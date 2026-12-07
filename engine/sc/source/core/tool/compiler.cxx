@@ -7488,6 +7488,64 @@ void ScCompiler::CorrectSumRange(const ScComplexRefData& rBaseRange,
     pNewSumRangeTok->IncRef();
 }
 
+namespace
+{
+// A trimmed range ends at the last used row or column of its sheet, and the cells cut off are
+// empty. Trimming saves work only for a range that runs to the end of the sheet. A shorter range
+// is read as it is, so its empty cells take part in the calculation.
+bool reachesSheetEnd(const ScDocument& rDocument, const ScAddress& rPosition,
+                     const ScComplexRefData& rReference)
+{
+    ScRange aRange = rReference.toAbs(rDocument, rPosition);
+    return aRange.aEnd.Row() == rDocument.MaxRow() || aRange.aEnd.Col() == rDocument.MaxCol();
+}
+
+void trimRange(const ScDocument& rDocument, const ScAddress& rPosition, FormulaToken* pToken)
+{
+    ScComplexRefData& rRange = static_cast<ScDoubleRefToken*>(pToken)->GetDoubleRef();
+    if (reachesSheetEnd(rDocument, rPosition, rRange))
+        rRange.SetTrimToData(true);
+}
+
+// A range of one cell is applied to every row of the other operand, like a single cell.
+bool isCell(const ScDocument& rDocument, const ScAddress& rPosition, const FormulaToken* pToken)
+{
+    if (pToken->GetType() == svSingleRef)
+        return true;
+    if (pToken->GetType() != svDoubleRef)
+        return false;
+    ScRange aRange
+        = static_cast<const ScDoubleRefToken*>(pToken)->GetDoubleRef().toAbs(rDocument, rPosition);
+    return aRange.aStart == aRange.aEnd;
+}
+
+bool isRange(const ScDocument& rDocument, const ScAddress& rPosition, const FormulaToken* pToken)
+{
+    return pToken->GetType() == svDoubleRef && !isCell(rDocument, rPosition, pToken);
+}
+
+// Two ranges that meet at one operator pair their cells by position, so they are trimmed together
+// or not at all.
+void trimOperands(const ScDocument& rDocument, const ScAddress& rPosition, FormulaToken* pFirst,
+                  FormulaToken* pSecond)
+{
+    if (isRange(rDocument, rPosition, pFirst) && isRange(rDocument, rPosition, pSecond))
+    {
+        if (!reachesSheetEnd(rDocument, rPosition,
+                             static_cast<ScDoubleRefToken*>(pFirst)->GetDoubleRef())
+            || !reachesSheetEnd(rDocument, rPosition,
+                                static_cast<ScDoubleRefToken*>(pSecond)->GetDoubleRef()))
+            return;
+        trimRange(rDocument, rPosition, pFirst);
+        trimRange(rDocument, rPosition, pSecond);
+    }
+    else if (isRange(rDocument, rPosition, pFirst) && isCell(rDocument, rPosition, pSecond))
+        trimRange(rDocument, rPosition, pFirst);
+    else if (isRange(rDocument, rPosition, pSecond) && isCell(rDocument, rPosition, pFirst))
+        trimRange(rDocument, rPosition, pSecond);
+}
+} // end anonymous namespace
+
 void ScCompiler::AnnotateTrimOnDoubleRefs()
 {
     if (!mpCode || !(*(mpCode - 1)))
@@ -7574,10 +7632,7 @@ void ScCompiler::AnnotateTrimOnDoubleRefs()
                         if (((pLHS->GetType() == svSingleRef || pLHS->GetType() == svDouble) && pRHS->GetType() == svDoubleRef) ||
                             ((pRHS->GetType() == svSingleRef || pRHS->GetType() == svDouble) && pLHS->GetType() == svDoubleRef))
                         {
-                            if (pLHS->GetType() == svDoubleRef)
-                                static_cast<ScDoubleRefToken*>(pLHS)->GetDoubleRef().SetTrimToData(true);
-                            else
-                                static_cast<ScDoubleRefToken*>(pRHS)->GetDoubleRef().SetTrimToData(true);
+                            trimRange(rDoc, aPos, pLHS->GetType() == svDoubleRef ? pLHS : pRHS);
                             return;
                         }
                     }
@@ -7630,10 +7685,7 @@ void ScCompiler::AnnotateTrimOnDoubleRefs()
                             StackVar lhsType = pLHS->GetType();
                             StackVar rhsType = pRHS->GetType();
                             if (lhsType == svDoubleRef && rhsType == svDoubleRef)
-                            {
-                                static_cast<ScDoubleRefToken*>(pLHS)->GetDoubleRef().SetTrimToData(true);
-                                static_cast<ScDoubleRefToken*>(pRHS)->GetDoubleRef().SetTrimToData(true);
-                            }
+                                trimOperands(rDoc, aPos, pLHS, pRHS);
                         }
                     }
                     break;
@@ -7659,18 +7711,7 @@ void ScCompiler::AnnotateTrimOnDoubleRefs()
                         FormulaToken* pLHS = *(ppTok - 1);
                         FormulaToken* pRHS = *(ppTok - 2);
                         if (pLHS && pRHS)
-                        {
-                            StackVar lhsType = pLHS->GetType();
-                            StackVar rhsType = pRHS->GetType();
-                            if (lhsType == svDoubleRef && (rhsType == svSingleRef || rhsType == svDoubleRef))
-                            {
-                                static_cast<ScDoubleRefToken*>(pLHS)->GetDoubleRef().SetTrimToData(true);
-                            }
-                            if (rhsType == svDoubleRef && (lhsType == svSingleRef || lhsType == svDoubleRef))
-                            {
-                                static_cast<ScDoubleRefToken*>(pRHS)->GetDoubleRef().SetTrimToData(true);
-                            }
-                        }
+                            trimOperands(rDoc, aPos, pLHS, pRHS);
                     }
                     break;
                 case ocPush:
@@ -7705,13 +7746,9 @@ void ScCompiler::AnnotateTrimOnDoubleRefs()
                         StackVar lhsType = pLHS->GetType();
                         StackVar rhsType = pRHS->GetType();
                         if (lhsType == svDoubleRef && (rhsType == svSingleRef || rhsType == svDouble))
-                        {
-                            static_cast<ScDoubleRefToken*>(pLHS)->GetDoubleRef().SetTrimToData(true);
-                        }
+                            trimRange(rDoc, aPos, pLHS);
                         if ((lhsType == svSingleRef || lhsType == svDouble) && rhsType == svDoubleRef)
-                        {
-                            static_cast<ScDoubleRefToken*>(pRHS)->GetDoubleRef().SetTrimToData(true);
-                        }
+                            trimRange(rDoc, aPos, pRHS);
                         return;
                     }
                     break;

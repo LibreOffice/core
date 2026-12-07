@@ -1439,7 +1439,7 @@ CPPUNIT_TEST_FIXTURE(TestFormula, testFormulaAnnotateTrimOnDoubleRefs)
         bool bMatrixFormula;
     };
 
-    constexpr sal_Int32 nTestCases = 5;
+    constexpr sal_Int32 nTestCases = 9;
     TestCase aTestCases[nTestCases] = {
         {
             u"=SUM(IF($C$1=A:A;B:B)/10*D1)"_ustr,
@@ -1474,6 +1474,34 @@ CPPUNIT_TEST_FIXTURE(TestFormula, testFormulaAnnotateTrimOnDoubleRefs)
             ScRange(-1, -1, -1, -1, -1, -1),     // Has no trimmable double-ref.
             0.0,
             false                                // Not in matrix mode.
+        },
+
+        {
+            u"=SUM(IF($C$1=A1:A10;B1:B10)/10*D1)"_ustr,
+            ScRange(-1, -1, -1, -1, -1, -1),     // The range ends above the last row.
+            45.0,
+            true
+        },
+
+        {
+            u"=SUMPRODUCT(($A:$A>=C1)*($A:$A<=D1))"_ustr,
+            ScRange(0, 0, 0, 0, 1048575, 0),
+            4.0,
+            false
+        },
+
+        {
+            u"=SUMPRODUCT((A1:A10>=C1)*(A1:A10<=D1))"_ustr,
+            ScRange(-1, -1, -1, -1, -1, -1),     // The range ends above the last row.
+            4.0,
+            false
+        },
+
+        {
+            u"=SUMPRODUCT(($A:$A>=C1:C1)*($A:$A<=D1:D1))"_ustr,
+            ScRange(0, 0, 0, 0, 1048575, 0),     // A range of one cell counts as a cell.
+            4.0,
+            false
         },
     };
 
