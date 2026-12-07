@@ -6227,7 +6227,11 @@ constexpr const char* PUT_CODA_PAGE_IN_SCRIPT = R"JS(
     if (window.codaRemotePage)
         return;
 
-    window.codaRemotePage = { base: config.base, accessToken: config.accessToken };
+    window.codaRemotePage = {
+        base: config.base,
+        accessToken: config.accessToken,
+        accessTokenTtl: config.accessTokenTtl,
+    };
 
     const text = (response) => {
         if (!response.ok)
@@ -6937,6 +6941,9 @@ static void fillEditorFrame(int accountTabId, const wil::com_ptr<ICoreWebView2Fr
     config->set("formOrigin", browserOriginOf(account->editorFormUrl));
     config->set(
         "accessToken", EditorFrameForm::accessToken(account->editorFormUrl, account->editorForm));
+    config->set(
+        "accessTokenTtl",
+        EditorFrameForm::accessTokenTtl(account->editorFormUrl, account->editorForm));
     config->set("base", std::string(COOLLOCAL_BUNDLED_PATH));
     std::string const script = std::string("(") + PUT_CODA_PAGE_IN_SCRIPT + ")("
         + JsonUtil::jsonToString(config) + ", "
