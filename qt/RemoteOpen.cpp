@@ -297,6 +297,7 @@ private:
     void handOverDownload(QWebEngineDownloadRequest* download);
     void saveDownload(QWebEngineDownloadRequest* download);
     void closeWindowLater();
+    void askToSaveLocally(bool hasUploadPending);
     void showCover(const QString& text);
     void askCredentials(const QUrl& requestUrl, QAuthenticator* authenticator);
     void finishLoad(const QWebEngineLoadingInfo& info);
@@ -860,6 +861,46 @@ void CloudAccountPage::releaseParkedClose() {
     _closeWaitsForSave = false;
     _bridge->onSaveComplete(nullptr);
     QApplication::restoreOverrideCursor();
+}
+
+/// The editor frame went away. Its unsaved edits, or a save the server does not have yet, are only
+/// in the engine, so a box asks the user to save the document on this computer.
+void CloudAccountPage::askToSaveLocally(bool hasUploadPending) {
+    const bool hasEdits = _bridge->isModified() || hasUploadPending;
+    if (!hasEdits || _bridge->isReadyToClose()) {
+        LOG_DBG("account window: the editor frame went away with nothing to save");
+        return;
+    }
+
+    const QString title = QObject::tr("Changes not saved");
+    const QString text = QObject::tr(
+        "The document closed before your latest changes could reach the server. They are still "
+        "here. Save them on this computer, then upload the file to the server. This will be fixed "
+        "in the following release.");
+    QWidget* window = QWebEngineView::forPage(this)->window();
+    const auto appDocId = _document._appDocId;
+
+    // With one button, the box has no way to cancel: Escape and its close button press it too.
+    const QPointer<QMessageBox> box =
+        new QMessageBox(QMessageBox::Warning, title, text, QMessageBox::NoButton, window);
+    box->setTextFormat(Qt::PlainText);
+    box->addButton(QObject::tr("Save Locally..."), QMessageBox::AcceptRole);
+    box->exec();
+    const bool isWindowGone = box.isNull();
+    delete box;
+
+    if (isWindowGone)
+        return;
+
+    // A new editor frame replaces the document while the box is open.
+    const bool isSameDocument = _bridge && _document._appDocId == appDocId;
+    if (!isSameDocument) {
+        LOG_WRN("account window: the document left the editor frame while the box was open");
+        return;
+    }
+
+    LOG_INF("account window: the editor frame went away with unsaved edits");
+    _bridge->cool(QStringLiteral("uno .uno:SaveAs"));
 }
 
 /// Whether the window can close now, or else first asks the editor frame's page to save its
@@ -1652,6 +1693,16 @@ std::optional<QByteArray> CloudAccountPage::receiveMessage(const QUrl& origin, c
     {
         if (!EditorFrameMessages::isAllowed(whole.toStdString()))
             return QByteArray();
+
+        // The box waits for the user, so it opens after the frame's request is answered.
+        if (whole.startsWith(QStringLiteral("REMOTEUNSAVED ")))
+        {
+            const bool hasUploadPending = whole.endsWith(QStringLiteral("uploadpending=1"));
+            const auto ask = [this, hasUploadPending] { askToSaveLocally(hasUploadPending); };
+
+            QTimer::singleShot(0, this, ask);
+            return QByteArray();
+        }
 
         const QVariant reply = _bridge->cool(whole);
         return reply.isValid() ? reply.toString().toUtf8() : QByteArray();
