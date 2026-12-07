@@ -568,6 +568,7 @@ void BarChart::doZSlot(
 {
     //iterate through all x slots in this category
     double fSlotX=0;
+
     for( auto& rXSlot : rZSlot )
     {
         sal_Int32 nAttachedAxisIndex = rXSlot.getAttachedAxisIndexForFirstSeries();
@@ -652,6 +653,7 @@ void BarChart::doXSlot(
     double fPositiveLogicYForNextSeries = fBaseValue;
     double fNegativeLogicYForNextSeries = fBaseValue;
 
+    size_t nSeries = 0;
     //iterate through all series in this x slot
     for( std::unique_ptr<VDataSeries> const & pSeries : rXSlot.m_aSeriesVector )
     {
@@ -753,6 +755,7 @@ void BarChart::doXSlot(
         bool bPositive = fLogicBarHeight >= 0.0;
         double fLowerYValue = bPositive ? fPositiveLogicYForNextSeries : fNegativeLogicYForNextSeries;
         double fUpperYValue = fLowerYValue+fLogicBarHeight;
+
         if( bPositive )
             fPositiveLogicYForNextSeries += fLogicBarHeight;
         else
@@ -789,16 +792,11 @@ void BarChart::doXSlot(
 
             double fUnclippedUpperYValue = fUpperYValue;
 
-            //apply clipping to Y
-            if (!m_bAlignCenter) {
-                if( !pPosHelper->clipYRange(fLowerYValue,fUpperYValue) )
-                {
-                    if( bDrawConnectionLines )
-                        bOnlyConnectionLinesForThisPoint = true;
-                    else
-                        continue;
-                }
+            if (clipValRange(pPosHelper, &fLowerYValue, &fUpperYValue,
+                    bDrawConnectionLines, &bOnlyConnectionLinesForThisPoint)) {
+                continue;
             }
+
             //@todo clipping of X and Z is not fully integrated so far, as there is a need to create different objects
 
             //apply scaling to Y before calculating width (necessary to maintain gradient in clipped objects)
@@ -875,17 +873,9 @@ void BarChart::doXSlot(
             //pPosHelper->isSameForGivenResolution( fLogicX-fLogicBarWidth/2.0, fLowerYValue, fLogicZ
             //                            , fLogicX+fLogicBarWidth/2.0, fLowerYValue, fLogicZ );
 
-            if (m_bAlignCenter) {
-                // Center the bar around the middle of the value axis range, as
-                // for funnel charts.
-                double fScaledMinY = pPosHelper->getLogicMinY();
-                double fScaledMaxY = pPosHelper->getLogicMaxY();
-                pPosHelper->doLogicScaling(nullptr, &fScaledMinY, nullptr);
-                pPosHelper->doLogicScaling(nullptr, &fScaledMaxY, nullptr);
-                double fShift = (fScaledMinY + fScaledMaxY - fLowerYValue - fUpperYValue) / 2.0;
-                fLowerYValue += fShift;
-                fUpperYValue += fShift;
-            }
+            double fShift = getBarShift(pPosHelper, nSeries, fLowerYValue, fUpperYValue, fLogicBarHeight);
+            fLowerYValue += fShift;
+            fUpperYValue += fShift;
 
             //create partial point
             if( !approxEqual(fLowerYValue,fUpperYValue) )
@@ -942,34 +932,11 @@ void BarChart::doXSlot(
                     };
                     pPosHelper->transformScaledLogicToScene( aPoly );
 
-                    if (m_bAlignCenter) {
-                        // don't clip funnel bars
-                        xShape = ShapeFactory::createArea2D( xSeriesGroupShape_Shapes, aPoly, nullptr );
-                    } else {
-                        // set up a clip polygon for cropping any glow or shadow effect rendered
-                        // below the (logical) bottom side of the bar
-                        double fStartYValue = fLowerYValue;
-                        double fHeight = fUpperYValue - fLowerYValue;
-                        // we need to avoid cropping anything else but what below the bottom side of the bar
-                        constexpr double dM = 1000;
-                        if (fHeight < 0)
-                        {
-                            fHeight = -fHeight;
-                            fStartYValue = fUpperYValue;
-                        }
-                        std::vector<std::vector<css::drawing::Position3D>> aClipPoly
-                        {
-                            { // inner vector
-                                drawing::Position3D(fLogicX + dM*fLogicBarWidth, fStartYValue, fLogicZ),
-                                drawing::Position3D(fLogicX + dM*fLogicBarWidth, fStartYValue + dM*fHeight, fLogicZ),
-                                drawing::Position3D(fLogicX - dM*fLogicBarWidth, fStartYValue + dM*fHeight, fLogicZ),
-                                drawing::Position3D(fLogicX - dM*fLogicBarWidth, fStartYValue, fLogicZ)
-                            }
-                        };
-                        pPosHelper->transformScaledLogicToScene( aClipPoly );
-
-                        xShape = ShapeFactory::createArea2D( xSeriesGroupShape_Shapes, aPoly, &aClipPoly );
-                    }
+                    std::optional<std::vector<std::vector<css::drawing::Position3D>>> oClipPoly
+                        = createBarClipPolygon(pPosHelper, fLogicX, fLogicBarWidth, fLowerYValue,
+                                               fUpperYValue, fLogicZ);
+                    xShape = ShapeFactory::createArea2D( xSeriesGroupShape_Shapes, aPoly,
+                                                         oClipPoly ? &*oClipPoly : nullptr );
                     PropertyMapper::setMappedProperties( *xShape, xDataPointProperties, PropertyMapper::getPropertyNameMapForFilledSeriesProperties() );
                 }
 
@@ -981,6 +948,9 @@ void BarChart::doXSlot(
                         xShape->setPropertyValue(u"FillColor"_ustr, cpo::uno::Any(static_cast<sal_Int32>(nPropVal)));
                     }
                 }
+                else
+                    setBarFillColor(*xShape, bPositive);
+
                 //set name/classified ObjectID (CID)
                 ShapeFactory::setShapeName(xShape
                     , ObjectIdentifier::createPointCID(
@@ -1024,8 +994,49 @@ void BarChart::doXSlot(
 
         }//end iteration through partial points
 
+        ++nSeries;
     }//next series in x slot (next y slot)
 }
+
+std::optional<std::vector<std::vector<css::drawing::Position3D>>>
+BarChart::createBarClipPolygon(BarPositionHelper* pPosHelper, double fLogicX,
+        double fLogicBarWidth, double fLowerYValue, double fUpperYValue, double fLogicZ) const
+{
+    double fStartYValue = fLowerYValue;
+    double fHeight = fUpperYValue - fLowerYValue;
+    // we need to avoid cropping anything else but what below the bottom side of the bar
+    constexpr double dM = 1000;
+    if (fHeight < 0)
+    {
+        fHeight = -fHeight;
+        fStartYValue = fUpperYValue;
+    }
+    std::vector<std::vector<css::drawing::Position3D>> aClipPoly
+    {
+        { // inner vector
+            drawing::Position3D(fLogicX + dM*fLogicBarWidth, fStartYValue, fLogicZ),
+            drawing::Position3D(fLogicX + dM*fLogicBarWidth, fStartYValue + dM*fHeight, fLogicZ),
+            drawing::Position3D(fLogicX - dM*fLogicBarWidth, fStartYValue + dM*fHeight, fLogicZ),
+            drawing::Position3D(fLogicX - dM*fLogicBarWidth, fStartYValue, fLogicZ)
+        }
+    };
+    pPosHelper->transformScaledLogicToScene( aClipPoly );
+    return aClipPoly;
+}
+
+bool BarChart::clipValRange(BarPositionHelper* pPosHelper, double* pLowerY, double* pUpperY,
+        bool bDrawConnectionLines, bool* pOnlyConnectionLinesForThisPoint) const
+{
+    if( !pPosHelper->clipYRange(*pLowerY, *pUpperY) )
+    {
+        if( bDrawConnectionLines )
+            *pOnlyConnectionLinesForThisPoint = true;
+        else
+            return true;
+    }
+    return false;
+}
+
 
 } //namespace chart
 

@@ -409,6 +409,20 @@ CPPUNIT_TEST_FIXTURE(Chart2ExportTest2, testChartexGapWidth)
                 u"2.55");
 }
 
+CPPUNIT_TEST_FIXTURE(Chart2ExportTest2, testWaterfallRoundTripXLSX)
+{
+    // Check waterfall round-trip, including verifying data and colors
+    loadFromFile(u"xlsx/waterfall.xlsx");
+    saveAndReload(TestFilter::XLSX);
+    Reference<chart2::XChartDocument> xChartDoc = getChartDocFromSheet(0);
+    CPPUNIT_ASSERT(xChartDoc.is());
+
+    // Data values of the series
+    const double aValues[] = { 2, 5, 4, 6, -5, -6, -4, 7, 8, 6, 7, 5 };
+    testPosNegColors(xChartDoc, aValues);
+    testCatShift(xChartDoc, 12);
+}
+
 CPPUNIT_TEST_FIXTURE(Chart2ExportTest2, testChartexAxes)
 {
     loadFromFile(u"xlsx/waterfall2.xlsx");

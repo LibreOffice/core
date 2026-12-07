@@ -61,6 +61,7 @@
 #include "CorrelationCircleChart.hxx"
 #include "NetChart.hxx"
 #include "FunnelChart.hxx"
+#include "WaterfallChart.hxx"
 #include "UnsupportedChart.hxx"
 #include <unonames.hxx>
 #include <SpecialCharacters.hxx>
@@ -2909,6 +2910,8 @@ VSeriesPlotter* VSeriesPlotter::createSeriesPlotter(
         pRet = new CandleStickChart(xChartTypeModel,nDimensionCount);
     else if( aChartType.equalsIgnoreAsciiCase(CHART2_SERVICE_NAME_CHARTTYPE_FUNNEL) )
         pRet = new FunnelChart(xChartTypeModel,nDimensionCount);
+    else if( aChartType.equalsIgnoreAsciiCase(CHART2_SERVICE_NAME_CHARTTYPE_WATERFALL) )
+        pRet = new WaterfallChart(xChartTypeModel,nDimensionCount);
     else
         pRet = new UnsupportedChart(xChartTypeModel);
     return pRet;

@@ -27,19 +27,26 @@ public:
     virtual void createShapes() override;
 
 private:
-#if 0
-    virtual PlottingPositionHelper& getPlottingPositionHelper(sal_Int32 nAxisIndex) const override;
-
-    css::awt::Point getLabelScreenPositionAndAlignment(LabelAlignment& rAlignment,
-                                                       sal_Int32 nLabelPlacement, double fScaledX,
-                                                       double fScaledLowerYValue,
-                                                       double fScaledUpperYValue, double fBaseValue,
-                                                       BarPositionHelper const* pPosHelper) const;
-#endif
-
-private:
     BarPositionHelper m_aMainPosHelper;
     cpo::uno::Sequence<sal_Int32> m_aGapwidthSequence;
+
+    // functions
+    virtual bool clipValRange([[maybe_unused]] BarPositionHelper* pPosHelper,
+            [[maybe_unused]] double* pLowerY, [[maybe_unused]] double* pUpperY,
+            [[maybe_unused]] bool bDrawConnectionLines,
+            [[maybe_unused]] bool* pOnlyConnectionLinesForThisPoint) const override
+    { return false; }
+
+    virtual double getBarShift(BarPositionHelper* pPosHelper, sal_Int32 nSeries,
+            double fLowerYValue, double fUpperYValue, double fLogicBarHeight) override;
+
+    // Funnel bars are not clipped
+    virtual std::optional<std::vector<std::vector<css::drawing::Position3D>>>
+    createBarClipPolygon([[maybe_unused]] BarPositionHelper* pPosHelper,
+            [[maybe_unused]] double fLogicX, [[maybe_unused]] double fLogicBarWidth,
+            [[maybe_unused]] double fLowerYValue, [[maybe_unused]] double fUpperYValue,
+            [[maybe_unused]] double fLogicZ) const override
+    { return std::nullopt; }
 };
 
 } // namespace chart

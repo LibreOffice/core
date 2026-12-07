@@ -56,67 +56,9 @@ FunnelChart::FunnelChart(const rtl::Reference<ChartType>& xChartTypeModel,
     {
         TOOLS_WARN_EXCEPTION("chart2", "");
     }
-
-    m_bAlignCenter = true;
 }
 
 FunnelChart::~FunnelChart() {}
-
-#if 0
-PlottingPositionHelper& FunnelChart::getPlottingPositionHelper(sal_Int32 nAxisIndex) const
-{
-    PlottingPositionHelper& rPosHelper = VSeriesPlotter::getPlottingPositionHelper(nAxisIndex);
-    BarPositionHelper* pFunnelPosHelper = dynamic_cast<BarPositionHelper*>(&rPosHelper);
-    if (pFunnelPosHelper && nAxisIndex >= 0)
-    {
-        if (nAxisIndex < m_aGapwidthSequence.getLength())
-            pFunnelPosHelper->setOuterDistance(m_aGapwidthSequence[nAxisIndex] / 100.0);
-    }
-
-    return rPosHelper;
-}
-
-css::awt::Point FunnelChart::getLabelScreenPositionAndAlignment(
-    LabelAlignment& rAlignment, sal_Int32 nLabelPlacement, double fScaledX,
-    double fScaledLowerYValue, double fScaledUpperYValue, double fBaseValue,
-    BarPositionHelper const* pPosHelper) const
-{
-    double fY = fScaledUpperYValue;
-    bool bReverse = !pPosHelper->isMathematicalOrientationY();
-    bool bNormalOutside = (!bReverse == (fBaseValue < fScaledUpperYValue));
-
-    switch (nLabelPlacement)
-    {
-        case css::chart::DataLabelPlacement::TOP:
-            fY = bReverse ? fScaledLowerYValue : fScaledUpperYValue;
-            rAlignment = LABEL_ALIGN_TOP;
-            break;
-        case css::chart::DataLabelPlacement::BOTTOM:
-            fY = bReverse ? fScaledUpperYValue : fScaledLowerYValue;
-            rAlignment = LABEL_ALIGN_BOTTOM;
-            break;
-        case css::chart::DataLabelPlacement::OUTSIDE:
-            fY = (fBaseValue < fScaledUpperYValue) ? fScaledUpperYValue : fScaledLowerYValue;
-            rAlignment = bNormalOutside ? LABEL_ALIGN_TOP : LABEL_ALIGN_BOTTOM;
-            break;
-        case css::chart::DataLabelPlacement::INSIDE:
-            fY = (fBaseValue < fScaledUpperYValue) ? fScaledUpperYValue : fScaledLowerYValue;
-            rAlignment = bNormalOutside ? LABEL_ALIGN_BOTTOM : LABEL_ALIGN_TOP;
-            break;
-        case css::chart::DataLabelPlacement::CENTER:
-            fY -= (fScaledUpperYValue - fScaledLowerYValue) / 2.0;
-            rAlignment = LABEL_ALIGN_CENTER;
-            break;
-        default:
-            OSL_FAIL("this label alignment is not implemented yet");
-            break;
-    }
-
-    css::drawing::Position3D aScenePosition3D(
-        pPosHelper->transformScaledLogicToScene(fScaledX, fY, 0.0, true));
-    return LabelPositionHelper(2, m_xLogicTarget).transformSceneToScreenPosition(aScenePosition3D);
-}
-#endif
 
 void FunnelChart::createShapes()
 {
@@ -132,6 +74,20 @@ void FunnelChart::createShapes()
         m_pMainPosHelper = new BarPositionHelper();
 
     BarChart::createShapes();
+}
+
+double FunnelChart::getBarShift(BarPositionHelper* pPosHelper, [[maybe_unused]] sal_Int32 nSeries,
+        double fLowerY, double fUpperY,
+        [[maybe_unused]] double fLogicBarHeight)
+{
+    // Center the bar around the middle of the value axis range
+    double fScaledMinY = pPosHelper->getLogicMinY();
+    double fScaledMaxY = pPosHelper->getLogicMaxY();
+    pPosHelper->doLogicScaling(nullptr, &fScaledMinY, nullptr);
+    pPosHelper->doLogicScaling(nullptr, &fScaledMaxY, nullptr);
+    double fShift = (fScaledMinY + fScaledMaxY - fLowerY - fUpperY) / 2.0;
+
+    return fShift;
 }
 
 } // namespace chart

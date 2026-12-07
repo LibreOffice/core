@@ -720,6 +720,52 @@ void FunnelChartDialogController::adjustParameterToSubType(ChartTypeParameter& r
 }
 
 //=========
+// WaterfallChartDialogController
+//=========
+
+WaterfallChartDialogController::WaterfallChartDialogController()
+{
+    bSupports3D = false;
+}
+
+WaterfallChartDialogController::~WaterfallChartDialogController()
+{
+}
+
+OUString WaterfallChartDialogController::getName()
+{
+    return SchResId(STR_TYPE_WATERFALL);
+}
+
+OUString WaterfallChartDialogController::getImage()
+{
+    return BMP_TYPE_WATERFALL;
+}
+
+const tTemplateServiceChartTypeParameterMap& WaterfallChartDialogController::getTemplateMap() const
+{
+    static const tTemplateServiceChartTypeParameterMap s_aTemplateMap{
+        {u"com.sun.star.chart2.template.Waterfall"_ustr , ChartTypeParameter(1, false, false, GlobalStackMode_NONE)}
+    };
+    return s_aTemplateMap;
+}
+
+void WaterfallChartDialogController::fillSubTypeList(weld::IconView& rSubTypeList,
+                                                     const ChartTypeParameter& /*rParameter*/)
+{
+    rSubTypeList.clear();
+    lcl_appendSubType(rSubTypeList, u"1"_ustr, SchResId(STR_WATERFALL),
+                      getPreviewBitmap(Image(StockImage::Yes, BMP_WATERFALL)));
+}
+
+void WaterfallChartDialogController::adjustParameterToSubType(ChartTypeParameter& rParameter)
+{
+    rParameter.b3DLook = false;
+    rParameter.eStackMode = GlobalStackMode_NONE;
+    rParameter.bXAxisWithValues = false;
+}
+
+//=========
 // PieChartDialogController
 //=========
 

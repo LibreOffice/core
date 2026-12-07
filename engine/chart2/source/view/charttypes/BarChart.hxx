@@ -22,6 +22,9 @@
 #include <VSeriesPlotter.hxx>
 #include "BarPositionHelper.hxx"
 
+#include <optional>
+#include <vector>
+
 namespace chart
 {
 
@@ -107,13 +110,35 @@ private: //methods
             double fLogicPositiveYSum, double fLogicNegativeYSum,
             sal_Int32 nAttachedAxisIndex);
 
-protected:
-    bool                                 m_bAlignCenter = false; // Center the bars, as for funnel charts
-
-private: //member
+protected: //members
     BarPositionHelper                    m_aMainPosHelper;
     cpo::uno::Sequence< sal_Int32 >      m_aOverlapSequence;
     cpo::uno::Sequence< sal_Int32 >      m_aGapwidthSequence;
+
+private:
+    // functions
+
+    // Clip to max value range
+    virtual bool clipValRange(BarPositionHelper* pPosHelper, double* pLowerY, double* pUpperY,
+            bool bDrawConnectionLines, bool* pOnlyConnectionLinesForThisPoint) const;
+
+    // Get bar shift, if any
+    virtual double getBarShift([[maybe_unused]] BarPositionHelper* pPosHelper,
+            [[maybe_unused]] sal_Int32 nSeries,
+            [[maybe_unused]] double fLowerYValue,
+            [[maybe_unused]] double fUpperYValue,
+            [[maybe_unused]] double fLogicBarHeight)
+    { return 0; }
+
+    // Get clip polygon of a 2D bar, in scene coords, to clip effects at X axis
+    virtual std::optional<std::vector<std::vector<css::drawing::Position3D>>>
+    createBarClipPolygon(BarPositionHelper* pPosHelper, double fLogicX, double fLogicBarWidth,
+            double fLowerYValue, double fUpperYValue, double fLogicZ) const;
+
+    // Set default fill color
+    virtual void setBarFillColor([[maybe_unused]] SvxShape& rShape,
+            [[maybe_unused]] bool bPositive)
+    {}
 };
 } //namespace chart
 

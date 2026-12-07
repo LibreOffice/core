@@ -208,6 +208,20 @@ public:
     virtual void adjustParameterToSubType(ChartTypeParameter& rParameter) override;
 };
 
+class WaterfallChartDialogController final : public ChartTypeDialogController
+{
+public:
+    WaterfallChartDialogController();
+    virtual ~WaterfallChartDialogController() override;
+
+    virtual OUString getName() override;
+    virtual OUString getImage() override;
+    virtual const tTemplateServiceChartTypeParameterMap& getTemplateMap() const override;
+    virtual void fillSubTypeList(weld::IconView& rSubTypeList,
+                                 const ChartTypeParameter& rParameter) override;
+    virtual void adjustParameterToSubType(ChartTypeParameter& rParameter) override;
+};
+
 class PieChartDialogController final : public ChartTypeDialogController
 {
 public:

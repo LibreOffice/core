@@ -611,7 +611,8 @@ const tMakeStringStringMap& lcl_getChartTypeNameMap()
         {u"com.sun.star.chart2.BoxWhiskerChartType"_ustr, u"com.sun.star.chart.BoxWhiskerDiagram"_ustr},
         {u"com.sun.star.chart2.ClusteredColumnChartType"_ustr, u"com.sun.star.chart.ClusteredColumnDiagram"_ustr},
         {u"com.sun.star.chart2.SunburstChartType"_ustr, u"com.sun.star.chart.SunburstDiagram"_ustr},
-        {u"com.sun.star.chart2.TreemapChartType"_ustr, u"com.sun.star.chart.TreemapDiagram"_ustr}
+        {u"com.sun.star.chart2.TreemapChartType"_ustr, u"com.sun.star.chart.TreemapDiagram"_ustr},
+        {u"com.sun.star.chart2.WaterfallChartType"_ustr, u"com.sun.star.chart.WaterfallDiagram"_ustr}
     };
     return g_aChartTypeNameMap;
 }

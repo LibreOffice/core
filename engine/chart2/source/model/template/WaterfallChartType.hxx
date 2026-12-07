@@ -8,7 +8,9 @@
  */
 #pragma once
 
+#include <ChartModel.hxx>
 #include <ChartType.hxx>
+#include <Diagram.hxx>
 
 namespace chart
 {
@@ -29,7 +31,10 @@ private:
 
     // ____ XChartType ____
     virtual OUString getChartType() override;
-    virtual cpo::uno::Sequence<OUString> getSupportedPropertyRoles() override;
+
+    // ____ OPropertySet ____
+    virtual void GetDefaultValue(sal_Int32 nHandle, cpo::uno::Any& rAny) const override;
+    virtual ::cppu::IPropertyArrayHelper& getInfoHelper() override;
 
     // ____ XCloneable ____
     virtual cpo::uno::Reference<css::util::XCloneable> createClone() override;

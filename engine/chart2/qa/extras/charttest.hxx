@@ -25,6 +25,7 @@
 #include <com/sun/star/frame/XStorable.hpp>
 
 #include <o3tl/string_view.hxx>
+#include <span>
 #include <rtl/math.hxx>
 #include <svx/charthelper.hxx>
 
@@ -47,6 +48,8 @@
 #include <com/sun/star/chart/XChartDocument.hpp>
 #include <com/sun/star/text/XTextEmbeddedObjectsSupplier.hpp>
 #include <com/sun/star/util/XNumberFormatsSupplier.hpp>
+#include <com/sun/star/util/XUpdatable.hpp>
+#include <com/sun/star/chart2/XColorScheme.hpp>
 #include <com/sun/star/util/NumberFormat.hpp>
 #include <com/sun/star/util/NumberFormatter.hpp>
 
@@ -106,6 +109,19 @@ public:
     getShapeByName(const cpo::uno::Reference<css::drawing::XShapes>& rShapes, const OUString& rName,
                    const std::function<bool(const cpo::uno::Reference<css::drawing::XShape>&)>& pCondition
                    = nullptr);
+
+    // Draw chart and return shapes
+    cpo::uno::Reference<css::drawing::XShapes>
+    getUpdatedChartShapes(const cpo::uno::Reference<css::chart2::XChartDocument>& xChartDoc);
+
+    // Check that positive/negative values are colored with first/second scheme
+    // color (only applies to waterfall)
+    void testPosNegColors(const cpo::uno::Reference<css::chart2::XChartDocument>& xChartDoc,
+                                  std::span<const double> aValues);
+
+    // Check that category shift is applied (points don't start on vertical axis)
+    void testCatShift(const cpo::uno::Reference<css::chart2::XChartDocument>& xChartDoc,
+                               sal_Int32 nBars);
 };
 
 cpo::uno::Reference< css::lang::XComponent > ChartTest::getChartCompFromSheet( sal_Int32 nSheet, sal_Int32 nChart )
@@ -493,6 +509,80 @@ ChartTest::getShapeByName(const cpo::uno::Reference<css::drawing::XShapes>& rSha
         }
     }
     return cpo::uno::Reference<css::drawing::XShape>();
+}
+
+cpo::uno::Reference<css::drawing::XShapes>
+ChartTest::getUpdatedChartShapes(const cpo::uno::Reference<css::chart2::XChartDocument>& xChartDoc)
+{
+    cpo::uno::Reference<css::util::XUpdatable>(xChartDoc, cpo::uno::UNO_QUERY_THROW)->update();
+    cpo::uno::Reference<css::drawing::XDrawPageSupplier> xDrawPageSupplier(
+        xChartDoc, cpo::uno::UNO_QUERY_THROW);
+    cpo::uno::Reference<css::drawing::XDrawPage> xDrawPage(xDrawPageSupplier->getDrawPage(),
+                                                          cpo::uno::UNO_SET_THROW);
+    return cpo::uno::Reference<css::drawing::XShapes>(xDrawPage->getByIndex(0),
+                                                      cpo::uno::UNO_QUERY_THROW);
+}
+
+void ChartTest::testPosNegColors(
+    const cpo::uno::Reference<css::chart2::XChartDocument>& xChartDoc,
+    std::span<const double> aValues)
+{
+    cpo::uno::Reference<css::chart2::XColorScheme> xColorScheme(
+        xChartDoc->getFirstDiagram()->getDefaultColorScheme(), cpo::uno::UNO_SET_THROW);
+    const sal_Int32 nPositiveColor = xColorScheme->getColorByIndex(0);
+    const sal_Int32 nNegativeColor = xColorScheme->getColorByIndex(1);
+    CPPUNIT_ASSERT(nPositiveColor != nNegativeColor);
+
+    cpo::uno::Reference<css::container::XIndexAccess> xBars(
+        getShapeByName(getUpdatedChartShapes(xChartDoc), u"CID/D=0:CS=0:CT=0:Series=0"_ustr),
+        cpo::uno::UNO_QUERY_THROW);
+    const sal_Int32 nValues = aValues.size();
+    CPPUNIT_ASSERT_EQUAL(nValues, xBars->getCount());
+
+    for (sal_Int32 i = 0; i < nValues; ++i)
+    {
+        cpo::uno::Reference<css::beans::XPropertySet> xBar(xBars->getByIndex(i),
+                                                           cpo::uno::UNO_QUERY_THROW);
+        sal_Int32 nFillColor = 0;
+        CPPUNIT_ASSERT(xBar->getPropertyValue(u"FillColor"_ustr) >>= nFillColor);
+        CPPUNIT_ASSERT_EQUAL_MESSAGE(OString("bar " + OString::number(i)).getStr(),
+                                     aValues[i] >= 0 ? nPositiveColor : nNegativeColor,
+                                     nFillColor);
+    }
+}
+
+void ChartTest::testCatShift(
+    const cpo::uno::Reference<css::chart2::XChartDocument>& xChartDoc, sal_Int32 nBars)
+{
+    cpo::uno::Reference<css::chart2::XAxis> xAxis = getAxisFromDoc(xChartDoc, 0, 0, 0);
+    CPPUNIT_ASSERT(xAxis.is());
+    css::chart2::ScaleData aScaleData = xAxis->getScaleData();
+    CPPUNIT_ASSERT(aScaleData.ShiftedCategoryPosition);
+
+    cpo::uno::Reference<css::drawing::XShapes> xShapes = getUpdatedChartShapes(xChartDoc);
+    cpo::uno::Reference<css::container::XIndexAccess> xBars(
+        getShapeByName(xShapes, u"CID/D=0:CS=0:CT=0:Series=0"_ustr), cpo::uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(nBars, xBars->getCount());
+    cpo::uno::Reference<css::drawing::XShape> xPlotArea(
+        getShapeByName(xShapes, u"PlotAreaExcludingAxes"_ustr), cpo::uno::UNO_SET_THROW);
+
+    cpo::uno::Reference<css::drawing::XShape> xFirstBar(xBars->getByIndex(0),
+                                                        cpo::uno::UNO_QUERY_THROW);
+    cpo::uno::Reference<css::drawing::XShape> xMiddleBar(xBars->getByIndex(nBars / 2),
+                                                         cpo::uno::UNO_QUERY_THROW);
+    cpo::uno::Reference<css::drawing::XShape> xLastBar(xBars->getByIndex(nBars - 1),
+                                                       cpo::uno::UNO_QUERY_THROW);
+
+    const sal_Int32 nMiddleWidth = xMiddleBar->getSize().Width;
+    CPPUNIT_ASSERT(nMiddleWidth > 0);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(nMiddleWidth, xFirstBar->getSize().Width, 2);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(nMiddleWidth, xLastBar->getSize().Width, 2);
+
+    const css::awt::Point aPlotPos = xPlotArea->getPosition();
+    const css::awt::Size aPlotSize = xPlotArea->getSize();
+    CPPUNIT_ASSERT_GREATER(aPlotPos.X, xFirstBar->getPosition().X);
+    CPPUNIT_ASSERT_LESS(aPlotPos.X + aPlotSize.Width,
+                        xLastBar->getPosition().X + xLastBar->getSize().Width);
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -79,6 +79,7 @@ ChartTypePanel::ChartTypePanel(weld::Widget* pParent, ::chart::ChartController* 
     m_aChartTypeDialogControllerList.push_back(
         std::make_unique<StatisticalChartDialogController>());
     m_aChartTypeDialogControllerList.push_back(std::make_unique<FunnelChartDialogController>());
+    m_aChartTypeDialogControllerList.push_back(std::make_unique<WaterfallChartDialogController>());
     m_aChartTypeDialogControllerList.push_back(std::make_unique<PieChartDialogController>());
     m_aChartTypeDialogControllerList.push_back(std::make_unique<OfPieChartDialogController>());
     m_aChartTypeDialogControllerList.push_back(std::make_unique<AreaChartDialogController>());

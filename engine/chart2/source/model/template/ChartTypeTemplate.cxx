@@ -613,6 +613,18 @@ void ChartTypeTemplate::createCoordinateSystems(
     xDiagram->setCoordinateSystems( aCoordinateSystems );
 }
 
+bool ChartTypeTemplate::isCatPositionShifted() const
+{
+    // Shift for Column, Hi-Lo-Close, and regular bar types, but not BarOfPie
+    return
+        m_aServiceName.indexOf("Column") != -1 ||
+        (m_aServiceName.indexOf("Bar") != -1 && !m_aServiceName.indexOf("BarOfPie")) ||
+        m_aServiceName.indexOf("Funnel") != -1 ||
+        m_aServiceName.indexOf("Waterfall") != -1 ||
+        m_aServiceName.endsWith("Close");
+}
+
+
 void ChartTypeTemplate::adaptScales(
     const std::vector< rtl::Reference< BaseCoordinateSystem > > & aCooSysSeq,
     const Reference< data::XLabeledDataSequence > & xCategories //@todo: in future there may be more than one sequence of categories (e.g. charttype with categories at x and y axis )
@@ -641,14 +653,7 @@ void ChartTypeTemplate::adaptScales(
                             rtl::Reference< ChartType > xChartType = getChartTypeForNewSeries({});
                             if( aData.AxisType == AxisType::CATEGORY )
                             {
-                                // Shift for Column, Hi-Lo-Close, and regular
-                                // Bar types, but not BarOfPie
-                                aData.ShiftedCategoryPosition =
-                                    m_aServiceName.indexOf("Column") != -1 ||
-                                    (m_aServiceName.indexOf("Bar") != -1 &&
-                                     !m_aServiceName.indexOf("BarOfPie")) ||
-                                    m_aServiceName.indexOf("Funnel") != -1 ||
-                                    m_aServiceName.endsWith("Close");
+                                aData.ShiftedCategoryPosition = isCatPositionShifted();
                             }
                             bool bSupportsDates = xChartType.is() ? xChartType->isSupportingDateAxis(nDimensionX) : true;
                             if( aData.AxisType != AxisType::CATEGORY && ( aData.AxisType != AxisType::DATE || !bSupportsDates) )

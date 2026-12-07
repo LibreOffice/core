@@ -88,6 +88,7 @@ cpo::uno::Sequence < sal_Int32 > ChartTypeHelper::getSupportedLabelPlacements(
         || aChartTypeName.match(CHART2_SERVICE_NAME_CHARTTYPE_SUNBURST)
         || aChartTypeName.match(CHART2_SERVICE_NAME_CHARTTYPE_TREEMAP)
         || aChartTypeName.match(CHART2_SERVICE_NAME_CHARTTYPE_FUNNEL)
+        || aChartTypeName.match(CHART2_SERVICE_NAME_CHARTTYPE_WATERFALL)
         )
     {
         // chartex chart types: support every value the chartex pos attribute
@@ -337,6 +338,7 @@ cpo::uno::Sequence < sal_Int32 > ChartTypeHelper::getSupportedMissingValueTreatm
         aChartTypeName.match(CHART2_SERVICE_NAME_CHARTTYPE_FUNNEL) ||
         aChartTypeName.match(CHART2_SERVICE_NAME_CHARTTYPE_BOXWHISKER) ||
         aChartTypeName.match(CHART2_SERVICE_NAME_CHARTTYPE_PARETOLINE) ||
+        aChartTypeName.match(CHART2_SERVICE_NAME_CHARTTYPE_WATERFALL) ||
         aChartTypeName.match(CHART2_SERVICE_NAME_CHARTTYPE_BUBBLE) )
     {
         aRet.realloc( 2 );

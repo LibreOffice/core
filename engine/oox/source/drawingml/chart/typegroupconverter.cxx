@@ -114,7 +114,7 @@ const TypeGroupInfo spTypeInfos[] =
     { TYPEID_REGIONMAP, TYPECATEGORY_REGIONMAP,   SERVICE_CHART2_REGIONMAP,  VARPOINTMODE_NONE, csscd::OUTSIDE,    false, true,  false, true,  false, false, false, false, false},
     { TYPEID_SUNBURST,  TYPECATEGORY_SUNBURST,    SERVICE_CHART2_SUNBURST,   VARPOINTMODE_MULTI, csscd::OUTSIDE,   false, true,  false, true,  false, false, false, false, false},
     { TYPEID_TREEMAP,   TYPECATEGORY_TREEMAP,     SERVICE_CHART2_TREEMAP,    VARPOINTMODE_MULTI, csscd::OUTSIDE,   false, true,  false, true,  false, false, false, false, false},
-    { TYPEID_WATERFALL, TYPECATEGORY_WATERFALL,   SERVICE_CHART2_WATERFALL,  VARPOINTMODE_SINGLE, csscd::OUTSIDE,  false, true,  false, true,  false, false, false, false, false}
+    { TYPEID_WATERFALL, TYPECATEGORY_WATERFALL,   SERVICE_CHART2_WATERFALL, VARPOINTMODE_SINGLE, csscd::OUTSIDE,  false, true,  false, true,  false, false, false,  true, false}
 };
 
 const TypeGroupInfo saUnknownTypeInfo =

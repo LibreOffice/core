@@ -36,8 +36,6 @@ protected:
     virtual cpo::uno::Reference<css::beans::XPropertySetInfo> getPropertySetInfo() override;
 
     // ____ ChartTypeTemplate ____
-    virtual bool matchesTemplate2(const rtl::Reference<::chart::Diagram>& xDiagram,
-                                  bool bAdaptProperties) override;
     virtual void applyStyle2(const rtl::Reference<::chart::DataSeries>& xSeries,
                              ::sal_Int32 nChartTypeGroupIndex, ::sal_Int32 nSeriesIndex,
                              ::sal_Int32 nSeriesCount) override;

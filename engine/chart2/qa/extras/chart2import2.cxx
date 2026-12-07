@@ -14,6 +14,8 @@
 #include "charttest.hxx"
 #include <com/sun/star/awt/Rectangle.hpp>
 #include <com/sun/star/sheet/XSpreadsheet.hpp>
+#include <com/sun/star/sheet/XSpreadsheetDocument.hpp>
+#include <com/sun/star/table/XTableChartsSupplier.hpp>
 #include <com/sun/star/table/CellRangeAddress.hpp>
 #include <com/sun/star/chart2/DataPointLabel.hpp>
 #include <com/sun/star/chart2/XDataPointCustomLabelField.hpp>
@@ -657,6 +659,102 @@ CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testFunnelRendering)
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fCenter0, fCenter, 30);
         // Bar lengths are proportional to the data values
         CPPUNIT_ASSERT_DOUBLES_EQUAL(aValues[i] / aValues[0], fWidth / fWidth0, 0.02);
+    }
+}
+
+namespace
+{
+const std::vector<double> aChartValues = { 4, 3, -2, -1, 5, -3, 2 };
+
+void insertChart(const Reference<lang::XComponent>& xComponent,
+        const std::vector<double>& pValues, const rtl::OUString& sChartType)
+{
+    Reference<sheet::XSpreadsheetDocument> xDoc(xComponent, UNO_QUERY_THROW);
+    Reference<container::XIndexAccess> xSheets(xDoc->getSheets(), UNO_QUERY_THROW);
+    Reference<sheet::XSpreadsheet> xSheet(xSheets->getByIndex(0), UNO_QUERY_THROW);
+    const sal_Int32 nValues = std::size(pValues);
+    for (sal_Int32 i = 0; i < nValues; ++i)
+    {
+        xSheet->getCellByPosition(0, i)->setFormula("step " + OUString::number(i + 1));
+        xSheet->getCellByPosition(1, i)->setValue(pValues[i]);
+    }
+
+    Reference<table::XTableChartsSupplier> xChartsSupplier(xSheet, UNO_QUERY_THROW);
+    table::CellRangeAddress aDataRange(0, 0, 0, 1, nValues - 1);
+    xChartsSupplier->getCharts()->addNewByName(sChartType,
+                                               awt::Rectangle(0, 0, 15000, 9000), { aDataRange },
+                                               false, true);
+}
+
+// Change the chart type from its template, as the Insert Chart dialog does.
+void changeToWaterfall(const Reference<chart2::XChartDocument>& xChartDoc,
+        const rtl::OUString& sChartService)
+{
+    Reference<lang::XMultiServiceFactory> xTemplateManager(xChartDoc->getChartTypeManager(),
+                                                           UNO_QUERY_THROW);
+    Reference<chart2::XChartTypeTemplate> xTemplate(
+        xTemplateManager->createInstance(sChartService), UNO_QUERY_THROW);
+    xTemplate->changeDiagram(xChartDoc->getFirstDiagram());
+}
+}
+
+CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testWaterfallBarColors)
+{
+    loadFromURL(u"private:factory/scalc"_ustr);
+    insertChart(mxComponent, aChartValues, u"waterfall"_ustr);
+    Reference<chart2::XChartDocument> xChartDoc = getChartDocFromSheet(0);
+    CPPUNIT_ASSERT(xChartDoc.is());
+    changeToWaterfall(xChartDoc, u"com.sun.star.chart2.template.Waterfall"_ustr);
+
+    testPosNegColors(xChartDoc, aChartValues);
+}
+
+CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testWaterfallFirstAndLastBarsAreWhole)
+{
+    loadFromURL(u"private:factory/scalc"_ustr);
+    insertChart(mxComponent, aChartValues, u"waterfall"_ustr);
+    Reference<chart2::XChartDocument> xChartDoc = getChartDocFromSheet(0);
+    CPPUNIT_ASSERT(xChartDoc.is());
+    changeToWaterfall(xChartDoc, u"com.sun.star.chart2.template.Waterfall"_ustr);
+
+    testCatShift(xChartDoc, std::size(aChartValues));
+}
+
+CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testWaterfallBarPlacement)
+{
+    // Verify waterfall shows cumulative values
+    loadFromURL(u"private:factory/scalc"_ustr);
+    insertChart(mxComponent, aChartValues, u"waterfall"_ustr);
+    Reference<chart2::XChartDocument> xChartDoc = getChartDocFromSheet(0);
+    CPPUNIT_ASSERT(xChartDoc.is());
+    changeToWaterfall(xChartDoc, u"com.sun.star.chart2.template.Waterfall"_ustr);
+
+    Reference<container::XIndexAccess> xBars(
+        getShapeByName(getUpdatedChartShapes(xChartDoc), u"CID/D=0:CS=0:CT=0:Series=0"_ustr),
+        UNO_QUERY_THROW);
+    const sal_Int32 nBars = std::size(aChartValues);
+    CPPUNIT_ASSERT_EQUAL(nBars, xBars->getCount());
+
+    // Figure out the origin and scale
+    CPPUNIT_ASSERT_EQUAL(4.0, aChartValues[0]);
+    Reference<drawing::XShape> xFirstBar(xBars->getByIndex(0), UNO_QUERY_THROW);
+    const double fUnit = xFirstBar->getSize().Height / 4.0;
+    CPPUNIT_ASSERT(fUnit > 0);
+    const double fZeroY = xFirstBar->getPosition().Y + 4 * fUnit;
+
+    double fTotal = 0;
+    for (sal_Int32 i = 0; i < nBars; ++i)
+    {
+        const double fSum = fTotal;
+        fTotal += aChartValues[i];
+        Reference<drawing::XShape> xBar(xBars->getByIndex(i), UNO_QUERY_THROW);
+        const double fStart = xBar->getPosition().Y;
+        const double fEnd = fStart + xBar->getSize().Height;
+        const OString sMessage("bar " + OString::number(i));
+        CPPUNIT_ASSERT_DOUBLES_EQUAL_MESSAGE(sMessage.getStr(),
+                                             fZeroY - std::max(fSum, fTotal) * fUnit, fStart, 3);
+        CPPUNIT_ASSERT_DOUBLES_EQUAL_MESSAGE(sMessage.getStr(),
+                                             fZeroY - std::min(fSum, fTotal) * fUnit, fEnd, 3);
     }
 }
 

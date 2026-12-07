@@ -18,6 +18,7 @@
  */
 
 #include <drawingml/chart/seriesmodel.hxx>
+#include <oox/token/namespaces.hxx>
 #include <oox/token/tokens.hxx>
 
 namespace oox::drawingml::chart {
@@ -120,7 +121,15 @@ SeriesModel::SeriesModel(bool bMSO2007Doc, sal_Int32 nTypeId) :
     mnTypeId(nTypeId),
     mnDataId(-1),
     mbBubble3d( !bMSO2007Doc ),
-    mbInvertNeg( !bMSO2007Doc ),
+    mbInvertNeg( !bMSO2007Doc &&
+            nTypeId != CX_TOKEN(boxWhisker) &&
+            nTypeId != CX_TOKEN(clusteredColumn) &&
+            nTypeId != CX_TOKEN(funnel) &&
+            nTypeId != CX_TOKEN(paretoLine) &&
+            nTypeId != CX_TOKEN(regionMap) &&
+            nTypeId != CX_TOKEN(sunburst) &&
+            nTypeId != CX_TOKEN(treemap) &&
+            nTypeId != CX_TOKEN(waterfall) ),
     mbSmooth( !bMSO2007Doc )
 {
 }

@@ -33,7 +33,7 @@ namespace
 enum
 {
     PROP_WATERFALL_TEMPLATE_DIMENSION,
-    PROP_WATERFALL_TEMPLATE_GEOMETRY3D
+    PROP_WATERFALL_TEMPLATE_GEOMETRY3D,
 };
 
 void lcl_AddPropertiesToVector(std::vector<Property>& rOutProperties)
@@ -76,26 +76,6 @@ WaterfallChartTypeTemplate::~WaterfallChartTypeTemplate() {}
 sal_Int32 WaterfallChartTypeTemplate::getDimension() const { return m_nDim; }
 
 // ____ ChartTypeTemplate ____
-bool WaterfallChartTypeTemplate::matchesTemplate2(const rtl::Reference<::chart::Diagram>& xDiagram,
-                                                  bool bAdaptProperties)
-{
-    bool bResult = ChartTypeTemplate::matchesTemplate2(xDiagram, bAdaptProperties);
-
-    // adapt solid-type of template according to values in series
-    if (bAdaptProperties && bResult && getDimension() == 3)
-    {
-        bool bGeomFound = false, bGeomAmbiguous = false;
-        sal_Int32 aCommonGeom = xDiagram->getGeometry3D(bGeomFound, bGeomAmbiguous);
-
-        if (!bGeomAmbiguous)
-        {
-            setFastPropertyValue_NoBroadcast(PROP_WATERFALL_TEMPLATE_GEOMETRY3D,
-                                             cpo::uno::Any(aCommonGeom));
-        }
-    }
-
-    return bResult;
-}
 
 std::vector<rtl::Reference<ChartType>> WaterfallChartTypeTemplate::createBareChartTypes()
 {

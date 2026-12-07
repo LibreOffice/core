@@ -181,6 +181,13 @@ public:
     virtual void createCoordinateSystems(
         const rtl::Reference< ::chart::Diagram > & xDiagram );
 
+    /* Determine if the first data point should appear on the abscissa (as for line
+       charts) or shifted off it (as for bar charts, so that the full width of the
+       bar is visible). This ends up informing
+       ExplicitScaleData::m_bShiftedCategoryPosition.
+    */
+    bool isCatPositionShifted() const;
+
     /** Sets categories at the scales of dimension 0 and the percent stacking at
         the scales of dimension 1 of all given coordinate systems.
 
