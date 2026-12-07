@@ -412,6 +412,8 @@ static const int CODA_WM_ASKLOGIN = WM_APP + 13;
 static const int CODA_WM_LOADACCOUNTPAGE = WM_APP + 14;
 // Says why something in an account window did not happen. The wParam owns the ReasonBox.
 static const int CODA_WM_SHOWREASON = WM_APP + 15;
+// Asks to save the edits of an editor frame that went away. The wParam is the tab id.
+static const int CODA_WM_ASKSAVELOCALLY = WM_APP + 16;
 
 // The title and text of a box over an account window.
 struct ReasonBox
@@ -451,6 +453,7 @@ struct LoginRequest
 static std::set<std::string> allowedLoginHosts;
 
 static void showLoginDialog(const LoginRequest& request);
+static void askToSaveLocally(int tabId, bool hasUploadPending);
 static void queueLogin(std::unique_ptr<LoginRequest> request);
 
 // The login the open dialog shows, then the logins that wait for it to close.
@@ -2457,6 +2460,10 @@ static LRESULT CALLBACK HiddenOwnerWndProc(HWND hWnd, UINT message, WPARAM wPara
 
         case CODA_WM_RETRYAFTERUNLOADING:
             retryLoadAfterUnloading((int)wParam);
+            return 0;
+
+        case CODA_WM_ASKSAVELOCALLY:
+            askToSaveLocally((int)wParam, lParam != 0);
             return 0;
 
         case CODA_WM_ASKLOGIN:
@@ -9369,6 +9376,57 @@ static void readLocalDocBytes(const DocumentTab& data, int id)
     postReplyToCall(data.hWnd, data.tabId, id, Util::base64Encode(bytes));
 }
 
+// The editor frame went away. Its unsaved edits, or a save the server does not have yet, are only
+// in the engine, so a box asks the user to save the document on this computer.
+static void askToSaveLocally(int tabId, bool hasUploadPending)
+{
+    DocumentTab* data = findTab(tabId);
+    if (!data)
+    {
+        LOG_DBG("The document of a gone editor frame closed before it was saved");
+        return;
+    }
+
+    const bool hasEdits = data->isModified || hasUploadPending;
+    if (!hasEdits || data->readyToClose)
+    {
+        LOG_DBG("The editor frame went away with nothing to save");
+        return;
+    }
+
+    const std::wstring title = translate("QObject", "Changes not saved");
+    const std::wstring text = translate("QObject",
+        "The document closed before your latest changes could reach the server. They are still "
+        "here. Save them on this computer, then upload the file to the server. This will be fixed "
+        "in the following release.");
+    const std::wstring saveLocally = translate("QObject", "Save Locally...");
+    const TASKDIALOG_BUTTON button = { IDOK, saveLocally.c_str() };
+
+    // With one button and no TDF_ALLOW_DIALOG_CANCELLATION, the box has no way to cancel.
+    TASKDIALOGCONFIG box = { sizeof(box) };
+    box.hwndParent = data->hWnd;
+    box.pszWindowTitle = title.c_str();
+    box.pszMainIcon = TD_WARNING_ICON;
+    box.pszContent = text.c_str();
+    box.cButtons = 1;
+    box.pButtons = &button;
+
+    const int appDocId = data->appDocId;
+    TaskDialogIndirect(&box, nullptr, nullptr, nullptr);
+
+    // The window can close, or open another document, while the box is open.
+    data = findTab(tabId);
+    if (!data || data->appDocId != appDocId)
+    {
+        LOG_WRN("The unsaved edits of a gone editor frame were lost: the document closed");
+        return;
+    }
+
+    LOG_INF("The editor frame went away with unsaved edits");
+    auto saveAs = wil::make_cotaskmem_string(L"MSG uno .uno:SaveAs");
+    processMessage(*data, saveAs);
+}
+
 // The arguments are a JSON array with the path, like ["device-desktop.css"].
 static void getBundledFile(const DocumentTab& data, int id, const std::string& arguments)
 {
@@ -9488,6 +9546,11 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
         {
             // The tab passes this on to each page it loads for the document from now on.
             data.readOnlyNoticeDismissed = true;
+        }
+        else if (s.starts_with(L"REMOTEUNSAVED "))
+        {
+            const bool hasUploadPending = s.ends_with(L"uploadpending=1");
+            PostMessageW(hiddenOwnerWindow, CODA_WM_ASKSAVELOCALLY, data.tabId, hasUploadPending);
         }
         else if (s == L"SAVESTARTED" || s == L"SAVECOMPLETED" || s == L"SAVEFAILED")
         {
