@@ -55,6 +55,7 @@
 /// <reference path="./TileMemory.test.ts" />
 /// <reference path="./CanvasTileUtils.test.ts" />
 /// <reference path="./CBounds.test.ts" />
+/// <reference path="./IconViewGridGeometry.test.ts" />
 /// <reference path="./CleanupSidebar.test.ts" />
 /// <reference path="./SlideAvatars.test.ts" />
 /// <reference path="./CPointSet.test.ts" />

@@ -1,4 +1,4 @@
-/* global describe it cy require beforeEach expect */
+/* global describe it cy require beforeEach expect Cypress */
 
 const helper = require('../../common/helper');
 const desktopHelper = require('../../common/desktop_helper');
@@ -50,6 +50,24 @@ describe(['tagdesktop'], 'Iconview keyboard navigation', { testIsolation: false 
 
 	function focusRow(row) {
 		cy.cGet('#SpecialCharactersDialog #showcharset_' + row).click();
+		cy.then(function () {
+			return helper.processToIdle(win);
+		});
+	}
+
+	// The charset is long enough that only the rows near the visible part are built, so the
+	// rows at the other end are not in the document.
+	function scrollCharsetTo(position) {
+		cy.cGet('#SpecialCharactersDialog #showcharset').scrollTo(position);
+		// The view gets the scroll event in the next frame, and builds the rows for the new
+		// position in a layouting task after that.
+		cy.then(function () {
+			return new Cypress.Promise(function (resolve) {
+				win.requestAnimationFrame(function () {
+					resolve();
+				});
+			});
+		});
 		cy.then(function () {
 			return helper.processToIdle(win);
 		});
@@ -122,5 +140,44 @@ describe(['tagdesktop'], 'Iconview keyboard navigation', { testIsolation: false 
 		focusedRow().then(function (row) {
 			expect(row, 'Left landed back on the previous symbol').to.equal(columns);
 		});
+	});
+
+	it('The keys keep working after the focused symbol scrolls out of the charset', function () {
+		focusRow(0);
+		scrollCharsetTo('bottom');
+
+		let focused;
+		focusedRow().then(function (row) {
+			expect(row, 'a symbol at the bottom took the focus').to.be.greaterThan(0);
+			focused = row;
+		});
+		cy.cGet('#SpecialCharactersDialog #showcharset .ui-iconview-entry[tabindex="0"]')
+			.should('have.length', 1);
+
+		cy.then(function () {
+			cy.realPress('ArrowLeft');
+		});
+		focusedRow().then(function (row) {
+			expect(row, 'Left moved from the symbol with the focus').to.equal(focused - 1);
+		});
+
+		scrollCharsetTo('top');
+	});
+
+	it('A symbol picked with the arrow keys stays picked after its row is built again', function () {
+		focusRow(0);
+		cy.then(function () {
+			cy.realPress('ArrowRight');
+		});
+		focusedRow().then(function (row) {
+			expect(row, 'Right picked the next symbol').to.equal(1);
+		});
+
+		scrollCharsetTo('bottom');
+		scrollCharsetTo('top');
+
+		cy.cGet('#SpecialCharactersDialog #showcharset .ui-iconview-entry.selected')
+			.should('have.length', 1)
+			.should('have.id', 'showcharset_1');
 	});
 });

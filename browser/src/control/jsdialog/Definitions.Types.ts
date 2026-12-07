@@ -661,6 +661,9 @@ interface IconViewElement extends HTMLElement {
 
 	updateRenders: (pos: number) => void;
 
+	// Marks the entry at the position as the only selected entry in the data of the view.
+	updateSelection: (position: number) => void;
+
 	// Set when the view reports the row scrolled to the top, and called when it
 	// scrolls by itself to show the selection.
 	scrolledBySelection?: () => void;

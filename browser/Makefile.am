@@ -930,6 +930,7 @@ COOL_JS_LST =\
 	src/control/jsdialog/Util.KeyboardRadioGroupNavigation.ts \
 	src/control/jsdialog/Util.FocusCycle.ts \
 	src/control/jsdialog/Util.FormulaBarSelectionHandle.ts \
+	src/control/jsdialog/Util.IconViewGridGeometry.ts \
 	src/control/jsdialog/Util.MessageRouter.ts \
 	src/control/jsdialog/Util.ModalHelper.js \
 	src/control/jsdialog/Util.OnDemandRenderer.ts \
