@@ -5956,14 +5956,14 @@ bool ChildSession::renderNextSlideLayer(SlideCompressor& scomp, const unsigned w
             output.resize(max_required_size);
             std::memcpy(output.data(), response.data(), response.size());
 
+            // The layer goes out as RGBA with straight alpha, in either tile mode. The functions
+            // only need the row size, and the pixmap is one flat array, so it passes as one row.
+            png_row_info rowInfo;
+            rowInfo.rowbytes = pixmap->size();
             if (tileMode == COKitTileMode::BGRA)
-            {
-                png_row_info rowInfo;
-                rowInfo.rowbytes = pixmap->size();
-                // Following function just needs row size to transform from BGRA to RGBA
-                // We have a flat array so its safe to pass pixmap size as row size
                 Png::unpremultiply_bgra_data(nullptr, &rowInfo, pixmap->data());
-            }
+            else
+                Png::unpremultiply_rgba_data(nullptr, &rowInfo, pixmap->data());
             size_t compSize = ZSTD_compress(&output[response.size()], compressed_max_size,
                                             pixmap->data(), pixmap->size(), -3);
 

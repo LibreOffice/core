@@ -117,8 +117,10 @@ if ('undefined' === typeof window) {
 				const img = new Uint8ClampedArray(
 					self.fzstd.decompress(e.data.rawData),
 				);
+				// The slide layer comes with straight alpha, and the bitmap holds it
+				// premultiplied, as the slideshow blends it.
 				createImageBitmap(new ImageData(img, e.data.width, e.data.height), {
-					premultiplyAlpha: 'none',
+					premultiplyAlpha: 'premultiply',
 				}).then((bitmap) => {
 					postMessage(
 						{
