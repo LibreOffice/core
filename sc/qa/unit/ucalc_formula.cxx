@@ -1439,7 +1439,7 @@ CPPUNIT_TEST_FIXTURE(TestFormula, testFormulaAnnotateTrimOnDoubleRefs)
         bool bMatrixFormula;
     };
 
-    constexpr sal_Int32 nTestCases = 9;
+    constexpr sal_Int32 nTestCases = 10;
     TestCase aTestCases[nTestCases] = {
         {
             u"=SUM(IF($C$1=A:A;B:B)/10*D1)"_ustr,
@@ -1500,6 +1500,13 @@ CPPUNIT_TEST_FIXTURE(TestFormula, testFormulaAnnotateTrimOnDoubleRefs)
         {
             u"=SUMPRODUCT(($A:$A>=C1:C1)*($A:$A<=D1:D1))"_ustr,
             ScRange(0, 0, 0, 0, 1048575, 0),     // A range of one cell counts as a cell.
+            4.0,
+            false
+        },
+
+        {
+            u"=SUMPRODUCT(($A:$A>=C1)*(B:B<>\"\"))"_ustr,
+            ScRange(-1, -1, -1, -1, -1, -1),     // B:B keeps its size, so $A:$A does too.
             4.0,
             false
         },
