@@ -23,6 +23,7 @@
 ab       0  1716   # Abkhaz, fake LCID
 af       0  1078   # Afrikaans
 am       0  1118   # Amharic
+an       0  1637   # Aragonese
 ar       0  1025
 ar-SA    0  1025
 as       0  1101   # Assamese

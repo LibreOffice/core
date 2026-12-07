@@ -20,6 +20,7 @@
 completelangiso=ab \
 af \
 am \
+an \
 ar \
 as \
 ast \
