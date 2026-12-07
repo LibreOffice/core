@@ -19,9 +19,10 @@
 
 #pragma once
 
-#include <tools/gen.hxx>
 #include <comphelper/OAccessible.hxx>
 #include <cppuhelper/implbase.hxx>
+#include <rtl/ref.hxx>
+#include <tools/gen.hxx>
 
 #include <com/sun/star/uno/Reference.hxx>
 #include <com/sun/star/accessibility/XAccessible.hpp>
@@ -40,7 +41,7 @@ class AccessibleImageBullet final : public comphelper::OAccessible
 
 public:
     /// Create accessible object for given parent
-    AccessibleImageBullet(css::uno::Reference<css::accessibility::XAccessible> xParent,
+    AccessibleImageBullet(const rtl::Reference<comphelper::OAccessible>& rpParent,
                           sal_Int64 nIndexInParent);
 
     // XAccessibleContext
@@ -145,7 +146,7 @@ private:
     sal_Int64 mnStateSet = 0;
 
     /// The shape we're the accessible for (unguarded)
-    css::uno::Reference< css::accessibility::XAccessible > mxParent;
+    rtl::Reference<comphelper::OAccessible> mpParent;
 };
 
 } // end of namespace accessibility

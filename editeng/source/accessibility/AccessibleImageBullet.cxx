@@ -46,13 +46,13 @@ using namespace ::com::sun::star::accessibility;
 namespace accessibility
 {
 
-AccessibleImageBullet::AccessibleImageBullet(uno::Reference<XAccessible> xParent,
-                                             sal_Int64 nIndexInParent) :
+AccessibleImageBullet::AccessibleImageBullet(
+    const rtl::Reference<comphelper::OAccessible>& rpParent, sal_Int64 nIndexInParent) :
     mnParagraphIndex( 0 ),
     mnIndexInParent(nIndexInParent),
     mpEditSource( nullptr ),
     maEEOffset( 0, 0 ),
-    mxParent(std::move( xParent ))
+    mpParent(rpParent)
 {
     // these are always on
     mnStateSet = AccessibleStateType::VISIBLE;
@@ -74,7 +74,7 @@ uno::Reference< XAccessible > SAL_CALL  AccessibleImageBullet::getAccessibleChil
 
 uno::Reference< XAccessible > SAL_CALL  AccessibleImageBullet::getAccessibleParent()
 {
-    return mxParent;
+    return mpParent;
 }
 
 sal_Int64 SAL_CALL  AccessibleImageBullet::getAccessibleIndexInParent()
@@ -197,7 +197,7 @@ void AccessibleImageBullet::SetEEOffset( const Point& rOffset )
 
 void SAL_CALL AccessibleImageBullet::dispose()
 {
-    mxParent = nullptr;
+    mpParent = nullptr;
     mpEditSource = nullptr;
 
     OAccessible::dispose();
