@@ -1,13 +1,37 @@
+diff --git a/node_modules/cypress/lib/exec/open.js b/node_modules/cypress/lib/exec/open.js
+index 8960ac0..7dee262 100644
+--- a/node_modules/cypress/lib/exec/open.js
++++ b/node_modules/cypress/lib/exec/open.js
+@@ -73,7 +73,8 @@ module.exports = {
+         const args = processOpenOptions(options);
+         return spawn.start(args, {
+           dev: options.dev,
+-          detached: Boolean(options.detached)
++          detached: Boolean(options.detached),
++          skipAddHeadless: true
+         });
+       } catch (err) {
+         if (err.details) {
 diff --git a/node_modules/cypress/lib/exec/spawn.js b/node_modules/cypress/lib/exec/spawn.js
-index 9d9374c..00f2359 100644
+index 9d9374c..6d66935 100644
 --- a/node_modules/cypress/lib/exec/spawn.js
 +++ b/node_modules/cypress/lib/exec/spawn.js
-@@ -121,6 +121,10 @@ module.exports = {
+@@ -96,7 +96,8 @@ module.exports = {
+       dev: false,
+       env: process.env,
+       detached: false,
+-      stdio: getStdio(needsXvfb)
++      stdio: getStdio(needsXvfb),
++      skipAddHeadless: false,
+     });
+     const spawn = (overrides = {}) => {
+       return new Promise((resolve, reject) => {
+@@ -121,6 +122,10 @@ module.exports = {
          if (!options.dev && verify.needsSandbox()) {
            electronArgs.push('--no-sandbox');
          }
 +        const headedIdx = args.indexOf('--headed');
-+        if (headedIdx === -1 || args[headedIdx + 1] !== true) {
++        if (!options.skipAddHeadless && (headedIdx === -1 || args[headedIdx + 1] !== true)) {
 +          electronArgs.push('--headless');
 +        }
  
