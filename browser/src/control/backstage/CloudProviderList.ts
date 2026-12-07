@@ -212,7 +212,8 @@ namespace CloudProviderList {
 	) => Promise<FetchReply>;
 
 	// The published list. The address stays the same, and the file behind it changes.
-	export const remoteUrl = 'https://col.la/codacloudproviders';
+	export const remoteUrl =
+		'https://pkgs.collaboraoffice.com/downloads/cloudproviders.json';
 
 	// The last downloaded list after validation, stored in the format of the file.
 	const cacheKey = 'coda.cloudProviderList';
