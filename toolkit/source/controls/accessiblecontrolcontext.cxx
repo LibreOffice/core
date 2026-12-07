@@ -55,7 +55,7 @@ OAccessibleControlContext::OAccessibleControlContext(const rtl::Reference<UnoCon
     // start listening at the model
     startModelListening();
 
-    m_aControl = css::uno::WeakReference<css::awt::XControl>(rpControl);
+    m_aControl = unotools::WeakReference<UnoControl>(rpControl);
 }
 
 OAccessibleControlContext::~OAccessibleControlContext() { ensureDisposed(); }
@@ -177,10 +177,10 @@ OUString OAccessibleControlContext::getModelStringProperty(const OUString& _pPro
 
 vcl::Window* OAccessibleControlContext::implGetWindow(Reference<awt::XWindow>* _pxUNOWindow) const
 {
-    Reference<awt::XControl> xControl(m_aControl);
+    rtl::Reference<UnoControl> pControl(m_aControl);
     Reference<awt::XWindow> xWindow;
-    if (xControl.is())
-        xWindow.set(xControl->getPeer(), css::uno::UNO_QUERY);
+    if (pControl.is())
+        xWindow.set(pControl->getPeer(), css::uno::UNO_QUERY);
 
     vcl::Window* pWindow = xWindow.is() ? VCLUnoHelper::GetWindow(xWindow) : nullptr;
 

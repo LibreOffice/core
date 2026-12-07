@@ -23,6 +23,7 @@
 #include <com/sun/star/lang/XEventListener.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <rtl/ref.hxx>
+#include <unotools/weakref.hxx>
 
 namespace vcl
 {
@@ -114,8 +115,8 @@ private:
         m_xControlModel; // the model of the control whose context we implement
     css::uno::Reference<css::beans::XPropertySetInfo>
         m_xModelPropsInfo; // the cached property set info of the model
-    // the XControl whose XAccessibleContext this OAccessibleControlContext is
-    css::uno::WeakReference<css::awt::XControl> m_aControl;
+    // the UnoControl whose XAccessibleContext this OAccessibleControlContext is
+    unotools::WeakReference<UnoControl> m_aControl;
 };
 
 } // namespace toolkit
