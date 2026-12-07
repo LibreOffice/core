@@ -251,6 +251,18 @@ CPPUNIT_TEST_FIXTURE(SdExportTest3, testTextRotation)
     }
 }
 
+CPPUNIT_TEST_FIXTURE(SdExportTest3, testAnimationFractionalTimesPPT)
+{
+    createSdImpressDoc("odp/animation-fractional-times.fodp");
+    saveAndReload(TestFilter::PPT);
+    save(TestFilter::ODP);
+    xmlDocUniquePtr pXmlDoc = parseExport(u"content.xml"_ustr);
+    // Without the fix in place, this was 1s
+    assertXPath(pXmlDoc, "//anim:animate", "dur", u"1.001s");
+    // Without the fix in place, this was 1.002s
+    assertXPath(pXmlDoc, "//anim:par[anim:animate]", "begin", u"1.003s");
+}
+
 CPPUNIT_TEST_FIXTURE(SdExportTest3, testTdf115394PPT)
 {
     createSdImpressDoc("ppt/tdf115394.ppt");

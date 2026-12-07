@@ -57,6 +57,7 @@
 #include <SdSoundLink.hxx>
 #include <com/sun/star/presentation/XSoundReference.hpp>
 #include "../ppt/pptanimations.hxx"
+#include <o3tl/float_int_conversion.hxx>
 #include <filter/msfilter/escherex.hxx>
 #include <osl/diagnose.h>
 #include <tools/debug.hxx>
@@ -796,7 +797,7 @@ void AnimationExporter::exportAnimNode( SvStream& rStrm, const Reference< XAnima
     }
     else if ( xNode->getDuration() >>= fDuration )
     {
-        aAnim.mnDuration = static_cast<sal_Int32>( fDuration * 1000.0 );
+        aAnim.mnDuration = o3tl::saturating_cast<sal_Int32>(std::round(fDuration * 1000.0));
     }
     else
         aAnim.mnDuration = -1;
@@ -1305,7 +1306,7 @@ void AnimationExporter::exportAnimEvent( SvStream& rStrm, const Reference< XAnim
                                 nBegin = -1;
                         }
                         else if ( aEvent.Offset >>= fTiming )
-                            nBegin = static_cast<sal_Int32>( fTiming * 1000.0 );
+                            nBegin = o3tl::saturating_cast<sal_Int32>(std::round(fTiming * 1000.0));
                     }
                     aSource = aEvent.Source;
                 }
@@ -1318,7 +1319,7 @@ void AnimationExporter::exportAnimEvent( SvStream& rStrm, const Reference< XAnim
                 else if ( aAny >>= fTiming )
                 {
                     bCreateEvent = true;
-                    nBegin = static_cast<sal_Int32>( fTiming * 1000.0 );
+                    nBegin = o3tl::saturating_cast<sal_Int32>(std::round(fTiming * 1000.0));
                 }
             }
             break;
@@ -1788,7 +1789,8 @@ void AnimationExporter::exportAnimateKeyPoints( SvStream& rStrm, const Reference
     {
         {
             EscherExAtom aAnimKeyTime( rStrm, DFF_msofbtAnimKeyTime );
-            sal_Int32 nKeyTime = static_cast<sal_Int32>( aKeyTimes[ i ] * 1000.0 );
+            sal_Int32 nKeyTime
+                = o3tl::saturating_cast<sal_Int32>(std::round(aKeyTimes[i] * 1000.0));
             rStrm.WriteInt32( nKeyTime );
         }
         Any aAny[ 2 ];
