@@ -19,33 +19,36 @@ ifeq ($(gb_Side),build)
 gb_Module_SKIPTARGETS := check coverage slowcheck screenshot subsequentcheck uicheck
 endif
 
-ifeq ($(MAKECMDGOALS),build)
+# finish-staged-clean comes with every build
+gb_SpeedUpTargets_GOALS := $(filter-out finish-staged-clean,$(MAKECMDGOALS))
+
+ifeq ($(gb_SpeedUpTargets_GOALS),build)
 gb_Module_SKIPTARGETS := check coverage slowcheck screenshot subsequentcheck uicheck
 endif
 
-ifeq (,$(filter perfcheck,$(MAKECMDGOALS)))
+ifeq (,$(filter perfcheck,$(gb_SpeedUpTargets_GOALS)))
 gb_Module_SKIPTARGETS += perfcheck
 else
 gb_Module_SKIPTARGETS += check coverage slowcheck screenshot subsequentcheck uicheck
 endif
 
-ifneq ($(strip $(MAKECMDGOALS)),)
+ifneq ($(strip $(gb_SpeedUpTargets_GOALS)),)
 # speed up depending on the target
 gb_SpeedUpTargets_LEVEL_4 := debugrun help translations install-package-% packageinfo
 gb_SpeedUpTargets_LEVEL_3 := showmodules $(gb_SpeedUpTargets_LEVEL_4)
 gb_SpeedUpTargets_LEVEL_2 := $(gb_SpeedUpTargets_LEVEL_3)
 gb_SpeedUpTargets_LEVEL_1 := clean showdeliverables $(gb_PackageInfo_get_target)/% $(gb_SpeedUpTargets_LEVEL_2)
 
-ifeq (T,$(if $(filter-out $(gb_SpeedUpTargets_LEVEL_1),$(MAKECMDGOALS)),,T))
+ifeq (T,$(if $(filter-out $(gb_SpeedUpTargets_LEVEL_1),$(gb_SpeedUpTargets_GOALS)),,T))
 gb_FULLDEPS :=
 
-ifeq (T,$(if $(filter-out $(gb_SpeedUpTargets_LEVEL_2),$(MAKECMDGOALS)),,T))
+ifeq (T,$(if $(filter-out $(gb_SpeedUpTargets_LEVEL_2),$(gb_SpeedUpTargets_GOALS)),,T))
 gb_Module_SKIPTARGETS += check coverage slowcheck screenshot subsequentcheck uicheck
 
-ifeq (T,$(if $(filter-out $(gb_SpeedUpTargets_LEVEL_3),$(MAKECMDGOALS)),,T))
+ifeq (T,$(if $(filter-out $(gb_SpeedUpTargets_LEVEL_3),$(gb_SpeedUpTargets_GOALS)),,T))
 gb_Module_SKIPTARGETS += build
 
-ifeq (T,$(if $(filter-out $(gb_SpeedUpTargets_LEVEL_4),$(MAKECMDGOALS)),,T))
+ifeq (T,$(if $(filter-out $(gb_SpeedUpTargets_LEVEL_4),$(gb_SpeedUpTargets_GOALS)),,T))
 gb_Module_SKIPTARGETS += module
 
 endif
