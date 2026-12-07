@@ -21,6 +21,7 @@ class JsonWriter;
 namespace drawinglayer::attribute
 {
 class SdrLineAttribute;
+class SdrLineStartEndAttribute;
 }
 
 namespace svx::vector
@@ -30,9 +31,14 @@ namespace svx::vector
 const drawinglayer::attribute::SdrLineAttribute& defaultLineLook();
 
 /// writes how a line looks as the node aName, only what differs from defaultLineLook(), the
-/// lengths in twips: color, width, transparence, linejoin, linecap and the dashes as stroke
+/// lengths in twips: color, width, transparence, linejoin, linecap and the dashes as stroke.
+/// Where pLineStartEnd is given, an active line start or end is written as lineStart or lineEnd:
+/// its polygons scaled and docked at the origin as path, its width, and the length of the line
+/// it consumes
 void writeLineLook(tools::JsonWriter& rWriter, std::string_view aName,
-                   const drawinglayer::attribute::SdrLineAttribute& rLine);
+                   const drawinglayer::attribute::SdrLineAttribute& rLine,
+                   const drawinglayer::attribute::SdrLineStartEndAttribute* pLineStartEnd
+                   = nullptr);
 
 /// writes defaultLineLook() whole as the node "lineLookDefaults", the same way
 void writeLineLookDefaults(tools::JsonWriter& rWriter);

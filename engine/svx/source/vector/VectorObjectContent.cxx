@@ -11,6 +11,8 @@
 
 #include <svx/VectorObjectContent.hxx>
 #include "Vector3DContent.hxx"
+#include "VectorLineLook.hxx"
+#include <sdr/primitive2d/sdrattributecreator.hxx>
 
 #include <algorithm>
 #include <cmath>
@@ -1588,6 +1590,15 @@ void describeObject(SdrObject& rObject, ObjectContent& rContent,
             rContent.mnTiedToAtStart = pAtStart ? idOf(*pAtStart) : 0;
             rContent.mnTiedToAtEnd = pAtEnd ? idOf(*pAtEnd) : 0;
             rContent.moRouting = routingOf(*pConnector);
+
+            // the same attributes the connector draws its line from
+            const SfxItemSet& rSet = pConnector->GetMergedItemSet();
+            const drawinglayer::attribute::SdrLineAttribute aLine(
+                drawinglayer::primitive2d::createNewSdrLineAttribute(rSet));
+            if (!aLine.isDefault())
+                rContent.moLineLook = ObjectContent::LineLook{
+                    aLine, drawinglayer::primitive2d::createNewSdrLineStartEndAttribute(
+                               rSet, aLine.getWidth()) };
         }
 
         /*
@@ -2133,6 +2144,10 @@ void writeEntryGeometry(tools::JsonWriter& rWriter, const ObjectContent& rConten
 
     if (rContent.moRouting)
         writeRouting(rWriter, *rContent.moRouting);
+
+    if (rContent.moLineLook)
+        writeLineLook(rWriter, "line", rContent.moLineLook->maLine,
+                      &rContent.moLineLook->maLineStartEnd);
 
     if (!rContent.maOwnGluePoints.empty())
     {

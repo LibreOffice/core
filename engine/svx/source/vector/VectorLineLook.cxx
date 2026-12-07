@@ -11,7 +11,11 @@
 
 #include "VectorLineLook.hxx"
 
+#include <basegfx/matrix/b2dhommatrixtools.hxx>
+#include <basegfx/polygon/b2dlinegeometry.hxx>
+#include <basegfx/polygon/b2dpolypolygontools.hxx>
 #include <drawinglayer/attribute/sdrlineattribute.hxx>
+#include <drawinglayer/attribute/sdrlinestartendattribute.hxx>
 #include <o3tl/unit_conversion.hxx>
 #include <sdr/primitive2d/sdrattributecreator.hxx>
 #include <svl/itemset.hxx>
@@ -85,6 +89,24 @@ void putLine(tools::JsonWriter& rWriter, const drawinglayer::attribute::SdrLineA
             rWriter.putSimpleValue(fLength * constTwipsPerUnit);
     }
 }
+
+/// a line start or end as the node aName: made ready at the origin, so that only placing it on
+/// the line is left, all in twips
+void putLineStartEnd(tools::JsonWriter& rWriter, std::string_view aName,
+                     const basegfx::B2DPolyPolygon& rPolyPolygon, double fWidth, bool bCentered)
+{
+    double fConsumed(0.0);
+    basegfx::B2DPolyPolygon aAtOrigin(basegfx::utils::createLineStartEndAtOrigin(
+        rPolyPolygon, fWidth, bCentered ? 0.5 : 0.0, &fConsumed));
+    if (!aAtOrigin.count())
+        return;
+    aAtOrigin.transform(basegfx::utils::createScaleB2DHomMatrix(constTwipsPerUnit, constTwipsPerUnit));
+
+    auto aNode = rWriter.startNode(aName);
+    rWriter.put("path", basegfx::utils::exportToSvgD(aAtOrigin, true, true, false));
+    rWriter.put("width", fWidth * constTwipsPerUnit);
+    rWriter.put("consumed", fConsumed * constTwipsPerUnit);
+}
 }
 
 const drawinglayer::attribute::SdrLineAttribute& defaultLineLook()
@@ -98,10 +120,19 @@ const drawinglayer::attribute::SdrLineAttribute& defaultLineLook()
 }
 
 void writeLineLook(tools::JsonWriter& rWriter, std::string_view aName,
-                   const drawinglayer::attribute::SdrLineAttribute& rLine)
+                   const drawinglayer::attribute::SdrLineAttribute& rLine,
+                   const drawinglayer::attribute::SdrLineStartEndAttribute* pLineStartEnd)
 {
     auto aLine = rWriter.startNode(aName);
     putLine(rWriter, rLine, &defaultLineLook());
+    if (!pLineStartEnd || pLineStartEnd->isDefault())
+        return;
+    if (pLineStartEnd->isStartActive())
+        putLineStartEnd(rWriter, "lineStart", pLineStartEnd->getStartPolyPolygon(),
+                        pLineStartEnd->getStartWidth(), pLineStartEnd->isStartCentered());
+    if (pLineStartEnd->isEndActive())
+        putLineStartEnd(rWriter, "lineEnd", pLineStartEnd->getEndPolyPolygon(),
+                        pLineStartEnd->getEndWidth(), pLineStartEnd->isEndCentered());
 }
 
 void writeLineLookDefaults(tools::JsonWriter& rWriter)

@@ -29,6 +29,31 @@ namespace com::sun::star::drawing { enum class LineCap; }
 
 namespace basegfx::utils
 {
+        /** Create the line start or end element ready to be placed on a line, at the origin
+
+            The element is scaled to fWidth and centered in X, its docking position lies at the
+            origin and it points to negative Y. Placing it on a line means rotating it by the
+            direction from the point that lies the consumed length along the line to the end of
+            the line, plus 90 degrees, and moving it to that end. Nothing of the line is needed
+            for this part, so the result can be kept for lines of any shape.
+
+            @param rArrow, fWidth, fDockingPosition, fShift
+            As for createAreaGeometryForLineStartEnd.
+
+            @param pConsumedLength
+            Gets how much of the line the element overlaps (consumes).
+
+            @return
+            The line start or end polygon, scaled and docked at the origin; empty for an empty
+            element or a width of zero
+        */
+        BASEGFX_DLLPUBLIC B2DPolyPolygon createLineStartEndAtOrigin(
+            const B2DPolyPolygon& rArrow,
+            double fWidth,
+            double fDockingPosition,
+            double* pConsumedLength = nullptr,
+            double fShift = 0.0);
+
         /** Create line start/end geometry element, mostly arrows and things like that.
 
             @param rCandidate

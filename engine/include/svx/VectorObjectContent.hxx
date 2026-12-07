@@ -17,6 +17,8 @@
 #include <basegfx/matrix/b3dhommatrix.hxx>
 #include <basegfx/vector/b3dvector.hxx>
 #include <com/sun/star/drawing/ShadeMode.hpp>
+#include <drawinglayer/attribute/sdrlineattribute.hxx>
+#include <drawinglayer/attribute/sdrlinestartendattribute.hxx>
 #include <drawinglayer/primitive3d/baseprimitive3d.hxx>
 #include <basegfx/point/b2dpoint.hxx>
 #include <basegfx/polygon/b2dpolypolygon.hxx>
@@ -347,6 +349,19 @@ struct ObjectContent
     /// The routing numbers of a connector. Nothing for anything else.
     std::optional<ConnectorRouting> moRouting;
 
+    /** How the line of an object looks: its line, and the arrows at its start and end. Only a
+        connector has it so far, and only where its line is drawn. */
+    struct LineLook
+    {
+        drawinglayer::attribute::SdrLineAttribute maLine;
+        drawinglayer::attribute::SdrLineStartEndAttribute maLineStartEnd;
+
+        bool operator==(const LineLook&) const = default;
+    };
+
+    /// The look of the object's line. Nothing for an object without one.
+    std::optional<LineLook> moLineLook;
+
     /** One of the points someone added to the object for a connector to tie itself to. The
         place is given on the object rather than on the page: 0 and 0 is the upper left corner
         of the object and 1 and 1 the lower right one, so the point follows the object
@@ -643,7 +658,8 @@ struct ObjectContent
                && mbScaleLooksOwn == rOther.mbScaleLooksOwn
                && mbTiedAtStart == rOther.mbTiedAtStart && mbTiedAtEnd == rOther.mbTiedAtEnd
                && mnTiedToAtStart == rOther.mnTiedToAtStart && mnTiedToAtEnd == rOther.mnTiedToAtEnd
-               && moRouting == rOther.moRouting && maOwnGluePoints == rOther.maOwnGluePoints
+               && moRouting == rOther.moRouting && moLineLook == rOther.moLineLook
+               && maOwnGluePoints == rOther.maOwnGluePoints
                && maSideGluePoints == rOther.maSideGluePoints && moScene3D == rOther.moScene3D
                && mo3DMapping == rOther.mo3DMapping && maPrimitives3D == rOther.maPrimitives3D;
     }

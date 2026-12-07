@@ -83,6 +83,18 @@
 #include <svx/xlnclit.hxx>
 #include <svx/xlinjoit.hxx>
 #include <svx/xlnwtit.hxx>
+#include <basegfx/polygon/b2dpolygontools.hxx>
+#include <svx/sxekitm.hxx>
+#include <svx/svdoedge.hxx>
+#include <svx/xdash.hxx>
+#include <svx/xlndsit.hxx>
+#include <svx/xlnedcit.hxx>
+#include <svx/xlnedit.hxx>
+#include <svx/xlnedwit.hxx>
+#include <svx/xlnstcit.hxx>
+#include <svx/xlnstit.hxx>
+#include <svx/xlnstwit.hxx>
+#include <svx/xlntrit.hxx>
 
 #include <basegfx/matrix/b3dhommatrix.hxx>
 #include <drawinglayer/primitive2d/Primitive2DContainer.hxx>
@@ -713,6 +725,109 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testStrokeNoLineJoin)
             CPPUNIT_ASSERT_EQUAL(bool(aCurvedEdges[nObject][nEdge]), bCurved);
         }
     }
+}
+
+CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testConnectorSendsItsLineLook)
+{
+    // A connector carries the look of its line with its arrows, so that the client can draw a
+    // run it routes itself as the connector draws its line.
+    createBlankDoc();
+    SdrPage* pPage = page(1);
+    SdrModel& rModel = pPage->getSdrModelFromSdrPage();
+
+    basegfx::B2DPolygon aArrow;
+    aArrow.append(basegfx::B2DPoint(0, 300));
+    aArrow.append(basegfx::B2DPoint(150, 0));
+    aArrow.append(basegfx::B2DPoint(300, 300));
+    aArrow.setClosed(true);
+    // a notched back, where the line stops at the notch and not behind it
+    basegfx::B2DPolygon aNotched(aArrow);
+    aNotched.append(basegfx::B2DPoint(150, 200));
+    const basegfx::B2DPolygon aCircle(
+        basegfx::utils::createPolygonFromCircle(basegfx::B2DPoint(0, 0), 100));
+
+    const auto addConnector = [&](SdrEdgeKind eKind, const Point& rStart, const Point& rEnd) {
+        rtl::Reference<SdrEdgeObj> pConnector = new SdrEdgeObj(rModel);
+        pConnector->SetMergedItem(SdrEdgeKindItem(eKind));
+        pConnector->SetMergedItem(XLineStyleItem(drawing::LineStyle_SOLID));
+        pConnector->SetMergedItem(XLineColorItem(OUString(), Color(0x1f4e79)));
+        pConnector->SetTailPoint(true, rStart);
+        pConnector->SetTailPoint(false, rEnd);
+        pPage->NbcInsertObject(pConnector.get());
+        return pConnector;
+    };
+    const auto setEnd = [](SdrEdgeObj& rConnector, const basegfx::B2DPolygon& rShape,
+                           sal_Int32 nWidth, bool bCentered) {
+        rConnector.SetMergedItem(XLineEndItem(u"end"_ustr, basegfx::B2DPolyPolygon(rShape)));
+        rConnector.SetMergedItem(XLineEndWidthItem(nWidth));
+        rConnector.SetMergedItem(XLineEndCenterItem(bCentered));
+    };
+    const auto setStart = [](SdrEdgeObj& rConnector, const basegfx::B2DPolygon& rShape,
+                             sal_Int32 nWidth, bool bCentered) {
+        rConnector.SetMergedItem(XLineStartItem(u"start"_ustr, basegfx::B2DPolyPolygon(rShape)));
+        rConnector.SetMergedItem(XLineStartWidthItem(nWidth));
+        rConnector.SetMergedItem(XLineStartCenterItem(bCentered));
+    };
+
+    // the lines meeting at right angles, an arrow at the end
+    auto pOrtho = addConnector(SdrEdgeKind::OrthoLines, Point(1000, 1000), Point(6000, 4000));
+    setEnd(*pOrtho, aArrow, 400, false);
+    // so narrow that the arrows reach round the corners
+    auto pNarrow = addConnector(SdrEdgeKind::OrthoLines, Point(8000, 1000), Point(8300, 1400));
+    setStart(*pNarrow, aArrow, 500, false);
+    setEnd(*pNarrow, aArrow, 500, false);
+    // a curve with circles centered on its ends
+    auto pCurve = addConnector(SdrEdgeKind::Bezier, Point(11000, 1000), Point(16000, 4000));
+    setStart(*pCurve, aCircle, 300, true);
+    setEnd(*pCurve, aCircle, 300, true);
+    // one dashed, wide and see-through line, a notched arrow at the end
+    auto pLine = addConnector(SdrEdgeKind::OneLine, Point(1000, 6000), Point(6000, 9000));
+    pLine->SetMergedItem(XLineStyleItem(drawing::LineStyle_DASH));
+    pLine->SetMergedItem(
+        XLineDashItem(OUString(), XDash(drawing::DashStyle_RECT, 1, 300, 1, 600, 200)));
+    pLine->SetMergedItem(XLineWidthItem(150));
+    pLine->SetMergedItem(XLineTransparenceItem(40));
+    setEnd(*pLine, aNotched, 600, false);
+    // lines that meet with no join, round caps
+    auto pThree = addConnector(SdrEdgeKind::OrthoLines, Point(8000, 6000), Point(13000, 9000));
+    pThree->SetMergedItem(XLineWidthItem(200));
+    pThree->SetMergedItem(XLineJointItem(drawing::LineJoint_NONE));
+    pThree->SetMergedItem(XLineCapItem(drawing::LineCap_ROUND));
+    setEnd(*pThree, aArrow, 500, false);
+    // no line at all
+    auto pHidden = addConnector(SdrEdgeKind::OrthoLines, Point(15000, 6000), Point(20000, 9000));
+    pHidden->SetMergedItem(XLineStyleItem(drawing::LineStyle_NONE));
+
+    auto aJson = getVectorPrimitives(u"testConnectorSendsItsLineLook");
+
+    const auto lineOf = [&aJson](SdrObject& rObject) {
+        const auto oEntry = findEntryOfObject(aJson, rObject.GetUniqueID());
+        CPPUNIT_ASSERT(oEntry.has_value());
+        return oEntry->at("/line");
+    };
+    // only an arrow that is set travels, made ready to be placed on the line
+    const auto oOrtho = lineOf(*pOrtho);
+    CPPUNIT_ASSERT(oOrtho.has_value());
+    CPPUNIT_ASSERT(!oOrtho->has("/lineStart"));
+    CPPUNIT_ASSERT(!oOrtho->getString("/lineEnd/path").value_or(OString()).isEmpty());
+    CPPUNIT_ASSERT(oOrtho->getDouble("/lineEnd/width").value_or(0) > 0);
+    CPPUNIT_ASSERT(oOrtho->getDouble("/lineEnd/consumed").value_or(0) > 0);
+    // a circle centered on the end consumes half of its height
+    const auto oCurve = lineOf(*pCurve);
+    CPPUNIT_ASSERT(oCurve.has_value());
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(oCurve->getDouble("/lineStart/width").value_or(0) * 0.5,
+                                 oCurve->getDouble("/lineStart/consumed").value_or(0), 0.01);
+    // the parts of the line that differ from the defaults
+    const auto oLine = lineOf(*pLine);
+    CPPUNIT_ASSERT(oLine.has_value());
+    CPPUNIT_ASSERT(oLine->has("/stroke/dotDashArray"));
+    CPPUNIT_ASSERT(oLine->getDouble("/transparence").value_or(0) > 0);
+    const auto oThree = lineOf(*pThree);
+    CPPUNIT_ASSERT(oThree.has_value());
+    CPPUNIT_ASSERT_EQUAL("none"_ostr, oThree->getString("/linejoin").value_or(OString()));
+    // a connector that draws no line has no look of it
+    CPPUNIT_ASSERT(!lineOf(*pHidden).has_value());
+
 }
 
 CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testPartVersionRisesOnObjectChange)

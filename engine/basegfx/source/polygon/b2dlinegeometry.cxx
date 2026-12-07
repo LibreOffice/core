@@ -36,29 +36,25 @@
 
 namespace basegfx::utils
 {
-        B2DPolyPolygon createAreaGeometryForLineStartEnd(
-            const B2DPolygon& rCandidate,
+        B2DPolyPolygon createLineStartEndAtOrigin(
             const B2DPolyPolygon& rArrow,
-            bool bStart,
             double fWidth,
-            double fCandidateLength,
-            double fDockingPosition, // 0->top, 1->bottom
+            double fDockingPosition,
             double* pConsumedLength,
             double fShift)
         {
             B2DPolyPolygon aRetval;
-            assert((rCandidate.count() > 1) && "createAreaGeometryForLineStartEnd: Line polygon has too few points");
-            assert((rArrow.count() > 0) && "createAreaGeometryForLineStartEnd: Empty arrow utils::PolyPolygon");
-            assert((fWidth > 0.0) && "createAreaGeometryForLineStartEnd: Width too small");
+            assert((rArrow.count() > 0) && "createLineStartEndAtOrigin: Empty arrow utils::PolyPolygon");
+            assert((fWidth > 0.0) && "createLineStartEndAtOrigin: Width too small");
             assert((fDockingPosition >= 0.0 && fDockingPosition <= 1.0) &&
-                "createAreaGeometryForLineStartEnd: fDockingPosition out of range [0.0 .. 1.0]");
+                "createLineStartEndAtOrigin: fDockingPosition out of range [0.0 .. 1.0]");
 
             if(fWidth < 0.0)
             {
                 fWidth = -fWidth;
             }
 
-            if(rCandidate.count() > 1 && rArrow.count() && !fTools::equalZero(fWidth))
+            if(rArrow.count() && !fTools::equalZero(fWidth))
             {
                 if(fDockingPosition < 0.0)
                 {
@@ -147,6 +143,42 @@ namespace basegfx::utils
                     }
                 }
 
+                aRetval.transform(aArrowTransform);
+                aRetval.setClosed(true);
+
+                // if pConsumedLength is asked for, fill it
+                if(pConsumedLength)
+                {
+                    *pConsumedLength = fConsumedLength;
+                }
+            }
+
+            return aRetval;
+        }
+
+        B2DPolyPolygon createAreaGeometryForLineStartEnd(
+            const B2DPolygon& rCandidate,
+            const B2DPolyPolygon& rArrow,
+            bool bStart,
+            double fWidth,
+            double fCandidateLength,
+            double fDockingPosition, // 0->top, 1->bottom
+            double* pConsumedLength,
+            double fShift)
+        {
+            assert((rCandidate.count() > 1) && "createAreaGeometryForLineStartEnd: Line polygon has too few points");
+
+            if(rCandidate.count() <= 1)
+            {
+                return B2DPolyPolygon();
+            }
+
+            double fConsumedLength(0.0);
+            B2DPolyPolygon aRetval(
+                createLineStartEndAtOrigin(rArrow, fWidth, fDockingPosition, &fConsumedLength, fShift));
+
+            if(aRetval.count())
+            {
                 const B2DVector aHead(rCandidate.getB2DPoint(bStart ? 0 : rCandidate.count() - 1));
                 const B2DVector aTail(getPositionAbsolute(rCandidate,
                     bStart ? fConsumedLength : fCandidateLength - fConsumedLength, fCandidateLength));
@@ -155,15 +187,10 @@ namespace basegfx::utils
                 const B2DVector aTargetDirection(aHead - aTail);
                 const double fRotation(atan2(aTargetDirection.getY(), aTargetDirection.getX()) + M_PI_2);
 
-                // rotate around docking position
-                aArrowTransform.rotate(fRotation);
-
-                // move arrow docking position to polygon head
-                aArrowTransform.translate(aHead.getX(), aHead.getY());
-
-                // transform retval and close
-                aRetval.transform(aArrowTransform);
-                aRetval.setClosed(true);
+                // rotate around docking position, then move it to the polygon head
+                B2DHomMatrix aPlacement(createRotateB2DHomMatrix(fRotation));
+                aPlacement.translate(aHead.getX(), aHead.getY());
+                aRetval.transform(aPlacement);
 
                 // if pConsumedLength is asked for, fill it
                 if(pConsumedLength)
