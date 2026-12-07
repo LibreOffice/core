@@ -51,14 +51,10 @@ css::uno::Reference<css::accessibility::XAccessible> SidebarWinAccessible::getAc
 {
     SolarMutexGuard aGuard;
 
-    css::uno::Reference<css::accessibility::XAccessible> xAccParent;
-
     if (mpAnchorFrame && mrViewShell.GetAccessibleMap())
-    {
-        xAccParent = mrViewShell.GetAccessibleMap()->GetContext(mpAnchorFrame, false);
-    }
+        return mrViewShell.GetAccessibleMap()->GetContext(mpAnchorFrame, false);
 
-    return xAccParent;
+    return {};
 }
 
 sal_Int64 SAL_CALL SidebarWinAccessible::getAccessibleIndexInParent()
