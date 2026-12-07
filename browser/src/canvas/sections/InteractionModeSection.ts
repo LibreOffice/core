@@ -14,8 +14,12 @@
 	hands every press, movement and release on it to the mode, and draws what the mode shows. It
 	knows nothing of what the mode does. It stays a while after the mode is over where the mode
 	still draws something that waits for the engine, taking no mouse then.
+	It is bound to the tiles, so it covers the page wherever the document is shown, and lies above
+	the selection of the objects. Each event it takes goes no further down to the sections bound
+	to the tiles, so while a mode is on the page answers only through the mode.
 */
-class InteractionModeSection extends WholePageSection {
+class InteractionModeSection extends CanvasSectionObject {
+	boundToSection: string = app.CSections.Tiles.name;
 	processingOrder: number = app.CSections.InteractionMode.processingOrder;
 	drawingOrder: number = app.CSections.InteractionMode.drawingOrder;
 	zIndex: number = app.CSections.InteractionMode.zIndex;
@@ -35,7 +39,6 @@ class InteractionModeSection extends WholePageSection {
 	}
 
 	onInitialize(): void {
-		super.onInitialize();
 		this.context.canvas.addEventListener('pointerdown', this.rightPressed);
 		this.context.canvas.addEventListener('pointerup', this.rightReleased);
 	}
@@ -43,6 +46,62 @@ class InteractionModeSection extends WholePageSection {
 	onRemove(): void {
 		this.context.canvas.removeEventListener('pointerdown', this.rightPressed);
 		this.context.canvas.removeEventListener('pointerup', this.rightReleased);
+	}
+
+	/// Whether each axis of the pane of a sheet that a drag began in is frozen. The drag keeps to
+	/// that pane until it ends, as it keeps to its ScGridWindow on the desktop. Null outside one.
+	private heldPane: boolean[] | null = null;
+
+	/// Whether the section takes its points as on a sheet, where frozen panes do not scroll.
+	private static onASheet(): boolean {
+		const docLayer = app.map._docLayer;
+		return docLayer._docType === 'spreadsheet' && !docLayer.isCalcRTL();
+	}
+
+	/// The point of the view, counted from the document anchor, of a point on the section.
+	private inTheView(point: cool.SimplePoint): number[] {
+		const anchor = this.containerObject.getDocumentAnchor();
+		return [
+			point.pX + this.myTopLeft[0] - anchor[0],
+			point.pY + this.myTopLeft[1] - anchor[1],
+		];
+	}
+
+	/// A drag begins at that point on the section, and its points keep to the pane it is in.
+	private holdThePane(point: cool.SimplePoint): void {
+		if (!InteractionModeSection.onASheet()) return;
+		const [x, y] = this.inTheView(point);
+		this.heldPane = MouseControl.frozenAt(x, y);
+	}
+
+	/// The drag is over.
+	private releaseThePane(): void {
+		this.heldPane = null;
+	}
+
+	/// The place on the page, in twips, of a point on the section.
+	private inTheDocument(point: cool.SimplePoint): cool.Point {
+		const inDocument = point.clone();
+		if (InteractionModeSection.onASheet()) {
+			// A frozen pane of a sheet does not scroll, and the start of the view that the
+			// section is placed at can lie under one, so the point counts from the document
+			// anchor as the mouse of the cells does.
+			const [viewX, viewY] = this.inTheView(point);
+			const [x, y] = MouseControl.viewToDocument(
+				viewX,
+				viewY,
+				this.heldPane ?? undefined,
+			);
+			inDocument.pX = x;
+			inDocument.pY = y;
+		} else {
+			// the section starts where the view of the document starts
+			Util.ensureValue(app.activeDocument);
+			const viewed = app.activeDocument.activeLayout.viewedRectangle;
+			inDocument.pX += viewed.pX1;
+			inDocument.pY += viewed.pY1;
+		}
+		return new cool.Point(inDocument.x, inDocument.y);
 	}
 
 	/// The place on the page, in twips, of a mouse event over the canvas.
@@ -68,10 +127,10 @@ class InteractionModeSection extends WholePageSection {
 
 	// the menu opens on the press or on the release, as the system has it
 	onContextMenu(_point: cool.SimplePoint, e: MouseEvent): void {
+		this.stopPropagating();
 		if (!Interaction.modeOn()?.takesTheRightButton()) return;
 		e.preventDefault();
 		e.stopPropagation();
-		this.stopPropagating();
 	}
 
 	/// How long the double click that follows a release is waited for, in milliseconds.
@@ -156,6 +215,7 @@ class InteractionModeSection extends WholePageSection {
 	}
 
 	onMouseDown(point: cool.SimplePoint, e: MouseEvent): void {
+		this.stopPropagating();
 		const mode = Interaction.modeOn();
 		if (!mode) return;
 		this.holdThePane(point);
@@ -168,6 +228,7 @@ class InteractionModeSection extends WholePageSection {
 		_dragDistance: number[],
 		e: MouseEvent,
 	): void {
+		this.stopPropagating();
 		const mode = Interaction.modeOn();
 		if (!mode) return;
 
@@ -195,6 +256,7 @@ class InteractionModeSection extends WholePageSection {
 	}
 
 	onMouseUp(point: cool.SimplePoint, e: MouseEvent): void {
+		this.stopPropagating();
 		const mode = Interaction.modeOn();
 		app.map.fire('scrollvelocity', { vx: 0, vy: 0 });
 		const at = this.inTheDocument(point);
@@ -208,9 +270,44 @@ class InteractionModeSection extends WholePageSection {
 		this.containerObject.requestReDraw();
 	}
 
+	/*
+		Once a mode is on, the mouse leaves the section that was under it before, and the sections
+		bound to the tiles hear that leave, this one first. That leave is theirs and goes on to them.
+	*/
 	onMouseLeave(): void {
+		if (this.containerObject.targetSection !== this.name) return;
+		this.stopPropagating();
 		Interaction.modeOn()?.mouseLeft();
 		this.containerObject.requestReDraw();
+	}
+
+	// The mode takes no other event of the page, and the sections below get none of them either.
+	onMouseEnter(): void {
+		this.stopPropagating();
+	}
+	onClick(): void {
+		this.stopPropagating();
+	}
+	onMiddleClick(): void {
+		this.stopPropagating();
+	}
+	onDoubleClick(): void {
+		this.stopPropagating();
+	}
+	onMouseWheel(): void {
+		this.stopPropagating();
+	}
+	onMultiTouchStart(): void {
+		this.stopPropagating();
+	}
+	onMultiTouchMove(): void {
+		this.stopPropagating();
+	}
+	onMultiTouchEnd(): void {
+		this.stopPropagating();
+	}
+	onDrop(): void {
+		this.stopPropagating();
 	}
 
 	onDragCancel(): void {

@@ -327,7 +327,6 @@
 /// <reference path="../src/app/OverviewFade.ts" />
 /// <reference path="../src/app/OverviewNavigation.ts" />
 /// <reference path="../src/canvas/sections/MouseControl.ts" />
-/// <reference path="../src/canvas/sections/WholePageSection.ts" />
 /// <reference path="../src/canvas/sections/InteractionModeSection.ts" />
 /// <reference path="../src/canvas/sections/ZoomControl.ts" />
 /// <reference path="../src/app/LayerUtil.ts" />
