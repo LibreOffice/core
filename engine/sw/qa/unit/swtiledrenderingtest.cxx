@@ -15,6 +15,8 @@
 #include <comphelper/kit.hxx>
 #include <comphelper/string.hxx>
 #include <sfx2/kit/helper.hxx>
+#include <sfx2/sfxsids.hrc>
+#include <unotools/viewoptions.hxx>
 
 #include <docsh.hxx>
 #include <swdll.hxx>
@@ -46,6 +48,10 @@ void SwTiledRenderingTest::setUp()
     SwModule::get()->ClearRedlineAuthors();
 
     comphelper::COKit::setActive(true);
+
+    // A Writer document that a test opens outside COKit saves the width of its sidebar, and every
+    // later Writer view starts with that width. Each test starts with the default sidebar.
+    SvtViewOptions(EViewType::Window, "swriter/" + OUString::number(SID_SIDEBAR)).Delete();
 }
 
 void SwTiledRenderingTest::tearDown()
