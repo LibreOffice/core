@@ -1470,7 +1470,7 @@ using namespace cpo::uno;
             const OUString & operator ()( sal_Int16 _nIndex )
             {
                 OSL_ENSURE( _nIndex < static_cast<sal_Int32>(m_rList.size()), "ExtractStringFromSequence_Safe: inconsistence!" );
-                if ( _nIndex < static_cast<sal_Int32>(m_rList.size()) )
+                if ( 0 <= _nIndex && _nIndex < static_cast<sal_Int32>(m_rList.size()) )
                     return m_rList[ _nIndex ];
                 return EMPTY_OUSTRING;
             }
