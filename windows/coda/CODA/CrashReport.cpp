@@ -5,6 +5,7 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 #include <config.h>
+#include <config_version.h>
 
 #include "CrashReport.hpp"
 
@@ -317,9 +318,10 @@ bool CrashReport::send(const std::wstring& dumpPath, std::string& crashIdOrError
         return false;
     }
 
-    // The crash report server files it under CODA by the product name.
+    // The crash report server files the report by Product. ProductName is the name of the app as
+    // the user sees it, which is different in a branded build.
     Poco::JSON::Object::Ptr additional = new Poco::JSON::Object();
-    additional->set("ProductName", "Collabora Office Desktop (CODA)");
+    additional->set("ProductName", COOLWSD_PRODUCT_NAME);
     additional->set("Product", "coda");
     additional->set("Platform", "Windows");
     additional->set("CoolVersion", Util::getCoolVersion());

@@ -9,7 +9,7 @@
 /* Collabora Online version as numbers, for the Windows version resource */
 #undef COOLWSD_FILEVERSION
 
-/* The user-visible name of the app, for the Windows version resource */
+/* The user-visible name of the app */
 #undef COOLWSD_PRODUCT_NAME
 
 /* Collabora Online git hash if present */

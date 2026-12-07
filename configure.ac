@@ -1282,7 +1282,7 @@ if test -n "$with_app_name"; then
    APP_NAME="$with_app_name"
 fi
 AC_DEFINE_UNQUOTED([APP_NAME],["$APP_NAME"],[The user-visible name of the app you build.])
-AC_DEFINE_UNQUOTED([COOLWSD_PRODUCT_NAME],["$APP_NAME"],[The user-visible name of the app, for the Windows version resource])
+AC_DEFINE_UNQUOTED([COOLWSD_PRODUCT_NAME],["$APP_NAME"],[The user-visible name of the app])
 AC_SUBST(APP_NAME)
 
 VENDOR=
