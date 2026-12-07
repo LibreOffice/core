@@ -274,11 +274,10 @@ Reference< XAccessible > VCLXAccessibleTabPage::getAccessibleParent(  )
 {
     OExternalLockGuard aGuard( this );
 
-    Reference< XAccessible > xParent;
     if ( m_pTabControl )
-        xParent = m_pTabControl->GetAccessible();
+        return m_pTabControl->GetAccessible();
 
-    return xParent;
+    return {};
 }
 
 
