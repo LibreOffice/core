@@ -20,6 +20,7 @@
 #include <com/sun/star/text/WritingMode.hpp>
 #include <com/sun/star/drawing/TextVerticalAdjust.hpp>
 #include <com/sun/star/drawing/XDrawPagesSupplier.hpp>
+#include <com/sun/star/drawing/XMasterPagesSupplier.hpp>
 #include <com/sun/star/drawing/XDrawPages.hpp>
 #include <com/sun/star/drawing/XDrawPage.hpp>
 #include <com/sun/star/drawing/XShapes.hpp>
@@ -2258,6 +2259,30 @@ CPPUNIT_TEST_FIXTURE(SdMiscTest, testCanvasPreviewTransformRoundTrip)
     CPPUNIT_ASSERT(std::abs(aRoundTrip.Top() - aSlideRectangle.Top()) <= 2);
     CPPUNIT_ASSERT(std::abs(aRoundTrip.GetWidth() - aSlideRectangle.GetWidth()) <= 2);
     CPPUNIT_ASSERT(std::abs(aRoundTrip.GetHeight() - aSlideRectangle.GetHeight()) <= 2);
+}
+
+CPPUNIT_TEST_FIXTURE(SdMiscTest, testEveryNotesMasterShowsASlide)
+{
+    createSdImpressDoc();
+    mxComponent.queryThrow<drawing::XMasterPagesSupplier>()->getMasterPages()->insertNewByIndex(1);
+
+    SdXImpressDocument* pDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pDocument);
+    SdDrawDocument* pModel = pDocument->GetDoc();
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(2), pModel->GetMasterSdPageCount(PageKind::Notes));
+
+    SdrObject* pFirst
+        = pModel->GetMasterSdPage(0, PageKind::Notes)->GetPresObj(PresObjKind::Title);
+    SdrObject* pSecond
+        = pModel->GetMasterSdPage(1, PageKind::Notes)->GetPresObj(PresObjKind::Title);
+    CPPUNIT_ASSERT(pFirst);
+    CPPUNIT_ASSERT(pSecond);
+
+    // The notes of a master show a slide, so a master added later shows one the size of the
+    // one the first master shows, and not an area of nothing.
+    CPPUNIT_ASSERT(pFirst->GetLogicRect().GetWidth() > 0);
+    CPPUNIT_ASSERT_EQUAL(pFirst->GetLogicRect().GetWidth(), pSecond->GetLogicRect().GetWidth());
+    CPPUNIT_ASSERT_EQUAL(pFirst->GetLogicRect().GetHeight(), pSecond->GetLogicRect().GetHeight());
 }
 
 CPPUNIT_TEST_FIXTURE(SdMiscTest, testMasterPlaceholderKeepsItsMinimumHeight)

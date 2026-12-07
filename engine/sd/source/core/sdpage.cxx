@@ -1213,7 +1213,16 @@ void SdPage::DestroyDefaultPresObj(PresObjKind eObjKind)
                 nDestPageNum -= 1;
             }
 
-            if(nDestPageNum < getSdrModelFromSdrPage().GetPageCount())
+            // The notes of a slide show that slide, and the page before them in the list they
+            // are in is the one they show. A notes master is in the list of masters and shows
+            // the slide its own master lays out, so it has to look there and not among the
+            // slides, where its number means another page or none at all.
+            if (IsMasterPage())
+            {
+                if (nDestPageNum < getSdrModelFromSdrPage().GetMasterPageCount())
+                    pRefPage = getSdrModelFromSdrPage().GetMasterPage(nDestPageNum);
+            }
+            else if(nDestPageNum < getSdrModelFromSdrPage().GetPageCount())
             {
                 pRefPage = getSdrModelFromSdrPage().GetPage(nDestPageNum);
             }
