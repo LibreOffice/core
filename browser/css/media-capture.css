@@ -74,9 +74,14 @@
 	animation: media-recording-blink 1.2s steps(2, jump-none) infinite;
 }
 
-.media-recording-panel.paused .media-recording-dot {
-	animation: none;
-	background: var(--color-border-dark);
+.media-recording-panel.starting .media-recording-dot,
+.media-recording-panel.paused .media-recording-dot,
+.media-recording-panel.starting .media-recording-state {
+	display: none;
+}
+
+.media-recording-state {
+	font-weight: bold;
 }
 
 .media-recording-time {

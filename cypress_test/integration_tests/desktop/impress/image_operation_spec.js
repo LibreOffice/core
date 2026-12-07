@@ -160,6 +160,43 @@ describe(['tagdesktop'], 'Image Operation Tests', function() {
 		cy.cGet('#document-container svg foreignObject video').should('exist');
 	});
 
+	it('The recording panel says what it records and when it is paused', function () {
+		helper.processToIdle(this.win);
+
+		cy.getFrameWindow().then(function (win) {
+			fakeCaptureDevices(win);
+		});
+
+		startRecordingFromMenu('Record Camera...');
+		cy.cGet('.media-recording-state').should('have.text', 'Recording video');
+		cy.cGet('.media-recording-dot').should('be.visible');
+
+		cy.cGet('.media-recording-panel').contains('button', 'Pause').click();
+		cy.cGet('.media-recording-state').should('have.text', 'Paused');
+		cy.cGet('.media-recording-dot').should('not.be.visible');
+
+		cy.cGet('.media-recording-panel').contains('button', 'Resume').click();
+		cy.cGet('.media-recording-state').should('have.text', 'Recording video');
+		cy.cGet('.media-recording-dot').should('be.visible');
+
+		cy.cGet('.media-recording-panel').contains('button', 'Discard').click();
+		cy.cGet('.media-recording-panel').should('not.exist');
+	});
+
+	it('The recording panel says when it records audio', function () {
+		helper.processToIdle(this.win);
+
+		cy.getFrameWindow().then(function (win) {
+			fakeCaptureDevices(win);
+		});
+
+		startRecordingFromMenu('Record Audio...');
+		cy.cGet('.media-recording-state').should('have.text', 'Recording audio');
+
+		cy.cGet('.media-recording-panel').contains('button', 'Discard').click();
+		cy.cGet('.media-recording-panel').should('not.exist');
+	});
+
 	it('Stopping twice inserts the whole recording', function () {
 		helper.processToIdle(this.win);
 

@@ -182,6 +182,7 @@ class MediaRecording {
 
   private panel: HTMLElement | null = null;
   private timeLabel: HTMLElement | null = null;
+  private stateLabel: HTMLElement | null = null;
   private discardButton: HTMLButtonElement | null = null;
   private pauseButton: HTMLButtonElement | null = null;
   private stopButton: HTMLButtonElement | null = null;
@@ -280,6 +281,8 @@ class MediaRecording {
 
     this.recorder.start(1000);
     this.runningSince = Date.now();
+    this.panel?.classList.remove('starting');
+    this.updateStateLabel();
     this.clockTimer = app.timerRegistry.setInterval(
       'mediarecording-clock',
       () => this.updateClock(),
@@ -324,11 +327,13 @@ class MediaRecording {
       this.elapsedMs += Date.now() - this.runningSince;
       this.pauseButton.textContent = _('Resume');
       this.panel?.classList.add('paused');
+      this.updateStateLabel();
     } else if (this.recorder.state === 'paused') {
       this.recorder.resume();
       this.runningSince = Date.now();
       this.pauseButton.textContent = _('Pause');
       this.panel?.classList.remove('paused');
+      this.updateStateLabel();
     }
     this.updateClock();
   }
@@ -427,6 +432,15 @@ class MediaRecording {
     if (MediaRecording.current === this) MediaRecording.current = null;
   }
 
+  private updateStateLabel(): void {
+    if (!this.stateLabel) return;
+    if (this.recorder?.state === 'paused')
+      this.stateLabel.textContent = _('Paused');
+    else
+      this.stateLabel.textContent =
+        this.kind === 'camera' ? _('Recording video') : _('Recording audio');
+  }
+
   private updateClock(): void {
     if (!this.timeLabel || !this.recorder) return;
     let ms = this.elapsedMs;
@@ -467,7 +481,7 @@ class MediaRecording {
     this.discardButton = discardButton;
     const panel = (
       <div
-        class="media-capture-panel media-recording-panel"
+        class="media-capture-panel media-recording-panel starting"
         role="region"
         aria-label={_('Recording')}
         tabindex="-1"
@@ -475,6 +489,11 @@ class MediaRecording {
         {stage}
         <div class="media-recording-status">
           <span class="media-recording-dot" aria-hidden="true" />
+          <span
+            class="media-recording-state"
+            role="status"
+            ref={(el: HTMLElement) => (this.stateLabel = el)}
+          />
           <span
             class="media-recording-time"
             role="timer"
