@@ -2441,7 +2441,7 @@ void SwCursorShell::UpdateCursor( sal_uInt16 eFlags, bool bIdleEnd, ScrollSizeMo
         {
             DisableCallbackAction a(*GetLayout());
             pFrame->Calc(GetOut());
-            m_nUpDownX = pFrame->IsVertical() ?
+            m_nUpDownGoalOffset = pFrame->IsVertical() ?
                        m_aCharRect.Top() - pFrame->getFrameArea().Top() :
                        m_aCharRect.Left() - pFrame->getFrameArea().Left();
         }
@@ -2676,9 +2676,9 @@ void SwCursorShell::RefreshBlockCursor()
         if( pFrame )
         {
             if( pFrame->IsVertical() )
-                aPt.setY(pFrame->getFrameArea().Top() + GetUpDownX());
+                aPt.setY(pFrame->getFrameArea().Top() + GetUpDownGoalOffset());
             else
-                aPt.setX(pFrame->getFrameArea().Left() + GetUpDownX());
+                aPt.setX(pFrame->getFrameArea().Left() + GetUpDownGoalOffset());
         }
         aMk = rBlock.GetMkPos();
     }
@@ -3588,7 +3588,7 @@ SwCursorShell::SwCursorShell( SwCursorShell& rShell, vcl::Window *pInitWin )
     , m_pTableCursor( nullptr )
     , m_pBoxIdx( nullptr )
     , m_pBoxPtr( nullptr )
-    , m_nUpDownX(0)
+    , m_nUpDownGoalOffset(0)
     , m_nLeftFramePos(0)
     , m_nCurrentNode(0)
     , m_nCurrentContent(0)
@@ -3630,7 +3630,7 @@ SwCursorShell::SwCursorShell( SwDoc& rDoc, vcl::Window *pInitWin,
     , m_pTableCursor( nullptr )
     , m_pBoxIdx( nullptr )
     , m_pBoxPtr( nullptr )
-    , m_nUpDownX(0)
+    , m_nUpDownGoalOffset(0)
     , m_nLeftFramePos(0)
     , m_nCurrentNode(0)
     , m_nCurrentContent(0)

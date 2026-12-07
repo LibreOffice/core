@@ -220,8 +220,9 @@ private:
     SwNodeIndex* m_pBoxIdx;       ///< for recognizing of the changed
     SwTableBox* m_pBoxPtr;        ///< table row
 
-    tools::Long m_nUpDownX;              /**< try to move the cursor on up/down always
-                                   in the same column */
+    /// Offset from the frame's left edge (top edge in vertical text) that the cursor tries to keep
+    /// when it moves up or down
+    tools::Long m_nUpDownGoalOffset;
     tools::Long m_nLeftFramePos;
     SwNodeOffset m_nCurrentNode;     // save CursorPos at Start-Action
     sal_Int32 m_nCurrentContent;
@@ -401,7 +402,7 @@ public:
     SW_DLLPUBLIC virtual void EndAction(const bool bIdleEnd = false) override;
 
     // basic cursor travelling
-    tools::Long GetUpDownX() const             { return m_nUpDownX; }
+    tools::Long GetUpDownGoalOffset() const             { return m_nUpDownGoalOffset; }
 
     bool Left( sal_uInt16 nCnt, SwCursorSkipMode nMode, bool bAllowVisual = false )
         { return LeftRight( true, nCnt, nMode, bAllowVisual ); }

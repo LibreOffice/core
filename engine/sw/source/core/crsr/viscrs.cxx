@@ -1197,7 +1197,7 @@ void SwShellCursor::SaveTableBoxContent( const SwPosition* pPos )
 bool SwShellCursor::UpDown( bool bUp, sal_uInt16 nCnt )
 {
     return SwCursor::UpDown( bUp, nCnt,
-                            &GetPtPos(), GetShell()->GetUpDownX(),
+                            &GetPtPos(), GetShell()->GetUpDownGoalOffset(),
                             *GetShell()->GetLayout());
 }
 

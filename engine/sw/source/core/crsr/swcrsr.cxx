@@ -2039,7 +2039,7 @@ void SwCursor::DoSetBidiLevelUpDown()
 }
 
 bool SwCursor::UpDown( bool bUp, sal_uInt16 nCnt,
-                       Point const * pPt, tools::Long nUpDownX,
+                       Point const * pPt, tools::Long nUpDownGoalOffset,
                        SwRootFrame & rLayout)
 {
     SwTableCursor* pTableCursor = dynamic_cast<SwTableCursor*>(this);
@@ -2072,7 +2072,7 @@ bool SwCursor::UpDown( bool bUp, sal_uInt16 nCnt,
             pFrame->GetCharRect( aTmpRect, *GetPoint() );
             aPt = aTmpRect.Pos();
 
-            nUpDownX = pFrame->IsVertical() ?
+            nUpDownGoalOffset = pFrame->IsVertical() ?
                 aPt.getY() - pFrame->getFrameArea().Top() :
                 aPt.getX() - pFrame->getFrameArea().Left();
         }
@@ -2102,8 +2102,8 @@ bool SwCursor::UpDown( bool bUp, sal_uInt16 nCnt,
         }
 
         while( nCnt &&
-               (bUp ? pFrame->UnitUp( this, nUpDownX, bInReadOnly )
-                    : pFrame->UnitDown( this, nUpDownX, bInReadOnly ) ) &&
+               (bUp ? pFrame->UnitUp( this, nUpDownGoalOffset, bInReadOnly )
+                    : pFrame->UnitDown( this, nUpDownGoalOffset, bInReadOnly ) ) &&
                 CheckNodesRange( aOldPos.GetNode(), GetPoint()->GetNode(), bChkRange ))
         {
             std::pair<Point, bool> const tmp(aPt, true);
@@ -2129,13 +2129,13 @@ bool SwCursor::UpDown( bool bUp, sal_uInt16 nCnt,
                 {
                     aPt.setX(aTmpRect.Center().getX());
                     pFrame->Calc(rLayout.GetCurrShell()->GetOut());
-                    aPt.setY(pFrame->getFrameArea().Top() + nUpDownX);
+                    aPt.setY(pFrame->getFrameArea().Top() + nUpDownGoalOffset);
                 }
                 else
                 {
                     aPt.setY(aTmpRect.Center().getY());
                     pFrame->Calc(rLayout.GetCurrShell()->GetOut());
-                    aPt.setX(pFrame->getFrameArea().Left() + nUpDownX);
+                    aPt.setX(pFrame->getFrameArea().Left() + nUpDownGoalOffset);
                 }
                 pFrame->GetModelPositionForViewPoint( GetPoint(), aPt, &eTmpState );
             }
@@ -2157,7 +2157,7 @@ bool SwCursor::UpDown( bool bUp, sal_uInt16 nCnt,
             const SwPosition aPos(*GetPointContentNode(), nOffset);
 
             //if cursor has already been at start or end of file,
-            //Update cursor to change nUpDownX.
+            //Update cursor to change nUpDownGoalOffset.
             if ( aOldPos.GetContentIndex() == nOffset )
             {
                 if (SwEditShell* pSh = GetDoc().GetEditShell())

@@ -99,12 +99,12 @@ void SwCursorShell::MoveCursorToNum()
     if( pFrame->IsVertical() )
     {
         aPt.setX(m_aCharRect.Center().getX());
-        aPt.setY(pFrame->getFrameArea().Top() + GetUpDownX());
+        aPt.setY(pFrame->getFrameArea().Top() + GetUpDownGoalOffset());
     }
     else
     {
         aPt.setY(m_aCharRect.Center().getY());
-        aPt.setX(pFrame->getFrameArea().Left() + GetUpDownX());
+        aPt.setX(pFrame->getFrameArea().Left() + GetUpDownGoalOffset());
     }
     pFrame->GetModelPositionForViewPoint( m_pCurrentCursor->GetPoint(), aPt );
     if ( !m_pCurrentCursor->IsSelOvr( SwCursorSelOverFlags::Toggle |
