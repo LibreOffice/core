@@ -214,10 +214,12 @@ void AccessibleControlShape::Init()
             if (isControlInAliveMode() && m_pControlAccessible.is())
             {   // (but only in alive mode)
                 startStateMultiplexing( );
+
+                // in alive mode, we use the role of our inner accessible
+                SetAccessibleRole(m_pControlAccessible->getAccessibleRole());
             }
 
             // now that we have all information about our control, do some adjustments
-            adjustAccessibleRole();
             initializeComposedState();
 
             // some initialization for our child manager, which is used in alive mode only
@@ -717,19 +719,6 @@ OUString AccessibleControlShape::getControlModelStringProperty( const OUString& 
         TOOLS_WARN_EXCEPTION( "svx", "OAccessibleControlContext::getModelStringProperty" );
     }
     return sReturn;
-}
-
-void AccessibleControlShape::adjustAccessibleRole( )
-{
-    // if we're in design mode, we are a simple SHAPE, in alive mode, we use the role of our inner accessible
-    if (!isControlInAliveMode())
-        return;
-
-    // we're in alive mode -> determine the role of the inner accessible
-    OSL_PRECOND(m_pControlAccessible.is(),
-                "AccessibleControlShape::adjustAccessibleRole: no inner accessible!");
-    if (m_pControlAccessible.is())
-        SetAccessibleRole(m_pControlAccessible->getAccessibleRole());
 }
 
 #ifdef DBG_UTIL

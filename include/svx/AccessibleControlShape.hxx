@@ -146,12 +146,6 @@ private:
     /// stops multiplexing the state changes of our aggregate context
     void    stopStateMultiplexing( );
 
-    /** adjusts our AccessibleRole, depending on the control type we're working for
-
-        <p>Only to be called during initialization</p>
-    */
-    void        adjustAccessibleRole( );
-
     /** initializes composed states of the context
 
         <p>Some of the states of our inner context need to be propagated to the "composed context", too
