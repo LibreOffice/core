@@ -537,38 +537,33 @@ Reference< XAccessible > SAL_CALL VCLXAccessibleToolBox::getAccessibleChild( sal
     if ( (!pToolBox) || i < 0 || o3tl::make_unsigned(i) >= pToolBox->GetItemCount() )
         throw IndexOutOfBoundsException();
 
-    rtl::Reference< VCLXAccessibleToolBoxItem > xChild;
     // search for the child
     ToolBoxItemsMap::iterator aIter = m_aAccessibleChildren.find(i);
-    if ( m_aAccessibleChildren.end() == aIter )
+    if (aIter != m_aAccessibleChildren.end())
+        return aIter->second;
+
+    ToolBoxItemId nItemId = pToolBox->GetItemId(i);
+    ToolBoxItemId nHighlightItemId = pToolBox->GetHighlightItemId();
+    vcl::Window* pItemWindow = pToolBox->GetItemWindow(nItemId);
+    // not found -> create a new child
+    rtl::Reference<VCLXAccessibleToolBoxItem> xChild = new VCLXAccessibleToolBoxItem(pToolBox, i);
+    if (pItemWindow)
     {
-        ToolBoxItemId nItemId = pToolBox->GetItemId( i );
-        ToolBoxItemId nHighlightItemId = pToolBox->GetHighlightItemId();
-        vcl::Window* pItemWindow = pToolBox->GetItemWindow( nItemId );
-        // not found -> create a new child
-        xChild = new VCLXAccessibleToolBoxItem( pToolBox, i );
-        if ( pItemWindow )
+        rtl::Reference<comphelper::OAccessible> pInnerAcc = pItemWindow->GetAccessible();
+        if (pInnerAcc.is()) // else child is being disposed - avoid crashing
         {
-            rtl::Reference<comphelper::OAccessible> pInnerAcc = pItemWindow->GetAccessible();
-            if (pInnerAcc.is()) // else child is being disposed - avoid crashing
-            {
-                pItemWindow->SetAccessibleParent(xChild);
-                xChild->SetChild(pInnerAcc);
-            }
+            pItemWindow->SetAccessibleParent(xChild);
+            xChild->SetChild(pInnerAcc);
         }
-        if ( nHighlightItemId > ToolBoxItemId(0) && nItemId == nHighlightItemId )
-            xChild->SetFocus( true );
-        if ( pToolBox->IsItemChecked( nItemId ) )
-            xChild->SetChecked( true );
-        if ( pToolBox->GetItemState( nItemId ) == TRISTATE_INDET )
-            xChild->SetIndeterminate( true );
-        m_aAccessibleChildren.emplace( i, xChild );
     }
-    else
-    {
-        // found it
-        xChild = aIter->second;
-    }
+    if (nHighlightItemId > ToolBoxItemId(0) && nItemId == nHighlightItemId)
+        xChild->SetFocus(true);
+    if (pToolBox->IsItemChecked(nItemId))
+        xChild->SetChecked(true);
+    if (pToolBox->GetItemState(nItemId) == TRISTATE_INDET)
+        xChild->SetIndeterminate(true);
+    m_aAccessibleChildren.emplace(i, xChild);
+
     return xChild;
 }
 
