@@ -200,16 +200,14 @@ void AccessibleControlShape::Init()
         else
         {
             Reference< XModeChangeBroadcaster > xControlModes( m_xUnoControl, UNO_QUERY );
-            rtl::Reference<comphelper::OAccessible> pNativeControlAccessible;
             if (UnoControl* pUnoControl = dynamic_cast<UnoControl*>(xControlModes.get()))
-                pNativeControlAccessible = pUnoControl->getAccessible();
-            OSL_ENSURE(pNativeControlAccessible.is(),
+                m_pControlAccessible = pUnoControl->getAccessible();
+            OSL_ENSURE(m_pControlAccessible.is(),
                        "AccessibleControlShape::Init: no accessible for the control!");
-            m_aControlAcc
-                = unotools::WeakReference<comphelper::OAccessible>(pNativeControlAccessible);
+            m_aControlAcc = unotools::WeakReference<comphelper::OAccessible>(m_pControlAccessible);
 
             // add as listener to the context - we want to multiplex some states
-            if (isControlInAliveMode() && pNativeControlAccessible.is())
+            if (isControlInAliveMode() && m_pControlAccessible.is())
             {   // (but only in alive mode)
                 startStateMultiplexing( );
             }
@@ -229,10 +227,10 @@ void AccessibleControlShape::Init()
             // first a factory for the proxy
             Reference< XProxyFactory > xFactory = ProxyFactory::create( comphelper::getProcessComponentContext() );
             // then the proxy itself
-            if (pNativeControlAccessible.is())
+            if (m_pControlAccessible.is())
             {
-                m_xControlContextProxy = xFactory->createProxy(Reference<XAccessibleContext>(pNativeControlAccessible));
-                m_pControlAccessible = pNativeControlAccessible;
+                m_xControlContextProxy
+                    = xFactory->createProxy(Reference<XAccessibleContext>(m_pControlAccessible));
 
                 // aggregate the proxy
                 osl_atomic_increment( &m_refCount );
