@@ -36,8 +36,7 @@ class AccessibleListBox
     : public cppu::ImplInheritanceHelper<VCLXAccessibleComponent,
                                          css::accessibility::XAccessibleSelection>
 {
-
-    css::uno::Reference< css::accessibility::XAccessible > m_xParent;
+    rtl::Reference<comphelper::OAccessible> m_pParent;
     // OComponentHelper overridables
     /** this function is called upon disposing the component */
     virtual void SAL_CALL   disposing() override;
@@ -60,7 +59,7 @@ public:
             is our parent accessible object
     */
     AccessibleListBox(SvTreeListBox& _rListBox,
-                       const css::uno::Reference< css::accessibility::XAccessible >& _xParent );
+                      const rtl::Reference<comphelper::OAccessible>& rpParent);
 
     virtual ~AccessibleListBox() override;
 

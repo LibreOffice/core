@@ -38,9 +38,10 @@ using namespace ::com::sun::star;
 
 // Ctor() and Dtor()
 
-AccessibleListBox::AccessibleListBox(SvTreeListBox& _rListBox, const Reference< XAccessible >& _xParent)
-    : ImplInheritanceHelper(&_rListBox),
-    m_xParent( _xParent )
+AccessibleListBox::AccessibleListBox(SvTreeListBox& _rListBox,
+                                     const rtl::Reference<comphelper::OAccessible>& rpParent)
+    : ImplInheritanceHelper(&_rListBox)
+    , m_pParent(rpParent)
 {
 }
 
@@ -238,7 +239,7 @@ void SAL_CALL AccessibleListBox::disposing()
 
     m_mapEntry.clear();
     VCLXAccessibleComponent::disposing();
-    m_xParent = nullptr;
+    m_pParent = nullptr;
 }
 
 // XAccessibleContext
@@ -271,7 +272,7 @@ Reference< XAccessible > SAL_CALL AccessibleListBox::getAccessibleParent(  )
     ::osl::MutexGuard aGuard( m_aMutex );
 
     ensureAlive();
-    return m_xParent;
+    return m_pParent;
 }
 
 sal_Int16 SAL_CALL AccessibleListBox::getAccessibleRole()
