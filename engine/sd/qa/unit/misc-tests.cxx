@@ -2260,6 +2260,40 @@ CPPUNIT_TEST_FIXTURE(SdMiscTest, testCanvasPreviewTransformRoundTrip)
     CPPUNIT_ASSERT(std::abs(aRoundTrip.GetHeight() - aSlideRectangle.GetHeight()) <= 2);
 }
 
+CPPUNIT_TEST_FIXTURE(SdMiscTest, testMasterPlaceholderKeepsItsMinimumHeight)
+{
+    createSdImpressDoc();
+    saveAndReload(TestFilter::ODP);
+
+    SdXImpressDocument* pDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pDocument);
+    SdPage* pMaster = pDocument->GetDoc()->GetMasterSdPage(0, PageKind::Standard);
+    SdrObject* pOutline = pMaster->GetPresObj(PresObjKind::Outline);
+    CPPUNIT_ASSERT(pOutline);
+
+    // The outline placeholder covers the area the layout gives it, so its text frame is at least
+    // that high however little text it holds.
+    CPPUNIT_ASSERT_EQUAL(
+        static_cast<sal_Int32>(pOutline->GetLogicRect().GetHeight()),
+        pOutline->GetMergedItemSet().Get(SDRATTR_TEXT_MINFRAMEHEIGHT).GetValue());
+}
+
+CPPUNIT_TEST_FIXTURE(SdMiscTest, testPptxMasterPlaceholderFitsItsText)
+{
+    // Given a master whose slide number placeholder is 0.34 cm high and grows with its text:
+    createSdImpressDoc("pptx/tdf149865.pptx");
+
+    SdXImpressDocument* pDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pDocument);
+    SdPage* pMaster = pDocument->GetDoc()->GetMasterSdPage(0, PageKind::Standard);
+    SdrObject* pSlideNumber = pMaster->GetPresObj(PresObjKind::SlideNumber);
+    CPPUNIT_ASSERT(pSlideNumber);
+
+    // The placeholder is as high as its text, well under a centimetre, and not as high as the
+    // area the layout gives the body of the slide.
+    CPPUNIT_ASSERT_LESS(::tools::Long(1000), pSlideNumber->GetLogicRect().GetHeight());
+}
+
 CPPUNIT_TEST_FIXTURE(SdMiscTest, testMoveShapeBetweenPages)
 {
     createSdImpressDoc();

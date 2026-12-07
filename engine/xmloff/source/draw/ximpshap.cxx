@@ -426,6 +426,12 @@ void SdXMLShapeContext::AddShape(uno::Reference< drawing::XShape >& xShape)
                 xNamed->setName( maShapeName );
         }
 
+        // A placeholder is laid out from the size it has when it is put on the page, so it gets
+        // the size the file gives it first. maSize is the scale of the transformation, one more
+        // than that size.
+        if (isPresentationShape() && maSize.Width > 1 && maSize.Height > 1)
+            xShape->setSize(awt::Size(maSize.Width - 1, maSize.Height - 1));
+
         rtl::Reference< XMLShapeImportHelper > xImp( GetImport().GetShapeImport() );
         xImp->addShape( xShape, mxAttrList, mxShapes );
 
