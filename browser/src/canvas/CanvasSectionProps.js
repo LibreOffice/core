@@ -79,6 +79,7 @@ app.CSections.TooltipAnchorRight =    { name: 'tooltip anchor right' };
 app.CSections.CalcValidityDropDown =  { name: 'calc validity dropdown', zIndex: 11 };
 app.CSections.FormulaErrorHelpButton = { name: 'formula error help button', zIndex: 11 };
 app.CSections.InteractionMode =       { name: 'interaction mode', zIndex: 11 };
+app.CSections.TextEditButton =        { name: 'text edit button', zIndex: 11 };
 
 app.CSections.Scroll =				{ name: 'scroll'			, zIndex: 13 };
 app.CSections.ZoomControl =		{ name: 'zoom control'	, zIndex: 13 };
@@ -177,11 +178,13 @@ app.CSections.ContentControl.processingOrder =		1; // Writer.
 app.CSections.TooltipAnchorLeft.processingOrder =	2; // Writer.
 app.CSections.HeaderFooterBoundary.processingOrder =	3; // Writer.
 app.CSections.InteractionMode.processingOrder =		5; // Impress and Draw.
+app.CSections.TextEditButton.processingOrder =		6; // Impress, Draw and Calc.
 
 app.CSections.ContentControl.drawingOrder =			1; // Writer.
 app.CSections.TooltipAnchorLeft.drawingOrder =		2; // Writer.
 app.CSections.HeaderFooterBoundary.drawingOrder =	3; // Writer.
 app.CSections.InteractionMode.drawingOrder =		5; // Impress and Draw.
+app.CSections.TextEditButton.drawingOrder =		6; // Impress, Draw and Calc.
 
 /* zIndex = 13 */
 app.CSections.Scroll.processingOrder = 				1; // Writer & Impress & Calc.

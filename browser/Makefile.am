@@ -754,6 +754,7 @@ COOL_JS_LST =\
 	src/canvas/sections/OverviewPreviewsSection.ts \
 	src/canvas/sections/PreviewEditSection.ts \
 	src/canvas/sections/InteractionModeSection.ts \
+	src/canvas/sections/TextEditButtonSection.tsx \
 	src/canvas/sections/TableResizeMarkerSection.ts \
 	src/canvas/sections/TableSelectMarkerSection.ts \
 	src/canvas/sections/FocusCellSection.ts \

@@ -1010,6 +1010,7 @@ class GraphicSelection {
 		// The buttons stand beside the bands the section draws, so they are placed once the
 		// section stands for the selection as it is now.
 		this.updateGroupButtons();
+		TextEditButtonSection.follow();
 	}
 
 	/// The buttons beside the bands of groups and diagrams, by name.

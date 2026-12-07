@@ -328,6 +328,7 @@
 /// <reference path="../src/app/OverviewNavigation.ts" />
 /// <reference path="../src/canvas/sections/MouseControl.ts" />
 /// <reference path="../src/canvas/sections/InteractionModeSection.ts" />
+/// <reference path="../src/canvas/sections/TextEditButtonSection.tsx" />
 /// <reference path="../src/canvas/sections/ZoomControl.ts" />
 /// <reference path="../src/app/LayerUtil.ts" />
 /// <reference path="../src/layer/vector/CDarkOverlay.ts" />

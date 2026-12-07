@@ -2194,6 +2194,8 @@ abstract class SelectionSection extends CanvasSectionObject {
 
 	onDraw(): void {
 		this.tellTheStatusBar();
+		// a text edit that starts or ends, or a mode, changes whether the button is there
+		TextEditButtonSection.follow();
 		this.drawTheMotionPaths();
 		this.drawTheInteraction();
 		this.drawTheCopies();

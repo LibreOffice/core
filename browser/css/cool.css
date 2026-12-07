@@ -813,6 +813,20 @@ input, button {
 	box-shadow: 0 2px 6px var(--color-box-shadow-light);
 }
 
+/* The Edit Text button of the selected object, at the top of the view of the document, in its
+   middle. Only the button takes presses. */
+.html-object-section.text-edit-section {
+	display: flex;
+	justify-content: center;
+	padding-top: 16px;
+	cursor: default;
+	z-index: 1001;
+}
+
+.html-object-section.text-edit-section .button {
+	pointer-events: auto;
+}
+
 /* The bar and its buttons keep their own pointers while the rest of the page shows the one of
    the mode. */
 .interaction-mode-pointer #interaction-mode-bar {
