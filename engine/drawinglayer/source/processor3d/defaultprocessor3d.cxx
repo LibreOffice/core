@@ -457,36 +457,52 @@ namespace drawinglayer::processor3d
 
         void DefaultProcessor3D::impRenderPolyPolygonMaterialPrimitive3D(const primitive3d::PolyPolygonMaterialPrimitive3D& rPrimitive) const
         {
-            // the walks of the same content meet the same polygons in the same order, so the
-            // count names a polygon in all of them
-            const size_t nFill(mnFillsMet++);
-
-            if(mpPreparing)
-            {
-                // a slice gets every size-th polygon, in the order they are met
-                PreparedFills& rSlices(*mpPreparing);
-                if(nFill % rSlices.size() != mnPreparingSlice)
-                    return;
-                PreparedFill aFill;
-                prepareFill(rPrimitive, maRasterRange, aFill);
-                rSlices[mnPreparingSlice].push_back(std::move(aFill));
-                return;
-            }
-
             PreparedFill aOwn;
             const PreparedFill* pFill(&aOwn);
 
-            if(mpPrepared)
+            if(mpGroupPreparing)
             {
-                const std::vector<PreparedFill>& rSlice((*mpPrepared)[nFill % mpPrepared->size()]);
-                const size_t nAt(nFill / mpPrepared->size());
-                if(nAt >= rSlice.size())
+                prepareFill(rPrimitive, maRasterRange, aOwn);
+                mpGroupPreparing->push_back(std::move(aOwn));
+                return;
+            }
+
+            if(mpGroupPrepared)
+            {
+                const size_t nAt(mnGroupFillsMet++);
+                if(nAt >= mpGroupPrepared->size())
                     return;
-                pFill = &rSlice[nAt];
+                pFill = &(*mpGroupPrepared)[nAt];
             }
             else
             {
-                prepareFill(rPrimitive, maRasterRange, aOwn);
+                // the walks of the same content meet the same polygons in the same order, so the
+                // count names a polygon in all of them
+                const size_t nFill(mnFillsMet++);
+
+                if(mpPreparing)
+                {
+                    // a slice gets every size-th polygon, in the order they are met
+                    PreparedFills& rSlices(*mpPreparing);
+                    if(nFill % rSlices.size() != mnPreparingSlice)
+                        return;
+                    prepareFill(rPrimitive, maRasterRange, aOwn);
+                    rSlices[mnPreparingSlice].push_back(std::move(aOwn));
+                    return;
+                }
+
+                if(mpPrepared)
+                {
+                    const std::vector<PreparedFill>& rSlice((*mpPrepared)[nFill % mpPrepared->size()]);
+                    const size_t nAt(nFill / mpPrepared->size());
+                    if(nAt >= rSlice.size())
+                        return;
+                    pFill = &rSlice[nAt];
+                }
+                else
+                {
+                    prepareFill(rPrimitive, maRasterRange, aOwn);
+                }
             }
 
             // a polygon made ready for the whole picture may still lie outside our part of it

@@ -22,6 +22,7 @@
 #include <processor3d/defaultprocessor3d.hxx>
 #include <basegfx/matrix/b3dhommatrix.hxx>
 #include <memory>
+#include <vector>
 
 namespace basegfx {
     class BZPixelRaster;
@@ -50,6 +51,29 @@ namespace drawinglayer::processor3d
          */
         class ZBufferProcessor3D final : public DefaultProcessor3D
         {
+        public:
+            /// a tube of the 3D content made ready to be drawn: round, or empty where it is left
+            /// to its polygons, which are then made ready with it
+            struct PreparedTube
+            {
+                std::shared_ptr<RoundTube3D> mpRoundTube;
+                std::vector<PreparedFill> maFills;
+            };
+
+            /// the filled polygons and the tubes a walk of the 3D content meets, made ready in
+            /// slices as the filled polygons alone are; the tubes are counted apart from them
+            struct PreparedScene
+            {
+                PreparedFills maFills;
+                std::vector<std::vector<PreparedTube>> maTubes;
+
+                explicit PreparedScene(size_t nSlices)
+                    : maFills(nSlices)
+                    , maTubes(nSlices)
+                {
+                }
+            };
+
         private:
             /// inverse of EyeToView for rasterconversion with evtl. Phong shading
             basegfx::B3DHomMatrix maInvEyeToView;
@@ -73,6 +97,11 @@ namespace drawinglayer::processor3d
             sal_uInt32 mnStartLine;
             sal_uInt32 mnStopLine;
 
+            /// the tubes a walk only makes ready, or draws from, and how many tubes it met so far
+            std::vector<std::vector<PreparedTube>>* mpPreparingTubes = nullptr;
+            const std::vector<std::vector<PreparedTube>>* mpPreparedTubes = nullptr;
+            size_t mnTubesMet = 0;
+
             // rasterconversions for filled and non-filled polygons
 
             virtual void rasterconvertB3DPolygon(const attribute::MaterialAttribute3D& rMaterial, const basegfx::B3DPolygon& rHairline) const override;
@@ -83,6 +112,9 @@ namespace drawinglayer::processor3d
             std::shared_ptr<RoundTube3D> prepareRoundTube(const primitive3d::PolygonTubePrimitive3D& rTube, double fOpacity) const;
             template <class Target> void drawRoundTubeTo(const RoundTube3D& rTube, size_t nFirstPiece, size_t nEndPiece, Target& rTarget) const;
             void drawRoundTube(const RoundTube3D& rTube, size_t nFirstPiece, size_t nEndPiece) const;
+
+            /// draws rTube round where it can, else as its polygons; or only makes it ready
+            void processTube(const primitive3d::PolygonTubePrimitive3D& rTube, double fOpacity);
 
             virtual void processBasePrimitive3D(const primitive3d::BasePrimitive3D& rBasePrimitive) override;
 
@@ -101,6 +133,21 @@ namespace drawinglayer::processor3d
             virtual ~ZBufferProcessor3D() override;
 
             void finish();
+
+            /// lets the walk only make slice nSlice of rScene ready and draw nothing
+            void prepareInto(PreparedScene& rScene, size_t nSlice)
+            {
+                prepareFillsInto(rScene.maFills, nSlice);
+                mpPreparingTubes = &rScene.maTubes;
+            }
+
+            /// lets the walk draw from rScene, made ready by walks of the same content with the
+            /// same view
+            void drawPrepared(const PreparedScene& rScene)
+            {
+                drawPreparedFills(rScene.maFills);
+                mpPreparedTubes = &rScene.maTubes;
+            }
         };
 
 }

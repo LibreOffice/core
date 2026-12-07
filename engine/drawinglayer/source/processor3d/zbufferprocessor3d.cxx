@@ -1023,15 +1023,7 @@ namespace drawinglayer::processor3d
 
             if (!getTransparenceCounter() && !getTransparenceGeoTexSvx())
             {
-                // a walk that makes the filled polygons ready still needs to know which tubes fall
-                // back to polygons, so it counts the same polygons as the walks that draw
-                if (const std::shared_ptr<RoundTube3D> pRoundTube = prepareRoundTube(rTube, 1.0))
-                {
-                    if (!isPreparing())
-                        drawRoundTube(*pRoundTube, 0, pRoundTube->maPieces.size());
-                }
-                else
-                    DefaultProcessor3D::processBasePrimitive3D(rBasePrimitive);
+                processTube(rTube, 1.0);
                 return;
             }
 
@@ -1048,16 +1040,67 @@ namespace drawinglayer::processor3d
             if (fOpacity <= 0.0)
                 return;
 
-            // as transparent polygons, each piece waits on its own to be drawn back to front
-            if (const std::shared_ptr<RoundTube3D> pRoundTube = prepareRoundTube(rTube, std::min(fOpacity, 0.999)))
+            processTube(rTube, std::min(fOpacity, 0.999));
+        }
+
+        void ZBufferProcessor3D::processTube(const primitive3d::PolygonTubePrimitive3D& rTube, double fOpacity)
+        {
+            // the walks of the same content meet the same tubes in the same order, so the count
+            // names a tube in all of them
+            const size_t nTube(mnTubesMet++);
+
+            if (mpPreparingTubes)
             {
-                if (isPreparing())
+                // a slice gets every size-th tube; the polygons of a tube left to them are made
+                // ready with it, so the count of the other polygons is the same in all walks
+                std::vector<std::vector<PreparedTube>>& rSlices(*mpPreparingTubes);
+                if (nTube % rSlices.size() != mnPreparingSlice)
                     return;
-                for (size_t nPiece(0); nPiece < pRoundTube->maPieces.size(); nPiece++)
-                    maRasterPrimitive3Ds.emplace_back(pRoundTube, nPiece);
+                PreparedTube aTube;
+                aTube.mpRoundTube = prepareRoundTube(rTube, fOpacity);
+                if (!aTube.mpRoundTube)
+                {
+                    mpGroupPreparing = &aTube.maFills;
+                    DefaultProcessor3D::processBasePrimitive3D(rTube);
+                    mpGroupPreparing = nullptr;
+                }
+                rSlices[mnPreparingSlice].push_back(std::move(aTube));
+                return;
+            }
+
+            std::shared_ptr<RoundTube3D> pRoundTube;
+            const std::vector<PreparedFill>* pFills(nullptr);
+
+            if (mpPreparedTubes)
+            {
+                const std::vector<PreparedTube>& rSlice((*mpPreparedTubes)[nTube % mpPreparedTubes->size()]);
+                const size_t nAt(nTube / mpPreparedTubes->size());
+                if (nAt >= rSlice.size())
+                    return;
+                pRoundTube = rSlice[nAt].mpRoundTube;
+                pFills = &rSlice[nAt].maFills;
             }
             else
-                DefaultProcessor3D::processBasePrimitive3D(rBasePrimitive);
+                pRoundTube = prepareRoundTube(rTube, fOpacity);
+
+            if (!pRoundTube)
+            {
+                mpGroupPrepared = pFills;
+                mnGroupFillsMet = 0;
+                DefaultProcessor3D::processBasePrimitive3D(rTube);
+                mpGroupPrepared = nullptr;
+                return;
+            }
+
+            if (pRoundTube->mfOpacity >= 1.0)
+            {
+                drawRoundTube(*pRoundTube, 0, pRoundTube->maPieces.size());
+                return;
+            }
+
+            // as transparent polygons, each piece waits on its own to be drawn back to front
+            for (size_t nPiece(0); nPiece < pRoundTube->maPieces.size(); nPiece++)
+                maRasterPrimitive3Ds.emplace_back(pRoundTube, nPiece);
         }
 
         ZBufferProcessor3D::ZBufferProcessor3D(

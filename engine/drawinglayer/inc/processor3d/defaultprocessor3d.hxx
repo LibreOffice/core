@@ -121,9 +121,28 @@ namespace drawinglayer::processor3d
             /// how many filled polygons the walk met so far
             mutable size_t                                      mnFillsMet = 0;
 
+            /// the filled polygons of one part of the content, made ready together with that part
+            /// and not counted with all the others: where a walk makes them ready, and where it
+            /// draws them from, with how many of them it met so far
+            std::vector<PreparedFill>*                          mpGroupPreparing = nullptr;
+            const std::vector<PreparedFill>*                    mpGroupPrepared = nullptr;
+            mutable size_t                                      mnGroupFillsMet = 0;
+
             /// makes rFill ready, as far as it lies in rCullRange
             void prepareFill(const primitive3d::PolyPolygonMaterialPrimitive3D& rPrimitive,
                              const basegfx::B2DRange& rCullRange, PreparedFill& rFill) const;
+
+            /// lets the walk only make the filled polygons of slice nSlice ready in rFills, of
+            /// as many slices as rFills has, and draw nothing
+            void prepareFillsInto(PreparedFills& rFills, size_t nSlice)
+            {
+                mpPreparing = &rFills;
+                mnPreparingSlice = nSlice;
+            }
+
+            /// lets the walk draw the filled polygons from rFills, made ready by walks of the
+            /// same content with the same view
+            void drawPreparedFills(const PreparedFills& rFills) { mpPrepared = &rFills; }
 
 
             // rendering support
@@ -165,19 +184,6 @@ namespace drawinglayer::processor3d
             bool getModulate() const { return mbModulate; }
             bool getFilter() const { return mbFilter; }
             bool getSimpleTextureActive() const { return mbSimpleTextureActive; }
-
-            /// lets the walk only make the filled polygons of slice nSlice ready in rFills, of
-            /// as many slices as rFills has, and draw nothing
-            void prepareFillsInto(PreparedFills& rFills, size_t nSlice)
-            {
-                mpPreparing = &rFills;
-                mnPreparingSlice = nSlice;
-            }
-            bool isPreparing() const { return mpPreparing != nullptr; }
-
-            /// lets the walk draw the filled polygons from rFills, made ready by walks of the
-            /// same content with the same view
-            void drawPreparedFills(const PreparedFills& rFills) { mpPrepared = &rFills; }
         };
 
 } // end of namespace drawinglayer::processor3d

@@ -439,9 +439,10 @@ namespace drawinglayer::primitive2d
                 const sal_uInt32 nLinesPerThread(aBZPixelRaster.getHeight() / nThreadCount);
                 std::shared_ptr<comphelper::ThreadTaskTag> aTag = comphelper::ThreadPool::createThreadTaskTag();
 
-                // first the threads make the filled polygons ready for the whole picture, each
-                // its own share of them, so the geometry is transformed and lit only once
-                processor3d::DefaultProcessor3D::PreparedFills aFills(nThreadCount);
+                // first the threads make the filled polygons and the tubes ready for the whole
+                // picture, each its own share of them, so the geometry is transformed and lit
+                // only once
+                processor3d::ZBufferProcessor3D::PreparedScene aPrepared(nThreadCount);
 
                 for(sal_Int32 a(0); a < nThreadCount; a++)
                 {
@@ -456,7 +457,7 @@ namespace drawinglayer::primitive2d
                         aBZPixelRaster,
                         0,
                         aBZPixelRaster.getHeight()));
-                    pNewZBufferProcessor3D->prepareFillsInto(aFills, a);
+                    pNewZBufferProcessor3D->prepareInto(aPrepared, a);
                     std::unique_ptr<Executor> pExecutor(new Executor(aTag, std::move(pNewZBufferProcessor3D), getChildren3D()));
                     rThreadPool.pushTask(std::move(pExecutor));
                 }
@@ -477,7 +478,7 @@ namespace drawinglayer::primitive2d
                         aBZPixelRaster,
                         nLinesPerThread * a,
                         a + 1 == nThreadCount ? aBZPixelRaster.getHeight() : nLinesPerThread * (a + 1)));
-                    pNewZBufferProcessor3D->drawPreparedFills(aFills);
+                    pNewZBufferProcessor3D->drawPrepared(aPrepared);
                     std::unique_ptr<Executor> pExecutor(new Executor(aTag, std::move(pNewZBufferProcessor3D), getChildren3D()));
                     rThreadPool.pushTask(std::move(pExecutor));
                 }
