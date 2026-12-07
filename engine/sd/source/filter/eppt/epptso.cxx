@@ -3473,8 +3473,8 @@ void TextObjBinary::WriteTextSpecInfo( SvStream* pStrm )
                 = LanguageTag( rPortion.meCharLocale ).makeFallback().getLanguageType();
             // The second language is the one text of the other script would be in, so it is
             // written when it is of another script than the text itself. A portion that has
-            // none keeps the slot empty, and the reader then takes the language of the
-            // application.
+            // none leaves the slot empty, and text of the other script then keeps the language
+            // of the text itself.
             sal_uInt16 nOtherLanguage = 0;
             if ( !rPortion.meOtherCharLocale.Language.isEmpty() )
             {
