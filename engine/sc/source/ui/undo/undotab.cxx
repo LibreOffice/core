@@ -468,7 +468,7 @@ void ScUndoDeleteTab::Redo()
     bDrawIsInUndo = true;
     pViewShell->DeleteTables( theTabs, false );
     bDrawIsInUndo = false;
-    rDocShell.SetInUndo( true );               //! EndRedo
+    rDocShell.SetInUndo( false );              //! EndRedo
 
     SetChangeTrack();
 

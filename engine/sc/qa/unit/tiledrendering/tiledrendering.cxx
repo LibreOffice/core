@@ -1561,6 +1561,52 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testAutoExpandUndoKeepsCursor)
                                  pViewData->GetCurY());
 }
 
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testRedoDeleteSheetLeavesUndoMode)
+{
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    CPPUNIT_ASSERT(pModelObj);
+    auto pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    ScDocument& rDoc = pDocShell->GetDocument();
+    ScUndoManager* pUndoManager = rDoc.GetUndoManager();
+    CPPUNIT_ASSERT(pUndoManager);
+
+    // Styled table A1:C5 on the first sheet, and a second sheet to delete.
+    ScDBDocFunc aFunc(*pDocShell);
+    CPPUNIT_ASSERT(aFunc.AddDBTable(u"Table1"_ustr, ScRange(0, 0, 0, 2, 4, 0),
+                                    /*bHeader*/ true, /*bRecord*/ true, /*bApi*/ true,
+                                    u"TableStyleMedium2"_ustr));
+    CPPUNIT_ASSERT(pDocShell->GetDocFunc().InsertTable(1, u"Sheet2"_ustr, /*bRecord*/ false,
+                                                       /*bApi*/ true));
+    CPPUNIT_ASSERT_EQUAL(SCTAB(2), rDoc.GetTableCount());
+
+    // Delete the second sheet (Index is 1-based), undo it, redo it.
+    cpo::uno::Sequence<beans::PropertyValue> aArgs(comphelper::InitPropertySequence(
+        { { u"Index"_ustr, cpo::uno::Any(sal_Int32(2)) } }));
+    dispatchCommand(mxComponent, u".uno:Remove"_ustr, aArgs);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(SCTAB(1), rDoc.GetTableCount());
+    pUndoManager->Undo();
+    CPPUNIT_ASSERT_EQUAL(SCTAB(2), rDoc.GetTableCount());
+    pUndoManager->Redo();
+    CPPUNIT_ASSERT_EQUAL(SCTAB(1), rDoc.GetTableCount());
+
+    // The redo is over: the shell is not in undo any more.
+    CPPUNIT_ASSERT(!pDocShell->IsInUndo());
+
+    // A value typed right of the table grows it by a column. The shell drops a pending
+    // expansion while it is in undo.
+    rDoc.SetString(ScAddress(3, 2, 0), u"x"_ustr);
+    ScDBData* pData = rDoc.GetDBCollection()->getNamedDBs().findByUpperName(u"TABLE1"_ustr);
+    CPPUNIT_ASSERT(pData);
+    CPPUNIT_ASSERT(pData->HasPendingExpansion());
+    pDocShell->ProcessPendingTableExpansions();
+    ScRange aArea;
+    pData->GetArea(aArea);
+    CPPUNIT_ASSERT_EQUAL(ScRange(0, 0, 0, 3, 4, 0), aArea);
+    CPPUNIT_ASSERT_EQUAL(u"Column4"_ustr, rDoc.GetString(3, 0, 0));
+}
+
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSortTableKeepsTotalRowLast)
 {
     ScModelObj* pModelObj = createDoc("empty.ods");
