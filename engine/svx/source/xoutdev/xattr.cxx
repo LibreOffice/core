@@ -527,10 +527,10 @@ const double SMALLEST_DASH_WIDTH(26.95);
 double XDash::CreateDotDashArray(::std::vector< double >& rDotDashArray, double fLineWidth) const
 {
     double fFullDotDashLen(0.0);
-    const sal_uInt16 nNumDotDashArray = (GetDots() + GetDashes()) * 2;
+    const size_t nNumDotDashArray = (GetDots() + GetDashes()) * 2;
     rDotDashArray.resize( nNumDotDashArray, 0.0 );
     sal_uInt16 a;
-    sal_uInt16 nIns(0);
+    size_t nIns(0);
     double fDashDotDistance = GetDistance();
     double fSingleDashLen = GetDashLen();
     double fSingleDotLen = GetDotLen();
