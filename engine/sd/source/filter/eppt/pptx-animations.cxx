@@ -696,19 +696,22 @@ void PPTXAnimationExport::WriteAnimationNodeAnimate(sal_Int32 nXmlNodeType)
             double value;
             if (xTransform->getBy() >>= value)
             {
-                aBy = OString::number(static_cast<int>(value * PER_DEGREE));
+                aBy = OString::number(
+                    o3tl::saturating_cast<sal_Int32>(std::round(value * PER_DEGREE)));
                 pBy = aBy.getStr();
             }
 
             if (xTransform->getFrom() >>= value)
             {
-                aFrom = OString::number(static_cast<int>(value * PER_DEGREE));
+                aFrom = OString::number(
+                    o3tl::saturating_cast<sal_Int32>(std::round(value * PER_DEGREE)));
                 pFrom = aFrom.getStr();
             }
 
             if (xTransform->getTo() >>= value)
             {
-                aTo = OString::number(static_cast<int>(value * PER_DEGREE));
+                aTo = OString::number(
+                    o3tl::saturating_cast<sal_Int32>(std::round(value * PER_DEGREE)));
                 pTo = aTo.getStr();
             }
         }
