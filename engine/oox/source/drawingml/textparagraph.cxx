@@ -75,7 +75,7 @@ TextParagraphProperties* TextParagraph::getParagraphStyle(
     SAL_INFO("oox", "TextParagraph::getParagraphStyle - level " << nLevel);
 
     const TextParagraphPropertiesArray& rListStyle = rTextListStyle.getListStyle();
-    if (nLevel >= static_cast< sal_Int16 >(rListStyle.size()))
+    if (nLevel < 0 || nLevel >= static_cast< sal_Int16 >(rListStyle.size()))
         nLevel = 0;
     const TextParagraphProperties* pTextParagraphStyle = nullptr;
     if (!rListStyle.empty())
