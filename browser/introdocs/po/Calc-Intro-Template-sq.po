@@ -5,7 +5,8 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
+"Language-Team: Albanian <https://hosted.weblate.org/projects/collabora-"
+"online/desktop-apps/calc-intro-template/sq/>\n"
 "Language: sq\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -41,8 +42,7 @@ msgid "Use other options"
 msgstr ""
 
 #. content.xml (validation help message)
-msgid ""
-"Use Standard or Advanced Filter to narrow down your data more precisely"
+msgid "Use Standard or Advanced Filter to narrow down your data more precisely"
 msgstr ""
 
 #. content.xml (validation title)
@@ -84,8 +84,8 @@ msgstr ""
 
 #. content.xml (sheet '👋 Introduction')
 msgid ""
-"Use built-in functions to perform calculations on your data. Create formulas"
-" easily and get help with the Function Wizard."
+"Use built-in functions to perform calculations on your data. Create formulas "
+"easily and get help with the Function Wizard."
 msgstr ""
 
 #. content.xml (sheet '👋 Introduction')
@@ -104,8 +104,8 @@ msgstr ""
 
 #. content.xml (sheet '👋 Introduction')
 msgid ""
-"Visualise your data with different chart types. Quickly create and customise"
-" charts to better understand trends and comparisons."
+"Visualise your data with different chart types. Quickly create and customise "
+"charts to better understand trends and comparisons."
 msgstr ""
 
 #. content.xml (sheet '👋 Introduction')
@@ -158,8 +158,8 @@ msgstr ""
 
 #. content.xml (sheet '✚ Formulas & Functions')
 msgid ""
-"We will look at a practical case to learn how to use basic Calc features and"
-" simple functions."
+"We will look at a practical case to learn how to use basic Calc features and "
+"simple functions."
 msgstr ""
 
 #. content.xml (sheet '✚ Formulas & Functions')
@@ -168,8 +168,8 @@ msgstr ""
 
 #. content.xml (sheet '✚ Formulas & Functions')
 msgid ""
-"In this example we want to calculate the total number of items in stock. The"
-" SUM function allows you to quickly add numbers together."
+"In this example we want to calculate the total number of items in stock. The "
+"SUM function allows you to quickly add numbers together."
 msgstr ""
 
 #. content.xml (sheet '✚ Formulas & Functions')
@@ -259,9 +259,9 @@ msgstr ""
 
 #. content.xml (sheet '✚ Formulas & Functions')
 msgid ""
-"<1>Formulas in Calc always start with the equals sign </1><2>=</2><3>. After"
-" that comes the function name (for example </3><4>sum</4><5>), which defines"
-" what type of calculation will be performed. The </5><6>brackets</6><7> "
+"<1>Formulas in Calc always start with the equals sign </1><2>=</2><3>. After "
+"that comes the function name (for example </3><4>sum</4><5>), which defines "
+"what type of calculation will be performed. The </5><6>brackets</6><7> "
 "contain the cells that the formula will use for its calculation.</7>"
 msgstr ""
 
@@ -420,8 +420,8 @@ msgid ""
 "These tools allow you to customise and manage your table more easily. You "
 "can apply different table styles to improve the visual appearance of your "
 "data. You can also enable or disable options such as header rows, banded "
-"rows, and filter buttons, depending on how you want to display and work with"
-" your data."
+"rows, and filter buttons, depending on how you want to display and work with "
+"your data."
 msgstr ""
 
 #. content.xml (sheet '📋 Tables')
@@ -443,15 +443,15 @@ msgstr ""
 #. content.xml (sheet '📋 Tables')
 msgid ""
 "The pivot table (formerly known as DataPilot) allows you to combine, "
-"compare, and analyse large amounts of data. You can view different summaries"
-" of the source data, you can display the details of areas of interest, and "
+"compare, and analyse large amounts of data. You can view different summaries "
+"of the source data, you can display the details of areas of interest, and "
 "you can create reports."
 msgstr ""
 
 #. content.xml (sheet '📋 Tables')
 msgid ""
-"A table that has been created as a pivot table is an interactive table. Data"
-" can be arranged, rearranged or summarised according to different points of "
+"A table that has been created as a pivot table is an interactive table. Data "
+"can be arranged, rearranged or summarised according to different points of "
 "view."
 msgstr ""
 
@@ -489,8 +489,7 @@ msgstr ""
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
 "In this example, we will apply conditional formatting to highlight key "
-"values in the data and make important information easier to spot at a "
-"glance."
+"values in the data and make important information easier to spot at a glance."
 msgstr ""
 
 #. content.xml (sheet '🎨 Conditional Formatting')
@@ -552,8 +551,8 @@ msgstr ""
 msgid ""
 "<1>💡Useful tip:</1><2> To remove formatting, use </2><3>Clear Direct "
 "Formatting</3><4> in the </4><5>Home tab</5><6> or manage and remove rules "
-"in </6><7>Manage Conditional Formatting</7><8> from the </8><9>Format "
-"tab</9><10>.</10>"
+"in </6><7>Manage Conditional Formatting</7><8> from the </8><9>Format tab</"
+"9><10>.</10>"
 msgstr ""
 
 #. content.xml (sheet '🎨 Conditional Formatting')
@@ -571,8 +570,8 @@ msgstr ""
 #. content.xml (sheet '📊 Charts')
 msgid ""
 "Collabora Office lets you present data graphically in a chart so that you "
-"can visually compare data series and view trends in the data. You can insert"
-" charts into spreadsheets, text documents, drawings and presentations."
+"can visually compare data series and view trends in the data. You can insert "
+"charts into spreadsheets, text documents, drawings and presentations."
 msgstr ""
 
 #. content.xml (sheet '📊 Charts')
@@ -649,8 +648,8 @@ msgstr ""
 
 #. content.xml (sheet '📊 Charts')
 msgid ""
-"To edit a chart, double click on it to activate editing mode. Once selected,"
-" you can use the options in the sidebar or open the context menu (right "
+"To edit a chart, double click on it to activate editing mode. Once selected, "
+"you can use the options in the sidebar or open the context menu (right "
 "click) to modify the chart."
 msgstr ""
 
@@ -672,8 +671,8 @@ msgstr ""
 #. content.xml (sheet '🔍 Data & filtering')
 msgid ""
 "Data and filtering tools help you organise and explore your data more "
-"efficiently. You can quickly sort information or apply filters to focus only"
-" on the data that matters."
+"efficiently. You can quickly sort information or apply filters to focus only "
+"on the data that matters."
 msgstr ""
 
 #. content.xml (sheet '🔍 Data & filtering')
@@ -734,8 +733,8 @@ msgstr ""
 
 #. content.xml (sheet '🔍 Data & filtering')
 msgid ""
-"<1>Standard Filter</1><2> allows you to define ranges that contain values in"
-" specific data fields. You can also combine conditions using logical AND or "
+"<1>Standard Filter</1><2> allows you to define ranges that contain values in "
+"specific data fields. You can also combine conditions using logical AND or "
 "OR operators.</2>"
 msgstr ""
 
@@ -812,9 +811,9 @@ msgstr ""
 
 #. content.xml (sheet '🤝 Productivity & collaboration')
 msgid ""
-"Share files with others outside your organisation via public links and email"
-" addresses. You can also share to Nextcloud accounts on other instances "
-"using their federated cloud ID."
+"Share files with others outside your organisation via public links and email "
+"addresses. You can also share to Nextcloud accounts on other instances using "
+"their federated cloud ID."
 msgstr ""
 
 #. content.xml (sheet '🤝 Productivity & collaboration')
@@ -831,9 +830,9 @@ msgstr ""
 
 #. content.xml (sheet '🤝 Productivity & collaboration')
 msgid ""
-"<1>💡Useful tip: </1><2>To find a list of all shortcuts, go to the "
-"</2><3>Help tab</3><4> and click on </4><5>Keyboard shortcuts</5><6>. You "
-"can also use the search option to quickly find specific shortcuts.</6>"
+"<1>💡Useful tip: </1><2>To find a list of all shortcuts, go to the </"
+"2><3>Help tab</3><4> and click on </4><5>Keyboard shortcuts</5><6>. You can "
+"also use the search option to quickly find specific shortcuts.</6>"
 msgstr ""
 
 #. content.xml (sheet '🤝 Productivity & collaboration')
@@ -843,9 +842,9 @@ msgstr ""
 #. content.xml (sheet '🤝 Productivity & collaboration')
 msgid ""
 "To continue learning, explore short video introductions that cover "
-"additional features. These videos offer quick guidance and help you build on"
-" what you’ve learned, so you can become more confident and efficient in your"
-" work."
+"additional features. These videos offer quick guidance and help you build on "
+"what you’ve learned, so you can become more confident and efficient in your "
+"work."
 msgstr ""
 
 #. content.xml (sheet '🤝 Productivity & collaboration')
