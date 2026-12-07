@@ -26,11 +26,11 @@
 #include <com/sun/star/util/XModeChangeListener.hpp>
 #include <comphelper/uno3.hxx>
 #include <cppuhelper/implbase4.hxx>
-#include <cppuhelper/weakref.hxx>
 #include <rtl/ref.hxx>
 #include <rtl/ustring.hxx>
 #include <sal/types.h>
 #include <svx/AccessibleShape.hxx>
+#include <unotools/weakref.hxx>
 
 namespace com::sun::star {
     namespace accessibility { class XAccessibleContext; }
@@ -173,8 +173,9 @@ private:
     css::uno::Reference< css::awt::XControl >
                     m_xUnoControl;              // our UNO control
 
-    css::uno::WeakReference< css::accessibility::XAccessibleContext >
-                    m_aControlContext;      // the AccessibleContext of the control
+    // the accessible of the control
+    unotools::WeakReference<comphelper::OAccessible> m_aControlAcc;
+
     css::uno::Reference< css::uno::XAggregation >
                     m_xControlContextProxy; // the proxy for "aggregating" the AccessibleContext of the control
     // cached accessible of our aggregate
