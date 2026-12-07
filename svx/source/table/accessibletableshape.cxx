@@ -966,8 +966,7 @@ Reference< XAccessible > SAL_CALL AccessibleTableHeaderShape::getAccessibleChild
 
 Reference< XAccessible > SAL_CALL AccessibleTableHeaderShape::getAccessibleParent()
 {
-    Reference< XAccessible > XParent;
-    return XParent;
+    return {};
 }
 
 sal_Int64 SAL_CALL AccessibleTableHeaderShape::getAccessibleIndexInParent()
