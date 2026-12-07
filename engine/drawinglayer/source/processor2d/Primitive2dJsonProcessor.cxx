@@ -2097,6 +2097,8 @@ void Primitive2dJsonProcessor::processPrimitive(const BasePrimitive2D& rBasePrim
                 = static_cast<const UnifiedTransparencePrimitive2D&>(rBasePrimitive);
             mrWriter.put("type", "unifiedTransparence");
             mrWriter.put("transparence", rPrimitive.getTransparence());
+            // the range the children cover
+            writeBoundsScaled(rPrimitive);
             {
                 auto aChildArray = mrWriter.startArray("children");
                 decomposeAndWrite(rPrimitive.getChildren());
