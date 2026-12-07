@@ -168,25 +168,6 @@ SdXMLDrawPageContext::SdXMLDrawPageContext( SdXMLImport& rImport,
 
                 if(xMasterPage.is())
                 {
-                    uno::Reference< beans::XPropertySet > xPropSet(xMasterPage, uno::UNO_QUERY_THROW);
-                    if (xPropSet.is())
-                    {
-                        OUString aPropName(u"SlideLayout"_ustr);
-                        uno::Reference< beans::XPropertySetInfo > xInfo(xPropSet->getPropertySetInfo());
-                        if (xInfo.is() && xInfo->hasPropertyByName(aPropName))
-                        {
-                            sal_Int32 nType = -1;
-                            uno::Reference< container::XNameAccess > xPageLayouts(GetSdImport().getPageLayouts());
-                            if (xPageLayouts.is())
-                            {
-                                if (xPageLayouts->hasByName(maPageLayoutName))
-                                    xPageLayouts->getByName(maPageLayoutName) >>= nType;
-                            }
-                            if (-1 != nType)
-                                xPropSet->setPropertyValue(aPropName, cpo::uno::Any(static_cast<sal_Int16>(nType)));
-                        }
-                    }
-
                     uno::Reference < container::XNamed > xMasterNamed(xMasterPage, uno::UNO_QUERY);
                     if(xMasterNamed.is())
                     {
@@ -198,6 +179,27 @@ SdXMLDrawPageContext::SdXMLDrawPageContext( SdXMLImport& rImport,
                             bDone = true;
                         }
                     }
+                }
+            }
+
+            // The layout of the page tells which layout the master it uses stands for. The masters
+            // the page does not use are none of its business, and a master each page in turn names
+            // the layout of would end up with the layout of the page that came last.
+            if (bDone)
+            {
+                uno::Reference< beans::XPropertySet > xPropSet(xMasterPage, uno::UNO_QUERY);
+                uno::Reference< beans::XPropertySetInfo > xInfo(
+                    xPropSet.is() ? xPropSet->getPropertySetInfo()
+                                  : uno::Reference< beans::XPropertySetInfo >());
+                OUString aPropName(u"SlideLayout"_ustr);
+                if (xInfo.is() && xInfo->hasPropertyByName(aPropName))
+                {
+                    sal_Int32 nType = -1;
+                    uno::Reference< container::XNameAccess > xPageLayouts(GetSdImport().getPageLayouts());
+                    if (xPageLayouts.is() && xPageLayouts->hasByName(maPageLayoutName))
+                        xPageLayouts->getByName(maPageLayoutName) >>= nType;
+                    if (-1 != nType)
+                        xPropSet->setPropertyValue(aPropName, cpo::uno::Any(static_cast<sal_Int16>(nType)));
                 }
             }
 

@@ -2285,6 +2285,27 @@ CPPUNIT_TEST_FIXTURE(SdMiscTest, testEveryNotesMasterShowsASlide)
     CPPUNIT_ASSERT_EQUAL(pFirst->GetLogicRect().GetHeight(), pSecond->GetLogicRect().GetHeight());
 }
 
+CPPUNIT_TEST_FIXTURE(SdMiscTest, testPageLayoutReachesOnlyTheMasterOfItsPage)
+{
+    loadFromFile(u"odp/page-layout-of-one-master.odp");
+
+    auto xMasterPages = mxComponent.queryThrow<drawing::XMasterPagesSupplier>()->getMasterPages();
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(3), xMasterPages->getCount());
+
+    // The page names the layout of the master it uses, the third one, and says nothing about
+    // the masters it does not use.
+    for (sal_Int32 nMaster = 0; nMaster < xMasterPages->getCount(); ++nMaster)
+    {
+        const uno::Any aLayout(xMasterPages->getDrawPageByIndex(nMaster)
+                                   .queryThrow<beans::XPropertySet>()
+                                   ->getPropertyValue(u"SlideLayout"_ustr));
+        if (nMaster == 2)
+            CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(AUTOLAYOUT_TITLE), aLayout.get<sal_Int32>());
+        else
+            CPPUNIT_ASSERT(!aLayout.hasValue());
+    }
+}
+
 CPPUNIT_TEST_FIXTURE(SdMiscTest, testMasterPlaceholderKeepsItsMinimumHeight)
 {
     createSdImpressDoc();
