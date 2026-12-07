@@ -531,6 +531,11 @@ sal_Int64 SAL_CALL VCLXAccessibleToolBox::getAccessibleChildCount(  )
 
 Reference< XAccessible > SAL_CALL VCLXAccessibleToolBox::getAccessibleChild( sal_Int64 i )
 {
+    return GetItemAccessible(i);
+}
+
+rtl::Reference<VCLXAccessibleToolBoxItem> VCLXAccessibleToolBox::GetItemAccessible(sal_Int64 i)
+{
     comphelper::OExternalLockGuard aGuard( this );
 
     VclPtr< ToolBox > pToolBox = GetAs< ToolBox >();
@@ -584,23 +589,24 @@ Reference< XAccessible > SAL_CALL VCLXAccessibleToolBox::getAccessibleAtPoint( c
     return xAccessible;
 }
 
-Reference< XAccessible > VCLXAccessibleToolBox::GetItemWindowAccessible( const VclWindowEvent& rVclWindowEvent )
+rtl::Reference<VCLXAccessibleToolBoxItem>
+VCLXAccessibleToolBox::GetItemWindowAccessible(const VclWindowEvent& rVclWindowEvent)
 {
-    Reference< XAccessible > xReturn;
+    rtl::Reference<VCLXAccessibleToolBoxItem> pReturn;
     vcl::Window* pChildWindow = static_cast<vcl::Window *>(rVclWindowEvent.GetData());
     VclPtr< ToolBox > pToolBox = GetAs< ToolBox >();
     if ( pChildWindow && pToolBox )
     {
         ToolBox::ImplToolItems::size_type nCount = pToolBox->GetItemCount();
-        for (ToolBox::ImplToolItems::size_type i = 0 ; i < nCount && !xReturn.is() ; ++i)
+        for (ToolBox::ImplToolItems::size_type i = 0; i < nCount && !pReturn.is(); ++i)
         {
             ToolBoxItemId nItemId = pToolBox->GetItemId( i );
             vcl::Window* pItemWindow = pToolBox->GetItemWindow( nItemId );
             if ( pItemWindow == pChildWindow )
-                xReturn = getAccessibleChild(i);
+                pReturn = GetItemAccessible(i);
         }
     }
-    return xReturn;
+    return pReturn;
 }
 
 Reference< XAccessible > VCLXAccessibleToolBox::GetChildAccessible( const VclWindowEvent& rVclWindowEvent )

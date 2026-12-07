@@ -58,7 +58,9 @@ private:
     virtual void    ProcessWindowChildEvent( const VclWindowEvent& rVclWindowEvent ) override;
 
     virtual css::uno::Reference< css::accessibility::XAccessible > GetChildAccessible( const VclWindowEvent& rVclWindowEvent ) override;
-    css::uno::Reference< css::accessibility::XAccessible > GetItemWindowAccessible( const VclWindowEvent& rVclWindowEvent );
+    rtl::Reference<VCLXAccessibleToolBoxItem>
+    GetItemWindowAccessible(const VclWindowEvent& rVclWindowEvent);
+    rtl::Reference<VCLXAccessibleToolBoxItem> GetItemAccessible(sal_Int64 i);
 
     // XComponent
     virtual void SAL_CALL disposing() override;
