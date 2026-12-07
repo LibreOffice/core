@@ -2179,14 +2179,50 @@ namespace cool {
 			context: CanvasRenderingContext2D,
 			primitive: UnifiedTransparencePrimitive,
 		): void {
-			context.save();
-			// Canvas globalAlpha uses the opposite convention to the
-			// wire transparence: 1 is opaque on the canvas, 0 on the
-			// wire. Invert the value to translate.
-			context.globalAlpha = 1 - (primitive.transparence ?? 0);
-			if (primitive.children)
-				this._renderPrimitives(context, primitive.children);
-			context.restore();
+			// 1 is opaque on the canvas, 0 on the wire
+			const opacity = 1 - (primitive.transparence ?? 0);
+			const children = primitive.children ?? [];
+			const plain = () => {
+				context.save();
+				context.globalAlpha *= opacity;
+				this._renderPrimitives(context, children);
+				context.restore();
+			};
+			// One thing drawn takes the alpha as it is drawn. More are drawn together first, so a
+			// fat line and its arrows do not get darker where they overlap.
+			if (VectorPrimitiveRenderer._drawsAtMostOne(children)) {
+				plain();
+				return;
+			}
+			this._scratch.withEffectSlots(plain, (slot) => {
+				const region = VectorScratchCanvases.effectRegion(
+					context,
+					primitive.bounds,
+					0,
+				);
+				if (!region) return;
+				const content = this._renderToScratch(context, slot, children, region);
+				if (!content) {
+					plain();
+					return;
+				}
+				this._scratch.drawOnto(context, content, region, opacity);
+			});
+		}
+
+		/// Whether the primitives, however deep, draw one thing at most: one primitive without
+		/// children.
+		private static _drawsAtMostOne(primitives: Primitive[]): boolean {
+			let count = 0;
+			const walk = (list: Primitive[]): boolean => {
+				for (const primitive of list) {
+					if (primitive.children?.length) {
+						if (!walk(primitive.children)) return false;
+					} else if (++count > 1) return false;
+				}
+				return true;
+			};
+			return walk(primitives);
 		}
 
 		private _renderMask(

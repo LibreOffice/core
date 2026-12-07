@@ -102,12 +102,19 @@ class CanvasRecorder {
 		'filter',
 	];
 
+	/// What a new canvas holds in these properties before they are set.
+	private static readonly _START: Record<string, any> = { globalAlpha: 1 };
+
 	constructor(width: number = 100, height: number = 100) {
 		this.canvas = { width: width, height: height };
 
 		for (const property of CanvasRecorder._PROPS) {
 			Object.defineProperty(this, property, {
-				get: () => this.properties[property],
+				// a property never set reads as on a new canvas
+				get: () =>
+					property in this.properties ?
+						this.properties[property]
+					:	CanvasRecorder._START[property],
 				set: (value) => {
 					this.properties[property] = value;
 				},
