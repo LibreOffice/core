@@ -207,11 +207,10 @@ Reference< XAccessible > VCLXAccessibleStatusBarItem::getAccessibleParent(  )
 {
     OExternalLockGuard aGuard( this );
 
-    Reference< XAccessible > xParent;
     if ( m_pStatusBar )
-        xParent = m_pStatusBar->GetAccessible();
+        return m_pStatusBar->GetAccessible();
 
-    return xParent;
+    return {};
 }
 
 
