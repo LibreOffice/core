@@ -97,7 +97,8 @@ IMPL_LINK( VCLXAccessibleComponent, WindowChildEventListener, VclWindowEvent&, r
     }
 }
 
-uno::Reference< accessibility::XAccessible > VCLXAccessibleComponent::GetChildAccessible( const VclWindowEvent& rVclWindowEvent )
+rtl::Reference<comphelper::OAccessible>
+VCLXAccessibleComponent::GetChildAccessible(const VclWindowEvent& rVclWindowEvent)
 {
     // checks if the data in the window event is our direct child
     // and returns its accessible
@@ -113,7 +114,7 @@ uno::Reference< accessibility::XAccessible > VCLXAccessibleComponent::GetChildAc
                          || GetWindow() == pChildWindow->GetParent()))
         return pChildWindow->GetAccessible( rVclWindowEvent.GetId() == VclEventId::WindowShow );
     else
-        return uno::Reference< accessibility::XAccessible > ();
+        return {};
 }
 
 void VCLXAccessibleComponent::ProcessWindowChildEvent( const VclWindowEvent& rVclWindowEvent )

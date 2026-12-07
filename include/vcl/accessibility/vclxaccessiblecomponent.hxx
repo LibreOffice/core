@@ -51,7 +51,8 @@ protected:
     virtual void    FillAccessibleRelationSet( utl::AccessibleRelationSetHelper& rRelationSet );
     virtual void    FillAccessibleStateSet( sal_Int64& rStateSet );
 
-    virtual css::uno::Reference< css::accessibility::XAccessible > GetChildAccessible( const VclWindowEvent& rVclWindowEvent );
+    virtual rtl::Reference<comphelper::OAccessible>
+    GetChildAccessible(const VclWindowEvent& rVclWindowEvent);
 
 public:
     VCLXAccessibleComponent(vcl::Window* pWindow);

@@ -609,13 +609,14 @@ VCLXAccessibleToolBox::GetItemWindowAccessible(const VclWindowEvent& rVclWindowE
     return pReturn;
 }
 
-Reference< XAccessible > VCLXAccessibleToolBox::GetChildAccessible( const VclWindowEvent& rVclWindowEvent )
+rtl::Reference<comphelper::OAccessible>
+VCLXAccessibleToolBox::GetChildAccessible(const VclWindowEvent& rVclWindowEvent)
 {
-    Reference< XAccessible > xReturn = GetItemWindowAccessible(rVclWindowEvent);
+    rtl::Reference<comphelper::OAccessible> pReturn = GetItemWindowAccessible(rVclWindowEvent);
 
-    if ( !xReturn.is() )
-        xReturn = VCLXAccessibleComponent::GetChildAccessible(rVclWindowEvent);
-    return xReturn;
+    if (!pReturn.is())
+        pReturn = VCLXAccessibleComponent::GetChildAccessible(rVclWindowEvent);
+    return pReturn;
 }
 
 // XAccessibleSelection

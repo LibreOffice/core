@@ -57,7 +57,8 @@ private:
     virtual void    ProcessWindowEvent( const VclWindowEvent& rVclWindowEvent ) override;
     virtual void    ProcessWindowChildEvent( const VclWindowEvent& rVclWindowEvent ) override;
 
-    virtual css::uno::Reference< css::accessibility::XAccessible > GetChildAccessible( const VclWindowEvent& rVclWindowEvent ) override;
+    virtual rtl::Reference<comphelper::OAccessible>
+    GetChildAccessible(const VclWindowEvent& rVclWindowEvent) override;
     rtl::Reference<VCLXAccessibleToolBoxItem>
     GetItemWindowAccessible(const VclWindowEvent& rVclWindowEvent);
     rtl::Reference<VCLXAccessibleToolBoxItem> GetItemAccessible(sal_Int64 i);
