@@ -171,7 +171,10 @@ class InteractionModeSection extends WholePageSection {
 		const mode = Interaction.modeOn();
 		if (!mode) return;
 
-		const pressed = (e.buttons & 1) === 1;
+		// a finger that moves is on the screen; a mouse tells whether its button is down
+		const touched =
+			typeof TouchEvent !== 'undefined' && e instanceof TouchEvent;
+		const pressed = touched || (e.buttons & 1) === 1;
 		mode.mouseAt(
 			this.inTheDocument(point),
 			MouseControl.readModifier(e),
