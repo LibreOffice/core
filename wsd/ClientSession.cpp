@@ -2595,14 +2595,19 @@ bool ClientSession::_handleInput(const char *buffer, std::size_t length)
             _clientEditMode = value != "true";
 
 #if !MOBILEAPP
-        // The users on /cool/collab hear when this view starts editing:
-        if (haveValue && value != "true") {
+        // The users on /cool/collab hear when this view starts or stops editing:
+        if (haveValue) {
             if (auto const poll = COOLWSD::getWebServerPoll()) {
-                poll->addCallback([docKey = docBroker->getDocKey(), id = getId()] {
-                    if (auto const collabBroker = findCollabBroker(docKey)) {
-                        collabBroker->startExternalEditing(id);
-                    }
-                });
+                poll->addCallback(
+                    [docKey = docBroker->getDocKey(), id = getId(), editing = value != "true"] {
+                        if (auto const collabBroker = findCollabBroker(docKey)) {
+                            if (editing) {
+                                collabBroker->startExternalEditing(id);
+                            } else {
+                                collabBroker->stopExternalEditing(id);
+                            }
+                        }
+                    });
             }
         }
 #endif

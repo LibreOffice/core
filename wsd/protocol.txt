@@ -3215,6 +3215,8 @@ server -> client messages on /cool/collab/ws
 {"type":"user_left","user":<user>}
 
     A peer connected or disconnected, also one of a /cool/ws session.  Sent to every other client.
+    A /cool/ws session that loads the document again after an upload through /cool/collab keeps
+    its <user>, so that neither is sent for it, unless it is not back within 30 seconds.
 
 {"type":"editing_started","user":<user>}
 
@@ -3226,9 +3228,9 @@ server -> client messages on /cool/collab/ws
 {"type":"editing_stopped"}
 
     No peer edits any longer: no user that sent {"type":"editing_started"} still counts as editing
-    (see {"type":"bye"}), and no /cool/ws session that can write is left.  Sent to every client
-    when the "editing started" flag goes off, which a later user_list reports as
-    "editingActive":false.
+    (see {"type":"bye"}), and every /cool/ws session that edited has left or switched to viewing.
+    Sent to every client when the "editing started" flag goes off, which a later user_list
+    reports as "editingActive":false.
 
 {"type":"switch_to_collab","user":{"id":"<id>","name":"<name>"}}
 {"type":"saved_and_switching","user":{"id":"<id>","name":"<name>"}}
@@ -3329,8 +3331,8 @@ client -> server messages on /cool/collab/ws
     This view has just transitioned from viewing to editing.  Broadcast as
     {"type":"editing_started","user":<self>} to every other client and sticks the "editingActive"
     flag in subsequent user_list snapshots.  The flag is cleared again once no such user still
-    counts as editing (see {"type":"bye"}) and no /cool/ws session that can write is left.  A
-    client that connects again and still edits sends this message again.
+    counts as editing (see {"type":"bye"}) and every /cool/ws session that edited has left or
+    switched to viewing.  A client that connects again and still edits sends this message again.
 
 {"type":"switch_to_collab"}
 {"type":"saved_and_switching"}

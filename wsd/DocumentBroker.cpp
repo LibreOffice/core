@@ -4920,6 +4920,16 @@ void DocumentBroker::handleDocumentConflict(std::string details)
     // A document that its clients reload after a /cool/collab upload unloads at once (so that they
     // get the uploaded version, not this one):
     if (_documentChangedInStorageByCollab && message.starts_with("close:")) {
+#if !MOBILEAPP
+        // The users on /cool/collab keep the /cool/ws sessions through the reload:
+        if (auto const poll = COOLWSD::getWebServerPoll()) {
+            poll->addCallback([docKey = _docKey] {
+                if (auto const collabBroker = findCollabBroker(docKey)) {
+                    collabBroker->keepExternalSessionsForReload();
+                }
+            });
+        }
+#endif
         stop("documentconflict");
         return;
     }

@@ -39,6 +39,11 @@ class CollabEndpointTest : public CPPUNIT_NS::TestFixture
     CPPUNIT_TEST(testCollabInvalidFirstMessage);
     CPPUNIT_TEST(testCollabBrokerUserListJson);
     CPPUNIT_TEST(testCollabBrokerFindOrCreate);
+    CPPUNIT_TEST(testCollabBrokerReloadKeepsUser);
+    CPPUNIT_TEST(testCollabBrokerReloadKeepsGuest);
+    CPPUNIT_TEST(testCollabBrokerReloadEndsAfterGrace);
+    CPPUNIT_TEST(testCollabBrokerReloadKeepsEditing);
+    CPPUNIT_TEST(testCollabBrokerReloadThenViewing);
     CPPUNIT_TEST(testCollabInvalidJsonMessage);
     CPPUNIT_TEST(testCollabUnknownMessageType);
     CPPUNIT_TEST(testCollabProtocolTooOld);
@@ -53,6 +58,11 @@ class CollabEndpointTest : public CPPUNIT_NS::TestFixture
     void testCollabInvalidFirstMessage();
     void testCollabBrokerUserListJson();
     void testCollabBrokerFindOrCreate();
+    void testCollabBrokerReloadKeepsUser();
+    void testCollabBrokerReloadKeepsGuest();
+    void testCollabBrokerReloadEndsAfterGrace();
+    void testCollabBrokerReloadKeepsEditing();
+    void testCollabBrokerReloadThenViewing();
     void testCollabInvalidJsonMessage();
     void testCollabUnknownMessageType();
     void testCollabProtocolTooOld();
@@ -230,6 +240,103 @@ void CollabEndpointTest::testCollabBrokerUserListJson()
                        users->size() == 0);
 
     TST_LOG("getUserListJson returns valid JSON with empty user list");
+}
+
+// A /cool/ws session that comes back from the reload after an upload through /cool/collab stays the
+// same user to the others:
+void CollabEndpointTest::testCollabBrokerReloadKeepsUser() {
+    constexpr auto testname = __func__;
+    auto const broker
+        = std::make_shared<CollabBroker>("test_reload_user", "http://example.com/wopi/files/1");
+    broker->addExternalSession("session1", "bar", "Bar", "", false);
+    Poco::JSON::Parser parser;
+    auto const before = parser.parse(broker->getUserListJson(nullptr))
+        .extract<Poco::JSON::Object::Ptr>()->getArray("users");
+    LOK_ASSERT_EQUAL(std::size_t(1), before->size());
+    broker->keepExternalSessionsForReload();
+    broker->removeExternalSession("session1");
+    broker->addExternalSession("session2", "bar", "Bar", "", false);
+    auto const after = parser.parse(broker->getUserListJson(nullptr))
+        .extract<Poco::JSON::Object::Ptr>()->getArray("users");
+    LOK_ASSERT_EQUAL(std::size_t(1), after->size());
+    LOK_ASSERT_EQUAL(
+        before->getObject(0)->getValue<std::string>("connection"),
+        after->getObject(0)->getValue<std::string>("connection"));
+}
+
+// A guest who comes back from the reload with another ID but the same name stays the same user to
+// the others:
+void CollabEndpointTest::testCollabBrokerReloadKeepsGuest() {
+    constexpr auto testname = __func__;
+    auto const broker
+        = std::make_shared<CollabBroker>("test_reload_guest", "http://example.com/wopi/files/1");
+    broker->addExternalSession("session1", "Guest-1", "Guest", "", false);
+    Poco::JSON::Parser parser;
+    auto const before = parser.parse(broker->getUserListJson(nullptr))
+        .extract<Poco::JSON::Object::Ptr>()->getArray("users");
+    LOK_ASSERT_EQUAL(std::size_t(1), before->size());
+    broker->keepExternalSessionsForReload();
+    broker->removeExternalSession("session1");
+    broker->addExternalSession("session2", "Guest-2", "Guest", "", false);
+    auto const after = parser.parse(broker->getUserListJson(nullptr))
+        .extract<Poco::JSON::Object::Ptr>()->getArray("users");
+    LOK_ASSERT_EQUAL(std::size_t(1), after->size());
+    LOK_ASSERT_EQUAL(
+        before->getObject(0)->getValue<std::string>("connection"),
+        after->getObject(0)->getValue<std::string>("connection"));
+}
+
+// A /cool/ws session that does not come back from the reload within the grace period leaves:
+void CollabEndpointTest::testCollabBrokerReloadEndsAfterGrace() {
+    constexpr auto testname = __func__;
+    auto const broker
+        = std::make_shared<CollabBroker>("test_reload_grace", "http://example.com/wopi/files/1");
+    broker->addExternalSession("session1", "bar", "Bar", "", false);
+    broker->keepExternalSessionsForReload();
+    broker->removeExternalSession("session1");
+    Poco::JSON::Parser parser;
+    auto const during = parser.parse(broker->getUserListJson(nullptr))
+        .extract<Poco::JSON::Object::Ptr>()->getArray("users");
+    LOK_ASSERT_EQUAL(std::size_t(1), during->size());
+    broker->endExpiredGracePeriods(std::chrono::steady_clock::now() + std::chrono::seconds(31));
+    auto const after = parser.parse(broker->getUserListJson(nullptr))
+        .extract<Poco::JSON::Object::Ptr>()->getArray("users");
+    LOK_ASSERT_EQUAL(std::size_t(0), after->size());
+}
+
+// A /cool/ws session that edited before the reload after an upload through /cool/collab still
+// counts as editing when it comes back, before its page says whether it edits:
+void CollabEndpointTest::testCollabBrokerReloadKeepsEditing() {
+    constexpr auto testname = __func__;
+    auto const broker
+        = std::make_shared<CollabBroker>("test_reload_editing", "http://example.com/wopi/files/1");
+    broker->addExternalSession("session1", "bar", "Bar", "", true);
+    broker->keepExternalSessionsForReload();
+    broker->removeExternalSession("session1");
+    broker->addExternalSession("session2", "bar", "Bar", "", false);
+    Poco::JSON::Parser parser;
+    auto const after = parser.parse(broker->getUserListJson(nullptr))
+        .extract<Poco::JSON::Object::Ptr>();
+    LOK_ASSERT_EQUAL(std::size_t(1), after->getArray("users")->size());
+    LOK_ASSERT(after->getValue<bool>("editingActive"));
+}
+
+// A /cool/ws session that edited before the reload after an upload through /cool/collab no longer
+// counts as editing once its page switches to viewing:
+void CollabEndpointTest::testCollabBrokerReloadThenViewing() {
+    constexpr auto testname = __func__;
+    auto const broker
+        = std::make_shared<CollabBroker>("test_reload_viewing", "http://example.com/wopi/files/1");
+    broker->addExternalSession("session1", "bar", "Bar", "", true);
+    broker->keepExternalSessionsForReload();
+    broker->removeExternalSession("session1");
+    broker->addExternalSession("session2", "bar", "Bar", "", false);
+    broker->stopExternalEditing("session2");
+    Poco::JSON::Parser parser;
+    auto const after = parser.parse(broker->getUserListJson(nullptr))
+        .extract<Poco::JSON::Object::Ptr>();
+    LOK_ASSERT_EQUAL(std::size_t(1), after->getArray("users")->size());
+    LOK_ASSERT(!after->getValue<bool>("editingActive"));
 }
 
 void CollabEndpointTest::testCollabBrokerFindOrCreate()

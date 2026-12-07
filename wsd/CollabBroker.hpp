@@ -159,6 +159,9 @@ class CollabBroker : public std::enable_shared_from_this<CollabBroker>
         bool editing;
         std::string connection;
         bool hasAvatar; ///< Whether the user's WOPI UserExtraInfo gave an avatar.
+        // When the reload of the document after an upload through /cool/collab took the session
+        // away, or the default value when that did not happen:
+        std::chrono::steady_clock::time_point reloadingSince;
     };
     std::map<std::string, ExternalSession> _externalSessions;
 
@@ -226,6 +229,10 @@ public:
     // When the next grace period ends, or the default value when no user is in one:
     std::chrono::steady_clock::time_point getDisconnectedEditorsExpiry() const;
 
+    // When the next grace period of a user or of a /cool/ws session that a reload took away ends,
+    // or the default value when none is in one:
+    std::chrono::steady_clock::time_point getGracePeriodsExpiry() const;
+
     // Send those names to the /cool/ws sessions of the document:
     void sendLocalEditorsToDocument() const;
 
@@ -281,9 +288,18 @@ public:
     // Broadcast editing_started for that /cool/ws session once it starts editing:
     void startExternalEditing(std::string const & sessionId);
 
+    // Stop counting that /cool/ws session as editing once it switches to viewing (and broadcast
+    // editing_stopped if no one edits any longer):
+    void stopExternalEditing(std::string const & sessionId);
+
     /// Drop a previously-added external session and broadcast
     /// user_left.  Pushed in from DocumentBroker::removeSession.
     void removeExternalSession(const std::string& sessionId);
+
+    // Keep the /cool/ws sessions of the document, without announcing that they leave, through the
+    // reload that an upload through /cool/collab causes (so that each one that comes back within
+    // the grace period takes over its entry, as the same user to the others):
+    void keepExternalSessionsForReload();
 
     // Record the last-modified time that storage gave for an upload through /cool/collab/put:
     void addUploadedTime(std::string const & time);
@@ -309,6 +325,14 @@ private:
     /// Set _editingStarted from the users and /cool/ws sessions that still edit.  Called with
     /// _mutex held.
     void updateEditingStarted();
+
+    // Remove the /cool/ws sessions that did not come back from a reload within the grace period at
+    // that time, and announce that they left (called with _mutex held):
+    void expireReloadingSessions(
+        std::chrono::steady_clock::time_point now, std::string const & tag);
+
+    // Send a user_left with that user JSON to every handler (called with _mutex held):
+    void sendUserLeft(std::string const & userJson);
 };
 
 /// Global CollabBrokers map and mutex - follows same pattern as DocBrokers

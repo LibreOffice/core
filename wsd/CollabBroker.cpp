@@ -264,8 +264,10 @@ void CollabBroker::sendToEditingUsers(
 }
 
 void CollabBroker::endExpiredGracePeriods(std::chrono::steady_clock::time_point const now) {
+    std::string const tag = getCurrentAccessToken();
     std::scoped_lock const lock(_mutex);
     expireDisconnectedEditors(now);
+    expireReloadingSessions(now, tag);
 }
 
 std::chrono::steady_clock::time_point CollabBroker::getDisconnectedEditorsExpiry() const {
@@ -275,6 +277,20 @@ std::chrono::steady_clock::time_point CollabBroker::getDisconnectedEditorsExpiry
         auto const end = editor.since + COLLAB_BROKER_GRACE;
         if (expiry == std::chrono::steady_clock::time_point() || end < expiry) {
             expiry = end;
+        }
+    }
+    return expiry;
+}
+
+std::chrono::steady_clock::time_point CollabBroker::getGracePeriodsExpiry() const {
+    auto expiry = getDisconnectedEditorsExpiry();
+    std::scoped_lock const lock(_mutex);
+    for (auto const & [sessionId, session]: _externalSessions) {
+        if (session.reloadingSince != std::chrono::steady_clock::time_point()) {
+            auto const end = session.reloadingSince + COLLAB_BROKER_GRACE;
+            if (expiry == std::chrono::steady_clock::time_point() || end < expiry) {
+                expiry = end;
+            }
         }
     }
     return expiry;
@@ -380,6 +396,7 @@ std::string CollabBroker::getUserListJson(const std::shared_ptr<CollabSocketHand
     const std::string tag = getCurrentAccessToken();
     std::lock_guard<std::mutex> lock(_mutex);
     expireDisconnectedEditors(std::chrono::steady_clock::now());
+    expireReloadingSessions(std::chrono::steady_clock::now(), tag);
 
     std::ostringstream oss;
     oss << "{\"type\":\"user_list\",\"users\":[";
@@ -493,7 +510,7 @@ void CollabBroker::updateEditingStarted()
         std::any_of(_externalSessions.begin(), _externalSessions.end(),
                     [](const auto& session) { return session.second.editing; });
 
-    // A /cool/ws session that can write may change the stored file at any time. So it counts as
+    // A /cool/ws session that edits may change the stored file at any time. So it counts as
     // editing, and CODA users are told to join the server editor instead of a local copy.
     const bool wasStarted = _editingStarted;
     _editingStarted = !_editingUserIds.empty() || sessionCanWrite;
@@ -589,6 +606,42 @@ void CollabBroker::addExternalSession(const std::string& sessionId,
                                       const std::string& avatar,
                                       bool editing)
 {
+    // A session that comes back from a reload takes over the entry of a session of the same user
+    // that the reload took away (or of the same name, as a guest can get another ID each time):
+    bool tookOver = false;
+    {
+        std::scoped_lock const lock(_mutex);
+        auto held = _externalSessions.end();
+        for (auto it = _externalSessions.begin(); it != _externalSessions.end(); ++it) {
+            if (it->second.reloadingSince == std::chrono::steady_clock::time_point()) {
+                continue;
+            }
+            if (it->second.userId == userId) {
+                held = it;
+                break;
+            }
+            if (held == _externalSessions.end() && it->second.username == username) {
+                held = it;
+            }
+        }
+        if (held != _externalSessions.end() && !_externalSessions.contains(sessionId)) {
+            auto entry = _externalSessions.extract(held);
+            LOG_INF(
+                "CollabBroker [" << _docKey << "]: external session [" << sessionId
+                << "] takes over [" << entry.key() << "] after the reload");
+            entry.key() = sessionId;
+            entry.mapped().reloadingSince = {};
+            _externalSessions.insert(std::move(entry));
+            tookOver = true;
+        }
+    }
+    if (tookOver) {
+        if (editing) {
+            startExternalEditing(sessionId);
+        }
+        return;
+    }
+
     std::string const connection = generateHandlerId();
     const std::string userJson = externalUserJson(
         _wopiSrc, getCurrentAccessToken(), userId, username, connection, !avatar.empty());
@@ -600,7 +653,7 @@ void CollabBroker::addExternalSession(const std::string& sessionId,
 
     std::lock_guard<std::mutex> lock(_mutex);
     auto [it, inserted] = _externalSessions.emplace(
-        sessionId, ExternalSession{userId, username, editing, connection, !avatar.empty()});
+        sessionId, ExternalSession{userId, username, editing, connection, !avatar.empty(), {}});
     if (!inserted)
         return;
 
@@ -632,6 +685,10 @@ void CollabBroker::removeExternalSession(const std::string& sessionId)
     auto it = _externalSessions.find(sessionId);
     if (it == _externalSessions.end())
         return;
+    // A session that a reload took away stays until it comes back or its grace period ends:
+    if (it->second.reloadingSince != std::chrono::steady_clock::time_point()) {
+        return;
+    }
 
     const std::string userJson
         = externalUserJson(_wopiSrc, tag, it->second.userId, it->second.username,
@@ -642,6 +699,46 @@ void CollabBroker::removeExternalSession(const std::string& sessionId)
     LOG_INF("CollabBroker [" << _docKey << "]: external session ["
             << sessionId << "] left");
 
+    sendUserLeft(userJson);
+}
+
+void CollabBroker::keepExternalSessionsForReload() {
+    std::scoped_lock const lock(_mutex);
+    auto const now = std::chrono::steady_clock::now();
+    for (auto & [sessionId, session]: _externalSessions) {
+        session.reloadingSince = now;
+    }
+}
+
+void CollabBroker::expireReloadingSessions(
+    std::chrono::steady_clock::time_point const now, std::string const & tag)
+{
+    std::vector<std::string> userJsons;
+    std::erase_if(_externalSessions, [&](auto const & entry) {
+        auto const & session = entry.second;
+        if (session.reloadingSince == std::chrono::steady_clock::time_point()
+            || session.reloadingSince + COLLAB_BROKER_GRACE > now)
+        {
+            return false;
+        }
+        LOG_INF(
+            "CollabBroker [" << _docKey << "]: external session [" << entry.first
+            << "] did not come back after the reload");
+        userJsons.push_back(externalUserJson(
+            _wopiSrc, tag, session.userId, session.username, session.connection,
+            session.hasAvatar));
+        return true;
+    });
+    if (userJsons.empty()) {
+        return;
+    }
+    updateEditingStarted();
+    for (auto const & userJson: userJsons) {
+        sendUserLeft(userJson);
+    }
+}
+
+void CollabBroker::sendUserLeft(std::string const & userJson) {
     const std::string msg =
         "{\"type\":\"user_left\",\"user\":" + userJson + "}";
     for (auto& weakHandler : _handlers)
@@ -686,6 +783,16 @@ void CollabBroker::startExternalEditing(std::string const & sessionId) {
     }
 }
 
+void CollabBroker::stopExternalEditing(std::string const & sessionId) {
+    std::scoped_lock const lock(_mutex);
+    auto const it = _externalSessions.find(sessionId);
+    if (it == _externalSessions.end() || !it->second.editing) {
+        return;
+    }
+    it->second.editing = false;
+    updateEditingStarted();
+}
+
 void CollabBroker::dumpState(std::ostream& os) const
 {
     const auto now = std::chrono::steady_clock::now();
@@ -716,7 +823,8 @@ void CollabBroker::dumpState(std::ostream& os) const
         os << "\n    " << sessionId << ": userId " << Anonymizer::anonymize(session.userId)
            << ", username " << Anonymizer::anonymize(session.username) << ", editing "
            << session.editing << ", connection " << session.connection << ", hasAvatar "
-           << session.hasAvatar;
+           << session.hasAvatar << ", reloadingSince "
+           << Util::getTimeForLog(now, session.reloadingSince);
     os << "\n  uploadedTimes [" << _uploadedTimes.size() << "]:";
     for (std::string const & time: _uploadedTimes) {
         os << ' ' << time;

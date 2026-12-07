@@ -546,7 +546,7 @@ int CollabSocketHandler::getPollEvents(std::chrono::steady_clock::time_point now
     const int events = WebSocketHandler::getPollEvents(now, timeoutMaxMicroS);
     if (auto broker = _broker.lock())
     {
-        const auto expiry = broker->getDisconnectedEditorsExpiry();
+        const auto expiry = broker->getGracePeriodsExpiry();
         if (expiry != std::chrono::steady_clock::time_point())
         {
             const auto untilExpiry = std::chrono::duration_cast<std::chrono::microseconds>(
