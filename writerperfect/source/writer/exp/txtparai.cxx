@@ -58,11 +58,11 @@ namespace writerperfect::exp
 {
 namespace
 {
-/// Handler for <text:sequence>.
-class XMLTextSequenceContext : public XMLImportContext
+/// Handler for <text:sequence> and cross-reference fields.
+class XMLTextFieldContext : public XMLImportContext
 {
 public:
-    XMLTextSequenceContext(XMLImport& rImport, const librevenge::RVNGPropertyList& rPropertyList);
+    XMLTextFieldContext(XMLImport& rImport, const librevenge::RVNGPropertyList& rPropertyList);
 
     void SAL_CALL characters(const OUString& rChars) override;
 
@@ -71,8 +71,8 @@ private:
 };
 }
 
-XMLTextSequenceContext::XMLTextSequenceContext(XMLImport& rImport,
-                                               const librevenge::RVNGPropertyList& rPropertyList)
+XMLTextFieldContext::XMLTextFieldContext(XMLImport& rImport,
+                                         const librevenge::RVNGPropertyList& rPropertyList)
     : XMLImportContext(rImport)
 {
     // Inherit properties from parent.
@@ -81,7 +81,7 @@ XMLTextSequenceContext::XMLTextSequenceContext(XMLImport& rImport,
         m_aPropertyList.insert(itProp.key(), itProp()->clone());
 }
 
-void XMLTextSequenceContext::characters(const OUString& rChars)
+void XMLTextFieldContext::characters(const OUString& rChars)
 {
     GetImport().GetGenerator().openSpan(m_aPropertyList);
 
@@ -612,8 +612,9 @@ CreateParagraphOrSpanChildContext(XMLImport& rImport, const OUString& rName,
         return new XMLTabContext(rImport, rTextPropertyList);
     if (rName == "draw:frame")
         return new XMLTextFrameContext(rImport);
-    if (rName == "text:sequence")
-        return new XMLTextSequenceContext(rImport, rTextPropertyList);
+    if (rName == "text:sequence" || rName == "text:bookmark-ref" || rName == "text:reference-ref"
+        || rName == "text:sequence-ref")
+        return new XMLTextFieldContext(rImport, rTextPropertyList);
     if (rName == "text:note")
         return new XMLFootnoteImportContext(rImport);
     SAL_WARN("writerperfect", "CreateParagraphOrSpanChildContext: unhandled " << rName);
