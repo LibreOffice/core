@@ -3238,6 +3238,10 @@ function showWelcomeSVG() {
 		global.collab.ws = null;
 	};
 
+	// An integrator can remove the editor frame without asking the
+	// page to close, so the page says bye whenever it goes away.
+	window.addEventListener('pagehide', global.collab.leave);
+
 	function detachFromNativeApp() {
 		// From here on the page acts as a plain browser client.
 		window.postMobileMessage = function() {};
