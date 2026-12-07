@@ -2056,6 +2056,7 @@ private final class SignInWindow: NSWindowController, NSWindowDelegate, WKNaviga
         configuration.applicationNameForUserAgent = CloudAccountWindow.applicationName
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
         webView = WKWebView(frame: .zero, configuration: configuration)
+        ViewController.applyUIZoom(to: webView)
 
         let style: NSWindow.StyleMask = [.titled, .closable, .resizable, .miniaturizable]
         let contentRect = NSWindow.contentRect(forFrameRect: frame, styleMask: style)
