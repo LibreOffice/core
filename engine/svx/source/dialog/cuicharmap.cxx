@@ -388,24 +388,21 @@ void SvxCharacterMap::populateShowCharModel()
         // font up front would instead render thousands of bitmaps and ship
         // them to no one, freezing the dialog. So give each cell a blank
         // placeholder for sizing and the accessible name now, and leave the
-        // glyph itself to the on demand path.
+        // glyph itself to the on demand path. All cells share one placeholder
+        // bitmap, so a font with thousands of glyphs fills the view quickly.
         const bool bRenderOnDemand = comphelper::COKit::isActive();
-        ScopedVclPtr<VirtualDevice> xPlaceholder
-            = bRenderOnDemand ? generatePlaceholderGraphic() : ScopedVclPtr<VirtualDevice>();
+        const Bitmap aPlaceholder = bRenderOnDemand ? generatePlaceholderBitmap() : Bitmap();
 
         sal_Int32 nId = 0;
         for (sal_UCS4 cChar = m_xFontCharMap->GetFirstChar(); ;
              cChar = m_xFontCharMap->GetNextChar(cChar))
         {
             OUString sId = OUString::number(cChar);
-            m_xShowSet->append(sId, u""_ustr, nullptr);
-            m_aShowCharPos[sId] = nId;
-
             if (bRenderOnDemand)
-            {
-                m_xShowSet->set_image(nId, *xPlaceholder);
-                m_xShowSet->set_item_accessible_description(nId, getCharacterNameFromId(sId));
-            }
+                appendOnDemandEntry(*m_xShowSet, nId, sId, aPlaceholder);
+            else
+                m_xShowSet->append(sId, u""_ustr, nullptr);
+            m_aShowCharPos[sId] = nId;
             ++nId;
 
             if (cChar == m_xFontCharMap->GetLastChar())
@@ -509,21 +506,17 @@ void SvxCharacterMap::populateSearchCharModel()
 
     // See populateShowCharModel: online renders glyphs on demand.
     const bool bRenderOnDemand = comphelper::COKit::isActive();
-    ScopedVclPtr<VirtualDevice> xPlaceholder
-        = bRenderOnDemand ? generatePlaceholderGraphic() : ScopedVclPtr<VirtualDevice>();
+    const Bitmap aPlaceholder = bRenderOnDemand ? generatePlaceholderBitmap() : Bitmap();
 
     sal_Int32 nId = 0;
     for (const auto& [nIndex, cChar] : m_aSearchItemList)
     {
         OUString sId = OUString::number(cChar);
-        m_xSearchSet->append(sId, u""_ustr, nullptr);
-        m_aSearchCharPos[sId] = nId;
-
         if (bRenderOnDemand)
-        {
-            m_xSearchSet->set_image(nId, *xPlaceholder);
-            m_xSearchSet->set_item_accessible_description(nId, getCharacterNameFromId(sId));
-        }
+            appendOnDemandEntry(*m_xSearchSet, nId, sId, aPlaceholder);
+        else
+            m_xSearchSet->append(sId, u""_ustr, nullptr);
+        m_aSearchCharPos[sId] = nId;
         ++nId;
     }
 
@@ -623,13 +616,20 @@ ScopedVclPtr<VirtualDevice> SvxCharacterMap::generateCharGraphic(sal_UCS4 cChar)
     return pVirDev;
 }
 
-ScopedVclPtr<VirtualDevice> SvxCharacterMap::generatePlaceholderGraphic()
+Bitmap SvxCharacterMap::generatePlaceholderBitmap()
 {
     ScopedVclPtr<VirtualDevice> pVirDev = VclPtr<VirtualDevice>::Create();
     pVirDev->SetOutputSizePixel(Size(48, 48));
     pVirDev->SetBackground(Application::GetSettings().GetStyleSettings().GetWindowColor());
     pVirDev->Erase();
-    return pVirDev;
+    return pVirDev->GetBitmap(Point(0, 0), pVirDev->GetOutputSizePixel());
+}
+
+void SvxCharacterMap::appendOnDemandEntry(weld::IconView& rIconView, sal_Int32 nPos,
+                                          const OUString& rId, const Bitmap& rPlaceholder)
+{
+    rIconView.insert(-1, nullptr, &rId, &rPlaceholder, nullptr);
+    rIconView.set_item_accessible_description(nPos, getCharacterNameFromId(rId));
 }
 
 OString SvxCharacterMap::encodeCharGraphic(sal_UCS4 cChar)

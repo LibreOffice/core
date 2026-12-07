@@ -92,10 +92,15 @@ private:
 
     // Character bitmap generation and model population
     ScopedVclPtr<VirtualDevice> generateCharGraphic(sal_UCS4 cChar);
-    // A blank icon of the same size as a real glyph icon. Online appends
-    // this so each cell has a size while the real glyph is fetched on
+    // A blank icon of the same size as a real glyph icon. Online gives it to
+    // every cell so each cell has a size while the real glyph is fetched on
     // demand. Its pixels are never sent to the client.
-    static ScopedVclPtr<VirtualDevice> generatePlaceholderGraphic();
+    static Bitmap generatePlaceholderBitmap();
+    // Appends a cell whose glyph the client fetches on demand: no label, the
+    // placeholder as its image, and the name of the character as its
+    // accessible description.
+    static void appendOnDemandEntry(weld::IconView& rIconView, sal_Int32 nPos,
+                                    const OUString& rId, const Bitmap& rPlaceholder);
     // The base64 PNG data URL for a single glyph, produced when a visible
     // cell asks the server to render it.
     OString encodeCharGraphic(sal_UCS4 cChar);
