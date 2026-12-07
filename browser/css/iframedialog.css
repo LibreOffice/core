@@ -54,7 +54,7 @@
 }
 .iframe-extension-wrap .ui-dialog-title {
 	margin: 0;
-	padding-right: 24px;
+	padding-right: 32px;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -64,12 +64,14 @@
 }
 .iframe-extension-wrap .ui-dialog-titlebar-close {
 	position: absolute;
-	right: .3em;
-	top: 50%;
-	width: 20px;
-	margin: -10px 0 0;
-	padding: 1px;
-	height: 20px;
+	top: 6px;
+	bottom: 6px;
+	right: 6px;
+	width: auto;
+	height: auto;
+	aspect-ratio: 1;
+	margin: 0;
+	padding: 0;
 	border: none;
 	background: transparent;
 	cursor: pointer;

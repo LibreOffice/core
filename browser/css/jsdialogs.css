@@ -354,6 +354,27 @@ div#autoFillPreviewTooltip .lokdialog.ui-dialog-content.ui-widget-content {
 	filter: invert(1);
 }
 
+/* A flat square, as tall as the title bar less 6px above and below, with the same 6px on the right */
+.ui-dialog .ui-dialog-titlebar .ui-dialog-titlebar-close {
+	position: absolute;
+	top: 6px;
+	bottom: 6px;
+	right: 6px;
+	width: auto;
+	height: auto;
+	aspect-ratio: 1;
+	margin: 0;
+	padding: 0;
+	border: none;
+	background: none;
+	border-radius: var(--border-radius);
+}
+
+.ui-dialog .ui-dialog-titlebar .ui-dialog-titlebar-close:hover,
+.ui-dialog .ui-dialog-titlebar .ui-dialog-titlebar-close:active {
+	background: var(--color-background-dark);
+}
+
 .ui-dialog-titlebar-close:focus-visible {
 	outline: 2px solid var(--color-primary, #005a9c);
 	outline-offset: 1px;

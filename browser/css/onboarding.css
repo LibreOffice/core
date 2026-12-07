@@ -101,6 +101,7 @@
 #modal-dialog-onboarding-tour-next .ui-dialog-titlebar-close {
 	position: relative;
 	top: auto;
+	bottom: auto;
 	right: auto;
 	flex: none;
 	width: var(--btn-size);
@@ -115,6 +116,12 @@
 #modal-dialog-onboarding-tour .ui-dialog-titlebar-close:hover,
 #modal-dialog-onboarding-tour-next .ui-dialog-titlebar-close:hover {
 	background-color: var(--color-background-hover);
+}
+
+/* The branding swaps in a white X on hover. On this card's light grey square it is drawn black. */
+html:not([data-theme='dark']) #modal-dialog-onboarding-tour .ui-dialog-titlebar-close:hover .ui-icon,
+html:not([data-theme='dark']) #modal-dialog-onboarding-tour-next .ui-dialog-titlebar-close:hover .ui-icon {
+	filter: brightness(0);
 }
 
 /* The card has no content that scrolls, so its content boxes let the focus
