@@ -86,6 +86,10 @@ void KitWebSocketHandler::handleMessage(const std::vector<char>& data)
         const std::string sessionId = tokens[1];
         _docKey = tokens[2];
         const std::string docId = tokens[3];
+        // The optional appdocid token names the document of the app, which can differ from the
+        // one that this kit thread was started for.
+        uint32_t mobileAppDocId = _mobileAppDocId;
+        tokens.getUInt32(4, "appdocid", mobileAppDocId);
         const std::string url = Uri::decode(_docKey);
         if (Anonymizer::enabled())
         {
@@ -102,7 +106,7 @@ void KitWebSocketHandler::handleMessage(const std::vector<char>& data)
 #endif
             _document = std::make_shared<Document>(
                 _loKit, _jailId, _docKey, docId, url,
-                std::static_pointer_cast<WebSocketHandler>(shared_from_this()), _mobileAppDocId);
+                std::static_pointer_cast<WebSocketHandler>(shared_from_this()), mobileAppDocId);
             _ksPoll->setDocument(_document);
 
             // We need to send the process name information to WSD if Trace Event recording is enabled (but

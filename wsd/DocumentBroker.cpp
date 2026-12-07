@@ -5747,7 +5747,12 @@ std::size_t DocumentBroker::addSession(const std::shared_ptr<ClientSession>& ses
         }
 
         // Request a new session from the child kit.
-        const std::string message = "session " + id + ' ' + _docKey + ' ' + _docId;
+        std::string message = "session " + id + ' ' + _docKey + ' ' + _docId;
+#if MOBILEAPP
+        // In the apps any kit thread can serve any document, so the message names the document of
+        // the app that this broker loads.
+        message += " appdocid=" + std::to_string(_mobileAppDocId);
+#endif
         _childProcess->sendTextFrame(message);
 
 #if !MOBILEAPP
