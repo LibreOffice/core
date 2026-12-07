@@ -47,6 +47,7 @@
 
 #include <map>
 #include <o3tl/safeint.hxx>
+#include <o3tl/float_int_conversion.hxx>
 #include <comphelper/sequenceashashmap.hxx>
 #include <comphelper/storagehelper.hxx>
 #include <comphelper/string.hxx>
@@ -1591,7 +1592,8 @@ void PowerPointExport::WriteTransition(const FSHelperPtr& pFS)
         mAny >>= fTransitionDuration;
         if (fTransitionDuration >= 0)
         {
-            nTransitionDuration = fTransitionDuration * 1000.0;
+            nTransitionDuration
+                = o3tl::saturating_cast<sal_Int32>(std::round(fTransitionDuration * 1000.0));
 
             // override values because in MS formats meaning of fast/medium/slow is different
             if (nTransitionDuration <= 500)

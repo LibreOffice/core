@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:presentation="urn:oasis:names:tc:opendocument:xmlns:presentation:1.0" xmlns:anim="urn:oasis:names:tc:opendocument:xmlns:animation:1.0" xmlns:smil="urn:oasis:names:tc:opendocument:xmlns:smil-compatible:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.presentation">
+ <office:automatic-styles>
+  <style:page-layout style:name="PM0">
+   <style:page-layout-properties fo:page-width="28cm" fo:page-height="21cm" style:print-orientation="landscape"/>
+  </style:page-layout>
+  <style:style style:name="dp1" style:family="drawing-page">
+   <style:drawing-page-properties smil:type="barWipe" smil:subtype="topToBottom"/>
+  </style:style>
+ </office:automatic-styles>
+ <office:master-styles>
+  <style:master-page style:name="Default" style:page-layout-name="PM0"/>
+ </office:master-styles>
+ <office:body>
+  <office:presentation>
+   <draw:page draw:name="page1" draw:style-name="dp1" draw:master-page-name="Default" xml:id="id1" draw:id="id1">
+    <draw:rect xml:id="id2" draw:id="id2" svg:x="2cm" svg:y="2cm" svg:width="10cm" svg:height="4cm">
+     <text:p>Letters</text:p>
+    </draw:rect>
+    <anim:par presentation:node-type="timing-root">
+     <anim:par smil:begin="id1.begin">
+      <anim:transitionFilter smil:dur="1.001s" smil:type="barWipe" smil:subtype="topToBottom"/>
+     </anim:par>
+     <anim:seq presentation:node-type="main-sequence">
+      <anim:par smil:begin="indefinite">
+       <anim:par smil:begin="0s">
+        <anim:par smil:begin="1.003s" smil:fill="hold" smil:repeatCount="1.001" presentation:node-type="on-click" presentation:preset-class="custom">
+         <anim:animate smil:dur="1.001s" smil:fill="hold" smil:targetElement="id2" smil:attributeName="x" smil:values="x;x+0.1;x" smil:keyTimes="0;0.29;1"/>
+        </anim:par>
+       </anim:par>
+      </anim:par>
+      <anim:par smil:begin="indefinite">
+       <anim:par smil:begin="0s">
+        <anim:iterate smil:begin="0s" smil:fill="hold" smil:targetElement="id2" anim:iterate-type="by-letter" anim:iterate-interval="PT1.001S" presentation:node-type="on-click" presentation:preset-class="emphasis" presentation:preset-id="ooo-emphasis-bold-flash">
+         <anim:set smil:dur="0.5s" smil:fill="hold" smil:attributeName="fill-color" smil:to="#333399"/>
+        </anim:iterate>
+       </anim:par>
+      </anim:par>
+     </anim:seq>
+    </anim:par>
+   </draw:page>
+  </office:presentation>
+ </office:body>
+</office:document>
