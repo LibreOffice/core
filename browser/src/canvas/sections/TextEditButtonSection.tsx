@@ -15,8 +15,8 @@
   object, as F2 does. Without a mouse or keys, as on a touch screen, the button is the way into
   the text of a shape.
   The section is bound to the tiles, so it covers the view of the document and starts where the
-  view starts. It takes no events itself. The presses on the button reach the button, and the
-  rest of the section lets them through to the canvas.
+  view starts, under the ruler while there is one. It takes no events itself. The presses on the
+  button reach the button, and the rest of the section lets them through to the canvas.
 */
 class TextEditButtonSection extends HTMLObjectSection {
   boundToSection: string = app.CSections.Tiles.name;

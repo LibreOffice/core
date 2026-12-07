@@ -115,7 +115,7 @@ class DocumentBase {
 		app.sectionContainer.addSection(this.mouseControl);
 
 		if (
-			app.map._docLayer._docType === 'text' &&
+			cool.RulerSpacerSection.isFor(app.map._docLayer._docType) &&
 			app.map.uiManager?.isRulerVisible()
 		) {
 			app.sectionContainer.addSection(new cool.RulerSpacerSection());

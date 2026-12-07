@@ -42,5 +42,15 @@ namespace cool {
 			const height = Math.round((rulerHeight || 0) * app.dpiScale);
 			this.size = [0, height];
 		}
+
+		/// Whether the view of a document of that type has the horizontal ruler above it: a text
+		/// document, a presentation and a drawing.
+		public static isFor(docType: string | undefined): boolean {
+			return (
+				docType === 'text' ||
+				docType === 'presentation' ||
+				docType === 'drawing'
+			);
+		}
 	}
 } // namespace cool

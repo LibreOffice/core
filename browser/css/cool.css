@@ -818,7 +818,7 @@ input, button {
 .html-object-section.text-edit-section {
 	display: flex;
 	justify-content: center;
-	padding-top: 16px;
+	padding-top: 4px;
 	cursor: default;
 	z-index: 1001;
 }

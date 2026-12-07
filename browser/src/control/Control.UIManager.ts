@@ -2364,7 +2364,7 @@ class UIManager extends window.L.Control {
 		this.map.fire('rulerchanged');
 
 		if (app.sectionContainer
-			&& app.map?._docLayer?._docType === 'text'
+			&& cool.RulerSpacerSection.isFor(app.map?._docLayer?._docType)
 			&& !app.sectionContainer.getSectionWithName(app.CSections.RulerSpacer.name)) {
 			app.sectionContainer.addSection(new cool.RulerSpacerSection());
 		}
