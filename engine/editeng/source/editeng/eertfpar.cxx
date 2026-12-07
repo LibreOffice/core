@@ -28,6 +28,7 @@
 #include <editeng/fontitem.hxx>
 #include <editeng/flditem.hxx>
 #include <editeng/editeng.hxx>
+#include <editeng/numitem.hxx>
 #include <editeng/udlnitem.hxx>
 #include <editeng/colritem.hxx>
 
@@ -66,7 +67,9 @@ EditRTFParser::EditRTFParser(
     aCurSel(std::move(aSel)),
     mpEditEngine(pEditEngine),
     nDefFont(0),
-    bLastActionInsertParaBreak(false)
+    bLastActionInsertParaBreak(false),
+    m_nCurrentLs(0),
+    m_bListAppliedToCurrentNode(false)
 {
     SetInsPos(EditPosition(mpEditEngine, &aCurSel));
 
@@ -208,6 +211,16 @@ void EditRTFParser::NextToken( int nToken )
             SkipGroup();
         }
         break;
+        case RTF_LISTTABLE:
+        {
+            ReadListTable();
+        }
+        break;
+        case RTF_LISTOVERRIDETABLE:
+        {
+            ReadListOverrideTable();
+        }
+        break;
         default:
         {
             SvxRTFParser::NextToken( nToken );
@@ -229,6 +242,11 @@ void EditRTFParser::UnknownAttrToken( int nToken )
 {
     // for Tokens which are not evaluated in ReadAttr
     // Actually, only for Calc (RTFTokenHdl), so that RTF_INTBL
+    if (nToken == RTF_LS)
+    {
+        // The paragraph is a member of this \listoverride entry.
+        m_nCurrentLs = nTokenValue;
+    }
     if (mpEditEngine->IsRtfImportHandlerSet())
     {
         RtfImportInfo aImportInfo(RtfImportState::UnknownAttr, this, mpEditEngine->CreateESelection(aCurSel));
@@ -248,6 +266,48 @@ void EditRTFParser::InsertText()
     }
     aCurSel = mpEditEngine->InsertText(aCurSel, aText);
     bLastActionInsertParaBreak = false;
+    // The last paragraph of the stream may have no closing \par, so apply here, too.
+    ApplyListNumberingToCurrentNode();
+}
+
+void EditRTFParser::ApplyListNumberingToCurrentNode()
+{
+    if (!m_nCurrentLs || m_bListAppliedToCurrentNode)
+    {
+        return;
+    }
+
+    auto itList = m_aLsToListId.find(m_nCurrentLs);
+    if (itList == m_aLsToListId.end())
+    {
+        return;
+    }
+
+    auto itLevels = m_aListIdLevels.find(itList->second);
+    if (itLevels == m_aListIdLevels.end())
+    {
+        return;
+    }
+
+    // Pick the level that matches the paragraph's list level.
+    sal_uInt16 nLevel = 0;
+    if (const SfxInt16Item* pLvlItem = GetAttrSet().GetItemIfSet(EE_PARA_OUTLLEVEL))
+    {
+        nLevel = pLvlItem->GetValue();
+    }
+    const std::vector<SvxNumType>& rLevels = itLevels->second;
+    if (nLevel >= rLevels.size() || rLevels[nLevel] == SVX_NUM_CHAR_SPECIAL
+        || rLevels[nLevel] == SVX_NUM_NUMBER_NONE)
+    {
+        return;
+    }
+
+    SvxNumRule aRule(SvxNumRuleFlags::NONE, SVX_MAX_NUM, /*bCont=*/false);
+    SvxNumberFormat aFmt(rLevels[nLevel]);
+    aRule.SetLevel(nLevel, aFmt);
+    aCurSel.Max().GetNode()->GetContentAttribs().GetItems().Put(
+        SvxNumBulletItem(std::move(aRule), EE_PARA_NUMBULLET));
+    m_bListAppliedToCurrentNode = true;
 }
 
 void EditRTFParser::InsertPara()
@@ -257,8 +317,22 @@ void EditRTFParser::InsertPara()
         RtfImportInfo aImportInfo(RtfImportState::InsertPara, this, mpEditEngine->CreateESelection(aCurSel));
         mpEditEngine->CallRtfImportHandler(aImportInfo);
     }
+
+    // Set the paragraph's numbering type when it belongs to a numbered \listtable entry.
+    ApplyListNumberingToCurrentNode();
+    bool bAppliedToPrev = m_bListAppliedToCurrentNode;
+    m_nCurrentLs = 0;
+    m_bListAppliedToCurrentNode = false;
+
     aCurSel = mpEditEngine->InsertParaBreak(aCurSel);
     bLastActionInsertParaBreak = true;
+
+    // InsertParaBreak copied the ending paragraph's attributes to the new one, don't inherit the
+    // list properties from there.
+    if (bAppliedToPrev)
+    {
+        aCurSel.Max().GetNode()->GetContentAttribs().GetItems().ClearItem(EE_PARA_NUMBULLET);
+    }
 }
 
 void EditRTFParser::MovePos( bool const bForward )
@@ -631,6 +705,101 @@ void EditRTFParser::SkipGroup()
     }
 
     SkipToken();        // the closing brace is evaluated "above"
+}
+
+namespace
+{
+// Maps RTF's \levelnfc to an SvxNumType.
+SvxNumType LevelNfcToSvxNumType(tools::Long nNfc)
+{
+    switch (nNfc)
+    {
+        case 0:  return SVX_NUM_ARABIC;
+        case 1:  return SVX_NUM_ROMAN_UPPER;
+        case 2:  return SVX_NUM_ROMAN_LOWER;
+        case 3:  return SVX_NUM_CHARS_UPPER_LETTER;
+        case 4:  return SVX_NUM_CHARS_LOWER_LETTER;
+        case 23: return SVX_NUM_CHAR_SPECIAL;
+        default: return SVX_NUM_NUMBER_NONE;
+    }
+}
+}
+
+void EditRTFParser::ReadListTable()
+{
+    // The opening '{' of the destination is already consumed.
+    int nOpen = 1;
+    std::vector<SvxNumType> aLevels;
+    while (nOpen && IsParserWorking())
+    {
+        switch (GetNextToken())
+        {
+            case '{':
+                ++nOpen;
+                break;
+            case '}':
+                --nOpen;
+                break;
+            case RTF_LIST:
+                aLevels.clear();
+                break;
+            case RTF_LISTLEVEL:
+                aLevels.push_back(SVX_NUM_NUMBER_NONE);
+                break;
+            case RTF_LEVELNFC:
+                if (!aLevels.empty())
+                {
+                    aLevels.back() = LevelNfcToSvxNumType(nTokenValue);
+                }
+                break;
+            case RTF_LISTID:
+                if (nTokenValue)
+                {
+                    m_aListIdLevels[nTokenValue] = aLevels;
+                }
+                break;
+            default:
+                break;
+        }
+    }
+    // The closing brace is evaluated by the caller.
+    SkipToken();
+}
+
+void EditRTFParser::ReadListOverrideTable()
+{
+    int nOpen = 1;
+    sal_Int32 nListId = 0;
+    sal_Int32 nLs = 0;
+    while (nOpen && IsParserWorking())
+    {
+        switch (GetNextToken())
+        {
+            case '{':
+                ++nOpen;
+                break;
+            case '}':
+                --nOpen;
+                break;
+            case RTF_LISTOVERRIDE:
+                nListId = 0;
+                nLs = 0;
+                break;
+            case RTF_LISTID:
+                nListId = nTokenValue;
+                break;
+            case RTF_LS:
+                nLs = nTokenValue;
+                if (nLs && nListId)
+                {
+                    m_aLsToListId[nLs] = nListId;
+                }
+                break;
+            default:
+                break;
+        }
+    }
+    SkipToken();
 }
 
 EditNodeIdx::EditNodeIdx(EditEngine* pEE, ContentNode* pNd) :

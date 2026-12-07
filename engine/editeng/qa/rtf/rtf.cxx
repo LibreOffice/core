@@ -12,6 +12,7 @@
 #include <editeng/editdata.hxx>
 #include <editeng/editeng.hxx>
 #include <editeng/eeitem.hxx>
+#include <editeng/numitem.hxx>
 #include <sfx2/app.hxx>
 #include <svl/intitem.hxx>
 #include <svl/itemset.hxx>
@@ -65,6 +66,42 @@ CPPUNIT_TEST_FIXTURE(RtfTest, testImportILVL)
                          aEditEngine.GetParaAttribs(0).Get(EE_PARA_OUTLLEVEL).GetValue());
     CPPUNIT_ASSERT_EQUAL(sal_Int16(2),
                          aEditEngine.GetParaAttribs(1).Get(EE_PARA_OUTLLEVEL).GetValue());
+}
+
+CPPUNIT_TEST_FIXTURE(RtfTest, testImportLEVELNFC)
+{
+    // Given an empty editeng document:
+    EditEngine aEditEngine(mpItemPool.get());
+
+    // When importing an RTF where \listtable declares arabic numbering at
+    // level 0 and upper-letter at level 1, and two paragraphs use \ls1 at
+    // \ilvl0 and \ilvl1 (with text wrapped in a {...} group, like Writer
+    // writes it):
+    SvFileStream aStream(m_directories.getURLFromSrc(u"/editeng/qa/rtf/data/levelnfc.rtf"),
+                         StreamMode::READ);
+    aEditEngine.Read(aStream, u""_ustr, EETextFormat::Rtf);
+
+    // Then make sure both paragraphs get their own numbering type, not the
+    // default bullet:
+    const SvxNumberFormat* pFmt0
+        = aEditEngine.GetParaAttribs(0).Get(EE_PARA_NUMBULLET).GetNumRule().Get(0);
+    CPPUNIT_ASSERT(pFmt0);
+    CPPUNIT_ASSERT_EQUAL(SVX_NUM_ARABIC, pFmt0->GetNumberingType());
+    // Without the accompanying fix in place, this would have failed, as the
+    // \ilvl token lives in the paragraph's group, not in the run group that
+    // was on top of the attribute stack at InsertText() time, so nLevel stayed
+    // at 0 and the sub-item got no marker instead of an upper-letter one.
+    const SvxNumberFormat* pFmt1
+        = aEditEngine.GetParaAttribs(1).Get(EE_PARA_NUMBULLET).GetNumRule().Get(1);
+    CPPUNIT_ASSERT(pFmt1);
+    CPPUNIT_ASSERT_EQUAL(SVX_NUM_CHARS_UPPER_LETTER, pFmt1->GetNumberingType());
+    // And the bullet paragraph that follows must not inherit the arabic rule
+    // we put on the previous paragraph's node: without the accompanying fix,
+    // InsertParaBreak copies our hard EE_PARA_NUMBULLET forward, and a bullet
+    // list that follows a numbered one would be rendered with numbers.
+    const SvxNumberFormat* pFmt2
+        = aEditEngine.GetParaAttribs(2).Get(EE_PARA_NUMBULLET).GetNumRule().Get(0);
+    CPPUNIT_ASSERT(!pFmt2 || pFmt2->GetNumberingType() != SVX_NUM_ARABIC);
 }
 }
 

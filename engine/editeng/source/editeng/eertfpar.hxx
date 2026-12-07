@@ -19,7 +19,11 @@
 #pragma once
 
 #include <editeng/svxrtf.hxx>
+#include <editeng/svxenum.hxx>
 #include <vcl/mapmod.hxx>
+
+#include <map>
+#include <vector>
 
 #include <EditSelection.hxx>
 
@@ -34,6 +38,15 @@ private:
 
     sal_uInt16          nDefFont;
     bool                bLastActionInsertParaBreak;
+
+    // List ID -> per-level numbering type, from \listtable.
+    std::map<sal_Int32, std::vector<SvxNumType>> m_aListIdLevels;
+    // \ls<N> -> listid, from \listoverridetable.
+    std::map<sal_Int32, sal_Int32> m_aLsToListId;
+    // The paragraph currently being read belongs to this \ls<N>, or 0 for none.
+    sal_Int32           m_nCurrentLs;
+    // Already put list properties on the current node?
+    bool                m_bListAppliedToCurrentNode;
 
     virtual void        InsertPara() override;
     virtual void        InsertText() override;
@@ -52,6 +65,9 @@ private:
     void                AddRTFDefaultValues( const EditPaM& rStart, const EditPaM& rEnd );
     void                ReadField();
     void                SkipGroup();
+    void                ReadListTable();
+    void                ReadListOverrideTable();
+    void                ApplyListNumberingToCurrentNode();
 
 public:
     EditRTFParser(SvStream& rIn, EditSelection aCurSel, SfxItemPool& rAttrPool, EditEngine* pEditEngine);
