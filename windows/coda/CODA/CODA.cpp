@@ -4966,7 +4966,7 @@ static void closeTab(WindowState& window, int tabId)
         }
 
         // A document whose page never said hello has no forwarding thread to
-        // wake and no socket of its own to close yet. Once it has, the kit frees its data.
+        // wake and no socket of its own to close yet.
         if (tab->app2js.joinable())
         {
             do_bye_handling_things(*tab);
@@ -4975,8 +4975,6 @@ static void closeTab(WindowState& window, int tabId)
             // is on its way out and joins straight away.
             tab->app2js.join();
         }
-        else if (!tab->firstViewTabId && !findBrokerByMobileAppDocId(tab->appDocId))
-            DocumentData::deallocate(tab->appDocId);
 
         if (tab->firstViewTabId)
         {
@@ -4989,6 +4987,9 @@ static void closeTab(WindowState& window, int tabId)
             // A document whose tab lost its WebView2 stays loaded with no session until it is
             // ended here. A document that has a session of its own is left as it is.
             closeDetachedDocument(tab->appDocId);
+            // The entry lives as long as the document in the tab, through any reload of it in
+            // the engine.
+            DocumentData::deallocate(tab->appDocId);
         }
     }
     else if (tab->mode == DocumentMode::CLOUD_ACCOUNT)
@@ -4999,6 +5000,7 @@ static void closeTab(WindowState& window, int tabId)
             do_bye_handling_things(*tab);
             tab->app2js.join();
         }
+        DocumentData::deallocate(tab->appDocId);
 
         if (!tab->remoteCopyPath.empty())
             FileUtil::removeFile(tab->remoteCopyPath);
@@ -9290,8 +9292,7 @@ static void endLocalSession(DocumentTab& data)
         fakeSocketClose(data.closeNotificationPipeForForwardingThread[0]);
         data.app2js.join();
     }
-    else
-        DocumentData::deallocate(data.appDocId);
+    DocumentData::deallocate(data.appDocId);
 }
 
 static std::string remoteCopyPathPrefix()

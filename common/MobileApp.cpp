@@ -79,6 +79,27 @@ void DocumentData::deallocate(unsigned docId)
     idToDocDataMap.erase(it);
 }
 
+void DocumentData::setLoaded(unsigned docId, COKitDocument *kitDocument,
+                             const std::weak_ptr<DocumentBroker> &broker)
+{
+    const std::lock_guard<std::mutex> lock(idToDocDataMapMutex);
+    auto it = idToDocDataMap.find(docId);
+    if (it == idToDocDataMap.end())
+        return;
+    it->second->loKitDocument = kitDocument;
+    it->second->docBroker = broker;
+}
+
+void DocumentData::clearLoaded(unsigned docId, const COKitDocument *kitDocument)
+{
+    const std::lock_guard<std::mutex> lock(idToDocDataMapMutex);
+    auto it = idToDocDataMap.find(docId);
+    if (it == idToDocDataMap.end() || it->second->loKitDocument != kitDocument)
+        return;
+    it->second->loKitDocument = nullptr;
+    it->second->docBroker.reset();
+}
+
 std::size_t DocumentData::count()
 {
     const std::lock_guard<std::mutex> lock(idToDocDataMapMutex);

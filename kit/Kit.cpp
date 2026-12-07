@@ -954,7 +954,9 @@ Document::~Document()
     }
 
 #if DOCS_SHARE_PROCESS
-    DocumentData::deallocate(_mobileAppDocId);
+    // The app owns the entry and keeps it while its document lives, which can be longer than this
+    // engine document. The app can load the document again under the same appDocId.
+    DocumentData::clearLoaded(_mobileAppDocId, _loKitDocument.get());
 #endif
 #ifdef __ANDROID__
     documentClosed(_mobileAppDocId);
@@ -2909,15 +2911,18 @@ std::shared_ptr<COKitDocument> Document::load(const std::shared_ptr<ChildSession
         }
 #endif
 #if DOCS_SHARE_PROCESS
-        DocumentData::get(_mobileAppDocId).loKitDocument = _loKitDocument.get();
         {
-            // No broker if the last session left during the load.
+            // No broker if the last session left during the load. The entry is gone if the app
+            // closed the document during the load.
+            std::weak_ptr<DocumentBroker> docBroker;
             std::unique_lock<std::mutex> docBrokersLock(DocBrokersMutex);
             auto docBrokerIt = DocBrokers.find(_docKey);
             if (docBrokerIt != DocBrokers.end())
-                DocumentData::get(_mobileAppDocId).docBroker = docBrokerIt->second;
+                docBroker = docBrokerIt->second;
             else
                 LOG_INF("No DocumentBroker left for docKey [" << _docKey << "] after the load");
+            docBrokersLock.unlock();
+            DocumentData::setLoaded(_mobileAppDocId, _loKitDocument.get(), docBroker);
         }
 #endif
         if (!_loKitDocument)

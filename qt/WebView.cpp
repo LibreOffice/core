@@ -897,7 +897,10 @@ WebView::~WebView() {
     // A discarded view has no bridge, and the document it left loaded is nobody else's
     // to end.
     if (_viewDiscarded)
+    {
         closeDetachedDocument(_document._appDocId);
+        ::DocumentData::deallocate(_document._appDocId);
+    }
 
     // Only delete our bridge - Qt's parent-child ownership handles the rest
     // Note: QWebChannel was created with page as parent: new QWebChannel(_webView->page())

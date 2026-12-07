@@ -277,7 +277,12 @@ Bridge::~Bridge() {
     // A document with no view of its own is kept loaded on purpose, so closing its
     // last session is not what ends it. Ask for it directly.
     if (!_keepDocumentLoaded)
+    {
         closeDetachedDocument(_document._appDocId);
+        // The entry lives as long as the document in the app, through any reload of it in the
+        // engine.
+        ::DocumentData::deallocate(_document._appDocId);
+    }
 
     const bool removeRemoteCopy = !_keepDocumentLoaded && !_remoteCopyPath.isEmpty();
     if (removeRemoteCopy)
@@ -1187,7 +1192,9 @@ QVariant Bridge::cool(const QString& messageStr)
 
         // Create a new fakesocket
         _document._fakeClientFd = fakeSocketSocket();
-        // Generate a new appDocId
+        // Generate a new appDocId. The earlier document has ended, and its entry with it.
+        if (!_secondaryView)
+            ::DocumentData::deallocate(_document._appDocId);
         _document._appDocId = coda::generateNewAppDocId();
         coda::unregisterBridge(this);
         coda::registerBridge(_document._appDocId, this);

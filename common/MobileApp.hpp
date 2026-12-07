@@ -63,6 +63,12 @@ public:
     static COKitDocument *loadedKitDocument(unsigned docId);
     /// A copy of this document's entry, or nothing. The copy outlives the entry.
     static std::optional<DocumentData> getCopy(unsigned docId);
+    /// Record the engine document and its broker in the entry. Nothing happens when the entry is
+    /// gone already.
+    static void setLoaded(unsigned docId, COKitDocument *kitDocument,
+                          const std::weak_ptr<DocumentBroker> &broker);
+    /// Clear the engine document and the broker from the entry, if it still holds kitDocument.
+    static void clearLoaded(unsigned docId, const COKitDocument *kitDocument);
     static void deallocate(unsigned docId);
     static std::size_t count();
 

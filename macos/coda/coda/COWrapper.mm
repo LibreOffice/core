@@ -603,6 +603,9 @@ void install_filepicker_provider(COKit &rOffice)
         [COWrapper materializeClipboard];
     }
 
+    // The entry lives as long as the document in the app, through any reload of it in the engine.
+    DocumentData::deallocate(document.appDocId);
+
     // Close the signal end of this document's close-notification pair, which
     // wakes up this document's forwarding thread.
     fakeSocketClose(document.closeNotificationSignalFd);
