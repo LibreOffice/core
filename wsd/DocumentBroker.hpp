@@ -1233,6 +1233,10 @@ private:
     /// Finish handling the renamefile command.
     void endRenameFileCommand();
 
+    /// Starts the rename in storage with the session that asked for it, or ends the renamefile
+    /// command when that session is gone. The reason says why the rename starts now.
+    void renameInStorage(std::string_view reason);
+
     /// Shutdown all client connections with the given reason.
     void shutdownClients(std::string_view closeReason);
 

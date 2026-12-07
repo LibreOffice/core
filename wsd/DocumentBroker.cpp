@@ -3348,6 +3348,25 @@ void DocumentBroker::endRenameFileCommand()
     endActivity();
 }
 
+void DocumentBroker::renameInStorage(const std::string_view reason)
+{
+    ASSERT_CORRECT_THREAD();
+
+    const auto it = _sessions.find(_renameSessionId);
+    if (it == _sessions.end())
+    {
+        LOG_ERR("Session [" << _renameSessionId << "] not found to rename docKey [" << _docKey
+                            << "]. The document will not be renamed.");
+        broadcastSaveResult(false, "Renaming session not found");
+        endRenameFileCommand();
+        return;
+    }
+
+    LOG_DBG("Renaming in storage as " << reason);
+    uploadAsToStorage(it->second, /*uploadAsPath=*/std::string(), _renameFilename,
+                      /*isRename=*/true, /*isExport=*/false);
+}
+
 bool DocumentBroker::updateStorageLockState(ClientSession& session, StorageBase::LockState lock,
                                             std::string& error, std::chrono::seconds timeout,
                                             SocketPoll* poller,
@@ -3878,25 +3897,7 @@ void DocumentBroker::checkAndUploadToStorage(const std::shared_ptr<ClientSession
             // If we have nothing to upload, do the rename now.
             if (needToUploadState == NeedToUpload::No)
             {
-                const auto it = _sessions.find(_renameSessionId);
-                if (it == _sessions.end())
-                {
-                    LOG_ERR("Session [" << _renameSessionId << "] not found to rename docKey ["
-                                        << _docKey << "]. The document will not be renamed.");
-                    broadcastSaveResult(false, "Renaming session not found");
-                    endRenameFileCommand();
-                }
-                else
-                {
-                    LOG_DBG("Renaming in storage as there is no new version to upload first");
-                    std::string uploadAsPath;
-                    constexpr bool isRename = true;
-                    constexpr bool isExport = false;
-                    constexpr bool force = false;
-                    uploadToStorageInternal(it->second, uploadAsPath, _renameFilename, isRename,
-                                            isExport, force);
-                }
-
+                renameInStorage("there is no new version to upload first");
                 return;
             }
         }
@@ -4356,27 +4357,8 @@ void DocumentBroker::continueActivityAfterUpload()
     switch (_docState.activity())
     {
         case DocumentState::Activity::Rename:
-        {
-            const auto it = _sessions.find(_renameSessionId);
-            if (it == _sessions.end())
-            {
-                LOG_ERR("Session [" << _renameSessionId << "] not found to rename docKey ["
-                                    << _docKey << "]. The document will not be renamed.");
-                broadcastSaveResult(false, "Renaming session not found");
-                endRenameFileCommand();
-            }
-            else
-            {
-                LOG_DBG("Renaming in storage as we just finished pending upload");
-                std::string uploadAsPath;
-                constexpr bool isRename = true;
-                constexpr bool isExport = false;
-                constexpr bool force = false;
-                uploadToStorageInternal(it->second, uploadAsPath, _renameFilename, isRename,
-                                        isExport, force);
-            }
-        }
-        break;
+            renameInStorage("we just finished pending upload");
+            break;
 
 #if !MOBILEAPP && !WASMAPP
         case DocumentState::Activity::SwitchingToOffline:
