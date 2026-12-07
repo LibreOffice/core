@@ -78,7 +78,7 @@ struct ObjectContent
     /// client receives. The two do not move together: an object shows none of its own text
     /// while an edit runs on it, so its model text can change while what it draws does not.
     /// The decomposition is what is compared, so the object travels when what it draws
-    /// changes.
+    /// changes. A 3D scene stays itself here, not its rendered bitmap.
     drawinglayer::primitive2d::Primitive2DContainer maDrawn;
 
     /// The aids that mark out a placeholder: a dashed boundary around the area it occupies

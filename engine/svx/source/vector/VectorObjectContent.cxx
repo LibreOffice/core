@@ -667,6 +667,14 @@ void decomposeForComparison(const drawinglayer::primitive2d::Primitive2DContaine
 {
     for (const auto& rPrimitive : rPrimitives)
     {
+        // a 3D scene decomposes to its rendered bitmap, so we compare the scene itself: its 3D
+        // content, attributes and placement say all a picture of it would show
+        if (rPrimitive && PRIMITIVE2D_ID_SCENEPRIMITIVE2D == rPrimitive->getPrimitive2DID())
+        {
+            rDrawn.push_back(rPrimitive);
+            continue;
+        }
+
         // A page preview shows another page, and a field inside it reads against that page
         // rather than against the one being drawn, so the preview names the page it shows
         // as the visualized one.
