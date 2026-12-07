@@ -25,6 +25,7 @@
 #include <vcl/svapp.hxx>
 #include <com/sun/star/accessibility/AccessibleStateType.hpp>
 #include <com/sun/star/accessibility/AccessibleRole.hpp>
+#include <toolkit/controls/unocontrols.hxx>
 #include <toolkit/helper/vclunohelper.hxx>
 #include <comphelper/accessiblecontexthelper.hxx>
 #include <comphelper/diagnose_ex.hxx>
@@ -41,11 +42,10 @@ using namespace ::com::sun::star::accessibility;
 
 //= OAccessibleControlContext
 
-OAccessibleControlContext::OAccessibleControlContext(
-    const css::uno::Reference<css::awt::XControl>& rxControl)
+OAccessibleControlContext::OAccessibleControlContext(const rtl::Reference<UnoControl>& rpControl)
 {
-    if (rxControl.is())
-        m_xControlModel.set(rxControl->getModel(), css::uno::UNO_QUERY);
+    if (rpControl.is())
+        m_xControlModel.set(rpControl->getModel(), css::uno::UNO_QUERY);
     OSL_ENSURE(
         m_xControlModel.is(),
         "OAccessibleControlContext::Init: invalid creator (no control, or control without model!");
@@ -55,18 +55,18 @@ OAccessibleControlContext::OAccessibleControlContext(
     // start listening at the model
     startModelListening();
 
-    m_aControl = rxControl;
+    m_aControl = css::uno::WeakReference<css::awt::XControl>(rpControl);
 }
 
 OAccessibleControlContext::~OAccessibleControlContext() { ensureDisposed(); }
 
 rtl::Reference<OAccessibleControlContext>
-OAccessibleControlContext::create(const Reference<awt::XControl>& rXControl)
+OAccessibleControlContext::create(const rtl::Reference<UnoControl>& rpControl)
 {
     rtl::Reference<OAccessibleControlContext> pNew;
     try
     {
-        pNew = new OAccessibleControlContext(rXControl);
+        pNew = new OAccessibleControlContext(rpControl);
     }
     catch (const Exception&)
     {

@@ -45,6 +45,8 @@ namespace com::sun::star::beans
 class XPropertySetInfo;
 }
 
+class UnoControl;
+
 namespace toolkit
 {
 //= OAccessibleControlContext
@@ -60,11 +62,11 @@ class OAccessibleControlContext final
 {
 public:
     /** creates an accessible context for a uno control
-        @param rxControl
-            the uno control. This must be an XControl from which an XControlModel can be retrieved.
+        @param rpControl
+            the uno control. This must be a UnoControl from which an XControlModel can be retrieved.
         */
     static rtl::Reference<OAccessibleControlContext>
-    create(const css::uno::Reference<css::awt::XControl>& rxControl);
+    create(const rtl::Reference<UnoControl>& rpControl);
 
 private:
     // XAccessibleContext
@@ -102,7 +104,7 @@ private:
     vcl::Window* implGetWindow(css::uno::Reference<css::awt::XWindow>* _pxUNOWindow
                                = nullptr) const;
 
-    OAccessibleControlContext(const css::uno::Reference<css::awt::XControl>& rxControl);
+    OAccessibleControlContext(const rtl::Reference<UnoControl>& rpControl);
     virtual ~OAccessibleControlContext() override;
 
     // OAccessible overridables
