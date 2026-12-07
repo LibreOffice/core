@@ -26,6 +26,8 @@
 
 #include <osl/diagnose.h>
 
+#include <algorithm>
+
 namespace comphelper
 {
 using namespace ::com::sun::star::lang;
@@ -182,33 +184,43 @@ void OSequenceOutputStream::writeBytes( const Sequence< sal_Int8 >& _rData )
     if (!m_bConnected)
         throw NotConnectedException();
 
+    // A sequence holds at most SAL_MAX_INT32 elements. The lengths are computed in 64 bits, and a
+    // write that would take the stream past that limit throws.
+    const sal_Int64 nRequiredLength = static_cast<sal_Int64>(m_nSize) + _rData.getLength();
+    if (nRequiredLength > SAL_MAX_INT32)
+        throw BufferSizeExceededException(u"stream would exceed the maximum sequence length"_ustr,
+                                          *this);
+
     // ensure the sequence has enough space left
-    if (m_nSize + _rData.getLength() > m_rSequence.getLength())
+    if (nRequiredLength > m_rSequence.getLength())
     {
-        sal_Int32 nCurrentLength = m_rSequence.getLength();
-        sal_Int32 nNewLength = static_cast< sal_Int32 >(
+        const sal_Int64 nCurrentLength = m_rSequence.getLength();
+        sal_Int64 nNewLength = static_cast< sal_Int64 >(
             nCurrentLength * m_nResizeFactor);
 
         if (m_nMinimumResize > nNewLength - nCurrentLength)
             // we have a minimum so it's not too inefficient for small sequences and small write requests
             nNewLength = nCurrentLength + m_nMinimumResize;
 
-        if (nNewLength < m_nSize + _rData.getLength())
+        if (nNewLength < nRequiredLength)
         {   // it's not enough... the data would not fit
 
             // let's take the double amount of the length of the data to be written, as the next write
             // request could be as large as this one
-            sal_Int32 nNewGrowth = _rData.getLength() * 2;
+            const sal_Int64 nNewGrowth = static_cast<sal_Int64>(_rData.getLength()) * 2;
             nNewLength = nCurrentLength + nNewGrowth;
         }
 
         // round it off to the next multiple of 4...
         nNewLength = (nNewLength + 3) / 4 * 4;
 
-        m_rSequence.realloc(nNewLength);
+        // A length past the maximum sequence length becomes the exact length the data needs.
+        if (nNewLength > SAL_MAX_INT32)
+            nNewLength = nRequiredLength;
+        m_rSequence.realloc(static_cast<sal_Int32>(std::max(nNewLength, nRequiredLength)));
     }
 
-    OSL_ENSURE(m_rSequence.getLength() >= m_nSize + _rData.getLength(),
+    OSL_ENSURE(m_rSequence.getLength() >= nRequiredLength,
         "ooops ... the realloc algorithm seems to be wrong :( !");
 
     memcpy(m_rSequence.getArray() + m_nSize, _rData.getConstArray(), _rData.getLength());
