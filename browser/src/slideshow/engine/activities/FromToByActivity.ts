@@ -11,9 +11,22 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+declare abstract class _FromToByActivity {
+	public initAnimatedElement(): void;
+	public startAnimation(): void;
+	public endAnimation(): void;
+	public performContinuousHook(
+		nModifiedTime: number,
+		nRepeatCount: number,
+	): void;
+	public performDiscreteHook(): void;
+	public performEnd(): void;
+	public dispose(): void;
+}
+
 function FromToByActivityTemplate<T extends AGConstructor<ActivityBase>>(
 	BaseType: T,
-) {
+): AGConstructor<_FromToByActivity> & T {
 	abstract class FromToByActivity extends BaseType {
 		private aFrom: any;
 		private aTo: any;

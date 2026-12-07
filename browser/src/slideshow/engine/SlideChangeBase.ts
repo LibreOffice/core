@@ -18,8 +18,31 @@ abstract class ISlideChangeBase {
 	public abstract getUnderlyingValue(): number;
 }
 
+declare abstract class _SlideChangeBase {
+	private isFinished: boolean;
+	protected transitionParameters: TransitionParameters;
+	protected leavingSlide: WebGLTexture | ImageBitmap;
+	protected enteringSlide: WebGLTexture | ImageBitmap;
+	protected time: number;
+	public abstract start(): void;
+	public end(): void;
+	protected abstract endTransition(): void;
+	public perform(nT: number, _last: boolean): void;
+	public renderFrame(
+		nT: number,
+		properties?: AnimatedElementRenderProperties,
+	): void;
+	protected abstract render(
+		nT: number,
+		properties?: AnimatedElementRenderProperties,
+	): void;
+	public getUnderlyingValue(): number;
+}
+
 // we use mixin for simulating multiple inheritance
-function SlideChangeTemplate<T extends AGConstructor<any>>(BaseType: T) {
+function SlideChangeTemplate<T extends AGConstructor<any>>(
+	BaseType: T,
+): AGConstructor<_SlideChangeBase> & T {
 	abstract class SlideChangeBase extends BaseType implements ISlideChangeBase {
 		private isFinished: boolean;
 		protected transitionParameters: TransitionParameters;

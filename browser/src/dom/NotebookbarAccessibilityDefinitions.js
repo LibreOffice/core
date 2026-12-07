@@ -6,8 +6,51 @@
 /* global app */
 
 /* eslint-disable-next-line */
-var NotebookbarAccessibilityDefinitions = function() {
-	this.cleanMenuName = function(id) {
+class NotebookbarAccessibilityDefinitions {
+	constructor() {
+		this.sidebarCombinations = {
+			presentation: {
+				'paperformat-input': 'KF',
+				'fillstyle-input': 'KB',
+				'orientation-input': 'KO',
+				'masterslide-input': 'KS',
+				'LinesArrows': 'KL',
+				'Curves': 'KC',
+				'Connectors': 'KN',
+				'BasicShapes': 'KA',
+				'SymbolShapes': 'KY',
+				'BlockArrows': 'KW',
+				'Flowcharts': 'KH',
+				'Callouts': 'KT',
+				'Stars': 'KR',
+				'3DObjects': 'KD'
+			},
+			drawing: {
+				'paperformat-input': 'KF',
+				'fillstyle-input': 'KB',
+				'orientation-input': 'KO',
+				'marginLB-input': 'KM',
+				'masterslide-input': 'KS',
+				'LinesArrows': 'KL',
+				'Curves': 'KC',
+				'Connectors': 'KN',
+				'BasicShapes': 'KA',
+				'SymbolShapes': 'KY',
+				'BlockArrows': 'KW',
+				'Flowcharts': 'KH',
+				'Callouts': 'KT',
+				'Stars': 'KR',
+				'3DObjects': 'KD'
+			},
+			text: {
+				'papersize-input': 'KF',
+				'paperorientation-input': 'KO',
+				'marginLB-input': 'KM'
+			}
+		};
+	}
+
+	cleanMenuName(id) {
 		if (!id) {
 			console.debug('No id found for Notebookbar Accesibility item');
 			return id;
@@ -18,7 +61,7 @@ var NotebookbarAccessibilityDefinitions = function() {
 		return id.substr(0, separatorPos);
 	};
 
-	this.itemName = function(item) {
+	itemName(item) {
 		if (item.id)
 			return item.id;
 		if (item.command)
@@ -26,48 +69,7 @@ var NotebookbarAccessibilityDefinitions = function() {
 		return item.id;
 	};
 
-	this.sidebarCombinations = {
-		presentation: {
-			'paperformat-input': 'KF',
-			'fillstyle-input': 'KB',
-			'orientation-input': 'KO',
-			'masterslide-input': 'KS',
-			'LinesArrows': 'KL',
-			'Curves': 'KC',
-			'Connectors': 'KN',
-			'BasicShapes': 'KA',
-			'SymbolShapes': 'KY',
-			'BlockArrows': 'KW',
-			'Flowcharts': 'KH',
-			'Callouts': 'KT',
-			'Stars': 'KR',
-			'3DObjects': 'KD'
-		},
-		drawing: {
-			'paperformat-input': 'KF',
-			'fillstyle-input': 'KB',
-			'orientation-input': 'KO',
-			'marginLB-input': 'KM',
-			'masterslide-input': 'KS',
-			'LinesArrows': 'KL',
-			'Curves': 'KC',
-			'Connectors': 'KN',
-			'BasicShapes': 'KA',
-			'SymbolShapes': 'KY',
-			'BlockArrows': 'KW',
-			'Flowcharts': 'KH',
-			'Callouts': 'KT',
-			'Stars': 'KR',
-			'3DObjects': 'KD'
-		},
-		text: {
-			'papersize-input': 'KF',
-			'paperorientation-input': 'KO',
-			'marginLB-input': 'KM'
-		}
-	};
-
-	this.checkSidebarWidgets = function(selectedDefinitions) {
+	checkSidebarWidgets(selectedDefinitions) {
 		const sidebar = document.getElementById('sidebar-dock-wrapper');
 		if (!sidebar)
 			return;
@@ -99,11 +101,11 @@ var NotebookbarAccessibilityDefinitions = function() {
 		}
 	};
 
-	this.getContentListRecursive = function(rawList, list, language) {
+	getContentListRecursive(rawList, list, language) {
 		if (Array.isArray(rawList)) {
 			for (var i = 0; i < rawList.length; i++) {
 				if (rawList[i].accessibility) {
-					var combination = language && rawList[i].accessibility[language] ? rawList[i].accessibility[language]: rawList[i].accessibility.combination;
+					var combination = language && rawList[i].accessibility[language] ? rawList[i].accessibility[language] : rawList[i].accessibility.combination;
 					var id = this.cleanMenuName(this.itemName(rawList[i]));
 
 					var overflow = document.querySelector('#' + id + '.ui-overflow-group');
@@ -123,7 +125,7 @@ var NotebookbarAccessibilityDefinitions = function() {
 								var widget = widgets[k];
 								if (!widget.id) {
 									console.debug('Skipping accesskey for', commandId,
-										      '- widget has no id');
+										'- widget has no id');
 									continue;
 								}
 								var widgetArrow = widget.querySelector('.arrowbackground');
@@ -151,9 +153,9 @@ var NotebookbarAccessibilityDefinitions = function() {
 							list.push({ id: id, focusBack: rawList[i].accessibility.focusBack, combination: combination });
 						} else if (rawList[i].children) {
 							this.getContentListRecursive(rawList[i].children, list, language);
-							if(rawList[i].more && rawList[i].more.accessibility) {
+							if (rawList[i].more && rawList[i].more.accessibility) {
 								const moreAccessibility = rawList[i].more.accessibility;
-								combination = language && moreAccessibility[language] ? moreAccessibility[language]: moreAccessibility.combination;
+								combination = language && moreAccessibility[language] ? moreAccessibility[language] : moreAccessibility.combination;
 								list.push({ id: id + '-more-button', focusBack: moreAccessibility.focusBack, combination: combination });
 							}
 						}
@@ -168,7 +170,7 @@ var NotebookbarAccessibilityDefinitions = function() {
 						list.push({ id: id + '-input', focusBack: rawList[i].accessibility.focusBack, combination: combination });
 					} else if (rawList[i].type === 'iconviewlist') {
 						// iconviewlist
-						list.push({ id: id + '-expand-button', focusBack:  rawList[i].accessibility.focusBack, combination: combination });
+						list.push({ id: id + '-expand-button', focusBack: rawList[i].accessibility.focusBack, combination: combination });
 					} else {
 						// other
 						list.push({ id: id, focusBack: rawList[i].accessibility.focusBack, combination: combination });
@@ -182,11 +184,12 @@ var NotebookbarAccessibilityDefinitions = function() {
 		else if (rawList.children && Array.isArray(rawList.children) && rawList.children.length > 0) {
 			this.getContentListRecursive(rawList.children, list, language);
 		}
+
 		else
 			return;
 	};
 
-	this.getTabsAndContents = function() {
+	getTabsAndContents() {
 		var tabs = app.map.uiManager.notebookbar.getTabs();
 		var rawDefinitions = app.map.uiManager.notebookbar.getFullJSON();
 		var contextContainer = null;
@@ -194,6 +197,7 @@ var NotebookbarAccessibilityDefinitions = function() {
 		while (rawDefinitions.children && Array.isArray(rawDefinitions.children) && rawDefinitions.children[0] && contextContainer === null) {
 			if (rawDefinitions.children[0].id === 'ContextContainer')
 				contextContainer = rawDefinitions.children[0]; // We get the tab pages array here.
+
 			else
 				rawDefinitions = rawDefinitions.children[0];
 		}
@@ -220,7 +224,7 @@ var NotebookbarAccessibilityDefinitions = function() {
 			if (tabs[i].accessibility && tabs[i].accessibility.focusBack !== undefined) {
 				defs[tabs[i].id] = tabs[i];
 				defs[tabs[i].id].focusBack = tabs[i].accessibility.focusBack;
-				defs[tabs[i].id].combination = language && tabs[i].accessibility[language] ? tabs[i].accessibility[language]: tabs[i].accessibility.combination;
+				defs[tabs[i].id].combination = language && tabs[i].accessibility[language] ? tabs[i].accessibility[language] : tabs[i].accessibility.combination;
 				defs[tabs[i].id].contentList = [];
 				this.getContentListRecursive(defs[tabs[i].id].rawContentList, defs[tabs[i].id].contentList, language);
 				delete defs[tabs[i].id].rawContentList;
@@ -230,15 +234,16 @@ var NotebookbarAccessibilityDefinitions = function() {
 		return defs;
 	};
 
-	this.getLanguage = function() {
+	getLanguage() {
 		if (app.UI.language.fromURL && app.UI.language.fromURL !== '') {
 			return app.UI.language.fromURL;
 		}
+
 		else
 			return null; // Default.
 	};
 
-	this.checkIntegratorButtons = function(selectedDefinitions) {
+	checkIntegratorButtons(selectedDefinitions) {
 		// The list of containers of the buttons which are added by integrations (via insertbutton post message etc).
 		var containerList = ['save', 'userListHeader', 'shortcutstoolbox', 'closebuttonwrapper', 'navigator-floating-icon', 'viewModeDropdownButton'];
 		for (var i = 0; i < containerList.length; i++) {
@@ -265,9 +270,8 @@ var NotebookbarAccessibilityDefinitions = function() {
 		}
 	};
 
-	this.optionsToolButtons = function(selectedDefinitions) {
+	optionsToolButtons(selectedDefinitions) {
 		// add optionstoolbox accesskey information to selected definitions
-
 		const optionsToolSectionData = app.map.uiManager.notebookbar.getDefaultToolItems();
 		const language = this.getLanguage();
 
@@ -276,23 +280,23 @@ var NotebookbarAccessibilityDefinitions = function() {
 			toolOption.id = (toolOption.id == null ? toolOption.command.replace('.uno:', '') : toolOption.id);
 
 			let element = document.getElementById(toolOption.id + '-button');
-			if (!element)
-			{
-				const button = document.querySelector('[modelid="'+ toolOption.id + '"] .unobutton');
+			if (!element) {
+				const button = document.querySelector('[modelid="' + toolOption.id + '"] .unobutton');
 				toolOption.id = button ? button.id : toolOption.id + '-button';
 			}
+
 			else
 				toolOption.id += '-button';
 
 			selectedDefinitions[toolOption.id] = {
-				focusBack : toolOption.accessibility.focusBack,
-				combination : language && toolOption.accessibility[language] ? toolOption.accessibility[language]: toolOption.accessibility.combination,
+				focusBack: toolOption.accessibility.focusBack,
+				combination: language && toolOption.accessibility[language] ? toolOption.accessibility[language] : toolOption.accessibility.combination,
 				contentList: []
 			};
 		}
-	}
+	};
 
-	this.getDefinitions = function() {
+	getDefinitions() {
 		var selectedDefinitions = this.getTabsAndContents();
 		this.checkIntegratorButtons(selectedDefinitions);
 		this.optionsToolButtons(selectedDefinitions);
@@ -300,4 +304,4 @@ var NotebookbarAccessibilityDefinitions = function() {
 
 		return selectedDefinitions;
 	};
-};
+}

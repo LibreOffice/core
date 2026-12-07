@@ -10,27 +10,30 @@
 		* Tab button id: "Home-etc..."
 		* Tab content container id: "Home-container"
 */
-var NotebookbarAccessibility = function() {
+class NotebookbarAccessibility {
+	constructor() {
+		this.initialized = false;
 
-	this.initialized = false;
+		this.activeTabPointers = {
+			id: '',
+			contentList: [],
+			infoBoxList: []
+		};
 
-	this.activeTabPointers = {
-		id: '',
-		contentList: [],
-		infoBoxList: []
-	},
+		this.definitions = new NotebookbarAccessibilityDefinitions();
+		this.tabInfoList = null; // This is to be fetched from NotebookbarAccessibilityDefinitions class at initialization.
+		this.combination = null;
+		this.filteredItem = null;
+		this.state = 0; // 0: User needs to select a tab. 1: User needs to either select an access key of tab content, or navigate by arrow keys.
 
-	this.definitions = new NotebookbarAccessibilityDefinitions();
-	this.tabInfoList = null; // This is to be fetched from NotebookbarAccessibilityDefinitions class at initialization.
-	this.combination = null;
-	this.filteredItem = null;
-	this.state = 0; // 0: User needs to select a tab. 1: User needs to either select an access key of tab content, or navigate by arrow keys.
+		this.infoBoxAnchors = [];
+		this.infoBoxScrollParents = [];
+		this.onInfoBoxScroll = null;
 
-	this.infoBoxAnchors = [];
-	this.infoBoxScrollParents = [];
-	this.onInfoBoxScroll = null;
+		this.mayShowAcceleratorInfoBoxes = false;
+	}
 
-	this.getScrollParent = function(element) {
+	getScrollParent(element) {
 		for (let node = element.parentElement; node; node = node.parentElement) {
 			const overflow = window.getComputedStyle(node).overflowY;
 			if (node.scrollHeight > node.clientHeight &&
@@ -40,7 +43,7 @@ var NotebookbarAccessibility = function() {
 		return null;
 	};
 
-	this.placeInfoBox = function(entry) {
+	placeInfoBox(entry) {
 		const rectangle = entry.anchor.getBoundingClientRect();
 		const clip = entry.scrollParent ?
 			entry.scrollParent.getBoundingClientRect() : null;
@@ -52,12 +55,12 @@ var NotebookbarAccessibility = function() {
 		entry.box.style.left = rectangle.left + 'px';
 	};
 
-	this.repositionInfoBoxes = function() {
+	repositionInfoBoxes() {
 		for (let i = 0; i < this.infoBoxAnchors.length; i++)
 			this.placeInfoBox(this.infoBoxAnchors[i]);
 	};
 
-	this.listenToInfoBoxScroll = function(scrollParent) {
+	listenToInfoBoxScroll(scrollParent) {
 		if (!scrollParent || this.infoBoxScrollParents.indexOf(scrollParent) !== -1)
 			return;
 
@@ -68,7 +71,7 @@ var NotebookbarAccessibility = function() {
 		scrollParent.addEventListener('scroll', this.onInfoBoxScroll);
 	};
 
-	this.addInfoBox = function(anchorElement, definition) {
+	addInfoBox(anchorElement, definition) {
 		var visible = anchorElement.id.replace('-button', '');
 		visible = document.querySelector('[id^="' + visible + '"]');
 
@@ -97,7 +100,7 @@ var NotebookbarAccessibility = function() {
 		return infoBox;
 	};
 
-	this.setupAcceleratorsForCurrentTab = function(id) {
+	setupAcceleratorsForCurrentTab(id) {
 		if (id === undefined)
 			id = this.activeTabPointers.id;
 
@@ -124,17 +127,16 @@ var NotebookbarAccessibility = function() {
 				this.activeTabPointers.infoBoxList.push(
 					this.addInfoBox(element, this.activeTabPointers.contentList[i]));
 			}
-			else if(!element) // element is null
+			else if (!element) // element is null
 				console.warn('NotebookbarAccessibility: Element with id ' + this.activeTabPointers.contentList[i].id + ' doesn\'t exist.');
 		}
 	};
 
 	/*
-		We want to show the accelerator info boxes if no JSDialog is open.
-		When a JSDialog is open, we will underline the accelerator keys of the dialog.
+			We want to show the accelerator info boxes if no JSDialog is open.
+			When a JSDialog is open, we will underline the accelerator keys of the dialog.
 	*/
-	this.mayShowAcceleratorInfoBoxes = false;
-	this.onDocumentKeyDown = function(event) {
+	onDocumentKeyDown(event) {
 		if (app.map && app.map.backstageView && app.map.backstageView.isOpen && app.map.backstageView.isOpen())
 			return;
 
@@ -146,11 +148,11 @@ var NotebookbarAccessibility = function() {
 
 	// A mouse press while Alt is held makes it an Alt+mouse action, like Alt-drag, so releasing
 	// Alt afterwards does not show the info boxes.
-	this.onDocumentMouseDown = function() {
+	onDocumentMouseDown() {
 		this.mayShowAcceleratorInfoBoxes = false;
 	};
 
-	this.onDocumentKeyUp = function(event) {
+	onDocumentKeyUp(event) {
 		if (document.body.dataset.userinterfacemode !== 'notebookbar')
 			return;
 
@@ -176,24 +178,24 @@ var NotebookbarAccessibility = function() {
 		}
 	};
 
-	this.onInputFocus = function() {
+	onInputFocus() {
 		this.addTabFocus();
 		document.body.classList.add('activate-info-boxes');
 	};
 
-	this.onInputBlur = function() {
+	onInputBlur() {
 		document.body.classList.remove('activate-info-boxes');
 		this.removeFocusFromTab();
 		this.resetState();
 	};
 
-	this.isAllFilteredOut = function() {
+	isAllFilteredOut() {
 		var count = document.querySelectorAll('.accessibility-info-box:not(.filtered_out)');
 		count = count.length;
 		return count === 0;
 	};
 
-	this.filterOutNonMatchingInfoBoxes = function() {
+	filterOutNonMatchingInfoBoxes() {
 		var keyList = document.getElementsByClassName('accessibility-info-box');
 
 		for (var i = 0; i < keyList.length; i++)
@@ -207,7 +209,7 @@ var NotebookbarAccessibility = function() {
 		}
 	};
 
-	this.checkTabAccelerators = function() {
+	checkTabAccelerators() {
 		for (var tabId in this.tabInfoList) {
 			if (Object.prototype.hasOwnProperty.call(this.tabInfoList, tabId)) {
 				var element = this.findDefinitionElement(tabId, this.tabInfoList[tabId]);
@@ -222,7 +224,7 @@ var NotebookbarAccessibility = function() {
 		}
 	};
 
-	this.checkContentAccelerators = function() {
+	checkContentAccelerators() {
 		for (var i = 0; i < this.activeTabPointers.contentList.length; i++) {
 			var item = this.activeTabPointers.contentList[i];
 			if (this.combination === item.combination) {
@@ -232,7 +234,7 @@ var NotebookbarAccessibility = function() {
 		}
 	};
 
-	this.checkCombinationAgainstAcccelerators = function() {
+	checkCombinationAgainstAcccelerators() {
 		this.filteredItem = null;
 
 		if (this.state === 0)
@@ -241,7 +243,7 @@ var NotebookbarAccessibility = function() {
 			this.checkContentAccelerators();
 	};
 
-	this.clickOnFilteredItem = function() {
+	clickOnFilteredItem() {
 		var itemWasClicked = false;
 
 		if (this.filteredItem !== null) {
@@ -316,42 +318,43 @@ var NotebookbarAccessibility = function() {
 			}
 			this.filteredItem = null;
 		}
+
 		else
 			this.focusToMap();
 
 		return itemWasClicked;
 	};
 
-	this.addTabFocus = function() {
+	addTabFocus() {
 		var element = this.getCurrentSelectedTab();
 		if (element) {
 			element.classList.add('add-focus-to-tab');
 		}
 	};
 
-	this.removeFocusFromTab = function() {
+	removeFocusFromTab() {
 		var element = this.getCurrentSelectedTab();
 		if (element) {
 			element.classList.remove('add-focus-to-tab');
 		}
 	};
 
-	this.focusToMap = function () {
+	focusToMap() {
 		app.map.focus();
 		this.mayShowAcceleratorInfoBoxes = false;
 		this.removeFocusFromTab();
 	};
 
-	this.getCurrentSelectedTab = function() {
+	getCurrentSelectedTab() {
 		return document.querySelector('button.ui-tab.notebookbar.selected');
 	};
 
-	this.setTabDescription = function(tabElem) {
+	setTabDescription(tabElem) {
 		var tabDescr = tabElem ? _('{0} tab selected').replace('{0}', tabElem.textContent) : '';
 		this.accessibilityInputElement.setAttribute('aria-description', tabDescr);
 	};
 
-	this.setTabItemDescription = function(element) {
+	setTabItemDescription(element) {
 		var descr = '';
 		if (element) {
 			var button = element.hasAttribute('alt') ? element : element.querySelector('button[alt]');
@@ -362,11 +365,11 @@ var NotebookbarAccessibility = function() {
 		this.accessibilityInputElement.setAttribute('aria-description', descr);
 	};
 
-	this.getCurrentSelectedTabPage = function() {
+	getCurrentSelectedTabPage() {
 		return document.querySelector('div.ui-content.level-0.notebookbar:not(.hidden)');
 	};
 
-	this.resetState = function() {
+	resetState() {
 		this.removeAllInfoBoxes();
 		this.state = 0;
 		this.accessibilityInputElement.value = '';
@@ -378,12 +381,13 @@ var NotebookbarAccessibility = function() {
 			const found = document.querySelector('[id^="' + this.activeTabPointers.contentList[i].id + '"]');
 			if (found)
 				found.removeAttribute('accesskey');
+
 			else
 				console.warn('Accessibility - no element with id:' + this.activeTabPointers.contentList[i].id);
 		}
 	};
 
-	this.onInputKeyDown = function(event) {
+	onInputKeyDown(event) {
 		if (event.ctrlKey) {
 			this.resetState();
 			return;
@@ -400,7 +404,7 @@ var NotebookbarAccessibility = function() {
 		}
 	};
 
-	this.onInputKeyUp = function(event) {
+	onInputKeyUp(event) {
 		var key = event.key.toUpperCase();
 		event.preventDefault();
 		event.stopPropagation();
@@ -423,7 +427,7 @@ var NotebookbarAccessibility = function() {
 		else if (key === 'ARROWDOWN') {
 			// Try to set focus on the first button of the tab content.
 			var currentSelectedTabPage = this.getCurrentSelectedTabPage();
-			var firstSelectableElement = JSDialog.FindFocusableElement(currentSelectedTabPage,'next');
+			var firstSelectableElement = JSDialog.FindFocusableElement(currentSelectedTabPage, 'next');
 			if (firstSelectableElement)
 				firstSelectableElement.focus();
 		}
@@ -453,9 +457,9 @@ var NotebookbarAccessibility = function() {
 		}
 	};
 
-	this.getNextTab = function(move) {
+	getNextTab(move) {
 		var currentSelectedTab = this.getCurrentSelectedTab();
-		var isLeftMovement = move === 'left'? true : false;
+		var isLeftMovement = move === 'left' ? true : false;
 		var tab = isLeftMovement ? currentSelectedTab.previousElementSibling : currentSelectedTab.nextElementSibling;
 		if (!tab) {
 			var tabs = document.querySelectorAll('.ui-tab.notebookbar:not(.hidden)');
@@ -473,7 +477,7 @@ var NotebookbarAccessibility = function() {
 		tab.focus();
 	};
 
-	this.removeAllInfoBoxes = function() {
+	removeAllInfoBoxes() {
 		var infoBoxes = document.getElementsByClassName('accessibility-info-box');
 		for (var i = infoBoxes.length - 1; i > -1; i--) {
 			document.body.removeChild(infoBoxes[i]);
@@ -487,13 +491,13 @@ var NotebookbarAccessibility = function() {
 	};
 
 	/// Toolitems carry a counter after their id, so they are found by prefix.
-	this.findDefinitionElement = function(id, definition) {
+	findDefinitionElement(id, definition) {
 		if (definition && definition.exactId)
 			return document.querySelector('[id="' + id + '"]');
 		return document.querySelector('[id^="' + id + '"]');
 	};
 
-	this.addTabAccelerators = function() {
+	addTabAccelerators() {
 		// Remove all info boxes first.
 		this.removeAllInfoBoxes();
 		this.tabInfoList = this.definitions.getDefinitions();
@@ -510,7 +514,7 @@ var NotebookbarAccessibility = function() {
 
 	// The tab definitions, computed on first use. A failure leaves the list
 	// empty, so that the next use tries again.
-	this.ensureTabInfoList = function() {
+	ensureTabInfoList() {
 		if (!this.tabInfoList) {
 			try {
 				this.tabInfoList = this.definitions.getDefinitions();
@@ -524,7 +528,7 @@ var NotebookbarAccessibility = function() {
 
 	// Alt on a notebookbar tab returns focus to the document. Delegated (and in the
 	// capture phase) so that rebuilding the notebookbar does not drop it.
-	this.initTabListeners = function() {
+	initTabListeners() {
 		if (this._tabListenerAttached)
 			return;
 		this._tabListenerAttached = true;
@@ -546,7 +550,7 @@ var NotebookbarAccessibility = function() {
 		}.bind(this), true);
 	};
 
-	this.initAccessibilityInputElement = function() {
+	initAccessibilityInputElement() {
 		// Create an input element for catching the events and prevent document from catching them.
 		this.accessibilityInputElement = document.createElement('input');
 		// type = 'submit' prevents the screen reader to report something like: "editable blank",
@@ -572,7 +576,7 @@ var NotebookbarAccessibility = function() {
 		document.body.insertBefore(container, document.body.firstChild);
 	};
 
-	this.initialize = function() {
+	initialize() {
 		if (!window.mode.isDesktop() || this.initialized)
 			return;
 
@@ -587,7 +591,7 @@ var NotebookbarAccessibility = function() {
 		this.ensureTabInfoList();
 		this.initialized = true;
 	};
-};
+}
 
 app.definitions.NotebookbarAccessibility = NotebookbarAccessibility;
 

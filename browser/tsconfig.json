@@ -34,6 +34,7 @@
       "test",
       "typescript_js",
       "dist",
+      "declarations",
       "release",
       "debug",
       "welcome",

@@ -166,7 +166,7 @@ MOCHA_SRC_DEPS = $(shell find $(srcdir)/src $(srcdir)/js $(srcdir)/admin/src \( 
 
 # tsc can report a failure, but still create a .js and a second make attempt will succeed,
 # so if this returns an error then delete the target
-$(MOCHA_JS_DIR)/main.js: $(MOCHA_DIR)/main.ts $(wildcard $(MOCHA_DIR)/*.ts $(MOCHA_DIR)/*/*.ts) $(MOCHA_SRC_DEPS) $(srcdir)/src/unoshortcuts.ts
+$(MOCHA_JS_DIR)/main.js: $(MOCHA_DIR)/main.ts $(wildcard $(MOCHA_DIR)/*.ts $(MOCHA_DIR)/*/*.ts) $(MOCHA_SRC_DEPS) $(srcdir)/src/unoshortcuts.ts tsc-emit.done
 	$(call run_prettier_check,--debug-check $(MOCHA_DIR))
 	$(QUIET_TSC) $(NODE) $(builddir)/node_modules/typescript/bin/tsc $< --outfile $@ --module none --moduleResolution node --lib dom,es2016 --target ES5 --downlevelIteration --allowJs --jsx react --jsxFactory h --jsxFragmentFactory Fragment || (rm -f $@ && false)
 
@@ -1857,7 +1857,7 @@ SourceMap=--sourceMap true --inlineSources true
 endif
 
 tsc-emit.done: $(COOL_JS_SRC) $(COOL_TS_SRC) $(COOL_TSX_SRC) $(INITIALIZATION_JS_SRC) $(INITIALIZATION_TS_SRC) $(INITIALIZATION_TSX_SRC)
-	$(QUIET_TSC) $(NODE) $(builddir)/node_modules/typescript/bin/tsc --typeRoots $(builddir)/node_modules/@types --outDir $(DIST_FOLDER)/src --rootDir $(srcdir)/src --checkJs false --project $(srcdir)/tsconfig.json $(AllowJs) $(SourceMap) $(TSC_TARGET)
+	$(QUIET_TSC) $(NODE) $(builddir)/node_modules/typescript/bin/tsc --typeRoots $(builddir)/node_modules/@types --outDir $(DIST_FOLDER)/src --rootDir $(srcdir)/src --checkJs false --project $(srcdir)/tsconfig.json --declaration --declarationDir $(builddir)/declarations $(AllowJs) $(SourceMap) $(TSC_TARGET)
 	@touch $@
 
 # tsc-strict spawns a bare "tsc"; keep the local one first
@@ -2224,6 +2224,7 @@ if ENABLE_IOSAPP
 	@rm -rf $(BRANDING_OUT)/images $(BRANDING_OUT)/branding*
 endif
 endif
+	@rm -rf $(builddir)/declarations
 	@rm -rf $(INTERMEDIATE_DIR)
 	@rm -rf $(TYPESCRIPT_JS_DIR)
 	@rm -rf $(ADMIN_TEMPLATE_FOLDER)

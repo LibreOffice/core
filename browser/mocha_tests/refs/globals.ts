@@ -206,6 +206,18 @@ Object.defineProperty(globalThis, 'UNOKey', {
 
 globalThis.window.L = (globalThis as any).L;
 
+// Feature flag detection, Mocha supports no features since as there's no way to know which ones should be supported...
+// ...I considered supporting all features, but this creates weird situations where, say, we're considered to be on a Mac and a Linux device so get keyboard shortcuts broken
+// ...we do still support Platform.ALL, since as this can be used to skip feature detection in some cases
+(globalThis as any).detect = (a: any, _?: any) => !!a;
+(globalThis.window as any).detect = (globalThis as any).detect;
+
+// ...we also need to be able to access any window.features or window.Platform properties, but them all being `undefined` is fine
+(globalThis as any).features = {};
+(globalThis.window as any).features = {};
+(globalThis as any).Platform = { ALL: 1 };
+(globalThis.window as any).Platform = { ALL: 1 };
+
 // Old-style Leaflet factory inheritance: `window.L.Control.Foo = window.L.Control.extend({...})`
 // creates a subclass whose prototype is the given methods/properties object. The Handler stub
 // above already has a (no-op) `extend`; Control's stub class doesn't, so give it a real minimal

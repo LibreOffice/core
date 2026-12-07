@@ -11,9 +11,24 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+declare abstract class _ValueListActivity {
+	public activate(aEndEvent: DelayEvent): void;
+	public initAnimatedElement(): void;
+	public startAnimation(): void;
+	public endAnimation(): void;
+	public performContinuousHook(
+		nIndex: number,
+		nFractionalIndex: number,
+		nRepeatCount: number,
+	): void;
+	public performDiscreteHook(nFrame: number, nRepeatCount: number): void;
+	public performEnd(): void;
+	public dispose(): void;
+}
+
 function ValueListActivityTemplate<T extends AGConstructor<ActivityBase>>(
 	BaseType: T,
-) {
+): AGConstructor<_ValueListActivity> & T {
 	abstract class ValueListActivity extends BaseType {
 		private aValueList: any[];
 		private aAnimation: AnimationBase;
@@ -135,7 +150,7 @@ function ValueListActivityTemplate<T extends AGConstructor<ActivityBase>>(
 		}
 
 		// perform hook override for DiscreteActivityBase base
-		protected performDiscreteHook(nFrame: number, nRepeatCount: number) {
+		public performDiscreteHook(nFrame: number, nRepeatCount: number) {
 			if (this.isDisposed() || !this.aAnimation) {
 				window.app.console.log(
 					'ValueListActivity.performDiscreteHook: activity disposed or not valid animation',
