@@ -41,28 +41,27 @@ inline std::u16string_view GetDesignHash(std::u16string_view rHash)
 
 /** The content hash of every slide of rDoc, in slide order.
 
-    The hash of a slide covers what a copy of the slide in another document takes from this one:
-    the shapes and the text of the slide, its notes, its transition and its animations, the
-    master page it uses, and every style, layout and font any of them names. An image counts by
-    the checksum it already holds, so no image is read again. Two slides that hold the same
-    content hash the same, in this document or after it was saved and read again.
+    The hash of a slide covers what a copy of the slide in another document takes from this
+    one. It is made from what the UNO API reports for the slide: the properties of the slide and
+    of every shape on it and on its notes page, the text of each shape with the attributes of
+    each run, the cells of each table, the animations, the size and the header and footer
+    settings of the notes page, and the master page the slide uses with the styles that belong
+    to that master page. A property that a shape or a text takes from its style counts through
+    the style, which is hashed once with the values of its parents and the defaults of the
+    document, so a changed style changes the hash of the slides that use it. An image counts by
+    the checksum it holds, so no image is decoded. Two slides that hold the same content hash
+    the same, whether or not a text of one of them is being edited. A document that was never
+    saved holds some values another way than the same document read from its file, so a slide
+    can hash differently before the first save and after it.
 
-    The hash leaves out what changes with no change to the slide itself: the name, the
-    position and the identifier of the slide, the identifiers of its notes page and of its
-    master page, the names the file format generates for automatic styles and for
-    shapes, and the text of a field that shows the slide number, the slide count or the
-    current date.
+    The hash leaves out what says nothing about the content of the slide: the name, the
+    position and the identifier of the slide, the name of its master page, the text of a field
+    that shows the slide number, the slide count or the current date, and every property that
+    cannot be set, since those are worked out from the others. The comments on a slide are left
+    out, since a copy of the slide takes none along. Of an embedded object, the image that
+    stands for it counts and what the object holds inside does not.
 
-    The hash is made from the ODF form of the document, which is written into memory for it with
-    no image in it, so it sees every property the file format keeps. The whole document is
-    written on every call, and nothing is kept between calls: a change made through the API
-    reaches the document with no notification, so a kept hash could describe a slide that has
-    changed since.
-
-    A document that was never saved writes some defaults another way than the same document
-    read from its file, so its slides hash differently before the first save and after it.
-
-    @return one hash for each slide, or nothing when the document could not be written.
+    @return one hash for each slide, or nothing when the slides could not be read.
 */
 SD_DLLPUBLIC std::vector<SlideContentHash> ComputeSlideContentHashes(SdDrawDocument& rDoc);
 }

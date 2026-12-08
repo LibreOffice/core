@@ -16,9 +16,12 @@
 #include <set>
 #include <vector>
 
+#include <com/sun/star/awt/FontWeight.hpp>
 #include <com/sun/star/awt/Point.hpp>
 #include <com/sun/star/awt/Size.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
+#include <com/sun/star/beans/XPropertyState.hpp>
+#include <com/sun/star/container/XNameAccess.hpp>
 #include <com/sun/star/container/XNamed.hpp>
 #include <com/sun/star/drawing/XDrawPageDuplicator.hpp>
 #include <com/sun/star/drawing/FillStyle.hpp>
@@ -30,14 +33,30 @@
 #include <com/sun/star/frame/XStorable.hpp>
 #include <com/sun/star/graphic/XGraphic.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
+#include <com/sun/star/office/XAnnotation.hpp>
+#include <com/sun/star/office/XAnnotationAccess.hpp>
+#include <com/sun/star/presentation/XPresentationPage.hpp>
+#include <com/sun/star/style/XStyleFamiliesSupplier.hpp>
+#include <com/sun/star/table/XTable.hpp>
+#include <com/sun/star/table/XTableColumns.hpp>
+#include <com/sun/star/text/ControlCharacter.hpp>
 #include <com/sun/star/text/XText.hpp>
+#include <com/sun/star/text/XTextColumns.hpp>
+#include <com/sun/star/text/XTextCursor.hpp>
+#include <comphelper/processfactory.hxx>
 #include <comphelper/propertyvalue.hxx>
+#include <comphelper/scopeguard.hxx>
+#include <sfx2/kit/helper.hxx>
+#include <sfx2/viewsh.hxx>
 #include <unotools/tempfile.hxx>
 #include <vcl/bitmap.hxx>
 #include <vcl/graph.hxx>
 
+#include <DrawDocShell.hxx>
 #include <SlideContentHash.hxx>
 #include <SlideLinkManager.hxx>
+#include <View.hxx>
+#include <ViewShell.hxx>
 #include <drawdoc.hxx>
 #include <unomodel.hxx>
 
@@ -60,6 +79,24 @@ protected:
     {
         addTextBox(xPage, awt::Point(2000, 2000), awt::Size(8000, 4000), rText, nFillColor);
     }
+    /// Adds a table of two columns that stands in a placeholder to xPage.
+    uno::Reference<table::XTable>
+    addPlaceholderTable(const uno::Reference<drawing::XDrawPage>& xPage)
+    {
+        uno::Reference<drawing::XShape> xTableShape(
+            uno::Reference<lang::XMultiServiceFactory>(mxComponent, uno::UNO_QUERY_THROW)
+                ->createInstance(u"com.sun.star.presentation.TableShape"_ustr),
+            uno::UNO_QUERY_THROW);
+        uno::Reference<drawing::XShapes>(xPage, uno::UNO_QUERY_THROW)->add(xTableShape);
+        uno::Reference<table::XTable> xTable;
+        uno::Reference<beans::XPropertySet>(xTableShape, uno::UNO_QUERY_THROW)
+            ->getPropertyValue(u"Model"_ustr)
+            >>= xTable;
+        CPPUNIT_ASSERT(xTable.is());
+        xTable->getColumns()->insertByIndex(1, 1);
+        return xTable;
+    }
+    /// The content hash of each slide as it is now.
     std::vector<OUString> getHashes();
     /// Writes every slide of the loaded presentation to a new file, the way a source writes
     /// its slides out for another document, and returns the URL of the file.
@@ -138,9 +175,11 @@ void SlideContentHashTest::assertChanged(const std::vector<OUString>& rBefore,
 // reports the hashes it reported before
 CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testHashSurvivesSaveAndLoad)
 {
-    // The deck is read from a file first, since a document that was never saved writes some
-    // defaults another way.
+    // The deck is read from a file twice first. A document that was never saved writes some
+    // defaults another way, and a master page that was made with no placeholders gets them at
+    // the first read and their size at the second.
     createDeck();
+    saveAndLoad();
     saveAndLoad();
     const std::vector<OUString> aHashes = getHashes();
     CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(4),
@@ -171,6 +210,53 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testTextChangeChangesOneSlide)
     const std::vector<OUString> aHashes = getHashes();
 
     setBoxText(getPage(getSlides(), 2), u"Slide 3, revised"_ustr);
+    assertChanged(aHashes, { 2 });
+}
+
+// The notes of a slide are part of what the slide holds: a changed note changes the hash of its
+// slide alone
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testNotesChangeChangesOneSlide)
+{
+    createDeck();
+    const std::vector<OUString> aHashes = getHashes();
+
+    uno::Reference<presentation::XPresentationPage> xSlide(getPage(getSlides(), 1),
+                                                           uno::UNO_QUERY_THROW);
+    uno::Reference<text::XText>(
+        findLastShape(xSlide->getNotesPage(), u"com.sun.star.presentation.NotesShape"),
+        uno::UNO_QUERY_THROW)
+        ->setString(u"A note for the presenter"_ustr);
+    assertChanged(aHashes, { 1 });
+}
+
+// A copy of a slide takes no comment along, so a comment leaves the hash of its slide as it is
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testCommentLeavesHash)
+{
+    createDeck();
+    const std::vector<OUString> aHashes = getHashes();
+
+    uno::Reference<office::XAnnotationAccess> xComments(getPage(getSlides(), 0),
+                                                        uno::UNO_QUERY_THROW);
+    uno::Reference<office::XAnnotation> xComment = xComments->createAndInsertAnnotation();
+    xComment->getTextRange()->setString(u"A comment"_ustr);
+    assertChanged(aHashes, {});
+}
+
+// The columns a text is set in are part of what the slide holds
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testTextColumnsChangeChangesOneSlide)
+{
+    createDeck();
+    const std::vector<OUString> aHashes = getHashes();
+
+    uno::Reference<text::XTextColumns> xColumns(
+        comphelper::getProcessServiceFactory()->createInstance(
+            u"com.sun.star.text.TextColumns"_ustr),
+        uno::UNO_QUERY_THROW);
+    xColumns->setColumnCount(2);
+    uno::Reference<beans::XPropertySet>(
+        findLastShape(getPage(getSlides(), 2), u"com.sun.star.drawing.RectangleShape"),
+        uno::UNO_QUERY_THROW)
+        ->setPropertyValue(u"TextColumns"_ustr, uno::Any(xColumns));
     assertChanged(aHashes, { 2 });
 }
 
@@ -535,6 +621,132 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshBringsChangedMasterPage)
     CPPUNIT_ASSERT_EQUAL(sal_Int32(0x445566), getBackground(3));
     CPPUNIT_ASSERT(getBackground(2) != sal_Int32(0x445566));
     CPPUNIT_ASSERT_EQUAL(nMasters, getMasters()->getCount());
+}
+
+// The cells of a table that stands in a placeholder are part of what the slide holds
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testCellChangeInPlaceholderTableChangesOneSlide)
+{
+    createDeck();
+    const uno::Reference<table::XTable> xTable = addPlaceholderTable(getPage(getSlides(), 1));
+    const std::vector<OUString> aHashes = getHashes();
+
+    // The second cell is not the one a text edit of the table starts in, and its fill colour
+    // leaves the size of the table as it is.
+    uno::Reference<beans::XPropertySet> xCell(xTable->getCellByPosition(1, 0),
+                                              uno::UNO_QUERY_THROW);
+    xCell->setPropertyValue(u"FillStyle"_ustr, uno::Any(drawing::FillStyle_SOLID));
+    xCell->setPropertyValue(u"FillColor"_ustr, uno::Any(sal_Int32(0x123456)));
+    assertChanged(aHashes, { 1 });
+}
+
+// The text of a table cell is part of what the slide holds
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testCellTextChangeChangesOneSlide)
+{
+    createDeck();
+    const uno::Reference<table::XTable> xTable = addPlaceholderTable(getPage(getSlides(), 1));
+    uno::Reference<text::XText> xCellText(xTable->getCellByPosition(1, 0), uno::UNO_QUERY_THROW);
+    xCellText->setString(u"A cell"_ustr);
+    const std::vector<OUString> aHashes = getHashes();
+
+    xCellText->setString(u"A cell, revised"_ustr);
+    assertChanged(aHashes, { 1 });
+}
+
+// The styles of a master page are part of its design: a changed style of an outline level
+// changes the hash of every slide that uses the master page, and of no other slide
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testOutlineStyleChangeChangesSlidesOfItsMasterPage)
+{
+    createDeck();
+    const std::vector<OUString> aHashes = getHashes();
+
+    // No shape of the deck uses the style of the second outline level.
+    const OUString aMasterName
+        = uno::Reference<container::XNamed>(getPage(getMasters(), 1), uno::UNO_QUERY_THROW)
+              ->getName();
+    uno::Reference<container::XNameAccess> xStyles(
+        uno::Reference<style::XStyleFamiliesSupplier>(mxComponent, uno::UNO_QUERY_THROW)
+            ->getStyleFamilies()
+            ->getByName(aMasterName),
+        uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet>(xStyles->getByName(u"outline2"_ustr), uno::UNO_QUERY_THROW)
+        ->setPropertyValue(u"CharColor"_ustr, uno::Any(sal_Int32(0x654321)));
+    assertChanged(aHashes, { 1, 3 });
+}
+
+// A slide reports the same hash while one of its texts is edited and after the edit ended
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testTextEditLeavesHash)
+{
+    createDeck();
+    const std::vector<OUString> aHashes = getHashes();
+
+    sd::ViewShell* pViewShell = getDocument().GetDocShell()->GetViewShell();
+    CPPUNIT_ASSERT(pViewShell);
+    SdrView* pView = pViewShell->GetView();
+    SdPage* pPage = pViewShell->GetActualPage();
+    CPPUNIT_ASSERT(pPage);
+    CPPUNIT_ASSERT(pView->SdrBeginTextEdit(pPage->GetObj(pPage->GetObjCount() - 1)));
+    assertChanged(aHashes, {});
+
+    pView->SdrEndTextEdit();
+    assertChanged(aHashes, {});
+}
+
+// A run of text reports the same hash whatever order its attributes were set in
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testAttributeOrderLeavesHash)
+{
+    createDeck();
+    uno::Reference<text::XText> xText(
+        findLastShape(getPage(getSlides(), 2), u"com.sun.star.drawing.RectangleShape"),
+        uno::UNO_QUERY_THROW);
+    uno::Reference<text::XTextCursor> xCursor = xText->createTextCursor();
+    xCursor->gotoStart(false);
+    xCursor->goRight(3, true);
+    uno::Reference<beans::XPropertySet> xRun(xCursor, uno::UNO_QUERY_THROW);
+    xRun->setPropertyValue(u"CharWeight"_ustr, uno::Any(awt::FontWeight::BOLD));
+    xRun->setPropertyValue(u"CharColor"_ustr, uno::Any(sal_Int32(0xFF0000)));
+    const std::vector<OUString> aHashes = getHashes();
+
+    uno::Reference<beans::XPropertyState> xRunState(xCursor, uno::UNO_QUERY_THROW);
+    xRunState->setPropertyToDefault(u"CharWeight"_ustr);
+    xRunState->setPropertyToDefault(u"CharColor"_ustr);
+    assertChanged(aHashes, { 2 });
+
+    xRun->setPropertyValue(u"CharColor"_ustr, uno::Any(sal_Int32(0xFF0000)));
+    xRun->setPropertyValue(u"CharWeight"_ustr, uno::Any(awt::FontWeight::BOLD));
+    assertChanged(aHashes, {});
+}
+
+// A tab and a line break are different content: a line break in the place of a tab changes the
+// hash of its slide
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testLineBreakInPlaceOfTabChangesOneSlide)
+{
+    createDeck();
+    uno::Reference<text::XText> xText(
+        findLastShape(getPage(getSlides(), 2), u"com.sun.star.drawing.RectangleShape"),
+        uno::UNO_QUERY_THROW);
+    xText->setString(u"A\tB"_ustr);
+    const std::vector<OUString> aHashes = getHashes();
+
+    xText->setString(u"A"_ustr);
+    xText->insertControlCharacter(xText->getEnd(), text::ControlCharacter::LINE_BREAK, false);
+    xText->insertString(xText->getEnd(), u"B"_ustr, false);
+    assertChanged(aHashes, { 2 });
+}
+
+// A slide reports the same hash whichever view asks for it
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testDeviceOfViewLeavesHash)
+{
+    createDeck();
+    const std::vector<OUString> aHashes = getHashes();
+
+    // A view on a tablet words the prompt of an empty placeholder, such as the one for the
+    // notes of each slide, another way than a view on a desktop. A view takes its form factor
+    // when it is created.
+    KitHelper::setDeviceFormFactor(u"tablet");
+    comphelper::ScopeGuard aFormFactorGuard([] { KitHelper::setDeviceFormFactor(u""); });
+    KitHelper::setView(KitHelper::createView());
+    CPPUNIT_ASSERT(SfxViewShell::Current()->isKitTablet());
+    assertChanged(aHashes, {});
 }
 }
 
