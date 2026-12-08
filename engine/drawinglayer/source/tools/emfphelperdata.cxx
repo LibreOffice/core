@@ -50,6 +50,7 @@
 #include <basegfx/polygon/b2dpolygonclipper.hxx>
 #include <basegfx/polygon/b2dpolygontools.hxx>
 #include <basegfx/polygon/b2dpolypolygoncutter.hxx>
+#include <o3tl/safeint.hxx>
 #include <sal/log.hxx>
 #include <vcl/svapp.hxx>
 #include <vcl/settings.hxx>
@@ -2197,6 +2198,8 @@ namespace emfplushelper
                         SAL_INFO("drawinglayer.emf", "EMF+\t DrawString layoutRect: " << lx << "," << ly << " - " << lw << "x" << lh);
                         // parse the string
                         const OUString text = read_uInt16s_ToOUString(rMS, stringLength);
+                        SAL_WARN_IF(o3tl::make_unsigned(text.getLength()) != stringLength, "drawinglayer.emf",
+                                    "DrawString text cut short to " << text.getLength() << " of " << stringLength);
                         SAL_INFO("drawinglayer.emf", "EMF+\t DrawString string: " << text);
                         // get the stringFormat from the Object table ( this is OPTIONAL and may be nullptr )
                         const EMFPStringFormat *stringFormat = dynamic_cast<EMFPStringFormat*>(maEMFPObjects[formatId & 0xff].get());
@@ -2233,13 +2236,13 @@ namespace emfplushelper
                             aTextLayouter.setFontAttribute(fontAttribute, font->emSize,
                                 font->emSize, locale);
 
-                            double fTextWidth = aTextLayouter.getTextWidth(text, 0, stringLength);
+                            double fTextWidth = aTextLayouter.getTextWidth(text, 0, text.getLength());
 
                             // Apply character spacing (tracking).  Tracking is a multiplier on
                             // each character's natural advance; default 1.0 means no change.
-                            if (stringFormat->tracking != 1.0f && stringLength > 0)
+                            if (stringFormat->tracking != 1.0f && !text.isEmpty())
                             {
-                                aDXArray = aTextLayouter.getTextArray(text, 0, stringLength);
+                                aDXArray = aTextLayouter.getTextArray(text, 0, text.getLength());
                                 for (double& rPos : aDXArray)
                                     rPos *= stringFormat->tracking;
                                 if (!aDXArray.empty())
@@ -2319,7 +2322,7 @@ namespace emfplushelper
                                             transformMatrix,
                                             text,
                                             0,             // text always starts at 0
-                                            stringLength,
+                                            text.getLength(),
                                             std::move(aDXArray),
                                             {},
                                             std::move(fontAttribute),
@@ -2342,7 +2345,7 @@ namespace emfplushelper
                                             transformMatrix,
                                             text,
                                             0,             // text always starts at 0
-                                            stringLength,
+                                            text.getLength(),
                                             std::move(aDXArray),
                                             {},
                                             std::move(fontAttribute),
