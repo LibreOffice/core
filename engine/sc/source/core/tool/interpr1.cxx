@@ -5154,6 +5154,25 @@ sal_Int32 lcl_Compare2MatrixCells( SCSIZE i, const VectorMatrixAccessor& rMat, S
     return ScGlobal::GetCollator().compareString(rMat.GetString(i), rMat.GetString(j)); // case-insensitive
 }
 
+/** returns the last index of the run of matching items that starts at nIndex. The data is
+    sorted, so the items that match the item at nIndex follow it as one run. */
+template <typename Matches>
+SCSIZE getLastOfRun(SCSIZE nIndex, SCSIZE nCount, const Matches& rMatches)
+{
+    // The items in [nIndex, nLow) match and the items in [nHigh, nCount) do not.
+    SCSIZE nLow = nIndex + 1;
+    SCSIZE nHigh = nCount;
+    while (nLow < nHigh)
+    {
+        SCSIZE nMid = nLow + (nHigh - nLow) / 2;
+        if (rMatches(nMid))
+            nLow = nMid + 1;
+        else
+            nHigh = nMid;
+    }
+    return nLow - 1;
+}
+
 /** returns the last item with the identical value as the original item
     value. */
 void lcl_GetLastMatch( SCSIZE& rIndex, const VectorMatrixAccessor& rMat,
@@ -5162,85 +5181,25 @@ void lcl_GetLastMatch( SCSIZE& rIndex, const VectorMatrixAccessor& rMat,
     if (rMat.IsValue(rIndex))
     {
         double nVal = rMat.GetDouble(rIndex);
-        // binary search for last value
-        int low = rIndex;
-        int high = nMatCount - 1;
-        while (low <= high)
-        {
-            int mid = low + (high - low) / 2;
-
-            if (rMat.IsValue(mid) && nVal == rMat.GetDouble(mid))
-            {
-                rIndex = mid;
-                low = mid + 1;
-            }
-            else
-            {
-                high = mid - 1;
-            }
-        }
+        rIndex = getLastOfRun(rIndex, nMatCount, [&](SCSIZE nItem)
+                              { return rMat.IsValue(nItem) && nVal == rMat.GetDouble(nItem); });
     }
     // Order of IsEmptyPath, IsEmpty, IsStringOrEmpty is significant!
     else if (rMat.IsEmptyPath(rIndex))
     {
-        // binary search for last value
-        int low = rIndex;
-        int high = nMatCount - 1;
-        while (low <= high)
-        {
-            int mid = low + (high - low) / 2;
-
-            if (rMat.IsEmptyPath(mid))
-            {
-                rIndex = mid;
-                low = mid + 1;
-            }
-            else
-            {
-                high = mid - 1;
-            }
-        }
+        rIndex = getLastOfRun(rIndex, nMatCount,
+                              [&](SCSIZE nItem) { return rMat.IsEmptyPath(nItem); });
     }
     else if (rMat.IsEmpty(rIndex))
     {
-        // binary search for last value
-        int low = rIndex;
-        int high = nMatCount - 1;
-        while (low <= high)
-        {
-            int mid = low + (high - low) / 2;
-
-            if (rMat.IsEmpty(mid))
-            {
-                rIndex = mid;
-                low = mid + 1;
-            }
-            else
-            {
-                high = mid - 1;
-            }
-        }
+        rIndex = getLastOfRun(rIndex, nMatCount, [&](SCSIZE nItem) { return rMat.IsEmpty(nItem); });
     }
     else if (rMat.IsStringOrEmpty(rIndex))
     {
         OUString aStr( rMat.GetString(rIndex));
-        // binary search for last value
-        int low = rIndex;
-        int high = nMatCount - 1;
-        while (low <= high)
-        {
-            int mid = low + (high - low) / 2;
-
-            if (rMat.IsStringOrEmpty(mid) && aStr == rMat.GetString(mid))
-            {
-                rIndex = mid;
-                low = mid + 1;
-            }
-            else
-            {
-                high = mid - 1;
-            }
-        }
+        rIndex = getLastOfRun(
+            rIndex, nMatCount, [&](SCSIZE nItem)
+            { return rMat.IsStringOrEmpty(nItem) && aStr == rMat.GetString(nItem); });
     }
     else
     {
