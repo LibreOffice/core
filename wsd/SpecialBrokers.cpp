@@ -360,6 +360,8 @@ RenderSearchResultBroker::RenderSearchResultBroker(
     LOG_TRC("Created RenderSearchResultBroker: uri: ["
             << uri << "], uriPublic: [" << uriPublic.toString() << "], docKey: [" << docKey
             << "].");
+    // The broker runs a batch kit like a conversion, so it is counted as one too.
+    renderSearchResultBrokerInstanceCounter++;
     convertToBrokerInstanceCounter++;
 }
 
@@ -418,6 +420,7 @@ void RenderSearchResultBroker::dispose()
     if (!_uriOrig.empty())
     {
         renderSearchResultBrokerInstanceCounter--;
+        convertToBrokerInstanceCounter--;
         removeFile(_uriOrig);
         _uriOrig.clear();
     }
