@@ -19,6 +19,7 @@
 #ifndef INCLUDED_SW_INC_TOX_HXX
 #define INCLUDED_SW_INC_TOX_HXX
 
+#include <algorithm>
 #include <vector>
 #include <optional>
 
@@ -729,7 +730,8 @@ inline TOXTypes SwTOXBase::GetType() const
 inline void SwTOXBase::SetLevel(sal_uInt16 nLev)
 {
     SAL_WARN_IF(GetTOXType()->GetType() == TOX_INDEX, "sw", "Wrong type");
-    m_aData.nLevel = nLev;
+    SAL_WARN_IF(nLev > MAXLEVEL, "sw", "index level " << nLev << " limited to " << +MAXLEVEL);
+    m_aData.nLevel = std::min<sal_uInt16>(nLev, MAXLEVEL);
 }
 
 inline sal_uInt16 SwTOXBase::GetLevel() const
