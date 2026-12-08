@@ -2,6 +2,35 @@ Style enforcing code.
 
 == How to reproduce the binaries at <https://dev-www.libreoffice.org/bin/> ==
 
+=== clang-format 23.1.4 ===
+
+The pre-commit-hook will look for them with their name as provided for download, so there is no need
+to rename them, however it will also look for clang-format-23.1.4 and clang-format and accept them
+as long as the version matches. Use the environment variable CLANG_FORMAT to point to the full path
+to a suitable copy of clang-format if you don't want to add it to a directory in your PATH.
+
+- Linux static (clang-format-23.1.4-linux-x86_64-static & clang-format-23.1.4-linux-aarch64-static):
+
+  - Built from source on almalinux 9 with gcc-toolset-13
+  - get <https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.4/llvm-project-23.1.4.src.tar.xz>
+  - extract the tarball and cd into the extracted directory
+  - cmake -S llvm -B build -G "Unix Makefiles" -DCMAKE_INSTALL_PREFIX="$PWD/instdir" -DCMAKE_BUILD_TYPE=Release -DLLVM_BUILD_STATIC=true -DLLVM_ENABLE_PROJECTS=clang
+  - cmake --build build --target clang-format -j "$(nproc)"
+  - cmake --install build --strip --component clang-format and find the result in instdir/bin/clang-format (or just strip build/bin/clang-format for the same result)
+
+- Linux (clang-format-23.1.4-linux-x86_64 & clang-format-23.1.4-linux-aarch64):
+  - taken from the official binary release <https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.4/LLVM-23.1.4-Linux-X64.tar.xz> and <https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.4/LLVM-23.1.4-Linux-ARM64.tar.xz> respectively. They are sufficently self-contained to run on most systems.
+
+- macOS (clang-format-23.1.4-mac-aarch64):
+
+  - taken from the official binary release <https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.4/LLVM-23.1.4-macOS-ARM64.tar.xz>
+
+- Windows (clang-format-23.1.4-win-x86_64 & clang-format-23.1.4-win-aarch64):
+
+  - taken from the official binary release <https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.4/clang+llvm-23.1.4-x86_64-pc-windows-msvc.tar.xz> and <https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.4/clang+llvm-23.1.4-aarch64-pc-windows-msvc.tar.xz> respectively.
+
+=== clang-format 5.0.0 (still used on older branches) ===
+
 - Linux:
 
   - Built from source on openSUSE Leap 42.3

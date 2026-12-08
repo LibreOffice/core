@@ -230,12 +230,26 @@ sub check_style($)
                     $download = "curl -O";
                 }
 
+                my $clang_format_file = "clang-format-$version-$platform";
+                my $exesuffix = "";
+                if ($version ne '5.0.0') {
+                    my ($os_platform, $arch) = ClangFormat::get_platform_arch();
+                    $clang_format_file = "clang-format-$version-$os_platform-$arch";
+                    $clang_format_file .= "-static" if $os_platform eq "linux";
+                    $exesuffix = ".exe" if $os_platform eq "win";
+                    $clang_format_file .= $exesuffix;
+                }
+
                 print("To get a suitable binary, please do:\n\n");
                 print("mkdir -p $opt_lo\n");
                 print("cd $opt_lo\n");
-                print("$download https://dev-www.libreoffice.org/bin/clang-format-$version-$platform\n");
-                print("cp clang-format-$version-$platform clang-format\n");
-                print("chmod +x clang-format\n\n");
+                print("$download https://dev-www.libreoffice.org/bin/$clang_format_file\n");
+                print("chmod +x $clang_format_file\n");
+                if ($version eq '5.0.0') {
+                    print("cp $clang_format_file clang-format\n\n");
+                } else {
+                    print("cp $clang_format_file clang-format-${version}${exesuffix}\n\n");
+                }
 
                 print("(Or read solenv/clang-format/README on how to build it yourself.\n");
                 return;

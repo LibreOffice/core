@@ -9,7 +9,7 @@ package ClangFormat;
 use strict;
 use warnings;
 
-our @EXPORT_OK = qw(get_excludelist set_excludelist get_wanted_version get_own_directory get_extension_regex find check_style);
+our @EXPORT_OK = qw(get_excludelist get_wanted_version get_own_directory get_extension_regex get_platform_arch find check_style);
 
 # Reads the excludelist.
 sub get_excludelist()
@@ -30,20 +30,10 @@ sub get_excludelist()
     return \%excludelist_names;
 }
 
-# Writes the excludelist.
-# The single argument is a reference to an array.
-sub set_excludelist
-{
-    my @filenames = @{$_[0]};
-    open my $fh, ">", "solenv/clang-format/excludelist" or die $!;
-    print $fh "$_\n" for @filenames;
-    close $fh;
-}
-
 # Returns the clang-format version used of style enforcement.
 sub get_wanted_version()
 {
-    return "5.0.0";
+    return "23.1.4";
 }
 
 # Returns the directory that can host a binary which is used automatically, even
@@ -66,26 +56,35 @@ sub find()
     my $version = get_wanted_version();
     my $opt_lo = get_own_directory();
     my $clang_format;
-    if (!(defined($ENV{CLANG_FORMAT}) && is_matching_clang_format_version($ENV{CLANG_FORMAT}, $version)))
+    if ($ENV{CLANG_FORMAT}) {
+        $clang_format = $ENV{CLANG_FORMAT} if is_matching_clang_format_version($ENV{CLANG_FORMAT}, $version);
+    } else {
+        print "clang-format specified in CLANG_FORMAT environment variable does not match the required version $version\n" if $ENV{CLANG_FORMAT};
+    }
+    unless($clang_format)
     {
+        my ($platform, $arch) = get_platform_arch();
+
+        my @filecandidates = ("clang-format-$version-$platform-$arch", "clang-format-$version", "clang-format");
+        unshift(@filecandidates, "clang-format-$version-$platform-$arch-static") if $platform eq "linux";
+        unshift(@filecandidates, map { $_ . ".exe" } @filecandidates) if $platform eq "win";
+
         my @dirs = split /:/, $ENV{PATH};
         unshift(@dirs, $opt_lo);
 
         foreach my $dir (@dirs)
         {
-            if (is_matching_clang_format_version("$dir/clang-format", $version))
-            {
-                $clang_format = "$dir/clang-format";
-                last;
+            foreach my $file (map { "$dir/" . $_ } @filecandidates) {
+                if (is_matching_clang_format_version($file, $version)) {
+                    $clang_format = $file;
+                    last;
+                }
             }
+            last if $clang_format;
         }
     }
-    else
-    {
-        $clang_format = $ENV{CLANG_FORMAT};
-    }
 
-    if ($^O eq "cygwin" && defined($clang_format))
+    if ($^O eq "cygwin" && $clang_format)
     {
         $clang_format = `cygpath -m '$clang_format'`;
         chomp $clang_format;
@@ -109,6 +108,21 @@ sub check_style($$)
     return $ret;
 }
 
+# platform & arch as used in the binaries provided
+sub get_platform_arch()
+{
+    my $os = $^O;
+    my $platform = "win"; # default to win so to not have to deal with msys/cygin/…
+    $platform = "mac" if $os eq "darwin";
+    $platform = "linux" if $os eq "linux";
+    my $arch = `uname -m`; # on windows could still be x86_64 even on arm64 machines
+    chomp $arch;
+    $arch =~ s/arm64/aarch64/;
+    $arch = "aarch64" if $os eq "win" && $ENV{"ProgramFiles(Arm)"}; # best guess
+
+    return ($platform, $arch);
+}
+
 # Private functions.
 
 # Is this binary the version we standardize on?
@@ -120,7 +134,7 @@ sub is_matching_clang_format_version($$)
         return 0;
     }
 
-    return `'$clang_format' -version` =~ /^clang-format version $version(-\d+)? \(tags/;
+    return `'$clang_format' -version` =~ /^clang-format version $version(-\d+)?( .*)?/;
 }
 
 1;
