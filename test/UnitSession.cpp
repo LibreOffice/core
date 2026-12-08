@@ -19,6 +19,7 @@
 #include <common/Util.hpp>
 #include <net/HttpRequest.hpp>
 #include <net/Socket.hpp>
+#include <wsd/COOLWSD.hpp>
 #include <wsd/UserMessages.hpp>
 
 #include <test/helpers.hpp>
@@ -29,10 +30,12 @@
 #include <Poco/DOM/Node.h>
 #include <Poco/DOM/NodeFilter.h>
 #include <Poco/DOM/NodeIterator.h>
+#include <Poco/File.h>
 #include <Poco/SAX/InputSource.h>
 #include <Poco/URI.h>
 
 #include <chrono>
+#include <fstream>
 #include <memory>
 #include <regex>
 #include <string>
@@ -72,6 +75,8 @@ class UnitSession : public UnitWSD
     TestResult testFilesOpenConnection();
     TestResult testFilesCloseConnection();
     TestResult testFileServer();
+    TestResult testPresetExtensionSandbox();
+    TestResult testBuiltinExtensionSandbox();
     TestResult testSlideShow();
     TestResult testSlideShowMultiDL();
     TestResult testGetMetrics();
@@ -311,6 +316,67 @@ UnitBase::TestResult UnitSession::testFileServer()
     {
         LOK_ASSERT_FAIL(exc.displayText());
     }
+    return TestResult::Ok;
+}
+
+UnitBase::TestResult UnitSession::testPresetExtensionSandbox() {
+    setTestname(__func__);
+    std::string const config = COOLWSD::ChildRoot + "tmp/sharedpresets/unit-session";
+    Poco::File(config + "/extensions/com.example.test").createDirectories();
+    std::ofstream(config + "/extensions/com.example.test/index.html") << "<p>test</p>";
+    auto const page = http::get(
+        helpers::getTestServerURI(),
+        "/browser/dist/preset/unit-session/extensions/com.example.test/index.html");
+    LOK_ASSERT_EQUAL(http::StatusCode::OK, page->statusCode());
+    LOK_ASSERT_EQUAL_STR(
+        "sandbox allow-scripts allow-forms allow-popups allow-modals allow-downloads",
+        page->get("Content-Security-Policy"));
+    // The browser that checks its stored copy of the page again gets the policy with the answer:
+    http::Request recheck(
+        "/browser/dist/preset/unit-session/extensions/com.example.test/index.html");
+    recheck.set("If-None-Match", page->get("ETag"));
+    auto const notModified
+        = http::Session::create(helpers::getTestServerURI())->syncRequest(recheck);
+    LOK_ASSERT_EQUAL(http::StatusCode::NotModified, notModified->statusCode());
+    LOK_ASSERT_EQUAL_STR(
+        "sandbox allow-scripts allow-forms allow-popups allow-modals allow-downloads",
+        notModified->get("Content-Security-Policy"));
+    // The page that a GAS add-on starts from, served from the build on the same route:
+    auto const wrapper = http::get(
+        helpers::getTestServerURI(),
+        "/browser/dist/preset/unit-session/extensions/gas-wrapper.html");
+    LOK_ASSERT_EQUAL(http::StatusCode::OK, wrapper->statusCode());
+    LOK_ASSERT_EQUAL_STR(
+        "sandbox allow-scripts allow-forms allow-popups allow-modals allow-downloads",
+        wrapper->get("Content-Security-Policy"));
+    Poco::File(config).remove(true);
+    return TestResult::Ok;
+}
+
+UnitBase::TestResult UnitSession::testBuiltinExtensionSandbox() {
+    setTestname(__func__);
+    // A debug build sends a 304 only with --forcecaching, and only for a URL with the version hash:
+    struct RestoreForceCaching {
+        bool const old = COOLWSD::ForceCaching;
+        ~RestoreForceCaching() { COOLWSD::ForceCaching = old; }
+    } restoreForceCaching;
+    COOLWSD::ForceCaching = true;
+    std::string const path
+        = "/browser/" + Util::getCoolVersionHash() + "/extensions/gas-wrapper.html";
+    auto const page = http::get(helpers::getTestServerURI(), path);
+    LOK_ASSERT_EQUAL(http::StatusCode::OK, page->statusCode());
+    LOK_ASSERT_EQUAL_STR(
+        "sandbox allow-scripts allow-forms allow-popups allow-modals allow-downloads",
+        page->get("Content-Security-Policy"));
+    // The browser that checks its stored copy of the page again gets the policy with the answer:
+    http::Request recheck(path);
+    recheck.set("If-None-Match", page->get("ETag"));
+    auto const notModified
+        = http::Session::create(helpers::getTestServerURI())->syncRequest(recheck);
+    LOK_ASSERT_EQUAL(http::StatusCode::NotModified, notModified->statusCode());
+    LOK_ASSERT_EQUAL_STR(
+        "sandbox allow-scripts allow-forms allow-popups allow-modals allow-downloads",
+        notModified->get("Content-Security-Policy"));
     return TestResult::Ok;
 }
 
@@ -633,6 +699,16 @@ void UnitSession::invokeWSDTest()
     result = testFileServer();
     if (result != TestResult::Ok)
     {
+        exitTest(result);
+    }
+
+    result = testPresetExtensionSandbox();
+    if (result != TestResult::Ok) {
+        exitTest(result);
+    }
+
+    result = testBuiltinExtensionSandbox();
+    if (result != TestResult::Ok) {
         exitTest(result);
     }
 

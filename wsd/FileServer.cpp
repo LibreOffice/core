@@ -119,6 +119,12 @@ constexpr std::string_view MetaViewPort =
 namespace
 {
 
+// The Content-Security-Policy of the files of extensions gives a page the sandbox of an extension
+// frame (extensionFrameSandbox in Control.Extension.ts), also when it is opened on its own or in a
+// frame of another site:
+constexpr char const extensionSandbox[]
+    = "sandbox allow-scripts allow-forms allow-popups allow-modals allow-downloads";
+
 void setRelayedBodyHeaders(http::Response& response)
 {
     response.set("Cache-Control", "no-cache");
@@ -741,6 +747,14 @@ bool FileServerRequestHandler::handleRequest(const HTTPRequest& request,
             // shared cache has to keep one copy per encoding.
             response.add("Vary", "Accept-Encoding");
 
+            // The files of extensions get the sandbox, also those of a WASM build under
+            // /browser/dist/wasm/:
+            bool const extensionFile = relPath.starts_with("/browser/dist/extensions/")
+                || relPath.starts_with("/browser/dist/wasm/extensions/");
+            if (extensionFile) {
+                response.set("Content-Security-Policy", extensionSandbox);
+            }
+
             auto it = request.find("If-None-Match");
             if (!noCache && it != request.end() && ifNoneMatch(it->second, etagString))
             {
@@ -751,6 +765,9 @@ bool FileServerRequestHandler::handleRequest(const HTTPRequest& request,
                 notModified.set("Cache-Control", "max-age=11059200");
                 notModified.set("ETag", etagString);
                 notModified.add("Vary", "Accept-Encoding");
+                if (extensionFile) {
+                    notModified.set("Content-Security-Policy", extensionSandbox);
+                }
                 socket->send(notModified);
                 return true;
             }
@@ -1131,6 +1148,7 @@ bool FileServerRequestHandler::serveBrowserPresetExtensionFile(
     if (!relPath.starts_with(urlPrefix)) {
         return false;
     }
+    response.set("Content-Security-Policy", extensionSandbox);
     auto const tail = relPath.substr(urlPrefix.size());
     auto const firstSlash = tail.find('/');
     if (firstSlash == std::string::npos) {
@@ -1159,6 +1177,7 @@ bool FileServerRequestHandler::serveBrowserPresetExtensionFile(
             hstsHeaders(notModified);
             notModified.set("Cache-Control", "no-cache");
             notModified.set("ETag", etag);
+            notModified.set("Content-Security-Policy", extensionSandbox);
             socket->send(notModified);
         } else {
             response.set("ETag", etag);
