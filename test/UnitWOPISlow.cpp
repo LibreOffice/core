@@ -758,12 +758,187 @@ public:
     }
 };
 
+/// A save whose upload is throttled after a failed upload reaches storage once a Save As
+/// succeeds. We modify and save, and the host fails the upload. We modify and save again, and the
+/// upload of that save waits for the throttle. A Save As then succeeds, and the saved document is
+/// uploaded right after it, with both edits in it, long before the throttle ends.
+/// Modify, Save, (upload fails), Modify, Save, (throttled), Save As -> Upload with both edits.
+class UnitWOPIThrottledSaveAfterSaveAs : public WopiTestServer
+{
+    STATE_ENUM(Phase, Load, WaitLoadStatus, WaitModifiedStatus, WaitFailedUpload,
+               WaitSecondModifiedStatus, WaitSecondSave, WaitSaveAs, WaitUpload, Done)
+    _phase;
+
+    static constexpr auto OriginalDocumentContent = "Original contents";
+    static constexpr auto FirstDocumentContent = "CCCCOriginal contents\n";
+    static constexpr auto SecondDocumentContent = "CCCCDDDDOriginal contents\n";
+
+    /// Set once the second save is asked for.
+    std::atomic<bool> _secondSaveRequested;
+    /// Set when the second save ends.
+    std::atomic<bool> _secondSaveEnded;
+
+    void typeText(const std::string& text)
+    {
+        std::shared_ptr<http::WebSocketSession> ws = getWebSocketAt(0);
+        helpers::sendText(ws, text, getTestname());
+    }
+
+public:
+    UnitWOPIThrottledSaveAfterSaveAs()
+        : WopiTestServer("UnitWOPIThrottledSaveAfterSaveAs", OriginalDocumentContent)
+        , _phase(Phase::Load)
+        , _secondSaveRequested(false)
+        , _secondSaveEnded(false)
+    {
+        setTimeout(1min);
+    }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        WopiTestServer::configure(config);
+
+        // The upload after a failure waits longer than the test runs.
+        config.setUInt("per_document.min_time_between_uploads_ms", 300000);
+    }
+
+    std::unique_ptr<http::Response>
+    assertPutFileRequest(const Poco::Net::HTTPRequest& /*request*/) override
+    {
+        TST_LOG("PutFile #" << getCountPutFile());
+
+        if (getCountPutFile() == 1)
+        {
+            LOK_ASSERT_EQUAL_STR(FirstDocumentContent, getUploadedDocument());
+
+            TST_LOG("Failing the first upload");
+            return std::make_unique<http::Response>(http::StatusCode::BadRequest);
+        }
+
+        LOK_ASSERT_EQUAL_MESSAGE("Expected the saved document to be the second upload",
+                                 std::size_t(2), getCountPutFile());
+        LOK_ASSERT_EQUAL_STR(SecondDocumentContent, getUploadedDocument());
+
+        LOK_ASSERT_MESSAGE("Expected the upload to follow the Save As",
+                           _phase == Phase::WaitSaveAs || _phase == Phase::WaitUpload);
+        TRANSITION_STATE(_phase, Phase::Done);
+        passTest("The throttled save was uploaded after the Save As");
+
+        return nullptr;
+    }
+
+    bool onFilterLOKitMessage(const std::shared_ptr<Message>& message) override
+    {
+        if (_secondSaveRequested && message->firstTokenMatches("unocommandresult:") &&
+            message->contains("\".uno:Save\""))
+        {
+            TST_LOG("The second save has ended");
+            _secondSaveRequested = false;
+            _secondSaveEnded = true;
+        }
+
+        return false;
+    }
+
+    bool onDocumentError(const std::string& message) override
+    {
+        TST_LOG("onDocumentError: [" << message << ']');
+        LOK_ASSERT_MESSAGE("Expected the upload to fail",
+                           message.starts_with("error: cmd=storage kind=savefailed"));
+        LOK_ASSERT_STATE(_phase, Phase::WaitFailedUpload);
+
+        TRANSITION_STATE(_phase, Phase::WaitSecondModifiedStatus);
+        typeText("DDDD");
+
+        return true;
+    }
+
+    bool onFilterSendWebSocketMessage(const std::string_view message, const WSOpCode /*code*/,
+                                      const bool /*flush*/, int& /*unitReturn*/) override
+    {
+        if (message.starts_with("saveas: url="))
+        {
+            TST_LOG("The Save As has succeeded: [" << message << ']');
+            if (_phase == Phase::WaitSaveAs)
+                TRANSITION_STATE(_phase, Phase::WaitUpload);
+        }
+
+        return false;
+    }
+
+    bool onDocumentLoaded(const std::string& message) override
+    {
+        TST_LOG("Doc (" << name(_phase) << "): [" << message << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitLoadStatus);
+
+        TRANSITION_STATE(_phase, Phase::WaitModifiedStatus);
+        typeText("CCCC");
+
+        return true;
+    }
+
+    bool onDocumentModified(const std::string& message) override
+    {
+        TST_LOG("Doc (" << name(_phase) << "): [" << message << ']');
+
+        if (_phase == Phase::WaitModifiedStatus)
+        {
+            TRANSITION_STATE(_phase, Phase::WaitFailedUpload);
+            WSD_CMD("save dontTerminateEdit=0 dontSaveIfUnmodified=0");
+        }
+        else if (_phase == Phase::WaitSecondModifiedStatus)
+        {
+            TRANSITION_STATE(_phase, Phase::WaitSecondSave);
+            _secondSaveRequested = true;
+            WSD_CMD("save dontTerminateEdit=0 dontSaveIfUnmodified=0");
+        }
+
+        return true;
+    }
+
+    void invokeWSDTest() override
+    {
+        switch (_phase)
+        {
+            case Phase::Load:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitLoadStatus);
+
+                TST_LOG("Load: initWebsocket.");
+                initWebsocket("/wopi/files/0?access_token=anything");
+
+                WSD_CMD("load url=" + getWopiSrc());
+                break;
+            }
+            case Phase::WaitSecondSave:
+            {
+                if (_secondSaveEnded)
+                {
+                    TST_LOG("The upload of the second save is throttled. Saving as a copy");
+                    TRANSITION_STATE(_phase, Phase::WaitSaveAs);
+                    WSD_CMD("saveas url=wopi:///path/to/copy.odt");
+                }
+                break;
+            }
+            case Phase::WaitLoadStatus:
+            case Phase::WaitModifiedStatus:
+            case Phase::WaitFailedUpload:
+            case Phase::WaitSecondModifiedStatus:
+            case Phase::WaitSaveAs:
+            case Phase::WaitUpload:
+            case Phase::Done:
+                break;
+        }
+    }
+};
+
 UnitBase** unit_create_wsd_multi(void)
 {
-    return new UnitBase* [6] { new UnitWOPISlow(), new UnitSuperfluousSaves(),
+    return new UnitBase* [7] { new UnitWOPISlow(), new UnitSuperfluousSaves(),
                                new UnitWOPISaveDuringUpload(),
                                new UnitWOPIForcedSaveDuringFailedUpload(),
-                               new UnitWOPISaveDuringRetryUpload(), nullptr };
+                               new UnitWOPISaveDuringRetryUpload(),
+                               new UnitWOPIThrottledSaveAfterSaveAs(), nullptr };
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
