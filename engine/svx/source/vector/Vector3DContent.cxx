@@ -71,6 +71,7 @@ ObjectContent::Scene3D sceneOf(const drawinglayer::geometry::ViewInformation3D& 
         = css::drawing::ProjectionMode_PERSPECTIVE == rLook.getProjectionMode();
     aScene.meShadeMode = rLook.getShadeMode();
     aScene.mbTwoSidedLighting = rLook.getTwoSidedLighting();
+    aScene.mfShadowSlant = rLook.getShadowSlant();
     aScene.maAmbientLight = rLighting.getAmbientLightColor();
     // the lights switched off are left out already
     for (const drawinglayer::attribute::Sdr3DLightAttribute& rLight : rLighting.getLightVector())
@@ -134,6 +135,8 @@ void writeScene(tools::JsonWriter& rWriter, const ObjectContent::Scene3D& rScene
     rWriter.put("shadeMode", static_cast<sal_Int32>(rScene.meShadeMode));
     if (rScene.mbTwoSidedLighting)
         rWriter.put("twoSidedLighting", true);
+    if (rScene.mfShadowSlant != 0.0)
+        rWriter.put("shadowSlant", rScene.mfShadowSlant);
     putColor(rWriter, "ambientLight", rScene.maAmbientLight);
     auto aLights = rWriter.startArray("lights");
     for (const ObjectContent::Scene3D::Light& rLight : rScene.maLights)

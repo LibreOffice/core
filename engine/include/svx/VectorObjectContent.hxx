@@ -587,6 +587,9 @@ struct ObjectContent
         bool mbPerspective = false;
         css::drawing::ShadeMode meShadeMode = css::drawing::ShadeMode_FLAT;
         bool mbTwoSidedLighting = false;
+        /// The slant of the plane a 3D shadow falls on, in radians: 0 for a plane that faces the
+        /// camera, growing as the plane tips back about the horizontal axis.
+        double mfShadowSlant = 0.0;
         basegfx::BColor maAmbientLight;
 
         /// One light that is switched on: its color, the direction it shines from in the space

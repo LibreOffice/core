@@ -100,8 +100,10 @@
 #include <svx/sdshcitm.hxx>
 #include <svx/sdsxyitm.hxx>
 #include <svx/sdshitm.hxx>
+#include <svx/svx3ditems.hxx>
 
 #include <basegfx/matrix/b3dhommatrix.hxx>
+#include <basegfx/numeric/ftools.hxx>
 #include <drawinglayer/primitive2d/Primitive2DContainer.hxx>
 
 #include <editeng/editview.hxx>
@@ -3727,6 +3729,28 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testSceneShadowKeepsItsBlur)
             "shadow"_ostr);
     CPPUNIT_ASSERT(oShadow);
     CPPUNIT_ASSERT_GREATER(0.0, oShadow->getDouble("blur").value_or(0.0));
+}
+
+CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testSceneSendsItsShadowSlant)
+{
+    // the client needs the slant of the plane to throw a 3D shadow on it as the engine does
+    loadFromURL(m_directories.getURLFromSrc(u"/sd/qa/unit/data/vector-3d-scene.fodp"));
+    E3dScene* pScene = DynCastE3dScene(page(1)->GetObj(0));
+    CPPUNIT_ASSERT(pScene);
+    pScene->SetMergedItem(makeSvx3DShadowSlantItem(30));
+
+    const tools::JsonPath aJson = getVectorPrimitives(u"testSceneSendsItsShadowSlant");
+    std::optional<tools::JsonPath> oScene;
+    const size_t nCount = aJson.getSize("/objects").value_or(0);
+    for (size_t nIndex = 0; nIndex < nCount && !oScene; ++nIndex)
+    {
+        auto oEntry = aJson.at(rtl::Concat2View("/objects/" + OString::number(sal_Int32(nIndex))));
+        if (oEntry && oEntry->has("scene3D"))
+            oScene = oEntry;
+    }
+    CPPUNIT_ASSERT(oScene);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(basegfx::deg2rad(30),
+                                 oScene->getDouble("scene3D/shadowSlant").value_or(0.0), 1e-9);
 }
 
 CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testUnchangedSceneComesByItsKeyInADelta)
