@@ -69,7 +69,8 @@ int main (int argc, char **argv)
 {
     for (int i = 1; i < argc; i++)
     {
-        uint32_t height, width, rowBytes;
+        uint32_t height, width;
+        std::size_t rowBytes;
         pixmaps.push_back(Png::loadPng(argv[i], height, width, rowBytes));
 //        std::cout << "Loaded: " << argv[i] << " " << width << "x" << height << "\n";
     }

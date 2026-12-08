@@ -285,7 +285,8 @@ void DeltaTests::testRleComplex()
 
     DeltaGenerator gen;
 
-    uint32_t height, width, rowBytes;
+    uint32_t height, width;
+    size_t rowBytes;
     const TileWireId textWid = 1;
     std::vector<char> text =
         Png::loadPng(TDOC "/delta-graphic.png", height, width, rowBytes);
@@ -354,13 +355,14 @@ void DeltaTests::testRleIdentical()
 
     DeltaGenerator gen;
 
-    uint32_t height, width, rowBytes;
+    uint32_t height, width;
+    size_t rowBytes;
     const TileWireId textWid = 1;
     std::vector<char> text =
         Png::loadPng(TDOC "/delta-graphic.png", height, width, rowBytes);
     LOK_ASSERT_EQUAL(uint32_t(256), height);
     LOK_ASSERT_EQUAL(uint32_t(256), width);
-    LOK_ASSERT_EQUAL(uint32_t(256 * 4), rowBytes);
+    LOK_ASSERT_EQUAL(size_t(256 * 4), rowBytes);
     LOK_ASSERT_EQUAL(size_t(256 * 256 * 4), text.size());
 
     DeltaGenerator::DeltaData data(
@@ -371,7 +373,7 @@ void DeltaTests::testRleIdentical()
         Png::loadPng(TDOC "/delta-graphic2.png", height, width, rowBytes);
     LOK_ASSERT_EQUAL(uint32_t(256), height);
     LOK_ASSERT_EQUAL(uint32_t(256), width);
-    LOK_ASSERT_EQUAL(uint32_t(256 * 4), rowBytes);
+    LOK_ASSERT_EQUAL(size_t(256 * 4), rowBytes);
     LOK_ASSERT_EQUAL(size_t(256 * 256 * 4), text2.size());
 
     DeltaGenerator::DeltaData data2(
@@ -410,13 +412,14 @@ void DeltaTests::testDeltaSequence()
 
     DeltaGenerator gen;
 
-    uint32_t height, width, rowBytes;
+    uint32_t height, width;
+    size_t rowBytes;
     const TileWireId textWid = 1;
     std::vector<char> text =
         Png::loadPng(TDOC "/delta-text.png", height, width, rowBytes);
     LOK_ASSERT_EQUAL(uint32_t(256), height);
     LOK_ASSERT_EQUAL(uint32_t(256), width);
-    LOK_ASSERT_EQUAL(uint32_t(256 * 4), rowBytes);
+    LOK_ASSERT_EQUAL(size_t(256 * 4), rowBytes);
     LOK_ASSERT_EQUAL(size_t(256 * 256 * 4), text.size());
 
     const TileWireId text2Wid = 2;
@@ -424,7 +427,7 @@ void DeltaTests::testDeltaSequence()
         Png::loadPng(TDOC "/delta-text2.png", height, width, rowBytes);
     LOK_ASSERT_EQUAL(uint32_t(256), height);
     LOK_ASSERT_EQUAL(uint32_t(256), width);
-    LOK_ASSERT_EQUAL(uint32_t(256 * 4), rowBytes);
+    LOK_ASSERT_EQUAL(size_t(256 * 4), rowBytes);
     LOK_ASSERT_EQUAL(size_t(256 * 256 * 4), text2.size());
 
     std::vector<char> delta;
@@ -536,13 +539,14 @@ void DeltaTests::testDeltaCopyOutOfBounds()
 
     DeltaGenerator gen;
 
-    uint32_t height, width, rowBytes;
+    uint32_t height, width;
+    size_t rowBytes;
     const TileWireId textWid = 1;
     std::vector<char> text =
         Png::loadPng(TDOC "/delta-graphic.png", height, width, rowBytes);
     LOK_ASSERT_EQUAL(uint32_t(256), height);
     LOK_ASSERT_EQUAL(uint32_t(256), width);
-    LOK_ASSERT_EQUAL(uint32_t(256 * 4), rowBytes);
+    LOK_ASSERT_EQUAL(size_t(256 * 4), rowBytes);
     LOK_ASSERT_EQUAL(size_t(256 * 256 * 4), text.size());
 
     const TileWireId text2Wid = 2;
@@ -550,7 +554,7 @@ void DeltaTests::testDeltaCopyOutOfBounds()
         Png::loadPng(TDOC "/delta-graphic2.png", height, width, rowBytes);
     LOK_ASSERT_EQUAL(uint32_t(256), height);
     LOK_ASSERT_EQUAL(uint32_t(256), width);
-    LOK_ASSERT_EQUAL(uint32_t(256 * 4), rowBytes);
+    LOK_ASSERT_EQUAL(size_t(256 * 4), rowBytes);
     LOK_ASSERT_EQUAL(size_t(256 * 256 * 4), text2.size());
 
     std::vector<char> delta;

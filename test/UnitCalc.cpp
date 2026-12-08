@@ -126,8 +126,8 @@ UnitBase::TestResult UnitCalc::testCalcEditRendering()
 
     png_uint_32 height = 256;
     png_uint_32 width = 256;
-    png_uint_32 rowBytes = 256 * 4;
-    LOK_ASSERT_EQUAL(img->size(), (size_t)rowBytes * height);
+    std::size_t rowBytes = 256 * 4;
+    LOK_ASSERT_EQUAL(img->size(), rowBytes * height);
 
     std::vector<png_bytep> rows;
     for (png_uint_32 i = 0; i < height; ++i)
@@ -140,7 +140,7 @@ UnitBase::TestResult UnitCalc::testCalcEditRendering()
 
     png_uint_32 heightExp = 0;
     png_uint_32 widthExp = 0;
-    png_uint_32 rowBytesExp = 0;
+    std::size_t rowBytesExp = 0;
     std::vector<png_bytep> rowsExp = Png::decodePNG(streamExp, heightExp, widthExp, rowBytesExp);
 
     LOK_ASSERT_EQUAL(heightExp, height);

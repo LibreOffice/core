@@ -281,7 +281,7 @@ void readTileData(png_structp png_ptr, png_bytep data, png_size_t length)
 }
 
 inline
-std::vector<png_bytep> decodePNG(std::stringstream& stream, png_uint_32& height, png_uint_32& width, png_uint_32& rowBytes)
+std::vector<png_bytep> decodePNG(std::stringstream& stream, png_uint_32& height, png_uint_32& width, std::size_t& rowBytes)
 {
     png_byte signature[0x08];
     stream.read(reinterpret_cast<char *>(signature), 0x08);
@@ -319,7 +319,7 @@ std::vector<png_bytep> decodePNG(std::stringstream& stream, png_uint_32& height,
     png_set_interlace_handling(ptrPNG);
     png_read_update_info(ptrPNG, ptrInfo);
 
-    rowBytes = NumUtil::narrowing<png_uint_32>(png_get_rowbytes(ptrPNG, ptrInfo));
+    rowBytes = png_get_rowbytes(ptrPNG, ptrInfo);
     assert(width == rowBytes / 4);
 
     const size_t dataSize = (rowBytes + sizeof(png_bytep)) * height / sizeof(png_bytep);
@@ -345,15 +345,15 @@ std::vector<png_bytep> decodePNG(std::stringstream& stream, png_uint_32& height,
 inline std::vector<char> loadPng(const char *relpath,
                                  uint32_t& height,
                                  uint32_t& width,
-                                 uint32_t& rowBytes)
+                                 std::size_t& rowBytes)
 {
     std::ifstream file(relpath);
     std::stringstream buffer;
     buffer << file.rdbuf();
     file.close();
-    png_uint_32 h, w, rb;
-    std::vector<png_bytep> rows = decodePNG(buffer, h, w, rb);
-    height = h; width = w; rowBytes = rb;
+    png_uint_32 h, w;
+    std::vector<png_bytep> rows = decodePNG(buffer, h, w, rowBytes);
+    height = h; width = w;
     std::vector<char> output;
     for (png_uint_32 y = 0; y < height; ++y)
         for (png_uint_32 i = 0; i < width * 4; ++i)
