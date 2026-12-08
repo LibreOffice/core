@@ -1100,7 +1100,15 @@ int forkit_main(int argc, char** argv)
         else if (std::strstr(cmd, "--clientport=") == cmd)
         {
             eq = std::strchr(cmd, '=');
-            ClientPortNumber = NumUtil::narrowing<int>(std::stoll(std::string(eq+1)));
+            std::size_t offset = 0;
+            const auto [port, state] = NumUtil::parseStrToInt32(eq + 1, offset);
+            if (state != NumUtil::StrToState::Complete)
+            {
+                std::cerr << "Invalid --clientport value [" << (eq + 1) << "].\n";
+                return EX_USAGE;
+            }
+
+            ClientPortNumber = port;
         }
         else if (std::strstr(cmd, "--masterport=") == cmd)
         {
