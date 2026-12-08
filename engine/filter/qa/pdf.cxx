@@ -101,6 +101,56 @@ CPPUNIT_TEST_FIXTURE(Test, testSignCertificateSubjectName)
     CPPUNIT_ASSERT_EQUAL(1, pPdfDocument->getSignatureCount());
 }
 
+CPPUNIT_TEST_FIXTURE(Test, testRemoteDocumentIsNotSigned)
+{
+    std::shared_ptr<vcl::pdf::PDFium> pPDFium = vcl::pdf::PDFiumLibrary::get();
+    if (!pPDFium)
+        return;
+
+    uno::Reference<xml::crypto::XSEInitializer> xSEInitializer
+        = xml::crypto::SEInitializer::create(m_xContext);
+    uno::Reference<xml::crypto::XXMLSecurityContext> xSecurityContext
+        = xSEInitializer->createSecurityContext(OUString());
+    uno::Reference<xml::crypto::XSecurityEnvironment> xSecurityEnvironment
+        = xSecurityContext->getSecurityEnvironment();
+    cpo::uno::Sequence<beans::PropertyValue> aFilterData{
+        comphelper::makePropertyValue(u"SignPDF"_ustr, true),
+        comphelper::makePropertyValue(
+            u"SignCertificateSubjectName"_ustr,
+            u"CN=Xmlsecurity RSA Test example Alice,O=Xmlsecurity RSA Test,ST=England,C=UK"_ustr),
+    };
+    if (!GetValidCertificate(xSecurityEnvironment->getPersonalCertificates(), xSecurityEnvironment,
+                             aFilterData))
+    {
+        return;
+    }
+
+    // Given a document loaded as a document from a remote server:
+    loadWithParams(createFileURL(u"commentsInMargin.odt"),
+                   { comphelper::makePropertyValue(u"RemoteDocument"_ustr, true) });
+
+    // When exporting it to PDF, and asking to sign with a certificate on this machine:
+    uno::Reference<css::lang::XMultiServiceFactory> xFactory = getMultiServiceFactory();
+    uno::Reference<document::XFilter> xFilter(
+        xFactory->createInstance(u"com.sun.star.document.PDFFilter"_ustr), uno::UNO_QUERY);
+    uno::Reference<document::XExporter> xExporter(xFilter, uno::UNO_QUERY);
+    xExporter->setSourceDocument(mxComponent);
+    SvMemoryStream aStream;
+    uno::Reference<io::XOutputStream> xOutputStream(new utl::OStreamWrapper(aStream));
+    cpo::uno::Sequence<beans::PropertyValue> aDescriptor{
+        comphelper::makePropertyValue(u"FilterName"_ustr, u"writer_pdf_Export"_ustr),
+        comphelper::makePropertyValue(u"FilterData"_ustr, aFilterData),
+        comphelper::makePropertyValue(u"OutputStream"_ustr, xOutputStream),
+    };
+    xFilter->filter(aDescriptor);
+
+    // Then the PDF has no signature. Without the fix, it had one:
+    std::unique_ptr<vcl::pdf::PDFiumDocument> pPdfDocument
+        = pPDFium->openDocument(aStream.GetData(), aStream.GetSize(), OString());
+    CPPUNIT_ASSERT(pPdfDocument);
+    CPPUNIT_ASSERT_EQUAL(0, pPdfDocument->getSignatureCount());
+}
+
 CPPUNIT_TEST_FIXTURE(Test, testPdfDecompositionSize)
 {
     std::shared_ptr<vcl::pdf::PDFium> pPDFium = vcl::pdf::PDFiumLibrary::get();

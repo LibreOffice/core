@@ -43,6 +43,7 @@
 #include <comphelper/compbase.hxx>
 #include <officecfg/Office/Common.hxx>
 #include <sfx2/kit/helper.hxx>
+#include <sfx2/objsh.hxx>
 
 #include "pdfexport.hxx"
 #include <strings.hrc>
@@ -754,12 +755,21 @@ bool PDFExport::Export( const OUString& rFile, const Sequence< PropertyValue >& 
                     oMathPrintScale = rProp;
             }
 
-            if (!aSignCertificate.is() && !aSignCertificateSubjectName.isEmpty())
+            // Signing uses the user's certificates, so we keep it to local documents for now.
+            const SfxObjectShell* pShell = SfxObjectShell::GetShellFromComponent(mxSrcDoc);
+            const bool bRemoteDocument = pShell && pShell->LinkUpdatesRefused();
+            if (bRemoteDocument && bSignPDF)
+            {
+                SAL_WARN("filter.pdf", "Signing refused: the document is from a remote server");
+                bSignPDF = false;
+            }
+
+            if (!bRemoteDocument && !aSignCertificate.is() && !aSignCertificateSubjectName.isEmpty())
             {
                 aSignCertificate = GetCertificateFromSubjectName(aSignCertificateSubjectName);
             }
 
-            if (!aSignCertificate.is())
+            if (!bRemoteDocument && !aSignCertificate.is())
             {
                 // Still no signing certificate configured, see if we got a ca/cert/key in PEM
                 // format:
