@@ -74,6 +74,21 @@ class AnimatedElementBitmap extends AnimatedElement {
 		return canvas.transferToImageBitmap();
 	}
 
+	// The layer holds the pixels of the slide only. The rectangle keeps one slide size around
+	// the slide, so a target that reaches out of the slide keeps its center. Each edge is moved
+	// into that area, so a target far outside the slide still gets a rectangle, of zero width
+	// or height.
+	private limitToSlideSurroundings(bounds: BoundingBoxType): BoundingBoxType {
+		if (!bounds) return bounds;
+		const clamp = (value: number, size: number) =>
+			Math.min(Math.max(value, -size), 2 * size);
+		const left = clamp(bounds.x, this.slideWidth);
+		const top = clamp(bounds.y, this.slideHeight);
+		const right = clamp(bounds.x + bounds.width, this.slideWidth);
+		const bottom = clamp(bounds.y + bounds.height, this.slideHeight);
+		return new DOMRect(left, top, right - left, bottom - top);
+	}
+
 	public updateAnimationInfo(animatedLayerInfo: AnimatedShapeInfo) {
 		if (!animatedLayerInfo) {
 			// create a dummy bounding box for not break animation engine
@@ -92,7 +107,9 @@ class AnimatedElementBitmap extends AnimatedElement {
 			);
 		}
 
-		this.setBaseBBox(this.animatedLayerInfo.bounds);
+		this.setBaseBBox(
+			this.limitToSlideSurroundings(this.animatedLayerInfo.bounds),
+		);
 		this.aBBoxInCanvas = convert(this.canvasScaleFactor, this.aBaseBBox);
 		this.aBaseElement = this.createBaseElement(this.aLayer, this.aBBoxInCanvas);
 

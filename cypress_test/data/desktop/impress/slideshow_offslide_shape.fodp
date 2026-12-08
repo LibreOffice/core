@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:presentation="urn:oasis:names:tc:opendocument:xmlns:presentation:1.0" xmlns:smil="urn:oasis:names:tc:opendocument:xmlns:smil-compatible:1.0" xmlns:anim="urn:oasis:names:tc:opendocument:xmlns:animation:1.0" xmlns:drawooo="http://openoffice.org/2010/draw" office:version="1.4" office:mimetype="application/vnd.oasis.opendocument.presentation">
+ <office:styles>
+  <style:style style:name="standard" style:family="graphic"/>
+ </office:styles>
+ <office:automatic-styles>
+  <style:page-layout style:name="PM1">
+   <style:page-layout-properties fo:margin-top="0cm" fo:margin-bottom="0cm" fo:margin-left="0cm" fo:margin-right="0cm" fo:page-width="33.867cm" fo:page-height="19.05cm" style:print-orientation="landscape"/>
+  </style:page-layout>
+  <style:style style:name="dp1" style:family="drawing-page">
+   <style:drawing-page-properties draw:fill="none"/>
+  </style:style>
+  <style:style style:name="gr1" style:family="graphic" style:parent-style-name="standard">
+   <style:graphic-properties draw:stroke="none" draw:fill="solid" draw:fill-color="#ff0000"/>
+  </style:style>
+  <style:style style:name="gr2" style:family="graphic" style:parent-style-name="standard">
+   <style:graphic-properties draw:stroke="solid" svg:stroke-color="#007cd7" draw:fill="solid" draw:fill-color="#ffffff"/>
+  </style:style>
+ </office:automatic-styles>
+ <office:master-styles>
+  <style:master-page style:name="Default" style:page-layout-name="PM1" draw:style-name="dp1"/>
+ </office:master-styles>
+ <office:body>
+  <office:presentation>
+   <draw:page draw:name="Slide1" draw:style-name="dp1" draw:master-page-name="Default">
+    <draw:g draw:name="Group" xml:id="id1" draw:id="id1">
+     <draw:rect draw:name="Red" draw:style-name="gr1" draw:layer="layout" svg:width="10cm" svg:height="5cm" svg:x="19cm" svg:y="5cm"/>
+     <draw:custom-shape draw:name="Oval 11" draw:style-name="gr2" draw:layer="layout" svg:width="2147483.646cm" svg:height="2147483.646cm" draw:transform="rotate (-3.14159265358979) translate (11.962cm 6.35cm)"><draw:enhanced-geometry draw:mirror-horizontal="false" draw:mirror-vertical="false" svg:viewBox="0 0 0 0" draw:glue-points="?f4 0 ?f5 ?f8 0 ?f7 ?f5 ?f9 ?f4 ?f10 ?f6 ?f9 ?f11 ?f7 ?f6 ?f8" draw:text-areas="?f5 ?f8 ?f6 ?f9" draw:type="ooxml-ellipse" draw:enhanced-path="M 0 ?f7 Z N" drawooo:enhanced-path="M 0 ?f7 G ?f0 ?f2 ?f12 ?f13 ?f0 ?f2 ?f14 ?f15 ?f0 ?f2 ?f16 ?f17 ?f0 ?f2 ?f18 ?f19 Z N"><draw:equation draw:name="f0" draw:formula="logwidth/2"/><draw:equation draw:name="f1" draw:formula="?f0 *cos(pi*(2700000)/10800000)"/><draw:equation draw:name="f2" draw:formula="logheight/2"/><draw:equation draw:name="f3" draw:formula="?f2 *sin(pi*(2700000)/10800000)"/><draw:equation draw:name="f4" draw:formula="logwidth/2"/><draw:equation draw:name="f5" draw:formula="?f4 +0-?f1 "/><draw:equation draw:name="f6" draw:formula="?f4 +?f1 -0"/><draw:equation draw:name="f7" draw:formula="logheight/2"/><draw:equation draw:name="f8" draw:formula="?f7 +0-?f3 "/><draw:equation draw:name="f9" draw:formula="?f7 +?f3 -0"/><draw:equation draw:name="f10" draw:formula="logheight"/><draw:equation draw:name="f11" draw:formula="logwidth"/><draw:equation draw:name="f12" draw:formula="(10800000)/60000.0"/><draw:equation draw:name="f13" draw:formula="(5400000)/60000.0"/><draw:equation draw:name="f14" draw:formula="(16200000)/60000.0"/><draw:equation draw:name="f15" draw:formula="(5400000)/60000.0"/><draw:equation draw:name="f16" draw:formula="(0)/60000.0"/><draw:equation draw:name="f17" draw:formula="(5400000)/60000.0"/><draw:equation draw:name="f18" draw:formula="(5400000)/60000.0"/><draw:equation draw:name="f19" draw:formula="(5400000)/60000.0"/></draw:enhanced-geometry></draw:custom-shape>
+    </draw:g>
+    <anim:par presentation:node-type="timing-root">
+     <anim:seq presentation:node-type="main-sequence">
+      <anim:par smil:begin="0s">
+       <anim:par smil:begin="0s">
+        <anim:par smil:begin="0s" smil:fill="hold" presentation:node-type="after-previous" presentation:preset-class="entrance" presentation:preset-id="ooo-entrance-appear">
+         <anim:set smil:begin="0s" smil:dur="0.001s" smil:fill="hold" smil:targetElement="id1" smil:attributeName="visibility" smil:to="visible"/>
+        </anim:par>
+       </anim:par>
+      </anim:par>
+     </anim:seq>
+    </anim:par>
+   </draw:page>
+  </office:presentation>
+ </office:body>
+</office:document>
