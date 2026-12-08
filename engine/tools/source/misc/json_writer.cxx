@@ -9,10 +9,13 @@
 
 #include <tools/json_writer.hxx>
 #include <comphelper/base64.hxx>
+#include <o3tl/safeint.hxx>
 #include <o3tl/string_view.hxx>
 #include <stdio.h>
+#include <algorithm>
 #include <cstddef>
 #include <cstring>
+#include <new>
 #include <rtl/math.hxx>
 
 namespace tools
@@ -237,7 +240,8 @@ void JsonWriter::put(std::string_view pPropName, const OUString& rPropVal)
 {
     // Values can be any UTF-8,
     // if the string only contains of 0x2028, it will be expanded 6 times (see writeEscapedSequence)
-    auto nWorstCasePropValLength = rPropVal.getLength() * 6 + 2;
+    const std::size_t nWorstCasePropValLength
+        = static_cast<std::size_t>(rPropVal.getLength()) * 6 + 2;
     ensureSpaceAndWriteNameColon(pPropName, nWorstCasePropValLength);
 
     writeEscapedOUString(rPropVal);
@@ -341,14 +345,19 @@ void JsonWriter::addCommaBeforeField()
     }
 }
 
-void JsonWriter::ensureSpace(int noMoreBytesRequired)
+void JsonWriter::ensureSpace(std::size_t noMoreBytesRequired)
 {
     assert(!mbClosed && "already extracted data");
-    int currentUsed = mPos - mpBuffer->buffer;
-    if (currentUsed + noMoreBytesRequired >= mSpaceAllocated)
+    const std::size_t currentUsed = mPos - mpBuffer->buffer;
+    if (noMoreBytesRequired >= o3tl::make_unsigned(mSpaceAllocated) - currentUsed)
     {
-        auto newSize = (currentUsed + noMoreBytesRequired) * 2;
+        if (noMoreBytesRequired >= SAL_MAX_INT32 - currentUsed)
+            throw std::bad_alloc();
+        const sal_Int32 newSize = static_cast<sal_Int32>(
+            std::min<std::size_t>((currentUsed + noMoreBytesRequired) * 2, SAL_MAX_INT32));
         rtl_String* pNewBuffer = rtl_string_alloc(newSize);
+        if (!pNewBuffer)
+            throw std::bad_alloc();
         memcpy(pNewBuffer->buffer, mpBuffer->buffer, currentUsed);
         rtl_string_release(mpBuffer);
         mpBuffer = pNewBuffer;
@@ -359,7 +368,7 @@ void JsonWriter::ensureSpace(int noMoreBytesRequired)
     }
 }
 
-void JsonWriter::ensureSpaceAndWriteNameColon(std::string_view name, int valSize)
+void JsonWriter::ensureSpaceAndWriteNameColon(std::string_view name, std::size_t valSize)
 {
     // a control character in the name is escaped as \u00XX, six times its length
     ensureSpace(name.size() * 6 + valSize + 6);
