@@ -3150,14 +3150,14 @@ bool ClientSession::_handleInput(const char *buffer, std::size_t length)
 
         if (tokens.equals(0, "slideshowfollow"))
         {
-            std::string message = tokens.substrFromToken(0);
+            std::string msg = tokens.substrFromToken(0);
             if(tokens.equals(1, "newfollowmepresentation"))
             {
                 docBroker->setIsFollowmeSlideShowOn(true);
                 // The session that starts the slideshow presents, so the others learn its view
                 // from the server.
                 docBroker->setLeaderViewId(getKitViewId());
-                message = "slideshowfollow newfollowmepresentation " + leaderViewIdJSON(docBroker);
+                msg = "slideshowfollow newfollowmepresentation " + leaderViewIdJSON(docBroker);
             }
             else if(tokens.equals(1, "endpresentation"))
             {
@@ -3177,7 +3177,7 @@ bool ClientSession::_handleInput(const char *buffer, std::size_t length)
                 docBroker->setLeaderSlide(slideNumber);
                 docBroker->setLeaderEffect(0);
             }
-            docBroker->broadcastMessageToOthers(message, client_from_this());
+            docBroker->broadcastMessageToOthers(msg, client_from_this());
             return true;
         }
 
