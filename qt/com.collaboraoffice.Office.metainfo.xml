@@ -41,6 +41,22 @@
   </kudos>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="26.04.6.4-1" date="2026-12-08">
+      <description>
+        <p>New features and fixes in this release:</p>
+        <ul>
+          <li>New direct support for cloud document accounts: sign in to your document server in a dedicated account window, open cloud documents in the app's local offline editor, upload them with Save and keep a local copy with Save As, and pick up the templates your server offers</li>
+          <li>New seamless offline/online collaboration: if you are editing a cloud document and another user opens it, a box pops up, offering to enter real-time collaboration with a seamless switch (and an automatic background sync of your document)</li>
+          <li>Version history: the app keeps a snapshot of a document each time you save, with a dialog to browse and restore earlier versions and settings to control how many are kept</li>
+          <li>Safer against crashes: new documents start as drafts, and drafts and the documents that were open come back when the app starts again</li>
+          <li>Impress: insert background videos for slides from a new dialog on the Design tab, use slide sections you can reorder by dragging, 3D extrusion controls in the Fontwork sidebar, and presenting now keeps the screensaver disabled</li>
+          <li>Templates: mark a template as a favorite, and your own templates preview their first page on the file backstage</li>
+          <li>Document tabs: a thumbnail when hovering over a tab, showing the full path in the tooltip, the Start page in a tab of its own, and support for right-to-left layouts</li>
+          <li>A Writer introduction document in File &gt; New, Show Formulas in the Calc View menu, and Lithuanian and Norwegian Nynorsk added to the shipped languages</li>
+          <li>All fixes and improvements from the shared codebase with Collabora Online 26.04.6, including many document compatibility fixes for DOCX, XLSX and PPTX files</li>
+        </ul>
+      </description>
+    </release>
     <release version="26.04.5.3-1" date="2026-11-06">
       <description>
         <p>New features and fixes in this release:</p>
