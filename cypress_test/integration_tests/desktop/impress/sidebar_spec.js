@@ -48,6 +48,43 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Sidebar Tests', function()
 			.should('have.attr', 'text-decoration', 'underline');
 	});
 
+	it('A slider in the sidebar stays the one dragged while the core answers its values', function() {
+		var win = this.win;
+		var slider;
+		impressHelper.selectTextShapeInTheCenter();
+		cy.cGet('.ui-expander-label').contains('Shadow')
+			.scrollIntoView().should('be.visible').click();
+		cy.cGet('#SHOW_SHADOW-input').check();
+		cy.cGet('#transparency_slider').should('be.visible');
+		helper.processToIdle(win);
+
+		// the thumb is pressed and moved; the core takes the value and answers with it
+		cy.cGet('#transparency_slider').then(function(found) {
+			slider = found[0];
+			slider.dispatchEvent(new win.PointerEvent('pointerdown', { bubbles: true }));
+			slider.value = '30';
+			slider.dispatchEvent(new win.Event('input', { bubbles: true }));
+		});
+		cy.then(function() {
+			return helper.processToIdle(win);
+		});
+		cy.then(function() {
+			expect(win.document.getElementById('transparency_slider'), 'the slider dragged')
+				.to.equal(slider);
+			expect(slider.value).to.equal('30');
+		});
+
+		// let go, the value goes to the core, and its answers update the slider again
+		cy.then(function() {
+			win.dispatchEvent(new win.PointerEvent('pointerup', { bubbles: true }));
+			slider.value = '40';
+			slider.dispatchEvent(new win.Event('change', { bubbles: true }));
+		});
+		cy.cGet('#FIELD_TRANSPARENCY').should(function(field) {
+			expect(field.find('input').val()).to.contain('40');
+		});
+	});
+
 	it('Sidebar menubutton visual test', function() {
 		cy.cGet('#fillstyle select').select('Color');
 		cy.cGet('#fillattr').should('be.visible');

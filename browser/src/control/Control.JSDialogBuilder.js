@@ -2434,6 +2434,11 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 		if (control.querySelector('.ui-treeview-inline-edit'))
 			return;
 
+		// A slider whose thumb is held stays as it is, so the drag goes on; the value it is let
+		// go at goes to the core with the release, and the core answers that one.
+		if (control.matches('[data-thumb-held]') || control.querySelector('[data-thumb-held]'))
+			return;
+
 		// Restore expander depth so heading levels are correct when
 		// rebuilding a nested expander on-demand (see _expanderHandler).
 		var savedExpanderDepth = this._expanderDepth;

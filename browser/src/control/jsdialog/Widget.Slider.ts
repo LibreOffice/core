@@ -52,6 +52,19 @@ JSDialog.slider = function (
 
 	if (data.enabled === false) slider.disabled = true;
 
+	// The slider is marked while its thumb is held, from the press until the release anywhere
+	// on the page, so an update from the core leaves the element the drag runs on in place.
+	slider.addEventListener('pointerdown', () => {
+		slider.dataset.thumbHeld = '';
+		const release = () => {
+			delete slider.dataset.thumbHeld;
+			window.removeEventListener('pointerup', release, true);
+			window.removeEventListener('pointercancel', release, true);
+		};
+		window.addEventListener('pointerup', release, true);
+		window.addEventListener('pointercancel', release, true);
+	});
+
 	// The change event comes once the thumb is released, so the core gets the
 	// value that the user settled on.
 	slider.addEventListener('change', () => {
