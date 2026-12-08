@@ -932,13 +932,169 @@ public:
     }
 };
 
+/// A forced save made while an upload connects still overwrites storage when the upload cannot
+/// connect. We modify and save, and the name lookup of the host takes its time. Meanwhile, we
+/// modify again and ask for a forced upload. The name lookup then fails, so the upload never
+/// reaches the host, and the retry carries both edits and is forced.
+/// Modify, Save, (slow connection), Modify, Force upload, (connection fails) -> Forced retry.
+class UnitWOPIForcedSaveDuringFailedConnect : public WopiTestServer
+{
+    STATE_ENUM(Phase, Load, WaitLoadStatus, WaitModifiedStatus, WaitConnect,
+               WaitSecondModifiedStatus, WaitRetry, Done)
+    _phase;
+
+    static constexpr auto OriginalDocumentContent = "Original contents";
+    static constexpr auto SecondDocumentContent = "CCCCDDDDOriginal contents\n";
+
+    /// Set when the next name lookup is held back and then fails.
+    std::atomic<bool> _holdNextLookup;
+    /// The upload is connecting, with its name lookup held back.
+    std::atomic<bool> _connectStarted;
+    /// Set once the forced upload is asked for.
+    std::atomic<bool> _forcedUploadRequested;
+    /// Set when the save made for the forced upload ends.
+    std::atomic<bool> _forcedSaveEnded;
+
+    void typeText(const std::string& text)
+    {
+        std::shared_ptr<http::WebSocketSession> ws = getWebSocketAt(0);
+        helpers::sendText(ws, text, getTestname());
+    }
+
+public:
+    UnitWOPIForcedSaveDuringFailedConnect()
+        : WopiTestServer("UnitWOPIForcedSaveDuringFailedConnect", OriginalDocumentContent)
+        , _phase(Phase::Load)
+        , _holdNextLookup(false)
+        , _connectStarted(false)
+        , _forcedUploadRequested(false)
+        , _forcedSaveEnded(false)
+    {
+        setTimeout(2min);
+    }
+
+    void filterResolveDNS(std::string& query) override
+    {
+        if (!_holdNextLookup.exchange(false))
+            return;
+
+        // Resolve slowly, as a busy name server would: the second edit and the forced save both
+        // happen while the upload connects.
+        _connectStarted = true;
+        LOK_ASSERT_MESSAGE("Expected the forced save to end",
+                           helpers::waitForFlag(_forcedSaveEnded, 60s));
+        TST_LOG_SAFE("Failing the name lookup now that the forced save has ended");
+
+        // The .invalid domain never resolves.
+        query = "something.invalid";
+    }
+
+    std::unique_ptr<http::Response>
+    assertPutFileRequest(const Poco::Net::HTTPRequest& request) override
+    {
+        TST_LOG("PutFile #" << getCountPutFile());
+
+        LOK_ASSERT_EQUAL_MESSAGE("Expected the retry to be the first upload to arrive",
+                                 std::size_t(1), getCountPutFile());
+        LOK_ASSERT_EQUAL_STR(SecondDocumentContent, getUploadedDocument());
+
+        // A forced upload carries no timestamp, so the host takes it whatever it holds.
+        const std::string wopiTimestamp = request.get("X-COOL-WOPI-Timestamp", std::string());
+        LOK_ASSERT_MESSAGE("Expected the retry to be forced", wopiTimestamp.empty());
+
+        LOK_ASSERT_STATE(_phase, Phase::WaitRetry);
+        TRANSITION_STATE(_phase, Phase::Done);
+        passTest("The retry after the failed connection is forced");
+
+        return nullptr;
+    }
+
+    bool onFilterLOKitMessage(const std::shared_ptr<Message>& message) override
+    {
+        if (_forcedUploadRequested && message->firstTokenMatches("unocommandresult:") &&
+            message->contains("\".uno:Save\""))
+        {
+            TST_LOG("The save made for the forced upload has ended");
+            _forcedSaveEnded = true;
+        }
+
+        return false;
+    }
+
+    bool onDocumentLoaded(const std::string& message) override
+    {
+        TST_LOG("Doc (" << name(_phase) << "): [" << message << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitLoadStatus);
+
+        TRANSITION_STATE(_phase, Phase::WaitModifiedStatus);
+        typeText("CCCC");
+
+        return true;
+    }
+
+    bool onDocumentModified(const std::string& message) override
+    {
+        TST_LOG("Doc (" << name(_phase) << "): [" << message << ']');
+
+        if (_phase == Phase::WaitModifiedStatus)
+        {
+            TRANSITION_STATE(_phase, Phase::WaitConnect);
+            _holdNextLookup = true;
+            WSD_CMD("save dontTerminateEdit=0 dontSaveIfUnmodified=0");
+        }
+        else if (_phase == Phase::WaitSecondModifiedStatus)
+        {
+            TRANSITION_STATE(_phase, Phase::WaitRetry);
+            TST_LOG("Asking for a forced upload while the first upload connects");
+            _forcedUploadRequested = true;
+            WSD_CMD("savetostorage force=1");
+        }
+
+        return true;
+    }
+
+    void invokeWSDTest() override
+    {
+        switch (_phase)
+        {
+            case Phase::Load:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitLoadStatus);
+
+                TST_LOG("Load: initWebsocket.");
+                initWebsocket("/wopi/files/0?access_token=anything");
+
+                WSD_CMD("load url=" + getWopiSrc());
+                break;
+            }
+            case Phase::WaitConnect:
+            {
+                if (_connectStarted)
+                {
+                    TST_LOG("The first upload connects. Modifying the document again");
+                    TRANSITION_STATE(_phase, Phase::WaitSecondModifiedStatus);
+                    typeText("DDDD");
+                }
+                break;
+            }
+            case Phase::WaitLoadStatus:
+            case Phase::WaitModifiedStatus:
+            case Phase::WaitSecondModifiedStatus:
+            case Phase::WaitRetry:
+            case Phase::Done:
+                break;
+        }
+    }
+};
+
 UnitBase** unit_create_wsd_multi(void)
 {
-    return new UnitBase* [7] { new UnitWOPISlow(), new UnitSuperfluousSaves(),
+    return new UnitBase* [8] { new UnitWOPISlow(), new UnitSuperfluousSaves(),
                                new UnitWOPISaveDuringUpload(),
                                new UnitWOPIForcedSaveDuringFailedUpload(),
                                new UnitWOPISaveDuringRetryUpload(),
-                               new UnitWOPIThrottledSaveAfterSaveAs(), nullptr };
+                               new UnitWOPIThrottledSaveAfterSaveAs(),
+                               new UnitWOPIForcedSaveDuringFailedConnect(), nullptr };
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

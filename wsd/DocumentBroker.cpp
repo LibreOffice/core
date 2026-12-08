@@ -4734,7 +4734,10 @@ void DocumentBroker::cleanUpAfterFailedUpload()
     removeFailedSaveAsThumbnails();
 
     // A file saved during the upload goes up with the retry of the upload, or, after a conflict,
-    // with the user's answer to it.
+    // with the user's answer to it. The retry keeps the force of the upload that waited.
+    if (_uploadWaitingForced)
+        _currentStorageAttrs.setForced(true);
+
     clearWaitingUpload();
 }
 
@@ -4745,11 +4748,6 @@ void DocumentBroker::handleUploadToStorageFailed(const StorageBase::UploadResult
     assert(uploadResult.getResult() != StorageBase::UploadResult::Result::OK &&
            "Expected upload failure");
     assert(_uploadRequest && "Expected to have a valid UploadRequest instance");
-
-    // A forced upload that waited for this one goes up with the retry. The attributes of this
-    // upload pass on to the retry, so they carry that force.
-    if (_uploadWaitingForced)
-        _lastStorageAttrs.setForced(true);
 
     cleanUpAfterFailedUpload();
 
