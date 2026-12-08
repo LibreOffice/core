@@ -304,10 +304,10 @@ sub copy_one_file
         $copyreturn = mkdir($dest, $mode);
     }
     else {
-        $copyreturn = copy($source, $dest);
         # tdf#174182 preserve mtime (use it for atime as well) so that e.g. pyc files don't get
         # invalidated – using the extra utime call is faster than forking a system("cp -p", ...)
         my $mtime = (stat _)[9];
+        $copyreturn = copy($source, $dest);
         utime($mtime,$mtime,$dest);
     }
 
@@ -329,9 +329,8 @@ sub copy_one_file
     }
 
     # taking care of file attributes
-    if ($installer::globals::iswin) {
-        my $mode = -x _ ? 0775 : 0664;
-        return $returnvalue unless -f $dest;
+    if ($installer::globals::iswin && -f $dest) {
+        my $mode = -x $source ? 0775 : 0664;
         my $mode_str = sprintf("%o", $mode);
         my $chmodreturn = chmod($mode, $dest);
         if ($chmodreturn)
