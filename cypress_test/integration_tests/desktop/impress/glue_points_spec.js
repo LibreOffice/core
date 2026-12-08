@@ -227,16 +227,16 @@ describe(['tagdesktop'], 'Glue points of a shape on a vector slide', function() 
 		});
 		helper.waitForMapState('showgluepoints', 'true');
 
-		// A press on the object adds nothing more, and hides the points again.
+		// A press on the object adds nothing more, and the points stay shown, as only the button
+		// switches them.
 		clickOnTheObject(win, 0.75, 0.75);
 		cy.then(function() {
 			return helper.waitForTimers(win, 'selectionClick');
 		});
-		helper.waitForMapState('showgluepoints', 'false');
+		helper.waitForMapState('showgluepoints', 'true');
 		cy.wrap(null).should(function() {
 			expect(gluePoints(win), 'points after the press').to.have.length(1);
 		});
-		showGluePoints(win);
 
 		// The menu stays open, so the ways are chosen one after the other in it, and its marks
 		// follow the point. Left, then Right beside it makes the pair that faces each other.
@@ -368,23 +368,31 @@ describe(['tagdesktop'], 'Glue points of a shape on a vector slide', function() 
 		});
 	});
 
-	it('Once the button switches the points on, every object selected shows them until it switches them off.', function() {
+	it('Once the button switches the points on, every object selected shows them until nothing is selected.', function() {
 		var win = this.win;
 		selectByTab(win, 1);
 		showGluePoints(win);
 
-		// Escape leaves the rectangle, and the ellipse selected after it shows its points too.
-		selectByTab(win, 2);
-		helper.waitForMapState('showgluepoints', 'true');
+		// Tab goes on from the rectangle to the ellipse, which shows its points too.
+		var rectangle;
+		cy.then(function() {
+			rectangle = selectedObject(win);
+		});
+		cy.realPress('Tab');
+		cy.then(function() {
+			return helper.processToIdle(win);
+		});
 		cy.wrap(null).should(function() {
+			expect(selectedObject(win), 'the ellipse selected').to.not.equal(rectangle);
 			expect(selectionSection(win).tiePointsAreShown(), 'points of the ellipse shown')
 				.to.equal(true);
 		});
+		helper.waitForMapState('showgluepoints', 'true');
 
-		// The button switches them off, and the rectangle selected again shows none.
-		clickGluePointsButton(win);
-		helper.waitForMapState('showgluepoints', 'false');
+		// Escape leaves the selection empty, which switches them off, and the rectangle selected
+		// again shows none.
 		selectByTab(win, 1);
+		helper.waitForMapState('showgluepoints', 'false');
 		cy.wrap(null).should(function() {
 			expect(selectionSection(win).tiePointsAreShown(), 'points of the rectangle shown')
 				.to.equal(false);

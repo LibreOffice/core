@@ -288,20 +288,17 @@ abstract class SelectionSection extends CanvasSectionObject {
 	private static readonly tableKind: number = 35;
 
 	/*
-		What a plain click on the one selected object switches to: the next of the modes that
-		object has, in turn, coming back round to the object itself after the last one.
-		- A curve or a polygon: the object, its points, its glue points. Only a click on its line
-		  switches, so a click in its fill stays a click on the object.
-		- A picture: the object, its crop marks, its glue points.
-		- Any other object: the object and its glue points. A click on its text switches nothing,
-		  so it still edits the text; a click beside the text, where the pointer is no text
-		  pointer, switches.
-		The glue points are switched on and off for all objects at once, so an object selected
-		while they are on starts in its glue points.
-		A connector, a table, a group, a selection of more than one object and an object whose
-		text is being edited switch nothing. Outside a presentation or a drawing there are no glue
-		points, so the turn leaves them out and any other object switches nothing. Nothing where
-		the click switches nothing, and then it goes on as a click on the object.
+		What a plain click on the one selected object switches to: the mode that object has, on
+		and off again.
+		- A curve or a polygon: its points. Only a click on its line switches, so a click in its
+		  fill stays a click on the object.
+		- A picture: its crop marks.
+		The glue points are not among the modes: only the glue points button switches them, on
+		and off for all objects at once, and the points of the path or the crop marks take their
+		place while they are shown.
+		A connector, a table, a group, a selection of more than one object, an object whose text
+		is being edited and any other object switch nothing. Nothing where the click switches
+		nothing, and then it goes on as a click on the object.
 	*/
 	private switchByAClickAt(at: cool.SimplePoint): (() => void) | null {
 		const selected = this.selectedObjects();
@@ -318,40 +315,20 @@ abstract class SelectionSection extends CanvasSectionObject {
 		)
 			return null;
 
-		const place = new cool.Point(at.x, at.y);
-		const reach = HandleGroup.lineReach();
-		const withTiePoints = SelectionSection.tiePointsBelongHere();
-
 		if (this.editor) {
-			if (this.editor.polygonAt(place, reach) === null) return null;
-			if (this.pathPointsAreShown())
-				return withTiePoints ?
-						() => this.switchTheTiePoints()
-					:	() => this.switchThePathPoints();
-			if (this.tiePointsAreShown()) return () => this.switchTheTiePoints();
+			const place = new cool.Point(at.x, at.y);
+			if (this.editor.polygonAt(place, HandleGroup.lineReach()) === null)
+				return null;
 			return () => this.switchThePathPoints();
 		}
 
 		if (
 			CropHandles.thePictureOf(this) !== undefined &&
 			GraphicSelection.takesTheCropSwitch()
-		) {
-			if (GraphicSelection.cropping)
-				return withTiePoints ?
-						() => this.switchTheTiePoints()
-					:	() => GraphicSelection.toggleCropping();
-			if (this.tiePointsAreShown()) return () => this.switchTheTiePoints();
+		)
 			return () => GraphicSelection.toggleCropping();
-		}
 
-		if (!withTiePoints) return null;
-
-		// the hit test says where text lies, as the pointer does: 'text' there, or 'pointer' over a
-		// link
-		const pointer = RenderGeometrySection.pointerAt(at.x, at.y);
-		if (pointer === 'text' || pointer === 'pointer') return null;
-
-		return () => this.switchTheTiePoints();
+		return null;
 	}
 
 	/// Draws the handles again after points were shown or hidden, and tells the toolbars.
@@ -360,6 +337,13 @@ abstract class SelectionSection extends CanvasSectionObject {
 		this.travel.leave();
 		this.refresh();
 		this.containerObject.requestReDraw();
+		SelectionSection.tellThePoints();
+	}
+
+	/// Switches the points to tie a connector to off for all objects, as an empty selection does.
+	public static switchOffTheTiePoints(): void {
+		if (!SelectionSection.tiePoints.areSwitchedOn()) return;
+		SelectionSection.tiePoints.showFor(null);
 		SelectionSection.tellThePoints();
 	}
 

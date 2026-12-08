@@ -379,7 +379,16 @@ describe(['tagdesktop'], 'Points of a polygon on a vector slide', function() {
 		});
 	}
 
-	it('A click on the line of a polygon switches its points, then its glue points, then neither.', function() {
+	// The state is sent only when it changes, so it is not set while the glue points were never
+	// shown.
+	function noGluePointsShown(win) {
+		cy.wrap(null).should(function() {
+			expect(win.app.map['stateChangeHandler'].getItemValue('showgluepoints'), 'glue points')
+				.to.not.equal('true');
+		});
+	}
+
+	it('A click on the line of a polygon switches its points on and off, never its glue points.', function() {
 		var win = this.win;
 		selectByTab(win, 2);
 		cy.wrap(null).should(function() {
@@ -401,11 +410,7 @@ describe(['tagdesktop'], 'Points of a polygon on a vector slide', function() {
 
 		clickTheEdge();
 		helper.waitForMapState('editpathpoints', 'false');
-		helper.waitForMapState('showgluepoints', 'true');
-
-		clickTheEdge();
-		helper.waitForMapState('editpathpoints', 'false');
-		helper.waitForMapState('showgluepoints', 'false');
+		noGluePointsShown(win);
 
 		// a click in the fill switches nothing
 		cy.then(function() {
@@ -414,19 +419,35 @@ describe(['tagdesktop'], 'Points of a polygon on a vector slide', function() {
 		});
 		waitForTheClick(win);
 		helper.waitForMapState('editpathpoints', 'false');
-		helper.waitForMapState('showgluepoints', 'false');
+		noGluePointsShown(win);
 	});
 
-	it('A click on a rectangle switches its glue points, the four it falls back on shown grey.', function() {
+	it('A click on a rectangle shows no glue points; the button shows them, the four it falls back on grey.', function() {
 		var win = this.win;
 		selectByTab(win, 1);
 
-		cy.then(function() {
-			var box = win.app.sectionContainer.getSectionWithName(
-				win.app.CSections.RenderGeometry.name).constructor.boxOf(selectedObject(win));
-			clickAt(win, (box.minX + box.maxX) / 2, (box.minY + box.maxY) / 2);
+		var clickTheMiddle = function() {
+			cy.then(function() {
+				var box = win.app.sectionContainer.getSectionWithName(
+					win.app.CSections.RenderGeometry.name).constructor.boxOf(selectedObject(win));
+				clickAt(win, (box.minX + box.maxX) / 2, (box.minY + box.maxY) / 2);
+			});
+			waitForTheClick(win);
+		};
+		var clickTheButton = function() {
+			desktopHelper.selectNotebookbarTab('Shape');
+			cy.cGet('#Shape-container #shape-gluepoints-button:visible').click();
+			cy.then(function() {
+				return helper.processToIdle(win);
+			});
+		};
+
+		clickTheMiddle();
+		cy.wrap(null).should(function() {
+			expect(selectionSection(win).tiePointsAreShown(), 'glue points shown').to.equal(false);
 		});
-		waitForTheClick(win);
+
+		clickTheButton();
 		helper.waitForMapState('showgluepoints', 'true');
 		cy.wrap(null).should(function() {
 			var fallbacks = selectionSection(win).handles().filter(function(handle) {
@@ -438,12 +459,10 @@ describe(['tagdesktop'], 'Points of a polygon on a vector slide', function() {
 			});
 		});
 
-		cy.then(function() {
-			var box = win.app.sectionContainer.getSectionWithName(
-				win.app.CSections.RenderGeometry.name).constructor.boxOf(selectedObject(win));
-			clickAt(win, (box.minX + box.maxX) / 2, (box.minY + box.maxY) / 2);
-		});
-		waitForTheClick(win);
+		// a click leaves them on, the button switches them off
+		clickTheMiddle();
+		helper.waitForMapState('showgluepoints', 'true');
+		clickTheButton();
 		helper.waitForMapState('showgluepoints', 'false');
 	});
 

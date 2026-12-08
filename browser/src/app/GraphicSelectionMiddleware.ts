@@ -1216,6 +1216,9 @@ class GraphicSelection {
 			SelectionSection.hideThePathPoints();
 		}
 
+		// the glue points stay switched on from one selection to the next, until nothing is selected
+		if (!objectIds.length) SelectionSection.switchOffTheTiePoints();
+
 		if (wanted === null) return;
 
 		if (!this.selectionSection) {

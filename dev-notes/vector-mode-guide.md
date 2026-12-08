@@ -92,7 +92,7 @@ slide can still be scrolled to.
 | Mouse | What it does |
 |---|---|
 | Click an object | Selects it alone. Inside a group you have not entered, the click selects the group. |
-| Click the selected object | Switches it to its next mode, and back round to the object: points and glue points for a curve or a polygon, crop marks and glue points for a picture, glue points for other objects. See "Editing points" for where the click must land. |
+| Click the selected object | Switches the points of a curve or a polygon, or the crop marks of a picture, on and off. Other objects switch nothing. Glue points are switched only by the Glue Points button. See "Editing points" for where the click must land. |
 | Click empty space | Selects nothing. Inside a group it leaves the group (see section 3). |
 | Shift + click or Ctrl + click | Adds the object to the selection, or takes it out when it is selected. Only objects of the same level go together; an object of another level replaces the selection. |
 | Alt + click | Goes through all objects under the mouse, one per click, from the front to the back. A group comes before the objects it holds, so the clicks go into groups. |
@@ -432,15 +432,18 @@ a curve can move a little when the answer comes.
 | Convert to Polygon | Shown for a shape that is not a path. Turns it into a path whose points can be edited: curved edges stay curves, straight ones become lines. Its arrow opens To Only Curves, To Areas and To Only Lines. |
 | Glue Points | Shows the glue points of the selected object in place of its own handles - the eight, the turn handle, the yellow ones and those of its motion paths - and hides them again. The four at the middles of the sides show grey: they cannot be moved, and Ctrl+Tab passes them by. Its arrow opens Show and Add New. |
 
-A click on the selected object, where the click is no drag, switches the same modes in turn and
-comes back round to the object itself. The object itself shows its own handles: the eight, the
-turn handle, the yellow ones and those of its motion paths; every other mode hides all of them.
+A click on the selected object, where the click is no drag, switches its one mode on, and off
+again. The object itself shows its own handles: the eight, the turn handle, the yellow ones and
+those of its motion paths; the mode hides all of them. The glue points are no mode of the click:
+only the Glue Points button switches them on, for all objects at once, so every object selected
+while they are on shows its glue points; the button or a selection that becomes empty switches
+them off. The points of a path or the crop marks take their place while they are shown.
 
-| Object | The modes a click goes through | Where the click must land |
+| Object | The mode a click switches | Where the click must land |
 |---|---|---|
-| Curve, polygon, line | points, glue points, the object | On its line; a click in its fill stays a click on the object |
-| Picture | crop marks, glue points, the object | Anywhere on it |
-| Any other object | glue points, the object | Anywhere on it but on its text, where the pointer shows the text pointer; a click on the text still edits it |
+| Curve, polygon, line | points | On its line; a click in its fill stays a click on the object |
+| Picture | crop marks | Anywhere on it |
+| Any other object | none | - |
 
 A double click still edits the text. A connector, a table, a group and a selection of more than one
 object switch nothing.

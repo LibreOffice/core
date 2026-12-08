@@ -92,7 +92,16 @@ describe(['tagdesktop'], 'A click on a shape with text on a vector slide', funct
 		});
 	}
 
-	it('On a shape with text a click beside the text switches its glue points, the text edits as before.', function() {
+	// The state is sent only when it changes, so it is not set while the glue points were never
+	// shown.
+	function noGluePointsShown(win) {
+		cy.wrap(null).should(function() {
+			expect(win.app.map['stateChangeHandler'].getItemValue('showgluepoints'), 'glue points')
+				.to.not.equal('true');
+		});
+	}
+
+	it('On a shape with text a click beside the text shows no glue points, the text edits as before.', function() {
 		var win = this.win;
 		selectByTab(win, 1);
 
@@ -124,17 +133,25 @@ describe(['tagdesktop'], 'A click on a shape with text on a vector slide', funct
 			waitForTheClick(win);
 		};
 
+		// the click goes on to the shape as a plain click, and the engine starts its text edit there
 		clickWhere(false);
-		helper.waitForMapState('showgluepoints', 'true');
-		clickWhere(false);
-		helper.waitForMapState('showgluepoints', 'false');
+		cy.wrap(null).should(function() {
+			expect(selectionSection(win).tiePointsAreShown(), 'glue points shown').to.equal(false);
+			expect(win.app.file.textCursor.visible, 'the text edited').to.equal(true);
+		});
+		noGluePointsShown(win);
+		helper.typeIntoDocument('{esc}');
+		cy.wrap(null).should(function() {
+			expect(win.app.file.textCursor.visible, 'the text left').to.equal(false);
+			expect(selectedObject(win), 'the shape still selected').to.not.equal(undefined);
+		});
 
 		// on the text the click edits the text
 		clickWhere(true);
 		cy.wrap(null).should(function() {
 			expect(win.app.file.textCursor.visible, 'the text edited').to.equal(true);
 		});
-		helper.waitForMapState('showgluepoints', 'false');
+		noGluePointsShown(win);
 
 		// Enter, F2 and a letter typed start the text edit of the selected shape as well
 		[function() { helper.typeIntoDocument('{enter}'); }, function() { cy.realPress('F2'); }].forEach(function(press, which) {
