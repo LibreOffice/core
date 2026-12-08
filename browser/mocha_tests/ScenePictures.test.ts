@@ -97,13 +97,26 @@ describe('ScenePictures', function () {
 		assert.ok(sent.slice(1).every((message) => message.includes('left=')));
 	});
 
+	// the time performance.now gives while a test runs on its own clock, in milliseconds
+	let clock = 0;
+	const savedNow = performance.now;
+	beforeEach(function () {
+		clock = 0;
+		performance.now = () => clock;
+	});
+	afterEach(function () {
+		performance.now = savedNow;
+	});
+
 	// the answer of the engine with a picture of the scene of key, width pixels square, drawn
-	// in ms milliseconds, in a browser that reads and decodes its bytes at once
+	// in ms milliseconds, in a browser that reads and decodes its bytes at once; reduced where
+	// the engine drew it below the full quality
 	function answer(
 		pictures: cool.ScenePictures,
 		key: number,
 		width: number,
 		ms: number,
+		reduced: boolean = false,
 	): void {
 		const global = globalThis as any;
 		const saved = [global.FileReader, global.Image];
@@ -131,17 +144,24 @@ describe('ScenePictures', function () {
 				bytes: new Uint8Array([1]),
 				mime: 'image/png',
 				ms: ms,
+				reduced: reduced,
 			});
 		} finally {
 			[global.FileReader, global.Image] = saved;
 		}
 	}
 
-	it('asks for a smaller picture first where the sharp one would come slowly', function () {
+	it('asks for a smaller picture first where the sharp one would come slowly on the line', function () {
 		const sent: string[] = [];
 		const pictures = picturesSending(sent);
+		// a small picture tells the round trip, which no smaller picture saves
+		pictures.piecesFor(6, drawn(0.4));
+		clock += 10;
+		answer(pictures, 6, 45, 0);
+		// a big one comes slowly, though the engine drew it fast
 		pictures.piecesFor(7, drawn(3));
-		answer(pictures, 7, 362, 400);
+		clock += 400;
+		answer(pictures, 7, 362, 20);
 
 		// the next scene comes a step smaller, and sharp once that one is there
 		sent.length = 0;
@@ -154,6 +174,47 @@ describe('ScenePictures', function () {
 		pictures.piecesFor(8, drawn(3));
 		assert.strictEqual(sent.length, 2);
 		assert.ok(sent[1].includes('picture=8&width=362&height=362'));
+	});
+
+	it('lets the engine draw slowly without asking smaller pictures for it', function () {
+		const sent: string[] = [];
+		const pictures = picturesSending(sent);
+		pictures.piecesFor(6, drawn(0.4));
+		clock += 10;
+		answer(pictures, 6, 45, 0);
+		pictures.piecesFor(7, drawn(3));
+		clock += 410;
+		answer(pictures, 7, 362, 400);
+		sent.length = 0;
+		pictures.piecesFor(8, drawn(3));
+		assert.strictEqual(sent.length, 1);
+		assert.ok(sent[0].includes('picture=8&width=362&height=362'));
+	});
+
+	it('asks the pictures the view waits for below the full quality, whatever the line', function () {
+		ConnectionSpeed.forget();
+		try {
+			ConnectionSpeed.changeSent(1, 0);
+			ConnectionSpeed.changesAnswered(1, 2000);
+			const sent: string[] = [];
+			picturesSending(sent).piecesFor(7, drawn(3));
+			assert.ok(sent[0].includes('&quality=0.95'));
+		} finally {
+			ConnectionSpeed.forget();
+		}
+	});
+
+	it('asks again at the full quality for a picture the engine drew less good', function () {
+		const sent: string[] = [];
+		const pictures = picturesSending(sent);
+		pictures.piecesFor(7, drawn(3));
+		answer(pictures, 7, 256, 20, true);
+		assert.strictEqual(sent.length, 2);
+		assert.ok(sent[1].includes('picture=7&width=362&height=362'));
+		assert.ok(!sent[1].includes('quality='));
+		// it stands in meanwhile
+		assert.strictEqual(pictures.piecesFor(7, drawn(3)).length, 1);
+		assert.strictEqual(sent.length, 2);
 	});
 
 	it('asks for the sharp picture at once where pictures come fast', function () {
@@ -187,6 +248,8 @@ describe('ScenePictures', function () {
 		assert.strictEqual(sent.length, 1);
 		assert.ok(sent[0].includes('picture=7&width=362&height=362'));
 		assert.ok(!sent[0].includes('left='));
+		// nothing waits for it, so it comes sharp
+		assert.ok(!sent[0].includes('quality='));
 
 		// the next one goes to the scene still without a picture
 		assert.ok(pictures.fetchAhead([held(7), held(8)], devicePerTwip, 1));

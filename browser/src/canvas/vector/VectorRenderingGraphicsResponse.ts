@@ -31,6 +31,9 @@ namespace cool {
 		/// The milliseconds the engine took to draw the picture of a scene, 0 for one it had
 		/// drawn before or scaled from one drawn before.
 		ms?: number;
+		/// Whether the picture of a scene was drawn below the full quality, without antialiasing
+		/// or smaller, to come within the time its quality gave.
+		reduced?: boolean;
 		data?: string;
 		mime?: string;
 		bytes?: Uint8Array;

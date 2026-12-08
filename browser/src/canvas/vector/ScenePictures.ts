@@ -20,10 +20,14 @@
  * for, then a ring around them, so a small move finds its tiles there. The sharpest whole picture
  * lies under the tiles until they come.
  *
- * A picture that would take longer to come than a target comes smaller first, by as many steps
- * as it takes, and sharp once it is there and nothing else waits. What a pixel takes is measured
- * on the answers: the engine says how long it drew, the rest is the line, less the time even the
- * smallest answer takes, which no smaller picture saves.
+ * A picture that would take longer on the line than a target comes smaller first, by as many
+ * steps as it takes, and sharp once it is there and nothing else waits. What a pixel takes on the
+ * line is measured on the answers: the time an answer took, less what the engine says it drew,
+ * less the time even the smallest answer takes, which no smaller picture saves.
+ *
+ * How fast the engine draws, the engine knows best: a picture is asked with a quality, and an
+ * engine that would take longer than that allows draws it quicker and less good, and says so.
+ * Such a picture stands in, and the sharp one is asked for at once after it.
  *
  * The pictures are kept here and not with the images of the content: one view at one zoom
  * needs them, so they go once the bytes of all of them grow over a budget, the one drawn least
@@ -54,10 +58,13 @@ namespace cool {
 		complete: boolean;
 	}
 
-	/// a piece asked for: when, and its pixels
+	/// a piece asked for: when, its pixels, and what it is asked again with
 	interface AskedPiece {
 		at: number;
 		pixels: number;
+		part: number[];
+		width: number;
+		height: number;
 	}
 
 	/// the mapping of an affine transform, as a canvas gives it
@@ -122,6 +129,14 @@ namespace cool {
 		/// the round trip
 		private static readonly fewestMeasured = 16384;
 
+		/*
+			A picture the view waits for is asked with this quality: the engine draws it quicker
+			and less good where it would take longer than this part of its time for a quality,
+			and the sharp one comes after. The line plays no part, as on a slow line the sharp
+			picture comes a whole round trip later.
+		*/
+		private static readonly quality: number = 0.95;
+
 		/// the pieces by name
 		private readonly _pieces = new Map<string, KeptPiece>();
 		/// the pieces asked for, by name
@@ -138,9 +153,8 @@ namespace cool {
 		/// the most pixels of one picture, and the zoom in percent beyond which none gets sharper
 		private _mostPixels = 562500;
 		private _mostZoom = 400;
-		/// the milliseconds one pixel of a new picture takes, to draw and on the line, an average
-		/// over the answers; 0 until an answer was measured
-		private _drawPerPixel = 0;
+		/// the milliseconds one pixel of a new picture takes on the line, an average over the
+		/// answers; 0 until an answer was measured
 		private _linePerPixel = 0;
 		/// the fewest milliseconds an answer took on the line, which no smaller picture saves
 		private _roundTrip = Infinity;
@@ -200,6 +214,7 @@ namespace cool {
 					continue;
 				const whole = this.wholeFor(scene, devicePerTwip, pixelRatio);
 				if (!whole) continue;
+				// fetched while the line is idle, so nothing waits for it to come quick
 				this._piece(
 					scene.key,
 					whole.name,
@@ -207,6 +222,7 @@ namespace cool {
 					whole.width,
 					whole.height,
 					true,
+					1,
 				);
 				this._fetchedAhead.add(scene.key);
 				if (!every) return true;
@@ -349,7 +365,7 @@ namespace cool {
 		/// How many steps smaller the pictures of step come first: none while they come within the
 		/// target, and never as small as the engine's own picture, which is there already.
 		private _reduction(step: number, where: SceneOnTheDevice): number {
-			const perPixel = this._drawPerPixel + this._linePerPixel;
+			const perPixel = this._linePerPixel;
 			if (!(perPixel > 0)) return 0;
 			const ownSide = Math.max(where.fallbackWidth, where.fallbackHeight);
 			let reduction = 0;
@@ -465,6 +481,9 @@ namespace cool {
 				this._unknown.add(key);
 				return;
 			}
+			// a picture drawn quicker and less good stands in until the sharp one comes
+			if (values.reduced && asked)
+				this._ask(key, name, asked.part, asked.width, asked.height, 1);
 			const place = values.place?.length === 4 ? values.place : [0, 0, 1, 1];
 			// the bytes are read into a data: URL, the kind of URL the editor page takes images from
 			const reader = new FileReader();
@@ -480,10 +499,9 @@ namespace cool {
 		}
 
 		/*
-			Takes the time of an answer into the averages. Answers come in the order asked, so an
-			answer took the time since the one before it came, or since it was asked where that
-			is later. The engine says how long it drew; an answer it had drawn before says
-			nothing about drawing.
+			Takes the time of an answer on the line into the average. Answers come in the order
+			asked, so an answer took the time since the one before it came, or since it was asked
+			where that is later, and the engine says how long it drew of that.
 		*/
 		private _measure(
 			asked: AskedPiece,
@@ -502,8 +520,6 @@ namespace cool {
 			if (pixels < ScenePictures.fewestMeasured) return;
 			const average = (old: number, sample: number): number =>
 				old > 0 ? (old + sample) / 2 : sample;
-			if (drawn > 0)
-				this._drawPerPixel = average(this._drawPerPixel, drawn / pixels);
 			this._linePerPixel = average(
 				this._linePerPixel,
 				Math.max(0, onTheLine - this._roundTrip) / pixels,
@@ -555,7 +571,7 @@ namespace cool {
 		}
 
 		/// the piece of that name, marked as drawn now, or nothing; a piece not there is asked for
-		/// where ask is set
+		/// where ask is set, with the quality given or the one for the line
 		private _piece(
 			key: number,
 			name: string,
@@ -563,6 +579,7 @@ namespace cool {
 			width: number,
 			height: number,
 			ask: boolean,
+			quality: number = ScenePictures.quality,
 		): ScenePiece | undefined {
 			const piece = this._pieces.get(name);
 			if (piece) {
@@ -570,7 +587,14 @@ namespace cool {
 				return piece;
 			}
 			if (ask)
-				this._ask(key, name, part, Math.round(width), Math.round(height));
+				this._ask(
+					key,
+					name,
+					part,
+					Math.round(width),
+					Math.round(height),
+					quality,
+				);
 			return undefined;
 		}
 
@@ -588,12 +612,14 @@ namespace cool {
 			return sharpest;
 		}
 
+		/// Asks for the picture of that name, at that quality; 1 is the full one.
 		private _ask(
 			key: number,
 			name: string,
 			part: number[],
 			width: number,
 			height: number,
+			quality: number,
 		): void {
 			if (width < 1 || height < 1) return;
 			const since = this._asked.get(name)?.at;
@@ -607,7 +633,13 @@ namespace cool {
 				if (names && at >= 0) names.splice(at, 1);
 			}
 
-			this._asked.set(name, { at: now, pixels: width * height });
+			this._asked.set(name, {
+				at: now,
+				pixels: width * height,
+				part,
+				width,
+				height,
+			});
 			const names = this._waiting.get(key) ?? [];
 			names.push(name);
 			this._waiting.set(key, names);
@@ -629,7 +661,8 @@ namespace cool {
 						part[2] +
 						'&bottom=' +
 						part[3]
-					)),
+					)) +
+					(quality < 1 ? '&quality=' + quality : ''),
 			);
 		}
 
