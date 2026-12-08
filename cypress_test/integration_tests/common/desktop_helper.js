@@ -252,6 +252,11 @@ function selectZoomLevel(zoomLevel, makeZoomVisible = true) {
 	// Force because sometimes the icons are scrolled off the screen to the right
 	if (makeZoomVisible)
 		makeZoomItemsVisible();
+	// A zoom end closes every drop-down, and a resize still pending from an earlier step
+	// refits the zoom in Impress, so the layout settles before the drop-down opens.
+	cy.getFrameWindow().then(function(win) {
+		helper.processToIdle(win);
+	});
 	cy.cGet('#toolbar-down #zoom .arrowbackground').click();
 	// wait for fade-in animation end
 	cy.cGet('#zoom-dropdown').should('have.css', 'opacity', '1');
