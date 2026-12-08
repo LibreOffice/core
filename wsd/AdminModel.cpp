@@ -1023,8 +1023,7 @@ int AdminModel::getPidsFromProcName(const std::regex& procNameRegEx, std::vector
                 {
                     pidCount ++;
                     if (pids)
-                        pids->push_back(
-                            NumUtil::narrowing<int>(strtol(namelist[n]->d_name, nullptr, 10)));
+                        pids->push_back(NumUtil::i32FromString(namelist[n]->d_name, 0));
                 }
             }
             fclose(fp);

@@ -791,8 +791,7 @@ int main(int argc, char **argv)
 
         if (*dir_proc->d_name > '0' && *dir_proc->d_name <= '9')
         {
-            const unsigned pid_proc =
-                NumUtil::narrowing<unsigned>(NumUtil::u64FromString(dir_proc->d_name, 0));
+            const unsigned pid_proc = NumUtil::u32FromString(dir_proc->d_name, 0);
 
             snprintf(path_proc, sizeof(path_proc), "/proc/%s/%s", dir_proc->d_name, "cmdline");
             if (read_buffer(cmdline, sizeof(cmdline), path_proc, ' ') &&
