@@ -3636,6 +3636,7 @@ namespace xmloff::token {
         TOKEN( "horizontal-rule",                 XML_HORIZONTAL_RULE ),
 
         TOKEN( "guid",                            XML_GUID ),
+        TOKEN( "content-hash",                    XML_CONTENT_HASH ),
         TOKEN( "date-utc",                        XML_DATE_UTC ),
         TOKEN( "source-modified-time",            XML_SOURCE_MODIFIED_TIME ),
         TOKEN( "source-content-hash",             XML_SOURCE_CONTENT_HASH ),

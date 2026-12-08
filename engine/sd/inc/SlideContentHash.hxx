@@ -69,6 +69,10 @@ SD_DLLPUBLIC std::vector<SlideContentHash> ComputeSlideContentHashes(SdDrawDocum
 /// with no part for the master page.
 SD_DLLPUBLIC bool IsSlideContentHash(std::u16string_view rHash);
 
+/// Takes the content hash from every slide of rDoc. Each slide gets a new one when its hash is
+/// next asked for.
+SD_DLLPUBLIC void ClearSlideContentHashes(SdDrawDocument& rDoc);
+
 /** Makes the content hash of the slides of rDoc and stores each one on its slide.
 
     @param bOnlyMissing whether a slide that holds a hash keeps it, so that only the other slides

@@ -35,6 +35,7 @@
 #include <com/sun/star/awt/FontUnderline.hpp>
 #include <com/sun/star/awt/XDevice.hpp>
 #include <com/sun/star/document/IndexedPropertyValues.hpp>
+#include <com/sun/star/document/XDocumentProperties.hpp>
 #include <com/sun/star/beans/PropertyAttribute.hpp>
 #include <com/sun/star/util/XTheme.hpp>
 #include <com/sun/star/animations/AnimationFill.hpp>
@@ -193,6 +194,7 @@
 #include <editeng/eeitem.hxx>
 #include <i18nlangtag/languagetag.hxx>
 #include <unotools/datetime.hxx>
+#include <unotools/docinfohelper.hxx>
 #include <tools/datetimeutils.hxx>
 #include <sax/tools/converter.hxx>
 #include <xmloff/autolayout.hxx>
@@ -314,6 +316,21 @@ using namespace ::cpo::uno;
 
 namespace
 {
+/// Whether this product wrote the file that rModel was read from, going by the generator the
+/// file names. The generator starts with the name of the product, up to the first slash.
+bool isLastWrittenByThisProduct(SfxBaseModel& rModel)
+{
+    const uno::Reference<document::XDocumentProperties> xProperties
+        = rModel.getDocumentProperties();
+    if (!xProperties.is())
+        return false;
+
+    const OUString aOwnGenerator = utl::DocInfoHelper::GetGeneratorString();
+    const OUString aFileGenerator = xProperties->getGenerator();
+    const std::u16string_view aProduct = o3tl::getToken(aOwnGenerator, 0, '/');
+    return !aProduct.empty() && o3tl::getToken(aFileGenerator, 0, '/') == aProduct;
+}
+
 const TranslateId aTypeResIds[SdLinkTargetType::Count] =
 {
     STR_SD_PAGE,            // SdLinkTargetType::Page
@@ -3100,6 +3117,14 @@ void SdXImpressDocument::Notify( SfxBroadcaster& rBC, const SfxHint& rHint )
         // The content hash on each slide describes the slide as the document was last written.
         switch (static_cast<const SfxEventHint&>(rHint).GetEventId())
         {
+            case SfxEventHintId::LoadFinished:
+                // The hashes a file holds describe its slides when this product wrote the file.
+                // Another program may have changed a slide and left the hash, so the hashes of
+                // a file it wrote are dropped. A slide that holds no hash gets one when its
+                // hash is first asked for.
+                if (!isLastWrittenByThisProduct(*this))
+                    sd::ClearSlideContentHashes(*mpDoc);
+                break;
             case SfxEventHintId::SaveDoc:
             case SfxEventHintId::SaveAsDoc:
             case SfxEventHintId::SaveToDoc:

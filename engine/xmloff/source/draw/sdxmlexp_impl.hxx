@@ -143,7 +143,11 @@ class SdXMLExport : public SvXMLExport
     void ImplExportHeaderFooterDeclAttributes( const HeaderFooterPageSettingsImpl& aSettings );
 
     void exportFormsElement( const cpo::uno::Reference< css::drawing::XDrawPage >& xDrawPage );
-    void ImpWritePageGuidAttribute( const cpo::uno::Reference< css::drawing::XDrawPage >& xPage );
+    /// Writes the text property rProperty of xPage as the attribute eAttribute of the Collabora
+    /// extension namespace, when the page has the property and it holds a text.
+    void ImpWritePageExtensionAttribute( const cpo::uno::Reference< css::drawing::XDrawPage >& xPage,
+                                         const OUString& rProperty,
+                                         xmloff::token::XMLTokenEnum eAttribute );
     void exportTheme(const cpo::uno::Reference<css::drawing::XDrawPage>& xDrawPage);
     void exportPresentationSettings();
     void exportSections();

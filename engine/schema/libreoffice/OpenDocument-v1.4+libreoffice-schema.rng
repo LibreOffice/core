@@ -2658,6 +2658,15 @@ xmlns:coext="urn:com:collaboraoffice:names:experimental:office:xmlns:coext:1.0"
       </rng:attribute>
     </rng:optional>
   </rng:define>
+  <rng:define name="draw-page-attlist" combine="interleave">
+    <rng:optional>
+      <rng:attribute name="coext:content-hash">
+        <rng:data type="string">
+          <rng:param name="pattern">[0-9a-fA-F]{32}([0-9a-fA-F]{32})?</rng:param>
+        </rng:data>
+      </rng:attribute>
+    </rng:optional>
+  </rng:define>
   <rng:define name="presentation-notes-attlist" combine="interleave">
     <rng:optional>
       <rng:attribute name="coext:guid">

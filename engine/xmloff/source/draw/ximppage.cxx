@@ -239,6 +239,9 @@ SdXMLGenericPageContext::SdXMLGenericPageContext(
             case XML_ELEMENT(CO_EXT, XML_GUID):
                 msGuid = aIter.toString();
                 break;
+            case XML_ELEMENT(CO_EXT, XML_CONTENT_HASH):
+                msContentHash = aIter.toString();
+                break;
         }
     }
 }
@@ -371,7 +374,8 @@ void SdXMLGenericPageContext::endFastElement(sal_Int32 )
     }
 
     SetNavigationOrder();
-    SetGuid();
+    SetExtensionProperty( u"Guid"_ustr, msGuid );
+    SetExtensionProperty( u"ContentHash"_ustr, msContentHash );
 }
 
 void SdXMLGenericPageContext::SetStyle( OUString const & rStyleName )
@@ -622,9 +626,10 @@ void SdXMLGenericPageContext::SetNavigationOrder()
     }
 }
 
-void SdXMLGenericPageContext::SetGuid()
+void SdXMLGenericPageContext::SetExtensionProperty( const OUString& rProperty,
+                                                    const OUString& rValue )
 {
-    if( msGuid.isEmpty() )
+    if( rValue.isEmpty() )
         return;
 
     try
@@ -633,14 +638,14 @@ void SdXMLGenericPageContext::SetGuid()
         if( !xSet.is() )
             return;
 
-        static constexpr OUString aGuidProp( u"Guid"_ustr );
         Reference< beans::XPropertySetInfo > xInfo( xSet->getPropertySetInfo() );
-        if( xInfo.is() && xInfo->hasPropertyByName( aGuidProp ) )
-            xSet->setPropertyValue( aGuidProp, Any( msGuid ) );
+        if( xInfo.is() && xInfo->hasPropertyByName( rProperty ) )
+            xSet->setPropertyValue( rProperty, Any( rValue ) );
     }
     catch(const cpo::uno::Exception&)
     {
-        TOOLS_WARN_EXCEPTION("xmloff.draw", "while importing the globally unique identifier of the page");
+        TOOLS_WARN_EXCEPTION("xmloff.draw",
+                             "while importing the property " << rProperty << " of the page");
     }
 }
 

@@ -1162,6 +1162,13 @@ bool IsSlideContentHash(std::u16string_view rHash)
                           [](sal_Unicode c) { return rtl::isAsciiHexDigit(c); });
 }
 
+void ClearSlideContentHashes(SdDrawDocument& rDoc)
+{
+    const sal_uInt16 nCount = rDoc.GetSdPageCount(PageKind::Standard);
+    for (sal_uInt16 nSlide = 0; nSlide < nCount; ++nSlide)
+        rDoc.GetSdPage(nSlide, PageKind::Standard)->SetContentHash(OUString());
+}
+
 void UpdateSlideContentHashes(SdDrawDocument& rDoc, bool bOnlyMissing)
 {
     const auto isWanted = [bOnlyMissing](const SdPage& rPage)

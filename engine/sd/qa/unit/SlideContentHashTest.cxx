@@ -66,6 +66,10 @@ using namespace ::cpo;
 
 namespace
 {
+/// A text of the shape of a content hash that the content of no slide gives.
+constexpr OUString gGivenHash
+    = u"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"_ustr;
+
 /// Tests the content hash a slide reports, which says whether a copy of the slide in another
 /// document still holds what the slide holds.
 class SlideContentHashTest : public SlideDeckTest
@@ -361,6 +365,30 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testSlideHoldsHashOfLastWrite)
     assertChanged(aHashes, { 2 });
 
     storePresentation(newFile());
+    const std::vector<OUString> aWritten = getHeldHashes();
+    CPPUNIT_ASSERT(std::ranges::equal(getHashes(), aWritten));
+
+    // The file holds the hashes, and a read takes them from it.
+    saveAndLoad();
+    CPPUNIT_ASSERT(std::ranges::equal(aWritten, getHeldHashes()));
+}
+
+// A presentation that another program wrote last is read without the hashes its file holds,
+// since that program may have changed a slide and left its hash. A slide gets a new hash when
+// its hash is first asked for
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testFileOfOtherProgramGetsNewHashes)
+{
+    loadPresentation(m_directories.getURLFromSrc(u"/sd/qa/unit/data/",
+                                                 u"slide-content-hash-other-generator.fodp"));
+    const std::vector<OUString> aRead = getHeldHashes();
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), aRead.size());
+    CPPUNIT_ASSERT_EQUAL(OUString(), aRead[0]);
+
+    const std::vector<sd::SlideContentHash> aAsked
+        = sd::GetSlideContentHashes(*getDocument().GetDoc());
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), aAsked.size());
+    CPPUNIT_ASSERT(aAsked[0].maHash != gGivenHash);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(64), aAsked[0].maHash.getLength());
     CPPUNIT_ASSERT(std::ranges::equal(getHashes(), getHeldHashes()));
 }
 

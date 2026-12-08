@@ -39,6 +39,7 @@ protected:
     OUString               maUseDateTimeDeclName;
     OUString               msNavOrder;
     OUString               msGuid;
+    OUString               msContentHash;
 
     /** sets the page style on this page */
     void SetStyle( OUString const & rStyleName );
@@ -57,8 +58,10 @@ protected:
 
     void SetNavigationOrder();
 
-    /** sets the globally unique identifier the element carried on this context's page */
-    void SetGuid();
+    /** sets the property rProperty of this context's page to rValue, the text an attribute of
+        the Collabora extension namespace held, when the element carried the attribute and the
+        page has the property */
+    void SetExtensionProperty( const OUString& rProperty, const OUString& rValue );
 
     void SetShapes(cpo::uno::Reference< css::drawing::XShapes > const & rShapes);
 
