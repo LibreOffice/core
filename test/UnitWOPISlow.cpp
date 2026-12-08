@@ -268,13 +268,37 @@ public:
     }
 };
 
+/// A test that edits the document in the view of its first connection and follows its saves.
+class WopiEditTest : public WopiTestServer
+{
+protected:
+    WopiEditTest(const std::string& name, const std::string& contents)
+        : WopiTestServer(name, contents)
+    {
+    }
+
+    /// Types the text into the view of the first connection.
+    void typeText(const std::string& text)
+    {
+        std::shared_ptr<http::WebSocketSession> ws = getWebSocketAt(0);
+        helpers::sendText(ws, text, getTestname());
+    }
+
+    /// True when the message is the result of a save of the document.
+    static bool isSaveResult(const Message& message)
+    {
+        return message.firstTokenMatches("unocommandresult:") &&
+               message.contains("\".uno:Save\"");
+    }
+};
+
 /// The edits made while an upload runs reach storage when the view closes before that upload
 /// ends. With always_save_on_exit, we modify and save, and the host takes its time to answer the
 /// upload. Meanwhile, we modify again and close the view without saving. The save that closing
 /// the view makes ends while the first upload still runs, so storage gets a second upload once
 /// the first one ends, with both edits in it.
 /// Modify, Save, (slow upload starts), Modify, Close -> Second upload with both edits.
-class UnitWOPISaveDuringUpload : public WopiTestServer
+class UnitWOPISaveDuringUpload : public WopiEditTest
 {
     STATE_ENUM(Phase, Load, WaitLoadStatus, WaitModifiedStatus, WaitFirstUpload,
                WaitSecondModifiedStatus, WaitDocClose)
@@ -291,15 +315,9 @@ class UnitWOPISaveDuringUpload : public WopiTestServer
     /// Set when the save made by closing the view ends.
     std::atomic<bool> _exitSaveEnded;
 
-    void typeText(const std::string& text)
-    {
-        std::shared_ptr<http::WebSocketSession> ws = getWebSocketAt(0);
-        helpers::sendText(ws, text, getTestname());
-    }
-
 public:
     UnitWOPISaveDuringUpload()
-        : WopiTestServer("UnitWOPISaveDuringUpload", OriginalDocumentContent)
+        : WopiEditTest("UnitWOPISaveDuringUpload", OriginalDocumentContent)
         , _phase(Phase::Load)
         , _firstUploadStarted(false)
         , _viewClosed(false)
@@ -346,8 +364,7 @@ public:
 
     bool onFilterLOKitMessage(const std::shared_ptr<Message>& message) override
     {
-        if (_viewClosed && message->firstTokenMatches("unocommandresult:") &&
-            message->contains("\".uno:Save\""))
+        if (_viewClosed && isSaveResult(*message))
         {
             TST_LOG("The save made by closing the view has ended");
             _exitSaveEnded = true;
@@ -439,7 +456,7 @@ public:
 /// storage. The host then answers the first upload with an error, so the retry carries both edits
 /// and is forced.
 /// Modify, Save, (slow upload starts), Modify, Force upload, (first upload fails) -> Forced retry.
-class UnitWOPIForcedSaveDuringFailedUpload : public WopiTestServer
+class UnitWOPIForcedSaveDuringFailedUpload : public WopiEditTest
 {
     STATE_ENUM(Phase, Load, WaitLoadStatus, WaitModifiedStatus, WaitFirstUpload,
                WaitSecondModifiedStatus, WaitRetry, Done)
@@ -456,15 +473,9 @@ class UnitWOPIForcedSaveDuringFailedUpload : public WopiTestServer
     /// Set when the save made for the forced upload ends.
     std::atomic<bool> _forcedSaveEnded;
 
-    void typeText(const std::string& text)
-    {
-        std::shared_ptr<http::WebSocketSession> ws = getWebSocketAt(0);
-        helpers::sendText(ws, text, getTestname());
-    }
-
 public:
     UnitWOPIForcedSaveDuringFailedUpload()
-        : WopiTestServer("UnitWOPIForcedSaveDuringFailedUpload", OriginalDocumentContent)
+        : WopiEditTest("UnitWOPIForcedSaveDuringFailedUpload", OriginalDocumentContent)
         , _phase(Phase::Load)
         , _firstUploadStarted(false)
         , _forcedUploadRequested(false)
@@ -511,8 +522,7 @@ public:
 
     bool onFilterLOKitMessage(const std::shared_ptr<Message>& message) override
     {
-        if (_forcedUploadRequested && message->firstTokenMatches("unocommandresult:") &&
-            message->contains("\".uno:Save\""))
+        if (_forcedUploadRequested && isSaveResult(*message))
         {
             TST_LOG("The save made for the forced upload has ended");
             _forcedSaveEnded = true;
@@ -592,7 +602,7 @@ public:
 /// saving. The save that closing the view makes ends while the retry still runs, so storage gets
 /// a third upload once the retry ends, with both edits in it.
 /// Modify, Save, (upload fails), (slow retry), Modify, Close -> Third upload with both edits.
-class UnitWOPISaveDuringRetryUpload : public WopiTestServer
+class UnitWOPISaveDuringRetryUpload : public WopiEditTest
 {
     STATE_ENUM(Phase, Load, WaitLoadStatus, WaitModifiedStatus, WaitRetry,
                WaitSecondModifiedStatus, WaitDocClose)
@@ -609,15 +619,9 @@ class UnitWOPISaveDuringRetryUpload : public WopiTestServer
     /// Set when the save made by closing the view ends.
     std::atomic<bool> _exitSaveEnded;
 
-    void typeText(const std::string& text)
-    {
-        std::shared_ptr<http::WebSocketSession> ws = getWebSocketAt(0);
-        helpers::sendText(ws, text, getTestname());
-    }
-
 public:
     UnitWOPISaveDuringRetryUpload()
-        : WopiTestServer("UnitWOPISaveDuringRetryUpload", OriginalDocumentContent)
+        : WopiEditTest("UnitWOPISaveDuringRetryUpload", OriginalDocumentContent)
         , _phase(Phase::Load)
         , _retryStarted(false)
         , _viewClosed(false)
@@ -671,8 +675,7 @@ public:
 
     bool onFilterLOKitMessage(const std::shared_ptr<Message>& message) override
     {
-        if (_viewClosed && message->firstTokenMatches("unocommandresult:") &&
-            message->contains("\".uno:Save\""))
+        if (_viewClosed && isSaveResult(*message))
         {
             TST_LOG("The save made by closing the view has ended");
             _exitSaveEnded = true;
@@ -763,7 +766,7 @@ public:
 /// upload of that save waits for the throttle. A Save As then succeeds, and the saved document is
 /// uploaded right after it, with both edits in it, long before the throttle ends.
 /// Modify, Save, (upload fails), Modify, Save, (throttled), Save As -> Upload with both edits.
-class UnitWOPIThrottledSaveAfterSaveAs : public WopiTestServer
+class UnitWOPIThrottledSaveAfterSaveAs : public WopiEditTest
 {
     STATE_ENUM(Phase, Load, WaitLoadStatus, WaitModifiedStatus, WaitFailedUpload,
                WaitSecondModifiedStatus, WaitSecondSave, WaitSaveAs, WaitUpload, Done)
@@ -778,15 +781,9 @@ class UnitWOPIThrottledSaveAfterSaveAs : public WopiTestServer
     /// Set when the second save ends.
     std::atomic<bool> _secondSaveEnded;
 
-    void typeText(const std::string& text)
-    {
-        std::shared_ptr<http::WebSocketSession> ws = getWebSocketAt(0);
-        helpers::sendText(ws, text, getTestname());
-    }
-
 public:
     UnitWOPIThrottledSaveAfterSaveAs()
-        : WopiTestServer("UnitWOPIThrottledSaveAfterSaveAs", OriginalDocumentContent)
+        : WopiEditTest("UnitWOPIThrottledSaveAfterSaveAs", OriginalDocumentContent)
         , _phase(Phase::Load)
         , _secondSaveRequested(false)
         , _secondSaveEnded(false)
@@ -829,8 +826,7 @@ public:
 
     bool onFilterLOKitMessage(const std::shared_ptr<Message>& message) override
     {
-        if (_secondSaveRequested && message->firstTokenMatches("unocommandresult:") &&
-            message->contains("\".uno:Save\""))
+        if (_secondSaveRequested && isSaveResult(*message))
         {
             TST_LOG("The second save has ended");
             _secondSaveRequested = false;
@@ -937,7 +933,7 @@ public:
 /// modify again and ask for a forced upload. The name lookup then fails, so the upload never
 /// reaches the host, and the retry carries both edits and is forced.
 /// Modify, Save, (slow connection), Modify, Force upload, (connection fails) -> Forced retry.
-class UnitWOPIForcedSaveDuringFailedConnect : public WopiTestServer
+class UnitWOPIForcedSaveDuringFailedConnect : public WopiEditTest
 {
     STATE_ENUM(Phase, Load, WaitLoadStatus, WaitModifiedStatus, WaitConnect,
                WaitSecondModifiedStatus, WaitRetry, Done)
@@ -955,15 +951,9 @@ class UnitWOPIForcedSaveDuringFailedConnect : public WopiTestServer
     /// Set when the save made for the forced upload ends.
     std::atomic<bool> _forcedSaveEnded;
 
-    void typeText(const std::string& text)
-    {
-        std::shared_ptr<http::WebSocketSession> ws = getWebSocketAt(0);
-        helpers::sendText(ws, text, getTestname());
-    }
-
 public:
     UnitWOPIForcedSaveDuringFailedConnect()
-        : WopiTestServer("UnitWOPIForcedSaveDuringFailedConnect", OriginalDocumentContent)
+        : WopiEditTest("UnitWOPIForcedSaveDuringFailedConnect", OriginalDocumentContent)
         , _phase(Phase::Load)
         , _holdNextLookup(false)
         , _connectStarted(false)
@@ -1011,8 +1001,7 @@ public:
 
     bool onFilterLOKitMessage(const std::shared_ptr<Message>& message) override
     {
-        if (_forcedUploadRequested && message->firstTokenMatches("unocommandresult:") &&
-            message->contains("\".uno:Save\""))
+        if (_forcedUploadRequested && isSaveResult(*message))
         {
             TST_LOG("The save made for the forced upload has ended");
             _forcedSaveEnded = true;
