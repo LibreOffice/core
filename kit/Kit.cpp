@@ -2580,9 +2580,8 @@ void Document::updateEditorSpeeds(int id, std::size_t speed)
         const std::shared_ptr<ChildSession>& session = it.second;
         int sessionId = session->getViewId();
 
-        auto duration = _lastUpdatedAt[id] - now;
-        std::chrono::milliseconds::rep durationInMs = std::chrono::duration_cast<std::chrono::milliseconds>(duration).count();
-        if (_speedCount[sessionId] != 0 && durationInMs > 5000)
+        if (_speedCount[sessionId] != 0 &&
+            now - _lastUpdatedAt[sessionId] > std::chrono::seconds(5))
         {
             _speedCount[sessionId] = session->getSpeed();
             _lastUpdatedAt[sessionId] = now;
