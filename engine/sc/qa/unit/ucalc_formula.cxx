@@ -1596,6 +1596,89 @@ CPPUNIT_TEST_FIXTURE(TestFormula, testFormulaAnnotateTrimOnDoubleRefs)
     m_pDoc->DeleteTab(0);
 }
 
+CPPUNIT_TEST_FIXTURE(TestFormula, testFormulaAnnotateTrimIfThenPart)
+{
+    m_pDoc->InsertTab(0, u"Test"_ustr);
+    m_pDoc->InsertTab(1, u"Other"_ustr);
+    sc::AutoCalcSwitch aACSwitch(*m_pDoc, true); // turn auto calc on.
+
+    // Test: A1:A5 is 4 5 4 0 5, C1:C5 is 1 to 5 and D1:D5 is 10, so the last used row is 5.
+    // The empty cells of column A match 0.
+    static constexpr double aKeys[5] = { 4, 5, 4, 0, 5 };
+    for (SCROW nRow = 0; nRow < 5; ++nRow)
+    {
+        m_pDoc->SetValue(0, nRow, 0, aKeys[nRow]);
+        m_pDoc->SetValue(2, nRow, 0, nRow + 1);
+        m_pDoc->SetValue(3, nRow, 0, 10);
+    }
+    // Other: B1:B10 is 1, so it runs below the last used row of Test.
+    for (SCROW nRow = 0; nRow < 10; ++nRow)
+        m_pDoc->SetValue(1, nRow, 1, 1);
+
+    ScMarkData aMark(m_pDoc->GetSheetLimits());
+    aMark.SelectOneTable(0);
+
+    const ScRange aColumnA(0, 0, 0, 0, 1048575, 0);
+    const ScRange aColumnC(2, 0, 0, 2, 1048575, 0);
+    const ScRange aColumnD(3, 0, 0, 3, 1048575, 0);
+
+    struct TestCase
+    {
+        OUString aFormula;
+        std::vector<ScRange> aTrimmableRanges;
+        double fResult;
+        bool bMatrixFormula;
+    };
+
+    const TestCase aTestCases[] = {
+        // The then-part is on another sheet, so A:A keeps its size and Other!B6:B10 counts.
+        { u"=SUM(IF(A:A=0;$Other.B1:B1048576))"_ustr, {}, 6.0, true },
+        { u"=SUMPRODUCT(IF(A:A=0;$Other.B1:B1048576))"_ustr, {}, 6.0, false },
+        // The condition ends above the last row, so the then-part keeps its size too.
+        { u"=SUMPRODUCT(IF(A1:A10=0;C:C*D:D))"_ustr, {}, 40.0, false },
+        // The then-part is on the sheet of the condition.
+        { u"=SUM(IF(A:A=0;D:D))"_ustr, { aColumnA }, 10.0, true },
+        { u"=SUMPRODUCT(IF(A:A=0;C:C*D:D))"_ustr, { aColumnA, aColumnC, aColumnD }, 40.0, false },
+    };
+
+    const ScAddress aPos(4, 0, 0); // E1
+    for (size_t nTestIdx = 0; nTestIdx < std::size(aTestCases); ++nTestIdx)
+    {
+        const TestCase& rTestCase = aTestCases[nTestIdx];
+        if (rTestCase.bMatrixFormula)
+            m_pDoc->InsertMatrixFormula(4, 0, 4, 0, aMark, rTestCase.aFormula);
+        else
+            m_pDoc->SetString(aPos, rTestCase.aFormula);
+
+        std::string aMsgStart = "TestCase#" + std::to_string(nTestIdx + 1) + " : ";
+        CPPUNIT_ASSERT_EQUAL_MESSAGE(aMsgStart + "Incorrect formula result", rTestCase.fResult,
+                                     m_pDoc->GetValue(aPos));
+
+        ScTokenArray* pCode = m_pDoc->GetFormulaCell(aPos)->GetCode();
+        FormulaToken** pRPNArray = pCode->GetCode();
+        for (sal_uInt16 nIdx = 0; nIdx < pCode->GetCodeLen(); ++nIdx)
+        {
+            FormulaToken* pTok = pRPNArray[nIdx];
+            if (!pTok || pTok->GetType() != svDoubleRef)
+                continue;
+            const ScComplexRefData& rRef = static_cast<ScDoubleRefToken*>(pTok)->GetDoubleRef();
+            const ScRange aRange = rRef.toAbs(*m_pDoc, aPos);
+            const bool bTrimmable
+                = std::find(rTestCase.aTrimmableRanges.begin(), rTestCase.aTrimmableRanges.end(),
+                            aRange)
+                  != rTestCase.aTrimmableRanges.end();
+            const OString aRangeText = aRange.Format(*m_pDoc, ScRefFlags::RANGE_ABS_3D).toUtf8();
+            CPPUNIT_ASSERT_EQUAL_MESSAGE(aMsgStart + "Wrong trim flag of " + aRangeText.getStr(),
+                                         bTrimmable, rRef.IsTrimToData());
+        }
+
+        m_pDoc->DeleteArea(4, 0, 4, 0, aMark, InsertDeleteFlags::CONTENTS);
+    }
+
+    m_pDoc->DeleteTab(1);
+    m_pDoc->DeleteTab(0);
+}
+
 CPPUNIT_TEST_FIXTURE(TestFormula, testFormulaRefUpdate)
 {
     m_pDoc->InsertTab(0, u"Formula"_ustr);

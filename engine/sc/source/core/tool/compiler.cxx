@@ -7611,6 +7611,43 @@ public:
     // the IF is the operand that is left and no other operand is a range at full size.
     bool canTrimIfCondition() const { return mnOperandsLeft == 1 && !mbFullSizeRange; }
 };
+
+// The then-part rows trimmed with the condition are known to be empty only on its sheet.
+// ppIf is the IF in the RPN array; its then-part runs up to the ocClose.
+bool isThenPartOnSheetOf(const ScDocument& rDocument, const ScAddress& rPosition,
+                         FormulaToken* const* ppIf, const FormulaToken* pCondition)
+{
+    auto toAbsRange = [&rDocument, &rPosition](const FormulaToken* pToken) {
+        return static_cast<const ScDoubleRefToken*>(pToken)->GetDoubleRef().toAbs(rDocument,
+                                                                                  rPosition);
+    };
+    SCTAB nTab = toAbsRange(pCondition).aStart.Tab();
+    for (FormulaToken* const* ppTok = ppIf + 1; (*ppTok)->GetOpCode() != ocClose; ++ppTok)
+    {
+        const FormulaToken* pToken = *ppTok;
+        if (pToken->GetOpCode() != ocPush || isScalar(rDocument, rPosition, pToken))
+            continue;
+        if (pToken->GetType() != svDoubleRef)
+            return false;
+        ScRange aRange = toAbsRange(pToken);
+        if (aRange.aStart.Tab() != nTab || aRange.aEnd.Tab() != nTab)
+            return false;
+    }
+    return true;
+}
+
+// The range of an IF condition that compares a range with a cell or a number, else nullptr.
+FormulaToken* getIfConditionRange(FormulaToken* pLHS, FormulaToken* pRHS)
+{
+    auto isCellOrNumber = [](const FormulaToken* pToken) {
+        return pToken->GetType() == svSingleRef || pToken->GetType() == svDouble;
+    };
+    if (pLHS->GetType() == svDoubleRef && isCellOrNumber(pRHS))
+        return pLHS;
+    if (pRHS->GetType() == svDoubleRef && isCellOrNumber(pLHS))
+        return pRHS;
+    return nullptr;
+}
 } // end anonymous namespace
 
 void ScCompiler::AnnotateTrimOnDoubleRefs()
@@ -7700,13 +7737,12 @@ void ScCompiler::AnnotateTrimOnDoubleRefs()
                         if (eCompOp != ocEqual)
                             return;
 
-                        FormulaToken* pLHS = *(ppTok - 2);
-                        FormulaToken* pRHS = *(ppTok - 3);
-                        if (((pLHS->GetType() == svSingleRef || pLHS->GetType() == svDouble) && pRHS->GetType() == svDoubleRef) ||
-                            ((pRHS->GetType() == svSingleRef || pRHS->GetType() == svDouble) && pLHS->GetType() == svDoubleRef))
+                        FormulaToken* pCondition = getIfConditionRange(*(ppTok - 2), *(ppTok - 3));
+                        if (pCondition)
                         {
-                            if (aOperands.canTrimIfCondition())
-                                trimRange(rDoc, aPos, pLHS->GetType() == svDoubleRef ? pLHS : pRHS);
+                            if (aOperands.canTrimIfCondition()
+                                && isThenPartOnSheetOf(rDoc, aPos, ppTok, pCondition))
+                                trimRange(rDoc, aPos, pCondition);
                             return;
                         }
                     }
@@ -7833,17 +7869,16 @@ void ScCompiler::AnnotateTrimOnDoubleRefs()
                         if (eCompOp != ocEqual)
                             return;
 
-                        FormulaToken* pLHS = *(ppTok - 2);
-                        FormulaToken* pRHS = *(ppTok - 3);
-                        StackVar lhsType = pLHS->GetType();
-                        StackVar rhsType = pRHS->GetType();
-                        if (lhsType == svDoubleRef && (rhsType == svSingleRef || rhsType == svDouble))
-                            addRangeToTrim(rDoc, aPos, pLHS, aRangesToTrim);
-                        if ((lhsType == svSingleRef || lhsType == svDouble) && rhsType == svDoubleRef)
-                            addRangeToTrim(rDoc, aPos, pRHS, aRangesToTrim);
-                        // SUMPRODUCT pairs the rows of its arguments, so the condition is trimmed
-                        // only when the function has one argument.
-                        if (aOperands.canTrimIfCondition() && nRootParam <= 1)
+                        FormulaToken* pCondition = getIfConditionRange(*(ppTok - 2), *(ppTok - 3));
+                        if (!pCondition)
+                            return;
+                        addRangeToTrim(rDoc, aPos, pCondition, aRangesToTrim);
+                        // The then-part ranges are trimmed only with the condition, and the
+                        // condition only when SUMPRODUCT has one argument, because the arguments
+                        // pair their rows.
+                        if (isRangeToTrim(pCondition, aRangesToTrim)
+                            && aOperands.canTrimIfCondition() && nRootParam <= 1
+                            && isThenPartOnSheetOf(rDoc, aPos, ppTok, pCondition))
                             flagRangesToTrim(rDoc, aPos, aRangesToTrim);
                         return;
                     }
