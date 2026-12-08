@@ -219,6 +219,21 @@ CPPUNIT_TEST_FIXTURE(Test, testLocalDocumentHasNoRemoteScope) {
     CPPUNIT_ASSERT(!shell->LinkUpdatesRefused());
 }
 
+CPPUNIT_TEST_FIXTURE(Test, testRemoteDocumentIsNotSigned) {
+    // Given a document loaded as a document from a remote server:
+    loadWithParams(
+        createFileURL(u"hello.odt"),
+        comphelper::InitPropertySequence({ { u"RemoteDocument"_ustr, uno::Any(true) } }));
+    SfxObjectShell * const shell = SfxObjectShell::GetShellFromComponent(mxComponent);
+    CPPUNIT_ASSERT(shell);
+
+    // When starting to sign it:
+    bool const prepared = shell->PrepareForSigning(nullptr);
+
+    // Then signing does not start. Without the fix, it did:
+    CPPUNIT_ASSERT(!prepared);
+}
+
 CPPUNIT_TEST_FIXTURE(Test, testEmbeddedObjectReachesOnlyItsParentsOrigin) {
     // Given a formula embedded in a document from a remote server:
     loadWithParams(

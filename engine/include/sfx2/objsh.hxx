@@ -366,6 +366,9 @@ public:
     void                        RefuseLinkUpdates();
     // Also when the document is embedded in one whose link updates are refused:
     bool                        LinkUpdatesRefused() const;
+    // Signing uses the certificates on the user's machine, so a document whose link updates
+    // are refused is not signed and adds no certificate.
+    bool                        IsSigningRefused() const;
     // The origin of the remote server that a document whose link updates are refused came from
     // (empty when it is not known):
     void                        SetRemoteOrigin(OUString const & origin);
