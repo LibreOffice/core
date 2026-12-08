@@ -80,9 +80,10 @@ Step back to the top of the `collabora-office` clone (one level up from `engine/
 --with-app-name="My Own Mobile Office Suite" \
 --with-app-package-name=com.yourpackage.name \
 --enable-experimental \
---with-vendor="MyOwnApp" \
---with-lo-builddir=$(pwd)/engine
+--with-vendor="MyOwnApp"
 ```
+
+The engine you built in `engine/` is found by default. Add `--with-lo-builddir=/path/to/engine/builddir` only when the engine was built in another directory. Of these options, configure requires only `--enable-iosapp` and `--with-vendor`.
 
 The app gets the Collabora Office theme from `browser/branding` by default, and the Collabora Office icon unless `--with-iosapp-appicon` points at your own. The product name comes from `--with-app-name`, also with a theme. A build with its own name wants `--disable-branding` for an unbranded app, or `--with-app-branding=<dir>` with its own `branding.css`, `branding.js` and images.
 

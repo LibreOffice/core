@@ -936,12 +936,12 @@ if test \( "$enable_iosapp" = "yes" -a `uname -s` = "Darwin" \) -o \( "$enable_w
 
    AC_MSG_CHECKING([for CollaboraOffice build tree to build against])
    if test -z "$with_lo_builddir"; then
-      if test "$enable_androidapp" = "yes"; then
-         # The Android engine is built in the monorepo's engine/ directory, like the Linux
-         # and macOS ones, so that is the default when no other build directory is named.
+      if test "$enable_androidapp" = "yes" -o "$enable_iosapp" = "yes"; then
+         # The Android and iOS engines are built in the monorepo's engine/ directory, like the
+         # Linux and macOS ones, so that is the default when no other build directory is named.
          with_lo_builddir="engine"
       else
-         AC_MSG_ERROR([You MUST use the --with-lo-builddir option when configuring the iOS or Windows app build tree.])
+         AC_MSG_ERROR([You MUST use the --with-lo-builddir option when configuring the Windows app or the Wasm build tree.])
       fi
    fi
 
@@ -1086,11 +1086,12 @@ m4_define([ONLINE_MATCH_ENGINE_STDLIB_ABI],
 if test \( "$enable_iosapp" = "yes" -a `uname -s` = "Darwin" \) -o \( "$enable_macosapp" = "yes" \) -o \( "$enable_windowsapp" = "yes" \) -o \( "$enable_androidapp" = "yes" \) -o "$host_os" = "emscripten" ; then
    # POCO, zstd and libpng are built as third-party libraries in the engine and
    # picked up from its workdir; engine_builddir is that engine build tree.
-   # For iOS, Android, Windows and WASM the engine is a separate, out-of-tree
-   # build that must be named explicitly with --with-lo-builddir, captured further
-   # up as $LOBUILDDIR (Android has one such tree per ABI).  The macOS app instead
-   # builds the engine in-tree, like the Linux build, so it reads --with-lo-builddir
-   # directly (default "engine") and $LOBUILDDIR is left empty for it.
+   # For iOS, Android, Windows and WASM the engine build tree is $LOBUILDDIR, set
+   # further up from --with-lo-builddir (Android has one such tree per ABI).  The
+   # option defaults to "engine" for iOS and Android, and the Windows app and WASM
+   # have to give it.  The macOS app instead builds the engine in-tree, like the
+   # Linux build, so it reads --with-lo-builddir directly (default "engine") and
+   # $LOBUILDDIR is left empty for it.
    if test "$enable_macosapp" = "yes"; then
       engine_builddir=`readlink -f "${with_lo_builddir:-engine}"`
    else
