@@ -280,6 +280,7 @@ void RtfSdrExport::Commit(EscherPropertyContainer& rProps, const tools::Rectangl
                     const sal_uInt8* pVerticesIt = aVertices.nProp.data() + 6;
                     std::size_t nVerticesPos = 6;
                     const sal_uInt8* pSegmentIt = aSegments.nProp.data();
+                    const sal_uInt8* pSegmentEnd = aSegments.nProp.data() + aSegments.nProp.size();
 
                     OStringBuffer aSegmentInfo(512);
                     OStringBuffer aVerticies(512);
@@ -289,12 +290,25 @@ void RtfSdrExport::Commit(EscherPropertyContainer& rProps, const tools::Rectangl
                     // number of segments
                     sal_uInt16 nSegments = impl_GetUInt16(pSegmentIt);
                     sal_Int32 nVertices = 0;
-                    aSegmentInfo.append("2;" + OString::number(nSegments));
+                    sal_Int32 nSegmentsWritten = 0;
                     pSegmentIt += 4;
 
                     for (; nSegments; --nSegments)
                     {
+                        if (pSegmentEnd - pSegmentIt < 2)
+                        {
+                            SAL_WARN("sw.rtf", "shape path segment list is shorter than its count, "
+                                               "path cut short");
+                            break;
+                        }
                         sal_uInt16 nSeg = impl_GetUInt16(pSegmentIt);
+                        if (EscherGetSegmentVertexBytes(nSeg, nPointSize)
+                            > aVertices.nProp.size() - nVerticesPos)
+                        {
+                            SAL_WARN("sw.rtf", "shape path segments ask for more points than the "
+                                               "shape has, path cut short");
+                            break;
+                        }
 
                         // The segment type is stored in the upper 3 bits
                         // and segment count is stored in the lower 13
@@ -303,6 +317,7 @@ void RtfSdrExport::Commit(EscherPropertyContainer& rProps, const tools::Rectangl
                         unsigned short nSegmentCount = nSeg & 0x03FF;
 
                         aSegmentInfo.append(";" + OString::number(static_cast<sal_Int32>(nSeg)));
+                        nSegmentsWritten++;
                         switch (nSegmentType)
                         {
                             case msopathLineTo:
@@ -368,9 +383,8 @@ void RtfSdrExport::Commit(EscherPropertyContainer& rProps, const tools::Rectangl
                         m_aShapeProps.insert(std::pair<OString, OString>(
                             "pVerticies", "8;" + OString::number(nVertices) + aVerticies));
                     }
-                    if (!aSegmentInfo.isEmpty())
-                        m_aShapeProps.insert(std::pair<OString, OString>(
-                            "pSegmentInfo", aSegmentInfo.makeStringAndClear()));
+                    m_aShapeProps.insert(std::pair<OString, OString>(
+                        "pSegmentInfo", "2;" + OString::number(nSegmentsWritten) + aSegmentInfo));
                 }
                 else
                     SAL_INFO(
