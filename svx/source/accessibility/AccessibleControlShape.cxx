@@ -332,7 +332,6 @@ OUString
 }
 
 IMPLEMENT_FORWARD_REFCOUNT( AccessibleControlShape, AccessibleShape )
-IMPLEMENT_GET_IMPLEMENTATION_ID( AccessibleControlShape )
 
 void SAL_CALL AccessibleControlShape::propertyChange( const PropertyChangeEvent& _rEvent )
 {

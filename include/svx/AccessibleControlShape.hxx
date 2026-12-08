@@ -86,7 +86,7 @@ private:
     DECLARE_XINTERFACE( )
 
     //---  XTypeProvider  --------------------------------------
-    DECLARE_XTYPEPROVIDER( )
+    virtual css::uno::Sequence<css::uno::Type> SAL_CALL getTypes() override;
 
     //---  XPropertyChangeListener  ----------------------------
     virtual void SAL_CALL propertyChange( const css::beans::PropertyChangeEvent& _rEvent ) override;
