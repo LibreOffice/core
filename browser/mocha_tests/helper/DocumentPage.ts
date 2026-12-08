@@ -208,12 +208,27 @@ function documentPageGaps(pageWindow: any): void {
 		return documentPageContext(pageWindow, this);
 	};
 	// An element counts as shown unless it or a parent has display none. The page has no
-	// stylesheets, so only inline styles hide an element.
-	pageWindow.HTMLElement.prototype.checkVisibility = function () {
-		for (let element = this; element; element = element.parentElement)
-			if (pageWindow.getComputedStyle(element).display === 'none') return false;
+	// stylesheets, so only inline styles and the class hidden, which jsdialogs.css sets to
+	// display none, hide an element.
+	const shown = (start: any) => {
+		for (let element = start; element; element = element.parentElement)
+			if (
+				element.classList.contains('hidden') ||
+				pageWindow.getComputedStyle(element).display === 'none'
+			)
+				return false;
 		return true;
 	};
+	pageWindow.HTMLElement.prototype.checkVisibility = function () {
+		return shown(this);
+	};
+	// A shown element has its parent as offset parent, and a hidden one has none.
+	Object.defineProperty(pageWindow.HTMLElement.prototype, 'offsetParent', {
+		get() {
+			return shown(this) ? this.parentElement : null;
+		},
+		configurable: true,
+	});
 	// innerText is the text content, without the line breaks a browser adds from the layout.
 	Object.defineProperty(pageWindow.HTMLElement.prototype, 'innerText', {
 		get() {
@@ -221,6 +236,17 @@ function documentPageGaps(pageWindow: any): void {
 		},
 		set(value: string) {
 			this.textContent = value;
+		},
+		configurable: true,
+	});
+	// The role property is the role attribute.
+	Object.defineProperty(pageWindow.Element.prototype, 'role', {
+		get() {
+			return this.getAttribute('role');
+		},
+		set(value: string) {
+			if (value === null) this.removeAttribute('role');
+			else this.setAttribute('role', value);
 		},
 		configurable: true,
 	});
