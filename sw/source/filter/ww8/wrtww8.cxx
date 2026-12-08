@@ -999,23 +999,43 @@ sal_uInt8 *WW8_WrPlcPn::CopyLastSprms(sal_uInt8 &rLen)
     return rF.CopyLastSprms(rLen);
 }
 
-void WW8_WrPlcPn::AppendFkpEntry(WW8_FC nEndFc,short nVarLen,const sal_uInt8* pSprms)
+// The longest properties that an empty FKP page holds next to its first FC and offset
+static sal_uInt16 lcl_MaxFkpSprmsLen(ePLCFT ePlc) { return ePlc == PAP ? 487 : 500; }
+
+// The longest paragraph properties that the data stream holds, as [MS-DOC] 2.9.210 PrcData limits
+// its cbGrpprl
+constexpr size_t MAX_DATA_STREAM_SPRMS_LEN = 0x3FA2;
+
+void WW8_WrPlcPn::AppendFkpEntry(WW8_FC nEndFc, size_t nSprmsLen, const sal_uInt8* pSprms)
 {
     WW8_WrFkp* pF = m_Fkps.back().get();
+
+    short nVarLen = 0;
+    if (nSprmsLen <= lcl_MaxFkpSprmsLen(m_ePlc))
+        nVarLen = nSprmsLen;
+    else if (PAP != m_ePlc)
+        SAL_WARN("sw.ww8", "character properties of " << nSprmsLen
+                                                      << " bytes do not fit a page, not exported");
 
     // big sprm? build the sprmPHugePapx
     sal_uInt8* pNewSprms = const_cast<sal_uInt8*>(pSprms);
     sal_uInt8 aHugePapx[ 8 ];
-    if (PAP == m_ePlc && 488 <= nVarLen)
+    if (PAP == m_ePlc && nSprmsLen > lcl_MaxFkpSprmsLen(PAP))
     {
         sal_uInt8* p = aHugePapx;
         *p++ = *pSprms++;           // set style Id
         *p++ = *pSprms++;
-        nVarLen -= 2;
+        nSprmsLen -= 2;
+        if (nSprmsLen > MAX_DATA_STREAM_SPRMS_LEN)
+        {
+            SAL_WARN("sw.ww8", "paragraph properties of " << nSprmsLen
+                                                          << " bytes are too long, not exported");
+            nSprmsLen = 0;
+        }
 
         sal_uInt64 nDataPos = m_rWrt.m_pDataStrm->Tell();
-        SwWW8Writer::WriteShort( *m_rWrt.m_pDataStrm, nVarLen );
-        m_rWrt.m_pDataStrm->WriteBytes(pSprms, nVarLen);
+        m_rWrt.m_pDataStrm->WriteUInt16(nSprmsLen);
+        m_rWrt.m_pDataStrm->WriteBytes(pSprms, nSprmsLen);
 
         Set_UInt16( p, 0x6646 );    // set SprmCode
         Set_UInt32( p, nDataPos );  // set startpos (FC) in the datastream
@@ -1182,7 +1202,11 @@ bool WW8_WrFkp::Append( WW8_FC nEndFc, sal_uInt16 nVarLen, const sal_uInt8* pSpr
 {
     assert((!nVarLen || pSprms) && "Item pointer missing");
 
-    OSL_ENSURE( nVarLen < ( ( m_ePlc == PAP ) ? 497U : 502U ), "Sprms too long !" );
+    if (nVarLen > lcl_MaxFkpSprmsLen(m_ePlc))
+    {
+        SAL_WARN("sw.ww8", "properties of " << nVarLen << " bytes do not fit a page, not exported");
+        nVarLen = 0;
+    }
 
     if( m_bCombined )
     {
