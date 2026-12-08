@@ -1133,8 +1133,8 @@ void Admin::triggerMemoryCleanup(const size_t totalMem)
     // prepare document list sorted by most idle times
     const std::vector<DocBasicInfo> docList = _model.getDocumentsSortedByIdle();
 
-    LOG_TRC("OOM: Memory to free: " << memToFreePercentage << "% (" << memToFreeKb << " KB) from "
-                                    << docList.size() << " docs");
+    LOG_WRN("OOM: Memory to free: " << memToFreePercentage <<
+            "% (" << memToFreeKb << " KB) from " << docList.size() << " docs");
 
     for (const auto& doc : docList)
     {
@@ -1146,7 +1146,7 @@ void Admin::triggerMemoryCleanup(const size_t totalMem)
             // Kill the saved documents first.
             LOG_WRN("OOM: Killing saved document with DocKey ["
                     << doc.getDocKey() << "], Idletime: [" << doc.getIdleTime() << "] using "
-                    << doc.getMem() << " KB");
+                    << doc.getMem() << " KB - vs. memToFree " << memToFreeKb << " KB");
             COOLWSD::closeDocument(doc.getDocKey(), "oom");
             memToFreeKb -= doc.getMem();
             if (memToFreeKb <= MinMemToFreeKB)
@@ -1158,6 +1158,11 @@ void Admin::triggerMemoryCleanup(const size_t totalMem)
             LOG_DBG("Saving document: DocKey [" << doc.getDocKey() << ']');
             COOLWSD::autoSave(doc.getDocKey());
         }
+    }
+    if (memToFreeKb > MinMemToFreeKB)
+    {
+        LOG_WRN("OOM: failed to identify enough inactive documents to cleanup");
+        // FIXME: perhaps we should then target the largest documents ...
     }
 }
 
