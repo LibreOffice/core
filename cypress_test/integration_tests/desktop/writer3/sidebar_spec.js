@@ -92,11 +92,20 @@ describe(['tagdesktop'], 'Sidebar tests', function() {
 		cy.cGet('.MathElementsPanel').should('not.exist');
 	}
 
-	it('Show formula Elements in the Formula tab with the sidebar closed', function() {
+	it('Sidebar stays closed while a formula is edited and after it is left', function() {
 		desktopHelper.sidebarToggle();
 		cy.cGet('#sidebar-dock-wrapper').should('not.be.visible');
 
 		checkMathElementsVisibility();
+
+		cy.cGet('#sidebar-dock-wrapper').should('not.be.visible');
+
+		// Click on the document, outside the formula, to leave it.
+		cy.cGet('#document-container').click(400, 600);
+		cy.cGet('#Formula-tab-label').should('not.be.visible');
+		cy.getFrameWindow().then(function(win) {
+			return helper.processToIdle(win);
+		});
 
 		cy.cGet('#sidebar-dock-wrapper').should('not.be.visible');
 	});

@@ -24,6 +24,7 @@
 #include <comphelper/string.hxx>
 #include <svl/globalnameitem.hxx>
 #include <sfx2/frmdescr.hxx>
+#include <sfx2/notebookbar/SfxNotebookBar.hxx>
 #include <sfx2/objface.hxx>
 #include <sfx2/sidebar/Sidebar.hxx>
 #include <sfx2/viewfrm.hxx>
@@ -421,8 +422,10 @@ void SwTextShell::ExecInsert(SfxRequest &rReq)
 
     case FN_INSERT_SMA:
         {
-            // if sidebar is closed - open to show elements deck
-            if (comphelper::COKit::isActive())
+            // The Elements deck of the sidebar carries the elements of the formula, unless the
+            // notebookbar of the view has them in its Formula tab.
+            if (comphelper::COKit::isActive()
+                && !sfx2::SfxNotebookBar::HostsMathElements(&GetView()))
                 sfx2::sidebar::Sidebar::Setup(u"");
 
             // #i34343# Inserting a math object into an autocompletion crashes
