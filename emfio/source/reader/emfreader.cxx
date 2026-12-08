@@ -803,6 +803,11 @@ namespace emfio
             return;
         if (nPoly * sizeof(sal_uInt32) > nEndPos - mpInputStream->Tell())
             return;
+        if (nPoly > SAL_MAX_UINT16)
+        {
+            SAL_WARN("emfio", "polypolygon record has " << nPoly << " polygons, more than we can handle");
+            return;
+        }
 
         // Get number of points in each polygon
         std::vector<sal_uInt32> aPoints(nPoly);
@@ -830,6 +835,12 @@ namespace emfio
                 SAL_WARN("emfio", "polygon " << i << " claims " << nPointCount
                          << " points but only " << nRemainingSize / (sizeof(T) * 2)
                          << " fit in remaining stream");
+                return;
+            }
+            if (nPointCount > SAL_MAX_UINT16)
+            {
+                SAL_WARN("emfio", "polygon " << i << " has " << nPointCount
+                         << " points, more than we can handle");
                 return;
             }
             std::vector<Point> aPtAry(nPointCount);
