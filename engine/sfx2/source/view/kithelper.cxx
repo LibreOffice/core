@@ -838,23 +838,17 @@ void KitHelper::notifyWindow(const SfxViewShell* pThisView,
     if (nKitWindowId == 0 || DisableCallbacks::disabled())
         return;
 
-    OStringBuffer aPayload =
-        "{ \"id\": \"" + OString::number(nKitWindowId) + "\""
-        ", \"action\": \"" + OUStringToOString(rAction, RTL_TEXTENCODING_UTF8) + "\"";
+    tools::JsonWriter aJson;
+    aJson.put("id", OString::number(nKitWindowId));
+    aJson.put(u"action", rAction);
 
     for (const auto& rItem: rPayload)
     {
         if (!rItem.first.isEmpty() && !rItem.second.isEmpty())
-        {
-            auto aFirst = rItem.first.replaceAll("\""_ostr, "\\\""_ostr);
-            auto aSecond = rItem.second.replaceAll("\""_ostr, "\\\""_ostr);
-            aPayload.append(", \"" + aFirst + "\": \"" + aSecond + "\"");
-        }
+            aJson.put(rItem.first, rItem.second);
     }
-    aPayload.append('}');
 
-    const OString s = aPayload.makeStringAndClear();
-    pThisView->viewCallback(COKitCallbackType::WINDOW, s);
+    pThisView->viewCallback(COKitCallbackType::WINDOW, aJson.finishAndGetAsOString());
 }
 
 void KitHelper::notifyCursorInvalidation(SfxViewShell const* pThisView, tools::Rectangle const* pRect, bool bControlEvent, int windowID)
