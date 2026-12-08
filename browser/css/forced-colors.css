@@ -195,6 +195,15 @@
 		background-color: Highlight;
 	}
 
+	.ui-progressdots-bars .ui-progressdots-dot {
+		background-color: CanvasText;
+	}
+
+	.ui-progressdots-bars .ui-progressdots-dot.ui-progressdots-current,
+	.ui-progressdots-bars .ui-progressdots-dot.ui-progressdots-done {
+		background-color: Highlight;
+	}
+
 	/* The selected card keeps its own colors and gets a thick frame in the highlight color. */
 	.ui-cardview-option input:checked + .ui-cardview-card {
 		forced-color-adjust: none;

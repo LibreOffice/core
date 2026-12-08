@@ -717,6 +717,8 @@ interface ChipWidgetJSON extends WidgetJSON {
 interface ProgressDotsWidgetJSON extends WidgetJSON {
 	count: number; // number of steps, one dot each
 	current: number; // index of the current step, starting at 0
+	bars?: boolean; // one bar per step, and the bars up to the current step are filled
+	selectable?: boolean; // each dot is a button that moves to its step
 }
 
 // One card of a 'cardview'.

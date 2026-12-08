@@ -855,7 +855,7 @@ algned to the bottom */
 	outline-offset: -2px;
 }
 
-body button:not(.ui-corner-all):not(.button):not(.button-primary):not(.unobutton):not(.form-field-button):not(.notebookbar.ui-tab):not(.ui-expander-btn):not(.arrowbackground):not(.ui-combobox-button):not(.inserttable-grid .col):not(.spinfieldbutton-up):not(.spinfieldbutton-down):not(.slide-import-source-main):not(.ui-chip-main):not(.ui-chip-action):not([aria-disabled='true']):not(.snackbar *):hover {
+body button:not(.ui-corner-all):not(.button):not(.button-primary):not(.unobutton):not(.form-field-button):not(.notebookbar.ui-tab):not(.ui-expander-btn):not(.arrowbackground):not(.ui-combobox-button):not(.inserttable-grid .col):not(.spinfieldbutton-up):not(.spinfieldbutton-down):not(.slide-import-source-main):not(.ui-chip-main):not(.ui-chip-action):not(.ui-progressdots-dot):not([aria-disabled='true']):not(.snackbar *):hover {
 	color: rgba(var(--doc-type), 1) !important;
 	background-color: var(--color-background-darker) !important;
 }
@@ -3776,6 +3776,55 @@ button.has-img img {
 	.ui-progressdots-dot.ui-progressdots-current {
 		animation: none;
 	}
+}
+
+/* progressdots with bars: one bar per step, filled up to the current step. */
+.ui-progressdots-bars {
+	min-width: 0;
+}
+
+.ui-progressdots-bars .ui-progressdots-dot {
+	flex: 0 1 32px;
+	width: 32px;
+	min-width: 16px;
+	height: 4px;
+	border-radius: 2px;
+	background-color: var(--color-border);
+	animation: none;
+}
+
+.ui-progressdots-bars .ui-progressdots-dot.ui-progressdots-current,
+.ui-progressdots-bars .ui-progressdots-dot.ui-progressdots-done {
+	background-color: var(--progressdots-current);
+}
+
+/* A selectable dot is a button. The ::after makes the target 24 px high, so
+   the dot or bar keeps its size and its round corners. */
+.ui-progressdots-selectable .ui-progressdots-dot {
+	position: relative;
+	margin: 0;
+	padding: 0;
+	border: none;
+	cursor: pointer;
+}
+
+.ui-progressdots-selectable .ui-progressdots-dot::after {
+	content: '';
+	position: absolute;
+	inset: -10px 0;
+}
+
+.ui-progressdots-selectable .ui-progressdots-dot:hover:not(.ui-progressdots-current) {
+	background-color: var(--color-border-darker);
+}
+
+.ui-progressdots-bars.ui-progressdots-selectable .ui-progressdots-dot.ui-progressdots-done:hover {
+	background-color: var(--progressdots-current);
+}
+
+.ui-progressdots-selectable .ui-progressdots-dot:focus-visible {
+	outline: 2px solid var(--color-primary);
+	outline-offset: 2px;
 }
 
 /* busy popup */
