@@ -268,27 +268,59 @@ public:
     }
 };
 
-/// A test that edits the document in the view of its first connection and follows its saves.
+/// A test that edits the document in the view of its first connection and follows its saves. The
+/// document holds OriginalDocumentContent. The first edit puts "CCCC" at its start, and the second
+/// edit puts "DDDD" after that.
 class WopiEditTest : public WopiTestServer
 {
 protected:
-    WopiEditTest(const std::string& name, const std::string& contents)
-        : WopiTestServer(name, contents)
+    static constexpr auto OriginalDocumentContent = "Original contents";
+    static constexpr auto FirstDocumentContent = "CCCCOriginal contents\n";
+    static constexpr auto SecondDocumentContent = "CCCCDDDDOriginal contents\n";
+
+    explicit WopiEditTest(const std::string& name)
+        : WopiTestServer(name, OriginalDocumentContent)
     {
     }
 
-    /// Types the text into the view of the first connection.
-    void typeText(const std::string& text)
+public:
+    void configure(Poco::Util::LayeredConfiguration& config) override
     {
-        std::shared_ptr<http::WebSocketSession> ws = getWebSocketAt(0);
-        helpers::sendText(ws, text, getTestname());
+        WopiTestServer::configure(config);
+
+        // The tests of a suite share one configuration, so each test starts from the default.
+        config.setBool("per_document.always_save_on_exit", false);
     }
+
+protected:
+    /// Connects the view and loads the document in it.
+    void loadDocument()
+    {
+        TST_LOG("Load: initWebsocket.");
+        initWebsocket("/wopi/files/0?access_token=anything");
+
+        WSD_CMD("load url=" + getWopiSrc());
+    }
+
+    /// Types the first edit into the view.
+    void typeFirstEdit() { typeText("CCCC"); }
+
+    /// Types the second edit into the view.
+    void typeSecondEdit() { typeText("DDDD"); }
 
     /// True when the message is the result of a save of the document.
     static bool isSaveResult(const Message& message)
     {
         return message.firstTokenMatches("unocommandresult:") &&
                message.contains("\".uno:Save\"");
+    }
+
+private:
+    /// Types the text into the view of the first connection.
+    void typeText(const std::string& text)
+    {
+        std::shared_ptr<http::WebSocketSession> ws = getWebSocketAt(0);
+        helpers::sendText(ws, text, getTestname());
     }
 };
 
@@ -304,10 +336,6 @@ class UnitWOPISaveDuringUpload : public WopiEditTest
                WaitSecondModifiedStatus, WaitDocClose)
     _phase;
 
-    static constexpr auto OriginalDocumentContent = "Original contents";
-    static constexpr auto FirstDocumentContent = "CCCCOriginal contents\n";
-    static constexpr auto SecondDocumentContent = "CCCCDDDDOriginal contents\n";
-
     /// The first upload has reached the WOPI host.
     std::atomic<bool> _firstUploadStarted;
     /// Set once the view is closed.
@@ -317,7 +345,7 @@ class UnitWOPISaveDuringUpload : public WopiEditTest
 
 public:
     UnitWOPISaveDuringUpload()
-        : WopiEditTest("UnitWOPISaveDuringUpload", OriginalDocumentContent)
+        : WopiEditTest("UnitWOPISaveDuringUpload")
         , _phase(Phase::Load)
         , _firstUploadStarted(false)
         , _viewClosed(false)
@@ -331,7 +359,7 @@ public:
 
     void configure(Poco::Util::LayeredConfiguration& config) override
     {
-        WopiTestServer::configure(config);
+        WopiEditTest::configure(config);
 
         config.setBool("per_document.always_save_on_exit", true);
     }
@@ -391,7 +419,7 @@ public:
         LOK_ASSERT_STATE(_phase, Phase::WaitLoadStatus);
 
         TRANSITION_STATE(_phase, Phase::WaitModifiedStatus);
-        typeText("CCCC");
+        typeFirstEdit();
 
         return true;
     }
@@ -425,10 +453,7 @@ public:
             {
                 TRANSITION_STATE(_phase, Phase::WaitLoadStatus);
 
-                TST_LOG("Load: initWebsocket.");
-                initWebsocket("/wopi/files/0?access_token=anything");
-
-                WSD_CMD("load url=" + getWopiSrc());
+                loadDocument();
                 break;
             }
             case Phase::WaitFirstUpload:
@@ -437,7 +462,7 @@ public:
                 {
                     TST_LOG("The first upload runs. Modifying the document again");
                     TRANSITION_STATE(_phase, Phase::WaitSecondModifiedStatus);
-                    typeText("DDDD");
+                    typeSecondEdit();
                 }
                 break;
             }
@@ -462,10 +487,6 @@ class UnitWOPIForcedSaveDuringFailedUpload : public WopiEditTest
                WaitSecondModifiedStatus, WaitRetry, Done)
     _phase;
 
-    static constexpr auto OriginalDocumentContent = "Original contents";
-    static constexpr auto FirstDocumentContent = "CCCCOriginal contents\n";
-    static constexpr auto SecondDocumentContent = "CCCCDDDDOriginal contents\n";
-
     /// The first upload has reached the WOPI host.
     std::atomic<bool> _firstUploadStarted;
     /// Set once the forced upload is asked for.
@@ -475,7 +496,7 @@ class UnitWOPIForcedSaveDuringFailedUpload : public WopiEditTest
 
 public:
     UnitWOPIForcedSaveDuringFailedUpload()
-        : WopiEditTest("UnitWOPIForcedSaveDuringFailedUpload", OriginalDocumentContent)
+        : WopiEditTest("UnitWOPIForcedSaveDuringFailedUpload")
         , _phase(Phase::Load)
         , _firstUploadStarted(false)
         , _forcedUploadRequested(false)
@@ -537,7 +558,7 @@ public:
         LOK_ASSERT_STATE(_phase, Phase::WaitLoadStatus);
 
         TRANSITION_STATE(_phase, Phase::WaitModifiedStatus);
-        typeText("CCCC");
+        typeFirstEdit();
 
         return true;
     }
@@ -570,10 +591,7 @@ public:
             {
                 TRANSITION_STATE(_phase, Phase::WaitLoadStatus);
 
-                TST_LOG("Load: initWebsocket.");
-                initWebsocket("/wopi/files/0?access_token=anything");
-
-                WSD_CMD("load url=" + getWopiSrc());
+                loadDocument();
                 break;
             }
             case Phase::WaitFirstUpload:
@@ -582,7 +600,7 @@ public:
                 {
                     TST_LOG("The first upload runs. Modifying the document again");
                     TRANSITION_STATE(_phase, Phase::WaitSecondModifiedStatus);
-                    typeText("DDDD");
+                    typeSecondEdit();
                 }
                 break;
             }
@@ -608,10 +626,6 @@ class UnitWOPISaveDuringRetryUpload : public WopiEditTest
                WaitSecondModifiedStatus, WaitDocClose)
     _phase;
 
-    static constexpr auto OriginalDocumentContent = "Original contents";
-    static constexpr auto FirstDocumentContent = "CCCCOriginal contents\n";
-    static constexpr auto SecondDocumentContent = "CCCCDDDDOriginal contents\n";
-
     /// The retry of the first upload has reached the WOPI host.
     std::atomic<bool> _retryStarted;
     /// Set once the view is closed.
@@ -621,7 +635,7 @@ class UnitWOPISaveDuringRetryUpload : public WopiEditTest
 
 public:
     UnitWOPISaveDuringRetryUpload()
-        : WopiEditTest("UnitWOPISaveDuringRetryUpload", OriginalDocumentContent)
+        : WopiEditTest("UnitWOPISaveDuringRetryUpload")
         , _phase(Phase::Load)
         , _retryStarted(false)
         , _viewClosed(false)
@@ -635,7 +649,7 @@ public:
 
     void configure(Poco::Util::LayeredConfiguration& config) override
     {
-        WopiTestServer::configure(config);
+        WopiEditTest::configure(config);
 
         config.setBool("per_document.always_save_on_exit", true);
     }
@@ -702,7 +716,7 @@ public:
         LOK_ASSERT_STATE(_phase, Phase::WaitLoadStatus);
 
         TRANSITION_STATE(_phase, Phase::WaitModifiedStatus);
-        typeText("CCCC");
+        typeFirstEdit();
 
         return true;
     }
@@ -736,10 +750,7 @@ public:
             {
                 TRANSITION_STATE(_phase, Phase::WaitLoadStatus);
 
-                TST_LOG("Load: initWebsocket.");
-                initWebsocket("/wopi/files/0?access_token=anything");
-
-                WSD_CMD("load url=" + getWopiSrc());
+                loadDocument();
                 break;
             }
             case Phase::WaitRetry:
@@ -748,7 +759,7 @@ public:
                 {
                     TST_LOG("The retry runs. Modifying the document again");
                     TRANSITION_STATE(_phase, Phase::WaitSecondModifiedStatus);
-                    typeText("DDDD");
+                    typeSecondEdit();
                 }
                 break;
             }
@@ -772,10 +783,6 @@ class UnitWOPIThrottledSaveAfterSaveAs : public WopiEditTest
                WaitSecondModifiedStatus, WaitSecondSave, WaitSaveAs, WaitUpload, Done)
     _phase;
 
-    static constexpr auto OriginalDocumentContent = "Original contents";
-    static constexpr auto FirstDocumentContent = "CCCCOriginal contents\n";
-    static constexpr auto SecondDocumentContent = "CCCCDDDDOriginal contents\n";
-
     /// Set once the second save is asked for.
     std::atomic<bool> _secondSaveRequested;
     /// Set when the second save ends.
@@ -783,7 +790,7 @@ class UnitWOPIThrottledSaveAfterSaveAs : public WopiEditTest
 
 public:
     UnitWOPIThrottledSaveAfterSaveAs()
-        : WopiEditTest("UnitWOPIThrottledSaveAfterSaveAs", OriginalDocumentContent)
+        : WopiEditTest("UnitWOPIThrottledSaveAfterSaveAs")
         , _phase(Phase::Load)
         , _secondSaveRequested(false)
         , _secondSaveEnded(false)
@@ -793,7 +800,7 @@ public:
 
     void configure(Poco::Util::LayeredConfiguration& config) override
     {
-        WopiTestServer::configure(config);
+        WopiEditTest::configure(config);
 
         // The upload after a failure waits longer than the test runs.
         config.setUInt("per_document.min_time_between_uploads_ms", 300000);
@@ -844,7 +851,7 @@ public:
         LOK_ASSERT_STATE(_phase, Phase::WaitFailedUpload);
 
         TRANSITION_STATE(_phase, Phase::WaitSecondModifiedStatus);
-        typeText("DDDD");
+        typeSecondEdit();
 
         return true;
     }
@@ -868,7 +875,7 @@ public:
         LOK_ASSERT_STATE(_phase, Phase::WaitLoadStatus);
 
         TRANSITION_STATE(_phase, Phase::WaitModifiedStatus);
-        typeText("CCCC");
+        typeFirstEdit();
 
         return true;
     }
@@ -900,10 +907,7 @@ public:
             {
                 TRANSITION_STATE(_phase, Phase::WaitLoadStatus);
 
-                TST_LOG("Load: initWebsocket.");
-                initWebsocket("/wopi/files/0?access_token=anything");
-
-                WSD_CMD("load url=" + getWopiSrc());
+                loadDocument();
                 break;
             }
             case Phase::WaitSecondSave:
@@ -939,9 +943,6 @@ class UnitWOPIForcedSaveDuringFailedConnect : public WopiEditTest
                WaitSecondModifiedStatus, WaitRetry, Done)
     _phase;
 
-    static constexpr auto OriginalDocumentContent = "Original contents";
-    static constexpr auto SecondDocumentContent = "CCCCDDDDOriginal contents\n";
-
     /// Set when the next name lookup is held back and then fails.
     std::atomic<bool> _holdNextLookup;
     /// The upload is connecting, with its name lookup held back.
@@ -953,7 +954,7 @@ class UnitWOPIForcedSaveDuringFailedConnect : public WopiEditTest
 
 public:
     UnitWOPIForcedSaveDuringFailedConnect()
-        : WopiEditTest("UnitWOPIForcedSaveDuringFailedConnect", OriginalDocumentContent)
+        : WopiEditTest("UnitWOPIForcedSaveDuringFailedConnect")
         , _phase(Phase::Load)
         , _holdNextLookup(false)
         , _connectStarted(false)
@@ -1016,7 +1017,7 @@ public:
         LOK_ASSERT_STATE(_phase, Phase::WaitLoadStatus);
 
         TRANSITION_STATE(_phase, Phase::WaitModifiedStatus);
-        typeText("CCCC");
+        typeFirstEdit();
 
         return true;
     }
@@ -1050,10 +1051,7 @@ public:
             {
                 TRANSITION_STATE(_phase, Phase::WaitLoadStatus);
 
-                TST_LOG("Load: initWebsocket.");
-                initWebsocket("/wopi/files/0?access_token=anything");
-
-                WSD_CMD("load url=" + getWopiSrc());
+                loadDocument();
                 break;
             }
             case Phase::WaitConnect:
@@ -1062,7 +1060,7 @@ public:
                 {
                     TST_LOG("The first upload connects. Modifying the document again");
                     TRANSITION_STATE(_phase, Phase::WaitSecondModifiedStatus);
-                    typeText("DDDD");
+                    typeSecondEdit();
                 }
                 break;
             }
