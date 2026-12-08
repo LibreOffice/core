@@ -92,11 +92,16 @@ describe(['tagdesktop'], 'Impress: zoom of a read-only presentation', function()
 			};
 
 			// The test build zooms in one step. The user sees the animated zoom, so turn
-			// the animation on for this zoom.
+			// the animation on for this zoom. A long animation still draws frames between the
+			// start and the end when the browser is slow.
 			win.L.Browser.cypressTest = false;
+			win.app.zoomControl.zoomDurationMs = 2000;
 		});
 
 		desktopHelper.zoomOut();
+		cy.getFrameWindow().should(function(win) {
+			expect(win.app.sectionContainer.getAnimatingSectionName()).to.be.null;
+		});
 
 		cy.then(function() {
 			win.L.Browser.cypressTest = true;
