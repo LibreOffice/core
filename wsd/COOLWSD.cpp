@@ -1116,7 +1116,7 @@ bool COOLWSD::IndirectionServerEnabled = false;
 
 static std::string UnitTestLibrary;
 
-unsigned int COOLWSD::NumPreSpawnedChildren = 0;
+int COOLWSD::NumPreSpawnedChildren = 0;
 std::unique_ptr<TraceFileWriter> COOLWSD::TraceDumper;
 
 #if !MOBILEAPP

@@ -68,7 +68,7 @@ public:
 
     // An Application is a singleton anyway,
     // so just keep these as statics.
-    static unsigned int NumPreSpawnedChildren;
+    static int NumPreSpawnedChildren;
     static bool NoCapsForKit;
     static bool RequireLandlock;
     static bool LandlockAvailable;
