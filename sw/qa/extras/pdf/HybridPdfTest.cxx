@@ -11,6 +11,7 @@
 #include <docsh.hxx>
 #include <unotxdoc.hxx>
 #include <config_poppler.h>
+#include <vcl/filter/PDFiumLibrary.hxx>
 
 namespace
 {
@@ -78,6 +79,12 @@ void HybridPdfTest::testHybridWithAdditionalStreamsAndAttachedFile()
 void HybridPdfTest::testHybridWithAttachedFileAndPass()
 {
 #if ENABLE_PDFIMPORT
+    // The attached file is extracted using PDFium (see getEmbeddedFile() in
+    // sdext/source/pdfimport/filterdet.cxx), without it the PDF is imported
+    // as a Draw document instead of a hybrid one.
+    if (!vcl::pdf::PDFiumLibrary::get())
+        return;
+
     // Load PDF document with an embedded ODT document
     // The ODT document is embedded using an attached file conforming to the PDF specs
     // it doesn't have the "/AdditionalStreams"
