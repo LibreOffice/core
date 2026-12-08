@@ -547,7 +547,7 @@ window.L.Control.NotebookbarBuilder = window.L.Control.JSDialogBuilder.extend({
 		$(control.button).unbind('click');
 		$(control.label).unbind('click');
 		$(control.container).click(function () {
-			(new Menubar())._executeAction.bind({_map: builder.options.map})(undefined, {id: originalDataId});
+			Menubar.executeMenuActionFor(builder.options.map, originalDataId);
 		});
 		builder._preventDocumentLosingFocusOnClick(control.container);
 	},

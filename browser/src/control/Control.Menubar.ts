@@ -3469,6 +3469,15 @@ class Menubar extends window.L.Control {
 		this._executeAction(undefined, {id: id});
 	}
 
+	/**
+	 * Runs a menu entry for a document, whether or not its UI shows the menubar.
+	 * @param map - The map of the document.
+	 * @param id - The menu item ID.
+	 */
+	static executeMenuActionFor(map: any, id: string): void {
+		new Menubar()._executeAction.bind({ _map: map })(undefined, { id: id });
+	}
+
 	private _getMenuDefinitions(menu: any[], docType: string): Array<MenuDefinition> {
 		const entries: Array<MenuDefinition> = [];
 		for (const item of menu) {
