@@ -9,6 +9,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+'use strict';
+
 // The bridge between the LibreLogo panel and the document. Everything that
 // touches the document runs inside the kit through cool.remote; this
 // module queues those operations and ships them in batches so a run costs a
@@ -16,7 +18,7 @@
 
 // Queues document operations from the panel and ships them to the kit in
 // batches, one flush at a time.
-export class KitBridge {
+class KitBridge {
 	constructor(options) {
 		this.maxOpsPerCall = (options && options.maxOpsPerCall) || 100;
 		this.queue = [];

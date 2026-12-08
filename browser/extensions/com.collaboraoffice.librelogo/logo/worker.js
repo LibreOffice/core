@@ -23,12 +23,7 @@
 //               { type: 'error', message, line, kind }
 //               { type: 'done', halted }
 
-import { LogoLocale } from './l10n.js';
-import { Interpreter, HaltSignal } from './interp.js';
-import { Turtle } from './turtle.js';
-import { SvgRenderer, drawingBounds, bbox } from './svg.js';
-import { LogoError } from './values.js';
-import { LogoSyntaxError } from './lexer.js';
+'use strict';
 
 let locale = null;
 let turtle = null;

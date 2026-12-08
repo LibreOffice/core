@@ -27,10 +27,9 @@
 // color is LibreLogo's integer (0xTTRRGGBB, TT = transparency 0..255) or a
 // gradient array [color1, color2, style, angle, border, x, y, i1, i2].
 
-import { LogoError, Tuple, seqItems, isSequence } from './values.js';
-import { COLORS } from './l10n.js';
+'use strict';
 
-export const DEFAULT_PAGE = [595.3, 841.89]; // A4 in points
+const DEFAULT_PAGE = [595.3, 841.89]; // A4 in points
 const DEFAULT_FILLCOLOR = 0x8000cc00; // 50% transparent green
 const DEFAULT_PENSIZE = 0.5;
 const BASE_FONT = 'Linux Biolinum G';
@@ -50,7 +49,7 @@ function deg2rad(d) {
 	return d * Math.PI / 180;
 }
 
-export function colorComponents(c) {
+function colorComponents(c) {
 	const a = [(c & 0xff0000) >> 16, (c & 0xff00) >> 8, c & 0xff];
 	if (c > 0xffffff) a.push((c >>> 24) & 0xff);
 	return a;
@@ -58,7 +57,7 @@ export function colorComponents(c) {
 
 // The turtle: its position, heading, pen and fill state, and the list of
 // shapes it has drawn, with the drawing commands that add to them.
-export class Turtle {
+class Turtle {
 	constructor(locale, options) {
 		this.locale = locale;
 		this.random = (options && options.random) || Math.random;
@@ -727,5 +726,3 @@ export class Turtle {
 		return null;
 	}
 }
-
-export { Tuple };

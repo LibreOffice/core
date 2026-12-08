@@ -9,12 +9,14 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+'use strict';
+
 // Ready-made programs for the Examples menu. The sources use English
 // keywords, which every language accepts, so one text works everywhere; the
 // panel translates only the menu labels (see Panel.exampleName). Keep this in
 // sync with that switch.
 
-export const EXAMPLES = [
+const EXAMPLES = [
 	{
 		id: 'star',
 		source: `; A five-pointed star

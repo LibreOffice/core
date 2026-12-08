@@ -16,10 +16,10 @@
 // argument list ("star(100, 'red')"); operators inside an argument bind
 // tighter than the call, so "PRINT 5 + 10" prints 15.
 
-import { T, LogoSyntaxError } from './lexer.js';
+'use strict';
 
 // Commands usable as statements, with their argument count.
-export const COMMANDS = {
+const COMMANDS = {
 	FORWARD: 1, BACKWARD: 1, TURNLEFT: 1, TURNRIGHT: 1, PENUP: 0, PENDOWN: 0,
 	HOME: 0, POINT: 0, CIRCLE: 1, ELLIPSE: 1, SQUARE: 1, RECTANGLE: 1,
 	LABEL: 1, TEXT: 1, PENCOLOR: 1, PENWIDTH: 1, PENSTYLE: 1, PENJOINT: 1,
@@ -32,7 +32,7 @@ export const COMMANDS = {
 
 // Functions usable inside expressions, with their argument count
 // (RANGE takes one to three).
-export const FUNCTIONS = {
+const FUNCTIONS = {
 	RANDOM: 1, INT: 1, FLOAT: 1, STR: 1, SQRT: 1, LOG10: 1, SIN: 1, COS: 1,
 	ROUND: 1, ABS: 1, COUNT: 1, SET: 1, RANGE: 3, LIST: 1, TUPLE: 1,
 	SORTED: 1, RESUB: 3, RESEARCH: 2, REFINDALL: 2, MIN: 1, MAX: 1, INPUT: 1,
@@ -40,7 +40,7 @@ export const FUNCTIONS = {
 
 // Setter commands that read the current value when used inside an
 // expression without an argument: "PRINT FILLCOLOR", "p = POSITION".
-export const GETTERS = new Set([
+const GETTERS = new Set([
 	'PENCOLOR', 'PENWIDTH', 'PENSTYLE', 'PENJOINT', 'PENCAP', 'FILLCOLOR',
 	'FILLTRANSPARENCY', 'PENTRANSPARENCY', 'FONTCOLOR', 'FONTTRANSPARENCY',
 	'FONTHEIGHT', 'FONTWEIGHT', 'FONTSTYLE', 'FONTFAMILY', 'POSITION',
@@ -68,7 +68,7 @@ function assignOp(tok) {
 }
 
 // Builds the AST that interp.js walks from the lexer's tokens.
-export class Parser {
+class Parser {
 	constructor(tokens, locale) {
 		this.toks = tokens;
 		this.locale = locale;
@@ -638,6 +638,6 @@ export class Parser {
 	}
 }
 
-export function parse(tokens, locale) {
+function parse(tokens, locale) {
 	return new Parser(tokens, locale).parseProgram();
 }

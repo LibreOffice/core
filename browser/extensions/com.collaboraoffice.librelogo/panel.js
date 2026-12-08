@@ -13,13 +13,18 @@
 // output. The program runs in a Web Worker (logo/worker.js); the resulting
 // drawing goes into the document through kit.js.
 
-import { KitBridge } from './kit.js';
-import { LogoLocale } from './logo/l10n.js';
-import { DEFAULT_PAGE } from './logo/turtle.js';
-import { LIBRELOGO_NS } from './logo/svg.js';
-import { EXAMPLES } from './logo/examples.js';
+'use strict';
 
 const $ = (id) => document.getElementById(id);
+
+// The worker runs from a blob: URL of its scripts' text (as a frame with an opaque origin can start
+// a worker from no other URL):
+async function workerUrl() {
+	const names = ['values', 'lexer', 'l10n', 'parser', 'interp', 'turtle', 'svg', 'worker'];
+	const scripts =
+		await Promise.all(names.map((name) => window.cool.readFile('logo/' + name + '.js')));
+	return URL.createObjectURL(new Blob([scripts.join('\n')], { type: 'text/javascript' }));
+}
 
 // The sidebar panel: wires the editor, command line, preview and options to the
 // Web Worker that runs programs and the KitBridge that draws into the document.
@@ -27,6 +32,7 @@ class Panel {
 	constructor() {
 		this.bridge = new KitBridge();
 		this.worker = null;
+		this.workerUrl = null;
 		this.running = false;
 		this.state = null; // last turtle snapshot, restored after Stop
 		this.lastFrame = null;
@@ -49,10 +55,10 @@ class Panel {
 		await window.cool.l10n.ready;
 		this.bindUi();
 		this.populateExamples();
-		const resp = await fetch('l10n/logo-l10n.json');
-		this.table = await resp.json();
+		this.table = JSON.parse(await window.cool.readFile('l10n/logo-l10n.json'));
 		await this.refreshLogoLanguage();
 		await this.refreshPageSize();
+		this.workerUrl = await workerUrl();
 		this.startWorker();
 		// Commands from the Logo notebookbar tab / menu arrive from the host:
 		window.cool.onCommand = (id) => this.command(id);
@@ -111,7 +117,7 @@ class Panel {
 
 	startWorker() {
 		if (this.worker) this.worker.terminate();
-		this.worker = new Worker('logo/worker.js', { type: 'module' });
+		this.worker = new Worker(this.workerUrl);
 		this.worker.onmessage = (e) => this.onWorkerMessage(e.data);
 		this.worker.onerror = (e) => {
 			this.log('error', cool._('Internal error: %1').replace('%1', e.message || e));

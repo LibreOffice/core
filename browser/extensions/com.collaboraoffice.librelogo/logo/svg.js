@@ -9,6 +9,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+'use strict';
+
 // Renders the turtle's primitives (see turtle.js) as SVG. Coordinates are
 // points; the SVG uses a viewBox in points so the drawing keeps its size when
 // inserted into the document.
@@ -17,7 +19,7 @@ const MM_TO_PT = 72 / 25.4;
 const INVISIBLE_ALPHA = 0xff;
 
 // Namespace for the LibreLogo metadata embedded in exported pictures.
-export const LIBRELOGO_NS = 'https://www.collaboraoffice.com/ns/librelogo';
+const LIBRELOGO_NS = 'https://www.collaboraoffice.com/ns/librelogo';
 
 // How long the finished picture is held before an animated export loops.
 const ANIM_HOLD_MS = 2000;
@@ -41,7 +43,7 @@ function opacity(c) {
 }
 
 // Renders the turtle's shapes (and optionally the turtle) to an SVG string.
-export class SvgRenderer {
+class SvgRenderer {
 	constructor(options) {
 		this.defs = [];
 		this.nextId = 0;
@@ -328,7 +330,7 @@ export class SvgRenderer {
 }
 
 // Bounding box [minX, minY, maxX, maxY] of one shape, including its stroke.
-export function bbox(s) {
+function bbox(s) {
 	let box = null;
 	const add = (x, y) => {
 		if (!box) box = [x, y, x, y];
@@ -374,7 +376,7 @@ export function bbox(s) {
 	return box;
 }
 
-export function drawingBounds(shapes, turtleState) {
+function drawingBounds(shapes, turtleState) {
 	let box = null;
 	const merge = (b) => {
 		if (!b) return;

@@ -9,6 +9,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+'use strict';
+
 // Tokenizer for the LibreLogo language. It mirrors the preprocessing that
 // LibreLogo.py does with regular expressions before handing the program to
 // Python: comments, line continuation with "~", orthographic and Python
@@ -16,7 +18,7 @@
 // the whitespace rule that tells a program block "[ ... ]" apart from a
 // list "[a, b]".
 
-export const T = {
+const T = {
 	NUM: 'num',
 	STR: 'str',
 	ID: 'id',
@@ -34,7 +36,7 @@ export const T = {
 };
 
 // A lexing or parsing error carrying the source line it occurred on.
-export class LogoSyntaxError extends Error {
+class LogoSyntaxError extends Error {
 	constructor(message, line, kind) {
 		super(message);
 		this.name = 'LogoSyntaxError';
@@ -60,7 +62,7 @@ function isSpace(ch) {
 }
 
 // Turns program text into a stream of tokens for the parser.
-export class Lexer {
+class Lexer {
 	constructor(source, locale) {
 		this.src = source.replace(/\r/g, '');
 		this.locale = locale;
@@ -328,6 +330,6 @@ export class Lexer {
 	}
 }
 
-export function tokenize(source, locale) {
+function tokenize(source, locale) {
 	return new Lexer(source, locale).tokenize();
 }

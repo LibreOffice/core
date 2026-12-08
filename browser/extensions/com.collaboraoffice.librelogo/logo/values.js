@@ -9,13 +9,15 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+'use strict';
+
 // LibreLogo values follow Python: numbers, strings, lists, tuples, sets and
 // booleans, with Python's operators. This module implements the subset a Logo
 // program meets: arithmetic, comparison, membership, indexing and slicing,
 // sequence repetition and set algebra, plus Python-style text formatting.
 
 // A runtime error carrying a localizable message key and its arguments.
-export class LogoError extends Error {
+class LogoError extends Error {
 	constructor(kind, args) {
 		super(kind);
 		this.name = 'LogoError';
@@ -26,25 +28,25 @@ export class LogoError extends Error {
 }
 
 // Python tuples are immutable lists; a frozen array stands in for them.
-export class Tuple {
+class Tuple {
 	constructor(items) {
 		this.items = Object.freeze(items.slice());
 	}
 }
 
-export function isList(v) {
+function isList(v) {
 	return Array.isArray(v);
 }
 
-export function isTuple(v) {
+function isTuple(v) {
 	return v instanceof Tuple;
 }
 
-export function isSequence(v) {
+function isSequence(v) {
 	return Array.isArray(v) || v instanceof Tuple || typeof v === 'string';
 }
 
-export function seqItems(v) {
+function seqItems(v) {
 	if (Array.isArray(v)) return v;
 	if (v instanceof Tuple) return v.items;
 	if (typeof v === 'string') return Array.from(v);
@@ -52,7 +54,7 @@ export function seqItems(v) {
 	throw new LogoError('ERROR');
 }
 
-export function truthy(v) {
+function truthy(v) {
 	if (v === null || v === undefined || v === false) return false;
 	if (typeof v === 'number') return v !== 0;
 	if (typeof v === 'string') return v.length > 0;
@@ -62,7 +64,7 @@ export function truthy(v) {
 	return true;
 }
 
-export function equals(a, b) {
+function equals(a, b) {
 	if (a === b) return true;
 	if (typeof a === 'number' && typeof b === 'boolean') return a === Number(b);
 	if (typeof a === 'boolean' && typeof b === 'number') return Number(a) === b;
@@ -87,7 +89,7 @@ function setHas(set, v) {
 	return false;
 }
 
-export function compare(op, a, b) {
+function compare(op, a, b) {
 	if (op === '==') return equals(a, b);
 	if (op === '!=') return !equals(a, b);
 	if (op === 'in') return contains(b, a);
@@ -113,7 +115,7 @@ export function compare(op, a, b) {
 	}
 }
 
-export function contains(container, item) {
+function contains(container, item) {
 	if (typeof container === 'string') {
 		if (typeof item !== 'string') throw new LogoError('ERROR');
 		return container.includes(item);
@@ -138,7 +140,7 @@ function repeat(seq, n) {
 	return seq instanceof Tuple ? new Tuple(out) : out;
 }
 
-export function binop(op, a, b) {
+function binop(op, a, b) {
 	const num = typeof a === 'number' && typeof b === 'number';
 	if (typeof a === 'boolean' && (typeof b === 'number' || typeof b === 'boolean')) a = Number(a);
 	if (typeof b === 'boolean' && typeof a === 'number') b = Number(b);
@@ -209,7 +211,7 @@ function pyFormat(fmt, value) {
 	});
 }
 
-export function negate(v) {
+function negate(v) {
 	if (typeof v === 'number') return -v;
 	if (typeof v === 'boolean') return -Number(v);
 	throw new LogoError('ERROR');
@@ -222,19 +224,19 @@ function normIndex(i, length) {
 	return i;
 }
 
-export function index(obj, i) {
+function index(obj, i) {
 	if (typeof obj === 'string') return obj[normIndex(i, obj.length)];
 	if (Array.isArray(obj)) return obj[normIndex(i, obj.length)];
 	if (obj instanceof Tuple) return obj.items[normIndex(i, obj.items.length)];
 	throw new LogoError('ERR_KEY', [formatValue(i)]);
 }
 
-export function setIndex(obj, i, value) {
+function setIndex(obj, i, value) {
 	if (!Array.isArray(obj)) throw new LogoError('ERROR');
 	obj[normIndex(i, obj.length)] = value;
 }
 
-export function slice(obj, lo, hi) {
+function slice(obj, lo, hi) {
 	const items = typeof obj === 'string' ? obj : seqItems(obj);
 	const n = items.length;
 	const clamp = (v, dflt) => {
@@ -251,7 +253,7 @@ export function slice(obj, lo, hi) {
 }
 
 // Python's round(): half to even, returning an integer.
-export function pyRound(x, digits) {
+function pyRound(x, digits) {
 	if (digits === undefined || digits === null) {
 		const r = Math.round(x);
 		if (Math.abs(x - Math.trunc(x)) === 0.5 && r % 2 !== 0) return r - Math.sign(x);
@@ -263,7 +265,7 @@ export function pyRound(x, digits) {
 
 // str() as LibreLogo prints values: Python repr for containers with the
 // program's quotes, localized booleans and the language's decimal sign.
-export function formatValue(v, locale) {
+function formatValue(v, locale) {
 	const decimal = locale ? locale.decimal : '.';
 	const fmt = (x, nested) => {
 		if (x === null || x === undefined) return 'None';

@@ -14,12 +14,7 @@
 // yields - a PRINT line, an INPUT prompt, a SLEEP pause, or a periodic step
 // notification - so a long program never blocks the host and can be stopped.
 
-import { tokenize, LogoSyntaxError } from './lexer.js';
-import { parse, FUNCTIONS } from './parser.js';
-import {
-	LogoError, Tuple, truthy, compare, binop, negate, index, setIndex, slice,
-	seqItems, pyRound, formatValue, isSequence,
-} from './values.js';
+'use strict';
 
 const STEPS_PER_YIELD = 2000;
 const MAX_DEPTH = 400;
@@ -29,7 +24,7 @@ const MAX_DEPTH = 400;
 class BreakSignal {}
 class ContinueSignal {}
 class ReturnSignal { constructor(value) { this.value = value; } }
-export class HaltSignal {}
+class HaltSignal {}
 
 // A lexical scope: a variable map with a link to its enclosing scope.
 class Scope {
@@ -67,7 +62,7 @@ function pyReplacement(repl) {
 
 // Walks the parsed AST and drives the turtle. run() is a generator so a program
 // can yield to the host for SLEEP, INPUT, PRINT and periodic redraws.
-export class Interpreter {
+class Interpreter {
 	// turtle: a Turtle from turtle.js; io: { print(text), random() }
 	constructor(locale, turtle, io) {
 		this.locale = locale;

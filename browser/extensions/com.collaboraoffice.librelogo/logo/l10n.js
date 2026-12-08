@@ -9,6 +9,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+'use strict';
+
 // Localized LibreLogo vocabulary: command keywords, constants, units, quote
 // characters and messages for one language, built from l10n/logo-l10n.json
 // (see tools/gen-l10n.py). Keys follow LibreLogo.py's properties files.
@@ -22,7 +24,7 @@ const NON_KEYWORDS = new Set([
 ]);
 
 // Color name key -> RGB, in LibreLogo's identifier order (PENCOLOR [5] is RED).
-export const COLORS = [
+const COLORS = [
 	['BLACK', 0x000000], ['SILVER', 0xc0c0c0], ['GRAY', 0x808080],
 	['WHITE', 0xffffff], ['MAROON', 0x800000], ['RED', 0xff0000],
 	['PURPLE', 0x800080], ['FUCHSIA', 0xff00ff], ['GREEN', 0x008000],
@@ -37,14 +39,14 @@ export const COLORS = [
 // String constants that are matched case-insensitively against string
 // arguments (PENSTYLE "dashed", FONTWEIGHT "bold", ...) rather than parsed
 // as keywords.
-export const STRING_CONSTANTS = COLORS.map((c) => c[0]).concat([
+const STRING_CONSTANTS = COLORS.map((c) => c[0]).concat([
 	'NONE', 'BEVEL', 'MITER', 'ROUNDED', 'SOLID', 'DASH', 'DOTTED', 'BOLD',
 	'ITALIC', 'UPRIGHT', 'NORMAL', 'SQUARE',
 ]);
 
 // LibreLogo language codes look like hu, pt_BR, ca_valencia. Accept BCP47
 // style input too (pt-BR, zh-Hant-TW) and return the candidates to try.
-export function languageCandidates(lang) {
+function languageCandidates(lang) {
 	const out = [];
 	if (lang) {
 		const norm = String(lang).replace(/-/g, '_');
@@ -65,7 +67,7 @@ export function languageCandidates(lang) {
 
 // One language for the Logo program: its keyword names, error messages, colour
 // names, decimal separator and quotation marks, with English always accepted.
-export class LogoLocale {
+class LogoLocale {
 	constructor(table, lang) {
 		this.table = table;
 		this.lang = 'en_US';
