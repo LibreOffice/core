@@ -890,16 +890,17 @@ color of their own, since they are the object's defaults and not points someone 
   the drag, drawn at your zoom, take its place. The slower the connection, the less time the
   engine takes for the scene in each copy: it learns how fast it draws scenes now, and where
   needed draws them without smoothed edges, or smaller and shown enlarged, so the copies keep
-  up with the drag. Without WebGL on a slow connection every drag
-  shows thin blue lines of the 3D objects. Slow means: the setting "Engine copies of a drag"
-  is 0, or the connection is slower than it allows (500 milliseconds by default): measured on
-  the changes you make, held back by the debug panel, or seen in a late copy of the drag. While a drag or its ghost shows,
-  the pointer outlines no object. On a slow connection the thin
-  lines stay after you let go, in place of the scene, until its new picture is there. A key
-  that turns, moves or scales 3D objects makes one step per press or repeat, with the step
-  the modifier keys name, and shows no ghost: with WebGL the step shows at once, without it
-  when the engine's picture comes. Without WebGL the thin blue lines show where the keys took
-  the objects while a key is held, and go when it is let go and the new picture is there.
+  up with the drag. Without WebGL every drag starts on the engine's copies; where a copy comes
+  later than the setting "Engine copies of a drag" allows (500 milliseconds by default), that
+  drag goes on with thin blue lines of the 3D objects, and where the setting is 0 every drag
+  shows them. While a drag or its ghost shows, the pointer outlines no object. After a drag
+  that went on with the thin lines, they stay after you let go, in place of the scene, until
+  its new picture is there. A key that turns, moves or scales 3D objects makes one step per
+  press or repeat, with the step the modifier keys name: with WebGL the step shows at once.
+  Without WebGL a held key works on the engine's copy of the scene, as a drag does, and the
+  objects get the change once the key is let go, as one step to undo; where a copy comes
+  later than the same setting allows, the thin blue lines show where the keys took the
+  objects for the rest of the hold.
 
 ### No waiting for the engine
 

@@ -218,4 +218,85 @@ describe('A drag on copies in the engine', function () {
 			),
 		);
 	});
+	describe('3D changes', function () {
+		let savedPerformanceNow: () => number;
+		let savedSections: any;
+		beforeEach(function () {
+			savedPerformanceNow = performance.now;
+			performance.now = () => clockNow;
+			savedSections = app.sectionContainer;
+			app.sectionContainer = { requestReDraw: () => {} } as any;
+			ConnectionSpeed.forget();
+		});
+		afterEach(function () {
+			performance.now = savedPerformanceNow;
+			app.sectionContainer = savedSections;
+			ConnectionSpeed.forget();
+		});
+
+		// a scene with one 3D object in it
+		const data = {
+			partId: 0,
+			version: 1,
+			objects: new Map<number, any>([
+				[7, { id: 7, scene3D: true }],
+				[8, { id: 8, parent: 7 }],
+			]),
+		} as any;
+		const turned = (): Map<number, cool.Matrix3D> =>
+			new Map([[8, cool.Matrix3D.IDENTITY.turned(0.3, 0.5, 0.2)]]);
+
+		it('starts a turn in 3D on copies however slowly the changes before were answered', function () {
+			// the engine took two seconds for a change the user made before
+			ConnectionSpeed.changeSent(1, 0);
+			ConnectionSpeed.changesAnswered(1, 2000);
+			const drag = Turn3DInteraction.followIn3D(
+				null,
+				data,
+				7,
+				turned(),
+				() => {},
+			);
+			nodeassert.notStrictEqual(drag, null);
+			nodeassert.ok(sent.some((one) => one.includes('BeginInteraction?Ids=7')));
+			drag?.cancel();
+		});
+
+		it('turns a copy in the engine while a key is held, and the objects once it is let go', function () {
+			const lines = [
+				{
+					points: [
+						{ x: 0, y: 0 },
+						{ x: 10, y: 10 },
+					],
+				},
+			] as any;
+			const kinds = (): string[] =>
+				sent.map((message) =>
+					message.startsWith('setobjecttransform') ? 'change' : (
+						(/command=\.uno:(\w+)/.exec(message)?.[1] ?? message)
+					),
+				);
+			// a time of 0 stands for no change on its way
+			advanceClock(1000);
+			Turn3DInteraction.asAKeyStep(() =>
+				Turn3DInteraction.send(data, 7, turned(), lines),
+			);
+			// the change goes to the copy of the scene, which the engine draws at once
+			nodeassert.deepStrictEqual(kinds(), [
+				'BeginInteraction',
+				'change',
+				'InteractionGhost',
+			]);
+			nodeassert.ok(sent[0].includes('Ids=7'));
+
+			// the key is let go: the copy ends, and the objects take the change
+			sent.length = 0;
+			document.dispatchEvent(new Event('keyup'));
+			nodeassert.deepStrictEqual(kinds(), ['EndInteraction', 'change']);
+			// the copy asked for is still to come, and stands in until the objects are drawn
+			nodeassert.notStrictEqual(CloneInteraction.drawn(), null);
+			CloneInteraction.drawn()?.cancel();
+		});
+	});
 });

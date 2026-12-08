@@ -102,11 +102,11 @@ abstract class SelectionInteraction {
 		return !!this.clones && this.clones.ids().length > 0;
 	}
 
-	/// Whether it goes without copies of the engine: they are switched off, or come too late for
-	/// it or came too late for the drag before.
+	/// Whether it goes without copies of the engine: they are switched off, or came too late for
+	/// it.
 	public goesWithoutCopies(): boolean {
 		return (
-			CloneInteraction.tooSlow() || (!!this.clones && this.clones.hasGivenUp())
+			!CloneInteraction.enabled() || (!!this.clones && this.clones.hasGivenUp())
 		);
 	}
 

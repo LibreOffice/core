@@ -114,13 +114,13 @@ class CloneInteraction {
 		);
 	}
 
-	/// The longest round trip in milliseconds a drag runs on copies with where nothing else is
-	/// set.
+	/// The longest time in milliseconds a drag waits for an answer of the engine with its
+	/// copies, where nothing else is set.
 	public static readonly usualLimit: number = 500;
 
-	/// The longest round trip in milliseconds a drag runs on copies with: the setting
-	/// vectorEngineGhosts, usualLimit by default, so a connection slower than a usual one goes
-	/// without them; 0 switches the copies off.
+	/// The longest time in milliseconds a drag waits for an answer of the engine with its copies,
+	/// before it goes on without them: the setting vectorEngineGhosts, usualLimit by default; 0
+	/// switches the copies off.
 	public static limit(): number {
 		if (CloneInteraction.limitSet !== null) return CloneInteraction.limitSet;
 		const value =
@@ -131,24 +131,12 @@ class CloneInteraction {
 		return value >= 0 ? value : CloneInteraction.usualLimit;
 	}
 
-	/// The longest round trip set for this session in the debug panel, in milliseconds, which
-	/// takes the place of the setting; null while none was set.
+	/// The longest time set for this session in the debug panel, in milliseconds, which takes the
+	/// place of the setting; null while none was set.
 	private static limitSet: number | null = null;
 
 	public static setLimit(milliseconds: number): void {
 		CloneInteraction.limitSet = Math.max(0, milliseconds);
-	}
-
-	/// Whether drags go without copies of the engine: they are switched off, or the connection
-	/// is slower now than the setting allows, measured or held back by the debug panel.
-	public static tooSlow(): boolean {
-		const debug = app.map?._debug;
-		const heldBack = debug?.messageDelayOn ? 2 * debug.messageDelayMs : 0;
-		return (
-			!CloneInteraction.enabled() ||
-			heldBack > CloneInteraction.limit() ||
-			ConnectionSpeed.isSlowerThan(CloneInteraction.limit())
-		);
 	}
 
 	/// Whether drags run on copies in the engine. Off, a drag shows only what the client draws
@@ -201,12 +189,7 @@ class CloneInteraction {
 					what,
 				),
 			);
-			if (
-				!wanted ||
-				CloneInteraction.drawnIn3DHere(named) ||
-				CloneInteraction.tooSlow()
-			)
-				return null;
+			if (!wanted || CloneInteraction.drawnIn3DHere(named)) return null;
 			running = CloneInteraction.begin(named, redraw);
 		}
 		running.change(message, matrix);
@@ -314,7 +297,10 @@ class CloneInteraction {
 			'commandvalues command=.uno:EndInteraction?Generation=' +
 				String(this.generation),
 		);
-		if (!this.copies.size) this.forget();
+		// a change still on its way brings a copy, which stands in until the objects are drawn
+		const comes =
+			!this.givenUp && (this.sentAt !== 0 || this.incoming !== null);
+		if (!this.copies.size && !comes) this.forget();
 		// an engine that refuses the change answers nothing for the objects
 		else setTimeout(() => this.forget(), CloneInteraction.lingering);
 	}
@@ -411,6 +397,12 @@ class CloneInteraction {
 		// the copies of an ended drag go once the engine answers for one of their objects
 		RenderManager.onVectorChanged((answered?: number[]) => {
 			const shown = CloneInteraction.shown;
+			// a picture that loaded may be the last one the newest answer waits for, which then
+			// is drawn at once, before the engine answers again
+			if (shown?.incoming) {
+				shown.takeWhatCanBeDrawn();
+				if (!shown.incoming) shown.redraw();
+			}
 			if (!shown?.ended) return;
 			if (
 				!answered ||
@@ -504,10 +496,11 @@ class CloneInteraction {
 			return !!image && image.complete && image.naturalWidth > 0;
 		});
 		if (!ready) {
+			// the look goes to the newest answer, whose pictures may not have come yet
 			if (!this.pictureTimer)
 				this.pictureTimer = setTimeout(() => {
 					this.pictureTimer = null;
-					if (this.incoming !== incoming) return;
+					if (!this.incoming) return;
 					this.takeWhatCanBeDrawn();
 					this.redraw();
 				}, CloneInteraction.gap);

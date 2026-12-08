@@ -363,6 +363,20 @@ class Turn3DInteraction extends SelectionInteraction {
 		const message = Turn3DInteraction.changeMessage(transforms);
 		if (!message) return;
 
+		// the steps of a held key go to a copy in the engine, where the client does not draw 3D
+		if (
+			Turn3DInteraction.byAKey &&
+			Turn3DInteraction.stepOnTheCopy(
+				data,
+				sceneId,
+				transforms,
+				lines,
+				frame,
+				message,
+			)
+		)
+			return;
+
 		// a key step shows its lines only where the client does not draw 3D, as the picture of
 		// a held key lags behind
 		if (
@@ -432,23 +446,137 @@ class Turn3DInteraction extends SelectionInteraction {
 		if (
 			cool.Scene3DPainter.isOn() ||
 			Turn3DInteraction.byAKey ||
-			(!running && CloneInteraction.tooSlow())
+			!CloneInteraction.enabled()
 		)
 			return running;
 		const message = Turn3DInteraction.changeMessage(transforms);
 		if (!message) return running;
-		if (!running) {
-			let outermost = sceneId;
-			for (
-				let at = data.objects.get(sceneId)?.parent, guard = 0;
-				at !== undefined && data.objects.get(at)?.scene3D && guard < 100;
-				at = data.objects.get(at)?.parent, ++guard
-			)
-				outermost = at;
-			running = CloneInteraction.begin([outermost], redraw);
-		}
+		if (!running)
+			running = CloneInteraction.begin(
+				[Turn3DInteraction.outermostScene(data, sceneId)],
+				redraw,
+			);
 		running.change(message);
 		return running;
+	}
+
+	/// The scene that holds that one and lies in no other scene itself.
+	private static outermostScene(
+		data: cool.VectorPrimitivesData,
+		sceneId: number,
+	): number {
+		let outermost = sceneId;
+		for (
+			let at = data.objects.get(sceneId)?.parent, guard = 0;
+			at !== undefined && data.objects.get(at)?.scene3D && guard < 100;
+			at = data.objects.get(at)?.parent, ++guard
+		)
+			outermost = at;
+		return outermost;
+	}
+
+	/*
+		The copy in the engine the steps of a held key change, and the last step, which goes to
+		the objects as one change once the key is let go. The engine answers for the copy at once,
+		while the changes of the objects wait until no key comes any more, so the copy follows a
+		held key and the objects do not.
+	*/
+	private static keyCopy: {
+		clones: CloneInteraction;
+		sceneId: number;
+		last: {
+			data: cool.VectorPrimitivesData;
+			transforms: Map<number, cool.Matrix3D>;
+			lines: cool.ObjectPathPolygon[] | null;
+			frame: cool.Range2D | null;
+		};
+	} | null = null;
+
+	/*
+		Gives the step of a key to the engine's copy of the outermost scene, begun at the first
+		step. Answers whether it did: not where the client draws 3D, the copies are switched off,
+		or the copy came too late, and then the step goes to the objects itself, with the steps
+		before it, as the transforms are where the objects end up.
+	*/
+	private static stepOnTheCopy(
+		data: cool.VectorPrimitivesData,
+		sceneId: number,
+		transforms: Map<number, cool.Matrix3D>,
+		lines: cool.ObjectPathPolygon[] | null,
+		frame: cool.Range2D | null,
+		message: string,
+	): boolean {
+		if (
+			cool.Scene3DPainter.isOn() ||
+			!CloneInteraction.enabled() ||
+			Turn3DInteraction.keyCopyGaveUp
+		)
+			return false;
+
+		let held = Turn3DInteraction.keyCopy;
+		if (held?.clones.hasGivenUp()) {
+			// the rest of the steps until the key is let go go to the objects
+			Turn3DInteraction.keyCopy = null;
+			Turn3DInteraction.keyCopyGaveUp = true;
+			held.clones.end();
+			return false;
+		}
+		if (held && held.sceneId !== sceneId) {
+			Turn3DInteraction.keyCopy = null;
+			Turn3DInteraction.handOver(held);
+			held = null;
+		}
+		if (!held) {
+			held = {
+				clones: CloneInteraction.begin(
+					[Turn3DInteraction.outermostScene(data, sceneId)],
+					() => app.sectionContainer?.requestReDraw(),
+				),
+				sceneId: sceneId,
+				last: { data, transforms, lines, frame },
+			};
+			Turn3DInteraction.keyCopy = held;
+			Turn3DInteraction.followTheKeyUp();
+		}
+		held.last = { data, transforms, lines, frame };
+		held.clones.change(message);
+		// the next step goes on from here, as the records do not show it
+		Turn3DInteraction.keyLeft = {
+			objectIds: Array.from(transforms.keys()).join(','),
+			partId: data.partId,
+			version: data.version,
+			sceneId: sceneId,
+			byAKey: true,
+			transforms: transforms,
+			frame: frame,
+		};
+		return true;
+	}
+
+	/// whether the copy of the key held now came too late, until the key is let go
+	private static keyCopyGaveUp: boolean = false;
+
+	/// Ends the copy of a held key and gives its last step to the objects, as the end of a drag
+	/// does; the copy stays until the engine has answered for them.
+	private static handOver(
+		held: NonNullable<typeof Turn3DInteraction.keyCopy>,
+	): void {
+		held.clones.end();
+		const last = held.last;
+		const byAKey = Turn3DInteraction.byAKey;
+		Turn3DInteraction.byAKey = false;
+		try {
+			Turn3DInteraction.send(
+				last.data,
+				held.sceneId,
+				last.transforms,
+				last.lines,
+				last.frame,
+				held.clones.hasGivenUp(),
+			);
+		} finally {
+			Turn3DInteraction.byAKey = byAKey;
+		}
 	}
 
 	/// whether a key does the change now: a step of a key shows when the engine answers, with no
@@ -487,6 +615,12 @@ class Turn3DInteraction extends SelectionInteraction {
 		if (Turn3DInteraction.followingTheKeys) return;
 		Turn3DInteraction.followingTheKeys = true;
 		const up = (): void => {
+			Turn3DInteraction.keyCopyGaveUp = false;
+			const held = Turn3DInteraction.keyCopy;
+			if (held) {
+				Turn3DInteraction.keyCopy = null;
+				Turn3DInteraction.handOver(held);
+			}
 			if (!Turn3DInteraction.keyHeld) return;
 			Turn3DInteraction.keyHeld = false;
 			if (Turn3DInteraction.sent)
