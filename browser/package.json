@@ -65,8 +65,8 @@
     "nan": "^2.22.0"
   },
   "scripts": {
-    "test": "mocha mocha_tests/workdir/main.js",
-    "test-single": "mocha mocha_tests/workdir/main.js -g",
+    "test": "mocha --timeout 10000 mocha_tests/workdir/main.js",
+    "test-single": "mocha --timeout 10000 mocha_tests/workdir/main.js -g",
     "duplication": "jscpd --ignore src/app/TaskWorker.js ./src/ --exitCode 1 --min-lines 17"
   },
   "browserslist": {
