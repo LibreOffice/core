@@ -586,11 +586,184 @@ public:
     }
 };
 
+/// The edits made while a retry upload runs reach storage when the view closes before that retry
+/// ends. With always_save_on_exit, we modify and save, and the host fails the upload. The host
+/// takes its time to answer the retry. Meanwhile, we modify again and close the view without
+/// saving. The save that closing the view makes ends while the retry still runs, so storage gets
+/// a third upload once the retry ends, with both edits in it.
+/// Modify, Save, (upload fails), (slow retry), Modify, Close -> Third upload with both edits.
+class UnitWOPISaveDuringRetryUpload : public WopiTestServer
+{
+    STATE_ENUM(Phase, Load, WaitLoadStatus, WaitModifiedStatus, WaitRetry,
+               WaitSecondModifiedStatus, WaitDocClose)
+    _phase;
+
+    static constexpr auto OriginalDocumentContent = "Original contents";
+    static constexpr auto FirstDocumentContent = "CCCCOriginal contents\n";
+    static constexpr auto SecondDocumentContent = "CCCCDDDDOriginal contents\n";
+
+    /// The retry of the first upload has reached the WOPI host.
+    std::atomic<bool> _retryStarted;
+    /// Set once the view is closed.
+    std::atomic<bool> _viewClosed;
+    /// Set when the save made by closing the view ends.
+    std::atomic<bool> _exitSaveEnded;
+
+    void typeText(const std::string& text)
+    {
+        std::shared_ptr<http::WebSocketSession> ws = getWebSocketAt(0);
+        helpers::sendText(ws, text, getTestname());
+    }
+
+public:
+    UnitWOPISaveDuringRetryUpload()
+        : WopiTestServer("UnitWOPISaveDuringRetryUpload", OriginalDocumentContent)
+        , _phase(Phase::Load)
+        , _retryStarted(false)
+        , _viewClosed(false)
+        , _exitSaveEnded(false)
+    {
+        // The upload is held back on the WOPI host's own poll, so coolwsd keeps serving the
+        // view while it waits.
+        useOwnWopiHost();
+        setTimeout(2min);
+    }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        WopiTestServer::configure(config);
+
+        config.setBool("per_document.always_save_on_exit", true);
+    }
+
+    std::unique_ptr<http::Response>
+    assertPutFileRequest(const Poco::Net::HTTPRequest& /*request*/) override
+    {
+        TST_LOG_SAFE("PutFile #" << getCountPutFile());
+
+        if (getCountPutFile() == 1)
+        {
+            LOK_ASSERT_EQUAL_STR(FirstDocumentContent, getUploadedDocument());
+
+            TST_LOG_SAFE("Failing the first upload");
+            return std::make_unique<http::Response>(http::StatusCode::BadRequest);
+        }
+
+        if (getCountPutFile() == 2)
+        {
+            LOK_ASSERT_EQUAL_STR(FirstDocumentContent, getUploadedDocument());
+
+            // Answer slowly, as a busy host would: the second edit, the closing of the view and
+            // the save it makes all happen while the retry runs.
+            _retryStarted = true;
+            LOK_ASSERT_MESSAGE("Expected the closing view to save the document",
+                               helpers::waitForFlag(_exitSaveEnded, 60s));
+            TST_LOG_SAFE("Answering the retry now that the exit save has ended");
+            return nullptr;
+        }
+
+        LOK_ASSERT_EQUAL_MESSAGE("Expected exactly three uploads", std::size_t(3),
+                                 getCountPutFile());
+        LOK_ASSERT_EQUAL_STR(SecondDocumentContent, getUploadedDocument());
+
+        return nullptr;
+    }
+
+    bool onFilterLOKitMessage(const std::shared_ptr<Message>& message) override
+    {
+        if (_viewClosed && message->firstTokenMatches("unocommandresult:") &&
+            message->contains("\".uno:Save\""))
+        {
+            TST_LOG("The save made by closing the view has ended");
+            _exitSaveEnded = true;
+        }
+
+        return false;
+    }
+
+    void onDocBrokerDestroy(const std::string& docKey) override
+    {
+        TST_LOG("Document [" << docKey << "] closed after " << getCountPutFile() << " uploads");
+        LOK_ASSERT_STATE(_phase, Phase::WaitDocClose);
+
+        LOK_ASSERT_EQUAL_MESSAGE("Expected both edits to be uploaded",
+                                 std::string(SecondDocumentContent), getFileContent());
+        LOK_ASSERT_EQUAL_MESSAGE("Expected three uploads", std::size_t(3), getCountPutFile());
+
+        passTest("The edits made during the retry reached storage after it");
+    }
+
+    bool onDocumentLoaded(const std::string& message) override
+    {
+        TST_LOG("Doc (" << name(_phase) << "): [" << message << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitLoadStatus);
+
+        TRANSITION_STATE(_phase, Phase::WaitModifiedStatus);
+        typeText("CCCC");
+
+        return true;
+    }
+
+    bool onDocumentModified(const std::string& message) override
+    {
+        TST_LOG("Doc (" << name(_phase) << "): [" << message << ']');
+
+        if (_phase == Phase::WaitModifiedStatus)
+        {
+            TRANSITION_STATE(_phase, Phase::WaitRetry);
+            WSD_CMD("save dontTerminateEdit=0 dontSaveIfUnmodified=0");
+        }
+        else if (_phase == Phase::WaitSecondModifiedStatus)
+        {
+            // Close the view without saving.
+            TRANSITION_STATE(_phase, Phase::WaitDocClose);
+            TST_LOG("Closing the view while the retry runs");
+            _viewClosed = true;
+            deleteSocketAt(0);
+        }
+
+        return true;
+    }
+
+    void invokeWSDTest() override
+    {
+        switch (_phase)
+        {
+            case Phase::Load:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitLoadStatus);
+
+                TST_LOG("Load: initWebsocket.");
+                initWebsocket("/wopi/files/0?access_token=anything");
+
+                WSD_CMD("load url=" + getWopiSrc());
+                break;
+            }
+            case Phase::WaitRetry:
+            {
+                if (_retryStarted)
+                {
+                    TST_LOG("The retry runs. Modifying the document again");
+                    TRANSITION_STATE(_phase, Phase::WaitSecondModifiedStatus);
+                    typeText("DDDD");
+                }
+                break;
+            }
+            case Phase::WaitLoadStatus:
+            case Phase::WaitModifiedStatus:
+            case Phase::WaitSecondModifiedStatus:
+            case Phase::WaitDocClose:
+                break;
+        }
+    }
+};
+
 UnitBase** unit_create_wsd_multi(void)
 {
-    return new UnitBase* [5] { new UnitWOPISlow(), new UnitSuperfluousSaves(),
+    return new UnitBase* [6] { new UnitWOPISlow(), new UnitSuperfluousSaves(),
                                new UnitWOPISaveDuringUpload(),
-                               new UnitWOPIForcedSaveDuringFailedUpload(), nullptr };
+                               new UnitWOPIForcedSaveDuringFailedUpload(),
+                               new UnitWOPISaveDuringRetryUpload(), nullptr };
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
