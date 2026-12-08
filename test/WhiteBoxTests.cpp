@@ -22,6 +22,7 @@
 #include <common/Log.hpp>
 #include <common/Message.hpp>
 #include <common/Protocol.hpp>
+#include <common/Rectangle.hpp>
 #include <common/RegexUtil.hpp>
 #include <common/SaveResult.hpp>
 #include <common/Seccomp.hpp>
@@ -55,6 +56,7 @@
 #include <fcntl.h>
 #include <filesystem>
 #include <fstream>
+#include <limits>
 #include <sstream>
 #include <unistd.h>
 
@@ -80,6 +82,7 @@ class WhiteBoxTests : public CPPUNIT_NS::TestFixture
     CPPUNIT_TEST(testTileDesc);
     CPPUNIT_TEST(testTileData);
     CPPUNIT_TEST(testRectanglesIntersect);
+    CPPUNIT_TEST(testRectangleStaysInIntRange);
     CPPUNIT_TEST(testJson);
     CPPUNIT_TEST(testJsonFindIgnoreCase);
     CPPUNIT_TEST(testWopiSecurityLabelFlag);
@@ -129,6 +132,7 @@ class WhiteBoxTests : public CPPUNIT_NS::TestFixture
     void testTileDesc();
     void testTileData();
     void testRectanglesIntersect();
+    void testRectangleStaysInIntRange();
     void testJson();
     void testJsonFindIgnoreCase();
     void testWopiSecurityLabelFlag();
@@ -902,6 +906,34 @@ void WhiteBoxTests::testRectanglesIntersect()
                                                   2000, 3000, 1000, 1000));
     LOK_ASSERT(!TileDesc::rectanglesIntersect(2000, 3000, 1000, 1000,
                                                   1000, 1000, 2000, 1000));
+}
+
+void WhiteBoxTests::testRectangleStaysInIntRange()
+{
+    constexpr std::string_view testname = __func__;
+
+    constexpr int max = std::numeric_limits<int>::max();
+    constexpr int min = std::numeric_limits<int>::min();
+
+    // An edge that would fall outside the range of int keeps its start position.
+    const Util::Rectangle outside(max - 10, min + 10, 100, -100);
+    LOK_ASSERT_EQUAL(max - 10, outside.getRight());
+    LOK_ASSERT_EQUAL(min + 10, outside.getBottom());
+
+    // An edge that reaches the end of the range of int is kept.
+    const Util::Rectangle inside(max - 100, min + 100, 100, -100);
+    LOK_ASSERT_EQUAL(max, inside.getRight());
+    LOK_ASSERT_EQUAL(min, inside.getBottom());
+
+    // A width or height larger than an int can hold is clamped to the range of int.
+    const Util::Rectangle huge =
+        Util::Rectangle::create(-2000000000, 2000000000, 2000000000, -2000000000);
+    LOK_ASSERT_EQUAL(max, huge.getWidth());
+    LOK_ASSERT_EQUAL(min, huge.getHeight());
+
+    const Util::Rectangle normal(5, 10, 100, 50);
+    LOK_ASSERT_EQUAL(100, normal.getWidth());
+    LOK_ASSERT_EQUAL(50, normal.getHeight());
 }
 
 void WhiteBoxTests::testJson()

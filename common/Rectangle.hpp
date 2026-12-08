@@ -12,6 +12,7 @@
 #pragma once
 
 #include <algorithm> // std::min, std::max
+#include <cstdint>
 #include <limits>
 #include <sstream>
 
@@ -39,6 +40,24 @@ private:
         , _y2(y2)
     {}
 
+    /// Returns whether value is in the range of int.
+    static bool isInIntRange(std::int64_t value)
+    {
+        return value >= std::numeric_limits<int>::min() &&
+               value <= std::numeric_limits<int>::max();
+    }
+
+    /// Returns to - from, clamped to the range of int.
+    static int clampedDifference(int to, int from)
+    {
+        const std::int64_t difference = std::int64_t{ to } - from;
+        if (difference > std::numeric_limits<int>::max())
+            return std::numeric_limits<int>::max();
+        if (difference < std::numeric_limits<int>::min())
+            return std::numeric_limits<int>::min();
+        return to - from;
+    }
+
 public:
     /// Ctor using inverse top/left and bottom/right extremes, allowing to extend this AABBox
     Rectangle()
@@ -49,18 +68,18 @@ public:
     {}
 
     /// Ctor via top/left coordinates and extent, validating for overflow
-    /// If width or height exceeds maximum, the right or bottom addition is dropped.
+    /// If the right or bottom edge falls outside the range of int, the width or height is dropped.
     Rectangle(int x, int y, int width, int height)
         : _x1(x)
         , _y1(y)
         , _x2(x)
         , _y2(y)
     {
-        if (static_cast<long>(_x2) + width <= std::numeric_limits<int>::max())
+        if (isInIntRange(std::int64_t{ _x2 } + width))
         {
             _x2 += width;
         }
-        if (static_cast<long>(_y2) + height <= std::numeric_limits<int>::max())
+        if (isInIntRange(std::int64_t{ _y2 } + height))
         {
             _y2 += height;
         }
@@ -104,29 +123,11 @@ public:
 
     int getBottom() const { return _y2; }
 
-    int getWidth() const
-    {
-        if (static_cast<long>(_x2) - _x1 > std::numeric_limits<int>::min())
-        {
-            return _x2 - _x1;
-        }
-        else
-        {
-            return std::numeric_limits<int>::min();
-        }
-    }
+    /// The width, clamped to the range of int.
+    int getWidth() const { return clampedDifference(_x2, _x1); }
 
-    int getHeight() const
-    {
-        if (static_cast<long>(_y2) - _y1 > std::numeric_limits<int>::min())
-        {
-            return _y2 - _y1;
-        }
-        else
-        {
-            return std::numeric_limits<int>::min();
-        }
-    }
+    /// The height, clamped to the range of int.
+    int getHeight() const { return clampedDifference(_y2, _y1); }
 
     bool isValid() const { return _x1 <= _x2 && _y1 <= _y2; }
 
