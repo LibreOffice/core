@@ -332,6 +332,15 @@ Files:
 `com.collaboraoffice.demo-commands` (notebookbar and menu strings) and
 `com.collaboraoffice.demo-wordcloud` (a panel) show the pattern.
 
+## The frame of an extension page
+
+An extension's panel and dialog pages run in sandboxed frames with an origin of their own, as an
+HtmlService page has in GAS.  So a page cannot use module scripts, `fetch` the extension's own
+files, start a `Worker` from one of them, or use `localStorage`, `sessionStorage` or cookies.  It
+should load its scripts with plain `<script src>` elements, can read files with `cool.readFile`,
+and can start a worker from a `blob:` URL of the worker's text (as e.g. the
+`com.collaboraoffice.librelogo` demo extension does).
+
 ## Reading the extension's own files
 
 `cool.readFile(path)` returns a promise of the text of a file of the extension, with `path` relative

@@ -476,24 +476,9 @@ window.L.Control.Extension = window.L.Control.extend({
 		}
 	},
 
-	// The extension iframe is our own content from the COOL origin.  The mobile and desktop
-	// apps load over file://, where the iframe's origin is opaque and only '*' reaches it.  A
-	// GAS add-on frame's origin is opaque, too, through its sandbox:
-	_targetOrigin: function (): string {
-		return (
-				window.origin.startsWith('http') &&
-					!(this.options.manifest as ExtensionManifest).isGasExtension
-			) ?
-				window.origin
-			:	'*';
-	},
-
 	_postToIframe: function (payload: object): boolean {
 		if (!this._iframe || !this._iframe.contentWindow) return false;
-		this._iframe.contentWindow.postMessage(
-			JSON.stringify(payload),
-			this._targetOrigin(),
-		);
+		this._iframe.contentWindow.postMessage(JSON.stringify(payload), '*');
 		return true;
 	},
 
@@ -509,7 +494,7 @@ window.L.Control.Extension = window.L.Control.extend({
 
 	_postToWindow: function (target: Window | null, payload: object): boolean {
 		if (!target) return false;
-		target.postMessage(JSON.stringify(payload), this._targetOrigin());
+		target.postMessage(JSON.stringify(payload), '*');
 		return true;
 	},
 
@@ -999,10 +984,7 @@ window.L.Control.Extension = window.L.Control.extend({
 		}
 		const iframe = document.createElement('iframe');
 		iframe.src = withUiLanguage(entryUrl);
-		iframe.setAttribute(
-			'sandbox',
-			manifest.isGasExtension ? gasFrameSandbox : nativeFrameSandbox,
-		);
+		iframe.setAttribute('sandbox', extensionFrameSandbox);
 		shell.content.appendChild(iframe);
 		this._iframe = iframe;
 
@@ -1346,10 +1328,8 @@ window.L.Control.Extension = window.L.Control.extend({
 			prefix: 'iframe-extension',
 			titlebar: true,
 			directSrc: true,
+			sandbox: extensionFrameSandbox,
 		};
-		if ((this.options.manifest as ExtensionManifest).isGasExtension) {
-			iframeOptions.sandbox = gasFrameSandbox;
-		}
 		if (msg.title !== undefined) iframeOptions.title = msg.title;
 		const iframeDialog = window.L.iframeDialog(
 			withUiLanguage(url),
@@ -1692,16 +1672,13 @@ const gasProxies: {
 } = {};
 let gasProxyMap: any = null;
 
-const nativeFrameSandbox =
-	'allow-scripts allow-same-origin allow-forms allow-popups';
-
-// A GAS add-on frame has an origin of its own, as an HtmlService page has in GAS, and so do its
-// popups.  The desktop apps load extensions over file://, where a frame with an origin of its own
-// cannot load its scripts, so there it keeps the sandbox of a native extension's frame:
-const gasFrameSandbox =
+// An extension frame has an origin of its own, as an HtmlService page has in GAS, and so do its
+// popups.  A frame with an origin of its own cannot load its scripts in a page from file:// (the
+// desktop apps' own windows), so there it keeps the origin of the page:
+const extensionFrameSandbox =
 	window.location.protocol.startsWith('http') ?
 		'allow-scripts allow-forms allow-popups allow-modals allow-downloads'
-	:	nativeFrameSandbox;
+	:	'allow-scripts allow-same-origin allow-forms allow-popups';
 
 // The messages that GAS add-on frames need:
 const gasFrameMessageIds = new Set([

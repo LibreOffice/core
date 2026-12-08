@@ -297,6 +297,13 @@
 		},
 	};
 
+	// A dialog closes on Escape, as the main window's other dialogs do:
+	if (window.cool.idPrefix) {
+		document.addEventListener('keydown', function(e) {
+			if (e.key === 'Escape') window.cool.dialog.cancel();
+		});
+	}
+
 	// Define a property on cool.document that lazily attaches the kit's UNO listener for the
 	// event `eventName` when set to a function, and unwires it when set back to null.  The
 	// listener interface's relevant method name `methodName` is delivered to the iframe-side
