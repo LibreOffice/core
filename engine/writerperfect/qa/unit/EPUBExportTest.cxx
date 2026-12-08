@@ -863,6 +863,18 @@ CPPUNIT_TEST_FIXTURE(EPUBExportTest, testSimpleRuby)
     assertXPathContent(mpXmlDoc, "//xhtml:body/xhtml:p/xhtml:ruby/xhtml:rt", u"ruby text");
 }
 
+CPPUNIT_TEST_FIXTURE(EPUBExportTest, testTdf128955CrossReferences)
+{
+    createDoc(u"tdf128955-cross-references.odt", {});
+    xmlDocUniquePtr mpXmlDoc = parseExport(u"OEBPS/sections/section0001.xhtml"_ustr);
+    assertXPathContent(mpXmlDoc, "//xhtml:p[contains(., 'Bookmark ref:')]",
+                       u"Bookmark ref: Heading 1.");
+    assertXPathContent(mpXmlDoc, "//xhtml:p[contains(., 'Set reference ref:')]",
+                       u"Set reference ref: Reference target.");
+    assertXPathContent(mpXmlDoc, "//xhtml:p[contains(., 'Figure caption ref:')]",
+                       u"Figure caption ref: Figure 1.");
+}
+
 CPPUNIT_TEST_FIXTURE(EPUBExportTest, testAbi11105)
 {
 // Disable the test on this branch, .abw is flagged as EXOTIC, so loading would fail.
