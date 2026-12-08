@@ -7644,11 +7644,10 @@ void ChildSession::updateSpeed()
     }
 
     _cursorInvalidatedEvent.push(now);
-    _docManager->updateEditorSpeeds(_viewId,
-                                    NumUtil::narrowing<int>(_cursorInvalidatedEvent.size()));
+    _docManager->updateEditorSpeeds(_viewId, _cursorInvalidatedEvent.size());
 }
 
-int ChildSession::getSpeed()
+std::size_t ChildSession::getSpeed()
 {
     std::chrono::steady_clock::time_point now(std::chrono::steady_clock::now());
 
@@ -7658,7 +7657,7 @@ int ChildSession::getSpeed()
         _cursorInvalidatedEvent.pop();
     }
 
-    return NumUtil::narrowing<int>(_cursorInvalidatedEvent.size());
+    return _cursorInvalidatedEvent.size();
 }
 
 #if (ENABLE_FEATURE_LOCK || ENABLE_FEATURE_RESTRICTION || ENABLE_DEBUG) && !MOBILEAPP

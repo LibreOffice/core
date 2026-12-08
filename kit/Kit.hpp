@@ -488,7 +488,7 @@ public:
 
     static std::string getViewProps(const std::shared_ptr<ChildSession>& session);
 
-    void updateEditorSpeeds(int id, int speed);
+    void updateEditorSpeeds(int id, std::size_t speed);
 
 private:
     // Get the color value for all author names from the core
@@ -749,7 +749,7 @@ private:
     std::chrono::steady_clock::time_point _lastMemTrimTime;
 
     std::map<int, std::chrono::steady_clock::time_point> _lastUpdatedAt;
-    std::map<int, int> _speedCount;
+    std::map<int, std::size_t> _speedCount;
     /// For showing disconnected user info in the doc repair dialog.
     std::map<int, UserInfo> _sessionUserInfo;
 

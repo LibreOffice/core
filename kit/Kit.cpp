@@ -2566,9 +2566,10 @@ std::string Document::getViewProps(const std::shared_ptr<ChildSession>& session)
     return session->getWatermarkText() + "|" + session->getViewRenderState();
 }
 
-void Document::updateEditorSpeeds(int id, int speed)
+void Document::updateEditorSpeeds(int id, std::size_t speed)
 {
-    int maxSpeed = -1, fastestUser = -1;
+    std::size_t maxSpeed = 0;
+    int fastestUser = -1;
 
     auto now = std::chrono::steady_clock::now();
     _lastUpdatedAt[id] = now;

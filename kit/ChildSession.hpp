@@ -104,7 +104,7 @@ public:
     const std::string& getViewUserPrivateInfo() const { return getUserPrivateInfo(); }
     bool isRemoteLink() const { return _isRemoteLink; }
     void updateSpeed();
-    int getSpeed();
+    std::size_t getSpeed();
     bool isDocLoaded() const { return _isDocLoaded; }
 
     /// Whether this view has entered the correct password to modify the document.
