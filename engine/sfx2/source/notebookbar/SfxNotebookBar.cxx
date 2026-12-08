@@ -30,6 +30,7 @@
 #include <comphelper/diagnose_ex.hxx>
 #include <algorithm>
 #include <memory>
+#include <set>
 #include <vector>
 #include <unordered_map>
 #include <vcl/WeldedTabbedNotebookbar.hxx>
@@ -162,6 +163,13 @@ public:
     }
 };
 
+/// The views whose notebookbar shows the Math elements.
+std::set<ViewShellId>& MathElementsHosts()
+{
+    static std::set<ViewShellId> aHosts;
+    return aHosts;
+}
+
 } // end anonymous namespace
 
 static Reference<frame::XLayoutManager> lcl_getLayoutManager( const Reference<frame::XFrame>& xFrame )
@@ -210,6 +218,22 @@ void SfxNotebookBar::CloseMethod(SystemWindow* /*pSysWindow*/)
 bool SfxNotebookBar::IsActive(bool /*bConsiderSingleToolbar*/)
 {
     return comphelper::COKit::isActive();
+}
+
+bool SfxNotebookBar::HostsMathElements(const SfxViewShell* pViewShell)
+{
+    return pViewShell && MathElementsHosts().count(pViewShell->GetViewShellId());
+}
+
+void SfxNotebookBar::SetHostsMathElements(ViewShellId nViewId, bool bHosts)
+{
+    if (nViewId == ViewShellId(-1))
+        return;
+
+    if (bHosts)
+        MathElementsHosts().insert(nViewId);
+    else
+        MathElementsHosts().erase(nViewId);
 }
 
 void SfxNotebookBar::ExecMethod(SfxBindings& rBindings)

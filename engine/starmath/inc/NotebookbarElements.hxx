@@ -20,16 +20,6 @@ class SfxViewShell;
 
 namespace sm::notebookbar
 {
-/** Whether the view carries the Math elements in its notebookbar Formula tab.
-
-    A formula edited in place in such a view has its elements there, so it
-    leaves the sidebar of that view alone; anywhere else the elements are in
-    the sidebar Elements deck. */
-bool HostsElements(const SfxViewShell* pView);
-
-/// Called by the notebookbar elements section as it comes and goes with its view.
-void SetHostsElements(ViewShellId nViewId, bool bHosts);
-
 /** The element category last shown for the formulas of the view, in its
     Formula tab or in its sidebar Elements panel, so that either one opens on
     the category the other was left on. 0 until one is chosen. */

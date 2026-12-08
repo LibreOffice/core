@@ -43,6 +43,7 @@
 #include <sfx2/kit/componenthelpers.hxx>
 #include <sfx2/kit/helper.hxx>
 #include <sfx2/msg.hxx>
+#include <sfx2/notebookbar/SfxNotebookBar.hxx>
 #include <sfx2/objface.hxx>
 #include <sfx2/printer.hxx>
 #include <sfx2/request.hxx>
@@ -1883,7 +1884,7 @@ void SmViewShell::Execute(SfxRequest& rReq)
                 // Show the Elements tab with the "User-defined" entry selected
                 const cpo::uno::Reference<css::frame::XFrame>& xFrame
                     = GetViewFrame().GetFrame().GetFrameInterface();
-                if (!sm::notebookbar::HostsElements(sm::notebookbar::GetHostView(xFrame)))
+                if (!sfx2::SfxNotebookBar::HostsMathElements(sm::notebookbar::GetHostView(xFrame)))
                 {
                     GetViewFrame().ShowChildWindow(SID_SIDEBAR);
                     sfx2::sidebar::Sidebar::ShowPanel(u"MathElementsPanel", xFrame);
@@ -2055,7 +2056,7 @@ public:
             // In COKit mode, DocumentHolder::ShowUI is not called on OLE in-place activation,
             // because respective code is skipped in OCommonEmbeddedObject::SwitchStateTo_Impl,
             // so sidebar controller does not get registered properly; do it here
-            if (!sm::notebookbar::HostsElements(sm::notebookbar::GetHostView(xFrame)))
+            if (!sfx2::SfxNotebookBar::HostsMathElements(sm::notebookbar::GetHostView(xFrame)))
             {
                 if (auto xSidebar = getSidebarFromModel(getModel()))
                 {

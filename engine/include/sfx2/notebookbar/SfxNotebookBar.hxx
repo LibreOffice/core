@@ -12,6 +12,7 @@
 
 #include <sfx2/dllapi.h>
 #include <rtl/ustring.hxx>
+#include <svl/undo.hxx>
 #include <vcl/notebookbar/notebookbar.hxx>
 #include <vcl/EnumContext.hxx>
 
@@ -57,6 +58,15 @@ public:
     /// running now has finished. A view that has one already, or whose creation is pending, is
     /// left as it is.
     static void CreateForViewWhenIdle(SfxViewShell& rViewShell);
+
+    /** Whether the view carries the Math elements in its notebookbar Formula tab.
+
+        A formula edited in place in such a view has its elements there, and the sidebar of that
+        view stays as it is. Anywhere else the elements are in the sidebar Elements deck. */
+    static bool HostsMathElements(const SfxViewShell* pViewShell);
+
+    /// Records whether the notebookbar of the view shows the Math elements.
+    static void SetHostsMathElements(ViewShellId nViewId, bool bHosts);
 
     /** Show menu bar in all frames of current application */
     static void ShowMenubar(bool bShow);

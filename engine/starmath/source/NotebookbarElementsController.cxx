@@ -35,6 +35,7 @@
 #include <sfx2/bindings.hxx>
 #include <sfx2/dispatch.hxx>
 #include <sfx2/kit/componenthelpers.hxx>
+#include <sfx2/notebookbar/SfxNotebookBar.hxx>
 #include <sfx2/sidebar/SidebarController.hxx>
 #include <svl/hint.hxx>
 #include <comphelper/diagnose_ex.hxx>
@@ -56,7 +57,6 @@
 
 #include <map>
 #include <memory>
-#include <set>
 #include <vector>
 
 using namespace css;
@@ -64,12 +64,6 @@ using namespace ::cpo;
 
 namespace
 {
-std::set<ViewShellId>& ElementsHosts()
-{
-    static std::set<ViewShellId> aHosts;
-    return aHosts;
-}
-
 std::map<ViewShellId, int>& LastCategories()
 {
     static std::map<ViewShellId, int> aCategories;
@@ -279,7 +273,7 @@ void NotebookbarElementsController::StopListeningForFormulas()
 void NotebookbarElementsController::disposing(std::unique_lock<std::mutex>& /*rGuard*/)
 {
     StopListeningForFormulas();
-    sm::notebookbar::SetHostsElements(mnHostViewId, false);
+    sfx2::SfxNotebookBar::SetHostsMathElements(mnHostViewId, false);
     mnHostViewId = ViewShellId(-1);
 
     if (mpFormulaEnteredEvent)
@@ -314,7 +308,7 @@ void NotebookbarElementsController::notifyContextChangeEvent(
 IMPL_LINK(NotebookbarElementsController, InFormulaTabToggledHdl, weld::Toggleable&, rButton, void)
 {
     const bool bInFormulaTab = rButton.get_active();
-    sm::notebookbar::SetHostsElements(mnHostViewId, bInFormulaTab);
+    sfx2::SfxNotebookBar::SetHostsMathElements(mnHostViewId, bInFormulaTab);
 
     SmViewShell* pFormulaView = GetView();
     if (!pFormulaView || !mpBindings || !mpBindings->GetDispatcher()
@@ -460,22 +454,6 @@ SmViewShell* NotebookbarElementsController::GetView()
 
 namespace sm::notebookbar
 {
-bool HostsElements(const SfxViewShell* pView)
-{
-    return pView && ElementsHosts().count(pView->GetViewShellId());
-}
-
-void SetHostsElements(ViewShellId nViewId, bool bHosts)
-{
-    if (nViewId == ViewShellId(-1))
-        return;
-
-    if (bHosts)
-        ElementsHosts().insert(nViewId);
-    else
-        ElementsHosts().erase(nViewId);
-}
-
 int GetCategory(ViewShellId nViewId)
 {
     const auto it = LastCategories().find(nViewId);
