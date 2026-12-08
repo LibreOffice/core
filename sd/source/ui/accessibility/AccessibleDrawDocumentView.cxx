@@ -152,13 +152,12 @@ rtl::Reference<AccessiblePageShape> AccessibleDrawDocumentView::CreateDrawPageSh
             // Set the shape's size and position.
             if (xRectangle.is())
             {
-                uno::Any aValue;
                 awt::Point aPosition;
                 awt::Size aSize;
 
                 // Set size and position of the shape to those of the draw
                 // page.
-                aValue = xSet->getPropertyValue (u"BorderLeft"_ustr);
+                uno::Any aValue = xSet->getPropertyValue (u"BorderLeft"_ustr);
                 aValue >>= aPosition.X;
                 aValue = xSet->getPropertyValue (u"BorderTop"_ustr);
                 aValue >>= aPosition.Y;
