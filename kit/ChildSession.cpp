@@ -7633,30 +7633,26 @@ void ChildSession::rememberTextEditLockedForInactiveUser(const std::string& payl
                                        COKitCallbackType::STATE_CHANGED, payload);
 }
 
-void ChildSession::updateSpeed()
+void ChildSession::dropOldCursorEvents(std::chrono::steady_clock::time_point now)
 {
-    std::chrono::steady_clock::time_point now(std::chrono::steady_clock::now());
-
     while (_cursorInvalidatedEvent.size() != 0 &&
            (now - _cursorInvalidatedEvent.front()) > EventStorageInterval)
     {
         _cursorInvalidatedEvent.pop();
     }
+}
 
+void ChildSession::updateSpeed()
+{
+    std::chrono::steady_clock::time_point now(std::chrono::steady_clock::now());
+    dropOldCursorEvents(now);
     _cursorInvalidatedEvent.push(now);
     _docManager->updateEditorSpeeds(_viewId, _cursorInvalidatedEvent.size());
 }
 
 std::size_t ChildSession::getSpeed()
 {
-    std::chrono::steady_clock::time_point now(std::chrono::steady_clock::now());
-
-    while (_cursorInvalidatedEvent.size() > 0 &&
-           (now - _cursorInvalidatedEvent.front()) > EventStorageInterval)
-    {
-        _cursorInvalidatedEvent.pop();
-    }
-
+    dropOldCursorEvents(std::chrono::steady_clock::now());
     return _cursorInvalidatedEvent.size();
 }
 

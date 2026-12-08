@@ -431,6 +431,8 @@ public:
     void sendVectorDelta(const std::vector<char>& compressed, std::string_view payload);
 
 private:
+    /// Drops the cursor events older than EventStorageInterval before now.
+    void dropOldCursorEvents(std::chrono::steady_clock::time_point now);
     bool askSignatureStatus(const char* buffer, std::size_t length, const StringVector& tokens);
     bool renderShapeSelection(const StringVector& tokens);
     /// Paints the first 100 slides of a presentation or drawing into one PNG, the slides in rows
