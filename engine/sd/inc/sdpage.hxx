@@ -121,6 +121,11 @@ friend class sd::UndoAttrObject;
     OUString    maCreatedPageName;        ///< generated page name by GetPageName.
     OUString    maFileName;               ///< file name.
     OUString    maBookmarkName;           ///< Bookmark name.
+    /// The content hash of the slide, as sd::ComputeSlideContentHashes makes it: 64 hexadecimal
+    /// digits that describe the slide as it was when the hash was made, which is when the
+    /// document was last written, or later for a slide that held no hash then. Empty for a
+    /// slide that has no hash yet, and for a page that is no slide.
+    OUString    maContentHash;
     bool    mbScaleObjects;           ///< Objects should be scaled
     rtl_TextEncoding meCharSet;           ///< Text encoding
     sal_uInt16  mnPaperBin;               ///< PaperBin
@@ -305,6 +310,8 @@ public:
     const OUString& GetFileName() const       { return maFileName; }
     void            SetBookmarkName(const OUString& aName) { maBookmarkName = aName; }
     const OUString& GetBookmarkName() const       { return maBookmarkName; }
+    void            SetContentHash(const OUString& rHash) { maContentHash = rHash; }
+    const OUString& GetContentHash() const        { return maContentHash; }
 
     SD_DLLPUBLIC void ConnectLink();
     void            DisconnectLink();

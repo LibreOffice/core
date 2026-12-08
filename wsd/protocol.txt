@@ -1536,8 +1536,9 @@ getslidecontenthashes
     Two slides of the same content have the same hash. The hash covers the
     shapes, the text, the notes, the transition and the animations of the
     slide, its master page and the styles they name, and leaves out the name,
-    the position and the identifier of the slide. A document that cannot
-    report hashes lists no slide.
+    the position and the identifier of the slide. A hash describes its slide
+    as the document was last saved, so an edit shows in it only after a save.
+    A document that cannot report hashes lists no slide.
 
 createvectorthumbnail part=<part> [dpi=<dpi>] [id=<id>]
 

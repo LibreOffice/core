@@ -12,6 +12,7 @@
 #include <SlideContentHash.hxx>
 
 #include <algorithm>
+#include <functional>
 #include <map>
 #include <optional>
 #include <set>
@@ -57,6 +58,7 @@
 #include <editeng/unofield.hxx>
 #include <editeng/unoipset.hxx>
 #include <editeng/unotext.hxx>
+#include <rtl/character.hxx>
 #include <svl/itemiter.hxx>
 #include <svl/itempool.hxx>
 #include <svl/itemprop.hxx>
@@ -129,8 +131,9 @@ private:
 bool isLeftOut(std::u16string_view aName)
 {
     static constexpr std::u16string_view aLeftOut[] = {
-        // The identifier of a page.
+        // The identifier of a page, and the hash itself.
         u"Guid",
+        u"ContentHash",
         // The layout a slide was last arranged by. The arrangement itself shows in the shapes.
         u"Layout",
         // The position of the slide a notes page shows.
@@ -1100,15 +1103,17 @@ OUString SlideHasher::hashSlide(const uno::Reference<drawing::XDrawPage>& xSlide
     return OUString::fromUtf8(aContent.finish().substr(0, gPartDigits)
                               + aDesign.substr(0, gPartDigits));
 }
-}
 
-std::vector<SlideContentHash> ComputeSlideContentHashes(SdDrawDocument& rDoc)
+/// The content hash of each slide of rDoc that rWanted accepts, in slide order, with an empty
+/// text for every other slide. Nothing when the slides could not be read.
+std::vector<OUString> hashSlides(SdDrawDocument& rDoc,
+                                 const std::function<bool(const SdPage&)>& rWanted)
 {
     SdXImpressDocument* pModel = rDoc.getUnoModel();
     if (!pModel)
         return {};
 
-    std::vector<SlideContentHash> aSlides;
+    std::vector<OUString> aHashes;
     try
     {
         const uno::Reference<drawing::XDrawPages> xSlides = pModel->getDrawPages();
@@ -1119,17 +1124,78 @@ std::vector<SlideContentHash> ComputeSlideContentHashes(SdDrawDocument& rDoc)
         SlideHasher aHasher;
         for (sal_uInt16 nSlide = 0; nSlide < nCount; ++nSlide)
         {
-            const SdPage* pPage = rDoc.GetSdPage(nSlide, PageKind::Standard);
-            aSlides.push_back(
-                { pPage->GetGuid().getOUString(),
-                  aHasher.hashSlide(uno::Reference<drawing::XDrawPage>(xSlides->getByIndex(nSlide),
-                                                                       uno::UNO_QUERY)) });
+            if (!rWanted(*rDoc.GetSdPage(nSlide, PageKind::Standard)))
+            {
+                aHashes.emplace_back();
+                continue;
+            }
+            aHashes.push_back(aHasher.hashSlide(
+                uno::Reference<drawing::XDrawPage>(xSlides->getByIndex(nSlide), uno::UNO_QUERY)));
         }
     }
     catch (const uno::Exception&)
     {
         TOOLS_WARN_EXCEPTION("sd", "the slides could not be read for their content hashes");
         return {};
+    }
+    return aHashes;
+}
+}
+
+std::vector<SlideContentHash> ComputeSlideContentHashes(SdDrawDocument& rDoc)
+{
+    const std::vector<OUString> aHashes = hashSlides(rDoc, [](const SdPage&) { return true; });
+
+    std::vector<SlideContentHash> aSlides;
+    for (size_t nSlide = 0; nSlide < aHashes.size(); ++nSlide)
+    {
+        const SdPage* pPage = rDoc.GetSdPage(static_cast<sal_uInt16>(nSlide), PageKind::Standard);
+        aSlides.push_back({ pPage->GetGuid().getOUString(), aHashes[nSlide] });
+    }
+    return aSlides;
+}
+
+bool IsSlideContentHash(std::u16string_view rHash)
+{
+    return (rHash.size() == 2 * gPartDigits || rHash.size() == gPartDigits)
+           && std::all_of(rHash.begin(), rHash.end(),
+                          [](sal_Unicode c) { return rtl::isAsciiHexDigit(c); });
+}
+
+void UpdateSlideContentHashes(SdDrawDocument& rDoc, bool bOnlyMissing)
+{
+    const auto isWanted = [bOnlyMissing](const SdPage& rPage)
+    { return !bOnlyMissing || rPage.GetContentHash().isEmpty(); };
+
+    const sal_uInt16 nCount = rDoc.GetSdPageCount(PageKind::Standard);
+    bool bAnyWanted = false;
+    for (sal_uInt16 nSlide = 0; nSlide < nCount && !bAnyWanted; ++nSlide)
+        bAnyWanted = isWanted(*rDoc.GetSdPage(nSlide, PageKind::Standard));
+    if (!bAnyWanted)
+        return;
+
+    // A slide that could not be hashed holds no hash, since the one it held describes it no more.
+    const std::vector<OUString> aHashes = hashSlides(rDoc, isWanted);
+    for (sal_uInt16 nSlide = 0; nSlide < nCount; ++nSlide)
+    {
+        SdPage* pPage = rDoc.GetSdPage(nSlide, PageKind::Standard);
+        if (isWanted(*pPage))
+            pPage->SetContentHash(nSlide < aHashes.size() ? aHashes[nSlide] : OUString());
+    }
+}
+
+std::vector<SlideContentHash> GetSlideContentHashes(SdDrawDocument& rDoc)
+{
+    UpdateSlideContentHashes(rDoc, /*bOnlyMissing=*/true);
+
+    std::vector<SlideContentHash> aSlides;
+    const sal_uInt16 nCount = rDoc.GetSdPageCount(PageKind::Standard);
+    for (sal_uInt16 nSlide = 0; nSlide < nCount; ++nSlide)
+    {
+        const SdPage* pPage = rDoc.GetSdPage(nSlide, PageKind::Standard);
+        if (pPage->GetContentHash().isEmpty())
+            return {};
+        aSlides.push_back({ pPage->GetGuid().getOUString(), pPage->GetContentHash() });
     }
     return aSlides;
 }

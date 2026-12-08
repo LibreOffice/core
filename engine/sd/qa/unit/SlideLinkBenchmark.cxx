@@ -339,6 +339,9 @@ void SlideLinkBenchmark::reviseFirstMaster()
 
 OUString SlideLinkBenchmark::exportSlides(const std::vector<sal_Int32>& rPages, ExportTotal& rTotal)
 {
+    // A slide holds the hash of what it held when the presentation was last written, so the
+    // source is saved first. That save is no part of the time the export takes.
+    storePresentation(newFile());
     const OUString aUrl = newFile();
     SdXImpressDocument& rDocument = getDocument();
     rTotal.mfMilliseconds

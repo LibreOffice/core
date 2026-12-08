@@ -108,6 +108,7 @@
 #include <sfx2/kit/ParsedCommand.hxx>
 #include <sfx2/kit/helper.hxx>
 #include <sfx2/dispatch.hxx>
+#include <sfx2/event.hxx>
 #include <sfx2/viewfrm.hxx>
 #include <sfx2/msg.hxx>
 #include <sfx2/msgpool.hxx>
@@ -3094,6 +3095,22 @@ void SdXImpressDocument::Notify( SfxBroadcaster& rBC, const SfxHint& rHint )
         return;
     }
 
+    if (mpDoc && rHint.GetId() == SfxHintId::ThisIsAnSfxEventHint)
+    {
+        // The content hash on each slide describes the slide as the document was last written.
+        switch (static_cast<const SfxEventHint&>(rHint).GetEventId())
+        {
+            case SfxEventHintId::SaveDoc:
+            case SfxEventHintId::SaveAsDoc:
+            case SfxEventHintId::SaveToDoc:
+                // The hashes are made anew for the write.
+                sd::UpdateSlideContentHashes(*mpDoc, /*bOnlyMissing=*/false);
+                break;
+            default:
+                break;
+        }
+    }
+
     if( mpDoc )
     {
         const auto* pAnimationsHint = rHint.GetId() == SfxHintId::NONE
@@ -4871,14 +4888,14 @@ void SdXImpressDocument::getCommandValues(::tools::JsonWriter& rJsonWriter,
 
     if (o3tl::starts_with(rCommand, ".uno:SlideContentHashes"))
     {
-        // The content hash of every slide, each with the identifier of its slide, in slide
-        // order. No slide is listed when the hashes could not be made.
+        // The content hash that every slide holds, each with the identifier of its slide, in
+        // slide order. No slide is listed when the hashes could not be made.
         auto aSlides = rJsonWriter.startArray("slides");
         if (!mpDoc)
             return;
         const sd::SlideSectionManager& rSections = mpDoc->GetSectionManager();
         sal_Int32 nSlide = 0;
-        for (const sd::SlideContentHash& rSlide : sd::ComputeSlideContentHashes(*mpDoc))
+        for (const sd::SlideContentHash& rSlide : sd::GetSlideContentHashes(*mpDoc))
         {
             auto aSlide = rJsonWriter.startStruct();
             rJsonWriter.put("guid", rSlide.maGuid);
@@ -9174,9 +9191,9 @@ bool SdXImpressDocument::exportPages(const std::vector<sal_Int32>& rPages, const
             pTarget->GetSectionManager().RestoreSectionsSnapshot(aWrittenSections);
     }
 
-    // Each written slide records the content hash it has in this document. A page keeps its
+    // Each written slide records the content hash it holds in this document. A page keeps its
     // identifier in the written presentation, so the hash is recorded under it.
-    pTarget->GetSlideLinkManager().SetOriginHashes(sd::ComputeSlideContentHashes(*mpDoc));
+    pTarget->GetSlideLinkManager().SetOriginHashes(sd::GetSlideContentHashes(*mpDoc));
 
     try
     {

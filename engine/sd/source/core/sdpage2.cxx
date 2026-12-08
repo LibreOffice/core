@@ -394,6 +394,7 @@ void SdPage::lateInit(const SdPage& rSrcPage)
     maCreatedPageName.clear();
     maFileName = rSrcPage.maFileName;
     maBookmarkName = rSrcPage.maBookmarkName;
+    maContentHash = rSrcPage.maContentHash;
     mbScaleObjects = rSrcPage.mbScaleObjects;
     meCharSet = rSrcPage.meCharSet;
     mnPaperBin = rSrcPage.mnPaperBin;
@@ -737,6 +738,8 @@ void SdPage::dumpAsXml(xmlTextWriterPtr pWriter) const
                                       BAD_CAST(maLayoutName.toUtf8().getStr()));
     (void)xmlTextWriterWriteFormatAttribute(pWriter, BAD_CAST("meAutoLayout"), "%d",
                                             int(meAutoLayout));
+    (void)xmlTextWriterWriteAttribute(pWriter, BAD_CAST("maContentHash"),
+                                      BAD_CAST(maContentHash.toUtf8().getStr()));
 
     // The shapes of the page that stand in a place the layout keeps for them, each under the
     // kind of place it is, which is what tells a title from a footer.

@@ -54,6 +54,7 @@
 #include <sdresid.hxx>
 #include <strings.hrc>
 #include <sdpage.hxx>
+#include <SlideContentHash.hxx>
 #include <unoprnms.hxx>
 #include <drawdoc.hxx>
 #include <svx/unoshape.hxx>
@@ -111,7 +112,7 @@ enum WID_PAGE
     WID_PAGE_DATETIMETEXT, WID_PAGE_DATETIMEFORMAT, WID_TRANSITION_TYPE, WID_TRANSITION_SUBTYPE,
     WID_TRANSITION_DIRECTION, WID_TRANSITION_FADE_COLOR, WID_TRANSITION_DURATION, WID_LOOP_SOUND,
     WID_NAVORDER, WID_PAGE_PREVIEWMETAFILE, WID_PAGE_THEME, WID_PAGE_THEME_UNO_REPRESENTATION,
-    WID_PAGE_SLIDE_LAYOUT, WID_PAGE_GUID
+    WID_PAGE_SLIDE_LAYOUT, WID_PAGE_GUID, WID_PAGE_CONTENT_HASH
 };
 
 }
@@ -165,6 +166,7 @@ static const SvxItemPropertySet* ImplGetDrawPagePropertySet( bool bImpress, Page
         { u"LoopSound"_ustr,                    WID_LOOP_SOUND, cppu::UnoType<bool>::get(),                    0, 0},
         { u"NavigationOrder"_ustr,              WID_NAVORDER, cppu::UnoType<css::container::XIndexAccess>::get(),0,  0},
         { u"Guid"_ustr,                         WID_PAGE_GUID, ::cppu::UnoType<OUString>::get(),             0,  0},
+        { u"ContentHash"_ustr,                  WID_PAGE_CONTENT_HASH, ::cppu::UnoType<OUString>::get(),     0,  0},
     };
 
 #define DRAW_PAGE_NOTES_PROPERTIES \
@@ -222,7 +224,8 @@ static const SvxItemPropertySet* ImplGetDrawPagePropertySet( bool bImpress, Page
         { sUNO_Prop_BookmarkURL,          WID_PAGE_BOOKMARK,  ::cppu::UnoType<OUString>::get(),             0,  0},                                                                             \
         { u"IsBackgroundDark"_ustr,        WID_PAGE_ISDARK,    cppu::UnoType<bool>::get(),                        beans::PropertyAttribute::READONLY, 0},                                             \
         { u"NavigationOrder"_ustr,         WID_NAVORDER, cppu::UnoType<css::container::XIndexAccess>::get(),0,  0},                                             \
-        { u"Guid"_ustr,                    WID_PAGE_GUID, ::cppu::UnoType<OUString>::get(),             0,  0}
+        { u"Guid"_ustr,                    WID_PAGE_GUID, ::cppu::UnoType<OUString>::get(),             0,  0},                                                 \
+        { u"ContentHash"_ustr,             WID_PAGE_CONTENT_HASH, ::cppu::UnoType<OUString>::get(),     0,  0}
 
     static const SfxItemPropertyMapEntry aGraphicPagePropertyMap_Impl[] =
     {
@@ -1045,6 +1048,16 @@ void SdGenericDrawPage::setPropertyValue( const OUString& aPropertyName, const A
             break;
         }
 
+        case WID_PAGE_CONTENT_HASH:
+        {
+            OUString sHash;
+            if (!(aValue >>= sHash) || !(sHash.isEmpty() || sd::IsSlideContentHash(sHash)))
+                throw lang::IllegalArgumentException();
+
+            GetPage()->SetContentHash(sHash);
+            break;
+        }
+
         default:
             throw beans::UnknownPropertyException( aPropertyName, static_cast<cppu::OWeakObject*>(this));
     }
@@ -1305,6 +1318,11 @@ Any SdGenericDrawPage::getPropertyValue( const OUString& PropertyName )
     case WID_PAGE_GUID:
     {
         aAny <<= GetPage()->GetGuid().getOUString();
+        break;
+    }
+    case WID_PAGE_CONTENT_HASH:
+    {
+        aAny <<= GetPage()->GetContentHash();
         break;
     }
     case WID_PAGE_HEADERVISIBLE:

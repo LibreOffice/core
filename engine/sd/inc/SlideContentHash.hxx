@@ -64,6 +64,24 @@ inline std::u16string_view GetDesignHash(std::u16string_view rHash)
     @return one hash for each slide, or nothing when the slides could not be read.
 */
 SD_DLLPUBLIC std::vector<SlideContentHash> ComputeSlideContentHashes(SdDrawDocument& rDoc);
+
+/// Whether rHash has the shape of a content hash: 64 hexadecimal digits, or the 32 of a hash
+/// with no part for the master page.
+SD_DLLPUBLIC bool IsSlideContentHash(std::u16string_view rHash);
+
+/** Makes the content hash of the slides of rDoc and stores each one on its slide.
+
+    @param bOnlyMissing whether a slide that holds a hash keeps it, so that only the other slides
+        are hashed.
+*/
+SD_DLLPUBLIC void UpdateSlideContentHashes(SdDrawDocument& rDoc, bool bOnlyMissing);
+
+/** The content hash that each slide of rDoc holds, in slide order. A slide that holds none is
+    given one first.
+
+    @return one hash for each slide, or nothing when a slide could not be given one.
+*/
+SD_DLLPUBLIC std::vector<SlideContentHash> GetSlideContentHashes(SdDrawDocument& rDoc);
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

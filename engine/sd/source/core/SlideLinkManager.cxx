@@ -22,7 +22,6 @@
 #include <comphelper/propertyvalue.hxx>
 #include <comphelper/scopeguard.hxx>
 #include <comphelper/sequence.hxx>
-#include <rtl/character.hxx>
 #include <sal/log.hxx>
 #include <svl/undo.hxx>
 #include <tools/Guid.hxx>
@@ -138,15 +137,6 @@ OUString getRefreshedName(const SlideLinkRecord& rRecord, const OUString& rReadN
         return rRecord.maName;
 
     return getOwnRecordableName(rReadName);
-}
-
-/// Whether rHash has the shape of a content hash: 64 hexadecimal digits, or the 32 of a hash
-/// with no part for the master page.
-bool isContentHash(std::u16string_view rHash)
-{
-    return (rHash.size() == 64 || rHash.size() == 32)
-           && std::all_of(rHash.begin(), rHash.end(),
-                          [](sal_Unicode c) { return rtl::isAsciiHexDigit(c); });
 }
 
 /// Lets the slide rSlide go from the master page it uses when the source changed the master page
@@ -526,7 +516,7 @@ std::optional<SlideLinkRecord> SlideLinkManager::Validate(const SlideLinkRecord&
 
     // A hash of another shape says nothing about the source slide, so the link keeps none and
     // its slide is read again at the next refresh.
-    if (!isContentHash(aRecord.maSourceHash))
+    if (!IsSlideContentHash(aRecord.maSourceHash))
         aRecord.maSourceHash.clear();
 
     for (OUString& rSlide : aRecord.maSlides)
@@ -705,7 +695,7 @@ void SlideLinkManager::SetOriginHashes(const std::vector<SlideContentHash>& rHas
     std::vector<SlideLinkRecord> aRecords;
     for (const SlideContentHash& rSlide : rHashes)
     {
-        if (SlideLink::GetPageIndex(mrDoc, rSlide.maGuid) < 0 || !isContentHash(rSlide.maHash))
+        if (SlideLink::GetPageIndex(mrDoc, rSlide.maGuid) < 0 || !IsSlideContentHash(rSlide.maHash))
             continue;
 
         SlideLinkRecord aRecord;

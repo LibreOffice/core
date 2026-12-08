@@ -32,6 +32,7 @@
 #include <com/sun/star/drawing/XShapes.hpp>
 #include <com/sun/star/frame/XStorable.hpp>
 #include <com/sun/star/graphic/XGraphic.hpp>
+#include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/office/XAnnotation.hpp>
 #include <com/sun/star/office/XAnnotationAccess.hpp>
@@ -98,9 +99,12 @@ protected:
     }
     /// The content hash of each slide as it is now.
     std::vector<OUString> getHashes();
-    /// Writes every slide of the loaded presentation to a new file, the way a source writes
-    /// its slides out for another document, and returns the URL of the file.
-    OUString exportSlides();
+    /// The content hash that each slide holds.
+    std::vector<OUString> getHeldHashes();
+    /// Saves the loaded presentation, then writes its slides rPages to a new file, the way a
+    /// source writes its slides out for another document, and returns the URL of the file. No
+    /// page stands for every slide.
+    OUString exportSlides(const std::vector<sal_Int32>& rPages = {});
     /// Saves the presentation to a new file and loads that file in its place.
     void saveAndLoad();
     /// Asserts that the hashes differ from rBefore at the slides rChanged and nowhere else.
@@ -136,11 +140,28 @@ void SlideContentHashTest::saveAndLoad()
     loadPresentation(aUrl);
 }
 
-OUString SlideContentHashTest::exportSlides()
+OUString SlideContentHashTest::exportSlides(const std::vector<sal_Int32>& rPages)
 {
+    // A slide holds the hash of what it held when the presentation was last written.
+    storePresentation(newFile());
     const OUString aUrl = newFile();
-    CPPUNIT_ASSERT(getDocument().exportPages({}, aUrl));
+    CPPUNIT_ASSERT(getDocument().exportPages(rPages, aUrl));
     return aUrl;
+}
+
+std::vector<OUString> SlideContentHashTest::getHeldHashes()
+{
+    std::vector<OUString> aHashes;
+    uno::Reference<drawing::XDrawPages> xSlides = getSlides();
+    for (sal_Int32 nSlide = 0; nSlide < xSlides->getCount(); ++nSlide)
+    {
+        OUString aHash;
+        uno::Reference<beans::XPropertySet>(getPage(xSlides, nSlide), uno::UNO_QUERY_THROW)
+            ->getPropertyValue(u"ContentHash"_ustr)
+            >>= aHash;
+        aHashes.push_back(aHash);
+    }
+    return aHashes;
 }
 
 std::vector<OUString> SlideContentHashTest::getHashes()
@@ -326,6 +347,32 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testImageChangeChangesOneSlide)
     assertChanged(aHashes, { 1 });
 }
 
+// A slide holds the hash of what it held when the presentation was last read or written, and
+// an edit leaves that hash until the next write
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testSlideHoldsHashOfLastWrite)
+{
+    createDeck();
+    storePresentation(newFile());
+    const std::vector<OUString> aHashes = getHashes();
+    CPPUNIT_ASSERT(std::ranges::equal(aHashes, getHeldHashes()));
+
+    setBoxText(getPage(getSlides(), 2), u"Slide 3, revised"_ustr);
+    CPPUNIT_ASSERT(std::ranges::equal(aHashes, getHeldHashes()));
+    assertChanged(aHashes, { 2 });
+
+    storePresentation(newFile());
+    CPPUNIT_ASSERT(std::ranges::equal(getHashes(), getHeldHashes()));
+}
+
+// A text that is no content hash is not taken as the hash of a slide
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testSlideTakesOnlyAContentHash)
+{
+    createDeck();
+    uno::Reference<beans::XPropertySet> xSlide(getPage(getSlides(), 0), uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_THROW(xSlide->setPropertyValue(u"ContentHash"_ustr, uno::Any(u"changed"_ustr)),
+                         lang::IllegalArgumentException);
+}
+
 // An update of linked slides replaces the slide whose source slide changed and leaves every
 // other slide the page it is
 CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshLeavesUnchangedSlides)
@@ -397,8 +444,7 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshKeepsPresentation)
     createDeck();
     const OUString aFirstUrl = exportSlides();
     setBoxText(getPage(getSlides(), 2), u"Slide 3, revised"_ustr);
-    const OUString aChangedUrl = newFile();
-    CPPUNIT_ASSERT(getDocument().exportPages({ 2 }, aChangedUrl));
+    const OUString aChangedUrl = exportSlides({ 2 });
 
     // Another presentation links the whole source after the one slide of its own.
     newPresentation();
@@ -529,8 +575,7 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshFollowsIdentifierNotName)
     setName(1, u"Agenda"_ustr);
     setName(2, u"Title"_ustr);
     setBoxText(getPage(getSlides(), 2), u"Slide 3, revised"_ustr);
-    const OUString aChangedUrl = newFile();
-    CPPUNIT_ASSERT(getDocument().exportPages({ 2 }, aChangedUrl));
+    const OUString aChangedUrl = exportSlides({ 2 });
 
     newPresentation();
     CPPUNIT_ASSERT(getDocument().insertPagesFromFile(
