@@ -186,7 +186,7 @@ int simd_initPixRowSimd(const uint32_t *from, uint32_t *scratch, size_t *scratch
 }
 
 // copy and convert RGBA to BGRA using AVX2 acceleration
-int simd_copyRowSwapRB(unsigned char *dest, const unsigned char *src, unsigned int count)
+int simd_copyRowSwapRB(unsigned char *dest, const unsigned char *src, size_t count)
 {
 #if !ENABLE_SIMD
     (void)dest; (void)src; (void)count;

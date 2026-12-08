@@ -532,8 +532,7 @@ class DeltaGenerator {
             std::memcpy(dest, srcBytes, count * 4);
             break;
         case COKitTileMode::BGRA:
-            if (simd::HasAVX2 &&
-                simd_copyRowSwapRB(dest, srcBytes, NumUtil::narrowing<unsigned int>(count)))
+            if (simd::HasAVX2 && simd_copyRowSwapRB(dest, srcBytes, count))
                 break;
 
             // Scalar fallback
