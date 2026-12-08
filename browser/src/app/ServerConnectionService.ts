@@ -205,6 +205,10 @@ class ServerConnectionService {
 	public onVisualsReady() {
 		app.console.debug('ServerConnectionService: onVisualsReady');
 
+		// The welcome slideshow shows only the slides, with no notebookbar, sidebar or other
+		// panels to set up.
+		if (window.coolParams.get('welcome')) return;
+
 		if (
 			!window.mode.isSmallScreenDevice() &&
 			!window.mode.isInteractivePreview()
