@@ -290,8 +290,10 @@ public:
     void testRemoteDocumentHasAnotherProgramsCopyToPasteAfterPasteKey();
     void testInsertPagesInLocalDocumentReadsTheAddress();
     void testInsertPagesInRemoteDocumentSendsNoRequestToAnotherHost();
+#if HAVE_FEATURE_QUICKJS
     void testScriptInLocalDocumentReadsTheAddress();
     void testScriptInRemoteDocumentSendsNoRequestToAnotherHost();
+#endif
     void testUndoWriter();
     void testRowColumnHeaders();
     void testHiddenRowHeaders();
@@ -473,8 +475,10 @@ public:
     CPPUNIT_TEST(testRemoteDocumentHasAnotherProgramsCopyToPasteAfterPasteKey);
     CPPUNIT_TEST(testInsertPagesInLocalDocumentReadsTheAddress);
     CPPUNIT_TEST(testInsertPagesInRemoteDocumentSendsNoRequestToAnotherHost);
+#if HAVE_FEATURE_QUICKJS
     CPPUNIT_TEST(testScriptInLocalDocumentReadsTheAddress);
     CPPUNIT_TEST(testScriptInRemoteDocumentSendsNoRequestToAnotherHost);
+#endif
     CPPUNIT_TEST(testUndoWriter);
     CPPUNIT_TEST(testRowColumnHeaders);
     CPPUNIT_TEST(testHiddenRowHeaders);
@@ -2044,6 +2048,8 @@ void DesktopKitTest::testInsertPagesInRemoteDocumentSendsNoRequestToAnotherHost(
     CPPUNIT_ASSERT(server.getRequests().empty());
 }
 
+#if HAVE_FEATURE_QUICKJS
+
 void DesktopKitTest::testScriptInLocalDocumentReadsTheAddress() {
     test::MockHttpServer server(2039, [](test::MockHttpServer::Request const &) {
         return test::MockHttpServer::Response{ 404, "Not Found", "text/plain", "" };
@@ -2111,6 +2117,8 @@ void DesktopKitTest::testScriptInRemoteDocumentSendsNoRequestToAnotherHost() {
         nullptr);
     CPPUNIT_ASSERT(server.getRequests().empty());
 }
+
+#endif
 
 void DesktopKitTest::testPasteCalcPlainTextAsValue()
 {
