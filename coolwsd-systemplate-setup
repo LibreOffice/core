@@ -43,6 +43,12 @@ else
     LOCALBASE=usr/local/
 fi
 
+# Copy a font tree into the template. Running jails share the template's files, and a kit maps
+# the fonts it uses into memory. A font with the same modification time as its copy in the
+# template is left as it is. A newer font is written to a new file under the same name, so a kit
+# that has the old file mapped keeps reading the old contents.
+COPY_FONTS="${CP} -r -p -L --update --remove-destination"
+
 # Detect C library
 if ldd --version 2>&1 | grep -qi musl; then
     LIBC=musl
@@ -152,11 +158,11 @@ mkdir -p $CHROOT/presets
 cd $CHROOT || exit 1
 
 mkdir -p $LOCALBASE/share || exit 1
-${CP} -r -p -L /${LOCALBASE}/share/fonts $LOCALBASE/share
+${COPY_FONTS} /${LOCALBASE}/share/fonts $LOCALBASE/share
 
 if [ -h $LOCALBASE/share/fonts/ghostscript ]; then
     mkdir $LOCALBASE/share/ghostscript || exit 1
-    ${CP} -r -p -L /$LOCALBASE/share/ghostscript/fonts $LOCALBASE/share/ghostscript
+    ${COPY_FONTS} /$LOCALBASE/share/ghostscript/fonts $LOCALBASE/share/ghostscript
 fi
 
 # Remove obsolete & unused bitmap fonts
@@ -167,7 +173,7 @@ find $LOCALBASE/share -name '*.pcf.gz' | xargs rm -f
 
 if test -d /${LOCALBASE}/local/share/fonts ; then
     mkdir -p $LOCALBASE/local/share || exit 1
-    ${CP} -r -p -L /${LOCALBASE}/local/share/fonts $LOCALBASE/local/share
+    ${COPY_FONTS} /${LOCALBASE}/local/share/fonts $LOCALBASE/local/share
 
     find $LOCALBASE/local/share -name '*.pcf' | xargs rm -f
     find $LOCALBASE/local/share -name '*.pcf.gz' | xargs rm -f
@@ -177,12 +183,12 @@ fi
 if test "z$ENABLE_DEBUG" != "z" -a "z$HOME" != "z"; then
     echo "$0: Copying development users's fonts into systemplate"
     mkdir -p $CHROOT/$HOME
-    test -d $HOME/.fonts && ${CP} -r -p -L $HOME/.fonts $CHROOT/$HOME
+    test -d $HOME/.fonts && ${COPY_FONTS} $HOME/.fonts $CHROOT/$HOME
     XDG_FONTS=${XDG_DATA_HOME:-$HOME/.local/share}/fonts
     if test -d $XDG_FONTS; then
         XDG_FONTS_PARENT=`dirname $XDG_FONTS`
         mkdir -p $CHROOT$XDG_FONTS_PARENT
-        ${CP} -r -p -L $XDG_FONTS $CHROOT$XDG_FONTS_PARENT
+        ${COPY_FONTS} $XDG_FONTS $CHROOT$XDG_FONTS_PARENT
     fi
 fi
 
