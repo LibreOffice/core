@@ -133,8 +133,6 @@ css::uno::Sequence<css::uno::Type> SAL_CALL OComponentProxyAggregationHelper::ge
     return comphelper::concatSequences(BASE::getTypes(), OProxyAggregation::getTypes());
 }
 
-IMPLEMENT_GET_IMPLEMENTATION_ID(OComponentProxyAggregationHelper)
-
 OComponentProxyAggregationHelper::~OComponentProxyAggregationHelper()
 {
     OSL_ENSURE(m_rBHelper.bDisposed, "OComponentProxyAggregationHelper::~"

@@ -142,7 +142,7 @@ protected:
     css::uno::Any SAL_CALL queryInterface(const css::uno::Type& _rType) override;
 
     // XTypeProvider
-    DECLARE_XTYPEPROVIDER()
+    virtual css::uno::Sequence<css::uno::Type> SAL_CALL getTypes() override;
 
 protected:
     OComponentProxyAggregationHelper(
