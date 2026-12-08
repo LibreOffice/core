@@ -268,6 +268,13 @@ body {
 	border-radius: 8px;
 	color: var(--tab-accent, var(--color-primary));
 }
+@supports (text-box: trim-both cap alphabetic) {
+	.tab .draft {
+		line-height: 1;
+		text-box: trim-both cap alphabetic;
+		padding-block: 0.3em;
+	}
+}
 .tab .close {
 	width: 16px;
 	height: 16px;
