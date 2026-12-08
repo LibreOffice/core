@@ -225,28 +225,7 @@ void SAL_CALL OWrappedAccessibleChildrenManager::disposing( const EventObject& _
     AccessibleMap::iterator aDisposedPos = m_aChildrenMap.find( xSource );
 #if OSL_DEBUG_LEVEL > 0
     if ( m_aChildrenMap.end() == aDisposedPos )
-    {
         OSL_FAIL( "OWrappedAccessibleChildrenManager::disposing: where did this come from?" );
-        // helper for diagnostics
-        Reference< XAccessible > xOwningAccessible( m_aOwningAccessible );
-        Reference< XAccessibleContext > xContext;
-        try
-        {
-            if ( xOwningAccessible.is() )
-                xContext = xOwningAccessible->getAccessibleContext();
-            if ( xContext.is() )
-            {
-                //TODO: do something
-                //OUString sName = xContext->getAccessibleName();
-                //OUString sDescription = xContext->getAccessibleDescription();
-                //sal_Int32 nPlaceYourBreakpointHere = 0;
-            }
-        }
-        catch( const Exception& /*e*/ )
-        {
-            // silent this, it's only diagnostics which failed
-        }
-    }
 #endif
     if ( m_aChildrenMap.end() != aDisposedPos )
     {
