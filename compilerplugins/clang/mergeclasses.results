@@ -451,7 +451,6 @@ merge comphelper::ICryptoImplementation with comphelper::(anonymous namespace)::
 maybe merge comphelper::IPropertyInfoService with frm::ConcreteInfoService, in modules comphelper and forms
 maybe merge comphelper::MasterPropertySet with SwXDocumentSettings, in modules comphelper and sw
 merge comphelper::MasterPropertySetInfo_Base with comphelper::MasterPropertySetInfo
-merge comphelper::OAccessibleContextWrapperHelper with comphelper::OAccessibleContextWrapper
 maybe merge comphelper::OAccessibleSelectionHelper with cppu::ImplInheritanceHelper, in modules comphelper and cppuhelper
 maybe merge comphelper::OAccessibleTextHelper with cppu::ImplInheritanceHelper, in modules comphelper and cppuhelper
 merge comphelper::OAccessibleWrapper_Base with comphelper::OAccessibleWrapper

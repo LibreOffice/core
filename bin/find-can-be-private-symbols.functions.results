@@ -11184,7 +11184,6 @@ comphelper::NumberedCollection::releaseNumberForComponent(com::sun::star::uno::R
 comphelper::NumberedCollection::~NumberedCollection()
 comphelper::OAccessibleContextWrapper::getAccessibleIndexInParent()
 comphelper::OAccessibleContextWrapper::implDisposing(com::sun::star::lang::EventObject const*)
-comphelper::OAccessibleContextWrapperHelper::getImplementationId()
 comphelper::OAccessibleKeyBindingHelper::OAccessibleKeyBindingHelper(comphelper::OAccessibleKeyBindingHelper const&)
 comphelper::OAccessibleKeyBindingHelper::getAccessibleKeyBinding(int)
 comphelper::OAccessibleKeyBindingHelper::getAccessibleKeyBindingCount()
