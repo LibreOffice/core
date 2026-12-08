@@ -1214,7 +1214,7 @@ sal_Int32 WriteLinkTargets(const uno::Reference<container::XNameAccess>& xLinks,
                 continue;
             }
             auto aNode
-                = rJsonWriter.startNode(OUStringToOString(aDisplayName, RTL_TEXTENCODING_UTF8));
+                = rJsonWriter.startNode(aDisplayName);
             uno::Reference<document::XLinkTargetSupplier> xLTS(xTarget, uno::UNO_QUERY);
             if (xLTS.is())
                 nLeaves += WriteLinkTargets(xLTS->getLinks(), /*subcontent*/ true, rJsonWriter);
