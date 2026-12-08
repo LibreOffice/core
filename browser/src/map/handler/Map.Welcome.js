@@ -12,7 +12,7 @@
  * window.L.Map.Welcome.
  */
 
-/* global app _ */
+/* global app _ JSDialog */
 window.L.Map.mergeOptions({
 	welcome: true
 });
@@ -53,7 +53,7 @@ window.L.Map.Welcome = window.L.Handler.extend({
 		if (!this.isGuest() && window.autoShowWelcome && this.shouldWelcome()) {
 			this.showWelcomeDialog();
 		} else if (this.shouldWelcomeWithSlideshow()) {
-			this.showWelcomeSlideshow(true);
+			this.showLatestUpdates();
 		}
 	},
 
@@ -99,20 +99,18 @@ window.L.Map.Welcome = window.L.Handler.extend({
 		return false;
 	},
 
-	// automatic: the first start or an update, as opposed to Help > Latest Updates. The desktop
-	// apps start the slideshow by themselves only in release builds.
-	showWelcomeSlideshow: function(automatic) {
+	showLatestUpdates: function () {
 		if (window.coolParams.get('welcome') === 'true')
 			return;
 
-		app.socket.sendMessage(automatic ? 'WELCOME auto' : 'WELCOME');
+		JSDialog.LatestUpdates.show(() => this._map.fire('welcomeclosed'));
 		window.prefs.set('WSDWelcomeVersion', app.socket.WSDServer.Version);
 	},
 
 	// Whether a welcome dialog is open: loading, shown, or waiting to be loaded again after a
 	// failed load.
 	isOpen: function () {
-		if (this._reloadPending)
+		if (this._reloadPending || JSDialog.LatestUpdates.isOpen())
 			return true;
 		return !!this._iframeWelcome && !!this._iframeWelcome.queryContainer();
 	},

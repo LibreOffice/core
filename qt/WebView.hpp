@@ -26,6 +26,7 @@
 #include <QMainWindow>
 #include <QObject>
 #include <QPointer>
+#include <QRectF>
 #include <QString>
 #include <QWebEngineView>
 
@@ -308,6 +309,14 @@ public:
     }
     bool isWelcome() const { return _isWelcome; }
 
+    /// Play the welcome slideshow in a view of its own that covers pageRect, a part of this
+    /// view's page in CSS pixels. The slideshow is loaded on the first call.
+    void showEmbeddedWelcome(const QRectF& pageRect);
+    /// Take the welcome slideshow off the screen and keep it loaded.
+    void hideEmbeddedWelcome();
+    /// End the welcome slideshow and close its document.
+    void closeEmbeddedWelcome();
+
     /// Open one more view of this document in a window of its own, as one more user would have
     /// it. For the debug tools.
     void openSecondaryView();
@@ -346,6 +355,10 @@ private:
     QString _docTitle;
     QString _docType;
     bool _isWelcome;
+    // This welcome slideshow plays inside the view of another WebView.
+    bool _isEmbedded = false;
+    // The welcome slideshow that plays inside this view, a child widget of _webView.
+    std::unique_ptr<WebView> _embeddedWelcome;
     // This is one more view of a document that another WebView has open.
     bool _isSecondaryView = false;
     // The windows of the secondary views of this document. A window that has closed leaves a null

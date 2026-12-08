@@ -195,22 +195,26 @@ check-qtapp: coda-qt $(TEST_DIR)/node_modules
 	cd $(TEST_DIR) && AT_SPI_DRIVER_PATH='@AT_SPI_DRIVER_PATH@' \
 	    CODA_QT_BINARY=$(abs_builddir)/coda-qt \
 	    CODA_APP_NAME='$(APP_NAME)' \
+	    CODA_APP_VERSION='$(COOLWSD_VERSION)' \
 	    ./run-tests.sh
 	@echo "Running draft recovery suite..."
 	cd $(TEST_DIR) && AT_SPI_DRIVER_PATH='@AT_SPI_DRIVER_PATH@' \
 	    CODA_QT_BINARY=$(abs_builddir)/coda-qt \
 	    CODA_APP_NAME='$(APP_NAME)' \
+	    CODA_APP_VERSION='$(COOLWSD_VERSION)' \
 	    CODA_TEST_SEED_DRAFT=1 \
 	    ./run-tests.sh --suite recovery
 	@echo "Running version history suite..."
 	cd $(TEST_DIR) && AT_SPI_DRIVER_PATH='@AT_SPI_DRIVER_PATH@' \
 	    CODA_QT_BINARY=$(abs_builddir)/coda-qt \
 	    CODA_APP_NAME='$(APP_NAME)' \
+	    CODA_APP_VERSION='$(COOLWSD_VERSION)' \
 	    ./run-tests.sh --suite versionhistory
 	@echo "Running version store pruning suite..."
 	cd $(TEST_DIR) && AT_SPI_DRIVER_PATH='@AT_SPI_DRIVER_PATH@' \
 	    CODA_QT_BINARY=$(abs_builddir)/coda-qt \
 	    CODA_APP_NAME='$(APP_NAME)' \
+	    CODA_APP_VERSION='$(COOLWSD_VERSION)' \
 	    CODA_TEST_SEED_VERSIONS=1 \
 	    ./run-tests.sh --suite versions
 

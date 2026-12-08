@@ -407,8 +407,17 @@ class SlideShowNavigator {
 			return;
 		}
 		if (nNewSlide >= this.theMetaPres.numberOfSlides) {
-			this.currentSlide = nNewSlide;
 			const force = nNewSlide > this.theMetaPres.numberOfSlides;
+			// Inside a dialog the welcome slideshow starts again after its last slide.
+			if (
+				!force &&
+				this.presenter._isWelcomePresentation &&
+				window.coolParams.get('embedded') === 'true'
+			) {
+				this.goToFirstSlide();
+				return;
+			}
+			this.currentSlide = nNewSlide;
 			if (force) this.quit();
 			else this.endPresentation(this.presenter._isWelcomePresentation);
 			return;

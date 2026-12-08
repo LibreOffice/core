@@ -1,0 +1,162 @@
+/* -*- js-indent-level: 8 -*- */
+/*
+ * Copyright the Collabora Office contributors.
+ *
+ * SPDX-License-Identifier: MPL-2.0
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/* The picture is 230px high, or lower in a low window, so the dialog fits with no scrolling. */
+#modal-dialog-latest-updates {
+	--latest-updates-media-height: clamp(
+		0px,
+		calc(var(--dialog-available-height) - 400px),
+		230px
+	);
+}
+
+/* !important because the shared rule paints every dialog form with it. */
+#modal-dialog-latest-updates .jsdialog-container {
+	position: relative;
+	box-sizing: border-box;
+	width: 500px;
+	max-width: calc(100vw - 32px);
+	padding: 40px 24px 20px;
+	background: var(--color-background-lighter) !important;
+	border-radius: var(--border-radius-large);
+	font-family: var(--cool-font);
+	color: var(--color-main-text);
+}
+
+#modal-dialog-latest-updates .ui-dialog-titlebar {
+	position: static;
+	height: 0;
+	margin: 0;
+	padding: 0;
+	border: none;
+	background: transparent !important;
+}
+
+#modal-dialog-latest-updates .ui-dialog-title {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+#modal-dialog-latest-updates .ui-dialog-titlebar-close {
+	position: absolute;
+	top: 10px;
+	right: auto;
+	inset-inline-end: 10px;
+	width: var(--btn-size);
+	height: var(--btn-size);
+	margin: 0;
+	padding: 0;
+	border: none;
+	border-radius: var(--border-radius);
+	background: transparent;
+}
+
+#modal-dialog-latest-updates .ui-dialog-titlebar-close:hover {
+	background-color: var(--color-background-hover);
+}
+
+/* The branding swaps in a white X on hover. On the light grey square it is drawn black. */
+html:not([data-theme='dark']) #modal-dialog-latest-updates .ui-dialog-titlebar-close:hover .ui-icon {
+	filter: brightness(0);
+}
+
+/* Lets the focus ring of a button show past the content. !important because
+   the shared rule for overflow-y has it. */
+#modal-dialog-latest-updates .ui-dialog-content {
+	padding: 0;
+	overflow: visible !important;
+}
+
+#modal-dialog-latest-updates .root-container {
+	overflow: visible;
+}
+
+#modal-dialog-latest-updates #info-modal-container {
+	display: flex;
+	flex-direction: column;
+	gap: var(--spacing-l);
+}
+
+/* Keeps the dialog 627px high on every step, or lower in a window with less room. */
+.latest-updates-page {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	min-height: min(523px, calc(var(--dialog-available-height) - 216px));
+	text-align: center;
+}
+
+.latest-updates-media {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: var(--latest-updates-media-height);
+	overflow: hidden;
+}
+
+.latest-updates-media > img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+.latest-updates-title {
+	margin-top: var(--spacing-l);
+	font-size: 1.1875rem;
+	line-height: 1.3;
+}
+
+.latest-updates-subtitle {
+	margin-top: var(--spacing-m);
+	font-size: var(--default-font-size);
+	color: var(--color-text-light);
+}
+
+.latest-updates-text {
+	margin: var(--spacing-l) 0 0;
+	font-size: var(--medium-font-size);
+	line-height: 1.5;
+}
+
+.latest-updates-page a {
+	color: var(--color-primary);
+}
+
+#modal-dialog-latest-updates #latest-updates-footer {
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	column-gap: var(--spacing-m);
+}
+
+#modal-dialog-latest-updates #latest-updates-progress {
+	justify-self: start;
+}
+
+#modal-dialog-latest-updates #latest-updates-buttons,
+#modal-dialog-latest-updates #latest-updates-buttons .ui-button-box-right {
+	gap: var(--spacing-m);
+	margin: 0;
+}
+
+#modal-dialog-latest-updates .ui-pushbutton {
+	min-height: 32px;
+	margin: 0;
+	white-space: nowrap;
+}
+
+.latest-updates-presentation {
+	width: min(100%, calc(var(--latest-updates-media-height) * 16 / 9));
+	aspect-ratio: 16 / 9;
+}

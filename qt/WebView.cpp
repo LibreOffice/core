@@ -859,6 +859,8 @@ void WebView::createWebEngineView()
                              return;
 
                          _bridge->detachFromView();
+                         // The page that placed the embedded views is gone.
+                         closeEmbeddedWelcome();
 
                          // The new page cannot tell whether the draft was changed before,
                          // and its changes may already be only in its file, so closing it
@@ -886,6 +888,7 @@ void WebView::createWebEngineView()
 }
 
 WebView::~WebView() {
+    closeEmbeddedWelcome();
     std::erase(s_instances, this);
     recoveredDocumentClosed();
 
@@ -965,6 +968,7 @@ void WebView::discardView()
                                                << _document._fakeClientFd);
 
     endPresentation();
+    closeEmbeddedWelcome();
 
     // Release the connection first, which marks the document as one that is kept loaded
     // with no view of its own.
@@ -1052,6 +1056,69 @@ void WebView::requestClose()
     }
     if (_mainWindow)
         _mainWindow->close();
+}
+
+void WebView::showEmbeddedWelcome(const QRectF& pageRect)
+{
+    if (!_webView || _isWelcome)
+        return;
+
+    if (!_embeddedWelcome)
+    {
+        const std::string welcomePath = getWelcomeSlideshowPath();
+        if (!QFileInfo::exists(QString::fromStdString(welcomePath)))
+        {
+            LOG_WRN("Welcome slideshow not found at: " << welcomePath);
+            return;
+        }
+
+        _embeddedWelcome = std::make_unique<WebView>(_profile, /*isWelcome*/ true);
+        _embeddedWelcome->_isEmbedded = true;
+        _embeddedWelcome->webEngineView()->setParent(_webView.get());
+        // Escape in the slideshow asks to close it, and the dialog around it closes too. The
+        // request comes from inside the slideshow's WebView, so it is deleted a turn later.
+        _embeddedWelcome->setOnCloseRequest(
+            [this]
+            {
+                QTimer::singleShot(0, this,
+                                   [this]
+                                   {
+                                       closeEmbeddedWelcome();
+                                       evalJS("window.JSDialog?.LatestUpdates?.close();");
+                                   });
+            });
+        _embeddedWelcome->load(Poco::URI(Poco::Path(welcomePath)));
+        LOG_INF("Playing the welcome slideshow inside the view of appDocId "
+                << _document._appDocId);
+    }
+
+    // A widget measures in CSS pixels times the zoom factor of the page.
+    const qreal zoom = _webView->zoomFactor();
+    QWebEngineView* view = _embeddedWelcome->webEngineView();
+    view->setGeometry(QRectF(pageRect.x() * zoom, pageRect.y() * zoom, pageRect.width() * zoom,
+                             pageRect.height() * zoom)
+                          .toRect());
+    view->show();
+    view->raise();
+}
+
+void WebView::hideEmbeddedWelcome()
+{
+    if (!_embeddedWelcome)
+        return;
+    _embeddedWelcome->webEngineView()->hide();
+    // The keyboard goes back to the page under the slideshow.
+    if (_webView)
+        _webView->setFocus();
+}
+
+void WebView::closeEmbeddedWelcome()
+{
+    if (!_embeddedWelcome)
+        return;
+    _embeddedWelcome.reset();
+    if (_webView)
+        _webView->setFocus();
 }
 
 void WebView::closeCancelled()
@@ -1242,6 +1309,8 @@ void WebView::load(const Poco::URI& fileURL, bool isStarterMode, bool asDraft,
             urlAndQuery.addQueryParameter("startreadonly", "true");
         if (_isWelcome)
             urlAndQuery.addQueryParameter("welcome", "true");
+        if (_isEmbedded)
+            urlAndQuery.addQueryParameter("embedded", "true");
     }
 
     const std::string urlAndQueryStr = urlAndQuery.toString();

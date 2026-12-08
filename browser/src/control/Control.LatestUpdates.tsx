@@ -1,0 +1,452 @@
+/* -*- js-indent-level: 8; fill-column: 100 -*- */
+/*
+ * Copyright the Collabora Office contributors.
+ *
+ * SPDX-License-Identifier: MPL-2.0
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+/* global _ app JSDialog */
+
+/*
+ * Control.LatestUpdates - the Latest Updates dialog of the desktop apps, one step at a time.
+ */
+
+declare var JSDialog: any;
+
+namespace cool {
+  interface LatestUpdatesStep {
+    // The path of a picture, or null for the welcome slideshow.
+    image: string | null;
+    imageDark?: string;
+    title: string;
+    subtitle: string;
+    subtitleLink: string | null;
+    // Text in square brackets is a link, to the address at the same position in links.
+    text: string;
+    links: string[];
+  }
+
+  export class LatestUpdates {
+    private static readonly modalId = 'latest-updates';
+    private static readonly backId = 'latest-updates-back';
+    private static readonly nextId = 'latest-updates-next';
+    private static readonly progressId = 'latest-updates-progress';
+    private static readonly communityUrl = 'https://www.collaboraoffice.org/';
+
+    private stepIndex = 0;
+
+    private onClosed: (() => void) | null = null;
+
+    private presentationShown = false;
+
+    private areaObserver: IntersectionObserver | null = null;
+
+    show(onClosed: () => void): void {
+      if (this.isOpen()) return;
+
+      this.stepIndex = 0;
+      this.onClosed = onClosed;
+
+      const uiManager = app.map.uiManager;
+      const json = uiManager._modalDialogJSON(
+        LatestUpdates.modalId,
+        _('Latest Updates'),
+        true,
+        this.buildWidgets(),
+        LatestUpdates.nextId + '-button',
+      );
+      uiManager.showModal(json, [
+        {
+          id: LatestUpdates.backId,
+          type: 'click',
+          func: () => this.back(),
+        },
+        {
+          id: LatestUpdates.nextId,
+          type: 'click',
+          func: () => this.next(),
+        },
+        {
+          id: LatestUpdates.progressId,
+          type: 'select',
+          func: (
+            _objectType: string,
+            _eventType: string,
+            _object: any,
+            step: number,
+          ) => this.selectStep(step),
+        },
+        // Escape and the close button of the title bar.
+        { id: '__POPOVER__', type: 'close', func: () => this.close() },
+      ]);
+
+      if (window.ThisIsTheQtApp)
+        window.addEventListener('resize', this.syncPresentation);
+    }
+
+    isOpen(): boolean {
+      const jsdialog = app.map.jsdialog;
+      return !!jsdialog && !!jsdialog.dialogs[LatestUpdates.dialogId()];
+    }
+
+    private static dialogId(): string {
+      return JSDialog.generateModalId(LatestUpdates.modalId);
+    }
+
+    private static button(widgetId: string): HTMLElement | null {
+      return document.getElementById(widgetId + '-button');
+    }
+
+    private next(): void {
+      if (this.stepIndex + 1 >= LatestUpdates.steps().length) this.close();
+      else this.showStep(this.stepIndex + 1);
+    }
+
+    private back(): void {
+      if (this.stepIndex > 0) this.showStep(this.stepIndex - 1);
+    }
+
+    private selectStep(step: number): void {
+      if (
+        step >= 0 &&
+        step < LatestUpdates.steps().length &&
+        step !== this.stepIndex
+      )
+        this.showStep(step);
+    }
+
+    close(): void {
+      const onClosed = this.onClosed;
+      this.onClosed = null;
+      if (this.isOpen()) app.map.uiManager.closeModal(LatestUpdates.dialogId());
+      this.closePresentation();
+      if (onClosed) onClosed();
+    }
+
+    // CODA-Q plays the welcome slideshow in a view of its own, over the dialog. This tells it
+    // where the place of the slideshow is, or that it is gone.
+    private syncPresentation = (): void => {
+      if (!window.ThisIsTheQtApp) return;
+
+      const area = document.querySelector(
+        '#' + LatestUpdates.dialogId() + ' .latest-updates-presentation',
+      );
+      // The dialog can go away with no close of its own, and then the slideshow ends too.
+      if (!area && !this.isOpen()) {
+        this.closePresentation();
+        return;
+      }
+
+      // Another step has no place for the slideshow, and a low window gives it no height.
+      const rect = area?.getBoundingClientRect();
+      if (!area || !rect || rect.width < 1 || rect.height < 1) {
+        if (!area) this.areaObserver?.disconnect();
+        if (this.presentationShown) {
+          this.presentationShown = false;
+          window.postMobileMessage('WELCOMEVIEW hide');
+        }
+        return;
+      }
+      this.presentationShown = true;
+      window.postMobileMessage(
+        'WELCOMEVIEW show ' +
+          [rect.left, rect.top, rect.width, rect.height]
+            .map((value) => value.toFixed(2))
+            .join(' '),
+      );
+
+      // Runs again when the place of the slideshow leaves the page.
+      this.areaObserver?.disconnect();
+      this.areaObserver = new IntersectionObserver(() => {
+        if (!area.isConnected) this.syncPresentation();
+      });
+      this.areaObserver.observe(area);
+    };
+
+    private closePresentation(): void {
+      if (!window.ThisIsTheQtApp) return;
+      window.removeEventListener('resize', this.syncPresentation);
+      this.areaObserver?.disconnect();
+      this.areaObserver = null;
+      this.presentationShown = false;
+      window.postMobileMessage('WELCOMEVIEW close');
+    }
+
+    private showStep(index: number): void {
+      const backHadFocus =
+        document.activeElement === LatestUpdates.button(LatestUpdates.backId);
+      const progress = document.getElementById(LatestUpdates.progressId);
+      const progressHadFocus =
+        !!progress && progress.contains(document.activeElement);
+
+      this.stepIndex = index;
+      const dialogId = LatestUpdates.dialogId();
+      const callback = (
+        _objectType: string,
+        eventType: string,
+        object: any,
+        data: any,
+      ) => {
+        if (object.id === LatestUpdates.nextId && eventType === 'click')
+          this.next();
+        else if (
+          object.id === LatestUpdates.progressId &&
+          eventType === 'select'
+        )
+          this.selectStep(data);
+      };
+
+      [this.buildPage(), this.buildProgress(), this.buildNext()].forEach(
+        (control) => {
+          app.map.fire('jsdialogupdate', {
+            data: {
+              jsontype: 'dialog',
+              action: 'update',
+              id: dialogId,
+              control: control,
+            },
+            callback: callback,
+          });
+        },
+      );
+
+      app.map.fire('jsdialogaction', {
+        data: {
+          jsontype: 'dialog',
+          id: dialogId,
+          data: {
+            action_type: index > 0 ? 'show' : 'hide',
+            control_id: LatestUpdates.backId,
+          },
+        },
+      });
+
+      // The new step is on the page once the layout tasks have run.
+      app.layoutingService.onDrain(this.syncPresentation);
+
+      // The Next button and the bars are built again in a layout task, and lose the focus
+      // there. A bar that had it passes it to the bar of the new step.
+      app.layoutingService.onDrain(() => {
+        if (this.stepIndex !== index || !this.isOpen()) return;
+        const bars = document
+          .getElementById(LatestUpdates.progressId)
+          ?.querySelectorAll('button');
+        if (progressHadFocus && bars && bars[index]) {
+          bars[index].focus();
+          return;
+        }
+        const focusId =
+          backHadFocus && index > 0 ?
+            LatestUpdates.backId
+          : LatestUpdates.nextId;
+        LatestUpdates.button(focusId)?.focus();
+      });
+    }
+
+    private buildWidgets(): WidgetJSON[] {
+      const back: PushButtonWidget = {
+        id: LatestUpdates.backId,
+        type: 'pushbutton',
+        text: _('Back'),
+        visible: false,
+      };
+
+      const buttons: ButtonBoxWidget = {
+        id: 'latest-updates-buttons',
+        type: 'buttonbox',
+        layoutstyle: 'end',
+        children: [back, this.buildNext()],
+      };
+
+      const footer: ContainerWidgetJSON = {
+        id: 'latest-updates-footer',
+        type: 'container',
+        vertical: false,
+        children: [this.buildProgress(), buttons],
+      };
+
+      return [this.buildPage(), footer];
+    }
+
+    private buildPage(): WidgetJSON {
+      return {
+        id: 'latest-updates-page',
+        type: 'customwidget',
+        customType: 'latestupdatespage',
+        data: { step: this.stepIndex },
+      } as CustomWidgetJSON;
+    }
+
+    private buildProgress(): ProgressDotsWidgetJSON {
+      return {
+        id: LatestUpdates.progressId,
+        type: 'progressdots',
+        count: LatestUpdates.steps().length,
+        current: this.stepIndex,
+        bars: true,
+        selectable: true,
+      };
+    }
+
+    private buildNext(): PushButtonWidget {
+      const isLast = this.stepIndex + 1 === LatestUpdates.steps().length;
+      return {
+        id: LatestUpdates.nextId,
+        type: 'pushbutton',
+        text: isLast ? _('Done') : _('Next'),
+        has_default: true,
+      };
+    }
+
+    // For example collabora-office-26-04-release-notes for 26.04.7.0.
+    private static releaseNotesUrl(): string {
+      const version = (app.socket.WSDServer.Version || '').split('.');
+      const release =
+        version.length >= 2 ? version[0] + '-' + version[1] + '-' : '';
+      return (
+        'https://www.collaboraonline.com/collabora-office-' +
+        release +
+        'release-notes/'
+      );
+    }
+
+    private static steps(): LatestUpdatesStep[] {
+      const product = app.util.getProductName();
+      const community = LatestUpdates.communityUrl;
+      return [
+        {
+          image: 'welcome/slide1.png',
+          imageDark: 'welcome/slide1-dark.png',
+          // TRANSLATORS: {0} is the name of the product, such as Collabora Office
+          title: _('Explore The New {0}').replace('{0}', product),
+          subtitle: _('Same look. Same code. Your files, your device.'),
+          subtitleLink: null,
+          text: _(
+            // TRANSLATORS: The words in square brackets are a link. Keep the brackets around
+            // the translated words. {0} is the name of the product, such as Collabora Office.
+            'The familiar, powerful Collabora Online experience, now running locally on Windows, macOS and Linux. ODF or DOCX, quick edits or deep dives: a clean, beautiful interface that helps you get work done without getting in the way. Check the [release notes] and learn all about the latest {0}.',
+          ).replace('{0}', product),
+          links: [LatestUpdates.releaseNotesUrl()],
+        },
+        {
+          image: null,
+          title: _('Presentations That Move'),
+          subtitle: _('3D transitions and animations'),
+          subtitleLink: null,
+          text: _(
+            'Bring your slides to life with 3D transitions and object animations. Everything renders locally on your graphics card, so it stays smooth even without an internet connection.',
+          ),
+          links: [],
+        },
+        {
+          image: 'welcome/slide3.png',
+          title: _('Privacy By Design'),
+          subtitle: _('Your files, your device'),
+          subtitleLink: null,
+          text: _(
+            // TRANSLATORS: {0} is the name of the product, such as Collabora Office
+            '{0} is fully open source: no hidden executables, no spyware. Your documents never leave your device, unless you say so.',
+          ).replace('{0}', product),
+          links: [],
+        },
+        {
+          image: 'welcome/slide3.png',
+          title: _('Get Involved'),
+          subtitle: 'www.collaboraoffice.org',
+          subtitleLink: community,
+          text: _(
+            // TRANSLATORS: The words in square brackets are links. Keep the brackets around
+            // the translated words, in the same order. {0} is the name of the product, such
+            // as Collabora Office.
+            "Are you interested in contributing but don't know where to start? Head over to the [step-by-step instructions] and build {0}. You can also help out with [translations] or by [filing a bug report].",
+          ).replace('{0}', product),
+          links: [
+            community + 'post/build-code/',
+            community + 'post/translate/',
+            community + 'post/filebugs/',
+          ],
+        },
+      ];
+    }
+
+    static buildPageWidget(
+      parentContainer: Element,
+      data: CustomWidgetJSON,
+    ): boolean {
+      const steps = LatestUpdates.steps();
+      const index = Math.min(
+        Math.max(Math.floor(data.data && data.data.step) || 0, 0),
+        steps.length - 1,
+      );
+      const step = steps[index];
+
+      // The pictures are decorative, so their alt text is empty.
+      const image =
+        (window.prefs.getBoolean('darkTheme') && step.imageDark) || step.image;
+      const media =
+        image ?
+          <img src={app.LOUtil.getURL(image)} alt="" />
+        : LatestUpdates.buildPresentation();
+
+      const subtitle =
+        step.subtitleLink ?
+          LatestUpdates.buildLink(step.subtitle, step.subtitleLink)
+        : step.subtitle;
+
+      parentContainer.appendChild(
+        <div id={data.id} class="latest-updates-page">
+          <div class="latest-updates-media">{media}</div>
+          <div class="latest-updates-title">{step.title}</div>
+          <div class="latest-updates-subtitle">{subtitle}</div>
+          <p class="latest-updates-text">
+            {LatestUpdates.buildText(step.text, step.links)}
+          </p>
+        </div>,
+      );
+      return false;
+    }
+
+    private static buildText(text: string, links: string[]): JSXChild[] {
+      // Splitting on a capture group gives text, link text, text, link text, ...
+      return text.split(/\[([^\]]*)\]/).map((part, i) => {
+        const url = i % 2 === 1 ? links[(i - 1) / 2] : undefined;
+        return url ? LatestUpdates.buildLink(part, url) : part;
+      });
+    }
+
+    // The desktop apps open a link of window.open in the system browser.
+    private static buildLink(text: string, url: string): HTMLElement {
+      return (
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener"
+          onClick={(event: MouseEvent) => {
+            event.preventDefault();
+            window.open(url, '_blank', 'noopener');
+          }}
+        >
+          {text}
+          <span class="visuallyhidden">{' ' + _('(opens in new tab)')}</span>
+        </a>
+      );
+    }
+
+    // The place of the welcome slideshow, which the app plays in a view of its own.
+    private static buildPresentation(): HTMLElement {
+      return <div class="latest-updates-presentation" aria-hidden="true"></div>;
+    }
+  }
+}
+
+JSDialog.LatestUpdates = new cool.LatestUpdates();
+
+if (JSDialog.registerCustomWidgetHandler) {
+  JSDialog.registerCustomWidgetHandler(
+    'latestupdatespage',
+    cool.LatestUpdates.buildPageWidget,
+  );
+}

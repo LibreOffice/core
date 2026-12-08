@@ -20,6 +20,7 @@ interface WelcomeInterface extends HandlerInterface {
 	onUpdateList(): void;
 	shouldWelcome(): boolean;
 	showWelcomeDialog(): void;
+	showLatestUpdates(): void;
 	// Whether a welcome dialog is open: loading, shown, or waiting to be loaded again after a
 	// failed load.
 	isOpen(): boolean;

@@ -18,6 +18,8 @@
 #   CODA_QT_BINARY      Path to coda-qt (default: ../coda-qt)
 #   CODA_APP_NAME       (required) The application name coda-qt was configured with, which names
 #                       its configuration directory, e.g. "Collabora Office".
+#   CODA_APP_VERSION    The version coda-qt was configured with. With it the Latest Updates dialog
+#                       counts as seen and stays closed.
 #   AT_SPI_VENV         Path to the AT-SPI driver virtualenv (default: <AT_SPI_DRIVER_PATH>/venv)
 #   CODA_QT_TEST_GUI    Set to 1 to run on the host display instead of a virtual Wayland compositor.
 #

@@ -741,7 +741,11 @@ class SlideShowPresenter {
 		this._reportAndroidSlideShow(true);
 		this.schedulePresentingSnackbarUpdate();
 
-		if (this._isWelcomePresentation) {
+		// Inside a dialog the welcome slideshow has no close button of its own.
+		if (
+			this._isWelcomePresentation &&
+			window.coolParams.get('embedded') !== 'true'
+		) {
 			const closeBtn = window.L.DomUtil.create(
 				'div',
 				'welcome-slideshow-close-btn',

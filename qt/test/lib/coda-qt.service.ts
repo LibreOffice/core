@@ -145,6 +145,9 @@ export class CodaQtServiceLauncher {
 		const prefs: Record<string, string> = { 'versions.mergeWindowSecs': '0' };
 		for (const docType of ['text', 'spreadsheet', 'presentation', 'drawing'])
 			prefs[docType + '.onboardingTourSeen'] = 'true';
+		// Latest Updates is a modal dialog too. It stays closed for the version it has shown.
+		if (process.env.CODA_APP_VERSION)
+			prefs['WSDWelcomeVersion'] = process.env.CODA_APP_VERSION;
 		writeFileSync(
 			join(configHome, appName, 'coda-prefs.json'),
 			JSON.stringify(prefs),

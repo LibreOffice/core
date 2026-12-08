@@ -198,6 +198,11 @@ COOL_HTML_DST = $(patsubst $(srcdir)/html/%.html,$(DIST_FOLDER)/%.html,$(COOL_HT
 if ENABLE_WELCOME_MESSAGE
 COOL_WELCOME_SRC = $(shell find $(srcdir)/welcome -name '*')
 COOL_WELCOME_DST = $(patsubst $(srcdir)/welcome/%,$(DIST_FOLDER)/welcome/%,$(COOL_WELCOME_SRC))
+else
+# A build with no welcome dialog still ships the pictures of its first and third slide.
+COOL_WELCOME_DST = $(DIST_FOLDER)/welcome/slide1.png \
+	$(DIST_FOLDER)/welcome/slide1-dark.png \
+	$(DIST_FOLDER)/welcome/slide3.png
 endif
 
 COOL_EXTENSIONS_SRC = \
@@ -385,6 +390,7 @@ COOL_CSS =\
 	$(srcdir)/css/infobar.css \
 	$(srcdir)/css/tooltip.css \
 	$(srcdir)/css/onboarding.css \
+	$(srcdir)/css/latest-updates.css \
 	$(srcdir)/css/progressbar.css \
 	$(srcdir)/css/settings.css
 
@@ -1068,6 +1074,7 @@ COOL_JS_LST =\
 	src/control/onboarding/OnboardingStep.ts \
 	src/control/onboarding/OnboardingSteps.ts \
 	src/control/onboarding/Control.OnboardingTour.ts \
+	src/control/Control.LatestUpdates.tsx \
 	src/control/Control.ContextToolbar.ts \
 	src/control/Control.HyperlinkWizard.ts \
 	src/control/Control.SidebarBase.ts \
@@ -1834,7 +1841,6 @@ $(DIST_FOLDER)/%.html: $(srcdir)/html/%.html
 		`ln -sf $(abs_srcdir)/$< $@`; \
 	fi
 
-if ENABLE_WELCOME_MESSAGE
 $(DIST_FOLDER)/welcome/%: $(srcdir)/welcome/%
 	@mkdir -p $(dir $@)
 	@if test -z '$(ENABLE_BROWSERSYNC)'; then \
@@ -1842,7 +1848,6 @@ $(DIST_FOLDER)/welcome/%: $(srcdir)/welcome/%
 	else \
 		`ln -sf $(abs_srcdir)/$< $@`; \
 	fi
-endif
 
 $(DIST_FOLDER)/extensions/%: $(srcdir)/extensions/%
 	@mkdir -p $(dir $@)
@@ -2090,6 +2095,7 @@ pot:
 		src/control/SignInPage.tsx \
 		src/control/onboarding/OnboardingSteps.ts \
 		src/control/onboarding/Control.OnboardingTour.ts \
+		src/control/Control.LatestUpdates.tsx \
 		src/control/Control.Command.js \
 		src/control/Control.DocumentNameInput.js \
 		src/control/Control.DocumentRepair.js \

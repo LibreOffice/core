@@ -63,6 +63,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLocale>
 #include <QMainWindow>
 #include <QMessageBox>
 #include <QMetaObject>
@@ -1311,6 +1312,52 @@ QVariant Bridge::cool(const QString& messageStr)
         else
         {
             LOG_TRC_NOFILE("Welcome slideshow not found at: " << welcomePath);
+        }
+    }
+    else if (tokens.equals(0, "WELCOMEVIEW"))
+    {
+        // "WELCOMEVIEW show <left> <top> <width> <height>" gives a part of the page in CSS
+        // pixels. "WELCOMEVIEW hide" keeps the slideshow loaded and "WELCOMEVIEW close" ends it.
+        // Each one runs on a later turn of the event loop, in the order they came.
+        QPointer<WebView> owner = _owner;
+        if (tokens.equals(1, "show") && tokens.size() >= 6)
+        {
+            try
+            {
+                // The numbers have a decimal point in every locale.
+                const auto number = [&tokens](std::size_t index)
+                {
+                    bool ok = false;
+                    const double value =
+                        QLocale::c().toDouble(QString::fromStdString(tokens[index]), &ok);
+                    if (!ok)
+                        throw std::invalid_argument(tokens[index]);
+                    return value;
+                };
+                const QRectF pageRect(number(2), number(3), number(4), number(5));
+                QTimer::singleShot(0, [owner, pageRect]() {
+                    if (owner)
+                        owner->showEmbeddedWelcome(pageRect);
+                });
+            }
+            catch (const std::exception&)
+            {
+                LOG_ERR("WELCOMEVIEW: invalid rectangle '" << tokens.substrFromToken(2) << "'");
+            }
+        }
+        else if (tokens.equals(1, "hide"))
+        {
+            QTimer::singleShot(0, [owner]() {
+                if (owner)
+                    owner->hideEmbeddedWelcome();
+            });
+        }
+        else if (tokens.equals(1, "close"))
+        {
+            QTimer::singleShot(0, [owner]() {
+                if (owner)
+                    owner->closeEmbeddedWelcome();
+            });
         }
     }
     else if (tokens.equals(0, "LICENSE"))
