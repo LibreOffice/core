@@ -1763,8 +1763,21 @@ void PDFDocument::ReadXRefStream(SvStream& rStream)
             SAL_WARN("vcl.filter", "PDFDocument::ReadXRefStream: W contains non-number");
             return;
         }
-        aW[i] = pI->GetValue();
+        // a field is at most as wide as the size_t it is read into
+        const double fWidth = pI->GetValue();
+        if (!(fWidth >= 0 && fWidth <= sizeof(size_t)))
+        {
+            SAL_WARN("vcl.filter", "PDFDocument::ReadXRefStream: W has invalid width " << fWidth);
+            return;
+        }
+        aW[i] = fWidth;
         nLineLength += aW[i];
+    }
+
+    if (nLineLength == 0)
+    {
+        SAL_WARN("vcl.filter", "PDFDocument::ReadXRefStream: W has only zero widths");
+        return;
     }
 
     if (nPredictor > 1 && nLineLength - nPredictorBytes != nColumns)
@@ -1788,7 +1801,12 @@ void PDFDocument::ReadXRefStream(SvStream& rStream)
         {
             size_t nIndex = nFirstObject + nEntry;
 
-            aStream.ReadBytes(aOrigLine.data(), aOrigLine.size());
+            if (aStream.ReadBytes(aOrigLine.data(), aOrigLine.size()) != aOrigLine.size())
+            {
+                SAL_WARN("vcl.filter", "PDFDocument::ReadXRefStream: stream ends before object #"
+                                           << nIndex);
+                return;
+            }
             if (nPredictor > 1 && aOrigLine[0] + 10 != nPredictor)
             {
                 SAL_WARN("vcl.filter", "PDFDocument::ReadXRefStream: in-stream predictor is "
