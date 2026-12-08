@@ -3821,18 +3821,14 @@ void COKitDocumentImpl::registerCallback(COKitCallback pCallback, void* pData)
 
         if (!maFontsMissing.empty())
         {
-            OStringBuffer sPayload("{ \"fontsmissing\": [ ");
-            bool bFirst = true;
-            for (const auto &f : maFontsMissing)
+            tools::JsonWriter aJson;
             {
-                if (bFirst)
-                    bFirst = false;
-                else
-                    sPayload.append(", ");
-                sPayload.append("\"" + f.toUtf8() + "\"");
+                auto aFonts = aJson.startArray("fontsmissing");
+                for (const auto& rFont : maFontsMissing)
+                    aJson.putSimpleValue(rFont);
             }
-            sPayload.append(" ] }");
-            pCallback(COKitCallbackType::FONTS_MISSING, sPayload.toString().getStr(), pData);
+            pCallback(COKitCallbackType::FONTS_MISSING, aJson.finishAndGetAsOString().getStr(),
+                      pData);
             maFontsMissing.clear();
         }
 
