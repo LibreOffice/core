@@ -17,8 +17,10 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
+#include <o3tl/safeint.hxx>
 #include <sal/log.hxx>
 #include <rtl/ustrbuf.hxx>
+#include <tools/stream.hxx>
 #include "emfpfont.hxx"
 
 namespace emfplushelper
@@ -60,15 +62,9 @@ namespace emfplushelper
         if (length <= 0 || length >= 0x4000)
             return;
 
-        rtl_uString *pStr = rtl_uString_alloc(length);
-        sal_Unicode *chars = pStr->buffer;
-
-        for (sal_uInt32 i = 0; i < length; ++i)
-        {
-            s.ReadUtf16(chars[i]);
-        }
-
-        family = OUString(pStr, SAL_NO_ACQUIRE);
+        family = read_uInt16s_ToOUString(s, length);
+        SAL_WARN_IF(o3tl::make_unsigned(family.getLength()) != length, "drawinglayer.emf",
+                    "font family name cut short to " << family.getLength() << " of " << length);
         SAL_INFO("drawinglayer.emf", "EMF+\tFamily: " << family);
     }
 }
