@@ -323,6 +323,11 @@ enum MSOPATHTYPE
     msopathInvalid        // Invalid - should never be found
 };
 
+/// The number of bytes of ESCHER_Prop_pVertices data that the ESCHER_Prop_pSegmentInfo segment
+/// nSegment takes, for vertex components of the size nPointSize given in the vertices header
+MSFILTER_DLLPUBLIC sal_uInt32 EscherGetSegmentVertexBytes(sal_uInt16 nSegment,
+                                                          sal_uInt16 nPointSize);
+
 // Shape Properties
 // 1pt = 12700 EMU (English Metric Units)
 // 1pt = 20 Twip = 20/1440" = 1/72"
