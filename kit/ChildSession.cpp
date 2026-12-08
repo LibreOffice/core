@@ -1878,6 +1878,14 @@ bool ChildSession::getCommandValues(const StringVector& tokens)
 
     // The engine knows a command by its whole name, the text before the parameters.
     const COOLProtocol::CommandParts parts = COOLProtocol::splitCommand(command);
+
+    // The content hashes of the slides go through the 'getslidecontenthashes' message only.
+    if (parts.name == ".uno:SlideContentHashes")
+    {
+        sendTextFrameAndLogError("error: cmd=commandvalues kind=syntax");
+        return false;
+    }
+
     const bool isForgetPart = parts.name == ".uno:VectorForgetPart";
     const bool isPrimitives = parts.name == ".uno:VectorPrimitives";
     const bool isFont = parts.name == ".uno:VectorRenderingFont";
@@ -4035,6 +4043,9 @@ bool ChildSession::writeSlides(const std::string& pages, const std::string& dire
     SigUtil::addActivity(getId(), "exportslides");
 
     getLOKitDocument()->setView(_viewId);
+
+    // Each written slide carries the content hash that its source slide holds.
+    refreshSlideContentHashes();
 
     const std::string url = Poco::URI(Poco::Path(slideExportPath(directory))).toString();
     return getLOKitDocument()->exportPages(pages.c_str(), url.c_str());
@@ -7444,9 +7455,19 @@ bool ChildSession::createVectorThumbnail(const StringVector& tokens)
     return sendTextFrame("vectorthumbnail: " + request + ' ' + json);
 }
 
+void ChildSession::refreshSlideContentHashes()
+{
+    // A slide holds the hash of what it held when the document was last saved. A save in a
+    // forked child is no save of this process, so after one every hash is made anew here.
+    if (_docManager->takeSlideContentHashesStale())
+        getLOKitDocument()->getCommandValues(".uno:SlideContentHashes?update=true");
+}
+
 bool ChildSession::getSlideContentHashes()
 {
     getLOKitDocument()->setView(_viewId);
+
+    refreshSlideContentHashes();
 
     // A document that reports nothing is answered with no slide.
     const std::string hashes(getLOKitDocument()->getCommandValues(".uno:SlideContentHashes"));

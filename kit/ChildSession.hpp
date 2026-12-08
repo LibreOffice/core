@@ -449,6 +449,9 @@ private:
     bool proxyReturn(char const * buffer, std::size_t length);
     bool getSlideSections();
     bool getSlideContentHashes();
+    /// Has the content hash of every slide made anew when the document was saved in a forked
+    /// child since the hashes were last made.
+    void refreshSlideContentHashes();
     bool createVectorThumbnail(const StringVector& tokens);
 
     void rememberEventsForInactiveUser(COKitCallbackType type, const std::string& payload);

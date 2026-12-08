@@ -77,6 +77,7 @@ class UnitSlideLinkBenchmark : public WopiTestServer
         LoadEditor,
         WaitEditorLoaded,
         WaitSourceEdited,
+        WaitSourceSaved,
         WaitUpdateHashes,
         WaitUpdateExport,
         WaitUpdate,
@@ -466,6 +467,19 @@ public:
         return true;
     }
 
+    std::unique_ptr<http::Response>
+    assertPutFileRequest(const Poco::Net::HTTPRequest& request) override
+    {
+        // The source reached its storage, so the update starts.
+        if (_phase == Phase::WaitSourceSaved &&
+            request.getURI().find("/wopi/files/2") != std::string::npos)
+        {
+            _phase = Phase::WaitUpdateHashes;
+            startUpdate();
+        }
+        return nullptr;
+    }
+
     bool onViewLoaded(const std::string& /*message*/) override
     {
         // The second user joins a source that is loaded already, as one more view of it.
@@ -535,8 +549,12 @@ public:
         }
         else if (message.starts_with("slidesections: ") && _phase == Phase::WaitSourceEdited)
         {
-            _phase = Phase::WaitUpdateHashes;
-            startUpdate();
+            // A slide reports the hash of what it held when the source was last saved, so the
+            // second user saves the source before the update.
+            _phase = Phase::WaitSourceSaved;
+            helpers::sendTextFrame(_editorWs->getWebSocket(),
+                                   "save dontTerminateEdit=0 dontSaveIfUnmodified=0",
+                                   getTestname());
         }
         else if (message.starts_with("presentationinfo: ") &&
                  (_phase == Phase::WaitInfoAfterInsert || _phase == Phase::WaitInfoAfterUpdate))

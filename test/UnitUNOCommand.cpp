@@ -87,6 +87,7 @@ class UnitUNOCommand : public UnitWSD
     TestResult testStateUnoCommandWriter();
     TestResult testStateUnoCommandCalc();
     TestResult testStateUnoCommandImpress();
+    TestResult testSlideContentHashesMessage();
 
 public:
     UnitUNOCommand()
@@ -285,6 +286,41 @@ UnitBase::TestResult UnitUNOCommand::testStateUnoCommandImpress()
     return TestResult::Ok;
 }
 
+/// The content hashes of the slides are answered to getslidecontenthashes, and commandvalues
+/// takes no request for them.
+UnitBase::TestResult UnitUNOCommand::testSlideContentHashesMessage()
+{
+    const std::string name = "slideContentHashes ";
+    try
+    {
+        std::shared_ptr<SocketPoll> socketPoll = std::make_shared<SocketPoll>("UnitHashes");
+        socketPoll->startThread();
+        std::shared_ptr<http::WebSocketSession> socket = helpers::loadDocAndGetSession(
+            socketPoll, "empty.odp", Poco::URI(helpers::getTestServerURI()), name);
+
+        helpers::sendTextFrame(socket, "getslidecontenthashes", name);
+        const std::string hashes
+            = helpers::assertResponseString(socket, "slidecontenthashes:", name);
+        Poco::JSON::Parser parser;
+        const Poco::Dynamic::Var answer
+            = parser.parse(hashes.substr(strlen("slidecontenthashes:")));
+        const Poco::JSON::Array::Ptr slides
+            = answer.extract<Poco::JSON::Object::Ptr>()->getArray("slides");
+        LOK_ASSERT_MESSAGE("no slide was reported: " + hashes, slides && slides->size() > 0);
+        LOK_ASSERT_EQUAL(static_cast<std::size_t>(64),
+                         slides->getObject(0)->getValue<std::string>("hash").size());
+
+        helpers::sendTextFrame(socket, "commandvalues command=.uno:SlideContentHashes", name);
+        const std::string error = helpers::getResponseString(socket, "error:", name);
+        LOK_ASSERT_EQUAL(std::string("error: cmd=commandvalues kind=syntax"), error);
+    }
+    catch (const Poco::Exception& exc)
+    {
+        LOK_ASSERT_FAIL(exc.displayText());
+    }
+    return TestResult::Ok;
+}
+
 void UnitUNOCommand::invokeWSDTest()
 {
     UnitBase::TestResult result = testStateUnoCommandWriter();
@@ -296,6 +332,10 @@ void UnitUNOCommand::invokeWSDTest()
         exitTest(result);
 
     result = testStateUnoCommandImpress();
+    if (result != TestResult::Ok)
+        exitTest(result);
+
+    result = testSlideContentHashesMessage();
     if (result != TestResult::Ok)
         exitTest(result);
 

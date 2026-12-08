@@ -4914,10 +4914,13 @@ void SdXImpressDocument::getCommandValues(::tools::JsonWriter& rJsonWriter,
     if (o3tl::starts_with(rCommand, ".uno:SlideContentHashes"))
     {
         // The content hash that every slide holds, each with the identifier of its slide, in
-        // slide order. No slide is listed when the hashes could not be made.
+        // slide order. No slide is listed when the hashes could not be made. With update=true
+        // every hash is made anew first.
         auto aSlides = rJsonWriter.startArray("slides");
         if (!mpDoc)
             return;
+        if (rParsed.get("update") == std::string_view("true"))
+            sd::UpdateSlideContentHashes(*mpDoc, /*bOnlyMissing=*/false);
         const sd::SlideSectionManager& rSections = mpDoc->GetSectionManager();
         sal_Int32 nSlide = 0;
         for (const sd::SlideContentHash& rSlide : sd::GetSlideContentHashes(*mpDoc))
