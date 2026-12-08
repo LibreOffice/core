@@ -3442,6 +3442,20 @@ CPPUNIT_TEST_FIXTURE(SdImportTest2, testSlideFooterAtInheritedPositionIsFooterTe
     CPPUNIT_ASSERT_EQUAL(sal_Int32(1), xSecondPage->getCount());
 }
 
+CPPUNIT_TEST_FIXTURE(SdImportTest2, testNewPresentationHasWidescreenPPTXSize)
+{
+    // A new presentation has the slide size of a widescreen PPTX file, 13 1/3 x 7.5 inches
+    createSdImpressDoc();
+    uno::Reference<beans::XPropertySet> xNewPage(getPage(0), uno::UNO_QUERY_THROW);
+    const sal_Int32 nNewWidth = xNewPage->getPropertyValue(u"Width"_ustr).get<sal_Int32>();
+    const sal_Int32 nNewHeight = xNewPage->getPropertyValue(u"Height"_ustr).get<sal_Int32>();
+
+    createSdImpressDoc("pptx/numbers-in-parentheses.pptx");
+    uno::Reference<beans::XPropertySet> xPage(getPage(0), uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(xPage->getPropertyValue(u"Width"_ustr).get<sal_Int32>(), nNewWidth);
+    CPPUNIT_ASSERT_EQUAL(xPage->getPropertyValue(u"Height"_ustr).get<sal_Int32>(), nNewHeight);
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

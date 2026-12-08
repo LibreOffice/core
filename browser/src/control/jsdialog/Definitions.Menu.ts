@@ -2285,7 +2285,7 @@ menuDefinitions.set('SlideSizeMenu', [
 	{
 		text: _('Widescreen (16:9)'),
 		img: 'widescreen-size',
-		uno: '.uno:AttributePageSize?AttributePageSize.Width:long=33866&AttributePageSize.Height:long=19050',
+		uno: '.uno:AttributePageSize?AttributePageSize.Width:long=33867&AttributePageSize.Height:long=19050',
 	},
 ] as Array<MenuDefinition>);
 
