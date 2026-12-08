@@ -28,6 +28,7 @@ public:
     void testArrayNameEscaped();
     void testNodeNameEscaped();
     void testNameEscapedLonger();
+    void testUtf8NameEscaped();
     void testEmptyDocument();
     void testBase64();
 
@@ -38,6 +39,7 @@ public:
     CPPUNIT_TEST(testArrayNameEscaped);
     CPPUNIT_TEST(testNodeNameEscaped);
     CPPUNIT_TEST(testNameEscapedLonger);
+    CPPUNIT_TEST(testUtf8NameEscaped);
     CPPUNIT_TEST(testEmptyDocument);
     CPPUNIT_TEST(testBase64);
     CPPUNIT_TEST_SUITE_END();
@@ -151,6 +153,24 @@ void JsonWriterTest::testNameEscapedLonger()
         aExpected.append("\\u2028");
     aExpected.append("\": \"x\"}");
     CPPUNIT_ASSERT_EQUAL(aExpected.makeStringAndClear(), aResult);
+}
+
+void JsonWriterTest::testUtf8NameEscaped()
+{
+    // A name given as UTF-8 is escaped the same way as one given as UTF-16.
+    tools::JsonWriter aJson;
+    const OString aName = "Table \"A\"/\xc3\xa9\t"_ostr;
+    {
+        auto aNode = aJson.startNode(aName);
+        aJson.put(aName, "x");
+    }
+
+    OString aResult(aJson.finishAndGetAsOString());
+
+    CPPUNIT_ASSERT_EQUAL(
+        "{ \"Table \\\"A\\\"\\/\xc3\xa9\\t\": { \"Table \\\"A\\\"\\/\xc3\xa9\\t\": "
+        "\"x\"}}"_ostr,
+        aResult);
 }
 
 void JsonWriterTest::testEmptyDocument()

@@ -110,6 +110,7 @@ private:
     void endNode(char closing);
     void addCommaBeforeField();
     void writeEscapedOUString(std::u16string_view rPropVal);
+    void writeEscapedUtf8(std::string_view rPropVal);
     void closeDocument();
     void ensureSpace(int noMoreBytesRequired);
     void ensureSpaceAndWriteNameColon(std::string_view name, int valSize);

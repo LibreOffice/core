@@ -249,6 +249,13 @@ void JsonWriter::put(std::string_view pPropName, std::string_view rPropVal)
     auto nWorstCasePropValLength = rPropVal.size() * 6 + 2;
     ensureSpaceAndWriteNameColon(pPropName, nWorstCasePropValLength);
 
+    writeEscapedUtf8(rPropVal);
+
+    validate();
+}
+
+void JsonWriter::writeEscapedUtf8(std::string_view rPropVal)
+{
     *mPos = '"';
     ++mPos;
 
@@ -274,8 +281,6 @@ void JsonWriter::put(std::string_view pPropName, std::string_view rPropVal)
 
     *mPos = '"';
     ++mPos;
-
-    validate();
 }
 
 void JsonWriter::put(std::string_view pPropName, bool nPropVal)
@@ -356,17 +361,14 @@ void JsonWriter::ensureSpace(int noMoreBytesRequired)
 
 void JsonWriter::ensureSpaceAndWriteNameColon(std::string_view name, int valSize)
 {
-    // we assume property names are ascii
-    ensureSpace(name.size() + valSize + 6);
+    // a control character in the name is escaped as \u00XX, six times its length
+    ensureSpace(name.size() * 6 + valSize + 6);
 
     addCommaBeforeField();
 
-    *mPos = '"';
-    ++mPos;
-    memcpy(mPos, name.data(), name.size());
-    mPos += name.size();
-    memcpy(mPos, "\": ", 3);
-    mPos += 3;
+    writeEscapedUtf8(name);
+    memcpy(mPos, ": ", 2);
+    mPos += 2;
 }
 
 void JsonWriter::putLiteral(std::string_view propName, std::string_view propValue)
