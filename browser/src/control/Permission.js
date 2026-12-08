@@ -989,7 +989,7 @@ window.L.Map.include({
 	},
 
 	_showRecoveredBar: function () {
-		if (!this._recovered)
+		if (!this._recovered || this._recoveredSaving)
 			return;
 		// One bar at a time. The one on screen may be fading out already, so the new one
 		// waits in the queue and shows once it is gone.
@@ -997,16 +997,23 @@ window.L.Map.include({
 		this.uiManager.showSnackbar(
 			this._recoveredBarText(),
 			_('Save'),
-			() => { this.save(false /* dontTerminateEdit */, false /* dontSaveIfUnmodified */); },
+			() => {
+				this._recoveredSaving = true;
+				this.save(false /* dontTerminateEdit */, false /* dontSaveIfUnmodified */);
+			},
 			-1 /* timeout */,
 			false /* hasProgress */,
 			false /* withDismiss */);
 	},
 
+	// True from the pick of Save until that save ends. The bar stays away meanwhile.
+	_recoveredSaving: false,
+
 	_closeAfterRecoveredSave: false,
 
 	_onRecoveredSaved: function (e) {
 		this._recovered = false;
+		this._recoveredSaving = false;
 		this._hideRecoveredBar();
 		// A document saved to its own file is not loaded again, so the save ends here and
 		// the view turns editable.
@@ -1068,6 +1075,7 @@ window.L.Map.include({
 				func_: function () {
 					keepOpen();
 					that._closeAfterRecoveredSave = true;
+					that._recoveredSaving = true;
 					that.save(false /* dontTerminateEdit */, false /* dontSaveIfUnmodified */);
 				},
 			},
@@ -1085,6 +1093,7 @@ window.L.Map.include({
 	_showSaveFailedPrompt: function (errorDetail, fileName, closing, uploadFailed) {
 		// A failed save keeps the recovered document open.
 		this._closeAfterRecoveredSave = false;
+		this._recoveredSaving = false;
 		var dialogId = this.uiManager.generateModalId('savefailed');
 		if (this._saveFailedPrompt)
 			this.uiManager.closeModal(dialogId, true);
@@ -1450,10 +1459,14 @@ window.L.Map.addInitHook(function () {
 	this.on('recovered', this._onRecovered, this);
 	this.on('recoveredsaved', this._onRecoveredSaved, this);
 	// A load that failed, or waits for a password, has no document to save yet.
-	this.on('docloaded', function (event) {
-		if (event.status)
-			this._showRecoveredBar();
-	}, this);
+	// Only the first status shows the bar, a large document sends many while it loads.
+	const showRecoveredBarOnLoad = function (event) {
+		if (!event.status)
+			return;
+		this.off('docloaded', showRecoveredBarOnLoad, this);
+		this._showRecoveredBar();
+	};
+	this.on('docloaded', showRecoveredBarOnLoad, this);
 	// A pick of viewing in the mode menu closes every snackbar, so the bar comes back. The
 	// other picks go through the switch to editing, which shows it.
 	this.on('modeselected', function (event) {
@@ -1465,6 +1478,7 @@ window.L.Map.addInitHook(function () {
 	this.on('backstagehide', this._showRecoveredBar, this);
 	this.on('saveascancelled', function () {
 		this._closeAfterRecoveredSave = false;
+		this._recoveredSaving = false;
 		this._showRecoveredBar();
 	}, this);
 });
