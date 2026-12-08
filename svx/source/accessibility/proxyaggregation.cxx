@@ -128,7 +128,12 @@ Any SAL_CALL OComponentProxyAggregationHelper::queryInterface(const Type& _rType
     return aReturn;
 }
 
-IMPLEMENT_FORWARD_XTYPEPROVIDER2(OComponentProxyAggregationHelper, BASE, OProxyAggregation)
+css::uno::Sequence<css::uno::Type> SAL_CALL OComponentProxyAggregationHelper::getTypes()
+{
+    return comphelper::concatSequences(BASE::getTypes(), OProxyAggregation::getTypes());
+}
+
+IMPLEMENT_GET_IMPLEMENTATION_ID(OComponentProxyAggregationHelper)
 
 OComponentProxyAggregationHelper::~OComponentProxyAggregationHelper()
 {
