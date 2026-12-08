@@ -5453,8 +5453,17 @@ div [id^='themeview'].ui-iconview-entry, div [id^='themeview1col'].ui-iconview-e
 	height: 146px
 }
 
-#SpecialCharactersDialog #showcharset.jsdialog.ui-iconview {
-	grid-template-columns: repeat(16, 1fr);
+/* The grid of a font and the grid of search results take the same place in the dialog, and both
+   have the same size whatever the number of characters they show. A cell is the 48 by 48 pixel
+   glyph with the 1 pixel border of the entry around it, and the vertical scrollbar is always
+   there. */
+#SpecialCharactersDialog #showcharset.jsdialog.ui-iconview,
+#SpecialCharactersDialog #searchcharset.jsdialog.ui-iconview {
+	grid-template-columns: repeat(16, 50px);
+	justify-content: start;
+	align-content: start;
+	height: calc(0.4 * var(--dialog-available-height));
+	overflow-y: scroll;
 }
 
 /* Writer - Select Table Cell - Sidebar - Table - Miscellaneous - Border */
