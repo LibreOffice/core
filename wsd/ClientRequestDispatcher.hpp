@@ -110,6 +110,13 @@ private:
     static bool allowConvertTo(const std::string& address, const Poco::Net::HTTPRequest& request,
                                bool capabilityQuery, const AsyncFn& asyncCb);
 
+    /// Answers a conversion request with 503 Service Unavailable as soon as its header is in, when
+    /// the server already runs as many conversions as it may, so the upload is not read. A request
+    /// from an address that may not post is left to the full check, which answers 403 Forbidden.
+    /// Returns true when the request was answered.
+    static bool refuseConversionEarly(const Poco::Net::HTTPRequest& request,
+                                      const std::shared_ptr<StreamSocket>& socket);
+
     /// @return true if request has been handled synchronously and response sent, otherwise false
     bool handleRootRequest(const RequestDetails& requestDetails,
                            const std::shared_ptr<StreamSocket>& socket);

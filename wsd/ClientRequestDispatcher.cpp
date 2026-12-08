@@ -790,6 +790,72 @@ bool ClientRequestDispatcher::checkTimeout(std::chrono::steady_clock::time_point
 #endif
 }
 
+#if !MOBILEAPP
+/// Answers a conversion request with 503 Service Unavailable when the server already runs as many
+/// conversions as it may. Returns true when the request was answered that way.
+static bool refuseConversionWhenBusy(const std::shared_ptr<StreamSocket>& socket)
+{
+    if (!COOLWSD::isConversionLimitReached())
+        return false;
+
+    LOG_WRN("Refusing a conversion request from " << socket->clientAddress() << ": "
+                                                  << COOLWSD::MaxConversions
+                                                  << " conversions are running already");
+    HttpHelper::sendErrorAndShutdown(http::StatusCode::ServiceUnavailable, socket,
+                                     "too many conversions are running", "Retry-After: 5\r\n");
+    return true;
+}
+
+/// Returns true when the request asks for a conversion or another job that runs in a batch kit.
+static bool isConversionRequest(const RequestDetails& requestDetails)
+{
+    return requestDetails.equals(1, "convert-to") ||
+           requestDetails.equals(1, "extract-link-targets") ||
+           requestDetails.equals(1, "extract-document-structure") ||
+           requestDetails.equals(1, "transform-document-structure") ||
+           requestDetails.equals(1, "get-thumbnail") ||
+           requestDetails.equals(1, "render-search-result");
+}
+
+bool ClientRequestDispatcher::refuseConversionEarly(const Poco::Net::HTTPRequest& request,
+                                                    const std::shared_ptr<StreamSocket>& socket)
+{
+    if (request.getMethod() != Poco::Net::HTTPRequest::HTTP_POST)
+        return false;
+
+    // Every conversion endpoint has one of these words in its address.
+    const std::string& uri = request.getURI();
+    if (uri.find("convert-to") == std::string::npos && uri.find("extract-") == std::string::npos &&
+        uri.find("transform-") == std::string::npos &&
+        uri.find("get-thumbnail") == std::string::npos &&
+        uri.find("render-search-result") == std::string::npos)
+        return false;
+
+    // Reading the details strips the service root from the address, so it reads a copy.
+    Poco::Net::HTTPRequest requestCopy(request);
+    try
+    {
+        const RequestDetails requestDetails(requestCopy, COOLWSD::ServiceRoot);
+        if (requestDetails.isWebSocket() ||
+            !(requestDetails.equals(RequestDetails::Field::Type, "cool") ||
+              requestDetails.equals(RequestDetails::Field::Type, "lool")) ||
+            !isConversionRequest(requestDetails))
+            return false;
+    }
+    catch (const std::exception& exc)
+    {
+        // An address that cannot be read is left to the dispatcher, which answers it.
+        LOG_DBG_S("Leaving an unreadable address to the dispatcher: " << exc.what());
+        return false;
+    }
+
+    if (!allowPostFrom(socket->clientAddress()))
+        return false;
+
+    return refuseConversionWhenBusy(socket);
+}
+#endif // !MOBILEAPP
+
 void ClientRequestDispatcher::handleIncomingMessage(SocketDisposition& disposition)
 {
     std::shared_ptr<StreamSocket> socket = _socket.lock();
@@ -903,6 +969,10 @@ void ClientRequestDispatcher::handleIncomingMessage(SocketDisposition& dispositi
         socket->ignoreInput();
         return;
     }
+
+    // A conversion request is also weighed as soon as its header is in.
+    if (refuseConversionEarly(request, socket))
+        return;
 
     // start streaming condition
     const bool canStreamToFile =
@@ -3096,6 +3166,9 @@ bool ClientRequestDispatcher::handlePostRequest(const RequestDetails& requestDet
             return true;
         }
 
+        if (refuseConversionWhenBusy(socket))
+            return true;
+
         ConvertToPartHandler handler;
         Poco::Net::HTMLForm form(request, message, handler);
 
@@ -3299,6 +3372,9 @@ bool ClientRequestDispatcher::handlePostRequest(const RequestDetails& requestDet
             HttpHelper::sendErrorAndShutdown(http::StatusCode::Forbidden, socket);
             return true;
         }
+
+        if (refuseConversionWhenBusy(socket))
+            return true;
 
         RenderSearchResultPartHandler handler;
         Poco::Net::HTMLForm form(request, message, handler);

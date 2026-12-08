@@ -128,6 +128,7 @@ all_la_unit_tests = \
 	unit-large-paste.la \
 	unit-join-disconnect.la \
 	unit-convert.la \
+	unit-convert-limit.la \
 	unit-wopi-temp.la \
 	unit-wopi-thumbnail-sizes.la \
 	unit-wopi-thumbnail-render.la \
@@ -357,6 +358,8 @@ unit_copy_paste_writer_la_SOURCES = UnitCopyPasteWriter.cpp
 unit_copy_paste_writer_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
 unit_convert_la_SOURCES = UnitConvert.cpp
 unit_convert_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
+unit_convert_limit_la_SOURCES = UnitConvertLimit.cpp
+unit_convert_limit_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
 unit_mcp_la_SOURCES = UnitMcp.cpp
 unit_mcp_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
 unit_mcp_service_root_la_SOURCES = UnitMcpServiceRoot.cpp

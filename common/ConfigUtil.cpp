@@ -207,6 +207,7 @@ const Util::UnorderedStringMap<std::string> DefAppConfig = {
     { "per_document.limit_store_failures", "5" },
     { "per_document.limit_virt_mem_mb", "0" },
     { "per_document.max_concurrency", "4" },
+    { "per_document.max_concurrent_conversions", "0" },
     { "per_document.min_time_between_saves_ms", "500" },
     { "per_document.min_time_between_uploads_ms", "5000" },
     { "per_document.redlining_as_comments", "false" },

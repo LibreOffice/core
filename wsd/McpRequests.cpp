@@ -102,6 +102,15 @@ bool startMcpDocumentRequest(const McpBrokerRequest& brokerRequest,
                              SocketDisposition& disposition, const std::string& id,
                              const McpServer::McpToolCompletion& complete)
 {
+    if (COOLWSD::isConversionLimitReached())
+    {
+        LOG_WRN("Refusing a document tool call: " << COOLWSD::MaxConversions
+                                                  << " conversions are running already");
+        StatelessBatchBroker::removeFile(input.fromPath);
+        complete({ /*isError=*/true, "The server is busy. Try again in a few seconds." });
+        return false;
+    }
+
     Poco::URI uriPublic = RequestDetails::sanitizeLocalPath(input.fromPath);
     const std::string docKey = RequestDetails::getDocKey(uriPublic);
 

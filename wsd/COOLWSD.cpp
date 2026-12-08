@@ -404,6 +404,18 @@ ssize_t COOLWSD::getInteractiveDocBrokerCount()
 #endif
 }
 
+bool COOLWSD::isConversionLimitReached()
+{
+#if !MOBILEAPP
+    std::lock_guard<std::mutex> docBrokersLock(DocBrokersMutex);
+    // A conversion that has finished still counts until its broker is cleaned up.
+    cleanupDocBrokers();
+    return ConvertToBroker::getInstanceCount() >= MaxConversions;
+#else
+    return false;
+#endif
+}
+
 int COOLWSD::getOutstandingForksCount() { return TotalOutstandingForks; }
 
 void COOLWSD::checkSessionLimitsAndWarnClients()
@@ -1093,6 +1105,7 @@ bool COOLWSD::FindFreePort = false; ///< If we should find a free port to listen
 bool COOLWSD::IsProxyPrefixEnabled = false;
 unsigned COOLWSD::MaxConnections;
 unsigned COOLWSD::MaxDocuments;
+unsigned COOLWSD::MaxConversions;
 std::string COOLWSD::HardwareResourceWarning = "ok";
 std::string COOLWSD::OverrideWatermark;
 std::chrono::steady_clock::time_point COOLWSD::StartTime;
@@ -2820,6 +2833,15 @@ void COOLWSD::innerInitialize(Poco::Util::Application& self)
         COOLWSD::MaxDocuments = MAX_DOCUMENTS;
     }
 #endif
+
+    // 0 means one conversion for each hardware thread, as conversions are mostly bound by the CPU.
+    // A finished conversion holds its place until its kit has gone, so at least two can run, and
+    // one conversion can start while the one before it ends.
+    MaxConversions = ConfigUtil::getConfigValue<unsigned>(
+        conf, "per_document.max_concurrent_conversions", 0);
+    if (MaxConversions == 0)
+        MaxConversions = std::max(std::thread::hardware_concurrency(), 2u);
+    LOG_INF("At most " << MaxConversions << " conversions run at the same time");
 
     LOG_DBG("net::Defaults: Socket[inactivityTimeout " << net::Defaults.inactivityTimeout
                                                        << ", maxExtConnections "

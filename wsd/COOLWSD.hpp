@@ -162,6 +162,8 @@ public:
     static std::string ViewModeFileExtensions;
     static unsigned MaxConnections;
     static unsigned MaxDocuments;
+    /// The number of conversions and other batch requests that may run at the same time.
+    static unsigned MaxConversions;
     static std::string HardwareResourceWarning;
     static std::string OverrideWatermark;
     static std::chrono::steady_clock::time_point StartTime;
@@ -185,6 +187,9 @@ public:
 
     /// Returns the number of loaded documents, excluding convert-to instances.
     static ssize_t getInteractiveDocBrokerCount();
+
+    /// Returns true when MaxConversions conversions are running, so a new one is refused.
+    static bool isConversionLimitReached();
 
     /// Returns the number of kit processes that have been requested from the forkit but have
     /// not connected back yet.
