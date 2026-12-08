@@ -2826,7 +2826,8 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 				previewByPart[this._previewTiles[it]._part] = {
 					src: this._previewTiles[it].src,
 					fetched: this._previewTiles[it].fetched,
-					placeholderName: this._previewTiles[it].placeholderName
+					placeholderName: this._previewTiles[it].placeholderName,
+					requestTime: this._previewTiles[it].requestTime
 				};
 			}
 		}
@@ -2890,9 +2891,11 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 					this._previewTiles[it].src = knownPreview.src;
 					this._previewTiles[it].fetched = knownPreview.fetched;
 					this._previewTiles[it].placeholderName = knownPreview.placeholderName;
+					this._previewTiles[it].requestTime = knownPreview.requestTime;
 				} else {
 					this._setPlaceholder(this._previewTiles[it], 'previewSmile');
 					this._previewTiles[it].fetched = false;
+					this._previewTiles[it].requestTime = undefined;
 				}
 			}
 		}
@@ -2952,8 +2955,11 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 			this._invalidateParts();
 	},
 
+	// A preview tile keeps the time its last request went out, in milliseconds since the page was
+	// loaded.
 	_beforeRequestPreview: function (e) {
 		if (e.part !== undefined && e.part >= 0 && e.part < this._previewTiles.length) {
+			this._previewTiles[e.part].requestTime = performance.now();
 			if (this._previewTiles[e.part].placeholderName === 'previewSmile')
 				this._setPlaceholder(this._previewTiles[e.part], 'previewImg');
 		}
@@ -3064,16 +3070,21 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 	// Fetches the preview of every slide in view that has none yet. A slide is in view when
 	// its preview overlaps the container that scrolls it: the deck of the panel for a slide
 	// of the linked presentation shown there, the sorter for every other slide. Each
-	// container is measured once per pass.
+	// container is measured once per pass. A slide whose request went out less than two seconds
+	// ago waits for that answer. After two seconds it is asked for again, because the server
+	// may not answer every request.
 	_ensureVisiblePreviews: function () {
 		if (this._previewTimer) clearTimeout(this._previewTimer);
 		this._previewTimer = setTimeout(window.L.bind(function () {
 			const sorterRect = this._partsPreviewCont.getBoundingClientRect();
 			const deck = this._linkPanel ? this._linkPanel.deck : null;
 			const deckRect = deck ? deck.getBoundingClientRect() : null;
+			const now = performance.now();
 			for (var i = 0; i < this._previewTiles.length; ++i) {
 				var img = this._previewTiles[i];
 				if (!img || img.fetched)
+					continue;
+				if (img.requestTime !== undefined && now - img.requestTime < 2000)
 					continue;
 				const inDeck = this._scrollContainerOf(img) === deck;
 				if (this._isPreviewVisible(i, inDeck ? deckRect : sorterRect)) {
@@ -3107,8 +3118,10 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 		if (!this._previewTiles)
 			return;
 		for (let part = 0; part < this._previewTiles.length; ++part) {
-			if (this._previewTiles[part])
+			if (this._previewTiles[part]) {
 				this._previewTiles[part].fetched = false;
+				this._previewTiles[part].requestTime = undefined;
+			}
 		}
 	},
 
