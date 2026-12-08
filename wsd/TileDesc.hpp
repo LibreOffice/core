@@ -103,8 +103,7 @@ public:
         if (_canonicalViewId <= CanonicalViewId::Invalid ||
             !COOLProtocol::isValidPartId(_part) ||
             _mode < 0 ||
-            _width <= 0 ||
-            _height <= 0 ||
+            !isValidTilePixelSize(_width, _height, isPreview()) ||
             _tilePosX < 0 ||
             _tilePosY < 0 ||
             _tileWidth <= 0 ||
@@ -130,6 +129,12 @@ public:
     int getImgSize() const { return _imgSize; }
     void setImgSize(const int imgSize) { _imgSize = imgSize; }
     bool isPreview() const { return _id >= 0; }
+    static bool isValidTilePixelSize(int width, int height, bool isPreview)
+    {
+        if (width <= 0 || height <= 0)
+            return false;
+        return isPreview || (width <= 256 && width % 2 == 0 && height <= 256);
+    }
     int getId() const { return _id; }
     void setId(TileWireId id) { _id = id; }
     void setOldWireId(TileWireId id) { _oldWireId = id; }
@@ -454,8 +459,7 @@ private:
     {
         if (!COOLProtocol::isValidPartId(_part) ||
             _mode < 0 ||
-            _width <= 0 ||
-            _height <= 0 ||
+            !TileDesc::isValidTilePixelSize(_width, _height, false) ||
             _tileWidth <= 0 ||
             _tileHeight <= 0)
         {

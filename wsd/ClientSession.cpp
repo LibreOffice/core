@@ -2461,7 +2461,8 @@ bool ClientSession::_handleInput(const char *buffer, std::size_t length)
             !getTokenInteger(tokens[1], "tilepixelwidth", tilePixelWidth) ||
             !getTokenInteger(tokens[2], "tilepixelheight", tilePixelHeight) ||
             !getTokenInteger(tokens[3], "tiletwipwidth", tileTwipWidth) ||
-            !getTokenInteger(tokens[4], "tiletwipheight", tileTwipHeight))
+            !getTokenInteger(tokens[4], "tiletwipheight", tileTwipHeight) ||
+            !TileDesc::isValidTilePixelSize(tilePixelWidth, tilePixelHeight, false))
         {
             // Be forgiving and log instead of disconnecting.
             // sendTextFrameAndLogError("error: cmd=clientzoom kind=syntax");
