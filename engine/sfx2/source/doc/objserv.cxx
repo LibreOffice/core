@@ -1500,15 +1500,18 @@ void SfxObjectShell::PerformLinkUpdate()
 
 void SfxObjectShell::SetPendingLinkUpdateInfobar()
 {
-    SfxObjectShell& rTop = GetTopShell();
-    if (&rTop == this)
+    if (&GetTopShell() == this)
     {
         bPendingLinkUpdateInfobar = true;
         return;
     }
+    OfferLinkUpdate();
+}
 
-    // An embedded document offers its links in the infobar of the document the user sees. That
-    // document is usually shown already, because embedded documents load when they are needed.
+void SfxObjectShell::OfferLinkUpdate()
+{
+    // An embedded document offers its links in the infobar of the document the user sees.
+    SfxObjectShell& rTop = GetTopShell();
     SfxViewFrame* pViewFrame = SfxViewFrame::GetFirst(&rTop);
     if (!pViewFrame)
         rTop.bPendingLinkUpdateInfobar = true;

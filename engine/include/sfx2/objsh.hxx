@@ -361,6 +361,8 @@ public:
     void                        SetPendingLinkUpdateInfobar();
     void                        CheckPendingLinkUpdateInfobar();
     void                        ShowLinkUpdateInfobar();
+    /// Show the link update infobar of the document the user sees, unless it is already there.
+    virtual void                OfferLinkUpdate();
     void                        AllowLinkUpdate();
     // The links of this document are not updated from now on, also when the user allows it:
     void                        RefuseLinkUpdates();

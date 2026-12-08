@@ -142,7 +142,10 @@ bool ScTableLink::Refresh(const OUString& rNewFile, const OUString& rNewFilter,
         return false;
 
     if (!m_rDocSh.GetEmbeddedObjectContainer().getUserAllowsLinkUpdate())
+    {
+        m_rDocSh.OfferLinkUpdate();
         return false;
+    }
 
     OUString aNewUrl = ScGlobal::GetAbsDocName(rNewFile, &m_rDocSh);
     bool bNewUrlName = aFileName != aNewUrl;

@@ -39,7 +39,10 @@ sfx2::SvBaseLink::UpdateResult ScWebServiceLink::DataChanged(const OUString&, co
 {
     if (pDoc && pDoc->GetDocumentShell()
         && !pDoc->GetDocumentShell()->GetEmbeddedObjectContainer().getUserAllowsLinkUpdate())
+    {
+        pDoc->GetDocumentShell()->OfferLinkUpdate();
         return SUCCESS;
+    }
 
     aResult.clear();
     bHasResult = false;

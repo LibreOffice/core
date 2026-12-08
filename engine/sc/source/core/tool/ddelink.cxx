@@ -127,7 +127,10 @@ sfx2::SvBaseLink::UpdateResult ScDdeLink::DataChanged(
 {
     if (rDoc.GetDocumentShell()
         && !rDoc.GetDocumentShell()->GetEmbeddedObjectContainer().getUserAllowsLinkUpdate())
+    {
+        rDoc.GetDocumentShell()->OfferLinkUpdate();
         return SUCCESS;
+    }
 
     //  we only master strings...
     if ( SotClipboardFormatId::STRING != SotExchange::GetFormatIdFromMimeType( rMimeType ))

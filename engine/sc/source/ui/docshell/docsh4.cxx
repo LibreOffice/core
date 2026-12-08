@@ -196,6 +196,14 @@ void ScDocShell::AllowLinkUpdate()
     getEmbeddedObjectContainer().setUserAllowsLinkUpdate(true);
 }
 
+void ScDocShell::OfferLinkUpdate()
+{
+    // An embedded document follows the document the user sees.
+    if (&GetTopShell() == this && GetLinkUpdateModeState() != LM_ON_DEMAND)
+        return;
+    SfxObjectShell::OfferLinkUpdate();
+}
+
 void ScDocShell::ReloadAllLinks()
 {
     AllowLinkUpdate();

@@ -219,7 +219,10 @@ public:
                                                        const cpo::uno::Any&) override
     {
         if (!mrDocShell.GetEmbeddedObjectContainer().getUserAllowsLinkUpdate())
+        {
+            mrDocShell.OfferLinkUpdate();
             return SUCCESS;
+        }
 
         ScDocument& rDoc = mrDocShell.GetDocument();
         std::vector<sc::ExternalDataSource>& rSources

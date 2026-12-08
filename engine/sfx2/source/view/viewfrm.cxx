@@ -1560,6 +1560,7 @@ void SfxViewFrame::Notify( SfxBroadcaster& /*rBC*/, const SfxHint& rHint )
                     aPendingInfobars.pop_back();
                 }
 
+                m_xObjSh->CheckPendingLinkUpdateInfobar();
                 break;
             }
             default: break;

@@ -3581,6 +3581,7 @@ uno::Reference<sdbc::XRowSet> ScDPCollection::DBCaches::createRowSet(
         && !IsRegisteredDatabase(rDBName))
     {
         SAL_WARN("sc", "data pilot source " << rDBName << " waits for link updates to be allowed");
+        pDocShell->OfferLinkUpdate();
         return xRowSet;
     }
 

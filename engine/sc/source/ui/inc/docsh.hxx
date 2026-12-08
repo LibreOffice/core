@@ -342,6 +342,7 @@ public:
     bool            HasExternalLinks() const;
     SC_DLLPUBLIC void SetInitialLinkUpdate( const SfxMedium* pMedium );
     void            AllowLinkUpdate();
+    void            OfferLinkUpdate() override;
     SC_DLLPUBLIC void ReloadAllLinks();
     void            ReloadTabLinks();
     ScLkUpdMode     GetLinkUpdateModeState() const;

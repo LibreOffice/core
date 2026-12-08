@@ -2768,9 +2768,10 @@ void ScExternalRefManager::maybeLinkExternalFile( sal_uInt16 nFileId, bool bDefe
         aOptions = pFileData->maFilterOptions;
     }
 
+    const bool bLinkUpdateAllowed = isLinkUpdateAllowedInDoc(mrDoc);
     // Filter detection may access external links; defer it until we are allowed.
     if (!bDeferFilterDetection)
-        bDeferFilterDetection = !isLinkUpdateAllowedInDoc(mrDoc);
+        bDeferFilterDetection = !bLinkUpdateAllowed;
 
     // If a filter was already set (for example, loading the cached table),
     // don't call GetFilterName which has to access the source file.
@@ -2794,6 +2795,10 @@ void ScExternalRefManager::maybeLinkExternalFile( sal_uInt16 nFileId, bool bDefe
     pLink->SetDoRefresh(true);
 
     maLinkedDocs.emplace(nFileId, true);
+
+    if (!bLinkUpdateAllowed)
+        if (ScDocShell* pDocShell = mrDoc.GetDocumentShell())
+            pDocShell->OfferLinkUpdate();
 }
 
 void ScExternalRefManager::addFilesToLinkManager()
