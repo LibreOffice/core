@@ -1404,3 +1404,48 @@ label[disabled] {
 [data-theme='dark'] #mobile-wizard-dialog-dismiss {
 	background-image: url('images/dark/closedoc.svg');
 }
+#mobile-wizard #ConditionalFormatDialog label.mobile-wizard,
+#mobile-wizard #CondFormatEasyDlg label.mobile-wizard {
+	float: none;
+	text-align: start !important;
+}
+#mobile-wizard #ConditionalFormatDialog #style {
+	display: block;
+}
+#mobile-wizard #ConditionalFormatDialog #rbassign-button,
+#mobile-wizard #CondFormatEasyDlg #rbassign-button {
+	width: 44px;
+	margin: 0;
+	background-color: transparent;
+	border: 1px solid transparent;
+}
+#mobile-wizard #ConditionalFormatDialog #rbassign-button img,
+#mobile-wizard #CondFormatEasyDlg #rbassign-button img {
+	width: 24px;
+	height: 24px;
+	transform: scaleY(-1);
+}
+#mobile-wizard #ConditionalFormatDialog #edassign,
+#mobile-wizard #CondFormatEasyDlg #entryRange {
+	display: inline-block;
+	width: calc(100% - 44px - 4%);
+	vertical-align: middle;
+}
+#mobile-wizard #ConditionalFormatDialog #rbassign,
+#mobile-wizard #CondFormatEasyDlg #rbassign {
+	display: inline-block;
+	vertical-align: middle;
+}
+#mobile-wizard #ConditionalFormatDialog #buttonbox1 .ui-button-box-right {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+}
+#mobile-wizard #ConditionalFormatDialog:has(> #label2.hidden) > :not(#ftassign, #edassign, #rbassign),
+#mobile-wizard #CondFormatEasyDlg:has(> #range.hidden) > :not(#entryRange, #rbassign) {
+	display: none;
+}
+#mobile-wizard #ConditionalFormatDialog #buttonbox1 .ui-pushbutton:disabled {
+	background-color: var(--color-background-lighter) !important;
+	border-color: var(--color-border-dark) !important;
+	color: var(--color-text-light) !important;
+}
