@@ -1363,14 +1363,14 @@ public:
 
     /// The available number of bytes in the socket
     /// buffer for an optimal transmission.
-    int getSendBufferCapacity() const
+    std::size_t getSendBufferCapacity() const
     {
         if (Util::isMobileApp())
             return INT_MAX; // We want to always send a single record in one go
         const int capacity = getSendBufferSize();
         if (std::cmp_less_equal(capacity, _outBuffer.size()))
             return 0;
-        return capacity - NumUtil::narrowing<int>(_outBuffer.size());
+        return capacity - _outBuffer.size();
     }
 
     virtual long getSslVerifyResult()

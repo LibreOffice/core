@@ -1913,7 +1913,7 @@ void StreamSocket::handlePoll(SocketDisposition& disposition,
         if (events & POLLOUT)
         {
             // Try to get multiple blocks at a time.
-            const int capacity = getSendBufferCapacity();
+            const std::size_t capacity = getSendBufferCapacity();
             if (capacity > 0)
                 _socketHandler->performWrites(capacity);
         }
