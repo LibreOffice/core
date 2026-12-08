@@ -45,14 +45,12 @@
 	}
 
 	async function loadCatalog() {
-		// Over http(s), a sandboxed frame with an opaque origin cannot fetch from COOL:
-		if (window.origin === 'null' && window.location.protocol.startsWith('http'))
-			return null;
+		// The catalog is read once cool.readFile further down is set up:
+		await Promise.resolve();
 		for (const cand of catalogCandidates(window.cool.lang)) {
 			try {
-				const resp = await fetch(extensionBase() + 'l10n/' + cand + '.json');
-				if (!resp.ok) continue;
-				const obj = await resp.json();
+				const url = extensionBase() + 'l10n/' + cand + '.json';
+				const obj = JSON.parse(await window.cool.readFile(url));
 				if (obj && typeof obj === 'object') return obj;
 			} catch (err) {
 				// try the next candidate
@@ -178,6 +176,15 @@
 		window.parent.postMessage(
 			JSON.stringify(Object.assign({ callId: callId }, message)), '*');
 		return promise;
+	};
+
+	// cool.readFile(path) reads a file of the extension through the host (which also works from
+	// a frame with an opaque origin), with path relative to this page:
+	window.cool.readFile = function (path) {
+		return window.cool._postCall({
+			msgId: 'Extension_GasReadFile',
+			url: new URL(path, window.location.href).href,
+		});
 	};
 
 	// Reconstruct an Error from the engine's jsuno::Exception payload:

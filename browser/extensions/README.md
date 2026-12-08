@@ -332,6 +332,14 @@ Files:
 `com.collaboraoffice.demo-commands` (notebookbar and menu strings) and
 `com.collaboraoffice.demo-wordcloud` (a panel) show the pattern.
 
+## Reading the extension's own files
+
+`cool.readFile(path)` returns a promise of the text of a file of the extension, with `path` relative
+to the page as for `fetch`.  (This works when the extension page's frame has an origin of its own
+and a `fetch` of the extension's files would fail.)
+
+    const table = JSON.parse(await cool.readFile('l10n/table.json'));
+
 ## Saving a generated file
 
 `cool.saveFile(filename, content, mimeType)` hands a file the extension built to

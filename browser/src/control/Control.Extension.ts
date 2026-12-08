@@ -277,7 +277,7 @@ interface ExtensionGasRunMessage {
 	args?: unknown[];
 }
 
-// A GAS add-on frame asks the main window for the text of a file under the add-on's directory:
+// An extension frame asks the main window for the text of a file under the extension's directory:
 interface ExtensionGasReadFileMessage {
 	msgId: 'Extension_GasReadFile';
 	callId: string;
@@ -822,12 +822,12 @@ window.L.Control.Extension = window.L.Control.extend({
 			return;
 		}
 		if (!url.href.startsWith(base.href)) {
-			reply(undefined, msg.url + ' is outside the add-on directory');
+			reply(undefined, msg.url + ' is outside the extension directory');
 			return;
 		}
 		try {
 			const resp = await fetch(url.href);
-			if (!resp.ok) {
+			if (!responseSucceeded(resp)) {
 				reply(undefined, msg.url + ' HTTP ' + resp.status);
 				return;
 			}
