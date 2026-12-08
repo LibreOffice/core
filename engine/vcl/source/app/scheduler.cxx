@@ -212,6 +212,7 @@ void Scheduler::Halt()
     SchedulerGuard aSchedulerGuard;
     ImplSchedulerContext& rSchedCtx = ImplGetSVData()->maSchedCtx;
     rSchedCtx.mbActive = false;
+    rSchedCtx.mbHalted = true;
     if (rSchedCtx.mpSalTimer)
         rSchedCtx.mpSalTimer->Stop();
     rSchedCtx.mnTimerPeriod = InfiniteTimeoutMs;

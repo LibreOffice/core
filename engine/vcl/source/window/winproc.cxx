@@ -2476,7 +2476,9 @@ static void ImplHandleUserEvent( ImplSVEvent* pSVEvent )
 {
     if ( pSVEvent )
     {
-        if ( pSVEvent->mbCall )
+        // After Scheduler::Halt() a user event is deleted without calling its handler, because the
+        // objects it was posted for may be released.
+        if ( pSVEvent->mbCall && !ImplGetSVData()->maSchedCtx.mbHalted )
         {
             pSVEvent->maLink.Call( pSVEvent->mpData );
         }

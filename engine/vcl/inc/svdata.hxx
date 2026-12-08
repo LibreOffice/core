@@ -365,6 +365,8 @@ struct ImplSchedulerContext
     std::mutex              maMutex;                        ///< the "scheduler mutex" (see
                                                             ///< vcl/README.scheduler)
     bool                    mbActive = true;                ///< is the scheduler active?
+    bool                    mbHalted = false;               ///< Scheduler::Halt() was called, so
+                                                            ///< tasks and user events no longer run
     oslInterlockedCount     mnIdlesLockCount = 0;           ///< temporary ignore idles
 };
 

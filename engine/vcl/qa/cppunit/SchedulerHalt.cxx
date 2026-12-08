@@ -50,9 +50,11 @@ public:
 
     void Invoke() override { m_rInvoked = true; }
 };
+
+void SetFlag(void* pFlag, void*) { *static_cast<bool*>(pFlag) = true; }
 }
 
-CPPUNIT_TEST_FIXTURE(CppUnit::TestFixture, testHaltStopsTasks)
+CPPUNIT_TEST_FIXTURE(CppUnit::TestFixture, testHaltStopsTasksAndUserEvents)
 {
     SolarMutexGuard aGuard;
 
@@ -62,19 +64,25 @@ CPPUNIT_TEST_FIXTURE(CppUnit::TestFixture, testHaltStopsTasks)
     bool bTimerBeforeInvoked = false;
     FlagTimer aTimerBefore(bTimerBeforeInvoked);
     aTimerBefore.Start();
+    bool bEventBeforeCalled = false;
+    Application::PostUserEvent(LINK_NONMEMBER(&bEventBeforeCalled, SetFlag));
 
     Scheduler::Halt();
 
     bool bIdleAfterInvoked = false;
     FlagIdle aIdleAfter(bIdleAfterInvoked);
     aIdleAfter.Start();
+    bool bEventAfterCalled = false;
+    Application::PostUserEvent(LINK_NONMEMBER(&bEventAfterCalled, SetFlag));
 
     Scheduler::ProcessEventsToIdle();
 
-    // Without Halt() all three tasks would have run by now.
+    // Without Halt() all three tasks and both user events would have run by now.
     CPPUNIT_ASSERT(!bIdleBeforeInvoked);
     CPPUNIT_ASSERT(!bTimerBeforeInvoked);
     CPPUNIT_ASSERT(!bIdleAfterInvoked);
+    CPPUNIT_ASSERT(!bEventBeforeCalled);
+    CPPUNIT_ASSERT(!bEventAfterCalled);
     // A task started after Halt() is not scheduled at all.
     CPPUNIT_ASSERT(!aIdleAfter.IsActive());
 }

@@ -46,7 +46,7 @@ public:
     static void       ImplDeInitScheduler();
 
     /**
-     * Stop invoking tasks for the rest of the process lifetime
+     * Stop invoking tasks and user events for the rest of the process lifetime
      *
      * Like the start of ImplDeInitScheduler, but the tasks stay registered, so
      * their owners can still stop, restart or delete them, which then does
@@ -54,8 +54,10 @@ public:
      * after its documents are released.
      *
      * A task started before keeps reporting IsActive() but is never invoked,
-     * so a loop that yields until a task has run would spin forever. User
-     * events are still dispatched, as they are not scheduler tasks.
+     * so a loop that yields until a task has run would spin forever. A user
+     * event, posted before or after, is deleted without calling its handler,
+     * so the same holds for a loop that waits for a user event, and an id
+     * returned by PostUserEvent() is no longer valid for RemoveUserEvent().
      **/
     static void       Halt();
 
