@@ -3706,3 +3706,5 @@ class Menubar extends window.L.Control {
 			titlebarLastSaved.textContent = e.lastSaved;
 	}
 }
+
+window.Menubar = Menubar;

@@ -981,20 +981,25 @@ class Document: NSDocument {
 
         // Evaluate on main queue
         DispatchQueue.main.async {
-            // A document whose view was dropped, or whose renderer died, has no page to
-            // hand this to.
-            guard let webView = self.webView else {
-                COWrapper.LOG_TRC("No view for appDocId \(self.appDocId), dropping: \(truncatedJS)")
-                return
-            }
-            // For a remote document, CODA runs in the "coda" world, so its messages go there too.
-            let world = self.editorFrame == nil ? WKContentWorld.page : CloudAccountWindow.world
-            webView.evaluateJavaScript(js, in: self.editorFrame, in: world) { result in
-                if case .failure(let error as NSError) = result {
-                    COWrapper.LOG_ERR("Error after \(truncatedJS): \(error.localizedDescription)")
-                    if let jsException = error.userInfo["WKJavaScriptExceptionMessage"] as? String {
-                        COWrapper.LOG_ERR("JavaScript exception: \(jsException)")
-                    }
+            self.evaluateInClient(js, logText: String(truncatedJS))
+        }
+    }
+
+    /// Run JavaScript in the client of this document, on the main thread. logText stands for the
+    /// script in the log.
+    func evaluateInClient(_ js: String, logText: String) {
+        // A document whose view was dropped, or whose renderer died, has no page to hand this to.
+        guard let webView = self.webView else {
+            COWrapper.LOG_TRC("No view for appDocId \(self.appDocId), dropping: \(logText)")
+            return
+        }
+        // For a remote document, CODA runs in the "coda" world, so its scripts go there too.
+        let world = self.editorFrame == nil ? WKContentWorld.page : CloudAccountWindow.world
+        webView.evaluateJavaScript(js, in: self.editorFrame, in: world) { result in
+            if case .failure(let error as NSError) = result {
+                COWrapper.LOG_ERR("Error after \(logText): \(error.localizedDescription)")
+                if let jsException = error.userInfo["WKJavaScriptExceptionMessage"] as? String {
+                    COWrapper.LOG_ERR("JavaScript exception: \(jsException)")
                 }
             }
         }

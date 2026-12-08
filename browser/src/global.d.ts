@@ -674,6 +674,7 @@ interface Window {
 
 	RenderManager: typeof RenderManager;
 	TextSelections: typeof TextSelections;
+	Menubar: typeof Menubar;
 }
 
 // For localization

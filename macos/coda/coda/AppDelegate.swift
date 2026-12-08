@@ -45,6 +45,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // already in place when we take over the menu item.
         useCustomAboutPanel()
 
+        fillHelpMenu()
+
         // Schedule opening of the Open panel if no document is open in 100ms
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
             self?.documentController.presentStartupBackstage(calledFromStartup: true)
@@ -269,6 +271,57 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /**
+     * The entries of the Help menu of the document's own UI, with the menu item ID of each.
+     * NSLocalizedString needs a literal, so the titles are spelled out here.
+     */
+    private static let helpEntries: [(id: String, title: String)?] = [
+        ("online-help", NSLocalizedString("User Manual", comment: "Help menu")),
+        ("onboardingtour", NSLocalizedString("Show Tour", comment: "Help menu")),
+        nil,
+        ("keyboard-shortcuts", NSLocalizedString("Keyboard Shortcuts", comment: "Help menu")),
+        nil,
+        ("forum", NSLocalizedString("Forum", comment: "Help menu")),
+        ("report-an-issue", NSLocalizedString("Report an Issue", comment: "Help menu")),
+        ("latestupdates", NSLocalizedString("Latest Updates", comment: "Help menu")),
+    ]
+
+    /**
+     * Put the entries of the document's Help menu in the Help menu of the menu bar, below the
+     * search field that macOS gives it. Each one runs in the document of the key window.
+     */
+    private func fillHelpMenu() {
+        guard let helpMenu = NSApp.helpMenu else { return }
+        for entry in Self.helpEntries {
+            guard let entry else {
+                helpMenu.addItem(.separator())
+                continue
+            }
+            let item = NSMenuItem(title: entry.title, action: #selector(runHelpEntry(_:)),
+                                  keyEquivalent: "")
+            item.target = self
+            item.representedObject = entry.id
+            helpMenu.addItem(item)
+        }
+    }
+
+    /**
+     * The document of the key window that has a page to run a Help menu entry in.
+     */
+    private static func documentForHelpEntry() -> Document? {
+        guard let document = NSDocumentController.shared.currentDocument as? Document,
+              document.webView != nil else { return nil }
+        return document
+    }
+
+    @objc private func runHelpEntry(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? String,
+              let document = Self.documentForHelpEntry() else { return }
+        document.evaluateInClient(
+            "window.Menubar.executeMenuActionFor(window.app.map, '\(id)');",
+            logText: "Help menu entry \(id)")
+    }
+
+    /**
      * Don’t auto-create an empty document at launch.
      */
     func applicationShouldOpenUntitledFile(_ sender: NSApplication) -> Bool {
@@ -407,5 +460,17 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if !documentController.hasDocsOrWindows() {
             NSApp.terminate(nil)
         }
+    }
+}
+
+extension AppDelegate: NSMenuItemValidation {
+    /**
+     * A Help menu entry runs in a document, so it is enabled only while one is in front.
+     */
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        if menuItem.action == #selector(runHelpEntry(_:)) {
+            return Self.documentForHelpEntry() != nil
+        }
+        return true
     }
 }

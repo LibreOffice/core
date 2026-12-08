@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: coolwsd 25.04.7.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 09:42+0100\n"
+"POT-Creation-Date: 2026-12-08 15:27+0200\n"
 "PO-Revision-Date: 2026-12-01 19:48+0000\n"
 "Last-Translator: Ulrik <ulrik@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Danish <https://hosted.weblate.org/projects/collabora-online/"
@@ -208,6 +208,11 @@ msgstr "Kopiér"
 msgid "%1$@ (view %2$d)"
 msgstr "%1$@ (visning %2$d)"
 
+#. Alert when a download from a cloud account window fails; %1$@ is the file name, %2$@ the reason macOS gives
+#, objc-format
+msgid "%1$@ could not be downloaded. %2$@"
+msgstr ""
+
 #. Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app
 #, objc-format
 msgid ""
@@ -220,10 +225,11 @@ msgstr ""
 "dokumenter fra %1$@ i %2$@ (client_document_loading.enable i coolwsd.xml)."
 
 #. Alert when a cloud account's address redirects elsewhere; %1$@ is the account's address, %2$@ the address it redirected to
-#, objc-format
-msgid ""
-"%1$@ redirected to %2$@, so the account was not opened. Only a redirect "
-"within the same site is followed."
+#, fuzzy, objc-format
+#| msgid ""
+#| "%1$@ redirected to %2$@, so the account was not opened. Only a redirect "
+#| "within the same site is followed."
+msgid "%1$@ redirected to %2$@, so the account was not opened."
 msgstr ""
 "%1$@ viderestillede til %2$@, så kontoen blev ikke åbnet. En viderestilling "
 "følges kun, hvis den går til samme websted."
@@ -237,21 +243,45 @@ msgstr ""
 "%1$@ bruger en version af Collabora Online, der ikke understøtter redigering "
 "i %2$@, så dokumentet er åbnet i serverens egen editor."
 
+#. Text of the dialog that asks for a login; %@ is the server's host name
+#, objc-format
+msgid "%@ asks for a user name and password."
+msgstr ""
+
 #. Title of the alert when a cloud account's address redirects elsewhere
 msgid "Account not opened"
+msgstr "Kontoen blev ikke åbnet"
+
+#. Title of the alert when a cloud account window does not open an address in the browser
+#, fuzzy
+#| msgid "Account not opened"
+msgid "Address not opened"
 msgstr "Kontoen blev ikke åbnet"
 
 #. Folder access panel button
 msgid "Allow Access"
 msgstr "Giv adgang"
 
+#. Button of the dialog that asks for a login
+msgid "Cancel"
+msgstr ""
+
 #. Title of the page shown instead of a document that could not be opened from a server
 msgid "Cannot open remote document"
 msgstr "Fjerndokumentet kan ikke åbnes"
 
+#. Title of the alert when the editor closed before its changes reached the server
+msgid "Changes not saved"
+msgstr ""
+
 #. The button that hides the notice that says why the server's own editor is shown
 msgid "Close"
 msgstr "Luk"
+
+#. Alert when a frame from another site asks a cloud account window for a new window; %@ is the account's address
+#, objc-format
+msgid "Content from another site, shown on %@, asked to open a window."
+msgstr ""
 
 #. %@ is the server's address
 #, objc-format
@@ -263,9 +293,40 @@ msgstr "Dokumentet fra %@ kunne ikke åbnes."
 msgid "Details: %@"
 msgstr "Detaljer: %@"
 
+#. Title of the alert when a cloud account window does not open a document in its editor frame
+#, fuzzy
+#| msgid "Account not opened"
+msgid "Document not opened"
+msgstr "Kontoen blev ikke åbnet"
+
 #. Button under the notice that says why the server's own editor is shown
 msgid "Don't show again"
 msgstr "Vis ikke igen"
+
+#. Title of the alert when a download from a cloud account window fails
+msgid "Download failed"
+msgstr ""
+
+#. Title of the alert when a cloud account window refuses a download from another site
+msgid "Download not saved"
+msgstr ""
+
+#. Shown over a new cloud account window that only downloads a file; %@ is the file name
+#, objc-format
+msgid "Downloading %@..."
+msgstr ""
+
+#. Help menu
+msgid "Forum"
+msgstr ""
+
+#. Help menu
+msgid "Keyboard Shortcuts"
+msgstr ""
+
+#. Help menu
+msgid "Latest Updates"
+msgstr ""
 
 #. About panel
 msgid "License Information"
@@ -275,22 +336,116 @@ msgstr "Licensoplysninger"
 msgid "New"
 msgstr "Ny"
 
+#. In the dialog that asks for a login over http
+msgid "Not secure: the connection is not encrypted."
+msgstr ""
+
+#. Title of the alert when the user closes the sign-in window of a cloud account
+msgid "Not signed in"
+msgstr ""
+
+#. Button of the dialog that asks for a login
+msgid "OK"
+msgstr ""
+
+#. Alert when a cloud account window refuses a download from another site; %@ is the account's address
+#, objc-format
+msgid ""
+"Only downloads from %@ and its COOL server are saved. This one came from "
+"another site."
+msgstr ""
+
+#. Alert when a cloud account window does not open an address; %@ is its scheme, such as mailto
+#, objc-format
+msgid "Only web addresses open in the browser. This one starts with \"%@:\"."
+msgstr ""
+
+#. Field in the dialog that asks for a login
+msgid "Password"
+msgstr ""
+
 #. Accessible name of the card that appears while the pointer rests on a document tab, read by screen readers and not shown on screen; %@ is the document's name
 #, objc-format
 msgid "Preview of %@"
 msgstr "Forhåndsvisning af %@"
 
+#. Help menu
+msgid "Report an Issue"
+msgstr ""
+
+#. Button that saves the document on this computer
+msgid "Save Locally..."
+msgstr ""
+
+#. Help menu
+#, fuzzy
+#| msgctxt "snW-S8-Cw5.title"
+#| msgid "Show Toolbar"
+msgid "Show Tour"
+msgstr "Vis værktøjslinje"
+
+#. Title of the window for a sign-in at another site; %@ is the site's host name
+#, objc-format
+msgid "Sign in - %@"
+msgstr ""
+
+#. Shown over a cloud account window while it waits for a login; %@ is the server's host name
+#, objc-format
+msgid "Signing in to %@..."
+msgstr ""
+
 #. Error when the template of a new document is missing from the app
 msgid "Template not found."
 msgstr "Skabelonen blev ikke fundet."
 
-#. Stands in for the address of a cloud account that has none, in the alert that the account was not opened
+#. Used when the account's address cannot be read, in an alert of the account window
 msgid "The account address"
 msgstr "Kontoadressen"
+
+#. Alert when the editor closed before its changes reached the server
+msgid ""
+"The document closed before your latest changes could reach the server. They "
+"are still here. Save them on this computer, then upload the file to the "
+"server."
+msgstr ""
+
+#. Alert when a cloud account window does not open a document; %@ is the account's address
+#, objc-format
+msgid "The document from %@ was not opened."
+msgstr ""
+
+#. Alert when CODA's editor in a cloud account window asks for a new window; %@ is the account's address
+#, objc-format
+msgid ""
+"The editor asked to open a window, which a document from %@ cannot open yet."
+msgstr ""
+
+#. Reason in the alert that a document was not opened in a cloud account window
+msgid "The editor frame loaded a page from another site."
+msgstr ""
+
+#. Reason in the alert that a document was not opened in a cloud account window
+msgid "The editor frame went to another site before CODA's editor could start."
+msgstr ""
+
+#. Reason in the alert that a document was not opened in a cloud account window
+msgid ""
+"The editor frame went to another site before the server's editor could start."
+msgstr ""
 
 #. Stands in for the name of a server that has no host name, in the notices that say why the server's own editor is shown
 msgid "The server"
 msgstr "Serveren"
+
+#. Alert when the user cancels a sign-in before the cloud account opens; %@ is the account's address
+#, objc-format
+msgid "The sign-in to %@ was cancelled, so the account was not opened."
+msgstr ""
+
+#. Alert when the user closes a sign-in window after the cloud account opened; %@ is the account's address
+#, objc-format
+msgid "The sign-in to %@ was cancelled."
+msgstr ""
 
 #. Folder access panel for the files a document links to
 #, objc-format
@@ -320,9 +475,23 @@ msgstr "Uventet dokumentklasse"
 msgid "Untitled"
 msgstr "Unavngivet"
 
+#. Help menu
+msgid "User Manual"
+msgstr ""
+
+#. Field in the dialog that asks for a login
+msgid "User name"
+msgstr ""
+
 #. About panel
 msgid "View source revision"
 msgstr "Vis kilderevision"
+
+#. Title of the alert when a cloud account window refuses a new window
+#, fuzzy
+#| msgid "Account not opened"
+msgid "Window not opened"
+msgstr "Kontoen blev ikke åbnet"
 
 #. Name offered in the save panel for a file an extension made, when it has no name
 msgid "file"
