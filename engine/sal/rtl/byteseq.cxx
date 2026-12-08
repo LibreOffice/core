@@ -93,6 +93,13 @@ void rtl_byte_sequence_realloc(
     if (nElements == nSize)
         return;
 
+    if (nSize < 0)
+    {
+        rtl_byte_sequence_release(pSequence);
+        *ppSequence = nullptr;
+        return;
+    }
+
     if (pSequence->nRefCount > 1) // split
     {
         sal_Sequence *pNew = static_cast<sal_Sequence *>(malloc( SAL_SEQUENCE_HEADER_SIZE + nSize ));
@@ -155,6 +162,9 @@ void rtl_byte_sequence_construct( sal_Sequence **ppSequence , sal_Int32 nLength 
         *ppSequence = nullptr;
     }
 
+    if (nLength < 0)
+        return;
+
     if( nLength )
     {
         *ppSequence = static_cast<sal_Sequence *>(rtl_allocateZeroMemory( SAL_SEQUENCE_HEADER_SIZE + nLength ));
@@ -180,6 +190,9 @@ void rtl_byte_sequence_constructNoDefault( sal_Sequence **ppSequence , sal_Int32
         rtl_byte_sequence_release( *ppSequence );
         *ppSequence = nullptr;
     }
+
+    if (nLength < 0)
+        return;
 
     *ppSequence = static_cast<sal_Sequence *>(malloc( SAL_SEQUENCE_HEADER_SIZE + nLength ));
 

@@ -669,6 +669,11 @@ bool uno_type_sequence_construct(
     uno_AcquireFunc acquire ) noexcept
 {
     assert( len >= 0 );
+    if (len < 0)
+    {
+        *ppSequence = nullptr;
+        return false;
+    }
     bool ret;
     if (len)
     {
@@ -754,6 +759,8 @@ bool uno_type_sequence_realloc(
 {
     assert(ppSequence && "### null ptr!");
     assert(nSize >= 0 && "### new size must be at least 0!");
+    if (nSize < 0)
+        return false;
 
     bool ret = true;
     if (nSize != (*ppSequence)->nElements)
@@ -775,6 +782,8 @@ bool uno_sequence_realloc(
 {
     assert(ppSequence && "### null ptr!");
     OSL_ENSURE( nSize >= 0, "### new size must be at least 0!" );
+    if (nSize < 0)
+        return false;
 
     bool ret = true;
     if (nSize != (*ppSequence)->nElements)
