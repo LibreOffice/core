@@ -24,8 +24,9 @@ writes
       where there is a PDB, otherwise the unwind data and exports), for the
       crash report server (scripts/upload-symbols.py);
   symbols/symstore/: a Microsoft symbol store of the binaries and their PDBs,
-      for WinDbg and Visual Studio, when --symstore is given. Add it to a
-      served store by copying it over (leave out 000Admin).
+      for WinDbg and Visual Studio, when --symstore is given. It is meant to
+      be merged into a served store such as https://symbols.collaboraoffice.com/
+      without 000Admin and the refs.ptr files, which describe this store only.
 
 dump_syms is Mozilla's (https://github.com/mozilla/dump_syms); symstore.exe
 comes with the Debugging Tools of the Windows SDK.
