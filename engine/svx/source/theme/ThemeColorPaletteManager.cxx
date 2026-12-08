@@ -109,8 +109,8 @@ void ThemeColorPaletteManager::generateJSON(tools::JsonWriter& aTree)
             auto const& rColorData = aThemePaletteCollection.maColors[nIndex];
             auto const& rEffectData = rColorData.maEffects[nEffect];
 
-            aTree.put("Value", rEffectData.maColor.AsRGBHexString().toUtf8());
-            aTree.put("Name", rEffectData.maColorName.toUtf8());
+            aTree.put("Value", rEffectData.maColor.AsRGBHexString());
+            aTree.put("Name", rEffectData.maColorName);
             aTree.put("Percentage", rEffectData.getPercentage());
 
             model::ComplexColor aComplexColor;

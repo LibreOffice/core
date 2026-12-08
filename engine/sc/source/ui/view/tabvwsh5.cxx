@@ -449,7 +449,7 @@ void ScTabViewShell::ShowRefErrorInfoBar(const ScAddress& rFormulaCell)
         aJson.put("commandName", "CalcRefError");
         {
             const auto aState = aJson.startNode("state");
-            aJson.put("cellAddress", aCellStr.toUtf8());
+            aJson.put("cellAddress", aCellStr);
         }
         viewCallback(COKitCallbackType::STATE_CHANGED, aJson.finishAndGetAsOString());
     }

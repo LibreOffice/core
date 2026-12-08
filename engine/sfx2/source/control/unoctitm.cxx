@@ -1189,7 +1189,7 @@ OString StrSeqPayload(sal_uInt16, SfxViewFrame*, const css::frame::FeatureStateE
         {
             tools::JsonWriter aTree;
             for (const auto& s : aSeq)
-                aTree.put(s.toUtf8(), "true");
+                aTree.put(s, u"true");
             json = aTree.finishAndGetAsOString();
         }
     }

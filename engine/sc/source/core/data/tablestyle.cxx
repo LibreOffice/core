@@ -863,8 +863,8 @@ void ScTableStyles::generateJSON(tools::JsonWriter& rWriter) const
     for (auto const & [ rName, pStyle ] : maTableStyles)
     {
         auto aStyleStruct = rWriter.startStruct();
-        rWriter.put("Name", pStyle->GetName().toUtf8());
-        rWriter.put("UIName", pStyle->GetUIName().toUtf8());
+        rWriter.put("Name", pStyle->GetName());
+        rWriter.put("UIName", pStyle->GetUIName());
 
         auto aElementsArray = rWriter.startArray("Elements");
         for (auto const & [ eElement, pPattern ] : pStyle->GetSetPatterns())
@@ -875,7 +875,7 @@ void ScTableStyles::generateJSON(tools::JsonWriter& rWriter) const
 
             auto aElementStruct = rWriter.startStruct();
             rWriter.put("Type", tableStyleElementName(eElement));
-            rWriter.put("FillColor", pBrush->GetColor().AsRGBHexString().toUtf8());
+            rWriter.put("FillColor", pBrush->GetColor().AsRGBHexString());
         }
     }
 }

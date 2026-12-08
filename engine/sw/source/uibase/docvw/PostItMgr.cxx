@@ -187,7 +187,7 @@ namespace {
 
             aAnnotation.put("id", pField->GetPostItId());
             aAnnotation.put("parentId", pField->GetParentPostItId());
-            aAnnotation.put("author", pField->GetPar1().toUtf8().getStr());
+            aAnnotation.put("author", pField->GetPar1());
             // Note, for just plain text we could use "text" populated by pField->GetPar2()
             aAnnotation.put("html", pWin->GetSimpleHtml());
             aAnnotation.put("resolved", pField->GetResolved() ? "true" : "false");
@@ -231,7 +231,7 @@ namespace {
                             ++nOccurrence;
                             nFound = sParaText.indexOf(sMatch, nFound + 1);
                         }
-                        aAnnotation.put("searchText", sMatch.toUtf8().getStr());
+                        aAnnotation.put("searchText", sMatch);
                         aAnnotation.put("searchOccurrence", nOccurrence);
                     }
                 }

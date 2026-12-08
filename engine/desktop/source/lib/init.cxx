@@ -4260,7 +4260,7 @@ public:
         {
             auto resultNode = aJson.startNode("result");
             aJson.put("type", "string");
-            aJson.put("value", aStoreError.toUtf8());
+            aJson.put("value", aStoreError);
         }
         else
             unoAnyToJson(aJson, "result", rEvent.Result);

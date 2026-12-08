@@ -123,10 +123,10 @@ void KitInteractionHandler::postError(css::task::InteractionClassification class
     // create the JSON representation
     tools::JsonWriter aJson;
     aJson.put("classification", classification);
-    aJson.put("cmd", m_command.getStr());
+    aJson.put("cmd", m_command);
     aJson.put("kind", kind);
     aJson.put("code", static_cast<sal_uInt32>(code));
-    aJson.put("message", message.toUtf8());
+    aJson.put("message", message);
 
     // Always finish the JsonWriter, even when there is no callback to deliver
     // the error to (e.g. an error during load before any callback was

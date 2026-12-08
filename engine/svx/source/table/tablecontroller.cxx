@@ -607,7 +607,7 @@ void SvxTableController::GetState( SfxItemSet& rSet )
 
                             auto aStyleStruct = aJson.startStruct();
                             aJson.put( "Name", rName );
-                            aJson.put( "Image", OStringToOUString( aDataUri, RTL_TEXTENCODING_UTF8 ) );
+                            aJson.put( "Image", aDataUri );
                         }
                     }
                     OString aStr = aJson.finishAndGetAsOString();

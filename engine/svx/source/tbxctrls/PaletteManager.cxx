@@ -593,7 +593,7 @@ void PaletteManager::generateJSON(tools::JsonWriter& aTree, const std::set<Color
         {
             auto aColorTree = aTree.startStruct();
             OUString sName = aNamePrefix + OUString::number(nStartIndex++);
-            aTree.put("Value", aColorIt->AsRGBHexString().toUtf8());
+            aTree.put("Value", aColorIt->AsRGBHexString());
             aTree.put("Name", sName);
 
             aColorIt++;
@@ -674,7 +674,7 @@ void PaletteManager::generatePalettesJSON(tools::JsonWriter& aTree)
             for (size_t i = nRowStart; i < nRowEnd; ++i)
             {
                 auto aColorTree = aTree.startStruct();
-                aTree.put("Value", rColors[i].m_aColor.AsRGBHexString().toUtf8());
+                aTree.put("Value", rColors[i].m_aColor.AsRGBHexString());
                 aTree.put("Name", rColors[i].m_aName);
             }
         }

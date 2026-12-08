@@ -382,12 +382,12 @@ void lcl_SendKitRedlineNotification(RedlineNotification nType, SwRangeRedline* p
                             (nType == RedlineNotification::Remove ? "Remove" :
                              (nType == RedlineNotification::Modify ? "Modify" : "???"))));
     aRedline.put("index", pRedline->GetId());
-    aRedline.put("author", pRedline->GetAuthorString(1).toUtf8().getStr());
-    aRedline.put("type", SwRedlineTypeToOUString(pRedline->GetRedlineData().GetType()).toUtf8().getStr());
-    aRedline.put("comment", pRedline->GetRedlineData().GetComment().toUtf8().getStr());
-    aRedline.put("description", pRedline->GetDescr().toUtf8().getStr());
+    aRedline.put("author", pRedline->GetAuthorString(1));
+    aRedline.put("type", SwRedlineTypeToOUString(pRedline->GetRedlineData().GetType()));
+    aRedline.put("comment", pRedline->GetRedlineData().GetComment());
+    aRedline.put("description", pRedline->GetDescr());
     OUString sDateTime = utl::toISO8601(pRedline->GetRedlineData().GetTimeStamp().GetUNODateTime());
-    aRedline.put("dateTime", sDateTime.toUtf8().getStr());
+    aRedline.put("dateTime", sDateTime);
 
     auto [pStartPos, pEndPos] = pRedline->StartEnd(); // SwPosition*
     SwContentNode* pContentNd = pRedline->GetPointContentNode();

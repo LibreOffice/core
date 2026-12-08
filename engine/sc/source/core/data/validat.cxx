@@ -412,8 +412,8 @@ void ScValidationData::DoError(weld::Window* pParent, const OUString& rInput, co
             aJson.put("commandName", "CalcValidationStop");
             {
                 const auto aState = aJson.startNode("state");
-                aJson.put("title", aErrorTitle.toUtf8());
-                aJson.put("message", aMessage.toUtf8());
+                aJson.put("title", aErrorTitle);
+                aJson.put("message", aMessage);
             }
             pViewShell->viewCallback(COKitCallbackType::STATE_CHANGED, aJson.finishAndGetAsOString());
         }
