@@ -60,7 +60,8 @@ namespace cool {
 		ink?: Rect;
 		layers?: CalcBlockLayers;
 		/// In the part of the whole block: the blocks, as block row and column, two or more
-		/// blocks left of or above it that hold the first cell of a merged area reaching into it.
+		/// blocks away that draw into it: the first cell of a merged area reaching into it from
+		/// the left or from above, or a cell whose text overflows into it from either side.
 		reachingBlocks?: Array<[number, number]>;
 	}
 

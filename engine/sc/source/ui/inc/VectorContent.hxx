@@ -190,6 +190,15 @@ private:
         std::vector<sal_Int32> maTextStyles;
     };
 
+    /// The far blocks whose text overflows into a block from one side, and the columns read to
+    /// find them. A change in other columns does not change them.
+    struct OverflowSources
+    {
+        std::set<BlockKey> maBlocks;
+        SCCOL mnFirstColumn = 0;
+        SCCOL mnLastColumn = 0;
+    };
+
     struct BlockState
     {
         /// The newest version of the parts of the block, its objects included.
@@ -228,6 +237,10 @@ private:
         /// The version and hash of the other layers of each block row, from the first on. A row
         /// that draws nothing has a hash of 0.
         std::vector<EntryState> maRows;
+        /// The far blocks whose text overflows into the block from the left and from the right,
+        /// found again after a change in the columns they were found from.
+        std::optional<OverflowSources> moFromLeft;
+        std::optional<OverflowSources> moFromRight;
     };
 
     /// A block as it was just written, in the parts of BlockState. The parts carry no version.
@@ -411,6 +424,12 @@ private:
      */
     static std::set<BlockKey> reachingBlocks(const ScDocument& rDocument, SCTAB nTab,
                                              const BlockKey& rKey);
+    /** The blocks two or more blocks left of the given block, or right of it, that hold a cell
+        whose text may overflow into it over empty cells. The block of the cell draws the whole
+        text, so a client asks for these too, as for a merged area.
+     */
+    static OverflowSources overflowSources(ScDocument& rDocument, SCTAB nTab,
+                                           const BlockKey& rKey, bool bFromRight);
     /// Whether a push since nSince writes the entry of the block.
     static bool isPushed(const BlockState& rBlock, sal_uInt64 nSince);
     /// The version after which a push since nSince writes the parts of the block.
@@ -431,9 +450,10 @@ private:
     /// Drop the JSON of the blocks used longest ago, of any sheet, beyond the budget.
     void dropOldContent();
     static sal_uInt64 contentHash(std::string_view rContent);
-    /// Write the borders of the block and the rows in nRows.
+    /// Write the borders of the block, which name the far blocks drawing into it, and the rows
+    /// in nRows.
     BlockContent writeBlockContent(const SheetState& rState, const BlockKey& rKey,
-                                   sal_uInt64 nRows);
+                                   sal_uInt64 nRows, const std::set<BlockKey>& rReachingBlocks);
     void resolveObjects(SheetState& rState);
     /// Write the object from its anchor cell, and record the cells it paints over in rCells and
     /// the box it paints from the start of that cell in rPaintedPlace.

@@ -26,6 +26,9 @@
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/linguistic2/XHyphenator.hpp>
 
+#include <comphelper/string.hxx>
+#include <rtl/ustrbuf.hxx>
+
 #include <attrib.hxx>
 #include <cellmergeoption.hxx>
 #include <columnspanset.hxx>
@@ -1448,6 +1451,201 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorFarMergedAreaNamesItsBlock)
     CPPUNIT_ASSERT_EQUAL(aFirstBlock, reachingBlocksOf(aResponse, 0, 3));
     CPPUNIT_ASSERT(reachingBlocksOf(aResponse, 1, 0).empty());
     CPPUNIT_ASSERT_EQUAL(aFirstBlock, reachingBlocksOf(aResponse, 2, 0));
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorFarOverflowNamesItsBlock)
+{
+    // Text that overflows over empty cells into a block from two or more blocks left of it is
+    // drawn by the block of its cell, so the block it reaches names that block. Text that cannot
+    // reach that far, by its length, its wrapping or a cell in its way, names nothing, and neither
+    // does text from the next block.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    ScDocument& rDocument = pDocShell->GetDocument();
+    const SCROW nBlockRows = sc::VectorContent::constBlockRows;
+    OUStringBuffer aLongText(u"Long ");
+    comphelper::string::padToLength(aLongText, 400, 'x');
+    const OUString aLong = aLongText.makeStringAndClear();
+    setCellString(*pDocShell, 0, 0, aLong);
+    // The next block on the left is held by a client anyway.
+    setCellString(*pDocShell, 16, 1, aLong);
+    setCellString(*pDocShell, 0, nBlockRows, u"Totals"_ustr);
+    setCellString(*pDocShell, 0, 2 * nBlockRows, aLong);
+    rDocument.ApplyAttr(0, 2 * nBlockRows, 0, ScLineBreakCell(true));
+    setCellString(*pDocShell, 0, 3 * nBlockRows, aLong);
+    setCellString(*pDocShell, 20, 3 * nBlockRows, u"In the way"_ustr);
+    // Centered text overflows to the right as well.
+    setCellString(*pDocShell, 0, 4 * nBlockRows, aLong);
+    rDocument.ApplyAttr(0, 4 * nBlockRows, 0,
+                        SvxHorJustifyItem(SvxCellHorJustify::Center, ATTR_HOR_JUSTIFY));
+    // The text of a hidden column is not drawn.
+    setCellString(*pDocShell, 1, 5 * nBlockRows, aLong);
+    rDocument.SetColHidden(1, 1, 0, true);
+    pDocShell->PostPaintGridAll();
+    Scheduler::ProcessEventsToIdle();
+
+    const boost::property_tree::ptree aResponse = requestVectorPrimitives(
+        pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:1,0:2,1:2,2:2,3:2,4:2,5:2");
+    CPPUNIT_ASSERT(reachingBlocksOf(aResponse, 0, 1).empty());
+    const std::set<std::string> aFirstBlock{ "0:0" };
+    CPPUNIT_ASSERT_EQUAL(aFirstBlock, reachingBlocksOf(aResponse, 0, 2));
+    CPPUNIT_ASSERT(reachingBlocksOf(aResponse, 1, 2).empty());
+    CPPUNIT_ASSERT(reachingBlocksOf(aResponse, 2, 2).empty());
+    CPPUNIT_ASSERT(reachingBlocksOf(aResponse, 3, 2).empty());
+    CPPUNIT_ASSERT_EQUAL(std::set<std::string>{ "4:0" }, reachingBlocksOf(aResponse, 4, 2));
+    CPPUNIT_ASSERT(reachingBlocksOf(aResponse, 5, 2).empty());
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorFarOverflowFromTheRightNamesItsBlock)
+{
+    // Text aligned to the right, centered, or right to left by its first letter overflows to the
+    // left, so a block two or more blocks left of its cell names the block of the cell. Text
+    // aligned to the left, or too short, names nothing.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    ScDocument& rDocument = pDocShell->GetDocument();
+    const SCROW nBlockRows = sc::VectorContent::constBlockRows;
+    const SCCOL nColumn = 6 * sc::VectorContent::constBlockColumns + 7;
+    OUStringBuffer aLongText(u"Long ");
+    comphelper::string::padToLength(aLongText, 400, 'x');
+    const OUString aLong = aLongText.makeStringAndClear();
+    OUStringBuffer aRightToLeftText(u"\u05D0\u05D1 ");
+    comphelper::string::padToLength(aRightToLeftText, 400, u'\u05D2');
+    setCellString(*pDocShell, nColumn, 0, aLong);
+    rDocument.ApplyAttr(nColumn, 0, 0,
+                        SvxHorJustifyItem(SvxCellHorJustify::Right, ATTR_HOR_JUSTIFY));
+    setCellString(*pDocShell, nColumn, nBlockRows, aLong);
+    rDocument.ApplyAttr(nColumn, nBlockRows, 0,
+                        SvxHorJustifyItem(SvxCellHorJustify::Center, ATTR_HOR_JUSTIFY));
+    setCellString(*pDocShell, nColumn, 2 * nBlockRows, aLong);
+    setCellString(*pDocShell, nColumn, 3 * nBlockRows, u"Totals"_ustr);
+    rDocument.ApplyAttr(nColumn, 3 * nBlockRows, 0,
+                        SvxHorJustifyItem(SvxCellHorJustify::Right, ATTR_HOR_JUSTIFY));
+    setCellString(*pDocShell, nColumn, 4 * nBlockRows, aRightToLeftText.makeStringAndClear());
+    // Text that falls just short of the block by its length reaches it by its indent, which
+    // ScOutputData keeps from the right edge as well.
+    const ScPatternAttr* pPattern = rDocument.GetPattern(nColumn, 5 * nBlockRows, 0);
+    const tools::Long nFontHeight
+        = std::max({ pPattern->GetItem(ATTR_FONT_HEIGHT).GetHeight(),
+                     pPattern->GetItem(ATTR_CJK_FONT_HEIGHT).GetHeight(),
+                     pPattern->GetItem(ATTR_CTL_FONT_HEIGHT).GetHeight() });
+    const tools::Long nDistance
+        = rDocument.GetColWidth(SCCOL(3 * sc::VectorContent::constBlockColumns), nColumn, SCTAB(0));
+    OUStringBuffer aIndentedText;
+    comphelper::string::padToLength(aIndentedText, sal_Int32(nDistance / nFontHeight), 'x');
+    setCellString(*pDocShell, nColumn, 5 * nBlockRows, aIndentedText.makeStringAndClear());
+    rDocument.ApplyAttr(nColumn, 5 * nBlockRows, 0,
+                        SvxHorJustifyItem(SvxCellHorJustify::Right, ATTR_HOR_JUSTIFY));
+    rDocument.ApplyAttr(nColumn, 5 * nBlockRows, 0, ScIndentItem(sal_uInt16(2 * nFontHeight)));
+    pDocShell->PostPaintGridAll();
+    Scheduler::ProcessEventsToIdle();
+
+    const boost::property_tree::ptree aResponse = requestVectorPrimitives(
+        pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:2,1:2,2:2,3:2,4:2,5:2,0:5");
+    CPPUNIT_ASSERT_EQUAL(std::set<std::string>{ "0:6" }, reachingBlocksOf(aResponse, 0, 2));
+    CPPUNIT_ASSERT_EQUAL(std::set<std::string>{ "1:6" }, reachingBlocksOf(aResponse, 1, 2));
+    CPPUNIT_ASSERT(reachingBlocksOf(aResponse, 2, 2).empty());
+    CPPUNIT_ASSERT(reachingBlocksOf(aResponse, 3, 2).empty());
+    CPPUNIT_ASSERT_EQUAL(std::set<std::string>{ "4:6" }, reachingBlocksOf(aResponse, 4, 2));
+    CPPUNIT_ASSERT_EQUAL(std::set<std::string>{ "5:6" }, reachingBlocksOf(aResponse, 5, 2));
+    // The next block on the right is held by a client anyway.
+    CPPUNIT_ASSERT(reachingBlocksOf(aResponse, 0, 5).empty());
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorFarOverflowFollowsChanges)
+{
+    // The far blocks found for a block are kept while the changes are elsewhere, and found again
+    // after a change in the columns between the block and the text, of the text itself, of the
+    // column widths or hidden columns, or after columns are inserted.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    ScDocument& rDocument = pDocShell->GetDocument();
+    const SCCOL nBlockColumns = sc::VectorContent::constBlockColumns;
+    OUStringBuffer aLongText(u"Long ");
+    comphelper::string::padToLength(aLongText, 400, 'x');
+    setCellString(*pDocShell, 0, 0, aLongText.makeStringAndClear());
+    // A cell in other rows makes the sheet hold the columns up to it.
+    setCellString(*pDocShell, 4 * nBlockColumns + 6, 100, u"Elsewhere"_ustr);
+    auto reaching = [pModelObj]()
+    {
+        return reachingBlocksOf(
+            requestVectorPrimitives(pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:2"), 0,
+            2);
+    };
+    const std::set<std::string> aFirstBlock{ "0:0" };
+    CPPUNIT_ASSERT_EQUAL(aFirstBlock, reaching());
+
+    // Typing in the block changes nothing.
+    setCellString(*pDocShell, 2 * nBlockColumns + 5, 0, u"Typed"_ustr);
+    CPPUNIT_ASSERT_EQUAL(aFirstBlock, reaching());
+
+    // Right to left text, typed into a column that the sheet did not hold yet, reaches the block
+    // from the right. A cell aligned to the right would repaint the whole row.
+    const SCCOL nRightColumn = 5 * nBlockColumns;
+    OUStringBuffer aRightText(u"\u05D0\u05D1 ");
+    comphelper::string::padToLength(aRightText, 400, u'\u05D2');
+    setCellString(*pDocShell, nRightColumn, 0, aRightText.makeStringAndClear());
+    CPPUNIT_ASSERT_EQUAL((std::set<std::string>{ "0:0", "0:5" }), reaching());
+    clearCell(*pDocShell, nRightColumn, 0);
+    CPPUNIT_ASSERT_EQUAL(aFirstBlock, reaching());
+
+    // A cell in the way stops the text.
+    setCellString(*pDocShell, nBlockColumns + 3, 0, u"In the way"_ustr);
+    CPPUNIT_ASSERT(reaching().empty());
+    clearCell(*pDocShell, nBlockColumns + 3, 0);
+    CPPUNIT_ASSERT_EQUAL(aFirstBlock, reaching());
+
+    // Wrapped text stays in its cell. The paint is of the cell alone.
+    auto setWrap = [pDocShell, &rDocument](bool bWrap)
+    {
+        rDocument.ApplyAttr(0, 0, 0, ScLineBreakCell(bWrap));
+        pDocShell->PostPaint(ScRange(0, 0, 0), PaintPartFlags::Grid);
+        Scheduler::ProcessEventsToIdle();
+    };
+    setWrap(true);
+    CPPUNIT_ASSERT(reaching().empty());
+    setWrap(false);
+    CPPUNIT_ASSERT_EQUAL(aFirstBlock, reaching());
+
+    // Wide columns are further than the text reaches.
+    std::vector<sc::ColRowSpan> aSpans{ sc::ColRowSpan(1, 2 * nBlockColumns - 1) };
+    pDocShell->GetDocFunc().SetWidthOrHeight(true, aSpans, 0, SC_SIZE_DIRECT, 10000, false, true);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(reaching().empty());
+    // Dragging a column header resizes all the marked columns, and a width of zero hides them.
+    // Hidden columns take no room.
+    ScTabViewShell* pView = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
+    CPPUNIT_ASSERT(pView);
+    pView->GetViewData().GetMarkData().SetMarkArea(
+        ScRange(1, 0, 0, 2 * nBlockColumns - 1, rDocument.MaxRow(), 0));
+    auto dragWidth = [this](sal_uInt16 nWidthMm100)
+    {
+        dispatchCommand(mxComponent, u".uno:ColumnWidth"_ustr,
+                        comphelper::InitPropertySequence(
+                            { { "ColumnWidth", cpo::uno::Any(nWidthMm100) },
+                              { "Column", cpo::uno::Any(sal_Int16(2)) } }));
+        Scheduler::ProcessEventsToIdle();
+    };
+    dragWidth(0);
+    CPPUNIT_ASSERT(rDocument.ColHidden(1, 0));
+    CPPUNIT_ASSERT_EQUAL(aFirstBlock, reaching());
+    dragWidth(20000);
+    CPPUNIT_ASSERT(!rDocument.ColHidden(1, 0));
+    CPPUNIT_ASSERT(reaching().empty());
+    pView->GetViewData().GetMarkData().ResetMark();
+    pDocShell->GetDocFunc().SetWidthOrHeight(true, aSpans, 0, SC_SIZE_DIRECT, 1000, false, true);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(aFirstBlock, reaching());
+
+    // The text moves into the next block.
+    CPPUNIT_ASSERT(pDocShell->GetDocFunc().InsertCells(
+        ScRange(0, 0, 0, nBlockColumns - 1, rDocument.MaxRow(), 0), nullptr, INS_INSCOLS_BEFORE,
+        false, true));
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(reaching().empty());
 }
 
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorMergedHiddenFirstCellLayers)

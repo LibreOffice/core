@@ -426,8 +426,9 @@ namespace cool {
 					}
 				}
 
-				// A block further away that draws a merged area into the view is held and drawn
-				// too. The block of the first cell of an area draws all of it.
+				// A block further away that draws a merged area or overflowing text into the view
+				// is held and drawn too. The block of the first cell of an area draws all of it,
+				// and the block of a cell all of its text.
 				if (sheet && reachedBlocks)
 					for (const [blockRow, blockColumn] of cool.calcReachingBlocks(
 						reachedBlocks,

@@ -15,11 +15,13 @@
 #include <CellMarkPrimitive2D.hxx>
 #include <CellPositionJsonProcessor.hxx>
 #include <CellPrimitiveBuilder.hxx>
+#include <CellTextAlignment.hxx>
 #include <CellTextPrimitive2D.hxx>
 #include <GridCoverPrimitive2D.hxx>
 #include <SparklinePrimitive2D.hxx>
 #include <sc_primitivetypes2d.hxx>
 
+#include <attrib.hxx>
 #include <brdcst.hxx>
 #include <bulkdatahint.hxx>
 #include <cellvalue.hxx>
@@ -30,6 +32,7 @@
 #include <drwlayer.hxx>
 #include <global.hxx>
 #include <hints.hxx>
+#include <patattr.hxx>
 #include <scmod.hxx>
 #include <tabvwsh.hxx>
 #include <uiitems.hxx>
@@ -55,6 +58,8 @@
 #include <editeng/StripPortionsHelper.hxx>
 #include <editeng/editeng.hxx>
 #include <editeng/editview.hxx>
+#include <editeng/fhgtitem.hxx>
+#include <editeng/justifyitem.hxx>
 #include <i18nlangtag/languagetag.hxx>
 #include <o3tl/safeint.hxx>
 #include <o3tl/string_view.hxx>
@@ -1505,7 +1510,20 @@ void VectorContent::resolveBlock(SheetState& rState, const BlockKey& rKey, sal_u
     }
     rBlock.mnDirtyRows &= ~nBuiltRows;
     rBlock.mbDirty = rBlock.mnDirtyRows != 0;
-    BlockContent aContent = writeBlockContent(rState, rKey, nBuiltRows);
+
+    // Finding overflowing text walks the row of the block across empty columns, so the far
+    // blocks found are kept until a change in the columns walked. A change in the block itself is
+    // the common one, and keeps them.
+    ScDocument& rDocument = mrDocShell.GetDocument();
+    if (!rBlock.moFromLeft)
+        rBlock.moFromLeft = overflowSources(rDocument, rState.mnTab, rKey, false);
+    if (!rBlock.moFromRight)
+        rBlock.moFromRight = overflowSources(rDocument, rState.mnTab, rKey, true);
+    std::set<BlockKey> aReachingBlocks = reachingBlocks(rDocument, rState.mnTab, rKey);
+    aReachingBlocks.insert(rBlock.moFromLeft->maBlocks.begin(), rBlock.moFromLeft->maBlocks.end());
+    aReachingBlocks.insert(rBlock.moFromRight->maBlocks.begin(),
+                           rBlock.moFromRight->maBlocks.end());
+    BlockContent aContent = writeBlockContent(rState, rKey, nBuiltRows, aReachingBlocks);
 
     // The held content tells whether a part changed, or its hash where the content was dropped.
     // Part 0 is the borders, and part n + 1 row n.
@@ -1564,7 +1582,7 @@ void VectorContent::resolveBlock(SheetState& rState, const BlockKey& rKey, sal_u
 
 VectorContent::BlockContent
 VectorContent::writeBlockContent(const SheetState& rState, const BlockKey& rKey,
-                                 sal_uInt64 nRows)
+                                 sal_uInt64 nRows, const std::set<BlockKey>& rReachingBlocks)
 {
     ScDocument& rDocument = mrDocShell.GetDocument();
     const SCTAB nTab = rState.mnTab;
@@ -1616,7 +1634,7 @@ VectorContent::writeBlockContent(const SheetState& rState, const BlockKey& rKey,
     // The whole block part names the far blocks that draw into the block, because it is built
     // for every row of the block at each write.
     writeLayers(aRows.maRange, nTab, nStartColumn, nStartRow, aContent.maBorders.maContent,
-                aContent.maBorders.maTextStyles, reachingBlocks(rDocument, nTab, rKey));
+                aContent.maBorders.maTextStyles, rReachingBlocks);
     aContent.maBorders.mnHash = contentHash(aContent.maBorders.maContent);
     aContent.maRows.resize(aRows.maRows.size());
     for (size_t nIndex = 0; nIndex < aContent.maRows.size(); ++nIndex)
@@ -1698,6 +1716,164 @@ std::set<VectorContent::BlockKey> VectorContent::reachingBlocks(const ScDocument
         }
     }
     return aBlocks;
+}
+
+VectorContent::OverflowSources VectorContent::overflowSources(ScDocument& rDocument, SCTAB nTab,
+                                                              const BlockKey& rKey,
+                                                              bool bFromRight)
+{
+    const SCROW nStartRow = rKey.first * constBlockRows;
+    const SCCOL nStartColumn = rKey.second * constBlockColumns;
+    const SCROW nEndRow = std::min<SCROW>(nStartRow + constBlockRows - 1, rDocument.MaxRow());
+    const SCCOL nEndColumn
+        = std::min<SCCOL>(nStartColumn + constBlockColumns - 1, rDocument.MaxCol());
+    // Columns past the allocated ones hold neither text nor merged cells. A text typed there
+    // later is still in the columns read, which run to the end of the sheet.
+    const SCCOL nLastAllocated = rDocument.GetAllocatedColumnsCount(nTab) - 1;
+    OverflowSources aSources;
+    if (!bFromRight && rKey.second < 2)
+    {
+        // No block is far to the left, whatever the cells hold.
+        aSources.mnFirstColumn = 0;
+        aSources.mnLastColumn = -1;
+        return aSources;
+    }
+    if (bFromRight && blockOf(nLastAllocated, 0).second < rKey.second + 2)
+    {
+        aSources.mnFirstColumn = nEndColumn + 1;
+        aSources.mnLastColumn = rDocument.MaxCol();
+        return aSources;
+    }
+
+    // Whether the cell lets text overflow through it.
+    auto isPassable = [&rDocument, nTab](SCCOL nColumn, SCROW nRow)
+    {
+        if (rDocument.GetCellType(ScAddress(nColumn, nRow, nTab)) != CELLTYPE_NONE)
+            return false;
+        const ScPatternAttr* pPattern = rDocument.GetPattern(nColumn, nRow, nTab);
+        return !pPattern->GetItem(ATTR_MERGE).IsMerged()
+               && !pPattern->GetItem(ATTR_MERGE_FLAG).IsOverlapped();
+    };
+    // Whether the text of the cell may overflow towards the block over nDistance twips of empty
+    // cells. Laying out the text costs too much here, so every character counts as wide as the
+    // font is high. A conditional format can change the font and the alignment, and the portions
+    // of a formatted text their font, so such a cell counts as overflowing whatever its length.
+    auto mayOverflow = [&rDocument, nTab, bFromRight](SCCOL nColumn, SCROW nRow,
+                                                      tools::Long nDistance)
+    {
+        const ScRefCellValue aCell(rDocument, ScAddress(nColumn, nRow, nTab));
+        if (!aCell.hasString())
+            return false;
+        const ScPatternAttr* pPattern = rDocument.GetPattern(nColumn, nRow, nTab);
+        if (!pPattern->GetItem(ATTR_CONDITIONAL).GetCondFormatData().empty())
+            return true;
+        const SvxCellHorJustify eJustify = pPattern->GetItem(ATTR_HOR_JUSTIFY).GetValue();
+        if (pPattern->GetItem(ATTR_LINEBREAK).GetValue()
+            || pPattern->GetItem(ATTR_SHRINKTOFIT).GetValue()
+            || pPattern->GetItem(ATTR_STACKED).GetValue() || eJustify == SvxCellHorJustify::Block
+            || eJustify == SvxCellHorJustify::Repeat)
+            return false;
+        const OUString aText = aCell.getString(rDocument);
+        const SvxCellHorJustify eSide
+            = sc::getAlignmentFromContext(eJustify, false, false, aText, *pPattern, nullptr,
+                                          rDocument, nTab, false);
+        if (eSide == (bFromRight ? SvxCellHorJustify::Left : SvxCellHorJustify::Right))
+            return false;
+        if (aCell.getType() == CELLTYPE_EDIT)
+            return true;
+        const tools::Long nFontHeight
+            = std::max({ pPattern->GetItem(ATTR_FONT_HEIGHT).GetHeight(),
+                         pPattern->GetItem(ATTR_CJK_FONT_HEIGHT).GetHeight(),
+                         pPattern->GetItem(ATTR_CTL_FONT_HEIGHT).GetHeight() });
+        // ScOutputData adds the indent on the right side as well as on the left.
+        const tools::Long nIndent = pPattern->GetItem(ATTR_INDENT).GetValue();
+        return nIndent + aText.getLength() * nFontHeight > nDistance;
+    };
+
+    // Text reaches the block over its first visible column from the left, and over its last one
+    // from the right.
+    SCCOL nEdge = bFromRight ? nEndColumn : nStartColumn;
+    while (nEdge >= nStartColumn && nEdge <= nEndColumn)
+    {
+        SCCOL nFirstHidden = nEdge;
+        SCCOL nLastHidden = nEdge;
+        if (!rDocument.ColHidden(nEdge, nTab, &nFirstHidden, &nLastHidden))
+            break;
+        nEdge = bFromRight ? nFirstHidden - 1 : nLastHidden + 1;
+    }
+    aSources.mnFirstColumn = bFromRight ? nStartColumn : 0;
+    aSources.mnLastColumn = bFromRight ? rDocument.MaxCol() : nEndColumn;
+    if (nEdge < nStartColumn || nEdge > nEndColumn)
+        return aSources;
+    // The cells between the edge columns do not change what reaches the block.
+    if (bFromRight)
+        aSources.mnFirstColumn = nEdge;
+    else
+        aSources.mnLastColumn = nEdge;
+
+    // The visible rows whose edge cell lets text from that side through.
+    std::vector<SCROW> aOpenRows;
+    for (SCROW nRow = nStartRow; nRow <= nEndRow;)
+    {
+        SCROW nLastRow = nRow;
+        const bool bHidden = rDocument.RowHidden(nRow, nTab, nullptr, &nLastRow);
+        nLastRow = std::min(nLastRow, nEndRow);
+        if (!bHidden)
+        {
+            const bool bAllOpen
+                = rDocument.IsEmptyData(nEdge, nRow, nEdge, nLastRow, nTab)
+                  && !rDocument.HasAttrib(nEdge, nRow, nTab, nEdge, nLastRow, nTab,
+                                          HasAttrFlags::Merged | HasAttrFlags::Overlapped);
+            for (SCROW nVisibleRow = nRow; nVisibleRow <= nLastRow; ++nVisibleRow)
+            {
+                if (bAllOpen || isPassable(nEdge, nVisibleRow))
+                    aOpenRows.push_back(nVisibleRow);
+            }
+        }
+        nRow = nLastRow + 1;
+    }
+
+    // The text comes from the first cell with content on that side, so the walk stops in a row
+    // at that cell. A whole column is looked at for the open rows at once, so an empty column
+    // costs one look-up.
+    const SCCOL nStep = bFromRight ? 1 : -1;
+    SCCOL nColumn = bFromRight ? nEdge + 1 : std::min<SCCOL>(nEdge - 1, nLastAllocated);
+    for (; nColumn >= 0 && nColumn <= nLastAllocated && !aOpenRows.empty(); nColumn += nStep)
+    {
+        const SCROW nFirst = aOpenRows.front();
+        const SCROW nLast = aOpenRows.back();
+        if (rDocument.IsEmptyData(nColumn, nFirst, nColumn, nLast, nTab)
+            && !rDocument.HasAttrib(nColumn, nFirst, nTab, nColumn, nLast, nTab,
+                                    HasAttrFlags::Merged | HasAttrFlags::Overlapped))
+            continue;
+        const sal_Int32 nBlockColumn = blockOf(nColumn, 0).second;
+        const bool bFar = bFromRight ? nBlockColumn >= rKey.second + 2
+                                     : nBlockColumn <= rKey.second - 2;
+        const tools::Long nDistance
+            = bFar ? (bFromRight ? rDocument.GetColWidth(nEdge + 1, nColumn, nTab)
+                                 : rDocument.GetColWidth(nColumn, nEdge - 1, nTab))
+                   : 0;
+        // The text of a hidden column is not drawn, but its cells still stop the text behind.
+        const bool bShown = bFar && !rDocument.ColHidden(nColumn, nTab);
+        std::vector<SCROW> aStillOpen;
+        for (const SCROW nRow : aOpenRows)
+        {
+            if (isPassable(nColumn, nRow))
+                aStillOpen.push_back(nRow);
+            else if (bShown && mayOverflow(nColumn, nRow, nDistance))
+                aSources.maBlocks.insert(blockOf(nColumn, nRow));
+        }
+        aOpenRows.swap(aStillOpen);
+    }
+    // The walk read up to the column where the last open row closed.
+    if (aOpenRows.empty())
+    {
+        if (bFromRight)
+            aSources.mnLastColumn = nColumn - nStep;
+        else
+            aSources.mnFirstColumn = nColumn - nStep;
+    }
+    return aSources;
 }
 
 void VectorContent::resolveObjects(SheetState& rState)
@@ -2272,6 +2448,12 @@ void VectorContent::markRangeDirty(const ScRange& rRange)
     aRange.PutInOrder();
     const sal_Int32 nFirstBlockRow = VectorContent::blockOf(0, aRange.aStart.Row()).first;
     const sal_Int32 nLastBlockRow = VectorContent::blockOf(0, aRange.aEnd.Row()).first;
+    auto forgetOverflow = [&aRange](std::optional<OverflowSources>& rSources)
+    {
+        if (rSources && aRange.aStart.Col() <= rSources->mnLastColumn
+            && aRange.aEnd.Col() >= rSources->mnFirstColumn)
+            rSources.reset();
+    };
 
     for (SCTAB nTab = aRange.aStart.Tab(); nTab <= aRange.aEnd.Tab(); ++nTab)
     {
@@ -2287,6 +2469,8 @@ void VectorContent::markRangeDirty(const ScRange& rRange)
                 const SCROW nEndRow = std::min(aRange.aEnd.Row(), nBlockEndRow);
                 markRowsDirty(aIterator->second,
                               rowBits(nStartRow - nBlockStartRow, nEndRow - nBlockStartRow));
+                forgetOverflow(aIterator->second.moFromLeft);
+                forgetOverflow(aIterator->second.moFromRight);
             }
         }
     }
@@ -2434,7 +2618,16 @@ void VectorContent::documentHint(const SfxHint& rHint)
             for (SCTAB nTab = rRange.aStart.Tab(); nTab <= rRange.aEnd.Tab(); ++nTab)
             {
                 if (SheetState* pState = stateOf(nTab))
+                {
                     pState->maShifts.push_back(aShift);
+                    // The far blocks found for a block are kept by its position, and the cells
+                    // moved.
+                    for (auto& [rKey, rBlock] : pState->maBlocks)
+                    {
+                        rBlock.moFromLeft.reset();
+                        rBlock.moFromRight.reset();
+                    }
+                }
             }
             break;
         }
@@ -2497,7 +2690,11 @@ void VectorContent::sheetListChanged()
         // objects of each held sheet are compared with the document again. A part whose content
         // did not change keeps its version, and the epoch stays, so a client keeps what it holds.
         for (auto& [rKey, rBlock] : rState.maBlocks)
+        {
             markRowsDirty(rBlock, constAllRows);
+            rBlock.moFromLeft.reset();
+            rBlock.moFromRight.reset();
+        }
         rState.mbObjectsDirty = true;
         KitHelper::notifyVectorPartChanged(&mrDocShell, rState.maPartId, constCellPositionsMode);
     }
