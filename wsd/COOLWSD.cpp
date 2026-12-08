@@ -871,14 +871,14 @@ static void cleanupChildren()
 }
 
 /// Decides how many children need spawning and spawns.
-static void rebalanceChildren(const std::string& configId, int64_t balance)
+static void rebalanceChildren(const std::string& configId, int balance)
 {
     Util::assertIsLocked(NewChildrenMutex);
 
     // Remove dead children first so the available count is accurate.
     cleanupChildren();
 
-    int64_t available = 0;
+    int available = 0;
     for (const auto& elem : NewChildren)
     {
         if (elem->getConfigId() == configId && !elem->isOrphaned())
@@ -917,7 +917,7 @@ static void rebalanceChildren(const std::string& configId, int64_t balance)
                 << (available == 1 ? "child" : "children")
                 << " (total: " << NewChildren.size() << "), forking " << balance
                 << " more. Time since last request: " << durationMs);
-        forkChildren(configId, NumUtil::narrowing<int>(balance));
+        forkChildren(configId, balance);
     }
 }
 
