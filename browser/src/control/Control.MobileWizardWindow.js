@@ -35,6 +35,7 @@ window.L.Control.MobileWizardWindow = window.L.Control.extend({
 	_isTabMode: false,
 	_currentPath: [],
 	_currentScrollPosition: 0,
+	_collapsed: false,
 
 	initialize: function (mobileWizard, id) {
 		window.L.setOptions(this, this.options);
@@ -699,6 +700,10 @@ window.L.Control.MobileWizardWindow = window.L.Control.extend({
 				this._goToPath(currentPath);
 				this._scrollToPosition(lastScrollPosition);
 			}
+
+			if (!!data.collapsed !== this._collapsed)
+				this.mobileWizard.scrollTop(0);
+			this._collapsed = !!data.collapsed;
 
 			if (isPopup) {
 				// force hide scroll indicator while its showing/hidding is not fixed
