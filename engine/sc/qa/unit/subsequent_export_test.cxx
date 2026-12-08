@@ -28,6 +28,7 @@
 #include <validat.hxx>
 
 #include <comphelper/scopeguard.hxx>
+#include <svx/svdocapt.hxx>
 #include <svx/svdpage.hxx>
 #include <tabprotection.hxx>
 #include <editeng/wghtitem.hxx>
@@ -2462,6 +2463,28 @@ CPPUNIT_TEST_FIXTURE(ScExportTest, testThreadedCommentRoundtrip)
     const ScPersonData* pPerson = pDoc->GetPersonById(pData->maRoot.maPersonId);
     CPPUNIT_ASSERT(pPerson);
     CPPUNIT_ASSERT_EQUAL(u"Mike Kaganski"_ustr, pPerson->maDisplayName);
+}
+
+CPPUNIT_TEST_FIXTURE(ScExportTest, testThreadedCommentLegacyTextFromThread)
+{
+    // The plain comment written beside a threaded comment for older readers holds the root entry
+    // and every reply of the thread, whatever the caption of the note shows.
+    createScDoc("xlsx/threadedComment.xlsx");
+    ScDocument* pDoc = getScDoc();
+    const ScAddress aPos(0, 1, 0);
+    ScPostIt* pNote = pDoc->GetNote(aPos);
+    CPPUNIT_ASSERT(pNote);
+    CPPUNIT_ASSERT(pNote->GetThreadedCommentData());
+    SdrCaptionObj* pCaption = pNote->GetOrCreateCaption(aPos);
+    CPPUNIT_ASSERT(pCaption);
+    pCaption->SetText(u"caption text"_ustr);
+
+    save(TestFilter::XLSX);
+    xmlDocUniquePtr pXmlComments = parseExport(u"xl/comments1.xml"_ustr);
+    CPPUNIT_ASSERT(pXmlComments);
+    assertXPathContent(pXmlComments, "/x:comments/x:commentList/x:comment[@ref='A2']/x:text/x:t",
+                       u"[Threaded comment]\n\nComment:\n    a comment on A2\n"
+                       "Reply:\n    A reply");
 }
 
 CPPUNIT_TEST_FIXTURE(ScExportTest, testNoteDateUtcOdsRoundtrip)

@@ -35,6 +35,7 @@
 #include <com/sun/star/chart2/XChartDocument.hpp>
 
 #include <set>
+#include <rtl/ustrbuf.hxx>
 #include <vcl/BitmapReadAccess.hxx>
 #include <svx/svdoole2.hxx>
 #include <svx/svdocapt.hxx>
@@ -2224,6 +2225,29 @@ cpo::uno::Reference<css::chart::XChartDocument> XclExpChartObj::GetChartDoc() co
         static_cast<SdrOle2Obj*>(pObj)->getXModel(), cpo::uno::UNO_QUERY);
 }
 
+namespace
+{
+/// Appends one entry of a thread: the label on its own line, then the text with every line
+/// indented by four spaces.
+void lcl_AppendThreadedCommentEntry(OUStringBuffer& rText, std::u16string_view aLabel,
+                                    const OUString& rEntryText)
+{
+    rText.append(OUString::Concat("\n") + aLabel + ":\n    "
+                 + rEntryText.replaceAll("\n", "\n    "));
+}
+
+/// The whole thread as one plain text: a header, then the root entry and each reply under its
+/// own label.
+OUString lcl_GetThreadedCommentText(const ScThreadedCommentData& rData)
+{
+    OUStringBuffer aText("[Threaded comment]\n");
+    lcl_AppendThreadedCommentEntry(aText, u"Comment", rData.maRoot.maText);
+    for (const ScThreadedCommentEntry& rReply : rData.maReplies)
+        lcl_AppendThreadedCommentEntry(aText, u"Reply", rReply.maText);
+    return aText.makeStringAndClear();
+}
+}
+
 XclExpNote::XclExpNote(const XclExpRoot& rRoot, const ScAddress& rScPos,
         const ScPostIt* pScNote, std::u16string_view rAddText)
     : XclExpRecord(EXC_ID_NOTE)
@@ -2300,17 +2324,18 @@ XclExpNote::XclExpNote(const XclExpRoot& rRoot, const ScAddress& rScPos,
                 else
                     maAuthor = XclExpString( pScNote->GetAuthor(), XclStrFlags::NONE, 54 );
 
-                if (const EditTextObject *pEditObj = pScNote->GetEditTextObject())
-                    mpNoteContents = XclExpStringHelper::CreateString(
-                        rRoot, *pEditObj, pCaption ? &pCaption->GetMergedItemSet() : nullptr );
-
                 if (const ScThreadedCommentData* pThreadedData = pScNote->GetThreadedCommentData())
                 {
+                    mpNoteContents = XclExpStringHelper::CreateString(
+                        rRoot, lcl_GetThreadedCommentText(*pThreadedData));
                     // ST_Guid allows only uppercase hex
                     maThreadedCommentGuid = pThreadedData->maRoot.maGuid.toAsciiUpperCase();
                     // Legacy comment author must be tc={guid} for Excel to link it
                     maAuthor = XclExpString(u"tc=" + maThreadedCommentGuid, XclStrFlags::NONE, 54);
                 }
+                else if (const EditTextObject *pEditObj = pScNote->GetEditTextObject())
+                    mpNoteContents = XclExpStringHelper::CreateString(
+                        rRoot, *pEditObj, pCaption ? &pCaption->GetMergedItemSet() : nullptr );
             }
 
             SetRecSize( 9 + maAuthor.GetSize() );
