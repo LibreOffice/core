@@ -4746,6 +4746,11 @@ void DocumentBroker::handleUploadToStorageFailed(const StorageBase::UploadResult
            "Expected upload failure");
     assert(_uploadRequest && "Expected to have a valid UploadRequest instance");
 
+    // A forced upload that waited for this one goes up with the retry. The attributes of this
+    // upload pass on to the retry, so they carry that force.
+    if (_uploadWaitingForced)
+        _lastStorageAttrs.setForced(true);
+
     cleanUpAfterFailedUpload();
 
     if (_docState.activity() == DocumentState::Activity::Rename)
