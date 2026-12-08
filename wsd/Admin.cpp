@@ -1148,16 +1148,23 @@ void Admin::triggerMemoryCleanup(const size_t totalMem)
                     << doc.getDocKey() << "], Idletime: [" << doc.getIdleTime() << "] using "
                     << doc.getMem() << " KB - vs. memToFree " << memToFreeKb << " KB");
             COOLWSD::closeDocument(doc.getDocKey(), "oom");
+
             memToFreeKb -= doc.getMem();
-            if (memToFreeKb <= MinMemToFreeKB)
-                break;
         }
-        else
+        else if (doc.getIdleTime() > 30 /* seconds */)
         {
             // Save unsaved documents.
             LOG_DBG("Saving document: DocKey [" << doc.getDocKey() << ']');
             COOLWSD::autoSave(doc.getDocKey());
+
+            // Account for things that are saving in the same way
+            // We don't want to allocate a lot of memory saving
+            // things either.
+            memToFreeKb -= doc.getMem();
         }
+
+        if (memToFreeKb <= MinMemToFreeKB)
+            break;
     }
     if (memToFreeKb > MinMemToFreeKB)
     {
