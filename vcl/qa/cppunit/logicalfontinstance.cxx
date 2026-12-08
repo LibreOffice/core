@@ -175,9 +175,11 @@ void VclLogicalFontInstanceTest::testfontvariations()
 
     // "Reem Kufi" is a variable font with named instances at wght 400/500/600/700;
     // selecting Bold picks the wght=700 instance, whose design coordinates
-    // GetVariations() reads via HarfBuzz.
+    // GetVariations() reads via HarfBuzz. Optical sizing must not add an opsz
+    // variation, since the font has no such axis.
     vcl::Font font(u"Reem Kufi"_ustr, Size(0, 100));
     font.SetWeight(WEIGHT_BOLD);
+    font.SetOpticalSizing(true);
     device->SetFont(font);
 
     const LogicalFontInstance* pFontInstance = device->GetFontInstance();
