@@ -226,6 +226,8 @@ window.L.Map.include({
 			if (isVisible != true && tile[1].indexOf('slideshow') < 0)
 				// skip this! we can't see it
 				continue;
+			// The wait for the answers counts from the first request of a batch.
+			if (this._previewRequestsOnFly === 0) this._timeToEmptyQueue = new Date();
 			this._previewRequestsOnFly++;
 			this.fire('beforerequestpreview', { part: tile[0] });
 			app.socket.sendMessage(tile[1]);
