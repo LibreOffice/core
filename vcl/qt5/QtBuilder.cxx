@@ -1119,6 +1119,13 @@ void QtBuilder::setLabelProperties(QLabel& rLabel, stringmap& rProps, stringmap&
             nAlign |= toLabelAlign(rValue, true);
         else if (rKey == u"yalign")
             nAlign |= toLabelAlign(rValue, false);
+        else if (rKey == u"selectable" && toBool(rValue))
+        {
+            /* allow selection and keyboard navigation */
+            rLabel.setTextInteractionFlags(rLabel.textInteractionFlags() | Qt::TextSelectableByMouse
+                                           | Qt::TextSelectableByKeyboard);
+            rLabel.setFocusPolicy(Qt::StrongFocus);
+        }
     }
 
     if (nAlign != 0)
