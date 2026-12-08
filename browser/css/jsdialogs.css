@@ -3964,6 +3964,10 @@ button.has-img img {
 	background-color: #ffffff15 !important;
 }
 
+.snackbar.jsdialog-container [id$='button'].ui-pushbutton.jsdialog:focus-visible {
+	outline-offset: -2px;
+}
+
 .snackbar.jsdialog-container #snackbar-dismiss-button .ui-pushbutton.has-img {
 	border-radius: 50% !important;
 	min-width: var(--btn-size);
