@@ -577,6 +577,29 @@ describe('Scene3D', function () {
 		);
 	});
 
+	it('a scene turned in 3D grows by the tubes of its fat lines, so they are drawn whole', function () {
+		const turnedOf = (data: any): Map<number, cool.Matrix3D> =>
+			new Map([
+				[
+					1,
+					cool.Matrix3D.fromArray(
+						data.objects.get(1).scene3D.transformation,
+					)!.turned(0.3, 0.5, 0),
+				],
+			]);
+		const thin = sceneData();
+		const fat = sceneData();
+		fat.objects.get(2).primitives3D[0].line = { color: '#000000', width: 500 };
+
+		const thinView = cool.Scene3D.viewAfter(thin as any, 1, turnedOf(thin))!;
+		const fatView = cool.Scene3D.viewAfter(fat as any, 1, turnedOf(fat))!;
+		// the placement is width, 0, 0, height, left, top
+		assert.ok(fatView.placement[0] > thinView.placement[0], 'wider');
+		assert.ok(fatView.placement[3] > thinView.placement[3], 'higher');
+		assert.ok(fatView.placement[4] < thinView.placement[4], 'further left');
+		assert.ok(fatView.placement[5] < thinView.placement[5], 'further up');
+	});
+
 	it('a 3D object turned inside a scene gives the scene the size and projection the engine gives it', function () {
 		const data = sceneData();
 		const turned = new Map<number, cool.Matrix3D>([

@@ -281,15 +281,31 @@ namespace cool {
 			)
 				return null;
 
-			// what the scene holds, in its own space before its own transformation
+			// what the scene holds, in its own space before its own transformation: the faces,
+			// and the lines with the tubes of fat lines around them, as the engine's range of a
+			// line is that of its tubes
 			const content = new Box3D();
-			for (const member of members)
+			for (const member of members) {
 				Scene3D.forEachFace(member.primitive, (face: PolyPolygon3D) => {
 					for (const polygon of face.polygons)
 						for (const point of polygon.points)
 							content.add(member.toRoot.apply(point));
 					return true;
 				});
+				const own = Scene3D.ownLines(member.primitive);
+				if (!own) continue;
+				const radius = own.radius * Scene3D.scaleOf(member.toRoot);
+				for (const line of own.lines)
+					for (const point of line.points) {
+						const at = member.toRoot.apply(point);
+						content.add(
+							new Point3D(at.x - radius, at.y - radius, at.z - radius),
+						);
+						content.add(
+							new Point3D(at.x + radius, at.y + radius, at.z + radius),
+						);
+					}
+			}
 			if (content.isEmpty()) return null;
 
 			/*
