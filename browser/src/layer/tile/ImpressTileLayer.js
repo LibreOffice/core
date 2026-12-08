@@ -36,7 +36,13 @@ window.L.ImpressTileLayer = window.L.CanvasTileLayer.extend({
 			this._putPCWOutsideFlex();
 		}
 
-		this._preview = window.L.control.partsPreview();
+		// The welcome slideshow covers the slide pane for as long as the window is open, so the
+		// pane there shows no thumbnails and asks for none.
+		const welcome = !!window.coolParams.get('welcome');
+		this._preview = window.L.control.partsPreview(null, null, {
+			fetchThumbnail: !welcome,
+			autoUpdate: !welcome,
+		});
 
 		if (window.mode.isSmallScreenDevice()) {
 			this._addButton = window.L.control.mobileSlide();

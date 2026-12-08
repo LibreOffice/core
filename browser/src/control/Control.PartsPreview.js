@@ -2807,7 +2807,9 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 
 	_updatePart: function (e) {
 		if ((e.docType === 'presentation' || e.docType === 'drawing') && e.part >= 0) {
-			this._map.getPreview(e.part, e.part, this.options.maxWidth, this.options.maxHeight, {autoUpdate: this.options.autoUpdate});
+			this._map.getPreview(e.part, e.part, this.options.maxWidth, this.options.maxHeight,
+					     {autoUpdate: this.options.autoUpdate,
+					      fetchThumbnail: this.options.fetchThumbnail});
 		}
 	},
 
@@ -3075,7 +3077,9 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 					continue;
 				const inDeck = this._scrollContainerOf(img) === deck;
 				if (this._isPreviewVisible(i, inDeck ? deckRect : sorterRect)) {
-					this._map.getPreview(i, i, this.options.maxWidth, this.options.maxHeight, {autoUpdate: this.options.autoUpdate});
+					this._map.getPreview(i, i, this.options.maxWidth, this.options.maxHeight,
+							     {autoUpdate: this.options.autoUpdate,
+							      fetchThumbnail: this.options.fetchThumbnail});
 				}
 			}
 		}, this), 0);
