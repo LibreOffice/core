@@ -156,6 +156,49 @@ describe(['tagdesktop'], 'A 3D turn on a vector slide', function() {
 		});
 	});
 
+	it('A click on the handle in the middle goes on to the next pair of axes, all round.', function() {
+		var win = this.win;
+		var scene;
+		cy.wrap(null).should(function() {
+			scene = theScene(win);
+			expect(scene, 'the scene').to.not.equal(undefined);
+		});
+		cy.then(function() {
+			var place = onCanvas(win, scene.x + scene.width / 4, scene.y + scene.height / 2);
+			cy.cGet('#document-canvas').click(place.x, place.y);
+		});
+		cy.wrap(null).should(function() {
+			expect(turnHandle(win), 'the handle').to.not.equal(undefined);
+		});
+
+		function clickTheHandle() {
+			cy.then(function() {
+				var handle = turnHandle(win);
+				var place = onCanvas(win, handle.point.x, handle.point.y);
+				cy.cGet('#document-canvas').click(place.x, place.y);
+			});
+		}
+		function pairInUse() {
+			return win.eval('Turn3DInteraction.pairInUse');
+		}
+
+		// the first pair is there from the start
+		cy.wrap(null).should(function() {
+			expect(pairInUse()).to.equal(0);
+		});
+		clickTheHandle();
+		cy.wrap(null).should(function() {
+			expect(pairInUse()).to.equal(1);
+			expect(win.eval('GraphicSelection').selectedObjectIDs, 'still selected')
+				.to.deep.equal([scene.id]);
+		});
+		clickTheHandle();
+		clickTheHandle();
+		cy.wrap(null).should(function() {
+			expect(pairInUse()).to.equal(0);
+		});
+	});
+
 	it('0 takes the turn of a selected scene away again.', function() {
 		var win = this.win;
 		var scene;

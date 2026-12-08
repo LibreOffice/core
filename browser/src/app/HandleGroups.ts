@@ -3829,8 +3829,7 @@ class MotionPathHandles extends HandlesMovedOneByOne {
 	The handle in the middle of a 3D scene, or of the 3D objects selected in an entered one, that
 	turns them in 3D. A drag anywhere else moves the scene as ever, so the turn is the exception
 	and begins here only. It shows a turn symbol, and beside it the pair of axes a drag turns
-	about where that is not the first one; Return or Space on it by keyboard goes on to the next
-	pair.
+	about; a click on it, or Return or Space on it by keyboard, goes on to the next pair.
 */
 class Turn3DHandle extends HandleGroup {
 	public readonly name: string = 'turn3d';
@@ -3879,21 +3878,20 @@ class Turn3DHandle extends HandleGroup {
 			grown,
 		);
 
-		// the pair of axes, written below and to the right where it is not the first one
-		if (Turn3DInteraction.pairInUse !== 0) {
-			const pair = Turn3DInteraction.pairs[Turn3DInteraction.pairInUse];
-			const half = (Turn3DHandle.size() * app.dpiScale) / 2 + grown;
-			context.save();
-			context.font = String(Math.round(10 * app.dpiScale)) + 'px sans-serif';
-			context.textBaseline = 'top';
-			context.lineWidth = 3 * app.dpiScale;
-			context.strokeStyle = 'white';
-			context.fillStyle = HandleLook.outlineColour;
-			const text = pair.join('').toUpperCase();
-			context.strokeText(text, at.vX + half, at.vY + half);
-			context.fillText(text, at.vX + half, at.vY + half);
-			context.restore();
-		}
+		// the pair of axes, written below and to the right of the handle at its usual size, so
+		// it stays in place while the handle grows
+		const pair = Turn3DInteraction.pairs[Turn3DInteraction.pairInUse];
+		const half = (Turn3DHandle.size() * app.dpiScale) / 2;
+		context.save();
+		context.font = String(Math.round(10 * app.dpiScale)) + 'px sans-serif';
+		context.textBaseline = 'top';
+		context.lineWidth = 3 * app.dpiScale;
+		context.strokeStyle = 'white';
+		context.fillStyle = HandleLook.outlineColour;
+		const text = pair.join('').toUpperCase();
+		context.strokeText(text, at.vX + half, at.vY + half);
+		context.fillText(text, at.vX + half, at.vY + half);
+		context.restore();
 		return 'transparent';
 	}
 
@@ -3919,16 +3917,19 @@ class Turn3DHandle extends HandleGroup {
 		return Turn3DInteraction.linesWhileAnswered();
 	}
 
-	public pressByKey(_handle: SelectionHandle, event: KeyboardEvent): boolean {
+	public pressByKey(handle: SelectionHandle, event: KeyboardEvent): boolean {
 		// 0 takes the turns away, where there are any
 		if (event.key === '0') {
 			Turn3DInteraction.uprightByKey(this.selection.selectedObjects());
 			return true;
 		}
-		if (event.key !== 'Enter' && event.key !== ' ') return false;
+		return this.pressLikeAClick(handle, event);
+	}
+
+	/// A click goes on to the next pair of axes.
+	public letGoWhereItWasPressed(_handle: SelectionHandle): void {
 		Turn3DInteraction.switchThePair();
 		app.sectionContainer?.requestReDraw();
-		return true;
 	}
 }
 

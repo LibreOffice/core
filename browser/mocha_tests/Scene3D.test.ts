@@ -651,6 +651,31 @@ describe('Scene3D', function () {
 		assert.strictEqual(Turn3DInteraction.withoutTheTurn(upright), null);
 	});
 
+	it('the turn handle of a scene stands in the middle of the scene, not of its shadow', function () {
+		const data = sceneData();
+		// a shadow thrown down and to the left grows the box the scene paints
+		const scene = data.objects.get(1);
+		scene.x -= 3000;
+		scene.width += 3000;
+		scene.height += 4000;
+		const savedCurrentPart = RenderGeometrySection.currentPart;
+		(RenderGeometrySection as any).currentPart = () => data;
+		try {
+			const box = Turn3DInteraction.boxOf([1])!;
+			assertClose(
+				[box.minX, box.minY, box.maxX, box.maxY],
+				[
+					1133.85826771654, 1417.32283464567, 6236.22047244095,
+					6519.68503937008,
+				],
+				1e-6,
+				'the unit square of the scene',
+			);
+		} finally {
+			(RenderGeometrySection as any).currentPart = savedCurrentPart;
+		}
+	});
+
 	it('0 after a turn about the middle puts an object back where it stood', function () {
 		// the middle of what the object holds lies away from its origin, as for an extrusion
 		const middle = new cool.Point3D(10, 20, 30);

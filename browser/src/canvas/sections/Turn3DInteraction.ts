@@ -29,9 +29,9 @@ interface TurnedIn3D {
 
 	The angles count from where the drag began, as a 3D object has no angle from upright of its
 	own. Ctrl, Shift and Alt snap each of them to the steps they snap a turn to; Space switches
-	the pair of axes. While it runs the lines of the objects are drawn turned, through the view
-	the engine will give the scene. At the end the engine is told the new 3D transforms, which it
-	applies as one step.
+	the pair of axes, as a click on the handle does. While it runs the lines of the objects are
+	drawn turned, through the view the engine will give the scene. At the end the engine is told
+	the new 3D transforms, which it applies as one step.
 */
 class Turn3DInteraction extends SelectionInteraction {
 	/// The pairs of axes a drag turns about: the first by a drag across, the second by a drag
@@ -124,11 +124,25 @@ class Turn3DInteraction extends SelectionInteraction {
 		return { sceneId: sceneId, objectIds: objectIds };
 	}
 
-	/// The box of those objects on the page, in twips, as the records give it.
+	/// The box of those objects on the page, in twips. A scene that sits in no other takes the
+	/// unit square it is seen on, so its shadow is not part of it; the others take the box
+	/// their records give.
 	public static boxOf(objectIds: number[]): cool.Range2D | null {
 		const corners: cool.Point[] = [];
 		for (const objectId of objectIds) {
 			const object = RenderGeometrySection.objectOf(objectId);
+			const placement =
+				object?.scene3D && cool.Matrix2D.fromArray(object.scene3D.placement);
+			if (placement) {
+				for (const [x, y] of [
+					[0, 0],
+					[1, 0],
+					[0, 1],
+					[1, 1],
+				])
+					corners.push(placement.apply(x, y));
+				continue;
+			}
 			const x = object?.x;
 			const y = object?.y;
 			if (x === undefined || y === undefined) continue;

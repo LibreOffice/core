@@ -644,9 +644,9 @@ drag of that handle turns in 3D, as on the desktop:
   depth of the middle of the objects, as the camera sees them. As on the desktop each move turns
   on from where the objects stand, so a drag down after one across tilts the turned objects.
 - Ctrl, Shift and Alt snap each angle to 45, 15 and 5 degrees (the settings of the 2D turn),
-  counted from where the drag began. Space during the drag, or Return or Space on the handle by
-  keyboard, switches the pair of axes: Y and X, Z and X, Y and Z. Another pair than the first is
-  written beside the handle.
+  counted from where the drag began. Space during the drag, a click on the handle, or Return or
+  Space on the handle by keyboard, switches the pair of axes: Y and X, Z and X, Y and Z. The pair
+  in use is written beside the handle, the first one too.
 - While turning, the lines of the turned objects are drawn as the scene will look, and the two
   angles are written beside the mouse (vectorAngleAtMouse). Letting go turns them, one step to
   undo, and the scene grows or shrinks on the slide with what it shows. The lines stay until
