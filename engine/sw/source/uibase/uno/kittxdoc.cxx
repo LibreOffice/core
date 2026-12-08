@@ -862,7 +862,7 @@ void GetDocStructureDocProps(tools::JsonWriter& rJsonWriter, const SwDocShell* p
         for (const beans::Property& rProperty : aProperties)
         {
             const OUString& rKey = rProperty.Name;
-            auto aNode = rJsonWriter.startNode(OUStringToOString(rKey, RTL_TEXTENCODING_UTF8));
+            auto aNode = rJsonWriter.startNode(rKey);
             cpo::uno::Any aValue = aUserDefinedPropertySet->getPropertyValue(rKey);
 
             OUString aAnyType = aValue.getValueTypeName();
