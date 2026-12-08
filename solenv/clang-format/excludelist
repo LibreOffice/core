@@ -10969,8 +10969,6 @@ svx/source/accessibility/SvxShapeTypes.cxx
 svx/source/accessibility/accessiblewrapper.cxx
 svx/source/accessibility/accessiblewrapper.hxx
 svx/source/accessibility/charmapacc.cxx
-svx/source/accessibility/proxyaggregation.cxx
-svx/source/accessibility/proxyaggregation.hxx
 svx/source/accessibility/svxpixelctlaccessiblecontext.cxx
 svx/source/accessibility/svxrectctaccessiblecontext.cxx
 svx/source/core/extedit.cxx
