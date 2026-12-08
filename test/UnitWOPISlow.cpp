@@ -283,16 +283,6 @@ protected:
     {
     }
 
-public:
-    void configure(Poco::Util::LayeredConfiguration& config) override
-    {
-        WopiTestServer::configure(config);
-
-        // The tests of a suite share one configuration, so each test starts from the default.
-        config.setBool("per_document.always_save_on_exit", false);
-    }
-
-protected:
     /// Connects the view and loads the document in it.
     void loadDocument()
     {
@@ -359,7 +349,7 @@ public:
 
     void configure(Poco::Util::LayeredConfiguration& config) override
     {
-        WopiEditTest::configure(config);
+        WopiTestServer::configure(config);
 
         config.setBool("per_document.always_save_on_exit", true);
     }
@@ -649,7 +639,7 @@ public:
 
     void configure(Poco::Util::LayeredConfiguration& config) override
     {
-        WopiEditTest::configure(config);
+        WopiTestServer::configure(config);
 
         config.setBool("per_document.always_save_on_exit", true);
     }
@@ -800,7 +790,7 @@ public:
 
     void configure(Poco::Util::LayeredConfiguration& config) override
     {
-        WopiEditTest::configure(config);
+        WopiTestServer::configure(config);
 
         // The upload after a failure waits longer than the test runs.
         config.setUInt("per_document.min_time_between_uploads_ms", 300000);

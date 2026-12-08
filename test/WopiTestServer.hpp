@@ -483,6 +483,7 @@ protected:
 
         // Reset to default.
         config.setBool("storage.wopi.is_legacy_server", false);
+        config.setBool("per_document.always_save_on_exit", false);
 
         // The WOPI hosts of a test, coolwsd itself or a listener of the test's own, are on
         // 127.0.0.1 with ports that differ from test to test.
