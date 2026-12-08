@@ -7806,7 +7806,11 @@ void ScCompiler::AnnotateTrimOnDoubleRefs()
                             addRangeToTrim(rDoc, aPos, pLHS, aRangesToTrim);
                         if ((lhsType == svSingleRef || lhsType == svDouble) && rhsType == svDoubleRef)
                             addRangeToTrim(rDoc, aPos, pRHS, aRangesToTrim);
-                        flagRangesToTrim(rDoc, aPos, aRangesToTrim);
+                        // The IF result has the size of its trimmed condition. The condition is
+                        // trimmed only when SUMPRODUCT has one argument, and every other operand
+                        // in it is a cell, a number, a text or a range that is trimmed too.
+                        if (nOperandsLeft == 1 && !bUntrimmedRange && nRootParam <= 1)
+                            flagRangesToTrim(rDoc, aPos, aRangesToTrim);
                         return;
                     }
                     break;
