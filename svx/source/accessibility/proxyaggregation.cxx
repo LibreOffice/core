@@ -31,14 +31,9 @@ using namespace ::com::sun::star::uno;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::reflection;
 
-OProxyAggregation::OProxyAggregation(const Reference<XComponentContext>& _rxContext)
-    : m_xContext(_rxContext)
-{
-}
-
-void OProxyAggregation::baseAggregateProxyFor(const Reference<XInterface>& _rxComponent,
-                                              oslInterlockedCount& _rRefCount,
-                                              ::cppu::OWeakObject& _rDelegator)
+void OComponentProxyAggregationHelper::baseAggregateProxyFor(
+    const Reference<XInterface>& _rxComponent, oslInterlockedCount& _rRefCount,
+    ::cppu::OWeakObject& _rDelegator)
 {
     // first a factory for the proxy
     Reference<XProxyFactory> xFactory = ProxyFactory::create(m_xContext);
@@ -63,35 +58,9 @@ void OProxyAggregation::baseAggregateProxyFor(const Reference<XInterface>& _rxCo
     osl_atomic_decrement(&_rRefCount);
 }
 
-Any SAL_CALL OProxyAggregation::queryAggregation(const Type& _rType)
-{
-    return m_xProxyAggregate.is() ? m_xProxyAggregate->queryAggregation(_rType) : Any();
-}
-
-Sequence<Type> SAL_CALL OProxyAggregation::getTypes()
-{
-    Sequence<Type> aTypes;
-    if (m_xProxyAggregate.is())
-    {
-        if (m_xProxyTypeAccess.is())
-            aTypes = m_xProxyTypeAccess->getTypes();
-    }
-    return aTypes;
-}
-
-OProxyAggregation::~OProxyAggregation()
-{
-    if (m_xProxyAggregate.is())
-        m_xProxyAggregate->setDelegator(nullptr);
-    m_xProxyAggregate.clear();
-    m_xProxyTypeAccess.clear();
-    // this should remove the _two_only_ "real" references (means not delegated to
-    // ourself) to this proxy, and thus delete it
-}
-
 OComponentProxyAggregationHelper::OComponentProxyAggregationHelper(
     const Reference<XComponentContext>& _rxContext, ::cppu::OBroadcastHelper& _rBHelper)
-    : OProxyAggregation(_rxContext)
+    : m_xContext(_rxContext)
     , m_rBHelper(_rBHelper)
 {
     OSL_ENSURE(
@@ -120,17 +89,29 @@ void OComponentProxyAggregationHelper::componentAggregateProxyFor(
     osl_atomic_decrement(&_rRefCount);
 }
 
+Any SAL_CALL OComponentProxyAggregationHelper::queryAggregation(const Type& _rType)
+{
+    return m_xProxyAggregate.is() ? m_xProxyAggregate->queryAggregation(_rType) : Any();
+}
+
 Any SAL_CALL OComponentProxyAggregationHelper::queryInterface(const Type& _rType)
 {
     Any aReturn(BASE::queryInterface(_rType));
     if (!aReturn.hasValue())
-        aReturn = OProxyAggregation::queryAggregation(_rType);
+        aReturn = queryAggregation(_rType);
     return aReturn;
 }
 
 css::uno::Sequence<css::uno::Type> SAL_CALL OComponentProxyAggregationHelper::getTypes()
 {
-    return comphelper::concatSequences(BASE::getTypes(), OProxyAggregation::getTypes());
+    Sequence<Type> aTypes;
+    if (m_xProxyAggregate.is())
+    {
+        if (m_xProxyTypeAccess.is())
+            aTypes = m_xProxyTypeAccess->getTypes();
+    }
+
+    return comphelper::concatSequences(BASE::getTypes(), aTypes);
 }
 
 OComponentProxyAggregationHelper::~OComponentProxyAggregationHelper()
@@ -147,6 +128,13 @@ OComponentProxyAggregationHelper::~OComponentProxyAggregationHelper()
     // }
 
     m_xInner.clear();
+
+    if (m_xProxyAggregate.is())
+        m_xProxyAggregate->setDelegator(nullptr);
+    m_xProxyAggregate.clear();
+    m_xProxyTypeAccess.clear();
+    // this should remove the _two_only_ "real" references (means not delegated to
+    // ourself) to this proxy, and thus delete it
 }
 
 void SAL_CALL OComponentProxyAggregationHelper::disposing(const EventObject& _rSource)

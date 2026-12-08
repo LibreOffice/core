@@ -461,7 +461,6 @@ merge comphelper::OContainerListenerAdapter_Base with comphelper::OContainerList
 maybe merge comphelper::OPropertyChangeListener2 with FmFieldWin, in modules comphelper and svx
 merge comphelper::OPropertyChangeMultiplexer_Base with comphelper::OPropertyChangeMultiplexer
 merge comphelper::OPropertyChangeMultiplexer_Base2 with comphelper::OPropertyChangeMultiplexer2
-merge comphelper::OProxyAggregation with comphelper::OComponentProxyAggregationHelper
 merge comphelper::OSeekableInputWrapper_BASE with comphelper::OSeekableInputWrapper
 maybe merge comphelper::OSelectionChangeListener with rptui::NavigatorTree, in modules comphelper and reportdesign
 merge comphelper::OSequenceOutputStream_Base with comphelper::OSequenceOutputStream
