@@ -36,7 +36,7 @@ Calendar_jewish::Calendar_jewish()
 {
     UErrorCode status = U_ZERO_ERROR;
     m_xHebrew.reset(icu::Calendar::createInstance(icu::Locale("@calendar=hebrew"), status));
-    assert(status == U_ZERO_ERROR);
+    assert(U_SUCCESS(status));
     cCalendar = u"com.sun.star.i18n.Calendar_jewish"_ustr;
 }
 
@@ -65,18 +65,18 @@ void Calendar_jewish::mapFromGregorian()
 
     UErrorCode status = U_ZERO_ERROR;
     icu::GregorianCalendar greg(year, month, day, status);
-    assert(status == U_ZERO_ERROR);
+    assert(U_SUCCESS(status));
     UDate udate = greg.getTime(status);
-    assert(status == U_ZERO_ERROR);
+    assert(U_SUCCESS(status));
     m_xHebrew->setTime(udate, status);
-    assert(status == U_ZERO_ERROR);
+    assert(U_SUCCESS(status));
 
     year = m_xHebrew->get(UCAL_YEAR, status);
-    assert(status == U_ZERO_ERROR);
+    assert(U_SUCCESS(status));
     month = m_xHebrew->get(UCAL_MONTH, status); // 0-indexed (0 = Tishrei, 5 = Adar I, 6 = Adar/Adar II)
-    assert(status == U_ZERO_ERROR);
+    assert(U_SUCCESS(status));
     day = m_xHebrew->get(UCAL_DATE, status);
-    assert(status == U_ZERO_ERROR);
+    assert(U_SUCCESS(status));
 
     // Convert from civil to ecclesiastical calendar.
     sal_Int16 nMonth;
@@ -122,17 +122,17 @@ void Calendar_jewish::mapToGregorian()
     m_xHebrew->clear();
     m_xHebrew->set(year, nCivilMonth, fieldSetValue[CalendarFieldIndex::DAY_OF_MONTH]);
     UDate udate = m_xHebrew->getTime(status);
-    assert(status == U_ZERO_ERROR);
+    assert(U_SUCCESS(status));
     icu::GregorianCalendar greg(status);
-    assert(status == U_ZERO_ERROR);
+    assert(U_SUCCESS(status));
     greg.setTime(udate, status);
-    assert(status == U_ZERO_ERROR);
+    assert(U_SUCCESS(status));
 
     fieldSetValue[CalendarFieldIndex::ERA] = static_cast<sal_Int16>(greg.get(UCAL_ERA, status));
     fieldSetValue[CalendarFieldIndex::YEAR] = static_cast<sal_Int16>(greg.get(UCAL_YEAR, status));
     fieldSetValue[CalendarFieldIndex::MONTH] = static_cast<sal_Int16>(greg.get(UCAL_MONTH, status));
     fieldSetValue[CalendarFieldIndex::DAY_OF_MONTH] = static_cast<sal_Int16>(greg.get(UCAL_DATE, status));
-    assert(status == U_ZERO_ERROR);
+    assert(U_SUCCESS(status));
     fieldSet |= FIELDS;
 }
 
