@@ -17,7 +17,7 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-module com { module sun { module star { module security {
+module cpo { module security {
 
 /** Interface for signing and verifying digital signatures in office documents
 
@@ -40,7 +40,7 @@ interface XDocumentDigitalSignatures : cpo::uno::XInterface
     boolean signSignatureLine( [in] ::com::sun::star::embed::XStorage xStorage,
                                [in] ::com::sun::star::io::XStream xSignStream,
                                [in] string signatureLineId,
-                               [in] ::com::sun::star::security::XCertificate xCertificate,
+                               [in] ::cpo::security::XCertificate xCertificate,
                                [in] ::com::sun::star::graphic::XGraphic xValidGraphic,
                                [in] ::com::sun::star::graphic::XGraphic xInvalidGraphic,
                                [in] string comment);
@@ -49,7 +49,7 @@ interface XDocumentDigitalSignatures : cpo::uno::XInterface
 
         <p>Only document content will be checked.</p>
      */
-    sequence< com::sun::star::security::DocumentSignatureInformation > verifyDocumentContentSignatures(
+    sequence< cpo::security::DocumentSignatureInformation > verifyDocumentContentSignatures(
                                 [in] ::com::sun::star::embed::XStorage xStorage,
                                 [in] ::com::sun::star::io::XInputStream xSignInStream );
 
@@ -68,7 +68,7 @@ interface XDocumentDigitalSignatures : cpo::uno::XInterface
 
         <p>Only Scripting content will be checked.</p>
      */
-    sequence< com::sun::star::security::DocumentSignatureInformation > verifyScriptingContentSignatures(
+    sequence< cpo::security::DocumentSignatureInformation > verifyScriptingContentSignatures(
                                 [in] ::com::sun::star::embed::XStorage xStorage,
                                 [in] ::com::sun::star::io::XInputStream xSignInStream );
 
@@ -83,42 +83,42 @@ interface XDocumentDigitalSignatures : cpo::uno::XInterface
      */
     string getScriptingContentSignatureDefaultStreamName();
 
-    void showCertificate( [in] com::sun::star::security::XCertificate Certificate );
+    void showCertificate( [in] cpo::security::XCertificate Certificate );
 
 
     /** manages trusted sources (Authors and paths )
      */
     void    manageTrustedSources();
-    boolean isAuthorTrusted( [in] com::sun::star::security::XCertificate Author );
+    boolean isAuthorTrusted( [in] cpo::security::XCertificate Author );
     boolean isLocationTrusted( [in] string Location );
 
     // These methods should raise a confirmation dialog, so they can not be misused from bad macros.
-    void    addAuthorToTrustedSources( [in] com::sun::star::security::XCertificate Author );
+    void    addAuthorToTrustedSources( [in] cpo::security::XCertificate Author );
     void    addLocationToTrustedSources( [in] string Location );
 
     /**  This method shows the CertificateChooser dialog, used by document and PDF signing
          Shows only private certificates
      */
-    com::sun::star::security::XCertificate chooseCertificate( [out] string Description );
+    cpo::security::XCertificate chooseCertificate( [out] string Description );
 
     /**  This is an alias for 'chooseCertificate', shows the CertificateChooser dialog
          with private certificates
      */
-    com::sun::star::security::XCertificate chooseSigningCertificate( [out] string Description );
+    cpo::security::XCertificate chooseSigningCertificate( [out] string Description );
 
     /**  This shows the certificate selection dialog and allows to only select the certificate
          without actually signing the document.
      */
-    com::sun::star::security::XCertificate selectSigningCertificate( [out] string Description );
+    cpo::security::XCertificate selectSigningCertificate( [out] string Description );
 
     /**  This shows the certificate selection dialog and allows to only select the certificate
          without actually signing the document. Only certificates of the given type will be shown.
 
         @param certificateKind
-               com::sun::star::security::CertificateKind ENUM to choose only from certificates of a certain type.
+               cpo::security::CertificateKind ENUM to choose only from certificates of a certain type.
                CertificateKind_NONE lists all types of certificates for choosing.
      */
-    com::sun::star::security::XCertificate selectSigningCertificateWithType(
+    cpo::security::XCertificate selectSigningCertificateWithType(
         [in] CertificateKind certificateKind,
         [out] string Description);
 
@@ -126,20 +126,20 @@ interface XDocumentDigitalSignatures : cpo::uno::XInterface
          other people's. Useful when choosing certificate/key for encryption.
 
         @param certificateKind
-               com::sun::star::security::CertificateKind ENUM to choose only from certificates of a certain type.
+               cpo::security::CertificateKind ENUM to choose only from certificates of a certain type.
                CertificateKind_NONE lists all types of certificates for choosing.
      */
-    sequence< com::sun::star::security::XCertificate > chooseEncryptionCertificate(
+    sequence< cpo::security::XCertificate > chooseEncryptionCertificate(
         [in] CertificateKind certificateKind);
 
     /**  This method shows the CertificateChooser dialog, used by document and PDF signing
          Shows only private certificates and returns usage string in addition to description.
      */
-    com::sun::star::security::XCertificate chooseCertificateWithProps( [out] sequence<::com::sun::star::beans::PropertyValue> Properties);
+    cpo::security::XCertificate chooseCertificateWithProps( [out] sequence<::com::sun::star::beans::PropertyValue> Properties);
 
     /** Signs the content of the document with the provided certificate.
      */
-    boolean signDocumentWithCertificate([in] ::com::sun::star::security::XCertificate xCertificate,
+    boolean signDocumentWithCertificate([in] ::cpo::security::XCertificate xCertificate,
                                         [in] ::com::sun::star::embed::XStorage xStorage,
                                         [in] ::com::sun::star::io::XStream xStream);
 
@@ -151,7 +151,7 @@ interface XDocumentDigitalSignatures : cpo::uno::XInterface
 
         <p>The rest of document content will not be signed.</p>
     */
-    boolean signScriptingContentWithCertificate([in] ::com::sun::star::security::XCertificate xCertificate,
+    boolean signScriptingContentWithCertificate([in] ::cpo::security::XCertificate xCertificate,
                                                 [in] ::com::sun::star::embed::XStorage xStorage,
                                                 [in] ::com::sun::star::io::XStream xStream);
 
@@ -160,6 +160,6 @@ interface XDocumentDigitalSignatures : cpo::uno::XInterface
     void manageMacroSecurity();
 };
 
-} ; } ; } ; } ;
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

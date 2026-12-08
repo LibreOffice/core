@@ -23,15 +23,15 @@
 #include <rtl/ustring.hxx>
 #include <cppuhelper/implbase.hxx>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/security/CertificateKind.hpp>
-#include <com/sun/star/security/XCertificate.hpp>
+#include <cpo/security/CertificateKind.hpp>
+#include <cpo/security/XCertificate.hpp>
 
 #include <certificate.hxx>
 #include <certt.h>
 #include <keythi.h>
 
 class X509Certificate_NssImpl : public ::cppu::WeakImplHelper<
-    css::security::XCertificate ,
+    cpo::security::XCertificate ,
     css::lang::XServiceInfo > , public xmlsecurity::Certificate
 {
     private:
@@ -55,9 +55,9 @@ class X509Certificate_NssImpl : public ::cppu::WeakImplHelper<
         virtual cpo::uno::Sequence< sal_Int8 > getIssuerUniqueID(  ) override ;
         virtual cpo::uno::Sequence< sal_Int8 > getSubjectUniqueID(  ) override ;
 
-        virtual cpo::uno::Sequence< cpo::uno::Reference< css::security::XCertificateExtension > > getExtensions(  ) override ;
+        virtual cpo::uno::Sequence< cpo::uno::Reference< cpo::security::XCertificateExtension > > getExtensions(  ) override ;
 
-        virtual cpo::uno::Reference< css::security::XCertificateExtension > findCertificateExtension( const cpo::uno::Sequence< sal_Int8 >& oid ) override ;
+        virtual cpo::uno::Reference< cpo::security::XCertificateExtension > findCertificateExtension( const cpo::uno::Sequence< sal_Int8 >& oid ) override ;
 
         virtual cpo::uno::Sequence< sal_Int8 > getEncoded(  ) override ;
 
@@ -70,7 +70,7 @@ class X509Certificate_NssImpl : public ::cppu::WeakImplHelper<
         virtual cpo::uno::Sequence< sal_Int8 > getSHA1Thumbprint() override ;
 
         virtual cpo::uno::Sequence< sal_Int8 > getMD5Thumbprint() override ;
-        virtual css::security::CertificateKind getCertificateKind() override;
+        virtual cpo::security::CertificateKind getCertificateKind() override;
 
         virtual sal_Int32 getCertificateUsage( ) override ;
 

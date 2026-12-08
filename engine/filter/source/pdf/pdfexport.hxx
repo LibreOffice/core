@@ -64,7 +64,7 @@ private:
 
     void                ImplWriteWatermark( vcl::pdf::PDFWriter& rWriter, const Size& rPageSize );
     void                ImplWriteTiledWatermark( vcl::pdf::PDFWriter& rWriter, const Size& rPageSize );
-    cpo::uno::Reference<css::security::XCertificate> GetCertificateFromSubjectName(std::u16string_view rSubjectName) const;
+    cpo::uno::Reference<cpo::security::XCertificate> GetCertificateFromSubjectName(std::u16string_view rSubjectName) const;
 
 
 public:

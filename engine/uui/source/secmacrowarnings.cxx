@@ -18,7 +18,7 @@
  */
 
 #include <com/sun/star/xml/crypto/XSecurityEnvironment.hpp>
-#include <com/sun/star/security/DocumentDigitalSignatures.hpp>
+#include <cpo/security/DocumentDigitalSignatures.hpp>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/xmlsechelper.hxx>
 #include <vcl/svapp.hxx>
@@ -35,7 +35,7 @@
 
 #include <strings.hrc>
 
-using namespace ::com::sun::star::security;
+using namespace ::cpo::security;
 using namespace ::com::sun::star;
 using namespace ::cpo;
 using namespace comphelper;
@@ -186,7 +186,7 @@ void MacroWarning::SetStorage( const cpo::uno::Reference < css::embed::XStorage 
     mxViewCertBtn->set_visible(false);
 }
 
-void MacroWarning::SetCertificate( const cpo::uno::Reference< css::security::XCertificate >& _rxCert )
+void MacroWarning::SetCertificate( const cpo::uno::Reference< cpo::security::XCertificate >& _rxCert )
 {
     mxCert = _rxCert;
     if( mxCert.is() )

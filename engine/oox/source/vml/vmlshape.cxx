@@ -46,8 +46,8 @@
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/text/TextContentAnchorType.hpp>
 #include <com/sun/star/text/GraphicCrop.hpp>
-#include <com/sun/star/security/DocumentDigitalSignatures.hpp>
-#include <com/sun/star/security/XDocumentDigitalSignatures.hpp>
+#include <cpo/security/DocumentDigitalSignatures.hpp>
+#include <cpo/security/XDocumentDigitalSignatures.hpp>
 #include <com/sun/star/text/WritingMode2.hpp>
 #include <com/sun/star/drawing/ColorMode.hpp>
 #include <sal/log.hxx>

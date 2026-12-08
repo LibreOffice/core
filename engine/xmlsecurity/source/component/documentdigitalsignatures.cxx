@@ -38,8 +38,8 @@
 #include <vcl/svapp.hxx>
 #include <tools/time.hxx>
 #include <unotools/securityoptions.hxx>
-#include <com/sun/star/security/CertificateValidity.hpp>
-#include <com/sun/star/security/CertificateKind.hpp>
+#include <cpo/security/CertificateValidity.hpp>
+#include <cpo/security/CertificateKind.hpp>
 #include <comphelper/base64.hxx>
 #include <comphelper/documentconstants.hxx>
 #include <comphelper/propertyvalue.hxx>
@@ -48,7 +48,7 @@
 #include <cppuhelper/supportsservice.hxx>
 #include <sal/log.hxx>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
-#include <com/sun/star/security/XDocumentDigitalSignatures.hpp>
+#include <cpo/security/XDocumentDigitalSignatures.hpp>
 #include <com/sun/star/xml/crypto/XXMLSecurityContext.hpp>
 #include <sfx2/digitalsignatures.hxx>
 #include <sfx2/viewsh.hxx>
@@ -60,12 +60,12 @@ using namespace css;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace css::lang;
-using namespace css::security;
+using namespace cpo::security;
 using namespace css::xml::crypto;
 
 namespace {
 class DocumentDigitalSignatures
-    : public cppu::WeakImplHelper<css::security::XDocumentDigitalSignatures,
+    : public cppu::WeakImplHelper<cpo::security::XDocumentDigitalSignatures,
                                   css::lang::XInitialization, css::lang::XServiceInfo>,
       public sfx2::DigitalSignatures
 {
@@ -95,12 +95,12 @@ private:
                             DocumentSignatureMode eMode, bool bReadOnly);
     void ImplManageMacroSecurity(const OUString& rStartPage);
     /// @throws cpo::uno::RuntimeException
-    cpo::uno::Sequence<css::security::DocumentSignatureInformation>
+    cpo::uno::Sequence<cpo::security::DocumentSignatureInformation>
     ImplVerifySignatures(const cpo::uno::Reference<css::embed::XStorage>& rxStorage,
                          const cpo::uno::Reference<css::io::XInputStream>& xSignStream,
                          DocumentSignatureMode eMode);
 
-    cpo::uno::Sequence<cpo::uno::Reference<css::security::XCertificate>>
+    cpo::uno::Sequence<cpo::uno::Reference<cpo::security::XCertificate>>
     chooseCertificatesImpl(SfxViewShell* pViewShell, std::map<OUString, OUString>& rProperties, const CertificateChooserUserAction eAction,
                            const CertificateKind certificateKind=CertificateKind_NONE);
 
@@ -128,11 +128,11 @@ public:
     bool signSignatureLine(
         const cpo::uno::Reference<css::embed::XStorage>& Storage,
         const cpo::uno::Reference<css::io::XStream>& xSignStream, const OUString& aSignatureLineId,
-        const Reference<css::security::XCertificate>& xCertificate,
+        const Reference<cpo::security::XCertificate>& xCertificate,
         const Reference<css::graphic::XGraphic>& xValidGraphic,
         const Reference<css::graphic::XGraphic>& xInvalidGraphic,
         const OUString& aComment) override;
-    cpo::uno::Sequence<css::security::DocumentSignatureInformation>
+    cpo::uno::Sequence<cpo::security::DocumentSignatureInformation>
         verifyDocumentContentSignatures(
             const cpo::uno::Reference<css::embed::XStorage>& xStorage,
             const cpo::uno::Reference<css::io::XInputStream>& xSignInStream) override;
@@ -140,7 +140,7 @@ public:
         const cpo::uno::Reference<css::embed::XStorage>& xStorage,
         const cpo::uno::Reference<css::io::XInputStream>& xSignInStream) override;
     OUString getDocumentContentSignatureDefaultStreamName() override;
-    cpo::uno::Sequence<css::security::DocumentSignatureInformation>
+    cpo::uno::Sequence<cpo::security::DocumentSignatureInformation>
         verifyScriptingContentSignatures(
             const cpo::uno::Reference<css::embed::XStorage>& xStorage,
             const cpo::uno::Reference<css::io::XInputStream>& xSignInStream) override;
@@ -149,37 +149,37 @@ public:
         const cpo::uno::Reference<css::io::XInputStream>& xSignInStream) override;
     OUString getScriptingContentSignatureDefaultStreamName() override;
     void
-    showCertificate(const cpo::uno::Reference<css::security::XCertificate>& Certificate) override;
+    showCertificate(const cpo::uno::Reference<cpo::security::XCertificate>& Certificate) override;
     void manageTrustedSources() override;
     void manageMacroSecurity() override;
     bool
-    isAuthorTrusted(const cpo::uno::Reference<css::security::XCertificate>& Author) override;
+    isAuthorTrusted(const cpo::uno::Reference<cpo::security::XCertificate>& Author) override;
     bool isLocationTrusted(const OUString& Location) override;
     void addAuthorToTrustedSources(
-        const cpo::uno::Reference<css::security::XCertificate>& Author) override;
+        const cpo::uno::Reference<cpo::security::XCertificate>& Author) override;
     void addLocationToTrustedSources(const OUString& Location) override;
 
-    cpo::uno::Reference<css::security::XCertificate>
+    cpo::uno::Reference<cpo::security::XCertificate>
         chooseCertificate(OUString& rDescription) override;
-    cpo::uno::Reference<css::security::XCertificate>
+    cpo::uno::Reference<cpo::security::XCertificate>
         chooseSigningCertificate(OUString& rDescription) override;
-    cpo::uno::Reference<css::security::XCertificate>
+    cpo::uno::Reference<cpo::security::XCertificate>
         selectSigningCertificate(OUString& rDescription) override;
-    cpo::uno::Reference<css::security::XCertificate>
+    cpo::uno::Reference<cpo::security::XCertificate>
         selectSigningCertificateWithType(const CertificateKind certificateKind,
                                                   OUString& rDescription) override;
-    cpo::uno::Sequence<cpo::uno::Reference<css::security::XCertificate>>
+    cpo::uno::Sequence<cpo::uno::Reference<cpo::security::XCertificate>>
         chooseEncryptionCertificate(const CertificateKind certificateKind) override;
-    cpo::uno::Reference<css::security::XCertificate> chooseCertificateWithProps(
+    cpo::uno::Reference<cpo::security::XCertificate> chooseCertificateWithProps(
         cpo::uno::Sequence<css::beans::PropertyValue>& Properties) override;
 
     bool signDocumentWithCertificate(
-                            cpo::uno::Reference<css::security::XCertificate> const & xCertificate,
+                            cpo::uno::Reference<cpo::security::XCertificate> const & xCertificate,
                             cpo::uno::Reference<css::embed::XStorage> const & xStoragexStorage,
                             cpo::uno::Reference<css::io::XStream> const & xStream) override;
 
     bool signScriptingContentWithCertificate(
-                            cpo::uno::Reference<css::security::XCertificate> const& xCertificate,
+                            cpo::uno::Reference<cpo::security::XCertificate> const& xCertificate,
                             cpo::uno::Reference<css::embed::XStorage> const& xStoragexStorage,
                             cpo::uno::Reference<css::io::XStream> const& xStream) override;
 
@@ -209,9 +209,9 @@ public:
         const cpo::uno::Reference<css::io::XStream>& xScriptingSignStream) override;
 
     /// See sfx2::DigitalSignatures::SelectSigningCertificateWithType().
-    cpo::uno::Reference<css::security::XCertificate>
+    cpo::uno::Reference<cpo::security::XCertificate>
     SelectSigningCertificateWithType(SfxViewShell* pViewShell,
-                                     const css::security::CertificateKind certificateKind,
+                                     const cpo::security::CertificateKind certificateKind,
                                      OUString& rDescription) override;
 };
 
@@ -257,7 +257,7 @@ void DocumentDigitalSignatures::initialize( const Sequence< Any >& aArguments)
 
 OUString DocumentDigitalSignatures::getImplementationName()
 {
-    return u"com.sun.star.security.DocumentDigitalSignatures"_ustr;
+    return u"cpo.security.DocumentDigitalSignatures"_ustr;
 }
 
 bool DocumentDigitalSignatures::supportsService(
@@ -269,7 +269,7 @@ bool DocumentDigitalSignatures::supportsService(
 cpo::uno::Sequence<OUString>
 DocumentDigitalSignatures::getSupportedServiceNames()
 {
-    Sequence<OUString> aRet{ u"com.sun.star.security.DocumentDigitalSignatures"_ustr };
+    Sequence<OUString> aRet{ u"cpo.security.DocumentDigitalSignatures"_ustr };
     return aRet;
 }
 
@@ -277,7 +277,7 @@ bool DocumentDigitalSignatures::signSignatureLine(
     const Reference<css::embed::XStorage>& rxStorage,
     const Reference<css::io::XStream>& xSignStream,
     const OUString& aSignatureLineId,
-    const Reference<css::security::XCertificate>& xCertificate,
+    const Reference<cpo::security::XCertificate>& xCertificate,
     const Reference<css::graphic::XGraphic>& xValidGraphic,
     const Reference<css::graphic::XGraphic>& xInvalidGraphic,
     const OUString& aComment)
@@ -317,7 +317,7 @@ bool DocumentDigitalSignatures::signSignatureLine(
     return true;
 }
 
-Sequence< css::security::DocumentSignatureInformation >
+Sequence< cpo::security::DocumentSignatureInformation >
 DocumentDigitalSignatures::verifyDocumentContentSignatures(
     const Reference< css::embed::XStorage >& rxStorage,
     const Reference< css::io::XInputStream >& xSignInStream )
@@ -339,7 +339,7 @@ OUString DocumentDigitalSignatures::getDocumentContentSignatureDefaultStreamName
     return DocumentSignatureHelper::GetDocumentContentSignatureDefaultStreamName();
 }
 
-Sequence< css::security::DocumentSignatureInformation >
+Sequence< cpo::security::DocumentSignatureInformation >
 DocumentDigitalSignatures::verifyScriptingContentSignatures(
     const Reference< css::embed::XStorage >& rxStorage,
     const Reference< css::io::XInputStream >& xSignInStream )
@@ -420,7 +420,7 @@ void DocumentDigitalSignatures::ImplViewSignatures(
     rCallback(bChanges);
 }
 
-Sequence< css::security::DocumentSignatureInformation >
+Sequence< cpo::security::DocumentSignatureInformation >
 DocumentDigitalSignatures::ImplVerifySignatures(
     const Reference< css::embed::XStorage >& rxStorage,
     const Reference< css::io::XInputStream >& xSignStream, DocumentSignatureMode eMode )
@@ -445,7 +445,7 @@ DocumentDigitalSignatures::ImplVerifySignatures(
         }
 
         SAL_WARN( "xmlsecurity.comp", "Error, no XStorage provided");
-        return Sequence<css::security::DocumentSignatureInformation>();
+        return Sequence<cpo::security::DocumentSignatureInformation>();
     }
     // First check for the InputStream, to avoid unnecessary initialization of the security environment...
     SignatureStreamHelper aStreamHelper;
@@ -478,8 +478,8 @@ DocumentDigitalSignatures::ImplVerifySignatures(
 
     SignatureInformations aSignInfos = rSignatureHelper.GetSignatureInformations();
     int nInfos = aSignInfos.size();
-    Sequence< css::security::DocumentSignatureInformation > aInfos(nInfos);
-    css::security::DocumentSignatureInformation* arInfos = aInfos.getArray();
+    Sequence< cpo::security::DocumentSignatureInformation > aInfos(nInfos);
+    cpo::security::DocumentSignatureInformation* arInfos = aInfos.getArray();
 
     for (int n = 0; n < nInfos; ++n)
     {
@@ -489,7 +489,7 @@ DocumentDigitalSignatures::ImplVerifySignatures(
             = DocumentSignatureHelper::CreateElementList(rxStorage, eMode, mode);
 
         const SignatureInformation& rInfo = aSignInfos[n];
-        css::security::DocumentSignatureInformation& rSigInfo = arInfos[n];
+        cpo::security::DocumentSignatureInformation& rSigInfo = arInfos[n];
 
         if (!rInfo.X509Datas.empty()) // X.509
         {
@@ -498,7 +498,7 @@ DocumentDigitalSignatures::ImplVerifySignatures(
                     xSecEnv, rInfo));
             if (certs.empty())
             {
-                rSigInfo.CertificateStatus = css::security::CertificateValidity::INVALID;
+                rSigInfo.CertificateStatus = cpo::security::CertificateValidity::INVALID;
             }
             else
             {
@@ -516,7 +516,7 @@ DocumentDigitalSignatures::ImplVerifySignatures(
                 catch (SecurityException&)
                 {
                     SAL_WARN("xmlsecurity.comp", "Verification of certificate failed");
-                    rSigInfo.CertificateStatus = css::security::CertificateValidity::INVALID;
+                    rSigInfo.CertificateStatus = cpo::security::CertificateValidity::INVALID;
                 }
             }
         }
@@ -590,7 +590,7 @@ void DocumentDigitalSignatures::ImplManageMacroSecurity(const OUString& rStartPa
 }
 
 void DocumentDigitalSignatures::showCertificate(
-    const Reference< css::security::XCertificate >& Certificate )
+    const Reference< cpo::security::XCertificate >& Certificate )
 {
     DocumentSignatureManager aSignatureManager(mxCtx, {});
 
@@ -606,7 +606,7 @@ void DocumentDigitalSignatures::showCertificate(
 }
 
 bool DocumentDigitalSignatures::isAuthorTrusted(
-    const Reference<css::security::XCertificate>& xAuthor)
+    const Reference<cpo::security::XCertificate>& xAuthor)
 {
     if (!xAuthor.is())
     {
@@ -626,7 +626,7 @@ bool DocumentDigitalSignatures::isAuthorTrusted(
             DocumentSignatureManager aSignatureManager(mxCtx, {});
             if (!aSignatureManager.init())
                 return false;
-            uno::Reference<css::security::XCertificate> xCert = aSignatureManager.getSecurityEnvironment()->createCertificateFromAscii(rAuthor.RawData);
+            uno::Reference<cpo::security::XCertificate> xCert = aSignatureManager.getSecurityEnvironment()->createCertificateFromAscii(rAuthor.RawData);
 
             auto pAuthor = dynamic_cast<xmlsecurity::Certificate*>(xAuthor.get());
             auto pCert = dynamic_cast<xmlsecurity::Certificate*>(xCert.get());
@@ -637,7 +637,7 @@ bool DocumentDigitalSignatures::isAuthorTrusted(
         });
 }
 
-cpo::uno::Sequence<Reference<css::security::XCertificate>>
+cpo::uno::Sequence<Reference<cpo::security::XCertificate>>
 DocumentDigitalSignatures::chooseCertificatesImpl(SfxViewShell* pViewShell,
                                                   std::map<OUString, OUString>& rProperties,
                                                   const CertificateChooserUserAction eAction,
@@ -674,9 +674,9 @@ DocumentDigitalSignatures::chooseCertificatesImpl(SfxViewShell* pViewShell,
     std::shared_ptr<CertificateChooser> aChooser = CertificateChooser::getInstance(Application::GetFrameWeld(mxParentWindow), pViewShell, std::move(xSecContexts), eAction);
 
     if (aChooser->run() != RET_OK)
-        return { Reference< css::security::XCertificate >(nullptr) };
+        return { Reference< cpo::security::XCertificate >(nullptr) };
 
-    cpo::uno::Sequence< Reference< css::security::XCertificate > >  xCerts = aChooser->GetSelectedCertificates();
+    cpo::uno::Sequence< Reference< cpo::security::XCertificate > >  xCerts = aChooser->GetSelectedCertificates();
     rProperties[u"Description"_ustr] = aChooser->GetDescription();
     rProperties[u"Usage"_ustr] = aChooser->GetUsageText();
 
@@ -690,58 +690,58 @@ DocumentDigitalSignatures::chooseCertificatesImpl(SfxViewShell* pViewShell,
 #pragma GCC diagnostic pop
 #endif
 
-Reference< css::security::XCertificate > DocumentDigitalSignatures::chooseCertificate(OUString& rDescription)
+Reference< cpo::security::XCertificate > DocumentDigitalSignatures::chooseCertificate(OUString& rDescription)
 {
     return chooseSigningCertificate( rDescription );
 }
 
-Reference< css::security::XCertificate > DocumentDigitalSignatures::chooseSigningCertificate(OUString& rDescription)
+Reference< cpo::security::XCertificate > DocumentDigitalSignatures::chooseSigningCertificate(OUString& rDescription)
 {
     std::map<OUString, OUString> aProperties;
-    Reference< css::security::XCertificate > xCert = chooseCertificatesImpl( nullptr, aProperties, CertificateChooserUserAction::Sign )[0];
+    Reference< cpo::security::XCertificate > xCert = chooseCertificatesImpl( nullptr, aProperties, CertificateChooserUserAction::Sign )[0];
     rDescription = aProperties[u"Description"_ustr];
     return xCert;
 }
 
-Reference< css::security::XCertificate > DocumentDigitalSignatures::selectSigningCertificate(OUString& rDescription)
+Reference< cpo::security::XCertificate > DocumentDigitalSignatures::selectSigningCertificate(OUString& rDescription)
 {
     std::map<OUString, OUString> aProperties;
-    Reference< css::security::XCertificate > xCert = chooseCertificatesImpl( nullptr, aProperties, CertificateChooserUserAction::SelectSign )[0];
+    Reference< cpo::security::XCertificate > xCert = chooseCertificatesImpl( nullptr, aProperties, CertificateChooserUserAction::SelectSign )[0];
     rDescription = aProperties[u"Description"_ustr];
     return xCert;
 }
 
-Reference<css::security::XCertificate>
+Reference<cpo::security::XCertificate>
 DocumentDigitalSignatures::selectSigningCertificateWithType(const CertificateKind certificateKind,
                                                             OUString& rDescription)
 {
     return SelectSigningCertificateWithType(nullptr, certificateKind, rDescription);
 }
 
-Reference<css::security::XCertificate>
+Reference<cpo::security::XCertificate>
 DocumentDigitalSignatures::SelectSigningCertificateWithType(SfxViewShell* pViewShell, const CertificateKind certificateKind, OUString& rDescription)
 {
     std::map<OUString, OUString> aProperties;
-    Reference<css::security::XCertificate> xCert
+    Reference<cpo::security::XCertificate> xCert
         = chooseCertificatesImpl(pViewShell, aProperties, CertificateChooserUserAction::SelectSign, certificateKind)[0];
     rDescription = aProperties[u"Description"_ustr];
     return xCert;
 }
 
-cpo::uno::Sequence<Reference<css::security::XCertificate>>
+cpo::uno::Sequence<Reference<cpo::security::XCertificate>>
 DocumentDigitalSignatures::chooseEncryptionCertificate(const CertificateKind certificateKind)
 {
     std::map<OUString, OUString> aProperties;
-    cpo::uno::Sequence< Reference< css::security::XCertificate > > aCerts=
+    cpo::uno::Sequence< Reference< cpo::security::XCertificate > > aCerts=
         chooseCertificatesImpl( nullptr, aProperties, CertificateChooserUserAction::Encrypt , certificateKind );
     if (aCerts.getLength() == 1 && !aCerts[0].is())
         // our error case contract is: empty sequence, so map that!
-        return cpo::uno::Sequence< Reference< css::security::XCertificate > >();
+        return cpo::uno::Sequence< Reference< cpo::security::XCertificate > >();
     else
         return aCerts;
 }
 
-cpo::uno::Reference< css::security::XCertificate > DocumentDigitalSignatures::chooseCertificateWithProps(Sequence<css::beans::PropertyValue>& rProperties)
+cpo::uno::Reference< cpo::security::XCertificate > DocumentDigitalSignatures::chooseCertificateWithProps(Sequence<css::beans::PropertyValue>& rProperties)
 {
     std::map<OUString, OUString> aProperties;
     auto xCert = chooseCertificatesImpl( nullptr, aProperties, CertificateChooserUserAction::Sign )[0];
@@ -763,7 +763,7 @@ bool DocumentDigitalSignatures::isLocationTrusted( const OUString& Location )
 }
 
 void DocumentDigitalSignatures::addAuthorToTrustedSources(
-    const Reference< css::security::XCertificate >& Author )
+    const Reference< cpo::security::XCertificate >& Author )
 {
     SvtSecurityOptions::Certificate aNewCert;
     aNewCert.SubjectName = Author->getIssuerName();
@@ -787,7 +787,7 @@ void DocumentDigitalSignatures::addLocationToTrustedSources( const OUString& Loc
 }
 
 bool DocumentDigitalSignatures::signDocumentWithCertificate(
-            cpo::uno::Reference<css::security::XCertificate> const & xCertificate,
+            cpo::uno::Reference<cpo::security::XCertificate> const & xCertificate,
             cpo::uno::Reference<css::embed::XStorage> const & xStorage,
             cpo::uno::Reference<css::io::XStream> const & xStream)
 {
@@ -833,7 +833,7 @@ void DocumentDigitalSignatures::SetSignScriptingContent(
 }
 
 bool DocumentDigitalSignatures::signScriptingContentWithCertificate(
-    cpo::uno::Reference<css::security::XCertificate> const& xCertificate,
+    cpo::uno::Reference<cpo::security::XCertificate> const& xCertificate,
     cpo::uno::Reference<css::embed::XStorage> const& xStorage,
     cpo::uno::Reference<css::io::XStream> const& xStream)
 {

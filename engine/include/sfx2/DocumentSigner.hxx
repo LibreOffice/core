@@ -16,7 +16,7 @@
 #include <rtl/ustring.hxx>
 #include <utility>
 
-namespace com::sun::star::security
+namespace cpo::security
 {
 class XCertificate;
 }
@@ -38,7 +38,7 @@ public:
     {
     }
 
-    bool signDocument(cpo::uno::Reference<css::security::XCertificate> const& rxCertificate);
+    bool signDocument(cpo::uno::Reference<cpo::security::XCertificate> const& rxCertificate);
 };
 
 } // namespace sfx2

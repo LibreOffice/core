@@ -17,35 +17,16 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-module com { module sun { module star { module security {
 
-/** Manage user certificate for temporary connections.
-    @see CertificateContainer
-*/
-interface XCertificateContainer
+
+module cpo { module security {
+
+
+exception SecurityInfrastructureException : cpo::uno::SecurityException
 {
-    /** Store the certificate in memory.
-        @param url
-        @param cert
-        @param trust
-        @return boolean
-     */
-
-    boolean addCertificate( [in] string url,
-                              [in] string cert, [in] boolean trust );
-
-    /** Check if a certificate was stored earlier before.
-        @param url
-        @param cert
-        @return CertificateContainerStatus
-
-      */
-
-    CertificateContainerStatus hasCertificate([in] string url,
-                              [in] string cert );
-
 };
 
-}; }; }; };
+
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

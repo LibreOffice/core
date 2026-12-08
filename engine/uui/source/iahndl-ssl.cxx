@@ -18,10 +18,10 @@
  */
 
 
-#include <com/sun/star/security/CertificateValidity.hpp>
-#include <com/sun/star/security/XCertificateExtension.hpp>
-#include <com/sun/star/security/XSanExtension.hpp>
-#include <com/sun/star/security/ExtAltNameType.hpp>
+#include <cpo/security/CertificateValidity.hpp>
+#include <cpo/security/XCertificateExtension.hpp>
+#include <cpo/security/XSanExtension.hpp>
+#include <cpo/security/ExtAltNameType.hpp>
 #include <com/sun/star/task/XInteractionAbort.hpp>
 #include <com/sun/star/task/XInteractionApprove.hpp>
 #include <com/sun/star/task/XInteractionRequest.hpp>

@@ -19,12 +19,12 @@
 
 #include <test/officeconnection.hxx>
 
-#include <com/sun/star/security/XSanExtension.hpp>
-#include <com/sun/star/security/ExtAltNameType.hpp>
+#include <cpo/security/XSanExtension.hpp>
+#include <cpo/security/ExtAltNameType.hpp>
 #include <com/sun/star/xml/crypto/XSecurityEnvironment.hpp>
 #include <com/sun/star/xml/crypto/SEInitializer.hpp>
 #include <com/sun/star/xml/crypto/XXMLSecurityContext.hpp>
-#include <com/sun/star/security/XCertificate.hpp>
+#include <cpo/security/XCertificate.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/beans/NamedValue.hpp>
 #include <cpo/uno/XComponentContext.hpp>
@@ -41,6 +41,7 @@
 #include <neon/ne_ssl.h>
 
 using namespace com::sun::star;
+using namespace cpo;
 
 #define OID_SUBJECT_ALTERNATIVE_NAME "2.5.29.17"
 

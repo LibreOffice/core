@@ -21,17 +21,17 @@
 
 #include <sal/config.h>
 #include <cppuhelper/implbase.hxx>
-#include <com/sun/star/security/XSanExtension.hpp>
-#include <com/sun/star/security/CertAltNameEntry.hpp>
+#include <cpo/security/XSanExtension.hpp>
+#include <cpo/security/CertAltNameEntry.hpp>
 #include <certificateextension_certextn.hxx>
 #include <vector>
 
 class SanExtensionImpl : public ::cppu::WeakImplHelper<
-    css::security::XSanExtension >
+    cpo::security::XSanExtension >
 {
     private:
         CertificateExtension_CertExtn m_Extn;
-        std::vector<css::security::CertAltNameEntry> m_Entries;
+        std::vector<cpo::security::CertAltNameEntry> m_Entries;
 
         static OString removeOIDFromString( const OString &oid);
 
@@ -59,7 +59,7 @@ class SanExtensionImpl : public ::cppu::WeakImplHelper<
 
         //Methods from XSanExtension
 
-        virtual cpo::uno::Sequence< css::security::CertAltNameEntry > getAlternativeNames() override ;
+        virtual cpo::uno::Sequence< cpo::security::CertAltNameEntry > getAlternativeNames() override ;
 } ;
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

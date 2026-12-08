@@ -20,11 +20,11 @@
 #pragma once
 
 #include <com/sun/star/embed/XStorage.hpp>
-#include <com/sun/star/security/DocumentSignatureInformation.hpp>
+#include <cpo/security/DocumentSignatureInformation.hpp>
 #include <cpo/uno/Sequence.hxx>
 #include <vcl/weld.hxx>
 
-namespace com::sun::star::security { class XCertificate; }
+namespace cpo::security { class XCertificate; }
 
 
 class MacroWarning : public weld::MessageDialogController
@@ -40,10 +40,10 @@ private:
     std::unique_ptr<weld::Button> mxEnableBtn;
     std::unique_ptr<weld::Button> mxDisableBtn;
 
-    cpo::uno::Reference< css::security::XCertificate >  mxCert;
+    cpo::uno::Reference< cpo::security::XCertificate >  mxCert;
     cpo::uno::Reference< css::embed::XStorage >         mxStore;
     OUString                                 maODFVersion;
-    const cpo::uno::Sequence< css::security::DocumentSignatureInformation >*    mpInfos;
+    const cpo::uno::Sequence< cpo::security::DocumentSignatureInformation >*    mpInfos;
 
     const bool          mbShowSignatures;
     sal_Int32           mnActSecLevel;
@@ -64,8 +64,8 @@ public:
 
     void    SetStorage( const cpo::uno::Reference < css::embed::XStorage >& rxStore,
                         const OUString& aODFVersion,
-                        const cpo::uno::Sequence< css::security::DocumentSignatureInformation >& _rInfos );
-    void    SetCertificate( const cpo::uno::Reference< css::security::XCertificate >& _rxCert );
+                        const cpo::uno::Sequence< cpo::security::DocumentSignatureInformation >& _rInfos );
+    void    SetCertificate( const cpo::uno::Reference< cpo::security::XCertificate >& _rxCert );
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

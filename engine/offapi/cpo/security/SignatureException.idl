@@ -17,35 +17,12 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-module com { module sun { module star { module security {
+module cpo { module security {
 
-/**
- * Service of DocumentDigitalSignatures
- */
-
-service DocumentDigitalSignatures : XDocumentDigitalSignatures
+exception SignatureException : cpo::security::CryptographyException
 {
-    /* default constructor */
-    createDefault();
-
-    /**
-        @param ODFVersion
-            the version of the signature
-     */
-    createWithVersion([in] string ODFVersion);
-
-    /**
-        @param ODFVersion
-            the version of the signature
-
-        @param HasValidDocumentSignature
-            indicates if the document already contains a document signature.
-
-     */
-    createWithVersionAndValidSignature([in] string ODFVersion,
-            [in] boolean HasValidDocumentSignature);
 };
 
-} ; } ; } ; } ;
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

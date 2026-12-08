@@ -17,26 +17,27 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-module com { module sun { module star { module security {
 
-/**
- * Constant definition of a certificate characters.
- *
- * The certificate characters will be defined as bit-wise constants.
- */
-constants CertificateCharacters
+module cpo { module security {
+
+
+/** Exception notifying a lacking permission to access data or execute code
+    thus it is thrown if permission ought to be denied.
+*/
+published exception AccessControlException : cpo::uno::SecurityException
 {
-    /**
-     * It is a self-signed certificate.
-     */
-    const long SELF_SIGNED = 0x00000001 ;
+    /** lacking permission.
 
-    /**
-     * A private key binding with the certificate is in user's profile.
-     */
-    const long HAS_PRIVATE_KEY = 0x00000004 ;
-} ;
+        @attention
+        If it is the case, that XAccessController::checkPermission() was called
+        passing a sequence< any >, i.e. a sequence of permissions are demanded,
+        then this any holds the sequence of lacking permissions in the same
+        order as they were passed to XAccessController::checkPermission().
+    */
+    any LackingPermission;
+};
 
-} ; } ; } ; } ;
+
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

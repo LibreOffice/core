@@ -19,7 +19,7 @@
 
 
 
-module com { module sun { module star { module security {
+module cpo { module security {
 
 
 /** Status of digital signatures in a document.
@@ -38,7 +38,7 @@ struct DocumentSignatureInformation
     boolean         SignatureIsValid;
     /**
      * Reflects the validity of the certificate.
-     * Contains a value from the constants of com::sun::star::security::CertificateValidity.
+     * Contains a value from the constants of cpo::security::CertificateValidity.
      */
     long CertificateStatus;
     /**
@@ -76,6 +76,6 @@ struct DocumentSignatureInformation
 };
 
 
-}; }; }; };
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -55,7 +55,7 @@
 #include <com/sun/star/util/XModifiable.hpp>
 #include <com/sun/star/util/RevisionTag.hpp>
 #include <com/sun/star/script/XStorageBasedLibraryContainer.hpp>
-#include <com/sun/star/security/DocumentDigitalSignatures.hpp>
+#include <cpo/security/DocumentDigitalSignatures.hpp>
 #include <com/sun/star/text/XTextRange.hpp>
 #include <com/sun/star/xml/crypto/CipherID.hpp>
 #include <com/sun/star/xml/crypto/DigestID.hpp>

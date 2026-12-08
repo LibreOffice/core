@@ -39,7 +39,7 @@
 
 namespace com::sun::star::beans { class XMaterialHolder; }
 namespace com::sun::star::io { class XOutputStream; }
-namespace com::sun::star::security { class XCertificate; }
+namespace cpo::security { class XCertificate; }
 
 class GDIMetaFile;
 class MapMode;
@@ -704,7 +704,7 @@ public:
         sal_uInt32                      DPIx, DPIy;     // how to handle MapMode( MapUnit::MapPixel )
                                                         // 0 here specifies a default handling
         PDFWriter::ColorMode            ColorMode;
-        cpo::uno::Reference< css::security::XCertificate> SignCertificate;
+        cpo::uno::Reference< cpo::security::XCertificate> SignCertificate;
         OUString                        SignTSA;
         /// Use reference XObject markup for PDF images.
         bool                            UseReferenceXObject;

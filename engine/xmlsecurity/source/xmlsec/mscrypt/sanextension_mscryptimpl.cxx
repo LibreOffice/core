@@ -23,8 +23,8 @@
 
 #include <rtl/uuid.h>
 #include <rtl/ustring.hxx>
-#include <com/sun/star/security/ExtAltNameType.hpp>
-#include <com/sun/star/security/CertAltNameEntry.hpp>
+#include <cpo/security/ExtAltNameType.hpp>
+#include <cpo/security/CertAltNameEntry.hpp>
 #include <com/sun/star/beans/NamedValue.hpp>
 #include <comphelper/sequence.hxx>
 #include <o3tl/char16_t2wchar_t.hxx>
@@ -33,9 +33,9 @@
 
 using namespace ::com::sun::star;
 using namespace ::cpo::uno ;
-using namespace ::com::sun::star::security ;
+using namespace ::cpo::security ;
 using namespace ::cpo::uno;
-using ::com::sun::star::security::XCertificateExtension ;
+using ::cpo::security::XCertificateExtension ;
 
 
 SanExtensionImpl::SanExtensionImpl() :
@@ -61,7 +61,7 @@ cpo::uno::Sequence< sal_Int8 > SanExtensionImpl::getExtensionValue() {
 }
 
 //Methods from XSanExtension
-cpo::uno::Sequence< css::security::CertAltNameEntry > SanExtensionImpl::getAlternativeNames(){
+cpo::uno::Sequence< cpo::security::CertAltNameEntry > SanExtensionImpl::getAlternativeNames(){
 
     if (!m_Entries.hasElements())
     {
@@ -122,7 +122,7 @@ cpo::uno::Sequence< css::security::CertAltNameEntry > SanExtensionImpl::getAlter
                 break;
           }
         }
-        m_Entries = ::comphelper::arrayToSequence< css::security::CertAltNameEntry >(arrCertAltNameEntry.get(), subjectName->cAltEntry);
+        m_Entries = ::comphelper::arrayToSequence< cpo::security::CertAltNameEntry >(arrCertAltNameEntry.get(), subjectName->cAltEntry);
     }
 
     return m_Entries;

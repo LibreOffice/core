@@ -57,7 +57,7 @@ using namespace ::com::sun::star::lang ;
 using namespace ::cpo;
 
 using ::com::sun::star::xml::crypto::XSecurityEnvironment ;
-using ::com::sun::star::security::XCertificate ;
+using ::cpo::security::XCertificate ;
 
 static rtl::Reference<X509Certificate_MSCryptImpl> MswcryCertContextToXCert( PCCERT_CONTEXT cert ) ;
 
@@ -717,7 +717,7 @@ uno::Reference< XCertificate > SecurityEnvironment_MSCryptImpl::createCertificat
 }
 
 static HCERTSTORE getCertStoreForIntermediatCerts(
-    const cpo::uno::Sequence< uno::Reference< css::security::XCertificate > >& seqCerts)
+    const cpo::uno::Sequence< uno::Reference< cpo::security::XCertificate > >& seqCerts)
 {
     HCERTSTORE store = CertOpenStore(CERT_STORE_PROV_MEMORY, 0, 0, 0, nullptr);
     if (store == nullptr)
@@ -797,10 +797,10 @@ static bool CheckUnitTestStore(PCCERT_CHAIN_CONTEXT const pChainContext, DWORD i
 //errors occur. See also
 //http://wiki.openoffice.org/wiki/Certificate_Path_Validation#Validation_status
 sal_Int32 SecurityEnvironment_MSCryptImpl::verifyCertificate(
-    const uno::Reference< css::security::XCertificate >& aCert,
-    const cpo::uno::Sequence< uno::Reference< css::security::XCertificate > >& seqCerts)
+    const uno::Reference< cpo::security::XCertificate >& aCert,
+    const cpo::uno::Sequence< uno::Reference< cpo::security::XCertificate > >& seqCerts)
 {
-    sal_Int32 validity = css::security::CertificateValidity::INVALID;
+    sal_Int32 validity = cpo::security::CertificateValidity::INVALID;
     PCCERT_CHAIN_CONTEXT pChainContext = nullptr;
     PCCERT_CONTEXT pCertContext = nullptr;
 
@@ -920,12 +920,12 @@ sal_Int32 SecurityEnvironment_MSCryptImpl::verifyCertificate(
                         && pChainContext->rgpChain[0]->TrustStatus.dwErrorStatus == CERT_TRUST_NO_ERROR)
                     {
                         SAL_INFO("xmlsecurity.xmlsec", "Certificate is valid.");
-                        validity = css::security::CertificateValidity::VALID;
+                        validity = cpo::security::CertificateValidity::VALID;
                     }
                     else if (CheckUnitTestStore(pChainContext, 0))
                     {
                         SAL_INFO("xmlsecurity.xmlsec", "root certificate found in extra test store");
-                        validity = css::security::CertificateValidity::VALID;
+                        validity = cpo::security::CertificateValidity::VALID;
                     }
                     else
                     {
@@ -936,14 +936,14 @@ sal_Int32 SecurityEnvironment_MSCryptImpl::verifyCertificate(
                 {
                     //valid and revocation information available
                     SAL_INFO("xmlsecurity.xmlsec", "Certificate is valid.");
-                    validity = css::security::CertificateValidity::VALID;
+                    validity = cpo::security::CertificateValidity::VALID;
                 }
             }
             else
             {
                 //invalid
                 SAL_INFO("xmlsecurity.xmlsec", "Certificate is invalid.");
-                validity = css::security::CertificateValidity::INVALID ;
+                validity = cpo::security::CertificateValidity::INVALID ;
             }
         }
         else
@@ -967,7 +967,7 @@ sal_Int32 SecurityEnvironment_MSCryptImpl::verifyCertificate(
     return validity ;
 }
 
-sal_Int32 SecurityEnvironment_MSCryptImpl::getCertificateCharacters( const cpo::uno::Reference< css::security::XCertificate >& aCert ) {
+sal_Int32 SecurityEnvironment_MSCryptImpl::getCertificateCharacters( const cpo::uno::Reference< cpo::security::XCertificate >& aCert ) {
     sal_Int32 characters ;
     PCCERT_CONTEXT pCertContext ;
 
@@ -982,9 +982,9 @@ sal_Int32 SecurityEnvironment_MSCryptImpl::getCertificateCharacters( const cpo::
 
     //Firstly, make sentence whether or not the cert is self-signed.
     if( CertCompareCertificateName( X509_ASN_ENCODING | PKCS_7_ASN_ENCODING, &(pCertContext->pCertInfo->Subject), &(pCertContext->pCertInfo->Issuer) ) ) {
-        characters |= css::security::CertificateCharacters::SELF_SIGNED ;
+        characters |= cpo::security::CertificateCharacters::SELF_SIGNED ;
     } else {
-        characters &= ~ css::security::CertificateCharacters::SELF_SIGNED ;
+        characters &= ~ cpo::security::CertificateCharacters::SELF_SIGNED ;
     }
 
     //Secondly, make sentence whether or not the cert has a private key.
@@ -1001,12 +1001,12 @@ sal_Int32 SecurityEnvironment_MSCryptImpl::getCertificateCharacters( const cpo::
                    &dwKeySpec,
                    &fCallerFreeProv )
         ) {
-            characters |=  css::security::CertificateCharacters::HAS_PRIVATE_KEY ;
+            characters |=  cpo::security::CertificateCharacters::HAS_PRIVATE_KEY ;
 
             if (hKey && fCallerFreeProv)
                 NCryptFreeObject(hKey);
         } else {
-            characters &= ~ css::security::CertificateCharacters::HAS_PRIVATE_KEY ;
+            characters &= ~ cpo::security::CertificateCharacters::HAS_PRIVATE_KEY ;
         }
     }
     return characters ;

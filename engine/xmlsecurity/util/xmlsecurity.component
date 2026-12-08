@@ -19,13 +19,13 @@
 
 <component loader="cpo.loader.SharedLibrary" environment="@CPPU_ENV@"
     xmlns="http://openoffice.org/2010/uno-components">
-  <implementation name="com.sun.star.security.CertificateContainer"
+  <implementation name="cpo.security.CertificateContainer"
       constructor="com_sun_star_security_CertificateContainer_get_implementation">
-    <service name="com.sun.star.security.CertificateContainer"/>
+    <service name="cpo.security.CertificateContainer"/>
   </implementation>
-  <implementation name="com.sun.star.security.DocumentDigitalSignatures"
+  <implementation name="cpo.security.DocumentDigitalSignatures"
       constructor="com_sun_star_security_DocumentDigitalSignatures_get_implementation">
-    <service name="com.sun.star.security.DocumentDigitalSignatures"/>
+    <service name="cpo.security.DocumentDigitalSignatures"/>
     <optional/>
   </implementation>
 </component>

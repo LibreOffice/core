@@ -9,7 +9,7 @@ excludelist:
     - cpo/reflection/XTypeDescriptionEnumerationAccess.hpp
     cppuhelper/source/access_control.cxx:
     # Needed for UnoType
-    - com/sun/star/security/RuntimePermission.hpp
+    - cpo/security/RuntimePermission.hpp
     - com/sun/star/io/FilePermission.hpp
     - com/sun/star/connection/SocketPermission.hpp
     cppuhelper/source/bootstrap.cxx:

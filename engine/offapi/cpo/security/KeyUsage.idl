@@ -17,14 +17,21 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-module com { module sun { module star { module security {
+module cpo { module security {
 
-
-exception CertificateException : cpo::uno::SecurityException
+constants KeyUsage
 {
+    const long DIGITAL_SIGNATURE = 0x80;
+    const long NON_REPUDIATION = 0x40;
+    const long KEY_ENCIPHERMENT = 0x20;
+    const long DATA_ENCIPHERMENT = 0x10;
+    const long KEY_AGREEMENT = 0x08;
+    const long KEY_CERT_SIGN = 0x04;
+    const long CRL_SIGN = 0x02;
 };
 
 
-}; }; }; };
+}; };
+
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

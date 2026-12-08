@@ -777,4 +777,4 @@ xmloff/inc/XMLThemeContext.hxx:45
 xmlscript/source/xmldlg_imexp/imp_share.hxx:535
     xmlscript::BulletinBoardElement mxDialogImport rtl::Reference<DialogImport>
 xmlsecurity/inc/certificatechooser.hxx:62
-    CertificateChooser mxEncryptToSelf cpo::uno::Reference<css::security::XCertificate>
+    CertificateChooser mxEncryptToSelf cpo::uno::Reference<cpo::security::XCertificate>

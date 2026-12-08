@@ -30,8 +30,8 @@
 #include <sfx2/viewsh.hxx>
 #include <svl/cryptosign.hxx>
 
-#include <com/sun/star/security/NoPasswordException.hpp>
-#include <com/sun/star/security/CertificateCharacters.hpp>
+#include <cpo/security/NoPasswordException.hpp>
+#include <cpo/security/CertificateCharacters.hpp>
 #include <com/sun/star/xml/crypto/NSSInitializer.hpp>  // tdf#161909 - maybe not needed
 
 #include <unotools/datetime.hxx>
@@ -205,7 +205,7 @@ void CertificateChooser::ImplInitialize(bool mbSearch)
 
     bool has_x509 = false;
     ::std::optional<int> oSelectRow;
-    cpo::uno::Sequence<uno::Reference< security::XCertificate>> xCerts;
+    cpo::uno::Sequence<uno::Reference< cpo::security::XCertificate>> xCerts;
     for (auto& secContext : mxSecurityContexts)
     {
         if (!secContext.is())
@@ -258,11 +258,11 @@ void CertificateChooser::ImplInitialize(bool mbSearch)
 
                 for (sal_Int32 nCert = xCerts.getLength(); nCert;)
                 {
-                    uno::Reference< security::XCertificate > xCert = xCerts[ --nCert ];
+                    uno::Reference< cpo::security::XCertificate > xCert = xCerts[ --nCert ];
                     // Check if we have a private key for this...
                     tools::Long nCertificateCharacters = secEnvironment->getCertificateCharacters(xCert);
 
-                    if (!(nCertificateCharacters & security::CertificateCharacters::HAS_PRIVATE_KEY))
+                    if (!(nCertificateCharacters & cpo::security::CertificateCharacters::HAS_PRIVATE_KEY))
                     {
                         ::comphelper::removeElementAt( xCerts, nCert );
                     }
@@ -270,7 +270,7 @@ void CertificateChooser::ImplInitialize(bool mbSearch)
                 xMemCerts[secContext] = xCerts;
             }
         }
-        catch (security::NoPasswordException&)
+        catch (cpo::security::NoPasswordException&)
         {
         }
 
@@ -350,9 +350,9 @@ void CertificateChooser::ImplInitialize(bool mbSearch)
     mbInitialized = true;
 }
 
-cpo::uno::Sequence<uno::Reference< css::security::XCertificate > > CertificateChooser::GetSelectedCertificates()
+cpo::uno::Sequence<uno::Reference< cpo::security::XCertificate > > CertificateChooser::GetSelectedCertificates()
 {
-    std::vector< uno::Reference< css::security::XCertificate > > aRet;
+    std::vector< uno::Reference< cpo::security::XCertificate > > aRet;
     if (meAction == CertificateChooserUserAction::Encrypt)
     {
         // for encryption, multiselection is enabled
@@ -364,7 +364,7 @@ cpo::uno::Sequence<uno::Reference< css::security::XCertificate > > CertificateCh
     }
     else
     {
-        uno::Reference< css::security::XCertificate > xCert;
+        uno::Reference< cpo::security::XCertificate > xCert;
         int nSel = m_xCertLB->get_selected_index();
         if (nSel != -1)
         {
@@ -395,7 +395,7 @@ OUString CertificateChooser::GetDescription() const
 
 OUString CertificateChooser::GetUsageText()
 {
-    cpo::uno::Sequence< uno::Reference<css::security::XCertificate> > xCerts =
+    cpo::uno::Sequence< uno::Reference<cpo::security::XCertificate> > xCerts =
         GetSelectedCertificates();
     return (xCerts.hasElements() && xCerts[0].is()) ?
         UsageInClearText(xCerts[0]->getCertificateUsage()) : OUString();

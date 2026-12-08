@@ -19,7 +19,7 @@
 
 #include "unknownauthdlg.hxx"
 
-#include <com/sun/star/security/DocumentDigitalSignatures.hpp>
+#include <cpo/security/DocumentDigitalSignatures.hpp>
 
 using namespace css;
 using namespace ::cpo;
@@ -38,14 +38,14 @@ IMPL_LINK_NOARG(UnknownAuthDialog, OKHdl_Impl, weld::Button&, void)
 
 IMPL_LINK_NOARG(UnknownAuthDialog, ViewCertHdl_Impl, weld::Button&, void)
 {
-    uno::Reference<css::security::XDocumentDigitalSignatures> xDocumentDigitalSignatures(
-        css::security::DocumentDigitalSignatures::createDefault(m_xContext));
+    uno::Reference<cpo::security::XDocumentDigitalSignatures> xDocumentDigitalSignatures(
+        cpo::security::DocumentDigitalSignatures::createDefault(m_xContext));
     xDocumentDigitalSignatures->setParentWindow(m_xDialog->GetXWindow());
     xDocumentDigitalSignatures->showCertificate(m_rXCert);
 }
 
 UnknownAuthDialog::UnknownAuthDialog(
-    weld::Window* pParent, const cpo::uno::Reference<css::security::XCertificate>& rXCert,
+    weld::Window* pParent, const cpo::uno::Reference<cpo::security::XCertificate>& rXCert,
     const cpo::uno::Reference<cpo::uno::XComponentContext>& xContext)
     : MessageDialogController(pParent, u"uui/ui/unknownauthdialog.ui"_ustr,
                               u"UnknownAuthDialog"_ustr)

@@ -251,7 +251,7 @@ IMPL_LINK_NOARG(MacroSecurityTrustedSourcesTP, ViewCertPBHdl, weld::Button&, voi
         return;
 
     const sal_uInt16 nSelected = m_xTrustCertLB->get_id(nEntry).toUInt32();
-    uno::Reference< css::security::XCertificate > xCert;
+    uno::Reference< cpo::security::XCertificate > xCert;
     try
     {
         xCert = m_pDlg->m_xSecurityEnvironment->getCertificate(m_aTrustedAuthors[nSelected].SubjectName,
@@ -378,7 +378,7 @@ void MacroSecurityTrustedSourcesTP::FillCertLB(const bool bShowWarnings)
         try
         {
             // create from RawData
-            uno::Reference< css::security::XCertificate > xCert = m_pDlg->m_xSecurityEnvironment->createCertificateFromAscii(rEntry.RawData);
+            uno::Reference< cpo::security::XCertificate > xCert = m_pDlg->m_xSecurityEnvironment->createCertificateFromAscii(rEntry.RawData);
             m_xTrustCertLB->append(OUString::number(nEntry), xmlsec::GetContentPart(xCert->getSubjectName(), xCert->getCertificateKind()));
             m_xTrustCertLB->set_text(nEntry, xmlsec::GetContentPart(xCert->getIssuerName(), xCert->getCertificateKind()), 1);
             m_xTrustCertLB->set_text(nEntry, utl::GetDateTimeString(xCert->getNotValidAfter()), 2);

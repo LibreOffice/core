@@ -12,7 +12,7 @@ excludelist:
     - com/sun/star/beans/XMaterialHolder.hpp
     filter/source/pdf/pdfexport.cxx:
     # Needed for direct member access
-    - com/sun/star/security/XCertificate.hpp
+    - cpo/security/XCertificate.hpp
     filter/source/pdf/pdfinteract.cxx:
     # Actually used
     - com/sun/star/task/XInteractionRequest.hpp

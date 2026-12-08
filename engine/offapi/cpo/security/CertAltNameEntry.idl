@@ -18,26 +18,28 @@
  */
 
 
-module com {  module sun {  module star {  module security {
 
+module cpo { module security {
 
-/** Exception notifying a lacking permission to access data or execute code
-    thus it is thrown if permission ought to be denied.
-*/
-published exception AccessControlException : cpo::uno::SecurityException
+/**
+ * struct contains a single entry within a Subject Alternative Name Extension of a
+ * X509 certificate.
+ */
+struct CertAltNameEntry
 {
-    /** lacking permission.
+    /**
+     * defines the type of the value. With this information you can determine how to interpret the Any value.
+     * @see cpo::security::ExtAltNameType
+     */
+    cpo::security::ExtAltNameType Type;
 
-        @attention
-        If it is the case, that XAccessController::checkPermission() was called
-        passing a sequence< any >, i.e. a sequence of permissions are demanded,
-        then this any holds the sequence of lacking permissions in the same
-        order as they were passed to XAccessController::checkPermission().
-    */
-    any LackingPermission;
+    /**
+     * stores the value of entry.
+     */
+    any     Value;
 };
 
 
-}; }; }; };
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

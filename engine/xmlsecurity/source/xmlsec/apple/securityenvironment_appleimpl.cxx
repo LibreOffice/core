@@ -13,15 +13,15 @@
 #include <algorithm>
 #include <vector>
 
-#include <com/sun/star/security/CertificateCharacters.hpp>
-#include <com/sun/star/security/CertificateValidity.hpp>
+#include <cpo/security/CertificateCharacters.hpp>
+#include <cpo/security/CertificateValidity.hpp>
 #include <comphelper/sequence.hxx>
 #include <sal/log.hxx>
 #include <svl/applekeychain.hxx>
 
 using namespace css;
 using namespace cpo;
-using css::security::XCertificate;
+using cpo::security::XCertificate;
 using svl::crypto::CFRef;
 
 namespace

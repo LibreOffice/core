@@ -16,7 +16,7 @@
 #include <vector>
 
 #include <cpo/uno/Sequence.hxx>
-#include <com/sun/star/security/XCertificate.hpp>
+#include <cpo/security/XCertificate.hpp>
 
 #include <comphelper/scopeguard.hxx>
 #include <comphelper/string.hxx>

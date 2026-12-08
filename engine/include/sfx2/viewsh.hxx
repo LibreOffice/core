@@ -78,7 +78,7 @@ namespace com::sun::star::frame { class XModel; }
 namespace com::sun::star::ui { class XContextMenuInterceptor; }
 namespace com::sun::star::ui { struct ContextMenuExecuteEvent; }
 namespace com::sun::star::view { class XRenderable; }
-namespace com::sun::star::security { class XCertificate; }
+namespace cpo::security { class XCertificate; }
 namespace svtools { enum ColorConfigEntry : int; }
 namespace svl::crypto { class CertificateOrName; }
 

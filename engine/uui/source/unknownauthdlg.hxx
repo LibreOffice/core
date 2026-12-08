@@ -19,7 +19,7 @@
 #pragma once
 
 #include <vcl/weld.hxx>
-#include <com/sun/star/security/XCertificate.hpp>
+#include <cpo/security/XCertificate.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 
 
@@ -33,14 +33,14 @@ private:
     std::unique_ptr<weld::RadioButton> m_xOptionButtonAccept;
 
     const cpo::uno::Reference< cpo::uno::XComponentContext >& m_xContext;
-    const cpo::uno::Reference< css::security::XCertificate >& m_rXCert;
+    const cpo::uno::Reference< cpo::security::XCertificate >& m_rXCert;
 
     DECL_LINK(OKHdl_Impl, weld::Button&, void);
     DECL_LINK(ViewCertHdl_Impl, weld::Button&, void);
 
 public:
     UnknownAuthDialog(weld::Window* pParent,
-        const cpo::uno::Reference< css::security::XCertificate >& rXCert,
+        const cpo::uno::Reference< cpo::security::XCertificate >& rXCert,
         const cpo::uno::Reference< cpo::uno::XComponentContext >& xContext);
 
     void setDescriptionText(const OUString &rText)

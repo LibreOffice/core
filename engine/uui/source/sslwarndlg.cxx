@@ -19,21 +19,21 @@
 
 #include "sslwarndlg.hxx"
 
-#include <com/sun/star/security/DocumentDigitalSignatures.hpp>
+#include <cpo/security/DocumentDigitalSignatures.hpp>
 
 using namespace css;
 using namespace ::cpo;
 
 IMPL_LINK_NOARG(SSLWarnDialog, ViewCertHdl, weld::Button&, void)
 {
-    uno::Reference< css::security::XDocumentDigitalSignatures > xDocumentDigitalSignatures
-        = css::security::DocumentDigitalSignatures::createDefault( m_xContext );
+    uno::Reference< cpo::security::XDocumentDigitalSignatures > xDocumentDigitalSignatures
+        = cpo::security::DocumentDigitalSignatures::createDefault( m_xContext );
     xDocumentDigitalSignatures->setParentWindow(m_xDialog->GetXWindow());
     xDocumentDigitalSignatures->showCertificate(m_rXCert);
 }
 
 SSLWarnDialog::SSLWarnDialog(weld::Window* pParent,
-    const cpo::uno::Reference< css::security::XCertificate >& rXCert,
+    const cpo::uno::Reference< cpo::security::XCertificate >& rXCert,
     const cpo::uno::Reference< cpo::uno::XComponentContext >& xContext)
     : MessageDialogController(pParent, u"uui/ui/sslwarndialog.ui"_ustr, u"SSLWarnDialog"_ustr)
     , m_xView(m_xBuilder->weld_button(u"view"_ustr))

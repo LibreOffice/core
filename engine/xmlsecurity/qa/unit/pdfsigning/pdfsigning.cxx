@@ -19,7 +19,7 @@
 #include <string_view>
 
 #include <com/sun/star/xml/crypto/SEInitializer.hpp>
-#include <com/sun/star/security/DocumentSignatureInformation.hpp>
+#include <cpo/security/DocumentSignatureInformation.hpp>
 
 #include <osl/file.hxx>
 #include <sal/log.hxx>

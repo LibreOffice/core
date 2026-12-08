@@ -40,7 +40,7 @@ excludelist:
     - com/sun/star/task/XStatusIndicator.hpp
     vcl/source/filter/ipdf/pdfdocument.cxx:
     # Actually these are used
-    - com/sun/star/security/XCertificate.hpp
+    - cpo/security/XCertificate.hpp
     - vector
     vcl/source/filter/jpeg/JpegWriter.hxx:
     # Needed for direct member access

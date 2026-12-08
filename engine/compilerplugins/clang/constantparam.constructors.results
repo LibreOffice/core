@@ -367,7 +367,7 @@ include/sfx2/dinfdlg.hxx:439
     const class rtl::OUString & sName
     ""
 include/sfx2/docfile.hxx:278
-    void SfxMedium::SignContents_Impl(class weld::Window *,_Bool,_Bool,class SfxViewShell *,const class std::function<void (_Bool)> &,const class rtl::OUString &,const class cpo::uno::Reference<class com::sun::star::security::XCertificate> &,const class cpo::uno::Reference<class com::sun::star::graphic::XGraphic> &,const class cpo::uno::Reference<class com::sun::star::graphic::XGraphic> &,const class rtl::OUString &)
+    void SfxMedium::SignContents_Impl(class weld::Window *,_Bool,_Bool,class SfxViewShell *,const class std::function<void (_Bool)> &,const class rtl::OUString &,const class cpo::uno::Reference<class cpo::security::XCertificate> &,const class cpo::uno::Reference<class com::sun::star::graphic::XGraphic> &,const class cpo::uno::Reference<class com::sun::star::graphic::XGraphic> &,const class rtl::OUString &)
     _Bool bHasValidDocumentSignature
     HasValidSignatures()
 include/sfx2/docfile.hxx:291

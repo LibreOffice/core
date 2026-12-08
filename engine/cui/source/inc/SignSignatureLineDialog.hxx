@@ -12,7 +12,7 @@
 
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/graphic/XGraphic.hpp>
-#include <com/sun/star/security/XCertificate.hpp>
+#include <cpo/security/XCertificate.hpp>
 #include <cpo/uno/Reference.hxx>
 
 class SignSignatureLineDialog : public SignatureLineDialogBase
@@ -34,7 +34,7 @@ private:
     std::unique_ptr<weld::Label> m_xLabelAddComment;
 
     cpo::uno::Reference<css::beans::XPropertySet> m_xShapeProperties;
-    cpo::uno::Reference<css::security::XCertificate> m_xSelectedCertifate;
+    cpo::uno::Reference<cpo::security::XCertificate> m_xSelectedCertifate;
     cpo::uno::Reference<css::graphic::XGraphic> m_xSignatureImage;
     OUString m_aSignatureLineId;
     OUString m_aSuggestedSignerName;

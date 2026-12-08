@@ -69,14 +69,14 @@ namespace
 {
 
 CERTCertificate const* GetNssCert(
-        cpo::uno::Reference<css::security::XCertificate> const& xCertificate)
+        cpo::uno::Reference<cpo::security::XCertificate> const& xCertificate)
 {
     X509Certificate_NssImpl *const pCert{dynamic_cast<X509Certificate_NssImpl*>(xCertificate.get())};
     return pCert ? pCert->getNssCert() : nullptr;
 }
 
 /// convert to xmlsec key - the returned value owns the certificate
-xmlSecKeyPtr CreateKeyFromCertificate(cpo::uno::Reference<css::security::XCertificate> const& xCertificate)
+xmlSecKeyPtr CreateKeyFromCertificate(cpo::uno::Reference<cpo::security::XCertificate> const& xCertificate)
 {
     CERTCertificate const* pCertificate{GetNssCert(xCertificate)};
     if (!pCertificate)
@@ -119,8 +119,8 @@ xmlSecKeyPtr CreateKeyFromCertificate(cpo::uno::Reference<css::security::XCertif
     return pKey;
 }
 
-cpo::uno::Reference<css::security::XCertificate> GetKeyCertificate(xmlSecKeyPtr pKey,
-    cpo::uno::Reference<css::security::XCertificate> const& xSigningCertificate)
+cpo::uno::Reference<cpo::security::XCertificate> GetKeyCertificate(xmlSecKeyPtr pKey,
+    cpo::uno::Reference<cpo::security::XCertificate> const& xSigningCertificate)
 {
     if (!pKey)
     {
@@ -279,7 +279,7 @@ XMLSignature_NssImpl::validate(
     setErrorRecorder();
 
     auto const pInternal{dynamic_cast<xmlsecurity::ISignatureTemplateInternal*>(aTemplate.get())};
-    cpo::uno::Reference<css::security::XCertificate> const xSigningCertificate{
+    cpo::uno::Reference<cpo::security::XCertificate> const xSigningCertificate{
         pInternal ? pInternal->GetSigningCertificate() : nullptr};
 
     sal_Int32 nSecurityEnvironment = aSecurityCtx->getSecurityEnvironmentNumber();

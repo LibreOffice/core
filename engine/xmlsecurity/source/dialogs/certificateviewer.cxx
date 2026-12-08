@@ -24,11 +24,11 @@
 #include <certificatechooser.hxx>
 #include <certificateviewer.hxx>
 #include <certificate.hxx>
-#include <com/sun/star/security/XCertificate.hpp>
+#include <cpo/security/XCertificate.hpp>
 
-#include <com/sun/star/security/CertificateCharacters.hpp>
+#include <cpo/security/CertificateCharacters.hpp>
 #include <com/sun/star/xml/crypto/XSecurityEnvironment.hpp>
-#include <com/sun/star/security/CertificateValidity.hpp>
+#include <cpo/security/CertificateValidity.hpp>
 
 #include <unotools/localedatawrapper.hxx>
 #include <unotools/datetime.hxx>
@@ -49,7 +49,7 @@ using namespace ::cpo::uno;
 
 CertificateViewer::CertificateViewer(weld::Window* _pParent,
         const cpo::uno::Reference< css::xml::crypto::XSecurityEnvironment >& _rxSecurityEnvironment,
-        const cpo::uno::Reference< css::security::XCertificate >& _rXCert, bool bCheckForPrivateKey,
+        const cpo::uno::Reference< cpo::security::XCertificate >& _rXCert, bool bCheckForPrivateKey,
         CertificateChooser* pParentChooser)
     : GenericDialogController(_pParent, u"xmlsec/ui/viewcertdialog.ui"_ustr, u"ViewCertDialog"_ustr)
     , mbCheckForPrivateKey(bCheckForPrivateKey)
@@ -100,9 +100,9 @@ CertificateViewerGeneralTP::CertificateViewerGeneralTP(weld::Container* pParent,
 {
     //Verify the certificate
     sal_Int32 certStatus = mpDlg->mxSecurityEnvironment->verifyCertificate(mpDlg->mxCert,
-         Sequence<Reference<css::security::XCertificate> >());
+         Sequence<Reference<cpo::security::XCertificate> >());
 
-    bool bCertValid = certStatus == css::security::CertificateValidity::VALID;
+    bool bCertValid = certStatus == cpo::security::CertificateValidity::VALID;
 
     if ( !bCertValid )
     {
@@ -111,7 +111,7 @@ CertificateViewerGeneralTP::CertificateViewerGeneralTP(weld::Container* pParent,
     }
 
     // insert data
-    cpo::uno::Reference< css::security::XCertificate > xCert = mpDlg->mxCert;
+    cpo::uno::Reference< cpo::security::XCertificate > xCert = mpDlg->mxCert;
 
     OUString sSubjectName(xmlsec::GetContentPart(xCert->getSubjectName(), xCert->getCertificateKind()));
     if (!sSubjectName.isEmpty())
@@ -142,7 +142,7 @@ CertificateViewerGeneralTP::CertificateViewerGeneralTP(weld::Container* pParent,
     if (pDlg->mbCheckForPrivateKey)
     {
         tools::Long nCertificateCharacters = pDlg->mxSecurityEnvironment->getCertificateCharacters(xCert);
-        bHasPrivateKey = (nCertificateCharacters & security::CertificateCharacters::HAS_PRIVATE_KEY);
+        bHasPrivateKey = (nCertificateCharacters & cpo::security::CertificateCharacters::HAS_PRIVATE_KEY);
     }
     if (!bHasPrivateKey)
     {
@@ -174,7 +174,7 @@ CertificateViewerDetailsTP::CertificateViewerDetailsTP(weld::Container* pParent,
     m_xElementsLB->set_column_fixed_widths( { nWidth / 2 } );
 
     // fill list box
-    Reference< security::XCertificate > xCert = mpDlg->mxCert;
+    Reference< cpo::security::XCertificate > xCert = mpDlg->mxCert;
     sal_uInt16                  nLineBreak = 16;
     const char* const pHexSep = " ";
     OUString                aLBEntry;
@@ -297,20 +297,20 @@ void CertificateViewerCertPathTP::ActivatePage()
         return;
 
     mbFirstActivateDone = true;
-    Sequence< Reference< security::XCertificate > > aCertPath =
+    Sequence< Reference< cpo::security::XCertificate > > aCertPath =
         mpParent->mxSecurityEnvironment->buildCertificatePath( mpParent->mxCert );
-    const Reference< security::XCertificate >* pCertPath = aCertPath.getConstArray();
+    const Reference< cpo::security::XCertificate >* pCertPath = aCertPath.getConstArray();
 
     sal_Int32 i, nCnt = aCertPath.getLength();
     std::unique_ptr<weld::TreeIter> xParent;
     for (i = nCnt-1; i >= 0; i--)
     {
-        const Reference< security::XCertificate > rCert = pCertPath[ i ];
+        const Reference< cpo::security::XCertificate > rCert = pCertPath[ i ];
         OUString sName = xmlsec::GetContentPart( rCert->getSubjectName(), rCert->getCertificateKind() );
         //Verify the certificate
         sal_Int32 certStatus = mpDlg->mxSecurityEnvironment->verifyCertificate(rCert,
-             Sequence<Reference<css::security::XCertificate> >());
-        bool bCertValid = certStatus == css::security::CertificateValidity::VALID;
+             Sequence<Reference<cpo::security::XCertificate> >());
+        bool bCertValid = certStatus == cpo::security::CertificateValidity::VALID;
         InsertCert(xParent.get(), sName, rCert, bCertValid);
         if (!xParent)
         {
@@ -378,7 +378,7 @@ IMPL_LINK_NOARG(CertificateViewerCertPathTP, CertSelectHdl, weld::TreeView&, voi
 }
 
 void CertificateViewerCertPathTP::InsertCert(const weld::TreeIter* pParent, const OUString& rName,
-                                             const cpo::uno::Reference< css::security::XCertificate >& rxCert,
+                                             const cpo::uno::Reference< cpo::security::XCertificate >& rxCert,
                                              bool bValid)
 {
     auto const sImage = bValid ? std::u16string_view(u"" BMP_CERT_OK) : std::u16string_view(u"" BMP_CERT_NOT_OK);

@@ -38,12 +38,12 @@ XMLSignatureTemplateImpl::XMLSignatureTemplateImpl()
 XMLSignatureTemplateImpl::~XMLSignatureTemplateImpl() {
 }
 
-cpo::uno::Reference<css::security::XCertificate> XMLSignatureTemplateImpl::GetSigningCertificate()
+cpo::uno::Reference<cpo::security::XCertificate> XMLSignatureTemplateImpl::GetSigningCertificate()
 {
     return m_xSigningCertificate;
 }
 
-void XMLSignatureTemplateImpl::SetVerifiedCertificate(cpo::uno::Reference<css::security::XCertificate> const& xCertificate)
+void XMLSignatureTemplateImpl::SetVerifiedCertificate(cpo::uno::Reference<cpo::security::XCertificate> const& xCertificate)
 {
     m_xVerifiedCertificate = xCertificate;
 }

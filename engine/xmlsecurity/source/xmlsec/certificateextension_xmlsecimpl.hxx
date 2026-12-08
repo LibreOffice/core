@@ -21,11 +21,11 @@
 
 #include <sal/config.h>
 #include <cppuhelper/implbase.hxx>
-#include <com/sun/star/security/XCertificateExtension.hpp>
+#include <cpo/security/XCertificateExtension.hpp>
 #include "certificateextension_certextn.hxx"
 
 class CertificateExtension_XmlSecImpl : public ::cppu::WeakImplHelper<
-    css::security::XCertificateExtension >
+    cpo::security::XCertificateExtension >
 {
     private:
         CertificateExtension_CertExtn m_Extn;

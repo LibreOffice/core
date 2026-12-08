@@ -17,7 +17,7 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-module com { module sun { module star { module security {
+module cpo { module security {
 
 /**
  * Constant definition of a certificate characters.
@@ -109,6 +109,6 @@ constants CertificateValidity
     const long CHAIN_INCOMPLETE = 0x00020000 ;
 } ;
 
-} ; } ; } ; } ;
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

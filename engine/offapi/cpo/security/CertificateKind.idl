@@ -7,7 +7,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-module com { module sun { module star { module security {
+module cpo { module security {
 
 /**
  * Enum definition of a certificate kind ( X509, OpenPGP )
@@ -27,6 +27,6 @@ enum CertificateKind
     NONE
 };
 
-} ; } ; } ; } ;
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

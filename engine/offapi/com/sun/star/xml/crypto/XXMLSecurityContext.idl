@@ -31,7 +31,7 @@ interface XXMLSecurityContext : cpo::uno::XInterface
      * Add personal security environment , and return the index of the added environment.
      */
     long addSecurityEnvironment( [in] XSecurityEnvironment aSecurityEnvironment
-    ) raises( com::sun::star::security::SecurityInfrastructureException ) ;
+    ) raises( cpo::security::SecurityInfrastructureException ) ;
 
     /**
      * Get the number of security environments

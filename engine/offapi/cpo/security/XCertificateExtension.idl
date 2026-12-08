@@ -17,15 +17,31 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
+module cpo { module security {
 
-module com { module sun { module star { module security {
-
-
-exception CryptographyException : cpo::uno::SecurityException
+/**
+ * Interface of a PKI Certificate
+ *
+ * <p>This interface represents a x509 certificate.</p>
+ */
+interface XCertificateExtension : cpo::uno::XInterface
 {
+    /**
+     * Check whether it is a critical extension
+     */
+    boolean isCritical() ;
+
+    /**
+     * Get the extension object identifier in string.
+     */
+    [attribute, readonly] sequence< byte > ExtensionId ;
+
+    /**
+     * Get the extension value
+     */
+    [attribute, readonly] sequence< byte > ExtensionValue ;
 };
 
-
-}; }; }; };
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

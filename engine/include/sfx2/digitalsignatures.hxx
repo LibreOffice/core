@@ -14,8 +14,8 @@
 #include <com/sun/star/embed/XStorage.hpp>
 #include <com/sun/star/frame/XModel.hpp>
 #include <com/sun/star/io/XStream.hpp>
-#include <com/sun/star/security/XCertificate.hpp>
-#include <com/sun/star/security/CertificateKind.hpp>
+#include <cpo/security/XCertificate.hpp>
+#include <cpo/security/CertificateKind.hpp>
 
 #include <sal/types.h>
 
@@ -27,7 +27,7 @@ class SigningContext;
 
 namespace sfx2
 {
-/// Extension of css::security::XDocumentDigitalSignatures for internal purposes.
+/// Extension of cpo::security::XDocumentDigitalSignatures for internal purposes.
 class SAL_NO_VTABLE SAL_DLLPUBLIC_RTTI SAL_LOPLUGIN_ANNOTATE("crosscast") DigitalSignatures
 {
 public:
@@ -58,9 +58,9 @@ public:
         = 0;
 
     /// View-aware replacement for selectSigningCertificateWithType().
-    virtual cpo::uno::Reference<css::security::XCertificate>
+    virtual cpo::uno::Reference<cpo::security::XCertificate>
     SelectSigningCertificateWithType(SfxViewShell* pViewShell,
-                                     const css::security::CertificateKind certificateKind,
+                                     const cpo::security::CertificateKind certificateKind,
                                      OUString& rDescription)
         = 0;
 

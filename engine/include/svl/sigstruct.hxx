@@ -30,7 +30,7 @@
 #include <vector>
 
 namespace com::sun::star::graphic { class XGraphic; }
-namespace com::sun::star::security { class XCertificate; }
+namespace cpo::security { class XCertificate; }
 
 /*
  * type of reference
@@ -130,7 +130,7 @@ struct SignatureInformation
     /// XAdES SigningCertificate values
     std::vector<X509CertInfoRef> SigningCertificates;
     /// X509 certificate whose public key verified the signature
-    cpo::uno::Reference<css::security::XCertificate> xVerifiedCertificate;
+    cpo::uno::Reference<cpo::security::XCertificate> xVerifiedCertificate;
 
     OUString ouSignatureId;
     // signature may contain multiple time stamps - check they're consistent

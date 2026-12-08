@@ -30,19 +30,19 @@
 #include <cppuhelper/implbase.hxx>
 #include <cpo/uno/Exception.hpp>
 #include <cpo/uno/SecurityException.hpp>
-#include <com/sun/star/security/XCertificateExtension.hpp>
-#include <com/sun/star/security/XSanExtension.hpp>
-#include <com/sun/star/security/CertAltNameEntry.hpp>
+#include <cpo/security/XCertificateExtension.hpp>
+#include <cpo/security/XSanExtension.hpp>
+#include <cpo/security/CertAltNameEntry.hpp>
 
 class SanExtensionImpl : public ::cppu::WeakImplHelper<
-    css::security::XSanExtension >
+    cpo::security::XSanExtension >
 {
     private:
         bool m_critical ;
         cpo::uno::Sequence< sal_Int8 > m_xExtnId ;
         cpo::uno::Sequence< sal_Int8 > m_xExtnValue ;
 
-        cpo::uno::Sequence< css::security::CertAltNameEntry > m_Entries;
+        cpo::uno::Sequence< cpo::security::CertAltNameEntry > m_Entries;
 
     public:
         SanExtensionImpl() ;
@@ -57,7 +57,7 @@ class SanExtensionImpl : public ::cppu::WeakImplHelper<
 
         //Methods from XSanExtension
 
-        virtual cpo::uno::Sequence< css::security::CertAltNameEntry > getAlternativeNames() override;
+        virtual cpo::uno::Sequence< cpo::security::CertAltNameEntry > getAlternativeNames() override;
 
         //Helper method
         void setCertExtn( unsigned char* value, unsigned int vlen, unsigned char* id, unsigned int idlen, bool critical ) ;

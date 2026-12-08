@@ -33,8 +33,8 @@
 #include <cpo/uno/SecurityException.hpp>
 #include <com/sun/star/embed/XStorage.hpp>
 #include <com/sun/star/container/XNameAccess.hpp>
-#include <com/sun/star/security/CertificateValidity.hpp>
-#include <com/sun/star/security/CertificateKind.hpp>
+#include <cpo/security/CertificateValidity.hpp>
+#include <cpo/security/CertificateKind.hpp>
 #include <com/sun/star/system/SystemShellExecute.hpp>
 #include <com/sun/star/system/SystemShellExecuteFlags.hpp>
 
@@ -67,7 +67,7 @@
 #endif
 
 using namespace comphelper;
-using namespace css::security;
+using namespace cpo::security;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace css;
@@ -671,7 +671,7 @@ void DigitalSignaturesDialog::ImplFillSignaturesBox()
                 aElementsToBeVerified = DocumentSignatureHelper::CreateElementList(maSignatureManager.getStore(), maSignatureManager.getSignatureMode(), mode);
 
             const SignatureInformation& rInfo = maSignatureManager.getCurrentSignatureInformations()[n];
-            uno::Reference< css::security::XCertificate > xCert = getCertificate(rInfo);
+            uno::Reference< cpo::security::XCertificate > xCert = getCertificate(rInfo);
 
             OUString aSubject;
             OUString aIssuer;
@@ -685,9 +685,9 @@ void DigitalSignaturesDialog::ImplFillSignaturesBox()
                 //check the validity of the cert
                 try {
                     sal_Int32 certResult = getSecurityEnvironmentForCertificate(xCert)->verifyCertificate(xCert,
-                                                                                                          Sequence<uno::Reference<security::XCertificate> >());
+                                                                                                          Sequence<uno::Reference<cpo::security::XCertificate> >());
 
-                    bCertValid = certResult == css::security::CertificateValidity::VALID;
+                    bCertValid = certResult == cpo::security::CertificateValidity::VALID;
                     if ( bCertValid )
                         nValidCerts++;
 
@@ -820,10 +820,10 @@ void DigitalSignaturesDialog::ImplFillSignaturesBox()
     SignatureHighlightHdl(*m_xSignaturesLB);
 }
 
-uno::Reference<security::XCertificate> DigitalSignaturesDialog::getCertificate(const SignatureInformation& rInfo)
+uno::Reference<cpo::security::XCertificate> DigitalSignaturesDialog::getCertificate(const SignatureInformation& rInfo)
 {
     uno::Reference<xml::crypto::XSecurityEnvironment> xSecEnv = maSignatureManager.getSecurityEnvironment();
-    uno::Reference<security::XCertificate> xCert;
+    uno::Reference<cpo::security::XCertificate> xCert;
 
     //First we try to get the certificate which is embedded in the XML Signature
     if (xSecEnv.is() && rInfo.GetSigningCertificate() && !rInfo.GetSigningCertificate()->X509Certificate.isEmpty())
@@ -849,7 +849,7 @@ uno::Reference<security::XCertificate> DigitalSignaturesDialog::getCertificate(c
     return xCert;
 }
 
-uno::Reference<xml::crypto::XSecurityEnvironment> DigitalSignaturesDialog::getSecurityEnvironmentForCertificate(const uno::Reference<security::XCertificate>& xCert)
+uno::Reference<xml::crypto::XSecurityEnvironment> DigitalSignaturesDialog::getSecurityEnvironmentForCertificate(const uno::Reference<cpo::security::XCertificate>& xCert)
 {
     switch(xCert->getCertificateKind())
     {
@@ -876,7 +876,7 @@ void DigitalSignaturesDialog::ImplShowSignaturesDetails()
 
     sal_uInt16 nSelected = m_xSignaturesLB->get_id(nEntry).toUInt32();
     const SignatureInformation& rInfo = maSignatureManager.getCurrentSignatureInformations()[ nSelected ];
-    uno::Reference<security::XCertificate> xCert = getCertificate(rInfo);
+    uno::Reference<cpo::security::XCertificate> xCert = getCertificate(rInfo);
 
     if ( xCert.is() )
     {

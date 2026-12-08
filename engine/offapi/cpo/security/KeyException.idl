@@ -18,14 +18,14 @@
  */
 
 
-module com { module sun { module star { module security {
+module cpo { module security {
 
 
-exception EncryptionException : com::sun::star::security::CryptographyException
+exception KeyException : cpo::uno::SecurityException
 {
 };
 
 
-}; }; }; };
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -163,13 +163,13 @@ cpo::uno::Sequence< sal_Int8 > X509Certificate_NssImpl::getSubjectUniqueID() {
     }
 }
 
-cpo::uno::Sequence< cpo::uno::Reference< css::security::XCertificateExtension > > X509Certificate_NssImpl::getExtensions() {
+cpo::uno::Sequence< cpo::uno::Reference< cpo::security::XCertificateExtension > > X509Certificate_NssImpl::getExtensions() {
     if( m_pCert != nullptr && m_pCert->extensions != nullptr ) {
         CERTCertExtension** extns ;
         int len ;
 
         for( len = 0, extns = m_pCert->extensions; *extns != nullptr; len ++, extns ++ ) ;
-        cpo::uno::Sequence< cpo::uno::Reference< css::security::XCertificateExtension > > xExtns( len ) ;
+        cpo::uno::Sequence< cpo::uno::Reference< cpo::security::XCertificateExtension > > xExtns( len ) ;
         auto xExtnsRange = asNonConstRange(xExtns);
 
         for( extns = m_pCert->extensions, len = 0; *extns != nullptr; extns ++, len ++ ) {
@@ -211,11 +211,11 @@ cpo::uno::Sequence< cpo::uno::Reference< css::security::XCertificateExtension > 
 
         return xExtns ;
     } else {
-        return cpo::uno::Sequence< cpo::uno::Reference< css::security::XCertificateExtension > > ();
+        return cpo::uno::Sequence< cpo::uno::Reference< cpo::security::XCertificateExtension > > ();
     }
 }
 
-cpo::uno::Reference< css::security::XCertificateExtension > X509Certificate_NssImpl::findCertificateExtension( const cpo::uno::Sequence< sal_Int8 >& oid ) {
+cpo::uno::Reference< cpo::security::XCertificateExtension > X509Certificate_NssImpl::findCertificateExtension( const cpo::uno::Sequence< sal_Int8 >& oid ) {
     if( m_pCert != nullptr && m_pCert->extensions != nullptr ) {
         CERTCertExtension** extns ;
         SECItem idItem ;
@@ -223,7 +223,7 @@ cpo::uno::Reference< css::security::XCertificateExtension > X509Certificate_NssI
         idItem.data = reinterpret_cast<unsigned char *>(const_cast<sal_Int8 *>(oid.getConstArray()));
         idItem.len = oid.getLength() ;
 
-        cpo::uno::Reference<css::security::XCertificateExtension> xExtn;
+        cpo::uno::Reference<cpo::security::XCertificateExtension> xExtn;
         for( extns = m_pCert->extensions; *extns != nullptr; extns ++ ) {
             if( SECITEM_CompareItem( &idItem, &(*extns)->id ) == SECEqual ) {
                 const SECItem id = (*extns)->id;
@@ -453,9 +453,9 @@ cpo::uno::Sequence< sal_Int8 > X509Certificate_NssImpl::getMD5Thumbprint()
     return getThumbprint(m_pCert, SEC_OID_MD5);
 }
 
-css::security::CertificateKind X509Certificate_NssImpl::getCertificateKind()
+cpo::security::CertificateKind X509Certificate_NssImpl::getCertificateKind()
 {
-    return css::security::CertificateKind_X509;
+    return cpo::security::CertificateKind_X509;
 }
 
 sal_Int32 X509Certificate_NssImpl::getCertificateUsage(  )

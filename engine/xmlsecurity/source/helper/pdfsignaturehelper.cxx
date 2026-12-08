@@ -13,9 +13,9 @@
 
 #include <com/sun/star/io/XTruncate.hpp>
 #include <com/sun/star/io/XStream.hpp>
-#include <com/sun/star/security/CertificateValidity.hpp>
+#include <cpo/security/CertificateValidity.hpp>
 #include <cpo/uno/SecurityException.hpp>
-#include <com/sun/star/security/DocumentSignatureInformation.hpp>
+#include <cpo/security/DocumentSignatureInformation.hpp>
 #include <com/sun/star/xml/crypto/XSecurityEnvironment.hpp>
 #include <com/sun/star/drawing/XShapes.hpp>
 #include <com/sun/star/frame/XModel.hpp>
@@ -490,11 +490,11 @@ SignatureInformations const& PDFSignatureHelper::GetSignatureInformations() cons
     return m_aSignatureInfos;
 }
 
-cpo::uno::Sequence<security::DocumentSignatureInformation>
+cpo::uno::Sequence<cpo::security::DocumentSignatureInformation>
 PDFSignatureHelper::GetDocumentSignatureInformations(
     const uno::Reference<xml::crypto::XSecurityEnvironment>& xSecEnv) const
 {
-    cpo::uno::Sequence<security::DocumentSignatureInformation> aRet(m_aSignatureInfos.size());
+    cpo::uno::Sequence<cpo::security::DocumentSignatureInformation> aRet(m_aSignatureInfos.size());
     auto aRetRange = asNonConstRange(aRet);
 
     for (size_t i = 0; i < m_aSignatureInfos.size(); ++i)
@@ -521,11 +521,11 @@ PDFSignatureHelper::GetDocumentSignatureInformations(
             catch (const cpo::uno::SecurityException&)
             {
                 DBG_UNHANDLED_EXCEPTION("xmlsecurity.helper", "failed to verify certificate");
-                rExternal.CertificateStatus = security::CertificateValidity::INVALID;
+                rExternal.CertificateStatus = cpo::security::CertificateValidity::INVALID;
             }
         }
         else
-            rExternal.CertificateStatus = security::CertificateValidity::INVALID;
+            rExternal.CertificateStatus = cpo::security::CertificateValidity::INVALID;
     }
 
     return aRet;

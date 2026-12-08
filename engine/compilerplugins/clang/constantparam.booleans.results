@@ -4581,11 +4581,11 @@ xmlscript/source/xmldlg_imexp/exp_share.hxx:224
     _Bool forceAttribute
     0
 xmlsecurity/inc/certificateviewer.hxx:58
-    void CertificateViewer::CertificateViewer(class weld::Window *,const class cpo::uno::Reference<class com::sun::star::xml::crypto::XSecurityEnvironment> &,const class cpo::uno::Reference<class com::sun::star::security::XCertificate> &,_Bool,class CertificateChooser *)
+    void CertificateViewer::CertificateViewer(class weld::Window *,const class cpo::uno::Reference<class com::sun::star::xml::crypto::XSecurityEnvironment> &,const class cpo::uno::Reference<class cpo::security::XCertificate> &,_Bool,class CertificateChooser *)
     _Bool bCheckForPrivateKey
     0
 xmlsecurity/inc/certificateviewer.hxx:58
-    void CertificateViewer::CertificateViewer(class weld::Window *,const class cpo::uno::Reference<class com::sun::star::xml::crypto::XSecurityEnvironment> &,const class cpo::uno::Reference<class com::sun::star::security::XCertificate> &,_Bool,class CertificateChooser *)
+    void CertificateViewer::CertificateViewer(class weld::Window *,const class cpo::uno::Reference<class com::sun::star::xml::crypto::XSecurityEnvironment> &,const class cpo::uno::Reference<class cpo::security::XCertificate> &,_Bool,class CertificateChooser *)
     class CertificateChooser * pParentChooser
     0
 xmlsecurity/source/component/documentdigitalsignatures.cxx:92

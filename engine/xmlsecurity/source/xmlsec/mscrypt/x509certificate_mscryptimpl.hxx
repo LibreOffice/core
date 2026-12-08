@@ -32,12 +32,12 @@
 #include <cpo/uno/Exception.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <cpo/uno/SecurityException.hpp>
-#include <com/sun/star/security/CertificateKind.hpp>
-#include <com/sun/star/security/XCertificate.hpp>
+#include <cpo/security/CertificateKind.hpp>
+#include <cpo/security/XCertificate.hpp>
 #include <certificate.hxx>
 
 class X509Certificate_MSCryptImpl : public ::cppu::WeakImplHelper<
-    css::security::XCertificate ,
+    cpo::security::XCertificate ,
     css::lang::XServiceInfo > , public xmlsecurity::Certificate
 {
     private:
@@ -57,15 +57,15 @@ class X509Certificate_MSCryptImpl : public ::cppu::WeakImplHelper<
         virtual css::util::DateTime getNotValidAfter() override;
         virtual cpo::uno::Sequence< sal_Int8 > getIssuerUniqueID() override;
         virtual cpo::uno::Sequence< sal_Int8 > getSubjectUniqueID() override;
-        virtual cpo::uno::Sequence< cpo::uno::Reference< css::security::XCertificateExtension > > getExtensions() override;
-        virtual cpo::uno::Reference< css::security::XCertificateExtension > findCertificateExtension( const cpo::uno::Sequence< sal_Int8 >& oid ) override;
+        virtual cpo::uno::Sequence< cpo::uno::Reference< cpo::security::XCertificateExtension > > getExtensions() override;
+        virtual cpo::uno::Reference< cpo::security::XCertificateExtension > findCertificateExtension( const cpo::uno::Sequence< sal_Int8 >& oid ) override;
         virtual cpo::uno::Sequence< sal_Int8 > getEncoded() override;
         virtual OUString getSubjectPublicKeyAlgorithm() override;
         virtual cpo::uno::Sequence< sal_Int8 > getSubjectPublicKeyValue() override;
         virtual OUString getSignatureAlgorithm() override;
         virtual cpo::uno::Sequence< sal_Int8 > getSHA1Thumbprint() override;
         virtual cpo::uno::Sequence< sal_Int8 > getMD5Thumbprint() override;
-        virtual css::security::CertificateKind getCertificateKind() override;
+        virtual cpo::security::CertificateKind getCertificateKind() override;
 
 
         virtual sal_Int32 getCertificateUsage( ) override;

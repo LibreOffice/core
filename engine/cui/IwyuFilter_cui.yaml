@@ -19,7 +19,7 @@ excludelist:
     cui/source/dialogs/SignSignatureLineDialog.cxx:
     # Actually used
     - com/sun/star/graphic/XGraphic.hpp
-    - com/sun/star/security/XCertificate.hpp
+    - cpo/security/XCertificate.hpp
     cui/source/factory/dlgfact.cxx:
     # Needed on WIN
     - fileextcheckdlg.hxx

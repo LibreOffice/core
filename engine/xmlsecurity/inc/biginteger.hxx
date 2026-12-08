@@ -27,7 +27,7 @@
 
 #include <cpo/uno/Sequence.h>
 #include <cpo/uno/Reference.h>
-#include <com/sun/star/security/XCertificate.hpp>
+#include <cpo/security/XCertificate.hpp>
 
 #include "xsecxmlsecdllapi.h"
 
@@ -50,8 +50,8 @@ XSECXMLSEC_DLLPUBLIC bool EqualDistinguishedNames(std::u16string_view rName1,
                                                   std::u16string_view rName2, EqualMode eMode);
 
 inline bool
-IsIssuerOf(cpo::uno::Reference<css::security::XCertificate> const& xIssuer,
-           cpo::uno::Reference<css::security::XCertificate> const& xCertificate)
+IsIssuerOf(cpo::uno::Reference<cpo::security::XCertificate> const& xIssuer,
+           cpo::uno::Reference<cpo::security::XCertificate> const& xCertificate)
 {
     return EqualDistinguishedNames(xCertificate->getIssuerName(), xIssuer->getSubjectName(), xmlsecurity::NOCOMPAT)
         && xCertificate->getIssuerUniqueID() == xIssuer->getSubjectUniqueID();

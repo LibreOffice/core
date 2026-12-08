@@ -17,7 +17,7 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-module com { module sun { module star { module security {
+module cpo { module security {
 
 /**
  * Constant definition of a certificate container status.
@@ -28,7 +28,7 @@ enum ExtAltNameType
      * Customize name/value pair
      * The value of CertAltNameEntry contains a NamedValue.
      *
-     * @see com::sun::star::security::CertAltNameEntry
+     * @see cpo::security::CertAltNameEntry
      */
     OTHER_NAME,
 
@@ -36,7 +36,7 @@ enum ExtAltNameType
      * The entry contains rfc822 name.
      * The value of CertAltNameEntry contains an OUString.
      *
-     * @see com::sun::star::security::CertAltNameEntry
+     * @see cpo::security::CertAltNameEntry
      */
     RFC822_NAME,
 
@@ -44,7 +44,7 @@ enum ExtAltNameType
      * The entry contains a dns name.
      * The value of CertAltNameEntry contains a OUString.
      *
-     * @see com::sun::star::security::CertAltNameEntry
+     * @see cpo::security::CertAltNameEntry
      */
     DNS_NAME,
 
@@ -57,7 +57,7 @@ enum ExtAltNameType
      * The entry contains a URL.
      * The value of CertAltNameEntry contains a OUString.
      *
-     * @see com::sun::star::security::CertAltNameEntry
+     * @see cpo::security::CertAltNameEntry
      */
     URL,
 
@@ -65,7 +65,7 @@ enum ExtAltNameType
      * The entry contains an IP address.
      * The value of CertAltNameEntry contains a Sequence of sal_Int8.
      *
-     * @see com::sun::star::security::CertAltNameEntry
+     * @see cpo::security::CertAltNameEntry
      */
     IP_ADDRESS,
 
@@ -73,7 +73,7 @@ enum ExtAltNameType
      * The entry contains a registered id.
      * The value of CertAltNameEntry contains a OUString.
      *
-     * @see com::sun::star::security::CertAltNameEntry
+     * @see cpo::security::CertAltNameEntry
      */
     REGISTERED_ID,
 
@@ -89,6 +89,6 @@ enum ExtAltNameType
 
 };
 
-} ; } ; } ; } ;
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

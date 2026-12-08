@@ -17,29 +17,35 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-
-
- module com {  module sun {  module star {  module security {
+module cpo { module security {
 
 /**
- * struct contains a single entry within a Subject Alternative Name Extension of a
- * X509 certificate.
+ * Service of DocumentDigitalSignatures
  */
-struct CertAltNameEntry
+
+service DocumentDigitalSignatures : XDocumentDigitalSignatures
 {
-    /**
-     * defines the type of the value. With this information you can determine how to interpret the Any value.
-     * @see com::sun::star::security::ExtAltNameType
-     */
-    com::sun::star::security::ExtAltNameType Type;
+    /* default constructor */
+    createDefault();
 
     /**
-     * stores the value of entry.
+        @param ODFVersion
+            the version of the signature
      */
-    any     Value;
+    createWithVersion([in] string ODFVersion);
+
+    /**
+        @param ODFVersion
+            the version of the signature
+
+        @param HasValidDocumentSignature
+            indicates if the document already contains a document signature.
+
+     */
+    createWithVersionAndValidSignature([in] string ODFVersion,
+            [in] boolean HasValidDocumentSignature);
 };
 
-
-}; }; }; };
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

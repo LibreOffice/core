@@ -45,7 +45,7 @@
 #include <com/sun/star/container/XIndexAccess.hpp>
 #include <com/sun/star/frame/XController.hpp>
 #include <com/sun/star/view/XSelectionSupplier.hpp>
-#include <com/sun/star/security/DocumentDigitalSignatures.hpp>
+#include <cpo/security/DocumentDigitalSignatures.hpp>
 #include <com/sun/star/beans/XMaterialHolder.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 
@@ -1863,8 +1863,8 @@ ImpPDFTabSigningPage::~ImpPDFTabSigningPage()
 
 IMPL_LINK_NOARG(ImpPDFTabSigningPage, ClickmaPbSignCertSelect, weld::Button&, void)
 {
-    Reference< security::XDocumentDigitalSignatures > xSigner(
-        security::DocumentDigitalSignatures::createDefault(
+    Reference< cpo::security::XDocumentDigitalSignatures > xSigner(
+        cpo::security::DocumentDigitalSignatures::createDefault(
             comphelper::getProcessComponentContext()));
     xSigner->setParentWindow(GetFrameWeld()->GetXWindow());
 
@@ -1878,7 +1878,7 @@ IMPL_LINK_NOARG(ImpPDFTabSigningPage, ClickmaPbSignCertSelect, weld::Button&, vo
         = dynamic_cast<sfx2::DigitalSignatures*>(xSigner.get());
     assert(pModelSigner);
     maSignCertificate = pModelSigner->SelectSigningCertificateWithType(
-        SfxViewShell::Current(), security::CertificateKind::CertificateKind_X509, aDescription);
+        SfxViewShell::Current(), cpo::security::CertificateKind::CertificateKind_X509, aDescription);
 
     if (!maSignCertificate.is())
         return;

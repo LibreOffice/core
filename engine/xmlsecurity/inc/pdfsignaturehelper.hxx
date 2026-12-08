@@ -16,6 +16,10 @@
 
 #include <vcl/filter/PDFiumLibrary.hxx>
 
+namespace cpo::security
+{
+struct DocumentSignatureInformation;
+}
 namespace com::sun::star
 {
 namespace frame
@@ -25,10 +29,6 @@ class XModel;
 namespace io
 {
 class XInputStream;
-}
-namespace security
-{
-struct DocumentSignatureInformation;
 }
 namespace xml::crypto
 {
@@ -53,7 +53,7 @@ public:
     PDFSignatureHelper();
     bool ReadAndVerifySignature(const cpo::uno::Reference<css::io::XInputStream>& xInputStream);
     bool ReadAndVerifySignatureSvStream(SvStream& rStream);
-    cpo::uno::Sequence<css::security::DocumentSignatureInformation>
+    cpo::uno::Sequence<cpo::security::DocumentSignatureInformation>
     GetDocumentSignatureInformations(
         const cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment>& xSecEnv) const;
     SignatureInformations const& GetSignatureInformations() const;

@@ -106,7 +106,7 @@ excludelist:
     - o3tl/char16_t2wchar_t.hxx
     sfx2/source/doc/signaturestate.cxx:
     # Actually used
-    - com/sun/star/security/DocumentSignatureInformation.hpp
+    - cpo/security/DocumentSignatureInformation.hpp
     sfx2/source/sidebar/ControllerFactory.cxx:
     # Actually used
     - com/sun/star/frame/XFrame.hpp

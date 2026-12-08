@@ -90,7 +90,7 @@ module org.libreoffice.uno
     exports com.sun.star.sdb.tools;
     exports com.sun.star.sdbc;
     exports com.sun.star.sdbcx;
-    exports com.sun.star.security;
+    exports cpo.security;
     exports com.sun.star.setup;
     exports com.sun.star.sheet;
     exports com.sun.star.sheet.opencl;

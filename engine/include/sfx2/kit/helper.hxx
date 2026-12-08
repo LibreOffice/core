@@ -11,7 +11,7 @@
 #define INCLUDED_SFX2_LOKHELPER_HXX
 
 #include <com/sun/star/ui/XAcceleratorConfiguration.hpp>
-#include <com/sun/star/security/XCertificate.hpp>
+#include <cpo/security/XCertificate.hpp>
 #include <com/sun/star/xml/crypto/XCertificateCreator.hpp>
 
 #include <COKit/COKitTypes.hxx>
@@ -345,12 +345,12 @@ public:
     /// Extracts base64 data inside begin/end markers.
     static std::string_view extractCertificate(std::string_view rCert);
     /// Takes a single CA certificate to add them to the list of trusted certificates.
-    static cpo::uno::Reference<css::security::XCertificate> addCertificate(const cpo::uno::Reference<css::xml::crypto::XCertificateCreator>& xCertificateCreator, const cpo::uno::Sequence<sal_Int8>& rCert);
+    static cpo::uno::Reference<cpo::security::XCertificate> addCertificate(const cpo::uno::Reference<css::xml::crypto::XCertificateCreator>& xCertificateCreator, const cpo::uno::Sequence<sal_Int8>& rCert);
     /// Takes a CA chain (multiple certificates in base64 from inside begin/end markers)
     /// to add them to the list of trusted certificates.
     static void addCertificates(std::string_view rCerts);
     /// Parses a private key + certificate pair.
-    static cpo::uno::Reference<css::security::XCertificate> getSigningCertificate(std::string_view rCert, std::string_view rKey);
+    static cpo::uno::Reference<cpo::security::XCertificate> getSigningCertificate(std::string_view rCert, std::string_view rKey);
     /// Ensure Author is that of pViewShell for a rCommand that need the current Author name
     static void ensureCommandAuthor(const SfxViewShell* pViewShell, std::u16string_view rCommand,
                                     std::vector<css::beans::PropertyValue>& rArguments);

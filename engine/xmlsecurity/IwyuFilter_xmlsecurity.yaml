@@ -3,7 +3,7 @@ assumeFilename: xmlsecurity/source/xmlsec/xmlsec_init.cxx
 excludelist:
     xmlsecurity/qa/unit/pdfsigning/pdfsigning.cxx:
     # complete type is needed
-    - com/sun/star/security/DocumentSignatureInformation.hpp
+    - cpo/security/DocumentSignatureInformation.hpp
     xmlsecurity/inc/UriBindingHelper.hxx:
     # Base class needs complete type
     - com/sun/star/xml/crypto/XUriBinding.hpp
@@ -65,7 +65,7 @@ excludelist:
     - com/sun/star/xml/crypto/XDigestContext.hpp
     xmlsecurity/source/gpg/CertificateImpl.hxx:
     # Base class needs complete type
-    - com/sun/star/security/XCertificate.hpp
+    - cpo/security/XCertificate.hpp
     - com/sun/star/lang/XServiceInfo.hpp
     xmlsecurity/source/gpg/SecurityEnvironment.hxx:
     # Base class needs complete type
@@ -87,17 +87,17 @@ excludelist:
     - com/sun/star/lang/XInitialization.hpp
     xmlsecurity/source/xmlsec/certificateextension_xmlsecimpl.hxx:
     # Base class needs complete type
-    - com/sun/star/security/XCertificateExtension.hpp
+    - cpo/security/XCertificateExtension.hpp
     xmlsecurity/source/xmlsec/xmlelementwrapper_xmlsecimpl.hxx:
     # Base class needs complete type
     - com/sun/star/lang/XServiceInfo.hpp
     - com/sun/star/xml/wrapper/XXMLElementWrapper.hpp
     xmlsecurity/source/xmlsec/nss/sanextension_nssimpl.hxx:
     # Base class needs complete type
-    - com/sun/star/security/XSanExtension.hpp
+    - cpo/security/XSanExtension.hpp
     xmlsecurity/source/xmlsec/nss/x509certificate_nssimpl.hxx:
     # Base class needs complete type
-    - com/sun/star/security/XCertificate.hpp
+    - cpo/security/XCertificate.hpp
     - com/sun/star/lang/XServiceInfo.hpp
     xmlsecurity/source/xmlsec/nss/seinitializer_nssimpl.hxx:
     # Base class needs complete type

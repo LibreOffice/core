@@ -17,13 +17,21 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
+module cpo { module security {
 
-module com { module sun { module star { module security {
-
-exception NoPasswordException : cpo::uno::SecurityException
+/**
+ * Interface of a X509 Subject Alternative Name Certificate Extension
+ *
+ * <p>This interface represents a x509 certificate extension.</p>
+ */
+interface XSanExtension : cpo::security::XCertificateExtension
 {
+        /**
+         * Contains the alternative names of a certificate
+         */
+        [attribute, readonly] sequence< cpo::security::CertAltNameEntry >  AlternativeNames;
 };
 
-}; }; }; };
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

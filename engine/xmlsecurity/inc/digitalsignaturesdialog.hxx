@@ -85,9 +85,9 @@ private:
     void                ImplFillSignaturesBox();
     void                ImplShowSignaturesDetails();
 
-    cpo::uno::Reference<css::security::XCertificate> getCertificate(const SignatureInformation& rInfo);
+    cpo::uno::Reference<cpo::security::XCertificate> getCertificate(const SignatureInformation& rInfo);
     cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment> getSecurityEnvironmentForCertificate(
-        const cpo::uno::Reference<css::security::XCertificate>& xCert);
+        const cpo::uno::Reference<cpo::security::XCertificate>& xCert);
 
     //Checks if adding is allowed.
     //See the spec at specs/www/appwide/security/Electronic_Signatures_and_Security.sxw

@@ -17,31 +17,31 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-module com { module sun { module star { module security {
+module cpo { module security {
 
 /**
- * Interface of a PKI Certificate
+ * Constant definition of a certificate container status.
  *
- * <p>This interface represents a x509 certificate.</p>
  */
-interface XCertificateExtension : cpo::uno::XInterface
+enum CertificateContainerStatus
 {
     /**
-     * Check whether it is a critical extension
+     * The certificate was not found.
      */
-    boolean isCritical() ;
+    NOCERT,
 
     /**
-     * Get the extension object identifier in string.
+     * The certificate was found and is trusted.
      */
-    [attribute, readonly] sequence< byte > ExtensionId ;
+    TRUSTED,
 
     /**
-     * Get the extension value
+     * The certificate was found but is untrusted.
      */
-    [attribute, readonly] sequence< byte > ExtensionValue ;
+    UNTRUSTED
+
 };
 
-} ; } ; } ; } ;
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

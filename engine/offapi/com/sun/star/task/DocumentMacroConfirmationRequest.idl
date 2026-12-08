@@ -38,7 +38,7 @@ exception DocumentMacroConfirmationRequest : ClassifiedInteractionRequest
         the user, to allow him a decision whether or not to trust those signatures
         and thus the signed macros.
 
-        @see ::com::sun::star::security::XDocumentDigitalSignatures::showScriptingContentSignatures
+        @see ::cpo::security::XDocumentDigitalSignatures::showScriptingContentSignatures
     */
     ::com::sun::star::embed::XStorage
             DocumentStorage;
@@ -49,7 +49,7 @@ exception DocumentMacroConfirmationRequest : ClassifiedInteractionRequest
 
     /** contains information about the signatures in the document
     */
-    sequence< ::com::sun::star::security::DocumentSignatureInformation >
+    sequence< ::cpo::security::DocumentSignatureInformation >
             DocumentSignatureInformation;
 };
 

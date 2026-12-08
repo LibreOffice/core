@@ -24,8 +24,8 @@
 #include <unotools/resmgr.hxx>
 #include <unordered_map>
 
+namespace cpo::security { class XCertificate; }
 namespace com::sun::star {
-    namespace security { class XCertificate; }
     namespace xml::crypto {
         class XSecurityEnvironment;
     }
@@ -37,7 +37,7 @@ class SfxViewShell;
 
 struct CertificateChooserUserData
 {
-    cpo::uno::Reference<css::security::XCertificate> xCertificate;
+    cpo::uno::Reference<cpo::security::XCertificate> xCertificate;
     cpo::uno::Reference<css::xml::crypto::XXMLSecurityContext> xSecurityContext;
     cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment> xSecurityEnvironment;
 };
@@ -75,7 +75,7 @@ private:
     std::unique_ptr<weld::Button>   m_xReloadBtn;
 
     std::unordered_map<cpo::uno::Reference< css::xml::crypto::XXMLSecurityContext>,
-        cpo::uno::Sequence< cpo::uno::Reference< css::security::XCertificate > > > xMemCerts;
+        cpo::uno::Sequence< cpo::uno::Reference< cpo::security::XCertificate > > > xMemCerts;
 
     DECL_LINK(ReloadButtonHdl, weld::Button&, void);
     DECL_LINK(ViewButtonHdl, weld::Button&, void);
@@ -113,7 +113,7 @@ public:
     void BeforeRun();
     short run() override;
 
-    cpo::uno::Sequence<cpo::uno::Reference< css::security::XCertificate > > GetSelectedCertificates();
+    cpo::uno::Sequence<cpo::uno::Reference< cpo::security::XCertificate > > GetSelectedCertificates();
     cpo::uno::Reference< css::xml::crypto::XXMLSecurityContext > GetSelectedSecurityContext() const;
     /// Gets the description string provided when selecting the certificate.
     OUString GetDescription() const;

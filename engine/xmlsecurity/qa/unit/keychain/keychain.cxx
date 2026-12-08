@@ -25,7 +25,7 @@
 #include <postmac.h>
 
 #include <com/sun/star/embed/XStorage.hpp>
-#include <com/sun/star/security/CertificateCharacters.hpp>
+#include <cpo/security/CertificateCharacters.hpp>
 #include <com/sun/star/xml/crypto/SEInitializer.hpp>
 
 #include <comphelper/storagehelper.hxx>
@@ -41,6 +41,7 @@
 #include <svl/sigstruct.hxx>
 
 using namespace css;
+using namespace cpo;
 
 constexpr std::u16string_view TEST_SIGNER_SUBJECT = u"Keychain Test Signer";
 

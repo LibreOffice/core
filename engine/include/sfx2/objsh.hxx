@@ -107,9 +107,9 @@ namespace com::sun::star::embed { class XStorage; }
 namespace com::sun::star::graphic { class XGraphic; }
 namespace com::sun::star::io { class XStream; }
 namespace com::sun::star::script { class XStorageBasedLibraryContainer ; }
-namespace com::sun::star::security { class XCertificate; }
-namespace com::sun::star::security { class XDocumentDigitalSignatures; }
-namespace com::sun::star::security { struct DocumentSignatureInformation; }
+namespace cpo::security { class XCertificate; }
+namespace cpo::security { class XDocumentDigitalSignatures; }
+namespace cpo::security { struct DocumentSignatureInformation; }
 namespace com::sun::star::task { class XInteractionHandler; }
 namespace com::sun::star::lang { class XComponent; }
 namespace com::sun::star::text { class XTextRange; }
@@ -427,15 +427,15 @@ public:
     bool HasValidSignatures() const;
     SignatureState              GetDocumentSignatureState();
     void SignDocumentContent(weld::Window* pDialogParent, const std::function<void(bool)>& rCallback);
-    cpo::uno::Sequence<css::security::DocumentSignatureInformation> GetDocumentSignatureInformation(
+    cpo::uno::Sequence<cpo::security::DocumentSignatureInformation> GetDocumentSignatureInformation(
         bool bScriptingContent,
-        const cpo::uno::Reference<css::security::XDocumentDigitalSignatures>& xSigner
-        = cpo::uno::Reference<css::security::XDocumentDigitalSignatures>());
+        const cpo::uno::Reference<cpo::security::XDocumentDigitalSignatures>& xSigner
+        = cpo::uno::Reference<cpo::security::XDocumentDigitalSignatures>());
 
     bool SignDocumentContentUsingCertificate(svl::crypto::SigningContext& rSigningContext);
 
     void SignSignatureLine(weld::Window* pDialogParent, const OUString& aSignatureLineId,
-                           const cpo::uno::Reference<css::security::XCertificate>& xCert,
+                           const cpo::uno::Reference<cpo::security::XCertificate>& xCert,
                            const cpo::uno::Reference<css::graphic::XGraphic>& xValidGraphic,
                            const cpo::uno::Reference<css::graphic::XGraphic>& xInvalidGraphic,
                            const OUString& aComment);

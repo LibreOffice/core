@@ -34,15 +34,15 @@
 #include <unordered_map>
 #include <vector>
 
+namespace cpo::security {
+    struct DocumentSignatureInformation;
+}
 namespace com::sun::star {
     namespace awt {
         class XWindow;
     }
     namespace embed {
         class XStorage;
-    }
-    namespace security {
-        struct DocumentSignatureInformation;
     }
     namespace task {
         class XInteractionContinuation;
@@ -183,7 +183,7 @@ private:
         const OUString& aDocumentURL,
         const cpo::uno::Reference< css::embed::XStorage >& xZipStorage,
         const OUString& aDocumentVersion,
-        const cpo::uno::Sequence< css::security::DocumentSignatureInformation >& aSignInfo,
+        const cpo::uno::Sequence< cpo::security::DocumentSignatureInformation >& aSignInfo,
         cpo::uno::Sequence<
             cpo::uno::Reference< css::task::XInteractionContinuation > > const &  rContinuations);
 

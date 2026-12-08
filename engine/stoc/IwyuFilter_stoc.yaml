@@ -32,7 +32,7 @@ excludelist:
     - com/sun/star/lang/XMultiServiceFactory.hpp
     stoc/source/security/permissions.cxx:
     # Safer to keep for use in cppu::UnoType template
-    - com/sun/star/security/AllPermission.hpp
+    - cpo/security/AllPermission.hpp
     # Needed for __DIAGNOSE mode
     - vector
     - rtl/string.hxx

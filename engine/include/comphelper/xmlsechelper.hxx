@@ -30,11 +30,11 @@ namespace com::sun::star::xml::crypto
 class XXMLSecurityContext;
 }
 
-namespace com::sun::star::security
+namespace cpo::security
 {
 class XCertificate;
 }
-namespace com::sun::star::security
+namespace cpo::security
 {
 enum class CertificateKind;
 }
@@ -49,19 +49,19 @@ template <class interface_type> class Reference;
 
 namespace comphelper::xmlsec
 {
-COMPHELPER_DLLPUBLIC OUString GetCertificateKind(const css::security::CertificateKind& rKind);
+COMPHELPER_DLLPUBLIC OUString GetCertificateKind(const cpo::security::CertificateKind& rKind);
 
 COMPHELPER_DLLPUBLIC std::vector<std::pair<OUString, OUString>>
 parseDN(std::u16string_view rRawString);
 COMPHELPER_DLLPUBLIC std::pair<OUString, OUString>
 GetDNForCertDetailsView(std::u16string_view rRawString);
 COMPHELPER_DLLPUBLIC OUString GetContentPart(const OUString& _rRawString,
-                                             const css::security::CertificateKind& rKind);
+                                             const cpo::security::CertificateKind& rKind);
 
 COMPHELPER_DLLPUBLIC OUString GetHexString(const cpo::uno::Sequence<sal_Int8>& _rSeq,
                                            const char* _pSep, sal_uInt16 _nLineBreak = 0xFFFF);
 
-COMPHELPER_DLLPUBLIC cpo::uno::Reference<css::security::XCertificate> FindCertInContext(
+COMPHELPER_DLLPUBLIC cpo::uno::Reference<cpo::security::XCertificate> FindCertInContext(
     const cpo::uno::Reference<css::xml::crypto::XXMLSecurityContext>& xSecurityContext,
     const OUString& rSHA1Thumbprint);
 }

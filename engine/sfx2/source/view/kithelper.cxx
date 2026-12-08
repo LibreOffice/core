@@ -1195,7 +1195,7 @@ std::string_view extractKey(std::string_view privateKey)
 }
 }
 
-cpo::uno::Reference<css::security::XCertificate> KitHelper::getSigningCertificate(std::string_view rCert, std::string_view rKey)
+cpo::uno::Reference<cpo::security::XCertificate> KitHelper::getSigningCertificate(std::string_view rCert, std::string_view rKey)
 {
     const uno::Reference<cpo::uno::XComponentContext>& xContext = comphelper::getProcessComponentContext();
     uno::Reference<xml::crypto::XSEInitializer> xSEInitializer = xml::crypto::SEInitializer::create(xContext);

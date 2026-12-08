@@ -19,8 +19,8 @@
 
 #include <sal/config.h>
 #include <rtl/ustring.hxx>
-#include <com/sun/star/security/ExtAltNameType.hpp>
-#include <com/sun/star/security/CertAltNameEntry.hpp>
+#include <cpo/security/ExtAltNameType.hpp>
+#include <cpo/security/CertAltNameEntry.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <comphelper/sequence.hxx>
 #include <seccomon.h>
@@ -31,7 +31,7 @@
 
 using namespace ::com::sun::star;
 using namespace ::cpo::uno ;
-using namespace ::com::sun::star::security ;
+using namespace ::cpo::security ;
 using namespace ::cpo::uno;
 
 namespace {
@@ -54,7 +54,7 @@ namespace {
 }
 
 //Methods from XSanExtension
-cpo::uno::Sequence< css::security::CertAltNameEntry > SanExtensionImpl::getAlternativeNames()
+cpo::uno::Sequence< cpo::security::CertAltNameEntry > SanExtensionImpl::getAlternativeNames()
 {
     if (m_Entries.empty())
     {
@@ -69,7 +69,7 @@ cpo::uno::Sequence< css::security::CertAltNameEntry > SanExtensionImpl::getAlter
         arena = PORT_NewArena(DER_DEFAULT_CHUNKSIZE);
 
         if (!arena)
-            return cpo::uno::Sequence<css::security::CertAltNameEntry>();
+            return cpo::uno::Sequence<cpo::security::CertAltNameEntry>();
 
         nameList = CERT_DecodeAltNameExtension(arena, &item);
 
@@ -147,7 +147,7 @@ cpo::uno::Sequence< css::security::CertAltNameEntry > SanExtensionImpl::getAlter
         PORT_FreeArena(arena, PR_FALSE);
     }
 
-    return comphelper::containerToSequence<css::security::CertAltNameEntry>(m_Entries);
+    return comphelper::containerToSequence<cpo::security::CertAltNameEntry>(m_Entries);
 }
 
 OString SanExtensionImpl::removeOIDFromString( const OString &oidString)

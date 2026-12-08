@@ -48,8 +48,8 @@
 #include <memory>
 
 #include <comphelper/string.hxx>
-#include <com/sun/star/security/DocumentSignatureInformation.hpp>
-#include <com/sun/star/security/DocumentDigitalSignatures.hpp>
+#include <cpo/security/DocumentSignatureInformation.hpp>
+#include <cpo/security/DocumentDigitalSignatures.hpp>
 #include <unotools/syslocale.hxx>
 #include <rtl/math.hxx>
 #include <com/sun/star/beans/PropertyAttribute.hpp>

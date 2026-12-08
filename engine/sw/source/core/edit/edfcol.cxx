@@ -47,8 +47,8 @@
 #include <com/sun/star/text/XParagraphCursor.hpp>
 #include <com/sun/star/awt/FontWeight.hpp>
 #include <com/sun/star/rdf/XMetadatable.hpp>
-#include <com/sun/star/security/DocumentDigitalSignatures.hpp>
-#include <com/sun/star/security/XCertificate.hpp>
+#include <cpo/security/DocumentDigitalSignatures.hpp>
+#include <cpo/security/XCertificate.hpp>
 
 #include <basegfx/matrix/b2dhommatrix.hxx>
 #include <comphelper/propertysequence.hxx>

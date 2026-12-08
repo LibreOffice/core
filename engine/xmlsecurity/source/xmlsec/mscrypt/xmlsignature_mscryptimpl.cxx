@@ -55,14 +55,14 @@ using ::com::sun::star::xml::crypto::XUriBinding ;
 namespace {
 
 CERT_CONTEXT const* GetMsCert(
-        cpo::uno::Reference<css::security::XCertificate> const& xCertificate)
+        cpo::uno::Reference<cpo::security::XCertificate> const& xCertificate)
 {
     X509Certificate_MSCryptImpl *const pCert{dynamic_cast<X509Certificate_MSCryptImpl*>(xCertificate.get())};
     return pCert ? pCert->getMswcryCert() : nullptr;
 }
 
 /// convert to xmlsec key - the returned value owns the certificate
-xmlSecKeyPtr CreateKeyFromCertificate(cpo::uno::Reference<css::security::XCertificate> const& xCertificate)
+xmlSecKeyPtr CreateKeyFromCertificate(cpo::uno::Reference<cpo::security::XCertificate> const& xCertificate)
 {
     PCCERT_CONTEXT pCertificate{GetMsCert(xCertificate)};
     // in contrast to the NSS one, the MSCNG backend wants one certificate
@@ -103,8 +103,8 @@ xmlSecKeyPtr CreateKeyFromCertificate(cpo::uno::Reference<css::security::XCertif
     return pKey;
 }
 
-cpo::uno::Reference<css::security::XCertificate> GetKeyCertificate(xmlSecKeyPtr pKey,
-    cpo::uno::Reference<css::security::XCertificate> const& xSigningCertificate)
+cpo::uno::Reference<cpo::security::XCertificate> GetKeyCertificate(xmlSecKeyPtr pKey,
+    cpo::uno::Reference<cpo::security::XCertificate> const& xSigningCertificate)
 {
     if (!pKey)
         return {};
@@ -320,7 +320,7 @@ XMLSignature_MSCryptImpl::validate(
         throw RuntimeException(u"failed to limit allowed key data"_ustr);
 
     auto const pInternal{dynamic_cast<xmlsecurity::ISignatureTemplateInternal*>(aTemplate.get())};
-    cpo::uno::Reference<css::security::XCertificate> const xSigningCertificate{
+    cpo::uno::Reference<cpo::security::XCertificate> const xSigningCertificate{
         pInternal ? pInternal->GetSigningCertificate() : nullptr};
 
     // xmlsec reads ds:KeyInfo only when the context has no key yet, so an

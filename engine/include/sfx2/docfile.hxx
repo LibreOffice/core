@@ -40,7 +40,7 @@ namespace com::sun::star::beans { struct StringPair; }
 namespace com::sun::star::embed { class XStorage; }
 namespace com::sun::star::graphic { class XGraphic; }
 namespace com::sun::star::io { class XInputStream; }
-namespace com::sun::star::security { class XCertificate; }
+namespace cpo::security { class XCertificate; }
 namespace com::sun::star::task { class XInteractionHandler; }
 namespace com::sun::star::ucb { class XCommandEnvironment; }
 namespace com::sun::star::ucb { class XContent; }
@@ -298,8 +298,8 @@ public:
                       SfxViewShell* pViewShell,
                       const std::function<void(bool)>& rCallback,
                       const OUString& aSignatureLineId = OUString(),
-                      const cpo::uno::Reference<css::security::XCertificate>& xCert
-                      = cpo::uno::Reference<css::security::XCertificate>(),
+                      const cpo::uno::Reference<cpo::security::XCertificate>& xCert
+                      = cpo::uno::Reference<cpo::security::XCertificate>(),
                       const cpo::uno::Reference<css::graphic::XGraphic>& xValidGraphic
                       = cpo::uno::Reference<css::graphic::XGraphic>(),
                       const cpo::uno::Reference<css::graphic::XGraphic>& xInvalidGraphic

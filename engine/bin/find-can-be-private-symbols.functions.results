@@ -1461,7 +1461,7 @@ OutputDevice::GetInverseViewTransformation(MapMode const&) const
 PDFSignatureHelper::GetNewSecurityId() const
 PDFSignatureHelper::ReadAndVerifySignature(cpo::uno::Reference<com::sun::star::io::XInputStream> const&)
 PDFSignatureHelper::SetDescription(rtl::OUString const&)
-PDFSignatureHelper::SetX509Certificate(cpo::uno::Reference<com::sun::star::security::XCertificate> const&)
+PDFSignatureHelper::SetX509Certificate(cpo::uno::Reference<cpo::security::XCertificate> const&)
 PDFSignatureHelper::Sign(cpo::uno::Reference<com::sun::star::frame::XModel> const&, cpo::uno::Reference<com::sun::star::io::XInputStream> const&, bool)
 PPTFieldEntry::SetDateTime(unsigned int)
 PPTFieldEntry::~PPTFieldEntry()
@@ -3860,7 +3860,7 @@ SfxObjectShell::QueryHiddenInformation(HiddenWarningFact)
 SfxObjectShell::ReconnectDdeLinks(SfxObjectShell&)
 SfxObjectShell::RegisterInterface(SfxModule const*)
 SfxObjectShell::ResetFromTemplate(rtl::OUString const&, std::basic_string_view<char16_t, std::char_traits<char16_t> >)
-SfxObjectShell::ResignDocument(cpo::uno::Sequence<com::sun::star::security::DocumentSignatureInformation>&)
+SfxObjectShell::ResignDocument(cpo::uno::Sequence<cpo::security::DocumentSignatureInformation>&)
 SfxObjectShell::SaveChildren(bool)
 SfxObjectShell::SetMacroCallsSeenWhileLoading()
 SfxObjectShell::SetNoName()
@@ -11291,7 +11291,7 @@ comphelper::detail::ConfigurationWrapper::setLocalizedPropertyValue(std::shared_
 comphelper::operator<<(cpo::uno::Reference<com::sun::star::io::XObjectOutputStream> const&, unsigned int)
 comphelper::operator>>(cpo::uno::Reference<com::sun::star::io::XObjectInputStream> const&, unsigned int&)
 comphelper::string::stripEnd(std::basic_string_view<char, std::char_traits<char> >, char)
-comphelper::xmlsec::GetCertificateKind(com::sun::star::security::CertificateKind const&)
+comphelper::xmlsec::GetCertificateKind(cpo::security::CertificateKind const&)
 comphelper::xmlsec::parseDN(std::basic_string_view<char16_t, std::char_traits<char16_t> >)
 component_getImplementationEnvironment
 compute_dualslacks

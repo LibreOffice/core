@@ -19,7 +19,7 @@
 #pragma once
 
 #include <vcl/weld.hxx>
-#include <com/sun/star/security/XCertificate.hpp>
+#include <cpo/security/XCertificate.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 
 //= Https_WarnDialog
@@ -29,13 +29,13 @@ class SSLWarnDialog : public weld::MessageDialogController
 private:
     std::unique_ptr<weld::Button> m_xView;
     const cpo::uno::Reference<cpo::uno::XComponentContext>& m_xContext;
-    const cpo::uno::Reference<css::security::XCertificate>& m_rXCert;
+    const cpo::uno::Reference<cpo::security::XCertificate>& m_rXCert;
 
     DECL_LINK(ViewCertHdl, weld::Button&, void);
 
 public:
     SSLWarnDialog(weld::Window* pParent,
-                  const cpo::uno::Reference<css::security::XCertificate>& rXCert,
+                  const cpo::uno::Reference<cpo::security::XCertificate>& rXCert,
                   const cpo::uno::Reference<cpo::uno::XComponentContext>& xContext);
 
     void setDescription1Text(const OUString& rText) { m_xDialog->set_primary_text(rText); }

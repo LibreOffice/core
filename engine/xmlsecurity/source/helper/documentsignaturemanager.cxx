@@ -317,7 +317,7 @@ bool DocumentSignatureManager::add(
     const OUString& rSignatureLineId, const Reference<XGraphic>& xValidGraphic,
     const Reference<XGraphic>& xInvalidGraphic)
 {
-    uno::Reference<security::XCertificate> xCert = rSigningContext.m_xCertificate;
+    uno::Reference<cpo::security::XCertificate> xCert = rSigningContext.m_xCertificate;
 
     if (!mxStore.is())
     {
@@ -372,7 +372,7 @@ bool DocumentSignatureManager::add(
     const cpo::uno::Sequence<uno::Reference<security::XCertificate>> aCertPath
         = xSecurityContext->getSecurityEnvironment()->buildCertificatePath(xCert);
 
-    for (uno::Reference<security::XCertificate> const& rxCertificate : aCertPath)
+    for (uno::Reference<cpo::security::XCertificate> const& rxCertificate : aCertPath)
     {
         comphelper::Base64::encode(aStrBuffer, rxCertificate->getEncoded());
         OUString aString = aStrBuffer.makeStringAndClear();

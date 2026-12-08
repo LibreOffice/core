@@ -39,9 +39,9 @@
 
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/xml/crypto/XSecurityEnvironment.hpp>
-#include <com/sun/star/security/XCertificate.hpp>
-#include <com/sun/star/security/CertificateCharacters.hpp>
-#include <com/sun/star/security/CertificateValidity.hpp>
+#include <cpo/security/XCertificate.hpp>
+#include <cpo/security/CertificateCharacters.hpp>
+#include <cpo/security/CertificateValidity.hpp>
 
 #include <vector>
 
@@ -80,36 +80,36 @@ class SecurityEnvironment_MSCryptImpl : public ::cppu::WeakImplHelper<
         virtual ~SecurityEnvironment_MSCryptImpl() override;
 
         //Methods from XSecurityEnvironment
-        virtual cpo::uno::Sequence< cpo::uno::Reference< css::security::XCertificate > > getPersonalCertificates() override;
-        virtual cpo::uno::Sequence< cpo::uno::Reference< css::security::XCertificate > > getAllCertificates() override
-        { return cpo::uno::Sequence< cpo::uno::Reference< css::security::XCertificate > >(); }
+        virtual cpo::uno::Sequence< cpo::uno::Reference< cpo::security::XCertificate > > getPersonalCertificates() override;
+        virtual cpo::uno::Sequence< cpo::uno::Reference< cpo::security::XCertificate > > getAllCertificates() override
+        { return cpo::uno::Sequence< cpo::uno::Reference< cpo::security::XCertificate > >(); }
 
-        virtual cpo::uno::Reference< css::security::XCertificate > getCertificate(
+        virtual cpo::uno::Reference< cpo::security::XCertificate > getCertificate(
             const OUString& issuerName,
             const cpo::uno::Sequence< sal_Int8 >& serialNumber ) override;
 
         /// @throws cpo::uno::SecurityException
         /// @throws cpo::uno::RuntimeException
-        virtual cpo::uno::Reference< css::security::XCertificate > getCertificate(
+        virtual cpo::uno::Reference< cpo::security::XCertificate > getCertificate(
             const OUString& issuerName,
             const OUString& serialNumber ) ;
 
-        virtual cpo::uno::Sequence< cpo::uno::Reference< css::security::XCertificate > > buildCertificatePath(
-            const cpo::uno::Reference< css::security::XCertificate >& beginCert ) override;
+        virtual cpo::uno::Sequence< cpo::uno::Reference< cpo::security::XCertificate > > buildCertificatePath(
+            const cpo::uno::Reference< cpo::security::XCertificate >& beginCert ) override;
 
-        virtual cpo::uno::Reference< css::security::XCertificate > createCertificateFromRaw(
+        virtual cpo::uno::Reference< cpo::security::XCertificate > createCertificateFromRaw(
             const cpo::uno::Sequence< sal_Int8 >& rawCertificate ) override;
 
-        virtual cpo::uno::Reference< css::security::XCertificate > createCertificateFromAscii(
+        virtual cpo::uno::Reference< cpo::security::XCertificate > createCertificateFromAscii(
             const OUString& asciiCertificate ) override;
 
         virtual ::sal_Int32 verifyCertificate(
-            const cpo::uno::Reference< css::security::XCertificate >& xCert,
+            const cpo::uno::Reference< cpo::security::XCertificate >& xCert,
             const cpo::uno::Sequence< cpo::uno::Reference<
-            css::security::XCertificate > >& intermediateCertificates) override;
+            cpo::security::XCertificate > >& intermediateCertificates) override;
 
         virtual ::sal_Int32 getCertificateCharacters(
-            const cpo::uno::Reference< css::security::XCertificate >& xCert ) override;
+            const cpo::uno::Reference< cpo::security::XCertificate >& xCert ) override;
 
         virtual OUString getSecurityEnvironmentInformation(  ) override;
 

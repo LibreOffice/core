@@ -9,15 +9,15 @@
 
 #include <sfx2/signaturestate.hxx>
 
-#include <com/sun/star/security/CertificateValidity.hpp>
-#include <com/sun/star/security/DocumentSignatureInformation.hpp>
+#include <cpo/security/CertificateValidity.hpp>
+#include <cpo/security/DocumentSignatureInformation.hpp>
 
 using namespace css;
 
 namespace DocumentSignatures
 {
 SignatureState
-getSignatureState(const cpo::uno::Sequence<security::DocumentSignatureInformation>& aSigInfo)
+getSignatureState(const cpo::uno::Sequence<cpo::security::DocumentSignatureInformation>& aSigInfo)
 {
     bool bCertValid = true;
     SignatureState nResult = SignatureState::NOSIGNATURES;
@@ -31,7 +31,7 @@ getSignatureState(const cpo::uno::Sequence<security::DocumentSignatureInformatio
         if (bCertValid)
         {
             sal_Int32 nCertStat = rInfo.CertificateStatus;
-            bCertValid = nCertStat == security::CertificateValidity::VALID;
+            bCertValid = nCertStat == cpo::security::CertificateValidity::VALID;
         }
 
         if (!rInfo.SignatureIsValid)

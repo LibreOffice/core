@@ -19,7 +19,7 @@
 #include <svl/cryptosign.hxx>
 
 #include <com/sun/star/graphic/XGraphic.hpp>
-#include <com/sun/star/security/XCertificate.hpp>
+#include <cpo/security/XCertificate.hpp>
 
 namespace weld
 {
@@ -40,7 +40,7 @@ SVX_DLLPUBLIC OUString getSignatureImage(const OUString& rType = OUString());
 /**
  * Choose a signature for signature line purposes.
  */
-SVX_DLLPUBLIC cpo::uno::Reference<css::security::XCertificate>
+SVX_DLLPUBLIC cpo::uno::Reference<cpo::security::XCertificate>
 getSignatureCertificate(SfxObjectShell* pShell, SfxViewShell* pViewShell, weld::Window* pParent);
 
 /**

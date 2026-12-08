@@ -129,7 +129,7 @@ published service GraphicObjectShape
     /** Image to be displayed when the signature line is unsigned
      *
      *  Images for signed signature lines (valid and invalid)
-     *  are to be retrieved via com::sun::star::security::DocumentSignatureInformation
+     *  are to be retrieved via cpo::security::DocumentSignatureInformation
      *  (you can get the matching signature with the SignatureLineId property).
      */
     [optional, property] com::sun::star::graphic::XGraphic SignatureLineUnsignedImage;

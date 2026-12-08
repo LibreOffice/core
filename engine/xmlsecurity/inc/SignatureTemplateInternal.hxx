@@ -15,7 +15,7 @@
 
 #include <cpo/uno/Sequence.hxx>
 #include <cpo/uno/Reference.hxx>
-#include <com/sun/star/security/XCertificate.hpp>
+#include <cpo/security/XCertificate.hpp>
 
 namespace xmlsecurity
 {
@@ -24,9 +24,9 @@ class SAL_NO_VTABLE SAL_DLLPUBLIC_RTTI SAL_LOPLUGIN_ANNOTATE("crosscast")
 ISignatureTemplateInternal
 {
 public:
-    virtual cpo::uno::Reference<css::security::XCertificate> GetSigningCertificate() = 0;
+    virtual cpo::uno::Reference<cpo::security::XCertificate> GetSigningCertificate() = 0;
 
-    virtual void SetVerifiedCertificate(cpo::uno::Reference<css::security::XCertificate> const& rCertificate) = 0;
+    virtual void SetVerifiedCertificate(cpo::uno::Reference<cpo::security::XCertificate> const& rCertificate) = 0;
 
 protected:
     ~ISignatureTemplateInternal() noexcept = default;

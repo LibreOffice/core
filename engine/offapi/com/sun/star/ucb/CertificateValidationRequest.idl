@@ -30,7 +30,7 @@ exception CertificateValidationRequest: com::sun::star::task::ClassifiedInteract
 
     /** The certificate himself.
      */
-    com::sun::star::security::XCertificate Certificate;
+    cpo::security::XCertificate Certificate;
 
     /** The host name.
      */

@@ -71,8 +71,8 @@
 #include <com/sun/star/util/XModifiable.hpp>
 #include <com/sun/star/beans/NamedValue.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
-#include <com/sun/star/security/DocumentDigitalSignatures.hpp>
-#include <com/sun/star/security/XCertificate.hpp>
+#include <cpo/security/DocumentDigitalSignatures.hpp>
+#include <cpo/security/XCertificate.hpp>
 #include <tools/debug.hxx>
 #include <tools/urlobj.hxx>
 #include <tools/fileutil.hxx>
@@ -152,7 +152,7 @@ using namespace ::cpo::uno;
 using namespace ::com::sun::star::ucb;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::io;
-using namespace ::com::sun::star::security;
+using namespace ::cpo::security;
 
 namespace
 {

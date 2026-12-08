@@ -20,7 +20,7 @@
 #include <map>
 
 #include <cppuhelper/implbase.hxx>
-#include <com/sun/star/security/XCertificateContainer.hpp>
+#include <cpo/security/XCertificateContainer.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 
 #include <cppuhelper/supportsservice.hxx>
@@ -38,7 +38,7 @@ using namespace ::cpo::uno;
 namespace {
 
 class CertificateContainer
-    : public ::cppu::WeakImplHelper<css::lang::XServiceInfo, css::security::XCertificateContainer>
+    : public ::cppu::WeakImplHelper<css::lang::XServiceInfo, cpo::security::XCertificateContainer>
 {
 private:
     typedef std::map<OUString, OUString> Map;
@@ -55,7 +55,7 @@ public:
     explicit CertificateContainer(const uno::Reference<cpo::uno::XComponentContext>&) {}
     virtual bool addCertificate(const OUString& url, const OUString& certificate_name,
                                              bool trust) override;
-    virtual css::security::CertificateContainerStatus
+    virtual cpo::security::CertificateContainerStatus
     hasCertificate(const OUString& url, const OUString& certificate_name) override;
 
     // XServiceInfo
@@ -127,7 +127,7 @@ CertificateContainer::hasCertificate( const OUString & url, const OUString & cer
 OUString
 CertificateContainer::getImplementationName( )
 {
-    return u"com.sun.star.security.CertificateContainer"_ustr;
+    return u"cpo.security.CertificateContainer"_ustr;
 }
 
 bool
@@ -139,7 +139,7 @@ CertificateContainer::supportsService( const OUString& ServiceName )
 Sequence< OUString >
 CertificateContainer::getSupportedServiceNames(  )
 {
-    return { u"com.sun.star.security.CertificateContainer"_ustr };
+    return { u"cpo.security.CertificateContainer"_ustr };
 }
 
 extern "C" SAL_DLLPUBLIC_EXPORT cpo::uno::XInterface*

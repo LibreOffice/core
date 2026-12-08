@@ -138,7 +138,7 @@ class ImpPDFTabDialog final : public SfxTabDialogController
     OUString msSignLocation;
     OUString msSignContact;
     OUString msSignReason;
-    cpo::uno::Reference<css::security::XCertificate> maSignCertificate;
+    cpo::uno::Reference<cpo::security::XCertificate> maSignCertificate;
     OUString msSignTSA;
 
     OUString maWatermarkText;
@@ -413,7 +413,7 @@ public:
 //class to implement the digital signing
 class ImpPDFTabSigningPage : public SfxTabPage
 {
-    cpo::uno::Reference< css::security::XCertificate > maSignCertificate;
+    cpo::uno::Reference< cpo::security::XCertificate > maSignCertificate;
 
     std::unique_ptr<weld::Entry> mxEdSignCert;
     std::unique_ptr<weld::Button> mxPbSignCertSelect;

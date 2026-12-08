@@ -37,7 +37,7 @@ namespace com::sun::star::graphic { class XGraphic; }
 namespace com::sun::star::io { class XInputStream; }
 namespace com::sun::star::lang { class XInitialization; }
 namespace cpo::uno { class XComponentContext; }
-namespace com::sun::star::security { class XCertificate; }
+namespace cpo::security { class XCertificate; }
 namespace com::sun::star::xml::crypto { class XSecurityEnvironment; }
 namespace com::sun::star::xml::crypto { class XXMLSecurityContext; }
 namespace com::sun::star::xml::crypto { class XXMLSignature; }
@@ -79,7 +79,7 @@ public:
     /// is the KeyInfo element signed?
     bool isKeyInfoReferenced{false};
     /// X509 certificate from a signed(!) XAdES SigningCertificate element
-    cpo::uno::Reference<css::security::XCertificate> xSigningCertificate;
+    cpo::uno::Reference<cpo::security::XCertificate> xSigningCertificate;
 
     InternalSignatureInformation(
         sal_Int32 nId,
@@ -417,7 +417,7 @@ namespace xmlsecurity
 auto CheckX509Data(
     cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment> const& xSecEnv,
     std::vector<SignatureInformation::X509CertInfo> const& rX509CertInfos,
-    std::vector<cpo::uno::Reference<css::security::XCertificate>> & rCerts,
+    std::vector<cpo::uno::Reference<cpo::security::XCertificate>> & rCerts,
     std::vector<SignatureInformation::X509CertInfo> & rSorted) -> bool;
 
 }

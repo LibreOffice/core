@@ -1620,11 +1620,19 @@ module com {
      string getSource();
     };
    };
+  };
+ };
+};
+module cpo {
    module security {
     published exception AccessControlException: ::cpo::uno::SecurityException {
      any LackingPermission;
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module task {
     published interface XInteractionContinuation {
      interface ::cpo::uno::XInterface;

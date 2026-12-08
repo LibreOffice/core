@@ -26,7 +26,7 @@
 #include "xmlsecuritydllapi.h"
 #include "xsecctl.hxx"
 
-#include <com/sun/star/security/XCertificate.hpp>
+#include <cpo/security/XCertificate.hpp>
 #include <com/sun/star/xml/crypto/XSecurityEnvironment.hpp>
 
 class DateTime;
@@ -98,7 +98,7 @@ public:
     /// @return
     ///    A sequence with the signing certificate at the back on success.
     ///    An empty sequence on failure.
-    std::vector<cpo::uno::Reference<css::security::XCertificate>>
+    std::vector<cpo::uno::Reference<cpo::security::XCertificate>>
     CheckAndUpdateSignatureInformation(
         cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment> const& xSecEnv,
         SignatureInformation const& rInfo);

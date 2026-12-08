@@ -306,7 +306,7 @@ $(eval $(call gb_UnoApi_add_idlfiles_nohdl,offapi,com/sun/star/sdbc,\
 	ConnectionPool \
 	DriverManager \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles_nohdl,offapi,com/sun/star/security,\
+$(eval $(call gb_UnoApi_add_idlfiles_nohdl,offapi,cpo/security,\
 	CertificateContainer \
 	DocumentDigitalSignatures \
 ))
@@ -2966,7 +2966,7 @@ $(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/sdbcx,\
 	XTablesSupplier \
 	XViewsSupplier \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/security,\
+$(eval $(call gb_UnoApi_add_idlfiles,offapi,cpo/security,\
 	CertAltNameEntry \
 	CertificateCharacters \
 	CertificateContainerStatus \

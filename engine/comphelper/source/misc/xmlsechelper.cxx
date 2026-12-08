@@ -29,13 +29,13 @@
 
 namespace comphelper::xmlsec
 {
-    OUString GetCertificateKind( const css::security::CertificateKind &rKind )
+    OUString GetCertificateKind( const cpo::security::CertificateKind &rKind )
     {
         switch (rKind)
         {
-            case css::security::CertificateKind_X509:
+            case cpo::security::CertificateKind_X509:
                 return u"X.509"_ustr;
-            case css::security::CertificateKind_OPENPGP:
+            case cpo::security::CertificateKind_OPENPGP:
                 return u"OpenPGP"_ustr;
             default:
                 return OUString();
@@ -259,12 +259,12 @@ std::vector< std::pair< OUString, OUString> > parseDN(std::u16string_view rRawSt
 
 #endif
 
-    OUString GetContentPart( const OUString& _rRawString, const css::security::CertificateKind &rKind )
+    OUString GetContentPart( const OUString& _rRawString, const cpo::security::CertificateKind &rKind )
     {
         static constexpr OUString aIDs[] { u"CN"_ustr, u"OU"_ustr, u"O"_ustr, u"E"_ustr };
 
         // tdf#131733 Don't process OpenPGP certs, only X509
-        if (rKind == css::security::CertificateKind_OPENPGP )
+        if (rKind == cpo::security::CertificateKind_OPENPGP )
             return _rRawString;
 
         OUString retVal;
@@ -310,7 +310,7 @@ std::vector< std::pair< OUString, OUString> > parseDN(std::u16string_view rRawSt
         return aStr.makeStringAndClear();
     }
 
-    cpo::uno::Reference<css::security::XCertificate> FindCertInContext(
+    cpo::uno::Reference<cpo::security::XCertificate> FindCertInContext(
         const cpo::uno::Reference<css::xml::crypto::XXMLSecurityContext>& xSecurityContext,
         const OUString& rSHA1Thumbprint)
     {
@@ -319,7 +319,7 @@ std::vector< std::pair< OUString, OUString> > parseDN(std::u16string_view rRawSt
 
         cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment> xSE
             = xSecurityContext->getSecurityEnvironment();
-        cpo::uno::Sequence<cpo::uno::Reference<css::security::XCertificate>> xCertificates
+        cpo::uno::Sequence<cpo::uno::Reference<cpo::security::XCertificate>> xCertificates
             = xSE->getPersonalCertificates();
 
         auto aCertsIter = asNonConstRange(xCertificates);

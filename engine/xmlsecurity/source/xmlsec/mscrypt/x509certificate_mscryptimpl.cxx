@@ -46,10 +46,10 @@
 
 using namespace com::sun::star;
 using namespace ::cpo::uno ;
-using namespace ::com::sun::star::security ;
+using namespace ::cpo::security ;
 using namespace ::cpo::uno;
 
-using ::com::sun::star::security::XCertificate ;
+using ::cpo::security::XCertificate ;
 using ::com::sun::star::util::DateTime ;
 
 /*Returns the index within rRawString where sTypeName starts and where it ends.
@@ -362,7 +362,7 @@ cpo::uno::Sequence< sal_Int8 > X509Certificate_MSCryptImpl::getSubjectUniqueID()
     }
 }
 
-cpo::uno::Sequence< cpo::uno::Reference< css::security::XCertificateExtension > > X509Certificate_MSCryptImpl::getExtensions() {
+cpo::uno::Sequence< cpo::uno::Reference< cpo::security::XCertificateExtension > > X509Certificate_MSCryptImpl::getExtensions() {
     if( m_pCertContext != nullptr && m_pCertContext->pCertInfo != nullptr && m_pCertContext->pCertInfo->cExtension != 0 ) {
         rtl::Reference<CertificateExtension_XmlSecImpl> xExtn ;
         Sequence< Reference< XCertificateExtension > > xExtns( m_pCertContext->pCertInfo->cExtension ) ;
@@ -390,7 +390,7 @@ cpo::uno::Sequence< cpo::uno::Reference< css::security::XCertificateExtension > 
     }
 }
 
-cpo::uno::Reference< css::security::XCertificateExtension > X509Certificate_MSCryptImpl::findCertificateExtension( const cpo::uno::Sequence< sal_Int8 >& /*oid*/ ) {
+cpo::uno::Reference< cpo::security::XCertificateExtension > X509Certificate_MSCryptImpl::findCertificateExtension( const cpo::uno::Sequence< sal_Int8 >& /*oid*/ ) {
     if( m_pCertContext != nullptr && m_pCertContext->pCertInfo != nullptr && m_pCertContext->pCertInfo->cExtension != 0 ) {
         rtl::Reference<CertificateExtension_XmlSecImpl> xExtn ;
 

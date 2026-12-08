@@ -14,8 +14,8 @@
 #include <com/sun/star/frame/XModel.hpp>
 #include <com/sun/star/frame/XStorable.hpp>
 #include <com/sun/star/graphic/XGraphic.hpp>
-#include <com/sun/star/security/DocumentDigitalSignatures.hpp>
-#include <com/sun/star/security/XDocumentDigitalSignatures.hpp>
+#include <cpo/security/DocumentDigitalSignatures.hpp>
+#include <cpo/security/XDocumentDigitalSignatures.hpp>
 
 #include <sal/log.hxx>
 #include <comphelper/processfactory.hxx>
@@ -33,7 +33,7 @@ using namespace css::embed;
 using namespace css::frame;
 using namespace css::io;
 using namespace css::graphic;
-using namespace css::security;
+using namespace cpo::security;
 using namespace xmloff::token;
 
 SignatureLineContext::SignatureLineContext(SvXMLImport& rImport, sal_Int32 /*nElement*/,
@@ -89,7 +89,7 @@ SignatureLineContext::SignatureLineContext(SvXMLImport& rImport, sal_Int32 /*nEl
 
         OUString const aODFVersion(comphelper::OStorageHelper::GetODFVersionFromStorage(xStorage));
         Reference<XDocumentDigitalSignatures> xSignatures(
-            security::DocumentDigitalSignatures::createWithVersion(
+            cpo::security::DocumentDigitalSignatures::createWithVersion(
                 comphelper::getProcessComponentContext(), aODFVersion));
 
         const Sequence<DocumentSignatureInformation> xSignatureInfo

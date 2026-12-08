@@ -15,8 +15,8 @@
 #include <cpo/uno/XComponentContext.hpp>
 #include <com/sun/star/frame/DispatchHelper.hpp>
 #include <com/sun/star/packages/zip/ZipFileAccess.hpp>
-#include <com/sun/star/security/CertificateValidity.hpp>
-#include <com/sun/star/security/XCertificate.hpp>
+#include <cpo/security/CertificateValidity.hpp>
+#include <cpo/security/XCertificate.hpp>
 #include <com/sun/star/util/URLTransformer.hpp>
 #include <com/sun/star/xml/crypto/XSecurityEnvironment.hpp>
 
@@ -224,28 +224,28 @@ struct Valid
                 propVal.Value >>= subjectName;
         }
     }
-    bool operator()(const cpo::uno::Reference<css::security::XCertificate>& cert) const
+    bool operator()(const cpo::uno::Reference<cpo::security::XCertificate>& cert) const
     {
         if (!now.IsBetween(DateTime(cert->getNotValidBefore()), DateTime(cert->getNotValidAfter())))
             return false;
         if (!subjectName.isEmpty() && subjectName != cert->getSubjectName())
             return false;
-        if (env->verifyCertificate(cert, {}) != css::security::CertificateValidity::VALID)
+        if (env->verifyCertificate(cert, {}) != cpo::security::CertificateValidity::VALID)
             return false;
         return true;
     }
 };
 }
 
-bool MacrosTest::IsValid(const cpo::uno::Reference<css::security::XCertificate>& cert,
+bool MacrosTest::IsValid(const cpo::uno::Reference<cpo::security::XCertificate>& cert,
                          const cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment>& env)
 {
     const Valid test({}, env);
     return test(cert);
 }
 
-cpo::uno::Reference<css::security::XCertificate> MacrosTest::GetValidCertificate(
-    const cpo::uno::Sequence<cpo::uno::Reference<css::security::XCertificate>>& certs,
+cpo::uno::Reference<cpo::security::XCertificate> MacrosTest::GetValidCertificate(
+    const cpo::uno::Sequence<cpo::uno::Reference<cpo::security::XCertificate>>& certs,
     const cpo::uno::Reference<css::xml::crypto::XSecurityEnvironment>& env,
     const cpo::uno::Sequence<css::beans::PropertyValue>& rFilterData)
 {

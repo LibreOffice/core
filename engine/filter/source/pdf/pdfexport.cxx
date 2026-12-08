@@ -66,7 +66,7 @@
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/drawing/XShapes.hpp>
 #include <com/sun/star/sheet/XSheetRange.hpp>
-#include <com/sun/star/security/XCertificate.hpp>
+#include <cpo/security/XCertificate.hpp>
 #include <com/sun/star/beans/XMaterialHolder.hpp>
 #include <com/sun/star/xml/crypto/SEInitializer.hpp>
 
@@ -474,7 +474,7 @@ bool PDFExport::Export( const OUString& rFile, const Sequence< PropertyValue >& 
             sal_Int32 nOpenBookmarkLevels = -1;
             bool bSignPDF = false;
             OUString sSignLocation, sSignReason, sSignContact, sSignPassword;
-            cpo::uno::Reference<css::security::XCertificate> aSignCertificate;
+            cpo::uno::Reference<cpo::security::XCertificate> aSignCertificate;
             OUString sSignTSA;
             bool bExportPlaceholders = false;
             bool bUseReferenceXObject = false;

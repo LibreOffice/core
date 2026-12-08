@@ -53,19 +53,18 @@
 #include <xmlsec/nss/pkikeys.h>
 
 // added for password exception
-#include <com/sun/star/security/NoPasswordException.hpp>
-#include <com/sun/star/security/CertificateCharacters.hpp>
-#include <com/sun/star/security/CertificateValidity.hpp>
+#include <cpo/security/NoPasswordException.hpp>
+#include <cpo/security/CertificateCharacters.hpp>
+#include <cpo/security/CertificateValidity.hpp>
 #include <com/sun/star/xml/crypto/NSSInitializer.hpp>
 
-namespace csss = ::com::sun::star::security;
-using namespace ::com::sun::star::security;
+using namespace ::cpo::security;
 using namespace com::sun::star;
 using namespace ::com::sun::star::lang ;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 
-using ::com::sun::star::security::XCertificate ;
+using ::cpo::security::XCertificate ;
 
 namespace std
 {
@@ -493,10 +492,10 @@ Reference< XCertificate > SecurityEnvironment_NssImpl::createCertificateFromAsci
 }
 
 sal_Int32 SecurityEnvironment_NssImpl ::
-verifyCertificate( const Reference< csss::XCertificate >& aCert,
-                   const Sequence< Reference< csss::XCertificate > >&  intermediateCerts )
+verifyCertificate( const Reference< cpo::security::XCertificate >& aCert,
+                   const Sequence< Reference< cpo::security::XCertificate > >&  intermediateCerts )
 {
-    sal_Int32 validity = csss::CertificateValidity::INVALID;
+    sal_Int32 validity = cpo::security::CertificateValidity::INVALID;
     const CERTCertificate* cert ;
 
     SAL_INFO("xmlsecurity.xmlsec", "Start verification of certificate: " << aCert->getSubjectName());
@@ -513,7 +512,7 @@ verifyCertificate( const Reference< csss::XCertificate >& aCert,
     CERTCertDBHandle * certDb = m_pHandler != nullptr ? m_pHandler : CERT_GetDefaultCertDB();
     cert = xcert->getNssCert() ;
     if( !cert )
-        return css::security::CertificateValidity::INVALID;
+        return cpo::security::CertificateValidity::INVALID;
 
 
     ::std::vector<CERTCertificate*> vecTmpNSSCertificates;
@@ -659,7 +658,7 @@ verifyCertificate( const Reference< csss::XCertificate >& aCert,
             //certificate path view the end certificate will be shown as valid but the others
             //will be displayed as invalid.
 
-            validity = csss::CertificateValidity::VALID;
+            validity = cpo::security::CertificateValidity::VALID;
             SAL_INFO("xmlsecurity.xmlsec", "Certificate is valid.");
             CERTCertificate * issuerCert = cvout[0].value.pointer.cert;
             if (issuerCert)
@@ -703,7 +702,7 @@ verifyCertificate( const Reference< csss::XCertificate >& aCert,
 }
 
 sal_Int32 SecurityEnvironment_NssImpl::getCertificateCharacters(
-    const cpo::uno::Reference< css::security::XCertificate >& aCert ) {
+    const cpo::uno::Reference< cpo::security::XCertificate >& aCert ) {
     sal_Int32 characters ;
     const CERTCertificate* cert ;
 
@@ -718,9 +717,9 @@ sal_Int32 SecurityEnvironment_NssImpl::getCertificateCharacters(
 
     //Firstly, find out whether or not the cert is self-signed.
     if( SECITEM_CompareItem( &(cert->derIssuer), &(cert->derSubject) ) == SECEqual ) {
-        characters |= css::security::CertificateCharacters::SELF_SIGNED ;
+        characters |= cpo::security::CertificateCharacters::SELF_SIGNED ;
     } else {
-        characters &= ~ css::security::CertificateCharacters::SELF_SIGNED ;
+        characters &= ~ cpo::security::CertificateCharacters::SELF_SIGNED ;
     }
 
     //Secondly, find out whether or not the cert has a private key.
@@ -746,11 +745,11 @@ sal_Int32 SecurityEnvironment_NssImpl::getCertificateCharacters(
         }
     }
     if( priKey != nullptr ) {
-        characters |=  css::security::CertificateCharacters::HAS_PRIVATE_KEY ;
+        characters |=  cpo::security::CertificateCharacters::HAS_PRIVATE_KEY ;
 
         SECKEY_DestroyPrivateKey( priKey ) ;
     } else {
-        characters &= ~ css::security::CertificateCharacters::HAS_PRIVATE_KEY ;
+        characters &= ~ cpo::security::CertificateCharacters::HAS_PRIVATE_KEY ;
     }
 
     return characters ;

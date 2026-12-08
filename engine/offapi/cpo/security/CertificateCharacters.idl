@@ -17,16 +17,26 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
+module cpo { module security {
 
-
-module com { module sun { module star { module security {
-
-
-exception SecurityInfrastructureException : cpo::uno::SecurityException
+/**
+ * Constant definition of a certificate characters.
+ *
+ * The certificate characters will be defined as bit-wise constants.
+ */
+constants CertificateCharacters
 {
-};
+    /**
+     * It is a self-signed certificate.
+     */
+    const long SELF_SIGNED = 0x00000001 ;
 
+    /**
+     * A private key binding with the certificate is in user's profile.
+     */
+    const long HAS_PRIVATE_KEY = 0x00000004 ;
+} ;
 
-}; }; }; };
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

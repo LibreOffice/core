@@ -23,7 +23,7 @@
 #include <config_options.h>
 #include <sfx2/dllapi.h>
 
-#include <com/sun/star/security/DocumentSignatureInformation.hpp>
+#include <cpo/security/DocumentSignatureInformation.hpp>
 
 enum class SignatureState
 {
@@ -48,7 +48,7 @@ namespace DocumentSignatures
 /** Get document signature state */
 UNLESS_MERGELIBS(SFX2_DLLPUBLIC)
 SignatureState
-getSignatureState(const cpo::uno::Sequence<css::security::DocumentSignatureInformation>& aInfos);
+getSignatureState(const cpo::uno::Sequence<cpo::security::DocumentSignatureInformation>& aInfos);
 }
 
 #endif // INCLUDED_SFX2_SIGNATURESTATE_HXX
