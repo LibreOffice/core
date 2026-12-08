@@ -46,7 +46,6 @@
 #include <comphelper/kit.hxx>
 #include <txtfrm.hxx>
 #include <COKit/COKit.hxx>
-#include <rtl/strbuf.hxx>
 #include <strings.hrc>
 #include <tools/json_writer.hxx>
 
@@ -995,38 +994,33 @@ namespace sw::mark
         if (m_aPortionPaintArea.IsEmpty())
             return;
 
-        OStringBuffer sPayload;
-        sPayload = OString::Concat("{\"action\": \"show\","
-                   " \"type\": \"drop-down\", \"textArea\": \"") +
-                   m_aPortionPaintArea.SVRect().toString() + "\",";
-        // Add field params to the message
-        sPayload.append(" \"params\": { \"items\": [");
-
-        // List items
-        auto pParameters = this->GetParameters();
-        auto pListEntriesIter = pParameters->find(ODF_FORMDROPDOWN_LISTENTRY);
-        cpo::uno::Sequence<OUString> vListEntries;
-        if (pListEntriesIter != pParameters->end())
+        tools::JsonWriter aJson;
+        aJson.put("action", "show");
+        aJson.put("type", "drop-down");
+        aJson.put("textArea", m_aPortionPaintArea.SVRect().toString());
         {
-            pListEntriesIter->second >>= vListEntries;
-            for (const OUString& sItem : vListEntries)
-                sPayload.append("\"" + OUStringToOString(sItem, RTL_TEXTENCODING_UTF8) + "\", ");
-            sPayload.setLength(sPayload.getLength() - 2);
-        }
-        sPayload.append("], ");
+            auto aParams = aJson.startNode("params");
 
-        // Selected item
-        auto pSelectedItemIter = pParameters->find(ODF_FORMDROPDOWN_RESULT);
-        sal_Int32 nSelection = -1;
-        if (pSelectedItemIter != pParameters->end())
-        {
-            pSelectedItemIter->second >>= nSelection;
-        }
-        sPayload.append("\"selected\": \"" + OString::number(nSelection) + "\", ");
+            auto pParameters = this->GetParameters();
+            {
+                auto aItems = aJson.startArray("items");
+                auto pListEntriesIter = pParameters->find(ODF_FORMDROPDOWN_LISTENTRY);
+                cpo::uno::Sequence<OUString> vListEntries;
+                if (pListEntriesIter != pParameters->end())
+                    pListEntriesIter->second >>= vListEntries;
+                for (const OUString& sItem : vListEntries)
+                    aJson.putSimpleValue(sItem);
+            }
 
-        // Placeholder text
-        sPayload.append("\"placeholderText\": \"" + OUStringToOString(SwResId(STR_DROP_DOWN_EMPTY_LIST), RTL_TEXTENCODING_UTF8) + "\"}}");
-        pViewShell->viewCallback(COKitCallbackType::FORM_FIELD_BUTTON, sPayload.toString());
+            auto pSelectedItemIter = pParameters->find(ODF_FORMDROPDOWN_RESULT);
+            sal_Int32 nSelection = -1;
+            if (pSelectedItemIter != pParameters->end())
+                pSelectedItemIter->second >>= nSelection;
+            aJson.put("selected", OString::number(nSelection));
+
+            aJson.put("placeholderText", SwResId(STR_DROP_DOWN_EMPTY_LIST));
+        }
+        pViewShell->viewCallback(COKitCallbackType::FORM_FIELD_BUTTON, aJson.finishAndGetAsOString());
     }
 
     void DropDownFieldmark::SendKitHideMessage(const SfxViewShell* pViewShell)
