@@ -30,6 +30,10 @@ describe(['taglighthouse'], 'Accessibility Writer Notebookbar Tests', { testIsol
 	var skipContextTabs = ['Chart'];
 
 	after(function () {
+		// Without a window the document never loaded, and before() has reported that failure.
+		if (!win)
+			return;
+
 		var unvisited = allTabNames.filter(function (name) {
 			return !visitedTabNames.includes(name) && !skipContextTabs.includes(name);
 		});

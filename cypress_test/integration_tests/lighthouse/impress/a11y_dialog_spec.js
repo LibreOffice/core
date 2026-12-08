@@ -62,6 +62,10 @@ describe(['taglighthouse'], 'Accessibility Impress Dialog Tests', { testIsolatio
     });
 
     after(function () {
+        // Without a window the document never loaded, and before() has reported that failure.
+        if (!win)
+            return;
+
         cy.then(() => {
             // leave the clipboard notice on for whatever runs next
             win.prefs.remove('UIShowAgain_copy_paste_warning');

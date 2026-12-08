@@ -30,6 +30,10 @@ describe(['taglighthouse'], 'Accessibility Calc Notebookbar Tests', { testIsolat
 	var skipContextTabs = ['Chart', 'Sparkline', 'Table'];
 
 	after(function () {
+		// Without a window the document never loaded, and before() has reported that failure.
+		if (!win)
+			return;
+
 		var unvisited = allTabNames.filter(function (name) {
 			return !visitedTabNames.includes(name) && !skipContextTabs.includes(name);
 		});

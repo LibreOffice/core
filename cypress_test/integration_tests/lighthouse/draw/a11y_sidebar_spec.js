@@ -32,6 +32,10 @@ describe(['taglighthouse'], 'Accessibility Draw Sidebar Tests', { testIsolation:
 	});
 
 	after(function () {
+		// Without a window the document never loaded, and before() has reported that failure.
+		if (!win)
+			return;
+
 		a11yHelper.reportUICoverage(win);
 
 		// Draw has no sidebar .ui of its own, and eight common panels have no

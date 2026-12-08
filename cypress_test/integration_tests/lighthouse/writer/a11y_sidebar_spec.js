@@ -31,6 +31,10 @@ describe(['taglighthouse'], 'Accessibility Writer Sidebar Tests', { testIsolatio
 	});
 
 	after(function () {
+		// Without a window the document never loaded, and before() has reported that failure.
+		if (!win)
+			return;
+
 		a11yHelper.reportUICoverage(win);
 
 		cy.get('@uicoverageResult').then(result => {

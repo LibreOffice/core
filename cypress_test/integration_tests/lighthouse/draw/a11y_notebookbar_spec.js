@@ -45,6 +45,10 @@ describe(['taglighthouse'], 'Accessibility Draw Notebookbar Tests', { testIsolat
 	];
 
 	after(function () {
+		// Without a window the document never loaded, and before() has reported that failure.
+		if (!win)
+			return;
+
 		const unvisited = allTabNames.filter(function (name) {
 			return !visitedTabNames.includes(name) && !skipContextTabs.includes(name);
 		});

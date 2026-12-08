@@ -103,6 +103,10 @@ describe(['taglighthouse'], 'Accessibility Calc Dialog Tests', { testIsolation: 
     });
 
     after(function () {
+        // Without a window the document never loaded, and before() has reported that failure.
+        if (!win)
+            return;
+
         a11yHelper.reportUICoverage(win, hasLinguisticData);
 
         cy.get('@uicoverageResult').then(result => {
