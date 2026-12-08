@@ -372,8 +372,6 @@ css::uno::Any SAL_CALL OAccessibleContextWrapper::queryInterface(const css::uno:
     if (!aReturn.hasValue())
     {
         aReturn = OComponentProxyAggregationHelper::queryInterface(_rType);
-        if (!aReturn.hasValue())
-            aReturn = OAccessibleContextWrapperHelper_Base::queryInterface(_rType);
     }
     return aReturn;
 }
@@ -381,8 +379,7 @@ css::uno::Any SAL_CALL OAccessibleContextWrapper::queryInterface(const css::uno:
 css::uno::Sequence<css::uno::Type> SAL_CALL OAccessibleContextWrapper::getTypes()
 {
     return ::comphelper::concatSequences(OAccessibleContextWrapper_CBase::getTypes(),
-                                         OComponentProxyAggregationHelper::getTypes(),
-                                         OAccessibleContextWrapperHelper_Base::getTypes());
+                                         OComponentProxyAggregationHelper::getTypes());
 }
 
 OAccessibleContextWrapper::OAccessibleContextWrapper( const Reference< XComponentContext >& _rxContext,

@@ -100,12 +100,10 @@ private:
     OAccessibleWrapper& operator=( const OAccessibleWrapper& ) = delete;
 };
 
-typedef ::cppu::ImplHelper1 <   css::accessibility::XAccessibleEventListener
-                            >   OAccessibleContextWrapperHelper_Base;
-
-typedef ::cppu::WeakComponentImplHelper<    css::accessibility::XAccessibleEventBroadcaster
-                                        ,   css::accessibility::XAccessibleContext
-                                        >   OAccessibleContextWrapper_CBase;
+typedef ::cppu::WeakComponentImplHelper<css::accessibility::XAccessibleEventBroadcaster,
+                                        css::accessibility::XAccessibleEventListener,
+                                        css::accessibility::XAccessibleContext>
+    OAccessibleContextWrapper_CBase;
 
 /** Class for wrapping an XAccessibleContext by aggregating a proxy for it.
 
@@ -121,8 +119,7 @@ typedef ::cppu::WeakComponentImplHelper<    css::accessibility::XAccessibleEvent
 */
 class OAccessibleContextWrapper final : public cppu::BaseMutex,
                                         public OAccessibleContextWrapper_CBase,
-                                        private OComponentProxyAggregationHelper,
-                                        public OAccessibleContextWrapperHelper_Base
+                                        private OComponentProxyAggregationHelper
 {
 protected:
     /// the context we're wrapping (properly typed, in opposite to OComponentProxyAggregationHelper::m_xInner)
