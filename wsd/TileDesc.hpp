@@ -202,18 +202,7 @@ public:
     /// Returns the tile's AABBox, i.e. tile-position + tile-extend
     [[nodiscard]] Util::Rectangle toAABBox() const
     {
-        long x2 = getTilePosX();
-        if (x2 + getTileWidth() <= std::numeric_limits<int>::max())
-        {
-            x2 += getTileWidth();
-        }
-        long y2 = getTilePosY();
-        if (y2 + getTileHeight() <= std::numeric_limits<int>::max())
-        {
-            y2 += getTileHeight();
-        }
-        return Util::Rectangle::create(getTilePosX(), getTilePosY(), NumUtil::narrowing<int>(x2),
-                                       NumUtil::narrowing<int>(y2));
+        return Util::Rectangle(getTilePosX(), getTilePosY(), getTileWidth(), getTileHeight());
     }
 
     /// Returns whether the given rectangle `a` intersects (partially contains) the given rectangle `b`.
