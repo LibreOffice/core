@@ -75,6 +75,7 @@
 #include <typelib/typedescription.hxx>
 #include <vcl/graph.hxx>
 
+#include <SlideLink.hxx>
 #include <drawdoc.hxx>
 #include <glob.hxx>
 #include <sdpage.hxx>
@@ -1171,8 +1172,14 @@ void ClearSlideContentHashes(SdDrawDocument& rDoc)
 
 void UpdateSlideContentHashes(SdDrawDocument& rDoc, bool bOnlyMissing)
 {
+    // A slide that was written out of another document is a copy, and the hash it holds is
+    // the one of the slide it was copied from. It keeps that hash, and gets one only when it
+    // holds none.
     const auto isWanted = [bOnlyMissing](const SdPage& rPage)
-    { return !bOnlyMissing || rPage.GetContentHash().isEmpty(); };
+    {
+        return rPage.GetContentHash().isEmpty()
+               || (!bOnlyMissing && SlideLink::GetOriginPage(rPage).isEmpty());
+    };
 
     const sal_uInt16 nCount = rDoc.GetSdPageCount(PageKind::Standard);
     bool bAnyWanted = false;

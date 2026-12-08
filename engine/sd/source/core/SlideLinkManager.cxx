@@ -80,6 +80,15 @@ int getKindRank(SlideLinkKind eKind)
     return 3;
 }
 
+/// The content hash that the page rPage, read from a file for its slides, holds for its source
+/// slide. A page written out of another document holds the hash of the slide it is a copy of. A
+/// page of any other file counts as holding none, so a slide that follows it is read again at
+/// each update.
+OUString getSourceHash(const SdPage& rPage)
+{
+    return SlideLink::GetOriginPage(rPage).isEmpty() ? OUString() : rPage.GetContentHash();
+}
+
 /// The slide of rSourceDoc that the slide link rRecord follows: by the identifier of the source
 /// slide, by its position, or by its name. Nothing when the file holds no slide for it.
 const SdPage* findSourcePage(SdDrawDocument& rSourceDoc, const SlideLinkRecord& rRecord)
@@ -101,17 +110,16 @@ const SdPage* findSourcePage(SdDrawDocument& rSourceDoc, const SlideLinkRecord& 
                                                           PageKind::Standard)
                                    : nullptr;
 
-    // The name finds a slide in a file that keeps no identifiers. A slide the file records a
-    // content hash for keeps its identifier there, so it is the slide of that identifier and of
+    // The name finds a slide in a file that keeps no identifiers. A slide written out of another
+    // document keeps the identifier it has there, so it is the slide of that identifier and of
     // no other, whatever its name.
     if (!rRecord.maName.isEmpty())
     {
-        const SlideLinkManager& rSourceLinks = rSourceDoc.GetSlideLinkManager();
         for (sal_uInt16 nIndex = 0; nIndex < nCount; ++nIndex)
         {
             const SdPage* pSourcePage = rSourceDoc.GetSdPage(nIndex, PageKind::Standard);
             if (pSourcePage && pSourcePage->GetName() == rRecord.maName
-                && rSourceLinks.GetOriginHash(pSourcePage->GetGuid().getOUString()).isEmpty())
+                && SlideLink::GetOriginPage(*pSourcePage).isEmpty())
                 return pSourcePage;
         }
     }
@@ -690,33 +698,6 @@ void SlideLinkManager::WriteLinks(tools::JsonWriter& rJsonWriter) const
     }
 }
 
-void SlideLinkManager::SetOriginHashes(const std::vector<SlideContentHash>& rHashes)
-{
-    std::vector<SlideLinkRecord> aRecords;
-    for (const SlideContentHash& rSlide : rHashes)
-    {
-        if (SlideLink::GetPageIndex(mrDoc, rSlide.maGuid) < 0 || !IsSlideContentHash(rSlide.maHash))
-            continue;
-
-        SlideLinkRecord aRecord;
-        aRecord.meKind = SlideLinkKind::Slide;
-        aRecord.maId = rSlide.maGuid;
-        aRecord.maSource = SlideLink::OriginReference();
-        aRecord.maSourceId = rSlide.maGuid;
-        aRecord.maSourceHash = rSlide.maHash;
-        aRecord.maSlides = { rSlide.maGuid };
-        aRecords.push_back(std::move(aRecord));
-    }
-    Put(std::move(aRecords));
-}
-
-OUString SlideLinkManager::GetOriginHash(std::u16string_view rGuid) const
-{
-    const SlideLinkRecord* pRecord = Find(SlideLinkKind::Slide, rGuid);
-    return pRecord && pRecord->maSource == SlideLink::OriginReference() ? pRecord->maSourceHash
-                                                                         : OUString();
-}
-
 bool SlideLinkManager::AddSource(const OUString& rSource, const OUString& rName)
 {
     if (!SlideLink::IsReadablePersistentLink(rSource))
@@ -907,7 +888,7 @@ std::vector<SlideLinkRecord> SlideLinkManager::MakeSlideRecords(
         const OUString aSourceSlideName = aOriginPage.isEmpty() ? rReadNames[nSlide] : aOriginPage;
         aRecord.maSourceId = pReadPage->GetGuid().getOUString();
         aRecord.maName = getOwnRecordableName(aSourceSlideName);
-        aRecord.maSourceHash = rSource.GetSlideLinkManager().GetOriginHash(aRecord.maSourceId);
+        aRecord.maSourceHash = getSourceHash(*pReadPage);
         aRecords.push_back(std::move(aRecord));
     }
     return aRecords;
@@ -1264,8 +1245,7 @@ sal_Int32 SlideLinkManager::RefreshSlides(const std::vector<SlideLinkRecord>& rR
         // A slide whose source slide still has the content hash the link recorded holds that
         // content already. It stays the page it is, with the identifier it has, and the link
         // records that the source was read.
-        const OUString aSourceHash
-            = rSource.GetSlideLinkManager().GetOriginHash(pSourcePage->GetGuid().getOUString());
+        const OUString aSourceHash = getSourceHash(*pSourcePage);
         if (!aSourceHash.isEmpty() && aSourceHash == rRecord.maSourceHash)
         {
             aUnchanged.push_back(rRecord.maId);
@@ -1443,7 +1423,7 @@ sal_Int32 SlideLinkManager::ReadUnitSlides(sal_Int32 nStart, sal_Int32 nEnd,
         }
 
         const OUString aGuid = pPage->GetGuid().getOUString();
-        const OUString aSourceHash = rSource.GetSlideLinkManager().GetOriginHash(aGuid);
+        const OUString aSourceHash = getSourceHash(*pPage);
         const auto itHeld = aHeld.find(aGuid);
         if (itHeld != aHeld.end())
             releaseChangedDesign(mrDoc,

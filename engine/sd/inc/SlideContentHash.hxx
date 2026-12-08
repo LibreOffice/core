@@ -73,7 +73,9 @@ SD_DLLPUBLIC bool IsSlideContentHash(std::u16string_view rHash);
 /// next asked for.
 SD_DLLPUBLIC void ClearSlideContentHashes(SdDrawDocument& rDoc);
 
-/** Makes the content hash of the slides of rDoc and stores each one on its slide.
+/** Makes the content hash of the slides of rDoc and stores each one on its slide. A slide that
+    was written out of another document holds the hash of the slide it is a copy of, and keeps
+    it.
 
     @param bOnlyMissing whether a slide that holds a hash keeps it, so that only the other slides
         are hashed.

@@ -373,6 +373,25 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testSlideHoldsHashOfLastWrite)
     CPPUNIT_ASSERT(std::ranges::equal(aWritten, getHeldHashes()));
 }
 
+// A presentation that this program wrote is read with the hashes its file holds
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testFileOfThisProgramKeepsItsHashes)
+{
+    // The slides written out of a presentation hold the hashes that its slides hold. The first
+    // slide holds a hash that no content gives, so that a hash made anew would show.
+    createDeck();
+    uno::Reference<beans::XPropertySet>(getPage(getSlides(), 0), uno::UNO_QUERY_THROW)
+        ->setPropertyValue(u"ContentHash"_ustr, uno::Any(gGivenHash));
+    const OUString aUrl = newFile();
+    CPPUNIT_ASSERT(getDocument().exportPages({}, aUrl));
+    const std::vector<OUString> aSourceHashes = getHeldHashes();
+    CPPUNIT_ASSERT_EQUAL(gGivenHash, aSourceHashes[0]);
+    for (const OUString& rHash : aSourceHashes)
+        CPPUNIT_ASSERT_EQUAL(sal_Int32(64), rHash.getLength());
+
+    loadPresentation(aUrl);
+    CPPUNIT_ASSERT(std::ranges::equal(aSourceHashes, getHeldHashes()));
+}
+
 // A presentation that another program wrote last is read without the hashes its file holds,
 // since that program may have changed a slide and left its hash. A slide gets a new hash when
 // its hash is first asked for

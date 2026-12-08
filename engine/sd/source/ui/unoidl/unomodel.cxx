@@ -9129,6 +9129,10 @@ bool SdXImpressDocument::exportPages(const std::vector<sal_Int32>& rPages, const
     if (!collectPageNames(*mpDoc, rPages, aPageNames))
         return false;
 
+    // A copy of a slide holds the content hash the slide holds, so every slide gets its hash
+    // before the copies are made.
+    sd::UpdateSlideContentHashes(*mpDoc, /*bOnlyMissing=*/true);
+
     // The pages go into a presentation of their own, which starts out with the one page a new
     // document holds and loses it once the pages of this one are in.
     rtl::Reference<::sd::DrawDocShell> xShell(
@@ -9215,10 +9219,6 @@ bool SdXImpressDocument::exportPages(const std::vector<sal_Int32>& rPages, const
         if (!aWrittenSections.empty())
             pTarget->GetSectionManager().RestoreSectionsSnapshot(aWrittenSections);
     }
-
-    // Each written slide records the content hash it holds in this document. A page keeps its
-    // identifier in the written presentation, so the hash is recorded under it.
-    pTarget->GetSlideLinkManager().SetOriginHashes(sd::GetSlideContentHashes(*mpDoc));
 
     try
     {
