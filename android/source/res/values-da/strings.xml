@@ -110,4 +110,10 @@
     <string name="font_color">Skriftfarve</string>
     <string name="action_rename_slide">Omdøb dias</string>
     <string name="automatic">Automatisk</string>
+    <string name="calc_alert_double_click_optimal_length">Tip: Dobbelt-tryk på en overskrift sætter optimal bredde/højde.</string>
+    <string name="bmp_null">Bmp mangler!</string>
+    <string name="part_name_changed">Navnet på komponenten blev ændret.</string>
+    <string name="part_deleted">Komponenten er blevet slettet.</string>
+    <string name="enter_part_name">Skriv en navn for komponenten</string>
+    <string name="part">Komponent</string>
 </resources>
