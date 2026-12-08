@@ -60,6 +60,7 @@
 #include <unistd.h>
 
 #include <algorithm>
+#include <atomic>
 #include <clocale>
 #include <cstdio>
 #include <cstring>
@@ -71,6 +72,7 @@ const char* user_name = nullptr;
 int coolwsd_server_socket_fd = -1;
 static COOLWSD* coolwsd = nullptr;
 static std::thread coolwsdThread;
+static std::atomic<bool> coolwsdThreadEnded = false;
 
 // Disable accessibility
 void disableA11y() { qputenv("QT_LINUX_ACCESSIBILITY_ALWAYS_ON", "0"); }
@@ -135,6 +137,11 @@ namespace
     {
         LOG_TRC("Requesting shutdown");
         SigUtil::requestShutdown();
+
+        // The kit can still wait for the GUI thread (a clipboard read) while it closes the last
+        // document, so keep Qt events running until the server ends.
+        while (!coolwsdThreadEnded)
+            QCoreApplication::processEvents(QEventLoop::WaitForMoreEvents);
 
         // wait until coolwsdThread is torn down, so that we don't start cleaning up too early
         coolwsdThread.join();
@@ -474,6 +481,8 @@ int main(int argc, char** argv)
             coolwsd->run(1, argv_local);
             delete coolwsd;
             LOG_TRC("One run of COOLWSD completed");
+            coolwsdThreadEnded = true;
+            QMetaObject::invokeMethod(qApp, [] {}, Qt::QueuedConnection);
         });
 
     Application::initialize();
