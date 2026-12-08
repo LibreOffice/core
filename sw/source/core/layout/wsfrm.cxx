@@ -598,6 +598,10 @@ void SwFrame::UpdateAttrFrame( const SfxPoolItem *pOld, const SfxPoolItem *pNew,
                          | SwFrameInvFlags::SetCompletePaint;
             break;
 
+        case RES_BOX_DIAGONAL_TLBR:
+        case RES_BOX_DIAGONAL_BLTR:
+            rInvFlags |= SwFrameInvFlags::SetCompletePaint;
+            break;
         case RES_HEADER_FOOTER_EAT_SPACING:
             rInvFlags |= SwFrameInvFlags::InvalidatePrt | SwFrameInvFlags::InvalidateSize;
             break;

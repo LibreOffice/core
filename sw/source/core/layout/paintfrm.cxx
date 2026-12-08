@@ -29,6 +29,7 @@
 #include <editeng/brushitem.hxx>
 #include <editeng/prntitem.hxx>
 #include <editeng/boxitem.hxx>
+#include <editeng/lineitem.hxx>
 #include <editeng/shaditem.hxx>
 #include <svx/ctredlin.hxx>
 #include <svx/framelink.hxx>
@@ -2375,14 +2376,32 @@ typedef std::map< SwTwips, SwLineEntrySet > SwLineEntryMap;
 
 namespace {
 
+struct SwDiagonalEntry
+{
+    SwRect maCellRect;
+    svx::frame::Style maTLBR;
+    svx::frame::Style maBLTR;
+
+    SwDiagonalEntry(const SwRect& rCellRect,
+                    const SvxLineItem& rTLBR,
+                    const SvxLineItem& rBLTR)
+        : maCellRect(rCellRect)
+        , maTLBR(rTLBR.GetLine(), 1.0)
+        , maBLTR(rBLTR.GetLine(), 1.0)
+    {
+    }
+};
+
 class SwTabFramePainter
 {
     SwLineEntryMap maVertLines;
     SwLineEntryMap maHoriLines;
+    std::vector<SwDiagonalEntry> maDiagonalLines;
     const SwTabFrame& mrTabFrame;
 
     void Insert( SwLineEntry&, bool bHori );
     void Insert(const SwFrame& rFrame, const SvxBoxItem& rBoxItem, const SwRect &rPaintArea);
+    void InsertDiagonals(const SwFrame& rFrame, const SvxLineItem& rTLBR, const SvxLineItem& rBLTR, const SwRect& rPaintArea);
 
     /// Inserts top border at the top of a follow table.
     void InsertFollowTopBorder(const SwFrame& rFrame, const SvxBoxItem& rBoxItem,
@@ -2429,6 +2448,7 @@ void SwTabFramePainter::HandleFrame(const SwLayoutFrame& rLayoutFrame, const SwR
             const SwBorderAttrs& rAttrs = *aAccess.Get();
             const SvxBoxItem& rBox = rAttrs.GetBox();
             Insert(rLayoutFrame, rBox, rPaintArea);
+            InsertDiagonals(rLayoutFrame, rAttrs.GetAttrSet().Get(RES_BOX_DIAGONAL_TLBR), rAttrs.GetAttrSet().Get(RES_BOX_DIAGONAL_BLTR), rPaintArea);
         }
     }
 
@@ -2663,18 +2683,67 @@ void SwTabFramePainter::PaintLines(OutputDevice& rDev, const SwRect& rRect) cons
         ++aIter;
     }
 
-    // create instance of SdrFrameBorderPrimitive2D if
-    // SdrFrameBorderDataVector is used
-    if(!aData.empty())
+    // Draw diagonal borders independently from horizontal and vertical borders.
+    drawinglayer::primitive2d::SdrFrameBorderDataVector aDiagonalData;
+
+    for (const SwDiagonalEntry& rDiagonal : maDiagonalLines)
     {
-        drawinglayer::primitive2d::Primitive2DContainer aSequence;
-        aSequence.append(
-                new drawinglayer::primitive2d::SdrFrameBorderPrimitive2D(
-                    std::move(aData),
-                    true));    // force visualization to minimal one discrete unit (pixel)
-        // paint
-        mrTabFrame.ProcessPrimitives(aSequence);
+        const SwRect& rCellRect = rDiagonal.maCellRect;
+
+        auto lcl_DrawDiagonal =
+            [&](const svx::frame::Style& rStyle,
+                const Point& rStart,
+                const Point& rEnd)
+            {
+                if (!rStyle.IsUsed())
+                    return;
+
+                Point aPaintStart = rDev.PixelToLogic(rDev.LogicToPixel(rStart));
+                Point aPaintEnd = rDev.PixelToLogic(rDev.LogicToPixel(rEnd));
+
+                const basegfx::B2DPoint aOrigin(
+                    aPaintStart.X(), aPaintStart.Y());
+
+                const basegfx::B2DVector aVector(
+                    basegfx::B2DPoint(aPaintEnd.X(), aPaintEnd.Y()) - aOrigin);
+
+                if (!aVector.equalZero())
+                    aDiagonalData.emplace_back(
+                        aOrigin, aVector, rStyle, pHCColor);
+            };
+
+        lcl_DrawDiagonal(
+            rDiagonal.maTLBR,
+            Point(rCellRect.Left(), rCellRect.Top()),
+            Point(rCellRect.Right_(), rCellRect.Bottom()));
+
+        lcl_DrawDiagonal(
+            rDiagonal.maBLTR,
+            Point(rCellRect.Left(), rCellRect.Bottom()),
+            Point(rCellRect.Right_(), rCellRect.Top()));
     }
+
+    // Create instances of SdrFrameBorderPrimitive2D.
+    drawinglayer::primitive2d::Primitive2DContainer aSequence;
+
+    // Add horizontal and vertical borders.
+    if (!aData.empty())
+    {
+        aSequence.append(
+            new drawinglayer::primitive2d::SdrFrameBorderPrimitive2D(
+                std::move(aData), true));
+    }
+
+    // Add diagonal borders.
+    if (!aDiagonalData.empty())
+    {
+        aSequence.append(
+            new drawinglayer::primitive2d::SdrFrameBorderPrimitive2D(
+                std::move(aDiagonalData), true));
+    }
+
+    if (!aSequence.empty())
+        mrTabFrame.ProcessPrimitives(aSequence);
 
     // restore output device:
     rDev.SetDrawMode( nOldDrawMode );
@@ -3092,6 +3161,26 @@ void SwTabFramePainter::Insert(const SwFrame& rFrame, const SvxBoxItem& rBoxItem
     InsertMasterBottomBorder(rFrame, rBoxItem, bWordTableCell, nBottom, nLeft, nRight,
                              bBottomIsOuter);
     InsertFollowTopBorder(rFrame, rBoxItem, bWordTableCell, nTop, nLeft, nRight, bTopIsOuter);
+}
+
+void SwTabFramePainter::InsertDiagonals(
+    const SwFrame& rFrame,
+    const SvxLineItem& rTLBR,
+    const SvxLineItem& rBLTR,
+    const SwRect& rPaintArea)
+{
+    const SwRect& rCellRect = rFrame.getFrameArea();
+
+    if (!rCellRect.Overlaps(rPaintArea))
+        return;
+
+    if ((!rTLBR.GetLine() || rTLBR.GetLine()->isEmpty())
+        && (!rBLTR.GetLine() || rBLTR.GetLine()->isEmpty()))
+    {
+        return;
+    }
+
+    maDiagonalLines.emplace_back(rCellRect, rTLBR, rBLTR);
 }
 
 void SwTabFramePainter::Insert( SwLineEntry& rNew, bool bHori )
