@@ -345,8 +345,11 @@ Any SAL_CALL OAccessibleContextWrapperHelper::queryInterface( const Type& _rType
     return aReturn;
 }
 
-
-IMPLEMENT_FORWARD_XTYPEPROVIDER2( OAccessibleContextWrapperHelper, OComponentProxyAggregationHelper, OAccessibleContextWrapperHelper_Base )
+css::uno::Sequence<css::uno::Type> SAL_CALL OAccessibleContextWrapperHelper::getTypes()
+{
+    return comphelper::concatSequences(OComponentProxyAggregationHelper::getTypes(),
+                                       OAccessibleContextWrapperHelper_Base::getTypes());
+}
 
 void SAL_CALL OAccessibleContextWrapperHelper::notifyEvent( const AccessibleEventObject& _rEvent )
 {
@@ -412,9 +415,11 @@ void SAL_CALL OAccessibleContextWrapperHelper::disposing( const EventObject& _rE
 
 IMPLEMENT_FORWARD_XINTERFACE2( OAccessibleContextWrapper, OAccessibleContextWrapper_CBase, OAccessibleContextWrapperHelper )
 
-
-IMPLEMENT_FORWARD_XTYPEPROVIDER2( OAccessibleContextWrapper, OAccessibleContextWrapper_CBase, OAccessibleContextWrapperHelper )
-
+css::uno::Sequence<css::uno::Type> SAL_CALL OAccessibleContextWrapper::getTypes()
+{
+    return ::comphelper::concatSequences(OAccessibleContextWrapper_CBase::getTypes(),
+                                         OAccessibleContextWrapperHelper::getTypes());
+}
 
 OAccessibleContextWrapper::OAccessibleContextWrapper( const Reference< XComponentContext >& _rxContext,
         const Reference< XAccessibleContext >& _rxInnerAccessibleContext, const Reference< XAccessible >& _rxOwningAccessible,

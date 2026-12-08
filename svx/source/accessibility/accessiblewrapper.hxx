@@ -175,7 +175,7 @@ protected:
     css::uno::Any SAL_CALL queryInterface( const css::uno::Type& _rType ) override;
 
     // XTypeProvider
-    DECLARE_XTYPEPROVIDER( )
+    virtual css::uno::Sequence<css::uno::Type> SAL_CALL getTypes() override;
 
     // XAccessibleEventListener
     virtual void SAL_CALL notifyEvent( const css::accessibility::AccessibleEventObject& aEvent ) override final;
@@ -248,7 +248,7 @@ public:
     // XInterface
     DECLARE_XINTERFACE( )
     // XTypeProvider
-    DECLARE_XTYPEPROVIDER( )
+    virtual css::uno::Sequence<css::uno::Type> SAL_CALL getTypes() override;
 
     // XAccessibleContext
     virtual sal_Int64 SAL_CALL getAccessibleChildCount(  ) override final;
