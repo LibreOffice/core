@@ -142,7 +142,8 @@ class BackstageView extends window.L.Class {
 			this.contentArea,
 		);
 
-		this.renderHomeView();
+		if (this.isInEditorFrame()) this.renderOpenView();
+		else this.renderHomeView();
 		return container;
 	}
 
@@ -168,7 +169,7 @@ class BackstageView extends window.L.Class {
 				type: 'view',
 				viewType: 'home',
 				icon: 'lc_home.svg',
-				visible: true,
+				visible: !this.isInEditorFrame(),
 			},
 			{
 				id: 'new',
@@ -176,7 +177,7 @@ class BackstageView extends window.L.Class {
 				type: 'view',
 				viewType: 'templates',
 				icon: 'lc_newdoc.svg',
-				visible: true,
+				visible: !this.isInEditorFrame(),
 			},
 			{
 				id: 'open',
@@ -581,6 +582,8 @@ class BackstageView extends window.L.Class {
 		this.clearContent();
 		this.contentArea.appendChild(
 			BackstageTemplates.openView({
+				// The editor frame may not open a cloud account, nor change one.
+				showCloud: !this.isInEditorFrame(),
 				onOpenLocal: () => this.executeOpen(),
 				cloudTiles: this.getRegisteredCloudProviders().map((p) => ({
 					id: p.id,
@@ -1005,6 +1008,13 @@ class BackstageView extends window.L.Class {
 		);
 	}
 
+	// The page of a document from a cloud account runs in the integrator's editor frame. Native
+	// code refuses to create or open other documents for it, or to list recent documents and
+	// templates (see common/EditorFrameMessages.hpp).
+	private isInEditorFrame(): boolean {
+		return !!window.codaRemotePage;
+	}
+
 	// Only the Qt app keeps templates of the user so far.
 	private hasUserTemplates(): boolean {
 		return !!window.ThisIsTheQtApp;
@@ -1013,7 +1023,7 @@ class BackstageView extends window.L.Class {
 	// Only the Qt app keeps files per cloud account. The editor frame of an account window has no
 	// access to them.
 	private hasAccountStore(): boolean {
-		return !!window.ThisIsTheQtApp && !window.codaRemotePage;
+		return !!window.ThisIsTheQtApp && !this.isInEditorFrame();
 	}
 
 	private async loadUserTemplates(): Promise<void> {
@@ -1750,7 +1760,9 @@ class BackstageView extends window.L.Class {
 			if (this.hasAccountStore()) this.loadProviderFiles();
 		}
 
-		if (tab === 'new') {
+		if (this.isInEditorFrame()) {
+			this.renderOpenView();
+		} else if (tab === 'new') {
 			this.renderNewView();
 		} else {
 			this.renderHomeView();

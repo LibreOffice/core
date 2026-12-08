@@ -31,6 +31,8 @@ namespace BackstageTemplates {
 
   export interface OpenViewProps {
     onOpenLocal: () => void;
+    // Whether to offer the cloud accounts, and to add one.
+    showCloud: boolean;
     cloudTiles: CloudTileData[];
     onAddCloudClick: () => void;
   }
@@ -48,23 +50,27 @@ namespace BackstageTemplates {
             iconName: 'lc_open.svg',
             onClick: props.onOpenLocal,
           })}
-          <div
-            class="backstage-open-tiles-separator"
-            role="separator"
-            aria-orientation="vertical"
-          />
-          {props.cloudTiles.map(cloudProviderTile)}
+          {props.showCloud ?
+            <div
+              class="backstage-open-tiles-separator"
+              role="separator"
+              aria-orientation="vertical"
+            />
+          : null}
+          {props.showCloud ? props.cloudTiles.map(cloudProviderTile) : null}
         </div>
-        <div class="backstage-open-actions-row">
-          <div class="backstage-open-actions-divider" />
-          <button
-            type="button"
-            class="backstage-open-add-cloud-button"
-            onClick={props.onAddCloudClick}
-          >
-            {_('Add Cloud +')}
-          </button>
-        </div>
+        {props.showCloud ?
+          <div class="backstage-open-actions-row">
+            <div class="backstage-open-actions-divider" />
+            <button
+              type="button"
+              class="backstage-open-add-cloud-button"
+              onClick={props.onAddCloudClick}
+            >
+              {_('Add Cloud +')}
+            </button>
+          </div>
+        : null}
       </>
     );
   }

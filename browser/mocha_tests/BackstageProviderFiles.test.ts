@@ -338,13 +338,27 @@ describe('Backstage provider files', function () {
 		nodeassert.deepStrictEqual(clearCalls(), []);
 	});
 
-	it('neither asks for the files nor clears them in the editor frame of an account window', async function () {
+	it('offers only what the editor frame of an account window may do', async function () {
 		page.window.codaRemotePage = true;
 		createBackstage();
-		await showOpenView();
-		saveAccount(editAccount(), 'https://other.example.com', account.name);
-		await editDialogClosed();
-		nodeassert.strictEqual(timesAsked(getFilesCall), 0);
-		nodeassert.deepStrictEqual(clearCalls(), []);
+		for (const tab of ['home', 'new'] as const) {
+			view.show(tab);
+			nodeassert.strictEqual(activeTab(), 'backstage-open');
+			view.hide();
+		}
+		nodeassert.strictEqual(
+			view.container.querySelector('#backstage-home'),
+			null,
+		);
+		nodeassert.strictEqual(
+			view.container.querySelector('#backstage-new'),
+			null,
+		);
+		nodeassert.strictEqual(accountTile(), null);
+		nodeassert.strictEqual(
+			view.container.querySelector('.backstage-open-add-cloud-button'),
+			null,
+		);
+		nodeassert.deepStrictEqual(calls, []);
 	});
 });
