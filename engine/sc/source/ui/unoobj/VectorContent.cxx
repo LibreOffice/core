@@ -187,6 +187,19 @@ bool writeCalcPrimitive(const primitive2d::BasePrimitive2D& rPrimitive, tools::J
             const std::string_view aVertical = verticalName(rText.getVertical());
             if (aVertical != "bottom")
                 rWriter.put("vertical", aVertical);
+            // A client draws each column a whole number of pixels wide, as ScOutputData does, so
+            // narrower than in the document, while the text keeps the size of its glyphs. Text
+            // aligned to the right or the center that reaches over other columns is then placed
+            // from that edge or the middle of its area, as ScOutputData places it.
+            if (aHorizontal == "right" || aHorizontal == "center")
+            {
+                const basegfx::B2DRange aTextRange
+                    = rText.getTextRange(drawinglayer::geometry::ViewInformation2D());
+                if (!aTextRange.isEmpty()
+                    && rCells.columnOf(aTextRange.getMinX())
+                           != rCells.columnOf(aTextRange.getMaxX()))
+                    writeCalcRange("aligned", rText.getCellRange());
+            }
 
             const sc::CellTextFlags eFlags = rText.getFlags();
             if (eFlags == sc::CellTextFlags::NONE)

@@ -1648,6 +1648,58 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorFarOverflowFollowsChanges)
     CPPUNIT_ASSERT(reaching().empty());
 }
 
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorAlignedTextNamesItsArea)
+{
+    // A client draws the columns a whole number of pixels wide, narrower than in the document, and
+    // keeps the size of the glyphs. Text aligned to the right or the center that reaches over
+    // other columns names its area, so the client places it from that edge or middle, as
+    // ScOutputData does. The area of a merged cell is the merged area. Text inside its cell and
+    // text aligned to the left name nothing.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    ScDocument& rDocument = pDocShell->GetDocument();
+    const OUString aLong(u"A text that is longer than its cell"_ustr);
+    rDocument.ApplyAttr(5, 0, 0, SvxHorJustifyItem(SvxCellHorJustify::Right, ATTR_HOR_JUSTIFY));
+    setCellString(*pDocShell, 5, 0, aLong);
+    rDocument.ApplyAttr(5, 1, 0, SvxHorJustifyItem(SvxCellHorJustify::Center, ATTR_HOR_JUSTIFY));
+    setCellString(*pDocShell, 5, 1, aLong);
+    setCellString(*pDocShell, 5, 2, aLong);
+    setCellValue(*pDocShell, 5, 3, 42);
+    // A merged area F5:G5.
+    ScCellMergeOption aMerge(5, 4, 6, 4);
+    aMerge.maTabs.insert(0);
+    pDocShell->GetDocFunc().MergeCells(aMerge, false, true, true);
+    rDocument.ApplyAttr(5, 4, 0, SvxHorJustifyItem(SvxCellHorJustify::Right, ATTR_HOR_JUSTIFY));
+    setCellString(*pDocShell, 5, 4, aLong + aLong);
+    pDocShell->PostPaintGridAll();
+    Scheduler::ProcessEventsToIdle();
+
+    const boost::property_tree::ptree aResponse
+        = requestVectorPrimitives(pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:0");
+    auto alignedOf = [&aResponse](SCROW nRow) -> std::optional<boost::property_tree::ptree>
+    {
+        const std::optional<boost::property_tree::ptree> oText = cellTextAt(aResponse, 5, nRow);
+        CPPUNIT_ASSERT(oText);
+        if (auto oAligned = oText->get_child_optional("aligned"))
+            return *oAligned;
+        return std::nullopt;
+    };
+    // The area is the cell, from its start to its end.
+    const auto oRight = alignedOf(0);
+    CPPUNIT_ASSERT(oRight);
+    CPPUNIT_ASSERT_EQUAL(std::string("5"), oRight->get_child("x").front().second.data());
+    CPPUNIT_ASSERT_EQUAL(std::string("6"), oRight->get_child("right").front().second.data());
+    CPPUNIT_ASSERT(alignedOf(1));
+    CPPUNIT_ASSERT(!alignedOf(2));
+    CPPUNIT_ASSERT(!alignedOf(3));
+    // The area of a merged cell is the whole merged area.
+    const auto oMerged = alignedOf(4);
+    CPPUNIT_ASSERT(oMerged);
+    CPPUNIT_ASSERT_EQUAL(std::string("5"), oMerged->get_child("x").front().second.data());
+    CPPUNIT_ASSERT_EQUAL(std::string("7"), oMerged->get_child("right").front().second.data());
+}
+
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorMergedHiddenFirstCellLayers)
 {
     // ScOutputData hides the grid lines inside a merged area and draws the sparkline of its first

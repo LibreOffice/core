@@ -55,11 +55,16 @@ bool CellTextPrimitive2D::operator==(
            && maTextRange == rOther.maTextRange && moSurface == rOther.moSurface;
 }
 
+basegfx::B2DRange CellTextPrimitive2D::getTextRange(
+    const drawinglayer::geometry::ViewInformation2D& rViewInformation) const
+{
+    return maTextRange.isEmpty() ? maText.getB2DRange(rViewInformation) : maTextRange;
+}
+
 basegfx::B2DRange CellTextPrimitive2D::getB2DRange(
     const drawinglayer::geometry::ViewInformation2D& rViewInformation) const
 {
-    basegfx::B2DRange aRange(maTextRange.isEmpty() ? maText.getB2DRange(rViewInformation)
-                                                   : maTextRange);
+    basegfx::B2DRange aRange(getTextRange(rViewInformation));
     if (mbClip)
         aRange.intersect(maClipRange);
     return aRange;

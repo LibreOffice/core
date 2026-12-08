@@ -79,6 +79,8 @@ public:
                         const basegfx::B2DRange& rRange);
     /// The same, as fields of the open node.
     void writeCellRangeFields(tools::JsonWriter& rWriter, const basegfx::B2DRange& rRange);
+    /// The column that a position of a Calc primitive falls in.
+    SCCOLROW columnOf(double fX) { return maColumns.map(fX).first; }
 
 protected:
     void putPosition(std::string_view sName, double fValue, bool bVertical) override;

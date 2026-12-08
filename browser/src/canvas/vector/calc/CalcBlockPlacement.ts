@@ -94,6 +94,7 @@ namespace cool {
 		'areas',
 		'children',
 		'highlight',
+		'aligned',
 		...rangeFields,
 		...decorationFields,
 	]);
@@ -147,23 +148,51 @@ namespace cool {
 		});
 	}
 
+	/// Where the text of a cell is aligned: in print twips on the sheet, and placed on the sheet in
+	/// tile twips.
+	interface Aligned {
+		print: number;
+		placed: number;
+	}
+
+	/// Where a text run starts, placed on the sheet in tile twips and in print twips.
+	interface Glyphs {
+		x: number;
+		printX: number;
+		y: number;
+		printY: number;
+	}
+
 	class Placer {
+		/// Where the text of the cell being placed is aligned, while its children are placed.
+		private aligned: Aligned | undefined;
+		/// The start of the text run whose lines and highlight are being placed.
+		private glyphs: Glyphs | undefined;
+
 		constructor(private readonly frame: CalcBlockFrame) {}
 
 		/// A position is of the content, before the axes, and is given back in the space of the
 		/// axes.
+		/// The lines and the highlight of a text run keep their size from its start, as its
+		/// glyphs do.
 		x(axes: Axes, position: CalcPosition): number {
 			const frame = this.frame;
-			const placed =
-				frame.mapColumn(position[0], position[1]) - frame.tileOrigin.x;
-			return (placed - axes.e) / axes.a;
+			const glyphs = this.glyphs;
+			const sheet =
+				glyphs ?
+					glyphs.x + this.printX(position) - glyphs.printX
+				:	frame.mapColumn(position[0], position[1]);
+			return (sheet - frame.tileOrigin.x - axes.e) / axes.a;
 		}
 
 		y(axes: Axes, position: CalcPosition): number {
 			const frame = this.frame;
-			const placed =
-				frame.mapRow(position[0], position[1]) - frame.tileOrigin.y;
-			return (placed - axes.f) / axes.d;
+			const glyphs = this.glyphs;
+			const sheet =
+				glyphs ?
+					glyphs.y + this.printY(position) - glyphs.printY
+				:	frame.mapRow(position[0], position[1]);
+			return (sheet - frame.tileOrigin.y - axes.f) / axes.d;
 		}
 
 		range(axes: Axes, range: CalcCellRect): Range {
@@ -180,16 +209,16 @@ namespace cool {
 		/// The painted area of a part. Each column and row is rounded down to whole pixels, so it
 		/// is at most as large as in print twips, while text keeps the advances of its glyphs in
 		/// print twips. A text that reaches over several columns or lines then ends past its
-		/// placed ink, so the ink keeps at least its size in print twips.
+		/// placed ink, or starts before it when it is placed from its right edge, so the ink
+		/// keeps at least its size in print twips on both sides.
 		ink(range: CalcCellRect): Range {
 			const placed = this.range(identity, range);
+			const printWidth = this.printX(range.right) - this.printX(range.x);
+			const left = Math.min(placed.x, placed.x + placed.width - printWidth);
 			return {
-				x: placed.x,
+				x: left,
 				y: placed.y,
-				width: Math.max(
-					placed.width,
-					this.printX(range.right) - this.printX(range.x),
-				),
+				width: Math.max(placed.x + placed.width, placed.x + printWidth) - left,
 				height: Math.max(
 					placed.height,
 					this.printY(range.bottom) - this.printY(range.y),
@@ -233,6 +262,51 @@ namespace cool {
 				vertical = !vertical;
 			}
 			return out;
+		}
+
+		/// Where the text of a cell is aligned, when it reaches over other columns: the right edge
+		/// or the middle of its cell or merged area. ScOutputData places such a text from there in
+		/// the columns of whole pixels, so the end of a text aligned to the right meets its edge.
+		/// Undefined for a text placed from its start.
+		alignedOf(source: Record<string, unknown>): Aligned | undefined {
+			const range = source.aligned as
+				{ x?: unknown; right?: unknown } | undefined;
+			if (
+				this.frame.mirrored ||
+				!range ||
+				!Array.isArray(range.x) ||
+				!Array.isArray(range.right)
+			)
+				return undefined;
+			const left = range.x as CalcPosition;
+			const right = range.right as CalcPosition;
+			const mapX = (position: CalcPosition): number =>
+				this.frame.mapColumn(position[0], position[1]);
+			if (source.horizontal === 'right')
+				return { print: this.printX(right), placed: mapX(right) };
+			if (source.horizontal === 'center')
+				return {
+					print: (this.printX(left) + this.printX(right)) / 2,
+					placed: (mapX(left) + mapX(right)) / 2,
+				};
+			return undefined;
+		}
+
+		/// Where a text run starts. The run keeps the advances of its glyphs in print twips, so
+		/// only its start is placed: by its cell, or as far from where its text is aligned as in
+		/// the document.
+		glyphsOf(x: CalcPosition, y: CalcPosition): Glyphs {
+			const printX = this.printX(x);
+			const aligned = this.aligned;
+			return {
+				x:
+					aligned ?
+						aligned.placed + printX - aligned.print
+					:	this.frame.mapColumn(x[0], x[1]),
+				printX,
+				y: this.frame.mapRow(y[0], y[1]),
+				printY: this.printY(y),
+			};
 		}
 
 		primitives(
@@ -281,6 +355,8 @@ namespace cool {
 				return placed as unknown as Primitive;
 			}
 
+			// The start of an upright text run, from which its lines and highlight are placed.
+			let glyphs: Glyphs | undefined;
 			if (hasMatrix) {
 				// The origin is a position. An upright image has its far corner as a position
 				// too, in the places of the scale, so it stretches with its cells.
@@ -297,7 +373,24 @@ namespace cool {
 						x,
 						y,
 					];
-				else if (textTypes.has(type) || imageTypes.has(type))
+				else if (
+					textTypes.has(type) &&
+					b === 0 &&
+					c === 0 &&
+					!this.frame.mirrored &&
+					!this.glyphs
+				) {
+					glyphs = this.glyphsOf(positions[4], positions[5]);
+					const frame = this.frame;
+					placed.matrix = [
+						a,
+						b,
+						c,
+						d,
+						(glyphs.x - frame.tileOrigin.x - axes.e) / axes.a,
+						(glyphs.y - frame.tileOrigin.y - axes.f) / axes.d,
+					];
+				} else if (textTypes.has(type) || imageTypes.has(type))
 					placed.matrix = [a, b, c, d, x, y];
 				if (this.frame.mirrored && textTypes.has(type)) mirrorTextRun(placed);
 			}
@@ -325,11 +418,18 @@ namespace cool {
 				placed.line = { ...line, width: (pixels * pixel) / Math.abs(axes.a) };
 			}
 
-			if (primitive.children)
+			if (primitive.children) {
+				const outer = this.aligned;
+				if (type === 'calcCellText') this.aligned = this.alignedOf(source);
 				placed.children = this.primitives(primitive.children, axes, borders);
+				this.aligned = outer;
+			}
+			delete placed.aligned;
 
 			// The lines and the highlight of a text are in the space of its glyphs, apart from
 			// its children, and move with the text.
+			const outerGlyphs = this.glyphs;
+			if (glyphs) this.glyphs = glyphs;
 			for (const field of decorationFields) {
 				const decorations = source[field];
 				if (Array.isArray(decorations))
@@ -345,6 +445,7 @@ namespace cool {
 				);
 				placed.highlight = placedHighlight;
 			}
+			this.glyphs = outerGlyphs;
 			return placed as unknown as Primitive;
 		}
 

@@ -112,9 +112,10 @@ describe('calcPlacedLayers', function () {
 		nodeassert.strictEqual(fill.path, 'M0 0L100 0L100 100L0 100Z');
 	});
 
-	it('moves the lines and the highlight of a text with it', function () {
+	it('moves the lines and the highlight of a text with it and keeps their size', function () {
 		// The underline, the strikeout and the highlight are drawn in the same space as the
-		// glyphs, so a text placed elsewhere leaves them behind unless they move with it.
+		// glyphs, so a text placed elsewhere leaves them behind unless they move with it. The
+		// glyphs keep their size where the columns are drawn at half, and so do they.
 		const text = placedText({
 			type: 'textDecoratedPortion',
 			text: '12',
@@ -138,14 +139,14 @@ describe('calcPlacedLayers', function () {
 		});
 
 		nodeassert.deepStrictEqual(text.matrix, [200, 0, 0, 200, 200, 240]);
-		nodeassert.strictEqual(text.decorations[0].path, 'M200 260L400 260');
+		nodeassert.strictEqual(text.decorations[0].path, 'M200 260L600 260');
 		nodeassert.strictEqual(
 			text.decorationsInTextColor[0].path,
-			'M200 180L400 180',
+			'M200 180L600 180',
 		);
 		nodeassert.strictEqual(
 			text.highlight.path,
-			'M200 40L400 40L400 260L200 260Z',
+			'M200 40L600 40L600 260L200 260Z',
 		);
 	});
 
@@ -334,6 +335,107 @@ describe('calcPlacedLayers', function () {
 		});
 	});
 
+	function alignedText(horizontal: string, run: unknown): any {
+		// The cell text reaches from column 1 to the end of column 3, 4000 print twips. Drawn at
+		// half, its right edge is at 2000 and its middle at 1250 tile twips.
+		return placedText({
+			type: 'calcCellText',
+			horizontal,
+			aligned: {
+				x: [1, 0],
+				y: [8, 0],
+				right: [3, 1000],
+				bottom: [8, 250],
+			},
+			children: [run],
+		});
+	}
+
+	function run(origin: [number, number], b = 0): unknown {
+		return {
+			type: 'textSimplePortion',
+			text: '12',
+			matrix: [200, b, 0, 200, origin, [8, 240]],
+			advances: [1300, 1300],
+		};
+	}
+
+	it('moves the underline of a text aligned to the right with its glyphs', function () {
+		// The underline runs from the start of the run to its end, 2600 print twips further.
+		const text = alignedText('right', {
+			...(run([1, 400]) as object),
+			type: 'textDecoratedPortion',
+			underline: 1,
+			decorations: [
+				{
+					type: 'polygonStroke',
+					path: 'M1:400,9:10L3:1000,9:10',
+					line: { width: 10 },
+				},
+			],
+		}).children[0];
+
+		nodeassert.strictEqual(text.matrix[4], -1100);
+		nodeassert.strictEqual(text.decorations[0].path, 'M-1100 260L1500 260');
+	});
+
+	it('places a text aligned to the right from the right edge of its area', function () {
+		// The run starts 2600 print twips before the edge at 4000, so it ends on the placed edge.
+		// Placed by its own cell, it would start at 200 and end 600 twips past the edge.
+		const text = alignedText('right', run([1, 400]));
+
+		nodeassert.deepStrictEqual(text.children[0].matrix, [
+			200,
+			0,
+			0,
+			200,
+			2000 - 2600 - 500,
+			240,
+		]);
+		nodeassert.strictEqual(text.aligned, undefined);
+	});
+
+	it('places a centered text from the middle of its area', function () {
+		// The run starts 1300 print twips before the middle at 2500.
+		const text = alignedText('center', run([1, 200]));
+
+		nodeassert.deepStrictEqual(text.children[0].matrix, [
+			200,
+			0,
+			0,
+			200,
+			1250 - 1300 - 500,
+			240,
+		]);
+	});
+
+	it('places a text aligned to the right inside a scaled transform from the edge', function () {
+		// At half size the run takes 1300 print twips, and starts at 2700, so it ends on the edge
+		// at 4000. Placed at 700, it ends on the placed edge at 2000. The transform halves its
+		// content and moves it by 100, so inside it the run starts at (700 - 500 - 100) / 0.5.
+		const text = alignedText('right', {
+			type: 'transform',
+			matrix: [0.5, 0, 0, 0.5, 100, 0],
+			children: [run([2, 700])],
+		});
+
+		nodeassert.deepStrictEqual(
+			text.children[0].children[0].matrix,
+			[200, 0, 0, 200, 200, 480],
+		);
+	});
+
+	it('places a text aligned to the left or turned from its own cell', function () {
+		nodeassert.deepStrictEqual(
+			alignedText('left', run([1, 400])).children[0].matrix,
+			[200, 0, 0, 200, 200, 240],
+		);
+		nodeassert.deepStrictEqual(
+			alignedText('right', run([1, 400], 100)).children[0].matrix,
+			[200, 100, 0, 200, 200, 240],
+		);
+	});
+
 	it('places the ends of a gradient', function () {
 		const gradient = placedText({
 			type: 'linearGradient',
@@ -479,11 +581,12 @@ describe('calcPlacedBlock', function () {
 	}
 
 	it('keeps the ink of text over several columns as wide as in print twips', function () {
-		// The text keeps its print advances, so it ends 4500 twips after its start. Placed by
-		// its cells, the far edge would be at 4455 and cut the last letter off.
+		// The text keeps its print advances, so it reaches 4500 twips from its start, or from its
+		// end when it is placed from its right edge. Placed by its cells, the ink would be 4455
+		// wide and cut the last or the first letter off.
 		nodeassert.deepStrictEqual(
 			placedInk({ x: [1, 0], y: [8, 0], right: [5, 500], bottom: [8, 250] }),
-			{ x: 0, y: 0, width: 4500, height: 250 },
+			{ x: -45, y: 0, width: 4545, height: 250 },
 		);
 	});
 
@@ -493,7 +596,7 @@ describe('calcPlacedBlock', function () {
 			placedInk({ x: [1, 0], y: [8, 0], right: [5, 500], bottom: [8, 250] }, [
 				{ axis: 'rows', at: 3, by: 2, across: [0, 15] },
 			]),
-			{ x: 0, y: 480, width: 4500, height: 250 },
+			{ x: -45, y: 480, width: 4545, height: 250 },
 		);
 	});
 

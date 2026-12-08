@@ -57,6 +57,9 @@ public:
 
     virtual bool
     operator==(const drawinglayer::primitive2d::BasePrimitive2D& rPrimitive) const override;
+    /// The range of the text before it is clipped.
+    basegfx::B2DRange
+    getTextRange(const drawinglayer::geometry::ViewInformation2D& rViewInformation) const;
     /// The range of the text, cut to the clip range when the text is clipped.
     virtual basegfx::B2DRange
     getB2DRange(const drawinglayer::geometry::ViewInformation2D& rViewInformation) const override;
