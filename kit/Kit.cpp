@@ -4112,23 +4112,23 @@ int KitSocketPoll::kitPoll(int timeoutMicroS)
     else
     {
         // Flush at most maxEvents+1, or return when nothing left.
-        _pollEnd = startTime + std::chrono::microseconds(timeoutMicroS);
+        std::chrono::microseconds timeout(timeoutMicroS);
+        _pollEnd = startTime + timeout;
         do
         {
-            int realTimeout = timeoutMicroS;
+            std::chrono::microseconds realTimeout = timeout;
             if (_document && _document->needsQuickPoll())
-                realTimeout = 0;
+                realTimeout = std::chrono::microseconds::zero();
 
-            if (poll(std::chrono::microseconds(realTimeout)) <= 0)
+            if (poll(realTimeout) <= 0)
                 break;
 
             const auto now = std::chrono::steady_clock::now();
             drainQueue();
 
-            timeoutMicroS = NumUtil::narrowing<int>(
-                std::chrono::duration_cast<std::chrono::microseconds>(_pollEnd - now).count());
+            timeout = std::chrono::duration_cast<std::chrono::microseconds>(_pollEnd - now);
             ++eventsSignalled;
-        } while (timeoutMicroS > 0 && !SigUtil::getTerminationFlag() && maxExtraEvents-- > 0);
+        } while (timeout.count() > 0 && !SigUtil::getTerminationFlag() && maxExtraEvents-- > 0);
     }
 
     drainQueue();
