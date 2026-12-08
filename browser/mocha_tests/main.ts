@@ -191,6 +191,7 @@
 /// <reference path="./BackstageCloudKinds.test.ts" />
 /// <reference path="./BackstageKindDropdown.test.ts" />
 /// <reference path="./BackstageProviderFiles.test.ts" />
+/// <reference path="./BackstageView.test.ts" />
 /// <reference path="./AIFirstUseNotice.test.ts" />
 /// <reference path="./PageGrid.test.ts" />
 // NOTE: reference new tests here ...

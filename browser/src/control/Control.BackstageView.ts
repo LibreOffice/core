@@ -72,21 +72,28 @@ class BackstageView extends window.L.Class {
 		this.isStarterMode = window.starterScreen;
 		this.container = this.createContainer();
 		document.body.appendChild(this.container);
-		this.map?.on(
-			'commandstatechanged',
-			(e: any) => {
-				if (e.commandName === '.uno:ModifiedStatus') {
-					this.updateSaveButtonState();
-				}
-			},
-			this,
-		);
+		this.map?.on('commandstatechanged', this.onCommandStateChanged, this);
 		this.boundOnKeyDown = (e: KeyboardEvent) => this.onKeyDown(e);
 		document.addEventListener('keydown', this.boundOnKeyDown);
 		// In the capture phase, so the key reaches this listener before any element of the page.
 		this.boundOnCloseKeyDown = (e: KeyboardEvent) => this.onCloseKeyDown(e);
 		document.addEventListener('keydown', this.boundOnCloseKeyDown, true);
 		if (this.hasAccountStore()) this.loadProviderFiles();
+	}
+
+	private onCommandStateChanged(e: any): void {
+		if (e.commandName === '.uno:ModifiedStatus') {
+			this.updateSaveButtonState();
+		}
+	}
+
+	// Removes the view from the page and from the map, with all its listeners.
+	public destroy(): void {
+		this.hide();
+		this.map?.off('commandstatechanged', this.onCommandStateChanged, this);
+		document.removeEventListener('keydown', this.boundOnKeyDown);
+		document.removeEventListener('keydown', this.boundOnCloseKeyDown, true);
+		this.container.remove();
 	}
 
 	// The reply of the app to GETACCOUNTCLOUDPROVIDERS: the cloud provider file that the server
