@@ -11029,6 +11029,9 @@ bool COKitDocumentImpl::insertCertificate(std::span<const unsigned char> aCertif
     if (!pObjectShell)
         return false;
 
+    if (pObjectShell->IsSigningRefused())
+        return false;
+
     uno::Reference<security::XCertificate> xCertificate = KitHelper::getSigningCertificate(
         asStringView(aCertificateBinary), asStringView(aPrivateKeyBinary));
     if (!xCertificate.is())
@@ -11061,6 +11064,9 @@ bool COKitDocumentImpl::addCertificate(std::span<const unsigned char> aCertifica
     SfxObjectShell* pObjectShell = pBaseModel->GetObjectShell();
 
     if (!pObjectShell)
+        return false;
+
+    if (pObjectShell->IsSigningRefused())
         return false;
 
     uno::Reference<xml::crypto::XSEInitializer> xSEInitializer = xml::crypto::SEInitializer::create(xContext);
