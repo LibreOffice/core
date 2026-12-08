@@ -386,12 +386,14 @@ int main(int argc, char** argv)
                     optionsEnded = true;
                 else if (auto outputDirectory = readOptionValue(argc, argv, i, "--outdir"))
                     options.outputDirectory = *outputDirectory;
-                // These two options of soffice are accepted and ignored. The value after
+                // These options of soffice are accepted and ignored. The value after
                 // --convert-to is the first argument that is not an option, so it becomes the
                 // format argument.
                 else if (argument == "--convert-to")
                     std::cerr << "Note: ignoring --convert-to, the output format is the first"
                                  " argument that is not an option\n";
+                else if (argument == "--headless")
+                    std::cerr << "Note: ignoring --headless\n";
                 else if (auto imageType = readOptionValue(argc, argv, i, "--convert-images-to"))
                     std::cerr << "Note: ignoring --convert-images-to " << *imageType << "\n";
                 else if (argument == "-h" || argument == "--help")
