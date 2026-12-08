@@ -2082,7 +2082,7 @@ bool ClientRequestDispatcher::handleWopiAccessCheckRequest(
     }
 
     http::Session::Protocol protocol = http::Session::Protocol::HttpSsl;
-    unsigned long port = 443;
+    int port = 443;
     if (scheme == "https://" || scheme.empty()) {
         // empty scheme assumes https
     } else if (scheme == "http://") {
@@ -2096,21 +2096,18 @@ bool ClientRequestDispatcher::handleWopiAccessCheckRequest(
         return false;
     }
 
-    if (!portStr.empty()) {
-        try {
-            port = std::stoul(portStr);
-
-        } catch(std::invalid_argument&) {
-            LOG_WRN("Wopi Access Check error parsing invalid_argument portStr:" << portStr);
-            HttpHelper::sendErrorAndShutdown(http::StatusCode::BadRequest, socket);
-            return false;
-        } catch(std::exception&) {
-            LOG_WRN("Wopi Access Check request error, bad request invalid porl ["
-                    << text << "] on request to URL: " << request.getURI());
-
+    if (!portStr.empty())
+    {
+        const auto [number, success] = NumUtil::i32FromString(portStr);
+        if (!success)
+        {
+            LOG_WRN("Wopi Access Check request error, invalid port ["
+                    << portStr << "] on request to URL: " << request.getURI());
             HttpHelper::sendErrorAndShutdown(http::StatusCode::BadRequest, socket);
             return false;
         }
+
+        port = number;
     }
 
     LOG_TRC("Wopi Access Check request scheme: " << scheme << " " << port);
@@ -2143,7 +2140,7 @@ bool ClientRequestDispatcher::handleWopiAccessCheckRequest(
     if (!wopiHostAllowed) {
         LOG_TRC("Wopi Access Check, matching allowed wopi host for host " << host << " port "
                                                                           << port);
-        wopiHostAllowed = HostUtil::allowedWopiHost(host, static_cast<int>(port));
+        wopiHostAllowed = HostUtil::allowedWopiHost(host, port);
     }
     if (!wopiHostAllowed)
     {
@@ -2153,8 +2150,7 @@ bool ClientRequestDispatcher::handleWopiAccessCheckRequest(
     }
 
     http::Request httpRequest(pathAndQuery.empty() ? "/" : pathAndQuery);
-    auto httpProbeSession =
-        http::Session::create(std::move(host), protocol, NumUtil::narrowing<int>(port));
+    auto httpProbeSession = http::Session::create(std::move(host), protocol, port);
     httpProbeSession->setTimeout(std::chrono::seconds(2));
 
     std::weak_ptr<StreamSocket> socketWeak(socket);
