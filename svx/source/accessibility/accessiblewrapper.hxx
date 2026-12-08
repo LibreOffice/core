@@ -203,7 +203,7 @@ protected:
     notifyEvent(const css::accessibility::AccessibleEventObject& aEvent) override final;
 
     /// to be called from within your ctor - does the aggregation of a proxy for m_xInnerContext
-    void aggregateProxy(oslInterlockedCount& _rRefCount, ::cppu::OWeakObject& _rDelegator);
+    void aggregateProxy();
 
 private:
     OAccessibleContextWrapper( const OAccessibleContextWrapper& ) = delete;

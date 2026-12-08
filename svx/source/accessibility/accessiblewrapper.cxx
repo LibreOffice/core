@@ -292,22 +292,21 @@ Reference< XAccessibleContext > SAL_CALL OAccessibleWrapper::getAccessibleContex
     return xContext;
 }
 
-void OAccessibleContextWrapper::aggregateProxy(oslInterlockedCount& _rRefCount,
-                                               ::cppu::OWeakObject& _rDelegator)
+void OAccessibleContextWrapper::aggregateProxy()
 {
     Reference< XComponent > xInnerComponent( m_xInnerContext, UNO_QUERY );
     OSL_ENSURE( xInnerComponent.is(), "OComponentProxyAggregation::aggregateProxy: accessible is no XComponent!" );
     if ( xInnerComponent.is() )
-        componentAggregateProxyFor( xInnerComponent, _rRefCount, _rDelegator );
+        componentAggregateProxyFor(xInnerComponent, m_refCount, *this);
 
     // add as event listener to the inner context, because we want to multiplex the AccessibleEvents
-    osl_atomic_increment( &_rRefCount );
+    osl_atomic_increment(&m_refCount);
     {
         Reference< XAccessibleEventBroadcaster > xBroadcaster( m_xInner, UNO_QUERY );
         if ( xBroadcaster.is() )
             xBroadcaster->addAccessibleEventListener( this );
     }
-    osl_atomic_decrement( &_rRefCount );
+    osl_atomic_decrement(&m_refCount);
 }
 
 void SAL_CALL OAccessibleContextWrapper::notifyEvent(const AccessibleEventObject& _rEvent)
@@ -400,7 +399,7 @@ OAccessibleContextWrapper::OAccessibleContextWrapper( const Reference< XComponen
 
     m_xChildMapper->setOwningAccessible(m_xOwningAccessible);
 
-    aggregateProxy( m_refCount, *this );
+    aggregateProxy();
 }
 
 
