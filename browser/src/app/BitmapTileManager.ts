@@ -68,6 +68,10 @@ class BitmapTileManager extends RenderManagerBase {
 	// Milliseconds between two requests for the tiles ahead of a moving view.
 	private adjacentPreFetchIntervalMs: number = 50;
 	private pausedForCoherency: boolean = false;
+	// True in the window of the welcome slideshow. The slideshow covers the document view there
+	// for as long as the window is open.
+	private readonly inWelcomeWindow: boolean =
+		!!window.coolParams?.get('welcome');
 	// Set after a theme change. The tab thumbnail is retaken once the re-rendered tiles are in.
 	private thumbnailStale: boolean = false;
 	private thumbnailSawPendingTiles: boolean = false;
@@ -1099,6 +1103,13 @@ class BitmapTileManager extends RenderManagerBase {
 	private sendTileCombineRequest(tileCombineQueue: Array<TileCoordData>) {
 		if (tileCombineQueue.length <= 0) return;
 
+		// The welcome window shows the slides of its slideshow and no tiles, so it asks for none.
+		// The slides are its visuals.
+		if (this.inWelcomeWindow) {
+			this.markVisualsReady();
+			return;
+		}
+
 		// Sort into buckets of consistent part & mode. The key is a string:
 		// part identifiers can be page GUIDs, which do not fit into
 		// the bits of a number next to the mode.
@@ -1545,6 +1556,9 @@ class BitmapTileManager extends RenderManagerBase {
 
 		this.clearPreFetchTimers();
 
+		// The welcome window asks for no tiles, so it pre-fetches none.
+		if (this.inWelcomeWindow) return;
+
 		if (resetBorder) this._borders = undefined;
 
 		var interval = 250;
@@ -1937,6 +1951,9 @@ class BitmapTileManager extends RenderManagerBase {
 	// Returns a guess of how many tiles are yet to arrive
 	public predictTilesToSlurp() {
 		if (!this.checkPointers()) return 0;
+
+		// The welcome window asks for no tiles, so none arrive.
+		if (this.inWelcomeWindow) return 0;
 
 		Util.ensureValue(app.activeDocument);
 
