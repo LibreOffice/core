@@ -125,7 +125,7 @@
     </message>
     <message>
         <source>This folder holds the drafts and is cleaned up automatically. Choose another location.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dieser Ordner enthält die Entwürfe und wird automatisch aufgeräumt. Wählen Sie einen anderen Speicherort.</translation>
     </message>
     <message>
         <source>Cannot open remote document</source>
@@ -153,7 +153,7 @@
     </message>
     <message>
         <source>Choose the folder that holds the files this document links to</source>
-        <translation type="unfinished"></translation>
+        <translation>Wählen Sie den Ordner aus, der die Dateien enthält, auf die dieses Dokument verweist</translation>
     </message>
     <message>
         <source>Presentation</source>
@@ -201,7 +201,7 @@
     </message>
     <message>
         <source>%1 redirected to %2, so the account was not opened. Only a redirect within the same site is followed.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 hat auf %2 weitergeleitet, daher wurde das Konto nicht geöffnet. Es wird nur einer Weiterleitung innerhalb derselben Website gefolgt.</translation>
     </message>
 </context>
 <context>
@@ -209,7 +209,7 @@
     <message>
         <source>Close tab</source>
         <extracomment>Tooltip of the button that closes a tab</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Tab schließen</translation>
     </message>
     <message>
         <source>New</source>
@@ -236,7 +236,7 @@
     </message>
     <message>
         <source>Move Tab to New Window</source>
-        <translation>Registerkarte in neues Fenster verschieben</translation>
+        <translation>Tab in neues Fenster verschieben</translation>
     </message>
     <message>
         <source>Preview of %1</source>

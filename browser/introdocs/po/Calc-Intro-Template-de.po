@@ -16,11 +16,13 @@ msgstr ""
 
 #. content.xml (validation title)
 msgid "Try formatting"
-msgstr ""
+msgstr "Formatierung ausprobieren"
 
 #. content.xml (validation help message)
 msgid "Explore the Format tab to customize your data with styles and formats."
 msgstr ""
+"Entdecken Sie die Registerkarte „Format“, um Ihre Daten mit Stilen und "
+"Formaten anzupassen."
 
 #. content.xml (validation title)
 msgid "Help"
@@ -31,12 +33,16 @@ msgid ""
 "For Medium Stock use condition \"Values between: 20-80\" and style \"Medium "
 "Stock\"."
 msgstr ""
+"Verwenden Sie für mittleren Lagerbestand die Bedingung „Werte zwischen: "
+"20-80“ und den Stil „Medium Stock“."
 
 #. content.xml (validation help message)
 msgid ""
 "For High Stock use condition \"Values greater than: 80\" and style \"High "
 "Stock\"."
 msgstr ""
+"Verwenden Sie für hohen Lagerbestand die Bedingung „Werte größer als: 80“ "
+"und den Stil „High Stock“."
 
 #. content.xml (validation title)
 msgid "Use other options"
@@ -45,6 +51,8 @@ msgstr "Andere Optionen verwenden"
 #. content.xml (validation help message)
 msgid "Use Standard or Advanced Filter to narrow down your data more precisely"
 msgstr ""
+"Verwenden Sie den Standardfilter oder den Spezialfilter, um Ihre Daten "
+"genauer einzugrenzen"
 
 #. content.xml (validation title)
 msgid "Share document link"
@@ -55,6 +63,8 @@ msgid ""
 "Share a direct link with people who already have access to the document for "
 "quick and easy access."
 msgstr ""
+"Teilen Sie einen direkten Link mit Personen, die bereits Zugriff auf das "
+"Dokument haben, für einen schnellen und einfachen Zugriff."
 
 #. content.xml (sheet name)
 msgid "👋 Introduction"
@@ -74,6 +84,9 @@ msgid ""
 "your data. This introduction template will help you get started and explore "
 "some of the main features of the product."
 msgstr ""
+"Mit der Tabellenkalkulation von Collabora Office können Sie Ihre Daten "
+"berechnen, analysieren und verwalten. Diese Einführungsvorlage hilft Ihnen "
+"beim Einstieg und stellt einige der wichtigsten Funktionen des Produkts vor."
 
 #. content.xml (sheet '👋 Introduction')
 msgid "Calc features – key features you can explore"
@@ -114,6 +127,9 @@ msgid ""
 "Visualise your data with different chart types. Quickly create and customise "
 "charts to better understand trends and comparisons."
 msgstr ""
+"Visualisieren Sie Ihre Daten mit verschiedenen Diagrammtypen. Erstellen und "
+"passen Sie Diagramme im Handumdrehen an, um Trends und Vergleiche besser zu "
+"verstehen."
 
 #. content.xml (sheet '👋 Introduction')
 msgid "Sorting & filtering"
@@ -124,6 +140,8 @@ msgid ""
 "Find what matters faster by sorting and filtering your data. Focus only on "
 "the information you need."
 msgstr ""
+"Finden Sie das Wesentliche schneller, indem Sie Ihre Daten sortieren und "
+"filtern. Konzentrieren Sie sich nur auf die Informationen, die Sie benötigen."
 
 #. content.xml (sheet '👋 Introduction')
 msgid "Data formatting"
@@ -238,15 +256,16 @@ msgstr ""
 #. Tables'); content.xml (sheet '🎨 Conditional Formatting'); content.xml
 #. (sheet '📊 Charts'); content.xml (sheet '🔍 Data & filtering')
 msgid "Notebook"
-msgstr ""
+msgstr "Notizbuch"
 
 #. content.xml (sheet '✚ Formulas & Functions')
 msgid "Inserting formula via Formulas tab – Formula wizard"
-msgstr ""
+msgstr "Formel über die Registerkarte Formeln einfügen – Funktionsassistent"
 
 #. content.xml (sheet '✚ Formulas & Functions')
 msgid "<1>2. Open </1><2>Formulas tab</2><3> in Notebook bar</3>"
 msgstr ""
+"<1>2. Öffnen Sie die </1><2>Registerkarte „Formeln“</2><3> in der Symbolleiste</3>"
 
 #. content.xml (sheet '✚ Formulas & Functions')
 msgid "<1>3. Click on </1><2>Insert Function</2>"
@@ -276,7 +295,7 @@ msgstr "Formel über die Registerkarte Formeln aus der Kategorie einfügen"
 
 #. content.xml (sheet '✚ Formulas & Functions')
 msgid "<1>3. Click on </1><2>AutoSum</2>"
-msgstr ""
+msgstr "<1>3. Klicken Sie auf </1><2>AutoSumme</2>"
 
 #. content.xml (sheet '✚ Formulas & Functions')
 msgid "Formulas Structure"
@@ -289,6 +308,11 @@ msgid ""
 "what type of calculation will be performed. The </5><6>brackets</6><7> "
 "contain the cells that the formula will use for its calculation.</7>"
 msgstr ""
+"<1>Formeln in Calc beginnen immer mit dem Gleichheitszeichen </1><2>=</"
+"2><3>. Danach folgt der Funktionsname (zum Beispiel </3><4>SUMME</4><5>), "
+"der festlegt, welche Art von Berechnung durchgeführt wird. Die </"
+"5><6>Klammern</6><7> enthalten die Zellen, die die Formel für ihre "
+"Berechnung verwendet.</7>"
 
 #. content.xml (sheet '✚ Formulas & Functions')
 msgid "Function Library"
@@ -309,12 +333,18 @@ msgid ""
 "Spreadsheet, Text </2><3>and</3><4> Add-in</4><5>, making it easier to find "
 "the function you need.</5>"
 msgstr ""
+"<1>Funktionen sind in Kategorien wie Datenbank, </1><2>Datum & Zeit, Finanz, "
+"Information, Logisch, Mathematik, Matrix, Statistik, Tabelle, Text </"
+"2><3>und</3><4> Add-in</4><5> gegliedert, damit Sie die benötigte Funktion "
+"leichter finden.</5>"
 
 #. content.xml (sheet '✚ Formulas & Functions')
 msgid ""
 "<1>You can access these functions through the Function Library or by using "
 "the </1><2>Function Wizard.</2>"
 msgstr ""
+"<1>Sie erreichen diese Funktionen über die Funktionsbibliothek oder mit dem "
+"</1><2>Funktionsassistenten.</2>"
 
 #. content.xml (sheet '✚ Formulas & Functions')
 msgid "Next Chapter: 📋 Tables"
@@ -334,6 +364,9 @@ msgid ""
 "structured way. They make it easier to manage data, perform calculations, "
 "and visualise information."
 msgstr ""
+"Tabellen helfen Ihnen, große Mengen an Informationen übersichtlich und "
+"strukturiert zu organisieren. Sie erleichtern es, Daten zu verwalten, "
+"Berechnungen durchzuführen und Informationen zu visualisieren."
 
 #. content.xml (sheet '📋 Tables'); content.xml (sheet '🎨 Conditional
 #. Formatting'); content.xml (sheet '📊 Charts'); content.xml (sheet '🔍 Data &
@@ -346,6 +379,8 @@ msgid ""
 "In this example we will learn how to create and use tables to organise data "
 "in a spreadsheet."
 msgstr ""
+"In diesem Beispiel lernen wir, wie man Tabellen erstellt und verwendet, um "
+"Daten in einem Tabellendokument zu organisieren."
 
 #. content.xml (sheet '📋 Tables')
 msgid "Create a table from existing data"
@@ -378,6 +413,8 @@ msgstr "Dell"
 #. content.xml (sheet '📋 Tables')
 msgid "<1>2. Open the </1><2>Insert tab</2><3> in the toolbar</3>"
 msgstr ""
+"<1>2. Öffnen Sie die </1><2>Registerkarte „Einfügen“</2><3> in der "
+"Symbolleiste</3>"
 
 #. content.xml (sheet '📋 Tables'); content.xml (sheet '🔍 Data & filtering')
 msgid "Logitech"
@@ -393,7 +430,7 @@ msgstr "Bürobedarf"
 
 #. content.xml (sheet '📋 Tables'); content.xml (sheet '🔍 Data & filtering')
 msgid "Staples"
-msgstr ""
+msgstr "Staples"
 
 #. content.xml (sheet '📋 Tables')
 msgid "<1>4. Click </1><2>OK</2>"
@@ -417,7 +454,7 @@ msgstr "Stift"
 
 #. content.xml (sheet '📋 Tables'); content.xml (sheet '🔍 Data & filtering')
 msgid "Bic"
-msgstr ""
+msgstr "Bic"
 
 #. content.xml (sheet '📋 Tables')
 msgid "Create a table from scratch"
@@ -426,6 +463,8 @@ msgstr "Eine Tabelle von Grund auf neu erstellen"
 #. content.xml (sheet '📋 Tables')
 msgid "<1>1. Open the </1><2>Insert tab</2><3> in the toolbar</3>"
 msgstr ""
+"<1>1. Öffnen Sie die </1><2>Registerkarte „Einfügen“</2><3> in der "
+"Symbolleiste</3>"
 
 #. content.xml (sheet '📋 Tables')
 msgid "<1>2. Click </1><2>Table</2>"
@@ -454,6 +493,13 @@ msgid ""
 "rows, and filter buttons, depending on how you want to display and work with "
 "your data."
 msgstr ""
+"Wenn eine Tabelle erstellt wurde, stehen in der Symbolleiste zusätzliche "
+"Werkzeuge zur Verfügung. Mit diesen Werkzeugen können Sie Ihre Tabelle "
+"einfacher anpassen und verwalten. Sie können verschiedene Tabellenstile "
+"anwenden, um das Erscheinungsbild Ihrer Daten zu verbessern. Außerdem können "
+"Sie Optionen wie Kopfzeilen, abwechselnd eingefärbte Zeilen und "
+"Filterschaltflächen aktivieren oder deaktivieren, je nachdem, wie Sie Ihre "
+"Daten anzeigen und damit arbeiten möchten."
 
 #. content.xml (sheet '📋 Tables')
 msgid ""
@@ -468,6 +514,9 @@ msgid ""
 "<1>➜ Try it:</1><2> Select your table, open tab Tables that appears in "
 "toolbar and explore.</2>"
 msgstr ""
+"<1>➜ Probieren Sie es aus:</1><2> Wählen Sie Ihre Tabelle aus, öffnen Sie "
+"die Registerkarte „Tabelle“, die in der Symbolleiste erscheint, und "
+"entdecken Sie die Möglichkeiten.</2>"
 
 #. content.xml (sheet '📋 Tables')
 msgid "Pivot table"
@@ -480,6 +529,10 @@ msgid ""
 "of the source data, you can display the details of areas of interest, and "
 "you can create reports."
 msgstr ""
+"Mit der Pivot-Tabelle (früher als Datenpilot bekannt) können Sie große "
+"Datenmengen kombinieren, vergleichen und analysieren. Sie können "
+"verschiedene Zusammenfassungen der Quelldaten anzeigen, Details zu "
+"interessanten Bereichen einblenden und Berichte erstellen."
 
 #. content.xml (sheet '📋 Tables')
 msgid ""
@@ -487,12 +540,18 @@ msgid ""
 "can be arranged, rearranged or summarised according to different points of "
 "view."
 msgstr ""
+"Eine als Pivot-Tabelle erstellte Tabelle ist interaktiv. Daten können nach "
+"verschiedenen Gesichtspunkten angeordnet, umgeordnet oder zusammengefasst "
+"werden."
 
 #. content.xml (sheet '📋 Tables')
 msgid ""
 "<1>➜Try it: </1><2>Go to the Insert tab and click Pivot Table to create one "
 "from your data.</2>"
 msgstr ""
+"<1>➜Probieren Sie es aus: </1><2>Wechseln Sie zur Registerkarte „Einfügen“ "
+"und klicken Sie auf „Pivot-Tabelle“, um eine aus Ihren Daten zu erstellen.</"
+"2>"
 
 #. content.xml (sheet '📋 Tables')
 msgid "Next Chapter: 🎨 Conditional Formatting"
@@ -512,12 +571,18 @@ msgid ""
 "highlight important values, show patterns, and improve readability using "
 "colours, styles, and rules."
 msgstr ""
+"Formatieren Sie Ihre Daten, um sie klarer und verständlicher zu machen. Mit "
+"Farben, Stilen und Regeln können Sie wichtige Werte hervorheben, Muster "
+"sichtbar machen und die Lesbarkeit verbessern."
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
 "Conditional formatting automatically changes how cells look based on their "
 "values, helping you quickly spot trends or important data."
 msgstr ""
+"Die bedingte Formatierung ändert das Aussehen von Zellen automatisch anhand "
+"ihrer Werte und hilft Ihnen so, Trends oder wichtige Daten schnell zu "
+"erkennen."
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
@@ -575,18 +640,24 @@ msgstr ""
 msgid ""
 "<1>Low Stock</1><2> (less than 20 pcs) → </2><3>Red</3><4> background</4>"
 msgstr ""
+"<1>Niedriger Lagerbestand</1><2> (weniger als 20 Stk.) → </2><3>Roter</"
+"3><4> Hintergrund</4>"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
 "<1>Medium Stock</1><2> (between 20 and 80 pcs) → </2><3>Orange</3><4> "
 "background</4>"
 msgstr ""
+"<1>Mittlerer Lagerbestand</1><2> (zwischen 20 und 80 Stk.) → </"
+"2><3>Orangefarbener</3><4> Hintergrund</4>"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
 "<1>High Stock </1><2>(more than</2><3> </3><4>80 pcs) → </4><5>Green</5><6> "
 "background</6>"
 msgstr ""
+"<1>Hoher Lagerbestand </1><2>(mehr als</2><3> </3><4>80 Stk.) → </"
+"4><5>Grüner</5><6> Hintergrund</6>"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
@@ -595,6 +666,11 @@ msgid ""
 "in </6><7>Manage Conditional Formatting</7><8> from the </8><9>Format tab</"
 "9><10>.</10>"
 msgstr ""
+"<1>💡Nützlicher Tipp:</1><2> Um die Formatierung zu entfernen, verwenden Sie "
+"</2><3>„Direkte Formatierung löschen“</3><4> auf der </4><5>Registerkarte "
+"„Start“</5><6> oder verwalten und entfernen Sie Regeln unter </"
+"6><7>„Bedingte Formatierung verwalten“</7><8> auf der </8><9>Registerkarte „Format“</"
+"9><10>.</10>"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid "Next Chapter: 📊 Charts"
@@ -778,6 +854,8 @@ msgstr "➜Probieren Sie es aus: Artikel mit geringem Lagerbestand finden"
 msgid ""
 "Sort the Quantity [pcs] column to see which items have the lowest stock."
 msgstr ""
+"Sortieren Sie die Spalte „Anzahl [Stk.]“, um zu sehen, welche Artikel den "
+"geringsten Lagerbestand haben."
 
 #. content.xml (sheet '🔍 Data & filtering')
 msgid "➜Try it: Show only Electronics items"
@@ -814,6 +892,8 @@ msgid ""
 "<1>Auto Filter</1><2> lets you quickly filter data directly in the table "
 "using simple selections.</2>"
 msgstr ""
+"<1>Der automatische Filter</1><2> ermöglicht es Ihnen, Daten über einfache "
+"Auswahlen schnell direkt in der Tabelle zu filtern.</2>"
 
 #. content.xml (sheet '🔍 Data & filtering')
 msgid ""
@@ -821,6 +901,9 @@ msgid ""
 "specific data fields. You can also combine conditions using logical AND or "
 "OR operators.</2>"
 msgstr ""
+"<1>Der Standardfilter</1><2> ermöglicht es Ihnen, Bereiche zu definieren, "
+"die Werte in bestimmten Datenfeldern enthalten. Sie können Bedingungen auch "
+"mit den logischen Operatoren UND und ODER kombinieren.</2>"
 
 #. content.xml (sheet '🔍 Data & filtering')
 msgid ""
@@ -828,6 +911,9 @@ msgid ""
 "conditions. You can enter these conditions directly into the sheet for more "
 "precise and flexible filtering.</2>"
 msgstr ""
+"<1>Der Spezialfilter</1><2> ermöglicht es Ihnen, bis zu acht "
+"Filterbedingungen zu definieren. Sie können diese Bedingungen direkt in die "
+"Tabelle eingeben, um genauer und flexibler zu filtern.</2>"
 
 #. content.xml (sheet '🔍 Data & filtering')
 msgid "Last Chapter: 🤝 Productivity & collaboration"
@@ -941,6 +1027,10 @@ msgid ""
 "2><3>Help tab</3><4> and click on </4><5>Keyboard shortcuts</5><6>. You can "
 "also use the search option to quickly find specific shortcuts.</6>"
 msgstr ""
+"<1>💡Nützlicher Tipp: </1><2>Eine Liste aller Tastenkombinationen finden "
+"Sie, wenn Sie zur </2><3>Registerkarte „Hilfe“</3><4> wechseln und auf </"
+"4><5>„Tastenkombinationen“</5><6> klicken. Sie können auch die Suche "
+"verwenden, um bestimmte Tastenkombinationen schnell zu finden.</6>"
 
 #. content.xml (sheet '🤝 Productivity & collaboration')
 msgid "⏯Video tutorials"
@@ -953,6 +1043,10 @@ msgid ""
 "what you’ve learned, so you can become more confident and efficient in your "
 "work."
 msgstr ""
+"Um weiterzulernen, sehen Sie sich kurze Einführungsvideos an, die weitere "
+"Funktionen vorstellen. Diese Videos bieten eine schnelle Orientierung und "
+"helfen Ihnen, auf dem Gelernten aufzubauen, damit Sie sicherer und "
+"effizienter arbeiten können."
 
 #. content.xml (sheet '🤝 Productivity & collaboration')
 msgid "Check out video tutorials"

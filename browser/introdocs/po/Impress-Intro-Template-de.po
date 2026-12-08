@@ -27,6 +27,11 @@ msgid ""
 "introduction template will help you get started and explore some of the main "
 "features of the product.</5>"
 msgstr ""
+"<1>Collabora Office </1><2>Präsentation</2><3> ist ein </3><4>Werkzeug</"
+"4><5>, mit dem Sie Präsentationen auf einfache Weise erstellen, bearbeiten "
+"und vorführen können. Sie können allein an einem Dokument arbeiten oder "
+"gemeinsam im Team. Diese Einführungsvorlage hilft Ihnen beim Einstieg und "
+"stellt einige der wichtigsten Funktionen des Produkts vor.</5>"
 
 #. content.xml (slide 'page1'); styles.xml (master page
 #. 'Introduction_20_slide')
@@ -70,6 +75,8 @@ msgid ""
 "<1>Use the </1><2>Slide navigation</2><3> on the left to reorder them by "
 "dragging, or remove ones you don’t need.</3>"
 msgstr ""
+"<1>Verwenden Sie die </1><2>Foliennavigation</2><3> auf der linken Seite, um "
+"Folien durch Ziehen neu anzuordnen oder nicht benötigte zu entfernen.</3>"
 
 #. content.xml (slide 'page2')
 msgid ""
@@ -77,6 +84,9 @@ msgid ""
 "arrangement of placeholders for titles, text, and images. Pick the layout "
 "that fits the slide’s purpose.</3>"
 msgstr ""
+"<1>Jede Folie kann ein </1><2>anderes Layout </2><3>verwenden – eine "
+"vordefinierte Anordnung von Platzhaltern für Titel, Text und Bilder. Wählen "
+"Sie das Layout, das zum Zweck der Folie passt.</3>"
 
 #. content.xml (slide 'page2'); content.xml (slide 'page3'); content.xml
 #. (slide 'page4'); content.xml (slide 'page5'); content.xml (slide 'page6');
@@ -88,10 +98,12 @@ msgstr "<1>➜</1><2>Probieren Sie es aus:</2>"
 #. content.xml (slide 'page2')
 msgid "Add a new slide clicking “New” in Notebook bar."
 msgstr ""
+"Fügen Sie eine neue Folie hinzu, indem Sie in den Registerkarten auf „Neu“ "
+"klicken."
 
 #. content.xml (slide 'page2')
 msgid "Choose a layout for it from the layout chooser."
-msgstr ""
+msgstr "Wählen Sie dafür ein Layout aus der Layoutauswahl."
 
 #. content.xml (slide 'page2')
 msgid "Start editing your slide."
@@ -108,6 +120,8 @@ msgid ""
 "When you’re unsure which layout to pick, start with “Title, Content” – it "
 "works for almost any slide."
 msgstr ""
+"Wenn Sie unsicher sind, welches Layout Sie wählen sollen, beginnen Sie mit "
+"„Titel, Inhalt“ – es passt für fast jede Folie."
 
 #. content.xml (slide 'page2')
 msgid "Next Chapter: 🎨 Design & Master Slides"
@@ -123,18 +137,29 @@ msgid ""
 "automatically. When you need to rebrand or tweak the design later, you "
 "change the master, not 30 slides.</7>"
 msgstr ""
+"<1>Ein </1><2>Folienmaster</2><3> ist die Vorlage hinter jeder Folie. Er "
+"legt Farben, Schriften, den Hintergrund und die Position von Titeln und "
+"Fußzeilen fest. </3><4>Ändern</4><5> </5><6>Sie den Master, und alle Folien "
+"werden auf einmal aktualisiert. </6><7>Damit sind Master der schnellste "
+"Weg, eine Präsentation einheitlich zu halten. Legen Sie das "
+"Aussehen einmal fest (Schriften, Farben, Logo, Fußzeile), und jede neue "
+"Folie übernimmt es automatisch. Wenn Sie das Design später überarbeiten oder "
+"an eine neue Marke anpassen möchten, ändern Sie den Master und nicht 30 "
+"Folien.</7>"
 
 #. content.xml (slide 'page3')
 msgid "Open the View tab in the Notebook bar."
-msgstr ""
+msgstr "Öffnen Sie in der Symbolleiste die Registerkarte „Ansicht“."
 
 #. content.xml (slide 'page3')
 msgid "Click “Master View” and edit your master design."
 msgstr ""
+"Klicken Sie auf „Masteransicht“ und bearbeiten Sie Ihr Masterdesign."
 
 #. content.xml (slide 'page3')
 msgid "Once your master design is ready, click \"Close Master View\"."
 msgstr ""
+"Wenn Ihr Masterdesign fertig ist, klicken Sie auf „Masteransicht schließen“."
 
 #. content.xml (slide 'page3')
 msgid "Now your master is set and ready to use across all slides."
@@ -147,6 +172,9 @@ msgid ""
 "apply it just to that slide. The rest of your deck stays on the original "
 "master."
 msgstr ""
+"Wenn eine einzelne Folie anders aussehen soll, erstellen Sie einen zweiten "
+"Folienmaster und wenden Sie ihn nur auf diese Folie an. Der Rest Ihrer "
+"Präsentation behält den ursprünglichen Master."
 
 #. content.xml (slide 'page3')
 msgid "Next Chapter: ✏️ Style & Visual"
@@ -159,23 +187,35 @@ msgid ""
 "colours guide the reader through your message. Second, </3><4>add visual "
 "elements</4><5> – images, shapes, icons, charts – to support your story.</5>"
 msgstr ""
+"<1>Es gibt zwei Möglichkeiten, eine Folie hervorzuheben. Erstens: </"
+"1><2>Formatieren Sie Ihren Text</2><3>, um ihm Struktur und Gewichtung zu "
+"geben – Schriften, Größen, Schriftstärken und Farben führen den Leser durch "
+"Ihre Botschaft. Zweitens: </3><4>Fügen Sie visuelle Elemente hinzu</4><5> – "
+"Bilder, Formen, Symbole, Diagramme –, die Ihre Geschichte unterstützen.</5>"
 
 #. content.xml (slide 'page4')
 msgid ""
 "In the Notebook bar, open the Insert tab and add an object, image, table, or "
 "any other element that supports your content."
 msgstr ""
+"Öffnen Sie in der Symbolleiste die Registerkarte „Einfügen“ und fügen Sie ein "
+"Objekt, ein Bild, eine Tabelle oder ein anderes Element hinzu, das Ihren "
+"Inhalt unterstützt."
 
 #. content.xml (slide 'page4')
 msgid ""
 "Click on it to select it, then resize and reposition it to fit your layout."
 msgstr ""
+"Klicken Sie darauf, um es auszuwählen, und ändern Sie dann Größe und "
+"Position, damit es zu Ihrem Layout passt."
 
 #. content.xml (slide 'page4')
 msgid ""
 "For editable objects like shapes or images, a contextual tab appears in the "
 "Notebook bar with all the available actions."
 msgstr ""
+"Für bearbeitbare Objekte wie Formen oder Bilder erscheint in der "
+"Symbolleiste eine kontextabhängige Registerkarte mit allen verfügbaren Aktionen."
 
 #. content.xml (slide 'page4')
 msgid ""
@@ -203,7 +243,7 @@ msgstr ""
 
 #. content.xml (slide 'page5')
 msgid "Click Transition tab in Notebook bar."
-msgstr ""
+msgstr "Klicken Sie in der Symbolleiste auf die Registerkarte „Übergang“."
 
 #. content.xml (slide 'page5')
 msgid "Pick a transition style you would like to use."
@@ -220,6 +260,8 @@ msgstr ""
 msgid ""
 "Click \"Apply to All Slides\" to use the same transition across your deck."
 msgstr ""
+"Klicken Sie auf „Auf alle Folien anwenden“, um denselben Übergang in Ihrer "
+"gesamten Präsentation zu verwenden."
 
 #. content.xml (slide 'page5')
 msgid ""
@@ -241,22 +283,31 @@ msgid ""
 "one coming up, a timer, and your speaker notes, while your audience sees "
 "only the slide.</3>"
 msgstr ""
+"<1>Wenn Sie bereit sind zu präsentieren, starten Sie Ihre "
+"Bildschirmpräsentation, und die </1><2>Präsentationskonsole</2><3> öffnet "
+"sich. Sie sehen die aktuelle Folie, die nächste Folie, einen Timer und Ihre "
+"Notizen, während Ihr Publikum nur die Folie sieht.</3>"
 
 #. content.xml (slide 'page6')
 msgid "Switch to the View tab in the Notebook bar and open “Notes view”."
 msgstr ""
+"Wechseln Sie in der Symbolleiste zur Registerkarte „Ansicht“ und öffnen Sie die "
+"„Notizenansicht“."
 
 #. content.xml (slide 'page6')
 msgid "Add a speaker note to your slides."
-msgstr ""
+msgstr "Fügen Sie Ihren Folien eine Notiz hinzu."
 
 #. content.xml (slide 'page6')
 msgid "When you're ready to present, open the Slide Show tab."
 msgstr ""
+"Wenn Sie bereit sind zu präsentieren, öffnen Sie die Registerkarte "
+"„Bildschirmpräsentation“."
 
 #. content.xml (slide 'page6')
 msgid "Pick a slide show option to start presenting."
 msgstr ""
+"Wählen Sie eine Präsentationsoption, um mit dem Präsentieren zu beginnen."
 
 #. content.xml (slide 'page6')
 msgid "Next Chapter: 🤝 Productivity & Collaboration"
@@ -268,6 +319,9 @@ msgid ""
 "3><4>collaborate with others</4><5>, making it easier to work together and "
 "share your decks.</5>"
 msgstr ""
+"<1>Eine Reihe von Funktionen hilft Ihnen, </1><2>produktiv zu bleiben</"
+"2><3> und </3><4>mit anderen zusammenzuarbeiten</4><5> – so lassen sich "
+"Präsentationen leichter gemeinsam bearbeiten und teilen.</5>"
 
 #. content.xml (slide 'page7')
 msgid "📤 Document sharing"
@@ -279,6 +333,10 @@ msgid ""
 "presentation at once. Click the </1><2>Share button</2><3> in the top right "
 "to share your document with your colleagues.</3>"
 msgstr ""
+"<1>Arbeiten Sie in Echtzeit zusammen. Mehrere Personen können dieselbe "
+"Präsentation gleichzeitig bearbeiten. Klicken Sie auf die </"
+"1><2>Schaltfläche „Teilen“</2><3> oben rechts, um Ihr Dokument mit Ihren "
+"Kollegen zu teilen.</3>"
 
 #. content.xml (slide 'page7')
 msgid "⌨️ Shortcuts"
