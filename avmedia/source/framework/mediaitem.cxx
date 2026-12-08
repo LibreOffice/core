@@ -41,6 +41,7 @@
 #include <comphelper/processfactory.hxx>
 #include <comphelper/storagehelper.hxx>
 #include <osl/file.hxx>
+#include <rtl/character.hxx>
 #include <comphelper/diagnose_ex.hxx>
 #include <vcl/graph.hxx>
 
@@ -540,6 +541,18 @@ bool EmbedMedia(uno::Reference<frame::XModel> const& xModel,
     return false;
 }
 
+static bool isPlainExtension(std::u16string_view rExtension)
+{
+    if (rExtension.size() < 2 || rExtension[0] != '.')
+        return false;
+    for (size_t i = 1; i < rExtension.size(); ++i)
+    {
+        if (!rtl::isAsciiAlphanumeric(rExtension[i]))
+            return false;
+    }
+    return true;
+}
+
 bool CreateMediaTempFile(uno::Reference<io::XInputStream> const& xInStream,
         OUString& o_rTempFileURL, std::u16string_view rDesiredExtension)
 {
@@ -552,7 +565,7 @@ bool CreateMediaTempFile(uno::Reference<io::XInputStream> const& xInStream,
         return false;
     }
 
-    if (!rDesiredExtension.empty())
+    if (isPlainExtension(rDesiredExtension))
     {
         OUString newTempFileURL = tempFileURL + rDesiredExtension;
         if (osl::File::move(tempFileURL, newTempFileURL) != osl::FileBase::E_None)
