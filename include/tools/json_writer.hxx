@@ -14,6 +14,7 @@
 #include <rtl/string.hxx>
 #include <rtl/ustring.hxx>
 
+#include <cstddef>
 #include <string_view>
 
 /** Simple JSON encoder designed specifically for LibreOfficeKit purposes.
@@ -84,8 +85,8 @@ private:
     void addCommaBeforeField();
     void writeEscapedOUString(std::u16string_view rPropVal);
     void closeDocument();
-    void ensureSpace(int noMoreBytesRequired);
-    void ensureSpaceAndWriteNameColon(std::string_view name, int valSize);
+    void ensureSpace(std::size_t noMoreBytesRequired);
+    void ensureSpaceAndWriteNameColon(std::string_view name, std::size_t valSize);
     void putLiteral(std::string_view propName, std::string_view propValue);
 
     // overflow validation in debug mode
