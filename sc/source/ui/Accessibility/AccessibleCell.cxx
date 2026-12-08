@@ -114,7 +114,6 @@ css::uno::Sequence< css::uno::Type > SAL_CALL ScAccessibleCell::getTypes()
     return ::comphelper::concatSequences(ScAccessibleCellBase::getTypes(),
                                          AccessibleStaticTextBase::getTypes());
 }
-IMPLEMENT_GET_IMPLEMENTATION_ID( ScAccessibleCell )
 
     //=====  XAccessibleComponent  ============================================
 
