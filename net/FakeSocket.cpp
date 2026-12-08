@@ -229,11 +229,11 @@ static std::string pollBits(int bits)
  * Returns true if any pollfd has any revent ("returned event") set
  * (ie. at least one fd is "ready").
  */
-static bool checkForPoll(struct pollfd *pollfds, int nfds)
+static bool checkForPoll(struct pollfd *pollfds, std::size_t nfds)
 {
     bool retval = false;
 
-    for (int i = 0; i < nfds; i++)
+    for (std::size_t i = 0; i < nfds; i++)
     {
         struct pollfd &pfd = pollfds[i];
 
@@ -380,23 +380,23 @@ void fakeSocketWaitAny(int timeoutUs)
 }
 
 EXPORT
-int fakeSocketPoll(struct pollfd *pollfds, int nfds, int timeout)
+int fakeSocketPoll(struct pollfd *pollfds, std::size_t nfds, std::int64_t timeoutMicroseconds)
 {
     FAKESOCKET_LOG("FakeSocket Poll ");
-    for (int i = 0; i < nfds; i++)
+    for (std::size_t i = 0; i < nfds; i++)
     {
         if (i > 0)
             FAKESOCKET_LOG(',');
         FAKESOCKET_LOG('#' << pollfds[i].fd << ':' << pollBits(pollfds[i].events));
     }
-    FAKESOCKET_LOG(", timeout:" << timeout << flush());
+    FAKESOCKET_LOG(", timeout (us):" << timeoutMicroseconds << flush());
 
     std::unique_lock<std::mutex> lock(theMutex);
 
-    if (timeout > 0)
+    if (timeoutMicroseconds > 0)
     {
         auto const now = std::chrono::steady_clock::now();
-        auto const end = now + std::chrono::milliseconds(timeout);
+        auto const end = now + std::chrono::microseconds(timeoutMicroseconds);
 
         while (!checkForPoll(pollfds, nfds))
             if (theCV.wait_until(lock, end) == std::cv_status::timeout)
@@ -405,25 +405,25 @@ int fakeSocketPoll(struct pollfd *pollfds, int nfds, int timeout)
                 return 0;
             }
     }
-    else if (timeout == 0)
+    else if (timeoutMicroseconds == 0)
     {
         checkForPoll(pollfds, nfds);
     }
-    else // timeout < 0
+    else // timeoutMicroseconds < 0
     {
         while (!checkForPoll(pollfds, nfds))
             theCV.wait(lock);
     }
 
     int result = 0;
-    for (int i = 0; i < nfds; i++)
+    for (std::size_t i = 0; i < nfds; i++)
     {
         if (pollfds[i].revents != 0)
             result++;
     }
 
     FAKESOCKET_LOG("FakeSocket Poll result: ");
-    for (int i = 0; i < nfds; i++)
+    for (std::size_t i = 0; i < nfds; i++)
     {
         if (i > 0)
             FAKESOCKET_LOG(',');

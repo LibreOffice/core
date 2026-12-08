@@ -44,7 +44,7 @@ int fakeSocketPipe2(int[2])
 
 void fakeSocketWaitAny(int) { neverHere(); }
 
-int fakeSocketPoll(struct pollfd*, int, int)
+int fakeSocketPoll(struct pollfd*, std::size_t, std::int64_t)
 {
     neverHere();
     return -1;

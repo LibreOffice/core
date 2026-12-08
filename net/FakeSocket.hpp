@@ -20,6 +20,8 @@
 
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
 #include <string>
 
 #ifndef _WIN32
@@ -39,7 +41,7 @@ EXTERNC
 void fakeSocketWaitAny(int timeoutUs);
 
 EXTERNC
-int fakeSocketPoll(struct pollfd *fds, int nfds, int timeout);
+int fakeSocketPoll(struct pollfd *fds, std::size_t nfds, std::int64_t timeoutMicroseconds);
 
 EXTERNC
 int fakeSocketListen(int fd);

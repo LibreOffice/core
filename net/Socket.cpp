@@ -597,9 +597,7 @@ int SocketPoll::poll(int64_t timeoutMaxMicroS, bool justPoll)
             rc = net::pollDescriptors(_pollFds.data(), size + 1, timeoutMaxMicroS);
         else
         {
-            const int timeoutMaxMs = NumUtil::narrowing<int>((timeoutMaxMicroS + 999) / 1000);
-            rc = fakeSocketPoll(_pollFds.data(), NumUtil::narrowing<int>(size + 1),
-                                std::max(timeoutMaxMs, 0));
+            rc = fakeSocketPoll(_pollFds.data(), size + 1, std::max<int64_t>(timeoutMaxMicroS, 0));
         }
     }
     while (rc < 0 && errno == EINTR);
