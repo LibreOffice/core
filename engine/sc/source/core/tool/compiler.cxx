@@ -7524,6 +7524,12 @@ bool isRange(const ScDocument& rDocument, const ScAddress& rPosition, const Form
     return pToken->GetType() == svDoubleRef && !isCell(rDocument, rPosition, pToken);
 }
 
+bool isScalar(const ScDocument& rDocument, const ScAddress& rPosition, const FormulaToken* pToken)
+{
+    return isCell(rDocument, rPosition, pToken) || pToken->GetType() == svDouble
+           || pToken->GetType() == svString;
+}
+
 void addRangeToTrim(const ScDocument& rDocument, const ScAddress& rPosition, FormulaToken* pToken,
                     std::vector<ScComplexRefData*>& rRangesToTrim)
 {
@@ -7578,6 +7584,33 @@ void addOperandsToTrim(const ScDocument& rDocument, const ScAddress& rPosition,
     else if (isRange(rDocument, rPosition, pSecond) && isCell(rDocument, rPosition, pFirst))
         addRangeToTrim(rDocument, rPosition, pSecond, rRangesToTrim);
 }
+
+// The operands of one argument, counted on the walk from the end of the argument back to its start.
+// The then-part of the IF is not counted.
+class ArgumentOperands
+{
+    // The number of operands that the walk has still to pass to reach the start of the argument.
+    sal_Int32 mnOperandsLeft = 1;
+    // One of the operands passed is a range that keeps its full size.
+    bool mbFullSizeRange = false;
+
+public:
+    void passOperator() { ++mnOperandsLeft; }
+
+    // Returns true when the operand is the first one of the argument, so the walk has passed the
+    // whole argument.
+    bool passOperand(bool bFullSizeRange)
+    {
+        mbFullSizeRange = mbFullSizeRange || bFullSizeRange;
+        return --mnOperandsLeft == 0;
+    }
+
+    bool hasFullSizeRange() const { return mbFullSizeRange; }
+
+    // The IF result has the size of its trimmed condition, so the condition is trimmed only when
+    // the IF is the operand that is left and no other operand is a range at full size.
+    bool canTrimIfCondition() const { return mnOperandsLeft == 1 && !mbFullSizeRange; }
+};
 } // end anonymous namespace
 
 void ScCompiler::AnnotateTrimOnDoubleRefs()
@@ -7615,6 +7648,7 @@ void ScCompiler::AnnotateTrimOnDoubleRefs()
         bool bCloseTillIf = false;
         sal_Int16 nToksTillIf = 0;
         constexpr sal_Int16 MAXDIST_IF = 15;
+        ArgumentOperands aOperands;
         while (*ppTok)
         {
             FormulaToken* pTok = *ppTok;
@@ -7632,9 +7666,14 @@ void ScCompiler::AnnotateTrimOnDoubleRefs()
                 case ocMul:
                     if (!bTillClose)
                         return;
+                    aOperands.passOperator();
                     break;
                 case ocPush:
-
+                    if (bCloseTillIf)
+                        break;
+                    // SUM adds its arguments one by one, so each argument is checked on its own.
+                    if (aOperands.passOperand(!isScalar(rDoc, aPos, pTok)))
+                        aOperands = ArgumentOperands();
                     break;
                 case ocClose:
                     if (bTillClose)
@@ -7666,7 +7705,8 @@ void ScCompiler::AnnotateTrimOnDoubleRefs()
                         if (((pLHS->GetType() == svSingleRef || pLHS->GetType() == svDouble) && pRHS->GetType() == svDoubleRef) ||
                             ((pRHS->GetType() == svSingleRef || pRHS->GetType() == svDouble) && pLHS->GetType() == svDoubleRef))
                         {
-                            trimRange(rDoc, aPos, pLHS->GetType() == svDoubleRef ? pLHS : pRHS);
+                            if (aOperands.canTrimIfCondition())
+                                trimRange(rDoc, aPos, pLHS->GetType() == svDoubleRef ? pLHS : pRHS);
                             return;
                         }
                     }
@@ -7698,10 +7738,7 @@ void ScCompiler::AnnotateTrimOnDoubleRefs()
         // only when the walk has passed the whole argument, every range in it is to be trimmed,
         // and all of them are on one sheet, so the matrices in the argument keep one size.
         std::vector<ScComplexRefData*> aRangesToTrim;
-        bool bUntrimmedRange = false;
-        // The number of operands that the walk has still to pass to reach the start of the
-        // argument. The then-part of the IF pattern is not counted.
-        sal_Int32 nOperandsLeft = 1;
+        ArgumentOperands aOperands;
         while (*ppTok)
         {
             FormulaToken* pTok = *ppTok;
@@ -7719,7 +7756,7 @@ void ScCompiler::AnnotateTrimOnDoubleRefs()
                 case ocMul:
                     {
                         if (!bCloseTillIf)
-                            ++nOperandsLeft;
+                            aOperands.passOperator();
                         if (!pTok->IsInForceArray() || nRootParam > 1)
                             break;
                         FormulaToken* pLHS = *(ppTok - 1);
@@ -7749,7 +7786,7 @@ void ScCompiler::AnnotateTrimOnDoubleRefs()
                 case ocIntersect:
                     {
                         if (!bCloseTillIf)
-                            ++nOperandsLeft;
+                            aOperands.passOperator();
                         // tdf#160616: Double refs with these operators only
                         // trimmable in case of one parameter
                         if (!pTok->IsInForceArray() || nRootParam > 1)
@@ -7763,12 +7800,10 @@ void ScCompiler::AnnotateTrimOnDoubleRefs()
                 case ocPush:
                     if (bCloseTillIf)
                         break;
-                    if (!isCell(rDoc, aPos, pTok) && pTok->GetType() != svDouble
-                        && pTok->GetType() != svString && !isRangeToTrim(pTok, aRangesToTrim))
-                        bUntrimmedRange = true;
-                    if (--nOperandsLeft == 0)
+                    if (aOperands.passOperand(!isScalar(rDoc, aPos, pTok)
+                                              && !isRangeToTrim(pTok, aRangesToTrim)))
                     {
-                        if (!bUntrimmedRange)
+                        if (!aOperands.hasFullSizeRange())
                             flagRangesToTrim(rDoc, aPos, aRangesToTrim);
                         return;
                     }
@@ -7806,10 +7841,9 @@ void ScCompiler::AnnotateTrimOnDoubleRefs()
                             addRangeToTrim(rDoc, aPos, pLHS, aRangesToTrim);
                         if ((lhsType == svSingleRef || lhsType == svDouble) && rhsType == svDoubleRef)
                             addRangeToTrim(rDoc, aPos, pRHS, aRangesToTrim);
-                        // The IF result has the size of its trimmed condition. The condition is
-                        // trimmed only when SUMPRODUCT has one argument, and every other operand
-                        // in it is a cell, a number, a text or a range that is trimmed too.
-                        if (nOperandsLeft == 1 && !bUntrimmedRange && nRootParam <= 1)
+                        // SUMPRODUCT pairs the rows of its arguments, so the condition is trimmed
+                        // only when the function has one argument.
+                        if (aOperands.canTrimIfCondition() && nRootParam <= 1)
                             flagRangesToTrim(rDoc, aPos, aRangesToTrim);
                         return;
                     }

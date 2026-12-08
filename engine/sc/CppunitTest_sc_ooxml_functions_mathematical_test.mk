@@ -11,6 +11,7 @@
 
 $(eval $(call sc_functions_test_common,sc_ooxml_functions_mathematical_test, \
     PercentOfFunctionTest \
+    SumFunctionTest \
     SumProductFunctionTest \
 ))
 

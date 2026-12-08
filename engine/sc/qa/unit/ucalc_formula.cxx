@@ -1439,7 +1439,7 @@ CPPUNIT_TEST_FIXTURE(TestFormula, testFormulaAnnotateTrimOnDoubleRefs)
         bool bMatrixFormula;
     };
 
-    constexpr sal_Int32 nTestCases = 14;
+    constexpr sal_Int32 nTestCases = 17;
     TestCase aTestCases[nTestCases] = {
         {
             u"=SUM(IF($C$1=A:A;B:B)/10*D1)"_ustr,
@@ -1537,6 +1537,27 @@ CPPUNIT_TEST_FIXTURE(TestFormula, testFormulaAnnotateTrimOnDoubleRefs)
             ScRange(-1, -1, -1, -1, -1, -1),     // The arguments pair their rows.
             250.0,
             false
+        },
+
+        {
+            u"=SUM(IF(A:A=C1;B:B)*D:D)"_ustr,
+            ScRange(-1, -1, -1, -1, -1, -1),     // D:D keeps its size, so A:A does too.
+            250.0,
+            true
+        },
+
+        {
+            u"=SUM(D:D*IF(A:A=C1;B:B))"_ustr,
+            ScRange(-1, -1, -1, -1, -1, -1),     // D:D keeps its size, so A:A does too.
+            250.0,
+            true
+        },
+
+        {
+            u"=SUM(IF(A:A=C1;B:B);D:D)"_ustr,
+            ScRange(0, 0, 0, 0, 1048575, 0),     // SUM adds D:D on its own.
+            95.0,
+            true
         },
     };
 
