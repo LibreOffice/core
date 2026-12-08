@@ -251,6 +251,298 @@ namespace cool {
 		}
 
 		/*
+			The shadows the 3D objects of the scene throw, on the page in twips, as the engine
+			throws them for the 2D shadow of a scene (ScenePrimitive2D::getShadow2D with its
+			Shadow3DExtractingProcessor), so they stand in for it: the fills and the lines of each
+			object that has a shadow, seen through the view of the scene. A 3D shadow goes along
+			the first light onto a plane behind all the scene holds instead, tipped back by the
+			scene's shadow slant, and there is none where that light does not reach the plane from
+			the front. Each object's shadow is moved by its offset and drawn in its color, blur and
+			transparence. The tube of a fat line throws the shadow of round ends at each point, or
+			of a cut through the tube at an open end with flat caps.
+		*/
+		static shadowsOf(data: VectorPrimitivesData, sceneId: number): Primitive[] {
+			const view = data.objects.get(sceneId)?.scene3D;
+			const members = Scene3D.membersOf(data, sceneId);
+			const transformation = Matrix3D.fromArray(view?.transformation);
+			const orientation = Matrix3D.fromArray(view?.orientation);
+			const eyeToView = Scene3D.eyeToView(data, sceneId);
+			const placement = Matrix2D.fromArray(view?.placement);
+			if (
+				!view ||
+				!members ||
+				!transformation ||
+				!orientation ||
+				!eyeToView ||
+				!placement
+			)
+				return [];
+			const throwing = members.filter(
+				(member: Scene3DMember) => !!member.primitive.shadow,
+			);
+			if (!throwing.length) return [];
+
+			// the plane the 3D shadows fall on, in the space of the camera
+			const direction = view.lights[0]?.direction;
+			let light = new Point3D(0, 0, 0);
+			if (direction) {
+				light = new Point3D(direction[0], direction[1], direction[2]);
+				if (light.length() > 0) light = light.times(1 / light.length());
+			}
+			const slant = view.shadowSlant ?? 0;
+			const planeNormal = new Point3D(0, Math.sin(slant), Math.cos(slant));
+			const lightOnPlane = light.dot(planeNormal);
+			let planePoint: Point3D | null = null;
+			if (lightOnPlane > 1e-9) {
+				const content = Scene3D.contentOf(members).transformed(
+					transformation.then(orientation),
+				);
+				planePoint = new Point3D(
+					planeNormal.x < 0 ? content.minX : content.maxX,
+					planeNormal.y > 0 ? content.minY : content.maxY,
+					content.minZ - (content.maxZ - content.minZ) / 8,
+				);
+			}
+			const onThePage = (eye: Point3D): Point => {
+				const seen = eyeToView.apply(eye);
+				return placement.apply(seen.x, seen.y);
+			};
+
+			const shadows: Primitive[] = [];
+			for (const member of throwing) {
+				const primitive = member.primitive;
+				const thrownIn3D = !!primitive.surface?.shadow3D;
+				if (thrownIn3D && !planePoint) continue;
+				const toEye = member.toScene.then(orientation);
+				const thrown = (eye: Point3D): Point => {
+					if (!thrownIn3D || !planePoint) return onThePage(eye);
+					const cut = planePoint.minus(eye).dot(planeNormal) / lightOnPlane;
+					return onThePage(eye.plus(light.times(cut)));
+				};
+				// the way a point is thrown, in the space of the camera: towards the viewer, or
+				// along the light
+				const along = (eye: Point3D): Point3D =>
+					thrownIn3D ? light
+					: view.perspective ? eye
+					: new Point3D(0, 0, 1);
+
+				let path = '';
+				const hairlines: Primitive[] = [];
+				const covered: Point[] = [];
+				// each area one way round, so that areas laid over each other fill as one
+				const addArea = (polygons: Point[][]): void => {
+					const turnsBack = Scene3D.signedArea(polygons[0]) < 0;
+					for (const points of polygons) {
+						const ordered = turnsBack ? points.slice().reverse() : points;
+						path += Scene3D.svgPathOf(ordered, true);
+						for (const point of ordered) covered.push(point);
+					}
+				};
+
+				if (primitive.fill)
+					Scene3D.forEachFace(primitive, (face: PolyPolygon3D) => {
+						const polygons = face.polygons
+							.map((polygon: Polygon3D) =>
+								polygon.points.map((point: Point3D) =>
+									thrown(toEye.apply(point)),
+								),
+							)
+							.filter((points: Point[]) => points.length > 2);
+						if (polygons.length) addArea(polygons);
+						return true;
+					});
+
+				const own = Scene3D.ownLines(primitive);
+				if (own) {
+					const radius = own.radius * Scene3D.scaleOf(toEye);
+					for (const line of own.lines) {
+						const points = line.points.map((point: Point3D) =>
+							toEye.apply(point),
+						);
+						if (radius <= 0) {
+							const onPage = points.map(thrown);
+							for (const point of onPage) covered.push(point);
+							hairlines.push({
+								type: PolygonHairlinePrimitive.type,
+								color: '#000000',
+								path: Scene3D.svgPathOf(onPage, line.closed),
+							} as PolygonHairlinePrimitive);
+							continue;
+						}
+						const count = points.length;
+						const segments = line.closed ? count : count - 1;
+						for (let at = 0; at < segments; ++at) {
+							const from = points[at];
+							const to = points[(at + 1) % count];
+							const axis = to.minus(from);
+							if (axis.length() === 0) continue;
+							const flatAt = (end: number): boolean =>
+								!line.closed &&
+								own.look.cap === 'butt' &&
+								(end === 0 || end === count - 1);
+							const ring = (center: Point3D, end: number): Point3D[] =>
+								Scene3D.ringAround(
+									center,
+									flatAt(end) ? axis : along(center),
+									radius,
+								);
+							const hull = Scene3D.convexHull(
+								ring(from, at)
+									.concat(ring(to, (at + 1) % count))
+									.map(thrown),
+							);
+							if (hull.length > 2) addArea([hull]);
+						}
+					}
+				}
+				if (!path && !hairlines.length) continue;
+
+				const look = new ShadowLook(primitive.shadow as ShadowLookValues);
+				const matrix = Matrix2D.IDENTITY.translate(look.offsetX, look.offsetY);
+				const range = Range2D.fromPoints(covered);
+				const bounds = range
+					.transform(matrix)
+					.expand(look.blur, look.blur)
+					.toArray() as [number, number, number, number];
+				const children: Primitive[] = [];
+				if (path)
+					children.push({
+						type: PolyPolygonColorPrimitive.type,
+						color: '#000000',
+						path: path,
+						fillRule: 'nonzero',
+						bounds: range.toArray() as [number, number, number, number],
+					} as PolyPolygonColorPrimitive);
+				let shadow: Primitive = {
+					type: ShadowPrimitive.type,
+					color: look.color,
+					blur: look.blur,
+					matrix: [matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f],
+					bounds: bounds,
+					children: children.concat(hairlines),
+				} as ShadowPrimitive;
+				if (look.transparence > 0)
+					shadow = {
+						type: UnifiedTransparencePrimitive.type,
+						transparence: look.transparence,
+						bounds: bounds,
+						children: [shadow],
+					} as UnifiedTransparencePrimitive;
+				shadows.push(shadow);
+			}
+			return shadows;
+		}
+
+		/// The points of a circle of that radius around the center, at right angles to the
+		/// direction.
+		private static ringAround(
+			center: Point3D,
+			direction: Point3D,
+			radius: number,
+		): Point3D[] {
+			const length = direction.length();
+			const normal =
+				length > 0 ? direction.times(1 / length) : new Point3D(0, 0, 1);
+			const other =
+				Math.abs(normal.x) < 0.9 ? new Point3D(1, 0, 0) : new Point3D(0, 1, 0);
+			let first = normal.cross(other);
+			first = first.times(1 / first.length());
+			const second = normal.cross(first);
+			const points: Point3D[] = [];
+			const steps = 16;
+			for (let step = 0; step < steps; ++step) {
+				const angle = (2 * Math.PI * step) / steps;
+				points.push(
+					center
+						.plus(first.times(radius * Math.cos(angle)))
+						.plus(second.times(radius * Math.sin(angle))),
+				);
+			}
+			return points;
+		}
+
+		/// The smallest convex polygon around the points, running the way that gives it a
+		/// positive signedArea.
+		private static convexHull(points: Point[]): Point[] {
+			const sorted = points
+				.slice()
+				.sort((one: Point, other: Point) => one.x - other.x || one.y - other.y);
+			if (sorted.length < 3) return sorted;
+			const turn = (a: Point, b: Point, c: Point): number =>
+				(b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+			const lower: Point[] = [];
+			for (const point of sorted) {
+				while (
+					lower.length >= 2 &&
+					turn(lower[lower.length - 2], lower[lower.length - 1], point) <= 0
+				)
+					lower.pop();
+				lower.push(point);
+			}
+			const upper: Point[] = [];
+			for (let at = sorted.length - 1; at >= 0; --at) {
+				const point = sorted[at];
+				while (
+					upper.length >= 2 &&
+					turn(upper[upper.length - 2], upper[upper.length - 1], point) <= 0
+				)
+					upper.pop();
+				upper.push(point);
+			}
+			lower.pop();
+			upper.pop();
+			return lower.concat(upper);
+		}
+
+		/// Twice the area of the polygon, with its sign telling which way round it runs.
+		private static signedArea(points: Point[]): number {
+			let area = 0;
+			for (let at = 0; at < points.length; ++at) {
+				const one = points[at];
+				const next = points[(at + 1) % points.length];
+				area += one.x * next.y - next.x * one.y;
+			}
+			return area;
+		}
+
+		private static svgPathOf(points: Point[], closed: boolean): string {
+			if (!points.length) return '';
+			let path = 'M' + points[0].x + ' ' + points[0].y;
+			for (let at = 1; at < points.length; ++at)
+				path += 'L' + points[at].x + ' ' + points[at].y;
+			return closed ? path + 'Z' : path;
+		}
+
+		/// What the scene holds, in its own space before its own transformation: the faces, and
+		/// the lines with the tubes of fat lines around them, as the engine's range of a line is
+		/// that of its tubes.
+		private static contentOf(members: Scene3DMember[]): Box3D {
+			const content = new Box3D();
+			for (const member of members) {
+				Scene3D.forEachFace(member.primitive, (face: PolyPolygon3D) => {
+					for (const polygon of face.polygons)
+						for (const point of polygon.points)
+							content.add(member.toRoot.apply(point));
+					return true;
+				});
+				const own = Scene3D.ownLines(member.primitive);
+				if (!own) continue;
+				const radius = own.radius * Scene3D.scaleOf(member.toRoot);
+				for (const line of own.lines)
+					for (const point of line.points) {
+						const at = member.toRoot.apply(point);
+						content.add(
+							new Point3D(at.x - radius, at.y - radius, at.z - radius),
+						);
+						content.add(
+							new Point3D(at.x + radius, at.y + radius, at.z + radius),
+						);
+					}
+			}
+			return content;
+		}
+
+		/*
 			The view of a scene that sits in no other once the 3D transforms in turned took the
 			place of those the scene and its 3D objects have, as the engine works it out after
 			each change: what the scene holds then, seen through its view as it was, gives its
@@ -281,31 +573,7 @@ namespace cool {
 			)
 				return null;
 
-			// what the scene holds, in its own space before its own transformation: the faces,
-			// and the lines with the tubes of fat lines around them, as the engine's range of a
-			// line is that of its tubes
-			const content = new Box3D();
-			for (const member of members) {
-				Scene3D.forEachFace(member.primitive, (face: PolyPolygon3D) => {
-					for (const polygon of face.polygons)
-						for (const point of polygon.points)
-							content.add(member.toRoot.apply(point));
-					return true;
-				});
-				const own = Scene3D.ownLines(member.primitive);
-				if (!own) continue;
-				const radius = own.radius * Scene3D.scaleOf(member.toRoot);
-				for (const line of own.lines)
-					for (const point of line.points) {
-						const at = member.toRoot.apply(point);
-						content.add(
-							new Point3D(at.x - radius, at.y - radius, at.z - radius),
-						);
-						content.add(
-							new Point3D(at.x + radius, at.y + radius, at.z + radius),
-						);
-					}
-			}
+			const content = Scene3D.contentOf(members);
 			if (content.isEmpty()) return null;
 
 			/*

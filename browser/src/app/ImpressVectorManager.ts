@@ -425,6 +425,12 @@ class ImpressVectorManager extends VectorPartManagerBase {
 							step.transforms,
 						) ?? data)
 					:	data;
+				// the engine's shadow is that of the 3D objects as they stood; where a key step
+				// turned them, the shadow is thrown here as the engine throws it
+				const shadow =
+					drawnData !== data ?
+						cool.Scene3D.shadowsOf(drawnData, sceneId)
+					:	undefined;
 				this._renderer.noteScene(
 					(into: CanvasRenderingContext2D, toTheTarget: DOMMatrix | null) =>
 						cool.Scene3DPainter.drawInto(
@@ -435,6 +441,7 @@ class ImpressVectorManager extends VectorPartManagerBase {
 							options?.editView === true,
 							(checksum: number) => this._imageFor(checksum),
 						),
+					shadow,
 				);
 			}
 			if (obj.primitives && !isUpperMaster) {

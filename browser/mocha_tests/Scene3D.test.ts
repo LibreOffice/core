@@ -651,6 +651,61 @@ describe('Scene3D', function () {
 		assert.strictEqual(Turn3DInteraction.withoutTheTurn(upright), null);
 	});
 
+	/*
+		The scene with the light the engine gives it, and a shadow moved by 300 hundredths of a
+		millimetre on its sphere, which has a hairline as well; the engine's bounds of the shadow
+		in the tests below are from the same document with those settings.
+	*/
+	function sceneWithAShadow(thrownIn3D: boolean): any {
+		const data = sceneData();
+		const view = data.objects.get(1).scene3D;
+		view.lights = [
+			{ color: '#cccccc', direction: [0.577, 0.577, 0.577], specular: true },
+		];
+		if (thrownIn3D) view.shadowSlant = 0.523598775598299;
+		const sphere = data.objects.get(2).primitives3D[0];
+		sphere.line = { color: '#1e3a5f' };
+		sphere.shadow = {
+			color: '#000000',
+			offsetX: 170.07874015748,
+			offsetY: 170.07874015748,
+			blur: thrownIn3D ? undefined : 113.385826771654,
+		};
+		if (thrownIn3D) sphere.surface = { shadow3D: true };
+		return data;
+	}
+
+	it('a 3D object throws its shadow where the engine throws it, moved and blurred', function () {
+		const shadows = cool.Scene3D.shadowsOf(sceneWithAShadow(false), 1);
+		assert.strictEqual(shadows.length, 1, 'the sphere alone has a shadow');
+		const shadow = shadows[0] as cool.ShadowPrimitive;
+		assert.strictEqual(shadow.type, cool.ShadowPrimitive.type);
+		assert.strictEqual(shadow.blur, 113.385826771654);
+		assertClose(
+			shadow.bounds!,
+			[1435.68849449458, 1827.59044599487, 4573.76032440306, 6449.57490833584],
+			1,
+			'bounds',
+		);
+	});
+
+	it('a 3D shadow falls along the light onto the slanted plane, as the engine throws it', function () {
+		const shadows = cool.Scene3D.shadowsOf(sceneWithAShadow(true), 1);
+		assert.strictEqual(shadows.length, 1);
+		assertClose(
+			(shadows[0] as cool.ShadowPrimitive).bounds!,
+			[10.0581833062983, 4594.38067909751, 3101.64443164523, 8218.37504276217],
+			1,
+			'bounds',
+		);
+	});
+
+	it('a 3D shadow is not thrown where the light comes from behind the plane', function () {
+		const data = sceneWithAShadow(true);
+		data.objects.get(1).scene3D.lights[0].direction = [0, 0, -1];
+		assert.deepStrictEqual(cool.Scene3D.shadowsOf(data, 1), []);
+	});
+
 	it('the turn handle of a scene stands in the middle of the scene, not of its shadow', function () {
 		const data = sceneData();
 		// a shadow thrown down and to the left grows the box the scene paints

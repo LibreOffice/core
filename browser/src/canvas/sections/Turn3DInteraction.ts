@@ -645,16 +645,40 @@ class Turn3DInteraction extends SelectionInteraction {
 		window.addEventListener('blur', up);
 	}
 
+	/// Whether the records of the part shown now give the objects the 3D transforms of that
+	/// change, as far as the numbers sent keep them.
+	private static recordsHold(change: Changed3D): boolean {
+		const data = RenderGeometrySection.currentPart();
+		if (!data) return false;
+		for (const [objectId, transform] of change.transforms) {
+			const held = cool.Scene3D.transformOf(data, objectId)?.toArray();
+			const sent = transform.toArray();
+			if (
+				!held ||
+				held.some(
+					(value: number, at: number) =>
+						Math.abs(value - sent[at]) > 1e-6 * Math.max(1, Math.abs(sent[at])),
+				)
+			)
+				return false;
+		}
+		return true;
+	}
+
 	private static stillSent(): typeof Turn3DInteraction.sent {
 		const sent = Turn3DInteraction.sent;
 		if (!sent) return null;
 		if (Turn3DInteraction.keyHeld) return sent;
 
 		const now = Turn3DInteraction.pictureOf(sent.sceneId);
+		// where the client draws 3D itself the engine makes no pictures, and the records that
+		// hold the new 3D transforms are what is drawn
 		const shown =
-			now !== 0 &&
-			now !== sent.pictureWas &&
-			RenderManager.imageFor(now)?.complete === true;
+			cool.Scene3DPainter.isOn() ?
+				Turn3DInteraction.recordsHold(sent.change)
+			:	now !== 0 &&
+				now !== sent.pictureWas &&
+				RenderManager.imageFor(now)?.complete === true;
 		if (shown || performance.now() - sent.since > Turn3DInteraction.keptFor) {
 			Turn3DInteraction.sent = null;
 			return null;

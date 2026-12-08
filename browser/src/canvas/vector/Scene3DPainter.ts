@@ -366,26 +366,17 @@ namespace cool {
 		}
 
 		/*
-			Draws the 3D objects of a scene a running drag changes, as they will look: the scene
-			seen as the engine will see it once the 3D transforms in turned took the place of
-			those the scene and its objects have, so its size, its fit and its depth come from
-			all it holds, and of it only what lies in the objects given. Placed from where the
-			context is now, the page in twips. Answers whether it could.
+			Draws a scene a running drag changes in 3D, as it will look, all of it in one, so what
+			changes lies in front of or behind the rest as it will: the part as withTheTransforms
+			gives it. Placed from where the context is now, the page in twips. Answers whether it
+			could.
 		*/
 		static drawTurned(
 			context: CanvasRenderingContext2D,
-			data: VectorPrimitivesData,
+			turnedData: VectorPrimitivesData,
 			sceneId: number,
-			turned: Map<number, Matrix3D>,
-			objectIds: number[],
 		): boolean {
 			if (!Scene3DPainter.isOn()) return false;
-			const turnedData = Scene3DPainter.withTheTransforms(
-				data,
-				sceneId,
-				turned,
-			);
-			if (!turnedData) return false;
 			return Scene3DPainter.drawInto(
 				context,
 				turnedData,
@@ -393,7 +384,6 @@ namespace cool {
 				context.getTransform(),
 				true,
 				Scene3DPainter.imageFor,
-				objectIds,
 			);
 		}
 

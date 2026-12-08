@@ -297,6 +297,9 @@ namespace cool {
 		perspective: boolean;
 		shadeMode: number;
 		twoSidedLighting?: boolean;
+		/// the slant of the plane a 3D shadow falls on, in radians: 0, where absent, for a plane
+		/// that faces the camera, more for a plane tipped back about the horizontal axis
+		shadowSlant?: number;
 		ambientLight: string;
 		lights: { color: string; direction: number[]; specular?: boolean }[];
 	}

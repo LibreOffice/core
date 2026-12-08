@@ -2755,9 +2755,10 @@ abstract class SelectionSection extends CanvasSectionObject {
 		Tells the drawing of the page which objects this section draws in its place. These are the
 		objects that a running move, scale, turn or shear draws as they would be, unless the drag
 		copies them, the picture while a crop preview shows it as the crop leaves it, the
-		connectors that wait for the engine's answer, and the objects that a copy the engine made
-		for a drag stands in for. The page is drawn before this section, so it is told whenever
-		the preview comes or goes rather than asked while drawing.
+		connectors that wait for the engine's answer, the objects that a copy the engine made for
+		a drag stands in for, and the scene a change in 3D draws here. The page is drawn before
+		this section, so it is told whenever the preview comes or goes rather than asked while
+		drawing.
 	*/
 	public tellWhoStandsIn(): void {
 		const running = this.runningChange();
@@ -2778,7 +2779,14 @@ abstract class SelectionSection extends CanvasSectionObject {
 		drawnHere.push(...(CloneInteraction.drawn()?.ids() ?? []));
 		// a 3D scene a drag left as lines shows as those until the engine's answer does
 		drawnHere.push(...(SelectionSection.linesWhileAnswered?.objectIds ?? []));
+		// the scene a change in 3D draws here, as the ghost of a change on the page
+		drawnHere.push(...this.drawnIn3DHere);
+		const before = RenderManager.drawnElsewhereVersion();
 		RenderManager.drawnElsewhere(drawnHere);
+		// the page is drawn before this section, so a change found while drawing is drawn in a
+		// frame of its own
+		if (RenderManager.drawnElsewhereVersion() !== before)
+			requestAnimationFrame(() => app.sectionContainer?.requestReDraw());
 	}
 
 	/// The objects drawn from their copies when the page was told last, as a key.
@@ -3008,23 +3016,48 @@ abstract class SelectionSection extends CanvasSectionObject {
 			this.interaction ?
 				this.interaction.changedIn3D()
 			:	Turn3DInteraction.changeWhileAnswered();
-		if (!changed || !cool.Scene3DPainter.isOn()) return false;
+		if (!changed || !cool.Scene3DPainter.isOn()) {
+			this.followWhatIsDrawnIn3DHere([]);
+			return false;
+		}
 
+		const turnedData = cool.Scene3DPainter.withTheTransforms(
+			changed.data,
+			changed.sceneId,
+			changed.transforms,
+		);
+		if (!turnedData) {
+			this.followWhatIsDrawnIn3DHere([]);
+			return false;
+		}
+
+		// The whole scene is drawn here in place of the page's as it will stand, with the shadows
+		// its objects throw as they stand now below it, as the engine's copies show it.
 		const context = this.context;
+		const shadows = cool.Scene3D.shadowsOf(turnedData, changed.sceneId);
 		let drawn = false;
 		Util.ensureValue(app.activeDocument);
 		app.activeDocument.activeLayout.drawInTwips(context, () => {
-			context.globalAlpha = 0.5;
-			drawn =
-				cool.Scene3DPainter.drawTurned(
-					context,
-					changed.data,
-					changed.sceneId,
-					changed.transforms,
-					changed.objectIds,
-				) || drawn;
+			if (shadows.length)
+				RenderManager.renderPrimitives(context, turnedData, shadows);
+			drawn = cool.Scene3DPainter.drawTurned(
+				context,
+				turnedData,
+				changed.sceneId,
+			);
 		});
+		this.followWhatIsDrawnIn3DHere(drawn ? [changed.sceneId] : []);
 		return drawn;
+	}
+
+	/// The scene that a change in 3D draws here as it leaves it, while the change runs and until
+	/// the engine's answer is drawn.
+	private drawnIn3DHere: number[] = [];
+
+	private followWhatIsDrawnIn3DHere(objectIds: number[]): void {
+		if (objectIds.join(',') === this.drawnIn3DHere.join(',')) return;
+		this.drawnIn3DHere = objectIds;
+		this.tellWhoStandsIn();
 	}
 
 	private drawTheInteraction(): void {

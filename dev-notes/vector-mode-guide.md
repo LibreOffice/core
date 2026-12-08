@@ -885,6 +885,15 @@ color of their own, since they are the object's defaults and not points someone 
 - What a drag of a 3D scene, or of a 3D object in one, shows depends on what the client can
   draw. With WebGL it draws the ghost itself from the 3D objects it holds, so the ghost does
   not wait for the connection, and no pictures of 3D scenes are asked from the engine at all.
+  As for a change on the page, the scene a change in 3D draws is left out of the page
+  meanwhile; the change draws the whole scene, also where it moves only some 3D objects of an
+  entered scene, so they lie in front of or behind the others as they will. It is drawn as it
+  will stand, not see-through, as the engine's copies show it, until the engine's answer is
+  drawn.
+  A turn in 3D shows the shadows of the objects as they fall with each step, also a 3D shadow
+  thrown along the light onto the slanted plane, with their offset, colour, blur and
+  transparence. The tube of a fat line throws a shadow close to the engine's, with round ends
+  at the joins.
   Without WebGL on a fast connection a move shows the scene's picture carried along, and a
   turn or scale, on the page or in 3D, shows the scene's picture until the engine's copies of
   the drag, drawn at your zoom, take its place. The slower the connection, the less time the

@@ -969,6 +969,27 @@ describe('VectorPrimitiveRenderer', function () {
 			);
 		});
 
+		it('draws the shadow given for a scene drawn here in place of the one it comes with', function () {
+			const renderer = new cool.VectorPrimitiveRenderer();
+			renderer.setScenePictures(() => []);
+			renderer.noteScene(() => true, [
+				{
+					type: 'polyPolygonColor',
+					color: '#000000',
+					path: 'M 0 0 L 9 0 L 9 9 Z',
+				},
+			] as any);
+			const recorder = new CanvasRecorder(400, 300);
+			renderer.renderPrimitive(recorder as any, scene as any);
+			nodeassert.strictEqual(
+				recorder.countOf('stroke'),
+				0,
+				"the scene's own shadow",
+			);
+			nodeassert.strictEqual(recorder.countOf('fill'), 1, 'the shadow given');
+			renderer.noteScene(null);
+		});
+
 		it('draws a picture asked for over the area of the scene', function () {
 			const renderer = new cool.VectorPrimitiveRenderer();
 			const image = new (globalThis as any).Image();

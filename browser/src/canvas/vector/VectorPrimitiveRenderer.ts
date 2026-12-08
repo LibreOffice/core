@@ -351,6 +351,9 @@ namespace cool {
 		/// drawn into and the mapping from the device of the canvas the object began on to that
 		/// context's device.
 		private _sceneDrawer: SceneDrawer | null = null;
+		/// The shadow of the 3D scene drawn next in place of the one it comes with, null for
+		/// the one it comes with.
+		private _sceneShadow: Primitive[] | null = null;
 		private _scenePictures: ScenePictureLookup | null = null;
 		/// the object drawn now, by its id, or null
 		private _objectId: number | null = null;
@@ -363,9 +366,11 @@ namespace cool {
 		/// It is worked out when a scene asks for it.
 		private _toTheTarget: (() => DOMMatrix) | null = null;
 
-		/// Takes in what draws the 3D scene of the object drawn next, or null after it.
-		noteScene(drawer: SceneDrawer | null): void {
+		/// Takes in what draws the 3D scene of the object drawn next, null after it, and where
+		/// given the shadow drawn in place of the one the scene comes with.
+		noteScene(drawer: SceneDrawer | null, shadow?: Primitive[]): void {
 			this._sceneDrawer = drawer;
+			this._sceneShadow = drawer ? (shadow ?? null) : null;
 		}
 
 		renderPrimitive(
@@ -404,7 +409,7 @@ namespace cool {
 					shadow = shadow.concat(picture.children.slice(0, -1));
 					picture = picture.children[picture.children.length - 1];
 				}
-				this._renderPrimitives(context, shadow);
+				this._renderPrimitives(context, this._sceneShadow ?? shadow);
 				if (!drawn(context)) this._renderScenePicture(context, scene, picture);
 				return;
 			}

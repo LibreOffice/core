@@ -199,6 +199,54 @@ describe(['tagdesktop'], 'A 3D turn on a vector slide', function() {
 		});
 	});
 
+	it('Escape during a turn in 3D leaves the scene as it was and shows it again.', function() {
+		var win = this.win;
+		var scene;
+		cy.wrap(null).should(function() {
+			scene = theScene(win);
+			expect(scene, 'the scene').to.not.equal(undefined);
+		});
+		cy.then(function() {
+			var place = onCanvas(win, scene.x + scene.width / 4, scene.y + scene.height / 2);
+			cy.cGet('#document-canvas').click(place.x, place.y);
+		});
+		cy.wrap(null).should(function() {
+			expect(turnHandle(win), 'the handle').to.not.equal(undefined);
+		});
+
+		// the handle is dragged across, and Escape comes before the button goes up
+		cy.then(function() {
+			var handle = turnHandle(win);
+			var from = onCanvas(win, handle.point.x, handle.point.y);
+			var drag = cy.cGet('#document-canvas').trigger('mousedown', from.x, from.y,
+				{ button: 0, buttons: 1 });
+			for (var step = 1; step <= 10; ++step) {
+				var place = onCanvas(win, handle.point.x + scene.width * step / 20, handle.point.y);
+				drag = drag.trigger('mousemove', place.x, place.y, { button: 0, buttons: 1 });
+			}
+		});
+		cy.wrap(null).should(function() {
+			expect(selection(win).interaction, 'the turn').to.not.equal(null);
+		});
+		cy.realPress('Escape');
+		cy.then(function() {
+			var handle = turnHandle(win);
+			var to = onCanvas(win, handle.point.x, handle.point.y);
+			cy.cGet('#document-canvas').trigger('mouseup', to.x, to.y, { button: 0, buttons: 0 });
+		});
+		cy.then(function() {
+			return helper.processToIdle(win);
+		});
+
+		// nothing was turned, no drag runs, and the page draws the scene again
+		cy.wrap(null).should(function() {
+			expect(selection(win).interaction, 'the turn').to.equal(null);
+			expect(isIdentity(theScene(win).scene3D.transformation), 'not turned').to.equal(true);
+			var manager = win.eval('RenderManager').ensureInstance();
+			expect(manager._drawnElsewhere.has(scene.id), 'the scene left out').to.equal(false);
+		});
+	});
+
 	it('0 takes the turn of a selected scene away again.', function() {
 		var win = this.win;
 		var scene;
