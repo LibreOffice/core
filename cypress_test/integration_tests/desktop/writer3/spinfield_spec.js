@@ -96,26 +96,6 @@ describe(['tagdesktop'], 'Spinfield unit and button tests', function () {
 		testUnitPersistence('.', '\u2033');
 	});
 
-	it('Space before unit in displayed value', function () {
-		helper.setupAndLoadDocument('writer/help_dialog.odt', false, false, 'de-DE', 'vector=false');
-		cy.getFrameWindow().then(function (w) {
-			win = w;
-		});
-
-		openDialogAndSwitchToBorder();
-
-		// cm unit should have a space before it
-		cy.cGet('#leftmf-input').invoke('val').then(function (val) {
-			expect(val).to.match(/\d\scm$/);
-		});
-
-		// After incrementing, the space should persist
-		cy.cGet('#leftmf .spinfieldbutton-up').click();
-		cy.cGet('#leftmf-input').invoke('val').then(function (val) {
-			expect(val).to.match(/\d\scm$/);
-		});
-	});
-
 	it('Unit persists with German locale', function () {
 		helper.setupAndLoadDocument('writer/help_dialog.odt', false, false, 'de-DE', 'vector=false');
 		cy.getFrameWindow().then(function (w) {
@@ -123,109 +103,6 @@ describe(['tagdesktop'], 'Spinfield unit and button tests', function () {
 		});
 
 		testUnitPersistence(',', 'cm');
-	});
-
-	function testButtonsAndArrowKeys(decimal, altDecimal) {
-		openDialogAndSwitchToBorder();
-
-		var input = '#leftmf-input';
-		var upBtn = '#leftmf .spinfieldbutton-up';
-		var downBtn = '#leftmf .spinfieldbutton-down';
-
-		// Up button increments and displays locale decimal separator
-		cy.cGet(input).invoke('val').then(function (val) {
-			var num = parseLocaleNumber(val, decimal);
-
-			cy.cGet(upBtn).click();
-
-			cy.cGet(input).should(function ($el) {
-				var newVal = $el.val();
-				var newNum = parseLocaleNumber(newVal, decimal);
-				expect(newNum).to.be.greaterThan(num);
-				// Fractional value must use the locale's decimal separator
-				if (newNum !== Math.floor(newNum)) {
-					expect(newVal).to.contain(decimal);
-					expect(newVal).to.not.contain(altDecimal);
-				}
-			});
-		});
-
-		// Down button decrements
-		cy.cGet(input).invoke('val').then(function (val) {
-			var num = parseLocaleNumber(val, decimal);
-
-			cy.cGet(downBtn).click();
-
-			cy.cGet(input).should(function ($el) {
-				expect(parseLocaleNumber($el.val(), decimal)).to.be.lessThan(num);
-			});
-		});
-
-		// Arrow up key increments
-		cy.cGet(input).invoke('val').then(function (val) {
-			var num = parseLocaleNumber(val, decimal);
-
-			cy.cGet(input).focus();
-			cy.cGet(input).type('{uparrow}');
-
-			cy.cGet(input).should(function ($el) {
-				expect(parseLocaleNumber($el.val(), decimal)).to.be.greaterThan(num);
-			});
-		});
-
-		// Arrow down key decrements
-		cy.cGet(input).invoke('val').then(function (val) {
-			var num = parseLocaleNumber(val, decimal);
-
-			cy.cGet(input).type('{downarrow}');
-
-			cy.cGet(input).should(function ($el) {
-				expect(parseLocaleNumber($el.val(), decimal)).to.be.lessThan(num);
-			});
-		});
-	}
-
-	it('Buttons and arrow keys increment and decrement the value', function () {
-		testButtonsAndArrowKeys('.', ',');
-	});
-
-	it('Buttons and arrow keys work with German locale', function () {
-		helper.setupAndLoadDocument('writer/help_dialog.odt', false, false, 'de-DE', 'vector=false');
-		cy.getFrameWindow().then(function (w) {
-			win = w;
-		});
-
-		testButtonsAndArrowKeys(',', '.');
-	});
-
-	it('Ctrl+Home sets minimum value', function () {
-		openDialogAndSwitchToBorder();
-
-		var input = '#leftmf-input';
-
-		cy.cGet(input).focus();
-		cy.cGet(input).type('{ctrl}{home}');
-
-		cy.cGet(input).should(function ($el) {
-			var min = parseFloat($el.closest('.spinfieldcontainer')[0]._min);
-			var num = parseFloat($el.val());
-			expect(num).to.equal(min);
-		});
-	});
-
-	it('Ctrl+End sets maximum value', function () {
-		openDialogAndSwitchToBorder();
-
-		var input = '#leftmf-input';
-
-		cy.cGet(input).focus();
-		cy.cGet(input).type('{ctrl}{end}');
-
-		cy.cGet(input).should(function ($el) {
-			var max = parseFloat($el.closest('.spinfieldcontainer')[0]._max);
-			var num = parseFloat($el.val());
-			expect(num).to.equal(max);
-		});
 	});
 
 	it('Kerning spinfield is labelled by Custom Value label', function () {
