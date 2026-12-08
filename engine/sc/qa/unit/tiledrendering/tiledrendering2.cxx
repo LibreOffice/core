@@ -1088,6 +1088,32 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testPasteURLOverHyperlinkAddressRepla
         lcl_getCellTextWithLinks(*pDoc, aA1));
 }
 
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testPasteCopiedTextOverSelectionInCell)
+{
+    // Text copied from the cell being edited and pasted over a selection in that cell replaces the
+    // selection.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScTabViewShell* pView = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
+    CPPUNIT_ASSERT(pView);
+    ScDocument* pDoc = pModelObj->GetDocument();
+
+    const ScAddress aA1(0, 0, 0);
+    pView->SetCursor(aA1.Col(), aA1.Row());
+    ScModule::get()->SetInputMode(SC_INPUT_TABLE);
+    ScViewData& rViewData = pView->GetViewData();
+    EditView* pEditView = rViewData.GetEditView(rViewData.GetEditActivePart());
+    CPPUNIT_ASSERT(pEditView);
+    pEditView->InsertText(u"Hello world"_ustr);
+
+    pEditView->SetSelection(ESelection(0, 6, 0, 11));
+    pEditView->Copy();
+    pEditView->SetSelection(ESelection(0, 0, 0, 5));
+    dispatchCommand(mxComponent, u".uno:Paste"_ustr, {});
+    ScModule::get()->InputEnterHandler();
+
+    CPPUNIT_ASSERT_EQUAL(u"world world"_ustr, pDoc->GetString(aA1));
+}
+
 // The automatic font color of a shape being edited has to be resolved against the fill of
 // that shape, not against the page background
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testShapeTextEditAutoColorOnDarkPage)

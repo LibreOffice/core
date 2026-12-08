@@ -126,6 +126,9 @@ EditPaM ImpEditEngine::Read(SvStream& rInput, const OUString& rBaseURL, EETextFo
         OSL_FAIL( "Read: Unknown Format" );
     }
 
+    // The import joins and removes paragraphs, and the selection of a view can be in one of them.
+    // Move each such selection to a paragraph that still exists before the layout draws it.
+    UpdateSelections();
     FormatFullDoc();        // perhaps a simple format is enough?
     SetUpdateLayout( _bUpdate );
 
