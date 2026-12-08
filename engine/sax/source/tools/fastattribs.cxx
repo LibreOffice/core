@@ -20,6 +20,7 @@
 #include <algorithm>
 
 #include <com/sun/star/xml/sax/SAXException.hpp>
+#include <o3tl/safeint.hxx>
 #include <sax/fastattribs.hxx>
 #include <utility>
 
@@ -98,13 +99,14 @@ void FastAttributeList::add( sal_Int32 nToken, std::string_view value )
 {
     assert(nToken != -1);
     assert(nToken != 0);
-    assert(value.length() < SAL_MAX_INT32); // protect against absurd values
-    maAttributeTokens.push_back( nToken );
-    sal_Int32 nWritePosition = maAttributeValues.back();
-    maAttributeValues.push_back( maAttributeValues.back() + value.length() + 1 );
-    if (maAttributeValues.back() > mnChunkLength)
+    const sal_Int32 nWritePosition = maAttributeValues.back();
+    if (value.length() >= o3tl::make_unsigned(SAL_MAX_INT32 - nWritePosition))
+        throw std::bad_alloc();
+    const sal_Int32 nEnd = nWritePosition + static_cast<sal_Int32>(value.length()) + 1;
+    if (nEnd > mnChunkLength)
     {
-        const sal_Int32 newLen = std::max(mnChunkLength * 2, maAttributeValues.back());
+        const sal_Int32 newLen
+            = mnChunkLength > SAL_MAX_INT32 / 2 ? SAL_MAX_INT32 : std::max(mnChunkLength * 2, nEnd);
         auto p = static_cast<char*>(realloc(mpChunk, newLen));
         if (!p)
             throw std::bad_alloc();
@@ -113,6 +115,8 @@ void FastAttributeList::add( sal_Int32 nToken, std::string_view value )
         mpChunk = p;
 
     }
+    maAttributeTokens.push_back( nToken );
+    maAttributeValues.push_back( nEnd );
     memcpy(mpChunk + nWritePosition, value.data(), value.length());
     mpChunk[nWritePosition + value.length()] = '\0';
 }
