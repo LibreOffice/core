@@ -3576,6 +3576,23 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testScenePictureComesAtTheSizeAskedFor
     CPPUNIT_ASSERT_DOUBLES_EQUAL(0.5, oPart->getDouble("/place/0").value_or(0), 0.01);
     CPPUNIT_ASSERT_DOUBLES_EQUAL(1.0, oPart->getDouble("/place/2").value_or(0), 0.01);
 
+    // a picture that may take no time comes reduced, and is drawn again sharp when asked for
+    // at the full quality
+    const OString aQuickCommand(".uno:VectorRenderingGraphics?picture=" + OString::number(nKey)
+                                + "&width=800&height=500");
+    const auto aHeaderOf = [](const std::string& rAnswer)
+    { return tools::JsonPath::parse(std::string_view(rAnswer).substr(0, rAnswer.find('\n'))); };
+    const OString aQuickestCommand(aQuickCommand + "&quality=0");
+    const std::optional<tools::JsonPath> oQuick
+        = aHeaderOf(pDocument->getVectorResource(std::string_view(aQuickestCommand)));
+    CPPUNIT_ASSERT(oQuick.has_value());
+    CPPUNIT_ASSERT(oQuick->getBool("/reduced").value_or(false));
+    const std::optional<tools::JsonPath> oSharp
+        = aHeaderOf(pDocument->getVectorResource(std::string_view(aQuickCommand)));
+    CPPUNIT_ASSERT(oSharp.has_value());
+    CPPUNIT_ASSERT(!oSharp->getBool("/reduced").value_or(false));
+    CPPUNIT_ASSERT(oSharp->getInt("/ms").value_or(0) > 0);
+
     // a key no scene was written with gets no picture
     const std::string aUnknown = pDocument->getVectorResource(
         ".uno:VectorRenderingGraphics?picture=999999&width=600&height=400");

@@ -134,17 +134,21 @@ public:
     /// the image covers as left, top, right and bottom in that unit square, the size of the
     /// image and its MIME type as "mime", a newline, then the bytes of a PNG image. A scene that
     /// is not held is answered with the JSON alone, which has an "error" reason instead.
+    /// fQuality is as for scenePicture; a picture drawn below the full quality to stay within its
+    /// time has "reduced" set, and is not kept for the next request.
     std::string scenePictureAnswer(sal_Int64 nKey, sal_Int32 nWidth, sal_Int32 nHeight,
-                                   const basegfx::B2DRange& rPart) const;
+                                   const basegfx::B2DRange& rPart, double fQuality = 1.0) const;
 
     /// A picture of rPart of rScene, about nWidth by nHeight pixels, as a bitmap primitive placed
     /// where it lies. rPart is given in the unit square over the area the scene's own picture
     /// covers. Nothing where none can be drawn. fQuality is between 0 and 1: 1 is the full
     /// quality, below 1 the picture may take fQuality times sceneQualityTime milliseconds, and is
     /// drawn without antialiasing and smaller where that is needed to stay within that time.
+    /// *pReduced, where given, tells whether it was.
     static primitive2d::Primitive2DReference
     scenePicture(const primitive2d::ScenePrimitive2D& rScene, sal_Int32 nWidth, sal_Int32 nHeight,
-                 const basegfx::B2DRange& rPart, double fQuality = 1.0);
+                 const basegfx::B2DRange& rPart, double fQuality = 1.0,
+                 bool* pReduced = nullptr);
 
     /// the milliseconds of which a quality below 1 gives its part to a picture
     static constexpr double sceneQualityTime = 150.0;

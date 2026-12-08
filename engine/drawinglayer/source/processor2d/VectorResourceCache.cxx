@@ -247,7 +247,7 @@ constexpr int nMostQualitySteps(4);
 primitive2d::Primitive2DReference
 VectorResourceCache::scenePicture(const primitive2d::ScenePrimitive2D& rScene, sal_Int32 nWidth,
                                   sal_Int32 nHeight, const basegfx::B2DRange& rPart,
-                                  double fQuality)
+                                  double fQuality, bool* pReduced)
 {
     // the area the scene's own picture covers, and the part of it asked for
     basegfx::B2DRange aRange(0.0, 0.0, 1.0, 1.0);
@@ -263,6 +263,7 @@ VectorResourceCache::scenePicture(const primitive2d::ScenePrimitive2D& rScene, s
     // smaller only while that spares time, never for the fixed part, which no size changes.
     // Before the first picture there is nothing to guess from, so we only go without antialiasing
     bool bAntiAliased(true);
+    bool bSmaller(false);
     if (fQuality < 1.0)
     {
         const SceneTimeGuess& rGuess(sceneTimeGuess());
@@ -276,6 +277,7 @@ VectorResourceCache::scenePicture(const primitive2d::ScenePrimitive2D& rScene, s
                            && rGuess.milliseconds(fPixels * fShrink * fShrink) > fLimit;
              ++nStep)
             fShrink /= std::numbers::sqrt2;
+        bSmaller = fShrink < 1.0;
         nWidth = std::max<sal_Int32>(1, std::lround(nWidth * fShrink));
         nHeight = std::max<sal_Int32>(1, std::lround(nHeight * fShrink));
     }
@@ -312,12 +314,15 @@ VectorResourceCache::scenePicture(const primitive2d::ScenePrimitive2D& rScene, s
     const primitive2d::BitmapPrimitive2D* pBitmap = lastBitmapIn(aParts);
     if (!pBitmap)
         return {};
+    if (pReduced)
+        *pReduced = !bAntiAliased || bSmaller;
     return new primitive2d::BitmapPrimitive2D(pBitmap->getBitmap(), pBitmap->getTransform());
 }
 
 std::string VectorResourceCache::scenePictureAnswer(sal_Int64 nKey, sal_Int32 nWidth,
                                                     sal_Int32 nHeight,
-                                                    const basegfx::B2DRange& rPart) const
+                                                    const basegfx::B2DRange& rPart,
+                                                    double fQuality) const
 {
     auto aIterator = maScenes.find(nKey);
     if (aIterator == maScenes.end() || nWidth <= 0 || nHeight <= 0)
@@ -358,6 +363,9 @@ std::string VectorResourceCache::scenePictureAnswer(sal_Int64 nKey, sal_Int32 nW
     const bool bWhole(rPart.equal(basegfx::B2DRange(0.0, 0.0, 1.0, 1.0)));
     Bitmap aBitmap;
     bool bDrawn(false);
+    // a picture below the full quality stands in until the sharp one is asked for, so it is kept
+    // neither for the next request nor as the whole picture
+    bool bReduced(false);
     // where the picture lies, in parts of the area the scene's own picture covers
     basegfx::B2DRange aPlace(0.0, 0.0, 1.0, 1.0);
     if (bWhole && rKeptScene.maWhole.GetSizePixel().Width() >= nWidth
@@ -373,7 +381,7 @@ std::string VectorResourceCache::scenePictureAnswer(sal_Int64 nKey, sal_Int32 nW
     else
     {
         const primitive2d::Primitive2DReference xPicture(
-            scenePicture(rKept, nWidth, nHeight, rPart));
+            scenePicture(rKept, nWidth, nHeight, rPart, fQuality, &bReduced));
         if (const auto* pBitmap
             = static_cast<const primitive2d::BitmapPrimitive2D*>(xPicture.get()))
         {
@@ -385,7 +393,7 @@ std::string VectorResourceCache::scenePictureAnswer(sal_Int64 nKey, sal_Int32 nW
             aPlace.transform(basegfx::utils::createScaleTranslateB2DHomMatrix(
                 1.0 / aRange.getWidth(), 1.0 / aRange.getHeight(),
                 -aRange.getMinX() / aRange.getWidth(), -aRange.getMinY() / aRange.getHeight()));
-            if (bWhole)
+            if (bWhole && !bReduced)
                 keepWholePicture(aIterator->second, aBitmap, aPlace);
         }
     }
@@ -425,12 +433,15 @@ std::string VectorResourceCache::scenePictureAnswer(sal_Int64 nKey, sal_Int32 nW
         aWriter.put("height", sal_Int64(aPixels.Height()));
         aWriter.put("mime", "image/png");
         aWriter.put("ms", nTook);
+        if (bReduced)
+            aWriter.put("reduced", true);
         std::string aAnswer = aWriter.finishAndGetAsStdString();
         aAnswer += '\n';
         aAnswer.append(static_cast<const char*>(aStream.GetData()), aStream.Tell());
         return aAnswer;
     };
-    keepScenePicture(aName, aAnswerWith(0));
+    if (!bReduced)
+        keepScenePicture(aName, aAnswerWith(0));
     return aAnswerWith(nMilliseconds);
 }
 

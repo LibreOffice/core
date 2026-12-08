@@ -21,6 +21,7 @@
 #include <sfx2/viewsh.hxx>
 #include <tools/json_writer.hxx>
 
+#include <algorithm>
 #include <set>
 
 namespace svx::vector
@@ -180,9 +181,10 @@ std::string answerResourceCommand(std::string_view rCommand,
         // the part of the scene, the whole one where none is named
         const basegfx::B2DRange aPart(aNumber(u"left"_ustr, 0.0), aNumber(u"top"_ustr, 0.0),
                                       aNumber(u"right"_ustr, 1.0), aNumber(u"bottom"_ustr, 1.0));
-        return rResources.scenePictureAnswer(aPicture->second.toInt64(),
-                                             sal_Int32(aNumber(u"width"_ustr, 0.0)),
-                                             sal_Int32(aNumber(u"height"_ustr, 0.0)), aPart);
+        return rResources.scenePictureAnswer(
+            aPicture->second.toInt64(), sal_Int32(aNumber(u"width"_ustr, 0.0)),
+            sal_Int32(aNumber(u"height"_ustr, 0.0)), aPart,
+            std::clamp(aNumber(u"quality"_ustr, 1.0), 0.0, 1.0));
     }
     auto it = aRequest.maParameters.find(bGraphic ? u"checksum"_ustr : u"id"_ustr);
     if (it == aRequest.maParameters.end())
