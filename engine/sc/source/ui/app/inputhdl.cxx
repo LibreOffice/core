@@ -1804,12 +1804,23 @@ bool ScInputHandler::GetFuncName( OUString& aStart, OUString& aResult )
 }
 
 namespace {
-    /// Rid ourselves of unwanted " quoted json characters.
+    /// The text as the content of a JSON string, with a double quote shown as a single quote and
+    /// a control character as a space.
     OString escapeJSON(const OUString &aStr)
     {
-        OUString aEscaped = aStr;
-        aEscaped = aEscaped.replaceAll("\n", " ");
-        aEscaped = aEscaped.replaceAll("\"", "'");
+        OUStringBuffer aEscaped(aStr.getLength());
+        for (sal_Int32 i = 0; i < aStr.getLength(); ++i)
+        {
+            const sal_Unicode c = aStr[i];
+            if (c == '"')
+                aEscaped.append('\'');
+            else if (c == '\\')
+                aEscaped.append("\\\\");
+            else if (c < 0x20)
+                aEscaped.append(' ');
+            else
+                aEscaped.append(c);
+        }
         return OUStringToOString(aEscaped, RTL_TEXTENCODING_UTF8);
     }
 }
