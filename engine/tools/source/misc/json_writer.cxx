@@ -245,8 +245,8 @@ void JsonWriter::put(std::string_view pPropName, const OUString& rPropVal)
 
 void JsonWriter::put(std::string_view pPropName, std::string_view rPropVal)
 {
-    // escaping can double the length, plus quotes
-    auto nWorstCasePropValLength = rPropVal.size() * 2 + 2;
+    // a control character is escaped as \u00XX, six times its length, plus quotes
+    auto nWorstCasePropValLength = rPropVal.size() * 6 + 2;
     ensureSpaceAndWriteNameColon(pPropName, nWorstCasePropValLength);
 
     *mPos = '"';
