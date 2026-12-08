@@ -4150,13 +4150,16 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 			if (changeZoom)
 				considerCommentWidthInOffset();
 		} else if (this.isImpress()) {
-			// On mobile a resize, such as the on-screen keyboard opening, keeps the
-			// zoom if the user changed it since the last fit.
+			// On mobile a resize refits the slide only when the width changed and the zoom
+			// is still the one from the last fit. The on-screen keyboard changes only the
+			// height, so opening it keeps the zoom.
 			const onMobile = !window.mode.desktopView();
-			const zoomStillFitted = this._impressFitZoom === undefined
-				|| this._map._zoom === this._impressFitZoom;
-			if (onMobile && !recalcFirstFit && !zoomStillFitted)
-				return;
+			if (onMobile && !recalcFirstFit && this._impressFitZoom !== undefined) {
+				const zoomChanged = this._map._zoom !== this._impressFitZoom;
+				const widthChanged = newSize.x !== this._impressFitFrameWidth;
+				if (zoomChanged || !widthChanged)
+					return;
+			}
 			recalcFirstFit = true;
 		}
 
@@ -4187,8 +4190,10 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 
 		app.activeDocument.activeLayout.applyZoom(zoom);
 
-		if (this.isImpress())
+		if (this.isImpress()) {
 			this._impressFitZoom = this._map._zoom;
+			this._impressFitFrameWidth = newSize.x;
+		}
 	},
 
 	// Cells can change position during changes of zoom level in calc
@@ -4750,6 +4755,7 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 		this._includedCommentsInFirstFit = false;
 
 		this._impressFitZoom = undefined;
+		this._impressFitFrameWidth = undefined;
 
 		this._referencesAll = [];
 
