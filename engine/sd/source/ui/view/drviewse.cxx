@@ -757,7 +757,8 @@ void DrawViewShell::FuPermanent(SfxRequest& rReq)
                 if (pViewShell)
                 {
                     svl::crypto::CertificateOrName aCertificateOrName;
-                    if (!aSignatureCert.isEmpty() && !aSignatureKey.isEmpty())
+                    const bool bHasCertificate = !aSignatureCert.isEmpty() && !aSignatureKey.isEmpty();
+                    if (bHasCertificate && !GetDocSh()->IsSigningRefused())
                     {
                         aCertificateOrName.m_xCertificate = KitHelper::getSigningCertificate(aSignatureCert, aSignatureKey);
                     }
