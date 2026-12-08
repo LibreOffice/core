@@ -2192,6 +2192,39 @@ CPPUNIT_TEST_FIXTURE(PdfExportTest, testOpticalSizing)
     CPPUNIT_ASSERT_EQUAL(aExpected, aFontNames);
 }
 
+CPPUNIT_TEST_FIXTURE(PdfExportTest, testTdf174808_noDuplicateFontSubsets)
+{
+    // The document uses regular and bold Arial at different point sizes with optical sizing enabled.
+    loadFromFile(u"tdf174808.odt");
+    save(TestFilter::PDF_WRITER);
+
+    vcl::filter::PDFDocument aDocument;
+    SvFileStream aStream(maTempFile.GetURL(), StreamMode::READ);
+    CPPUNIT_ASSERT(aDocument.Read(aStream));
+
+    std::set<OString> aFontNames;
+    for (const auto& aElement : aDocument.GetElements())
+    {
+        auto pObject = dynamic_cast<vcl::filter::PDFObjectElement*>(aElement.get());
+        if (!pObject)
+            continue;
+        auto pType = dynamic_cast<vcl::filter::PDFNameElement*>(pObject->Lookup("Type"_ostr));
+        if (pType && pType->GetValue() == "Font")
+        {
+            auto pName
+                = dynamic_cast<vcl::filter::PDFNameElement*>(pObject->Lookup("BaseFont"_ostr));
+            CPPUNIT_ASSERT(pName);
+            // Keep the subset prefix so duplicate subsets of the same font are counted.
+            aFontNames.insert(pName->GetValue());
+        }
+    }
+
+    // Without the fix in place, this test would have failed with
+    // - Expected: 2
+    // - Actual  : 5
+    CPPUNIT_ASSERT_EQUAL(size_t(2), aFontNames.size());
+}
+
 CPPUNIT_TEST_FIXTURE(PdfExportTest, testTdf157679)
 {
     // Import the bugdoc and export as PDF.
