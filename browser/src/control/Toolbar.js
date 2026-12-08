@@ -324,6 +324,19 @@ window.L.Map.include({
 	},
 
 	sendUnoCommand: function (command, json, force) {
+		const signingCommands = [
+			'.uno:Signature',
+			'.uno:MacroSignature',
+			'.uno:SignSignatureLine',
+		];
+		const isSigning = signingCommands.includes(command.split('?')[0]);
+		// The engine refuses to sign a remote document with the user's certificates.
+		if (isSigning && window.collab.isLocalEdit()) {
+			const message = _('Document signing is disabled for remote documents.');
+			this.uiManager.showSnackbar(message, _('OK'), () => {});
+			return;
+		}
+
 		// in a view that draws from objects the grid is a setting of the user, not of the engine
 		if (PageGridSettings.toggle(command))
 			return;
