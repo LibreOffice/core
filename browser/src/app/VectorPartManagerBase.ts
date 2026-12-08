@@ -553,6 +553,11 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		return undefined;
 	}
 
+	/// Whether the part has 3D scenes.
+	protected _holdsScenes(data: cool.VectorPrimitivesData): boolean {
+		return this._scenesOf([data]).length > 0;
+	}
+
 	/// The 3D scenes in the parts, each once.
 	private _scenesOf(
 		parts: Iterable<cool.VectorPrimitivesData>,

@@ -2185,6 +2185,76 @@ describe('ImpressVectorManager', function () {
 			nodeassert.strictEqual(drawn.length, 2);
 		});
 
+		// A 3D scene whose picture the engine keeps under the key 7.
+		const scene: any = {
+			type: cool.ScenePrimitive.type,
+			picture: 7,
+			pictureArea: [100, 0, 0, 100, 0, 0],
+			children: [],
+		};
+
+		// Lets the timers planned so far run.
+		const timersRun = () => new Promise((done) => setTimeout(done, 0));
+
+		// Switches the drawing of 3D scenes by WebGL on or off, with the requests it sends
+		// caught and timers run, then puts the state from before back.
+		const switchScenes = async (on: boolean): Promise<void> => {
+			const recorder = new SocketRecorder();
+			try {
+				cool.Scene3DPainter.setOn(on);
+				await timersRun();
+			} finally {
+				recorder.restore();
+			}
+		};
+
+		it('draws the previews of slides with 3D scenes again when WebGL comes on', async function () {
+			const manager = new ImpressVectorManager();
+			manager.requestThumbnail(0, 7, cool.VectorMode.Slides, 100, 100);
+			manager.requestThumbnail(1, 8, cool.VectorMode.Slides, 100, 100);
+			manager.handleVectorPrimitivesResponse(
+				page(7, cool.VectorMode.Slides, [{ id: 1, primitives: [scene] }]),
+			);
+			manager.handleVectorPrimitivesResponse(
+				page(8, cool.VectorMode.Slides, [{ id: 1, primitives: [] }]),
+			);
+			drawn.length = 0;
+
+			try {
+				await switchScenes(true);
+				// the slide without a scene looks the same either way
+				nodeassert.deepStrictEqual(
+					drawn.map((event: any) => event.part),
+					['S7'],
+				);
+			} finally {
+				await switchScenes(false);
+			}
+		});
+
+		it('keeps the previews of slides with 3D scenes when WebGL stops until the slide comes again', async function () {
+			const manager = new ImpressVectorManager();
+			manager.requestThumbnail(0, 7, cool.VectorMode.Slides, 100, 100);
+			const sceneSlide = () =>
+				page(7, cool.VectorMode.Slides, [{ id: 1, primitives: [scene] }]);
+			manager.handleVectorPrimitivesResponse(sceneSlide());
+			await switchScenes(true);
+			await switchScenes(false);
+			drawn.length = 0;
+
+			// the slide drawn now from what is held would miss its scene
+			manager.requestThumbnail(0, 7, cool.VectorMode.Slides, 100, 100);
+			nodeassert.strictEqual(drawn.length, 0);
+
+			const again = sceneSlide();
+			again.version = 2;
+			manager.handleVectorPrimitivesResponse(again);
+			nodeassert.deepStrictEqual(
+				drawn.map((event: any) => event.part),
+				['S7'],
+			);
+		});
+
 		// A preview of a page that may be behind the document is drawn from the
 		// cache at once, and asks what changed since the version held.
 		it('draws a stale preview from the cache and asks what changed', function () {

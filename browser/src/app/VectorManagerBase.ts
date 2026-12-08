@@ -93,19 +93,34 @@ abstract class VectorManagerBase extends RenderManagerBase {
 
 	/*
 		Where WebGL is to draw the 3D scenes, the pictures of them go, as nothing draws them
-		any more. Where it stops, the scenes near the part shown keep its last drawing as their
-		picture, and the parts held are asked for again, as they came without the small first
-		pictures of their scenes.
+		any more, and the previews showing scenes are drawn again with WebGL. Where it stops,
+		the scenes near the part shown keep its last drawing as their picture, and the parts
+		held are asked for again, as they came without the small first pictures of their
+		scenes; the previews of parts with scenes stay as they are until their part comes.
 	*/
 	private _beforeScenesSwitch(on: boolean): void {
 		if (on) {
 			this._scenePictures.drop();
 			this._renderer.forgetLatestScenePictures();
+			// drawn once the switch is done, so WebGL draws their scenes
+			setTimeout(() => this._redrawScenePreviews(), 0);
 			return;
 		}
 		if (cool.Scene3DPainter.isOn()) this._keepLastDrawings();
+		this._keepScenePreviewsUntilPartsCome();
 		// asked once the switch is done, so the requests no longer say WebGL draws the scenes
 		setTimeout(() => this._askHeldPartsAgain(), 0);
+	}
+
+	/// Draw again the previews of the parts held that have 3D scenes.
+	protected _redrawScenePreviews(): void {
+		// a manager without previews draws none
+	}
+
+	/// The previews of the parts held that have 3D scenes stay as they are until the part comes
+	/// whole again.
+	protected _keepScenePreviewsUntilPartsCome(): void {
+		// a manager without previews keeps none
 	}
 
 	/// Keep the drawings WebGL makes now of the 3D scenes near the part shown as their pictures.

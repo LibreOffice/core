@@ -222,6 +222,11 @@ class ImpressVectorManager extends VectorPartManagerBase {
 	private _renderedPreviews: Map<cool.PreviewId, cool.RenderedPreview> =
 		new Map();
 
+	// The parts with 3D scenes asked for again after WebGL stopped drawing the scenes, until they
+	// come whole. They came without pictures of their scenes, so their previews keep the images
+	// they have.
+	private _scenePartsAskedAgain: Set<cool.VectorPartGuid> = new Set();
+
 	// Ids of the layers this view does not show. Objects on them are
 	// kept in the cache and skipped when drawing.
 	private _hiddenLayers: Set<number> = new Set();
@@ -1010,6 +1015,11 @@ class ImpressVectorManager extends VectorPartManagerBase {
 		data: cool.VectorPrimitivesData,
 	): void {
 		if (data.slideWidth <= 0 || data.slideHeight <= 0) return;
+		if (
+			this._scenePartsAskedAgain.has(data.partId) &&
+			this._renderedPreviews.has(id)
+		)
+			return;
 
 		this._renderedPreviews.set(id, {
 			partId: data.partId,
@@ -1074,10 +1084,26 @@ class ImpressVectorManager extends VectorPartManagerBase {
 		super.refreshTheme();
 	}
 
+	/// Draw again the previews already shown of the parts with 3D scenes.
+	protected override _redrawScenePreviews(): void {
+		this._scenePartsAskedAgain.clear();
+		for (const [id, info] of this._renderedPreviews) {
+			const data = this._cache.get(info.partId);
+			if (data && this._holdsScenes(data))
+				this._renderAndFire(id, info.maxWidth, info.maxHeight, data);
+		}
+	}
+
+	protected override _keepScenePreviewsUntilPartsCome(): void {
+		for (const [partId, data] of this._cache)
+			if (this._holdsScenes(data)) this._scenePartsAskedAgain.add(partId);
+	}
+
 	/// Drop all cached data for all parts, and the previews drawn from them.
 	override discardAllCache(): void {
 		this._pendingPreviews.clear();
 		this._renderedPreviews.clear();
+		this._scenePartsAskedAgain.clear();
 		super.discardAllCache();
 	}
 
@@ -1101,6 +1127,7 @@ class ImpressVectorManager extends VectorPartManagerBase {
 	): void {
 		const partId = data.partId;
 		if (whole) {
+			this._scenePartsAskedAgain.delete(partId);
 			const drained = this._drainDrawable(partId);
 			if (this._isDrawable(data)) this._redrawRenderedPreviews(partId, drained);
 		} else this._redrawRenderedPreviews(partId);
