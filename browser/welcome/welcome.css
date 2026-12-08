@@ -165,6 +165,10 @@ body {
 	background: url('slide1.png') no-repeat center / contain;
 }
 
+[data-theme='dark'] #slide-1 fig {
+	background-image: url('slide1-dark.png');
+}
+
 #slide-2 fig {
 	background: url('slide2.png') no-repeat center / contain;
 }
