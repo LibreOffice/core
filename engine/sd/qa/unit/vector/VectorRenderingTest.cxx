@@ -3705,6 +3705,30 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testScenePaintsTheChangesOfItsObjects)
     CPPUNIT_ASSERT(aPaintOf() != aMovedCube);
 }
 
+CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testSceneShadowKeepsItsBlur)
+{
+    // the shadow a 3D object casts in its scene is blurred as the shadow of a 2D shape is
+    loadFromURL(m_directories.getURLFromSrc(u"/sd/qa/unit/data/vector-3d-scene.fodp"));
+    E3dScene* pScene = DynCastE3dScene(page(1)->GetObj(0));
+    CPPUNIT_ASSERT(pScene);
+    SdrObject* pSphere = pScene->GetObj(0);
+    CPPUNIT_ASSERT(pSphere);
+    pSphere->SetMergedItem(makeSdrShadowItem(true));
+    pSphere->SetMergedItem(makeSdrShadowXDistItem(300));
+    pSphere->SetMergedItem(makeSdrShadowYDistItem(300));
+    pSphere->SetMergedItem(SdrMetricItem(SDRATTR_SHADOWBLUR, 200));
+
+    const tools::JsonPath aJson = getVectorPrimitives(u"testSceneShadowKeepsItsBlur");
+    std::optional<tools::JsonPath> oShadow;
+    const size_t nCount = aJson.getSize("/objects").value_or(0);
+    for (size_t nIndex = 0; nIndex < nCount && !oShadow; ++nIndex)
+        oShadow = findNodeOfType(
+            *aJson.at(rtl::Concat2View("/objects/" + OString::number(sal_Int32(nIndex)))),
+            "shadow"_ostr);
+    CPPUNIT_ASSERT(oShadow);
+    CPPUNIT_ASSERT_GREATER(0.0, oShadow->getDouble("blur").value_or(0.0));
+}
+
 CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testUnchangedSceneComesByItsKeyInADelta)
 {
     // a delta brings a 3D scene the client has pictures of by its key alone

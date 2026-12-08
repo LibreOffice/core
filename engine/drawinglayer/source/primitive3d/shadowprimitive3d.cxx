@@ -28,12 +28,14 @@ namespace drawinglayer::primitive3d
             basegfx::B2DHomMatrix aShadowTransform,
             const basegfx::BColor& rShadowColor,
             double fShadowTransparence,
+            double fShadowBlur,
             bool bShadow3D,
             const Primitive3DContainer& rChildren)
         :   GroupPrimitive3D(rChildren),
             maShadowTransform(std::move(aShadowTransform)),
             maShadowColor(rShadowColor),
             mfShadowTransparence(fShadowTransparence),
+            mfShadowBlur(fShadowBlur),
             mbShadow3D(bShadow3D)
         {
         }
@@ -47,6 +49,7 @@ namespace drawinglayer::primitive3d
                 return (getShadowTransform() == rCompare.getShadowTransform()
                     && getShadowColor() == rCompare.getShadowColor()
                     && getShadowTransparence() == rCompare.getShadowTransparence()
+                    && getShadowBlur() == rCompare.getShadowBlur()
                     && getShadow3D() == rCompare.getShadow3D());
             }
 

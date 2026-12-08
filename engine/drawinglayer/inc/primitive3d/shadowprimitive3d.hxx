@@ -42,6 +42,8 @@ namespace drawinglayer::primitive3d
             basegfx::B2DHomMatrix                   maShadowTransform;
             basegfx::BColor                         maShadowColor;
             double                                  mfShadowTransparence;
+            // the blur of the shadow, as for ShadowPrimitive2D; 0 for a sharp one
+            double                                  mfShadowBlur;
 
             bool                                    mbShadow3D : 1;
 
@@ -51,6 +53,7 @@ namespace drawinglayer::primitive3d
                 basegfx::B2DHomMatrix aShadowTransform,
                 const basegfx::BColor& rShadowColor,
                 double fShadowTransparence,
+                double fShadowBlur,
                 bool bShadow3D,
                 const Primitive3DContainer& rChildren);
 
@@ -58,6 +61,7 @@ namespace drawinglayer::primitive3d
             const basegfx::B2DHomMatrix& getShadowTransform() const { return maShadowTransform; }
             const basegfx::BColor& getShadowColor() const { return maShadowColor; }
             double getShadowTransparence() const { return mfShadowTransparence; }
+            double getShadowBlur() const { return mfShadowBlur; }
             bool getShadow3D() const { return mbShadow3D; }
 
             /// compare operator

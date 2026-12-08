@@ -77,7 +77,7 @@ namespace drawinglayer::processor3d
                     rtl::Reference<primitive2d::BasePrimitive2D> pNew = new primitive2d::ShadowPrimitive2D(
                         rPrimitive.getShadowTransform(),
                         rPrimitive.getShadowColor(),
-                        0,  // shadow3d doesn't have rPrimitive.getShadowBlur() yet.
+                        rPrimitive.getShadowBlur(),
                         std::move(aNewSubList));
 
                     if(rPrimitive.getShadowTransparence() > 0.0)
