@@ -187,8 +187,6 @@ OComponentProxyAggregation::~OComponentProxyAggregation()
 IMPLEMENT_FORWARD_XINTERFACE2(OComponentProxyAggregation, WeakComponentImplHelperBase,
                               OComponentProxyAggregationHelper)
 
-IMPLEMENT_GET_IMPLEMENTATION_ID(OComponentProxyAggregation)
-
 Sequence<Type> SAL_CALL OComponentProxyAggregation::getTypes()
 {
     return comphelper::concatSequences(

@@ -149,7 +149,7 @@ protected:
     // XInterface
     DECLARE_XINTERFACE()
     // XTypeProvider
-    DECLARE_XTYPEPROVIDER()
+    virtual css::uno::Sequence<css::uno::Type> SAL_CALL getTypes() override;
 
     // OComponentHelper
     virtual void SAL_CALL disposing() override;
