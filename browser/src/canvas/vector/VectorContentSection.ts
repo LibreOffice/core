@@ -42,6 +42,11 @@ namespace cool {
 		// Id of the page whose pixels are in the offscreen canvas, so a blit
 		// reuses them only for that same page.
 		private _offscreenPart = '';
+		// The twips to core pixels scale the offscreen canvas was drawn at, and the left and top
+		// of the view then, in core pixels. Zero before the first drawing.
+		private _offscreenScale = 0;
+		private _offscreenViewX = 0;
+		private _offscreenViewY = 0;
 		// Part the last draw reported, so the report comes once per page
 		// rather than once per frame.
 		private _reportedPartId = '';
@@ -94,9 +99,10 @@ namespace cool {
 
 		onDraw(): void {
 			// the working form controls are shown only over the page the view edits, and a zoom
-			// animation scales the canvas alone
+			// animation shows the last drawing of the page scaled
 			if (this.containerObject.isInZoomAnimation()) {
 				VectorFormControlLayer.update(undefined, 0, 0, 0);
+				this._drawZoomFrame();
 				return;
 			}
 			if (!this._docLayer) return;
@@ -243,8 +249,37 @@ namespace cool {
 				this._offscreenCtx.restore();
 				this._lastRenderKey = renderKey;
 				this._offscreenPart = cached.partId;
+				this._offscreenScale = scale;
+				this._offscreenViewX = viewedRectangle.pX1;
+				this._offscreenViewY = viewedRectangle.pY1;
 			}
 			this.context.drawImage(this._offscreen, 0, 0);
+		}
+
+		/*
+			Draws the offscreen canvas scaled to the zoom frame on screen, when it holds the page
+			in view. The zoom frame sets the scale and the view, so a point of the page lands
+			where the frame shows it. The file based view draws several pages and shows nothing
+			here.
+		*/
+		private _drawZoomFrame(): void {
+			if (!this._docLayer || app.file.fileBasedView) return;
+			if (!this._offscreen || !this._offscreenScale) return;
+			const pageId = RenderManager.partIdAt(
+				this._docLayer._selectedPart,
+				app.activeDocument.activeModes[0],
+			);
+			if (pageId === undefined || this._offscreenPart !== pageId) return;
+
+			const ratio = app.twipsToPixels / this._offscreenScale;
+			const viewedRectangle = app.activeDocument.activeLayout.viewedRectangle;
+			this.context.drawImage(
+				this._offscreen,
+				this._offscreenViewX * ratio - viewedRectangle.pX1,
+				this._offscreenViewY * ratio - viewedRectangle.pY1,
+				this._offscreen.width * ratio,
+				this._offscreen.height * ratio,
+			);
 		}
 
 		private _drawFileBasedView(): void {

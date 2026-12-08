@@ -77,6 +77,22 @@ namespace cool {
 		// The kept pixels of the pages, by page id.
 		private _kept = new Map<string, KeptTextPage>();
 
+		// The pages in view at the last redraw and the pages around them, each with its data,
+		// its top left in pixels of the section and its rectangle in twips of the document. The
+		// data is undefined for a page in view whose data has not arrived and for a page around
+		// the view, which shows its paper alone.
+		private _drawnPages: {
+			pageId: string;
+			data: VectorPrimitivesData | undefined;
+			origin: number[];
+			rectangle: number[];
+		}[] = [];
+		// The twips to core pixels scale of the last redraw, and the left and top of the view
+		// then, in core pixels. Zero before the first redraw.
+		private _drawnScale = 0;
+		private _drawnViewX = 0;
+		private _drawnViewY = 0;
+
 		// Changes announced, and those that may have changed anything, such as the colors of
 		// the view.
 		private _changes = 0;
@@ -509,8 +525,55 @@ namespace cool {
 			return [onCanvas.x - anchor[0], onCanvas.y - anchor[1]];
 		}
 
+		/*
+			Draws the pages of the last redraw scaled to the zoom frame on screen. The zoom frame
+			sets the scale and the view, so a point of a page lands where the frame shows it. A
+			page with kept pixels is drawn from them, another page from its primitives, and a
+			page without data shows its paper alone.
+		*/
+		private _drawZoomFrame(): void {
+			const layout = app.activeDocument?.activeLayout;
+			if (!layout || !this._drawnScale) return;
+
+			const scale = app.twipsToPixels;
+			const ratio = scale / this._drawnScale;
+			const shiftX = this._drawnViewX * ratio - layout.viewedRectangle.pX1;
+			const shiftY = this._drawnViewY * ratio - layout.viewedRectangle.pY1;
+			const margin = TextPageVectorSection.keptMargin;
+			for (const page of this._drawnPages) {
+				const x = page.origin[0] * ratio + shiftX;
+				const y = page.origin[1] * ratio + shiftY;
+				this.context.fillStyle = cool.VectorColors.documentBackground();
+				this.context.fillRect(
+					x,
+					y,
+					page.rectangle[2] * scale,
+					page.rectangle[3] * scale,
+				);
+
+				if (!page.data) continue;
+				const kept = this._kept.get(page.pageId);
+				if (kept?.canvas && kept.data === page.data) {
+					// The kept pixels start at the whole pixel before the page, less the margin.
+					const left = Math.floor(page.origin[0]) - margin;
+					const top = Math.floor(page.origin[1]) - margin;
+					this.context.drawImage(
+						kept.canvas,
+						left * ratio + shiftX,
+						top * ratio + shiftY,
+						kept.canvas.width * ratio,
+						kept.canvas.height * ratio,
+					);
+				} else
+					this._renderPage(this.context, page.pageId, page.data, x, y, scale);
+			}
+		}
+
 		onDraw(): void {
-			if (this.containerObject.isInZoomAnimation()) return;
+			if (this.containerObject.isInZoomAnimation()) {
+				this._drawZoomFrame();
+				return;
+			}
 
 			const manager = this._manager;
 			// The ids come with the rectangles, and until both arrived there is no page to name.
@@ -519,6 +582,10 @@ namespace cool {
 			if (!layout) return;
 
 			const scale = app.twipsToPixels;
+			this._drawnPages = [];
+			this._drawnScale = scale;
+			this._drawnViewX = layout.viewedRectangle.pX1;
+			this._drawnViewY = layout.viewedRectangle.pY1;
 			// The pages in view, and the pages within one view height above and below them.
 			const wanted = new Set<string>();
 			const origins = new Map<number, number[]>();
@@ -545,7 +612,15 @@ namespace cool {
 				wanted.add(pageId);
 				if (origin[1] + height >= 0 && origin[1] <= viewHeight)
 					origins.set(index, origin);
-				else nearby.push(pageId);
+				else {
+					nearby.push(pageId);
+					this._drawnPages.push({
+						pageId,
+						data: undefined,
+						origin,
+						rectangle,
+					});
+				}
 			}
 			if (origins.size === 0) {
 				this._keepPixelsOf(wanted);
@@ -578,6 +653,8 @@ namespace cool {
 				const pageId = manager.partIdAt(index);
 				const data =
 					pageId === undefined ? undefined : manager.requestTextPage(pageId);
+				if (pageId !== undefined)
+					this._drawnPages.push({ pageId, data, origin, rectangle });
 				if (!data || pageId === undefined) continue;
 				if (
 					!keepsPixels ||

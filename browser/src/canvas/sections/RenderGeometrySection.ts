@@ -1177,7 +1177,8 @@ class RenderGeometrySection extends CanvasSectionObject {
 	}
 
 	onDraw(): void {
-		// The page section skips the animation frames too, so the two stay lined up.
+		// The changes the engine has not answered yet are not drawn during a zoom animation. They
+		// show again once it ends.
 		if (this.containerObject.isInZoomAnimation()) return;
 
 		const data = RenderGeometrySection.currentPart();

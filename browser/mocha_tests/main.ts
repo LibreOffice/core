@@ -110,6 +110,7 @@
 /// <reference path="./Polygon.test.ts" />
 /// <reference path="./SvgPathReader.test.ts" />
 /// <reference path="./TextPageVectorSection.test.ts" />
+/// <reference path="./VectorContentSection.test.ts" />
 /// <reference path="./InternUtil.test.ts" />
 /// <reference path="./Plural.test.ts" />
 /// <reference path="./ImpressVectorManager.test.ts" />

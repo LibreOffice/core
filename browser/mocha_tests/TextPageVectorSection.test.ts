@@ -145,6 +145,101 @@ describe('TextPageVectorSection kept pixels', function () {
 		nodeassert.deepStrictEqual(copy.args.slice(1), [10 - margin, 20 - margin]);
 	});
 
+	describe('during a zoom animation', function () {
+		// p1 lies in the view of 800 pixels, and p2 starts 850 pixels down, below it.
+		const rectangles = [rectangle, [0, 8500, 3000, 6000]];
+		const pages: any = { p1: page('p1') };
+		let zooming: boolean;
+		let layout: any;
+		let frame: CanvasRecorder;
+		let savedActiveDocument: any;
+		let savedTwipsToPixels: number;
+
+		beforeEach(function () {
+			zooming = false;
+			savedActiveDocument = app.activeDocument;
+			savedTwipsToPixels = app.twipsToPixels;
+			app.twipsToPixels = scale;
+			layout = {
+				viewedRectangle: { pX1: 0, pY1: 0 },
+				documentToViewX: (point: any) => point.pX - layout.viewedRectangle.pX1,
+				documentToViewY: (point: any) => point.pY - layout.viewedRectangle.pY1,
+			};
+			app.activeDocument = { activeLayout: layout } as any;
+			// The document starts at the top left of the canvas, and the paper has its
+			// default color.
+			app.sectionContainer = {
+				getDocumentAnchor: () => [0, 0],
+				getDocumentBackgroundColor: () => '',
+			} as any;
+			section.containerObject = { isInZoomAnimation: () => zooming };
+			Object.assign(section._manager, {
+				pageRectangles: () => rectangles,
+				partIdAt: (index: number) => ['p1', 'p2'][index],
+				requestTextPage: (pageId: string) => pages[pageId],
+				keepTextPages: () => {},
+				requestTextPageAhead: () => {},
+			});
+			frame = new CanvasRecorder(1000, 800);
+		});
+
+		afterEach(function () {
+			app.activeDocument = savedActiveDocument;
+			app.twipsToPixels = savedTwipsToPixels;
+		});
+
+		// Draw the view at the scale of the tests, then a zoom frame at half that scale, with
+		// the view at the given left and top in pixels.
+		function drawZoomFrame(viewX: number, viewY: number): void {
+			section.onDraw();
+			zooming = true;
+			app.twipsToPixels = scale / 2;
+			layout.viewedRectangle = { pX1: viewX, pY1: viewY };
+			section.context = frame;
+			section.onDraw();
+		}
+
+		it('shows the kept pixels of a page scaled to the frame', function () {
+			drawZoomFrame(-100, -50);
+
+			// The kept pixels of p1 are 332 by 632 with the margin, and they show at half that
+			// size, 100 pixels right of and 50 below the left and top of the view.
+			const copy = frame.findCall('drawImage')!;
+			nodeassert.strictEqual(
+				copy.args[0],
+				ScratchCanvasStub.recorder(0).canvas,
+			);
+			nodeassert.deepStrictEqual(copy.args.slice(1), [
+				100 - margin / 2,
+				50 - margin / 2,
+				166,
+				316,
+			]);
+			// The frame drew nothing from the primitives.
+			nodeassert.strictEqual(drawnInto.length, 1);
+		});
+
+		it('shows the paper of a page that comes into view', function () {
+			drawZoomFrame(0, 0);
+
+			// p2 started 850 pixels down and shows from 425, at half its size, as p1 does from
+			// the top.
+			const papers = frame.callsOf('fillRect').map((call) => call.args.join());
+			nodeassert.deepStrictEqual(papers.sort(), [
+				'0,0,150,300',
+				'0,425,150,300',
+			]);
+			for (const call of frame.callsOf('fillRect'))
+				nodeassert.strictEqual(
+					call.properties.fillStyle,
+					cool.VectorColors.DEFAULT_DOCUMENT_BACKGROUND,
+				);
+			// p2 has no kept pixels, and the frame drew nothing from the primitives.
+			nodeassert.strictEqual(frame.callsOf('drawImage').length, 1);
+			nodeassert.strictEqual(drawnInto.length, 1);
+		});
+	});
+
 	it('draws the page anew when what its pixels depend on changed', function () {
 		const data = page('p1');
 		draw(data);
