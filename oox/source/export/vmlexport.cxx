@@ -42,6 +42,7 @@
 #include <filter/msfilter/util.hxx>
 #include <filter/msfilter/escherex.hxx>
 #include <o3tl/string_view.hxx>
+#include <o3tl/safeint.hxx>
 #include <drawingml/fontworkhelpers.hxx>
 
 #include <com/sun/star/beans/XPropertySet.hpp>
@@ -561,10 +562,13 @@ void VMLExport::Commit( EscherPropertyContainer& rProps, const tools::Rectangle&
                     EscherPropSortStruct aSegments;
 
                     if ( rProps.GetOpt( ESCHER_Prop_pVertices, aVertices ) &&
-                         rProps.GetOpt( ESCHER_Prop_pSegmentInfo, aSegments ) )
+                         rProps.GetOpt( ESCHER_Prop_pSegmentInfo, aSegments ) &&
+                         aVertices.nProp.size() >= 6 && aSegments.nProp.size() >= 6 )
                     {
                         const sal_uInt8 *pVerticesIt = aVertices.nProp.data() + 6;
+                        const sal_uInt8 *pVerticesEnd = aVertices.nProp.data() + aVertices.nProp.size();
                         const sal_uInt8 *pSegmentIt = aSegments.nProp.data();
+                        const sal_uInt8 *pSegmentEnd = aSegments.nProp.data() + aSegments.nProp.size();
                         OStringBuffer aPath( 512 );
 
                         sal_uInt16 nPointSize = aVertices.nProp[4] + ( aVertices.nProp[5] << 8 );
@@ -575,6 +579,12 @@ void VMLExport::Commit( EscherPropertyContainer& rProps, const tools::Rectangle&
 
                         for ( ; nSegments; --nSegments )
                         {
+                            if (pSegmentEnd - pSegmentIt < 2)
+                            {
+                                SAL_WARN("oox.vml", "shape path segment list is shorter than its count, "
+                                                    "path cut short");
+                                break;
+                            }
                             sal_uInt16 nSeg = impl_GetUInt16( pSegmentIt );
 
                             // The segment type is stored in the upper 3 bits
@@ -582,6 +592,14 @@ void VMLExport::Commit( EscherPropertyContainer& rProps, const tools::Rectangle&
                             // bits.
                             unsigned char nSegmentType = (nSeg & 0xE000) >> 13;
                             unsigned short nSegmentCount = nSeg & 0x03FF;
+
+                            if (EscherGetSegmentVertexBytes(nSeg, nPointSize)
+                                > o3tl::make_unsigned(pVerticesEnd - pVerticesIt))
+                            {
+                                SAL_WARN("oox.vml", "shape path segments ask for more points than "
+                                                    "the shape has, path cut short");
+                                break;
+                            }
 
                             switch (nSegmentType)
                             {

@@ -268,6 +268,31 @@ void EscherPropertyContainer::AddOpt(
     }
 }
 
+sal_uInt32 EscherGetSegmentVertexBytes(sal_uInt16 nSegment, sal_uInt16 nPointSize)
+{
+    sal_uInt32 nComponentSize = 0;
+    if (nPointSize == 0xfff0 || nPointSize == 4)
+        nComponentSize = 2;
+    else if (nPointSize == 8)
+        nComponentSize = 4;
+
+    // The upper 3 bits are the segment type and the lower bits the segment count. An escape has
+    // a 5 bit escape code and an 8 bit count, taken here as a count of bytes.
+    const sal_uInt32 nSegmentCount = nSegment & 0x03FF;
+    switch ((nSegment & 0xE000) >> 13)
+    {
+        case msopathMoveTo:
+            return 2 * nComponentSize;
+        case msopathLineTo:
+            return 2 * nComponentSize * nSegmentCount;
+        case msopathCurveTo:
+            return 6 * nComponentSize * nSegmentCount;
+        case msopathEscape:
+            return nSegment & 0x00FF;
+    }
+    return 0;
+}
+
 bool EscherPropertyContainer::GetOpt( sal_uInt16 nPropId, sal_uInt32& rPropValue ) const
 {
     EscherPropSortStruct aPropStruct;
