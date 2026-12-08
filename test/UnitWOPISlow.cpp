@@ -278,8 +278,13 @@ protected:
     static constexpr auto FirstDocumentContent = "CCCCOriginal contents\n";
     static constexpr auto SecondDocumentContent = "CCCCDDDDOriginal contents\n";
 
+    /// True once the save that the test waits for has ended.
+    std::atomic<bool> _expectedSaveEnded;
+
     explicit WopiEditTest(const std::string& name)
         : WopiTestServer(name, OriginalDocumentContent)
+        , _expectedSaveEnded(false)
+        , _saveExpected(false)
     {
     }
 
@@ -292,20 +297,41 @@ protected:
         WSD_CMD("load url=" + getWopiSrc());
     }
 
-    /// Types the first edit into the view.
+    /// Types "CCCC" at the start of the document, which then holds FirstDocumentContent.
     void typeFirstEdit() { typeText("CCCC"); }
 
-    /// Types the second edit into the view.
+    /// Types "DDDD" after the first edit, so the document holds SecondDocumentContent.
     void typeSecondEdit() { typeText("DDDD"); }
 
-    /// True when the message is the result of a save of the document.
-    static bool isSaveResult(const Message& message)
+    /// Announces that the next save of the document is the one the test waits for.
+    void expectSave() { _saveExpected = true; }
+
+    /// Asserts that the upload is forced. A forced upload carries no timestamp, so the host takes
+    /// it whatever it holds.
+    void assertForcedUpload(const Poco::Net::HTTPRequest& request)
     {
-        return message.firstTokenMatches("unocommandresult:") &&
-               message.contains("\".uno:Save\"");
+        LOK_ASSERT_MESSAGE("Expected the upload to be forced",
+                           request.get("X-COOL-WOPI-Timestamp", std::string()).empty());
+    }
+
+public:
+    bool onFilterLOKitMessage(const std::shared_ptr<Message>& message) override
+    {
+        if (_saveExpected && message->firstTokenMatches("unocommandresult:") &&
+            message->contains("\".uno:Save\""))
+        {
+            TST_LOG("The expected save has ended");
+            _saveExpected = false;
+            _expectedSaveEnded = true;
+        }
+
+        return false;
     }
 
 private:
+    /// True while the test waits for the next save of the document to end.
+    std::atomic<bool> _saveExpected;
+
     /// Types the text into the view of the first connection.
     void typeText(const std::string& text)
     {
@@ -328,18 +354,12 @@ class UnitWOPISaveDuringUpload : public WopiEditTest
 
     /// The first upload has reached the WOPI host.
     std::atomic<bool> _firstUploadStarted;
-    /// Set once the view is closed.
-    std::atomic<bool> _viewClosed;
-    /// Set when the save made by closing the view ends.
-    std::atomic<bool> _exitSaveEnded;
 
 public:
     UnitWOPISaveDuringUpload()
         : WopiEditTest("UnitWOPISaveDuringUpload")
         , _phase(Phase::Load)
         , _firstUploadStarted(false)
-        , _viewClosed(false)
-        , _exitSaveEnded(false)
     {
         // The upload is held back on the WOPI host's own poll, so coolwsd keeps serving the
         // view while it waits.
@@ -367,7 +387,7 @@ public:
             // the save it makes all happen while this upload runs.
             _firstUploadStarted = true;
             LOK_ASSERT_MESSAGE("Expected the closing view to save the document",
-                               helpers::waitForFlag(_exitSaveEnded, 60s));
+                               helpers::waitForFlag(_expectedSaveEnded, 60s));
             TST_LOG_SAFE("Answering the first upload now that the exit save has ended");
         }
         else
@@ -378,17 +398,6 @@ public:
         }
 
         return nullptr;
-    }
-
-    bool onFilterLOKitMessage(const std::shared_ptr<Message>& message) override
-    {
-        if (_viewClosed && isSaveResult(*message))
-        {
-            TST_LOG("The save made by closing the view has ended");
-            _exitSaveEnded = true;
-        }
-
-        return false;
     }
 
     void onDocBrokerDestroy(const std::string& docKey) override
@@ -428,7 +437,7 @@ public:
             // Close the view without saving.
             TRANSITION_STATE(_phase, Phase::WaitDocClose);
             TST_LOG("Closing the view while the first upload runs");
-            _viewClosed = true;
+            expectSave();
             deleteSocketAt(0);
         }
 
@@ -479,18 +488,12 @@ class UnitWOPIForcedSaveDuringFailedUpload : public WopiEditTest
 
     /// The first upload has reached the WOPI host.
     std::atomic<bool> _firstUploadStarted;
-    /// Set once the forced upload is asked for.
-    std::atomic<bool> _forcedUploadRequested;
-    /// Set when the save made for the forced upload ends.
-    std::atomic<bool> _forcedSaveEnded;
 
 public:
     UnitWOPIForcedSaveDuringFailedUpload()
         : WopiEditTest("UnitWOPIForcedSaveDuringFailedUpload")
         , _phase(Phase::Load)
         , _firstUploadStarted(false)
-        , _forcedUploadRequested(false)
-        , _forcedSaveEnded(false)
     {
         // The upload is held back on the WOPI host's own poll, so coolwsd keeps serving the
         // view while it waits.
@@ -511,7 +514,7 @@ public:
             // happen while this upload runs.
             _firstUploadStarted = true;
             LOK_ASSERT_MESSAGE("Expected the forced save to end",
-                               helpers::waitForFlag(_forcedSaveEnded, 60s));
+                               helpers::waitForFlag(_expectedSaveEnded, 60s));
             TST_LOG_SAFE("Failing the first upload now that the forced save has ended");
             return std::make_unique<http::Response>(http::StatusCode::InternalServerError);
         }
@@ -520,26 +523,13 @@ public:
                                  getCountPutFile());
         LOK_ASSERT_EQUAL_STR(SecondDocumentContent, getUploadedDocument());
 
-        // A forced upload carries no timestamp, so the host takes it whatever it holds.
-        const std::string wopiTimestamp = request.get("X-COOL-WOPI-Timestamp", std::string());
-        LOK_ASSERT_MESSAGE("Expected the retry to be forced", wopiTimestamp.empty());
+        assertForcedUpload(request);
 
         LOK_ASSERT_STATE(_phase, Phase::WaitRetry);
         TRANSITION_STATE(_phase, Phase::Done);
         passTest("The retry after the failed upload is forced");
 
         return nullptr;
-    }
-
-    bool onFilterLOKitMessage(const std::shared_ptr<Message>& message) override
-    {
-        if (_forcedUploadRequested && isSaveResult(*message))
-        {
-            TST_LOG("The save made for the forced upload has ended");
-            _forcedSaveEnded = true;
-        }
-
-        return false;
     }
 
     bool onDocumentLoaded(const std::string& message) override
@@ -566,7 +556,7 @@ public:
         {
             TRANSITION_STATE(_phase, Phase::WaitRetry);
             TST_LOG("Asking for a forced upload while the first upload runs");
-            _forcedUploadRequested = true;
+            expectSave();
             WSD_CMD("savetostorage force=1");
         }
 
@@ -618,18 +608,12 @@ class UnitWOPISaveDuringRetryUpload : public WopiEditTest
 
     /// The retry of the first upload has reached the WOPI host.
     std::atomic<bool> _retryStarted;
-    /// Set once the view is closed.
-    std::atomic<bool> _viewClosed;
-    /// Set when the save made by closing the view ends.
-    std::atomic<bool> _exitSaveEnded;
 
 public:
     UnitWOPISaveDuringRetryUpload()
         : WopiEditTest("UnitWOPISaveDuringRetryUpload")
         , _phase(Phase::Load)
         , _retryStarted(false)
-        , _viewClosed(false)
-        , _exitSaveEnded(false)
     {
         // The upload is held back on the WOPI host's own poll, so coolwsd keeps serving the
         // view while it waits.
@@ -665,7 +649,7 @@ public:
             // the save it makes all happen while the retry runs.
             _retryStarted = true;
             LOK_ASSERT_MESSAGE("Expected the closing view to save the document",
-                               helpers::waitForFlag(_exitSaveEnded, 60s));
+                               helpers::waitForFlag(_expectedSaveEnded, 60s));
             TST_LOG_SAFE("Answering the retry now that the exit save has ended");
             return nullptr;
         }
@@ -675,17 +659,6 @@ public:
         LOK_ASSERT_EQUAL_STR(SecondDocumentContent, getUploadedDocument());
 
         return nullptr;
-    }
-
-    bool onFilterLOKitMessage(const std::shared_ptr<Message>& message) override
-    {
-        if (_viewClosed && isSaveResult(*message))
-        {
-            TST_LOG("The save made by closing the view has ended");
-            _exitSaveEnded = true;
-        }
-
-        return false;
     }
 
     void onDocBrokerDestroy(const std::string& docKey) override
@@ -725,7 +698,7 @@ public:
             // Close the view without saving.
             TRANSITION_STATE(_phase, Phase::WaitDocClose);
             TST_LOG("Closing the view while the retry runs");
-            _viewClosed = true;
+            expectSave();
             deleteSocketAt(0);
         }
 
@@ -770,20 +743,13 @@ public:
 class UnitWOPIThrottledSaveAfterSaveAs : public WopiEditTest
 {
     STATE_ENUM(Phase, Load, WaitLoadStatus, WaitModifiedStatus, WaitFailedUpload,
-               WaitSecondModifiedStatus, WaitSecondSave, WaitSaveAs, WaitUpload, Done)
+               WaitSecondModifiedStatus, WaitSecondSave, WaitSaveAs, Done)
     _phase;
-
-    /// Set once the second save is asked for.
-    std::atomic<bool> _secondSaveRequested;
-    /// Set when the second save ends.
-    std::atomic<bool> _secondSaveEnded;
 
 public:
     UnitWOPIThrottledSaveAfterSaveAs()
         : WopiEditTest("UnitWOPIThrottledSaveAfterSaveAs")
         , _phase(Phase::Load)
-        , _secondSaveRequested(false)
-        , _secondSaveEnded(false)
     {
         setTimeout(1min);
     }
@@ -813,24 +779,11 @@ public:
                                  std::size_t(2), getCountPutFile());
         LOK_ASSERT_EQUAL_STR(SecondDocumentContent, getUploadedDocument());
 
-        LOK_ASSERT_MESSAGE("Expected the upload to follow the Save As",
-                           _phase == Phase::WaitSaveAs || _phase == Phase::WaitUpload);
+        LOK_ASSERT_STATE(_phase, Phase::WaitSaveAs);
         TRANSITION_STATE(_phase, Phase::Done);
         passTest("The throttled save was uploaded after the Save As");
 
         return nullptr;
-    }
-
-    bool onFilterLOKitMessage(const std::shared_ptr<Message>& message) override
-    {
-        if (_secondSaveRequested && isSaveResult(*message))
-        {
-            TST_LOG("The second save has ended");
-            _secondSaveRequested = false;
-            _secondSaveEnded = true;
-        }
-
-        return false;
     }
 
     bool onDocumentError(const std::string& message) override
@@ -844,19 +797,6 @@ public:
         typeSecondEdit();
 
         return true;
-    }
-
-    bool onFilterSendWebSocketMessage(const std::string_view message, const WSOpCode /*code*/,
-                                      const bool /*flush*/, int& /*unitReturn*/) override
-    {
-        if (message.starts_with("saveas: url="))
-        {
-            TST_LOG("The Save As has succeeded: [" << message << ']');
-            if (_phase == Phase::WaitSaveAs)
-                TRANSITION_STATE(_phase, Phase::WaitUpload);
-        }
-
-        return false;
     }
 
     bool onDocumentLoaded(const std::string& message) override
@@ -882,7 +822,7 @@ public:
         else if (_phase == Phase::WaitSecondModifiedStatus)
         {
             TRANSITION_STATE(_phase, Phase::WaitSecondSave);
-            _secondSaveRequested = true;
+            expectSave();
             WSD_CMD("save dontTerminateEdit=0 dontSaveIfUnmodified=0");
         }
 
@@ -902,7 +842,7 @@ public:
             }
             case Phase::WaitSecondSave:
             {
-                if (_secondSaveEnded)
+                if (_expectedSaveEnded)
                 {
                     TST_LOG("The upload of the second save is throttled. Saving as a copy");
                     TRANSITION_STATE(_phase, Phase::WaitSaveAs);
@@ -915,7 +855,6 @@ public:
             case Phase::WaitFailedUpload:
             case Phase::WaitSecondModifiedStatus:
             case Phase::WaitSaveAs:
-            case Phase::WaitUpload:
             case Phase::Done:
                 break;
         }
@@ -937,10 +876,6 @@ class UnitWOPIForcedSaveDuringFailedConnect : public WopiEditTest
     std::atomic<bool> _holdNextLookup;
     /// The upload is connecting, with its name lookup held back.
     std::atomic<bool> _connectStarted;
-    /// Set once the forced upload is asked for.
-    std::atomic<bool> _forcedUploadRequested;
-    /// Set when the save made for the forced upload ends.
-    std::atomic<bool> _forcedSaveEnded;
 
 public:
     UnitWOPIForcedSaveDuringFailedConnect()
@@ -948,8 +883,6 @@ public:
         , _phase(Phase::Load)
         , _holdNextLookup(false)
         , _connectStarted(false)
-        , _forcedUploadRequested(false)
-        , _forcedSaveEnded(false)
     {
         setTimeout(2min);
     }
@@ -963,7 +896,7 @@ public:
         // happen while the upload connects.
         _connectStarted = true;
         LOK_ASSERT_MESSAGE("Expected the forced save to end",
-                           helpers::waitForFlag(_forcedSaveEnded, 60s));
+                           helpers::waitForFlag(_expectedSaveEnded, 60s));
         TST_LOG_SAFE("Failing the name lookup now that the forced save has ended");
 
         // The .invalid domain never resolves.
@@ -979,26 +912,13 @@ public:
                                  std::size_t(1), getCountPutFile());
         LOK_ASSERT_EQUAL_STR(SecondDocumentContent, getUploadedDocument());
 
-        // A forced upload carries no timestamp, so the host takes it whatever it holds.
-        const std::string wopiTimestamp = request.get("X-COOL-WOPI-Timestamp", std::string());
-        LOK_ASSERT_MESSAGE("Expected the retry to be forced", wopiTimestamp.empty());
+        assertForcedUpload(request);
 
         LOK_ASSERT_STATE(_phase, Phase::WaitRetry);
         TRANSITION_STATE(_phase, Phase::Done);
         passTest("The retry after the failed connection is forced");
 
         return nullptr;
-    }
-
-    bool onFilterLOKitMessage(const std::shared_ptr<Message>& message) override
-    {
-        if (_forcedUploadRequested && isSaveResult(*message))
-        {
-            TST_LOG("The save made for the forced upload has ended");
-            _forcedSaveEnded = true;
-        }
-
-        return false;
     }
 
     bool onDocumentLoaded(const std::string& message) override
@@ -1026,7 +946,7 @@ public:
         {
             TRANSITION_STATE(_phase, Phase::WaitRetry);
             TST_LOG("Asking for a forced upload while the first upload connects");
-            _forcedUploadRequested = true;
+            expectSave();
             WSD_CMD("savetostorage force=1");
         }
 
