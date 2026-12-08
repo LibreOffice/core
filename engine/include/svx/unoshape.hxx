@@ -126,8 +126,6 @@ protected:
     /** called from the XActionLockable interface methods on final unlock */
     virtual void unlock();
 
-    std::span<const SfxItemPropertyMapEntry> getPropertyMapEntries() const { return maPropMapEntries; }
-
     void updateShapeKind();
     void endSetPropertyValues();
 
@@ -165,6 +163,9 @@ public:
 
     // Encapsulated access to SdrObject
     SdrObject* GetSdrObject() const { return mxSdrObject.get(); }
+    /// The entries of the property map of the shape: for each property its name and the item or
+    /// the other value it reads.
+    std::span<const SfxItemPropertyMapEntry> getPropertyMapEntries() const { return maPropMapEntries; }
     bool HasSdrObject() const { return mxSdrObject.is(); }
 
     void SetShapeType( const OUString& ShapeType ) { maShapeType = ShapeType; }
