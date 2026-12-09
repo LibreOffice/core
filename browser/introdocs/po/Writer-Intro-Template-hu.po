@@ -1,0 +1,696 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Writer-Intro-Template.odt\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-09 03:24+0000\n"
+"Last-Translator: Andras Timar <andras.timar@collabora.com>\n"
+"Language-Team: Hungarian <https://hosted.weblate.org/projects/collabora-"
+"online/desktop-apps/writer-intro-template/hu/>\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
+
+#. content.xml
+msgid "Collabora Office Text Document"
+msgstr "Collabora Office szöveges dokumentum"
+
+#. content.xml
+msgid "Introduction template — get to know the product in 8 short chapters"
+msgstr "Bemutató sablon – ismerje meg a terméket 8 rövid fejezetben"
+
+#. content.xml
+msgid "01 👋 INTRODUCTION"
+msgstr "01 👋 BEVEZETÉS"
+
+#. content.xml
+msgid "Get to know the product"
+msgstr "Ismerje meg a terméket"
+
+#. content.xml
+msgid ""
+"<1>Collabora Office text document</1> is a tool that lets you create, edit, "
+"and share text documents in a simple and straightforward way. You can work "
+"alone on a document, or collaboratively as part of a team."
+msgstr ""
+"<1>A Collabora Office szöveges dokumentum</1> olyan eszköz, amellyel "
+"egyszerűen és könnyedén hozhat létre, szerkeszthet és oszthat meg szöveges "
+"dokumentumokat. Dolgozhat egyedül egy dokumentumon, vagy egy csapat "
+"tagjaként, másokkal együtt."
+
+#. content.xml
+msgid ""
+"<1>This introduction template will help you get started and explore some of "
+"the main features of the product, including </1><2>text and formatting</2>, "
+"<3>page layout</3>, <4>tables and images</4>, <5>navigation</5>, <6>track "
+"changes, the AI assistant</6>, and <7>collaboration</7>."
+msgstr ""
+"<1>Ez a bemutató sablon segít az első lépésekben, és bemutatja a termék "
+"néhány fő funkcióját, többek között a következőket: </1><2>szöveg és "
+"formázás</2>, <3>oldalelrendezés</3>, <4>táblázatok és képek</4>, <5>"
+"navigáció</5>, <6>változáskövetés, AI-asszisztens</6> és <7>együttműködés</7>"
+"."
+
+#. content.xml (sheet 'Table1'); content.xml (sheet 'Table2'); content.xml
+#. (sheet 'Table3'); content.xml (sheet 'Table4'); content.xml (sheet
+#. 'Table5'); content.xml (sheet 'Table6'); content.xml (sheet 'Table7');
+#. content.xml (sheet 'Table8')
+msgid "TRY IT"
+msgstr "PRÓBÁLJA KI"
+
+#. content.xml (sheet 'Table1')
+msgid "<1>R</1>ead through each chapter in order to take the full tour."
+msgstr ""
+"<1>O</1>lvassa el sorban az összes fejezetet, hogy a teljes bemutatót "
+"végigjárja."
+
+#. content.xml (sheet 'Table1')
+msgid "Or jump to a specific chapter using the Navigation panel on the left."
+msgstr ""
+"Vagy ugorjon közvetlenül egy adott fejezetre a bal oldali navigációs panel "
+"segítségével."
+
+#. content.xml (sheet 'Table1')
+msgid ""
+"<1>T</1>ry out each <2>“Try it”</2> exercise as you go — it’s the fastest "
+"way to learn."
+msgstr ""
+"<1>V</1>égezze el menet közben a <2>„Próbálja ki”</2> gyakorlatokat – így "
+"tanulhat a leggyorsabban."
+
+#. content.xml (sheet 'Table1'); content.xml (sheet 'Table2'); content.xml
+#. (sheet 'Table3'); content.xml (sheet 'Table4'); content.xml (sheet
+#. 'Table5'); content.xml (sheet 'Table6'); content.xml (sheet 'Table7');
+#. content.xml (sheet 'Table8')
+msgid "USEFUL TIP"
+msgstr "HASZNOS TIPP"
+
+#. content.xml (sheet 'Table1')
+msgid ""
+"Each chapter has the same shape: a short description, a Try it exercise, and"
+" a useful tip."
+msgstr ""
+"Minden fejezet azonos felépítésű: egy rövid leírás, egy Próbálja ki "
+"gyakorlat és egy hasznos tipp."
+
+#. content.xml (sheet 'Table1')
+msgid "There’s no right order — read what you need, when you need it."
+msgstr "Nincs kötelező sorrend – azt olvassa el, amire éppen szüksége van."
+
+#. content.xml
+msgid "→ Next Chapter: <1>🖋</1> Text & Formatting"
+msgstr "→ Következő fejezet: <1>🖋</1> Szöveg és formázás"
+
+#. content.xml
+msgid "02 🖋 TEXT & FORMATTING"
+msgstr "02 🖋 SZÖVEG ÉS FORMÁZÁS"
+
+#. content.xml
+msgid "Format your text using direct formatting or styles"
+msgstr "Formázza a szöveget közvetlen formázással vagy stílusokkal"
+
+#. content.xml
+msgid ""
+"Format your text to make your document clear, structured, and easy to read. "
+"You can format text in two ways: <1>direct formatting</1> — select text and "
+"apply changes like bold or colour — or <2>paragraph styles</2>, which apply "
+"a consistent set of properties (font, size, colour, spacing) to many "
+"paragraphs at once."
+msgstr ""
+"Formázza a szöveget, hogy a dokumentum áttekinthető, jól tagolt és könnyen "
+"olvasható legyen. A szöveget kétféleképpen formázhatja: <1>közvetlen "
+"formázással</1> – jelölje ki a szöveget, és alkalmazzon rá például félkövér "
+"kiemelést vagy színt –, vagy <2>bekezdésstílusokkal</2>, amelyek egységes "
+"tulajdonságokat (betűkészlet, méret, szín, térköz) alkalmaznak egyszerre sok "
+"bekezdésre."
+
+#. content.xml
+msgid ""
+"Styles are the fastest way to keep a long document consistent: when you "
+"change a style, every paragraph using it updates automatically. The same "
+"logic powers how master slides work in presentations."
+msgstr ""
+"A stílusokkal tarthatja a leggyorsabban egységesen egy hosszú dokumentumot: "
+"ha módosít egy stílust, az azt használó összes bekezdés automatikusan "
+"frissül. Ugyanezen az elven működnek a bemutatók diamintái is."
+
+#. content.xml (sheet 'Table2')
+msgid ""
+"Type a heading, then apply a Heading style from the <1>Style</1> dropdown in"
+" the Notebook bar."
+msgstr ""
+"Írjon be egy címet, majd válasszon egy Címsor stílust a menüszalag <1>"
+"Stílus</1> legördülő listájából."
+
+#. content.xml (sheet 'Table2')
+msgid ""
+"Select a paragraph and change its font, size, or weight using the <1>Format "
+"tab</1>."
+msgstr ""
+"Jelöljön ki egy bekezdést, és módosítsa a betűkészletét, a méretét vagy a "
+"vastagságát a <1>Formátum lapon</1>."
+
+#. content.xml (sheet 'Table2')
+msgid ""
+"In the <1>Format tab</1>, click <2>Style list</2> to open the list of all "
+"styles. <3>Select the style</3> you want to edit, <4>right-click</4> it, and"
+" choose <5>Edit Style</5> — every paragraph using that style updates at "
+"once. Style list is also available in the Home tab and in the sidebar."
+msgstr ""
+"A <1>Formátum lapon</1> kattintson a <2>Stíluslista</2> gombra az összes "
+"stílus listájának megnyitásához. <3>Jelölje ki a stílust</3>, amelyet "
+"szerkeszteni szeretne, <4>kattintson rá a jobb gombbal</4>, és válassza a <5>"
+"Stílus szerkesztése</5> parancsot – a stílust használó összes bekezdés "
+"egyszerre frissül. A Stíluslista a Kezdőlap lapon és az oldalsávon is "
+"elérhető."
+
+#. content.xml (sheet 'Table2')
+msgid ""
+"Use paragraph styles for anything that repeats — headings, body text, "
+"captions, quotes."
+msgstr ""
+"Használjon bekezdésstílusokat mindenhez, ami ismétlődik – címsorokhoz, "
+"szövegtörzshöz, képaláírásokhoz, idézetekhez."
+
+#. content.xml (sheet 'Table2')
+msgid ""
+"Direct formatting is fine for a one-off bold word, but for anything that "
+"appears more than twice, a style saves you time and keeps your document "
+"consistent."
+msgstr ""
+"Egy-egy félkövér szóhoz megfelel a közvetlen formázás, de mindenhez, ami "
+"kettőnél többször fordul elő, egy stílus időt takarít meg, és egységesen "
+"tartja a dokumentumot."
+
+#. content.xml (sheet 'Table2'); content.xml (sheet 'Table3'); content.xml
+#. (sheet 'Table4'); content.xml (sheet 'Table5'); content.xml (sheet
+#. 'Table6'); content.xml (sheet 'Table7')
+msgid "Want to see it in action? Watch the short video <1>tutorial</1>"
+msgstr "Szeretné működés közben látni? Nézze meg a rövid <1>oktatóvideót</1>"
+
+#. content.xml
+msgid "→ Next Chapter: <1>📐</1> Page Layout"
+msgstr "→ Következő fejezet: <1>📐</1> Oldalelrendezés"
+
+#. content.xml
+msgid "03 📐 PAGE LAYOUT"
+msgstr "03 📐 OLDALELRENDEZÉS"
+
+#. content.xml
+msgid "Margins, orientation, headers, and page styles"
+msgstr "Margók, tájolás, élőfejek és oldalstílusok"
+
+#. content.xml
+msgid ""
+"Page layout controls how your document looks on the page — <1>margins</1>, "
+"<2>orientation</2>, <3>headers</3>, <4>footers</4>, and <5>page numbers</5>."
+" Set it once and your whole document follows."
+msgstr ""
+"Az oldalelrendezés határozza meg, hogyan jelenik meg a dokumentum az "
+"oldalon: <1>margók</1>, <2>tájolás</2>, <3>élőfejek</3>, <4>élőlábak</4> és "
+"<5>oldalszámok</5>. Egyszer állítsa be, és az egész dokumentum ezt követi."
+
+#. content.xml
+msgid ""
+"For longer documents, add a<1> table of contents</1>. Built from your "
+"heading styles, it lists every section and lets you jump straight to any "
+"part of the document, so it stays easy to find your way around."
+msgstr ""
+"Hosszabb dokumentumokhoz adjon hozzá egy<1> tartalomjegyzéket</1>. A "
+"címsorstílusokból épül fel, felsorolja az összes szakaszt, és segítségével "
+"közvetlenül a dokumentum bármely részére ugorhat, így mindig könnyen "
+"eligazodik benne."
+
+#. content.xml (sheet 'Table3')
+msgid ""
+"Open the <1>Format tab</1> and set your <2>Margins</2>, <3>Orientation</3>, "
+"and page <4>Size</4>."
+msgstr ""
+"Nyissa meg a <1>Formátum lapot</1>, és állítsa be a <2>Margókat</2>, a <3>"
+"Tájolást</3> és az oldal <4>Méretét</4>."
+
+#. content.xml (sheet 'Table3')
+msgid ""
+"<1>In the </1><2>Insert tab</2><3>, choose </3><4>Header</4><5> and "
+"</5><6>Footer</6><7> to add a header or footer to all pages.</7>"
+msgstr ""
+"<1>A </1><2>Beszúrás lapon</2><3> válassza az </3><4>Élőfej</4><5> és az </5>"
+"<6>Élőláb</6><7> lehetőséget, ha az összes oldalra élőfejet vagy élőlábat "
+"szeretne tenni.</7>"
+
+#. content.xml (sheet 'Table3')
+msgid ""
+"<1>In the </1><2>References tab</2><3>, click </3><4>Table of Contents and "
+"Index</4><5> to insert an automatic contents list built from your heading "
+"styles. When your document changes, right-click the table and choose Update "
+"Table of Contents to refresh it.</5>"
+msgstr ""
+"<1>A </1><2>Hivatkozások lapon</2><3> kattintson a </3><4>Tartalomjegyzék és "
+"tárgymutató</4><5> gombra, hogy a címsorstílusokból automatikus "
+"tartalomjegyzéket szúrjon be. Ha a dokumentum megváltozik, kattintson a jobb "
+"gombbal a jegyzékre, és válassza a Jegyzék frissítése parancsot.</5>"
+
+#. content.xml (sheet 'Table3')
+msgid ""
+"Use the ruler at the top of the document to drag margins quickly without "
+"opening any dialog."
+msgstr ""
+"A dokumentum tetején lévő vonalzón húzással gyorsan módosíthatja a margókat, "
+"párbeszédablak megnyitása nélkül."
+
+#. content.xml (sheet 'Table3')
+msgid ""
+"Headers and footers can hold more than just text. Insert fields like page "
+"number or document title, and they update on their own as your document "
+"grows."
+msgstr ""
+"Az élőfejek és élőlábak nemcsak szöveget tartalmazhatnak. Szúrjon be "
+"mezőket, például oldalszámot vagy dokumentumcímet, és ezek maguktól "
+"frissülnek, ahogy a dokumentum bővül."
+
+#. content.xml
+msgid "→ Next Chapter:<1> 🖼️</1> Tables & Images"
+msgstr "→ Következő fejezet:<1> 🖼️</1> Táblázatok és képek"
+
+#. content.xml
+msgid "04 🖼️ TABLES & IMAGES"
+msgstr "04 🖼️ TÁBLÁZATOK ÉS KÉPEK"
+
+#. content.xml
+msgid "Add structure and visual support to your document"
+msgstr "Tegye tagoltabbá és szemléletesebbé a dokumentumot"
+
+#. content.xml
+msgid ""
+"Add visual structure and supporting evidence to your document with "
+"<1>tables</1>, <2>images</2>, <3>shapes</3> and <4>charts</4>. Tables "
+"organise data side by side. Images, charts and shapes give your story a "
+"visual anchor."
+msgstr ""
+"<1>Táblázatokkal</1>, <2>képekkel</2>, <3>alakzatokkal</3> és <4>"
+"diagramokkal</4> szemléletesen tagolhatja a dokumentumot, és alátámaszthatja "
+"a mondanivalóját. A táblázatok egymás mellé rendezik az adatokat. A képek, "
+"diagramok és alakzatok vizuális kapaszkodót adnak a történetéhez."
+
+#. content.xml
+msgid ""
+"All objects can be resized, repositioned, and have text wrapped around them "
+"— giving you full control over how content flows around your visuals. Anchor"
+" an image to a paragraph so it moves with the text, or to the page so it "
+"stays put."
+msgstr ""
+"Minden objektum átméretezhető és áthelyezhető, és a szöveg körbefuttatható "
+"körülöttük, így teljes mértékben szabályozhatja, hogyan folyik a tartalom a "
+"képek körül. Ha egy képet bekezdéshez horgonyoz, a szöveggel együtt mozog, "
+"ha pedig oldalhoz, akkor a helyén marad."
+
+#. content.xml (sheet 'Table4')
+msgid ""
+"Click the <1>Insert tab</1> in the toolbar and insert <2>Table</2>, "
+"<3>Image</3>, <4>Shape</4> or <5>Chart</5>."
+msgstr ""
+"Kattintson az eszköztár <1>Beszúrás lapjára</1>, és szúrjon be <2>Táblázat</"
+"2>, <3>Kép</3>, <4>Alakzat</4> vagy <5>Diagram</5> elemet."
+
+#. content.xml (sheet 'Table4')
+msgid ""
+"When you <1>select</1> a table, image, shape or chart, a matching "
+"<2>contextual tab appears in the notebook bar</2> with options for that "
+"element."
+msgstr ""
+"Ha <1>kijelöl</1> egy táblázatot, képet, alakzatot vagy diagramot, <2>a "
+"menüszalagon megjelenik egy hozzá tartozó környezetfüggő lap</2>, amely az "
+"adott elem beállításait tartalmazza."
+
+#. content.xml (sheet 'Table4')
+msgid ""
+"Tables are meant for data first, but they are also a clever way to control "
+"layout. Turn off the borders and use the cells as an invisible grid to place"
+" elements exactly where you want them. And if you do not need a complex "
+"layout, columns are a simpler way to arrange text side by side."
+msgstr ""
+"A táblázatok elsősorban adatokhoz valók, de az elrendezés szabályozására is "
+"ügyes megoldást kínálnak. Kapcsolja ki a szegélyeket, és használja a "
+"cellákat láthatatlan rácsként, hogy az elemeket pontosan oda helyezze, ahová "
+"szeretné. Ha pedig nincs szüksége bonyolult elrendezésre, a hasábokkal "
+"egyszerűbben rendezheti egymás mellé a szöveget."
+
+#. content.xml (sheet 'Table4')
+msgid ""
+"Got your data ready in spreadsheets? Copy the chart and paste it directly "
+"into your document."
+msgstr ""
+"Munkafüzetben vannak az adatai? Másolja ki a diagramot, és illessze be "
+"közvetlenül a dokumentumba."
+
+#. content.xml (sheet 'Table4')
+msgid ""
+"Use <1>wrap </1><2>feature</2> so your text flows around the image instead "
+"of sitting above or below it."
+msgstr ""
+"Használja a <1>körbefuttatás </1><2>funkciót</2>, hogy a szöveg körbefolyja "
+"a képet, ne pedig fölötte vagy alatta legyen."
+
+#. content.xml
+msgid "→ Next Chapter:<1> 🔗 </1><2>Navigation</2>"
+msgstr "→ Következő fejezet:<1> 🔗 </1><2>Navigáció</2>"
+
+#. content.xml
+msgid "05 🔗 NAVIGATION"
+msgstr "05 🔗 NAVIGÁCIÓ"
+
+#. content.xml
+msgid "Move through long documents using the Navigation panel"
+msgstr "Mozogjon a hosszú dokumentumokban a navigációs panellel"
+
+#. content.xml
+msgid ""
+"Long documents are easier to manage when you can see their structure. The "
+"left <1>Navigation panel</1> shows all the parts of your document — "
+"<2>headings</2>, <3>tables</3>, <4>images</4>, <5>bookmarks</5>, "
+"<6>hyperlinks</6>, <7>comments</7>, and <8>fields</8> — in a single sidebar."
+msgstr ""
+"A hosszú dokumentumokat könnyebb kezelni, ha látja a szerkezetüket. A bal "
+"oldali <1>navigációs panel</1> egyetlen oldalsávon mutatja a dokumentum "
+"összes részét: <2>címsorokat</2>, <3>táblázatokat</3>, <4>képeket</4>, <5>"
+"könyvjelzőket</5>, <6>hiperhivatkozásokat</6>, <7>megjegyzéseket</7> és <8>"
+"mezőket</8>."
+
+#. content.xml
+msgid ""
+"Click any item in the Navigation panel to jump straight to it in the "
+"document. No more scrolling through 50 pages to find a specific section."
+msgstr ""
+"Kattintson a navigációs panel bármely elemére, és közvetlenül odaugrik a "
+"dokumentumban. Nem kell többé 50 oldalt görgetnie egy adott szakaszért."
+
+#. content.xml (sheet 'Table5')
+msgid ""
+"Open the <1>Navigation</1> panel from the <2>View tab</2> and click "
+"Navigator, or use the<3> floating icon</3> on the left side of the canvas."
+msgstr ""
+"Nyissa meg a <1>navigációs</1> panelt a <2>Nézet lapon</2> a Navigátor "
+"gombbal, vagy használja a vászon bal oldalán lévő<3> lebegő ikont</3>."
+
+#. content.xml (sheet 'Table5')
+msgid ""
+"<1>C</1>lick any item in the panel to jump straight to it in your document. "
+"Expand a group to see everything of that type."
+msgstr ""
+"<1>K</1>attintson a panel bármely elemére, és közvetlenül odaugrik a "
+"dokumentumban. Bontson ki egy csoportot, hogy az adott típus összes elemét "
+"lássa."
+
+#. content.xml (sheet 'Table5')
+msgid ""
+"The Navigation panel works best when your heading styles are consistent. Use"
+" Heading 1 for section titles, Heading 2 for sub-sections, and so on."
+msgstr ""
+"A navigációs panel akkor működik a legjobban, ha a címsorstílusokat "
+"következetesen használja. A szakaszcímekhez használja a Címsor 1, az "
+"alszakaszokhoz a Címsor 2 stílust, és így tovább."
+
+#. content.xml (sheet 'Table5')
+msgid ""
+"When your document gets really long, use the <1>search input</1> in the "
+"Navigation panel to find any item by name instead of scrolling."
+msgstr ""
+"Ha a dokumentum nagyon hosszú, görgetés helyett használja a navigációs panel "
+"<1>keresőmezőjét</1>, hogy bármely elemet név szerint megtaláljon."
+
+#. content.xml
+msgid "→ Next Chapter: <1>🔁 </1>Track Changes & Review"
+msgstr "→ Következő fejezet: <1>🔁 </1>Változáskövetés és véleményezés"
+
+#. content.xml
+msgid "06 🔁 TRACK CHANGES & REVIEW"
+msgstr "06 🔁 VÁLTOZÁSKÖVETÉS ÉS VÉLEMÉNYEZÉS"
+
+#. content.xml
+msgid "Review edits with track changes and comments"
+msgstr "Tekintse át a módosításokat változáskövetéssel és megjegyzésekkel"
+
+#. content.xml
+msgid ""
+"When multiple people review a document, <1>Track Changes</1> records every "
+"edit — insertions, deletions, and formatting changes — along with who made "
+"each change and when. Hover over any change to see the author and timestamp "
+"in a tooltip."
+msgstr ""
+"Ha többen véleményeznek egy dokumentumot, a <1>változáskövetés</1> minden "
+"módosítást rögzít – beszúrásokat, törléseket és formázási változásokat –, "
+"azzal együtt, hogy ki és mikor végezte. Vigye az egeret egy változás fölé, "
+"és egy buboréksúgóban megjelenik a szerző és az időbélyeg."
+
+#. content.xml
+msgid ""
+"Each user's changes appear in their own colour, so you can tell contributors"
+" apart. <1>Accept</1> or <2>reject</2> changes one by one, or <3>handle</3> "
+"them all at once, <4>filtering</4> by author, <5>date</5>, or action. For "
+"feedback that doesn't change the text itself, add a comment — comments sit "
+"alongside the text and can be replied to or resolved."
+msgstr ""
+"Minden felhasználó változásai saját színnel jelennek meg, így a közreműködők "
+"megkülönböztethetők. A változásokat egyenként <1>elfogadhatja</1> vagy <2>"
+"elvetheti</2>, de egyszerre is <3>kezelheti</3> mindet, és <4>szűrheti</4> "
+"őket szerző, <5>dátum</5> vagy művelet szerint. Ha olyan visszajelzést ad, "
+"amely magát a szöveget nem módosítja, írjon megjegyzést – a megjegyzések a "
+"szöveg mellett jelennek meg, válaszolhat rájuk, vagy megoldottnak jelölheti "
+"őket."
+
+#. content.xml (sheet 'Table6')
+msgid ""
+"Turn on tracking in the <1>Review tab.</1> Click <2>Record</2> to start "
+"tracking changes."
+msgstr ""
+"Kapcsolja be a követést a <1>Véleményezés lapon.</1> Kattintson a <2>"
+"Rögzítés</2> gombra a változások követésének elindításához."
+
+#. content.xml (sheet 'Table6')
+msgid ""
+"Make a few edits. Additions appear as coloured underlines and deletions as "
+"strikethroughs, each tagged with the author's name."
+msgstr ""
+"Végezzen néhány módosítást. A beszúrások színes aláhúzással, a törlések "
+"áthúzással jelennek meg, mindegyik a szerző nevével megjelölve."
+
+#. content.xml (sheet 'Table6')
+msgid ""
+"<1>Right-click a change</1> or use the <2>Review tab</2> to <3>Accept</3> or"
+" <4>Reject</4> it."
+msgstr ""
+"<1>Kattintson a jobb gombbal egy változásra</1>, vagy a <2>Véleményezés "
+"lapon</2> válassza az <3>Elfogadás</3> vagy az <4>Elvetés</4> lehetőséget."
+
+#. content.xml (sheet 'Table6')
+msgid ""
+"View tracked changes <1>inline</1> or<2> hide them</2> with Show in the "
+"Review tab. To compare against an earlier version instead, use version "
+"history, where differences can be shown side-by-side."
+msgstr ""
+"A követett változásokat a Véleményezés lap Megjelenítés gombjával "
+"jelenítheti meg <1>a szövegben</1>, vagy<2> elrejtheti őket</2>. Ha inkább "
+"egy korábbi verzióval szeretné összevetni a dokumentumot, használja a "
+"verzióelőzményeket, ahol a különbségek egymás mellett is megjeleníthetők."
+
+#. content.xml (sheet 'Table6')
+msgid ""
+"Use comments for things that need discussion and track changes for edits "
+"that need approval. Together they keep the full picture — comments answer "
+"\"why\", changes show \"what\"."
+msgstr ""
+"Használjon megjegyzéseket a megvitatandó kérdésekhez, és változáskövetést a "
+"jóváhagyást igénylő módosításokhoz. Együtt adják a teljes képet: a "
+"megjegyzések a „miért”-re válaszolnak, a változások a „mit” mutatják."
+
+#. content.xml (sheet 'Table6')
+msgid ""
+"When a document has a lot of changes, open <1>Manage</1> for a complete "
+"overview. It lists every edit in one place, with author, date, and action, "
+"so you can review everything from a single panel instead of hunting through "
+"the document."
+msgstr ""
+"Ha egy dokumentumban sok a változás, nyissa meg a <1>Kezelés</1> ablakot a "
+"teljes áttekintéshez. Egy helyen sorolja fel az összes módosítást a "
+"szerzővel, a dátummal és a művelettel, így egyetlen panelen áttekinthet "
+"mindent, ahelyett hogy a dokumentumban keresgélne."
+
+#. content.xml
+msgid "→ Next Chapter: <1>✨</1> AI Assistant"
+msgstr "→ Következő fejezet: <1>✨</1> AI-asszisztens"
+
+#. content.xml
+msgid "07 ✨ AI ASSISTANT"
+msgstr "07 ✨ AI-ASSZISZTENS"
+
+#. content.xml
+msgid "Bring your own model. Keep your data. Know the ethics."
+msgstr ""
+"Hozza a saját modelljét. Tartsa meg az adatait. Ismerje az etikai "
+"szempontokat."
+
+#. content.xml
+msgid ""
+"The <1>AI assistant</1> helps you write, edit, and refine your document "
+"faster — but it needs to be <2>configured before first use</2>. It’s off by "
+"default, so you or your admin will need to enable it and connect it to an AI"
+" model. You can use <3>any model you want</3>, from any provider."
+msgstr ""
+"Az <1>AI-asszisztens</1> segít gyorsabban megírni, szerkeszteni és csiszolni "
+"a dokumentumot, de <2>az első használat előtt be kell állítani</2>. "
+"Alapértelmezés szerint ki van kapcsolva, ezért Önnek vagy a rendszergazdának "
+"kell bekapcsolnia, és egy AI-modellhez csatlakoztatnia. <3>Bármilyen modellt "
+"használhat</3>, bármely szolgáltatótól."
+
+#. content.xml
+msgid ""
+"When AI is enabled, each model shows an<1> ethical rating</1> so you can see"
+" at a glance how open and transparent it is."
+msgstr ""
+"Ha az AI be van kapcsolva, minden modellnél megjelenik egy<1> etikai "
+"besorolás</1>, így egy pillantással láthatja, mennyire nyílt és átlátható."
+
+#. content.xml (sheet 'Table7')
+msgid ""
+"The AI assistant is off by default — you need to <1>enable it</1> first."
+msgstr ""
+"Az AI-asszisztens alapértelmezés szerint ki van kapcsolva – először <1>be "
+"kell kapcsolnia</1>."
+
+#. content.xml (sheet 'Table7')
+msgid ""
+"<1>Choose an AI model</1> to connect to Collabora — any provider works."
+msgstr ""
+"<1>Válasszon egy AI-modellt</1>, amelyhez a Collabora csatlakozik – bármely "
+"szolgáltató megfelel."
+
+#. content.xml (sheet 'Table7')
+msgid "Once configured, open a document and select some text."
+msgstr ""
+"A beállítás után nyisson meg egy dokumentumot, és jelöljön ki egy "
+"szövegrészt."
+
+#. content.xml (sheet 'Table7')
+msgid "Open the <1>AI assistant</1> from the<2> View tab</2>."
+msgstr "Nyissa meg az <1>AI-asszisztenst</1> a<2> Nézet lapon</2>."
+
+#. content.xml (sheet 'Table7')
+msgid ""
+"Pick a quick action (Summarise, Rephrase, Fix grammar) or type your own "
+"prompt in “Ask AI”."
+msgstr ""
+"Válasszon egy gyorsműveletet (Összefoglalás, Átfogalmazás, Nyelvtan javítása)"
+", vagy írja be a saját promptját a „Kérdezze az AI-t” mezőbe."
+
+#. content.xml (sheet 'Table7')
+msgid ""
+"The AI assistant does not just write text — it can also generate images from"
+" a prompt, so you can create a quick illustration without leaving your "
+"document."
+msgstr ""
+"Az AI-asszisztens nemcsak szöveget ír – egy prompt alapján képeket is tud "
+"generálni, így gyorsan készíthet illusztrációt anélkül, hogy elhagyná a "
+"dokumentumot."
+
+#. content.xml (sheet 'Table7')
+msgid ""
+"Every AI model shows an Ethical AI Rating: green for open, freely licensed "
+"models with transparent training data, down to red for closed ones, and grey"
+" when unrated."
+msgstr ""
+"Minden AI-modellnél megjelenik egy etikus AI-besorolás: a zöld a nyílt, "
+"szabad licencű, átlátható tanítóadatokkal készült modelleket jelöli, a skála "
+"a zárt modellek pirosáig terjed, a szürke pedig azt jelzi, hogy a modell "
+"nincs besorolva."
+
+#. content.xml (sheet 'Table7')
+msgid ""
+"Content is only shared when you actively choose, and Collabora Online runs "
+"in stateless containers — we never store any session information. We don’t "
+"want your data."
+msgstr ""
+"Tartalmat csak akkor osztunk meg, ha Ön kifejezetten így dönt, és a "
+"Collabora Online állapot nélküli konténerekben fut – semmilyen munkamenet-"
+"adatot nem tárolunk. Nem kérünk az adataiból."
+
+#. content.xml
+msgid "→ Last Chapter: <1>🤝</1> Productivity & Collaboration"
+msgstr "→ Utolsó fejezet: <1>🤝</1> Hatékonyság és együttműködés"
+
+#. content.xml
+msgid "08 🤝 PRODUCTIVITY & COLLABORATION"
+msgstr "08 🤝 HATÉKONYSÁG ÉS EGYÜTTMŰKÖDÉS"
+
+#. content.xml
+msgid "Work together in real time"
+msgstr "Dolgozzanak együtt valós időben"
+
+#. content.xml
+msgid ""
+"Work together in real time. <1>Multiple people can edit</1> the same "
+"document at once, each with their own <2>cursor colour and avatar</2> so you"
+" can see who’s working where. <3>Comments</3> let you discuss specific parts"
+" of the text without changing the content itself."
+msgstr ""
+"Dolgozzanak együtt valós időben. <1>Többen is szerkeszthetik</1> egyszerre "
+"ugyanazt a dokumentumot, mindenki saját <2>kurzorszínnel és avatárral</2>, "
+"így látható, ki hol dolgozik. A <3>megjegyzésekkel</3> a szöveg egyes "
+"részeit beszélhetik meg a tartalom módosítása nélkül."
+
+#. content.xml
+msgid ""
+"<1>Share your document</1> via a link and control who can view or edit. "
+"Speed things up with <2>keyboard shortcuts</2> for the actions you use most."
+msgstr ""
+"<1>Ossza meg a dokumentumot</1> egy hivatkozással, és szabja meg, ki "
+"tekintheti meg vagy szerkesztheti. A leggyakrabban használt műveletekhez "
+"használjon <2>gyorsbillentyűket</2>, így gyorsabban haladhat."
+
+#. content.xml (sheet 'Table8')
+msgid ""
+"Click the <1>Share button</1> at the top right and share your document with "
+"your colleagues."
+msgstr ""
+"Kattintson a jobb felső sarokban lévő <1>Megosztás gombra</1>, és ossza meg "
+"a dokumentumot a kollégáival."
+
+#. content.xml (sheet 'Table8')
+msgid ""
+"Add a comment by selecting text and choosing <1>Comment</1> in <2>Insert "
+"tab</2>."
+msgstr ""
+"Megjegyzés hozzáadásához jelöljön ki szöveget, és válassza a <1>Megjegyzés</"
+"1> parancsot a <2>Beszúrás lapon</2>."
+
+#. content.xml (sheet 'Table8')
+msgid "View selection of <1>Keyboard shortcuts</1> in <2>Help tab</2>."
+msgstr "Tekintse meg a <1>Gyorsbillentyűk</1> válogatását a <2>Súgó lapon</2>."
+
+#. content.xml (sheet 'Table8')
+msgid ""
+"Learning even 3–4 keyboard shortcuts will save you a lot of time across a "
+"working day."
+msgstr ""
+"Már 3–4 gyorsbillentyű megtanulásával is sok időt takaríthat meg egy "
+"munkanap során."
+
+#. content.xml (sheet 'Table8')
+msgid ""
+"Use comments instead of editing someone else’s text directly — it keeps a "
+"clear trail of feedback and avoids misunderstandings."
+msgstr ""
+"Mások szövegének közvetlen szerkesztése helyett használjon megjegyzéseket – "
+"így a visszajelzések egyértelműen nyomon követhetők, és elkerülhetők a "
+"félreértések."
+
+#. content.xml (sheet 'Table8')
+msgid ""
+"Want more tips and tricks? Watch the full <1>video playlist</1> for short "
+"tutorials on many more features."
+msgstr ""
+"További tippekre és trükkökre kíváncsi? Nézze meg a teljes <1>videós "
+"lejátszási listát</1>, amelyben számos további funkcióról talál rövid "
+"oktatóanyagokat."
