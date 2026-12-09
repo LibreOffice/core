@@ -91,7 +91,7 @@ Single-cell formulas currently keep only the matrix's top-left value; automatic 
 
 `Library_pythoncompute.mk` links `tl` (JsonWriter), `vcl` (Application / Solar), and `comphelper` (hash, LOK check).
 Online coolwsd keeps using `Poco::JSON` / `JsonUtil` on the broker side — do not pull Poco into
-this AddIn. The AddIn is on by default; omit it with `--disable-python-compute`.
+this AddIn. The AddIn is off by default; build it with `--enable-python-compute`.
 
 ## Debugging
 

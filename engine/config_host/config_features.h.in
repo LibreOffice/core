@@ -108,7 +108,7 @@
 
 /*
  * Experimental Calc =PY() Python compute AddIn.
- * Disabled with --disable-python-compute.
+ * Enabled with --enable-python-compute.
  */
 #define HAVE_FEATURE_PYTHON_COMPUTE 0
 

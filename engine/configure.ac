@@ -1828,9 +1828,8 @@ AC_ARG_ENABLE(python,
 ,enable_python=internal)
 
 AC_ARG_ENABLE(python-compute,
-    AS_HELP_STRING([--disable-python-compute],
-        [Disable the experimental Calc =PY() Python compute AddIn.]),
-,test "${enable_python_compute+set}" = set || enable_python_compute=yes)
+    AS_HELP_STRING([--enable-python-compute],
+        [Build the experimental Calc =PY() Python compute AddIn.]))
 
 libo_FUZZ_ARG_ENABLE(gtk3,
     AS_HELP_STRING([--disable-gtk3],
@@ -11571,7 +11570,7 @@ AC_SUBST(ENABLE_PDFIUM)
 # Experimental Calc =PY() AddIn (scaddins pythoncompute)
 AC_MSG_CHECKING([whether to build the experimental Python compute AddIn])
 ENABLE_PYTHON_COMPUTE=
-if test "$enable_python_compute" != no; then
+if test "$enable_python_compute" = yes; then
     AC_MSG_RESULT([yes])
     ENABLE_PYTHON_COMPUTE=TRUE
     BUILD_TYPE="$BUILD_TYPE PYTHON_COMPUTE"
