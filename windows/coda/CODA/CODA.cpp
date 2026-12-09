@@ -641,6 +641,8 @@ static void requestCloseTab(HWND hWnd, int tabId);
 
 static void saveAllForSessionEnd();
 
+static void updateRestartRegistration();
+
 static void sessionEndCancelled();
 
 static void closeSettingsWindow(const DocumentTab& account);
@@ -3921,6 +3923,7 @@ static DocumentTab& createTab(WindowState& window, const FilenameAndUri& filenam
         tab.docType = FileExtensions::docTypeFromFilename(filenameAndUri.filename);
 
     window.tabIds.push_back(tabId);
+    updateRestartRegistration();
 
     return tab;
 }
@@ -5176,6 +5179,7 @@ static void closeTab(WindowState& window, int tabId)
     RecoveredDocuments::endReopeningIfDecided();
 
     removeTabFromWindow(window, tabId);
+    updateRestartRegistration();
 }
 
 // A document the user may have edited goes only once its page answers CLOSE_WINDOW.
@@ -5301,6 +5305,61 @@ static const ULONGLONG SESSION_END_SAVE_TIMEOUT = 30000;
 // window of the app gets the announcement, and the documents are saved once.
 static bool savedForSessionEnd = false;
 
+// Ask Windows to start the app again after the session ends, with the files of the open documents
+// on the command line, so that they open again. Windows does that after a restart for an update,
+// and after a logout or a shutdown only when the user has turned on the restart of apps at sign-in.
+// The registration is the one in place when the session ends, so it follows each change to the
+// open documents. The documents go window by window, in the order of their tabs, as long as the
+// command line has room for them. A document of an account window has no file of its own, and a
+// recovered document that the user has not decided on opens at the next start anyway. With no
+// document to open, the app does not ask for a restart.
+static void updateRestartRegistration()
+{
+    std::wstring commandLine;
+    std::set<std::string> listed;
+    int left = 0;
+    for (const auto& [hWnd, window] : windows)
+    {
+        for (int tabId : window.tabIds)
+        {
+            const DocumentTab* tab = findTab(tabId);
+            if (!tab || tab->isConsole || tab->firstViewTabId ||
+                (tab->mode != DocumentMode::EDIT && tab->mode != DocumentMode::NEW))
+                continue;
+            const std::string& uri = tab->filenameAndUri.uri;
+            if (!uri.starts_with("file:") || recoveredDocument(uri) || !listed.insert(uri).second)
+                continue;
+
+            // A Windows path cannot hold a double quote.
+            const std::wstring argument =
+                L'"' + Util::string_to_wide_string(fileUriToWindowsPath(uri)) + L'"';
+            const size_t length = commandLine.size() + (commandLine.empty() ? 0 : 1) +
+                                  argument.size();
+            if (length >= RESTART_MAX_CMD_LINE)
+            {
+                ++left;
+                continue;
+            }
+            if (!commandLine.empty())
+                commandLine += L' ';
+            commandLine += argument;
+        }
+    }
+
+    if (commandLine.empty())
+    {
+        UnregisterApplicationRestart();
+        return;
+    }
+    if (left > 0)
+        LOG_DBG("The restart after the session opens " << listed.size() - left
+                                                      << " documents, not all");
+    const HRESULT result =
+        RegisterApplicationRestart(commandLine.c_str(), RESTART_NO_CRASH | RESTART_NO_HANG);
+    if (FAILED(result))
+        LOG_WRN("RegisterApplicationRestart() failed: " << Util::hresultName(result));
+}
+
 // The session ends, by a logout, a restart or a shutdown, and Windows ends the process without
 // closing its windows. Every page that can hold changes saves its document now, as the save timers
 // of wsd would do a little later, and this returns once each page has answered or the time is up.
@@ -5421,6 +5480,7 @@ static void reorderTab(WindowState& window, int fromIndex, int toIndex)
     const int tabId = window.tabIds[fromIndex];
     window.tabIds.erase(window.tabIds.begin() + fromIndex);
     window.tabIds.insert(window.tabIds.begin() + toIndex, tabId);
+    updateRestartRegistration();
 
     pushTabsToStrip(window);
     focusActiveDocument(window);
@@ -6283,6 +6343,7 @@ static void moveTabToWindow(int tabId, WindowState& target, int insertAt)
     target.tabIds.insert(target.tabIds.begin() +
                              (insertAt < 0 || insertAt > count ? count : insertAt),
                          tabId);
+    updateRestartRegistration();
     if (tab->webViewController)
     {
         tab->webViewController->put_ParentWindow(target.hWnd);
@@ -10611,6 +10672,7 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
                 data.mode = DocumentMode::EDIT;
             }
             recentFiles.add(data.filenameAndUri.uri);
+            updateRestartRegistration();
             data.docType = FileExtensions::docTypeFromFilename(filename);
             data.isModified = false;
             data.readyToClose = false;
