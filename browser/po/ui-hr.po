@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 17:23+0100\n"
-"PO-Revision-Date: 2026-12-05 16:46+0000\n"
+"PO-Revision-Date: 2026-12-09 17:54+0000\n"
 "Last-Translator: Milo Ivir <milotype@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Croatian <https://hosted.weblate.org/projects/collabora-"
 "online/collabora-ui/hr/>\n"
@@ -10520,7 +10520,7 @@ msgstr "Istraži novu {coolversion}"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:27-7
 msgid "Collabora Online Development Edition"
-msgstr "Razvojno Collabora Online izdanje"
+msgstr "Razvojno izdanje Collabora Online"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:28-7
 msgid ""
@@ -10549,7 +10549,7 @@ msgid ""
 msgstr ""
 "Pregledaj <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraonline.com/code-26-04-release-notes/\">bilješke uz izdanje</a> "
-"i saznaj sve o najnovijem razvojnom Collabora Online izdanju, koje je "
+"i saznaj sve o najnovijem razvojnom izdanju Collabora Online, koje je "
 "prikladno za obične korisnike i male timove."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:48-7

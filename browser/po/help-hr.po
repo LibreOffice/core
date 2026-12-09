@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 17:23+0200\n"
-"PO-Revision-Date: 2026-11-17 22:22+0000\n"
+"PO-Revision-Date: 2026-12-09 15:40+0000\n"
 "Last-Translator: Milo Ivir <milotype@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Croatian <https://hosted.weblate.org/projects/collabora-"
 "online/help/hr/>\n"
@@ -13,7 +13,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 #: html/cool-help.html%2Bdiv.h1:10-5
 msgid "Keyboard Shortcuts"
@@ -1914,7 +1914,6 @@ msgid "Idle document"
 msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.p:500-5
-#, fuzzy
 msgid ""
 "When <span class=\"productname\">{productname}</span> detects that there "
 "has not been any activity in the browser for a while, it puts the document "
@@ -2017,13 +2016,12 @@ msgstr ""
 "tablicu u prezentaciji."
 
 #: html/cool-help.html%2Bdiv.div.div.ol.li:520-7
-#, fuzzy
 msgid ""
 "Choose <span class=\"ui\">Insert</span> → <span class=\"ui\">Chart</span>. "
 "Customize your chart on the sidebar:"
 msgstr ""
-"Odaberi <span class=\"ui\">Umetni</span> → <span class=\"ui\">Dijagrami</"
-"span>. Prilagodi dijagram u bočnoj traci:"
+"Odaberi <span class=\"ui\">Umetni</span> → <span class=\"ui\">Dijagram</span>"
+". Prilagodi dijagram u bočnoj traci:"
 
 #: html/cool-help.html%2Bdiv.div.div.ol.div.img[alt]:523-53
 msgid ""
@@ -2171,13 +2169,12 @@ msgstr ""
 "Tekst s podcrtanom crvenom valovitom linijom ispod pogrešno napisanih riječi"
 
 #: html/cool-help.html%2Bdiv.div.div.p:548-5
-#, fuzzy
 msgid ""
 "To systematically spell-check the whole document use <span "
 "class=\"ui\">Spelling</span> on the <span class=\"ui\">Review</span> tab."
 msgstr ""
 "Za sustavnu provjeru pravopisa cijelog dokumenta koristi opciju <span "
-"class=\"ui\">Pravopis</span> u izborniku <span class=\"ui\">Alati</span>."
+"class=\"ui\">Pravopis</span> na kartivi <span class=\"ui\">Pregledaj</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:556-5
 msgid ""
@@ -2358,12 +2355,11 @@ msgstr ""
 "aktiviranje provjere valjanosti podataka:"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:596-7
-#, fuzzy
 msgid ""
 "Choose <span class=\"ui\">Validity</span> on the <span class=\"ui\">Data</"
 "span> tab. The <span class=\"ui\">Validity</span> dialog opens."
 msgstr ""
-"Odaberi <span class=\"ui\">Valjanost</span> u izborniku <span class=\"ui\">"
+"Odaberi <span class=\"ui\">Valjanost</span> na kartici <span class=\"ui\">"
 "Podaci</span>. Otvara se dijalog <span class=\"ui\">Valjanost</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.div.img[alt]:599-57
@@ -2899,15 +2895,14 @@ msgid "How can I check spelling in my language?"
 msgstr "Kako mogu provjeriti pravopis na svom jeziku?"
 
 #: html/cool-help.html%2Bdiv.div.div.p:737-5
-#, fuzzy
 msgid ""
 "Choose <span class=\"ui\">Review</span> → <span class=\"ui\">Language</"
 "span> and select the language for the whole document. Optionally you can "
 "set languages for the selected text and for the current paragraph."
 msgstr ""
-"Odaberi izbornik <span class=\"ui\">Alati</span> → <span class=\"ui\">"
-"Jezici</span> i odaberi jezik za cijeli dokument. Opcionalno postavi jezike "
-"za odabrani tekst i za trenutačni odlomak."
+"Odaberi <span class=\"ui\">Pregledaj</span> → <span class=\"ui\">Jezik</"
+"span> i odaberi jezik za cijeli dokument. Opcionalno postavi jezike za "
+"odabrani tekst i za trenutačni odlomak."
 
 #: html/cool-help.html%2Bdiv.div.div.h4:740-5
 msgid "How can I remove the red wavy lines in my document?"
@@ -2941,15 +2936,14 @@ msgid "Is there a thesaurus?"
 msgstr "Postoji li tezaurus?"
 
 #: html/cool-help.html%2Bdiv.div.div.p:749-5
-#, fuzzy
 msgid ""
 "Yes. Click in the word you want and choose <span class=\"ui\">Review</span> "
 "→ <span class=\"ui\">Thesaurus</span>. A dialog opens with many suggestions "
 "for replacements."
 msgstr ""
-"Da. Pritisni željenu riječ i odaberi <span class=\"ui\">Alati</span> → <span "
-"class=\"ui\">Tezaurus</span>. Otvara se dijalog s mnogim prijedlozima za "
-"zamjenu."
+"Da. Pritisni željenu riječ i odaberi <span class=\"ui\">Pregledaj</span> → "
+"<span class=\"ui\">Tezaurus</span>. Otvara se dijalog s mnogim prijedlozima "
+"za zamjenu."
 
 #: html/cool-help.html%2Bdiv.div.div.div.img[alt]:750-49
 msgid ""
@@ -2966,32 +2960,30 @@ msgstr ""
 "ukloniti iz mog dokumenta?"
 
 #: html/cool-help.html%2Bdiv.div.div.p:754-5
-#, fuzzy
 msgid ""
 "The <span class=\"blue\">¶</span> symbol is a formatting mark. It is used "
 "to help text alignment and editing and is not printed. To toggle it in the "
 "document display, choose <span class=\"ui\">View</span> → <span "
 "class=\"ui\">Formatting Marks</span>."
 msgstr ""
-"Simbol <span class=\"blue\">¶</span> je oznaka za formatiranje. Koristi se "
-"za pomoć pri poravnavanju i uređivanju teksta i ne ispisuje se. Za "
-"prikazivanje ili neprikazivanje u dokumentu odaberi izbornik <span "
-"class=\"ui\">Prikaz</span> → <span class=\"ui\">Oznaka formatiranja</span>."
+"Simbol <span class=\"blue\">¶</span> je oznaka formatiranja. Koristi se za "
+"pomoć pri poravnavanju i uređivanju teksta i ne ispisuje se. Za prikazivanje "
+"ili neprikazivanje u dokumentu odaberi <span class=\"ui\">Prikaz</span> → "
+"<span class=\"ui\">Oznaka formatiranja</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:761-5
 msgid "How do I get a word count of my document?"
 msgstr "Kako dobiti broj riječi mojeg dokumenta?"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:762-5
-#, fuzzy
 msgid ""
 "Word count is available in <span class=\"ui\">Review</span> → <span "
 "class=\"ui\">Word Count</span>. A dialog shows word counts for selection "
 "and for the whole document."
 msgstr ""
-"Broj riječi dostupan je u <span class=\"ui\">Alati</span> → <span "
-"class=\"ui\">Broj riječi</span>. Dijalog prikazuje broj riječi odabira i za "
-"cijeli dokument."
+"Broj riječi je dostupan u <span class=\"ui\">Pregledaj</span> → <span "
+"class=\"ui\">Broj riječi</span>. Dijalog prikazuje broj riječi za odabir i "
+"za cijeli dokument."
 
 #: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:763-50
 msgid ""
@@ -3098,9 +3090,8 @@ msgid "Additions are marked with colored underlined characters."
 msgstr "Dodani tekst je označen obojanim podcrtanim znakovima."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ul.li:786-7
-#, fuzzy
 msgid "All changed lines are marked with a vertical bar in the left margin."
-msgstr "Sve promjene su označene okomitom crtom u desnoj margini."
+msgstr "Sve promjene su označene okomitom crtom u lijevoj margini."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ul.li:787-7
 msgid ""
@@ -3115,7 +3106,6 @@ msgid ""
 msgstr "Promjenama dodijeljena boja ovisi o korisniku koji mijenja dokument."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:791-5
-#, fuzzy
 msgid ""
 "To hide the changes choose <span class=\"ui\">Review</span> → <span "
 "class=\"ui\">View Changes</span> → <span class=\"ui\">Hidden</span>, and "
@@ -3123,11 +3113,11 @@ msgid ""
 "changes are enabled but hidden, you still record changes and may "
 "inadvertently leave unwanted text available in the document."
 msgstr ""
-"Za prikazivanje ili skrivanje praćenja promjena odaberi <span class=\"ui\">"
-"Pregledaj</span> → <span class=\"ui\">Prikaži promjene</span> → <span "
-"class=\"ui\">Prikaži</span>. Imaj na umu, da ako su promjene praćenja "
-"uključene, ali skrivene, i dalje bilježiš promjene i možda nenamjerno "
-"ostavljaš neželjeni tekst u dokumentu."
+"Za skrivanje praćenja promjena odaberi <span class=\"ui\">Pregledaj</span> → "
+"<span class=\"ui\">Prikaži promjene</span> → <span class=\"ui\">Skriveno</"
+"span> i <span class=\"ui\">Ugrađeno</span> za ponovno prikazivanje. Imaj na "
+"umu, da ako su promjene praćenja uključene, ali skrivene, i dalje bilježiš "
+"promjene i možda nenamjerno ostavljaš neželjeni tekst u dokumentu."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:792-5
 msgid ""
@@ -3169,12 +3159,11 @@ msgid "Using the page style"
 msgstr "Upotreba stila stranice"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:800-7
-#, fuzzy
 msgid ""
 "Choose <span class=\"ui\">Format</span> → <span class=\"ui\">Page Style</"
 "span> and select the <span class=\"ui\">Page</span> tab"
 msgstr ""
-"Odaberi <span class=\"ui\">Format</span> → <span class=\"ui\">Stranica</"
+"Odaberi <span class=\"ui\">Format</span> → <span class=\"ui\">Stil stranice</"
 "span> i odaberi karticu <span class=\"ui\">Stranica</span>"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:801-7
@@ -3369,7 +3358,6 @@ msgid "What is “Clear Direct Formatting” icon?"
 msgstr "Čemu služi ikona „Ukloni izravno formatiranje”?"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:869-5
-#, fuzzy
 msgid ""
 "Direct formatting is formatting applied directly to the selected contents "
 "of a paragraph or a spreadsheet cell, and overlaps its assigned style "
@@ -3380,9 +3368,8 @@ msgstr ""
 "Izravno formatiranje je formatiranje koje se primjenjuje izravno na odabrani "
 "sadržaj odlomka ili polja proračunske tablice i preklapa se s dodijeljenim "
 "formatiranjem stilova. Za vraćanje formatiranja na postavke stila, odaberi "
-"polje teksta ili proračunske tablice i odaberi <span class=\"ui\">Format</"
-"span> → <span class=\"ui\">Ukloni izravno formatiranje</span> ili koristi "
-"gumb u alatnoj traci."
+"tekst ili polje proračunske tablice i odaberi <span class=\"ui\">Početna</"
+"span> → <span class=\"ui\">Ukloni izravno formatiranje</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:872-5
 msgid "How do I rename a sheet?"
@@ -3408,15 +3395,13 @@ msgid ""
 msgstr "Otvori prezentaciju u <span class=\"productname\">{productname}</span>"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:884-7
-#, fuzzy
 msgid ""
 "Either choose <span class=\"ui\">Slide Show</span> → <span "
 "class=\"ui\">From Beginning</span> or click on the left-most icon in the "
 "bottom of the slide panel:"
 msgstr ""
-"Odaberi <span class=\"ui\">Dijaprojekcija</span> → <span class=\"ui\">"
-"Dijaprojekcija u cjeloekranskom prikazu</span> ili pritisni krajnju lijevu "
-"ikonu na dnu ploče slajdova:"
+"Odaberi <span class=\"ui\">Dijaprojekcija</span> → <span class=\"ui\">Od "
+"početka</span> ili pritisni krajnju lijevu ikonu na dnu ploče slajdova:"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li.img[alt]:884-187
 msgid "slide show"

@@ -31,4 +31,5 @@
     <string name="webview_too_old_title">WebView se mora aktualizirati</string>
     <string name="webview_update">Traži nove verzije</string>
     <string name="webview_too_old_close">Zatvori</string>
+    <string name="webview_too_old_message">%1$s prikazuje dokumente pomoću WebView komponente ovog uređaja, ali je njezina verzija prestara.\n\nInstalirano: %2$s, verzija %3$d\nPotrebno: verzija %4$d ili novija\n\nProvjeri je li postoji nova verzija. Ako je nema, ovaj uređaj ne može otvarati dokumente s %1$s.</string>
 </resources>
