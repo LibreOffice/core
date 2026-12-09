@@ -2128,15 +2128,8 @@ cui/source/dialogs/SpellDialog.cxx
 cui/source/dialogs/cuifmsearch.cxx
 cui/source/dialogs/cuigaldlg.cxx
 cui/source/dialogs/cuigrfflt.cxx
-cui/source/dialogs/cuihyperdlg.cxx
-cui/source/dialogs/hldocntp.cxx
-cui/source/dialogs/hldoctp.cxx
-cui/source/dialogs/hlinettp.cxx
-cui/source/dialogs/hlmailtp.cxx
 cui/source/dialogs/hlmarkwn.cxx
-cui/source/dialogs/hltpbase.cxx
 cui/source/dialogs/hyphen.cxx
-cui/source/dialogs/iconcdlg.cxx
 cui/source/dialogs/insdlg.cxx
 cui/source/dialogs/insrc.cxx
 cui/source/dialogs/linkdlg.cxx
@@ -2165,21 +2158,14 @@ cui/source/inc/chardlg.hxx
 cui/source/inc/connect.hxx
 cui/source/inc/cuigaldlg.hxx
 cui/source/inc/cuigrfflt.hxx
-cui/source/inc/cuihyperdlg.hxx
 cui/source/inc/cuiimapwnd.hxx
 cui/source/inc/cuioptgenrl.hxx
 cui/source/inc/cuisrchdlg.hxx
 cui/source/inc/cuitabarea.hxx
 cui/source/inc/cuitabline.hxx
 cui/source/inc/grfpage.hxx
-cui/source/inc/hldocntp.hxx
-cui/source/inc/hldoctp.hxx
-cui/source/inc/hlinettp.hxx
-cui/source/inc/hlmailtp.hxx
 cui/source/inc/hlmarkwn.hxx
-cui/source/inc/hltpbase.hxx
 cui/source/inc/hyphen.hxx
-cui/source/inc/iconcdlg.hxx
 cui/source/inc/insdlg.hxx
 cui/source/inc/labdlg.hxx
 cui/source/inc/macroass.hxx
@@ -2981,7 +2967,6 @@ desktop/unx/source/args.hxx
 desktop/unx/source/file_image.hxx
 desktop/unx/source/file_image_unx.cxx
 desktop/unx/source/pagein.cxx
-desktop/unx/source/splashx.c
 desktop/unx/source/start.cxx
 desktop/win32/source/QuickStart/QuickStart.cxx
 desktop/win32/source/QuickStart/resource.h
@@ -3137,7 +3122,6 @@ editeng/inc/edtspell.hxx
 editeng/inc/eerdll2.hxx
 editeng/inc/outlundo.hxx
 editeng/inc/unomodel.hxx
-editeng/inc/paralist.hxx
 editeng/qa/items/borderline_test.cxx
 editeng/qa/lookuptree/lookuptree_test.cxx
 editeng/qa/unit/core-test.cxx
@@ -3216,14 +3200,12 @@ editeng/source/misc/svxacorr.cxx
 editeng/source/misc/swafopt.cxx
 editeng/source/misc/txtrange.cxx
 editeng/source/misc/unolingu.cxx
-editeng/source/outliner/outleeng.cxx
 editeng/source/outliner/outlin2.cxx
 editeng/source/outliner/outliner.cxx
 editeng/source/outliner/outlobj.cxx
 editeng/source/outliner/outlundo.cxx
 editeng/source/outliner/outlvw.cxx
 editeng/source/outliner/overflowingtxt.cxx
-editeng/source/outliner/paralist.cxx
 editeng/source/rtf/rtfitem.cxx
 editeng/source/rtf/svxrtf.cxx
 editeng/source/uno/UnoForbiddenCharsTable.cxx
@@ -5367,7 +5349,6 @@ include/svl/itemprop.hxx
 include/svl/itemset.hxx
 include/svl/languageoptions.hxx
 include/svl/lckbitem.hxx
-include/svl/legacyitem.hxx
 include/svl/listener.hxx
 include/svl/lngmisc.hxx
 include/svl/lockfilecommon.hxx
@@ -6733,7 +6714,6 @@ oox/source/drawingml/diagram/constraintlistcontext.cxx
 oox/source/drawingml/diagram/constraintlistcontext.hxx
 oox/source/drawingml/diagram/datamodel_oox.cxx
 oox/source/drawingml/diagram/datamodel_oox.hxx
-oox/source/drawingml/diagram/diagramhelper.cxx
 oox/source/drawingml/diagram/datamodelcontext.cxx
 oox/source/drawingml/diagram/datamodelcontext.hxx
 oox/source/drawingml/diagram/diagram.cxx
@@ -7886,7 +7866,6 @@ sc/source/core/tool/typedstrdata.cxx
 sc/source/core/tool/unitconv.cxx
 sc/source/core/tool/userlist.cxx
 sc/source/core/tool/viewopti.cxx
-sc/source/core/tool/zforauto.cxx
 sc/source/filter/dif/difexp.cxx
 sc/source/filter/dif/difimp.cxx
 sc/source/filter/excel/colrowst.cxx
@@ -8372,7 +8351,6 @@ sc/source/ui/dbgui/csvtablebox.cxx
 sc/source/ui/dbgui/dapidata.cxx
 sc/source/ui/dbgui/dapitype.cxx
 sc/source/ui/dbgui/dbnamdlg.cxx
-sc/source/ui/dbgui/dbtabladlg.cxx
 sc/source/ui/dbgui/dpgroupdlg.cxx
 sc/source/ui/dbgui/filtdlg.cxx
 sc/source/ui/dbgui/foptmgr.cxx
@@ -8649,7 +8627,6 @@ sc/source/ui/inc/viewfunc.hxx
 sc/source/ui/inc/viewutil.hxx
 sc/source/ui/miscdlgs/acredlin.cxx
 sc/source/ui/miscdlgs/anyrefdg.cxx
-sc/source/ui/miscdlgs/autofmt.cxx
 sc/source/ui/miscdlgs/conflictsdlg.cxx
 sc/source/ui/miscdlgs/crnrdlg.cxx
 sc/source/ui/miscdlgs/datafdlg.cxx
@@ -10683,7 +10660,6 @@ svl/source/items/itempool.cxx
 svl/source/items/itemprop.cxx
 svl/source/items/itemset.cxx
 svl/source/items/lckbitem.cxx
-svl/source/items/legacyitem.cxx
 svl/source/items/macitem.cxx
 svl/source/items/ptitem.cxx
 svl/source/items/rectitem.cxx
@@ -10849,7 +10825,6 @@ svx/inc/dragmt3d.hxx
 svx/inc/extrud3d.hxx
 svx/inc/galobj.hxx
 svx/inc/helpids.h
-svx/inc/legacyitem.hxx
 svx/inc/palettes.hxx
 svx/inc/sdgcoitm.hxx
 svx/inc/sdginitm.hxx
@@ -11183,7 +11158,6 @@ svx/source/items/e3ditem.cxx
 svx/source/items/galleryitem.cxx
 svx/source/items/grfitem.cxx
 svx/source/items/hlnkitem.cxx
-svx/source/items/legacyitem.cxx
 svx/source/items/numinf.cxx
 svx/source/items/ofaitem.cxx
 svx/source/items/pageitem.cxx
@@ -11340,7 +11314,6 @@ svx/source/stbctrls/insctrl.cxx
 svx/source/stbctrls/modctrl.cxx
 svx/source/stbctrls/pszctrl.cxx
 svx/source/stbctrls/selctrl.cxx
-svx/source/stbctrls/stbctrls.h
 svx/source/stbctrls/xmlsecctrl.cxx
 svx/source/stbctrls/zoomctrl.cxx
 svx/source/stbctrls/zoomsliderctrl.cxx
@@ -11644,7 +11617,6 @@ sw/inc/init.hxx
 sw/inc/iodetect.hxx
 sw/inc/istyleaccess.hxx
 sw/inc/itabenum.hxx
-sw/inc/legacyitem.hxx
 sw/inc/lineinfo.hxx
 sw/inc/list.hxx
 sw/inc/mdiexp.hxx
@@ -12155,7 +12127,6 @@ sw/source/core/layout/layact.cxx
 sw/source/core/layout/laycache.cxx
 sw/source/core/layout/layhelp.hxx
 sw/source/core/layout/layouter.cxx
-sw/source/core/layout/legacyitem.cxx
 sw/source/core/layout/movedfwdfrmsbyobjpos.cxx
 sw/source/core/layout/newfrm.cxx
 sw/source/core/layout/objectformatter.cxx
@@ -12582,7 +12553,6 @@ sw/source/ui/table/colwd.cxx
 sw/source/ui/table/instable.cxx
 sw/source/ui/table/rowht.cxx
 sw/source/ui/table/tabledlg.cxx
-sw/source/ui/table/tautofmt.cxx
 sw/source/ui/uno/swdetect.cxx
 sw/source/ui/uno/swdetect.hxx
 sw/source/ui/utlui/swrenamexnameddlg.cxx
@@ -12901,7 +12871,6 @@ sw/source/uibase/inc/swwrtshitem.hxx
 sw/source/uibase/inc/syncbtn.hxx
 sw/source/uibase/inc/tablemgr.hxx
 sw/source/uibase/inc/tabsh.hxx
-sw/source/uibase/inc/tautofmt.hxx
 sw/source/uibase/inc/textsh.hxx
 sw/source/uibase/inc/tmpdlg.hxx
 sw/source/uibase/inc/toxmgr.hxx
