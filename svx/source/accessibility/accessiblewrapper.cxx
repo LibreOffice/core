@@ -381,13 +381,15 @@ css::uno::Sequence<css::uno::Type> SAL_CALL OAccessibleContextWrapper::getTypes(
                                          OComponentProxyAggregationHelper::getTypes());
 }
 
-OAccessibleContextWrapper::OAccessibleContextWrapper( const Reference< XComponentContext >& _rxContext,
-        const Reference< XAccessibleContext >& _rxInnerAccessibleContext, const Reference< XAccessible >& _rxOwningAccessible,
-        const Reference< XAccessible >& _rxParentAccessible )
+OAccessibleContextWrapper::OAccessibleContextWrapper(
+    const Reference<XComponentContext>& _rxContext,
+    const Reference<XAccessibleContext>& _rxInnerAccessibleContext,
+    const rtl::Reference<OAccessibleWrapper>& rpOwningAccessible,
+    const Reference<XAccessible>& _rxParentAccessible)
     :OAccessibleContextWrapper_CBase( m_aMutex )
     , OComponentProxyAggregationHelper( _rxContext, rBHelper )
     ,m_xInnerContext( _rxInnerAccessibleContext )
-    ,m_xOwningAccessible( _rxOwningAccessible )
+    , m_pOwningAccessible(rpOwningAccessible)
     ,m_xParentAccessible( _rxParentAccessible )
     // initialize the mapper for our children
     , m_xChildMapper(new OWrappedAccessibleChildrenManager(getComponentContext()))
@@ -397,7 +399,7 @@ OAccessibleContextWrapper::OAccessibleContextWrapper( const Reference< XComponen
     sal_Int64 aStates = m_xInnerContext->getAccessibleStateSet();
     m_xChildMapper->setTransientChildren(aStates & AccessibleStateType::MANAGES_DESCENDANTS);
 
-    m_xChildMapper->setOwningAccessible(m_xOwningAccessible);
+    m_xChildMapper->setOwningAccessible(m_pOwningAccessible);
 
     aggregateProxy();
 }

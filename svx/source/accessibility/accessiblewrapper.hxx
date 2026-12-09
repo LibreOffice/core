@@ -124,8 +124,8 @@ class OAccessibleContextWrapper final : public cppu::BaseMutex,
 private:
     /// the context we're wrapping (properly typed, in opposite to OComponentProxyAggregationHelper::m_xInner)
     css::uno::Reference<css::accessibility::XAccessibleContext> m_xInnerContext;
-    /// the XAccessible which created this context
-    css::uno::Reference<css::accessibility::XAccessible> m_xOwningAccessible;
+    /// the OAccessibleWrapper which created this context
+    rtl::Reference<OAccessibleWrapper> m_pOwningAccessible;
     /// the XAccessible which is to be returned in getAccessibleParent
     css::uno::Reference<css::accessibility::XAccessible> m_xParentAccessible;
 
@@ -142,8 +142,8 @@ public:
         @param _rxInnerAccessibleContext
             the object to wrap
 
-        @param _rxOwningAccessible
-            The XAccessible which created this object. This is necessary because children
+        @param rpOwningAccessible
+            The OAccessibleWrapper which created this object. This is necessary because children
             of our wrapped context need to be wrapped, too, and if they're asked for a parent,
             they of course should return the proper parent<br/>
             The object will be held with a hard reference
@@ -154,7 +154,7 @@ public:
     OAccessibleContextWrapper(
         const css::uno::Reference< css::uno::XComponentContext >& _rxContext,
         const css::uno::Reference< css::accessibility::XAccessibleContext >& _rxInnerAccessibleContext,
-        const css::uno::Reference< css::accessibility::XAccessible >& _rxOwningAccessible,
+        const rtl::Reference<OAccessibleWrapper>& rpOwningAccessible,
         const css::uno::Reference< css::accessibility::XAccessible >& _rxParentAccessible
     );
 
