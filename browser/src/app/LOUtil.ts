@@ -989,6 +989,7 @@ class LOUtil {
 			// switch to compact mode: 1st hidden element in the top toolbar
 			closemobile: 'closedocmobile',
 			'sidebardeck.shapesdeck': 'basicshapes',
+			backstage: 'file',
 			'file-saveas': 'saveas',
 			savegraphic: 'saveas',
 			videobackground: 'insertmultimedia',

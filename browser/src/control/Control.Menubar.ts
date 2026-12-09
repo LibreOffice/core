@@ -31,6 +31,8 @@ interface MenuItem {
 	hideWhenDisabled?: boolean;
 	mobileapp?: boolean;
 	iosapp?: boolean;
+	// Features to show/hide the item with. If not provided, Platform.ALL is assumed
+	features?: Platform;
 	tablet?: boolean;
 	tag?: string;
 	accessibility?: { combination?: string; };
@@ -1211,8 +1213,9 @@ class Menubar extends window.L.Control {
 		],
 
 		mobiletext:  [
+			{name: _UNO('.uno:PickList', 'text'), id: 'backstage', type: 'action', features: window.features.backstage},
 			{name: _('Search'), id: 'recsearch', type: 'action'},
-			{name: _UNO('.uno:PickList', 'text'), id: 'file', type: 'menu', menu: [
+			{name: _UNO('.uno:PickList', 'text'), id: 'file', type: 'menu', features: ~window.features.backstage, menu: [
 				{name: _UNO('.uno:Save', 'text'), unoid: '.uno:Save', id: 'save', type: 'action'},
 				{name: _UNO('.uno:SaveAs', 'text'), unoid: '.uno:SaveAs', id: 'saveas', type: 'action'},
 				{name: _('Export as'), id: 'exportas', type: 'menu', menu: exportAsMenu('text')},
@@ -1221,7 +1224,7 @@ class Menubar extends window.L.Control {
 				{type: 'separator'},
 				{name: _UNO('.uno:Print', 'text'), unoid: '.uno:Print', id: 'print', type: 'action'},
 			]},
-			{name: !window.ThisIsAnApp ? _('Download as') : _('Export as'), id: 'downloadas', type: 'menu', menu: downloadAsMenu('text')},
+			{name: !window.ThisIsAnApp ? _('Download as') : _('Export as'), id: 'downloadas', type: 'menu', features: ~window.features.backstage, menu: downloadAsMenu('text')},
 			{name: _UNO('.uno:EditMenu', 'text'), id: 'editmenu', type: 'menu', menu: [
 				{uno: '.uno:Undo'},
 				{uno: '.uno:Redo'},
@@ -1262,12 +1265,13 @@ class Menubar extends window.L.Control {
 			{name: _UNO('.uno:RunMacro'), id: 'runmacro', uno: '.uno:RunMacro'},
 			{name: _('Latest Updates'), id: 'latestupdates', type: 'action', iosapp: false},
 			{name: _('Send Feedback'), id: 'feedback', type: 'action', mobileapp: false},
-			{name: _('About'), id: 'about', type: 'action'},
+			{name: _('About'), id: 'about', type: 'action', features: ~window.features.backstage},
 		],
 
 		mobilepresentation: [
+			{name: _UNO('.uno:PickList', 'presentation'), id: 'backstage', type: 'action', features: window.features.backstage},
 			{name: _('Search'), id: 'recsearch', type: 'action'},
-			{name: _UNO('.uno:PickList', 'presentation'), id: 'file', type: 'menu', menu: [
+			{name: _UNO('.uno:PickList', 'presentation'), id: 'file', type: 'menu', features: ~window.features.backstage, menu: [
 				{name: _UNO('.uno:Save', 'presentation'), unoid: '.uno:Save', id: 'save', type: 'action'},
 				{name: _UNO('.uno:SaveAs', 'presentation'), unoid: '.uno:SaveAs', id: 'saveas', type: 'action'},
 				{name: _('Export as'), id: 'exportas', type: 'menu', menu: exportAsMenu('presentation')},
@@ -1276,7 +1280,7 @@ class Menubar extends window.L.Control {
 				{type: 'separator'},
 				{name: _UNO('.uno:Print', 'presentation'), uno: '.uno:Print', id: 'print', type: 'action'},
 			]},
-			{name: !window.ThisIsAnApp ? _('Download as') : _('Export as'), id: 'downloadas', type: 'menu', menu: downloadAsMenu('presentation')},
+			{name: !window.ThisIsAnApp ? _('Download as') : _('Export as'), id: 'downloadas', type: 'menu', features: ~window.features.backstage, menu: downloadAsMenu('presentation')},
 			{name: _UNO('.uno:EditMenu', 'presentation'), id: 'editmenu', type: 'menu', menu: [
 				{uno: '.uno:Undo'},
 				{uno: '.uno:Redo'},
@@ -1319,12 +1323,13 @@ class Menubar extends window.L.Control {
 			{name: _('Fullscreen Presentation'), id: 'fullscreen-presentation', type: 'action'},
 			{name: _('Latest Updates'), id: 'latestupdates', type: 'action', iosapp: false},
 			{name: _('Send Feedback'), id: 'feedback', type: 'action', mobileapp: false},
-			{name: _('About'), id: 'about', type: 'action'},
+			{name: _('About'), id: 'about', type: 'action', features: ~window.features.backstage},
 		],
 
 		mobiledrawing: [
+			{name: _UNO('.uno:PickList', 'presentation'), id: 'backstage', type: 'action', features: window.features.backstage},
 			{name: _('Search'), id: 'recsearch', type: 'action'},
-			{name: _UNO('.uno:PickList', 'presentation'), id: 'file', type: 'menu', menu: [
+			{name: _UNO('.uno:PickList', 'presentation'), id: 'file', type: 'menu', features: ~window.features.backstage, menu: [
 				{name: _UNO('.uno:Save', 'presentation'), unoid: '.uno:Save', id: 'save', type: 'action'},
 				{name: _UNO('.uno:SaveAs', 'presentation'), unoid: '.uno:SaveAs', id: 'saveas', type: 'action'},
 				{name: _('Export as'), id: 'exportas', type: 'menu', menu: exportAsMenu('drawing')},
@@ -1332,7 +1337,7 @@ class Menubar extends window.L.Control {
 				{name: _UNO('.uno:Print', 'presentation'), unoid: '.uno:Print', id: 'print', type: 'action'},
 				{name: _('See Revision History'), id: 'rev-history', type: 'action'},
 			]},
-			{name: !window.ThisIsAnApp ? _('Download as') : _('Export as'), id: 'downloadas', type: 'menu', menu: downloadAsMenu('drawing')},
+			{name: !window.ThisIsAnApp ? _('Download as') : _('Export as'), id: 'downloadas', type: 'menu', features: ~window.features.backstage, menu: downloadAsMenu('drawing')},
 			{name: _UNO('.uno:EditMenu', 'presentation'), id: 'editmenu', type: 'menu', menu: [
 				{uno: '.uno:Undo'},
 				{uno: '.uno:Redo'},
@@ -1369,12 +1374,13 @@ class Menubar extends window.L.Control {
 			{name: _UNO('.uno:RunMacro'), id: 'runmacro', uno: '.uno:RunMacro'},
 			{name: _('Latest Updates'), id: 'latestupdates', type: 'action', iosapp: false},
 			{name: _('Send Feedback'), id: 'feedback', type: 'action', mobileapp: false},
-			{name: _('About'), id: 'about', type: 'action'},
+			{name: _('About'), id: 'about', type: 'action', features: ~window.features.backstage},
 		],
 
 		mobilespreadsheet: [
+			{name: _UNO('.uno:PickList', 'spreadsheet'), id: 'backstage', type: 'action', features: window.features.backstage},
 			{name: _('Search'), id: 'recsearch', type: 'action'},
-			{name: _UNO('.uno:PickList', 'spreadsheet'), id: 'file', type: 'menu', menu: [
+			{name: _UNO('.uno:PickList', 'spreadsheet'), id: 'file', type: 'menu', features: ~window.features.backstage, menu: [
 				{name: _UNO('.uno:Save', 'spreadsheet'), unoid: '.uno:Save', id: 'save', type: 'action'},
 				{name: _UNO('.uno:SaveAs', 'spreadsheet'), unoid: '.uno:SaveAs', id: 'saveas', type: 'action'},
 				{name: _('Export as'), id: 'exportas', type: 'menu', menu: exportAsMenu('spreadsheet')},
@@ -1385,7 +1391,7 @@ class Menubar extends window.L.Control {
 				{name: _('Define Print Area'), uno: '.uno:DefinePrintArea' },
 				{name: _('Remove Print Area'), uno: '.uno:DeletePrintArea' },
 			]},
-			{name: !window.ThisIsAnApp ? _('Download as') : _('Export as'), id: 'downloadas', type: 'menu', menu: downloadAsMenu('spreadsheet')},
+			{name: !window.ThisIsAnApp ? _('Download as') : _('Export as'), id: 'downloadas', type: 'menu', features: ~window.features.backstage, menu: downloadAsMenu('spreadsheet')},
 			{name: _UNO('.uno:EditMenu', 'spreadsheet'), id: 'editmenu', type: 'menu', menu: [
 				{uno: '.uno:Undo'},
 				{uno: '.uno:Redo'},
@@ -1446,7 +1452,7 @@ class Menubar extends window.L.Control {
 			{name: _UNO('.uno:RunMacro'), id: 'runmacro', uno: '.uno:RunMacro'},
 			{name: _('Latest Updates'), id: 'latestupdates', type: 'action', iosapp: false},
 			{name: _('Send Feedback'), id: 'feedback', type: 'action', mobileapp: false},
-			{name: _('About'), id: 'about', type: 'action'},
+			{name: _('About'), id: 'about', type: 'action', features: ~window.features.backstage},
 		],
 
 		mobileInsertMenu : {
@@ -2751,6 +2757,8 @@ class Menubar extends window.L.Control {
 			|| id === 'recordcamera'
 			|| id === 'recordaudio') {
 			app.dispatcher.dispatch(id);
+		} else if (id === 'backstage') {
+			app.map.backstageView?.show();
 		} else if (id === ('settings-dialog')) {
 			this._map.settings.showSettingsDialog();
 		} else if (id === 'insertcomment') {
@@ -3003,7 +3011,7 @@ class Menubar extends window.L.Control {
 			 * If there's no backstage view, we ask the integrator to create a document
 			 * of the same type...
 			 */
-			if (window.detect(window.features.backstage))
+			if (window.detect(window.features.backstageNew))
 				app.LOUtil.openTemplatesFromDocumentLogo(aItem, this._map);
 			else
 				aItem.addEventListener('click', () => this._createDocument());
@@ -3026,6 +3034,9 @@ class Menubar extends window.L.Control {
 			return false;
 		}
 		if (window.ThisIsTheiOSApp && menuItem.iosapp === false) {
+			return false;
+		}
+		if (menuItem.features !== undefined && !window.detect(menuItem.features)) {
 			return false;
 		}
 		if (menuItem.id === 'about' && (window.L.DomUtil.get('about-dialog') === null)) {

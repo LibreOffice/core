@@ -127,7 +127,7 @@ window.L.Control.Notebookbar = window.L.Control.extend({
 				docLogo.setAttribute('data-cooltip', iconTooltip);
 			}
 			app.LOUtil.syncDocumentLogoAriaLabel(docLogo);
-			if (window.detect(window.features.backstage))
+			if (window.detect(window.features.backstageNew))
 				app.LOUtil.openTemplatesFromDocumentLogo(docLogo, this.map);
 			window.L.control.attachTooltipEventListener(docLogo, this.map);
 			$('.main-nav').prepend(docLogoHeader);

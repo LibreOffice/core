@@ -132,7 +132,42 @@ const features = {
 	 * The file backstage is an alternative view for the "file" tab which supports
 	 * opening documents, viewing properties, etc. in a fullscreen page
 	 */
-	backstage: Platform.APP_LINUX | Platform.APP_MAC | Platform.APP_WINDOWS,
+	backstage:
+		Platform.APP_ANDROID |
+		Platform.APP_CHROMEOS |
+		Platform.APP_IOS |
+		Platform.APP_LINUX |
+		Platform.APP_MAC |
+		Platform.APP_WINDOWS,
+	/**
+	 * Environments which can use the home tab of the file backstage
+	 */
+	backstageHome: Platform.APP_LINUX | Platform.APP_MAC | Platform.APP_WINDOWS,
+	/**
+	 * Environments which can use the new tab of the file backstage
+	 */
+	backstageNew: Platform.APP_LINUX | Platform.APP_MAC | Platform.APP_WINDOWS,
+	/**
+	 * Environments which can use the open tab of the file backstage
+	 */
+	backstageOpen: Platform.APP_LINUX | Platform.APP_MAC | Platform.APP_WINDOWS,
+	/**
+	 * Environments which can use the save as button in the file backstage
+	 */
+	backstageSaveAs: Platform.APP_LINUX | Platform.APP_MAC | Platform.APP_WINDOWS,
+	/**
+	 * Environments which can use the sign button in the file backstage
+	 */
+	backstageSign: Platform.APP_LINUX | Platform.APP_MAC | Platform.APP_WINDOWS,
+	/**
+	 * Environments which can use the quit button in the file backstage
+	 */
+	backstageQuit: Platform.APP_LINUX | Platform.APP_MAC | Platform.APP_WINDOWS,
+	/**
+	 * Environments which can use the options menu in the file backstage
+	 */
+	backstageOptions:
+		Platform.APP_LINUX | Platform.APP_MAC | Platform.APP_WINDOWS,
 
 	/**
 	 * Environments which show file shortcuts as acting locally on the machine (e.g. "Print" instead of "Print (Download as PDF)")

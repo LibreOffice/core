@@ -69,6 +69,13 @@ describe('Backstage view', function () {
 	// the only app that keeps templates of the user.
 	async function showBackstage(withUserTemplates = false): Promise<void> {
 		page.window.features.backstage = page.window.Platform.ALL;
+		page.window.features.backstageHome = page.window.Platform.ALL;
+		page.window.features.backstageNew = page.window.Platform.ALL;
+		page.window.features.backstageOpen = page.window.Platform.ALL;
+		page.window.features.backstageSaveAs = page.window.Platform.ALL;
+		page.window.features.backstageSign = page.window.Platform.ALL;
+		page.window.features.backstageQuit = page.window.Platform.ALL;
+		page.window.features.backstageOptions = page.window.Platform.ALL;
 		view = new page.window.L.Control.BackstageView(page.map);
 		if (withUserTemplates) view.hasUserTemplates = () => true;
 		view.show();

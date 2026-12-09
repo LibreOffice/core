@@ -151,7 +151,9 @@ class BackstageView extends window.L.Class {
 		);
 
 		if (this.isInEditorFrame()) this.renderOpenView();
-		else this.renderHomeView();
+		else if (window.detect(window.features.backstageHome))
+			this.renderHomeView();
+		else this.renderInfoView();
 		return container;
 	}
 
@@ -162,10 +164,9 @@ class BackstageView extends window.L.Class {
 	}
 
 	private isPdfOpen(): boolean {
-		// The backstage only exists in the desktop apps, which do not populate
-		// the WOPI CheckFileInfo properties: take the file name from the
-		// document URL. Its directory is obfuscated, but the file name keeps
-		// its real extension.
+		// The backstage only exists in the apps, which do not populate the WOPI
+		// CheckFileInfo properties: take the file name from the document URL. Its
+		// directory is obfuscated, but the file name keeps its real extension.
 		const name: string = String(this.map.options.doc || '').split('?')[0];
 		return name.toLowerCase().endsWith('.pdf');
 	}
@@ -178,7 +179,9 @@ class BackstageView extends window.L.Class {
 				type: 'view',
 				viewType: 'home',
 				icon: 'lc_home.svg',
-				visible: !this.isInEditorFrame(),
+				visible:
+					window.detect(window.features.backstageHome) &&
+					!this.isInEditorFrame(),
 			},
 			{
 				id: 'new',
@@ -186,7 +189,9 @@ class BackstageView extends window.L.Class {
 				type: 'view',
 				viewType: 'templates',
 				icon: 'lc_newdoc.svg',
-				visible: !this.isInEditorFrame(),
+				visible:
+					window.detect(window.features.backstageNew) &&
+					!this.isInEditorFrame(),
 			},
 			{
 				id: 'open',
@@ -195,13 +200,17 @@ class BackstageView extends window.L.Class {
 				actionType: 'open',
 				viewType: 'open',
 				icon: 'lc_open.svg',
-				visible: true,
+				visible: window.detect(window.features.backstageOpen),
 			},
 			{
 				type: 'separator',
 				id: 'sidebar-common-break',
 				label: '',
-				visible: !this.isStarterMode,
+				visible:
+					!this.isStarterMode &&
+					((window.detect(window.features.backstageNew) &&
+						!this.isInEditorFrame()) ||
+						window.detect(window.features.backstageOpen)),
 			},
 			{
 				id: 'share',
@@ -233,7 +242,10 @@ class BackstageView extends window.L.Class {
 				type: 'action',
 				actionType: 'saveas',
 				icon: 'lc_saveacopy.svg',
-				visible: !this.isStarterMode && this.isFeatureEnabled('saveAs'),
+				visible:
+					!this.isStarterMode &&
+					window.detect(window.features.backstageSaveAs) &&
+					this.isFeatureEnabled('saveAs'),
 			},
 			{
 				id: 'print',
@@ -270,6 +282,7 @@ class BackstageView extends window.L.Class {
 				// signed here (use Insert > Signature Line instead).
 				visible:
 					!this.isStarterMode &&
+					window.detect(window.features.backstageSign) &&
 					!!window.documentSigningEnabled &&
 					!this.isPdfOpen(),
 			},
@@ -277,14 +290,16 @@ class BackstageView extends window.L.Class {
 				type: 'separator',
 				id: 'sidebar-horizontal-break',
 				label: '',
-				visible: !this.isStarterMode || window.mode.isCODesktop(),
+				visible:
+					window.detect(window.features.backstageOptions) ||
+					(!this.isStarterMode && window.detect(window.features.backstageQuit)),
 			},
 			{
 				id: 'quit',
 				label: _('Quit'),
 				type: 'action',
 				actionType: 'quit',
-				visible: window.mode.isCODesktop(),
+				visible: window.detect(window.features.backstageQuit),
 			},
 			{
 				id: 'options',
@@ -296,6 +311,7 @@ class BackstageView extends window.L.Class {
 					this.isStarterMode ?
 						_('Open Options from the File tab of a document')
 					:	undefined,
+				visible: window.detect(window.features.backstageOptions),
 			},
 			{
 				id: 'about',
@@ -1800,8 +1816,10 @@ class BackstageView extends window.L.Class {
 			this.renderOpenView();
 		} else if (tab === 'new') {
 			this.renderNewView();
-		} else {
+		} else if (window.detect(window.features.backstageHome)) {
 			this.renderHomeView();
+		} else {
+			this.renderInfoView();
 		}
 
 		const activeTab =
