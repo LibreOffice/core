@@ -27,6 +27,7 @@
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace
@@ -417,7 +418,7 @@ std::string validateBlocks(const Poco::JSON::Object::Ptr& slide, std::size_t ind
             Poco::JSON::Array::Ptr items = block->getArray("items");
             if (!items || items->size() == 0)
                 return prefix + "a bullets block needs a non-empty \"items\" array.";
-            if (static_cast<int>(items->size()) > budgets.maxItemsPerBullets)
+            if (std::cmp_greater(items->size(), budgets.maxItemsPerBullets))
                 return prefix + "a bullets block may list at most " +
                        std::to_string(budgets.maxItemsPerBullets) + " items, found " +
                        std::to_string(items->size()) + ".";
@@ -435,8 +436,8 @@ std::string validateBlocks(const Poco::JSON::Object::Ptr& slide, std::size_t ind
                 // The emphasis markers are stripped before display, so the
                 // length rule counts only the visible text.
                 if (exceedsRawLength(item, budgets.maxItemLength) ||
-                    static_cast<int>(utf16Length(parseEmphasis(item).plain)) >
-                        budgets.maxItemLength)
+                    std::cmp_greater(utf16Length(parseEmphasis(item).plain),
+                                     budgets.maxItemLength))
                     return prefix + "a bullet item exceeds " +
                            std::to_string(budgets.maxItemLength) + " characters.";
             }
@@ -451,7 +452,7 @@ std::string validateBlocks(const Poco::JSON::Object::Ptr& slide, std::size_t ind
                 return prefix + "a text block exceeds " +
                        std::to_string(budgets.maxItemLength) + " characters.";
             const std::string plain = parseEmphasis(text).plain;
-            if (static_cast<int>(utf16Length(plain)) > budgets.maxItemLength)
+            if (std::cmp_greater(utf16Length(plain), budgets.maxItemLength))
                 return prefix + "a text block exceeds " +
                        std::to_string(budgets.maxItemLength) + " characters.";
             // The figure is set very large, so a sentence in its place fills the slide with
@@ -874,7 +875,7 @@ std::optional<std::string> validateSlideSpec(const Poco::JSON::Object::Ptr& slid
     if (title.empty())
         return slidePrefix(index, intent) +
                "\"title\" is required and must be a non-empty string.";
-    if (static_cast<int>(utf16Length(title)) > budgets.maxTitleLength)
+    if (std::cmp_greater(utf16Length(title), budgets.maxTitleLength))
         return slidePrefix(index, intent) + "title exceeds " +
                std::to_string(budgets.maxTitleLength) + " characters.";
 
@@ -889,19 +890,19 @@ std::optional<std::string> validateSlideSpec(const Poco::JSON::Object::Ptr& slid
             return slidePrefix(index, intent) + "an image slide needs an \"image\" object with a"
                                                 " non-empty \"brief\" and \"alt\".";
         const std::string alt = getString(image, "alt");
-        if (static_cast<int>(utf16Length(alt)) > budgets.maxItemLength)
+        if (std::cmp_greater(utf16Length(alt), budgets.maxItemLength))
             return slidePrefix(index, intent) + "image alt text exceeds " +
                    std::to_string(budgets.maxItemLength) + " characters.";
         // The brief becomes an image-generation prompt, so it gets the roomiest
         // text budget, the one speaker notes use.
         const std::string brief = getString(image, "brief");
-        if (static_cast<int>(utf16Length(brief)) > budgets.maxNotesLength)
+        if (std::cmp_greater(utf16Length(brief), budgets.maxNotesLength))
             return slidePrefix(index, intent) + "image brief exceeds " +
                    std::to_string(budgets.maxNotesLength) + " characters.";
     }
 
     const std::string notes = getString(slideObj, "notes");
-    if (static_cast<int>(utf16Length(notes)) > budgets.maxNotesLength)
+    if (std::cmp_greater(utf16Length(notes), budgets.maxNotesLength))
         return slidePrefix(index, intent) + "notes exceed " +
                std::to_string(budgets.maxNotesLength) + " characters.";
 
@@ -915,7 +916,7 @@ std::optional<std::string> validateOutline(const Poco::JSON::Object::Ptr& outlin
         return std::string("Outline must be a JSON object with a \"slides\" array.");
 
     const std::string deckTitle = getString(outlineObj, "title");
-    if (static_cast<int>(utf16Length(deckTitle)) > budgets.maxTitleLength)
+    if (std::cmp_greater(utf16Length(deckTitle), budgets.maxTitleLength))
         return "The deck title exceeds " + std::to_string(budgets.maxTitleLength) + " characters.";
 
     Poco::JSON::Array::Ptr slides = outlineObj->getArray("slides");
@@ -923,7 +924,7 @@ std::optional<std::string> validateOutline(const Poco::JSON::Object::Ptr& outlin
         return std::string("Outline must have a \"slides\" array.");
     if (slides->size() == 0)
         return std::string("An outline needs at least one slide.");
-    if (static_cast<int>(slides->size()) > budgets.maxSlides)
+    if (std::cmp_greater(slides->size(), budgets.maxSlides))
         return "An outline may have at most " + std::to_string(budgets.maxSlides) + " slides, found " +
                std::to_string(slides->size()) + ".";
 
@@ -949,12 +950,12 @@ std::optional<std::string> validateOutline(const Poco::JSON::Object::Ptr& outlin
         if (title.empty())
             return slidePrefix(i, intent) +
                    "\"title\" is required and must be a non-empty string.";
-        if (static_cast<int>(utf16Length(title)) > budgets.maxTitleLength)
+        if (std::cmp_greater(utf16Length(title), budgets.maxTitleLength))
             return slidePrefix(i, intent) + "title exceeds " +
                    std::to_string(budgets.maxTitleLength) + " characters.";
 
         const std::string gist = getString(slide, "gist");
-        if (static_cast<int>(utf16Length(gist)) > budgets.maxGistLength)
+        if (std::cmp_greater(utf16Length(gist), budgets.maxGistLength))
             return slidePrefix(i, intent) + "gist exceeds " +
                    std::to_string(budgets.maxGistLength) + " characters.";
     }

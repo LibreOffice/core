@@ -37,6 +37,7 @@
 #include <optional>
 #include <set>
 #include <sstream>
+#include <utility>
 
 namespace
 {
@@ -257,7 +258,7 @@ CompiledDeck compileDeck(const Poco::JSON::Object::Ptr& spec, const DesignTempla
         compiled.errorText = "Set \"slides\" to an array of at least one slide.";
         return compiled;
     }
-    if (static_cast<int>(slides->size()) > design.budgets.maxSlides)
+    if (std::cmp_greater(slides->size(), design.budgets.maxSlides))
     {
         compiled.errorText = "A deck may have at most " +
                              std::to_string(design.budgets.maxSlides) +
