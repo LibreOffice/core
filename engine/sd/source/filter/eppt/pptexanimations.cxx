@@ -1408,11 +1408,11 @@ Any AnimationExporter::convertAnimateValue( const Any& rSourceValue, std::u16str
         else if ( rSourceValue >>= nColor )
         {
             aDest += "rgb("
-                  +  OUString::number( static_cast<sal_Int8>(nColor) )
+                  +  OUString::number( static_cast<sal_uInt8>( nColor >> 16 ) )
                   +  aP
-                  +  OUString::number( static_cast<sal_Int8>( nColor >> 8 ) )
+                  +  OUString::number( static_cast<sal_uInt8>( nColor >> 8 ) )
                   +  aP
-                  +  OUString::number( static_cast<sal_Int8>( nColor >> 16 ) )
+                  +  OUString::number( static_cast<sal_uInt8>(nColor) )
                   +  ")";
         }
     }

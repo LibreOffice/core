@@ -7,6 +7,13 @@
   <style:style style:name="dp1" style:family="drawing-page">
    <style:drawing-page-properties smil:type="barWipe" smil:subtype="topToBottom"/>
   </style:style>
+  <style:style style:name="gr1" style:family="graphic">
+   <style:graphic-properties draw:fill="solid" draw:fill-color="#ffffa6" draw:stroke="none" draw:textarea-vertical-align="middle" draw:auto-grow-height="false"/>
+  </style:style>
+  <style:style style:name="P1" style:family="paragraph">
+   <style:paragraph-properties fo:text-align="center"/>
+   <style:text-properties fo:color="#c9211e" fo:font-size="42pt"/>
+  </style:style>
  </office:automatic-styles>
  <office:master-styles>
   <style:master-page style:name="Default" style:page-layout-name="PM0"/>
@@ -14,25 +21,28 @@
  <office:body>
   <office:presentation>
    <draw:page draw:name="page1" draw:style-name="dp1" draw:master-page-name="Default" xml:id="id1" draw:id="id1">
-    <draw:rect xml:id="id2" draw:id="id2" svg:x="2cm" svg:y="2cm" svg:width="10cm" svg:height="4cm">
-     <text:p>Letters</text:p>
-    </draw:rect>
+    <draw:custom-shape draw:style-name="gr1" draw:text-style-name="P1" xml:id="id2" draw:id="id2" svg:x="2.825cm" svg:y="2.586cm" svg:width="11.861cm" svg:height="6.006cm">
+     <text:p text:style-name="P1">Word by word</text:p>
+     <draw:enhanced-geometry svg:viewBox="0 0 21600 21600" draw:type="rectangle" draw:enhanced-path="M 0 0 L 21600 0 21600 21600 0 21600 0 0 Z N"/>
+    </draw:custom-shape>
     <anim:par presentation:node-type="timing-root">
      <anim:par smil:begin="id1.begin">
       <anim:transitionFilter smil:dur="1.001s" smil:type="barWipe" smil:subtype="topToBottom"/>
      </anim:par>
      <anim:seq presentation:node-type="main-sequence">
-      <anim:par smil:begin="indefinite">
+      <anim:par smil:begin="next">
        <anim:par smil:begin="0s">
-        <anim:par smil:begin="1.003s" smil:fill="hold" smil:repeatCount="1.001" presentation:node-type="on-click" presentation:preset-class="custom">
-         <anim:animate smil:dur="1.001s" smil:fill="hold" smil:targetElement="id2" smil:attributeName="x" smil:values="x;x+0.1;x" smil:keyTimes="0;0.29;1"/>
+        <anim:par smil:begin="1.003s" smil:fill="hold" smil:repeatCount="1.001" presentation:text-only="true" presentation:node-type="on-click" presentation:preset-class="emphasis" presentation:preset-id="ooo-emphasis-bold-flash">
+         <anim:animate smil:dur="1.001s" smil:fill="hold" smil:targetElement="id2" smil:attributeName="font-weight" smil:values="normal;bold;normal;normal" smil:keyTimes="0;0.29;0.6;1" smil:calcMode="discrete"/>
         </anim:par>
        </anim:par>
       </anim:par>
-      <anim:par smil:begin="indefinite">
+      <anim:par smil:begin="next">
        <anim:par smil:begin="0s">
-        <anim:iterate smil:begin="0s" smil:fill="hold" smil:targetElement="id2" anim:iterate-type="by-letter" anim:iterate-interval="PT1.001S" presentation:node-type="on-click" presentation:preset-class="emphasis" presentation:preset-id="ooo-emphasis-bold-flash">
-         <anim:set smil:dur="0.5s" smil:fill="hold" smil:attributeName="fill-color" smil:to="#333399"/>
+        <anim:iterate smil:begin="0s" smil:fill="hold" smil:targetElement="id2" anim:sub-item="text" anim:iterate-type="by-word" anim:iterate-interval="PT1.001S" presentation:preset-property="Color" presentation:text-only="true" presentation:node-type="on-click" presentation:preset-class="emphasis" presentation:preset-id="ooo-emphasis-color-over-by-word">
+         <anim:set smil:dur="0.125s" smil:fill="hold" smil:attributeName="color" smil:to="#333399"/>
+         <anim:set smil:dur="0.125s" smil:fill="hold" smil:attributeName="fill-color" smil:to="#333399"/>
+         <anim:set smil:dur="0.125s" smil:fill="hold" smil:attributeName="fill" smil:to="solid"/>
         </anim:iterate>
        </anim:par>
       </anim:par>
