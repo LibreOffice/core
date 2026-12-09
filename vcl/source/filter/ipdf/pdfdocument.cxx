@@ -405,6 +405,12 @@ bool PDFDocument::WritePageObject(PDFObjectElement& rFirstPage, sal_Int32 nAnnot
             SAL_WARN("vcl.filter", "PDFDocument::Sign: invalid first page obj id");
             return false;
         }
+        if (rFirstPage.GetStreamBuffer())
+        {
+            SAL_WARN("vcl.filter",
+                     "PDFDocument::Sign: first page in an object stream is unsupported");
+            return false;
+        }
         m_aXRef[nFirstPageId].SetOffset(m_aEditBuffer.Tell());
         m_aXRef[nFirstPageId].SetDirty(true);
         m_aEditBuffer.WriteNumberAsString(nFirstPageId);
@@ -565,6 +571,11 @@ bool PDFDocument::WriteCatalogObject(sal_Int32 nAnnotId, PDFReferenceElement*& p
     else
     {
         // Write the updated Catalog object, references nAnnotId.
+        if (pCatalog->GetStreamBuffer())
+        {
+            SAL_WARN("vcl.filter", "PDFDocument::Sign: catalog in an object stream is unsupported");
+            return false;
+        }
         auto pAcroFormDictionary = dynamic_cast<PDFDictionaryElement*>(pAcroForm);
         m_aXRef[nCatalogId].SetOffset(m_aEditBuffer.Tell());
         m_aXRef[nCatalogId].SetDirty(true);
