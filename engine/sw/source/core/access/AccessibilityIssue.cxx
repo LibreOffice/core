@@ -23,7 +23,6 @@
 #include <wrtsh.hxx>
 #include <docsh.hxx>
 #include <view.hxx>
-#include <comphelper/kit.hxx>
 #include <svx/svdpage.hxx>
 #include <svx/svxdlg.hxx>
 
@@ -126,8 +125,7 @@ void AccessibilityIssue::gotoIssue() const
                     }
                 }
             }
-            if (comphelper::COKit::isActive())
-                pWrtShell->ShowCursor();
+            pWrtShell->ShowCursor();
         }
         break;
         case IssueObject::SHAPE:
@@ -146,8 +144,7 @@ void AccessibilityIssue::gotoIssue() const
                 }
             }
 
-            if (comphelper::COKit::isActive())
-                pWrtShell->ShowCursor();
+            pWrtShell->ShowCursor();
         }
         break;
         case IssueObject::FORM:
@@ -169,8 +166,7 @@ void AccessibilityIssue::gotoIssue() const
                     }
                 }
 
-                if (comphelper::COKit::isActive())
-                    pWrtShell->ShowCursor();
+                pWrtShell->ShowCursor();
             }
         }
         break;
@@ -189,8 +185,7 @@ void AccessibilityIssue::gotoIssue() const
                 }
             }
 
-            if (comphelper::COKit::isActive())
-                pWrtShell->ShowCursor();
+            pWrtShell->ShowCursor();
         }
         break;
         case IssueObject::TEXT:
@@ -209,8 +204,7 @@ void AccessibilityIssue::gotoIssue() const
             // bring issue to attention
             pWrtShell->GetView().BringToAttention(pContentNode);
 
-            if (comphelper::COKit::isActive())
-                pWrtShell->ShowCursor();
+            pWrtShell->ShowCursor();
         }
         break;
         case IssueObject::FOOTENDNOTE:
@@ -235,8 +229,7 @@ void AccessibilityIssue::gotoIssue() const
                     pWrtShell->GetView().BringToAttention(aRect);
                 }
             }
-            if (comphelper::COKit::isActive())
-                pWrtShell->ShowCursor();
+            pWrtShell->ShowCursor();
         }
         break;
         default:
