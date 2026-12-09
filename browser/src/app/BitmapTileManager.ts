@@ -2399,6 +2399,9 @@ class BitmapTileManager extends RenderManagerBase {
 	// with distanceFromView === 0. The refresh keeps that scan to the tiles that
 	// are really in view, so drawing resumes as soon as they arrive.
 	public requestVisibleTiles(currentCoordList: TileCoordData[]): void {
+		// As in update(), no tiles are asked for until the canonical id of the view is known.
+		if (!app.map._docLayer?._canonicalIdInitialized) return;
+
 		this.updateAllTileDistances();
 		this.beginTransaction();
 		this.checkRequestTiles(currentCoordList);
