@@ -27,6 +27,8 @@ namespace cool {
     // Text in square brackets is a link, to the address at the same position in links.
     text: string;
     links: string[];
+    // The intro document that the step shows as a card, in place of the picture.
+    introDoc?: TemplateData;
   }
 
   export class LatestUpdates {
@@ -101,8 +103,12 @@ namespace cool {
     }
 
     private next(): void {
-      if (this.stepIndex + 1 >= LatestUpdates.steps().length) this.close();
-      else this.showStep(this.stepIndex + 1);
+      if (this.stepIndex + 1 < LatestUpdates.steps().length) {
+        this.showStep(this.stepIndex + 1);
+        return;
+      }
+
+      this.close();
     }
 
     private back(): void {
@@ -301,6 +307,12 @@ namespace cool {
       };
     }
 
+    // The intro document for the type of the open document, in the desktop apps.
+    private static introDoc(): TemplateData | null {
+      const backstage = app.map.backstageView;
+      return backstage ? backstage.getIntroDoc() : null;
+    }
+
     private static isApp(): boolean {
       return window.detect(window.features.welcomeSlideshow);
     }
@@ -383,6 +395,7 @@ namespace cool {
 
     private static appSteps(): LatestUpdatesStep[] {
       const product = app.util.getProductName();
+      const community = LatestUpdates.communityUrl;
       return [
         {
           image: 'welcome/slide1.png',
@@ -410,16 +423,40 @@ namespace cool {
         },
         {
           image: 'welcome/slide3.png',
-          title: _('Privacy By Design'),
+          title: _('Open Source And Community'),
           subtitle: _('Your files, your device'),
           subtitleLink: null,
           text: _(
-            // TRANSLATORS: {0} is the name of the product, such as Collabora Office
-            '{0} is fully open source: no hidden executables, no spyware. Your documents never leave your device, unless you say so.',
+            // TRANSLATORS: The words in square brackets are links. Keep the brackets, in the
+            // same order. {0} is the name of the product, such as Collabora Office.
+            '{0} is fully open source: no hidden executables, no spyware. Your documents never leave your device, unless you say so. Want to get involved? Head over to the [step-by-step instructions], help out with [translations] or [file a bug report].',
           ).replace('{0}', product),
-          links: [],
+          links: [
+            community + 'post/build-code/',
+            community + 'post/translate/',
+            community + 'post/filebugs/',
+          ],
         },
-        LatestUpdates.getInvolvedStep(product),
+        ...LatestUpdates.introDocStep(),
+      ];
+    }
+
+    // The step of the intro document, where the type of the open document has one.
+    private static introDocStep(): LatestUpdatesStep[] {
+      const introDoc = LatestUpdates.introDoc();
+      if (!introDoc) return [];
+      return [
+        {
+          image: null,
+          title: _('Learn By Doing'),
+          subtitle: '',
+          subtitleLink: null,
+          text: _(
+            'A ready-made document walks you through the features step by step. You try them as you go.',
+          ),
+          links: [],
+          introDoc: introDoc,
+        },
       ];
     }
 
@@ -437,10 +474,10 @@ namespace cool {
       // The pictures are decorative, so their alt text is empty.
       const image =
         (window.prefs.getBoolean('darkTheme') && step.imageDark) || step.image;
-      const media =
-        image ?
-          <img src={app.LOUtil.getURL(image)} alt="" />
-        : LatestUpdates.buildPresentation();
+      let media: HTMLElement;
+      if (step.introDoc) media = LatestUpdates.buildIntroCard(step.introDoc);
+      else if (image) media = <img src={app.LOUtil.getURL(image)} alt="" />;
+      else media = LatestUpdates.buildPresentation();
 
       const subtitle =
         step.subtitleLink ?
@@ -455,9 +492,13 @@ namespace cool {
             (LatestUpdates.isApp() ? '' : ' latest-updates-compact')
           }
         >
-          <div class="latest-updates-media">{media}</div>
+          {step.introDoc ?
+            media
+          : <div class="latest-updates-media">{media}</div>}
           <div class="latest-updates-title">{step.title}</div>
-          <div class="latest-updates-subtitle">{subtitle}</div>
+          {subtitle ?
+            <div class="latest-updates-subtitle">{subtitle}</div>
+          : null}
           <p class="latest-updates-text">
             {LatestUpdates.buildText(step.text, step.links)}
           </p>
@@ -489,6 +530,50 @@ namespace cool {
           {text}
           <span class="visuallyhidden">{' ' + _('(opens in new tab)')}</span>
         </a>
+      );
+    }
+
+    // A card for the intro document. Selecting it opens the document, and the dialog stays
+    // open.
+    private static buildIntroCard(introDoc: TemplateData): HTMLElement {
+      const icons: Record<TemplateType, string> = {
+        writer: 'images/x-office-document.svg',
+        calc: 'images/x-office-spreadsheet.svg',
+        impress: 'images/x-office-presentation.svg',
+        draw: 'images/x-office-drawing.svg',
+      };
+      const open = () => app.map.backstageView.triggerNewDocument(introDoc);
+      // Enter and Space select the card, as they select a button.
+      const onKeyDown = (event: KeyboardEvent) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        if (!event.repeat) open();
+      };
+
+      return (
+        <div
+          class="latest-updates-intro-card"
+          role="button"
+          tabindex="0"
+          onClick={open}
+          onKeyDown={onKeyDown}
+        >
+          <span class="latest-updates-intro-preview">
+            <img src="welcome/welcome.svg" alt="" />
+          </span>
+          <span class="latest-updates-intro-row">
+            <img src={icons[introDoc.type]} alt="" />
+            <span class="latest-updates-intro-texts">
+              <span class="latest-updates-intro-title">
+                {_('Explore Introduction Template')}
+              </span>
+              <span class="latest-updates-intro-subtitle">
+                {_('A detailed walkthrough of what you can do')}
+              </span>
+            </span>
+            <span class="latest-updates-intro-chevron"></span>
+          </span>
+        </div>
       );
     }
 

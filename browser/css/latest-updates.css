@@ -117,6 +117,111 @@ html:not([data-theme='dark']) #modal-dialog-latest-updates .ui-dialog-titlebar-c
 	max-height: 100%;
 }
 
+/* The preview is 16:9, or lower in a low window, so the dialog fits with no scrolling. */
+.latest-updates-intro-card {
+	--latest-updates-intro-color: rgb(var(--doc-type, 3, 105, 163));
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	box-sizing: border-box;
+	width: 100%;
+	overflow: hidden;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+	background: var(--color-background-lighter);
+	text-align: start;
+	cursor: pointer;
+}
+
+.latest-updates-intro-preview {
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	max-height: calc(var(--latest-updates-media-height) + 24px);
+	overflow: hidden;
+	border-bottom: 1px solid var(--color-border);
+}
+
+.latest-updates-intro-preview > img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: fill;
+}
+
+.latest-updates-intro-row {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	box-sizing: border-box;
+	height: 60px;
+	padding-inline: 14px var(--spacing-xl);
+}
+
+.latest-updates-intro-row > img {
+	width: 32px;
+	height: 32px;
+}
+
+.latest-updates-intro-texts {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--spacing-xs);
+	min-width: 0;
+	line-height: 1.25;
+}
+
+.latest-updates-intro-title {
+	font-size: var(--header-font-size);
+	font-weight: 600;
+}
+
+.latest-updates-intro-subtitle {
+	font-size: var(--default-font-size);
+	color: var(--color-text-light);
+}
+
+/* Two sides of a square, turned to an arrow that points to the end of the row. */
+.latest-updates-intro-chevron {
+	flex: none;
+	box-sizing: border-box;
+	width: 10px;
+	height: 10px;
+	margin-inline: 4px 8px;
+	border-block-start: 2px solid var(--color-text-light);
+	border-inline-end: 2px solid var(--color-text-light);
+	transform: rotate(45deg);
+}
+
+[dir='rtl'] .latest-updates-intro-chevron {
+	transform: rotate(-45deg);
+}
+
+.latest-updates-intro-card:hover,
+.latest-updates-intro-card:focus-visible {
+	border-color: var(--latest-updates-intro-color);
+	outline: none;
+}
+
+.latest-updates-intro-card:active {
+	box-shadow: inset 0 0 0 1px var(--latest-updates-intro-color);
+}
+
+.latest-updates-intro-card:hover .latest-updates-intro-row,
+.latest-updates-intro-card:focus-visible .latest-updates-intro-row {
+	background: var(--color-background-dark);
+}
+
+.latest-updates-intro-card:hover .latest-updates-intro-title,
+.latest-updates-intro-card:focus-visible .latest-updates-intro-title {
+	color: var(--latest-updates-intro-color);
+}
+
+.latest-updates-intro-card:hover .latest-updates-intro-chevron,
+.latest-updates-intro-card:focus-visible .latest-updates-intro-chevron {
+	border-color: var(--latest-updates-intro-color);
+}
+
 .latest-updates-title {
 	margin-top: var(--spacing-l);
 	font-size: 1.1875rem;

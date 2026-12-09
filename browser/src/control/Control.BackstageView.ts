@@ -1274,6 +1274,18 @@ class BackstageView extends window.L.Class {
 		);
 	}
 
+	// The intro document for the type of the open document, or null where there is none.
+	public getIntroDoc(): TemplateData | null {
+		const types: Record<string, TemplateType> = {
+			text: 'writer',
+			spreadsheet: 'calc',
+			presentation: 'impress',
+			drawing: 'draw',
+		};
+		const type = types[this.getDocTypeString()];
+		return this.getIntroDocsData().find((doc) => doc.type === type) || null;
+	}
+
 	private getIntroDocsData(): TemplateData[] {
 		const entries: TemplateManifestEntry[] =
 			(window as any).CODA_INTRODOCS || [];
@@ -1794,7 +1806,7 @@ class BackstageView extends window.L.Class {
 		this.hide();
 	}
 
-	private triggerNewDocument(template: TemplateData): void {
+	public triggerNewDocument(template: TemplateData): void {
 		const docType = template.type || 'writer';
 		const params: string[] = ['type=' + docType];
 		if (template.path) {
