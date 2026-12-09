@@ -13,7 +13,7 @@
  manual changes will be rewritten by the next run of update_pch.sh (which presumably
  also fixes all possible problems, so it's usually better to use it).
 
- Generated on 2025-02-25 16:55:58 using:
+ Generated on 2026-12-11 13:03:43 using:
  ./bin/update_pch ./external/poppler poppler --cutoff=1 --exclude:system --include:module --include:local
 
  If after updating build fails, use the following command to locate conflicting headers:
@@ -66,17 +66,18 @@
 #include <grandom.h>
 #include <gstrtod.h>
 #include <iomanip>
-#include <iostream>
 #include <limits>
 #include <memory>
 #include <numbers>
 #include <optional>
 #include <poppler-config.h>
 #include <random>
+#include <ranges>
 #include <regex>
 #include <set>
 #include <sstream>
 #include <unordered_set>
+#include <utility>
 #include <variant>
 #include <vector>
 #endif // PCH_LEVEL >= 1
@@ -88,7 +89,6 @@
 #include <fofi/FoFiType1.h>
 #include <fofi/FoFiType1C.h>
 #include <goo/GooCheckedOps.h>
-#include <goo/GooLikely.h>
 #include <goo/GooString.h>
 #include <goo/GooTimer.h>
 #include <goo/ImgWriter.h>
@@ -114,7 +114,6 @@
 #include <splash/SplashMath.h>
 #include <splash/SplashPath.h>
 #include <splash/SplashPattern.h>
-#include <splash/SplashScreen.h>
 #include <splash/SplashState.h>
 #include <splash/SplashTypes.h>
 #include <sys/stat.h>
