@@ -8,16 +8,17 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 17:23+0100\n"
-"PO-Revision-Date: 2026-07-29 11:03+0000\n"
-"Last-Translator: \"Tinde (Joke)\" <jouko.tiilikainen@gmail.com>\n"
+"PO-Revision-Date: 2026-12-09 03:24+0000\n"
+"Last-Translator: Winter Washer "
+"<winterwasher@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Finnish <https://hosted.weblate.org/projects/collabora-online/"
 "collabora-ui/fi/>\n"
-"Language: \n"
+"Language: fi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.dev0\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -512,7 +513,7 @@ msgstr "Haluatko varmasti sammuttaa palvelimen?"
 
 #: admin/src/AdminSocketSettings.js:112
 msgid "Warning: the installed packages don't match"
-msgstr ""
+msgstr "Varoitus: asennetut paketit eivät sovi yhteen"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:484
 msgid "Shared Config URL is missing in initial variables."
@@ -530,17 +531,17 @@ msgstr "Asetustiedoston noutamisessa tapahtui virhe. Yritä virkistää sivu."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:729
 msgid "Invalid request"
-msgstr ""
+msgstr "Epäkelpo pyyntö"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:730
 #: src/control/Control.AIChatSidebar.ts:2924
 msgid "Invalid API key"
-msgstr ""
+msgstr "Epäkelpo API-avain"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:731
 #: src/control/Control.AIChatSidebar.ts:2925
 msgid "API key lacks permissions"
-msgstr ""
+msgstr "API-avaimelta puuttuu oikeuksia"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:734
 msgid ""
@@ -556,21 +557,20 @@ msgstr ""
 #: admin/src/integrator/AdminIntegratorSettings.ts:737
 #: src/control/Control.AIChatSidebar.ts:2930
 msgid "API server error - try again later"
-msgstr ""
+msgstr "API-palvelimen virhe - yritä myöhemmin uudelleen"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:738
 #: src/control/Control.AIChatSidebar.ts:2931
 msgid "Service temporarily unavailable"
-msgstr ""
+msgstr "Palvelu ei ole hetkellisesti käytettävisä"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:811
 msgid "Signature Certificate"
 msgstr "Allekirjoitussertifikaatti"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:812
-#, fuzzy
 msgid "Signature Key"
-msgstr "Allekirjoitus"
+msgstr "Allekirjoituksen avain"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:813
 #, fuzzy
@@ -580,15 +580,13 @@ msgstr "Allekirjoitus"
 #: admin/src/integrator/AdminIntegratorSettings.ts:814
 #: admin/src/integrator/AdminIntegratorSettings.ts:818
 #: admin/src/integrator/AdminIntegratorSettings.ts:5347
-#, fuzzy
 msgid "Provider"
-msgstr "Tarjoaja:"
+msgstr "Tarjoaja"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:815
 #: admin/src/integrator/AdminIntegratorSettings.ts:819
 #: admin/src/integrator/AdminIntegratorSettings.ts:5082
 #: admin/src/integrator/AdminIntegratorSettings.ts:5443
-#, fuzzy
 msgid "API key"
 msgstr "API-avain"
 
@@ -603,21 +601,20 @@ msgid "Base URL"
 msgstr "Perus URL"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:822
-#, fuzzy
 msgid "Image size"
-msgstr "Kuvan koko"
+msgstr "Kuvakoko"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:823
 msgid "Request timeout"
-msgstr ""
+msgstr "Pyynnön aikakatkaisu"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:826
 msgid "Client ID"
-msgstr ""
+msgstr "Asiakkaan tunniste (ID)"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:827
 msgid "Secret"
-msgstr ""
+msgstr "Salaisuus"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:830
 msgid "In-document Screen Reader"
@@ -637,7 +634,7 @@ msgstr "Tumma tila"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:832
 msgid "Automatic Spell Checking"
-msgstr ""
+msgstr "Automaattinen oikoluku"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:833
 msgid "Use this server's zoom settings"
@@ -649,11 +646,11 @@ msgstr "Älykäs zoomaus"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:835
 msgid "Default Zoom"
-msgstr "Oletuszoomaus"
+msgstr "Oletuslähennys"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:836
 msgid "Smooth scrolling"
-msgstr ""
+msgstr "Sulava vieritys"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:837
 msgid "Compact layout"
@@ -728,7 +725,6 @@ msgid "Show Grid"
 msgstr "Näytä ruudukko"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:855
-#, fuzzy
 msgid "Snap to grid"
 msgstr "Kiinnitä ruudukkoon"
 
@@ -854,7 +850,7 @@ msgstr "Kuvat"
 #: admin/src/integrator/AdminIntegratorSettings.ts:881
 #: src/control/Notebookbar.ImpressFormTab.ts:155
 msgid "Controls"
-msgstr ""
+msgstr "Ohjaimet"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:882
 msgid "Background"
@@ -862,7 +858,7 @@ msgstr "Tausta"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:883
 msgid "Print Black"
-msgstr ""
+msgstr "Tulosta musta"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:884
 msgid "Hidden text"
@@ -890,19 +886,19 @@ msgstr "Esite oikealta vasemmalle"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:899
 msgid "English"
-msgstr ""
+msgstr "Englanti"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:900
 msgid "Hungarian"
-msgstr ""
+msgstr "Unkari"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:901
 msgid "Portuguese (Brazil)"
-msgstr ""
+msgstr "Portugali (Brasilia)"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:902
 msgid "Russian"
-msgstr ""
+msgstr "Venäjä"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1655
 msgid "Invalid JSON file"
@@ -914,15 +910,15 @@ msgstr "Virhe tiedostoa luettaessa"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1668
 msgid "The file is not a JSON file. Please choose a .json file."
-msgstr ""
+msgstr "Tämä tiedosto ei ole JSON-tiedosto. Valitse .json -tiedosto."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1672
 msgid "The file is larger than 512 KB."
-msgstr ""
+msgstr "Tiedosto on suurempi kuin 512 KB."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1684
 msgid "The file is not a cloud provider list."
-msgstr ""
+msgstr "Tiedosto ei ole pilvipalveluiden tarjoajien lista."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1694
 msgid "Autotext"
@@ -978,21 +974,23 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:175
 #: src/control/Control.NotebookbarWriter.js:143
 msgid "Extensions"
-msgstr ""
+msgstr "Lisäosat"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1738
 msgid ""
 "Upload a packaged extension as a .zip; its contents (manifest.json, ...) "
 "are unpacked on the server."
 msgstr ""
+"Lähetä pakattu lisäosa .zip -muodossa; sen sisältö (manifest.json, ...) "
+"puretaan palvelimella."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1744
 msgid "Upload Extension"
-msgstr ""
+msgstr "Lähetä lisäosa"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1751
 msgid "Security policies"
-msgstr ""
+msgstr "Turvallisuuskäytännöt"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1753
 msgid ""
@@ -1002,11 +1000,11 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1759
 msgid "Upload Security Policy"
-msgstr ""
+msgstr "Lähetä turvallisuuskäytäntö"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1765
 msgid "Cloud providers"
-msgstr ""
+msgstr "Pilvipalveluiden tarjoajat"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1767
 msgid ""
@@ -1020,7 +1018,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1870
 msgid "Settings are only available to signed-in users."
-msgstr ""
+msgstr "Asetukset ovat ainoastaan kirjautuneiden käyttäjien käytettävissä."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1879
 msgid "Something went wrong. Please try to refresh the page."
@@ -1044,13 +1042,15 @@ msgstr "Aseta käyttöliittymän oletusasetukset."
 #: admin/src/integrator/AdminIntegratorSettings.ts:2160
 #: admin/src/integrator/AdminIntegratorSettings.ts:5792
 msgid "Zoom Behaviour"
-msgstr ""
+msgstr "Lähennyksen toiminta"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:2329
 msgid ""
 "When on, text documents open at the zoom this server chooses. Turn it off "
 "to choose the zoom yourself."
 msgstr ""
+"Kun päällä, tekstiasiakirjat avautuvat palvelimen asettamalla lähennyksellä. "
+"Laita pois päältä valitaksesi lähennyksen itse."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:2335
 msgid ""
@@ -1070,7 +1070,7 @@ msgstr "Valitse välilehti selaimen asetuksiin."
 #: admin/src/integrator/AdminIntegratorSettings.ts:2417
 #: admin/src/integrator/Xcu.ts:643
 msgid "Reset to default Document settings"
-msgstr "Palauta oletusasiakirja-asetukset"
+msgstr "Palauta oletusasetukset asiakirjalle"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:2421
 #: admin/src/integrator/Xcu.ts:658
@@ -1136,11 +1136,11 @@ msgstr "Esteettömyys"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3231
 msgid "User interface zoom"
-msgstr ""
+msgstr "Käyttöliittymän lähennys"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3236
 msgid "Magnify the whole window, including the document and the menus."
-msgstr ""
+msgstr "Suurenna koko ikkunaa, mukaanlukien asiakirjaa ja valikkoja."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3242
 msgid "As per system"
@@ -1160,12 +1160,12 @@ msgstr "Zotero-tunnuksen API-asetukset"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3311
 msgid "Zotero Settings"
-msgstr ""
+msgstr "Zoteron asetukset"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3380
 #: admin/src/integrator/AdminIntegratorSettings.ts:3408
 msgid "Electronic Signature"
-msgstr ""
+msgstr "Sähköinen allekirjoitus"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3383
 msgid ""
@@ -1179,7 +1179,7 @@ msgstr ""
 #: src/control/Control.VersionHistory.js:29
 #: src/control/Control.VersionHistory.js:30
 msgid "Version History"
-msgstr ""
+msgstr "Versiohistoria"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3468
 msgid ""
@@ -1189,15 +1189,15 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3478
 msgid "Keep versions of my documents"
-msgstr ""
+msgstr "Säilytä versiot asiakirjoistani"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3506
 msgid "Maximum versions per document"
-msgstr ""
+msgstr "Enimmäismäärä versioita asiakirjaa kohden"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3509
 msgid "Minutes between kept versions"
-msgstr ""
+msgstr "Minuutit säilytettyjen versioiden välillä"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3514
 msgid "Maximum document size to version (MB)"
@@ -1205,7 +1205,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3521
 msgid "Maximum storage for versions (MB)"
-msgstr ""
+msgstr "Versioiden tallennustilan enimmäiskoko (Mt)"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3533
 #: src/control/Control.VersionHistory.js:199
@@ -1214,27 +1214,28 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3541
 msgid "Delete all versions"
-msgstr ""
+msgstr "Poista kaikki versiot"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3542
 msgid "Delete all kept versions of all documents from this computer"
-msgstr ""
+msgstr "Poista kaikkien asiakirjojen versiot tästä tietokoneesta"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3546
 msgid "Delete all kept versions of all documents from this computer?"
-msgstr ""
+msgstr "Poista kaikkien asiakirjojen versiot tästä tietokoneesta?"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3611
 msgid ""
 "The new storage limit is below the storage in use. At least %1 of kept "
 "versions will be deleted. Continue?"
 msgstr ""
+"Uusi tallennustilan raja on pienempi kuin käytössä oleva tallennustila. "
+"Ainakin %1 kaikista versioista poistetaan. Tahdotko jatkaa?"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3636
 #: admin/src/integrator/AdminIntegratorSettings.ts:6036
-#, fuzzy
 msgid "Document Signing"
-msgstr "Asiakirja-asetukset"
+msgstr "Asiakirjan allekirjoittaminen"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3640
 msgid ""
@@ -1244,7 +1245,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3661
 msgid "Document Signing Settings"
-msgstr ""
+msgstr "Asiakirjan allekirjoittamisen asetukset"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3703
 #: admin/src/integrator/AdminIntegratorSettings.ts:3735
@@ -1256,58 +1257,61 @@ msgstr ""
 #: src/control/Notebookbar.AIAssistantTab.ts:256
 #: src/control/Notebookbar.AIAssistantTab.ts:257
 msgid "AI Assistant"
-msgstr "Tekoäly-avustaja"
+msgstr "Tekoälyavustaja"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3712
 #: admin/src/integrator/AdminIntegratorSettings.ts:5516
 #: admin/src/integrator/AdminIntegratorSettings.ts:6410
 msgid "Reset"
-msgstr ""
+msgstr "Nollaa"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3716
 msgid "Use the AI provider set on the server"
-msgstr ""
+msgstr "Käytä palvelimella asetettua tekoälytarjoajaa"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3766
-#, fuzzy
 msgid "Providers"
-msgstr "Tarjoaja:"
+msgstr "Tarjoajat"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3769
 msgid "Managed by your admin"
-msgstr ""
+msgstr "Järjestelmänvalvojasi hallinnoima"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3775
 msgid "No providers added yet"
-msgstr ""
+msgstr "Ei vielä lisättyjä tarjoajia"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3781
 msgid ""
 "Add a provider to start using AI for text generation, image generation, or "
 "both. Your administrator's provider is filled in for you."
 msgstr ""
+"Lisää tarjoaja käyttääksesi tekoälyä tekstin ja kuvien tuottamiseen. "
+"Järjestelmänvalvojasi tarjoaja on lisätty valmiiksi."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3789
 msgid "Add provider..."
-msgstr ""
+msgstr "Lisää tarjoaja..."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3810
 msgid "Choose the AI provider to use for text and image generation."
-msgstr ""
+msgstr "Valitse tekstin ja kuvien tuottamiseen käytetyn tekoälyn tarjoaja."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3812
 msgid ""
 "Use your own AI provider instead of the one set up by your administrator. "
 "This applies only to you."
 msgstr ""
+"Käytä omaa tekoälyn tarjoajaa järjestelmänvalvojan asettaman sijaan. Tämä "
+"pätee vain sinuun."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3967
 msgid "seconds"
-msgstr ""
+msgstr "sekunnit"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3976
 msgid "Text generation"
-msgstr ""
+msgstr "Tekstin tuottaminen"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3986
 #: src/control/Control.NotebookbarCalc.js:1048
@@ -1318,13 +1322,13 @@ msgstr "Oletus"
 #: admin/src/integrator/AdminIntegratorSettings.ts:4013
 #: admin/src/integrator/AdminIntegratorSettings.ts:4112
 msgid "e.g."
-msgstr ""
+msgstr "esim."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4024
 #: admin/src/integrator/AdminIntegratorSettings.ts:4210
 #: admin/src/integrator/AdminIntegratorSettings.ts:4426
 msgid "Leave empty if your server does not require one"
-msgstr ""
+msgstr "Jätä tyhjäksi jos palvelimesi ei vaadi"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4045
 msgid ""
@@ -1335,58 +1339,58 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4064
 msgid "Image generation"
-msgstr ""
+msgstr "Kuvien tuottaminen"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4072
 msgid "Same as text provider"
-msgstr ""
+msgstr "Sama kuin tekstin tarjoaja"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4425
 msgid "Required for this provider"
-msgstr ""
+msgstr "Vaaditaan tälle tarjoajalle"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4516
 msgid "Enter an API key for this provider to list its models."
-msgstr ""
+msgstr "Syötä API-avain tälle tarjoajalle luetellaksesi sen mallit."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4532
 #: admin/src/integrator/AdminIntegratorSettings.ts:4654
 msgid "Fetching models..."
-msgstr ""
+msgstr "Haetaan malleja..."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4579
 #: admin/src/integrator/AdminIntegratorSettings.ts:4594
 #: admin/src/integrator/AdminIntegratorSettings.ts:4696
 #: admin/src/integrator/AdminIntegratorSettings.ts:4710
 msgid "No models found"
-msgstr ""
+msgstr "Malleja ei löydetty"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4603
 #: admin/src/integrator/AdminIntegratorSettings.ts:4721
 msgid "Connected"
-msgstr ""
+msgstr "Yhdistetty"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4609
 #: admin/src/integrator/AdminIntegratorSettings.ts:4727
 msgid "Failed to fetch models"
-msgstr ""
+msgstr "Mallien haku epäonnistui"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4623
 msgid "Invalid provider configuration"
-msgstr ""
+msgstr "Epäkelvot tarjoajan asetukset"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4762
 msgid "None (disable image generation)"
-msgstr ""
+msgstr "Ei mitään (poista kuvien tuottaminen käytöstä)"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4779
 msgid "Fetch models to select"
-msgstr ""
+msgstr "Etsi malleja valitaksesi"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4830
 #: src/control/Control.AIChatSidebar.ts:2927
 msgid "API quota exceeded - check your plan and billing details"
-msgstr ""
+msgstr "API-kiintiö ylitetty - tarkista tilauksesi ja laskutuksesi tiedot"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4835
 msgid "Could not fetch models (HTTP {0}). Check the provider URL and API key."
@@ -1413,23 +1417,22 @@ msgstr ""
 #: admin/src/integrator/AdminIntegratorSettings.ts:5047
 #: admin/src/integrator/AdminIntegratorSettings.ts:5397
 msgid "Enabled"
-msgstr ""
+msgstr "Käytössä"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5059
 #: admin/src/integrator/AdminIntegratorSettings.ts:5434
 #: src/control/backstage/CloudDialogs.tsx:173
 msgid "Server URL"
-msgstr ""
+msgstr "Palvelimen URL"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5071
-#, fuzzy
 msgid "Username"
 msgstr "Käyttäjänimi"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5093
 #: admin/src/integrator/AdminIntegratorSettings.ts:5453
 msgid "Verify the server certificate"
-msgstr ""
+msgstr "Tarkista palvelimen varmenne"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5101
 msgid "Enabled on this server for: {0}"
@@ -1445,11 +1448,11 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5120
 msgid "Spelling"
-msgstr ""
+msgstr "Oikeinkirjoitus"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5121
 msgid "Spelling and grammar"
-msgstr ""
+msgstr "Oikeinkirjoitus ja kielioppi"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5131
 msgid "German spelling"
@@ -1477,22 +1480,20 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5147
 msgid "Explanations"
-msgstr ""
+msgstr "Selitykset"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5150
 #: src/control/Control.AIChatSidebar.ts:187
-#, fuzzy
 msgid "Short"
-msgstr "Järjestä"
+msgstr "Lyhyt"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5151
-#, fuzzy
 msgid "Long"
-msgstr "Loki"
+msgstr "Pitkä"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5152
 msgid "Long, with an example"
-msgstr ""
+msgstr "Pitkä esimerkillä"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5162
 msgid "Correction profiles"
@@ -1500,7 +1501,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5172
 msgid "Dictionaries"
-msgstr ""
+msgstr "Sanakirjat"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5179
 msgid "Foreign words with a German equivalent"
@@ -1539,9 +1540,8 @@ msgid "Style checks (German only)"
 msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5332
-#, fuzzy
 msgid "Translation"
-msgstr "Siirtymä"
+msgstr "Käännös"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5336
 msgid ""
@@ -1579,11 +1579,11 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5522
 msgid "Use the default settings"
-msgstr ""
+msgstr "Käytä oletusasetuksia"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5523
 msgid "Use the settings set on the server"
-msgstr ""
+msgstr "Käytä palvelimella asetettuja asetuksia"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5531
 msgid "Your own settings are dropped when you save."
@@ -1592,7 +1592,7 @@ msgstr ""
 #: admin/src/integrator/AdminIntegratorSettings.ts:5585
 #: admin/src/integrator/AdminIntegratorSettings.ts:6280
 msgid "Enter {0}"
-msgstr ""
+msgstr "Syötä {0}"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5713
 msgid ""
@@ -1621,7 +1621,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:6411
 msgid "Reset to default {0}"
-msgstr ""
+msgstr "Palauta oletukseen {0}"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:6415
 msgid "Are you sure you want to reset {0}?"
@@ -1797,7 +1797,7 @@ msgstr "Word-asiakirja (.docx)"
 #: src/control/Control.Menubar.ts:148
 #: src/control/Control.NotebookbarBuilder.js:415
 msgid "Rich Text (.rtf)"
-msgstr "Rikasteksti (.rtf)"
+msgstr "Rikastettu teksti (.rtf)"
 
 #: src/app/ExportFormats.ts:71 src/app/ExportFormats.ts:83
 #: src/app/ExportFormats.ts:94
@@ -1880,7 +1880,7 @@ msgstr "Kuva (.png)"
 
 #: src/app/HandleGroups.ts:1969
 msgid "Top Left"
-msgstr ""
+msgstr "Ylä-vasen"
 
 #: src/app/HandleGroups.ts:1970
 msgid "Top"
@@ -1905,7 +1905,7 @@ msgstr "Tiivis"
 
 #: src/app/HandleGroups.ts:1975
 msgid "Bottom Left"
-msgstr ""
+msgstr "Ala-vasen"
 
 #: src/app/HandleGroups.ts:1976
 msgid "Bottom"
@@ -2028,7 +2028,7 @@ msgstr ""
 
 #: src/app/TableStylesService.ts:356
 msgid "Set as Default"
-msgstr ""
+msgstr "Aseta oletukseksi"
 
 #: src/app/TableStylesService.ts:362
 msgid "Duplicate Style"
@@ -2078,7 +2078,7 @@ msgstr ""
 #: src/control/VideoBackgroundDialog.ts:83
 #: src/control/Control.NotebookbarImpress.js:2112
 msgid "Background Video"
-msgstr ""
+msgstr "Taustavideo"
 
 #: src/control/VideoBackgroundDialog.ts:78
 msgid "All slides that use this master slide get this video."
@@ -2229,7 +2229,7 @@ msgstr "Näytä navigaatiossa"
 
 #: src/canvas/sections/CommentSection.ts:1828
 msgid "Press Ctrl + Enter to post, or %1 to discard"
-msgstr ""
+msgstr "Paina Ctrl + Enter julkaistaksesi, tai %1 hylätäksesi"
 
 #: src/canvas/sections/CommentSection.ts:1857
 #: src/canvas/sections/CommentSection.ts:1862
@@ -2546,7 +2546,7 @@ msgstr ""
 #: src/control/Control.NotebookbarWriter.js:81
 #: src/control/Control.NotebookbarWriter.js:1089 src/control/Styles.js:38
 msgid "Insert"
-msgstr "Sisällytä"
+msgstr "Lisää"
 
 #: src/control/Control.AIChatSidebar.ts:1018
 #: src/control/Control.AIChatSidebar.ts:1052
@@ -2689,7 +2689,7 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:1418
 msgid "Back to prompts"
-msgstr ""
+msgstr "Palaa kehotteisiin"
 
 #: src/control/Control.AIChatSidebar.ts:1424
 msgid "New prompt"
@@ -3029,7 +3029,7 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:2968
 msgid "Skipping slide {0}..."
-msgstr ""
+msgstr "Ohitetaan dia {0}..."
 
 #: src/control/Control.AIChatSidebar.ts:2969
 msgid "Generating image {0} of {1}..."
@@ -3058,7 +3058,7 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:3017
 msgid "{0} slide(s) could not be built and were skipped."
-msgstr ""
+msgstr "{0} dia(a) ei voitu rakentaa ja ohitettiin."
 
 #: src/control/Control.AIChatSidebar.ts:3025
 msgid "{0} image(s) could not be generated and show a placeholder."
@@ -3089,7 +3089,7 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:3292
 msgid "The AI assistant"
-msgstr ""
+msgstr "Tekoälyavustaja"
 
 #: src/control/Control.AIChatSidebar.ts:3331
 #, fuzzy
@@ -3412,9 +3412,8 @@ msgid "value"
 msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:4732
-#, fuzzy
 msgid "text"
-msgstr "Teksti"
+msgstr "teksti"
 
 #: src/control/Control.AIChatSidebar.ts:4737
 msgid "empty"
@@ -3608,7 +3607,7 @@ msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:481
 msgid "%1 MB"
-msgstr ""
+msgstr "%1 Mt"
 
 #: src/control/Control.CleanupSidebar.ts:487
 msgid "Remove %1"
@@ -3854,7 +3853,7 @@ msgstr "Palvelin kohtasi virheen {0} jäsennellessään komentoa {1}."
 #: src/control/Control.NotebookbarImpress.js:89
 #: src/control/Control.NotebookbarWriter.js:74
 msgid "Home"
-msgstr "Home"
+msgstr "Koti"
 
 #: src/control/Control.BackstageView.ts:175
 #: src/control/Control.BackstageView.ts:850
@@ -3907,7 +3906,7 @@ msgstr "Allekirjoita"
 
 #: src/control/Control.BackstageView.ts:274
 msgid "Quit"
-msgstr ""
+msgstr "Poistu"
 
 #: src/control/Control.BackstageView.ts:349
 msgid "Start something new, or continue where you left off."
@@ -4121,7 +4120,7 @@ msgstr ""
 #: src/control/backstage/MyTemplatesView.tsx:156
 #: src/control/onboarding/Control.OnboardingTour.ts:309
 msgid "Back"
-msgstr ""
+msgstr "Takaisin"
 
 #: src/control/backstage/MyTemplatesView.tsx:161
 #, fuzzy
@@ -4249,7 +4248,7 @@ msgstr ""
 
 #: src/control/backstage/CloudDialogs.tsx:142
 msgid "Enter a web address, such as %1."
-msgstr ""
+msgstr "Syötä verkko-osoite, kuten %1."
 
 #: src/control/backstage/CloudDialogs.tsx:159
 msgid "Add new account"
@@ -4257,7 +4256,7 @@ msgstr ""
 
 #: src/control/backstage/CloudDialogs.tsx:178
 msgid "Enter server URL"
-msgstr ""
+msgstr "Syötä palvelimen URL"
 
 #: src/control/backstage/CloudDialogs.tsx:193
 msgid "Display name"
@@ -4265,7 +4264,7 @@ msgstr ""
 
 #: src/control/backstage/CloudDialogs.tsx:199
 msgid "Enter display name"
-msgstr ""
+msgstr "Syötä näyttönimi"
 
 #: src/control/backstage/CloudDialogs.tsx:206
 msgid "Name displayed in your cloud list (max. 40 characters)."
@@ -4386,11 +4385,11 @@ msgstr "Hylkää"
 
 #: src/control/onboarding/OnboardingSteps.ts:25
 msgid "Welcome to {productname}"
-msgstr ""
+msgstr "Tervetuloa {productname}:en"
 
 #: src/control/onboarding/OnboardingSteps.ts:32
 msgid "This short tour points out the parts of the screen you will use most."
-msgstr ""
+msgstr "Tämä lyhyt kierros esittelee ohjelman tärkeimmät osat."
 
 #: src/control/onboarding/OnboardingSteps.ts:37
 msgid "The document name"
@@ -4403,7 +4402,7 @@ msgstr ""
 
 #: src/control/onboarding/OnboardingSteps.ts:46
 msgid "The tabs"
-msgstr ""
+msgstr "Välilehdet"
 
 #: src/control/onboarding/OnboardingSteps.ts:48
 msgid ""
@@ -4421,7 +4420,7 @@ msgstr ""
 
 #: src/control/onboarding/OnboardingSteps.ts:62
 msgid "The tools"
-msgstr ""
+msgstr "Työkalut"
 
 #: src/control/onboarding/OnboardingSteps.ts:63
 msgid "The buttons of the tab you selected appear along this row."
@@ -4457,13 +4456,15 @@ msgstr ""
 
 #: src/control/onboarding/OnboardingSteps.ts:95
 msgid "The sidebar"
-msgstr ""
+msgstr "Sivupalkki"
 
 #: src/control/onboarding/OnboardingSteps.ts:97
 msgid ""
 "The sidebar holds the settings for whatever you have selected, such as "
 "text, a shape or a cell."
 msgstr ""
+"Sivupalkista löydät asetukset valitsemallesi kohteelle, kuten tekstille, "
+"muodolle tai solulle."
 
 #: src/control/onboarding/OnboardingSteps.ts:104
 msgid "The people in the document"
@@ -4474,9 +4475,8 @@ msgid "See who else is editing and share the document."
 msgstr ""
 
 #: src/control/onboarding/OnboardingSteps.ts:115
-#, fuzzy
 msgid "The status bar"
-msgstr "Näytä tilapalkki"
+msgstr "Tilapalkki"
 
 #: src/control/onboarding/OnboardingSteps.ts:117
 msgid ""
@@ -4486,21 +4486,20 @@ msgstr ""
 
 #: src/control/onboarding/OnboardingSteps.ts:124
 msgid "You are ready to work"
-msgstr ""
+msgstr "Olet valmis työskentelemään"
 
 #: src/control/onboarding/OnboardingSteps.ts:125
 msgid "You can walk through this tour again from the Help menu."
-msgstr ""
+msgstr "Voit avata tämän kierroksen uudelleen Apua-valikosta."
 
 #: src/control/onboarding/Control.OnboardingTour.ts:303
 #: src/slideshow/engine/SlideShowHandler.ts:117
 msgid "Skip"
-msgstr ""
+msgstr "Ohita"
 
 #: src/control/onboarding/Control.OnboardingTour.ts:316
-#, fuzzy
 msgid "Done"
-msgstr "Ei mitään"
+msgstr "Valmis"
 
 #: src/control/onboarding/Control.OnboardingTour.ts:316
 #: src/control/Control.Zotero.js:270 src/control/Control.Zotero.js:469
@@ -4521,11 +4520,11 @@ msgstr "Asiakirjan nimi"
 
 #: src/control/Control.DocumentNameInput.js:49
 msgid "A document name cannot contain a slash or a backslash."
-msgstr ""
+msgstr "Tiedostonimi ei voi sisältää kenoviivaa."
 
 #: src/control/Control.DocumentNameInput.js:52 src/app/Socket.ts:2811
 msgid "Please enter a valid document name."
-msgstr ""
+msgstr "Ole hyvä ja syötä kelpoinen asiakirjan nimi."
 
 #: src/control/Control.DocumentNameInput.js:65
 msgid "Invalid document name"
@@ -5225,7 +5224,7 @@ msgstr "Vaihda käyttöliittymän tilaa"
 #: src/control/Control.NotebookbarWriter.js:1887
 #: src/control/Control.StatusBar.js:308 src/control/Control.StatusBar.js:309
 msgid "Multi Page View"
-msgstr ""
+msgstr "Usean sivun näkymä"
 
 #: src/control/Control.Menubar.ts:211 src/control/Control.Menubar.ts:546
 #: src/control/Control.Menubar.ts:762 src/control/Control.Menubar.ts:952
@@ -5450,7 +5449,7 @@ msgstr "Paikallinen multimedia..."
 
 #: src/control/Control.Menubar.ts:570
 msgid "Background Video..."
-msgstr ""
+msgstr "Taustavideo..."
 
 #: src/control/Control.Menubar.ts:611 src/control/Control.Menubar.ts:805
 #: src/control/Control.NotebookbarDraw.js:1425
@@ -5481,7 +5480,7 @@ msgstr "Esitä nykyinen dia"
 #: src/control/Control.NotebookbarImpress.js:632
 #: src/slideshow/PresenterConsole.js:297
 msgid "Presenter View"
-msgstr ""
+msgstr "Esittelijän näkymä"
 
 #: src/control/Control.Menubar.ts:677
 #: src/control/Control.NotebookbarImpress.js:585
@@ -5912,7 +5911,7 @@ msgstr "Kentät"
 #: src/control/Notebookbar.ImpressTableDesignTab.ts:65
 #: src/control/Notebookbar.WriterTableDesignTab.ts:69
 msgid "Cell Background"
-msgstr ""
+msgstr "Solun tausta"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:24
 msgid "Transition"
@@ -6127,7 +6126,7 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:169
 #: src/control/Control.NotebookbarWriter.js:137
 msgid "View"
-msgstr "Katso"
+msgstr "Näkymä"
 
 #: src/control/Control.NotebookbarCalc.js:107
 #: src/control/Control.NotebookbarCalc.js:1909
@@ -6501,7 +6500,7 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:2184
 #: src/control/Control.NotebookbarWriter.js:2425
 msgid "Auto Spell Check"
-msgstr ""
+msgstr "Automaattinen oikoluku"
 
 #: src/control/Control.NotebookbarCalc.js:2796
 #: src/control/Control.NotebookbarImpress.js:2217
@@ -6513,7 +6512,7 @@ msgstr "Huomautus"
 #: src/control/Control.NotebookbarCalc.js:2846
 #: src/control/Control.NotebookbarWriter.js:2573
 msgid "Tracking"
-msgstr ""
+msgstr "Seuranta"
 
 #: src/control/Control.NotebookbarCalc.js:2946
 msgid "Comment on Change"
@@ -6628,7 +6627,7 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:594
 #: src/slideshow/SlideShowPresenter.ts:1722
 msgid "Follow Presenter"
-msgstr ""
+msgstr "Seuraa esittelijää"
 
 #: src/control/Control.NotebookbarImpress.js:595
 msgid "View slides as the presenter advances them"
@@ -6687,9 +6686,8 @@ msgid "Spacing & Color"
 msgstr "Asettelu & väri"
 
 #: src/control/Control.NotebookbarImpress.js:1629
-#, fuzzy
 msgid "Import Slides"
-msgstr "Lisää muotoja"
+msgstr "Tuo dioja"
 
 #: src/control/Control.NotebookbarImpress.js:1637
 msgid "Update Links"
@@ -6768,7 +6766,7 @@ msgstr ""
 #: src/control/Control.NotebookbarWriter.js:1664
 #: src/control/jsdialog/Widget.EmojiPicker.ts:182
 msgid "Symbols"
-msgstr ""
+msgstr "Symbolit"
 
 #: src/control/Control.NotebookbarWriter.js:1717
 msgid "Rich Text"
@@ -6780,7 +6778,7 @@ msgstr "Valintaruutu"
 
 #: src/control/Control.NotebookbarWriter.js:1786
 msgid "Page Width"
-msgstr ""
+msgstr "Sivun leveys"
 
 #: src/control/Control.NotebookbarWriter.js:2400
 msgid "Spellcheck"
@@ -7069,7 +7067,7 @@ msgstr ""
 
 #: src/control/Control.PartsPreview.js:2530
 msgid "Enter new section name:"
-msgstr ""
+msgstr "Anna uuden osion nimi:"
 
 #: src/control/Control.PresentationBar.js:99
 #: src/control/jsdialog/Widget.NewSlideLayoutEntry.ts:57
@@ -7197,9 +7195,8 @@ msgid "Slide {0}"
 msgstr ""
 
 #: src/control/Control.SlideImportPane.tsx:1150
-#, fuzzy
 msgid "Insert slides"
-msgstr "Lisää muotoja"
+msgstr "Lisää dioja"
 
 #: src/control/Control.SlideImportPane.tsx:1153
 msgid "Insert section \"{0}\""
@@ -7210,14 +7207,12 @@ msgid "Insert {0} from {1}"
 msgstr ""
 
 #: src/control/Control.SlideImportPane.tsx:1164
-#, fuzzy
 msgid "Insert 1 slide"
-msgstr "Lisää muotoja"
+msgstr "Lisää 1 dia"
 
 #: src/control/Control.SlideImportPane.tsx:1165
-#, fuzzy
 msgid "Insert {0} slides"
-msgstr "Lisää muotoja"
+msgstr "Lisää {0} diaa"
 
 #: src/control/Control.SlideImportPane.tsx:1221
 msgid "How the section goes in"
@@ -7261,9 +7256,8 @@ msgid "Inserting slides..."
 msgstr ""
 
 #: src/control/Control.SlideImportPane.tsx:1388
-#, fuzzy
 msgid "Import slides"
-msgstr "Lisää muotoja"
+msgstr "Tuo dioja"
 
 #: src/control/Control.SlideImportPane.tsx:1394
 #: src/control/Control.SlideImportPane.tsx:1395
@@ -7419,7 +7413,7 @@ msgstr ""
 
 #: src/control/Control.SlideLinkToolbar.tsx:165
 msgid "Unlink"
-msgstr ""
+msgstr "Poista linkki"
 
 #: src/control/Control.SlideLinkToolbar.tsx:185
 #: src/slideimport/SlideLinks.ts:515
@@ -7474,7 +7468,7 @@ msgstr ""
 
 #: src/slideimport/SlideImportSession.ts:447
 msgid "Importing slides failed."
-msgstr ""
+msgstr "Diojen tuominen epäonnistui."
 
 #: src/slideimport/SlideLinks.ts:374
 msgid "No slide of this presentation is linked to another file."
@@ -7783,14 +7777,16 @@ msgid ""
 "Fit the page to the window width. Smart Zoom on open can be toggled in "
 "Options under File tab."
 msgstr ""
+"Sovita sivu ikkunan leveyteen. Älykäs suurennus avatessa voidaan ottaa tai "
+"poistaa käytöstä Tiedosto-välilehden valinnoista."
 
 #: src/control/Control.StatusBar.js:322
 msgid "Fit the page to the window width."
-msgstr ""
+msgstr "Sovita sivu ikkunan leveyteen."
 
 #: src/control/Control.StatusBar.js:327
 msgid "Status Bar Menu"
-msgstr ""
+msgstr "Tilapalkin valikko"
 
 #: src/control/Control.StatusBar.js:707
 msgid "The document is probably locked and has been opened as view-only"
@@ -7836,7 +7832,7 @@ msgstr ""
 
 #: src/control/Control.Tabs.js:54 src/control/Control.Tabs.js:57
 msgid "Insert sheet before this"
-msgstr "Lisää laskentataulukko ennen tätä"
+msgstr "Lisää laskentataulukko edelle"
 
 #: src/control/Control.Tabs.js:61 src/control/Control.Tabs.js:64
 msgid "Insert sheet after this"
@@ -7872,7 +7868,7 @@ msgstr "Nimeä taulukko uudelleen"
 
 #: src/control/Control.Tabs.js:733
 msgid "Enter new sheet name"
-msgstr "Anna taulukon uusi nimi"
+msgstr "Anna uuden taulukon nimi"
 
 #: src/control/Control.Tabs.js:771
 msgid "Protect Sheet"
@@ -7880,7 +7876,7 @@ msgstr ""
 
 #: src/control/Control.Tabs.js:771
 msgid "Enter a password to protect the sheet"
-msgstr ""
+msgstr "Aseta salasana suojataksesi taulukon"
 
 #: src/control/Control.Tabs.js:775
 msgid "Unprotect Sheet"
@@ -7888,7 +7884,7 @@ msgstr ""
 
 #: src/control/Control.Tabs.js:775
 msgid "Enter the password to unprotect the sheet"
-msgstr ""
+msgstr "Syötä salasana poistaaksesi taulukon suojauksen"
 
 #: src/control/Control.Toolbar.js:1132
 msgid ""
@@ -8183,6 +8179,8 @@ msgstr ""
 #: src/control/HRuler.ts:404
 msgid "Double-click to insert a tab stop. Right-click for more options."
 msgstr ""
+"Kaksoisklikkaa lisätäksesi sarkainkohdan. Oikeaklikkaa saadaksesi "
+"lisävalintoja."
 
 #: src/control/HRuler.ts:788 src/control/HRuler.ts:953
 msgid "Left Margin"
@@ -8344,31 +8342,35 @@ msgstr ""
 
 #: src/control/Permission.js:1011
 msgid "Save Changes?"
-msgstr ""
+msgstr "Tallenna muutokset?"
 
 #: src/control/Permission.js:1012
 msgid ""
 "Save changes to \"%1\" before closing? If you don't save, your changes will "
 "be permanently lost."
 msgstr ""
+"Tallenna muutokset asiakirjaan \"%1\" ennen sulkemista? Jos et tallenna, "
+"muutokset menetetään."
 
 #: src/control/Permission.js:1041
 msgid "{0} wants to edit together"
-msgstr ""
+msgstr "{0} tahtoo muokata yhdessä"
 
 #: src/control/Permission.js:1042 src/control/Permission.js:1065
 #: src/control/Permission.js:1081
 msgid "Choose how you'd like to continue:"
-msgstr ""
+msgstr "Valitse kuinka tahdot jatkaa:"
 
 #: src/control/Permission.js:1053 src/control/Permission.js:1107
 msgid "How would you like to edit?"
-msgstr ""
+msgstr "Miten tahdot muokata?"
 
 #: src/control/Permission.js:1054
 msgid ""
 "Other users are editing this document. Choose how you'd like to continue:"
 msgstr ""
+"Muut käyttäjät ovat muokkamaassa tätä asiakirjaa. Valitse miten tahdot "
+"jatkaa:"
 
 #: src/control/Permission.js:1063
 msgid "opened this document"
@@ -8376,7 +8378,7 @@ msgstr ""
 
 #: src/control/Permission.js:1064
 msgid "{0} opened this document"
-msgstr ""
+msgstr "{0} avasi tämän asiakirjan"
 
 #: src/control/Permission.js:1075
 msgid "started editing"
@@ -8384,18 +8386,20 @@ msgstr ""
 
 #: src/control/Permission.js:1076
 msgid "{0} started editing"
-msgstr ""
+msgstr "{0} alkoi muokkaamaan"
 
 #: src/control/Permission.js:1086
 msgid ""
 "Someone else is now editing this document. Choose how you'd like to "
 "continue:"
-msgstr ""
+msgstr "Joku muu on muokkaamassa tätä asiakirjaa. Valitse miten tahdot jatkaa:"
 
 #: src/control/Permission.js:1108
 msgid ""
 "Other users are viewing this document. Choose how you'd like to continue:"
 msgstr ""
+"Muut käyttäjät ovat katselemassa tätä asiakirjaa. Valitse miten tahdot "
+"jatkaa:"
 
 #: src/control/Permission.js:1126
 msgid "Save as ODF format"
@@ -8517,15 +8521,15 @@ msgstr "Otsikko, pystysuuntainen teksti, clipart-leikekuva"
 
 #: src/control/Styles.js:43
 msgid "Standard selection"
-msgstr ""
+msgstr "Vakiovalinta"
 
 #: src/control/Styles.js:44
 msgid "Extending selection"
-msgstr ""
+msgstr "Laajennetaan valintaa"
 
 #: src/control/Styles.js:45
 msgid "Adding selection"
-msgstr ""
+msgstr "Lisätään valinta"
 
 #: src/control/Styles.js:46
 msgid "Block selection"
@@ -8533,7 +8537,7 @@ msgstr ""
 
 #: src/control/Toolbar.js:70
 msgid "The current font is not available and will be substituted."
-msgstr ""
+msgstr "Nykyinen fontti ei ole saatavilla, joten se korvataan."
 
 #: src/control/Toolbar.js:205 src/control/Toolbar.js:218
 msgid "Downloading..."
@@ -8550,7 +8554,7 @@ msgstr "Nimetään uudelleen..."
 
 #: src/control/Toolbar.js:952
 msgid "Unable to share"
-msgstr ""
+msgstr "Ei voida jakaa"
 
 #: src/control/VRuler.ts:198 src/control/VRuler.ts:425
 msgid "Top Margin"
@@ -8572,15 +8576,15 @@ msgstr "Kirjoitussuojattu"
 
 #: src/control/PermissionMode.ts:292
 msgid "Viewing Mode"
-msgstr ""
+msgstr "Katselutila"
 
 #: src/control/PermissionMode.ts:293
 msgid "Editing Mode"
-msgstr ""
+msgstr "Muokkaustila"
 
 #: src/control/PermissionMode.ts:295
 msgid "Review Mode"
-msgstr ""
+msgstr "Tarkistustila"
 
 #: src/control/PermissionMode.ts:310 src/control/PermissionMode.ts:509
 #: src/control/PermissionMode.ts:515 src/control/PermissionMode.ts:521
@@ -8593,7 +8597,7 @@ msgstr ""
 
 #: src/control/jsdialog/Control.ContextMenu.ts:395
 msgid "Save Image to Server"
-msgstr ""
+msgstr "Tallenna kuva palvelimelle"
 
 #: src/control/jsdialog/Control.ContextMenu.ts:414
 msgid "Fit slide to view"
@@ -9165,7 +9169,7 @@ msgstr ""
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:31
 msgid "Number of Pages. Click to open the Go to Page dialog box."
-msgstr ""
+msgstr "Sivujen lukumäärä. Paina avataksesi Siirry sivulle -näkymän."
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:32
 #: src/control/jsdialog/Widget.HTMLContent.ts:62
@@ -9695,10 +9699,10 @@ msgid "Failed to load document."
 msgstr "Asiakirjaa ei voitu ladata."
 
 #: src/errormessages.ts:86
-#, fuzzy
 msgid "Save failed due to no disk space left. Document will now be read-only."
 msgstr ""
-"Tallennus epäonnistui koska tila loppui. Asiakirjaa ei voi enää muokata."
+"Tallennus epäonnistui, koska levytilaa ei ole tarpeeksi. Asiakirja on nyt "
+"lukutilassa."
 
 #: src/errormessages.ts:89
 msgid ""
@@ -9706,7 +9710,7 @@ msgid ""
 "be read-only."
 msgstr ""
 "Asiakirja on liian suuri tai levytilaa ei ole jäljellä tallennettavaksi. "
-"Asiakirja on nyt vain luku -tilassa."
+"Asiakirja on nyt lukutilassa."
 
 #: src/errormessages.ts:92
 msgid ""
@@ -9740,9 +9744,8 @@ msgid ""
 "Save failed due to no storage space left. The document will now be read-"
 "only. Please make sure enough disk space is available and try to save again."
 msgstr ""
-"Tallentaminen epäonnistui, koska tallennustilaa ei ole jäljellä. Asiakirja "
-"on nyt vain luku -tilassa. Varmista, että levytilaa on riittävästi, ja yritä "
-"tallentaa uudelleen."
+"Tallennus epäonnistui, koska levytilaa ei ole vapaana. Asiakirja on nyt "
+"lukutilassa. Varmista tallennustilan riittävyys ja yritä tallentaa uudelleen."
 
 #: src/errormessages.ts:106
 msgid ""
@@ -9937,31 +9940,32 @@ msgstr "Apua-välilehti"
 
 #: src/layer/marker/TextInput.js:856
 msgid "the View menu"
-msgstr "Katso-valikosta"
+msgstr "Näkymä-valikosta"
 
 #: src/layer/tile/CanvasTileLayer.js:350
 msgid "Online Editor"
-msgstr ""
+msgstr "Verkkomuokkain"
 
 #: src/layer/tile/CanvasTileLayer.js:1542
 msgid "This document links to files in a folder the app may not read."
 msgstr ""
+"Tämä asiakirja sisältää linkkejä tiedostoihin, joita ohjelma ei voi lukea."
 
 #: src/layer/tile/CanvasTileLayer.js:1543
 msgid "Allow access"
-msgstr ""
+msgstr "Salli pääsy"
 
 #: src/layer/tile/CanvasTileLayer.js:1569
 msgid "%1 started recording changes for all users."
-msgstr ""
+msgstr "%1 aloitti kaikkien käyttäjien muutosten kirjaamisen."
 
 #: src/layer/tile/CanvasTileLayer.js:1570
 msgid "Recording changes was started for all users."
-msgstr ""
+msgstr "Kaikkien käyttäjien muutosten kirjaaminen aloitettiin."
 
 #: src/layer/tile/CanvasTileLayer.js:1572
 msgid "Your changes are tracked now."
-msgstr ""
+msgstr "Muutoksiasi seurataan tästä eteenpäin."
 
 #: src/layer/tile/CanvasTileLayer.js:1658
 msgid "Functions"
@@ -9988,11 +9992,11 @@ msgstr ""
 
 #: src/map/Clipboard.js:214
 msgid "Copying from the document has been disabled by your administrator"
-msgstr ""
+msgstr "Järjestelmänvalvojasi on estänyt asiakirjasta kopioimisen"
 
 #: src/map/Clipboard.js:222
 msgid "Copying from {productname}, please paste again in a moment"
-msgstr ""
+msgstr "Kopioidaan {productname}:sta, liitä uudelleen hetken kuluttua"
 
 #: src/map/Clipboard.js:335
 msgid "warning: copy/paste request timed out"
@@ -10004,11 +10008,11 @@ msgstr "Leikepöydän lataus epäonnistui, tee kopiointi uudelleen"
 
 #: src/map/Clipboard.js:422
 msgid "Failed to upload the clipboard"
-msgstr ""
+msgstr "Leikepöydän lähetys epäonnistui"
 
 #: src/map/Clipboard.js:1150
 msgid "Copying to clipboard"
-msgstr ""
+msgstr "Kopioidaan leikepöydälle"
 
 #: src/map/Clipboard.js:1682
 msgid ""
@@ -10023,6 +10027,8 @@ msgid ""
 "Your browser has very limited access to the clipboard, so use these "
 "keyboard shortcuts:"
 msgstr ""
+"Selaimellasi on rajoitettu pääsy leikepöydällesi, joten käytä näitä "
+"pikanäppäimiä:"
 
 #: src/map/Clipboard.js:1728
 msgid ""
@@ -10061,9 +10067,8 @@ msgid "Last saved:"
 msgstr "Tallennettu viimeksi:"
 
 #: src/map/Map.js:1176
-#, fuzzy
 msgid "Please wait..."
-msgstr "Ole hyvä ja odota!"
+msgstr "Ole hyvä ja odota..."
 
 #: src/map/handler/Map.Feedback.js:102
 msgid "Please send us your feedback"
@@ -10077,7 +10082,7 @@ msgstr ""
 "nimeä tiedostolle"
 
 #: src/map/handler/Map.FileInserter.js:341
-#, javascript-format
+#, fuzzy, javascript-format
 msgid ""
 "The file of type: {0} cannot be uploaded to server since the file has no "
 "name"
@@ -10111,7 +10116,7 @@ msgstr "Tiedoston lähetys palvelumelle epäonnistui, tila: {0}"
 
 #: src/map/handler/Map.FileInserter.js:460
 msgid "Failed to read the selected file."
-msgstr ""
+msgstr "Valitun tiedoston lukeminen epäonnistui."
 
 #: src/map/handler/Map.Print.js:44
 msgid "Print dialog"
@@ -10125,7 +10130,7 @@ msgstr "Tyhjä diaesitys"
 #: src/map/handler/Map.SlideShow.js:60
 #: src/slideshow/SlideShowPresenter.ts:1461
 msgid "All slides are hidden."
-msgstr ""
+msgstr "Kaikki diat on piilotettu."
 
 #: src/map/handler/Map.SlideShow.js:175
 #: src/slideshow/SlideShowPresenter.ts:1488
@@ -10150,7 +10155,7 @@ msgstr "Ikkunallinen esitys: "
 #: src/map/handler/Map.SlideShow.js:210
 #: src/slideshow/SlideShowPresenter.ts:1295
 msgid "Presenting in another window"
-msgstr ""
+msgstr "Esitetään toisessa ikkunassa"
 
 #: src/map/handler/Map.SlideShow.js:211
 #: src/slideshow/SlideShowPresenter.ts:1296
@@ -10187,7 +10192,7 @@ msgstr "Esittelytila on poistettu käytöstä tämän asiakirjan kohdalla"
 
 #: src/map/handler/Map.StateChanges.js:220
 msgid "Editing slide %1 - click outside or press Esc to finish"
-msgstr ""
+msgstr "Muokataan diaa %1 - napsauta ulkopuolta tai paina Esc viimeistelläksesi"
 
 #: src/map/handler/Map.VersionBar.js:50
 msgid "Your Collabora Online server needs updating. Version {0} is available."
@@ -10200,7 +10205,7 @@ msgstr "Luodaan uusi tiedosto mallista..."
 
 #: src/map/handler/Map.WOPI.js:353
 msgid "Compare Document..."
-msgstr ""
+msgstr "Vertaile asiakirjaa..."
 
 #: src/map/handler/Map.WOPI.js:962
 msgid "File name should contain an extension."
@@ -10221,22 +10226,23 @@ msgstr "Tervetuloa-valintaikkuna"
 #: src/map/handler/Map.Settings.ts:410
 msgid "Settings saved. Add an API key to use the AI assistant."
 msgstr ""
+"Asetukset on nyt tallennettu. Lisää API-avain käyttääksesi tekoälyavustajaa."
 
 #: src/map/handler/Map.Settings.ts:415
 msgid "Settings saved"
-msgstr ""
+msgstr "Asetukset on nyt tallennettu"
 
 #: src/slideshow/engine/SlideShowHandler.ts:118
 msgid "First"
-msgstr ""
+msgstr "Ensimmäinen"
 
 #: src/slideshow/engine/SlideShowHandler.ts:119
 msgid "Skip All"
-msgstr ""
+msgstr "Ohita kaikki"
 
 #: src/slideshow/engine/SlideShowHandler.ts:120
 msgid "First Slide"
-msgstr ""
+msgstr "Ensimmäinen dia"
 
 #: src/slideshow/engine/SlideShowHandler.ts:121
 #: src/slideshow/PresenterConsole.js:32
@@ -10244,41 +10250,37 @@ msgid "Next Slide"
 msgstr "Seuraava dia"
 
 #: src/slideshow/engine/SlideShowHandler.ts:122
-#, fuzzy
 msgid "Previous Slide"
 msgstr "Edellinen dia"
 
 #: src/slideshow/engine/SlideShowHandler.ts:123
-#, fuzzy
 msgid "Last Slide"
-msgstr "Liitä dia"
+msgstr "Viimeinen dia"
 
 #: src/slideshow/engine/SlideShowHandler.ts:124
 #: src/slideshow/SlideShowPresenter.ts:945
 msgid "End Show"
-msgstr ""
+msgstr "Päätä esitys"
 
 #: src/slideshow/engine/SlideShowHandler.ts:125
-#, fuzzy
 msgid "Paused"
-msgstr "Keskeytä"
+msgstr "Keskeytetty"
 
 #: src/slideshow/engine/SlideShowHandler.ts:126
-#, fuzzy
 msgid "Resumed"
-msgstr "Jatka"
+msgstr "Jatkettu"
 
 #: src/slideshow/engine/SlideShowHandler.ts:401
 msgid "Animation: {0}, {1}"
-msgstr ""
+msgstr "Animaatio: {0}, {1}"
 
 #: src/slideshow/engine/SlideShowHandler.ts:405
 msgid "Animation: {0}"
-msgstr ""
+msgstr "Animaatio: {0}"
 
 #: src/slideshow/engine/SlideShowHandler.ts:558
 msgid "Transition: {0}"
-msgstr ""
+msgstr "Siirtymä: {0}"
 
 #: src/slideshow/PauseTimer.ts:141
 msgid "Pause... ( %SECONDS% )"
@@ -10292,7 +10294,7 @@ msgstr "Nykyinen dia"
 #: src/slideshow/SlideShowPresenter.ts:981
 #: src/slideshow/SlideShowPresenter.ts:995
 msgid "Disable Animations"
-msgstr ""
+msgstr "Poista animaatiot käytöstä"
 
 #: src/slideshow/PresenterConsole.js:38
 #: src/slideshow/SlideShowPresenter.ts:1011
@@ -10313,16 +10315,15 @@ msgstr "Jatka"
 
 #: src/slideshow/PresenterConsole.js:42
 msgid "Present to all"
-msgstr ""
+msgstr "Esitä kaikille"
 
 #: src/slideshow/PresenterConsole.js:43
-#, fuzzy
 msgid "Exit"
-msgstr "Muokkaa"
+msgstr "Poistu"
 
 #: src/slideshow/PresenterConsole.js:44
 msgid "Go Back"
-msgstr "Mene takaisin"
+msgstr "Palaa takaisin"
 
 #: src/slideshow/PresenterConsole.js:45
 msgid "Zoom In"
@@ -10334,11 +10335,11 @@ msgstr "Loitonna"
 
 #: src/slideshow/PresenterConsole.js:47
 msgid "Preview of the current slide"
-msgstr ""
+msgstr "Nykyisen dian esikatselu"
 
 #: src/slideshow/PresenterConsole.js:48
 msgid "Preview of the next slide"
-msgstr ""
+msgstr "Seuraavan dian esikatselu"
 
 #: src/slideshow/PresenterConsole.js:201
 msgid "Preview Slide {1}"
@@ -10346,16 +10347,16 @@ msgstr "Esikatsele diaa {1}"
 
 #: src/slideshow/PresenterConsole.js:847
 msgid "You are leaving the presentation."
-msgstr ""
+msgstr "Olet poistumassa esityksestä."
 
 #: src/slideshow/PresenterConsole.js:848
 msgid "The link is not valid."
-msgstr ""
+msgstr "Linkki ei ole kelvollinen."
 
 #: src/slideshow/PresenterConsole.js:1228
 #: src/slideshow/SlideShowPresenter.ts:994
 msgid "Enable Animations"
-msgstr ""
+msgstr "Ota animaatiot käyttöön"
 
 #: src/slideshow/PresenterConsole.js:1640
 msgid "Slide {0} of {1}"
@@ -10366,10 +10367,10 @@ msgid "No Notes"
 msgstr "Ei huomautuksia"
 
 #: src/slideshow/PresenterConsole.js:1823
-#, fuzzy
 msgid "Repeat in %n second"
 msgid_plural "Repeat in %n seconds"
-msgstr[0] "Toista {0} sekunnin kuluttua"
+msgstr[0] "Toista %n sekunnin kuluttua"
+msgstr[1] "Toista %n sekunnin kuluttua"
 
 #: src/slideshow/PresenterConsole.js:1830
 #: src/slideshow/SlideShowPresenter.ts:737
@@ -10378,14 +10379,13 @@ msgstr "Napsauta poistuaksesi esityksestä..."
 
 #: src/slideshow/SlideShowPresenter.ts:909
 msgid "You are on the first slide"
-msgstr ""
+msgstr "Olet ensimmäisessä diassa"
 
 #: src/slideshow/SlideShowPresenter.ts:917
 msgid "Waiting for presenter to advance"
-msgstr ""
+msgstr "Odotetaan esittelijän etenemistä"
 
 #: src/slideshow/SlideShowPresenter.ts:1717
-#, fuzzy
 msgid "Stop Following"
 msgstr "Lopeta seuraaminen"
 
@@ -10395,11 +10395,11 @@ msgstr ""
 
 #: src/control/Control.Extension.ts:1986
 msgid "Yes"
-msgstr ""
+msgstr "Kyllä"
 
 #: src/control/Control.Extension.ts:1987
 msgid "No"
-msgstr ""
+msgstr "Ei"
 
 #: templates/templates.js:6 templates/templates.js:10
 msgid "Business Letter"
@@ -10419,15 +10419,15 @@ msgstr ""
 
 #: templates/templates.js:56 templates/templates.js:60
 msgid "Modern Style"
-msgstr ""
+msgstr "Moderni tyyli"
 
 #: templates/templates.js:66 templates/templates.js:70
 msgid "Simple Style"
-msgstr ""
+msgstr "Yksinkertainen tyyli"
 
 #: templates/templates.js:76 templates/templates.js:80
 msgid "Beehive"
-msgstr ""
+msgstr "Ampiaispesä"
 
 #: templates/templates.js:86 templates/templates.js:90
 msgid "Blue Curve"
@@ -10435,15 +10435,15 @@ msgstr ""
 
 #: templates/templates.js:96 templates/templates.js:100
 msgid "Blueprint Plans"
-msgstr ""
+msgstr "luonnossuunnitelmat"
 
 #: templates/templates.js:106 templates/templates.js:110
 msgid "Candy"
-msgstr ""
+msgstr "Karkki"
 
 #: templates/templates.js:116 templates/templates.js:120
 msgid "DNA"
-msgstr ""
+msgstr "DNA"
 
 #: templates/templates.js:126 templates/templates.js:130
 msgid "Focus"
@@ -10451,7 +10451,7 @@ msgstr ""
 
 #: templates/templates.js:136 templates/templates.js:140
 msgid "Forestbird"
-msgstr ""
+msgstr "Metsälintu"
 
 #: templates/templates.js:146 templates/templates.js:150
 msgid "Freshes"
@@ -10470,13 +10470,12 @@ msgid "Inspiration"
 msgstr ""
 
 #: templates/templates.js:186 templates/templates.js:190
-#, fuzzy
 msgid "Lights"
-msgstr "Tiivis"
+msgstr "Valot"
 
 #: templates/templates.js:196 templates/templates.js:200
 msgid "Metropolis"
-msgstr ""
+msgstr "Suurkaupunki"
 
 #: templates/templates.js:206 templates/templates.js:210
 msgid "Midnight Blue"
@@ -10492,7 +10491,7 @@ msgstr ""
 
 #: templates/templates.js:236 templates/templates.js:240
 msgid "Piano"
-msgstr ""
+msgstr "Piano"
 
 #: templates/templates.js:246 templates/templates.js:250
 msgid "Portfolio"
@@ -10504,7 +10503,7 @@ msgstr ""
 
 #: templates/templates.js:266 templates/templates.js:270
 msgid "Sunset"
-msgstr ""
+msgstr "Auringonlasku"
 
 #: templates/templates.js:276 templates/templates.js:279
 msgid "Vintage"
@@ -10512,7 +10511,7 @@ msgstr ""
 
 #: templates/templates.js:286 templates/templates.js:290
 msgid "Vivid"
-msgstr ""
+msgstr "Eloisa"
 
 #: templates/templates.js:296 templates/templates.js:300
 msgid "Yellow Idea"
@@ -10520,11 +10519,11 @@ msgstr ""
 
 #: introdocs/introdocs.js:5 introdocs/introdocs.js:8
 msgid "Welcome to Spreadsheet"
-msgstr ""
+msgstr "Tervetuloa laskentataulukkoon"
 
 #: introdocs/introdocs.js:13 introdocs/introdocs.js:16
 msgid "Welcome to Presentation"
-msgstr ""
+msgstr "Tervetuloa esitykseen"
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
 msgid "Collabora Online Welcome"

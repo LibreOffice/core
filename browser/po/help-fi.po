@@ -3,8 +3,9 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 17:23+0200\n"
-"PO-Revision-Date: 2026-11-03 20:15+0000\n"
-"Last-Translator: Andras Timar <timar@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-09 03:24+0000\n"
+"Last-Translator: Winter Washer "
+"<winterwasher@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Finnish <https://hosted.weblate.org/projects/collabora-online/"
 "help/fi/>\n"
 "Language: fi\n"
@@ -12,7 +13,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 #: html/cool-help.html%2Bdiv.h1:10-5
 msgid "Keyboard Shortcuts"
@@ -515,7 +516,7 @@ msgstr "Siirry rivin alkuun"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:84-88
 msgid "Home"
-msgstr "Home"
+msgstr "Koti"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:85-38
 msgid "Go and select to the beginning of a line"
@@ -1386,7 +1387,7 @@ msgstr "Vakiomuoto"
 
 #: html/cool-help.html%2Bdiv.div.div.h2:202-9
 msgid "Insert"
-msgstr ""
+msgstr "Lisää"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:204-38
 msgid "Insert date"
