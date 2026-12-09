@@ -388,7 +388,7 @@ void KitHelper::forEachOtherView(ViewShellType* pThisViewShell, FunctionType f)
 }
 
 /// If Kit is active, switch to the language/locale of the provided shell and back on delete.
-class SfxKitLanguageGuard
+class SFX2_DLLPUBLIC SfxKitLanguageGuard
 {
     bool m_bSetLanguage;
     const SfxViewShell* m_pOldShell;

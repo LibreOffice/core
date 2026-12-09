@@ -30,6 +30,7 @@
 #include <com/sun/star/drawing/XMasterPagesSupplier.hpp>
 #include <comphelper/kit.hxx>
 #include <comphelper/propertyvalue.hxx>
+#include <i18nlangtag/languagetag.hxx>
 #include <comphelper/sequenceashashmap.hxx>
 #include <editeng/editobj.hxx>
 #include <editeng/outlobj.hxx>
@@ -563,6 +564,15 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testNotesPanelPasteSpecialUnformatted
     pView->UnmarkAll();
     dispatchCommand(mxComponent, u".uno:BottomPaneImpress"_ustr,
                     { comphelper::makePropertyValue(u"BottomPaneImpress"_ustr, true) });
+    // The pane stays open for the documents that the later tests load, so it closes again when
+    // this test ends.
+    comphelper::ScopeGuard aClosePane(
+        [this]
+        {
+            dispatchCommand(mxComponent, u".uno:BottomPaneImpress"_ustr,
+                            { comphelper::makePropertyValue(u"BottomPaneImpress"_ustr, false) });
+            Scheduler::ProcessEventsToIdle();
+        });
     const OUString sNotesPanelId
         = OUString::number(reinterpret_cast<sal_uInt64>(&pViewShell->GetViewShellBase()))
           + "notespanel";
@@ -869,6 +879,15 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testNotesPanelTypingCreatesNotesObjec
     CPPUNIT_ASSERT(!pNotesPage->GetPresObj(PresObjKind::Notes));
     dispatchCommand(mxComponent, u".uno:BottomPaneImpress"_ustr,
                     { comphelper::makePropertyValue(u"BottomPaneImpress"_ustr, true) });
+    // The pane stays open for the documents that the later tests load, so it closes again when
+    // this test ends.
+    comphelper::ScopeGuard aClosePane(
+        [this]
+        {
+            dispatchCommand(mxComponent, u".uno:BottomPaneImpress"_ustr,
+                            { comphelper::makePropertyValue(u"BottomPaneImpress"_ustr, false) });
+            Scheduler::ProcessEventsToIdle();
+        });
     const OUString sNotesPanelId
         = OUString::number(reinterpret_cast<sal_uInt64>(&pViewShell->GetViewShellBase()))
           + "notespanel";
@@ -925,6 +944,119 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testNotesPanelTypingCreatesNotesObjec
     CPPUNIT_ASSERT_EQUAL(u"Speaker notes"_ustr, pParaObject->GetTextObject().GetText(0));
 }
 
+namespace
+{
+/// Processes events until the notes pane of rView shows rText. The pane opens on a later update
+/// of the view configuration, which waits on a timer.
+void waitForNotesPanelText(const SdTestViewCallback& rView, const std::string& rText)
+{
+    for (int i = 0; i < 100 && rView.m_aNotesPanelText != rText; ++i)
+    {
+        Scheduler::ProcessEventsToIdle();
+        if (rView.m_aNotesPanelText != rText)
+            osl::Thread::wait(std::chrono::milliseconds(50));
+    }
+}
+
+/// The id of the notes pane of the current view, as its jsdialog actions name it.
+OUString currentNotesPanelId()
+{
+    auto pBase = dynamic_cast<sd::ViewShellBase*>(SfxViewShell::Current());
+    CPPUNIT_ASSERT(pBase);
+    return OUString::number(reinterpret_cast<sal_uInt64>(pBase)) + "notespanel";
+}
+
+/// Makes nView the current view, with the UI in the qtz pseudo-language, which gives every UI
+/// string another text without any translations installed. A view language falls back to an
+/// installed one, and the tests have only en-US, so the UI language is set directly.
+void setViewInQtz(int nView)
+{
+    KitHelper::setView(nView);
+    comphelper::COKit::setLanguageTag(LanguageTag(u"qtz"_ustr));
+}
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testNotesPanelShowsPlaceholderInItsViewLanguage)
+{
+    // Given a presentation in two views, the second one in the qtz pseudo-language:
+    comphelper::ScopeGuard aResetLanguage(
+        [] { comphelper::COKit::setLanguageTag(LanguageTag(u"en-US"_ustr)); });
+    SdXImpressDocument* pXImpressDocument = createDoc("2slides.odp");
+    const int nView1 = KitHelper::getCurrentView();
+    SdTestViewCallback aView1;
+    const int nView2 = KitHelper::createView();
+    pXImpressDocument->initializeForTiledRendering({});
+    SdTestViewCallback aView2;
+    // The second view takes the focus on a posted event, which runs here, before the first view
+    // becomes current again.
+    Scheduler::ProcessEventsToIdle();
+
+    // The pane stays open for the documents that the later tests load, so it closes again when
+    // this test ends.
+    comphelper::ScopeGuard aClosePane(
+        [this]
+        {
+            dispatchCommand(mxComponent, u".uno:BottomPaneImpress"_ustr,
+                            { comphelper::makePropertyValue(u"BottomPaneImpress"_ustr, false) });
+            Scheduler::ProcessEventsToIdle();
+        });
+    const std::string aEnglishPlaceholder("Click to add Notes");
+    KitHelper::setView(nView1);
+    dispatchCommand(mxComponent, u".uno:BottomPaneImpress"_ustr,
+                    { comphelper::makePropertyValue(u"BottomPaneImpress"_ustr, true) });
+    waitForNotesPanelText(aView1, aEnglishPlaceholder);
+    CPPUNIT_ASSERT_EQUAL(aEnglishPlaceholder, aView1.m_aNotesPanelText);
+
+    // When the second view inserts a slide, its empty notes store the placeholder in qtz:
+    setViewInQtz(nView2);
+    dispatchCommand(mxComponent, u".uno:BottomPaneImpress"_ustr,
+                    { comphelper::makePropertyValue(u"BottomPaneImpress"_ustr, true) });
+    dispatchCommand(mxComponent, u".uno:InsertPage"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    SdPage* pNotesPage = pXImpressDocument->GetDoc()->GetSdPage(1, PageKind::Notes);
+    auto pNotes = dynamic_cast<SdrTextObj*>(pNotesPage->GetPresObj(PresObjKind::Notes));
+    CPPUNIT_ASSERT(pNotes);
+    CPPUNIT_ASSERT(pNotes->IsEmptyPresObj());
+    CPPUNIT_ASSERT(pNotes->GetOutlinerParaObject()->GetTextObject().GetText(0)
+                   != OUString::fromUtf8(aEnglishPlaceholder));
+
+    // Then the first view shows that slide's placeholder in its own language. Without the
+    // accompanying fix in place, this test would have failed: the pane showed the stored qtz text.
+    KitHelper::setView(nView1);
+    aView1.m_aNotesPanelText.clear();
+    pXImpressDocument->setPart(1);
+    waitForNotesPanelText(aView1, aEnglishPlaceholder);
+    CPPUNIT_ASSERT_EQUAL(aEnglishPlaceholder, aView1.m_aNotesPanelText);
+
+    // When the second view enters its pane on the same slide and leaves it without typing, the
+    // notes get their placeholder back while the second view is the current one:
+    setViewInQtz(nView2);
+    pXImpressDocument->setPart(1);
+    const OUString sNotesPanelId2 = currentNotesPanelId();
+    StringMap aFocus{ { u"type"_ustr, u"customwidget"_ustr },
+                      { u"cmd"_ustr, u"focus"_ustr },
+                      { u"data"_ustr, u"{}"_ustr } };
+    StringMap aBlur{ { u"type"_ustr, u"customwidget"_ustr },
+                     { u"cmd"_ustr, u"blur"_ustr },
+                     { u"data"_ustr, u"{}"_ustr } };
+    bool bFocused = false;
+    for (int i = 0; i < 100 && !bFocused; ++i)
+    {
+        Scheduler::ProcessEventsToIdle();
+        bFocused = jsdialog::ExecuteAction(sNotesPanelId2, u"notesedit"_ustr, aFocus);
+        if (!bFocused)
+            osl::Thread::wait(std::chrono::milliseconds(50));
+    }
+    CPPUNIT_ASSERT(bFocused);
+    Scheduler::ProcessEventsToIdle();
+    aView1.m_aNotesPanelText.clear();
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sNotesPanelId2, u"notesedit"_ustr, aBlur));
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the first pane shows the placeholder in its own language again.
+    CPPUNIT_ASSERT_EQUAL(aEnglishPlaceholder, aView1.m_aNotesPanelText);
+}
+
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testNotesPanelFocusEndsSlideTextEdit)
 {
     // Given the notes pane open, and typing in a table cell on the slide, which puts the table and
@@ -936,6 +1068,15 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testNotesPanelFocusEndsSlideTextEdit)
     SdrView* pView = pViewShell->GetView();
     dispatchCommand(mxComponent, u".uno:BottomPaneImpress"_ustr,
                     { comphelper::makePropertyValue(u"BottomPaneImpress"_ustr, true) });
+    // The pane stays open for the documents that the later tests load, so it closes again when
+    // this test ends.
+    comphelper::ScopeGuard aClosePane(
+        [this]
+        {
+            dispatchCommand(mxComponent, u".uno:BottomPaneImpress"_ustr,
+                            { comphelper::makePropertyValue(u"BottomPaneImpress"_ustr, false) });
+            Scheduler::ProcessEventsToIdle();
+        });
     auto findNotesPanelViewShell = [&rBase]() -> sd::ViewShell* {
         for (sal_uInt16 nIndex = 0; SfxShell* pShell = rBase.GetSubShell(nIndex); ++nIndex)
         {

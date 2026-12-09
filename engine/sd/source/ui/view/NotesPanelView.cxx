@@ -25,6 +25,7 @@
 #include <comphelper/flagguard.hxx>
 #include <officecfg/Office/Common.hxx>
 #include <sfx2/bindings.hxx>
+#include <sfx2/kit/helper.hxx>
 #include <sfx2/viewfrm.hxx>
 #include <svx/svdviter.hxx>
 #include <svx/svxids.hrc>
@@ -298,18 +299,25 @@ void NotesPanelView::getNotesFromDoc()
     // Ignore notifications that will rebound from updating the text
     maOutliner.SetModifyHdl(Link<LinkParamNone*, void>());
 
-    if (SdrTextObj* pNotesTextObj = getNotesTextObj())
-    {
+    SdrTextObj* pNotesTextObj = getNotesTextObj();
+    if (pNotesTextObj)
         mxEditedNotesObj = pNotesTextObj;
+
+    if (pNotesTextObj && !pNotesTextObj->IsEmptyPresObj())
+    {
         if (OutlinerParaObject* pPara = pNotesTextObj->GetOutlinerParaObject())
             maOutliner.SetText(*pPara);
     }
     else
     {
-        // A notes page without a notes object shows the placeholder text of an empty one, in the
-        // notes style and in the text mode of a notes object.
+        // Empty notes show the placeholder text in the notes style and in the text mode of a notes
+        // object. The text is fetched in the language of this view, so each view shows its own.
+        SfxKitLanguageGuard aLanguageGuard(&mrNotesPanelViewShell.GetViewShellBase());
+        OUString aPlaceholder = pNotesTextObj ? pNotesTextObj->GetCustomPromptText() : OUString();
+        if (aPlaceholder.isEmpty())
+            aPlaceholder = pNotesPage->GetPresObjText(PresObjKind::Notes);
         maOutliner.Init(OutlinerMode::TextObject);
-        maOutliner.SetText(pNotesPage->GetPresObjText(PresObjKind::Notes), 0);
+        maOutliner.SetText(aPlaceholder, 0);
         maOutliner.SetStyleSheet(0, pNotesPage->GetStyleSheetForPresObj(PresObjKind::Notes));
     }
 
