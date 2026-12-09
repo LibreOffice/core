@@ -969,6 +969,39 @@ vec3 litOverTheWholeFace(vec3 litOfTheTriangle, bool fromTheBack) {
 	return mix(litLeft, litRight, clamp((here.x - left) / (right - left), 0.0, 1.0));
 }
 
+// the place of the elliptical steps as VCL painted them: the ellipse round the area, then its
+// sides moved in by the same amount each step, until the shorter side meets in the middle; the
+// step t has the half axes 1 - t across and 1 - t / ratio along, and we look for the t of the
+// step whose ellipse runs through the point, as getEllipticalGradientAlpha does
+float ellipticalPlace(vec2 unit, float aspect) {
+	if (aspect <= 0.0) return 1.0;
+	bool wide = aspect > 1.0;
+	float ratio = wide ? aspect : 1.0 / aspect;
+	float along = abs(wide ? unit.x : unit.y);
+	float across = abs(wide ? unit.y : unit.x);
+	if (along * along + across * across >= 1.0) return 0.0;
+	float rest = 1.0 - 1.0 / ratio;
+	// u is the half axis across, 1 - t
+	float u = max(across, ratio * (along - rest));
+	// on the line the last step shrinks to
+	if (u <= 0.0) return 1.0;
+	if (across == 0.0) return 1.0 - u;
+	// the sum only falls as u grows and bends upwards, so the steps climb to it from below
+	for (int step = 0; step < 16; ++step) {
+		float axis = rest + u / ratio;
+		float alongPart = along * along / (axis * axis);
+		float acrossPart = across * across / (u * u);
+		float slope = -2.0 * alongPart / (axis * ratio) - 2.0 * acrossPart / u;
+		float next = u - (alongPart + acrossPart - 1.0) / slope;
+		if (next - u < 1e-6) {
+			u = next;
+			break;
+		}
+		u = next;
+	}
+	return 1.0 - min(u, 1.0);
+}
+
 // the place t along the colours of a gradient at that point, as basegfx's
 // get*GradientAlpha give it
 float gradientPlace(int style, mat3 back, float aspect, vec2 point) {
@@ -979,9 +1012,7 @@ float gradientPlace(int style, mat3 back, float aspect, vec2 point) {
 	if (style <= 3) {
 		if (away.x > 1.0 || away.y > 1.0) return 0.0;
 		if (style == 2) return 1.0 - length(unit);
-		if (aspect > 1.0) return 1.0 - length(vec2(unit.x / aspect, unit.y));
-		if (aspect > 0.0) return 1.0 - length(vec2(unit.x, unit.y * aspect));
-		return 1.0;
+		return ellipticalPlace(unit, aspect);
 	}
 	if (away.x >= 1.0 || away.y >= 1.0) return 0.0;
 	if (style == 5) {
