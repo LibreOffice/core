@@ -78,6 +78,9 @@ private:
     [[maybe_unused]] unsigned char _lastFlags; ///< The flags in the last frame.
     std::atomic<bool> _shuttingDown;
     CloseOrigin _closeOrigin;
+    /// True once the Close frame is in the output buffer, for the rest of the connection. Unlike
+    /// _shuttingDown, it stays set after the shutdown returns.
+    bool _closeFrameSent;
     // Consulted only by the !MOBILEAPP paths and by asserts.
     [[maybe_unused]] const bool _isClient;
     /// True when the peer counts as gone once net::Defaults.pongTimeout passes without a pong.
@@ -121,6 +124,7 @@ public:
         , _lastFlags(0)
         , _shuttingDown(false)
         , _closeOrigin(CloseOrigin::None)
+        , _closeFrameSent(false)
         , _isClient(isClient)
         , _closeOnPongTimeout(false)
         , _unit(UnitBase::isUnitTesting() ? &UnitBase::get() : nullptr)
@@ -224,6 +228,7 @@ protected:
         LOG_ASSERT_MSG(socket, "Invalid socket passed to WebSocketHandler::onConnect");
 
         _socket = socket;
+        _closeFrameSent = false;
         setLogContext(socket->getFD());
         LOGA_TRC(WebSocket, "Connected to WS Handler " << this);
     }
@@ -263,6 +268,7 @@ protected:
                 const unsigned char flags = WSFrameMask::Fin | static_cast<char>(WSOpCode::Close);
 
                 sendFrame(socket, buf.data(), buf.size(), flags);
+                _closeFrameSent = true;
             }
         }
     }
@@ -986,6 +992,13 @@ protected:
         }
 
         ASSERT_CORRECT_SOCKET_THREAD(socket);
+
+        if (_closeFrameSent)
+        {
+            LOG_DBG("Close frame already sent. Dropping WS frame of " << len << " bytes");
+            return 0;
+        }
+
         Buffer& out = socket->getOutBuffer();
 
         LOGA_TRC(WebSocket, "WebSocketHandler: Writing " << len << " bytes to #" << socket->getFD()
