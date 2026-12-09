@@ -1285,6 +1285,8 @@ void GrammarCheckingIterator::SetServiceList(
                 = std::vector<OUString>(rSvcImplNames.begin(), rSvcImplNames.end());
         else
             m_aGCImplNamesByLang.erase(sBcp47);
+        m_xLastGC.clear();
+        m_oLastGCFallback.reset();
     }
 }
 
