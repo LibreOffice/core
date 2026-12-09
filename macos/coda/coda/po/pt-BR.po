@@ -3,8 +3,8 @@ msgstr ""
 "Project-Id-Version: coolwsd 25.04.7.3\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 16:11+0200\n"
-"PO-Revision-Date: 2026-12-08 22:51+0000\n"
-"Last-Translator: H2Oufoe <regularwater@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-09 12:02+0000\n"
+"Last-Translator: Pedro Silva <pedro.silva@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://hosted.weblate.org/projects/"
 "collabora-online/desktop-apps/collabora-office-macos-app/pt_BR/>\n"
 "Language: pt-BR\n"
@@ -21,7 +21,7 @@ msgstr "Personalizar barra de ferramentas…"
 #. Do not change the placeholder ProductName!
 msgctxt "1Xt-HY-uBw.title"
 msgid "ProductName"
-msgstr "Nome do Produto"
+msgstr ""
 
 msgctxt "4J7-dP-txa.title"
 msgid "Enter Full Screen"
@@ -206,7 +206,7 @@ msgstr "Cópia"
 #. Window title of a further view of an open document; %1$@ is the document's name, %2$d the number of the view
 #, objc-format
 msgid "%1$@ (view %2$d)"
-msgstr ""
+msgstr "%1$@ (visualização %2$d)"
 
 #. Alert when a download from a cloud account window fails; %1$@ is the file name, %2$@ the reason macOS gives
 #, objc-format
@@ -220,11 +220,15 @@ msgid ""
 "own editor. To edit documents from %1$@ in %2$@, ask the server's "
 "administrator to allow that (client_document_loading.enable in coolwsd.xml)."
 msgstr ""
+"%1$@ não permite a edição no %2$@, por isso o documento está aberto no "
+"editor do próprio servidor. Para editar documentos de %1$@ no %2$@, peça ao "
+"administrador do servidor que permita isso (client_document_loading.enable "
+"no coolwsd.xml)."
 
 #. Alert when a cloud account's address redirects elsewhere; %1$@ is the account's address, %2$@ the address it redirected to
 #, objc-format
 msgid "%1$@ redirected to %2$@, so the account was not opened."
-msgstr ""
+msgstr "%1$@ redirecionou para %2$@, por isso a conta não foi aberta."
 
 #. Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app
 #, objc-format
@@ -232,6 +236,8 @@ msgid ""
 "%1$@ runs a version of Collabora Online that does not support editing in "
 "%2$@, so the document is open in the server's own editor."
 msgstr ""
+"%1$@ executa uma versão do Collabora Online que não oferece suporte à edição "
+"no %2$@, por isso o documento está aberto no editor do próprio servidor."
 
 #. Text of the dialog that asks for a login; %@ is the server's host name
 #, objc-format
@@ -240,7 +246,7 @@ msgstr ""
 
 #. Title of the alert when a cloud account's address redirects elsewhere
 msgid "Account not opened"
-msgstr ""
+msgstr "Conta não aberta"
 
 #. Title of the alert when a cloud account window does not open an address in the browser
 msgid "Address not opened"
@@ -248,7 +254,7 @@ msgstr ""
 
 #. Folder access panel button
 msgid "Allow Access"
-msgstr ""
+msgstr "Permitir acesso"
 
 #. Button of the dialog that asks for a login
 msgid "Cancel"
@@ -256,7 +262,7 @@ msgstr ""
 
 #. Title of the page shown instead of a document that could not be opened from a server
 msgid "Cannot open remote document"
-msgstr ""
+msgstr "Não é possível abrir o documento remoto"
 
 #. Title of the alert when the editor closed before its changes reached the server
 msgid "Changes not saved"
@@ -274,12 +280,12 @@ msgstr ""
 #. %@ is the server's address
 #, objc-format
 msgid "Could not open the document from %@."
-msgstr ""
+msgstr "Não foi possível abrir o documento de %@."
 
 #. %@ is an error message
 #, objc-format
 msgid "Details: %@"
-msgstr ""
+msgstr "Detalhes: %@"
 
 #. Title of the alert when a cloud account window does not open a document in its editor frame
 msgid "Document not opened"
@@ -287,7 +293,7 @@ msgstr ""
 
 #. Button under the notice that says why the server's own editor is shown
 msgid "Don't show again"
-msgstr ""
+msgstr "Não mostrar novamente"
 
 #. Title of the alert when a download from a cloud account window fails
 msgid "Download failed"
@@ -316,7 +322,7 @@ msgstr ""
 
 #. About panel
 msgid "License Information"
-msgstr ""
+msgstr "Informações de licença"
 
 #. Toolbar button that opens a new document
 msgid "New"
@@ -353,7 +359,7 @@ msgstr ""
 #. Accessible name of the card that appears while the pointer rests on a document tab, read by screen readers and not shown on screen; %@ is the document's name
 #, objc-format
 msgid "Preview of %@"
-msgstr ""
+msgstr "Pré-visualização de %@"
 
 #. Help menu
 msgid "Report an Issue"
@@ -382,11 +388,11 @@ msgstr ""
 
 #. Error when the template of a new document is missing from the app
 msgid "Template not found."
-msgstr ""
+msgstr "Modelo não encontrado."
 
 #. Used when the account's address cannot be read, in an alert of the account window
 msgid "The account address"
-msgstr ""
+msgstr "O endereço da conta"
 
 #. Alert when the editor closed before its changes reached the server
 msgid ""
@@ -421,7 +427,7 @@ msgstr ""
 
 #. Stands in for the name of a server that has no host name, in the notices that say why the server's own editor is shown
 msgid "The server"
-msgstr ""
+msgstr "o servidor"
 
 #. Alert when the user cancels a sign-in before the cloud account opens; %@ is the account's address
 #, objc-format
@@ -439,6 +445,8 @@ msgid ""
 "This document links to files the app may not read yet: %@. Choose the folder "
 "that holds them."
 msgstr ""
+"Este documento liga aos arquivos que o aplicativo ainda não pode ler: %@. "
+"Escolha a pasta que os prende."
 
 #. Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app
 #, objc-format
@@ -447,14 +455,17 @@ msgid ""
 "is open in the server's own editor. To edit documents from %1$@ in %2$@, "
 "update your copy of %2$@."
 msgstr ""
+"Esta versão de %2$@ é muito antiga para editar documentos de %1$@, então o "
+"documento está aberto no próprio editor do servidor. Para editar documentos "
+"de %1$@ em %2$@, atualize sua cópia de %2$@."
 
 #. Internal error when a document is not of the app's own kind
 msgid "Unexpected document class"
-msgstr ""
+msgstr "Classe de documento inesperado"
 
 #. File name of a document that has not been saved yet; it has to be valid as a file name
 msgid "Untitled"
-msgstr ""
+msgstr "Sem título"
 
 #. Help menu
 msgid "User Manual"
@@ -466,7 +477,7 @@ msgstr ""
 
 #. About panel
 msgid "View source revision"
-msgstr ""
+msgstr "Ver revisão de código"
 
 #. Title of the alert when a cloud account window refuses a new window
 msgid "Window not opened"
@@ -474,8 +485,8 @@ msgstr ""
 
 #. Name offered in the save panel for a file an extension made, when it has no name
 msgid "file"
-msgstr ""
+msgstr "ficheiro"
 
 #. Stands in for the address of a server that has none, in the message that a document could not be opened from it
 msgid "the Collabora Online server"
-msgstr ""
+msgstr "o servidor Collabora Online"

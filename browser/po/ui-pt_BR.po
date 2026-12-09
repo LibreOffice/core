@@ -12,8 +12,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 17:23+0100\n"
-"PO-Revision-Date: 2026-12-08 22:51+0000\n"
-"Last-Translator: H2Oufoe <regularwater@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-09 12:02+0000\n"
+"Last-Translator: Pedro Silva <pedro.silva@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://hosted.weblate.org/projects/"
 "collabora-online/collabora-ui/pt_BR/>\n"
 "Language: pt_BR\n"
@@ -4118,7 +4118,7 @@ msgstr "Documento em branco"
 
 #: src/control/Control.BackstageView.ts:1670
 msgid "Untitled"
-msgstr "Sem Título"
+msgstr "Sem título"
 
 #: src/control/backstage/Common.tsx:48
 msgid "Loading templates…"

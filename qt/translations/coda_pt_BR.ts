@@ -125,7 +125,7 @@
     </message>
     <message>
         <source>This folder holds the drafts and is cleaned up automatically. Choose another location.</source>
-        <translation type="unfinished"></translation>
+        <translation>Esta pasta mantém os rascunhos e é limpa automaticamente. Escolha outro local.</translation>
     </message>
     <message>
         <source>Cannot open remote document</source>
@@ -137,15 +137,15 @@
     </message>
     <message>
         <source>Add Template</source>
-        <translation type="unfinished"></translation>
+        <translation>Adicionar modelo</translation>
     </message>
     <message>
         <source>Templates and documents</source>
-        <translation type="unfinished"></translation>
+        <translation>Modelos e documentos</translation>
     </message>
     <message>
         <source>All Files (*);;Text Documents (*.odt *.ott *.doc *.docx *.rtf *.txt);;Spreadsheets (*.ods *.ots *.xls *.xlsx *.csv);;Presentations (*.odp *.otp *.ppt *.pptx);;PDF Documents (*.pdf)</source>
-        <translation type="unfinished"></translation>
+        <translation>Todos os arquivos (*);;Documentos de texto (*.odt *.ott *.doc *.docx *.rtf *.txt);;Planilhas (*.ods *.ots *.xls *.xlsx *.csv);;Apresentações (*.odp *.otp *.ppt *.pptx);;Documentos PDF (*.pdf)</translation>
     </message>
     <message>
         <source>Save File</source>
@@ -153,7 +153,7 @@
     </message>
     <message>
         <source>Choose the folder that holds the files this document links to</source>
-        <translation type="unfinished"></translation>
+        <translation>Escolha a pasta que contém os arquivos aos quais este documento está vinculado</translation>
     </message>
     <message>
         <source>Presentation</source>
@@ -173,7 +173,7 @@
     </message>
     <message>
         <source>%1 (Draft)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (Rascunho)</translation>
     </message>
     <message>
         <source>Template Error</source>
@@ -197,11 +197,11 @@
     </message>
     <message>
         <source>Account not opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Conta não aberta</translation>
     </message>
     <message>
         <source>%1 redirected to %2, so the account was not opened. Only a redirect within the same site is followed.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 redirecionou para %2, por isso a conta não foi aberta. Somente redirecionamentos dentro do mesmo site são seguidos.</translation>
     </message>
 </context>
 <context>
@@ -209,22 +209,22 @@
     <message>
         <source>Close tab</source>
         <extracomment>Tooltip of the button that closes a tab</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Fechar aba</translation>
     </message>
     <message>
         <source>New</source>
         <extracomment>Tooltip of the + button at the end of the tab strip</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Nova</translation>
     </message>
     <message>
         <source>(untitled)</source>
         <extracomment>The name in a tab whose document has no name</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>(sem título)</translation>
     </message>
     <message>
         <source>Draft</source>
         <extracomment>Badge in a tab whose document is a draft, not yet saved to a file of its own</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Rascunho</translation>
     </message>
     <message>
         <source>Close</source>
