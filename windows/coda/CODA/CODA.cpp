@@ -3849,6 +3849,18 @@ static void withWebView2Environment(std::function<void(ICoreWebView2Environment*
 // The window takes its title from the document it shows.
 static std::wstring windowTitleForTab(const DocumentTab& tab)
 {
+    // An account window takes the title of its page while its editor frame shows no document.
+    if (tab.mode == DocumentMode::CLOUD_ACCOUNT && !tab.editorFrame)
+    {
+        wil::unique_cotaskmem_string pageTitle;
+        if (tab.webView && SUCCEEDED(tab.webView->get_DocumentTitle(&pageTitle)))
+        {
+            const std::wstring title(pageTitle.get());
+            if (!title.empty())
+                return title;
+        }
+        return Util::string_to_wide_string(APP_NAME);
+    }
     if (tab.filenameAndUri.filename.empty())
         return Util::string_to_wide_string(APP_NAME);
     // The window title tells the two views of a document apart.
@@ -7077,6 +7089,7 @@ static void forgetEditorFrame(int accountTabId, ICoreWebView2Frame* frame)
 
     LOG_DBG("The editor frame left CODA's editor page");
     account->editorFrame = nullptr;
+    SetWindowTextW(account->hWnd, windowTitleForTab(*account).c_str());
 }
 
 // WebView2 does not say which frame a request is for. So each frame reports where it navigates,
@@ -8870,6 +8883,18 @@ static void makeAccountWindow(const std::string& origin, bool isOpenedByPage, co
                                 .Get(),
                             &token);
 
+                        account->webView->add_DocumentTitleChanged(
+                            Microsoft::WRL::Callback<ICoreWebView2DocumentTitleChangedEventHandler>(
+                                [accountTabId](ICoreWebView2*, IUnknown*) -> HRESULT
+                                {
+                                    if (const DocumentTab* account = findTab(accountTabId))
+                                        SetWindowTextW(account->hWnd,
+                                                       windowTitleForTab(*account).c_str());
+                                    return S_OK;
+                                })
+                                .Get(),
+                            &token);
+
                         // Any frame asks for another window: window.open or a target=_blank link.
                         account->webView->add_NewWindowRequested(
                             Microsoft::WRL::Callback<ICoreWebView2NewWindowRequestedEventHandler>(
@@ -9881,6 +9906,7 @@ static void writeRemoteDocFile(DocumentTab& data, int id, const std::string& arg
     DocumentData::get(data.appDocId).remoteOrigin = data.editorFrameOrigin;
     data.filenameAndUri = { name, pathToURI(Poco::Path(path)) };
     data.remoteCopyPath = path;
+    SetWindowTextW(data.hWnd, windowTitleForTab(data).c_str());
     postReplyToCall(data.hWnd, data.tabId, id, path);
 }
 
