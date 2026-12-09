@@ -217,7 +217,7 @@
 	<key>CFBundleVersion</key>
 	<string>@IOSAPP_BUNDLE_VERSION@</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
-	<true/>
+	<@IOSAPP_USES_NON_EXEMPT_ENCRYPTION@/>
 	<key>ITSEncryptionExportComplianceCode</key>
 	<string>@IOSAPP_ENCRYPTION_EXPORT_COMPLIANCE_CODE@</string>
 	<key>LSRequiresIPhoneOS</key>

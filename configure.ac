@@ -1318,6 +1318,7 @@ ENABLE_IOSAPP=
 IOSAPP_BUNDLE_SHORT_VERSION="$COOLWSD_VERSION_MAJOR$COOLWSD_VERSION_MINOR.$COOLWSD_VERSION_MICRO.$COOLWSD_VERSION_NANO"
 IOSAPP_BUNDLE_VERSION=
 IOSAPP_ENCRYPTION_EXPORT_COMPLIANCE_CODE=d0dfadb4-8ce3-4700-9caf-8fc3544563bd
+IOSAPP_USES_NON_EXEMPT_ENCRYPTION=true
 
 if test "$enable_iosapp" = "yes"; then
     ENABLE_IOSAPP=true
@@ -1336,8 +1337,13 @@ if test "$enable_iosapp" = "yes"; then
     fi
     echo $IOSAPP_BUNDLE_VERSION >BUNDLE-VERSION
 
-    if test -n "$with_iosapp_encryption_export_compliance_code" -a "$with_iosapp_encryption_export_compliance_code" != "no"; then
+    if test -n "$with_iosapp_encryption_export_compliance_code"; then
         IOSAPP_ENCRYPTION_EXPORT_COMPLIANCE_CODE=$with_iosapp_encryption_export_compliance_code
+    fi
+
+    if test "$with_iosapp_encryption_export_compliance_code" == "no"; then
+        IOSAPP_ENCRYPTION_EXPORT_COMPLIANCE_CODE=
+        IOSAPP_USES_NON_EXEMPT_ENCRYPTION=false
     fi
 fi
 
@@ -1348,6 +1354,7 @@ AC_SUBST(ENABLE_IOSAPP)
 AM_CONDITIONAL([ENABLE_IOSAPP], [test "$ENABLE_IOSAPP" = "true"])
 AC_SUBST(IOSAPP_BUNDLE_SHORT_VERSION)
 AC_SUBST(IOSAPP_BUNDLE_VERSION)
+AC_SUBST(IOSAPP_USES_NON_EXEMPT_ENCRYPTION)
 AC_SUBST(IOSAPP_ENCRYPTION_EXPORT_COMPLIANCE_CODE)
 AC_SUBST(IOSAPP_EXCLUDED_SOURCE_FILE_NAMES)
 
