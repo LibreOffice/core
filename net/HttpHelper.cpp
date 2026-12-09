@@ -20,7 +20,6 @@
 
 #include <common/Common.hpp>
 #include <common/FileUtil.hpp>
-#include <common/NumUtil.hpp>
 #include <common/Util.hpp>
 #include <net/HttpRequest.hpp>
 #include <net/Socket.hpp>
@@ -34,7 +33,7 @@
 namespace
 {
 void sendUncompressedFileContent(const std::shared_ptr<StreamSocket>& socket,
-                                 const std::string& path, const int bufferSize)
+                                 const std::string& path, const std::size_t bufferSize)
 {
     std::ifstream file(path, std::ios::binary);
     std::unique_ptr<char[]> buf = std::make_unique<char[]>(bufferSize);
@@ -79,8 +78,9 @@ void sendDeflatedFileContent(const std::shared_ptr<StreamSocket>& socket, const 
 
 /// Sets the headers that every file response has, and sizes the socket's send buffer for a file of
 /// size bytes. Returns the size of the pieces to send the file in.
-int prepareFileResponse(const std::shared_ptr<StreamSocket>& socket, http::Response& response,
-                        const std::size_t size, const bool noCache, const bool closeSocket)
+std::size_t prepareFileResponse(const std::shared_ptr<StreamSocket>& socket,
+                                http::Response& response, const std::size_t size,
+                                const bool noCache, const bool closeSocket)
 {
     if (!noCache)
     {
@@ -100,9 +100,8 @@ int prepareFileResponse(const std::shared_ptr<StreamSocket>& socket, http::Respo
         response.setConnectionToken(http::Header::ConnectionToken::Close);
     }
 
-    int bufferSize =
-        NumUtil::narrowing<int>(std::min<std::size_t>(size, Socket::MaximumSendBufferSize));
-    if (static_cast<long>(size) >= socket->getSendBufferSize())
+    std::size_t bufferSize = std::min<std::size_t>(size, Socket::MaximumSendBufferSize);
+    if (size >= socket->getSendBufferSize())
     {
         socket->setSocketBufferSize(bufferSize);
         bufferSize = socket->getSendBufferSize();
@@ -122,7 +121,8 @@ void sendFileImpl(const std::shared_ptr<StreamSocket>& socket, const std::string
         throw Poco::FileNotFoundException("Failed to stat [" + path + "]. File will not be sent.");
     }
 
-    const int bufferSize = prepareFileResponse(socket, response, st.size(), noCache, closeSocket);
+    const std::size_t bufferSize =
+        prepareFileResponse(socket, response, st.size(), noCache, closeSocket);
 
     // Disable deflate for now - until we can cache deflated data.
     // FIXME: IE/Edge doesn't work well with deflate, so check with
@@ -159,7 +159,8 @@ void sendOpenFileImpl(const std::shared_ptr<StreamSocket>& socket, http::InputFi
     if (file.size() < 0)
         throw Poco::FileNotFoundException("The file to send is not open");
 
-    const int bufferSize = prepareFileResponse(socket, response, file.size(), noCache, closeSocket);
+    const std::size_t bufferSize =
+        prepareFileResponse(socket, response, file.size(), noCache, closeSocket);
     response.setContentLength(file.size());
     socket->send(response);
 

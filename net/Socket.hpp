@@ -310,8 +310,9 @@ public:
     /// the larger (actual) buffer size, if this succeeds.
     /// Note: the upper limit is set via /proc/sys/net/core/wmem_max,
     /// and there is an unconfigurable lower limit as well.
+    /// The size is at most MaximumSendBufferSize.
     /// Returns true on success only.
-    bool setSocketBufferSize([[maybe_unused]] const int size)
+    bool setSocketBufferSize([[maybe_unused]] const std::size_t size)
     {
 #ifdef _WIN32
         return false;
@@ -319,10 +320,13 @@ public:
         if (Util::isMobileApp())
             return false;
 
-        int rc = ::setsockopt(_fd, SOL_SOCKET, SO_SNDBUF, &size, sizeof(size));
+        // SO_SNDBUF takes an int, which holds any size up to MaximumSendBufferSize.
+        assert(size <= MaximumSendBufferSize);
+        const int requestedSize = NumUtil::narrowing<int>(size);
+        int rc = ::setsockopt(_fd, SOL_SOCKET, SO_SNDBUF, &requestedSize, sizeof(requestedSize));
 
-        _sendBufferSize = getSocketBufferSize();
-        if (rc != 0 || _sendBufferSize < 0)
+        const int actualSize = getSocketBufferSize();
+        if (rc != 0 || actualSize < 0)
         {
             _sendBufferSize = DefaultSendBufferSize;
             LOG_SYS("Error getting socket buffer size. Using default size of "
@@ -330,14 +334,17 @@ public:
             return false;
         }
 
-        if (_sendBufferSize > MaximumSendBufferSize * 2)
+        if (actualSize > MaximumSendBufferSize * 2)
         {
             LOG_TRC("Clamped send buffer size to " << MaximumSendBufferSize << " from "
-                                                   << _sendBufferSize);
+                                                   << actualSize);
             _sendBufferSize = MaximumSendBufferSize;
         }
         else
+        {
+            _sendBufferSize = actualSize;
             LOG_TRC("Set socket buffer size to " << _sendBufferSize);
+        }
 
         return true;
 #endif
@@ -360,7 +367,10 @@ public:
     }
 
     /// Gets our fast cache of the socket buffer size
-    int getSendBufferSize() const { return (Util::isMobileApp() ? INT_MAX : _sendBufferSize); }
+    std::size_t getSendBufferSize() const
+    {
+        return (Util::isMobileApp() ? INT_MAX : _sendBufferSize);
+    }
 
     // Does this socket come from the localhost ?
     bool isLocal() const;
@@ -506,7 +516,7 @@ private:
 
     unsigned int _clientPort;
     int _fd;
-    int _sendBufferSize;
+    unsigned int _sendBufferSize;
 
     const Type _type;
 
@@ -1367,8 +1377,8 @@ public:
     {
         if (Util::isMobileApp())
             return INT_MAX; // We want to always send a single record in one go
-        const int capacity = getSendBufferSize();
-        if (std::cmp_less_equal(capacity, _outBuffer.size()))
+        const std::size_t capacity = getSendBufferSize();
+        if (capacity <= _outBuffer.size())
             return 0;
         return capacity - _outBuffer.size();
     }

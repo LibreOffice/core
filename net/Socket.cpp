@@ -1968,7 +1968,7 @@ ssize_t StreamSocket::writeOutgoingData()
         do
         {
             // Writing much more than we can absorb in the kernel causes wastage.
-            const int size = std::min(int(_outBuffer.getBlockSize()), getSendBufferSize());
+            const std::size_t size = std::min(_outBuffer.getBlockSize(), getSendBufferSize());
             if (size == 0)
                 break;
 
