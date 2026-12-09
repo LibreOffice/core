@@ -23,6 +23,6 @@ INFO      - It has root element named &lt;document-settings> in the namespace <t
 INFO      - It claims to be ODF version 1.2
 INFO      - The document is valid
 INFO - Validating manifest
-ERROR      - (META-INF/manifest.xml:2 col:0) missing attributes of urn:oasis:names:tc:opendocument:xmlns:manifest:1.0^manifest
+ERROR      - (META-INF/manifest.xml:2 col:1) missing attributes of urn:oasis:names:tc:opendocument:xmlns:manifest:1.0^manifest
 ERROR      - Manifest is invalid
 INFO - Grand total count of validity errors: 1
