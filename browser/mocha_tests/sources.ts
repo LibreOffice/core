@@ -403,6 +403,7 @@
 /// <reference path="../src/control/jsdialog/Widget.PageMarginEntry.ts" />
 /// <reference path="../src/control/jsdialog/Widget.PageSizeEntry.ts" />
 /// <reference path="../src/control/jsdialog/Widget.Containers.ts" />
+/// <reference path="../src/control/jsdialog/Widget.DrawingArea.js" />
 /// <reference path="../src/control/jsdialog/Widget.DropDown.ts" />
 /// <reference path="../src/control/jsdialog/Widget.Edit.ts" />
 /// <reference path="../src/control/jsdialog/Widget.HTMLContent.ts" />

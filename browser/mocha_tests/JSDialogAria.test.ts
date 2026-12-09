@@ -118,4 +118,94 @@ describe('JSDialog aria attributes', function () {
 			nodeassert.ok(!button.hasAttribute('disabled'));
 		});
 	});
+
+	describe('Pattern Editor drawingarea', function () {
+		it('exposes pixel checkboxes and updates aria-activedescendant and aria-checked in place', function () {
+			const map = setUpDialogPage();
+			const container = document.createElement('div');
+			container.id = 'CTL_PIXEL';
+			document.body.appendChild(container);
+			try {
+				const builder = window.L.control.jsDialogBuilder({
+					windowId: 1,
+					mobileWizard: {},
+					map: map,
+					cssClass: 'jsdialog',
+					callback: () => {},
+				});
+				const pixels = new Array(64).fill(0);
+				pixels[0] = 1;
+				const data: any = {
+					id: 'CTL_PIXEL',
+					type: 'drawingarea',
+					image: 'data:image/png;base64,AAAA',
+					imagewidth: 100,
+					imageheight: 100,
+					canFocus: true,
+					enabled: true,
+					focusedPixel: 0,
+					pixelLines: 8,
+					pixels: pixels,
+					aria: {
+						label: 'Pattern Editor',
+						description: 'Draw the pattern in the 8 x 8 pixel board.',
+					},
+				};
+				JSDialog.drawingArea(container, data, builder);
+
+				const wrapper = container.querySelector(
+					'#CTL_PIXEL-img',
+				) as HTMLElement;
+				nodeassert.ok(wrapper);
+				nodeassert.strictEqual(wrapper.getAttribute('role'), 'application');
+				nodeassert.strictEqual(
+					wrapper.getAttribute('aria-label'),
+					'Pattern Editor',
+				);
+				nodeassert.strictEqual(
+					wrapper.getAttribute('aria-activedescendant'),
+					'CTL_PIXEL-pixel-0',
+				);
+
+				const checkboxes = wrapper.querySelectorAll('[role="checkbox"]');
+				nodeassert.strictEqual(checkboxes.length, 64);
+				nodeassert.strictEqual(checkboxes[0].textContent, '(0,0)');
+				nodeassert.strictEqual(
+					checkboxes[0].getAttribute('aria-checked'),
+					'true',
+				);
+				nodeassert.strictEqual(checkboxes[9].textContent, '(1,1)');
+				nodeassert.strictEqual(
+					checkboxes[9].getAttribute('aria-checked'),
+					'false',
+				);
+
+				const updatedPixels = pixels.slice();
+				updatedPixels[9] = 1;
+				const drawingArea = container.firstElementChild as any;
+				const updated = drawingArea.onRedraw({
+					...data,
+					image: 'data:image/png;base64,BBBB',
+					focusedPixel: 9,
+					pixels: updatedPixels,
+				});
+				nodeassert.strictEqual(updated, true);
+				nodeassert.strictEqual(
+					container.querySelector('#CTL_PIXEL-img'),
+					wrapper,
+				);
+				nodeassert.strictEqual(
+					wrapper.getAttribute('aria-activedescendant'),
+					'CTL_PIXEL-pixel-9',
+				);
+				nodeassert.strictEqual(
+					checkboxes[9].getAttribute('aria-checked'),
+					'true',
+				);
+			} finally {
+				container.remove();
+				closeAllDialogs();
+			}
+		});
+	});
 });

@@ -139,22 +139,7 @@ function _drawingAreaControl (parentContainer, data, builder) {
 			wrapper.setAttribute('aria-labelledby', data.labelledBy);
 		}
 		_setDescription(wrapper, data, imageId);
-
-		// Rebuilding the widget moves the focus, and the element the events
-		// carry is gone by the time they arrive. There is nothing to tell the
-		// engine about then.
-		var sendFocusEvent = function (eventType) {
-			var current = container.getCurrent();
-			if (current)
-				builder.callback('drawingarea', eventType, current, '', builder);
-		};
-
-		wrapper.addEventListener('focus', function() {
-			sendFocusEvent('focus_in');
-		});
-		wrapper.addEventListener('blur', function() {
-			sendFocusEvent('focus_out');
-		});
+		_setupDrawingAreaFocusEvents(wrapper, container, builder);
 
 		var checkboxes = new Map();
 		for (var i = 0; i < data.borders.length; i++) {
@@ -171,6 +156,37 @@ function _drawingAreaControl (parentContainer, data, builder) {
 				|| !newData.borders.every((border) => checkboxes.has(border.type)))
 				return false;
 			_showBorders(wrapper, checkboxes, newData);
+			return true;
+		};
+	} else if (data.pixels) {
+		var wrapper = _createDrawingAreaWrapper(container, data, builder, imageId, true);
+		wrapper.setAttribute('role', 'application');
+		if (data.labelledBy) {
+			wrapper.setAttribute('aria-labelledby', data.labelledBy);
+		} else if (data.aria && data.aria.label) {
+			wrapper.setAttribute('aria-label', data.aria.label);
+		}
+		_setDescription(wrapper, data, imageId);
+		_setupDrawingAreaFocusEvents(wrapper, container, builder);
+
+		var pixelCheckboxes = [];
+		var lineCount = data.pixelLines || 8;
+		for (var i = 0; i < data.pixels.length; i++) {
+			var checkbox = window.L.DomUtil.create('span', 'visuallyhidden', wrapper);
+			checkbox.id = container.id + '-pixel-' + i;
+			checkbox.setAttribute('role', 'checkbox');
+			var x = i % lineCount;
+			var y = Math.floor(i / lineCount);
+			checkbox.textContent = '(' + x + ',' + y + ')';
+			pixelCheckboxes.push(checkbox);
+		}
+		_showPixels(wrapper, pixelCheckboxes, data);
+
+		keysAppliedInPlace.push('pixels', 'focusedPixel', 'pixelLines');
+		applyInPlace = function (newData) {
+			if (!newData.pixels || newData.pixels.length !== pixelCheckboxes.length)
+				return false;
+			_showPixels(wrapper, pixelCheckboxes, newData);
 			return true;
 		};
 	} else {
@@ -301,6 +317,36 @@ function _showBorders(wrapper, checkboxes, data) {
 	} else {
 		wrapper.removeAttribute('aria-activedescendant');
 	}
+}
+
+function _showPixels(wrapper, pixelCheckboxes, data) {
+	for (var i = 0; i < data.pixels.length; i++) {
+		pixelCheckboxes[i].setAttribute('aria-checked', data.pixels[i] ? 'true' : 'false');
+	}
+	var focused = data.focusedPixel;
+	if (focused !== undefined && focused >= 0 && focused < pixelCheckboxes.length) {
+		wrapper.setAttribute('aria-activedescendant', pixelCheckboxes[focused].id);
+	} else {
+		wrapper.removeAttribute('aria-activedescendant');
+	}
+}
+
+function _setupDrawingAreaFocusEvents(wrapper, container, builder) {
+	// Rebuilding the widget moves the focus, and the element the events
+	// carry is gone by the time they arrive. There is nothing to tell the
+	// engine about then.
+	var sendFocusEvent = function (eventType) {
+		var current = container.getCurrent();
+		if (current)
+			builder.callback('drawingarea', eventType, current, '', builder);
+	};
+
+	wrapper.addEventListener('focus', function() {
+		sendFocusEvent('focus_in');
+	});
+	wrapper.addEventListener('blur', function() {
+		sendFocusEvent('focus_out');
+	});
 }
 
 function _setDescription(wrapper, data, imageId) {

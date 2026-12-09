@@ -163,6 +163,7 @@ private:
 
     SAL_DLLPRIVATE tools::Rectangle   implCalFocusRect( const Point& aPosition );
     SAL_DLLPRIVATE void    ChangePixel( sal_uInt16 nPixel );
+    DECL_DLLPRIVATE_LINK(DumpAsPropertyTreeHdl, tools::JsonWriter&, void);
 
     SvxPixelCtl(SvxPixelCtl const&) = delete;
     SvxPixelCtl(SvxPixelCtl&&) = delete;

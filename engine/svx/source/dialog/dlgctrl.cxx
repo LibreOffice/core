@@ -684,8 +684,18 @@ void SvxPixelCtl::Resize()
 void SvxPixelCtl::SetDrawingArea(weld::DrawingArea* pDrawingArea)
 {
     CustomWidgetController::SetDrawingArea(pDrawingArea);
+    pDrawingArea->connect_get_property_tree(LINK(this, SvxPixelCtl, DumpAsPropertyTreeHdl));
     pDrawingArea->set_size_request(pDrawingArea->get_approximate_digit_width() * 25,
                                    pDrawingArea->get_text_height() * 10);
+}
+
+IMPL_LINK(SvxPixelCtl, DumpAsPropertyTreeHdl, tools::JsonWriter&, rJsonWriter, void)
+{
+    rJsonWriter.put("focusedPixel", static_cast<sal_Int64>(GetFocusPosIndex()));
+    rJsonWriter.put("pixelLines", static_cast<sal_Int64>(nLines));
+    auto pixelsNode = rJsonWriter.startArray("pixels");
+    for (sal_uInt16 i = 0; i < nSquares; ++i)
+        rJsonWriter.putSimpleValue(maPixelData[i]);
 }
 
 SvxPixelCtl::~SvxPixelCtl()
@@ -860,6 +870,8 @@ bool SvxPixelCtl::KeyInput( const KeyEvent& rKEvt )
             case KEY_SPACE:
                 ChangePixel( sal_uInt16(m_aFocusPosition.getX() + m_aFocusPosition.getY() * nLines) );
                 Invalidate( implCalFocusRect(m_aFocusPosition) );
+                if (m_pPage)
+                    m_pPage->PointChanged(GetDrawingArea(), RectPoint::MM ); // RectPoint is dummy
                 break;
             default:
                 return CustomWidgetController::KeyInput( rKEvt );
