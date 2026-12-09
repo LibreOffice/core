@@ -12,7 +12,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 17:23+0100\n"
-"PO-Revision-Date: 2026-12-03 11:02+0000\n"
+"PO-Revision-Date: 2026-12-08 22:51+0000\n"
 "Last-Translator: H2Oufoe <regularwater@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://hosted.weblate.org/projects/"
 "collabora-online/collabora-ui/pt_BR/>\n"
@@ -21,7 +21,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.12.1.dev0\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -9352,7 +9352,7 @@ msgstr "Slide mestre"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:75
 msgid "Position"
-msgstr ""
+msgstr "Posição"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:80
 msgid "Size of selected shape"
