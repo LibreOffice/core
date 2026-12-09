@@ -31,17 +31,24 @@ class TurningInteraction extends SelectionInteraction {
 	/// the across axis of its square.
 	private stood: number = 0;
 
+	/// For a turn of each object about its own middle: those middles, in twips, by object id.
+	/// The middle above is then the one of the object whose handle was taken, and the angle it
+	/// stood at is that object's own. Null for a turn of the selection as a whole.
+	private middles: Map<number, cool.SimplePoint> | null = null;
+
 	constructor(
 		selection: SelectionSection,
 		middle: cool.SimplePoint,
 		at: cool.SimplePoint,
+		each?: { middles: Map<number, cool.SimplePoint>; stood: number },
 	) {
 		super(selection);
 
 		this.middle = middle;
 		this.from = TurningInteraction.angleAt(middle, at);
 		this.radius = Math.hypot(at.x - middle.x, at.y - middle.y);
-		this.stood = selection.angleOfTheSquare();
+		this.stood = each ? each.stood : selection.angleOfTheSquare();
+		this.middles = each?.middles ?? null;
 	}
 
 	/// The angle from the middle to that point, as the canvas counts angles.
@@ -102,8 +109,10 @@ class TurningInteraction extends SelectionInteraction {
 		this.turned = TurningInteraction.angleAt(this.middle, to) - this.from;
 
 		const step = EditSteps.turnSnap(event);
-		if (step && this.selection.squareNow()) {
-			const stands = this.selection.angleOfTheSquare();
+		if (step && (this.middles || this.selection.squareNow())) {
+			// each object snaps as the one whose handle was taken does
+			const stands =
+				this.middles ? this.stood : this.selection.angleOfTheSquare();
 			const stepInRadians = (step * Math.PI) / 180;
 			const snapped =
 				Math.round((stands + this.turned) / stepInRadians) * stepInRadians;
@@ -118,7 +127,7 @@ class TurningInteraction extends SelectionInteraction {
 		this.clones = CloneInteraction.followTheMapping(
 			this.clones,
 			this.selection.selectedObjects(),
-			this.transformation(),
+			this.ghostChange(),
 			'turn',
 			() => this.selection.redraw(),
 		);
@@ -218,6 +227,16 @@ class TurningInteraction extends SelectionInteraction {
 		// the copies go first, so the change handed over goes to the objects
 		this.clones?.end();
 
+		const each = this.middles ? this.ghostChange() : null;
+		if (each) {
+			this.sentWith = SelectionSection.sendTransform(
+				this.selection.selectedObjects(),
+				each,
+				'turn',
+			);
+			return;
+		}
+
 		// The canvas counts an angle with the clock, the engine against it.
 		const sent = TurningInteraction.turnObjects(
 			this.selection,
@@ -227,8 +246,10 @@ class TurningInteraction extends SelectionInteraction {
 		this.sentWith = sent?.ticket ?? null;
 	}
 
+	/// The turn of the selection as a whole; nothing for a turn of each object about its own
+	/// middle, which no one change of the page says.
 	public transformation(): cool.Matrix2D | null {
-		if (!this.turned) return null;
+		if (!this.turned || this.middles) return null;
 
 		return TurningInteraction.turnAbout(
 			this.middle,
@@ -236,7 +257,39 @@ class TurningInteraction extends SelectionInteraction {
 		);
 	}
 
+	/// The same angle for each object, about its own middle.
+	public ghostChange(): ObjectChange | null {
+		if (!this.middles) return super.ghostChange();
+		if (!this.turned) return null;
+
+		const changes = new Map<number, cool.Matrix2D>();
+		for (const [objectId, middle] of this.middles)
+			changes.set(
+				objectId,
+				TurningInteraction.turnAbout(middle, (-this.turned * 180) / Math.PI),
+			);
+		return ObjectChange.ownFor(changes);
+	}
+
 	public handles(known: SelectionHandle[]): SelectionHandle[] {
+		// the handles of each object go with their own object, those of the frame stay
+		if (this.middles) {
+			const change = this.ghostChange();
+			return known.map((handle: SelectionHandle) => {
+				const matrix =
+					handle.of !== undefined ? change?.of(handle.of) : undefined;
+				if (!matrix) return handle;
+				return {
+					...handle,
+					point: matrix.apply(handle.point.x, handle.point.y).round(),
+					turnedBy:
+						handle.turnedBy !== undefined ?
+							handle.turnedBy + this.turned
+						:	undefined,
+				};
+			});
+		}
+
 		const matrix = cool.Matrix2D.IDENTITY.rotateAround(
 			this.middle.x,
 			this.middle.y,

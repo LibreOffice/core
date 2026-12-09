@@ -57,6 +57,9 @@ interface SelectionHandle {
 	/// How far it may be moved, on the square of the object it belongs to. Absent for a handle
 	/// that is held nowhere.
 	rails?: cool.ObjectHandleRails;
+	/// The object it belongs to, for a handle of one object among several selected ones. Absent
+	/// for a handle of the selection as a whole.
+	of?: number;
 }
 
 /*
@@ -617,10 +620,12 @@ class ObjectHandles implements HandleSource {
 			!ObjectHandles.canBeResized(this.objectIds) &&
 			!Move3DInteraction.movesIn3D(this.objectIds);
 
-		// several objects are framed by a frame standing off from their box, the eight sit on its
-		// lines; a drag still goes from the box, so the objects' edges are what snaps
+		// several objects are framed by a band standing off from their box, the eight stand just
+		// outside it; a drag still goes from the box, so the objects' edges are what snaps
 		const awayBy =
-			this.objectIds.length > 1 ? HandleLook.distanceOfTheFrame() : undefined;
+			this.objectIds.length > 1 ?
+				HandleLook.distanceOfTheFrameHandles()
+			:	undefined;
 
 		// the way each one faces is worked out from all eight, then the wanted ones are kept
 		return ObjectHandles.facedAwayFromTheirPlaces(

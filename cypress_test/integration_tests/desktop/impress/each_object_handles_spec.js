@@ -1,0 +1,203 @@
+/* -*- js-indent-level: 8 -*- */
+/* global describe it cy beforeEach afterEach require expect */
+
+var helper = require('../../common/helper');
+
+// The handles of each of several selected shapes on a vector slide. The slide holds a large and a
+// small rectangle, apart from each other and both upright.
+describe(['tagdesktop'], 'The handles of each of several selected shapes', function() {
+
+	beforeEach(function() {
+		cy.viewport(1920, 1080);
+		var path = helper.setupDocument('impress/shape_alignment_guides.fodp');
+		helper.loadDocument(path, true, undefined, undefined, 'vector=true');
+		cy.getFrameWindow().then(function(win) {
+			this.win = win;
+			// The usual load checks wait for tiles, which a vector view does not have.
+			cy.wrap(null).should(function() {
+				expect(win.app.impress.partList).to.have.length.greaterThan(0);
+			});
+			return helper.processToIdle(win);
+		}.bind(this));
+	});
+
+	afterEach(function() {
+		this.win.prefs.remove('vectorMultiSelection');
+	});
+
+	// The section that keeps the geometry of the objects the client holds.
+	function geometry(win) {
+		return win.app.sectionContainer.getSectionWithName(
+			win.app.CSections.RenderGeometry.name).constructor;
+	}
+
+	// The two rectangles of the slide, the large one first.
+	function theShapes(win) {
+		var found = [];
+		geometry(win).currentPart().objects.forEach(function(object) {
+			if (object.id && object.transform)
+				found.push(object);
+		});
+		var area = function(t) { return Math.abs(t[0] * t[3] - t[1] * t[2]); };
+		return found.sort(function(one, other) {
+			return area(other.transform) - area(one.transform);
+		});
+	}
+
+	// The middle of the object and the angle its across side stands at, in twips and radians.
+	function standOf(object) {
+		var t = object.transform;
+		return {
+			x: t[4] + 0.5 * t[0] + 0.5 * t[2],
+			y: t[5] + 0.5 * t[1] + 0.5 * t[3],
+			angle: Math.atan2(t[1], t[0]),
+		};
+	}
+
+	// The handles the selection shows now.
+	function shownHandles(win) {
+		var section = win.app.sectionContainer.sections.find(function(one) {
+			return one.name.indexOf('selected-object') === 0;
+		});
+		return section ? section.handles() : [];
+	}
+
+	function handleAt(win, name) {
+		var handle = shownHandles(win).find(function(one) {
+			return one.name === name;
+		});
+		return handle && handle.point;
+	}
+
+	// Converts a place on the page in twips to CSS pixels on the document canvas.
+	function onCanvas(win, x, y) {
+		var visible = win.app.activeDocument.activeLayout.viewedRectangle;
+		var scale = win.app.twipsToPixels / win.app.dpiScale;
+		return {
+			x: x * scale - visible.pX1 / win.app.dpiScale,
+			y: y * scale - visible.pY1 / win.app.dpiScale,
+		};
+	}
+
+	// Drags from that place on the page to that other one, in twips, in steps. While the button
+	// is still held, whileHeld is checked, where it is given.
+	function dragFromTo(win, from, to, whileHeld) {
+		cy.then(function() {
+			var start = onCanvas(win, from.x, from.y);
+			var drawing = cy.cGet('#document-canvas').trigger('mousedown', start.x, start.y,
+				{ button: 0, buttons: 1 });
+			for (var step = 1; step <= 10; ++step) {
+				var place = onCanvas(win, from.x + step / 10 * (to.x - from.x),
+					from.y + step / 10 * (to.y - from.y));
+				drawing = drawing.trigger('mousemove', place.x, place.y, { button: 0, buttons: 1 });
+			}
+		});
+		if (whileHeld)
+			cy.wrap(null).should(whileHeld);
+		cy.then(function() {
+			var end = onCanvas(win, to.x, to.y);
+			cy.cGet('#document-canvas').trigger('mouseup', end.x, end.y, { button: 0, buttons: 0 });
+		});
+		cy.then(function() {
+			return helper.processToIdle(win);
+		});
+	}
+
+	// Selects both rectangles with that setting, by way of the large one alone, so the handles
+	// are made anew for the setting.
+	function selectBoth(win, setting) {
+		cy.then(function() {
+			if (setting)
+				win.prefs.set('vectorMultiSelection', setting);
+			var shapes = theShapes(win);
+			expect(shapes, 'the rectangles').to.have.length(2);
+			win.eval('GraphicSelection').selectObjects([shapes[0].id]);
+		});
+		cy.wrap(null).should(function() {
+			expect(handleAt(win, 'rotate'), 'one shape selected').to.not.equal(undefined);
+		});
+		cy.then(function() {
+			var shapes = theShapes(win);
+			win.eval('GraphicSelection').selectObjects([shapes[0].id, shapes[1].id]);
+		});
+	}
+
+	it('Both settings show the handles of the frame and those of each shape.', function() {
+		var win = this.win;
+		selectBoth(win);
+
+		cy.wrap(null).should(function() {
+			var shapes = theShapes(win);
+			expect(handleAt(win, 'rotate'), 'the frame turns').to.not.equal(undefined);
+			expect(handleAt(win, '1.0.0'), 'the frame scales').to.not.equal(undefined);
+			shapes.forEach(function(shape) {
+				expect(handleAt(win, 'each.' + shape.id + '.turning'), 'each shape turns')
+					.to.not.equal(undefined);
+				expect(handleAt(win, 'each.' + shape.id + '.8.0.0'), 'each shape scales')
+					.to.not.equal(undefined);
+			});
+		});
+	});
+
+	it('The frame setting shows the frame alone, the each setting the shapes alone.', function() {
+		var win = this.win;
+		selectBoth(win, 'frame');
+
+		cy.wrap(null).should(function() {
+			expect(handleAt(win, 'rotate'), 'the frame turns').to.not.equal(undefined);
+			var own = shownHandles(win).filter(function(one) {
+				return one.name.indexOf('each.') === 0;
+			});
+			expect(own, 'handles of each shape').to.have.length(0);
+		});
+
+		selectBoth(win, 'each');
+
+		cy.wrap(null).should(function() {
+			var shapes = theShapes(win);
+			expect(handleAt(win, 'rotate'), 'the frame turns').to.equal(undefined);
+			expect(handleAt(win, '1.0.0'), 'the frame scales').to.equal(undefined);
+			expect(handleAt(win, 'each.' + shapes[1].id + '.turning'), 'each shape turns')
+				.to.not.equal(undefined);
+		});
+	});
+
+	it('Turning one shape turns each by the same angle about its own middle.', function() {
+		var win = this.win;
+		var before;
+		selectBoth(win);
+
+		cy.wrap(null).should(function() {
+			var shapes = theShapes(win);
+			expect(handleAt(win, 'each.' + shapes[1].id + '.turning'), 'the handle')
+				.to.not.equal(undefined);
+		});
+
+		// the handle above the small shape goes a quarter round its middle, with the clock
+		cy.then(function() {
+			var shapes = theShapes(win);
+			before = shapes.map(standOf);
+			var middle = before[1];
+			var from = handleAt(win, 'each.' + shapes[1].id + '.turning');
+			var to = { x: middle.x - (from.y - middle.y), y: middle.y + (from.x - middle.x) };
+			// the frame round both is out of the way while one shape is turned
+			dragFromTo(win, from, to, function() {
+				expect(handleAt(win, 'rotate'), 'the frame turns').to.equal(undefined);
+				expect(handleAt(win, '1.0.0'), 'the frame scales').to.equal(undefined);
+			});
+		});
+
+		cy.wrap(null).should(function() {
+			var shapes = theShapes(win);
+			shapes.forEach(function(shape, index) {
+				expect(geometry(win).awaitsAnAnswer(shape.id), 'a change waiting').to.equal(false);
+				var now = standOf(shape);
+				var turned = now.angle - before[index].angle;
+				expect(Math.cos(turned), 'a quarter turn').to.be.closeTo(0, 0.02);
+				expect(Math.sin(turned), 'with the clock').to.be.closeTo(1, 0.02);
+				expect(now.x, 'the middle stays across').to.be.closeTo(before[index].x, 20);
+				expect(now.y, 'the middle stays down').to.be.closeTo(before[index].y, 20);
+			});
+		});
+	});
+});

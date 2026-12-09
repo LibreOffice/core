@@ -66,4 +66,22 @@ class VectorSettings {
 	public static caretRestDelay(): number {
 		return VectorSettings.number('vectorCaretRestDelay', 300, 0);
 	}
+
+	/// which handles several selected objects show (vectorMultiSelection): the frame's, each
+	/// object's, or both
+	public static multiSelection(): 'frame' | 'each' | 'both' {
+		if (!VectorSettings.inVectorView()) return 'both';
+		const value = window.prefs?.get('vectorMultiSelection', 'both');
+		return value === 'frame' || value === 'each' ? value : 'both';
+	}
+
+	/// the color of the band round several selected objects and of its handles
+	/// (vectorSelectionColor), as #rrggbb; a value of another form gives the default
+	public static selectionColor(byDefault: string): string {
+		if (!VectorSettings.inVectorView()) return byDefault;
+		const value = String(
+			window.prefs?.get('vectorSelectionColor', byDefault) ?? byDefault,
+		);
+		return /^#[0-9a-fA-F]{6}$/.test(value) ? value : byDefault;
+	}
 }

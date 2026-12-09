@@ -706,6 +706,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 				new FramingHandles(this),
 				new CropHandles(this),
 				new TurningHandle(this),
+				new EachObjectHandles(this),
 				new Turn3DHandle(this),
 				new ShapingHandles(this),
 				new TiePointHandles(this),
@@ -976,10 +977,10 @@ abstract class SelectionSection extends CanvasSectionObject {
 			)
 			.filter((handle): handle is SelectionHandle => handle !== undefined)
 			.map((handle: SelectionHandle) => {
-				// the frame of several objects runs through its handles, off their box
+				// the frame of several objects runs along the middle of their band, off their box
 				const point =
 					handle.awayBy !== undefined ?
-						HandleLook.drawnAt(handle)
+						HandleLook.onTheBand(handle)
 					:	new cool.SimplePoint(handle.point.x, handle.point.y);
 				return new cool.Point(point.vX, point.vY);
 			});
@@ -1449,8 +1450,13 @@ abstract class SelectionSection extends CanvasSectionObject {
 		with a turn and grows with a scale.
 	*/
 	private drawTheFrame(): void {
-		// several objects are framed by their band instead, while it is shown
-		if (this.drawsTheBandOfTheSelection()) return;
+		// each of several objects shows its own frame where it shows its own handles
+		this.drawTheFramesOfEachObject();
+
+		// several objects are framed by their band instead, while it is shown, and not at all
+		// while a handle of one of them is dragged
+		if (this.drawsTheBandOfTheSelection() || this.dragsAHandleOfOneObject())
+			return;
 
 		// The line follows the eight. A selection they do not frame - a connector, which is
 		// offered its own points alone - is marked by those points and nothing else. A part of a
@@ -1467,6 +1473,41 @@ abstract class SelectionSection extends CanvasSectionObject {
 		const corners = heldPart ? this.boxInView() : this.framingCorners();
 		if (corners.length !== 4) return;
 
+		this.strokeDashed([corners]);
+	}
+
+	/// Draws the dashed frame of each of several selected objects through its own four corners,
+	/// where the objects show their own handles.
+	private drawTheFramesOfEachObject(): void {
+		if (this.selectedObjects().length < 2) return;
+		const each = this.groups().find(
+			(group: HandleGroup) => group.name === 'each',
+		);
+		if (!each?.isShown()) return;
+
+		const byObject = new Map<number, SelectionHandle[]>();
+		for (const handle of this.handlesOf([each]))
+			if (handle.of !== undefined)
+				byObject.set(handle.of, [...(byObject.get(handle.of) ?? []), handle]);
+
+		const frames: cool.Point[][] = [];
+		for (const handles of byObject.values()) {
+			const corners = ['1', '3', '8', '6']
+				.map((kind: string) =>
+					handles.find((handle: SelectionHandle) => handle.kind === kind),
+				)
+				.filter((handle): handle is SelectionHandle => handle !== undefined)
+				.map((handle: SelectionHandle) => {
+					const point = new cool.SimplePoint(handle.point.x, handle.point.y);
+					return new cool.Point(point.vX, point.vY);
+				});
+			if (corners.length === 4) frames.push(corners);
+		}
+		if (frames.length) this.strokeDashed(frames);
+	}
+
+	/// Strokes those outlines dashed and closed, in view pixels, as the frame of a selection.
+	private strokeDashed(outlines: cool.Point[][]): void {
 		this.context.save();
 		this.context.setTransform(1, 0, 0, 1, 0, 0);
 		this.context.strokeStyle =
@@ -1474,15 +1515,22 @@ abstract class SelectionSection extends CanvasSectionObject {
 		this.context.setLineDash([3, 3]);
 		this.context.beginPath();
 
-		corners.forEach((corner: cool.Point, at: number) => {
-			if (at === 0) this.context.moveTo(corner.x, corner.y);
-			else this.context.lineTo(corner.x, corner.y);
-		});
+		for (const corners of outlines) {
+			corners.forEach((corner: cool.Point, at: number) => {
+				if (at === 0) this.context.moveTo(corner.x, corner.y);
+				else this.context.lineTo(corner.x, corner.y);
+			});
+			this.context.closePath();
+		}
 
-		this.context.closePath();
 		this.context.stroke();
 		this.context.setLineDash([]);
 		this.context.restore();
+	}
+
+	/// Whether a handle that belongs to one object among several selected ones is dragged now.
+	public dragsAHandleOfOneObject(): boolean {
+		return !!this.interaction && this.pressedHandle?.of !== undefined;
 	}
 
 	/// Draws the lines of the 3D shape of that object dashed, as the frame is drawn. Answers
@@ -1730,14 +1778,16 @@ abstract class SelectionSection extends CanvasSectionObject {
 		group reaches out, so what stands beside it stands clear of it as beside a group's band
 	*/
 	private boxOfTheBandOfTheSelection(): cool.Range2D | undefined {
-		const corners = this.handles()
+		// the frame's handles are worked out also where the setting hides them
+		const corners = this.handlesOf(this.groups())
 			.filter(
 				(handle: SelectionHandle) =>
+					handle.group === 'framing' &&
 					handle.awayBy !== undefined &&
 					(handle.kind === '1' || handle.kind === '8'),
 			)
 			.map((handle: SelectionHandle) => {
-				const at = HandleLook.drawnAt(handle);
+				const at = HandleLook.onTheBand(handle);
 				return new cool.Point(at.pX, at.pY);
 			});
 		if (corners.length !== 2) return undefined;
@@ -1885,7 +1935,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 		outer: cool.Point[],
 	): void {
 		const thickness = HandleLook.widthOfASurround();
-		const color = HandleLook.colorOfTheSurround[kind];
+		const color = HandleLook.colorOfTheBand(kind);
 		const lighter = HandleLook.blended(color, HandleLook.surroundBlend);
 		const darker = HandleLook.blended(color, -HandleLook.surroundBlend);
 
@@ -2838,11 +2888,13 @@ abstract class SelectionSection extends CanvasSectionObject {
 		const objectId = this.selectedObjects()[0];
 		const drawnHere = [...this.connectorsAwaitingAnswer];
 		if (standsIn && objectId !== undefined) drawnHere.push(objectId);
-		// A change that is no crop is drawn by the ghost while the interaction runs. A drag that
-		// copies leaves the objects where they stand, so the page keeps them.
+		// A change that is no crop is drawn by the ghost while the interaction runs, also one that
+		// changes each object in its own way. A drag that copies leaves the objects where they
+		// stand, so the page keeps them.
 		if (
 			this.interaction &&
-			running?.cropOnly === false &&
+			(running?.cropOnly === false ||
+				(!running && !!this.interaction.ghostChange())) &&
 			RenderGeometrySection.currentPart() &&
 			!this.makesACopy(this.lastMoved?.event?.ctrlKey === true)
 		)
@@ -3162,8 +3214,8 @@ abstract class SelectionSection extends CanvasSectionObject {
 		const moved = new Path2D();
 		for (const objectId of asLines) {
 			const lines = cool.Scene3D.outlineOf(data, objectId);
-			const matrix = change.of(objectId);
-			if (lines && matrix)
+			const matrix = change.of(objectId) ?? cool.Matrix2D.IDENTITY;
+			if (lines)
 				moved.addPath(lines, {
 					a: matrix.a,
 					b: matrix.b,
@@ -3191,8 +3243,8 @@ abstract class SelectionSection extends CanvasSectionObject {
 		this.drawTheTiedConnectors(data, change);
 	}
 
-	/// Draws those objects, each through the change it takes; one that no change reaches is not
-	/// drawn.
+	/// Draws those objects, each through the change it takes; one that no change reaches is drawn
+	/// as it stands, since the page leaves it out while the ghost draws it.
 	private static renderObjectsThrough(
 		context: CanvasRenderingContext2D,
 		data: cool.VectorPrimitivesData,
@@ -3204,11 +3256,13 @@ abstract class SelectionSection extends CanvasSectionObject {
 			RenderManager.renderObjectsWith(context, data, objectIds, shared);
 			return;
 		}
-		for (const objectId of objectIds) {
-			const matrix = change.of(objectId);
-			if (matrix)
-				RenderManager.renderObjectsWith(context, data, [objectId], matrix);
-		}
+		for (const objectId of objectIds)
+			RenderManager.renderObjectsWith(
+				context,
+				data,
+				[objectId],
+				change.of(objectId) ?? cool.Matrix2D.IDENTITY,
+			);
 	}
 
 	/*
@@ -3284,7 +3338,11 @@ abstract class SelectionSection extends CanvasSectionObject {
 	}
 
 	private pointerOver(handle: SelectionHandle): string {
-		if (handle.kind === SelectionSection.turningKind) return 'pointer';
+		if (
+			handle.kind === SelectionSection.turningKind ||
+			handle.kind === EachObjectHandles.turningKind
+		)
+			return 'pointer';
 
 		if (handle.kind === CropHandles.middleKind) return 'move';
 

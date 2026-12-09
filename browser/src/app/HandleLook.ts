@@ -162,6 +162,28 @@ class HandleLook {
 		);
 	}
 
+	/// how far the eight of the band round several selected objects stand off from their box, in
+	/// core pixels: off the band's outer edge as an object's own eight stand off its edge
+	public static distanceOfTheFrameHandles(): number {
+		return HandleLook.reachOfASurround() + HandleLook.distanceTheEightMoveOut();
+	}
+
+	/// the color a band of that kind is filled with; the one round several selected objects may
+	/// be set by the user
+	public static colorOfTheBand(kind: SurroundKind): string {
+		const color = HandleLook.colorOfTheSurround[kind];
+		return kind === 'selection' ? VectorSettings.selectionColor(color) : color;
+	}
+
+	/// where one of the eight of the band round several selected objects lies on the middle line
+	/// of that band, in twips
+	public static onTheBand(handle: SelectionHandle): cool.SimplePoint {
+		return HandleLook.drawnAt({
+			...handle,
+			awayBy: HandleLook.distanceOfTheFrame(),
+		});
+	}
+
 	/// Whether the eight are drawn turned with the selection, so that a square handle stands at
 	/// the object's own angle rather than upright. Only the turn: a sheared object still gets
 	/// square handles.

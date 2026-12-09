@@ -582,9 +582,17 @@ A group is selected as one object. To work on what it holds you enter it.
   turned or slanted group.
 - Several selected objects get a band of their own round all of them, lighter than a group's
   band, as they are not a group. It stands as far off as a group's band, so where a selected
-  group lies at the edge the two bands lie on each other, and the eight handles and the turn
-  handle sit on it. A drag of one of them still works from the
-  objects' own box, so the objects' edges snap, and the band follows the mouse.
+  group lies at the edge the two bands lie on each other. Its eight handles stand off its outer
+  edge as an object's own eight stand off the object, and they and the turn handle above them
+  are filled in the band's colour (vectorSelectionColor). A drag of one of them still works
+  from the objects' own box, so the objects' edges snap, and the band follows the mouse.
+- Each of several selected objects also shows its own eight handles and its own turn handle,
+  as the office does now, and its own dashed frame, which helps to see how an object that is no
+  rectangle stands. The handles of an object in front lie over those of one behind it, so a
+  press takes the front one. While one of them is dragged, the band's handles are hidden. A drag of the turn handle of one object turns every object by
+  the same angle, each about its own middle; an object that cannot be turned stays as it is.
+  Its own eight do nothing yet. The option vectorMultiSelection picks which handles are shown:
+  the frame's, each object's, or both (see the options).
 - Inside a group, Tab, Ctrl + Home and Ctrl + End travel the objects of that group.
 - Moving, scaling and turning a group changes all the objects it holds.
 - While you stand in a group, everything else on the slide is drawn pale, mixed half way to
@@ -1164,6 +1172,8 @@ steps from where the object stood.
 |---|---|---|
 | vectorHitTolerance | 8 | How far beside a line or an edge a click still hits it, in screen pixels. It is the same at every zoom. |
 | vectorHandleSize | 12 | How wide a handle is, in screen pixels, 4 or more. The other kinds of handle (the points of a path, the tie points) and the band round a group keep their size in relation to it. |
+| vectorSelectionColor | #E6EFF9 | The color of the band round several selected objects and of its handles, as #rrggbb. |
+| vectorMultiSelection | both | Which handles several selected objects show: frame (the eight and the turn handle on the band round all of them), each (each object's own eight and turn handle), or both. The band and its buttons are there in every case. Takes effect at the next selection. |
 
 ### Waiting for the engine
 

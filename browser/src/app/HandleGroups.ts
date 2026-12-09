@@ -572,9 +572,13 @@ class FramingHandles extends HandleGroup {
 	public readonly name: string = 'framing';
 
 	/// The eight handles are hidden while the points to tie a connector to, the points of the
-	/// path or the crop marks are shown.
+	/// path or the crop marks are shown, and for several objects in the setting that shows the
+	/// handles of each object alone.
 	public isShown(): boolean {
-		return FramingHandles.areShownFor(this.selection);
+		return (
+			FramingHandles.areShownFor(this.selection) &&
+			EachObjectHandles.frameShowsHandles(this.selection)
+		);
 	}
 
 	/// Whether the handles of the object itself are shown in that selection: they are not while
@@ -664,7 +668,14 @@ class FramingHandles extends HandleGroup {
 		at: cool.SimplePoint,
 		grown: number,
 	): string {
-		return HandleLook.lay(context, 'framing', at, grown, handle.turnedBy);
+		const color = HandleLook.lay(
+			context,
+			'framing',
+			at,
+			grown,
+			handle.turnedBy,
+		);
+		return EachObjectHandles.colorOfTheFrame(this.selection) ?? color;
 	}
 
 	public interactionFor(
@@ -1185,6 +1196,7 @@ class TurningHandle extends HandleGroup {
 	public isShown(): boolean {
 		return (
 			FramingHandles.areShownFor(this.selection) &&
+			EachObjectHandles.frameShowsHandles(this.selection) &&
 			!ObjectHandles.holdsAFormControl(this.selection.selectedObjects())
 		);
 	}
@@ -1292,6 +1304,17 @@ class TurningHandle extends HandleGroup {
 		distance: number,
 		dead: boolean = false,
 	): SelectionHandle[] {
+		const at = TurningHandle.outFrom(middle, out, distance);
+		return this.handlesAt(at.point, at.turnedBy, dead);
+	}
+
+	/// the place that far out from the middle, in core pixels, the way out points, and the angle
+	/// that turns a handle there to stand along it
+	private static outFrom(
+		middle: cool.Point,
+		out: cool.Point,
+		distance: number,
+	): { point: cool.Point; turnedBy: number } {
 		const away = distance * app.dpiScale;
 		const step = cool.SimplePoint.fromCorePixels([away, away]);
 		const point = new cool.Point(
@@ -1299,7 +1322,7 @@ class TurningHandle extends HandleGroup {
 			middle.y + out.y * step.y,
 		);
 
-		return this.handlesAt(point, Math.atan2(out.x, -out.y), dead);
+		return { point: point, turnedBy: Math.atan2(out.x, -out.y) };
 	}
 
 	/*
@@ -1342,14 +1365,23 @@ class TurningHandle extends HandleGroup {
 		turned it is there but dead, so the selection looks the same whatever may be done to it.
 	*/
 	private placedAbove(shown: SelectionHandle[]): SelectionHandle[] {
+		const at = TurningHandle.placeAbove(shown);
+		return at ? this.handlesAt(at.point, at.turnedBy) : [];
+	}
+
+	/// Where the handle stands above what those handles frame, and the angle it is drawn turned
+	/// by; nothing where they do not frame anything.
+	public static placeAbove(
+		shown: SelectionHandle[],
+	): { point: cool.Point; turnedBy: number } | null {
 		// a selection without height or width is a line to it: the handle goes out from the
 		// middle at a right angle, on the left of the way from one end to the other
 		const ends = TurningHandle.endsOf(shown);
 		if (ends) {
 			const way = ends[1].subtract(ends[0]);
 			const length = way.length();
-			if (!length) return [];
-			return this.placedOut(
+			if (!length) return null;
+			return TurningHandle.outFrom(
 				ends[0].add(way.divideBy(2)),
 				new cool.Point(way.y / length, -way.x / length),
 				TurningHandle.distance,
@@ -1358,7 +1390,7 @@ class TurningHandle extends HandleGroup {
 
 		const middle = SelectionSection.middleOf(shown);
 		const above = shown.find((one: SelectionHandle) => one.kind === '2');
-		if (!middle || !above) return [];
+		if (!middle || !above) return null;
 
 		const away = TurningHandle.distance * app.dpiScale;
 		const out = new cool.Point(
@@ -1366,7 +1398,7 @@ class TurningHandle extends HandleGroup {
 			above.point.y - middle.y,
 		);
 		const length = out.length();
-		if (!length) return [];
+		if (!length) return null;
 
 		const step = cool.SimplePoint.fromCorePixels([away, away]);
 
@@ -1382,7 +1414,7 @@ class TurningHandle extends HandleGroup {
 			from.y + up.y * step.y,
 		);
 
-		return this.handlesAt(point, turnedBy);
+		return { point: point, turnedBy: turnedBy };
 	}
 
 	/// The handle at that point, turned by that angle, and the handle of the other mode beside it
@@ -1474,9 +1506,11 @@ class TurningHandle extends HandleGroup {
 	): string {
 		const shearing = this.selection.handleMode() === 'shear';
 		const other = handle.kind === SelectionSection.otherModeKind;
-		return shearing !== other ?
+		const color =
+			shearing !== other ?
 				HandleLook.layShearing(context, at, grown, handle.turnedBy)
 			:	HandleLook.lay(context, 'turning', at, grown);
+		return EachObjectHandles.colorOfTheFrame(this.selection) ?? color;
 	}
 
 	/// A drag turns the selection in the turning mode and shears it in the shearing mode, around
@@ -3825,6 +3859,155 @@ class MotionPathHandles extends HandlesMovedOneByOne {
 			},
 			at,
 		);
+	}
+}
+
+/*
+	The handles of each object of a selection of several: the eight round every object and the
+	handle that turns it, as the office shows them. The objects are walked in the order they are
+	painted, so the handles of an object in front lie over those of one behind it and take a press
+	first. A drag of the turn handle of one object turns all of them by the same angle, each about
+	its own middle.
+*/
+class EachObjectHandles extends HandleGroup {
+	public readonly name: string = 'each';
+
+	/// the kind of the handle that turns one object among several
+	public static readonly turningKind: string = 'EachTurning';
+
+	/// which handles several selected objects show: the frame's, each object's, or both
+	public static setting(): 'frame' | 'each' | 'both' {
+		return VectorSettings.multiSelection();
+	}
+
+	/// whether the frame round that selection shows its handles: always for one object, and for
+	/// several unless the setting shows the handles of each object alone or one of those is
+	/// dragged
+	public static frameShowsHandles(selection: SelectionSection): boolean {
+		if (selection.selectedObjects().length < 2) return true;
+		return (
+			EachObjectHandles.setting() !== 'each' &&
+			!selection.dragsAHandleOfOneObject()
+		);
+	}
+
+	/// the color the handles of the band round several selected objects are filled with, the
+	/// band's own; nothing for one object, whose handles keep the usual color
+	public static colorOfTheFrame(selection: SelectionSection): string | null {
+		return selection.selectedObjects().length > 1 ?
+				HandleLook.colorOfTheBand('selection')
+			:	null;
+	}
+
+	public isShown(): boolean {
+		return FramingHandles.areShownFor(this.selection);
+	}
+
+	/// the selected objects in the order they are painted, the one in front last
+	private static inPaintOrder(objectIds: number[]): number[] {
+		const order = RenderGeometrySection.currentPart()?.order ?? [];
+		const place = new Map<number, number>();
+		order.forEach((objectId: number, index: number) =>
+			place.set(objectId, index),
+		);
+		return [...objectIds].sort(
+			(one: number, other: number) =>
+				(place.get(one) ?? 0) - (place.get(other) ?? 0),
+		);
+	}
+
+	public handles(): SelectionHandle[] {
+		const objectIds = this.selection.selectedObjects();
+		if (objectIds.length < 2 || EachObjectHandles.setting() === 'frame')
+			return [];
+
+		return EachObjectHandles.inPaintOrder(objectIds).flatMap(
+			(objectId: number) => {
+				const framing = ObjectHandles.framingOf([objectId]);
+				if (!framing) return [];
+
+				const own = framing.map((handle: SelectionHandle) => ({
+					...handle,
+					name: 'each.' + String(objectId) + '.' + handle.name,
+					of: objectId,
+				}));
+
+				// a form control is not turned by the handle of the frame either
+				const above = TurningHandle.placeAbove(framing);
+				if (
+					!above ||
+					!ObjectHandles.canBeTurned([objectId]) ||
+					ObjectHandles.holdsAFormControl([objectId])
+				)
+					return own;
+
+				return [
+					...own,
+					{
+						name: 'each.' + String(objectId) + '.turning',
+						kind: EachObjectHandles.turningKind,
+						pointer: '0',
+						point: above.point.round(),
+						turnedBy: above.turnedBy,
+						of: objectId,
+					},
+				];
+			},
+		);
+	}
+
+	public shape(
+		context: CanvasRenderingContext2D,
+		handle: SelectionHandle,
+		at: cool.SimplePoint,
+		grown: number,
+	): string {
+		return handle.kind === EachObjectHandles.turningKind ?
+				HandleLook.lay(context, 'turning', at, grown)
+			:	HandleLook.lay(context, 'framing', at, grown, handle.turnedBy);
+	}
+
+	/// the middle of each of the objects that may be turned, by object id
+	private middlesOfTheTurnable(): Map<number, cool.SimplePoint> {
+		const middles = new Map<number, cool.SimplePoint>();
+		for (const objectId of this.selection.selectedObjects()) {
+			if (!ObjectHandles.canBeTurned([objectId])) continue;
+			const middle = SelectionSection.middleOf(
+				ObjectHandles.framingOf([objectId]) ?? [],
+			);
+			if (middle) middles.set(objectId, middle);
+		}
+		return middles;
+	}
+
+	/// the angle that object stands at, as the canvas counts angles, from the across axis of its
+	/// own mapping
+	private static angleOf(objectId: number): number {
+		const mapping = RenderGeometrySection.transformOf(objectId);
+		const way =
+			mapping ? ObjectHandles.wayOfTheLine(objectId, mapping)?.way : undefined;
+		if (way && way.length()) return Math.atan2(way.y, way.x);
+		return mapping ? mapping.rotation() : 0;
+	}
+
+	public interactionFor(
+		handle: SelectionHandle,
+		at: cool.SimplePoint,
+	): SelectionInteraction | null {
+		if (
+			handle.kind !== EachObjectHandles.turningKind ||
+			handle.of === undefined
+		)
+			return null;
+
+		const middles = this.middlesOfTheTurnable();
+		const middle = middles.get(handle.of);
+		if (!middle) return null;
+
+		return new TurningInteraction(this.selection, middle, at, {
+			middles: middles,
+			stood: EachObjectHandles.angleOf(handle.of),
+		});
 	}
 }
 
