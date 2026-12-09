@@ -1,13 +1,15 @@
 # Mike Kaganski <mikekaganski@hotmail.com>, 2020, 2021.
 # Artur Yakupov <arturyak@gmail.com>, 2024.
 # Yurt Page <yurtpage@gmail.com>, 2025.
+# Valdemar Ischeryakov <valdemar1st@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-30 17:23+0200\n"
-"PO-Revision-Date: 2025-07-05 11:01+0000\n"
-"Last-Translator: Yurt Page <yurtpage@gmail.com>\n"
+"PO-Revision-Date: 2026-12-09 17:49+0000\n"
+"Last-Translator: Valdemar Ischeryakov "
+"<valdemar1st@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/collabora-online/"
 "app-store-descriptions/ru/>\n"
 "Language: ru\n"
@@ -16,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 #. App name - 50 chars limit
 #: descriptions/google-play.html%2Bhtml.body.h3:5-1
@@ -128,7 +130,7 @@ msgstr "Лицензия:"
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:56-1
 msgid "Open Source - Mozilla Public License v2 and other"
-msgstr "Свободное ПО - лицензия Mozilla Public License v2 и другие"
+msgstr "Открытый исходный код - лицензия Mozilla Public License v2 и другие"
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:60-1
