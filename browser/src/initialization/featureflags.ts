@@ -215,6 +215,10 @@ const features = {
 	 */
 	backstageOptions:
 		Platform.APP_LINUX | Platform.APP_MAC | Platform.APP_WINDOWS,
+	/**
+	 * Environments for which the options menu in the file backstage opens a native settings menu rather than the options dialog
+	 */
+	backstageOptionsNative: 0,
 
 	/**
 	 * Environments which support writing to the platform clipboard via the engine (as opposed to the browser APIs)

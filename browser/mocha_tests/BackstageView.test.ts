@@ -76,6 +76,7 @@ describe('Backstage view', function () {
 		page.window.features.backstageSign = page.window.Platform.ALL;
 		page.window.features.backstageQuit = page.window.Platform.ALL;
 		page.window.features.backstageOptions = page.window.Platform.ALL;
+		page.window.features.backstageOptionsNative = 0;
 		view = new page.window.L.Control.BackstageView(page.map);
 		if (withUserTemplates) view.hasUserTemplates = () => true;
 		view.show();

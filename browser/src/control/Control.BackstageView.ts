@@ -1718,7 +1718,9 @@ class BackstageView extends window.L.Class {
 	}
 
 	private executeOptions(): void {
-		this.map.settings.showSettingsDialog();
+		if (window.detect(window.features.backstageOptionsNative))
+			window.postMobileMessage('SETTINGS');
+		else this.map.settings.showSettingsDialog();
 	}
 
 	private async executeAbout(): Promise<void> {

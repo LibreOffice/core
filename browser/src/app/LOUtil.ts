@@ -1713,6 +1713,7 @@ class LOUtil {
 	// installed on the map, so map.settings would be undefined.
 	public static canOpenSettings(): boolean {
 		if (!window.prefs.canPersist) return false;
+		if (window.detect(window.features.backstageOptionsNative)) return false;
 		if (window.ThisIsAnApp) return true;
 		return !!window.wopiSettingBaseUrl;
 	}
