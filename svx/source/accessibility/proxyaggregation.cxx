@@ -163,60 +163,6 @@ void SAL_CALL OComponentProxyAggregationHelper::dispose()
     }
 }
 
-OComponentProxyAggregation::OComponentProxyAggregation(
-    const Reference<XComponentContext>& _rxContext, const Reference<XComponent>& _rxComponent)
-    : WeakComponentImplHelperBase(m_aMutex)
-    , OComponentProxyAggregationHelper(_rxContext, rBHelper)
-{
-    OSL_ENSURE(
-        _rxComponent.is(),
-        "OComponentProxyAggregation::OComponentProxyAggregation: accessible is no XComponent!");
-    if (_rxComponent.is())
-        componentAggregateProxyFor(_rxComponent, m_refCount, *this);
-}
-
-OComponentProxyAggregation::~OComponentProxyAggregation()
-{
-    if (!rBHelper.bDisposed)
-    {
-        acquire(); // to prevent duplicate dtor calls
-        dispose();
-    }
-}
-
-IMPLEMENT_FORWARD_XINTERFACE2(OComponentProxyAggregation, WeakComponentImplHelperBase,
-                              OComponentProxyAggregationHelper)
-
-Sequence<Type> SAL_CALL OComponentProxyAggregation::getTypes()
-{
-    return comphelper::concatSequences(
-        OComponentProxyAggregationHelper::getTypes(),
-        // append XComponent, coming from WeakComponentImplHelperBase
-        std::initializer_list<Type>{ cppu::UnoType<XComponent>::get() });
-}
-
-void SAL_CALL OComponentProxyAggregation::disposing(const EventObject& _rSource)
-{
-    // Simply disambiguate---this is necessary for MSVC to distinguish
-    // "disposing(EventObject)" from "disposing()"; but it is also a good
-    // place to check for recursive calls that would be caused by an object
-    // being registered as an XEventListener at itself (cf. rhbz#928568):
-    assert(_rSource.Source != static_cast<cppu::OWeakObject*>(this));
-    OComponentProxyAggregationHelper::disposing(_rSource);
-}
-
-void SAL_CALL OComponentProxyAggregation::disposing()
-{
-    // call the dispose-functionality of the base, which will dispose our aggregated component
-    OComponentProxyAggregationHelper::dispose();
-}
-
-void SAL_CALL OComponentProxyAggregation::dispose()
-{
-    // simply disambiguate
-    WeakComponentImplHelperBase::dispose();
-}
-
 } // namespace accessibility
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

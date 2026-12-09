@@ -235,11 +235,17 @@ void SAL_CALL OWrappedAccessibleChildrenManager::disposing( const EventObject& _
 
 OAccessibleWrapper::OAccessibleWrapper( const Reference< XComponentContext >& _rxContext,
         const Reference< XAccessible >& _rxInnerAccessible, const Reference< XAccessible >& _rxParentAccessible )
-    :OAccessibleWrapper_Base( )
-    ,OComponentProxyAggregation( _rxContext, Reference< XComponent >( _rxInnerAccessible, UNO_QUERY ) )
+    : OAccessibleWrapper_Base(m_aMutex)
+    , OComponentProxyAggregationHelper(_rxContext, rBHelper)
     ,m_xParentAccessible( _rxParentAccessible )
     ,m_xInnerAccessible( _rxInnerAccessible )
 {
+    Reference<XComponent> xComponent(_rxInnerAccessible, UNO_QUERY);
+    OSL_ENSURE(
+        xComponent.is(),
+        "OComponentProxyAggregation::OComponentProxyAggregation: accessible is no XComponent!");
+    if (xComponent.is())
+        componentAggregateProxyFor(xComponent, m_refCount, *this);
 }
 
 
@@ -252,21 +258,45 @@ OAccessibleWrapper::~OAccessibleWrapper( )
     }
 }
 
-
-IMPLEMENT_FORWARD_XTYPEPROVIDER2( OAccessibleWrapper, OComponentProxyAggregation, OAccessibleWrapper_Base )
-IMPLEMENT_FORWARD_REFCOUNT( OAccessibleWrapper, OComponentProxyAggregation )
-
+IMPLEMENT_FORWARD_REFCOUNT(OAccessibleWrapper, WeakComponentImplHelper)
 
 Any OAccessibleWrapper::queryInterface( const Type& _rType )
 {
     // #111089# instead of the inner XAccessible the proxy XAccessible must be returned
     Any aReturn = OAccessibleWrapper_Base::queryInterface( _rType );
     if ( !aReturn.hasValue() )
-        aReturn = OComponentProxyAggregation::queryInterface( _rType );
+        aReturn = OComponentProxyAggregationHelper::queryInterface(_rType);
 
     return aReturn;
 }
 
+Sequence<Type> SAL_CALL OAccessibleWrapper::getTypes()
+{
+    return comphelper::concatSequences(OComponentProxyAggregationHelper::getTypes(),
+                                       OAccessibleWrapper_Base::getTypes());
+}
+
+void SAL_CALL OAccessibleWrapper::disposing(const EventObject& _rSource)
+{
+    // Simply disambiguate---this is necessary for MSVC to distinguish
+    // "disposing(EventObject)" from "disposing()"; but it is also a good
+    // place to check for recursive calls that would be caused by an object
+    // being registered as an XEventListener at itself (cf. rhbz#928568):
+    assert(_rSource.Source != static_cast<cppu::OWeakObject*>(this));
+    OComponentProxyAggregationHelper::disposing(_rSource);
+}
+
+void SAL_CALL OAccessibleWrapper::disposing()
+{
+    // call the dispose-functionality of the base, which will dispose our aggregated component
+    OComponentProxyAggregationHelper::dispose();
+}
+
+void SAL_CALL OAccessibleWrapper::dispose()
+{
+    // simply disambiguate
+    WeakComponentImplHelper::dispose();
+}
 
 Reference< XAccessibleContext > OAccessibleWrapper::getContextNoCreate( ) const
 {

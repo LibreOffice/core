@@ -32,7 +32,6 @@
 #include <com/sun/star/accessibility/XAccessibleEventListener.hpp>
 #include <cppuhelper/compbase.hxx>
 #include <cppuhelper/implbase.hxx>
-#include <cppuhelper/implbase1.hxx>
 #include <cppuhelper/basemutex.hxx>
 #include <comphelper/uno3.hxx>
 #include <cppuhelper/interfacecontainer.h>
@@ -50,12 +49,14 @@ namespace accessibility
 class OAccessibleContextWrapper;
 class OWrappedAccessibleChildrenManager;
 
-using OAccessibleWrapper_Base = cppu::ImplHelper1<css::accessibility::XAccessible>;
+using OAccessibleWrapper_Base = cppu::WeakComponentImplHelper<css::accessibility::XAccessible>;
 
 /** a class which aggregates a proxy for an XAccessible, and wrapping the context returned by this
     XAccessible.
 */
-class OAccessibleWrapper final : public OAccessibleWrapper_Base, public OComponentProxyAggregation
+class OAccessibleWrapper final : public cppu::BaseMutex,
+                                 public OAccessibleWrapper_Base,
+                                 public OComponentProxyAggregationHelper
 
 {
 private:
@@ -82,7 +83,16 @@ public:
         const css::uno::Reference< css::accessibility::XAccessible >& _rxParentAccessible
     );
     DECLARE_XINTERFACE()
-    DECLARE_XTYPEPROVIDER()
+    virtual css::uno::Sequence<css::uno::Type> SAL_CALL getTypes() override;
+
+    // OComponentHelper
+    virtual void SAL_CALL disposing() override;
+
+    // XEventListener
+    virtual void SAL_CALL disposing(const css::lang::EventObject& _rSource) override;
+
+    // XComponent/OComponentProxyAggregationHelper
+    virtual void SAL_CALL dispose() override;
 
     // returns the context without creating it
     css::uno::Reference< css::accessibility::XAccessibleContext >
