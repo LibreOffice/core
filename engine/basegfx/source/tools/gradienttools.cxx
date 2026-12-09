@@ -646,24 +646,64 @@ namespace basegfx
                 return 0.0;
             }
 
-            double fAspectRatio(rGradInfo.getAspectRatio());
-            double t(1.0);
+            const double fAspectRatio(rGradInfo.getAspectRatio());
 
-            // MCGR: Similar to getRectangularGradientAlpha (please
-            // see there) we need to use aspect ratio here. Due to
-            // initEllipticalGradientInfo using M_SQRT2 to make this
-            // gradient look 'nicer' this correction seems not 100%
-            // correct, but is close enough for now
-            if(fAspectRatio > 1.0)
+            if(fAspectRatio <= 0.0)
             {
-                t = 1.0 - std::hypot(aCoor.getX() / fAspectRatio, aCoor.getY());
-            }
-            else if(fAspectRatio > 0.0)
-            {
-                t = 1.0 - std::hypot(aCoor.getX(), aCoor.getY() * fAspectRatio);
+                return 1.0;
             }
 
-            return t;
+            // the steps are painted as VCL painted them: the ellipse round the area, then its
+            // sides moved in by the same amount each step, until the shorter side meets in the
+            // middle. In the unit circle the step t has the half axes 1 - t along the shorter
+            // side and 1 - t / fRatio along the longer one, fRatio being the longer side over
+            // the shorter, so we look for the t of the step whose ellipse runs through the point
+            const bool bWide(fAspectRatio > 1.0);
+            const double fRatio(bWide ? fAspectRatio : 1.0 / fAspectRatio);
+            const double fLong(std::fabs(bWide ? aCoor.getX() : aCoor.getY()));
+            const double fShort(std::fabs(bWide ? aCoor.getY() : aCoor.getX()));
+
+            if(fLong * fLong + fShort * fShort >= 1.0)
+            {
+                return 0.0;
+            }
+
+            // with the shorter half axis u = 1 - t the longer one is fRest + u / fRatio, and the
+            // point lies on the ellipse where fLong^2 / long^2 + fShort^2 / u^2 is 1
+            const double fRest(1.0 - 1.0 / fRatio);
+            double u(std::max(fShort, fRatio * (fLong - fRest)));
+
+            if(u <= 0.0)
+            {
+                // on the line the last step shrinks to
+                return 1.0;
+            }
+
+            if(fShort == 0.0)
+            {
+                return 1.0 - u;
+            }
+
+            // the sum only falls as u grows and bends upwards, so Newton steps from below the
+            // root climb to it without passing it
+            for(int nStep(0); nStep < 32; nStep++)
+            {
+                const double fAlong(fRest + u / fRatio);
+                const double fLongPart(fLong * fLong / (fAlong * fAlong));
+                const double fShortPart(fShort * fShort / (u * u));
+                const double fSlope(-2.0 * fLongPart / (fAlong * fRatio) - 2.0 * fShortPart / u);
+                const double fNext(u - (fLongPart + fShortPart - 1.0) / fSlope);
+
+                if(fNext - u < 1e-12)
+                {
+                    u = fNext;
+                    break;
+                }
+
+                u = fNext;
+            }
+
+            return 1.0 - std::min(u, 1.0);
         }
 
         double getSquareGradientAlpha(const B2DPoint& rUV, const ODFGradientInfo& rGradInfo)

@@ -11,6 +11,10 @@ $(eval $(call gb_CppunitTest_CppunitTest,basegfx))
 
 $(eval $(call gb_CppunitTest_use_sdk_api,basegfx))
 
+$(eval $(call gb_CppunitTest_use_externals,basegfx,\
+    boost_headers \
+))
+
 $(eval $(call gb_CppunitTest_use_libraries,basegfx,\
     basegfx \
     comphelper \

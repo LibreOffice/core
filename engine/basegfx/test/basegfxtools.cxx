@@ -22,7 +22,12 @@
 #include <cppunit/extensions/HelperMacros.h>
 
 #include <basegfx/utils/keystoplerp.hxx>
+#include <basegfx/utils/gradienttools.hxx>
+#include <basegfx/matrix/b2dhommatrixtools.hxx>
 #include <basegfx/numeric/ftools.hxx>
+#include <basegfx/range/b2drange.hxx>
+
+#include <cmath>
 
 using namespace ::basegfx;
 
@@ -84,6 +89,56 @@ public:
 };
 
 CPPUNIT_TEST_SUITE_REGISTRATION(basegfxtools::KeyStopLerpTest);
+
+class EllipticalGradientTest : public CppUnit::TestFixture
+{
+    // every point of a step the elliptical gradient paints gives back the place of that step
+    static void checkSteps(const B2DRange& rArea, double fAngle)
+    {
+        const ODFGradientInfo aInfo(
+            utils::createEllipticalODFGradientInfo(rArea, B2DVector(0.5, 0.5), 0, 0.0, fAngle));
+        const double fAspectRatio(aInfo.getAspectRatio());
+        const bool bWide(fAspectRatio > 1.0);
+
+        for (double fStep : { 0.0, 0.1, 0.25, 0.5, 0.75, 0.9 })
+        {
+            // as GeoTexSvxGradientElliptical scales the unit circle for a step
+            const B2DHomMatrix aStep(aInfo.getTextureTransform()
+                                     * utils::createScaleB2DHomMatrix(
+                                         1.0 - (bWide ? fStep / fAspectRatio : fStep),
+                                         1.0 - (bWide ? fStep : fStep * fAspectRatio)));
+
+            for (double fAround : { 0.0, 0.3, 0.8, 1.2, 1.5707963267948966, 2.5, 4.0 })
+            {
+                const B2DPoint aPoint(aStep * B2DPoint(std::cos(fAround), std::sin(fAround)));
+                CPPUNIT_ASSERT_DOUBLES_EQUAL(fStep, utils::getEllipticalGradientAlpha(aPoint, aInfo),
+                                             1e-9);
+            }
+        }
+
+        // the middle lies on the line the last step shrinks to
+        CPPUNIT_ASSERT_DOUBLES_EQUAL(1.0, utils::getEllipticalGradientAlpha(rArea.getCenter(), aInfo),
+                                     1e-9);
+    }
+
+public:
+    void testWide() { checkSteps(B2DRange(0, 0, 3000, 1000), 0.0); }
+
+    void testHigh() { checkSteps(B2DRange(100, 200, 1100, 2700), 0.0); }
+
+    void testTurned() { checkSteps(B2DRange(0, 0, 2000, 1200), 0.7); }
+
+    void testRound() { checkSteps(B2DRange(0, 0, 1500, 1500), 0.0); }
+
+    CPPUNIT_TEST_SUITE(EllipticalGradientTest);
+    CPPUNIT_TEST(testWide);
+    CPPUNIT_TEST(testHigh);
+    CPPUNIT_TEST(testTurned);
+    CPPUNIT_TEST(testRound);
+    CPPUNIT_TEST_SUITE_END();
+};
+
+CPPUNIT_TEST_SUITE_REGISTRATION(basegfxtools::EllipticalGradientTest);
 } // namespace basegfxtools
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
