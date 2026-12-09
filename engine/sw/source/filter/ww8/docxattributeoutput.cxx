@@ -1723,6 +1723,7 @@ void DocxAttributeOutput::EndParagraphProperties(const SfxItemSet& rParagraphMar
     auto pFontsAttrList_Original(detachFrom(m_pFontsAttrList));
     auto pEastAsianLayoutAttrList_Original(detachFrom(m_pEastAsianLayoutAttrList));
     auto pCharLangAttrList_Original(detachFrom(m_pCharLangAttrList));
+    auto oBoldValue_Original(std::move(m_oBoldValue));
 
     lcl_writeParagraphMarkerProperties(*this, rParagraphMarkerProperties);
 
@@ -1733,6 +1734,7 @@ void DocxAttributeOutput::EndParagraphProperties(const SfxItemSet& rParagraphMar
     m_pFontsAttrList = std::move(pFontsAttrList_Original);
     m_pEastAsianLayoutAttrList = std::move(pEastAsianLayoutAttrList_Original);
     m_pCharLangAttrList = std::move(pCharLangAttrList_Original);
+    m_oBoldValue = std::move(oBoldValue_Original);
 
     if ( pRedlineParagraphMarkerDeleted )
     {
@@ -3525,6 +3527,7 @@ void DocxAttributeOutput::InitCollectedRunProperties()
     m_bCharPostureWritten = false;
     m_bCharPositionWritten = false;
     m_bCharStyleWritten = false;
+    m_oBoldValue.reset();
 
     // Write the elements in the spec order
     static const sal_Int32 aOrder[] =
@@ -3781,6 +3784,15 @@ void DocxAttributeOutput::WriteCollectedRunProperties()
     if ( m_pFontsAttrList.is() )
     {
         m_pSerializer->singleElementNS( XML_w, XML_rFonts, detachFrom( m_pFontsAttrList ) );
+    }
+
+    if (m_oBoldValue.has_value())
+    {
+        if ( *m_oBoldValue == nullptr )
+            m_pSerializer->singleElementNS(XML_w, XML_b);
+        else
+            m_pSerializer->singleElementNS(XML_w, XML_b, FSNS(XML_w, XML_val), *m_oBoldValue);
+        m_oBoldValue.reset();
     }
 
     if (m_oDropCap && !m_oDropCap->bSizeWritten)
@@ -4540,6 +4552,17 @@ void DocxAttributeOutput::Redline( const SwRedlineData* pRedlineData)
 
                     // Output the redline item set
                     m_rExport.OutputItemSet( *pChangesSet, false, true, i18n::ScriptType::LATIN, m_rExport.m_bExportModeRTF );
+
+                    // If we generated a w:b element, we need to output it, because the callback is shared
+                    // with w:r elements.
+                    if (m_oBoldValue.has_value())
+                    {
+                        if ( *m_oBoldValue == nullptr )
+                            m_pSerializer->singleElementNS(XML_w, XML_b);
+                        else
+                            m_pSerializer->singleElementNS(XML_w, XML_b, FSNS(XML_w, XML_val), *m_oBoldValue);
+                        m_oBoldValue.reset();
+                    }
 
                     m_pSerializer->endElementNS( XML_w, XML_rPr );
 
@@ -8788,9 +8811,9 @@ void DocxAttributeOutput::CharUnderline( const SvxUnderlineItem& rUnderline )
 void DocxAttributeOutput::CharWeight( const SvxWeightItem& rWeight )
 {
     if ( rWeight.GetWeight() == WEIGHT_BOLD )
-        m_pSerializer->singleElementNS(XML_w, XML_b);
+        m_oBoldValue.emplace();
     else
-        m_pSerializer->singleElementNS(XML_w, XML_b, FSNS(XML_w, XML_val), "false");
+        m_oBoldValue = "false";
 }
 
 void DocxAttributeOutput::CharAutoKern( const SvxAutoKernItem& rAutoKern )
@@ -8981,9 +9004,9 @@ void DocxAttributeOutput::CharPostureCJK( const SvxPostureItem& rPosture )
 void DocxAttributeOutput::CharWeightCJK( const SvxWeightItem& rWeight )
 {
     if ( rWeight.GetWeight() == WEIGHT_BOLD )
-        m_pSerializer->singleElementNS(XML_w, XML_b);
+        m_oBoldValue.emplace();
     else
-        m_pSerializer->singleElementNS(XML_w, XML_b, FSNS(XML_w, XML_val), "false");
+        m_oBoldValue = "false";
 }
 
 void DocxAttributeOutput::CharFontCTL( const SvxFontItem& rFont )

@@ -876,6 +876,8 @@ private:
     bool m_bCharPositionWritten;
     /// Whether the run already has a w:rStyle, so that a drop cap must not add one.
     bool m_bCharStyleWritten;
+    /// The value for w:b element inside a w:rStyle, so that we only add one
+    std::optional<const char *> m_oBoldValue;
 
     /// The drop cap that is waiting for a paragraph of its own.
     struct DropCapInfo
