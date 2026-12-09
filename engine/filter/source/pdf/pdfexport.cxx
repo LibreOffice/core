@@ -44,6 +44,10 @@
 #include <officecfg/Office/Common.hxx>
 #include <sfx2/kit/helper.hxx>
 #include <sfx2/objsh.hxx>
+#include <sfx2/docfile.hxx>
+#include <sfx2/docfilt.hxx>
+#include <sfx2/sfxsids.hrc>
+#include <svl/stritem.hxx>
 
 #include "pdfexport.hxx"
 #include <strings.hrc>
@@ -84,6 +88,18 @@ using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::view;
 
+namespace
+{
+OUString GetOpenPasswordOfImportedPDF(const SfxObjectShell* pShell)
+{
+    const SfxMedium* pMedium = pShell ? pShell->GetMedium() : nullptr;
+    if (!pMedium || !pMedium->GetFilter()
+        || pMedium->GetFilter()->GetTypeName() != "pdf_Portable_Document_Format")
+        return OUString();
+    const SfxStringItem* pPassword = pMedium->GetItemSet().GetItem(SID_PASSWORD, false);
+    return pPassword ? pPassword->GetValue() : OUString();
+}
+}
 
 PDFExport::PDFExport( const Reference< XComponent >& rxSrcDoc,
                       const Reference< task::XStatusIndicator >& rxStatusIndicator,
@@ -458,6 +474,7 @@ bool PDFExport::Export( const OUString& rFile, const Sequence< PropertyValue >& 
             sal_Int32 nPDFPageLayout = 0;
             bool bAddStream = false;
             bool bEncrypt = false;
+            bool bEncryptionGiven = false;
             bool bRestrictPermissions = false;
             sal_Int32 nPrintAllowed = 2;
             sal_Int32 nChangesAllowed = 4;
@@ -677,15 +694,24 @@ bool PDFExport::Export( const OUString& rFile, const Sequence< PropertyValue >& 
                     rProp.Value >>= msTiledWatermark;
                 // now all the security related properties...
                 else if ( rProp.Name == "EncryptFile" )
+                {
                     rProp.Value >>= bEncrypt;
+                    bEncryptionGiven = true;
+                }
                 else if ( rProp.Name == "DocumentOpenPassword" )
+                {
                     rProp.Value >>= aOpenPassword;
+                    bEncryptionGiven = true;
+                }
                 else if ( rProp.Name == "RestrictPermissions" )
                     rProp.Value >>= bRestrictPermissions;
                 else if ( rProp.Name == "PermissionPassword" )
                     rProp.Value >>= aPermissionPassword;
                 else if ( rProp.Name == "PreparedPasswords" )
+                {
                     rProp.Value >>= xEnc;
+                    bEncryptionGiven = true;
+                }
                 else if ( rProp.Name == "PreparedPermissionPassword" )
                     rProp.Value >>= aPreparedPermissionPassword;
                 else if ( rProp.Name == "Printing" )
@@ -762,6 +788,13 @@ bool PDFExport::Export( const OUString& rFile, const Sequence< PropertyValue >& 
             {
                 SAL_WARN("filter.pdf", "Signing refused: the document is from a remote server");
                 bSignPDF = false;
+            }
+
+            // A PDF that needed a password to open keeps that password when it is saved again.
+            if (!bEncryptionGiven)
+            {
+                aOpenPassword = GetOpenPasswordOfImportedPDF(pShell);
+                bEncrypt = !aOpenPassword.isEmpty();
             }
 
             if (!bRemoteDocument && !aSignCertificate.is() && !aSignCertificateSubjectName.isEmpty())
