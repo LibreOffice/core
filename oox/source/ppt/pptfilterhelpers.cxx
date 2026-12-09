@@ -278,7 +278,7 @@ namespace oox::ppt {
                             static_cast<sal_uInt8>(o3tl::toInt32(o3tl::getToken(aString, 0, ',', index))));
                         aColor.SetGreen(
                             static_cast<sal_uInt8>(o3tl::toInt32(o3tl::getToken(aString, 0, ',', index))));
-                        aColor.SetRed(
+                        aColor.SetBlue(
                             static_cast<sal_uInt8>(o3tl::toInt32(o3tl::getToken(aString, 0, ',', index))));
                         rValue <<= aColor;
                         bRet = true;

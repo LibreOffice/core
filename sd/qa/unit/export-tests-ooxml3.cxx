@@ -1133,6 +1133,27 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest3, testAnimationFractionalTimes)
     assertXPath(pXmlDocContent, "//p:tav[2]", "tm", u"29000");
 }
 
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest3, testAnimationColorStringRoundTrip)
+{
+    // The Color Over by Word effect sets the color of the text to #333399, which must be preserved
+    const auto assertColorStrings = [this](const xmlDocUniquePtr& pXmlDoc)
+    {
+        for (std::string_view aAttrName : { "style.color", "fillcolor" })
+            assertXPath(pXmlDoc,
+                        OString::Concat("//p:set[p:cBhvr/p:attrNameLst/p:attrName='") + aAttrName
+                            + "']/p:to/p:strVal",
+                        "val", u"rgb(51,51,153)");
+    };
+    createSdImpressDoc("odp/animation-fractional-times.fodp");
+    saveAndReload(TestFilter::PPTX);
+    // Without the fix in place, these were rgb(-103,51,51)
+    assertColorStrings(parseExport(u"ppt/slides/slide1.xml"_ustr));
+
+    save(TestFilter::PPTX);
+    // Without the fix of the import in place, these were rgb(153,51,0)
+    assertColorStrings(parseExport(u"ppt/slides/slide1.xml"_ustr));
+}
+
 CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest3, testTdf99213)
 {
     createSdImpressDoc("odp/tdf99213-target-missing.odp");
