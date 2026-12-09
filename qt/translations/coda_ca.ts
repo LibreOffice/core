@@ -240,7 +240,7 @@
     </message>
     <message>
         <source>Preview of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Vista prèvia de %1</translation>
     </message>
 </context>
 <context>
