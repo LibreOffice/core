@@ -3000,7 +3000,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 
 	private drawTheTiedConnectors(
 		data: cool.VectorPrimitivesData,
-		matrix: cool.Matrix2D | null,
+		change: ObjectChange | null,
 		only?: Set<number>,
 	): void {
 		const moved = this.theOnesAChangeMoves();
@@ -3012,7 +3012,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 				data,
 				connector,
 				moved,
-				matrix,
+				change,
 			);
 			if (run) this.drawARun(data, connector, run);
 		}
@@ -3133,8 +3133,8 @@ abstract class SelectionSection extends CanvasSectionObject {
 	}
 
 	private drawTheInteraction(): void {
-		const matrix = this.interaction?.ghostTransformation();
-		if (!matrix) {
+		const change = this.interaction?.ghostChange();
+		if (!change) {
 			this.linesOfTheDrag = null;
 			return;
 		}
@@ -3162,7 +3162,8 @@ abstract class SelectionSection extends CanvasSectionObject {
 		const moved = new Path2D();
 		for (const objectId of asLines) {
 			const lines = cool.Scene3D.outlineOf(data, objectId);
-			if (lines)
+			const matrix = change.of(objectId);
+			if (lines && matrix)
 				moved.addPath(lines, {
 					a: matrix.a,
 					b: matrix.b,
@@ -3177,17 +3178,37 @@ abstract class SelectionSection extends CanvasSectionObject {
 		Util.ensureValue(app.activeDocument);
 		app.activeDocument.activeLayout.drawInTwips(context, () => {
 			context.globalAlpha = 0.5;
-			RenderManager.renderObjectsWith(
+			SelectionSection.renderObjectsThrough(
 				context,
 				data,
 				drawn.filter((objectId: number) => !asLines.includes(objectId)),
-				matrix,
+				change,
 			);
 			if (asLines.length) SelectionSection.strokeTheLines(context, moved);
 		});
 
 		// The connectors tied to what moves go along, as hairlines.
-		this.drawTheTiedConnectors(data, matrix);
+		this.drawTheTiedConnectors(data, change);
+	}
+
+	/// Draws those objects, each through the change it takes; one that no change reaches is not
+	/// drawn.
+	private static renderObjectsThrough(
+		context: CanvasRenderingContext2D,
+		data: cool.VectorPrimitivesData,
+		objectIds: number[],
+		change: ObjectChange,
+	): void {
+		const shared = change.shared();
+		if (shared) {
+			RenderManager.renderObjectsWith(context, data, objectIds, shared);
+			return;
+		}
+		for (const objectId of objectIds) {
+			const matrix = change.of(objectId);
+			if (matrix)
+				RenderManager.renderObjectsWith(context, data, [objectId], matrix);
+		}
 	}
 
 	/*
@@ -3218,11 +3239,25 @@ abstract class SelectionSection extends CanvasSectionObject {
 		const context = this.context;
 		const copies = clones.withTheCopies(data);
 		const ids = clones.ids();
-		const sinceTheAnswer = clones.sinceTheAnswer();
 		Util.ensureValue(app.activeDocument);
-		app.activeDocument.activeLayout.drawInTwips(context, () =>
-			RenderManager.renderObjectsWith(context, copies, ids, sinceTheAnswer),
-		);
+		app.activeDocument.activeLayout.drawInTwips(context, () => {
+			// copies changed each in its own way are drawn one by one
+			if (!clones.changesEachObject())
+				RenderManager.renderObjectsWith(
+					context,
+					copies,
+					ids,
+					clones.sinceTheAnswer(),
+				);
+			else
+				for (const objectId of ids)
+					RenderManager.renderObjectsWith(
+						context,
+						copies,
+						[objectId],
+						clones.sinceTheAnswer(objectId),
+					);
+		});
 
 		const outline = clones.outline();
 		if (outline)
@@ -3464,14 +3499,16 @@ abstract class SelectionSection extends CanvasSectionObject {
 	*/
 	public static withinReason(
 		objectIds: number[],
-		matrix: cool.Matrix2D,
+		given: cool.Matrix2D | ObjectChange,
 	): boolean {
 		const most = 100 * 1440 * 39.37;
+		const change = ObjectChange.from(given);
 
 		return RenderGeometrySection.theOnesThatDraw(objectIds).every(
 			(objectId: number) => {
 				const mapping = RenderGeometrySection.transformOf(objectId);
-				if (!mapping) return true;
+				const matrix = change.of(objectId);
+				if (!mapping || !matrix) return true;
 
 				return mapping
 					.then(matrix)
@@ -3672,8 +3709,11 @@ abstract class SelectionSection extends CanvasSectionObject {
 		or shears several objects or a group, rather than only moving, scaling or mirroring them
 		along the page's own axes.
 	*/
-	private keepsAnUprightFrame(matrix: cool.Matrix2D | null): boolean {
-		if (!matrix || this.isOneObject()) return false;
+	private keepsAnUprightFrame(change: ObjectChange | null): boolean {
+		if (!change || this.isOneObject()) return false;
+		// objects changed each in its own way are framed anew in any case
+		const matrix = change.shared();
+		if (!matrix) return true;
 		return Math.abs(matrix.b) > 1e-9 || Math.abs(matrix.c) > 1e-9;
 	}
 
@@ -3683,11 +3723,12 @@ abstract class SelectionSection extends CanvasSectionObject {
 		arrives, so a change it made differently puts itself right then.
 	*/
 	private leaveTheChangeOnTheObjects(
-		matrix: cool.Matrix2D | null,
+		given: cool.Matrix2D | ObjectChange | null,
 		ticket: cool.InputTicket | null,
 	): void {
-		if (!matrix) return;
-		if (!SelectionSection.withinReason(this.selectedObjects(), matrix)) return;
+		if (!given) return;
+		const change = ObjectChange.from(given);
+		if (!SelectionSection.withinReason(this.selectedObjects(), change)) return;
 
 		/*
 			The square goes through the change along with the objects. Several objects or a group
@@ -3695,12 +3736,13 @@ abstract class SelectionSection extends CanvasSectionObject {
 			upright box round the objects, as their band is, until the engine has answered and the
 			square is made from what it says.
 		*/
-		const keepsUpright = this.keepsAnUprightFrame(matrix);
+		const keepsUpright = this.keepsAnUprightFrame(change);
 		const square = this.squareNow();
+		const shared = change.shared();
 		if (keepsUpright) {
 			this.frameFollowsTheObjects = true;
 			this.square = null;
-		} else if (square) this.square = square.then(matrix);
+		} else if (square && shared) this.square = square.then(shared);
 
 		/*
 			The change goes to the objects that draw, and to the groups above them as well: a
@@ -3711,8 +3753,11 @@ abstract class SelectionSection extends CanvasSectionObject {
 		for (const objectId of RenderGeometrySection.theOnesAChangeTouches(
 			this.selectedObjects(),
 		))
-			if (!ObjectHandles.isATiedConnector(objectId))
-				RenderGeometrySection.changeObject(objectId, matrix, ticket);
+			if (!ObjectHandles.isATiedConnector(objectId)) {
+				const matrix = change.of(objectId);
+				if (matrix)
+					RenderGeometrySection.changeObject(objectId, matrix, ticket);
+			}
 
 		/*
 			A tied connector cannot take the change as a mapping, whether it was moved itself or
@@ -3772,7 +3817,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 	*/
 	public static sendTransform(
 		objectIds: number[],
-		matrix: cool.Matrix2D,
+		matrix: cool.Matrix2D | ObjectChange,
 		what: string,
 		from?: Map<number, cool.Matrix2D>,
 	): cool.InputTicket | null {
@@ -3793,9 +3838,10 @@ abstract class SelectionSection extends CanvasSectionObject {
 	/// is drawn by now, or over the mapping given for it.
 	public static mappingsFor(
 		objectIds: number[],
-		matrix: cool.Matrix2D,
+		given: cool.Matrix2D | ObjectChange,
 		from?: Map<number, cool.Matrix2D>,
 	): Map<number, cool.Matrix2D> {
+		const change = ObjectChange.from(given);
 		// which objects the change is named by is up to where one stands
 		const reached = new Map<number, cool.Matrix2D>();
 		for (const objectId of Interaction.context().theOnesAChangeNames(
@@ -3803,9 +3849,10 @@ abstract class SelectionSection extends CanvasSectionObject {
 		)) {
 			const mapping =
 				from?.get(objectId) ?? RenderGeometrySection.transformOf(objectId);
+			const matrix = change.of(objectId);
 
 			// The change the drag stands for, laid over what the object is drawn by now.
-			if (mapping) reached.set(objectId, mapping.then(matrix));
+			if (mapping && matrix) reached.set(objectId, mapping.then(matrix));
 		}
 		return reached;
 	}
@@ -4701,7 +4748,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 		// A crop is named against the picture as the engine gave it, and so are the handles it
 		// moves: the ones worked out from that picture, not the ones a crop before it moved.
 		// Several objects or a group turned or sheared get their upright frame, not the drag's.
-		const ghost = interaction.ghostTransformation();
+		const ghost = interaction.ghostChange();
 		if (!this.keepsAnUprightFrame(ghost))
 			this.known = interaction.handles(
 				interaction.isACrop() ? this.handlesOfTheGroups() : this.known,

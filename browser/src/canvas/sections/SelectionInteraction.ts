@@ -52,6 +52,61 @@ interface Changed3D {
 	transforms: Map<number, cool.Matrix3D>;
 }
 
+/*
+	What a drag does to the objects on the page: one change all of them share, or a change for
+	each selected object of its own, which the objects inside it take along, as the members of a
+	group do. A change is a mapping laid over the one the object is drawn by.
+*/
+class ObjectChange {
+	private readonly forAll: cool.Matrix2D | null;
+	private readonly forEach: Map<number, cool.Matrix2D> | null;
+
+	private constructor(
+		forAll: cool.Matrix2D | null,
+		forEach: Map<number, cool.Matrix2D> | null,
+	) {
+		this.forAll = forAll;
+		this.forEach = forEach;
+	}
+
+	/// the change all objects share
+	public static sharedBy(matrix: cool.Matrix2D): ObjectChange {
+		return new ObjectChange(matrix, null);
+	}
+
+	/// a change for each of those objects, by object id
+	public static ownFor(changes: Map<number, cool.Matrix2D>): ObjectChange {
+		return new ObjectChange(null, changes);
+	}
+
+	/// the change of that kind, or the one that matrix is for all
+	public static from(change: cool.Matrix2D | ObjectChange): ObjectChange {
+		return change instanceof ObjectChange ? change : (
+				ObjectChange.sharedBy(change)
+			);
+	}
+
+	/// the change all objects share, or null where each has its own
+	public shared(): cool.Matrix2D | null {
+		return this.forAll;
+	}
+
+	/// the change of that object: its own, or that of the object it lies in which has one;
+	/// null for an object no change reaches
+	public of(objectId: number): cool.Matrix2D | null {
+		if (this.forAll) return this.forAll;
+		for (
+			let at: number | undefined = objectId, guard = 0;
+			at !== undefined && guard < 100;
+			at = RenderGeometrySection.parentOf(at), ++guard
+		) {
+			const own = this.forEach?.get(at);
+			if (own) return own;
+		}
+		return null;
+	}
+}
+
 abstract class SelectionInteraction {
 	/// The copies the engine holds while the drag runs, where the drag shows the objects from
 	/// them; null where it shows them by itself.
@@ -131,6 +186,13 @@ abstract class SelectionInteraction {
 	*/
 	public ghostTransformation(): cool.Matrix2D | null {
 		return this.transformation();
+	}
+
+	/// The change the objects are drawn through while it runs: the ghost transformation for all
+	/// of them, unless each object is changed in its own way.
+	public ghostChange(): ObjectChange | null {
+		const matrix = this.ghostTransformation();
+		return matrix ? ObjectChange.sharedBy(matrix) : null;
 	}
 
 	/// The ticket of the message that carries the ghost transformation to the engine. Null

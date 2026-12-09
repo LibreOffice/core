@@ -1357,7 +1357,8 @@ class ConnectorRouter {
 
 	/*
 		The run of a connector while some of the objects it may hold on to stand moved by a
-		mapping: an end tied to one of those is routed from where the mapping puts the object, an
+		change, one for all or one for each: an end tied to one of those is routed from where its
+		change puts the object, an
 		end tied to anything else from where the object stands, and a free end stays. Nothing for
 		a run set from outside.
 	*/
@@ -1365,9 +1366,10 @@ class ConnectorRouter {
 		data: cool.VectorPrimitivesData,
 		connector: cool.SlideObject,
 		moved: Set<number>,
-		matrix: cool.Matrix2D | null,
+		given: cool.Matrix2D | ObjectChange | null,
 	): cool.ObjectPathPoint[] | undefined {
 		if (!connector.routing) return undefined;
+		const change = given ? ObjectChange.from(given) : null;
 
 		// A move lays the run out whether or not it was set from outside, as the engine does.
 		let routing: cool.ConnectorRouting = {
@@ -1377,6 +1379,8 @@ class ConnectorRouter {
 
 		// A connector that is itself among the moved has its free ends moved. A tied end stays
 		// with its object, moved or not.
+		const matrix =
+			connector.id !== undefined ? (change?.of(connector.id) ?? null) : null;
 		if (matrix && connector.id !== undefined && moved.has(connector.id)) {
 			const movedTie = (tie: cool.ConnectorTie): cool.ConnectorTie => {
 				if (tie.x === undefined || tie.y === undefined) return tie;
@@ -1394,10 +1398,10 @@ class ConnectorRouter {
 			data,
 			connector,
 			routing,
-			(objectId: number, node: cool.RouteNode) =>
-				matrix && moved.has(objectId) ?
-					ConnectorRouter.nodeThrough(node, matrix)
-				:	node,
+			(objectId: number, node: cool.RouteNode) => {
+				const through = moved.has(objectId) ? change?.of(objectId) : null;
+				return through ? ConnectorRouter.nodeThrough(node, through) : node;
+			},
 		);
 	}
 
