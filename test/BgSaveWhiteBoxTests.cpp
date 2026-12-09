@@ -30,12 +30,16 @@ class BgSaveWhiteBoxTests : public CPPUNIT_NS::TestFixture
     CPPUNIT_TEST(testToolbarNotificationsDoNotFailSave);
     CPPUNIT_TEST(testChangeToOpenDialogDoesNotFailSave);
     CPPUNIT_TEST(testInteractiveDialogFailsSave);
+    CPPUNIT_TEST(testBitmapDialogOpensInChild);
+    CPPUNIT_TEST(testOtherWindowMessagesInChild);
     CPPUNIT_TEST_SUITE_END();
 
     void testQuickFindDoesNotFailSave();
     void testToolbarNotificationsDoNotFailSave();
     void testChangeToOpenDialogDoesNotFailSave();
     void testInteractiveDialogFailsSave();
+    void testBitmapDialogOpensInChild();
+    void testOtherWindowMessagesInChild();
 };
 
 // A quickfind notification can arrive from the child while a background save
@@ -94,6 +98,33 @@ void BgSaveWhiteBoxTests::testInteractiveDialogFailsSave()
     LOK_ASSERT_EQUAL(false, BgSaveParentWebSocketHandler::isBenignBgSaveJSDialog("{ \"id\": 0}"));
     LOK_ASSERT_EQUAL(false,
                      BgSaveParentWebSocketHandler::isBenignBgSaveJSDialog("not json"));
+}
+
+// A dialog drawn as a bitmap, such as one not built as a JSDialog, opens with a window message.
+// It waits for an answer that the forked process cannot get, like a JSDialog that opens.
+void BgSaveWhiteBoxTests::testBitmapDialogOpensInChild()
+{
+    constexpr std::string_view testname = __func__;
+    LOK_ASSERT_EQUAL(true, BgSaveParentWebSocketHandler::isNewBgSaveWindowDialog(
+                               "{ \"id\": \"4\", \"action\": \"created\", \"type\": "
+                               "\"dialog\", \"size\": \"400, 300\", \"title\": \"Re-type\"}"));
+}
+
+// A window message that does not open a dialog, such as a repaint of a window or a popup in a
+// dialog that was open before the fork, asks nothing.
+void BgSaveWhiteBoxTests::testOtherWindowMessagesInChild()
+{
+    constexpr std::string_view testname = __func__;
+    LOK_ASSERT_EQUAL(false, BgSaveParentWebSocketHandler::isNewBgSaveWindowDialog(
+                                "{ \"id\": \"4\", \"action\": \"invalidate\", "
+                                "\"rectangle\": \"0, 0, 400, 300\"}"));
+    LOK_ASSERT_EQUAL(false, BgSaveParentWebSocketHandler::isNewBgSaveWindowDialog(
+                                "{ \"id\": \"5\", \"action\": \"created\", \"type\": "
+                                "\"child\", \"parentId\": \"4\"}"));
+    LOK_ASSERT_EQUAL(false, BgSaveParentWebSocketHandler::isNewBgSaveWindowDialog(
+                                "{ \"id\": \"4\", \"action\": \"close\"}"));
+    LOK_ASSERT_EQUAL(false,
+                     BgSaveParentWebSocketHandler::isNewBgSaveWindowDialog("not json"));
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(BgSaveWhiteBoxTests);

@@ -117,6 +117,10 @@ public:
     // Decide if it is not an interactive prompt that the user must answer.
     static bool isBenignBgSaveJSDialog(const std::string& jsdialogPayload);
 
+    // Whether the payload of a window message tells of a dialog that has just opened. Such a
+    // dialog is drawn as a bitmap rather than built as a JSDialog.
+    static bool isNewBgSaveWindowDialog(const std::string& windowPayload);
+
     // The .uno:Save result JSON for a background save that ended without an answer from Core.
     // It has the shape of Core's own answer, with the reason as the result text.
     static std::string buildFailedSaveResult(const std::string& reason);
@@ -131,6 +135,10 @@ protected:
 
     // something weird happened, cleanup & report save failure
     void terminateSave(const std::string &reason);
+
+    // A dialog opened in the forked process, which has no client to answer it. An export moves
+    // to this process, and a save fails.
+    void handleDialogInChild(const std::string& reason);
 
     // End a forked export and run it in this process, where its dialog can be answered.
     void terminateExportForForeground(const std::string& reason);

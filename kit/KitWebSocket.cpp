@@ -292,7 +292,7 @@ void BgSaveParentWebSocketHandler::terminateSave(const std::string &reason)
 
     // Hard terminate the bgsave child
     sendTextMessage("exit");
-    shutdown(true, "unexpected jsdialog");
+    shutdown(true, "unexpected dialog");
 
     reportFailure(reason);
 }
@@ -390,6 +390,40 @@ bool BgSaveParentWebSocketHandler::isBenignBgSaveJSDialog(const std::string& jsd
     return jsontype != "unknown";
 }
 
+bool BgSaveParentWebSocketHandler::isNewBgSaveWindowDialog(const std::string& windowPayload)
+{
+    Poco::JSON::Object::Ptr object;
+    if (!JsonUtil::parseJSON(windowPayload, object))
+        return false;
+
+    std::string action;
+    std::string type;
+    return JsonUtil::findJSONValue(object, "action", action) && action == "created" &&
+           JsonUtil::findJSONValue(object, "type", type) && type == "dialog";
+}
+
+void BgSaveParentWebSocketHandler::handleDialogInChild(const std::string& reason)
+{
+    // The work has ended once its result arrived, so a dialog that opens afterwards has nothing
+    // left to end.
+    if (_saveCompleted)
+    {
+        LOG_DBG("Forked work is already completed: " << reason);
+        return;
+    }
+
+    // The forked process has no client of its own to answer a question, so the work moves to
+    // where one is. A download is waiting on this export, so run it here rather than give up on
+    // it as a save does.
+    if (_purpose == BackgroundForkPurpose::Export)
+    {
+        terminateExportForForeground("Export needs an answer only the Kit can get: " + reason);
+        return;
+    }
+
+    terminateSave("Unexpected dialog: " + reason);
+}
+
 void BgSaveParentWebSocketHandler::handleMessage(const std::vector<char>& data)
 {
     const StringVector tokens = StringVector::tokenize(data.data(), data.size());
@@ -401,10 +435,24 @@ void BgSaveParentWebSocketHandler::handleMessage(const std::vector<char>& data)
         tokens[1] != "traceevent:" &&
         tokens[1] != "forcedtraceevent:" &&
         tokens[1] != "exportresult:" &&
-        tokens[1] != "unocommandresult:")
+        tokens[1] != "unocommandresult:" &&
+        tokens[1] != "window:")
     {
         LOG_TRC("Ignore un-wanted message from bg child: " <<
                 COOLProtocol::getAbbreviatedMessage(data));
+        return;
+    }
+
+    // A dialog drawn as a bitmap opens with a window message and waits for an answer, as a
+    // JSDialog does. The other window messages repaint the forked process's copies of windows,
+    // which nobody sees.
+    if (tokens[1] == "window:")
+    {
+        if (isNewBgSaveWindowDialog(tokens.cat(' ', 2)))
+            handleDialogInChild(COOLProtocol::getAbbreviatedMessage(data));
+        else
+            LOG_TRC("Ignore window message from bg child: "
+                    << COOLProtocol::getAbbreviatedMessage(data));
         return;
     }
 
@@ -431,18 +479,7 @@ void BgSaveParentWebSocketHandler::handleMessage(const std::vector<char>& data)
             return;
         }
 
-        // The forked process has no client of its own to answer a question, so the work
-        // moves to where one is. A download is waiting on this export, so run it here
-        // rather than give up on it as a save does.
-        if (_purpose == BackgroundForkPurpose::Export)
-        {
-            terminateExportForForeground("Export needs an answer only the Kit can get: " +
-                                         COOLProtocol::getAbbreviatedMessage(data));
-            return;
-        }
-
-        terminateSave("Unexpected jsdialog message: " +
-                      COOLProtocol::getAbbreviatedMessage(data));
+        handleDialogInChild(COOLProtocol::getAbbreviatedMessage(data));
         return;
     }
 

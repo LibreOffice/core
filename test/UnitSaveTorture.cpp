@@ -642,18 +642,22 @@ public:
 // save without writing a new version. The server must fall back to an
 // ordinary foreground save, and upload that, rather than uploading whatever
 // the aborted background save left on disk. This reproduces the case where a
-// background save was torn down by an unexpected jsdialog and the server
+// background save was torn down by an unexpected dialog and the server
 // uploaded a version it had not just saved causing conflict error.
+// The stamp picks the dialog the child sends: a JSDialog, or a dialog drawn as a bitmap, which
+// opens with a window message. Either one fails the save.
 class UnitBgSaveDialogAbort : public UnitSaveTortureBase
 {
     STATE_ENUM(Phase, Load, WaitLoadStatus, WaitModifiedStatus, WaitBgSaveFail,
                WaitForegroundSave)
     _phase;
+    const std::string _dialogStamp;
 
 public:
-    UnitBgSaveDialogAbort()
-        : UnitSaveTortureBase("UnitBgSaveDialogAbort")
+    UnitBgSaveDialogAbort(const std::string& name, const std::string& dialogStamp)
+        : UnitSaveTortureBase(name)
         , _phase(Phase::Load)
+        , _dialogStamp(dialogStamp)
     {
     }
 
@@ -689,7 +693,7 @@ public:
 
         // Make the bgsave child flush an opening dialog: an interactive prompt
         // that aborts the background save.
-        createStamp("flushdialogopen");
+        createStamp(_dialogStamp);
 
         forceAutosave();
         TST_LOG("Sending save request");
@@ -707,11 +711,15 @@ public:
             case Phase::WaitBgSaveFail:
                 // The aborted background save reports failure to the client.
                 LOK_ASSERT_MESSAGE("The interrupted background save must report failure", !success);
+
+                // The parent ends the save as soon as it reads the dialog, and gives that reason.
+                LOK_ASSERT_MESSAGE("The background save must end on the dialog",
+                                   result.find("Unexpected dialog") != std::string::npos);
                 TRANSITION_STATE(_phase, Phase::WaitForegroundSave);
 
                 // The server must retry on its own, without the client asking,
                 // so stop injecting the dialog for that foreground retry.
-                removeStamp("flushdialogopen");
+                removeStamp(_dialogStamp);
                 break;
             case Phase::WaitForegroundSave:
                 // The server fell back to a foreground save without a new
@@ -1016,6 +1024,12 @@ public:
             return "client-0000 jsdialog: { \"id\": 13, \"jsontype\": \"dialog\", "
                    "\"action\": \"show\" }";
 
+        // A dialog drawn as a bitmap is an interactive prompt as well, and opens with a window
+        // message.
+        if (stampExists("flushwindowdialog"))
+            return "client-0000 window: { \"id\": \"4\", \"action\": \"created\", "
+                   "\"type\": \"dialog\" }";
+
         if (!stampExists("flushdialogclose"))
             return std::string();
 
@@ -1028,7 +1042,7 @@ public:
     {
         // A real dialog holds the save until the parent drops the child, so the child leaves
         // without writing the document.
-        if (stampExists("flushdialogopen"))
+        if (stampExists("flushdialogopen") || stampExists("flushwindowdialog"))
         {
             std::cerr << "Exit bgsave process held by a dialog\n\n";
             _exit(0);
@@ -1057,7 +1071,9 @@ UnitBase** unit_create_wsd_multi(void)
 {
     return new UnitBase* []
     {
-        new UnitBgSaveCrash(), new UnitBgSaveDialogClose(), new UnitBgSaveDialogAbort(),
+        new UnitBgSaveCrash(), new UnitBgSaveDialogClose(),
+            new UnitBgSaveDialogAbort("UnitBgSaveDialogAbort", "flushdialogopen"),
+            new UnitBgSaveDialogAbort("UnitBgSaveWindowDialogAbort", "flushwindowdialog"),
             new UnitBgSaveUnmodified(), new UnitBgSaveHangupWithPing(),
             new UnitTileCombineRace(), new UnitModified(),
             new UnitSaveTortureOne("empty.ods", true, false, "simple_load-modify-bgsave"),
