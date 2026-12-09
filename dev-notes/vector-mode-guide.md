@@ -580,6 +580,10 @@ A group is selected as one object. To work on what it holds you enter it.
 - A rounded band goes round each group the selection stands in, one per level, and round each
   selected group. It shows how deep you are. The band always stands upright, also round a
   turned or slanted group.
+- Several selected objects get a band of their own round all of them, lighter than a group's
+  band, as they are not a group. It stands further out than the bands of selected groups, and
+  the eight handles and the turn handle sit on it. A drag of one of them still works from the
+  objects' own box, so the objects' edges snap, and the band follows the mouse.
 - Inside a group, Tab, Ctrl + Home and Ctrl + End travel the objects of that group.
 - Moving, scaling and turning a group changes all the objects it holds.
 - While you stand in a group, everything else on the slide is drawn pale, mixed half way to

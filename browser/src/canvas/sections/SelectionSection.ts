@@ -976,7 +976,11 @@ abstract class SelectionSection extends CanvasSectionObject {
 			)
 			.filter((handle): handle is SelectionHandle => handle !== undefined)
 			.map((handle: SelectionHandle) => {
-				const point = new cool.SimplePoint(handle.point.x, handle.point.y);
+				// the frame of several objects runs through its handles, off their box
+				const point =
+					handle.awayBy !== undefined ?
+						HandleLook.drawnAt(handle)
+					:	new cool.SimplePoint(handle.point.x, handle.point.y);
 				return new cool.Point(point.vX, point.vY);
 			});
 	}
@@ -1445,6 +1449,9 @@ abstract class SelectionSection extends CanvasSectionObject {
 		with a turn and grows with a scale.
 	*/
 	private drawTheFrame(): void {
+		// several objects are framed by their band instead, while it is shown
+		if (this.drawsTheBandOfTheSelection()) return;
+
 		// The line follows the eight. A selection they do not frame - a connector, which is
 		// offered its own points alone - is marked by those points and nothing else. A part of a
 		// chart held in place has no eight and is framed by its box.
@@ -1575,8 +1582,9 @@ abstract class SelectionSection extends CanvasSectionObject {
 		selected objects are groups is seen at one look. A diagram is one of them, which is why a
 		band stays round a diagram when one of the shapes it holds is selected on its own.
 
-		A selection of several objects takes none round itself: it is put together for the moment
-		and taken apart again, while a group stays.
+		A selection of several objects is none of them: it is put together for the moment and taken
+		apart again, while a group stays, so its band is a lighter one, round the line its eight
+		stand on.
 	*/
 	private surroundObjects(): number[] {
 		if (!Interaction.context().showsGroupBands()) return [];
@@ -1807,16 +1815,49 @@ abstract class SelectionSection extends CanvasSectionObject {
 		const around = places.map(
 			(place: cool.SimplePoint) => new cool.Point(place.vX, place.vY),
 		);
-		const thickness = HandleLook.widthOfASurround();
-		const inner = SelectionSection.grownOutwards(
-			around,
-			HandleLook.distanceBeforeASurround(),
+		this.drawABand(
+			kind,
+			SelectionSection.grownOutwards(
+				around,
+				HandleLook.distanceBeforeASurround(),
+			),
+			SelectionSection.grownOutwards(around, HandleLook.reachOfASurround()),
 		);
-		const outer = SelectionSection.grownOutwards(
-			around,
-			HandleLook.reachOfASurround(),
-		);
+	}
 
+	/// whether several objects are selected and framed by the band round them, which is not
+	/// drawn while a drag runs, as the bands of groups are not
+	private drawsTheBandOfTheSelection(): boolean {
+		return (
+			this.selectedObjects().length > 1 &&
+			!this.isDragged() &&
+			Interaction.context().showsGroupBands() &&
+			this.framingCorners().length === 4
+		);
+	}
+
+	/// Draws the band round several selected objects, centered on the line the eight that frame
+	/// them sit on.
+	private drawTheBandOfTheSelection(): void {
+		if (!this.drawsTheBandOfTheSelection()) return;
+
+		const line = this.framingCorners();
+		const half = HandleLook.widthOfASurround() * 0.5;
+		this.drawABand(
+			'selection',
+			SelectionSection.grownOutwards(line, -half),
+			SelectionSection.grownOutwards(line, half),
+		);
+	}
+
+	/// Draws a band of that kind between those two outlines, in view pixels, each going round
+	/// from the upper left corner.
+	private drawABand(
+		kind: SurroundKind,
+		inner: cool.Point[],
+		outer: cool.Point[],
+	): void {
+		const thickness = HandleLook.widthOfASurround();
 		const color = HandleLook.colorOfTheSurround[kind];
 		const lighter = HandleLook.blended(color, HandleLook.surroundBlend);
 		const darker = HandleLook.blended(color, -HandleLook.surroundBlend);
@@ -1850,7 +1891,8 @@ abstract class SelectionSection extends CanvasSectionObject {
 	}
 
 	/*
-		Draws a band for every group the selection sits in, the outermost first. While a drag
+		Draws the band round several selected objects, then a band for every group the selection
+		sits in or holds, the outermost first. While a drag
 		runs there is none, as there are no buttons beside it then: the band stands where the
 		objects stand once the drag is over.
 	*/
@@ -1858,11 +1900,12 @@ abstract class SelectionSection extends CanvasSectionObject {
 		if (this.isDragged()) return;
 
 		const holding = this.surroundObjects();
-		if (!holding.length) return;
 
 		this.context.save();
 		this.context.setTransform(1, 0, 0, 1, 0, 0);
 
+		// the band round several objects lies outside the bands of the groups among them
+		this.drawTheBandOfTheSelection();
 		for (const objectId of holding) this.drawOneSurround(objectId);
 
 		this.context.restore();

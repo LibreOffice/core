@@ -1374,9 +1374,12 @@ class TurningHandle extends HandleGroup {
 		const turnedBy = TurningHandle.turnOf(shown, out);
 		const up = new cool.Point(Math.sin(turnedBy), -Math.cos(turnedBy));
 
+		// above the frame of several objects, which stands off from their box
+		const from =
+			above.awayBy !== undefined ? HandleLook.drawnAt(above) : above.point;
 		const point = new cool.Point(
-			above.point.x + up.x * step.x,
-			above.point.y + up.y * step.y,
+			from.x + up.x * step.x,
+			from.y + up.y * step.y,
 		);
 
 		return this.handlesAt(point, turnedBy);

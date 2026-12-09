@@ -617,6 +617,11 @@ class ObjectHandles implements HandleSource {
 			!ObjectHandles.canBeResized(this.objectIds) &&
 			!Move3DInteraction.movesIn3D(this.objectIds);
 
+		// several objects are framed by a frame standing off from their box, the eight sit on its
+		// lines; a drag still goes from the box, so the objects' edges are what snaps
+		const awayBy =
+			this.objectIds.length > 1 ? HandleLook.distanceOfTheFrame() : undefined;
+
 		// the way each one faces is worked out from all eight, then the wanted ones are kept
 		return ObjectHandles.facedAwayFromTheirPlaces(
 			corners.map((corner: cool.Point, index: number) => ({
@@ -626,6 +631,7 @@ class ObjectHandles implements HandleSource {
 				point: corner.round(),
 				deactivated: dead,
 				awayFromItsPlace: new cool.Point(0, 0),
+				awayBy: awayBy,
 			})),
 		).filter((_handle: SelectionHandle, index: number) => wanted(index + 1));
 	}

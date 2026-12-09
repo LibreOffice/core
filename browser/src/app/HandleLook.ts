@@ -21,9 +21,10 @@ type HandleKind =
 
 /*
 	The kinds of band that can be drawn round a selection. A selection takes one where it is a
-	single thing holding others, so that what is selected can be told apart from one object.
+	single thing holding others, so that what is selected can be told apart from one object, and
+	several selected objects take one round all of them, which the eight that frame them sit on.
 */
-type SurroundKind = 'group' | 'diagram';
+type SurroundKind = 'group' | 'diagram' | 'selection';
 
 /*
 	How the handles of a selection look: how large each kind is, what shape it has and what color
@@ -114,6 +115,8 @@ class HandleLook {
 	} = {
 		group: '#CFE0F4',
 		diagram: '#F0F0F0',
+		// lighter than a group's, as several selected objects are not a group (yet)
+		selection: '#E6EFF9',
 	};
 
 	/// How far the lighter and the darker of that color stand from it, as a share of the whole
@@ -150,6 +153,20 @@ class HandleLook {
 		still puts the edge the handle names where the mouse is.
 	*/
 	public static shareTheEightMoveOut: number = 0.5;
+
+	/*
+		how far the frame round several selected objects stands off from their box, as a share of
+		the size of a handle; the eight of each object reach out three quarters of a handle, the
+		eight of the frame sit on its lines and reach in half of one, so a quarter stays between
+	*/
+	public static shareOfTheSizeBeforeTheFrame: number = 1.5;
+
+	/// how far the frame round several selected objects stands off from their box, in core pixels
+	public static distanceOfTheFrame(): number {
+		return (
+			HandleLook.widthOf('framing') * HandleLook.shareOfTheSizeBeforeTheFrame
+		);
+	}
 
 	/// Whether the eight are drawn turned with the selection, so that a square handle stands at
 	/// the object's own angle rather than upright. Only the turn: a sheared object still gets
