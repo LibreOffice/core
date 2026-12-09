@@ -4356,7 +4356,8 @@ abstract class SelectionSection extends CanvasSectionObject {
 				among them - without walking there from the first.
 			*/
 			if (
-				this.pressedHandle?.kind === SelectionSection.turningKind &&
+				(this.pressedHandle?.kind === SelectionSection.turningKind ||
+					this.pressedHandle?.kind === EachObjectHandles.turningKind) &&
 				this.shearingIsOffered()
 			) {
 				// On the handle above the selection a click switches between turning and

@@ -188,6 +188,28 @@ abstract class SelectionInteraction {
 		return this.transformation();
 	}
 
+	/// Those handles through a change of each object: the handles of each object go with their
+	/// own object, those of the selection as a whole stay.
+	protected static handlesOfEachObject(
+		known: SelectionHandle[],
+		change: ObjectChange | null,
+	): SelectionHandle[] {
+		if (!change) return known;
+
+		return ObjectHandles.facedAwayFromTheirOwnPlaces(
+			known.map((handle: SelectionHandle) => {
+				const matrix =
+					handle.of !== undefined ? change.of(handle.of) : undefined;
+				return matrix ?
+						{
+							...handle,
+							point: matrix.apply(handle.point.x, handle.point.y).round(),
+						}
+					:	handle;
+			}),
+		);
+	}
+
 	/// The change the objects are drawn through while it runs: the ghost transformation for all
 	/// of them, unless each object is changed in its own way.
 	public ghostChange(): ObjectChange | null {

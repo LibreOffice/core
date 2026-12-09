@@ -275,19 +275,21 @@ class TurningInteraction extends SelectionInteraction {
 		// the handles of each object go with their own object, those of the frame stay
 		if (this.middles) {
 			const change = this.ghostChange();
-			return known.map((handle: SelectionHandle) => {
-				const matrix =
-					handle.of !== undefined ? change?.of(handle.of) : undefined;
-				if (!matrix) return handle;
-				return {
-					...handle,
-					point: matrix.apply(handle.point.x, handle.point.y).round(),
-					turnedBy:
-						handle.turnedBy !== undefined ?
-							handle.turnedBy + this.turned
-						:	undefined,
-				};
-			});
+			return ObjectHandles.facedAwayFromTheirOwnPlaces(
+				known.map((handle: SelectionHandle) => {
+					const matrix =
+						handle.of !== undefined ? change?.of(handle.of) : undefined;
+					if (!matrix) return handle;
+					return {
+						...handle,
+						point: matrix.apply(handle.point.x, handle.point.y).round(),
+						turnedBy:
+							handle.turnedBy !== undefined ?
+								handle.turnedBy + this.turned
+							:	undefined,
+					};
+				}),
+			);
 		}
 
 		const matrix = cool.Matrix2D.IDENTITY.rotateAround(

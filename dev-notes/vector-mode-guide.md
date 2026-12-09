@@ -589,10 +589,19 @@ A group is selected as one object. To work on what it holds you enter it.
 - Each of several selected objects also shows its own eight handles and its own turn handle,
   as the office does now, and its own dashed frame, which helps to see how an object that is no
   rectangle stands. The handles of an object in front lie over those of one behind it, so a
-  press takes the front one. While one of them is dragged, the band's handles are hidden. A drag of the turn handle of one object turns every object by
-  the same angle, each about its own middle; an object that cannot be turned stays as it is.
-  Its own eight do nothing yet. The option vectorMultiSelection picks which handles are shown:
-  the frame's, each object's, or both (see the options).
+  press takes the front one. While one of them is dragged, the band's handles are hidden.
+  A drag of one object's handle is done to every object in its own axes, by what it does to
+  that object; an object that cannot have it done stays as it is:
+  - The turn handle turns every object by the same angle, each about its own middle.
+  - One of the eight makes every object larger or smaller by the same length on the same
+    sides, each keeping its opposite side where it is. With Shift the width changes by the same
+    length for all, and each object keeps its own ratio. Alt does not scale about the middle,
+    as it does not for a single object either.
+  - A click on the turn handle of an object switches to shearing, as on the band's, where every
+    object may be sheared. A drag then gives every object the same change of slant, each about
+    its own middle and along its own upper side.
+  The option vectorMultiSelection picks which handles are shown: the frame's, each object's, or
+  both (see the options).
 - Inside a group, Tab, Ctrl + Home and Ctrl + End travel the objects of that group.
 - Moving, scaling and turning a group changes all the objects it holds.
 - While you stand in a group, everything else on the slide is drawn pale, mixed half way to

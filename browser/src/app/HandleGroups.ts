@@ -3962,16 +3962,21 @@ class EachObjectHandles extends HandleGroup {
 		at: cool.SimplePoint,
 		grown: number,
 	): string {
-		return handle.kind === EachObjectHandles.turningKind ?
-				HandleLook.lay(context, 'turning', at, grown)
-			:	HandleLook.lay(context, 'framing', at, grown, handle.turnedBy);
+		if (handle.kind !== EachObjectHandles.turningKind)
+			return HandleLook.lay(context, 'framing', at, grown, handle.turnedBy);
+		// in the shearing mode of the selection the handle above an object shears it
+		return this.selection.handleMode() === 'shear' ?
+				HandleLook.layShearing(context, at, grown, handle.turnedBy)
+			:	HandleLook.lay(context, 'turning', at, grown);
 	}
 
-	/// the middle of each of the objects that may be turned, by object id
-	private middlesOfTheTurnable(): Map<number, cool.SimplePoint> {
+	/// the middle of each selected object that may have it done to it, by object id
+	private middlesOf(
+		mayBe: (objectId: number) => boolean,
+	): Map<number, cool.SimplePoint> {
 		const middles = new Map<number, cool.SimplePoint>();
 		for (const objectId of this.selection.selectedObjects()) {
-			if (!ObjectHandles.canBeTurned([objectId])) continue;
+			if (!mayBe(objectId)) continue;
 			const middle = SelectionSection.middleOf(
 				ObjectHandles.framingOf([objectId]) ?? [],
 			);
@@ -3994,13 +3999,45 @@ class EachObjectHandles extends HandleGroup {
 		handle: SelectionHandle,
 		at: cool.SimplePoint,
 	): SelectionInteraction | null {
-		if (
-			handle.kind !== EachObjectHandles.turningKind ||
-			handle.of === undefined
-		)
-			return null;
+		if (handle.of === undefined) return null;
 
-		const middles = this.middlesOfTheTurnable();
+		// the eight of one object scale each object by the same lengths; 3D objects inside an
+		// entered scene are left to the frame, which scales them in 3D
+		if (ObjectHandles.placeOfKind(handle.kind)) {
+			if (
+				!ObjectHandles.canBeResized([handle.of]) ||
+				Move3DInteraction.movesIn3D([handle.of])
+			)
+				return null;
+			return new EachScalingInteraction(
+				this.selection,
+				handle,
+				this.selection.shapeNow() ?? {},
+				handle.of,
+			);
+		}
+
+		if (handle.kind !== EachObjectHandles.turningKind) return null;
+
+		if (this.selection.handleMode() === 'shear') {
+			const middles = this.middlesOf((objectId: number) =>
+				ObjectHandles.canBeSheared([objectId]),
+			);
+			const middle = middles.get(handle.of);
+			if (!middle) return null;
+			return new EachShearingInteraction(
+				this.selection,
+				middle,
+				at,
+				handle.turnedBy ?? 0,
+				handle.of,
+				middles,
+			);
+		}
+
+		const middles = this.middlesOf((objectId: number) =>
+			ObjectHandles.canBeTurned([objectId]),
+		);
 		const middle = middles.get(handle.of);
 		if (!middle) return null;
 

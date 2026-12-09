@@ -81,22 +81,26 @@ describe(['tagdesktop'], 'The handles of each of several selected shapes', funct
 
 	// Drags from that place on the page to that other one, in twips, in steps. While the button
 	// is still held, whileHeld is checked, where it is given.
-	function dragFromTo(win, from, to, whileHeld) {
+	// With shift set, Shift is held all the way.
+	function dragFromTo(win, from, to, whileHeld, shift) {
+		var keys = shift ? { shiftKey: true } : {};
 		cy.then(function() {
 			var start = onCanvas(win, from.x, from.y);
 			var drawing = cy.cGet('#document-canvas').trigger('mousedown', start.x, start.y,
-				{ button: 0, buttons: 1 });
+				Object.assign({ button: 0, buttons: 1 }, keys));
 			for (var step = 1; step <= 10; ++step) {
 				var place = onCanvas(win, from.x + step / 10 * (to.x - from.x),
 					from.y + step / 10 * (to.y - from.y));
-				drawing = drawing.trigger('mousemove', place.x, place.y, { button: 0, buttons: 1 });
+				drawing = drawing.trigger('mousemove', place.x, place.y,
+					Object.assign({ button: 0, buttons: 1 }, keys));
 			}
 		});
 		if (whileHeld)
 			cy.wrap(null).should(whileHeld);
 		cy.then(function() {
 			var end = onCanvas(win, to.x, to.y);
-			cy.cGet('#document-canvas').trigger('mouseup', end.x, end.y, { button: 0, buttons: 0 });
+			cy.cGet('#document-canvas').trigger('mouseup', end.x, end.y,
+				Object.assign({ button: 0, buttons: 0 }, keys));
 		});
 		cy.then(function() {
 			return helper.processToIdle(win);
@@ -197,6 +201,150 @@ describe(['tagdesktop'], 'The handles of each of several selected shapes', funct
 				expect(Math.sin(turned), 'with the clock').to.be.closeTo(1, 0.02);
 				expect(now.x, 'the middle stays across').to.be.closeTo(before[index].x, 20);
 				expect(now.y, 'the middle stays down').to.be.closeTo(before[index].y, 20);
+			});
+		});
+	});
+
+	// The width, the height and the upper left corner of an upright object, in twips.
+	function boxOf(object) {
+		var t = object.transform;
+		return { width: t[0], height: t[3], left: t[4], top: t[5] };
+	}
+
+	it('Pulling a side of one shape makes each wider by the same length.', function() {
+		var win = this.win;
+		var before;
+		selectBoth(win);
+
+		cy.wrap(null).should(function() {
+			var shapes = theShapes(win);
+			expect(handleAt(win, 'each.' + shapes[1].id + '.5.0.0'), 'the handle')
+				.to.not.equal(undefined);
+		});
+
+		// the right side of the small shape goes 1000 twips to the right
+		cy.then(function() {
+			var shapes = theShapes(win);
+			before = shapes.map(boxOf);
+			var from = handleAt(win, 'each.' + shapes[1].id + '.5.0.0');
+			dragFromTo(win, from, { x: from.x + 1000, y: from.y }, function() {
+				expect(handleAt(win, '5.0.0'), 'the frame scales').to.equal(undefined);
+			});
+		});
+
+		cy.wrap(null).should(function() {
+			var shapes = theShapes(win);
+			shapes.forEach(function(shape, index) {
+				expect(geometry(win).awaitsAnAnswer(shape.id), 'a change waiting').to.equal(false);
+				var now = boxOf(shape);
+				expect(now.width - before[index].width, 'wider').to.be.closeTo(1000, 20);
+				expect(now.height, 'as high').to.be.closeTo(before[index].height, 20);
+				expect(now.left, 'the left side stays').to.be.closeTo(before[index].left, 20);
+			});
+		});
+	});
+
+	it('With Shift, each keeps its own ratio and grows by the same width.', function() {
+		var win = this.win;
+		var before;
+		selectBoth(win);
+
+		cy.wrap(null).should(function() {
+			var shapes = theShapes(win);
+			expect(handleAt(win, 'each.' + shapes[1].id + '.8.0.0'), 'the handle')
+				.to.not.equal(undefined);
+		});
+
+		// the lower right corner of the small shape goes 900 twips to the right
+		cy.then(function() {
+			var shapes = theShapes(win);
+			before = shapes.map(boxOf);
+			var from = handleAt(win, 'each.' + shapes[1].id + '.8.0.0');
+			dragFromTo(win, from, { x: from.x + 900, y: from.y }, null, true);
+		});
+
+		cy.wrap(null).should(function() {
+			var shapes = theShapes(win);
+			shapes.forEach(function(shape, index) {
+				expect(geometry(win).awaitsAnAnswer(shape.id), 'a change waiting').to.equal(false);
+				var now = boxOf(shape);
+				var was = before[index];
+				expect(now.width - was.width, 'wider').to.be.closeTo(900, 20);
+				expect(now.height / now.width, 'its own ratio')
+					.to.be.closeTo(was.height / was.width, 0.01);
+				expect(now.left, 'the left side stays').to.be.closeTo(was.left, 20);
+				expect(now.top, 'the upper side stays').to.be.closeTo(was.top, 20);
+			});
+		});
+	});
+
+	// The slant of an object: how far the axis down from its upper side leans from straight
+	// down, in radians.
+	function slantOf(object) {
+		var t = object.transform;
+		return Math.atan2(-t[2], t[3]);
+	}
+
+	it('A click on the handle above one shape shears, and each takes the same slant.', function() {
+		var win = this.win;
+		var before;
+		selectBoth(win);
+
+		cy.wrap(null).should(function() {
+			var shapes = theShapes(win);
+			expect(handleAt(win, 'each.' + shapes[1].id + '.turning'), 'the handle')
+				.to.not.equal(undefined);
+		});
+
+		// a click on the handle above the small shape switches to shearing
+		cy.then(function() {
+			var shapes = theShapes(win);
+			var at = handleAt(win, 'each.' + shapes[1].id + '.turning');
+			var place = onCanvas(win, at.x, at.y);
+			cy.cGet('#document-canvas')
+				.trigger('mousedown', place.x, place.y, { button: 0, buttons: 1 })
+				.trigger('mouseup', place.x, place.y, { button: 0, buttons: 0 });
+		});
+
+		cy.wrap(null).should(function() {
+			var section = win.app.sectionContainer.sections.find(function(one) {
+				return one.name.indexOf('selected-object') === 0;
+			});
+			expect(section.handleMode(), 'the mode').to.equal('shear');
+		});
+
+		// the handle goes a little round the middle of the small shape, with the clock
+		cy.then(function() {
+			var shapes = theShapes(win);
+			before = shapes.map(function(shape) {
+				return { stand: standOf(shape), slant: slantOf(shape) };
+			});
+			var middle = before[1].stand;
+			var from = handleAt(win, 'each.' + shapes[1].id + '.turning');
+			var angle = 20 * Math.PI / 180;
+			var dx = from.x - middle.x;
+			var dy = from.y - middle.y;
+			var to = {
+				x: middle.x + dx * Math.cos(angle) - dy * Math.sin(angle),
+				y: middle.y + dx * Math.sin(angle) + dy * Math.cos(angle),
+			};
+			dragFromTo(win, from, to);
+		});
+
+		cy.wrap(null).should(function() {
+			var shapes = theShapes(win);
+			var slants = shapes.map(slantOf);
+			expect(Math.abs(slants[1] - before[1].slant), 'slanted')
+				.to.be.closeTo(20 * Math.PI / 180, 0.02);
+			shapes.forEach(function(shape, index) {
+				expect(geometry(win).awaitsAnAnswer(shape.id), 'a change waiting').to.equal(false);
+				expect(slants[index] - before[index].slant, 'the same slant')
+					.to.be.closeTo(slants[1] - before[1].slant, 0.01);
+				var now = standOf(shape);
+				expect(now.angle, 'the upper side stays').to.be.closeTo(before[index].stand.angle,
+					0.01);
+				expect(now.x, 'the middle stays across').to.be.closeTo(before[index].stand.x, 20);
+				expect(now.y, 'the middle stays down').to.be.closeTo(before[index].stand.y, 20);
 			});
 		});
 	});

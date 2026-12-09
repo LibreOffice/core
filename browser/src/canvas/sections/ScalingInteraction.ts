@@ -26,7 +26,7 @@ class ScalingInteraction extends SelectionInteraction {
 	private reached: any = null;
 
 	/// Whether the drag keeps the shape of the object, which a held Shift asks for.
-	private keepsRatio: boolean = false;
+	protected keepsRatio: boolean = false;
 
 	/// Where the drag has taken the handle, in twips, null until the mouse has moved.
 	protected at: cool.SimplePoint | null = null;
@@ -49,7 +49,7 @@ class ScalingInteraction extends SelectionInteraction {
 		outline and all, while a handle sits on the edge the outline is drawn round, so the edge
 		this far out from the handle is what snaps.
 	*/
-	private edgeToHandle: number[];
+	protected edgeToHandle: number[];
 
 	constructor(
 		selection: SelectionSection,
@@ -160,8 +160,13 @@ class ScalingInteraction extends SelectionInteraction {
 		);
 	}
 
+	/// The objects the drag works out its scale for: all that are selected.
+	protected objectsItScales(): number[] {
+		return this.selection.selectedObjects();
+	}
+
 	public move(to: cool.SimplePoint, event: MouseEvent): void {
-		if (!ObjectHandles.canBeResized(this.selection.selectedObjects())) return;
+		if (!ObjectHandles.canBeResized(this.objectsItScales())) return;
 		if (!this.shapeAtStart) return;
 
 		/*
@@ -170,9 +175,7 @@ class ScalingInteraction extends SelectionInteraction {
 			say. Any other goes by the keys. A key step has no Shift for this, so it keeps the
 			ratio only where it must.
 		*/
-		const always = ObjectHandles.keepsTheRatioAlways(
-			this.selection.selectedObjects(),
-		);
+		const always = ObjectHandles.keepsTheRatioAlways(this.objectsItScales());
 		this.keepsRatio = always || (!this.exact && this.ratioKept(event));
 
 		// The drag leads the handle, so it goes to where the handle stands for this mouse point
@@ -197,7 +200,7 @@ class ScalingInteraction extends SelectionInteraction {
 		this.clones = CloneInteraction.followTheMapping(
 			this.clones,
 			this.selection.selectedObjects(),
-			this.transformation(),
+			this.ghostChange(),
 			'scale',
 			() => this.selection.redraw(),
 		);
@@ -260,11 +263,11 @@ class ScalingInteraction extends SelectionInteraction {
 		// the copies go first, so the change handed over goes to the objects
 		this.clones?.end();
 
-		const matrix = this.transformation();
-		if (matrix)
+		const change = this.ghostChange();
+		if (change)
 			this.sentWith = SelectionSection.sendTransform(
 				this.selection.selectedObjects(),
-				matrix,
+				change,
 				'scale',
 			);
 	}
@@ -289,7 +292,7 @@ class ScalingInteraction extends SelectionInteraction {
 		one object is selected, and the box that frames them where several are. A box that frames
 		several objects stands upright, so its mapping only says where it is and how large it is.
 	*/
-	private onTheSquare(): cool.Matrix2D | null {
+	protected onTheSquare(): cool.Matrix2D | null {
 		const square = this.selection.squareNow();
 		if (square) return square;
 
@@ -327,6 +330,24 @@ class ScalingInteraction extends SelectionInteraction {
 	private onTheSquareTransformation(
 		transform: cool.Matrix2D,
 	): cool.Matrix2D | null {
+		const step = this.stepOnTheSquare(transform);
+		return step ?
+				ScalingInteraction.scaledOnTheSquare(
+					transform,
+					step.across,
+					step.down,
+					step.stays,
+				)
+			:	null;
+	}
+
+	/*
+		How much larger the drag makes the object of that mapping along each of its own two axes,
+		and the place on its square that stays where it is. Nothing before the mouse has moved.
+	*/
+	protected stepOnTheSquare(
+		transform: cool.Matrix2D,
+	): { across: number; down: number; stays: cool.Point } | null {
 		const mine = ObjectHandles.placeOfKind(this.handle.kind);
 		if (!mine || !this.at) return null;
 
@@ -382,6 +403,20 @@ class ScalingInteraction extends SelectionInteraction {
 			across = Math.sign(across) * both;
 			down = Math.sign(down) * both;
 		}
+
+		return { across: across, down: down, stays: stays };
+	}
+
+	/// The change of the page that scales the object of that mapping by that much along each of
+	/// its own axes, about that place on its square.
+	public static scaledOnTheSquare(
+		transform: cool.Matrix2D,
+		across: number,
+		down: number,
+		stays: cool.Point,
+	): cool.Matrix2D | null {
+		const back = transform.invert();
+		if (!back) return null;
 
 		// Back onto the square, scaled there about the place that stays, and onto the page again.
 		const onTheSquare = cool.Matrix2D.IDENTITY.translate(-stays.x, -stays.y)
@@ -452,5 +487,101 @@ class ScalingInteraction extends SelectionInteraction {
 		return ObjectHandles.facedAwayFromTheirPlaces(
 			this.keptAsTheyAre(known, mapped),
 		);
+	}
+}
+
+/*
+	Scaling each of several selected objects by the eight of one of them. The drag is worked out on
+	the object whose handle was taken, as for that object alone, and every other object is given
+	the same change of length along its own axes, on the same sides, its opposite side staying
+	where it is. Where the ratio is kept, the length along the side that leads is the same for all
+	and each object keeps its own ratio. An object that cannot be resized stays as it is.
+*/
+class EachScalingInteraction extends ScalingInteraction {
+	/// the object whose handle was taken
+	private grabbed: number;
+
+	constructor(
+		selection: SelectionSection,
+		handle: SelectionHandle,
+		shapeAtStart: any,
+		grabbed: number,
+	) {
+		super(selection, handle, shapeAtStart);
+		this.grabbed = grabbed;
+		// the edge of the selection says nothing about the edge of this one object
+		this.edgeToHandle = [0, 0];
+	}
+
+	protected objectsItScales(): number[] {
+		return [this.grabbed];
+	}
+
+	protected onTheSquare(): cool.Matrix2D | null {
+		return RenderGeometrySection.transformOf(this.grabbed);
+	}
+
+	/// No one change of the page says a scale of each object along its own axes.
+	public transformation(): cool.Matrix2D | null {
+		return null;
+	}
+
+	public ghostChange(): ObjectChange | null {
+		const square = this.onTheSquare();
+		const step = square ? this.stepOnTheSquare(square) : null;
+		const mine = ObjectHandles.placeOfKind(this.handle.kind);
+		if (!square || !step || !mine) return null;
+
+		// the lengths the grabbed object gains along its own two axes, in twips
+		const wider = (step.across - 1) * square.lengthOfXAxis();
+		const higher = (step.down - 1) * square.lengthOfYAxis();
+		// a side handle across leads with the width, one up or down with the height
+		const leadsAcross = mine.x !== 0.5;
+
+		const changes = new Map<number, cool.Matrix2D>();
+		for (const objectId of this.selection.selectedObjects()) {
+			if (!ObjectHandles.canBeResized([objectId])) continue;
+			const mapping = RenderGeometrySection.transformOf(objectId);
+			if (!mapping) continue;
+
+			let across = step.across;
+			let down = step.down;
+			if (objectId !== this.grabbed) {
+				const width = mapping.lengthOfXAxis();
+				const height = mapping.lengthOfYAxis();
+				if (!width || !height) continue;
+
+				if (this.keepsRatio || ObjectHandles.keepsTheRatioAlways([objectId])) {
+					across = leadsAcross ? 1 + wider / width : 1 + higher / height;
+					down = across;
+				} else {
+					across = mine.x === 0.5 ? 1 : 1 + wider / width;
+					down = mine.y === 0.5 ? 1 : 1 + higher / height;
+				}
+
+				// a hair rather than nothing, so that what the object is given can be undone
+				across = EachScalingInteraction.atLeastAHair(across, width);
+				down = EachScalingInteraction.atLeastAHair(down, height);
+			}
+
+			const change = ScalingInteraction.scaledOnTheSquare(
+				mapping,
+				across,
+				down,
+				step.stays,
+			);
+			if (change) changes.set(objectId, change);
+		}
+		return changes.size ? ObjectChange.ownFor(changes) : null;
+	}
+
+	/// the scale, or a hair of the length that keeps the way it faces where it comes near nought
+	private static atLeastAHair(scale: number, length: number): number {
+		const hair = 10 / length;
+		return Math.abs(scale) < hair ? Math.sign(scale || 1) * hair : scale;
+	}
+
+	public handles(known: SelectionHandle[]): SelectionHandle[] {
+		return SelectionInteraction.handlesOfEachObject(known, this.ghostChange());
 	}
 }

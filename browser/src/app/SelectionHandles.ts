@@ -422,6 +422,27 @@ class ObjectHandles implements HandleSource {
 		});
 	}
 
+	/// The same for the handles of several objects in one list: the eight of each object face
+	/// away along that object's own axes, and those of the selection as a whole along its own.
+	public static facedAwayFromTheirOwnPlaces(
+		handles: SelectionHandle[],
+	): SelectionHandle[] {
+		const byOwner = new Map<number | undefined, SelectionHandle[]>();
+		for (const handle of handles)
+			byOwner.set(handle.of, [...(byOwner.get(handle.of) ?? []), handle]);
+
+		const faced = new Map<SelectionHandle, SelectionHandle>();
+		for (const own of byOwner.values()) {
+			const turned = ObjectHandles.facedAwayFromTheirPlaces(own);
+			own.forEach((handle: SelectionHandle, at: number) =>
+				faced.set(handle, turned[at]),
+			);
+		}
+		return handles.map(
+			(handle: SelectionHandle) => faced.get(handle) ?? handle,
+		);
+	}
+
 	/// Whether the object of that id is a connector.
 	public static isAConnector(objectId: number): boolean {
 		return (

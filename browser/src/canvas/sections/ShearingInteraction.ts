@@ -32,7 +32,7 @@ class ShearingInteraction extends SelectionInteraction {
 
 	/// The slant the selection gets, as the canvas counts angles: the one there was and how far
 	/// the mouse has gone round the middle since the press, snapped.
-	private slantTo: number = 0;
+	protected slantTo: number = 0;
 
 	/// How far the press was from the middle, in twips, which is the circle the handle runs on.
 	private radius: number;
@@ -45,7 +45,7 @@ class ShearingInteraction extends SelectionInteraction {
 	private down: cool.Point | null = null;
 
 	/// The slant there was, as the canvas counts angles, read from that axis.
-	private startSlant: number = 0;
+	protected startSlant: number = 0;
 
 	/// The way straight up from the middle, at a right angle to the upper side, as the canvas
 	/// counts angles: where the handle of the selection without a slant stands.
@@ -58,11 +58,14 @@ class ShearingInteraction extends SelectionInteraction {
 	*/
 	private frame: cool.Matrix2D;
 
+	/// With own given, the slant is read from that mapping, the one of a single object among
+	/// several, rather than from the selection.
 	constructor(
 		selection: SelectionSection,
 		middle: cool.SimplePoint,
 		at: cool.SimplePoint,
 		turnedBy: number,
+		own?: cool.Matrix2D,
 	) {
 		super(selection);
 
@@ -85,9 +88,10 @@ class ShearingInteraction extends SelectionInteraction {
 		const single =
 			objects.length === 1 && drawing.length === 1 && drawing[0] === objects[0];
 		const mapping =
-			single ?
+			own ??
+			(single ?
 				RenderGeometrySection.transformOf(objects[0])
-			:	(selection.mappingTheyShare() ?? selection.squareNow());
+			:	(selection.mappingTheyShare() ?? selection.squareNow()));
 
 		let turn = turnedBy;
 		if (mapping) {
@@ -290,11 +294,16 @@ class ShearingInteraction extends SelectionInteraction {
 		this.clones = CloneInteraction.followTheMapping(
 			this.clones,
 			this.selection.selectedObjects(),
-			this.transformation(),
+			this.ghostChange(),
 			'shear',
 			() => this.selection.redraw(),
 		);
 		this.selection.redraw();
+	}
+
+	/// Sets the slant to the one there was, changed by that much, as the canvas counts angles.
+	public slantBy(by: number): void {
+		this.slantTo = SelectionInteraction.normalAngle(this.startSlant + by);
 	}
 
 	/// The slant the selection gets.
@@ -324,11 +333,11 @@ class ShearingInteraction extends SelectionInteraction {
 		// the copies go first, so the change handed over goes to the objects
 		this.clones?.end();
 
-		const matrix = this.transformation();
-		if (matrix)
+		const change = this.ghostChange();
+		if (change)
 			this.sentWith = SelectionSection.sendTransform(
 				this.selection.selectedObjects(),
-				matrix,
+				change,
 				'shear',
 			);
 	}
@@ -380,5 +389,75 @@ class ShearingInteraction extends SelectionInteraction {
 				point: matrix.apply(handle.point.x, handle.point.y).round(),
 			})),
 		);
+	}
+}
+
+/*
+	Shearing each of several selected objects by the handle above one of them. The slant is worked
+	out on the object whose handle was taken, as for that object alone, and every other object
+	changes its own slant by as much, about its own middle and along its own upper side. An object
+	that cannot be sheared stays as it is.
+*/
+class EachShearingInteraction extends ShearingInteraction {
+	/// the slant of every other object that may be sheared, read from its own mapping, by id
+	private others: Map<number, ShearingInteraction>;
+
+	/// the object whose handle was taken
+	private grabbed: number;
+
+	constructor(
+		selection: SelectionSection,
+		middle: cool.SimplePoint,
+		at: cool.SimplePoint,
+		turnedBy: number,
+		grabbed: number,
+		middles: Map<number, cool.SimplePoint>,
+	) {
+		super(
+			selection,
+			middle,
+			at,
+			turnedBy,
+			RenderGeometrySection.transformOf(grabbed) ?? undefined,
+		);
+		this.grabbed = grabbed;
+		this.others = new Map();
+		for (const [objectId, itsMiddle] of middles) {
+			const mapping = RenderGeometrySection.transformOf(objectId);
+			if (objectId === grabbed || !mapping) continue;
+			this.others.set(
+				objectId,
+				new ShearingInteraction(
+					selection,
+					itsMiddle,
+					itsMiddle,
+					Math.atan2(mapping.b, mapping.a),
+					mapping,
+				),
+			);
+		}
+	}
+
+	/// No one change of the page says a slant of each object along its own upper side.
+	public transformation(): cool.Matrix2D | null {
+		return null;
+	}
+
+	public ghostChange(): ObjectChange | null {
+		const own = super.transformation();
+		if (!own) return null;
+
+		const changes = new Map<number, cool.Matrix2D>([[this.grabbed, own]]);
+		const by = this.slantTo - this.startSlant;
+		for (const [objectId, other] of this.others) {
+			other.slantBy(by);
+			const change = other.transformation();
+			if (change) changes.set(objectId, change);
+		}
+		return ObjectChange.ownFor(changes);
+	}
+
+	public handles(known: SelectionHandle[]): SelectionHandle[] {
+		return SelectionInteraction.handlesOfEachObject(known, this.ghostChange());
 	}
 }
