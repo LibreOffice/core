@@ -39,6 +39,14 @@
     <kudo>ModernToolkit</kudo>
     <kudo>UserDocs</kudo>
   </kudos>
+  <requires>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <display_length compare="ge">768</display_length>
+  </requires>
+  <supports>
+    <control>touch</control>
+  </supports>
   <content_rating type="oars-1.1"/>
   <releases>
     <release version="26.04.6.4-1" date="2026-12-08">
