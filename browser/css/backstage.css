@@ -204,7 +204,6 @@ body:not([data-doctype]) .backstage-view {
 	flex-direction: column;
 	flex: 1;
 	gap: var(--spacing-s);
-	min-height: 0;
 	margin-bottom: 30px;
 }
 
