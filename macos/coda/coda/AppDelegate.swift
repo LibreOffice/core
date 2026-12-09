@@ -339,6 +339,27 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// Holds App Kit’s continuation block while we close documents.
     private var pendingQuitReply: ((Bool) -> Void)?
 
+    /// The quit in progress ends the user's session: a logout, a restart or a shutdown.
+    private var quitEndsSession = false
+
+    /// The app quits with documents open, so the engine still holds their views.
+    private var quitsWithDocumentsOpen = false
+
+    /**
+     * Whether the quit Apple event that is being handled ends the user's session. The login
+     * window gives the reason for the quit only for a logout, a restart or a shutdown. A quit
+     * from the menu or the Dock has no reason.
+     */
+    private static func currentQuitEndsSession() -> Bool {
+        guard let reason = NSAppleEventManager.shared().currentAppleEvent?
+                .attributeDescriptor(forKeyword: AEKeyword(kAEQuitReason))?.enumCodeValue else {
+            return false
+        }
+        let sessionEndReasons = [kAELogOut, kAEReallyLogOut, kAEShowRestartDialog, kAERestart,
+                                 kAEShowShutdownDialog, kAEShutDown].map { OSType($0) }
+        return sessionEndReasons.contains(reason)
+    }
+
     /**
      * Intercept ⌘Q / Dock-Quit / system shutdown.
      * See https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/AppArchitecture/Tasks/GracefulAppTermination.html
@@ -351,9 +372,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // save the continuation so we can reply later
         pendingQuitReply = { sender.reply(toApplicationShouldTerminate: $0) }
 
+        // The reason is readable only while the quit Apple event is being handled.
+        quitEndsSession = AppDelegate.currentQuitEndsSession()
+        if quitEndsSession {
+            NSLog("CollaboraOffice: The quit ends the session")
+        }
+
         let accountWindows = CloudAccountWindow.openAccountWindows
         if accountWindows.isEmpty {
-            closeAllDocuments()
+            finishDocumentsForQuit()
         } else {
             // As with the close button, each editor page saves first. The quit goes on in
             // lastAccountWindowClosed, or stops in accountWindowKeptOpen.
@@ -368,12 +395,54 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func lastAccountWindowClosed() {
         if pendingQuitReply != nil {
-            closeAllDocuments()
+            finishDocumentsForQuit()
         }
     }
 
     func accountWindowKeptOpen() {
         finishQuit(.terminateCancel)
+    }
+
+    private func finishDocumentsForQuit() {
+        if quitEndsSession {
+            saveAllDocumentsKeepingThemOpen()
+        } else {
+            closeAllDocuments()
+        }
+    }
+
+    /**
+     * Saves every document that has changes, without asking, and quits with every document still
+     * open. macOS opens the windows that are open when the app quits again at the next login, if
+     * the user asked for that. A document that has no file yet is saved to the autosave location
+     * of AppKit, from where it opens again still without a file. If a save fails, the documents
+     * close as for any other quit, which lets the user decide.
+     */
+    private func saveAllDocumentsKeepingThemOpen() {
+        let editedDocuments = NSDocumentController.shared.documents.filter { $0.isDocumentEdited }
+        var savesToWaitFor = editedDocuments.count
+        var saveFailed = false
+
+        for doc in editedDocuments {
+            doc.autosave(withImplicitCancellability: false) { error in
+                if let error {
+                    NSLog("CollaboraOffice: Saving \(doc.displayName ?? "") failed: \(error.localizedDescription)")
+                    saveFailed = true
+                }
+                savesToWaitFor -= 1
+                if savesToWaitFor == 0 {
+                    if saveFailed {
+                        self.closeAllDocuments()
+                    } else {
+                        self.finishQuit(.terminateNow)
+                    }
+                }
+            }
+        }
+
+        if editedDocuments.isEmpty {
+            finishQuit(.terminateNow)
+        }
     }
 
     private func closeAllDocuments() {
@@ -424,10 +493,20 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         guard let replyBlock = pendingQuitReply else { return }
         pendingQuitReply = nil
 
-        if reply == .terminateNow {
+        let openDocuments = NSDocumentController.shared.documents.compactMap { $0 as? Document }
+        if reply == .terminateNow && openDocuments.isEmpty {
             // All docs closed: safe place for global tear-down
             COWrapper.stopServer()
             NSLog("CollaboraOffice: Core shut down, quitting.")
+        }
+        else if reply == .terminateNow {
+            // The documents are saved and stay open, so that their windows are the ones that open
+            // again. The engine ends with the process, without a shutdown of its own.
+            for doc in openDocuments {
+                doc.removeTemporaryDirectory()
+            }
+            quitsWithDocumentsOpen = true
+            NSLog("CollaboraOffice: Quitting with \(openDocuments.count) documents open.")
         }
         else {
             NSLog("CollaboraOffice: Quit cancelled.")
@@ -437,7 +516,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ aNotification: Notification) {
-        // Insert code here to tear down your application
+        // With documents open, the process ends here, without running the destructors of the
+        // static objects of the engine. They would tear down the views of the documents, in an
+        // order that the engine does not support.
+        if quitsWithDocumentsOpen {
+            _exit(0)
+        }
     }
 
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool {

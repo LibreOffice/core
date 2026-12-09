@@ -456,6 +456,12 @@ class Document: NSDocument {
                 self.fileType = ps.typeName
             }
 
+            // An autosave of a document that has no file yet goes to the autosave location, and
+            // the document reopens from there when its window is restored.
+            if ps.operation == .autosaveElsewhereOperation {
+                self.autosavedContentsFileURL = ps.url
+            }
+
             // fileModificationDate is NSDocument's record of the file's date on disk; a save
             // that leaves it older than the file makes the next save report the file as
             // changed by another application. The low-level write above does not maintain it
@@ -654,6 +660,11 @@ class Document: NSDocument {
 
         COWrapper.bye(self)
         super.close()
+        removeTemporaryDirectory()
+    }
+
+    /// Removes the directory of the working files of the document.
+    func removeTemporaryDirectory() {
         if let tempDir = self.tempDirectoryURL {
             try? FileManager.default.removeItem(at: tempDir)
         }
