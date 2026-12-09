@@ -235,8 +235,9 @@
 #include <sfx2/objsh.hxx>
 #include <sfx2/docfilt.hxx>
 #include <sfx2/docfile.hxx>
-#include <sfx2/ipclient.hxx>
+#include <sfx2/frame.hxx>
 #include <sfx2/sfxsids.hrc>
+#include <sfx2/ipclient.hxx>
 #include <svl/stritem.hxx>
 #include <vcl/filter/PDFiumLibrary.hxx>
 #include <vcl/pdf/HybridPDF.hxx>
@@ -2628,6 +2629,20 @@ static bool isViewOnlyPDF(COKitDocumentImpl* pDocument)
     return false;
 }
 
+/// The encryption data the document was opened with, when it is saved again with the filter it
+/// was opened with. Empty otherwise.
+static uno::Any getEncryptionDataForFilter(const SfxObjectShell* pObjectShell,
+                                           std::u16string_view rFilterName)
+{
+    const SfxMedium* pMedium = pObjectShell ? pObjectShell->GetMedium() : nullptr;
+    if (!pMedium || !pMedium->GetFilter() || pMedium->GetFilter()->GetFilterName() != rFilterName)
+        return uno::Any();
+
+    const SfxUnoAnyItem* pEncryptionData
+        = pMedium->GetItemSet().GetItem<SfxUnoAnyItem>(SID_ENCRYPTIONDATA, false);
+    return pEncryptionData ? pEncryptionData->GetValue() : uno::Any();
+}
+
 /// True when the document is a master document, a text document that links its chapters.
 static bool isMasterDocument(COKitDocument* pThis)
 {
@@ -2856,6 +2871,10 @@ static bool doc_saveAs(COKitDocument* pThis, const char* sUrl, const char* pForm
         }
         if (!filePassword.isEmpty())
             aSaveMediaDescriptor[u"Password"_ustr] <<= filePassword;
+        else if (uno::Any aEncryptionData
+                 = getEncryptionDataForFilter(getSfxObjectShell(pThis), aFilterName);
+                 aEncryptionData.hasValue())
+            aSaveMediaDescriptor[u"EncryptionData"_ustr] = aEncryptionData;
         if (!filePasswordToModify.isEmpty())
             aSaveMediaDescriptor[u"PasswordToModify"_ustr] <<= filePasswordToModify;
 
