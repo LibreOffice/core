@@ -380,8 +380,8 @@ LIBJPEG_TURBO_TARBALL := libjpeg-turbo-3.2.1.tar.gz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
-LANGTAGREG_SHA256SUM := 2929c15c3cc10df3329d4e870e6715d5236d02096fe6d54d18aef79ad99a8793
-LANGTAGREG_TARBALL := language-subtag-registry-2026-11-18.tar.bz2
+LANGTAGREG_SHA256SUM := 4811ab0400770e6e845c974f73da496bb7bc7682b6dfa26935fa94008d93b2ac
+LANGTAGREG_TARBALL := language-subtag-registry-2026-11-30.tar.bz2
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
