@@ -276,6 +276,12 @@ abstract class SelectionInteraction {
 		return null;
 	}
 
+	/// The same for an interaction that may change several scenes at once, one for each scene.
+	public changesIn3D(): Changed3D[] {
+		const one = this.changedIn3D();
+		return one ? [one] : [];
+	}
+
 	/// Whether it takes a key of its own while it runs, which then does what it does there and
 	/// goes no further. No key for most of them.
 	public takesTheKey(_event: KeyboardEvent): boolean {

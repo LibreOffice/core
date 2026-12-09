@@ -166,14 +166,15 @@ class Turn3DInteraction extends SelectionInteraction {
 		);
 	}
 
-	/// A turn of that selection about that point on the page, in twips, or nothing where the
-	/// selection turns in 3D no more.
-	private static prepare(
+	/// A turn of those objects, or of the selection where none are given, about that point on
+	/// the page, in twips, or nothing where they turn in 3D no more.
+	public static prepare(
 		selection: SelectionSection,
 		at: cool.SimplePoint,
+		objectIds: number[] = selection.selectedObjects(),
 	): Turn3DInteraction | null {
 		const data = RenderGeometrySection.currentPart();
-		const what = Turn3DInteraction.turnsIn(selection.selectedObjects());
+		const what = Turn3DInteraction.turnsIn(objectIds);
 		const box = what && Turn3DInteraction.boxOf(what.objectIds);
 		const view = what && data?.objects.get(what.sceneId)?.scene3D;
 		if (!data || !what || !box || !view) return null;
@@ -250,13 +251,26 @@ class Turn3DInteraction extends SelectionInteraction {
 	}
 
 	public move(to: cool.SimplePoint, event?: MouseEvent): void {
+		if (this.turnTo(this.anglesAt(to, event)))
+			this.selection.containerObject?.requestReDraw();
+	}
+
+	/// The two angles in degrees a drag from where it began to that point reaches, snapped to
+	/// the step a key asks for.
+	public anglesAt(to: cool.SimplePoint, event?: MouseEvent): number[] {
 		const step = EditSteps.turnSnap(event);
 		const snapped = (degrees: number): number =>
 			step ? Math.round(degrees / step) * step : degrees;
-		this.angles = [
+		return [
 			snapped((90 * (to.x - this.start.x)) / this.width),
 			snapped((90 * (to.y - this.start.y)) / this.height),
 		];
+	}
+
+	/// Turns the objects to those two angles in degrees, counted from where the drag began.
+	/// Answers whether that turned them on.
+	public turnTo(angles: number[]): boolean {
+		this.angles = angles;
 
 		/*
 			As the office turns: each move turns what is turned already by what it adds, about
@@ -267,11 +281,14 @@ class Turn3DInteraction extends SelectionInteraction {
 			this.angles[0] - this.applied[0],
 			this.angles[1] - this.applied[1],
 		];
-		if (added[0] === 0 && added[1] === 0 && this.ghost) return;
+		if (added[0] === 0 && added[1] === 0 && this.ghost) return false;
 		this.applied = this.angles;
 		this.turnBy(added);
-		this.selection.containerObject?.requestReDraw();
+		return true;
 	}
+
+	/// Whether the engine's copies are left to the one who runs this turn, with others.
+	public copiesElsewhere: boolean = false;
 
 	/// Turns the objects on by those angles in degrees, about the axes of the pair in use, and
 	/// works out the lines that show them so.
@@ -308,13 +325,14 @@ class Turn3DInteraction extends SelectionInteraction {
 			this.turned,
 			this.objectIds,
 		);
-		this.clones = Turn3DInteraction.followIn3D(
-			this.clones,
-			this.data,
-			this.sceneId,
-			this.turned,
-			() => this.selection.redraw(),
-		);
+		if (!this.copiesElsewhere)
+			this.clones = Turn3DInteraction.followIn3D(
+				this.clones,
+				this.data,
+				this.sceneId,
+				this.turned,
+				() => this.selection.redraw(),
+			);
 	}
 
 	public finish(to: cool.SimplePoint, event?: MouseEvent): void {
@@ -340,12 +358,12 @@ class Turn3DInteraction extends SelectionInteraction {
 		Kept no longer than keptFor in any case.
 	*/
 	private static sent: {
-		sceneId: number;
 		lines: cool.ObjectPathPolygon[];
-		// whether the lines stand for the scene: not where the engine's copies did in the drag
+		// whether the lines stand for the scenes: not where the engine's copies did in the drag
 		showsLines: boolean;
-		change: Changed3D;
-		pictureWas: number;
+		// one for each scene, with the picture it had
+		changes: Changed3D[];
+		picturesWere: number[];
 		since: number;
 	} | null = null;
 	private static readonly keptFor = 5000;
@@ -391,32 +409,18 @@ class Turn3DInteraction extends SelectionInteraction {
 		)
 			return;
 
-		// a key step shows its lines only where the client does not draw 3D, as the picture of
-		// a held key lags behind
-		if (
-			lines?.length &&
-			(!Turn3DInteraction.byAKey || !cool.Scene3DPainter.isOn())
-		) {
-			if (Turn3DInteraction.byAKey) Turn3DInteraction.followTheKeyUp();
-			Turn3DInteraction.sent = {
-				sceneId: sceneId,
-				lines: lines,
-				showsLines: showsLines,
-				change: {
+		Turn3DInteraction.keepTheLines(
+			[
+				{
 					data: data,
 					sceneId: sceneId,
 					objectIds: Array.from(transforms.keys()),
 					transforms: transforms,
 				},
-				pictureWas: Turn3DInteraction.pictureOf(sceneId),
-				since: performance.now(),
-			};
-			// the lines go once the time is up, also where nothing else draws again
-			setTimeout(
-				() => app.sectionContainer?.requestReDraw(),
-				Turn3DInteraction.keptFor + 50,
-			);
-		}
+			],
+			lines,
+			showsLines,
+		);
 		Turn3DInteraction.keyLeft = {
 			objectIds: Array.from(transforms.keys()).join(','),
 			partId: data.partId,
@@ -431,8 +435,58 @@ class Turn3DInteraction extends SelectionInteraction {
 		if (Turn3DInteraction.byAKey) RenderManager.changedHere();
 	}
 
+	/// Tells the engine the new 3D transforms of the objects of several scenes, one step to
+	/// undo for all of them, and keeps the lines that show them until the new pictures are there.
+	public static sendSeveral(
+		changes: Changed3D[],
+		lines: cool.ObjectPathPolygon[] | null,
+		showsLines: boolean,
+	): void {
+		const all = new Map<number, cool.Matrix3D>();
+		for (const change of changes)
+			for (const [objectId, transform] of change.transforms)
+				all.set(objectId, transform);
+		const message = Turn3DInteraction.changeMessage(all);
+		if (!message) return;
+
+		Turn3DInteraction.keepTheLines(changes, lines, showsLines);
+		Turn3DInteraction.keyLeft = null;
+		ChangeOutbox.sendAChange(message);
+	}
+
+	/// Keeps the lines of a turn that went to the engine until the scenes show their new
+	/// pictures. A key step keeps them only where the client does not draw 3D, as the picture
+	/// of a held key lags behind.
+	private static keepTheLines(
+		changes: Changed3D[],
+		lines: cool.ObjectPathPolygon[] | null,
+		showsLines: boolean,
+	): void {
+		if (
+			!lines?.length ||
+			(Turn3DInteraction.byAKey && cool.Scene3DPainter.isOn())
+		)
+			return;
+
+		if (Turn3DInteraction.byAKey) Turn3DInteraction.followTheKeyUp();
+		Turn3DInteraction.sent = {
+			lines: lines,
+			showsLines: showsLines,
+			changes: changes,
+			picturesWere: changes.map((change: Changed3D) =>
+				Turn3DInteraction.pictureOf(change.sceneId),
+			),
+			since: performance.now(),
+		};
+		// the lines go once the time is up, also where nothing else draws again
+		setTimeout(
+			() => app.sectionContainer?.requestReDraw(),
+			Turn3DInteraction.keptFor + 50,
+		);
+	}
+
 	/// The message that gives the objects those 3D transforms, or null for none.
-	private static changeMessage(
+	public static changeMessage(
 		transforms: Map<number, cool.Matrix3D>,
 	): string | null {
 		const named: string[] = [];
@@ -475,7 +529,7 @@ class Turn3DInteraction extends SelectionInteraction {
 	}
 
 	/// The scene that holds that one and lies in no other scene itself.
-	private static outermostScene(
+	public static outermostScene(
 		data: cool.VectorPrimitivesData,
 		sceneId: number,
 	): number {
@@ -613,9 +667,10 @@ class Turn3DInteraction extends SelectionInteraction {
 		return sent?.showsLines ? sent.lines : null;
 	}
 
-	/// The 3D change of the last turn sent, while the scene does not show its new picture yet.
-	public static changeWhileAnswered(): Changed3D | null {
-		return Turn3DInteraction.stillSent()?.change ?? null;
+	/// The 3D changes of the last turn sent, one for each scene, while the scenes do not show
+	/// their new pictures yet.
+	public static changesWhileAnswered(): Changed3D[] {
+		return Turn3DInteraction.stillSent()?.changes ?? [];
 	}
 
 	/// whether a key that changed the scene is still held down
@@ -670,15 +725,18 @@ class Turn3DInteraction extends SelectionInteraction {
 		if (!sent) return null;
 		if (Turn3DInteraction.keyHeld) return sent;
 
-		const now = Turn3DInteraction.pictureOf(sent.sceneId);
 		// where the client draws 3D itself the engine makes no pictures, and the records that
 		// hold the new 3D transforms are what is drawn
-		const shown =
-			cool.Scene3DPainter.isOn() ?
-				Turn3DInteraction.recordsHold(sent.change)
-			:	now !== 0 &&
-				now !== sent.pictureWas &&
-				RenderManager.imageFor(now)?.complete === true;
+		const shown = sent.changes.every((change: Changed3D, at: number) => {
+			if (cool.Scene3DPainter.isOn())
+				return Turn3DInteraction.recordsHold(change);
+			const now = Turn3DInteraction.pictureOf(change.sceneId);
+			return (
+				now !== 0 &&
+				now !== sent.picturesWere[at] &&
+				RenderManager.imageFor(now)?.complete === true
+			);
+		});
 		if (shown || performance.now() - sent.since > Turn3DInteraction.keptFor) {
 			Turn3DInteraction.sent = null;
 			return null;
@@ -937,7 +995,17 @@ class Turn3DInteraction extends SelectionInteraction {
 		return this.ghost ? Turn3DInteraction.linesOf(this.ghost.lines) : null;
 	}
 
-	private static linesOf(lines: cool.Polygon2D[]): cool.ObjectPathPolygon[] {
+	/// The frame of the turned objects on the page, or nothing before they turned.
+	public frameOfTheGhost(): cool.Range2D | null {
+		return this.ghost?.frame ?? null;
+	}
+
+	/// The angles reached, in degrees.
+	public anglesReached(): number[] {
+		return this.angles;
+	}
+
+	public static linesOf(lines: cool.Polygon2D[]): cool.ObjectPathPolygon[] {
 		return lines.map((line: cool.Polygon2D) => ({
 			closed: line.closed,
 			points: line.points.map((point: cool.Point) => ({
@@ -956,6 +1024,183 @@ class Turn3DInteraction extends SelectionInteraction {
 					pair[at].toUpperCase() + ' ' + String(Math.round(degrees)) + '\u00B0',
 			)
 			.join('  ');
+	}
+}
+
+/*
+	A turn in 3D of several scenes at once, or of several 3D objects of an entered scene, by the
+	handle in the middle of one of them: the drag works out the angles from the size of that one,
+	as it would turn it alone, and each of them is turned by the same angles about its own middle,
+	about the pair of axes in use. At the end the engine is told all the new 3D transforms as one
+	change, which it undoes as one step.
+*/
+class EachTurn3DInteraction extends SelectionInteraction {
+	// one turn for each scene or 3D object, and the one whose handle was taken
+	private readonly turns: Turn3DInteraction[];
+	private readonly grabbed: Turn3DInteraction;
+
+	private constructor(
+		selection: SelectionSection,
+		turns: Turn3DInteraction[],
+		grabbed: Turn3DInteraction,
+	) {
+		super(selection);
+		this.turns = turns;
+		this.grabbed = grabbed;
+	}
+
+	/// The turn the handle of that object begins, with every other selected object that turns
+	/// in 3D, or nothing where that one does not.
+	public static begin(
+		selection: SelectionSection,
+		objectId: number,
+	): EachTurn3DInteraction | null {
+		const turns: Turn3DInteraction[] = [];
+		let grabbed: Turn3DInteraction | null = null;
+		for (const one of selection.selectedObjects()) {
+			const box =
+				Turn3DInteraction.turnsIn([one]) && Turn3DInteraction.boxOf([one]);
+			const turn =
+				box &&
+				Turn3DInteraction.prepare(
+					selection,
+					new cool.SimplePoint(
+						(box.minX + box.maxX) / 2,
+						(box.minY + box.maxY) / 2,
+					),
+					[one],
+				);
+			if (!turn) continue;
+
+			// the copies of all scenes run as one, here
+			turn.copiesElsewhere = true;
+			turns.push(turn);
+			if (one === objectId) grabbed = turn;
+		}
+		return grabbed ?
+				new EachTurn3DInteraction(selection, turns, grabbed)
+			:	null;
+	}
+
+	/// Turns all of them to those angles in degrees. Answers whether that turned them on.
+	private turnTo(angles: number[]): boolean {
+		let turned = false;
+		for (const turn of this.turns) turned = turn.turnTo(angles) || turned;
+		return turned;
+	}
+
+	public move(to: cool.SimplePoint, event?: MouseEvent): void {
+		if (!this.turnTo(this.grabbed.anglesAt(to, event))) return;
+		this.followWithTheCopies();
+		this.selection.containerObject?.requestReDraw();
+	}
+
+	/// Where the client does not draw 3D, the change runs on copies of the outermost scenes in
+	/// the engine, all of them in one drag on copies.
+	private followWithTheCopies(): void {
+		if (cool.Scene3DPainter.isOn() || !CloneInteraction.enabled()) return;
+		const changes = this.changesIn3D();
+		const message = Turn3DInteraction.changeMessage(
+			EachTurn3DInteraction.allOf(changes),
+		);
+		if (!message) return;
+		if (!this.clones) {
+			const outermost = new Set<number>(
+				changes.map((change: Changed3D) =>
+					Turn3DInteraction.outermostScene(change.data, change.sceneId),
+				),
+			);
+			this.clones = CloneInteraction.begin(Array.from(outermost), () =>
+				this.selection.redraw(),
+			);
+		}
+		this.clones.change(message);
+	}
+
+	/// The 3D transforms of all those changes in one map, by object id.
+	private static allOf(changes: Changed3D[]): Map<number, cool.Matrix3D> {
+		const all = new Map<number, cool.Matrix3D>();
+		for (const change of changes)
+			for (const [objectId, transform] of change.transforms)
+				all.set(objectId, transform);
+		return all;
+	}
+
+	public finish(to: cool.SimplePoint, event?: MouseEvent): void {
+		this.move(to, event);
+		// the copy goes first, so the change handed over goes to the objects
+		this.clones?.end();
+		const angles = this.grabbed.anglesReached();
+		if (angles[0] === 0 && angles[1] === 0) return;
+		Turn3DInteraction.sendSeveral(
+			this.changesIn3D(),
+			this.outline(),
+			this.goesWithoutCopies(),
+		);
+	}
+
+	/*
+		An arrow key on the handle of one of them turns all of them as a drag would, a step at a
+		time: Left and Right about the first axis of the pair in use, Up and Down about the
+		second, by one degree, or by the step Ctrl, Shift or Alt names.
+	*/
+	public static turnByKey(
+		selection: SelectionSection,
+		objectId: number,
+		towards: cool.Point,
+		event: KeyboardEvent,
+	): void {
+		const turn = EachTurn3DInteraction.begin(selection, objectId);
+		if (!turn) return;
+		const step = EditSteps.turnSnap(event) ?? EditSteps.keyTurnStep();
+		turn.turnTo([towards.x * step, towards.y * step]);
+		Turn3DInteraction.sendSeveral(turn.changesIn3D(), turn.outline(), true);
+	}
+
+	/// One change for each scene: 3D objects that lie in the same scene are told together.
+	public changesIn3D(): Changed3D[] {
+		const byScene = new Map<number, Changed3D>();
+		for (const turn of this.turns) {
+			const change = turn.changedIn3D();
+			if (!change) continue;
+			const had = byScene.get(change.sceneId);
+			if (!had) {
+				byScene.set(change.sceneId, {
+					data: change.data,
+					sceneId: change.sceneId,
+					objectIds: [...change.objectIds],
+					transforms: new Map(change.transforms),
+				});
+				continue;
+			}
+			had.objectIds.push(...change.objectIds);
+			for (const [one, transform] of change.transforms)
+				had.transforms.set(one, transform);
+		}
+		return Array.from(byScene.values());
+	}
+
+	public changedIn3D(): Changed3D | null {
+		return this.changesIn3D()[0] ?? null;
+	}
+
+	public outline(): cool.ObjectPathPolygon[] | null {
+		const lines = this.turns.flatMap(
+			(turn: Turn3DInteraction) => turn.outline() ?? [],
+		);
+		return lines.length ? lines : null;
+	}
+
+	public handles(known: SelectionHandle[]): SelectionHandle[] {
+		return this.grabbed.handles(known);
+	}
+
+	public takesTheKey(event: KeyboardEvent): boolean {
+		return this.grabbed.takesTheKey(event);
+	}
+
+	public reading(): string {
+		return this.grabbed.reading();
 	}
 }
 

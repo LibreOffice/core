@@ -3878,6 +3878,9 @@ class EachObjectHandles extends HandleGroup {
 	/// the kind of the handle that turns one object among several
 	public static readonly turningKind: string = 'EachTurning';
 
+	/// The kind of the handle in the middle of a scene that turns all scenes in 3D.
+	public static readonly turn3DKind: string = 'EachTurn3D';
+
 	/// which handles several selected objects show: the frame's, each object's, or both
 	public static setting(): 'frame' | 'each' | 'both' {
 		return VectorSettings.multiSelection();
@@ -3935,6 +3938,22 @@ class EachObjectHandles extends HandleGroup {
 					of: objectId,
 				}));
 
+				// a scene, or a 3D object in an entered one, turns in 3D by the handle in its middle
+				const box =
+					Turn3DInteraction.turnsIn([objectId]) &&
+					Turn3DInteraction.boxOf([objectId]);
+				if (box)
+					own.push({
+						name: 'each.' + String(objectId) + '.turn3d',
+						kind: EachObjectHandles.turn3DKind,
+						pointer: 'pointer',
+						point: new cool.Point(
+							(box.minX + box.maxX) / 2,
+							(box.minY + box.maxY) / 2,
+						),
+						of: objectId,
+					});
+
 				// a form control is not turned by the handle of the frame either
 				const above = TurningHandle.placeAbove(
 					framing.filter((handle: SelectionHandle) => !handle.placeOnly),
@@ -3967,6 +3986,8 @@ class EachObjectHandles extends HandleGroup {
 		at: cool.SimplePoint,
 		grown: number,
 	): string {
+		if (handle.kind === EachObjectHandles.turn3DKind)
+			return Turn3DHandle.drawShape(context, at, grown);
 		if (handle.kind !== EachObjectHandles.turningKind)
 			return HandleLook.lay(context, 'framing', at, grown, handle.turnedBy);
 		// in the shearing mode of the selection the handle above an object shears it
@@ -4027,6 +4048,16 @@ class EachObjectHandles extends HandleGroup {
 			// where the handle really landed, as the change of its own object has it
 			const own = change?.of(handle.of);
 			return own ? own.apply(handle.point.x, handle.point.y).round() : to;
+		}
+
+		if (handle.kind === EachObjectHandles.turn3DKind) {
+			EachTurn3DInteraction.turnByKey(
+				this.selection,
+				handle.of,
+				towards,
+				event,
+			);
+			return null;
 		}
 
 		if (handle.kind !== EachObjectHandles.turningKind) return null;
@@ -4099,12 +4130,22 @@ class EachObjectHandles extends HandleGroup {
 	/// Return and Space on the handle above an object switch between turning and shearing, as a
 	/// click on it does.
 	public pressByKey(handle: SelectionHandle, event: KeyboardEvent): boolean {
+		if (handle.kind === EachObjectHandles.turn3DKind)
+			return this.pressLikeAClick(handle, event);
 		if (handle.kind !== EachObjectHandles.turningKind) return false;
 		if (event.key !== 'Enter' && event.key !== ' ') return false;
 		if (!this.selection.shearingIsOffered()) return false;
 
 		this.selection.switchTheHandleMode();
 		return true;
+	}
+
+	/// A click on the handle in the middle of a scene goes on to the next pair of axes, which
+	/// all scenes share.
+	public letGoWhereItWasPressed(handle: SelectionHandle): void {
+		if (handle.kind !== EachObjectHandles.turn3DKind) return;
+		Turn3DInteraction.switchThePair();
+		app.sectionContainer?.requestReDraw();
 	}
 
 	/// the angle that object stands at, as the canvas counts angles, from the across axis of its
@@ -4138,6 +4179,9 @@ class EachObjectHandles extends HandleGroup {
 				handle.of,
 			);
 		}
+
+		if (handle.kind === EachObjectHandles.turn3DKind)
+			return EachTurn3DInteraction.begin(this.selection, handle.of);
 
 		if (handle.kind !== EachObjectHandles.turningKind) return null;
 
@@ -4183,7 +4227,13 @@ class Turn3DHandle extends HandleGroup {
 	public static readonly kind: string = 'turn3d';
 
 	public handles(): SelectionHandle[] {
-		const what = Turn3DInteraction.turnsIn(this.selection.selectedObjects());
+		// several objects inside a scene turn by their own handles, unless only the frame's are
+		// shown
+		const objectIds = this.selection.selectedObjects();
+		if (objectIds.length > 1 && EachObjectHandles.setting() !== 'frame')
+			return [];
+
+		const what = Turn3DInteraction.turnsIn(objectIds);
 		const box = what && Turn3DInteraction.boxOf(what.objectIds);
 		if (!box) return [];
 
@@ -4201,7 +4251,7 @@ class Turn3DHandle extends HandleGroup {
 	}
 
 	// as large as the handle in the middle of a crop
-	private static size(): number {
+	public static size(): number {
 		return TableHandles.borderSize();
 	}
 
@@ -4212,6 +4262,15 @@ class Turn3DHandle extends HandleGroup {
 	public shape(
 		context: CanvasRenderingContext2D,
 		_handle: SelectionHandle,
+		at: cool.SimplePoint,
+		grown: number,
+	): string {
+		return Turn3DHandle.drawShape(context, at, grown);
+	}
+
+	/// Draws the turn symbol with the pair of axes beside it; the handle itself is see-through.
+	public static drawShape(
+		context: CanvasRenderingContext2D,
 		at: cool.SimplePoint,
 		grown: number,
 	): string {

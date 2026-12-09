@@ -2008,7 +2008,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 		// elsewhere a change in 3D shows the scene until the engine's copies come, and its lines
 		// only where it goes without them
 		if (
-			this.interaction?.changedIn3D() &&
+			this.interaction?.changesIn3D().length &&
 			(this.interaction.showsCopies() || !this.interaction.goesWithoutCopies())
 		)
 			return;
@@ -3140,50 +3140,52 @@ abstract class SelectionSection extends CanvasSectionObject {
 	*/
 	/*
 		Draws the 3D objects a running interaction changes in 3D as they will look, see-through
-		as a drag shows what it carries, where the client draws 3D itself. Answers whether it
-		drew them.
+		as a drag shows what it carries, where the client draws 3D itself, scene by scene.
+		Answers whether it drew any.
 	*/
 	private drawTheChangeIn3D(): boolean {
 		// after a release the change shows until the engine's answer is drawn
-		const changed =
+		const changes =
 			this.interaction ?
-				this.interaction.changedIn3D()
-			:	Turn3DInteraction.changeWhileAnswered();
-		if (!changed || !cool.Scene3DPainter.isOn()) {
+				this.interaction.changesIn3D()
+			:	Turn3DInteraction.changesWhileAnswered();
+		if (!changes.length || !cool.Scene3DPainter.isOn()) {
 			this.followWhatIsDrawnIn3DHere([]);
 			return false;
 		}
 
-		const turnedData = cool.Scene3DPainter.withTheTransforms(
-			changed.data,
-			changed.sceneId,
-			changed.transforms,
-		);
-		if (!turnedData) {
-			this.followWhatIsDrawnIn3DHere([]);
-			return false;
-		}
-
-		// The whole scene is drawn here in place of the page's as it will stand, with the shadows
-		// its objects throw as they stand now below it, as the engine's copies show it.
-		const context = this.context;
-		const shadows = cool.Scene3D.shadowsOf(turnedData, changed.sceneId);
-		let drawn = false;
-		Util.ensureValue(app.activeDocument);
-		app.activeDocument.activeLayout.drawInTwips(context, () => {
-			if (shadows.length)
-				RenderManager.renderPrimitives(context, turnedData, shadows);
-			drawn = cool.Scene3DPainter.drawTurned(
-				context,
-				turnedData,
+		const drawnScenes: number[] = [];
+		for (const changed of changes) {
+			const turnedData = cool.Scene3DPainter.withTheTransforms(
+				changed.data,
 				changed.sceneId,
+				changed.transforms,
 			);
-		});
-		this.followWhatIsDrawnIn3DHere(drawn ? [changed.sceneId] : []);
-		return drawn;
+			if (!turnedData) continue;
+
+			// The whole scene is drawn here in place of the page's as it will stand, with the
+			// shadows its objects throw as they stand now below it, as the engine's copies show
+			// it.
+			const context = this.context;
+			const shadows = cool.Scene3D.shadowsOf(turnedData, changed.sceneId);
+			let drawn = false;
+			Util.ensureValue(app.activeDocument);
+			app.activeDocument.activeLayout.drawInTwips(context, () => {
+				if (shadows.length)
+					RenderManager.renderPrimitives(context, turnedData, shadows);
+				drawn = cool.Scene3DPainter.drawTurned(
+					context,
+					turnedData,
+					changed.sceneId,
+				);
+			});
+			if (drawn) drawnScenes.push(changed.sceneId);
+		}
+		this.followWhatIsDrawnIn3DHere(drawnScenes);
+		return drawnScenes.length > 0;
 	}
 
-	/// The scene that a change in 3D draws here as it leaves it, while the change runs and until
+	/// The scenes that a change in 3D draws here as it leaves it, while the change runs and until
 	/// the engine's answer is drawn.
 	private drawnIn3DHere: number[] = [];
 
