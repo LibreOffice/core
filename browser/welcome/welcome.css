@@ -1,164 +1,73 @@
+/* The look of the Latest Updates dialog: its colors, sizes and spacing. */
 :root {
-	--welcome-text: #222;
-	--welcome-anchor: #444;
-	--welcome-gradient: 186, 186, 186;
-	--welcome-highlight: #efefef;
-	--welcome-btn-border: #444;
+	--welcome-text: #333;
+	--welcome-text-light: #696969;
+	--welcome-link: #0b87e7;
+	--welcome-primary: #0369a3;
+	--welcome-primary-background: rgba(3, 105, 163, 0.06);
+	--welcome-step: #b6b6b6;
+	--welcome-button-background: #e8e8e8;
+	--welcome-button-border: #949494;
+	--welcome-hover: #f5f5f5;
 }
+
 [data-theme='dark'] {
 	--welcome-text: #e8e8e8;
-	--welcome-anchor: #121212;
-	--welcome-gradient: 69, 69, 69;
-	--welcome-highlight: black;
-	--welcome-btn-border: #e8e8e8;
+	--welcome-text-light: #fff;
+	--welcome-primary: #4aa9e0;
+	--welcome-primary-background: rgba(74, 169, 224, 0.12);
+	--welcome-step: #8e8e8e;
+	--welcome-button-background: #1e1e1e;
+	--welcome-button-border: #767676;
+	--welcome-hover: #363636;
 }
+
 * {
 	box-sizing: border-box;
-	scrollbar-color: transparent transparent;
-	scrollbar-width: 0;
-}
-
-/* Hiding scroll bar */
-*::-webkit-scrollbar {
-	width: 0;
-}
-
-*::-webkit-scrollbar-track {
-	background: transparent;
-}
-
-*::-webkit-scrollbar-thumb {
-	background: transparent;
-	border: none;
-}
-
-.slider,
-.slides > div {
-	width: 96%;
-}
-
-.slider {
-	text-align: center;
-	overflow: hidden;
-	height: auto;
-	margin: auto;
-}
-
-.slides {
-	display: flex;
-	overflow-x: auto;
-	scroll-snap-type: x mandatory;
-	scroll-behavior: smooth;
-}
-
-.slides::-webkit-scrollbar {
-	display: none;
-}
-
-.slides::-webkit-scrollbar-thumb {
-	background: black;
-	border-radius: 10px;
-}
-
-.slides::-webkit-scrollbar-track {
-	background: transparent;
-}
-
-.slides > div {
-	scroll-snap-align: start;
-	flex-shrink: 0;
-	margin-right: 50px;
-	border-radius: 10px;
-	transform-origin: center center;
-	transform: scale(1);
-	transition: transform 0.5s;
-	position: relative;
-}
-
-.slider > a {
-	display: inline-flex;
-	width: 14px;
-	height: 14px;
-	background: linear-gradient(to top, rgba(var(--welcome-gradient), 0.7), rgba(var(--welcome-gradient), 1));
-	text-decoration: none;
-	align-items: center;
-	justify-content: center;
-	border-radius: 50%;
-	margin: 0 0 0.5rem 0.5rem;
-	position: relative;
-	color: transparent;
-	user-select: none; /* Standard */
-}
-
-.slides h2 > a {
-	text-decoration: none;
-	color: var(--welcome-text);
-	background: var(--welcome-highlight);
-	padding: 0 4px;
-	border-radius: 8px;
-}
-
-.slides h2 > a:hover {
-	color: #000;
-	background: white;
-	box-shadow: 0 0 4px 1px #00000024;
-}
-
-.slider > a:active,
-.slider > a.active {
-	background: var(--welcome-anchor);
-}
-
-.slider > a:focus {
-	background: var(--welcome-anchor);
-}
-
-/* Don't need button navigation */
-@supports (scroll-snap-type) {
-	.slider > a {
-		display: none;
-	}
 }
 
 html,
 body {
 	height: 100%;
 	margin: 0;
-	scrollbar-color: auto;
-	scrollbar-width: thin;
-	/* Same font as used in dialogs */
-	font-family: 'Helvetica Neue', sans-serif;
-}
-
-.slides h1 {
-	font-size: 1.375rem;
-	font-weight: normal;
-	margin-bottom: 4px;
+	overflow: hidden;
+	font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 	color: var(--welcome-text);
 }
 
-.slides h2 {
-	font-size: 1rem;
-	font-weight: normal;
-	margin-top: 0;
-	color: var(--welcome-text);
+#user-welcome {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	height: 100%;
+	padding: 40px 24px 20px;
 }
 
-.slides p {
-	font-size: 0.875rem;
-	font-weight: normal;
-	color: var(--welcome-text);
+.slider,
+.slides {
+	display: flex;
+	flex: 1;
+	min-height: 0;
 }
 
-.slides a {
-	text-decoration: none;
-	color: #0b87e7;
+/* One slide shows at a time. In a low frame the picture gets lower, so the page does not scroll. */
+.slides > div {
+	display: none;
+	flex: 1;
+	flex-direction: column;
+	align-items: center;
+	min-height: 0;
+	text-align: center;
+}
+
+.slides > div.active {
+	display: flex;
 }
 
 .slides fig {
-	height: 232px;
-	display: block;
-	margin: 16px auto 12px auto;
+	flex: 0 1 230px;
+	width: 100%;
+	min-height: 0;
 }
 
 #slide-1 fig {
@@ -173,208 +82,143 @@ body {
 	background: url('slide2.png') no-repeat center / contain;
 }
 
+/* This picture has no blank edge of its own, so it leaves 12px free above the title. */
 #slide-3 fig {
-	background: url('slide3.png') no-repeat center / contain;
+	padding-bottom: 12px;
+	background: url('slide3.png') no-repeat center / contain content-box;
 }
 
-#view-supported-versions {
-	text-align: center;
-	display: block;
+.slides h1 {
+	margin: 12px 0 0;
+	font-size: 1.1875rem;
+	font-weight: normal;
+	line-height: 1.3;
+}
+
+.slides h2 {
+	margin: 8px 0 0;
+	font-size: 0.75rem;
+	font-weight: normal;
+	line-height: 1.5;
+	color: var(--welcome-text-light);
+}
+
+.slides p {
+	margin: 12px 0 0;
+	font-size: 0.875rem;
+	line-height: 1.5;
+}
+
+.slides a {
+	color: var(--welcome-link);
+}
+
+#user-welcome--footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+/* One bar for each slide, filled up to the slide that shows. */
+#user-welcome--steps {
+	display: flex;
+	gap: 4px;
+}
+
+#user-welcome--steps > a {
+	width: 32px;
+	height: 4px;
+	overflow: hidden;
+	border-radius: 2px;
+	background: var(--welcome-step);
+	color: transparent;
+	font-size: 0;
+}
+
+#user-welcome--steps > a.active {
+	background: var(--welcome-primary);
 }
 
 #user-welcome--buttons {
 	display: flex;
-	flex-direction: row;
-	justify-content: flex-end;
-	position: relative;
+	gap: 8px;
 }
 
-.arrow {
-	border: solid var(--welcome-btn-border);
-	border-width: 0 3px 3px 0;
-	display: inline-block;
-	padding: 3px;
-	margin-left: -3px;
-}
-
-.arrow.right {
-	transform: rotate(-45deg);
-}
-
-.arrow.left {
-	transform: rotate(135deg);
-}
-
-.arrow.left.close {
-	margin-left: 1px;
-	display: none;
-}
-
-#slide-3-button {
-	width: auto;
-	border-radius: 18px;
+#user-welcome--buttons > button {
+	min-width: 62px;
 	height: 32px;
-	margin: 1.5px;
-	border-color: #0084d145;
-	font-weight: bold;
-	color: #0084d1;
-	border-width: 2px;
+	padding: 1px 6px;
+	border: 1px solid var(--welcome-button-border);
+	border-radius: 4px;
+	background: var(--welcome-button-background);
+	color: var(--welcome-text);
+	font: inherit;
+	font-size: 0.75rem;
+	white-space: nowrap;
+	cursor: pointer;
 }
 
-#slide-3-button:hover {
-	background-color: #0084d1;
-	color: white;
+#user-welcome--buttons > #welcome-next,
+#user-welcome--buttons > #welcome-done {
+	border-color: var(--welcome-primary);
+	background: var(--welcome-primary-background);
+	color: var(--welcome-primary);
 }
 
-button {
-	border: 1px solid var(--welcome-btn-border);
-	background-color: transparent;
-	border-radius: 50%;
-	width: 48px;
-	height: 48px;
-	appearance: none;
+#user-welcome--buttons > button:hover {
+	border-color: var(--welcome-primary);
 }
 
-button:active {
-	box-shadow: inset 0 0 3px 2px #00000024;
-}
-
-button:hover {
-	background-color: var(--welcome-highlight);
-}
-
-button:hover .arrow.right.close {
-	margin-left: 0;
-}
-
-button:hover .arrow.left.close {
-	display: inline-block;
+#user-welcome--buttons > button[hidden] {
+	display: none;
 }
 
 #welcome-close {
 	position: absolute;
-	top: 0;
-	right: 0;
+	top: 10px;
+	inset-inline-end: 10px;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: none;
+	border-radius: 4px;
+	background: transparent;
 	cursor: pointer;
 }
 
-#welcome-close::before {
-	border: 1px solid transparent;
-	border-radius: 50%;
-	width: 48px;
-	height: 48px;
-	line-height: 48px;
-	font-size: 2.25rem;
+#welcome-close:hover {
+	background: var(--welcome-hover);
+}
+
+/* The X is drawn with two lines, and the text of the button is for screen readers. */
+#welcome-close::before,
+#welcome-close::after {
 	position: absolute;
-	content: '\00D7';
-	font-weight: normal;
-	text-align: center;
-	top: 3px;
-	right: 3px;
-	color: #bbb;
-	background: transparent;
+	top: 13px;
+	left: 6px;
+	width: 16px;
+	height: 2px;
+	background: var(--welcome-text-light);
+	content: '';
+	transform: rotate(45deg);
 }
 
-#welcome-close:hover::before,
-#welcome-close:active::before {
-	border-radius: 100px;
-	color: white;
-	background-color: #bbb;
+#welcome-close::after {
+	transform: rotate(-45deg);
 }
 
-@media  only screen
-	and (max-width: 500px)
-	and (orientation: portrait) {
-	.slider,
-	.slides > div {
-		width: 100%;
-	}
-
-	button {
-		width: 62px;
-		height: 62px;
-		border-top-right-radius: 0;
-		border-bottom-right-radius: 0;
-	}
-
-	.slides p {
-		margin-left: 14px;
-		margin-right: 14px;
-	}
-
-	.arrow {
-		padding: 4px;
-	}
-
-	#slide-3-button {
-		background-color: #0084d1;
-		color: white;
-		width: 100%;
-		height: 44px;
-		border-radius: 3px;
-		margin: 8px;
-		font-size: 1rem;
-	}
-
-	a[id^='slide-'] {
-		display: none;
-	}
-
-	#view-supported-versions {
-		height: 44px;
-		margin-top: 24px;
-	}
+#welcome-close > span {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
-@media  only screen
-	and (max-height: 500px)
-	and (orientation: landscape) {
-	.slider,
-	.slides > div {
-		width: 100%;
-	}
-
-	button {
-		width: 62px;
-		height: 62px;
-		border-top-right-radius: 0;
-		border-bottom-right-radius: 0;
-	}
-
-	.arrow {
-		padding: 4px;
-	}
-
-	html,
-	body {
-		overflow-y: scroll;
-	}
-
-	.slides p {
-		margin-left: 14px;
-		margin-right: 14px;
-	}
-
-	.slides fig {
-		height: 116px;
-	}
-
-	#slide-3-button {
-		background-color: #0084d1;
-		color: white;
-		width: 100%;
-		height: 44px;
-		border-radius: 3px;
-		margin: 8px;
-		font-size: 1rem;
-	}
-
-	a[id^='slide-'] {
-		display: none;
-	}
-
-	#view-supported-versions {
-		height: 44px;
-		margin-top: 24px;
-	}
+button:focus-visible,
+a:focus-visible {
+	outline: 2px solid var(--welcome-primary);
+	outline-offset: 2px;
 }

@@ -1,5 +1,8 @@
 window.onload = onLoaded;
 
+var slideCount = 3;
+var currentSlide = 1;
+
 function onLoaded() {
 	window.addEventListener('message', onMessage, false);
 
@@ -7,29 +10,22 @@ function onLoaded() {
 		onClose();
 	}
 
-	document.getElementById('slide-1-button').onclick = function () {
-		onSlideClick('slide-2-indicator', true);
+	document.getElementById('welcome-back').onclick = function () {
+		showSlide(currentSlide - 1);
 	};
 
-	document.getElementById('slide-2-button').onclick = function () {
-		onSlideClick('slide-3-indicator', true);
+	document.getElementById('welcome-next').onclick = function () {
+		showSlide(currentSlide + 1);
 	};
 
-	document.getElementById('slide-3-button').onclick = function () {
+	document.getElementById('welcome-done').onclick = function () {
 		onClose();
 	};
 
-	document.getElementById('slide-1-indicator').onclick = function () {
-		onSlideClick('slide-1-indicator');
-	};
+	for (var i = 1; i <= slideCount; i++)
+		document.getElementById('slide-' + i + '-indicator').onclick = onStepClick;
 
-	document.getElementById('slide-2-indicator').onclick = function () {
-		onSlideClick('slide-2-indicator');
-	};
-
-	document.getElementById('slide-3-indicator').onclick = function () {
-		onSlideClick('slide-3-indicator');
-	};
+	showSlide(1);
 
 	if (window.parent !== window.self) {
 		var message = {
@@ -47,13 +43,24 @@ function onClose() {
 	}
 }
 
-function onSlideClick(e, isButton = false) {
-	for (var i = 1; i < 4; i++)
-		document.getElementById('slide-' + i + '-indicator').classList.remove("active");
+function onStepClick(e) {
+	e.preventDefault();
+	showSlide(Number(this.id.split('-')[1]));
+}
 
-	document.getElementById(e).classList.add("active");
-	if (isButton)
-		document.location = '#' + e.replace('-indicator', '');
+// Shows one slide, fills the step bars up to it, and shows the buttons that fit it.
+function showSlide(slide) {
+	currentSlide = Math.min(Math.max(slide, 1), slideCount);
+	for (var i = 1; i <= slideCount; i++) {
+		document.getElementById('slide-' + i).classList.toggle('active', i === currentSlide);
+		document.getElementById('slide-' + i + '-indicator').classList.toggle('active', i <= currentSlide);
+	}
+
+	var isLast = currentSlide === slideCount;
+	document.getElementById('welcome-back').hidden = currentSlide === 1;
+	document.getElementById('welcome-next').hidden = isLast;
+	document.getElementById('welcome-done').hidden = !isLast;
+	document.getElementById(isLast ? 'welcome-done' : 'welcome-next').focus();
 }
 
 function onMessage(e) {

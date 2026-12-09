@@ -51,7 +51,7 @@ window.L.Map.Welcome = window.L.Handler.extend({
 
 	onUpdateList: function () {
 		if (!this.isGuest() && window.autoShowWelcome && this.shouldWelcome()) {
-			this.showWelcomeDialog();
+			this.showLatestUpdates();
 		} else if (this.shouldWelcomeWithSlideshow()) {
 			this.showLatestUpdates();
 		}
@@ -99,12 +99,31 @@ window.L.Map.Welcome = window.L.Handler.extend({
 		return false;
 	},
 
+	// A browser build with no welcome URL has no welcome page of its own. It shows the
+	// welcome.html that the administrator of the server supplies.
+	_hasCustomPage: function () {
+		return !window.detect(window.features.welcomeSlideshow) && !window.welcomeUrl;
+	},
+
 	showLatestUpdates: function () {
+		if (this._hasCustomPage()) {
+			this.showWelcomeDialog();
+			return;
+		}
+
 		if (window.coolParams.get('welcome') === 'true')
 			return;
 
-		JSDialog.LatestUpdates.show(() => this._map.fire('welcomeclosed'));
-		window.prefs.set('WSDWelcomeVersion', app.socket.WSDServer.Version);
+		// A desktop app stores the version when the dialog opens, a browser when it closes.
+		const isApp = window.detect(window.features.welcomeSlideshow);
+		const storeVersion = () => window.prefs.set('WSDWelcomeVersion', app.socket.WSDServer.Version);
+		JSDialog.LatestUpdates.show(() => {
+			if (!isApp)
+				storeVersion();
+			this._map.fire('welcomeclosed');
+		});
+		if (isApp)
+			storeVersion();
 	},
 
 	// Whether a welcome dialog is open: loading, shown, or waiting to be loaded again after a
@@ -178,7 +197,9 @@ window.L.Map.Welcome = window.L.Handler.extend({
 			this._iframeWelcome.clearTimeout();
 			var keys = Object.keys(data.strings);
 			for (var it in keys) {
-				data.strings[keys[it]] = _(keys[it]).replace('{coolversion}', window.coolwsdVersion);
+				data.strings[keys[it]] = _(keys[it])
+					.replace('{coolversion}', window.coolwsdVersion)
+					.replace('{productname}', app.util.getProductName());
 			}
 			this._iframeWelcome.postMessage(data);
 		} else if (data.MessageId === 'welcome-close') {

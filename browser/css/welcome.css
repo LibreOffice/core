@@ -10,16 +10,17 @@
 	background-color: var(--color-overlay);
 }
 
+/* The size, the border and the corner of the Latest Updates dialog. */
 .iframe-welcome-modal {
 	display: flex;
-	width: 95%;
-	height: 95%;
-	max-width: 700px;
-	max-height: 512px;
+	width: 500px;
+	height: 500px;
+	max-width: calc(100vw - 32px);
+	max-height: calc(100vh - 32px);
 	justify-content: center;
 	align-items: center;
 	box-shadow: var(--shadow-subtle);
-	border-width: 0;
+	border: 1px solid var(--color-border-darker);
 	border-radius: var(--border-radius-large);
 	background-color: var(--color-background-lighter);
 }

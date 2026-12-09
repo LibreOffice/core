@@ -11,7 +11,7 @@
 /* global _ app JSDialog */
 
 /*
- * Control.LatestUpdates - the Latest Updates dialog of the desktop apps, one step at a time.
+ * Control.LatestUpdates - the Latest Updates dialog, one step at a time.
  */
 
 declare var JSDialog: any;
@@ -301,21 +301,88 @@ namespace cool {
       };
     }
 
+    private static isApp(): boolean {
+      return window.detect(window.features.welcomeSlideshow);
+    }
+
     // For example collabora-office-26-04-release-notes for 26.04.7.0.
-    private static releaseNotesUrl(): string {
+    private static releaseNotesUrl(product: string): string {
       const version = (app.socket.WSDServer.Version || '').split('.');
       const release =
         version.length >= 2 ? version[0] + '-' + version[1] + '-' : '';
       return (
-        'https://www.collaboraonline.com/collabora-office-' +
+        'https://www.collaboraonline.com/' +
+        product +
+        '-' +
         release +
         'release-notes/'
       );
     }
 
     private static steps(): LatestUpdatesStep[] {
-      const product = app.util.getProductName();
+      return LatestUpdates.isApp() ?
+          LatestUpdates.appSteps()
+        : LatestUpdates.browserSteps();
+    }
+
+    private static getInvolvedStep(product: string): LatestUpdatesStep {
       const community = LatestUpdates.communityUrl;
+      return {
+        image: 'welcome/slide3.png',
+        title: _('Get Involved'),
+        subtitle: 'www.collaboraoffice.org',
+        subtitleLink: community,
+        text: _(
+          // TRANSLATORS: The words in square brackets are links. Keep the brackets around
+          // the translated words, in the same order. {0} is the name of the product, such
+          // as Collabora Office.
+          "Are you interested in contributing but don't know where to start? Head over to the [step-by-step instructions] and build {0}. You can also help out with [translations] or by [filing a bug report].",
+        ).replace('{0}', product),
+        links: [
+          community + 'post/build-code/',
+          community + 'post/translate/',
+          community + 'post/filebugs/',
+        ],
+      };
+    }
+
+    private static browserSteps(): LatestUpdatesStep[] {
+      const product = app.util.getProductName();
+      return [
+        {
+          image: 'welcome/slide1.png',
+          imageDark: 'welcome/slide1-dark.png',
+          // TRANSLATORS: {0} is the name of the product, such as Collabora Online
+          title: _('Explore The New {0}').replace('{0}', product),
+          subtitle: product,
+          subtitleLink: null,
+          text: _(
+            // TRANSLATORS: The word in square brackets is a link. Keep the brackets around
+            // the translated word.
+            'Enjoy the latest developments in online productivity, free for you to use, to explore and to use with others in the browser. Various [apps] are also available for mobile.',
+          ),
+          links: [
+            'https://www.collaboraonline.com/solutions/collabora-office-android-ios/',
+          ],
+        },
+        {
+          image: 'welcome/slide2.png',
+          title: _('Discover All The Changes'),
+          subtitle: product,
+          subtitleLink: null,
+          text: _(
+            // TRANSLATORS: The words in square brackets are a link. Keep the brackets around
+            // the translated words. {0} is the name of the product, such as Collabora Online.
+            'Check the [release notes] and learn all about the latest {0}, aimed at home users and small teams.',
+          ).replace('{0}', product),
+          links: [LatestUpdates.releaseNotesUrl('code')],
+        },
+        LatestUpdates.getInvolvedStep(product),
+      ];
+    }
+
+    private static appSteps(): LatestUpdatesStep[] {
+      const product = app.util.getProductName();
       return [
         {
           image: 'welcome/slide1.png',
@@ -329,7 +396,7 @@ namespace cool {
             // the translated words. {0} is the name of the product, such as Collabora Office.
             'The familiar, powerful Collabora Online experience, now running locally on Windows, macOS and Linux. ODF or DOCX, quick edits or deep dives: a clean, beautiful interface that helps you get work done without getting in the way. Check the [release notes] and learn all about the latest {0}.',
           ).replace('{0}', product),
-          links: [LatestUpdates.releaseNotesUrl()],
+          links: [LatestUpdates.releaseNotesUrl('collabora-office')],
         },
         {
           image: null,
@@ -352,23 +419,7 @@ namespace cool {
           ).replace('{0}', product),
           links: [],
         },
-        {
-          image: 'welcome/slide3.png',
-          title: _('Get Involved'),
-          subtitle: 'www.collaboraoffice.org',
-          subtitleLink: community,
-          text: _(
-            // TRANSLATORS: The words in square brackets are links. Keep the brackets around
-            // the translated words, in the same order. {0} is the name of the product, such
-            // as Collabora Office.
-            "Are you interested in contributing but don't know where to start? Head over to the [step-by-step instructions] and build {0}. You can also help out with [translations] or by [filing a bug report].",
-          ).replace('{0}', product),
-          links: [
-            community + 'post/build-code/',
-            community + 'post/translate/',
-            community + 'post/filebugs/',
-          ],
-        },
+        LatestUpdates.getInvolvedStep(product),
       ];
     }
 
@@ -397,7 +448,13 @@ namespace cool {
         : step.subtitle;
 
       parentContainer.appendChild(
-        <div id={data.id} class="latest-updates-page">
+        <div
+          id={data.id}
+          class={
+            'latest-updates-page' +
+            (LatestUpdates.isApp() ? '' : ' latest-updates-compact')
+          }
+        >
           <div class="latest-updates-media">{media}</div>
           <div class="latest-updates-title">{step.title}</div>
           <div class="latest-updates-subtitle">{subtitle}</div>

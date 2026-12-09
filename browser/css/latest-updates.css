@@ -98,6 +98,11 @@ html:not([data-theme='dark']) #modal-dialog-latest-updates .ui-dialog-titlebar-c
 	text-align: center;
 }
 
+/* The texts are shorter here, so the dialog is 500px high. */
+.latest-updates-page.latest-updates-compact {
+	min-height: min(396px, calc(var(--dialog-available-height) - 216px));
+}
+
 .latest-updates-media {
 	display: flex;
 	align-items: center;
