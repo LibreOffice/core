@@ -12,7 +12,7 @@
  * L.WOPI contains WOPI related logic
  */
 
-/* global _ app _UNO JSDialog errorMessages URLPopUpSection */
+/* global _ app _UNO JSDialog errorMessages URLPopUpSection SignInPage */
 window.L.Map.WOPI = window.L.Handler.extend({
 	// If the CheckFileInfo call fails on server side, we won't have any PostMessageOrigin.
 	// So use '*' because we still needs to send 'close' message to the parent frame which
@@ -111,7 +111,7 @@ window.L.Map.WOPI = window.L.Handler.extend({
 				return function (url, name, features) {
 					const eSignature = that._map.eSignature;
 					const eSignInProgress = eSignature && eSignature.signInProgress;
-					if (eSignInProgress) {
+					if (eSignInProgress || SignInPage.isShown()) {
 						return open.call(window, url, name, features);
 					}
 

@@ -20,6 +20,7 @@
 /// <reference path="../src/control/backstage/MyTemplatesView.tsx" />
 /// <reference path="../src/control/backstage/OpenView.tsx" />
 /// <reference path="../src/control/backstage/CloudDialogs.tsx" />
+/// <reference path="../src/control/SignInPage.tsx" />
 /// <reference path="../src/app/DocUtil.ts" />
 /// <reference path="../src/app/SlideAvatars.ts" />
 /// <reference path="../src/app/LocaleService.ts" />

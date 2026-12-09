@@ -1048,6 +1048,7 @@ COOL_JS_LST =\
 	src/control/DropFileOverlay.tsx \
 	src/control/CrashReportPrompt.ts \
 	src/control/AccessibilityNotice.tsx \
+	src/control/SignInPage.tsx \
 	src/control/UnlockPopup.tsx \
 	src/control/onboarding/OnboardingStep.ts \
 	src/control/onboarding/OnboardingSteps.ts \
@@ -2057,6 +2058,7 @@ pot:
 		src/control/DropFileOverlay.tsx \
 		src/control/CrashReportPrompt.ts \
 		src/control/AccessibilityNotice.tsx \
+		src/control/SignInPage.tsx \
 		src/control/onboarding/OnboardingSteps.ts \
 		src/control/onboarding/Control.OnboardingTour.ts \
 		src/control/Control.Command.js \

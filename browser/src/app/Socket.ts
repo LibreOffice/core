@@ -574,6 +574,7 @@ class Socket {
 				' reason=' +
 				reason,
 		);
+		SignInPage.hide();
 		if (!this._map._docLoadedOnce && this.ReconnectCount === 0) {
 			let errorType: string = '';
 			let errorMsg: string;
@@ -1357,6 +1358,15 @@ class Socket {
 
 		const command = this.parseServerCmd(textMsg);
 
+		// Any other message means the load went on or failed. The client's own dialogs also
+		// arrive here as jsdialog messages.
+		if (
+			SignInPage.isShown() &&
+			!textMsg.startsWith('signin: ') &&
+			!textMsg.startsWith('jsdialog:')
+		)
+			SignInPage.hide();
+
 		if (textMsg.startsWith('coolserver ')) {
 			if (this._onCoolServerMsg(textMsg)) {
 				return;
@@ -1451,6 +1461,9 @@ class Socket {
 			return;
 		} else if (textMsg.startsWith('close: ')) {
 			this._onCloseMsg(textMsg);
+			return;
+		} else if (textMsg.startsWith('signin: ')) {
+			this._onSignInMsg(textMsg);
 			return;
 		} else if (textMsg.startsWith('error:')) {
 			if (this._onErrorMsg(textMsg, command)) return;
@@ -2014,6 +2027,12 @@ class Socket {
 			return {
 				errorType: 'websocketaccessdenied',
 				errorMsg: window.errorMessages.accessdenied,
+			};
+		}
+		if (command.errorKind === 'signinfailed') {
+			return {
+				errorType: 'websocketsigninfailed',
+				errorMsg: window.errorMessages.signinfailed,
 			};
 		}
 		return null;
@@ -2739,6 +2758,12 @@ class Socket {
 				return true;
 			},
 		);
+	}
+
+	// 'signin: <address> [retry]' message.
+	private _onSignInMsg(textMsg: string): void {
+		const parts = textMsg.substring('signin: '.length).split(' ');
+		SignInPage.show(parts[0], parts[1] === 'retry');
 	}
 
 	private _closeCollabConflictWait(): void {

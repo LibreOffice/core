@@ -2351,3 +2351,64 @@ body.slideshow-presenting-in-window .jsdialog-window.modalpopup {
 	clip-path: inset(50%);
 	white-space: nowrap;
 }
+
+/* the page that asks the user to sign in before a protected document loads */
+.sign-in-page {
+	position: fixed;
+	inset: 0;
+	/* below the dialog windows and snackbars of .jsdialog-window */
+	z-index: 1100;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background-color: var(--color-main-background);
+	color: var(--color-main-text);
+	font-family: var(--cool-font);
+}
+
+.sign-in-page:focus {
+	outline: none;
+}
+
+.sign-in-page-card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+	max-width: 360px;
+	padding: 32px;
+	text-align: center;
+}
+
+.sign-in-page-icon {
+	width: 48px;
+	height: 48px;
+}
+
+.sign-in-page-title {
+	margin: 0;
+	font-size: 1.25rem;
+	font-weight: 600;
+}
+
+.sign-in-page-message,
+.sign-in-page-error,
+.sign-in-page-status {
+	margin: 0;
+	font-size: var(--header-font-size);
+}
+
+.sign-in-page-error {
+	color: var(--color-error);
+}
+
+.sign-in-page-status {
+	color: var(--color-text-light);
+}
+
+.sign-in-page-button {
+	min-height: 40px;
+	padding: 4px 24px;
+	line-height: normal;
+	font-size: var(--header-font-size);
+}

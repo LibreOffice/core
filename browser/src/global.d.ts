@@ -440,6 +440,7 @@ interface ErrorMessages {
 	storageunavailable: string;
 	unauthorized: string;
 	accessdenied: string;
+	signinfailed: string;
 	accessrevoked: string;
 	accessdowngraded: string;
 	verificationerror: string;
