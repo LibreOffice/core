@@ -56,6 +56,7 @@ class NetUtilWhiteBoxTests : public CPPUNIT_NS::TestFixture
     CPPUNIT_TEST(testParseUri);
     CPPUNIT_TEST(testParseUriUrl);
     CPPUNIT_TEST(testStripInvalidPort);
+    CPPUNIT_TEST(testParsePort);
     CPPUNIT_TEST(testParseUrl);
     CPPUNIT_TEST(testSameOrigin);
     CPPUNIT_TEST(testIpNetwork);
@@ -67,6 +68,7 @@ class NetUtilWhiteBoxTests : public CPPUNIT_NS::TestFixture
     void testParseUri();
     void testParseUriUrl();
     void testStripInvalidPort();
+    void testParsePort();
     void testParseUrl();
     void testSameOrigin();
     void testIpNetwork();
@@ -259,6 +261,31 @@ void NetUtilWhiteBoxTests::testParseUri()
     LOK_ASSERT(!net::parseUri("https://user:secret@domain.com:88/path", scheme, host, port));
     LOK_ASSERT(net::parseUri("https://domain.com/path/@file", scheme, host, port));
     LOK_ASSERT_EQUAL_STR("domain.com", host);
+}
+
+void NetUtilWhiteBoxTests::testParsePort()
+{
+    constexpr std::string_view testname = __func__;
+
+    // A port is a whole decimal number from 1 to 65535.
+    for (const auto& [text, expected] : { std::pair<std::string_view, int>{ "1", 1 },
+                                          { "80", 80 },
+                                          { "0000009980", 9980 },
+                                          { "65535", 65535 } })
+    {
+        int port = -1;
+        LOK_ASSERT_MESSAGE(std::string(text), net::parsePort(text, port));
+        LOK_ASSERT_EQUAL(expected, port);
+    }
+
+    // Anything else is not a port, and leaves the port as it was.
+    for (const std::string_view text :
+         { "", "0", "-1", "+80", " 80", "80a", "65536", "4294967377" })
+    {
+        int port = 1234;
+        LOK_ASSERT_MESSAGE(std::string(text), !net::parsePort(text, port));
+        LOK_ASSERT_EQUAL(1234, port);
+    }
 }
 
 void NetUtilWhiteBoxTests::testParseUriUrl()

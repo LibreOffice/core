@@ -16,6 +16,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <string>
 #include <string_view>
 
@@ -113,6 +114,21 @@ inline bool parseUri(std::string uri, std::string& scheme, std::string& host, st
     return parseUri(std::move(uri), scheme, host, port, pathAndQuery);
 }
 
+/// Parses the port of a URL, which is a whole decimal number from 1 to 65535 with no sign, space or
+/// other character. Returns true and sets port only when text is such a number.
+inline bool parsePort(const std::string_view text, int& port)
+{
+    if (!std::all_of(text.begin(), text.end(), [](char c) { return c >= '0' && c <= '9'; }))
+        return false;
+
+    const auto [number, success] = NumUtil::i32FromString(text);
+    if (!success || number < 1 || number > 65535)
+        return false;
+
+    port = number;
+    return true;
+}
+
 /// Removes from a host and port authority a port nothing could connect to, so that the default port
 /// of the scheme applies instead. A reverse proxy that terminates TLS on the standard port reports
 /// port -1 when the Host header it forwards carries no explicit port, and no browser can fetch a URL
@@ -123,8 +139,8 @@ inline bool stripInvalidPort(std::string& authority)
     if (!parseUri(authority, scheme, host, port) || port.empty())
         return false;
 
-    const auto [number, parsed] = NumUtil::i32FromString(port);
-    if (parsed && number > 0 && number <= 65535)
+    int number = 0;
+    if (parsePort(port, number))
         return false;
 
     // Erase from the colon before the port to the end, which also drops a query or a fragment

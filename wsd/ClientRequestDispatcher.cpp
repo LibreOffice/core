@@ -2098,18 +2098,12 @@ bool ClientRequestDispatcher::handleWopiAccessCheckRequest(
         return false;
     }
 
-    if (!portStr.empty())
+    if (!portStr.empty() && !net::parsePort(portStr, port))
     {
-        const auto [number, success] = NumUtil::i32FromString(portStr);
-        if (!success)
-        {
-            LOG_WRN("Wopi Access Check request error, invalid port ["
-                    << portStr << "] on request to URL: " << request.getURI());
-            HttpHelper::sendErrorAndShutdown(http::StatusCode::BadRequest, socket);
-            return false;
-        }
-
-        port = number;
+        LOG_WRN("Wopi Access Check request error, invalid port ["
+                << portStr << "] on request to URL: " << request.getURI());
+        HttpHelper::sendErrorAndShutdown(http::StatusCode::BadRequest, socket);
+        return false;
     }
 
     LOG_TRC("Wopi Access Check request scheme: " << scheme << " " << port);
