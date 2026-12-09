@@ -501,15 +501,23 @@ void ImpEditEngine::FilterMergedPasteCharItems(SfxItemSet& rSet) const
         switch (nWhich)
         {
             // Bold
-            case sal_uInt16(EE_CHAR_WEIGHT):
-            case sal_uInt16(EE_CHAR_WEIGHT_CJK):
-            case sal_uInt16(EE_CHAR_WEIGHT_CTL):
+            case EE_CHAR_WEIGHT:
+            case EE_CHAR_WEIGHT_CJK:
+            case EE_CHAR_WEIGHT_CTL:
             // Italic
-            case sal_uInt16(EE_CHAR_ITALIC):
-            case sal_uInt16(EE_CHAR_ITALIC_CJK):
-            case sal_uInt16(EE_CHAR_ITALIC_CTL):
+            case EE_CHAR_ITALIC:
+            case EE_CHAR_ITALIC_CJK:
+            case EE_CHAR_ITALIC_CTL:
             // Underline
-            case sal_uInt16(EE_CHAR_UNDERLINE):
+            case EE_CHAR_UNDERLINE:
+            // Superscript / subscript
+            case EE_CHAR_ESCAPEMENT:
+            // Language
+            case EE_CHAR_LANGUAGE:
+            case EE_CHAR_LANGUAGE_CJK:
+            case EE_CHAR_LANGUAGE_CTL:
+            // Hyperlink
+            case EE_CHAR_URL:
                 continue;
             default:
                 rSet.ClearItem(nWhich);

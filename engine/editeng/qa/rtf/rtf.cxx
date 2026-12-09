@@ -13,6 +13,7 @@
 #include <editeng/editdata.hxx>
 #include <editeng/editeng.hxx>
 #include <editeng/eeitem.hxx>
+#include <editeng/flditem.hxx>
 #include <editeng/numitem.hxx>
 #include <editeng/wghtitem.hxx>
 #include <sfx2/app.hxx>
@@ -126,6 +127,30 @@ CPPUNIT_TEST_FIXTURE(RtfTest, testImportMergedPaste)
     // Without the accompanying fix in place, this test would have failed, the
     // red color was kept.
     CPPUNIT_ASSERT(!aAttribs.GetItemIfSet(EE_CHAR_COLOR));
+}
+
+CPPUNIT_TEST_FIXTURE(RtfTest, testMergedPasteHyperlink)
+{
+    // Given an empty editeng document in merged-paste mode:
+    EditEngine aEditEngine(mpItemPool.get());
+    aEditEngine.SetInMergedPaste(true);
+
+    // When importing an RTF with a hyperlink run:
+    SvFileStream aStream(
+        m_directories.getURLFromSrc(u"/editeng/qa/rtf/data/merged-paste-hyperlink.rtf"),
+        StreamMode::READ);
+    aEditEngine.Read(aStream, u""_ustr, EETextFormat::Rtf);
+
+    // Then make sure the URL survives: the destination paragraph has no
+    // hyperlink of its own, so dropping it would lose it entirely.
+    SfxItemSet aAttribs = aEditEngine.GetAttribs(0, 0, 4);
+    const SvxFieldItem* pField = aAttribs.GetItemIfSet(EE_CHAR_URL);
+    // Without the accompanying fix in place, this test would have failed, the
+    // hyperlink was dropped.
+    CPPUNIT_ASSERT(pField);
+    const SvxURLField* pUrl = dynamic_cast<const SvxURLField*>(pField->GetField());
+    CPPUNIT_ASSERT(pUrl);
+    CPPUNIT_ASSERT_EQUAL(u"http://example.com"_ustr, pUrl->GetURL());
 }
 }
 
