@@ -13,9 +13,8 @@
  * SlideImportSession - the state model behind the slide import pane.
  *
  * Owns the lifecycle of one import: the questions asked of the remote
- * link the slides come from, the slide selection, the keep-design flag
- * and the link-to-source flag. What each source answered about its slides is
- * the pane's own.
+ * link the slides come from, the slide selection and the link-to-source
+ * flag. What each source answered about its slides is the pane's own.
  * Every state change is announced as a slideimport:* event on app.events.
  *
  * A question of a remote link carries an id, and its answer comes back
@@ -74,7 +73,6 @@ class SlideImportSession {
 	// or an insert names.
 	public slideCount: number = 0;
 	public selection: Set<number> = new Set();
-	public keepDesign: boolean = true;
 	// Whether the inserted slides stay bound to the file they came from, so
 	// that they can be updated from it later. The user's choice, kept across
 	// files.
@@ -139,8 +137,6 @@ class SlideImportSession {
 				(source ? ' source=' + encodeURIComponent(source) : '') +
 				' at=' +
 				insert.at +
-				' keepdesign=' +
-				(this.keepDesign ? '1' : '0') +
 				' link=' +
 				(link ? '1' : '0') +
 				(positions.length ? ' sourcepositions=' + positions.join(',') : '') +
@@ -206,10 +202,6 @@ class SlideImportSession {
 		for (let i = 0; i < name.length; i++)
 			if (name.charCodeAt(i) < 0x20) return '';
 		return name;
-	}
-
-	public setKeepDesign(value: boolean): void {
-		this.keepDesign = value;
 	}
 
 	public setLinkToSource(value: boolean): void {

@@ -614,7 +614,6 @@
 	min-width: 0;
 }
 
-.slide-import-keepdesign,
 .slide-import-linksource {
 	display: flex;
 	align-items: center;
@@ -690,7 +689,6 @@
 	margin: 0;
 }
 
-.slide-import-keepdesign:has(input:disabled),
 .slide-import-linksource:has(input:disabled) {
 	opacity: 0.5;
 	cursor: default;

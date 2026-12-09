@@ -191,7 +191,6 @@ struct InsertBookmarkOptions
     bool bMergeMasterPagesOnly; // Only merge master pages
     bool bPreservePageNames;  // Preserve page names
     bool bIsFileDocument;     // Operation involves a file document
-    bool bAdoptTargetDesign;  // Inserted pages take the design of the destination document
     // The inserted objects keep the look the graphic styles of the source give them. A style of
     // the source whose name here holds another look comes over under a new name, with what the
     // source resolves it to, and the objects that used it point to that copy.
@@ -203,8 +202,7 @@ struct InsertBookmarkOptions
     InsertBookmarkOptions()
         : bLink(false), bReplace(false), bNoDialogs(false),
           bCopy(true), bMergeMasterPages(true), bMergeMasterPagesOnly(false),
-          bPreservePageNames(false),
-          bIsFileDocument(false), bAdoptTargetDesign(false),
+          bPreservePageNames(false), bIsFileDocument(false),
           bKeepSourceObjectStyles(false), nMasterInsertPos(SDRPAGE_NOTFOUND)
     {}
 
@@ -226,17 +224,15 @@ struct InsertBookmarkOptions
     }
 
     // Preset for inserting pages picked from another presentation file.
-    // With bKeepDesign the source master pages come along and the objects keep the look of
-    // their styles; without it the inserted pages are bound to the destination document's
-    // design instead.
-    static InsertBookmarkOptions ForSlideImport(bool bKeepDesign) {
+    // The pages keep the design of the source: its master pages come along and the objects keep
+    // the look of their styles.
+    static InsertBookmarkOptions ForSlideImport() {
         InsertBookmarkOptions options;
         options.bNoDialogs = true;
         options.bIsFileDocument = true;
         options.bMergeMasterPagesOnly = false;
-        options.bMergeMasterPages = bKeepDesign;
-        options.bAdoptTargetDesign = !bKeepDesign;
-        options.bKeepSourceObjectStyles = bKeepDesign;
+        options.bMergeMasterPages = true;
+        options.bKeepSourceObjectStyles = true;
         return options;
     }
 
@@ -806,9 +802,7 @@ public:
      * Insert pages from external files with explicit insertion options
      *
      * Behaves like the boolean-flag overload but lets the caller choose the
-     * full set of insertion options, including whether the inserted pages
-     * keep the source document's design or are bound to the design of the
-     * destination document.
+     * full set of insertion options.
      *
      * @param rBookmarkList List of page names to be inserted
      * @param pExchangeList Optional list of names to use for the inserted pages

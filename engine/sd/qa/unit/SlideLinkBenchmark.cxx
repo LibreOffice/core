@@ -482,7 +482,7 @@ void SlideLinkBenchmark::runSlideRefresh(std::string_view aCase,
     double fInsertMilliseconds = 0;
     for (const StagedSource& rSource : aSources)
     {
-        const OString aOptions = "{\"keepDesign\":true,\"link\":true,\"source\":\""
+        const OString aOptions = "{\"link\":true,\"source\":\""
                                  + OUStringToOString(rSource.maName, RTL_TEXTENCODING_UTF8)
                                  + "\",\"lastModifiedTime\":\"" + gFirstTime + "\"}";
         fInsertMilliseconds += timeMilliseconds(
@@ -517,7 +517,7 @@ void SlideLinkBenchmark::runInsert(std::string_view aCase, const DeckOptions& rD
                [&]
                {
                    CPPUNIT_ASSERT(rTarget.insertPagesFromFile(
-                       aStagedUrl, "{\"keepDesign\":true,\"link\":true,\"source\":\"Source.odp\","
+                       aStagedUrl, "{\"link\":true,\"source\":\"Source.odp\","
                                    "\"lastModifiedTime\":\""
                                        + gFirstTime + "\"}"));
                }));
@@ -563,7 +563,7 @@ void SlideLinkBenchmark::runUnitRefresh(std::string_view aCase, bool bPresentati
     reportExport("export_all", aAllExport);
 
     SdXImpressDocument& rTarget = newPresentation();
-    OString aOptions = "{\"keepDesign\":true,\"link\":true,\"source\":\"Source.odp\","
+    OString aOptions = "{\"link\":true,\"source\":\"Source.odp\","
                        "\"lastModifiedTime\":\""
                        + gFirstTime + "\",";
     if (bPresentation)
@@ -809,7 +809,7 @@ CPPUNIT_TEST_FIXTURE(SlideLinkBenchmark, testSourceOpenedAgain)
 
     SdXImpressDocument& rTarget = newPresentation();
     CPPUNIT_ASSERT(rTarget.insertPagesFromFile(
-        aFirstUrl, "{\"keepDesign\":true,\"link\":true,\"source\":\"Source\","
+        aFirstUrl, "{\"link\":true,\"source\":\"Source\","
                    "\"lastModifiedTime\":\""
                        + gFirstTime + "\"}"));
     report("linked_slides", rTarget.GetDoc()->GetSlideLinkManager().GetLinks().size());

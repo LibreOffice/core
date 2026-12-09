@@ -4249,7 +4249,6 @@ bool ChildSession::slideImportInsert(const StringVector& tokens)
     std::string encodedId;
     std::string encodedName;
     int at = -1;
-    bool keepDesign = false;
     bool link = false;
     bool haveFile = false;
     bool haveSource = false;
@@ -4304,10 +4303,6 @@ bool ChildSession::slideImportInsert(const StringVector& tokens)
         else if (getTokenInteger(tokens[i], "at", number))
         {
             at = number;
-        }
-        else if (getTokenInteger(tokens[i], "keepdesign", number))
-        {
-            keepDesign = number != 0;
         }
         else if (getTokenInteger(tokens[i], "link", number))
         {
@@ -4450,7 +4445,6 @@ bool ChildSession::slideImportInsert(const StringVector& tokens)
     std::ostringstream options;
     options << "{\"slides\":[" << joinSlideIndexList(slides) << "],\"sourcePositions\":["
             << joinSlideIndexList(sourcePositions) << "],\"at\":" << at
-            << ",\"keepDesign\":" << (keepDesign ? "true" : "false")
             << ",\"link\":" << (link ? "true" : "false") << ",\"source\":\""
             << JsonUtil::escapeJSONValue(source) << "\",\"lastModifiedTime\":\""
             << JsonUtil::escapeJSONValue(lastModifiedTime) << "\",\"as\":\""

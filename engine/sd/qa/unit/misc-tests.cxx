@@ -126,8 +126,8 @@ public:
     void testPageGuidCutPaste();
     void testPageGuidMergedMasters();
     void testInsertFileAsPageKeepsMasterBackground();
-    void testInsertFileAsPageAdoptDesign();
-    void testInsertFileAsPageAdoptDesignAtStart();
+    void testInsertFileAsPageRenamesCollidingPage();
+    void testInsertFileAsPageAtStart();
     void testInsertFileAsPageKeepDesign();
     void testInsertFileAsPageKeepDesignSameMasterName();
     void testInsertFileAsPageKeepDesignSameMasterNameAndDesign();
@@ -179,8 +179,8 @@ public:
     CPPUNIT_TEST(testPageGuidCutPaste);
     CPPUNIT_TEST(testPageGuidMergedMasters);
     CPPUNIT_TEST(testInsertFileAsPageKeepsMasterBackground);
-    CPPUNIT_TEST(testInsertFileAsPageAdoptDesign);
-    CPPUNIT_TEST(testInsertFileAsPageAdoptDesignAtStart);
+    CPPUNIT_TEST(testInsertFileAsPageRenamesCollidingPage);
+    CPPUNIT_TEST(testInsertFileAsPageAtStart);
     CPPUNIT_TEST(testInsertFileAsPageKeepDesign);
     CPPUNIT_TEST(testInsertFileAsPageKeepDesignSameMasterName);
     CPPUNIT_TEST(testInsertFileAsPageKeepDesignSameMasterNameAndDesign);
@@ -1694,86 +1694,47 @@ void SdMiscTest::testInsertFileAsPageKeepsMasterBackground()
                          pBackgroundSheet->GetItemSet().Get(XATTR_FILLCOLOR).GetColorValue());
 }
 
-void SdMiscTest::testInsertFileAsPageAdoptDesign()
+void SdMiscTest::testInsertFileAsPageRenamesCollidingPage()
 {
-    // Pages inserted from another presentation are bound to the design of the
-    // destination document when the options ask for it.
+    // A page inserted under a name that a page of this document already holds takes a name of
+    // its own.
     SdDrawDocument* pDoc = loadSlideImportDocs();
 
-    const sal_uInt16 nMasterCountBefore = pDoc->GetMasterPageCount();
-    CPPUNIT_ASSERT_EQUAL(sal_uInt16(2), pDoc->GetSdPageCount(PageKind::Standard));
-
-    // The source page named TargetOne collides with an existing page name.
+    // The source page named TargetOne shares its name with the first page here.
     std::vector<OUString> aBookmarkList{ u"SourceA"_ustr, u"TargetOne"_ustr };
-    // Insert between the two slides of the destination document.
     CPPUNIT_ASSERT(pDoc->InsertFileAsPage(aBookmarkList, nullptr,
-                                          InsertBookmarkOptions::ForSlideImport(
-                                              /*bKeepDesign=*/false),
+                                          InsertBookmarkOptions::ForSlideImport(),
                                           3, nullptr, /*oScaleObjects=*/true));
     pDoc->CloseBookmarkDoc();
 
     CPPUNIT_ASSERT_EQUAL(sal_uInt16(4), pDoc->GetSdPageCount(PageKind::Standard));
-    // The source design stayed behind: no new master pages and no source
-    // layout styles in the destination pool.
-    CPPUNIT_ASSERT_EQUAL(nMasterCountBefore, pDoc->GetMasterPageCount());
-    CPPUNIT_ASSERT(
-        !pDoc->GetStyleSheetPool()->Find(u"SourceDesign" + SD_LT_SEPARATOR + STR_LAYOUT_TITLE, SfxStyleFamily::Page));
-
-    for (sal_uInt16 nSdPage = 1; nSdPage <= 2; ++nSdPage)
-    {
-        SdPage* pInserted = pDoc->GetSdPage(nSdPage, PageKind::Standard);
-        CPPUNIT_ASSERT_EQUAL(u"TargetDesign"_ustr,
-                             SdDrawDocument::GetBaseLayoutName(pInserted->GetLayoutName()));
-        CPPUNIT_ASSERT(pInserted->TRG_HasMasterPage());
-        CPPUNIT_ASSERT_EQUAL(u"TargetDesign"_ustr,
-                             SdDrawDocument::GetBaseLayoutName(
-                                 static_cast<SdPage&>(pInserted->TRG_GetMasterPage())
-                                     .GetLayoutName()));
-    }
-
-    // The colliding page name was replaced with a generated one.
+    CPPUNIT_ASSERT_EQUAL(u"TargetOne"_ustr, pDoc->GetSdPage(0, PageKind::Standard)->GetName());
+    CPPUNIT_ASSERT_EQUAL(u"SourceA"_ustr, pDoc->GetSdPage(1, PageKind::Standard)->GetName());
     CPPUNIT_ASSERT(pDoc->GetSdPage(2, PageKind::Standard)->GetName() != "TargetOne");
-
-
-    // The whole insertion is one undo step.
-    pDoc->GetDocSh()->GetUndoManager()->Undo();
-    CPPUNIT_ASSERT_EQUAL(sal_uInt16(2), pDoc->GetSdPageCount(PageKind::Standard));
-    CPPUNIT_ASSERT_EQUAL(nMasterCountBefore, pDoc->GetMasterPageCount());
-    pDoc->GetDocSh()->GetUndoManager()->Redo();
-    CPPUNIT_ASSERT_EQUAL(sal_uInt16(4), pDoc->GetSdPageCount(PageKind::Standard));
-    CPPUNIT_ASSERT_EQUAL(nMasterCountBefore, pDoc->GetMasterPageCount());
 }
 
-void SdMiscTest::testInsertFileAsPageAdoptDesignAtStart()
+void SdMiscTest::testInsertFileAsPageAtStart()
 {
-    // An insert in front of the first slide also binds the inserted pages to
-    // the destination design, taken from the page that follows them.
+    // Page position 0 holds the handout page, so pages inserted there go in before the first
+    // slide.
     SdDrawDocument* pDoc = loadSlideImportDocs();
 
-    const sal_uInt16 nMasterCountBefore = pDoc->GetMasterPageCount();
-
     std::vector<OUString> aBookmarkList{ u"SourceA"_ustr };
-    // Position 0 is the handout page slot; the insert lands before slide 1.
     CPPUNIT_ASSERT(pDoc->InsertFileAsPage(aBookmarkList, nullptr,
-                                          InsertBookmarkOptions::ForSlideImport(
-                                              /*bKeepDesign=*/false),
+                                          InsertBookmarkOptions::ForSlideImport(),
                                           0, nullptr, /*oScaleObjects=*/true));
     pDoc->CloseBookmarkDoc();
 
     CPPUNIT_ASSERT_EQUAL(sal_uInt16(3), pDoc->GetSdPageCount(PageKind::Standard));
-    CPPUNIT_ASSERT_EQUAL(nMasterCountBefore, pDoc->GetMasterPageCount());
-
     SdPage* pInserted = pDoc->GetSdPage(0, PageKind::Standard);
     CPPUNIT_ASSERT_EQUAL(u"SourceA"_ustr, pInserted->GetName());
-    CPPUNIT_ASSERT_EQUAL(u"TargetDesign"_ustr,
-                         SdDrawDocument::GetBaseLayoutName(pInserted->GetLayoutName()));
     CPPUNIT_ASSERT(pInserted->TRG_HasMasterPage());
-    CPPUNIT_ASSERT_EQUAL(u"TargetDesign"_ustr,
+    CPPUNIT_ASSERT_EQUAL(u"SourceDesign"_ustr,
                          SdDrawDocument::GetBaseLayoutName(
                              static_cast<SdPage&>(pInserted->TRG_GetMasterPage())
                                  .GetLayoutName()));
+    CPPUNIT_ASSERT_EQUAL(u"TargetOne"_ustr, pDoc->GetSdPage(1, PageKind::Standard)->GetName());
 }
-
 
 // Checks that the master pages of rDoc come as the handout master followed by pairs of a slide
 // master and a notes master, and that the two pages of each pair carry the same layout name.
@@ -1811,8 +1772,7 @@ void SdMiscTest::testInsertFileAsPageKeepDesignRenamedKeepsNotesMaster()
         CPPUNIT_ASSERT(
             pDoc->OpenBookmarkDoc(createFileURL(u"slide-import-same-master-name-source.odp")));
         CPPUNIT_ASSERT(pDoc->InsertFileAsPage(aBookmarkList, nullptr,
-                                              InsertBookmarkOptions::ForSlideImport(
-                                                  /*bKeepDesign=*/true),
+                                              InsertBookmarkOptions::ForSlideImport(),
                                               3, nullptr, /*oScaleObjects=*/true));
         pDoc->CloseBookmarkDoc();
 
@@ -1842,7 +1802,7 @@ void SdMiscTest::testInsertFileAsPageKeepDesignTwoDesignsOfOneName()
                                      u"slide-import-same-master-name-source-blue.odp" })
     {
         CPPUNIT_ASSERT(pXImpressDocument->insertPagesFromFile(
-            createFileURL(pSource), "{\"slides\":[0],\"at\":1,\"keepDesign\":true}"_ostr));
+            createFileURL(pSource), "{\"slides\":[0],\"at\":1}"_ostr));
 
         assertMasterPagesPaired(*pDoc);
         const sal_uInt16 nSlideMasters = pDoc->GetMasterSdPageCount(PageKind::Standard);
@@ -1898,8 +1858,7 @@ void SdMiscTest::testInsertFileAsPageKeepDesignKeepsObjectStyleLook()
         CPPUNIT_ASSERT(
             pDoc->OpenBookmarkDoc(createFileURL(u"slide-import-object-style-source.odp")));
         CPPUNIT_ASSERT(pDoc->InsertFileAsPage(aBookmarkList, nullptr,
-                                              InsertBookmarkOptions::ForSlideImport(
-                                                  /*bKeepDesign=*/true),
+                                              InsertBookmarkOptions::ForSlideImport(),
                                               3, nullptr, /*oScaleObjects=*/true));
         pDoc->CloseBookmarkDoc();
     }
@@ -1964,7 +1923,7 @@ void SdMiscTest::testInsertFileAsPageKeepDesignScalesSharedMasterOnce()
 
     CPPUNIT_ASSERT(pXImpressDocument->insertPagesFromFile(
         createFileURL(u"slide-import-shared-master-source.odp"),
-        "{\"slides\":[0,1],\"at\":1,\"keepDesign\":true}"_ostr));
+        "{\"slides\":[0,1],\"at\":1}"_ostr));
     CPPUNIT_ASSERT_EQUAL(sal_uInt16(4), pDoc->GetSdPageCount(PageKind::Standard));
 
     // 80pt and 40pt are 2822 and 1411 hundredths of a millimetre.
@@ -1989,16 +1948,15 @@ void SdMiscTest::testInsertFileAsPageKeepDesignScalesSharedMasterOnce()
 
 void SdMiscTest::testInsertFileAsPageKeepDesign()
 {
-    // Pages inserted from another presentation keep their own design when the
-    // options ask for it: the source master pages come along.
+    // Pages inserted from another presentation keep their own design: the
+    // source master pages come along.
     SdDrawDocument* pDoc = loadSlideImportDocs();
 
     const sal_uInt16 nMasterCountBefore = pDoc->GetMasterPageCount();
 
     std::vector<OUString> aBookmarkList{ u"SourceA"_ustr };
     CPPUNIT_ASSERT(pDoc->InsertFileAsPage(aBookmarkList, nullptr,
-                                          InsertBookmarkOptions::ForSlideImport(
-                                              /*bKeepDesign=*/true),
+                                          InsertBookmarkOptions::ForSlideImport(),
                                           3, nullptr, /*oScaleObjects=*/true));
     pDoc->CloseBookmarkDoc();
 
@@ -2033,8 +1991,7 @@ void SdMiscTest::testInsertFileAsPageKeepDesignSameMasterName()
 
     std::vector<OUString> aBookmarkList{ u"SourceRed"_ustr };
     CPPUNIT_ASSERT(pDoc->InsertFileAsPage(aBookmarkList, nullptr,
-                                          InsertBookmarkOptions::ForSlideImport(
-                                              /*bKeepDesign=*/true),
+                                          InsertBookmarkOptions::ForSlideImport(),
                                           3, nullptr, /*oScaleObjects=*/true));
     pDoc->CloseBookmarkDoc();
 
@@ -2078,8 +2035,7 @@ void SdMiscTest::testInsertFileAsPageKeepDesignSameMasterNameAndDesign()
 
     std::vector<OUString> aBookmarkList{ u"SourceRed"_ustr };
     CPPUNIT_ASSERT(pDoc->InsertFileAsPage(aBookmarkList, nullptr,
-                                          InsertBookmarkOptions::ForSlideImport(
-                                              /*bKeepDesign=*/true),
+                                          InsertBookmarkOptions::ForSlideImport(),
                                           3, nullptr, /*oScaleObjects=*/true));
     pDoc->CloseBookmarkDoc();
 
@@ -2116,7 +2072,7 @@ void SdMiscTest::testSlideImportRoundTripKeepsMasterBackground()
     SdDrawDocument* pDoc = pDestination->GetDoc();
     CPPUNIT_ASSERT(pDestination->insertPagesFromFile(
         aStaged.GetURL(),
-        "{\"slides\":[0],\"at\":1,\"keepDesign\":true,\"link\":true,"
+        "{\"slides\":[0],\"at\":1,\"link\":true,"
         "\"source\":\"deck.odp\"}"_ostr));
 
     CPPUNIT_ASSERT_EQUAL(sal_uInt16(2), pDoc->GetSdPageCount(PageKind::Standard));
@@ -2158,8 +2114,7 @@ void SdMiscTest::testInsertFileAsPageKeepDesignTwiceSharesMaster()
         CPPUNIT_ASSERT(
             pDoc->OpenBookmarkDoc(createFileURL(u"slide-import-same-master-name-source.odp")));
         CPPUNIT_ASSERT(pDoc->InsertFileAsPage(aBookmarkList, nullptr,
-                                              InsertBookmarkOptions::ForSlideImport(
-                                                  /*bKeepDesign=*/true),
+                                              InsertBookmarkOptions::ForSlideImport(),
                                               3, nullptr, /*oScaleObjects=*/true));
         pDoc->CloseBookmarkDoc();
     }

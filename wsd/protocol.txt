@@ -283,7 +283,7 @@ linkpickerresult id=<n> [path=<path>]
     kit takes the answer of the server alone; it never gets the client's.
 
 slideimport insert file=<staged name> [source=<source name>] [slides=<i0,i1,...>]
-                   [at=<S>] [keepdesign=<0|1>] [link=<0|1>] [time=<source time>]
+                   [at=<S>] [link=<0|1>] [time=<source time>]
                    [sourcepositions=<p0,p1,...>]
                    [as=<slides|section|presentation>] [id=<source section id>]
                    [name=<source unit name>]
@@ -297,8 +297,7 @@ slideimport insert file=<staged name> [source=<source name>] [slides=<i0,i1,...>
     page of the file.
 
     The pages are inserted before slide <S>; a missing or out-of-range <S>
-    appends them at the end. keepdesign=1 copies the design of the file along;
-    keepdesign=0 makes the inserted pages adopt the design of this document.
+    appends them at the end. The pages keep the design of the file.
 
     <source> names the source document as the user knows it, percent-encoded
     like the staged name: a document name holding no path. link=1 keeps the

@@ -1361,8 +1361,7 @@ sal_Int32 SlideLinkManager::ReadUnitSlides(sal_Int32 nStart, sal_Int32 nEnd,
     if (!xModel.is())
         return -1;
     rtl::Reference<SdDrawPagesAccess> xPages = xModel->getSdDrawPages();
-    const InsertBookmarkOptions aOptions
-        = InsertBookmarkOptions::ForSlideImport(/*bKeepDesign=*/true);
+    const InsertBookmarkOptions aOptions = InsertBookmarkOptions::ForSlideImport();
     // Reads the slides rNames in after the slide at nSlide, and links them. The slides keep the
     // design of the source, as a refreshed slide does.
     const auto aReadAfter

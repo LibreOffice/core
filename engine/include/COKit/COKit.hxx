@@ -1222,23 +1222,22 @@ struct COKitDocument
      * Inserts pages of the presentation at pUrl into this document.
      *
      * @param pUrl the presentation to take the pages from, as a URL.
-     * @param pJsonOptions names the pages to take as "slides", an empty list taking every
-     *        page, the slide to insert before as "at", whether the pages keep the design of
-     *        the file they came from as "keepDesign", whether they stay linked to the
-     *        document named by "source" as "link", and the time that source was last
-     *        modified as "lastModifiedTime", recorded on each link. "sourcePositions"
-     *        names the position each inserted page's slide holds in the source, counted from
-     *        one, one for every page inserted or none at all: a page given a position is
-     *        linked to that position rather than to one slide, so a refresh reads whichever
+     * @param pJsonOptions names the pages to take as "slides", an empty list taking every page, the
+     *        slide to insert before as "at", whether they stay linked to the document named by
+     *        "source" as "link", and the time that source was last modified as "lastModifiedTime",
+     *        recorded on each link. The pages keep the design of the file they came from.
+     *        "sourcePositions" names the position each inserted page's slide holds in the source,
+     *        counted from one, one for every page inserted or none at all: a page given a position
+     *        is linked to that position rather than to one slide, so a refresh reads whichever
      *        slide stands there. "as" says what the pages go in as: "slides", the default;
-     *        "section", a section of their own at "at" whose identifier in the source is
-     *        "sourceId" and whose name there is "sourceName", linked to that source section
-     *        when "link" is set; or "presentation", every page of the file at "at" in the
-     *        sections of the file, the pages outside any section in one section named
-     *        "sourceName" first, with a link over them all when "link" is set and one per
-     *        section the file identifies. The pages that follow a section keep a section apart
-     *        from it. A section asks for no "sourcePositions", and a presentation for no
-     *        "slides", no "sourcePositions" and no "sourceId".
+     *        "section", a section of their own at "at" whose identifier in the source is "sourceId"
+     *        and whose name there is "sourceName", linked to that source section when "link" is
+     *        set; or "presentation", every page of the file at "at" in the sections of the file,
+     *        the pages outside any section in one section named "sourceName" first, with a link
+     *        over them all when "link" is set and one per section the file identifies. The pages
+     *        that follow a section keep a section apart from it. A section asks for no
+     *        "sourcePositions", and a presentation for no "slides", no "sourcePositions" and no
+     *        "sourceId".
      * @return whether the pages were inserted.
      */
     virtual bool insertPagesFromFile(const char* pUrl, const char* pJsonOptions) = 0;

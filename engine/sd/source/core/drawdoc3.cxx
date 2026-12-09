@@ -607,13 +607,12 @@ void SdDrawDocument::collectLayoutsToTransfer(const PageNameList& rBookmarkList,
     sal_uInt16 nCount = bMergeMasterPagesOnly ? rPageCounts.nMasterPageCount : rPageCounts.nSourcePageCount;// Replace by pageCounts to add the masterpagecount
 
     // The inserted pages keep the design they came with when they bring their master pages
-    // along and do not take the design of this document. Settling the name that design lands
-    // under renames it in the document the pages are read from, so it is done only for the
-    // copy this document opened for the insert and closes again afterwards. A document the
-    // caller handed over belongs to whoever opened it, and a rename there would reach a
-    // presentation somebody is editing.
-    const bool bKeepSourceDesign = !rOptions.bAdoptTargetDesign && rOptions.bMergeMasterPages
-                                   && !bMergeMasterPagesOnly && mxBookmarkDocShRef.is()
+    // along. Settling the name that design lands under renames it in the document the pages
+    // are read from, so it is done only for the copy this document opened for the insert and
+    // closes again afterwards. A document the caller handed over belongs to whoever opened it,
+    // and a rename there would reach a presentation somebody is editing.
+    const bool bKeepSourceDesign = rOptions.bMergeMasterPages && !bMergeMasterPagesOnly
+                                   && mxBookmarkDocShRef.is()
                                    && mxBookmarkDocShRef->GetDoc() == pBookmarkDoc;
 
     InsertBookmarkAsPage_FindDuplicateLayouts aSearchFunctor(aLayoutsToTransfer,
@@ -1049,18 +1048,6 @@ void SdDrawDocument::updateInsertedPages(PageInsertionParams& rParams,
 
     sal_uInt16 nSdPageEnd = nSdPageStart + nUpdatedPages - 1;
 
-    // When the inserted pages adopt the destination design, bind them to the
-    // layout of the destination page right before them; for an insert at the
-    // start that is the first destination page, now right after the block.
-    OUString aTargetLayoutName;
-    if (rOptions.bAdoptTargetDesign)
-    {
-        sal_uInt16 nRefSdPage = nSdPageStart > 0 ? nSdPageStart - 1 : nSdPageEnd + 1;
-        if (nRefSdPage < GetSdPageCount(PageKind::Standard))
-            aTargetLayoutName
-                = GetBaseLayoutName(GetSdPage(nRefSdPage, PageKind::Standard)->GetLayoutName());
-    }
-
     const bool bRemoveEmptyPresObj =
             (rParams.pBookmarkDoc->GetDocumentType() == DocumentType::Impress) &&
             (GetDocumentType() == DocumentType::Draw);
@@ -1084,11 +1071,7 @@ void SdDrawDocument::updateInsertedPages(PageInsertionParams& rParams,
 
             ++pExchangeIter;
         }
-        // Bind the page to the destination design's layout, or to the layout
-        // the page carried along from its source document.
-        OUString aLayout = aTargetLayoutName.isEmpty()
-            ? GetBaseLayoutName(rParams.mainProps.pPage->GetLayoutName())
-            : aTargetLayoutName;
+        OUString aLayout = GetBaseLayoutName(rParams.mainProps.pPage->GetLayoutName());
 
         // update layout and referred master page
         rParams.mainProps.pPage->SetPresentationLayout(aLayout);
@@ -2890,12 +2873,9 @@ bool SdDrawDocument::InsertFileAsPage(
     // the pages, else, the text objects won't reference their styles anymore.
     SfxUndoManager* pUndoMgr = beginUndoAction();
 
-    // Collect layout names that need to be transferred. When the inserted
-    // pages adopt the destination design, the source layouts stay behind and
-    // the list stays empty.
+    // Collect layout names that need to be transferred
     SlideLayoutNameList aLayoutsToTransfer;
-    if (!rOptions.bAdoptTargetDesign)
-        collectLayoutsToTransfer(rBookmarkList, aInsertParams.pBookmarkDoc, aLayoutsToTransfer, pageCounts, rOptions);
+    collectLayoutsToTransfer(rBookmarkList, aInsertParams.pBookmarkDoc, aLayoutsToTransfer, pageCounts, rOptions);
 
     // Copy the style that we actually need.
     SdStyleSheetPool& rBookmarkStyleSheetPool = dynamic_cast<SdStyleSheetPool&>(*aInsertParams.pBookmarkDoc->GetStyleSheetPool());

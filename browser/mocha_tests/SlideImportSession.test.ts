@@ -53,8 +53,7 @@ describe('SlideImportSession', function () {
 			' source=' +
 			encodeURIComponent(source) +
 			' at=' +
-			at +
-			' keepdesign=1'
+			at
 		);
 	}
 

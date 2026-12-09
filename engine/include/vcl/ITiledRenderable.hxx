@@ -553,19 +553,18 @@ public:
         return true;
     }
 
-    /** Inserts pages of the presentation at rFileUrl into this document. rJsonOptions names
-        the pages to take as "slides", an empty list taking every page, the slide to insert
-        before as "at", whether the pages keep the design of the file they came from as
-        "keepDesign", whether they stay linked to the document named by "source" as "link",
-        and the time that source was last modified as "lastModifiedTime", recorded on each
-        link. "as" says what the pages go in as: "slides", the default; "section", a section
-        of their own at "at" whose identifier in the source is "sourceId" and whose name there
-        is "sourceName", linked to that source section when "link" is set; or "presentation",
-        every page of the file at "at" in the sections of the file, the pages outside any
-        section in one section named "sourceName" first, with a link over them all when "link"
-        is set and one per section the file identifies. The pages that follow a section keep a
-        section apart from it. The pages, the sections and the links are one undo step (Impress
-        only function) */
+    /** Inserts pages of the presentation at rFileUrl into this document. rJsonOptions names the
+        pages to take as "slides", an empty list taking every page, the slide to insert before as
+        "at", whether they stay linked to the document named by "source" as "link", and the time
+        that source was last modified as "lastModifiedTime", recorded on each link. The pages keep
+        the design of the file they came from. "as" says what the pages go in as: "slides", the
+        default; "section", a section of their own at "at" whose identifier in the source is
+        "sourceId" and whose name there is "sourceName", linked to that source section when "link"
+        is set; or "presentation", every page of the file at "at" in the sections of the file, the
+        pages outside any section in one section named "sourceName" first, with a link over them all
+        when "link" is set and one per section the file identifies. The pages that follow a section
+        keep a section apart from it. The pages, the sections and the links are one undo step
+        (Impress only function) */
     virtual bool insertPagesFromFile(const OUString& /*rFileUrl*/, const OString& /*rJsonOptions*/)
     {
         return false;

@@ -8956,7 +8956,6 @@ bool SdXImpressDocument::insertPagesFromFile(const OUString& rFileUrl, const OSt
         return false;
 
     sal_Int32 nAt = -1;
-    bool bKeepDesign = false;
     bool bLink = false;
     OUString aSourceName;
     OUString aLastModifiedTime;
@@ -8971,7 +8970,6 @@ bool SdXImpressDocument::insertPagesFromFile(const OUString& rFileUrl, const OSt
         boost::property_tree::ptree aTree;
         boost::property_tree::read_json(aStream, aTree);
         nAt = aTree.get<sal_Int32>("at", -1);
-        bKeepDesign = aTree.get<bool>("keepDesign", false);
         bLink = aTree.get<bool>("link", false);
         aSourceName = OStringToOUString(aTree.get<std::string>("source", ""),
                                         RTL_TEXTENCODING_UTF8);
@@ -9061,7 +9059,7 @@ bool SdXImpressDocument::insertPagesFromFile(const OUString& rFileUrl, const OSt
 
     const sal_Int32 nInsertedCount
         = sd::SlideLink::InsertPages(*mpDoc, *pSource, aBookmarkList,
-                                     InsertBookmarkOptions::ForSlideImport(bKeepDesign),
+                                     InsertBookmarkOptions::ForSlideImport(),
                                      nInsertPos);
     if (nInsertedCount < 0)
         return false;
@@ -9168,7 +9166,7 @@ bool SdXImpressDocument::exportPages(const std::vector<sal_Int32>& rPages, const
     }
 
     const sal_uInt16 nPagesBefore = pTarget->GetSdPageCount(PageKind::Standard);
-    InsertBookmarkOptions aOptions = InsertBookmarkOptions::ForSlideImport(/*bKeepDesign=*/true);
+    InsertBookmarkOptions aOptions = InsertBookmarkOptions::ForSlideImport();
     if (!pTarget->InsertFileAsPage(aPageNames, /*pExchangeList=*/nullptr, aOptions,
                                    /*nInsertPos=*/0xFFFF, mpDocShell, /*oScaleObjects=*/true))
         return false;

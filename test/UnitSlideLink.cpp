@@ -279,7 +279,7 @@ UnitBase::TestResult UnitSlideLink::testSlideLinkList()
         // An insert names the source document, and the slides it takes from the staged file
         // are linked to it. It also names the time the source was last modified.
         helpers::sendTextFrame(
-            socket, insertCommand("slides=0,1 at=0 keepdesign=0 link=1 time=2021-05-05T10:00:00Z"),
+            socket, insertCommand("slides=0,1 at=0 link=1 time=2021-05-05T10:00:00Z"),
             testname);
         const std::string insertReply =
             helpers::getResponseString(socket, "slideimport:", testname);
@@ -305,7 +305,7 @@ UnitBase::TestResult UnitSlideLink::testSlideLinkList()
         // A plain copy of the same slides is no link, so the list still holds
         // the two linked pages alone.
         stageSource(socket, "source.odp");
-        helpers::sendTextFrame(socket, insertCommand("slides=0,1 keepdesign=0 link=0"), testname);
+        helpers::sendTextFrame(socket, insertCommand("slides=0,1 link=0"), testname);
         helpers::getResponseString(socket, "slideimport:", testname);
         getParts(getLinks(socket), 2);
 
@@ -313,7 +313,7 @@ UnitBase::TestResult UnitSlideLink::testSlideLinkList()
         // position, which is what a source keeping no slide identifiers can be matched by later.
         stageSource(socket, "source.odp");
         helpers::sendTextFrame(
-            socket, insertCommand("slides=2 at=0 keepdesign=0 link=1 sourcepositions=3"), testname);
+            socket, insertCommand("slides=2 at=0 link=1 sourcepositions=3"), testname);
         helpers::getResponseString(socket, "slideimport:", testname);
         Poco::JSON::Array::Ptr named = getLinks(socket);
         LOK_ASSERT_EQUAL(static_cast<std::size_t>(3), named->size());
@@ -327,7 +327,7 @@ UnitBase::TestResult UnitSlideLink::testSlideLinkList()
         // An insert that names no slides takes every page of the staged file, and reports how
         // many pages it added.
         stageSource(socket, "source.odp");
-        helpers::sendTextFrame(socket, insertCommand("at=0 keepdesign=0 link=0"), testname);
+        helpers::sendTextFrame(socket, insertCommand("at=0 link=0"), testname);
         const std::string wholeReply = helpers::getResponseString(socket, "slideimport:", testname);
         Poco::JSON::Object::Ptr wholeObject = helpers::parseJsonReply(wholeReply, "slideimport:");
         LOK_ASSERT_EQUAL(std::string("inserted"), wholeObject->getValue<std::string>("status"));
@@ -336,7 +336,7 @@ UnitBase::TestResult UnitSlideLink::testSlideLinkList()
         // A source is a persistent link the storage resolves.
         stageSource(socket, "source.odp");
         helpers::sendTextFrame(socket,
-                               insertCommand("slides=0 at=0 keepdesign=0 link=1", /*named=*/false) +
+                               insertCommand("slides=0 at=0 link=1", /*named=*/false) +
                                    " source=https%3A%2F%2Fstorage.example%2Ffiles%2F42",
                                testname);
         helpers::getResponseString(socket, "slideimport:", testname);
@@ -377,7 +377,7 @@ UnitBase::TestResult UnitSlideLink::testSlideLinkSection()
         // Slides inserted with the section of the source they make up go in as a linked section.
         helpers::sendTextFrame(
             socket,
-            insertCommand("slides=0,1 at=0 keepdesign=0 link=1 time=2021-05-05T10:00:00Z "
+            insertCommand("slides=0,1 at=0 link=1 time=2021-05-05T10:00:00Z "
                           "as=section id=%7BD2A46A4F-3C82-4E7B-A6B3-9F1E5C0D7A21%7D "
                           "name=Opening%20slides"),
             testname);
@@ -515,7 +515,7 @@ UnitBase::TestResult UnitSlideLink::testSlideLinkPresentation()
         // section named after the source document, under one link over them all.
         stageSource(socket, "source.odp", "slide-link-presentation.odp");
         helpers::sendTextFrame(socket,
-                               insertCommand("at=0 keepdesign=0 link=1 time=2021-05-05T10:00:00Z "
+                               insertCommand("at=0 link=1 time=2021-05-05T10:00:00Z "
                                              "as=presentation name=Q3%20deck.odp"),
                                testname);
         const std::string insertReply =
@@ -801,7 +801,7 @@ UnitBase::TestResult UnitSlideLink::testSlideLinkRefresh()
         std::shared_ptr<http::WebSocketSession> socket = load(socketPoll, documentURL);
         stageSource(socket, "source.odp");
 
-        helpers::sendTextFrame(socket, insertCommand("slides=0,1 at=0 keepdesign=0 link=1"),
+        helpers::sendTextFrame(socket, insertCommand("slides=0,1 at=0 link=1"),
                                testname);
         helpers::getResponseString(socket, "slideimport:", testname);
 
@@ -889,7 +889,7 @@ UnitBase::TestResult UnitSlideLink::testSlideLinkBreak()
         std::shared_ptr<http::WebSocketSession> socket = load(socketPoll, documentURL);
         stageSource(socket, "source.odp");
 
-        helpers::sendTextFrame(socket, insertCommand("slides=0,1 at=0 keepdesign=0 link=1"),
+        helpers::sendTextFrame(socket, insertCommand("slides=0,1 at=0 link=1"),
                                testname);
         helpers::getResponseString(socket, "slideimport:", testname);
 

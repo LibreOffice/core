@@ -1534,7 +1534,7 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideImportLink)
     // A slide inserted as a link reports the source document, the slide of it that it came
     // from, and the time that source was last modified.
     CPPUNIT_ASSERT(pXImpressDocument->insertPagesFromFile(
-        aSourceUrl, "{\"slides\":[0],\"at\":1,\"keepDesign\":false,\"link\":true,"
+        aSourceUrl, "{\"slides\":[0],\"at\":1,\"link\":true,"
                     "\"source\":\"Q3 #1 100%.odp\",\"lastModifiedTime\":\"2020-09-13T12:26:40Z\"}"_ostr));
     const sd::SlideLinkRecord* pLinked = findSlideLink(*pDoc, 1);
     CPPUNIT_ASSERT(pLinked);
@@ -1545,8 +1545,7 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideImportLink)
     // A slide inserted from the same file without asking for a link is a plain copy, which is
     // linked to nothing.
     CPPUNIT_ASSERT(pXImpressDocument->insertPagesFromFile(
-        aSourceUrl,
-        "{\"slides\":[0],\"at\":2,\"keepDesign\":false,\"source\":\"Q3 #1 100%.odp\"}"_ostr));
+        aSourceUrl, "{\"slides\":[0],\"at\":2,\"source\":\"Q3 #1 100%.odp\"}"_ostr));
     CPPUNIT_ASSERT(!findSlideLink(*pDoc, 2));
 
     // An insert that names no source document has nothing for a link to record, so one that
@@ -1589,8 +1588,8 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideImportScalesLetterSizes)
 
     const OUString aSourceUrl
         = m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-wide-source.odp");
-    CPPUNIT_ASSERT(pXImpressDocument->insertPagesFromFile(
-        aSourceUrl, "{\"slides\":[0],\"at\":0,\"keepDesign\":true}"_ostr));
+    CPPUNIT_ASSERT(
+        pXImpressDocument->insertPagesFromFile(aSourceUrl, "{\"slides\":[0],\"at\":0}"_ostr));
 
     // The title holds one run of 80pt and the text box below it one run of 40pt, which are
     // 2822 and 1411 hundredths of a millimetre. Without the accompanying fix in place, this
@@ -1635,8 +1634,8 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testTextFollowsEachDirectionsOwnScale
 
     const OUString aSourceUrl
         = m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-wide-source.odp");
-    CPPUNIT_ASSERT(pXImpressDocument->insertPagesFromFile(
-        aSourceUrl, "{\"slides\":[0],\"at\":0,\"keepDesign\":true}"_ostr));
+    CPPUNIT_ASSERT(
+        pXImpressDocument->insertPagesFromFile(aSourceUrl, "{\"slides\":[0],\"at\":0}"_ostr));
 
     // The room between one letter and the next runs across the text; the room a paragraph keeps
     // above itself runs down it. Both are held by the shape here rather than by the text.
@@ -2479,8 +2478,7 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideImportKeepDesignUndoRedo)
     SdDrawDocument* pDoc = pXImpressDocument->GetDoc();
     const sal_uInt16 nMasters = pDoc->GetMasterSdPageCount(PageKind::Standard);
 
-    CPPUNIT_ASSERT(pXImpressDocument->insertPagesFromFile(aSourceDeck.GetURL(),
-                                                          "{\"keepDesign\":true}"_ostr));
+    CPPUNIT_ASSERT(pXImpressDocument->insertPagesFromFile(aSourceDeck.GetURL(), "{}"_ostr));
     CPPUNIT_ASSERT_EQUAL(sal_uInt16(4), pDoc->GetSdPageCount(PageKind::Standard));
     const sal_uInt16 nMastersInserted = pDoc->GetMasterSdPageCount(PageKind::Standard);
     CPPUNIT_ASSERT(nMastersInserted > nMasters);

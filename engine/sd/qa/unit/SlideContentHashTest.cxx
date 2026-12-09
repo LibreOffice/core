@@ -683,7 +683,7 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshBringsChangedMasterPage)
 
     newPresentation();
     CPPUNIT_ASSERT(getDocument().insertPagesFromFile(
-        aFirstUrl, "{\"link\":true,\"keepDesign\":true,\"source\":\"Source.odp\","
+        aFirstUrl, "{\"link\":true,\"source\":\"Source.odp\","
                    "\"lastModifiedTime\":\"2026-11-01T09:00:00Z\"}"_ostr));
     const sal_Int32 nMasters = getMasters()->getCount();
     CPPUNIT_ASSERT_EQUAL(sal_Int32(0x112233), getBackground(1));

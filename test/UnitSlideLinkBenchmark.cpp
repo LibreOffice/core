@@ -349,7 +349,7 @@ class UnitSlideLinkBenchmark : public WopiTestServer
                 _phase = Phase::WaitInsert;
                 WSD_CMD("slideimport insert file=" + Uri::encode(staged) +
                         " source=" + encodedSourceLink() +
-                        " keepdesign=1 link=1 time=2026-11-01T09:00:00Z");
+                        " link=1 time=2026-11-01T09:00:00Z");
             }
             else
             {

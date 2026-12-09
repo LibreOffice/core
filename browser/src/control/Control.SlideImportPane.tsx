@@ -1892,17 +1892,13 @@ class SlideImportPane {
   }
 
   // What the options are set to, for the line that stands in for them while
-  // they are closed. A setting left at its default is not named, so the line
-  // says what someone chose and nothing else.
+  // they are closed: whether the inserted slides stay linked to their source,
+  // and what a linked slide follows.
   private optionsSummary(): string {
     const session = this.session;
-    const parts: string[] = [];
-    if (session.keepDesign) parts.push(_('Original design'));
-    if (!session.linkToSource || !session.canLink) parts.push(_('Not linked'));
-    else if (session.linkByPosition)
-      parts.push(_('Linked, follows the slide number'));
-    else parts.push(_('Linked, follows the slide'));
-    return parts.join(' \u00b7 ');
+    if (!session.linkToSource || !session.canLink) return _('Not linked');
+    if (session.linkByPosition) return _('Linked, follows the slide number');
+    return _('Linked, follows the slide');
   }
 
   private updateOptionsSummary(): void {
@@ -1929,17 +1925,6 @@ class SlideImportPane {
     const session = this.session;
     const body = (
       <div class="slide-import-options-body" id="slide-import-options-body">
-        <label class="slide-import-keepdesign">
-          <input
-            type="checkbox"
-            checked={session.keepDesign}
-            onChange={(e: Event) => {
-              session.setKeepDesign((e.target as HTMLInputElement).checked);
-              this.updateOptionsSummary();
-            }}
-          />
-          {_('Keep original design')}
-        </label>
         <label
           class="slide-import-linksource"
           data-cooltip={
