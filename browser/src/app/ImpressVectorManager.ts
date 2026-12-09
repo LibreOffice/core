@@ -416,9 +416,12 @@ class ImpressVectorManager extends VectorPartManagerBase {
 			if (sceneId !== undefined) {
 				const onThePage = context.getTransform();
 				// a step of a key shows as made until the engine answers for it
-				const step = Turn3DInteraction.keyStepIn(data);
+				const step = Turn3DInteraction.keyStepIn(data).find(
+					(change: Changed3D) =>
+						cool.Scene3D.liesIn(data, change.sceneId, sceneId),
+				);
 				const drawnData =
-					step && cool.Scene3D.liesIn(data, step.sceneId, sceneId) ?
+					step ?
 						(cool.Scene3DPainter.withTheTransforms(
 							data,
 							step.sceneId,

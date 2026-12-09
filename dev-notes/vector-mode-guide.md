@@ -608,7 +608,8 @@ A group is selected as one object. To work on what it holds you enter it.
     vectorMultiSelection is the frame's alone. A drag of one scene's handle works out the angles
     from that scene's size and turns every scene by the same angles, each about its own middle,
     about the pair of axes in use, one step to undo. A click, or Return or Space, on it switches
-    the pair for all, and an arrow key turns all by a step.
+    the pair for all, an arrow key turns all by a step, also held down, and 0 takes the turns in
+    3D of all of them away.
   The option vectorMultiSelection picks which handles are shown: the frame's, each object's, or
   both (see the options).
 - Inside a group, Tab, Ctrl + Home and Ctrl + End travel the objects of that group.

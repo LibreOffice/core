@@ -4130,8 +4130,14 @@ class EachObjectHandles extends HandleGroup {
 	/// Return and Space on the handle above an object switch between turning and shearing, as a
 	/// click on it does.
 	public pressByKey(handle: SelectionHandle, event: KeyboardEvent): boolean {
-		if (handle.kind === EachObjectHandles.turn3DKind)
+		if (handle.kind === EachObjectHandles.turn3DKind) {
+			// 0 takes the turns in 3D of all of them away, where there are any
+			if (event.key === '0') {
+				EachTurn3DInteraction.uprightByKey(this.selection);
+				return true;
+			}
 			return this.pressLikeAClick(handle, event);
+		}
 		if (handle.kind !== EachObjectHandles.turningKind) return false;
 		if (event.key !== 'Enter' && event.key !== ' ') return false;
 		if (!this.selection.shearingIsOffered()) return false;

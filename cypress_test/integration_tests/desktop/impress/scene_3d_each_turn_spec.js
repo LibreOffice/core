@@ -174,4 +174,50 @@ describe(['tagdesktop'], 'A 3D turn of several scenes on a vector slide', functi
 			expect(scenes[0].scene3D.transformation[0]).to.be.closeTo(Math.cos(Math.PI / 180), 1e-6);
 		});
 	});
+
+	// puts the keyboard on the handle of the small scene that turns in 3D
+	function keyboardOnTheSmallScene(win) {
+		cy.then(function() {
+			var small = theScenes(win)[1];
+			win.document.getElementById('clipboard-area').focus();
+			selection(win).travel.goTo('each.' + small.id + '.turn3d');
+			expect(selection(win).travel.whichIsActive()).to.equal('each.' + small.id + '.turn3d');
+		});
+	}
+
+	it('Keys pressed before the engine answers each turn both scenes on by a step.', function() {
+		var win = this.win;
+		selectBoth(win);
+		keyboardOnTheSmallScene(win);
+		for (var step = 0; step < 5; ++step)
+			cy.realPress('ArrowRight');
+
+		cy.wrap(null).should(function() {
+			var scenes = theScenes(win);
+			expectTheSameTurn(scenes[0].scene3D.transformation, scenes[1].scene3D.transformation);
+			expect(scenes[0].scene3D.transformation[0], 'five degrees about the upright axis')
+				.to.be.closeTo(Math.cos(5 * Math.PI / 180), 1e-6);
+		});
+	});
+
+	it('0 on the handle of one scene takes the turns of both away.', function() {
+		var win = this.win;
+		selectBoth(win);
+		keyboardOnTheSmallScene(win);
+		cy.realPress(['Shift', 'ArrowRight']);
+		cy.wrap(null).should(function() {
+			theScenes(win).forEach(function(scene) {
+				expect(isIdentity(scene.scene3D.transformation), 'turned').to.equal(false);
+			});
+		});
+
+		cy.realPress('0');
+		cy.wrap(null).should(function() {
+			theScenes(win).forEach(function(scene) {
+				turnOf(scene.scene3D.transformation).forEach(function(value, at) {
+					expect(value, 'upright').to.be.closeTo([1, 0, 0, 0, 1, 0, 0, 0, 1][at], 1e-6);
+				});
+			});
+		});
+	});
 });
