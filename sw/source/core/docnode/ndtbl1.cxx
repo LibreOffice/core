@@ -19,6 +19,7 @@
 
 #include <hintids.hxx>
 #include <editeng/boxitem.hxx>
+#include <editeng/lineitem.hxx>
 #include <editeng/brushitem.hxx>
 #include <editeng/frmdiritem.hxx>
 #include <fesh.hxx>
@@ -711,6 +712,8 @@ void SwDoc::SetTabBorders( const SwCursor& rCursor, const SfxItemSet& rSet )
     aFormatCmp.reserve( 255 );
     const SvxBoxItem* pSetBox;
     const SvxBoxInfoItem *pSetBoxInfo;
+    const SvxLineItem* pSetDiagonalTLBR = nullptr;
+    const SvxLineItem* pSetDiagonalBLTR = nullptr;
 
     const SvxBorderLine* pLeft = nullptr;
     const SvxBorderLine* pRight = nullptr;
@@ -724,6 +727,20 @@ void SwDoc::SetTabBorders( const SwCursor& rCursor, const SfxItemSet& rSet )
 
     // The Flags in the BoxInfo Item decide whether a BorderLine is valid!
     pSetBoxInfo = rSet.GetItemIfSet( SID_ATTR_BORDER_INNER, false );
+    const sal_uInt16 nDiagonalTLBRWhich = rSet.GetPool()->GetWhichIDFromSlotID(SID_ATTR_BORDER_DIAG_TLBR);
+    const sal_uInt16 nDiagonalBLTRWhich = rSet.GetPool()->GetWhichIDFromSlotID(SID_ATTR_BORDER_DIAG_BLTR);
+    if (rSet.GetItemState(nDiagonalTLBRWhich, false) == SfxItemState::SET)
+        pSetDiagonalTLBR = rSet.GetItemIfSet(TypedWhichId<SvxLineItem>(nDiagonalTLBRWhich), false);
+    if (rSet.GetItemState(nDiagonalBLTRWhich, false) == SfxItemState::SET)
+        pSetDiagonalBLTR = rSet.GetItemIfSet(TypedWhichId<SvxLineItem>(nDiagonalBLTRWhich), false);
+
+    SvxLineItem aDiagonalTLBR(RES_BOX_DIAGONAL_TLBR);
+    SvxLineItem aDiagonalBLTR(RES_BOX_DIAGONAL_BLTR);
+    if (pSetDiagonalTLBR)
+        aDiagonalTLBR.SetLine(pSetDiagonalTLBR->GetLine());
+    if (pSetDiagonalBLTR)
+        aDiagonalBLTR.SetLine(pSetDiagonalBLTR->GetLine());
+
     if( pSetBoxInfo )
     {
         pHori = pSetBoxInfo->GetHori();
@@ -753,6 +770,9 @@ void SwDoc::SetTabBorders( const SwCursor& rCursor, const SfxItemSet& rSet )
         bTopValid = bBottomValid = bLeftValid = bRightValid = false;
         pSetBox = nullptr;
     }
+    const bool bSetBoxBorders = pSetBox || pSetBoxInfo;
+    if (!bSetBoxBorders)
+        bHoriValid = bVertValid = false;
 
     bool bFirst = true;
     for ( SwSelUnions::size_type i = 0; i < aUnions.size(); ++i )
@@ -807,7 +827,6 @@ void SwDoc::SetTabBorders( const SwCursor& rCursor, const SfxItemSet& rSet )
             SvxBoxItem aBox( pCell->GetFormat()->GetBox() );
 
             sal_Int16 nType = 0;
-
             // Top Border
             if( bTopValid )
             {
@@ -926,7 +945,12 @@ void SwDoc::SetTabBorders( const SwCursor& rCursor, const SfxItemSet& rSet )
             {
                 SwFrameFormat* pOld = rBox.GetFrameFormat();
                 SwFrameFormat* pNew = rBox.ClaimFrameFormat();
-                pNew->SetFormatAttr( aBox );
+                if (bSetBoxBorders)
+                    pNew->SetFormatAttr(aBox);
+                if (pSetDiagonalTLBR)
+                    pNew->SetFormatAttr(aDiagonalTLBR);
+                if (pSetDiagonalBLTR)
+                    pNew->SetFormatAttr(aDiagonalBLTR);
                 aFormatCmp.push_back(std::make_unique<SwTableFormatCmp>(pOld, pNew, nType));
             }
         }
@@ -1084,6 +1108,15 @@ void SwDoc::GetTabBorders( const SwCursor& rCursor, SfxItemSet& rSet )
          bDistanceSet = false,
          bRTLTab      = false;
 
+    const sal_uInt16 nDiagonalTLBRWhich = rSet.GetPool()->GetWhichIDFromSlotID(SID_ATTR_BORDER_DIAG_TLBR);
+    const sal_uInt16 nDiagonalBLTRWhich = rSet.GetPool()->GetWhichIDFromSlotID(SID_ATTR_BORDER_DIAG_BLTR);
+    const bool bHasDiagonalTLBR = rSet.GetItemState(nDiagonalTLBRWhich, false) != SfxItemState::UNKNOWN;
+    const bool bHasDiagonalBLTR = rSet.GetItemState(nDiagonalBLTRWhich, false) != SfxItemState::UNKNOWN;
+    SvxLineItem aSetDiagonalTLBR(RES_BOX_DIAGONAL_TLBR);
+    SvxLineItem aSetDiagonalBLTR(RES_BOX_DIAGONAL_BLTR);
+    bool bDiagonalTLBRSet = false, bDiagonalBLTRSet = false;
+    bool bDiagonalTLBRValid = true, bDiagonalBLTRValid = true;
+
     aSetBoxInfo.ResetFlags();
 
     for ( SwSelUnions::size_type i = 0; i < aUnions.size(); ++i )
@@ -1123,6 +1156,38 @@ void SwDoc::GetTabBorders( const SwCursor& rCursor, SfxItemSet& rSet )
 
             const SwFrameFormat  *pFormat  = pCell->GetFormat();
             const SvxBoxItem  &rBox  = pFormat->GetBox();
+
+            if (bHasDiagonalTLBR)
+            {
+                const SvxLineItem& rDiagonal =
+                    pFormat->GetAttrSet().Get(RES_BOX_DIAGONAL_TLBR);
+                if (!bDiagonalTLBRSet)
+                {
+                    aSetDiagonalTLBR.SetLine(rDiagonal.GetLine());
+                    bDiagonalTLBRSet = true;
+                }
+                else if (bDiagonalTLBRValid
+                         && ((aSetDiagonalTLBR.GetLine() && rDiagonal.GetLine()
+                              && *aSetDiagonalTLBR.GetLine() != *rDiagonal.GetLine())
+                             || ((!aSetDiagonalTLBR.GetLine()) != (!rDiagonal.GetLine()))))
+                    bDiagonalTLBRValid = false;
+            }
+
+            if (bHasDiagonalBLTR)
+            {
+                const SvxLineItem& rDiagonal =
+                    pFormat->GetAttrSet().Get(RES_BOX_DIAGONAL_BLTR);
+                if (!bDiagonalBLTRSet)
+                {
+                    aSetDiagonalBLTR.SetLine(rDiagonal.GetLine());
+                    bDiagonalBLTRSet = true;
+                }
+                else if (bDiagonalBLTRValid
+                         && ((aSetDiagonalBLTR.GetLine() && rDiagonal.GetLine()
+                              && *aSetDiagonalBLTR.GetLine() != *rDiagonal.GetLine())
+                             || ((!aSetDiagonalBLTR.GetLine()) != (!rDiagonal.GetLine()))))
+                    bDiagonalBLTRValid = false;
+            }
 
             // Top Border
             if ( bFirst && bTopOver )
@@ -1271,6 +1336,22 @@ void SwDoc::GetTabBorders( const SwCursor& rCursor, SfxItemSet& rSet )
 
     rSet.Put( aSetBox );
     rSet.Put( aSetBoxInfo );
+
+    if (bHasDiagonalTLBR && bDiagonalTLBRSet)
+    {
+        if (bDiagonalTLBRValid)
+           rSet.Put(aSetDiagonalTLBR);
+        else
+           rSet.InvalidateItem(nDiagonalTLBRWhich);
+    }
+
+    if (bHasDiagonalBLTR && bDiagonalBLTRSet)
+    {
+        if (bDiagonalBLTRValid)
+            rSet.Put(aSetDiagonalBLTR);
+        else
+            rSet.InvalidateItem(nDiagonalBLTRWhich);
+    }
 }
 
 void SwDoc::SetBoxAttr( const SwCursor& rCursor, const SfxPoolItem &rNew )

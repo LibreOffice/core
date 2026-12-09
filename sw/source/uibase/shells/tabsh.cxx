@@ -115,6 +115,7 @@ const WhichRangesContainer aUITableAttrRange(svl::Items<
     RES_ROW_SPLIT,                  RES_ROW_SPLIT,
 // #i29550#
     RES_COLLAPSING_BORDERS,         RES_COLLAPSING_BORDERS,
+    RES_BOX_DIAGONAL_TLBR,          RES_BOX_DIAGONAL_BLTR,
 // <-- collapsing borders
     XATTR_FILL_FIRST,               XATTR_FILL_LAST,
     SID_ATTR_BORDER_INNER,          SID_ATTR_BORDER_SHADOW,
@@ -287,7 +288,9 @@ void ItemSetToTableParam( const SfxItemSet& rSet,
         SwModule::get()->ApplyUsrPref(aUsrPref, &rSh.GetView());
     }
     bool bBorder = ( SfxItemState::SET == rSet.GetItemState( RES_BOX ) ||
-            SfxItemState::SET == rSet.GetItemState( SID_ATTR_BORDER_INNER ) );
+            SfxItemState::SET == rSet.GetItemState( SID_ATTR_BORDER_INNER ) ||
+            SfxItemState::SET == rSet.GetItemState( RES_BOX_DIAGONAL_TLBR ) ||
+            SfxItemState::SET == rSet.GetItemState( RES_BOX_DIAGONAL_BLTR ) );
     const SvxBrushItem* pBackgroundItem = rSet.GetItemIfSet( RES_BACKGROUND, false );
     const SvxBrushItem* pRowItem = rSet.GetItemIfSet( SID_ATTR_BRUSH_ROW, false );
     const SvxBrushItem* pTableItem = rSet.GetItemIfSet( SID_ATTR_BRUSH_TABLE, false );
