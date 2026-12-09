@@ -19,6 +19,8 @@
 
 #include <sal/config.h>
 
+#include <algorithm>
+
 #include <sal/log.hxx>
 #include <comphelper/configuration.hxx>
 #include <o3tl/temporary.hxx>
@@ -476,15 +478,13 @@ bool GenericSalLayout::LayoutText(vcl::text::ImplLayoutArgs& rArgs, const SalLay
         // Find script subruns.
         std::vector<SubRun> aSubRuns;
         int nCurrentPos = nBidiMinRunPos;
-        size_t k = 0;
-        for (; k < pTextLayout->runs.size(); ++k)
-        {
-            vcl::text::Run const& rRun(pTextLayout->runs[k]);
-            if (rRun.nStart <= nCurrentPos && nCurrentPos < rRun.nEnd)
-            {
-                break;
-            }
-        }
+        // the script runs are in text order and do not overlap
+        auto aRunIt = std::partition_point(
+            pTextLayout->runs.begin(), pTextLayout->runs.end(),
+            [nCurrentPos](vcl::text::Run const& rRun) { return rRun.nEnd <= nCurrentPos; });
+        size_t k = aRunIt - pTextLayout->runs.begin();
+        if (k < pTextLayout->runs.size() && pTextLayout->runs[k].nStart > nCurrentPos)
+            k = pTextLayout->runs.size();
 
         if (isGraphite)
         {
