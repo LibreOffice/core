@@ -244,7 +244,13 @@ body:not([data-doctype]) .backstage-view {
 	pointer-events: none;
 }
 
-.backstage-sidebar-item.disabled:hover {
+.backstage-sidebar-item[aria-disabled='true'] {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.backstage-sidebar-item.disabled:hover,
+.backstage-sidebar-item[aria-disabled='true']:hover {
 	background-color: transparent;
 }
 

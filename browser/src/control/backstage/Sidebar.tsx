@@ -159,6 +159,8 @@ namespace BackstageTemplates {
         id={`backstage-${config.id}`}
         role={isSeparator ? 'separator' : 'button'}
         tabindex={isSeparator ? undefined : '0'}
+        aria-disabled={config.disabled ? 'true' : undefined}
+        title={config.tooltip}
         ref={(el) => {
           if (config.id === 'save') props.saveTabRef(el);
         }}

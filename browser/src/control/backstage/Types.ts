@@ -22,6 +22,8 @@ interface BackstageTabConfig {
 	type: 'view' | 'action' | 'separator';
 	icon?: string;
 	visible?: boolean;
+	disabled?: boolean;
+	tooltip?: string;
 	viewType?: 'home' | 'templates' | 'info' | 'export' | 'open';
 	actionType?:
 		| 'open'
