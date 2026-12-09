@@ -41,10 +41,14 @@ inline bool parseUri(std::string uri, std::string& scheme, std::string& host, st
         scheme.clear();
     }
 
-    const auto itUrl = uri.find('/');
+    // The authority ends at the first '/', '?' or '#'. A request needs a path, so a query or a
+    // fragment that follows the authority directly gets the path "/".
+    const auto itUrl = uri.find_first_of("/?#");
     if (itUrl != uri.npos)
     {
         pathAndQuery = uri.substr(itUrl); // Including the first slash.
+        if (pathAndQuery.front() != '/')
+            pathAndQuery.insert(0, 1, '/');
         uri = uri.substr(0, itUrl);
     }
     else
@@ -123,7 +127,10 @@ inline bool stripInvalidPort(std::string& authority)
     if (parsed && number > 0 && number <= 65535)
         return false;
 
-    authority.erase(authority.size() - port.size() - 1); // Also the colon before the port.
+    // Erase from the colon before the port to the end, which also drops a query or a fragment
+    // after the port. The host of an IPv6 literal comes without its brackets.
+    const bool bracketed = authority.compare(scheme.size(), 1, "[") == 0;
+    authority.erase(scheme.size() + host.size() + (bracketed ? 2 : 0));
     return true;
 }
 

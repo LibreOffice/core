@@ -55,6 +55,7 @@ class NetUtilWhiteBoxTests : public CPPUNIT_NS::TestFixture
     CPPUNIT_TEST(testBufferClass);
     CPPUNIT_TEST(testParseUri);
     CPPUNIT_TEST(testParseUriUrl);
+    CPPUNIT_TEST(testStripInvalidPort);
     CPPUNIT_TEST(testParseUrl);
     CPPUNIT_TEST(testSameOrigin);
     CPPUNIT_TEST(testIpNetwork);
@@ -65,6 +66,7 @@ class NetUtilWhiteBoxTests : public CPPUNIT_NS::TestFixture
     void testBufferClass();
     void testParseUri();
     void testParseUriUrl();
+    void testStripInvalidPort();
     void testParseUrl();
     void testSameOrigin();
     void testIpNetwork();
@@ -347,6 +349,45 @@ void NetUtilWhiteBoxTests::testParseUriUrl()
     LOK_ASSERT_EQUAL_STR("::1", host);
     LOK_ASSERT_EQUAL_STR("9980", port);
     LOK_ASSERT_EQUAL_STR("/", pathAndQuery);
+
+    // A query or a fragment ends the authority too, and comes after the path "/".
+    LOK_ASSERT(net::parseUri("https://domain.com:8443?a=1", scheme, host, port, pathAndQuery));
+    LOK_ASSERT_EQUAL_STR("domain.com", host);
+    LOK_ASSERT_EQUAL_STR("8443", port);
+    LOK_ASSERT_EQUAL_STR("/?a=1", pathAndQuery);
+
+    LOK_ASSERT(net::parseUri("https://domain.com?a=1", scheme, host, port, pathAndQuery));
+    LOK_ASSERT_EQUAL_STR("domain.com", host);
+    LOK_ASSERT(port.empty());
+    LOK_ASSERT_EQUAL_STR("/?a=1", pathAndQuery);
+
+    LOK_ASSERT(net::parseUri("http://[::1]:9980#top", scheme, host, port, pathAndQuery));
+    LOK_ASSERT_EQUAL_STR("::1", host);
+    LOK_ASSERT_EQUAL_STR("9980", port);
+    LOK_ASSERT_EQUAL_STR("/#top", pathAndQuery);
+
+    LOK_ASSERT(net::parseUri("https://domain.com?a=/b", scheme, host, port, pathAndQuery));
+    LOK_ASSERT_EQUAL_STR("domain.com", host);
+    LOK_ASSERT_EQUAL_STR("/?a=/b", pathAndQuery);
+}
+
+void NetUtilWhiteBoxTests::testStripInvalidPort()
+{
+    constexpr std::string_view testname = __func__;
+
+    // An invalid port goes with everything after it, and the host stays whole.
+    std::string authority = "example.com:-1?a=1";
+    LOK_ASSERT(net::stripInvalidPort(authority));
+    LOK_ASSERT_EQUAL_STR("example.com", authority);
+
+    authority = "https://[::1]:-1#top";
+    LOK_ASSERT(net::stripInvalidPort(authority));
+    LOK_ASSERT_EQUAL_STR("https://[::1]", authority);
+
+    // A valid port stays.
+    authority = "https://example.com:8443?a=1";
+    LOK_ASSERT(!net::stripInvalidPort(authority));
+    LOK_ASSERT_EQUAL_STR("https://example.com:8443?a=1", authority);
 }
 
 void NetUtilWhiteBoxTests::testParseUrl()
