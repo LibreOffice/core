@@ -759,10 +759,12 @@ CPPUNIT_TEST_FIXTURE(ScFiltersTest3, testTdf137091)
     OUString sLocaleConfigString = aOptions.GetLanguageTag().getBcp47();
     aOptions.SetLocaleConfigString(u"tr-TR"_ustr);
     aOptions.Commit();
-    comphelper::ScopeGuard g([&aOptions, &sLocaleConfigString] {
-        aOptions.SetLocaleConfigString(sLocaleConfigString);
-        aOptions.Commit();
-    });
+    comphelper::ScopeGuard g(
+        [&aOptions, &sLocaleConfigString]
+        {
+            aOptions.SetLocaleConfigString(sLocaleConfigString);
+            aOptions.Commit();
+        });
 
     createScDoc("xlsx/tdf137091.xlsx");
     ScDocument* pDoc = getScDoc();
@@ -780,10 +782,12 @@ CPPUNIT_TEST_FIXTURE(ScFiltersTest3, testTdf141495)
     OUString sLocaleConfigString = aOptions.GetLanguageTag().getBcp47();
     aOptions.SetLocaleConfigString(u"tr-TR"_ustr);
     aOptions.Commit();
-    comphelper::ScopeGuard g([&aOptions, &sLocaleConfigString] {
-        aOptions.SetLocaleConfigString(sLocaleConfigString);
-        aOptions.Commit();
-    });
+    comphelper::ScopeGuard g(
+        [&aOptions, &sLocaleConfigString]
+        {
+            aOptions.SetLocaleConfigString(sLocaleConfigString);
+            aOptions.Commit();
+        });
 
     createScDoc("xlsx/tdf141495.xlsx");
     ScDocument* pDoc = getScDoc();

@@ -59,7 +59,8 @@ void lcl_AddPropertiesToVector(std::vector<Property>& rOutProperties)
 
 ::cppu::OPropertyArrayHelper& StaticFunnelChartTypeTemplateInfoHelper()
 {
-    static ::cppu::OPropertyArrayHelper aPropHelper = []() {
+    static ::cppu::OPropertyArrayHelper aPropHelper = []()
+    {
         std::vector<css::beans::Property> aProperties;
         lcl_AddPropertiesToVector(aProperties);
 
@@ -109,7 +110,7 @@ bool FunnelChartTypeTemplate::matchesTemplate2(const rtl::Reference<::chart::Dia
 }
 
 rtl::Reference<ChartType>
-    FunnelChartTypeTemplate::getChartTypeForIndex(sal_Int32 /*nChartTypeIndex*/)
+FunnelChartTypeTemplate::getChartTypeForIndex(sal_Int32 /*nChartTypeIndex*/)
 {
     return new FunnelChartType();
 }
@@ -125,7 +126,8 @@ rtl::Reference<ChartType> FunnelChartTypeTemplate::getChartTypeForNewSeries2(
 // ____ OPropertySet ____
 void FunnelChartTypeTemplate::GetDefaultValue(sal_Int32 nHandle, uno::Any& rAny) const
 {
-    static ::chart::tPropertyValueMap aStaticDefaults = []() {
+    static ::chart::tPropertyValueMap aStaticDefaults = []()
+    {
         ::chart::tPropertyValueMap aTmp;
         ::chart::PropertyHelper::setPropertyValueDefault<sal_Int32>(
             aTmp, PROP_FUNNEL_TEMPLATE_DIMENSION, 2);

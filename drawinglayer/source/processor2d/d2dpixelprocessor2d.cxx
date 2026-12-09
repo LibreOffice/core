@@ -1901,13 +1901,15 @@ void D2DPixelProcessor2D::processFillGradientPrimitive2D(
         const basegfx::B2DPolyPolygon aForm(rFillGradientPrimitive2D.getUnitPolygon());
 
         // paint solid fill steps by providing callback as lambda
-        auto aCallback([&aForm, &bDone, this](const basegfx::B2DHomMatrix& rMatrix,
-                                              const basegfx::BColor& rColor) {
-            if (bDone)
+        auto aCallback(
+            [&aForm, &bDone, this](const basegfx::B2DHomMatrix& rMatrix,
+                                   const basegfx::BColor& rColor)
             {
-                bDone = drawPolyPolygonColorTransformed(rMatrix, aForm, rColor);
-            }
-        });
+                if (bDone)
+                {
+                    bDone = drawPolyPolygonColorTransformed(rMatrix, aForm, rColor);
+                }
+            });
 
         // call value generator to trigger callbacks
         rFillGradientPrimitive2D.generateMatricesAndColors(aCallback);

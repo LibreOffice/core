@@ -317,7 +317,7 @@ void marshal_data(void* pUnoData, void* pNetData, typelib_TypeDescriptionReferen
             int nPos = vecMembers.size() - 1;
             for (; nPos >= 0; nPos--)
             {
-                auto[pMemberTDRef, nUnoOffset] = vecMembers[nPos];
+                auto [pMemberTDRef, nUnoOffset] = vecMembers[nPos];
 
                 void* pUnoField = static_cast<char*>(pUnoStruct) + nUnoOffset;
                 void* pNetField = static_cast<char*>(*ppNetStruct) + nNetOffset;
@@ -682,7 +682,7 @@ void unmarshal_data(void* pUnoData, void* pNetData, typelib_TypeDescriptionRefer
             {
                 for (; nPos >= 0; nPos--)
                 {
-                    auto[pMemberTDRef, nUnoOffset] = vecMembers[nPos];
+                    auto [pMemberTDRef, nUnoOffset] = vecMembers[nPos];
 
                     void* pUnoField = static_cast<char*>(pUnoStruct) + nUnoOffset;
                     void* pNetField = static_cast<char*>(pNetStruct) + nNetOffset;
@@ -730,7 +730,7 @@ void unmarshal_data(void* pUnoData, void* pNetData, typelib_TypeDescriptionRefer
                 // Clean up already converted fields
                 for (int nClean = vecMembers.size() - 1; nClean > nPos; nClean--)
                 {
-                    auto[pMemberTDRef, nUnoOffset] = vecMembers[nClean];
+                    auto [pMemberTDRef, nUnoOffset] = vecMembers[nClean];
                     void* pUnoField = static_cast<char*>(pUnoStruct) + nUnoOffset;
                     uno_type_destructData(pUnoField, pMemberTDRef, nullptr);
                 }

@@ -40,7 +40,8 @@
 #ifndef _Included_NativeView
 #define _Included_NativeView
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 /*
  * Class:     org_openoffice_OpenOffice

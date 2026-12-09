@@ -44,8 +44,8 @@ public:
 
         This method calculates the function value.
     */
-    virtual ORowSetValueDecoratorRef
-    evaluate(const ODatabaseMetaDataResultSet::ORow& _aRow) const = 0;
+    virtual ORowSetValueDecoratorRef evaluate(const ODatabaseMetaDataResultSet::ORow& _aRow) const
+        = 0;
 
     virtual void fill(const ODatabaseMetaDataResultSet::ORow& _aRow) const = 0;
 };

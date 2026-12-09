@@ -423,7 +423,8 @@ void UnusedVarsGlobal::checkIfReadFrom(const VarDecl* varDecl, const DeclRefExpr
     // walk up the tree until we find something interesting
     bool bPotentiallyReadFrom = false;
     bool bDump = false;
-    auto walkUp = [&]() {
+    auto walkUp = [&]()
+    {
         child = parent;
         auto parentsRange = compiler.getASTContext().getParents(*parent);
         parent = parentsRange.begin() == parentsRange.end() ? nullptr
@@ -651,7 +652,8 @@ void UnusedVarsGlobal::checkIfWrittenTo(const VarDecl* varDecl, const DeclRefExp
     // walk up the tree until we find something interesting
     bool bPotentiallyWrittenTo = false;
     bool bDump = false;
-    auto walkUp = [&]() {
+    auto walkUp = [&]()
+    {
         child = parent;
         auto parentsRange = compiler.getASTContext().getParents(*parent);
         parent = parentsRange.begin() == parentsRange.end() ? nullptr

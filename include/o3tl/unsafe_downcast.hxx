@@ -20,8 +20,8 @@ namespace o3tl
 // dynamic_cast and helps to avoid Coverity warnings about unchecked dynamic_cast.
 template <typename DerivedPtr, typename BasePtr>
 std::enable_if_t<
-    (std::is_pointer_v<
-         DerivedPtr> && std::is_pointer_v<BasePtr> && std::is_base_of_v<std::remove_pointer_t<BasePtr>, std::remove_pointer_t<DerivedPtr>>),
+    (std::is_pointer_v<DerivedPtr> && std::is_pointer_v<BasePtr>
+     && std::is_base_of_v<std::remove_pointer_t<BasePtr>, std::remove_pointer_t<DerivedPtr>>),
     DerivedPtr>
 unsafe_downcast(BasePtr p)
 {

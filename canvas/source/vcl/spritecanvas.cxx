@@ -51,12 +51,11 @@ void SpriteCanvas::initialize()
     // add our own property to GraphicDevice
     maPropHelper.addProperties(::canvas::PropertySetHelper::MakeMap(
         "UnsafeScrolling", [this]() { return this->maCanvasHelper.isUnsafeScrolling(); },
-        [this](css::uno::Any const& aAny) mutable {
-            this->maCanvasHelper.enableUnsafeScrolling(aAny);
-        })("SpriteBounds", [this]() { return this->maCanvasHelper.isSpriteBounds(); },
-           [this](css::uno::Any const& aAny) mutable {
-               this->maCanvasHelper.enableSpriteBounds(aAny);
-           }));
+        [this](css::uno::Any const& aAny) mutable
+        { this->maCanvasHelper.enableUnsafeScrolling(aAny); })(
+        "SpriteBounds", [this]() { return this->maCanvasHelper.isSpriteBounds(); },
+        [this](css::uno::Any const& aAny) mutable
+        { this->maCanvasHelper.enableSpriteBounds(aAny); }));
 
     SAL_INFO("canvas.vcl", "VCLSpriteCanvas::initialize called");
 

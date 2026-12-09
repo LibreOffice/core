@@ -227,7 +227,8 @@ void ApplyFlyFrameFormat(const SwFlyFrameFormat& rFrameFormat, SwMDWriter& rWrt,
 
 void ApplyItem(SwMDWriter& rWrt, FormattingStatus& rChange, const SfxPoolItem& rItem, int increment)
 {
-    auto IterateItemSet = [&rWrt, &rChange, increment](const SfxItemSet& set) {
+    auto IterateItemSet = [&rWrt, &rChange, increment](const SfxItemSet& set)
+    {
         SfxItemIter iter(set);
         while (!iter.IsAtEnd())
         {
@@ -237,8 +238,9 @@ void ApplyItem(SwMDWriter& rWrt, FormattingStatus& rChange, const SfxPoolItem& r
         }
     };
 
-    auto HandleEnumItem = [&rItem, increment ]<class ItemType>(
-        TypedWhichId<ItemType> id, decltype(std::declval<ItemType>().GetValue()) noneValue)
+    auto HandleEnumItem
+        = [&rItem, increment]<class ItemType>(
+              TypedWhichId<ItemType> id, decltype(std::declval<ItemType>().GetValue()) noneValue)
     {
         auto& rItem2 = rItem.StaticWhichCast(id);
         if (rItem2.GetValue() == noneValue)
@@ -436,7 +438,7 @@ void OutFormattingChange(SwMDWriter& rWrt, NodePositions& positions, sal_Int32 p
     if (ShouldCloseIt(current.nWeightChange, result.nWeightChange))
         rWrt.Strm().WriteUnicodeOrByteText(u"**");
 
-    for (const auto & [ bChecked, nCurr ] : result.aTaskListItemChanges)
+    for (const auto& [bChecked, nCurr] : result.aTaskListItemChanges)
     {
         if (ShouldCloseIt(current.aTaskListItemChanges[bChecked], nCurr))
         {
@@ -444,7 +446,7 @@ void OutFormattingChange(SwMDWriter& rWrt, NodePositions& positions, sal_Int32 p
         }
     }
 
-    for (const auto & [ url, curr ] : result.aHyperlinkChanges)
+    for (const auto& [url, curr] : result.aHyperlinkChanges)
     {
         if (ShouldCloseIt(current.aHyperlinkChanges[url], curr))
         {
@@ -454,7 +456,7 @@ void OutFormattingChange(SwMDWriter& rWrt, NodePositions& positions, sal_Int32 p
         }
     }
 
-    for (const auto & [ pRedline, curr ] : result.aRedlineChanges)
+    for (const auto& [pRedline, curr] : result.aRedlineChanges)
     {
         if (ShouldCloseIt(current.aRedlineChanges[pRedline], curr))
         {
@@ -472,7 +474,7 @@ void OutFormattingChange(SwMDWriter& rWrt, NodePositions& positions, sal_Int32 p
 
     // TODO/FIXME: the opening characters must be left-flanking
 
-    for (const auto & [ pRedline, curr ] : result.aRedlineChanges)
+    for (const auto& [pRedline, curr] : result.aRedlineChanges)
     {
         if (ShouldOpenIt(current.aRedlineChanges[pRedline], curr))
         {
@@ -531,7 +533,7 @@ void OutFormattingChange(SwMDWriter& rWrt, NodePositions& positions, sal_Int32 p
     if (ShouldOpenIt(current.nWeightChange, result.nWeightChange))
         rWrt.Strm().WriteUnicodeOrByteText(u"**");
 
-    for (const auto & [ url, curr ] : result.aHyperlinkChanges)
+    for (const auto& [url, curr] : result.aHyperlinkChanges)
     {
         if (ShouldOpenIt(current.aHyperlinkChanges[url], curr))
         {
@@ -540,7 +542,7 @@ void OutFormattingChange(SwMDWriter& rWrt, NodePositions& positions, sal_Int32 p
     }
 
     // Task list items: write the complete markup on start.
-    for (const auto & [ bChecked, nCurr ] : result.aTaskListItemChanges)
+    for (const auto& [bChecked, nCurr] : result.aTaskListItemChanges)
     {
         if (ShouldOpenIt(current.aTaskListItemChanges[bChecked], nCurr))
         {
@@ -814,7 +816,7 @@ void OutMarkdown_SwTextNode(SwMDWriter& rWrt, const SwTextNode& rNode, bool bFir
         {
             for (const SwRangeRedline* pRedline : rRedlines)
             {
-                const auto[redlineStart, redlineEnd] = pRedline->StartEnd();
+                const auto [redlineStart, redlineEnd] = pRedline->StartEnd();
                 if (redlineStart->GetContentNode()->GetIndex() > rNode.GetIndex()
                     || (redlineStart->GetContentNode()->GetIndex() == rNode.GetIndex()
                         && redlineStart->GetContentIndex() > nEnd))

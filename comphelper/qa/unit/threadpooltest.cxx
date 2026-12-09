@@ -46,12 +46,14 @@ void ThreadPoolTest::testPreferredConcurrency()
     auto nThreads = comphelper::ThreadPool::getPreferredConcurrency();
     static OUString constexpr var{ u"MAX_CONCURRENCY"_ustr };
     std::size_t nExpected = 4; // UTs are capped to 4.
-    comphelper::ScopeGuard g([&]() {
-        // Revert and check. Again, nothing should change.
-        osl_clearEnvironment(var.pData);
-        nThreads = comphelper::ThreadPool::getPreferredConcurrency();
-        CPPUNIT_ASSERT_MESSAGE("Expected no more than 4 threads", nExpected >= nThreads);
-    });
+    comphelper::ScopeGuard g(
+        [&]()
+        {
+            // Revert and check. Again, nothing should change.
+            osl_clearEnvironment(var.pData);
+            nThreads = comphelper::ThreadPool::getPreferredConcurrency();
+            CPPUNIT_ASSERT_MESSAGE("Expected no more than 4 threads", nExpected >= nThreads);
+        });
 
     // Check default.
     CPPUNIT_ASSERT_MESSAGE("Expected no more than 4 threads", nExpected >= nThreads);

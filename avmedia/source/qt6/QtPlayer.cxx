@@ -65,7 +65,8 @@ void VideoResolutionHelperTaskWorker::start()
 {
     m_preloaderMediaPlayer = std::make_unique<QMediaPlayer>();
     connect(m_preloaderMediaPlayer.get(), &QMediaPlayer::mediaStatusChanged, this,
-            [this](const QMediaPlayer::MediaStatus& status) {
+            [this](const QMediaPlayer::MediaStatus& status)
+            {
                 if (status != QMediaPlayer::MediaStatus::LoadingMedia)
                 {
                     m_readyRef = true;

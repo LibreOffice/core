@@ -179,7 +179,8 @@ public:
         sal_Int32 nCurrSequence = 0;
         bool bAtStartOfSequence = true;
 
-        auto fnFinishSequence = [&] {
+        auto fnFinishSequence = [&]
+        {
             for (PropertyValue& rVal : asNonConstRange(pNewRubyValues[nCurrSequence]))
             {
                 if (rVal.Name == cRubyBaseText)
@@ -256,22 +257,27 @@ public:
         Locale aLocale;
 
         OUString sBaseTmp;
-        return std::all_of(
-            aRubyValues.begin(), aRubyValues.end(), [&](const PropertyValues& rVals) {
-                return !std::any_of(rVals.begin(), rVals.end(), [&](const PropertyValue& rVal) {
-                    if (rVal.Name == cRubyBaseText)
-                    {
-                        rVal.Value >>= sBaseTmp;
-                        sal_Int32 nDone = 0;
-                        auto nPos = xBreak->nextCharacters(
-                            sBaseTmp, 0, aLocale, css::i18n::CharacterIteratorMode::SKIPCELL, 1,
-                            nDone);
-                        return nPos < sBaseTmp.getLength();
-                    }
+        return std::all_of(aRubyValues.begin(), aRubyValues.end(),
+                           [&](const PropertyValues& rVals)
+                           {
+                               return !std::any_of(
+                                   rVals.begin(), rVals.end(),
+                                   [&](const PropertyValue& rVal)
+                                   {
+                                       if (rVal.Name == cRubyBaseText)
+                                       {
+                                           rVal.Value >>= sBaseTmp;
+                                           sal_Int32 nDone = 0;
+                                           auto nPos = xBreak->nextCharacters(
+                                               sBaseTmp, 0, aLocale,
+                                               css::i18n::CharacterIteratorMode::SKIPCELL, 1,
+                                               nDone);
+                                           return nPos < sBaseTmp.getLength();
+                                       }
 
-                    return false;
-                });
-            });
+                                       return false;
+                                   });
+                           });
     }
 
     void MakeSelectionMono()

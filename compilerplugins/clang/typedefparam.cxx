@@ -180,7 +180,8 @@ static bool areTypesEqual(QualType lhs, QualType rhs)
     {
         if (auto rhsPointer = dyn_cast<clang::PointerType>(rhsType))
         {
-            auto extractRecordType = [](clang::QualType type) {
+            auto extractRecordType = [](clang::QualType type)
+            {
                 auto recordType = dyn_cast<RecordType>(type);
                 if (recordType)
                     return recordType;
@@ -191,7 +192,8 @@ static bool areTypesEqual(QualType lhs, QualType rhs)
 #endif
                 return static_cast<const clang::RecordType*>(nullptr);
             };
-            auto containsTypedefToRecord = [](clang::QualType type, RecordType const* recordType) {
+            auto containsTypedefToRecord = [](clang::QualType type, RecordType const* recordType)
+            {
                 TypedefType const* typedefType = type->getAs<TypedefType>();
                 if (!typedefType)
                     return false;

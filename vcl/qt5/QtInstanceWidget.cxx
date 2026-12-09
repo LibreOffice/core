@@ -74,11 +74,13 @@ bool QtInstanceWidget::get_visible() const
     SolarMutexGuard g;
 
     bool bVisible = false;
-    GetQtInstance().RunInMainThread([this, &bVisible] {
-        QWidget* pWidget = getQWidget();
-        bVisible = pWidget->isVisible()
-                   || (!pWidget->isWindow() && pWidget->isVisibleTo(pWidget->parentWidget()));
-    });
+    GetQtInstance().RunInMainThread(
+        [this, &bVisible]
+        {
+            QWidget* pWidget = getQWidget();
+            bVisible = pWidget->isVisible()
+                       || (!pWidget->isWindow() && pWidget->isVisibleTo(pWidget->parentWidget()));
+        });
 
     return bVisible;
 }
@@ -248,13 +250,15 @@ vcl::Font QtInstanceWidget::get_font()
     SolarMutexGuard g;
 
     vcl::Font aFont;
-    GetQtInstance().RunInMainThread([&] {
-        const QFont& rWidgetFont = getQWidget()->font();
-        const css::lang::Locale& rLocale
-            = Application::GetSettings().GetUILanguageTag().getLocale();
-        const std::optional<vcl::Font> oFont = toVclFont(rWidgetFont, rLocale);
-        aFont = oFont.value_or(Application::GetSettings().GetStyleSettings().GetAppFont());
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const QFont& rWidgetFont = getQWidget()->font();
+            const css::lang::Locale& rLocale
+                = Application::GetSettings().GetUILanguageTag().getLocale();
+            const std::optional<vcl::Font> oFont = toVclFont(rWidgetFont, rLocale);
+            aFont = oFont.value_or(Application::GetSettings().GetStyleSettings().GetAppFont());
+        });
 
     return aFont;
 }
@@ -375,14 +379,16 @@ OUString QtInstanceWidget::getHelpId(QObject& rObject)
     SolarMutexGuard g;
 
     OUString sHelpId;
-    GetQtInstance().RunInMainThread([&] {
-        const QVariant aHelpIdVariant = rObject.property(PROPERTY_HELP_ID);
-        if (!aHelpIdVariant.isValid())
-            return;
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const QVariant aHelpIdVariant = rObject.property(PROPERTY_HELP_ID);
+            if (!aHelpIdVariant.isValid())
+                return;
 
-        assert(aHelpIdVariant.canConvert<QString>());
-        sHelpId = toOUString(aHelpIdVariant.toString());
-    });
+            assert(aHelpIdVariant.canConvert<QString>());
+            sHelpId = toOUString(aHelpIdVariant.toString());
+        });
 
     return sHelpId;
 }
@@ -390,8 +396,8 @@ OUString QtInstanceWidget::getHelpId(QObject& rObject)
 void QtInstanceWidget::setHelpId(QObject& rObject, const OUString& rHelpId)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread(
-        [&] { rObject.setProperty(PROPERTY_HELP_ID, toQString(rHelpId)); });
+    GetQtInstance().RunInMainThread([&]
+                                    { rObject.setProperty(PROPERTY_HELP_ID, toQString(rHelpId)); });
 }
 
 void QtInstanceWidget::set_help_id(const OUString& rHelpId) { setHelpId(*getQWidget(), rHelpId); }
@@ -402,72 +408,86 @@ void QtInstanceWidget::set_hexpand(bool bExpand)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QSizePolicy aSizePolicy = m_pWidget->sizePolicy();
-        aSizePolicy.setHorizontalPolicy(bExpand ? QSizePolicy::Expanding : QSizePolicy::Preferred);
-        m_pWidget->setSizePolicy(aSizePolicy);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QSizePolicy aSizePolicy = m_pWidget->sizePolicy();
+            aSizePolicy.setHorizontalPolicy(bExpand ? QSizePolicy::Expanding
+                                                    : QSizePolicy::Preferred);
+            m_pWidget->setSizePolicy(aSizePolicy);
+        });
 }
 
 void QtInstanceWidget::set_vexpand(bool bExpand)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QSizePolicy aSizePolicy = m_pWidget->sizePolicy();
-        aSizePolicy.setVerticalPolicy(bExpand ? QSizePolicy::Expanding : QSizePolicy::Preferred);
-        m_pWidget->setSizePolicy(aSizePolicy);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QSizePolicy aSizePolicy = m_pWidget->sizePolicy();
+            aSizePolicy.setVerticalPolicy(bExpand ? QSizePolicy::Expanding
+                                                  : QSizePolicy::Preferred);
+            m_pWidget->setSizePolicy(aSizePolicy);
+        });
 }
 
 void QtInstanceWidget::set_margin_top(int nMargin)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QMargins aMargins = m_pWidget->contentsMargins();
-        aMargins.setTop(nMargin);
-        m_pWidget->setContentsMargins(aMargins);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QMargins aMargins = m_pWidget->contentsMargins();
+            aMargins.setTop(nMargin);
+            m_pWidget->setContentsMargins(aMargins);
+        });
 }
 
 void QtInstanceWidget::set_margin_bottom(int nMargin)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QMargins aMargins = m_pWidget->contentsMargins();
-        aMargins.setBottom(nMargin);
-        m_pWidget->setContentsMargins(aMargins);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QMargins aMargins = m_pWidget->contentsMargins();
+            aMargins.setBottom(nMargin);
+            m_pWidget->setContentsMargins(aMargins);
+        });
 }
 
 void QtInstanceWidget::set_margin_start(int nMargin)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QMargins aMargins = m_pWidget->contentsMargins();
-        if (m_pWidget->isRightToLeft())
-            aMargins.setRight(nMargin);
-        else
-            aMargins.setLeft(nMargin);
-        m_pWidget->setContentsMargins(aMargins);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QMargins aMargins = m_pWidget->contentsMargins();
+            if (m_pWidget->isRightToLeft())
+                aMargins.setRight(nMargin);
+            else
+                aMargins.setLeft(nMargin);
+            m_pWidget->setContentsMargins(aMargins);
+        });
 }
 
 void QtInstanceWidget::set_margin_end(int nMargin)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QMargins aMargins = m_pWidget->contentsMargins();
-        if (m_pWidget->isRightToLeft())
-            aMargins.setLeft(nMargin);
-        else
-            aMargins.setRight(nMargin);
-        m_pWidget->setContentsMargins(aMargins);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QMargins aMargins = m_pWidget->contentsMargins();
+            if (m_pWidget->isRightToLeft())
+                aMargins.setLeft(nMargin);
+            else
+                aMargins.setRight(nMargin);
+            m_pWidget->setContentsMargins(aMargins);
+        });
 }
 
 int QtInstanceWidget::get_margin_start() const
@@ -475,12 +495,14 @@ int QtInstanceWidget::get_margin_start() const
     SolarMutexGuard g;
 
     int nMargin = 0;
-    GetQtInstance().RunInMainThread([&] {
-        if (m_pWidget->isRightToLeft())
-            nMargin = m_pWidget->contentsMargins().right();
-        else
-            nMargin = m_pWidget->contentsMargins().left();
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (m_pWidget->isRightToLeft())
+                nMargin = m_pWidget->contentsMargins().right();
+            else
+                nMargin = m_pWidget->contentsMargins().left();
+        });
 
     return nMargin;
 }
@@ -490,12 +512,14 @@ int QtInstanceWidget::get_margin_end() const
     SolarMutexGuard g;
 
     int nMargin = 0;
-    GetQtInstance().RunInMainThread([&] {
-        if (m_pWidget->isRightToLeft())
-            nMargin = m_pWidget->contentsMargins().left();
-        else
-            nMargin = m_pWidget->contentsMargins().right();
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (m_pWidget->isRightToLeft())
+                nMargin = m_pWidget->contentsMargins().left();
+            else
+                nMargin = m_pWidget->contentsMargins().right();
+        });
 
     return nMargin;
 }
@@ -621,8 +645,8 @@ bool QtInstanceWidget::has_mouse_grab() const
     SolarMutexGuard g;
 
     bool bHasMouseGrab = false;
-    GetQtInstance().RunInMainThread(
-        [&] { bHasMouseGrab = QWidget::mouseGrabber() == getQWidget(); });
+    GetQtInstance().RunInMainThread([&]
+                                    { bHasMouseGrab = QWidget::mouseGrabber() == getQWidget(); });
 
     return bHasMouseGrab;
 }
@@ -640,19 +664,22 @@ bool QtInstanceWidget::get_extents_relative_to(const Widget& rRelative, int& rX,
     SolarMutexGuard g;
 
     bool bRet = false;
-    GetQtInstance().RunInMainThread([&] {
-        QRect aGeometry = getQWidget()->geometry();
-        rWidth = aGeometry.width();
-        rHeight = aGeometry.height();
-        const QtInstanceWidget* pRelativeWidget = dynamic_cast<const QtInstanceWidget*>(&rRelative);
-        if (!pRelativeWidget)
-            return;
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QRect aGeometry = getQWidget()->geometry();
+            rWidth = aGeometry.width();
+            rHeight = aGeometry.height();
+            const QtInstanceWidget* pRelativeWidget
+                = dynamic_cast<const QtInstanceWidget*>(&rRelative);
+            if (!pRelativeWidget)
+                return;
 
-        QPoint aRelativePos = getQWidget()->mapTo(pRelativeWidget->getQWidget(), QPoint(0, 0));
-        rX = aRelativePos.x();
-        rY = aRelativePos.y();
-        bRet = true;
-    });
+            QPoint aRelativePos = getQWidget()->mapTo(pRelativeWidget->getQWidget(), QPoint(0, 0));
+            rX = aRelativePos.x();
+            rY = aRelativePos.y();
+            bRet = true;
+        });
 
     return bRet;
 }
@@ -671,32 +698,36 @@ void QtInstanceWidget::set_direction(bool bRTL)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        getQWidget()->setLayoutDirection(bRTL ? Qt::LayoutDirection::RightToLeft
-                                              : Qt::LayoutDirection::LeftToRight);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            getQWidget()->setLayoutDirection(bRTL ? Qt::LayoutDirection::RightToLeft
+                                                  : Qt::LayoutDirection::LeftToRight);
+        });
 }
 
-void QtInstanceWidget::freeze(){};
+void QtInstanceWidget::freeze() {};
 
-void QtInstanceWidget::thaw(){};
+void QtInstanceWidget::thaw() {};
 
 void QtInstanceWidget::set_busy_cursor(bool bBusy)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (bBusy)
-            ++m_nBusyCount;
-        else
-            --m_nBusyCount;
-        assert(m_nBusyCount >= 0);
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (bBusy)
+                ++m_nBusyCount;
+            else
+                --m_nBusyCount;
+            assert(m_nBusyCount >= 0);
 
-        if (m_nBusyCount == 1)
-            getQWidget()->setCursor(Qt::BusyCursor);
-        else if (m_nBusyCount == 0)
-            getQWidget()->unsetCursor();
-    });
+            if (m_nBusyCount == 1)
+                getQWidget()->setCursor(Qt::BusyCursor);
+            else if (m_nBusyCount == 0)
+                getQWidget()->unsetCursor();
+        });
 }
 
 std::unique_ptr<weld::Container> QtInstanceWidget::weld_parent() const
@@ -737,11 +768,13 @@ css::uno::Reference<css::datatransfer::dnd::XDropTarget> QtInstanceWidget::get_d
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([this] {
-        getQWidget()->setAcceptDrops(true);
-        if (!m_pDropTarget)
-            m_pDropTarget.set(new QtDropTarget);
-    });
+    GetQtInstance().RunInMainThread(
+        [this]
+        {
+            getQWidget()->setAcceptDrops(true);
+            if (!m_pDropTarget)
+                m_pDropTarget.set(new QtDropTarget);
+        });
 
     return m_pDropTarget;
 }
@@ -758,11 +791,13 @@ void QtInstanceWidget::set_stack_background()
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QTabWidget aTabWidget;
-        const QColor aColor = aTabWidget.palette().color(aTabWidget.backgroundRole());
-        set_background(toColor(aColor));
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QTabWidget aTabWidget;
+            const QColor aColor = aTabWidget.palette().color(aTabWidget.backgroundRole());
+            set_background(toColor(aColor));
+        });
 }
 
 void QtInstanceWidget::set_title_background() { assert(false && "Not implemented yet"); }
@@ -775,23 +810,27 @@ void QtInstanceWidget::setFontColor(const Color& rFontColor)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QPalette aPalette = getQWidget()->palette();
-        aPalette.setColor(getQWidget()->foregroundRole(), toQColor(rFontColor));
-        getQWidget()->setPalette(aPalette);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QPalette aPalette = getQWidget()->palette();
+            aPalette.setColor(getQWidget()->foregroundRole(), toQColor(rFontColor));
+            getQWidget()->setPalette(aPalette);
+        });
 }
 
 void QtInstanceWidget::set_background(const Color& rBackColor)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QPalette aPalette = getQWidget()->palette();
-        aPalette.setColor(getQWidget()->backgroundRole(), toQColor(rBackColor));
-        getQWidget()->setPalette(aPalette);
-        getQWidget()->setAutoFillBackground(true);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QPalette aPalette = getQWidget()->palette();
+            aPalette.setColor(getQWidget()->backgroundRole(), toQColor(rBackColor));
+            getQWidget()->setPalette(aPalette);
+            getQWidget()->setAutoFillBackground(true);
+        });
 }
 
 // reset to default
@@ -799,14 +838,16 @@ void QtInstanceWidget::set_background()
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        const QPalette::ColorRole eBgRole = getQWidget()->backgroundRole();
-        const QPalette aDefaultPalette = QApplication::palette(getQWidget());
-        QPalette aWidgetPalette = getQWidget()->palette();
-        aWidgetPalette.setColor(eBgRole, aDefaultPalette.color(eBgRole));
-        getQWidget()->setPalette(aWidgetPalette);
-        getQWidget()->setAutoFillBackground(false);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const QPalette::ColorRole eBgRole = getQWidget()->backgroundRole();
+            const QPalette aDefaultPalette = QApplication::palette(getQWidget());
+            QPalette aWidgetPalette = getQWidget()->palette();
+            aWidgetPalette.setColor(eBgRole, aDefaultPalette.color(eBgRole));
+            getQWidget()->setPalette(aWidgetPalette);
+            getQWidget()->setAutoFillBackground(false);
+        });
 }
 
 void QtInstanceWidget::draw(OutputDevice&, const Point&, const Size&)

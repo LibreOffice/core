@@ -571,8 +571,7 @@ CPPUNIT_TEST_FIXTURE(PdfExportTest3, testTdf154955)
         Default,
         Artifact,
         Tagged
-    } state
-        = Default;
+    } state = Default;
 
     int nLine(0);
     int nTagged(0);
@@ -2461,7 +2460,8 @@ CPPUNIT_TEST_FIXTURE(PdfExportTest3, testTdf159817)
     // So I extracted these values by using SAL_WARN(... << ...getMinimum()), but it appears
     // that the C++ stream operators do not output double values with sufficient resolution for me
     // to recreate those values in code, sigh, so resort to rounding things.
-    auto roundPoint = [&pPdfPage](int i) {
+    auto roundPoint = [&pPdfPage](int i)
+    {
         auto p = pPdfPage->getObject(i)->getBounds().getMinimum();
         return basegfx::B2DPoint(std::floor(p.getX() * 10) / 10.0,
                                  std::floor(p.getY() * 10) / 10.0);
@@ -2602,10 +2602,11 @@ CPPUNIT_TEST_FIXTURE(PdfExportTest3, testTdf134226)
 
     // Verify that the corresponding text segments are positioned roughly equally
     auto fnEqualPos
-        = [](const basegfx::B2DRectangle& stExpected, const basegfx::B2DRectangle& stFound) {
-              CPPUNIT_ASSERT_DOUBLES_EQUAL(stExpected.getMinX(), stFound.getMinX(), /*delta*/ 0.15);
-              CPPUNIT_ASSERT_DOUBLES_EQUAL(stExpected.getMaxX(), stFound.getMaxX(), /*delta*/ 0.15);
-          };
+        = [](const basegfx::B2DRectangle& stExpected, const basegfx::B2DRectangle& stFound)
+    {
+        CPPUNIT_ASSERT_DOUBLES_EQUAL(stExpected.getMinX(), stFound.getMinX(), /*delta*/ 0.15);
+        CPPUNIT_ASSERT_DOUBLES_EQUAL(stExpected.getMaxX(), stFound.getMaxX(), /*delta*/ 0.15);
+    };
 
     fnEqualPos(aRect[0], aRect[7]);
     fnEqualPos(aRect[1], aRect[6]);
@@ -2641,10 +2642,11 @@ CPPUNIT_TEST_FIXTURE(PdfExportTest3, testTdf71956)
 
     // Verify that the corresponding text segments are positioned roughly equally
     auto fnEqualPos
-        = [](const basegfx::B2DRectangle& stExpected, const basegfx::B2DRectangle& stFound) {
-              CPPUNIT_ASSERT_DOUBLES_EQUAL(stExpected.getMinX(), stFound.getMinX(), /*delta*/ 0.15);
-              CPPUNIT_ASSERT_DOUBLES_EQUAL(stExpected.getMaxX(), stFound.getMaxX(), /*delta*/ 0.15);
-          };
+        = [](const basegfx::B2DRectangle& stExpected, const basegfx::B2DRectangle& stFound)
+    {
+        CPPUNIT_ASSERT_DOUBLES_EQUAL(stExpected.getMinX(), stFound.getMinX(), /*delta*/ 0.15);
+        CPPUNIT_ASSERT_DOUBLES_EQUAL(stExpected.getMaxX(), stFound.getMaxX(), /*delta*/ 0.15);
+    };
 
     fnEqualPos(aRect[0], aRect[11]);
     fnEqualPos(aRect[1], aRect[10]);
@@ -2838,9 +2840,8 @@ CPPUNIT_TEST_FIXTURE(PdfExportTest3, testTdf162205Ltr)
 
     // When the bug occurs, the Arabic portion is rendered far to the left of the English portions.
     // Verify that Arabic characters are within range.
-    auto fnWithinRange = [](const auto& stExpected, const auto& stFound) {
-        CPPUNIT_ASSERT_LESS(20.0, std::abs(stExpected.getMinX() - stFound.getMinX()));
-    };
+    auto fnWithinRange = [](const auto& stExpected, const auto& stFound)
+    { CPPUNIT_ASSERT_LESS(20.0, std::abs(stExpected.getMinX() - stFound.getMinX())); };
 
     fnWithinRange(aRect.at(0), aRect.at(4));
     fnWithinRange(aRect.at(7), aRect.at(5));
@@ -2872,9 +2873,8 @@ CPPUNIT_TEST_FIXTURE(PdfExportTest3, testTdf162205Rtl)
 
     // When the bug occurs, the Arabic portion is rendered far to the left of the English portions.
     // Verify that Arabic characters are within range.
-    auto fnWithinRange = [](const auto& stExpected, const auto& stFound) {
-        CPPUNIT_ASSERT_LESS(20.0, std::abs(stExpected.getMinX() - stFound.getMinX()));
-    };
+    auto fnWithinRange = [](const auto& stExpected, const auto& stFound)
+    { CPPUNIT_ASSERT_LESS(20.0, std::abs(stExpected.getMinX() - stFound.getMinX())); };
 
     fnWithinRange(aRect.at(0), aRect.at(4));
     fnWithinRange(aRect.at(7), aRect.at(5));
@@ -3261,7 +3261,8 @@ CPPUNIT_TEST_FIXTURE(PdfExportTest3, testTdf164106SplitReorderedClusters)
 
     CPPUNIT_ASSERT_EQUAL(size_t(14), aText.size());
 
-    auto fnCompareIndices = [&](size_t nSplit, size_t nCombined) {
+    auto fnCompareIndices = [&](size_t nSplit, size_t nCombined)
+    {
         CPPUNIT_ASSERT_EQUAL(aText.at(nSplit).trim(), aText.at(nCombined).trim());
         CPPUNIT_ASSERT_DOUBLES_EQUAL(aRect.at(nSplit).getMinX(), aRect.at(nCombined).getMinX(),
                                      /*delta*/ 0.2);

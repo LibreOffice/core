@@ -43,8 +43,8 @@ getTableParent(AtkTableCell* pTableCell)
     return css::uno::Reference<css::accessibility::XAccessibleTable>();
 }
 
-extern "C" {
-
+extern "C"
+{
 static int tablecell_wrapper_get_column_span(AtkTableCell* cell)
 {
     int nColumnExtent = -1;

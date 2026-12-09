@@ -9,7 +9,8 @@
 
 #pragma once
 
-extern "C" {
+extern "C"
+{
 #if defined(__clang__)
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wextern-c-compat"

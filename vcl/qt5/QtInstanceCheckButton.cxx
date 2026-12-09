@@ -25,10 +25,12 @@ QtInstanceCheckButton::QtInstanceCheckButton(QCheckBox* pCheckBox)
 void QtInstanceCheckButton::do_set_state(TriState eState)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([&] {
-        m_pCheckBox->setTristate(eState == TRISTATE_INDET);
-        m_pCheckBox->setCheckState(toQtCheckState(eState));
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            m_pCheckBox->setTristate(eState == TRISTATE_INDET);
+            m_pCheckBox->setCheckState(toQtCheckState(eState));
+        });
 }
 
 TriState QtInstanceCheckButton::get_state() const
@@ -42,8 +44,8 @@ TriState QtInstanceCheckButton::get_state() const
 void QtInstanceCheckButton::set_label(const OUString& rText)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread(
-        [&] { m_pCheckBox->setText(vclToQtStringWithAccelerator(rText)); });
+    GetQtInstance().RunInMainThread([&]
+                                    { m_pCheckBox->setText(vclToQtStringWithAccelerator(rText)); });
 }
 OUString QtInstanceCheckButton::get_label() const
 {

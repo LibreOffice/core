@@ -356,9 +356,8 @@ CPPUNIT_TEST_FIXTURE(BitmapFilterTest, testGenerateStripRanges)
 
         vcl::bitmap::generateStripRanges<nStripSize>(
             nFirstIndex, nLastIndex,
-            [&](tools::Long const nStart, tools::Long const nEnd, bool const bLast) {
-                aRanges.emplace_back(nStart, nEnd, bLast);
-            });
+            [&](tools::Long const nStart, tools::Long const nEnd, bool const bLast)
+            { aRanges.emplace_back(nStart, nEnd, bLast); });
 
         CPPUNIT_ASSERT_EQUAL(size_t(4), aRanges.size());
 
@@ -388,9 +387,8 @@ CPPUNIT_TEST_FIXTURE(BitmapFilterTest, testGenerateStripRanges)
 
         vcl::bitmap::generateStripRanges<nStripSize>(
             nFirstIndex, nLastIndex,
-            [&](tools::Long const nStart, tools::Long const nEnd, bool const bLast) {
-                aRanges.emplace_back(nStart, nEnd, bLast);
-            });
+            [&](tools::Long const nStart, tools::Long const nEnd, bool const bLast)
+            { aRanges.emplace_back(nStart, nEnd, bLast); });
 
         CPPUNIT_ASSERT_EQUAL(size_t(3), aRanges.size());
 

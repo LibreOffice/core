@@ -36,8 +36,8 @@ using namespace cppu;
 
 namespace comphelper
 {
-extern "C" {
-
+extern "C"
+{
 static int compare_OUString_Property_Impl(const void* arg1, const void* arg2) noexcept
 {
     return static_cast<OUString const*>(arg1)->compareTo(static_cast<Property const*>(arg2)->Name);

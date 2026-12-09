@@ -393,8 +393,7 @@ public:
                                       const weld::TreeIter* pParent = nullptr,
                                       const std::vector<int>* pFixedWidths = nullptr,
                                       bool bGoingToSetText = false,
-                                      bool bForceForwardInsert = false)
-        = 0;
+                                      bool bForceForwardInsert = false) = 0;
 
     /* expanding on-demand node details
 
@@ -464,8 +463,7 @@ public:
     }
 
     virtual void enable_drag_source(rtl::Reference<TransferDataContainer>& rTransferable,
-                                    sal_uInt8 eDNDConstants)
-        = 0;
+                                    sal_uInt8 eDNDConstants) = 0;
 
     void connect_drag_begin(const Link<bool&, bool>& rLink) { m_aDragBeginHdl = rLink; }
 
@@ -540,8 +538,7 @@ public:
      * b) dnd highlight the dest row
      */
     virtual std::unique_ptr<weld::TreeIter> get_dest_row_at_pos(const Point& rPos, bool bDnDMode,
-                                                                bool bAutoScroll = true)
-        = 0;
+                                                                bool bAutoScroll = true) = 0;
     virtual void unset_drag_dest_row() = 0;
     virtual tools::Rectangle get_row_area(const weld::TreeIter& rIter) const = 0;
     // for dragging and dropping between TreeViews, return the active source

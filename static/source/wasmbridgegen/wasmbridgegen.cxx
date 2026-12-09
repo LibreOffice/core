@@ -677,7 +677,7 @@ SAL_IMPLEMENT_MAIN()
         rtl::Reference<TypeManager> mgr(new TypeManager);
         for (sal_uInt32 i = 3; i != args; ++i)
         {
-            auto const & [ uri, primary ] = parseRegistryArgument(i);
+            auto const& [uri, primary] = parseRegistryArgument(i);
             try
             {
                 mgr->loadProvider(uri, primary);

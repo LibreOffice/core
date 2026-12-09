@@ -25,7 +25,8 @@
 #define INCLUDED_OSL_DOUBLECHECKEDLOCKING_H
 
 #if defined __cplusplus
-extern "C" {
+extern "C"
+{
 #endif /* __cplusplus */
 
 /** A platform specific macro needed to make double-checked locking work.

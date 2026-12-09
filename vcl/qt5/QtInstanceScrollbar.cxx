@@ -120,12 +120,14 @@ int QtInstanceScrollbar::get_scroll_thickness() const
     SolarMutexGuard g;
 
     int nThickness = 0;
-    GetQtInstance().RunInMainThread([&] {
-        if (m_pScrollBar->orientation() == Qt::Horizontal)
-            nThickness = m_pScrollBar->height();
-        else
-            nThickness = m_pScrollBar->width();
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (m_pScrollBar->orientation() == Qt::Horizontal)
+                nThickness = m_pScrollBar->height();
+            else
+                nThickness = m_pScrollBar->width();
+        });
 
     return nThickness;
 }
@@ -134,12 +136,14 @@ void QtInstanceScrollbar::set_scroll_thickness(int nThickness)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (m_pScrollBar->orientation() == Qt::Horizontal)
-            m_pScrollBar->resize(m_pScrollBar->width(), nThickness);
-        else
-            m_pScrollBar->resize(nThickness, m_pScrollBar->height());
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (m_pScrollBar->orientation() == Qt::Horizontal)
+                m_pScrollBar->resize(m_pScrollBar->width(), nThickness);
+            else
+                m_pScrollBar->resize(nThickness, m_pScrollBar->height());
+        });
 }
 
 void QtInstanceScrollbar::set_scroll_swap_arrows(bool) { assert(false && "not implemented yet"); }

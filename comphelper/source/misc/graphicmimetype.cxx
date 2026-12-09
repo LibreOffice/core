@@ -52,8 +52,7 @@ OUString GraphicMimeTypeHelper::GetMimeTypeForExtension(std::string_view rExt)
 #else
     static constexpr
 #endif
-        auto aMapper
-        = frozen::make_unordered_map<std::string_view, OUString>(
+        auto aMapper = frozen::make_unordered_map<std::string_view, OUString>(
             { { "gif", u"image/gif"_ustr },
               { "png", u"image/png"_ustr },
               { "jpg", u"image/jpeg"_ustr },

@@ -231,10 +231,10 @@ uno::Sequence<datatransfer::DataFlavor> SAL_CALL LOKTransferable::getTransferDat
 
 sal_Bool SAL_CALL LOKTransferable::isDataFlavorSupported(const datatransfer::DataFlavor& rFlavor)
 {
-    return std::find_if(std::cbegin(m_aFlavors), std::cend(m_aFlavors),
-                        [&rFlavor](const datatransfer::DataFlavor& i) {
-                            return i.MimeType == rFlavor.MimeType && i.DataType == rFlavor.DataType;
-                        })
+    return std::find_if(
+               std::cbegin(m_aFlavors), std::cend(m_aFlavors),
+               [&rFlavor](const datatransfer::DataFlavor& i)
+               { return i.MimeType == rFlavor.MimeType && i.DataType == rFlavor.DataType; })
            != std::cend(m_aFlavors);
 }
 

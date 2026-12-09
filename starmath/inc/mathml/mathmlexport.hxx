@@ -42,7 +42,7 @@ class SmXMLExportWrapper
 {
     css::uno::Reference<css::frame::XModel> xModel;
     bool bFlat; //set true for export to flat .mml, set false for
-        //export to a .sxm (or whatever) package
+    //export to a .sxm (or whatever) package
 
 private:
     // Use customized entities

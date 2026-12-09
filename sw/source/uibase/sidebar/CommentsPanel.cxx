@@ -325,7 +325,7 @@ sal_uInt32 CommentsPanel::getPostItId(const sw::annotation::SwAnnotationWin* pAn
 sw::annotation::SwAnnotationWin* CommentsPanel::getAnnotationWin(const Comment* pComment)
 {
     sal_uInt32 nPostItId = 0;
-    for (auto & [ rId, rComment ] : mpCommentsMap)
+    for (auto& [rId, rComment] : mpCommentsMap)
     {
         if (rComment.get() != pComment)
         {
@@ -399,17 +399,14 @@ void CommentsPanel::populateComments()
     std::vector<SwFormatField*> vFormatFields = mpPostItMgr->UpdatePostItsParentInfo();
     if (mxSortbyTime->get_active())
     {
-        std::sort(vFormatFields.begin(), vFormatFields.end(),
-                  [](SwFormatField* a, SwFormatField* b) {
-                      return sw::sidebar::CommentsPanel::comp_dateTime(a, b);
-                  });
+        std::sort(vFormatFields.begin(), vFormatFields.end(), [](SwFormatField* a, SwFormatField* b)
+                  { return sw::sidebar::CommentsPanel::comp_dateTime(a, b); });
     }
     else
     {
         std::stable_sort(vFormatFields.begin(), vFormatFields.end(),
-                         [](SwFormatField* a, SwFormatField* b) {
-                             return sw::sidebar::CommentsPanel::comp_position(a, b);
-                         });
+                         [](SwFormatField* a, SwFormatField* b)
+                         { return sw::sidebar::CommentsPanel::comp_position(a, b); });
     }
 
     for (auto pFormatField : vFormatFields)
@@ -683,7 +680,7 @@ IMPL_LINK_NOARG(CommentsPanel, FilterByAuthor, weld::ComboBox&, void)
     OUString sAuthor = mxFilterAuthor->get_active_text();
     if (sAuthor == "All")
     {
-        for (auto & [ nId, pComment ] : mpCommentsMap)
+        for (auto& [nId, pComment] : mpCommentsMap)
         {
             if (mbDateSelected && mxFilterDate->get_date() != pComment->GetDate())
                 continue;
@@ -692,7 +689,7 @@ IMPL_LINK_NOARG(CommentsPanel, FilterByAuthor, weld::ComboBox&, void)
     }
     else
     {
-        for (auto & [ nId, pComment ] : mpCommentsMap)
+        for (auto& [nId, pComment] : mpCommentsMap)
         {
             if (sAuthor == pComment->GetAuthor())
             {
@@ -712,7 +709,7 @@ IMPL_LINK_NOARG(CommentsPanel, FilterByDate, SvtCalendarBox&, void)
 {
     mbDateSelected = true;
     Date aDate(mxFilterDate->get_date());
-    for (auto & [ nId, pComment ] : mpCommentsMap)
+    for (auto& [nId, pComment] : mpCommentsMap)
     {
         if (aDate == pComment->GetDate())
         {
@@ -735,7 +732,7 @@ IMPL_LINK_NOARG(CommentsPanel, ResetDate, weld::Button&, void)
 IMPL_LINK_NOARG(CommentsPanel, ShowTimeHdl, weld::Toggleable&, void)
 {
     bool bShowTime = mxShowTime->get_active();
-    for (auto & [ rId, pComment ] : mpCommentsMap)
+    for (auto& [rId, pComment] : mpCommentsMap)
     {
         pComment->mxTime->set_visible(bShowTime);
     }
@@ -744,7 +741,7 @@ IMPL_LINK_NOARG(CommentsPanel, ShowTimeHdl, weld::Toggleable&, void)
 IMPL_LINK_NOARG(CommentsPanel, ShowResolvedHdl, weld::Toggleable&, void)
 {
     bool bShowResolved = mxShowResolved->get_active();
-    for (auto & [ rId, pComment ] : mpCommentsMap)
+    for (auto& [rId, pComment] : mpCommentsMap)
     {
         if (pComment->mxResolve->get_active())
         {

@@ -52,23 +52,25 @@ void QtClipboard::flushClipboard()
 {
     SolarMutexGuard g;
     QtInstance& rQtInstance = GetQtInstance();
-    rQtInstance.RunInMainThread([this]() {
-        if (!isOwner(m_eClipboardMode))
-            return;
-
-        QClipboard* pClipboard = QApplication::clipboard();
-        const QtMimeData* pQtMimeData
-            = qobject_cast<const QtMimeData*>(pClipboard->mimeData(m_eClipboardMode));
-        assert(pQtMimeData);
-
-        QMimeData* pMimeCopy = nullptr;
-        if (pQtMimeData && pQtMimeData->deepCopy(&pMimeCopy))
+    rQtInstance.RunInMainThread(
+        [this]()
         {
-            m_bOwnClipboardChange = true;
-            pClipboard->setMimeData(pMimeCopy, m_eClipboardMode);
-            m_bOwnClipboardChange = false;
-        }
-    });
+            if (!isOwner(m_eClipboardMode))
+                return;
+
+            QClipboard* pClipboard = QApplication::clipboard();
+            const QtMimeData* pQtMimeData
+                = qobject_cast<const QtMimeData*>(pClipboard->mimeData(m_eClipboardMode));
+            assert(pQtMimeData);
+
+            QMimeData* pMimeCopy = nullptr;
+            if (pQtMimeData && pQtMimeData->deepCopy(&pMimeCopy))
+            {
+                m_bOwnClipboardChange = true;
+                pClipboard->setMimeData(pMimeCopy, m_eClipboardMode);
+                m_bOwnClipboardChange = false;
+            }
+        });
 }
 
 css::uno::Reference<css::datatransfer::XTransferable> QtClipboard::getContents()

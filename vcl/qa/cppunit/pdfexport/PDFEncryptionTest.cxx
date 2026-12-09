@@ -308,7 +308,8 @@ CPPUNIT_TEST_FIXTURE(PDFEncryptionTest, testEncryptedTaggedUsesObjectStreams)
     CPPUNIT_ASSERT_GREATER(0, pTree->getNumberOfChildren());
 
     OUString aID;
-    const auto aFindID = [&aID](auto& rSelf, vcl::pdf::PDFiumStructureElement& rElement) -> void {
+    const auto aFindID = [&aID](auto& rSelf, vcl::pdf::PDFiumStructureElement& rElement) -> void
+    {
         if (aID.isEmpty())
             aID = rElement.getID();
         for (int i = 0; i < rElement.getNumberOfChildren() && aID.isEmpty(); ++i)

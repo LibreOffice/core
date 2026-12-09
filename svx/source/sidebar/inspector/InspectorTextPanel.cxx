@@ -149,10 +149,12 @@ void InspectorTextPanel::updateEntries(const std::vector<TreeNode>& rStore, cons
     mpListBoxStyles->thaw();
 
     weld::TreeView* pTreeDiagram = mpListBoxStyles.get();
-    pTreeDiagram->all_foreach([pTreeDiagram](weld::TreeIter& rEntry) {
-        pTreeDiagram->expand_row(rEntry);
-        return false;
-    });
+    pTreeDiagram->all_foreach(
+        [pTreeDiagram](weld::TreeIter& rEntry)
+        {
+            pTreeDiagram->expand_row(rEntry);
+            return false;
+        });
 
     // Collapse "Default Paragraph Style"
 

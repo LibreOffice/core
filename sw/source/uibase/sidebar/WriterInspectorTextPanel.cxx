@@ -550,9 +550,8 @@ static void InsertValues(const css::uno::Reference<css::uno::XInterface>& rSourc
 
     std::sort(
         rNode.children.begin(), rNode.children.end(),
-        [&aSorter](svx::sidebar::TreeNode const& rEntry1, svx::sidebar::TreeNode const& rEntry2) {
-            return aSorter.compare(rEntry1.sNodeName, rEntry2.sNodeName) < 0;
-        });
+        [&aSorter](svx::sidebar::TreeNode const& rEntry1, svx::sidebar::TreeNode const& rEntry2)
+        { return aSorter.compare(rEntry1.sNodeName, rEntry2.sNodeName) < 0; });
 }
 
 static void UpdateTree(SwDocShell& rDocSh, const SwEditShell& rEditSh,

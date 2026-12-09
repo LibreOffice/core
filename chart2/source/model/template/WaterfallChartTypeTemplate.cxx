@@ -47,7 +47,8 @@ void lcl_AddPropertiesToVector(std::vector<Property>& rOutProperties)
 
 ::cppu::OPropertyArrayHelper& StaticWaterfallChartTypeTemplateInfoHelper()
 {
-    static ::cppu::OPropertyArrayHelper aPropHelper = []() {
+    static ::cppu::OPropertyArrayHelper aPropHelper = []()
+    {
         std::vector<css::beans::Property> aProperties;
         lcl_AddPropertiesToVector(aProperties);
 
@@ -97,7 +98,7 @@ bool WaterfallChartTypeTemplate::matchesTemplate2(const rtl::Reference<::chart::
 }
 
 rtl::Reference<ChartType>
-    WaterfallChartTypeTemplate::getChartTypeForIndex(sal_Int32 /*nChartTypeIndex*/)
+WaterfallChartTypeTemplate::getChartTypeForIndex(sal_Int32 /*nChartTypeIndex*/)
 {
     return new WaterfallChartType();
 }
@@ -113,7 +114,8 @@ rtl::Reference<ChartType> WaterfallChartTypeTemplate::getChartTypeForNewSeries2(
 // ____ OPropertySet ____
 void WaterfallChartTypeTemplate::GetDefaultValue(sal_Int32 nHandle, uno::Any& rAny) const
 {
-    static ::chart::tPropertyValueMap aStaticDefaults = []() {
+    static ::chart::tPropertyValueMap aStaticDefaults = []()
+    {
         ::chart::tPropertyValueMap aTmp;
         ::chart::PropertyHelper::setPropertyValueDefault<sal_Int32>(
             aTmp, PROP_WATERFALL_TEMPLATE_DIMENSION, 2);

@@ -156,7 +156,7 @@ void CheckFileExtRegistration(weld::Window* pDialogParent)
     };
     OUString aNonDefaults;
 
-    for (const auto & [ szExt, szProgId ] : formats)
+    for (const auto& [szExt, szProgId] : formats)
     {
         if (IsPathDefaultForClass(pAAR, szExt, szProgId) == S_FALSE)
             aNonDefaults += OUString::Concat(o3tl::toU(szExt)) + "\n";

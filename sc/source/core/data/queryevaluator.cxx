@@ -381,9 +381,8 @@ bool ScQueryEvaluator::equalCellSharedString(const ScRefCellValue& rCell, SCROW 
                                              const svl::SharedString& rString)
 {
     return visitCellSharedString(rCell, nRow, nField,
-                                 [&rString, bCaseSens](const svl::SharedString& arg) {
-                                     return ::equalCellSharedString(arg, rString, bCaseSens);
-                                 });
+                                 [&rString, bCaseSens](const svl::SharedString& arg)
+                                 { return ::equalCellSharedString(arg, rString, bCaseSens); });
 }
 
 bool ScQueryEvaluator::isFastCompareByString(const ScQueryEntry& rEntry) const

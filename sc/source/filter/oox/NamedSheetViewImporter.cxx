@@ -46,7 +46,7 @@ void NamedSheetViewImporter::finalizeImport()
 
     for (const auto& rViewData : maNamedSheetViews)
     {
-        auto[nSheetViewID, nViewTab] = rDoc.CreateNewSheetView(mnTab);
+        auto [nSheetViewID, nViewTab] = rDoc.CreateNewSheetView(mnTab);
         if (nSheetViewID == sc::InvalidSheetViewID)
             continue;
 

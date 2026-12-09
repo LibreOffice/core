@@ -681,7 +681,8 @@ sal_Int16 lcl_getPrstLightRigIndex(std::u16string_view sPresetName)
 void lcl_getLightDirectionsFromRig(const PrstLightRigValues& rLightRig,
                                    std::vector<basegfx::B3DVector>& rLightDirVec)
 {
-    auto addLightDir = [&](const MSOLight& aMSOLight) {
+    auto addLightDir = [&](const MSOLight& aMSOLight)
+    {
         basegfx::B3DVector aLightDir(aMSOLight.fMSOLightDirectionX, aMSOLight.fMSOLightDirectionY,
                                      aMSOLight.fMSOLightDirectionZ);
         rLightDirVec.push_back(std::move(aLightDir));

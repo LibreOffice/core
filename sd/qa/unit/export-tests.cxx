@@ -226,9 +226,9 @@ CPPUNIT_TEST_FIXTURE(SdExportTest, testTdf162283)
 
     sal_Int32 nWidth = 0, nHeight = 0, nAdjValue = 0;
 
-    auto aIt1 = std::find_if(
-        aGeomPropVec.begin(), aGeomPropVec.end(),
-        [](const beans::PropertyValue& rValue) { return rValue.Name == u"ViewBox"_ustr; });
+    auto aIt1 = std::find_if(aGeomPropVec.begin(), aGeomPropVec.end(),
+                             [](const beans::PropertyValue& rValue)
+                             { return rValue.Name == u"ViewBox"_ustr; });
     if (aIt1 != aGeomPropVec.end())
     {
         awt::Rectangle aViewBox;
@@ -237,9 +237,9 @@ CPPUNIT_TEST_FIXTURE(SdExportTest, testTdf162283)
         nHeight = aViewBox.Height;
     }
 
-    auto aIt2 = std::find_if(
-        aGeomPropVec.begin(), aGeomPropVec.end(),
-        [](const beans::PropertyValue& rValue) { return rValue.Name == u"AdjustmentValues"_ustr; });
+    auto aIt2 = std::find_if(aGeomPropVec.begin(), aGeomPropVec.end(),
+                             [](const beans::PropertyValue& rValue)
+                             { return rValue.Name == u"AdjustmentValues"_ustr; });
     if (aIt2 != aGeomPropVec.end())
     {
         uno::Sequence<drawing::EnhancedCustomShapeAdjustmentValue> aAdjustment;
@@ -256,7 +256,8 @@ CPPUNIT_TEST_FIXTURE(SdExportTest, testDecorative)
 {
     createSdImpressDoc("pptx/tdf141058-1.pptx");
 
-    auto doTest = [this](OString const test) {
+    auto doTest = [this](OString const test)
+    {
         ::std::set<OString> const decorative = {
             "Picture 6"_ostr,
             "Rectangle 7"_ostr,
@@ -751,7 +752,8 @@ CPPUNIT_TEST_FIXTURE(SdExportTest, testTdf173489)
         { u"UseBandingRowStyle"_ustr, "use-banding-rows-styles", false },
         { u"UseBandingColumnStyle"_ustr, "use-banding-columns-styles", true },
     };
-    auto checkFlags = [this, &aFlags]() {
+    auto checkFlags = [this, &aFlags]()
+    {
         for (int nTable = 0; nTable < 2; ++nTable)
         {
             uno::Reference<beans::XPropertySet> xTable(getShapeFromPage(nTable, 0));

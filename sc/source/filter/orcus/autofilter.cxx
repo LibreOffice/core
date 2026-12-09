@@ -204,7 +204,8 @@ void ScOrcusAutoFilterNode::append_item(os::col_t field, os::auto_filter_op_t op
 
 os::iface::import_auto_filter_node* ScOrcusAutoFilterNode::start_node(os::auto_filter_node_op_t op)
 {
-    auto func = [this](std::vector<ScQueryEntry> aEntries, bool bHasRegex) {
+    auto func = [this](std::vector<ScQueryEntry> aEntries, bool bHasRegex)
+    {
         if (aEntries.empty())
             return;
 
@@ -274,7 +275,8 @@ ScOrcusAutoFilter::~ScOrcusAutoFilter() = default;
 os::iface::import_auto_filter_node* ScOrcusAutoFilter::start_node(os::auto_filter_node_op_t op)
 {
     ScDBData& rData = *mxData;
-    auto func = [&rData](std::vector<ScQueryEntry> aEntries, bool bHasRegex) {
+    auto func = [&rData](std::vector<ScQueryEntry> aEntries, bool bHasRegex)
+    {
         ScQueryParam aParam;
 
         if (bHasRegex)

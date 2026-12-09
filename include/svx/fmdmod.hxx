@@ -25,7 +25,7 @@
 class SVXCORE_DLLPUBLIC SvxFmMSFactory : public SvxUnoDrawMSFactory
 {
 public:
-    SvxFmMSFactory(){};
+    SvxFmMSFactory() {};
 
     virtual ~SvxFmMSFactory() {}
 

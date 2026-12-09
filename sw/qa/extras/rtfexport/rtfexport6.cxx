@@ -50,7 +50,8 @@ public:
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo85889pc)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextRange> xTextRange = getRun(getParagraph(1), 1);
 
         CPPUNIT_ASSERT_EQUAL(u"\u00B1\u2265\u2264"_ustr, xTextRange->getString());
@@ -63,7 +64,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo85889pc)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo85889pca)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextRange> xTextRange = getRun(getParagraph(1), 1);
 
         CPPUNIT_ASSERT_EQUAL(u"\u00B1\u2017\u00BE"_ustr, xTextRange->getString());
@@ -76,7 +78,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo85889pca)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo85889mac)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextRange> xTextRange = getRun(getParagraph(1), 1);
 
         CPPUNIT_ASSERT_EQUAL(u"\u00D2\u00DA\u00DB"_ustr, xTextRange->getString());
@@ -89,9 +92,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo85889mac)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo72031)
 {
-    auto verify = [this]() {
-        CPPUNIT_ASSERT_EQUAL(u"\uF0C5"_ustr, getRun(getParagraph(1), 1)->getString());
-    };
+    auto verify = [this]()
+    { CPPUNIT_ASSERT_EQUAL(u"\uF0C5"_ustr, getRun(getParagraph(1), 1)->getString()); };
 
     AllSettings aSavedSettings = Application::GetSettings();
     AllSettings aSettings(aSavedSettings);
@@ -107,7 +109,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo72031)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo86750)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was 'HYPERLINK#anchor', the URL of the hyperlink had the field type as a prefix, leading to broken links.
         CPPUNIT_ASSERT_EQUAL(u"#anchor"_ustr, getProperty<OUString>(getRun(getParagraph(1), 1),
                                                                     u"HyperLinkURL"_ustr));
@@ -120,7 +123,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo86750)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf88811)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // The problem was that shapes anchored to the paragraph that is moved into a textframe were lost, so this was 2.
         CPPUNIT_ASSERT_EQUAL(4, getShapes());
     };
@@ -132,7 +136,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf88811)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo49893_2)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Ensure that header text exists on each page (especially on second page)
         xmlDocUniquePtr pXmlDoc = parseLayoutDump();
         assertXPathContent(pXmlDoc, "/root/page[1]/header/txt/text()", u"HEADER");
@@ -150,7 +155,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo49893_2)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo89496)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Just ensure that document is loaded and shape exists
         uno::Reference<drawing::XShape> xShape = getShape(1);
         CPPUNIT_ASSERT(xShape.is());
@@ -163,7 +169,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo89496)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo75614)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Text after the footnote was missing, so this resulted in a css::container::NoSuchElementException.
         CPPUNIT_ASSERT_EQUAL(u"after."_ustr, getRun(getParagraph(1), 3)->getString());
     };
@@ -175,7 +182,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo75614)
 
 CPPUNIT_TEST_FIXTURE(Test, mathtype)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         OUString aFormula = getFormula(getRun(getParagraph(1), 1));
         CPPUNIT_ASSERT(!aFormula.isEmpty());
     };
@@ -187,7 +195,8 @@ CPPUNIT_TEST_FIXTURE(Test, mathtype)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf86182)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Writing mode was the default, i.e. text::WritingMode2::CONTEXT.
         CPPUNIT_ASSERT_EQUAL(text::WritingMode2::RL_TB,
                              getProperty<sal_Int16>(getParagraph(1), u"WritingMode"_ustr));
@@ -200,7 +209,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf86182)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf91074)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // The file failed to load, as the border color was imported using the LineColor UNO property.
         uno::Reference<drawing::XShape> xShape = getShape(1);
         CPPUNIT_ASSERT_EQUAL(
@@ -225,7 +235,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf90260Nopar)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf86814)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was awt::FontWeight::NORMAL, i.e. the first run wasn't bold, when it should be bold (applied paragraph style with direct formatting).
         CPPUNIT_ASSERT_EQUAL(awt::FontWeight::BOLD,
                              getProperty<float>(getRun(getParagraph(1), 1), u"CharWeight"_ustr));
@@ -238,7 +249,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf86814)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf108505_fieldCharFormat)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextTable> xTable(getParagraphOrTable(1), uno::UNO_QUERY);
         uno::Reference<text::XTextRange> xCell(xTable->getCellByName(u"C1"_ustr), uno::UNO_QUERY);
         uno::Reference<text::XTextRange> xPara = getParagraphOfText(1, xCell->getText());
@@ -261,7 +273,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf108505_fieldCharFormat)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf108505_fieldCharFormat2)
 {
-    auto verify = [this](bool bIsExport = false) {
+    auto verify = [this](bool bIsExport = false)
+    {
         uno::Reference<text::XTextTable> xTable(getParagraphOrTable(1), uno::UNO_QUERY);
         uno::Reference<text::XTextRange> xCell(xTable->getCellByName(u"C1"_ustr), uno::UNO_QUERY);
         uno::Reference<text::XTextRange> xPara = getParagraphOfText(1, xCell->getText());
@@ -287,7 +300,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf108505_fieldCharFormat2)
     is imported and exported. */
 CPPUNIT_TEST_FIXTURE(Test, testTdf150267)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<frame::XModel> xModel(mxComponent, uno::UNO_QUERY);
         uno::Reference<text::XTextFieldsSupplier> xSupplier(xModel, uno::UNO_QUERY);
         uno::Reference<container::XNameAccess> xTextFieldMasters = xSupplier->getTextFieldMasters();
@@ -307,7 +321,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf150267)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf151370)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<frame::XModel> xModel(mxComponent, uno::UNO_QUERY);
         uno::Reference<text::XTextFieldsSupplier> xSupplier(xModel, uno::UNO_QUERY);
         uno::Reference<container::XNameAccess> xTextFieldMasters = xSupplier->getTextFieldMasters();
@@ -331,7 +346,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf151370)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf108416)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<container::XNameAccess> xCharacterStyles(getStyles(u"CharacterStyles"_ustr));
         uno::Reference<beans::XPropertySet> xListLabel(
             xCharacterStyles->getByName(u"ListLabel 1"_ustr), uno::UNO_QUERY);
@@ -347,7 +363,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf108416)
 
 CPPUNIT_TEST_FIXTURE(Test, testBinSkipping)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // before, it was importing '/nMUST NOT IMPORT'
         CPPUNIT_ASSERT_EQUAL(u"text"_ustr, getRun(getParagraph(1), 1)->getString());
     };
@@ -359,7 +376,8 @@ CPPUNIT_TEST_FIXTURE(Test, testBinSkipping)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf92061)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was "C", i.e. part of the footnote ended up in the body text.
         CPPUNIT_ASSERT_EQUAL(u"body-after"_ustr, getRun(getParagraph(1), 3)->getString());
     };
@@ -371,7 +389,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf92061)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf92481)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was 0, RTF_WIDOWCTRL was not imported.
         CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int8>(2),
                              getProperty<sal_Int8>(getParagraph(1), u"ParaWidows"_ustr));
@@ -384,7 +403,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf92481)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf94456)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Paragraph left margin and first line indent wasn't imported correctly.
 
         // This was 1270.
@@ -402,7 +422,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf94456)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf94435)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was style::ParagraphAdjust_LEFT, \ltrpar undone the effect of \qc.
         CPPUNIT_ASSERT_EQUAL(style::ParagraphAdjust_CENTER,
                              static_cast<style::ParagraphAdjust>(
@@ -416,7 +437,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf94435)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf54584)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextFieldsSupplier> xTextFieldsSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XEnumerationAccess> xFieldsAccess(
             xTextFieldsSupplier->getTextFields());
@@ -434,7 +456,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf54584)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf96308Deftab)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<lang::XMultiServiceFactory> xTextFactory(mxComponent, uno::UNO_QUERY);
         uno::Reference<beans::XPropertySet> xDefaults(
             xTextFactory->createInstance(u"com.sun.star.text.Defaults"_ustr), uno::UNO_QUERY);
@@ -450,7 +473,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf96308Deftab)
 
 CPPUNIT_TEST_FIXTURE(Test, testLandscape)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Check landscape flag.
         CPPUNIT_ASSERT_EQUAL(3, getPages());
 
@@ -491,7 +515,8 @@ CPPUNIT_TEST_FIXTURE(Test, testLandscape)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf97035)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextTablesSupplier> xTextTablesSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xTables(xTextTablesSupplier->getTextTables(),
                                                         uno::UNO_QUERY);
@@ -512,7 +537,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf97035)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf87034)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was A1BC34D, i.e. the first "super" text portion was mis-imported,
         // and was inserted instead right before the second "super" text portion.
         CPPUNIT_ASSERT_EQUAL(u"A1B3C4D"_ustr, getParagraph(1)->getString());
@@ -540,7 +566,8 @@ CPPUNIT_TEST_FIXTURE(Test, testClassificatonPasteLevels)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf95707)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Graphic was replaced with a "Read-Error" placeholder.
         uno::Reference<graphic::XGraphic> xGraphic
             = getProperty<uno::Reference<graphic::XGraphic>>(getShape(1), u"Graphic"_ustr);
@@ -555,7 +582,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf95707)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf96275)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextTable> xTable(getParagraphOrTable(1), uno::UNO_QUERY);
         uno::Reference<text::XTextRange> xCell(xTable->getCellByName(u"A1"_ustr), uno::UNO_QUERY);
         uno::Reference<text::XTextRange> xParagraph = getParagraphOfText(3, xCell->getText());
@@ -571,7 +599,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf96275)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf82073)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextTable> xTable(getParagraphOrTable(2), uno::UNO_QUERY);
         uno::Reference<text::XTextRange> xCell(xTable->getCellByName(u"A1"_ustr), uno::UNO_QUERY);
         // This was -1: the background color was automatic, not black.
@@ -585,7 +614,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf82073)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf74795)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextTable> xTable(getParagraphOrTable(1), uno::UNO_QUERY);
         uno::Reference<text::XTextRange> xCell(xTable->getCellByName(u"A1"_ustr), uno::UNO_QUERY);
         // This was 0, \trpaddl was ignored on import.
@@ -605,7 +635,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf74795)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf137085)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextTable> xTable(getParagraphOrTable(1), uno::UNO_QUERY);
         // \trpaddl0 overrides \trgaph600 (-1058 mm100) and built-in default of 190
         CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(0),
@@ -628,7 +659,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf137085)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf77349)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<container::XNamed> xImage(getShape(1), uno::UNO_QUERY);
         // This was empty: imported image wasn't named automatically.
         CPPUNIT_ASSERT_EQUAL(u"Image1"_ustr, xImage->getName());
@@ -641,7 +673,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf77349)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf50821)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextTable> xTable(getParagraphOrTable(2), uno::UNO_QUERY);
         uno::Reference<text::XTextRange> xCell(xTable->getCellByName(u"A1"_ustr), uno::UNO_QUERY);
         // This was 0, \trpaddfl was mishandled on import.
@@ -656,7 +689,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf50821)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf100507)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was 0: left margin of the first paragraph was lost on import.
         CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(6618),
                              getProperty<sal_Int32>(getParagraph(1), u"ParaLeftMargin"_ustr));
@@ -669,7 +703,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf100507)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf44986)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Check that the table at the second paragraph.
         uno::Reference<text::XTextTable> xTable(getParagraphOrTable(2), uno::UNO_QUERY);
         uno::Reference<table::XTableRows> xTableRows = xTable->getRows();
@@ -688,7 +723,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf44986)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf90697)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // We want section breaks to be seen as section breaks, not as page breaks,
         // so this document should have only one page, not three.
         CPPUNIT_ASSERT_EQUAL(1, getPages());
@@ -701,7 +737,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf90697)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf104317)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This failed to load, we tried to set CustomShapeGeometry on a line shape.
         CPPUNIT_ASSERT_EQUAL(1, getShapes());
     };
@@ -713,7 +750,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf104317)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf104744)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         auto xRules = getProperty<uno::Reference<container::XIndexAccess>>(
             getStyles(u"NumberingStyles"_ustr)->getByName(u"WWNum1"_ustr), u"NumberingRules"_ustr);
         comphelper::SequenceAsHashMap aRule(xRules->getByIndex(0));
@@ -760,7 +798,8 @@ CPPUNIT_TEST_FIXTURE(SwModelTestBase, testChicagoNumberingFootnote)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf105852)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextTablesSupplier> xTablesSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xTables(xTablesSupplier->getTextTables(),
                                                         uno::UNO_QUERY);
@@ -787,7 +826,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf105852)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf104287)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextContent> xShape(getShape(1), uno::UNO_QUERY);
         CPPUNIT_ASSERT(xShape.is());
         // This failed, the bitmap had no valid anchor.
@@ -801,7 +841,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf104287)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf105729)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was style::ParagraphAdjust_LEFT, \ltrpar undone the effect of \qc from style.
         CPPUNIT_ASSERT_EQUAL(style::ParagraphAdjust_CENTER,
                              static_cast<style::ParagraphAdjust>(
@@ -815,7 +856,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf105729)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf106694)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         auto aTabs
             = getProperty<uno::Sequence<style::TabStop>>(getParagraph(1), u"ParaTabStops"_ustr);
         CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(1), aTabs.getLength());
@@ -830,7 +872,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf106694)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf107116)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was 0, upper border around text (and its distance) was missing.
         CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(convertTwipToMm100(120)),
                              getProperty<sal_Int32>(getParagraph(2), u"TopBorderDistance"_ustr));
@@ -843,7 +886,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf107116)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf106950)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextRange> xPara(getParagraph(1));
         // This was ParagraphAdjust_LEFT, trying to set CharShadingValue on a
         // paragraph style thrown an exception, and remaining properties were not
@@ -873,7 +917,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf116371)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf133437)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         CPPUNIT_ASSERT_EQUAL(3, getPages());
         CPPUNIT_ASSERT_EQUAL(560, getShapes()); // 285 \shp + 275 \poswX
 
@@ -924,7 +969,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf128320)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf129513)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // \pagebb after \intbl must not reset the "in table" flag
         CPPUNIT_ASSERT_EQUAL(2, getParagraphs());
         // Make sure the first paragraph is imported in table
@@ -941,7 +987,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf129513)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf138210)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextFramesSupplier> xTextFramesSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xIndexAccess(xTextFramesSupplier->getTextFrames(),
                                                              uno::UNO_QUERY);
@@ -1008,7 +1055,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf144437)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf131234)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextRange> xRun = getRun(getParagraph(1), 1, u"Hello"_ustr);
 
         // Ensure that text has default font attrs in spite of style referenced
@@ -1031,7 +1079,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf131234)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf118047)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextRange> xPara = getParagraph(1);
 
         // Ensure that default "Normal" style properties are not applied to text:
@@ -1055,7 +1104,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf118047)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf158950)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextRange> xRun = getRun(getParagraph(1), 2, u"style"_ustr);
 
         // Without the fix in place, this test would have failed with
@@ -1079,7 +1129,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf158950)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf104390)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextRange> xPara = getParagraph(1);
         uno::Reference<container::XEnumerationAccess> xRunEnumAccess(xPara, uno::UNO_QUERY);
         uno::Reference<container::XEnumeration> xRunEnum = xRunEnumAccess->createEnumeration();
@@ -1101,7 +1152,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf104390)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf153681)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextTablesSupplier> xTablesSupplier(mxComponent,
                                                                   uno::UNO_QUERY_THROW);
         uno::Reference<container::XIndexAccess> xTables(xTablesSupplier->getTextTables(),

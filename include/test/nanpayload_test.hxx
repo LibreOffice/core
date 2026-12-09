@@ -34,7 +34,7 @@ public:
         if ((!std::isnan(fVal2))
             || (static_cast<sal_uInt32>(0xbeef)
                 != static_cast<sal_uInt32>(
-                       reinterpret_cast<const sal_math_Double*>(&fVal2)->nan_parts.fraction_lo)))
+                    reinterpret_cast<const sal_math_Double*>(&fVal2)->nan_parts.fraction_lo)))
         {
             m_aMessage = "Your platform does not support propagation of NaN payloads.";
             return;

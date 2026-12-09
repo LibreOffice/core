@@ -307,20 +307,22 @@ void checkAndDoPixelSnap(cairo_t* pRT,
         return;
     }
 
-    auto doPixelSnap([&pRT](double& rX, double& rY) {
-        // transform to discrete pixels
-        cairo_user_to_device(pRT, &rX, &rY);
+    auto doPixelSnap(
+        [&pRT](double& rX, double& rY)
+        {
+            // transform to discrete pixels
+            cairo_user_to_device(pRT, &rX, &rY);
 
-        // round them, also add 0.5 which will be as transform in
-        // the paint method to move to 'inside' pixels when AA used.
-        // remember: this is only done when AA is active (see bPixelSnap
-        // above) and moves the hairline to full-pixel position
-        rX = trunc(rX) + 0.5;
-        rY = trunc(rY) + 0.5;
+            // round them, also add 0.5 which will be as transform in
+            // the paint method to move to 'inside' pixels when AA used.
+            // remember: this is only done when AA is active (see bPixelSnap
+            // above) and moves the hairline to full-pixel position
+            rX = trunc(rX) + 0.5;
+            rY = trunc(rY) + 0.5;
 
-        // transform back to former transformed state
-        cairo_device_to_user(pRT, &rX, &rY);
-    });
+            // transform back to former transformed state
+            cairo_device_to_user(pRT, &rX, &rY);
+        });
 
     for (int a(0); a < path->num_data; a += path->data[a].header.length)
     {
@@ -3409,22 +3411,23 @@ void CairoPixelProcessor2D::processFillGradientPrimitive2D_fallback_decompose(
     CairoPathHelper aForm(rFillGradientPrimitive2D.getUnitPolygon());
 
     // paint solid fill steps by providing callback as lambda
-    auto aCallback([this, &aForm](const basegfx::B2DHomMatrix& rMatrix,
-                                  const basegfx::BColor& rColor) {
-        const basegfx::B2DHomMatrix aTrans(getViewInformation2D().getObjectToViewTransformation()
-                                           * rMatrix);
-        cairo_matrix_t aMatrix;
-        cairo_matrix_init(&aMatrix, aTrans.a(), aTrans.b(), aTrans.c(), aTrans.d(), aTrans.e(),
-                          aTrans.f());
-        cairo_set_matrix(mpRT, &aMatrix);
+    auto aCallback(
+        [this, &aForm](const basegfx::B2DHomMatrix& rMatrix, const basegfx::BColor& rColor)
+        {
+            const basegfx::B2DHomMatrix aTrans(
+                getViewInformation2D().getObjectToViewTransformation() * rMatrix);
+            cairo_matrix_t aMatrix;
+            cairo_matrix_init(&aMatrix, aTrans.a(), aTrans.b(), aTrans.c(), aTrans.d(), aTrans.e(),
+                              aTrans.f());
+            cairo_set_matrix(mpRT, &aMatrix);
 
-        const basegfx::BColor aColor(maBColorModifierStack.getModifiedColor(rColor));
-        cairo_set_source_rgb(mpRT, aColor.getRed(), aColor.getGreen(), aColor.getBlue());
+            const basegfx::BColor aColor(maBColorModifierStack.getModifiedColor(rColor));
+            cairo_set_source_rgb(mpRT, aColor.getRed(), aColor.getGreen(), aColor.getBlue());
 
-        cairo_append_path(mpRT, aForm.getCairoPath());
+            cairo_append_path(mpRT, aForm.getCairoPath());
 
-        cairo_fill(mpRT);
-    });
+            cairo_fill(mpRT);
+        });
 
     // call value generator to trigger callbacks
     rFillGradientPrimitive2D.generateMatricesAndColors(aCallback);

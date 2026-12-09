@@ -61,10 +61,13 @@ bool canInsertCellsByPivot(const ScRange& rRange, const ScMarkData& rMarkData, I
         }
         case INS_CELLSDOWN:
         {
-            auto bIntersects = std::ranges::any_of(rMarkData, [&pDPs, &aRange](const SCTAB& rTab) {
-                return pDPs->IntersectsTableByColumns(aRange.aStart.Col(), aRange.aEnd.Col(),
-                                                      aRange.aStart.Row(), rTab);
-            });
+            auto bIntersects = std::ranges::any_of(rMarkData,
+                                                   [&pDPs, &aRange](const SCTAB& rTab)
+                                                   {
+                                                       return pDPs->IntersectsTableByColumns(
+                                                           aRange.aStart.Col(), aRange.aEnd.Col(),
+                                                           aRange.aStart.Row(), rTab);
+                                                   });
             if (bIntersects)
                 // This column range cuts through at least one pivot table.  Not good.
                 return false;
@@ -98,10 +101,13 @@ bool canInsertCellsByPivot(const ScRange& rRange, const ScMarkData& rMarkData, I
         }
         case INS_CELLSRIGHT:
         {
-            auto bIntersects = std::ranges::any_of(rMarkData, [&pDPs, &aRange](const SCTAB& rTab) {
-                return pDPs->IntersectsTableByRows(aRange.aStart.Col(), aRange.aStart.Row(),
-                                                   aRange.aEnd.Row(), rTab);
-            });
+            auto bIntersects = std::ranges::any_of(rMarkData,
+                                                   [&pDPs, &aRange](const SCTAB& rTab)
+                                                   {
+                                                       return pDPs->IntersectsTableByRows(
+                                                           aRange.aStart.Col(), aRange.aStart.Row(),
+                                                           aRange.aEnd.Row(), rTab);
+                                                   });
             if (bIntersects)
                 // This column range cuts through at least one pivot table.  Not good.
                 return false;

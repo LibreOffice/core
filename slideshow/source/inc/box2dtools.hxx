@@ -63,7 +63,8 @@ struct Box2DDynamicUpdateInformation
 {
     /// reference to the shape that the update belongs to
     css::uno::Reference<css::drawing::XShape> mxShape;
-    union {
+    union
+    {
         ::basegfx::B2DPoint maPosition;
         ::basegfx::B2DVector maVelocity;
         double mfAngle;

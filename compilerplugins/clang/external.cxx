@@ -24,7 +24,8 @@ namespace
 {
 bool derivesFromTestFixture(CXXRecordDecl const* decl)
 {
-    static auto const pred = [](CXXBaseSpecifier const& spec) {
+    static auto const pred = [](CXXBaseSpecifier const& spec)
+    {
         if (auto const t = spec.getType()->getAs<RecordType>())
         { // (may be a template parameter)
             return derivesFromTestFixture(dyn_cast<CXXRecordDecl>(compat::getDecl(t)));
@@ -434,9 +435,9 @@ private:
                                    "a %select{function|function template|function template "
                                    "specialization}0 associating %1 is declared here",
                                    f->getLocation())
-                                << (f->isFunctionTemplateSpecialization()
-                                        ? 2
-                                        : f->getDescribedFunctionTemplate() != nullptr ? 1 : 0)
+                                << (f->isFunctionTemplateSpecialization()          ? 2
+                                    : f->getDescribedFunctionTemplate() != nullptr ? 1
+                                                                                   : 0)
                                 << t << f->getSourceRange();
                             for (auto f1 = f->redecls_begin(); f1 != f->redecls_end(); ++f1)
                             {

@@ -39,16 +39,18 @@ QtInstanceFormattedSpinButton::QtInstanceFormattedSpinButton(QtDoubleSpinBox* pS
 
     // set functions to convert between value and formatted text
     m_pSpinBox->setFormatValueFunction([this](double fValue) { return formatValue(fValue); });
-    m_pSpinBox->setParseTextFunction([this](const QString& rText, double* pResult) {
-        std::optional<double> aRet = GetFormatter().ParseText(toOUString(rText));
-        if (aRet.has_value())
+    m_pSpinBox->setParseTextFunction(
+        [this](const QString& rText, double* pResult)
         {
-            *pResult = aRet.value();
-            return TRISTATE_TRUE;
-        }
+            std::optional<double> aRet = GetFormatter().ParseText(toOUString(rText));
+            if (aRet.has_value())
+            {
+                *pResult = aRet.value();
+                return TRISTATE_TRUE;
+            }
 
-        return TRISTATE_FALSE;
-    });
+            return TRISTATE_FALSE;
+        });
 }
 
 QWidget* QtInstanceFormattedSpinButton::getQWidget() const { return m_pSpinBox; }
@@ -81,26 +83,28 @@ Formatter& QtInstanceFormattedSpinButton::GetFormatter()
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (!m_pFormatter)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            auto aFocusOutHdl = m_aFocusOutHdl;
-            m_aFocusOutHdl = Link<weld::Widget&, void>();
-            auto aChangeHdl = m_aChangeHdl;
-            m_aChangeHdl = Link<weld::TextWidget&, void>();
+            if (!m_pFormatter)
+            {
+                auto aFocusOutHdl = m_aFocusOutHdl;
+                m_aFocusOutHdl = Link<weld::Widget&, void>();
+                auto aChangeHdl = m_aChangeHdl;
+                m_aChangeHdl = Link<weld::TextWidget&, void>();
 
-            m_xOwnFormatter = std::make_unique<weld::EntryFormatter>(*this);
-            m_xOwnFormatter->SetMinValue(m_pSpinBox->minimum());
-            m_xOwnFormatter->SetMaxValue(m_pSpinBox->maximum());
-            m_xOwnFormatter->SetSpinSize(m_pSpinBox->singleStep());
-            m_xOwnFormatter->SetValue(m_pSpinBox->value());
+                m_xOwnFormatter = std::make_unique<weld::EntryFormatter>(*this);
+                m_xOwnFormatter->SetMinValue(m_pSpinBox->minimum());
+                m_xOwnFormatter->SetMaxValue(m_pSpinBox->maximum());
+                m_xOwnFormatter->SetSpinSize(m_pSpinBox->singleStep());
+                m_xOwnFormatter->SetValue(m_pSpinBox->value());
 
-            m_xOwnFormatter->connect_focus_out(aFocusOutHdl);
-            m_xOwnFormatter->connect_changed(aChangeHdl);
+                m_xOwnFormatter->connect_focus_out(aFocusOutHdl);
+                m_xOwnFormatter->connect_changed(aChangeHdl);
 
-            m_pFormatter = m_xOwnFormatter.get();
-        }
-    });
+                m_pFormatter = m_xOwnFormatter.get();
+            }
+        });
 
     return *m_pFormatter;
 }
@@ -127,40 +131,46 @@ void QtInstanceFormattedSpinButton::sync_range_from_formatter()
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (!m_pFormatter)
-            return;
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (!m_pFormatter)
+                return;
 
-        const double fMin = m_pFormatter->HasMinValue() ? m_pFormatter->GetMinValue()
-                                                        : std::numeric_limits<double>::lowest();
-        const double fMax = m_pFormatter->HasMaxValue() ? m_pFormatter->GetMaxValue()
-                                                        : std::numeric_limits<double>::max();
-        m_pSpinBox->setRange(fMin, fMax);
-    });
+            const double fMin = m_pFormatter->HasMinValue() ? m_pFormatter->GetMinValue()
+                                                            : std::numeric_limits<double>::lowest();
+            const double fMax = m_pFormatter->HasMaxValue() ? m_pFormatter->GetMaxValue()
+                                                            : std::numeric_limits<double>::max();
+            m_pSpinBox->setRange(fMin, fMax);
+        });
 }
 
 void QtInstanceFormattedSpinButton::sync_value_from_formatter()
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (m_pFormatter)
-            m_pSpinBox->setValue(m_pFormatter->GetValue());
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (m_pFormatter)
+                m_pSpinBox->setValue(m_pFormatter->GetValue());
+        });
 }
 
 void QtInstanceFormattedSpinButton::sync_increments_from_formatter()
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (!m_pFormatter)
-            return;
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (!m_pFormatter)
+                return;
 
-        m_bInSetSingleStep = true;
-        m_pSpinBox->setSingleStep(m_pFormatter->GetSpinSize());
-        m_bInSetSingleStep = false;
-    });
+            m_bInSetSingleStep = true;
+            m_pSpinBox->setSingleStep(m_pFormatter->GetSpinSize());
+            m_bInSetSingleStep = false;
+        });
 }
 
 QString QtInstanceFormattedSpinButton::formatValue(double fValue)
@@ -168,17 +178,19 @@ QString QtInstanceFormattedSpinButton::formatValue(double fValue)
     SolarMutexGuard g;
 
     OUString sText;
-    GetQtInstance().RunInMainThread([&] {
-        // If the formatter is a TimeFormatter, its CursorChangedHdl would trigger
-        // an update of the text via QDoubleSpinBox::setSingleStep that calls
-        // QAbstractSpinBoxPrivate::updateEdit, which would replace text that is currently
-        // being typed.
-        // Detect that case and simply return the current text.
-        if (m_bInSetSingleStep)
-            sText = toOUString(m_pSpinBox->text());
-        else
-            sText = GetFormatter().FormatValue(fValue);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            // If the formatter is a TimeFormatter, its CursorChangedHdl would trigger
+            // an update of the text via QDoubleSpinBox::setSingleStep that calls
+            // QAbstractSpinBoxPrivate::updateEdit, which would replace text that is currently
+            // being typed.
+            // Detect that case and simply return the current text.
+            if (m_bInSetSingleStep)
+                sText = toOUString(m_pSpinBox->text());
+            else
+                sText = GetFormatter().FormatValue(fValue);
+        });
 
     return toQString(sText);
 }

@@ -49,7 +49,8 @@ core::ContextHandlerRef RuleListContext::onCreateContext(sal_Int32 nElement,
             rRule.msForName = rAttribs.getStringDefaulted(XML_forName);
             rRule.mnType = rAttribs.getToken(XML_type, XML_none);
             // "NaN" stands for a part the rule does not state
-            const auto aNumber = [&rAttribs](sal_Int32 nToken) {
+            const auto aNumber = [&rAttribs](sal_Int32 nToken)
+            {
                 const OUString aText(rAttribs.getStringDefaulted(nToken));
                 return aText.isEmpty() || aText.equalsIgnoreAsciiCase(u"NaN")
                            ? std::numeric_limits<double>::quiet_NaN()

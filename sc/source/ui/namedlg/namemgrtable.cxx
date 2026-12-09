@@ -102,7 +102,8 @@ void ScRangeManagerTable::CheckForFormulaString()
     if (UpdatesBlocked())
         return;
 
-    auto lambda = [this](weld::TreeIter& rEntry) {
+    auto lambda = [this](weld::TreeIter& rEntry)
+    {
         OUString sId(m_xTreeView->get_id(rEntry));
         std::map<OUString, bool>::const_iterator itr = maCalculatedFormulaEntries.find(sId);
         if (itr == maCalculatedFormulaEntries.end() || !itr->second)
@@ -174,12 +175,14 @@ void ScRangeManagerTable::Init()
 std::vector<ScRangeNameLine> ScRangeManagerTable::GetSelectedEntries()
 {
     std::vector<ScRangeNameLine> aSelectedEntries;
-    m_xTreeView->selected_foreach([this, &aSelectedEntries](weld::TreeIter& rEntry) {
-        ScRangeNameLine aLine;
-        GetLine(aLine, rEntry);
-        aSelectedEntries.push_back(aLine);
-        return false;
-    });
+    m_xTreeView->selected_foreach(
+        [this, &aSelectedEntries](weld::TreeIter& rEntry)
+        {
+            ScRangeNameLine aLine;
+            GetLine(aLine, rEntry);
+            aSelectedEntries.push_back(aLine);
+            return false;
+        });
     return aSelectedEntries;
 }
 

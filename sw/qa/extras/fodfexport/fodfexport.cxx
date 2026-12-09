@@ -61,7 +61,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf113696WriterImage)
 CPPUNIT_TEST_FIXTURE(Test, testSvgImageRoundtrip)
 {
     // Related to tdf#123396
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // We should have one image (shape)
         CPPUNIT_ASSERT_EQUAL(1, getShapes());
 

@@ -78,9 +78,9 @@ OUString GetMimeType(std::u16string_view rExtension)
 OUString FindExplicitMediaDir(const uno::Sequence<beans::PropertyValue>& rFilterData)
 {
     OUString aMediaDir;
-    auto pProp = std::find_if(
-        rFilterData.begin(), rFilterData.end(),
-        [](const beans::PropertyValue& rProp) { return rProp.Name == "RVNGMediaDir"; });
+    auto pProp
+        = std::find_if(rFilterData.begin(), rFilterData.end(), [](const beans::PropertyValue& rProp)
+                       { return rProp.Name == "RVNGMediaDir"; });
     if (pProp != rFilterData.end())
         pProp->Value >>= aMediaDir;
 
@@ -111,9 +111,9 @@ OUString FindCoverImage(const OUString& rDocumentBaseURL, OUString& rMimeType,
     OUString aRet;
 
     // See if filter data contains a cover image explicitly.
-    auto pProp = std::find_if(
-        rFilterData.begin(), rFilterData.end(),
-        [](const beans::PropertyValue& rProp) { return rProp.Name == "RVNGCoverImage"; });
+    auto pProp
+        = std::find_if(rFilterData.begin(), rFilterData.end(), [](const beans::PropertyValue& rProp)
+                       { return rProp.Name == "RVNGCoverImage"; });
     if (pProp != rFilterData.end())
         pProp->Value >>= aRet;
 
@@ -372,9 +372,9 @@ XMLImport::XMLImport(const uno::Reference<uno::XComponentContext>& xContext,
     , mrPageMetafiles(rPageMetafiles)
 {
     uno::Sequence<beans::PropertyValue> aFilterData;
-    auto pDescriptor = std::find_if(
-        rDescriptor.begin(), rDescriptor.end(),
-        [](const beans::PropertyValue& rProp) { return rProp.Name == "FilterData"; });
+    auto pDescriptor
+        = std::find_if(rDescriptor.begin(), rDescriptor.end(), [](const beans::PropertyValue& rProp)
+                       { return rProp.Name == "FilterData"; });
     if (pDescriptor != rDescriptor.end())
         pDescriptor->Value >>= aFilterData;
 

@@ -69,7 +69,8 @@ cppu::ImplementationEntry const entries[]
         { nullptr, nullptr, nullptr, nullptr, nullptr, 0 } };
 }
 
-extern "C" {
+extern "C"
+{
 SAL_DLLPUBLIC_EXPORT void* rpt_component_getFactory(char const* implName, void* serviceManager,
                                                     void* registryKey)
 {

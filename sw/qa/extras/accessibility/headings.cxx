@@ -78,16 +78,17 @@ CPPUNIT_TEST_FIXTURE(test::AccessibleTestBase, TestHeadings)
 
     // Collect the document headings
     std::vector<uno::Reference<accessibility::XAccessibleContext>> aHeadings;
-    const bool bHeadingsFound
-        = AccessibilityTools::Await([this, &xDocument, &aHeadings, &aExpected] {
-              for (const auto& xChildContext : getAllChildren(xDocument))
-              {
-                  CPPUNIT_ASSERT(xChildContext.is());
-                  if (xChildContext->getAccessibleRole() == accessibility::AccessibleRole::HEADING)
-                      aHeadings.push_back(xChildContext);
-              }
-              return aHeadings.size() >= std::size(aExpected);
-          });
+    const bool bHeadingsFound = AccessibilityTools::Await(
+        [this, &xDocument, &aHeadings, &aExpected]
+        {
+            for (const auto& xChildContext : getAllChildren(xDocument))
+            {
+                CPPUNIT_ASSERT(xChildContext.is());
+                if (xChildContext->getAccessibleRole() == accessibility::AccessibleRole::HEADING)
+                    aHeadings.push_back(xChildContext);
+            }
+            return aHeadings.size() >= std::size(aExpected);
+        });
 
     CPPUNIT_ASSERT_MESSAGE("expected all headings to be accessible; "
                            "are all pages visible?",

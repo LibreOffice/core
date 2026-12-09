@@ -603,7 +603,7 @@ unsigned char* codeSnippet(unsigned char* code, sal_Int32 functionIndex, sal_Int
              00028067       jalr zero,t0,0x0
     */
 
-    *p++ = 0x00000eb7 | ((functionIndex)&0xfffff000);
+    *p++ = 0x00000eb7 | ((functionIndex) & 0xfffff000);
     *p++ = 0x000eee93 | ((functionIndex << 20) & 0xfff00000);
 
     // load privateSnippetExecutor to t0
@@ -633,7 +633,7 @@ unsigned char* codeSnippet(unsigned char* code, sal_Int32 functionIndex, sal_Int
     *p++ = 0x00c35313;
     *p++ = 0x006fefb3;
     // load vtableOffset to t5
-    *p++ = 0x00000f37 | ((vtableOffset)&0xfffff000);
+    *p++ = 0x00000f37 | ((vtableOffset) & 0xfffff000);
     *p++ = 0x000f6f13 | ((vtableOffset << 20) & 0xfff00000);
     // jump to privateSnippetExecutor
     *p++ = 0x00028067;

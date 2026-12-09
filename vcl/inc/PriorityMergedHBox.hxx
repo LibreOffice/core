@@ -42,7 +42,7 @@ public:
 
     Size calculateRequisition() const override;
 
-    void GetChildrenWithPriorities() override{};
+    void GetChildrenWithPriorities() override {};
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

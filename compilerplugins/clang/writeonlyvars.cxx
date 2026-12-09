@@ -587,7 +587,8 @@ void WriteOnlyVars::checkIfReadFrom(const VarDecl* varDecl, const Expr* memberEx
     // walk up the tree until we find something interesting
     bool bPotentiallyReadFrom = false;
     bool bDump = false;
-    auto walkupUp = [&]() {
+    auto walkupUp = [&]()
+    {
         child = parent;
         auto parentsRange = compiler.getASTContext().getParents(*parent);
         parent = parentsRange.begin() == parentsRange.end() ? nullptr
@@ -802,7 +803,8 @@ void WriteOnlyVars::checkIfWrittenTo(const VarDecl* varDecl, const Expr* memberE
     // walk up the tree until we find something interesting
     bool bPotentiallyWrittenTo = false;
     bool bDump = false;
-    auto walkupUp = [&]() {
+    auto walkupUp = [&]()
+    {
         child = parent;
         auto parentsRange = compiler.getASTContext().getParents(*parent);
         parent = parentsRange.begin() == parentsRange.end() ? nullptr

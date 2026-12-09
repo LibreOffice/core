@@ -193,12 +193,14 @@ IMPL_LINK_NOARG(ScDuplicateRecordsDlg, RecordsChkHdl, const weld::TreeView::iter
     int nRet = 0;
     int nTotalCount = 0;
 
-    m_xCheckList->all_foreach([this, &nRet, &nTotalCount](weld::TreeIter& rEntry) {
-        ++nTotalCount;
-        if (m_xCheckList->get_toggle(rEntry) == TRISTATE_TRUE)
-            ++nRet;
-        return false;
-    });
+    m_xCheckList->all_foreach(
+        [this, &nRet, &nTotalCount](weld::TreeIter& rEntry)
+        {
+            ++nTotalCount;
+            if (m_xCheckList->get_toggle(rEntry) == TRISTATE_TRUE)
+                ++nRet;
+            return false;
+        });
 
     if (nRet == nTotalCount)
         m_xAllChkBtn->set_state(TRISTATE_TRUE);

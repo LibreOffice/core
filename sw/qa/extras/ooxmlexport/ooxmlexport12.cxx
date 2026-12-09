@@ -673,7 +673,8 @@ CPPUNIT_TEST_FIXTURE(Test, testObjectCrossReference)
 
 CPPUNIT_TEST_FIXTURE(Test, testTd112202)
 {
-    auto verify = [this](bool bIsExport = false) {
+    auto verify = [this](bool bIsExport = false)
+    {
         xmlDocUniquePtr pXmlDoc = parseLayoutDump();
 
         // page 1 header: 1 paragraph, 2 flys, 1 draw object
@@ -1045,9 +1046,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf94628)
     xLevels->getByIndex(0) >>= aProps; // 1st level
 
     OUString sBulletChar = std::find_if(std::cbegin(aProps), std::cend(aProps),
-                                        [](const beans::PropertyValue& rValue) {
-                                            return rValue.Name == "BulletChar";
-                                        })
+                                        [](const beans::PropertyValue& rValue)
+                                        { return rValue.Name == "BulletChar"; })
                                ->Value.get<OUString>();
     // Actually for 'BLACK UPPER RIGHT TRIANGLE' is \u25E5
     // But we use Wingdings 3 font here, so code is different

@@ -265,46 +265,58 @@ EMSCRIPTEN_BINDINGS(PrimaryBindings)
 
     emscripten::class_<typelib_TypeDescriptionReference>("uno_Type")
         .smart_ptr<css::uno::Type>("uno_Type$")
-        .class_function("Void", +[]() { return cppu::UnoType<void>::get(); })
-        .class_function("Boolean", +[]() { return cppu::UnoType<bool>::get(); })
-        .class_function("Byte", +[]() { return cppu::UnoType<sal_Int8>::get(); })
-        .class_function("Short", +[]() { return cppu::UnoType<sal_Int16>::get(); })
-        .class_function("UnsignedShort", +[]() { return cppu::UnoType<sal_uInt16>::get(); })
-        .class_function("Long", +[]() { return cppu::UnoType<sal_Int32>::get(); })
-        .class_function("UnsignedLong", +[]() { return cppu::UnoType<sal_uInt32>::get(); })
-        .class_function("Hyper", +[]() { return cppu::UnoType<sal_Int64>::get(); })
-        .class_function("UnsignedHyper", +[]() { return cppu::UnoType<sal_uInt64>::get(); })
-        .class_function("Float", +[]() { return cppu::UnoType<float>::get(); })
-        .class_function("Double", +[]() { return cppu::UnoType<double>::get(); })
-        .class_function("Char", +[]() { return cppu::UnoType<sal_Unicode>::get(); })
-        .class_function("String", +[]() { return cppu::UnoType<OUString>::get(); })
-        .class_function("Type", +[]() { return cppu::UnoType<css::uno::Type>::get(); })
-        .class_function("Any", +[]() { return cppu::UnoType<css::uno::Any>::get(); })
-        .class_function("Sequence",
-                        +[](css::uno::Type const& type) {
-                            return css::uno::Type(css::uno::TypeClass_SEQUENCE,
-                                                  "[]" + type.getTypeName());
-                        })
-        .class_function("Enum",
-                        +[](std::u16string const& name) {
-                            return css::uno::Type(css::uno::TypeClass_ENUM, OUString(name));
-                        })
-        .class_function("Struct",
-                        +[](std::u16string const& name) {
-                            return css::uno::Type(css::uno::TypeClass_STRUCT, OUString(name));
-                        })
-        .class_function("Exception",
-                        +[](std::u16string const& name) {
-                            return css::uno::Type(css::uno::TypeClass_EXCEPTION, OUString(name));
-                        })
-        .class_function("Interface",
-                        +[](std::u16string const& name) {
-                            return css::uno::Type(css::uno::TypeClass_INTERFACE, OUString(name));
-                        })
-        .function("getTypeClass", +[](css::uno::Type const& self) { return self.getTypeClass(); })
+        .class_function(
+            "Void", +[]() { return cppu::UnoType<void>::get(); })
+        .class_function(
+            "Boolean", +[]() { return cppu::UnoType<bool>::get(); })
+        .class_function(
+            "Byte", +[]() { return cppu::UnoType<sal_Int8>::get(); })
+        .class_function(
+            "Short", +[]() { return cppu::UnoType<sal_Int16>::get(); })
+        .class_function(
+            "UnsignedShort", +[]() { return cppu::UnoType<sal_uInt16>::get(); })
+        .class_function(
+            "Long", +[]() { return cppu::UnoType<sal_Int32>::get(); })
+        .class_function(
+            "UnsignedLong", +[]() { return cppu::UnoType<sal_uInt32>::get(); })
+        .class_function(
+            "Hyper", +[]() { return cppu::UnoType<sal_Int64>::get(); })
+        .class_function(
+            "UnsignedHyper", +[]() { return cppu::UnoType<sal_uInt64>::get(); })
+        .class_function(
+            "Float", +[]() { return cppu::UnoType<float>::get(); })
+        .class_function(
+            "Double", +[]() { return cppu::UnoType<double>::get(); })
+        .class_function(
+            "Char", +[]() { return cppu::UnoType<sal_Unicode>::get(); })
+        .class_function(
+            "String", +[]() { return cppu::UnoType<OUString>::get(); })
+        .class_function(
+            "Type", +[]() { return cppu::UnoType<css::uno::Type>::get(); })
+        .class_function(
+            "Any", +[]() { return cppu::UnoType<css::uno::Any>::get(); })
+        .class_function(
+            "Sequence",
+            +[](css::uno::Type const& type)
+            { return css::uno::Type(css::uno::TypeClass_SEQUENCE, "[]" + type.getTypeName()); })
+        .class_function(
+            "Enum", +[](std::u16string const& name)
+                    { return css::uno::Type(css::uno::TypeClass_ENUM, OUString(name)); })
+        .class_function(
+            "Struct", +[](std::u16string const& name)
+                      { return css::uno::Type(css::uno::TypeClass_STRUCT, OUString(name)); })
+        .class_function(
+            "Exception", +[](std::u16string const& name)
+                         { return css::uno::Type(css::uno::TypeClass_EXCEPTION, OUString(name)); })
+        .class_function(
+            "Interface", +[](std::u16string const& name)
+                         { return css::uno::Type(css::uno::TypeClass_INTERFACE, OUString(name)); })
+        .function(
+            "getTypeClass", +[](css::uno::Type const& self) { return self.getTypeClass(); })
         .function(
             "getSequenceComponentType",
-            +[](css::uno::Type const& self) {
+            +[](css::uno::Type const& self)
+            {
                 if (self.getTypeClass() != css::uno::TypeClass_SEQUENCE)
                 {
                     throw std::invalid_argument("bad non-sequence type");
@@ -319,132 +331,148 @@ EMSCRIPTEN_BINDINGS(PrimaryBindings)
                 return css::uno::Type(
                     reinterpret_cast<typelib_IndirectTypeDescription const*>(desc.get())->pType);
             })
-        .function("toString", +[](css::uno::Type const& self) {
-            auto const name = self.getTypeName();
-            return std::u16string(name.getStr(), name.getLength());
-        });
+        .function(
+            "toString",
+            +[](css::uno::Type const& self)
+            {
+                auto const name = self.getTypeName();
+                return std::u16string(name.getStr(), name.getLength());
+            });
 
     // Any
     class_<Any>("uno_Any")
         .constructor(&constructAny)
         .function("getType", &css::uno::Any::getValueType)
-        .function("get", +[](css::uno::Any const& self) {
-            switch (self.getValueTypeClass())
+        .function(
+            "get",
+            +[](css::uno::Any const& self)
             {
-                case css::uno::TypeClass_VOID:
-                    return emscripten::val::undefined();
-                case css::uno::TypeClass_BOOLEAN:
-                    return emscripten::val(*o3tl::forceAccess<bool>(self));
-                case css::uno::TypeClass_BYTE:
-                    return emscripten::val(*o3tl::forceAccess<sal_Int8>(self));
-                case css::uno::TypeClass_SHORT:
-                    return emscripten::val(*o3tl::forceAccess<sal_Int16>(self));
-                case css::uno::TypeClass_UNSIGNED_SHORT:
-                    return emscripten::val(*o3tl::forceAccess<sal_uInt16>(self));
-                case css::uno::TypeClass_LONG:
-                    return emscripten::val(*o3tl::forceAccess<sal_Int32>(self));
-                case css::uno::TypeClass_UNSIGNED_LONG:
-                    return emscripten::val(*o3tl::forceAccess<sal_uInt32>(self));
-                case css::uno::TypeClass_HYPER:
-                    return emscripten::val(*o3tl::forceAccess<sal_Int64>(self));
-                case css::uno::TypeClass_UNSIGNED_HYPER:
-                    return emscripten::val(*o3tl::forceAccess<sal_uInt64>(self));
-                case css::uno::TypeClass_FLOAT:
-                    return emscripten::val(*o3tl::forceAccess<float>(self));
-                case css::uno::TypeClass_DOUBLE:
-                    return emscripten::val(*o3tl::forceAccess<double>(self));
-                case css::uno::TypeClass_CHAR:
-                    return emscripten::val(*o3tl::forceAccess<sal_Unicode>(self));
-                case css::uno::TypeClass_STRING:
-                    return emscripten::val(*o3tl::forceAccess<OUString>(self));
-                case css::uno::TypeClass_TYPE:
-                    return emscripten::val(*o3tl::forceAccess<css::uno::Type>(self));
-                case css::uno::TypeClass_SEQUENCE:
+                switch (self.getValueTypeClass())
                 {
-                    auto const seq = *static_cast<uno_Sequence* const*>(self.getValue());
-                    auto const copy = std::malloc(sizeof(uno_Sequence*));
-                    *static_cast<uno_Sequence**>(copy) = seq;
-                    osl_atomic_increment(&seq->nRefCount);
-                    emscripten::internal::WireTypePack argv(std::move(copy));
-                    return emscripten::val::take_ownership(
-                        _emval_take_value(getTypeId(self.getValueType()), argv));
-                }
-                case css::uno::TypeClass_ENUM:
-                {
-                    emscripten::internal::WireTypePack argv(
-                        std::move(*static_cast<sal_Int32 const*>(self.getValue())));
-                    return emscripten::val::take_ownership(
-                        _emval_take_value(getTypeId(self.getValueType()), argv));
-                }
-                case css::uno::TypeClass_STRUCT:
-                case css::uno::TypeClass_EXCEPTION:
-                {
-                    css::uno::TypeDescription desc(self.getValueType().getTypeLibType());
-                    assert(desc.is());
-                    auto const td = reinterpret_cast<typelib_CompoundTypeDescription*>(desc.get());
-                    auto const copy = std::malloc(td->aBase.nSize);
-                    copyStruct(td, self.getValue(), copy);
-                    emscripten::internal::WireTypePack argv(std::move(copy));
-                    return emscripten::val::take_ownership(
-                        _emval_take_value(getTypeId(self.getValueType()), argv));
-                }
-                case css::uno::TypeClass_INTERFACE:
-                {
-                    auto const ifc = *static_cast<css::uno::XInterface* const*>(self.getValue());
-                    auto const copy = std::malloc(sizeof(css::uno::XInterface*));
-                    *static_cast<css::uno::XInterface**>(copy) = ifc;
-                    if (ifc != nullptr)
+                    case css::uno::TypeClass_VOID:
+                        return emscripten::val::undefined();
+                    case css::uno::TypeClass_BOOLEAN:
+                        return emscripten::val(*o3tl::forceAccess<bool>(self));
+                    case css::uno::TypeClass_BYTE:
+                        return emscripten::val(*o3tl::forceAccess<sal_Int8>(self));
+                    case css::uno::TypeClass_SHORT:
+                        return emscripten::val(*o3tl::forceAccess<sal_Int16>(self));
+                    case css::uno::TypeClass_UNSIGNED_SHORT:
+                        return emscripten::val(*o3tl::forceAccess<sal_uInt16>(self));
+                    case css::uno::TypeClass_LONG:
+                        return emscripten::val(*o3tl::forceAccess<sal_Int32>(self));
+                    case css::uno::TypeClass_UNSIGNED_LONG:
+                        return emscripten::val(*o3tl::forceAccess<sal_uInt32>(self));
+                    case css::uno::TypeClass_HYPER:
+                        return emscripten::val(*o3tl::forceAccess<sal_Int64>(self));
+                    case css::uno::TypeClass_UNSIGNED_HYPER:
+                        return emscripten::val(*o3tl::forceAccess<sal_uInt64>(self));
+                    case css::uno::TypeClass_FLOAT:
+                        return emscripten::val(*o3tl::forceAccess<float>(self));
+                    case css::uno::TypeClass_DOUBLE:
+                        return emscripten::val(*o3tl::forceAccess<double>(self));
+                    case css::uno::TypeClass_CHAR:
+                        return emscripten::val(*o3tl::forceAccess<sal_Unicode>(self));
+                    case css::uno::TypeClass_STRING:
+                        return emscripten::val(*o3tl::forceAccess<OUString>(self));
+                    case css::uno::TypeClass_TYPE:
+                        return emscripten::val(*o3tl::forceAccess<css::uno::Type>(self));
+                    case css::uno::TypeClass_SEQUENCE:
                     {
-                        ifc->acquire();
+                        auto const seq = *static_cast<uno_Sequence* const*>(self.getValue());
+                        auto const copy = std::malloc(sizeof(uno_Sequence*));
+                        *static_cast<uno_Sequence**>(copy) = seq;
+                        osl_atomic_increment(&seq->nRefCount);
+                        emscripten::internal::WireTypePack argv(std::move(copy));
+                        return emscripten::val::take_ownership(
+                            _emval_take_value(getTypeId(self.getValueType()), argv));
                     }
-                    emscripten::internal::WireTypePack argv(std::move(copy));
-                    return emscripten::val::take_ownership(
-                        _emval_take_value(getTypeId(self.getValueType()), argv));
-                }
-                default:
-                    O3TL_UNREACHABLE;
-            };
-        });
+                    case css::uno::TypeClass_ENUM:
+                    {
+                        emscripten::internal::WireTypePack argv(
+                            std::move(*static_cast<sal_Int32 const*>(self.getValue())));
+                        return emscripten::val::take_ownership(
+                            _emval_take_value(getTypeId(self.getValueType()), argv));
+                    }
+                    case css::uno::TypeClass_STRUCT:
+                    case css::uno::TypeClass_EXCEPTION:
+                    {
+                        css::uno::TypeDescription desc(self.getValueType().getTypeLibType());
+                        assert(desc.is());
+                        auto const td
+                            = reinterpret_cast<typelib_CompoundTypeDescription*>(desc.get());
+                        auto const copy = std::malloc(td->aBase.nSize);
+                        copyStruct(td, self.getValue(), copy);
+                        emscripten::internal::WireTypePack argv(std::move(copy));
+                        return emscripten::val::take_ownership(
+                            _emval_take_value(getTypeId(self.getValueType()), argv));
+                    }
+                    case css::uno::TypeClass_INTERFACE:
+                    {
+                        auto const ifc
+                            = *static_cast<css::uno::XInterface* const*>(self.getValue());
+                        auto const copy = std::malloc(sizeof(css::uno::XInterface*));
+                        *static_cast<css::uno::XInterface**>(copy) = ifc;
+                        if (ifc != nullptr)
+                        {
+                            ifc->acquire();
+                        }
+                        emscripten::internal::WireTypePack argv(std::move(copy));
+                        return emscripten::val::take_ownership(
+                            _emval_take_value(getTypeId(self.getValueType()), argv));
+                    }
+                    default:
+                        O3TL_UNREACHABLE;
+                };
+            });
 
     function("getCurrentModelFromViewSh", &getCurrentModelFromViewSh);
     function("getUnoComponentContext", &comphelper::getProcessComponentContext);
-    function("throwUnoException", +[](css::uno::Type const& type, emscripten::val const& value,
-                                      emscripten::val const& toDelete) {
-        auto const any = constructAny(type, value);
-        auto const len = toDelete["length"].as<std::size_t>();
-        for (std::size_t i = 0; i != len; ++i)
+    function(
+        "throwUnoException",
+        +[](css::uno::Type const& type, emscripten::val const& value,
+            emscripten::val const& toDelete)
         {
-            toDelete[i].call<void>("delete");
-        }
-        cppu::throwException(any);
-    });
-    function("sameUnoObject",
-             +[](css::uno::Reference<css::uno::XInterface> const& ref1,
-                 css::uno::Reference<css::uno::XInterface> const& ref2) { return ref1 == ref2; });
-    function("rtl_uString_release",
-             +[](std::uintptr_t ptr) { rtl_uString_release(reinterpret_cast<rtl_uString*>(ptr)); });
-    function("getUnoExceptionFromCxaException", +[](std::uintptr_t ptr) {
-        // Cf. __get_exception_message in <https://github.com/emscripten-core/emscripten/>,
-        // system/lib/libcxxabi/src/cxa_exception_js_utils.cpp:
-        auto const header = reinterpret_cast<__cxxabiv1::__cxa_exception const*>(ptr) - 1;
-        css::uno::Any exc;
-        OUString unoName(emscriptencxxabi::toUnoName(header->exceptionType->name()));
-        typelib_TypeDescription* td = nullptr;
-        typelib_typedescription_getByName(&td, unoName.pData);
-        if (td == nullptr)
+            auto const any = constructAny(type, value);
+            auto const len = toDelete["length"].as<std::size_t>();
+            for (std::size_t i = 0; i != len; ++i)
+            {
+                toDelete[i].call<void>("delete");
+            }
+            cppu::throwException(any);
+        });
+    function(
+        "sameUnoObject",
+        +[](css::uno::Reference<css::uno::XInterface> const& ref1,
+            css::uno::Reference<css::uno::XInterface> const& ref2) { return ref1 == ref2; });
+    function(
+        "rtl_uString_release",
+        +[](std::uintptr_t ptr) { rtl_uString_release(reinterpret_cast<rtl_uString*>(ptr)); });
+    function(
+        "getUnoExceptionFromCxaException",
+        +[](std::uintptr_t ptr)
         {
-            css::uno::RuntimeException e("exception type not found: " + unoName);
-            uno_type_any_construct(
-                &exc, &e, cppu::UnoType<css::uno::RuntimeException>::get().getTypeLibType(),
-                cpp_acquire);
-        }
-        else
-        {
-            uno_any_construct(&exc, reinterpret_cast<void*>(ptr), td, cpp_acquire);
-            typelib_typedescription_release(td);
-        }
-        return exc;
-    });
+            // Cf. __get_exception_message in <https://github.com/emscripten-core/emscripten/>,
+            // system/lib/libcxxabi/src/cxa_exception_js_utils.cpp:
+            auto const header = reinterpret_cast<__cxxabiv1::__cxa_exception const*>(ptr) - 1;
+            css::uno::Any exc;
+            OUString unoName(emscriptencxxabi::toUnoName(header->exceptionType->name()));
+            typelib_TypeDescription* td = nullptr;
+            typelib_typedescription_getByName(&td, unoName.pData);
+            if (td == nullptr)
+            {
+                css::uno::RuntimeException e("exception type not found: " + unoName);
+                uno_type_any_construct(
+                    &exc, &e, cppu::UnoType<css::uno::RuntimeException>::get().getTypeLibType(),
+                    cpp_acquire);
+            }
+            else
+            {
+                uno_any_construct(&exc, reinterpret_cast<void*>(ptr), td, cpp_acquire);
+                typelib_typedescription_release(td);
+            }
+            return exc;
+        });
 
     jsRegisterChar(&typeid(char16_t));
     jsRegisterString(&typeid(OUString));

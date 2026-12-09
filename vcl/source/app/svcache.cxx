@@ -50,7 +50,7 @@ CacheOwner::~CacheOwner()
 
 #if defined __cpp_lib_memory_resource
 
-#define MEMORY_ALIGN(value, align) (((value) + ((align)-1)) & ~((align)-1))
+#define MEMORY_ALIGN(value, align) (((value) + ((align) - 1)) & ~((align) - 1))
 
 void* CacheMemory::allocPages(rtl_arena_type* arena, sal_Size* size)
 {

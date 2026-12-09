@@ -115,9 +115,10 @@ CPPUNIT_TEST_FIXTURE(ScPivotTableFormatsImportExport,
 {
     createScDoc("xlsx/pivot-table/PivotTableCellFormatsTest_1_DataFieldInRow_RowLabelColor.xlsx");
 
-    auto checkFormats = [this]() {
+    auto checkFormats = [this]()
+    {
         ScDocument& rDocument = *getScDoc();
-        auto[aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
+        auto [aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
         OUString aMismatches = comparePivotWithReference(rDocument, aPivotRange, aReferenceRange);
         CPPUNIT_ASSERT_EQUAL_MESSAGE("Cell format mismatches found", OUString(), aMismatches);
     };
@@ -132,9 +133,10 @@ CPPUNIT_TEST_FIXTURE(ScPivotTableFormatsImportExport,
 {
     createScDoc(
         "xlsx/pivot-table/PivotTableCellFormatsTest_2_DataFieldInRow_ColumnLabelColor.xlsx");
-    auto checkFormats = [this]() {
+    auto checkFormats = [this]()
+    {
         ScDocument& rDocument = *getScDoc();
-        auto[aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
+        auto [aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
         OUString aMismatches = comparePivotWithReference(rDocument, aPivotRange, aReferenceRange);
         CPPUNIT_ASSERT_EQUAL_MESSAGE("Cell format mismatches found", OUString(), aMismatches);
     };
@@ -149,9 +151,10 @@ CPPUNIT_TEST_FIXTURE(ScPivotTableFormatsImportExport,
 {
     createScDoc(
         "xlsx/pivot-table/PivotTableCellFormatsTest_3_DataFieldInColumn_ColumnLabelColor.xlsx");
-    auto checkFormats = [this]() {
+    auto checkFormats = [this]()
+    {
         ScDocument& rDocument = *getScDoc();
-        auto[aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
+        auto [aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
         OUString aMismatches = comparePivotWithReference(rDocument, aPivotRange, aReferenceRange);
         CPPUNIT_ASSERT_EQUAL_MESSAGE("Cell format mismatches found", OUString(), aMismatches);
     };
@@ -165,9 +168,10 @@ CPPUNIT_TEST_FIXTURE(ScPivotTableFormatsImportExport,
                      testPivotTableCellFormatsTest_4_DataFieldInColumn_DataColor)
 {
     createScDoc("xlsx/pivot-table/PivotTableCellFormatsTest_4_DataFieldInColumn_DataColor.xlsx");
-    auto checkFormats = [this]() {
+    auto checkFormats = [this]()
+    {
         ScDocument& rDocument = *getScDoc();
-        auto[aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
+        auto [aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
         OUString aMismatches = comparePivotWithReference(rDocument, aPivotRange, aReferenceRange);
         CPPUNIT_ASSERT_EQUAL_MESSAGE("Cell format mismatches found", OUString(), aMismatches);
     };
@@ -182,9 +186,10 @@ CPPUNIT_TEST_FIXTURE(ScPivotTableFormatsImportExport,
 {
     createScDoc("xlsx/pivot-table/"
                 "PivotTableCellFormatsTest_5_DataFieldInColumnAndTwoRowFields_DataColor.xlsx");
-    auto checkFormats = [this]() {
+    auto checkFormats = [this]()
+    {
         ScDocument& rDocument = *getScDoc();
-        auto[aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
+        auto [aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
         OUString aMismatches = comparePivotWithReference(rDocument, aPivotRange, aReferenceRange);
         CPPUNIT_ASSERT_EQUAL_MESSAGE("Cell format mismatches found", OUString(), aMismatches);
     };
@@ -199,9 +204,10 @@ CPPUNIT_TEST_FIXTURE(ScPivotTableFormatsImportExport,
 {
     createScDoc(
         "xlsx/pivot-table/PivotTableCellFormatsTest_6_SingleDataFieldInColumn_DataColor.xlsx");
-    auto checkFormats = [this]() {
+    auto checkFormats = [this]()
+    {
         ScDocument& rDocument = *getScDoc();
-        auto[aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
+        auto [aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
         OUString aMismatches = comparePivotWithReference(rDocument, aPivotRange, aReferenceRange);
         CPPUNIT_ASSERT_EQUAL_MESSAGE("Cell format mismatches found", OUString(), aMismatches);
     };
@@ -216,9 +222,10 @@ CPPUNIT_TEST_FIXTURE(ScPivotTableFormatsImportExport,
 {
     createScDoc(
         "xlsx/pivot-table/PivotTableCellFormatsTest_7_TwoRowTwoColumnFields_DataColor.xlsx");
-    auto checkFormats = [this]() {
+    auto checkFormats = [this]()
+    {
         ScDocument& rDocument = *getScDoc();
-        auto[aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
+        auto [aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
         OUString aMismatches = comparePivotWithReference(rDocument, aPivotRange, aReferenceRange);
         CPPUNIT_ASSERT_EQUAL_MESSAGE("Cell format mismatches found", OUString(), aMismatches);
     };
@@ -232,9 +239,10 @@ CPPUNIT_TEST_FIXTURE(ScPivotTableFormatsImportExport,
                      testPivotTableCellFormatsTest_8_DataFieldInRow_DataColor)
 {
     createScDoc("xlsx/pivot-table/PivotTableCellFormatsTest_8_DataFieldInRow_DataColor.xlsx");
-    auto checkFormats = [this]() {
+    auto checkFormats = [this]()
+    {
         ScDocument& rDocument = *getScDoc();
-        auto[aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
+        auto [aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
         OUString aMismatches = comparePivotWithReference(rDocument, aPivotRange, aReferenceRange);
         CPPUNIT_ASSERT_EQUAL_MESSAGE("Cell format mismatches found", OUString(), aMismatches);
     };
@@ -248,9 +256,10 @@ CPPUNIT_TEST_FIXTURE(ScPivotTableFormatsImportExport,
                      testPivotTableCellFormatsTest_9_MultipleSelections)
 {
     createScDoc("xlsx/pivot-table/PivotTableCellFormatsTest_9_MultipleSelections.xlsx");
-    auto checkFormats = [this]() {
+    auto checkFormats = [this]()
+    {
         ScDocument& rDocument = *getScDoc();
-        auto[aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
+        auto [aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
         OUString aMismatches = comparePivotWithReference(rDocument, aPivotRange, aReferenceRange);
         CPPUNIT_ASSERT_EQUAL_MESSAGE("Cell format mismatches found", OUString(), aMismatches);
     };
@@ -279,9 +288,10 @@ CPPUNIT_TEST_FIXTURE(ScPivotTableFormatsImportExport,
                      testPivotTableCellFormatsTest_11_WholeDataColumnSelected)
 {
     createScDoc("xlsx/pivot-table/PivotTableCellFormatsTest_11_WholeDataColumnSelected.xlsx");
-    auto checkFormats = [this]() {
+    auto checkFormats = [this]()
+    {
         ScDocument& rDocument = *getScDoc();
-        auto[aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
+        auto [aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
         OUString aMismatches = comparePivotWithReference(rDocument, aPivotRange, aReferenceRange);
         CPPUNIT_ASSERT_EQUAL_MESSAGE("Cell format mismatches found", OUString(), aMismatches);
     };
@@ -295,9 +305,10 @@ CPPUNIT_TEST_FIXTURE(ScPivotTableFormatsImportExport,
                      testPivotTableCellFormatsTest_12_WholeLabelColumnSelected)
 {
     createScDoc("xlsx/pivot-table/PivotTableCellFormatsTest_12_WholeLabelColumnSelected.xlsx");
-    auto checkFormats = [this]() {
+    auto checkFormats = [this]()
+    {
         ScDocument& rDocument = *getScDoc();
-        auto[aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
+        auto [aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
         OUString aMismatches = comparePivotWithReference(rDocument, aPivotRange, aReferenceRange);
         CPPUNIT_ASSERT_EQUAL_MESSAGE("Cell format mismatches found", OUString(), aMismatches);
     };
@@ -311,9 +322,10 @@ CPPUNIT_TEST_FIXTURE(ScPivotTableFormatsImportExport,
                      testPivotTableCellFormatsTest_13_SelectionInLabelAndData)
 {
     createScDoc("xlsx/pivot-table/PivotTableCellFormatsTest_13_SelectionInLabelAndData.xlsx");
-    auto checkFormats = [this]() {
+    auto checkFormats = [this]()
+    {
         ScDocument& rDocument = *getScDoc();
-        auto[aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
+        auto [aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
         OUString aMismatches = comparePivotWithReference(rDocument, aPivotRange, aReferenceRange);
         CPPUNIT_ASSERT_EQUAL_MESSAGE("Cell format mismatches found", OUString(), aMismatches);
     };
@@ -328,9 +340,10 @@ CPPUNIT_TEST_FIXTURE(ScPivotTableFormatsImportExport,
 {
     createScDoc("xlsx/pivot-table/"
                 "PivotTableCellFormatsTest_14_TwoRowsDataFieldInColumn_LabelColor.xlsx");
-    auto checkFormats = [this]() {
+    auto checkFormats = [this]()
+    {
         ScDocument& rDocument = *getScDoc();
-        auto[aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
+        auto [aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
         OUString aMismatches = comparePivotWithReference(rDocument, aPivotRange, aReferenceRange);
         CPPUNIT_ASSERT_EQUAL_MESSAGE("Cell format mismatches found", OUString(), aMismatches);
     };
@@ -345,9 +358,10 @@ CPPUNIT_TEST_FIXTURE(ScPivotTableFormatsImportExport,
 {
     createScDoc("xlsx/pivot-table/"
                 "PivotTableCellFormatsTest_15_TwoDataFieldColumns_WholeDataColumnSelected.xlsx");
-    auto checkFormats = [this]() {
+    auto checkFormats = [this]()
+    {
         ScDocument& rDocument = *getScDoc();
-        auto[aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
+        auto [aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
         OUString aMismatches = comparePivotWithReference(rDocument, aPivotRange, aReferenceRange);
         CPPUNIT_ASSERT_EQUAL_MESSAGE("Cell format mismatches found", OUString(), aMismatches);
     };
@@ -360,9 +374,10 @@ CPPUNIT_TEST_FIXTURE(ScPivotTableFormatsImportExport,
 CPPUNIT_TEST_FIXTURE(ScPivotTableFormatsImportExport, testPivotTableWithCellProtection)
 {
     createScDoc("xlsx/pivot-table/Pivot_Table_with_Cell_Protection.xlsx");
-    auto checkFormats = [this]() {
+    auto checkFormats = [this]()
+    {
         ScDocument& rDocument = *getScDoc();
-        auto[aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
+        auto [aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
         OUString aMismatches = comparePivotWithReference(rDocument, aPivotRange, aReferenceRange);
         CPPUNIT_ASSERT_EQUAL_MESSAGE("Cell format mismatches found", OUString(), aMismatches);
     };
@@ -382,9 +397,10 @@ CPPUNIT_TEST_FIXTURE(ScPivotTableFormatsImportExport, testPivotTableWithNoSource
 CPPUNIT_TEST_FIXTURE(ScPivotTableFormatsImportExport, testPivotTableFormatsGrandTotal)
 {
     createScDoc("xlsx/pivot-table/PivotTableFormatsGrandTotal.xlsx");
-    auto checkFormats = [this]() {
+    auto checkFormats = [this]()
+    {
         ScDocument& rDocument = *getScDoc();
-        auto[aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
+        auto [aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
         OUString aMismatches = comparePivotWithReference(rDocument, aPivotRange, aReferenceRange);
         CPPUNIT_ASSERT_EQUAL_MESSAGE("Cell format mismatches found", OUString(), aMismatches);
     };
@@ -397,9 +413,10 @@ CPPUNIT_TEST_FIXTURE(ScPivotTableFormatsImportExport, testPivotTableFormatsGrand
 CPPUNIT_TEST_FIXTURE(ScPivotTableFormatsImportExport, testPivotTableFormatsSubTotals)
 {
     createScDoc("xlsx/pivot-table/PivotTableFormatsSubTotals.xlsx");
-    auto checkFormats = [this]() {
+    auto checkFormats = [this]()
+    {
         ScDocument& rDocument = *getScDoc();
-        auto[aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
+        auto [aPivotRange, aReferenceRange] = getPivotAndReferenceRanges(rDocument);
         OUString aMismatches = comparePivotWithReference(rDocument, aPivotRange, aReferenceRange);
         CPPUNIT_ASSERT_EQUAL_MESSAGE("Cell format mismatches found", OUString(), aMismatches);
     };
@@ -415,7 +432,8 @@ CPPUNIT_TEST_FIXTURE(ScPivotTableFormatsImportExport, testTdf122473_PivotTableLa
     // with only an <alignment> child (textRotation) applied to two row-label cells
     // ("Sum of C" rotated 90° and "Sum of D" set to stacked/vertical text).
     createScDoc("xlsx/pivot-table/tdf122473_PivotTableLabelRotation.xlsx");
-    auto checkFormats = [this]() {
+    auto checkFormats = [this]()
+    {
         ScDocument& rDocument = *getScDoc();
 
         // Without the fix in place, this test would have failed with

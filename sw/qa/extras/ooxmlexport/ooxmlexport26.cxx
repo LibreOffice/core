@@ -382,7 +382,8 @@ DECLARE_OOXMLEXPORT_TEST(testTdf58944RepeatingTableHeader, "tdf58944-repeating-t
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf81100)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         xmlDocUniquePtr pDump = parseLayoutDump();
         CPPUNIT_ASSERT_EQUAL(3, getPages());
 
@@ -785,7 +786,8 @@ static bool lcl_nearEqual(const sal_Int32 nNumber1, const sal_Int32 nNumber2,
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf119952_negativeMargins)
 {
-    auto verify = [this](bool bIsExport = false) {
+    auto verify = [this](bool bIsExport = false)
+    {
         // With negative margins (in MS Word) one can set up header (or footer) that overlaps with the body.
         // LibreOffice unable to display that, so when importing negative margins,
         // the header (or footer) converted to a flyframe, anchored to the header..

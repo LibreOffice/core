@@ -224,8 +224,7 @@ protected:
      */
     virtual bool convertFastPropertyValue(std::unique_lock<std::mutex>& rGuard,
                                           css::uno::Any& rConvertedValue, css::uno::Any& rOldValue,
-                                          sal_Int32 nHandle, const css::uno::Any& rValue)
-        = 0;
+                                          sal_Int32 nHandle, const css::uno::Any& rValue) = 0;
 
     /** The same as setFastPropertyValue; nHandle is always valid.
         The changes must not be broadcasted in this method.

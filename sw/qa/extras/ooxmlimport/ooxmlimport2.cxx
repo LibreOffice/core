@@ -799,11 +799,13 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf119200)
 // come first, and then the opening ones
 CPPUNIT_TEST_FIXTURE(Test, testTdf158023Import)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         auto xPara = getParagraph(1);
         CPPUNIT_ASSERT_EQUAL(u"\\) sqrt {\\)2\\(} \\("_ustr, getFormula(getRun(xPara, 1)));
     };
-    auto verifyReload = [this]() {
+    auto verifyReload = [this]()
+    {
         auto xPara = getParagraph(1);
         CPPUNIT_ASSERT_EQUAL(u"\\) sqrt {\\) 2 \\(} \\("_ustr, getFormula(getRun(xPara, 1)));
     };
@@ -1156,7 +1158,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf154319)
     CPPUNIT_ASSERT_EQUAL(sal_Int32(11), xLevelFormats->getCount());
 
     const auto checkPropVal = [](const auto& expected, const css::beans::PropertyValues& entry,
-                                 const OUString& name, sal_Int32 level) {
+                                 const OUString& name, sal_Int32 level)
+    {
         auto it
             = std::find_if(entry.begin(), entry.end(),
                            [&name](const css::beans::PropertyValue& p) { return p.Name == name; });
@@ -1219,7 +1222,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf154695)
     CPPUNIT_ASSERT_EQUAL(sal_Int32(11), xLevelFormats->getCount());
 
     const auto checkPropVal = [](const auto& expected, const css::beans::PropertyValues& entry,
-                                 const OUString& name, sal_Int32 level) {
+                                 const OUString& name, sal_Int32 level)
+    {
         auto it
             = std::find_if(entry.begin(), entry.end(),
                            [&name](const css::beans::PropertyValue& p) { return p.Name == name; });
@@ -1471,7 +1475,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf169173)
 CPPUNIT_TEST_FIXTURE(Test, testTdf165348_lockFileOnRepair)
 {
     // Enable locking - disabled by default in the test environment
-    auto setConfig = [](bool b) {
+    auto setConfig = [](bool b)
+    {
         auto xChanges = comphelper::ConfigurationChanges::create();
         officecfg::Office::Common::Misc::UseLocking::set(b, xChanges);
         officecfg::Office::Common::Misc::UseDocumentOOoLockFile::set(b, xChanges);

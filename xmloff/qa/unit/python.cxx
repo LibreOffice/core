@@ -65,9 +65,8 @@ void XmloffPythonTest::checkDocumentMacros()
 
     std::sort(aChildren.getArray(), aChildren.getArray() + aChildren.getLength(),
               [](const css::uno::Reference<css::script::browse::XBrowseNode>& xNodeA,
-                 const css::uno::Reference<css::script::browse::XBrowseNode>& xNodeB) {
-                  return xNodeA->getName() < xNodeB->getName();
-              });
+                 const css::uno::Reference<css::script::browse::XBrowseNode>& xNodeB)
+              { return xNodeA->getName() < xNodeB->getName(); });
 
     CPPUNIT_ASSERT_EQUAL(sal_Int32(2), aChildren.getLength());
     CPPUNIT_ASSERT_EQUAL(u"Library1"_ustr, aChildren[0]->getName());

@@ -133,7 +133,8 @@ CPPUNIT_TEST_FIXTURE(FontEmbeddingTest, testExportEmbeddedFontsPPTX)
 
 CPPUNIT_TEST_FIXTURE(FontEmbeddingTest, testTdf167214)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<lang::XMultiServiceFactory> xFactory(mxComponent, uno::UNO_QUERY_THROW);
         uno::Reference<beans::XPropertySet> xProps(
             xFactory->createInstance(u"com.sun.star.document.Settings"_ustr), uno::UNO_QUERY_THROW);

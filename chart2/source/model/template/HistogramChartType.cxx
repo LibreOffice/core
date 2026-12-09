@@ -102,7 +102,8 @@ void lcl_AddPropertiesToVector(std::vector<beans::Property>& rOutProperties)
 
 ::cppu::OPropertyArrayHelper& StaticHistogramChartTypeInfoHelper()
 {
-    static ::cppu::OPropertyArrayHelper aPropHelper = []() {
+    static ::cppu::OPropertyArrayHelper aPropHelper = []()
+    {
         std::vector<css::beans::Property> aProperties;
         lcl_AddPropertiesToVector(aProperties);
 
@@ -241,7 +242,8 @@ void HistogramChartType::createCalculatedDataSeries()
             = new LabeledDataSequence(xCalcSeq);
         xSeries->setCalculatedYSequence(xLabeledCalc);
 
-        auto createCategorySequence = [&]() {
+        auto createCategorySequence = [&]()
+        {
             rtl::Reference<HistogramDataSequence> xCatSeq = new HistogramDataSequence(
                 xValuesY, true, nFrequencyType, fBinWidth, nBinCount, bUseUnderflowBin,
                 fUnderflowBinValue, bUseOverflowBin, fOverflowBinValue);
@@ -316,7 +318,8 @@ uno::Sequence<OUString> HistogramChartType::getSupportedPropertyRoles()
 // ____ OPropertySet ____
 void HistogramChartType::GetDefaultValue(sal_Int32 nHandle, uno::Any& rAny) const
 {
-    static const ::chart::tPropertyValueMap aStaticDefaults = []() {
+    static const ::chart::tPropertyValueMap aStaticDefaults = []()
+    {
         ::chart::tPropertyValueMap aTmp;
         uno::Sequence<sal_Int32> aSeq{ 0 }; // No gap for histogram
 

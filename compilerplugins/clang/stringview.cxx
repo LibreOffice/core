@@ -172,8 +172,7 @@ void StringView::handleCXXConstructExpr(CXXConstructExpr const* expr)
         None,
         OrChar,
         ViaConcatenation
-    } extra
-        = None;
+    } extra = None;
     auto const d = expr->getConstructor();
     switch (d->getNumParams())
     {

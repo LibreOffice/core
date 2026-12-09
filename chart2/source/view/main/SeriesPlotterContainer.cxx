@@ -216,7 +216,7 @@ void SeriesPlotterContainer::initializeCooSysAndSeriesPlotter(ChartModel& rChart
             const rtl::Reference<ChartType>& xChartType(aChartTypeList[nT]);
             if (nDimensionCount == 3
                 && xChartType->getChartType().equalsIgnoreAsciiCase(
-                       CHART2_SERVICE_NAME_CHARTTYPE_PIE))
+                    CHART2_SERVICE_NAME_CHARTTYPE_PIE))
             {
                 try
                 {
@@ -339,9 +339,8 @@ void SeriesPlotterContainer::initializeCooSysAndSeriesPlotter(ChartModel& rChart
     }
 
     auto order
-        = [](const std::unique_ptr<VSeriesPlotter>& a, const std::unique_ptr<VSeriesPlotter>& b) {
-              return a->getRenderOrder() < b->getRenderOrder();
-          };
+        = [](const std::unique_ptr<VSeriesPlotter>& a, const std::unique_ptr<VSeriesPlotter>& b)
+    { return a->getRenderOrder() < b->getRenderOrder(); };
 
     std::stable_sort(m_aSeriesPlotterList.begin(), m_aSeriesPlotterList.end(), order);
 
@@ -536,7 +535,7 @@ void SeriesPlotterContainer::doAutoScaling(ChartModel& rChartModel)
     for (sal_Int32 nAxisIndex = 0; nAxisIndex <= m_nMaxAxisIndex; ++nAxisIndex)
     {
         // - first do autoscale for all x and z scales (because they are treated independent)
-        for (auto & [ rAxis, rAxisUsage ] : m_aAxisUsageList)
+        for (auto& [rAxis, rAxisUsage] : m_aAxisUsageList)
         {
             (void)rAxis;
             rAxisUsage.prepareAutomaticAxisScaling(rAxisUsage.aAutoScaling, 0, nAxisIndex);
@@ -554,7 +553,7 @@ void SeriesPlotterContainer::doAutoScaling(ChartModel& rChartModel)
         }
 
         // - second do autoscale for the dependent y scales (the coordinate systems are prepared with x and z scales already )
-        for (auto & [ rAxis, rAxisUsage ] : m_aAxisUsageList)
+        for (auto& [rAxis, rAxisUsage] : m_aAxisUsageList)
         {
             (void)rAxis;
             rAxisUsage.prepareAutomaticAxisScaling(rAxisUsage.aAutoScaling, 1, nAxisIndex);
@@ -580,7 +579,7 @@ void SeriesPlotterContainer::AdaptScaleOfYAxisWithoutAttachedSeries(ChartModel& 
     //issue #i80518#
     for (sal_Int32 nAxisIndex = 0; nAxisIndex <= m_nMaxAxisIndex; nAxisIndex++)
     {
-        for (auto & [ rAxis, rAxisUsage ] : m_aAxisUsageList)
+        for (auto& [rAxis, rAxisUsage] : m_aAxisUsageList)
         {
             (void)rAxis;
             std::vector<VCoordinateSystem*> aVCooSysList_Y
@@ -683,7 +682,7 @@ void SeriesPlotterContainer::AdaptScaleOfYAxisWithoutAttachedSeries(ChartModel& 
     //correct origin for y main axis (the origin is where the other main axis crosses)
     sal_Int32 nAxisIndex = 0;
     sal_Int32 nDimensionIndex = 1;
-    for (auto & [ rAxis, rAxisUsage ] : m_aAxisUsageList)
+    for (auto& [rAxis, rAxisUsage] : m_aAxisUsageList)
     {
         (void)rAxis;
         std::vector<VCoordinateSystem*> aVCooSysList

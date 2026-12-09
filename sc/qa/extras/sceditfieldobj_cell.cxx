@@ -50,7 +50,7 @@ public:
     virtual uno::Reference<text::XTextContent> getTextContent() override;
     virtual uno::Reference<text::XTextRange> getTextRange() override;
     virtual bool isAttachSupported() override { return true; }
-    virtual void triggerDesktopTerminate() override{};
+    virtual void triggerDesktopTerminate() override {};
 
     void testEditFieldProperties();
 

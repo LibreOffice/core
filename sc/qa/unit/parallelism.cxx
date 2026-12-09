@@ -96,10 +96,12 @@ CPPUNIT_TEST_FIXTURE(ScParallelismTest, testTdf167636)
     OUString sLocaleConfigString = aOptions.GetLanguageTag().getBcp47();
     aOptions.SetLocaleConfigString(u"fr-FR"_ustr);
     aOptions.Commit();
-    comphelper::ScopeGuard g([&aOptions, &sLocaleConfigString] {
-        aOptions.SetLocaleConfigString(sLocaleConfigString);
-        aOptions.Commit();
-    });
+    comphelper::ScopeGuard g(
+        [&aOptions, &sLocaleConfigString]
+        {
+            aOptions.SetLocaleConfigString(sLocaleConfigString);
+            aOptions.Commit();
+        });
 
     createScDoc("ods/tdf167636.ods");
 

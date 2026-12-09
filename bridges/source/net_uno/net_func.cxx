@@ -80,7 +80,8 @@ bool Bridge::call_uno_func(uno_Interface* pUnoI, const typelib_TypeDescription* 
                            typelib_TypeDescriptionReference* pReturnTDRef, int nParams,
                            typelib_MethodParameter* pParams, Value* pArgs, Value* pRet, Value* pExc)
 {
-    union largest {
+    union largest
+    {
         sal_Int64 n;
         double d;
         void* p;

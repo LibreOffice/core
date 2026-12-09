@@ -223,7 +223,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFootnoteNoteType)
     createSwDoc("footnote-tag.fodt");
 
     // the type of the one element a footnote frame opens
-    const auto aFootnoteType = [](vcl::filter::PDFDocument& rDocument) -> OString {
+    const auto aFootnoteType = [](vcl::filter::PDFDocument& rDocument) -> OString
+    {
         for (auto* pObject : rDocument.GetObjects())
         {
             auto pType = dynamic_cast<vcl::filter::PDFNameElement*>(pObject->Lookup("S"_ostr));
@@ -418,7 +419,8 @@ CPPUNIT_TEST_FIXTURE(Test, testLayoutAttributeUnits)
     CPPUNIT_ASSERT(pHanging);
     CPPUNIT_ASSERT(pCell);
 
-    const auto getLength = [](vcl::filter::PDFDictionaryElement* pAttributes, const OString& rKey) {
+    const auto getLength = [](vcl::filter::PDFDictionaryElement* pAttributes, const OString& rKey)
+    {
         auto pNumber
             = dynamic_cast<vcl::filter::PDFNumberElement*>(pAttributes->LookupElement(rKey));
         CPPUNIT_ASSERT(pNumber);
@@ -520,7 +522,8 @@ std::vector<basegfx::B2DRectangle> lcl_CollectTaggedLinkRects(vcl::filter::PDFDo
         auto pRect = dynamic_cast<vcl::filter::PDFArrayElement*>(pObject->Lookup("Rect"_ostr));
         CPPUNIT_ASSERT(pRect);
         CPPUNIT_ASSERT_EQUAL(size_t(4), pRect->GetElements().size());
-        const auto aCorner = [pRect](size_t nIndex) {
+        const auto aCorner = [pRect](size_t nIndex)
+        {
             auto pNumber = dynamic_cast<vcl::filter::PDFNumberElement*>(pRect->GetElement(nIndex));
             CPPUNIT_ASSERT(pNumber);
             return pNumber->GetValue();
@@ -529,9 +532,8 @@ std::vector<basegfx::B2DRectangle> lcl_CollectTaggedLinkRects(vcl::filter::PDFDo
     }
     // PDF y coordinates increase upwards, so the highest bottom is the first line
     std::ranges::sort(aRects,
-                      [](const basegfx::B2DRectangle& rLeft, const basegfx::B2DRectangle& rRight) {
-                          return rLeft.getMinY() > rRight.getMinY();
-                      });
+                      [](const basegfx::B2DRectangle& rLeft, const basegfx::B2DRectangle& rRight)
+                      { return rLeft.getMinY() > rRight.getMinY(); });
     return aRects;
 }
 
@@ -588,9 +590,8 @@ CPPUNIT_TEST_FIXTURE(Test, testLinkEndsInRubyVerticalWrapped)
     CPPUNIT_ASSERT_EQUAL(size_t(3), aRects.size());
     // the text runs down the page from the right, so the widest x is the first line
     std::ranges::sort(aRects,
-                      [](const basegfx::B2DRectangle& rLeft, const basegfx::B2DRectangle& rRight) {
-                          return rLeft.getMinX() > rRight.getMinX();
-                      });
+                      [](const basegfx::B2DRectangle& rLeft, const basegfx::B2DRectangle& rRight)
+                      { return rLeft.getMinX() > rRight.getMinX(); });
     // only the third line carries the ruby, and only it is as wide as a ruby makes a line
     CPPUNIT_ASSERT_DOUBLES_EQUAL(13.8, aRects[0].getWidth(), 0.5);
     CPPUNIT_ASSERT_DOUBLES_EQUAL(13.8, aRects[1].getWidth(), 0.5);

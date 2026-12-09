@@ -105,13 +105,15 @@ sal_Bool RtfFilter::filter(const uno::Sequence<beans::PropertyValue>& rDescripto
     {
         m_xDstDoc->setPropertyValue(u"UndocumentedWriterfilterHack"_ustr, uno::Any(true));
     }
-    comphelper::ScopeGuard g([xDocProps] {
-        if (xDocProps.is()) // not in cppunittest?
+    comphelper::ScopeGuard g(
+        [xDocProps]
         {
-            // note: pStream.clear calls RemoveLastParagraph()
-            xDocProps->setPropertyValue(u"UndocumentedWriterfilterHack"_ustr, uno::Any(false));
-        }
-    });
+            if (xDocProps.is()) // not in cppunittest?
+            {
+                // note: pStream.clear calls RemoveLastParagraph()
+                xDocProps->setPropertyValue(u"UndocumentedWriterfilterHack"_ustr, uno::Any(false));
+            }
+        });
 
     try
     {

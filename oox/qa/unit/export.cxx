@@ -1438,9 +1438,8 @@ CPPUNIT_TEST_FIXTURE(Test, testUnderlineFillThemeColor)
 
     // Make sure a theme color is written as a scheme color, with its transformation
     xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/slides/slide1.xml"_ustr);
-    auto getRunProperties = [](int nParagraph) -> OString {
-        return "//p:sp[1]/p:txBody/a:p[" + OString::number(nParagraph) + "]/a:r/a:rPr";
-    };
+    auto getRunProperties = [](int nParagraph) -> OString
+    { return "//p:sp[1]/p:txBody/a:p[" + OString::number(nParagraph) + "]/a:r/a:rPr"; };
     // Without the accompanying fix in place, this test would have failed with:
     // - Expected: 1
     // - Actual  : 0

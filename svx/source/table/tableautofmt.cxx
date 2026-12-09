@@ -449,7 +449,7 @@ OUString SvxAutoFormat::MapProgToUIName(std::u16string_view rProgName)
 OUString SvxAutoFormat::MapUIToProgName(std::u16string_view rUIName)
 {
     const OUString aUIName(rUIName);
-    for (auto const & [ rProgName, rResId ] : getTranslatedStyleNames)
+    for (auto const& [rProgName, rResId] : getTranslatedStyleNames)
     {
         if (aUIName == SvxResId(rResId))
             return rProgName;

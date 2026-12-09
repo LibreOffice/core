@@ -54,4 +54,4 @@ SAL_DLLPUBLIC_EXPORT @interface AppleRemoteMainController : NSObject
 
 @end
 
-    /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
+/* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -954,9 +954,8 @@ util::DateTime PDFiumSignatureImpl::getTime()
 
 OUString PDFiumAttachmentImpl::getName()
 {
-    return getUnicodeString([this](FPDF_WCHAR* buffer, unsigned long length) {
-        return FPDFAttachment_GetName(mpAttachment, buffer, length);
-    });
+    return getUnicodeString([this](FPDF_WCHAR* buffer, unsigned long length)
+                            { return FPDFAttachment_GetName(mpAttachment, buffer, length); });
 }
 
 bool PDFiumAttachmentImpl::getFile(std::vector<unsigned char>& rOutBuffer)
@@ -1813,19 +1812,23 @@ Color PDFiumAnnotationImpl::getFontColor(PDFiumDocument* pDoc)
 OUString PDFiumAnnotationImpl::getFormFieldAlternateName(PDFiumDocument* pDoc)
 {
     auto* pDocImpl = static_cast<PDFiumDocumentImpl*>(pDoc);
-    return getUnicodeString([this, pDocImpl](FPDF_WCHAR* buffer, unsigned long length) {
-        return FPDFAnnot_GetFormFieldAlternateName(pDocImpl->getFormHandlePointer(), mpAnnotation,
-                                                   buffer, length);
-    });
+    return getUnicodeString(
+        [this, pDocImpl](FPDF_WCHAR* buffer, unsigned long length)
+        {
+            return FPDFAnnot_GetFormFieldAlternateName(pDocImpl->getFormHandlePointer(),
+                                                       mpAnnotation, buffer, length);
+        });
 }
 
 OUString PDFiumAnnotationImpl::getFormFieldValue(PDFiumDocument* pDoc)
 {
     auto* pDocImpl = static_cast<PDFiumDocumentImpl*>(pDoc);
-    return getUnicodeString([this, pDocImpl](FPDF_WCHAR* buffer, unsigned long length) {
-        return FPDFAnnot_GetFormFieldValue(pDocImpl->getFormHandlePointer(), mpAnnotation, buffer,
-                                           length);
-    });
+    return getUnicodeString(
+        [this, pDocImpl](FPDF_WCHAR* buffer, unsigned long length)
+        {
+            return FPDFAnnot_GetFormFieldValue(pDocImpl->getFormHandlePointer(), mpAnnotation,
+                                               buffer, length);
+        });
 }
 int PDFiumAnnotationImpl::getOptionCount(PDFiumDocument* pDoc)
 {
@@ -1837,11 +1840,13 @@ OUString PDFiumAnnotationImpl::getFormAdditionalActionJavaScript(PDFiumDocument*
                                                                  PDFAnnotAActionType eEvent)
 {
     auto* pDocImpl = static_cast<PDFiumDocumentImpl*>(pDoc);
-    return getUnicodeString([this, pDocImpl, eEvent](FPDF_WCHAR* buffer, unsigned long length) {
-        return FPDFAnnot_GetFormAdditionalActionJavaScript(pDocImpl->getFormHandlePointer(),
-                                                           mpAnnotation, static_cast<int>(eEvent),
-                                                           buffer, length);
-    });
+    return getUnicodeString(
+        [this, pDocImpl, eEvent](FPDF_WCHAR* buffer, unsigned long length)
+        {
+            return FPDFAnnot_GetFormAdditionalActionJavaScript(
+                pDocImpl->getFormHandlePointer(), mpAnnotation, static_cast<int>(eEvent), buffer,
+                length);
+        });
 }
 
 namespace
@@ -1899,9 +1904,9 @@ PDFObjectType PDFiumAnnotationImpl::getValueType(OString const& rKey)
 
 OUString PDFiumAnnotationImpl::getString(OString const& rKey)
 {
-    return getUnicodeString([this, rKey](FPDF_WCHAR* buffer, unsigned long length) {
-        return FPDFAnnot_GetStringValue(mpAnnotation, rKey.getStr(), buffer, length);
-    });
+    return getUnicodeString(
+        [this, rKey](FPDF_WCHAR* buffer, unsigned long length)
+        { return FPDFAnnot_GetStringValue(mpAnnotation, rKey.getStr(), buffer, length); });
 }
 
 std::vector<std::vector<basegfx::B2DPoint>> PDFiumAnnotationImpl::getInkStrokes()
@@ -2006,44 +2011,44 @@ PDFiumStructureElementImpl::PDFiumStructureElementImpl(FPDF_STRUCTELEMENT pStruc
 
 OUString PDFiumStructureElementImpl::getAltText()
 {
-    return getUnicodeString([this](FPDF_WCHAR* buffer, unsigned long length) {
-        return FPDF_StructElement_GetAltText(mpStructureElement, buffer, length);
-    });
+    return getUnicodeString(
+        [this](FPDF_WCHAR* buffer, unsigned long length)
+        { return FPDF_StructElement_GetAltText(mpStructureElement, buffer, length); });
 }
 
 OUString PDFiumStructureElementImpl::getActualText()
 {
-    return getUnicodeString([this](FPDF_WCHAR* buffer, unsigned long length) {
-        return FPDF_StructElement_GetActualText(mpStructureElement, buffer, length);
-    });
+    return getUnicodeString(
+        [this](FPDF_WCHAR* buffer, unsigned long length)
+        { return FPDF_StructElement_GetActualText(mpStructureElement, buffer, length); });
 }
 
 OUString PDFiumStructureElementImpl::getID()
 {
-    return getUnicodeString([this](FPDF_WCHAR* buffer, unsigned long length) {
-        return FPDF_StructElement_GetID(mpStructureElement, buffer, length);
-    });
+    return getUnicodeString(
+        [this](FPDF_WCHAR* buffer, unsigned long length)
+        { return FPDF_StructElement_GetID(mpStructureElement, buffer, length); });
 }
 
 OUString PDFiumStructureElementImpl::getLang()
 {
-    return getUnicodeString([this](FPDF_WCHAR* buffer, unsigned long length) {
-        return FPDF_StructElement_GetLang(mpStructureElement, buffer, length);
-    });
+    return getUnicodeString(
+        [this](FPDF_WCHAR* buffer, unsigned long length)
+        { return FPDF_StructElement_GetLang(mpStructureElement, buffer, length); });
 }
 
 OUString PDFiumStructureElementImpl::getType()
 {
-    return getUnicodeString([this](FPDF_WCHAR* buffer, unsigned long length) {
-        return FPDF_StructElement_GetType(mpStructureElement, buffer, length);
-    });
+    return getUnicodeString(
+        [this](FPDF_WCHAR* buffer, unsigned long length)
+        { return FPDF_StructElement_GetType(mpStructureElement, buffer, length); });
 }
 
 OUString PDFiumStructureElementImpl::getObjectType()
 {
-    return getUnicodeString([this](FPDF_WCHAR* buffer, unsigned long length) {
-        return FPDF_StructElement_GetObjType(mpStructureElement, buffer, length);
-    });
+    return getUnicodeString(
+        [this](FPDF_WCHAR* buffer, unsigned long length)
+        { return FPDF_StructElement_GetObjType(mpStructureElement, buffer, length); });
 }
 
 int PDFiumStructureElementImpl::getChildMarkedContentID(int nIndex)
@@ -2053,9 +2058,9 @@ int PDFiumStructureElementImpl::getChildMarkedContentID(int nIndex)
 
 OUString PDFiumStructureElementImpl::getTitle()
 {
-    return getUnicodeString([this](FPDF_WCHAR* buffer, unsigned long length) {
-        return FPDF_StructElement_GetTitle(mpStructureElement, buffer, length);
-    });
+    return getUnicodeString(
+        [this](FPDF_WCHAR* buffer, unsigned long length)
+        { return FPDF_StructElement_GetTitle(mpStructureElement, buffer, length); });
 }
 
 int PDFiumStructureElementImpl::getNumberOfChildren()

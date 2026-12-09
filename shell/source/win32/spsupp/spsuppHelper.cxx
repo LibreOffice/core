@@ -30,7 +30,8 @@ namespace
 {
 const OUString& GetSofficeExe()
 {
-    static const OUString s_sPath = []() {
+    static const OUString s_sPath = []()
+    {
         OUString result;
         wchar_t sPath[EXTENDED_MAX_PATH];
         if (GetModuleFileNameW(nullptr, sPath, std::size(sPath)) == 0)
@@ -47,7 +48,8 @@ const OUString& GetSofficeExe()
 
 OUString GetString(TranslateId pResId)
 {
-    static const std::locale s_pLocale = [] {
+    static const std::locale s_pLocale = []
+    {
         // Initialize soffice bootstrap: see getIniFileName_Impl for reference
         OUString sPath = GetSofficeExe();
         if (const sal_Int32 nDotPos = sPath.lastIndexOf('.'); nDotPos >= 0)

@@ -135,9 +135,9 @@ void DocxTableStyleExport::TableStyles(sal_Int32 nCountStylesToWrite)
     uno::Sequence<beans::PropertyValue> aInteropGrabBag;
     xPropertySet->getPropertyValue(u"InteropGrabBag"_ustr) >>= aInteropGrabBag;
     uno::Sequence<beans::PropertyValue> aTableStyles;
-    auto pProp = std::find_if(
-        std::cbegin(aInteropGrabBag), std::cend(aInteropGrabBag),
-        [](const beans::PropertyValue& rProp) { return rProp.Name == "tableStyles"; });
+    auto pProp = std::find_if(std::cbegin(aInteropGrabBag), std::cend(aInteropGrabBag),
+                              [](const beans::PropertyValue& rProp)
+                              { return rProp.Name == "tableStyles"; });
     if (pProp != std::cend(aInteropGrabBag))
         pProp->Value >>= aTableStyles;
     if (!aTableStyles.hasElements())

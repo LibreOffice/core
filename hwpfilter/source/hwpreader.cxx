@@ -415,12 +415,11 @@ struct
     double distance;
 }
 
-const LineStyle[]
-    = { { 0.0, 0.0, 0.0 },
-        { 0.34, 0., 0.272 },
-        { 0.17, 0., 0.136 },
-        { 0.612, 0.17, 0.136 },
-        { 0.85, 0.17, 0.136 } };
+const LineStyle[] = { { 0.0, 0.0, 0.0 },
+                      { 0.34, 0., 0.272 },
+                      { 0.17, 0., 0.136 },
+                      { 0.612, 0.17, 0.136 },
+                      { 0.85, 0.17, 0.136 } };
 
 void HwpReader::makeDrawMiscStyle(HWPDrawingObject* hdo)
 {
@@ -2953,25 +2952,29 @@ void HwpReader::make_text_p3(HWPPara* para, bool bParaStart)
     bool infield = false;
     bool bTableInserted = false;
 
-    const auto STARTP = [this, para, &pstart]() {
+    const auto STARTP = [this, para, &pstart]()
+    {
         mxList->addAttribute(u"text:style-name"_ustr, u"CDATA"_ustr,
                              getPStyleName(para->GetParaShape().index));
         startEl(u"text:p"_ustr);
         mxList->clear();
         pstart = true;
     };
-    const auto STARTT = [this, para, &tstart](int pos) {
+    const auto STARTT = [this, para, &tstart](int pos)
+    {
         auto curr = para->GetCharShape(pos > 0 ? pos - 1 : 0)->index;
         mxList->addAttribute(u"text:style-name"_ustr, u"CDATA"_ustr, getTStyleName(curr));
         startEl(u"text:span"_ustr);
         mxList->clear();
         tstart = true;
     };
-    const auto ENDP = [this, &pstart]() {
+    const auto ENDP = [this, &pstart]()
+    {
         endEl(u"text:p"_ustr);
         pstart = false;
     };
-    const auto ENDT = [this, &tstart]() {
+    const auto ENDT = [this, &tstart]()
+    {
         endEl(u"text:span"_ustr);
         tstart = false;
     };

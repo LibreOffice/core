@@ -41,29 +41,31 @@ void QtInstanceIconView::do_insert(int nPos, const OUString* pStr, const OUStrin
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (nPos == -1)
-            nPos = m_pModel->rowCount();
-
-        QStandardItem* pItem = new QStandardItem;
-        pItem->setEditable(false);
-        if (pStr)
-            pItem->setText(toQString(*pStr));
-        if (pId)
-            pItem->setData(toQString(*pId), ROLE_ID);
-        if (pIcon)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            pItem->setIcon(QIcon(*pIcon));
-            // set list view icon size to avoid downscaling
-            const QSize aIconSize = m_pListView->iconSize().expandedTo(pIcon->size());
-            m_pListView->setIconSize(aIconSize);
-        }
+            if (nPos == -1)
+                nPos = m_pModel->rowCount();
 
-        m_pModel->insertRow(nPos, pItem);
+            QStandardItem* pItem = new QStandardItem;
+            pItem->setEditable(false);
+            if (pStr)
+                pItem->setText(toQString(*pStr));
+            if (pId)
+                pItem->setData(toQString(*pId), ROLE_ID);
+            if (pIcon)
+            {
+                pItem->setIcon(QIcon(*pIcon));
+                // set list view icon size to avoid downscaling
+                const QSize aIconSize = m_pListView->iconSize().expandedTo(pIcon->size());
+                m_pListView->setIconSize(aIconSize);
+            }
 
-        if (pRet)
-            static_cast<QtInstanceTreeIter*>(pRet)->setModelIndex(modelIndex(nPos));
-    });
+            m_pModel->insertRow(nPos, pItem);
+
+            if (pRet)
+                static_cast<QtInstanceTreeIter*>(pRet)->setModelIndex(modelIndex(nPos));
+        });
 }
 
 void QtInstanceIconView::do_insert(int nPos, const OUString* pStr, const OUString* pId,
@@ -98,8 +100,8 @@ int QtInstanceIconView::count_selected_items() const
     SolarMutexGuard g;
 
     int nSelected = 0;
-    GetQtInstance().RunInMainThread(
-        [&] { nSelected = getSelectionModel().selectedRows().count(); });
+    GetQtInstance().RunInMainThread([&]
+                                    { nSelected = getSelectionModel().selectedRows().count(); });
 
     return nSelected;
 }
@@ -108,41 +110,49 @@ void QtInstanceIconView::set_image(int nPos, VirtualDevice& rDevice)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QModelIndex aIndex = modelIndex(nPos);
-        QIcon aIcon = toQPixmap(rDevice);
-        m_pModel->setData(aIndex, aIcon, Qt::DecorationRole);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QModelIndex aIndex = modelIndex(nPos);
+            QIcon aIcon = toQPixmap(rDevice);
+            m_pModel->setData(aIndex, aIcon, Qt::DecorationRole);
+        });
 }
 
 void QtInstanceIconView::set_text(int nPos, const OUString& rText)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QModelIndex aIndex = modelIndex(nPos);
-        m_pModel->setData(aIndex, toQString(rText));
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QModelIndex aIndex = modelIndex(nPos);
+            m_pModel->setData(aIndex, toQString(rText));
+        });
 }
 
 void QtInstanceIconView::set_item_accessible_name(int nPos, const OUString& rName)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QModelIndex aIndex = modelIndex(nPos);
-        m_pModel->setData(aIndex, toQString(rName), Qt::AccessibleTextRole);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QModelIndex aIndex = modelIndex(nPos);
+            m_pModel->setData(aIndex, toQString(rName), Qt::AccessibleTextRole);
+        });
 }
 
 void QtInstanceIconView::set_item_tooltip_text(int nPos, const OUString& rToolTip)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QModelIndex aIndex = modelIndex(nPos);
-        m_pModel->setData(aIndex, toQString(rToolTip), Qt::ToolTipRole);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QModelIndex aIndex = modelIndex(nPos);
+            m_pModel->setData(aIndex, toQString(rToolTip), Qt::ToolTipRole);
+        });
 }
 
 OUString QtInstanceIconView::get_item_tooltip_text(const weld::TreeIter& rIter) const
@@ -150,10 +160,12 @@ OUString QtInstanceIconView::get_item_tooltip_text(const weld::TreeIter& rIter) 
     SolarMutexGuard g;
 
     OUString sToolTip;
-    GetQtInstance().RunInMainThread([&] {
-        const QModelIndex aIndex = modelIndex(rIter);
-        sToolTip = toOUString(m_pModel->data(aIndex, Qt::ToolTipRole).toString());
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const QModelIndex aIndex = modelIndex(rIter);
+            sToolTip = toOUString(m_pModel->data(aIndex, Qt::ToolTipRole).toString());
+        });
 
     return sToolTip;
 }

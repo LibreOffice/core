@@ -286,9 +286,8 @@ int RTFSdrImport::initShape(uno::Reference<drawing::XShape>& o_xShape,
     // first, find the shape type
     int nType = -1;
     auto iter = std::find_if(rShape.getProperties().begin(), rShape.getProperties().end(),
-                             [](const std::pair<OUString, OUString>& rProperty) {
-                                 return rProperty.first == "shapeType";
-                             });
+                             [](const std::pair<OUString, OUString>& rProperty)
+                             { return rProperty.first == "shapeType"; });
 
     if (iter == rShape.getProperties().end())
     {
@@ -314,11 +313,10 @@ int RTFSdrImport::initShape(uno::Reference<drawing::XShape>& o_xShape,
     }
 
     // tdf#167714 a horizontal rule is shapeType 1 with fHorizRule, i.e. a plain filled bar
-    const bool bHorizontalRule
-        = std::any_of(rShape.getProperties().begin(), rShape.getProperties().end(),
-                      [](const std::pair<OUString, OUString>& rProperty) {
-                          return rProperty.first == "fHorizRule" && rProperty.second.toInt32() != 0;
-                      });
+    const bool bHorizontalRule = std::any_of(
+        rShape.getProperties().begin(), rShape.getProperties().end(),
+        [](const std::pair<OUString, OUString>& rProperty)
+        { return rProperty.first == "fHorizRule" && rProperty.second.toInt32() != 0; });
 
     switch (nType)
     {
@@ -471,7 +469,7 @@ void RTFSdrImport::resolve(RTFShape& rShape, bool bClose, ShapeOrPict const shap
             // fillType will decide, possible it'll be the end color of a gradient.
             aFillModel.moColor2 = "#"
                                   + msfilter::util::ConvertColorOU(
-                                        msfilter::util::BGRToRGB(rProperty.second.toInt32()));
+                                      msfilter::util::BGRToRGB(rProperty.second.toInt32()));
         else if (rProperty.first == "lineColor")
             aLineColor <<= msfilter::util::BGRToRGB(rProperty.second.toInt32());
         else if (rProperty.first == "lineBackColor")
@@ -700,7 +698,7 @@ void RTFSdrImport::resolve(RTFShape& rShape, bool bClose, ShapeOrPict const shap
         else if (rProperty.first == "shadowColor")
             aShadowModel.moColor = "#"
                                    + msfilter::util::ConvertColorOU(
-                                         msfilter::util::BGRToRGB(rProperty.second.toInt32()));
+                                       msfilter::util::BGRToRGB(rProperty.second.toInt32()));
         else if (rProperty.first == "shadowOffsetX")
             // EMUs to points
             aShadowModel.moOffset = OUString::number(rProperty.second.toDouble() / 12700) + "pt";

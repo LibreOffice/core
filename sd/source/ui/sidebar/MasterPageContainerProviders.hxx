@@ -118,7 +118,7 @@ class TemplatePageObjectProvider : public PageObjectProvider
 {
 public:
     explicit TemplatePageObjectProvider(OUString sURL);
-    virtual ~TemplatePageObjectProvider(){};
+    virtual ~TemplatePageObjectProvider() {};
     virtual SdPage* operator()(SdDrawDocument* pDocument) override;
     virtual int GetCostIndex() override;
 
@@ -135,7 +135,7 @@ class TemplatePreviewProvider : public PreviewProvider
 {
 public:
     explicit TemplatePreviewProvider(OUString sURL);
-    virtual ~TemplatePreviewProvider(){};
+    virtual ~TemplatePreviewProvider() {};
     virtual Image operator()(int nWidth, SdPage* pPage, ::sd::PreviewRenderer& rRenderer) override;
     virtual int GetCostIndex() override;
     virtual bool NeedsPageObject() override;

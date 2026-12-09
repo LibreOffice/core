@@ -40,7 +40,7 @@ public:
     void testVetoableChangeListener();
 
 protected:
-    ~XPropertySet(){};
+    ~XPropertySet() {};
     bool isPropertyValueChangeable(const OUString& rName);
 
     virtual bool isPropertyIgnored(const OUString& rName);

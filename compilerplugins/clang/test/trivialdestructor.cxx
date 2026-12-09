@@ -32,7 +32,8 @@ struct S3
 
 struct S4
 {
-    union {
+    union
+    {
         int i;
         float f;
     };
@@ -47,7 +48,8 @@ struct Nontrivial
 
 struct S5
 {
-    union {
+    union
+    {
         int i;
         Nontrivial n;
     };

@@ -53,8 +53,7 @@ public:
     virtual void set_item_icon_name(const OUString& rIdent, const OUString& rIconName) = 0;
     virtual void set_item_image_mirrored(const OUString& rIdent, bool bMirrored) = 0;
     virtual void set_item_image(const OUString& rIdent,
-                                const css::uno::Reference<css::graphic::XGraphic>& rIcon)
-        = 0;
+                                const css::uno::Reference<css::graphic::XGraphic>& rIcon) = 0;
     virtual void set_item_image(const OUString& rIdent, VirtualDevice* pDevice) = 0;
 
     virtual void insert_item(int pos, const OUString& rId) = 0;
@@ -66,8 +65,7 @@ public:
     virtual void set_item_ident(int nIndex, const OUString& rIdent) = 0;
     virtual void set_item_label(int nIndex, const OUString& rLabel) = 0;
     virtual void set_item_image(int nIndex,
-                                const css::uno::Reference<css::graphic::XGraphic>& rIcon)
-        = 0;
+                                const css::uno::Reference<css::graphic::XGraphic>& rIcon) = 0;
     virtual void set_item_tooltip_text(int nIndex, const OUString& rTip) = 0;
     virtual void set_item_accessible_name(int nIndex, const OUString& rName) = 0;
     virtual void set_item_accessible_name(const OUString& rIdent, const OUString& rName) = 0;

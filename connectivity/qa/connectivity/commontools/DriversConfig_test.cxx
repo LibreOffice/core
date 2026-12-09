@@ -34,7 +34,8 @@ public:
 void DriversConfigTest::testTdf174405MysqlNamedParameterFeature()
 {
     const DriversConfig aConfig(getComponentContext());
-    const auto check = [&aConfig](std::u16string_view rUrl, const char* pMsg) {
+    const auto check = [&aConfig](std::u16string_view rUrl, const char* pMsg)
+    {
         CPPUNIT_ASSERT_MESSAGE(
             pMsg, aConfig.getFeatures(rUrl).getOrDefault(u"ParameterNameSubstitution"_ustr, false));
     };

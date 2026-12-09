@@ -191,7 +191,8 @@ void ListView::sortColumn(const int col)
     bool isAscending = mxTreeView->get_sort_indicator(col) != TriState::TRISTATE_FALSE;
 
     auto comp = [&](std::unique_ptr<ListViewItem> const& pItemA,
-                    std::unique_ptr<ListViewItem> const& pItemB) {
+                    std::unique_ptr<ListViewItem> const& pItemB)
+    {
         sal_Int32 res = 0;
         IntlWrapper aIntlWrapper(SvtSysLocale().GetUILanguageTag());
         const CollatorWrapper* pCollatorWrapper = aIntlWrapper.getCollator();

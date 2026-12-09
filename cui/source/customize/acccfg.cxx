@@ -911,9 +911,8 @@ void ComponentDisposedListener::disposing(const lang::EventObject& rEvent)
 
             // Abandon any assignment data for this document
             std::erase_if(m_pAccelCfgPage->m_aAssignmentData,
-                          [pData](const AssignmentData& rAssignmentData) {
-                              return rAssignmentData.m_xAccMgr == pData->m_xAccMgr;
-                          });
+                          [pData](const AssignmentData& rAssignmentData)
+                          { return rAssignmentData.m_xAccMgr == pData->m_xAccMgr; });
 
             pData->m_xModel->removeEventListener(this);
 

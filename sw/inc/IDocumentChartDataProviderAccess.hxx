@@ -45,7 +45,7 @@ public:
     virtual SwChartLockController_Helper& GetChartControllerHelper() = 0;
 
 protected:
-    virtual ~IDocumentChartDataProviderAccess(){};
+    virtual ~IDocumentChartDataProviderAccess() {};
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

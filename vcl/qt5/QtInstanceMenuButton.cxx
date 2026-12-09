@@ -32,19 +32,21 @@ void QtInstanceMenuButton::do_set_active(bool bActive)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (bActive)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            showPopupOrMenu();
-        }
-        else
-        {
-            if (m_pPopover)
-                m_pPopover->hide();
-            else if (getToolButton().menu())
-                getToolButton().menu()->hide();
-        }
-    });
+            if (bActive)
+            {
+                showPopupOrMenu();
+            }
+            else
+            {
+                if (m_pPopover)
+                    m_pPopover->hide();
+                else if (getToolButton().menu())
+                    getToolButton().menu()->hide();
+            }
+        });
 }
 
 bool QtInstanceMenuButton::get_active() const
@@ -52,12 +54,14 @@ bool QtInstanceMenuButton::get_active() const
     SolarMutexGuard g;
 
     bool bActive = false;
-    GetQtInstance().RunInMainThread([&] {
-        if (m_pPopover)
-            bActive = m_pPopover->isVisible();
-        else if (getToolButton().menu())
-            getToolButton().menu()->isVisible();
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (m_pPopover)
+                bActive = m_pPopover->isVisible();
+            else if (getToolButton().menu())
+                getToolButton().menu()->isVisible();
+        });
 
     return bActive;
 };
@@ -71,40 +75,46 @@ void QtInstanceMenuButton::insert_item(int nPos, const OUString& rId, const OUSt
     assert(eCheckRadioFalse == TRISTATE_INDET && "Param not handled yet");
     (void)eCheckRadioFalse;
 
-    GetQtInstance().RunInMainThread([&] {
-        QAction* pAction = new QAction(vclToQtStringWithAccelerator(rStr), &getMenu());
-        pAction->setObjectName(toQString(rId));
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QAction* pAction = new QAction(vclToQtStringWithAccelerator(rStr), &getMenu());
+            pAction->setObjectName(toQString(rId));
 
-        if (pIconName)
-            pAction->setIcon(loadQPixmapIcon(*pIconName));
-        else if (pImageSurface)
-            pAction->setIcon(toQPixmap(*pImageSurface));
+            if (pIconName)
+                pAction->setIcon(loadQPixmapIcon(*pIconName));
+            else if (pImageSurface)
+                pAction->setIcon(toQPixmap(*pImageSurface));
 
-        insertAction(pAction, nPos);
-    });
+            insertAction(pAction, nPos);
+        });
 }
 
 void QtInstanceMenuButton::insert_separator(int nPos, const OUString& rId)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QAction* pAction = new QAction(&getMenu());
-        pAction->setSeparator(true);
-        pAction->setObjectName(toQString(rId));
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QAction* pAction = new QAction(&getMenu());
+            pAction->setSeparator(true);
+            pAction->setObjectName(toQString(rId));
 
-        insertAction(pAction, nPos);
-    });
+            insertAction(pAction, nPos);
+        });
 }
 
 void QtInstanceMenuButton::remove_item(const OUString& rId)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (QAction* pAction = getAction(rId))
-            getMenu().removeAction(pAction);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QAction* pAction = getAction(rId))
+                getMenu().removeAction(pAction);
+        });
 }
 
 void QtInstanceMenuButton::clear()
@@ -118,30 +128,36 @@ void QtInstanceMenuButton::set_item_sensitive(const OUString& rIdent, bool bSens
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (QAction* pAction = getAction(rIdent))
-            pAction->setEnabled(bSensitive);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QAction* pAction = getAction(rIdent))
+                pAction->setEnabled(bSensitive);
+        });
 }
 
 void QtInstanceMenuButton::set_item_active(const OUString& rIdent, bool bActive)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (QAction* pAction = getAction(rIdent))
-            pAction->setChecked(bActive);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QAction* pAction = getAction(rIdent))
+                pAction->setChecked(bActive);
+        });
 }
 
 void QtInstanceMenuButton::set_item_label(const OUString& rIdent, const OUString& rLabel)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (QAction* pAction = getAction(rIdent))
-            pAction->setText(toQString(rLabel));
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QAction* pAction = getAction(rIdent))
+                pAction->setText(toQString(rLabel));
+        });
 }
 
 OUString QtInstanceMenuButton::get_item_label(const OUString& rIdent) const
@@ -149,10 +165,12 @@ OUString QtInstanceMenuButton::get_item_label(const OUString& rIdent) const
     SolarMutexGuard g;
 
     OUString sLabel;
-    GetQtInstance().RunInMainThread([&] {
-        if (QAction* pAction = getAction(rIdent))
-            sLabel = toOUString(pAction->text());
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QAction* pAction = getAction(rIdent))
+                sLabel = toOUString(pAction->text());
+        });
 
     return sLabel;
 }
@@ -161,10 +179,12 @@ void QtInstanceMenuButton::set_item_visible(const OUString& rIdent, bool bVisibl
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (QAction* pAction = getAction(rIdent))
-            pAction->setVisible(bVisible);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QAction* pAction = getAction(rIdent))
+                pAction->setVisible(bVisible);
+        });
 }
 
 void QtInstanceMenuButton::set_popover(weld::Widget* pPopover)
@@ -196,13 +216,15 @@ void QtInstanceMenuButton::insertAction(QAction* pAction, int nPos)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QAction* pNextAction = nullptr;
-        QList<QAction*> pActions = getMenu().actions();
-        if (nPos >= 0 && nPos < pActions.count())
-            pNextAction = pActions.at(nPos);
-        getMenu().insertAction(pNextAction, pAction);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QAction* pNextAction = nullptr;
+            QList<QAction*> pActions = getMenu().actions();
+            if (nPos >= 0 && nPos < pActions.count())
+                pNextAction = pActions.at(nPos);
+            getMenu().insertAction(pNextAction, pAction);
+        });
 }
 
 void QtInstanceMenuButton::showPopupOrMenu()

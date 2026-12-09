@@ -199,9 +199,8 @@ const std::vector<vcl::font::Variation>& LogicalFontInstance::GetVariations() co
             rVariation.fValue = std::clamp(rVariation.fValue, info.min_value, info.max_value);
 
             auto it = std::find_if(mxVariations->begin(), mxVariations->end(),
-                                   [&rVariation](const vcl::font::Variation& rOther) {
-                                       return rOther.nTag == rVariation.nTag;
-                                   });
+                                   [&rVariation](const vcl::font::Variation& rOther)
+                                   { return rOther.nTag == rVariation.nTag; });
             if (it != mxVariations->end())
                 it->fValue = rVariation.fValue;
             else

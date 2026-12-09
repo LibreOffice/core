@@ -59,7 +59,7 @@ public:
     Download(const css::uno::Reference<css::uno::XComponentContext>& xContext,
              const rtl::Reference<DownloadInteractionHandler>& rHandler)
         : m_xContext(xContext)
-        , m_aHandler(rHandler){};
+        , m_aHandler(rHandler) {};
 
     // returns true when the content of rURL was successfully written to rLocalFile
     bool start(const OUString& rURL, const OUString& rFile, const OUString& rDestinationDir);

@@ -1023,9 +1023,8 @@ void SchXMLTableHelper::switchRangesFromOuterToInternalIfNecessary(
                         ::std::vector<sal_Int32> aSequenceIndexesToDelete;
                         std::ranges::copy_if(
                             rTable.aHiddenColumns, std::back_inserter(aSequenceIndexesToDelete),
-                            [&aUsageMap](sal_Int32 nSequenceIndex) {
-                                return aUsageMap.find(nSequenceIndex) == aUsageMap.end();
-                            });
+                            [&aUsageMap](sal_Int32 nSequenceIndex)
+                            { return aUsageMap.find(nSequenceIndex) == aUsageMap.end(); });
 
                         // delete unnecessary sequences of the internal data
                         // iterate using greatest index first, so that deletion does not

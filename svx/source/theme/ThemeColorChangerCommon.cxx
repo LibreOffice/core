@@ -41,9 +41,9 @@ namespace
 {
 const SvxColorItem* getColorItem(const editeng::Section& rSection)
 {
-    auto iterator = std::find_if(
-        rSection.maAttributes.begin(), rSection.maAttributes.end(),
-        [](const SfxPoolItem* pPoolItem) { return pPoolItem->Which() == EE_CHAR_COLOR; });
+    auto iterator = std::find_if(rSection.maAttributes.begin(), rSection.maAttributes.end(),
+                                 [](const SfxPoolItem* pPoolItem)
+                                 { return pPoolItem->Which() == EE_CHAR_COLOR; });
 
     if (iterator != rSection.maAttributes.end())
         return static_cast<const SvxColorItem*>(*iterator);

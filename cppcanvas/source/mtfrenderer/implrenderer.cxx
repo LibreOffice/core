@@ -396,7 +396,7 @@ void ImplRenderer::skipContent(GDIMetaFile& rMtf, const char* pCommentString,
 
         if (pCurrAct->GetType() == MetaActionType::COMMENT
             && static_cast<MetaCommentAction*>(pCurrAct)->GetComment().equalsIgnoreAsciiCase(
-                   pCommentString))
+                pCommentString))
         {
             // requested comment found, done
             return;
@@ -428,7 +428,7 @@ bool ImplRenderer::isActionContained(GDIMetaFile& rMtf, const char* pCommentStri
 
         if (pCurrAct->GetType() == MetaActionType::COMMENT
             && static_cast<MetaCommentAction*>(pCurrAct)->GetComment().equalsIgnoreAsciiCase(
-                   pCommentString))
+                pCommentString))
         {
             // delimiting end comment found, done
             bRet = false; // not yet found
@@ -675,8 +675,9 @@ ImplRenderer::createFont(double& o_rFontRotation, const vcl::Font& rFont,
               ? *rParms.mrParms.maFontWeight
               : ::canvastools::numeric_cast<sal_Int8>(::basegfx::fround(rFont.GetWeight()));
     aFontRequest.FontDescription.FontDescription.Letterform
-        = rParms.mrParms.maFontLetterForm ? *rParms.mrParms.maFontLetterForm
-                                          : (rFont.GetItalic() == ITALIC_NONE) ? 0 : 9;
+        = rParms.mrParms.maFontLetterForm      ? *rParms.mrParms.maFontLetterForm
+          : (rFont.GetItalic() == ITALIC_NONE) ? 0
+                                               : 9;
     aFontRequest.FontDescription.FontDescription.Proportion
         = (rFont.GetPitch() == PITCH_FIXED) ? rendering::PanoseProportion::MONO_SPACED
                                             : rendering::PanoseProportion::ANYTHING;
@@ -1650,7 +1651,7 @@ void ImplRenderer::createActions(GDIMetaFile& rMtf, const ActionFactoryParameter
                         internal::PointActionFactory::createPointAction(
                             rState.mapModeTransform
                                 * vcl::unotools::b2DPointFromPoint(
-                                      static_cast<MetaPointAction*>(pCurrAct)->GetPoint()),
+                                    static_cast<MetaPointAction*>(pCurrAct)->GetPoint()),
                             rCanvas, rState));
 
                     if (pPointAction)
@@ -1672,7 +1673,7 @@ void ImplRenderer::createActions(GDIMetaFile& rMtf, const ActionFactoryParameter
                         internal::PointActionFactory::createPointAction(
                             rState.mapModeTransform
                                 * vcl::unotools::b2DPointFromPoint(
-                                      static_cast<MetaPixelAction*>(pCurrAct)->GetPoint()),
+                                    static_cast<MetaPixelAction*>(pCurrAct)->GetPoint()),
                             rCanvas, rState, static_cast<MetaPixelAction*>(pCurrAct)->GetColor()));
 
                     if (pPointAction)
@@ -2255,8 +2256,8 @@ void ImplRenderer::createActions(GDIMetaFile& rMtf, const ActionFactoryParameter
                     cppcanvastools::createTextLinesPolyPolygon(
                         rState.mapModeTransform
                             * ::basegfx::B2DPoint(
-                                  vcl::unotools::b2DPointFromPoint(pAct->GetStartPoint())
-                                  + vcl::unotools::b2DVectorFromSize(aBaselineOffset)),
+                                vcl::unotools::b2DPointFromPoint(pAct->GetStartPoint())
+                                + vcl::unotools::b2DVectorFromSize(aBaselineOffset)),
                         aSize.getWidth(), cppcanvastools::createTextLineInfo(rVDev, rState)),
                     rCanvas, rState));
 

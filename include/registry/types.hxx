@@ -181,7 +181,6 @@ enum class RTFieldAccess
        @since UDK 3.2.0
      */
     PUBLISHED = 0x8000,
-
 };
 namespace o3tl
 {
@@ -212,7 +211,8 @@ enum RTValueType
 
 /** specifies a variable container for field values.
  */
-union RTConstValueUnion {
+union RTConstValueUnion
+{
     bool aBool;
     sal_Int8 aByte;
     sal_Int16 aShort;

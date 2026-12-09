@@ -156,9 +156,8 @@ CPPUNIT_TEST_FIXTURE(Test, testShapeLeftPaddingWrapThroughOffPage)
     auto pPage = pLayout->GetLower()->DynCastPageFrame();
     SwSortedObjs& rPageObjs = *pPage->GetSortedObjs();
     CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(2), rPageObjs.size());
-    auto it = std::find_if(rPageObjs.begin(), rPageObjs.end(), [](SwAnchoredObject* pObj) -> bool {
-        return pObj->DynCastFlyFrame() != nullptr;
-    });
+    auto it = std::find_if(rPageObjs.begin(), rPageObjs.end(), [](SwAnchoredObject* pObj) -> bool
+                           { return pObj->DynCastFlyFrame() != nullptr; });
     CPPUNIT_ASSERT(it != rPageObjs.end());
     auto pFly = (*it)->DynCastFlyFrame();
     CPPUNIT_ASSERT(pFly);

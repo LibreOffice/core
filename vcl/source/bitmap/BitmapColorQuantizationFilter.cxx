@@ -96,7 +96,8 @@ Bitmap BitmapColorQuantizationFilter::execute(Bitmap const& rBitmap) const
     BitmapPalette aNewPal(cappedNewColorCount);
 
     std::qsort(pCountTable.get(), nTotalColors, sizeof(PopularColorCount),
-               [](const void* p1, const void* p2) {
+               [](const void* p1, const void* p2)
+               {
                    int nRet;
 
                    if (static_cast<PopularColorCount const*>(p1)->mnCount

@@ -43,7 +43,7 @@ public:
 
     virtual uno::Reference<uno::XInterface> init() override;
     virtual uno::Reference<uno::XInterface> getXSheetDocument() override;
-    virtual void triggerDesktopTerminate() override{};
+    virtual void triggerDesktopTerminate() override {};
     virtual void setUp() override;
 
     CPPUNIT_TEST_SUITE(ScShapeObj);

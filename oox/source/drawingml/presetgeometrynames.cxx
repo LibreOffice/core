@@ -71,7 +71,8 @@ const PresetGeometryName pPresetGeometryNameArray[]
 
 OUString PresetGeometryTypeNames::GetFontworkType(std::u16string_view rMsoType)
 {
-    static const PresetGeometryHashMap s_HashMap = []() {
+    static const PresetGeometryHashMap s_HashMap = []()
+    {
         PresetGeometryHashMap aH;
         for (const auto& item : pPresetGeometryNameArray)
             aH[item.pMsoName] = item.pFontworkType;
@@ -92,7 +93,8 @@ OUString PresetGeometryTypeNames::GetFontworkType(std::u16string_view rMsoType)
 
 OUString PresetGeometryTypeNames::GetMsoName(std::u16string_view rFontworkType)
 {
-    static const PresetGeometryHashMap s_HashMapInv = []() {
+    static const PresetGeometryHashMap s_HashMapInv = []()
+    {
         PresetGeometryHashMap aHInv;
         for (const auto& item : pPresetGeometryNameArray)
             aHInv[item.pFontworkType] = item.pMsoName;

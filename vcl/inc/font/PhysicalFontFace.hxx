@@ -87,7 +87,8 @@ struct ColorLayer
 typedef std::vector<Color> ColorPalette;
 
 // https://learn.microsoft.com/en-us/typography/opentype/spec/name#name-ids
-typedef enum : hb_ot_name_id_t {
+typedef enum : hb_ot_name_id_t
+{
     NAME_ID_COPYRIGHT = 0,
     NAME_ID_FONT_FAMILY = 1,
     NAME_ID_FONT_SUBFAMILY = 2,

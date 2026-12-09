@@ -75,7 +75,8 @@ DECLARE_ODFEXPORT_TEST(testShapeRelsize, "shape-relsize.odt")
 
 CPPUNIT_TEST_FIXTURE(Test, testTextboxRoundedCorners)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         CPPUNIT_ASSERT_EQUAL(1, getShapes());
         CPPUNIT_ASSERT_EQUAL(1, getPages());
         uno::Reference<drawing::XShape> xShape = getShape(1);
@@ -491,7 +492,8 @@ DECLARE_ODFEXPORT_TEST(testBtlrCell, "btlr-cell.odt")
 
 CPPUNIT_TEST_FIXTURE(Test, testBtlrFrame)
 {
-    auto verify = [this](bool bIsExport = false) {
+    auto verify = [this](bool bIsExport = false)
+    {
         CPPUNIT_ASSERT_EQUAL(1, getShapes());
         CPPUNIT_ASSERT_EQUAL(1, getPages());
         // Without the accompanying fix in place, this test would have failed, as
@@ -1228,7 +1230,8 @@ CPPUNIT_TEST_FIXTURE(Test, testEmbeddedPdf)
         return;
     }
 
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         CPPUNIT_ASSERT_EQUAL(1, getShapes());
         CPPUNIT_ASSERT_EQUAL(1, getPages());
         uno::Reference<drawing::XShape> xShape = getShape(1);

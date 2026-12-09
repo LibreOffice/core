@@ -246,8 +246,7 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf146973_dateFieldNumberFormatLocale)
     lang::Locale aLocale;
     xReloadedNumbers->getNumberFormats()
         ->getByKey(xReloaded->getPropertyValue(u"NumberFormat"_ustr).get<sal_Int32>())
-        ->getPropertyValue(u"Locale"_ustr)
-        >>= aLocale;
+        ->getPropertyValue(u"Locale"_ustr) >>= aLocale;
     CPPUNIT_ASSERT_EQUAL(u"pt"_ustr, aLocale.Language);
     CPPUNIT_ASSERT_EQUAL(u"BR"_ustr, aLocale.Country);
 }
@@ -407,7 +406,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTableAlignmentFromTableStyle)
 {
     // The first table takes its alignment from the w:jc of its table style, the second one
     // overrides the w:jc of its style with a direct one.
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextTablesSupplier> xSupplier(mxComponent, uno::UNO_QUERY_THROW);
         uno::Reference<container::XNameAccess> xTables = xSupplier->getTextTables();
 

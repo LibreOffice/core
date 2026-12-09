@@ -276,10 +276,12 @@ void CuiAboutConfigTabPage::InputChanged()
     if (m_bSorted)
         m_xPrefBox->make_sorted();
 
-    m_xPrefBox->all_foreach([this](weld::TreeIter& rEntry) {
-        m_xPrefBox->expand_row(rEntry);
-        return false;
-    });
+    m_xPrefBox->all_foreach(
+        [this](weld::TreeIter& rEntry)
+        {
+            m_xPrefBox->expand_row(rEntry);
+            return false;
+        });
     m_xPrefBox->show();
 }
 
@@ -435,7 +437,8 @@ void CuiAboutConfigTabPage::FillItems(const Reference<XNameAccess>& xNameAccess,
             // leaf node
             OUString sPropertyName = item;
             auto it = std::find_if(m_modifiedPrefBoxEntries.begin(), m_modifiedPrefBoxEntries.end(),
-                                   [&sPath, &sPropertyName](const prefBoxEntry& rEntry) -> bool {
+                                   [&sPath, &sPropertyName](const prefBoxEntry& rEntry) -> bool
+                                   {
                                        return rEntry.pUserData->sPropertyPath == sPath
                                               && rEntry.sStatus == sPropertyName;
                                    });
@@ -828,12 +831,12 @@ IMPL_LINK_NOARG(CuiAboutConfigTabPage, StandardHdl_Impl, weld::Button&, void)
         {
             if (sPropertyType == "short" || sPropertyType == "int" || sPropertyType == "long")
             {
-                sal_Int64 nMin = sPropertyType == "short"
-                                     ? SAL_MIN_INT16
-                                     : sPropertyType == "int" ? SAL_MIN_INT32 : SAL_MIN_INT64;
-                sal_Int64 nMax = sPropertyType == "short"
-                                     ? SAL_MAX_INT16
-                                     : sPropertyType == "int" ? SAL_MAX_INT32 : SAL_MAX_INT64;
+                sal_Int64 nMin = sPropertyType == "short" ? SAL_MIN_INT16
+                                 : sPropertyType == "int" ? SAL_MIN_INT32
+                                                          : SAL_MIN_INT64;
+                sal_Int64 nMax = sPropertyType == "short" ? SAL_MAX_INT16
+                                 : sPropertyType == "int" ? SAL_MAX_INT32
+                                                          : SAL_MAX_INT64;
                 SvxNumberDialog aNumberDialog(m_xDialog.get(), sPropertyName,
                                               sDialogValue.toInt64(), nMin, nMax);
                 if (aNumberDialog.run() == RET_OK)
@@ -887,9 +890,9 @@ IMPL_LINK_NOARG(CuiAboutConfigTabPage, StandardHdl_Impl, weld::Button&, void)
                 {
                     std::vector<OUString> seqStr = aListDialog.GetEntries();
                     uno::Sequence<sal_Int16> seqShort(seqStr.size());
-                    std::transform(
-                        seqStr.begin(), seqStr.end(), seqShort.getArray(),
-                        [](const auto& str) { return static_cast<sal_Int16>(str.toInt32()); });
+                    std::transform(seqStr.begin(), seqStr.end(), seqShort.getArray(),
+                                   [](const auto& str)
+                                   { return static_cast<sal_Int16>(str.toInt32()); });
                     pProperty->Value <<= seqShort;
                     sDialogValue = lcl_IntListToString(seqShort);
                     bSaveChanges = true;
@@ -904,9 +907,8 @@ IMPL_LINK_NOARG(CuiAboutConfigTabPage, StandardHdl_Impl, weld::Button&, void)
                 {
                     std::vector<OUString> seqStr = aListDialog.GetEntries();
                     uno::Sequence<sal_Int32> seq(seqStr.size());
-                    std::transform(
-                        seqStr.begin(), seqStr.end(), seq.getArray(),
-                        [](const auto& str) { return static_cast<sal_Int32>(str.toInt32()); });
+                    std::transform(seqStr.begin(), seqStr.end(), seq.getArray(), [](const auto& str)
+                                   { return static_cast<sal_Int32>(str.toInt32()); });
                     pProperty->Value <<= seq;
                     sDialogValue = lcl_IntListToString(seq);
                     bSaveChanges = true;
@@ -921,9 +923,8 @@ IMPL_LINK_NOARG(CuiAboutConfigTabPage, StandardHdl_Impl, weld::Button&, void)
                 {
                     std::vector<OUString> seqStr = aListDialog.GetEntries();
                     uno::Sequence<sal_Int64> seq(seqStr.size());
-                    std::transform(
-                        seqStr.begin(), seqStr.end(), seq.getArray(),
-                        [](const auto& str) { return static_cast<sal_Int64>(str.toInt32()); });
+                    std::transform(seqStr.begin(), seqStr.end(), seq.getArray(), [](const auto& str)
+                                   { return static_cast<sal_Int64>(str.toInt32()); });
                     pProperty->Value <<= seq;
                     sDialogValue = lcl_IntListToString(seq);
                     bSaveChanges = true;
@@ -938,9 +939,8 @@ IMPL_LINK_NOARG(CuiAboutConfigTabPage, StandardHdl_Impl, weld::Button&, void)
                 {
                     std::vector<OUString> seqStr = aListDialog.GetEntries();
                     uno::Sequence<double> seq(seqStr.size());
-                    std::transform(
-                        seqStr.begin(), seqStr.end(), seq.getArray(),
-                        [](const auto& str) { return static_cast<double>(str.toDouble()); });
+                    std::transform(seqStr.begin(), seqStr.end(), seq.getArray(), [](const auto& str)
+                                   { return static_cast<double>(str.toDouble()); });
                     pProperty->Value <<= seq;
                     sDialogValue = lcl_DoubleListToString(seq);
                     bSaveChanges = true;
@@ -976,12 +976,13 @@ IMPL_LINK_NOARG(CuiAboutConfigTabPage, StandardHdl_Impl, weld::Button&, void)
             m_xPrefBox->set_text(*pSelected, sDialogValue, 3);
             m_xPrefBox->set_text_emphasis(*pSelected, true, -1);
             //update m_prefBoxEntries
-            auto it = std::find_if(
-                m_prefBoxEntries.begin(), m_prefBoxEntries.end(),
-                [&pUserData, &sPropertyName](const prefBoxEntry& rEntry) -> bool {
-                    return rEntry.pUserData->sPropertyPath == pUserData->sPropertyPath
-                           && rEntry.sStatus == sPropertyName;
-                });
+            auto it = std::find_if(m_prefBoxEntries.begin(), m_prefBoxEntries.end(),
+                                   [&pUserData, &sPropertyName](const prefBoxEntry& rEntry) -> bool
+                                   {
+                                       return rEntry.pUserData->sPropertyPath
+                                                  == pUserData->sPropertyPath
+                                              && rEntry.sStatus == sPropertyName;
+                                   });
             if (it != m_prefBoxEntries.end())
             {
                 it->sValue = sDialogValue;
@@ -989,7 +990,8 @@ IMPL_LINK_NOARG(CuiAboutConfigTabPage, StandardHdl_Impl, weld::Button&, void)
 
                 auto modifiedIt = std::find_if(
                     m_modifiedPrefBoxEntries.begin(), m_modifiedPrefBoxEntries.end(),
-                    [&pUserData, &sPropertyName](const prefBoxEntry& rEntry) -> bool {
+                    [&pUserData, &sPropertyName](const prefBoxEntry& rEntry) -> bool
+                    {
                         return rEntry.pUserData->sPropertyPath == pUserData->sPropertyPath
                                && rEntry.sStatus == sPropertyName;
                     });

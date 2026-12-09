@@ -114,9 +114,8 @@ css::uno::Any SAL_CALL DispatchHelper::executeDispatch(
 
     if (bOnMainThread)
         return vcl::solarthread::syncExecute(
-            [this, &xDispatch, &aURL, &lArguments]() -> css::uno::Any {
-                return executeDispatch(xDispatch, aURL, true, lArguments);
-            });
+            [this, &xDispatch, &aURL, &lArguments]() -> css::uno::Any
+            { return executeDispatch(xDispatch, aURL, true, lArguments); });
     else
         return executeDispatch(xDispatch, aURL, true, lArguments);
 }

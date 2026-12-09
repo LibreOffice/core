@@ -183,7 +183,8 @@ DECLARE_OOXMLEXPORT_TEST(testTdf82173_endnoteStyle, "tdf82173_endnoteStyle.docx"
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf55427_footnote2endnote)
 {
-    auto verify = [this](bool bIsExport = false) {
+    auto verify = [this](bool bIsExport = false)
+    {
         CPPUNIT_ASSERT_EQUAL(4, getPages());
         uno::Reference<beans::XPropertySet> xPageStyle(
             getStyles(u"ParagraphStyles"_ustr)->getByName(u"Footnote"_ustr), uno::UNO_QUERY);
@@ -434,7 +435,8 @@ DECLARE_OOXMLEXPORT_TEST(testTdf107033, "tdf107033.docx")
 #if HAVE_MORE_FONTS
 CPPUNIT_TEST_FIXTURE(Test, testTdf107889)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was 1, multi-page table was imported as a non-split fly.
         xmlDocUniquePtr pXmlDoc = parseLayoutDump();
         assertXPath(pXmlDoc, "//tab", 2);

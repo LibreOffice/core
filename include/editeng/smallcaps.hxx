@@ -48,8 +48,7 @@ public:
     virtual void DoSpace(const bool bDraw);
     virtual void SetSpace();
     virtual void Do(const OUString& rTxt, const sal_Int32 nIdx, const sal_Int32 nLen,
-                    const bool bUpper)
-        = 0;
+                    const bool bUpper) = 0;
 
     const OUString& GetTxt() const { return rTxt; }
     sal_Int32 GetIdx() const { return nIdx; }

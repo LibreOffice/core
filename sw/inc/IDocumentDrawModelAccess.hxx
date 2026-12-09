@@ -74,7 +74,7 @@ public:
     virtual bool Search(const SwPaM& rPaM, const SvxSearchItem& rSearchItem) = 0;
 
 protected:
-    virtual ~IDocumentDrawModelAccess(){};
+    virtual ~IDocumentDrawModelAccess() {};
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

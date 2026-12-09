@@ -199,10 +199,12 @@ CPPUNIT_TEST_FIXTURE(ScUiCalcTest, testTdf151886)
     OUString sLocaleConfigString = aOptions.GetLanguageTag().getBcp47();
     aOptions.SetLocaleConfigString(u"de-DE"_ustr);
     aOptions.Commit();
-    comphelper::ScopeGuard g([&aOptions, &sLocaleConfigString] {
-        aOptions.SetLocaleConfigString(sLocaleConfigString);
-        aOptions.Commit();
-    });
+    comphelper::ScopeGuard g(
+        [&aOptions, &sLocaleConfigString]
+        {
+            aOptions.SetLocaleConfigString(sLocaleConfigString);
+            aOptions.Commit();
+        });
 
     insertStringToCell(u"A1"_ustr, u"=1,1");
 
@@ -364,7 +366,8 @@ CPPUNIT_TEST_FIXTURE(ScUiCalcTest, testTdf113541)
 
 CPPUNIT_TEST_FIXTURE(ScUiCalcTest, testTdf168438_check_LineStyle_uno_command)
 {
-    auto checkBorder = [](const editeng::SvxBorderLine* pLine) {
+    auto checkBorder = [](const editeng::SvxBorderLine* pLine)
+    {
         CPPUNIT_ASSERT(pLine);
         CPPUNIT_ASSERT_EQUAL(COL_LIGHTRED, pLine->GetColor());
         CPPUNIT_ASSERT_EQUAL(sal_uInt16(0), pLine->GetInWidth());
@@ -374,7 +377,8 @@ CPPUNIT_TEST_FIXTURE(ScUiCalcTest, testTdf168438_check_LineStyle_uno_command)
         CPPUNIT_ASSERT_EQUAL(tools::Long(1), pLine->GetWidth());
     };
 
-    auto checkBorder2 = [](const editeng::SvxBorderLine* pLine) {
+    auto checkBorder2 = [](const editeng::SvxBorderLine* pLine)
+    {
         CPPUNIT_ASSERT(pLine);
         CPPUNIT_ASSERT_EQUAL(COL_LIGHTRED, pLine->GetColor());
         CPPUNIT_ASSERT_EQUAL(sal_uInt16(0), pLine->GetInWidth());
@@ -1147,10 +1151,12 @@ CPPUNIT_TEST_FIXTURE(ScUiCalcTest, testTdf138432)
     OUString sLocaleConfigString = aOptions.GetLanguageTag().getBcp47();
     aOptions.SetLocaleConfigString(u"hu-HU"_ustr);
     aOptions.Commit();
-    comphelper::ScopeGuard g([&aOptions, &sLocaleConfigString] {
-        aOptions.SetLocaleConfigString(sLocaleConfigString);
-        aOptions.Commit();
-    });
+    comphelper::ScopeGuard g(
+        [&aOptions, &sLocaleConfigString]
+        {
+            aOptions.SetLocaleConfigString(sLocaleConfigString);
+            aOptions.Commit();
+        });
 
     OUString sExpectedA1 = "12" + OUStringChar(u'\xa0') + "345,67";
     CPPUNIT_ASSERT_EQUAL(sExpectedA1, pDoc->GetString(ScAddress(0, 0, 0)));

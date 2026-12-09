@@ -2848,13 +2848,15 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest8, testTdf128106)
     std::vector<SwFormatField*> fields;
     pType->GatherFields(fields);
     CPPUNIT_ASSERT_EQUAL(size_t(6), fields.size());
-    std::sort(fields.begin(), fields.end(), [](auto const* const pA, auto const* const pB) {
-        SwTextField const* const pHintA(pA->GetTextField());
-        SwTextField const* const pHintB(pB->GetTextField());
-        // in this document: only 1 field per node
-        CPPUNIT_ASSERT(pA == pB || &pHintA->GetTextNode() != &pHintB->GetTextNode());
-        return pHintA->GetTextNode().GetIndex() < pHintB->GetTextNode().GetIndex();
-    });
+    std::sort(fields.begin(), fields.end(),
+              [](auto const* const pA, auto const* const pB)
+              {
+                  SwTextField const* const pHintA(pA->GetTextField());
+                  SwTextField const* const pHintB(pB->GetTextField());
+                  // in this document: only 1 field per node
+                  CPPUNIT_ASSERT(pA == pB || &pHintA->GetTextNode() != &pHintB->GetTextNode());
+                  return pHintA->GetTextNode().GetIndex() < pHintB->GetTextNode().GetIndex();
+              });
     CPPUNIT_ASSERT_EQUAL(ReferencesSubtype::Bookmark,
                          static_cast<SwGetRefField*>(fields[0]->GetField())->GetSubType());
     CPPUNIT_ASSERT_EQUAL(

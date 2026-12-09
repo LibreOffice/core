@@ -249,9 +249,9 @@ tools::Long AquaGraphicsBackend::GetGraphicsWidth() const
     if (mrShared.maContextHolder.isSet()
         && (
 #ifndef IOS
-               mrShared.mbWindow ||
+            mrShared.mbWindow ||
 #endif
-               mrShared.mbVirDev))
+            mrShared.mbVirDev))
     {
         width = mrShared.mnWidth;
     }
@@ -965,7 +965,7 @@ Color AquaGraphicsBackend::getPixel(tools::Long nX, tools::Long nY)
         return COL_BLACK;
     }
 
-        // prepare creation of matching a CGBitmapContext
+    // prepare creation of matching a CGBitmapContext
 #if defined OSL_BIGENDIAN
     struct
     {

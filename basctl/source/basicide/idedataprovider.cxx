@@ -397,8 +397,7 @@ void IdeDataProvider::performFullUnoScan()
     {
         Reference<XHierarchicalNameAccess> xTypeManager;
         comphelper::getProcessComponentContext()->getValueByName(
-            u"/singletons/com.sun.star.reflection.theTypeDescriptionManager"_ustr)
-            >>= xTypeManager;
+            u"/singletons/com.sun.star.reflection.theTypeDescriptionManager"_ustr) >>= xTypeManager;
 
         if (xTypeManager.is())
         {
@@ -480,9 +479,8 @@ void IdeDataProvider::RefreshDocumentNodes()
     }
 
     // Remove old document nodes
-    std::erase_if(m_aAllTopLevelNodes, [](const auto& pNode) {
-        return pNode->eKind == IdeSymbolKind::ROOT_DOCUMENT_LIBS;
-    });
+    std::erase_if(m_aAllTopLevelNodes, [](const auto& pNode)
+                  { return pNode->eKind == IdeSymbolKind::ROOT_DOCUMENT_LIBS; });
 
     // Re-add current document nodes
     AddDocumentNodesWithModules();

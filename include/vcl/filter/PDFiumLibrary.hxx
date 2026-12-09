@@ -128,8 +128,7 @@ public:
     virtual const OUString& getLastError() const = 0;
 
     virtual std::unique_ptr<PDFiumDocument> openDocument(const void* pData, int nSize,
-                                                         const OString& rPassword)
-        = 0;
+                                                         const OString& rPassword) = 0;
     virtual PDFErrorType getLastErrorCode() = 0;
     /// createBitmap can reduce requested size to possible value
     virtual std::unique_ptr<PDFiumBitmap> createBitmap(int& nWidth, int& nHeight, int nAlpha) = 0;
@@ -143,8 +142,7 @@ public:
     virtual ~PDFiumBitmap() = default;
     virtual void fillRect(int left, int top, int width, int height, sal_uInt32 nColor) = 0;
     virtual void renderPageBitmap(PDFiumDocument* pDoc, PDFiumPage* pPage, int nStartX, int nStartY,
-                                  int nSizeX, int nSizeY)
-        = 0;
+                                  int nSizeX, int nSizeY) = 0;
     virtual ConstScanline getBuffer() = 0;
     virtual int getStride() = 0;
     virtual int getWidth() = 0;
@@ -183,8 +181,7 @@ public:
     virtual OUString getFormFieldAlternateName(PDFiumDocument* pDoc) = 0;
     virtual int getFormFieldFlags(PDFiumDocument* pDoc) = 0;
     virtual OUString getFormAdditionalActionJavaScript(PDFiumDocument* pDoc,
-                                                       PDFAnnotAActionType eEvent)
-        = 0;
+                                                       PDFAnnotAActionType eEvent) = 0;
     virtual OUString getFormFieldValue(PDFiumDocument* pDoc) = 0;
     virtual int getOptionCount(PDFiumDocument* pDoc) = 0;
 };

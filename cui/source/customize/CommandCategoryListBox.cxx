@@ -146,10 +146,8 @@ void CommandCategoryListBox::Init(const css::uno::Reference<css::uno::XComponent
             comphelper::getProcessComponentContext(),
             Application::GetSettings().GetUILanguageTag().getLocale());
 
-        std::sort(aCategories.begin(), aCategories.end(),
-                  [&sort](const str_id& a, const str_id& b) {
-                      return sort.compare(a.first, b.first) < 0;
-                  });
+        std::sort(aCategories.begin(), aCategories.end(), [&sort](const str_id& a, const str_id& b)
+                  { return sort.compare(a.first, b.first) < 0; });
 
         // Add the actual categories
         for (const auto& a : aCategories)

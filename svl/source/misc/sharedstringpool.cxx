@@ -82,7 +82,7 @@ SharedString SharedStringPool::intern(const OUString& rStr)
     StringWithHash aStrWithHash(rStr);
     std::scoped_lock<std::mutex> aGuard(mpImpl->maMutex);
 
-    auto[mapIt, bInserted] = mpImpl->maStrMap.emplace(aStrWithHash, rStr);
+    auto [mapIt, bInserted] = mpImpl->maStrMap.emplace(aStrWithHash, rStr);
     if (!bInserted)
         // there is already a mapping
         return SharedString(mapIt->first.str.pData, mapIt->second.pData);

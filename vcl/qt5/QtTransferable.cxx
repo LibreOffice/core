@@ -139,9 +139,8 @@ sal_Bool SAL_CALL
 QtTransferable::isDataFlavorSupported(const css::datatransfer::DataFlavor& rFlavor)
 {
     const auto aSeq = getTransferDataFlavors();
-    return std::any_of(aSeq.begin(), aSeq.end(), [&](const css::datatransfer::DataFlavor& aFlavor) {
-        return rFlavor.MimeType == aFlavor.MimeType;
-    });
+    return std::any_of(aSeq.begin(), aSeq.end(), [&](const css::datatransfer::DataFlavor& aFlavor)
+                       { return rFlavor.MimeType == aFlavor.MimeType; });
 }
 
 css::uno::Any SAL_CALL QtTransferable::getTransferData(const css::datatransfer::DataFlavor& rFlavor)
@@ -207,10 +206,12 @@ QtClipboardTransferable::getTransferData(const css::datatransfer::DataFlavor& rF
 {
     css::uno::Any aAny;
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([&, this]() {
-        ensureConsistencyWithSystemClipboard();
-        aAny = QtTransferable::getTransferData(rFlavor);
-    });
+    GetQtInstance().RunInMainThread(
+        [&, this]()
+        {
+            ensureConsistencyWithSystemClipboard();
+            aAny = QtTransferable::getTransferData(rFlavor);
+        });
     return aAny;
 }
 
@@ -219,10 +220,12 @@ css::uno::Sequence<css::datatransfer::DataFlavor>
 {
     css::uno::Sequence<css::datatransfer::DataFlavor> aSeq;
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([&, this]() {
-        ensureConsistencyWithSystemClipboard();
-        aSeq = QtTransferable::getTransferDataFlavors();
-    });
+    GetQtInstance().RunInMainThread(
+        [&, this]()
+        {
+            ensureConsistencyWithSystemClipboard();
+            aSeq = QtTransferable::getTransferDataFlavors();
+        });
     return aSeq;
 }
 
@@ -231,10 +234,12 @@ QtClipboardTransferable::isDataFlavorSupported(const css::datatransfer::DataFlav
 {
     bool bIsSupported = false;
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([&, this]() {
-        ensureConsistencyWithSystemClipboard();
-        bIsSupported = QtTransferable::isDataFlavorSupported(rFlavor);
-    });
+    GetQtInstance().RunInMainThread(
+        [&, this]()
+        {
+            ensureConsistencyWithSystemClipboard();
+            bIsSupported = QtTransferable::isDataFlavorSupported(rFlavor);
+        });
     return bIsSupported;
 }
 

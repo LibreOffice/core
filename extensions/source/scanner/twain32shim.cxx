@@ -414,7 +414,7 @@ void ImpTwain::ImplXfer()
                                 // set resolution of bitmap
                                 BITMAPINFOHEADER* pBIH = static_cast<BITMAPINFOHEADER*>(pBmpMem);
 
-                                const auto[m, d]
+                                const auto [m, d]
                                     = getConversionMulDiv(o3tl::Length::in, o3tl::Length::m);
                                 pBIH->biXPelsPerMeter = std::round(o3tl::convert(nXRes, d, m));
                                 pBIH->biYPelsPerMeter = std::round(o3tl::convert(nYRes, d, m));

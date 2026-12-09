@@ -35,7 +35,7 @@ public:
         return static_cast<const T*>(GetItem(sal_uInt16(nWhich)));
     }
     virtual css::document::XEventsSupplier& GetEventsSupplier() = 0;
-    virtual ~ICoreFrameStyle(){};
+    virtual ~ICoreFrameStyle() {};
 };
 }
 

@@ -436,10 +436,9 @@ CPPUNIT_TEST_FIXTURE(SigningTest, testOOXMLRemoveAll)
     uno::Sequence<uno::Sequence<beans::StringPair>> aContentTypeInfo
         = comphelper::OFOPXMLHelper::ReadContentTypeSequence(xInputStream, m_xContext);
     const uno::Sequence<beans::StringPair>& rOverrides = aContentTypeInfo[1];
-    CPPUNIT_ASSERT(
-        std::none_of(rOverrides.begin(), rOverrides.end(), [](const beans::StringPair& rPair) {
-            return rPair.First.startsWith("/_xmlsignatures/sig");
-        }));
+    CPPUNIT_ASSERT(std::none_of(rOverrides.begin(), rOverrides.end(),
+                                [](const beans::StringPair& rPair)
+                                { return rPair.First.startsWith("/_xmlsignatures/sig"); }));
 }
 
 /// Test a typical ODF where all streams are signed.

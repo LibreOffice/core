@@ -353,7 +353,8 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testTextAutoRotation)
     createSdImpressDoc("pptx/smartart-autoTxRot.pptx");
 
     auto testText = [&](int pageNo, sal_Int32 txtNo, const OUString& expTx, sal_Int32 expShRot,
-                        sal_Int32 expTxRot) {
+                        sal_Int32 expTxRot)
+    {
         OString msgText = "Page: " + OString::number(pageNo) + " text: " + OString::number(txtNo);
         uno::Reference<drawing::XShapes> xShapeGroup(getShapeFromPage(0, pageNo),
                                                      uno::UNO_QUERY_THROW);
@@ -1550,53 +1551,53 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testHierarchyConnectorsStartAtTheMidd
     std::vector<sal_Int32> aRootMiddles;
     std::vector<std::pair<awt::Rectangle, bool>> aConnectors;
     std::function<void(const uno::Reference<drawing::XShape>&)> aCollect
-        = [&](const uno::Reference<drawing::XShape>& xShape) {
-              uno::Reference<container::XIndexAccess> xChildren(xShape, uno::UNO_QUERY);
-              if (xChildren.is())
-              {
-                  for (sal_Int32 n = 0; n < xChildren->getCount(); ++n)
-                      aCollect(uno::Reference<drawing::XShape>(xChildren->getByIndex(n),
-                                                               uno::UNO_QUERY));
-                  return;
-              }
-              uno::Reference<beans::XPropertySet> xProperties(xShape, uno::UNO_QUERY);
-              comphelper::SequenceAsHashMap aGeometry(
-                  xProperties->getPropertyValue(u"CustomShapeGeometry"_ustr));
-              const OUString aType(aGeometry[u"Type"_ustr].get<OUString>());
-              const awt::Point aAt(xShape->getPosition());
-              const awt::Size aSize(xShape->getSize());
-              if (aType == "ooxml-bentConnector3")
-              {
-                  bool bMirroredY(false);
-                  aGeometry[u"MirroredY"_ustr] >>= bMirroredY;
-                  aConnectors.emplace_back(awt::Rectangle(aAt.X, aAt.Y, aSize.Width, aSize.Height),
-                                           bMirroredY);
-                  return;
-              }
-              sal_Int32 nRotation(0);
-              xProperties->getPropertyValue(u"RotateAngle"_ustr) >>= nRotation;
-              if (nRotation == 0)
-                  return;
-              // the root's text runs along the turned shape
-              double fTextTurn(-1.0);
-              aGeometry[u"TextPreRotateAngle"_ustr] >>= fTextTurn;
-              CPPUNIT_ASSERT_EQUAL(0.0, fTextTurn);
-              // the middle of the root as it is drawn, turned
-              awt::Rectangle aDrawn;
-              xProperties->getPropertyValue(u"BoundRect"_ustr) >>= aDrawn;
-              aRootMiddles.push_back(aDrawn.Y + aDrawn.Height / 2);
-          };
+        = [&](const uno::Reference<drawing::XShape>& xShape)
+    {
+        uno::Reference<container::XIndexAccess> xChildren(xShape, uno::UNO_QUERY);
+        if (xChildren.is())
+        {
+            for (sal_Int32 n = 0; n < xChildren->getCount(); ++n)
+                aCollect(uno::Reference<drawing::XShape>(xChildren->getByIndex(n), uno::UNO_QUERY));
+            return;
+        }
+        uno::Reference<beans::XPropertySet> xProperties(xShape, uno::UNO_QUERY);
+        comphelper::SequenceAsHashMap aGeometry(
+            xProperties->getPropertyValue(u"CustomShapeGeometry"_ustr));
+        const OUString aType(aGeometry[u"Type"_ustr].get<OUString>());
+        const awt::Point aAt(xShape->getPosition());
+        const awt::Size aSize(xShape->getSize());
+        if (aType == "ooxml-bentConnector3")
+        {
+            bool bMirroredY(false);
+            aGeometry[u"MirroredY"_ustr] >>= bMirroredY;
+            aConnectors.emplace_back(awt::Rectangle(aAt.X, aAt.Y, aSize.Width, aSize.Height),
+                                     bMirroredY);
+            return;
+        }
+        sal_Int32 nRotation(0);
+        xProperties->getPropertyValue(u"RotateAngle"_ustr) >>= nRotation;
+        if (nRotation == 0)
+            return;
+        // the root's text runs along the turned shape
+        double fTextTurn(-1.0);
+        aGeometry[u"TextPreRotateAngle"_ustr] >>= fTextTurn;
+        CPPUNIT_ASSERT_EQUAL(0.0, fTextTurn);
+        // the middle of the root as it is drawn, turned
+        awt::Rectangle aDrawn;
+        xProperties->getPropertyValue(u"BoundRect"_ustr) >>= aDrawn;
+        aRootMiddles.push_back(aDrawn.Y + aDrawn.Height / 2);
+    };
     aCollect(xDiagram);
     CPPUNIT_ASSERT_EQUAL(size_t(4), aRootMiddles.size());
     CPPUNIT_ASSERT_GREATER(size_t(4), aConnectors.size());
 
     // upwards a connector starts at the bottom of its box, downwards at the top
-    for (const auto & [ rBox, bMirroredY ] : aConnectors)
+    for (const auto& [rBox, bMirroredY] : aConnectors)
     {
         const sal_Int32 nStart(bMirroredY ? rBox.Y + rBox.Height : rBox.Y);
-        CPPUNIT_ASSERT(
-            std::any_of(aRootMiddles.begin(), aRootMiddles.end(),
-                        [nStart](sal_Int32 nMiddle) { return std::abs(nStart - nMiddle) <= 5; }));
+        CPPUNIT_ASSERT(std::any_of(aRootMiddles.begin(), aRootMiddles.end(),
+                                   [nStart](sal_Int32 nMiddle)
+                                   { return std::abs(nStart - nMiddle) <= 5; }));
     }
 }
 
@@ -2385,7 +2386,8 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testNodeKeepsItsParagraphsInASharedSh
     createSdImpressDoc("pptx/smartart-shared-shape-paragraphs.pptx");
 
     // one shape shows the children of a node, and the first child has two paragraphs
-    const auto aChildTexts = [this]() {
+    const auto aChildTexts = [this]()
+    {
         uno::Reference<drawing::XShape> xDiagram(getShapeFromPage(0, 0), uno::UNO_QUERY);
         SdrObject* pDiagram(SdrObject::getSdrObjectFromXShape(xDiagram));
         CPPUNIT_ASSERT(nullptr != pDiagram);
@@ -2515,7 +2517,8 @@ CPPUNIT_TEST_FIXTURE(SdImportTestSmartArt, testTypingIntoASharedShapeChangesItsN
                           "and seventeen"_ustr);
 
     // the shape shows Eleven in paragraphs 0 and 1, Twelve in 2 and Thirteen in 3
-    const auto aEdit = [&](const ESelection& rSelection, std::u16string_view rText) {
+    const auto aEdit = [&](const ESelection& rSelection, std::u16string_view rText)
+    {
         SdrObject* pShared(findShapeByTextStart(*pDiagram, u"Eleven"));
         CPPUNIT_ASSERT(nullptr != pShared);
         Scheduler::ProcessEventsToIdle();

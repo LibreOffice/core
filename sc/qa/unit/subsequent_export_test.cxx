@@ -1315,26 +1315,32 @@ CPPUNIT_TEST_FIXTURE(ScExportTest, testRichTextExportODS)
     {
         static bool isBold(const editeng::Section& rAttr)
         {
-            return std::any_of(
-                rAttr.maAttributes.begin(), rAttr.maAttributes.end(), [](const SfxPoolItem* p) {
-                    return p->Which() == EE_CHAR_WEIGHT
-                           && static_cast<const SvxWeightItem*>(p)->GetWeight() == WEIGHT_BOLD;
-                });
+            return std::any_of(rAttr.maAttributes.begin(), rAttr.maAttributes.end(),
+                               [](const SfxPoolItem* p)
+                               {
+                                   return p->Which() == EE_CHAR_WEIGHT
+                                          && static_cast<const SvxWeightItem*>(p)->GetWeight()
+                                                 == WEIGHT_BOLD;
+                               });
         }
 
         static bool isItalic(const editeng::Section& rAttr)
         {
-            return std::any_of(
-                rAttr.maAttributes.begin(), rAttr.maAttributes.end(), [](const SfxPoolItem* p) {
-                    return p->Which() == EE_CHAR_ITALIC
-                           && static_cast<const SvxPostureItem*>(p)->GetPosture() == ITALIC_NORMAL;
-                });
+            return std::any_of(rAttr.maAttributes.begin(), rAttr.maAttributes.end(),
+                               [](const SfxPoolItem* p)
+                               {
+                                   return p->Which() == EE_CHAR_ITALIC
+                                          && static_cast<const SvxPostureItem*>(p)->GetPosture()
+                                                 == ITALIC_NORMAL;
+                               });
         }
 
         static bool isStrikeOut(const editeng::Section& rAttr)
         {
             return std::any_of(
-                rAttr.maAttributes.begin(), rAttr.maAttributes.end(), [](const SfxPoolItem* p) {
+                rAttr.maAttributes.begin(), rAttr.maAttributes.end(),
+                [](const SfxPoolItem* p)
+                {
                     return p->Which() == EE_CHAR_STRIKEOUT
                            && static_cast<const SvxCrossedOutItem*>(p)->GetStrikeout()
                                   == STRIKEOUT_SINGLE;
@@ -1344,7 +1350,8 @@ CPPUNIT_TEST_FIXTURE(ScExportTest, testRichTextExportODS)
         static bool isOverline(const editeng::Section& rAttr, FontLineStyle eStyle)
         {
             return std::any_of(rAttr.maAttributes.begin(), rAttr.maAttributes.end(),
-                               [&eStyle](const SfxPoolItem* p) {
+                               [&eStyle](const SfxPoolItem* p)
+                               {
                                    return p->Which() == EE_CHAR_OVERLINE
                                           && static_cast<const SvxOverlineItem*>(p)->GetLineStyle()
                                                  == eStyle;
@@ -1354,7 +1361,8 @@ CPPUNIT_TEST_FIXTURE(ScExportTest, testRichTextExportODS)
         static bool isUnderline(const editeng::Section& rAttr, FontLineStyle eStyle)
         {
             return std::any_of(rAttr.maAttributes.begin(), rAttr.maAttributes.end(),
-                               [&eStyle](const SfxPoolItem* p) {
+                               [&eStyle](const SfxPoolItem* p)
+                               {
                                    return p->Which() == EE_CHAR_UNDERLINE
                                           && static_cast<const SvxUnderlineItem*>(p)->GetLineStyle()
                                                  == eStyle;
@@ -1364,7 +1372,8 @@ CPPUNIT_TEST_FIXTURE(ScExportTest, testRichTextExportODS)
         static bool isFont(const editeng::Section& rAttr, const OUString& rFontName)
         {
             return std::any_of(rAttr.maAttributes.begin(), rAttr.maAttributes.end(),
-                               [&rFontName](const SfxPoolItem* p) {
+                               [&rFontName](const SfxPoolItem* p)
+                               {
                                    return p->Which() == EE_CHAR_FONTINFO
                                           && static_cast<const SvxFontItem*>(p)->GetFamilyName()
                                                  == rFontName;
@@ -1374,7 +1383,8 @@ CPPUNIT_TEST_FIXTURE(ScExportTest, testRichTextExportODS)
         static bool isEscapement(const editeng::Section& rAttr, short nEsc, sal_uInt8 nRelSize)
         {
             return std::any_of(rAttr.maAttributes.begin(), rAttr.maAttributes.end(),
-                               [&nEsc, &nRelSize](const SfxPoolItem* p) {
+                               [&nEsc, &nRelSize](const SfxPoolItem* p)
+                               {
                                    if (p->Which() != EE_CHAR_ESCAPEMENT)
                                        return false;
                                    const SvxEscapementItem* pItem
@@ -1387,7 +1397,8 @@ CPPUNIT_TEST_FIXTURE(ScExportTest, testRichTextExportODS)
         static bool isColor(const editeng::Section& rAttr, Color nColor)
         {
             return std::any_of(rAttr.maAttributes.begin(), rAttr.maAttributes.end(),
-                               [&nColor](const SfxPoolItem* p) {
+                               [&nColor](const SfxPoolItem* p)
+                               {
                                    return p->Which() == EE_CHAR_COLOR
                                           && static_cast<const SvxColorItem*>(p)->GetValue()
                                                  == nColor;
@@ -2238,7 +2249,7 @@ void ScExportTest::testExcelCellBorders(TestFilter eFormatType)
     {
         ScDocument* pDoc = getScDoc();
 
-        for (auto const[nRow, eStyle, nWidth] : aChecks)
+        for (auto const [nRow, eStyle, nWidth] : aChecks)
         {
             const editeng::SvxBorderLine* pLine = nullptr;
             pDoc->GetBorderLines(2, nRow, 0, nullptr, &pLine, nullptr, nullptr);
@@ -2251,7 +2262,7 @@ void ScExportTest::testExcelCellBorders(TestFilter eFormatType)
 
     saveAndReload(eFormatType);
     ScDocument* pDoc = getScDoc();
-    for (auto const[nRow, eStyle, nWidth] : aChecks)
+    for (auto const [nRow, eStyle, nWidth] : aChecks)
     {
         const editeng::SvxBorderLine* pLine = nullptr;
         pDoc->GetBorderLines(2, nRow, 0, nullptr, &pLine, nullptr, nullptr);

@@ -41,29 +41,35 @@ void QtInstanceScale::set_range(int nMin, int nMax)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        m_pSlider->setMinimum(nMin);
-        m_pSlider->setMaximum(nMax);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            m_pSlider->setMinimum(nMin);
+            m_pSlider->setMaximum(nMax);
+        });
 }
 
 void QtInstanceScale::set_increments(int nStep, int nPage)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        m_pSlider->setSingleStep(nStep);
-        m_pSlider->setPageStep(nPage);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            m_pSlider->setSingleStep(nStep);
+            m_pSlider->setPageStep(nPage);
+        });
 }
 void QtInstanceScale::get_increments(int& rStep, int& rPage) const
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        rStep = m_pSlider->singleStep();
-        rPage = m_pSlider->pageStep();
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            rStep = m_pSlider->singleStep();
+            rPage = m_pSlider->pageStep();
+        });
 }
 
 void QtInstanceScale::handleValueChanged()

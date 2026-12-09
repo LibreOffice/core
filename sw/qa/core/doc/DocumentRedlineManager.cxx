@@ -131,8 +131,8 @@ CPPUNIT_TEST_FIXTURE(Test, testInsThenFormatSelf)
     createSwDoc("ins-then-format-self.docx");
     SwModule* pModule = SwModule::get();
     pModule->SetRedlineAuthor("Alice");
-    comphelper::ScopeGuard g(
-        [pModule] { pModule->SetRedlineAuthor(SwResId(STR_REDLINE_UNKNOWN_AUTHOR)); });
+    comphelper::ScopeGuard g([pModule]
+                             { pModule->SetRedlineAuthor(SwResId(STR_REDLINE_UNKNOWN_AUTHOR)); });
     SwDocShell* pDocShell = getSwDocShell();
     SwWrtShell* pWrtShell = pDocShell->GetWrtShell();
     pWrtShell->SttEndDoc(/*bStt=*/false);
@@ -582,8 +582,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFormatThenFormatOther)
     // When a different author selects the same range and applies italic:
     SwModule* pModule = SwModule::get();
     pModule->SetRedlineAuthor("Bob");
-    comphelper::ScopeGuard g(
-        [pModule] { pModule->SetRedlineAuthor(SwResId(STR_REDLINE_UNKNOWN_AUTHOR)); });
+    comphelper::ScopeGuard g([pModule]
+                             { pModule->SetRedlineAuthor(SwResId(STR_REDLINE_UNKNOWN_AUTHOR)); });
     pWrtShell->SttEndDoc(/*bStt=*/true);
     // Skip "AAA ".
     pWrtShell->Right(SwCursorSkipMode::Chars, /*bSelect=*/false, 4, /*bBasicCall=*/false);
@@ -637,8 +637,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFormatThenFormatAfterOtherFormat)
     // When a different author selects the second range and applies italic:
     SwModule* pModule = SwModule::get();
     pModule->SetRedlineAuthor(u"Bob"_ustr);
-    comphelper::ScopeGuard g(
-        [pModule] { pModule->SetRedlineAuthor(SwResId(STR_REDLINE_UNKNOWN_AUTHOR)); });
+    comphelper::ScopeGuard g([pModule]
+                             { pModule->SetRedlineAuthor(SwResId(STR_REDLINE_UNKNOWN_AUTHOR)); });
     pWrtShell->SttEndDoc(/*bStt=*/true);
     // Skip "AAA ".
     pWrtShell->Right(SwCursorSkipMode::Chars, /*bSelect=*/false, 4, /*bBasicCall=*/false);

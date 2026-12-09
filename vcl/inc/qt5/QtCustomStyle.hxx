@@ -22,7 +22,7 @@ class QtCustomStyle : public QProxyStyle
     inline static bool m_bIsCustomStyleSet = false;
 
 public:
-    QtCustomStyle(){};
+    QtCustomStyle() {};
 
     void drawPrimitive(PrimitiveElement element, const QStyleOption* option, QPainter* painter,
                        const QWidget* widget = nullptr) const override;

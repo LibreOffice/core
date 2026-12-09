@@ -158,7 +158,8 @@ CPPUNIT_TEST_FIXTURE(RptBasicTest, nestedGroupBoundary)
     OUString sCppText
         = renderReportText(aReportNames[0], xComponentLoader, xActiveConnection, true);
 
-    auto countOccurrences = [](const OUString& rText, std::u16string_view rNeedle) {
+    auto countOccurrences = [](const OUString& rText, std::u16string_view rNeedle)
+    {
         sal_Int32 nCount = 0;
         sal_Int32 nPos = 0;
         while ((nPos = rText.indexOf(rNeedle, nPos)) != -1)

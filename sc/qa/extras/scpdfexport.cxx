@@ -660,8 +660,7 @@ CPPUNIT_TEST_FIXTURE(ScPDFExportTest, testTdf123870)
         Default,
         Artifact,
         Tagged
-    } state
-        = Default;
+    } state = Default;
 
     auto nLine(0);
     auto nTagged(0);

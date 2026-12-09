@@ -228,7 +228,7 @@ CPPUNIT_TEST_FIXTURE(SdLayoutTest, testColumnsLayout)
 
     for (size_t i = 0; i < SAL_N_ELEMENTS(strings); ++i)
     {
-        const auto & [ sentence, index, length, x, y ] = strings[i];
+        const auto& [sentence, index, length, x, y] = strings[i];
         OString sXPath = "/metafile/push[1]/push[1]/textarray[" + OString::number(i + 1) + "]";
         assertXPathContent(pXmlDoc, sXPath + "/text", sText[sentence]);
         assertXPath(pXmlDoc, sXPath, "index", OUString::number(index));
@@ -273,7 +273,7 @@ CPPUNIT_TEST_FIXTURE(SdLayoutTest, tdf143258_testTbRlLayout)
     assertXPath(pXmlDoc, "/metafile/push[1]/push[1]/textarray", SAL_N_ELEMENTS(strings));
     for (size_t i = 0; i < SAL_N_ELEMENTS(strings); ++i)
     {
-        const auto & [ sentence, index, length, x, y ] = strings[i];
+        const auto& [sentence, index, length, x, y] = strings[i];
         OString sXPath = "/metafile/push[1]/push[1]/font[" + OString::number(i + 1) + "]";
         assertXPath(pXmlDoc, sXPath, "orientation", u"-900");
         assertXPath(pXmlDoc, sXPath, "vertical", u"true");
@@ -540,7 +540,7 @@ CPPUNIT_TEST_FIXTURE(SdLayoutTest, testTdf152906_AdjustToContour)
     assertXPath(pXmlDoc, "/metafile/push[1]/push[1]/textarray", std::size(strings));
     for (size_t i = 0; i < std::size(strings); ++i)
     {
-        const auto & [ index, length, x, y ] = strings[i];
+        const auto& [index, length, x, y] = strings[i];
         OString sXPath = "/metafile/push[1]/push[1]/textarray[" + OString::number(i + 1) + "]";
         assertXPathContent(pXmlDoc, sXPath + "/text", sText);
         assertXPath(pXmlDoc, sXPath, "index", OUString::number(index));

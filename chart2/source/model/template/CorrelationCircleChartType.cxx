@@ -25,7 +25,8 @@ namespace
 {
 ::cppu::OPropertyArrayHelper& StaticCorrelationCircleChartTypeInfoHelper()
 {
-    static ::cppu::OPropertyArrayHelper aPropHelper = []() {
+    static ::cppu::OPropertyArrayHelper aPropHelper = []()
+    {
         std::vector<css::beans::Property> aProperties;
         std::sort(aProperties.begin(), aProperties.end(), ::chart::PropertyNameLess());
         return comphelper::containerToSequence(aProperties);

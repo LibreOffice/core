@@ -533,7 +533,8 @@ void SmXMLExport::GetConfigurationSettings(Sequence<PropertyValue>& rProps)
     const bool bUsedSymbolsOnly = pConfig && pConfig->IsSaveOnlyUsedSymbols();
 
     std::transform(aProps.begin(), aProps.end(), rProps.getArray(),
-                   [bUsedSymbolsOnly, &xProps](const Property& prop) {
+                   [bUsedSymbolsOnly, &xProps](const Property& prop)
+                   {
                        PropertyValue aRet;
                        if (prop.Name != "Formula" && prop.Name != "BasicLibraries"
                            && prop.Name != "DialogLibraries" && prop.Name != "RuntimeUID")

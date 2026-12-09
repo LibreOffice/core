@@ -371,7 +371,7 @@ RTFError RTFDocumentImpl::dispatchDestination(RTFKeyword nKeyword)
                     if (rProperty.first == "shapeType"
                         && rProperty.second
                                == std::u16string_view(
-                                      OUString::number(ESCHER_ShpInst_PictureFrame)))
+                                   OUString::number(ESCHER_ShpInst_PictureFrame)))
                     {
                         bPictureFrame = true;
                         break;

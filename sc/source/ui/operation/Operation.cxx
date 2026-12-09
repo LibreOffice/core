@@ -180,7 +180,7 @@ ScMarkData Operation::convertMark(ScMarkData const& rMarkData)
                     }
                 }
             }
-            for (auto & [ nColumn, nRow ] : aMarkedCells)
+            for (auto& [nColumn, nRow] : aMarkedCells)
             {
                 // reverse the row and mark the cell again
                 SCROW nReversedRow = pSheetView->reverseSortingToDefaultView(nRow, nColumn);
@@ -498,7 +498,7 @@ void Operation::syncMarkPatternToSheetViews(const ScMarkData& rDefaultViewMark,
                     }
                 }
             }
-            for (auto & [ nColumn, nRow ] : aMarkedCells)
+            for (auto& [nColumn, nRow] : aMarkedCells)
             {
                 SCROW nMappedRow = rSheetView.reverseDefaultViewToSheetView(nRow, nColumn);
                 ScRange aCellRange(nColumn, nMappedRow, nSheetViewTab, nColumn, nMappedRow,

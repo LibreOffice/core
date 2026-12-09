@@ -39,5 +39,5 @@ struct FltCallDialogParameter
 
     FltCallDialogParameter(weld::Window* pW, FieldUnit eFiUni)
         : pWindow(pW)
-        , eFieldUnit(eFiUni){};
+        , eFieldUnit(eFiUni) {};
 };

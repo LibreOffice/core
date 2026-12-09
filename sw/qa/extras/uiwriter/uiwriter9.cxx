@@ -1816,9 +1816,10 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest9, testTdf71583)
     // insert page count in section fields and check the calculated
     // values
 
-    auto insertParagraphAndBreak = [](sal_Int32& nParagraph, SwWrtShell& rWrtSh,
-                                      uno::Reference<lang::XComponent> xComponent,
-                                      const sal_uInt16 nPages) {
+    auto insertParagraphAndBreak
+        = [](sal_Int32& nParagraph, SwWrtShell& rWrtSh, uno::Reference<lang::XComponent> xComponent,
+             const sal_uInt16 nPages)
+    {
         for (sal_uInt16 nPage = 0; nPage < nPages; ++nPage)
         {
             rWrtSh.Insert(u"Paragraph "_ustr);
@@ -1849,9 +1850,11 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest9, testTdf71583)
         }
     };
 
-    auto checkDocument = [this]() {
-        auto checkFieldContent = [this](uno::Reference<text::XText>& xBodyText, sal_uInt16 nPara,
-                                        rtl::OUString sSymbol) {
+    auto checkDocument = [this]()
+    {
+        auto checkFieldContent =
+            [this](uno::Reference<text::XText>& xBodyText, sal_uInt16 nPara, rtl::OUString sSymbol)
+        {
             uno::Reference<text::XTextRange> xPara(getParagraphOfText(nPara, xBodyText));
             const uno::Reference<text::XTextRange> xRun = getRun(xPara, 2);
             uno::Reference<text::XTextField> xTextField
@@ -1990,9 +1993,8 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest9, testAutocorrectSingleQuoteUndo)
     SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
     SwXTextDocument* pTextDoc = getSwTextDoc();
 
-    auto getText = [&]() -> OUString {
-        return pWrtShell->getShellCursor(false)->GetPoint()->GetNode().GetTextNode()->GetText();
-    };
+    auto getText = [&]() -> OUString
+    { return pWrtShell->getShellCursor(false)->GetPoint()->GetNode().GetTextNode()->GetText(); };
 
     pTextDoc->postKeyEvent(LOK_KEYEVENT_KEYINPUT, 'c', 0);
     pTextDoc->postKeyEvent(LOK_KEYEVENT_KEYINPUT, 'e', 0);
@@ -2054,9 +2056,8 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest9, testHiddenRedlineDeleteWordUndo)
     pWrtShell->Right(SwCursorSkipMode::Chars, /*bSelect=*/false, 4, /*bBasicCall=*/false);
     pWrtShell->Right(SwCursorSkipMode::Chars, /*bSelect=*/true, 10, /*bBasicCall=*/false);
 
-    auto bWordShown = [this]() {
-        return countXPathNodes(parseLayoutDump(), "//*[contains(@portion,'Gegenstand')]") > 0;
-    };
+    auto bWordShown = [this]()
+    { return countXPathNodes(parseLayoutDump(), "//*[contains(@portion,'Gegenstand')]") > 0; };
     CPPUNIT_ASSERT(bWordShown());
 
     dispatchCommand(mxComponent, u".uno:Delete"_ustr, {});

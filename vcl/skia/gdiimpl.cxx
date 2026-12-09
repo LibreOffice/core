@@ -1271,7 +1271,8 @@ void SkiaSalGraphicsImpl::copyBits(const SalTwoRect& rPosAry, SalGraphics* pSrcG
         src = this;
         assert(mXorMode == XorMode::None);
     }
-    auto srcDebug = [&]() -> std::string {
+    auto srcDebug = [&]() -> std::string
+    {
         if (src == this)
             return "(self)";
         else
@@ -1775,9 +1776,8 @@ void SkiaSalGraphicsImpl::drawShader(const SalTwoRect& rPosAry, const sk_sp<SkSh
                           * SkMatrix::Translate(-rPosAry.mnSrcX, -rPosAry.mnSrcY);
 #ifndef NDEBUG
         // Handle floating point imprecisions, round p1 to 2 decimal places.
-        auto compareRounded = [](const SkPoint& p1, const SkPoint& p2) {
-            return rtl::math::round(p1.x(), 2) == p2.x() && rtl::math::round(p1.y(), 2) == p2.y();
-        };
+        auto compareRounded = [](const SkPoint& p1, const SkPoint& p2)
+        { return rtl::math::round(p1.x(), 2) == p2.x() && rtl::math::round(p1.y(), 2) == p2.y(); };
 #endif
         assert(compareRounded(matrix.mapPoint(SkPoint::Make(rPosAry.mnSrcX, rPosAry.mnSrcY)),
                               SkPoint::Make(rPosAry.mnDestX, rPosAry.mnDestY)));
@@ -2118,7 +2118,8 @@ void SkiaSalGraphicsImpl::drawGenericLayout(const GenericSalLayout& layout, Colo
         return;
 
     preDraw();
-    auto getBoundRect = [&layout]() {
+    auto getBoundRect = [&layout]()
+    {
         basegfx::B2DRectangle rect;
         layout.GetBoundRect(rect);
         return rect;

@@ -30,9 +30,8 @@ int funcCloseCallback(void* pContext)
 }
 
 template <typename T>
-requires(sizeof(T) == sizeof(char)) void attributeBase64_impl(xmlTextWriterPtr writer,
-                                                              const char* name, const T* value,
-                                                              int size)
+    requires(sizeof(T) == sizeof(char))
+void attributeBase64_impl(xmlTextWriterPtr writer, const char* name, const T* value, int size)
 {
     (void)xmlTextWriterStartAttribute(writer, BAD_CAST(name));
     (void)xmlTextWriterWriteBase64(writer, reinterpret_cast<const char*>(value), 0, size);

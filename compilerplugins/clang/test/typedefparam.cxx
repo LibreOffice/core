@@ -39,7 +39,7 @@ typedef struct Foo
 
 void bar(struct Foo*);
 
-void bar(FooT*){
+void bar(FooT*) {
     // no warning expected
 };
 };
@@ -52,7 +52,7 @@ typedef struct Foo
 
 void bar(Foo*);
 
-void bar(FooT*){
+void bar(FooT*) {
     // no warning expected
 };
 };

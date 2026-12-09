@@ -23,7 +23,8 @@
 
 class RTFSurround
 {
-    union {
+    union
+    {
         struct
         {
             sal_uInt8 nGoldCut : 1; // should ideally be bool

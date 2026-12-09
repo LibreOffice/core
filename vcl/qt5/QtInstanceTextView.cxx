@@ -51,11 +51,13 @@ void QtInstanceTextView::do_set_position(int nCursorPos)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QTextCursor aCursor = m_pTextEdit->textCursor();
-        aCursor.setPosition(nCursorPos);
-        m_pTextEdit->setTextCursor(aCursor);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QTextCursor aCursor = m_pTextEdit->textCursor();
+            aCursor.setPosition(nCursorPos);
+            m_pTextEdit->setTextCursor(aCursor);
+        });
 }
 
 int QtInstanceTextView::get_position() const
@@ -72,15 +74,17 @@ void QtInstanceTextView::do_select_region(int nStartPos, int nEndPos)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (nEndPos == -1)
-            nEndPos = m_pTextEdit->toPlainText().length();
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (nEndPos == -1)
+                nEndPos = m_pTextEdit->toPlainText().length();
 
-        QTextCursor aCursor = m_pTextEdit->textCursor();
-        aCursor.setPosition(nStartPos);
-        aCursor.setPosition(nEndPos, QTextCursor::KeepAnchor);
-        m_pTextEdit->setTextCursor(aCursor);
-    });
+            QTextCursor aCursor = m_pTextEdit->textCursor();
+            aCursor.setPosition(nStartPos);
+            aCursor.setPosition(nEndPos, QTextCursor::KeepAnchor);
+            m_pTextEdit->setTextCursor(aCursor);
+        });
 }
 
 bool QtInstanceTextView::get_selection_bounds(int& rStartPos, int& rEndPos)
@@ -88,12 +92,14 @@ bool QtInstanceTextView::get_selection_bounds(int& rStartPos, int& rEndPos)
     SolarMutexGuard g;
 
     bool bHasSelection = false;
-    GetQtInstance().RunInMainThread([&] {
-        QTextCursor aCursor = m_pTextEdit->textCursor();
-        bHasSelection = aCursor.hasSelection();
-        rStartPos = aCursor.selectionStart();
-        rEndPos = aCursor.selectionEnd();
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QTextCursor aCursor = m_pTextEdit->textCursor();
+            bHasSelection = aCursor.hasSelection();
+            rStartPos = aCursor.selectionStart();
+            rEndPos = aCursor.selectionEnd();
+        });
 
     return bHasSelection;
 }
@@ -123,10 +129,12 @@ void QtInstanceTextView::set_monospace(bool bMonospace)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        m_pTextEdit->setFont(bMonospace ? QFontDatabase::systemFont(QFontDatabase::FixedFont)
-                                        : QApplication::font());
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            m_pTextEdit->setFont(bMonospace ? QFontDatabase::systemFont(QFontDatabase::FixedFont)
+                                            : QApplication::font());
+        });
 }
 
 void QtInstanceTextView::set_max_length(int) { assert(false && "Not implemented yet"); }
@@ -150,10 +158,12 @@ int QtInstanceTextView::vadjustment_get_value() const
     SolarMutexGuard g;
 
     int nValue = -1;
-    GetQtInstance().RunInMainThread([&] {
-        if (QScrollBar* pVerticalScrollBar = m_pTextEdit->verticalScrollBar())
-            nValue = pVerticalScrollBar->value() - vadjustment_get_page_size();
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QScrollBar* pVerticalScrollBar = m_pTextEdit->verticalScrollBar())
+                nValue = pVerticalScrollBar->value() - vadjustment_get_page_size();
+        });
 
     return nValue;
 }
@@ -163,10 +173,12 @@ int QtInstanceTextView::vadjustment_get_upper() const
     SolarMutexGuard g;
 
     int nUpper = -1;
-    GetQtInstance().RunInMainThread([&] {
-        if (QScrollBar* pVerticalScrollBar = m_pTextEdit->verticalScrollBar())
-            nUpper = pVerticalScrollBar->maximum();
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QScrollBar* pVerticalScrollBar = m_pTextEdit->verticalScrollBar())
+                nUpper = pVerticalScrollBar->maximum();
+        });
 
     return nUpper;
 }
@@ -176,10 +188,12 @@ int QtInstanceTextView::vadjustment_get_page_size() const
     SolarMutexGuard g;
 
     int nPageSize = 0;
-    GetQtInstance().RunInMainThread([&] {
-        if (QScrollBar* pVerticalScrollBar = m_pTextEdit->verticalScrollBar())
-            nPageSize = pVerticalScrollBar->pageStep();
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QScrollBar* pVerticalScrollBar = m_pTextEdit->verticalScrollBar())
+                nPageSize = pVerticalScrollBar->pageStep();
+        });
 
     return nPageSize;
 }
@@ -188,10 +202,12 @@ void QtInstanceTextView::vadjustment_set_value(int nValue)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (QScrollBar* pVerticalScrollBar = m_pTextEdit->verticalScrollBar())
-            pVerticalScrollBar->setValue(nValue + vadjustment_get_page_size());
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QScrollBar* pVerticalScrollBar = m_pTextEdit->verticalScrollBar())
+                pVerticalScrollBar->setValue(nValue + vadjustment_get_page_size());
+        });
 }
 
 void QtInstanceTextView::handleCursorPositionChanged()

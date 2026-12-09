@@ -429,7 +429,8 @@ DECLARE_ODFEXPORT_TEST(testShapesHyperlink, "shapes-hyperlink.odt")
 
 CPPUNIT_TEST_FIXTURE(Test, testListFormatOdt)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         CPPUNIT_ASSERT_EQUAL(1, getPages());
         // Ensure in resulting ODT we also have not just prefix/suffix, but custom delimiters
         CPPUNIT_ASSERT_EQUAL(u">1<"_ustr,
@@ -770,11 +771,9 @@ DECLARE_ODFEXPORT_TEST(testTdf78510, "WordTest_edit.odt")
         MetafileXmlDump aDumper;
         xmlDocUniquePtr pXmlDoc = dumpAndParse(aDumper, *pMetaFile);
 
-        auto x_value = [ this, &pXmlDoc,
-                         dx = getXPath(pXmlDoc, "//mapmode", "x").toInt32() ](const char* xPath)
-        {
-            return static_cast<int>(getXPath(pXmlDoc, xPath, "x").toInt32() + dx);
-        };
+        auto x_value =
+            [this, &pXmlDoc, dx = getXPath(pXmlDoc, "//mapmode", "x").toInt32()](const char* xPath)
+        { return static_cast<int>(getXPath(pXmlDoc, xPath, "x").toInt32() + dx); };
 
         // 1: inherited from paragraph style and overridden by list
         // bullet char is extra
@@ -1180,7 +1179,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTableInFrameAnchoredToPage)
     saveAndReload(TestFilter::ODT);
 
     xmlDocUniquePtr pXmlDoc = parseExport(u"content.xml"_ustr);
-    auto AutoStyleUsedIn = [this, &pXmlDoc](const OString& path, const char* attr) -> OString {
+    auto AutoStyleUsedIn = [this, &pXmlDoc](const OString& path, const char* attr) -> OString
+    {
         const OUString styleName = getXPath(pXmlDoc, path, attr);
         return "//office:automatic-styles/style:style[@style:name='" + styleName.toUtf8() + "']";
     };
@@ -1772,7 +1772,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf72640LabelAlignCompatNewVersion)
     // Tests behavior of the LIST_LABEL_ALIGNMENT_IGNORES_DIRECTION compat flag
     // in documents created with newer versions of LO.
 
-    auto fnCheck = [&] {
+    auto fnCheck = [&]
+    {
         SwDoc* pDoc = getSwDoc();
         IDocumentSettingAccess& rIDSA = pDoc->getIDocumentSettingAccess();
         return rIDSA.get(DocumentSettingId::LIST_LABEL_ALIGNMENT_IGNORES_DIRECTION);
@@ -1789,7 +1790,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf72640LabelAlignCompatOldVersion)
     // Tests behavior of the LIST_LABEL_ALIGNMENT_IGNORES_DIRECTION compat flag
     // in documents created with older versions of LO.
 
-    auto fnCheck = [&] {
+    auto fnCheck = [&]
+    {
         SwDoc* pDoc = getSwDoc();
         IDocumentSettingAccess& rIDSA = pDoc->getIDocumentSettingAccess();
         return rIDSA.get(DocumentSettingId::LIST_LABEL_ALIGNMENT_IGNORES_DIRECTION);
@@ -1806,7 +1808,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf72640LabelAlignCompatThirdpartyVersion)
     // Tests behavior of the LIST_LABEL_ALIGNMENT_IGNORES_DIRECTION compat flag
     // in documents created with generic generators.
 
-    auto fnCheck = [&] {
+    auto fnCheck = [&]
+    {
         SwDoc* pDoc = getSwDoc();
         IDocumentSettingAccess& rIDSA = pDoc->getIDocumentSettingAccess();
         return rIDSA.get(DocumentSettingId::LIST_LABEL_ALIGNMENT_IGNORES_DIRECTION);

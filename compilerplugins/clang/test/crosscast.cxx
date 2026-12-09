@@ -33,7 +33,10 @@ struct Other
     virtual ~Other();
 };
 
-struct[[clang::annotate("loplugin:crosscast")]] Ok { virtual ~Ok(); };
+struct [[clang::annotate("loplugin:crosscast")]] Ok
+{
+    virtual ~Ok();
+};
 
 Base* up(Derived* p) { return dynamic_cast<Base*>(p); }
 

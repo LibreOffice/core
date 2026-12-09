@@ -207,18 +207,20 @@ IMPL_LINK_NOARG(HyperlinkDocTabPage, ClickTargetHdl_Impl, weld::Button&, void)
     else
         mxMarkWnd->SetError(LERR_DOCNOTOPEN);
 
-    weld::DialogController::runAsync(mxMarkWnd, [this](sal_Int32 nResult) {
-        if (nResult == RET_OK && mxMarkWnd)
-        {
-            OUString aSelectedMark = mxMarkWnd->GetSelectedMark();
-            if (!aSelectedMark.isEmpty())
-            {
-                m_xEdTarget->set_text(aSelectedMark);
-                ModifiedTargetHdl_Impl(*m_xEdTarget);
-            }
-        }
-        mxMarkWnd.reset();
-    });
+    weld::DialogController::runAsync(mxMarkWnd,
+                                     [this](sal_Int32 nResult)
+                                     {
+                                         if (nResult == RET_OK && mxMarkWnd)
+                                         {
+                                             OUString aSelectedMark = mxMarkWnd->GetSelectedMark();
+                                             if (!aSelectedMark.isEmpty())
+                                             {
+                                                 m_xEdTarget->set_text(aSelectedMark);
+                                                 ModifiedTargetHdl_Impl(*m_xEdTarget);
+                                             }
+                                         }
+                                         mxMarkWnd.reset();
+                                     });
 }
 
 IMPL_LINK_NOARG(HyperlinkDocTabPage, ModifiedPathHdl_Impl, weld::ComboBox&, void)

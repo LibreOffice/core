@@ -1724,7 +1724,8 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter6, testHiddenParagraphFollowFrame)
     createSwDoc("hidden-para-follow-frame.fodt");
 
     comphelper::ScopeGuard g(
-        [ this, old = queryDispatchStatus(mxComponent, m_xContext, ".uno:ShowHiddenParagraphs") ] {
+        [this, old = queryDispatchStatus(mxComponent, m_xContext, ".uno:ShowHiddenParagraphs")]
+        {
             auto args(comphelper::InitPropertySequence({ { "ShowHiddenParagraphs", old } }));
             dispatchCommand(mxComponent, ".uno:ShowHiddenParagraphs", args);
         });
@@ -1771,7 +1772,8 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter6, testHiddenParagraphFlys)
     createSwDoc("hidden-para-as-char-fly.fodt");
 
     comphelper::ScopeGuard g(
-        [ this, old = queryDispatchStatus(mxComponent, m_xContext, ".uno:ShowHiddenParagraphs") ] {
+        [this, old = queryDispatchStatus(mxComponent, m_xContext, ".uno:ShowHiddenParagraphs")]
+        {
             auto args(comphelper::InitPropertySequence({ { "ShowHiddenParagraphs", old } }));
             dispatchCommand(mxComponent, ".uno:ShowHiddenParagraphs", args);
         });
@@ -2009,14 +2011,14 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter6, testTdf170381_split_float_table_in_normal_
 
     // Test floating tables' content (the line split must be correct).
 
-    auto assertCellLines
-        = [&](int page, int row, std::initializer_list<std::u16string_view> lines) {
-              OString base = (page == 1 ? aP1FlyTab : aP2FlyTab) + "/row[" + OString::number(row)
-                             + "]/cell/txt/SwParaPortion/SwLineLayout[";
-              int i = 1;
-              for (const auto& line : lines)
-                  assertXPath(pXmlDoc, base + OString::number(i++) + "]", "portion", line);
-          };
+    auto assertCellLines = [&](int page, int row, std::initializer_list<std::u16string_view> lines)
+    {
+        OString base = (page == 1 ? aP1FlyTab : aP2FlyTab) + "/row[" + OString::number(row)
+                       + "]/cell/txt/SwParaPortion/SwLineLayout[";
+        int i = 1;
+        for (const auto& line : lines)
+            assertXPath(pXmlDoc, base + OString::number(i++) + "]", "portion", line);
+    };
 
     // Page 1's floating table:
     // NB: the *intended correct layout* is, when the first page's floating table has 5 rows!
@@ -2131,14 +2133,14 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter6, testTdf170381_split_float_table_in_float_t
 
     // Check the layout of the inner tables (splitting of lines and rows).
 
-    auto assertCellLines
-        = [&](int page, int row, std::initializer_list<std::u16string_view> lines) {
-              OString base = (page == 1 ? aP1InnerFlyTab : aP2InnerFlyTab) + "/row["
-                             + OString::number(row) + "]/cell[1]/txt/SwParaPortion/SwLineLayout[";
-              int i = 1;
-              for (const auto& line : lines)
-                  assertXPath(pXmlDoc, base + OString::number(i++) + "]", "portion", line);
-          };
+    auto assertCellLines = [&](int page, int row, std::initializer_list<std::u16string_view> lines)
+    {
+        OString base = (page == 1 ? aP1InnerFlyTab : aP2InnerFlyTab) + "/row["
+                       + OString::number(row) + "]/cell[1]/txt/SwParaPortion/SwLineLayout[";
+        int i = 1;
+        for (const auto& line : lines)
+            assertXPath(pXmlDoc, base + OString::number(i++) + "]", "portion", line);
+    };
 
     // Page 1's inner table:
     // NB: the *intended correct layout* is, when the first page's inner floating table is split
@@ -2656,7 +2658,8 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter6, testFooterNoWrapObject)
     createSwDoc("footer-nowrap-object.docx");
 
     // Whether the fly ends above the footer text instead of covering it.
-    auto isFlyAboveText = [this]() {
+    auto isFlyAboveText = [this]()
+    {
         xmlDocUniquePtr pXmlDoc = parseLayoutDump();
         CPPUNIT_ASSERT(pXmlDoc);
         const sal_Int32 nTextTop
@@ -2666,7 +2669,8 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter6, testFooterNoWrapObject)
                   .toInt32();
         return nFlyBottom <= nTextTop;
     };
-    auto isMSOLayout = [this]() {
+    auto isMSOLayout = [this]()
+    {
         const IDocumentSettingAccess& rIDSA = getSwDoc()->getIDocumentSettingAccess();
         return rIDSA.get(DocumentSettingId::TAB_OVER_SPACING)
                || rIDSA.get(DocumentSettingId::TAB_OVER_MARGIN);

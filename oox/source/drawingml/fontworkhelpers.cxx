@@ -64,9 +64,9 @@ using namespace com::sun::star;
 void FontworkHelpers::resetPropertyValueInVec(std::vector<beans::PropertyValue>& rPropVec,
                                               const OUString& rName)
 {
-    auto aIterator = std::find_if(
-        rPropVec.begin(), rPropVec.end(),
-        [rName](const beans::PropertyValue& rValue) { return rValue.Name == rName; });
+    auto aIterator
+        = std::find_if(rPropVec.begin(), rPropVec.end(), [rName](const beans::PropertyValue& rValue)
+                       { return rValue.Name == rName; });
 
     if (aIterator != rPropVec.end())
         rPropVec.erase(aIterator);
@@ -1304,7 +1304,7 @@ void FontworkHelpers::createCharInteropGrabBagUpdatesFromShapeProps(
                 bHasTransparenceGradient);
             pGrabBagStack->push(u"gradFill"_ustr);
             pGrabBagStack->push(u"gsLst"_ustr);
-            for (const auto & [ nPos, rColors ] : aColorMap)
+            for (const auto& [nPos, rColors] : aColorMap)
             {
                 pGrabBagStack->push(u"gs"_ustr);
                 pGrabBagStack->push(u"attributes"_ustr);
@@ -1430,7 +1430,7 @@ void FontworkHelpers::createCharInteropGrabBagUpdatesFromShapeProps(
             break;
         }
         default: // BITMAP is VML only export and does not arrive here. HATCH has to be VML only
-                 // export too, but is not yet implemented.
+            // export too, but is not yet implemented.
             break;
     }
     // resolve the stack and put resulting PropertyValue into the update vector

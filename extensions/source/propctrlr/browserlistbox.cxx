@@ -384,9 +384,8 @@ void OBrowserListBox::SetPropertyValue(const OUString& _rEntryName, const Any& _
                                        bool _bUnknownValue)
 {
     ListBoxLines::iterator line
-        = std::find_if(m_aLines.begin(), m_aLines.end(), [&_rEntryName](const ListBoxLine& rLine) {
-              return rLine.aName == _rEntryName;
-          });
+        = std::find_if(m_aLines.begin(), m_aLines.end(), [&_rEntryName](const ListBoxLine& rLine)
+                       { return rLine.aName == _rEntryName; });
 
     if (line != m_aLines.end())
     {
@@ -420,9 +419,8 @@ sal_uInt16 OBrowserListBox::GetPropertyPos(std::u16string_view _rEntryName) cons
 BrowserLinePointer OBrowserListBox::impl_getBrowserLineForName(const OUString& _rEntryName) const
 {
     ListBoxLines::const_iterator line
-        = std::find_if(m_aLines.begin(), m_aLines.end(), [&_rEntryName](const ListBoxLine& rLine) {
-              return rLine.aName == _rEntryName;
-          });
+        = std::find_if(m_aLines.begin(), m_aLines.end(), [&_rEntryName](const ListBoxLine& rLine)
+                       { return rLine.aName == _rEntryName; });
 
     if (line != m_aLines.end())
         return line->pLine;

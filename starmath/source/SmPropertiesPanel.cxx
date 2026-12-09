@@ -62,7 +62,7 @@ SmPropertiesPanel::SmPropertiesPanel(weld::Widget& rParent,
             xConfs->getByName(u"com.sun.star.formula.FormulaProperties"_ustr),
             css::uno::UNO_QUERY })
     {
-        for (const auto & [ button, command ] : maButtonCommands)
+        for (const auto& [button, command] : maButtonCommands)
         {
             comphelper::SequenceAsHashMap props(xConf->getByName(command));
             button->set_label(props.getUnpackedValueOrDefault(u"Name"_ustr, button->get_label()));

@@ -29,8 +29,7 @@ protected:
 
 public:
     virtual OUString popup_at_rect(weld::Widget* pParent, const tools::Rectangle& rRect,
-                                   Placement ePlace = Placement::Under)
-        = 0;
+                                   Placement ePlace = Placement::Under) = 0;
 
     void connect_activate(const Link<const OUString&, void>& rLink) { m_aActivateHdl = rLink; }
 
@@ -46,8 +45,7 @@ public:
     virtual void insert(int pos, const OUString& rId, const OUString& rStr,
                         const OUString* pIconName, VirtualDevice* pImageSurface,
                         const css::uno::Reference<css::graphic::XGraphic>& rImage,
-                        TriState eCheckRadioFalse)
-        = 0;
+                        TriState eCheckRadioFalse) = 0;
 
     virtual void set_item_help_id(const OUString& rIdent, const OUString& rHelpId) = 0;
     virtual void remove(const OUString& rId) = 0;

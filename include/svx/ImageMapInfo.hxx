@@ -32,12 +32,12 @@ class SVXCORE_DLLPUBLIC SvxIMapInfo final : public SdrObjUserData, public SfxLis
 public:
     SvxIMapInfo(const ImageMap& rImageMap)
         : SdrObjUserData(SdrInventor::StarDrawUserData, SVX_IMAPINFO_ID)
-        , m_aImageMap(rImageMap){};
+        , m_aImageMap(rImageMap) {};
 
     SvxIMapInfo(const SvxIMapInfo& rIMapInfo)
         : SdrObjUserData(SdrInventor::StarDrawUserData, SVX_IMAPINFO_ID)
         , SfxListener()
-        , m_aImageMap(rIMapInfo.m_aImageMap){};
+        , m_aImageMap(rIMapInfo.m_aImageMap) {};
 
     virtual std::unique_ptr<SdrObjUserData> Clone(SdrObject*) const override
     {

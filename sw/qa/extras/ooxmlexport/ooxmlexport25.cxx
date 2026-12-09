@@ -905,7 +905,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf167297)
 {
     createSwDoc("tdf167297.fodt");
 
-    auto fnVerify = [this] {
+    auto fnVerify = [this]
+    {
         auto pXmlDoc = parseLayoutDump();
 
         // The test document uses style:script-type to replace 12pt characters
@@ -923,7 +924,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf167583)
 {
     createSwDoc();
 
-    auto fnVerify = [&](bool bExpected) {
+    auto fnVerify = [&](bool bExpected)
+    {
         auto xFactory = mxComponent.queryThrow<lang::XMultiServiceFactory>();
         auto xSettings = xFactory->createInstance(u"com.sun.star.document.Settings"_ustr);
         CPPUNIT_ASSERT_EQUAL(
@@ -954,7 +956,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf150822)
 {
     createSwDoc("tdf150822.docx");
 
-    auto fnVerify = [this] {
+    auto fnVerify = [this]
+    {
         auto pXmlDoc = parseLayoutDump();
 
         // Without the fix, vertical layout won't be parsed

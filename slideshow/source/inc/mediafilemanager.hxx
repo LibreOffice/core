@@ -25,7 +25,7 @@ namespace slideshow::internal
 class MediaFileManager
 {
 public:
-    virtual ~MediaFileManager(){};
+    virtual ~MediaFileManager() {};
     virtual std::shared_ptr<avmedia::MediaTempFile> getMediaTempFile(const OUString& aUrl) = 0;
 };
 }

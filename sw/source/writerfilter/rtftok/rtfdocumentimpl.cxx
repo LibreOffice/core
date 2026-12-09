@@ -1805,7 +1805,7 @@ void RTFDocumentImpl::prepareProperties(
     bool checkedMinusOne = false;
     bool seenFirstColumn = false;
     bool seenPositiveWidth = false;
-    for (auto & [ id, pValue ] : localTableRowSprms)
+    for (auto& [id, pValue] : localTableRowSprms)
     {
         if (id == NS_ooxml::LN_CT_TblGridBase_gridCol)
         {
@@ -2115,9 +2115,9 @@ void RTFDocumentImpl::sendBufferEntry(Buf_t aTuple)
 
 bool findPropertyName(const std::vector<beans::PropertyValue>& rProperties, const OUString& rName)
 {
-    return std::any_of(
-        rProperties.begin(), rProperties.end(),
-        [&rName](const beans::PropertyValue& rProperty) { return rProperty.Name == rName; });
+    return std::any_of(rProperties.begin(), rProperties.end(),
+                       [&rName](const beans::PropertyValue& rProperty)
+                       { return rProperty.Name == rName; });
 }
 
 void RTFDocumentImpl::backupTableRowProperties()
@@ -3972,7 +3972,7 @@ RTFError RTFDocumentImpl::popState()
             assert(!m_bNeedSect);
             dispatchSymbol(RTFKeyword::PAR);
             m_bNeedSect = false; // reset - m_bNeedPar was set for \sect at
-                // end of doc so don't need another one
+            // end of doc so don't need another one
         }
     }
 

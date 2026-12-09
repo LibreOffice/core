@@ -1689,7 +1689,7 @@ void PngFilterTest::testPngSuite()
           } }, // color no interlacing, compression level 9 (maximum)
     };
 
-    for (const auto & [ aCaseName, aCase ] : aCases)
+    for (const auto& [aCaseName, aCase] : aCases)
     {
         checkImportExportPng(getFullUrl(aCaseName), aCase);
     }

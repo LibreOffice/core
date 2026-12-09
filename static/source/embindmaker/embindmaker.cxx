@@ -629,7 +629,8 @@ void dumpAttributes(std::ostream& out, rtl::Reference<TypeManager> const& manage
 bool hasInOutParameters(unoidl::InterfaceTypeEntity::Method const& method)
 {
     return std::any_of(method.parameters.begin(), method.parameters.end(),
-                       [](auto const& parameter) {
+                       [](auto const& parameter)
+                       {
                            return parameter.direction
                                   != unoidl::InterfaceTypeEntity::Method::Parameter::DIRECTION_IN;
                        });
@@ -977,7 +978,7 @@ void recordInOutParameterType(rtl::Reference<TypeManager> const& manager, OUStri
 void writeJsMap(std::ostream& out, Module const& module, std::string const& prefix)
 {
     auto comma = false;
-    for (auto const & [ id, to ] : module.mappings)
+    for (auto const& [id, to] : module.mappings)
     {
         if (comma)
         {
@@ -986,7 +987,7 @@ void writeJsMap(std::ostream& out, Module const& module, std::string const& pref
         out << prefix << "'" << id << "': " << to;
         comma = true;
     }
-    for (auto const & [ id, sub ] : module.modules)
+    for (auto const& [id, sub] : module.modules)
     {
         if (comma)
         {
@@ -1021,7 +1022,7 @@ SAL_IMPLEMENT_MAIN()
         rtl::Reference<TypeManager> mgr(new TypeManager);
         for (sal_uInt32 i = 4; i != args; ++i)
         {
-            auto const & [ uri, primary ] = parseRegistryArgument(i);
+            auto const& [uri, primary] = parseRegistryArgument(i);
             try
             {
                 mgr->loadProvider(uri, primary);

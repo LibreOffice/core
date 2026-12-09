@@ -1789,9 +1789,9 @@ bool SwTextBoxHelper::TextBoxIsFramePr(const SwFrameFormat& rFrameFormat)
     bool bRet = false;
     uno::Sequence<beans::PropertyValue> propList;
     xPropertySet->getPropertyValue(u"FrameInteropGrabBag"_ustr) >>= propList;
-    auto pProp = std::find_if(
-        std::cbegin(propList), std::cend(propList),
-        [](const beans::PropertyValue& rProp) { return rProp.Name == "ParaFrameProperties"; });
+    auto pProp = std::find_if(std::cbegin(propList), std::cend(propList),
+                              [](const beans::PropertyValue& rProp)
+                              { return rProp.Name == "ParaFrameProperties"; });
     if (pProp != std::cend(propList))
         pProp->Value >>= bRet;
 

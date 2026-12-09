@@ -98,7 +98,8 @@ SignatureLineContext::SignatureLineContext(SvXMLImport& rImport, sal_Int32 /*nEl
         // then the signature line is not digitally signed.
         auto pSignatureInfo
             = std::find_if(xSignatureInfo.begin(), xSignatureInfo.end(),
-                           [&xAttrList](const DocumentSignatureInformation& rSignatureInfo) {
+                           [&xAttrList](const DocumentSignatureInformation& rSignatureInfo)
+                           {
                                return rSignatureInfo.SignatureLineId
                                       == xAttrList->getOptionalValue(XML_ELEMENT(LO_EXT, XML_ID));
                            });

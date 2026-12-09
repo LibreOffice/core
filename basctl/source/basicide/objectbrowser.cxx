@@ -308,8 +308,7 @@ OUString FormatSymbolSignature(const IdeSymbolInfo& rSymbol)
 
     if (!rSymbol.sReturnTypeName.isEmpty() && rSymbol.sReturnTypeName != "Void")
     {
-        sDescription.append(u"↩️ " + IDEResId(RID_STR_OB_RETURNS) + rSymbol.sReturnTypeName
-                            + u"\n");
+        sDescription.append(u"↩️ " + IDEResId(RID_STR_OB_RETURNS) + rSymbol.sReturnTypeName + u"\n");
     }
 
     if (!rSymbol.sTypeName.isEmpty() && rSymbol.sReturnTypeName.isEmpty())
@@ -1130,13 +1129,13 @@ void ObjectBrowser::PopulateMembersPane(const IdeSymbolInfo& rSymbol)
 // Document Event Handlers
 void ObjectBrowser::onDocumentCreated(const ScriptDocument&) { ScheduleRefresh(); }
 void ObjectBrowser::onDocumentOpened(const ScriptDocument&) { ScheduleRefresh(); }
-void ObjectBrowser::onDocumentSave(const ScriptDocument&) { /* STUB */}
+void ObjectBrowser::onDocumentSave(const ScriptDocument&) { /* STUB */ }
 void ObjectBrowser::onDocumentSaveDone(const ScriptDocument&) { ScheduleRefresh(); }
-void ObjectBrowser::onDocumentSaveAs(const ScriptDocument&) { /* STUB */}
+void ObjectBrowser::onDocumentSaveAs(const ScriptDocument&) { /* STUB */ }
 void ObjectBrowser::onDocumentSaveAsDone(const ScriptDocument&) { ScheduleRefresh(); }
 void ObjectBrowser::onDocumentClosed(const ScriptDocument&) { ScheduleRefresh(); }
 void ObjectBrowser::onDocumentTitleChanged(const ScriptDocument&) { ScheduleRefresh(); }
-void ObjectBrowser::onDocumentModeChanged(const ScriptDocument&) { /* STUB */}
+void ObjectBrowser::onDocumentModeChanged(const ScriptDocument&) { /* STUB */ }
 
 IMPL_LINK(ObjectBrowser, OnLeftTreeSelect, weld::ItemView&, rTree, void)
 {

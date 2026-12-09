@@ -37,7 +37,7 @@ public:
     SwXDocumentSettings()
         : UnoApiTest(u""_ustr)
         , apitest::XServiceInfo(u"SwXDocumentSettings"_ustr,
-                                u"com.sun.star.text.DocumentSettings"_ustr){};
+                                u"com.sun.star.text.DocumentSettings"_ustr) {};
     uno::Reference<uno::XInterface> init() override;
 
     CPPUNIT_TEST_SUITE(SwXDocumentSettings);

@@ -258,12 +258,12 @@ void SvxListDialog::EditEntry()
     }
     else if (m_aMode == ListMode::Int16 || m_aMode == ListMode::Int32 || m_aMode == ListMode::Int64)
     {
-        sal_Int64 nMin = m_aMode == ListMode::Int16
-                             ? SAL_MIN_INT16
-                             : m_aMode == ListMode::Int32 ? SAL_MIN_INT32 : SAL_MIN_INT64;
-        sal_Int64 nMax = m_aMode == ListMode::Int16
-                             ? SAL_MAX_INT16
-                             : m_aMode == ListMode::Int32 ? SAL_MAX_INT32 : SAL_MAX_INT64;
+        sal_Int64 nMin = m_aMode == ListMode::Int16   ? SAL_MIN_INT16
+                         : m_aMode == ListMode::Int32 ? SAL_MIN_INT32
+                                                      : SAL_MIN_INT64;
+        sal_Int64 nMax = m_aMode == ListMode::Int16   ? SAL_MAX_INT16
+                         : m_aMode == ListMode::Int32 ? SAL_MAX_INT32
+                                                      : SAL_MAX_INT64;
         SvxNumberDialog aNumberDlg(m_xDialog.get(), u""_ustr, sOldText.toInt64(), nMin, nMax);
         if (!aNumberDlg.run())
             return;

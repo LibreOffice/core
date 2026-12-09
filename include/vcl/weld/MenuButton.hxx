@@ -26,8 +26,7 @@ public:
 
     virtual void insert_item(int pos, const OUString& rId, const OUString& rStr,
                              const OUString* pIconName, VirtualDevice* pImageSurface,
-                             TriState eCheckRadioFalse)
-        = 0;
+                             TriState eCheckRadioFalse) = 0;
     void append_item(const OUString& rId, const OUString& rStr)
     {
         insert_item(-1, rId, rStr, nullptr, nullptr, TRISTATE_INDET);

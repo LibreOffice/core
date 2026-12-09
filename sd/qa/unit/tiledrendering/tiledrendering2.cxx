@@ -156,7 +156,8 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testPdfiumLinks)
     SdXImpressDocument* pDoc = createDoc("link_2p.pdf");
     SdTestViewCallback aView;
 
-    auto get_links_array = [&aView]() -> boost::property_tree::ptree {
+    auto get_links_array = [&aView]() -> boost::property_tree::ptree
+    {
         auto it = aView.m_aStateChanges.find("PageLinks");
         CPPUNIT_ASSERT(it != aView.m_aStateChanges.end());
         boost::property_tree::ptree pTree = it->second;

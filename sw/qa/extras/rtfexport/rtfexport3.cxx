@@ -50,7 +50,8 @@ public:
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf100961_fixedDateTime)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This should be a fixed date/time field, not the current time.
         getParagraph(1, u"05.01.19 04:06:08"_ustr);
 
@@ -67,7 +68,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf100961_fixedDateTime)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf108949)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         CPPUNIT_ASSERT_EQUAL(1, getPages());
         CPPUNIT_ASSERT_EQUAL_MESSAGE(
             "Paragraph Numbering style", OUString(),
@@ -91,7 +93,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf108949)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf141964_numId0)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Unit test added where numId is zero - which is only possible in RTF.
         uno::Reference<beans::XPropertySet> xPara(getParagraph(3, u"Geschichte"_ustr),
                                                   uno::UNO_QUERY);
@@ -106,7 +109,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf141964_numId0)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf108949_footnote)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         CPPUNIT_ASSERT_EQUAL_MESSAGE(
             "Paragraph Numbering style", OUString(),
             getProperty<OUString>(getParagraph(2), u"NumberingStyleName"_ustr));
@@ -128,7 +132,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf108949_footnote)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf130817)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XEndnotesSupplier> xEndnotesSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xEndnotes = xEndnotesSupplier->getEndnotes();
 
@@ -154,7 +159,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf130817)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf154129_transparentFrame)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Without the fix, this was zero, and the text frame with "Visible" just looks white.
         CPPUNIT_ASSERT_EQUAL(sal_Int16(100),
                              getProperty<sal_Int16>(getShape(1), u"FillTransparence"_ustr));
@@ -167,7 +173,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf154129_transparentFrame)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf137683_charHighlightNone)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<beans::XPropertySet> xRun(getRun(getParagraph(1), 1), uno::UNO_QUERY_THROW);
         // This test was failing with a brown charHighlight of 8421376 (0x808000), instead of COL_TRANSPARENT (0xFFFFFFFF)
         CPPUNIT_ASSERT_EQUAL(COL_AUTO, getProperty<Color>(xRun, u"CharHighlight"_ustr));
@@ -180,7 +187,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf137683_charHighlightNone)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf116436_tableBackground)
 {
-    auto verify = [this](bool bIsExport = false) {
+    auto verify = [this](bool bIsExport = false)
+    {
         CPPUNIT_ASSERT_EQUAL(1, getPages());
         uno::Reference<text::XTextTablesSupplier> xTextTablesSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xTables(xTextTablesSupplier->getTextTables(),
@@ -203,7 +211,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf116436_tableBackground)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf164945)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextTable> xTable(getParagraphOrTable(1), uno::UNO_QUERY_THROW);
         uno::Reference<text::XText> xA1(xTable->getCellByName(u"A1"_ustr), uno::UNO_QUERY_THROW);
         auto borderA1(
@@ -226,7 +235,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf164945)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf122589_firstSection)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         CPPUNIT_ASSERT_EQUAL(1, getPages());
         uno::Reference<beans::XPropertySet> xPageStyle(
             getStyles(u"PageStyles"_ustr)->getByName(u"Standard"_ustr), uno::UNO_QUERY);
@@ -244,7 +254,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf122589_firstSection)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf104035)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         auto aTabStops
             = getProperty<uno::Sequence<style::TabStop>>(getParagraph(1), u"ParaTabStops"_ustr);
         CPPUNIT_ASSERT(aTabStops.hasElements());
@@ -260,7 +271,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf104035)
 
 CPPUNIT_TEST_FIXTURE(Test, testGraphicObjectFliph)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         CPPUNIT_ASSERT(getProperty<bool>(getShape(1), u"HoriMirroredOnEvenPages"_ustr));
         CPPUNIT_ASSERT(getProperty<bool>(getShape(1), u"HoriMirroredOnOddPages"_ustr));
     };
@@ -272,7 +284,8 @@ CPPUNIT_TEST_FIXTURE(Test, testGraphicObjectFliph)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf114333)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextTablesSupplier> xTextTablesSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xTables(xTextTablesSupplier->getTextTables(),
                                                         uno::UNO_QUERY);
@@ -290,7 +303,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf114333)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf115180)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // On export to RTF, column separator positions were written without taking base width
         // into account and then arrived huge, ~64000, which resulted in wrong table and cell widths
 
@@ -315,7 +329,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf115180)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf116841)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was 0, left margin was ignored as we assumed the default is already
         // fine for us.
         CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(1270),
@@ -329,7 +344,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf116841)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf117268)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Here we check that we correctly mimic Word's treatment of erroneous \itap0 inside tables.
         // Previously, the first table was import as text, and second top-level one only imported
         // last row with nested table (first row was also imported as text).
@@ -467,7 +483,8 @@ CPPUNIT_TEST_FIXTURE(Test, testNestedHyperlink)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf121623)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was 2, multicolumn section was ignored at the table.
         CPPUNIT_ASSERT_EQUAL(1, getPages());
     };
@@ -479,7 +496,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf121623)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf66543)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Without the accompanying fix in place, this test would have failed with
         // 'Expected: 2; Actual  : 3' after import (off-by-one), then with
         // 'Expected: 2; Actual  : 0' (export not implemented).
@@ -494,7 +512,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf66543)
 
 CPPUNIT_TEST_FIXTURE(Test, testUlw)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Test underlying in individual words mode.
         CPPUNIT_ASSERT(getProperty<bool>(getRun(getParagraph(1), 1), u"CharWordMode"_ustr));
     };
@@ -506,7 +525,8 @@ CPPUNIT_TEST_FIXTURE(Test, testUlw)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf122455)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Without the accompanying fix in place, this test would have failed with
         // 'Expected: 16; Actual  : 32', the font size from a list definition
         // leaked into the first run's character properties.
@@ -521,7 +541,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf122455)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf125719_case_1)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         CPPUNIT_ASSERT_EQUAL(awt::FontWeight::NORMAL,
                              getProperty<float>(getRun(getParagraph(1), 1), u"CharWeight"_ustr));
         CPPUNIT_ASSERT_EQUAL(awt::FontWeight::NORMAL,
@@ -535,7 +556,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf125719_case_1)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf125719_case_2)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         CPPUNIT_ASSERT_EQUAL(awt::FontWeight::BOLD,
                              getProperty<float>(getRun(getParagraph(1), 1), u"CharWeight"_ustr));
         CPPUNIT_ASSERT_EQUAL(awt::FontWeight::BOLD,
@@ -551,7 +573,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf125719_case_2)
 
 CPPUNIT_TEST_FIXTURE(Test, testTabs)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Test tab alignment in decimal mode.
         auto aTabStops
             = getProperty<uno::Sequence<style::TabStop>>(getParagraph(1), u"ParaTabStops"_ustr);
@@ -567,7 +590,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTabs)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf123703)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
 #if !defined(MACOSX)
         // This was 1, because of normal space character width in consecutive spaces
         CPPUNIT_ASSERT_EQUAL(2, getPages());
@@ -584,7 +608,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf123703)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf123703_stshfdbch)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // still 1 here
         CPPUNIT_ASSERT_EQUAL(1, getPages());
     };
@@ -596,7 +621,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf123703_stshfdbch)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf123703_compatible)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
 #if !defined(MACOSX)
         // in the case of compatibility font id 31505
         CPPUNIT_ASSERT_EQUAL(2, getPages());
@@ -613,7 +639,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf123703_compatible)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf128428_monospaced)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // still 1 here
         CPPUNIT_ASSERT_EQUAL(1, getPages());
     };
@@ -625,7 +652,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf128428_monospaced)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf128428_compatible_monospaced)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // still 1 here
         CPPUNIT_ASSERT_EQUAL(1, getPages());
     };
@@ -637,7 +665,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf128428_compatible_monospaced)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf128428_dntblnsbdb)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // still 1 here
         CPPUNIT_ASSERT_EQUAL(1, getPages());
     };
@@ -671,7 +700,8 @@ CPPUNIT_TEST_FIXTURE(Test, testDontBreakWrappedTables)
 
 CPPUNIT_TEST_FIXTURE(Test, testRtlGutter)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<beans::XPropertySet> xStandard(
             getStyles(u"PageStyles"_ustr)->getByName(u"Standard"_ustr), uno::UNO_QUERY);
         CPPUNIT_ASSERT(getProperty<bool>(xStandard, u"RtlGutter"_ustr));
@@ -761,7 +791,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf127806)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf148578)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // \trgaph567 should affect only table cell margins (~1cm),
         // but do not shift table, since \trleft is not provided
         uno::Reference<text::XTextTable> xTable(getParagraphOrTable(1), uno::UNO_QUERY);
@@ -789,7 +820,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf148578)
 
 CPPUNIT_TEST_FIXTURE(Test, testInvalidParagraphStyle)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Given test has character style #30, but referred as paragraph style #30
         // This was causing exception in finishParagraph(), so numbering and other
         // properties were not applied. Ensure numbering is still here
@@ -804,7 +836,8 @@ CPPUNIT_TEST_FIXTURE(Test, testInvalidParagraphStyle)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf152784_1)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Ensure that paragraph having style with numbering does not have numbering
         // since it is not explicitly defined in paragraph properties
         uno::Reference<beans::XPropertySet> xPara(
@@ -962,7 +995,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFloattableNestedTableRTFExport)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf158409)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextRange> xRun = getRun(getParagraph(1), 1, u"DocTitle"_ustr);
         CPPUNIT_ASSERT_EQUAL(8.0, getProperty<double>(xRun, u"CharHeight"_ustr));
 
@@ -977,7 +1011,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf158409)
 
 CPPUNIT_TEST_FIXTURE(Test, testLegalNumbering)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Second level's numbering should use Arabic numbers for first level reference
         auto xPara = getParagraph(1);
         CPPUNIT_ASSERT_EQUAL(u"CH I"_ustr, getProperty<OUString>(xPara, u"ListLabelString"_ustr));

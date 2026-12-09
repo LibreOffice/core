@@ -63,8 +63,7 @@ protected:
 
     virtual void FillDlgFields(const OUString& rStrURL) = 0;
     virtual void GetCurrentItemData(OUString& rStrURL, OUString& aStrName, OUString& aStrIntName,
-                                    OUString& aStrFrame, SvxLinkInsertMode& eMode)
-        = 0;
+                                    OUString& aStrFrame, SvxLinkInsertMode& eMode) = 0;
 
     virtual void ClearPageSpecificControls() = 0;
 

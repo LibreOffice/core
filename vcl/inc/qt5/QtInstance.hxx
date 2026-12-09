@@ -100,7 +100,7 @@ class VCLPLUG_QT_PUBLIC QtInstance : public QObject,
 
     std::unique_ptr<QApplication> m_pQApplication;
     std::vector<FreeableCStr> m_pFakeArgvFreeable;
-    std::unique_ptr<char* []> m_pFakeArgv;
+    std::unique_ptr<char*[]> m_pFakeArgv;
     int m_nFakeArgc;
 
     Timer m_aUpdateStyleTimer;
@@ -142,8 +142,7 @@ protected:
     void notifyDisplayChanged();
 
     virtual QtFrame* DoCreateFrame(vcl::Window* pWindow, SalFrameStyleFlags nStyle,
-                                   QtFrame* pParent)
-        = 0;
+                                   QtFrame* pParent) = 0;
     virtual OUString getRenderingBackendName() const = 0;
 
 public:
@@ -152,8 +151,8 @@ public:
 
     void RunInMainThread(std::function<void()> func);
     template <typename F>
-    requires std::invocable<F> std::invoke_result_t<F>
-    EmscriptenLightweightRunInMainThread(F&& func)
+        requires std::invocable<F>
+    std::invoke_result_t<F> EmscriptenLightweightRunInMainThread(F&& func)
     {
         if constexpr (std::is_same_v<std::invoke_result_t<F>, void>)
         {

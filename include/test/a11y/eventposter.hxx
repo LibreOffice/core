@@ -33,7 +33,7 @@ namespace test
 class OOO_DLLPUBLIC_TEST EventPosterHelperBase
 {
 public:
-    virtual ~EventPosterHelperBase(){};
+    virtual ~EventPosterHelperBase() {};
 
     /** @see SfxLokHelper::postKeyEventAsync */
     virtual void postKeyEventAsync(int nType, int nCharCode, int nKeyCode) const = 0;

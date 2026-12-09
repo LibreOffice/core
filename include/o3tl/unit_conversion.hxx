@@ -246,7 +246,8 @@ template <typename N, typename U> constexpr auto convertSaturate(N n, U from, U 
 //
 //     sal_Int32 n = convertNarrowing<sal_Int32, o3tl::Length::mm100, o3tl::Length::emu>(m);
 template <std::integral Out, auto from, auto to, std::integral N>
-requires(sizeof(Out) < sizeof(sal_Int64)) constexpr Out convertNarrowing(N n)
+    requires(sizeof(Out) < sizeof(sal_Int64))
+constexpr Out convertNarrowing(N n)
 {
     constexpr sal_Int64 nMin = convertSaturate(std::numeric_limits<Out>::min(), to, from);
     constexpr sal_Int64 nMax = convertSaturate(std::numeric_limits<Out>::max(), to, from);

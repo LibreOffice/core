@@ -432,7 +432,8 @@ CPPUNIT_TEST_FIXTURE(TestCopyPaste, testCopyPasteKeepDestProtection)
     m_pDoc->ApplyAttr(3, 0, 0, ScProtectionAttr(false));
     m_pDoc->ApplyAttr(3, 1, 0, ScProtectionAttr(false));
 
-    auto paste = [this](const ScRange& rSrc, const ScRange& rDest, bool bPreserveProtection) {
+    auto paste = [this](const ScRange& rSrc, const ScRange& rDest, bool bPreserveProtection)
+    {
         ScDocument aClipDoc(SCDOCMODE_CLIP);
         copyToClip(m_pDoc, rSrc, &aClipDoc);
         ScMarkData aMark(m_pDoc->GetSheetLimits());
@@ -9870,7 +9871,7 @@ CPPUNIT_TEST_FIXTURE(TestCopyPaste, testCopyPasteRepeatOneFormula)
         CPPUNIT_ASSERT_EQUAL(fExpected, m_pDoc->GetValue(ScAddress(2, i, 0)));
     }
 
-        // This check makes only sense if group listeners are activated.
+    // This check makes only sense if group listeners are activated.
 #if !defined(USE_FORMULA_GROUP_LISTENER) || USE_FORMULA_GROUP_LISTENER
     // At this point, there should only be one area listener and it should be
     // a group listener listening on A1:B10.
@@ -9919,7 +9920,7 @@ CPPUNIT_TEST_FIXTURE(TestCopyPaste, testCopyPasteRepeatOneFormula)
         CPPUNIT_ASSERT_EQUAL(fExpected, m_pDoc->GetValue(ScAddress(2, i, 0)));
     }
 
-        // This check makes only sense if group listeners are activated.
+    // This check makes only sense if group listeners are activated.
 #if !defined(USE_FORMULA_GROUP_LISTENER) || USE_FORMULA_GROUP_LISTENER
     // Check the group area listener again to make sure it's listening on A1:B10 once again.
     aListeners = pBASM->GetAllListeners(aWholeSheet, sc::AreaOverlapType::Inside);

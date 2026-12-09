@@ -246,7 +246,7 @@ void NetProducer::produceEnum(std::string_view name,
 
     file.openFile();
 
-    auto[hasNamespace, namespaceName, typeName] = splitName(name);
+    auto [hasNamespace, namespaceName, typeName] = splitName(name);
 
     if (hasNamespace)
         file.beginLine().append("namespace ").append(namespaceName).endLine().beginBlock();
@@ -300,7 +300,7 @@ void NetProducer::producePlainStruct(std::string_view name,
     file.openFile();
 
     // output namespace block
-    auto[hasNamespace, namespaceName, typeName] = splitName(name);
+    auto [hasNamespace, namespaceName, typeName] = splitName(name);
 
     if (hasNamespace)
         file.beginLine().append("namespace ").append(namespaceName).endLine().beginBlock();
@@ -353,13 +353,15 @@ void NetProducer::producePlainStruct(std::string_view name,
     file.beginLine().append("public ").append(getSafeIdentifier(typeName)).append("(");
     separatedForeach(
         allFields, [&file]() { file.append(", "); },
-        [this, &file](const auto& member) {
+        [this, &file](const auto& member)
+        {
             file.append(getNetName(member.type)).append(" ").append(getSafeIdentifier(member.name));
         });
     file.append(")").endLine();
     file.beginLine().extraIndent().append(": base(");
-    separatedForeach(baseFields, [&file]() { file.append(", "); },
-                     [&file](const auto& member) { file.append(getSafeIdentifier(member.name)); });
+    separatedForeach(
+        baseFields, [&file]() { file.append(", "); },
+        [&file](const auto& member) { file.append(getSafeIdentifier(member.name)); });
     file.append(")").endLine();
     file.beginBlock();
     for (const auto& member : entity->getDirectMembers())
@@ -377,13 +379,15 @@ void NetProducer::producePlainStruct(std::string_view name,
 
     // generate deconstructor
     file.beginLine().append("public void Deconstruct(");
-    separatedForeach(allFields, [&file]() { file.append(", "); },
-                     [this, &file](const auto& member) {
-                         file.append("out ")
-                             .append(getNetName(member.type))
-                             .append(" ")
-                             .append(getSafeIdentifier(member.name));
-                     });
+    separatedForeach(
+        allFields, [&file]() { file.append(", "); },
+        [this, &file](const auto& member)
+        {
+            file.append("out ")
+                .append(getNetName(member.type))
+                .append(" ")
+                .append(getSafeIdentifier(member.name));
+        });
     file.append(")").endLine();
     file.beginBlock();
     for (const auto& member : allFields)
@@ -440,7 +444,7 @@ void NetProducer::producePolyStruct(
     file.openFile();
 
     // output namespace block
-    auto[hasNamespace, namespaceName, typeName] = splitName(name);
+    auto [hasNamespace, namespaceName, typeName] = splitName(name);
 
     if (hasNamespace)
         file.beginLine().append("namespace ").append(namespaceName).endLine().beginBlock();
@@ -453,8 +457,9 @@ void NetProducer::producePolyStruct(
         .append("public class ")
         .append(getSafeIdentifier(typeName))
         .append("<");
-    separatedForeach(entity->getTypeParameters(), [&file]() { file.append(", "); },
-                     [&file](const auto& param) { file.append(param); });
+    separatedForeach(
+        entity->getTypeParameters(), [&file]() { file.append(", "); },
+        [&file](const auto& param) { file.append(param); });
     file.append(">").endLine().beginBlock();
 
     // generate default constructor
@@ -469,13 +474,14 @@ void NetProducer::producePolyStruct(
 
     // generate full constructor
     file.beginLine().append("public ").append(getSafeIdentifier(typeName)).append("(");
-    separatedForeach(entity->getMembers(), [&file]() { file.append(", "); },
-                     [this, &file](const auto& member) {
-                         file.append(member.parameterized ? u2b(member.type)
-                                                          : getNetName(member.type))
-                             .append(" ")
-                             .append(getSafeIdentifier(member.name));
-                     });
+    separatedForeach(
+        entity->getMembers(), [&file]() { file.append(", "); },
+        [this, &file](const auto& member)
+        {
+            file.append(member.parameterized ? u2b(member.type) : getNetName(member.type))
+                .append(" ")
+                .append(getSafeIdentifier(member.name));
+        });
     file.append(")").endLine();
     file.beginBlock();
     for (const auto& member : entity->getMembers())
@@ -533,7 +539,7 @@ void NetProducer::produceException(std::string_view name,
     file.openFile();
 
     // output namespace block
-    auto[hasNamespace, namespaceName, typeName] = splitName(name);
+    auto [hasNamespace, namespaceName, typeName] = splitName(name);
 
     if (hasNamespace)
         file.beginLine().append("namespace ").append(namespaceName).endLine().beginBlock();
@@ -586,13 +592,15 @@ void NetProducer::produceException(std::string_view name,
     file.beginLine().append("public ").append(getSafeIdentifier(typeName)).append("(");
     separatedForeach(
         allFields, [&file]() { file.append(", "); },
-        [this, &file](const auto& member) {
+        [this, &file](const auto& member)
+        {
             file.append(getNetName(member.type)).append(" ").append(getSafeIdentifier(member.name));
         });
     file.append(")").endLine();
     file.beginLine().extraIndent().append(": base(");
-    separatedForeach(baseFields, [&file]() { file.append(", "); },
-                     [&file](const auto& member) { file.append(getSafeIdentifier(member.name)); });
+    separatedForeach(
+        baseFields, [&file]() { file.append(", "); },
+        [&file](const auto& member) { file.append(getSafeIdentifier(member.name)); });
     file.append(")").endLine();
     file.beginBlock();
     for (const auto& member : entity->getDirectMembers())
@@ -610,13 +618,15 @@ void NetProducer::produceException(std::string_view name,
 
     // generate deconstructor
     file.beginLine().append("public void Deconstruct(");
-    separatedForeach(allFields, [&file]() { file.append(", "); },
-                     [this, &file](const auto& member) {
-                         file.append("out ")
-                             .append(getNetName(member.type))
-                             .append(" ")
-                             .append(getSafeIdentifier(member.name));
-                     });
+    separatedForeach(
+        allFields, [&file]() { file.append(", "); },
+        [this, &file](const auto& member)
+        {
+            file.append("out ")
+                .append(getNetName(member.type))
+                .append(" ")
+                .append(getSafeIdentifier(member.name));
+        });
     file.append(")").endLine();
     file.beginBlock();
     for (const auto& member : allFields)
@@ -687,7 +697,7 @@ void NetProducer::produceInterface(std::string_view name,
     file.openFile();
 
     // output namespace block
-    auto[hasNamespace, namespaceName, typeName] = splitName(name);
+    auto [hasNamespace, namespaceName, typeName] = splitName(name);
 
     if (hasNamespace)
         file.beginLine().append("namespace ").append(namespaceName).endLine().beginBlock();
@@ -703,8 +713,9 @@ void NetProducer::produceInterface(std::string_view name,
     if (!bases.empty())
     {
         file.append(" : ");
-        separatedForeach(bases, [&file]() { file.append(", "); },
-                         [this, &file](const auto& b) { file.append(getNetName(b.name)); });
+        separatedForeach(
+            bases, [&file]() { file.append(", "); },
+            [this, &file](const auto& b) { file.append(getNetName(b.name)); });
     }
     file.endLine().beginBlock();
 
@@ -727,10 +738,9 @@ void NetProducer::produceInterface(std::string_view name,
         if (!member.getExceptions.empty())
         {
             file.beginLine().append("[com.sun.star.uno.Raises(");
-            separatedForeach(member.getExceptions, [&file]() { file.append(", "); },
-                             [this, &file](const auto& e) {
-                                 file.append("typeof(").append(getNetName(e)).append(")");
-                             });
+            separatedForeach(
+                member.getExceptions, [&file]() { file.append(", "); }, [this, &file](const auto& e)
+                { file.append("typeof(").append(getNetName(e)).append(")"); });
             file.append(")]").endLine();
         }
         file.beginLine().append("get;").endLine();
@@ -740,10 +750,10 @@ void NetProducer::produceInterface(std::string_view name,
             if (!member.setExceptions.empty())
             {
                 file.beginLine().append("[com.sun.star.uno.Raises(");
-                separatedForeach(member.setExceptions, [&file]() { file.append(", "); },
-                                 [this, &file](const auto& e) {
-                                     file.append("typeof(").append(getNetName(e)).append(")");
-                                 });
+                separatedForeach(
+                    member.setExceptions, [&file]() { file.append(", "); },
+                    [this, &file](const auto& e)
+                    { file.append("typeof(").append(getNetName(e)).append(")"); });
                 file.append(")]").endLine();
             }
 
@@ -763,10 +773,9 @@ void NetProducer::produceInterface(std::string_view name,
         if (!member.exceptions.empty())
         {
             file.beginLine().append("[com.sun.star.uno.Raises(");
-            separatedForeach(member.exceptions, [&file]() { file.append(", "); },
-                             [this, &file](const auto& e) {
-                                 file.append("typeof(").append(getNetName(e)).append(")");
-                             });
+            separatedForeach(
+                member.exceptions, [&file]() { file.append(", "); }, [this, &file](const auto& e)
+                { file.append("typeof(").append(getNetName(e)).append(")"); });
             file.append(")]").endLine();
         }
         file.beginLine()
@@ -776,7 +785,8 @@ void NetProducer::produceInterface(std::string_view name,
             .append("(");
         separatedForeach(
             member.parameters, [&file]() { file.append(", "); },
-            [this, &file](const auto& p) {
+            [this, &file](const auto& p)
+            {
                 using Dir = unoidl::InterfaceTypeEntity::Method::Parameter::Direction;
                 switch (p.direction)
                 {
@@ -824,7 +834,7 @@ void NetProducer::produceConstantGroup(std::string_view name,
 
     file.openFile();
 
-    auto[hasNamespace, namespaceName, typeName] = splitName(name);
+    auto [hasNamespace, namespaceName, typeName] = splitName(name);
 
     if (hasNamespace)
         file.beginLine().append("namespace ").append(namespaceName).endLine().beginBlock();
@@ -914,7 +924,7 @@ void NetProducer::produceService(
 
     file.openFile();
 
-    auto[hasNamespace, namespaceName, typeName] = splitName(name);
+    auto [hasNamespace, namespaceName, typeName] = splitName(name);
 
     if (hasNamespace)
         file.beginLine().append("namespace ").append(namespaceName).endLine().beginBlock();
@@ -938,10 +948,9 @@ void NetProducer::produceService(
         exceptions.emplace(exceptions.begin(), "com.sun.star.uno.DeploymentException");
 
         file.beginLine().append("[com.sun.star.uno.Raises(");
-        separatedForeach(exceptions, [&file]() { file.append(", "); },
-                         [this, &file](const auto& e) {
-                             file.append("typeof(").append(getNetName(e)).append(")");
-                         });
+        separatedForeach(
+            exceptions, [&file]() { file.append(", "); }, [this, &file](const auto& e)
+            { file.append("typeof(").append(getNetName(e)).append(")"); });
         file.append(")]").endLine();
 
         if (ctor.defaultConstructor)
@@ -1020,14 +1029,16 @@ void NetProducer::produceService(
                 .append("(com.sun.star.uno.XComponentContext ctx");
             if (!ctor.parameters.empty())
                 file.append(", ");
-            separatedForeach(ctor.parameters, [&file]() { file.append(", "); },
-                             [this, &file, restParam](const auto& p) {
-                                 if (&p == restParam)
-                                     file.append("params ").append(getNetName(p.type)).append("[]");
-                                 else
-                                     file.append(getNetName(p.type));
-                                 file.append(" ").append(getSafeIdentifier(p.name));
-                             });
+            separatedForeach(
+                ctor.parameters, [&file]() { file.append(", "); },
+                [this, &file, restParam](const auto& p)
+                {
+                    if (&p == restParam)
+                        file.append("params ").append(getNetName(p.type)).append("[]");
+                    else
+                        file.append(getNetName(p.type));
+                    file.append(" ").append(getSafeIdentifier(p.name));
+                });
             file.append(")").endLine().beginBlock();
 
             file.beginLine()
@@ -1054,12 +1065,14 @@ void NetProducer::produceService(
             else
             {
                 file.append("new com.sun.star.uno.Any[] { ");
-                separatedForeach(ctor.parameters, [&file]() { file.append(", "); },
-                                 [&file](const auto& p) {
-                                     file.append("new com.sun.star.uno.Any(")
-                                         .append(getSafeIdentifier(p.name))
-                                         .append(")");
-                                 });
+                separatedForeach(
+                    ctor.parameters, [&file]() { file.append(", "); },
+                    [&file](const auto& p)
+                    {
+                        file.append("new com.sun.star.uno.Any(")
+                            .append(getSafeIdentifier(p.name))
+                            .append(")");
+                    });
                 file.append(" }");
             }
             file.append(", ctx));")
@@ -1119,7 +1132,7 @@ void NetProducer::produceSingleton(
 
     file.openFile();
 
-    auto[hasNamespace, namespaceName, typeName] = splitName(name);
+    auto [hasNamespace, namespaceName, typeName] = splitName(name);
 
     if (hasNamespace)
         file.beginLine().append("namespace ").append(namespaceName).endLine().beginBlock();

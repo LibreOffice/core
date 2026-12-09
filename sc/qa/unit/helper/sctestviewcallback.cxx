@@ -36,7 +36,7 @@ void ScTestEditCursorMessage::parseMessage(const char* pMessage)
     clear();
     if (!pMessage
         || !comphelper::LibreOfficeKit::isCompatFlagSet(
-               comphelper::LibreOfficeKit::Compat::scPrintTwipsMsgs)
+            comphelper::LibreOfficeKit::Compat::scPrintTwipsMsgs)
         || !comphelper::LibreOfficeKit::isViewIdForVisCursorInvalidation())
         return;
 

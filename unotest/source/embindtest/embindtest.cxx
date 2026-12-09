@@ -301,28 +301,26 @@ void doExecuteTest(css::uno::Reference<org::libreoffice::embindtest::XTest> cons
         auto const val = test->getStruct();
         verify(
             val
-            == org::libreoffice::embindtest::Struct{ true,
-                                                     -12,
-                                                     -1234,
-                                                     54321,
-                                                     -123456,
-                                                     3456789012,
-                                                     -123456789,
-                                                     9876543210,
-                                                     -10.25,
-                                                     100.5,
-                                                     u'Ö',
-                                                     u"hä"_ustr,
-                                                     cppu::UnoType<sal_Int32>::get(),
-                                                     css::uno::Any(sal_Int32(-123456)),
-                                                     { u"foo"_ustr, u"barr"_ustr, u"bazzz"_ustr },
-                                                     org::libreoffice::embindtest::Enum_E_2,
-                                                     { -123456 },
-                                                     { { u"foo"_ustr },
-                                                       -123456,
-                                                       css::uno::Any(sal_Int32(-123456)),
-                                                       { u"barr"_ustr } },
-                                                     test });
+            == org::libreoffice::embindtest::Struct{
+                true,
+                -12,
+                -1234,
+                54321,
+                -123456,
+                3456789012,
+                -123456789,
+                9876543210,
+                -10.25,
+                100.5,
+                u'Ö',
+                u"hä"_ustr,
+                cppu::UnoType<sal_Int32>::get(),
+                css::uno::Any(sal_Int32(-123456)),
+                { u"foo"_ustr, u"barr"_ustr, u"bazzz"_ustr },
+                org::libreoffice::embindtest::Enum_E_2,
+                { -123456 },
+                { { u"foo"_ustr }, -123456, css::uno::Any(sal_Int32(-123456)), { u"barr"_ustr } },
+                test });
         bool const ok = test->isStruct(val);
         verify(ok);
     }
@@ -526,9 +524,8 @@ void doExecuteTest(css::uno::Reference<org::libreoffice::embindtest::XTest> cons
     }
     {
         auto const val = test->getSequenceType();
-        verify(
-            val
-            == css::uno::Sequence<css::uno::Type>{
+        verify(val
+               == css::uno::Sequence<css::uno::Type>{
                    cppu::UnoType<sal_Int32>::get(), cppu::UnoType<void>::get(),
                    cppu::UnoType<css::uno::Sequence<org::libreoffice::embindtest::Enum>>::get() });
         bool const ok = test->isSequenceType(val);
@@ -536,13 +533,13 @@ void doExecuteTest(css::uno::Reference<org::libreoffice::embindtest::XTest> cons
     }
     {
         auto const val = test->getSequenceAny();
-        verify(val
-               == css::uno::Sequence<css::uno::Any>{
-                      css::uno::Any(sal_Int32(-123456)), css::uno::Any(),
-                      css::uno::Any(css::uno::Sequence<org::libreoffice::embindtest::Enum>{
-                          org::libreoffice::embindtest::Enum_E_2,
-                          org::libreoffice::embindtest::Enum_E3,
-                          org::libreoffice::embindtest::Enum_E_10 }) });
+        verify(
+            val
+            == css::uno::Sequence<css::uno::Any>{
+                css::uno::Any(sal_Int32(-123456)), css::uno::Any(),
+                css::uno::Any(css::uno::Sequence<org::libreoffice::embindtest::Enum>{
+                    org::libreoffice::embindtest::Enum_E_2, org::libreoffice::embindtest::Enum_E3,
+                    org::libreoffice::embindtest::Enum_E_10 }) });
         bool const ok = test->isSequenceAny(val);
         verify(ok);
     }
@@ -550,7 +547,7 @@ void doExecuteTest(css::uno::Reference<org::libreoffice::embindtest::XTest> cons
         auto const val = test->getSequenceSequenceString();
         verify(val
                == css::uno::Sequence<css::uno::Sequence<OUString>>{
-                      {}, { u"foo"_ustr, u"barr"_ustr }, { u"baz"_ustr } });
+                   {}, { u"foo"_ustr, u"barr"_ustr }, { u"baz"_ustr } });
         bool const ok = test->isSequenceSequenceString(val);
         verify(ok);
     }
@@ -558,8 +555,8 @@ void doExecuteTest(css::uno::Reference<org::libreoffice::embindtest::XTest> cons
         auto const val = test->getSequenceEnum();
         verify(val
                == css::uno::Sequence<org::libreoffice::embindtest::Enum>{
-                      org::libreoffice::embindtest::Enum_E_2, org::libreoffice::embindtest::Enum_E3,
-                      org::libreoffice::embindtest::Enum_E_10 });
+                   org::libreoffice::embindtest::Enum_E_2, org::libreoffice::embindtest::Enum_E3,
+                   org::libreoffice::embindtest::Enum_E_10 });
         bool const ok = test->isSequenceEnum(val);
         verify(ok);
     }
@@ -568,75 +565,71 @@ void doExecuteTest(css::uno::Reference<org::libreoffice::embindtest::XTest> cons
         verify(
             val
             == css::uno::Sequence<org::libreoffice::embindtest::Struct>{
-                   { true,
-                     -12,
-                     -1234,
-                     1,
-                     -123456,
-                     1,
-                     -123456789,
-                     1,
-                     -10.25,
-                     -100.5,
-                     'a',
-                     u"hä"_ustr,
-                     cppu::UnoType<sal_Int32>::get(),
-                     css::uno::Any(sal_Int32(-123456)),
-                     {},
-                     org::libreoffice::embindtest::Enum_E_2,
-                     { -123456 },
-                     { { u"foo"_ustr },
-                       -123456,
-                       css::uno::Any(sal_Int32(-123456)),
-                       { u"barr"_ustr } },
-                     test },
-                   { true,
-                     1,
-                     1,
-                     10,
-                     1,
-                     10,
-                     1,
-                     10,
-                     1.5,
-                     1.25,
-                     'B',
-                     u"barr"_ustr,
-                     cppu::UnoType<void>::get(),
-                     css::uno::Any(),
-                     { u"foo"_ustr, u"barr"_ustr },
-                     org::libreoffice::embindtest::Enum_E3,
-                     { 1 },
-                     { { u"baz"_ustr }, 1, css::uno::Any(), { u"foo"_ustr } },
-                     nullptr },
-                   { false,
-                     12,
-                     1234,
-                     54321,
-                     123456,
-                     3456789012,
-                     123456789,
-                     9876543210,
-                     10.75,
-                     100.75,
-                     u'Ö',
-                     u"bazzz"_ustr,
-                     cppu::UnoType<css::uno::Sequence<org::libreoffice::embindtest::Enum>>::get(),
-                     css::uno::Any(css::uno::Sequence<org::libreoffice::embindtest::Enum>{
-                         org::libreoffice::embindtest::Enum_E_2,
-                         org::libreoffice::embindtest::Enum_E3,
-                         org::libreoffice::embindtest::Enum_E_10 }),
-                     { u"baz"_ustr },
-                     org::libreoffice::embindtest::Enum_E_10,
-                     { 123456 },
-                     { { u"barr"_ustr },
-                       123456,
-                       css::uno::Any(css::uno::Sequence<org::libreoffice::embindtest::Enum>{
-                           org::libreoffice::embindtest::Enum_E_2,
-                           org::libreoffice::embindtest::Enum_E3,
-                           org::libreoffice::embindtest::Enum_E_10 }),
-                       { u"bazz"_ustr } },
-                     test } });
+                { true,
+                  -12,
+                  -1234,
+                  1,
+                  -123456,
+                  1,
+                  -123456789,
+                  1,
+                  -10.25,
+                  -100.5,
+                  'a',
+                  u"hä"_ustr,
+                  cppu::UnoType<sal_Int32>::get(),
+                  css::uno::Any(sal_Int32(-123456)),
+                  {},
+                  org::libreoffice::embindtest::Enum_E_2,
+                  { -123456 },
+                  { { u"foo"_ustr }, -123456, css::uno::Any(sal_Int32(-123456)), { u"barr"_ustr } },
+                  test },
+                { true,
+                  1,
+                  1,
+                  10,
+                  1,
+                  10,
+                  1,
+                  10,
+                  1.5,
+                  1.25,
+                  'B',
+                  u"barr"_ustr,
+                  cppu::UnoType<void>::get(),
+                  css::uno::Any(),
+                  { u"foo"_ustr, u"barr"_ustr },
+                  org::libreoffice::embindtest::Enum_E3,
+                  { 1 },
+                  { { u"baz"_ustr }, 1, css::uno::Any(), { u"foo"_ustr } },
+                  nullptr },
+                { false,
+                  12,
+                  1234,
+                  54321,
+                  123456,
+                  3456789012,
+                  123456789,
+                  9876543210,
+                  10.75,
+                  100.75,
+                  u'Ö',
+                  u"bazzz"_ustr,
+                  cppu::UnoType<css::uno::Sequence<org::libreoffice::embindtest::Enum>>::get(),
+                  css::uno::Any(css::uno::Sequence<org::libreoffice::embindtest::Enum>{
+                      org::libreoffice::embindtest::Enum_E_2, org::libreoffice::embindtest::Enum_E3,
+                      org::libreoffice::embindtest::Enum_E_10 }),
+                  { u"baz"_ustr },
+                  org::libreoffice::embindtest::Enum_E_10,
+                  { 123456 },
+                  { { u"barr"_ustr },
+                    123456,
+                    css::uno::Any(css::uno::Sequence<org::libreoffice::embindtest::Enum>{
+                        org::libreoffice::embindtest::Enum_E_2,
+                        org::libreoffice::embindtest::Enum_E3,
+                        org::libreoffice::embindtest::Enum_E_10 }),
+                    { u"bazz"_ustr } },
+                  test } });
         bool const ok = test->isSequenceStruct(val);
         verify(ok);
     }
@@ -686,28 +679,26 @@ void doExecuteTest(css::uno::Reference<org::libreoffice::embindtest::XTest> cons
         verify(value16 == org::libreoffice::embindtest::Enum_E_2);
         verify(
             value17
-            == org::libreoffice::embindtest::Struct{ true,
-                                                     -12,
-                                                     -1234,
-                                                     54321,
-                                                     -123456,
-                                                     3456789012,
-                                                     -123456789,
-                                                     9876543210,
-                                                     -10.25,
-                                                     100.5,
-                                                     u'Ö',
-                                                     u"hä"_ustr,
-                                                     cppu::UnoType<sal_Int32>::get(),
-                                                     css::uno::Any(sal_Int32(-123456)),
-                                                     { u"foo"_ustr, u"barr"_ustr, u"bazzz"_ustr },
-                                                     org::libreoffice::embindtest::Enum_E_2,
-                                                     { -123456 },
-                                                     { { u"foo"_ustr },
-                                                       -123456,
-                                                       css::uno::Any(sal_Int32(-123456)),
-                                                       { u"barr"_ustr } },
-                                                     test });
+            == org::libreoffice::embindtest::Struct{
+                true,
+                -12,
+                -1234,
+                54321,
+                -123456,
+                3456789012,
+                -123456789,
+                9876543210,
+                -10.25,
+                100.5,
+                u'Ö',
+                u"hä"_ustr,
+                cppu::UnoType<sal_Int32>::get(),
+                css::uno::Any(sal_Int32(-123456)),
+                { u"foo"_ustr, u"barr"_ustr, u"bazzz"_ustr },
+                org::libreoffice::embindtest::Enum_E_2,
+                { -123456 },
+                { { u"foo"_ustr }, -123456, css::uno::Any(sal_Int32(-123456)), { u"barr"_ustr } },
+                test });
         verify(value18 == test);
     }
     try
@@ -922,7 +913,7 @@ class Test
     {
         return value
                == org::libreoffice::embindtest::Template<
-                      css::uno::Any, org::libreoffice::embindtest::StructString>{
+                   css::uno::Any, org::libreoffice::embindtest::StructString>{
                       { u"foo"_ustr }, -123456, css::uno::Any(sal_Int32(-123456)), { u"barr"_ustr }
                   };
     }

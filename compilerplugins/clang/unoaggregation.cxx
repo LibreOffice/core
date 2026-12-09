@@ -50,17 +50,19 @@ bool isQueryInterface(CXXMethodDecl const* decl)
 
 bool derivesFromXAggregation(CXXRecordDecl const* decl, bool checkSelf)
 {
-    return loplugin::isDerivedFrom(decl,
-                                   [](Decl const* decl) -> bool {
-                                       return bool(loplugin::DeclCheck(decl)
-                                                       .Class("XAggregation")
-                                                       .Namespace("uno")
-                                                       .Namespace("star")
-                                                       .Namespace("sun")
-                                                       .Namespace("com")
-                                                       .GlobalNamespace());
-                                   },
-                                   checkSelf);
+    return loplugin::isDerivedFrom(
+        decl,
+        [](Decl const* decl) -> bool
+        {
+            return bool(loplugin::DeclCheck(decl)
+                            .Class("XAggregation")
+                            .Namespace("uno")
+                            .Namespace("star")
+                            .Namespace("sun")
+                            .Namespace("com")
+                            .GlobalNamespace());
+        },
+        checkSelf);
 }
 
 // Return true if decl is an implementation of css::uno::XInterface::queryInterface in a class

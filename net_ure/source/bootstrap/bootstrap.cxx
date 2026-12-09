@@ -25,7 +25,8 @@ using namespace ::com::sun::star::uno;
 
 namespace net_uno
 {
-extern "C" {
+extern "C"
+{
 SAL_DLLPUBLIC_EXPORT IntPtr bootstrap(const Context aContext)
 {
     try

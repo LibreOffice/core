@@ -38,10 +38,12 @@ OUString QtInstanceProgressBar::get_text() const
 void QtInstanceProgressBar::set_text(const OUString& rText)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([&] {
-        m_pProgressBar->setFormat(toQString(rText));
-        m_pProgressBar->setTextVisible(!rText.isEmpty());
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            m_pProgressBar->setFormat(toQString(rText));
+            m_pProgressBar->setTextVisible(!rText.isEmpty());
+        });
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

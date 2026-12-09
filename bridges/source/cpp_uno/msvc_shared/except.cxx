@@ -138,7 +138,8 @@ ExceptionInfos::~ExceptionInfos() noexcept
 
 RaiseInfo* ExceptionInfos::getRaiseInfo(typelib_TypeDescription* pTD) noexcept
 {
-    static ExceptionInfos* s_pInfos = []() {
+    static ExceptionInfos* s_pInfos = []()
+    {
 #if defined _M_AMD64 || defined _M_ARM64
         SYSTEM_INFO systemInfo;
         GetSystemInfo(&systemInfo);
@@ -229,7 +230,8 @@ static bool DetectRethrow(void* ppExcept)
         } params;
     };
 
-    constexpr auto PER_IS_MSVC_EH = [](EHExceptionRecord* p) {
+    constexpr auto PER_IS_MSVC_EH = [](EHExceptionRecord* p)
+    {
         return p->ExceptionCode == MSVC_EH_MAGIC_CODE && p->NumberParameters == MSVC_EH_PARAMETERS
                && (p->params.magicNumber == MSVC_EH_MAGIC_PARAM
                    || p->params.magicNumber == MSVC_EH_MAGIC_PARAM + 1

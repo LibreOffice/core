@@ -172,9 +172,8 @@ void QtFrame::Damage(sal_Int32 nExtentsX, sal_Int32 nExtentsY, sal_Int32 nExtent
                      sal_Int32 nExtentsHeight) const
 {
     GetQtInstance().EmscriptenLightweightRunInMainThread(
-        [ this, r = QRect(nExtentsX, nExtentsY, nExtentsWidth, nExtentsHeight) ] {
-            m_pQWidget->update(r);
-        });
+        [this, r = QRect(nExtentsX, nExtentsY, nExtentsWidth, nExtentsHeight)]
+        { m_pQWidget->update(r); });
 }
 
 SalGraphics* QtFrame::AcquireGraphics()
@@ -276,8 +275,8 @@ void QtFrame::SetWindowStateImpl(Qt::WindowStates eState)
 
 void QtFrame::SetTitle(const OUString& rTitle)
 {
-    GetQtInstance().RunInMainThread(
-        [this, rTitle]() { m_pQWidget->window()->setWindowTitle(toQString(rTitle)); });
+    GetQtInstance().RunInMainThread([this, rTitle]()
+                                    { m_pQWidget->window()->setWindowTitle(toQString(rTitle)); });
 }
 
 void QtFrame::SetIcon(sal_uInt16 nIcon)
@@ -373,7 +372,7 @@ void QtFrame::SetMinClientSize(tools::Long nWidth, tools::Long nHeight)
     if (!isChild())
     {
         GetQtInstance().EmscriptenLightweightRunInMainThread(
-            [ child = asChild(), nWidth, nHeight ] { child->setMinimumSize(nWidth, nHeight); });
+            [child = asChild(), nWidth, nHeight] { child->setMinimumSize(nWidth, nHeight); });
     }
 }
 
@@ -507,10 +506,12 @@ bool QtFrame::StartSystemMove()
     SolarMutexGuard g;
 
     bool bRet = false;
-    GetQtInstance().RunInMainThread([&] {
-        if (QWindow* pWindow = windowHandle())
-            bRet = pWindow->startSystemMove();
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QWindow* pWindow = windowHandle())
+                bRet = pWindow->startSystemMove();
+        });
     return bRet;
 }
 
@@ -549,29 +550,30 @@ void QtFrame::SetModal(bool bModal)
     if (!isWindow() || asChild()->isModal() == bModal)
         return;
 
-    GetQtInstance().RunInMainThread([this, bModal]() {
-
-        QWidget* const pChild = asChild();
-        const bool bWasVisible = pChild->isVisible();
-
-        // modality change is only effective if the window is hidden
-        if (bWasVisible)
+    GetQtInstance().RunInMainThread(
+        [this, bModal]()
         {
-            pChild->hide();
-            if (QGuiApplication::platformName() == "xcb")
+            QWidget* const pChild = asChild();
+            const bool bWasVisible = pChild->isVisible();
+
+            // modality change is only effective if the window is hidden
+            if (bWasVisible)
             {
-                SAL_WARN("vcl.qt", "SetModal called after Show - apply delay");
-                // tdf#152979 give QXcbConnection some time to avoid
-                // "qt.qpa.xcb: internal error:  void QXcbWindow::setNetWmStateOnUnmappedWindow() called on mapped window"
-                QThread::msleep(100);
+                pChild->hide();
+                if (QGuiApplication::platformName() == "xcb")
+                {
+                    SAL_WARN("vcl.qt", "SetModal called after Show - apply delay");
+                    // tdf#152979 give QXcbConnection some time to avoid
+                    // "qt.qpa.xcb: internal error:  void QXcbWindow::setNetWmStateOnUnmappedWindow() called on mapped window"
+                    QThread::msleep(100);
+                }
             }
-        }
 
-        pChild->setWindowModality(bModal ? Qt::WindowModal : Qt::NonModal);
+            pChild->setWindowModality(bModal ? Qt::WindowModal : Qt::NonModal);
 
-        if (bWasVisible)
-            pChild->show();
-    });
+            if (bWasVisible)
+                pChild->show();
+        });
 }
 
 void QtFrame::SetWindowState(const vcl::WindowData& rState)
@@ -705,35 +707,40 @@ void QtFrame::SetAlwaysOnTop(bool bOnTop)
 
 void QtFrame::ToTop(SalFrameToTop nFlags)
 {
-    GetQtInstance().RunInMainThread([this, nFlags]() {
-        QWidget* const pWidget = asChild();
-        if (isWindow() && !(nFlags & SalFrameToTop::GrabFocusOnly))
-            pWidget->raise();
-        if ((nFlags & SalFrameToTop::RestoreWhenMin) || (nFlags & SalFrameToTop::ForegroundTask))
+    GetQtInstance().RunInMainThread(
+        [this, nFlags]()
         {
-            if (nFlags & SalFrameToTop::RestoreWhenMin)
-                pWidget->setWindowState(pWidget->windowState() & ~Qt::WindowMinimized);
-            pWidget->activateWindow();
-        }
-        else if ((nFlags & SalFrameToTop::GrabFocus) || (nFlags & SalFrameToTop::GrabFocusOnly))
-        {
-            if (!(nFlags & SalFrameToTop::GrabFocusOnly))
+            QWidget* const pWidget = asChild();
+            if (isWindow() && !(nFlags & SalFrameToTop::GrabFocusOnly))
+                pWidget->raise();
+            if ((nFlags & SalFrameToTop::RestoreWhenMin)
+                || (nFlags & SalFrameToTop::ForegroundTask))
+            {
+                if (nFlags & SalFrameToTop::RestoreWhenMin)
+                    pWidget->setWindowState(pWidget->windowState() & ~Qt::WindowMinimized);
                 pWidget->activateWindow();
-            pWidget->setFocus(Qt::OtherFocusReason);
-        }
-    });
+            }
+            else if ((nFlags & SalFrameToTop::GrabFocus) || (nFlags & SalFrameToTop::GrabFocusOnly))
+            {
+                if (!(nFlags & SalFrameToTop::GrabFocusOnly))
+                    pWidget->activateWindow();
+                pWidget->setFocus(Qt::OtherFocusReason);
+            }
+        });
 }
 
 void QtFrame::SetPointer(PointerStyle ePointerStyle)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([&] {
-        if (ePointerStyle == m_ePointerStyle)
-            return;
-        m_ePointerStyle = ePointerStyle;
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (ePointerStyle == m_ePointerStyle)
+                return;
+            m_ePointerStyle = ePointerStyle;
 
-        m_pQWidget->setCursor(toQCursor(ePointerStyle));
-    });
+            m_pQWidget->setCursor(toQCursor(ePointerStyle));
+        });
 }
 
 void QtFrame::CaptureMouse(bool bMouse)
@@ -932,181 +939,185 @@ void QtFrame::setInputLanguage(LanguageType nInputLanguage)
 void QtFrame::UpdateSettings(AllSettings& rSettings)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([&] {
-        if (QtInstance::noNativeControls())
-            return;
-        QtCustomStyle::LoadCustomStyle(GetUseDarkMode());
-
-        StyleSettings style(rSettings.GetStyleSettings());
-        const css::lang::Locale aLocale = rSettings.GetUILanguageTag().getLocale();
-
-        // General settings
-        QPalette pal = QApplication::palette();
-
-        style.SetToolbarIconSize(ToolbarIconSize::Large);
-
-        Color aFore = toColor(pal.color(QPalette::Active, QPalette::WindowText));
-        Color aBack = toColor(pal.color(QPalette::Active, QPalette::Window));
-        Color aText = toColor(pal.color(QPalette::Active, QPalette::Text));
-        Color aBase = toColor(pal.color(QPalette::Active, QPalette::Base));
-        Color aButn = toColor(pal.color(QPalette::Active, QPalette::ButtonText));
-        Color aMid = toColor(pal.color(QPalette::Active, QPalette::Mid));
-        Color aHigh = toColor(pal.color(QPalette::Active, QPalette::Highlight));
-        Color aHighText = toColor(pal.color(QPalette::Active, QPalette::HighlightedText));
-        Color aLink = toColor(pal.color(QPalette::Active, QPalette::Link));
-        Color aVisitedLink = toColor(pal.color(QPalette::Active, QPalette::LinkVisited));
-
-        style.SetSkipDisabledInMenus(true);
-
-        // Foreground
-        style.SetRadioCheckTextColor(aFore);
-        style.SetLabelTextColor(aFore);
-        style.SetDialogTextColor(aFore);
-        style.SetGroupTextColor(aFore);
-
-        // Text
-        style.SetFieldTextColor(aText);
-        style.SetFieldRolloverTextColor(aText);
-        style.SetListBoxWindowTextColor(aText);
-        style.SetWindowTextColor(aText);
-        style.SetToolTextColor(aText);
-
-        // Base
-        style.SetFieldColor(aBase);
-        style.SetActiveTabColor(aBase);
-        style.SetListBoxWindowBackgroundColor(aBase);
-        style.SetAlternatingRowColor(toColor(pal.color(QPalette::Active, QPalette::AlternateBase)));
-
-        // Buttons
-        style.SetDefaultButtonTextColor(aButn);
-        style.SetButtonTextColor(aButn);
-        style.SetDefaultActionButtonTextColor(aButn);
-        style.SetActionButtonTextColor(aButn);
-        style.SetFlatButtonTextColor(aButn);
-        style.SetDefaultButtonRolloverTextColor(aButn);
-        style.SetButtonRolloverTextColor(aButn);
-        style.SetDefaultActionButtonRolloverTextColor(aButn);
-        style.SetActionButtonRolloverTextColor(aButn);
-        style.SetFlatButtonRolloverTextColor(aButn);
-        style.SetDefaultButtonPressedRolloverTextColor(aButn);
-        style.SetButtonPressedRolloverTextColor(aButn);
-        style.SetDefaultActionButtonPressedRolloverTextColor(aButn);
-        style.SetActionButtonPressedRolloverTextColor(aButn);
-        style.SetFlatButtonPressedRolloverTextColor(aButn);
-
-        // Tabs
-        style.SetTabTextColor(aButn);
-        style.SetTabRolloverTextColor(aButn);
-        style.SetTabHighlightTextColor(aButn);
-
-        // Disable colors
-        style.SetDisableColor(toColor(pal.color(QPalette::Disabled, QPalette::WindowText)));
-        style.SetDisableTextColor(toColor(pal.color(QPalette::Disabled, QPalette::WindowText)));
-
-        // Background
-        style.BatchSetBackgrounds(aBack);
-        style.SetInactiveTabColor(aBack);
-        style.SetWindowColor(aBack);
-
-        // Workspace
-        style.SetWorkspaceColor(aMid);
-
-        // Selection
-        // https://invent.kde.org/plasma/plasma-workspace/-/merge_requests/305
-        style.SetAccentColor(aHigh);
-        style.SetHighlightColor(aHigh);
-        style.SetHighlightTextColor(aHighText);
-        style.SetListBoxWindowHighlightColor(aHigh);
-        style.SetListBoxWindowHighlightTextColor(aHighText);
-        style.SetActiveColor(aHigh);
-        style.SetActiveTextColor(aHighText);
-
-        // Links
-        style.SetLinkColor(aLink);
-        style.SetVisitedLinkColor(aVisitedLink);
-
-        // Tooltip
-        style.SetHelpColor(
-            toColor(QToolTip::palette().color(QPalette::Active, QPalette::ToolTipBase)));
-        style.SetHelpTextColor(
-            toColor(QToolTip::palette().color(QPalette::Active, QPalette::ToolTipText)));
-
-        // Menu
-        std::unique_ptr<QMenuBar> pMenuBar = std::make_unique<QMenuBar>();
-        QPalette qMenuCG = pMenuBar->palette();
-
-        // Menu text and background color, theme specific
-        Color aMenuFore = toColor(qMenuCG.color(QPalette::WindowText));
-        Color aMenuBack = toColor(qMenuCG.color(QPalette::Window));
-
-        style.SetMenuTextColor(aMenuFore);
-        style.SetMenuBarTextColor(aMenuFore);
-        style.SetMenuColor(aMenuBack);
-        style.SetMenuBarColor(aMenuBack);
-        style.SetMenuHighlightColor(toColor(qMenuCG.color(QPalette::Highlight)));
-        style.SetMenuHighlightTextColor(toColor(qMenuCG.color(QPalette::HighlightedText)));
-
-        // set special menubar highlight text color
-        if (QApplication::style()->inherits("HighContrastStyle"))
-            ImplGetSVData()->maNWFData.maMenuBarHighlightTextColor
-                = toColor(qMenuCG.color(QPalette::HighlightedText));
-        else
-            ImplGetSVData()->maNWFData.maMenuBarHighlightTextColor = aMenuFore;
-
-        // set menubar rollover color
-        if (pMenuBar->style()->styleHint(QStyle::SH_MenuBar_MouseTracking))
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            style.SetMenuBarRolloverColor(toColor(qMenuCG.color(QPalette::Highlight)));
-            style.SetMenuBarRolloverTextColor(
-                ImplGetSVData()->maNWFData.maMenuBarHighlightTextColor);
-        }
-        else
-        {
-            style.SetMenuBarRolloverColor(aMenuBack);
-            style.SetMenuBarRolloverTextColor(aMenuFore);
-        }
-        style.SetMenuBarHighlightTextColor(style.GetMenuHighlightTextColor());
+            if (QtInstance::noNativeControls())
+                return;
+            QtCustomStyle::LoadCustomStyle(GetUseDarkMode());
 
-        // Default fonts
-        if (std::optional<vcl::Font> oFont = toVclFont(QApplication::font(), aLocale))
-        {
-            style.BatchSetFonts(*oFont, *oFont);
-            oFont->SetWeight(WEIGHT_BOLD);
-            style.SetTitleFont(*oFont);
-            style.SetFloatTitleFont(*oFont);
-        }
+            StyleSettings style(rSettings.GetStyleSettings());
+            const css::lang::Locale aLocale = rSettings.GetUILanguageTag().getLocale();
 
-        // Tooltip font
-        if (std::optional<vcl::Font> oFont = toVclFont(QToolTip::font(), aLocale))
-            style.SetHelpFont(*oFont);
+            // General settings
+            QPalette pal = QApplication::palette();
 
-        // Menu bar font
-        if (std::optional<vcl::Font> oFont = toVclFont(pMenuBar->font(), aLocale))
-            style.SetMenuFont(*oFont);
+            style.SetToolbarIconSize(ToolbarIconSize::Large);
 
-        // Icon theme
-        const bool bPreferDarkTheme = GetUseDarkMode();
-        style.SetPreferredIconTheme(toOUString(QIcon::themeName()), bPreferDarkTheme);
+            Color aFore = toColor(pal.color(QPalette::Active, QPalette::WindowText));
+            Color aBack = toColor(pal.color(QPalette::Active, QPalette::Window));
+            Color aText = toColor(pal.color(QPalette::Active, QPalette::Text));
+            Color aBase = toColor(pal.color(QPalette::Active, QPalette::Base));
+            Color aButn = toColor(pal.color(QPalette::Active, QPalette::ButtonText));
+            Color aMid = toColor(pal.color(QPalette::Active, QPalette::Mid));
+            Color aHigh = toColor(pal.color(QPalette::Active, QPalette::Highlight));
+            Color aHighText = toColor(pal.color(QPalette::Active, QPalette::HighlightedText));
+            Color aLink = toColor(pal.color(QPalette::Active, QPalette::Link));
+            Color aVisitedLink = toColor(pal.color(QPalette::Active, QPalette::LinkVisited));
 
-        // Scroll bar size
-        style.SetScrollBarSize(QApplication::style()->pixelMetric(QStyle::PM_ScrollBarExtent));
-        style.SetMinThumbSize(QApplication::style()->pixelMetric(QStyle::PM_ScrollBarSliderMin));
+            style.SetSkipDisabledInMenus(true);
 
-        // These colors are used for the ruler text and marks
-        style.SetShadowColor(toColor(pal.color(QPalette::Disabled, QPalette::WindowText)));
-        style.SetDarkShadowColor(toColor(pal.color(QPalette::Inactive, QPalette::WindowText)));
+            // Foreground
+            style.SetRadioCheckTextColor(aFore);
+            style.SetLabelTextColor(aFore);
+            style.SetDialogTextColor(aFore);
+            style.SetGroupTextColor(aFore);
 
-        // match native QComboBox behavior of putting text cursor to end of text
-        // without text selection when combobox entry is selected
-        style.SetComboBoxTextSelectionMode(ComboBoxTextSelectionMode::CursorToEnd);
+            // Text
+            style.SetFieldTextColor(aText);
+            style.SetFieldRolloverTextColor(aText);
+            style.SetListBoxWindowTextColor(aText);
+            style.SetWindowTextColor(aText);
+            style.SetToolTextColor(aText);
 
-        // Cursor blink interval
-        int nFlashTime = QApplication::cursorFlashTime();
-        style.SetCursorBlinkTime(nFlashTime != 0 ? nFlashTime / 2 : STYLE_CURSOR_NOBLINKTIME);
-        style.SetSystemColorsLoaded(true);
+            // Base
+            style.SetFieldColor(aBase);
+            style.SetActiveTabColor(aBase);
+            style.SetListBoxWindowBackgroundColor(aBase);
+            style.SetAlternatingRowColor(
+                toColor(pal.color(QPalette::Active, QPalette::AlternateBase)));
 
-        rSettings.SetStyleSettings(style);
-    });
+            // Buttons
+            style.SetDefaultButtonTextColor(aButn);
+            style.SetButtonTextColor(aButn);
+            style.SetDefaultActionButtonTextColor(aButn);
+            style.SetActionButtonTextColor(aButn);
+            style.SetFlatButtonTextColor(aButn);
+            style.SetDefaultButtonRolloverTextColor(aButn);
+            style.SetButtonRolloverTextColor(aButn);
+            style.SetDefaultActionButtonRolloverTextColor(aButn);
+            style.SetActionButtonRolloverTextColor(aButn);
+            style.SetFlatButtonRolloverTextColor(aButn);
+            style.SetDefaultButtonPressedRolloverTextColor(aButn);
+            style.SetButtonPressedRolloverTextColor(aButn);
+            style.SetDefaultActionButtonPressedRolloverTextColor(aButn);
+            style.SetActionButtonPressedRolloverTextColor(aButn);
+            style.SetFlatButtonPressedRolloverTextColor(aButn);
+
+            // Tabs
+            style.SetTabTextColor(aButn);
+            style.SetTabRolloverTextColor(aButn);
+            style.SetTabHighlightTextColor(aButn);
+
+            // Disable colors
+            style.SetDisableColor(toColor(pal.color(QPalette::Disabled, QPalette::WindowText)));
+            style.SetDisableTextColor(toColor(pal.color(QPalette::Disabled, QPalette::WindowText)));
+
+            // Background
+            style.BatchSetBackgrounds(aBack);
+            style.SetInactiveTabColor(aBack);
+            style.SetWindowColor(aBack);
+
+            // Workspace
+            style.SetWorkspaceColor(aMid);
+
+            // Selection
+            // https://invent.kde.org/plasma/plasma-workspace/-/merge_requests/305
+            style.SetAccentColor(aHigh);
+            style.SetHighlightColor(aHigh);
+            style.SetHighlightTextColor(aHighText);
+            style.SetListBoxWindowHighlightColor(aHigh);
+            style.SetListBoxWindowHighlightTextColor(aHighText);
+            style.SetActiveColor(aHigh);
+            style.SetActiveTextColor(aHighText);
+
+            // Links
+            style.SetLinkColor(aLink);
+            style.SetVisitedLinkColor(aVisitedLink);
+
+            // Tooltip
+            style.SetHelpColor(
+                toColor(QToolTip::palette().color(QPalette::Active, QPalette::ToolTipBase)));
+            style.SetHelpTextColor(
+                toColor(QToolTip::palette().color(QPalette::Active, QPalette::ToolTipText)));
+
+            // Menu
+            std::unique_ptr<QMenuBar> pMenuBar = std::make_unique<QMenuBar>();
+            QPalette qMenuCG = pMenuBar->palette();
+
+            // Menu text and background color, theme specific
+            Color aMenuFore = toColor(qMenuCG.color(QPalette::WindowText));
+            Color aMenuBack = toColor(qMenuCG.color(QPalette::Window));
+
+            style.SetMenuTextColor(aMenuFore);
+            style.SetMenuBarTextColor(aMenuFore);
+            style.SetMenuColor(aMenuBack);
+            style.SetMenuBarColor(aMenuBack);
+            style.SetMenuHighlightColor(toColor(qMenuCG.color(QPalette::Highlight)));
+            style.SetMenuHighlightTextColor(toColor(qMenuCG.color(QPalette::HighlightedText)));
+
+            // set special menubar highlight text color
+            if (QApplication::style()->inherits("HighContrastStyle"))
+                ImplGetSVData()->maNWFData.maMenuBarHighlightTextColor
+                    = toColor(qMenuCG.color(QPalette::HighlightedText));
+            else
+                ImplGetSVData()->maNWFData.maMenuBarHighlightTextColor = aMenuFore;
+
+            // set menubar rollover color
+            if (pMenuBar->style()->styleHint(QStyle::SH_MenuBar_MouseTracking))
+            {
+                style.SetMenuBarRolloverColor(toColor(qMenuCG.color(QPalette::Highlight)));
+                style.SetMenuBarRolloverTextColor(
+                    ImplGetSVData()->maNWFData.maMenuBarHighlightTextColor);
+            }
+            else
+            {
+                style.SetMenuBarRolloverColor(aMenuBack);
+                style.SetMenuBarRolloverTextColor(aMenuFore);
+            }
+            style.SetMenuBarHighlightTextColor(style.GetMenuHighlightTextColor());
+
+            // Default fonts
+            if (std::optional<vcl::Font> oFont = toVclFont(QApplication::font(), aLocale))
+            {
+                style.BatchSetFonts(*oFont, *oFont);
+                oFont->SetWeight(WEIGHT_BOLD);
+                style.SetTitleFont(*oFont);
+                style.SetFloatTitleFont(*oFont);
+            }
+
+            // Tooltip font
+            if (std::optional<vcl::Font> oFont = toVclFont(QToolTip::font(), aLocale))
+                style.SetHelpFont(*oFont);
+
+            // Menu bar font
+            if (std::optional<vcl::Font> oFont = toVclFont(pMenuBar->font(), aLocale))
+                style.SetMenuFont(*oFont);
+
+            // Icon theme
+            const bool bPreferDarkTheme = GetUseDarkMode();
+            style.SetPreferredIconTheme(toOUString(QIcon::themeName()), bPreferDarkTheme);
+
+            // Scroll bar size
+            style.SetScrollBarSize(QApplication::style()->pixelMetric(QStyle::PM_ScrollBarExtent));
+            style.SetMinThumbSize(
+                QApplication::style()->pixelMetric(QStyle::PM_ScrollBarSliderMin));
+
+            // These colors are used for the ruler text and marks
+            style.SetShadowColor(toColor(pal.color(QPalette::Disabled, QPalette::WindowText)));
+            style.SetDarkShadowColor(toColor(pal.color(QPalette::Inactive, QPalette::WindowText)));
+
+            // match native QComboBox behavior of putting text cursor to end of text
+            // without text selection when combobox entry is selected
+            style.SetComboBoxTextSelectionMode(ComboBoxTextSelectionMode::CursorToEnd);
+
+            // Cursor blink interval
+            int nFlashTime = QApplication::cursorFlashTime();
+            style.SetCursorBlinkTime(nFlashTime != 0 ? nFlashTime / 2 : STYLE_CURSOR_NOBLINKTIME);
+            style.SetSystemColorsLoaded(true);
+
+            rSettings.SetStyleSettings(style);
+        });
 }
 
 void QtFrame::Beep() { QApplication::beep(); }
@@ -1184,7 +1195,7 @@ void QtFrame::SetScreenNumber(unsigned int nScreen)
     // setScreen by itself has no effect, explicitly move the widget to
     // the new screen
     GetQtInstance().EmscriptenLightweightRunInMainThread(
-        [ child = asChild(), topLeft = screenGeo.topLeft() ] { child->move(topLeft); });
+        [child = asChild(), topLeft = screenGeo.topLeft()] { child->move(topLeft); });
 }
 
 void QtFrame::SetApplicationID(const OUString& rWMClass)

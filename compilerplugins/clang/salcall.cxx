@@ -473,13 +473,12 @@ bool SalCall::isSalCallFunction(FunctionDecl const* functionDecl, SourceLocation
         //TODO: this will produce false positives if the declaration is immediately preceded by a
         // macro definition whose replacement text ends in "SAL_CALL"
         if (noReturnType
-            && !(functionDecl->isVirtualAsWritten()
-                 || (isa<CXXConstructorDecl>(functionDecl)
-                     && cast<CXXConstructorDecl>(functionDecl)->getExplicitSpecifier().isExplicit())
-                 || (isa<CXXConversionDecl>(functionDecl)
-                     && cast<CXXConversionDecl>(functionDecl)
-                            ->getExplicitSpecifier()
-                            .isExplicit())))
+            && !(
+                functionDecl->isVirtualAsWritten()
+                || (isa<CXXConstructorDecl>(functionDecl)
+                    && cast<CXXConstructorDecl>(functionDecl)->getExplicitSpecifier().isExplicit())
+                || (isa<CXXConversionDecl>(functionDecl)
+                    && cast<CXXConversionDecl>(functionDecl)->getExplicitSpecifier().isExplicit())))
         {
             SourceLocation endLoc1;
             if (macroStartLoc.isMacroID()

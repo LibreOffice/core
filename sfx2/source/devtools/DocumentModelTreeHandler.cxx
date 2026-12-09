@@ -721,12 +721,14 @@ uno::Reference<uno::XInterface> DocumentModelTreeHandler::getObjectByID(OUString
 void DocumentModelTreeHandler::clearAll()
 {
     // destroy all DocumentModelTreeEntries from the tree
-    mpDocumentModelTree->all_foreach([this](weld::TreeIter& rEntry) {
-        OUString sID = mpDocumentModelTree->get_id(rEntry);
-        auto* pEntry = weld::fromId<DocumentModelTreeEntry*>(sID);
-        delete pEntry;
-        return false;
-    });
+    mpDocumentModelTree->all_foreach(
+        [this](weld::TreeIter& rEntry)
+        {
+            OUString sID = mpDocumentModelTree->get_id(rEntry);
+            auto* pEntry = weld::fromId<DocumentModelTreeEntry*>(sID);
+            delete pEntry;
+            return false;
+        });
     mpDocumentModelTree->clear();
 }
 
@@ -754,12 +756,14 @@ void DocumentModelTreeHandler::clearChildren(weld::TreeIter const& rParent)
 
 void DocumentModelTreeHandler::dispose()
 {
-    mpDocumentModelTree->all_foreach([this](weld::TreeIter& rEntry) {
-        OUString sID = mpDocumentModelTree->get_id(rEntry);
-        auto* pEntry = weld::fromId<DocumentModelTreeEntry*>(sID);
-        delete pEntry;
-        return false;
-    });
+    mpDocumentModelTree->all_foreach(
+        [this](weld::TreeIter& rEntry)
+        {
+            OUString sID = mpDocumentModelTree->get_id(rEntry);
+            auto* pEntry = weld::fromId<DocumentModelTreeEntry*>(sID);
+            delete pEntry;
+            return false;
+        });
 }
 
 IMPL_LINK(DocumentModelTreeHandler, ExpandingHandler, weld::TreeIter const&, rParent, bool)
@@ -780,16 +784,18 @@ void DocumentModelTreeHandler::selectObject(
 {
     mpDocumentModelTree->unselect_all();
 
-    mpDocumentModelTree->all_foreach([this, xInterface](weld::TreeIter& rEntry) {
-        OUString sID = mpDocumentModelTree->get_id(rEntry);
-        auto* pEntry = weld::fromId<DocumentModelTreeEntry*>(sID);
-        if (xInterface == pEntry->getMainObject())
+    mpDocumentModelTree->all_foreach(
+        [this, xInterface](weld::TreeIter& rEntry)
         {
-            mpDocumentModelTree->select(rEntry);
-            return true;
-        }
-        return false;
-    });
+            OUString sID = mpDocumentModelTree->get_id(rEntry);
+            auto* pEntry = weld::fromId<DocumentModelTreeEntry*>(sID);
+            if (xInterface == pEntry->getMainObject())
+            {
+                mpDocumentModelTree->select(rEntry);
+                return true;
+            }
+            return false;
+        });
 }
 
 void DocumentModelTreeHandler::inspectDocument()

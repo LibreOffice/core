@@ -50,7 +50,7 @@ public:
     virtual uno::Reference<text::XTextContent> getTextContent() override;
     virtual uno::Reference<text::XTextRange> getTextRange() override;
     virtual bool isAttachSupported() override { return false; }
-    virtual void triggerDesktopTerminate() override{};
+    virtual void triggerDesktopTerminate() override {};
 
     CPPUNIT_TEST_SUITE(ScEditFieldObj_Header);
 

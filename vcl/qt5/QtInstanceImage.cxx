@@ -32,10 +32,12 @@ void QtInstanceImage::set_image(VirtualDevice* pDevice)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (pDevice)
-            m_pLabel->setPixmap(toQPixmap(*pDevice));
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (pDevice)
+                m_pLabel->setPixmap(toQPixmap(*pDevice));
+        });
 }
 
 void QtInstanceImage::set_image(const css::uno::Reference<css::graphic::XGraphic>& rGraphic)

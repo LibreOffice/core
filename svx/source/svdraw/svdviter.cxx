@@ -86,18 +86,20 @@ void ForAllViews(const SdrPage* pPage, std::function<void(SdrView*)> f)
         return;
     const SdrModel* pModel = &pPage->getSdrModelFromSdrPage();
 
-    pModel->ForAllListeners([&pPage, &f](SfxListener* pLs) {
-        if (!pLs->IsSdrView())
-            return false;
-        SdrView* pCurrentView = static_cast<SdrView*>(pLs);
-        SdrPageView* pPV = pCurrentView->GetSdrPageView();
-
-        if (pPV && ImpCheckPageView(pPage, nullptr, pPV))
+    pModel->ForAllListeners(
+        [&pPage, &f](SfxListener* pLs)
         {
-            f(pCurrentView);
-        }
-        return false;
-    });
+            if (!pLs->IsSdrView())
+                return false;
+            SdrView* pCurrentView = static_cast<SdrView*>(pLs);
+            SdrPageView* pPV = pCurrentView->GetSdrPageView();
+
+            if (pPV && ImpCheckPageView(pPage, nullptr, pPV))
+            {
+                f(pCurrentView);
+            }
+            return false;
+        });
 }
 
 void ForAllViews(const SdrObject* pObject, std::function<void(SdrView*)> f)
@@ -109,18 +111,20 @@ void ForAllViews(const SdrObject* pObject, std::function<void(SdrView*)> f)
     if (!pPage)
         return;
 
-    pModel->ForAllListeners([&pPage, &pObject, &f](SfxListener* pLs) {
-        if (!pLs->IsSdrView())
-            return false;
-        SdrView* pCurrentView = static_cast<SdrView*>(pLs);
-        SdrPageView* pPV = pCurrentView->GetSdrPageView();
-
-        if (pPV && ImpCheckPageView(pPage, pObject, pPV))
+    pModel->ForAllListeners(
+        [&pPage, &pObject, &f](SfxListener* pLs)
         {
-            f(pCurrentView);
-        }
-        return false;
-    });
+            if (!pLs->IsSdrView())
+                return false;
+            SdrView* pCurrentView = static_cast<SdrView*>(pLs);
+            SdrPageView* pPV = pCurrentView->GetSdrPageView();
+
+            if (pPV && ImpCheckPageView(pPage, pObject, pPV))
+            {
+                f(pCurrentView);
+            }
+            return false;
+        });
 }
 }
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

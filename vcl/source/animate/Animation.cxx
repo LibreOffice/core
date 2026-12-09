@@ -92,9 +92,8 @@ bool Animation::operator==(const Animation& rAnimation) const
            && maGlobalSize == rAnimation.maGlobalSize
            && std::equal(maFrames.begin(), maFrames.end(), rAnimation.maFrames.begin(),
                          [](const std::unique_ptr<AnimationFrame>& pAnim1,
-                            const std::unique_ptr<AnimationFrame>& pAnim2) -> bool {
-                             return *pAnim1 == *pAnim2;
-                         });
+                            const std::unique_ptr<AnimationFrame>& pAnim2) -> bool
+                         { return *pAnim1 == *pAnim2; });
 }
 
 void Animation::Clear()
@@ -118,7 +117,8 @@ bool Animation::IsTransparent() const
 
     return maBitmap.HasAlpha()
            || std::any_of(maFrames.begin(), maFrames.end(),
-                          [&aRect](const std::unique_ptr<AnimationFrame>& pAnim) -> bool {
+                          [&aRect](const std::unique_ptr<AnimationFrame>& pAnim) -> bool
+                          {
                               return pAnim->meDisposal == Disposal::Back
                                      && tools::Rectangle{ pAnim->maPositionPixel,
                                                           pAnim->maSizePixel }
@@ -129,9 +129,8 @@ bool Animation::IsTransparent() const
 sal_uLong Animation::GetSizeBytes() const
 {
     return std::accumulate(maFrames.begin(), maFrames.end(), GetBitmap().GetSizeBytes(),
-                           [](sal_Int64 nSize, const std::unique_ptr<AnimationFrame>& pFrame) {
-                               return nSize + pFrame->maBitmap.GetSizeBytes();
-                           });
+                           [](sal_Int64 nSize, const std::unique_ptr<AnimationFrame>& pFrame)
+                           { return nSize + pFrame->maBitmap.GetSizeBytes(); });
 }
 
 BitmapChecksum Animation::GetChecksum() const
@@ -171,9 +170,8 @@ bool Animation::Start(OutputDevice& rOut, const Point& rDestPt, const Size& rDes
 
         auto itAnimView = std::find_if(
             maRenderers.begin(), maRenderers.end(),
-            [&rOut, nRendererId](const std::unique_ptr<AnimationRenderer>& pRenderer) -> bool {
-                return pRenderer->matches(&rOut, nRendererId);
-            });
+            [&rOut, nRendererId](const std::unique_ptr<AnimationRenderer>& pRenderer) -> bool
+            { return pRenderer->matches(&rOut, nRendererId); });
 
         if (itAnimView != maRenderers.end())
         {
@@ -216,9 +214,8 @@ bool Animation::Start(OutputDevice& rOut, const Point& rDestPt, const Size& rDes
 
 void Animation::Stop(const OutputDevice* pOut, tools::Long nRendererId)
 {
-    std::erase_if(maRenderers, [=](const std::unique_ptr<AnimationRenderer>& pRenderer) -> bool {
-        return pRenderer->matches(pOut, nRendererId);
-    });
+    std::erase_if(maRenderers, [=](const std::unique_ptr<AnimationRenderer>& pRenderer) -> bool
+                  { return pRenderer->matches(pOut, nRendererId); });
 
     if (maRenderers.empty())
     {

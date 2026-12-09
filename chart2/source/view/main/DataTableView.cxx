@@ -161,7 +161,8 @@ void DataTableView::setCellProperties(const css::uno::Reference<beans::XProperty
     std::vector<OUString> aPropNames;
     std::vector<css::uno::Any> aPropVals;
 
-    auto lcl_addprop = [&](const OUString& rPropName, uno::Any&& rPropVal) {
+    auto lcl_addprop = [&](const OUString& rPropName, uno::Any&& rPropVal)
+    {
         aPropNames.push_back(rPropName);
         aPropVals.push_back(std::move(rPropVal));
     };

@@ -67,11 +67,13 @@ bool QtInstanceWindow::get_resizable() const
 {
     SolarMutexGuard g;
     bool bResizable = true;
-    GetQtInstance().RunInMainThread([&] {
-        const QSizePolicy aSizePolicy = getQWidget()->sizePolicy();
-        bResizable = (aSizePolicy.horizontalPolicy() != QSizePolicy::Policy::Fixed)
-                     || (aSizePolicy.verticalPolicy() != QSizePolicy::Policy::Fixed);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const QSizePolicy aSizePolicy = getQWidget()->sizePolicy();
+            bResizable = (aSizePolicy.horizontalPolicy() != QSizePolicy::Policy::Fixed)
+                         || (aSizePolicy.verticalPolicy() != QSizePolicy::Policy::Fixed);
+        });
     return bResizable;
 }
 
@@ -89,8 +91,8 @@ Point QtInstanceWindow::get_position() const
     SolarMutexGuard g;
 
     Point aPosition;
-    GetQtInstance().RunInMainThread(
-        [&] { aPosition = toPoint(getQWidget()->geometry().topLeft()); });
+    GetQtInstance().RunInMainThread([&]
+                                    { aPosition = toPoint(getQWidget()->geometry().topLeft()); });
     return aPosition;
 }
 
@@ -99,29 +101,33 @@ bool QtInstanceWindow::has_toplevel_focus() const
     SolarMutexGuard g;
 
     bool bFocus = false;
-    GetQtInstance().RunInMainThread([&] {
-        // workaround for QTBUG-148561 ("Wayland: QApplication::activeWindow returns
-        // previously active window in QApplication::focusChanged callback"):
-        // if there's a focus widget, manually check whether that one is in the
-        // window instead of calling QApplication::activeWindow
-        if (QWidget* pFocusWidget = QApplication::focusWidget())
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            bFocus = pFocusWidget->window() == getQWidget();
-            return;
-        }
+            // workaround for QTBUG-148561 ("Wayland: QApplication::activeWindow returns
+            // previously active window in QApplication::focusChanged callback"):
+            // if there's a focus widget, manually check whether that one is in the
+            // window instead of calling QApplication::activeWindow
+            if (QWidget* pFocusWidget = QApplication::focusWidget())
+            {
+                bFocus = pFocusWidget->window() == getQWidget();
+                return;
+            }
 
-        bFocus = QApplication::activeWindow() == getQWidget();
-    });
+            bFocus = QApplication::activeWindow() == getQWidget();
+        });
     return bFocus;
 }
 
 void QtInstanceWindow::present()
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([&] {
-        if (QWindow* pWindow = getQWidget()->windowHandle())
-            pWindow->requestActivate();
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QWindow* pWindow = getQWidget()->windowHandle())
+                pWindow->requestActivate();
+        });
 }
 
 void QtInstanceWindow::set_window_state(const vcl::WindowData& rState)
@@ -130,36 +136,39 @@ void QtInstanceWindow::set_window_state(const vcl::WindowData& rState)
 
     const vcl::WindowDataMask eMask = rState.mask();
 
-    GetQtInstance().RunInMainThread([&] {
-        QRect aGeometry = getQWidget()->geometry();
-        if (eMask & vcl::WindowDataMask::X)
-            aGeometry.setX(rState.x());
-        if (eMask & vcl::WindowDataMask::Y)
-            aGeometry.setY(rState.y());
-        if (eMask & vcl::WindowDataMask::Width)
-            aGeometry.setWidth(rState.width());
-        if (eMask & vcl::WindowDataMask::Height)
-            aGeometry.setHeight(rState.height());
-
-        getQWidget()->setGeometry(aGeometry);
-
-        if (eMask & vcl::WindowDataMask::State)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            Qt::WindowStates eWindowStates = getQWidget()->windowState();
-            eWindowStates &= ~(Qt::WindowState::WindowFullScreen | Qt::WindowState::WindowMaximized
-                               | Qt::WindowState::WindowMinimized);
+            QRect aGeometry = getQWidget()->geometry();
+            if (eMask & vcl::WindowDataMask::X)
+                aGeometry.setX(rState.x());
+            if (eMask & vcl::WindowDataMask::Y)
+                aGeometry.setY(rState.y());
+            if (eMask & vcl::WindowDataMask::Width)
+                aGeometry.setWidth(rState.width());
+            if (eMask & vcl::WindowDataMask::Height)
+                aGeometry.setHeight(rState.height());
 
-            const vcl::WindowState eState = rState.state();
-            if (eState & vcl::WindowState::FullScreen)
-                eWindowStates |= Qt::WindowState::WindowFullScreen;
-            else if (eState & vcl::WindowState::Maximized)
-                eWindowStates |= Qt::WindowState::WindowMaximized;
-            else if (eState & vcl::WindowState::Minimized)
-                eWindowStates |= Qt::WindowState::WindowMinimized;
+            getQWidget()->setGeometry(aGeometry);
 
-            getQWidget()->setWindowState(eWindowStates);
-        }
-    });
+            if (eMask & vcl::WindowDataMask::State)
+            {
+                Qt::WindowStates eWindowStates = getQWidget()->windowState();
+                eWindowStates
+                    &= ~(Qt::WindowState::WindowFullScreen | Qt::WindowState::WindowMaximized
+                         | Qt::WindowState::WindowMinimized);
+
+                const vcl::WindowState eState = rState.state();
+                if (eState & vcl::WindowState::FullScreen)
+                    eWindowStates |= Qt::WindowState::WindowFullScreen;
+                else if (eState & vcl::WindowState::Maximized)
+                    eWindowStates |= Qt::WindowState::WindowMaximized;
+                else if (eState & vcl::WindowState::Minimized)
+                    eWindowStates |= Qt::WindowState::WindowMinimized;
+
+                getQWidget()->setWindowState(eWindowStates);
+            }
+        });
 }
 
 vcl::WindowData QtInstanceWindow::get_window_state(vcl::WindowDataMask eMask) const
@@ -167,29 +176,31 @@ vcl::WindowData QtInstanceWindow::get_window_state(vcl::WindowDataMask eMask) co
     SolarMutexGuard g;
 
     vcl::WindowData aData;
-    GetQtInstance().RunInMainThread([&] {
-        aData.setMask(eMask);
-        QRect aGeometry = getQWidget()->geometry();
-        if (eMask & vcl::WindowDataMask::X)
-            aData.setX(aGeometry.x());
-        if (eMask & vcl::WindowDataMask::Y)
-            aData.setY(aGeometry.y());
-        if (eMask & vcl::WindowDataMask::Width)
-            aData.setWidth(aGeometry.width());
-        if (eMask & vcl::WindowDataMask::Height)
-            aData.setHeight(aGeometry.height());
-        if (eMask & vcl::WindowDataMask::State)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            vcl::WindowState nState = vcl::WindowState::NONE;
-            if (getQWidget()->isMaximized())
-                nState |= vcl::WindowState::Maximized;
-            else if (getQWidget()->isMinimized())
-                nState |= vcl::WindowState::Minimized;
-            else
-                nState |= vcl::WindowState::Normal;
-            aData.setState(nState);
-        }
-    });
+            aData.setMask(eMask);
+            QRect aGeometry = getQWidget()->geometry();
+            if (eMask & vcl::WindowDataMask::X)
+                aData.setX(aGeometry.x());
+            if (eMask & vcl::WindowDataMask::Y)
+                aData.setY(aGeometry.y());
+            if (eMask & vcl::WindowDataMask::Width)
+                aData.setWidth(aGeometry.width());
+            if (eMask & vcl::WindowDataMask::Height)
+                aData.setHeight(aGeometry.height());
+            if (eMask & vcl::WindowDataMask::State)
+            {
+                vcl::WindowState nState = vcl::WindowState::NONE;
+                if (getQWidget()->isMaximized())
+                    nState |= vcl::WindowState::Maximized;
+                else if (getQWidget()->isMinimized())
+                    nState |= vcl::WindowState::Minimized;
+                else
+                    nState |= vcl::WindowState::Normal;
+                aData.setState(nState);
+            }
+        });
 
     return aData;
 }
@@ -245,15 +256,17 @@ VclPtr<VirtualDevice> QtInstanceWindow::screenshot()
     SolarMutexGuard g;
 
     VclPtr<VirtualDevice> xOutput(VclPtr<VirtualDevice>::Create(DeviceFormat::WITHOUT_ALPHA));
-    GetQtInstance().RunInMainThread([&] {
-        resize_to_request();
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            resize_to_request();
 
-        QImage aImage(getQWidget()->size(), QImage::Format_ARGB32);
-        getQWidget()->render(&aImage);
+            QImage aImage(getQWidget()->size(), QImage::Format_ARGB32);
+            getQWidget()->render(&aImage);
 
-        xOutput->SetOutputSize(toSize(aImage.size()));
-        xOutput->DrawImage(Point(0, 0), toImage(aImage));
-    });
+            xOutput->SetOutputSize(toSize(aImage.size()));
+            xOutput->DrawImage(Point(0, 0), toImage(aImage));
+        });
 
     return xOutput;
 }

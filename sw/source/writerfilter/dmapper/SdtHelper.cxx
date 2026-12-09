@@ -188,9 +188,9 @@ void SdtHelper::createDropDownControl()
         rtl::Reference<SwXTextField> xControlModel
             = SwXTextField::CreateXTextField(nullptr, nullptr, SwServiceType::FieldTypeDropdown);
 
-        const auto it = std::find_if(
-            m_aDropDownItems.begin(), m_aDropDownItems.end(),
-            [aDefaultText](const OUString& item) -> bool { return !item.compareTo(aDefaultText); });
+        const auto it = std::find_if(m_aDropDownItems.begin(), m_aDropDownItems.end(),
+                                     [aDefaultText](const OUString& item) -> bool
+                                     { return !item.compareTo(aDefaultText); });
 
         if (m_aDropDownItems.end() == it)
         {
@@ -443,9 +443,9 @@ sal_Int32 SdtHelper::getInteropGrabBagSize() const { return m_aGrabBag.size(); }
 
 bool SdtHelper::containedInInteropGrabBag(const OUString& rValueName)
 {
-    return std::any_of(
-        m_aGrabBag.begin(), m_aGrabBag.end(),
-        [&rValueName](const beans::PropertyValue& i) { return i.Name == rValueName; });
+    return std::any_of(m_aGrabBag.begin(), m_aGrabBag.end(),
+                       [&rValueName](const beans::PropertyValue& i)
+                       { return i.Name == rValueName; });
 }
 
 void SdtHelper::SetShowingPlcHdr() { m_bShowingPlcHdr = true; }

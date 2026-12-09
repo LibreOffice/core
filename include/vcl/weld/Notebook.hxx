@@ -29,8 +29,7 @@ public:
     virtual void set_current_page(const OUString& rIdent) = 0;
     virtual void remove_page(const OUString& rIdent) = 0;
     virtual void insert_page(const OUString& rIdent, const OUString& rLabel, int nPos,
-                             const OUString* pIconName = nullptr)
-        = 0;
+                             const OUString* pIconName = nullptr) = 0;
     void append_page(const OUString& rIdent, const OUString& rLabel,
                      const OUString* pIconName = nullptr)
     {

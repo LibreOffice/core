@@ -750,10 +750,12 @@ bool QtGraphics_Controls::getNativeControlRegion(
     if (!rQtInstance.IsMainThread())
     {
         bool bRet = false;
-        rQtInstance.RunInMainThread([&]() {
-            bRet = getNativeControlRegion(type, part, controlRegion, controlState, val, rCaption,
-                                          nativeBoundingRegion, nativeContentRegion);
-        });
+        rQtInstance.RunInMainThread(
+            [&]()
+            {
+                bRet = getNativeControlRegion(type, part, controlRegion, controlState, val,
+                                              rCaption, nativeBoundingRegion, nativeContentRegion);
+            });
         return bRet;
     }
 

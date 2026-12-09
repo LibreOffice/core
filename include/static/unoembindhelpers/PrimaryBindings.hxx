@@ -87,39 +87,49 @@ template <typename T> void registerUnoType()
 template <typename T> void registerSequence(char const* name)
 {
     emscripten::class_<css::uno::Sequence<T>>(name)
-        .constructor(+[](emscripten::val const& members) {
-            auto const len = members["length"].as<std::uint32_t>();
-            if (len > std::numeric_limits<sal_Int32>::max())
+        .constructor(+[](emscripten::val const& members)
+                     {
+                         auto const len = members["length"].as<std::uint32_t>();
+                         if (len > std::numeric_limits<sal_Int32>::max())
+                         {
+                             throw std::length_error(
+                                 "JavaScript array length too large for C++ UNO sequence");
+                         }
+                         css::uno::Sequence<T> seq(len);
+                         auto const p = seq.getArray();
+                         for (std::uint32_t i = 0; i != len; ++i)
+                         {
+                             p[i] = members[i].as<T>();
+                         }
+                         return seq;
+                     })
+        .constructor(+[](sal_Int32 size, [[maybe_unused]] uno_Sequence)
+                     {
+                         checkSequenceSize(size);
+                         return css::uno::Sequence<T>(size);
+                     })
+        .function(
+            "resize",
+            +[](css::uno::Sequence<T>& self, sal_Int32 size)
             {
-                throw std::length_error("JavaScript array length too large for C++ UNO sequence");
-            }
-            css::uno::Sequence<T> seq(len);
-            auto const p = seq.getArray();
-            for (std::uint32_t i = 0; i != len; ++i)
-            {
-                p[i] = members[i].as<T>();
-            }
-            return seq;
-        })
-        .constructor(+[](sal_Int32 size, [[maybe_unused]] uno_Sequence) {
-            checkSequenceSize(size);
-            return css::uno::Sequence<T>(size);
-        })
-        .function("resize",
-                  +[](css::uno::Sequence<T>& self, sal_Int32 size) {
-                      checkSequenceSize(size);
-                      self.realloc(size);
-                  })
+                checkSequenceSize(size);
+                self.realloc(size);
+            })
         .function("size", &css::uno::Sequence<T>::getLength)
-        .function("get",
-                  +[](css::uno::Sequence<T> const& self, sal_Int32 index) -> T const& {
-                      checkSequenceAccess(self, index);
-                      return self[index];
-                  })
-        .function("set", +[](css::uno::Sequence<T>& self, sal_Int32 index, T const& value) {
-            checkSequenceAccess(self, index);
-            self.getArray()[index] = value;
-        });
+        .function(
+            "get",
+            +[](css::uno::Sequence<T> const& self, sal_Int32 index) -> T const&
+            {
+                checkSequenceAccess(self, index);
+                return self[index];
+            })
+        .function(
+            "set",
+            +[](css::uno::Sequence<T>& self, sal_Int32 index, T const& value)
+            {
+                checkSequenceAccess(self, index);
+                self.getArray()[index] = value;
+            });
     registerUnoType<css::uno::Sequence<T>>();
 }
 

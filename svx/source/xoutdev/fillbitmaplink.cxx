@@ -328,7 +328,7 @@ void registerDeferredFormImageLinks(
         rEntries,
     sfx2::LinkManager& rLinkMgr)
 {
-    for (const auto & [ xWeak, aURL ] : rEntries)
+    for (const auto& [xWeak, aURL] : rEntries)
     {
         css::uno::Reference<css::beans::XPropertySet> xControl(xWeak);
         if (!xControl.is() || aURL.isEmpty())

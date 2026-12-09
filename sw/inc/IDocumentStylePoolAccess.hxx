@@ -67,7 +67,7 @@ public:
     virtual bool IsPoolPageDescUsed(SwPoolFormatId nId) const = 0;
 
 protected:
-    virtual ~IDocumentStylePoolAccess(){};
+    virtual ~IDocumentStylePoolAccess() {};
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

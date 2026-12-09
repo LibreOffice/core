@@ -275,9 +275,8 @@ void HistogramDataSequence::ensureCalculated()
                     = std::max(1, 2 - static_cast<int>(std::floor(std::log10(firstBinWidth))));
         }
         const double roundingScale = std::pow(10.0, labelDigits);
-        auto formatBoundary = [roundingScale](double value) {
-            return OUString::number(std::round(value * roundingScale) / roundingScale);
-        };
+        auto formatBoundary = [roundingScale](double value)
+        { return OUString::number(std::round(value * roundingScale) / roundingScale); };
 
         for (size_t i = 0; i < binRanges.size(); ++i)
         {

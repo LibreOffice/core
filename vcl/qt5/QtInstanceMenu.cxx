@@ -55,18 +55,20 @@ OUString QtInstanceMenu::popup_at_rect(weld::Widget* pParent, const tools::Recta
     (void)ePlace;
 
     OUString sActionId;
-    GetQtInstance().RunInMainThread([&] {
-        m_pMenu->adjustSize();
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            m_pMenu->adjustSize();
 
-        QtInstanceWidget* pQtParent = dynamic_cast<QtInstanceWidget*>(pParent);
-        assert(pQtParent && "No parent");
-        QWidget* pParentWidget = pQtParent->getQWidget();
-        assert(pParentWidget);
-        const QPoint aPos = pParentWidget->mapToGlobal(toQPoint(rRect.TopLeft()));
+            QtInstanceWidget* pQtParent = dynamic_cast<QtInstanceWidget*>(pParent);
+            assert(pQtParent && "No parent");
+            QWidget* pParentWidget = pQtParent->getQWidget();
+            assert(pParentWidget);
+            const QPoint aPos = pParentWidget->mapToGlobal(toQPoint(rRect.TopLeft()));
 
-        if (const QAction* pTriggeredAction = m_pMenu->exec(aPos))
-            sActionId = toOUString(pTriggeredAction->objectName());
-    });
+            if (const QAction* pTriggeredAction = m_pMenu->exec(aPos))
+                sActionId = toOUString(pTriggeredAction->objectName());
+        });
 
     return sActionId;
 }
@@ -75,10 +77,12 @@ void QtInstanceMenu::set_sensitive(const OUString& rIdent, bool bSensitive)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (QAction* pAction = getAction(rIdent))
-            pAction->setEnabled(bSensitive);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QAction* pAction = getAction(rIdent))
+                pAction->setEnabled(bSensitive);
+        });
 }
 
 bool QtInstanceMenu::get_sensitive(const OUString& rIdent) const
@@ -86,10 +90,12 @@ bool QtInstanceMenu::get_sensitive(const OUString& rIdent) const
     SolarMutexGuard g;
 
     bool bSensitive = false;
-    GetQtInstance().RunInMainThread([&] {
-        if (QAction* pAction = getAction(rIdent))
-            bSensitive = pAction->isEnabled();
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QAction* pAction = getAction(rIdent))
+                bSensitive = pAction->isEnabled();
+        });
 
     return bSensitive;
 }
@@ -98,10 +104,12 @@ void QtInstanceMenu::set_label(const OUString& rIdent, const OUString& rLabel)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (QAction* pAction = getAction(rIdent))
-            pAction->setText(toQString(rLabel));
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QAction* pAction = getAction(rIdent))
+                pAction->setText(toQString(rLabel));
+        });
 }
 
 OUString QtInstanceMenu::get_label(const OUString& rIdent) const
@@ -109,10 +117,12 @@ OUString QtInstanceMenu::get_label(const OUString& rIdent) const
     SolarMutexGuard g;
 
     OUString sLabel;
-    GetQtInstance().RunInMainThread([&] {
-        if (QAction* pAction = getAction(rIdent))
-            sLabel = toOUString(pAction->text());
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QAction* pAction = getAction(rIdent))
+                sLabel = toOUString(pAction->text());
+        });
 
     return sLabel;
 }
@@ -121,20 +131,24 @@ void QtInstanceMenu::set_tooltip_text(const OUString& rIdent, const OUString& rT
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (QAction* pAction = getAction(rIdent))
-            pAction->setToolTip(toQString(rTip));
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QAction* pAction = getAction(rIdent))
+                pAction->setToolTip(toQString(rTip));
+        });
 }
 
 void QtInstanceMenu::set_active(const OUString& rIdent, bool bActive)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (QAction* pAction = getAction(rIdent))
-            pAction->setChecked(bActive);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QAction* pAction = getAction(rIdent))
+                pAction->setChecked(bActive);
+        });
 }
 
 bool QtInstanceMenu::get_active(const OUString& rIdent) const
@@ -142,10 +156,12 @@ bool QtInstanceMenu::get_active(const OUString& rIdent) const
     SolarMutexGuard g;
 
     bool bActive = false;
-    GetQtInstance().RunInMainThread([&] {
-        if (QAction* pAction = getAction(rIdent))
-            bActive = pAction->isChecked();
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QAction* pAction = getAction(rIdent))
+                bActive = pAction->isChecked();
+        });
 
     return bActive;
 }
@@ -154,10 +170,12 @@ void QtInstanceMenu::set_visible(const OUString& rIdent, bool bVisible)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (QAction* pAction = getAction(rIdent))
-            pAction->setVisible(bVisible);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QAction* pAction = getAction(rIdent))
+                pAction->setVisible(bVisible);
+        });
 }
 
 void QtInstanceMenu::insert(int nPos, const OUString& rId, const OUString& rStr,
@@ -167,50 +185,56 @@ void QtInstanceMenu::insert(int nPos, const OUString& rId, const OUString& rStr,
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QAction* pAction = new QAction(vclToQtStringWithAccelerator(rStr));
-
-        insertAction(*pAction, rId, nPos);
-
-        pAction->setCheckable(eCheckRadioFalse != TRISTATE_INDET);
-        if (eCheckRadioFalse == TRISTATE_FALSE)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            // For Qt, all mutually exclusive actions/menu entries would usually be put
-            // into the same QActionGroup. However, LO currently manually implements logic
-            // to toggle all other entries off when one gets enabled and doesn't use the concept of groups.
-            // Creating a separate QActionGroup for each item causes each item to be displayed
-            // with a radio button and leaves control for manually toggling on/off.
-            QActionGroup* pActionGroup = new QActionGroup(pAction);
-            pActionGroup->addAction(pAction);
-        }
+            QAction* pAction = new QAction(vclToQtStringWithAccelerator(rStr));
 
-        if (pIconName && !pIconName->isEmpty())
-            pAction->setIcon(loadQPixmapIcon(*pIconName));
-        else if (pImageSurface)
-            pAction->setIcon(toQPixmap(*pImageSurface));
-        else if (rImage.is())
-            pAction->setIcon(toQPixmap(rImage));
-    });
+            insertAction(*pAction, rId, nPos);
+
+            pAction->setCheckable(eCheckRadioFalse != TRISTATE_INDET);
+            if (eCheckRadioFalse == TRISTATE_FALSE)
+            {
+                // For Qt, all mutually exclusive actions/menu entries would usually be put
+                // into the same QActionGroup. However, LO currently manually implements logic
+                // to toggle all other entries off when one gets enabled and doesn't use the concept of groups.
+                // Creating a separate QActionGroup for each item causes each item to be displayed
+                // with a radio button and leaves control for manually toggling on/off.
+                QActionGroup* pActionGroup = new QActionGroup(pAction);
+                pActionGroup->addAction(pAction);
+            }
+
+            if (pIconName && !pIconName->isEmpty())
+                pAction->setIcon(loadQPixmapIcon(*pIconName));
+            else if (pImageSurface)
+                pAction->setIcon(toQPixmap(*pImageSurface));
+            else if (rImage.is())
+                pAction->setIcon(toQPixmap(rImage));
+        });
 }
 
 void QtInstanceMenu::set_item_help_id(const OUString& rIdent, const OUString& rHelpId)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (QAction* pAction = getAction(rIdent))
-            QtInstanceWidget::setHelpId(*pAction, rHelpId);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QAction* pAction = getAction(rIdent))
+                QtInstanceWidget::setHelpId(*pAction, rHelpId);
+        });
 }
 
 void QtInstanceMenu::remove(const OUString& rId)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (QAction* pAction = getAction(rId))
-            m_pMenu->removeAction(pAction);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QAction* pAction = getAction(rId))
+                m_pMenu->removeAction(pAction);
+        });
 }
 
 void QtInstanceMenu::clear()
@@ -223,12 +247,14 @@ void QtInstanceMenu::insert_separator(int nPos, const OUString& rId)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QAction* pAction = new QAction;
-        insertAction(*pAction, rId, nPos);
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QAction* pAction = new QAction;
+            insertAction(*pAction, rId, nPos);
 
-        pAction->setSeparator(true);
-    });
+            pAction->setSeparator(true);
+        });
 }
 
 int QtInstanceMenu::n_children() const
@@ -246,11 +272,13 @@ OUString QtInstanceMenu::get_id(int nPos) const
     SolarMutexGuard g;
 
     OUString sId;
-    GetQtInstance().RunInMainThread([&] {
-        QList<QAction*> aActions = m_pMenu->actions();
-        if (nPos < aActions.size())
-            sId = toOUString(aActions.at(nPos)->objectName());
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QList<QAction*> aActions = m_pMenu->actions();
+            if (nPos < aActions.size())
+                sId = toOUString(aActions.at(nPos)->objectName());
+        });
 
     return sId;
 }
@@ -302,17 +330,19 @@ void QtInstanceMenu::showHelp()
 {
     SolarMutexGuard aGuard;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (!m_pCurrentAction)
-            return;
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (!m_pCurrentAction)
+                return;
 
-        const OUString sHelpId = QtInstanceWidget::getHelpId(*m_pCurrentAction);
-        if (sHelpId.isEmpty())
-            return;
+            const OUString sHelpId = QtInstanceWidget::getHelpId(*m_pCurrentAction);
+            if (sHelpId.isEmpty())
+                return;
 
-        if (Help* pHelp = Application::GetHelp())
-            pHelp->Start(sHelpId);
-    });
+            if (Help* pHelp = Application::GetHelp())
+                pHelp->Start(sHelpId);
+        });
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

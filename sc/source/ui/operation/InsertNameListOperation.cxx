@@ -81,7 +81,7 @@ bool InsertNameListOperation::runImplementation()
                 rDoc.BeginDrawUndo(); // because of adjusting heights
             }
 
-            std::unique_ptr<ScRangeData* []> ppSortArray(new ScRangeData*[nValidCount]);
+            std::unique_ptr<ScRangeData*[]> ppSortArray(new ScRangeData*[nValidCount]);
             sal_uInt16 j = 0;
             for (const auto& rEntry : *pLocalList)
             {
@@ -89,7 +89,7 @@ bool InsertNameListOperation::runImplementation()
                 if (!r.HasType(ScRangeData::Type::Database))
                     ppSortArray[j++] = &r;
             }
-            for (const auto & [ rName, rxData ] : rList)
+            for (const auto& [rName, rxData] : rList)
             {
                 ScRangeData& r = *rxData;
                 if (!r.HasType(ScRangeData::Type::Database) && !pLocalList->findByUpperName(rName))

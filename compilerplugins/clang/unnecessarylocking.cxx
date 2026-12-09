@@ -108,10 +108,10 @@ bool UnnecessaryLocking::VisitCompoundStmt(const CompoundStmt* compoundStmt)
             && !loplugin::isSamePathname(fn, SRCDIR
                                          "/chart2/source/controller/main/SelectionHelper.cxx")
             && !loplugin::isSamePathname(
-                   fn, SRCDIR "/chart2/source/controller/accessibility/AccessibleChartView.cxx")
+                fn, SRCDIR "/chart2/source/controller/accessibility/AccessibleChartView.cxx")
             && !loplugin::isSamePathname(fn, SRCDIR "/desktop/source/offacc/acceptor.cxx")
             && !loplugin::isSamePathname(
-                   fn, SRCDIR "/desktop/source/deployment/registry/component/dp_component.cxx")
+                fn, SRCDIR "/desktop/source/deployment/registry/component/dp_component.cxx")
             && !loplugin::isSamePathname(fn,
                                          SRCDIR "/desktop/source/deployment/gui/dp_gui_dialog2.cxx")
             && !loplugin::isSamePathname(fn, SRCDIR "/desktop/source/lib/init.cxx")
@@ -211,7 +211,7 @@ bool UnnecessaryLocking::VisitCompoundStmt(const CompoundStmt* compoundStmt)
             && !loplugin::isSamePathname(fn, SRCDIR "/sw/source/ui/vba/vbaapplication.cxx")
             && !loplugin::isSamePathname(fn, SRCDIR "/unoxml/source/dom/documentbuilder.cxx")
             && !loplugin::isSamePathname(
-                   fn, SRCDIR "/sd/source/ui/accessibility/AccessibleDrawDocumentView.cxx")
+                fn, SRCDIR "/sd/source/ui/accessibility/AccessibleDrawDocumentView.cxx")
             && !loplugin::isSamePathname(fn, SRCDIR "/starmath/source/accessibility.cxx")
             && !loplugin::isSamePathname(fn,
                                          SRCDIR "/starmath/source/AccessibleSmElementsControl.cxx"))

@@ -51,7 +51,7 @@ class SAL_WARN_UNUSED SVXCORE_DLLPUBLIC SvxRatioConnector final
 
 public:
     SvxRatioConnector(ConnectorType conType)
-        : m_aConType(conType){};
+        : m_aConType(conType) {};
 };
 
 #endif

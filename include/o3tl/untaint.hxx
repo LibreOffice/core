@@ -20,10 +20,9 @@ namespace o3tl
 // For use when std::inf is an acceptable result
 [[nodiscard]]
 #if defined __clang__ || defined __GNUC__
-    __attribute__((no_sanitize("float-divide-by-zero")))
+__attribute__((no_sanitize("float-divide-by-zero")))
 #endif
-    inline double
-    div_allow_zero(double a, double b)
+inline double div_allow_zero(double a, double b)
 {
 #if defined(__COVERITY__) && __COVERITY_MAJOR__ <= 2024
     assert(b != 0 && "suppress floating point divide_by_zero");
@@ -33,7 +32,7 @@ namespace o3tl
 
 // std::min wrapped to inform coverity that the result is now deemed sanitized
 // coverity[ -taint_source ]
-template <typename T>[[nodiscard]] inline T sanitizing_min(T a, T b) { return std::min(a, b); }
+template <typename T> [[nodiscard]] inline T sanitizing_min(T a, T b) { return std::min(a, b); }
 
 // To sanitize in/de-crementing value where the result is known by the caller to be guaranteed to fit in
 // the source type range without over/under-flow

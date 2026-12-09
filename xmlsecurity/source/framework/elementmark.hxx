@@ -54,7 +54,7 @@ protected:
 
 public:
     ElementMark(sal_Int32 nSecurityId, sal_Int32 nBufferId);
-    virtual ~ElementMark(){};
+    virtual ~ElementMark() {};
 
     BufferNode* getBufferNode() const { return m_pBufferNode; }
     void setBufferNode(const BufferNode* pBufferNode);

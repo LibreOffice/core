@@ -225,7 +225,7 @@ double stringToDouble(CharT const* pBegin, CharT const* pEnd, CharT cDecSeparato
         struct Buf_t
         {
             std::unique_ptr<char[]> stringInHeap;
-            std::unique_ptr<const CharT* []> mapInHeap;
+            std::unique_ptr<const CharT*[]> mapInHeap;
             char stringOnStack[256];
             const CharT* mapOnStack[256];
             char* string = stringOnStack;
@@ -236,7 +236,7 @@ double stringToDouble(CharT const* pBegin, CharT const* pEnd, CharT cDecSeparato
                 if (bufsize > 256)
                 {
                     stringInHeap = std::make_unique_for_overwrite<char[]>(bufsize);
-                    mapInHeap = std::make_unique_for_overwrite<const CharT* []>(bufsize);
+                    mapInHeap = std::make_unique_for_overwrite<const CharT*[]>(bufsize);
                     string = stringInHeap.get();
                     map = mapInHeap.get();
                 }

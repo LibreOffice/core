@@ -282,7 +282,8 @@ DECLARE_OOXMLEXPORT_TEST(mathtype, "mathtype.docx")
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf8255)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // A full-page-wide multi-page floating table should be allowed to split:
         uno::Reference<text::XTextFramesSupplier> xDocument(mxComponent, uno::UNO_QUERY);
         uno::Reference<beans::XPropertySet> xFrame(
@@ -332,9 +333,8 @@ DECLARE_OOXMLEXPORT_TEST(testTdf89702, "tdf89702.docx")
     uno::Sequence<beans::PropertyValue> aLevel;
     xLevels->getByIndex(1) >>= aLevel; // 2nd level
     OUString aCharStyleName = std::find_if(std::cbegin(aLevel), std::cend(aLevel),
-                                           [](const beans::PropertyValue& rValue) {
-                                               return rValue.Name == "CharStyleName";
-                                           })
+                                           [](const beans::PropertyValue& rValue)
+                                           { return rValue.Name == "CharStyleName"; })
                                   ->Value.get<OUString>();
 
     // Make sure that the font name is Arial, this was Verdana.
@@ -482,7 +482,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf169024_verticalTopFrame)
     // Given an SW frame anchored TO_CHAR, vertically aligned above (top) the Line of Text
     // gets exported as 'bottom' in DOCX, and import maps 'bottom' to top of Line of Text again
 
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // To Character anchored Line of Text needs to be LINE_TOP in order for the GUI to pick it up
         CPPUNIT_ASSERT_EQUAL(text::RelOrientation::TEXT_LINE,
                              getProperty<sal_Int16>(getShape(1), u"VertOrientRelation"_ustr));
@@ -632,9 +633,8 @@ DECLARE_OOXMLEXPORT_TEST(testTdf95213, "tdf95213.docx")
     uno::Sequence<beans::PropertyValue> aLevel;
     xLevels->getByIndex(1) >>= aLevel; // 2nd level
     OUString aName = std::find_if(std::cbegin(aLevel), std::cend(aLevel),
-                                  [](const beans::PropertyValue& rValue) {
-                                      return rValue.Name == "CharStyleName";
-                                  })
+                                  [](const beans::PropertyValue& rValue)
+                                  { return rValue.Name == "CharStyleName"; })
                          ->Value.get<OUString>();
 
     uno::Reference<beans::XPropertySet> xStyle(getStyles(u"CharacterStyles"_ustr)->getByName(aName),
@@ -657,7 +657,8 @@ DECLARE_OOXMLEXPORT_TEST(testTdf97371, "tdf97371.docx")
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf99140)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // A multi-page floating table appeared only on the first page.
         SwDoc* pDoc = getSwDoc();
         SwRootFrame* pLayout = pDoc->getIDocumentLayoutAccess().GetCurrentLayout();
@@ -721,7 +722,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTableMarginAdjustment)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf119760_tableInTablePosition)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextTablesSupplier> xTablesSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xTables(xTablesSupplier->getTextTables(),
                                                         uno::UNO_QUERY);
@@ -957,7 +959,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf133363)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf138093)
 {
-    auto verify = [this](bool bIsExport = false) {
+    auto verify = [this](bool bIsExport = false)
+    {
         if (bIsExport)
         {
             uno::Reference<text::XTextTablesSupplier> xTablesSupplier(mxComponent, uno::UNO_QUERY);
@@ -1056,7 +1059,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf138093B)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf131722)
 {
-    auto verify = [this](bool bIsExport = false) {
+    auto verify = [this](bool bIsExport = false)
+    {
         if (bIsExport)
         {
             uno::Reference<text::XTextTablesSupplier> xTablesSupplier(mxComponent, uno::UNO_QUERY);

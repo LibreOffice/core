@@ -221,7 +221,8 @@ CPPUNIT_TEST_FIXTURE(TestFormula2, testPearsonOperandErrorPrecedence)
 {
     m_pDoc->InsertTab(0, u"Formula"_ustr);
 
-    auto checkOperandErrorPrecedence = [&](FormulaError xError, FormulaError yError) {
+    auto checkOperandErrorPrecedence = [&](FormulaError xError, FormulaError yError)
+    {
         ScMatrixRef x = new ScMatrix(2, 2, 0.0);
         ScMatrixRef y = new ScMatrix(2, 2, 0.0);
         x->PutError(xError, 0, 0);
@@ -1351,8 +1352,8 @@ CPPUNIT_TEST_FIXTURE(TestFormula2, testFuncDATEDIF)
         { "2007-01-01", "2007-01-31", "md", "30", "=DATEDIF(A12;B12;C12)" },
         { "2007-02-01", "2009-03-01", "md", "0", "=DATEDIF(A13;B13;C13)" },
         { "2008-02-01", "2009-03-01", "md", "0", "=DATEDIF(A14;B14;C14)" },
-        { "2007-01-02", "2007-01-01", "md", "Err:502",
-          "=DATEDIF(A15;B15;C15)" } // fail date1 > date2
+        { "2007-01-02", "2007-01-01", "md", "Err:502", "=DATEDIF(A15;B15;C15)" }
+        // fail date1 > date2
     };
 
     clearRange(m_pDoc, ScRange(0, 0, 0, 4, aData.size(), 0));
@@ -4194,12 +4195,12 @@ CPPUNIT_TEST_FIXTURE(TestFormula2, testTdf97369)
     auto lExpectedinG = [](SCROW n) { return ((n + 1) * n) / 2.0; };
     columnTest(6, u"=SUM(A$1:A10)"_ustr, lExpectedinG);
 
-    auto lExpectedinH = [=](SCROW n) {
-        return 3.0 * (((2 * n + 1 - ROW_RANGE) * ROW_RANGE) / 2) + ROW_RANGE * (SHIFT1 + SHIFT2);
-    };
+    auto lExpectedinH = [=](SCROW n)
+    { return 3.0 * (((2 * n + 1 - ROW_RANGE) * ROW_RANGE) / 2) + ROW_RANGE * (SHIFT1 + SHIFT2); };
     columnTest(7, u"=SUM(A1:C10)"_ustr, lExpectedinH);
 
-    auto lExpectedinI = [=](SCROW) {
+    auto lExpectedinI = [=](SCROW)
+    {
         return 3.0 * (((2 * START1 + 1 - ROW_RANGE) * ROW_RANGE) / 2)
                + ROW_RANGE * (SHIFT1 + SHIFT2);
     };
@@ -5902,7 +5903,8 @@ CPPUNIT_TEST_FIXTURE(TestFormula2, testSpillMatrixUndoRedoRefCellBlocker)
     CPPUNIT_ASSERT(pFormulaCell);
     CPPUNIT_ASSERT_EQUAL(sal_Int32(FormulaError::NONE), sal_Int32(pFormulaCell->GetErrCode()));
 
-    auto assertExpanded = [&](const char* label) {
+    auto assertExpanded = [&](const char* label)
+    {
         SCCOL nCols = 0;
         SCROW nRows = 0;
         pFormulaCell->GetMatColsRows(nCols, nRows);
@@ -6197,7 +6199,8 @@ CPPUNIT_TEST_FIXTURE(TestFormula2, testSpillMatrixUndoRedoBlockerDelete)
     aBlockerMark.SetMarkArea(ScRange(ScAddress(0, 1, 0)));
     rFunc.DeleteContents(aBlockerMark, InsertDeleteFlags::CONTENTS, true, true);
 
-    auto assertExpanded = [&](const char* label) {
+    auto assertExpanded = [&](const char* label)
+    {
         SCCOL nCols = 0;
         SCROW nRows = 0;
         pFormulaCell->GetMatColsRows(nCols, nRows);
@@ -6263,7 +6266,8 @@ CPPUNIT_TEST_FIXTURE(TestFormula2, testSpillMatrixUndoRedoInputChange)
     ScFormulaCell* pFormulaCell = m_pDoc->GetFormulaCell(ScAddress(0, 0, 0));
     CPPUNIT_ASSERT(pFormulaCell);
 
-    auto assertSpilled = [&](const char* label) {
+    auto assertSpilled = [&](const char* label)
+    {
         CPPUNIT_ASSERT_EQUAL_MESSAGE(label, sal_Int32(FormulaError::Spill),
                                      sal_Int32(pFormulaCell->GetErrCode()));
         CPPUNIT_ASSERT_EQUAL_MESSAGE(label, u"#SPILL!"_ustr, m_pDoc->GetString(ScAddress(0, 0, 0)));
@@ -6272,7 +6276,8 @@ CPPUNIT_TEST_FIXTURE(TestFormula2, testSpillMatrixUndoRedoInputChange)
         CPPUNIT_ASSERT_EQUAL_MESSAGE(label, u"blocker"_ustr, m_pDoc->GetString(ScAddress(0, 3, 0)));
     };
 
-    auto assertResolved = [&](const char* label) {
+    auto assertResolved = [&](const char* label)
+    {
         // UNIQUE collapsed to three values, fits in A1:A3, blocker at A4
         // is outside the matrix range and stays.
         SCCOL nCols = 0;
@@ -7189,10 +7194,12 @@ CPPUNIT_TEST_FIXTURE(TestFormula2, testFuncARRAYTOTEXTBooleanLocale)
     const OUString aPreviousLocale = aLocaleOptions.GetLanguageTag().getBcp47();
     aLocaleOptions.SetLocaleConfigString(u"de-DE"_ustr);
     aLocaleOptions.Commit();
-    comphelper::ScopeGuard aLocaleGuard([&aLocaleOptions, &aPreviousLocale] {
-        aLocaleOptions.SetLocaleConfigString(aPreviousLocale);
-        aLocaleOptions.Commit();
-    });
+    comphelper::ScopeGuard aLocaleGuard(
+        [&aLocaleOptions, &aPreviousLocale]
+        {
+            aLocaleOptions.SetLocaleConfigString(aPreviousLocale);
+            aLocaleOptions.Commit();
+        });
     FormulaSeparatorsSwitch aSeparatorsSwitch(u";"_ustr, u"."_ustr, u";"_ustr);
 
     sc::AutoCalcSwitch aACSwitch(*m_pDoc, true);
@@ -7225,10 +7232,12 @@ CPPUNIT_TEST_FIXTURE(TestFormula2, testFuncARRAYTOTEXTFormulaSeparators)
     const OUString aPreviousLocale = aLocaleOptions.GetLanguageTag().getBcp47();
     aLocaleOptions.SetLocaleConfigString(u"de-DE"_ustr);
     aLocaleOptions.Commit();
-    comphelper::ScopeGuard aLocaleGuard([&aLocaleOptions, &aPreviousLocale] {
-        aLocaleOptions.SetLocaleConfigString(aPreviousLocale);
-        aLocaleOptions.Commit();
-    });
+    comphelper::ScopeGuard aLocaleGuard(
+        [&aLocaleOptions, &aPreviousLocale]
+        {
+            aLocaleOptions.SetLocaleConfigString(aPreviousLocale);
+            aLocaleOptions.Commit();
+        });
     FormulaSeparatorsSwitch aSeparatorsSwitch(u";"_ustr, u"."_ustr, u";"_ustr);
 
     sc::AutoCalcSwitch aACSwitch(*m_pDoc, true);
@@ -7413,7 +7422,7 @@ CPPUNIT_TEST_FIXTURE(TestFormula2, testFunctionValueKeepsItsNameThroughOOXML)
     const std::vector<std::tuple<OUString, OUString, OpCode>> aFormulas{
         { u"BYCOL(A1:B4;SORT)"_ustr, u"_xlfn.BYCOL(A1:B4,_xleta.SORT)"_ustr, ocSort },
     };
-    for (const auto & [ aNative, aOoxml, eFunction ] : aFormulas)
+    for (const auto& [aNative, aOoxml, eFunction] : aFormulas)
     {
         CPPUNIT_ASSERT_EQUAL(aOoxml, compileAndPrintAsOoxml(*m_pDoc, aNative));
 
@@ -8017,7 +8026,8 @@ CPPUNIT_TEST_FIXTURE(TestFormula2, testAUnionListMeetsTheIntersectionOperator)
     m_pDoc->SetValue(ScAddress(0, 1, 0), 40.0);
     m_pDoc->SetValue(ScAddress(1, 1, 0), 300.0);
 
-    auto setOoxmlFormula = [this](const ScAddress& rPosition, const OUString& rFormula) {
+    auto setOoxmlFormula = [this](const ScAddress& rPosition, const OUString& rFormula)
+    {
         ScCompiler aCompiler(*m_pDoc, rPosition, formula::FormulaGrammar::GRAM_OOXML);
         std::unique_ptr<ScTokenArray> pArray = aCompiler.CompileString(rFormula);
         aCompiler.CompileTokenArray();

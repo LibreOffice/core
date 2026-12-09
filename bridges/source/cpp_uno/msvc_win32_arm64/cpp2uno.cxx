@@ -65,7 +65,8 @@ void call(bridges::cpp_uno::shared::CppInterfaceProxy* proxy,
     bool retConv = rtd != 0 && bridges::cpp_uno::shared::relatesToInterfaceType(rtd);
 
     void* retin = retKind == RETURN_KIND_INDIRECT && !retConv ? indirectRet
-                                                              : rtd == 0 ? 0 : alloca(rtd->nSize);
+                  : rtd == 0                                  ? 0
+                                                              : alloca(rtd->nSize);
     void** args = static_cast<void**>(alloca(count * sizeof(void*)));
     void** cppArgs = static_cast<void**>(alloca(count * sizeof(void*)));
     typelib_TypeDescription** argtds

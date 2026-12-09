@@ -445,9 +445,10 @@ OUString decodeSpecialCharacters(std::u16string_view aText, rtl_TextEncoding eEn
             const sal_Unicode cCode = rtl::toAsciiLowerCase(aText[i + 2]);
             if (cCode == 'c' || cCode == 'd' || cCode == 'p' || cCode == '%')
             {
-                aResult.append(cCode == 'c'
-                                   ? u'\u2205'
-                                   : cCode == 'd' ? u'\u00b0' : cCode == 'p' ? u'\u00b1' : u'%');
+                aResult.append(cCode == 'c'   ? u'\u2205'
+                               : cCode == 'd' ? u'\u00b0'
+                               : cCode == 'p' ? u'\u00b1'
+                                              : u'%');
                 i += 3;
                 continue;
             }

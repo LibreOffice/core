@@ -344,27 +344,29 @@ IMPL_LINK_NOARG(SwContentControlDlg, InsertHdl, weld::Button&, void)
     std::shared_ptr<SwContentControlListItem> aItem = std::make_shared<SwContentControlListItem>();
     SwAbstractDialogFactory& rFact = swui::GetFactory();
     m_xListItemDialog = rFact.CreateSwContentControlListItemDlg(m_xDialog.get(), *aItem);
-    m_xListItemDialog->StartExecuteAsync([ this, aItem = std::move(aItem) ](sal_Int32 nResult) {
-        if (nResult == RET_OK)
+    m_xListItemDialog->StartExecuteAsync(
+        [this, aItem = std::move(aItem)](sal_Int32 nResult)
         {
-            if (aItem->m_aDisplayText.isEmpty() && aItem->m_aValue.isEmpty())
+            if (nResult == RET_OK)
             {
-                // Maintain the invariant that value can't be empty.
-                return;
+                if (aItem->m_aDisplayText.isEmpty() && aItem->m_aValue.isEmpty())
+                {
+                    // Maintain the invariant that value can't be empty.
+                    return;
+                }
+
+                if (aItem->m_aValue.isEmpty())
+                {
+                    aItem->m_aValue = aItem->m_aDisplayText;
+                }
+
+                int nRow = m_xListItems->n_children();
+                m_xListItems->append_text(aItem->m_aDisplayText);
+                m_xListItems->set_text(nRow, aItem->m_aValue, 1);
             }
 
-            if (aItem->m_aValue.isEmpty())
-            {
-                aItem->m_aValue = aItem->m_aDisplayText;
-            }
-
-            int nRow = m_xListItems->n_children();
-            m_xListItems->append_text(aItem->m_aDisplayText);
-            m_xListItems->set_text(nRow, aItem->m_aValue, 1);
-        }
-
-        m_xListItemDialog.disposeAndClear();
-    });
+            m_xListItemDialog.disposeAndClear();
+        });
 }
 
 IMPL_LINK_NOARG(SwContentControlDlg, RenameHdl, weld::Button&, void)
@@ -381,7 +383,8 @@ IMPL_LINK_NOARG(SwContentControlDlg, RenameHdl, weld::Button&, void)
     SwAbstractDialogFactory& rFact = swui::GetFactory();
     m_xListItemDialog = rFact.CreateSwContentControlListItemDlg(m_xDialog.get(), *aItem);
     m_xListItemDialog->StartExecuteAsync(
-        [ this, aItem = std::move(aItem), nRow ](sal_Int32 nResult) {
+        [this, aItem = std::move(aItem), nRow](sal_Int32 nResult)
+        {
             if (nResult == RET_OK)
             {
                 if (aItem->m_aDisplayText.isEmpty() && aItem->m_aValue.isEmpty())

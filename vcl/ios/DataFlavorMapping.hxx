@@ -37,7 +37,7 @@
 class DataProvider
 {
 public:
-    virtual ~DataProvider(){};
+    virtual ~DataProvider() {};
 
     /* Get the clipboard data in the system format.
      The caller has to retain/release the returned

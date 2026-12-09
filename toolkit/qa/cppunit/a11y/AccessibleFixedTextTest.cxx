@@ -133,7 +133,8 @@ void AccessibleFixedTextTest::runInterfaceTests(
 
     uno::Reference<accessibility::XAccessibleEventBroadcaster> xAccessibleEventBroadcaster(
         rxContext, uno::UNO_QUERY_THROW);
-    auto aFireEventFunc = [&rxFixedTextWindow] {
+    auto aFireEventFunc = [&rxFixedTextWindow]
+    {
         rxFixedTextWindow->setEnable(false);
         rxFixedTextWindow->setEnable(true);
     };

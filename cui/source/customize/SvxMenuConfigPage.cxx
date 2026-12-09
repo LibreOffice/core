@@ -268,13 +268,14 @@ void SvxMenuConfigPage::SelectElement()
     {
         SvxEntries* pEntries = pMenuData->GetEntries();
 
-        rTreeView.bulk_insert_for_each(
-            pEntries->size(), [this, &rTreeView, pEntries](weld::TreeIter& rIter, int nIdx) {
-                auto const& entry = (*pEntries)[nIdx];
-                OUString sId(weld::toId(entry));
-                rTreeView.set_id(rIter, sId);
-                InsertEntryIntoUI(entry, rTreeView, rIter, true);
-            });
+        rTreeView.bulk_insert_for_each(pEntries->size(),
+                                       [this, &rTreeView, pEntries](weld::TreeIter& rIter, int nIdx)
+                                       {
+                                           auto const& entry = (*pEntries)[nIdx];
+                                           OUString sId(weld::toId(entry));
+                                           rTreeView.set_id(rIter, sId);
+                                           InsertEntryIntoUI(entry, rTreeView, rIter, true);
+                                       });
     }
 
     UpdateButtonStates();

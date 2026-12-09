@@ -19,9 +19,9 @@ CPPUNIT_TEST_FIXTURE(test::AccessibleTestBase, SelfTestIncorrectDialog)
 {
     load(u"private:factory/swriter"_ustr);
 
-    auto dialogWaiter = awaitDialog(u"This Dialog Does Not Exist", [](Dialog&) {
-        CPPUNIT_ASSERT_MESSAGE("This code should not be reached", false);
-    });
+    auto dialogWaiter
+        = awaitDialog(u"This Dialog Does Not Exist", [](Dialog&)
+                      { CPPUNIT_ASSERT_MESSAGE("This code should not be reached", false); });
 
     CPPUNIT_ASSERT(activateMenuItem(u"Insert", u"Section..."));
     /* Make sure an incorrect dialog popping up is caught and raises.  The exception is thrown in
@@ -51,9 +51,9 @@ CPPUNIT_TEST_FIXTURE(test::AccessibleTestBase, SelfTestNoDialog)
 {
     load(u"private:factory/swriter"_ustr);
 
-    auto dialogWaiter = awaitDialog(u"This Dialog Did Not Show Up", [](Dialog&) {
-        CPPUNIT_ASSERT_MESSAGE("This code should not be reached", false);
-    });
+    auto dialogWaiter
+        = awaitDialog(u"This Dialog Did Not Show Up", [](Dialog&)
+                      { CPPUNIT_ASSERT_MESSAGE("This code should not be reached", false); });
 
     // as we don't actually call any dialog up, this should fail after a timeout
     CPPUNIT_ASSERT(!dialogWaiter->waitEndDialog());

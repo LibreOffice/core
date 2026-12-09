@@ -201,7 +201,7 @@ void RtfExport::ExportGrfBullet(const SwTextNode& /*rNd*/)
     // Noop, would be too late, see WriteNumbering() instead.
 }
 
-void RtfExport::WriteChar(sal_Unicode /*c*/) { /* WriteChar() has nothing to do for rtf. */}
+void RtfExport::WriteChar(sal_Unicode /*c*/) { /* WriteChar() has nothing to do for rtf. */ }
 
 static bool IsExportNumRule(const SwNumRule& rRule)
 {
@@ -1352,24 +1352,30 @@ void RtfExport::OutColorTable()
         pCol = rPool.GetUserDefaultItem(RES_CHRATR_COLOR);
         if (pCol)
             InsColor(pCol->GetValue());
-        m_rDoc.ForEachCharacterColorItem([this](const SvxColorItem& rColorItem) -> bool {
-            InsColor(rColorItem.GetValue());
-            return true;
-        });
+        m_rDoc.ForEachCharacterColorItem(
+            [this](const SvxColorItem& rColorItem) -> bool
+            {
+                InsColor(rColorItem.GetValue());
+                return true;
+            });
 
         auto pUnder = GetDfltAttr(RES_CHRATR_UNDERLINE);
         InsColor(pUnder->GetColor());
-        m_rDoc.ForEachCharacterUnderlineItem([this](const SvxUnderlineItem& rUnder) -> bool {
-            InsColor(rUnder.GetColor());
-            return true;
-        });
+        m_rDoc.ForEachCharacterUnderlineItem(
+            [this](const SvxUnderlineItem& rUnder) -> bool
+            {
+                InsColor(rUnder.GetColor());
+                return true;
+            });
 
         auto pOver = GetDfltAttr(RES_CHRATR_OVERLINE);
         InsColor(pOver->GetColor());
-        m_rDoc.ForEachOverlineItem([this](const SvxOverlineItem& rOver) -> bool {
-            InsColor(rOver.GetColor());
-            return true;
-        });
+        m_rDoc.ForEachOverlineItem(
+            [this](const SvxOverlineItem& rOver) -> bool
+            {
+                InsColor(rOver.GetColor());
+                return true;
+            });
     }
 
     // background color
@@ -1382,10 +1388,12 @@ void RtfExport::OutColorTable()
         {
             InsColor(pBackground->GetColor());
         }
-        m_rDoc.ForEachBackgroundBrushItem([this](const SvxBrushItem& rBrush) -> bool {
-            InsColor(rBrush.GetColor());
-            return true;
-        });
+        m_rDoc.ForEachBackgroundBrushItem(
+            [this](const SvxBrushItem& rBrush) -> bool
+            {
+                InsColor(rBrush.GetColor());
+                return true;
+            });
     }
     {
         const SvxBrushItem* pBackground = GetDfltAttr(RES_CHRATR_BACKGROUND);
@@ -1395,10 +1403,12 @@ void RtfExport::OutColorTable()
         {
             InsColor(pBackground->GetColor());
         }
-        m_rDoc.ForEachCharacterBackgroundBrushItem([this](const SvxBrushItem& rBrush) -> bool {
-            InsColor(rBrush.GetColor());
-            return true;
-        });
+        m_rDoc.ForEachCharacterBackgroundBrushItem(
+            [this](const SvxBrushItem& rBrush) -> bool
+            {
+                InsColor(rBrush.GetColor());
+                return true;
+            });
     }
 
     // shadow color
@@ -1410,10 +1420,12 @@ void RtfExport::OutColorTable()
         {
             InsColor(pShadow->GetColor());
         }
-        m_rDoc.ForEachShadowItem([this](const SvxShadowItem& rShadow) -> bool {
-            InsColor(rShadow.GetColor());
-            return true;
-        });
+        m_rDoc.ForEachShadowItem(
+            [this](const SvxShadowItem& rShadow) -> bool
+            {
+                InsColor(rShadow.GetColor());
+                return true;
+            });
     }
 
     // frame border color
@@ -1421,20 +1433,24 @@ void RtfExport::OutColorTable()
         const SvxBoxItem* pBox = rPool.GetUserDefaultItem(RES_BOX);
         if (nullptr != pBox)
             InsColorLine(*pBox);
-        m_rDoc.ForEachBoxItem([this](const SvxBoxItem& rBox) -> bool {
-            InsColorLine(rBox);
-            return true;
-        });
+        m_rDoc.ForEachBoxItem(
+            [this](const SvxBoxItem& rBox) -> bool
+            {
+                InsColorLine(rBox);
+                return true;
+            });
     }
 
     {
         const SvxBoxItem* pCharBox = rPool.GetUserDefaultItem(RES_CHRATR_BOX);
         if (pCharBox)
             InsColorLine(*pCharBox);
-        m_rDoc.ForEachCharacterBoxItem([this](const SvxBoxItem& rCharBox) -> bool {
-            InsColorLine(rCharBox);
-            return true;
-        });
+        m_rDoc.ForEachCharacterBoxItem(
+            [this](const SvxBoxItem& rCharBox) -> bool
+            {
+                InsColorLine(rCharBox);
+                return true;
+            });
     }
 
     // TextFrame or paragraph background solid fill.
@@ -1475,7 +1491,7 @@ sal_uInt16 RtfExport::GetRedline(const OUString& rAuthor)
 {
     const sal_uInt16 nId = m_aRedlineTable.size();
     // insert if we don't already have one
-    auto[it, inserted] = m_aRedlineTable.insert(std::pair<OUString, sal_uInt16>(rAuthor, nId));
+    auto [it, inserted] = m_aRedlineTable.insert(std::pair<OUString, sal_uInt16>(rAuthor, nId));
     (void)inserted;
     return it->second;
 }

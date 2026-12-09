@@ -470,7 +470,8 @@ struct LoAccessibleClass
 static void lo_accessible_range_init(gpointer iface_, gpointer);
 static gboolean lo_accessible_range_set_current_value(GtkAccessibleRange* self, double fNewValue);
 
-extern "C" {
+extern "C"
+{
 typedef GType (*GetGIfaceType)();
 }
 const struct

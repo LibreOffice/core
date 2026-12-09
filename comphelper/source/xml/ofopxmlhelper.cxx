@@ -133,9 +133,8 @@ OUString GetContentTypeByName(
     // Override. Matching part names and extensions is done ignoring case.
     const OUString aPartName = rFilename.startsWith("/") ? rFilename : "/" + rFilename;
     const auto itOverride = std::find_if(rOverrides.begin(), rOverrides.end(),
-                                         [&aPartName](const beans::StringPair& rPair) {
-                                             return rPair.First.equalsIgnoreAsciiCase(aPartName);
-                                         });
+                                         [&aPartName](const beans::StringPair& rPair)
+                                         { return rPair.First.equalsIgnoreAsciiCase(aPartName); });
     if (itOverride != rOverrides.end())
         return itOverride->Second;
 
@@ -145,9 +144,8 @@ OUString GetContentTypeByName(
         return OUString();
     const OUString aExtension = aPartName.copy(nDotOffset + 1);
     const auto itDefault = std::find_if(rDefaults.begin(), rDefaults.end(),
-                                        [&aExtension](const beans::StringPair& rPair) {
-                                            return rPair.First.equalsIgnoreAsciiCase(aExtension);
-                                        });
+                                        [&aExtension](const beans::StringPair& rPair)
+                                        { return rPair.First.equalsIgnoreAsciiCase(aExtension); });
     if (itDefault != rDefaults.end())
         return itDefault->Second;
 

@@ -126,8 +126,8 @@ bool WinSkiaSalGraphicsImpl::RenderAndCacheNativeControl(SkiaCompatibleDC& rWhit
     return true;
 }
 
-sk_sp<SkTypeface>
-WinSkiaSalGraphicsImpl::createDirectWriteTypeface(const WinFontInstance* pWinFont) try
+sk_sp<SkTypeface> WinSkiaSalGraphicsImpl::createDirectWriteTypeface(const WinFontInstance* pWinFont)
+try
 {
     using sal::systools::ThrowIfFailed;
     if (!dwriteDone)

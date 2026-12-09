@@ -1530,10 +1530,12 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest3, testTdf147206)
     // get url of heading cross reference mark
     IDocumentMarkAccess& rIDMA(*pDoc->getIDocumentMarkAccess());
     auto const headingMark
-        = std::find_if(rIDMA.getAllMarksBegin(), rIDMA.getAllMarksEnd(), [](auto const* const it) {
-              return it->GetName().toString().startsWith(
-                  IDocumentMarkAccess::GetCrossRefHeadingBookmarkNamePrefix());
-          });
+        = std::find_if(rIDMA.getAllMarksBegin(), rIDMA.getAllMarksEnd(),
+                       [](auto const* const it)
+                       {
+                           return it->GetName().toString().startsWith(
+                               IDocumentMarkAccess::GetCrossRefHeadingBookmarkNamePrefix());
+                       });
     CPPUNIT_ASSERT(headingMark != rIDMA.getAllMarksEnd());
     OUString const headingLink("#" + (*headingMark)->GetName().toString());
 

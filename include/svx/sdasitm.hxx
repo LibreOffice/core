@@ -111,8 +111,8 @@ inline SdrOnOffItem makeSdrTextWordWrapItem(bool bAuto)
 
 // some useful inline methods
 
-size_t SdrCustomShapeGeometryItem::PropertyPairHash::
-operator()(const SdrCustomShapeGeometryItem::PropertyPair& r1) const
+size_t SdrCustomShapeGeometryItem::PropertyPairHash::operator()(
+    const SdrCustomShapeGeometryItem::PropertyPair& r1) const
 {
     size_t hash = 17;
     hash = hash * 37 + r1.first.hashCode();

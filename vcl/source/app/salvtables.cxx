@@ -95,9 +95,8 @@ void SalBitmap::DropScaledCache()
     {
         auto& rCache = pSVData->maGDIData.maScaleCache;
 
-        rCache.remove_if([this](const lru_scale_cache::key_value_pair_t& rKeyValuePair) {
-            return rKeyValuePair.first.mpBitmap == this;
-        });
+        rCache.remove_if([this](const lru_scale_cache::key_value_pair_t& rKeyValuePair)
+                         { return rKeyValuePair.first.mpBitmap == this; });
     }
 }
 

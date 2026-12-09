@@ -508,7 +508,8 @@ void lcl_insertAdjacentReferenceFields(const uno::Reference<lang::XComponent>& x
     xText->insertControlCharacter(xCursor, text::ControlCharacter::PARAGRAPH_BREAK,
                                   /*bAbsorb=*/false);
 
-    auto insertReferenceField = [&]() {
+    auto insertReferenceField = [&]()
+    {
         xCursor->gotoEnd(/*bExpand=*/false);
         uno::Reference<text::XTextField> xField(
             xFactory->createInstance(u"com.sun.star.text.TextField.GetReference"_ustr),
@@ -585,8 +586,8 @@ CPPUNIT_TEST_FIXTURE(PdfExportTest2, testAdjacentReferenceFieldLinksWideCaret)
     // The width of the text caret is a desktop setting, and can be set wider than a small
     // glyph. The clickable areas stay independent of it.
     AllSettings aOldSettings(Application::GetSettings());
-    comphelper::ScopeGuard aSettingsGuard(
-        [&aOldSettings] { Application::SetSettings(aOldSettings); });
+    comphelper::ScopeGuard aSettingsGuard([&aOldSettings]
+                                          { Application::SetSettings(aOldSettings); });
     AllSettings aSettings(aOldSettings);
     StyleSettings aStyleSettings(aSettings.GetStyleSettings());
     // 6 pixels is 90 twips at 96 dots per inch, wider than an 8 point digit.
@@ -1713,8 +1714,7 @@ CPPUNIT_TEST_FIXTURE(PdfExportTest2, testTdf139736)
         ArtifactProps1,
         ArtifactProps2,
         Tagged
-    } state
-        = Default;
+    } state = Default;
 
     int nLine(0);
     int nTagged(0);
@@ -1833,8 +1833,7 @@ CPPUNIT_TEST_FIXTURE(PdfExportTest2, testTdf152231)
         Default,
         Artifact,
         Tagged
-    } state
-        = Default;
+    } state = Default;
 
     int nLine(0);
     int nTagged(0);
@@ -2046,8 +2045,7 @@ CPPUNIT_TEST_FIXTURE(PdfExportTest2, testTdf152235)
         Default,
         Artifact,
         Tagged
-    } state
-        = Default;
+    } state = Default;
 
     int nLine(0);
     int nTagged(0);
@@ -2287,7 +2285,8 @@ CPPUNIT_TEST_FIXTURE(PdfExportTest2, testObjectStreams)
     loadFromFile(u"SimpleTestDocument.fodt");
 
     // the bytes of the export, since what is asserted is the shape of the file itself
-    auto aExport = [this](const uno::Sequence<beans::PropertyValue>& rFilterData) {
+    auto aExport = [this](const uno::Sequence<beans::PropertyValue>& rFilterData)
+    {
         comphelper::SequenceAsHashMap aMediaDescriptor;
         aMediaDescriptor[u"FilterData"_ustr] <<= rFilterData;
         // the temp file hands out one stream and keeps it, so the second export needs a new one
@@ -3578,7 +3577,8 @@ CPPUNIT_TEST_FIXTURE(PdfExportTest2, testTdf57423)
     OUString aFigures;
     OUString aFormulas;
     OUString aDivs;
-    auto aAlt = [](vcl::filter::PDFObjectElement* pObject) -> OUString {
+    auto aAlt = [](vcl::filter::PDFObjectElement* pObject) -> OUString
+    {
         auto pAlt = dynamic_cast<vcl::filter::PDFHexStringElement*>(pObject->Lookup("Alt"_ostr));
         return pAlt ? vcl::filter::PDFDocument::DecodeHexStringUTF16BE(*pAlt) : OUString();
     };
@@ -3771,7 +3771,8 @@ CPPUNIT_TEST_FIXTURE(PdfExportTest2, testTdf168462)
     CPPUNIT_ASSERT(aZCodec.EndCompression());
 
     // an operator shares its line with its operands, and sometimes with another operator
-    auto isPaintingOperator = [](const std::string_view line) {
+    auto isPaintingOperator = [](const std::string_view line)
+    {
         for (size_t nPos = 0; nPos != std::string_view::npos;)
         {
             const size_t nStart = line.find_first_not_of(' ', nPos);
@@ -3826,7 +3827,8 @@ CPPUNIT_TEST_FIXTURE(PdfExportTest2, testStyleNamedStructureTypes)
     loadFromFile(u"style-named-tags.fodt");
 
     // the structure types the file carries, and what its role map makes of the names
-    auto aExport = [this](sal_Int32 nVersion) {
+    auto aExport = [this](sal_Int32 nVersion)
+    {
         uno::Sequence aFilterData{ comphelper::makePropertyValue(u"UseTaggedPDF"_ustr, true),
                                    comphelper::makePropertyValue(u"SelectPdfVersion"_ustr,
                                                                  nVersion) };
@@ -3873,7 +3875,7 @@ CPPUNIT_TEST_FIXTURE(PdfExportTest2, testStyleNamedStructureTypes)
     // a style named after a type, or after another style, takes the first free name beside
     // its own; the run in Source Text is the one element really of the Code type, and the
     // style really called Code1 keeps a name of its own, being a different style
-    const auto[aTypes17, aRoles17] = aExport(17);
+    const auto [aTypes17, aRoles17] = aExport(17);
     CPPUNIT_ASSERT_EQUAL(u8"Document Table TR TD Étude TD Étude"
                          " Code-1 Title Index-1 Code1 H-1 THead-1 H7 Sub Artifact-1 Code-1-1 H7-1 "
                          "Standard Code-2 Code Étude-1 "_ostr,
@@ -3885,7 +3887,7 @@ CPPUNIT_TEST_FIXTURE(PdfExportTest2, testStyleNamedStructureTypes)
 
     // PDF 2.0 has a Title type, and heading levels without limit, so Title names its own
     // elements while H7 and Sub have to give way
-    const auto[aTypes20, aRoles20] = aExport(20);
+    const auto [aTypes20, aRoles20] = aExport(20);
     CPPUNIT_ASSERT_EQUAL(u8"Document Table TR TD Étude TD Étude"
                          " Code-1 Title Index-1 Code1 H-1 THead-1 H7-1 Sub-1 Artifact-1 Code-1-1 "
                          "H7 Standard Code-2 Code Étude-1 "_ostr,

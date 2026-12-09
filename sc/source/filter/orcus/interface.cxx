@@ -380,7 +380,8 @@ ScOrcusFactory::get_reference_resolver(os::formula_ref_context_t cxt)
 
 void ScOrcusFactory::finalize()
 {
-    auto toFormulaCell = [this](const CellStoreToken& rToken) -> std::unique_ptr<ScFormulaCell> {
+    auto toFormulaCell = [this](const CellStoreToken& rToken) -> std::unique_ptr<ScFormulaCell>
+    {
         const ScOrcusSheet& rSheet = *maSheets.at(rToken.maPos.Tab());
         const sc::SharedFormulaGroups& rSFG = rSheet.getSharedFormulaGroups();
         const ScTokenArray* pArray = rSFG.get(rToken.mnIndex1);
@@ -1467,7 +1468,7 @@ void ScOrcusSharedStrings::append_segment(std::string_view s)
 
 size_t ScOrcusSharedStrings::commit_segments()
 {
-    for (const auto & [ rSel, rFormat ] : maFormatSegments)
+    for (const auto& [rSel, rFormat] : maFormatSegments)
         mrEditEngine.QuickSetAttribs(rFormat, rSel);
 
     auto nPos = mrFactory.appendFormattedString(
@@ -1575,7 +1576,8 @@ void ScOrcusFill::applyToItemSet(SfxItemSet& rSet) const
 
 void ScOrcusBorder::applyToItemSet(SfxItemSet& rSet) const
 {
-    auto getDirection = [](os::border_direction_t dir) -> SvxBoxItemLine {
+    auto getDirection = [](os::border_direction_t dir) -> SvxBoxItemLine
+    {
         switch (dir)
         {
             case os::border_direction_t::right:
@@ -1598,7 +1600,7 @@ void ScOrcusBorder::applyToItemSet(SfxItemSet& rSet) const
     SvxLineItem aDiagonal_TLBR(ATTR_BORDER_TLBR);
     SvxLineItem aDiagonal_BLTR(ATTR_BORDER_BLTR);
 
-    for (const auto & [ dir, attrs ] : maBorders)
+    for (const auto& [dir, attrs] : maBorders)
     {
         SvxBoxItemLine eDir = getDirection(dir);
 

@@ -603,7 +603,8 @@ void QuickFindPanel::FillSearchFindsList()
                 = m_pWrtShell->GetNodes().GetEndOfExtras().GetIndex();
             std::stable_sort(m_vPaMs.begin(), m_vPaMs.end(),
                              [&nEndOfInsertsIndex, &nEndOfExtrasIndex, this](
-                                 const std::unique_ptr<SwPaM>& a, const std::unique_ptr<SwPaM>& b) {
+                                 const std::unique_ptr<SwPaM>& a, const std::unique_ptr<SwPaM>& b)
+                             {
                                  SwPosition aPos(*a->Start());
                                  SwPosition bPos(*b->Start());
                                  // use page number for footnotes and endnotes
@@ -638,7 +639,7 @@ void QuickFindPanel::FillSearchFindsList()
                              });
 
             // fill list
-            for (sal_uInt16 nPage = 0, i = 0; std::unique_ptr<SwPaM> & xPaM : m_vPaMs)
+            for (sal_uInt16 nPage = 0, i = 0; std::unique_ptr<SwPaM>&xPaM : m_vPaMs)
             {
                 SwPosition* pMarkPosition = xPaM->GetMark();
                 SwPosition* pPointPosition = xPaM->GetPoint();

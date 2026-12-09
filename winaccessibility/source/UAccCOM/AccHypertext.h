@@ -80,8 +80,8 @@ public:
     // Gets bounding rect containing the glyph(s) representing the character
     // at the specified text offset
     STDMETHOD(get_characterExtents)
-    (long offset, IA2CoordinateType coordType, long* x, long* y, long* width,
-     long* height) override;
+    (long offset, IA2CoordinateType coordType, long* x, long* y, long* width, long* height)
+        override;
 
     // Gets number of active non-contiguous selections.
     STDMETHOD(get_nSelections)(long* nSelections) override;
@@ -99,18 +99,18 @@ public:
 
     // Gets a specified amount of text that ends before a specified offset.
     STDMETHOD(get_textBeforeOffset)
-    (long offset, IA2TextBoundaryType boundaryType, long* startOffset, long* endOffset,
-     BSTR* text) override;
+    (long offset, IA2TextBoundaryType boundaryType, long* startOffset, long* endOffset, BSTR* text)
+        override;
 
     // Gets a specified amount of text that spans the specified offset.
     STDMETHOD(get_textAfterOffset)
-    (long offset, IA2TextBoundaryType boundaryType, long* startOffset, long* endOffset,
-     BSTR* text) override;
+    (long offset, IA2TextBoundaryType boundaryType, long* startOffset, long* endOffset, BSTR* text)
+        override;
 
     // Gets a specified amount of text that starts after a specified offset.
     STDMETHOD(get_textAtOffset)
-    (long offset, IA2TextBoundaryType boundaryType, long* startOffset, long* endOffset,
-     BSTR* text) override;
+    (long offset, IA2TextBoundaryType boundaryType, long* startOffset, long* endOffset, BSTR* text)
+        override;
 
     // Unselects a range of text.
     STDMETHOD(removeSelection)(long selectionIndex) override;
@@ -131,8 +131,8 @@ public:
     (long startIndex, long endIndex, enum IA2ScrollType scrollType) override;
 
     STDMETHOD(scrollSubstringToPoint)
-    (long startIndex, long endIndex, enum IA2CoordinateType coordinateType, long x,
-     long y) override;
+    (long startIndex, long endIndex, enum IA2CoordinateType coordinateType, long x, long y)
+        override;
 
     STDMETHOD(get_newText)(IA2TextSegment* newText) override;
 

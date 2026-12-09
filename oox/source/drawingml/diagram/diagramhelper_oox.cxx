@@ -254,8 +254,8 @@ void DiagramHelper_oox::reLayout()
     const basegfx::B2DHomMatrix aFrameTransformation(
         aTransformation
         * basegfx::utils::createScaleTranslateB2DHomMatrix(
-              maFrameInGroup.getWidth(), maFrameInGroup.getHeight(), maFrameInGroup.getMinX(),
-              maFrameInGroup.getMinY()));
+            maFrameInGroup.getWidth(), maFrameInGroup.getHeight(), maFrameInGroup.getMinX(),
+            maFrameInGroup.getMinY()));
     const basegfx::B2DRange aRootRange(aFrameTransformation * basegfx::B2DPoint(0, 0), // top-left
                                        aFrameTransformation
                                            * basegfx::B2DPoint(1, 1)); // bottom-right
@@ -411,8 +411,8 @@ void DiagramHelper_oox::reLayout()
         aCoverTransformation
             = aFrameTransformation
               * basegfx::utils::createScaleTranslateB2DHomMatrix(
-                    aCover.getWidth() / rRoom.Width, aCover.getHeight() / rRoom.Height,
-                    aCover.getMinX() / rRoom.Width, aCover.getMinY() / rRoom.Height);
+                  aCover.getWidth() / rRoom.Width, aCover.getHeight() / rRoom.Height,
+                  aCover.getMinX() / rRoom.Width, aCover.getMinY() / rRoom.Height);
         maFrameInGroup = basegfx::B2DRange(-aCover.getMinX() / aCover.getWidth(),
                                            -aCover.getMinY() / aCover.getHeight(),
                                            (rRoom.Width - aCover.getMinX()) / aCover.getWidth(),
@@ -803,9 +803,8 @@ void DiagramHelper_oox::textEditEnded(const SdrObject& rObject, SdrModel& rDrawM
     std::vector<const svx::diagram::Connection*> aShows(xShown->maShows.begin(),
                                                         xShown->maShows.end());
     std::stable_sort(aShows.begin(), aShows.end(),
-                     [](const svx::diagram::Connection* pA, const svx::diagram::Connection* pB) {
-                         return pA->mnDestOrder < pB->mnDestOrder;
-                     });
+                     [](const svx::diagram::Connection* pA, const svx::diagram::Connection* pB)
+                     { return pA->mnDestOrder < pB->mnDestOrder; });
     std::vector<rtl::Reference<svx::diagram::Point>> aNodes;
     for (const svx::diagram::Connection* pShow : aShows)
     {

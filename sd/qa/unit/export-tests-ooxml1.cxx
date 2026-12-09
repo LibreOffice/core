@@ -676,11 +676,13 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest1, testN828390)
         CPPUNIT_ASSERT(pTxtObj);
         const EditTextObject& aEdit = pTxtObj->GetOutlinerParaObject()->GetTextObject();
         aEdit.GetCharAttribs(0, rLst);
-        bPassed = std::any_of(rLst.rbegin(), rLst.rend(), [](const EECharAttrib& rCharAttr) {
-            const SvxEscapementItem* pFontEscapement
-                = dynamic_cast<const SvxEscapementItem*>(rCharAttr.pAttr);
-            return pFontEscapement && (pFontEscapement->GetEsc() == -25);
-        });
+        bPassed = std::any_of(rLst.rbegin(), rLst.rend(),
+                              [](const EECharAttrib& rCharAttr)
+                              {
+                                  const SvxEscapementItem* pFontEscapement
+                                      = dynamic_cast<const SvxEscapementItem*>(rCharAttr.pAttr);
+                                  return pFontEscapement && (pFontEscapement->GetEsc() == -25);
+                              });
     }
     CPPUNIT_ASSERT_MESSAGE("Subscript not exported properly", bPassed);
 }

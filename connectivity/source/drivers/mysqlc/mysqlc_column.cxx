@@ -27,7 +27,7 @@ void connectivity::mysqlc::Column::construct()
 }
 
 ::cppu::IPropertyArrayHelper*
-    connectivity::mysqlc::Column::createArrayHelper(sal_Int32 /*_nId*/) const
+connectivity::mysqlc::Column::createArrayHelper(sal_Int32 /*_nId*/) const
 {
     return doCreateArrayHelper();
 }

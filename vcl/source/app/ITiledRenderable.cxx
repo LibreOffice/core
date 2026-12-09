@@ -64,8 +64,7 @@ const std::map<PointerStyle, OString> gaLOKPointerMap{
     // TimeEventMove, TimeEventSize
     // AutoScrollN through AutoScrollNSWE
     // Airbrush
-    { PointerStyle::TextVertical, "vertical-text" }
-    // Pivot Delete, TabSelectS through TabSelectSW
+    { PointerStyle::TextVertical, "vertical-text" } // Pivot Delete, TabSelectS through TabSelectSW
     // PaintBrush, HideWhiteSpace, ShowWhiteSpace
 };
 #ifdef _MSC_VER

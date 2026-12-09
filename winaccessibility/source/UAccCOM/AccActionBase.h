@@ -58,7 +58,7 @@ public:
     (
         /* [in] */ long actionIndex,
         /* [in] */ long nMaxBinding,
-        /* [length_is][length_is][size_is][size_is][out] */ BSTR __RPC_FAR* __RPC_FAR* keyBinding,
+        /* [length_is][length_is][size_is][size_is][out] */ BSTR __RPC_FAR * __RPC_FAR * keyBinding,
         /* [retval][out] */ long __RPC_FAR* nBinding);
 
     // Override of IUNOXWrapper.

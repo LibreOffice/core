@@ -205,7 +205,7 @@ public:
     virtual void endSectionGroup() = 0;
 
     /// The current section is the last one in this body text.
-    virtual void markLastSectionGroup(){};
+    virtual void markLastSectionGroup() {};
 
     virtual void setDocumentReference(writerfilter::ooxml::OOXMLDocument* pDocument) = 0;
 
@@ -219,7 +219,7 @@ public:
      */
     virtual void endParagraphGroup() = 0;
 
-    virtual void markLastParagraphInSection(){};
+    virtual void markLastParagraphInSection() {};
     virtual void markLastParagraph() {} // When finishing this paragraph, do not add new paragraph
 
     /**

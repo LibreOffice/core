@@ -218,21 +218,23 @@ public:
             const size_t nBins = mnTreeArraySize;
             for (size_t nTIdx = 0; nTIdx < nBins; ++nTIdx)
             {
-                aPRunner.enqueue([this, nTIdx, nBins, nLen, aBegin, pLabelsRaw, &aComp] {
-                    ProfileZone aZoneIn("\t\tFindBinsThreaded()");
-                    size_t nBinEndsStartIdx = nTIdx * mnTreeArraySize;
-                    size_t* pBinEnds = maSepBinEnds + nBinEndsStartIdx;
-                    size_t aBinEndsF[nMaxTreeArraySize] = { 0 };
-                    for (size_t nIdx = nTIdx; nIdx < nLen; nIdx += nBins)
+                aPRunner.enqueue(
+                    [this, nTIdx, nBins, nLen, aBegin, pLabelsRaw, &aComp]
                     {
-                        size_t nBinIdx = findBin(*(aBegin + nIdx), aComp);
-                        pLabelsRaw[nIdx] = static_cast<uint8_t>(nBinIdx);
-                        ++aBinEndsF[nBinIdx];
-                    }
+                        ProfileZone aZoneIn("\t\tFindBinsThreaded()");
+                        size_t nBinEndsStartIdx = nTIdx * mnTreeArraySize;
+                        size_t* pBinEnds = maSepBinEnds + nBinEndsStartIdx;
+                        size_t aBinEndsF[nMaxTreeArraySize] = { 0 };
+                        for (size_t nIdx = nTIdx; nIdx < nLen; nIdx += nBins)
+                        {
+                            size_t nBinIdx = findBin(*(aBegin + nIdx), aComp);
+                            pLabelsRaw[nIdx] = static_cast<uint8_t>(nBinIdx);
+                            ++aBinEndsF[nBinIdx];
+                        }
 
-                    for (size_t nIdx = 0; nIdx < mnTreeArraySize; ++nIdx)
-                        pBinEnds[nIdx] = aBinEndsF[nIdx];
-                });
+                        for (size_t nIdx = 0; nIdx < mnTreeArraySize; ++nIdx)
+                            pBinEnds[nIdx] = aBinEndsF[nIdx];
+                    });
             }
 
             aPRunner.wait();
@@ -333,9 +335,8 @@ void s3sort(const RandItr aBegin, const RandItr aEnd, Compare aComp = Compare(),
         for (size_t nBinIdx = 0, nBinStart = 0; nBinIdx < nBins; ++nBinIdx)
         {
             size_t nBinEnd = aBinner.maBinEnds[nBinIdx];
-            aPRunner.enqueue([pOutRaw, nBinStart, nBinEnd, &aComp] {
-                std::sort(pOutRaw + nBinStart, pOutRaw + nBinEnd, aComp);
-            });
+            aPRunner.enqueue([pOutRaw, nBinStart, nBinEnd, &aComp]
+                             { std::sort(pOutRaw + nBinStart, pOutRaw + nBinEnd, aComp); });
 
             nBinStart = nBinEnd;
         }

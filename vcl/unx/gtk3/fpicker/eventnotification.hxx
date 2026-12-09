@@ -32,7 +32,7 @@
 class CEventNotification
 {
 public:
-    virtual ~CEventNotification(){};
+    virtual ~CEventNotification() {};
 
     virtual void SAL_CALL notifyEventListener(css::uno::Reference<css::uno::XInterface> xListener)
         = 0;

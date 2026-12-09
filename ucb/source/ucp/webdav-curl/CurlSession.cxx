@@ -199,7 +199,8 @@ struct CurlOption
         CurlOffT
     };
     Type const Tag;
-    union {
+    union
+    {
         void const* const pValue;
         long /*const*/ lValue;
         curl_off_t /*const*/ cValue;
@@ -792,9 +793,9 @@ CurlSession::CurlSession(uno::Reference<uno::XComponentContext> xContext,
     ::InitCurl_easy(m_pCurl.get());
     if (officecfg::Office::Security::Net::AllowInsecureProtocols::get())
     {
-    // tdf#149921 by default, with schannel (WNT) connection fails if revocation
-    // lists cannot be checked; try to limit the checking to when revocation
-    // lists can actually be retrieved (usually not the case for self-signed CA)
+        // tdf#149921 by default, with schannel (WNT) connection fails if revocation
+        // lists cannot be checked; try to limit the checking to when revocation
+        // lists can actually be retrieved (usually not the case for self-signed CA)
 #if CURL_AT_LEAST_VERSION(7, 70, 0)
         rc = curl_easy_setopt(m_pCurl.get(), CURLOPT_SSL_OPTIONS, CURLSSLOPT_REVOKE_BEST_EFFORT);
         assert(rc == CURLE_OK);
@@ -956,28 +957,30 @@ auto CurlProcessor::ProcessRequestImpl(
     ::std::pair<::std::vector<OUString> const&, DAVResource&> const* const pRequestedHeaders,
     ResponseHeaders& rHeaders) -> void
 {
-    ::comphelper::ScopeGuard const g([&]() {
-        auto rc = curl_easy_setopt(rSession.m_pCurl.get(), CURLOPT_HEADERDATA, nullptr);
-        assert(rc == CURLE_OK);
-        (void)rc;
-        if (pxOutStream)
+    ::comphelper::ScopeGuard const g(
+        [&]()
         {
-            rc = curl_easy_setopt(rSession.m_pCurl.get(), CURLOPT_WRITEDATA, nullptr);
+            auto rc = curl_easy_setopt(rSession.m_pCurl.get(), CURLOPT_HEADERDATA, nullptr);
             assert(rc == CURLE_OK);
-        }
-        if (pInData)
-        {
-            rc = curl_easy_setopt(rSession.m_pCurl.get(), CURLOPT_READDATA, nullptr);
-            assert(rc == CURLE_OK);
-            rc = curl_easy_setopt(rSession.m_pCurl.get(), CURLOPT_UPLOAD, 0L);
-            assert(rc == CURLE_OK);
-        }
-        if (pRequestHeaderList)
-        {
-            rc = curl_easy_setopt(rSession.m_pCurl.get(), CURLOPT_HTTPHEADER, nullptr);
-            assert(rc == CURLE_OK);
-        }
-    });
+            (void)rc;
+            if (pxOutStream)
+            {
+                rc = curl_easy_setopt(rSession.m_pCurl.get(), CURLOPT_WRITEDATA, nullptr);
+                assert(rc == CURLE_OK);
+            }
+            if (pInData)
+            {
+                rc = curl_easy_setopt(rSession.m_pCurl.get(), CURLOPT_READDATA, nullptr);
+                assert(rc == CURLE_OK);
+                rc = curl_easy_setopt(rSession.m_pCurl.get(), CURLOPT_UPLOAD, 0L);
+                assert(rc == CURLE_OK);
+            }
+            if (pRequestHeaderList)
+            {
+                rc = curl_easy_setopt(rSession.m_pCurl.get(), CURLOPT_HTTPHEADER, nullptr);
+                assert(rc == CURLE_OK);
+            }
+        });
 
     if (pRequestHeaderList)
     {
@@ -1018,14 +1021,16 @@ auto CurlProcessor::ProcessRequestImpl(
             DAVException::DAV_SESSION_CREATE,
             ConnectionEndPointString(rSession.m_URI.GetHost(), rSession.m_URI.GetPort()));
     }
-    ::comphelper::ScopeGuard const gg([&]() {
-        mc = curl_multi_remove_handle(rSession.m_pCurlMulti.get(), rSession.m_pCurl.get());
-        if (mc != CURLM_OK)
+    ::comphelper::ScopeGuard const gg(
+        [&]()
         {
-            SAL_WARN("ucb.ucp.webdav.curl",
-                     "curl_multi_remove_handle failed: " << GetErrorStringMulti(mc));
-        }
-    });
+            mc = curl_multi_remove_handle(rSession.m_pCurlMulti.get(), rSession.m_pCurl.get());
+            if (mc != CURLM_OK)
+            {
+                SAL_WARN("ucb.ucp.webdav.curl",
+                         "curl_multi_remove_handle failed: " << GetErrorStringMulti(mc));
+            }
+        });
 
     // this is where libcurl actually does something
     rc = CURL_LAST; // clear current value
@@ -1232,11 +1237,13 @@ static auto TryRemoveExpiredLockToken(CurlSession& rSession, CurlUri const& rURI
         // https://datatracker.ietf.org/doc/html/rfc4918#section-15.8
         // The response MAY not contain tokens, but hopefully it
         // will if client is properly authenticated.
-        if (::std::any_of(locks.begin(), locks.end(), [pToken](ucb::Lock const& rLock) {
-                return ::std::any_of(
-                    rLock.LockTokens.begin(), rLock.LockTokens.end(),
-                    [pToken](OUString const& rToken) { return *pToken == rToken; });
-            }))
+        if (::std::any_of(locks.begin(), locks.end(),
+                          [pToken](ucb::Lock const& rLock)
+                          {
+                              return ::std::any_of(rLock.LockTokens.begin(), rLock.LockTokens.end(),
+                                                   [pToken](OUString const& rToken)
+                                                   { return *pToken == rToken; });
+                          }))
         {
             return false; // still have the lock
         }
@@ -1363,11 +1370,11 @@ auto CurlProcessor::ProcessRequest(
     decltype(CURLAUTH_ANY) const authSystem(CURLAUTH_NEGOTIATE | CURLAUTH_NTLM | CURLAUTH_NTLM_WB);
     if (pRequestedHeaders || (pEnv && !rSession.m_isAuthenticated))
     {
-    // m_aRequestURI *may* be a path or *may* be URI - wtf
-    // TODO: why is there this m_aRequestURI and also rURIReference argument?
-    // ... only caller is DAVResourceAccess - always identical except MOVE/COPY
-    // which doesn't work if it's just a URI reference so let's just use
-    // rURIReference via rURI instead
+        // m_aRequestURI *may* be a path or *may* be URI - wtf
+        // TODO: why is there this m_aRequestURI and also rURIReference argument?
+        // ... only caller is DAVResourceAccess - always identical except MOVE/COPY
+        // which doesn't work if it's just a URI reference so let's just use
+        // rURIReference via rURI instead
 #if 0
         CurlUri const uri(pEnv->m_aRequestURI);
 #endif

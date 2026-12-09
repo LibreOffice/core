@@ -642,7 +642,8 @@ bool AgileEngine::readEncryptionInfo(uno::Reference<io::XInputStream>& rxInputSt
         return false;
     }
 
-    auto getHashSize = [](const OUString& rAlgorithm) -> sal_Int32 {
+    auto getHashSize = [](const OUString& rAlgorithm) -> sal_Int32
+    {
         if (rAlgorithm == "SHA1")
             return comphelper::SHA1_HASH_LENGTH;
         if (rAlgorithm == "SHA256")

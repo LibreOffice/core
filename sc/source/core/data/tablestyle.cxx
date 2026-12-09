@@ -954,7 +954,7 @@ void ScTableStyle::UpdateThemedColors(const model::ColorSet& rColorSet)
 
 void ScTableStyles::UpdateCustomStyleThemedColors(const model::ColorSet& rColorSet)
 {
-    for (auto & [ rName, pStyle ] : maTableStyles)
+    for (auto& [rName, pStyle] : maTableStyles)
     {
         if (pStyle && !pStyle->IsOOXMLDefault())
             pStyle->UpdateThemedColors(rColorSet);
@@ -1006,14 +1006,14 @@ void ScTableStyles::generateJSON(tools::JsonWriter& rWriter) const
 {
     auto aStylesArray = rWriter.startArray("TableStyles");
 
-    for (auto const & [ rName, pStyle ] : maTableStyles)
+    for (auto const& [rName, pStyle] : maTableStyles)
     {
         auto aStyleStruct = rWriter.startStruct();
         rWriter.put("Name", pStyle->GetName().toUtf8());
         rWriter.put("UIName", pStyle->GetUIName().toUtf8());
 
         auto aElementsArray = rWriter.startArray("Elements");
-        for (auto const & [ eElement, pPattern ] : pStyle->GetSetPatterns())
+        for (auto const& [eElement, pPattern] : pStyle->GetSetPatterns())
         {
             const SvxBrushItem* pBrush = pPattern->GetItemSet().GetItemIfSet(ATTR_BACKGROUND);
             if (!pBrush)

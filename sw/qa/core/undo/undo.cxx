@@ -353,7 +353,8 @@ CPPUNIT_TEST_FIXTURE(SwCoreUndoTest, testCropImageSingleUndo)
     uno::Any aImage = pTextDoc->getGraphicObjects()->getByName(u"Image1"_ustr);
     uno::Reference<css::beans::XPropertySet> xImage(aImage, uno::UNO_QUERY_THROW);
 
-    auto getCrop = [&xImage] {
+    auto getCrop = [&xImage]
+    {
         css::text::GraphicCrop aCrop;
         xImage->getPropertyValue(u"GraphicCrop"_ustr) >>= aCrop;
         return aCrop;

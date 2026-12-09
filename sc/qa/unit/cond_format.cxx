@@ -654,7 +654,8 @@ CPPUNIT_TEST_FIXTURE(CondFormatTest, testDataBarExportXLSX)
 
 CPPUNIT_TEST_FIXTURE(CondFormatTest, testComplexIconSetsXLSX)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         ScDocument* pDoc = getScDoc();
         CPPUNIT_ASSERT_EQUAL(size_t(3), pDoc->GetCondFormList(0)->size());
         testComplexIconSetsXLSX_Impl(*pDoc, 1, IconSet_3Triangles);
@@ -681,7 +682,8 @@ CPPUNIT_TEST_FIXTURE(CondFormatTest, testComplexIconSetsXLSX)
 
 CPPUNIT_TEST_FIXTURE(CondFormatTest, testTdf162948)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         ScDocument* pDoc = getScDoc();
         CPPUNIT_ASSERT_EQUAL(size_t(2), pDoc->GetCondFormList(0)->size());
         testCustomIconSetsXLSX_Impl(*pDoc, 0, 0, 0, IconSet_3Arrows, 1);
@@ -708,7 +710,8 @@ CPPUNIT_TEST_FIXTURE(CondFormatTest, testTdf162948)
 
 CPPUNIT_TEST_FIXTURE(CondFormatTest, testTdf165383)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         ScDocument* pDoc = getScDoc();
         CPPUNIT_ASSERT_EQUAL(size_t(1), pDoc->GetCondFormList(0)->size());
 
@@ -735,7 +738,8 @@ CPPUNIT_TEST_FIXTURE(CondFormatTest, testTdf165383)
 
 CPPUNIT_TEST_FIXTURE(CondFormatTest, testTdf166669)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         ScDocument* pDoc = getScDoc();
         CPPUNIT_ASSERT_EQUAL(size_t(1), pDoc->GetCondFormList(0)->size());
 

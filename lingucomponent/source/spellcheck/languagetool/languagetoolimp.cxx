@@ -168,9 +168,8 @@ std::string makeHttpRequest_impl(std::u16string_view aURL, HTTP_METHOD method,
     eCURLCode = curl_easy_perform(curl.get());
     if (eCURLCode != CURLE_OK)
     {
-        SAL_WARN("languagetool",
-                 "CURL request returned with error: " << static_cast<sal_Int32>(eCURLCode) << " "
-                                                      << curl_easy_strerror(eCURLCode));
+        SAL_WARN("languagetool", "CURL request returned with error: " << static_cast<sal_Int32>(
+                                     eCURLCode) << " " << curl_easy_strerror(eCURLCode));
     }
 
     curl_easy_getinfo(curl.get(), CURLINFO_RESPONSE_CODE, &nStatusCode);
@@ -259,7 +258,8 @@ void parseDudenResponse(ProofreadingResult& rResult, std::string&& aJSONBody)
     rResult.aErrors = parseJson(
         std::move(aJSONBody), "check-positions",
         [locale = Translate::Create("svt", LanguageTag(rResult.aLocale))](
-            const boost::property_tree::ptree& rPos, SingleProofreadingError& rError) {
+            const boost::property_tree::ptree& rPos, SingleProofreadingError& rError)
+        {
             rError.nErrorStart = rPos.get<int>("offset", 0);
             rError.nErrorLength = rPos.get<int>("length", 0);
             rError.nErrorType = text::TextMarkupType::PROOFREADING;
@@ -289,7 +289,8 @@ void parseProofreadingJSONResponse(ProofreadingResult& rResult, std::string&& aJ
 {
     rResult.aErrors = parseJson(
         std::move(aJSONBody), "matches",
-        [](const boost::property_tree::ptree& match, SingleProofreadingError& rError) {
+        [](const boost::property_tree::ptree& match, SingleProofreadingError& rError)
+        {
             rError.nErrorStart = match.get<int>("offset", 0);
             rError.nErrorLength = match.get<int>("length", 0);
             rError.nErrorType = text::TextMarkupType::PROOFREADING;

@@ -702,7 +702,8 @@ CPPUNIT_TEST_FIXTURE(SvdrawTest, testTransformRotationArguments)
     CPPUNIT_ASSERT(pViewShell);
     SfxItemPool& rPool = pViewShell->GetPool();
 
-    auto checkAngle = [&](const SfxItemSet& rSet, sal_uInt16 nSlot, sal_Int32 nExpected) {
+    auto checkAngle = [&](const SfxItemSet& rSet, sal_uInt16 nSlot, sal_Int32 nExpected)
+    {
         const SfxPoolItem* pItem = nullptr;
         CPPUNIT_ASSERT_EQUAL(SfxItemState::SET,
                              rSet.GetItemState(rPool.GetWhichIDFromSlotID(nSlot), false, &pItem));
@@ -1093,8 +1094,7 @@ CPPUNIT_TEST_FIXTURE(SvdrawTest, testGraphicClipPolyPolygonODFRoundTrip)
                               .queryThrow<drawing::XShape>();
     drawing::PolyPolygonBezierCoords aReloaded;
     xReloadedShape.queryThrow<beans::XPropertySet>()->getPropertyValue(
-        u"GraphicClipPolyPolygon"_ustr)
-        >>= aReloaded;
+        u"GraphicClipPolyPolygon"_ustr) >>= aReloaded;
     CPPUNIT_ASSERT_EQUAL(sal_Int32(2), aReloaded.Coordinates.getLength());
     CPPUNIT_ASSERT_EQUAL(sal_Int32(4), aReloaded.Coordinates[0].getLength());
     CPPUNIT_ASSERT_EQUAL(sal_Int32(4), aReloaded.Coordinates[1].getLength());

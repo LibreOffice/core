@@ -997,17 +997,20 @@ void VclPixelProcessor2D::processFillGradientPrimitive2D(
                 0.0);
 
             // paint solid fill steps by providing callback as lambda
-            auto aCallback([&rPrimitive, this](const basegfx::B2DHomMatrix& rMatrix,
-                                               const basegfx::BColor& rColor) {
-                // create part polygon
-                basegfx::B2DPolygon aNewPoly(rPrimitive.getUnitPolygon());
-                aNewPoly.transform(rMatrix);
+            auto aCallback(
+                [&rPrimitive, this](const basegfx::B2DHomMatrix& rMatrix,
+                                    const basegfx::BColor& rColor)
+                {
+                    // create part polygon
+                    basegfx::B2DPolygon aNewPoly(rPrimitive.getUnitPolygon());
+                    aNewPoly.transform(rMatrix);
 
-                // create solid fill
-                mpOutputDevice->SetFillColor(Color(maBColorModifierStack.getModifiedColor(rColor)));
-                mpOutputDevice->DrawTransparent(maCurrentTransformation,
-                                                basegfx::B2DPolyPolygon(aNewPoly), 0.0);
-            });
+                    // create solid fill
+                    mpOutputDevice->SetFillColor(
+                        Color(maBColorModifierStack.getModifiedColor(rColor)));
+                    mpOutputDevice->DrawTransparent(maCurrentTransformation,
+                                                    basegfx::B2DPolyPolygon(aNewPoly), 0.0);
+                });
 
             // call value generator to trigger callbacks
             rPrimitive.generateMatricesAndColors(aCallback);

@@ -22,8 +22,7 @@ class VCL_DLLPUBLIC Dialog : virtual public Window
 private:
     friend DialogController;
     virtual bool runAsync(std::shared_ptr<DialogController> const& rxOwner,
-                          const std::function<void(sal_Int32)>& func)
-        = 0;
+                          const std::function<void(sal_Int32)>& func) = 0;
 
 protected:
     virtual bool signal_command(const CommandEvent& rCEvt);
@@ -48,8 +47,7 @@ public:
     // Run async without a controller
     // @param self - must point to this, to enforce that the dialog was created/held by a shared_ptr
     virtual bool runAsync(std::shared_ptr<Dialog> const& rxSelf,
-                          const std::function<void(sal_Int32)>& func)
-        = 0;
+                          const std::function<void(sal_Int32)>& func) = 0;
     virtual void response(int response) = 0;
     virtual void add_button(const OUString& rText, int response, const OUString& rHelpId = {}) = 0;
     virtual std::unique_ptr<Button> weld_button_for_response(int response) = 0;

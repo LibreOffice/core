@@ -203,10 +203,12 @@ void ScOrcusXMLContextImpl::loadXMLStructure(weld::TreeView& rTreeCtrl, ScOrcusX
         SAL_WARN("sc.orcus", "parsing failed with an unknown error " << e.what());
     }
 
-    rTreeCtrl.all_foreach([&rTreeCtrl](weld::TreeIter& rEntry) {
-        rTreeCtrl.expand_row(rEntry);
-        return false;
-    });
+    rTreeCtrl.all_foreach(
+        [&rTreeCtrl](weld::TreeIter& rEntry)
+        {
+            rTreeCtrl.expand_row(rEntry);
+            return false;
+        });
 }
 
 void ScOrcusXMLContextImpl::importXML(const ScOrcusImportXMLParam& rParam)
@@ -251,13 +253,12 @@ void ScOrcusXMLContextImpl::importXML(const ScOrcusImportXMLParam& rParam)
             filter.start_range(aTabName.toUtf8(), rLink.maPos.Row(), rLink.maPos.Col());
 
             std::for_each(rLink.maFieldPaths.begin(), rLink.maFieldPaths.end(),
-                          [&filter](const OString& rFieldPath) {
-                              filter.append_field_link(rFieldPath, std::string_view());
-                          });
+                          [&filter](const OString& rFieldPath)
+                          { filter.append_field_link(rFieldPath, std::string_view()); });
 
-            std::for_each(
-                rLink.maRowGroups.begin(), rLink.maRowGroups.end(),
-                [&filter](const OString& rRowGroup) { filter.set_range_row_group(rRowGroup); });
+            std::for_each(rLink.maRowGroups.begin(), rLink.maRowGroups.end(),
+                          [&filter](const OString& rRowGroup)
+                          { filter.set_range_row_group(rRowGroup); });
 
             filter.commit_range();
         }

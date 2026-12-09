@@ -62,7 +62,7 @@ public:
     {
         return WalkUpFromInitListExpr(expr)
                && TraverseSynOrSemInitListExpr(
-                      expr->isSemanticForm() ? expr : expr->getSemanticForm(), queue);
+                   expr->isSemanticForm() ? expr : expr->getSemanticForm(), queue);
     }
 
     bool VisitCXXConstructExpr(CXXConstructExpr const* expr)

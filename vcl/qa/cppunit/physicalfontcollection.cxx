@@ -100,7 +100,7 @@ void VclPhysicalFontCollectionTest::testShouldCreateAndAddFontFamilyToCollection
                                  aFontCollection.Count());
 
     // please note that fonts created this way are NOT normalized and will not be found if you search for them in the collection
-    auto[pFontFamily, bNewFamily]
+    auto [pFontFamily, bNewFamily]
         = aFontCollection.FindOrCreateFontFamily(u"Test Font Family Name"_ustr);
     CPPUNIT_ASSERT_MESSAGE("Font family was not newly created", bNewFamily);
     CPPUNIT_ASSERT_EQUAL_MESSAGE("Does not have only one font family in collection",
@@ -108,7 +108,7 @@ void VclPhysicalFontCollectionTest::testShouldCreateAndAddFontFamilyToCollection
     CPPUNIT_ASSERT_EQUAL_MESSAGE("Font family name not correct", u"Test Font Family Name"_ustr,
                                  pFontFamily->GetSearchName());
 
-    auto[pFontFamily2, bNewFamily2]
+    auto [pFontFamily2, bNewFamily2]
         = aFontCollection.FindOrCreateFontFamily(u"Test Font Family Name"_ustr);
     CPPUNIT_ASSERT_MESSAGE("Font family was newly created", !bNewFamily2);
     CPPUNIT_ASSERT_EQUAL_MESSAGE("Still only one font family in collection", static_cast<int>(1),

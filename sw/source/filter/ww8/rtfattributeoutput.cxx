@@ -646,7 +646,8 @@ void apply(const SfxPoolItem* pItem, const auto& fn)
 
 // for_each_* use shallow search, only taking items in m_aCharFormatting, not in its parent
 
-auto for_each_Western = [](const SfxItemSet& set, const auto& fn) {
+auto for_each_Western = [](const SfxItemSet& set, const auto& fn)
+{
     apply(set.GetItemIfSet(RES_CHRATR_FONT, false), fn);
     apply(set.GetItemIfSet(RES_CHRATR_FONTSIZE, false), fn);
     apply(set.GetItemIfSet(RES_CHRATR_LANGUAGE, false), fn);
@@ -655,7 +656,8 @@ auto for_each_Western = [](const SfxItemSet& set, const auto& fn) {
     apply(set.GetItemIfSet(RES_CHRATR_WEIGHT, false), fn);
 };
 
-auto for_each_CJK = [](const SfxItemSet& set, const auto& fn) {
+auto for_each_CJK = [](const SfxItemSet& set, const auto& fn)
+{
     apply(set.GetItemIfSet(RES_CHRATR_CJK_FONT, false), fn);
     apply(set.GetItemIfSet(RES_CHRATR_CJK_FONTSIZE, false), fn);
     apply(set.GetItemIfSet(RES_CHRATR_CJK_LANGUAGE, false), fn);
@@ -664,7 +666,8 @@ auto for_each_CJK = [](const SfxItemSet& set, const auto& fn) {
     // Should we also output RES_CHRATR_UNDERLINE here?
 };
 
-auto for_each_CTL = [](const SfxItemSet& set, const auto& fn) {
+auto for_each_CTL = [](const SfxItemSet& set, const auto& fn)
+{
     apply(set.GetItemIfSet(RES_CHRATR_CTL_FONT, false), fn);
     apply(set.GetItemIfSet(RES_CHRATR_CTL_FONTSIZE, false), fn);
     apply(set.GetItemIfSet(RES_CHRATR_CTL_LANGUAGE, false), fn);
@@ -688,11 +691,11 @@ OString RtfAttributeOutput::MoveProperties(GetCharacterPropertiesMode mode)
             OutputFormattingItem(*it.GetCurItem(), rBuf);
     }
 
-    auto get = [this](const auto& fn, bool assoc) {
+    auto get = [this](const auto& fn, bool assoc)
+    {
         OStringBuffer buf;
-        fn(m_aCharFormatting, [this, &buf, assoc](const SfxPoolItem& item) {
-            OutputCharAssocFormattingItem(item, buf, assoc);
-        });
+        fn(m_aCharFormatting, [this, &buf, assoc](const SfxPoolItem& item)
+           { OutputCharAssocFormattingItem(item, buf, assoc); });
         return buf.makeStringAndClear();
     };
     auto getWestern = [&get](bool assoc) { return get(for_each_Western, assoc); };
@@ -940,7 +943,7 @@ void RtfAttributeOutput::Redline(const SwRedlineData* pRedline)
     bool bRemoveCommentAuthorDates
         = SvtSecurityOptions::IsOptionSet(SvtSecurityOptions::EOption::DocWarnRemovePersonalInfo)
           && !SvtSecurityOptions::IsOptionSet(
-                 SvtSecurityOptions::EOption::DocWarnKeepNoteAuthorDateInfo);
+              SvtSecurityOptions::EOption::DocWarnKeepNoteAuthorDateInfo);
 
     if (pRedline->GetType() == RedlineType::Insert)
     {
@@ -1419,7 +1422,7 @@ void RtfAttributeOutput::TableSpacing(
     SAL_INFO("sw.rtf", "TODO: " << __func__);
 }
 
-void RtfAttributeOutput::TableRowEnd(sal_uInt32 /*nDepth*/) { /* noop, see EndTableRow() */}
+void RtfAttributeOutput::TableRowEnd(sal_uInt32 /*nDepth*/) { /* noop, see EndTableRow() */ }
 
 /*
  * Our private table methods.
@@ -1615,7 +1618,7 @@ void RtfAttributeOutput::EndStyles(sal_uInt16 /*nNumberOfStyles*/)
     m_rExport.Strm().WriteChar('}');
 }
 
-void RtfAttributeOutput::DefaultStyle() { /* noop, the default style is always 0 in RTF */}
+void RtfAttributeOutput::DefaultStyle() { /* noop, the default style is always 0 in RTF */ }
 
 void RtfAttributeOutput::StartStyle(const OUString& rName, StyleType eType, sal_uInt16 nBase,
                                     sal_uInt16 nNext, sal_uInt16 /*nLink*/, sal_uInt16 /*nWwId*/,
@@ -1663,7 +1666,7 @@ void RtfAttributeOutput::StartStyleProperties(bool /*bParProp*/, sal_uInt16 /*nS
     /* noop */
 }
 
-void RtfAttributeOutput::EndStyleProperties(bool /*bParProp*/) { /* noop */}
+void RtfAttributeOutput::EndStyleProperties(bool /*bParProp*/) { /* noop */ }
 
 void RtfAttributeOutput::OutlineNumbering(sal_uInt8 nLvl)
 {
@@ -2721,8 +2724,9 @@ void RtfAttributeOutput::OutputFlyFrame_Impl(const ww8::Frame& rFrame, const Poi
                             {
                                 xPropSet->getPropertyValue(sName) >>= aStr;
                                 m_aRun->append(OOO_STRING_SVTOOLS_RTF_FFOWNHELP);
-                                m_aRun->append("{" OOO_STRING_SVTOOLS_RTF_IGNORE
-                                                   OOO_STRING_SVTOOLS_RTF_FFHELPTEXT " ");
+                                m_aRun->append(
+                                    "{" OOO_STRING_SVTOOLS_RTF_IGNORE OOO_STRING_SVTOOLS_RTF_FFHELPTEXT
+                                    " ");
                                 m_aRun->append(
                                     OUStringToOString(aStr, m_rExport.GetCurrentEncoding()));
                                 m_aRun->append('}');
@@ -2733,8 +2737,9 @@ void RtfAttributeOutput::OutputFlyFrame_Impl(const ww8::Frame& rFrame, const Poi
                             {
                                 xPropSet->getPropertyValue(sName) >>= aStr;
                                 m_aRun->append(OOO_STRING_SVTOOLS_RTF_FFOWNSTAT);
-                                m_aRun->append("{" OOO_STRING_SVTOOLS_RTF_IGNORE
-                                                   OOO_STRING_SVTOOLS_RTF_FFSTATTEXT " ");
+                                m_aRun->append(
+                                    "{" OOO_STRING_SVTOOLS_RTF_IGNORE OOO_STRING_SVTOOLS_RTF_FFSTATTEXT
+                                    " ");
                                 m_aRun->append(
                                     OUStringToOString(aStr, m_rExport.GetCurrentEncoding()));
                                 m_aRun->append('}');
@@ -2796,8 +2801,9 @@ void RtfAttributeOutput::OutputFlyFrame_Impl(const ww8::Frame& rFrame, const Poi
                             {
                                 xPropSet->getPropertyValue(sName) >>= aTmp;
                                 m_aRun->append(OOO_STRING_SVTOOLS_RTF_FFOWNHELP);
-                                m_aRun->append("{" OOO_STRING_SVTOOLS_RTF_IGNORE
-                                                   OOO_STRING_SVTOOLS_RTF_FFHELPTEXT " ");
+                                m_aRun->append(
+                                    "{" OOO_STRING_SVTOOLS_RTF_IGNORE OOO_STRING_SVTOOLS_RTF_FFHELPTEXT
+                                    " ");
                                 m_aRun->append(msfilter::rtfutil::OutString(
                                     aTmp, m_rExport.GetCurrentEncoding()));
                                 m_aRun->append('}');
@@ -2808,8 +2814,9 @@ void RtfAttributeOutput::OutputFlyFrame_Impl(const ww8::Frame& rFrame, const Poi
                             {
                                 xPropSet->getPropertyValue(sName) >>= aTmp;
                                 m_aRun->append(OOO_STRING_SVTOOLS_RTF_FFOWNSTAT);
-                                m_aRun->append("{" OOO_STRING_SVTOOLS_RTF_IGNORE
-                                                   OOO_STRING_SVTOOLS_RTF_FFSTATTEXT " ");
+                                m_aRun->append(
+                                    "{" OOO_STRING_SVTOOLS_RTF_IGNORE OOO_STRING_SVTOOLS_RTF_FFSTATTEXT
+                                    " ");
                                 m_aRun->append(msfilter::rtfutil::OutString(
                                     aTmp, m_rExport.GetCurrentEncoding()));
                                 m_aRun->append('}');
@@ -2864,8 +2871,9 @@ void RtfAttributeOutput::OutputFlyFrame_Impl(const ww8::Frame& rFrame, const Poi
                             {
                                 xPropSet->getPropertyValue(sName) >>= aStr;
                                 m_aRun->append(OOO_STRING_SVTOOLS_RTF_FFOWNHELP);
-                                m_aRun->append("{" OOO_STRING_SVTOOLS_RTF_IGNORE
-                                                   OOO_STRING_SVTOOLS_RTF_FFHELPTEXT " ");
+                                m_aRun->append(
+                                    "{" OOO_STRING_SVTOOLS_RTF_IGNORE OOO_STRING_SVTOOLS_RTF_FFHELPTEXT
+                                    " ");
                                 m_aRun->append(
                                     OUStringToOString(aStr, m_rExport.GetCurrentEncoding()));
                                 m_aRun->append('}');
@@ -2876,8 +2884,9 @@ void RtfAttributeOutput::OutputFlyFrame_Impl(const ww8::Frame& rFrame, const Poi
                             {
                                 xPropSet->getPropertyValue(sName) >>= aStr;
                                 m_aRun->append(OOO_STRING_SVTOOLS_RTF_FFOWNSTAT);
-                                m_aRun->append("{" OOO_STRING_SVTOOLS_RTF_IGNORE
-                                                   OOO_STRING_SVTOOLS_RTF_FFSTATTEXT " ");
+                                m_aRun->append(
+                                    "{" OOO_STRING_SVTOOLS_RTF_IGNORE OOO_STRING_SVTOOLS_RTF_FFSTATTEXT
+                                    " ");
                                 m_aRun->append(
                                     OUStringToOString(aStr, m_rExport.GetCurrentEncoding()));
                                 m_aRun->append('}');
@@ -3470,7 +3479,7 @@ void RtfAttributeOutput::CharBorder(const SvxBoxItem& rBox)
 
 void RtfAttributeOutput::OutputCharBorder(const SvxBoxItem& rBox, OStringBuffer& buf) const
 {
-    const auto[pAllBorder, nDist, bShadow] = FormatCharBorder(rBox, &m_aCharFormatting);
+    const auto [pAllBorder, nDist, bShadow] = FormatCharBorder(rBox, &m_aCharFormatting);
     buf.append(OutBorderLine(m_rExport, pAllBorder, OOO_STRING_SVTOOLS_RTF_CHBRDR, nDist,
                              bShadow ? SvxShadowLocation::BottomRight : SvxShadowLocation::NONE));
 }
@@ -4555,7 +4564,7 @@ void RtfAttributeOutput::PostitField(const SwField* pField)
     bool bRemoveCommentAuthorDates
         = SvtSecurityOptions::IsOptionSet(SvtSecurityOptions::EOption::DocWarnRemovePersonalInfo)
           && !SvtSecurityOptions::IsOptionSet(
-                 SvtSecurityOptions::EOption::DocWarnKeepNoteAuthorDateInfo);
+              SvtSecurityOptions::EOption::DocWarnKeepNoteAuthorDateInfo);
 
     const SwPostItField& rPField = *static_cast<const SwPostItField*>(pField);
 

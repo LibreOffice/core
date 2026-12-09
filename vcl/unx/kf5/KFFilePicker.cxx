@@ -49,8 +49,12 @@ KFFilePicker::KFFilePicker(css::uno::Reference<css::uno::XComponentContext> cons
     setCustomControlWidgetLayout(_layout.get());
 
     m_pFileDialog->setSupportedSchemes({
-        QStringLiteral("file"), QStringLiteral("http"), QStringLiteral("https"),
-        QStringLiteral("webdav"), QStringLiteral("webdavs"), QStringLiteral("smb"),
+        QStringLiteral("file"),
+        QStringLiteral("http"),
+        QStringLiteral("https"),
+        QStringLiteral("webdav"),
+        QStringLiteral("webdavs"),
+        QStringLiteral("smb"),
         QStringLiteral(""), // this makes removable devices shown
     });
 
@@ -76,9 +80,8 @@ uno::Any SAL_CALL KFFilePicker::getValue(sal_Int16 controlId, sal_Int16 nControl
     if (!rQtInstance.IsMainThread())
     {
         uno::Any ret;
-        rQtInstance.RunInMainThread([&ret, this, controlId, nControlAction]() {
-            ret = getValue(controlId, nControlAction);
-        });
+        rQtInstance.RunInMainThread([&ret, this, controlId, nControlAction]()
+                                    { ret = getValue(controlId, nControlAction); });
         return ret;
     }
 

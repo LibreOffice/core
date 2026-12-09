@@ -36,7 +36,8 @@ extern "C" int n6;
 // expected-error@+1 {{externally available entity 'n6' is not previously declared in an included file (if it is only used in this translation unit, make it static or put it in an unnamed namespace; otherwise, provide a declaration of it in an included file) [loplugin:external]}}
 int n6;
 
-extern "C" {
+extern "C"
+{
 // expected-error@+1 {{externally available entity 'n7' is not previously declared in an included file (if it is only used in this translation unit, make it static or put it in an unnamed namespace; otherwise, provide a declaration of it in an included file) [loplugin:external]}}
 int n7;
 }
@@ -50,7 +51,8 @@ static int u2; // no warning, internal linkage
 extern "C" int u3;
 int u3; // no warning, see the comment about DR1113 in compilerplugins/clang/external.cxx
 
-extern "C" {
+extern "C"
+{
 int u4; // no warning, internal linkage
 }
 }
@@ -118,7 +120,8 @@ namespace N
 {
 inline namespace I1
 {
-extern "C++" {
+extern "C++"
+{
 // expected-note@+1 {{another declaration is here [loplugin:external]}}
 enum E : int;
 
@@ -139,7 +142,8 @@ static void g(std::vector<E>)
 // expected-note-re@+1 {{a function associating 'N{{(::I1)?}}::E' is declared here [loplugin:external]}}
 void f(E const*);
 
-extern "C++" {
+extern "C++"
+{
 // expected-note-re@+1 {{a function associating 'N{{(::I1)?}}::E' is declared here [loplugin:external]}}
 void fc(E const*);
 }

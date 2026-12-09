@@ -1935,7 +1935,7 @@ constexpr auto mathControlWords = frozen::make_unordered_map<RTFKeyword, RTFMath
 // static
 std::string_view RTFTokenizer::toString(RTFKeyword nKeyword)
 {
-    for (auto & [ kw, data ] : controlWords)
+    for (auto& [kw, data] : controlWords)
         if (data.index == nKeyword)
             return kw;
     return {};

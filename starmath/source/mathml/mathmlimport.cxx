@@ -1184,8 +1184,9 @@ void SmXMLAnnotationContext_Impl::startFastElement(
         switch (aIter.getToken() & TOKEN_MASK)
         {
             case XML_ENCODING:
-                mnStarMathVersion
-                    = aIter.toView() == "StarMath 5.0" ? 5 : aIter.toView() == "StarMath 6" ? 6 : 0;
+                mnStarMathVersion = aIter.toView() == "StarMath 5.0" ? 5
+                                    : aIter.toView() == "StarMath 6" ? 6
+                                                                     : 0;
                 break;
             default:
                 XMLOFF_WARN_UNKNOWN("starmath", aIter);

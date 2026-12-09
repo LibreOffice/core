@@ -45,8 +45,7 @@ struct cipher_delete
 struct hmac_delete
 {
     SAL_WNODEPRECATED_DECLARATIONS_PUSH // 'HMAC_CTX_free' is deprecated
-        void
-        operator()(HMAC_CTX* p)
+        void operator()(HMAC_CTX* p)
     {
         HMAC_CTX_free(p);
     }

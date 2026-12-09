@@ -80,7 +80,8 @@ bool ExTextOutRenderer::operator()(GenericSalLayout const& rLayout, SalGraphics&
     const WinFontInstance* pWinFont = static_cast<const WinFontInstance*>(&rLayout.GetFont());
 
     bool bVertFontSelected = false;
-    auto fnUseVertFont = [&](bool bValue) {
+    auto fnUseVertFont = [&](bool bValue)
+    {
         if (bVertFontSelected != bValue)
         {
             bVertFontSelected = bValue;

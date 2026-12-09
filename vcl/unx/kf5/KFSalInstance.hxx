@@ -40,8 +40,8 @@ class KFSalInstance final : public QtInstanceBaseClass
         {
             SolarMutexGuard g;
             rtl::Reference<QtFilePicker> pPicker;
-            QtInstanceBaseClass::RunInMainThread(
-                [&, this]() { pPicker = createPicker(context, eMode); });
+            QtInstanceBaseClass::RunInMainThread([&, this]()
+                                                 { pPicker = createPicker(context, eMode); });
             assert(pPicker);
             return pPicker;
         }

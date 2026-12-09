@@ -29,8 +29,9 @@ namespace vcl
 // Templated base class storing the dialog pointer, and implementing Execute, StartExecuteAsync,
 // and the shared constructor used by derived classes
 template <class Base, class Dialog, template <class...> class Ptr, bool Async>
-requires std::is_base_of_v<VclAbstractDialog, Base>&&
-    std::is_base_of_v<weld::DialogController, Dialog> class AbstractDialogImpl_BASE : public Base
+    requires std::is_base_of_v<VclAbstractDialog, Base>
+             && std::is_base_of_v<weld::DialogController, Dialog>
+class AbstractDialogImpl_BASE : public Base
 {
 public:
     explicit AbstractDialogImpl_BASE(Ptr<Dialog> p)
@@ -38,7 +39,8 @@ public:
     {
     }
     template <typename... Arg>
-    requires std::is_constructible_v<Dialog, Arg...> explicit AbstractDialogImpl_BASE(Arg&&... arg)
+        requires std::is_constructible_v<Dialog, Arg...>
+    explicit AbstractDialogImpl_BASE(Arg&&... arg)
         : m_pDlg(make_dialog(std::forward<Arg>(arg)...))
     {
     }

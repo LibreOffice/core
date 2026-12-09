@@ -532,28 +532,22 @@ protected:
     }
 
     virtual void applyAtkProperties(Widget* pWidget, const stringmap& rProperties,
-                                    bool bToolbarItem)
-        = 0;
+                                    bool bToolbarItem) = 0;
     virtual void applyPackingProperties(Widget* pCurrentChild, Widget* pParent,
-                                        const stringmap& rPackingProperties)
-        = 0;
+                                        const stringmap& rPackingProperties) = 0;
     virtual void applyTabChildProperties(Widget* pParent, const std::vector<OUString>& rIDs,
                                          std::vector<vcl::EnumContext::Context>& rContext,
-                                         stringmap& rProperties, stringmap& rAtkProperties)
-        = 0;
+                                         stringmap& rProperties, stringmap& rAtkProperties) = 0;
     virtual void insertComboBoxOrListBoxItems(Widget* pWidget,
                                               const std::vector<ComboBoxTextItem>& rItems,
-                                              sal_Int32 nActiveIndex)
-        = 0;
+                                              sal_Int32 nActiveIndex) = 0;
 
     virtual WidgetPtr insertObject(Widget* pParent, const OUString& rClass, std::string_view sType,
                                    const OUString& rID, stringmap& rProps,
-                                   stringmap& rPangoAttributes, stringmap& rAtkProps)
-        = 0;
+                                   stringmap& rPangoAttributes, stringmap& rAtkProps) = 0;
 
     virtual void tweakInsertedChild(Widget* pParent, Widget* pCurrentChild, std::string_view sType,
-                                    std::string_view sInternalChild)
-        = 0;
+                                    std::string_view sInternalChild) = 0;
 
     virtual void setMnemonicWidget(const OUString& rLabelId, const OUString& rMnemonicWidgetId) = 0;
     virtual void setRadioButtonGroup(const OUString& rRadioButtonId, const OUString& rRadioGroupId)
@@ -567,8 +561,7 @@ protected:
     virtual MenuPtr createMenu(const OUString& rID) = 0;
     virtual void insertMenuObject(MenuClass* pParent, MenuClass* pSubMenu, const OUString& rClass,
                                   const OUString& rID, stringmap& rProps, stringmap& rAtkProps,
-                                  accelmap& rAccels)
-        = 0;
+                                  accelmap& rAccels) = 0;
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

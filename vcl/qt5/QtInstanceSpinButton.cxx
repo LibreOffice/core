@@ -38,9 +38,8 @@ QtInstanceSpinButton::QtInstanceSpinButton(QtDoubleSpinBox* pSpinBox)
 
     // set functions to convert between value and formatted text
     m_pSpinBox->setFormatValueFunction([this](double fValue) { return formatValue(fValue); });
-    m_pSpinBox->setParseTextFunction([this](const QString& rText, double* pResult) {
-        return parse_text(toOUString(rText), pResult);
-    });
+    m_pSpinBox->setParseTextFunction([this](const QString& rText, double* pResult)
+                                     { return parse_text(toOUString(rText), pResult); });
 }
 
 QtInstanceSpinButton::~QtInstanceSpinButton()
@@ -85,10 +84,12 @@ void QtInstanceSpinButton::get_floating_point_range(double& rMin, double& rMax) 
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        rMin = m_pSpinBox->minimum();
-        rMax = m_pSpinBox->maximum();
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            rMin = m_pSpinBox->minimum();
+            rMax = m_pSpinBox->maximum();
+        });
 }
 
 void QtInstanceSpinButton::set_floating_point_increments(double fStep, double)
@@ -102,10 +103,12 @@ void QtInstanceSpinButton::get_floating_point_increments(double& rStep, double& 
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        rStep = m_pSpinBox->singleStep();
-        rPage = rStep;
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            rStep = m_pSpinBox->singleStep();
+            rPage = rStep;
+        });
 }
 
 void QtInstanceSpinButton::set_digits(unsigned int nDigits)

@@ -1393,9 +1393,8 @@ static bool lcl_isLockedCanvas(const uno::Reference<drawing::XShape>& xShape)
      * Export as Locked Canvas only if the property
      * is in the PropertySet
      */
-    return std::any_of(propList.begin(), propList.end(), [](const beans::PropertyValue& rProp) {
-        return rProp.Name == "LockedCanvas";
-    });
+    return std::any_of(propList.begin(), propList.end(), [](const beans::PropertyValue& rProp)
+                       { return rProp.Name == "LockedCanvas"; });
 }
 
 void AddExtLst(sax_fastparser::FSHelperPtr const& pFS, DocxExport const& rExport,
@@ -1874,9 +1873,8 @@ void DocxSdrExport::writeDMLTextFrame(ww8::Frame const* pParentFrame, bool bText
             uno::Sequence<beans::PropertyValue> propList;
             xPropertySet->getPropertyValue(u"FrameInteropGrabBag"_ustr) >>= propList;
             auto pProp = std::find_if(std::cbegin(propList), std::cend(propList),
-                                      [](const beans::PropertyValue& rProp) {
-                                          return rProp.Name == "mso-rotation-angle";
-                                      });
+                                      [](const beans::PropertyValue& rProp)
+                                      { return rProp.Name == "mso-rotation-angle"; });
             if (pProp != std::cend(propList))
                 aRotation = pProp->Value;
         }
@@ -1910,9 +1908,8 @@ void DocxSdrExport::writeDMLTextFrame(ww8::Frame const* pParentFrame, bool bText
             uno::Sequence<beans::PropertyValue> propList;
             xPropertySet->getPropertyValue(u"FrameInteropGrabBag"_ustr) >>= propList;
             auto pProp = std::find_if(std::cbegin(propList), std::cend(propList),
-                                      [](const beans::PropertyValue& rProp) {
-                                          return rProp.Name == "mso-orig-shape-type";
-                                      });
+                                      [](const beans::PropertyValue& rProp)
+                                      { return rProp.Name == "mso-orig-shape-type"; });
             if (pProp != std::cend(propList))
                 pProp->Value >>= shapeType;
         }

@@ -297,24 +297,27 @@ bool QrCodeGenDialog::runAsync(const std::shared_ptr<QrCodeGenDialog>& rControll
 {
 #if ENABLE_ZXING
 
-    weld::GenericDialogController::runAsync(rController, [rController, rFunc](sal_Int32 nResult) {
-        if (nResult == RET_OK)
+    weld::GenericDialogController::runAsync(
+        rController,
+        [rController, rFunc](sal_Int32 nResult)
         {
-            try
+            if (nResult == RET_OK)
             {
-                rController->Apply();
+                try
+                {
+                    rController->Apply();
+                }
+                catch (const std::exception&)
+                {
+                    std::unique_ptr<weld::MessageDialog> xBox(Application::CreateMessageDialog(
+                        rController->GetParent(), VclMessageType::Warning, VclButtonsType::Ok,
+                        CuiResId(RID_CUISTR_QRCODEDATALONG)));
+                    xBox->run();
+                }
             }
-            catch (const std::exception&)
-            {
-                std::unique_ptr<weld::MessageDialog> xBox(Application::CreateMessageDialog(
-                    rController->GetParent(), VclMessageType::Warning, VclButtonsType::Ok,
-                    CuiResId(RID_CUISTR_QRCODEDATALONG)));
-                xBox->run();
-            }
-        }
 
-        rFunc(nResult);
-    });
+            rFunc(nResult);
+        });
 #else
     (void)rController;
     rFunc(RET_CANCEL);

@@ -2026,8 +2026,7 @@ std::unique_ptr<SmNode> SmParser5::DoOper()
                 m_aCurToken.aText = u"lim sup"_ustr;
             else if (eType == TLIMINF && m_aCurToken.aText == u"liminf"_ustr)
                 m_aCurToken.aText = u"lim inf"_ustr;
-            else if (eType == TLIMSUP
-                     && m_aCurToken.aText == u"𞤳𞤫𞥅𞤪𞤼𞤮𞥅𞤱"_ustr)
+            else if (eType == TLIMSUP && m_aCurToken.aText == u"𞤳𞤫𞥅𞤪𞤼𞤮𞥅𞤱"_ustr)
                 m_aCurToken.aText = u"𞤳𞤫𞥅𞤪 𞤼𞤮𞥅𞤱"_ustr;
             else if (eType == TLIMINF && m_aCurToken.aText == u"𞤳𞤫𞥅𞤪𞤤𞤫𞤧"_ustr)
                 m_aCurToken.aText = u"𞤳𞤫𞥅𞤪 𞤤𞤫𞤧"_ustr;

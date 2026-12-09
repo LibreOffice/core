@@ -55,7 +55,7 @@ public:
     CGColorSpaceRef mxRGBSpace;
     CGColorSpaceRef mxGraySpace;
 
-    static void ensureThreadAutoreleasePool(){};
+    static void ensureThreadAutoreleasePool() {};
 
     explicit SalData();
     virtual ~SalData();

@@ -474,9 +474,8 @@ Sequence<TablePageBreakData> ScTable::GetRowBreakData() const
          std::inserter(aRowBreaks, aRowBreaks.begin()));
 
     Sequence<TablePageBreakData> aSeq(aRowBreaks.size());
-    std::transform(aRowBreaks.begin(), aRowBreaks.end(), aSeq.getArray(), [this](const SCROW nRow) {
-        return TablePageBreakData(nRow, HasRowManualBreak(nRow));
-    });
+    std::transform(aRowBreaks.begin(), aRowBreaks.end(), aSeq.getArray(), [this](const SCROW nRow)
+                   { return TablePageBreakData(nRow, HasRowManualBreak(nRow)); });
 
     return aSeq;
 }
@@ -912,9 +911,8 @@ void ScTable::SetPageStyle(const OUString& rName)
     {
         SfxItemSet& rOldSet = pOldStyle->GetItemSet();
         SfxItemSet& rNewSet = pNewStyle->GetItemSet();
-        auto getScaleValue = [](const SfxItemSet& rSet, sal_uInt16 nId) {
-            return static_cast<const SfxUInt16Item&>(rSet.Get(nId)).GetValue();
-        };
+        auto getScaleValue = [](const SfxItemSet& rSet, sal_uInt16 nId)
+        { return static_cast<const SfxUInt16Item&>(rSet.Get(nId)).GetValue(); };
 
         const sal_uInt16 nOldScale = getScaleValue(rOldSet, ATTR_PAGE_SCALE);
         const sal_uInt16 nOldScaleToPages = getScaleValue(rOldSet, ATTR_PAGE_SCALETOPAGES);

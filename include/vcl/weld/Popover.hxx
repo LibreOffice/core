@@ -25,8 +25,7 @@ protected:
 
 public:
     virtual void popup_at_rect(weld::Widget* pParent, const tools::Rectangle& rRect,
-                               Placement ePlace = Placement::Under)
-        = 0;
+                               Placement ePlace = Placement::Under) = 0;
     virtual void popdown() = 0;
 
     virtual void resize_to_request() = 0;

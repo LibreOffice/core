@@ -1009,9 +1009,8 @@ ObjectInspectorTreeHandler::ObjectInspectorTreeHandler(
 void ObjectInspectorTreeHandler::setSortFunction(std::unique_ptr<weld::TreeView>& pTreeView)
 {
     pTreeView->set_sort_func(
-        [this, &pTreeView](const weld::TreeIter& rLeft, const weld::TreeIter& rRight) {
-            return compare(pTreeView, rLeft, rRight);
-        });
+        [this, &pTreeView](const weld::TreeIter& rLeft, const weld::TreeIter& rRight)
+        { return compare(pTreeView, rLeft, rRight); });
 }
 
 sal_Int32 ObjectInspectorTreeHandler::compare(const std::unique_ptr<weld::TreeView>& pTreeView,
@@ -1252,12 +1251,14 @@ void ObjectInspectorTreeHandler::clearObjectInspectorChildren(
 void ObjectInspectorTreeHandler::clearAll(std::unique_ptr<weld::TreeView>& pTreeView)
 {
     // destroy all ObjectInspectorNodes from the tree
-    pTreeView->all_foreach([&pTreeView](weld::TreeIter& rEntry) {
-        OUString sID = pTreeView->get_id(rEntry);
-        auto* pEntry = weld::fromId<ObjectInspectorNodeInterface*>(sID);
-        delete pEntry;
-        return false;
-    });
+    pTreeView->all_foreach(
+        [&pTreeView](weld::TreeIter& rEntry)
+        {
+            OUString sID = pTreeView->get_id(rEntry);
+            auto* pEntry = weld::fromId<ObjectInspectorNodeInterface*>(sID);
+            delete pEntry;
+            return false;
+        });
     pTreeView->clear();
 }
 

@@ -28,7 +28,8 @@
 
 typedef void (^RuninmainBlock)(void);
 
-union RuninmainResult {
+union RuninmainResult
+{
     void* pointer;
     bool boolean;
     struct SalFrame::SalPointerState state;

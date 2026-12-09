@@ -215,7 +215,8 @@ CPPUNIT_TEST_FIXTURE(ScFiltersTest5, testSpillOperatorXlsxRoundTrip)
     // functions, and still does after a save and reload.
     createScDoc("xlsx/SimpleSpillOperatorFixture.xlsx");
 
-    auto checkSpillFormulas = [this]() {
+    auto checkSpillFormulas = [this]()
+    {
         ScDocument* pDocument = getScDoc();
         CPPUNIT_ASSERT_EQUAL(u"=B2#"_ustr, pDocument->GetFormula(2, 1, 0));
         CPPUNIT_ASSERT_EQUAL(u"=UNIQUE(B2#)"_ustr, pDocument->GetFormula(3, 1, 0));
@@ -233,7 +234,8 @@ CPPUNIT_TEST_FIXTURE(ScFiltersTest5, testSpillOperatorOdsRoundTrip)
     // its own and inside other functions.
     createScDoc("xlsx/SimpleSpillOperatorFixture.xlsx");
 
-    auto checkSpillFormulas = [this]() {
+    auto checkSpillFormulas = [this]()
+    {
         ScDocument* pDocument = getScDoc();
         CPPUNIT_ASSERT_EQUAL(u"=B2#"_ustr, pDocument->GetFormula(2, 1, 0));
         CPPUNIT_ASSERT_EQUAL(u"=UNIQUE(B2#)"_ustr, pDocument->GetFormula(3, 1, 0));
@@ -316,7 +318,8 @@ CPPUNIT_TEST_FIXTURE(ScFiltersTest5, testArrayFormulasStaticRoundTrip)
     // Static array formulas in a legacy ODS file round-trip with
     // every value-check still TRUE.
 
-    auto checkSheet = [](ScDocument* pDoc) {
+    auto checkSheet = [](ScDocument* pDoc)
+    {
         // B1 = AND(C4:C52) summarises 49 per-row equality checks.
         CPPUNIT_ASSERT_EQUAL(u"TRUE"_ustr, pDoc->GetString(ScAddress(1, 0, 0)));
         for (SCROW nRow = 3; nRow <= 51; ++nRow)

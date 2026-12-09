@@ -37,7 +37,8 @@
 
 #include <Foundation/Foundation.h>
 
-extern "C" {
+extern "C"
+{
 #include <crt_externs.h>
 }
 

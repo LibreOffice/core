@@ -81,12 +81,14 @@ bool ImplInheritanceHelper::VisitCXXRecordDecl(const CXXRecordDecl* cxxRecordDec
         return true;
 
     // check if this class extends cppu::WeakImplHelper
-    if (!loplugin::isDerivedFrom(cxxRecordDecl, [](Decl const* decl) -> bool {
-            return bool(loplugin::DeclCheck(decl)
-                            .Class("WeakImplHelper")
-                            .Namespace("cppu")
-                            .GlobalNamespace());
-        }))
+    if (!loplugin::isDerivedFrom(cxxRecordDecl,
+                                 [](Decl const* decl) -> bool
+                                 {
+                                     return bool(loplugin::DeclCheck(decl)
+                                                     .Class("WeakImplHelper")
+                                                     .Namespace("cppu")
+                                                     .GlobalNamespace());
+                                 }))
         return true;
     // check if this class directly inherits from a UNO interface class
     bool foundOne = false;

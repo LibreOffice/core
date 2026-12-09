@@ -255,7 +255,8 @@ CPPUNIT_TEST_FIXTURE(HeaderFooterTest, testFirstPageHeadersAndEmptyFooters)
     // Test for fdo#66145
 
     // Test case where headers and footers for first page are set, but footers are empty
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         xmlDocUniquePtr pXmlDoc = parseLayoutDump();
         assertXPathContent(pXmlDoc, "/root/page[1]/header/txt/text()",
                            u"This is the FIRST page header.");
@@ -277,7 +278,8 @@ CPPUNIT_TEST_FIXTURE(HeaderFooterTest, testFirstHeaderFooterImport)
 {
     // Test import and export of a section's headerf/footerf properties.
     // (copied from a ww8export test, with doc converted to docx using Word)
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         CPPUNIT_ASSERT_EQUAL(6, getPages());
 
         // The document has 6 pages. Note that we don't test if 4 or just 2 page
@@ -382,7 +384,8 @@ CPPUNIT_TEST_FIXTURE(HeaderFooterTest, testFdo65655)
     // However - LO assumed that because the 'even' footer is blank - it should ignore the 'Different Odd & Even Pages' flag
     // So it did not import it and did not export it
 
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<beans::XPropertySet> xPropertySet(
             getStyles(u"PageStyles"_ustr)->getByName(u"Standard"_ustr), uno::UNO_QUERY);
         {
@@ -434,7 +437,8 @@ CPPUNIT_TEST_FIXTURE(HeaderFooterTest, testImageInFooter)
 
 CPPUNIT_TEST_FIXTURE(HeaderFooterTest, testTdf112694)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Any aPageStyle = getStyles(u"PageStyles"_ustr)->getByName(u"Standard"_ustr);
         // Header was on when header for file was for explicit first pages only
         // but <w:titlePg> was missing.
@@ -449,7 +453,8 @@ CPPUNIT_TEST_FIXTURE(HeaderFooterTest, testTdf112694)
 
 CPPUNIT_TEST_FIXTURE(HeaderFooterTest, testContSectBreakHeaderFooter)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Load a document with a continuous section break on page 2.
         xmlDocUniquePtr pXmlDoc = parseLayoutDump();
         assertXPathContent(pXmlDoc, "/root/page[1]/header/txt/text()",
@@ -659,7 +664,8 @@ CPPUNIT_TEST_FIXTURE(HeaderFooterTest, testFirstPageFooterEnabled)
     // tdf#106572
     // Page style with first page and other pages.
     // Footer shouldn't be enabled on first page, but then on the other pages
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         xmlDocUniquePtr pXmlDoc = parseLayoutDump();
         assertXPath(pXmlDoc, "/root/page[1]/footer/txt", 0);
     };
@@ -671,11 +677,12 @@ CPPUNIT_TEST_FIXTURE(HeaderFooterTest, testFirstPageFooterEnabled)
 }
 
 #if defined _WIN32 && defined _ARM64_
-    // skip for windows arm64 build
+// skip for windows arm64 build
 #else
 CPPUNIT_TEST_FIXTURE(HeaderFooterTest, testBnc519228OddBreaks)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         CPPUNIT_ASSERT_EQUAL(5, getPages()); // logical pages - "blank page" 4 usually not displayed
 
         // Check that all the normal styles are not set as right-only, those should be only those used after odd page breaks.
@@ -817,7 +824,8 @@ protected:
 
 CPPUNIT_TEST_FIXTURE(TestHFBase, testHFLinkToPrev)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<container::XNameAccess> xPageStyles = getStyles(u"PageStyles"_ustr);
 
         // get a page cursor
@@ -908,7 +916,8 @@ CPPUNIT_TEST_FIXTURE(TestHFBase, testHFLinkToPrev)
 
 CPPUNIT_TEST_FIXTURE(HeaderFooterTest, testN750935)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Some page break types were ignores, resulting in less pages.
         CPPUNIT_ASSERT_EQUAL(5, getPages());
 
@@ -938,7 +947,8 @@ CPPUNIT_TEST_FIXTURE(HeaderFooterTest, testOnlyLeftPageStyle)
 
 CPPUNIT_TEST_FIXTURE(HeaderFooterTest, testMsoPosition)
 {
-    auto verifyFooter = [this]() {
+    auto verifyFooter = [this]()
+    {
         xmlDocUniquePtr doc = parseExport(u"word/footer2.xml"_ustr);
         // We write the frames out in different order than they were read, so check it's the correct
         // textbox first by checking width. These tests may need reordering if that gets fixed.
@@ -960,7 +970,8 @@ CPPUNIT_TEST_FIXTURE(HeaderFooterTest, testMsoPosition)
         CPPUNIT_ASSERT(style3.indexOf(";mso-position-vertical-relative:text") >= 0);
     };
 
-    auto verifyHeader = [this]() {
+    auto verifyHeader = [this]()
+    {
         xmlDocUniquePtr doc = parseExport(u"word/header2.xml"_ustr);
         OUString style1 = getXPath(
             doc, "/w:hdr/w:p/w:r[2]/mc:AlternateContent/mc:Fallback/w:pict/v:rect", "style");
@@ -1360,7 +1371,8 @@ void HeaderFooterTest::checkOrientationChangeKeepsHeaderFooter(char const* const
             ->setString(u"first page footer"_ustr);
     }
 
-    auto checkHeaderFooter = [this, test, bHeaderNoFirst, bFooterNoFirst]() {
+    auto checkHeaderFooter = [this, test, bHeaderNoFirst, bFooterNoFirst]()
+    {
         uno::Reference<beans::XPropertySet> xStyle(
             getStyles(u"PageStyles"_ustr)->getByName(u"Standard"_ustr), uno::UNO_QUERY);
         CPPUNIT_ASSERT_EQUAL_MESSAGE(

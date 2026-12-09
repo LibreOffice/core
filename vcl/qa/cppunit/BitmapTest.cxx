@@ -479,7 +479,7 @@ CPPUNIT_TEST_FIXTURE(BitmapTest, testSplitIntoColorAndAlpha)
     }
     CPPUNIT_ASSERT(aBitmap.HasAlpha());
 
-    auto[aColorBmp, aAlphaMask] = aBitmap.SplitIntoColorAndAlpha();
+    auto [aColorBmp, aAlphaMask] = aBitmap.SplitIntoColorAndAlpha();
 
     // The color bitmap is a plain 24-bit truecolor bitmap.
     CPPUNIT_ASSERT(!aColorBmp.HasAlpha());

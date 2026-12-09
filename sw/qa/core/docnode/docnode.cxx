@@ -153,7 +153,7 @@ CPPUNIT_TEST_FIXTURE(Test, testTableBoxKeepsItsCellSection)
     createSwDoc("ofz515655013.doc");
 
     // Then every box of every table still has a cell section of its own:
-    auto[nBoxes, nCellSections] = CountTableBoxesAndCellSections(*getSwDoc());
+    auto [nBoxes, nCellSections] = CountTableBoxesAndCellSections(*getSwDoc());
     CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(26), nBoxes);
     CPPUNIT_ASSERT_EQUAL(26, nCellSections);
 }
@@ -165,7 +165,7 @@ CPPUNIT_TEST_FIXTURE(Test, testTableKeepsCellInsideDeletion)
     createSwDoc("ofz566727923.doc");
 
     // Then every box of every table still has a cell section of its own:
-    auto[nBoxes, nCellSections] = CountTableBoxesAndCellSections(*getSwDoc());
+    auto [nBoxes, nCellSections] = CountTableBoxesAndCellSections(*getSwDoc());
     CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(25), nBoxes);
     CPPUNIT_ASSERT_EQUAL(25, nCellSections);
 }

@@ -46,7 +46,7 @@ public:
     void testOutputList();
 
 protected:
-    ~XNamedRanges(){};
+    ~XNamedRanges() {};
     css::uno::Reference<css::sheet::XSpreadsheet> xSheet;
 
 private:

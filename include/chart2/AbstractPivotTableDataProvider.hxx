@@ -33,8 +33,8 @@ class CHART2API_DLLPUBLIC SAL_LOPLUGIN_ANNOTATE("crosscast") AbstractPivotTableD
 public:
     /** names of column fields from the associated pivot table
      */
-    virtual const std::vector<::css::chart2::data::PivotTableFieldEntry>&
-    getColumnFields() const = 0;
+    virtual const std::vector<::css::chart2::data::PivotTableFieldEntry>& getColumnFields() const
+        = 0;
     /** names of row fields from the associated pivot table
      */
     virtual const std::vector<::css::chart2::data::PivotTableFieldEntry>& getRowFields() const = 0;

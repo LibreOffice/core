@@ -43,7 +43,7 @@ bool InsertSheetViewOperation::runImplementation()
 
     DrawUndoGuard aDrawUndoGuard(rDoc, mbRecord);
 
-    auto[nSheetViewID, nSheetViewTab] = rDoc.CreateNewSheetView(mnTab);
+    auto [nSheetViewID, nSheetViewTab] = rDoc.CreateNewSheetView(mnTab);
     if (nSheetViewID == InvalidSheetViewID)
         return false;
 

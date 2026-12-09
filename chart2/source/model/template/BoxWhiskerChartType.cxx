@@ -47,7 +47,8 @@ void lcl_AddPropertiesToVector(std::vector<Property>& rOutProperties)
 
 ::cppu::OPropertyArrayHelper& StaticBoxWhiskerChartTypeInfoHelper()
 {
-    static ::cppu::OPropertyArrayHelper aPropHelper = []() {
+    static ::cppu::OPropertyArrayHelper aPropHelper = []()
+    {
         std::vector<css::beans::Property> aProperties;
         lcl_AddPropertiesToVector(aProperties);
 
@@ -96,7 +97,8 @@ uno::Sequence<OUString> BoxWhiskerChartType::getSupportedPropertyRoles()
 // ____ OPropertySet ____
 void BoxWhiskerChartType::GetDefaultValue(sal_Int32 nHandle, uno::Any& rAny) const
 {
-    static const ::chart::tPropertyValueMap aStaticDefaults = []() {
+    static const ::chart::tPropertyValueMap aStaticDefaults = []()
+    {
         ::chart::tPropertyValueMap aTmp;
         Sequence<sal_Int32> aSeq{ 0, 0 };
         ::chart::PropertyHelper::setPropertyValueDefault(

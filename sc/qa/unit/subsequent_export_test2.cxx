@@ -1123,10 +1123,12 @@ CPPUNIT_TEST_FIXTURE(ScExportTest2, testTdf165180_date1904_XLSX_2007)
     OUString sLocaleConfigString = aOptions.GetLanguageTag().getBcp47();
     aOptions.SetLocaleConfigString(u"en-US"_ustr);
     aOptions.Commit();
-    comphelper::ScopeGuard g([&aOptions, &sLocaleConfigString] {
-        aOptions.SetLocaleConfigString(sLocaleConfigString);
-        aOptions.Commit();
-    });
+    comphelper::ScopeGuard g(
+        [&aOptions, &sLocaleConfigString]
+        {
+            aOptions.SetLocaleConfigString(sLocaleConfigString);
+            aOptions.Commit();
+        });
 
     createScDoc("xlsx/tdf165180_date1904.xlsx");
     saveAndReload(TestFilter::XLSX_2007);
@@ -1149,10 +1151,12 @@ CPPUNIT_TEST_FIXTURE(ScExportTest2, testTdf165180_date1904_XLSX)
     OUString sLocaleConfigString = aOptions.GetLanguageTag().getBcp47();
     aOptions.SetLocaleConfigString(u"en-US"_ustr);
     aOptions.Commit();
-    comphelper::ScopeGuard g([&aOptions, &sLocaleConfigString] {
-        aOptions.SetLocaleConfigString(sLocaleConfigString);
-        aOptions.Commit();
-    });
+    comphelper::ScopeGuard g(
+        [&aOptions, &sLocaleConfigString]
+        {
+            aOptions.SetLocaleConfigString(sLocaleConfigString);
+            aOptions.Commit();
+        });
     createScDoc("xlsx/tdf165180_date1904.xlsx");
     saveAndReload(TestFilter::XLSX);
 
@@ -1315,10 +1319,12 @@ CPPUNIT_TEST_FIXTURE(ScExportTest2, testTdf112567)
     OUString sLocaleConfigString = aOptions.GetLanguageTag().getBcp47();
     aOptions.SetLocaleConfigString(u"hu-HU"_ustr);
     aOptions.Commit();
-    comphelper::ScopeGuard g([&aOptions, &sLocaleConfigString] {
-        aOptions.SetLocaleConfigString(sLocaleConfigString);
-        aOptions.Commit();
-    });
+    comphelper::ScopeGuard g(
+        [&aOptions, &sLocaleConfigString]
+        {
+            aOptions.SetLocaleConfigString(sLocaleConfigString);
+            aOptions.Commit();
+        });
 
     createScDoc("xlsx/tdf112567.xlsx");
 
@@ -1373,10 +1379,12 @@ CPPUNIT_TEST_FIXTURE(ScExportTest2, testTdf122191)
     OUString sLocaleConfigString = aOptions.GetLanguageTag().getBcp47();
     aOptions.SetLocaleConfigString(u"hu-HU"_ustr);
     aOptions.Commit();
-    comphelper::ScopeGuard g([&aOptions, &sLocaleConfigString] {
-        aOptions.SetLocaleConfigString(sLocaleConfigString);
-        aOptions.Commit();
-    });
+    comphelper::ScopeGuard g(
+        [&aOptions, &sLocaleConfigString]
+        {
+            aOptions.SetLocaleConfigString(sLocaleConfigString);
+            aOptions.Commit();
+        });
 
     createScDoc("xlsx/tdf122191.xlsx");
 
@@ -1481,10 +1489,12 @@ CPPUNIT_TEST_FIXTURE(ScExportTest2, testTdf112567b)
     OUString sLocaleConfigString = aOptions.GetLanguageTag().getBcp47();
     aOptions.SetLocaleConfigString(u"hu-HU"_ustr);
     aOptions.Commit();
-    comphelper::ScopeGuard g([&aOptions, &sLocaleConfigString] {
-        aOptions.SetLocaleConfigString(sLocaleConfigString);
-        aOptions.Commit();
-    });
+    comphelper::ScopeGuard g(
+        [&aOptions, &sLocaleConfigString]
+        {
+            aOptions.SetLocaleConfigString(sLocaleConfigString);
+            aOptions.Commit();
+        });
 
     createScDoc("ods/tdf112567.ods");
 

@@ -1162,7 +1162,7 @@ struct Border
         , lStyle(static_cast<SvxBorderLineStyle>(lSt))
         , tStyle(static_cast<SvxBorderLineStyle>(tSt))
         , rStyle(static_cast<SvxBorderLineStyle>(rSt))
-        , bStyle(static_cast<SvxBorderLineStyle>(bSt)){};
+        , bStyle(static_cast<SvxBorderLineStyle>(bSt)) {};
 };
 }
 
@@ -1377,7 +1377,7 @@ struct ValDataTestParams
         , aErrorTitle(aETitle)
         , aErrorMessage(aEMsg)
         , eErrorStyle(eEStyle)
-        , nExpectedIndex(nIndex){};
+        , nExpectedIndex(nIndex) {};
 };
 
 void checkValiditationEntries(const ValDataTestParams& rVDTParams)
@@ -1738,7 +1738,8 @@ CPPUNIT_TEST_FIXTURE(ScFiltersTest, testIntersectionOperatorXlsxRoundTrip)
     // GetFormula returns them without {} wrapping. The same shape
     // survives an XLSX round trip.
 
-    auto assertFormulas = [](ScDocument* pDoc) {
+    auto assertFormulas = [](ScDocument* pDoc)
+    {
         // C1: plain =A1:A4 range reference. No t="array" tag, so
         // the cell collapses through implicit intersection at row 1.
         CPPUNIT_ASSERT_EQUAL(u"=A1:A4"_ustr, pDoc->GetFormula(2, 0, 0));

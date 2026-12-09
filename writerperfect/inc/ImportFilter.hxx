@@ -160,7 +160,7 @@ private:
     virtual bool doImportDocument(weld::Window* pParent, librevenge::RVNGInputStream& rInput,
                                   Generator& rGenerator, comphelper::SequenceAsHashMap& rDescriptor)
         = 0;
-    virtual void doRegisterHandlers(Generator&){};
+    virtual void doRegisterHandlers(Generator&) {};
 
     css::uno::Reference<css::uno::XComponentContext> mxContext;
     css::uno::Reference<css::lang::XComponent> mxDoc;

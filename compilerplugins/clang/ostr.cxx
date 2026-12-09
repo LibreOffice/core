@@ -406,7 +406,7 @@ public:
             auto loc = e2->getEndLoc();
             auto const macroEnd = loc.isMacroID()
                                   && Lexer::isAtEndOfMacroExpansion(
-                                         loc, compiler.getSourceManager(), compiler.getLangOpts());
+                                      loc, compiler.getSourceManager(), compiler.getLangOpts());
             if (macroEnd)
             {
                 loc = compiler.getSourceManager().getImmediateMacroCallerLoc(loc);

@@ -18,7 +18,7 @@ void SparklineList::addSparkline(std::shared_ptr<Sparkline> const& pSparkline)
 {
     auto pWeakGroup = std::weak_ptr<SparklineGroup>(pSparkline->getSparklineGroup());
 
-    auto[iterator, bInserted]
+    auto [iterator, bInserted]
         = m_aSparklineGroupMap.try_emplace(pWeakGroup, std::vector<std::weak_ptr<Sparkline>>());
     iterator->second.push_back(std::weak_ptr<Sparkline>(pSparkline));
     if (bInserted)

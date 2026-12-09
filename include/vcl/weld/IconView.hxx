@@ -31,11 +31,9 @@ protected:
     }
 
     virtual void do_insert(int pos, const OUString* pStr, const OUString* pId,
-                           const OUString* pIconName, TreeIter* pRet)
-        = 0;
+                           const OUString* pIconName, TreeIter* pRet) = 0;
     virtual void do_insert(int pos, const OUString* pStr, const OUString* pId, const Bitmap* pIcon,
-                           TreeIter* pRet)
-        = 0;
+                           TreeIter* pRet) = 0;
     virtual void do_scroll_to_item(const TreeIter& rIter) = 0;
 
 public:

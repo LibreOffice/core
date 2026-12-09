@@ -25,8 +25,8 @@ void QtInstanceColorChooserDialog::set_color(const Color& rColor)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread(
-        [this, &rColor] { m_pColorDialog->setCurrentColor(toQColor(rColor)); });
+    GetQtInstance().RunInMainThread([this, &rColor]
+                                    { m_pColorDialog->setCurrentColor(toQColor(rColor)); });
 }
 
 Color QtInstanceColorChooserDialog::get_color() const

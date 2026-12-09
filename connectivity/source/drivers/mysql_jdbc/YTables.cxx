@@ -194,8 +194,7 @@ void OTables::addComment(const Reference<XPropertySet>& descriptor, OUStringBuff
 {
     OUString sDesc;
     descriptor->getPropertyValue(
-        OMetaConnection::getPropMap().getNameByIndex(PROPERTY_ID_DESCRIPTION))
-        >>= sDesc;
+        OMetaConnection::getPropMap().getNameByIndex(PROPERTY_ID_DESCRIPTION)) >>= sDesc;
     if (!sDesc.isEmpty())
     {
         _rOut.append(" COMMENT '");

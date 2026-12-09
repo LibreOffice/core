@@ -33,7 +33,8 @@ void GlobalSheetSettings::testGlobalSheetSettingsProperties()
 
     auto DoCheck = [&xGlobalSheetSettings, &configProvider](
                        const OUString& propName, const auto& origValue, const auto& newValue,
-                       const OUString& regNodeName, const OUString& regValueName) {
+                       const OUString& regNodeName, const OUString& regValueName)
+    {
         OString sMessage = "PropertyValue " + propName.toUtf8();
         css::uno::Any aOrigValue(origValue), aNewValue(newValue);
 

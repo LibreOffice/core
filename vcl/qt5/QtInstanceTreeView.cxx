@@ -56,9 +56,8 @@ QtInstanceTreeView::QtInstanceTreeView(QTreeView* pTreeView)
 
     QtTreeViewItemDelegate* pDelegate = new QtTreeViewItemDelegate(
         m_pTreeView, [this](const QModelIndex& rIndex) { return signalEditingStarted(rIndex); },
-        [this](const QModelIndex& rIndex, const QString& rNewText) {
-            return signalEditingDone(rIndex, rNewText);
-        });
+        [this](const QModelIndex& rIndex, const QString& rNewText)
+        { return signalEditingDone(rIndex, rNewText); });
     m_pTreeView->setItemDelegate(pDelegate);
 }
 
@@ -68,37 +67,39 @@ void QtInstanceTreeView::do_insert(const weld::TreeIter* pParent, int nPos, cons
                                    weld::TreeIter* pRet)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([&] {
-        const QPersistentModelIndex aParentIndex
-            = pParent ? static_cast<const QtInstanceTreeIter*>(pParent)->modelIndex()
-                      : QPersistentModelIndex();
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const QPersistentModelIndex aParentIndex
+                = pParent ? static_cast<const QtInstanceTreeIter*>(pParent)->modelIndex()
+                          : QPersistentModelIndex();
 
-        if (nPos == -1)
-            nPos = m_pModel->rowCount(aParentIndex);
-        m_pModel->insertRow(nPos, aParentIndex);
+            if (nPos == -1)
+                nPos = m_pModel->rowCount(aParentIndex);
+            m_pModel->insertRow(nPos, aParentIndex);
 
-        // ensure parent has same column count as top-level
-        if (aParentIndex.isValid() && m_pModel->columnCount(aParentIndex) == 0)
-            m_pModel->insertColumns(0, m_pModel->columnCount(), aParentIndex);
+            // ensure parent has same column count as top-level
+            if (aParentIndex.isValid() && m_pModel->columnCount(aParentIndex) == 0)
+                m_pModel->insertColumns(0, m_pModel->columnCount(), aParentIndex);
 
-        const QPersistentModelIndex aIndex = modelIndex(nPos, 0, aParentIndex);
-        QStandardItem* pItem = itemFromIndex(aIndex);
-        if (pStr)
-            set_text(treeIter(nPos, aParentIndex), *pStr);
-        if (pId)
-            pItem->setData(toQString(*pId), ROLE_ID);
+            const QPersistentModelIndex aIndex = modelIndex(nPos, 0, aParentIndex);
+            QStandardItem* pItem = itemFromIndex(aIndex);
+            if (pStr)
+                set_text(treeIter(nPos, aParentIndex), *pStr);
+            if (pId)
+                pItem->setData(toQString(*pId), ROLE_ID);
 
-        if (pIconName && !pIconName->isEmpty())
-            pItem->setIcon(loadQPixmapIcon(*pIconName));
-        else if (pImageSurface)
-            pItem->setIcon(toQPixmap(*pImageSurface));
+            if (pIconName && !pIconName->isEmpty())
+                pItem->setIcon(loadQPixmapIcon(*pIconName));
+            else if (pImageSurface)
+                pItem->setIcon(toQPixmap(*pImageSurface));
 
-        if (bChildrenOnDemand)
-            m_pModel->setChildrenOnDemand(aIndex, true);
+            if (bChildrenOnDemand)
+                m_pModel->setChildrenOnDemand(aIndex, true);
 
-        if (pRet)
-            static_cast<QtInstanceTreeIter*>(pRet)->setModelIndex(aIndex);
-    });
+            if (pRet)
+                static_cast<QtInstanceTreeIter*>(pRet)->setModelIndex(aIndex);
+        });
 }
 
 void QtInstanceTreeView::do_insert_separator(int, const OUString&)
@@ -123,27 +124,29 @@ void QtInstanceTreeView::swap(int nPos1, int nPos2)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QItemSelectionModel& rSelectionModel = getSelectionModel();
-        const bool bPos1Selected = rSelectionModel.isRowSelected(nPos1);
-        const bool bPos2Selected = rSelectionModel.isRowSelected(nPos2);
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QItemSelectionModel& rSelectionModel = getSelectionModel();
+            const bool bPos1Selected = rSelectionModel.isRowSelected(nPos1);
+            const bool bPos2Selected = rSelectionModel.isRowSelected(nPos2);
 
-        const int nSourceModelPos1 = m_pModel->mapToSource(modelIndex(nPos1)).row();
-        const int nSourceModelPos2 = m_pModel->mapToSource(modelIndex(nPos2)).row();
+            const int nSourceModelPos1 = m_pModel->mapToSource(modelIndex(nPos1)).row();
+            const int nSourceModelPos2 = m_pModel->mapToSource(modelIndex(nPos2)).row();
 
-        const int nMin = std::min(nSourceModelPos1, nSourceModelPos2);
-        const int nMax = std::max(nSourceModelPos1, nSourceModelPos2);
-        QList<QStandardItem*> aMaxRow = m_pSourceModel->takeRow(nMax);
-        QList<QStandardItem*> aMinRow = m_pSourceModel->takeRow(nMin);
-        m_pSourceModel->insertRow(nMin, aMaxRow);
-        m_pSourceModel->insertRow(nMax, aMinRow);
+            const int nMin = std::min(nSourceModelPos1, nSourceModelPos2);
+            const int nMax = std::max(nSourceModelPos1, nSourceModelPos2);
+            QList<QStandardItem*> aMaxRow = m_pSourceModel->takeRow(nMax);
+            QList<QStandardItem*> aMinRow = m_pSourceModel->takeRow(nMin);
+            m_pSourceModel->insertRow(nMin, aMaxRow);
+            m_pSourceModel->insertRow(nMax, aMinRow);
 
-        // restore selection
-        if (bPos1Selected)
-            select(m_pModel->mapFromSource(m_pSourceModel->index(nSourceModelPos2, 0)).row());
-        if (bPos2Selected)
-            select(m_pModel->mapFromSource(m_pSourceModel->index(nSourceModelPos1, 0)).row());
-    });
+            // restore selection
+            if (bPos1Selected)
+                select(m_pModel->mapFromSource(m_pSourceModel->index(nSourceModelPos2, 0)).row());
+            if (bPos2Selected)
+                select(m_pModel->mapFromSource(m_pSourceModel->index(nSourceModelPos1, 0)).row());
+        });
 }
 
 std::vector<int> QtInstanceTreeView::get_selected_rows() const
@@ -152,11 +155,13 @@ std::vector<int> QtInstanceTreeView::get_selected_rows() const
 
     std::vector<int> aSelectedRows;
 
-    GetQtInstance().RunInMainThread([&] {
-        const QModelIndexList aSelectionIndexes = getSelectionModel().selectedRows();
-        for (const QModelIndex& aIndex : aSelectionIndexes)
-            aSelectedRows.push_back(aIndex.row());
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const QModelIndexList aSelectionIndexes = getSelectionModel().selectedRows();
+            for (const QModelIndex& aIndex : aSelectionIndexes)
+                aSelectedRows.push_back(aIndex.row());
+        });
 
     return aSelectedRows;
 }
@@ -168,12 +173,14 @@ int QtInstanceTreeView::find_text(const OUString& rText) const
     SolarMutexGuard g;
 
     int nIndex = -1;
-    GetQtInstance().RunInMainThread([&] {
-        // search in underlying QStandardItemModel and map index
-        const QList<QStandardItem*> aItems = m_pSourceModel->findItems(toQString(rText));
-        if (!aItems.empty())
-            nIndex = m_pModel->mapFromSource(aItems.at(0)->index()).row();
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            // search in underlying QStandardItemModel and map index
+            const QList<QStandardItem*> aItems = m_pSourceModel->findItems(toQString(rText));
+            if (!aItems.empty())
+                nIndex = m_pModel->mapFromSource(aItems.at(0)->index()).row();
+        });
 
     return nIndex;
 }
@@ -183,16 +190,18 @@ int QtInstanceTreeView::find_id(const OUString& rId) const
     SolarMutexGuard g;
 
     int nIndex = -1;
-    GetQtInstance().RunInMainThread([&] {
-        for (int i = 0; i < m_pModel->rowCount(); i++)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            if (get_id(i) == rId)
+            for (int i = 0; i < m_pModel->rowCount(); i++)
             {
-                nIndex = i;
-                return;
+                if (get_id(i) == rId)
+                {
+                    nIndex = i;
+                    return;
+                }
             }
-        }
-    });
+        });
 
     return nIndex;
 }
@@ -267,35 +276,39 @@ void QtInstanceTreeView::set_text(const weld::TreeIter& rIter, const OUString& r
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        const QModelIndex aIndex
-            = nCol == -1 ? firstTextColumnModelIndex(rIter) : modelIndex(rIter, nCol);
-        m_pModel->setData(aIndex, toQString(rStr));
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const QModelIndex aIndex
+                = nCol == -1 ? firstTextColumnModelIndex(rIter) : modelIndex(rIter, nCol);
+            m_pModel->setData(aIndex, toQString(rStr));
+        });
 }
 
 void QtInstanceTreeView::set_sensitive(const weld::TreeIter& rIter, bool bSensitive, int nCol)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        // column index -1 means "all columns"
-        if (nCol == -1)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            for (int i = 0; i < m_pModel->columnCount(); ++i)
-                set_sensitive(rIter, bSensitive, i);
-            return;
-        }
+            // column index -1 means "all columns"
+            if (nCol == -1)
+            {
+                for (int i = 0; i < m_pModel->columnCount(); ++i)
+                    set_sensitive(rIter, bSensitive, i);
+                return;
+            }
 
-        QStandardItem* pItem = itemFromIndex(modelIndex(rIter, nCol));
-        if (pItem)
-        {
-            if (bSensitive)
-                pItem->setFlags(pItem->flags() | Qt::ItemIsEnabled);
-            else
-                pItem->setFlags(pItem->flags() & ~Qt::ItemIsEnabled);
-        }
-    });
+            QStandardItem* pItem = itemFromIndex(modelIndex(rIter, nCol));
+            if (pItem)
+            {
+                if (bSensitive)
+                    pItem->setFlags(pItem->flags() | Qt::ItemIsEnabled);
+                else
+                    pItem->setFlags(pItem->flags() & ~Qt::ItemIsEnabled);
+            }
+        });
 }
 
 bool QtInstanceTreeView::get_sensitive(const weld::TreeIter& rIter, int nCol) const
@@ -303,11 +316,13 @@ bool QtInstanceTreeView::get_sensitive(const weld::TreeIter& rIter, int nCol) co
     SolarMutexGuard g;
 
     bool bSensitive = false;
-    GetQtInstance().RunInMainThread([&] {
-        QStandardItem* pItem = itemFromIndex(modelIndex(rIter, nCol));
-        if (pItem)
-            bSensitive = pItem->flags() & Qt::ItemIsEnabled;
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QStandardItem* pItem = itemFromIndex(modelIndex(rIter, nCol));
+            if (pItem)
+                bSensitive = pItem->flags() & Qt::ItemIsEnabled;
+        });
 
     return bSensitive;
 }
@@ -328,17 +343,19 @@ void QtInstanceTreeView::set_text_emphasis(const weld::TreeIter& rIter, bool bOn
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        // column index -1 means "all columns"
-        if (nCol == -1)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            for (int i = 0; i < m_pModel->columnCount(); ++i)
-                setTextEmphasis(modelIndex(rIter, i), bOn);
-            return;
-        }
+            // column index -1 means "all columns"
+            if (nCol == -1)
+            {
+                for (int i = 0; i < m_pModel->columnCount(); ++i)
+                    setTextEmphasis(modelIndex(rIter, i), bOn);
+                return;
+            }
 
-        setTextEmphasis(modelIndex(rIter, nCol), bOn);
-    });
+            setTextEmphasis(modelIndex(rIter, nCol), bOn);
+        });
 }
 
 bool QtInstanceTreeView::get_text_emphasis(const weld::TreeIter& rIter, int nCol) const
@@ -346,10 +363,12 @@ bool QtInstanceTreeView::get_text_emphasis(const weld::TreeIter& rIter, int nCol
     SolarMutexGuard g;
 
     bool bEmphasis = false;
-    GetQtInstance().RunInMainThread([&] {
-        const QVariant aFontData = m_pModel->data(modelIndex(rIter, nCol), Qt::FontRole);
-        bEmphasis = aFontData.canConvert<bool>() && aFontData.toBool();
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const QVariant aFontData = m_pModel->data(modelIndex(rIter, nCol), Qt::FontRole);
+            bEmphasis = aFontData.canConvert<bool>() && aFontData.toBool();
+        });
 
     return bEmphasis;
 }
@@ -358,11 +377,13 @@ void QtInstanceTreeView::set_text_align(const weld::TreeIter& rIter, TxtAlign eA
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QStandardItem* pItem = itemFromIndex(modelIndex(rIter, nCol));
-        if (pItem)
-            pItem->setTextAlignment(toQtAlignment(eAlign));
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QStandardItem* pItem = itemFromIndex(modelIndex(rIter, nCol));
+            if (pItem)
+                pItem->setTextAlignment(toQtAlignment(eAlign));
+        });
 }
 
 void QtInstanceTreeView::do_set_toggle(const weld::TreeIter& rIter, TriState eState, int nCol)
@@ -372,11 +393,14 @@ void QtInstanceTreeView::do_set_toggle(const weld::TreeIter& rIter, TriState eSt
     assert((nCol != 0 || !m_bExtraToggleButtonsEnabled)
            && "Column 0 is already used by \"expander toggle\" using special index -1");
 
-    GetQtInstance().RunInMainThread([&] {
-        QModelIndex aIndex = nCol == -1 ? toggleButtonModelIndex(rIter) : modelIndex(rIter, nCol);
-        itemFromIndex(aIndex)->setCheckable(true);
-        itemFromIndex(aIndex)->setCheckState(toQtCheckState(eState));
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QModelIndex aIndex
+                = nCol == -1 ? toggleButtonModelIndex(rIter) : modelIndex(rIter, nCol);
+            itemFromIndex(aIndex)->setCheckable(true);
+            itemFromIndex(aIndex)->setCheckState(toQtCheckState(eState));
+        });
 }
 
 TriState QtInstanceTreeView::get_toggle(const weld::TreeIter& rIter, int nCol) const
@@ -387,10 +411,13 @@ TriState QtInstanceTreeView::get_toggle(const weld::TreeIter& rIter, int nCol) c
            && "Column 0 is already used by \"expander toggle\" using special index -1");
 
     TriState eState = TRISTATE_INDET;
-    GetQtInstance().RunInMainThread([&] {
-        QModelIndex aIndex = nCol == -1 ? toggleButtonModelIndex(rIter) : modelIndex(rIter, nCol);
-        eState = toVclTriState(itemFromIndex(aIndex)->checkState());
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QModelIndex aIndex
+                = nCol == -1 ? toggleButtonModelIndex(rIter) : modelIndex(rIter, nCol);
+            eState = toVclTriState(itemFromIndex(aIndex)->checkState());
+        });
 
     return eState;
 }
@@ -400,13 +427,15 @@ OUString QtInstanceTreeView::get_text(const weld::TreeIter& rIter, int nCol) con
     SolarMutexGuard g;
 
     OUString sText;
-    GetQtInstance().RunInMainThread([&] {
-        const QModelIndex aIndex
-            = nCol == -1 ? firstTextColumnModelIndex(rIter) : modelIndex(rIter, nCol);
-        const QVariant aData = m_pModel->data(aIndex);
-        if (aData.canConvert<QString>())
-            sText = toOUString(aData.toString());
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const QModelIndex aIndex
+                = nCol == -1 ? firstTextColumnModelIndex(rIter) : modelIndex(rIter, nCol);
+            const QVariant aData = m_pModel->data(aIndex);
+            if (aData.canConvert<QString>())
+                sText = toOUString(aData.toString());
+        });
 
     return sText;
 }
@@ -435,13 +464,15 @@ void QtInstanceTreeView::set_font_color(const weld::TreeIter& rIter, const Color
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        for (int nCol = 0; nCol < m_pModel->columnCount(); nCol++)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            QModelIndex aIndex = modelIndex(rIter, nCol);
-            m_pModel->setData(aIndex, QBrush(toQColor(rColor)), Qt::ForegroundRole);
-        }
-    });
+            for (int nCol = 0; nCol < m_pModel->columnCount(); nCol++)
+            {
+                QModelIndex aIndex = modelIndex(rIter, nCol);
+                m_pModel->setData(aIndex, QBrush(toQColor(rColor)), Qt::ForegroundRole);
+            }
+        });
 }
 
 void QtInstanceTreeView::do_scroll_to_row(const weld::TreeIter& rIter)
@@ -484,25 +515,27 @@ void QtInstanceTreeView::visible_foreach(const std::function<bool(weld::TreeIter
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        const QModelIndex aFirstVisibleIndex = m_pTreeView->indexAt(QPoint(0, 0));
-        if (!aFirstVisibleIndex.isValid())
-            return;
-
-        const int nViewportHeight = m_pTreeView->viewport()->height();
-        QtInstanceTreeIter aIter = treeIter(aFirstVisibleIndex);
-        QRect aEntryRect = m_pTreeView->visualRect(aIter.modelIndex());
-        while (aEntryRect.isValid() && aEntryRect.y() < nViewportHeight)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            if (func(aIter))
+            const QModelIndex aFirstVisibleIndex = m_pTreeView->indexAt(QPoint(0, 0));
+            if (!aFirstVisibleIndex.isValid())
                 return;
 
-            if (!iter_next(aIter))
-                return;
+            const int nViewportHeight = m_pTreeView->viewport()->height();
+            QtInstanceTreeIter aIter = treeIter(aFirstVisibleIndex);
+            QRect aEntryRect = m_pTreeView->visualRect(aIter.modelIndex());
+            while (aEntryRect.isValid() && aEntryRect.y() < nViewportHeight)
+            {
+                if (func(aIter))
+                    return;
 
-            aEntryRect = m_pTreeView->visualRect(aIter.modelIndex());
-        }
-    });
+                if (!iter_next(aIter))
+                    return;
+
+                aEntryRect = m_pTreeView->visualRect(aIter.modelIndex());
+            }
+        });
 }
 
 void QtInstanceTreeView::bulk_insert_for_each(
@@ -511,27 +544,29 @@ void QtInstanceTreeView::bulk_insert_for_each(
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        // clear existing children
-        const QModelIndex aParentIndex = pParent ? modelIndex(*pParent) : QModelIndex();
-        const int nRows = m_pModel->rowCount(aParentIndex);
-        if (nRows > 0)
-            m_pModel->removeRows(0, nRows, aParentIndex);
-
-        // insert new rows
-        m_pModel->insertRows(0, nSourceCount, aParentIndex);
-
-        // call function for each row
-        for (int nRow = 0; nRow < nSourceCount; nRow++)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            QtInstanceTreeIter aIter = treeIter(nRow, aParentIndex);
-            func(aIter, nRow);
-        }
+            // clear existing children
+            const QModelIndex aParentIndex = pParent ? modelIndex(*pParent) : QModelIndex();
+            const int nRows = m_pModel->rowCount(aParentIndex);
+            if (nRows > 0)
+                m_pModel->removeRows(0, nRows, aParentIndex);
 
-        // set column widths
-        if (pFixedWidths)
-            set_column_fixed_widths(*pFixedWidths);
-    });
+            // insert new rows
+            m_pModel->insertRows(0, nSourceCount, aParentIndex);
+
+            // call function for each row
+            for (int nRow = 0; nRow < nSourceCount; nRow++)
+            {
+                QtInstanceTreeIter aIter = treeIter(nRow, aParentIndex);
+                func(aIter, nRow);
+            }
+
+            // set column widths
+            if (pFixedWidths)
+                set_column_fixed_widths(*pFixedWidths);
+        });
 }
 
 bool QtInstanceTreeView::get_row_expanded(const weld::TreeIter& rIter) const
@@ -539,8 +574,8 @@ bool QtInstanceTreeView::get_row_expanded(const weld::TreeIter& rIter) const
     SolarMutexGuard g;
 
     bool bExpanded = false;
-    GetQtInstance().RunInMainThread(
-        [&] { bExpanded = m_pTreeView->isExpanded(modelIndex(rIter)); });
+    GetQtInstance().RunInMainThread([&]
+                                    { bExpanded = m_pTreeView->isExpanded(modelIndex(rIter)); });
 
     return bExpanded;
 }
@@ -585,27 +620,31 @@ void QtInstanceTreeView::start_editing(const weld::TreeIter& rEntry)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        // edit item in first editable column
-        const std::vector<int> aEditableColumns = m_pModel->editableColumns();
-        assert(!aEditableColumns.empty() && "No editable column");
-        const int nColumnIndex = aEditableColumns.front();
-        const QModelIndex aIndex = modelIndex(rEntry, nColumnIndex);
-        m_pTreeView->setCurrentIndex(aIndex);
-        m_pTreeView->edit(aIndex);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            // edit item in first editable column
+            const std::vector<int> aEditableColumns = m_pModel->editableColumns();
+            assert(!aEditableColumns.empty() && "No editable column");
+            const int nColumnIndex = aEditableColumns.front();
+            const QModelIndex aIndex = modelIndex(rEntry, nColumnIndex);
+            m_pTreeView->setCurrentIndex(aIndex);
+            m_pTreeView->edit(aIndex);
+        });
 }
 
 void QtInstanceTreeView::end_editing()
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QtTreeViewItemDelegate* pDelegate
-            = qobject_cast<QtTreeViewItemDelegate*>(m_pTreeView->itemDelegate());
-        assert(pDelegate);
-        pDelegate->endEditing();
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QtTreeViewItemDelegate* pDelegate
+                = qobject_cast<QtTreeViewItemDelegate*>(m_pTreeView->itemDelegate());
+            assert(pDelegate);
+            pDelegate->endEditing();
+        });
 }
 
 void QtInstanceTreeView::enable_drag_source(rtl::Reference<TransferDataContainer>&, sal_uInt8)
@@ -618,11 +657,13 @@ int QtInstanceTreeView::n_children() const
     SolarMutexGuard g;
 
     int nChildCount = 0;
-    GetQtInstance().RunInMainThread([&] {
-        const QModelIndex aRootIndex
-            = m_pModel->mapFromSource(m_pSourceModel->invisibleRootItem()->index());
-        nChildCount = m_pModel->rowCount(aRootIndex);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const QModelIndex aRootIndex
+                = m_pModel->mapFromSource(m_pSourceModel->invisibleRootItem()->index());
+            nChildCount = m_pModel->rowCount(aRootIndex);
+        });
     return nChildCount;
 }
 
@@ -630,21 +671,25 @@ void QtInstanceTreeView::make_sorted()
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        m_pTreeView->setSortingEnabled(true);
-        // sort by first column
-        m_pModel->sort(0);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            m_pTreeView->setSortingEnabled(true);
+            // sort by first column
+            m_pModel->sort(0);
+        });
 }
 
 void QtInstanceTreeView::make_unsorted()
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        m_pTreeView->setSortingEnabled(false);
-        m_pModel->sort(-1);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            m_pTreeView->setSortingEnabled(false);
+            m_pModel->sort(-1);
+        });
 }
 
 bool QtInstanceTreeView::get_sort_order() const
@@ -652,8 +697,8 @@ bool QtInstanceTreeView::get_sort_order() const
     SolarMutexGuard g;
 
     bool bAscending = true;
-    GetQtInstance().RunInMainThread(
-        [&] { bAscending = m_pModel->sortOrder() == Qt::AscendingOrder; });
+    GetQtInstance().RunInMainThread([&]
+                                    { bAscending = m_pModel->sortOrder() == Qt::AscendingOrder; });
 
     return bAscending;
 }
@@ -662,34 +707,38 @@ void QtInstanceTreeView::set_sort_order(bool bAscending)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        const Qt::SortOrder eOrder = bAscending ? Qt::AscendingOrder : Qt::DescendingOrder;
-        m_pModel->sort(m_pModel->sortColumn(), eOrder);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const Qt::SortOrder eOrder = bAscending ? Qt::AscendingOrder : Qt::DescendingOrder;
+            m_pModel->sort(m_pModel->sortColumn(), eOrder);
+        });
 }
 
 void QtInstanceTreeView::set_sort_indicator(TriState eState, int nColumn)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        switch (eState)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            case TRISTATE_FALSE:
-                m_pTreeView->header()->setSortIndicator(nColumn, Qt::DescendingOrder);
-                break;
-            case TRISTATE_TRUE:
-                m_pTreeView->header()->setSortIndicator(nColumn, Qt::AscendingOrder);
-                break;
-            case TRISTATE_INDET:
-                if (m_pTreeView->header()->sortIndicatorSection() == nColumn)
-                {
-                    // unset sort indicator for all columns/sections
-                    m_pTreeView->header()->setSortIndicator(-1, Qt::AscendingOrder);
-                }
-                break;
-        }
-    });
+            switch (eState)
+            {
+                case TRISTATE_FALSE:
+                    m_pTreeView->header()->setSortIndicator(nColumn, Qt::DescendingOrder);
+                    break;
+                case TRISTATE_TRUE:
+                    m_pTreeView->header()->setSortIndicator(nColumn, Qt::AscendingOrder);
+                    break;
+                case TRISTATE_INDET:
+                    if (m_pTreeView->header()->sortIndicatorSection() == nColumn)
+                    {
+                        // unset sort indicator for all columns/sections
+                        m_pTreeView->header()->setSortIndicator(-1, Qt::AscendingOrder);
+                    }
+                    break;
+            }
+        });
 }
 
 TriState QtInstanceTreeView::get_sort_indicator(int nColumn) const
@@ -697,18 +746,21 @@ TriState QtInstanceTreeView::get_sort_indicator(int nColumn) const
     SolarMutexGuard g;
 
     TriState eRet = TRISTATE_INDET;
-    GetQtInstance().RunInMainThread([&] {
-        QHeaderView* pHeaderView = m_pTreeView->header();
-        assert(pHeaderView);
-        if (pHeaderView->sortIndicatorSection() != nColumn)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            eRet = TRISTATE_INDET;
-            return;
-        }
+            QHeaderView* pHeaderView = m_pTreeView->header();
+            assert(pHeaderView);
+            if (pHeaderView->sortIndicatorSection() != nColumn)
+            {
+                eRet = TRISTATE_INDET;
+                return;
+            }
 
-        eRet = pHeaderView->sortIndicatorOrder() == Qt::SortOrder::AscendingOrder ? TRISTATE_TRUE
-                                                                                  : TRISTATE_FALSE;
-    });
+            eRet = pHeaderView->sortIndicatorOrder() == Qt::SortOrder::AscendingOrder
+                       ? TRISTATE_TRUE
+                       : TRISTATE_FALSE;
+        });
 
     return eRet;
 }
@@ -740,21 +792,25 @@ void QtInstanceTreeView::columns_autosize()
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        for (int i = 0; i < m_pModel->columnCount(); i++)
-            m_pTreeView->resizeColumnToContents(i);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            for (int i = 0; i < m_pModel->columnCount(); i++)
+                m_pTreeView->resizeColumnToContents(i);
+        });
 }
 
 void QtInstanceTreeView::set_column_fixed_widths(const std::vector<int>& rWidths)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        assert(rWidths.size() <= o3tl::make_unsigned(m_pModel->columnCount()));
-        for (size_t i = 0; i < rWidths.size(); ++i)
-            m_pTreeView->setColumnWidth(i, rWidths.at(i));
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            assert(rWidths.size() <= o3tl::make_unsigned(m_pModel->columnCount()));
+            for (size_t i = 0; i < rWidths.size(); ++i)
+                m_pTreeView->setColumnWidth(i, rWidths.at(i));
+        });
 }
 
 void QtInstanceTreeView::set_column_editables(const std::vector<bool>& rEditables)
@@ -786,11 +842,13 @@ OUString QtInstanceTreeView::get_column_title(int nColumn) const
     SolarMutexGuard g;
 
     OUString sTitle;
-    GetQtInstance().RunInMainThread([&] {
-        const QVariant aVariant = m_pModel->headerData(nColumn, Qt::Horizontal);
-        assert(aVariant.isValid() && aVariant.canConvert<QString>());
-        sTitle = toOUString(aVariant.toString());
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const QVariant aVariant = m_pModel->headerData(nColumn, Qt::Horizontal);
+            assert(aVariant.isValid() && aVariant.canConvert<QString>());
+            sTitle = toOUString(aVariant.toString());
+        });
 
     return sTitle;
 }
@@ -823,8 +881,8 @@ void QtInstanceTreeView::set_column_visible(int nColumn, const bool bVisible)
 void QtInstanceTreeView::set_selection_mode(SelectionMode eMode)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread(
-        [&] { m_pTreeView->setSelectionMode(mapSelectionMode(eMode)); });
+    GetQtInstance().RunInMainThread([&]
+                                    { m_pTreeView->setSelectionMode(mapSelectionMode(eMode)); });
 }
 
 int QtInstanceTreeView::count_selected_rows() const { return get_selected_rows().size(); }
@@ -833,17 +891,18 @@ void QtInstanceTreeView::do_remove_selection()
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        // remove from last to first selected row to ensure indexes remain valid
-        QModelIndexList aSelectedIndexes = getSelectionModel().selectedRows();
-        std::sort(aSelectedIndexes.begin(), aSelectedIndexes.end(),
-                  [this](const QModelIndex& rFirst, const QModelIndex& rSecond) {
-                      return iter_compare(treeIter(rFirst), treeIter(rSecond)) == -1;
-                  });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            // remove from last to first selected row to ensure indexes remain valid
+            QModelIndexList aSelectedIndexes = getSelectionModel().selectedRows();
+            std::sort(aSelectedIndexes.begin(), aSelectedIndexes.end(),
+                      [this](const QModelIndex& rFirst, const QModelIndex& rSecond)
+                      { return iter_compare(treeIter(rFirst), treeIter(rSecond)) == -1; });
 
-        for (auto aIt = aSelectedIndexes.rbegin(); aIt != aSelectedIndexes.rend(); aIt++)
-            m_pModel->removeRow(aIt->row(), aIt->parent());
-    });
+            for (auto aIt = aSelectedIndexes.rbegin(); aIt != aSelectedIndexes.rend(); aIt++)
+                m_pModel->removeRow(aIt->row(), aIt->parent());
+        });
 }
 
 bool QtInstanceTreeView::changed_by_hover() const
@@ -876,11 +935,13 @@ std::unique_ptr<weld::TreeIter> QtInstanceTreeView::get_dest_row_at_pos(const Po
     SolarMutexGuard g;
 
     std::unique_ptr<weld::TreeIter> pIter;
-    GetQtInstance().RunInMainThread([&] {
-        const QModelIndex aIndex = m_pTreeView->indexAt(toQPoint(rPos));
-        if (aIndex.isValid())
-            pIter = std::make_unique<QtInstanceTreeIter>(*this, aIndex);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const QModelIndex aIndex = m_pTreeView->indexAt(toQPoint(rPos));
+            if (aIndex.isValid())
+                pIter = std::make_unique<QtInstanceTreeIter>(*this, aIndex);
+        });
 
     return pIter;
 }
@@ -892,12 +953,14 @@ tools::Rectangle QtInstanceTreeView::get_row_area(const weld::TreeIter& rIter) c
     SolarMutexGuard g;
 
     tools::Rectangle aRowArea;
-    GetQtInstance().RunInMainThread([&] {
-        const QRect aFirstColRect = m_pTreeView->visualRect(modelIndex(rIter));
-        const QRect aLastColRect
-            = m_pTreeView->visualRect(modelIndex(rIter, m_pModel->columnCount() - 1));
-        aRowArea = toRectangle(aFirstColRect.united(aLastColRect));
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const QRect aFirstColRect = m_pTreeView->visualRect(modelIndex(rIter));
+            const QRect aLastColRect
+                = m_pTreeView->visualRect(modelIndex(rIter, m_pModel->columnCount() - 1));
+            aRowArea = toRectangle(aFirstColRect.united(aLastColRect));
+        });
 
     return aRowArea;
 }
@@ -1013,10 +1076,12 @@ void QtInstanceTreeView::setImage(const weld::TreeIter& rIter, const QPixmap& rP
 
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QModelIndex aIndex = modelIndex(rIter, nCol);
-        m_pModel->setData(aIndex, rPixmap, Qt::DecorationRole);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QModelIndex aIndex = modelIndex(rIter, nCol);
+            m_pModel->setData(aIndex, rPixmap, Qt::DecorationRole);
+        });
 }
 
 bool QtInstanceTreeView::handleHeaderViewportEvent(const QEvent& rEvent)

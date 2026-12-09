@@ -306,7 +306,8 @@ void PresetOOXHandleAdj::GetOOXHandleAdjRelation(
     std::u16string_view sFullOOXShapeName, const sal_Int32 nHandleIndex, OUString& rFirstRefType,
     sal_Int32& rFirstAdjValueIndex, OUString& rSecondRefType, sal_Int32& rSecondAdjValueIndex)
 {
-    static const HandleAdjRelHashMap s_HashMap = []() {
+    static const HandleAdjRelHashMap s_HashMap = []()
+    {
         HandleAdjRelHashMap aH;
         aH.reserve(std::size(aHandleAdjRelArray));
         for (const auto& item : aHandleAdjRelArray)

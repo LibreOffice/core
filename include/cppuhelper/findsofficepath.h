@@ -27,7 +27,8 @@
 #include "sal/config.h"
 
 #if defined __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 /* Internal function to find an soffice installation.

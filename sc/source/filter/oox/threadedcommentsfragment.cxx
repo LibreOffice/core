@@ -90,7 +90,7 @@ void ThreadedCommentsFragment::attachToNotes()
     }
 
     // For each root entry, find the matching ScPostIt and attach threaded data.
-    for (auto & [ rId, pRoot ] : aRootById)
+    for (auto& [rId, pRoot] : aRootById)
     {
         // Convert cell reference to address.
         ScRange aRange;

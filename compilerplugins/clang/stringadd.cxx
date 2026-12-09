@@ -163,7 +163,7 @@ StringAdd::VarDeclAndSummands StringAdd::findAssignOrAdd(Stmt const* stmt)
                                         .GlobalNamespace())
                                 || (constructorDecl->getNumParams() == 2
                                     && constructorDecl->getParamDecl(0)->getType()->isIntegralType(
-                                           compiler.getASTContext())
+                                        compiler.getASTContext())
                                     && constructorDecl->getParamDecl(1)
                                            ->getType()
                                            ->isSpecificBuiltinType(BuiltinType::Int)))
@@ -270,9 +270,9 @@ bool StringAdd::checkForCompoundAssign(Stmt const* stmt1, Stmt const* stmt2,
     // if we cross a #ifdef boundary
     if (containsPreprocessingConditionalInclusion(mergeRange))
     {
-        varDecl.summands
-            = ctcRhs ? Summands::OnlyCompileTimeConstants
-                     : isSideEffectFree(rhs) ? Summands::OnlySideEffectFree : Summands::SideEffect;
+        varDecl.summands = ctcRhs                  ? Summands::OnlyCompileTimeConstants
+                           : isSideEffectFree(rhs) ? Summands::OnlySideEffectFree
+                                                   : Summands::SideEffect;
         return true;
     }
     // If there is a comment between two calls, rather don't suggest merge
@@ -302,7 +302,8 @@ bool StringAdd::VisitCXXOperatorCallExpr(CXXOperatorCallExpr const* operatorCall
         && !tc.Class("OString").Namespace("rtl").GlobalNamespace())
         return true;
 
-    auto check = [operatorCall, this](unsigned arg) {
+    auto check = [operatorCall, this](unsigned arg)
+    {
         auto const e
             = dyn_cast<CXXFunctionalCastExpr>(operatorCall->getArg(arg)->IgnoreParenImpCasts());
         if (e == nullptr)

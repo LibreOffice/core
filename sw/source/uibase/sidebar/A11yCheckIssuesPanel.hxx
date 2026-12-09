@@ -101,7 +101,7 @@ public:
                                   const SfxPoolItem* pState) override;
 
     virtual void GetControlState(const sal_uInt16 /*nSId*/,
-                                 boost::property_tree::ptree& /*rState*/) override{};
+                                 boost::property_tree::ptree& /*rState*/) override {};
 
     A11yCheckIssuesPanel(weld::Widget* pParent, SfxBindings* pBindings,
                          css::uno::Reference<css::ui::XSidebar> xSidebar);

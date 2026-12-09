@@ -456,7 +456,8 @@ void RewriteCollector::collect()
     // reverse before that handles the ones that also end at the same position.
     std::reverse(mrWrappers.begin(), mrWrappers.end());
     std::stable_sort(mrWrappers.begin(), mrWrappers.end(),
-                     [](const OOXMLWrapper& rLeft, const OOXMLWrapper& rRight) {
+                     [](const OOXMLWrapper& rLeft, const OOXMLWrapper& rRight)
+                     {
                          if (rLeft.mnBegin != rRight.mnBegin)
                              return rLeft.mnBegin < rRight.mnBegin;
                          return rLeft.mnEnd > rRight.mnEnd;

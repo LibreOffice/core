@@ -79,9 +79,9 @@ public:
     void ExportGrfBullet(const SwTextNode& rNd) override;
 
     void
-        WriteCR(ww8::WW8TableNodeInfoInner::
-                    Pointer_t /*pTableTextNodeInfoInner = ww8::WW8TableNodeInfoInner::Pointer_t()*/)
-            override
+    WriteCR(ww8::WW8TableNodeInfoInner::
+                Pointer_t /*pTableTextNodeInfoInner = ww8::WW8TableNodeInfoInner::Pointer_t()*/)
+        override
     {
         /* no-op for rtf, most probably should not even be in MSWordExportBase */
     }

@@ -32,7 +32,8 @@ namespace
 {
 ::cppu::OPropertyArrayHelper& StaticCorrelationCircleChartTypeTemplateInfoHelper()
 {
-    static ::cppu::OPropertyArrayHelper aPropHelper = []() {
+    static ::cppu::OPropertyArrayHelper aPropHelper = []()
+    {
         std::vector<css::beans::Property> aProperties;
         std::sort(aProperties.begin(), aProperties.end(), ::chart::PropertyNameLess());
         return comphelper::containerToSequence(aProperties);
@@ -138,7 +139,7 @@ void CorrelationCircleChartTypeTemplate::applyStyle2(const rtl::Reference<DataSe
 }
 
 rtl::Reference<ChartType>
-    CorrelationCircleChartTypeTemplate::getChartTypeForIndex(sal_Int32 /*nChartTypeIndex*/)
+CorrelationCircleChartTypeTemplate::getChartTypeForIndex(sal_Int32 /*nChartTypeIndex*/)
 {
     return new CorrelationCircleChartType();
 }

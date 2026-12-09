@@ -149,9 +149,9 @@ public:
     size_t countRedlines(RedlineType eType)
     {
         const SwRedlineTable& rRedlines = getSwDoc()->getIDocumentRedlineAccess().GetRedlineTable();
-        return std::count_if(
-            rRedlines.begin(), rRedlines.end(),
-            [eType](const SwRangeRedline* pRedline) { return pRedline->GetType() == eType; });
+        return std::count_if(rRedlines.begin(), rRedlines.end(),
+                             [eType](const SwRangeRedline* pRedline)
+                             { return pRedline->GetType() == eType; });
     }
 };
 
@@ -905,7 +905,8 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testTableNameUndo)
 
     // Table2.A1 contains a reference to Table1.A1.
     // We assert that the formula updates correctly when the target table is renamed.
-    auto getFormula = [&] {
+    auto getFormula = [&]
+    {
         uno::Reference<text::XTextTablesSupplier> xSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<text::XTextTable> xTable(xSupplier->getTextTables()->getByName("Table2"),
                                                 uno::UNO_QUERY);
@@ -1447,7 +1448,8 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testTdf173626)
     SwView* pView = getSwDocShell()->GetView();
     SfxStringItem aFormatName(SID_AUTOFORMAT, u"Default Style"_ustr);
     SfxStringItem aOldName(SID_RESET_AUTOFORMATS, u"Default Style"_ustr);
-    auto resetDefaultStyle = [&]() {
+    auto resetDefaultStyle = [&]()
+    {
         pView->GetViewFrame().GetDispatcher()->ExecuteList(
             SID_RESET_AUTOFORMATS, SfxCallMode::SYNCHRON, { &aFormatName, &aOldName });
     };

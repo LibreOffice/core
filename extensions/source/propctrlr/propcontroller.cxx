@@ -256,9 +256,8 @@ OPropertyBrowserController::queryDispatches(const Sequence<DispatchDescriptor>& 
 {
     Sequence<Reference<XDispatch>> aReturn(Requests.getLength());
     std::transform(Requests.begin(), Requests.end(), aReturn.getArray(),
-                   [this](const DispatchDescriptor& d) {
-                       return queryDispatch(d.FeatureURL, d.FrameName, d.SearchFlags);
-                   });
+                   [this](const DispatchDescriptor& d)
+                   { return queryDispatch(d.FeatureURL, d.FrameName, d.SearchFlags); });
     return aReturn;
 }
 
@@ -531,9 +530,9 @@ void SAL_CALL OPropertyBrowserController::disposing(const EventObject& _rSource)
         m_xBuilder.reset();
     }
 
-    auto it = std::find_if(
-        m_aInspectedObjects.begin(), m_aInspectedObjects.end(),
-        [&_rSource](const InterfaceArray::value_type& rxObj) { return rxObj == _rSource.Source; });
+    auto it = std::find_if(m_aInspectedObjects.begin(), m_aInspectedObjects.end(),
+                           [&_rSource](const InterfaceArray::value_type& rxObj)
+                           { return rxObj == _rSource.Source; });
     if (it != m_aInspectedObjects.end())
         m_aInspectedObjects.erase(it);
 }
@@ -1441,9 +1440,8 @@ bool OPropertyBrowserController::impl_findObjectProperty_nothrow(
 {
     OrderedPropertyMap::const_iterator search
         = std::find_if(m_aProperties.begin(), m_aProperties.end(),
-                       [&_rName](const OrderedPropertyMap::value_type& rEntry) {
-                           return rEntry.second.Name == _rName;
-                       });
+                       [&_rName](const OrderedPropertyMap::value_type& rEntry)
+                       { return rEntry.second.Name == _rName; });
     if (_pProperty)
         *_pProperty = search;
     return (search != m_aProperties.end());

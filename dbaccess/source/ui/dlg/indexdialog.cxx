@@ -126,9 +126,8 @@ DbaIndexDialog::DbaIndexDialog(weld::Window* pParent, const Sequence<OUString>& 
     m_xClose->connect_clicked(LINK(this, DbaIndexDialog, OnCloseDialog));
 
     // if all of the indexes have an empty description, we're not interested in displaying it
-    bool bFound
-        = std::ranges::any_of(m_xIndexes->begin(), m_xIndexes->end(),
-                              [](const auto& check) { return !check.sDescription.isEmpty(); });
+    bool bFound = std::ranges::any_of(m_xIndexes->begin(), m_xIndexes->end(), [](const auto& check)
+                                      { return !check.sDescription.isEmpty(); });
 
     if (!bFound)
     {
@@ -268,13 +267,16 @@ void DbaIndexDialog::OnNewIndex()
 
     // update the user data on the entries in the list box:
     // they're iterators of the index collection, and thus they have changed when removing the index
-    m_xIndexList->all_foreach([this](weld::TreeIter& rEntry) {
-        Indexes::const_iterator aAfterInsertPos = m_xIndexes->find(m_xIndexList->get_text(rEntry));
-        OSL_ENSURE(aAfterInsertPos != m_xIndexes->end(),
-                   "DbaIndexDialog::OnNewIndex: problems with one of the entries!");
-        m_xIndexList->set_id(rEntry, OUString::number(aAfterInsertPos - m_xIndexes->begin()));
-        return false;
-    });
+    m_xIndexList->all_foreach(
+        [this](weld::TreeIter& rEntry)
+        {
+            Indexes::const_iterator aAfterInsertPos
+                = m_xIndexes->find(m_xIndexList->get_text(rEntry));
+            OSL_ENSURE(aAfterInsertPos != m_xIndexes->end(),
+                       "DbaIndexDialog::OnNewIndex: problems with one of the entries!");
+            m_xIndexList->set_id(rEntry, OUString::number(aAfterInsertPos - m_xIndexes->begin()));
+            return false;
+        });
 
     // select the entry and start in-place editing
     m_bNoHandlerCall = true;
@@ -355,14 +357,17 @@ bool DbaIndexDialog::implDropIndex(const weld::TreeIter* pEntry, bool _bRemoveFr
 
         // update the user data on the entries in the list box:
         // they're iterators of the index collection, and thus they have changed when removing the index
-        m_xIndexList->all_foreach([this](weld::TreeIter& rEntry) {
-            Indexes::const_iterator aAfterDropPos
-                = m_xIndexes->find(m_xIndexList->get_text(rEntry));
-            OSL_ENSURE(aAfterDropPos != m_xIndexes->end(),
-                       "DbaIndexDialog::OnDropIndex: problems with one of the remaining entries!");
-            m_xIndexList->set_id(rEntry, OUString::number(aAfterDropPos - m_xIndexes->begin()));
-            return false;
-        });
+        m_xIndexList->all_foreach(
+            [this](weld::TreeIter& rEntry)
+            {
+                Indexes::const_iterator aAfterDropPos
+                    = m_xIndexes->find(m_xIndexList->get_text(rEntry));
+                OSL_ENSURE(
+                    aAfterDropPos != m_xIndexes->end(),
+                    "DbaIndexDialog::OnDropIndex: problems with one of the remaining entries!");
+                m_xIndexList->set_id(rEntry, OUString::number(aAfterDropPos - m_xIndexes->begin()));
+                return false;
+            });
 
         // the Remove automatically selected another entry (if possible), but we disabled the calling of the handler
         // to prevent that we missed something... call the handler directly

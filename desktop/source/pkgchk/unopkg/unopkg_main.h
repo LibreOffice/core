@@ -22,7 +22,8 @@
 #include <desktop/dllapi.h>
 
 #if defined __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 DESKTOP_DLLPUBLIC int unopkg_main(void);

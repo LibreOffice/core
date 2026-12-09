@@ -771,14 +771,14 @@ CPPUNIT_TEST_FIXTURE(SwUibaseShellsTest, testDocumentStructureExtractChart)
     // Chart 0
     {
         CPPUNIT_ASSERT(it != aDocStructure.end());
-        const auto & [ name, chart ] = *it;
+        const auto& [name, chart] = *it;
         CPPUNIT_ASSERT_EQUAL("Charts.ByEmbedIndex.0"s, name);
         CPPUNIT_ASSERT_EQUAL("Object1"s, chart.get<std::string>("name"));
         CPPUNIT_ASSERT_EQUAL("Paid leave days"s, chart.get<std::string>("title"));
         CPPUNIT_ASSERT_EQUAL("Subtitle2"s, chart.get<std::string>("subtitle"));
 
         std::vector<std::string> aRowDescs;
-        for (const auto & [ k, v ] : chart.get_child("RowDescriptions"))
+        for (const auto& [k, v] : chart.get_child("RowDescriptions"))
             aRowDescs.push_back(v.get_value<std::string>());
         CPPUNIT_ASSERT_EQUAL(size_t(4), aRowDescs.size());
         CPPUNIT_ASSERT_EQUAL("James"s, aRowDescs[0]);
@@ -787,17 +787,17 @@ CPPUNIT_TEST_FIXTURE(SwUibaseShellsTest, testDocumentStructureExtractChart)
         CPPUNIT_ASSERT_EQUAL("David"s, aRowDescs[3]);
 
         std::vector<std::string> aColDescs;
-        for (const auto & [ k, v ] : chart.get_child("ColumnDescriptions"))
+        for (const auto& [k, v] : chart.get_child("ColumnDescriptions"))
             aColDescs.push_back(v.get_value<std::string>());
         CPPUNIT_ASSERT_EQUAL(size_t(2), aColDescs.size());
         CPPUNIT_ASSERT_EQUAL("2022"s, aColDescs[0]);
         CPPUNIT_ASSERT_EQUAL("2023"s, aColDescs[1]);
 
         std::vector<std::vector<std::string>> aDataValues;
-        for (const auto & [ k, row ] : chart.get_child("DataValues"))
+        for (const auto& [k, row] : chart.get_child("DataValues"))
         {
             std::vector<std::string> aRow;
-            for (const auto & [ k2, val ] : row)
+            for (const auto& [k2, val] : row)
                 aRow.push_back(val.get_value<std::string>());
             aDataValues.push_back(aRow);
         }
@@ -817,29 +817,29 @@ CPPUNIT_TEST_FIXTURE(SwUibaseShellsTest, testDocumentStructureExtractChart)
     // Chart 1
     {
         CPPUNIT_ASSERT(it != aDocStructure.end());
-        const auto & [ name, chart ] = *it;
+        const auto& [name, chart] = *it;
         CPPUNIT_ASSERT_EQUAL("Charts.ByEmbedIndex.1"s, name);
         CPPUNIT_ASSERT_EQUAL("Object2"s, chart.get<std::string>("name"));
         CPPUNIT_ASSERT_EQUAL("Fixed issues"s, chart.get<std::string>("title"));
         CPPUNIT_ASSERT_EQUAL("Subtitle1"s, chart.get<std::string>("subtitle"));
 
         std::vector<std::string> aRowDescs;
-        for (const auto & [ k, v ] : chart.get_child("RowDescriptions"))
+        for (const auto& [k, v] : chart.get_child("RowDescriptions"))
             aRowDescs.push_back(v.get_value<std::string>());
         CPPUNIT_ASSERT_EQUAL(size_t(1), aRowDescs.size());
         CPPUNIT_ASSERT_EQUAL(""s, aRowDescs[0]);
 
         std::vector<std::string> aColDescs;
-        for (const auto & [ k, v ] : chart.get_child("ColumnDescriptions"))
+        for (const auto& [k, v] : chart.get_child("ColumnDescriptions"))
             aColDescs.push_back(v.get_value<std::string>());
         CPPUNIT_ASSERT_EQUAL(size_t(1), aColDescs.size());
         CPPUNIT_ASSERT_EQUAL(" "s, aColDescs[0]);
 
         std::vector<std::vector<std::string>> aDataValues;
-        for (const auto & [ k, row ] : chart.get_child("DataValues"))
+        for (const auto& [k, row] : chart.get_child("DataValues"))
         {
             std::vector<std::string> aRow;
-            for (const auto & [ k2, val ] : row)
+            for (const auto& [k2, val] : row)
                 aRow.push_back(val.get_value<std::string>());
             aDataValues.push_back(aRow);
         }
@@ -852,29 +852,29 @@ CPPUNIT_TEST_FIXTURE(SwUibaseShellsTest, testDocumentStructureExtractChart)
     // Chart 2
     {
         CPPUNIT_ASSERT(it != aDocStructure.end());
-        const auto & [ name, chart ] = *it;
+        const auto& [name, chart] = *it;
         CPPUNIT_ASSERT_EQUAL("Charts.ByEmbedIndex.2"s, name);
         CPPUNIT_ASSERT_EQUAL("Object3"s, chart.get<std::string>("name"));
         CPPUNIT_ASSERT_EQUAL("Employees from countries"s, chart.get<std::string>("title"));
         CPPUNIT_ASSERT_EQUAL("Subtitle3"s, chart.get<std::string>("subtitle"));
 
         std::vector<std::string> aRowDescs;
-        for (const auto & [ k, v ] : chart.get_child("RowDescriptions"))
+        for (const auto& [k, v] : chart.get_child("RowDescriptions"))
             aRowDescs.push_back(v.get_value<std::string>());
         CPPUNIT_ASSERT_EQUAL(size_t(1), aRowDescs.size());
         CPPUNIT_ASSERT_EQUAL(""s, aRowDescs[0]);
 
         std::vector<std::string> aColDescs;
-        for (const auto & [ k, v ] : chart.get_child("ColumnDescriptions"))
+        for (const auto& [k, v] : chart.get_child("ColumnDescriptions"))
             aColDescs.push_back(v.get_value<std::string>());
         CPPUNIT_ASSERT_EQUAL(size_t(1), aColDescs.size());
         CPPUNIT_ASSERT_EQUAL("Column 1"s, aColDescs[0]);
 
         std::vector<std::vector<std::string>> aDataValues;
-        for (const auto & [ k, row ] : chart.get_child("DataValues"))
+        for (const auto& [k, row] : chart.get_child("DataValues"))
         {
             std::vector<std::string> aRow;
-            for (const auto & [ k2, val ] : row)
+            for (const auto& [k2, val] : row)
                 aRow.push_back(val.get_value<std::string>());
             aDataValues.push_back(aRow);
         }
@@ -1014,7 +1014,7 @@ CPPUNIT_TEST_FIXTURE(SwUibaseShellsTest, testDocumentStructureDocProperties)
 
     // Array properties
     std::vector<std::string> aContributor;
-    for (const auto & [ k, v ] : aDocProps.get_child("Contributor"))
+    for (const auto& [k, v] : aDocProps.get_child("Contributor"))
         aContributor.push_back(v.get_value<std::string>());
     CPPUNIT_ASSERT_EQUAL(size_t(2), aContributor.size());
     CPPUNIT_ASSERT_EQUAL("Contributor1 TxT"s, aContributor[0]);
@@ -1024,14 +1024,14 @@ CPPUNIT_TEST_FIXTURE(SwUibaseShellsTest, testDocumentStructureDocProperties)
     CPPUNIT_ASSERT_EQUAL("Identifier TxT"s, aDocProps.get<std::string>("Identifier"));
 
     std::vector<std::string> aPublisher;
-    for (const auto & [ k, v ] : aDocProps.get_child("Publisher"))
+    for (const auto& [k, v] : aDocProps.get_child("Publisher"))
         aPublisher.push_back(v.get_value<std::string>());
     CPPUNIT_ASSERT_EQUAL(size_t(2), aPublisher.size());
     CPPUNIT_ASSERT_EQUAL("Publisher TxT"s, aPublisher[0]);
     CPPUNIT_ASSERT_EQUAL("Publisher2 TXT"s, aPublisher[1]);
 
     std::vector<std::string> aRelation;
-    for (const auto & [ k, v ] : aDocProps.get_child("Relation"))
+    for (const auto& [k, v] : aDocProps.get_child("Relation"))
         aRelation.push_back(v.get_value<std::string>());
     CPPUNIT_ASSERT_EQUAL(size_t(2), aRelation.size());
     CPPUNIT_ASSERT_EQUAL("Relation TxT"s, aRelation[0]);
@@ -1079,7 +1079,7 @@ CPPUNIT_TEST_FIXTURE(SwUibaseShellsTest, testDocumentStructureExtractRedlines)
     {
         // First change
         CPPUNIT_ASSERT(it != docStructure.end());
-        const auto & [ name, change ] = *it;
+        const auto& [name, change] = *it;
         CPPUNIT_ASSERT_EQUAL("TrackChanges.ByIndex.0"s, name);
         CPPUNIT_ASSERT_EQUAL(size_t(8), change.size());
         CPPUNIT_ASSERT_EQUAL("Delete"s, change.get<std::string>("type"));
@@ -1101,7 +1101,7 @@ CPPUNIT_TEST_FIXTURE(SwUibaseShellsTest, testDocumentStructureExtractRedlines)
     {
         // Second change
         CPPUNIT_ASSERT(it != docStructure.end());
-        const auto & [ name, change ] = *it;
+        const auto& [name, change] = *it;
         CPPUNIT_ASSERT_EQUAL("TrackChanges.ByIndex.1"s, name);
         CPPUNIT_ASSERT_EQUAL(size_t(8), change.size());
         CPPUNIT_ASSERT_EQUAL("Format"s, change.get<std::string>("type"));
@@ -1123,7 +1123,7 @@ CPPUNIT_TEST_FIXTURE(SwUibaseShellsTest, testDocumentStructureExtractRedlines)
     {
         // Third change
         CPPUNIT_ASSERT(it != docStructure.end());
-        const auto & [ name, change ] = *it;
+        const auto& [name, change] = *it;
         CPPUNIT_ASSERT_EQUAL("TrackChanges.ByIndex.2"s, name);
         CPPUNIT_ASSERT_EQUAL(size_t(8), change.size());
         CPPUNIT_ASSERT_EQUAL("Insert"s, change.get<std::string>("type"));
@@ -1163,7 +1163,7 @@ CPPUNIT_TEST_FIXTURE(SwUibaseShellsTest, testDocumentStructureExtractRedlines)
     {
         // First change
         CPPUNIT_ASSERT(it != docStructure.end());
-        const auto & [ name, change ] = *it;
+        const auto& [name, change] = *it;
         CPPUNIT_ASSERT_EQUAL("TrackChanges.ByIndex.0"s, name);
         CPPUNIT_ASSERT_EQUAL("2"s, change.get<std::string>("startPageNumber"));
         CPPUNIT_ASSERT_EQUAL("ursus egestas. "s, change.get<std::string>("textBefore"));
@@ -1174,7 +1174,7 @@ CPPUNIT_TEST_FIXTURE(SwUibaseShellsTest, testDocumentStructureExtractRedlines)
     {
         // Second change
         CPPUNIT_ASSERT(it != docStructure.end());
-        const auto & [ name, change ] = *it;
+        const auto& [name, change] = *it;
         CPPUNIT_ASSERT_EQUAL("TrackChanges.ByIndex.1"s, name);
         CPPUNIT_ASSERT_EQUAL("2"s, change.get<std::string>("startPageNumber"));
         CPPUNIT_ASSERT_EQUAL("ctor arcu, nec "s, change.get<std::string>("textBefore"));
@@ -1185,7 +1185,7 @@ CPPUNIT_TEST_FIXTURE(SwUibaseShellsTest, testDocumentStructureExtractRedlines)
     {
         // Third change
         CPPUNIT_ASSERT(it != docStructure.end());
-        const auto & [ name, change ] = *it;
+        const auto& [name, change] = *it;
         CPPUNIT_ASSERT_EQUAL("TrackChanges.ByIndex.2"s, name);
         CPPUNIT_ASSERT_EQUAL("2"s, change.get<std::string>("startPageNumber"));
         CPPUNIT_ASSERT_EQUAL("esque est orci."s, change.get<std::string>("textBefore"));
@@ -1257,7 +1257,7 @@ CPPUNIT_TEST_FIXTURE(SwUibaseShellsTest, testDocumentStructureExtractRedlines_te
 
     {
         CPPUNIT_ASSERT(it != docStructure.end());
-        const auto & [ name, change ] = *it;
+        const auto& [name, change] = *it;
         CPPUNIT_ASSERT_EQUAL("TrackChanges.ByIndex.0"s, name);
         CPPUNIT_ASSERT_EQUAL("Delete"s, change.get<std::string>("type"));
         CPPUNIT_ASSERT_EQUAL("2025-07-01T12:00:00"s, change.get<std::string>("dateTime"));
@@ -1269,7 +1269,7 @@ CPPUNIT_TEST_FIXTURE(SwUibaseShellsTest, testDocumentStructureExtractRedlines_te
 
     {
         CPPUNIT_ASSERT(it != docStructure.end());
-        const auto & [ name, change ] = *it;
+        const auto& [name, change] = *it;
         CPPUNIT_ASSERT_EQUAL("TrackChanges.ByIndex.1"s, name);
         CPPUNIT_ASSERT_EQUAL("Insert"s, change.get<std::string>("type"));
         CPPUNIT_ASSERT_EQUAL("2025-07-01T12:30:00"s, change.get<std::string>("dateTime"));
@@ -1281,7 +1281,7 @@ CPPUNIT_TEST_FIXTURE(SwUibaseShellsTest, testDocumentStructureExtractRedlines_te
 
     {
         CPPUNIT_ASSERT(it != docStructure.end());
-        const auto & [ name, change ] = *it;
+        const auto& [name, change] = *it;
         CPPUNIT_ASSERT_EQUAL("TrackChanges.ByIndex.2"s, name);
         CPPUNIT_ASSERT_EQUAL("Format"s, change.get<std::string>("type"));
         CPPUNIT_ASSERT_EQUAL("2025-07-01T13:00:00"s, change.get<std::string>("dateTime"));
@@ -1293,7 +1293,7 @@ CPPUNIT_TEST_FIXTURE(SwUibaseShellsTest, testDocumentStructureExtractRedlines_te
 
     {
         CPPUNIT_ASSERT(it != docStructure.end());
-        const auto & [ name, change ] = *it;
+        const auto& [name, change] = *it;
         CPPUNIT_ASSERT_EQUAL("TrackChanges.ByIndex.3"s, name);
         CPPUNIT_ASSERT_EQUAL("Delete"s, change.get<std::string>("type"));
         CPPUNIT_ASSERT_EQUAL("2025-07-01T13:30:00"s, change.get<std::string>("dateTime"));
@@ -1305,7 +1305,7 @@ CPPUNIT_TEST_FIXTURE(SwUibaseShellsTest, testDocumentStructureExtractRedlines_te
 
     {
         CPPUNIT_ASSERT(it != docStructure.end());
-        const auto & [ name, change ] = *it;
+        const auto& [name, change] = *it;
         CPPUNIT_ASSERT_EQUAL("TrackChanges.ByIndex.4"s, name);
         CPPUNIT_ASSERT_EQUAL("Insert"s, change.get<std::string>("type"));
         CPPUNIT_ASSERT_EQUAL("2025-07-01T14:00:00"s, change.get<std::string>("dateTime"));

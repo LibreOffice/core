@@ -21,8 +21,8 @@
 
 #include <atk/atk.h>
 
-extern "C" {
-
+extern "C"
+{
 GType wrapper_factory_get_type();
 
 } // extern "C"

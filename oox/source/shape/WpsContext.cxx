@@ -134,7 +134,8 @@ bool lcl_getAttributeAsNumber(const uno::Sequence<beans::PropertyValue>& rProper
 void lcl_getColorTransformationsFromPropSeq(const uno::Sequence<beans::PropertyValue>& rPropSeq,
                                             oox::drawingml::Color& rColor)
 {
-    auto isValidPropName = [](const OUString& rName) -> bool {
+    auto isValidPropName = [](const OUString& rName) -> bool
+    {
         return rName == u"tint" || rName == u"shade" || rName == u"alpha" || rName == u"hueMod"
                || rName == u"sat" || rName == u"satOff" || rName == u"satMod" || rName == u"lum"
                || rName == u"lumOff" || rName == u"lumMod";

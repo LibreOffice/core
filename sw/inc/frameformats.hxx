@@ -86,7 +86,7 @@ private:
     }
 
 public:
-    FrameFormats(){};
+    FrameFormats() {};
     // frees all SwFrameFormat!
     virtual ~FrameFormats() override { DeleteAndDestroyAll(); };
 

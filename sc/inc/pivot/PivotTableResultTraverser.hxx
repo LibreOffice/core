@@ -47,8 +47,7 @@ public:
     virtual void endLevel() {}
 
     virtual void memberResult(css::sheet::MemberResult const& rResult, sal_Int32 nIndex,
-                              sal_Int32 nSize)
-        = 0;
+                              sal_Int32 nSize) = 0;
 };
 
 /// Traverses the pivot table result tree and triggers visitors functions with data

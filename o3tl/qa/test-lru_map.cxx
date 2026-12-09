@@ -256,11 +256,13 @@ void lru_map_test::testRemoveIf()
     // remove everything < 4 from the back
     try
     {
-        lru.remove_if([](IntMapPair const& rPair) {
-            if (rPair.first >= 4)
-                throw limit_except();
-            return true;
-        });
+        lru.remove_if(
+            [](IntMapPair const& rPair)
+            {
+                if (rPair.first >= 4)
+                    throw limit_except();
+                return true;
+            });
         CPPUNIT_ASSERT(false); // not reached
     }
     catch (limit_except&)

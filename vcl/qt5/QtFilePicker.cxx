@@ -110,11 +110,13 @@ QtFilePicker::QtFilePicker(css::uno::Reference<css::uno::XComponentContext> cont
 QtFilePicker::~QtFilePicker()
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([this]() {
-        // must delete it in main thread, otherwise
-        // QSocketNotifier::setEnabled() will crash us
-        m_pFileDialog.reset();
-    });
+    GetQtInstance().RunInMainThread(
+        [this]()
+        {
+            // must delete it in main thread, otherwise
+            // QSocketNotifier::setEnabled() will crash us
+            m_pFileDialog.reset();
+        });
 }
 
 void SAL_CALL
@@ -133,8 +135,8 @@ void SAL_CALL QtFilePicker::removeFilePickerListener(const uno::Reference<XFileP
 void SAL_CALL QtFilePicker::setTitle(const OUString& title)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread(
-        [this, &title]() { m_pFileDialog->setWindowTitle(toQString(title)); });
+    GetQtInstance().RunInMainThread([this, &title]()
+                                    { m_pFileDialog->setWindowTitle(toQString(title)); });
 }
 
 void QtFilePicker::prepareExecute()
@@ -217,29 +219,33 @@ QtFilePicker::startExecuteModal(const Reference<css::ui::dialogs::XDialogClosedL
 void SAL_CALL QtFilePicker::setMultiSelectionMode(sal_Bool multiSelect)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([this, multiSelect]() {
-        if (m_bIsFolderPicker || m_pFileDialog->acceptMode() == QFileDialog::AcceptSave)
-            return;
+    GetQtInstance().RunInMainThread(
+        [this, multiSelect]()
+        {
+            if (m_bIsFolderPicker || m_pFileDialog->acceptMode() == QFileDialog::AcceptSave)
+                return;
 
-        m_pFileDialog->setFileMode(multiSelect ? QFileDialog::ExistingFiles
-                                               : QFileDialog::ExistingFile);
-    });
+            m_pFileDialog->setFileMode(multiSelect ? QFileDialog::ExistingFiles
+                                                   : QFileDialog::ExistingFile);
+        });
 }
 
 void SAL_CALL QtFilePicker::setDefaultName(const OUString& name)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread(
-        [this, &name]() { m_pFileDialog->selectFile(toQString(name)); });
+    GetQtInstance().RunInMainThread([this, &name]()
+                                    { m_pFileDialog->selectFile(toQString(name)); });
 }
 
 void SAL_CALL QtFilePicker::setDisplayDirectory(const OUString& dir)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([this, &dir]() {
-        QString qDir(toQString(dir));
-        m_pFileDialog->setDirectoryUrl(QUrl(qDir));
-    });
+    GetQtInstance().RunInMainThread(
+        [this, &dir]()
+        {
+            QString qDir(toQString(dir));
+            m_pFileDialog->setDirectoryUrl(QUrl(qDir));
+        });
 }
 
 OUString SAL_CALL QtFilePicker::getDisplayDirectory()
@@ -333,9 +339,9 @@ void SAL_CALL QtFilePicker::appendFilter(const OUString& title, const OUString& 
 void SAL_CALL QtFilePicker::setCurrentFilter(const OUString& title)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([this, &title]() {
-        m_aCurrentFilter = m_aTitleToFilterMap.value(toQString(title).replace("/", "\\/"));
-    });
+    GetQtInstance().RunInMainThread(
+        [this, &title]()
+        { m_aCurrentFilter = m_aTitleToFilterMap.value(toQString(title).replace("/", "\\/")); });
 }
 
 OUString SAL_CALL QtFilePicker::getCurrentFilter()
@@ -343,9 +349,9 @@ OUString SAL_CALL QtFilePicker::getCurrentFilter()
     SolarMutexGuard g;
     QString filter;
     QtInstance& rQtInstance = GetQtInstance();
-    rQtInstance.RunInMainThread([&filter, this]() {
-        filter = m_aTitleToFilterMap.key(m_pFileDialog->selectedNameFilter());
-    });
+    rQtInstance.RunInMainThread(
+        [&filter, this]()
+        { filter = m_aTitleToFilterMap.key(m_pFileDialog->selectedNameFilter()); });
 
     if (filter.isEmpty())
         filter = "ODF Text Document (.odt)";
@@ -359,8 +365,8 @@ void SAL_CALL QtFilePicker::appendFilterGroup(const OUString& rGroupTitle,
     QtInstance& rQtInstance = GetQtInstance();
     if (!rQtInstance.IsMainThread())
     {
-        rQtInstance.RunInMainThread(
-            [this, &rGroupTitle, &filters]() { appendFilterGroup(rGroupTitle, filters); });
+        rQtInstance.RunInMainThread([this, &rGroupTitle, &filters]()
+                                    { appendFilterGroup(rGroupTitle, filters); });
         return;
     }
 
@@ -461,9 +467,8 @@ void SAL_CALL QtFilePicker::setValue(sal_Int16 controlId, sal_Int16 nControlActi
     QtInstance& rQtInstance = GetQtInstance();
     if (!rQtInstance.IsMainThread())
     {
-        rQtInstance.RunInMainThread([this, controlId, nControlAction, &value]() {
-            setValue(controlId, nControlAction, value);
-        });
+        rQtInstance.RunInMainThread([this, controlId, nControlAction, &value]()
+                                    { setValue(controlId, nControlAction, value); });
         return;
     }
 
@@ -491,9 +496,8 @@ uno::Any SAL_CALL QtFilePicker::getValue(sal_Int16 controlId, sal_Int16 nControl
     if (!rQtInstance.IsMainThread())
     {
         uno::Any ret;
-        rQtInstance.RunInMainThread([&ret, this, controlId, nControlAction]() {
-            ret = getValue(controlId, nControlAction);
-        });
+        rQtInstance.RunInMainThread([&ret, this, controlId, nControlAction]()
+                                    { ret = getValue(controlId, nControlAction); });
         return ret;
     }
 
@@ -520,12 +524,14 @@ uno::Any SAL_CALL QtFilePicker::getValue(sal_Int16 controlId, sal_Int16 nControl
 void SAL_CALL QtFilePicker::enableControl(sal_Int16 controlId, sal_Bool enable)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([this, controlId, enable]() {
-        if (m_aCustomWidgetsMap.contains(controlId))
-            m_aCustomWidgetsMap.value(controlId)->setEnabled(enable);
-        else
-            SAL_WARN("vcl.qt", "enable unknown control " << controlId);
-    });
+    GetQtInstance().RunInMainThread(
+        [this, controlId, enable]()
+        {
+            if (m_aCustomWidgetsMap.contains(controlId))
+                m_aCustomWidgetsMap.value(controlId)->setEnabled(enable);
+            else
+                SAL_WARN("vcl.qt", "enable unknown control " << controlId);
+        });
 }
 
 void SAL_CALL QtFilePicker::setLabel(sal_Int16 controlId, const OUString& label)

@@ -29,25 +29,28 @@ CPPUNIT_TEST_FIXTURE(test::AccessibleTestBase, BasicTestSpecialCharactersDialog)
 {
     load(u"private:factory/swriter"_ustr);
 
-    auto dialogWaiter = awaitDialog(u"Special Characters", [this](Dialog& dialog) {
-        dumpA11YTree(dialog.getAccessible()->getAccessibleContext());
+    auto dialogWaiter = awaitDialog(
+        u"Special Characters",
+        [this](Dialog& dialog)
+        {
+            dumpA11YTree(dialog.getAccessible()->getAccessibleContext());
 
-        CPPUNIT_ASSERT_EQUAL(
-            AccessibilityTools::getAccessibleObjectForName(
-                dialog.getAccessible(), accessibility::AccessibleRole::TEXT, u"Search:"),
-            getFocusedObject(dialog.getAccessible()));
+            CPPUNIT_ASSERT_EQUAL(
+                AccessibilityTools::getAccessibleObjectForName(
+                    dialog.getAccessible(), accessibility::AccessibleRole::TEXT, u"Search:"),
+                getFocusedObject(dialog.getAccessible()));
 
-        // search for (c) symbol
-        dialog.postExtTextEventAsync(u"copyright"_ustr);
-        Scheduler::ProcessEventsToIdle();
+            // search for (c) symbol
+            dialog.postExtTextEventAsync(u"copyright"_ustr);
+            Scheduler::ProcessEventsToIdle();
 
-        CPPUNIT_ASSERT(dialog.tabTo(accessibility::AccessibleRole::TABLE_CELL, u"©"));
+            CPPUNIT_ASSERT(dialog.tabTo(accessibility::AccessibleRole::TABLE_CELL, u"©"));
 
-        // close the dialog using the default action to insert the currently selected character
-        dialog.postKeyEventAsync(0, awt::Key::RETURN);
+            // close the dialog using the default action to insert the currently selected character
+            dialog.postKeyEventAsync(0, awt::Key::RETURN);
 
-        Scheduler::ProcessEventsToIdle();
-    });
+            Scheduler::ProcessEventsToIdle();
+        });
 
     CPPUNIT_ASSERT(activateMenuItem(u"Insert", u"Special Character..."));
     CPPUNIT_ASSERT(dialogWaiter->waitEndDialog());
@@ -60,26 +63,29 @@ CPPUNIT_TEST_FIXTURE(test::AccessibleTestBase, TestSpecialCharactersDialogFocus)
 {
     load(u"private:factory/swriter"_ustr);
 
-    auto dialogWaiter = awaitDialog(u"Special Characters", [](Dialog& dialog) {
-        CPPUNIT_ASSERT(dialog.tabTo(accessibility::AccessibleRole::TABLE_CELL, u" "));
+    auto dialogWaiter = awaitDialog(
+        u"Special Characters",
+        [](Dialog& dialog)
+        {
+            CPPUNIT_ASSERT(dialog.tabTo(accessibility::AccessibleRole::TABLE_CELL, u" "));
 
-        /* as there is a bug that focusing the character table doesn't enable the Insert button
+            /* as there is a bug that focusing the character table doesn't enable the Insert button
          * (https://bugs.documentfoundation.org/show_bug.cgi?id=153806), we move to another cell
          * so it works. */
 
-        // tdf#153918: Check that '!' char has correct accessible name and insert it
-        dialog.postKeyEventAsync(0, awt::Key::RIGHT);
-        Scheduler::ProcessEventsToIdle();
-        CPPUNIT_ASSERT_EQUAL(
-            AccessibilityTools::getAccessibleObjectForName(
-                dialog.getAccessible(), accessibility::AccessibleRole::TABLE_CELL, u"!"),
-            getFocusedObject(dialog.getAccessible()));
+            // tdf#153918: Check that '!' char has correct accessible name and insert it
+            dialog.postKeyEventAsync(0, awt::Key::RIGHT);
+            Scheduler::ProcessEventsToIdle();
+            CPPUNIT_ASSERT_EQUAL(
+                AccessibilityTools::getAccessibleObjectForName(
+                    dialog.getAccessible(), accessibility::AccessibleRole::TABLE_CELL, u"!"),
+                getFocusedObject(dialog.getAccessible()));
 
-        // close the dialog using the default action to insert the currently selected character
-        dialog.postKeyEventAsync(0, awt::Key::RETURN);
+            // close the dialog using the default action to insert the currently selected character
+            dialog.postKeyEventAsync(0, awt::Key::RETURN);
 
-        Scheduler::ProcessEventsToIdle();
-    });
+            Scheduler::ProcessEventsToIdle();
+        });
 
     CPPUNIT_ASSERT(activateMenuItem(u"Insert", u"Special Character..."));
     CPPUNIT_ASSERT(dialogWaiter->waitEndDialog());
@@ -91,17 +97,20 @@ CPPUNIT_TEST_FIXTURE(test::AccessibleTestBase, BasicTestHyperlinkDialog)
 {
     load(u"private:factory/swriter"_ustr);
 
-    auto dialogWaiter = awaitDialog(u"Hyperlink", [this](Dialog& dialog) {
-        dumpA11YTree(dialog.getAccessible()->getAccessibleContext());
+    auto dialogWaiter = awaitDialog(
+        u"Hyperlink",
+        [this](Dialog& dialog)
+        {
+            dumpA11YTree(dialog.getAccessible()->getAccessibleContext());
 
-        // Focus the URL box (should be default, but make sure we're on it)
-        CPPUNIT_ASSERT(dialog.tabTo(accessibility::AccessibleRole::COMBO_BOX, u"Link:"));
-        // Fill in an address
-        dialog.postExtTextEventAsync(u"https://libreoffice.org/"_ustr);
-        // Validate the whole dialog
-        dialog.postKeyEventAsync(0, awt::Key::RETURN);
-        Scheduler::ProcessEventsToIdle();
-    });
+            // Focus the URL box (should be default, but make sure we're on it)
+            CPPUNIT_ASSERT(dialog.tabTo(accessibility::AccessibleRole::COMBO_BOX, u"Link:"));
+            // Fill in an address
+            dialog.postExtTextEventAsync(u"https://libreoffice.org/"_ustr);
+            // Validate the whole dialog
+            dialog.postKeyEventAsync(0, awt::Key::RETURN);
+            Scheduler::ProcessEventsToIdle();
+        });
 
     // Activate the Insert->Hyperlink... menu item to open the Hyperlink dialog
     CPPUNIT_ASSERT(activateMenuItem(u"Insert", u"Hyperlink..."));
@@ -114,17 +123,20 @@ CPPUNIT_TEST_FIXTURE(test::AccessibleTestBase, BasicTestBookmarkDialog)
 {
     load(u"private:factory/swriter"_ustr);
 
-    auto dialogWaiter = awaitDialog(u"Bookmark", [this](Dialog& dialog) {
-        dumpA11YTree(dialog.getAccessible()->getAccessibleContext());
+    auto dialogWaiter = awaitDialog(
+        u"Bookmark",
+        [this](Dialog& dialog)
+        {
+            dumpA11YTree(dialog.getAccessible()->getAccessibleContext());
 
-        CPPUNIT_ASSERT(dialog.tabTo(accessibility::AccessibleRole::TEXT, u"Name:"));
-        dialog.postKeyEventAsync(0, awt::Key::SELECT_ALL);
-        dialog.postKeyEventAsync(0, awt::Key::DELETE);
-        dialog.postExtTextEventAsync(u"Test Bookmark 1"_ustr);
-        // Validate the whole dialog
-        dialog.postKeyEventAsync(0, awt::Key::RETURN);
-        Scheduler::ProcessEventsToIdle();
-    });
+            CPPUNIT_ASSERT(dialog.tabTo(accessibility::AccessibleRole::TEXT, u"Name:"));
+            dialog.postKeyEventAsync(0, awt::Key::SELECT_ALL);
+            dialog.postKeyEventAsync(0, awt::Key::DELETE);
+            dialog.postExtTextEventAsync(u"Test Bookmark 1"_ustr);
+            // Validate the whole dialog
+            dialog.postKeyEventAsync(0, awt::Key::RETURN);
+            Scheduler::ProcessEventsToIdle();
+        });
 
     // Activate the Insert->Bookmark... menu item to open the Bookmark dialog
     CPPUNIT_ASSERT(activateMenuItem(u"Insert", u"Bookmark..."));
@@ -137,13 +149,16 @@ CPPUNIT_TEST_FIXTURE(test::AccessibleTestBase, BasicTestSectionDialog)
 {
     load(u"private:factory/swriter"_ustr);
 
-    auto dialogWaiter = awaitDialog(u"Insert Section", [this](Dialog& dialog) {
-        dumpA11YTree(dialog.getAccessible()->getAccessibleContext());
+    auto dialogWaiter
+        = awaitDialog(u"Insert Section",
+                      [this](Dialog& dialog)
+                      {
+                          dumpA11YTree(dialog.getAccessible()->getAccessibleContext());
 
-        // Validate the whole dialog
-        dialog.postKeyEventAsync(0, awt::Key::RETURN);
-        Scheduler::ProcessEventsToIdle();
-    });
+                          // Validate the whole dialog
+                          dialog.postKeyEventAsync(0, awt::Key::RETURN);
+                          Scheduler::ProcessEventsToIdle();
+                      });
 
     CPPUNIT_ASSERT(activateMenuItem(u"Insert", u"Section..."));
     CPPUNIT_ASSERT(dialogWaiter->waitEndDialog());
@@ -155,13 +170,16 @@ CPPUNIT_TEST_FIXTURE(test::AccessibleTestBase, BasicTestFontworkDialog)
 {
     load(u"private:factory/swriter"_ustr);
 
-    auto dialogWaiter = awaitDialog(u"Fontwork Gallery", [this](Dialog& dialog) {
-        dumpA11YTree(dialog.getAccessible()->getAccessibleContext());
+    auto dialogWaiter
+        = awaitDialog(u"Fontwork Gallery",
+                      [this](Dialog& dialog)
+                      {
+                          dumpA11YTree(dialog.getAccessible()->getAccessibleContext());
 
-        // Validate the whole dialog
-        dialog.postKeyEventAsync(0, awt::Key::RETURN);
-        Scheduler::ProcessEventsToIdle();
-    });
+                          // Validate the whole dialog
+                          dialog.postKeyEventAsync(0, awt::Key::RETURN);
+                          Scheduler::ProcessEventsToIdle();
+                      });
 
     CPPUNIT_ASSERT(activateMenuItem(u"Insert", u"Fontwork..."));
     CPPUNIT_ASSERT(dialogWaiter->waitEndDialog());
@@ -175,11 +193,13 @@ CPPUNIT_TEST_FIXTURE(test::AccessibleTestBase, BasicTestFrameDialog)
 {
     load(u"private:factory/swriter"_ustr);
 
-    auto dialogWaiter = awaitDialog(u"Frame", [](Dialog& dialog) {
-        // Validate the whole dialog
-        dialog.postKeyEventAsync(0, awt::Key::RETURN);
-        Scheduler::ProcessEventsToIdle();
-    });
+    auto dialogWaiter = awaitDialog(u"Frame",
+                                    [](Dialog& dialog)
+                                    {
+                                        // Validate the whole dialog
+                                        dialog.postKeyEventAsync(0, awt::Key::RETURN);
+                                        Scheduler::ProcessEventsToIdle();
+                                    });
 
     CPPUNIT_ASSERT(activateMenuItem(u"Insert", u"Frame", u"Frame..."));
     CPPUNIT_ASSERT(dialogWaiter->waitEndDialog());
@@ -213,26 +233,29 @@ CPPUNIT_TEST_FIXTURE(test::AccessibleTestBase, SpellingDialog)
 
     loadFromSrc(u"/sw/qa/extras/accessibility/testdocuments/tdf155705.fodt"_ustr);
 
-    auto dialogWaiter = awaitDialog(u"Spelling: English (USA)", [](Dialog& dialog) {
-        uno::Reference<XAccessible> xDialogAcc = dialog.getAccessible();
+    auto dialogWaiter = awaitDialog(
+        u"Spelling: English (USA)",
+        [](Dialog& dialog)
+        {
+            uno::Reference<XAccessible> xDialogAcc = dialog.getAccessible();
 
-        uno::Reference<XAccessibleContext2> xDialogContext(xDialogAcc->getAccessibleContext(),
-                                                           uno::UNO_QUERY);
-        CPPUNIT_ASSERT(xDialogContext.is());
-        CPPUNIT_ASSERT_EQUAL(u"SpellingDialog"_ustr, xDialogContext->getAccessibleId());
+            uno::Reference<XAccessibleContext2> xDialogContext(xDialogAcc->getAccessibleContext(),
+                                                               uno::UNO_QUERY);
+            CPPUNIT_ASSERT(xDialogContext.is());
+            CPPUNIT_ASSERT_EQUAL(u"SpellingDialog"_ustr, xDialogContext->getAccessibleId());
 
-        uno::Reference<XAccessibleContext> xSentenceAcc
-            = AccessibilityTools::getAccessibleObjectForId(xDialogContext, u"errorsentence");
-        CPPUNIT_ASSERT(xSentenceAcc.is());
+            uno::Reference<XAccessibleContext> xSentenceAcc
+                = AccessibilityTools::getAccessibleObjectForId(xDialogContext, u"errorsentence");
+            CPPUNIT_ASSERT(xSentenceAcc.is());
 
-        uno::Reference<XAccessibleContext> xSuggestionsAcc
-            = AccessibilityTools::getAccessibleObjectForId(xDialogContext, u"suggestionslb");
-        CPPUNIT_ASSERT(xSuggestionsAcc.is());
+            uno::Reference<XAccessibleContext> xSuggestionsAcc
+                = AccessibilityTools::getAccessibleObjectForId(xDialogContext, u"suggestionslb");
+            CPPUNIT_ASSERT(xSuggestionsAcc.is());
 
-        CPPUNIT_ASSERT(dialog.tabTo(accessibility::AccessibleRole::PUSH_BUTTON, u"Close"));
-        dialog.postKeyEventAsync(0, awt::Key::RETURN);
-        Scheduler::ProcessEventsToIdle();
-    });
+            CPPUNIT_ASSERT(dialog.tabTo(accessibility::AccessibleRole::PUSH_BUTTON, u"Close"));
+            dialog.postKeyEventAsync(0, awt::Key::RETURN);
+            Scheduler::ProcessEventsToIdle();
+        });
 
     CPPUNIT_ASSERT(activateMenuItem(u"Tools", u"Spelling..."));
     CPPUNIT_ASSERT(dialogWaiter->waitEndDialog());

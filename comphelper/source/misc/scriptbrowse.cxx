@@ -217,7 +217,8 @@ getChildNodes(const css::uno::Reference<css::script::browse::XBrowseNode>& xNode
 
     aNodes.reserve(aNodeSequence.getLength());
     std::copy_if(aNodeSequence.begin(), aNodeSequence.end(), std::back_inserter(aNodes),
-                 [](const auto& xChild) {
+                 [](const auto& xChild)
+                 {
                      OSL_ENSURE(xChild.is(),
                                 "comphelper::scriptbrowse::getChildNodes(): Invalid BrowseNode");
                      return xChild.is();
@@ -228,9 +229,8 @@ getChildNodes(const css::uno::Reference<css::script::browse::XBrowseNode>& xNode
 
 void sortNodes(std::vector<css::uno::Reference<css::script::browse::XBrowseNode>>& aNodes)
 {
-    std::sort(aNodes.begin(), aNodes.end(), [](const auto& a, const auto& b) {
-        return a->getName().compareTo(b->getName()) < 0;
-    });
+    std::sort(aNodes.begin(), aNodes.end(), [](const auto& a, const auto& b)
+              { return a->getName().compareTo(b->getName()) < 0; });
 }
 
 std::vector<css::uno::Reference<css::script::browse::XBrowseNode>>

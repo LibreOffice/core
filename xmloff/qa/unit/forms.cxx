@@ -152,13 +152,15 @@ CPPUNIT_TEST_FIXTURE(Test, testColumnAlignmentConversion)
     Reference<XPropertySet> xTranslator = new xmloff::OGridColumnPropertyTranslator{ xProps };
     CPPUNIT_ASSERT(xTranslator.is());
 
-    auto fnSetParaAdjust = [&](style::ParagraphAdjust nValue) {
+    auto fnSetParaAdjust = [&](style::ParagraphAdjust nValue)
+    {
         // Intentionally set the property as sal_Int32, not ParagraphAdjust.
         // OGridColumnPropertyTranslator cannot translate the enum value.
         xTranslator->setPropertyValue(u"ParaAdjust"_ustr, Any{ static_cast<sal_Int32>(nValue) });
     };
 
-    auto fnGetParaAdjust = [&] {
+    auto fnGetParaAdjust = [&]
+    {
         // However, get the property as ParagraphAdjust, because this is
         // what OGridColumnPropertyTranslator returns.
         Any aSource = xTranslator->getPropertyValue(u"ParaAdjust"_ustr);
@@ -172,7 +174,8 @@ CPPUNIT_TEST_FIXTURE(Test, testColumnAlignmentConversion)
     auto fnSetTextAlign
         = [&](sal_Int16 nValue) { xTranslator->setPropertyValue(u"Align"_ustr, Any{ nValue }); };
 
-    auto fnGetTextAlign = [&] {
+    auto fnGetTextAlign = [&]
+    {
         Any aSource = xTranslator->getPropertyValue(u"Align"_ustr);
 
         sal_Int32 nValue = 0;

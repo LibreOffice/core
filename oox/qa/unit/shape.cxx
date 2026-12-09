@@ -166,8 +166,9 @@ CPPUNIT_TEST_FIXTURE(OoxShapeTest, testTdf154074FreeConnector)
     // the pre-fix path also had 2 corners, just escaping into the wrong direction, so a point count
     // alone would not detect the bug. The values are in 1/100 mm; the start/end points are the
     // authored connector ends, the inner points are the bends.
-    auto assertTrack = [&xDrawPage](sal_Int32 nShapeIndex,
-                                    const std::vector<basegfx::B2DPoint>& rExpected) {
+    auto assertTrack
+        = [&xDrawPage](sal_Int32 nShapeIndex, const std::vector<basegfx::B2DPoint>& rExpected)
+    {
         uno::Reference<drawing::XShape> xConnector(xDrawPage->getByIndex(nShapeIndex),
                                                    uno::UNO_QUERY);
         auto* pEdgeObj = dynamic_cast<SdrEdgeObj*>(SdrObject::getSdrObjectFromXShape(xConnector));

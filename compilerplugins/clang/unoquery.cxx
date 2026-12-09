@@ -44,7 +44,8 @@ bool UnoQuery::VisitCXXMemberCallExpr(CXXMemberCallExpr const* memberCallExpr)
     if (ignoreLocation(memberCallExpr))
         return true;
 
-    auto isXInterface = [](Decl const* decl) -> bool {
+    auto isXInterface = [](Decl const* decl) -> bool
+    {
         return bool(loplugin::DeclCheck(decl)
                         .Class("XInterface")
                         .Namespace("uno")

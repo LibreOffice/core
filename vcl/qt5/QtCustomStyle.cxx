@@ -84,9 +84,8 @@ QString QtCustomStyle::CreateMenuBarStyleSheet()
         return QString();
 
     const ThemeColors& aThemeColors = ThemeColors::GetThemeColors();
-    const auto makeColorString = [](const Color& rColor) -> QString {
-        return QStringLiteral("#") + toQString(rColor.AsRGBHexString());
-    };
+    const auto makeColorString = [](const Color& rColor) -> QString
+    { return QStringLiteral("#") + toQString(rColor.AsRGBHexString()); };
 
     const QString sBackground = makeColorString(aThemeColors.GetMenuBarColor());
     const QString sForeground = makeColorString(aThemeColors.GetMenuBarTextColor());

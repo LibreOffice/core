@@ -4314,9 +4314,8 @@ CPPUNIT_TEST_FIXTURE(SyncTest, testSync_AutoFilterRangeExpansionFromSheetView)
     auto aTestCases = std::to_array<TestCase>({
         // SetNormalStringOperation
         { [this](ScDocShell&, ScDocument&, ScAddress const& rPos, ScTabViewShell* pTabView,
-                 ScModelObj* pModel) {
-             typeCharsInCell(std::string("6"), rPos.Col(), rPos.Row(), pTabView, pModel);
-         },
+                 ScModelObj* pModel)
+          { typeCharsInCell(std::string("6"), rPos.Col(), rPos.Row(), pTabView, pModel); },
           false },
         // SetValueOperation
         { [](ScDocShell& rDocShell, ScDocument&, ScAddress const& rPos, ScTabViewShell*,
@@ -4324,10 +4323,11 @@ CPPUNIT_TEST_FIXTURE(SyncTest, testSync_AutoFilterRangeExpansionFromSheetView)
           false },
         // SetFormulaOperation
         { [](ScDocShell& rDocShell, ScDocument& rDocument, ScAddress const& rPos, ScTabViewShell*,
-             ScModelObj*) {
-             rDocShell.GetDocFunc().SetFormulaCell(
-                 rPos, new ScFormulaCell(rDocument, rPos, u"=3+3"_ustr), true);
-         },
+             ScModelObj*)
+          {
+              rDocShell.GetDocFunc().SetFormulaCell(
+                  rPos, new ScFormulaCell(rDocument, rPos, u"=3+3"_ustr), true);
+          },
           false },
         // SetStringOperation
         { [](ScDocShell& rDocShell, ScDocument&, ScAddress const& rPos, ScTabViewShell*,
@@ -4335,11 +4335,12 @@ CPPUNIT_TEST_FIXTURE(SyncTest, testSync_AutoFilterRangeExpansionFromSheetView)
           true },
         // SetEditTextOperation
         { [](ScDocShell& rDocShell, ScDocument& rDocument, ScAddress const& rPos, ScTabViewShell*,
-             ScModelObj*) {
-             ScFieldEditEngine& rEE = rDocument.GetEditEngine();
-             rEE.SetTextCurrentDefaults(u"6"_ustr);
-             rDocShell.GetDocFunc().SetEditCell(rPos, rEE.CreateTextObject(), true);
-         },
+             ScModelObj*)
+          {
+              ScFieldEditEngine& rEE = rDocument.GetEditEngine();
+              rEE.SetTextCurrentDefaults(u"6"_ustr);
+              rDocShell.GetDocFunc().SetEditCell(rPos, rEE.CreateTextObject(), true);
+          },
           true },
     });
 

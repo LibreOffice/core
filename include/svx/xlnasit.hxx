@@ -29,13 +29,12 @@
 class SVXCORE_DLLPUBLIC XLineAttrSetItem final : public SfxSetItem
 {
 public:
-                            DECLARE_ITEM_TYPE_FUNCTION(XLineAttrSetItem)
-                            XLineAttrSetItem(SfxItemSet&& pItemSet );
-                            XLineAttrSetItem(SfxItemPool* pItemPool);
-                            XLineAttrSetItem(const XLineAttrSetItem& rAttr);
-                            XLineAttrSetItem(const XLineAttrSetItem& rAttr,
-                                             SfxItemPool* pItemPool);
-    virtual XLineAttrSetItem* Clone( SfxItemPool* pToPool = nullptr ) const override;
+    DECLARE_ITEM_TYPE_FUNCTION(XLineAttrSetItem)
+    XLineAttrSetItem(SfxItemSet&& pItemSet);
+    XLineAttrSetItem(SfxItemPool* pItemPool);
+    XLineAttrSetItem(const XLineAttrSetItem& rAttr);
+    XLineAttrSetItem(const XLineAttrSetItem& rAttr, SfxItemPool* pItemPool);
+    virtual XLineAttrSetItem* Clone(SfxItemPool* pToPool = nullptr) const override;
 };
 
 #endif

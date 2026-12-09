@@ -22,7 +22,8 @@
 #include <memory>
 
 #if ENABLE_EOT
-extern "C" {
+extern "C"
+{
 namespace libeot
 {
 #include <libeot/libeot.h>

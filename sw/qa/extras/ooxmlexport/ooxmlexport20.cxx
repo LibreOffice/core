@@ -712,7 +712,8 @@ CPPUNIT_TEST_FIXTURE(Test, testSectionProtection2)
 
 CPPUNIT_TEST_FIXTURE(Test, tdf66398_permissions)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // get bookmark interface
         uno::Reference<text::XBookmarksSupplier> xBookmarksSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xBookmarksByIdx(xBookmarksSupplier->getBookmarks(),

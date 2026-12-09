@@ -454,17 +454,19 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest7, testTdf131431)
 
     // time out after 30 seconds if replaceAll hasn't returned
     std::atomic<bool> completed{ false };
-    std::thread TimeoutThread([&completed]() {
-        for (int i = 0; i < 300; ++i)
+    std::thread TimeoutThread(
+        [&completed]()
         {
-            std::this_thread::sleep_for(std::chrono::milliseconds(100));
-            if (completed)
+            for (int i = 0; i < 300; ++i)
             {
-                return;
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
+                if (completed)
+                {
+                    return;
+                }
             }
-        }
-        CPPUNIT_FAIL("Test timed out after 30 seconds - infinite loop detected");
-    });
+            CPPUNIT_FAIL("Test timed out after 30 seconds - infinite loop detected");
+        });
 
     // actual test
     sal_Int32 nReplaceCount = xReplace->replaceAll(xReplaceDes);
@@ -2305,7 +2307,8 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest7, testEmbeddedDataSource)
     CPPUNIT_ASSERT(!xDatabaseContext->hasByName(u"calc-data-source"_ustr));
 
     // The document reaches its embedded data source by its own name for it.
-    auto getEmbeddedDataSource = [this, &xDatabaseContext]() {
+    auto getEmbeddedDataSource = [this, &xDatabaseContext]()
+    {
         SwDBManager* pDBManager = getSwDoc()->GetDBManager();
         return uno::Reference<sdbc::XDataSource>(
             xDatabaseContext->getByName(

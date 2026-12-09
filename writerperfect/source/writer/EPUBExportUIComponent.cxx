@@ -109,11 +109,13 @@ void SAL_CALL EPUBExportUIComponent::startExecuteModal(
             return;
     }
 
-    weld::DialogController::runAsync(mxAsyncDialog, [xListener](sal_Int32 nResponse) {
-        css::ui::dialogs::DialogClosedEvent aEvent;
-        aEvent.DialogResult = nResponse;
-        xListener->dialogClosed(aEvent);
-    });
+    weld::DialogController::runAsync(mxAsyncDialog,
+                                     [xListener](sal_Int32 nResponse)
+                                     {
+                                         css::ui::dialogs::DialogClosedEvent aEvent;
+                                         aEvent.DialogResult = nResponse;
+                                         xListener->dialogClosed(aEvent);
+                                     });
 }
 
 extern "C" SAL_DLLPUBLIC_EXPORT uno::XInterface*

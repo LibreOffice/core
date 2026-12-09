@@ -93,8 +93,7 @@ public:
     virtual void queue_draw_area(int x, int y, int width, int height) = 0;
 
     virtual void enable_drag_source(rtl::Reference<TransferDataContainer>& rTransferable,
-                                    sal_uInt8 eDNDConstants)
-        = 0;
+                                    sal_uInt8 eDNDConstants) = 0;
 
     virtual void set_cursor(PointerStyle ePointerStyle) = 0;
 
@@ -102,8 +101,7 @@ public:
 
     virtual void set_input_context(const InputContext& rInputContext) = 0;
     virtual void im_context_set_cursor_location(const tools::Rectangle& rCursorRect,
-                                                int nExtTextInputWidth)
-        = 0;
+                                                int nExtTextInputWidth) = 0;
 
     // use return here just to generate matching VirtualDevices
     virtual OutputDevice& get_ref_device() = 0;

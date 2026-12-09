@@ -11,7 +11,8 @@
 #define INCLUDED_SAL_INC_INTERNAL_RTLLIFECYCLE_H
 
 #if defined __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 void rtl_arena_init(void);

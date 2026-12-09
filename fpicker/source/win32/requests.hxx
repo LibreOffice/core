@@ -40,7 +40,7 @@ public:
     {
     }
 
-    virtual ~Request(){};
+    virtual ~Request() {};
 
     void setRequest(::sal_Int32 nRequest) { m_nRequest = nRequest; }
 

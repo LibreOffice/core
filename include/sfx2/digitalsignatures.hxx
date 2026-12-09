@@ -54,34 +54,29 @@ public:
     virtual bool SignModelWithCertificate(const css::uno::Reference<css::frame::XModel>& xModel,
                                           svl::crypto::SigningContext& rSigningContext,
                                           const css::uno::Reference<css::embed::XStorage>& xStorage,
-                                          const css::uno::Reference<css::io::XStream>& xStream)
-        = 0;
+                                          const css::uno::Reference<css::io::XStream>& xStream) = 0;
 
     /// Async replacement for signDocumentContent().
     virtual void SignDocumentContentAsync(const css::uno::Reference<css::embed::XStorage>& xStorage,
                                           const css::uno::Reference<css::io::XStream>& xSignStream,
                                           SfxViewShell* pViewShell,
-                                          const std::function<void(bool)>& rCallback)
-        = 0;
+                                          const std::function<void(bool)>& rCallback) = 0;
 
     /// Async replacement for signScriptingContent().
     virtual void
     SignScriptingContentAsync(const css::uno::Reference<css::embed::XStorage>& rxStorage,
                               const css::uno::Reference<css::io::XStream>& xSignStream,
-                              const std::function<void(bool)>& rCallback)
-        = 0;
+                              const std::function<void(bool)>& rCallback) = 0;
 
     /// Create a scripting signature before creating a document signature.
     virtual void
-    SetSignScriptingContent(const css::uno::Reference<css::io::XStream>& xScriptingSignStream)
-        = 0;
+    SetSignScriptingContent(const css::uno::Reference<css::io::XStream>& xScriptingSignStream) = 0;
 
     /// View-aware replacement for selectSigningCertificateWithType().
     virtual css::uno::Reference<css::security::XCertificate>
     SelectSigningCertificateWithType(SfxViewShell* pViewShell,
                                      const css::security::CertificateKind certificateKind,
-                                     OUString& rDescription)
-        = 0;
+                                     OUString& rDescription) = 0;
 
 protected:
     ~DigitalSignatures() noexcept = default;

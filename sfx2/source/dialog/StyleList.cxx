@@ -630,9 +630,8 @@ static void MakeTree_Impl(StyleTreeArr_Impl& rArr, const OUString& aUIName)
             auto iPos = std::lower_bound(
                 pCmp->getChildren().begin(), pCmp->getChildren().end(), pEntry,
                 [&aSorter](std::unique_ptr<StyleTree_Impl> const& pEntry1,
-                           std::unique_ptr<StyleTree_Impl> const& pEntry2) {
-                    return aSorter.compare(pEntry1->getName(), pEntry2->getName()) < 0;
-                });
+                           std::unique_ptr<StyleTree_Impl> const& pEntry2)
+                { return aSorter.compare(pEntry1->getName(), pEntry2->getName()) < 0; });
             pCmp->getChildren().insert(iPos, std::move(pEntry));
         }
     }
@@ -647,12 +646,12 @@ static void MakeTree_Impl(StyleTreeArr_Impl& rArr, const OUString& aUIName)
     // Then the second sort needs to call its (much more expensive) comparator less often.
     std::sort(rArr.begin(), rArr.end(),
               [](std::unique_ptr<StyleTree_Impl> const& pEntry1,
-                 std::unique_ptr<StyleTree_Impl> const& pEntry2) {
-                  return pEntry1->getName() < pEntry2->getName();
-              });
+                 std::unique_ptr<StyleTree_Impl> const& pEntry2)
+              { return pEntry1->getName() < pEntry2->getName(); });
     std::sort(rArr.begin(), rArr.end(),
               [&aSorter, &aUIName](std::unique_ptr<StyleTree_Impl> const& pEntry1,
-                                   std::unique_ptr<StyleTree_Impl> const& pEntry2) {
+                                   std::unique_ptr<StyleTree_Impl> const& pEntry2)
+              {
                   if (pEntry2->getName() == aUIName)
                       return false;
                   if (pEntry1->getName() == aUIName)
@@ -745,7 +744,8 @@ static void FillBox_Impl(weld::TreeView& rBox, StyleTreeArr_Impl& rTreeArray,
     rBox.bulk_insert_for_each(
         rTreeArray.size(),
         [&rTreeArray, bSpotlightFill, pStyleSheetPool, eStyleFamily, &rBox,
-         pViewShell](weld::TreeIter& rIter, int i) {
+         pViewShell](weld::TreeIter& rIter, int i)
+        {
             StyleTree_Impl* pChildEntry = rTreeArray[i].get();
             const OUString& rChildName = pChildEntry->getName();
             const SfxStyleSheetBase* pStyle = pStyleSheetPool->Find(rChildName, eStyleFamily);
@@ -1264,11 +1264,11 @@ void StyleList::FillFlatTreeView()
     // The first sort has a cheap comparator, and gets the list into mostly-sorted order.
     // Then the second sort needs to call its (much more expensive) comparator less often.
     std::sort(aStyles.begin(), aStyles.end(),
-              [](const StyleTree_Impl& rLHS, const StyleTree_Impl& rRHS) {
-                  return rLHS.getName() < rRHS.getName();
-              });
+              [](const StyleTree_Impl& rLHS, const StyleTree_Impl& rRHS)
+              { return rLHS.getName() < rRHS.getName(); });
     std::sort(aStyles.begin(), aStyles.end(),
-              [&aSorter, &aUIName](const StyleTree_Impl& rLHSS, const StyleTree_Impl& rRHSS) {
+              [&aSorter, &aUIName](const StyleTree_Impl& rLHSS, const StyleTree_Impl& rRHSS)
+              {
                   const OUString& rLHS = rLHSS.getName();
                   const OUString& rRHS = rRHSS.getName();
                   if (rRHS == aUIName)
@@ -1307,7 +1307,8 @@ void StyleList::FillFlatTreeView()
     {
         m_xFmtLb->bulk_insert_for_each(
             nCount,
-            [this, &aStyles, eFam, pViewShell](weld::TreeIter& rIter, int nIdx) {
+            [this, &aStyles, eFam, pViewShell](weld::TreeIter& rIter, int nIdx)
+            {
                 const OUString& rName = aStyles[nIdx].getName();
                 auto pChildStyle = m_pStyleSheetPool->Find(rName, eFam);
                 if (pChildStyle && pChildStyle->IsUsed())
@@ -1327,7 +1328,8 @@ void StyleList::FillFlatTreeView()
     {
         m_xFmtLb->bulk_insert_for_each(
             nCount,
-            [this, &aStyles, eFam](weld::TreeIter& rIter, int nIdx) {
+            [this, &aStyles, eFam](weld::TreeIter& rIter, int nIdx)
+            {
                 const OUString& rName = aStyles[nIdx].getName();
                 m_xFmtLb->set_id(rIter, rName);
                 m_xFmtLb->set_text(rIter, rName);
@@ -1430,7 +1432,8 @@ void StyleList::DeleteHdl()
     OUStringBuffer aMsg(SfxResId(STR_DELETE_STYLE_USED) + SfxResId(STR_DELETE_STYLE));
 
     pTreeView->selected_foreach(
-        [this, pTreeView, pItem, &aList, &bUsedStyle, &aMsg](weld::TreeIter& rEntry) {
+        [this, pTreeView, pItem, &aList, &bUsedStyle, &aMsg](weld::TreeIter& rEntry)
+        {
             aList.emplace_back(pTreeView->make_iterator(&rEntry));
             // check the style is used or not
             const OUString aTemplName(pTreeView->get_text(rEntry));
@@ -1486,14 +1489,17 @@ void StyleList::HideHdl()
         return;
 
     weld::TreeView* pTreeView = m_xTreeBox->get_visible() ? m_xTreeBox.get() : m_xFmtLb.get();
-    pTreeView->selected_foreach([this, pTreeView](weld::TreeIter& rEntry) {
-        OUString aTemplName = pTreeView->get_text(rEntry);
+    pTreeView->selected_foreach(
+        [this, pTreeView](weld::TreeIter& rEntry)
+        {
+            OUString aTemplName = pTreeView->get_text(rEntry);
 
-        m_pParentDialog->Execute_Impl(SID_STYLE_HIDE, aTemplName, OUString(),
-                                      static_cast<sal_uInt16>(GetFamilyItem()->GetFamily()), *this);
+            m_pParentDialog->Execute_Impl(SID_STYLE_HIDE, aTemplName, OUString(),
+                                          static_cast<sal_uInt16>(GetFamilyItem()->GetFamily()),
+                                          *this);
 
-        return false;
-    });
+            return false;
+        });
 }
 
 void StyleList::ShowHdl()
@@ -1502,14 +1508,17 @@ void StyleList::ShowHdl()
         return;
 
     weld::TreeView* pTreeView = m_xTreeBox->get_visible() ? m_xTreeBox.get() : m_xFmtLb.get();
-    pTreeView->selected_foreach([this, pTreeView](weld::TreeIter& rEntry) {
-        OUString aTemplName = pTreeView->get_text(rEntry);
+    pTreeView->selected_foreach(
+        [this, pTreeView](weld::TreeIter& rEntry)
+        {
+            OUString aTemplName = pTreeView->get_text(rEntry);
 
-        m_pParentDialog->Execute_Impl(SID_STYLE_SHOW, aTemplName, OUString(),
-                                      static_cast<sal_uInt16>(GetFamilyItem()->GetFamily()), *this);
+            m_pParentDialog->Execute_Impl(SID_STYLE_SHOW, aTemplName, OUString(),
+                                          static_cast<sal_uInt16>(GetFamilyItem()->GetFamily()),
+                                          *this);
 
-        return false;
-    });
+            return false;
+        });
 }
 
 // only called from SfxCommonTemplateDialog_Impl::SelectUpdate

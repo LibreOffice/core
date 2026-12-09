@@ -212,8 +212,7 @@ public:
     */
     virtual void
     setForbiddenCharacters(/*[in]*/ LanguageType nLang,
-                           /*[in]*/ const css::i18n::ForbiddenCharacters& rForbiddenCharacters)
-        = 0;
+                           /*[in]*/ const css::i18n::ForbiddenCharacters& rForbiddenCharacters) = 0;
 
     /** Get the forbidden character table and creates one if necessary.
 
@@ -227,8 +226,8 @@ public:
        @returns
        the forbidden characters table.
     */
-    virtual const std::shared_ptr<SvxForbiddenCharactersTable>&
-    getForbiddenCharacterTable() const = 0;
+    virtual const std::shared_ptr<SvxForbiddenCharactersTable>& getForbiddenCharacterTable() const
+        = 0;
 
     /** Get the current link update mode.
 
@@ -300,7 +299,7 @@ public:
     virtual void setImagePreferredDPI(sal_Int32 nValue) = 0;
 
 protected:
-    virtual ~IDocumentSettingAccess(){};
+    virtual ~IDocumentSettingAccess() {};
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -22,25 +22,27 @@ void QtInstanceContainer::move(weld::Widget* pWidget, weld::Container* pNewParen
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QtInstanceWidget* pQtInstanceWidget = dynamic_cast<QtInstanceWidget*>(pWidget);
-        assert(pQtInstanceWidget);
-        QWidget* pQWidget = pQtInstanceWidget->getQWidget();
-        assert(pQWidget);
-        getLayout().removeWidget(pQWidget);
-
-        if (!pNewParent)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            pQWidget->hide();
-            pQWidget->deleteLater();
-            return;
-        }
+            QtInstanceWidget* pQtInstanceWidget = dynamic_cast<QtInstanceWidget*>(pWidget);
+            assert(pQtInstanceWidget);
+            QWidget* pQWidget = pQtInstanceWidget->getQWidget();
+            assert(pQWidget);
+            getLayout().removeWidget(pQWidget);
 
-        QtInstanceContainer* pNewContainer = dynamic_cast<QtInstanceContainer*>(pNewParent);
-        assert(pNewContainer);
-        QLayout& rNewLayout = pNewContainer->getLayout();
-        rNewLayout.addWidget(pQWidget);
-    });
+            if (!pNewParent)
+            {
+                pQWidget->hide();
+                pQWidget->deleteLater();
+                return;
+            }
+
+            QtInstanceContainer* pNewContainer = dynamic_cast<QtInstanceContainer*>(pNewParent);
+            assert(pNewContainer);
+            QLayout& rNewLayout = pNewContainer->getLayout();
+            rNewLayout.addWidget(pQWidget);
+        });
 }
 
 css::uno::Reference<css::awt::XWindow> QtInstanceContainer::CreateChildFrame()
@@ -73,10 +75,12 @@ void QtInstanceContainer::child_grab_focus()
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (QWidget* pFocusWidget = findFocusableWidget(getQWidget()))
-            pFocusWidget->setFocus();
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QWidget* pFocusWidget = findFocusableWidget(getQWidget()))
+                pFocusWidget->setFocus();
+        });
 }
 
 void QtInstanceContainer::connect_container_focus_changed(const Link<Container&, void>& rLink)

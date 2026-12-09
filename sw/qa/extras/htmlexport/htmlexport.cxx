@@ -45,7 +45,8 @@ namespace
 {
 CPPUNIT_TEST_FIXTURE(HtmlExportTest, testFdo81276)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<container::XNameAccess> xPageStyles(getStyles(u"PageStyles"_ustr));
         uno::Reference<beans::XPropertySet> xStyle(xPageStyles->getByName(u"HTML"_ustr),
                                                    uno::UNO_QUERY);
@@ -78,7 +79,8 @@ CPPUNIT_TEST_FIXTURE(HtmlExportTest, testFdo62336)
 
 CPPUNIT_TEST_FIXTURE(HtmlExportTest, testFdo86857)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // problem was that background color on page style was not exported
         uno::Reference<container::XNameAccess> xPageStyles(getStyles(u"PageStyles"_ustr));
         uno::Reference<beans::XPropertySet> xStyle(xPageStyles->getByName(u"HTML"_ustr),
@@ -110,7 +112,8 @@ CPPUNIT_TEST_FIXTURE(HtmlExportTest, testCharacterBorder)
     pPref->SetMetric(FieldUnit::CM);
     comphelper::ScopeGuard g([pPref, eUnit]() { pPref->SetMetric(eUnit); });
 
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         CPPUNIT_ASSERT_EQUAL(1, getPages());
 
         uno::Reference<beans::XPropertySet> xRun(getRun(getParagraph(1), 1), uno::UNO_QUERY);
@@ -474,7 +477,8 @@ CPPUNIT_TEST_FIXTURE(HtmlExportTest, testReqIfParagraph)
 
 CPPUNIT_TEST_FIXTURE(HtmlExportTest, testReqIfOleData)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextEmbeddedObjectsSupplier> xSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xObjects(xSupplier->getEmbeddedObjects(),
                                                          uno::UNO_QUERY);
@@ -546,7 +550,8 @@ CPPUNIT_TEST_FIXTURE(HtmlExportTest, testReqIfOleImg)
     // non-default DPI; or (2) unit tests on Windows are made to use svp VCL plugin.
     if (!IsDefaultDPI())
         return;
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextEmbeddedObjectsSupplier> xSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xObjects(xSupplier->getEmbeddedObjects(),
                                                          uno::UNO_QUERY);
@@ -605,7 +610,8 @@ CPPUNIT_TEST_FIXTURE(HtmlExportTest, testReqIfOleImg)
 
 CPPUNIT_TEST_FIXTURE(SwHtmlDomExportTest, testReqIfPngImg)
 {
-    auto verify = [this](bool bExported) {
+    auto verify = [this](bool bExported)
+    {
         uno::Reference<container::XNamed> xShape(getShape(1), uno::UNO_QUERY);
         CPPUNIT_ASSERT(xShape.is());
 
@@ -783,7 +789,8 @@ CPPUNIT_TEST_FIXTURE(HtmlExportTest, testReqIfList)
 
 CPPUNIT_TEST_FIXTURE(HtmlExportTest, testReqIfOle2)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextEmbeddedObjectsSupplier> xSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xObjects(xSupplier->getEmbeddedObjects(),
                                                          uno::UNO_QUERY);
@@ -840,7 +847,8 @@ CPPUNIT_TEST_FIXTURE(HtmlExportTest, testReqIfOle2)
 
 CPPUNIT_TEST_FIXTURE(HtmlExportTest, testReqIfOle2Odg)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextEmbeddedObjectsSupplier> xSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xObjects(xSupplier->getEmbeddedObjects(),
                                                          uno::UNO_QUERY);

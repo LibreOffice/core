@@ -228,8 +228,8 @@ void SAL_CALL OMySQLTable::alterColumnByName(const OUString& colName,
             OUString sSql = getAlterTableColumnPart() + " CHANGE "
                             + ::dbtools::quoteName(sQuote, colName) + " "
                             + OTables::adjustSQL(::dbtools::createStandardColumnPart(
-                                  descriptor, getConnection(), static_cast<OTables*>(m_pTables),
-                                  getTypeCreatePattern()));
+                                descriptor, getConnection(), static_cast<OTables*>(m_pTables),
+                                getTypeCreatePattern()));
             executeStatement(sSql);
         }
         m_xColumns->refresh();

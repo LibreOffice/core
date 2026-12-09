@@ -492,10 +492,12 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter5, testParagraphMarkInCell)
     uno::Reference<beans::XPropertySet> xViewSettings(xViewSettingsSupplier->getViewSettings());
     uno::Any aOldHidden{ xViewSettings->getPropertyValue(u"ShowHiddenCharacters"_ustr) };
     uno::Any aOldNon{ xViewSettings->getPropertyValue(u"ShowNonprintingCharacters"_ustr) };
-    comphelper::ScopeGuard g([&] {
-        xViewSettings->setPropertyValue(u"ShowHiddenCharacters"_ustr, aOldHidden);
-        xViewSettings->setPropertyValue(u"ShowNonprintingCharacters"_ustr, aOldNon);
-    });
+    comphelper::ScopeGuard g(
+        [&]
+        {
+            xViewSettings->setPropertyValue(u"ShowHiddenCharacters"_ustr, aOldHidden);
+            xViewSettings->setPropertyValue(u"ShowNonprintingCharacters"_ustr, aOldNon);
+        });
 
     xViewSettings->setPropertyValue(u"ShowHiddenCharacters"_ustr, uno::Any(true));
     xViewSettings->setPropertyValue(u"ShowNonprintingCharacters"_ustr, uno::Any(true));
@@ -540,10 +542,12 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter5, testParagraphMarkLineHeight)
     uno::Reference<beans::XPropertySet> xViewSettings(xViewSettingsSupplier->getViewSettings());
     uno::Any aOldHidden{ xViewSettings->getPropertyValue(u"ShowHiddenCharacters"_ustr) };
     uno::Any aOldNon{ xViewSettings->getPropertyValue(u"ShowNonprintingCharacters"_ustr) };
-    comphelper::ScopeGuard g([&] {
-        xViewSettings->setPropertyValue(u"ShowHiddenCharacters"_ustr, aOldHidden);
-        xViewSettings->setPropertyValue(u"ShowNonprintingCharacters"_ustr, aOldNon);
-    });
+    comphelper::ScopeGuard g(
+        [&]
+        {
+            xViewSettings->setPropertyValue(u"ShowHiddenCharacters"_ustr, aOldHidden);
+            xViewSettings->setPropertyValue(u"ShowNonprintingCharacters"_ustr, aOldNon);
+        });
 
     xViewSettings->setPropertyValue(u"ShowHiddenCharacters"_ustr, uno::Any(true));
     xViewSettings->setPropertyValue(u"ShowNonprintingCharacters"_ustr, uno::Any(true));
@@ -1202,10 +1206,12 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter5, testUserFieldTypeLanguage)
     OUString sLocaleConfigString = aOptions.GetLanguageTag().getBcp47();
     aOptions.SetLocaleConfigString(u"de-DE"_ustr);
     aOptions.Commit();
-    comphelper::ScopeGuard g1([&aOptions, &sLocaleConfigString] {
-        aOptions.SetLocaleConfigString(sLocaleConfigString);
-        aOptions.Commit();
-    });
+    comphelper::ScopeGuard g1(
+        [&aOptions, &sLocaleConfigString]
+        {
+            aOptions.SetLocaleConfigString(sLocaleConfigString);
+            aOptions.Commit();
+        });
 
     createSwDoc("user-field-type-language.fodt");
     SwDoc* pDoc = getSwDoc();
@@ -1222,10 +1228,12 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter5, testUserFieldTypeLanguage)
     // Now change the system locale to English (before this was failing, 1234,56 -> 0.00)
     aOptions.SetLocaleConfigString(u"en-GB"_ustr);
     aOptions.Commit();
-    comphelper::ScopeGuard g2([&aOptions, &sLocaleConfigString] {
-        aOptions.SetLocaleConfigString(sLocaleConfigString);
-        aOptions.Commit();
-    });
+    comphelper::ScopeGuard g2(
+        [&aOptions, &sLocaleConfigString]
+        {
+            aOptions.SetLocaleConfigString(sLocaleConfigString);
+            aOptions.Commit();
+        });
     pViewShell->UpdateFields();
     pXmlDoc = parseLayoutDump();
     // We expect, that the field value is not changed. Otherwise there is a problem:
@@ -1236,10 +1244,12 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter5, testUserFieldTypeLanguage)
     // Now change the system locale to German
     aOptions.SetLocaleConfigString(u"de-DE"_ustr);
     aOptions.Commit();
-    comphelper::ScopeGuard g3([&aOptions, &sLocaleConfigString] {
-        aOptions.SetLocaleConfigString(sLocaleConfigString);
-        aOptions.Commit();
-    });
+    comphelper::ScopeGuard g3(
+        [&aOptions, &sLocaleConfigString]
+        {
+            aOptions.SetLocaleConfigString(sLocaleConfigString);
+            aOptions.Commit();
+        });
     pViewShell->UpdateFields();
     pXmlDoc = parseLayoutDump();
     // We expect, that the field value is not changed. Otherwise there is a problem:
@@ -1978,7 +1988,8 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter5, testTdf167540)
     createSwDoc("tdf167540.docx");
 
     // check line numbering
-    auto verify_me = [this]() {
+    auto verify_me = [this]()
+    {
         // Dump the rendering of the first page as an XML file.
         SwDocShell* pShell = getSwDocShell();
         std::shared_ptr<GDIMetaFile> xMetaFile = pShell->GetPreviewMetaFile();

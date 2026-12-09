@@ -64,11 +64,10 @@ SAL_IMPLEMENT_MAIN_WITH_ARGS(argc, argv)
                 if (!name.empty())
                 {
                     codemaker::pythonmaker::produce(
-                        OUString(name == u"*"
-                                     ? u""
-                                     : o3tl::ends_with(name, u".*")
-                                           ? name.substr(0, name.size() - std::strlen(".*"))
-                                           : name),
+                        OUString(name == u"*" ? u""
+                                 : o3tl::ends_with(name, u".*")
+                                     ? name.substr(0, name.size() - std::strlen(".*"))
+                                     : name),
                         typeMgr, generated, options);
                 }
             }

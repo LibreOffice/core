@@ -89,10 +89,8 @@ void SlideSectionManager::SetSectionsFromPropertyValues(
     }
 
     // Sort by start index
-    std::sort(maSections.begin(), maSections.end(),
-              [](const SlideSection& a, const SlideSection& b) {
-                  return a.mnStartIndex < b.mnStartIndex;
-              });
+    std::sort(maSections.begin(), maSections.end(), [](const SlideSection& a, const SlideSection& b)
+              { return a.mnStartIndex < b.mnStartIndex; });
 }
 
 uno::Sequence<beans::PropertyValue> SlideSectionManager::GetSectionsAsPropertyValues() const
@@ -184,10 +182,8 @@ void SlideSectionManager::AddSection(sal_Int32 nStartSlideIndex, const OUString&
     maSections.push_back(aNewSection);
 
     // Re-sort
-    std::sort(maSections.begin(), maSections.end(),
-              [](const SlideSection& a, const SlideSection& b) {
-                  return a.mnStartIndex < b.mnStartIndex;
-              });
+    std::sort(maSections.begin(), maSections.end(), [](const SlideSection& a, const SlideSection& b)
+              { return a.mnStartIndex < b.mnStartIndex; });
 }
 
 void SlideSectionManager::RemoveSection(sal_Int32 nSectionIndex)

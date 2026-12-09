@@ -274,51 +274,57 @@ template <typename F> JSValue callFromJs(JSContext* ctx, F&& f)
 // jsunit/qa/unit/testuno.cxx:
 JSValue consoleAssert(JSContext* ctx, JSValueConst, int argc, JSValueConst* argv)
 {
-    return callFromJs(ctx, [ctx, argc, argv] {
-        if (argc < 1)
-            return JS_ThrowPlainError(ctx, "missing argument to console.assert");
-        auto const ok = JS_ToBool(ctx, argv[0]);
-        if (ok == -1)
-        {
-            throw JsException();
-        }
-        if (ok == 0)
-        {
-            ValueRef const errorCtor(ctx, JS_GetPropertyStr(ctx, JS_GetGlobalObject(ctx), "Error"));
-            assert(!JS_IsException(errorCtor));
-            ValueRef const err(ctx, JS_CallConstructor(ctx, errorCtor, 0, nullptr));
-            assert(!JS_IsException(err));
-            ValueRef const stack(ctx, JS_GetPropertyStr(ctx, err, "stack"));
-            assert(!JS_IsException(stack));
-            UniqueCString8 const s(ctx, JS_ToCString(ctx, stack));
-            assert(s.get() != nullptr);
-            std::cerr << "console.assert at: " << s.get() << "\n";
-            std::abort();
-        }
-        return JS_UNDEFINED;
-    });
+    return callFromJs(ctx,
+                      [ctx, argc, argv]
+                      {
+                          if (argc < 1)
+                              return JS_ThrowPlainError(ctx, "missing argument to console.assert");
+                          auto const ok = JS_ToBool(ctx, argv[0]);
+                          if (ok == -1)
+                          {
+                              throw JsException();
+                          }
+                          if (ok == 0)
+                          {
+                              ValueRef const errorCtor(
+                                  ctx, JS_GetPropertyStr(ctx, JS_GetGlobalObject(ctx), "Error"));
+                              assert(!JS_IsException(errorCtor));
+                              ValueRef const err(ctx,
+                                                 JS_CallConstructor(ctx, errorCtor, 0, nullptr));
+                              assert(!JS_IsException(err));
+                              ValueRef const stack(ctx, JS_GetPropertyStr(ctx, err, "stack"));
+                              assert(!JS_IsException(stack));
+                              UniqueCString8 const s(ctx, JS_ToCString(ctx, stack));
+                              assert(s.get() != nullptr);
+                              std::cerr << "console.assert at: " << s.get() << "\n";
+                              std::abort();
+                          }
+                          return JS_UNDEFINED;
+                      });
 }
 
 // A stripped-down version of <https://console.spec.whatwg.org/#log> (which simply prints all its
 // arguments, not using the <https://console.spec.whatwg.org/#formatter> logic):
 JSValue consoleLog(JSContext* ctx, JSValueConst, int argc, JSValueConst* argv)
 {
-    return callFromJs(ctx, [ctx, argc, argv] {
-        OUStringBuffer buf("console.log:");
-        for (int i = 0; i != argc; ++i)
-        {
-            std::size_t n;
-            UniqueCString16 const s(ctx, JS_ToCStringLenUTF16(ctx, &n, argv[i]));
-            if (s.get() == nullptr)
-            {
-                throw JsException();
-            }
-            buf.append(OUString::Concat(" ") + std::u16string_view(s.get(), n));
-        }
-        buf.append('\n');
-        std::cout << buf.makeStringAndClear() << std::flush;
-        return JS_UNDEFINED;
-    });
+    return callFromJs(ctx,
+                      [ctx, argc, argv]
+                      {
+                          OUStringBuffer buf("console.log:");
+                          for (int i = 0; i != argc; ++i)
+                          {
+                              std::size_t n;
+                              UniqueCString16 const s(ctx, JS_ToCStringLenUTF16(ctx, &n, argv[i]));
+                              if (s.get() == nullptr)
+                              {
+                                  throw JsException();
+                              }
+                              buf.append(OUString::Concat(" ") + std::u16string_view(s.get(), n));
+                          }
+                          buf.append('\n');
+                          std::cout << buf.makeStringAndClear() << std::flush;
+                          return JS_UNDEFINED;
+                      });
 }
 
 rtl_uString* stringAcquire(OUString const& id)
@@ -339,38 +345,44 @@ void pointerFinalizer(JSRuntime* rt, JSValueConst val)
 JSValue enumerationIteratorNext(JSContext* ctx, JSValueConst, int, JSValueConst*, int,
                                 JSValueConst* func_data)
 {
-    return callFromJs(ctx, [ctx, func_data] {
-        WrapperData* wrapperData = static_cast<WrapperData*>(
-            JS_GetOpaque2(ctx, func_data[0], getRuntimeData(ctx)->wrapperClassId));
-        if (wrapperData == nullptr)
-            return JS_EXCEPTION;
+    return callFromJs(
+        ctx,
+        [ctx, func_data]
+        {
+            WrapperData* wrapperData = static_cast<WrapperData*>(
+                JS_GetOpaque2(ctx, func_data[0], getRuntimeData(ctx)->wrapperClassId));
+            if (wrapperData == nullptr)
+                return JS_EXCEPTION;
 
-        css::uno::Reference<css::container::XEnumeration> en(wrapperData->interface,
-                                                             css::uno::UNO_QUERY_THROW);
-        ValueRef val(ctx, JS_NewObject(ctx));
-        if (en->hasMoreElements())
-        {
-            JS_SetPropertyStr(ctx, val, "value", toJs(ctx, en->nextElement()).release());
-            JS_SetPropertyStr(ctx, val, "done", JS_FALSE);
-        }
-        else
-        {
-            JS_SetPropertyStr(ctx, val, "value", JS_UNDEFINED);
-            JS_SetPropertyStr(ctx, val, "done", JS_TRUE);
-        }
-        return val.release();
-    });
+            css::uno::Reference<css::container::XEnumeration> en(wrapperData->interface,
+                                                                 css::uno::UNO_QUERY_THROW);
+            ValueRef val(ctx, JS_NewObject(ctx));
+            if (en->hasMoreElements())
+            {
+                JS_SetPropertyStr(ctx, val, "value", toJs(ctx, en->nextElement()).release());
+                JS_SetPropertyStr(ctx, val, "done", JS_FALSE);
+            }
+            else
+            {
+                JS_SetPropertyStr(ctx, val, "value", JS_UNDEFINED);
+                JS_SetPropertyStr(ctx, val, "done", JS_TRUE);
+            }
+            return val.release();
+        });
 }
 
 JSValue enumerationIterator(JSContext* ctx, JSValueConst this_val, int, JSValueConst*)
 {
-    return callFromJs(ctx, [ctx, this_val] {
-        ValueRef iter(ctx, JS_NewObject(ctx));
-        JS_SetPropertyStr(ctx, iter, "next",
-                          JS_NewCFunctionData(ctx, enumerationIteratorNext, 0, 0, 1,
-                                              const_cast<JSValueConst*>(&this_val)));
-        return iter.release();
-    });
+    return callFromJs(ctx,
+                      [ctx, this_val]
+                      {
+                          ValueRef iter(ctx, JS_NewObject(ctx));
+                          JS_SetPropertyStr(
+                              ctx, iter, "next",
+                              JS_NewCFunctionData(ctx, enumerationIteratorNext, 0, 0, 1,
+                                                  const_cast<JSValueConst*>(&this_val)));
+                          return iter.release();
+                      });
 }
 
 int cacheAndReturnWrapperMethod(JSContext* ctx, WrapperData* wrapperData,
@@ -564,16 +576,18 @@ void wrapperFinalizer(JSRuntime* rt, JSValueConst val)
 
 JSValue wrapperToString(JSContext* ctx, JSValueConst this_val, int, JSValueConst*)
 {
-    return callFromJs(ctx, [ctx, this_val] {
-        WrapperData* wrapperData = static_cast<WrapperData*>(
-            JS_GetOpaque2(ctx, this_val, getRuntimeData(ctx)->wrapperClassId));
-        if (wrapperData == nullptr)
-            return JS_EXCEPTION;
+    return callFromJs(ctx,
+                      [ctx, this_val]
+                      {
+                          WrapperData* wrapperData = static_cast<WrapperData*>(
+                              JS_GetOpaque2(ctx, this_val, getRuntimeData(ctx)->wrapperClassId));
+                          if (wrapperData == nullptr)
+                              return JS_EXCEPTION;
 
-        std::ostringstream s;
-        s << wrapperData->interface;
-        return JS_NewString(ctx, s.str().c_str());
-    });
+                          std::ostringstream s;
+                          s << wrapperData->interface;
+                          return JS_NewString(ctx, s.str().c_str());
+                      });
 }
 
 JSValue wrapUnoObject(JSContext* ctx, css::uno::Reference<css::uno::XInterface> const& obj)
@@ -628,13 +642,16 @@ void enumeratorFinalizer(JSRuntime* rt, JSValueConst val)
 
 JSValue enumeratorToString(JSContext* ctx, JSValueConst this_val, int, JSValueConst*)
 {
-    return callFromJs(ctx, [ctx, this_val] {
-        auto const data = static_cast<EnumeratorData const*>(
-            JS_GetOpaque(this_val, getRuntimeData(ctx)->enumeratorClassId));
-        OUString const s(data->type.getTypeName() + "." + data->name);
-        return JS_NewStringUTF16(ctx, reinterpret_cast<std::uint16_t const*>(s.getStr()),
-                                 s.getLength());
-    });
+    return callFromJs(ctx,
+                      [ctx, this_val]
+                      {
+                          auto const data = static_cast<EnumeratorData const*>(
+                              JS_GetOpaque(this_val, getRuntimeData(ctx)->enumeratorClassId));
+                          OUString const s(data->type.getTypeName() + "." + data->name);
+                          return JS_NewStringUTF16(
+                              ctx, reinterpret_cast<std::uint16_t const*>(s.getStr()),
+                              s.getLength());
+                      });
 }
 
 void compoundFinalizer(JSRuntime* rt, JSValueConst val)
@@ -664,14 +681,17 @@ void typeFinalizer(JSRuntime* rt, JSValueConst val)
 
 JSValue typeToString(JSContext* ctx, JSValueConst this_val, int, JSValueConst*)
 {
-    return callFromJs(ctx, [ctx, this_val] {
-        auto const name
-            = css::uno::Type(static_cast<typelib_TypeDescriptionReference*>(
-                                 JS_GetOpaque(this_val, getRuntimeData(ctx)->typeClassId)))
-                  .getTypeName();
-        return JS_NewStringUTF16(ctx, reinterpret_cast<std::uint16_t const*>(name.getStr()),
-                                 name.getLength());
-    });
+    return callFromJs(
+        ctx,
+        [ctx, this_val]
+        {
+            auto const name
+                = css::uno::Type(static_cast<typelib_TypeDescriptionReference*>(
+                                     JS_GetOpaque(this_val, getRuntimeData(ctx)->typeClassId)))
+                      .getTypeName();
+            return JS_NewStringUTF16(ctx, reinterpret_cast<std::uint16_t const*>(name.getStr()),
+                                     name.getLength());
+        });
 }
 
 void setTypeProperty(JSContext* ctx, JSValueConst obj, char const* prop, css::uno::Type const& type)
@@ -687,192 +707,207 @@ void setTypeProperty(JSContext* ctx, JSValueConst obj, char const* prop, css::un
 
 JSValue unoTypeSequence(JSContext* ctx, JSValueConst, int argc, JSValueConst* argv)
 {
-    return callFromJs(ctx, [ctx, argc, argv] {
-        if (argc < 1)
-            return JS_ThrowPlainError(ctx, "missing argument to uno.type.sequence");
-        if (JS_GetClassID(argv[0]) != getRuntimeData(ctx)->typeClassId)
+    return callFromJs(
+        ctx,
+        [ctx, argc, argv]
         {
-            JS_ThrowTypeError(ctx, "TODO: BAD UNO TYPE VALUE");
-            throw JsException();
-        }
-        css::uno::Type const type(
-            css::uno::TypeClass_SEQUENCE,
-            "[]"
-                + css::uno::Type(static_cast<typelib_TypeDescriptionReference*>(
-                                     JS_GetOpaque(argv[0], getRuntimeData(ctx)->typeClassId)))
-                      .getTypeName());
-        ValueRef val(ctx, JS_NewObjectClass(ctx, getRuntimeData(ctx)->typeClassId));
-        [[maybe_unused]] auto const e = JS_SetOpaque(val, typeAcquire(type));
-        assert(e == 0); //TODO
+            if (argc < 1)
+                return JS_ThrowPlainError(ctx, "missing argument to uno.type.sequence");
+            if (JS_GetClassID(argv[0]) != getRuntimeData(ctx)->typeClassId)
+            {
+                JS_ThrowTypeError(ctx, "TODO: BAD UNO TYPE VALUE");
+                throw JsException();
+            }
+            css::uno::Type const type(
+                css::uno::TypeClass_SEQUENCE,
+                "[]"
+                    + css::uno::Type(static_cast<typelib_TypeDescriptionReference*>(
+                                         JS_GetOpaque(argv[0], getRuntimeData(ctx)->typeClassId)))
+                          .getTypeName());
+            ValueRef val(ctx, JS_NewObjectClass(ctx, getRuntimeData(ctx)->typeClassId));
+            [[maybe_unused]] auto const e = JS_SetOpaque(val, typeAcquire(type));
+            assert(e == 0); //TODO
 #if defined DBG_UTIL
-        getRuntimeData(ctx)->toFinalize.inc();
+            getRuntimeData(ctx)->toFinalize.inc();
 #endif
-        return val.release();
-    });
+            return val.release();
+        });
 }
 
 JSValue unoTypeEnum(JSContext* ctx, JSValueConst, int argc, JSValueConst* argv)
 {
-    return callFromJs(ctx, [ctx, argc, argv] {
-        if (argc < 1)
-            return JS_ThrowPlainError(ctx, "missing argument to uno.type.enum");
-        if (JS_GetClassID(argv[0]) != getRuntimeData(ctx)->enumClassId)
-        {
-            JS_ThrowTypeError(ctx, "TODO: BAD UNO TYPE VALUE");
-            throw JsException();
-        }
-        css::uno::Type const type(static_cast<typelib_TypeDescriptionReference*>(
-            JS_GetOpaque(argv[0], getRuntimeData(ctx)->enumClassId)));
-        ValueRef val(ctx, JS_NewObjectClass(ctx, getRuntimeData(ctx)->typeClassId));
-        [[maybe_unused]] auto const e = JS_SetOpaque(val, typeAcquire(type));
-        assert(e == 0); //TODO
+    return callFromJs(ctx,
+                      [ctx, argc, argv]
+                      {
+                          if (argc < 1)
+                              return JS_ThrowPlainError(ctx, "missing argument to uno.type.enum");
+                          if (JS_GetClassID(argv[0]) != getRuntimeData(ctx)->enumClassId)
+                          {
+                              JS_ThrowTypeError(ctx, "TODO: BAD UNO TYPE VALUE");
+                              throw JsException();
+                          }
+                          css::uno::Type const type(static_cast<typelib_TypeDescriptionReference*>(
+                              JS_GetOpaque(argv[0], getRuntimeData(ctx)->enumClassId)));
+                          ValueRef val(ctx,
+                                       JS_NewObjectClass(ctx, getRuntimeData(ctx)->typeClassId));
+                          [[maybe_unused]] auto const e = JS_SetOpaque(val, typeAcquire(type));
+                          assert(e == 0); //TODO
 #if defined DBG_UTIL
-        getRuntimeData(ctx)->toFinalize.inc();
+                          getRuntimeData(ctx)->toFinalize.inc();
 #endif
-        return val.release();
-    });
+                          return val.release();
+                      });
 }
 
 JSValue unoTypeStruct(JSContext* ctx, JSValueConst, int argc, JSValueConst* argv)
 {
-    return callFromJs(ctx, [ctx, argc, argv] {
-        if (argc < 1)
-            return JS_ThrowPlainError(ctx, "missing argument to uno.type.struct");
-        ValueRef data(ctx, JS_GetPropertyStr(ctx, argv[0], "'data"));
-        if (JS_IsException(data))
+    return callFromJs(
+        ctx,
+        [ctx, argc, argv]
         {
-            throw JsException();
-        }
-        if (JS_GetClassID(data) != getRuntimeData(ctx)->structClassId)
-        {
-            JS_ThrowTypeError(ctx, "TODO: BAD UNO TYPE VALUE");
-            throw JsException();
-        }
-        css::uno::Reference td(static_cast<css::reflection::XStructTypeDescription*>(
-            JS_GetOpaque(data, getRuntimeData(ctx)->structClassId)));
-        OUStringBuffer buf(td->getName());
-        auto const params = td->getTypeParameters();
-        if (params.hasElements())
-        {
-            if (argc < 2)
-            {
-                JS_ThrowSyntaxError(ctx, "TODO: MISSING TYPE ARGUMENTS");
-                throw JsException();
-            }
-            if (!JS_IsArray(argv[1]))
-            {
-                JS_ThrowTypeError(ctx, "TODO: BAD TYPE ARGUMENTS");
-                throw JsException();
-            }
-            ValueRef len1(ctx, JS_GetPropertyStr(ctx, argv[1], "length"));
-            if (JS_IsException(len1))
+            if (argc < 1)
+                return JS_ThrowPlainError(ctx, "missing argument to uno.type.struct");
+            ValueRef data(ctx, JS_GetPropertyStr(ctx, argv[0], "'data"));
+            if (JS_IsException(data))
             {
                 throw JsException();
             }
-            std::int64_t len2;
-            auto const e = JS_ToInt64(ctx, &len2, len1);
-            if (e != 0)
+            if (JS_GetClassID(data) != getRuntimeData(ctx)->structClassId)
             {
+                JS_ThrowTypeError(ctx, "TODO: BAD UNO TYPE VALUE");
                 throw JsException();
             }
-            if (len2 != params.getLength())
+            css::uno::Reference td(static_cast<css::reflection::XStructTypeDescription*>(
+                JS_GetOpaque(data, getRuntimeData(ctx)->structClassId)));
+            OUStringBuffer buf(td->getName());
+            auto const params = td->getTypeParameters();
+            if (params.hasElements())
             {
-                JS_ThrowTypeError(ctx, "TODO: BAD TYPE ARGUMENTS");
-                throw JsException();
-            }
-            buf.append('<');
-            for (sal_Int32 i = 0; i != params.getLength(); ++i)
-            {
-                if (i != 0)
+                if (argc < 2)
                 {
-                    buf.append(',');
+                    JS_ThrowSyntaxError(ctx, "TODO: MISSING TYPE ARGUMENTS");
+                    throw JsException();
                 }
-                ValueRef arg(ctx, JS_GetPropertyInt64(ctx, argv[1], i));
-                if (JS_IsException(arg))
+                if (!JS_IsArray(argv[1]))
+                {
+                    JS_ThrowTypeError(ctx, "TODO: BAD TYPE ARGUMENTS");
+                    throw JsException();
+                }
+                ValueRef len1(ctx, JS_GetPropertyStr(ctx, argv[1], "length"));
+                if (JS_IsException(len1))
                 {
                     throw JsException();
                 }
-                if (JS_GetClassID(arg) != getRuntimeData(ctx)->typeClassId)
+                std::int64_t len2;
+                auto const e = JS_ToInt64(ctx, &len2, len1);
+                if (e != 0)
                 {
-                    JS_ThrowTypeError(ctx, "TODO: BAD TYPE ARGUMENT");
                     throw JsException();
                 }
-                css::uno::Type argType(static_cast<typelib_TypeDescriptionReference*>(
-                    JS_GetOpaque(arg, getRuntimeData(ctx)->typeClassId)));
-                switch (argType.getTypeClass())
+                if (len2 != params.getLength())
                 {
-                    case css::uno::TypeClass_VOID:
-                    case css::uno::TypeClass_UNSIGNED_SHORT:
-                    case css::uno::TypeClass_UNSIGNED_LONG:
-                    case css::uno::TypeClass_UNSIGNED_HYPER:
-                    case css::uno::TypeClass_EXCEPTION:
+                    JS_ThrowTypeError(ctx, "TODO: BAD TYPE ARGUMENTS");
+                    throw JsException();
+                }
+                buf.append('<');
+                for (sal_Int32 i = 0; i != params.getLength(); ++i)
+                {
+                    if (i != 0)
+                    {
+                        buf.append(',');
+                    }
+                    ValueRef arg(ctx, JS_GetPropertyInt64(ctx, argv[1], i));
+                    if (JS_IsException(arg))
+                    {
+                        throw JsException();
+                    }
+                    if (JS_GetClassID(arg) != getRuntimeData(ctx)->typeClassId)
+                    {
                         JS_ThrowTypeError(ctx, "TODO: BAD TYPE ARGUMENT");
                         throw JsException();
-                    default:
-                        break;
+                    }
+                    css::uno::Type argType(static_cast<typelib_TypeDescriptionReference*>(
+                        JS_GetOpaque(arg, getRuntimeData(ctx)->typeClassId)));
+                    switch (argType.getTypeClass())
+                    {
+                        case css::uno::TypeClass_VOID:
+                        case css::uno::TypeClass_UNSIGNED_SHORT:
+                        case css::uno::TypeClass_UNSIGNED_LONG:
+                        case css::uno::TypeClass_UNSIGNED_HYPER:
+                        case css::uno::TypeClass_EXCEPTION:
+                            JS_ThrowTypeError(ctx, "TODO: BAD TYPE ARGUMENT");
+                            throw JsException();
+                        default:
+                            break;
+                    }
+                    buf.append(argType.getTypeName());
                 }
-                buf.append(argType.getTypeName());
+                buf.append('>');
             }
-            buf.append('>');
-        }
-        css::uno::Type const type(td->getTypeClass(), buf.makeStringAndClear());
-        ValueRef val(ctx, JS_NewObjectClass(ctx, getRuntimeData(ctx)->typeClassId));
-        [[maybe_unused]] auto const e = JS_SetOpaque(val, typeAcquire(type));
-        assert(e == 0); //TODO
+            css::uno::Type const type(td->getTypeClass(), buf.makeStringAndClear());
+            ValueRef val(ctx, JS_NewObjectClass(ctx, getRuntimeData(ctx)->typeClassId));
+            [[maybe_unused]] auto const e = JS_SetOpaque(val, typeAcquire(type));
+            assert(e == 0); //TODO
 #if defined DBG_UTIL
-        getRuntimeData(ctx)->toFinalize.inc();
+            getRuntimeData(ctx)->toFinalize.inc();
 #endif
-        return val.release();
-    });
+            return val.release();
+        });
 }
 
 JSValue unoTypeException(JSContext* ctx, JSValueConst, int argc, JSValueConst* argv)
 {
-    return callFromJs(ctx, [ctx, argc, argv] {
-        if (argc < 1)
-            return JS_ThrowPlainError(ctx, "missing argument to uno.type.exception");
-        ValueRef data(ctx, JS_GetPropertyStr(ctx, argv[0], "'data"));
-        if (JS_IsException(data))
+    return callFromJs(
+        ctx,
+        [ctx, argc, argv]
         {
-            throw JsException();
-        }
-        if (JS_GetClassID(data) != getRuntimeData(ctx)->exceptionClassId)
-        {
-            JS_ThrowTypeError(ctx, "TODO: BAD UNO TYPE VALUE");
-            throw JsException();
-        }
-        css::uno::Type const type(static_cast<typelib_TypeDescriptionReference*>(
-            JS_GetOpaque(data, getRuntimeData(ctx)->exceptionClassId)));
-        ValueRef val(ctx, JS_NewObjectClass(ctx, getRuntimeData(ctx)->typeClassId));
-        [[maybe_unused]] auto const e = JS_SetOpaque(val, typeAcquire(type));
-        assert(e == 0); //TODO
+            if (argc < 1)
+                return JS_ThrowPlainError(ctx, "missing argument to uno.type.exception");
+            ValueRef data(ctx, JS_GetPropertyStr(ctx, argv[0], "'data"));
+            if (JS_IsException(data))
+            {
+                throw JsException();
+            }
+            if (JS_GetClassID(data) != getRuntimeData(ctx)->exceptionClassId)
+            {
+                JS_ThrowTypeError(ctx, "TODO: BAD UNO TYPE VALUE");
+                throw JsException();
+            }
+            css::uno::Type const type(static_cast<typelib_TypeDescriptionReference*>(
+                JS_GetOpaque(data, getRuntimeData(ctx)->exceptionClassId)));
+            ValueRef val(ctx, JS_NewObjectClass(ctx, getRuntimeData(ctx)->typeClassId));
+            [[maybe_unused]] auto const e = JS_SetOpaque(val, typeAcquire(type));
+            assert(e == 0); //TODO
 #if defined DBG_UTIL
-        getRuntimeData(ctx)->toFinalize.inc();
+            getRuntimeData(ctx)->toFinalize.inc();
 #endif
-        return val.release();
-    });
+            return val.release();
+        });
 }
 
 JSValue unoTypeInterface(JSContext* ctx, JSValueConst, int argc, JSValueConst* argv)
 {
-    return callFromJs(ctx, [ctx, argc, argv] {
-        if (argc < 1)
-            return JS_ThrowPlainError(ctx, "missing argument to uno.type.interface");
-        if (JS_GetClassID(argv[0]) != getRuntimeData(ctx)->interfaceClassId)
+    return callFromJs(
+        ctx,
+        [ctx, argc, argv]
         {
-            JS_ThrowTypeError(ctx, "TODO: BAD UNO TYPE VALUE");
-            throw JsException();
-        }
-        css::uno::Type const type(static_cast<typelib_TypeDescriptionReference*>(
-            JS_GetOpaque(argv[0], getRuntimeData(ctx)->interfaceClassId)));
-        ValueRef val(ctx, JS_NewObjectClass(ctx, getRuntimeData(ctx)->typeClassId));
-        [[maybe_unused]] auto const e = JS_SetOpaque(val, typeAcquire(type));
-        assert(e == 0); //TODO
+            if (argc < 1)
+                return JS_ThrowPlainError(ctx, "missing argument to uno.type.interface");
+            if (JS_GetClassID(argv[0]) != getRuntimeData(ctx)->interfaceClassId)
+            {
+                JS_ThrowTypeError(ctx, "TODO: BAD UNO TYPE VALUE");
+                throw JsException();
+            }
+            css::uno::Type const type(static_cast<typelib_TypeDescriptionReference*>(
+                JS_GetOpaque(argv[0], getRuntimeData(ctx)->interfaceClassId)));
+            ValueRef val(ctx, JS_NewObjectClass(ctx, getRuntimeData(ctx)->typeClassId));
+            [[maybe_unused]] auto const e = JS_SetOpaque(val, typeAcquire(type));
+            assert(e == 0); //TODO
 #if defined DBG_UTIL
-        getRuntimeData(ctx)->toFinalize.inc();
+            getRuntimeData(ctx)->toFinalize.inc();
 #endif
-        return val.release();
-    });
+            return val.release();
+        });
 }
 
 JSValue enumGetImportClassName(JSContext* ctx, JSValueConst this_val, int, JSValueConst*)
@@ -906,164 +941,168 @@ void structFinalizer(JSRuntime* rt, JSValueConst val)
 
 JSValue structCtor(JSContext* ctx, JSValueConst new_target, int argc, JSValueConst* argv)
 {
-    return callFromJs(ctx, [ctx, new_target, argc, argv] {
-        ValueRef data(ctx, JS_GetPropertyStr(ctx, new_target, "'data"));
-        if (JS_IsException(data))
+    return callFromJs(
+        ctx,
+        [ctx, new_target, argc, argv]
         {
-            throw JsException();
-        }
-        css::uno::Reference td(static_cast<css::reflection::XStructTypeDescription*>(
-            JS_GetOpaque(data, getRuntimeData(ctx)->structClassId)));
-        int argIdx = 0;
-        auto const params = td->getTypeParameters();
-        std::vector<css::uno::Type> typeArgs;
-        OUStringBuffer buf(td->getName());
-        if (params.hasElements())
-        {
-            assert(!td->getBaseType());
-            if (argc < 1)
-            {
-                JS_ThrowSyntaxError(ctx, "TODO: MISSING TYPE ARGUMENTS");
-                throw JsException();
-            }
-            if (!JS_IsArray(argv[0]))
-            {
-                JS_ThrowTypeError(ctx, "TODO: BAD TYPE ARGUMENTS");
-                throw JsException();
-            }
-            ValueRef len1(ctx, JS_GetPropertyStr(ctx, argv[0], "length"));
-            if (JS_IsException(len1))
+            ValueRef data(ctx, JS_GetPropertyStr(ctx, new_target, "'data"));
+            if (JS_IsException(data))
             {
                 throw JsException();
             }
-            std::int64_t len2;
-            auto const e = JS_ToInt64(ctx, &len2, len1);
-            if (e != 0)
+            css::uno::Reference td(static_cast<css::reflection::XStructTypeDescription*>(
+                JS_GetOpaque(data, getRuntimeData(ctx)->structClassId)));
+            int argIdx = 0;
+            auto const params = td->getTypeParameters();
+            std::vector<css::uno::Type> typeArgs;
+            OUStringBuffer buf(td->getName());
+            if (params.hasElements())
             {
-                throw JsException();
-            }
-            if (len2 != params.getLength())
-            {
-                JS_ThrowTypeError(ctx, "TODO: BAD TYPE ARGUMENTS");
-                throw JsException();
-            }
-            buf.append('<');
-            for (std::int64_t i = 0; i != len2; ++i)
-            {
-                if (i != 0)
+                assert(!td->getBaseType());
+                if (argc < 1)
                 {
-                    buf.append(',');
+                    JS_ThrowSyntaxError(ctx, "TODO: MISSING TYPE ARGUMENTS");
+                    throw JsException();
                 }
-                ValueRef arg(ctx, JS_GetPropertyInt64(ctx, argv[0], i));
-                if (JS_IsException(arg))
+                if (!JS_IsArray(argv[0]))
+                {
+                    JS_ThrowTypeError(ctx, "TODO: BAD TYPE ARGUMENTS");
+                    throw JsException();
+                }
+                ValueRef len1(ctx, JS_GetPropertyStr(ctx, argv[0], "length"));
+                if (JS_IsException(len1))
                 {
                     throw JsException();
                 }
-                if (JS_GetClassID(arg) != getRuntimeData(ctx)->typeClassId)
+                std::int64_t len2;
+                auto const e = JS_ToInt64(ctx, &len2, len1);
+                if (e != 0)
                 {
-                    JS_ThrowTypeError(ctx, "TODO: BAD TYPE ARGUMENT");
                     throw JsException();
                 }
-                css::uno::Type argType(static_cast<typelib_TypeDescriptionReference*>(
-                    JS_GetOpaque(arg, getRuntimeData(ctx)->typeClassId)));
-                switch (argType.getTypeClass())
+                if (len2 != params.getLength())
                 {
-                    case css::uno::TypeClass_VOID:
-                    case css::uno::TypeClass_UNSIGNED_SHORT:
-                    case css::uno::TypeClass_UNSIGNED_LONG:
-                    case css::uno::TypeClass_UNSIGNED_HYPER:
-                    case css::uno::TypeClass_EXCEPTION:
-                        JS_ThrowTypeError(ctx, "TODO: BAD TYPE ARGUMENT");
-                        throw JsException();
-                    default:
-                        break;
+                    JS_ThrowTypeError(ctx, "TODO: BAD TYPE ARGUMENTS");
+                    throw JsException();
                 }
-                typeArgs.push_back(argType);
-                buf.append(argType.getTypeName());
-            }
-            buf.append('>');
-            ++argIdx;
-        }
-        css::uno::Type type(css::uno::TypeClass_STRUCT, buf.makeStringAndClear());
-        ValueRef proto(ctx, JS_GetPropertyStr(ctx, new_target, "prototype"));
-        if (JS_IsException(proto))
-        {
-            throw JsException();
-        }
-        ValueRef obj(ctx, JS_NewObjectProtoClass(ctx, proto, getRuntimeData(ctx)->compoundClassId));
-        if (JS_IsException(obj))
-        {
-            throw JsException();
-        }
-        JS_SetOpaque(obj, typeAcquire(type));
-#if defined DBG_UTIL
-        getRuntimeData(ctx)->toFinalize.inc();
-#endif
-        for (css::uno::Reference<css::reflection::XCompoundTypeDescription> ctd(
-                 td, css::uno::UNO_QUERY_THROW);
-             ;)
-        {
-            auto const memberNames = ctd->getMemberNames();
-            auto const memberTypes = ctd->getMemberTypes();
-            assert(memberNames.getLength() == memberTypes.getLength());
-            for (sal_Int32 i = 0; i != memberNames.getLength(); ++i)
-            {
-                auto const name = memberNames[i].toUtf8();
-                AtomRef const a(ctx, JS_NewAtomLen(ctx, name.getStr(), name.getLength()));
-                assert(a != JS_ATOM_NULL); //TODO
-                ValueRef val(ctx);
-                int has = 0;
-                if (argc > argIdx)
+                buf.append('<');
+                for (std::int64_t i = 0; i != len2; ++i)
                 {
-                    has = JS_HasProperty(ctx, argv[argIdx], a);
-                    if (has == -1)
+                    if (i != 0)
+                    {
+                        buf.append(',');
+                    }
+                    ValueRef arg(ctx, JS_GetPropertyInt64(ctx, argv[0], i));
+                    if (JS_IsException(arg))
                     {
                         throw JsException();
                     }
-                    if (has == 1)
+                    if (JS_GetClassID(arg) != getRuntimeData(ctx)->typeClassId)
                     {
-                        val = JS_GetProperty(ctx, argv[argIdx], a);
-                        if (JS_IsException(val))
+                        JS_ThrowTypeError(ctx, "TODO: BAD TYPE ARGUMENT");
+                        throw JsException();
+                    }
+                    css::uno::Type argType(static_cast<typelib_TypeDescriptionReference*>(
+                        JS_GetOpaque(arg, getRuntimeData(ctx)->typeClassId)));
+                    switch (argType.getTypeClass())
+                    {
+                        case css::uno::TypeClass_VOID:
+                        case css::uno::TypeClass_UNSIGNED_SHORT:
+                        case css::uno::TypeClass_UNSIGNED_LONG:
+                        case css::uno::TypeClass_UNSIGNED_HYPER:
+                        case css::uno::TypeClass_EXCEPTION:
+                            JS_ThrowTypeError(ctx, "TODO: BAD TYPE ARGUMENT");
+                            throw JsException();
+                        default:
+                            break;
+                    }
+                    typeArgs.push_back(argType);
+                    buf.append(argType.getTypeName());
+                }
+                buf.append('>');
+                ++argIdx;
+            }
+            css::uno::Type type(css::uno::TypeClass_STRUCT, buf.makeStringAndClear());
+            ValueRef proto(ctx, JS_GetPropertyStr(ctx, new_target, "prototype"));
+            if (JS_IsException(proto))
+            {
+                throw JsException();
+            }
+            ValueRef obj(ctx,
+                         JS_NewObjectProtoClass(ctx, proto, getRuntimeData(ctx)->compoundClassId));
+            if (JS_IsException(obj))
+            {
+                throw JsException();
+            }
+            JS_SetOpaque(obj, typeAcquire(type));
+#if defined DBG_UTIL
+            getRuntimeData(ctx)->toFinalize.inc();
+#endif
+            for (css::uno::Reference<css::reflection::XCompoundTypeDescription> ctd(
+                     td, css::uno::UNO_QUERY_THROW);
+                 ;)
+            {
+                auto const memberNames = ctd->getMemberNames();
+                auto const memberTypes = ctd->getMemberTypes();
+                assert(memberNames.getLength() == memberTypes.getLength());
+                for (sal_Int32 i = 0; i != memberNames.getLength(); ++i)
+                {
+                    auto const name = memberNames[i].toUtf8();
+                    AtomRef const a(ctx, JS_NewAtomLen(ctx, name.getStr(), name.getLength()));
+                    assert(a != JS_ATOM_NULL); //TODO
+                    ValueRef val(ctx);
+                    int has = 0;
+                    if (argc > argIdx)
+                    {
+                        has = JS_HasProperty(ctx, argv[argIdx], a);
+                        if (has == -1)
                         {
                             throw JsException();
                         }
-                    }
-                }
-                if (has == 0)
-                {
-                    css::uno::Type memType;
-                    if (memberTypes[i]->getTypeClass() == css::uno::TypeClass_UNKNOWN)
-                    {
-                        sal_Int32 j = 0;
-                        for (auto const& param : params)
+                        if (has == 1)
                         {
-                            if (memberTypes[i]->getName() == param)
+                            val = JS_GetProperty(ctx, argv[argIdx], a);
+                            if (JS_IsException(val))
                             {
-                                break;
+                                throw JsException();
                             }
-                            ++j;
                         }
-                        assert(o3tl::make_unsigned(j) < typeArgs.size());
-                        memType = typeArgs[j];
                     }
-                    else
+                    if (has == 0)
                     {
-                        memType = css::uno::Type(memberTypes[i]->getTypeClass(),
-                                                 memberTypes[i]->getName());
+                        css::uno::Type memType;
+                        if (memberTypes[i]->getTypeClass() == css::uno::TypeClass_UNKNOWN)
+                        {
+                            sal_Int32 j = 0;
+                            for (auto const& param : params)
+                            {
+                                if (memberTypes[i]->getName() == param)
+                                {
+                                    break;
+                                }
+                                ++j;
+                            }
+                            assert(o3tl::make_unsigned(j) < typeArgs.size());
+                            memType = typeArgs[j];
+                        }
+                        else
+                        {
+                            memType = css::uno::Type(memberTypes[i]->getTypeClass(),
+                                                     memberTypes[i]->getName());
+                        }
+                        val = createDefaultValue(ctx, memType);
                     }
-                    val = createDefaultValue(ctx, memType);
+                    JS_SetProperty(ctx, obj, a, val.release());
                 }
-                JS_SetProperty(ctx, obj, a, val.release());
+                auto const base = ctd->getBaseType();
+                if (!base.is())
+                {
+                    break;
+                }
+                ctd.set(base, css::uno::UNO_QUERY_THROW);
             }
-            auto const base = ctd->getBaseType();
-            if (!base.is())
-            {
-                break;
-            }
-            ctd.set(base, css::uno::UNO_QUERY_THROW);
-        }
-        return obj.release();
-    });
+            return obj.release();
+        });
 }
 
 void exceptionFinalizer(JSRuntime* rt, JSValueConst val)
@@ -1077,69 +1116,73 @@ void exceptionFinalizer(JSRuntime* rt, JSValueConst val)
 
 JSValue exceptionCtor(JSContext* ctx, JSValueConst new_target, int argc, JSValueConst* argv)
 {
-    return callFromJs(ctx, [ctx, new_target, argc, argv] {
-        ValueRef data(ctx, JS_GetPropertyStr(ctx, new_target, "'data"));
-        if (JS_IsException(data))
+    return callFromJs(
+        ctx,
+        [ctx, new_target, argc, argv]
         {
-            throw JsException();
-        }
-        css::uno::Type const type(static_cast<typelib_TypeDescriptionReference*>(
-            JS_GetOpaque(data, getRuntimeData(ctx)->exceptionClassId)));
-        css::uno::TypeDescription desc(type);
-        auto compDesc = reinterpret_cast<typelib_CompoundTypeDescription const*>(desc.get());
-        ValueRef proto(ctx, JS_GetPropertyStr(ctx, new_target, "prototype"));
-        if (JS_IsException(proto))
-        {
-            throw JsException();
-        }
-        ValueRef obj(ctx, JS_NewObjectProtoClass(ctx, proto, getRuntimeData(ctx)->compoundClassId));
-        if (JS_IsException(obj))
-        {
-            throw JsException();
-        }
-        JS_SetOpaque(obj, typeAcquire(type));
-#if defined DBG_UTIL
-        getRuntimeData(ctx)->toFinalize.inc();
-#endif
-        for (;;)
-        {
-            for (sal_Int32 i = 0; i != compDesc->nMembers; ++i)
+            ValueRef data(ctx, JS_GetPropertyStr(ctx, new_target, "'data"));
+            if (JS_IsException(data))
             {
-                auto const name = OUString::unacquired(&compDesc->ppMemberNames[i]).toUtf8();
-                AtomRef const a(ctx, JS_NewAtomLen(ctx, name.getStr(), name.getLength()));
-                assert(a != JS_ATOM_NULL); //TODO
-                ValueRef val(ctx);
-                int has = 0;
-                if (argc >= 1)
+                throw JsException();
+            }
+            css::uno::Type const type(static_cast<typelib_TypeDescriptionReference*>(
+                JS_GetOpaque(data, getRuntimeData(ctx)->exceptionClassId)));
+            css::uno::TypeDescription desc(type);
+            auto compDesc = reinterpret_cast<typelib_CompoundTypeDescription const*>(desc.get());
+            ValueRef proto(ctx, JS_GetPropertyStr(ctx, new_target, "prototype"));
+            if (JS_IsException(proto))
+            {
+                throw JsException();
+            }
+            ValueRef obj(ctx,
+                         JS_NewObjectProtoClass(ctx, proto, getRuntimeData(ctx)->compoundClassId));
+            if (JS_IsException(obj))
+            {
+                throw JsException();
+            }
+            JS_SetOpaque(obj, typeAcquire(type));
+#if defined DBG_UTIL
+            getRuntimeData(ctx)->toFinalize.inc();
+#endif
+            for (;;)
+            {
+                for (sal_Int32 i = 0; i != compDesc->nMembers; ++i)
                 {
-                    has = JS_HasProperty(ctx, argv[0], a);
-                    if (has == -1)
+                    auto const name = OUString::unacquired(&compDesc->ppMemberNames[i]).toUtf8();
+                    AtomRef const a(ctx, JS_NewAtomLen(ctx, name.getStr(), name.getLength()));
+                    assert(a != JS_ATOM_NULL); //TODO
+                    ValueRef val(ctx);
+                    int has = 0;
+                    if (argc >= 1)
                     {
-                        throw JsException();
-                    }
-                    if (has == 1)
-                    {
-                        val = JS_GetProperty(ctx, argv[0], a);
-                        if (JS_IsException(val))
+                        has = JS_HasProperty(ctx, argv[0], a);
+                        if (has == -1)
                         {
                             throw JsException();
                         }
+                        if (has == 1)
+                        {
+                            val = JS_GetProperty(ctx, argv[0], a);
+                            if (JS_IsException(val))
+                            {
+                                throw JsException();
+                            }
+                        }
                     }
+                    if (has == 0)
+                    {
+                        val = createDefaultValue(ctx, compDesc->ppTypeRefs[i]);
+                    }
+                    JS_SetProperty(ctx, obj, a, val.release());
                 }
-                if (has == 0)
+                compDesc = compDesc->pBaseTypeDescription;
+                if (compDesc == nullptr)
                 {
-                    val = createDefaultValue(ctx, compDesc->ppTypeRefs[i]);
+                    break;
                 }
-                JS_SetProperty(ctx, obj, a, val.release());
             }
-            compDesc = compDesc->pBaseTypeDescription;
-            if (compDesc == nullptr)
-            {
-                break;
-            }
-        }
-        return obj.release();
-    });
+            return obj.release();
+        });
 }
 
 void interfaceFinalizer(JSRuntime* rt, JSValueConst val)
@@ -1168,52 +1211,57 @@ void ctorFinalizer(JSRuntime* rt, JSValueConst val)
 JSValue createService(JSContext* ctx, JSValueConst, int argc, JSValueConst* argv, int,
                       JSValueConst* func_data)
 {
-    return callFromJs(ctx, [ctx, argc, argv, func_data] {
-        auto const data
-            = static_cast<CtorData*>(JS_GetOpaque(func_data[0], getRuntimeData(ctx)->ctorClassId));
-        auto const params = data->ctor->getParameters();
-        auto const variadic
-            = params.hasElements() && params[params.getLength() - 1]->isRestParameter();
-        if (variadic ? (argc < params.getLength()) : (argc != params.getLength() + 1))
+    return callFromJs(
+        ctx,
+        [ctx, argc, argv, func_data]
         {
-            JS_ThrowSyntaxError(ctx, "TODO: BAD NUMBER OF ARGUMENTS");
-            throw JsException();
-        }
-        css::uno::Reference<css::uno::XComponentContext> context(
-            fromJs(ctx, cppu::UnoType<css::uno::XComponentContext>::get(), argv[0]),
-            css::uno::UNO_QUERY_THROW);
-        css::uno::Sequence<css::uno::Any> args(argc - 1);
-        for (sal_Int32 i = 0; i != params.getLength(); ++i)
-        {
-            assert(params[i]->isIn());
-            assert(!params[i]->isOut());
-            if (params[i]->isRestParameter())
+            auto const data = static_cast<CtorData*>(
+                JS_GetOpaque(func_data[0], getRuntimeData(ctx)->ctorClassId));
+            auto const params = data->ctor->getParameters();
+            auto const variadic
+                = params.hasElements() && params[params.getLength() - 1]->isRestParameter();
+            if (variadic ? (argc < params.getLength()) : (argc != params.getLength() + 1))
             {
-                assert(i == params.getLength() - 1);
-                for (sal_Int32 j = i; j != argc - 1; ++j)
+                JS_ThrowSyntaxError(ctx, "TODO: BAD NUMBER OF ARGUMENTS");
+                throw JsException();
+            }
+            css::uno::Reference<css::uno::XComponentContext> context(
+                fromJs(ctx, cppu::UnoType<css::uno::XComponentContext>::get(), argv[0]),
+                css::uno::UNO_QUERY_THROW);
+            css::uno::Sequence<css::uno::Any> args(argc - 1);
+            for (sal_Int32 i = 0; i != params.getLength(); ++i)
+            {
+                assert(params[i]->isIn());
+                assert(!params[i]->isOut());
+                if (params[i]->isRestParameter())
                 {
-                    args.getArray()[j] = fromJs(ctx,
+                    assert(i == params.getLength() - 1);
+                    for (sal_Int32 j = i; j != argc - 1; ++j)
+                    {
+                        args.getArray()[j]
+                            = fromJs(ctx,
+                                     css::uno::Type(params[i]->getType()->getTypeClass(),
+                                                    params[i]->getType()->getName()),
+                                     argv[j + 1]);
+                    }
+                }
+                else
+                {
+                    args.getArray()[i] = fromJs(ctx,
                                                 css::uno::Type(params[i]->getType()->getTypeClass(),
                                                                params[i]->getType()->getName()),
-                                                argv[j + 1]);
+                                                argv[i + 1]);
                 }
             }
-            else
-            {
-                args.getArray()[i] = fromJs(ctx,
-                                            css::uno::Type(params[i]->getType()->getTypeClass(),
-                                                           params[i]->getType()->getName()),
-                                            argv[i + 1]);
-            }
-        }
-        css::uno::Reference<css::uno::XInterface> ifc(
-            data->ctor->isDefaultConstructor()
-                ? context->getServiceManager()->createInstanceWithContext(data->service, context)
-                : context->getServiceManager()->createInstanceWithArgumentsAndContext(
-                      data->service, args, context),
-            css::uno::UNO_SET_THROW);
-        return toJs(ctx, css::uno::Any(ifc)).release();
-    });
+            css::uno::Reference<css::uno::XInterface> ifc(
+                data->ctor->isDefaultConstructor()
+                    ? context->getServiceManager()->createInstanceWithContext(data->service,
+                                                                              context)
+                    : context->getServiceManager()->createInstanceWithArgumentsAndContext(
+                          data->service, args, context),
+                css::uno::UNO_SET_THROW);
+            return toJs(ctx, css::uno::Any(ifc)).release();
+        });
 }
 
 void singletonFinalizer(JSRuntime* rt, JSValueConst val)
@@ -1228,19 +1276,22 @@ void singletonFinalizer(JSRuntime* rt, JSValueConst val)
 JSValue getSingleton(JSContext* ctx, JSValueConst, int argc, JSValueConst* argv, int,
                      JSValueConst* func_data)
 {
-    return callFromJs(ctx, [ctx, argc, argv, func_data] {
-        if (argc < 1)
-            return JS_ThrowPlainError(ctx, "missing argument to getSingleton");
-        auto const s = static_cast<rtl_uString*>(
-            JS_GetOpaque(func_data[0], getRuntimeData(ctx)->singletonClassId));
-        css::uno::Reference<css::uno::XComponentContext> context(
-            fromJs(ctx, cppu::UnoType<css::uno::XComponentContext>::get(), argv[0]),
-            css::uno::UNO_QUERY_THROW);
-        css::uno::Reference<css::uno::XInterface> ifc(
-            context->getValueByName("/singletons/" + OUString::unacquired(&s)),
-            css::uno::UNO_QUERY_THROW);
-        return toJs(ctx, css::uno::Any(ifc)).release();
-    });
+    return callFromJs(
+        ctx,
+        [ctx, argc, argv, func_data]
+        {
+            if (argc < 1)
+                return JS_ThrowPlainError(ctx, "missing argument to getSingleton");
+            auto const s = static_cast<rtl_uString*>(
+                JS_GetOpaque(func_data[0], getRuntimeData(ctx)->singletonClassId));
+            css::uno::Reference<css::uno::XComponentContext> context(
+                fromJs(ctx, cppu::UnoType<css::uno::XComponentContext>::get(), argv[0]),
+                css::uno::UNO_QUERY_THROW);
+            css::uno::Reference<css::uno::XInterface> ifc(
+                context->getValueByName("/singletons/" + OUString::unacquired(&s)),
+                css::uno::UNO_QUERY_THROW);
+            return toJs(ctx, css::uno::Any(ifc)).release();
+        });
 }
 
 JSValue moduleGetImportClassName(JSContext* ctx, JSValueConst this_val, int, JSValueConst*)
@@ -1651,23 +1702,27 @@ ValueRef createDefaultValue(JSContext* ctx, css::uno::Type const& type)
 
 JSValue unoAny(JSContext* ctx, JSValueConst new_target, int argc, JSValueConst* argv)
 {
-    return callFromJs(ctx, [ctx, new_target, argc, argv] {
-        if (argc < 1)
-            return JS_ThrowPlainError(ctx, "missing argument to uno.Any constructor");
-        ValueRef proto(ctx, JS_GetPropertyStr(ctx, new_target, "prototype"));
-        if (JS_IsException(proto))
-        {
-            throw JsException();
-        }
-        ValueRef obj(ctx, JS_NewObjectProto(ctx, proto));
-        if (JS_IsException(obj))
-        {
-            throw JsException();
-        }
-        JS_SetPropertyStr(ctx, obj, "type", JS_DupValue(ctx, argv[0]));
-        JS_SetPropertyStr(ctx, obj, "val", argc == 1 ? JS_UNDEFINED : JS_DupValue(ctx, argv[1]));
-        return obj.release();
-    });
+    return callFromJs(ctx,
+                      [ctx, new_target, argc, argv]
+                      {
+                          if (argc < 1)
+                              return JS_ThrowPlainError(ctx,
+                                                        "missing argument to uno.Any constructor");
+                          ValueRef proto(ctx, JS_GetPropertyStr(ctx, new_target, "prototype"));
+                          if (JS_IsException(proto))
+                          {
+                              throw JsException();
+                          }
+                          ValueRef obj(ctx, JS_NewObjectProto(ctx, proto));
+                          if (JS_IsException(obj))
+                          {
+                              throw JsException();
+                          }
+                          JS_SetPropertyStr(ctx, obj, "type", JS_DupValue(ctx, argv[0]));
+                          JS_SetPropertyStr(ctx, obj, "val",
+                                            argc == 1 ? JS_UNDEFINED : JS_DupValue(ctx, argv[1]));
+                          return obj.release();
+                      });
 }
 
 css::uno::Any fromJsString(JSContext* ctx, JSValueConst val)
@@ -2488,96 +2543,102 @@ ValueRef toJs(JSContext* ctx, css::uno::Any const& value)
 
 JSValue sameUnoObject(JSContext* ctx, JSValueConst, int argc, JSValueConst* argv)
 {
-    return callFromJs(ctx, [ctx, argc, argv] {
-        if (argc < 2)
-            return JS_ThrowPlainError(ctx, "missing argument to uno.sameUnoObject");
-        return JS_NewBool(
-            ctx,
-            *o3tl::forceAccess<css::uno::Reference<css::uno::XInterface>>(
-                fromJsInterface(ctx, cppu::UnoType<css::uno::XInterface>::get(), argv[0]))
-                == *o3tl::forceAccess<css::uno::Reference<css::uno::XInterface>>(
-                       fromJsInterface(ctx, cppu::UnoType<css::uno::XInterface>::get(), argv[1])));
-    });
+    return callFromJs(
+        ctx,
+        [ctx, argc, argv]
+        {
+            if (argc < 2)
+                return JS_ThrowPlainError(ctx, "missing argument to uno.sameUnoObject");
+            return JS_NewBool(
+                ctx,
+                *o3tl::forceAccess<css::uno::Reference<css::uno::XInterface>>(
+                    fromJsInterface(ctx, cppu::UnoType<css::uno::XInterface>::get(), argv[0]))
+                    == *o3tl::forceAccess<css::uno::Reference<css::uno::XInterface>>(
+                        fromJsInterface(ctx, cppu::UnoType<css::uno::XInterface>::get(), argv[1])));
+        });
 }
 
 JSValue invokeUno(JSContext* ctx, JSValueConst this_val, int argc, JSValueConst* argv, int,
                   JSValueConst* func_data)
 {
-    return callFromJs(ctx, [ctx, this_val, argc, argv, func_data] {
-        auto const info = static_cast<css::script::InvocationInfo const*>(
-            JS_GetOpaque(func_data[0], getRuntimeData(ctx)->pointerClassId));
-        if (argc != info->aParamTypes.getLength())
+    return callFromJs(
+        ctx,
+        [ctx, this_val, argc, argv, func_data]
         {
-            JS_ThrowSyntaxError(ctx, "TODO: BAD NUMBER OF ARGUMENTS");
-            throw JsException();
-        }
-        css::uno::Sequence<css::uno::Any> args(info->aParamTypes.getLength());
-        for (int i = 0; i != argc; ++i)
-        {
-            if (info->aParamModes[i] == css::reflection::ParamMode_OUT)
+            auto const info = static_cast<css::script::InvocationInfo const*>(
+                JS_GetOpaque(func_data[0], getRuntimeData(ctx)->pointerClassId));
+            if (argc != info->aParamTypes.getLength())
             {
-                continue;
-            }
-            ValueRef arg(ctx);
-            if (info->aParamModes[i] == css::reflection::ParamMode_IN)
-            {
-                arg = JS_DupValue(ctx, argv[i]);
-            }
-            else
-            {
-                AtomRef const a(ctx, JS_NewAtom(ctx, "val"));
-                assert(a != JS_ATOM_NULL); //TODO
-                auto const has = JS_HasProperty(ctx, argv[i], a);
-                if (has == -1)
-                {
-                    throw JsException();
-                }
-                if (has == 0)
-                {
-                    JS_ThrowTypeError(ctx, "TODO: BAD INOUT ARG");
-                    throw JsException();
-                }
-                arg = JS_GetProperty(ctx, argv[i], a);
-                if (JS_IsException(arg))
-                {
-                    throw JsException();
-                }
-            }
-            args.getArray()[i] = fromJs(ctx, info->aParamTypes[i], arg);
-        }
-        css::uno::Sequence<sal_Int16> outParamIndex; //TODO
-        css::uno::Sequence<css::uno::Any> outParam;
-        ValueRef ret(ctx);
-        try
-        {
-            WrapperData* wrapperData = static_cast<WrapperData*>(
-                JS_GetOpaque2(ctx, this_val, getRuntimeData(ctx)->wrapperClassId));
-            if (wrapperData == nullptr)
+                JS_ThrowSyntaxError(ctx, "TODO: BAD NUMBER OF ARGUMENTS");
                 throw JsException();
+            }
+            css::uno::Sequence<css::uno::Any> args(info->aParamTypes.getLength());
+            for (int i = 0; i != argc; ++i)
+            {
+                if (info->aParamModes[i] == css::reflection::ParamMode_OUT)
+                {
+                    continue;
+                }
+                ValueRef arg(ctx);
+                if (info->aParamModes[i] == css::reflection::ParamMode_IN)
+                {
+                    arg = JS_DupValue(ctx, argv[i]);
+                }
+                else
+                {
+                    AtomRef const a(ctx, JS_NewAtom(ctx, "val"));
+                    assert(a != JS_ATOM_NULL); //TODO
+                    auto const has = JS_HasProperty(ctx, argv[i], a);
+                    if (has == -1)
+                    {
+                        throw JsException();
+                    }
+                    if (has == 0)
+                    {
+                        JS_ThrowTypeError(ctx, "TODO: BAD INOUT ARG");
+                        throw JsException();
+                    }
+                    arg = JS_GetProperty(ctx, argv[i], a);
+                    if (JS_IsException(arg))
+                    {
+                        throw JsException();
+                    }
+                }
+                args.getArray()[i] = fromJs(ctx, info->aParamTypes[i], arg);
+            }
+            css::uno::Sequence<sal_Int16> outParamIndex; //TODO
+            css::uno::Sequence<css::uno::Any> outParam;
+            ValueRef ret(ctx);
+            try
+            {
+                WrapperData* wrapperData = static_cast<WrapperData*>(
+                    JS_GetOpaque2(ctx, this_val, getRuntimeData(ctx)->wrapperClassId));
+                if (wrapperData == nullptr)
+                    throw JsException();
 
-            ret = toJs(
-                ctx,
-                css::uno::Reference<css::script::XInvocation>(
-                    css::script::Invocation::create(comphelper::getProcessComponentContext())
-                        ->createInstanceWithArguments({ css::uno::Any(wrapperData->interface) }),
-                    css::uno::UNO_QUERY_THROW)
-                    ->invoke(info->aName, args, outParamIndex, outParam));
-        }
-        catch (css::reflection::InvocationTargetException e)
-        {
-            cppu::throwException(e.TargetException);
-        }
-        assert(outParamIndex.getLength() == outParam.getLength());
-        for (sal_Int32 i = 0; i != outParamIndex.getLength(); ++i)
-        {
-            auto out = toJs(ctx, outParam[i]);
-            if (JS_SetPropertyStr(ctx, argv[outParamIndex[i]], "val", out.release()) == -1)
-            {
-                throw JsException();
+                ret = toJs(ctx, css::uno::Reference<css::script::XInvocation>(
+                                    css::script::Invocation::create(
+                                        comphelper::getProcessComponentContext())
+                                        ->createInstanceWithArguments(
+                                            { css::uno::Any(wrapperData->interface) }),
+                                    css::uno::UNO_QUERY_THROW)
+                                    ->invoke(info->aName, args, outParamIndex, outParam));
             }
-        }
-        return ret.release();
-    });
+            catch (css::reflection::InvocationTargetException e)
+            {
+                cppu::throwException(e.TargetException);
+            }
+            assert(outParamIndex.getLength() == outParam.getLength());
+            for (sal_Int32 i = 0; i != outParamIndex.getLength(); ++i)
+            {
+                auto out = toJs(ctx, outParam[i]);
+                if (JS_SetPropertyStr(ctx, argv[outParamIndex[i]], "val", out.release()) == -1)
+                {
+                    throw JsException();
+                }
+            }
+            return ret.release();
+        });
 }
 
 struct ExceptionData

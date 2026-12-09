@@ -267,9 +267,8 @@ Bitmap BlurBitmapWithAlpha(const Bitmap& rBitmap, double fBlurRadius)
     for (float* pChannel : { pRed, pGreen, pBlue, pAlpha })
         aBlur.execute(pChannel);
 
-    auto toByte = [](float fValue) {
-        return static_cast<sal_uInt8>(std::clamp(std::lround(fValue), 0L, 255L));
-    };
+    auto toByte = [](float fValue)
+    { return static_cast<sal_uInt8>(std::clamp(std::lround(fValue), 0L, 255L)); };
 
     {
         BitmapScopedWriteAccess pColorWrite(aColor);

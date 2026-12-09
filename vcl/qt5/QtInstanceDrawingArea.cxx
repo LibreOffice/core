@@ -99,12 +99,14 @@ AbsoluteScreenPixelPoint QtInstanceDrawingArea::get_accessible_location_on_scree
     SolarMutexGuard g;
 
     AbsoluteScreenPixelPoint aLocation;
-    GetQtInstance().RunInMainThread([&] {
-        QPoint aPos = getQWidget()->pos();
-        if (QWidget* pParent = getQWidget()->parentWidget())
-            aPos = pParent->mapToGlobal(aPos);
-        aLocation = AbsoluteScreenPixelPoint(toPoint(aPos));
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QPoint aPos = getQWidget()->pos();
+            if (QWidget* pParent = getQWidget()->parentWidget())
+                aPos = pParent->mapToGlobal(aPos);
+            aLocation = AbsoluteScreenPixelPoint(toPoint(aPos));
+        });
 
     return aLocation;
 }

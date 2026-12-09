@@ -64,7 +64,7 @@ void UndoInsertSheetView::Redo()
     bDrawIsInUndo = true;
 
     ScDocument& rDoc = rDocShell.GetDocument();
-    auto[nNewID, nNewTab] = rDoc.CreateNewSheetView(mnTab);
+    auto [nNewID, nNewTab] = rDoc.CreateNewSheetView(mnTab);
     if (nNewID != InvalidSheetViewID)
     {
         mnSheetViewID = nNewID;

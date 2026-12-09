@@ -399,7 +399,8 @@ void runStackBlur(Bitmap& rBitmap, const sal_Int32 nRadius, const sal_Int32 nCom
 
                 vcl::bitmap::generateStripRanges<nThreadStrip>(
                     nFirstIndex, nLastIndex,
-                    [&](sal_Int32 const nStart, sal_Int32 const nEnd, bool const bLast) {
+                    [&](sal_Int32 const nStart, sal_Int32 const nEnd, bool const bLast)
+                    {
                         if (!bLast)
                         {
                             auto pTask(std::make_unique<BlurTask>(pTag, pBlurHorizontalFn,
@@ -422,7 +423,8 @@ void runStackBlur(Bitmap& rBitmap, const sal_Int32 nRadius, const sal_Int32 nCom
 
                 vcl::bitmap::generateStripRanges<nThreadStrip>(
                     nFirstIndex, nLastIndex,
-                    [&](sal_Int32 const nStart, sal_Int32 const nEnd, bool const bLast) {
+                    [&](sal_Int32 const nStart, sal_Int32 const nEnd, bool const bLast)
+                    {
                         if (!bLast)
                         {
                             auto pTask(std::make_unique<BlurTask>(pTag, pBlurVerticalFn,

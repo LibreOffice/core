@@ -80,7 +80,8 @@ CPPUNIT_TEST_FIXTURE(DynamicArrayTest, testDynamicArrayXlsxRoundTrip)
 {
     createScDoc("functions/dynamic_array/xlsx/DynamicArrayFixture.xlsx");
 
-    auto checkVerdicts = [this]() {
+    auto checkVerdicts = [this]()
+    {
         ScDocument* pDocument = getScDoc();
         // Sheet 1 "CSE Array Spill Cases", master cell A3 = AND(C5:C400).
         assertRowChecks(*pDocument, 0, 399);
@@ -119,7 +120,8 @@ CPPUNIT_TEST_FIXTURE(DynamicArrayTest, testUnionSpillIntersectionOperatorXlsxRou
 {
     createScDoc("functions/dynamic_array/xlsx/UnionSpillIntersectionOperatorTest.xlsx");
 
-    auto checkVerdicts = [this](const char* pStage) {
+    auto checkVerdicts = [this](const char* pStage)
+    {
         ScDocument* pDocument = getScDoc();
         assertRowChecks(*pDocument, 0, 200, pStage);
     };

@@ -65,7 +65,7 @@ SvxRubyItem* SvxRubyItem::Clone(SfxItemPool*) const { return new SvxRubyItem(*th
 bool SvxRubyItem::GetPresentation(SfxItemPresentation /*ePres*/, MapUnit /*eCoreUnit*/,
                                   MapUnit /*ePresUnit*/, OUString& rText,
                                   const IntlWrapper& /*rIntl*/
-                                  ) const
+) const
 {
     rText = m_aText;
     return true;

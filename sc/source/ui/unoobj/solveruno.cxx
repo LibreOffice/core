@@ -859,7 +859,8 @@ void SAL_CALL ScSolverSettings::solve()
     sal_Int32 nVarCount = aVariableCells.getLength();
     uno::Sequence<double> aOldValues(nVarCount);
     std::transform(std::cbegin(aVariableCells), std::cend(aVariableCells), aOldValues.getArray(),
-                   [this](const table::CellAddress& rVariable) -> double {
+                   [this](const table::CellAddress& rVariable) -> double
+                   {
                        ScAddress aCellPos;
                        ScUnoConversion::FillScAddress(aCellPos, rVariable);
                        return m_rDoc.GetValue(aCellPos);

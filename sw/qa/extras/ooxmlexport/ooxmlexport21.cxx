@@ -47,7 +47,8 @@ public:
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf161631)
 {
-    auto verify = [this](bool bIsExport = false) {
+    auto verify = [this](bool bIsExport = false)
+    {
         CPPUNIT_ASSERT_EQUAL(1, getPages());
         CPPUNIT_ASSERT_EQUAL(1, getParagraphs());
 
@@ -386,7 +387,8 @@ DECLARE_OOXMLEXPORT_TEST(testTdf125469_singleSpacing, "tdf125469_singleSpacing.d
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf43767_caseMapNumbering)
 {
-    auto verify = [this](bool bIsExport = false) {
+    auto verify = [this](bool bIsExport = false)
+    {
         // given a document with 2 numbered Lists [each entry restarts numbering for visual comparison]
         xmlDocUniquePtr pDump = parseLayoutDump();
 
@@ -452,7 +454,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf43767_caseMapNumbering)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf156105_percentSuffix)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // given a numbered list with a non-escaping percent symbol in the prefix and suffix
         CPPUNIT_ASSERT_EQUAL(u"(%)[%]"_ustr,
                              getProperty<OUString>(getParagraph(3), u"ListLabelString"_ustr));
@@ -916,7 +919,8 @@ DECLARE_OOXMLEXPORT_TEST(testTdf126533_pageGradient, "fill.docx")
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf126533_pageBitmap)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // given a document with a page background image
         uno::Reference<beans::XPropertySet> xPageStyle(
             getStyles(u"PageStyles"_ustr)->getByName(u"Standard"_ustr), uno::UNO_QUERY);
@@ -1142,7 +1146,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf162370)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf128460)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextFieldsSupplier> xTextFieldsSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XEnumerationAccess> xFieldsAccess(
             xTextFieldsSupplier->getTextFields());

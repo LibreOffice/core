@@ -152,12 +152,12 @@ public:
         SAL_CALL getPropertyValues(const css::uno::Sequence<OUString>& aPropertyNames) override;
     virtual void SAL_CALL addPropertiesChangeListener(
         const css::uno::Sequence<OUString>&,
-        const css::uno::Reference<css::beans::XPropertiesChangeListener>&) override{};
+        const css::uno::Reference<css::beans::XPropertiesChangeListener>&) override {};
     virtual void SAL_CALL removePropertiesChangeListener(
-        const css::uno::Reference<css::beans::XPropertiesChangeListener>&) override{};
+        const css::uno::Reference<css::beans::XPropertiesChangeListener>&) override {};
     virtual void SAL_CALL firePropertiesChangeEvent(
         const css::uno::Sequence<OUString>&,
-        const css::uno::Reference<css::beans::XPropertiesChangeListener>&) override{};
+        const css::uno::Reference<css::beans::XPropertiesChangeListener>&) override {};
 
     //XPropertyState
     virtual css::beans::PropertyState SAL_CALL

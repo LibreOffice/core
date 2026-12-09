@@ -100,7 +100,7 @@ DMLPresetShapeExporter::DMLPresetShapeExporter(DrawingML* pDMLExporter,
 };
 
 // dtor
-DMLPresetShapeExporter::~DMLPresetShapeExporter(){
+DMLPresetShapeExporter::~DMLPresetShapeExporter() {
     // Do nothing
 };
 

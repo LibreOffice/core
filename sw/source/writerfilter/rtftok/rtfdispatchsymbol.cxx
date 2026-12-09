@@ -143,7 +143,8 @@ RTFError RTFDocumentImpl::dispatchSymbol(RTFKeyword nKeyword)
             {
                 auto const isTable{ std::find_if(
                                         pCurrentBuffer->begin(), pCurrentBuffer->end(),
-                                        [](auto const& it) {
+                                        [](auto const& it)
+                                        {
                                             return ::std::get<0>(it) == RTFBufferTypes::PAR
                                                    || ::std::get<0>(it) == RTFBufferTypes::CellEnd
                                                    || (::std::get<0>(it) == RTFBufferTypes::Props
@@ -256,7 +257,9 @@ RTFError RTFDocumentImpl::dispatchSymbol(RTFKeyword nKeyword)
             if (auto const pCurrentBuffer{ m_aStates.top().getCurrentBuffer() })
             {
                 auto const iter{ std::find_if(
-                    pCurrentBuffer->begin(), pCurrentBuffer->end(), [](auto const& it) {
+                    pCurrentBuffer->begin(), pCurrentBuffer->end(),
+                    [](auto const& it)
+                    {
                         return ::std::get<0>(it) == RTFBufferTypes::PAR
                                || (::std::get<0>(it) == RTFBufferTypes::Props
                                    && ::std::get<1>(it)->getSprms().find(NS_ooxml::LN_inTbl)

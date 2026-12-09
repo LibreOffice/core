@@ -112,7 +112,9 @@ uno::Reference<accessibility::XAccessibleContext> AccessibilityTools::getAccessi
     const uno::Reference<accessibility::XAccessibleContext>& xCtx, std::u16string_view sId)
 {
     return getAccessibleObjectForPredicate(
-        xCtx, [&](const uno::Reference<accessibility::XAccessibleContext>& xObjCtx) {
+        xCtx,
+        [&](const uno::Reference<accessibility::XAccessibleContext>& xObjCtx)
+        {
             uno::Reference<accessibility::XAccessibleContext2> xContext2(xObjCtx, uno::UNO_QUERY);
             return (xContext2 && xContext2->getAccessibleId() == sId);
         });
@@ -129,7 +131,9 @@ uno::Reference<accessibility::XAccessibleContext> AccessibilityTools::getAccessi
     const uno::Reference<accessibility::XAccessibleContext>& xCtx, sal_Int16 role)
 {
     return getAccessibleObjectForPredicate(
-        xCtx, [&role](const uno::Reference<accessibility::XAccessibleContext>& xObjCtx) {
+        xCtx,
+        [&role](const uno::Reference<accessibility::XAccessibleContext>& xObjCtx)
+        {
             return (xObjCtx->getAccessibleRole() == role
                     && xObjCtx->getAccessibleStateSet()
                            & accessibility::AccessibleStateType::SHOWING);

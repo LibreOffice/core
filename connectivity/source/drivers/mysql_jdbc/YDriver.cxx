@@ -320,9 +320,8 @@ ODriverDelegator::getDataDefinitionByConnection(const Reference<XConnection>& co
     if (pConnection)
     {
         auto i = std::find_if(m_aConnections.begin(), m_aConnections.end(),
-                              [&pConnection](const TConnectionInfo& rConnection) {
-                                  return rConnection.pMetaConn == pConnection;
-                              });
+                              [&pConnection](const TConnectionInfo& rConnection)
+                              { return rConnection.pMetaConn == pConnection; });
         if (i != m_aConnections.end())
         {
             xTab = i->xCatalog.get();
@@ -336,7 +335,8 @@ ODriverDelegator::getDataDefinitionByConnection(const Reference<XConnection>& co
     if (!xTab.is())
     {
         auto i = std::find_if(m_aConnections.begin(), m_aConnections.end(),
-                              [&connection](const TConnectionInfo& rConnection) {
+                              [&connection](const TConnectionInfo& rConnection)
+                              {
                                   Reference<XConnection> xTemp(rConnection.xConn);
                                   return xTemp == connection;
                               });

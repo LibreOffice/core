@@ -41,7 +41,7 @@ GaussianGridBlur::GaussianGridBlur(tools::Long nWidth, tools::Long nHeight, doub
     : mnWidth(nWidth)
     , mnHeight(nHeight)
     , mnRadius(wholeBoxRadius(fSigma * fSigma / 3.0))
-    , mfTailWeight(float(tailWeight(fSigma* fSigma / 3.0, mnRadius)))
+    , mfTailWeight(float(tailWeight(fSigma * fSigma / 3.0, mnRadius)))
 {
 }
 

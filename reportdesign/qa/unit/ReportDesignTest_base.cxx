@@ -29,7 +29,7 @@ class ReportDesignTestBase : public UnoApiTest
 {
 public:
     ReportDesignTestBase()
-        : UnoApiTest(u"reportdesign/qa/unit/data"_ustr){};
+        : UnoApiTest(u"reportdesign/qa/unit/data"_ustr) {};
 
     void loadURLCopy(std::u16string_view rURL);
     virtual void tearDown() override;

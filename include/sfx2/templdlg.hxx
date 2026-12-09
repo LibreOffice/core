@@ -48,7 +48,7 @@ public:
                                   const SfxPoolItem* pState) override;
 
     virtual void GetControlState(const sal_uInt16 /*nSId*/,
-                                 boost::property_tree::ptree& /*rState*/) override{};
+                                 boost::property_tree::ptree& /*rState*/) override {};
 
 private:
     ::sfx2::sidebar::ControllerItem m_aSpotlightParaStyles;

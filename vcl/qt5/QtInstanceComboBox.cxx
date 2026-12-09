@@ -35,48 +35,54 @@ void QtInstanceComboBox::do_insert(int nPos, const OUString& rStr, const OUStrin
                                    const OUString* pIconName, VirtualDevice* pImageSurface)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([&] {
-        if (nPos == -1)
-            nPos = m_pComboBox->count();
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (nPos == -1)
+                nPos = m_pComboBox->count();
 
-        QVariant aUserData;
-        if (pId)
-            aUserData = QVariant::fromValue(toQString(*pId));
+            QVariant aUserData;
+            if (pId)
+                aUserData = QVariant::fromValue(toQString(*pId));
 
-        m_pComboBox->insertItem(nPos, toQString(rStr), aUserData);
+            m_pComboBox->insertItem(nPos, toQString(rStr), aUserData);
 
-        if (pIconName)
-            m_pComboBox->setItemIcon(nPos, loadQPixmapIcon(*pIconName));
-        else if (pImageSurface)
-            m_pComboBox->setItemIcon(nPos, toQPixmap(*pImageSurface));
-    });
+            if (pIconName)
+                m_pComboBox->setItemIcon(nPos, loadQPixmapIcon(*pIconName));
+            else if (pImageSurface)
+                m_pComboBox->setItemIcon(nPos, toQPixmap(*pImageSurface));
+        });
 }
 
 void QtInstanceComboBox::insert_vector(const std::vector<weld::ComboBoxEntry>& rItems,
                                        bool bKeepExisting)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([&] {
-        if (!bKeepExisting)
-            m_pComboBox->clear();
-
-        for (const weld::ComboBoxEntry& rEntry : rItems)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            const OUString* pId = rEntry.sId.isEmpty() ? nullptr : &rEntry.sId;
-            const OUString* pImage = rEntry.sImage.isEmpty() ? nullptr : &rEntry.sImage;
-            insert(m_pComboBox->count(), rEntry.sString, pId, pImage, nullptr);
-        }
-    });
+            if (!bKeepExisting)
+                m_pComboBox->clear();
+
+            for (const weld::ComboBoxEntry& rEntry : rItems)
+            {
+                const OUString* pId = rEntry.sId.isEmpty() ? nullptr : &rEntry.sId;
+                const OUString* pImage = rEntry.sImage.isEmpty() ? nullptr : &rEntry.sImage;
+                insert(m_pComboBox->count(), rEntry.sString, pId, pImage, nullptr);
+            }
+        });
 }
 
 void QtInstanceComboBox::insert_separator(int nPos, const OUString&)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([&] {
-        if (nPos == -1)
-            nPos = m_pComboBox->count();
-        m_pComboBox->insertSeparator(nPos);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (nPos == -1)
+                nPos = m_pComboBox->count();
+            m_pComboBox->insertSeparator(nPos);
+        });
 }
 
 int QtInstanceComboBox::get_count() const
@@ -90,11 +96,14 @@ int QtInstanceComboBox::get_count() const
 void QtInstanceComboBox::make_sorted()
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([&] {
-        QSortFilterProxyModel* pModel = qobject_cast<QSortFilterProxyModel*>(m_pComboBox->model());
-        assert(pModel && "combobox has a wrong model set (no QSortFilterProxyModel)");
-        pModel->sort(0);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QSortFilterProxyModel* pModel
+                = qobject_cast<QSortFilterProxyModel*>(m_pComboBox->model());
+            assert(pModel && "combobox has a wrong model set (no QSortFilterProxyModel)");
+            pModel->sort(0);
+        });
 }
 
 void QtInstanceComboBox::clear()
@@ -152,11 +161,13 @@ OUString QtInstanceComboBox::get_active_id() const
     SolarMutexGuard g;
 
     OUString sId;
-    GetQtInstance().RunInMainThread([&] {
-        QVariant aUserData = m_pComboBox->currentData();
-        if (aUserData.canConvert<QString>())
-            sId = toOUString(aUserData.toString());
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QVariant aUserData = m_pComboBox->currentData();
+            if (aUserData.canConvert<QString>())
+                sId = toOUString(aUserData.toString());
+        });
 
     return sId;
 }
@@ -165,10 +176,12 @@ void QtInstanceComboBox::do_set_active_id(const OUString& rId)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        int nIndex = find_id(rId);
-        set_active(nIndex);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            int nIndex = find_id(rId);
+            set_active(nIndex);
+        });
 }
 
 OUString QtInstanceComboBox::get_id(int nPos) const
@@ -176,11 +189,13 @@ OUString QtInstanceComboBox::get_id(int nPos) const
     SolarMutexGuard g;
 
     OUString sId;
-    GetQtInstance().RunInMainThread([&] {
-        QVariant aUserData = m_pComboBox->itemData(nPos);
-        if (aUserData.canConvert<QString>())
-            sId = toOUString(aUserData.toString());
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QVariant aUserData = m_pComboBox->itemData(nPos);
+            if (aUserData.canConvert<QString>())
+                sId = toOUString(aUserData.toString());
+        });
 
     return sId;
 }
@@ -189,10 +204,12 @@ void QtInstanceComboBox::set_id(int nRow, const OUString& rId)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QVariant aUserData = QVariant::fromValue(toQString(rId));
-        m_pComboBox->setItemData(nRow, aUserData);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QVariant aUserData = QVariant::fromValue(toQString(rId));
+            m_pComboBox->setItemData(nRow, aUserData);
+        });
 }
 
 int QtInstanceComboBox::find_id(const OUString& rId) const
@@ -200,10 +217,12 @@ int QtInstanceComboBox::find_id(const OUString& rId) const
     SolarMutexGuard g;
 
     int nIndex = 0;
-    GetQtInstance().RunInMainThread([&] {
-        QVariant aUserData = toQString(rId);
-        nIndex = m_pComboBox->findData(aUserData);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QVariant aUserData = toQString(rId);
+            nIndex = m_pComboBox->findData(aUserData);
+        });
 
     return nIndex;
 }
@@ -244,27 +263,31 @@ void QtInstanceComboBox::set_entry_max_length(int nChars)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (QLineEdit* pEdit = m_pComboBox->lineEdit())
-            pEdit->setMaxLength(nChars);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QLineEdit* pEdit = m_pComboBox->lineEdit())
+                pEdit->setMaxLength(nChars);
+        });
 }
 
 void QtInstanceComboBox::select_entry_region(int nStartPos, int nEndPos)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QLineEdit* pEdit = m_pComboBox->lineEdit();
-        if (pEdit)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            if (nEndPos == -1)
-                nEndPos = pEdit->text().length();
+            QLineEdit* pEdit = m_pComboBox->lineEdit();
+            if (pEdit)
+            {
+                if (nEndPos == -1)
+                    nEndPos = pEdit->text().length();
 
-            const int nLength = nEndPos - nStartPos;
-            pEdit->setSelection(nStartPos, nLength);
-        }
-    });
+                const int nLength = nEndPos - nStartPos;
+                pEdit->setSelection(nStartPos, nLength);
+            }
+        });
 }
 
 bool QtInstanceComboBox::get_entry_selection_bounds(int& rStartPos, int& rEndPos)
@@ -272,15 +295,17 @@ bool QtInstanceComboBox::get_entry_selection_bounds(int& rStartPos, int& rEndPos
     SolarMutexGuard g;
 
     bool bHasSelection = false;
-    GetQtInstance().RunInMainThread([&] {
-        QLineEdit* pEdit = m_pComboBox->lineEdit();
-        if (pEdit)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            bHasSelection = pEdit->hasSelectedText();
-            rStartPos = pEdit->selectionStart();
-            rEndPos = pEdit->selectionEnd();
-        }
-    });
+            QLineEdit* pEdit = m_pComboBox->lineEdit();
+            if (pEdit)
+            {
+                bHasSelection = pEdit->hasSelectedText();
+                rStartPos = pEdit->selectionStart();
+                rEndPos = pEdit->selectionEnd();
+            }
+        });
 
     return bHasSelection;
 }
@@ -288,19 +313,21 @@ bool QtInstanceComboBox::get_entry_selection_bounds(int& rStartPos, int& rEndPos
 void QtInstanceComboBox::set_entry_completion(bool bEnable, bool bCaseSensitive)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([&] {
-        QCompleter* pCompleter = nullptr;
-        if (bEnable)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            pCompleter = new QCompleter(m_pComboBox->model(), m_pComboBox);
-            pCompleter->setCompletionMode(QCompleter::InlineCompletion);
-            Qt::CaseSensitivity eCaseSensitivity
-                = bCaseSensitive ? Qt::CaseSensitive : Qt::CaseInsensitive;
-            pCompleter->setCaseSensitivity(eCaseSensitivity);
-        }
+            QCompleter* pCompleter = nullptr;
+            if (bEnable)
+            {
+                pCompleter = new QCompleter(m_pComboBox->model(), m_pComboBox);
+                pCompleter->setCompletionMode(QCompleter::InlineCompletion);
+                Qt::CaseSensitivity eCaseSensitivity
+                    = bCaseSensitive ? Qt::CaseSensitive : Qt::CaseInsensitive;
+                pCompleter->setCaseSensitivity(eCaseSensitivity);
+            }
 
-        m_pComboBox->setCompleter(pCompleter);
-    });
+            m_pComboBox->setCompleter(pCompleter);
+        });
 }
 
 void QtInstanceComboBox::set_entry_placeholder_text(const OUString& rText)
@@ -319,39 +346,45 @@ void QtInstanceComboBox::cut_entry_clipboard()
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (QLineEdit* pEdit = m_pComboBox->lineEdit())
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            QtInstanceEntry aEntry(pEdit);
-            aEntry.cut_clipboard();
-        }
-    });
+            if (QLineEdit* pEdit = m_pComboBox->lineEdit())
+            {
+                QtInstanceEntry aEntry(pEdit);
+                aEntry.cut_clipboard();
+            }
+        });
 }
 
 void QtInstanceComboBox::copy_entry_clipboard()
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (QLineEdit* pEdit = m_pComboBox->lineEdit())
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            QtInstanceEntry aEntry(pEdit);
-            aEntry.copy_clipboard();
-        }
-    });
+            if (QLineEdit* pEdit = m_pComboBox->lineEdit())
+            {
+                QtInstanceEntry aEntry(pEdit);
+                aEntry.copy_clipboard();
+            }
+        });
 }
 
 void QtInstanceComboBox::paste_entry_clipboard()
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (QLineEdit* pEdit = m_pComboBox->lineEdit())
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            QtInstanceEntry aEntry(pEdit);
-            aEntry.copy_clipboard();
-        }
-    });
+            if (QLineEdit* pEdit = m_pComboBox->lineEdit())
+            {
+                QtInstanceEntry aEntry(pEdit);
+                aEntry.copy_clipboard();
+            }
+        });
 }
 
 void QtInstanceComboBox::set_font(const vcl::Font& rFont) { setFont(rFont); }
@@ -360,13 +393,15 @@ void QtInstanceComboBox::set_entry_font(const vcl::Font& rFont)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (QLineEdit* pEdit = m_pComboBox->lineEdit())
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            QtInstanceEntry aEntry(pEdit);
-            aEntry.set_font(rFont);
-        }
-    });
+            if (QLineEdit* pEdit = m_pComboBox->lineEdit())
+            {
+                QtInstanceEntry aEntry(pEdit);
+                aEntry.set_font(rFont);
+            }
+        });
 }
 
 vcl::Font QtInstanceComboBox::get_entry_font()
@@ -374,13 +409,15 @@ vcl::Font QtInstanceComboBox::get_entry_font()
     SolarMutexGuard g;
 
     vcl::Font aFont;
-    GetQtInstance().RunInMainThread([&] {
-        if (QLineEdit* pEdit = m_pComboBox->lineEdit())
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            QtInstanceEntry aEntry(pEdit);
-            aFont = aEntry.get_font();
-        }
-    });
+            if (QLineEdit* pEdit = m_pComboBox->lineEdit())
+            {
+                QtInstanceEntry aEntry(pEdit);
+                aFont = aEntry.get_font();
+            }
+        });
 
     return aFont;
 }

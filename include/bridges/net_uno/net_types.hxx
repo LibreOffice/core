@@ -16,7 +16,8 @@ namespace net_uno
 using IntPtr = void*;
 using String = const sal_Unicode*;
 
-union Value {
+union Value
+{
     // bool
     sal_Bool boolData;
 

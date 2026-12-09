@@ -37,10 +37,9 @@ CPPUNIT_TEST_FIXTURE(Test, testAirplaneTransitionPreset)
     const sd::TransitionPresetList& rPresets = sd::TransitionPreset::getTransitionPresetList();
 
     // When looking for the airplane transition:
-    auto it = std::find_if(rPresets.begin(), rPresets.end(),
-                           [](const sd::TransitionPresetPtr& pPreset) {
-                               return pPreset->getPresetId() == "wipe-airplane";
-                           });
+    auto it
+        = std::find_if(rPresets.begin(), rPresets.end(), [](const sd::TransitionPresetPtr& pPreset)
+                       { return pPreset->getPresetId() == "wipe-airplane"; });
 
     // Then make sure it's offered as a variant of the Wipe transition:
     // Without the accompanying fix in place, this test would have failed, the airplane transition

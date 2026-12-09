@@ -64,8 +64,7 @@ public:
 
     //trying to use custom color for a scrollbar is generally a bad idea.
     virtual void customize_scrollbars(const Color& rBackgroundColor, const Color& rShadowColor,
-                                      const Color& rFaceColor)
-        = 0;
+                                      const Color& rFaceColor) = 0;
 };
 }
 

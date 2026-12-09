@@ -107,29 +107,32 @@ ConnectToSmtpServer(SwMailMergeConfigItem const& rConfigItem,
     bool bConnectionSucceeded = false;
 
     auto lclDisconnect
-        = [](uno::Reference<mail::XMailService> const& xService, bool bConnectionAttempted) {
-              if (!bConnectionAttempted || !xService.is())
-                  return;
-
-              try
-              {
-                  xService->disconnect();
-              }
-              catch (const uno::Exception&)
-              {
-                  TOOLS_WARN_EXCEPTION("sw", "Disconnect failed");
-              }
-          };
-
-    comphelper::ScopeGuard aCleanup([&]() {
-        if (bConnectionSucceeded)
+        = [](uno::Reference<mail::XMailService> const& xService, bool bConnectionAttempted)
+    {
+        if (!bConnectionAttempted || !xService.is())
             return;
 
-        lclDisconnect(xSmtpServer, bSmtpConnectionAttempted);
-        lclDisconnect(rxInMailService, bInConnectionAttempted);
+        try
+        {
+            xService->disconnect();
+        }
+        catch (const uno::Exception&)
+        {
+            TOOLS_WARN_EXCEPTION("sw", "Disconnect failed");
+        }
+    };
 
-        rxInMailService.clear();
-    });
+    comphelper::ScopeGuard aCleanup(
+        [&]()
+        {
+            if (bConnectionSucceeded)
+                return;
+
+            lclDisconnect(xSmtpServer, bSmtpConnectionAttempted);
+            lclDisconnect(rxInMailService, bInConnectionAttempted);
+
+            rxInMailService.clear();
+        });
 
     try
     {

@@ -425,7 +425,7 @@ const PPDParser* CPDManager::createCPDParser(const OUString& rPrinter)
             rContext.setParser(pNewParser);
             setDefaultPaper(rContext);
 
-            for (const auto & [ rKey, rDefValue ] : aOptionDefaults)
+            for (const auto& [rKey, rDefValue] : aOptionDefaults)
             {
                 const PPDKey* key = pNewParser->getKey(rKey);
                 if (key)

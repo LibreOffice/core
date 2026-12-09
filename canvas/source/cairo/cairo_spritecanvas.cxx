@@ -109,8 +109,8 @@ sal_Bool SAL_CALL SpriteCanvas::updateScreen(sal_Bool bUpdateAll)
     // been updated (caller should try again later)
     return mbIsVisible
            && maCanvasHelper.updateScreen(
-                  ::basegfx::unotools::b2IRectangleFromAwtRectangle(maBounds), bUpdateAll,
-                  mbSurfaceDirty);
+               ::basegfx::unotools::b2IRectangleFromAwtRectangle(maBounds), bUpdateAll,
+               mbSurfaceDirty);
 }
 
 OUString SAL_CALL SpriteCanvas::getServiceName()

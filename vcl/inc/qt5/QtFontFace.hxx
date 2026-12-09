@@ -56,7 +56,11 @@ public:
     hb_blob_t* GetHbTable(hb_tag_t nTag) const override;
 
 private:
-    typedef enum { Font, FontDB } FontIdType;
+    typedef enum
+    {
+        Font,
+        FontDB
+    } FontIdType;
 
     QtFontFace(const QtFontFace&);
     QtFontFace(const FontAttributes&, QString rFontID, const FontIdType);

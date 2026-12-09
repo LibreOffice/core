@@ -36,7 +36,7 @@ namespace WinUserInfo
 class WinUserInfoBe_Impl
 {
 public:
-    virtual ~WinUserInfoBe_Impl(){};
+    virtual ~WinUserInfoBe_Impl() {};
     virtual OUString GetGivenName() = 0;
     virtual OUString GetSn() { return ""; }
     virtual OUString GetFathersname() { return ""; }

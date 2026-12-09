@@ -97,9 +97,11 @@ public:
         if ( // not sure what hasAnyDependentBases() does,
             // but it avoids classes we don't want, e.g. WeakAggComponentImplHelper1
             !decl->hasAnyDependentBases()
-            && !decl->forallBases([this](const CXXRecordDecl* BaseDefinition) {
-                   return BaseCheckNotExceptionSubclass(compiler.getASTContext(), BaseDefinition);
-               }))
+            && !decl->forallBases(
+                [this](const CXXRecordDecl* BaseDefinition)
+                {
+                    return BaseCheckNotExceptionSubclass(compiler.getASTContext(), BaseDefinition);
+                }))
         {
             return true;
         }

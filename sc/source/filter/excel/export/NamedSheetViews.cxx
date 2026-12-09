@@ -215,7 +215,7 @@ void xcl::exp::NamedSheetViews::saveColumnFilters(const sax_fastparser::FSHelper
     if (!bHasFilters)
         return;
 
-    for (const auto & [ nCol, rEntries ] : aColumnEntries)
+    for (const auto& [nCol, rEntries] : aColumnEntries)
     {
         pStream->startElement(XML_columnFilter, XML_colId, OString::number(nCol));
         pStream->startElement(XML_filter, XML_colId, OString::number(nCol));

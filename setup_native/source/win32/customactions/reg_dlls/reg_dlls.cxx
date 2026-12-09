@@ -291,7 +291,8 @@ extern "C" __declspec(dllexport) UINT __stdcall PrepRegUnregDLLs(MSIHANDLE hInst
             sRegStr = L"\"[#spsupp_x86.dll]\"|\"[#spsupp_x64.dll]\"";
         }
 
-        auto SetFormattedPropW = [&](LPCWSTR sProp, const std::wstring& sVal) {
+        auto SetFormattedPropW = [&](LPCWSTR sProp, const std::wstring& sVal)
+        {
             PMSIHANDLE hRec = MsiCreateRecord(0);
             if (!hRec)
                 throw std::exception("MsiCreateRecord failed!");

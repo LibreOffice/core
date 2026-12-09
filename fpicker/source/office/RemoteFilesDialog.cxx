@@ -490,7 +490,7 @@ void RemoteFilesDialog::SavePassword(const OUString& rURL, const OUString& rUser
         if (!bPersistent
             || (m_xMasterPasswd->isPersistentStoringAllowed()
                 && m_xMasterPasswd->authorizateWithMasterPassword(
-                       Reference<XInteractionHandler>())))
+                    Reference<XInteractionHandler>())))
         {
             Reference<XInteractionHandler> xInteractionHandler
                 = InteractionHandler::createWithParent(m_xContext, nullptr);
@@ -1116,17 +1116,19 @@ std::vector<OUString> RemoteFilesDialog::GetPathList() const
 {
     std::vector<OUString> aList;
 
-    m_xFileView->selected_foreach([this, &aList](weld::TreeIter& rCurEntry) {
-        // url must contain user info, because we need this info in recent files entry
-        // (to fill user field in login box by default)
-        INetURLObject aURL(m_xFileView->GetURL(rCurEntry));
-        INetURLObject aCurrentURL(m_sLastServiceUrl);
-        aURL.SetUser(aCurrentURL.GetUser());
+    m_xFileView->selected_foreach(
+        [this, &aList](weld::TreeIter& rCurEntry)
+        {
+            // url must contain user info, because we need this info in recent files entry
+            // (to fill user field in login box by default)
+            INetURLObject aURL(m_xFileView->GetURL(rCurEntry));
+            INetURLObject aCurrentURL(m_sLastServiceUrl);
+            aURL.SetUser(aCurrentURL.GetUser());
 
-        aList.push_back(aURL.GetMainURL(INetURLObject::DecodeMechanism::NONE));
+            aList.push_back(aURL.GetMainURL(INetURLObject::DecodeMechanism::NONE));
 
-        return false;
-    });
+            return false;
+        });
 
     if (aList.empty() && !m_sPath.isEmpty())
         aList.push_back(m_sPath);

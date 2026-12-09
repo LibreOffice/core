@@ -52,7 +52,8 @@ void lcl_AddPropertiesToVector(std::vector<Property>& rOutProperties)
 
 ::cppu::OPropertyArrayHelper& StaticFunnelChartTypeInfoHelper()
 {
-    static ::cppu::OPropertyArrayHelper aPropHelper = []() {
+    static ::cppu::OPropertyArrayHelper aPropHelper = []()
+    {
         std::vector<css::beans::Property> aProperties;
         lcl_AddPropertiesToVector(aProperties);
 
@@ -98,7 +99,8 @@ uno::Sequence<OUString> FunnelChartType::getSupportedPropertyRoles()
 // ____ OPropertySet ____
 void FunnelChartType::GetDefaultValue(sal_Int32 nHandle, uno::Any& rAny) const
 {
-    static const ::chart::tPropertyValueMap aStaticDefaults = []() {
+    static const ::chart::tPropertyValueMap aStaticDefaults = []()
+    {
         ::chart::tPropertyValueMap aTmp;
         Sequence<sal_Int32> aSeq{ 0, 0 };
         ::chart::PropertyHelper::setPropertyValueDefault(

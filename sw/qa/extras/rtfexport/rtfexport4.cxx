@@ -48,7 +48,8 @@ public:
 
 CPPUNIT_TEST_FIXTURE(Test, testCjklist12)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         sal_Int16 numFormat = getNumberingTypeOfParagraph(1);
         CPPUNIT_ASSERT_EQUAL(style::NumberingType::AIU_HALFWIDTH_JA, numFormat);
     };
@@ -60,7 +61,8 @@ CPPUNIT_TEST_FIXTURE(Test, testCjklist12)
 
 CPPUNIT_TEST_FIXTURE(Test, testCjklist13)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         sal_Int16 numFormat = getNumberingTypeOfParagraph(1);
         CPPUNIT_ASSERT_EQUAL(style::NumberingType::IROHA_HALFWIDTH_JA, numFormat);
     };
@@ -72,7 +74,8 @@ CPPUNIT_TEST_FIXTURE(Test, testCjklist13)
 
 CPPUNIT_TEST_FIXTURE(Test, testCjklist16)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         sal_Int16 numFormat = getNumberingTypeOfParagraph(1);
         CPPUNIT_ASSERT_EQUAL(style::NumberingType::NUMBER_TRADITIONAL_JA, numFormat);
     };
@@ -84,7 +87,8 @@ CPPUNIT_TEST_FIXTURE(Test, testCjklist16)
 
 CPPUNIT_TEST_FIXTURE(Test, testCjklist20)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         sal_Int16 numFormat = getNumberingTypeOfParagraph(1);
         CPPUNIT_ASSERT_EQUAL(style::NumberingType::AIU_FULLWIDTH_JA, numFormat);
     };
@@ -96,7 +100,8 @@ CPPUNIT_TEST_FIXTURE(Test, testCjklist20)
 
 CPPUNIT_TEST_FIXTURE(Test, testCjklist21)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         sal_Int16 numFormat = getNumberingTypeOfParagraph(1);
         CPPUNIT_ASSERT_EQUAL(style::NumberingType::IROHA_FULLWIDTH_JA, numFormat);
     };
@@ -108,7 +113,8 @@ CPPUNIT_TEST_FIXTURE(Test, testCjklist21)
 
 CPPUNIT_TEST_FIXTURE(Test, testCjklist24)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         sal_Int16 numFormat = getNumberingTypeOfParagraph(1);
         CPPUNIT_ASSERT_EQUAL(style::NumberingType::HANGUL_SYLLABLE_KO, numFormat);
     };
@@ -120,7 +126,8 @@ CPPUNIT_TEST_FIXTURE(Test, testCjklist24)
 
 CPPUNIT_TEST_FIXTURE(Test, testCjklist25)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         sal_Int16 numFormat = getNumberingTypeOfParagraph(1);
         CPPUNIT_ASSERT_EQUAL(style::NumberingType::HANGUL_JAMO_KO, numFormat);
     };
@@ -132,7 +139,8 @@ CPPUNIT_TEST_FIXTURE(Test, testCjklist25)
 
 CPPUNIT_TEST_FIXTURE(Test, testCjklist30)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         sal_Int16 numFormat = getNumberingTypeOfParagraph(1);
         CPPUNIT_ASSERT_EQUAL(style::NumberingType::TIAN_GAN_ZH, numFormat);
     };
@@ -144,7 +152,8 @@ CPPUNIT_TEST_FIXTURE(Test, testCjklist30)
 
 CPPUNIT_TEST_FIXTURE(Test, testCjklist31)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         sal_Int16 numFormat = getNumberingTypeOfParagraph(1);
         CPPUNIT_ASSERT_EQUAL(style::NumberingType::DI_ZI_ZH, numFormat);
     };
@@ -156,7 +165,8 @@ CPPUNIT_TEST_FIXTURE(Test, testCjklist31)
 
 CPPUNIT_TEST_FIXTURE(Test, test148518)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         SwDoc* const pDoc(getSwDoc());
 
         CPPUNIT_ASSERT(pDoc->getIDocumentMarkAccess()->getFieldmarksBegin()
@@ -178,7 +188,8 @@ CPPUNIT_TEST_FIXTURE(Test, test148518)
 
 CPPUNIT_TEST_FIXTURE(Test, test150269)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextRange> xRun = getRun(getParagraph(1), 1, u"\n\n\n"_ustr);
         CPPUNIT_ASSERT_EQUAL(true, getProperty<bool>(xRun, u"CharHidden"_ustr));
     };
@@ -190,7 +201,8 @@ CPPUNIT_TEST_FIXTURE(Test, test150269)
 
 CPPUNIT_TEST_FIXTURE(Test, test129758)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<container::XNameAccess> xStyles(getStyles(u"ParagraphStyles"_ustr));
         uno::Reference<beans::XPropertySet> xStyle(xStyles->getByName(u"Border"_ustr),
                                                    uno::UNO_QUERY);
@@ -248,7 +260,8 @@ CPPUNIT_TEST_FIXTURE(Test, test129758)
 
 CPPUNIT_TEST_FIXTURE(Test, test150382)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<container::XNameAccess> xStyles(getStyles(u"ParagraphStyles"_ustr));
         uno::Reference<beans::XPropertySet> xStyle(xStyles->getByName(u"Normal,Bordered"_ustr),
                                                    uno::UNO_QUERY);
@@ -316,7 +329,8 @@ CPPUNIT_TEST_FIXTURE(Test, test150382)
 
 CPPUNIT_TEST_FIXTURE(Test, testAnchoredAtSamePosition)
 {
-    auto verify = [this](bool bIsExport = false) {
+    auto verify = [this](bool bIsExport = false)
+    {
         SwDoc* const pDoc = getSwDoc();
 
         CPPUNIT_ASSERT_EQUAL(u"foobar"_ustr, getParagraph(1)->getString());
@@ -347,7 +361,8 @@ CPPUNIT_TEST_FIXTURE(Test, testAnchoredAtSamePosition)
 
 CPPUNIT_TEST_FIXTURE(Test, testRedlineInsdel)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextRange> xParagraph = getParagraph(1);
 
         uno::Reference<text::XTextRange> xRun = getRun(xParagraph, 1);
@@ -386,7 +401,8 @@ CPPUNIT_TEST_FIXTURE(Test, testRedlineInsdel)
 
 CPPUNIT_TEST_FIXTURE(Test, testParaAdjustDistribute)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Without the accompanying fix in place, this test would have failed with
         // 'Expected: 2; Actual  : 0', i.e. the first paragraph's ParaAdjust was
         // left, not block.
@@ -412,7 +428,8 @@ CPPUNIT_TEST_FIXTURE(Test, testParaAdjustDistribute)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf129574)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XDocumentIndexesSupplier> xIndexSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xIndexes(xIndexSupplier->getDocumentIndexes());
         uno::Reference<text::XDocumentIndex> xTOC(xIndexes->getByIndex(0), uno::UNO_QUERY);
@@ -431,7 +448,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf129574)
 
 CPPUNIT_TEST_FIXTURE(Test, testCjklist34)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         sal_Int16 numFormat = getNumberingTypeOfParagraph(1);
         CPPUNIT_ASSERT_EQUAL(style::NumberingType::NUMBER_UPPER_ZH_TW, numFormat);
     };
@@ -468,7 +486,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTabStopFillChars)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf146489)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextRange> xPara = getParagraph(2, u"unnumbered"_ustr);
         CPPUNIT_ASSERT_EQUAL(OUString(), getProperty<OUString>(xPara, u"ListLabelString"_ustr));
     };
@@ -480,7 +499,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf146489)
 
 CPPUNIT_TEST_FIXTURE(Test, testCjklist38)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         sal_Int16 numFormat = getNumberingTypeOfParagraph(1);
         CPPUNIT_ASSERT_EQUAL(style::NumberingType::NUMBER_UPPER_ZH, numFormat);
     };
@@ -492,7 +512,8 @@ CPPUNIT_TEST_FIXTURE(Test, testCjklist38)
 
 CPPUNIT_TEST_FIXTURE(Test, testBtlrCell)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Without the accompanying fix in place, this test would have failed, as
         // the btlr text direction in the A1 cell was lost.
         uno::Reference<text::XTextTablesSupplier> xSupplier(mxComponent, uno::UNO_QUERY);
@@ -519,7 +540,8 @@ CPPUNIT_TEST_FIXTURE(Test, testBtlrCell)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf114303)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         CPPUNIT_ASSERT_EQUAL(text::HoriOrientation::NONE,
                              getProperty<sal_Int16>(getShape(1), u"HoriOrient"_ustr));
 
@@ -537,7 +559,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf114303)
 
 CPPUNIT_TEST_FIXTURE(Test, testTbrlFrame)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         CPPUNIT_ASSERT_EQUAL(1, getShapes());
         CPPUNIT_ASSERT_EQUAL(1, getPages());
         uno::Reference<beans::XPropertySet> xShape(getShape(1), uno::UNO_QUERY);
@@ -556,7 +579,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTbrlFrame)
 
 CPPUNIT_TEST_FIXTURE(Test, testBtlrFrame)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         CPPUNIT_ASSERT_EQUAL(1, getShapes());
         CPPUNIT_ASSERT_EQUAL(1, getPages());
         uno::Reference<beans::XPropertySet> xShape(getShape(1), uno::UNO_QUERY);
@@ -575,7 +599,8 @@ CPPUNIT_TEST_FIXTURE(Test, testBtlrFrame)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf129578_lostBI)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         CPPUNIT_ASSERT_EQUAL(
             150.f, getProperty<float>(getRun(getParagraph(1), 1), u"CharWeightAsian"_ustr));
         CPPUNIT_ASSERT_EQUAL(
@@ -590,7 +615,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf129578_lostBI)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf129631_lostBorders)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<container::XNameAccess> paragraphStyles = getStyles(u"ParagraphStyles"_ustr);
         uno::Reference<beans::XPropertySet> xStyleProps(paragraphStyles->getByName(u"Border"_ustr),
                                                         uno::UNO_QUERY_THROW);
@@ -616,7 +642,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf129631_lostBorders)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf129522_removeShadowStyle)
 {
-    auto verify = [this](bool bIsExport = false) {
+    auto verify = [this](bool bIsExport = false)
+    {
         CPPUNIT_ASSERT_EQUAL(1, getPages());
         uno::Reference<container::XNameAccess> paragraphStyles = getStyles(u"ParagraphStyles"_ustr);
         uno::Reference<beans::XPropertySet> xStyleProps(paragraphStyles->getByName(u"Shadow"_ustr),
@@ -672,7 +699,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf129522_removeShadowStyle)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf136587_noStyleName)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // An exception stopped all style definitions.
         uno::Reference<container::XNameAccess> paragraphStyles = getStyles(u"ParagraphStyles"_ustr);
         uno::Reference<beans::XPropertySet> xStyleProps(paragraphStyles->getByName(u"Style15"_ustr),
@@ -710,7 +738,8 @@ CPPUNIT_TEST_FIXTURE(Test, testPageBorder)
 
 CPPUNIT_TEST_FIXTURE(Test, testTbrlPage)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<beans::XPropertySet> xPageStyle(
             getStyles(u"PageStyles"_ustr)->getByName(u"Standard"_ustr), uno::UNO_QUERY);
         auto nActual = getProperty<sal_Int16>(xPageStyle, u"WritingMode"_ustr);
@@ -738,7 +767,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf126309)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf116358)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
         CPPUNIT_ASSERT(pWrtShell);
 
@@ -787,7 +817,8 @@ CPPUNIT_TEST_FIXTURE(Test, testGutterTop)
 
 CPPUNIT_TEST_FIXTURE(Test, testClearingBreak)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<container::XEnumerationAccess> xParagraph(getParagraph(1), uno::UNO_QUERY);
         uno::Reference<container::XEnumeration> xPortions = xParagraph->createEnumeration();
         xPortions->nextElement();
@@ -819,7 +850,8 @@ CPPUNIT_TEST_FIXTURE(Test, testClearingBreak)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf95706)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextRange> xRun2
             = getRun(getParagraph(2), 1, u"\u0104\u012e\u0100\u0106\u00c4"_ustr);
         CPPUNIT_ASSERT_EQUAL(u"Arial"_ustr, getProperty<OUString>(xRun2, u"CharFontName"_ustr));
@@ -886,7 +918,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf95706)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf95706_2)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         CPPUNIT_ASSERT_EQUAL(
             u"Arial"_ustr, getProperty<OUString>(getRun(getParagraph(1), 1), u"CharFontName"_ustr));
         CPPUNIT_ASSERT_EQUAL(u"Impact"_ustr, getProperty<OUString>(getRun(getParagraph(2), 1),
@@ -905,7 +938,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf95706_2)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf111851)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextTable> xTable(getParagraphOrTable(1), uno::UNO_QUERY);
 
         // No shading
@@ -947,7 +981,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf111851)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf139948)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         CPPUNIT_ASSERT_EQUAL(
             sal_uInt32(0),
             getProperty<table::BorderLine2>(getParagraph(1, u"No border"_ustr), u"TopBorder"_ustr)
@@ -994,7 +1029,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf139948)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf103956)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Ensure that RTF tables without column width (\cellx or \cellx0) are displayed with some
         // suitable width. Currently there is no good support for autofit for RTF docs, so ensure
         // that table cells are somehow visible. Width for it is not clear, so here we will check
@@ -1044,7 +1080,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf103956)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf148515)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextTable> xTable(getParagraphOrTable(1), uno::UNO_QUERY);
 
         uno::Reference<text::XTextRange> xCell1(xTable->getCellByName(u"A1"_ustr), uno::UNO_QUERY);

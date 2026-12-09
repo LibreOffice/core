@@ -615,7 +615,8 @@ CPPUNIT_TEST_FIXTURE(ScFiltersTest2, testSharedFormulaColumnRowLabelsODS)
     // | 3 | 6 | 9 |
     // +---+---+---+
 
-    auto aCheckFunc = [&](SCCOL nStartCol, SCROW nStartRow) {
+    auto aCheckFunc = [&](SCCOL nStartCol, SCROW nStartRow)
+    {
         double fExpected = 1.0;
         for (SCCOL nCol = 0; nCol <= 2; ++nCol)
         {
@@ -1649,7 +1650,8 @@ CPPUNIT_TEST_FIXTURE(ScFiltersTest2, testBorderDirectionsXLSXML)
         { { 1, 13, 0 }, false, false, false, false, true, true }, // B14 - cross-diagonal
     };
 
-    auto funcCheckBorder = [](bool bHasBorder, const editeng::SvxBorderLine* pLine) -> bool {
+    auto funcCheckBorder = [](bool bHasBorder, const editeng::SvxBorderLine* pLine) -> bool
+    {
         if (bHasBorder)
         {
             if (!pLine)

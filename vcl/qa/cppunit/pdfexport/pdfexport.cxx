@@ -3721,8 +3721,9 @@ CPPUNIT_TEST_FIXTURE(PdfExportTest, testTdf157816Link)
     CPPUNIT_ASSERT_EQUAL(size_t(2), pKidsD0v.size());
 
     // the annotations of one link cannot share a parent tree entry
-    auto CheckDistinct = [](vcl::filter::PDFObjectElement* pOne,
-                            vcl::filter::PDFObjectElement* pOther) {
+    auto CheckDistinct
+        = [](vcl::filter::PDFObjectElement* pOne, vcl::filter::PDFObjectElement* pOther)
+    {
         auto pStructParentOne
             = dynamic_cast<vcl::filter::PDFNumberElement*>(pOne->Lookup("StructParent"_ostr));
         auto pStructParentOther
@@ -3767,7 +3768,8 @@ CPPUNIT_TEST_FIXTURE(PdfExportTest, testTdf157816Link)
         CPPUNIT_ASSERT_EQUAL(size_t(2), nMCID);
         CPPUNIT_ASSERT_EQUAL(size_t(2), aAnnots.size());
 
-        auto CheckAnnot = [](vcl::filter::PDFObjectElement* pAnnot, double fLeft, double fRight) {
+        auto CheckAnnot = [](vcl::filter::PDFObjectElement* pAnnot, double fLeft, double fRight)
+        {
             CPPUNIT_ASSERT(pAnnot);
             auto pAType = dynamic_cast<vcl::filter::PDFNameElement*>(pAnnot->Lookup("Type"_ostr));
             CPPUNIT_ASSERT_EQUAL("Annot"_ostr, pAType->GetValue());
@@ -3862,7 +3864,8 @@ CPPUNIT_TEST_FIXTURE(PdfExportTest, testTdf157816Link)
         CPPUNIT_ASSERT_EQUAL(size_t(2), nMCID);
         CPPUNIT_ASSERT_EQUAL(size_t(2), aAnnots.size());
 
-        auto CheckAnnot = [](vcl::filter::PDFObjectElement* pAnnot, double fLeft, double fRight) {
+        auto CheckAnnot = [](vcl::filter::PDFObjectElement* pAnnot, double fLeft, double fRight)
+        {
             CPPUNIT_ASSERT(pAnnot);
             auto pAType = dynamic_cast<vcl::filter::PDFNameElement*>(pAnnot->Lookup("Type"_ostr));
             CPPUNIT_ASSERT_EQUAL("Annot"_ostr, pAType->GetValue());
@@ -3998,7 +4001,8 @@ CPPUNIT_TEST_FIXTURE(PdfExportTest, testTdf142806)
     CPPUNIT_ASSERT_EQUAL(size_t(2), pKidsD0v.size());
 
     auto CheckAnnot = [](vcl::filter::PDFObjectElement* pAnnot, double fLeft, double fTop,
-                         double fRight, double fBottom) {
+                         double fRight, double fBottom)
+    {
         CPPUNIT_ASSERT(pAnnot);
         auto pAType = dynamic_cast<vcl::filter::PDFNameElement*>(pAnnot->Lookup("Type"_ostr));
         CPPUNIT_ASSERT_EQUAL("Annot"_ostr, pAType->GetValue());
@@ -4028,7 +4032,8 @@ CPPUNIT_TEST_FIXTURE(PdfExportTest, testTdf142806)
         CPPUNIT_ASSERT(pNumB);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fBottom, pNumB->GetValue(), 1e-3);
     };
-    auto GetLinkAnnots = [](vcl::filter::PDFObjectElement* pLinkSE) {
+    auto GetLinkAnnots = [](vcl::filter::PDFObjectElement* pLinkSE)
+    {
         auto pKids = dynamic_cast<vcl::filter::PDFArrayElement*>(pLinkSE->Lookup("K"_ostr));
         CPPUNIT_ASSERT(pKids);
         size_t nMCID(0);

@@ -489,7 +489,8 @@ CPPUNIT_TEST_FIXTURE(SwHtmlDomExportTest, testLeadingTabHTML)
 
 CPPUNIT_TEST_FIXTURE(HtmlExportTest, testClearingBreak)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<container::XEnumerationAccess> xParagraph(getParagraph(1), uno::UNO_QUERY);
         uno::Reference<container::XEnumeration> xPortions = xParagraph->createEnumeration();
         uno::Reference<beans::XPropertySet> xPortion;
@@ -1054,24 +1055,26 @@ CPPUNIT_TEST_FIXTURE(SwHtmlDomExportTest, testHTML_NoPreserveSpaces)
     // Test cases where "PreserveSpaces" should not introduce respective markup
 
     const auto assertXPath_NoWhiteSpaceInStyle
-        = [this](const xmlDocUniquePtr& pDoc, const char* pXPath) {
-              xmlXPathObjectPtr pXmlObj = getXPathNode(pDoc, pXPath);
-              xmlNodeSetPtr pXmlNodes = pXmlObj->nodesetval;
-              CPPUNIT_ASSERT_EQUAL_MESSAGE(pXPath, 1, xmlXPathNodeSetGetLength(pXmlNodes));
-              CPPUNIT_ASSERT(pXmlNodes);
-              xmlNodePtr pXmlNode = pXmlNodes->nodeTab[0];
-              if (xmlChar* prop = xmlGetProp(pXmlNode, BAD_CAST("style")))
-              {
-                  OUString style = OUString::fromUtf8(reinterpret_cast<const char*>(prop));
-                  CPPUNIT_ASSERT_MESSAGE(pXPath, style.indexOf("white-space:") < 0);
-              }
-              xmlXPathFreeObject(pXmlObj);
-          };
+        = [this](const xmlDocUniquePtr& pDoc, const char* pXPath)
+    {
+        xmlXPathObjectPtr pXmlObj = getXPathNode(pDoc, pXPath);
+        xmlNodeSetPtr pXmlNodes = pXmlObj->nodesetval;
+        CPPUNIT_ASSERT_EQUAL_MESSAGE(pXPath, 1, xmlXPathNodeSetGetLength(pXmlNodes));
+        CPPUNIT_ASSERT(pXmlNodes);
+        xmlNodePtr pXmlNode = pXmlNodes->nodeTab[0];
+        if (xmlChar* prop = xmlGetProp(pXmlNode, BAD_CAST("style")))
+        {
+            OUString style = OUString::fromUtf8(reinterpret_cast<const char*>(prop));
+            CPPUNIT_ASSERT_MESSAGE(pXPath, style.indexOf("white-space:") < 0);
+        }
+        xmlXPathFreeObject(pXmlObj);
+    };
     const auto assertXPath_HasWhiteSpaceInStyle
-        = [this](const xmlDocUniquePtr& pDoc, const char* pXPath) {
-              const OUString style = getXPath(pDoc, pXPath, "style");
-              CPPUNIT_ASSERT_MESSAGE(pXPath, style.indexOf("white-space: pre-wrap") >= 0);
-          };
+        = [this](const xmlDocUniquePtr& pDoc, const char* pXPath)
+    {
+        const OUString style = getXPath(pDoc, pXPath, "style");
+        CPPUNIT_ASSERT_MESSAGE(pXPath, style.indexOf("white-space: pre-wrap") >= 0);
+    };
 
     createSwDoc("test_no_space_preserve.fodt");
 

@@ -35,9 +35,9 @@
 using S = OString;
 
 void f(std::ostream& st, OString const& s1, OStringBuffer const& s2,
-       OUString const& s3[[maybe_unused]], OUStringBuffer const& s4[[maybe_unused]], S const& s5,
-       OString* p1, OStringBuffer* p2, OUString* p3[[maybe_unused]],
-       OUStringBuffer* p4[[maybe_unused]], S* p5, char const* (OString::*pf)() const)
+       OUString const& s3 [[maybe_unused]], OUStringBuffer const& s4 [[maybe_unused]], S const& s5,
+       OString* p1, OStringBuffer* p2, OUString* p3 [[maybe_unused]],
+       OUStringBuffer* p4 [[maybe_unused]], S* p5, char const* (OString::*pf)() const)
 {
     st << s1.getStr() // expected-error-re {{directly use object of type '{{(rtl::)?}}OString' in a call of 'operator <<', instead of calling 'getStr' first [loplugin:getstr]}}
        << s2.getStr()

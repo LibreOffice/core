@@ -84,8 +84,7 @@ protected:
     Size signal_custom_get_size(vcl::RenderContext& rDevice) { return m_aGetSizeHdl.Call(rDevice); }
 
     virtual void do_insert(int pos, const OUString& rStr, const OUString* pId,
-                           const OUString* pIconName, VirtualDevice* pImageSurface)
-        = 0;
+                           const OUString* pIconName, VirtualDevice* pImageSurface) = 0;
     virtual void do_set_active(int pos) = 0;
     virtual void do_set_active_id(const OUString& rStr) = 0;
     virtual void do_set_entry_text(const OUString& rStr) = 0;

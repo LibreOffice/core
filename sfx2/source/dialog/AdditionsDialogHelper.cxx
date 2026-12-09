@@ -14,8 +14,8 @@ void AdditionsDialogHelper::RunAdditionsDialog(weld::Window* pParent, const OUSt
 {
     VclAbstractDialogFactory* pFact = VclAbstractDialogFactory::Create();
     VclPtr<AbstractAdditionsDialog> pDialog = pFact->CreateAdditionsDialog(pParent, rAdditionsTag);
-    pDialog->StartExecuteAsync(
-        [pDialog](sal_Int32 /*nResult*/) -> void { pDialog->disposeOnce(); });
+    pDialog->StartExecuteAsync([pDialog](sal_Int32 /*nResult*/) -> void
+                               { pDialog->disposeOnce(); });
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

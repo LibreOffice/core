@@ -3294,7 +3294,8 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest2, testUndoTrackedSplitParagraphNumbering)
     CPPUNIT_ASSERT(pWrtShell);
     SwRootFrame* pLayout = pWrtShell->GetLayout();
 
-    auto findTextNode = [pDoc](std::u16string_view rText) -> SwTextNode* {
+    auto findTextNode = [pDoc](std::u16string_view rText) -> SwTextNode*
+    {
         for (SwNodeOffset i(0); i < pDoc->GetNodes().Count(); ++i)
         {
             SwTextNode* pTextNode = pDoc->GetNodes()[i]->GetTextNode();

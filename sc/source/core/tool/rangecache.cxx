@@ -124,9 +124,9 @@ ScSortedRangeCache::ScSortedRangeCache(ScDocument& rDoc, const ScRange& rRange,
 
         if (nSortedBinarySearch == 0x00) //nBinarySearchDisabled = 0x00
         {
-            std::stable_sort(
-                colrowData.begin(), colrowData.end(),
-                [](const ColRowData& d1, const ColRowData& d2) { return d1.value < d2.value; });
+            std::stable_sort(colrowData.begin(), colrowData.end(),
+                             [](const ColRowData& d1, const ColRowData& d2)
+                             { return d1.value < d2.value; });
         }
         else if (nSortedBinarySearch == 0x01) //nSearchbAscd
         {
@@ -197,9 +197,8 @@ ScSortedRangeCache::ScSortedRangeCache(ScDocument& rDoc, const ScRange& rRange,
         if (nSortedBinarySearch == 0x00) //nBinarySearchDisabled = 0x00
         {
             std::stable_sort(colrowData.begin(), colrowData.end(),
-                             [&collator](const ColRowData& d1, const ColRowData& d2) {
-                                 return collator.compareString(d1.string, d2.string) < 0;
-                             });
+                             [&collator](const ColRowData& d1, const ColRowData& d2)
+                             { return collator.compareString(d1.string, d2.string) < 0; });
         }
         else if (nSortedBinarySearch == 0x01) //nSearchbAscd
         {

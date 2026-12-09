@@ -31,10 +31,12 @@ int QtInstanceAssistant::get_current_page() const
     SolarMutexGuard g;
 
     int nPageIndex = -1;
-    GetQtInstance().RunInMainThread([&] {
-        if (QWizardPage* pPage = m_pWizard->page(m_pWizard->currentId()))
-            nPageIndex = pageIndex(*pPage);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QWizardPage* pPage = m_pWizard->page(m_pWizard->currentId()))
+                nPageIndex = pageIndex(*pPage);
+        });
 
     return nPageIndex;
 }
@@ -54,10 +56,12 @@ OUString QtInstanceAssistant::get_page_ident(int nPage) const
     SolarMutexGuard g;
 
     OUString sId;
-    GetQtInstance().RunInMainThread([&] {
-        if (QWizardPage* pPage = page(nPage))
-            sId = toOUString(pPage->objectName());
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QWizardPage* pPage = page(nPage))
+                sId = toOUString(pPage->objectName());
+        });
 
     return sId;
 }
@@ -67,10 +71,12 @@ OUString QtInstanceAssistant::get_current_page_ident() const
     SolarMutexGuard g;
 
     OUString sId;
-    GetQtInstance().RunInMainThread([&] {
-        if (QWizardPage* pPage = m_pWizard->currentPage())
-            sId = toOUString(pPage->objectName());
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QWizardPage* pPage = m_pWizard->currentPage())
+                sId = toOUString(pPage->objectName());
+        });
 
     return sId;
 }
@@ -79,93 +85,100 @@ void QtInstanceAssistant::do_set_current_page(int nPage)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-#if QT_VERSION >= QT_VERSION_CHECK(6, 4, 0)
-        const QList<int> aPageIds = m_pWizard->pageIds();
-        for (int nId : aPageIds)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            QWizardPage* pPage = m_pWizard->page(nId);
-            assert(pPage);
-            if (pageIndex(*pPage) == nPage)
+#if QT_VERSION >= QT_VERSION_CHECK(6, 4, 0)
+            const QList<int> aPageIds = m_pWizard->pageIds();
+            for (int nId : aPageIds)
             {
-                m_pWizard->setCurrentId(nId);
-                return;
+                QWizardPage* pPage = m_pWizard->page(nId);
+                assert(pPage);
+                if (pageIndex(*pPage) == nPage)
+                {
+                    m_pWizard->setCurrentId(nId);
+                    return;
+                }
             }
-        }
 #else
-        // QWizard::setCurrentId only available from 6.4 on
-        // start with first page and advance until the expected one is the current one
-        m_pWizard->restart();
-        int nCurrentId = m_pWizard->currentId();
-        while (nCurrentId != -1 && pageIndex(*m_pWizard->page(nCurrentId)) != nPage)
-            m_pWizard->next();
+            // QWizard::setCurrentId only available from 6.4 on
+            // start with first page and advance until the expected one is the current one
+            m_pWizard->restart();
+            int nCurrentId = m_pWizard->currentId();
+            while (nCurrentId != -1 && pageIndex(*m_pWizard->page(nCurrentId)) != nPage)
+                m_pWizard->next();
 #endif
-    });
+        });
 }
 
 void QtInstanceAssistant::do_set_current_page(const OUString& rIdent)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        const QList<int> aPageIds = m_pWizard->pageIds();
-        for (int nPageId : aPageIds)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            QWizardPage* pPage = m_pWizard->page(nPageId);
-            if (pPage && pPage->objectName() == toQString(rIdent))
+            const QList<int> aPageIds = m_pWizard->pageIds();
+            for (int nPageId : aPageIds)
             {
-                do_set_current_page(nPageId);
-                break;
+                QWizardPage* pPage = m_pWizard->page(nPageId);
+                if (pPage && pPage->objectName() == toQString(rIdent))
+                {
+                    do_set_current_page(nPageId);
+                    break;
+                }
             }
-        }
-    });
+        });
 }
 
 void QtInstanceAssistant::do_set_page_index(const OUString& rIdent, int nIndex)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        const QString sIdent = toQString(rIdent);
-
-        // QWizard page IDs are different from weld::Assistant page indices
-        // use a vector where items will be sorted by page index for help
-        QList<QWizardPage*> aPages;
-        int nOldIndex = -1;
-        const QList<int> aPageIds = m_pWizard->pageIds();
-        for (int nPageId : aPageIds)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            QWizardPage* pPage = m_pWizard->page(nPageId);
-            assert(pPage);
-            aPages.push_back(pPage);
-            if (pPage->objectName() == sIdent)
-                nOldIndex = pageIndex(*pPage);
-        }
+            const QString sIdent = toQString(rIdent);
 
-        assert(nOldIndex >= 0 && "no page with the given identifier");
+            // QWizard page IDs are different from weld::Assistant page indices
+            // use a vector where items will be sorted by page index for help
+            QList<QWizardPage*> aPages;
+            int nOldIndex = -1;
+            const QList<int> aPageIds = m_pWizard->pageIds();
+            for (int nPageId : aPageIds)
+            {
+                QWizardPage* pPage = m_pWizard->page(nPageId);
+                assert(pPage);
+                aPages.push_back(pPage);
+                if (pPage->objectName() == sIdent)
+                    nOldIndex = pageIndex(*pPage);
+            }
 
-        // sort vector by page index
-        std::sort(aPages.begin(), aPages.end(), [](QWizardPage* pFirst, QWizardPage* pSecond) {
-            return pageIndex(*pFirst) < pageIndex(*pSecond);
+            assert(nOldIndex >= 0 && "no page with the given identifier");
+
+            // sort vector by page index
+            std::sort(aPages.begin(), aPages.end(), [](QWizardPage* pFirst, QWizardPage* pSecond)
+                      { return pageIndex(*pFirst) < pageIndex(*pSecond); });
+            // remove and reinsert the page at new position
+            QWizardPage* pPage = aPages.takeAt(nOldIndex);
+            aPages.insert(nIndex, pPage);
+
+            // update index property for all pages
+            for (qsizetype i = 0; i < aPages.size(); ++i)
+                setPageIndex(*aPages.at(i), i);
         });
-        // remove and reinsert the page at new position
-        QWizardPage* pPage = aPages.takeAt(nOldIndex);
-        aPages.insert(nIndex, pPage);
-
-        // update index property for all pages
-        for (qsizetype i = 0; i < aPages.size(); ++i)
-            setPageIndex(*aPages.at(i), i);
-    });
 }
 
 void QtInstanceAssistant::do_set_page_title(const OUString& rIdent, const OUString& rTitle)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (QWizardPage* pPage = page(rIdent))
-            pPage->setTitle(toQString(rTitle));
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QWizardPage* pPage = page(rIdent))
+                pPage->setTitle(toQString(rTitle));
+        });
 }
 
 OUString QtInstanceAssistant::get_page_title(const OUString& rIdent) const
@@ -173,10 +186,12 @@ OUString QtInstanceAssistant::get_page_title(const OUString& rIdent) const
     SolarMutexGuard g;
 
     OUString sTitle;
-    GetQtInstance().RunInMainThread([&] {
-        if (QWizardPage* pPage = page(rIdent))
-            sTitle = toOUString(pPage->title());
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QWizardPage* pPage = page(rIdent))
+                sTitle = toOUString(pPage->title());
+        });
 
     return sTitle;
 }
@@ -185,10 +200,12 @@ void QtInstanceAssistant::do_set_page_sensitive(const OUString& rIdent, bool bSe
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (QWizardPage* pPage = page(rIdent))
-            pPage->setEnabled(bSensitive);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QWizardPage* pPage = page(rIdent))
+                pPage->setEnabled(bSensitive);
+        });
 }
 
 weld::Container* QtInstanceAssistant::append_page(const OUString& rIdent)
@@ -197,18 +214,20 @@ weld::Container* QtInstanceAssistant::append_page(const OUString& rIdent)
 
     weld::Container* pContainer = nullptr;
 
-    GetQtInstance().RunInMainThread([&] {
-        QWizardPage* pNewPage = new QWizardPage;
-        pNewPage->setObjectName(toQString(rIdent));
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QWizardPage* pNewPage = new QWizardPage;
+            pNewPage->setObjectName(toQString(rIdent));
 
-        const int nPageIndex = m_pWizard->pageIds().size();
-        setPageIndex(*pNewPage, nPageIndex);
+            const int nPageIndex = m_pWizard->pageIds().size();
+            setPageIndex(*pNewPage, nPageIndex);
 
-        m_pWizard->addPage(pNewPage);
+            m_pWizard->addPage(pNewPage);
 
-        m_aPages.emplace_back(new QtInstanceContainer(pNewPage));
-        pContainer = m_aPages.back().get();
-    });
+            m_aPages.emplace_back(new QtInstanceContainer(pNewPage));
+            pContainer = m_aPages.back().get();
+        });
 
     return pContainer;
 }

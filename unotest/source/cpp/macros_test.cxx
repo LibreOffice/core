@@ -211,8 +211,8 @@ void MacrosTest::setUpX509(const test::Directories& rDirectories, const OUString
 static OString g_gpgconfCommandPrefix;
 #endif
 
-extern "C" {
-
+extern "C"
+{
 SAL_DLLPUBLIC_EXPORT
 void test_init_gpg(OUString const& rTargetDir)
 {

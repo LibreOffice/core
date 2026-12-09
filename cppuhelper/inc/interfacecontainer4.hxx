@@ -371,9 +371,8 @@ sal_Int32 OInterfaceContainerHelper4<ListenerT>::removeInterface(
 
     // It is not valid to compare the pointer directly, but it's faster.
     auto it = std::find_if(maData->begin(), maData->end(),
-                           [&rListener](const css::uno::Reference<css::uno::XInterface>& rItem) {
-                               return rItem.get() == rListener.get();
-                           });
+                           [&rListener](const css::uno::Reference<css::uno::XInterface>& rItem)
+                           { return rItem.get() == rListener.get(); });
 
     // interface not found, use the correct compare method
     if (it == maData->end())

@@ -52,7 +52,7 @@ static sw::mark::Fieldmark* lcl_getFieldmark(std::string_view rName, sal_Int32& 
             {
                 if (rIndex < 0
                     && (*aIter)->GetName().toString().equalsIgnoreAsciiCase(
-                           OUString::fromUtf8(rName)))
+                        OUString::fromUtf8(rName)))
                 {
                     rIndex = nCounter;
                     return *aIter;

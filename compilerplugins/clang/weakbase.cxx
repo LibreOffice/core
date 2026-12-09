@@ -75,7 +75,8 @@ bool WeakBase::VisitCXXRecordDecl(CXXRecordDecl const* recordDecl)
     bool foundVirtualOWeakObject = false;
     std::string basePaths1;
     std::string basePaths2;
-    auto BaseMatchesCallback = [&](const CXXBaseSpecifier* cxxBaseSpecifier, CXXBasePath& Paths) {
+    auto BaseMatchesCallback = [&](const CXXBaseSpecifier* cxxBaseSpecifier, CXXBasePath& Paths)
+    {
         if (!cxxBaseSpecifier->getType().getTypePtr())
             return false;
         const CXXRecordDecl* baseCXXRecordDecl = cxxBaseSpecifier->getType()->getAsCXXRecordDecl();

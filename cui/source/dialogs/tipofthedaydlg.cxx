@@ -154,7 +154,7 @@ void TipOfTheDayDialog::UpdateTip()
                              .replaceFirst("%CURRENT", OUString::number(m_nCurrentTip + 1))
                              .replaceFirst("%TOTAL", OUString::number(nNumberOfTips)));
 
-    auto[sTip, sLink, sImage, nType] = TIPOFTHEDAY_STRINGARRAY[m_nCurrentTip];
+    auto [sTip, sLink, sImage, nType] = TIPOFTHEDAY_STRINGARRAY[m_nCurrentTip];
 
     // text
 //replace MOD1, MOD2 & MOD3 shortcuts depending on platform

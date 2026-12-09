@@ -609,7 +609,8 @@ CPPUNIT_TEST_FIXTURE(AnnotationTest, testAnnotationThreadedFields)
     CPPUNIT_ASSERT_EQUAL(sal_uInt64(0), xClone->GetParentId());
 
     // Per-annotation ToJSON emits the new keys only when threaded.
-    auto parseJson = [](std::string_view aText) {
+    auto parseJson = [](std::string_view aText)
+    {
         std::stringstream aStream{ std::string(aText) };
         boost::property_tree::ptree aTree;
         boost::property_tree::read_json(aStream, aTree);

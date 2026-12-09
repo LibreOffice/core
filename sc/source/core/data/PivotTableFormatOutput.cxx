@@ -593,7 +593,8 @@ bool FormatOutput::tryHandleGrandTotals(ScDocument& rDocument, sc::FormatOutputE
         if (rEntry.eType == FormatType::Data)
         {
             applyGrandTotalDataFormat(maColumnLines, rEntry.aColumnOutputFields, mnGrandTotalColumn,
-                                      [&](SCCOLROW nColumnPosition) {
+                                      [&](SCCOLROW nColumnPosition)
+                                      {
                                           rDocument.ApplyPattern(nColumnPosition, mnGrandTotalRow,
                                                                  *rEntry.onTab, *rEntry.pPattern);
                                       });
@@ -628,7 +629,8 @@ bool FormatOutput::tryHandleGrandTotals(ScDocument& rDocument, sc::FormatOutputE
         if (rEntry.eType == FormatType::Data)
         {
             applyGrandTotalDataFormat(maRowLines, rEntry.aRowOutputFields, mnGrandTotalRow,
-                                      [&](SCCOLROW nRowPosition) {
+                                      [&](SCCOLROW nRowPosition)
+                                      {
                                           rDocument.ApplyPattern(mnGrandTotalColumn, nRowPosition,
                                                                  *rEntry.onTab, *rEntry.pPattern);
                                       });

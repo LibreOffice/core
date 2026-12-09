@@ -55,10 +55,12 @@ int QtInstanceItemView::get_iter_index_in_parent(const weld::TreeIter& rIter) co
     SolarMutexGuard g;
 
     int nIndex = 0;
-    GetQtInstance().RunInMainThread([&] {
-        const QModelIndex aIndex = modelIndex(rIter);
-        nIndex = aIndex.row();
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const QModelIndex aIndex = modelIndex(rIter);
+            nIndex = aIndex.row();
+        });
 
     return nIndex;
 }
@@ -77,11 +79,13 @@ OUString QtInstanceItemView::get_id(const weld::TreeIter& rIter) const
     SolarMutexGuard g;
 
     OUString sId;
-    GetQtInstance().RunInMainThread([&] {
-        QVariant aRoleData = m_rModel.data(modelIndex(rIter), ROLE_ID);
-        if (aRoleData.canConvert<QString>())
-            sId = toOUString(aRoleData.toString());
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QVariant aRoleData = m_rModel.data(modelIndex(rIter), ROLE_ID);
+            if (aRoleData.canConvert<QString>())
+                sId = toOUString(aRoleData.toString());
+        });
 
     return sId;
 }
@@ -99,13 +103,15 @@ OUString QtInstanceItemView::get_selected_text() const
     SolarMutexGuard g;
 
     OUString sText;
-    GetQtInstance().RunInMainThread([&] {
-        const QModelIndexList aSelectedIndexes = getSelectionModel().selectedIndexes();
-        if (aSelectedIndexes.empty())
-            return;
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const QModelIndexList aSelectedIndexes = getSelectionModel().selectedIndexes();
+            if (aSelectedIndexes.empty())
+                return;
 
-        sText = toOUString(aSelectedIndexes.first().data(Qt::DisplayRole).toString());
-    });
+            sText = toOUString(aSelectedIndexes.first().data(Qt::DisplayRole).toString());
+        });
 
     return sText;
 }
@@ -115,11 +121,14 @@ std::unique_ptr<weld::TreeIter> QtInstanceItemView::get_selected() const
     SolarMutexGuard g;
 
     std::unique_ptr<weld::TreeIter> pSelectedItem;
-    GetQtInstance().RunInMainThread([&] {
-        const QModelIndexList aSelectedIndexes = getSelectionModel().selectedIndexes();
-        if (!aSelectedIndexes.empty())
-            pSelectedItem = std::make_unique<QtInstanceTreeIter>(*this, aSelectedIndexes.first());
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const QModelIndexList aSelectedIndexes = getSelectionModel().selectedIndexes();
+            if (!aSelectedIndexes.empty())
+                pSelectedItem
+                    = std::make_unique<QtInstanceTreeIter>(*this, aSelectedIndexes.first());
+        });
 
     return pSelectedItem;
 }
@@ -129,11 +138,13 @@ std::unique_ptr<weld::TreeIter> QtInstanceItemView::get_cursor() const
     SolarMutexGuard g;
 
     std::unique_ptr<weld::TreeIter> pCursor;
-    GetQtInstance().RunInMainThread([&] {
-        const QModelIndex aCurrentIndex = getItemView().currentIndex();
-        if (aCurrentIndex.isValid())
-            pCursor = std::make_unique<QtInstanceTreeIter>(*this, aCurrentIndex);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const QModelIndex aCurrentIndex = getItemView().currentIndex();
+            if (aCurrentIndex.isValid())
+                pCursor = std::make_unique<QtInstanceTreeIter>(*this, aCurrentIndex);
+        });
 
     return pCursor;
 }
@@ -142,15 +153,17 @@ void QtInstanceItemView::selected_foreach(const std::function<bool(weld::TreeIte
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QModelIndexList aSelectionIndexes = getSelectionModel().selectedRows();
-        for (QModelIndex& aIndex : aSelectionIndexes)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            QtInstanceTreeIter aIter = treeIter(aIndex);
-            if (func(aIter))
-                return;
-        }
-    });
+            QModelIndexList aSelectionIndexes = getSelectionModel().selectedRows();
+            for (QModelIndex& aIndex : aSelectionIndexes)
+            {
+                QtInstanceTreeIter aIter = treeIter(aIndex);
+                if (func(aIter))
+                    return;
+            }
+        });
 }
 
 void QtInstanceItemView::do_set_cursor(const weld::TreeIter& rIter)
@@ -164,14 +177,16 @@ void QtInstanceItemView::do_select(const weld::TreeIter& rIter)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QItemSelectionModel::SelectionFlags eFlags
-            = QItemSelectionModel::Select | QItemSelectionModel::Rows;
-        if (getItemView().selectionMode() == QAbstractItemView::SingleSelection)
-            eFlags |= QItemSelectionModel::Clear;
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QItemSelectionModel::SelectionFlags eFlags
+                = QItemSelectionModel::Select | QItemSelectionModel::Rows;
+            if (getItemView().selectionMode() == QAbstractItemView::SingleSelection)
+                eFlags |= QItemSelectionModel::Clear;
 
-        getSelectionModel().select(modelIndex(rIter), eFlags);
-    });
+            getSelectionModel().select(modelIndex(rIter), eFlags);
+        });
 }
 
 void QtInstanceItemView::do_unselect(const weld::TreeIter& rIter)
@@ -198,10 +213,12 @@ void QtInstanceItemView::do_remove(const weld::TreeIter& rIter)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        const QModelIndex aIndex = modelIndex(rIter);
-        m_rModel.removeRow(aIndex.row(), aIndex.parent());
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const QModelIndex aIndex = modelIndex(rIter);
+            m_rModel.removeRow(aIndex.row(), aIndex.parent());
+        });
 }
 
 void QtInstanceItemView::do_clear()

@@ -50,11 +50,13 @@ void QtInstanceToolbar::set_item_active(const OUString& rIdent, bool bActive)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QToolButton& rToolButton = getToolButton(rIdent);
-        assert(rToolButton.isCheckable() && "Tool button is not checkable");
-        rToolButton.setChecked(bActive);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QToolButton& rToolButton = getToolButton(rIdent);
+            assert(rToolButton.isCheckable() && "Tool button is not checkable");
+            rToolButton.setChecked(bActive);
+        });
 }
 
 bool QtInstanceToolbar::get_item_active(const OUString& rIdent) const
@@ -62,11 +64,13 @@ bool QtInstanceToolbar::get_item_active(const OUString& rIdent) const
     SolarMutexGuard g;
 
     bool bActive = false;
-    GetQtInstance().RunInMainThread([&] {
-        QToolButton& rToolButton = getToolButton(rIdent);
-        assert(rToolButton.isCheckable() && "Tool button is not checkable");
-        bActive = rToolButton.isChecked();
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QToolButton& rToolButton = getToolButton(rIdent);
+            assert(rToolButton.isCheckable() && "Tool button is not checkable");
+            bActive = rToolButton.isChecked();
+        });
 
     return bActive;
 }
@@ -86,12 +90,14 @@ void QtInstanceToolbar::set_item_menu(const OUString& rIdent, weld::Menu* pMenu)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QtInstanceMenu* pQtInstanceMenu = dynamic_cast<QtInstanceMenu*>(pMenu);
-        assert((!pMenu || pQtInstanceMenu) && "Non-Qt menu");
-        QMenu* pQMenu = pQtInstanceMenu ? pQtInstanceMenu->getMenu() : nullptr;
-        getToolButton(rIdent).setMenu(pQMenu);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QtInstanceMenu* pQtInstanceMenu = dynamic_cast<QtInstanceMenu*>(pMenu);
+            assert((!pMenu || pQtInstanceMenu) && "Non-Qt menu");
+            QMenu* pQMenu = pQtInstanceMenu ? pQtInstanceMenu->getMenu() : nullptr;
+            getToolButton(rIdent).setMenu(pQMenu);
+        });
 }
 
 void QtInstanceToolbar::set_item_popover(const OUString&, weld::Widget*)
@@ -140,8 +146,8 @@ OUString QtInstanceToolbar::get_item_tooltip_text(const OUString& rIdent) const
     SolarMutexGuard g;
 
     OUString sToolTip;
-    GetQtInstance().RunInMainThread(
-        [&] { sToolTip = toOUString(getToolButton(rIdent).toolTip()); });
+    GetQtInstance().RunInMainThread([&]
+                                    { sToolTip = toOUString(getToolButton(rIdent).toolTip()); });
 
     return sToolTip;
 }
@@ -150,8 +156,8 @@ void QtInstanceToolbar::set_item_icon_name(const OUString& rIdent, const OUStrin
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread(
-        [&] { getToolButton(rIdent).setIcon(loadQPixmapIcon(rIconName)); });
+    GetQtInstance().RunInMainThread([&]
+                                    { getToolButton(rIdent).setIcon(loadQPixmapIcon(rIconName)); });
 }
 
 void QtInstanceToolbar::set_item_image_mirrored(const OUString&, bool)
@@ -171,10 +177,12 @@ void QtInstanceToolbar::set_item_image(const OUString& rIdent, VirtualDevice* pD
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        const QPixmap aIconPixmap = pDevice ? toQPixmap(*pDevice) : QPixmap();
-        getToolButton(rIdent).setIcon(aIconPixmap);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const QPixmap aIconPixmap = pDevice ? toQPixmap(*pDevice) : QPixmap();
+            getToolButton(rIdent).setIcon(aIconPixmap);
+        });
 }
 
 void QtInstanceToolbar::insert_item(int, const OUString&)

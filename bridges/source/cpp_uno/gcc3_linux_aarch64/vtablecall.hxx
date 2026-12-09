@@ -23,7 +23,8 @@
 
 #include <sal/types.h>
 
-extern "C" {
+extern "C"
+{
 void vtableCall(sal_Int32 functionIndex, sal_Int32 vtableOffset, unsigned long* gpr,
                 unsigned long* fpr, unsigned long* stack, void* indirectRet);
 

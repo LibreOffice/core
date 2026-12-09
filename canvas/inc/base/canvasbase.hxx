@@ -107,9 +107,9 @@ namespace canvas
     is left.
 */
 template <class BaseType, class CanvasHelper, class Mutex = ::osl::MutexGuard>
-requires std::derived_from<BaseType, cppu::OWeakObject>&&
-    std::derived_from<BaseType, com::sun::star::rendering::XCanvas> class CanvasBase
-    : public BaseType
+    requires std::derived_from<BaseType, cppu::OWeakObject>
+             && std::derived_from<BaseType, com::sun::star::rendering::XCanvas>
+class CanvasBase : public BaseType
 {
 public:
     typedef Mutex MutexType;

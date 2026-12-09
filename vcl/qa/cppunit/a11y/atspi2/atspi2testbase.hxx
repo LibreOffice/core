@@ -88,10 +88,12 @@ public:
     {
         test::AccessibleTestBase::setUp();
 
-        AccessibilityTools::Await([this]() {
-            m_pAtspiApp = getSelfApp();
-            return bool(m_pAtspiApp);
-        });
+        AccessibilityTools::Await(
+            [this]()
+            {
+                m_pAtspiApp = getSelfApp();
+                return bool(m_pAtspiApp);
+            });
         assert(m_pAtspiApp);
     }
 };

@@ -679,7 +679,8 @@ std::vector<rdf::Statement> sortStatements(const std::vector<rdf::Statement>& rS
 {
     std::vector<rdf::Statement> aStatements = rStatements;
     std::sort(aStatements.begin(), aStatements.end(),
-              [](const rdf::Statement& a, const rdf::Statement& b) {
+              [](const rdf::Statement& a, const rdf::Statement& b)
+              {
                   return (a.Predicate->getStringValue() < b.Predicate->getStringValue()
                           || (a.Predicate->getStringValue() == b.Predicate->getStringValue()
                               && a.Object->getStringValue() < b.Object->getStringValue())
@@ -698,7 +699,8 @@ std::vector<rdf::Statement> sortStatements(const uno::Sequence<rdf::Statement>& 
 
 CPPUNIT_TEST_FIXTURE(RDFStreamTest, testRDFa2)
 {
-    auto verify = [this](bool bIsExport) {
+    auto verify = [this](bool bIsExport)
+    {
         uno::Reference<text::XTextDocument> xTextDocument(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XEnumerationAccess> xParaEnumAccess(xTextDocument->getText(),
                                                                       uno::UNO_QUERY);

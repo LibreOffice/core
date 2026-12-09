@@ -2184,10 +2184,9 @@ void VclMetafileProcessor2D::processPolyPolygonHatchPrimitive2D(
     const tools::PolyPolygon aToolsPolyPolygon(
         basegfx::utils::adaptiveSubdivideByAngle(aLocalPolyPolygon));
     const HatchStyle aHatchStyle(
-        attribute::HatchStyle::Single == rFillHatchAttribute.getStyle()
-            ? HatchStyle::Single
-            : attribute::HatchStyle::Double == rFillHatchAttribute.getStyle() ? HatchStyle::Double
-                                                                              : HatchStyle::Triple);
+        attribute::HatchStyle::Single == rFillHatchAttribute.getStyle()   ? HatchStyle::Single
+        : attribute::HatchStyle::Double == rFillHatchAttribute.getStyle() ? HatchStyle::Double
+                                                                          : HatchStyle::Triple);
 
     mpOutputDevice->DrawHatch(
         aToolsPolyPolygon,

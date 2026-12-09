@@ -207,7 +207,7 @@ static std::forward_list<short> lcl_FindReplacementPositions(std::u16string_view
                                 = formula::GetStringNameToken(rTokens.GetCode()[aIter.GetPC() - 1]);
                             if (!(pSubToken
                                   && pSubToken->GetString().getString().equalsIgnoreAsciiCase(
-                                         aStrName)))
+                                      aStrName)))
                             {
                                 bool bFound = false;
                                 for (short nJump = 2; nJump < nJumpCount - 1; nJump += 2)
@@ -217,7 +217,7 @@ static std::forward_list<short> lcl_FindReplacementPositions(std::u16string_view
                                         rTokens.GetCode()[pJump[nJump] + 1]);
                                     if (pSubToken
                                         && pSubToken->GetString().getString().equalsIgnoreAsciiCase(
-                                               aStrName))
+                                            aStrName))
                                     {
                                         // this name shadows the one we're looking for, after this point
                                         bFound = true;
@@ -238,7 +238,7 @@ static std::forward_list<short> lcl_FindReplacementPositions(std::u16string_view
                                     rTokens.GetCode()[pJump[nJump] + 1]);
                                 if (pSubToken
                                     && pSubToken->GetString().getString().equalsIgnoreAsciiCase(
-                                           aStrName))
+                                        aStrName))
                                 {
                                     // this name shadows the one we're looking for, in the body
                                     bFound = true;

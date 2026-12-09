@@ -52,7 +52,8 @@ void lcl_AddPropertiesToVector(std::vector<beans::Property>& rProps)
 
 const ::chart::tPropertyValueMap& StaticDataTableDefaults()
 {
-    static ::chart::tPropertyValueMap aStaticDefaults = []() {
+    static ::chart::tPropertyValueMap aStaticDefaults = []()
+    {
         ::chart::tPropertyValueMap aMap;
         ::chart::LinePropertiesHelper::AddDefaultsToMap(aMap);
         ::chart::FillProperties::AddDefaultsToMap(aMap);
@@ -85,7 +86,8 @@ const ::chart::tPropertyValueMap& StaticDataTableDefaults()
 
 cppu::OPropertyArrayHelper& StaticDataTableInfoHelper()
 {
-    static cppu::OPropertyArrayHelper aPropHelper = []() {
+    static cppu::OPropertyArrayHelper aPropHelper = []()
+    {
         std::vector<beans::Property> aProperties;
         lcl_AddPropertiesToVector(aProperties);
         ::chart::LinePropertiesHelper::AddPropertiesToVector(aProperties);

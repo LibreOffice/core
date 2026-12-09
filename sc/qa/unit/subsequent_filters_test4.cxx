@@ -617,33 +617,39 @@ CPPUNIT_TEST_FIXTURE(ScFiltersTest4, testRichTextContentODS)
     // first line is bold.
     pEditText->GetCharAttribs(0, aAttribs);
     {
-        bool bHasBold
-            = std::any_of(aAttribs.begin(), aAttribs.end(), [](const EECharAttrib& rAttrib) {
-                  return rAttrib.pAttr->Which() == EE_CHAR_WEIGHT
-                         && static_cast<const SvxWeightItem&>(*rAttrib.pAttr).GetWeight()
-                                == WEIGHT_BOLD;
-              });
+        bool bHasBold = std::any_of(
+            aAttribs.begin(), aAttribs.end(),
+            [](const EECharAttrib& rAttrib)
+            {
+                return rAttrib.pAttr->Which() == EE_CHAR_WEIGHT
+                       && static_cast<const SvxWeightItem&>(*rAttrib.pAttr).GetWeight()
+                              == WEIGHT_BOLD;
+            });
         CPPUNIT_ASSERT_MESSAGE("First line should be bold.", bHasBold);
     }
 
     // second line is italic.
     pEditText->GetCharAttribs(1, aAttribs);
     bool bHasItalic
-        = std::any_of(aAttribs.begin(), aAttribs.end(), [](const EECharAttrib& rAttrib) {
-              return rAttrib.pAttr->Which() == EE_CHAR_ITALIC
-                     && static_cast<const SvxPostureItem&>(*rAttrib.pAttr).GetPosture()
-                            == ITALIC_NORMAL;
-          });
+        = std::any_of(aAttribs.begin(), aAttribs.end(),
+                      [](const EECharAttrib& rAttrib)
+                      {
+                          return rAttrib.pAttr->Which() == EE_CHAR_ITALIC
+                                 && static_cast<const SvxPostureItem&>(*rAttrib.pAttr).GetPosture()
+                                        == ITALIC_NORMAL;
+                      });
     CPPUNIT_ASSERT_MESSAGE("Second line should be italic.", bHasItalic);
 
     // third line is underlined.
     pEditText->GetCharAttribs(2, aAttribs);
-    bool bHasUnderline
-        = std::any_of(aAttribs.begin(), aAttribs.end(), [](const EECharAttrib& rAttrib) {
-              return rAttrib.pAttr->Which() == EE_CHAR_UNDERLINE
-                     && static_cast<const SvxUnderlineItem&>(*rAttrib.pAttr).GetLineStyle()
-                            == LINESTYLE_SINGLE;
-          });
+    bool bHasUnderline = std::any_of(
+        aAttribs.begin(), aAttribs.end(),
+        [](const EECharAttrib& rAttrib)
+        {
+            return rAttrib.pAttr->Which() == EE_CHAR_UNDERLINE
+                   && static_cast<const SvxUnderlineItem&>(*rAttrib.pAttr).GetLineStyle()
+                          == LINESTYLE_SINGLE;
+        });
     CPPUNIT_ASSERT_MESSAGE("Third line should be underlined.", bHasUnderline);
 
     // URL with formats applied.  For now, we'll check whether or not the
@@ -709,10 +715,14 @@ CPPUNIT_TEST_FIXTURE(ScFiltersTest4, testRichTextContentODS)
     CPPUNIT_ASSERT_EQUAL(u"one     two"_ustr, aParaText);
     pEditText->GetCharAttribs(0, aAttribs);
     {
-        auto it = std::find_if(aAttribs.begin(), aAttribs.end(), [](const EECharAttrib& rAttrib) {
-            return rAttrib.pAttr->Which() == EE_CHAR_WEIGHT
-                   && static_cast<const SvxWeightItem&>(*rAttrib.pAttr).GetWeight() == WEIGHT_BOLD;
-        });
+        auto it = std::find_if(
+            aAttribs.begin(), aAttribs.end(),
+            [](const EECharAttrib& rAttrib)
+            {
+                return rAttrib.pAttr->Which() == EE_CHAR_WEIGHT
+                       && static_cast<const SvxWeightItem&>(*rAttrib.pAttr).GetWeight()
+                              == WEIGHT_BOLD;
+            });
         bool bHasBold = (it != aAttribs.end());
         if (bHasBold)
         {
@@ -986,7 +996,8 @@ CPPUNIT_TEST_FIXTURE(ScFiltersTest4, testOrcusODSStyleInterface)
     CPPUNIT_ASSERT_EQUAL_MESSAGE("Style Name10 :Error with ver justify", SvxCellVerJustify::Center,
                                  pVerJustify->GetValue());
 
-    auto checkFontWeight = [pStyleSheetPool](const OUString& rName, FontWeight eExpected) {
+    auto checkFontWeight = [pStyleSheetPool](const OUString& rName, FontWeight eExpected)
+    {
         ScStyleSheet* pStyle = pStyleSheetPool->FindCaseIns(rName, SfxStyleFamily::Para);
         CPPUNIT_ASSERT(pStyle);
 

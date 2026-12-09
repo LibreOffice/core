@@ -144,9 +144,9 @@ void SlideOverlayButton::viewRemoved(const UnoViewSharedPtr& rView)
 void SlideOverlayButton::viewChanged(const UnoViewSharedPtr& rView)
 {
     // find entry corresponding to modified view
-    ViewsVecT::iterator aModifiedEntry(
-        std::find_if(maViews.begin(), maViews.end(),
-                     [&rView](const ViewsVecT::value_type& cp) { return rView == cp.first; }));
+    ViewsVecT::iterator aModifiedEntry(std::find_if(maViews.begin(), maViews.end(),
+                                                    [&rView](const ViewsVecT::value_type& cp)
+                                                    { return rView == cp.first; }));
 
     assert(aModifiedEntry != maViews.end());
     if (aModifiedEntry == maViews.end())

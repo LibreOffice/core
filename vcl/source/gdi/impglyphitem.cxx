@@ -123,14 +123,14 @@ SalLayoutGlyphsImpl* SalLayoutGlyphsImpl::cloneCharRange(sal_Int32 index, sal_In
         endPos = index - 1;
         // Skip glyphs that are in the string after the given index, i.e. are before the glyphs
         // we want.
-        pos = std::partition_point(
-            begin(), end(), [beginPos](const GlyphItem& it) { return it.charPos() > beginPos; });
+        pos = std::partition_point(begin(), end(), [beginPos](const GlyphItem& it)
+                                   { return it.charPos() > beginPos; });
     }
     else
     {
         // Skip glyphs that are in the string before the given index (glyphs are sorted by charPos()).
-        pos = std::partition_point(
-            begin(), end(), [beginPos](const GlyphItem& it) { return it.charPos() < beginPos; });
+        pos = std::partition_point(begin(), end(), [beginPos](const GlyphItem& it)
+                                   { return it.charPos() < beginPos; });
     }
     if (pos == end())
         return nullptr;
@@ -378,7 +378,8 @@ const SalLayoutGlyphs* SalLayoutGlyphsCache::GetLayoutGlyphs(
             // normally calls this function only for a part of a string, but this optimization
             // lays out the entire string and causes a fallback). Since this optimization
             // does not change result of this function, simply disable it for those tests.
-            static const bool bAbortOnFontSubstitute = [] {
+            static const bool bAbortOnFontSubstitute = []
+            {
                 const char* pEnv = getenv("SAL_NON_APPLICATION_FONT_USE");
                 return pEnv && strcmp(pEnv, "abort") == 0;
             }();

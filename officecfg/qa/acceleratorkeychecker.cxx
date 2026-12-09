@@ -55,8 +55,8 @@ void AcceleratorKeyCheckerTest::testAcceleratorKeyChecker()
     // Make sure that dialogs are fatal so that if the script reports
     // an error then the test will fail
     DialogCancelMode nOldDialogCancelMode = Application::GetDialogCancelMode();
-    comphelper::ScopeGuard g(
-        [nOldDialogCancelMode]() { Application::SetDialogCancelMode(nOldDialogCancelMode); });
+    comphelper::ScopeGuard g([nOldDialogCancelMode]()
+                             { Application::SetDialogCancelMode(nOldDialogCancelMode); });
     Application::SetDialogCancelMode(DialogCancelMode::Fatal);
 
     loadFromFile(u"AcceleratorKeyChecker.fodt");

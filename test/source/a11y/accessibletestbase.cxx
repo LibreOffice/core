@@ -110,7 +110,8 @@ test::AccessibleTestBase::getDocumentAccessibleContext()
 
     return AccessibilityTools::getAccessibleObjectForPredicate(
         xAccessible->getAccessibleContext(),
-        [](const uno::Reference<accessibility::XAccessibleContext>& xCtx) {
+        [](const uno::Reference<accessibility::XAccessibleContext>& xCtx)
+        {
             return (isDocumentRole(xCtx->getAccessibleRole())
                     && xCtx->getAccessibleStateSet() & accessibility::AccessibleStateType::SHOWING);
         });
@@ -361,7 +362,9 @@ uno::Reference<accessibility::XAccessibleContext> test::AccessibleTestBase::getF
     const uno::Reference<accessibility::XAccessibleContext>& xCtx)
 {
     return AccessibilityTools::getAccessibleObjectForPredicate(
-        xCtx, [](const uno::Reference<accessibility::XAccessibleContext>& xCandidateCtx) {
+        xCtx,
+        [](const uno::Reference<accessibility::XAccessibleContext>& xCandidateCtx)
+        {
             const auto states = (accessibility::AccessibleStateType::FOCUSED
                                  | accessibility::AccessibleStateType::SHOWING);
             return (xCandidateCtx->getAccessibleStateSet() & states) == states;
@@ -416,7 +419,8 @@ test::AccessibleTestBase::tabTo(const uno::Reference<accessibility::XAccessible>
             // count and print out objects with focused state
             AccessibilityTools::getAccessibleObjectForPredicate(
                 xRoot,
-                [&iFocusedCount](const uno::Reference<accessibility::XAccessibleContext>& xCtx) {
+                [&iFocusedCount](const uno::Reference<accessibility::XAccessibleContext>& xCtx)
+                {
                     const auto states = (accessibility::AccessibleStateType::FOCUSED
                                          | accessibility::AccessibleStateType::SHOWING);
                     if ((xCtx->getAccessibleStateSet() & states) == states)

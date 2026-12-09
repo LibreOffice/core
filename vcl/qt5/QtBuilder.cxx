@@ -68,13 +68,15 @@ QtBuilder::QtBuilder(QWidget* pParent, std::u16string_view sUIRoot, const OUStri
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        processUIFile(pParent);
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            processUIFile(pParent);
 
-        // tweak widget hierarchy (remove unnecessary parent widgets)
-        for (const std::pair<QWidget*, QWidget*>& rPair : m_aWidgetReplacements)
-            replaceWidget(rPair.first, rPair.second);
-    });
+            // tweak widget hierarchy (remove unnecessary parent widgets)
+            for (const std::pair<QWidget*, QWidget*>& rPair : m_aWidgetReplacements)
+                replaceWidget(rPair.first, rPair.second);
+        });
 }
 
 QtBuilder::~QtBuilder() {}
@@ -622,10 +624,8 @@ void QtBuilder::tweakInsertedChild(QObject* pParent, QObject* pCurrentChild, std
                 for (QAbstractButton* pButton : aButtons)
                 {
                     assert(pButton);
-                    QObject::connect(pButton, &QAbstractButton::clicked, pDialog,
-                                     [pDialog, pButton] {
-                                         QtInstanceDialog::handleButtonClick(*pDialog, *pButton);
-                                     });
+                    QObject::connect(pButton, &QAbstractButton::clicked, pDialog, [pDialog, pButton]
+                                     { QtInstanceDialog::handleButtonClick(*pDialog, *pButton); });
                 }
             }
         }
@@ -769,7 +769,7 @@ void QtBuilder::applyAtkProperties(QObject* pObject, const stringmap& rPropertie
 
     QWidget* pWidget = static_cast<QWidget*>(pObject);
 
-    for (auto const & [ rKey, rValue ] : rProperties)
+    for (auto const& [rKey, rValue] : rProperties)
     {
         if (rKey == "AtkObject::accessible-description")
             pWidget->setAccessibleDescription(toQString(rValue));
@@ -956,7 +956,7 @@ void QtBuilder::replaceWidget(QWidget* pOldWidget, QWidget* pNewWidget)
 void QtBuilder::setButtonProperties(QAbstractButton& rButton, stringmap& rProps,
                                     QWidget* pParentWidget)
 {
-    for (auto const & [ rKey, rValue ] : rProps)
+    for (auto const& [rKey, rValue] : rProps)
     {
         if (rKey == u"image")
         {
@@ -983,7 +983,7 @@ void QtBuilder::setButtonProperties(QAbstractButton& rButton, stringmap& rProps,
 void QtBuilder::setCheckButtonProperties(QAbstractButton& rButton, stringmap& rProps,
                                          QWidget* pParentWidget)
 {
-    for (auto const & [ rKey, rValue ] : rProps)
+    for (auto const& [rKey, rValue] : rProps)
     {
         if (rKey == u"active")
             rButton.setChecked(toBool(rValue));
@@ -1002,7 +1002,7 @@ void QtBuilder::setCheckButtonProperties(QAbstractButton& rButton, stringmap& rP
 
 void QtBuilder::setDialogProperties(QDialog& rDialog, stringmap& rProps)
 {
-    for (auto const & [ rKey, rValue ] : rProps)
+    for (auto const& [rKey, rValue] : rProps)
     {
         if (rKey == u"modal")
             rDialog.setModal(toBool(rValue));
@@ -1054,7 +1054,7 @@ Qt::Alignment QtBuilder::getAlignment(stringmap& rProps)
 {
     Qt::Alignment nAlign;
 
-    for (auto const & [ rKey, rValue ] : rProps)
+    for (auto const& [rKey, rValue] : rProps)
     {
         if (rKey == u"halign")
             nAlign |= toQtAlign(rValue, true);
@@ -1109,7 +1109,7 @@ void QtBuilder::setLabelProperties(QLabel& rLabel, stringmap& rProps, stringmap&
 {
     Qt::Alignment nAlign;
 
-    for (auto const & [ rKey, rValue ] : rProps)
+    for (auto const& [rKey, rValue] : rProps)
     {
         if (rKey == u"label")
             rLabel.setText(convertAccelerator(rValue));
@@ -1164,7 +1164,7 @@ void QtBuilder::setMenuButtonProperties(QToolButton& rButton, stringmap& rProps,
 
 void QtBuilder::setMessageDialogProperties(QMessageBox& rMessageBox, stringmap& rProps)
 {
-    for (auto const & [ rKey, rValue ] : rProps)
+    for (auto const& [rKey, rValue] : rProps)
     {
         if (rKey == u"buttons")
         {
@@ -1209,7 +1209,7 @@ void QtBuilder::setScaleProperties(QSlider& rSlider, stringmap& rProps)
     {
         const Adjustment* pAdjustment = get_adjustment_by_name(aAdjustmentIt->second);
         assert(pAdjustment && "referenced adjustment doesn't exist");
-        for (auto const & [ rKey, rValue ] : *pAdjustment)
+        for (auto const& [rKey, rValue] : *pAdjustment)
         {
             if (rKey == u"upper")
                 rSlider.setMaximum(rValue.toInt32());
@@ -1236,7 +1236,7 @@ void QtBuilder::setSpinButtonProperties(QDoubleSpinBox& rSpinBox, stringmap& rPr
     {
         const Adjustment* pAdjustment = get_adjustment_by_name(aAdjustmentIt->second);
         assert(pAdjustment && "referenced adjustment doesn't exist");
-        for (auto const & [ rKey, rValue ] : *pAdjustment)
+        for (auto const& [rKey, rValue] : *pAdjustment)
         {
             if (rKey == u"upper")
                 rSpinBox.setMaximum(rValue.toDouble());
@@ -1252,7 +1252,7 @@ void QtBuilder::setSpinButtonProperties(QDoubleSpinBox& rSpinBox, stringmap& rPr
 
 void QtBuilder::setTextViewProperties(QPlainTextEdit& rTextEdit, stringmap& rProps)
 {
-    for (auto const & [ rKey, rValue ] : rProps)
+    for (auto const& [rKey, rValue] : rProps)
     {
         if (rKey == u"accepts-tab")
         {
@@ -1328,7 +1328,7 @@ void QtBuilder::setGridLayoutProperties(QGridLayout& rGridLayout, stringmap& rPr
 void QtBuilder::getMargins(stringmap& rProps, sal_Int32& nLeft, sal_Int32& nTop, sal_Int32& nRight,
                            sal_Int32& nBottom)
 {
-    for (auto const & [ rKey, rValue ] : rProps)
+    for (auto const& [rKey, rValue] : rProps)
     {
         if (rKey == u"margin-start")
             nLeft = rValue.toUInt32();

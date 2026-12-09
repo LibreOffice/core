@@ -52,7 +52,8 @@ void lcl_AddPropertiesToVector(std::vector<Property>& rOutProperties)
 
 ::cppu::OPropertyArrayHelper& StaticBoxWhiskerChartTypeTemplateInfoHelper()
 {
-    static ::cppu::OPropertyArrayHelper aPropHelper = []() {
+    static ::cppu::OPropertyArrayHelper aPropHelper = []()
+    {
         std::vector<css::beans::Property> aProperties;
         lcl_AddPropertiesToVector(aProperties);
 
@@ -102,7 +103,7 @@ bool BoxWhiskerChartTypeTemplate::matchesTemplate2(const rtl::Reference<::chart:
 }
 
 rtl::Reference<ChartType>
-    BoxWhiskerChartTypeTemplate::getChartTypeForIndex(sal_Int32 /*nChartTypeIndex*/)
+BoxWhiskerChartTypeTemplate::getChartTypeForIndex(sal_Int32 /*nChartTypeIndex*/)
 {
     return new BoxWhiskerChartType();
 }
@@ -118,7 +119,8 @@ rtl::Reference<ChartType> BoxWhiskerChartTypeTemplate::getChartTypeForNewSeries2
 // ____ OPropertySet ____
 void BoxWhiskerChartTypeTemplate::GetDefaultValue(sal_Int32 nHandle, uno::Any& rAny) const
 {
-    static ::chart::tPropertyValueMap aStaticDefaults = []() {
+    static ::chart::tPropertyValueMap aStaticDefaults = []()
+    {
         ::chart::tPropertyValueMap aTmp;
         ::chart::PropertyHelper::setPropertyValueDefault<sal_Int32>(
             aTmp, PROP_BOXWHISKER_TEMPLATE_DIMENSION, 2);

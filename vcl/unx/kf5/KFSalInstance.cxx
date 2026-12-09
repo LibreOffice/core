@@ -22,7 +22,8 @@
 #include <QtSalInstance.hxx>
 #include <QtSvpSalInstance.hxx>
 
-extern "C" {
+extern "C"
+{
 VCLPLUG_KF_PUBLIC SalInstance* create_SalInstance()
 {
     if (QtInstance::useCairo())

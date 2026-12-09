@@ -47,7 +47,8 @@ public:
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf171849_numberingPriority)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Microsoft Word: direct formatting, direct numbering, derived style,
         // numbering-defining style, and numbering over a parent style, respectively.
         const sal_Int32 aLeftMargins[] = { 1905, 635, 1270, 1270, 635 };
@@ -76,7 +77,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf171849_numberingPriority)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf171849)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Disabling the style's character indent must use the directly applied list's indent.
         CPPUNIT_ASSERT_EQUAL(sal_Int32(635),
                              getProperty<sal_Int32>(getParagraph(1), u"ParaLeftMargin"_ustr));
@@ -639,7 +641,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf174337)
 {
     createSwDoc("tdf174337_styleIndent.docx");
 
-    auto fnVerify = [this] {
+    auto fnVerify = [this]
+    {
         auto pXmlDoc = parseLayoutDump();
 
         // a very large left margin defined before numbering in para style (was 0 without the patch)
@@ -657,7 +660,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf83844)
 {
     createSwDoc("tdf83844.fodt");
 
-    auto fnVerify = [this] {
+    auto fnVerify = [this]
+    {
         auto pXmlDoc = parseLayoutDump();
 
         assertXPath(pXmlDoc, "/root/page/body/txt/SwParaPortion/SwLineLayout[1]", "portion",
@@ -679,7 +683,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf83844Hanging)
 {
     createSwDoc("tdf83844-hanging.fodt");
 
-    auto fnVerify = [this] {
+    auto fnVerify = [this]
+    {
         auto pXmlDoc = parseLayoutDump();
 
         assertXPath(pXmlDoc, "/root/page/body/txt/SwParaPortion/SwLineLayout[1]", "portion",

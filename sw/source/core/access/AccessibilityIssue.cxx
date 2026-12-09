@@ -289,7 +289,8 @@ void AccessibilityIssue::quickFixIssue() const
 
                 bResetAndQueue = false;
                 pDlg->StartExecuteAsync(
-                    [this, pDlg, pFlyFormat, pWrtShell](sal_Int32 nResult) -> void {
+                    [this, pDlg, pFlyFormat, pWrtShell](sal_Int32 nResult) -> void
+                    {
                         if (nResult == RET_OK)
                         {
                             m_pDoc->SetFlyFrameTitle(*pFlyFormat, pDlg->GetTitle());
@@ -322,19 +323,21 @@ void AccessibilityIssue::quickFixIssue() const
                     pWrtShell->GetView().GetFrameWeld(), aTitle, aDescription, isDecorative));
 
                 bResetAndQueue = false;
-                pDlg->StartExecuteAsync([this, pDlg, pObj, pWrtShell](sal_Int32 nResult) -> void {
-                    if (nResult == RET_OK)
+                pDlg->StartExecuteAsync(
+                    [this, pDlg, pObj, pWrtShell](sal_Int32 nResult) -> void
                     {
-                        pObj->SetTitle(pDlg->GetTitle());
-                        pObj->SetDescription(pDlg->GetDescription());
-                        pObj->SetDecorative(pDlg->IsDecorative());
+                        if (nResult == RET_OK)
+                        {
+                            pObj->SetTitle(pDlg->GetTitle());
+                            pObj->SetDescription(pDlg->GetDescription());
+                            pObj->SetDecorative(pDlg->IsDecorative());
 
-                        pWrtShell->SetModified();
-                    }
-                    pDlg->disposeOnce();
-                    if (m_pNode)
-                        m_pDoc->getOnlineAccessibilityCheck()->resetAndQueue(m_pNode);
-                });
+                            pWrtShell->SetModified();
+                        }
+                        pDlg->disposeOnce();
+                        if (m_pNode)
+                            m_pDoc->getOnlineAccessibilityCheck()->resetAndQueue(m_pNode);
+                    });
             }
         }
         break;

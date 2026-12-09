@@ -107,13 +107,15 @@ void QtInstanceMessageDialog::change_default_button(weld::Button*, weld::Button*
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (QtInstanceButton* pButton = dynamic_cast<QtInstanceButton*>(pNew))
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            if (QPushButton* pPushButton = qobject_cast<QPushButton*>(&pButton->getButton()))
-                m_pMessageDialog->setDefaultButton(pPushButton);
-        }
-    });
+            if (QtInstanceButton* pButton = dynamic_cast<QtInstanceButton*>(pNew))
+            {
+                if (QPushButton* pPushButton = qobject_cast<QPushButton*>(&pButton->getButton()))
+                    m_pMessageDialog->setDefaultButton(pPushButton);
+            }
+        });
 }
 
 std::unique_ptr<weld::Button> QtInstanceMessageDialog::weld_button_for_response(int nResponse)
@@ -179,43 +181,50 @@ void QtInstanceMessageDialog::addStandardButtons(QMessageBox& rMessageDialog,
                                                  VclButtonsType eButtonType)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([&] {
-        switch (eButtonType)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            case VclButtonsType::NONE:
-                break;
-            case VclButtonsType::Ok:
-                addButton(rMessageDialog, GetStandardText(StandardButtonType::OK), RET_OK);
-                break;
-            case VclButtonsType::Close:
-                addButton(rMessageDialog, GetStandardText(StandardButtonType::Close), RET_CLOSE);
-                break;
-            case VclButtonsType::Cancel:
-                addButton(rMessageDialog, GetStandardText(StandardButtonType::Cancel), RET_CANCEL);
-                break;
-            case VclButtonsType::YesNo:
-                addButton(rMessageDialog, GetStandardText(StandardButtonType::Yes), RET_YES);
-                addButton(rMessageDialog, GetStandardText(StandardButtonType::No), RET_NO);
-                break;
-            case VclButtonsType::OkCancel:
-                addButton(rMessageDialog, GetStandardText(StandardButtonType::OK), RET_OK);
-                addButton(rMessageDialog, GetStandardText(StandardButtonType::Cancel), RET_CANCEL);
-                break;
-            default:
-                assert(false && "Unhandled VCLButtonsType");
-        }
-    });
+            switch (eButtonType)
+            {
+                case VclButtonsType::NONE:
+                    break;
+                case VclButtonsType::Ok:
+                    addButton(rMessageDialog, GetStandardText(StandardButtonType::OK), RET_OK);
+                    break;
+                case VclButtonsType::Close:
+                    addButton(rMessageDialog, GetStandardText(StandardButtonType::Close),
+                              RET_CLOSE);
+                    break;
+                case VclButtonsType::Cancel:
+                    addButton(rMessageDialog, GetStandardText(StandardButtonType::Cancel),
+                              RET_CANCEL);
+                    break;
+                case VclButtonsType::YesNo:
+                    addButton(rMessageDialog, GetStandardText(StandardButtonType::Yes), RET_YES);
+                    addButton(rMessageDialog, GetStandardText(StandardButtonType::No), RET_NO);
+                    break;
+                case VclButtonsType::OkCancel:
+                    addButton(rMessageDialog, GetStandardText(StandardButtonType::OK), RET_OK);
+                    addButton(rMessageDialog, GetStandardText(StandardButtonType::Cancel),
+                              RET_CANCEL);
+                    break;
+                default:
+                    assert(false && "Unhandled VCLButtonsType");
+            }
+        });
 }
 
 void QtInstanceMessageDialog::addButton(QMessageBox& rMessageDialog, const OUString& rText,
                                         int nResponse)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([&] {
-        QPushButton* pButton = rMessageDialog.addButton(vclToQtStringWithAccelerator(rText),
-                                                        QMessageBox::ButtonRole::ActionRole);
-        pButton->setProperty(PROPERTY_VCL_RESPONSE_CODE, QVariant::fromValue(nResponse));
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QPushButton* pButton = rMessageDialog.addButton(vclToQtStringWithAccelerator(rText),
+                                                            QMessageBox::ButtonRole::ActionRole);
+            pButton->setProperty(PROPERTY_VCL_RESPONSE_CODE, QVariant::fromValue(nResponse));
+        });
 }
 
 void QtInstanceMessageDialog::positionExtraControlsContainer()

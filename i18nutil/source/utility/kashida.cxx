@@ -165,30 +165,31 @@ GetWordKashidaPositionArabic(const OUString& rWord, const std::vector<bool>& pVa
 
     auto fnTryInsertBefore
         = [&rWord, &nIdx, &nPrevIdx, &nKashidaPos, &nPriorityLevel, &nWordLen,
-           &pValidPositions](sal_Int32 nNewPriority, bool bIgnoreFinalYeh = false) {
-              // Exclusions:
+           &pValidPositions](sal_Int32 nNewPriority, bool bIgnoreFinalYeh = false)
+    {
+        // Exclusions:
 
-              // tdf#163105: Do not insert kashida if the position is invalid
-              if (!pValidPositions.empty() && !pValidPositions[nPrevIdx])
-              {
-                  return;
-              }
+        // tdf#163105: Do not insert kashida if the position is invalid
+        if (!pValidPositions.empty() && !pValidPositions[nPrevIdx])
+        {
+            return;
+        }
 
-              // #i98410#: prevent ZWNJ expansion
-              if (rWord[nPrevIdx] == 0x200C || rWord[nPrevIdx + 1] == 0x200C)
-              {
-                  return;
-              }
+        // #i98410#: prevent ZWNJ expansion
+        if (rWord[nPrevIdx] == 0x200C || rWord[nPrevIdx + 1] == 0x200C)
+        {
+            return;
+        }
 
-              // tdf#65344: Do not insert kashida before a final Yeh
-              if (!bIgnoreFinalYeh && nIdx == (nWordLen - 1) && isYehChar(rWord[nIdx]))
-              {
-                  return;
-              }
+        // tdf#65344: Do not insert kashida before a final Yeh
+        if (!bIgnoreFinalYeh && nIdx == (nWordLen - 1) && isYehChar(rWord[nIdx]))
+        {
+            return;
+        }
 
-              nKashidaPos = nPrevIdx;
-              nPriorityLevel = nNewPriority;
-          };
+        nKashidaPos = nPrevIdx;
+        nPriorityLevel = nNewPriority;
+    };
 
     while (nIdx < nWordLen)
     {
@@ -392,7 +393,8 @@ GetWordKashidaPositionSyriac(const OUString& rWord, const std::vector<bool>& pVa
     sal_Int32 nWordMidpoint = GetSyriacWordMidpoint(rWord);
     sal_Int32 nWordEndpoint = GetSyriacWordEndpoint(rWord);
 
-    auto fnPositionValid = [&pValidPositions, &rWord](sal_Int32 nIdx) {
+    auto fnPositionValid = [&pValidPositions, &rWord](sal_Int32 nIdx)
+    {
         // Exclusions:
 
         // tdf#163105: Do not insert kashida if the position is invalid

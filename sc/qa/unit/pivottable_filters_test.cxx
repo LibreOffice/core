@@ -359,7 +359,8 @@ CPPUNIT_TEST_FIXTURE(ScPivotTableFiltersTest, testPivotTableSharedGroupXLSX)
 
 CPPUNIT_TEST_FIXTURE(ScPivotTableFiltersTest, testPivotTableSharedDateGroupXLSX)
 {
-    auto testThis = [](ScDocument& rDoc) {
+    auto testThis = [](ScDocument& rDoc)
+    {
         // Check whether right date labels are imported for both tables
         // First table
         CPPUNIT_ASSERT_EQUAL(u"a"_ustr, rDoc.GetString(0, 2, 1));
@@ -399,7 +400,8 @@ CPPUNIT_TEST_FIXTURE(ScPivotTableFiltersTest, testPivotTableSharedDateGroupXLSX)
 
 CPPUNIT_TEST_FIXTURE(ScPivotTableFiltersTest, testPivotTableSharedNestedDateGroupXLSX)
 {
-    auto testThis = [](ScDocument& rDoc) {
+    auto testThis = [](ScDocument& rDoc)
+    {
         // Check whether right date groups are imported for both tables
         // First table
         // Years, Quarters, 'a' have compact layout so the only header contains a multi-field filter.
@@ -2506,7 +2508,8 @@ CPPUNIT_TEST_FIXTURE(ScPivotTableFiltersTest, testTdf73845)
 
 CPPUNIT_TEST_FIXTURE(ScPivotTableFiltersTest, testPivotTableCompactLayoutXLSX)
 {
-    auto testThis = [](ScDocument& rDoc) {
+    auto testThis = [](ScDocument& rDoc)
+    {
         ScDPCollection* pDPs = rDoc.GetDPCollection();
         CPPUNIT_ASSERT_MESSAGE("Failed to get a live ScDPCollection instance.", pDPs);
         CPPUNIT_ASSERT_EQUAL_MESSAGE("There should be exactly one pivot table instance.", size_t(1),
@@ -2530,7 +2533,7 @@ CPPUNIT_TEST_FIXTURE(ScPivotTableFiltersTest, testPivotTableCompactLayoutXLSX)
             { u"ccc"_ustr, ScAddress(10, 15, 0), true },
         };
 
-        for (const auto & [ aContent, aAddr, bIndented ] : aCases)
+        for (const auto& [aContent, aAddr, bIndented] : aCases)
         {
             CPPUNIT_ASSERT_EQUAL(aContent, rDoc.GetString(aAddr));
             const ScIndentItem& rIndent = rDoc.GetAttr(aAddr, ATTR_INDENT);

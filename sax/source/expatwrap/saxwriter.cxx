@@ -716,8 +716,8 @@ SaxInvalidCharacterError SaxWriterHelper::startElement(const OUString& rName,
     }
 
     m_bStartElementFinished = false; // because the '>' character is not added,
-        // because it is possible, that the "/>"
-        // characters have to add
+    // because it is possible, that the "/>"
+    // characters have to add
     return eRet;
 }
 

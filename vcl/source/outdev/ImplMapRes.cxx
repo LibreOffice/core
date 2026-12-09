@@ -41,7 +41,7 @@ ImplMapRes::ImplMapRes(const MapMode& rMapMode, tools::Long nDPIX, tools::Long n
 
 void ImplMapRes::SetMapRes(const o3tl::Length eUnit)
 {
-    const auto[nNum, nDen] = o3tl::getConversionMulDiv(eUnit, o3tl::Length::in);
+    const auto [nNum, nDen] = o3tl::getConversionMulDiv(eUnit, o3tl::Length::in);
     mfMapScX = mfMapScY = double(nNum) / nDen;
 };
 
@@ -120,7 +120,8 @@ void ImplMapRes::CalcMapResolution(const MapMode& rMapMode, tools::Long nDPIX, t
     }
     else
     {
-        auto funcCalcOffset = [](double fScale, tools::Long& rnMapOffset, tools::Long nOrigin) {
+        auto funcCalcOffset = [](double fScale, tools::Long& rnMapOffset, tools::Long nOrigin)
+        {
             assert(fScale != 0);
             // clamp so + nOrigin can't overflow tools::Long
             constexpr double fLimit = static_cast<double>(std::numeric_limits<sal_Int32>::max());

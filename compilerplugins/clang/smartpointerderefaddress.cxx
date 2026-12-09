@@ -79,9 +79,8 @@ bool cxxRecordOrBaseHasGetMethod(const CXXRecordDecl* recordDecl, const QualType
     if (cxxRecordHasGetMethod(recordDecl, expressionType))
         return true;
 
-    auto baseCallback = [&](const CXXRecordDecl* baseRecordDecl) {
-        return !cxxRecordHasGetMethod(baseRecordDecl, expressionType);
-    };
+    auto baseCallback = [&](const CXXRecordDecl* baseRecordDecl)
+    { return !cxxRecordHasGetMethod(baseRecordDecl, expressionType); };
 
     return !recordDecl->forallBases(baseCallback);
 }

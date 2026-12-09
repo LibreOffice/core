@@ -68,8 +68,7 @@ public:
     virtual OString YrsGenNewCommentId() = 0;
     virtual void YrsAddCommentImpl(SwPosition const& rPos, OString const& rCommentId) = 0;
     virtual void YrsAddComment(SwPosition const& rPos, ::std::optional<SwPosition> oAnchorStart,
-                               SwPostItField const& rField, bool isInsert)
-        = 0;
+                               SwPostItField const& rField, bool isInsert) = 0;
     virtual void YrsRemoveCommentImpl(rtl::OString const& rCommentId) = 0;
     virtual void YrsRemoveComment(SwPosition const& rPos) = 0;
     virtual void YrsNotifyCursorUpdate() = 0;
@@ -79,7 +78,7 @@ public:
 #endif
 
 protected:
-    virtual ~IDocumentState(){};
+    virtual ~IDocumentState() {};
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

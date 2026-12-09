@@ -83,7 +83,9 @@ protected:
     {
         auto xCtx = getDocumentAccessibleContext();
         return AccessibilityTools::getAccessibleObjectsForPredicate(
-            xCtx, [rText](const uno::Reference<accessibility::XAccessibleContext>& xObjCtx) {
+            xCtx,
+            [rText](const uno::Reference<accessibility::XAccessibleContext>& xObjCtx)
+            {
                 if (xObjCtx->getAccessibleRole() != accessibility::AccessibleRole::PARAGRAPH)
                     return false;
                 uno::Reference<accessibility::XAccessibleText> xText(xObjCtx, uno::UNO_QUERY);
@@ -97,10 +99,12 @@ protected:
     {
         // wait for both layouts of the paragraph to be exposed
         std::vector<css::uno::Reference<css::accessibility::XAccessibleContext>> aInstances;
-        const bool bTwoInstances = AccessibilityTools::Await([this, &rText, &aInstances] {
-            aInstances = getParagraphsWithText(rText);
-            return aInstances.size() >= 2;
-        });
+        const bool bTwoInstances = AccessibilityTools::Await(
+            [this, &rText, &aInstances]
+            {
+                aInstances = getParagraphsWithText(rText);
+                return aInstances.size() >= 2;
+            });
         CPPUNIT_ASSERT_MESSAGE("expected the same text to be laid out twice; "
                                "are all pages visible?",
                                bTwoInstances);
@@ -145,10 +149,12 @@ CPPUNIT_TEST_FIXTURE(SwA11yRepeatedContent, TestHeaderContainerGrabFocus)
 
     // wait for both layouts of the header to be exposed
     std::vector<uno::Reference<accessibility::XAccessibleContext>> aHeaders;
-    const bool bTwoHeaders = AccessibilityTools::Await([this, &aHeaders] {
-        aHeaders = getDocumentAccessiblesFromRole(accessibility::AccessibleRole::HEADER);
-        return aHeaders.size() >= 2;
-    });
+    const bool bTwoHeaders = AccessibilityTools::Await(
+        [this, &aHeaders]
+        {
+            aHeaders = getDocumentAccessiblesFromRole(accessibility::AccessibleRole::HEADER);
+            return aHeaders.size() >= 2;
+        });
 
     CPPUNIT_ASSERT_MESSAGE("expected at least two headers to be exposed", bTwoHeaders);
     CPPUNIT_ASSERT_EQUAL(size_t(2), aHeaders.size());
@@ -206,10 +212,12 @@ CPPUNIT_TEST_FIXTURE(SwA11yRepeatedContent, TestSplitParagraphCaret)
 
     // wait for both layouts of the paragraph to be exposed
     std::vector<uno::Reference<accessibility::XAccessibleContext>> aInstances;
-    const bool bTwoInstances = AccessibilityTools::Await([this, &aInstances] {
-        aInstances = getDocumentAccessiblesFromRole(accessibility::AccessibleRole::PARAGRAPH);
-        return aInstances.size() >= 2;
-    });
+    const bool bTwoInstances = AccessibilityTools::Await(
+        [this, &aInstances]
+        {
+            aInstances = getDocumentAccessiblesFromRole(accessibility::AccessibleRole::PARAGRAPH);
+            return aInstances.size() >= 2;
+        });
     CPPUNIT_ASSERT_MESSAGE("expected the paragraph to be split over two pages", bTwoInstances);
     CPPUNIT_ASSERT_EQUAL(size_t(2), aInstances.size());
 

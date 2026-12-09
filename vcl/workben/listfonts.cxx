@@ -355,10 +355,12 @@ int ListFonts::Main()
         for (int i = 0; i < pOutDev->GetFontFaceCollectionCount(); i++)
             aIndices.push_back(i);
 
-        std::sort(aIndices.begin(), aIndices.end(), [&](int a, int b) {
-            return pOutDev->GetFontMetricFromCollection(a).GetHashValueIgnoreColor()
-                   > pOutDev->GetFontMetricFromCollection(b).GetHashValueIgnoreColor();
-        });
+        std::sort(aIndices.begin(), aIndices.end(),
+                  [&](int a, int b)
+                  {
+                      return pOutDev->GetFontMetricFromCollection(a).GetHashValueIgnoreColor()
+                             > pOutDev->GetFontMetricFromCollection(b).GetHashValueIgnoreColor();
+                  });
 
         for (const auto& i : aIndices)
         {

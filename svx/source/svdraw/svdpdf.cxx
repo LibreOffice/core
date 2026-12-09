@@ -1220,7 +1220,7 @@ struct ToUnicodeData
         : pFont(nullptr)
         , pNameIndexToGlyph(&nameIndexToGlyph)
     {
-        for (const auto & [ adobe, glyphid ] : nameIndexToGlyph)
+        for (const auto& [adobe, glyphid] : nameIndexToGlyph)
         {
             if (glyphid == 0)
                 continue;

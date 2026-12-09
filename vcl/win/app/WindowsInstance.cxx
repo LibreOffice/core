@@ -327,7 +327,8 @@ OUString WindowsInstance::getOSVersionString(DWORD nBuildNumber)
 
 DWORD WindowsInstance::getWindowsBuildNumber()
 {
-    static const DWORD nResult = [] {
+    static const DWORD nResult = []
+    {
         DWORD nBuildNumber = 0;
         // use RtlGetVersion to get build number
         if (HMODULE h_ntdll = GetModuleHandleW(L"ntdll.dll"))

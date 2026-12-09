@@ -9,7 +9,8 @@
 
 #pragma once
 
-extern "C" {
+extern "C"
+{
 /// Function from the Rust UNO binding library that we'll call from LibreOffice
 void run_rust_uno_test();
 }

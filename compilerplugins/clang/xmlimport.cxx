@@ -108,10 +108,13 @@ bool XmlImport::VisitCXXMethodDecl(const CXXMethodDecl* methodDecl)
     if (loplugin::DeclCheck(cxxRecordDecl).Class("SvXMLImportContext"))
         return true;
 
-    if (!loplugin::isDerivedFrom(cxxRecordDecl, [](Decl const* decl) -> bool {
-            auto const dc = loplugin::DeclCheck(decl);
-            return bool(dc.ClassOrStruct("SvXMLImportContext").GlobalNamespace());
-        }))
+    if (!loplugin::isDerivedFrom(cxxRecordDecl,
+                                 [](Decl const* decl) -> bool
+                                 {
+                                     auto const dc = loplugin::DeclCheck(decl);
+                                     return bool(
+                                         dc.ClassOrStruct("SvXMLImportContext").GlobalNamespace());
+                                 }))
         return true;
 
     auto name = methodDecl->getName();
@@ -183,7 +186,8 @@ bool XmlImport::VisitCXXMethodDecl(const CXXMethodDecl* methodDecl)
         }
     }
 
-    auto checkEmpty = [&]() {
+    auto checkEmpty = [&]()
+    {
         if (!methodDecl->isThisDeclarationADefinition())
             return;
         auto compoundStmt = dyn_cast_or_null<CompoundStmt>(methodDecl->getBody());
@@ -196,7 +200,8 @@ bool XmlImport::VisitCXXMethodDecl(const CXXMethodDecl* methodDecl)
             report(DiagnosticsEngine::Note, "definition here", canonicalDecl->getBeginLoc())
                 << canonicalDecl->getSourceRange();
     };
-    auto checkOnlyReturn = [&]() {
+    auto checkOnlyReturn = [&]()
+    {
         if (!methodDecl->isThisDeclarationADefinition())
             return;
         auto compoundStmt = dyn_cast_or_null<CompoundStmt>(methodDecl->getBody());
@@ -276,7 +281,8 @@ bool XmlImport::VisitBinaryOperator(const BinaryOperator* binaryOp)
     auto op = binaryOp->getOpcode();
     if (op != BO_EQ && op != BO_NE)
         return true;
-    auto check2 = [&](const Expr* expr) -> void {
+    auto check2 = [&](const Expr* expr) -> void
+    {
         if (!isUInt16(expr))
             report(DiagnosticsEngine::Warning,
                    "comparing XML_TOK enum to 'sal_uInt32', expected sal_uInt16",

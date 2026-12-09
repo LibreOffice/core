@@ -846,7 +846,8 @@ SwTextContentControl* SwContentControlManager::Get(size_t nIndex)
     // Only sort now: the items may not have an associated text node by the time they are inserted
     // into the container.
     std::sort(m_aContentControls.begin(), m_aContentControls.end(),
-              [](SwTextContentControl*& pLhs, SwTextContentControl*& pRhs) -> bool {
+              [](SwTextContentControl*& pLhs, SwTextContentControl*& pRhs) -> bool
+              {
                   SwNodeOffset nIdxLHS = pLhs->GetTextNode()->GetIndex();
                   SwNodeOffset nIdxRHS = pRhs->GetTextNode()->GetIndex();
                   if (nIdxLHS == nIdxRHS)

@@ -192,7 +192,8 @@ sal_uInt64 call(bridges::cpp_uno::shared::CppInterfaceProxy* proxy,
     auto const retConv = rtd != nullptr && bridges::cpp_uno::shared::relatesToInterfaceType(rtd);
     void* retin = reinterpret_cast<void*>(indirectRet) != nullptr && !retConv
                       ? reinterpret_cast<void*>(indirectRet)
-                      : rtd == nullptr ? nullptr : alloca(rtd->nSize);
+                  : rtd == nullptr ? nullptr
+                                   : alloca(rtd->nSize);
     void** args = static_cast<void**>(alloca(count * sizeof(void*)));
     void** cppArgs = static_cast<void**>(alloca(count * sizeof(void*)));
     typelib_TypeDescription** argtds

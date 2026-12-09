@@ -147,9 +147,8 @@ BColor BColorStops::getInterpolatedBColor(double fPosition, sal_uInt32 nRequeste
         //       debug test code created by the stl. In a pro version,
         //       all is good/fast as expected
         const auto upperBound(std::upper_bound(begin(), end(), BColorStop(fPosition),
-                                               [](const BColorStop& x, const BColorStop& y) {
-                                                   return x.getStopOffset() < y.getStopOffset();
-                                               }));
+                                               [](const BColorStop& x, const BColorStop& y)
+                                               { return x.getStopOffset() < y.getStopOffset(); }));
 
         // no upper bound, done
         if (end() == upperBound)

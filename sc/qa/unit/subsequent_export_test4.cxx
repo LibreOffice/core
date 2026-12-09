@@ -594,18 +594,25 @@ CPPUNIT_TEST_FIXTURE(ScExportTest4, testHeaderFontStyleXLSX)
 
     // first line is bold.
     pTextObj->GetCharAttribs(0, rLst);
-    bool bHasBold = std::any_of(rLst.begin(), rLst.end(), [](const EECharAttrib& rAttrib) {
-        return rAttrib.pAttr->Which() == EE_CHAR_WEIGHT
-               && static_cast<const SvxWeightItem&>(*rAttrib.pAttr).GetWeight() == WEIGHT_BOLD;
-    });
+    bool bHasBold = std::any_of(
+        rLst.begin(), rLst.end(),
+        [](const EECharAttrib& rAttrib)
+        {
+            return rAttrib.pAttr->Which() == EE_CHAR_WEIGHT
+                   && static_cast<const SvxWeightItem&>(*rAttrib.pAttr).GetWeight() == WEIGHT_BOLD;
+        });
     CPPUNIT_ASSERT_MESSAGE("First line should be bold.", bHasBold);
 
     // second line is italic.
     pTextObj->GetCharAttribs(1, rLst);
-    bool bHasItalic = std::any_of(rLst.begin(), rLst.end(), [](const EECharAttrib& rAttrib) {
-        return rAttrib.pAttr->Which() == EE_CHAR_ITALIC
-               && static_cast<const SvxPostureItem&>(*rAttrib.pAttr).GetPosture() == ITALIC_NORMAL;
-    });
+    bool bHasItalic
+        = std::any_of(rLst.begin(), rLst.end(),
+                      [](const EECharAttrib& rAttrib)
+                      {
+                          return rAttrib.pAttr->Which() == EE_CHAR_ITALIC
+                                 && static_cast<const SvxPostureItem&>(*rAttrib.pAttr).GetPosture()
+                                        == ITALIC_NORMAL;
+                      });
     CPPUNIT_ASSERT_MESSAGE("Second line should be italic.", bHasItalic);
 }
 

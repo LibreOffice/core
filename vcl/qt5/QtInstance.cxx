@@ -253,7 +253,8 @@ void QtInstance::EmscriptenLightweightRunInMainThread_(std::function<void()> fun
         emscripten_sync_run_in_main_runtime_thread(
             EM_FUNC_SIG_RETURN_VALUE_V | EM_FUNC_SIG_WITH_N_PARAMETERS(1)
                 | EM_FUNC_SIG_SET_PARAM(0, EM_FUNC_SIG_PARAM_P),
-            +[](void* pf) {
+            +[](void* pf)
+            {
                 DBG_TESTNOTSOLARMUTEX();
                 SolarMutexGuard g;
                 (*static_cast<std::function<void()>*>(pf))();
@@ -315,8 +316,9 @@ QtInstance::QtInstance()
 
     // this one needs to be queued non-blocking
     // in order to have this event arriving to correct event processing loop
-    connect(this, &QtInstance::deleteObjectLaterSignal, this,
-            [](QObject* pObject) { QtInstance::deleteObjectLater(pObject); }, Qt::QueuedConnection);
+    connect(
+        this, &QtInstance::deleteObjectLaterSignal, this,
+        [](QObject* pObject) { QtInstance::deleteObjectLater(pObject); }, Qt::QueuedConnection);
 
     m_aUpdateStyleTimer.SetTimeout(50);
     m_aUpdateStyleTimer.SetInvokeHandler(LINK(this, QtInstance, updateStyleHdl));
@@ -431,11 +433,13 @@ std::unique_ptr<SalMenu> QtInstance::CreateMenu(bool bMenuBar, Menu* pVCLMenu)
 {
     SolarMutexGuard aGuard;
     std::unique_ptr<SalMenu> pRet;
-    RunInMainThread([&pRet, bMenuBar, pVCLMenu]() {
-        QtMenu* pSalMenu = new QtMenu(bMenuBar);
-        pRet.reset(pSalMenu);
-        pSalMenu->SetMenu(pVCLMenu);
-    });
+    RunInMainThread(
+        [&pRet, bMenuBar, pVCLMenu]()
+        {
+            QtMenu* pSalMenu = new QtMenu(bMenuBar);
+            pRet.reset(pSalMenu);
+            pSalMenu->SetMenu(pVCLMenu);
+        });
     assert(pRet);
     return pRet;
 }
@@ -497,7 +501,8 @@ bool QtInstance::DoYield(bool bWait, bool bHandleAllCurrentEvents)
         };
         (void)emscripten_promise_await(emscripten_proxy_promise(
             m_emscriptenThreadingData->proxyingQueue.queue, emscripten_main_runtime_thread_id(),
-            [](void* p) {
+            [](void* p)
+            {
                 Args const& args = *static_cast<Args*>(p);
                 args.bWasEvent = args.This->DoYield(args.bWait, args.bHandleAllCurrentEvents);
             },
@@ -553,15 +558,16 @@ void QtInstance::ProcessEvent(SalUserEvent aEvent)
 #if defined __EMSCRIPTEN__ && ENABLE_QT6 && HAVE_EMSCRIPTEN_JSPI                                   \
     && !HAVE_EMSCRIPTEN_PROXY_TO_PTHREAD
     SolarMutexReleaser release;
-    (void)emscripten_promise_await(
-        emscripten_proxy_promise(m_emscriptenThreadingData->proxyingQueue.queue,
-                                 m_emscriptenThreadingData->eventHandlerThread,
-                                 [](void* p) {
-                                     auto& aEvent = *static_cast<SalUserEvent*>(p);
-                                     SolarMutexGuard g;
-                                     aEvent.m_pFrame->CallCallback(aEvent.m_nEvent, aEvent.m_pData);
-                                 },
-                                 &aEvent));
+    (void)emscripten_promise_await(emscripten_proxy_promise(
+        m_emscriptenThreadingData->proxyingQueue.queue,
+        m_emscriptenThreadingData->eventHandlerThread,
+        [](void* p)
+        {
+            auto& aEvent = *static_cast<SalUserEvent*>(p);
+            SolarMutexGuard g;
+            aEvent.m_pFrame->CallCallback(aEvent.m_nEvent, aEvent.m_pData);
+        },
+        &aEvent));
 #else
     aEvent.m_pFrame->CallCallback(aEvent.m_nEvent, aEvent.m_pData);
 #endif
@@ -608,14 +614,16 @@ QtInstance::CreateClipboard(ClipboardSelectionType eSelection)
     if (it != m_aClipboards.end())
         return it->second;
 
-    rtl::Reference<QtClipboard> pClipboard = EmscriptenLightweightRunInMainThread([&eSelection] {
-        assert(QApplication::clipboard()->thread() == qApp->thread());
+    rtl::Reference<QtClipboard> pClipboard = EmscriptenLightweightRunInMainThread(
+        [&eSelection]
+        {
+            assert(QApplication::clipboard()->thread() == qApp->thread());
 
-        if (QtClipboard::isSupported(toQClipboardMode(eSelection)))
-            return rtl::Reference<QtClipboard>(new QtClipboard(eSelection));
-        SAL_WARN("vcl.qt", "Ignoring unsupported selection type");
-        return rtl::Reference<QtClipboard>();
-    });
+            if (QtClipboard::isSupported(toQClipboardMode(eSelection)))
+                return rtl::Reference<QtClipboard>(new QtClipboard(eSelection));
+            SAL_WARN("vcl.qt", "Ignoring unsupported selection type");
+            return rtl::Reference<QtClipboard>();
+        });
     if (pClipboard.is())
         m_aClipboards[eSelection] = pClipboard;
 
@@ -952,9 +960,11 @@ QtInstance::CreateMessageDialog(weld::Widget* pParent, VclMessageType eMessageTy
     if (!IsMainThread())
     {
         std::unique_ptr<weld::MessageDialog> pDialog;
-        RunInMainThread([&] {
-            pDialog = CreateMessageDialog(pParent, eMessageType, eButtonsType, rPrimaryMessage);
-        });
+        RunInMainThread(
+            [&]
+            {
+                pDialog = CreateMessageDialog(pParent, eMessageType, eButtonsType, rPrimaryMessage);
+            });
         return pDialog;
     }
 
@@ -983,10 +993,12 @@ QtInstance::CreateColorChooserDialog(weld::Window* pParent, vcl::ColorPickerMode
     SolarMutexGuard g;
 
     std::unique_ptr<weld::ColorChooserDialog> pColorChooserDialog;
-    RunInMainThread([&] {
-        QColorDialog* pDialog = new QColorDialog(GetQWidget(pParent));
-        pColorChooserDialog = std::make_unique<QtInstanceColorChooserDialog>(pDialog);
-    });
+    RunInMainThread(
+        [&]
+        {
+            QColorDialog* pDialog = new QColorDialog(GetQWidget(pParent));
+            pColorChooserDialog = std::make_unique<QtInstanceColorChooserDialog>(pDialog);
+        });
 
     return pColorChooserDialog;
 };
@@ -1003,7 +1015,8 @@ static void initResources()
 #endif
 }
 
-extern "C" {
+extern "C"
+{
 VCLPLUG_QT_PUBLIC SalInstance* create_SalInstance()
 {
     initResources();

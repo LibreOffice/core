@@ -692,16 +692,16 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest3, testTdf100348_convert_Fontwork2TextWarp
     auto aGeomPropVec
         = comphelper::sequenceToContainer<std::vector<beans::PropertyValue>>(aGeomPropSeq);
     OUString sName = u"TextPath"_ustr;
-    auto aIterator = std::find_if(
-        aGeomPropVec.begin(), aGeomPropVec.end(),
-        [sName](const beans::PropertyValue& rValue) { return rValue.Name == sName; });
+    auto aIterator = std::find_if(aGeomPropVec.begin(), aGeomPropVec.end(),
+                                  [sName](const beans::PropertyValue& rValue)
+                                  { return rValue.Name == sName; });
     CPPUNIT_ASSERT_MESSAGE("No TextPath", aIterator != aGeomPropVec.end());
 
     // Type has to be same as in original document on roundtrip.
     sName = "Type";
-    auto aIterator2 = std::find_if(
-        aGeomPropVec.begin(), aGeomPropVec.end(),
-        [sName](const beans::PropertyValue& rValue) { return rValue.Name == sName; });
+    auto aIterator2 = std::find_if(aGeomPropVec.begin(), aGeomPropVec.end(),
+                                   [sName](const beans::PropertyValue& rValue)
+                                   { return rValue.Name == sName; });
     CPPUNIT_ASSERT_MESSAGE("No Type", aIterator2 != aGeomPropVec.end());
     OUString sOwnName;
     aIterator2->Value >>= sOwnName;
@@ -709,9 +709,9 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest3, testTdf100348_convert_Fontwork2TextWarp
 
     // Adjustmentvalues need to be the same.
     sName = "AdjustmentValues";
-    auto aIterator3 = std::find_if(
-        aGeomPropVec.begin(), aGeomPropVec.end(),
-        [sName](const beans::PropertyValue& rValue) { return rValue.Name == sName; });
+    auto aIterator3 = std::find_if(aGeomPropVec.begin(), aGeomPropVec.end(),
+                                   [sName](const beans::PropertyValue& rValue)
+                                   { return rValue.Name == sName; });
     CPPUNIT_ASSERT_MESSAGE("No AdjustmentValues", aIterator3 != aGeomPropVec.end());
     uno::Sequence<drawing::EnhancedCustomShapeAdjustmentValue> aAdjValueSeq;
     aIterator3->Value >>= aAdjValueSeq;
@@ -954,9 +954,9 @@ static double getAdjustmentValue(const uno::Reference<beans::XPropertySet>& xSet
     auto aGeomPropVec
         = comphelper::sequenceToContainer<std::vector<beans::PropertyValue>>(aGeomPropSeq);
 
-    auto aIterator = std::find_if(
-        aGeomPropVec.begin(), aGeomPropVec.end(),
-        [](const beans::PropertyValue& rValue) { return rValue.Name == "AdjustmentValues"; });
+    auto aIterator = std::find_if(aGeomPropVec.begin(), aGeomPropVec.end(),
+                                  [](const beans::PropertyValue& rValue)
+                                  { return rValue.Name == "AdjustmentValues"; });
 
     if (aIterator != aGeomPropVec.end())
     {
@@ -979,9 +979,9 @@ static bool getScaleXValue(const uno::Reference<beans::XPropertySet>& xSet)
     auto aGeomPropVec
         = comphelper::sequenceToContainer<std::vector<beans::PropertyValue>>(aGeomPropSeq);
 
-    auto aIterator = std::find_if(
-        aGeomPropVec.begin(), aGeomPropVec.end(),
-        [](const beans::PropertyValue& rValue) { return rValue.Name == "TextPath"; });
+    auto aIterator = std::find_if(aGeomPropVec.begin(), aGeomPropVec.end(),
+                                  [](const beans::PropertyValue& rValue)
+                                  { return rValue.Name == "TextPath"; });
 
     if (aIterator != aGeomPropVec.end())
     {

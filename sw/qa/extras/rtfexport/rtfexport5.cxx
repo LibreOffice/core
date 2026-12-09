@@ -42,7 +42,8 @@ public:
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo63023)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XText> xHeaderText = getProperty<uno::Reference<text::XText>>(
             getStyles(u"PageStyles"_ustr)->getByName(u"Standard"_ustr), u"HeaderText"_ustr);
         // Back color was black (0) in the header, due to missing color table in the substream.
@@ -58,7 +59,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo63023)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo42109)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextTablesSupplier> xTextTablesSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xTables(xTextTablesSupplier->getTextTables(),
                                                         uno::UNO_QUERY);
@@ -78,7 +80,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo42109)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo62977)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // The middle character was imported as '?' instead of the proper unicode value.
         getRun(getParagraph(1), 1, u"\u5E74\uFF14\u6708"_ustr);
     };
@@ -90,7 +93,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo62977)
 
 CPPUNIT_TEST_FIXTURE(Test, testN818997)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // \page was ignored between two \shp tokens.
         CPPUNIT_ASSERT_EQUAL(2, getPages());
     };
@@ -102,7 +106,8 @@ CPPUNIT_TEST_FIXTURE(Test, testN818997)
 
 CPPUNIT_TEST_FIXTURE(Test, testN818997B)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // \page was ignored between two \shp tokens - this time not IsFirstParagraphInSection.
         CPPUNIT_ASSERT_EQUAL(2, getPages());
     };
@@ -114,7 +119,8 @@ CPPUNIT_TEST_FIXTURE(Test, testN818997B)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf153613_anchoredAfterPgBreak)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // An anchored TO character image (followed by nothing) anchors before the page break, no split.
         CPPUNIT_ASSERT_EQUAL(2, getPages());
         CPPUNIT_ASSERT_EQUAL(3, getParagraphs());
@@ -130,7 +136,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf153613_anchoredAfterPgBreak)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf153613_anchoredAfterPgBreak2)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // An anchored TO character image, followed by more characters moves to the following page
         CPPUNIT_ASSERT_EQUAL(2, getPages());
         CPPUNIT_ASSERT_EQUAL(3, getParagraphs());
@@ -146,7 +153,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf153613_anchoredAfterPgBreak2)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf153613_anchoredAfterPgBreak4)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // An anchored TO character image (followed by nothing) anchors before the page break, no split.
         // This differs from #1 only in that it has a preceding character run before the page break.
         CPPUNIT_ASSERT_EQUAL(2, getPages());
@@ -163,7 +171,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf153613_anchoredAfterPgBreak4)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf153613_anchoredAfterPgBreak5)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Two anchored TO character images (followed by nothing) splits & anchors after the page break
         // This differs from #1 only in that it has two anchored images.
         CPPUNIT_ASSERT_EQUAL(2, getPages());
@@ -180,7 +189,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf153613_anchoredAfterPgBreak5)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf153613_inlineAfterPgBreak)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // An inline AS character image moves to the following page when after the page break.
         CPPUNIT_ASSERT_EQUAL(2, getPages());
         CPPUNIT_ASSERT_EQUAL(3, getParagraphs());
@@ -196,7 +206,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf153613_inlineAfterPgBreak)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf153613_inlineAfterPgBreak2)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // An inline AS character image moves to the following page when after the page break.
         // The difference from the previous test is that it is not the first character run
         CPPUNIT_ASSERT_EQUAL(2, getPages());
@@ -214,7 +225,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf153613_inlineAfterPgBreak2)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo64671)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Additional '}' was inserted before the special character.
         getRun(getParagraph(1), 1, u"\u017D"_ustr);
     };
@@ -242,7 +254,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo62044)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo70578)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Style without explicit \s0 was not imported as the default style
         uno::Reference<beans::XPropertySet> xPropertySet(
             getStyles(u"ParagraphStyles"_ustr)->getByName(u"Subtitle"_ustr), uno::UNO_QUERY);
@@ -261,7 +274,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo70578)
 
 CPPUNIT_TEST_FIXTURE(Test, testN825305)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // The problem was that the textbox wasn't transparent, due to unimplemented fFilled == 0.
         uno::Reference<beans::XPropertyState> xPropertyState(getShape(2), uno::UNO_QUERY);
         CPPUNIT_ASSERT_EQUAL(Color(0x000064),
@@ -279,7 +293,8 @@ CPPUNIT_TEST_FIXTURE(Test, testN825305)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf106953)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(1270),
                              getProperty<sal_Int32>(getParagraph(1), u"ParaLeftMargin"_ustr));
         auto xRules = getProperty<uno::Reference<container::XIndexAccess>>(
@@ -296,7 +311,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf106953)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf112208)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(-2000),
                              getProperty<sal_Int32>(getParagraph(1), u"ParaFirstLineIndent"_ustr));
         CPPUNIT_ASSERT_EQUAL(1, getPages());
@@ -309,7 +325,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf112208)
 
 CPPUNIT_TEST_FIXTURE(Test, testParaBottomMargin)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<beans::XPropertySet> xPropertySet(
             getStyles(u"ParagraphStyles"_ustr)->getByName(u"Standard"_ustr), uno::UNO_QUERY);
         CPPUNIT_ASSERT_EQUAL(sal_Int32(353),
@@ -367,7 +384,8 @@ CPPUNIT_TEST_FIXTURE(Test, testParaStyleBottomMargin2)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo66040)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was 0 (no shapes were imported), we want two textframes.
         CPPUNIT_ASSERT_EQUAL(2, getShapes());
 
@@ -396,7 +414,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo66040)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo77996)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // all styles were imported as name "0"
         uno::Reference<container::XNameAccess> xChars(getStyles(u"CharacterStyles"_ustr));
         CPPUNIT_ASSERT(!xChars->hasByName(u"0"_ustr));
@@ -428,7 +447,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo77996)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo47802)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Shape inside table was ignored.
         CPPUNIT_ASSERT_EQUAL(1, getShapes());
     };
@@ -440,7 +460,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo47802)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo39001)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Document was of 4 pages, \sect at the end of the doc wasn't ignored.
         CPPUNIT_ASSERT_EQUAL(3, getPages());
     };
@@ -452,7 +473,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo39001)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo54900)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextTablesSupplier> xTextTablesSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xTables(xTextTablesSupplier->getTextTables(),
                                                         uno::UNO_QUERY);
@@ -471,7 +493,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo54900)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo64637)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // The problem was that the custom "Company" property was added twice, the second invocation resulted in an exception.
         uno::Reference<document::XDocumentPropertiesSupplier> xDocumentPropertiesSupplier(
             mxComponent, uno::UNO_QUERY);
@@ -488,7 +511,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo64637)
 
 CPPUNIT_TEST_FIXTURE(Test, testN820504)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // The shape was anchored at-page instead of at-character (that's incorrect as Word only supports at-character and as-character).
         CPPUNIT_ASSERT_EQUAL(
             text::TextContentAnchorType_AT_CHARACTER,
@@ -502,7 +526,8 @@ CPPUNIT_TEST_FIXTURE(Test, testN820504)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo67498)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Left margin of the default page style wasn't set (was 2000).
         CPPUNIT_ASSERT_EQUAL(
             sal_Int32(convertTwipToMm100(5954)),
@@ -517,7 +542,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo67498)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo44715)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextTable> xTable(getParagraphOrTable(1), uno::UNO_QUERY);
         uno::Reference<text::XTextRange> xCell(xTable->getCellByName(u"A1"_ustr), uno::UNO_QUERY);
         // Style information wasn't reset, which caused character height to be 16.
@@ -532,7 +558,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo44715)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo68076)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Encoding of the last char was wrong (more 'o' than 'y').
         getParagraph(1, u"\u041E\u0431\u044A\u0435\u043A\u0442 \u2013 \u0443"_ustr);
     };
@@ -544,7 +571,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo68076)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo70221)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // The picture was imported twice.
         CPPUNIT_ASSERT_EQUAL(1, getShapes());
     };
@@ -556,7 +584,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo70221)
 
 CPPUNIT_TEST_FIXTURE(Test, testCp1000018)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // The problem was that the empty paragraph at the end of the footnote got
         // lost during import.
         uno::Reference<text::XFootnotesSupplier> xFootnotesSupplier(mxComponent, uno::UNO_QUERY);
@@ -575,7 +604,8 @@ CPPUNIT_TEST_FIXTURE(Test, testCp1000018)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo94835)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // The picture was imported twice.
         CPPUNIT_ASSERT_EQUAL(19, getShapes());
     };
@@ -586,7 +616,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo94835)
 }
 CPPUNIT_TEST_FIXTURE(Test, testNestedTable)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // nested table in second cell was missing
         uno::Reference<text::XTextTablesSupplier> xTextTablesSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xTables(xTextTablesSupplier->getTextTables(),
@@ -646,7 +677,8 @@ CPPUNIT_TEST_FIXTURE(Test, testNestedTable)
 
 CPPUNIT_TEST_FIXTURE(Test, testFooterPara)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // check that paragraph properties in footer are imported
         uno::Reference<text::XText> xFooterText = getProperty<uno::Reference<text::XText>>(
             getStyles(u"PageStyles"_ustr)->getByName(u"Standard"_ustr), u"FooterTextFirst"_ustr);
@@ -666,7 +698,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFooterPara)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf107413)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         CPPUNIT_ASSERT_EQUAL(1, getPages());
 
         xmlDocUniquePtr pDump = parseLayoutDump();
@@ -709,7 +742,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf107413)
 
 CPPUNIT_TEST_FIXTURE(Test, testCp1000016)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // The single-line document had a second fake empty para on Windows.
         CPPUNIT_ASSERT_EQUAL(1, getParagraphs());
     };
@@ -721,7 +755,8 @@ CPPUNIT_TEST_FIXTURE(Test, testCp1000016)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo65090)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextTablesSupplier> xTablesSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xTables(xTablesSupplier->getTextTables(),
                                                         uno::UNO_QUERY);
@@ -741,7 +776,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo65090)
 
 CPPUNIT_TEST_FIXTURE(Test, testTableBorderDefaults)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // table borders without \brdrw were not imported
         uno::Reference<text::XTextTablesSupplier> xTextTablesSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xTables(xTextTablesSupplier->getTextTables(),
@@ -809,7 +845,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTableBorderDefaults)
 
 CPPUNIT_TEST_FIXTURE(Test, testShpzDhgt)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Test that shpz has priority over dhgt and not the other way around.
         // Drawpage is sorted by ZOrder, so first should be red (back).
         CPPUNIT_ASSERT_EQUAL(COL_LIGHTRED, getProperty<Color>(getShape(1), u"FillColor"_ustr));
@@ -824,7 +861,8 @@ CPPUNIT_TEST_FIXTURE(Test, testShpzDhgt)
 
 CPPUNIT_TEST_FIXTURE(Test, testLevelfollow)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<container::XIndexAccess> xNum1Levels
             = getProperty<uno::Reference<container::XIndexAccess>>(
                 getStyles(u"NumberingStyles"_ustr)->getByName(u"WWNum1"_ustr),
@@ -860,7 +898,8 @@ CPPUNIT_TEST_FIXTURE(Test, testLevelfollow)
 
 CPPUNIT_TEST_FIXTURE(Test, testCharColor)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was -1: character color wasn't set.
         CPPUNIT_ASSERT_EQUAL(Color(0x365F91),
                              getProperty<Color>(getParagraph(1), u"CharColor"_ustr));
@@ -873,7 +912,8 @@ CPPUNIT_TEST_FIXTURE(Test, testCharColor)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo69289)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextTablesSupplier> xTextTablesSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xTables(xTextTablesSupplier->getTextTables(),
                                                         uno::UNO_QUERY);
@@ -893,7 +933,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo69289)
 
 CPPUNIT_TEST_FIXTURE(Test, testDptxbxRelation)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was FRAME, not PAGE_FRAME, even if dobxpage is in the document.
         CPPUNIT_ASSERT_EQUAL(text::RelOrientation::PAGE_FRAME,
                              getProperty<sal_Int16>(getShape(1), u"HoriOrientRelation"_ustr));
@@ -906,7 +947,8 @@ CPPUNIT_TEST_FIXTURE(Test, testDptxbxRelation)
 
 CPPUNIT_TEST_FIXTURE(Test, testDprectAnchor)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was at-page, which is not something Word supports, so clearly an import error.
         CPPUNIT_ASSERT_EQUAL(
             text::TextContentAnchorType_AT_CHARACTER,
@@ -920,7 +962,8 @@ CPPUNIT_TEST_FIXTURE(Test, testDprectAnchor)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo76628)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Should be 'SAMPLE' in Russian, was garbage.
         getParagraph(1, u"\u041E\u0411\u0420\u0410\u0417\u0415\u0426"_ustr);
 
@@ -939,7 +982,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo76628)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo77267)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Paragraph was aligned to left, should be center.
         CPPUNIT_ASSERT_EQUAL(style::ParagraphAdjust_CENTER,
                              static_cast<style::ParagraphAdjust>(
@@ -953,7 +997,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo77267)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo75735)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Number of tabstops in the second paragraph should be 3, was 6.
         CPPUNIT_ASSERT_EQUAL(sal_Int32(3), getProperty<uno::Sequence<style::TabStop>>(
                                                getParagraph(2), u"ParaTabStops"_ustr)
@@ -967,7 +1012,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo75735)
 
 CPPUNIT_TEST_FIXTURE(Test, testFontOverride)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was "Times New Roman".
         CPPUNIT_ASSERT_EQUAL(
             u"Arial"_ustr, getProperty<OUString>(getRun(getParagraph(1), 1), u"CharFontName"_ustr));
@@ -980,7 +1026,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFontOverride)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo73241)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was 2, page break in table wasn't ignored.
         CPPUNIT_ASSERT_EQUAL(1, getPages());
     };
@@ -992,7 +1039,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo73241)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo80905)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextFieldsSupplier> xTextFieldsSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XEnumerationAccess> xFieldsAccess(
             xTextFieldsSupplier->getTextFields());
@@ -1009,7 +1057,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo80905)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo82106)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Tab was missing after footnote not containing a tab.
         getParagraph(2, u"before\tafter"_ustr);
     };
@@ -1021,7 +1070,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo82106)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo74229)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextTablesSupplier> xTextTablesSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xTables(xTextTablesSupplier->getTextTables(),
                                                         uno::UNO_QUERY);
@@ -1039,7 +1089,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo74229)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo79959)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was false, as the style was imported as " Test", i.e. no whitespace stripping.
         CPPUNIT_ASSERT_EQUAL(
             true, static_cast<bool>(getStyles(u"ParagraphStyles"_ustr)->hasByName(u"Test"_ustr)));
@@ -1052,7 +1103,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo79959)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo82078)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was awt::FontWeight::BOLD, i.e. the second run was bold, when it should be normal.
         CPPUNIT_ASSERT_EQUAL(awt::FontWeight::NORMAL,
                              getProperty<float>(getRun(getParagraph(1), 2), u"CharWeight"_ustr));
@@ -1065,7 +1117,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo82078)
 
 CPPUNIT_TEST_FIXTURE(Test, testCsBold)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was awt::FontWeight::NORMAL, i.e. the first run was bold, when it should be bold (applied character style without direct formatting).
         CPPUNIT_ASSERT_EQUAL(awt::FontWeight::BOLD,
                              getProperty<float>(getRun(getParagraph(1), 1), u"CharWeight"_ustr));
@@ -1078,7 +1131,8 @@ CPPUNIT_TEST_FIXTURE(Test, testCsBold)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo84679)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // The problem was that the paragraph in A1 had some bottom margin, but it should not.
         uno::Reference<text::XTextTablesSupplier> xTextTablesSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xTables(xTextTablesSupplier->getTextTables(),
@@ -1098,7 +1152,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo84679)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf123393)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextTablesSupplier> xTextTablesSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xTables(xTextTablesSupplier->getTextTables(),
                                                         uno::UNO_QUERY);
@@ -1118,7 +1173,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf123393)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo83464)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Problem was that the text in the textframe had wrong font.
         uno::Reference<text::XTextRange> xFrameText(getShape(1), uno::UNO_QUERY);
         CPPUNIT_ASSERT_EQUAL(u"Hello"_ustr, xFrameText->getString());
@@ -1136,7 +1192,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo83464)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo86761)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was 26, even if the picture should have no border, due to fLine=0.
         CPPUNIT_ASSERT_EQUAL(
             static_cast<sal_uInt32>(0),
@@ -1150,7 +1207,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo86761)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo82859)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was 0: "0xffffff" was converted to 0, i.e. the background was black instead of the default.
         CPPUNIT_ASSERT_EQUAL(COL_AUTO, getProperty<Color>(getShape(1), u"BackColor"_ustr));
     };
@@ -1162,7 +1220,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo82859)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo82076)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Footnote position was wrong: should be at the end of the B1 cell.
         uno::Reference<text::XTextTablesSupplier> xTextTablesSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xTables(xTextTablesSupplier->getTextTables(),
@@ -1183,7 +1242,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo82076)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo83204)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was Standard, \sN was ignored after \bkmkstart and \pard.
         CPPUNIT_ASSERT_EQUAL(u"Heading 1"_ustr,
                              getProperty<OUString>(getParagraph(1), u"ParaStyleName"_ustr));

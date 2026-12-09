@@ -69,8 +69,7 @@ public:
     /** Prepares the encryption when the password is entered */
     virtual bool prepareEncryption(
         const css::uno::Reference<css::beans::XMaterialHolder>& xEncryptionMaterialHolder,
-        PDFEncryptionProperties& rProperties)
-        = 0;
+        PDFEncryptionProperties& rProperties) = 0;
 
     /** Set up the keys and does a sanity check */
     virtual void setupKeysAndCheck(PDFEncryptionProperties& rProperties) = 0;
@@ -83,8 +82,7 @@ public:
 
     /** Encrypts the input and stores into the output */
     virtual void encrypt(const void* pInput, sal_uInt64 nInputSize, std::vector<sal_uInt8>& rOutput,
-                         sal_uInt64 nOutputSize)
-        = 0;
+                         sal_uInt64 nOutputSize) = 0;
 
     void enableStreamEncryption() { m_bEncryptThisStream = true; }
     void disableStreamEncryption() { m_bEncryptThisStream = false; }

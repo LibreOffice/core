@@ -35,7 +35,8 @@
 namespace comphelper
 {
 /// BaseClass must inherit from comphelper::UnoImplBase (provides m_aMutex, m_bDisposed).
-template <typename T> concept IsUnoImplBase = std::derived_from<T, comphelper::UnoImplBase>;
+template <typename T>
+concept IsUnoImplBase = std::derived_from<T, comphelper::UnoImplBase>;
 
 namespace detail
 {
@@ -97,9 +98,9 @@ public:
 private:
     const css::beans::Property* findByName(const OUString& rName) const
     {
-        return std::lower_bound(
-            m_aProperties.begin(), m_aProperties.end(), rName,
-            [](const css::beans::Property& p, const OUString& n) { return p.Name < n; });
+        return std::lower_bound(m_aProperties.begin(), m_aProperties.end(), rName,
+                                [](const css::beans::Property& p, const OUString& n)
+                                { return p.Name < n; });
     }
 };
 
@@ -296,8 +297,7 @@ protected:
     /// Convert and validate a property value.
     virtual bool convertFastPropertyValue(std::unique_lock<std::mutex>& rGuard,
                                           css::uno::Any& rConvertedValue, css::uno::Any& rOldValue,
-                                          sal_Int32 nHandle, const css::uno::Any& rValue)
-        = 0;
+                                          sal_Int32 nHandle, const css::uno::Any& rValue) = 0;
 
     /// Set a property without broadcasting.
     virtual void setFastPropertyValue_NoBroadcast(std::unique_lock<std::mutex>& rGuard,

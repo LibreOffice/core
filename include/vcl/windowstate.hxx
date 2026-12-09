@@ -60,7 +60,7 @@ enum class WindowDataMask
     PosSize = Pos | Size,
     PosSizeState = Pos | Size | State,
     All = X | Y | Width | Height | MaximizedX | MaximizedY | MaximizedWidth | MaximizedHeight
-          | State | Minimized
+        | State | Minimized
 };
 
 class VCL_PLUGIN_PUBLIC WindowData final : public WindowPosSize

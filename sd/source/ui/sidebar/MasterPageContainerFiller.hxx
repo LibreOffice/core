@@ -43,8 +43,7 @@ public:
     {
     public:
         virtual MasterPageContainer::Token
-        PutMasterPage(const SharedMasterPageDescriptor& rpDescriptor)
-            = 0;
+        PutMasterPage(const SharedMasterPageDescriptor& rpDescriptor) = 0;
         /** This method is called when all Impress templates have been added
             to the container via the PutMasterPage() method.
         */

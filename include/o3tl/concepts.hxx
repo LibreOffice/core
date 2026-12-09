@@ -34,13 +34,17 @@ namespace o3tl
 {
 // Taken from the C++20 spec:
 
-template <typename T> concept integral = std::is_integral_v<T>;
+template <typename T>
+concept integral = std::is_integral_v<T>;
 
-template <typename T> concept signed_integral = integral<T>&& std::is_signed_v<T>;
+template <typename T>
+concept signed_integral = integral<T> && std::is_signed_v<T>;
 
-template <typename T> concept unsigned_integral = integral<T> && !signed_integral<T>;
+template <typename T>
+concept unsigned_integral = integral<T> && !signed_integral<T>;
 
-template <typename T> concept floating_point = std::is_floating_point_v<T>;
+template <typename T>
+concept floating_point = std::is_floating_point_v<T>;
 }
 
 #endif
@@ -48,8 +52,10 @@ template <typename T> concept floating_point = std::is_floating_point_v<T>;
 // Common concepts
 namespace o3tl
 {
-template <typename T> concept type_32_bit = sizeof(T) == 4;
-template <typename T> concept type_64_bit = sizeof(T) == 8;
+template <typename T>
+concept type_32_bit = sizeof(T) == 4;
+template <typename T>
+concept type_64_bit = sizeof(T) == 8;
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

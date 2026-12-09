@@ -117,9 +117,9 @@ css::uno::Any InvocationHelper::invoke(css::script::XInvocation* pInvocation,
     css::uno::Reference<css::script::XInvocation> xInvocation(pInvocation);
     css::uno::Any aRet = xMethod->invoke(css::uno::Any(xInvocation), aInvokeParams);
 
-    size_t nOutParams = std::count_if(
-        std::cbegin(aParamInfos), std::cend(aParamInfos),
-        [](const auto& rParamInfo) { return rParamInfo.aMode != css::reflection::ParamMode_IN; });
+    size_t nOutParams
+        = std::count_if(std::cbegin(aParamInfos), std::cend(aParamInfos), [](const auto& rParamInfo)
+                        { return rParamInfo.aMode != css::reflection::ParamMode_IN; });
     aOutParamIndex.realloc(nOutParams);
     aOutParam.realloc(nOutParams);
 

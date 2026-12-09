@@ -18,8 +18,9 @@
 /* Union for storing the mathml attribute value */
 /*************************************************************************************************/
 
-union SmMlAttributeValue {
-    SmMlAttributeValue(){};
+union SmMlAttributeValue
+{
+    SmMlAttributeValue() {};
 
     struct SmMlAccent m_aAccent;
     struct SmMlDir m_aDir;
@@ -59,7 +60,7 @@ private:
 public:
     SmMlAttribute()
         : m_aSmMlAttributeValueType(SmMlAttributeValueType::NMlEmpty)
-        , m_bSet(false){};
+        , m_bSet(false) {};
 
     ~SmMlAttribute() { clearPreviousAttributeValue(); };
 

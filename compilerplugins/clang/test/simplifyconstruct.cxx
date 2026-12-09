@@ -44,10 +44,12 @@ struct IUnknown
 };
 void func2()
 {
-    std::unique_ptr<IUnknown, void (*)(IUnknown * p)> aITypeLibGuard(nullptr, [](IUnknown* p) {
-        if (p)
-            p->Release();
-    });
+    std::unique_ptr<IUnknown, void (*)(IUnknown* p)> aITypeLibGuard(nullptr,
+                                                                    [](IUnknown* p)
+                                                                    {
+                                                                        if (p)
+                                                                            p->Release();
+                                                                    });
 }
 }
 

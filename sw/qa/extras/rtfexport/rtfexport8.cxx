@@ -61,7 +61,8 @@ public:
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf155663)
 {
-    auto verify = [this](bool bIsExport = false) {
+    auto verify = [this](bool bIsExport = false)
+    {
         auto const xShape(getShape(1));
         if (!bIsExport)
         {
@@ -90,7 +91,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf155663)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf158586_0)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // The specified page break must be lost because it is in a text frame
         CPPUNIT_ASSERT_EQUAL(1, getPages());
         CPPUNIT_ASSERT_EQUAL(1, getParagraphs());
@@ -108,7 +110,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf158586_0)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf158586_0B)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // The specified page break must be lost because it is in a text frame
         CPPUNIT_ASSERT_EQUAL(1, getPages());
         CPPUNIT_ASSERT_EQUAL(1, getParagraphs());
@@ -126,7 +129,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf158586_0B)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf158586_1)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // None of the specified text frame settings initiates a real text frame - page break not lost
         CPPUNIT_ASSERT_EQUAL(2, getPages());
         CPPUNIT_ASSERT_EQUAL(2, getParagraphs());
@@ -145,7 +149,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf158586_1)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf158586_1header)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // None of the specified text frame settings initiates a real text frame - page break not lost
         CPPUNIT_ASSERT_EQUAL(2, getPages());
         CPPUNIT_ASSERT_EQUAL(2, getParagraphs());
@@ -164,7 +169,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf158586_1header)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf158586_lostFrame)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // The anchor and align properties are sufficient to define a frame
         xmlDocUniquePtr pLayout = parseLayoutDump();
         assertXPath(pLayout, "//anchored", 1);
@@ -181,7 +187,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf158586_lostFrame)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf166953)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         xmlDocUniquePtr pLayout = parseLayoutDump();
         assertXPath(pLayout, "/root/page[1]/body/tab/row[1]/infos/bounds", "width", u"14149");
         // the problem was that this width was 544
@@ -251,7 +258,8 @@ CPPUNIT_TEST_FIXTURE(Test, testEndnotesAtSectEndRTF)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf158983)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // the problem was that the page break was missing and the shapes were
         // all anchored to the same node
 
@@ -278,7 +286,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf158983)
 
 CPPUNIT_TEST_FIXTURE(Test, testAnnotationPar)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // the problem was that the paragraph break following annotation was missing
         CPPUNIT_ASSERT_EQUAL(2, getParagraphs());
         CPPUNIT_ASSERT_EQUAL(
@@ -301,7 +310,8 @@ CPPUNIT_TEST_FIXTURE(Test, testAnnotationPar)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf158826_extraCR)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Note: this is a hand-minimized sample, and very likely doesn't follow RTF { } rules...
 
         // The page break defined before the document content should not cause a page break
@@ -340,7 +350,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf159824_axialGradient)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf159824_gradientAngle1)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // given a frame with a white (top) to lime (bottom) linear gradient at an RTF 1° angle
         uno::Reference<text::XTextFramesSupplier> xTextFramesSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xIndexAccess(xTextFramesSupplier->getTextFrames(),
@@ -369,7 +380,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf159824_gradientAngle1)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf159824_gradientAngle2)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This file is identical to gradientAngle1 except that the fillAngle is -2° instead of 1°.
 
         // given a frame with a lime (top) to white (bottom) linear gradient at an RTF -2° angle.
@@ -400,7 +412,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf159824_gradientAngle2)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf159824_gradientAngle3)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This file is identical to gradientAngle1 except that the fillAngle is 181° instead of 1°.
 
         // given a frame with a lime (top) to white (bottom) linear gradient at an RTF 181° angle.
@@ -430,7 +443,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf159824_gradientAngle3)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf159824_gradientAngle4)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This file is identical to gradientAngle1 except that the fillAngle is -90° instead of 1°.
 
         // given a frame with a white (left) to lime (right) linear gradient at an RTF -90° angle
@@ -462,7 +476,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf159824_gradientAngle4)
 CPPUNIT_TEST_FIXTURE(Test, testTdf160976_headerFooter)
 {
     // given a nasty ODT with first-even-odd page styles, emulate using RTF's abilities
-    auto verify = [this](bool bIsExported = false) {
+    auto verify = [this](bool bIsExported = false)
+    {
         // Sanity check - always good to test when dealing with page styles and breaks.
         CPPUNIT_ASSERT_EQUAL(3, getPages());
 
@@ -494,7 +509,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf160976_headerFooter)
 CPPUNIT_TEST_FIXTURE(Test, testTdf160976_headerFooter2)
 {
     // given a typical ODT with first-follow page styles, emulate using RTF's abilities
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Sanity check - always good to test when dealing with page styles and breaks.
         CPPUNIT_ASSERT_EQUAL(3, getPages());
 
@@ -512,7 +528,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf160976_headerFooter2)
 CPPUNIT_TEST_FIXTURE(Test, testTdf160976_headerFooter3)
 {
     // given a simple ODT with typical "different first" on the default page style
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Sanity check - always good to test when dealing with page styles and breaks.
         CPPUNIT_ASSERT_EQUAL(3, getPages());
 
@@ -547,7 +564,8 @@ CPPUNIT_TEST_FIXTURE(Test, testSectionBreakAfterSection)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf158830)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         //check centered text in table
         uno::Reference<text::XTextTablesSupplier> xTextTablesSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xTables(xTextTablesSupplier->getTextTables(),
@@ -567,7 +585,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf158830)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf158978)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         //check right alignment in table1 or table3
         uno::Reference<text::XTextTablesSupplier> xTextTablesSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xTables(xTextTablesSupplier->getTextTables(),
@@ -634,7 +653,8 @@ CPPUNIT_TEST_FIXTURE(Test, testChangesAuthor)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf158982)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         //check table count == 6
         // check left margin in a cell of the last table
         //
@@ -656,7 +676,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf158982)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf161864)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         //check bullet size at position 0, 22, 45 with 4/11/16 pt
         uno::Reference<text::XTextDocument> xTextDocument(mxComponent, uno::UNO_QUERY);
         uno::Reference<text::XText> xText = xTextDocument->getText();
@@ -679,7 +700,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf161864)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf161878)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         //check that the IF field is a pos 2
         uno::Reference<text::XTextDocument> xTextDocument(mxComponent, uno::UNO_QUERY);
         uno::Reference<text::XText> xText = xTextDocument->getText();
@@ -697,7 +719,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf161878)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf165564)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         auto para1 = getParagraph(1);
         CPPUNIT_ASSERT_EQUAL(u"iXEndnote testiiY"_ustr, para1->getString());
         auto para2 = getParagraph(2);
@@ -1337,7 +1360,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf134614_TOC_indent)
 
     // Check that a position is inside a given RTF group scope. Returns true if nPos is reached
     // before the scope closes.
-    auto isInsideScope = [&aRtfContent](sal_Int32 nScopeStart, sal_Int32 nPos) {
+    auto isInsideScope = [&aRtfContent](sal_Int32 nScopeStart, sal_Int32 nPos)
+    {
         int nDepth = 1; // the opening { is before nScopeStart
         for (sal_Int32 i = nScopeStart; i < aRtfContent.getLength(); ++i)
         {

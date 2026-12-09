@@ -42,7 +42,8 @@ void lcl_AddPropertiesToVector(std::vector<beans::Property>& rOutProperties)
 
 ::cppu::OPropertyArrayHelper& StaticHistogramChartTypeTemplateInfoHelper()
 {
-    static ::cppu::OPropertyArrayHelper aPropHelper = []() {
+    static ::cppu::OPropertyArrayHelper aPropHelper = []()
+    {
         std::vector<css::beans::Property> aProperties;
         lcl_AddPropertiesToVector(aProperties);
 
@@ -74,7 +75,7 @@ StackMode HistogramChartTypeTemplate::getStackMode(sal_Int32 /* nChartTypeIndex 
 }
 
 rtl::Reference<ChartType>
-    HistogramChartTypeTemplate::getChartTypeForIndex(sal_Int32 /*nChartTypeIndex*/)
+HistogramChartTypeTemplate::getChartTypeForIndex(sal_Int32 /*nChartTypeIndex*/)
 {
     return new HistogramChartType();
 }
@@ -90,7 +91,8 @@ rtl::Reference<ChartType> HistogramChartTypeTemplate::getChartTypeForNewSeries2(
 // ____ OPropertySet ____
 void HistogramChartTypeTemplate::GetDefaultValue(sal_Int32 nHandle, uno::Any& rAny) const
 {
-    static ::chart::tPropertyValueMap aStaticDefaults = []() {
+    static ::chart::tPropertyValueMap aStaticDefaults = []()
+    {
         ::chart::tPropertyValueMap aTmp;
         ::chart::PropertyHelper::setPropertyValueDefault<sal_Int32>(
             aTmp, PROP_HISTOGRAM_TEMPLATE_DIMENSION, 2);

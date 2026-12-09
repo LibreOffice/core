@@ -13,7 +13,8 @@
 #include <sal/types.h>
 
 #if defined __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 void* osl_aligned_alloc(sal_Size align, sal_Size size);

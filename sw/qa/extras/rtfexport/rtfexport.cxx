@@ -50,7 +50,8 @@ public:
 
 CPPUNIT_TEST_FIXTURE(Test, testZoom)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<frame::XModel> xModel(mxComponent, uno::UNO_QUERY);
         uno::Reference<view::XViewSettingsSupplier> xViewSettingsSupplier(
             xModel->getCurrentController(), uno::UNO_QUERY);
@@ -76,7 +77,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo38176)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo49683)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<document::XDocumentPropertiesSupplier> xDocumentPropertiesSupplier(
             mxComponent, uno::UNO_QUERY);
         uno::Reference<document::XDocumentProperties> xDocumentProperties(
@@ -94,7 +96,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo49683)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo50087)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<document::XDocumentPropertiesSupplier> xDocumentPropertiesSupplier(
             mxComponent, uno::UNO_QUERY);
         uno::Reference<document::XDocumentProperties> xDocumentProperties(
@@ -112,7 +115,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo50087)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo50831)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextDocument> xTextDocument(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XEnumerationAccess> xParaEnumAccess(xTextDocument->getText(),
                                                                       uno::UNO_QUERY);
@@ -161,7 +165,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo48335)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo38244)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // See ooxmlexport's testFdo38244().
         // Test comment range feature.
         uno::Reference<text::XTextDocument> xTextDocument(mxComponent, uno::UNO_QUERY);
@@ -210,7 +215,8 @@ CPPUNIT_TEST_FIXTURE(Test, testCommentsNested)
 
 CPPUNIT_TEST_FIXTURE(Test, testMathAccents)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         OUString aActual = getFormula(getRun(getParagraph(1), 1));
         CPPUNIT_ASSERT_EQUAL(u"acute {a} grave {a} check {a} breve {a} circle {a} widevec {a} "
                              "widetilde {a} widehat {a} dot {a} widevec {a} widevec {a} widetilde "
@@ -235,7 +241,8 @@ CPPUNIT_TEST_FIXTURE(Test, testMathEqarray)
 
 CPPUNIT_TEST_FIXTURE(Test, testMathD)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         OUString aActual = getFormula(getRun(getParagraph(1), 1));
         CPPUNIT_ASSERT_EQUAL(
             u"left (x mline y mline z right ) left (1 right ) left [2 right ] left "
@@ -268,7 +275,8 @@ CPPUNIT_TEST_FIXTURE(Test, testMathLim)
 
 CPPUNIT_TEST_FIXTURE(Test, testMathMatrix)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         OUString aActual = getFormula(getRun(getParagraph(1), 1));
         CPPUNIT_ASSERT_EQUAL(u"left [matrix {1 # 2 ## 3 # 4} right ]"_ustr, aActual);
     };
@@ -280,7 +288,8 @@ CPPUNIT_TEST_FIXTURE(Test, testMathMatrix)
 
 CPPUNIT_TEST_FIXTURE(Test, testMathBox)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         OUString aActual = getFormula(getRun(getParagraph(1), 1));
         CPPUNIT_ASSERT_EQUAL(u"a"_ustr, aActual);
     };
@@ -350,7 +359,8 @@ CPPUNIT_TEST_FIXTURE(Test, testMathNary)
 
 CPPUNIT_TEST_FIXTURE(Test, testMathLimupp)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         OUString aActual = getFormula(getRun(getParagraph(1), 1));
         CPPUNIT_ASSERT_EQUAL(u"{abcd} overbrace {4}"_ustr, aActual);
 
@@ -365,7 +375,8 @@ CPPUNIT_TEST_FIXTURE(Test, testMathLimupp)
 
 CPPUNIT_TEST_FIXTURE(Test, testMathStrikeh)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         OUString aActual = getFormula(getRun(getParagraph(1), 1));
         CPPUNIT_ASSERT_EQUAL(u"overstrike {abc}"_ustr, aActual);
     };
@@ -377,7 +388,8 @@ CPPUNIT_TEST_FIXTURE(Test, testMathStrikeh)
 
 CPPUNIT_TEST_FIXTURE(Test, testMathPlaceholders)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         OUString aActual = getFormula(getRun(getParagraph(1), 1));
         CPPUNIT_ASSERT_EQUAL(u"sum from <?> to <?> <?>"_ustr, aActual);
     };
@@ -397,7 +409,8 @@ CPPUNIT_TEST_FIXTURE(Test, testMathRad)
 
 CPPUNIT_TEST_FIXTURE(Test, testMathSepchr)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         OUString aActual = getFormula(getRun(getParagraph(1), 1));
         CPPUNIT_ASSERT_EQUAL(u"AxByBzC"_ustr, aActual);
     };
@@ -409,7 +422,8 @@ CPPUNIT_TEST_FIXTURE(Test, testMathSepchr)
 
 CPPUNIT_TEST_FIXTURE(Test, testMathSubscripts)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         OUString aActual = getFormula(getRun(getParagraph(1), 1));
         CPPUNIT_ASSERT_EQUAL(
             u"{x} ^ {y} + {e} ^ {x} {x} ^ {b} {x} rsub {b} {a} rsub {c} rsup {b} "
@@ -436,7 +450,8 @@ CPPUNIT_TEST_FIXTURE(Test, testMathVerticalstacks)
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf49073)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // test case for Asian phonetic guide (ruby text.)
         sal_Unicode aRuby[3] = { 0x304D, 0x3082, 0x3093 };
         OUString sRuby(aRuby, std::size(aRuby));
@@ -592,7 +607,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo52286)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo61507)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         /*
          * Unicode-only characters in \title confused Wordpad. Once the exporter
          * was fixed to guard the problematic characters with \upr and \ud, the
@@ -617,7 +633,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo61507)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo30983)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // These were 'page text area', not 'entire page', i.e. both the horizontal
         // and vertical positions were incorrect.
         CPPUNIT_ASSERT_EQUAL(text::RelOrientation::PAGE_FRAME,
@@ -646,7 +663,8 @@ CPPUNIT_TEST_FIXTURE(Test, testPlaceholder)
 
 CPPUNIT_TEST_FIXTURE(Test, testMnor)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // \mnor wasn't handled, leading to missing quotes around "divF" and so on.
         OUString aActual = getFormula(getRun(getParagraph(1), 1));
         CPPUNIT_ASSERT_EQUAL(
@@ -661,7 +679,8 @@ CPPUNIT_TEST_FIXTURE(Test, testMnor)
 
 CPPUNIT_TEST_FIXTURE(Test, testI120928)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // \listpicture and \levelpicture0 was ignored, leading to missing graphic bullet in numbering.
         uno::Reference<beans::XPropertySet> xPropertySet(
             getStyles(u"NumberingStyles"_ustr)->getByName(u"WWNum1"_ustr), uno::UNO_QUERY);
@@ -691,7 +710,8 @@ CPPUNIT_TEST_FIXTURE(Test, testI120928)
 
 CPPUNIT_TEST_FIXTURE(Test, testBookmark)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XBookmarksSupplier> xBookmarksSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<text::XTextContent> xBookmark(
             xBookmarksSupplier->getBookmarks()->getByName(u"firstword"_ustr), uno::UNO_QUERY);
@@ -705,7 +725,8 @@ CPPUNIT_TEST_FIXTURE(Test, testBookmark)
 
 CPPUNIT_TEST_FIXTURE(Test, testHyperlink)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         CPPUNIT_ASSERT_EQUAL(
             OUString(),
             getProperty<OUString>(getRun(getParagraph(1), 1, u"Hello"_ustr), u"HyperLinkURL"_ustr));
@@ -724,7 +745,8 @@ CPPUNIT_TEST_FIXTURE(Test, testHyperlink)
 
 CPPUNIT_TEST_FIXTURE(Test, testHyperlinkTdf100105)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // export of empty link was invalid, group was closed before it was opened
         uno::Reference<text::XTextDocument> xTextDoc(mxComponent, uno::UNO_QUERY);
         uno::Reference<text::XTextCursor> xCursor(xTextDoc->getText()->createTextCursor());
@@ -744,7 +766,8 @@ CPPUNIT_TEST_FIXTURE(Test, testHyperlinkTdf100105)
 
 CPPUNIT_TEST_FIXTURE(Test, test78758)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         CPPUNIT_ASSERT_EQUAL(
             u"#__RefHeading___Toc264438068"_ustr,
             getProperty<OUString>(getRun(getParagraph(2), 1, u"EE5E EeEEE5EE"_ustr),
@@ -764,7 +787,8 @@ CPPUNIT_TEST_FIXTURE(Test, test78758)
 
 CPPUNIT_TEST_FIXTURE(Test, testTextFrameBorders)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextFramesSupplier> xTextFramesSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xIndexAccess(xTextFramesSupplier->getTextFrames(),
                                                              uno::UNO_QUERY);
@@ -789,7 +813,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTextFrameBorders)
 
 CPPUNIT_TEST_FIXTURE(Test, testTextframeGradient)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextFramesSupplier> xTextFramesSupplier(mxComponent, uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xIndexAccess(xTextFramesSupplier->getTextFrames(),
                                                              uno::UNO_QUERY);
@@ -847,7 +872,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf159824_axialGradient)
 
 CPPUNIT_TEST_FIXTURE(Test, testRecordChanges)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // \revisions wasn't imported/exported.
         CPPUNIT_ASSERT_EQUAL(true, getProperty<bool>(mxComponent, u"RecordChanges"_ustr));
     };
@@ -859,7 +885,8 @@ CPPUNIT_TEST_FIXTURE(Test, testRecordChanges)
 
 CPPUNIT_TEST_FIXTURE(Test, testTextframeTable)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextRange> xTextRange(getShape(1), uno::UNO_QUERY);
         uno::Reference<text::XText> xText = xTextRange->getText();
         CPPUNIT_ASSERT_EQUAL(u"First para."_ustr, getParagraphOfText(1, xText)->getString());
@@ -880,7 +907,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTextframeTable)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo66682)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<beans::XPropertySet> xPropertySet(
             getStyles(u"NumberingStyles"_ustr)->getByName(u"WWNum1"_ustr), uno::UNO_QUERY);
         uno::Reference<container::XIndexAccess> xLevels(
@@ -905,7 +933,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo66682)
 
 CPPUNIT_TEST_FIXTURE(Test, testParaShadow)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // The problem was that \brdrsh was ignored.
         table::ShadowFormat aShadow
             = getProperty<table::ShadowFormat>(getParagraph(2), u"ParaShadowFormat"_ustr);
@@ -970,7 +999,8 @@ CPPUNIT_TEST_FIXTURE(Test, testCharacterBorder)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo66743)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XTextTable> xTable(getParagraphOrTable(1), uno::UNO_QUERY);
         uno::Reference<table::XCell> xCell = xTable->getCellByName(u"A1"_ustr);
         // This was too dark, 0x7f7f7f.
@@ -984,7 +1014,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo66743)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo68787)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<beans::XPropertySet> xPageStyle(
             getStyles(u"PageStyles"_ustr)->getByName(u"Standard"_ustr), uno::UNO_QUERY);
         // This was 0, the 'lack of \chftnsep' <-> '0 line width' mapping was missing in the RTF tokenizer / exporter.
@@ -999,7 +1030,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo68787)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo74709)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<table::XCell> xCell = getCell(getParagraphOrTable(1), u"B1"_ustr);
         // This was 0, as top/bottom/left/right padding wasn't imported.
         CPPUNIT_ASSERT_EQUAL(sal_Int32(convertTwipToMm100(360)),
@@ -1023,7 +1055,8 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf84832)
 
 CPPUNIT_TEST_FIXTURE(Test, testRelsize)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<drawing::XShape> xShape = getShape(1);
         CPPUNIT_ASSERT_EQUAL(sal_Int16(40), getProperty<sal_Int16>(xShape, u"RelativeWidth"_ustr));
         CPPUNIT_ASSERT_EQUAL(text::RelOrientation::PAGE_FRAME,
@@ -1040,7 +1073,8 @@ CPPUNIT_TEST_FIXTURE(Test, testRelsize)
 
 CPPUNIT_TEST_FIXTURE(Test, testLineNumbering)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         uno::Reference<text::XLineNumberingProperties> xLineNumberingProperties(
             mxComponent, uno::UNO_QUERY_THROW);
         uno::Reference<beans::XPropertySet> xPropertySet
@@ -1056,7 +1090,8 @@ CPPUNIT_TEST_FIXTURE(Test, testLineNumbering)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo77600)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // This was 'Liberation Serif'.
         CPPUNIT_ASSERT_EQUAL(
             u"Arial"_ustr, getProperty<OUString>(getRun(getParagraph(1), 3), u"CharFontName"_ustr));
@@ -1069,7 +1104,8 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo77600)
 
 CPPUNIT_TEST_FIXTURE(Test, testFdo80167)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Problem was that after export, the page break was missing, so this was 1.
         CPPUNIT_ASSERT_EQUAL(2, getPages());
     };

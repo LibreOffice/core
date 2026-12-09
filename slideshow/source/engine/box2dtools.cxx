@@ -100,7 +100,7 @@ void addTriangleVectorToBody(const basegfx::triangulator::B2DTriangleVector& rTr
 
         if (bValidPointDistance)
         {
-        // create a fixture that represents the triangle
+            // create a fixture that represents the triangle
 #if BOX2D_CHECK_VERSION(3, 0)
             b2Hull aHull = b2ComputeHull(aTriangleVertices, 3);
             b2ShapeDef aShapeDef = b2DefaultShapeDef();
@@ -208,7 +208,7 @@ void addEdgeShapeToBody(const basegfx::B2DPolygon& rPolygon, b2Body* aBody,
 
         if (bValidPointDistance)
         {
-        // create a quadrilateral shaped fixture to represent the edge
+            // create a quadrilateral shaped fixture to represent the edge
 #if BOX2D_CHECK_VERSION(3, 0)
             b2Hull aHull = b2ComputeHull(aQuadrilateralVertices, 4);
             b2ShapeDef aShapeDef = b2DefaultShapeDef();
@@ -749,14 +749,15 @@ Box2DBodySharedPtr box2DWorld::createStaticBody(const slideshow::internal::Shape
               ->getTopmostAttributeLayer();
     if (pShapeAttributeLayer && pShapeAttributeLayer->isRotationAngleValid())
     {
-    // if the shape's rotation value was altered by another animation effect set it.
+        // if the shape's rotation value was altered by another animation effect set it.
 #if BOX2D_CHECK_VERSION(3, 0)
         aBodyDef.rotation
             = b2MakeRot(::basegfx::deg2rad(-pShapeAttributeLayer->getRotationAngle()));
     }
 
     auto pBody = std::shared_ptr<b2BodyId>(new b2BodyId(b2CreateBody(maBox2DWorldId, &aBodyDef)),
-                                           [](b2BodyId* pB2BodyId) {
+                                           [](b2BodyId* pB2BodyId)
+                                           {
                                                if (pB2BodyId != nullptr)
                                                {
                                                    b2DestroyBody(*pB2BodyId);
@@ -769,9 +770,8 @@ Box2DBodySharedPtr box2DWorld::createStaticBody(const slideshow::internal::Shape
     }
 
     // create a shared pointer with a destructor so that the body will be properly destroyed
-    std::shared_ptr<b2Body> pBody(mpBox2DWorld->CreateBody(&aBodyDef), [](b2Body* pB2Body) {
-        pB2Body->GetWorld()->DestroyBody(pB2Body);
-    });
+    std::shared_ptr<b2Body> pBody(mpBox2DWorld->CreateBody(&aBodyDef), [](b2Body* pB2Body)
+                                  { pB2Body->GetWorld()->DestroyBody(pB2Body); });
 #endif
 
     SdrObject* pSdrObject = SdrObject::getSdrObjectFromXShape(rShape->getXShape());
@@ -995,7 +995,7 @@ void box2DBody::setDensityAndRestitution(const double fDensity, const double fRe
 #endif
         b2Shape_SetRestitution(aShapeId, static_cast<float>(fRestitution));
     }
-        // without resetting the massdata of the body, density change won't take effect
+    // without resetting the massdata of the body, density change won't take effect
 #if BOX2D_CHECK_VERSION(3, 2)
     b2Body_UpdateMassFromShapes(*mpBox2DBody);
 #else

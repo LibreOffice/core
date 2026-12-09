@@ -31,9 +31,9 @@ OUString MetricSpinButton::MetricToString(FieldUnit rUnit)
 {
     const FieldUnitStringList& rList = ImplGetFieldUnits();
     // return unit's default string (ie, the first one )
-    auto it = std::find_if(
-        rList.begin(), rList.end(),
-        [&rUnit](const std::pair<OUString, FieldUnit>& rItem) { return rItem.second == rUnit; });
+    auto it = std::find_if(rList.begin(), rList.end(),
+                           [&rUnit](const std::pair<OUString, FieldUnit>& rItem)
+                           { return rItem.second == rUnit; });
     if (it != rList.end())
         return it->first;
 

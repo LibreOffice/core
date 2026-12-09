@@ -105,7 +105,8 @@ CPPUNIT_TEST_FIXTURE(XmloffDrawTest, testHyperlinkName)
     // the accessible name of a hyperlink
     loadFromFile(u"hyperlink-name.fodp");
 
-    auto getHyperlinkName = [this]() -> OUString {
+    auto getHyperlinkName = [this]() -> OUString
+    {
         uno::Reference<beans::XPropertySet> xPortion(getShapeTextPortion(0, getShape(0)));
         CPPUNIT_ASSERT(xPortion.is());
         auto xField = xPortion->getPropertyValue(u"TextField"_ustr).queryThrow<text::XTextField>();

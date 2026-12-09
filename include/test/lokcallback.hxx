@@ -42,7 +42,7 @@ public:
     virtual void libreOfficeKitViewUpdatedCallbackPerViewId(int nType, int nViewId,
                                                             int nSourceViewId) override;
     virtual void libreOfficeKitViewAddPendingInvalidateTiles() override;
-    virtual void dumpState(rtl::OStringBuffer&) override{};
+    virtual void dumpState(rtl::OStringBuffer&) override {};
 
     virtual void Invoke() override;
 

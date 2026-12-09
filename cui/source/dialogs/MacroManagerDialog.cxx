@@ -726,7 +726,8 @@ void MacroManagerDialog::Notify(SfxBroadcaster&, const SfxHint& rHint)
     {
         weld::TreeView& rScriptContainersTreeView = m_xScriptContainersListBox->get_widget();
 
-        auto get_path = [&rScriptContainersTreeView](const weld::TreeIter* pIter) {
+        auto get_path = [&rScriptContainersTreeView](const weld::TreeIter* pIter)
+        {
             std::unique_ptr<weld::TreeIter> xIter = rScriptContainersTreeView.make_iterator(pIter);
             OUString sPath = rScriptContainersTreeView.get_text(*xIter);
             while (rScriptContainersTreeView.iter_parent(*xIter))
@@ -1243,13 +1244,15 @@ void MacroManagerDialog::BasicScriptsCreateLibrary(const basctl::ScriptDocument&
     SvxNameDialog aNameDialog(m_xDialog.get(), aLibName, aDesc,
                               CuiResId(STR_INPUTDIALOG_NEWLIBRARYTITLE));
 
-    aNameDialog.SetCheckName([&](OUString sNewName) -> bool {
-        if (sNewName.isEmpty() || rDocument.hasLibrary(basctl::E_SCRIPTS, sNewName)
-            || rDocument.hasLibrary(basctl::E_DIALOGS, sNewName) || sNewName.getLength() > 30
-            || !basctl::IsValidSbxName(sNewName))
-            return false;
-        return true;
-    });
+    aNameDialog.SetCheckName(
+        [&](OUString sNewName) -> bool
+        {
+            if (sNewName.isEmpty() || rDocument.hasLibrary(basctl::E_SCRIPTS, sNewName)
+                || rDocument.hasLibrary(basctl::E_DIALOGS, sNewName) || sNewName.getLength() > 30
+                || !basctl::IsValidSbxName(sNewName))
+                return false;
+            return true;
+        });
 
     if (aNameDialog.run() != RET_OK)
         return;
@@ -1311,12 +1314,14 @@ void MacroManagerDialog::BasicScriptsCreateModule(const basctl::ScriptDocument& 
     SvxNameDialog aNameDialog(m_xDialog.get(), aModName, aDesc,
                               CuiResId(STR_INPUTDIALOG_NEWMODULETITLE));
 
-    aNameDialog.SetCheckName([&](OUString sNewName) -> bool {
-        if (sNewName.isEmpty() || rDocument.hasModule(aLibName, sNewName)
-            || sNewName.getLength() > 30 || !basctl::IsValidSbxName(sNewName))
-            return false;
-        return true;
-    });
+    aNameDialog.SetCheckName(
+        [&](OUString sNewName) -> bool
+        {
+            if (sNewName.isEmpty() || rDocument.hasModule(aLibName, sNewName)
+                || sNewName.getLength() > 30 || !basctl::IsValidSbxName(sNewName))
+                return false;
+            return true;
+        });
 
     if (!aNameDialog.run())
         return;
@@ -1356,12 +1361,14 @@ void MacroManagerDialog::BasicScriptsCreateDialog(const basctl::ScriptDocument& 
     SvxNameDialog aNameDialog(m_xDialog.get(), sDialogName, aDesc,
                               CuiResId(STR_INPUTDIALOG_NEWDIALOGTITLE));
 
-    aNameDialog.SetCheckName([&](OUString sNewName) -> bool {
-        if (sNewName.isEmpty() || rDocument.hasDialog(aLibName, sNewName)
-            || sNewName.getLength() > 30 || !basctl::IsValidSbxName(sNewName))
-            return false;
-        return true;
-    });
+    aNameDialog.SetCheckName(
+        [&](OUString sNewName) -> bool
+        {
+            if (sNewName.isEmpty() || rDocument.hasDialog(aLibName, sNewName)
+                || sNewName.getLength() > 30 || !basctl::IsValidSbxName(sNewName))
+                return false;
+            return true;
+        });
 
     if (!aNameDialog.run())
         return;
@@ -1551,7 +1558,8 @@ IMPL_LINK(MacroManagerDialog, ClickHdl, weld::Button&, rButton, void)
         }
         else if (&rButton == m_xLibraryImportButton.get())
         {
-            auto insert_entries = [this]() {
+            auto insert_entries = [this]()
+            {
                 weld::TreeView& rTreeView = m_xScriptContainersListBox->get_widget();
                 std::unique_ptr<weld::TreeIter> xSelectedIter = rTreeView.get_selected();
                 if (!xSelectedIter)
@@ -1777,14 +1785,16 @@ void MacroManagerDialog::BasicScriptsLibraryModuleDialogRename(
         SvxNameDialog aNameDialog(m_xDialog.get(), sOldName, aDesc,
                                   CuiResId(STR_INPUTDIALOG_RENAMELIBRARYTITLE));
 
-        aNameDialog.SetCheckName([&](OUString sNewName) -> bool {
-            if (sNewName != sOldName
-                && (sNewName.isEmpty() || rDocument.hasLibrary(basctl::E_SCRIPTS, sNewName)
-                    || rDocument.hasLibrary(basctl::E_DIALOGS, sNewName)
-                    || sNewName.getLength() > 30 || !basctl::IsValidSbxName(sNewName)))
-                return false;
-            return true;
-        });
+        aNameDialog.SetCheckName(
+            [&](OUString sNewName) -> bool
+            {
+                if (sNewName != sOldName
+                    && (sNewName.isEmpty() || rDocument.hasLibrary(basctl::E_SCRIPTS, sNewName)
+                        || rDocument.hasLibrary(basctl::E_DIALOGS, sNewName)
+                        || sNewName.getLength() > 30 || !basctl::IsValidSbxName(sNewName)))
+                    return false;
+                return true;
+            });
 
         if (!aNameDialog.run())
             return;
@@ -1837,16 +1847,18 @@ void MacroManagerDialog::BasicScriptsLibraryModuleDialogRename(
                                                ? STR_INPUTDIALOG_RENAMEMODULETITLE
                                                : STR_INPUTDIALOG_RENAMEMODULETITLE));
 
-        aNameDialog.SetCheckName([&](OUString sNewName) -> bool {
-            if (sNewName != sOldName
-                && (sNewName.isEmpty() || sNewName.getLength() > 30
-                            || !basctl::IsValidSbxName(sNewName)
-                            || pScriptContainerInfo->pBrowseNode
-                        ? rDocument.hasModule(aLibName, sNewName)
-                        : rDocument.hasDialog(aLibName, sNewName)))
-                return false;
-            return true;
-        });
+        aNameDialog.SetCheckName(
+            [&](OUString sNewName) -> bool
+            {
+                if (sNewName != sOldName
+                    && (sNewName.isEmpty() || sNewName.getLength() > 30
+                                || !basctl::IsValidSbxName(sNewName)
+                                || pScriptContainerInfo->pBrowseNode
+                            ? rDocument.hasModule(aLibName, sNewName)
+                            : rDocument.hasDialog(aLibName, sNewName)))
+                    return false;
+                return true;
+            });
 
         if (!aNameDialog.run())
             return;
@@ -2111,12 +2123,14 @@ void MacroManagerDialog::ScriptingFrameworkScriptsRenameEntry(weld::TreeView& rT
                                       ? CuiResId(STR_INPUTDIALOG_RENAMELIBRARYTITLE)
                                       : CuiResId(STR_INPUTDIALOG_RENAMEMACROTITLE));
 
-        aNameDialog.SetCheckName([](OUString sNewName) -> bool {
-            if (sNewName.isEmpty() || sNewName.getLength() > 30
-                || !basctl::IsValidSbxName(sNewName))
-                return false;
-            return true;
-        });
+        aNameDialog.SetCheckName(
+            [](OUString sNewName) -> bool
+            {
+                if (sNewName.isEmpty() || sNewName.getLength() > 30
+                    || !basctl::IsValidSbxName(sNewName))
+                    return false;
+                return true;
+            });
 
         if (!aNameDialog.run())
             return;
@@ -2396,12 +2410,14 @@ void MacroManagerDialog::ScriptingFrameworkScriptsCreateEntry(InputDialogMode eI
         // SetCheckName doesn't check if the name already exists. It is checked after the dialog
         // in the Creatable invocation call - this could be improved by including a check for
         // existing name
-        aNameDialog.SetCheckName([](OUString sNewName) -> bool {
-            if (sNewName.isEmpty() || sNewName.getLength() > 30
-                || !basctl::IsValidSbxName(sNewName))
-                return false;
-            return true;
-        });
+        aNameDialog.SetCheckName(
+            [](OUString sNewName) -> bool
+            {
+                if (sNewName.isEmpty() || sNewName.getLength() > 30
+                    || !basctl::IsValidSbxName(sNewName))
+                    return false;
+                return true;
+            });
 
         do
         {

@@ -574,7 +574,7 @@ void DocxAttributeOutput::TableBackgrounds(
         bool bAddedValAttr = false;
         rtl::Reference<sax_fastparser::FastAttributeList> pAttrList;
 
-        for (const auto & [ name, val ] : rGrabBag)
+        for (const auto& [name, val] : rGrabBag)
         {
             if (!val.has<OUString>())
                 continue;

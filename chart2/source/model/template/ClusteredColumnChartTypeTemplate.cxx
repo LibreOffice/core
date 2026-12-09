@@ -52,7 +52,8 @@ void lcl_AddPropertiesToVector(std::vector<Property>& rOutProperties)
 
 ::cppu::OPropertyArrayHelper& StaticClusteredColumnChartTypeTemplateInfoHelper()
 {
-    static ::cppu::OPropertyArrayHelper aPropHelper = []() {
+    static ::cppu::OPropertyArrayHelper aPropHelper = []()
+    {
         std::vector<css::beans::Property> aProperties;
         lcl_AddPropertiesToVector(aProperties);
 
@@ -102,7 +103,7 @@ bool ClusteredColumnChartTypeTemplate::matchesTemplate2(
 }
 
 rtl::Reference<ChartType>
-    ClusteredColumnChartTypeTemplate::getChartTypeForIndex(sal_Int32 /*nChartTypeIndex*/)
+ClusteredColumnChartTypeTemplate::getChartTypeForIndex(sal_Int32 /*nChartTypeIndex*/)
 {
     return new ClusteredColumnChartType();
 }
@@ -118,7 +119,8 @@ rtl::Reference<ChartType> ClusteredColumnChartTypeTemplate::getChartTypeForNewSe
 // ____ OPropertySet ____
 void ClusteredColumnChartTypeTemplate::GetDefaultValue(sal_Int32 nHandle, uno::Any& rAny) const
 {
-    static ::chart::tPropertyValueMap aStaticDefaults = []() {
+    static ::chart::tPropertyValueMap aStaticDefaults = []()
+    {
         ::chart::tPropertyValueMap aTmp;
         ::chart::PropertyHelper::setPropertyValueDefault<sal_Int32>(
             aTmp, PROP_CLUSTEREDCOLUMN_TEMPLATE_DIMENSION, 2);

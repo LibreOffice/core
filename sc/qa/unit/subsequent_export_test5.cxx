@@ -1104,7 +1104,8 @@ CPPUNIT_TEST_FIXTURE(ScExportTest5, testNotesAuthor)
 
 CPPUNIT_TEST_FIXTURE(ScExportTest5, testSheetProtections)
 {
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         ScDocument* pDoc = getScDoc();
 
         // 1. tab autofilter allowed, pivot tables not allowed
@@ -1379,7 +1380,8 @@ CPPUNIT_TEST_FIXTURE(ScExportTest5, testTdf108244)
 CPPUNIT_TEST_FIXTURE(ScExportTest5, testTdf150229)
 {
     // Create a long URL: longer than Excel allows
-    OUString longUrl = []() {
+    OUString longUrl = []()
+    {
         OUStringBuffer buf("https://www.example.org/query?foo&bar&baz=");
         while (buf.getLength() < 8200)
             buf.append("0123456789");

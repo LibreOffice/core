@@ -405,7 +405,8 @@ void Locking2::check(const FieldDecl* fieldDecl, const Expr* memberExpr)
     // walk up the tree until we find something interesting
     bool bCannotBeConst = false;
     bool bDump = false;
-    auto walkUp = [&]() {
+    auto walkUp = [&]()
+    {
         child = parent;
         auto parentsRange = compiler.getASTContext().getParents(*parent);
         parent = parentsRange.begin() == parentsRange.end() ? nullptr

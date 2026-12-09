@@ -1410,12 +1410,13 @@ CPPUNIT_TEST_FIXTURE(SdImportTest2, testGroupShadowPPTXImport)
         { "In inner group",
           uno::Reference<beans::XPropertySet>(xInnerGroup->getByIndex(0), uno::UNO_QUERY) },
     };
-    auto getShadowColor = [](const uno::Reference<beans::XPropertySet>& xShape) {
+    auto getShadowColor = [](const uno::Reference<beans::XPropertySet>& xShape)
+    {
         Color aColor;
         xShape->getPropertyValue(u"ShadowColor"_ustr) >>= aColor;
         return aColor;
     };
-    for (auto const & [ pName, xShape ] : aInGroup)
+    for (auto const& [pName, xShape] : aInGroup)
     {
         CPPUNIT_ASSERT_MESSAGE(pName, xShape->getPropertyValue(u"Shadow"_ustr).get<bool>());
         CPPUNIT_ASSERT_EQUAL_MESSAGE(pName, COL_BLACK, getShadowColor(xShape));
@@ -1433,7 +1434,8 @@ CPPUNIT_TEST_FIXTURE(SdImportTest2, testGroupShadowPPTXImport)
 
     // The group shadow follows the outline of the group, so a shape on an opaque rectangle of the
     // group casts none, but a shape on a half transparent rectangle does.
-    auto hasShadow = [](const uno::Any& rShape) {
+    auto hasShadow = [](const uno::Any& rShape)
+    {
         uno::Reference<beans::XPropertySet> xShape(rShape, uno::UNO_QUERY_THROW);
         return xShape->getPropertyValue(u"Shadow"_ustr).get<bool>();
     };
@@ -1474,7 +1476,8 @@ CPPUNIT_TEST_FIXTURE(SdImportTest2, testBulletMarginIndentMapping)
     // Per-paragraph numbering (GetParaAttribs); the shape default would miss the per-para value.
     const EditTextObject& aEdit = pTxtObj->GetOutlinerParaObject()->GetTextObject();
 
-    auto checkPara = [&aEdit](sal_Int32 nPara) {
+    auto checkPara = [&aEdit](sal_Int32 nPara)
+    {
         const SvxNumBulletItem* pNumFmt = aEdit.GetParaAttribs(nPara).GetItem(EE_PARA_NUMBULLET);
         CPPUNIT_ASSERT(pNumFmt);
         // Bullet at 0, text at |indent| = 0.9cm. Without the fix in place, this test would have
@@ -1522,7 +1525,8 @@ CPPUNIT_TEST_FIXTURE(SdImportTest2, testTdf166401_textTypedIntoPicturePlaceholde
     // PowerPoint shows in place of the image the placeholder never got:
     createSdImpressDoc("pptx/pic-placeholder-with-text.pptx");
 
-    auto checkText = [this](const OString& rWhen) {
+    auto checkText = [this](const OString& rWhen)
+    {
         auto xShape = getShapeFromPage(0, 0).queryThrow<drawing::XShape>();
         CPPUNIT_ASSERT_EQUAL_MESSAGE(rWhen.getStr(), u"Typed into a picture placeholder"_ustr,
                                      xShape.queryThrow<text::XTextRange>()->getString());
@@ -1597,8 +1601,7 @@ CPPUNIT_TEST_FIXTURE(SdImportTest2, testTdf166401_typingSwitchesAnEmptyPlacehold
                          xUndone->getShapeType());
     bool bEmptyAgain = false;
     CPPUNIT_ASSERT(xUndone.queryThrow<beans::XPropertySet>()->getPropertyValue(
-                       u"IsEmptyPresentationObject"_ustr)
-                   >>= bEmptyAgain);
+                       u"IsEmptyPresentationObject"_ustr) >>= bEmptyAgain);
     CPPUNIT_ASSERT_MESSAGE("the placeholder kept the typing", bEmptyAgain);
 
     // The identity has to be live after undo too, not the shape type the UNO shape cached when it
@@ -1614,7 +1617,8 @@ CPPUNIT_TEST_FIXTURE(SdImportTest2, testTdf166401_emptyingHandsBackTheIdentity)
 {
     createSdImpressDoc("pptx/pic-placeholder-with-text.pptx");
 
-    auto styleNameOf = [](const uno::Reference<beans::XPropertySet>& xShape) -> OUString {
+    auto styleNameOf = [](const uno::Reference<beans::XPropertySet>& xShape) -> OUString
+    {
         SdrObject* pShapeObj
             = SdrObject::getSdrObjectFromXShape(xShape.queryThrow<drawing::XShape>());
         SfxStyleSheet* pStyle = pShapeObj ? pShapeObj->GetStyleSheet() : nullptr;
@@ -1643,9 +1647,8 @@ CPPUNIT_TEST_FIXTURE(SdImportTest2, testTdf166401_emptyingHandsBackTheIdentity)
     CPPUNIT_ASSERT_EQUAL(u"com.sun.star.presentation.GraphicObjectShape"_ustr,
                          xBack->getShapeType());
     bool bEmpty = false;
-    CPPUNIT_ASSERT(
-        xBack.queryThrow<beans::XPropertySet>()->getPropertyValue(u"IsEmptyPresentationObject"_ustr)
-        >>= bEmpty);
+    CPPUNIT_ASSERT(xBack.queryThrow<beans::XPropertySet>()->getPropertyValue(
+                       u"IsEmptyPresentationObject"_ustr) >>= bEmpty);
     CPPUNIT_ASSERT_MESSAGE("the placeholder did not take its identity back", bEmpty);
 
     // What it shows is the prompt the layout authors. An empty placeholder holds it as text the API
@@ -1745,14 +1748,16 @@ CPPUNIT_TEST_FIXTURE(SdImportTest2, testCool16078_overlappingContoursLeaveAHole)
     // is a hole, and a click there passes through the placeholder as it does in PowerPoint. Asking
     // where a click lands walks the primitives the shape paints, so the mask clipping them answers
     // here just as it does on screen.
-    auto checkHole = [this](const OString& rWhen) {
+    auto checkHole = [this](const OString& rWhen)
+    {
         auto xPlaceholder = getShapeFromPage(0, 0).queryThrow<drawing::XShape>();
         SdrObject* pPlaceholder = SdrObject::getSdrObjectFromXShape(xPlaceholder);
         CPPUNIT_ASSERT(pPlaceholder);
         SdrPageView* pPageView = getSdDocShell()->GetViewShell()->GetView()->GetSdrPageView();
         CPPUNIT_ASSERT(pPageView);
         const Point aTopLeft(pPlaceholder->GetSnapRect().TopLeft());
-        auto picksAt = [pPlaceholder, pPageView, &aTopLeft](tools::Long nX, tools::Long nY) {
+        auto picksAt = [pPlaceholder, pPageView, &aTopLeft](tools::Long nX, tools::Long nY)
+        {
             // No tolerance, so the areas answer and the outline drawn around them does not.
             return SdrObjectPrimitiveHit(*pPlaceholder, aTopLeft + Point(nX, nY), {}, *pPageView,
                                          nullptr, false)
@@ -1787,7 +1792,8 @@ CPPUNIT_TEST_FIXTURE(SdImportTest2, testCool16078_placeholderKeepsItsOutline)
     // The outline arrives as the shape's clip polygon, in the shape's own coordinates and 1/100 mm,
     // and covers the same area whichever format it has just been through. Dropping it left a plain
     // rectangle, whose fill then covered the slide behind it.
-    auto checkOutline = [this](const OString& rWhen) {
+    auto checkOutline = [this](const OString& rWhen)
+    {
         drawing::PolyPolygonBezierCoords aClip;
         CPPUNIT_ASSERT(getShapeFromPage(0, 0)->getPropertyValue(u"GraphicClipPolyPolygon"_ustr)
                        >>= aClip);

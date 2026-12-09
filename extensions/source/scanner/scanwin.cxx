@@ -397,10 +397,12 @@ bool Twain::PerformTransfer(ScannerManager& rMgr,
 
 void Twain::WaitReadyForNextTask()
 {
-    while ([&]() {
-        osl::MutexGuard aGuard(maMutex);
-        return bool(mpThread);
-    }())
+    while (
+        [&]()
+        {
+            osl::MutexGuard aGuard(maMutex);
+            return bool(mpThread);
+        }())
     {
         Application::Reschedule(true);
     }
@@ -596,10 +598,12 @@ sal_Bool SAL_CALL ScannerManager::configureScannerAndScan(
     if (xTopWindow)
         xTopWindow
             ->IncModalCount(); // to avoid changes between the two operations that each block the window
-    comphelper::ScopeGuard aModalGuard([xTopWindow]() {
-        if (xTopWindow)
-            xTopWindow->DecModalCount();
-    });
+    comphelper::ScopeGuard aModalGuard(
+        [xTopWindow]()
+        {
+            if (xTopWindow)
+                xTopWindow->DecModalCount();
+        });
 
     const bool bSelected = aTwain.SelectSource(*this, xTopWindow);
     if (bSelected)

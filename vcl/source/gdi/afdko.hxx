@@ -41,7 +41,8 @@
 #endif
 
 // the mergefonts embedding interface added by extern_mergefonts.patch
-extern "C" {
+extern "C"
+{
 extern txCtx mergeFontsNew(void);
 extern void mergeFontsFree(txCtx h);
 extern void mergeFontsReadCIDFontInfo(txCtx h, const char* filePath);

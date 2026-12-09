@@ -365,7 +365,8 @@ void GetFields(tools::JsonWriter& rJsonWriter, SwDocShell* pDocShell,
     }
     // Sort the refmarks based on their start position.
     std::sort(aRefMarks.begin(), aRefMarks.end(),
-              [](const SwFormatRefMark* pMark1, const SwFormatRefMark* pMark2) -> bool {
+              [](const SwFormatRefMark* pMark1, const SwFormatRefMark* pMark2) -> bool
+              {
                   const SwTextRefMark* pTextRefMark1 = pMark1->GetTextRefMark();
                   const SwTextRefMark* pTextRefMark2 = pMark2->GetTextRefMark();
                   SwPosition aPos1(pTextRefMark1->GetTextNode(), pTextRefMark1->GetStart());
@@ -894,7 +895,7 @@ public:
     {
         // I assume, that only the redlines explicitly handled in ctor would change their visible
         // state; so here, only Insert / Delete redlines will be handled.
-        for (auto[pRedline, visible] : m_aRedlineShowStateRestore)
+        for (auto [pRedline, visible] : m_aRedlineShowStateRestore)
         {
             if (visible)
                 Show(pRedline, m_rTable);

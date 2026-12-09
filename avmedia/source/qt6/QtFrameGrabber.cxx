@@ -62,7 +62,8 @@ void CaptureFrameHelperTaskWorker::start()
     m_xMediaPlayer->setVideoSink(m_xVideoSink.get());
 
     connect(m_xMediaPlayer.get(), &QMediaPlayer::mediaStatusChanged, this,
-            [this](const QMediaPlayer::MediaStatus& status) {
+            [this](const QMediaPlayer::MediaStatus& status)
+            {
                 if (status == QMediaPlayer::MediaStatus::LoadedMedia)
                 {
                     if (!m_xMediaPlayer->hasVideo())
@@ -73,18 +74,21 @@ void CaptureFrameHelperTaskWorker::start()
             });
 
     connect(m_xMediaPlayer.get(), &QMediaPlayer::errorOccurred, this,
-            [this](QMediaPlayer::Error error, const QString& errorString) {
+            [this](QMediaPlayer::Error error, const QString& errorString)
+            {
                 m_workerTaskResult.error = errorString;
                 m_workerTaskResult.errorCode = error;
                 dataReady();
             });
 
-    connect(m_xVideoSink.get(), &QVideoSink::videoFrameChanged, this,
-            [this](const QVideoFrame& vframe) {
-                m_workerTaskResult.frame = vframe;
-                dataReady();
-            },
-            Qt::SingleShotConnection);
+    connect(
+        m_xVideoSink.get(), &QVideoSink::videoFrameChanged, this,
+        [this](const QVideoFrame& vframe)
+        {
+            m_workerTaskResult.frame = vframe;
+            dataReady();
+        },
+        Qt::SingleShotConnection);
 
     m_xMediaPlayer->setSource(m_url);
     m_xMediaPlayer->setPosition(m_mediaPos);
@@ -103,7 +107,7 @@ CaptureFrameHelperResultHandler::CaptureFrameHelperResultHandler(std::condition_
                                                                  std::mutex& helperMutex)
     : QObject(nullptr)
     , m_cv(cv)
-    , m_helperMutex(helperMutex){};
+    , m_helperMutex(helperMutex) {};
 void CaptureFrameHelperResultHandler::handle(const LoadingDataResult& data)
 {
     std::unique_lock<std::mutex> lock(m_helperMutex);

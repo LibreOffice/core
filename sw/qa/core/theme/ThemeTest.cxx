@@ -385,7 +385,8 @@ CPPUNIT_TEST_FIXTURE(SwCoreThemeTest, testThemeFontSchemeRoundTripDOCX)
 
     createSwDoc("ThemeColorInHeading.docx");
 
-    auto verifyFontScheme = [this]() {
+    auto verifyFontScheme = [this]()
+    {
         SwDoc* pDoc = getSwDoc();
         SdrModel* pModel = pDoc->getIDocumentDrawModelAccess().GetDrawModel();
         CPPUNIT_ASSERT(pModel);

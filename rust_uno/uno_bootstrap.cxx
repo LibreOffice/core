@@ -22,8 +22,8 @@ using namespace com::sun::star::uno;
 using namespace com::sun::star::lang;
 using namespace com::sun::star::frame;
 
-extern "C" {
-
+extern "C"
+{
 /**
  * C wrapper for cppu::defaultBootstrap_InitialComponentContext()
  *

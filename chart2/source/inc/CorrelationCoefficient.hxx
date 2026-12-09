@@ -31,9 +31,8 @@ inline std::optional<double> calculateCorrelationCoefficient(std::span<const dou
 {
     const std::size_t nLength = std::min(aFirst.size(), aSecond.size());
 
-    auto lclIsPair = [&aFirst, &aSecond](std::size_t nIndex) {
-        return std::isfinite(aFirst[nIndex]) && std::isfinite(aSecond[nIndex]);
-    };
+    auto lclIsPair = [&aFirst, &aSecond](std::size_t nIndex)
+    { return std::isfinite(aFirst[nIndex]) && std::isfinite(aSecond[nIndex]); };
 
     std::size_t nCount = 0;
     double fSumFirst = 0.0;

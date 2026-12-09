@@ -70,7 +70,7 @@ public:
     virtual bool IsIdlingBlocked() const = 0;
 
 protected:
-    virtual ~IDocumentTimerAccess(){};
+    virtual ~IDocumentTimerAccess() {};
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

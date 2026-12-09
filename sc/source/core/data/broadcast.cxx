@@ -84,7 +84,7 @@ void BroadcasterState::dump(std::ostream& rStrm, const ScDocument* pDoc) const
 
     rStrm << "---" << std::endl;
 
-    for (const auto & [ rPos, rListeners ] : aCellListenerStore)
+    for (const auto& [rPos, rListeners] : aCellListenerStore)
     {
         rStrm << "- type: cell-broadcaster\n";
         rStrm << "  position: " << rPos.Format(nPosFlags, pDoc) << std::endl;
@@ -112,7 +112,7 @@ void BroadcasterState::dump(std::ostream& rStrm, const ScDocument* pDoc) const
         }
     }
 
-    for (const auto & [ rRange, rListeners ] : aAreaListenerStore)
+    for (const auto& [rRange, rListeners] : aAreaListenerStore)
     {
         rStrm << "- type: area-broadcaster\n";
         rStrm << "  range: " << rRange.Format(*pDoc, nPosFlags) << std::endl;

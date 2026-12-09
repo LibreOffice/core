@@ -52,20 +52,22 @@ bool QtInstanceEntryTreeView::changed_by_direct_pick() const
 void QtInstanceEntryTreeView::set_entry_completion(bool bEnable, bool bCaseSensitive)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([&] {
-        QCompleter* pCompleter = nullptr;
-        if (bEnable)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            pCompleter = new QCompleter(m_pTreeView->model(), m_pTreeView);
-            pCompleter->setCompletionMode(QCompleter::InlineCompletion);
-            pCompleter->setFilterMode(Qt::MatchStartsWith);
-            Qt::CaseSensitivity eCaseSensitivity
-                = bCaseSensitive ? Qt::CaseSensitive : Qt::CaseInsensitive;
-            pCompleter->setCaseSensitivity(eCaseSensitivity);
-        }
+            QCompleter* pCompleter = nullptr;
+            if (bEnable)
+            {
+                pCompleter = new QCompleter(m_pTreeView->model(), m_pTreeView);
+                pCompleter->setCompletionMode(QCompleter::InlineCompletion);
+                pCompleter->setFilterMode(Qt::MatchStartsWith);
+                Qt::CaseSensitivity eCaseSensitivity
+                    = bCaseSensitive ? Qt::CaseSensitive : Qt::CaseInsensitive;
+                pCompleter->setCaseSensitivity(eCaseSensitivity);
+            }
 
-        m_pLineEdit->setCompleter(pCompleter);
-    });
+            m_pLineEdit->setCompleter(pCompleter);
+        });
 }
 
 bool QtInstanceEntryTreeView::eventFilter(QObject* pObject, QEvent* pEvent)

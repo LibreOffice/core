@@ -110,15 +110,12 @@ public:
     virtual std::unique_ptr<Spinner> weld_spinner(const OUString& id) = 0;
     virtual std::unique_ptr<Image> weld_image(const OUString& id) = 0;
     virtual std::unique_ptr<Calendar> weld_calendar(const OUString& id) = 0;
-    virtual std::unique_ptr<DrawingArea>
-    weld_drawing_area(const OUString& id,
-                      const rtl::Reference<comphelper::OAccessible>& rA11yImpl = nullptr,
-                      FactoryFunction pUITestFactoryFunction = nullptr, void* pUserData = nullptr)
-        = 0;
+    virtual std::unique_ptr<DrawingArea> weld_drawing_area(
+        const OUString& id, const rtl::Reference<comphelper::OAccessible>& rA11yImpl = nullptr,
+        FactoryFunction pUITestFactoryFunction = nullptr, void* pUserData = nullptr) = 0;
     virtual std::unique_ptr<EntryTreeView> weld_entry_tree_view(const OUString& containerid,
                                                                 const OUString& entryid,
-                                                                const OUString& treeviewid)
-        = 0;
+                                                                const OUString& treeviewid) = 0;
     virtual std::unique_ptr<Menu> weld_menu(const OUString& id) = 0;
     virtual std::unique_ptr<Popover> weld_popover(const OUString& id) = 0;
     virtual std::unique_ptr<Toolbar> weld_toolbar(const OUString& id) = 0;

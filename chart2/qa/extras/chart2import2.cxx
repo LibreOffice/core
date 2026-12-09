@@ -940,7 +940,8 @@ CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testTdf146066)
     uno::Reference<drawing::XShape> xYAxisShape = getShapeByName(
         xShapes, u"CID/D=0:CS=0:Axis=1,0"_ustr, // Y Axis
         // Axis occurs twice in chart xshape representation so we need to get the one related to labels
-        [](const uno::Reference<drawing::XShape>& rXShape) -> bool {
+        [](const uno::Reference<drawing::XShape>& rXShape) -> bool
+        {
             uno::Reference<drawing::XShapes> xAxisShapes(rXShape, uno::UNO_QUERY);
             CPPUNIT_ASSERT(xAxisShapes.is());
             uno::Reference<drawing::XShape> xChildShape(xAxisShapes->getByIndex(0), uno::UNO_QUERY);

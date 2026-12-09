@@ -240,7 +240,8 @@ sal_uInt8 LwpObjectStream::QuickReaduInt8(bool* pFailure)
  */
 double LwpObjectStream::QuickReadDouble()
 {
-    union {
+    union
+    {
         double d;
         sal_uInt8 c[8];
     } s;

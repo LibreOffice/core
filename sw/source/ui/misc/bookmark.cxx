@@ -101,22 +101,24 @@ IMPL_LINK_NOARG(SwInsertBookmarkDlg, DeleteHdl, weld::Button&, void)
 
     int nSelectedRows(0);
 
-    m_xBookmarksBox->selected_foreach([this, &nSelectedRows](weld::TreeIter& rEntry) {
-        // remove from model
-        sw::mark::MarkBase* pBookmark
-            = weld::fromId<sw::mark::MarkBase*>(m_xBookmarksBox->get_id(rEntry));
-        SwMarkName sRemoved = pBookmark->GetName();
-        IDocumentMarkAccess* const pMarkAccess = m_rSh.getIDocumentMarkAccess();
-        pMarkAccess->deleteMark(pMarkAccess->findMark(sRemoved), false);
-        SfxRequest aReq(m_rSh.GetView().GetViewFrame(), FN_DELETE_BOOKMARK);
-        aReq.AppendItem(SfxStringItem(FN_DELETE_BOOKMARK, sRemoved.toString()));
-        aReq.Done();
-        std::erase(m_aTableBookmarks, std::make_pair(pBookmark, sRemoved));
+    m_xBookmarksBox->selected_foreach(
+        [this, &nSelectedRows](weld::TreeIter& rEntry)
+        {
+            // remove from model
+            sw::mark::MarkBase* pBookmark
+                = weld::fromId<sw::mark::MarkBase*>(m_xBookmarksBox->get_id(rEntry));
+            SwMarkName sRemoved = pBookmark->GetName();
+            IDocumentMarkAccess* const pMarkAccess = m_rSh.getIDocumentMarkAccess();
+            pMarkAccess->deleteMark(pMarkAccess->findMark(sRemoved), false);
+            SfxRequest aReq(m_rSh.GetView().GetViewFrame(), FN_DELETE_BOOKMARK);
+            aReq.AppendItem(SfxStringItem(FN_DELETE_BOOKMARK, sRemoved.toString()));
+            aReq.Done();
+            std::erase(m_aTableBookmarks, std::make_pair(pBookmark, sRemoved));
 
-        ++nSelectedRows;
+            ++nSelectedRows;
 
-        return false;
-    });
+            return false;
+        });
 
     if (!nSelectedRows)
         return;
@@ -158,7 +160,8 @@ void SwInsertBookmarkDlg::SelectionChanged()
     OUStringBuffer sEditBoxText;
     int nSelectedRows = 0;
     m_xBookmarksBox->selected_foreach(
-        [this, &sEditBoxText, &nSelectedRows](weld::TreeIter& rEntry) {
+        [this, &sEditBoxText, &nSelectedRows](weld::TreeIter& rEntry)
+        {
             sw::mark::MarkBase* pBookmark
                 = weld::fromId<sw::mark::MarkBase*>(m_xBookmarksBox->get_id(rEntry));
             const SwMarkName& sEntryName = pBookmark->GetName();
@@ -220,18 +223,20 @@ IMPL_LINK_NOARG(SwInsertBookmarkDlg, RenameHdl, weld::Button&, void)
     pDlg->SetForbiddenChars(BookmarkTable::aForbiddenChars
                             + OUStringChar(BookmarkTable::s_cSeparator));
 
-    pDlg->StartExecuteAsync([pDlg, this](sal_Int32 nResult) {
-        if (nResult == RET_OK)
+    pDlg->StartExecuteAsync(
+        [pDlg, this](sal_Int32 nResult)
         {
-            ValidateBookmarks();
-            m_xDeleteBtn->set_sensitive(false);
-            m_xGotoBtn->set_sensitive(false);
-            m_xEditTextBtn->set_sensitive(false);
-            m_xRenameBtn->set_sensitive(false);
-            m_xInsertBtn->set_sensitive(false);
-        }
-        pDlg->disposeOnce();
-    });
+            if (nResult == RET_OK)
+            {
+                ValidateBookmarks();
+                m_xDeleteBtn->set_sensitive(false);
+                m_xGotoBtn->set_sensitive(false);
+                m_xEditTextBtn->set_sensitive(false);
+                m_xRenameBtn->set_sensitive(false);
+                m_xInsertBtn->set_sensitive(false);
+            }
+            pDlg->disposeOnce();
+        });
 }
 
 // callback to an insert button. Inserts a new text mark to the current position.
@@ -551,16 +556,18 @@ void BookmarkTable::InsertBookmark(SwWrtShell& rSh, sw::mark::MarkBase* const pM
 std::unique_ptr<weld::TreeIter> BookmarkTable::GetRowByBookmarkName(const OUString& sName)
 {
     std::unique_ptr<weld::TreeIter> xRet;
-    m_xControl->all_foreach([this, &sName, &xRet](weld::TreeIter& rEntry) {
-        sw::mark::MarkBase* pBookmark
-            = weld::fromId<sw::mark::MarkBase*>(m_xControl->get_id(rEntry));
-        if (pBookmark->GetName() == sName)
+    m_xControl->all_foreach(
+        [this, &sName, &xRet](weld::TreeIter& rEntry)
         {
-            xRet = m_xControl->make_iterator(&rEntry);
-            return true;
-        }
-        return false;
-    });
+            sw::mark::MarkBase* pBookmark
+                = weld::fromId<sw::mark::MarkBase*>(m_xControl->get_id(rEntry));
+            if (pBookmark->GetName() == sName)
+            {
+                xRet = m_xControl->make_iterator(&rEntry);
+                return true;
+            }
+            return false;
+        });
     return xRet;
 }
 

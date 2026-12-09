@@ -140,10 +140,9 @@ CPPUNIT_TEST_FIXTURE(Test, testAuthorityTableEntryClick)
     // Then make sure that the field is clickable, since the page part will not be part of the
     // bibliography table:
     const SwFieldTypes* pTypes = pDoc->getIDocumentFieldsAccess().GetFieldTypes();
-    auto it = std::find_if(pTypes->begin(), pTypes->end(),
-                           [](const std::unique_ptr<SwFieldType>& pType) {
-                               return pType->Which() == SwFieldIds::TableOfAuthorities;
-                           });
+    auto it
+        = std::find_if(pTypes->begin(), pTypes->end(), [](const std::unique_ptr<SwFieldType>& pType)
+                       { return pType->Which() == SwFieldIds::TableOfAuthorities; });
     CPPUNIT_ASSERT(it != pTypes->end());
     const SwFieldType* pType = it->get();
     std::vector<SwFormatField*> aFormatFields;
@@ -188,10 +187,9 @@ CPPUNIT_TEST_FIXTURE(Test, testAuthorityTableEntryRelClick)
 
     // Then make sure that the field is clickable:
     const SwFieldTypes* pTypes = pDoc->getIDocumentFieldsAccess().GetFieldTypes();
-    auto it = std::find_if(pTypes->begin(), pTypes->end(),
-                           [](const std::unique_ptr<SwFieldType>& pType) {
-                               return pType->Which() == SwFieldIds::TableOfAuthorities;
-                           });
+    auto it
+        = std::find_if(pTypes->begin(), pTypes->end(), [](const std::unique_ptr<SwFieldType>& pType)
+                       { return pType->Which() == SwFieldIds::TableOfAuthorities; });
     CPPUNIT_ASSERT(it != pTypes->end());
     const SwFieldType* pType = it->get();
     std::vector<SwFormatField*> aFormatFields;

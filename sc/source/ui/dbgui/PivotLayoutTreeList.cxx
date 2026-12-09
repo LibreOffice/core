@@ -69,15 +69,17 @@ IMPL_LINK(ScPivotLayoutTreeList, DoubleClickHdl, const weld::TreeIter&, rIter, b
                                                     rCurrentLabelData, rCurrentFunctionData,
                                                     maDataFieldNames);
 
-    mpSubtotalDlg->StartExecuteAsync([this, pCurrentItemValue, nCurrentColumn](int nResult) {
-        if (nResult == RET_OK)
+    mpSubtotalDlg->StartExecuteAsync(
+        [this, pCurrentItemValue, nCurrentColumn](int nResult)
         {
-            mpSubtotalDlg->FillLabelData(mpParent->GetLabelData(nCurrentColumn));
-            pCurrentItemValue->maFunctionData.mnFuncMask = mpSubtotalDlg->GetFuncMask();
-        }
+            if (nResult == RET_OK)
+            {
+                mpSubtotalDlg->FillLabelData(mpParent->GetLabelData(nCurrentColumn));
+                pCurrentItemValue->maFunctionData.mnFuncMask = mpSubtotalDlg->GetFuncMask();
+            }
 
-        mpSubtotalDlg.disposeAndClear();
-    });
+            mpSubtotalDlg.disposeAndClear();
+        });
 
     return true;
 }

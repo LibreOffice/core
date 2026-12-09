@@ -48,7 +48,8 @@ CPPUNIT_TEST_FIXTURE(HwpImportTest, testTdf174425)
     CPPUNIT_ASSERT_EQUAL(sal_Int32(2), xTable->getColumns()->getCount());
 
     // Check the contents of all four cells.
-    const auto checkCell = [&xTable](const OUString& rName, const OUString& rExpected) {
+    const auto checkCell = [&xTable](const OUString& rName, const OUString& rExpected)
+    {
         uno::Reference<text::XTextRange> xCell(xTable->getCellByName(rName), uno::UNO_QUERY_THROW);
 
         CPPUNIT_ASSERT_EQUAL(rExpected, xCell->getString());

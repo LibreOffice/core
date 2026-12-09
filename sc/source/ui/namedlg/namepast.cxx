@@ -42,7 +42,7 @@ ScNamePasteDlg::ScNamePasteDlg(weld::Window* pParent, ScDocShell* pShell)
     m_aSheetSep = OUString(rDoc.GetSheetSeparator());
     std::map<OUString, ScRangeName*> aCopyMap;
     rDoc.GetRangeNameMap(aCopyMap);
-    for (const auto & [ aTemp, pName ] : aCopyMap)
+    for (const auto& [aTemp, pName] : aCopyMap)
     {
         m_RangeMap.insert(std::make_pair(aTemp, *pName));
     }

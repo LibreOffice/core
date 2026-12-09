@@ -22,7 +22,8 @@
 #include <desktop/dllapi.h>
 
 #if defined __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 int DESKTOP_DLLPUBLIC soffice_main(void);

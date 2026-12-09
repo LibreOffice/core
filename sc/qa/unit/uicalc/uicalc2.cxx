@@ -1203,7 +1203,8 @@ CPPUNIT_TEST_FIXTURE(ScUiCalcTest2, testTdf149378)
     createScDoc();
     ScDocument* pDoc = getScDoc();
 
-    auto checkDynamic = [pDoc](SCCOL nCol, SCROW nRow) {
+    auto checkDynamic = [pDoc](SCCOL nCol, SCROW nRow)
+    {
         ScFormulaCell* pCell = pDoc->GetFormulaCell(ScAddress(nCol, nRow, 0));
         CPPUNIT_ASSERT(pCell);
         CPPUNIT_ASSERT(pCell->IsDynamicArrayMaster());
@@ -1843,7 +1844,8 @@ CPPUNIT_TEST_FIXTURE(ScUiCalcTest2, testTdf154044)
     createScDoc();
     ScDocument* pDoc = getScDoc();
 
-    auto getBackColor = [pDoc](SCCOL c) {
+    auto getBackColor = [pDoc](SCCOL c)
+    {
         const ScPatternAttr* pattern = pDoc->GetPattern(c, 0, 0);
         const SvxBrushItem& brush = pattern->GetItemSet().Get(ATTR_BACKGROUND);
         return brush.GetColor();
@@ -1956,7 +1958,8 @@ CPPUNIT_TEST_FIXTURE(ScUiCalcTest2, testTdf71324_FormatToggleWithAutofilter)
     CPPUNIT_ASSERT(!pDoc->RowHidden(3, 0));
 
     // Helper to check font weight of a specific row
-    auto checkFontWeight = [&](SCROW nRow, FontWeight eFontWeight) {
+    auto checkFontWeight = [&](SCROW nRow, FontWeight eFontWeight)
+    {
         vcl::Font aFont;
         pDoc->GetPattern(0, nRow, 0)->fillFontOnly(aFont);
         CPPUNIT_ASSERT_EQUAL(eFontWeight, aFont.GetWeightMaybeAskConfig());
@@ -1964,11 +1967,12 @@ CPPUNIT_TEST_FIXTURE(ScUiCalcTest2, testTdf71324_FormatToggleWithAutofilter)
 
     // Helper to check font weight of all involved rows at once
     auto checkFontWeightState
-        = [&](FontWeight eFontWeightRow1, FontWeight eFontWeightRow2, FontWeight eFontWeightRow3) {
-              checkFontWeight(1, eFontWeightRow1);
-              checkFontWeight(2, eFontWeightRow2);
-              checkFontWeight(3, eFontWeightRow3);
-          };
+        = [&](FontWeight eFontWeightRow1, FontWeight eFontWeightRow2, FontWeight eFontWeightRow3)
+    {
+        checkFontWeight(1, eFontWeightRow1);
+        checkFontWeight(2, eFontWeightRow2);
+        checkFontWeight(3, eFontWeightRow3);
+    };
 
     // Select the filtered range and check font weight
     goToCell(u"A2:A4"_ustr);
@@ -2363,7 +2367,8 @@ CPPUNIT_TEST_FIXTURE(ScUiCalcTest2, testTdf166791_PasteSpecialArrayOriginCell)
         pDoc->SetValue(9, r, 0, 200.0 + r); // J1:J4 = 200,201,202,203
 
     // Helper lambda for Paste Special (values only).
-    auto pasteSpecialValues = [this]() {
+    auto pasteSpecialValues = [this]()
+    {
         uno::Sequence<beans::PropertyValue> aArgs = comphelper::InitPropertySequence(
             { { "Flags", uno::Any(u"V"_ustr) },
               { "FormulaCommand", uno::Any(sal_uInt16(ScPasteFunc::NONE)) },

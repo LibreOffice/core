@@ -68,7 +68,7 @@ CPPUNIT_TEST_FIXTURE(SdPNGExportTest, testTdf105998)
 
     // make sure only the shape is exported
     Size aSize = aBMP.GetSizePixel();
-    const auto[scalingX, scalingY] = getDPIScaling();
+    const auto [scalingX, scalingY] = getDPIScaling();
     CPPUNIT_ASSERT_DOUBLES_EQUAL(193 * scalingX, aSize.getWidth(), 1.5);
     CPPUNIT_ASSERT_DOUBLES_EQUAL(193 * scalingY, aSize.getHeight(), 1.5);
     if (!IsDefaultDPI())
@@ -128,7 +128,7 @@ CPPUNIT_TEST_FIXTURE(SdPNGExportTest, testTdf126319)
 
     // make sure only the shape is exported
     Size aSize = aBMP.GetSizePixel();
-    const auto[scalingX, scalingY] = getDPIScaling();
+    const auto [scalingX, scalingY] = getDPIScaling();
     CPPUNIT_ASSERT_DOUBLES_EQUAL(295 * scalingX, aSize.getWidth(), 1.5);
     CPPUNIT_ASSERT_DOUBLES_EQUAL(134 * scalingY, aSize.getHeight(), 1.5);
     if (!IsDefaultDPI())
@@ -880,15 +880,15 @@ CPPUNIT_TEST_FIXTURE(SdPNGExportTest, testTdf155048)
     // 1. AA disabled
     {
 #ifdef MACOSX
-    // Disable test that always fails with Apple Retina displays
-    // With a HiDPI display on macOS, each logical pixel is backed
-    // by 4 physical pixels. Turning off antialiasing and drawing a
-    // diagonal line causes many logical pixels on the edge of the
-    // diagonal line to have a mixture of white and blue physical
-    // pixels. Then, when such logical pixels are fetched via
-    // Bitmap::GetPixelColor(), their underlying 4 white and blue
-    // physical pixels are combined into blended shades of white
-    // and blue.
+        // Disable test that always fails with Apple Retina displays
+        // With a HiDPI display on macOS, each logical pixel is backed
+        // by 4 physical pixels. Turning off antialiasing and drawing a
+        // diagonal line causes many logical pixels on the edge of the
+        // diagonal line to have a mixture of white and blue physical
+        // pixels. Then, when such logical pixels are fetched via
+        // Bitmap::GetPixelColor(), their underlying 4 white and blue
+        // physical pixels are combined into blended shades of white
+        // and blue.
 #else
         css::uno::Sequence<css::beans::PropertyValue> aFilterData{
             comphelper::makePropertyValue(u"PixelWidth"_ustr, sal_Int32(200)),
@@ -945,7 +945,7 @@ CPPUNIT_TEST_FIXTURE(SdPNGExportTest, testTdf155048)
 }
 
 #if defined _WIN32 && defined _ARM64_
-    // skip for windows arm64 build
+// skip for windows arm64 build
 #else
 CPPUNIT_TEST_FIXTURE(SdPNGExportTest, testNoAntiAliasExport)
 {

@@ -1213,7 +1213,8 @@ bool CairoCommon::drawPolyLine(const basegfx::B2DHomMatrix& rObjectToDevice,
     if (pSystemDependentData_CairoPath)
     {
         auto strokeEquals
-            = [](const std::vector<double>& rStroke1, const std::vector<double>* pStroke2) -> bool {
+            = [](const std::vector<double>& rStroke1, const std::vector<double>* pStroke2) -> bool
+        {
             if (!pStroke2)
                 return rStroke1.empty();
             return rStroke1 == *pStroke2;
@@ -1892,7 +1893,7 @@ bool isCairoCompatible(const BitmapBuffer* pBuffer)
     if (!pBuffer)
         return false;
 
-        // We use Cairo that supports 24-bit RGB.
+    // We use Cairo that supports 24-bit RGB.
 #ifdef HAVE_CAIRO_FORMAT_RGB24_888
     if (pBuffer->mnBitCount != 32 && pBuffer->mnBitCount != 24)
 #else

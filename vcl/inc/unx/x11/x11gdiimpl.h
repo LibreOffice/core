@@ -14,8 +14,8 @@
 class SAL_LOPLUGIN_ANNOTATE("crosscast") X11GraphicsImpl
 {
 public:
-    virtual ~X11GraphicsImpl(){};
-    virtual void Flush(){};
+    virtual ~X11GraphicsImpl() {};
+    virtual void Flush() {};
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

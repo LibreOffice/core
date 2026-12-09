@@ -215,9 +215,8 @@ CPPUNIT_TEST_FIXTURE(ThemeTest, testExplicitShapeColorsRoundtrip)
     save(TestFilter::PPTX);
 
     xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/slides/slide1.xml"_ustr);
-    tools::XPath aPath(pXmlDoc.get(), [](xmlXPathContextPtr pContext) {
-        XmlTestTools::registerOOXMLNamespaces(pContext);
-    });
+    tools::XPath aPath(pXmlDoc.get(), [](xmlXPathContextPtr pContext)
+                       { XmlTestTools::registerOOXMLNamespaces(pContext); });
     auto pFill = aPath.create("/p:sld/p:cSld/p:spTree/p:sp[1]/p:spPr/a:solidFill/a:srgbClr");
     CPPUNIT_ASSERT_EQUAL(sal_Int32(1), pFill->count());
     CPPUNIT_ASSERT_EQUAL(u"7F59AE"_ustr, pFill->attribute("val"));

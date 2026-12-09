@@ -57,7 +57,7 @@ public:
     virtual void UpdateDocStat(bool bCompleteAsync, bool bFields) = 0;
 
 protected:
-    virtual ~IDocumentStatistics(){};
+    virtual ~IDocumentStatistics() {};
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

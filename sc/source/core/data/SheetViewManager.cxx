@@ -167,7 +167,7 @@ void SheetViewManager::restoreSortData(std::shared_ptr<DefaultViewSortData> cons
     if (!pData)
         return;
 
-    for (auto const & [ nID, pSortData ] : pData->maSheetViewSortData)
+    for (auto const& [nID, pSortData] : pData->maSheetViewSortData)
     {
         if (isValidSheetViewID(nID))
         {

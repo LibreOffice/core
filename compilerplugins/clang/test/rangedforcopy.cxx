@@ -25,7 +25,7 @@ void f(S const (&a)[2])
     {
         (void)i;
     }
-    for (auto[i1, i2] : a)
+    for (auto [i1, i2] : a)
     {
         (void)i1;
         (void)i2;

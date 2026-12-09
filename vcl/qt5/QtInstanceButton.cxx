@@ -30,18 +30,20 @@ QtInstanceButton::QtInstanceButton(QAbstractButton* pButton)
 void QtInstanceButton::set_label(const OUString& rText)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread(
-        [&] { m_pButton->setText(vclToQtStringWithAccelerator(rText)); });
+    GetQtInstance().RunInMainThread([&]
+                                    { m_pButton->setText(vclToQtStringWithAccelerator(rText)); });
 }
 
 void QtInstanceButton::setImage(const QPixmap& rPixmap)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        m_pButton->setIcon(rPixmap);
-        m_pButton->setIconSize(rPixmap.size());
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            m_pButton->setIcon(rPixmap);
+            m_pButton->setIconSize(rPixmap.size());
+        });
 }
 
 void QtInstanceButton::set_image(VirtualDevice* pDevice)
@@ -86,10 +88,12 @@ void QtInstanceButton::connect_clicked(const Link<Button&, void>& rLink)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        weld::Button::connect_clicked(rLink);
-        m_pButton->setProperty(PROPERTY_CLICK_HANDLER_SET, QVariant::fromValue(rLink.IsSet()));
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            weld::Button::connect_clicked(rLink);
+            m_pButton->setProperty(PROPERTY_CLICK_HANDLER_SET, QVariant::fromValue(rLink.IsSet()));
+        });
 }
 
 bool QtInstanceButton::hasCustomClickHandler(const QAbstractButton& rButton)

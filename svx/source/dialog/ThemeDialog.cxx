@@ -50,26 +50,28 @@ void ThemeDialog::runThemeColorEditDialog()
 
     mxSubDialog = std::make_shared<svx::ThemeColorEditDialog>(getDialog(), *mpCurrentColorSet);
 
-    weld::DialogController::runAsync(mxSubDialog, [this](sal_uInt32 nResult) {
-        if (nResult != RET_OK)
-        {
-            mxAdd->set_sensitive(true);
-            mxSubDialog = nullptr;
-            return;
-        }
-        auto aColorSet = mxSubDialog->getColorSet();
-        if (!aColorSet.getName().isEmpty())
-        {
-            ColorSets::get().insert(aColorSet);
-            initColorSets(mpTheme);
+    weld::DialogController::runAsync(mxSubDialog,
+                                     [this](sal_uInt32 nResult)
+                                     {
+                                         if (nResult != RET_OK)
+                                         {
+                                             mxAdd->set_sensitive(true);
+                                             mxSubDialog = nullptr;
+                                             return;
+                                         }
+                                         auto aColorSet = mxSubDialog->getColorSet();
+                                         if (!aColorSet.getName().isEmpty())
+                                         {
+                                             ColorSets::get().insert(aColorSet);
+                                             initColorSets(mpTheme);
 
-            mxIconViewThemeColors->select(maColorSets.size() - 1);
-            mpCurrentColorSet
-                = std::make_shared<model::ColorSet>(maColorSets[maColorSets.size() - 1]);
-        }
-        mxAdd->set_sensitive(true);
-        mxSubDialog = nullptr;
-    });
+                                             mxIconViewThemeColors->select(maColorSets.size() - 1);
+                                             mpCurrentColorSet = std::make_shared<model::ColorSet>(
+                                                 maColorSets[maColorSets.size() - 1]);
+                                         }
+                                         mxAdd->set_sensitive(true);
+                                         mxSubDialog = nullptr;
+                                     });
 }
 
 IMPL_LINK(ThemeDialog, ButtonClicked, weld::Button&, rButton, void)

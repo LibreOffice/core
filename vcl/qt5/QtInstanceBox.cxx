@@ -22,15 +22,17 @@ void QtInstanceBox::reorder_child(weld::Widget* pWidget, int nPosition)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QtInstanceWidget* pQtInstanceWidget = dynamic_cast<QtInstanceWidget*>(pWidget);
-        assert(pQtInstanceWidget);
-        QWidget* pQWidget = pQtInstanceWidget->getQWidget();
-        assert(pQWidget);
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QtInstanceWidget* pQtInstanceWidget = dynamic_cast<QtInstanceWidget*>(pWidget);
+            assert(pQtInstanceWidget);
+            QWidget* pQWidget = pQtInstanceWidget->getQWidget();
+            assert(pQWidget);
 
-        getLayout().removeWidget(pQWidget);
-        getLayout().insertWidget(nPosition, pQWidget);
-    });
+            getLayout().removeWidget(pQWidget);
+            getLayout().insertWidget(nPosition, pQWidget);
+        });
 }
 
 void QtInstanceBox::sort_native_button_order() { assert(false && "Not implemented yet"); }

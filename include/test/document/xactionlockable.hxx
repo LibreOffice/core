@@ -27,7 +27,7 @@ public:
     void testSetResetActionLock();
 
 protected:
-    ~XActionLockable(){};
+    ~XActionLockable() {};
 };
 } // namespace apitest
 

@@ -609,9 +609,8 @@ StylePaneFormatFilter lcl_GetStylePaneFormatFilter(SfxObjectShell* pDocShell)
 inline void lcl_AppendParaStyle(StylePreviewList& rAllStyles, const OUString& rName)
 {
     const auto aFound = std::find_if(
-        rAllStyles.begin(), rAllStyles.end(), [&rName](const StylePreviewDescriptor& element) {
-            return element.commonName == rName || element.translatedName == rName;
-        });
+        rAllStyles.begin(), rAllStyles.end(), [&rName](const StylePreviewDescriptor& element)
+        { return element.commonName == rName || element.translatedName == rName; });
 
     if (aFound == rAllStyles.end())
         rAllStyles.emplace_back<StylePreviewDescriptor>({ rName, rName });

@@ -24,10 +24,8 @@ enum class LookupSearchMode
 {
     Forward = 1, // Perform a search starting at the first item. This is the default.
     Reverse = -1, // Perform a reverse search starting at the last item.
-    BinaryAscending
-    = 2, // Perform a binary search that relies on lookup_array being sorted in ascending order.
-    BinaryDescending
-    = -2 // Perform a binary search that relies on lookup_array being sorted in descending order.
+    BinaryAscending = 2, // Perform a binary search that relies on lookup_array being sorted in ascending order.
+    BinaryDescending = -2 // Perform a binary search that relies on lookup_array being sorted in descending order.
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

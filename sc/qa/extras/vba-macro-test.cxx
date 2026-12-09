@@ -798,7 +798,7 @@ CPPUNIT_TEST_FIXTURE(VBAMacroTest, testTdf118247)
           { excel::XlSpecialCellsValue::xlLogical, "$A$1:$A$2" },
           { excel::XlSpecialCellsValue::xlErrors, "$A$1:$A$4" } });
 
-    for (auto & [ nXlSpecialCellsValue, sRange ] : aTestParams)
+    for (auto& [nXlSpecialCellsValue, sRange] : aTestParams)
     {
         uno::Sequence<uno::Any> aParams = { uno::Any(nXlSpecialCellsValue) };
         aRet = executeMacro(

@@ -30,10 +30,12 @@ QtInstanceDialog::~QtInstanceDialog()
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        m_pDialog->hide();
-        m_pDialog->deleteLater();
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            m_pDialog->hide();
+            m_pDialog->deleteLater();
+        });
 }
 
 bool QtInstanceDialog::runAsync(const std::shared_ptr<weld::DialogController>& rxOwner,
@@ -87,55 +89,60 @@ void QtInstanceDialog::collapse(weld::Widget& rEdit, weld::Widget* pButton)
 
     assert(m_aVisibleWidgetsBeforeCollapsing.empty() && "Dialog already collapsed?");
 
-    GetQtInstance().RunInMainThread([&] {
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
 #if QT_VERSION_CHECK(6, 3, 0)
-        const QList<QWidget*> m_pChildren = m_pDialog->findChildren<QWidget*>();
+            const QList<QWidget*> m_pChildren = m_pDialog->findChildren<QWidget*>();
 #else
-        const QList<QWidget*> m_pChildren = m_pDialog->findChildren<QWidget*>(QLatin1String(""));
+            const QList<QWidget*> m_pChildren
+                = m_pDialog->findChildren<QWidget*>(QLatin1String(""));
 #endif
-        // hide all widgets
-        for (QWidget* pChild : m_pChildren)
-        {
-            if (!pChild->isHidden())
+            // hide all widgets
+            for (QWidget* pChild : m_pChildren)
             {
-                m_aVisibleWidgetsBeforeCollapsing.push_back(pChild);
-                pChild->hide();
+                if (!pChild->isHidden())
+                {
+                    m_aVisibleWidgetsBeforeCollapsing.push_back(pChild);
+                    pChild->hide();
+                }
             }
-        }
 
-        // make the given widgets (and their ancestors) visible again
-        QtInstanceWidget& rQtEdit = dynamic_cast<QtInstanceWidget&>(rEdit);
-        QWidget* pEditWidget = rQtEdit.getQWidget();
-        assert(pEditWidget);
-        QtInstanceWidget* pQtButton = dynamic_cast<QtInstanceWidget*>(pButton);
-        QWidget* pButtonWidget = pQtButton ? pQtButton->getQWidget() : nullptr;
+            // make the given widgets (and their ancestors) visible again
+            QtInstanceWidget& rQtEdit = dynamic_cast<QtInstanceWidget&>(rEdit);
+            QWidget* pEditWidget = rQtEdit.getQWidget();
+            assert(pEditWidget);
+            QtInstanceWidget* pQtButton = dynamic_cast<QtInstanceWidget*>(pButton);
+            QWidget* pButtonWidget = pQtButton ? pQtButton->getQWidget() : nullptr;
 
-        for (QWidget* pVisibleWidget : { pEditWidget, pButtonWidget })
-        {
-            QWidget* pWidget = pVisibleWidget;
-            while (pWidget)
+            for (QWidget* pVisibleWidget : { pEditWidget, pButtonWidget })
             {
-                pWidget->setVisible(true);
-                pWidget = pWidget->parentWidget();
+                QWidget* pWidget = pVisibleWidget;
+                while (pWidget)
+                {
+                    pWidget->setVisible(true);
+                    pWidget = pWidget->parentWidget();
+                }
             }
-        }
 
-        resize_to_request();
-    });
+            resize_to_request();
+        });
 }
 
 void QtInstanceDialog::undo_collapse()
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        for (QWidget* pWidget : m_aVisibleWidgetsBeforeCollapsing)
-            pWidget->show();
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            for (QWidget* pWidget : m_aVisibleWidgetsBeforeCollapsing)
+                pWidget->show();
 
-        m_aVisibleWidgetsBeforeCollapsing.clear();
+            m_aVisibleWidgetsBeforeCollapsing.clear();
 
-        resize_to_request();
-    });
+            resize_to_request();
+        });
 }
 
 int QtInstanceDialog::run()
@@ -163,13 +170,16 @@ void QtInstanceDialog::add_button(const OUString& rText, int nResponse, const OU
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        QDialogButtonBox* pButtonBox = findButtonBox(m_pDialog);
-        assert(pButtonBox && "Dialog has no button box");
-        QPushButton* pButton = pButtonBox->addButton(toQString(rText), QDialogButtonBox::NoRole);
-        pButton->setProperty(QtInstanceDialog::PROPERTY_VCL_RESPONSE_CODE, nResponse);
-        setHelpId(*pButton, rHelpId);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QDialogButtonBox* pButtonBox = findButtonBox(m_pDialog);
+            assert(pButtonBox && "Dialog has no button box");
+            QPushButton* pButton
+                = pButtonBox->addButton(toQString(rText), QDialogButtonBox::NoRole);
+            pButton->setProperty(QtInstanceDialog::PROPERTY_VCL_RESPONSE_CODE, nResponse);
+            setHelpId(*pButton, rHelpId);
+        });
 }
 
 void QtInstanceDialog::set_modal(bool bModal)
@@ -209,13 +219,15 @@ std::unique_ptr<weld::Button> QtInstanceDialog::weld_button_for_response(int nRe
     SolarMutexGuard g;
 
     QPushButton* pButton = nullptr;
-    GetQtInstance().RunInMainThread([&] {
-        if (QDialogButtonBox* pButtonBox = findButtonBox(m_pDialog))
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            const QList<QAbstractButton*> aButtons = pButtonBox->buttons();
-            pButton = buttonForResponseCode(aButtons, nResponse);
-        }
-    });
+            if (QDialogButtonBox* pButtonBox = findButtonBox(m_pDialog))
+            {
+                const QList<QAbstractButton*> aButtons = pButtonBox->buttons();
+                pButton = buttonForResponseCode(aButtons, nResponse);
+            }
+        });
 
     if (pButton)
         return std::make_unique<QtInstanceButton>(pButton);
@@ -247,19 +259,21 @@ void QtInstanceDialog::change_default_button(weld::Button* pOld, weld::Button* p
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (QtInstanceButton* pOldButton = dynamic_cast<QtInstanceButton*>(pOld))
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            if (QPushButton* pPushButton = qobject_cast<QPushButton*>(&pOldButton->getButton()))
-                pPushButton->setDefault(false);
-        }
+            if (QtInstanceButton* pOldButton = dynamic_cast<QtInstanceButton*>(pOld))
+            {
+                if (QPushButton* pPushButton = qobject_cast<QPushButton*>(&pOldButton->getButton()))
+                    pPushButton->setDefault(false);
+            }
 
-        if (QtInstanceButton* pNewButton = dynamic_cast<QtInstanceButton*>(pNew))
-        {
-            if (QPushButton* pPushButton = qobject_cast<QPushButton*>(&pNewButton->getButton()))
-                pPushButton->setDefault(true);
-        }
-    });
+            if (QtInstanceButton* pNewButton = dynamic_cast<QtInstanceButton*>(pNew))
+            {
+                if (QPushButton* pPushButton = qobject_cast<QPushButton*>(&pNewButton->getButton()))
+                    pPushButton->setDefault(true);
+            }
+        });
 }
 
 bool QtInstanceDialog::is_default_button(const weld::Button* pCandidate) const
@@ -267,13 +281,15 @@ bool QtInstanceDialog::is_default_button(const weld::Button* pCandidate) const
     SolarMutexGuard g;
 
     bool bDefault = false;
-    GetQtInstance().RunInMainThread([&] {
-        if (const QtInstanceButton* pButton = dynamic_cast<const QtInstanceButton*>(pCandidate))
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            if (QPushButton* pPushButton = qobject_cast<QPushButton*>(&pButton->getButton()))
-                bDefault = pPushButton->isDefault();
-        }
-    });
+            if (const QtInstanceButton* pButton = dynamic_cast<const QtInstanceButton*>(pCandidate))
+            {
+                if (QPushButton* pPushButton = qobject_cast<QPushButton*>(&pButton->getButton()))
+                    bDefault = pPushButton->isDefault();
+            }
+        });
 
     return bDefault;
 }

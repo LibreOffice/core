@@ -109,7 +109,8 @@ void MenuContentHandler::findInMenu(OUString const& rText,
     OUString aLowerCaseText = toLower(rText);
 
     // find submenus and menu items that start with the searched text
-    auto aTextStartCriterium = [](MenuContent const& rMenuContent, OUString const& rSearchText) {
+    auto aTextStartCriterium = [](MenuContent const& rMenuContent, OUString const& rSearchText)
+    {
         OUString aSearchText = " / " + rSearchText;
         return rMenuContent.m_aSearchableMenuLabel.indexOf(aSearchText) > 0;
     };
@@ -118,9 +119,8 @@ void MenuContentHandler::findInMenu(OUString const& rText,
                         aTextStartCriterium);
 
     // find submenus and menu items that contain the searched text
-    auto aTextAllCriterium = [](MenuContent const& rMenuContent, OUString const& rSearchText) {
-        return rMenuContent.m_aSearchableMenuLabel.indexOf(rSearchText) > 0;
-    };
+    auto aTextAllCriterium = [](MenuContent const& rMenuContent, OUString const& rSearchText)
+    { return rMenuContent.m_aSearchableMenuLabel.indexOf(rSearchText) > 0; };
 
     findInMenuRecursive(m_aMenuContent, aLowerCaseText, rpCommandTreeView, rCommandList,
                         aTextAllCriterium);

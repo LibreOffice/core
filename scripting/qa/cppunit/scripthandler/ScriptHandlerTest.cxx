@@ -165,8 +165,8 @@ void ScriptHandlerTest::testDispatchArguments()
     css::uno::Reference<css::container::XSet> xServiceSet(m_xFactory, css::uno::UNO_QUERY_THROW);
     css::uno::Reference<css::lang::XServiceInfo> xService(xDummyProvider);
     xServiceSet->insert(css::uno::Any(xService));
-    comphelper::ScopeGuard g(
-        [&xServiceSet, &xService] { xServiceSet->remove(css::uno::Any(xService)); });
+    comphelper::ScopeGuard g([&xServiceSet, &xService]
+                             { xServiceSet->remove(css::uno::Any(xService)); });
 
     css::uno::Sequence<css::beans::PropertyValue> aPropertyValues = {
         comphelper::makePropertyValue(u"FileName"_ustr, SCRIPT_URL),

@@ -687,10 +687,12 @@ std::unique_ptr<weld::MessageDialog> QtInstanceBuilder::weld_message_dialog(cons
     SolarMutexGuard g;
 
     std::unique_ptr<weld::MessageDialog> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QMessageBox* pMessageBox = m_xBuilder->get<QMessageBox>(id))
-            xRet = std::make_unique<QtInstanceMessageDialog>(pMessageBox);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QMessageBox* pMessageBox = m_xBuilder->get<QMessageBox>(id))
+                xRet = std::make_unique<QtInstanceMessageDialog>(pMessageBox);
+        });
     return xRet;
 }
 
@@ -699,10 +701,12 @@ std::unique_ptr<weld::Dialog> QtInstanceBuilder::weld_dialog(const OUString& rId
     SolarMutexGuard g;
 
     std::unique_ptr<weld::Dialog> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QDialog* pDialog = m_xBuilder->get<QDialog>(rId))
-            xRet = std::make_unique<QtInstanceDialog>(pDialog);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QDialog* pDialog = m_xBuilder->get<QDialog>(rId))
+                xRet = std::make_unique<QtInstanceDialog>(pDialog);
+        });
     return xRet;
 }
 
@@ -711,10 +715,12 @@ std::unique_ptr<weld::Assistant> QtInstanceBuilder::weld_assistant(const OUStrin
     SolarMutexGuard g;
 
     std::unique_ptr<weld::Assistant> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QWizard* pWizard = m_xBuilder->get<QWizard>(rId))
-            xRet = std::make_unique<QtInstanceAssistant>(pWizard);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QWizard* pWizard = m_xBuilder->get<QWizard>(rId))
+                xRet = std::make_unique<QtInstanceAssistant>(pWizard);
+        });
     return xRet;
 }
 
@@ -728,10 +734,12 @@ std::unique_ptr<weld::Widget> QtInstanceBuilder::weld_widget(const OUString& rId
     SolarMutexGuard g;
 
     std::unique_ptr<weld::Widget> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QWidget* pWidget = m_xBuilder->get<QWidget>(rId))
-            xRet = std::make_unique<QtInstanceWidget>(pWidget);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QWidget* pWidget = m_xBuilder->get<QWidget>(rId))
+                xRet = std::make_unique<QtInstanceWidget>(pWidget);
+        });
     return xRet;
 }
 
@@ -740,14 +748,16 @@ std::unique_ptr<weld::Container> QtInstanceBuilder::weld_container(const OUStrin
     SolarMutexGuard g;
 
     std::unique_ptr<QtInstanceContainer> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        QWidget* pWidget = m_xBuilder->get<QWidget>(rId);
-        if (!pWidget)
-            return;
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QWidget* pWidget = m_xBuilder->get<QWidget>(rId);
+            if (!pWidget)
+                return;
 
-        assert(pWidget->layout() && "no layout");
-        xRet = std::make_unique<QtInstanceContainer>(pWidget);
-    });
+            assert(pWidget->layout() && "no layout");
+            xRet = std::make_unique<QtInstanceContainer>(pWidget);
+        });
     return xRet;
 }
 
@@ -756,14 +766,17 @@ std::unique_ptr<weld::Box> QtInstanceBuilder::weld_box(const OUString& rId)
     SolarMutexGuard g;
 
     std::unique_ptr<weld::Box> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        QWidget* pWidget = m_xBuilder->get<QWidget>(rId);
-        if (!pWidget)
-            return;
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QWidget* pWidget = m_xBuilder->get<QWidget>(rId);
+            if (!pWidget)
+                return;
 
-        assert(qobject_cast<QBoxLayout*>(pWidget->layout()) && "widget doesn't have a box layout");
-        xRet = std::make_unique<QtInstanceBox>(pWidget);
-    });
+            assert(qobject_cast<QBoxLayout*>(pWidget->layout())
+                   && "widget doesn't have a box layout");
+            xRet = std::make_unique<QtInstanceBox>(pWidget);
+        });
     return xRet;
 }
 
@@ -772,14 +785,16 @@ std::unique_ptr<weld::Grid> QtInstanceBuilder::weld_grid(const OUString& rId)
     SolarMutexGuard g;
 
     std::unique_ptr<weld::Grid> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        QWidget* pWidget = m_xBuilder->get<QWidget>(rId);
-        if (!pWidget)
-            return;
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QWidget* pWidget = m_xBuilder->get<QWidget>(rId);
+            if (!pWidget)
+                return;
 
-        assert(qobject_cast<QGridLayout*>(pWidget->layout()) && "no grid layout");
-        xRet = std::make_unique<QtInstanceGrid>(pWidget);
-    });
+            assert(qobject_cast<QGridLayout*>(pWidget->layout()) && "no grid layout");
+            xRet = std::make_unique<QtInstanceGrid>(pWidget);
+        });
     return xRet;
 }
 
@@ -788,10 +803,12 @@ std::unique_ptr<weld::Paned> QtInstanceBuilder::weld_paned(const OUString& rId)
     SolarMutexGuard g;
 
     std::unique_ptr<weld::Paned> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QSplitter* pSplitter = m_xBuilder->get<QSplitter>(rId))
-            xRet = std::make_unique<QtInstancePaned>(pSplitter);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QSplitter* pSplitter = m_xBuilder->get<QSplitter>(rId))
+                xRet = std::make_unique<QtInstancePaned>(pSplitter);
+        });
     return xRet;
 }
 
@@ -800,10 +817,12 @@ std::unique_ptr<weld::Frame> QtInstanceBuilder::weld_frame(const OUString& rId)
     SolarMutexGuard g;
 
     std::unique_ptr<weld::Frame> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QGroupBox* pGroupBox = m_xBuilder->get<QGroupBox>(rId))
-            xRet = std::make_unique<QtInstanceFrame>(pGroupBox);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QGroupBox* pGroupBox = m_xBuilder->get<QGroupBox>(rId))
+                xRet = std::make_unique<QtInstanceFrame>(pGroupBox);
+        });
     return xRet;
 }
 
@@ -813,10 +832,12 @@ std::unique_ptr<weld::ScrolledWindow> QtInstanceBuilder::weld_scrolled_window(co
     SolarMutexGuard g;
 
     std::unique_ptr<weld::ScrolledWindow> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QScrollArea* pScrollArea = m_xBuilder->get<QScrollArea>(rId))
-            xRet = std::make_unique<QtInstanceScrolledWindow>(pScrollArea);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QScrollArea* pScrollArea = m_xBuilder->get<QScrollArea>(rId))
+                xRet = std::make_unique<QtInstanceScrolledWindow>(pScrollArea);
+        });
     return xRet;
 }
 
@@ -825,10 +846,12 @@ std::unique_ptr<weld::Notebook> QtInstanceBuilder::weld_notebook(const OUString&
     SolarMutexGuard g;
 
     std::unique_ptr<weld::Notebook> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QTabWidget* pTabWidget = m_xBuilder->get<QTabWidget>(rId))
-            xRet = std::make_unique<QtInstanceNotebook>(pTabWidget);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QTabWidget* pTabWidget = m_xBuilder->get<QTabWidget>(rId))
+                xRet = std::make_unique<QtInstanceNotebook>(pTabWidget);
+        });
     return xRet;
 }
 
@@ -837,10 +860,12 @@ std::unique_ptr<weld::Button> QtInstanceBuilder::weld_button(const OUString& rId
     SolarMutexGuard g;
 
     std::unique_ptr<weld::Button> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QPushButton* pButton = m_xBuilder->get<QPushButton>(rId))
-            xRet = std::make_unique<QtInstanceButton>(pButton);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QPushButton* pButton = m_xBuilder->get<QPushButton>(rId))
+                xRet = std::make_unique<QtInstanceButton>(pButton);
+        });
     return xRet;
 }
 
@@ -849,10 +874,12 @@ std::unique_ptr<weld::MenuButton> QtInstanceBuilder::weld_menu_button(const OUSt
     SolarMutexGuard g;
 
     std::unique_ptr<weld::MenuButton> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QToolButton* pButton = m_xBuilder->get<QToolButton>(rId))
-            xRet = std::make_unique<QtInstanceMenuButton>(pButton);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QToolButton* pButton = m_xBuilder->get<QToolButton>(rId))
+                xRet = std::make_unique<QtInstanceMenuButton>(pButton);
+        });
     return xRet;
 }
 
@@ -861,10 +888,12 @@ std::unique_ptr<weld::LinkButton> QtInstanceBuilder::weld_link_button(const OUSt
     SolarMutexGuard g;
 
     std::unique_ptr<weld::LinkButton> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QtHyperlinkLabel* pLabel = m_xBuilder->get<QtHyperlinkLabel>(rId))
-            xRet = std::make_unique<QtInstanceLinkButton>(pLabel);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QtHyperlinkLabel* pLabel = m_xBuilder->get<QtHyperlinkLabel>(rId))
+                xRet = std::make_unique<QtInstanceLinkButton>(pLabel);
+        });
     return xRet;
 }
 
@@ -873,10 +902,12 @@ std::unique_ptr<weld::ToggleButton> QtInstanceBuilder::weld_toggle_button(const 
     SolarMutexGuard g;
 
     std::unique_ptr<weld::ToggleButton> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QToolButton* pButton = m_xBuilder->get<QToolButton>(rId))
-            xRet = std::make_unique<QtInstanceToggleButton>(pButton);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QToolButton* pButton = m_xBuilder->get<QToolButton>(rId))
+                xRet = std::make_unique<QtInstanceToggleButton>(pButton);
+        });
     return xRet;
 }
 
@@ -885,10 +916,12 @@ std::unique_ptr<weld::RadioButton> QtInstanceBuilder::weld_radio_button(const OU
     SolarMutexGuard g;
 
     std::unique_ptr<weld::RadioButton> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QRadioButton* pRadioButton = m_xBuilder->get<QRadioButton>(rId))
-            xRet = std::make_unique<QtInstanceRadioButton>(pRadioButton);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QRadioButton* pRadioButton = m_xBuilder->get<QRadioButton>(rId))
+                xRet = std::make_unique<QtInstanceRadioButton>(pRadioButton);
+        });
     return xRet;
 }
 
@@ -897,10 +930,12 @@ std::unique_ptr<weld::CheckButton> QtInstanceBuilder::weld_check_button(const OU
     SolarMutexGuard g;
 
     std::unique_ptr<weld::CheckButton> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QCheckBox* pCheckBox = m_xBuilder->get<QCheckBox>(rId))
-            xRet = std::make_unique<QtInstanceCheckButton>(pCheckBox);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QCheckBox* pCheckBox = m_xBuilder->get<QCheckBox>(rId))
+                xRet = std::make_unique<QtInstanceCheckButton>(pCheckBox);
+        });
     return xRet;
 }
 
@@ -909,10 +944,12 @@ std::unique_ptr<weld::Scale> QtInstanceBuilder::weld_scale(const OUString& rId)
     SolarMutexGuard g;
 
     std::unique_ptr<weld::Scale> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QSlider* pSlider = m_xBuilder->get<QSlider>(rId))
-            xRet = std::make_unique<QtInstanceScale>(pSlider);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QSlider* pSlider = m_xBuilder->get<QSlider>(rId))
+                xRet = std::make_unique<QtInstanceScale>(pSlider);
+        });
     return xRet;
 }
 
@@ -921,10 +958,12 @@ std::unique_ptr<weld::ProgressBar> QtInstanceBuilder::weld_progress_bar(const OU
     SolarMutexGuard g;
 
     std::unique_ptr<weld::ProgressBar> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QProgressBar* pProgressBar = m_xBuilder->get<QProgressBar>(rId))
-            xRet = std::make_unique<QtInstanceProgressBar>(pProgressBar);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QProgressBar* pProgressBar = m_xBuilder->get<QProgressBar>(rId))
+                xRet = std::make_unique<QtInstanceProgressBar>(pProgressBar);
+        });
     return xRet;
 }
 
@@ -933,10 +972,12 @@ std::unique_ptr<weld::LevelBar> QtInstanceBuilder::weld_level_bar(const OUString
     SolarMutexGuard g;
 
     std::unique_ptr<weld::LevelBar> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QProgressBar* pProgressBar = m_xBuilder->get<QProgressBar>(rId))
-            xRet = std::make_unique<QtInstanceLevelBar>(pProgressBar);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QProgressBar* pProgressBar = m_xBuilder->get<QProgressBar>(rId))
+                xRet = std::make_unique<QtInstanceLevelBar>(pProgressBar);
+        });
     return xRet;
 }
 
@@ -945,10 +986,12 @@ std::unique_ptr<weld::Spinner> QtInstanceBuilder::weld_spinner(const OUString& r
     SolarMutexGuard g;
 
     std::unique_ptr<weld::Spinner> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QProgressBar* pProgressBar = m_xBuilder->get<QProgressBar>(rId))
-            xRet = std::make_unique<QtInstanceSpinner>(pProgressBar);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QProgressBar* pProgressBar = m_xBuilder->get<QProgressBar>(rId))
+                xRet = std::make_unique<QtInstanceSpinner>(pProgressBar);
+        });
     return xRet;
 }
 
@@ -957,10 +1000,12 @@ std::unique_ptr<weld::Image> QtInstanceBuilder::weld_image(const OUString& rId)
     SolarMutexGuard g;
 
     std::unique_ptr<weld::Image> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QLabel* pLabel = m_xBuilder->get<QLabel>(rId))
-            xRet = std::make_unique<QtInstanceImage>(pLabel);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QLabel* pLabel = m_xBuilder->get<QLabel>(rId))
+                xRet = std::make_unique<QtInstanceImage>(pLabel);
+        });
     return xRet;
 }
 
@@ -969,10 +1014,12 @@ std::unique_ptr<weld::Calendar> QtInstanceBuilder::weld_calendar(const OUString&
     SolarMutexGuard g;
 
     std::unique_ptr<weld::Calendar> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QCalendarWidget* pCalendarWidget = m_xBuilder->get<QCalendarWidget>(rId))
-            xRet = std::make_unique<QtInstanceCalendar>(pCalendarWidget);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QCalendarWidget* pCalendarWidget = m_xBuilder->get<QCalendarWidget>(rId))
+                xRet = std::make_unique<QtInstanceCalendar>(pCalendarWidget);
+        });
     return xRet;
 }
 
@@ -981,10 +1028,12 @@ std::unique_ptr<weld::Entry> QtInstanceBuilder::weld_entry(const OUString& rId)
     SolarMutexGuard g;
 
     std::unique_ptr<weld::Entry> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QLineEdit* pLineEdit = m_xBuilder->get<QLineEdit>(rId))
-            xRet = std::make_unique<QtInstanceEntry>(pLineEdit);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QLineEdit* pLineEdit = m_xBuilder->get<QLineEdit>(rId))
+                xRet = std::make_unique<QtInstanceEntry>(pLineEdit);
+        });
     return xRet;
 }
 
@@ -993,10 +1042,12 @@ std::unique_ptr<weld::SpinButton> QtInstanceBuilder::weld_spin_button(const OUSt
     SolarMutexGuard g;
 
     std::unique_ptr<weld::SpinButton> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QtDoubleSpinBox* pSpinBox = m_xBuilder->get<QtDoubleSpinBox>(rId))
-            xRet = std::make_unique<QtInstanceSpinButton>(pSpinBox);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QtDoubleSpinBox* pSpinBox = m_xBuilder->get<QtDoubleSpinBox>(rId))
+                xRet = std::make_unique<QtInstanceSpinButton>(pSpinBox);
+        });
     return xRet;
 }
 
@@ -1006,10 +1057,12 @@ QtInstanceBuilder::weld_formatted_spin_button(const OUString& rId)
     SolarMutexGuard g;
 
     std::unique_ptr<weld::FormattedSpinButton> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QtDoubleSpinBox* pSpinBox = m_xBuilder->get<QtDoubleSpinBox>(rId))
-            xRet = std::make_unique<QtInstanceFormattedSpinButton>(pSpinBox);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QtDoubleSpinBox* pSpinBox = m_xBuilder->get<QtDoubleSpinBox>(rId))
+                xRet = std::make_unique<QtInstanceFormattedSpinButton>(pSpinBox);
+        });
     return xRet;
 }
 
@@ -1018,10 +1071,12 @@ std::unique_ptr<weld::ComboBox> QtInstanceBuilder::weld_combo_box(const OUString
     SolarMutexGuard g;
 
     std::unique_ptr<weld::ComboBox> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QComboBox* pComboBox = m_xBuilder->get<QComboBox>(rId))
-            xRet = std::make_unique<QtInstanceComboBox>(pComboBox);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QComboBox* pComboBox = m_xBuilder->get<QComboBox>(rId))
+                xRet = std::make_unique<QtInstanceComboBox>(pComboBox);
+        });
     return xRet;
 }
 
@@ -1032,15 +1087,17 @@ QtInstanceBuilder::weld_entry_tree_view(const OUString& rContainerId, const OUSt
     SolarMutexGuard g;
 
     std::unique_ptr<weld::EntryTreeView> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        QWidget* pWidget = m_xBuilder->get<QWidget>(rContainerId);
-        QLineEdit* pLineEdit = m_xBuilder->get<QLineEdit>(rEntryId);
-        QTreeView* pTreeView = m_xBuilder->get<QTreeView>(rTreeViewId);
-        assert(pWidget && pLineEdit && pTreeView);
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QWidget* pWidget = m_xBuilder->get<QWidget>(rContainerId);
+            QLineEdit* pLineEdit = m_xBuilder->get<QLineEdit>(rEntryId);
+            QTreeView* pTreeView = m_xBuilder->get<QTreeView>(rTreeViewId);
+            assert(pWidget && pLineEdit && pTreeView);
 
-        xRet = std::make_unique<QtInstanceEntryTreeView>(
-            pWidget, pLineEdit, pTreeView, weld_entry(rEntryId), weld_tree_view(rTreeViewId));
-    });
+            xRet = std::make_unique<QtInstanceEntryTreeView>(
+                pWidget, pLineEdit, pTreeView, weld_entry(rEntryId), weld_tree_view(rTreeViewId));
+        });
 
     return xRet;
 }
@@ -1050,10 +1107,12 @@ std::unique_ptr<weld::TreeView> QtInstanceBuilder::weld_tree_view(const OUString
     SolarMutexGuard g;
 
     std::unique_ptr<weld::TreeView> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QTreeView* pTreeView = m_xBuilder->get<QTreeView>(rId))
-            xRet = std::make_unique<QtInstanceTreeView>(pTreeView);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QTreeView* pTreeView = m_xBuilder->get<QTreeView>(rId))
+                xRet = std::make_unique<QtInstanceTreeView>(pTreeView);
+        });
     return xRet;
 }
 
@@ -1062,10 +1121,12 @@ std::unique_ptr<weld::IconView> QtInstanceBuilder::weld_icon_view(const OUString
     SolarMutexGuard g;
 
     std::unique_ptr<weld::IconView> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QListView* pListView = m_xBuilder->get<QListView>(rId))
-            xRet = std::make_unique<QtInstanceIconView>(pListView);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QListView* pListView = m_xBuilder->get<QListView>(rId))
+                xRet = std::make_unique<QtInstanceIconView>(pListView);
+        });
     return xRet;
 }
 
@@ -1074,10 +1135,12 @@ std::unique_ptr<weld::Label> QtInstanceBuilder::weld_label(const OUString& rId)
     SolarMutexGuard g;
 
     std::unique_ptr<weld::Label> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QLabel* pLabel = m_xBuilder->get<QLabel>(rId))
-            xRet = std::make_unique<QtInstanceLabel>(pLabel);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QLabel* pLabel = m_xBuilder->get<QLabel>(rId))
+                xRet = std::make_unique<QtInstanceLabel>(pLabel);
+        });
     return xRet;
 }
 
@@ -1086,10 +1149,12 @@ std::unique_ptr<weld::TextView> QtInstanceBuilder::weld_text_view(const OUString
     SolarMutexGuard g;
 
     std::unique_ptr<weld::TextView> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QPlainTextEdit* pTextEdit = m_xBuilder->get<QPlainTextEdit>(rId))
-            xRet = std::make_unique<QtInstanceTextView>(pTextEdit);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QPlainTextEdit* pTextEdit = m_xBuilder->get<QPlainTextEdit>(rId))
+                xRet = std::make_unique<QtInstanceTextView>(pTextEdit);
+        });
     return xRet;
 }
 
@@ -1098,10 +1163,12 @@ std::unique_ptr<weld::Expander> QtInstanceBuilder::weld_expander(const OUString&
     SolarMutexGuard g;
 
     std::unique_ptr<weld::Expander> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QtExpander* pExpander = m_xBuilder->get<QtExpander>(rId))
-            xRet = std::make_unique<QtInstanceExpander>(pExpander);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QtExpander* pExpander = m_xBuilder->get<QtExpander>(rId))
+                xRet = std::make_unique<QtInstanceExpander>(pExpander);
+        });
     return xRet;
 }
 
@@ -1113,13 +1180,15 @@ QtInstanceBuilder::weld_drawing_area(const OUString& rId,
     SolarMutexGuard g;
 
     std::unique_ptr<weld::DrawingArea> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        QLabel* pLabel = m_xBuilder->get<QLabel>(rId);
-        if (!pLabel)
-            return;
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QLabel* pLabel = m_xBuilder->get<QLabel>(rId);
+            if (!pLabel)
+                return;
 
-        xRet = std::make_unique<QtInstanceDrawingArea>(pLabel, rA11yImpl);
-    });
+            xRet = std::make_unique<QtInstanceDrawingArea>(pLabel, rA11yImpl);
+        });
     return xRet;
 }
 
@@ -1128,10 +1197,12 @@ std::unique_ptr<weld::Menu> QtInstanceBuilder::weld_menu(const OUString& rId)
     SolarMutexGuard g;
 
     std::unique_ptr<weld::Menu> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QMenu* pMenu = m_xBuilder->get_menu(rId))
-            xRet = std::make_unique<QtInstanceMenu>(pMenu);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QMenu* pMenu = m_xBuilder->get_menu(rId))
+                xRet = std::make_unique<QtInstanceMenu>(pMenu);
+        });
     return xRet;
 }
 
@@ -1140,10 +1211,12 @@ std::unique_ptr<weld::Popover> QtInstanceBuilder::weld_popover(const OUString& r
     SolarMutexGuard g;
 
     std::unique_ptr<weld::Popover> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QWidget* pWidget = m_xBuilder->get<QWidget>(rId))
-            xRet = std::make_unique<QtInstancePopover>(pWidget);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QWidget* pWidget = m_xBuilder->get<QWidget>(rId))
+                xRet = std::make_unique<QtInstancePopover>(pWidget);
+        });
     return xRet;
 }
 
@@ -1152,10 +1225,12 @@ std::unique_ptr<weld::Toolbar> QtInstanceBuilder::weld_toolbar(const OUString& r
     SolarMutexGuard g;
 
     std::unique_ptr<weld::Toolbar> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QToolBar* pToolBar = m_xBuilder->get<QToolBar>(rId))
-            xRet = std::make_unique<QtInstanceToolbar>(pToolBar);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QToolBar* pToolBar = m_xBuilder->get<QToolBar>(rId))
+                xRet = std::make_unique<QtInstanceToolbar>(pToolBar);
+        });
     return xRet;
 }
 
@@ -1164,10 +1239,12 @@ std::unique_ptr<weld::Scrollbar> QtInstanceBuilder::weld_scrollbar(const OUStrin
     SolarMutexGuard g;
 
     std::unique_ptr<weld::Scrollbar> xRet;
-    GetQtInstance().RunInMainThread([&] {
-        if (QScrollBar* pScrollBar = m_xBuilder->get<QScrollBar>(rId))
-            xRet = std::make_unique<QtInstanceScrollbar>(pScrollBar);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (QScrollBar* pScrollBar = m_xBuilder->get<QScrollBar>(rId))
+                xRet = std::make_unique<QtInstanceScrollbar>(pScrollBar);
+        });
     return xRet;
 }
 

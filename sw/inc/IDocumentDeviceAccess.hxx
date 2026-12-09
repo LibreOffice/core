@@ -52,8 +52,7 @@ public:
        [in] if set, triggers all necessary invalidations.
     */
     virtual void setPrinter(/*[in]*/ SfxPrinter* pP, /*[in]*/ bool bDeleteOld,
-                            /*[in]*/ bool bCallPrtDataChanged)
-        = 0;
+                            /*[in]*/ bool bCallPrtDataChanged) = 0;
 
     /** Return the virtual device set at the document.
 
@@ -125,7 +124,7 @@ public:
     virtual void setPrintData(/*[in]*/ const SwPrintData& rPrtData) = 0;
 
 protected:
-    virtual ~IDocumentDeviceAccess(){};
+    virtual ~IDocumentDeviceAccess() {};
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

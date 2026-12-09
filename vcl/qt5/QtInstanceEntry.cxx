@@ -63,13 +63,15 @@ void QtInstanceEntry::do_select_region(int nStartPos, int nEndPos)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        if (nEndPos == -1)
-            nEndPos = m_pLineEdit->text().length();
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            if (nEndPos == -1)
+                nEndPos = m_pLineEdit->text().length();
 
-        const int nLength = nEndPos - nStartPos;
-        m_pLineEdit->setSelection(nStartPos, nLength);
-    });
+            const int nLength = nEndPos - nStartPos;
+            m_pLineEdit->setSelection(nStartPos, nLength);
+        });
 }
 
 bool QtInstanceEntry::get_selection_bounds(int& rStartPos, int& rEndPos)
@@ -77,11 +79,13 @@ bool QtInstanceEntry::get_selection_bounds(int& rStartPos, int& rEndPos)
     SolarMutexGuard g;
 
     bool bHasSelection = false;
-    GetQtInstance().RunInMainThread([&] {
-        bHasSelection = m_pLineEdit->hasSelectedText();
-        rStartPos = m_pLineEdit->selectionStart();
-        rEndPos = m_pLineEdit->selectionEnd();
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            bHasSelection = m_pLineEdit->hasSelectedText();
+            rStartPos = m_pLineEdit->selectionStart();
+            rEndPos = m_pLineEdit->selectionEnd();
+        });
 
     return bHasSelection;
 }
@@ -134,31 +138,34 @@ void QtInstanceEntry::setMessageType(QLineEdit& rLineEdit, weld::EntryMessageTyp
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        for (QAction* pAction : rLineEdit.actions())
-            rLineEdit.removeAction(pAction);
-
-        switch (eType)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            case weld::EntryMessageType::Normal:
-                // don't do anything special
-                return;
-            case weld::EntryMessageType::Info:
-                rLineEdit.addAction(QIcon::fromTheme("dialog-information"),
-                                    QLineEdit::TrailingPosition);
-                return;
-            case weld::EntryMessageType::Warning:
-                rLineEdit.addAction(QIcon::fromTheme("dialog-warning"),
-                                    QLineEdit::TrailingPosition);
-                return;
-            case weld::EntryMessageType::Error:
-                rLineEdit.addAction(QIcon::fromTheme("dialog-error"), QLineEdit::TrailingPosition);
-                return;
-            default:
-                assert(false && "Unknown EntryMessageType");
-                return;
-        }
-    });
+            for (QAction* pAction : rLineEdit.actions())
+                rLineEdit.removeAction(pAction);
+
+            switch (eType)
+            {
+                case weld::EntryMessageType::Normal:
+                    // don't do anything special
+                    return;
+                case weld::EntryMessageType::Info:
+                    rLineEdit.addAction(QIcon::fromTheme("dialog-information"),
+                                        QLineEdit::TrailingPosition);
+                    return;
+                case weld::EntryMessageType::Warning:
+                    rLineEdit.addAction(QIcon::fromTheme("dialog-warning"),
+                                        QLineEdit::TrailingPosition);
+                    return;
+                case weld::EntryMessageType::Error:
+                    rLineEdit.addAction(QIcon::fromTheme("dialog-error"),
+                                        QLineEdit::TrailingPosition);
+                    return;
+                default:
+                    assert(false && "Unknown EntryMessageType");
+                    return;
+            }
+        });
 }
 
 void QtInstanceEntry::set_message_type(weld::EntryMessageType eType)
@@ -184,11 +191,13 @@ void QtInstanceEntry::set_alignment(TxtAlign eXAlign)
 {
     SolarMutexGuard g;
 
-    GetQtInstance().RunInMainThread([&] {
-        const Qt::Alignment eAlign
-            = (m_pLineEdit->alignment() & Qt::AlignVertical_Mask) | toQtAlignment(eXAlign);
-        m_pLineEdit->setAlignment(eAlign);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const Qt::Alignment eAlign
+                = (m_pLineEdit->alignment() & Qt::AlignVertical_Mask) | toQtAlignment(eXAlign);
+            m_pLineEdit->setAlignment(eAlign);
+        });
 }
 
 void QtInstanceEntry::handleTextChanged()

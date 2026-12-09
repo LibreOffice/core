@@ -57,9 +57,9 @@ Bitmap BitmapPopArtFilter::execute(Bitmap const& rBitmap) const
     }
 
     // sort table
-    std::sort(
-        aPopArtTable.begin(), aPopArtTable.end(),
-        [](const PopArtEntry& lhs, const PopArtEntry& rhs) { return lhs.mnCount > rhs.mnCount; });
+    std::sort(aPopArtTable.begin(), aPopArtTable.end(),
+              [](const PopArtEntry& lhs, const PopArtEntry& rhs)
+              { return lhs.mnCount > rhs.mnCount; });
 
     // get last used entry
     sal_uInt16 nFirstEntry;

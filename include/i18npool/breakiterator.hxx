@@ -101,11 +101,9 @@ public:
 
     // optimised variants that do not require the call-site to allocate a temporary OUString
     virtual sal_Int32 endOfScript(std::u16string_view Text, sal_Int32 nStartPos,
-                                  sal_Int16 ScriptType)
-        = 0;
+                                  sal_Int16 ScriptType) = 0;
     virtual sal_Int32 beginOfScript(std::u16string_view Text, sal_Int32 nStartPos,
-                                    sal_Int16 ScriptType)
-        = 0;
+                                    sal_Int16 ScriptType) = 0;
 };
 
 } // namespace i18npool

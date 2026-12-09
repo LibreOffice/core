@@ -1493,7 +1493,8 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testGroupConnectorDescription)
     // cNvPr:
     createSdImpressDoc("pptx/group-connector-descr.pptx");
 
-    auto verify = [this]() {
+    auto verify = [this]()
+    {
         // Without the fix the group and the line had neither, only the rectangle had them
         CPPUNIT_ASSERT_EQUAL(
             u"Alt text on the group"_ustr,
@@ -1581,7 +1582,8 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest4, testTdf173682_tableStyleFlags)
         { u"UseBandingRowStyle"_ustr, "bandRow", false },
         { u"UseBandingColumnStyle"_ustr, "bandCol", true },
     };
-    auto checkFlags = [this, &aFlags]() {
+    auto checkFlags = [this, &aFlags]()
+    {
         for (int nTable = 0; nTable < 2; ++nTable)
         {
             uno::Reference<beans::XPropertySet> xTable(getShapeFromPage(nTable, 0));

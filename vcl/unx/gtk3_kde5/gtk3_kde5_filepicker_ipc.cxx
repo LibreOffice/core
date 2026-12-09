@@ -216,7 +216,8 @@ std::function<void()> Gtk3KDE5FilePickerIpc::blockMainWindow()
     auto ignoreDeleteEventHandler
         = g_signal_connect(pMainWindow, "delete_event", G_CALLBACK(ignoreDeleteEvent), nullptr);
 
-    return [pMainWindow, ignoreDeleteEventHandler, blockedHandler] {
+    return [pMainWindow, ignoreDeleteEventHandler, blockedHandler]
+    {
         SolarMutexGuard cleanupGuard;
         // re-enable window
         gtk_widget_set_sensitive(pMainWindow, true);

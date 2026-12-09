@@ -253,7 +253,7 @@ public:
     void WriteHeaderFooter_Impl(const SwFrameFormat& rFormat, bool bHeader, const char* pStr,
                                 bool bTitlepg);
     void WriteBookmarkInActParagraph(const OUString& /*rName*/, sal_Int32 /*nFirstRunPos*/,
-                                     sal_Int32 /*nLastRunPos*/) override{};
+                                     sal_Int32 /*nLastRunPos*/) override {};
 
 protected:
     /// Output frames - the implementation.

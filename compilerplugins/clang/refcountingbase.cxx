@@ -59,7 +59,8 @@ bool RefCountingBase::VisitCXXRecordDecl(CXXRecordDecl const* recordDecl)
     int virtualVclReferenceBase = 0;
     int noRefCountingBases = 0;
     std::string basePaths;
-    auto BaseMatchesCallback = [&](const CXXBaseSpecifier* cxxBaseSpecifier, CXXBasePath& Paths) {
+    auto BaseMatchesCallback = [&](const CXXBaseSpecifier* cxxBaseSpecifier, CXXBasePath& Paths)
+    {
         if (!cxxBaseSpecifier->getType().getTypePtr())
             return false;
         const CXXRecordDecl* baseCXXRecordDecl = cxxBaseSpecifier->getType()->getAsCXXRecordDecl();

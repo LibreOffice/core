@@ -48,16 +48,18 @@ int QtInstanceNotebook::get_page_index(const OUString& rIdent) const
 
     const QString sId = toQString(rIdent);
     int nIndex = -1;
-    GetQtInstance().RunInMainThread([&] {
-        for (int i = 0; i < m_pTabWidget->count(); ++i)
+    GetQtInstance().RunInMainThread(
+        [&]
         {
-            if (get_page_ident(i) == rIdent)
+            for (int i = 0; i < m_pTabWidget->count(); ++i)
             {
-                nIndex = i;
-                return;
+                if (get_page_ident(i) == rIdent)
+                {
+                    nIndex = i;
+                    return;
+                }
             }
-        }
-    });
+        });
     return nIndex;
 }
 
@@ -66,13 +68,15 @@ OUString QtInstanceNotebook::get_page_ident(int nPage) const
     SolarMutexGuard g;
 
     OUString sIdent;
-    GetQtInstance().RunInMainThread([&] {
-        QWidget* pPage = m_pTabWidget->widget(nPage);
-        assert(pPage);
-        QVariant aIdVariant = pPage->property(PROPERTY_TAB_PAGE_ID);
-        if (aIdVariant.canConvert<QString>())
-            sIdent = toOUString(aIdVariant.toString());
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QWidget* pPage = m_pTabWidget->widget(nPage);
+            assert(pPage);
+            QVariant aIdVariant = pPage->property(PROPERTY_TAB_PAGE_ID);
+            if (aIdVariant.canConvert<QString>())
+                sIdent = toOUString(aIdVariant.toString());
+        });
     return sIdent;
 }
 
@@ -81,11 +85,13 @@ OUString QtInstanceNotebook::get_current_page_ident() const
     SolarMutexGuard g;
 
     OUString sIdent;
-    GetQtInstance().RunInMainThread([&] {
-        const int nIndex = m_pTabWidget->currentIndex();
-        if (nIndex >= 0)
-            sIdent = get_page_ident(nIndex);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const int nIndex = m_pTabWidget->currentIndex();
+            if (nIndex >= 0)
+                sIdent = get_page_ident(nIndex);
+        });
     return sIdent;
 }
 
@@ -110,33 +116,39 @@ void QtInstanceNotebook::insert_page(const OUString& rIdent, const OUString& rLa
                                      const OUString* pIconName)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([&] {
-        QWidget* pPage = new QWidget;
-        pPage->setLayout(new QVBoxLayout);
-        pPage->setProperty(PROPERTY_TAB_PAGE_ID, toQString(rIdent));
-        nPos = m_pTabWidget->insertTab(nPos, pPage, vclToQtStringWithAccelerator(rLabel));
-        if (pIconName && !pIconName->isEmpty())
-            m_pTabWidget->setTabIcon(nPos, loadQPixmapIcon(*pIconName));
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QWidget* pPage = new QWidget;
+            pPage->setLayout(new QVBoxLayout);
+            pPage->setProperty(PROPERTY_TAB_PAGE_ID, toQString(rIdent));
+            nPos = m_pTabWidget->insertTab(nPos, pPage, vclToQtStringWithAccelerator(rLabel));
+            if (pIconName && !pIconName->isEmpty())
+                m_pTabWidget->setTabIcon(nPos, loadQPixmapIcon(*pIconName));
+        });
 }
 
 void QtInstanceNotebook::set_tab_label_text(const OUString& rIdent, const OUString& rLabel)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([&] {
-        const int nIndex = get_page_index(rIdent);
-        m_pTabWidget->setTabText(nIndex, toQString(rLabel));
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const int nIndex = get_page_index(rIdent);
+            m_pTabWidget->setTabText(nIndex, toQString(rLabel));
+        });
 }
 
 OUString QtInstanceNotebook::get_tab_label_text(const OUString& rIdent) const
 {
     SolarMutexGuard g;
     OUString sText;
-    GetQtInstance().RunInMainThread([&] {
-        const int nIndex = get_page_index(rIdent);
-        sText = toOUString(m_pTabWidget->tabText(nIndex));
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const int nIndex = get_page_index(rIdent);
+            sText = toOUString(m_pTabWidget->tabText(nIndex));
+        });
     return sText;
 }
 
@@ -159,10 +171,12 @@ weld::Container* QtInstanceNotebook::get_page(const OUString& rIdent) const
     SolarMutexGuard g;
 
     QWidget* pWidget = nullptr;
-    GetQtInstance().RunInMainThread([&] {
-        const int nIndex = get_page_index(rIdent);
-        pWidget = m_pTabWidget->widget(nIndex);
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            const int nIndex = get_page_index(rIdent);
+            pWidget = m_pTabWidget->widget(nIndex);
+        });
 
     if (!pWidget)
         return nullptr;
@@ -177,12 +191,14 @@ void QtInstanceNotebook::setTabIdAndLabel(QTabWidget& rTabWidget, int nPage, con
                                           const OUString& rLabel)
 {
     SolarMutexGuard g;
-    GetQtInstance().RunInMainThread([&] {
-        QWidget* pPage = rTabWidget.widget(nPage);
-        assert(pPage);
-        pPage->setProperty(PROPERTY_TAB_PAGE_ID, toQString(rIdent));
-        rTabWidget.setTabText(nPage, toQString(rLabel));
-    });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QWidget* pPage = rTabWidget.widget(nPage);
+            assert(pPage);
+            pPage->setProperty(PROPERTY_TAB_PAGE_ID, toQString(rIdent));
+            rTabWidget.setTabText(nPage, toQString(rLabel));
+        });
 }
 
 void QtInstanceNotebook::currentTabChanged()

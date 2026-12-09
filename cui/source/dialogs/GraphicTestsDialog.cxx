@@ -40,12 +40,10 @@ GraphicTestEntry::GraphicTestEntry(weld::Container* pParent, weld::Dialog* pDial
     m_xTestLabel->set_label(aTestName);
     m_xTestButton->set_label(aTestStatus);
     m_xTestButton->set_tooltip_text(aTestName);
-    m_xTestButton->set_background(
-        aTestStatus == SvlResId(GRTSTR_PASSED)
-            ? COL_LIGHTGREEN
-            : aTestStatus == SvlResId(GRTSTR_QUIRKY)
-                  ? COL_YELLOW
-                  : aTestStatus == SvlResId(GRTSTR_FAILED) ? COL_LIGHTRED : COL_LIGHTGRAY);
+    m_xTestButton->set_background(aTestStatus == SvlResId(GRTSTR_PASSED)   ? COL_LIGHTGREEN
+                                  : aTestStatus == SvlResId(GRTSTR_QUIRKY) ? COL_YELLOW
+                                  : aTestStatus == SvlResId(GRTSTR_FAILED) ? COL_LIGHTRED
+                                                                           : COL_LIGHTGRAY);
     m_xTestButton->connect_clicked(LINK(this, GraphicTestEntry, HandleResultViewRequest));
     m_xContainer->show();
 }

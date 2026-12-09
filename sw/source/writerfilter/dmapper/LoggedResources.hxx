@@ -75,7 +75,8 @@ public:
     void endGlossaryEntry() override;
     void checkId(const sal_Int32 nId) override;
 
-    virtual void setDocumentReference(writerfilter::ooxml::OOXMLDocument* /*pDocument*/) override{};
+    virtual void setDocumentReference(writerfilter::ooxml::OOXMLDocument* /*pDocument*/) override {
+    };
 
 protected:
     virtual void lcl_startSectionGroup() = 0;

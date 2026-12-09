@@ -350,24 +350,27 @@ void SwTestAccountSettingsDialog::Test()
 
     {
         auto lclDisconnect
-            = [](uno::Reference<mail::XMailService> const& xService, bool bConnectionAttempted) {
-                  if (!bConnectionAttempted || !xService.is())
-                      return;
+            = [](uno::Reference<mail::XMailService> const& xService, bool bConnectionAttempted)
+        {
+            if (!bConnectionAttempted || !xService.is())
+                return;
 
-                  try
-                  {
-                      xService->disconnect();
-                  }
-                  catch (const uno::Exception&)
-                  {
-                      TOOLS_WARN_EXCEPTION("sw", "Disconnect failed");
-                  }
-              };
+            try
+            {
+                xService->disconnect();
+            }
+            catch (const uno::Exception&)
+            {
+                TOOLS_WARN_EXCEPTION("sw", "Disconnect failed");
+            }
+        };
 
-        comphelper::ScopeGuard aCleanup([&]() {
-            lclDisconnect(xInMailService, bInConnectionAttempted);
-            lclDisconnect(xMailService, bSmtpConnectionAttempted);
-        });
+        comphelper::ScopeGuard aCleanup(
+            [&]()
+            {
+                lclDisconnect(xInMailService, bInConnectionAttempted);
+                lclDisconnect(xMailService, bSmtpConnectionAttempted);
+            });
 
         try
         {

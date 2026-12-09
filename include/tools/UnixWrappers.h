@@ -43,7 +43,8 @@
 #include <wchar.h>
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
 #ifdef _WIN32
@@ -66,7 +67,7 @@ extern "C" {
 
 #define MAP_FAILED ((void*)-1)
 
-#define S_ISDIR(m) (((m)&_S_IFMT) == _S_IFDIR)
+#define S_ISDIR(m) (((m) & _S_IFMT) == _S_IFDIR)
 
 #define F_OK 00
 #define W_OK 02

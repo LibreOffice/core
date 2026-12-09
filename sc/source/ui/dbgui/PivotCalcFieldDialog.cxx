@@ -438,7 +438,8 @@ bool ScPivotCalcFieldDlg::DoAddMod()
             maPivotParameters.maLabelArray[i]->mnCol = static_cast<SCCOL>(i);
 
         // Update nCol references in pivot field vectors for the shifted dimensions
-        auto updateFieldRefs = [nInsertPos](ScPivotFieldVector& rFields) {
+        auto updateFieldRefs = [nInsertPos](ScPivotFieldVector& rFields)
+        {
             for (auto& rField : rFields)
             {
                 if (rField.nCol >= static_cast<SCCOL>(nInsertPos))
@@ -509,10 +510,10 @@ IMPL_LINK_NOARG(ScPivotCalcFieldDlg, DeleteClicked, weld::Button&, void)
         maPivotParameters.maLabelArray[i]->mnCol = static_cast<SCCOL>(i);
 
     // Remove from maDataFields and update nCol references in pivot field vectors
-    auto removeAndUpdate = [nRemovePos](ScPivotFieldVector& rFields) {
-        std::erase_if(rFields, [nRemovePos](const ScPivotField& rField) {
-            return rField.nCol == static_cast<SCCOL>(nRemovePos);
-        });
+    auto removeAndUpdate = [nRemovePos](ScPivotFieldVector& rFields)
+    {
+        std::erase_if(rFields, [nRemovePos](const ScPivotField& rField)
+                      { return rField.nCol == static_cast<SCCOL>(nRemovePos); });
         for (auto& rField : rFields)
         {
             if (rField.nCol > static_cast<SCCOL>(nRemovePos))

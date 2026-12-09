@@ -160,14 +160,15 @@ CorrelationCircleDataInterpreter::reinterpretDataSeries(const InterpretedData& a
                 auto lclTakeNext
                     = [&aValueSeqVec,
                        &nNextFree](uno::Reference<chart2::data::XLabeledDataSequence>& rSequence,
-                                   const OUString& rRole) {
-                          if (!rSequence.is() && nNextFree < aValueSeqVec.size())
-                          {
-                              rSequence = aValueSeqVec[nNextFree++];
-                              if (rSequence.is())
-                                  SetRole(rSequence->getValues(), rRole);
-                          }
-                      };
+                                   const OUString& rRole)
+                {
+                    if (!rSequence.is() && nNextFree < aValueSeqVec.size())
+                    {
+                        rSequence = aValueSeqVec[nNextFree++];
+                        if (rSequence.is())
+                            SetRole(rSequence->getValues(), rRole);
+                    }
+                };
 
                 lclTakeNext(xValuesFeature, u"values-feature"_ustr);
                 lclTakeNext(xValuesY, u"values-y"_ustr);

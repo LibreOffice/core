@@ -594,9 +594,8 @@ void UnoControlTableModel::setRowBackgroundColors(css::uno::Any const& i_APIValu
     {
         ::std::vector<::Color> aColors(aAPIColors.getLength());
         std::transform(std::cbegin(aAPIColors), std::cend(aAPIColors), aColors.begin(),
-                       [](const css::util::Color& rAPIColor) -> ::Color {
-                           return Color(ColorTransparency, rAPIColor);
-                       });
+                       [](const css::util::Color& rAPIColor) -> ::Color
+                       { return Color(ColorTransparency, rAPIColor); });
         m_aRowColors = aColors;
     }
 }

@@ -54,7 +54,7 @@ public:
     IAccessibleViewForwarder& operator=(IAccessibleViewForwarder const&) = default;
     IAccessibleViewForwarder& operator=(IAccessibleViewForwarder&&) = default;
 
-    virtual ~IAccessibleViewForwarder(){};
+    virtual ~IAccessibleViewForwarder() {};
 
     /** Returns the area of the underlying document that is visible in the
     * corresponding window.

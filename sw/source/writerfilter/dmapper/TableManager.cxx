@@ -447,7 +447,9 @@ void TableManager::HandleSmallerRows()
                     };
                     ::std::remove_const_t<decltype(oldSeps)> newSeps{ oldSeps.getLength() + 1 };
                     auto const it{ ::std::transform(
-                        oldSeps.begin(), oldSeps.end(), newSeps.getArray(), [&](auto const sep) {
+                        oldSeps.begin(), oldSeps.end(), newSeps.getArray(),
+                        [&](auto const sep)
+                        {
                             double const pos{ sep.Position * double(nRowWidth) / nMaxRowWidth };
                             return text::TableColumnSeparator{
                                 static_cast<sal_Int16>(::rtl::math::round(pos)), sep.IsVisible

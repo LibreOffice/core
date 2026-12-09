@@ -122,7 +122,8 @@ void Bridge::release()
     }
 }
 
-extern "C" {
+extern "C"
+{
 static void net_env_disposing(uno_Environment* env)
 {
     // TODO: more rigorous lifetime control

@@ -25,16 +25,18 @@ void QtInstancePopover::popup_at_rect(weld::Widget* pParent, const tools::Rectan
     assert(ePlace == weld::Placement::Under && "placement type not supported yet");
     (void)ePlace;
 
-    GetQtInstance().RunInMainThread([&] {
-        QWidget* pPopoverWidget = getQWidget();
-        pPopoverWidget->adjustSize();
-        QWidget* pParentWidget = QtInstance::GetQWidget(pParent);
-        QPoint aPos = pParentWidget->mapToGlobal(toQPoint(rRect.BottomLeft()));
-        aPos.setX(aPos.x() + rRect.GetWidth() - pPopoverWidget->width() / 2);
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            QWidget* pPopoverWidget = getQWidget();
+            pPopoverWidget->adjustSize();
+            QWidget* pParentWidget = QtInstance::GetQWidget(pParent);
+            QPoint aPos = pParentWidget->mapToGlobal(toQPoint(rRect.BottomLeft()));
+            aPos.setX(aPos.x() + rRect.GetWidth() - pPopoverWidget->width() / 2);
 
-        pPopoverWidget->move(aPos);
-        pPopoverWidget->show();
-    });
+            pPopoverWidget->move(aPos);
+            pPopoverWidget->show();
+        });
 }
 
 void QtInstancePopover::popdown()
@@ -53,12 +55,14 @@ bool QtInstancePopover::eventFilter(QObject* pObject, QEvent* pEvent)
         // signal that the popup was closed when control returns to the
         // main loop (at which point the event to close the popup has
         // actually been processed)
-        QMetaObject::invokeMethod(this,
-                                  [this] {
-                                      SolarMutexGuard g;
-                                      signal_closed();
-                                  },
-                                  Qt::QueuedConnection);
+        QMetaObject::invokeMethod(
+            this,
+            [this]
+            {
+                SolarMutexGuard g;
+                signal_closed();
+            },
+            Qt::QueuedConnection);
     }
 
     return QtInstanceWidget::eventFilter(pObject, pEvent);

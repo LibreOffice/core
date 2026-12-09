@@ -29,7 +29,8 @@ bool isProductVersionNew()
 
 bool isProductVersionUpgraded()
 {
-    static const bool bUpgraded = []() {
+    static const bool bUpgraded = []()
+    {
         (void)isProductVersionNew(); //set variable above
         OUString sSetupVersion = utl::ConfigManager::getProductVersion();
         sal_Int32 iCurrent = o3tl::toInt32(o3tl::getToken(sSetupVersion, 0, '.')) * 10

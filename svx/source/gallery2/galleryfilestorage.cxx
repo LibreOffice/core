@@ -87,7 +87,7 @@ void GalleryFileStorage::ImplCreateSvDrawStorage()
     catch (const css::ucb::ContentCreationException&)
     {
         TOOLS_WARN_EXCEPTION("svx", "failed to open: " << GetSdvURL().GetMainURL(
-                                                              INetURLObject::DecodeMechanism::NONE)
+                                        INetURLObject::DecodeMechanism::NONE)
                                                        << "due to");
     }
 }
