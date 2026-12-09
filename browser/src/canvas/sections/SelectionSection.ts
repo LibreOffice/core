@@ -3687,7 +3687,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 	/// Lays a change a key made over the objects, as the end of a drag does with its own. The
 	/// ticket is the one of the message that carries the change.
 	public layTheChangeOn(
-		matrix: cool.Matrix2D | null,
+		matrix: cool.Matrix2D | ObjectChange | null,
 		ticket: cool.InputTicket | null,
 	): void {
 		this.leaveTheChangeOnTheObjects(matrix, ticket);

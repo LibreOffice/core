@@ -600,6 +600,9 @@ A group is selected as one object. To work on what it holds you enter it.
   - A click on the turn handle of an object switches to shearing, as on the band's, where every
     object may be sheared. A drag then gives every object the same change of slant, each about
     its own middle and along its own upper side.
+  - The keys work the same way: Ctrl + Tab reaches the handles of each object after the band's,
+    an arrow key on one of them does the step to every object, and Return or Space on
+    an object's turn handle switches between turning and shearing.
   The option vectorMultiSelection picks which handles are shown: the frame's, each object's, or
   both (see the options).
 - Inside a group, Tab, Ctrl + Home and Ctrl + End travel the objects of that group.

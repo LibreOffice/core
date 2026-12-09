@@ -3985,6 +3985,123 @@ class EachObjectHandles extends HandleGroup {
 		return middles;
 	}
 
+	/*
+		An arrow key on one object's handle does to every object what the step does to that one,
+		as a drag of the handle by the step would: one of the eight makes each object larger or
+		smaller by the same length, and the handle above it turns each by the same angle, or
+		slants it, to the next step of the angle that object stands at.
+	*/
+	public moveByKey(
+		handle: SelectionHandle,
+		towards: cool.Point,
+		event: KeyboardEvent,
+	): cool.Point | null {
+		if (handle.of === undefined) return null;
+
+		if (ObjectHandles.placeOfKind(handle.kind)) {
+			if (
+				!ObjectHandles.canBeResized([handle.of]) ||
+				Move3DInteraction.movesIn3D([handle.of])
+			)
+				return null;
+
+			const to = HandleGroup.steppedBy(handle, towards, event);
+			const scaling = new EachScalingInteraction(
+				this.selection,
+				handle,
+				this.selection.shapeNow() ?? {},
+				handle.of,
+			).exactlyAsTold();
+			scaling.finish(
+				new cool.SimplePoint(to.x, to.y),
+				event as unknown as MouseEvent,
+			);
+			const change = scaling.ghostChange();
+			this.selection.layTheChangeOn(change, scaling.ticketOfTheChange());
+
+			// where the handle really landed, as the change of its own object has it
+			const own = change?.of(handle.of);
+			return own ? own.apply(handle.point.x, handle.point.y).round() : to;
+		}
+
+		if (handle.kind !== EachObjectHandles.turningKind) return null;
+
+		const step = EditSteps.turnSnap(event) ?? EditSteps.keyTurnStep();
+		const against = towards.x < 0 || towards.y < 0;
+		const change =
+			this.selection.handleMode() === 'shear' ?
+				this.slantedByKey(handle, step, against)
+			:	this.turnedByKey(handle.of, step, against);
+		if (!change) return null;
+
+		const what = this.selection.handleMode() === 'shear' ? 'shear' : 'turn';
+		const ticket = SelectionSection.sendTransform(
+			this.selection.selectedObjects(),
+			change,
+			what,
+		);
+		this.selection.layTheChangeOn(change, ticket);
+		return null;
+	}
+
+	/// The turn of every object that may be turned, each about its own middle, by the angle that
+	/// takes that object to the next step; the keys that point left and up turn against the clock.
+	private turnedByKey(
+		objectId: number,
+		step: number,
+		against: boolean,
+	): ObjectChange | null {
+		// as the engine counts it, against the clock
+		const stands = (-EachObjectHandles.angleOf(objectId) * 180) / Math.PI;
+		const degrees = EditSteps.nextStep(stands, step, against ? 1 : -1) - stands;
+
+		const changes = new Map<number, cool.Matrix2D>();
+		for (const [one, middle] of this.middlesOf((id: number) =>
+			ObjectHandles.canBeTurned([id]),
+		))
+			changes.set(one, TurningInteraction.turnAbout(middle, degrees));
+		return changes.size ? ObjectChange.ownFor(changes) : null;
+	}
+
+	/// The slant of every object that may be sheared, each changed by as much as takes the one
+	/// of that handle to the next step.
+	private slantedByKey(
+		handle: SelectionHandle,
+		step: number,
+		against: boolean,
+	): ObjectChange | null {
+		if (handle.of === undefined) return null;
+		const middles = this.middlesOf((id: number) =>
+			ObjectHandles.canBeSheared([id]),
+		);
+		const middle = middles.get(handle.of);
+		if (!middle) return null;
+
+		const shearing = new EachShearingInteraction(
+			this.selection,
+			middle,
+			middle,
+			handle.turnedBy ?? 0,
+			handle.of,
+			middles,
+		);
+		const stands = shearing.slantThereWas();
+		const next = EditSteps.nextStep(stands, step, against ? -1 : 1);
+		shearing.slantBy(((next - stands) * Math.PI) / 180);
+		return shearing.ghostChange();
+	}
+
+	/// Return and Space on the handle above an object switch between turning and shearing, as a
+	/// click on it does.
+	public pressByKey(handle: SelectionHandle, event: KeyboardEvent): boolean {
+		if (handle.kind !== EachObjectHandles.turningKind) return false;
+		if (event.key !== 'Enter' && event.key !== ' ') return false;
+		if (!this.selection.shearingIsOffered()) return false;
+
+		this.selection.switchTheHandleMode();
+		return true;
+	}
+
 	/// the angle that object stands at, as the canvas counts angles, from the across axis of its
 	/// own mapping
 	private static angleOf(objectId: number): number {

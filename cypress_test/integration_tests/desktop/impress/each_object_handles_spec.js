@@ -348,4 +348,78 @@ describe(['tagdesktop'], 'The handles of each of several selected shapes', funct
 			});
 		});
 	});
+
+	// Puts the keyboard on the handle of that name and presses that key.
+	function pressOn(win, name, key) {
+		cy.wrap(null).should(function() {
+			expect(handleAt(win, name), 'the handle').to.not.equal(undefined);
+		});
+		cy.then(function() {
+			win.document.getElementById('clipboard-area').focus();
+			var section = win.app.sectionContainer.sections.find(function(one) {
+				return one.name.indexOf('selected-object') === 0;
+			});
+			section.travel.goTo(name);
+			expect(section.travel.whichIsActive(), 'the keyboard on the handle').to.equal(name);
+		});
+		cy.realPress(key);
+		cy.then(function() {
+			return helper.processToIdle(win);
+		});
+	}
+
+	it('Keys on the handles of one shape change each the same way.', function() {
+		var win = this.win;
+		var before;
+		selectBoth(win);
+
+		// a step to the right on the right side of the small shape
+		cy.then(function() {
+			before = theShapes(win).map(boxOf);
+			pressOn(win, 'each.' + theShapes(win)[1].id + '.5.0.0', 'ArrowRight');
+		});
+
+		cy.wrap(null).should(function() {
+			var shapes = theShapes(win);
+			var wider = boxOf(shapes[1]).width - before[1].width;
+			expect(wider, 'wider').to.be.above(10);
+			shapes.forEach(function(shape, index) {
+				expect(geometry(win).awaitsAnAnswer(shape.id), 'a change waiting').to.equal(false);
+				var now = boxOf(shape);
+				expect(now.width - before[index].width, 'as much wider').to.be.closeTo(wider, 5);
+				expect(now.height, 'as high').to.be.closeTo(before[index].height, 5);
+			});
+		});
+
+		// a step on the handle above it turns each by the same small angle
+		cy.then(function() {
+			before = theShapes(win).map(standOf);
+			pressOn(win, 'each.' + theShapes(win)[1].id + '.turning', 'ArrowRight');
+		});
+
+		cy.wrap(null).should(function() {
+			var shapes = theShapes(win);
+			var turned = standOf(shapes[1]).angle - before[1].angle;
+			expect(Math.abs(turned), 'turned').to.be.closeTo(Math.PI / 180, 0.002);
+			shapes.forEach(function(shape, index) {
+				expect(geometry(win).awaitsAnAnswer(shape.id), 'a change waiting').to.equal(false);
+				var now = standOf(shape);
+				expect(now.angle - before[index].angle, 'as far').to.be.closeTo(turned, 0.002);
+				expect(now.x, 'the middle stays across').to.be.closeTo(before[index].x, 20);
+				expect(now.y, 'the middle stays down').to.be.closeTo(before[index].y, 20);
+			});
+		});
+
+		// Return on it switches to shearing
+		cy.then(function() {
+			pressOn(win, 'each.' + theShapes(win)[1].id + '.turning', 'Enter');
+		});
+
+		cy.wrap(null).should(function() {
+			var section = win.app.sectionContainer.sections.find(function(one) {
+				return one.name.indexOf('selected-object') === 0;
+			});
+			expect(section.handleMode(), 'the mode').to.equal('shear');
+		});
+	});
 });

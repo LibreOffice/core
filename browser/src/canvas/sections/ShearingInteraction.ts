@@ -301,6 +301,11 @@ class ShearingInteraction extends SelectionInteraction {
 		this.selection.redraw();
 	}
 
+	/// The slant there was, in degrees as the canvas counts angles.
+	public slantThereWas(): number {
+		return (this.startSlant * 180) / Math.PI;
+	}
+
 	/// Sets the slant to the one there was, changed by that much, as the canvas counts angles.
 	public slantBy(by: number): void {
 		this.slantTo = SelectionInteraction.normalAngle(this.startSlant + by);
