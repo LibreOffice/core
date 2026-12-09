@@ -317,13 +317,20 @@ namespace cool {
 						return;
 					}
 
-					// The transparency ramp, drawn with destination-in, scales
-					// the color ramp by its opacity.
+					// The transparency ramp scales the color ramp by its
+					// opacity. It is drawn on its own canvas first and put on
+					// with destination-in as one picture, so ramps of several
+					// fills scale it as a whole.
+					const mask = this._scratch.slotContext(slot + 1, width, height);
+					if (!mask) {
+						plainRamp();
+						return;
+					}
 					scratch.setTransform(context.getTransform());
 					this._fillRamp(scratch, gradient, range, stops);
-					scratch.globalCompositeOperation = 'destination-in';
+					mask.setTransform(context.getTransform());
 					this._fillRamp(
-						scratch,
+						mask,
 						alphaGradient,
 						range,
 						VectorGradientPrimitiveRenderer._rampStops(alphaGradient, {
@@ -333,7 +340,11 @@ namespace cool {
 							alpha: 1,
 						}),
 					);
-					scratch.globalCompositeOperation = 'source-over';
+					scratch.save();
+					scratch.setTransform(1, 0, 0, 1, 0, 0);
+					scratch.globalCompositeOperation = 'destination-in';
+					scratch.drawImage(mask.canvas, 0, 0);
+					scratch.restore();
 					this._scratch.drawOnto(
 						context,
 						scratch,
@@ -354,10 +365,10 @@ namespace cool {
 			if (style === 'axial') {
 				// An axial ramp has its first color in the center. The
 				// mirrored gradient puts the last stop in the middle, so
-				// the stops go in reversed.
+				// the stops go in reversed, in rising order again.
 				return VectorGradientPrimitiveRenderer._mirroredGradient(
 					context,
-					stops.map((stop) => ({ ...stop, offset: 1 - stop.offset })),
+					stops.map((stop) => ({ ...stop, offset: 1 - stop.offset })).reverse(),
 					0,
 					-1,
 					0,
@@ -365,16 +376,16 @@ namespace cool {
 				);
 			}
 
-			if (style === 'radial' || style === 'elliptical') {
+			if (style === 'radial') {
 				// A round ramp has its last color in the center and its
-				// first at the rim, which the frame puts at one. The
-				// engine flattens an elliptical ramp's inner bands
-				// towards its long axis; these rings keep one shape.
+				// first at the rim, which the frame puts at one. The stops
+				// go in from the last, so the two stops of a band edge
+				// come in rising order.
 				const gradient = context.createRadialGradient(0, 0, 0, 0, 0, 1);
-				for (const stop of stops) {
+				for (let index = stops.length - 1; index >= 0; index--) {
 					gradient.addColorStop(
-						1 - stop.offset,
-						VectorGradientPrimitiveRenderer._cssColor(stop),
+						1 - stops[index].offset,
+						VectorGradientPrimitiveRenderer._cssColor(stops[index]),
 					);
 				}
 				return gradient;
@@ -412,6 +423,8 @@ namespace cool {
 				context.fillRect(-reach, -reach, reach * 2, reach * 2);
 			} else if (gradient.style === 'square' || gradient.style === 'rect') {
 				this._fillBoxedRamp(context, stops, frame.aspectRatio);
+			} else if (gradient.style === 'elliptical') {
+				this._fillEllipticalSteps(context, stops, frame.aspectRatio);
 			} else {
 				context.fillStyle = this._rampGradient(context, gradient.style, stops);
 				context.fillRect(-reach, -reach, reach * 2, reach * 2);
@@ -434,12 +447,84 @@ namespace cool {
 		): CanvasGradient {
 			const gradient = context.createLinearGradient(x0, y0, x1, y1);
 			const span = (1 - inner) / 2;
-			for (const stop of stops) {
-				const color = VectorGradientPrimitiveRenderer._cssColor(stop);
-				gradient.addColorStop(stop.offset * span, color);
-				gradient.addColorStop(1 - stop.offset * span, color);
-			}
+			// the stops of both halves go in rising order, so the two stops of
+			// a band edge keep their sides
+			for (const stop of stops)
+				gradient.addColorStop(
+					stop.offset * span,
+					VectorGradientPrimitiveRenderer._cssColor(stop),
+				);
+			for (let index = stops.length - 1; index >= 0; index--)
+				gradient.addColorStop(
+					1 - stops[index].offset * span,
+					VectorGradientPrimitiveRenderer._cssColor(stops[index]),
+				);
 			return gradient;
+		}
+
+		// The elliptical ramp in the steps the engine paints, as VCL painted
+		// them: the ellipse round the area, then its sides moved in by the
+		// same amount each step, until the shorter side meets in the middle.
+		// The step at t has the half axes 1 - t across and 1 - t / ratio
+		// along. A smooth ramp gets as many steps as its colors tell apart.
+		private _fillEllipticalSteps(
+			context: CanvasRenderingContext2D,
+			stops: RampStop[],
+			aspectRatio: number,
+		): void {
+			const reach = VectorGradientPrimitiveRenderer._RAMP_REACH;
+			// banding stops that are banded already keeps them as they are
+			const bands = VectorGradientPrimitiveRenderer._bandStops(
+				stops,
+				Number.MAX_SAFE_INTEGER,
+			);
+			const wide = aspectRatio > 1;
+			const ratio =
+				wide ? aspectRatio
+				: aspectRatio > 0 ? 1 / aspectRatio
+				: 1;
+			// opaque steps may cover each other; steps that let the ground show
+			// through are drawn as rings, as each one on top would add its
+			// alpha to the one below
+			const layered = VectorGradientPrimitiveRenderer._opaque(stops);
+			// the ellipse of the step at that place, none where it has shrunk away
+			const addStep = (place: number | undefined): void => {
+				if (place === undefined) return;
+				const across = 1 - place;
+				const along = 1 - place / ratio;
+				if (across <= 0 || along <= 0) return;
+				context.ellipse(
+					0,
+					0,
+					wide ? along : across,
+					wide ? across : along,
+					0,
+					0,
+					Math.PI * 2,
+				);
+			};
+
+			// Outside the ellipse the ramp holds its first color.
+			context.fillStyle = VectorGradientPrimitiveRenderer._cssColor(stops[0]);
+			context.beginPath();
+			context.rect(-reach, -reach, reach * 2, reach * 2);
+			if (!layered) addStep(0);
+			context.fill('evenodd');
+
+			// each band is a start and an end stop in its color
+			for (let index = 0; index + 1 < bands.length; index += 2) {
+				context.beginPath();
+				addStep(bands[index].offset);
+				if (!layered) addStep(bands[index + 2]?.offset);
+				context.fillStyle = VectorGradientPrimitiveRenderer._cssColor(
+					bands[index],
+				);
+				context.fill('evenodd');
+			}
+		}
+
+		private static _opaque(stops: RampStop[]): boolean {
+			return stops.every((stop) => stop.alpha >= 1);
 		}
 
 		// The square and rect ramps fall off from each edge of a box to
@@ -454,9 +539,21 @@ namespace cool {
 			aspectRatio: number,
 		): void {
 			const reach = VectorGradientPrimitiveRenderer._RAMP_REACH;
+			// opaque parts may cover each other; parts that let the ground show
+			// through are laid side by side, as each one on top would add its
+			// alpha to the one below
+			const layered = VectorGradientPrimitiveRenderer._opaque(stops);
+
 			// Outside the box the ramp holds its first color.
 			context.fillStyle = VectorGradientPrimitiveRenderer._cssColor(stops[0]);
-			context.fillRect(-reach, -reach, reach * 2, reach * 2);
+			if (layered) {
+				context.fillRect(-reach, -reach, reach * 2, reach * 2);
+			} else {
+				context.beginPath();
+				context.rect(-reach, -reach, reach * 2, reach * 2);
+				context.rect(-1, -1, 2, 2);
+				context.fill('evenodd');
+			}
 
 			// Half-length of the segment the last stop lands on, x for a
 			// wide box and y for a tall one.
@@ -472,7 +569,23 @@ namespace cool {
 				1,
 				innerY,
 			);
-			context.fillRect(-1, -1, 2, 2);
+			if (layered) {
+				context.fillRect(-1, -1, 2, 2);
+			} else {
+				// the top and bottom wedges
+				context.beginPath();
+				context.moveTo(-1, -1);
+				context.lineTo(1, -1);
+				context.lineTo(innerX, -innerY);
+				context.lineTo(-innerX, -innerY);
+				context.closePath();
+				context.moveTo(-1, 1);
+				context.lineTo(1, 1);
+				context.lineTo(innerX, innerY);
+				context.lineTo(-innerX, innerY);
+				context.closePath();
+				context.fill();
+			}
 
 			context.beginPath();
 			context.moveTo(-1, -1);
@@ -580,12 +693,14 @@ namespace cool {
 		}
 
 		// The most bands worth drawing between two colors. The engine
-		// takes it from their distance in the widest channel.
+		// takes it from their distance in the widest channel. The alpha
+		// counts as a channel too, as a transparency ramp changes only that.
 		private static _bandLimit(from: RampColor, to: RampColor): number {
 			const distance = Math.max(
 				Math.abs(from.red - to.red),
 				Math.abs(from.green - to.green),
 				Math.abs(from.blue - to.blue),
+				Math.abs(from.alpha - to.alpha) * 255,
 			);
 			return Math.round((distance / 255) * 127.5);
 		}

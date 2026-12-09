@@ -183,6 +183,9 @@ class CanvasRecorder {
 	arc(...args: any[]): void {
 		this._record('arc', args);
 	}
+	ellipse(...args: any[]): void {
+		this._record('ellipse', args);
+	}
 	bezierCurveTo(...args: any[]): void {
 		this._record('bezierCurveTo', args);
 	}
