@@ -596,6 +596,7 @@ class FramingHandles extends HandleGroup {
 			ObjectHandles.framingOf(
 				this.selection.selectedObjects(),
 				this.selection.squareNow(),
+				true,
 			) ?? []
 		);
 	}
@@ -1330,7 +1331,9 @@ class TurningHandle extends HandleGroup {
 		from the upper side however the selection is scaled or turned. Where no eight are shown,
 		it stays where the drag takes it.
 	*/
-	public place(shown: SelectionHandle[]): SelectionHandle[] | null {
+	public place(known: SelectionHandle[]): SelectionHandle[] | null {
+		// a place of the eight with no handle on it says nothing about the upper side
+		const shown = known.filter((one: SelectionHandle) => !one.placeOnly);
 		if (
 			!shown.some((one: SelectionHandle) => one.kind === '2') &&
 			!TurningHandle.endsOf(shown)
@@ -3923,7 +3926,7 @@ class EachObjectHandles extends HandleGroup {
 
 		return EachObjectHandles.inPaintOrder(objectIds).flatMap(
 			(objectId: number) => {
-				const framing = ObjectHandles.framingOf([objectId]);
+				const framing = ObjectHandles.framingOf([objectId], undefined, true);
 				if (!framing) return [];
 
 				const own = framing.map((handle: SelectionHandle) => ({
@@ -3933,7 +3936,9 @@ class EachObjectHandles extends HandleGroup {
 				}));
 
 				// a form control is not turned by the handle of the frame either
-				const above = TurningHandle.placeAbove(framing);
+				const above = TurningHandle.placeAbove(
+					framing.filter((handle: SelectionHandle) => !handle.placeOnly),
+				);
 				if (
 					!above ||
 					!ObjectHandles.canBeTurned([objectId]) ||

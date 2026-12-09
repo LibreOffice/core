@@ -60,6 +60,9 @@ interface SelectionHandle {
 	/// The object it belongs to, for a handle of one object among several selected ones. Absent
 	/// for a handle of the selection as a whole.
 	of?: number;
+	/// True for one of the eight that stands on another where the object has no width or no
+	/// height: a place a handle would be on, with no handle shown there.
+	placeOnly?: boolean;
 }
 
 /*
@@ -566,6 +569,7 @@ class ObjectHandles implements HandleSource {
 	public static framingOf(
 		objectIds: number[],
 		square?: cool.Matrix2D,
+		withAllPlaces: boolean = false,
 	): SelectionHandle[] | undefined {
 		/*
 			A connector that is tied to an object runs from where it is tied, so scaling it or
@@ -582,7 +586,7 @@ class ObjectHandles implements HandleSource {
 		)
 			return undefined;
 
-		return new ObjectHandles(objectIds).framingHandles(square);
+		return new ObjectHandles(objectIds).framingHandles(square, withAllPlaces);
 	}
 
 	/// The handles that shape the objects, which only one object on its own has.
@@ -597,6 +601,7 @@ class ObjectHandles implements HandleSource {
 	*/
 	private framingHandles(
 		square?: cool.Matrix2D,
+		withAllPlaces: boolean = false,
 	): SelectionHandle[] | undefined {
 		const mapping = square ?? this.framingMapping();
 		if (!mapping) return undefined;
@@ -648,8 +653,9 @@ class ObjectHandles implements HandleSource {
 				HandleLook.distanceOfTheFrameHandles()
 			:	undefined;
 
-		// the way each one faces is worked out from all eight, then the wanted ones are kept
-		return ObjectHandles.facedAwayFromTheirPlaces(
+		// the way each one faces is worked out from all eight, then the wanted ones are kept, or
+		// all eight with the others marked as places only
+		const eight = ObjectHandles.facedAwayFromTheirPlaces(
 			corners.map((corner: cool.Point, index: number) => ({
 				name: String(index + 1) + '.0.0',
 				kind: String(index + 1),
@@ -659,7 +665,14 @@ class ObjectHandles implements HandleSource {
 				awayFromItsPlace: new cool.Point(0, 0),
 				awayBy: awayBy,
 			})),
-		).filter((_handle: SelectionHandle, index: number) => wanted(index + 1));
+		);
+		if (withAllPlaces)
+			return eight.map((handle: SelectionHandle, index: number) =>
+				wanted(index + 1) ? handle : { ...handle, placeOnly: true },
+			);
+		return eight.filter((_handle: SelectionHandle, index: number) =>
+			wanted(index + 1),
+		);
 	}
 
 	/*

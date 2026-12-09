@@ -471,4 +471,45 @@ describe(['tagdesktop'], 'The handles of each of several selected shapes', funct
 			});
 		});
 	});
+
+	it('Keys go on past a side that a step put exactly onto the other one.', function() {
+		var win = this.win;
+		var small;
+		var was;
+		selectBoth(win);
+
+		// the small shape is three large steps wide, so the third one leaves it without width
+		cy.then(function() {
+			small = theShapes(win)[1];
+			was = boxOf(small);
+			expect(was.width, 'three large steps wide').to.be.closeTo(3 * 567, 1);
+			pressOn(win, 'each.' + small.id + '.5.0.0', null);
+		});
+		for (var step = 0; step < 5; ++step) {
+			cy.realPress(['Shift', 'ArrowLeft']);
+			cy.then(function() {
+				return helper.processToIdle(win);
+			});
+		}
+
+		// two more steps go on past the left side, with the keyboard on the handle at the far left
+		cy.wrap(null).should(function() {
+			var now = theShapes(win).find(function(one) { return one.id === small.id; });
+			var ends = [now.transform[4], now.transform[4] + now.transform[0]];
+			expect(Math.max.apply(null, ends), 'the side that stays').to.be.closeTo(was.left, 15);
+			expect(Math.min.apply(null, ends), 'the side the keys took')
+				.to.be.closeTo(was.left - 2 * 567, 25);
+
+			var section = win.app.sectionContainer.sections.find(function(one) {
+				return one.name.indexOf('selected-object') === 0;
+			});
+			var active = section.travel.activeHandle();
+			expect(active && active.of, 'the keyboard on the shape').to.equal(small.id);
+			section.handles().filter(function(handle) {
+				return handle.of === small.id && handle.name.indexOf('turning') < 0;
+			}).forEach(function(handle) {
+				expect(active.point.x, 'the far left').to.be.at.most(handle.point.x + 1);
+			});
+		});
+	});
 });

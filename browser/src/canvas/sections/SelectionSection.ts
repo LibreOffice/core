@@ -833,9 +833,18 @@ abstract class SelectionSection extends CanvasSectionObject {
 
 	/// The handles as they are drawn now: where a drag would leave them while one runs, where
 	/// the objects put them otherwise.
+	/*
+		The handles shown. Of the eight of an object without width or height, the ones that stand
+		on another are places only and are left out, all but the one the keyboard is on: a key
+		that took a side onto the other one leaves the keyboard there, and the next key goes on
+		from that place.
+	*/
 	public handles(): SelectionHandle[] {
+		const active = this.travel?.whichIsActive();
 		return this.handlesOf(
 			this.groups().filter((group: HandleGroup) => group.isShown()),
+		).filter(
+			(handle: SelectionHandle) => !handle.placeOnly || handle.name === active,
 		);
 	}
 
