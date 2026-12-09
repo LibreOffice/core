@@ -346,8 +346,10 @@ window.L.TextInput = window.L.Layer.extend({
 		if (acceptInput !== undefined)
 			this._setAcceptInput(acceptInput);
 
-		if (document.activeElement !== this._textArea)
+		if (document.activeElement !== this._textArea) {
 			this._textArea.focus({ preventScroll: true });
+			this._updateInputMode();
+		}
 	},
 
 	requestKeyboardWhenCaretAppears: function() {
