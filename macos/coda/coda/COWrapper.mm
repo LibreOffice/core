@@ -36,6 +36,7 @@
 #include <common/HyperlinkPolicy.hpp>
 #include <common/LangUtil.hpp>
 #include <common/AIHttpTransport.hpp>
+#include <common/Common.hpp>
 #include <common/SettingsStorage.hpp>
 #include <common/Log.hpp>
 #include <common/ProcUtil.hpp>
@@ -1024,6 +1025,10 @@ static std::atomic<int> appDocIdCounter(1);
 
 + (void)setUIZoomPercent:(int)percent {
     Desktop::setUIZoomPercent(percent);
+}
+
++ (NSString *)versionInfo {
+    return [NSString stringWithUTF8String:Util::getVersionJSON(EnableExperimental).c_str()];
 }
 
 + (NSString *)fetchSettingsConfig {

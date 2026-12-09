@@ -118,5 +118,7 @@
 + (NSString *_Nonnull)coolwsdVersion;
 + (NSString *_Nonnull)coolwsdVersionHash;
 + (NSString *_Nonnull)copyrightNotice;
+// The same version information as JSON, the way the server sends it in its coolserver message.
++ (NSString *_Nonnull)versionInfo;
 
 @end

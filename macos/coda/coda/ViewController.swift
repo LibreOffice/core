@@ -421,6 +421,9 @@ class ViewController: NSViewController, WKScriptMessageHandlerWithReply, WKNavig
     }
 
     static func handleDocumentMessage(_ body: String, document: Document) -> (Any?, String?)? {
+        if let result = handleAppMessage(body) {
+            return result
+        }
         if body == "HULLO" {
             // A HULLO while the connection is up comes from a reload of the page.
             if document.closeNotificationSignalFd != -1 {
@@ -485,19 +488,6 @@ class ViewController: NSViewController, WKScriptMessageHandlerWithReply, WKNavig
             */
             return (nil, nil)
         }
-        else if body.hasPrefix("HYPERLINK ") {
-            var reveal: ObjCBool = false
-            if let target = COWrapper.linkTarget(String(body.dropFirst("HYPERLINK ".count)), reveal: &reveal) {
-                if reveal.boolValue {
-                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: target)])
-                } else if target.hasPrefix("/") {
-                    NSWorkspace.shared.open(URL(fileURLWithPath: target))
-                } else if let url = URL(string: target) {
-                    NSWorkspace.shared.open(url)
-                }
-            }
-            return (nil, nil)
-        }
         else if body == "FONTPICKER" {
             COWrapper.LOG_ERR("TODO: Implement FONTPICKER")
             /*
@@ -512,15 +502,6 @@ class ViewController: NSViewController, WKScriptMessageHandlerWithReply, WKNavig
         else if body == "WELCOME" || body == "WELCOME auto" {
             (NSDocumentController.shared as? DocumentController)?.openWelcome(automatic: body != "WELCOME")
             return (nil, nil)
-        }
-        else if body == "LICENSE" {
-            guard let url = Bundle.main.url(forResource: "LICENSE", withExtension: "html") else {
-                COWrapper.LOG_ERR("LICENSE.html not found in bundle")
-                return (nil, nil)
-             }
-
-             NSWorkspace.shared.open(url)
-             return (nil, nil)
         }
         else if body == "SYNCSETTINGS" {
             // The editor frame of an account window gets no secrets (it is in the remote server's
@@ -692,12 +673,6 @@ class ViewController: NSViewController, WKScriptMessageHandlerWithReply, WKNavig
                     }
                 }
             }
-            return (nil, nil)
-        }
-        else if body.hasPrefix("TEXTCLIPBOARD ") {
-            let text = String(body.dropFirst("TEXTCLIPBOARD ".count))
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(text, forType: .string)
             return (nil, nil)
         }
 
@@ -986,12 +961,55 @@ class ViewController: NSViewController, WKScriptMessageHandlerWithReply, WKNavig
         }
     }
 
+    /**
+     * Messages that the app answers the same way with or without a document. Returns nil for any
+     * other message.
+     */
+    static func handleAppMessage(_ body: String) -> (Any?, String?)? {
+        if body.hasPrefix("HYPERLINK ") {
+            var reveal: ObjCBool = false
+            if let target = COWrapper.linkTarget(String(body.dropFirst("HYPERLINK ".count)), reveal: &reveal) {
+                if reveal.boolValue {
+                    NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: target)])
+                } else if target.hasPrefix("/") {
+                    NSWorkspace.shared.open(URL(fileURLWithPath: target))
+                } else if let url = URL(string: target) {
+                    NSWorkspace.shared.open(url)
+                }
+            }
+            return (nil, nil)
+        }
+        else if body == "LICENSE" {
+            guard let url = Bundle.main.url(forResource: "LICENSE", withExtension: "html") else {
+                COWrapper.LOG_ERR("LICENSE.html not found in bundle")
+                return (nil, nil)
+            }
+
+            NSWorkspace.shared.open(url)
+            return (nil, nil)
+        }
+        else if body.hasPrefix("TEXTCLIPBOARD ") {
+            let text = String(body.dropFirst("TEXTCLIPBOARD ".count))
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(text, forType: .string)
+            return (nil, nil)
+        }
+
+        return nil
+    }
+
     static func handleBackstageMessage(_ body: String, onClose: (() -> Void)? = nil, onOpened: (() -> Void)? = nil) -> (Any?, String?)? {
+        if let result = handleAppMessage(body) {
+            return result
+        }
         if let settingsResult = handleSettingsMessage(body) {
             return settingsResult
         }
         if body == "GETRECENTDOCS" {
             return (RecentFiles.serialize(), nil)
+        }
+        else if body == "GETVERSIONINFO" {
+            return (COWrapper.versionInfo(), nil)
         }
         else if body.hasPrefix("newdoc ") {
             let messageBodyItems = body.components(separatedBy: " ")

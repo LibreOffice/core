@@ -908,6 +908,11 @@ class UIManager extends window.L.Control {
 		if (!window.detect(window.features.backstage))
 			return;
 
+		if (!this.map.jsdialog) {
+			this.map.jsdialog = window.L.control.jsDialog();
+			this.map.addControl(this.map.jsdialog);
+		}
+
 		if (!this.map.backstageView) {
 			this.map.backstageView = new window.L.Control.BackstageView(this.map);
 			console.log('UIManager: BackstageView created for starter mode');

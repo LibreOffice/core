@@ -16,6 +16,7 @@
 #include <COKit/COKit.hxx>
 
 #include <qt/DBusService.hpp>
+#include <common/Common.hpp>
 #include <common/DraftStore.hpp>
 #include <qt/RemoteOpen.hpp>
 #include <qt/DocumentOperations.hpp>
@@ -1459,6 +1460,10 @@ QVariant Bridge::cool(const QString& messageStr)
     else if (tokens.equals(0, "GETUIZOOM"))
     {
         return Desktop::getUIZoomPercent();
+    }
+    else if (tokens.equals(0, "GETVERSIONINFO"))
+    {
+        return QString::fromStdString(Util::getVersionJSON(EnableExperimental));
     }
     else if (tokens.equals(0, "TABTHUMBNAIL"))
     {

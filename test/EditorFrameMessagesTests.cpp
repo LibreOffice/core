@@ -33,6 +33,7 @@ class EditorFrameMessagesTests: public CppUnit::TestFixture {
     CPPUNIT_TEST(testPasteOfContentAllowed);
     CPPUNIT_TEST(testCommandWithKelvinSignRefused);
     CPPUNIT_TEST(testUnlistedMixedCaseCommandRefused);
+    CPPUNIT_TEST(testVersionInfoRefused);
     CPPUNIT_TEST(testMessageWithNulByteRefused);
     CPPUNIT_TEST(testUnoFileArgumentRefused);
     CPPUNIT_TEST(testUnoFileArgumentWithEscapesRefused);
@@ -144,6 +145,12 @@ class EditorFrameMessagesTests: public CppUnit::TestFixture {
     void testUnlistedMixedCaseCommandRefused() {
         constexpr std::string_view testname = __func__;
         LOK_ASSERT(!EditorFrameMessages::isAllowed("crashReportDone dontask"));
+    }
+
+    void testVersionInfoRefused() {
+        constexpr std::string_view testname = __func__;
+        LOK_ASSERT(!EditorFrameMessages::isAllowed("GETVERSIONINFO"));
+        LOK_ASSERT(!EditorFrameMessages::isAllowedCall("GETVERSIONINFO"));
     }
 
     void testMessageWithNulByteRefused() {

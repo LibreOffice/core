@@ -10774,6 +10774,10 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
         {
             postReplyToCall(data.hWnd, data.tabId, id, Desktop::getUIZoomPercent());
         }
+        else if (s == L"GETVERSIONINFO")
+        {
+            postReplyToCall(data.hWnd, data.tabId, id, Util::getVersionJSON(EnableExperimental));
+        }
         else if (s == L"FETCHSETTINGSCONFIG")
         {
             postReplyToCall(data.hWnd, data.tabId, id, Desktop::fetchSettingsConfig());

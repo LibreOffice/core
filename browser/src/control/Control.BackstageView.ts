@@ -28,6 +28,7 @@ class BackstageView extends window.L.Class {
 	private templatesLoadError: boolean = false;
 	private templateSearchQuery: string = '';
 	private templateFilter: TemplateFilter = 'all';
+	private aboutLoading: boolean = false;
 	private templateSectionsContainer: HTMLElement | null = null;
 	private newViewStartRow: HTMLElement | null = null;
 	private manageSearchQuery: string = '';
@@ -301,11 +302,6 @@ class BackstageView extends window.L.Class {
 				label: _('About'),
 				type: 'action',
 				actionType: 'about',
-				disabled: this.isStarterMode,
-				tooltip:
-					this.isStarterMode ?
-						_('Open About from the File tab of a document')
-					:	undefined,
 			},
 		];
 	}
@@ -1625,8 +1621,32 @@ class BackstageView extends window.L.Class {
 		this.map.settings.showSettingsDialog();
 	}
 
-	private executeAbout(): void {
+	private async executeAbout(): Promise<void> {
+		if (this.isStarterMode) {
+			if (this.aboutLoading) return;
+			this.aboutLoading = true;
+			await this.loadVersionInfo();
+			this.aboutLoading = false;
+			if (!this.map.aboutDialog)
+				this.map.aboutDialog = JSDialog.aboutDialog(this.map);
+		}
 		this.map.showLOAboutDialog();
+	}
+
+	// Asks the app for its version information. An error, or no answer within two seconds, leaves
+	// the version empty.
+	private async loadVersionInfo(): Promise<void> {
+		if (window.app.serverInfo.coolwsdVersion) return;
+		try {
+			const reply = await Promise.race([
+				window.postMobileCall('GETVERSIONINFO'),
+				new Promise((resolve) => setTimeout(resolve, 2000)),
+			]);
+			if (typeof reply === 'string' && reply)
+				Socket.setServerInfo(JSON.parse(reply));
+		} catch (error) {
+			app.console.error('BackstageView: no version information: ' + error);
+		}
 	}
 
 	private executeSave(): void {

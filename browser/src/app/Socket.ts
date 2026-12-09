@@ -2316,12 +2316,7 @@ class Socket {
 			}
 		}
 
-		Object.assign(window.app.serverInfo, {
-			coolwsdVersion: this.WSDServer.Version || '',
-			coolwsdHash: this.WSDServer.Hash || '',
-			serverId: this.WSDServer.Id || '',
-			wsdOptions: this.WSDServer.Options || '',
-		});
+		Socket.setServerInfo(this.WSDServer);
 
 		// TODO: For now we expect perfect match in protocol versions
 		if (this.WSDServer.Protocol !== this.ProtocolVersionNumber) {
@@ -2334,6 +2329,15 @@ class Socket {
 		}
 
 		return false;
+	}
+
+	public static setServerInfo(server: Partial<WSDServerInfo>): void {
+		Object.assign(window.app.serverInfo, {
+			coolwsdVersion: server.Version || '',
+			coolwsdHash: server.Hash || '',
+			serverId: server.Id || '',
+			wsdOptions: server.Options || '',
+		});
 	}
 
 	// 'lokitversion ' message.
