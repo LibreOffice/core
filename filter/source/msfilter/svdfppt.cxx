@@ -590,10 +590,11 @@ SvStream& ReadPptFontEntityAtom( SvStream& rIn, PptFontEntityAtom& rAtom )
 {
     DffRecordHeader aHd;
     ReadDffRecordHeader( rIn, aHd );
-    sal_Unicode nTemp, cData[ 32 ];
-    rIn.ReadBytes(cData, 64);
+    sal_Unicode nTemp, cData[ 32 ] = {};
+    const std::size_t nRead = rIn.ReadBytes(cData, sizeof(cData));
+    SAL_WARN_IF(nRead != sizeof(cData), "filter.ms", "font name cut short to " << nRead << " bytes");
 
-    sal_uInt8   lfCharset, lfPitchAndFamily;
+    sal_uInt8 lfCharset(0), lfPitchAndFamily(0);
 
     rIn.ReadUChar( lfCharset )
        .ReadUChar( rAtom.lfClipPrecision )
