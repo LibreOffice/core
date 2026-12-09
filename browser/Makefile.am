@@ -245,7 +245,7 @@ BACKSTAGE_SVG_NAMES = \
 	lc_open.svg \
 	lc_shareas.svg \
 	lc_printpreview.svg \
-	lc_save.svg \
+	backstage-save.svg \
 	lc_saveacopy.svg \
 	lc_signature.svg \
 	lc_printlayout.svg \

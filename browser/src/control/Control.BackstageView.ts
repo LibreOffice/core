@@ -224,7 +224,7 @@ class BackstageView extends window.L.Class {
 				label: _('Save'),
 				type: 'action',
 				actionType: 'save',
-				icon: 'lc_save.svg',
+				icon: 'backstage-save.svg',
 				visible: !this.isStarterMode && this.isFeatureEnabled('save'),
 			},
 			{

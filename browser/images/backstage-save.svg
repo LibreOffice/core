@@ -1,0 +1,5 @@
+<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+  <path class="icon-primary" fill="rgb(58, 58, 56)" d="m4 4h16v16h-14l-2-2z"/>
+  <path class="icon-gray" fill="rgb(121, 119, 116)" d="m5 5v12.5l1.5 1.5h.5v-5h10v5h2v-14h-1v5h-12v-5z"/>
+  <path class="icon-white" fill="rgb(250, 250, 250)" d="m7 5v4h10v-4zm1 10v4h2v-3h1v3h5v-4z"/>
+</svg>
