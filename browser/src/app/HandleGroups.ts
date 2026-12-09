@@ -1368,14 +1368,23 @@ class TurningHandle extends HandleGroup {
 		turned it is there but dead, so the selection looks the same whatever may be done to it.
 	*/
 	private placedAbove(shown: SelectionHandle[]): SelectionHandle[] {
-		const at = TurningHandle.placeAbove(shown);
+		const objectIds = this.selection.selectedObjects();
+		const at = TurningHandle.placeAbove(
+			shown,
+			objectIds.length === 1 ? SelectionSection.leanOf(objectIds[0]) : 0,
+		);
 		return at ? this.handlesAt(at.point, at.turnedBy) : [];
 	}
 
-	/// Where the handle stands above what those handles frame, and the angle it is drawn turned
-	/// by; nothing where they do not frame anything.
+	/*
+		Where the handle stands above what those handles frame, and the angle it is drawn turned
+		by; nothing where they do not frame anything. A lean, that of the content of a 3D scene
+		in its upright box, turns the way out from the middle by it, and the handle stands that
+		way just beyond the frame.
+	*/
 	public static placeAbove(
 		shown: SelectionHandle[],
+		lean: number = 0,
 	): { point: cool.Point; turnedBy: number } | null {
 		// a selection without height or width is a line to it: the handle goes out from the
 		// middle at a right angle, on the left of the way from one end to the other
@@ -1406,18 +1415,64 @@ class TurningHandle extends HandleGroup {
 		const step = cool.SimplePoint.fromCorePixels([away, away]);
 
 		// The upper side's own top, which faces the way out, stands at a right angle to it.
-		const turnedBy = TurningHandle.turnOf(shown, out);
+		const turnedBy = TurningHandle.turnOf(shown, out) + lean;
 		const up = new cool.Point(Math.sin(turnedBy), -Math.cos(turnedBy));
 
 		// above the frame of several objects, which stands off from their box
 		const from =
-			above.awayBy !== undefined ? HandleLook.drawnAt(above) : above.point;
+			lean ?
+				TurningHandle.whereTheWayLeaves(
+					shown,
+					new cool.Point(middle.x, middle.y),
+					up,
+					length,
+				)
+			: above.awayBy !== undefined ? HandleLook.drawnAt(above)
+			: above.point;
 		const point = new cool.Point(
 			from.x + up.x * step.x,
 			from.y + up.y * step.y,
 		);
 
 		return { point: point, turnedBy: turnedBy };
+	}
+
+	/*
+		Where the way from the middle of the frame that goes up leaves it, with the stand off of
+		the frame from its box: the frame is as high as twice the length up to the middle of its
+		upper side, and as wide as its upper side.
+	*/
+	private static whereTheWayLeaves(
+		shown: SelectionHandle[],
+		middle: cool.Point,
+		up: cool.Point,
+		halfHeight: number,
+	): cool.Point {
+		const left = shown.find((one: SelectionHandle) => one.kind === '1');
+		const right = shown.find((one: SelectionHandle) => one.kind === '3');
+		const above = shown.find((one: SelectionHandle) => one.kind === '2');
+		const halfWidth =
+			left && right ? right.point.subtract(left.point).length() / 2 : 0;
+
+		// the way in the frame's own axes, where its upper side runs from left to right
+		const across =
+			left && right ?
+				right.point.subtract(left.point).divideBy(2 * halfWidth || 1)
+			:	new cool.Point(1, 0);
+		const alongAcross = Math.abs(up.x * across.x + up.y * across.y);
+		const alongUp = Math.abs(-up.x * across.y + up.y * across.x);
+		const reach = Math.min(
+			alongAcross ? halfWidth / alongAcross : Infinity,
+			alongUp ? halfHeight / alongUp : Infinity,
+		);
+		const drawn =
+			above?.awayBy !== undefined ? HandleLook.drawnAt(above) : null;
+		const standOff =
+			above && drawn ?
+				Math.hypot(drawn.x - above.point.x, drawn.y - above.point.y)
+			:	0;
+		const out = (isFinite(reach) ? reach : halfHeight) + standOff;
+		return new cool.Point(middle.x + up.x * out, middle.y + up.y * out);
 	}
 
 	/// The handle at that point, turned by that angle, and the handle of the other mode beside it
@@ -3957,6 +4012,7 @@ class EachObjectHandles extends HandleGroup {
 				// a form control is not turned by the handle of the frame either
 				const above = TurningHandle.placeAbove(
 					framing.filter((handle: SelectionHandle) => !handle.placeOnly),
+					SelectionSection.leanOf(objectId),
 				);
 				if (
 					!above ||

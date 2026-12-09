@@ -372,6 +372,12 @@ stays within 89 degrees either way, as an object holds no more.
 A 3D scene turns as the office turns it: what it shows turns about the axis towards the
 viewer, and its box stays upright and grows or shrinks to hold the turned content. The middle
 of the content stays where the turn puts the middle of the box. A scene is not sheared.
+The turn of a scene is how its content leans on the page: the turn about the axis towards the
+viewer that stands its own upright axis straight up, or lays its own axis across level where the
+upright one points at the viewer. In a perspective that is not quite the angle the axis shows at,
+so it is searched for as the engine turns and fits the view. The handle above it stands
+at that lean, out from the middle beyond the box, the key steps count from it, and 0 on that
+handle turns the content back upright on the page, keeping the rest of its turn in 3D.
 
 While turning or shearing:
 
@@ -692,8 +698,9 @@ drag of that handle turns in 3D, as on the desktop:
   steps goes to the engine when the keys are let go, one step to undo; the lines show the turn
   meanwhile.
 - 0, with the keyboard on the handle or on the selection, takes the turns in 3D away: of the
-  scene where it is selected, of the selected 3D objects inside an entered one. Each keeps its
-  size and place.
+  scenes where they are selected, of the selected 3D objects inside an entered one. Each keeps
+  its size and place. 0 on the 2D turn handle only stands the content upright on the page, see
+  "Turning and shearing".
 
 ### Moving and scaling in 3D
 

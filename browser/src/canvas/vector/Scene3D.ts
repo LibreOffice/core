@@ -665,6 +665,21 @@ namespace cool {
 			data: VectorPrimitivesData,
 			objectId: number,
 		): Point3D | null {
+			const box = Scene3D.boxInItsOwnSpace(data, objectId);
+			if (!box) return null;
+			return new Point3D(
+				(box.minX + box.maxX) / 2,
+				(box.minY + box.maxY) / 2,
+				(box.minZ + box.maxZ) / 2,
+			);
+		}
+
+		/// The box of what an object of a scene holds, in its own space, before its own
+		/// transform. Nothing where it holds nothing made here.
+		private static boxInItsOwnSpace(
+			data: VectorPrimitivesData,
+			objectId: number,
+		): Box3D | null {
 			const box = new Box3D();
 			for (const id of data.order) {
 				const object = data.objects.get(id);
@@ -690,12 +705,147 @@ namespace cool {
 					return true;
 				});
 			}
-			if (box.isEmpty()) return null;
-			return new Point3D(
+			return box.isEmpty() ? null : box;
+		}
+
+		/*
+			The angle a scene that sits in no other leans at on the page, as the canvas counts
+			angles: the turn of what it shows about the axis towards the viewer, through the
+			middle of what it holds, that stands its own upright axis straight up on the page,
+			with the view fitted again to what it holds as the engine fits it. Where that axis
+			points at the viewer, it is the turn that lays its own axis across level. Nothing for
+			any other object.
+		*/
+		static leanOnThePage(
+			data: VectorPrimitivesData,
+			objectId: number,
+		): number | null {
+			const scene = data.objects.get(objectId);
+			const parent =
+				scene?.parent !== undefined ?
+					data.objects.get(scene.parent)
+				:	undefined;
+			if (!scene?.scene3D || parent?.scene3D) return null;
+
+			let known = Scene3D.leans.get(data);
+			if (!known) {
+				known = new Map();
+				Scene3D.leans.set(data, known);
+			}
+			const kept = known.get(objectId);
+			if (kept && kept.view === scene.scene3D) return kept.lean;
+
+			const lean = Scene3D.workOutTheLean(data, objectId, scene.scene3D);
+			known.set(objectId, { view: scene.scene3D, lean: lean });
+			return lean;
+		}
+
+		/// the leans worked out for the scenes of each version of the records, with the view
+		/// each was worked out for
+		private static leans = new WeakMap<
+			VectorPrimitivesData,
+			Map<number, { view: Scene3DView; lean: number | null }>
+		>();
+
+		private static workOutTheLean(
+			data: VectorPrimitivesData,
+			sceneId: number,
+			view: Scene3DView,
+		): number | null {
+			const transformation = Matrix3D.fromArray(view.transformation);
+			const box = Scene3D.boxInItsOwnSpace(data, sceneId);
+			if (!transformation || !box) return null;
+
+			const middle = new Point3D(
 				(box.minX + box.maxX) / 2,
 				(box.minY + box.maxY) / 2,
 				(box.minZ + box.maxZ) / 2,
 			);
+			const reach =
+				Math.max(
+					box.maxX - box.minX,
+					box.maxY - box.minY,
+					box.maxZ - box.minZ,
+				) / 100;
+			if (!reach) return null;
+
+			// the angle the upright axis shows at through that view, a short way along each axis
+			// from the middle, so a perspective bends it little
+			const seenThrough = (seen: Scene3DView | null): number | null => {
+				const turned = Matrix3D.fromArray(seen?.transformation);
+				const orientation = Matrix3D.fromArray(seen?.orientation);
+				const projection = Matrix3D.fromArray(seen?.projection);
+				const toTheSquare = Matrix3D.fromArray(seen?.deviceToView);
+				const placement = Matrix2D.fromArray(seen?.placement);
+				if (
+					!turned ||
+					!orientation ||
+					!projection ||
+					!toTheSquare ||
+					!placement
+				)
+					return null;
+
+				const toThePage = turned
+					.then(orientation)
+					.then(projection)
+					.then(toTheSquare);
+				const onThePage = (point: Point3D): Point => {
+					const there = toThePage.apply(point);
+					const at = placement.apply(there.x, there.y);
+					return new Point(at.x, at.y);
+				};
+				const from = onThePage(middle);
+				const up = onThePage(middle.plus(new Point3D(0, reach, 0))).subtract(
+					from,
+				);
+				const across = onThePage(
+					middle.plus(new Point3D(reach, 0, 0)),
+				).subtract(from);
+				if (up.length() > across.length() / 20) return Math.atan2(up.x, -up.y);
+				return across.length() ? Math.atan2(across.y, across.x) : null;
+			};
+
+			const shown = seenThrough(view);
+			if (shown === null) return null;
+
+			/*
+				In a perspective, or with the camera not looking along that axis, a turn about it
+				does not turn the picture by just as much, so the turn that stands it upright is
+				searched for, starting at the angle it shows at. The engine takes angles in
+				hundredths of a degree, so a turn far finer than that is close enough.
+			*/
+			const centre = transformation.apply(middle);
+			const afterATurnBy = (angle: number): number | null =>
+				seenThrough(
+					Scene3D.viewAfter(
+						data,
+						sceneId,
+						new Map([
+							[
+								sceneId,
+								transformation
+									.then(Matrix3D.translation(-centre.x, -centre.y, -centre.z))
+									.then(Matrix3D.turnAboutZ(angle))
+									.then(Matrix3D.translation(centre.x, centre.y, centre.z)),
+							],
+						]),
+					),
+				);
+			let before: { angle: number; shows: number } = { angle: 0, shows: shown };
+			let now = { angle: shown, shows: afterATurnBy(shown) };
+			for (let step = 0; step < 12; ++step) {
+				if (now.shows === null) return shown;
+				if (Math.abs(now.shows) < 1e-9 || now.shows === before.shows) break;
+				const next =
+					now.angle -
+					(now.shows * (now.angle - before.angle)) / (now.shows - before.shows);
+				before = { angle: now.angle, shows: now.shows };
+				now = { angle: next, shows: afterATurnBy(next) };
+			}
+			return now.shows !== null && Math.abs(now.shows) < 1e-6 ?
+					now.angle
+				:	shown;
 		}
 
 		/*

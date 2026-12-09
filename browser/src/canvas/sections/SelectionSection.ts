@@ -2610,6 +2610,28 @@ abstract class SelectionSection extends CanvasSectionObject {
 	}
 
 	/*
+		The turn of an object with that mapping, as the canvas counts angles. The engine keeps
+		the box of a 3D scene upright, the scene's turn on the page is how its content leans, so
+		that lean is added.
+	*/
+	private static turnOfTheObject(
+		objectId: number,
+		mapping: cool.Matrix2D,
+	): number {
+		return (
+			SelectionSection.turnOfTheMapping(mapping) +
+			SelectionSection.leanOf(objectId)
+		);
+	}
+
+	/// How the content of a 3D scene leans on the page, as the canvas counts angles; nought for
+	/// any other object.
+	public static leanOf(objectId: number): number {
+		const data = RenderGeometrySection.currentPart();
+		return (data && cool.Scene3D.leanOnThePage(data, objectId)) ?? 0;
+	}
+
+	/*
 		The slant of a mapping: the angle its axis down from the upper side stands at against the
 		right angle to that side, in the slant's own coordinates. On a mapping turned over that
 		axis points up, and the slant is measured against its own way.
@@ -2634,12 +2656,18 @@ abstract class SelectionSection extends CanvasSectionObject {
 		const angles = RenderGeometrySection.theOnesThatDraw(
 			RenderGeometrySection.standingFor(this.selectedObjects()),
 		)
-			.map((objectId: number) => RenderGeometrySection.transformOf(objectId))
-			.filter((mapping) => !!mapping)
-			.map((mapping) =>
+			.map((objectId: number) => ({
+				objectId: objectId,
+				mapping: RenderGeometrySection.transformOf(objectId),
+			}))
+			.filter((one) => !!one.mapping)
+			.map((one) =>
 				kind === 'turn' ?
-					SelectionSection.turnOfTheMapping(mapping as cool.Matrix2D)
-				:	SelectionSection.slantOfTheMapping(mapping as cool.Matrix2D),
+					SelectionSection.turnOfTheObject(
+						one.objectId,
+						one.mapping as cool.Matrix2D,
+					)
+				:	SelectionSection.slantOfTheMapping(one.mapping as cool.Matrix2D),
 			);
 		if (!angles.length) return { any: false, shared: null };
 
@@ -2682,8 +2710,8 @@ abstract class SelectionSection extends CanvasSectionObject {
 			return false;
 		if (CropHandles.areShownFor(this)) return CropHandles.takeTheCropAway(this);
 
-		// a 3D scene, or 3D objects inside one, have their turns in 3D taken away
-		if (Turn3DInteraction.uprightByKey(this.selectedObjects())) return true;
+		// 3D scenes, or 3D objects inside one, have their turns in 3D taken away
+		if (EachTurn3DInteraction.uprightByKey(this)) return true;
 
 		const turned = () =>
 			(this.anglesOf('turn').any || this.aLineStandsAslant()) &&
@@ -2726,7 +2754,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 						middle.y,
 						-(
 							SelectionSection.slopeOfALine(objectId, mapping) ??
-							SelectionSection.turnOfTheMapping(mapping)
+							SelectionSection.turnOfTheObject(objectId, mapping)
 						),
 					);
 			changes.set(objectId, change);
@@ -2798,7 +2826,14 @@ abstract class SelectionSection extends CanvasSectionObject {
 		if (byKeys) return (-byKeys.stands * Math.PI) / 180;
 
 		const shared = this.isOneObject() ? null : this.anglesOf('turn').shared;
-		return shared ?? this.angleOfTheSquare();
+		if (shared !== null) return shared;
+
+		// a single 3D scene stands at the lean of its content on its upright box
+		const objectIds = this.selectedObjects();
+		return (
+			this.angleOfTheSquare() +
+			(objectIds.length === 1 ? SelectionSection.leanOf(objectIds[0]) : 0)
+		);
 	}
 
 	/// the angle the square stands at, as the canvas counts angles. a line has no turn of its
