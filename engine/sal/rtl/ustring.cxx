@@ -328,7 +328,11 @@ static int rtl_ImplGetFastUTF8UnicodeLen( const char* pStr, sal_Int32 nLen, bool
             else if ( (c & 0xF0) == 0xE0 )
                 pStr += 3;
             else if ( (c & 0xF8) == 0xF0 )
+            {
                 pStr += 4;
+                // a surrogate pair
+                n++;
+            }
             else if ( (c & 0xFC) == 0xF8 )
                 pStr += 5;
             else if ( (c & 0xFE) == 0xFC )
