@@ -380,7 +380,7 @@ describe('Backstage view', function () {
 		);
 
 		// The chips filter the templates of the user too, but the Add template card stays.
-		clickChip('Document');
+		clickChip('Text');
 		nodeassert.strictEqual(query('#user-template-A1'), null);
 		nodeassert.ok(query('.backstage-add-template-card'));
 		clickChip('All');
@@ -415,7 +415,7 @@ describe('Backstage view', function () {
 			query(manageSearch),
 		);
 		search(manageSearch, '');
-		clickChip('Document', '.backstage-manage-templates');
+		clickChip('Text', '.backstage-manage-templates');
 		nodeassert.strictEqual(query('#backstage-user-template-A1'), null);
 		nodeassert.ok(query('#backstage-user-template-B2'));
 		clickChip('Drawing', '.backstage-manage-templates');

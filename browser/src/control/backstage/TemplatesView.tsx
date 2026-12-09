@@ -177,7 +177,7 @@ namespace BackstageTemplates {
 
   export function typeLabel(type: TemplateType): string {
     const labels: Record<TemplateType, string> = {
-      writer: _('Document'),
+      writer: _('Text'),
       calc: _('Spreadsheet'),
       impress: _('Presentation'),
       draw: _('Drawing'),
