@@ -29,4 +29,8 @@
     <string name="all_files_access_grant">Permitir acesso</string>
     <string name="do_not_ask_again">Não pergunte novamente</string>
     <string name="failed_to_save_file">Não foi possível salvar as alterações no arquivo</string>
+    <string name="webview_too_old_title">Atualização do WebView necessária</string>
+    <string name="webview_too_old_message">O %1$s exibe documentos usando o componente WebView deste dispositivo, mas a versão dele é muito antiga.\n\nInstalado: %2$s, versão %3$d\nNecessário: versão %4$d ou mais recente\n\nVerifique se há uma atualização disponível para ele. Caso não haja, este dispositivo não consegue abrir documentos com o %1$s.</string>
+    <string name="webview_update">Verificar se há atualizações</string>
+    <string name="webview_too_old_close">Fechar</string>
 </resources>
