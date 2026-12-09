@@ -783,10 +783,18 @@ public:
             if (_isClient)
                 return false;
 
+            // While the peer's input is not read, its pong waits unread too, so an unanswered
+            // ping is timed from when the input is read again. The pings still go out, so a peer
+            // that is gone from the network ends in a write error.
+            const std::shared_ptr<StreamSocket> peer = _socket.lock();
+            const bool inputPaused = peer && !peer->processInputEnabled();
+            if (inputPaused && hasUnansweredPing())
+                _unansweredPingTime = now;
+
             // After a stall of the poll, the peer's pong may not have been read, or our ping not
             // sent, so an unanswered ping gets the whole timeout again. Each unanswered ping gets
             // one extension, so a peer that never answers is still closed.
-            if (hasUnansweredPing() && !_pongGraceUsed &&
+            if (!inputPaused && hasUnansweredPing() && !_pongGraceUsed &&
                 _lastTimeoutCheckTime != std::chrono::steady_clock::time_point() &&
                 now - _lastTimeoutCheckTime > StalledPollGapMicroS)
             {
