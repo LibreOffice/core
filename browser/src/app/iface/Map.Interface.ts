@@ -103,6 +103,8 @@ interface MapInterface extends Evented {
 	wopi: {
 		resetAppLoaded(): void;
 		onRenameFile(newName: string): void;
+		sendFrameReady(): void;
+		PostMessageOrigin: string;
 		DisableInactiveMessages: boolean;
 		UserCanNotWriteRelative: boolean;
 		IsOwner: boolean;

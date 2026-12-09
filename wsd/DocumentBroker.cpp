@@ -9920,6 +9920,7 @@ std::string stateOfSignInAnswer(const std::string& callbackQuery)
 void DocumentBroker::signInThroughFilePlugin(const std::shared_ptr<ClientSession>& session,
                                              const std::string& userId,
                                              const std::string& redirect,
+                                             const std::string& postMessageOrigin,
                                              std::function<void(FilePlugin::Access)> onSignedIn)
 {
     ASSERT_CORRECT_THREAD();
@@ -9931,6 +9932,7 @@ void DocumentBroker::signInThroughFilePlugin(const std::shared_ptr<ClientSession
     wait.session = session;
     wait.userId = userId;
     wait.redirect = redirect;
+    wait.postMessageOrigin = postMessageOrigin;
     wait.onSignedIn = std::move(onSignedIn);
     if (const std::chrono::seconds limit = FilePluginSignIn::getWaitLimit(); limit.count() > 0)
         wait.deadline = std::chrono::steady_clock::now() + limit;
@@ -9985,7 +9987,12 @@ void DocumentBroker::answerFilePluginSignInStart(const std::string& sessionId, b
     }
 
     wait.pending = window.pending;
-    wait.session->sendTextFrame("signin: " + window.url + (retry ? " retry" : ""));
+    std::string message = "signin: " + window.url;
+    if (!wait.postMessageOrigin.empty())
+        message += " origin=" + wait.postMessageOrigin;
+    if (retry)
+        message += " retry";
+    wait.session->sendTextFrame(message);
 }
 
 void DocumentBroker::finishFilePluginSignIn(const std::string& sessionId,

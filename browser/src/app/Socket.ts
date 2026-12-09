@@ -2760,10 +2760,16 @@ class Socket {
 		);
 	}
 
-	// 'signin: <address> [retry]' message.
+	// 'signin: <address> [origin=<origin>] [retry]' message.
 	private _onSignInMsg(textMsg: string): void {
 		const parts = textMsg.substring('signin: '.length).split(' ');
-		SignInPage.show(parts[0], parts[1] === 'retry');
+		const origin = parts.find((part) => part.startsWith('origin='));
+		const wopi = this._map['wopi'];
+		const firstSignIn = !SignInPage.isShown();
+		SignInPage.show(parts[0], parts.includes('retry'));
+		if (origin) wopi.PostMessageOrigin = origin.substring('origin='.length);
+		// A WOPI host shows the frame once it has Frame_Ready, so the sign-in page shows too.
+		if (firstSignIn) wopi.sendFrameReady();
 	}
 
 	private _closeCollabConflictWait(): void {

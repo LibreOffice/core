@@ -614,7 +614,7 @@ void addAfterFilePluginSignIn(const std::shared_ptr<DocumentBroker>& docBroker,
     // The broker keeps the sign-in, so the answer holds it weakly.
     const std::weak_ptr<DocumentBroker> weakBroker = docBroker;
     docBroker->signInThroughFilePlugin(
-        clientSession, userId, redirect,
+        clientSession, userId, redirect, (*wopiFileInfo)->getPostMessageOrigin(),
         [weakBroker, clientSession, wopiFileInfo, ws, weakSocket](FilePlugin::Access access)
         {
             const std::shared_ptr<DocumentBroker> broker = weakBroker.lock();

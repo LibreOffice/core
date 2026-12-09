@@ -604,9 +604,10 @@ public:
     /// Holds session until its user has signed in through the file plugin, and then gives
     /// onSignedIn Allowed in this broker's thread, or Failed when no sign-in can start. userId is
     /// the user that the WOPI host named. redirect is where the identity provider sends the
-    /// sign-in window back.
+    /// sign-in window back. postMessageOrigin is the PostMessageOrigin of CheckFileInfo, or empty.
     void signInThroughFilePlugin(const std::shared_ptr<ClientSession>& session,
                                  const std::string& userId, const std::string& redirect,
+                                 const std::string& postMessageOrigin,
                                  std::function<void(FilePlugin::Access)> onSignedIn);
 
     /// Finishes the sign-in that the session with sessionId waits for. callbackQuery is the
@@ -2544,6 +2545,7 @@ private:
         std::shared_ptr<ClientSession> session;
         std::string userId; ///< The user that the WOPI host named.
         std::string redirect; ///< Where the identity provider sends the sign-in window back.
+        std::string postMessageOrigin; ///< The PostMessageOrigin of CheckFileInfo, or empty.
         std::function<void(FilePlugin::Access)> onSignedIn;
         int attempts = 0; ///< How often the user started to sign in.
         std::string state; ///< The state parameter of the sign-in that runs, or empty.
