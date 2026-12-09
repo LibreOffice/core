@@ -247,7 +247,6 @@ void VCLXAccessibleBox::ProcessWindowEvent (const VclWindowEvent& rVclWindowEven
 sal_Int64 VCLXAccessibleBox::getAccessibleChildCount()
 {
     SolarMutexGuard aSolarGuard;
-    ::osl::Guard< ::osl::Mutex > aGuard( GetMutex() );
 
     return implGetAccessibleChildCount();
 }
@@ -275,7 +274,6 @@ sal_Int64 VCLXAccessibleBox::implGetAccessibleChildCount()
 Reference<XAccessible> SAL_CALL VCLXAccessibleBox::getAccessibleChild (sal_Int64 i)
 {
     SolarMutexGuard aSolarGuard;
-    ::osl::Guard< ::osl::Mutex > aGuard( GetMutex() );
 
     if (i<0 || i>=implGetAccessibleChildCount())
         throw IndexOutOfBoundsException();
@@ -317,7 +315,7 @@ Reference<XAccessible> SAL_CALL VCLXAccessibleBox::getAccessibleChild (sal_Int64
 
 sal_Int16 SAL_CALL VCLXAccessibleBox::getAccessibleRole()
 {
-    ::osl::Guard< ::osl::Mutex > aGuard( GetMutex() );
+    SolarMutexGuard aSolarGuard;
 
     // Return the role <const>COMBO_BOX</const> for both VCL combo boxes and
     // VCL list boxes in DropDown-Mode else <const>PANEL</const>.
@@ -331,7 +329,7 @@ sal_Int16 SAL_CALL VCLXAccessibleBox::getAccessibleRole()
 
 sal_Int32 SAL_CALL VCLXAccessibleBox::getAccessibleActionCount()
 {
-    ::osl::Guard< ::osl::Mutex> aGuard (GetMutex());
+    SolarMutexGuard aSolarGuard;
 
     // There is one action for drop down boxes (toggle popup) and none for
     // the other boxes.
@@ -344,7 +342,6 @@ sal_Bool SAL_CALL VCLXAccessibleBox::doAccessibleAction (sal_Int32 nIndex)
 
     {
         SolarMutexGuard aSolarGuard;
-        ::osl::Guard< ::osl::Mutex > aGuard( GetMutex() );
 
         if (nIndex!=0 || !m_bIsDropDownBox)
             throw css::lang::IndexOutOfBoundsException(
@@ -381,7 +378,7 @@ sal_Bool SAL_CALL VCLXAccessibleBox::doAccessibleAction (sal_Int32 nIndex)
 
 OUString SAL_CALL VCLXAccessibleBox::getAccessibleActionDescription (sal_Int32 nIndex)
 {
-    ::osl::Guard< ::osl::Mutex > aGuard( GetMutex() );
+    SolarMutexGuard aSolarGuard;
     if (nIndex!=0 || !m_bIsDropDownBox)
         throw css::lang::IndexOutOfBoundsException();
 
@@ -390,7 +387,7 @@ OUString SAL_CALL VCLXAccessibleBox::getAccessibleActionDescription (sal_Int32 n
 
 Reference< XAccessibleKeyBinding > VCLXAccessibleBox::getAccessibleActionKeyBinding( sal_Int32 nIndex )
 {
-    ::osl::Guard< ::osl::Mutex > aGuard( GetMutex() );
+    SolarMutexGuard aSolarGuard;
 
     Reference< XAccessibleKeyBinding > xRet;
 
@@ -405,7 +402,6 @@ Reference< XAccessibleKeyBinding > VCLXAccessibleBox::getAccessibleActionKeyBind
 Any VCLXAccessibleBox::getCurrentValue( )
 {
     SolarMutexGuard aSolarGuard;
-    ::osl::Guard< ::osl::Mutex > aGuard( GetMutex() );
 
     Any aAny;
     if (m_xList.is() && m_pText.is())
@@ -438,7 +434,6 @@ Any VCLXAccessibleBox::getCurrentValue( )
 sal_Bool VCLXAccessibleBox::setCurrentValue( const Any& aNumber )
 {
     SolarMutexGuard aSolarGuard;
-    ::osl::Guard< ::osl::Mutex > aGuard( GetMutex() );
 
     OUString  fValue;
     bool bValid = (aNumber >>= fValue);
