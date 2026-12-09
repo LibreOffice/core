@@ -3722,7 +3722,7 @@ public:
             {
                 gpointer pOldLabelObject = g_ptr_array_index(pOldLabelTarget, i);
                 AtkRelationSet *pOldLabelRelationSet = atk_object_ref_relation_set(ATK_OBJECT(pOldLabelObject));
-                if (AtkRelation *pOldLabelRelation = atk_relation_set_get_relation_by_type(pRelationSet, ATK_RELATION_LABEL_FOR))
+                if (AtkRelation *pOldLabelRelation = atk_relation_set_get_relation_by_type(pOldLabelRelationSet, ATK_RELATION_LABEL_FOR))
                     atk_relation_set_remove(pOldLabelRelationSet, pOldLabelRelation);
                 g_object_unref(pOldLabelRelationSet);
             }
