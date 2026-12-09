@@ -1086,6 +1086,17 @@ class GraphicSelection {
 		its column keeps one shape however the selection moves inside it.
 	*/
 	private static buttonsBeside(objectId: number): GroupButtonRole[] {
+		// several selected objects are grouped, and the groups and diagrams among them taken
+		// apart, all at once; entering and leaving have no one object to go to
+		if (objectId === GroupButtonSection.theSelection)
+			return (
+					this.selectedObjectIDs.some((one: number) =>
+						GraphicSelection.canBeTakenApart(one),
+					)
+				) ?
+					['group', 'ungroup']
+				:	['group'];
+
 		const object = RenderGeometrySection.objectOf(objectId);
 		if (object?.isDiagram) return ['diagram', 'ungroup'];
 		if (object?.objectKind === cool.Scene3D.sceneKind)
@@ -1095,6 +1106,15 @@ class GraphicSelection {
 		return GraphicSelection.holdsADiagram(objectId) ?
 				['diagram', ...roles]
 			:	roles;
+	}
+
+	/// whether that object is a group or a diagram, which Ungroup takes apart; a 3D scene is not
+	private static canBeTakenApart(objectId: number): boolean {
+		return (
+			RenderGeometrySection.holdsObjects(objectId) &&
+			RenderGeometrySection.objectOf(objectId)?.objectKind !==
+				cool.Scene3D.sceneKind
+		);
 	}
 
 	/// Whether that group holds a diagram at any depth.
@@ -1118,6 +1138,8 @@ class GraphicSelection {
 		role: GroupButtonRole,
 	): boolean {
 		const selected = this.selectedObjectIDs;
+		// each group or diagram allows being taken apart, as one selected on its own does
+		if (objectId === GroupButtonSection.theSelection) return true;
 		if (selected.includes(objectId)) {
 			const aDiagram =
 				RenderGeometrySection.objectOf(objectId)?.isDiagram === true;
@@ -1156,6 +1178,9 @@ class GraphicSelection {
 		const itself = this.selectedObjectIDs.includes(objectId);
 
 		switch (role) {
+			case 'group':
+				app.map.sendUnoCommand('.uno:FormatGroup');
+				return;
 			case 'diagram':
 				if (itself) {
 					this.selectObjects(Interaction.context().enteredBy([objectId]));

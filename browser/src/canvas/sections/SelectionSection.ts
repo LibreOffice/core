@@ -1662,8 +1662,9 @@ abstract class SelectionSection extends CanvasSectionObject {
 	/*
 		The groups and diagrams whose bands take a column of buttons beside them. Where the
 		selection sits inside a group or a diagram it is the outermost of those, the one the page
-		holds, whatever the depth. Otherwise it is every selected group and diagram, which then
-		stand side by side on the page.
+		holds, whatever the depth. Otherwise several selected objects take one column beside their
+		own band, which stands outside the bands of the groups among them, and a single selected
+		group or diagram one beside its band.
 	*/
 	public bandsWithButtons(): number[] {
 		const objects = this.selectedObjects();
@@ -1679,6 +1680,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 		)
 			outermost = walking;
 		if (outermost !== undefined) return [outermost];
+		if (objects.length > 1) return [GroupButtonSection.theSelection];
 
 		return objects.filter((objectId: number) =>
 			RenderGeometrySection.holdsObjects(objectId),
@@ -1712,12 +1714,37 @@ abstract class SelectionSection extends CanvasSectionObject {
 	}
 
 	public bandBox(objectId: number): cool.Range2D | undefined {
+		if (objectId === GroupButtonSection.theSelection)
+			return this.boxOfTheBandOfTheSelection();
+
 		const places = this.surroundPlaces(objectId);
 		if (places.length !== 4) return undefined;
 
 		return cool.Range2D.fromPoints(
 			places.map((place) => new cool.Point(place.pX, place.pY)),
 		);
+	}
+
+	/*
+		the box of the band round several selected objects, taken in by as much as the band of a
+		group reaches out, so what stands beside it stands clear of it as beside a group's band
+	*/
+	private boxOfTheBandOfTheSelection(): cool.Range2D | undefined {
+		const corners = this.handles()
+			.filter(
+				(handle: SelectionHandle) =>
+					handle.awayBy !== undefined &&
+					(handle.kind === '1' || handle.kind === '8'),
+			)
+			.map((handle: SelectionHandle) => {
+				const at = HandleLook.drawnAt(handle);
+				return new cool.Point(at.pX, at.pY);
+			});
+		if (corners.length !== 2) return undefined;
+
+		const by =
+			HandleLook.widthOfASurround() * 0.5 - HandleLook.reachOfASurround();
+		return cool.Range2D.fromPoints(corners).expand(by, by);
 	}
 
 	/*

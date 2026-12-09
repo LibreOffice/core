@@ -2093,6 +2093,10 @@ body.slideshow-presenting-in-window .jsdialog-window.modalpopup {
 	background-image: url('images/lc_ungroup.svg');
 }
 
+.group-button-group {
+	background-image: url('images/lc_formatgroup.svg');
+}
+
 [data-theme='dark'] .group-button-enter {
 	background-image: url('images/dark/lc_entergroup.svg');
 }
@@ -2103,6 +2107,10 @@ body.slideshow-presenting-in-window .jsdialog-window.modalpopup {
 
 [data-theme='dark'] .group-button-ungroup {
 	background-image: url('images/dark/lc_ungroup.svg');
+}
+
+[data-theme='dark'] .group-button-group {
+	background-image: url('images/dark/lc_formatgroup.svg');
 }
 
 .chart-save-to-new-theme {

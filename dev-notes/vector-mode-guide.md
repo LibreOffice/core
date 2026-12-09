@@ -734,8 +734,8 @@ its objects.
 ### The buttons beside a band
 
 A column of buttons stands beside the band of the outermost group or diagram that holds the
-selection, at any depth. When several groups or diagrams are selected side by side, each gets
-its own column.
+selection, at any depth. Several selected objects on the page get one column beside their own
+band, and the groups and diagrams among them get none of their own.
 
 | Button | For | What it does |
 |---|---|---|
@@ -743,10 +743,13 @@ its own column.
 | Enter | a group; a 3D scene | Enters the group. Inside a 3D scene it stays pale, as no scene can be made inside one. |
 | Leave | a group; a 3D scene | Leaves the group you stand in. |
 | Ungroup | a group or a diagram | Takes it apart. A 3D scene has no Ungroup button, as it is never taken apart. |
+| Group | several selected objects | Makes one group of them. Always on. |
 
 - When the group or diagram itself is selected, its buttons act on it alone: it is selected on
   its own and entered, opened or taken apart.
 - When the selection is inside it, the buttons do what the menu commands do.
+- Beside the band of several objects, Ungroup is there when a group or a diagram is among
+  them, and takes all of those apart, as the menu command does.
 - A pale button cannot be pressed now. Resting the pointer on a button shows its name.
 - On a low band, buttons that do not fit are left out from the bottom up.
 - The column hides while you drag, and comes back where the drag ends.

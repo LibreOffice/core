@@ -10,7 +10,7 @@
  */
 
 /// What a button beside the band of a group or a diagram is for.
-type GroupButtonRole = 'diagram' | 'enter' | 'leave' | 'ungroup';
+type GroupButtonRole = 'diagram' | 'enter' | 'leave' | 'ungroup' | 'group';
 
 /*
 	One button of the column that stands beside the band of a group or a diagram, while a view
@@ -24,6 +24,9 @@ class GroupButtonSection extends GenericButtonSection {
 	/// The size of a button and the space between two of them, in CSS pixels.
 	static readonly size: number = 32;
 	static readonly spaceBetween: number = 5;
+
+	/// The id the band round several selected objects goes by, which no object has.
+	static readonly theSelection: number = -1;
 
 	public readonly objectId: number;
 	public readonly role: GroupButtonRole;
@@ -59,6 +62,7 @@ class GroupButtonSection extends GenericButtonSection {
 			role === 'enter' ? '.uno:EnterGroup'
 			: role === 'leave' ? '.uno:LeaveGroup'
 			: role === 'ungroup' ? '.uno:FormatUngroup'
+			: role === 'group' ? '.uno:FormatGroup'
 			: undefined;
 		if (!command) return _('Edit Diagram');
 
