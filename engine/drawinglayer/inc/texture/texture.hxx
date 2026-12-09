@@ -132,6 +132,9 @@ namespace drawinglayer::texture
 
         class GeoTexSvxGradientElliptical final : public GeoTexSvxGradient
         {
+            // the steps of the gradient's ellipses, to find the step of a point
+            basegfx::utils::EllipticalGradientTable maStepTable;
+
         public:
             GeoTexSvxGradientElliptical(
                 const basegfx::B2DRange& rDefinitionRange,

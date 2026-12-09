@@ -500,6 +500,7 @@ namespace drawinglayer::texture
                 nRequestedSteps,
                 fBorder,
                 fAngle);
+            maStepTable = basegfx::utils::EllipticalGradientTable(maGradientInfo.getAspectRatio());
         }
 
         GeoTexSvxGradientElliptical::~GeoTexSvxGradientElliptical()
@@ -589,7 +590,8 @@ namespace drawinglayer::texture
             }
 
             // texture-back-transform X/Y -> t [0.0..1.0] and determine color
-            const double fScaler(basegfx::utils::getEllipticalGradientAlpha(rUV, maGradientInfo));
+            // the table is within 1 / 256 of the exact place, finer than the colors tell apart
+            const double fScaler(maStepTable.getAlpha(rUV, maGradientInfo));
             rBColor = mnColorStops.getInterpolatedBColor(fScaler, mnRequestedSteps, maLastColorStopRange);
         }
 

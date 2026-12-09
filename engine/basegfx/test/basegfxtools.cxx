@@ -119,6 +119,23 @@ class EllipticalGradientTest : public CppUnit::TestFixture
         // the middle lies on the line the last step shrinks to
         CPPUNIT_ASSERT_DOUBLES_EQUAL(1.0, utils::getEllipticalGradientAlpha(rArea.getCenter(), aInfo),
                                      1e-9);
+
+        // the table of the steps gives the same place within one of its 256 steps, all over
+        // the area and past it
+        const utils::EllipticalGradientTable aTable(fAspectRatio);
+
+        for (int nX(-10); nX <= 110; nX++)
+        {
+            for (int nY(-10); nY <= 110; nY++)
+            {
+                const B2DPoint aPoint(rArea.getMinX() + rArea.getWidth() * nX / 100.0,
+                                      rArea.getMinY() + rArea.getHeight() * nY / 100.0);
+                CPPUNIT_ASSERT_DOUBLES_EQUAL(utils::getEllipticalGradientAlpha(aPoint, aInfo),
+                                             aTable.getAlpha(aPoint, aInfo), 1.0 / 256.0);
+            }
+        }
+
+        CPPUNIT_ASSERT_DOUBLES_EQUAL(1.0, aTable.getAlpha(rArea.getCenter(), aInfo), 1e-9);
     }
 
 public:

@@ -25,6 +25,7 @@
 #include <basegfx/matrix/b2dhommatrix.hxx>
 #include <basegfx/color/bcolor.hxx>
 #include <utility>
+#include <array>
 #include <basegfx/basegfxdllapi.h>
 #include <basegfx/utils/bgradient.hxx>
 #include <osl/endian.h>
@@ -428,6 +429,31 @@ namespace basegfx
          */
         BASEGFX_DLLPUBLIC double getEllipticalGradientAlpha(const B2DPoint& rUV,
             const ODFGradientInfo& rGradInfo);
+
+        /** The elliptical gradient blend value from a table of the steps
+
+            The steps at t = k / 256 are kept as the factors of their ellipses, so a point
+            finds its step by a binary search, and the place inside the step goes linear
+            between the two. The value is within 1 / 256 of getEllipticalGradientAlpha.
+         */
+        class BASEGFX_DLLPUBLIC EllipticalGradientTable
+        {
+            static constexpr sal_uInt32 nSteps = 256;
+
+            // for each step ellipse the factors 1 / a^2 along the longer side and 1 / b^2
+            // along the shorter one, so a point is inside the step where the sum of its
+            // squares times them is at most 1
+            std::array<double, nSteps + 1> maLongFactors;
+            std::array<double, nSteps + 1> maShortFactors;
+
+            // the aspect ratio of the gradient, width over height
+            double mfAspectRatio;
+
+        public:
+            explicit EllipticalGradientTable(double fAspectRatio = 1.0);
+
+            double getAlpha(const B2DPoint& rUV, const ODFGradientInfo& rGradInfo) const;
+        };
 
         /** Create matrix for ODF's square gradient definition
 

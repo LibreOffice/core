@@ -25,6 +25,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 
 namespace basegfx
 {
@@ -704,6 +705,97 @@ namespace basegfx
             }
 
             return 1.0 - std::min(u, 1.0);
+        }
+
+        EllipticalGradientTable::EllipticalGradientTable(double fAspectRatio)
+        : mfAspectRatio(fAspectRatio)
+        {
+            const double fRatio(fAspectRatio > 1.0 ? fAspectRatio
+                                : fAspectRatio > 0.0 ? 1.0 / fAspectRatio : 1.0);
+
+            for(sal_uInt32 a(0); a <= nSteps; a++)
+            {
+                // the step t has the half axes 1 - t / fRatio along and 1 - t across
+                const double t(double(a) / nSteps);
+                const double fAlong(1.0 - t / fRatio);
+                const double fAcross(1.0 - t);
+
+                maLongFactors[a] = 1.0 / (fAlong * fAlong);
+                // the last step is the line on the long axis, nothing beside it is inside
+                maShortFactors[a] = a == nSteps ? std::numeric_limits<double>::infinity()
+                                                : 1.0 / (fAcross * fAcross);
+            }
+        }
+
+        double EllipticalGradientTable::getAlpha(const B2DPoint& rUV, const ODFGradientInfo& rGradInfo) const
+        {
+            const B2DPoint aCoor(rGradInfo.getBackTextureTransform() * rUV);
+
+            if(aCoor.getX() < -1.0 || aCoor.getX() > 1.0 || aCoor.getY() < -1.0 || aCoor.getY() > 1.0)
+            {
+                return 0.0;
+            }
+
+            if(mfAspectRatio <= 0.0)
+            {
+                return 1.0;
+            }
+
+            const bool bWide(mfAspectRatio > 1.0);
+            const double fLong(bWide ? aCoor.getX() : aCoor.getY());
+            const double fShort(bWide ? aCoor.getY() : aCoor.getX());
+            const double fLongSquare(fLong * fLong);
+            const double fShortSquare(fShort * fShort);
+
+            // the sum grows from step to step, the point is inside the steps where it is at
+            // most 1
+            const auto aSum = [&](sal_uInt32 nStep)
+            {
+                return fLongSquare * maLongFactors[nStep]
+                       + (fShortSquare == 0.0 ? 0.0 : fShortSquare * maShortFactors[nStep]);
+            };
+
+            const double fOuter(aSum(0));
+
+            if(fOuter >= 1.0)
+            {
+                return 0.0;
+            }
+
+            if(aSum(nSteps) <= 1.0)
+            {
+                // on the line the last step shrinks to
+                return 1.0;
+            }
+
+            sal_uInt32 nInside(0);
+            sal_uInt32 nOutside(nSteps);
+
+            while(nOutside - nInside > 1)
+            {
+                const sal_uInt32 nMiddle((nInside + nOutside) / 2);
+
+                if(aSum(nMiddle) <= 1.0)
+                {
+                    nInside = nMiddle;
+                }
+                else
+                {
+                    nOutside = nMiddle;
+                }
+            }
+
+            if(nOutside == nSteps)
+            {
+                // the last step ends in a line, where the sum is endless beside it; this
+                // innermost step gets the exact place
+                return getEllipticalGradientAlpha(rUV, rGradInfo);
+            }
+
+            const double fInside(aSum(nInside));
+            const double fPart((1.0 - fInside) / (aSum(nOutside) - fInside));
+
+            return (nInside + fPart) / nSteps;
         }
 
         double getSquareGradientAlpha(const B2DPoint& rUV, const ODFGradientInfo& rGradInfo)
