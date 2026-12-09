@@ -40,7 +40,7 @@ run and compile Collabora Office, also used by the TDF builds:
     * Runtime: 11
     * Build: 13 or later + Xcode 14.3 or later (using latest version available for a given version of macOS)
 * Linux:
-    * Runtime: RHEL 9 or CentOS 9 and comparable
+    * Runtime: RHEL 7 or CentOS 7 and comparable
     * Build: either GCC 12; or Clang 18 with libstdc++ 11
 * iOS (only for Collabora OfficeKit):
     * Runtime: 14.5 (only support for newer i devices == 64 bit)
