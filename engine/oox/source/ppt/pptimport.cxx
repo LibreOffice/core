@@ -32,6 +32,7 @@
 #include <com/sun/star/xml/dom/XNode.hpp>
 #include <com/sun/star/xml/dom/XNodeList.hpp>
 #include <com/sun/star/xml/sax/XFastSAXSerializable.hpp>
+#include <comphelper/kit.hxx>
 #include <comphelper/propertysequence.hxx>
 #include <comphelper/sequenceashashmap.hxx>
 #include <comphelper/scopeguard.hxx>
@@ -132,7 +133,8 @@ bool PowerPointImport::importDocument()
         keepViewProperties(sViewPropsPath);
 
     static bool bNoSmartartWarning = getenv("OOX_NO_SMARTART_WARNING");
-    if (!bNoSmartartWarning && mbMissingExtDrawing)
+    // The warning only informs, and under COKit no view exists yet to reach the client.
+    if (!bNoSmartartWarning && mbMissingExtDrawing && !comphelper::COKit::isActive())
     {
         // Construct a warning message.
         INetURLObject aURL(getFileUrl());
