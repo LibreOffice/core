@@ -21,6 +21,12 @@ $(eval $(call gb_Library_set_include,pythoncompute,\
 
 $(eval $(call gb_Library_use_common_precompiled_header,pythoncompute))
 
+ifneq ($(SYSTEM_LIBORCUS),)
+$(eval $(call gb_Library_use_externals,pythoncompute,orcus))
+else
+$(eval $(call gb_Library_use_externals,pythoncompute,orcus-parser))
+endif
+
 $(eval $(call gb_Library_use_internal_comprehensive_api,pythoncompute,\
 	offapi \
 	scaddins \

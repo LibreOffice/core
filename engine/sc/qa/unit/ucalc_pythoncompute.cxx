@@ -366,6 +366,38 @@ CPPUNIT_TEST_FIXTURE(PythonComputeTest, testPythonComputeErrorRangeArg)
     m_pDoc->DeleteTab(0);
 }
 
+// SUM over a =PY() call returning a numeric list should add every element, not only the first.
+CPPUNIT_TEST_FIXTURE(PythonComputeTest, testPythonComputeListInSum)
+{
+    KitBrokers aKitBrokers;
+    ResetAddIn aReset;
+
+    // Enter a formula that sums a =PY() call.
+    m_pDoc->InsertTab(0, u"Py"_ustr);
+    const ScAddress aA1(0, 0, 0);
+    m_pDoc->SetString(aA1, u"=SUM(PY(\"result=[2,3]\"))"_ustr);
+    m_pDoc->CalcAll();
+    CPPUNIT_ASSERT_EQUAL(FormulaError::Busy, m_pDoc->GetErrCode(aA1));
+
+    // Answer the request with [2, 3].
+    tools::JsonWriter aWriter;
+    aWriter.put("id", takeOneRequestId());
+    aWriter.put("status", "ok");
+    {
+        auto aResult = aWriter.startArray("result");
+        aWriter.putSimpleValue(2);
+        aWriter.putSimpleValue(3);
+    }
+    complete(aWriter.finishAndGetAsOString());
+    Scheduler::ProcessEventsToIdle();
+    m_pDoc->CalcAll();
+
+    CPPUNIT_ASSERT_EQUAL(FormulaError::NONE, m_pDoc->GetErrCode(aA1));
+    CPPUNIT_ASSERT_EQUAL(5.0, m_pDoc->GetValue(aA1));
+
+    m_pDoc->DeleteTab(0);
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

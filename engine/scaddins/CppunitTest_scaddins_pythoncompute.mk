@@ -27,6 +27,7 @@ $(eval $(call gb_CppunitTest_use_libraries,scaddins_pythoncompute, \
     pythoncompute \
     sal \
     test \
+    tl \
     unotest \
     vcl \
 ))

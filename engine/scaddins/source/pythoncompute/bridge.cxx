@@ -44,9 +44,8 @@ namespace
 using Clock = std::chrono::steady_clock;
 using VolRef = rtl::Reference<PythonComputeVolatileResult>;
 
-/** A transient error (transport, timeout, too large, disabled) is shown for at
- *  least this long before the next recalc may send the same request again. Stops a
- *  finish -> modified -> recalc -> request storm. */
+// Minimum time a transient error stays shown before a recalc may resend the request.
+// Avoids a finish -> modified -> recalc -> request storm.
 constexpr sal_Int32 kRetryAfterMs = 30000;
 /** Limits in units of max_payload_bytes, so they scale with the one admin setting.
  *  Hand-off: the kit is handed requests while those it holds (sent to coolwsd, no result yet)
@@ -86,7 +85,7 @@ struct PendingEntry
 
 struct OutItem
 {
-    std::string idKey;
+    OUString idKey;
     std::string json;
 };
 
@@ -94,7 +93,7 @@ struct OutItem
  *  reference is destroyed after DeInitVCL at process exit. */
 struct BridgeState
 {
-    std::unordered_map<std::string, PendingEntry> aPending; // key: request id
+    std::unordered_map<OUString, PendingEntry> aPending; // key: request id
     std::unordered_map<std::string, CacheEntry> aCache; // key: SHA-256 of code+data
     std::list<OutItem> aOutbox; // not yet handed to the kit; a list so requeueing cannot throw
     pythoncompute_wakeup_fn pWakeup = nullptr;
@@ -158,7 +157,7 @@ void markCacheEntry(BridgeState& s, const std::string& cacheKey, bool bTransient
         it->second.eState = CacheEntry::State::Ok;
 }
 
-void removeFromOutbox(BridgeState& s, const std::string& idKey)
+void removeFromOutbox(BridgeState& s, std::u16string_view idKey)
 {
     for (auto it = s.aOutbox.begin(); it != s.aOutbox.end(); ++it)
     {
@@ -171,7 +170,7 @@ void removeFromOutbox(BridgeState& s, const std::string& idKey)
 }
 
 /** Erases a pending entry, its outbox item and its share of the hand-off budget. */
-void erasePending(BridgeState& s, std::unordered_map<std::string, PendingEntry>::iterator it)
+void erasePending(BridgeState& s, std::unordered_map<OUString, PendingEntry>::iterator it)
 {
     s.nHeldBytes -= it->second.nBytes;
     if (it->second.bHandedOff)
@@ -323,30 +322,29 @@ extern "C" SAL_DLLPUBLIC_EXPORT int pythoncompute_complete(const char* jsonUtf8,
     const std::string_view json(jsonUtf8, static_cast<size_t>(len));
 
     VolRef xVol;
-    std::string idKey;
+    OUString sId; // populated once "id" is read for cleanup in the catch block
     try
     {
-        OUString sId;
-        if (!extractRequestIdFromJson(json, sId) || sId.isEmpty())
+        cpo::uno::Any aResult;
+        OUString sErr;
+        const ResultKind eKind = jsonResultToAny(json, aResult, sErr, &sId);
+        if (sId.isEmpty())
         {
             SAL_INFO("scaddins.pythoncompute", "complete: invalid body bytes=" << len);
             return -1;
         }
-        idKey = OUStringToOString(sId, RTL_TEXTENCODING_UTF8).getStr();
-        auto it = s.aPending.find(idKey);
+        auto it = s.aPending.find(sId);
         if (it == s.aPending.end())
         {
-            SAL_INFO("scaddins.pythoncompute", "complete: unknown or late id=[" << idKey << ']');
+            SAL_INFO("scaddins.pythoncompute", "complete: unknown or late id=[" << sId << ']');
             return 0;
         }
         xVol = it->second.xVolatile;
         const std::string cacheKey = it->second.cacheKey;
 
-        cpo::uno::Any aResult;
-        OUString sErr;
-        const ResultKind eKind = jsonResultToAny(json, aResult, sErr);
         if (!sErr.isEmpty())
-            SAL_INFO("scaddins.pythoncompute", "complete: detail=[" << sErr << "] id=[" << idKey << ']');
+            SAL_INFO("scaddins.pythoncompute",
+                     "complete: detail=[" << sErr << "] id=[" << sId << ']');
 
         // State first, finish last: listeners may re-enter getPy().
         erasePending(s, it);
@@ -357,9 +355,9 @@ extern "C" SAL_DLLPUBLIC_EXPORT int pythoncompute_complete(const char* jsonUtf8,
     }
     catch (...)
     {
-        SAL_WARN("scaddins.pythoncompute", "complete: exception id=[" << idKey << ']');
+        SAL_WARN("scaddins.pythoncompute", "complete: exception id=[" << sId << ']');
         // Never leave a #BUSY! volatile with no pending entry behind.
-        auto it = s.aPending.find(idKey);
+        auto it = s.aPending.find(sId);
         if (it != s.aPending.end())
         {
             xVol = it->second.xVolatile;
@@ -460,8 +458,8 @@ VolRef startCompute(const OUString& sCode, const cpo::uno::Sequence<cpo::uno::An
 
     // Size-check the exact bytes that are sent (the real id is longer than "_"). Transient:
     // the kit may raise the cap after a load-time recalc (non-merged builds).
-    const std::string idKey = "py-" + std::to_string(++s.nRequestSeq);
-    std::string json = withRequestId(keyJson, idKey);
+    const OUString sId = "py-" + OUString::number(++s.nRequestSeq);
+    std::string json = withRequestId(keyJson, sId.toUtf8());
     if (static_cast<sal_Int64>(json.size()) > s.nMaxPayloadBytes)
     {
         SAL_INFO("scaddins.pythoncompute", "startCompute: request " << json.size()
@@ -489,18 +487,18 @@ VolRef startCompute(const OUString& sCode, const cpo::uno::Sequence<cpo::uno::An
         CacheEntry& e = s.aCache[cacheKey];
         e = CacheEntry();
         e.xVolatile = xVol.get();
-        s.aPending.emplace(idKey, PendingEntry{ xVol, cacheKey, nBytes });
+        s.aPending.emplace(sId, PendingEntry{ xVol, cacheKey, nBytes });
         s.nHeldBytes += nBytes;
-        s.aOutbox.push_back(OutItem{ idKey, std::move(json) });
+        s.aOutbox.push_back(OutItem{ sId, std::move(json) });
     }
     catch (...)
     {
-        if (auto it = s.aPending.find(idKey); it != s.aPending.end())
+        if (auto it = s.aPending.find(sId); it != s.aPending.end())
             erasePending(s, it);
         s.aCache.erase(cacheKey);
         throw;
     }
-    SAL_INFO("scaddins.pythoncompute", "startCompute: queued id=[" << idKey << ']');
+    SAL_INFO("scaddins.pythoncompute", "startCompute: queued id=[" << sId << ']');
     wake(s);
     return xVol;
 }

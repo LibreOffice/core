@@ -11,21 +11,16 @@
 
 #include "anyjson.hxx"
 
-#include <cpo/uno/RuntimeException.hpp>
-#include <comphelper/json.hxx>
+#include <comphelper/sequence.hxx>
 #include <cpo/uno/Sequence.hxx>
-#include <cpo/uno/Type.hxx>
-#include <o3tl/string_view.hxx>
-#include <rtl/math.hxx>
+#include <orcus/json_parser.hpp>
 #include <rtl/textcvt.h>
-#include <rtl/ustrbuf.hxx>
 #include <rtl/ustring.hxx>
 #include <sal/log.hxx>
 #include <tools/json_writer.hxx>
 
 #include <algorithm>
 #include <cmath>
-#include <exception>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -277,599 +272,262 @@ void writeAnyValue(tools::JsonWriter& rWriter, const cpo::uno::Any& aValue,
     writeNull(rWriter, oName);
 }
 
-// --- Dumb-JSON hand parser: preserve string vs number vs bool vs null. ---
-
-struct JsonCursor
+// Convert promoted list elements into a 2D Any grid for ScSequenceToMatrix::CreateMixedMatrix,
+// or an empty string for []. Return false if they cannot form one rectangular 2D matrix.
+bool elemsToAny(const std::vector<cpo::uno::Any>& elems, cpo::uno::Any& rOut)
 {
-    std::string_view s;
-    size_t i = 0;
-
-    void skipWs()
-    {
-        while (i < s.size() && (s[i] == ' ' || s[i] == '\t' || s[i] == '\n' || s[i] == '\r'))
-            ++i;
-    }
-
-    bool consume(char c)
-    {
-        skipWs();
-        if (i < s.size() && s[i] == c)
-        {
-            ++i;
-            return true;
-        }
-        return false;
-    }
-
-    bool peek(char c)
-    {
-        skipWs();
-        return i < s.size() && s[i] == c;
-    }
-};
-
-bool skipJsonValueAt(JsonCursor& cur, int nDepth);
-
-/** Nesting limit for service JSON. Bounds the recursion of skipJsonValueAt and of the
- *  comphelper parser, which only ever sees text already checked here. */
-constexpr int kMaxJsonDepth = 64;
-
-bool skipJsonValue(JsonCursor& cur) { return skipJsonValueAt(cur, 0); }
-
-bool parseStringToken(JsonCursor& cur, OUString& rOut)
-{
-    cur.skipWs();
-    if (cur.i >= cur.s.size() || cur.s[cur.i] != '"')
-        return false;
-    ++cur.i;
-    OUStringBuffer buf;
-    while (cur.i < cur.s.size())
-    {
-        const char c = cur.s[cur.i++];
-        if (c == '"')
-        {
-            rOut = buf.makeStringAndClear();
-            return true;
-        }
-        if (c == '\\')
-        {
-            if (cur.i >= cur.s.size())
-                return false;
-            const char e = cur.s[cur.i++];
-            switch (e)
-            {
-                case '"':
-                case '\\':
-                case '/':
-                    buf.append(sal_Unicode(e));
-                    break;
-                case 'b':
-                    buf.append(u'\b');
-                    break;
-                case 'f':
-                    buf.append(u'\f');
-                    break;
-                case 'n':
-                    buf.append(u'\n');
-                    break;
-                case 'r':
-                    buf.append(u'\r');
-                    break;
-                case 't':
-                    buf.append(u'\t');
-                    break;
-                case 'u':
-                {
-                    auto readCodeUnit = [&cur](sal_uInt32& rCode) {
-                        if (cur.i + 4 > cur.s.size())
-                            return false;
-                        rCode = 0;
-                        for (int n = 0; n < 4; ++n)
-                        {
-                            const char h = cur.s[cur.i++];
-                            rCode <<= 4;
-                            if (h >= '0' && h <= '9')
-                                rCode |= static_cast<sal_uInt32>(h - '0');
-                            else if (h >= 'a' && h <= 'f')
-                                rCode |= static_cast<sal_uInt32>(h - 'a' + 10);
-                            else if (h >= 'A' && h <= 'F')
-                                rCode |= static_cast<sal_uInt32>(h - 'A' + 10);
-                            else
-                                return false;
-                        }
-                        return true;
-                    };
-
-                    sal_uInt32 code = 0;
-                    if (!readCodeUnit(code))
-                        return false;
-                    if (code >= 0xD800 && code <= 0xDBFF)
-                    {
-                        if (cur.i + 2 > cur.s.size() || cur.s[cur.i] != '\\'
-                            || cur.s[cur.i + 1] != 'u')
-                            return false;
-                        cur.i += 2;
-                        sal_uInt32 low = 0;
-                        if (!readCodeUnit(low) || low < 0xDC00 || low > 0xDFFF)
-                            return false;
-                        code = 0x10000 + ((code - 0xD800) << 10) + (low - 0xDC00);
-                    }
-                    else if (code >= 0xDC00 && code <= 0xDFFF)
-                        return false;
-                    buf.appendUtf32(code);
-                    break;
-                }
-                default:
-                    return false;
-            }
-            continue;
-        }
-        if (static_cast<unsigned char>(c) < 0x20)
-            return false;
-        if (static_cast<unsigned char>(c) < 0x80)
-        {
-            buf.append(sal_Unicode(c));
-            continue;
-        }
-        // Multi-byte UTF-8: convert the whole run strictly (rejects overlong,
-        // surrogate and >U+10FFFF sequences); the input comes from user code.
-        const size_t start = cur.i - 1;
-        while (cur.i < cur.s.size() && static_cast<unsigned char>(cur.s[cur.i]) >= 0x80)
-            ++cur.i;
-        OUString piece;
-        if (!rtl_convertStringToUString(&piece.pData, cur.s.data() + start, cur.i - start,
-                                        RTL_TEXTENCODING_UTF8,
-                                        RTL_TEXTTOUNICODE_FLAGS_UNDEFINED_ERROR
-                                            | RTL_TEXTTOUNICODE_FLAGS_MBUNDEFINED_ERROR
-                                            | RTL_TEXTTOUNICODE_FLAGS_INVALID_ERROR))
-            return false;
-        buf.append(piece);
-    }
-    return false;
-}
-
-bool parseNumberToken(JsonCursor& cur, double& rOut)
-{
-    cur.skipWs();
-    if (cur.i >= cur.s.size())
-        return false;
-    const size_t start = cur.i;
-    if (cur.s[cur.i] == '-')
-        ++cur.i;
-    if (cur.i >= cur.s.size() || !(cur.s[cur.i] >= '0' && cur.s[cur.i] <= '9'))
-        return false;
-    if (cur.s[cur.i] == '0')
-        ++cur.i;
-    else
-    {
-        while (cur.i < cur.s.size() && cur.s[cur.i] >= '0' && cur.s[cur.i] <= '9')
-            ++cur.i;
-    }
-    if (cur.i < cur.s.size() && cur.s[cur.i] == '.')
-    {
-        ++cur.i;
-        if (cur.i >= cur.s.size() || !(cur.s[cur.i] >= '0' && cur.s[cur.i] <= '9'))
-            return false;
-        while (cur.i < cur.s.size() && cur.s[cur.i] >= '0' && cur.s[cur.i] <= '9')
-            ++cur.i;
-    }
-    if (cur.i < cur.s.size() && (cur.s[cur.i] == 'e' || cur.s[cur.i] == 'E'))
-    {
-        ++cur.i;
-        if (cur.i < cur.s.size() && (cur.s[cur.i] == '+' || cur.s[cur.i] == '-'))
-            ++cur.i;
-        if (cur.i >= cur.s.size() || !(cur.s[cur.i] >= '0' && cur.s[cur.i] <= '9'))
-            return false;
-        while (cur.i < cur.s.size() && cur.s[cur.i] >= '0' && cur.s[cur.i] <= '9')
-            ++cur.i;
-    }
-    const std::string_view tok = cur.s.substr(start, cur.i - start);
-    rtl_math_ConversionStatus eStatus = rtl_math_ConversionStatus_Ok;
-    sal_Int32 nEnd = 0;
-    const OUString sData = OUString::fromUtf8(tok);
-    rOut = rtl::math::stringToDouble(sData, '.', ',', &eStatus, &nEnd);
-    return eStatus == rtl_math_ConversionStatus_Ok && nEnd == sData.getLength();
-}
-
-bool consumeLiteral(JsonCursor& cur, std::string_view lit)
-{
-    cur.skipWs();
-    if (cur.i + lit.size() > cur.s.size())
-        return false;
-    if (cur.s.substr(cur.i, lit.size()) != lit)
-        return false;
-    cur.i += lit.size();
-    return true;
-}
-
-bool skipJsonValueAt(JsonCursor& cur, int nDepth)
-{
-    if (nDepth > kMaxJsonDepth)
-        return false;
-    cur.skipWs();
-    if (cur.i >= cur.s.size())
-        return false;
-    const char c = cur.s[cur.i];
-    if (c == '"')
-    {
-        OUString ignored;
-        return parseStringToken(cur, ignored);
-    }
-    if (c == '[')
-    {
-        ++cur.i;
-        cur.skipWs();
-        if (cur.consume(']'))
-            return true;
-        for (;;)
-        {
-            if (!skipJsonValueAt(cur, nDepth + 1))
-                return false;
-            cur.skipWs();
-            if (cur.consume(']'))
-                return true;
-            if (!cur.consume(','))
-                return false;
-        }
-    }
-    if (c == '{')
-    {
-        ++cur.i;
-        cur.skipWs();
-        if (cur.consume('}'))
-            return true;
-        for (;;)
-        {
-            OUString key;
-            if (!parseStringToken(cur, key))
-                return false;
-            if (!cur.consume(':'))
-                return false;
-            if (!skipJsonValueAt(cur, nDepth + 1))
-                return false;
-            cur.skipWs();
-            if (cur.consume('}'))
-                return true;
-            if (!cur.consume(','))
-                return false;
-        }
-    }
-    if (c == 't')
-        return consumeLiteral(cur, "true");
-    if (c == 'f')
-        return consumeLiteral(cur, "false");
-    if (c == 'n')
-        return consumeLiteral(cur, "null");
-    if (c == '-' || (c >= '0' && c <= '9'))
-    {
-        double ignored = 0;
-        return parseNumberToken(cur, ignored);
-    }
-    return false;
-}
-
-bool promoteFlatNumeric(const cpo::uno::Sequence<cpo::uno::Any>& aFlat, cpo::uno::Any& rOut)
-{
-    if (aFlat.getLength() <= 1)
-        return false;
-    for (sal_Int32 i = 0; i < aFlat.getLength(); ++i)
-    {
-        const cpo::uno::TypeClass e = aFlat[i].getValueTypeClass();
-        if (e != cpo::uno::TypeClass_DOUBLE && e != cpo::uno::TypeClass_LONG
-            && e != cpo::uno::TypeClass_HYPER && e != cpo::uno::TypeClass_FLOAT)
-            return false;
-    }
-    cpo::uno::Sequence<cpo::uno::Sequence<double>> row(1);
-    row.getArray()[0].realloc(aFlat.getLength());
-    auto* pr = row.getArray()[0].getArray();
-    for (sal_Int32 i = 0; i < aFlat.getLength(); ++i)
-    {
-        pr[i] = numericAnyToDouble(aFlat[i]);
-    }
-    rOut <<= row;
-    return true;
-}
-
-bool elemsToAny(std::vector<cpo::uno::Any> elems, cpo::uno::Any& rOut)
-{
-    // [] has no cell to show: map it to an empty cell like JSON null.
+    // Map [] to an empty cell like JSON null.
     if (elems.empty())
     {
         rOut <<= OUString();
         return true;
     }
-
-    // Nested numeric rows: recursive convert promotes each inner list to a
-    // 1×N double matrix; stack those into one R×C sequence<sequence<double>>.
+    if (elems[0].getValueTypeClass() != cpo::uno::TypeClass_SEQUENCE)
     {
-        bool bAll1xN = true;
-        sal_Int32 nCols = -1;
+        // Treat a flat scalar list as one 1×N row and reject any nested list after a scalar.
         for (const auto& e : elems)
         {
-            cpo::uno::Sequence<cpo::uno::Sequence<double>> rowMat;
-            if (!(e >>= rowMat) || rowMat.getLength() != 1)
-            {
-                bAll1xN = false;
-                break;
-            }
-            const sal_Int32 n = rowMat[0].getLength();
-            if (nCols < 0)
-                nCols = n;
-            else if (n != nCols)
-            {
-                bAll1xN = false;
-                break;
-            }
+            if (e.getValueTypeClass() == cpo::uno::TypeClass_SEQUENCE)
+                return false;
         }
-        if (bAll1xN && nCols >= 0)
-        {
-            cpo::uno::Sequence<cpo::uno::Sequence<double>> grid(
-                static_cast<sal_Int32>(elems.size()));
-            auto* p = grid.getArray();
-            for (size_t i = 0; i < elems.size(); ++i)
-            {
-                cpo::uno::Sequence<cpo::uno::Sequence<double>> rowMat;
-                elems[i] >>= rowMat;
-                p[static_cast<sal_Int32>(i)] = rowMat[0];
-            }
-            rOut <<= grid;
-            return true;
-        }
+        rOut <<= cpo::uno::Sequence<cpo::uno::Sequence<cpo::uno::Any>>{
+            comphelper::containerToSequence(elems) };
+        return true;
     }
-
-    // Nested arrays → sequence<sequence<any>>. Accept bare sequence<any> rows
-    // or recursive 1×N matrix wraps. Enforce a rectangular shape because Calc
-    // matrices cannot represent ragged JSON arrays.
-    {
-        bool bAllRows = true;
-        sal_Int32 nCols = -1;
-        std::vector<cpo::uno::Sequence<cpo::uno::Any>> aRows;
-        aRows.reserve(elems.size());
-        for (const auto& e : elems)
-        {
-            cpo::uno::Sequence<cpo::uno::Any> aRow;
-            cpo::uno::Sequence<cpo::uno::Sequence<cpo::uno::Any>> aMat;
-            if ((e >>= aMat) && aMat.getLength() == 1)
-                aRow = aMat[0];
-            else
-            {
-                cpo::uno::Sequence<cpo::uno::Sequence<double>> aDoubleMat;
-                if ((e >>= aDoubleMat) && aDoubleMat.getLength() == 1)
-                {
-                    aRow.realloc(aDoubleMat[0].getLength());
-                    for (sal_Int32 i = 0; i < aDoubleMat[0].getLength(); ++i)
-                        aRow.getArray()[i] <<= aDoubleMat[0][i];
-                }
-                else if (!(e >>= aRow))
-                {
-                    bAllRows = false;
-                    break;
-                }
-            }
-
-            if (nCols < 0)
-                nCols = aRow.getLength();
-            else if (aRow.getLength() != nCols)
-            {
-                bAllRows = false;
-                break;
-            }
-            aRows.push_back(std::move(aRow));
-        }
-        if (bAllRows)
-        {
-            cpo::uno::Sequence<cpo::uno::Sequence<cpo::uno::Any>> grid(
-                static_cast<sal_Int32>(aRows.size()));
-            auto* p = grid.getArray();
-            for (size_t i = 0; i < aRows.size(); ++i)
-                p[static_cast<sal_Int32>(i)] = aRows[i];
-            rOut <<= grid;
-            return true;
-        }
-    }
-
-    // A JSON array containing array values reached here only when the nested
-    // rows were ragged or otherwise not representable as one Calc matrix.
+    // Stack 1×N row grids of equal length into an R×N grid, rejecting anything else.
+    std::vector<cpo::uno::Sequence<cpo::uno::Any>> aRows;
+    aRows.reserve(elems.size());
     for (const auto& e : elems)
     {
-        if (e.getValueTypeClass() == cpo::uno::TypeClass_SEQUENCE)
+        cpo::uno::Sequence<cpo::uno::Sequence<cpo::uno::Any>> aRowGrid;
+        if (!(e >>= aRowGrid) || aRowGrid.getLength() != 1
+            || (!aRows.empty() && aRowGrid[0].getLength() != aRows[0].getLength()))
             return false;
+        aRows.push_back(aRowGrid[0]);
     }
-
-    cpo::uno::Sequence<cpo::uno::Any> flat(static_cast<sal_Int32>(elems.size()));
-    auto* pf = flat.getArray();
-    for (size_t i = 0; i < elems.size(); ++i)
-        pf[static_cast<sal_Int32>(i)] = elems[i];
-
-    if (promoteFlatNumeric(flat, rOut))
-        return true;
-    if (flat.getLength() > 1)
-    {
-        cpo::uno::Sequence<cpo::uno::Sequence<cpo::uno::Any>> row(1);
-        row.getArray()[0] = flat;
-        rOut <<= row;
-        return true;
-    }
-    // Exactly one element is left here (empty and >1 returned above).
-    {
-        // Keep a one-element JSON list as a 1×1 matrix for every scalar type.
-        const cpo::uno::TypeClass e = flat[0].getValueTypeClass();
-        if (e == cpo::uno::TypeClass_DOUBLE || e == cpo::uno::TypeClass_LONG
-            || e == cpo::uno::TypeClass_HYPER || e == cpo::uno::TypeClass_FLOAT)
-        {
-            cpo::uno::Sequence<cpo::uno::Sequence<double>> cell(1);
-            cell.getArray()[0].realloc(1);
-            cell.getArray()[0].getArray()[0] = numericAnyToDouble(flat[0]);
-            rOut <<= cell;
-            return true;
-        }
-        cpo::uno::Sequence<cpo::uno::Sequence<cpo::uno::Any>> cell(1);
-        cell.getArray()[0] = flat;
-        rOut <<= cell;
-        return true;
-    }
+    rOut <<= comphelper::containerToSequence(aRows);
+    return true;
 }
 
-bool utf16HasUnpairedSurrogate(std::u16string_view s)
+std::optional<cpo::uno::Any> toCellValue(const cpo::uno::Any& aIn)
 {
-    for (size_t i = 0; i < s.size(); ++i)
-    {
-        const sal_Unicode c = s[i];
-        if (c >= 0xD800 && c <= 0xDBFF)
-        {
-            if (i + 1 >= s.size())
-                return true;
-            const sal_Unicode d = s[i + 1];
-            if (d < 0xDC00 || d > 0xDFFF)
-                return true;
-            ++i;
-        }
-        else if (c >= 0xDC00 && c <= 0xDFFF)
-            return true;
-    }
-    return false;
-}
-
-bool anyHasUnpairedSurrogate(const cpo::uno::Any& a)
-{
-    OUString s;
-    if (a >>= s)
-        return utf16HasUnpairedSurrogate(
-            std::u16string_view(s.getStr(), static_cast<size_t>(s.getLength())));
-    cpo::uno::Sequence<cpo::uno::Any> aSeq;
-    if (a >>= aSeq)
-    {
-        for (sal_Int32 i = 0; i < aSeq.getLength(); ++i)
-        {
-            if (anyHasUnpairedSurrogate(aSeq[i]))
-                return true;
-        }
-    }
-    return false;
-}
-
-bool promoteInferred(const cpo::uno::Any& aIn, cpo::uno::Any& rOut)
-{
-    if (anyHasUnpairedSurrogate(aIn))
-        return false;
     cpo::uno::Sequence<cpo::uno::Any> aSeq;
     if (aIn >>= aSeq)
     {
-        // Zero-column rows ([[]], [[],[]]) are empty like [] and JSON null.
+        // Map zero-column rows ([[]], [[],[]]) to an empty cell like [] and null.
         if (aSeq.hasElements()
             && std::all_of(aSeq.begin(), aSeq.end(), [](const cpo::uno::Any& e) {
                    cpo::uno::Sequence<cpo::uno::Any> aRow;
                    return (e >>= aRow) && !aRow.hasElements();
                }))
-        {
-            rOut <<= OUString();
-            return true;
-        }
+            return cpo::uno::Any(OUString());
         std::vector<cpo::uno::Any> elems;
         elems.reserve(static_cast<size_t>(aSeq.getLength()));
         for (sal_Int32 i = 0; i < aSeq.getLength(); ++i)
         {
-            cpo::uno::Any aElem;
-            if (!promoteInferred(aSeq[i], aElem))
-                return false;
-            elems.push_back(std::move(aElem));
+            std::optional<cpo::uno::Any> oElem = toCellValue(aSeq[i]);
+            if (!oElem)
+                return std::nullopt;
+            elems.push_back(std::move(*oElem));
         }
-        return elemsToAny(std::move(elems), rOut);
+        cpo::uno::Any aGrid;
+        if (!elemsToAny(elems, aGrid))
+            return std::nullopt;
+        return aGrid;
     }
     if (!aIn.hasValue())
-    {
-        rOut <<= OUString();
-        return true;
-    }
-    rOut = aIn;
-    return true;
+        return cpo::uno::Any(OUString());
+    return aIn;
 }
 
-struct EnvelopeFields
+// Max JSON nesting depth for a reply, counting its outer object.
+// Deeper replies are rejected, which also bounds toCellValue's recursion.
+constexpr int kMaxJsonDepth = 64;
+
+// Decode strict UTF-8 in s to rOut. Reject overlong, surrogate, and >U+10FFFF sequences.
+bool decodeUtf8(std::string_view s, OUString& rOut)
 {
-    std::optional<OUString> id;
-    std::optional<OUString> status;
-    std::optional<OUString> error;
-    std::optional<OUString> resultJson;
-    bool hasImages = false;
-    bool transient = false;
+    return rtl_convertStringToUString(&rOut.pData, s.data(), s.size(), RTL_TEXTENCODING_UTF8,
+                                      RTL_TEXTTOUNICODE_FLAGS_UNDEFINED_ERROR
+                                          | RTL_TEXTTOUNICODE_FLAGS_MBUNDEFINED_ERROR
+                                          | RTL_TEXTTOUNICODE_FLAGS_INVALID_ERROR);
+}
+
+// Top-level reply member currently being read.
+enum class ReplyMember
+{
+    Other,
+    Id,
+    Status,
+    Error,
+    Transient,
+    Images,
+    Result,
 };
 
-bool parseEnvelope(std::string_view jsonUtf8, EnvelopeFields& rOut)
+ReplyMember replyMemberOf(std::string_view sKey)
 {
-    JsonCursor cur{ jsonUtf8, 0 };
-    if (!cur.consume('{'))
-        return false;
-    cur.skipWs();
-    if (cur.consume('}'))
-        return true;
-    for (;;)
-    {
-        OUString key;
-        if (!parseStringToken(cur, key))
-            return false;
-        if (!cur.consume(':'))
-            return false;
-        const OString aKeyUtf8 = OUStringToOString(key, RTL_TEXTENCODING_UTF8);
-        const std::string_view k(aKeyUtf8);
-
-        if (k == "id" || k == "status" || k == "error")
-        {
-            cur.skipWs();
-            if (cur.peek('"'))
-            {
-                OUString s;
-                if (!parseStringToken(cur, s))
-                    return false;
-                if (k == "id")
-                    rOut.id = s;
-                else if (k == "status")
-                    rOut.status = s;
-                else
-                    rOut.error = s;
-            }
-            else if (!skipJsonValue(cur))
-                return false;
-        }
-        else if (k == "result")
-        {
-            cur.skipWs();
-            const size_t nStart = cur.i;
-            if (!skipJsonValue(cur))
-                return false;
-            rOut.resultJson
-                = OUString::fromUtf8(o3tl::trim(cur.s.substr(nStart, cur.i - nStart)));
-        }
-        else if (k == "transient")
-        {
-            cur.skipWs();
-            if (cur.s.substr(cur.i).starts_with("true"))
-            {
-                rOut.transient = true;
-                cur.i += 4;
-            }
-            else if (!skipJsonValue(cur))
-                return false;
-        }
-        else if (k == "images")
-        {
-            if (!skipJsonValue(cur))
-                return false;
-            rOut.hasImages = true;
-        }
-        else if (!skipJsonValue(cur))
-            return false;
-
-        cur.skipWs();
-        if (cur.consume('}'))
-        {
-            cur.skipWs();
-            return cur.i == cur.s.size();
-        }
-        if (!cur.consume(','))
-            return false;
-    }
+    if (sKey == "id")
+        return ReplyMember::Id;
+    if (sKey == "status")
+        return ReplyMember::Status;
+    if (sKey == "error")
+        return ReplyMember::Error;
+    if (sKey == "transient")
+        return ReplyMember::Transient;
+    if (sKey == "images")
+        return ReplyMember::Images;
+    if (sKey == "result")
+        return ReplyMember::Result;
+    return ReplyMember::Other;
 }
+
+// Parse a reply in one orcus::json_parser pass for jsonResultToAny and toCellValue.
+// Check strict UTF-8 on keys and strings, known-member types, depth, and no objects in result.
+// Mark a violation bad and keep reading. A later "id" is still captured.
+class ReplyHandler final : public orcus::json_handler
+{
+public:
+    // Clear rId and fill it as soon as "id" is read.
+    // This preserves it across a later parse error or exception.
+    explicit ReplyHandler(OUString& rId)
+        : mrId(rId)
+    {
+        mrId.clear();
+    }
+
+    void begin_object()
+    {
+        // Only the reply itself, objects inside images, and unknown members may be objects.
+        if (mnDepth > 0 && meMember != ReplyMember::Other
+            && (meMember != ReplyMember::Images || mnDepth == 1))
+            markBad();
+        enter();
+    }
+
+    void end_object() { --mnDepth; }
+
+    void begin_array()
+    {
+        if (mnDepth == 0)
+            markBad(); // the reply is not an object
+        else if (meMember == ReplyMember::Result)
+            maStack.emplace_back();
+        else if (mnDepth == 1 && meMember == ReplyMember::Images)
+            mbImages = true;
+        else if (mnDepth == 1 && meMember != ReplyMember::Other)
+            markBad();
+        enter();
+    }
+
+    void end_array()
+    {
+        --mnDepth;
+        if (meMember != ReplyMember::Result)
+            return;
+        const cpo::uno::Any aArray(comphelper::containerToSequence(maStack.back()));
+        maStack.pop_back();
+        value(aArray);
+    }
+
+    void object_key(std::string_view sKey, bool)
+    {
+        OUString aKey;
+        if (!decodeUtf8(sKey, aKey))
+            markBad();
+        if (mnDepth == 1)
+            meMember = replyMemberOf(sKey);
+    }
+
+    void string(std::string_view sValue, bool)
+    {
+        OUString aValue;
+        if (decodeUtf8(sValue, aValue))
+            value(cpo::uno::Any(aValue));
+        else
+            markBad();
+    }
+
+    void number(double fValue) { value(cpo::uno::Any(fValue)); }
+    void boolean_true() { value(cpo::uno::Any(true)); }
+    void boolean_false() { value(cpo::uno::Any(false)); }
+    void null() { value(cpo::uno::Any()); }
+
+    bool isBad() const { return mbBad; }
+    const OUString& getStatus() const { return maStatus; }
+    const OUString& getError() const { return maError; }
+    bool isTransient() const { return mbTransient; }
+    bool hasImages() const { return mbImages; }
+    const std::optional<cpo::uno::Any>& getResult() const { return moResult; }
+
+private:
+    void value(const cpo::uno::Any& aValue)
+    {
+        if (mnDepth == 0)
+        {
+            markBad(); // the reply is not an object
+            return;
+        }
+        if (mnDepth > 1)
+        {
+            // Inside the result, mnDepth > 1 means inside one of its arrays (objects are bad).
+            if (meMember == ReplyMember::Result)
+                maStack.back().push_back(aValue);
+            return;
+        }
+        switch (meMember)
+        {
+            case ReplyMember::Id:
+                if (!(aValue >>= mrId))
+                    markBad();
+                break;
+            case ReplyMember::Status:
+                if (!(aValue >>= maStatus))
+                    markBad();
+                break;
+            case ReplyMember::Error:
+                if (!(aValue >>= maError))
+                    markBad();
+                break;
+            case ReplyMember::Transient:
+                if (!(aValue >>= mbTransient))
+                    markBad();
+                break;
+            case ReplyMember::Images:
+                markBad(); // a scalar where the array belongs
+                break;
+            case ReplyMember::Result:
+                moResult = aValue;
+                break;
+            case ReplyMember::Other:
+                break;
+        }
+    }
+
+    void markBad()
+    {
+        mbBad = true;
+        meMember = ReplyMember::Other; // ignore the rest of this member
+        maStack.clear();
+    }
+
+    void enter()
+    {
+        if (++mnDepth > kMaxJsonDepth)
+            markBad(); // orcus's own nesting limit still bounds its recursion
+    }
+
+    OUString& mrId;
+    OUString maStatus;
+    OUString maError;
+    std::optional<cpo::uno::Any> moResult;
+    std::vector<std::vector<cpo::uno::Any>> maStack; // the result's open arrays, innermost last
+    int mnDepth = 0;
+    ReplyMember meMember = ReplyMember::Other;
+    bool mbTransient = false;
+    bool mbImages = false;
+    bool mbBad = false;
+};
 } // namespace
 
 OUString co::pythoncompute::anyToJsonFragment(const cpo::uno::Any& aValue)
@@ -913,21 +571,35 @@ std::string co::pythoncompute::buildExecuteRequestJson(
 
 co::pythoncompute::ResultKind co::pythoncompute::jsonResultToAny(std::string_view jsonUtf8,
                                                                   cpo::uno::Any& rOut,
-                                                                  OUString& rError)
+                                                                  OUString& rError,
+                                                                  OUString* pId)
 {
     rError.clear();
-    EnvelopeFields env;
-    if (!parseEnvelope(jsonUtf8, env))
+    OUString sId;
+    if (!pId)
+        pId = &sId;
+    ReplyHandler aReply(*pId);
+    bool bParsed = true;
+    try
+    {
+        orcus::json_parser<ReplyHandler> aParser(jsonUtf8, aReply);
+        aParser.parse();
+    }
+    catch (const orcus::parse_error&)
+    {
+        bParsed = false;
+    }
+    if (!bParsed || aReply.isBad())
     {
         rError = u"Python compute result JSON parse failed"_ustr;
         rOut = makeFormulaErrorAny(FormulaError::NoValue);
         return ResultKind::ServiceError;
     }
 
-    if (env.status && *env.status == u"error")
+    if (aReply.getStatus() == u"error")
     {
-        if (env.error && !env.error->isEmpty())
-            rError = *env.error;
+        if (!aReply.getError().isEmpty())
+            rError = aReply.getError();
         else
             rError = u"Python compute error"_ustr;
         // Admin-off path from coolwsd — show a clear cell marker (like #BUSY!),
@@ -937,37 +609,21 @@ co::pythoncompute::ResultKind co::pythoncompute::jsonResultToAny(std::string_vie
             rOut <<= u"#DISABLED"_ustr;
         else
             rOut = makeFormulaErrorAny(FormulaError::NoValue);
-        // coolwsd marks its own errors (transport, timeout, too large, disabled)
-        // transient; an error raised by the user's code is deterministic.
-        return (env.transient || bDisabled) ? ResultKind::TransientError
-                                            : ResultKind::ServiceError;
+        // Retry errors the reply marks transient, except #DISABLED.
+        // Errors from user code are not marked transient and stay final.
+        return (!bDisabled && aReply.isTransient()) ? ResultKind::TransientError
+                                                    : ResultKind::ServiceError;
     }
 
-    if (!env.resultJson)
+    if (!aReply.getResult())
     {
         rError = u"Python compute response missing result"_ustr;
         rOut = makeFormulaErrorAny(FormulaError::NoValue);
         return ResultKind::ServiceError;
     }
 
-    cpo::uno::Any aResult;
-    try
-    {
-        const cpo::uno::Any aInferred = comphelper::parseJsonToInferredAny(*env.resultJson);
-        if (!promoteInferred(aInferred, aResult))
-        {
-            rError = u"Python compute result JSON parse failed"_ustr;
-            rOut = makeFormulaErrorAny(FormulaError::NoValue);
-            return ResultKind::ServiceError;
-        }
-    }
-    catch (const cpo::uno::RuntimeException&)
-    {
-        rError = u"Python compute result JSON parse failed"_ustr;
-        rOut = makeFormulaErrorAny(FormulaError::NoValue);
-        return ResultKind::ServiceError;
-    }
-    catch (const std::exception&)
+    const std::optional<cpo::uno::Any> oResult = toCellValue(*aReply.getResult());
+    if (!oResult)
     {
         rError = u"Python compute result JSON parse failed"_ustr;
         rOut = makeFormulaErrorAny(FormulaError::NoValue);
@@ -976,92 +632,20 @@ co::pythoncompute::ResultKind co::pythoncompute::jsonResultToAny(std::string_vie
 
     // images[] only — Classic inserts plots; Online v1: short message
     const bool bResultNull
-        = !aResult.hasValue()
-          || (aResult.getValueTypeClass() == cpo::uno::TypeClass_STRING && [&]() {
+        = !oResult->hasValue()
+          || (oResult->getValueTypeClass() == cpo::uno::TypeClass_STRING && [&]() {
                  OUString s;
-                 return (aResult >>= s) && s.isEmpty();
+                 return (*oResult >>= s) && s.isEmpty();
              }());
     // JSON null, [] and [[]] map to empty OUString above; treat that as null result.
-    if (env.hasImages && bResultNull)
+    if (aReply.hasImages() && bResultNull)
     {
         rOut <<= u"Image generated (plot insert not supported yet)"_ustr;
         return ResultKind::Ok;
     }
 
-    rOut = aResult;
+    rOut = *oResult;
     return ResultKind::Ok;
-}
-
-bool co::pythoncompute::extractRequestIdFromJson(std::string_view jsonUtf8,
-                                                              OUString& rId)
-{
-    EnvelopeFields env;
-    if (parseEnvelope(jsonUtf8, env))
-    {
-        if (!env.id || env.id->isEmpty())
-            return false;
-        rId = *env.id;
-        return true;
-    }
-    // The body is malformed (e.g. nested too deep). Still find a plain top-level "id" so the
-    // caller can finish that request as an error instead of leaving it pending until it
-    // times out. Iterative scan: no recursion, so depth costs nothing.
-    std::string_view sFound;
-    int nDepth = 0;
-    bool bExpectKey = false;
-    size_t i = 0;
-    const size_t n = jsonUtf8.size();
-    while (i < n)
-    {
-        const char c = jsonUtf8[i];
-        if (c == '"')
-        {
-            const size_t nStart = ++i;
-            bool bEscaped = false;
-            while (i < n && jsonUtf8[i] != '"')
-            {
-                if (jsonUtf8[i] == '\\')
-                {
-                    bEscaped = true;
-                    ++i;
-                }
-                ++i;
-            }
-            if (i >= n)
-                return false;
-            const std::string_view sTok = jsonUtf8.substr(nStart, i - nStart);
-            ++i;
-            if (nDepth == 1 && bExpectKey && !bEscaped && sTok == "id")
-            {
-                while (i < n && (jsonUtf8[i] == ' ' || jsonUtf8[i] == '\t' || jsonUtf8[i] == '\n'
-                                 || jsonUtf8[i] == '\r' || jsonUtf8[i] == ':'))
-                    ++i;
-                if (i >= n || jsonUtf8[i] != '"')
-                    return false;
-                const size_t nV = ++i;
-                while (i < n && jsonUtf8[i] != '"' && jsonUtf8[i] != '\\')
-                    ++i;
-                if (i >= n || jsonUtf8[i] != '"' || !sFound.empty())
-                    return false; // escaped, unterminated or repeated id: give up
-                sFound = jsonUtf8.substr(nV, i - nV);
-                ++i;
-            }
-            bExpectKey = false;
-            continue;
-        }
-        ++i;
-        if (c == ' ' || c == '\t' || c == '\n' || c == '\r')
-            continue; // whitespace keeps the key expectation
-        if (c == '{' || c == '[')
-            ++nDepth;
-        else if (c == '}' || c == ']')
-            --nDepth;
-        bExpectKey = (nDepth == 1 && (c == '{' || c == ','));
-    }
-    if (sFound.empty())
-        return false;
-    rId = OStringToOUString(sFound, RTL_TEXTENCODING_UTF8);
-    return true;
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

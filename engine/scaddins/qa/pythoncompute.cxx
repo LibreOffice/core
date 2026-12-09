@@ -28,6 +28,7 @@
 #include <formula/errorcodes.hxx>
 #include <o3tl/safeint.hxx>
 #include <rtl/ref.hxx>
+#include <tools/json_writer.hxx>
 #include <vcl/svapp.hxx>
 
 #include <boost/property_tree/json_parser.hpp>
@@ -117,6 +118,44 @@ std::string reply(std::u16string_view sId, std::string_view rest)
 {
     return "{\"id\":\"" + std::string(OUStringToOString(sId, RTL_TEXTENCODING_UTF8)) + "\","
            + std::string(rest) + "}";
+}
+
+// Build an error reply for sId with error text sError and an optional transient flag.
+std::string errorReply(std::string_view sId, std::string_view sError, bool bTransient = false)
+{
+    tools::JsonWriter aWriter;
+    aWriter.put("id", sId);
+    aWriter.put("status", "error");
+    aWriter.put("error", sError);
+    if (bTransient)
+        aWriter.put("transient", true);
+    return aWriter.finishAndGetAsStdString();
+}
+
+// Build an ok reply for request "1", letting fillResult populate its result array.
+template <typename F> std::string okReplyWith(F fillResult)
+{
+    tools::JsonWriter aWriter;
+    aWriter.put("id", "1");
+    aWriter.put("status", "ok");
+    {
+        auto aResult = aWriter.startArray("result");
+        fillResult(aWriter);
+    }
+    return aWriter.finishAndGetAsStdString();
+}
+
+// Get the numeric value at (nRow, nCol) of rGrid.
+double gridNumber(const cpo::uno::Sequence<cpo::uno::Sequence<cpo::uno::Any>>& rGrid,
+                  sal_Int32 nRow, sal_Int32 nCol)
+{
+    CPPUNIT_ASSERT(nRow >= 0);
+    CPPUNIT_ASSERT(nRow < rGrid.getLength());
+    CPPUNIT_ASSERT(nCol >= 0);
+    CPPUNIT_ASSERT(nCol < rGrid[nRow].getLength());
+    double f = 0.0;
+    CPPUNIT_ASSERT(rGrid[nRow][nCol] >>= f);
+    return f;
 }
 
 /** A top-level string field of a request, decoded by a real JSON parser. */
@@ -450,6 +489,29 @@ CPPUNIT_TEST_FIXTURE(Test, test_transientErrorRetriesAfterWindow)
     CPPUNIT_ASSERT_EQUAL(1, completeStr(reply(sId2, "\"status\":\"error\",\"error\":\"x\",\"transient\":true")));
     mxPy->getPy(u"result=transient2"_ustr, {});
     CPPUNIT_ASSERT(!takeLastEmitJson().empty());
+}
+
+// A disabled reply should stay cached as #DISABLED even when marked transient and with no
+// retry window.
+CPPUNIT_TEST_FIXTURE(Test, test_disabledReplyIsFinal)
+{
+    pythoncompute_set_retry_ms_for_tests(0);
+    uno::Reference<sheet::XVolatileResult> xVol;
+    CPPUNIT_ASSERT(mxPy->getPy(u"result=off"_ustr, {}) >>= xVol);
+    rtl::Reference<CapturingResultListener> xLis(new CapturingResultListener);
+    xVol->addResultListener(xLis);
+    const OUString sId = takeEmittedId();
+
+    // Deliver a disabled reply that also carries the transient flag.
+    CPPUNIT_ASSERT_EQUAL(1, completeStr(reply(sId, "\"status\":\"error\",\"error\":\"Python "
+                                                   "compute is disabled\",\"transient\":true")));
+    CPPUNIT_ASSERT_EQUAL(u"#DISABLED"_ustr, xLis->last().get<OUString>());
+
+    // Calling again with the same arguments should reuse the cached result without resending.
+    uno::Reference<sheet::XVolatileResult> xAgain;
+    CPPUNIT_ASSERT(mxPy->getPy(u"result=off"_ustr, {}) >>= xAgain);
+    CPPUNIT_ASSERT_EQUAL(xVol.get(), xAgain.get());
+    CPPUNIT_ASSERT(takeLastEmitJson().empty());
 }
 
 CPPUNIT_TEST_FIXTURE(Test, test_completeWithValidIdButMalformedResult)
@@ -942,6 +1004,13 @@ CPPUNIT_TEST_FIXTURE(Test, test_jsonRejectsInvalidUtf8)
             = std::string(R"({"id":"1","status":"error","error":"x)") + pBad + "\"}";
         CPPUNIT_ASSERT_EQUAL(ResultKind::ServiceError, jsonResultToAny(sJson, aOut, sErr));
     }
+    // An overlong NUL should be rejected in the result, a key, an unknown member, or images.
+    for (const char* pJson : { "{\"id\":\"1\",\"result\":\"\xC0\x80\"}",
+                               "{\"id\":\"1\",\"result\":1,\"\xC0\x80\":0}",
+                               "{\"id\":\"1\",\"result\":1,\"stdout\":\"\xC0\x80\"}",
+                               "{\"id\":\"1\",\"result\":1,\"images\":[{\"format\":\"\xC0\x80\"}]}" })
+        CPPUNIT_ASSERT_EQUAL_MESSAGE(pJson, ResultKind::ServiceError,
+                                     jsonResultToAny(pJson, aOut, sErr));
     // Valid multi-byte text still parses.
     CPPUNIT_ASSERT_EQUAL(ResultKind::ServiceError,
                          jsonResultToAny("{\"id\":\"1\",\"status\":\"error\",\"error\":"
@@ -957,21 +1026,7 @@ CPPUNIT_TEST_FIXTURE(Test, test_jsonResultToAny)
 
     cpo::uno::Any aOut;
     OUString sErr;
-
-    CPPUNIT_ASSERT_EQUAL(ResultKind::ServiceError, jsonResultToAny(
-        R"({"id":"1","status":"error","error":"boom"})", aOut, sErr));
-    CPPUNIT_ASSERT_EQUAL(u"boom"_ustr, sErr);
     double fErr = 0.0;
-    CPPUNIT_ASSERT(aOut >>= fErr);
-    CPPUNIT_ASSERT_EQUAL(FormulaError::NoValue, GetDoubleErrorValue(fErr));
-
-    // coolwsd feature-flag reject → literal #DISABLED (not FormulaError / #VALUE!)
-    CPPUNIT_ASSERT_EQUAL(ResultKind::TransientError, jsonResultToAny(
-        R"({"id":"1","status":"error","error":"Python compute is disabled"})", aOut, sErr));
-    CPPUNIT_ASSERT_EQUAL(u"Python compute is disabled"_ustr, sErr);
-    OUString sDisabled;
-    CPPUNIT_ASSERT(aOut >>= sDisabled);
-    CPPUNIT_ASSERT_EQUAL(u"#DISABLED"_ustr, sDisabled);
 
     OUString s;
 
@@ -1027,26 +1082,38 @@ CPPUNIT_TEST_FIXTURE(Test, test_jsonResultToAny)
         CPPUNIT_ASSERT(aOut >>= s);
         CPPUNIT_ASSERT(s.isEmpty());
     }
+    // Two empty rows [[],[]] should also produce an empty cell.
+    const std::string aTwoEmptyRows = okReplyWith([](tools::JsonWriter& rWriter) {
+        {
+            auto aFirst = rWriter.startAnonArray();
+        }
+        auto aSecond = rWriter.startAnonArray();
+    });
+    s = u"x"_ustr;
+    CPPUNIT_ASSERT_EQUAL(ResultKind::Ok, jsonResultToAny(aTwoEmptyRows, aOut, sErr));
+    CPPUNIT_ASSERT(aOut >>= s);
+    CPPUNIT_ASSERT(s.isEmpty());
 
     CPPUNIT_ASSERT_EQUAL(ResultKind::Ok, jsonResultToAny(R"({"id":"1","status":"ok","result":[1,2,3]})", aOut, sErr));
-    cpo::uno::Sequence<cpo::uno::Sequence<double>> aMatrix;
+    // A numeric list should produce a 1×N grid.
+    cpo::uno::Sequence<cpo::uno::Sequence<cpo::uno::Any>> aMatrix;
     CPPUNIT_ASSERT(aOut >>= aMatrix);
     CPPUNIT_ASSERT_EQUAL(sal_Int32(1), aMatrix.getLength());
     CPPUNIT_ASSERT_EQUAL(sal_Int32(3), aMatrix[0].getLength());
-    CPPUNIT_ASSERT_DOUBLES_EQUAL(1.0, aMatrix[0][0], 1e-12);
-    CPPUNIT_ASSERT_DOUBLES_EQUAL(3.0, aMatrix[0][2], 1e-12);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(1.0, gridNumber(aMatrix, 0, 0), 1e-12);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(3.0, gridNumber(aMatrix, 0, 2), 1e-12);
 
-    // Rectangular nested numeric lists → R×C sequence<sequence<double>>.
+    // Rectangular nested numeric lists should produce an R×C grid.
     CPPUNIT_ASSERT_EQUAL(ResultKind::Ok, jsonResultToAny(R"({"id":"1","status":"ok","result":[[1,2],[3,4]]})", aOut, sErr));
-    cpo::uno::Sequence<cpo::uno::Sequence<double>> aGrid;
+    cpo::uno::Sequence<cpo::uno::Sequence<cpo::uno::Any>> aGrid;
     CPPUNIT_ASSERT(aOut >>= aGrid);
     CPPUNIT_ASSERT_EQUAL(sal_Int32(2), aGrid.getLength());
     CPPUNIT_ASSERT_EQUAL(sal_Int32(2), aGrid[0].getLength());
     CPPUNIT_ASSERT_EQUAL(sal_Int32(2), aGrid[1].getLength());
-    CPPUNIT_ASSERT_DOUBLES_EQUAL(1.0, aGrid[0][0], 1e-12);
-    CPPUNIT_ASSERT_DOUBLES_EQUAL(2.0, aGrid[0][1], 1e-12);
-    CPPUNIT_ASSERT_DOUBLES_EQUAL(3.0, aGrid[1][0], 1e-12);
-    CPPUNIT_ASSERT_DOUBLES_EQUAL(4.0, aGrid[1][1], 1e-12);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(1.0, gridNumber(aGrid, 0, 0), 1e-12);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(2.0, gridNumber(aGrid, 0, 1), 1e-12);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(3.0, gridNumber(aGrid, 1, 0), 1e-12);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(4.0, gridNumber(aGrid, 1, 1), 1e-12);
 
     // Mixed grid keeps strings.
     CPPUNIT_ASSERT_EQUAL(ResultKind::Ok, jsonResultToAny(R"({"id":"1","status":"ok","result":[[1,"a"],[2,"b"]]})", aOut, sErr));
@@ -1070,23 +1137,23 @@ CPPUNIT_TEST_FIXTURE(Test, test_jsonResultToAny)
 
     // Column vector: [[1],[2],[3]] → 3×1 (not a collapsed 1×3 row).
     CPPUNIT_ASSERT_EQUAL(ResultKind::Ok, jsonResultToAny(R"({"id":"1","status":"ok","result":[[1],[2],[3]]})", aOut, sErr));
-    cpo::uno::Sequence<cpo::uno::Sequence<double>> aCol;
+    cpo::uno::Sequence<cpo::uno::Sequence<cpo::uno::Any>> aCol;
     CPPUNIT_ASSERT(aOut >>= aCol);
     CPPUNIT_ASSERT_EQUAL(sal_Int32(3), aCol.getLength());
     CPPUNIT_ASSERT_EQUAL(sal_Int32(1), aCol[0].getLength());
     CPPUNIT_ASSERT_EQUAL(sal_Int32(1), aCol[1].getLength());
     CPPUNIT_ASSERT_EQUAL(sal_Int32(1), aCol[2].getLength());
-    CPPUNIT_ASSERT_DOUBLES_EQUAL(1.0, aCol[0][0], 1e-12);
-    CPPUNIT_ASSERT_DOUBLES_EQUAL(2.0, aCol[1][0], 1e-12);
-    CPPUNIT_ASSERT_DOUBLES_EQUAL(3.0, aCol[2][0], 1e-12);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(1.0, gridNumber(aCol, 0, 0), 1e-12);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(2.0, gridNumber(aCol, 1, 0), 1e-12);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(3.0, gridNumber(aCol, 2, 0), 1e-12);
 
     // Single-element list stays 1×1 matrix (not bare scalar) for stack consistency.
     CPPUNIT_ASSERT_EQUAL(ResultKind::Ok, jsonResultToAny(R"({"id":"1","status":"ok","result":[5]})", aOut, sErr));
-    cpo::uno::Sequence<cpo::uno::Sequence<double>> aOne;
+    cpo::uno::Sequence<cpo::uno::Sequence<cpo::uno::Any>> aOne;
     CPPUNIT_ASSERT(aOut >>= aOne);
     CPPUNIT_ASSERT_EQUAL(sal_Int32(1), aOne.getLength());
     CPPUNIT_ASSERT_EQUAL(sal_Int32(1), aOne[0].getLength());
-    CPPUNIT_ASSERT_DOUBLES_EQUAL(5.0, aOne[0][0], 1e-12);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(5.0, gridNumber(aOne, 0, 0), 1e-12);
 
     CPPUNIT_ASSERT_EQUAL(ResultKind::Ok, jsonResultToAny(R"({"id":"1","status":"ok","result":["one"]})", aOut, sErr));
     cpo::uno::Sequence<cpo::uno::Sequence<cpo::uno::Any>> aOneString;
@@ -1119,15 +1186,12 @@ CPPUNIT_TEST_FIXTURE(Test, test_jsonResultToAny)
     CPPUNIT_ASSERT_EQUAL(sal_Int32(2), aMixedRows[1].getLength());
 
     CPPUNIT_ASSERT_EQUAL(ResultKind::ServiceError, jsonResultToAny(R"({"id":"1","status":"ok","result":[[1,2],[3]]})", aOut, sErr));
-    CPPUNIT_ASSERT_EQUAL(u"Python compute result JSON parse failed"_ustr, sErr);
     CPPUNIT_ASSERT(aOut >>= fErr);
     CPPUNIT_ASSERT_EQUAL(FormulaError::NoValue, GetDoubleErrorValue(fErr));
 
     CPPUNIT_ASSERT_EQUAL(ResultKind::ServiceError, jsonResultToAny(R"({"id":"1","status":"ok","result":"\uD83D"})", aOut, sErr));
-    CPPUNIT_ASSERT_EQUAL(u"Python compute result JSON parse failed"_ustr, sErr);
     CPPUNIT_ASSERT_EQUAL(ResultKind::ServiceError, jsonResultToAny(
         R"({"id":"1","status":"ok","result":1} trailing)", aOut, sErr));
-    CPPUNIT_ASSERT_EQUAL(u"Python compute result JSON parse failed"_ustr, sErr);
 
     CPPUNIT_ASSERT_EQUAL(ResultKind::Ok, jsonResultToAny(
         R"({"id":"1","status":"ok","result":null,"images":["a"]})", aOut, sErr));
@@ -1139,7 +1203,6 @@ CPPUNIT_TEST_FIXTURE(Test, test_jsonResultToAny)
     CPPUNIT_ASSERT_EQUAL(u"Image generated (plot insert not supported yet)"_ustr, s);
 
     CPPUNIT_ASSERT_EQUAL(ResultKind::ServiceError, jsonResultToAny(R"({"id":"1","status":"ok"})", aOut, sErr));
-    CPPUNIT_ASSERT_EQUAL(u"Python compute response missing result"_ustr, sErr);
     CPPUNIT_ASSERT(aOut >>= fErr);
     CPPUNIT_ASSERT_EQUAL(FormulaError::NoValue, GetDoubleErrorValue(fErr));
 }
@@ -1158,7 +1221,7 @@ CPPUNIT_TEST_FIXTURE(Test, test_anyJsonFragment_roundTrip)
     cpo::uno::Any aOut;
     OUString sErr;
 
-    // Row vector Any grid → flat JSON → 1×N double matrix.
+    // A row vector should serialize as a flat JSON array and parse back as a 1×N grid.
     cpo::uno::Sequence<cpo::uno::Sequence<cpo::uno::Any>> aRow{
         cpo::uno::Sequence<cpo::uno::Any>{ cpo::uno::Any(1.0), cpo::uno::Any(2.0),
                                            cpo::uno::Any(3.0) },
@@ -1166,11 +1229,11 @@ CPPUNIT_TEST_FIXTURE(Test, test_anyJsonFragment_roundTrip)
     const OUString sRow = anyToJsonFragment(cpo::uno::Any(aRow));
     CPPUNIT_ASSERT_EQUAL(u"[ 1, 2, 3]"_ustr, sRow);
     CPPUNIT_ASSERT_EQUAL(ResultKind::Ok, jsonResultToAny(wrapOk(sRow), aOut, sErr));
-    cpo::uno::Sequence<cpo::uno::Sequence<double>> aRowMat;
+    cpo::uno::Sequence<cpo::uno::Sequence<cpo::uno::Any>> aRowMat;
     CPPUNIT_ASSERT(aOut >>= aRowMat);
     CPPUNIT_ASSERT_EQUAL(sal_Int32(1), aRowMat.getLength());
     CPPUNIT_ASSERT_EQUAL(sal_Int32(3), aRowMat[0].getLength());
-    CPPUNIT_ASSERT_DOUBLES_EQUAL(2.0, aRowMat[0][1], 1e-12);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(2.0, gridNumber(aRowMat, 0, 1), 1e-12);
 
     // Typed double 2×2 stays nested through emit → parse.
     cpo::uno::Sequence<cpo::uno::Sequence<double>> aDGrid{
@@ -1180,10 +1243,10 @@ CPPUNIT_TEST_FIXTURE(Test, test_anyJsonFragment_roundTrip)
     const OUString sGrid = anyToJsonFragment(cpo::uno::Any(aDGrid));
     CPPUNIT_ASSERT_EQUAL(u"[ [ 1, 2], [ 3, 4]]"_ustr, sGrid);
     CPPUNIT_ASSERT_EQUAL(ResultKind::Ok, jsonResultToAny(wrapOk(sGrid), aOut, sErr));
-    cpo::uno::Sequence<cpo::uno::Sequence<double>> aParsedGrid;
+    cpo::uno::Sequence<cpo::uno::Sequence<cpo::uno::Any>> aParsedGrid;
     CPPUNIT_ASSERT(aOut >>= aParsedGrid);
     CPPUNIT_ASSERT_EQUAL(sal_Int32(2), aParsedGrid.getLength());
-    CPPUNIT_ASSERT_DOUBLES_EQUAL(4.0, aParsedGrid[1][1], 1e-12);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(4.0, gridNumber(aParsedGrid, 1, 1), 1e-12);
 
     // Mixed grid keeps string cells.
     cpo::uno::Sequence<cpo::uno::Sequence<cpo::uno::Any>> aMixed{
@@ -1203,6 +1266,347 @@ CPPUNIT_TEST_FIXTURE(Test, test_anyJsonFragment_roundTrip)
     OUString sQuoted;
     CPPUNIT_ASSERT(aOut >>= sQuoted);
     CPPUNIT_ASSERT_EQUAL(u"42"_ustr, sQuoted);
+}
+
+// Reply values, id, and error classification
+
+// Parsing a reply should extract both the request id and a mixed row of values in one pass.
+CPPUNIT_TEST_FIXTURE(Test, test_replyResultValuesInOnePass)
+{
+    using co::pythoncompute::jsonResultToAny;
+    cpo::uno::Any aOut;
+    OUString sErr;
+    OUString sId;
+
+    CPPUNIT_ASSERT_EQUAL(
+        ResultKind::Ok,
+        jsonResultToAny(R"({"id":"py-1","images":[],"result":[[1.5,"a\u00e9",true,null]],)"
+                        R"("status":"ok","stdout":""})",
+                        aOut, sErr, &sId));
+    CPPUNIT_ASSERT_EQUAL(u"py-1"_ustr, sId);
+
+    // Null in the mixed row should map to an empty string alongside the scalar values.
+    cpo::uno::Sequence<cpo::uno::Sequence<cpo::uno::Any>> aGrid;
+    CPPUNIT_ASSERT(aOut >>= aGrid);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), aGrid.getLength());
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(4), aGrid[0].getLength());
+    CPPUNIT_ASSERT_EQUAL(1.5, aGrid[0][0].get<double>());
+    CPPUNIT_ASSERT_EQUAL(u"a\u00e9"_ustr, aGrid[0][1].get<OUString>());
+    CPPUNIT_ASSERT(aGrid[0][2].get<bool>());
+    CPPUNIT_ASSERT_EQUAL(OUString(), aGrid[0][3].get<OUString>());
+}
+
+// Only a non-empty, valid UTF-8 string "id" on the top-level reply object should be accepted.
+CPPUNIT_TEST_FIXTURE(Test, test_replyIdIsTopLevelString)
+{
+    using co::pythoncompute::jsonResultToAny;
+    cpo::uno::Any aOut;
+    OUString sErr;
+    OUString sId;
+
+    jsonResultToAny(R"({"id":"py-1","status":"ok","result":1})", aOut, sErr, &sId);
+    CPPUNIT_ASSERT_EQUAL(u"py-1"_ustr, sId);
+
+    // Whitespace around keys should be ignored and string escapes decoded.
+    jsonResultToAny(R"({ "id" : "a\"b\u00e9" })", aOut, sErr, &sId);
+    CPPUNIT_ASSERT_EQUAL(u"a\"b\u00e9"_ustr, sId);
+
+    // A pretty-printed reply should parse like a compact one.
+    CPPUNIT_ASSERT_EQUAL(ResultKind::Ok,
+                         jsonResultToAny("{\n\t\"id\" : \"py-2\" ,\r\n \"result\" : 2\n}\n", aOut,
+                                         sErr, &sId));
+    CPPUNIT_ASSERT_EQUAL(u"py-2"_ustr, sId);
+
+    // A nested "id" should be ignored in favor of the top-level one.
+    jsonResultToAny(R"({"x":{"id":"inner"},"id":"outer"})", aOut, sErr, &sId);
+    CPPUNIT_ASSERT_EQUAL(u"outer"_ustr, sId);
+
+    // Non-object bodies and missing, empty, non-string, or invalid UTF-8 ids should yield empty.
+    for (const char* pJson : { R"({"x":{"id":"inner"}})", R"({"id":5})", R"({"id":""})",
+                               R"({"id":null})", R"({"id":["py-1"]})", R"([{"id":"py-1"}])",
+                               "[1,2]", "not json", "{\"id\":\"\xC0\x80\"}" })
+    {
+        sId = u"stale"_ustr;
+        jsonResultToAny(pJson, aOut, sErr, &sId);
+        CPPUNIT_ASSERT_MESSAGE(pJson, sId.isEmpty());
+    }
+}
+
+// Error replies should be classified by their error text and transient flag.
+CPPUNIT_TEST_FIXTURE(Test, test_jsonErrorReplyKind)
+{
+    using co::pythoncompute::jsonResultToAny;
+
+    cpo::uno::Any aOut;
+    OUString sErr;
+
+    // A user-code error should be deterministic and show #VALUE!.
+    CPPUNIT_ASSERT_EQUAL(ResultKind::ServiceError,
+                         jsonResultToAny(errorReply("1", "boom"), aOut, sErr));
+    CPPUNIT_ASSERT_EQUAL(u"boom"_ustr, sErr);
+    double fErr = 0.0;
+    CPPUNIT_ASSERT(aOut >>= fErr);
+    CPPUNIT_ASSERT_EQUAL(FormulaError::NoValue, GetDoubleErrorValue(fErr));
+
+    // A disabled reply should be deterministic and show the literal text #DISABLED.
+    CPPUNIT_ASSERT_EQUAL(
+        ResultKind::ServiceError,
+        jsonResultToAny(errorReply("1", "Python compute is disabled"), aOut, sErr));
+    CPPUNIT_ASSERT_EQUAL(u"Python compute is disabled"_ustr, sErr);
+    OUString sDisabled;
+    CPPUNIT_ASSERT(aOut >>= sDisabled);
+    CPPUNIT_ASSERT_EQUAL(u"#DISABLED"_ustr, sDisabled);
+
+    // A disabled reply marked transient should still be deterministic and show #DISABLED.
+    aOut.clear();
+    sDisabled.clear();
+    CPPUNIT_ASSERT_EQUAL(
+        ResultKind::ServiceError,
+        jsonResultToAny(errorReply("1", "Python compute is disabled", true), aOut, sErr));
+    CPPUNIT_ASSERT_EQUAL(u"Python compute is disabled"_ustr, sErr);
+    CPPUNIT_ASSERT(aOut >>= sDisabled);
+    CPPUNIT_ASSERT_EQUAL(u"#DISABLED"_ustr, sDisabled);
+
+    // Any other error marked transient should be retried and show #VALUE!.
+    fErr = 0.0;
+    aOut.clear();
+    CPPUNIT_ASSERT_EQUAL(ResultKind::TransientError,
+                         jsonResultToAny(errorReply("1", "Request timeout", true), aOut, sErr));
+    CPPUNIT_ASSERT_EQUAL(u"Request timeout"_ustr, sErr);
+    CPPUNIT_ASSERT(aOut >>= fErr);
+    CPPUNIT_ASSERT_EQUAL(FormulaError::NoValue, GetDoubleErrorValue(fErr));
+}
+
+// Error cases: reply id recovery
+
+// A reply that fails mid-parse should still return any id read before the error.
+CPPUNIT_TEST_FIXTURE(Test, test_replyIdKeptWhenParseStops)
+{
+    using co::pythoncompute::jsonResultToAny;
+    cpo::uno::Any aOut;
+    OUString sErr;
+    OUString sId;
+
+    // Truncated body.
+    CPPUNIT_ASSERT_EQUAL(ResultKind::ServiceError,
+                         jsonResultToAny("{\"id\":\"py-1\"", aOut, sErr, &sId));
+    CPPUNIT_ASSERT_EQUAL(u"py-1"_ustr, sId);
+
+    // Nest the result past the parser's own depth limit, stopping the parse after an escaped id.
+    std::string sDeep = R"({"id":"a\"b","result":)" + std::string(100000, '[');
+    sDeep += std::string(100000, ']') + "}";
+    CPPUNIT_ASSERT_EQUAL(ResultKind::ServiceError, jsonResultToAny(sDeep, aOut, sErr, &sId));
+    CPPUNIT_ASSERT_EQUAL(u"a\"b"_ustr, sId);
+}
+
+// An over-nested member before "id" should reject the reply while still extracting the id.
+CPPUNIT_TEST_FIXTURE(Test, test_replyIdKeptAfterDeepMemberBeforeIt)
+{
+    using co::pythoncompute::jsonResultToAny;
+    cpo::uno::Any aOut;
+    OUString sErr;
+    OUString sId;
+
+    // Nest past our depth limit but within the parser's, which keeps reading up to "id".
+    const std::string sJson = R"({"data":)" + std::string(100, '[') + std::string(100, ']')
+                              + R"(,"id":"py-1","result":1})";
+    CPPUNIT_ASSERT_EQUAL(ResultKind::ServiceError, jsonResultToAny(sJson, aOut, sErr, &sId));
+    CPPUNIT_ASSERT_EQUAL(u"py-1"_ustr, sId);
+}
+
+// A reply with a wrong-typed member before "id" should still finish its pending cell as #VALUE!
+// rather than leaving it #BUSY!.
+CPPUNIT_TEST_FIXTURE(Test, test_completeFinishesWhenIdFollowsBadMember)
+{
+    uno::Reference<sheet::XVolatileResult> xVol;
+    CPPUNIT_ASSERT(mxPy->getPy(u"result=sorted"_ustr, {}) >>= xVol);
+    rtl::Reference<CapturingResultListener> xLis(new CapturingResultListener);
+    xVol->addResultListener(xLis);
+    const OUString sId = takeEmittedId();
+
+    // Send a reply whose wrong-typed "error" appears before "id".
+    tools::JsonWriter aWriter;
+    aWriter.put("error", 5);
+    aWriter.put("id", sId);
+    aWriter.put("result", 1);
+    aWriter.put("status", "ok");
+    const std::string sReply = aWriter.finishAndGetAsStdString();
+    CPPUNIT_ASSERT_EQUAL(1, completeStr(sReply));
+    double f = 0;
+    CPPUNIT_ASSERT(xLis->last() >>= f);
+    CPPUNIT_ASSERT_EQUAL(FormulaError::NoValue, GetDoubleErrorValue(f));
+}
+
+// Error cases: malformed reply members
+
+// A known reply member with the wrong type or null should reject the reply as #VALUE! even
+// alongside a valid result.
+CPPUNIT_TEST_FIXTURE(Test, test_replyMemberWrongType)
+{
+    using co::pythoncompute::jsonResultToAny;
+    cpo::uno::Any aOut;
+    OUString sErr;
+
+    for (const char* pMember :
+         { R"("status":1)", R"("status":null)", R"("error":5)", R"("error":null)",
+           R"("transient":"yes")", R"("transient":null)", R"("images":"a")", R"("images":{})",
+           R"("images":null)" })
+    {
+        const std::string sJson = std::string(R"({"id":"1","result":1,)") + pMember + "}";
+        CPPUNIT_ASSERT_EQUAL_MESSAGE(pMember, ResultKind::ServiceError,
+                                     jsonResultToAny(sJson, aOut, sErr));
+        double fErr = 0;
+        CPPUNIT_ASSERT(aOut >>= fErr);
+        CPPUNIT_ASSERT_EQUAL(FormulaError::NoValue, GetDoubleErrorValue(fErr));
+    }
+
+    // The same members with their expected types should keep the result.
+    CPPUNIT_ASSERT_EQUAL(
+        ResultKind::Ok,
+        jsonResultToAny(
+            R"({"id":"1","result":1,"status":"ok","error":"","transient":false,"images":[]})",
+            aOut, sErr));
+    double f = 0;
+    CPPUNIT_ASSERT(aOut >>= f);
+    CPPUNIT_ASSERT_EQUAL(1.0, f);
+}
+
+// An error reply with empty or missing error text should fill in a fallback message and show
+// #VALUE!.
+CPPUNIT_TEST_FIXTURE(Test, test_replyEmptyErrorText)
+{
+    using co::pythoncompute::jsonResultToAny;
+    cpo::uno::Any aOut;
+    OUString sErr;
+
+    for (const char* pJson :
+         { R"({"id":"1","status":"error","error":""})", R"({"id":"1","status":"error"})" })
+    {
+        CPPUNIT_ASSERT_EQUAL(ResultKind::ServiceError, jsonResultToAny(pJson, aOut, sErr));
+        CPPUNIT_ASSERT(!sErr.isEmpty());
+        double fErr = 0;
+        CPPUNIT_ASSERT(aOut >>= fErr);
+        CPPUNIT_ASSERT_EQUAL(FormulaError::NoValue, GetDoubleErrorValue(fErr));
+    }
+
+    // Empty error text should still honor the transient flag.
+    CPPUNIT_ASSERT_EQUAL(ResultKind::TransientError,
+                         jsonResultToAny(errorReply("1", "", true), aOut, sErr));
+    CPPUNIT_ASSERT(!sErr.isEmpty());
+    double fTransient = 0;
+    CPPUNIT_ASSERT(aOut >>= fTransient);
+    CPPUNIT_ASSERT_EQUAL(FormulaError::NoValue, GetDoubleErrorValue(fTransient));
+}
+
+// Error cases: invalid result shapes
+
+// A JSON object anywhere inside the result should be rejected.
+CPPUNIT_TEST_FIXTURE(Test, test_replyObjectInResult)
+{
+    using co::pythoncompute::jsonResultToAny;
+    cpo::uno::Any aOut;
+    OUString sErr;
+
+    for (const char* pResult : { R"({"a":1})", R"([1,{"a":1}])", R"([[{}]])" })
+    {
+        const std::string sJson = std::string(R"({"id":"1","result":)") + pResult + "}";
+        CPPUNIT_ASSERT_EQUAL_MESSAGE(pResult, ResultKind::ServiceError,
+                                     jsonResultToAny(sJson, aOut, sErr));
+    }
+
+    // Objects inside images and unknown members should still be allowed.
+    CPPUNIT_ASSERT_EQUAL(
+        ResultKind::Ok,
+        jsonResultToAny(
+            R"({"id":"1","result":1,"images":[{"format":"png"}],"meta":{"a":{"b":[{}]}}})",
+            aOut, sErr));
+    double f = 0;
+    CPPUNIT_ASSERT(aOut >>= f);
+    CPPUNIT_ASSERT_EQUAL(1.0, f);
+}
+
+// A mixed list like [1, [2]] with a scalar followed by a row should be rejected.
+CPPUNIT_TEST_FIXTURE(Test, test_jsonScalarThenListIsServiceError)
+{
+    using co::pythoncompute::jsonResultToAny;
+    cpo::uno::Any aOut;
+    OUString sErr;
+    const std::string aJson = okReplyWith([](tools::JsonWriter& rWriter) {
+        rWriter.putSimpleValue(1);
+        auto aRow = rWriter.startAnonArray();
+        rWriter.putSimpleValue(2);
+    });
+    // Confirm the input is valid JSON with two elements before testing shape rejection.
+    std::stringstream aStream{ aJson };
+    boost::property_tree::ptree aTree;
+    boost::property_tree::read_json(aStream, aTree);
+    CPPUNIT_ASSERT_EQUAL(size_t(2), aTree.get_child("result").size());
+    CPPUNIT_ASSERT_EQUAL(ResultKind::ServiceError, jsonResultToAny(aJson, aOut, sErr));
+}
+
+// A mixed list like [[1], 2] with a row followed by a scalar should be rejected.
+CPPUNIT_TEST_FIXTURE(Test, test_jsonListThenScalarIsServiceError)
+{
+    using co::pythoncompute::jsonResultToAny;
+    cpo::uno::Any aOut;
+    OUString sErr;
+    const std::string aJson = okReplyWith([](tools::JsonWriter& rWriter) {
+        {
+            auto aRow = rWriter.startAnonArray();
+            rWriter.putSimpleValue(1);
+        }
+        rWriter.putSimpleValue(2);
+    });
+    std::stringstream aStream{ aJson };
+    boost::property_tree::ptree aTree;
+    boost::property_tree::read_json(aStream, aTree);
+    CPPUNIT_ASSERT_EQUAL(size_t(2), aTree.get_child("result").size());
+    CPPUNIT_ASSERT_EQUAL(ResultKind::ServiceError, jsonResultToAny(aJson, aOut, sErr));
+}
+
+// A 3D list like [[[1], [2]]] cannot form a 2D grid and should be rejected.
+CPPUNIT_TEST_FIXTURE(Test, test_jsonThreeLevelColumnIsServiceError)
+{
+    using co::pythoncompute::jsonResultToAny;
+    cpo::uno::Any aOut;
+    OUString sErr;
+    const std::string aJson = okReplyWith([](tools::JsonWriter& rWriter) {
+        auto aOuter = rWriter.startAnonArray();
+        for (int n : { 1, 2 })
+        {
+            auto aRow = rWriter.startAnonArray();
+            rWriter.putSimpleValue(n);
+        }
+    });
+    CPPUNIT_ASSERT_EQUAL(ResultKind::ServiceError, jsonResultToAny(aJson, aOut, sErr));
+}
+
+// A ragged list mixing empty and non-empty rows should be rejected in either order.
+CPPUNIT_TEST_FIXTURE(Test, test_jsonEmptyRowBesideRowIsServiceError)
+{
+    using co::pythoncompute::jsonResultToAny;
+    cpo::uno::Any aOut;
+    OUString sErr;
+    // Non-empty row followed by an empty row: [[1, 2], []].
+    const std::string aRowThenEmpty = okReplyWith([](tools::JsonWriter& rWriter) {
+        {
+            auto aRow = rWriter.startAnonArray();
+            rWriter.putSimpleValue(1);
+            rWriter.putSimpleValue(2);
+        }
+        auto aEmpty = rWriter.startAnonArray();
+    });
+    CPPUNIT_ASSERT_EQUAL(ResultKind::ServiceError, jsonResultToAny(aRowThenEmpty, aOut, sErr));
+
+    // Empty row followed by a non-empty row: [[], [1]].
+    const std::string aEmptyThenRow = okReplyWith([](tools::JsonWriter& rWriter) {
+        {
+            auto aEmpty = rWriter.startAnonArray();
+        }
+        auto aRow = rWriter.startAnonArray();
+        rWriter.putSimpleValue(1);
+    });
+    CPPUNIT_ASSERT_EQUAL(ResultKind::ServiceError, jsonResultToAny(aEmptyThenRow, aOut, sErr));
 }
 }
 

@@ -12,7 +12,7 @@ desktop, mobile, or an Online built without `--enable-python-compute`) the cell 
 |------|------|
 | `addin.*` | `com.sun.star.sheet.AddIn` — `org.collaboraoffice.sheet.addin.PythonComputeFunctions` (`getPy` / `getPython`) |
 | `volatile.*` | `XVolatileResult` holder |
-| `anyjson.*` | Calc `Any` ↔ dumb JSON via `tools::JsonWriter` (emit) + a small typed hand parser; no NumPy |
+| `anyjson.*` | Calc `Any` ↔ dumb JSON via `tools::JsonWriter` (emit) and one `orcus::json_parser` pass for the reply; no NumPy |
 | `bridge.*` / `.h` | Pending map, param cache, outbox + C API (`pythoncompute_set_wakeup`, `pythoncompute_take_requests`, `pythoncompute_complete`) |
 
 ## Wire
@@ -46,14 +46,14 @@ wakeup, which just queues a poll callback. `take_requests` moves the outbox out 
 **Identity:** Same `(code, data)` returns the **same** `XVolatileResult` (AddIn.idl). A cache hit
 does not queue a new request. Cache keys are SHA-256 of the request JSON with a fixed id.
 
-**Cache entries** are `{weak volatile, Pending|Ok|Error, retryAfter}`. Results and errors raised
-by the user's code, and replies that cannot be parsed, are cached like `Ok` (change the args to
-retry). Transient errors (coolwsd marks them `"transient":true`: transport, timeout, too large,
-disabled) become
-`Error` with `retryAfter = now + 30 s`
-(`kRetryAfterMs`): the next recalc after that sends again, so there is no retry storm. Entries are
-never erased on error. A pending entry's key is never reused (its volatile is held and its state
-is not `Error`). Each time the cache has doubled, lapsed entries are pruned; live ones are never evicted. Calc's `ScAddInListener` keeps volatiles alive until the document closes.
+**Cache entries** are `{weak volatile, Pending|Ok|Error, retryAfter}`. Results and errors raised by
+the user's code, the `#DISABLED` reply, and replies that cannot be parsed, are cached like `Ok`
+(change the args to retry). Transient errors (coolwsd marks them `"transient":true`, such as
+transport, timeout or too large) become `Error` with `retryAfter = now + 30 s` (`kRetryAfterMs`):
+the next recalc after that sends again, so there is no retry storm. Entries are never erased on
+error. A pending entry's key is never reused (its volatile is
+held and its state is not `Error`). Each time the cache has doubled, lapsed entries are pruned; live
+ones are never evicted. Calc's `ScAddInListener` keeps volatiles alive until the document closes.
 
 **Limits:** one admin setting, `security.python_compute.max_payload_bytes` (default 16 MiB, also
 for 0 or less; passed in by the kit), scales them all. A request over it is `#VALUE!` at once
@@ -70,17 +70,22 @@ memory: past 64 × `max_payload_bytes`, at least 1 GiB, of pending request JSON 
 |---------|------|
 | Timeout / transient wsd error | `#VALUE!` (retried after 30 s) |
 | Service `status=error` / bad or missing JSON result | `#VALUE!` |
-| Disabled by coolwsd, or no Online kit (desktop) | `#DISABLED` string |
+| Disabled by coolwsd | `#DISABLED` string |
+| No Online kit (desktop) | `#DISABLED` string |
 | Over the held-bytes backstop | `#N/A` (retried after 30 s) |
 | Interim pending | `FormulaError::Busy`, shown as `#BUSY!` |
 | Plot-not-supported / ok `null` | informational / empty string |
 
-**JSON:** Dumb scalar/array `Any` ↔ JSON only (no full JSON object-as-cell model).
-Rectangular numeric 2D arrays (including N×1 columns) become `sequence<sequence<double>>`
-for Calc matrix formulas. Bare JSON numbers stay scalars; one-element lists are 1×1 matrices.
+**JSON:** Dumb scalar/array `Any` ↔ JSON only (no full JSON object-as-cell model); an object
+inside `result` is `#VALUE!`, and so is a reply whose `status` or `error` is not a string,
+`transient` not a boolean, `images` not an array, or any key or string not valid UTF-8.
+Non-empty lists and rectangular 2D arrays (including N×1 columns) become `sequence<sequence<any>>`
+for Calc matrix formulas; `[]`, `[[]]` and `[[],[]]` are an empty string (an empty cell, like
+`null`). A list that mixes scalars and rows, or whose rows differ in length, is `#VALUE!` and
+cached like a result. Bare JSON numbers stay scalars; one-element lists are 1×1 matrices.
 Single-cell formulas currently keep only the matrix's top-left value; automatic spill is deferred.
 
-**JSON depth:** service JSON nested deeper than `kMaxJsonDepth` (64) is rejected and cached as `#VALUE!`.
+**JSON depth:** service JSON nested deeper than `kMaxJsonDepth` (64, counting the reply object) is rejected and cached as `#VALUE!`.
 
 ## Build notes
 

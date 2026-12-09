@@ -42,15 +42,14 @@ enum class ResultKind
     Ok, ///< a result value
     ServiceError, ///< the user's code failed, or its reply cannot be parsed: deterministic,
                   ///< cached like Ok
-    TransientError, ///< coolwsd/transport error ("transient":true) or disabled: retried later
+    TransientError, ///< coolwsd/transport error ("transient":true): retried later
 };
 
-/** Parse service result JSON into an Any suitable for ScUnoAddInCall::SetResult. */
+/** Parse service result JSON into an Any for ScUnoAddInCall::SetResult.
+ *  When pId is non-null, store the top-level string "id" in *pId, or empty if absent or invalid.
+ *  An id read before a parse error or exception is preserved. */
 SAL_DLLPUBLIC_EXPORT ResultKind jsonResultToAny(std::string_view jsonUtf8, cpo::uno::Any& rOut,
-                                          OUString& rError);
-
-/** Extract the string "id" field from a JSON object body. */
-SAL_DLLPUBLIC_EXPORT bool extractRequestIdFromJson(std::string_view jsonUtf8, OUString& rId);
+                                          OUString& rError, OUString* pId = nullptr);
 } // namespace co::pythoncompute
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
