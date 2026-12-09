@@ -2886,6 +2886,18 @@ bool ChildSession::exportRaisesDialog(const std::string& format)
     return !var.isEmpty() && var.convert<bool>();
 }
 
+bool ChildSession::addPasswordArguments(Poco::JSON::Object::Ptr& arguments) const
+{
+    if (!_docManager->isDocPasswordProtected() || !_docManager->haveDocPassword())
+        return false;
+
+    const std::string argument =
+        _docManager->getDocPasswordType() == DocumentPasswordType::ToView ? "Password"
+                                                                         : "PasswordToModify";
+    arguments->set(argument, JsonUtil::makePropertyValue("string", _docManager->getDocPassword()));
+    return true;
+}
+
 bool ChildSession::exportCopy(const std::string& path, const std::string& format,
                               const std::string& filterOptions)
 {
@@ -2894,6 +2906,7 @@ bool ChildSession::exportCopy(const std::string& path, const std::string& format
     Poco::JSON::Object::Ptr arguments = new Poco::JSON::Object();
     if (!getWatermarkText().empty())
         arguments->set("Watermark", JsonUtil::makePropertyValue("string", getWatermarkText()));
+    addPasswordArguments(arguments);
 
     const bool success = getLOKitDocument()->saveAs(
         path.c_str(), format.empty() ? nullptr : format.c_str(),
@@ -6730,18 +6743,8 @@ bool ChildSession::saveAs(const StringVector& tokens)
             arguments->set("AddStream",
                            JsonUtil::makePropertyValue("boolean", std::string("true")));
 
-        if (_docManager->isDocPasswordProtected() && _docManager->haveDocPassword())
+        if (addPasswordArguments(arguments))
         {
-            if (_docManager->getDocPasswordType() == DocumentPasswordType::ToView)
-            {
-                arguments->set("Password", JsonUtil::makePropertyValue(
-                                               "string", _docManager->getDocPassword()));
-            }
-            else
-            {
-                arguments->set("PasswordToModify", JsonUtil::makePropertyValue(
-                                                       "string", _docManager->getDocPassword()));
-            }
             // Password might have changed since load
             setHaveDocPassword(true);
             setDocPassword(_docManager->getDocPassword());

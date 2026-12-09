@@ -301,6 +301,9 @@ private:
     /// Whether core will put a question to the person while writing the document out in
     /// this format.
     bool exportRaisesDialog(const std::string& format);
+    /// Add the password the document was opened with to the arguments of a save. False when the
+    /// document has no password.
+    bool addPasswordArguments(Poco::JSON::Object::Ptr& arguments) const;
     /// Write a copy of the document to a path in the jail, without adopting it.
     bool exportCopy(const std::string& path, const std::string& format,
                     const std::string& filterOptions);
