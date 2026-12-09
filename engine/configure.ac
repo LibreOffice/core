@@ -858,9 +858,34 @@ AC_ARG_WITH(android-api-level,
         [Specify the API level when building for Android. Defaults to 16 for ARM and x86 and to 21 for ARM64 and x86-64]),
 ,)
 
+dnl ===================================================================
+dnl --with-android-sdk
+dnl ===================================================================
+ANDROID_SDK_DIR=
+if test -z "$with_android_sdk" -a -e "$SRC_ROOT/external/android-sdk-linux" -a "$build" != "$host"; then
+    with_android_sdk="$SRC_ROOT/external/android-sdk-linux"
+fi
+if test -z "$with_android_sdk" -a -n "$ANDROID_HOME" -a -e "$ANDROID_HOME" -a "$build" != "$host"; then
+    with_android_sdk="$ANDROID_HOME"
+fi
+if test -n "$with_android_sdk"; then
+    eval ANDROID_SDK_DIR=$with_android_sdk
+    PATH="$ANDROID_SDK_DIR/platform-tools:$ANDROID_SDK_DIR/tools:$PATH"
+fi
+AC_SUBST(ANDROID_SDK_DIR)
+
 ANDROID_NDK_DIR=
 if test -z "$with_android_ndk" -a -e "$SRC_ROOT/external/android-ndk" -a "$build" != "$host"; then
     with_android_ndk="$SRC_ROOT/external/android-ndk"
+fi
+if test -z "$with_android_ndk" -a -n "$ANDROID_SDK_DIR" -a -e "$ANDROID_SDK_DIR/ndk-bundle" -a "$build" != "$host"; then
+    with_android_ndk="$ANDROID_SDK_DIR/ndk-bundle"
+fi
+if test -z "$with_android_ndk" -a -n "$ANDROID_SDK_DIR" -a "$build" != "$host"; then
+    ndk_in_sdk="$(ls -d "$ANDROID_SDK_DIR/ndk/"* 2>/dev/null)"
+    if test "$(echo "$ndk_in_sdk" | wc -l)" -eq 1 -a -e "$ndk_in_sdk"; then
+        with_android_ndk="$ndk_in_sdk"
+    fi
 fi
 if test -n "$with_android_ndk"; then
     eval ANDROID_NDK_DIR=$with_android_ndk
@@ -973,19 +998,6 @@ AC_SUBST(ANDROID_API_LEVEL)
 AC_SUBST(ANDROID_APP_ABI)
 AC_SUBST(ANDROID_SYSROOT_PLATFORM)
 AC_SUBST(ANDROID_TOOLCHAIN)
-
-dnl ===================================================================
-dnl --with-android-sdk
-dnl ===================================================================
-ANDROID_SDK_DIR=
-if test -z "$with_android_sdk" -a -e "$SRC_ROOT/external/android-sdk-linux" -a "$build" != "$host"; then
-    with_android_sdk="$SRC_ROOT/external/android-sdk-linux"
-fi
-if test -n "$with_android_sdk"; then
-    eval ANDROID_SDK_DIR=$with_android_sdk
-    PATH="$ANDROID_SDK_DIR/platform-tools:$ANDROID_SDK_DIR/tools:$PATH"
-fi
-AC_SUBST(ANDROID_SDK_DIR)
 
 AC_ARG_ENABLE([kit-always-active],
     AS_HELP_STRING([--enable-kit-always-active],
@@ -1342,16 +1354,16 @@ AC_MSG_NOTICE([VCL platform uses X11: $using_x11])
 
 if test "$_os" = "Android" ; then
     # Verify that the NDK and SDK options are proper
-    if test -z "$with_android_ndk"; then
-        AC_MSG_ERROR([the --with-android-ndk option is mandatory, unless it is available at external/android-ndk/.])
-    elif test ! -f "$ANDROID_NDK_DIR/meta/abis.json"; then
-        AC_MSG_ERROR([the --with-android-ndk option does not point to an Android NDK])
-    fi
-
     if test -z "$ANDROID_SDK_DIR"; then
-        AC_MSG_ERROR([the --with-android-sdk option is mandatory, unless it is available at external/android-sdk-linux/.])
+        AC_MSG_ERROR([the --with-android-sdk option is mandatory, unless it is available at external/android-sdk-linux/ or present in \$ANDROID_HOME.])
     elif test ! -d "$ANDROID_SDK_DIR/platforms"; then
         AC_MSG_ERROR([the --with-android-sdk option does not point to an Android SDK])
+    fi
+
+    if test -z "$with_android_ndk"; then
+        AC_MSG_ERROR([the --with-android-ndk option is mandatory, unless it is available at external/android-ndk/ or uniquely available inside your --with-android-sdk.])
+    elif test ! -f "$ANDROID_NDK_DIR/meta/abis.json"; then
+        AC_MSG_ERROR([the --with-android-ndk option does not point to an Android NDK])
     fi
 fi
 
