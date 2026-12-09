@@ -192,6 +192,8 @@ struct DocumentTab
     bool saveInFlight = false;
     // The user closed the document during that save, and the close goes once the save completes.
     bool closeWaitsForSave = false;
+    // The session ends, and the page was asked to save the document. Its answer has not come yet.
+    bool sessionEndWaitsForSave = false;
     // The user dismissed the notice that the file cannot be written, on a page of this tab.
     bool readOnlyNoticeDismissed = false;
     wil::com_ptr<ICoreWebView2Controller> webViewController;
@@ -636,6 +638,10 @@ static std::wstring fillPlaceholders(
 static void processMessage(DocumentTab& tab, wil::unique_cotaskmem_string& message);
 
 static void requestCloseTab(HWND hWnd, int tabId);
+
+static void saveAllForSessionEnd();
+
+static void sessionEndCancelled();
 
 static void closeSettingsWindow(const DocumentTab& account);
 
@@ -2482,6 +2488,17 @@ static LRESULT CALLBACK HiddenOwnerWndProc(HWND hWnd, UINT message, WPARAM wPara
             weOwnTheClipboard = false;
             return 0;
 
+        case WM_QUERYENDSESSION:
+            // Windows ends the process once the session ends, so the documents are saved first.
+            // The session ends even if a save fails, since the file keeps what the last save wrote.
+            saveAllForSessionEnd();
+            return TRUE;
+
+        case WM_ENDSESSION:
+            if (!wParam)
+                sessionEndCancelled();
+            return 0;
+
         case CODA_WM_SHOWFILEPICKER:
         {
             // The engine asked for a file (see filePickerProviderPick). Show the open
@@ -2883,6 +2900,17 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM l
             if (lParam && wcscmp((const wchar_t*)lParam, L"ImmersiveColorSet") == 0)
                 applyTitleBarTheme(hWnd);
         break;
+
+        case WM_QUERYENDSESSION:
+            // Each top-level window gets the message, and the first one to get it saves the
+            // documents.
+            saveAllForSessionEnd();
+            return TRUE;
+
+        case WM_ENDSESSION:
+            if (!wParam)
+                sessionEndCancelled();
+            return 0;
 
         case WM_CLOSE:
         {
@@ -4855,6 +4883,52 @@ static void restoreTabView(DocumentTab& tab)
 
 static void scheduleLiveViewLimit(WindowState& window, UINT delayMilliseconds);
 
+// Whether the page of the tab can hold changes of its own. The changes made in a secondary view
+// are the first view's.
+static bool pageMayHaveEdits(const DocumentTab& tab)
+{
+    return !tab.readyToClose && !tab.isConsole && !tab.firstViewTabId &&
+           tab.mode != DocumentMode::STARTER && tab.mode != DocumentMode::WELCOME;
+}
+
+// Whether the page of the tab can run a script and answer it. An account window answers only
+// once its editor frame shows a CODA page.
+static bool pageCanAnswer(const DocumentTab& tab)
+{
+    return tab.app2js.joinable() && tab.webView && tab.hasContent &&
+           (tab.mode != DocumentMode::CLOUD_ACCOUNT || tab.editorFrame);
+}
+
+// Ask the page of a tab to save its document quietly. The page answers with SAVECOMPLETED or
+// SAVEFAILED when the save finishes, or with SAVECOMPLETED at once when there is nothing to save.
+// The save is a quiet one, so the user stays on the tab they are on when it fails. A page that
+// cannot run the script answers nothing, and then scriptFailed gets the tab, if it still exists.
+static void requestQuietSave(DocumentTab& tab, void (*scriptFailed)(DocumentTab&))
+{
+    const wchar_t* script = L"if (window.app && window.app.map)"
+                            L"  window.app.map._saveQuietlyForNativeHost();"
+                            L"else window.postMobileMessage('SAVECOMPLETED');";
+    const int tabId = tab.tabId;
+    auto completed = Microsoft::WRL::Callback<ICoreWebView2ExecuteScriptCompletedHandler>(
+        [tabId, scriptFailed](HRESULT errorCode, LPCWSTR) -> HRESULT
+        {
+            if (FAILED(errorCode))
+            {
+                LOG_WRN("The page of tab " << tabId << " could not be asked to save: "
+                                           << Util::hresultName(errorCode));
+                if (DocumentTab* saving = findTab(tabId))
+                    scriptFailed(*saving);
+            }
+            return S_OK;
+        });
+
+    // The document of an account window is in its editor frame.
+    if (tab.editorFrame)
+        tab.editorFrame->ExecuteScript(script, completed.Get());
+    else
+        tab.webView->ExecuteScript(script, completed.Get());
+}
+
 // Ask the page of a tab beyond the live-view limit to save its document, so that the tab can lose
 // its WebView2 without losing a change. One drop asks for one save, so a document whose save fails
 // keeps its WebView2.
@@ -4867,26 +4941,7 @@ static void requestSaveThenDiscard(DocumentTab& tab)
     tab.dropWaitsForSave = true;
     tab.dropSaveAsked = true;
 
-    // The page answers with SAVECOMPLETED or SAVEFAILED when the save finishes, or with
-    // SAVECOMPLETED at once when there is nothing to save. The save is a quiet one, so the user
-    // stays on the tab they are on when it fails. A page that cannot run the script answers
-    // nothing.
-    const int tabId = tab.tabId;
-    tab.webView->ExecuteScript(
-        L"if (window.app && window.app.map)"
-        L"  window.app.map._saveQuietlyForNativeHost();"
-        L"else window.postMobileMessage('SAVECOMPLETED');",
-        Microsoft::WRL::Callback<ICoreWebView2ExecuteScriptCompletedHandler>(
-            [tabId](HRESULT errorCode, LPCWSTR) -> HRESULT
-            {
-                if (FAILED(errorCode))
-                {
-                    if (DocumentTab* saving = findTab(tabId))
-                        saving->dropWaitsForSave = false;
-                }
-                return S_OK;
-            })
-            .Get());
+    requestQuietSave(tab, [](DocumentTab& saving) { saving.dropWaitsForSave = false; });
 }
 
 // Run the live-view limit of a tabbed window after a delay, so that a run of tab switches settles
@@ -5131,13 +5186,7 @@ static void requestCloseTab(HWND hWnd, int tabId)
     if (!window || !tab)
         return;
 
-    // The changes made in a secondary view are the first view's to save.
-    const bool mayHaveEdits = !tab->readyToClose && !tab->isConsole && !tab->firstViewTabId &&
-                              tab->mode != DocumentMode::STARTER &&
-                              tab->mode != DocumentMode::WELCOME;
-    const bool pageCanAnswer = tab->app2js.joinable() && tab->webView && tab->hasContent &&
-                               (tab->mode != DocumentMode::CLOUD_ACCOUNT || tab->editorFrame);
-    if (mayHaveEdits && pageCanAnswer)
+    if (pageMayHaveEdits(*tab) && pageCanAnswer(*tab))
     {
         // While a save uploads, the page finds nothing left to save and would close at once.
         if (tab->saveInFlight)
@@ -5215,6 +5264,7 @@ static void requestCloseTab(HWND hWnd, int tabId)
 static void saveEnded(DocumentTab& tab, bool saved)
 {
     tab.saveInFlight = false;
+    tab.sessionEndWaitsForSave = false;
     if (!tab.closeWaitsForSave)
         return;
 
@@ -5242,6 +5292,86 @@ static void pageSaveEnded(DocumentTab& tab, bool saved)
     tab.dropWaitsForSave = false;
     if (WindowState* window = findWindow(tab.hWnd))
         scheduleLiveViewLimit(*window, LIVE_VIEW_LIMIT_DELAY);
+}
+
+// The longest time that the end of the session waits for the saves of the documents.
+static const ULONGLONG SESSION_END_SAVE_TIMEOUT = 30000;
+
+// The documents were saved for the end of the session that Windows announced last. Each top-level
+// window of the app gets the announcement, and the documents are saved once.
+static bool savedForSessionEnd = false;
+
+// The session ends, by a logout, a restart or a shutdown, and Windows ends the process without
+// closing its windows. Every page that can hold changes saves its document now, as the save timers
+// of wsd would do a little later, and this returns once each page has answered or the time is up.
+// The WebView2 processes still run until every app has answered WM_QUERYENDSESSION, so the pages
+// can save while it is being handled. Windows shows the reason given here when the saves take more
+// than a few seconds, and lets the user end the session without waiting.
+static void saveAllForSessionEnd()
+{
+    // The loop below can let the query to another window in.
+    static bool saving = false;
+    if (saving || savedForSessionEnd)
+        return;
+    saving = true;
+
+    std::set<HWND> blockingWindows;
+    const std::wstring reason = translate("QObject", "Saving documents");
+    for (auto& [tabId, tab] : documentTabs)
+    {
+        if (!pageMayHaveEdits(tab) || !pageCanAnswer(tab))
+            continue;
+        tab.sessionEndWaitsForSave = true;
+        requestQuietSave(tab, [](DocumentTab& asked) { asked.sessionEndWaitsForSave = false; });
+        if (blockingWindows.insert(tab.hWnd.load()).second)
+            ShutdownBlockReasonCreate(tab.hWnd, reason.c_str());
+    }
+    LOG_INF("The session ends, and " << blockingWindows.size() << " windows save their documents");
+
+    const auto waiting = []()
+    {
+        return std::any_of(documentTabs.begin(), documentTabs.end(),
+                           [](const auto& entry) { return entry.second.sessionEndWaitsForSave; });
+    };
+    const ULONGLONG deadline = GetTickCount64() + SESSION_END_SAVE_TIMEOUT;
+    bool quit = false;
+    MSG msg;
+    while (!quit && waiting())
+    {
+        const ULONGLONG now = GetTickCount64();
+        if (now >= deadline)
+        {
+            LOG_WRN("The session ends before every document is saved");
+            break;
+        }
+        MsgWaitForMultipleObjects(0, nullptr, FALSE, static_cast<DWORD>(deadline - now),
+                                  QS_ALLINPUT);
+        while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE))
+        {
+            // The main loop ends the app, so it gets the quit message again.
+            if (msg.message == WM_QUIT)
+            {
+                PostQuitMessage(static_cast<int>(msg.wParam));
+                quit = true;
+                break;
+            }
+            TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+        }
+    }
+
+    for (auto& [tabId, tab] : documentTabs)
+        tab.sessionEndWaitsForSave = false;
+    for (HWND hWnd : blockingWindows)
+        ShutdownBlockReasonDestroy(hWnd);
+    saving = false;
+    savedForSessionEnd = true;
+}
+
+// The session goes on after all, so the next end of the session saves the documents again.
+static void sessionEndCancelled()
+{
+    savedForSessionEnd = false;
 }
 
 // The page is about to prompt, and a hidden page shows no prompt, so its tab comes to the front.
