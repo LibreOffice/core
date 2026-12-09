@@ -508,18 +508,42 @@ var NotebookbarAccessibility = function() {
 		}
 	};
 
-	this.initTabListeners = function() {
-		Object.keys(this.tabInfoList).forEach(function(tabId) {
-			var element = this.findDefinitionElement(tabId, this.tabInfoList[tabId]);
-			if (element) {
-				element.addEventListener('keydown', function(event) {
-					if (event.key === 'Alt') {
-					  // focus back to document
-					  this.focusToMap();
-					}
-				  }.bind(this));
+	// The tab definitions, computed on first use. A failure leaves the list
+	// empty, so that the next use tries again.
+	this.ensureTabInfoList = function() {
+		if (!this.tabInfoList) {
+			try {
+				this.tabInfoList = this.definitions.getDefinitions();
+			} catch (e) {
+				console.warn('NotebookbarAccessibility: cannot get the definitions.', e);
+				this.tabInfoList = null;
 			}
-		}.bind(this));
+		}
+		return this.tabInfoList;
+	};
+
+	// Alt on a notebookbar tab returns focus to the document. Delegated (and in the
+	// capture phase) so that rebuilding the notebookbar does not drop it.
+	this.initTabListeners = function() {
+		if (this._tabListenerAttached)
+			return;
+		this._tabListenerAttached = true;
+
+		document.addEventListener('keydown', function(event) {
+			if (event.key !== 'Alt' || !this.ensureTabInfoList())
+				return;
+
+			for (var tabId in this.tabInfoList) {
+				if (!Object.prototype.hasOwnProperty.call(this.tabInfoList, tabId))
+					continue;
+				var element = this.findDefinitionElement(tabId, this.tabInfoList[tabId]);
+				if (element && element.contains(event.target)) {
+					// focus back to document
+					this.focusToMap();
+					return;
+				}
+			}
+		}.bind(this), true);
 	};
 
 	this.initAccessibilityInputElement = function() {
@@ -549,19 +573,19 @@ var NotebookbarAccessibility = function() {
 	};
 
 	this.initialize = function() {
-		setTimeout(function() {
-			if (window.mode.isDesktop() && !this.initialized) {
-				if (document.body.dataset.userinterfacemode === 'notebookbar') {
-					this.tabInfoList = this.definitions.getDefinitions();
+		if (!window.mode.isDesktop() || this.initialized)
+			return;
 
-					if (this.tabInfoList !== null) {
-						this.initTabListeners();
-						this.initAccessibilityInputElement();
-						this.initialized = true;
-					}
-				}
-			}
-		}.bind(this), 3000);
+		if (document.body.dataset.userinterfacemode !== 'notebookbar')
+			return;
+
+		// Every path that shows the notebookbar calls this once the mode is
+		// 'notebookbar'. Nothing below needs the notebookbar to be built yet.
+		this.initAccessibilityInputElement();
+		this.initTabListeners();
+		// Readers expect the definitions once initialized.
+		this.ensureTabInfoList();
+		this.initialized = true;
 	};
 };
 
