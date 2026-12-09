@@ -118,7 +118,7 @@ class ViewLayoutCompareChanges extends ViewLayoutBase {
 		}
 	}
 
-	protected override buildsViewedRectangleFromPages(): boolean {
+	public override buildsViewedRectangleFromPages(): boolean {
 		return true;
 	}
 

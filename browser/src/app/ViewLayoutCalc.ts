@@ -74,15 +74,25 @@ class ViewLayoutCalc extends ViewLayoutBase {
 	}
 
 	/// The view in core pixels of the document, and the panes of it that a split shows; the view
-	/// alone is the one pane without a split.
-	private viewAndPanes(): { view: cool.Bounds; panes: cool.Bounds[] } {
+	/// alone is the one pane without a split. The frozen panes end where the canvas shows them
+	/// end when shown is true, and where they end in the view otherwise.
+	private viewAndPanes(shown: boolean = false): {
+		view: cool.Bounds;
+		panes: cool.Bounds[];
+	} {
 		const r = this._viewedRectangle;
 		const view = new cool.Bounds(
 			new cool.Point(r.pX1, r.pY1),
 			new cool.Point(r.pX1 + r.pWidth, r.pY1 + r.pHeight),
 		);
 		const split = app.map._docLayer.getSplitPanesContext();
-		return { view: view, panes: split ? split.getPxBoundList(view) : [view] };
+		if (!split) return { view: view, panes: [view] };
+		// A zoom animation frame shows the frozen panes scaled by the scale of the frame.
+		let splitScale = 1;
+		const painter = app.map._docLayer._painter;
+		if (shown && painter && painter._inZoomAnim)
+			splitScale = painter.zoomFrameScale() ?? 1;
+		return { view: view, panes: split.getPxBoundList(view, splitScale) };
 	}
 
 	/*
@@ -97,7 +107,7 @@ class ViewLayoutCalc extends ViewLayoutBase {
 		context: CanvasRenderingContext2D,
 		draw: () => void,
 	): void {
-		const { view: viewBounds, panes: paneBoundsList } = this.viewAndPanes();
+		const { view: viewBounds, panes: paneBoundsList } = this.viewAndPanes(true);
 		viewBounds.round();
 		const anchor = this._documentAnchorPosition;
 		const width = this.getDocumentAnchorSection().size[0];

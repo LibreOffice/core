@@ -437,6 +437,34 @@ class CalcVectorManager extends VectorManagerBase {
 		return view ? view.placingOf(id) : undefined;
 	}
 
+	/// The placing of the content of the one selected object in the shown sheet, undefined when
+	/// no single object with a known placing is selected. With placeAgain false it is the placing
+	/// the objects were last placed with, undefined when they have changed since.
+	private _placingOfTheOnlySelected(
+		selection: SelectionSection,
+		placeAgain: boolean,
+	): cool.CalcObjectPlacing | undefined {
+		const selected = selection.selectedObjects();
+		if (selected.length !== 1) return undefined;
+		const docLayer = app.map && app.map._docLayer;
+		if (!docLayer) return undefined;
+		const part: number = docLayer._selectedPart;
+		let view: cool.CalcObjectView | undefined;
+		if (placeAgain) view = this._objectView(part);
+		else {
+			const sheet = this._sheetWithObjects(part);
+			const placedFor = sheet ? this._viewsPlacedFor.get(sheet.id) : undefined;
+			if (
+				sheet &&
+				placedFor &&
+				placedFor.count === this._changeCount &&
+				placedFor.rightToLeft === !!docLayer.isCalcRTL()
+			)
+				view = this._objectViews.get(sheet.id);
+		}
+		return view ? view.contentPlacingOf(selected[0]) : undefined;
+	}
+
 	private _objectView(part: number): cool.CalcObjectView | undefined {
 		const docLayer = app.map && app.map._docLayer;
 		const geometry: cool.SheetGeometry | undefined =
@@ -472,8 +500,32 @@ class CalcVectorManager extends VectorManagerBase {
 		if (this._listensToGeometry) return;
 		this._listensToGeometry = true;
 		app.map.on('sheetgeometrychanged', () => {
+			// The selection belongs to the manager of the sheet drawn now.
+			const selection =
+				RenderManager.calcVectorManager() === this ?
+					GraphicSelection.selectionSection
+				:	null;
+			const before =
+				selection ?
+					this._placingOfTheOnlySelected(selection, false)
+				:	undefined;
 			this._changeCount++;
 			this._geometryCount++;
+			if (!selection) return;
+
+			/*
+				The objects are placed again in the new geometry, and the handles of the selection
+				are worked out again from them. The frame of one object goes the way the object
+				went, so it stays turned over where it was. The frame of several objects is the
+				upright box round them, and each of them can move its own way, so the box is made
+				again.
+			*/
+			const after = this._placingOfTheOnlySelected(selection, true);
+			const change =
+				before && after ? cool.calcPlacingChange(before, after) : null;
+			if (change) selection.carryTheSquare(change);
+			else selection.forgetTheSquare();
+			GraphicSelection.refreshLocalHandles();
 		});
 	}
 

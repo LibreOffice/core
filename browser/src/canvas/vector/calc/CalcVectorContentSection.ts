@@ -242,6 +242,18 @@ namespace cool {
 			else RenderManager.update();
 		}
 
+		/// Draw the cells into the given context as a redraw draws them onto the canvas, with the
+		/// top left of the section at the origin of the context.
+		public drawInto(context: CanvasRenderingContext2D): void {
+			const canvasContext = this.context;
+			this.context = context;
+			try {
+				this.onDraw();
+			} finally {
+				this.context = canvasContext;
+			}
+		}
+
 		onDraw(): void {
 			if (this.containerObject.isInZoomAnimation()) return;
 			this._frameRasterTime = 0;

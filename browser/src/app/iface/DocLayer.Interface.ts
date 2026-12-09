@@ -25,6 +25,11 @@ interface PainterInterface {
 	_removeSplitsSection(): void;
 	_addDebugOverlaySection(): void;
 	_removeDebugOverlaySection(): void;
+	/// True while a zoom animation runs.
+	_inZoomAnim: boolean;
+	/// The scale of the current zoom animation frame against the zoom it started from, undefined
+	/// when no scale is known.
+	zoomFrameScale(): number | undefined;
 	_paintContext(): {
 		viewBounds: cool.Bounds;
 		paneBoundsList: cool.Bounds[];

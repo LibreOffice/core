@@ -174,6 +174,9 @@ export class Comment extends CanvasSectionObject {
 		this.sectionProperties.commentMarkerSubSection = null; // For Impress and Draw documents.
 		this.sectionProperties.commentAnchorAreaSubSection = null; // For comments with an explicit anchor area (PDF /Rect, drag-to-area).
 		this.sectionProperties.calcCommentAreaWidth = 40; // Calc comment area doesn't cover the whole cell, in order to allow multi-cell selections.
+		// The upper right corner of the commented cell in Calc, in twips. Null until the comment is
+		// placed.
+		this.sectionProperties.calcCellCorner = null;
 
 		app.map.on('sheetgeometrychanged', this.setPositionAndSize.bind(this));
 	}
@@ -899,6 +902,7 @@ export class Comment extends CanvasSectionObject {
 			// a comment on the selected sheet is shown, so it is the one that receives the mouse.
 			this.setShowSection(parseInt(this.sectionProperties.data.tab) === app.map._docLayer._selectedPart);
 			var position: Array<number> = [Math.round((cellPos[0] + cellPos[2]) * app.twipsToPixels - this.size[0]), Math.round(cellPos[1] * app.twipsToPixels)];
+			this.sectionProperties.calcCellCorner = new cool.SimplePoint(cellPos[0] + cellPos[2], cellPos[1]);
 
 			this.setPosition(position[0], position[1]);
 		}
@@ -2195,8 +2199,12 @@ export class Comment extends CanvasSectionObject {
 
 					// Anchor at the cell's outer-top corner and grow inward;
 					// in RTL the section is mirrored (see note above).
+					// The corner is the corner of the cell in the document, as the view shows it
+					// now, so it is scaled along with the cells in a zoom animation frame.
 					const sign = isRTL ? -1 : 1;
-					const ax = isRTL ? -cellSize[0] + margin : cellSize[0] - margin;
+					const corner = this.sectionProperties.calcCellCorner;
+					if (!corner) return;
+					const ax = corner.vX - this.myTopLeft[0] - sign * margin;
 					const px = (o: number): number => ax - sign * o;
 
 					this.context.fillStyle = getComputedStyle(document.body).getPropertyValue('--color-calc-comment');

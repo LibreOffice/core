@@ -911,24 +911,26 @@ export class TilesSection extends CanvasSectionObject {
 		}
 	}
 
-	// The last frame of a spreadsheet drawn from vector primitives, taken when a zoom starts.
-	// The zoom frames are drawn scaled from it: the tiles held are not drawn in vector mode and
-	// show the sheet as it was before the switch.
+	// The cells of a spreadsheet drawn from vector primitives, drawn when a zoom starts, without
+	// the grid, the cell cursor, the selections and the other sections drawn over them. The zoom
+	// frames are drawn scaled from it: the tiles held are not drawn in vector mode and show the
+	// sheet as it was before the switch.
 	private _vectorZoomSnapshot: HTMLCanvasElement | undefined = undefined;
 
-	/// Keep the frame the canvas shows for the zoom frames, when the sheet is drawn from vectors.
+	/// Keep the cells as the view shows them now for the zoom frames, when the sheet is drawn from
+	/// vectors.
 	public captureVectorZoomSnapshot(): void {
 		this._vectorZoomSnapshot = undefined;
 		if (!RenderManager.calcVectorManager()) return;
+		const content = this.containerObject.getSectionWithName(
+			app.CSections.CalcVectorContent.name) as cool.CalcVectorContentSection;
+		if (!content) return;
 		const snapshot = document.createElement('canvas');
 		snapshot.width = this.size[0];
 		snapshot.height = this.size[1];
 		const context = snapshot.getContext('2d');
 		if (!context) return;
-		context.drawImage(
-			this.context.canvas,
-			this.myTopLeft[0], this.myTopLeft[1], this.size[0], this.size[1],
-			0, 0, this.size[0], this.size[1]);
+		content.drawInto(context);
 		this._vectorZoomSnapshot = snapshot;
 	}
 
@@ -1126,11 +1128,9 @@ export class TilesSection extends CanvasSectionObject {
 
 		} // End of pane bounds list loop.
 
-		// Drive the global scale + viewedRectangle to this zoom frame so vector
+		// Drive the global scale + viewedRectangle to this zoom frame so the
 		// document sections (drawn after the tiles in this pass) scale and
-		// position in lockstep with the tiles. Skip for Calc: its sections are
-		// hidden during zoom, and mutating the globals there corrupts the
-		// pixel-cached Calc geometry (cell cursor, shape frame).
+		// position in lockstep with the tiles.
 		if (freeDocRange && tsManager._zoomBaseTwipsToPixels) {
 			const baseTwipsToPixels = tsManager._zoomBaseTwipsToPixels;
 			const basePixelsToTwips = 1 / baseTwipsToPixels;
@@ -1138,15 +1138,23 @@ export class TilesSection extends CanvasSectionObject {
 			app.twipsToPixels = baseTwipsToPixels * scale;
 			app.pixelsToTwips = 1 / app.twipsToPixels;
 
+			// The free pane starts at the split, and the viewed rectangle starts the split before
+			// it, as the tiles of the free pane are drawn the split after the start of the view.
+			const viewStart = freeDocRange.min.subtract(splitPos);
 			const size = freeDocRange.getSize();
 			app.activeDocument.activeLayout.setZoomFrameViewedRectangle(
 				new cool.SimpleRectangle(
-					Math.round(freeDocRange.min.x * basePixelsToTwips),
-					Math.round(freeDocRange.min.y * basePixelsToTwips),
+					Math.round(viewStart.x * basePixelsToTwips),
+					Math.round(viewStart.y * basePixelsToTwips),
 					Math.round(size.x * basePixelsToTwips),
 					Math.round(size.y * basePixelsToTwips),
 				),
 			);
+			// A layout that builds its viewed rectangle from its pages places the document from
+			// its scroll position, which a frame leaves as it was, so its document objects stay
+			// where they are.
+			if (!app.activeDocument.activeLayout.buildsViewedRectangleFromPages())
+				this.containerObject.placeDocumentObjectsForZoomFrame();
 		}
 	}
 

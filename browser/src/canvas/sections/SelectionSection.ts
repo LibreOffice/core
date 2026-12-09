@@ -3784,6 +3784,12 @@ abstract class SelectionSection extends CanvasSectionObject {
 		this.frameFollowsTheObjects = false;
 	}
 
+	/// Takes the square through a change of the place the objects are shown at, which the objects
+	/// went through as well.
+	public carryTheSquare(change: cool.Matrix2D): void {
+		if (this.square) this.square = this.square.then(change);
+	}
+
 	/*
 		Whether the frame of several objects or a group is the upright box round them, after a
 		change that turned or sheared them, until the engine has answered for it.

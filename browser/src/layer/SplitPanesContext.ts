@@ -239,8 +239,10 @@ export class SplitPanesContext {
 		return viewRectangles;
 	}
 
-	// returns all the pane rectangles for the provided full-map area (all in core pixels).
-	public getPxBoundList(pxBounds?: Bounds): Bounds[] {
+	// returns all the pane rectangles for the provided full-map area (all in core pixels). The
+	// frozen panes end at the split position times splitScale.
+	public getPxBoundList(pxBounds?: Bounds, splitScale: number = 1): Bounds[] {
+		const splitPos = this._splitPos.multiplyBy(splitScale);
 		if (!pxBounds) {
 			const vr = app.activeDocument.activeLayout.viewedRectangle;
 			pxBounds = new Bounds(new Point(vr.pX1, vr.pY1), new Point(vr.pX1 + vr.pWidth, vr.pY1 + vr.pHeight));
@@ -249,27 +251,27 @@ export class SplitPanesContext {
 		var bottomRight = pxBounds.getBottomRight();
 		var boundList: Bounds[] = [];
 
-		if (this._splitPos.x && this._splitPos.y) {
+		if (splitPos.x && splitPos.y) {
 			// top-left pane
 			boundList.push(new Bounds(
 				new Point(0, 0),
-				this._splitPos
+				splitPos
 			));
 		}
 
-		if (this._splitPos.y) {
+		if (splitPos.y) {
 			// top-right pane or top half pane
 			boundList.push(new Bounds(
-				new Point(topLeft.x + this._splitPos.x, 0),
-				new Point(bottomRight.x, this._splitPos.y)
+				new Point(topLeft.x + splitPos.x, 0),
+				new Point(bottomRight.x, splitPos.y)
 			));
 		}
 
-		if (this._splitPos.x) {
+		if (splitPos.x) {
 			// bottom-left pane or left half pane
 			boundList.push(new Bounds(
-				new Point(0, topLeft.y + this._splitPos.y),
-				new Point(this._splitPos.x, bottomRight.y)
+				new Point(0, topLeft.y + splitPos.y),
+				new Point(splitPos.x, bottomRight.y)
 			));
 		}
 
@@ -282,7 +284,7 @@ export class SplitPanesContext {
 		} else {
 			// bottom-right/bottom-half/right-half pane
 			boundList.push(new Bounds(
-				topLeft.add(this._splitPos),
+				topLeft.add(splitPos),
 				bottomRight
 			));
 		}

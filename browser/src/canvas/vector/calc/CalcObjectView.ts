@@ -42,6 +42,25 @@ namespace cool {
 		return placing.scaleY * y + placing.moveY;
 	}
 
+	/// The mapping from the tile twips one placing gives a point to the tile twips another placing
+	/// gives the same point. Null when the first placing flattens an axis to nothing.
+	export function calcPlacingChange(
+		from: CalcObjectPlacing,
+		to: CalcObjectPlacing,
+	): Matrix2D | null {
+		if (from.scaleX === 0 || from.scaleY === 0) return null;
+		const scaleX = to.scaleX / from.scaleX;
+		const scaleY = to.scaleY / from.scaleY;
+		return new Matrix2D(
+			scaleX,
+			0,
+			0,
+			scaleY,
+			to.moveX - scaleX * from.moveX,
+			to.moveY - scaleY * from.moveY,
+		);
+	}
+
 	/// A mapping of the unit square placed: each axis of the matrix is scaled and its origin moved.
 	export function calcPlacedMatrix(
 		placing: CalcObjectPlacing,
@@ -377,6 +396,12 @@ namespace cool {
 		/// The placing of the object in its sheet form, undefined for unknown objects.
 		placingOf(id: number): CalcObjectPlacing | undefined {
 			return this._placed.get(id)?.sheetPlacing;
+		}
+
+		/// The placing of the content of the object, which is laid out from its anchor cell,
+		/// undefined for unknown objects.
+		contentPlacingOf(id: number): CalcObjectPlacing | undefined {
+			return this._placed.get(id)?.placing;
 		}
 	}
 

@@ -1179,6 +1179,17 @@ class CanvasSectionContainer {
 		return [section.documentPosition.vX, section.documentPosition.vY];
 	}
 
+	/// Places the document objects on the canvas where the view and the scale of a zoom animation
+	/// frame show them. Their places in the document stay as they are.
+	public placeDocumentObjectsForZoomFrame(): void {
+		if (this.documentAnchor === null) return;
+
+		for (const section of this.sections) {
+			if (section.documentObject === true)
+				section.myTopLeft = this.getMyTopLeftForDocumentObject(section);
+		}
+	}
+
 	// Called when document position is changed.
 	public onNewDocumentTopLeft() {
 		// Refresh the layout's view-area geometry before any section reacts

@@ -297,7 +297,7 @@ class ViewLayoutMultiPage extends ViewLayoutBase {
 		return part;
 	}
 
-	protected override buildsViewedRectangleFromPages(): boolean {
+	public override buildsViewedRectangleFromPages(): boolean {
 		return true;
 	}
 

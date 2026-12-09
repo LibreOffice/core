@@ -395,7 +395,7 @@ class ViewLayoutBase {
 
 	// True when the viewed rectangle spans the pages on screen, built from the
 	// page geometry, instead of being the frame placed at the scroll position.
-	protected buildsViewedRectangleFromPages(): boolean {
+	public buildsViewedRectangleFromPages(): boolean {
 		return false;
 	}
 
@@ -530,7 +530,7 @@ class ViewLayoutBase {
 		// The base twips->px each zoom frame scales from (see
 		// TilesSection.drawZoomFrame) so vector sections scale with the tiles.
 		painter._zoomBaseTwipsToPixels = app.twipsToPixels;
-		// A spreadsheet drawn from vector primitives scales the frame the canvas shows now, which
+		// A spreadsheet drawn from vector primitives scales its cells as they are drawn now, which
 		// its tiles held do not show.
 		const tiles: any = app.sectionContainer.getSectionWithName(
 			app.CSections.Tiles.name,

@@ -155,6 +155,13 @@ class SplitterLinesSection extends CanvasSectionObject {
 
 		if (splitPanesContext) {
 			var splitPos = splitPanesContext.getSplitPos();
+			// A zoom animation frame shows the frozen panes scaled by the scale of the frame, so
+			// the lines lie where the panes end in that frame.
+			const painter = app.map._docLayer._painter;
+			if (painter && painter._inZoomAnim) {
+				const scale = painter.zoomFrameScale();
+				if (scale) splitPos = splitPos.multiplyBy(scale);
+			}
 
 			if (splitPos.x || splitPos.y) {
 				this.context.globalAlpha = this.sectionProperties.fillOpacity;
