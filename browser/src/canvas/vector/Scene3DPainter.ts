@@ -1039,8 +1039,9 @@ float hatchCovered(vec2 point) {
 		float value = dot(hatchRows[at], vec3(point, 1.0));
 		float perPixel = max(fwidth(value), 1e-6);
 		float line = clamp(1.0 - abs(value - round(value)) / perPixel, 0.0, 1.0);
-		// lines closer than two pixels go over into the share of the pixels they cover
-		line = mix(line, min(perPixel, 1.0), smoothstep(0.25, 0.5, perPixel));
+		// lines closer than two pixels go over into the share of the pixels they cover, the lines
+		// at least 3 pixels apart, as a 2D hatch keeps them (getMinimalDiscreteDistance)
+		line = mix(line, min(perPixel, 1.0 / 3.0), smoothstep(0.25, 0.5, perPixel));
 		uncovered *= 1.0 - line;
 	}
 	return 1.0 - uncovered;
