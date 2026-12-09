@@ -19,3 +19,6 @@ constructs that documents in the wild contain:
   the xml:space attribute.
 - bullet-size-percent-mille.patch: bullet sizes accept the
   percent-mille integers that the first edition of ECMA-376 defined.
+
+We also patch wml.rnc so that the w:hint definition matches the one in the officeotron schema,
+and the definition in the spec i.e. it also accepts "cs" as a valid hint.

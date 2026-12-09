@@ -1,0 +1,12 @@
+diff -ur ecma376_transitional.org/wml.rnc ecma376_transitional/wml.rnc
+--- ecma376_transitional.org/wml.rnc	2026-12-09 10:10:32.078969919 +0200
++++ ecma376_transitional/wml.rnc	2026-12-09 10:10:45.535476994 +0200
+@@ -1153,7 +1153,7 @@
+   attribute w:rsidR { w_ST_LongHexNumber }?,
+   w_EG_RPr?,
+   w_EG_RunInnerContent*
+-w_ST_Hint = string "default" | string "eastAsia"
++w_ST_Hint = string "default" | string "eastAsia" | string "cs"
+ w_ST_Theme =
+   string "majorEastAsia"
+   | string "majorBidi"
