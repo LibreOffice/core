@@ -527,6 +527,11 @@ static UIColor *mainBackgroundColor(BOOL dark)
 
             [self bye];
             return;
+        } else if ([message.body isEqualToString:@"SETTINGS"]) {
+            [[UIApplication sharedApplication] openURL:[NSURL URLWithString:UIApplicationOpenSettingsURLString]
+                                               options:@{}
+                                               completionHandler:nil];
+            return;
         } else if ([message.body isEqualToString:@"PRINT"]) {
 
             // Create the PDF to print. Leave form fields, comments and the

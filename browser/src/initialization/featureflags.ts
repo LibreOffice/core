@@ -216,13 +216,15 @@ const features = {
 	backstageOptions:
 		Platform.APP_ANDROID |
 		Platform.APP_CHROMEOS |
+		Platform.APP_IOS |
 		Platform.APP_LINUX |
 		Platform.APP_MAC |
 		Platform.APP_WINDOWS,
 	/**
 	 * Environments for which the options menu in the file backstage opens a native settings menu rather than the options dialog
 	 */
-	backstageOptionsNative: Platform.APP_ANDROID | Platform.APP_CHROMEOS,
+	backstageOptionsNative:
+		Platform.APP_ANDROID | Platform.APP_CHROMEOS | Platform.APP_IOS,
 
 	/**
 	 * Environments which support writing to the platform clipboard via the engine (as opposed to the browser APIs)
