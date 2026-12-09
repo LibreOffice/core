@@ -19,6 +19,7 @@
 
 #include <rtl/math.hxx>
 #include <rtl/character.hxx>
+#include <sal/log.hxx>
 
 #include <string.h>
 
@@ -371,8 +372,9 @@ void OP_Label123(LotusContext& rContext, SvStream& r, sal_uInt16 n)
     n -= std::min<sal_uInt16>(n, 4);
 
     std::unique_ptr<char[]> pText(new char[n + 1]);
-    r.ReadBytes(pText.get(), n);
-    pText[ n ] = 0;
+    const std::size_t nRead = r.ReadBytes(pText.get(), n);
+    SAL_WARN_IF(nRead != n, "sc.filter", "text cut short to " << nRead << " of " << n << " bytes");
+    pText[nRead] = 0;
 
     PutFormString(rContext, nCol, nRow, nTab, pText.get());
 }
@@ -459,8 +461,9 @@ void OP_Note123(LotusContext& rContext, SvStream& r, sal_uInt16 n)
     n -= std::min<sal_uInt16>(n, 4);
 
     std::unique_ptr<char[]> pText(new char[n + 1]);
-    r.ReadBytes(pText.get(), n);
-    pText[ n ] = 0;
+    const std::size_t nRead = r.ReadBytes(pText.get(), n);
+    SAL_WARN_IF(nRead != n, "sc.filter", "text cut short to " << nRead << " of " << n << " bytes");
+    pText[nRead] = 0;
 
     OUString aNoteText(pText.get(), strlen(pText.get()), rContext.eCharset);
     pText.reset();
