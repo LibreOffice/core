@@ -377,7 +377,9 @@ def main():
     pkgExt = 'msix' if os.path.exists(os.path.join(workdir, builtBaseName + 'msix')) else 'appx'
     appxName = os.path.join(workdir, fileBaseName + pkgExt)
     os.replace(os.path.join(workdir, builtBaseName + pkgExt), appxName)
-    appxsymName = os.path.join(workdir, fileBaseName + pkgExt + 'sym')
+    # Partner Center takes the symbols of an .msixupload as well as of an .appxupload only as
+    # .appxsym, and refuses a .msixsym.
+    appxsymName = os.path.join(workdir, fileBaseName + 'appxsym')
     appxuploadName = os.path.join(args.outdir, fileBaseName + pkgExt + 'upload')
 
     if args.pfx:
