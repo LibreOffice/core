@@ -12502,6 +12502,16 @@ static int lo_initialize(COKit* pThis, const char* pAppPath, const char* pUserPr
             }
             else
                 InitVCL();
+
+            // Without the pre-initialization the first SvtMiscOptions is constructed when the
+            // first view builds its notebookbar. It writes the icon theme into the application
+            // settings, and that settings change makes every document view repaint, which
+            // throws away the first tiles of the document. Construct one here, before there is
+            // any view, so that the later constructions find the settings unchanged.
+            {
+                SolarMutexGuard aGuard;
+                [[maybe_unused]] SvtMiscOptions aMiscOptions;
+            }
         }
 
         if (eStage != SECOND_INIT)
