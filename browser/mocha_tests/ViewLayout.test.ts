@@ -2261,10 +2261,10 @@ describe('ViewLayout', function () {
 				layout.scrollTo(0, 400);
 				const firstArea = (layout as any).clientVisibleAreaMessage();
 
-				areas.setTime(1050);
+				areas.setTime(1020);
 				layout.scrollTo(0, 800);
 
-				areas.setTime(1100);
+				areas.setTime(1040);
 				layout.scrollTo(0, 1200);
 				const settledArea = (layout as any).clientVisibleAreaMessage();
 
@@ -2274,7 +2274,7 @@ describe('ViewLayout', function () {
 					'the scrolls inside the interval send nothing at once',
 				);
 
-				areas.setTime(1300);
+				areas.setTime(1100);
 				runCapturedTimers(timers.pending);
 
 				nodeassert.deepStrictEqual(

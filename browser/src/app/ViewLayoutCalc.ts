@@ -13,7 +13,7 @@ class ViewLayoutCalc extends ViewLayoutBase {
 	public readonly type: string = 'ViewLayoutCalc';
 
 	// The shortest time between two visible area messages sent while the view scrolls.
-	private static readonly visibleAreaRequestIntervalMs: number = 200;
+	private static readonly visibleAreaRequestIntervalMs: number = 50;
 
 	// The time of the last visible area message, in performance.now() milliseconds.
 	private lastVisibleAreaRequestTime: number = -Infinity;
