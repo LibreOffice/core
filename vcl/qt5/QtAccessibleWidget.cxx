@@ -317,6 +317,9 @@ QRect QtAccessibleWidget::rect() const
         return QRect();
 
     Reference<XAccessibleComponent> xAccessibleComponent(xAc, UNO_QUERY);
+    if (!xAccessibleComponent.is())
+        return QRect();
+
     awt::Point aPoint = xAccessibleComponent->getLocationOnScreen();
     awt::Size aSize = xAccessibleComponent->getSize();
 
