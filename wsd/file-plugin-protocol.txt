@@ -13,6 +13,9 @@ Every command:
   The processes that the program starts in its process group are killed when the run ends.
 - Standard input is empty.
 - WOPI_ACCESS_TOKEN in the environment is the WOPI access token of the user, or empty.
+- FILE_PLUGIN_CREDENTIAL in the environment is the user's credential, or empty.
+- "in", "join" and "out" may print credential=CREDENTIAL, which replaces the user's credential
+  when the command exits with 0. With 77, the line signin=again makes the user sign in again.
 - Output is lines of "key=value". A line may end in "\r\n". Unknown keys are ignored. A key
   other than "protocol" that is printed more than once makes the run a failure.
 
@@ -74,3 +77,31 @@ label NAME OLD NEW
     COOL_SECURITY_LABEL_ACTION in the environment: "applied", "changed" or "removed".
     COOL_SECURITY_LABEL_OLD_MARKING and COOL_SECURITY_LABEL_MARKING in the environment: the
     marking of the label before and after the change.
+
+signin start REDIRECT
+
+    Optional, listed in "commands" as "signin". With it, a session that comes through a WebSocket
+    signs in before "in" or "join" runs for it, and other sessions, such as previews, run with an
+    empty FILE_PLUGIN_CREDENTIAL. Run when the user starts to sign in. 77 or a failure of
+    "signin start" or "signin finish" ends the sign-in, and the user may start again.
+    REDIRECT: where the identity provider sends the sign-in window back.
+    In the environment:
+        SIGNIN_STATE: the state parameter to give the identity provider.
+        WOPI_USER_ID: the UserId that CheckFileInfo gave for the user.
+    Prints:
+        url=URL
+        pending=PENDING
+    URL: the identity provider's sign-in address, which coolwsd opens in a separate window.
+    PENDING: data for "signin finish", such as the PKCE verifier.
+
+signin finish
+
+    Run when the sign-in window comes back to REDIRECT with SIGNIN_STATE.
+    In the environment:
+        SIGNIN_PENDING: PENDING from "signin start".
+        SIGNIN_CALLBACK: the query string that the window came back with, as received, without
+        the "?".
+        WOPI_USER_ID: the UserId that CheckFileInfo gave for the user.
+    Prints:
+        credential=CREDENTIAL
+    Exits with 77 when the user who signed in is not WOPI_USER_ID.
