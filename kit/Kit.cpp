@@ -1022,10 +1022,6 @@ bool Document::createSession(const std::string& sessionId)
         _sessions.emplace(sessionId, session);
         _deltaGen->setSessionCount(_sessions.size());
 
-        const int viewId = session->getViewId();
-        _lastUpdatedAt[viewId] = std::chrono::steady_clock::now();
-        _speedCount[viewId] = 0;
-
         LOG_INF("New session [" << sessionId << "] created. Have " << _sessions.size()
                                 << " sessions now");
 
@@ -1646,6 +1642,8 @@ void Document::onUnload(ChildSession& session)
 
     const int viewId = session.getViewId();
     cancelFilePicks(viewId);
+    _lastUpdatedAt.erase(viewId);
+    _speedCount.erase(viewId);
 
     // Unload the view.
     _loKitDocument->setView(viewId);
@@ -2579,6 +2577,8 @@ void Document::updateEditorSpeeds(int id, std::size_t speed)
     {
         const std::shared_ptr<ChildSession>& session = it.second;
         int sessionId = session->getViewId();
+        if (sessionId < 0)
+            continue; // A session whose view has not loaded has no speed.
 
         if (_speedCount[sessionId] != 0 &&
             now - _lastUpdatedAt[sessionId] > std::chrono::seconds(5))
