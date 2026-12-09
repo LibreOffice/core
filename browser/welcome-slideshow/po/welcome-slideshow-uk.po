@@ -20,107 +20,115 @@ msgstr ""
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "X-Generator: Weblate 5.16-dev\n"
 
-#. content.xml (slide 'page1')
-msgid "All New Collabora Office"
-msgstr "Цілковито новий Collabora Office"
+#. content.xml (slide 'Writer')
+msgid "Write"
+msgstr ""
 
-#. content.xml (slide 'page1')
-msgid "Same look, same code"
-msgstr "Той самий вигляд, той самий код"
-
-#. content.xml (slide 'page1')
-msgid "Your files, your device"
-msgstr "Ваші файли, ваш пристрій"
-
-#. content.xml (slide 'page1')
-msgid "Find out more!"
-msgstr "Дізнайтеся більше!"
-
-#. content.xml (slide 'page2')
-msgid "Open it and feel instantly at home:"
-msgstr "Відкрийте і почувайтеся як удома:"
-
-#. content.xml (slide 'page2')
-msgid "ODF or DOCX"
-msgstr "ODF чи DOCX"
-
-#. content.xml (slide 'page2')
-msgid "Quick edits or deep dives"
-msgstr "Швидкі чи поглиблені редагування"
-
-#. content.xml (slide 'page2')
-msgid "A clean, beautiful interface"
-msgstr "Охайний, красивий інтерфейс"
-
-#. content.xml (slide 'page2'); content.xml (slide 'page3'); content.xml
-#. (slide 'page4'); content.xml (slide 'page5'); content.xml (slide 'page6');
-#. content.xml (slide 'page7'); content.xml (slide 'page8')
-msgid "Next"
-msgstr "Далі"
-
-#. content.xml (slide 'page3')
-msgid "The familiar, powerful Collabora Online experience"
-msgstr "Звичний та потужний досвід роботи з Collabora Online"
-
-#. content.xml (slide 'page3')
-msgid "Now locally on Windows, macOS, and Linux"
-msgstr "Відтепер локально на Windows, macOS та Linux"
-
-#. content.xml (slide 'page4'); content.xml (slide 'page5'); content.xml
-#. (slide 'page6'); content.xml (slide 'page7')
+#. content.xml (slide 'Writer')
 msgid ""
-"Enjoy editing your documents locally with an intuitive, intelligent interface"
+"Documents, letters and reports with styles, comments and tracked changes."
 msgstr ""
-"Насолоджуйтесь редагуванням документів локально за допомогою інтуїтивного, "
-"інтелектуального інтерфейсу"
 
-#. content.xml (slide 'page4')
-msgid "Navigator bar with document search"
-msgstr "Навігаційна панель з пошуком документів"
-
-#. content.xml (slide 'page5')
-msgid "Helpful quick access examples"
-msgstr "Корисні приклади швидкого доступу"
-
-#. content.xml (slide 'page6')
-msgid "Create and edit tables within documents"
-msgstr "Створюйте та редагуйте таблиці в документах"
-
-#. content.xml (slide 'page7')
-msgid "Powerful data and charting tools"
-msgstr "Потужні інструменти для роботи з даними та створення діаграм"
-
-#. content.xml (slide 'page8')
-msgid "Privacy by design"
-msgstr "Вбудована приватість"
-
-#. content.xml (slide 'page8')
-msgid "Fully open source – no hidden executables, no spyware"
+#. content.xml (slide 'Calc')
+msgid "Calculate"
 msgstr ""
-"Повністю відкритий – без прихованих виконуваних файлів, без шпигунського "
-"програмного забезпечення"
 
-#. content.xml (slide 'page8')
-msgid "Documents never leave your device – unless you say so"
-msgstr "Документи ніколи не залишають ваш пристрій, якщо ви цього не хочете"
-
-#. content.xml (slide 'page9')
-msgid "Take back control"
-msgstr "Поверніть собі контроль"
-
-#. content.xml (slide 'page9')
-msgid "We’re excited to share this release with the community"
-msgstr "Ми раді поділитися цією новиною зі спільнотою"
-
-#. content.xml (slide 'page9')
-msgid "Try it out. Break things. Let us know what works and what doesn’t."
+#. content.xml (slide 'Calc')
+msgid "Spreadsheets with formulas, charts and pivot tables."
 msgstr ""
-"Спробуйте. Випробовуйте різні варіанти. Повідомте нам, що працює, а що ні."
 
-#. content.xml (slide 'page9')
-msgid ""
-"Together, we're building a privacy-respecting, open, and elegant office "
-"suite for everyone."
+#. content.xml (slide 'Impress')
+msgid "Present"
 msgstr ""
-"Разом ми створюємо відкритий, вишуканий офісний пакет програм для всіх, що "
-"поважає приватність."
+
+#. content.xml (slide 'Impress')
+msgid "Slides with transitions, animations and a presenter console."
+msgstr ""
+
+#. content.xml (slide 'Draw')
+msgid "Draw"
+msgstr ""
+
+#. content.xml (slide 'Draw')
+msgid "Diagrams and sketches with shapes, lines and text."
+msgstr ""
+
+#~ msgid "All New Collabora Office"
+#~ msgstr "Цілковито новий Collabora Office"
+
+#~ msgid "Same look, same code"
+#~ msgstr "Той самий вигляд, той самий код"
+
+#~ msgid "Your files, your device"
+#~ msgstr "Ваші файли, ваш пристрій"
+
+#~ msgid "Find out more!"
+#~ msgstr "Дізнайтеся більше!"
+
+#~ msgid "Open it and feel instantly at home:"
+#~ msgstr "Відкрийте і почувайтеся як удома:"
+
+#~ msgid "ODF or DOCX"
+#~ msgstr "ODF чи DOCX"
+
+#~ msgid "Quick edits or deep dives"
+#~ msgstr "Швидкі чи поглиблені редагування"
+
+#~ msgid "A clean, beautiful interface"
+#~ msgstr "Охайний, красивий інтерфейс"
+
+#~ msgid "Next"
+#~ msgstr "Далі"
+
+#~ msgid "The familiar, powerful Collabora Online experience"
+#~ msgstr "Звичний та потужний досвід роботи з Collabora Online"
+
+#~ msgid "Now locally on Windows, macOS, and Linux"
+#~ msgstr "Відтепер локально на Windows, macOS та Linux"
+
+#~ msgid ""
+#~ "Enjoy editing your documents locally with an intuitive, intelligent "
+#~ "interface"
+#~ msgstr ""
+#~ "Насолоджуйтесь редагуванням документів локально за допомогою "
+#~ "інтуїтивного, інтелектуального інтерфейсу"
+
+#~ msgid "Navigator bar with document search"
+#~ msgstr "Навігаційна панель з пошуком документів"
+
+#~ msgid "Helpful quick access examples"
+#~ msgstr "Корисні приклади швидкого доступу"
+
+#~ msgid "Create and edit tables within documents"
+#~ msgstr "Створюйте та редагуйте таблиці в документах"
+
+#~ msgid "Powerful data and charting tools"
+#~ msgstr "Потужні інструменти для роботи з даними та створення діаграм"
+
+#~ msgid "Privacy by design"
+#~ msgstr "Вбудована приватість"
+
+#~ msgid "Fully open source – no hidden executables, no spyware"
+#~ msgstr ""
+#~ "Повністю відкритий – без прихованих виконуваних файлів, без шпигунського "
+#~ "програмного забезпечення"
+
+#~ msgid "Documents never leave your device – unless you say so"
+#~ msgstr "Документи ніколи не залишають ваш пристрій, якщо ви цього не хочете"
+
+#~ msgid "Take back control"
+#~ msgstr "Поверніть собі контроль"
+
+#~ msgid "We’re excited to share this release with the community"
+#~ msgstr "Ми раді поділитися цією новиною зі спільнотою"
+
+#~ msgid "Try it out. Break things. Let us know what works and what doesn’t."
+#~ msgstr ""
+#~ "Спробуйте. Випробовуйте різні варіанти. Повідомте нам, що працює, а що ні."
+
+#~ msgid ""
+#~ "Together, we're building a privacy-respecting, open, and elegant office "
+#~ "suite for everyone."
+#~ msgstr ""
+#~ "Разом ми створюємо відкритий, вишуканий офісний пакет програм для всіх, "
+#~ "що поважає приватність."

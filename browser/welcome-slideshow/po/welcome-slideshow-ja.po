@@ -19,100 +19,44 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: Weblate 5.15.1-dev\n"
 
-#. content.xml (slide 'page1')
-msgid "All New Collabora Office"
-msgstr "すべてが新しいCollabora Office"
-
-#. content.xml (slide 'page1')
-msgid "Same look, same code"
-msgstr "同じ見た目、 同じコード"
-
-#. content.xml (slide 'page1')
-msgid "Your files, your device"
+#. content.xml (slide 'Writer')
+msgid "Write"
 msgstr ""
 
-#. content.xml (slide 'page1')
-msgid "Find out more!"
-msgstr ""
-
-#. content.xml (slide 'page2')
-msgid "Open it and feel instantly at home:"
-msgstr ""
-
-#. content.xml (slide 'page2')
-msgid "ODF or DOCX"
-msgstr ""
-
-#. content.xml (slide 'page2')
-msgid "Quick edits or deep dives"
-msgstr ""
-
-#. content.xml (slide 'page2')
-msgid "A clean, beautiful interface"
-msgstr ""
-
-#. content.xml (slide 'page2'); content.xml (slide 'page3'); content.xml
-#. (slide 'page4'); content.xml (slide 'page5'); content.xml (slide 'page6');
-#. content.xml (slide 'page7'); content.xml (slide 'page8')
-msgid "Next"
-msgstr "次へ"
-
-#. content.xml (slide 'page3')
-msgid "The familiar, powerful Collabora Online experience"
-msgstr ""
-
-#. content.xml (slide 'page3')
-msgid "Now locally on Windows, macOS, and Linux"
-msgstr ""
-
-#. content.xml (slide 'page4'); content.xml (slide 'page5'); content.xml
-#. (slide 'page6'); content.xml (slide 'page7')
+#. content.xml (slide 'Writer')
 msgid ""
-"Enjoy editing your documents locally with an intuitive, intelligent interface"
+"Documents, letters and reports with styles, comments and tracked changes."
 msgstr ""
 
-#. content.xml (slide 'page4')
-msgid "Navigator bar with document search"
+#. content.xml (slide 'Calc')
+msgid "Calculate"
 msgstr ""
 
-#. content.xml (slide 'page5')
-msgid "Helpful quick access examples"
+#. content.xml (slide 'Calc')
+msgid "Spreadsheets with formulas, charts and pivot tables."
 msgstr ""
 
-#. content.xml (slide 'page6')
-msgid "Create and edit tables within documents"
+#. content.xml (slide 'Impress')
+msgid "Present"
 msgstr ""
 
-#. content.xml (slide 'page7')
-msgid "Powerful data and charting tools"
+#. content.xml (slide 'Impress')
+msgid "Slides with transitions, animations and a presenter console."
 msgstr ""
 
-#. content.xml (slide 'page8')
-msgid "Privacy by design"
+#. content.xml (slide 'Draw')
+msgid "Draw"
 msgstr ""
 
-#. content.xml (slide 'page8')
-msgid "Fully open source – no hidden executables, no spyware"
+#. content.xml (slide 'Draw')
+msgid "Diagrams and sketches with shapes, lines and text."
 msgstr ""
 
-#. content.xml (slide 'page8')
-msgid "Documents never leave your device – unless you say so"
-msgstr ""
+#~ msgid "All New Collabora Office"
+#~ msgstr "すべてが新しいCollabora Office"
 
-#. content.xml (slide 'page9')
-msgid "Take back control"
-msgstr ""
+#~ msgid "Same look, same code"
+#~ msgstr "同じ見た目、 同じコード"
 
-#. content.xml (slide 'page9')
-msgid "We’re excited to share this release with the community"
-msgstr ""
-
-#. content.xml (slide 'page9')
-msgid "Try it out. Break things. Let us know what works and what doesn’t."
-msgstr ""
-
-#. content.xml (slide 'page9')
-msgid ""
-"Together, we're building a privacy-respecting, open, and elegant office "
-"suite for everyone."
-msgstr ""
+#~ msgid "Next"
+#~ msgstr "次へ"

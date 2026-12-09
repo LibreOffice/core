@@ -19,106 +19,114 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 5.15-dev\n"
 
-#. content.xml (slide 'page1')
-msgid "All New Collabora Office"
-msgstr "Helt nytt Collabara Office"
+#. content.xml (slide 'Writer')
+msgid "Write"
+msgstr ""
 
-#. content.xml (slide 'page1')
-msgid "Same look, same code"
-msgstr "Samma utseende, samma kod"
-
-#. content.xml (slide 'page1')
-msgid "Your files, your device"
-msgstr "Dina filer, din enhet"
-
-#. content.xml (slide 'page1')
-msgid "Find out more!"
-msgstr "Ta reda på mer!"
-
-#. content.xml (slide 'page2')
-msgid "Open it and feel instantly at home:"
-msgstr "Öppna det och känn dig direkt som hemma:"
-
-#. content.xml (slide 'page2')
-msgid "ODF or DOCX"
-msgstr "ODF eller DOCX"
-
-#. content.xml (slide 'page2')
-msgid "Quick edits or deep dives"
-msgstr "Snabba redigeringar eller djupdykningar"
-
-#. content.xml (slide 'page2')
-msgid "A clean, beautiful interface"
-msgstr "Ett rent, vackert gränssnitt"
-
-#. content.xml (slide 'page2'); content.xml (slide 'page3'); content.xml
-#. (slide 'page4'); content.xml (slide 'page5'); content.xml (slide 'page6');
-#. content.xml (slide 'page7'); content.xml (slide 'page8')
-msgid "Next"
-msgstr "Nästa"
-
-#. content.xml (slide 'page3')
-msgid "The familiar, powerful Collabora Online experience"
-msgstr "Den välbekanta, kraftfulla Collabora Online-upplevelsen"
-
-#. content.xml (slide 'page3')
-msgid "Now locally on Windows, macOS, and Linux"
-msgstr "Nu lokalt på Windows, macOS och Linux"
-
-#. content.xml (slide 'page4'); content.xml (slide 'page5'); content.xml
-#. (slide 'page6'); content.xml (slide 'page7')
+#. content.xml (slide 'Writer')
 msgid ""
-"Enjoy editing your documents locally with an intuitive, intelligent interface"
+"Documents, letters and reports with styles, comments and tracked changes."
 msgstr ""
-"Njut av att redigera dina dokument lokalt med ett intuitivt och intelligent "
-"gränssnitt"
 
-#. content.xml (slide 'page4')
-msgid "Navigator bar with document search"
-msgstr "Navigeringsfält med dokumentsökning"
-
-#. content.xml (slide 'page5')
-msgid "Helpful quick access examples"
-msgstr "Användbara snabb åtkomst exempel"
-
-#. content.xml (slide 'page6')
-msgid "Create and edit tables within documents"
-msgstr "Skapa och redigera tabeller inom dokument"
-
-#. content.xml (slide 'page7')
-msgid "Powerful data and charting tools"
-msgstr "Kraftfulla data och diagramverktyg"
-
-#. content.xml (slide 'page8')
-msgid "Privacy by design"
-msgstr "Inbyggd integritet"
-
-#. content.xml (slide 'page8')
-msgid "Fully open source – no hidden executables, no spyware"
-msgstr "Helt öppen källkod – inga dolda körbara filer, inga spionprogram"
-
-#. content.xml (slide 'page8')
-msgid "Documents never leave your device – unless you say so"
-msgstr "Dokument lämnar aldrig din enhet – om du inte säger till"
-
-#. content.xml (slide 'page9')
-msgid "Take back control"
-msgstr "Ta tillbaka kontrollen"
-
-#. content.xml (slide 'page9')
-msgid "We’re excited to share this release with the community"
-msgstr "Vi är glada att kunna dela den här utgåvan med gemenskapen"
-
-#. content.xml (slide 'page9')
-msgid "Try it out. Break things. Let us know what works and what doesn’t."
+#. content.xml (slide 'Calc')
+msgid "Calculate"
 msgstr ""
-"Testa det. Ha sönder saker. Låt oss veta vad som fungerar och vad som inte "
-"fungerar."
 
-#. content.xml (slide 'page9')
-msgid ""
-"Together, we're building a privacy-respecting, open, and elegant office "
-"suite for everyone."
+#. content.xml (slide 'Calc')
+msgid "Spreadsheets with formulas, charts and pivot tables."
 msgstr ""
-"Tillsammans bygger vi en integritetsvänlig, öppen och elegant kontorssvit "
-"för alla."
+
+#. content.xml (slide 'Impress')
+msgid "Present"
+msgstr ""
+
+#. content.xml (slide 'Impress')
+msgid "Slides with transitions, animations and a presenter console."
+msgstr ""
+
+#. content.xml (slide 'Draw')
+msgid "Draw"
+msgstr ""
+
+#. content.xml (slide 'Draw')
+msgid "Diagrams and sketches with shapes, lines and text."
+msgstr ""
+
+#~ msgid "All New Collabora Office"
+#~ msgstr "Helt nytt Collabara Office"
+
+#~ msgid "Same look, same code"
+#~ msgstr "Samma utseende, samma kod"
+
+#~ msgid "Your files, your device"
+#~ msgstr "Dina filer, din enhet"
+
+#~ msgid "Find out more!"
+#~ msgstr "Ta reda på mer!"
+
+#~ msgid "Open it and feel instantly at home:"
+#~ msgstr "Öppna det och känn dig direkt som hemma:"
+
+#~ msgid "ODF or DOCX"
+#~ msgstr "ODF eller DOCX"
+
+#~ msgid "Quick edits or deep dives"
+#~ msgstr "Snabba redigeringar eller djupdykningar"
+
+#~ msgid "A clean, beautiful interface"
+#~ msgstr "Ett rent, vackert gränssnitt"
+
+#~ msgid "Next"
+#~ msgstr "Nästa"
+
+#~ msgid "The familiar, powerful Collabora Online experience"
+#~ msgstr "Den välbekanta, kraftfulla Collabora Online-upplevelsen"
+
+#~ msgid "Now locally on Windows, macOS, and Linux"
+#~ msgstr "Nu lokalt på Windows, macOS och Linux"
+
+#~ msgid ""
+#~ "Enjoy editing your documents locally with an intuitive, intelligent "
+#~ "interface"
+#~ msgstr ""
+#~ "Njut av att redigera dina dokument lokalt med ett intuitivt och "
+#~ "intelligent gränssnitt"
+
+#~ msgid "Navigator bar with document search"
+#~ msgstr "Navigeringsfält med dokumentsökning"
+
+#~ msgid "Helpful quick access examples"
+#~ msgstr "Användbara snabb åtkomst exempel"
+
+#~ msgid "Create and edit tables within documents"
+#~ msgstr "Skapa och redigera tabeller inom dokument"
+
+#~ msgid "Powerful data and charting tools"
+#~ msgstr "Kraftfulla data och diagramverktyg"
+
+#~ msgid "Privacy by design"
+#~ msgstr "Inbyggd integritet"
+
+#~ msgid "Fully open source – no hidden executables, no spyware"
+#~ msgstr "Helt öppen källkod – inga dolda körbara filer, inga spionprogram"
+
+#~ msgid "Documents never leave your device – unless you say so"
+#~ msgstr "Dokument lämnar aldrig din enhet – om du inte säger till"
+
+#~ msgid "Take back control"
+#~ msgstr "Ta tillbaka kontrollen"
+
+#~ msgid "We’re excited to share this release with the community"
+#~ msgstr "Vi är glada att kunna dela den här utgåvan med gemenskapen"
+
+#~ msgid "Try it out. Break things. Let us know what works and what doesn’t."
+#~ msgstr ""
+#~ "Testa det. Ha sönder saker. Låt oss veta vad som fungerar och vad som "
+#~ "inte fungerar."
+
+#~ msgid ""
+#~ "Together, we're building a privacy-respecting, open, and elegant office "
+#~ "suite for everyone."
+#~ msgstr ""
+#~ "Tillsammans bygger vi en integritetsvänlig, öppen och elegant kontorssvit "
+#~ "för alla."

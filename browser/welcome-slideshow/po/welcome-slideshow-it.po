@@ -19,107 +19,115 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 5.15-dev\n"
 
-#. content.xml (slide 'page1')
-msgid "All New Collabora Office"
-msgstr "Scopri il nuovo Collabora Office"
+#. content.xml (slide 'Writer')
+msgid "Write"
+msgstr ""
 
-#. content.xml (slide 'page1')
-msgid "Same look, same code"
-msgstr "Stesso aspetto, stesso codice"
+#. content.xml (slide 'Writer')
+msgid ""
+"Documents, letters and reports with styles, comments and tracked changes."
+msgstr ""
 
-#. content.xml (slide 'page1')
+#. content.xml (slide 'Calc')
+msgid "Calculate"
+msgstr ""
+
+#. content.xml (slide 'Calc')
+msgid "Spreadsheets with formulas, charts and pivot tables."
+msgstr ""
+
+#. content.xml (slide 'Impress')
+msgid "Present"
+msgstr ""
+
+#. content.xml (slide 'Impress')
+msgid "Slides with transitions, animations and a presenter console."
+msgstr ""
+
+#. content.xml (slide 'Draw')
+msgid "Draw"
+msgstr ""
+
+#. content.xml (slide 'Draw')
+msgid "Diagrams and sketches with shapes, lines and text."
+msgstr ""
+
+#~ msgid "All New Collabora Office"
+#~ msgstr "Scopri il nuovo Collabora Office"
+
+#~ msgid "Same look, same code"
+#~ msgstr "Stesso aspetto, stesso codice"
+
 #, fuzzy
-msgid "Your files, your device"
-msgstr "I tuoi file, il tuo dispositivo"
+#~ msgid "Your files, your device"
+#~ msgstr "I tuoi file, il tuo dispositivo"
 
-#. content.xml (slide 'page1')
-msgid "Find out more!"
-msgstr "Scopri di più!"
+#~ msgid "Find out more!"
+#~ msgstr "Scopri di più!"
 
-#. content.xml (slide 'page2')
-msgid "Open it and feel instantly at home:"
-msgstr "Aprilo e sentiti subito a casa:"
+#~ msgid "Open it and feel instantly at home:"
+#~ msgstr "Aprilo e sentiti subito a casa:"
 
-#. content.xml (slide 'page2')
-msgid "ODF or DOCX"
-msgstr "ODF o DOCX"
+#~ msgid "ODF or DOCX"
+#~ msgstr "ODF o DOCX"
 
-#. content.xml (slide 'page2')
-msgid "Quick edits or deep dives"
-msgstr "Modifiche rapide o analisi approfondite"
+#~ msgid "Quick edits or deep dives"
+#~ msgstr "Modifiche rapide o analisi approfondite"
 
-#. content.xml (slide 'page2')
-msgid "A clean, beautiful interface"
-msgstr "Un'interfaccia pulita e accattivante"
+#~ msgid "A clean, beautiful interface"
+#~ msgstr "Un'interfaccia pulita e accattivante"
 
-#. content.xml (slide 'page2'); content.xml (slide 'page3'); content.xml
-#. (slide 'page4'); content.xml (slide 'page5'); content.xml (slide 'page6');
-#. content.xml (slide 'page7'); content.xml (slide 'page8')
-msgid "Next"
-msgstr "Successivo"
+#~ msgid "Next"
+#~ msgstr "Successivo"
 
-#. content.xml (slide 'page3')
-msgid "The familiar, powerful Collabora Online experience"
-msgstr "L'esperienza familiare e potente di Collabora Online"
+#~ msgid "The familiar, powerful Collabora Online experience"
+#~ msgstr "L'esperienza familiare e potente di Collabora Online"
 
-#. content.xml (slide 'page3')
-msgid "Now locally on Windows, macOS, and Linux"
-msgstr "Ora disponibile in locale su Windows, macOS e Linux"
+#~ msgid "Now locally on Windows, macOS, and Linux"
+#~ msgstr "Ora disponibile in locale su Windows, macOS e Linux"
 
-#. content.xml (slide 'page4'); content.xml (slide 'page5'); content.xml
-#. (slide 'page6'); content.xml (slide 'page7')
-msgid ""
-"Enjoy editing your documents locally with an intuitive, intelligent interface"
-msgstr ""
-"Divertiti a modificare i tuoi documenti in locale con un'interfaccia "
-"intuitiva e intelligente"
+#~ msgid ""
+#~ "Enjoy editing your documents locally with an intuitive, intelligent "
+#~ "interface"
+#~ msgstr ""
+#~ "Divertiti a modificare i tuoi documenti in locale con un'interfaccia "
+#~ "intuitiva e intelligente"
 
-#. content.xml (slide 'page4')
-msgid "Navigator bar with document search"
-msgstr "Barra di navigazione con ricerca documento"
+#~ msgid "Navigator bar with document search"
+#~ msgstr "Barra di navigazione con ricerca documento"
 
-#. content.xml (slide 'page5')
-msgid "Helpful quick access examples"
-msgstr "Esempi utili di accesso rapido"
+#~ msgid "Helpful quick access examples"
+#~ msgstr "Esempi utili di accesso rapido"
 
-#. content.xml (slide 'page6')
-msgid "Create and edit tables within documents"
-msgstr "Crea e modifica delle tabelle all'interno dei documenti"
+#~ msgid "Create and edit tables within documents"
+#~ msgstr "Crea e modifica delle tabelle all'interno dei documenti"
 
-#. content.xml (slide 'page7')
-msgid "Powerful data and charting tools"
-msgstr "Potenti strumenti per dati e grafici"
+#~ msgid "Powerful data and charting tools"
+#~ msgstr "Potenti strumenti per dati e grafici"
 
-#. content.xml (slide 'page8')
-msgid "Privacy by design"
-msgstr "Privacy fin dalla progettazione"
+#~ msgid "Privacy by design"
+#~ msgstr "Privacy fin dalla progettazione"
 
-#. content.xml (slide 'page8')
-msgid "Fully open source – no hidden executables, no spyware"
-msgstr "Totalmente open source: nessun eseguibile nascosto, nessuno spyware"
+#~ msgid "Fully open source – no hidden executables, no spyware"
+#~ msgstr "Totalmente open source: nessun eseguibile nascosto, nessuno spyware"
 
-#. content.xml (slide 'page8')
-msgid "Documents never leave your device – unless you say so"
-msgstr ""
-"I tuoi documenti non lasciano mai il tuo dispositivo, a meno che non sia tu "
-"a deciderlo"
+#~ msgid "Documents never leave your device – unless you say so"
+#~ msgstr ""
+#~ "I tuoi documenti non lasciano mai il tuo dispositivo, a meno che non sia "
+#~ "tu a deciderlo"
 
-#. content.xml (slide 'page9')
-msgid "Take back control"
-msgstr "Riappropriati del controllo"
+#~ msgid "Take back control"
+#~ msgstr "Riappropriati del controllo"
 
-#. content.xml (slide 'page9')
-msgid "We’re excited to share this release with the community"
-msgstr "Siamo entusiasti di condividere questa versione con la community"
+#~ msgid "We’re excited to share this release with the community"
+#~ msgstr "Siamo entusiasti di condividere questa versione con la community"
 
-#. content.xml (slide 'page9')
-msgid "Try it out. Break things. Let us know what works and what doesn’t."
-msgstr "Provalo. Esperimenta. Facci sapere cosa funziona e cosa no."
+#~ msgid "Try it out. Break things. Let us know what works and what doesn’t."
+#~ msgstr "Provalo. Esperimenta. Facci sapere cosa funziona e cosa no."
 
-#. content.xml (slide 'page9')
-msgid ""
-"Together, we're building a privacy-respecting, open, and elegant office "
-"suite for everyone."
-msgstr ""
-"Insieme, stiamo costruendo una suite per ufficio rispettosa della privacy, "
-"aperta ed elegante, disponibile a tutti."
+#~ msgid ""
+#~ "Together, we're building a privacy-respecting, open, and elegant office "
+#~ "suite for everyone."
+#~ msgstr ""
+#~ "Insieme, stiamo costruendo una suite per ufficio rispettosa della "
+#~ "privacy, aperta ed elegante, disponibile a tutti."

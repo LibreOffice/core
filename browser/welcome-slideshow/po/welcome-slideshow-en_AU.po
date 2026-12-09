@@ -19,103 +19,112 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 5.15-dev\n"
 
-#. content.xml (slide 'page1')
-msgid "All New Collabora Office"
-msgstr "All New Collabora Office"
-
-#. content.xml (slide 'page1')
-msgid "Same look, same code"
-msgstr "Same look, same code"
-
-#. content.xml (slide 'page1')
-msgid "Your files, your device"
-msgstr "Your files, your device"
-
-#. content.xml (slide 'page1')
-msgid "Find out more!"
-msgstr "Find out more!"
-
-#. content.xml (slide 'page2')
-msgid "Open it and feel instantly at home:"
-msgstr "Open it and feel instantly at home:"
-
-#. content.xml (slide 'page2')
-msgid "ODF or DOCX"
-msgstr "ODF or DOCX"
-
-#. content.xml (slide 'page2')
-msgid "Quick edits or deep dives"
-msgstr "Quick edits or deep dives"
-
-#. content.xml (slide 'page2')
-msgid "A clean, beautiful interface"
-msgstr "A clean, beautiful interface"
-
-#. content.xml (slide 'page2'); content.xml (slide 'page3'); content.xml
-#. (slide 'page4'); content.xml (slide 'page5'); content.xml (slide 'page6');
-#. content.xml (slide 'page7'); content.xml (slide 'page8')
-msgid "Next"
-msgstr "Next"
-
-#. content.xml (slide 'page3')
-msgid "The familiar, powerful Collabora Online experience"
-msgstr "The familiar, powerful Collabora Online experience"
-
-#. content.xml (slide 'page3')
-msgid "Now locally on Windows, macOS, and Linux"
-msgstr "Now locally on Windows, macOS, and Linux"
-
-#. content.xml (slide 'page4'); content.xml (slide 'page5'); content.xml
-#. (slide 'page6'); content.xml (slide 'page7')
-msgid ""
-"Enjoy editing your documents locally with an intuitive, intelligent interface"
+#. content.xml (slide 'Writer')
+msgid "Write"
 msgstr ""
-"Enjoy editing your documents locally with an intuitive, intelligent interface"
 
-#. content.xml (slide 'page4')
-msgid "Navigator bar with document search"
-msgstr "Navigator bar with document search"
-
-#. content.xml (slide 'page5')
-msgid "Helpful quick access examples"
-msgstr "Helpful quick access examples"
-
-#. content.xml (slide 'page6')
-msgid "Create and edit tables within documents"
-msgstr "Create and edit tables within documents"
-
-#. content.xml (slide 'page7')
-msgid "Powerful data and charting tools"
-msgstr "Powerful data and charting tools"
-
-#. content.xml (slide 'page8')
-msgid "Privacy by design"
-msgstr "Privacy by design"
-
-#. content.xml (slide 'page8')
-msgid "Fully open source – no hidden executables, no spyware"
-msgstr "Fully open source – no hidden executables, no spyware"
-
-#. content.xml (slide 'page8')
-msgid "Documents never leave your device – unless you say so"
-msgstr "Documents never leave your device – unless you say so"
-
-#. content.xml (slide 'page9')
-msgid "Take back control"
-msgstr "Take back control"
-
-#. content.xml (slide 'page9')
-msgid "We’re excited to share this release with the community"
-msgstr "We’re excited to share this release with the community"
-
-#. content.xml (slide 'page9')
-msgid "Try it out. Break things. Let us know what works and what doesn’t."
-msgstr "Try it out. Break things. Let us know what works and what doesn’t."
-
-#. content.xml (slide 'page9')
+#. content.xml (slide 'Writer')
 msgid ""
-"Together, we're building a privacy-respecting, open, and elegant office "
-"suite for everyone."
+"Documents, letters and reports with styles, comments and tracked changes."
 msgstr ""
-"Together, we're building a privacy-respecting, open, and elegant office "
-"suite for everyone."
+
+#. content.xml (slide 'Calc')
+msgid "Calculate"
+msgstr ""
+
+#. content.xml (slide 'Calc')
+msgid "Spreadsheets with formulas, charts and pivot tables."
+msgstr ""
+
+#. content.xml (slide 'Impress')
+msgid "Present"
+msgstr ""
+
+#. content.xml (slide 'Impress')
+msgid "Slides with transitions, animations and a presenter console."
+msgstr ""
+
+#. content.xml (slide 'Draw')
+msgid "Draw"
+msgstr ""
+
+#. content.xml (slide 'Draw')
+msgid "Diagrams and sketches with shapes, lines and text."
+msgstr ""
+
+#~ msgid "All New Collabora Office"
+#~ msgstr "All New Collabora Office"
+
+#~ msgid "Same look, same code"
+#~ msgstr "Same look, same code"
+
+#~ msgid "Your files, your device"
+#~ msgstr "Your files, your device"
+
+#~ msgid "Find out more!"
+#~ msgstr "Find out more!"
+
+#~ msgid "Open it and feel instantly at home:"
+#~ msgstr "Open it and feel instantly at home:"
+
+#~ msgid "ODF or DOCX"
+#~ msgstr "ODF or DOCX"
+
+#~ msgid "Quick edits or deep dives"
+#~ msgstr "Quick edits or deep dives"
+
+#~ msgid "A clean, beautiful interface"
+#~ msgstr "A clean, beautiful interface"
+
+#~ msgid "Next"
+#~ msgstr "Next"
+
+#~ msgid "The familiar, powerful Collabora Online experience"
+#~ msgstr "The familiar, powerful Collabora Online experience"
+
+#~ msgid "Now locally on Windows, macOS, and Linux"
+#~ msgstr "Now locally on Windows, macOS, and Linux"
+
+#~ msgid ""
+#~ "Enjoy editing your documents locally with an intuitive, intelligent "
+#~ "interface"
+#~ msgstr ""
+#~ "Enjoy editing your documents locally with an intuitive, intelligent "
+#~ "interface"
+
+#~ msgid "Navigator bar with document search"
+#~ msgstr "Navigator bar with document search"
+
+#~ msgid "Helpful quick access examples"
+#~ msgstr "Helpful quick access examples"
+
+#~ msgid "Create and edit tables within documents"
+#~ msgstr "Create and edit tables within documents"
+
+#~ msgid "Powerful data and charting tools"
+#~ msgstr "Powerful data and charting tools"
+
+#~ msgid "Privacy by design"
+#~ msgstr "Privacy by design"
+
+#~ msgid "Fully open source – no hidden executables, no spyware"
+#~ msgstr "Fully open source – no hidden executables, no spyware"
+
+#~ msgid "Documents never leave your device – unless you say so"
+#~ msgstr "Documents never leave your device – unless you say so"
+
+#~ msgid "Take back control"
+#~ msgstr "Take back control"
+
+#~ msgid "We’re excited to share this release with the community"
+#~ msgstr "We’re excited to share this release with the community"
+
+#~ msgid "Try it out. Break things. Let us know what works and what doesn’t."
+#~ msgstr "Try it out. Break things. Let us know what works and what doesn’t."
+
+#~ msgid ""
+#~ "Together, we're building a privacy-respecting, open, and elegant office "
+#~ "suite for everyone."
+#~ msgstr ""
+#~ "Together, we're building a privacy-respecting, open, and elegant office "
+#~ "suite for everyone."

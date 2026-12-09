@@ -15,107 +15,114 @@ msgstr ""
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "X-Generator: Weblate 2026.12.dev0\n"
 
-#. content.xml (slide 'page1')
-msgid "All New Collabora Office"
-msgstr "Знакомьтесь: новый Collabora Office"
+#. content.xml (slide 'Writer')
+msgid "Write"
+msgstr ""
 
-#. content.xml (slide 'page1')
-msgid "Same look, same code"
-msgstr "Тот же внешний вид, тот же код"
-
-#. content.xml (slide 'page1')
-msgid "Your files, your device"
-msgstr "Ваши файлы, ваше устройство"
-
-#. content.xml (slide 'page1')
-msgid "Find out more!"
-msgstr "Узнайте больше!"
-
-#. content.xml (slide 'page2')
-msgid "Open it and feel instantly at home:"
-msgstr "Откройте — и вы сразу почувствуете себя как дома:"
-
-#. content.xml (slide 'page2')
-msgid "ODF or DOCX"
-msgstr "ODF или DOCX"
-
-#. content.xml (slide 'page2')
-msgid "Quick edits or deep dives"
-msgstr "Для быстрых правок или глубокой работы"
-
-#. content.xml (slide 'page2')
-msgid "A clean, beautiful interface"
-msgstr "Аккуратный и приятный интерфейс"
-
-#. content.xml (slide 'page2'); content.xml (slide 'page3'); content.xml
-#. (slide 'page4'); content.xml (slide 'page5'); content.xml (slide 'page6');
-#. content.xml (slide 'page7'); content.xml (slide 'page8')
-msgid "Next"
-msgstr "Дальше"
-
-#. content.xml (slide 'page3')
-msgid "The familiar, powerful Collabora Online experience"
-msgstr "Знакомый и мощный интерфейс Collabora Online"
-
-#. content.xml (slide 'page3')
-msgid "Now locally on Windows, macOS, and Linux"
-msgstr "Теперь доступно локально в Windows, macOS и Linux"
-
-#. content.xml (slide 'page4'); content.xml (slide 'page5'); content.xml
-#. (slide 'page6'); content.xml (slide 'page7')
+#. content.xml (slide 'Writer')
 msgid ""
-"Enjoy editing your documents locally with an intuitive, intelligent "
-"interface"
-msgstr "Редактируйте документы локально в интуитивном и умном интерфейсе"
-
-#. content.xml (slide 'page4')
-msgid "Navigator bar with document search"
-msgstr "Панель навигации с поиском по документу"
-
-#. content.xml (slide 'page5')
-msgid "Helpful quick access examples"
-msgstr "Полезные примеры для быстрого старта"
-
-#. content.xml (slide 'page6')
-msgid "Create and edit tables within documents"
-msgstr "Создавайте и редактируйте таблицы в документах"
-
-#. content.xml (slide 'page7')
-msgid "Powerful data and charting tools"
-msgstr "Мощные инструменты для работы с данными и диаграммами"
-
-#. content.xml (slide 'page8')
-msgid "Privacy by design"
-msgstr "Конфиденциальность по умолчанию"
-
-#. content.xml (slide 'page8')
-msgid "Fully open source – no hidden executables, no spyware"
+"Documents, letters and reports with styles, comments and tracked changes."
 msgstr ""
-"Полностью открытый исходный код — никаких скрытых исполняемых файлов и "
-"шпионского программного обеспечения"
 
-#. content.xml (slide 'page8')
-msgid "Documents never leave your device – unless you say so"
-msgstr "Ни один документ не покинет устройство без вашего ведома"
-
-#. content.xml (slide 'page9')
-msgid "Take back control"
-msgstr "Возьмите контроль в свои руки"
-
-#. content.xml (slide 'page9')
-msgid "We’re excited to share this release with the community"
-msgstr "Мы рады представить этот выпуск сообществу"
-
-#. content.xml (slide 'page9')
-msgid "Try it out. Break things. Let us know what works and what doesn’t."
+#. content.xml (slide 'Calc')
+msgid "Calculate"
 msgstr ""
-"Пробуйте, экспериментируйте, ломайте и расскажите нам, что работает хорошо, "
-"а что нет."
 
-#. content.xml (slide 'page9')
-msgid ""
-"Together, we're building a privacy-respecting, open, and elegant office "
-"suite for everyone."
+#. content.xml (slide 'Calc')
+msgid "Spreadsheets with formulas, charts and pivot tables."
 msgstr ""
-"Вместе мы строим офисный пакет, уважающий приватность, открытый и элегантный "
-"— для каждого."
+
+#. content.xml (slide 'Impress')
+msgid "Present"
+msgstr ""
+
+#. content.xml (slide 'Impress')
+msgid "Slides with transitions, animations and a presenter console."
+msgstr ""
+
+#. content.xml (slide 'Draw')
+msgid "Draw"
+msgstr ""
+
+#. content.xml (slide 'Draw')
+msgid "Diagrams and sketches with shapes, lines and text."
+msgstr ""
+
+#~ msgid "All New Collabora Office"
+#~ msgstr "Знакомьтесь: новый Collabora Office"
+
+#~ msgid "Same look, same code"
+#~ msgstr "Тот же внешний вид, тот же код"
+
+#~ msgid "Your files, your device"
+#~ msgstr "Ваши файлы, ваше устройство"
+
+#~ msgid "Find out more!"
+#~ msgstr "Узнайте больше!"
+
+#~ msgid "Open it and feel instantly at home:"
+#~ msgstr "Откройте — и вы сразу почувствуете себя как дома:"
+
+#~ msgid "ODF or DOCX"
+#~ msgstr "ODF или DOCX"
+
+#~ msgid "Quick edits or deep dives"
+#~ msgstr "Для быстрых правок или глубокой работы"
+
+#~ msgid "A clean, beautiful interface"
+#~ msgstr "Аккуратный и приятный интерфейс"
+
+#~ msgid "Next"
+#~ msgstr "Дальше"
+
+#~ msgid "The familiar, powerful Collabora Online experience"
+#~ msgstr "Знакомый и мощный интерфейс Collabora Online"
+
+#~ msgid "Now locally on Windows, macOS, and Linux"
+#~ msgstr "Теперь доступно локально в Windows, macOS и Linux"
+
+#~ msgid ""
+#~ "Enjoy editing your documents locally with an intuitive, intelligent "
+#~ "interface"
+#~ msgstr "Редактируйте документы локально в интуитивном и умном интерфейсе"
+
+#~ msgid "Navigator bar with document search"
+#~ msgstr "Панель навигации с поиском по документу"
+
+#~ msgid "Helpful quick access examples"
+#~ msgstr "Полезные примеры для быстрого старта"
+
+#~ msgid "Create and edit tables within documents"
+#~ msgstr "Создавайте и редактируйте таблицы в документах"
+
+#~ msgid "Powerful data and charting tools"
+#~ msgstr "Мощные инструменты для работы с данными и диаграммами"
+
+#~ msgid "Privacy by design"
+#~ msgstr "Конфиденциальность по умолчанию"
+
+#~ msgid "Fully open source – no hidden executables, no spyware"
+#~ msgstr ""
+#~ "Полностью открытый исходный код — никаких скрытых исполняемых файлов и "
+#~ "шпионского программного обеспечения"
+
+#~ msgid "Documents never leave your device – unless you say so"
+#~ msgstr "Ни один документ не покинет устройство без вашего ведома"
+
+#~ msgid "Take back control"
+#~ msgstr "Возьмите контроль в свои руки"
+
+#~ msgid "We’re excited to share this release with the community"
+#~ msgstr "Мы рады представить этот выпуск сообществу"
+
+#~ msgid "Try it out. Break things. Let us know what works and what doesn’t."
+#~ msgstr ""
+#~ "Пробуйте, экспериментируйте, ломайте и расскажите нам, что работает "
+#~ "хорошо, а что нет."
+
+#~ msgid ""
+#~ "Together, we're building a privacy-respecting, open, and elegant office "
+#~ "suite for everyone."
+#~ msgstr ""
+#~ "Вместе мы строим офисный пакет, уважающий приватность, открытый и "
+#~ "элегантный — для каждого."

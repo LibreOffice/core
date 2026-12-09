@@ -19,106 +19,115 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 5.15-dev\n"
 
-#. content.xml (slide 'page1')
-msgid "All New Collabora Office"
-msgstr "A megújult Collabora Office"
-
-#. content.xml (slide 'page1')
-msgid "Same look, same code"
-msgstr "Ugyanaz a kinézet, ugyanaz a kód"
-
-#. content.xml (slide 'page1')
-msgid "Your files, your device"
-msgstr "Saját fájlok, saját eszközön"
-
-#. content.xml (slide 'page1')
-msgid "Find out more!"
-msgstr "További információk!"
-
-#. content.xml (slide 'page2')
-msgid "Open it and feel instantly at home:"
-msgstr "A megnyitás után otthonos érzet:"
-
-#. content.xml (slide 'page2')
-msgid "ODF or DOCX"
-msgstr "ODF vagy DOCX"
-
-#. content.xml (slide 'page2')
-msgid "Quick edits or deep dives"
-msgstr "Gyors szerkesztés vagy elmélyült alkotás"
-
-#. content.xml (slide 'page2')
-msgid "A clean, beautiful interface"
-msgstr "Letisztult, szép felület"
-
-#. content.xml (slide 'page2'); content.xml (slide 'page3'); content.xml
-#. (slide 'page4'); content.xml (slide 'page5'); content.xml (slide 'page6');
-#. content.xml (slide 'page7'); content.xml (slide 'page8')
-msgid "Next"
-msgstr "Következő"
-
-#. content.xml (slide 'page3')
-msgid "The familiar, powerful Collabora Online experience"
-msgstr "Az ismerős, hatékony Collabora Online élmény"
-
-#. content.xml (slide 'page3')
-msgid "Now locally on Windows, macOS, and Linux"
-msgstr "Most helyben Windowson, macOS-en és Linuxon"
-
-#. content.xml (slide 'page4'); content.xml (slide 'page5'); content.xml
-#. (slide 'page6'); content.xml (slide 'page7')
-msgid ""
-"Enjoy editing your documents locally with an intuitive, intelligent interface"
+#. content.xml (slide 'Writer')
+msgid "Write"
 msgstr ""
-"A dokumentumszerkesztés élménye helyben, intuitív és intelligens felületen"
 
-#. content.xml (slide 'page4')
-msgid "Navigator bar with document search"
-msgstr "Navigátorpanel keresőmezővel"
-
-#. content.xml (slide 'page5')
-msgid "Helpful quick access examples"
-msgstr "Hasznos munkagyorsító példák"
-
-#. content.xml (slide 'page6')
-msgid "Create and edit tables within documents"
-msgstr "Táblázatok létrehozása és szerkesztése"
-
-#. content.xml (slide 'page7')
-msgid "Powerful data and charting tools"
-msgstr "Hatékony adatfeldolgozás és grafikonok"
-
-#. content.xml (slide 'page8')
-msgid "Privacy by design"
-msgstr "Fókuszban az adatvédelem"
-
-#. content.xml (slide 'page8')
-msgid "Fully open source – no hidden executables, no spyware"
-msgstr "Nyílt forráskód – nincsenek rejtett folyamatok, nincs telemetria"
-
-#. content.xml (slide 'page8')
-msgid "Documents never leave your device – unless you say so"
-msgstr "A dokumentumok csak a felhasználó tudtával hagyhatják el a rendszert"
-
-#. content.xml (slide 'page9')
-msgid "Take back control"
-msgstr "Az irányítás visszavétele"
-
-#. content.xml (slide 'page9')
-msgid "We’re excited to share this release with the community"
-msgstr "Nagy izgalommal tesszük közzé ezt szoftvert"
-
-#. content.xml (slide 'page9')
-msgid "Try it out. Break things. Let us know what works and what doesn’t."
-msgstr "Várjuk a visszajelzéseket, hogy mi működik, és mi nem."
-
-#. content.xml (slide 'page9')
+#. content.xml (slide 'Writer')
 msgid ""
-"Together, we're building a privacy-respecting, open, and elegant office "
-"suite for everyone."
+"Documents, letters and reports with styles, comments and tracked changes."
 msgstr ""
-"A közösséggel együtt mindenki számára készítjük ezt a biztonságos, nyílt és "
-"elegáns irodai programcsomagot."
+
+#. content.xml (slide 'Calc')
+msgid "Calculate"
+msgstr ""
+
+#. content.xml (slide 'Calc')
+msgid "Spreadsheets with formulas, charts and pivot tables."
+msgstr ""
+
+#. content.xml (slide 'Impress')
+msgid "Present"
+msgstr ""
+
+#. content.xml (slide 'Impress')
+msgid "Slides with transitions, animations and a presenter console."
+msgstr ""
+
+#. content.xml (slide 'Draw')
+msgid "Draw"
+msgstr ""
+
+#. content.xml (slide 'Draw')
+msgid "Diagrams and sketches with shapes, lines and text."
+msgstr ""
+
+#~ msgid "All New Collabora Office"
+#~ msgstr "A megújult Collabora Office"
+
+#~ msgid "Same look, same code"
+#~ msgstr "Ugyanaz a kinézet, ugyanaz a kód"
+
+#~ msgid "Your files, your device"
+#~ msgstr "Saját fájlok, saját eszközön"
+
+#~ msgid "Find out more!"
+#~ msgstr "További információk!"
+
+#~ msgid "Open it and feel instantly at home:"
+#~ msgstr "A megnyitás után otthonos érzet:"
+
+#~ msgid "ODF or DOCX"
+#~ msgstr "ODF vagy DOCX"
+
+#~ msgid "Quick edits or deep dives"
+#~ msgstr "Gyors szerkesztés vagy elmélyült alkotás"
+
+#~ msgid "A clean, beautiful interface"
+#~ msgstr "Letisztult, szép felület"
+
+#~ msgid "Next"
+#~ msgstr "Következő"
+
+#~ msgid "The familiar, powerful Collabora Online experience"
+#~ msgstr "Az ismerős, hatékony Collabora Online élmény"
+
+#~ msgid "Now locally on Windows, macOS, and Linux"
+#~ msgstr "Most helyben Windowson, macOS-en és Linuxon"
+
+#~ msgid ""
+#~ "Enjoy editing your documents locally with an intuitive, intelligent "
+#~ "interface"
+#~ msgstr ""
+#~ "A dokumentumszerkesztés élménye helyben, intuitív és intelligens felületen"
+
+#~ msgid "Navigator bar with document search"
+#~ msgstr "Navigátorpanel keresőmezővel"
+
+#~ msgid "Helpful quick access examples"
+#~ msgstr "Hasznos munkagyorsító példák"
+
+#~ msgid "Create and edit tables within documents"
+#~ msgstr "Táblázatok létrehozása és szerkesztése"
+
+#~ msgid "Powerful data and charting tools"
+#~ msgstr "Hatékony adatfeldolgozás és grafikonok"
+
+#~ msgid "Privacy by design"
+#~ msgstr "Fókuszban az adatvédelem"
+
+#~ msgid "Fully open source – no hidden executables, no spyware"
+#~ msgstr "Nyílt forráskód – nincsenek rejtett folyamatok, nincs telemetria"
+
+#~ msgid "Documents never leave your device – unless you say so"
+#~ msgstr ""
+#~ "A dokumentumok csak a felhasználó tudtával hagyhatják el a rendszert"
+
+#~ msgid "Take back control"
+#~ msgstr "Az irányítás visszavétele"
+
+#~ msgid "We’re excited to share this release with the community"
+#~ msgstr "Nagy izgalommal tesszük közzé ezt szoftvert"
+
+#~ msgid "Try it out. Break things. Let us know what works and what doesn’t."
+#~ msgstr "Várjuk a visszajelzéseket, hogy mi működik, és mi nem."
+
+#~ msgid ""
+#~ "Together, we're building a privacy-respecting, open, and elegant office "
+#~ "suite for everyone."
+#~ msgstr ""
+#~ "A közösséggel együtt mindenki számára készítjük ezt a biztonságos, nyílt "
+#~ "és elegáns irodai programcsomagot."
 
 #~ msgid "Collabora Office Desktop"
 #~ msgstr "Collabora Office Desktop"

@@ -19,106 +19,115 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 5.16.1-dev\n"
 
-#. content.xml (slide 'page1')
-msgid "All New Collabora Office"
-msgstr "Collabora Office Fringo e Re"
+#. content.xml (slide 'Writer')
+msgid "Write"
+msgstr ""
 
-#. content.xml (slide 'page1')
-msgid "Same look, same code"
-msgstr "E njëjta pamje, i njëjti kod"
-
-#. content.xml (slide 'page1')
-msgid "Your files, your device"
-msgstr "Kartelat tuaja, pajisja juaj"
-
-#. content.xml (slide 'page1')
-msgid "Find out more!"
-msgstr "Shihni më tepër!"
-
-#. content.xml (slide 'page2')
-msgid "Open it and feel instantly at home:"
-msgstr "Hapeni dhe ndihuni në çast si në shtëpinë tuaj:"
-
-#. content.xml (slide 'page2')
-msgid "ODF or DOCX"
-msgstr "ODF ose DOCX"
-
-#. content.xml (slide 'page2')
-msgid "Quick edits or deep dives"
-msgstr "Përpunime të shpejta, ose zhytje të thella"
-
-#. content.xml (slide 'page2')
-msgid "A clean, beautiful interface"
-msgstr "Një ndërfaqe e qëruar, e hijshme"
-
-#. content.xml (slide 'page2'); content.xml (slide 'page3'); content.xml
-#. (slide 'page4'); content.xml (slide 'page5'); content.xml (slide 'page6');
-#. content.xml (slide 'page7'); content.xml (slide 'page8')
-msgid "Next"
-msgstr "Pasuesi"
-
-#. content.xml (slide 'page3')
-msgid "The familiar, powerful Collabora Online experience"
-msgstr "Funksionimi familjar, i fuqishëm i Collabora Online-it"
-
-#. content.xml (slide 'page3')
-msgid "Now locally on Windows, macOS, and Linux"
-msgstr "Tani lokalisht në Windows, macOS dhe Linux"
-
-#. content.xml (slide 'page4'); content.xml (slide 'page5'); content.xml
-#. (slide 'page6'); content.xml (slide 'page7')
+#. content.xml (slide 'Writer')
 msgid ""
-"Enjoy editing your documents locally with an intuitive, intelligent interface"
+"Documents, letters and reports with styles, comments and tracked changes."
 msgstr ""
-"Shijoni përpunim dokumentesh tuajt lokalisht, me një ndërfaqe intuitive, "
-"inteligjente"
 
-#. content.xml (slide 'page4')
-msgid "Navigator bar with document search"
-msgstr "Shtyllë lëvizjesh me kërkim në dokument"
-
-#. content.xml (slide 'page5')
-msgid "Helpful quick access examples"
-msgstr "Shembuj të dobishëm, që hapen shpejt"
-
-#. content.xml (slide 'page6')
-msgid "Create and edit tables within documents"
-msgstr "Krijoni dhe përpunoni tabela brenda dokumentesh"
-
-#. content.xml (slide 'page7')
-msgid "Powerful data and charting tools"
-msgstr "Mjete të fuqishme të dhënash dhe grafikësh"
-
-#. content.xml (slide 'page8')
-msgid "Privacy by design"
-msgstr "Privatësi që në konceptim"
-
-#. content.xml (slide 'page8')
-msgid "Fully open source – no hidden executables, no spyware"
+#. content.xml (slide 'Calc')
+msgid "Calculate"
 msgstr ""
-"Plotësisht me burim të hapët – pa të ekzekutueshëm të fshehur, pa “spyware”"
 
-#. content.xml (slide 'page8')
-msgid "Documents never leave your device – unless you say so"
-msgstr "Dokumentet s’ikin kurrë nga pajisja juaj – veç në daçi ju"
-
-#. content.xml (slide 'page9')
-msgid "Take back control"
-msgstr "Rimerrni kontrollin"
-
-#. content.xml (slide 'page9')
-msgid "We’re excited to share this release with the community"
-msgstr "Jemi të ngazëllyer të ndajmë me bashkësinë këtë hedhje në qarkullim"
-
-#. content.xml (slide 'page9')
-msgid "Try it out. Break things. Let us know what works and what doesn’t."
+#. content.xml (slide 'Calc')
+msgid "Spreadsheets with formulas, charts and pivot tables."
 msgstr ""
-"Provojeni. Pa frikë. Na bëni të ditur ç’funksionon dhe ç’nuk funksionon."
 
-#. content.xml (slide 'page9')
-msgid ""
-"Together, we're building a privacy-respecting, open, and elegant office "
-"suite for everyone."
+#. content.xml (slide 'Impress')
+msgid "Present"
 msgstr ""
-"Tok po ndërtojmë për këdo një suitë zyrash që respekton privatësinë, të "
-"hapët dhe elegante."
+
+#. content.xml (slide 'Impress')
+msgid "Slides with transitions, animations and a presenter console."
+msgstr ""
+
+#. content.xml (slide 'Draw')
+msgid "Draw"
+msgstr ""
+
+#. content.xml (slide 'Draw')
+msgid "Diagrams and sketches with shapes, lines and text."
+msgstr ""
+
+#~ msgid "All New Collabora Office"
+#~ msgstr "Collabora Office Fringo e Re"
+
+#~ msgid "Same look, same code"
+#~ msgstr "E njëjta pamje, i njëjti kod"
+
+#~ msgid "Your files, your device"
+#~ msgstr "Kartelat tuaja, pajisja juaj"
+
+#~ msgid "Find out more!"
+#~ msgstr "Shihni më tepër!"
+
+#~ msgid "Open it and feel instantly at home:"
+#~ msgstr "Hapeni dhe ndihuni në çast si në shtëpinë tuaj:"
+
+#~ msgid "ODF or DOCX"
+#~ msgstr "ODF ose DOCX"
+
+#~ msgid "Quick edits or deep dives"
+#~ msgstr "Përpunime të shpejta, ose zhytje të thella"
+
+#~ msgid "A clean, beautiful interface"
+#~ msgstr "Një ndërfaqe e qëruar, e hijshme"
+
+#~ msgid "Next"
+#~ msgstr "Pasuesi"
+
+#~ msgid "The familiar, powerful Collabora Online experience"
+#~ msgstr "Funksionimi familjar, i fuqishëm i Collabora Online-it"
+
+#~ msgid "Now locally on Windows, macOS, and Linux"
+#~ msgstr "Tani lokalisht në Windows, macOS dhe Linux"
+
+#~ msgid ""
+#~ "Enjoy editing your documents locally with an intuitive, intelligent "
+#~ "interface"
+#~ msgstr ""
+#~ "Shijoni përpunim dokumentesh tuajt lokalisht, me një ndërfaqe intuitive, "
+#~ "inteligjente"
+
+#~ msgid "Navigator bar with document search"
+#~ msgstr "Shtyllë lëvizjesh me kërkim në dokument"
+
+#~ msgid "Helpful quick access examples"
+#~ msgstr "Shembuj të dobishëm, që hapen shpejt"
+
+#~ msgid "Create and edit tables within documents"
+#~ msgstr "Krijoni dhe përpunoni tabela brenda dokumentesh"
+
+#~ msgid "Powerful data and charting tools"
+#~ msgstr "Mjete të fuqishme të dhënash dhe grafikësh"
+
+#~ msgid "Privacy by design"
+#~ msgstr "Privatësi që në konceptim"
+
+#~ msgid "Fully open source – no hidden executables, no spyware"
+#~ msgstr ""
+#~ "Plotësisht me burim të hapët – pa të ekzekutueshëm të fshehur, pa "
+#~ "“spyware”"
+
+#~ msgid "Documents never leave your device – unless you say so"
+#~ msgstr "Dokumentet s’ikin kurrë nga pajisja juaj – veç në daçi ju"
+
+#~ msgid "Take back control"
+#~ msgstr "Rimerrni kontrollin"
+
+#~ msgid "We’re excited to share this release with the community"
+#~ msgstr "Jemi të ngazëllyer të ndajmë me bashkësinë këtë hedhje në qarkullim"
+
+#~ msgid "Try it out. Break things. Let us know what works and what doesn’t."
+#~ msgstr ""
+#~ "Provojeni. Pa frikë. Na bëni të ditur ç’funksionon dhe ç’nuk funksionon."
+
+#~ msgid ""
+#~ "Together, we're building a privacy-respecting, open, and elegant office "
+#~ "suite for everyone."
+#~ msgstr ""
+#~ "Tok po ndërtojmë për këdo një suitë zyrash që respekton privatësinë, të "
+#~ "hapët dhe elegante."
