@@ -362,6 +362,8 @@ describe(['tagdesktop'], 'The handles of each of several selected shapes', funct
 			section.travel.goTo(name);
 			expect(section.travel.whichIsActive(), 'the keyboard on the handle').to.equal(name);
 		});
+		if (!key)
+			return;
 		cy.realPress(key);
 		cy.then(function() {
 			return helper.processToIdle(win);
@@ -420,6 +422,53 @@ describe(['tagdesktop'], 'The handles of each of several selected shapes', funct
 				return one.name.indexOf('selected-object') === 0;
 			});
 			expect(section.handleMode(), 'the mode').to.equal('shear');
+		});
+	});
+
+	it('Keys that take a side past the other one mirror the shape and go on.', function() {
+		var win = this.win;
+		var small;
+		var was;
+		var steps;
+		selectBoth(win);
+
+		// the right side of the small shape, which is stepped to the left past its left side; a
+		// small step first, so the large ones go past the side rather than onto it
+		cy.then(function() {
+			small = theShapes(win)[1];
+			was = boxOf(small);
+			steps = Math.ceil((was.width - 57) / 567) + 2;
+			pressOn(win, 'each.' + small.id + '.5.0.0', 'ArrowLeft');
+		});
+		cy.then(function() {
+			for (var step = 0; step < steps; ++step) {
+				cy.realPress(['Shift', 'ArrowLeft']);
+				cy.then(function() {
+					return helper.processToIdle(win);
+				});
+			}
+		});
+
+		// it lies to the left of where its left side stood, as wide as the steps went past it,
+		// and the keyboard is on the handle at its far left
+		cy.wrap(null).should(function() {
+			var now = theShapes(win).find(function(one) { return one.id === small.id; });
+			var ends = [now.transform[4], now.transform[4] + now.transform[0]];
+			expect(Math.max.apply(null, ends), 'the side that stays').to.be.closeTo(was.left, 15);
+			expect(Math.min.apply(null, ends), 'the side the keys took')
+				.to.be.closeTo(was.left + was.width - 57 - steps * 567, 15);
+
+			var section = win.app.sectionContainer.sections.find(function(one) {
+				return one.name.indexOf('selected-object') === 0;
+			});
+			var own = section.handles().filter(function(handle) {
+				return handle.of === small.id && handle.name.indexOf('turning') < 0;
+			});
+			var active = section.travel.activeHandle();
+			expect(active && active.of, 'the keyboard on the shape').to.equal(small.id);
+			own.forEach(function(handle) {
+				expect(active.point.x, 'the far left').to.be.at.most(handle.point.x + 1);
+			});
 		});
 	});
 });

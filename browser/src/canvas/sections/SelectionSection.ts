@@ -3979,10 +3979,14 @@ abstract class SelectionSection extends CanvasSectionObject {
 
 		const to = this.groupOf(handle)?.moveByKey(handle, towards, event) ?? null;
 
-		// Only one of the eight can end up facing the other way, and only it is followed by
-		// place. Anything else stays with the keyboard by name.
+		// Only one of the eight can end up facing the other way, the selection's or the one of
+		// an object, and only it is followed by place. Anything else stays with the keyboard by
+		// name.
+		const ofTheEight =
+			handle.group === 'framing' ||
+			(handle.group === 'each' && !!ObjectHandles.placeOfKind(handle.kind));
 		this.keyLeftTheHandle =
-			to && handle.group === 'framing' ? { at: to, named: handle.name } : null;
+			to && ofTheEight ? { at: to, named: handle.name } : null;
 
 		return to ? new cool.SimplePoint(to.x, to.y) : null;
 	}
@@ -4015,15 +4019,19 @@ abstract class SelectionSection extends CanvasSectionObject {
 			was, and it can only ever put one of those there: the handle in the middle of the
 			upper side can become the one in the middle of the lower side and nothing else.
 		*/
-		const couldBe = ObjectHandles.facing(
-			this.known.find((one: SelectionHandle) => one.name === active)?.kind ??
-				'',
-		);
+		const was = this.known.find((one: SelectionHandle) => one.name === active);
+		const couldBe = ObjectHandles.facing(was?.kind ?? '');
 
+		// the eight of the selection, or the eight of the same one object
 		let nearest: SelectionHandle | null = null;
 		let howFar = Number.POSITIVE_INFINITY;
 		for (const one of this.known) {
-			if (one.group !== 'framing' || !couldBe.includes(one.kind)) continue;
+			if (
+				one.group !== was?.group ||
+				one.of !== was?.of ||
+				!couldBe.includes(one.kind)
+			)
+				continue;
 
 			const away = one.point.distanceTo(left.at);
 			if (away < howFar) {
