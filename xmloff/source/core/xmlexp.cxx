@@ -1981,6 +1981,17 @@ OUString SvXMLExport::AddEmbeddedXGraphic(uno::Reference<graphic::XGraphic> cons
 
 bool SvXMLExport::GetGraphicMimeTypeFromStream(uno::Reference<graphic::XGraphic> const & rxGraphic, OUString & rOutMimeType)
 {
+    // tdf#149508 - avoid decoding every graphic in order to determine its mime type
+    if (GetImageFilterName().isEmpty() && Graphic(rxGraphic).IsGfxLink())
+    {
+        OUString aMimeType = comphelper::GraphicMimeTypeHelper::GetMimeTypeForXGraphic(rxGraphic);
+        if (!aMimeType.isEmpty())
+        {
+            rOutMimeType = aMimeType;
+            return true;
+        }
+    }
+
     if (mxGraphicStorageHandler.is())
     {
         Reference<XInputStream> xInputStream(mxGraphicStorageHandler->createInputStream(rxGraphic));
