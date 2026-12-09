@@ -658,8 +658,8 @@ SKIA_TARBALL := skia-m150-31238c6efe24011a423df82c2816876f700cf58b.tar.xz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
-SQLITE3_SHA256SUM := 0a9c8e34352dad46006aa82836d5383bff9dc6bc9ce5a60553c05aa30e6ad1f9
-SQLITE3_TARBALL := sqlite-amalgamation-3540100.zip
+SQLITE3_SHA256SUM := c3408626159420e3096ff78825648787eb92e3e1250ecbae1ea096cfeb1fd782
+SQLITE3_TARBALL := sqlite-amalgamation-3550000.zip
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
