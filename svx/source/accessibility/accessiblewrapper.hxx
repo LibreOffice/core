@@ -121,7 +121,7 @@ class OAccessibleContextWrapper final : public cppu::BaseMutex,
                                         public OAccessibleContextWrapper_CBase,
                                         private OComponentProxyAggregationHelper
 {
-protected:
+private:
     /// the context we're wrapping (properly typed, in opposite to OComponentProxyAggregationHelper::m_xInner)
     css::uno::Reference<css::accessibility::XAccessibleContext> m_xInnerContext;
     /// the XAccessible which created this context
@@ -131,7 +131,6 @@ protected:
 
     rtl::Reference<OWrappedAccessibleChildrenManager>   m_xChildMapper;     // for mapping children from our inner context to our callers
 
-private:
     ::comphelper::AccessibleEventNotifier::TClientId    m_nNotifierClient;      // for notifying AccessibleEvents
 
 public:
