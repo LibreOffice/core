@@ -32,11 +32,12 @@ public class PrintAdapter extends PrintDocumentAdapter {
 
     private static final String TAG = "PrintAdapter";
 
-    // Leave form fields and comments out of the printout, like the
-    // browser does when printing to PDF.
+    // Leave form fields, comments and the password out of the printout,
+    // like the browser does when printing to PDF.
     private static final String DEFAULT_OPTIONS =
             "{\"ExportFormFields\":{\"type\":\"boolean\",\"value\":\"false\"},"
-            + "\"ExportNotes\":{\"type\":\"boolean\",\"value\":\"false\"}}";
+            + "\"ExportNotes\":{\"type\":\"boolean\",\"value\":\"false\"},"
+            + "\"EncryptFile\":{\"type\":\"boolean\",\"value\":\"false\"}}";
 
     private File printDocFile;
     private LOActivity mainActivity;

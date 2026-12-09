@@ -1398,11 +1398,12 @@ static void do_print(int appDocId)
     const std::string tempFile = FileUtil::createRandomTmpDir() + "\\p.pdf";
     const std::string tempFileUri = pathToURI(Poco::Path(tempFile));
 
-    // Leave form fields and comments out of the printout, like the browser does when printing to
-    // PDF.
+    // Leave form fields, comments and the password out of the printout, like the browser does when
+    // printing to PDF.
     kitDocument->saveAs(tempFileUri.c_str(), "pdf",
                         "{\"ExportFormFields\":{\"type\":\"boolean\",\"value\":\"false\"},"
-                        "\"ExportNotes\":{\"type\":\"boolean\",\"value\":\"false\"}}");
+                        "\"ExportNotes\":{\"type\":\"boolean\",\"value\":\"false\"},"
+                        "\"EncryptFile\":{\"type\":\"boolean\",\"value\":\"false\"}}");
 
     STARTUPINFOW startupInfo{};
     startupInfo.cb = sizeof(startupInfo);

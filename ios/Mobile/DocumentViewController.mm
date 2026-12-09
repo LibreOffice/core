@@ -529,14 +529,16 @@ static UIColor *mainBackgroundColor(BOOL dark)
             return;
         } else if ([message.body isEqualToString:@"PRINT"]) {
 
-            // Create the PDF to print. Leave form fields and comments out of
-            // the printout, like the browser does when printing to PDF.
+            // Create the PDF to print. Leave form fields, comments and the
+            // password out of the printout, like the browser does when printing
+            // to PDF.
 
             std::string printFile = FileUtil::createRandomTmpDir() + "/print.pdf";
             NSURL *printURL = [NSURL fileURLWithPath:[NSString stringWithUTF8String:printFile.c_str()] isDirectory:NO];
             DocumentData::get(self.document->appDocId).loKitDocument->saveAs([[printURL absoluteString] UTF8String], "pdf",
                 "{\"ExportFormFields\":{\"type\":\"boolean\",\"value\":\"false\"},"
-                "\"ExportNotes\":{\"type\":\"boolean\",\"value\":\"false\"}}");
+                "\"ExportNotes\":{\"type\":\"boolean\",\"value\":\"false\"},"
+                "\"EncryptFile\":{\"type\":\"boolean\",\"value\":\"false\"}}");
 
             UIPrintInteractionController *pic = [UIPrintInteractionController sharedPrintController];
             UIPrintInfo *printInfo = [UIPrintInfo printInfo];

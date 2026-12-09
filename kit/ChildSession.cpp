@@ -2662,6 +2662,21 @@ std::string ChildSession::getJailDocRoot() const
     return jailDoc;
 }
 
+#if !defined(IOS) && !defined(_WIN32)
+namespace
+{
+/// The PDF export options with encryption turned off. Options that are not JSON stay as they are.
+std::string withoutEncryption(const std::string& filterOptions)
+{
+    Poco::JSON::Object::Ptr options = new Poco::JSON::Object();
+    if (!filterOptions.empty() && !JsonUtil::parseJSON(filterOptions, options))
+        return filterOptions;
+    options->set("EncryptFile", JsonUtil::makePropertyValue("boolean", std::string("false")));
+    return JsonUtil::jsonToString(options);
+}
+}
+#endif
+
 bool ChildSession::downloadAs([[maybe_unused]] const StringVector& tokens)
 {
 #ifdef IOS
@@ -2711,6 +2726,10 @@ bool ChildSession::downloadAs([[maybe_unused]] const StringVector& tokens)
         // Opt-in to avoid linked images, those would not leave the chroot.
         filterOptions = "EmbedImages";
     }
+
+    // A printout is never a protected file, so the PDF for printing has no password.
+    if (id == "print" && format == "pdf")
+        filterOptions = withoutEncryption(filterOptions);
 
     // Prevent user inputting anything funny here.
     // A "name" should always be a name, not a path
