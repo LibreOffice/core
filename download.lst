@@ -468,8 +468,8 @@ LXML_TARBALL := lxml-6.1.3.tar.gz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
-LZMA_SHA256SUM := 0014c7886930454fe8bd4228665b51af55eeae560ea135c9c4cd33f55b2591d9
-LZMA_TARBALL := xz-5.8.4.tar.gz
+LZMA_SHA256SUM := 7393bd41ebac79c9817547f27b599a55db5574978f5902453f5a9e6665fec789
+LZMA_TARBALL := xz-5.8.5.tar.gz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
