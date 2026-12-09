@@ -52,6 +52,7 @@
 #include <comphelper/OAccessible.hxx>
 #include <toolkit/helper/vclunohelper.hxx>
 #include <svx/svdogrp.hxx>
+#include <svx/svdtrans.hxx>
 #include <svx/diagram/DiagramHelper_svx.hxx>
 #include <config_buildconfig.h>
 #include <config_cairo_rgba.h>
@@ -7518,6 +7519,64 @@ void COKitDocumentImpl::setObjectTransform(const char* pMappings,
                 // office, so a run that was set from outside is let go of here as well.
                 pConnector->ForgetUserDefinedEdgeTrack();
                 pConnector->SetEdgeTrackDirty();
+
+                lcl_tellItChanged(*pObject, bOnACopy);
+                continue;
+            }
+        }
+
+        /*
+            A 3D scene keeps its box upright and turns what it shows instead, about the axis
+            towards the viewer, as the office's own turn of a scene does; the box then grows to
+            hold it. So a mapping that turns a scene moves its box to the middle the mapping
+            wants and turns it about that middle, and the rest of the mapping is not read.
+        */
+        if (E3dScene* pScene = DynCastE3dScene(pObject))
+        {
+            basegfx::B2DTuple aScale;
+            basegfx::B2DTuple aTranslate;
+            double fRotateWas(0.0);
+            double fRotateBecomes(0.0);
+            double fShear(0.0);
+            aOfTheObject.decompose(aScale, aTranslate, fRotateWas, fShear);
+            aReached.decompose(aScale, aTranslate, fRotateBecomes, fShear);
+            const Degree100 nAngle(NormAngle36000(
+                Degree100(basegfx::fround(-basegfx::rad2deg<100>(fRotateBecomes - fRotateWas)))));
+
+            if (nAngle != 0_deg100)
+            {
+                const basegfx::B2DPoint aWantedMiddle(aWanted * basegfx::B2DPoint(0.5, 0.5));
+                const Point aMiddle(basegfx::fround<tools::Long>(aWantedMiddle.getX()),
+                                    basegfx::fround<tools::Long>(aWantedMiddle.getY()));
+                const Point aMiddleWas(pScene->GetSnapRect().Center());
+                const Size aBy(aMiddle.X() - aMiddleWas.X(), aMiddle.Y() - aMiddleWas.Y());
+                const double fRadians(toRadians(nAngle));
+                {
+                    // the box is fitted to the turned content when this goes, as the office's
+                    // turn does it; without it the content is squeezed into the box as it stood
+                    const E3DModifySceneSnapRectUpdater aFitTheBox(pScene);
+
+                    if (bOnACopy)
+                        pScene->NbcMove(aBy);
+                    else
+                        pScene->Move(aBy);
+
+                    // the office turns the content about the 3D origin, which leaves it far
+                    // off where a shape made 3D kept its place on the page as its 3D place;
+                    // we turn it about the middle of the content, so it stays where it is
+                    const basegfx::B3DPoint aCenter(pScene->GetTransform()
+                                                    * pScene->GetBoundVolume().getCenter());
+                    basegfx::B3DHomMatrix aTurn;
+                    aTurn.translate(-aCenter.getX(), -aCenter.getY(), -aCenter.getZ());
+                    aTurn.rotate(0.0, 0.0, fRadians);
+                    aTurn.translate(aCenter.getX(), aCenter.getY(), aCenter.getZ());
+                    const basegfx::B3DHomMatrix aTurned(aTurn * pScene->GetTransform());
+
+                    if (bOnACopy)
+                        pScene->NbcSetTransform(aTurned);
+                    else
+                        pScene->SetTransform(aTurned);
+                }
 
                 lcl_tellItChanged(*pObject, bOnACopy);
                 continue;

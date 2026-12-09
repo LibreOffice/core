@@ -1727,9 +1727,9 @@ void describeObject(SdrObject& rObject, ObjectContent& rContent,
     const bool bSizeHeldFast(rObject.IsResizeProtect());
     rContent.mbCanBeMoved = !bPlaceHeldFast;
     rContent.mbCanBeResized = !bSizeHeldFast;
-    // a 3D scene turns in 3D with a drag of its own, it keeps no turn and no shear in 2D
+    // a 3D scene keeps no shear in 2D; a turn turns what it shows, its box stays upright
     const bool bScene(nullptr != DynCastE3dScene(&rObject));
-    rContent.mbCanBeTurned = aWhatItAllows.bRotateFreeAllowed && !bPlaceHeldFast && !bScene;
+    rContent.mbCanBeTurned = aWhatItAllows.bRotateFreeAllowed && !bPlaceHeldFast;
     rContent.mbCanBeResizedFreely = aWhatItAllows.bResizeFreeAllowed;
     rContent.mbCanBeMirrored = aWhatItAllows.bMirrorFreeAllowed && !bPlaceHeldFast;
     // The office lets a measurement be sheared, but the measurement stays at right angles to

@@ -369,6 +369,10 @@ keeps its direction and length, and the other axis turns by the angle the mouse 
 middle, keeping its length. Past ninety degrees the selection turns over; the shear itself
 stays within 89 degrees either way, as an object holds no more.
 
+A 3D scene turns as the office turns it: what it shows turns about the axis towards the
+viewer, and its box stays upright and grows or shrinks to hold the turned content. The middle
+of the content stays where the turn puts the middle of the box. A scene is not sheared.
+
 While turning or shearing:
 
 - A mark labelled "0" (with a degree sign) stands beyond the handle where there is no turn or
@@ -999,7 +1003,7 @@ in the sections above.
 | Formula | As in the office | Edit in place in the drawn formula (see Formulas) | - |
 | Table | As in the office | Eight handles; the table markers (see Tables below) | Light lines between cells come and go with the zoom, in the office too |
 | Form control | Drawn in Online's look (see below) | In design mode select, move, scale, undo, as any object; out of it they work | Not every kind works yet out of design mode |
-| 3D scene | As one picture | Select, move, scale | Hit and hovered where its 3D objects are, as on the desktop: a press beside them goes to what lies behind. The hover draws the 3D object under the mouse by lines that read for its kind: a cube, an extrusion or a 3D polygon by its outline and the edges where its faces meet at an angle, a sphere by eight meridians and five rings, a body of rotation by a profile for each eighth of a turn and the rings of its open ends. A double click enters the scene at the 3D object under the mouse, as do Enter and F3 on a selected scene at its first one; inside, a click selects a 3D object, Alt and a click goes through the ones under the mouse from the front to the back, Shift with it the other way, Tab and Shift+Tab go through them and round, as in a group, Escape and Ctrl+F3 leave it. Deleting all 3D objects of a scene deletes the scene too; undo brings it back at the size it had. Inside an entered scene the selected 3D objects move and scale in 3D, see "Moving and scaling in 3D"; a selected scene, or the 3D objects selected inside one, turn in 3D by the handle in their middle, see "Turning in 3D" |
+| 3D scene | As one picture | Select, move, scale, turn | Hit and hovered where its 3D objects are, as on the desktop: a press beside them goes to what lies behind. The hover draws the 3D object under the mouse by lines that read for its kind: a cube, an extrusion or a 3D polygon by its outline and the edges where its faces meet at an angle, a sphere by eight meridians and five rings, a body of rotation by a profile for each eighth of a turn and the rings of its open ends. A double click enters the scene at the 3D object under the mouse, as do Enter and F3 on a selected scene at its first one; inside, a click selects a 3D object, Alt and a click goes through the ones under the mouse from the front to the back, Shift with it the other way, Tab and Shift+Tab go through them and round, as in a group, Escape and Ctrl+F3 leave it. Deleting all 3D objects of a scene deletes the scene too; undo brings it back at the size it had. Inside an entered scene the selected 3D objects move and scale in 3D, see "Moving and scaling in 3D"; a selected scene, or the 3D objects selected inside one, turn in 3D by the handle in their middle, see "Turning in 3D" |
 | Video, audio | Filled black | Select, move, scale | The desktop application on Qt 6.10 may crash when a video is selected |
 
 ### Tables
