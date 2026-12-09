@@ -68,6 +68,8 @@
 /vs-code.code-workspace.template
 /Makefile
 /sysui/desktop/macosx/LaunchConstraint.plist
+/CONF-FOR-BUILD
+/conftest*
 
 # make id
 /ID
