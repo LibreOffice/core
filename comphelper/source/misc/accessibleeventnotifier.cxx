@@ -32,9 +32,6 @@ using namespace ::comphelper;
 
 namespace {
 
-typedef std::pair< AccessibleEventNotifier::TClientId,
-        AccessibleEventObject > ClientEvent;
-
 typedef ::comphelper::OInterfaceContainerHelper4<XAccessibleEventListener> ListenerContainer;
 typedef std::unordered_map< AccessibleEventNotifier::TClientId, ListenerContainer > ClientMap;
 
