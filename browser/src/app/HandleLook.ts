@@ -154,17 +154,11 @@ class HandleLook {
 	*/
 	public static shareTheEightMoveOut: number = 0.5;
 
-	/*
-		how far the frame round several selected objects stands off from their box, as a share of
-		the size of a handle; the eight of each object reach out three quarters of a handle, the
-		eight of the frame sit on its lines and reach in half of one, so a quarter stays between
-	*/
-	public static shareOfTheSizeBeforeTheFrame: number = 1.5;
-
-	/// how far the frame round several selected objects stands off from their box, in core pixels
+	/// how far the middle of the band round several selected objects stands off from their box,
+	/// in core pixels; it stands where the band of a group does, the two may overlap
 	public static distanceOfTheFrame(): number {
 		return (
-			HandleLook.widthOf('framing') * HandleLook.shareOfTheSizeBeforeTheFrame
+			HandleLook.distanceBeforeASurround() + HandleLook.widthOfASurround() * 0.5
 		);
 	}
 
