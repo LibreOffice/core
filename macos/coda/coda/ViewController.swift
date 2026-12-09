@@ -456,6 +456,10 @@ class ViewController: NSViewController, WKScriptMessageHandlerWithReply, WKNavig
             document.readOnlyNoticeDismissed = true
             return (nil, nil)
         }
+        else if body == "EDITMODE on" || body == "EDITMODE off" {
+            document.isInEditMode = body == "EDITMODE on"
+            return (nil, nil)
+        }
         else if body == "PRINT" {
             guard COWrapper.isKitDocumentLoaded(document) else {
                 COWrapper.LOG_ERR("PRINT was ignored: the document is not loaded yet")

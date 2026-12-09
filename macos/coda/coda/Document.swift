@@ -59,6 +59,22 @@ class Document: NSDocument {
     /// The user dismissed the notice that the file cannot be written, on a page of this view.
     var readOnlyNoticeDismissed = false
 
+    /// The page of this view is in edit mode.
+    var isInEditMode = false {
+        didSet {
+            if isInEditMode != oldValue {
+                invalidateRestorableState()
+            }
+        }
+    }
+
+    /// The window of this view was restored from a session in which the page was in edit mode,
+    /// and the page has not loaded since.
+    private var restoredInEditMode = false
+
+    /// The key of isInEditMode in the restorable state of the window.
+    private static let editModeRestorationKey = "CODAEditMode"
+
     /// The secondary views of this document that are open.
     private var secondaryViews: [Document] = []
 
@@ -629,6 +645,23 @@ class Document: NSDocument {
      */
     private var isClosing = false
 
+    override func encodeRestorableState(with coder: NSCoder) {
+        super.encodeRestorableState(with: coder)
+        coder.encode(isInEditMode, forKey: Document.editModeRestorationKey)
+    }
+
+    /**
+     * The window controllers are made here, and the page starts loading with them, so the mode
+     * of the page is read from the state before that.
+     */
+    override func restoreWindow(withIdentifier identifier: NSUserInterfaceItemIdentifier,
+                                state: NSCoder,
+                                completionHandler: @escaping (NSWindow?, (any Error)?) -> Void) {
+        restoredInEditMode = state.decodeBool(forKey: Document.editModeRestorationKey)
+        super.restoreWindow(withIdentifier: identifier, state: state,
+                            completionHandler: completionHandler)
+    }
+
     /**
      * Clean up the temporary directory when the document closes.
      */
@@ -815,9 +848,10 @@ class Document: NSDocument {
         // Add lang and (potentially) darkTheme
         Document.addCommonCOOLQueryItems(to: &components)
 
-        if !isNewDocument {
+        if !isNewDocument && !restoredInEditMode {
             components.queryItems?.append(URLQueryItem(name: "startreadonly", value: "true"))
         }
+        restoredInEditMode = false
 
         if isWelcome {
             components.queryItems?.append(URLQueryItem(name: "welcome", value: "true"))

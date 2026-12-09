@@ -1406,7 +1406,7 @@ window.L.Map.include({
 		if (window.ThisIsTheiOSApp && window.mode.isTablet() && this._docLayer._docType === 'spreadsheet')
 			this.showCalcInputBar();
 
-		if (window.ThisIsTheAndroidApp)
+		if (window.ThisIsTheAndroidApp || window.ThisIsTheMacOSApp)
 			window.postMobileMessage('EDITMODE on');
 	},
 
@@ -1438,7 +1438,7 @@ window.L.Map.include({
 		// or core keeps its sidebar open and it cannot be reopened later.
 		this._sendViewReadOnly(true);
 
-		if (window.ThisIsTheAndroidApp)
+		if (window.ThisIsTheAndroidApp || window.ThisIsTheMacOSApp)
 			window.postMobileMessage('EDITMODE off');
 	},
 
