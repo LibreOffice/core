@@ -129,6 +129,9 @@ struct FilenameAndUri
 
     // Complete file: URI
     std::string uri;
+
+    // The document opens in edit mode rather than read-only, the first time its page loads.
+    bool startsInEditMode = false;
 };
 
 // One open document, shown as a tab of the tabbed window. The starter backstage is a tab too, at
@@ -196,6 +199,8 @@ struct DocumentTab
     bool sessionEndWaitsForSave = false;
     // The user dismissed the notice that the file cannot be written, on a page of this tab.
     bool readOnlyNoticeDismissed = false;
+    // The page of this tab is in edit mode.
+    bool isInEditMode = false;
     wil::com_ptr<ICoreWebView2Controller> webViewController;
     wil::com_ptr<ICoreWebView2> webView;
     std::thread app2js;
@@ -5298,6 +5303,9 @@ static void pageSaveEnded(DocumentTab& tab, bool saved)
         scheduleLiveViewLimit(*window, LIVE_VIEW_LIMIT_DELAY);
 }
 
+// The start of a command line argument that names a document to open in edit mode.
+static const wchar_t* const editModeArgumentPrefix = L"--edit=";
+
 // The longest time that the end of the session waits for the saves of the documents.
 static const ULONGLONG SESSION_END_SAVE_TIMEOUT = 30000;
 
@@ -5310,9 +5318,10 @@ static bool savedForSessionEnd = false;
 // and after a logout or a shutdown only when the user has turned on the restart of apps at sign-in.
 // The registration is the one in place when the session ends, so it follows each change to the
 // open documents. The documents go window by window, in the order of their tabs, as long as the
-// command line has room for them. A document of an account window has no file of its own, and a
-// recovered document that the user has not decided on opens at the next start anyway. With no
-// document to open, the app does not ask for a restart.
+// command line has room for them. A document whose page is in edit mode opens in edit mode again. A
+// document of an account window has no file of its own, and a recovered document that the user has
+// not decided on opens at the next start anyway. With no document to open, the app does not ask
+// for a restart.
 static void updateRestartRegistration()
 {
     std::wstring commandLine;
@@ -5332,7 +5341,8 @@ static void updateRestartRegistration()
 
             // A Windows path cannot hold a double quote.
             const std::wstring argument =
-                L'"' + Util::string_to_wide_string(fileUriToWindowsPath(uri)) + L'"';
+                L'"' + std::wstring(tab->isInEditMode ? editModeArgumentPrefix : L"") +
+                Util::string_to_wide_string(fileUriToWindowsPath(uri)) + L'"';
             const size_t length = commandLine.size() + (commandLine.empty() ? 0 : 1) +
                                   argument.size();
             if (length >= RESTART_MAX_CMD_LINE)
@@ -6198,9 +6208,14 @@ static void createDocumentView(int tabId)
                         // Saved choice wins, otherwise follow the system theme.
                         coolURL += darkModeEnabled() ? "&darkTheme=true" : "&darkTheme=false";
 
+                        // A document from an edit mode argument opens in edit mode the first
+                        // time, and a later load of its page starts read-only.
+                        const bool startsReadOnly = data->mode != DocumentMode::NEW &&
+                                                    !data->filenameAndUri.startsInEditMode;
+                        data->filenameAndUri.startsInEditMode = false;
                         if (data->mode != DocumentMode::STARTER)
                             coolURL +=
-                                std::string((data->mode != DocumentMode::NEW ? "&startreadonly=true" : "")) +
+                                std::string((startsReadOnly ? "&startreadonly=true" : "")) +
                                 std::string((data->mode == DocumentMode::WELCOME ? "&welcome=true" : ""));
 
                         if (data->firstViewTabId)
@@ -10285,6 +10300,11 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
             if (data.mode == DocumentMode::CLOUD_ACCOUNT && data.app2js.joinable())
                 endLocalSession(data);
         }
+        else if (s == L"EDITMODE on" || s == L"EDITMODE off")
+        {
+            data.isInEditMode = s == L"EDITMODE on";
+            updateRestartRegistration();
+        }
         else if (s == L"READONLYNOTICEDISMISSED")
         {
             // The tab passes this on to each page it loads for the document from now on.
@@ -11125,6 +11145,18 @@ Poco::Path Desktop::getConfigPath()
     return Poco::Path(localAppData);
 }
 
+// The document of a command line argument. An argument that starts with editModeArgumentPrefix
+// names a document that opens in edit mode.
+static FilenameAndUri documentArgument(const wchar_t* argument)
+{
+    std::wstring_view path(argument);
+    const bool editMode = path.starts_with(editModeArgumentPrefix);
+    if (editMode)
+        path.remove_prefix(std::wcslen(editModeArgumentPrefix));
+    const Poco::Path pocoPath(Util::wide_string_to_string(std::wstring(path)));
+    return { pocoPath.getFileName(), pathToURI(pocoPath), editMode };
+}
+
 static bool hasDocumentArguments()
 {
     return __argc > 1 && wcscmp(__wargv[1], L"--disable-background-networking") != 0;
@@ -11152,7 +11184,7 @@ static bool tryForwardToExistingInstance()
     if (hasDocumentArguments())
     {
         for (int i = 1; i < __argc; i++)
-            uris += pathToURI(Poco::Path(Util::wide_string_to_string(__wargv[i]))) + ' ';
+            uris += documentArgument(__wargv[i]).uri + ' ';
     }
     COPYDATASTRUCT data = { COPYDATA_OPENDOCUMENTS, static_cast<DWORD>(uris.size()), uris.data() };
 
@@ -11351,10 +11383,7 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int showWindowMode)
     else
     {
         for (int i = 1; i < __argc; i++)
-        {
-            auto path = Poco::Path(Util::wide_string_to_string(__wargv[i]));
-            filenamesAndUrisToOpen.push_back({ path.getFileName(), pathToURI(path) });
-        }
+            filenamesAndUrisToOpen.push_back(documentArgument(__wargv[i]));
     }
 
     fakeSocketSetLoggingCallback([](const std::string& line) { LOG_TRC_NOFILE(line); });
