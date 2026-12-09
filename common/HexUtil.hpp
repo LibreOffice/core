@@ -257,7 +257,7 @@ inline std::string dumpHex(const char* legend, const char* prefix,
 /// If @size is smaller than the encoded form needs, high-order hex digits are
 /// silently truncated to fit. A @size of 0 returns an empty view.
 inline std::string_view encodeId(char* buffer, std::size_t size, const std::uint64_t number,
-                                 int width, char pad = '0')
+                                 std::size_t width, char pad = '0')
 {
     if (buffer == nullptr || size == 0)
     {
@@ -266,19 +266,19 @@ inline std::string_view encodeId(char* buffer, std::size_t size, const std::uint
 
     // Skip leading (high-order) zeros, if any. For number == 0 we stop at
     // highNibble == 0 so we still emit a single '0' digit below.
-    int highNibble = (2 * sizeof(number) - 1) * 4;
+    std::size_t highNibble = (2 * sizeof(number) - 1) * 4;
     while ((number & (std::uint64_t(0xf) << highNibble)) == 0)
     {
         highNibble -= 4;
-        if (highNibble <= 0)
+        if (highNibble == 0)
             break;
     }
 
     // Pad, if necessary.
-    highNibble = NumUtil::narrowing<int>(std::min<std::size_t>(size - 1, highNibble / 4)) * 4;
-    width = NumUtil::narrowing<int>(std::min<std::int64_t>(size, width));
-    int outIndex = 0;
-    const int hexDigits = (highNibble / 4) + 1;
+    highNibble = std::min(size - 1, highNibble / 4) * 4;
+    width = std::min(size, width);
+    std::size_t outIndex = 0;
+    const std::size_t hexDigits = (highNibble / 4) + 1;
     for (; width > hexDigits; --width)
     {
         buffer[outIndex++] = pad;
@@ -287,7 +287,7 @@ inline std::string_view encodeId(char* buffer, std::size_t size, const std::uint
     // Hexify the remaining digits. We emit two chars per iteration when the
     // remaining bit count is byte-aligned, and a single leading char otherwise.
     static constexpr const char* const Hex = "0123456789abcdef";
-    int bits = highNibble + 4; // total bits of @number still to emit
+    std::size_t bits = highNibble + 4; // total bits of @number still to emit
     if ((bits & 7) != 0) // odd hex digits remaining: emit the leading nibble
     {
         bits -= 4;
@@ -310,7 +310,7 @@ inline std::string_view encodeId(char* buffer, std::size_t size, const std::uint
 }
 
 /// Hex-encode an integral ID into a string, with padding support.
-inline std::string encodeId(const std::uint64_t number, int width = 5, char pad = '0')
+inline std::string encodeId(const std::uint64_t number, std::size_t width = 5, char pad = '0')
 {
     char buffer[32];
     return std::string(encodeId(buffer, sizeof(buffer), number, width, pad));
@@ -318,7 +318,7 @@ inline std::string encodeId(const std::uint64_t number, int width = 5, char pad 
 
 /// Hex-encode an integral ID into a stream, with padding support.
 inline std::ostringstream& encodeId(std::ostringstream& oss, const std::uint64_t number,
-                                    int width = 5, char pad = '0')
+                                    std::size_t width = 5, char pad = '0')
 {
     char buffer[32];
     oss << encodeId(buffer, sizeof(buffer), number, width, pad);
