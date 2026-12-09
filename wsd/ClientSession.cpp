@@ -5541,16 +5541,25 @@ bool ClientSession::handleKitToClientMessage(const std::shared_ptr<Message>& pay
         // view is included, so this replaces the single forward below.
         docBroker->broadcastMessage(firstLine);
 
-        // The host may give or take access by the label, once it has stored it.
+        // The host may give or take access by the label, once it has stored it, and a file plugin
+        // hears of it.
+        FilePlugin::SecurityLabelChange change;
         Poco::JSON::Object::Ptr object;
-        bool removed = false;
         if (JsonUtil::parseJSON(firstLine, object))
         {
-            const Poco::JSON::Object::Ptr state = object->getObject("state");
-            removed = state && state->optValue<std::string>("action", std::string()) == "removed";
+            if (const Poco::JSON::Object::Ptr state = object->getObject("state"))
+            {
+                change.action = state->optValue<std::string>("action", std::string());
+                change.oldClassification =
+                    state->optValue<std::string>("oldClassification", std::string());
+                change.classification =
+                    state->optValue<std::string>("classification", std::string());
+                change.oldMarking = state->optValue<std::string>("oldMarking", std::string());
+                change.marking = state->optValue<std::string>("marking", std::string());
+            }
         }
 
-        docBroker->onSecurityLabelChanged(client_from_this(), removed);
+        docBroker->onSecurityLabelChanged(client_from_this(), change);
         return true;
     }
     else if (tokens.size() == 2 && tokens.equals(0, "statechanged:"))

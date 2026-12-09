@@ -306,6 +306,14 @@ public:
     askCanJoin(const Authorization& auth, const std::shared_ptr<SocketPoll>& poll,
                std::function<void(FilePlugin::Access)> onAnswer) const;
 
+    /// Tells the file plugin that the user with auth changed the security label inside the
+    /// document. It does not wait: onAnswer gets the answer in the thread of poll, as long as the
+    /// returned question lives. Returns nothing when the plugin does not take the change.
+    [[nodiscard]] std::unique_ptr<FilePlugin::Question>
+    tellLabelChanged(const Authorization& auth, const FilePlugin::SecurityLabelChange& change,
+                     const std::shared_ptr<SocketPoll>& poll,
+                     std::function<void(FilePlugin::Access)> onAnswer) const;
+
 protected:
     struct WopiUploadDetails
     {

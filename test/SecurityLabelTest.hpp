@@ -126,19 +126,26 @@ protected:
 
     /// Gives the view of the first user the label, with the payload the kit sends. An empty
     /// marking removes the label.
-    void changeLabel(const std::string& marking)
+    void changeLabel(const std::string& marking, const std::string& classification = std::string())
     {
         std::string action;
+        std::string oldMarking;
+        std::string oldClassification;
         {
             std::lock_guard<std::mutex> lock(_mutex);
             action = marking.empty() ? "removed" : _pendingLabel.empty() ? "applied" : "changed";
+            oldMarking = _pendingLabel;
+            oldClassification = _pendingClassification;
             _pendingLabel = marking;
+            _pendingClassification = classification;
             _labelChanged = true;
         }
 
         const std::string message =
             "statechanged: {\"commandName\":\".uno:SecurityLabel\",\"state\":{\"action\":\"" +
-            action + "\",\"marking\":\"" + marking + "\"}}";
+            action + "\",\"marking\":\"" + marking + "\",\"oldMarking\":\"" + oldMarking +
+            "\",\"classification\":\"" + classification + "\",\"oldClassification\":\"" +
+            oldClassification + "\"}}";
         TST_LOG("Changing the label: " << message);
         const std::shared_ptr<ClientSession> session = getSession(_tokens[0]);
         const std::shared_ptr<DocumentBroker> docBroker = session->getDocumentBroker();
@@ -481,6 +488,8 @@ private:
     /// The label of the latest change, and the one the host stores. Empty when there is none.
     std::string _pendingLabel;
     std::string _storedLabel;
+    /// The classification of the latest change.
+    std::string _pendingClassification;
 
     std::atomic_bool _running;
     std::atomic_bool _labelChanged;

@@ -1,0 +1,9 @@
+#!/bin/sh
+# test/data/file-plugin-label without "label" in its commands, so coolwsd must not run it.
+
+if [ "$1" = version ]; then
+    echo protocol=1
+    echo commands=join in out
+    exit 0
+fi
+exec "$(dirname -- "$0")/file-plugin-label" "$@"

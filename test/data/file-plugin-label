@@ -1,0 +1,27 @@
+#!/bin/sh
+# A file plugin that passes documents through unchanged and takes security label changes: it
+# records every "label" run, and refuses it for the token "label-refused".
+# Usage: file-plugin-label version | file-plugin-label join SOURCE |
+#        file-plugin-label in SOURCE TARGET | file-plugin-label out SOURCE TARGET NAME [ORIGINAL] |
+#        file-plugin-label label NAME OLD NEW
+
+case "$1" in
+version)
+    echo protocol=1
+    echo commands=join in out label
+    ;;
+join)
+    ;;
+in|out)
+    cat -- "$2" > "$3"
+    ;;
+label)
+    printf '%s|%s|%s|%s|%s|%s\n' "$2" "$3" "$4" "$COOL_SECURITY_LABEL_ACTION" \
+        "$COOL_SECURITY_LABEL_OLD_MARKING" "$COOL_SECURITY_LABEL_MARKING" \
+        >> "/tmp/file-plugin-label.$PPID"
+    if [ "$WOPI_ACCESS_TOKEN" = label-refused ]; then exit 77; fi
+    ;;
+*)
+    exit 2
+    ;;
+esac

@@ -616,6 +616,13 @@ public:
     /// Called when a new client session is added to a DocumentBroker.
     virtual void onDocBrokerAddSession(const std::string&, const std::shared_ptr<ClientSession>&) {}
 
+    /// Called when a DocumentBroker gets the file plugin's answer to a change of the security
+    /// label: the name of the answer, e.g. "Allowed".
+    virtual void onFilePluginLabelAnswer(const std::string& /*docKey*/,
+                                         const std::string& /*answer*/)
+    {
+    }
+
     /// Called when a DocumentBroker starts taking a client session out: saving for
     /// it, unlocking with it and disconnecting it from the Kit. That happens once
     /// per session; onDocBrokerRemoveSession follows when it is finally dropped.

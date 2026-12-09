@@ -882,6 +882,15 @@ WopiStorage::askCanJoin(const Authorization& auth, const std::shared_ptr<SocketP
     return FilePlugin::checkAccess(auth, original, poll, std::move(onAnswer));
 }
 
+std::unique_ptr<FilePlugin::Question>
+WopiStorage::tellLabelChanged(const Authorization& auth,
+                              const FilePlugin::SecurityLabelChange& change,
+                              const std::shared_ptr<SocketPoll>& poll,
+                              std::function<void(FilePlugin::Access)> onAnswer) const
+{
+    return FilePlugin::labelChanged(auth, _storageFilename, change, poll, std::move(onAnswer));
+}
+
 bool WopiStorage::keepOriginal(const std::string& path)
 {
     if (getPluginDirectory().empty())

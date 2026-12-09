@@ -31,9 +31,13 @@
 #include <Poco/Net/HTTPRequest.h>
 #include <Poco/Util/LayeredConfiguration.h>
 
+#include <fstream>
+#include <iterator>
+#include <mutex>
 #include <sstream>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include <unistd.h>
 
@@ -891,6 +895,95 @@ public:
     }
 };
 
+/// A user applies a security label and then changes it, and coolwsd tells the file plugin each
+/// time: test/data/file-plugin-label records the classifications it gets as arguments and the
+/// action and markings in its environment, and refuses the change for "label-refused". Its answer
+/// changes nothing, so the save of the label reaches storage and the user keeps their view. A
+/// plugin that does not list "label" in its commands is not run.
+class UnitWOPIFilePluginLabel : public SecurityLabelTest
+{
+    const std::string _plugin;
+    /// The answers expected, comma-separated, or empty when the plugin must not run.
+    const std::string _expectedAnswers;
+    /// Where test/data/file-plugin-label records its "label" runs.
+    const std::string _recordFile;
+
+    std::mutex _answersMutex;
+    std::vector<std::string> _answers;
+
+public:
+    UnitWOPIFilePluginLabel(const std::string& name, const std::string& token,
+                            const std::string& plugin, const std::string& expectedAnswers)
+        : SecurityLabelTest("UnitWOPIFilePluginLabel" + name, { token })
+        , _plugin(plugin)
+        , _expectedAnswers(expectedAnswers)
+        , _recordFile("/tmp/file-plugin-label." + std::to_string(getpid()))
+    {
+    }
+
+    ~UnitWOPIFilePluginLabel() { FileUtil::removeFile(_recordFile); }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        SecurityLabelTest::configure(config);
+
+        useFilePlugin(config, _plugin);
+        config.setUInt("storage.wopi.file_plugin.timeout_secs", 30);
+
+        // The tests of this coolwsd share the record, as its name has the pid.
+        FileUtil::removeFile(_recordFile);
+    }
+
+    void onViewsLoaded() override { changeLabel("GBR SECRET", "SECRET"); }
+
+    void onFilePluginLabelAnswer(const std::string& /*docKey*/,
+                                 const std::string& answer) override
+    {
+        TST_LOG("The file plugin answers " << answer << " to the label change");
+        std::size_t count;
+        {
+            std::lock_guard<std::mutex> lock(_answersMutex);
+            _answers.push_back(answer);
+            count = _answers.size();
+        }
+
+        // One change at a time, so that the record has them in order.
+        if (count == 1)
+            changeLabel("GBR OFFICIAL", "OFFICIAL");
+    }
+
+    bool isSettled() override
+    {
+        std::lock_guard<std::mutex> lock(_answersMutex);
+        const std::size_t expected = _expectedAnswers.empty() ? 0 : 2;
+        return _answers.size() == expected && getUploadedCount() > 0;
+    }
+
+    void verify() override
+    {
+        std::string answers;
+        {
+            std::lock_guard<std::mutex> lock(_answersMutex);
+            for (const std::string& answer : _answers)
+                answers += (answers.empty() ? "" : ",") + answer;
+        }
+        LOK_ASSERT_EQUAL_MESSAGE("Expected the plugin's answers", _expectedAnswers, answers);
+
+        std::ifstream recordStream(_recordFile);
+        const std::string record((std::istreambuf_iterator<char>(recordStream)),
+                                 std::istreambuf_iterator<char>());
+        const std::string expected =
+            _expectedAnswers.empty()
+                ? std::string()
+                : "0||SECRET|applied||GBR SECRET\n"
+                  "0|SECRET|OFFICIAL|changed|GBR SECRET|GBR OFFICIAL\n";
+        LOK_ASSERT_EQUAL_MESSAGE("Expected the label runs", expected, record);
+
+        LOK_ASSERT_EQUAL_MESSAGE("Expected the user to keep their view", std::string(),
+                                 getRemoved());
+    }
+};
+
 UnitBase** unit_create_wsd_multi(void)
 {
     return new UnitBase* []{
@@ -905,6 +998,12 @@ UnitBase** unit_create_wsd_multi(void)
         new UnitWOPIFilePluginOutOriginal(),
         new UnitWOPIFilePluginJoin("editor2", true),
         new UnitWOPIFilePluginJoin("refused", false),
+        new UnitWOPIFilePluginLabel("Allowed", "editor", TDOC "/file-plugin-label",
+                                    "Allowed,Allowed"),
+        new UnitWOPIFilePluginLabel("Refused", "label-refused", TDOC "/file-plugin-label",
+                                    "Refused,Refused"),
+        new UnitWOPIFilePluginLabel("Unlisted", "editor", TDOC "/file-plugin-label-unlisted",
+                                    std::string()),
         nullptr,
     };
 }

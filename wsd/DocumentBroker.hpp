@@ -26,6 +26,7 @@
 #include <common/ThreadRole.hpp>
 #include <common/Util.hpp>
 #include <net/Socket.hpp>
+#include <wsd/FilePlugin.hpp>
 #include <wsd/QuarantineUtil.hpp>
 #include <wsd/RemoteLinks.hpp>
 #include <wsd/ServerAuditUtil.hpp>
@@ -607,8 +608,9 @@ public:
     /// A security label was applied, changed or removed in the given session's view. The
     /// host decides access from the label it stores, so save and upload now; once that upload
     /// succeeds, ask the host whether each user may still access the document, unless the label
-    /// was removed.
-    void onSecurityLabelChanged(const std::shared_ptr<ClientSession>& session, bool removed);
+    /// was removed. A file plugin is told of the change too.
+    void onSecurityLabelChanged(const std::shared_ptr<ClientSession>& session,
+                                const FilePlugin::SecurityLabelChange& change);
 
     /// Sends a raw text frame to the kit child process, without a view prefix.
     bool sendTextFrameToKit(const std::string& message);
@@ -1169,6 +1171,11 @@ private:
 
     /// Saves for the latest security-label change when no save has been asked for since.
     void saveForSecurityLabel();
+
+    /// Tells the file plugin, if there is one, that the user of session changed the security
+    /// label inside the document. Its answer is only logged.
+    void tellFilePluginLabelChanged(const std::shared_ptr<ClientSession>& session,
+                                    const FilePlugin::SecurityLabelChange& change);
 
     /// Asks the host, with each view's own token, whether its user may still access the
     /// document after a security-label change.
@@ -2502,6 +2509,10 @@ private:
 #if !MOBILEAPP
     /// The open questions to the file plugin about users who join, by session id.
     std::map<std::string, std::unique_ptr<FilePlugin::Question>> _joinQuestions;
+
+    /// The security label changes that the file plugin is told of, until it answers.
+    std::map<std::uint64_t, std::unique_ptr<FilePlugin::Question>> _labelQuestions;
+    std::uint64_t _labelQuestionCount = 0;
 #endif // !MOBILEAPP
 
     /// Security-label changes are numbered, so that we know which of them a file holds.

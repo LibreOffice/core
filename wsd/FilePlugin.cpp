@@ -65,6 +65,7 @@ constexpr std::string_view Join = "join";
 constexpr std::string_view Name = "name";
 constexpr std::string_view In = "in";
 constexpr std::string_view Out = "out";
+constexpr std::string_view Label = "label";
 
 /// The version of the protocol that coolwsd speaks with the program.
 constexpr std::string_view ProtocolVersion = "1";
@@ -170,11 +171,13 @@ std::chrono::seconds getTimeout()
         "storage.wopi.file_plugin.timeout_secs", 60);
 }
 
-/// Starts program with args for the user with accessToken. Its standard output is a pipe, whose
-/// read end, which does not block, goes to outputFd. what names the call in the log.
+/// Starts program with args for the user with accessToken, with the variables env in its
+/// environment as well. Its standard output is a pipe, whose read end, which does not block, goes
+/// to outputFd. what names the call in the log.
 /// Returns the pid of the program, or -1 when it cannot run.
 pid_t startProgram(const std::string& program, const std::vector<std::string>& args,
-                   const std::string& what, const std::string& accessToken, int& outputFd)
+                   const std::string& what, const std::string& accessToken, int& outputFd,
+                   std::vector<std::string> env = {})
 {
     int pipeFds[2];
     if (Syscall::pipe2(pipeFds, O_CLOEXEC) != 0 ||
@@ -187,9 +190,9 @@ pid_t startProgram(const std::string& program, const std::vector<std::string>& a
     LOG_DBG("File plugin [" << program << "] " << what << " starts");
     // The token goes in the environment, because the arguments of a process are visible to
     // every user of the machine.
+    env.push_back("WOPI_ACCESS_TOKEN=" + accessToken);
     const pid_t pid =
-        ProcUtil::spawnProgram(program, args, pipeFds[1], { "WOPI_ACCESS_TOKEN=" + accessToken },
-                               /*ownProcessGroup=*/true);
+        ProcUtil::spawnProgram(program, args, pipeFds[1], env, /*ownProcessGroup=*/true);
     ::close(pipeFds[1]);
     if (pid <= 0)
     {
@@ -677,11 +680,12 @@ void answerLater(const AskedQuestion& question, Access access,
 
 /// Runs the program with args for the user with accessToken without waiting for it: onAnswer gets
 /// its answer in the thread of poll, also when it cannot run, as long as the returned Question
-/// lives. what names the call in the log.
+/// lives. what names the call in the log. env holds more variables for its environment.
 std::unique_ptr<Question> askProgram(const std::vector<std::string>& args, const std::string& what,
                                      const std::string& accessToken,
                                      const std::shared_ptr<SocketPoll>& poll,
-                                     std::function<void(Access)> onAnswer)
+                                     std::function<void(Access)> onAnswer,
+                                     std::vector<std::string> env = {})
 {
     assert(poll && "Expected a poll to answer in");
 
@@ -697,7 +701,8 @@ std::unique_ptr<Question> askProgram(const std::vector<std::string>& args, const
     {
         const auto start = std::chrono::steady_clock::now();
         int outputFd = -1;
-        const pid_t pid = startProgram(program, args, what, accessToken, outputFd);
+        const pid_t pid =
+            startProgram(program, args, what, accessToken, outputFd, std::move(env));
         if (pid > 0)
             watch = std::make_shared<ProgramWatch>(outputFd, pid, program, what, start,
                                                    question->answer());
@@ -806,6 +811,33 @@ std::unique_ptr<Question> saveFile(const Authorization& auth, const std::string&
 
                           onSaved(access);
                       });
+}
+
+std::unique_ptr<Question> labelChanged(const Authorization& auth,
+                                       const std::string& wopiBaseFileName,
+                                       const SecurityLabelChange& change,
+                                       const std::shared_ptr<SocketPoll>& poll,
+                                       std::function<void(Access)> onAnswer)
+{
+    const std::string program = getPath();
+    if (program.empty())
+        return nullptr;
+
+    const std::optional<std::set<std::string>> commands = commandsOf(program);
+    if (!commands || !commands->contains(std::string(Label)))
+    {
+        LOG_DBG("File plugin [" << program << "] is not told of security label changes");
+        return nullptr;
+    }
+
+    const std::string what =
+        std::string(Label) + " [" + Anonymizer::anonymizeUrl(wopiBaseFileName) + ']';
+    return askProgram({ std::string(Label), wopiBaseFileName, change.oldClassification,
+                        change.classification },
+                      what, auth.getAccessToken(), poll, std::move(onAnswer),
+                      { "COOL_SECURITY_LABEL_ACTION=" + change.action,
+                        "COOL_SECURITY_LABEL_MARKING=" + change.marking,
+                        "COOL_SECURITY_LABEL_OLD_MARKING=" + change.oldMarking });
 }
 
 } // namespace FilePlugin

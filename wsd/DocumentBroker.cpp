@@ -6706,19 +6706,21 @@ void DocumentBroker::endActivity()
 }
 
 void DocumentBroker::onSecurityLabelChanged(
-    [[maybe_unused]] const std::shared_ptr<ClientSession>& session, [[maybe_unused]] bool removed)
+    [[maybe_unused]] const std::shared_ptr<ClientSession>& session,
+    [[maybe_unused]] const FilePlugin::SecurityLabelChange& change)
 {
     ASSERT_CORRECT_THREAD();
 
 #if !MOBILEAPP
     ++_labelGeneration;
-    if (removed)
+    if (change.action == "removed")
         _labelGenerationRemoved = _labelGeneration;
 
     _labelSession = session;
     LOG_INF("Security label change #" << _labelGeneration << " in session [" << session->getId()
                                       << "] of docKey [" << _docKey
                                       << "]. Saving it, for the host to re-check access");
+    tellFilePluginLabelChanged(session, change);
     saveForSecurityLabel();
 #endif
 }
@@ -9735,6 +9737,40 @@ void DocumentBroker::askFilePluginAboutJoin(const std::shared_ptr<ClientSession>
     }
 
     _joinQuestions[sessionId] = std::move(question);
+}
+
+void DocumentBroker::tellFilePluginLabelChanged(const std::shared_ptr<ClientSession>& session,
+                                                const FilePlugin::SecurityLabelChange& change)
+{
+    ASSERT_CORRECT_THREAD();
+
+    WopiStorage* wopiStorage = dynamic_cast<WopiStorage*>(_storage.get());
+    if (!wopiStorage || !FilePlugin::isEnabled())
+        return;
+
+    // The question belongs to the document, so it stops when the document closes.
+    const std::uint64_t id = ++_labelQuestionCount;
+    std::unique_ptr<FilePlugin::Question> question = wopiStorage->tellLabelChanged(
+        session->getAuthorization(), change, _poll,
+        [this, id](FilePlugin::Access access)
+        {
+            ASSERT_CORRECT_THREAD();
+            _labelQuestions.erase(id);
+
+            if (access == FilePlugin::Access::Allowed)
+                LOG_INF("The file plugin took the security label change of docKey [" << _docKey
+                                                                                     << ']');
+            else
+                LOG_WRN("The file plugin answers " << access
+                                                   << " to the security label change of docKey ["
+                                                   << _docKey << "], which changes nothing");
+
+            UNITWSD_CALL_INSTANCE(_unitWsd, onFilePluginLabelAnswer(
+                                                _docKey, std::string(FilePlugin::nameShort(access))));
+        });
+
+    if (question)
+        _labelQuestions.emplace(id, std::move(question));
 }
 #endif // !MOBILEAPP
 

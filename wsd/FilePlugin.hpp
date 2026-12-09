@@ -33,6 +33,16 @@ bool isEnabled();
 /// Failed: the plugin could not answer.
 STATE_ENUM(Access, Allowed, Refused, Failed);
 
+/// A change of the security label inside a document, as the kit reports it.
+struct SecurityLabelChange
+{
+    std::string action; ///< applied, changed or removed.
+    std::string oldClassification; ///< Empty when the document had no label.
+    std::string classification; ///< Empty when the label was removed.
+    std::string oldMarking;
+    std::string marking;
+};
+
 /// A question that the plugin has not answered yet. Destroying it withdraws the question, and
 /// the answer is then not given.
 class Question
@@ -66,6 +76,15 @@ Access openFile(const Authorization& auth, const std::string& fileFromWopi,
 saveFile(const Authorization& auth, const std::string& localFile, const std::string& fileToWopi,
          const std::string& originalFromWopi, const std::string& wopiBaseFileName,
          const std::shared_ptr<SocketPoll>& poll, std::function<void(Access)> onSaved);
+
+/// Tells the plugin that the user changed the security label inside the document that storage
+/// calls wopiBaseFileName.
+/// onAnswer gets the answer later, in the thread of poll, while the returned Question lives.
+/// Returns null, and runs nothing, when the plugin does not take the "label" command.
+[[nodiscard]] std::unique_ptr<Question>
+labelChanged(const Authorization& auth, const std::string& wopiBaseFileName,
+             const SecurityLabelChange& change, const std::shared_ptr<SocketPoll>& poll,
+             std::function<void(Access)> onAnswer);
 } // namespace FilePlugin
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

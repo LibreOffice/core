@@ -62,3 +62,15 @@ name NAME
         filename=NEW
     NEW: a plain file name, which the document has everywhere but in storage. Without the line,
     or without the command, the name stays NAME.
+
+label NAME OLD NEW
+
+    Optional. Run when a user changes the security label inside the document, for that user.
+    coolwsd only logs the exit status: the change and the save that follows it go on. The run is
+    killed when the document closes.
+    NAME: the file name of the document in storage.
+    OLD: the classification of the label before the change, empty when the document had none.
+    NEW: the classification of the label after the change, empty when it was removed.
+    COOL_SECURITY_LABEL_ACTION in the environment: "applied", "changed" or "removed".
+    COOL_SECURITY_LABEL_OLD_MARKING and COOL_SECURITY_LABEL_MARKING in the environment: the
+    marking of the label before and after the change.
