@@ -3555,20 +3555,17 @@ void CairoPixelProcessor2D::processFillGradientPrimitive2D(
                 break;
             }
             case css::awt::GradientStyle_RADIAL:
+            {
+                // use specialized renderer for this case - radial
+                processFillGradientPrimitive2D_radial_elliptical(rFillGradientPrimitive2D);
+                break;
+            }
             case css::awt::GradientStyle_ELLIPTICAL:
             {
-                // use specialized renderer for this cases - radial, elliptical
-
-                //  NOTE for css::awt::GradientStyle_ELLIPTICAL:
-                // The first time ever I will accept slight deviations for the
-                // elliptical case here due to it's old chaotic move-two-pixels inside
-                // rendering method that cannot be patched into a lineartransformation
-                // and is hard/difficult to support in more modern systems. Differences
-                // are small and mostly would be visible *if* in steps-mode what is
-                // also rare. IF that should make problems reactivation of that case
-                // for the default case below is possible. main reason is that speed
-                // for direct rendering in cairo is much better.
-                processFillGradientPrimitive2D_radial_elliptical(rFillGradientPrimitive2D);
+                // the elliptical steps move all sides in by the same amount, so the ellipses
+                // change their shape from step to step down to a line; no cairo gradient does
+                // that, so paint the steps decomposed
+                processFillGradientPrimitive2D_fallback_decompose(rFillGradientPrimitive2D);
                 break;
             }
             case css::awt::GradientStyle_SQUARE:
