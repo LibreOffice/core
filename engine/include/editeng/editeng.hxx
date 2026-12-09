@@ -374,6 +374,10 @@ public:
 
     bool            IsInSelectionMode() const;
 
+    /// Is in the process of a merged paste, that loses most source formatting.
+    bool            IsInMergedPaste() const;
+    void            SetInMergedPaste(bool bInMergedPaste);
+
     void StripPortions(StripPortionsHelper& rStripPortionsHelper);
     // Strip the portions clipped to rClipRect, in document coordinates with
     // the text origin at (0, 0). A line whose vertical extent falls entirely

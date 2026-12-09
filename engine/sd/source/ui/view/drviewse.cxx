@@ -32,7 +32,9 @@
 #include <comphelper/kit.hxx>
 #include <comphelper/propertyvalue.hxx>
 #include <comphelper/scopeguard.hxx>
+#include <editeng/editeng.hxx>
 #include <editeng/editstat.hxx>
+#include <editeng/outliner.hxx>
 #include <editeng/outlobj.hxx>
 #include <vcl/svapp.hxx>
 #include <vcl/weld.hxx>
@@ -1815,6 +1817,35 @@ void DrawViewShell::FuSupport(SfxRequest& rReq)
         case SID_PASTE:
         {
             weld::WaitObject aWait(GetFrameWeld());
+
+            // See if we should do a merged paste.
+            bool bMerged = false;
+            const SfxBoolItem* pMerged = rReq.GetArg<SfxBoolItem>(FN_PARAM_4);
+            if (pMerged)
+                bMerged = pMerged->GetValue();
+            bool bSetMergedPaste = false;
+            if (bMerged && mpDrawView)
+            {
+                if (OutlinerView* pOLV = mpDrawView->GetTextEditOutlinerView())
+                {
+                    pOLV->GetOutliner().GetEditEngine().SetInMergedPaste(true);
+                    bSetMergedPaste = true;
+                }
+            }
+            comphelper::ScopeGuard g(
+                [this, bSetMergedPaste]
+                {
+                    // Re-fetch: DoPaste() below may end the text edit.
+                    if (!bSetMergedPaste || !mpDrawView)
+                    {
+                        return;
+                    }
+
+                    if (OutlinerView* pOLV = mpDrawView->GetTextEditOutlinerView())
+                    {
+                        pOLV->GetOutliner().GetEditEngine().SetInMergedPaste(false);
+                    }
+                });
 
             if(HasCurrentFunction())
             {

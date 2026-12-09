@@ -684,6 +684,7 @@ private:
     bool mbIsFormatting : 1;
     bool mbFormatted : 1;
     bool mbInSelection : 1;
+    bool mbInMergedPaste : 1;
     bool mbIsInUndo : 1;
     bool mbUpdateLayout : 1;
     bool mbUndoEnabled : 1;
@@ -1190,6 +1191,11 @@ public:
     void            SetModifyHdl( const Link<LinkParamNone*,void>& rLink ) { maModifyHdl = rLink; }
 
     bool IsInSelectionMode() const { return mbInSelection; }
+
+    bool IsInMergedPaste() const { return mbInMergedPaste; }
+
+    /// In merged paste, clear most character-range items from rSet.
+    void FilterMergedPasteCharItems(SfxItemSet& rSet) const;
 
 //  For Undo/Redo
     void            Undo( EditView* pView );

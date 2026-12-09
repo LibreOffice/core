@@ -779,6 +779,13 @@ void EditEngine::SetInSelectionMode(bool b)
     getImpl().mbInSelection = b;
 }
 
+bool EditEngine::IsInMergedPaste() const { return getImpl().IsInMergedPaste(); }
+
+void EditEngine::SetInMergedPaste(bool bInMergedPaste)
+{
+    getImpl().mbInMergedPaste = bInMergedPaste;
+}
+
 bool EditEngine::PostKeyEvent( const KeyEvent& rKeyEvent, EditView* pEditView, vcl::Window const * pFrameWin )
 {
     return getImpl().PostKeyEvent(rKeyEvent, pEditView, pFrameWin);

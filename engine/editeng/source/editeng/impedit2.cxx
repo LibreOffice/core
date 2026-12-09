@@ -125,6 +125,7 @@ ImpEditEngine::ImpEditEngine( EditEngine* pEE, SfxItemPool* pItemPool, Outliner*
     mbIsFormatting(false),
     mbFormatted(false),
     mbInSelection(false),
+    mbInMergedPaste(false),
     mbIsInUndo(false),
     mbUpdateLayout(true),
     mbUndoEnabled(true),

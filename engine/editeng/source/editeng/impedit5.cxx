@@ -18,6 +18,7 @@
  */
 
 #include <memory>
+#include <optional>
 #include "impedit.hxx"
 #include <comphelper/kit.hxx>
 #include <editeng/editeng.hxx>
@@ -492,7 +493,32 @@ SfxItemSet ImpEditEngine::GetAttribs( sal_Int32 nPara, sal_Int32 nStart, sal_Int
 }
 
 
-void ImpEditEngine::SetAttribs( EditSelection aSel, const SfxItemSet& rSet, SetAttribsMode nSpecial, bool bSetSelection )
+void ImpEditEngine::FilterMergedPasteCharItems(SfxItemSet& rSet) const
+{
+    assert(mbInMergedPaste);
+    for (sal_uInt16 nWhich = EE_CHAR_START; nWhich <= EE_CHAR_END; ++nWhich)
+    {
+        switch (nWhich)
+        {
+            // Bold
+            case sal_uInt16(EE_CHAR_WEIGHT):
+            case sal_uInt16(EE_CHAR_WEIGHT_CJK):
+            case sal_uInt16(EE_CHAR_WEIGHT_CTL):
+            // Italic
+            case sal_uInt16(EE_CHAR_ITALIC):
+            case sal_uInt16(EE_CHAR_ITALIC_CJK):
+            case sal_uInt16(EE_CHAR_ITALIC_CTL):
+            // Underline
+            case sal_uInt16(EE_CHAR_UNDERLINE):
+                continue;
+            default:
+                rSet.ClearItem(nWhich);
+                break;
+        }
+    }
+}
+
+void ImpEditEngine::SetAttribs( EditSelection aSel, const SfxItemSet& rUnfiltered, SetAttribsMode nSpecial, bool bSetSelection )
 {
     aSel.Adjust( maEditDoc );
 
@@ -503,6 +529,14 @@ void ImpEditEngine::SetAttribs( EditSelection aSel, const SfxItemSet& rSet, SetA
 
     sal_Int32 nStartNode = maEditDoc.GetPos( aSel.Min().GetNode() );
     sal_Int32 nEndNode = maEditDoc.GetPos( aSel.Max().GetNode() );
+
+    std::optional<SfxItemSet> oFilteredSet;
+    if (mbInMergedPaste)
+    {
+        oFilteredSet.emplace(rUnfiltered);
+        FilterMergedPasteCharItems(*oFilteredSet);
+    }
+    const SfxItemSet& rSet = oFilteredSet ? *oFilteredSet : rUnfiltered;
 
     if (IsUndoEnabled() && !IsInUndo() && maStatus.DoUndoAttribs())
     {
@@ -706,9 +740,20 @@ void ImpEditEngine::RemoveCharAttribs( sal_Int32 nPara, sal_uInt16 nWhich, bool 
     pPortion->MarkSelectionInvalid( 0 );
 }
 
-void ImpEditEngine::SetParaAttribs( sal_Int32 nPara, const SfxItemSet& rSet )
+void ImpEditEngine::SetParaAttribs( sal_Int32 nPara, const SfxItemSet& rUnfiltered )
 {
     ContentNode& rNode = maEditDoc.GetObject( nPara );
+
+    std::optional<SfxItemSet> oFilteredSet;
+    if (mbInMergedPaste)
+    {
+        // Get the existing set, filter the incoming set, then merge with the existing set.
+        oFilteredSet.emplace(rNode.GetContentAttribs().GetItems());
+        SfxItemSet aFiltered(rUnfiltered);
+        FilterMergedPasteCharItems(aFiltered);
+        oFilteredSet->Put(aFiltered);
+    }
+    const SfxItemSet& rSet = oFilteredSet ? *oFilteredSet : rUnfiltered;
 
     if ( rNode.GetContentAttribs().GetItems() == rSet )
         return;
