@@ -3,6 +3,10 @@
 	left: 50%;
 	top: 50%;
 	transform: translate(-50%, -50%);
+	display: flex;
+	flex-direction: column;
+	max-width: 100vw;
+	max-height: 100vh;
 }
 
 .iframe-settings-content {
@@ -11,13 +15,16 @@
 	display: flex;
 	flex-direction: column;
 	width: 800px;
+	max-width: 100%;
 	height: 512px;
+	min-height: 0;
 	justify-content: center;
 }
 
 .iframe-settings-modal {
 	display: flex;
-	min-height: 460px;
+	height: 460px;
+	min-height: 0;
 	justify-content: center;
 	align-items: center;
 	border: 0;
