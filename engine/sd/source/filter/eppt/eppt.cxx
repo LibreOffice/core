@@ -759,8 +759,8 @@ bool PPTWriter::ImplCreateDocument()
     mpPptEscherEx->AddAtom( 40, EPP_DocumentAtom, 1 );
     mpStrm->WriteUInt32( nWidth )                           // Slide Size in Master coordinates X
            .WriteUInt32( nHeight )                          //   "     "   "    "        "      Y
-           .WriteInt32( maNotesPageSize.Width )     // Notes Page Size                  X
-           .WriteInt32( maNotesPageSize.Height )    //   "     "   "                    Y
+           .WriteInt32( maDestNotesPageSize.Width )  // Notes Page Size                  X
+           .WriteInt32( maDestNotesPageSize.Height ) //   "     "   "                    Y
            .WriteInt32( 1 ).WriteInt32( 2 );            // the scale used when the Powerpoint document is embedded. the default is 1:2
     mpPptEscherEx->InsertPersistOffset( EPP_MAINNOTESMASTER_PERSIST_KEY, mpStrm->Tell() );
     mpStrm->WriteUInt32( 0 )                        // Reference to NotesMaster ( 0 if none );

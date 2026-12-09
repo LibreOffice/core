@@ -711,6 +711,21 @@ const char* getSlideSizeType(sal_Int64 nWidth, sal_Int64 nHeight)
     return nullptr;
 }
 
+/// Converts the width or height of a page to EMU. nMasterUnits is the size in master units (1/576
+/// inch), and nMm100 is the same size in 1/100 mm. The size in master units is written when nMm100
+/// equals that size rounded or truncated to 1/100 mm. Slide sizes of the slide size types are whole
+/// master units, and so are most sizes in PPTX files, which are read rounded.
+/// Otherwise nMm100 is converted directly, because convertinging to master units first would
+/// introduce further conversion error.
+sal_Int64 lcl_ConvertPageSizeToEMU(sal_Int32 nMasterUnits, sal_Int32 nMm100)
+{
+    sal_Int64 nFromMasterUnits = PPTtoEMU(nMasterUnits);
+    if (oox::drawingml::convertEmuToHmm(nFromMasterUnits) == nMm100
+        || nFromMasterUnits / 360 == nMm100)
+        return nFromMasterUnits;
+    return oox::drawingml::convertHmmToEmu(nMm100);
+}
+
 }
 
 // the function 'SlidePersist::getLayoutFromValueToken()'
@@ -1062,17 +1077,22 @@ bool PowerPointExport::exportDocument()
     exportPPT(aProperties);
 
     // clamp to minimum values supported by PPTX
-    sal_Int64 nDestPageWidth = std::max(sal_Int64(914400), PPTtoEMU(maDestPageSize.Width));
-    sal_Int64 nDestPageHeight = std::max(sal_Int64(914400), PPTtoEMU(maDestPageSize.Height));
+    sal_Int64 nDestPageWidth = std::max(
+        sal_Int64(914400), lcl_ConvertPageSizeToEMU(maDestPageSize.Width, maPageSize.Width));
+    sal_Int64 nDestPageHeight = std::max(
+        sal_Int64(914400), lcl_ConvertPageSizeToEMU(maDestPageSize.Height, maPageSize.Height));
     const char* pSlideSizeType = getSlideSizeType(nDestPageWidth, nDestPageHeight);
     mPresentationFS->singleElementNS(XML_p, XML_sldSz,
                                      XML_cx, OString::number(nDestPageWidth),
                                      XML_cy, OString::number(nDestPageHeight),
                                      XML_type, pSlideSizeType);
     // for some reason if added before slides list it will not load the slides (alas with error reports) in mso
-    mPresentationFS->singleElementNS(XML_p, XML_notesSz,
-                                     XML_cx, OString::number(PPTtoEMU(maNotesPageSize.Width)),
-                                     XML_cy, OString::number(PPTtoEMU(maNotesPageSize.Height)));
+    mPresentationFS->singleElementNS(
+        XML_p, XML_notesSz, XML_cx,
+        OString::number(lcl_ConvertPageSizeToEMU(maDestNotesPageSize.Width, maNotesPageSize.Width)),
+        XML_cy,
+        OString::number(
+            lcl_ConvertPageSizeToEMU(maDestNotesPageSize.Height, maNotesPageSize.Height)));
     WriteEmbeddedFontList();
 
     WriteCustomSlideShow();

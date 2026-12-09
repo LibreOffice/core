@@ -39,6 +39,7 @@
 #include <com/sun/star/drawing/EnhancedCustomShapeParameterPair.hpp>
 #include <com/sun/star/drawing/FillStyle.hpp>
 #include <com/sun/star/drawing/GraphicExportFilter.hpp>
+#include <com/sun/star/presentation/XPresentationPage.hpp>
 #include <com/sun/star/drawing/TextHorizontalAdjust.hpp>
 #include <com/sun/star/lang/IndexOutOfBoundsException.hpp>
 #include <com/sun/star/lang/Locale.hpp>
@@ -100,6 +101,66 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest5, testDeduplicateMasters)
     aAny >>= aXBackgroundPropSet;
     CPPUNIT_ASSERT(aXBackgroundPropSet->getPropertyValue(u"FillColor"_ustr) >>= nColor);
     CPPUNIT_ASSERT_EQUAL(Color(0x000000), nColor);
+}
+
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest5, testSlideSizeRoundtrip)
+{
+    // A slide and notes size in whole 1/100 mm are written exactly, and the slide has the same
+    // size after a roundtrip
+    createSdImpressDoc();
+    uno::Reference<drawing::XDrawPagesSupplier> xPagesSupplier(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xPage(xPagesSupplier->getDrawPages()->getByIndex(0),
+                                              uno::UNO_QUERY_THROW);
+    xPage->setPropertyValue(u"Width"_ustr, uno::Any(sal_Int32(28000)));
+    xPage->setPropertyValue(u"Height"_ustr, uno::Any(sal_Int32(15750)));
+    uno::Reference<presentation::XPresentationPage> xPresentationPage(xPage, uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xNotesPage(xPresentationPage->getNotesPage(),
+                                                   uno::UNO_QUERY_THROW);
+    xNotesPage->setPropertyValue(u"Width"_ustr, uno::Any(sal_Int32(21000)));
+    xNotesPage->setPropertyValue(u"Height"_ustr, uno::Any(sal_Int32(29700)));
+    saveAndReload(TestFilter::PPTX);
+    xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/presentation.xml"_ustr);
+    // Without the fix in place, these were all slightly different
+    assertXPath(pXmlDoc, "/p:presentation/p:sldSz", "cx", u"10080000");
+    assertXPath(pXmlDoc, "/p:presentation/p:sldSz", "cy", u"5670000");
+    assertXPath(pXmlDoc, "/p:presentation/p:notesSz", "cx", u"7560000");
+    assertXPath(pXmlDoc, "/p:presentation/p:notesSz", "cy", u"10692000");
+
+    xPagesSupplier.set(mxComponent, uno::UNO_QUERY_THROW);
+    xPage.set(xPagesSupplier->getDrawPages()->getByIndex(0), uno::UNO_QUERY_THROW);
+    // Without the fix in place, this was 15752
+    CPPUNIT_ASSERT_EQUAL(uno::Any(sal_Int32(15750)), xPage->getPropertyValue(u"Height"_ustr));
+}
+
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest5, testWidescreenSlideSizeRoundtrip)
+{
+    // 13 1/3 inches is 33866.67 in 1/100 mm, so a widescreen slide is 33867 wide, or 33866 when it
+    // was made from 13.333 inches. Both are written as the widescreen size of PPTX.
+    for (sal_Int32 nWidth : { 33867, 33866 })
+    {
+        createSdImpressDoc();
+        uno::Reference<drawing::XDrawPagesSupplier> xPagesSupplier(mxComponent,
+                                                                   uno::UNO_QUERY_THROW);
+        uno::Reference<beans::XPropertySet> xPage(xPagesSupplier->getDrawPages()->getByIndex(0),
+                                                  uno::UNO_QUERY_THROW);
+        xPage->setPropertyValue(u"Width"_ustr, uno::Any(nWidth));
+        xPage->setPropertyValue(u"Height"_ustr, uno::Any(sal_Int32(19050)));
+        save(TestFilter::PPTX);
+        xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/presentation.xml"_ustr);
+        assertXPath(pXmlDoc, "/p:presentation/p:sldSz", "cx", u"12192000");
+        assertXPath(pXmlDoc, "/p:presentation/p:sldSz", "cy", u"6858000");
+    }
+}
+
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest5, testSlideSizeRoundtripFromPPTX)
+{
+    // A 16:9 slide size from a PPTX file is written as it was, including its type
+    createSdImpressDoc("pptx/group-connector-descr.pptx");
+    save(TestFilter::PPTX);
+    xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/presentation.xml"_ustr);
+    assertXPath(pXmlDoc, "/p:presentation/p:sldSz", "cx", u"9144000");
+    assertXPath(pXmlDoc, "/p:presentation/p:sldSz", "cy", u"5143500");
+    assertXPath(pXmlDoc, "/p:presentation/p:sldSz", "type", u"screen16x9");
 }
 
 CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest5, testInvalidAttributeValuesInSrcRect)

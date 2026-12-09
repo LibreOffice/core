@@ -351,7 +351,8 @@ protected:
     MapMode            maMapModeDest;
     css::awt::Size     maDestPageSize;
     css::awt::Size     maPageSize; // #i121183# Keep size in logic coordinates (100th mm)
-    css::awt::Size     maNotesPageSize;
+    css::awt::Size     maDestNotesPageSize;
+    css::awt::Size     maNotesPageSize; ///< the size of maDestNotesPageSize in 100th mm
 
     PageType                        meLatestPageType;
     std::vector< std::unique_ptr<PPTExStyleSheet> > maStyleSheetList;

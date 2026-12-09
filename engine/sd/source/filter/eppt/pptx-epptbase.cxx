@@ -174,7 +174,8 @@ void PPTWriterBase::exportPPT( const std::vector< css::beans::PropertyValue >& r
     if ( ImplGetPropertyValue( mXPagePropSet, u"Height"_ustr ) )
         mAny >>= nHeight;
 
-    maNotesPageSize = MapSize( awt::Size( nWidth, nHeight ) );
+    maDestNotesPageSize = MapSize( awt::Size( nWidth, nHeight ) );
+    maNotesPageSize = awt::Size(nWidth, nHeight);
 
     if ( !GetPageByIndex( 0, MASTER ) )
         return;
