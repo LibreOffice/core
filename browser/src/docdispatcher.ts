@@ -329,10 +329,18 @@ class Dispatcher {
 		};
 
 		this.actionsMap['zoomin'] = () => {
-			app.zoomControl.zoomTo(app.map.getZoom() + 1, undefined, true);
+			app.zoomControl.zoomTo(
+				app.zoomControl.getTargetZoom() + 1,
+				undefined,
+				true,
+			);
 		};
 		this.actionsMap['zoomout'] = () => {
-			app.zoomControl.zoomTo(app.map.getZoom() - 1, undefined, true);
+			app.zoomControl.zoomTo(
+				app.zoomControl.getTargetZoom() - 1,
+				undefined,
+				true,
+			);
 		};
 		this.actionsMap['zoomreset'] = () => {
 			app.zoomControl.zoomTo(app.map.options.zoom, undefined, true);

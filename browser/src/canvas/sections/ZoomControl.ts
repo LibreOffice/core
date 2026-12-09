@@ -38,6 +38,10 @@ class ZoomControl extends CanvasSectionObject {
 	private zoomTarget: number | null = null;
 	private zoomAnchor: cool.SimplePoint | null = null;
 	private zoomEndScale: number = 1; // Frame scale at the end (relative to start).
+	// Frame scale (relative to start) at which the current leg of the animation starts. It is 1,
+	// or the scale on screen when a later request moved the animation to a new target.
+	private zoomStartScale: number = 1;
+	private zoomFrameScale: number = 1; // Frame scale (relative to start) last drawn.
 
 	constructor() {
 		super(app.CSections.ZoomControl.name);
@@ -80,7 +84,7 @@ class ZoomControl extends CanvasSectionObject {
 		if (OverviewFade.handleZoomBeyondLimit(targetZoom)) return;
 
 		const target = app.map._limitZoom(targetZoom);
-		if (target === app.map.getZoom()) return;
+		if (target === this.getTargetZoom()) return;
 
 		// Other views' cell cursor name popups are placed for the current scale.
 		if (app.map._docLayer._docType === 'spreadsheet')
@@ -115,6 +119,23 @@ class ZoomControl extends CanvasSectionObject {
 	// centre, which can be stale after a scroll).
 	private animateZoom(target: number): void {
 		const layout = this.layout;
+
+		// A request during this section's own animation moves the animation to the new target. The
+		// animation goes on from the scale on screen, and its end commits the last target only.
+		if (
+			this.zoomTarget !== null &&
+			app.sectionContainer.getAnimatingSectionName() === this.name
+		) {
+			this.zoomTarget = target;
+			this.zoomStartScale = this.zoomFrameScale;
+			this.zoomEndScale = app.activeDocument.getZoomScale(
+				target,
+				app.map.getZoom(),
+			);
+			this.resetAnimation();
+			return;
+		}
+
 		const anchor = layout.zoomAnchorPoint();
 
 		// Fall back to a direct commit if we cannot animate (another section
@@ -133,12 +154,14 @@ class ZoomControl extends CanvasSectionObject {
 			target,
 			app.map.getZoom(),
 		);
+		this.zoomStartScale = 1;
+		this.zoomFrameScale = 1;
 
 		layout.beginZoom(anchor);
 		this.startAnimating({ duration: this.zoomDurationMs });
 	}
 
-	// One animation frame: interpolate the zoom-frame scale from 1 (start) to
+	// One animation frame: interpolate the zoom-frame scale from zoomStartScale to
 	// zoomEndScale (target) and hand it to the layout, which the tiles section
 	// paints as this frame is drawn.
 	public onAnimate(frameCount: number, elapsedTime: number): void {
@@ -146,7 +169,15 @@ class ZoomControl extends CanvasSectionObject {
 			this.zoomDurationMs > 0 ?
 				Math.min(1, elapsedTime / this.zoomDurationMs)
 			:	1;
-		this.layout.stepZoom(1 + (this.zoomEndScale - 1) * p);
+		this.zoomFrameScale =
+			this.zoomStartScale + (this.zoomEndScale - this.zoomStartScale) * p;
+		this.layout.stepZoom(this.zoomFrameScale);
+	}
+
+	// The zoom that a relative zoom step starts from: the target of the running zoom animation,
+	// or the current zoom when no zoom animation runs.
+	public getTargetZoom(): number {
+		return this.zoomTarget !== null ? this.zoomTarget : app.map.getZoom();
 	}
 
 	// Commit the final zoom when the animation finishes.
