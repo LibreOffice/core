@@ -353,25 +353,65 @@ class CloneInteraction {
 		return { ...data, objects: objects };
 	}
 
-	/// Whether the drag changes each object in its own way, so its copies are drawn one by one.
-	public changesEachObject(): boolean {
-		return !!this.newest && !this.newest.shared();
+	/// What the drag did since the state the copy of that object was answered for, to draw it
+	/// with.
+	public sinceTheAnswer(objectId: number): cool.Matrix2D {
+		const answered = this.answered?.get(objectId);
+		const newest = this.newest?.of(objectId);
+		if (!answered || !newest) return cool.Matrix2D.IDENTITY;
+
+		const target = answered.start.then(newest);
+		const back = CloneInteraction.laidLike(answered.copy, target).invert();
+		return back ? back.then(target) : cool.Matrix2D.IDENTITY;
 	}
 
-	/// What the drag did since the state the copies were answered for, to draw them with: for
-	/// that copy, or for any of them where all take the same change.
-	public sinceTheAnswer(objectId?: number): cool.Matrix2D {
-		const answered =
-			(objectId !== undefined ? this.answered?.get(objectId) : undefined) ??
-			this.answered?.values().next().value;
-		const back = answered?.copy.invert();
-		const newest =
-			objectId !== undefined ?
-				this.newest?.of(objectId)
-			:	this.newest?.shared();
-		return back && answered && newest ?
-				back.then(answered.start.then(newest))
-			:	cool.Matrix2D.IDENTITY;
+	/*
+		The mapping of the copy with its square laid down the way the target lies, one of the
+		eight ways a square can lie on the same place. The engine may answer a mirror with
+		another of them, a turn by half and the mirror across the other axis, which covers the
+		same place and shows the same picture.
+	*/
+	private static laidLike(
+		copy: cool.Matrix2D,
+		target: cool.Matrix2D,
+	): cool.Matrix2D {
+		const likeness = (one: number[], other: number[]): number => {
+			const length =
+				Math.hypot(one[0], one[1]) * Math.hypot(other[0], other[1]);
+			return length ? (one[0] * other[0] + one[1] * other[1]) / length : 0;
+		};
+
+		let best = copy;
+		let bestLikeness = Number.NEGATIVE_INFINITY;
+		for (const crosses of [false, true])
+			for (const acrossBack of [false, true])
+				for (const downBack of [false, true]) {
+					// where the corner 0, 0 and the ends of the two axes go on the square
+					const place = (x: number, y: number): number[] => {
+						const [u, v] = crosses ? [y, x] : [x, y];
+						return [acrossBack ? 1 - u : u, downBack ? 1 - v : v];
+					};
+					const [e, f] = place(0, 0);
+					const [ax, ay] = place(1, 0);
+					const [dx, dy] = place(0, 1);
+					const laid = new cool.Matrix2D(
+						ax - e,
+						ay - f,
+						dx - e,
+						dy - f,
+						e,
+						f,
+					).then(copy);
+
+					const alike =
+						likeness([laid.a, laid.b], [target.a, target.b]) +
+						likeness([laid.c, laid.d], [target.c, target.d]);
+					if (alike > bestLikeness + 1e-9) {
+						bestLikeness = alike;
+						best = laid;
+					}
+				}
+		return best;
 	}
 
 	/// The flat outlines of the copies that are custom shapes, where the drag has them now, or

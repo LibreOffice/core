@@ -3295,22 +3295,14 @@ abstract class SelectionSection extends CanvasSectionObject {
 		const ids = clones.ids();
 		Util.ensureValue(app.activeDocument);
 		app.activeDocument.activeLayout.drawInTwips(context, () => {
-			// copies changed each in its own way are drawn one by one
-			if (!clones.changesEachObject())
+			// each copy is drawn by the mapping of its own answer
+			for (const objectId of ids)
 				RenderManager.renderObjectsWith(
 					context,
 					copies,
-					ids,
-					clones.sinceTheAnswer(),
+					[objectId],
+					clones.sinceTheAnswer(objectId),
 				);
-			else
-				for (const objectId of ids)
-					RenderManager.renderObjectsWith(
-						context,
-						copies,
-						[objectId],
-						clones.sinceTheAnswer(objectId),
-					);
 		});
 
 		const outline = clones.outline();
