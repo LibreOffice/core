@@ -133,16 +133,7 @@ describe(['tagdesktop'], 'Writer readable content', { testIsolation: false }, fu
 		});
 		cy.cGet('#readable-content .a11y-bold').should('have.text', FIRST);
 
-		// Down keeps the bold element until the caret move has been reported
-		let kept = false;
-		cy.then(function () {
-			const textInput = win.app.map._textInput;
-			const removeKeptElements = textInput._removeKeptElements;
-			textInput._removeKeptElements = function () {
-				kept = kept || !!this._keptElements;
-				return removeKeptElements.apply(this, arguments);
-			};
-		});
+		// Down keeps the bold element, emptied, until the editable is rebuilt or the next key
 		helper.typeIntoDocument('{downarrow}');
 		cy.then(function () {
 			return a11yHelper.processToIdleWithA11yContext(win);
@@ -150,11 +141,16 @@ describe(['tagdesktop'], 'Writer readable content', { testIsolation: false }, fu
 		// the document's own text follows what the first test typed
 		const second = SECOND + ' text';
 		cy.cGet('#readable-content').should('have.text', second);
-		cy.cGet('#clipboard-area .a11y-bold').should('not.exist');
-		cy.then(function () {
-			delete win.app.map._textInput._removeKeptElements;
-			expect(kept, 'the bold element kept').to.equal(true);
+		let bold;
+		cy.cGet('#clipboard-area .a11y-bold').should('have.text', '').then(function ($bold) {
+			bold = $bold[0];
 		});
 		checkAskedAgainKeepsCaretNode(second);
+		cy.then(function () {
+			const kept = win.app.map._textInput._keptElements;
+			expect(bold.isConnected, 'the bold element still there').to.equal(true);
+			// Without the fix, it stayed with nothing recording it, so no key removed it.
+			expect(kept && kept.includes(bold), 'still recorded for removal').to.equal(true);
+		});
 	});
 });

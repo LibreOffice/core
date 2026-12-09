@@ -240,8 +240,8 @@ class A11yTextInput extends window.L.TextInput {
 	}
 
 	// elements: cool.InlineElements of content
-	// kept: elements of the old content, from the paragraph down, left empty after the new one
-	// (a zero-width space on Windows)
+	// kept: elements of the old content, from the paragraph down, left empty (a zero-width space
+	// on Windows) after the new one until the editable is rebuilt or the next key
 	setHTML(content, elements, kept) {
 		if (!kept) {
 			// Orca keeps focus mode on a line, as the content under its caret goes away
@@ -257,8 +257,8 @@ class A11yTextInput extends window.L.TextInput {
 				// eslint-disable-next-line no-restricted-syntax -- markup around escaped text
 				this._textArea.innerHTML = html;
 				this._filledSource = html;
+				this._keptElements = null;
 			}
-			this._keptElements = null;
 			this._linkCommentDetails();
 			this._linkChangeDetails();
 			this._filledHTML = this._textArea.innerHTML;
@@ -289,6 +289,7 @@ class A11yTextInput extends window.L.TextInput {
 		this._keptElements = kept;
 		this._linkCommentDetails();
 		this._linkChangeDetails();
+		this._filledHTML = this._textArea.innerHTML; // for a paragraph asked for again
 	}
 
 	_hasLineBreakOnly() {
@@ -587,14 +588,6 @@ class A11yTextInput extends window.L.TextInput {
 		}
 		this.updateLastContent();
 		this._updateSelection(pos, start, end, true);
-		// once the caret move has been reported; NVDA reads the line only after its own caret
-		// timeout, so on Windows it stays until the next key
-		if (kept && !window.L.Browser.win) {
-			requestAnimationFrame(() => requestAnimationFrame(() => {
-				if (this._keptElements === kept)
-					this._removeKeptElements();
-			}));
-		}
 		this._placeContextRegions();
 	}
 
@@ -609,7 +602,6 @@ class A11yTextInput extends window.L.TextInput {
 
 	_onKeyDown(ev) {
 		this._flushFocusedParagraph();
-		this._removeKeptElements();
 		// a plain Right steps over the images itself; a modifier, or a reader's key such as Orca's
 		// Insert, moves nothing
 		const plainRight = ev.key === 'ArrowRight' && !ev.shiftKey && !ev.ctrlKey && !ev.altKey
@@ -618,6 +610,12 @@ class A11yTextInput extends window.L.TextInput {
 			'NumLock'].includes(ev.key);
 		this._lineNavigation = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown'].includes(ev.key)
 			|| ((ev.key === 'Home' || ev.key === 'End') && ev.ctrlKey);
+		// off Windows, a line move or a bare modifier leaves the kept elements to the rebuild or
+		// the next key: removed alone before a rebuild, they make Orca cache the editable's
+		// relations for the old paragraph
+		const bareModifier = ['Shift', 'Control', 'Alt', 'AltGraph', 'Meta'].includes(ev.key);
+		if (window.L.Browser.win || !(this._lineNavigation || bareModifier))
+			this._removeKeptElements();
 		// the document's answer replaces the stop; a caret moved out of it first makes NVDA read
 		// the line being left
 		if (!plainRight && !modifier && !this._lineNavigation)

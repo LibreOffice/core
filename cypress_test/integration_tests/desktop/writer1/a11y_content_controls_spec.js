@@ -332,7 +332,8 @@ describe(['tagdesktop'], 'Writer content controls for the reader', { testIsolati
 		cy.then(function () {
 			return helper.processToIdle(win);
 		});
-		cy.cGet('#clipboard-area [role="mark"]').should(function ($marks) {
+		// the paragraph's own mark, not the date control's kept from the paragraph before
+		cy.cGet('#readable-content [role="mark"]').should(function ($marks) {
 			expect($marks, 'the marks').to.have.length(1);
 			expect($marks.attr('aria-roledescription'), 'the type').to.equal('Picture');
 			expect($marks.attr('aria-description'), 'the title').to.equal('Portrait, Placeholder');

@@ -62,7 +62,7 @@ describe(['tagdesktop'], 'Tracked changes for the reader', { testIsolation: fals
 		});
 	});
 
-	it('the element with the caret stays until the caret is in the new paragraph', function () {
+	it('the element with the caret stays until the next key', function () {
 		helper.typeIntoDocument('{downarrow}{downarrow}');
 		cy.then(function () {
 			return helper.processToIdle(win);
@@ -72,7 +72,9 @@ describe(['tagdesktop'], 'Tracked changes for the reader', { testIsolation: fals
 		const early = [];
 		let removed = 0;
 		let observer;
+		let old;
 		cy.cGet('#clipboard-area ins').should('have.text', 'Another verse').then(function ($ins) {
+			old = $ins[0];
 			const area = win.document.getElementById('clipboard-area');
 			let shown = false;
 			observer = new win.MutationObserver(function () {
@@ -103,6 +105,16 @@ describe(['tagdesktop'], 'Tracked changes for the reader', { testIsolation: fals
 		});
 
 		helper.typeIntoDocument('{uparrow}');
+		cy.cGet('#clipboard-area').should('contain.text', 'Keep fresh and lazy then warm end.');
+		cy.then(function () {
+			return a11yHelper.processToIdleWithA11yContext(win);
+		});
+		cy.then(function () {
+			// Without the fix, it was removed two frames after the new paragraph.
+			expect(old.isConnected, 'the old insertion kept').to.equal(true);
+			expect(old.textContent, 'the old insertion emptied').to.equal('');
+		});
+		helper.typeIntoDocument('{home}');
 		cy.wrap(null).should(function () {
 			expect(removed, 'the old insertion removed').to.be.greaterThan(0);
 		});
@@ -111,6 +123,68 @@ describe(['tagdesktop'], 'Tracked changes for the reader', { testIsolation: fals
 			spacerObserver.disconnect();
 			expect(early, 'removed before the caret was in the new paragraph').to.be.empty;
 		});
+	});
+
+	it('a line move drops the kept element together with the paragraph it leaves', function () {
+		// Orca caches the editable's relations when the kept element goes alone
+		let textAtRemoval;
+		let observer;
+		const keepInsertion = function () {
+			helper.typeIntoDocument('{uparrow}');
+			cy.cGet('#clipboard-area').should('contain.text', 'Keep fresh and lazy then warm end.');
+			cy.then(function () {
+				return a11yHelper.processToIdleWithA11yContext(win);
+			});
+			cy.then(function () {
+				const kept = win.app.map._textInput._keptElements;
+				expect(kept, 'the insertion kept').to.be.an('array');
+				const old = kept[kept.length - 1];
+				const area = win.document.getElementById('clipboard-area');
+				textAtRemoval = undefined;
+				observer = new win.MutationObserver(function () {
+					if (textAtRemoval === undefined && !old.isConnected)
+						textAtRemoval = area.textContent;
+				});
+				observer.observe(area, { childList: true, subtree: true });
+			});
+		};
+		const waitForRemoval = function () {
+			cy.wrap(null).should(function () {
+				expect(textAtRemoval, 'the text as the kept insertion went').to.be.a('string');
+			});
+			cy.then(function () {
+				observer.disconnect();
+			});
+		};
+
+		helper.typeIntoDocument('{downarrow}');
+		cy.cGet('#clipboard-area ins').should('have.text', 'Another verse');
+		keepInsertion();
+		helper.typeIntoDocument('{downarrow}');
+		cy.cGet('#clipboard-area ins').should('have.text', 'Another verse');
+		waitForRemoval();
+		cy.then(function () {
+			// Without the fix, it went at the key, with the old paragraph still there.
+			expect(textAtRemoval, 'the text as the kept insertion went').to.contain('Another verse')
+				.and.not.contain('Keep fresh');
+		});
+
+		// the Ctrl of Ctrl+End comes as a key of its own
+		keepInsertion();
+		helper.typeIntoDocument('{ctrl}{end}');
+		cy.cGet('#clipboard-area').should('contain.text', 'Last paragraph');
+		waitForRemoval();
+		cy.then(function () {
+			// Without the fix, it went at the Ctrl key; here the editable is emptied for plain text
+			// first, and it goes then.
+			expect(textAtRemoval, 'the text as the kept insertion went')
+				.to.not.contain('Keep fresh');
+		});
+
+		// back in the paragraph with the changes
+		helper.typeIntoDocument('{ctrl}{home}');
+		helper.typeIntoDocument('{downarrow}');
+		cy.cGet('#clipboard-area').should('contain.text', 'Keep fresh and lazy then warm end.');
 	});
 
 	it('the type, the author and the time of a change are its details', function () {
