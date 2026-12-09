@@ -83,8 +83,8 @@ class TileDesc final
 {
 public:
     TileDesc(CanonicalViewId canonicalViewId, std::string part, int mode, int width, int height,
-             int tilePosX, int tilePosY, int tileWidth, int tileHeight, int ver, int imgSize,
-             int id)
+             int tilePosX, int tilePosY, int tileWidth, int tileHeight, int ver,
+             std::size_t imgSize, int id)
         : _canonicalViewId(canonicalViewId)
         , _part(std::move(part))
         , _mode(mode)
@@ -107,8 +107,7 @@ public:
             _tilePosX < 0 ||
             _tilePosY < 0 ||
             _tileWidth <= 0 ||
-            _tileHeight <= 0 ||
-            _imgSize < 0)
+            _tileHeight <= 0)
         {
             throw BadArgumentException("Invalid tile descriptor.");
         }
@@ -126,8 +125,8 @@ public:
     int getTileHeight() const { return _tileHeight; }
     int getVersion() const { return _ver; }
     void setVersion(const int ver) { _ver = ver; }
-    int getImgSize() const { return _imgSize; }
-    void setImgSize(const int imgSize) { _imgSize = imgSize; }
+    std::size_t getImgSize() const { return _imgSize; }
+    void setImgSize(const std::size_t imgSize) { _imgSize = imgSize; }
     bool isPreview() const { return _id >= 0; }
     static bool isValidTilePixelSize(int width, int height, bool isPreview)
     {
@@ -322,7 +321,7 @@ public:
     /// Deserialize a TileDesc from a tokenized string.
     static TileDesc parse(const StringVector& tokens)
     {
-        enum argenum { height, id, imgsize, mode, nviewid, tileheight, tileposx, tileposy, tilewidth, ver, width, maxEnum };
+        enum argenum { height, id, mode, nviewid, tileheight, tileposx, tileposy, tilewidth, ver, width, maxEnum };
 
         struct TileDescParseResults
         {
@@ -331,7 +330,6 @@ public:
             arg_value args[maxEnum] = {
                 { STRINGIFY(height), 0 },
                 { STRINGIFY(id), -1 },          // Optional
-                { STRINGIFY(imgsize), 0 },      // Optional
                 { STRINGIFY(mode), 0 },         // Optional
                 { STRINGIFY(nviewid), 0 },
                 { STRINGIFY(tileheight), 0 },
@@ -362,18 +360,23 @@ public:
         };
 
         // We don't expect undocumented fields. The part is the part identifier
-        // string; every other value is an int.
+        // string, imgsize and the wire ids are unsigned, and every other value is an int.
         TileDescParseResults pairs;
 
         std::string part("0");
         TileWireId oldWireId = 0;
         TileWireId wireId = 0;
+        std::uint32_t imgSize = 0; // Optional
         for (std::size_t i = 0; i < tokens.size(); ++i)
         {
             if (tokens.getUInt32(i, "oldwid", oldWireId))
                 ;
             else if (tokens.getUInt32(i, "wid", wireId))
                 ;
+            else if (tokens.getUInt32(i, "imgsize", imgSize))
+                ;
+            else if (tokens[i].starts_with("imgsize="))
+                throw BadArgumentException("Invalid 'imgsize' in tile descriptor.");
             else if (COOLProtocol::getTokenString(tokens[i], "part", part))
                 ;
             else
@@ -390,7 +393,7 @@ public:
                         pairs[tileposx], pairs[tileposy],
                         pairs[tilewidth], pairs[tileheight],
                         pairs[ver],
-                        pairs[imgsize], pairs[id]);
+                        imgSize, pairs[id]);
         result.setOldWireId(oldWireId);
         result.setWireId(wireId);
 
@@ -416,7 +419,7 @@ private:
     int _tileWidth;
     int _tileHeight;
     int _ver; ///< Versioning support.
-    int _imgSize; ///< Used for responses.
+    std::size_t _imgSize; ///< Used for responses.
     int _id;
     TileWireId _oldWireId;
     TileWireId _wireId;
@@ -492,13 +495,15 @@ private:
                 throw BadArgumentException("Invalid 'tileposy' in tilecombine descriptor.");
             }
 
-            int imgSize = 0;
-            if (imgSizeTokens.empty() || COOLProtocol::stringToInteger(imgSizeTokens[i], imgSize))
-                _hasImgSizes = _hasImgSizes || (imgSize != 0);
-            else
+            std::uint32_t imgSize = 0;
+            if (!imgSizeTokens.empty())
             {
-                throw BadArgumentException("Invalid 'imgsize' in tilecombine descriptor.");
+                const auto [parsed, success] = NumUtil::u32FromString(imgSizeTokens[i]);
+                if (!success)
+                    throw BadArgumentException("Invalid 'imgsize' in tilecombine descriptor.");
+                imgSize = parsed;
             }
+            _hasImgSizes = _hasImgSizes || (imgSize != 0);
 
             int ver = -1;
             if (!verTokens.empty() && !verTokens[i].empty() && !COOLProtocol::stringToInteger(verTokens[i], ver))
@@ -888,7 +893,7 @@ public:
         _tiles.back().setWireId(wireId);
         _hasWids = true;
 
-        _tiles.back().setImgSize(NumUtil::narrowing<int>(imgSize));
+        _tiles.back().setImgSize(imgSize);
         _hasImgSizes = true;
 
         _isCombined = _tiles.size() > 1;
