@@ -555,8 +555,8 @@ ORCUS_TARBALL := liborcus-0.22.0.tar.xz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
-PAGEMAKER_SHA256SUM := 66adacd705a7d19895e08eac46d1e851332adf2e736c566bef1164e7a442519d
-PAGEMAKER_TARBALL := libpagemaker-0.0.4.tar.xz
+PAGEMAKER_SHA256SUM := 6411553abd9fc717a2ef3c62ac2e44b53eb3de59d2e86cd76fe1fea1185e7d84
+PAGEMAKER_TARBALL := libpagemaker-0.0.5.tar.xz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
