@@ -2083,6 +2083,11 @@ public class LOActivity extends AppCompatActivity {
                 }
                 return false;
             }
+            case "SETTINGS": {
+                Intent intent = new Intent().setClassName(this, "org.libreoffice.androidapp.SettingsActivity");
+                getMainHandler().post(() -> startActivity(intent));
+                return false;
+            }
             case "hideProgressbar": {
                 if (mProgressDialog != null)
                     mProgressDialog.dismiss();

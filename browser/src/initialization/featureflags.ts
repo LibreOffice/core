@@ -214,11 +214,15 @@ const features = {
 	 * Environments which can use the options menu in the file backstage
 	 */
 	backstageOptions:
-		Platform.APP_LINUX | Platform.APP_MAC | Platform.APP_WINDOWS,
+		Platform.APP_ANDROID |
+		Platform.APP_CHROMEOS |
+		Platform.APP_LINUX |
+		Platform.APP_MAC |
+		Platform.APP_WINDOWS,
 	/**
 	 * Environments for which the options menu in the file backstage opens a native settings menu rather than the options dialog
 	 */
-	backstageOptionsNative: 0,
+	backstageOptionsNative: Platform.APP_ANDROID | Platform.APP_CHROMEOS,
 
 	/**
 	 * Environments which support writing to the platform clipboard via the engine (as opposed to the browser APIs)
