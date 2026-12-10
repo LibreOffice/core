@@ -20,6 +20,7 @@
 
 #include <rtl/ref.hxx>
 #include <tools/gen.hxx>
+#include <vcl/accessibility/AccessibleBrowseBoxTable.hxx>
 #include <vcl/accessibility/AccessibleBrowseBoxTableCell.hxx>
 
 #include <vcl/accessibletableprovider.hxx>
@@ -66,17 +67,16 @@ void AccessibleBrowseBoxTableCell::implGetSelection( sal_Int32& nStartIndex, sal
 }
 
 AccessibleBrowseBoxTableCell::AccessibleBrowseBoxTableCell(
-    const Reference<XAccessible>& _rxParent, vcl::IAccessibleTableProvider& _rBrowseBox,
-    sal_Int32 _nRowPos, sal_uInt16 _nColPos)
-    : ImplInheritanceHelper(_rxParent, _rBrowseBox, nullptr, _nRowPos, _nColPos)
+    const rtl::Reference<AccessibleBrowseBoxTable>& rpParent,
+    vcl::IAccessibleTableProvider& _rBrowseBox, sal_Int32 _nRowPos, sal_uInt16 _nColPos)
+    : ImplInheritanceHelper(rpParent, _rBrowseBox, nullptr, _nRowPos, _nColPos)
 {
     sal_Int32 nIndex = getIndex_Impl( _nRowPos, _nColPos, _rBrowseBox.GetColumnCount() );
     setAccessibleName( _rBrowseBox.GetAccessibleObjectName( AccessibleBrowseBoxObjType::TableCell, nIndex ) );
     setAccessibleDescription( _rBrowseBox.GetAccessibleObjectDescription( AccessibleBrowseBoxObjType::TableCell, nIndex ) );
     // Need to register as event listener
-    Reference< XComponent > xComponent(_rxParent, UNO_QUERY);
-    if( xComponent.is() )
-        xComponent->addEventListener(static_cast< XEventListener *> (this));
+    if (rpParent.is())
+        rpParent->addEventListener(static_cast<XEventListener*>(this));
 }
 
 css::awt::Rectangle SAL_CALL AccessibleBrowseBoxTableCell::getCharacterBounds( sal_Int32 nIndex )

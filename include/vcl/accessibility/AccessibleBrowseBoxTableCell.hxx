@@ -21,6 +21,8 @@
 #include <comphelper/accessibletexthelper.hxx>
 #include <vcl/accessibility/AccessibleBrowseBoxCell.hxx>
 
+class AccessibleBrowseBoxTable;
+
 // implementation of a table cell of BrowseBox
 class VCL_DLLPUBLIC AccessibleBrowseBoxTableCell final
     : public cppu::ImplInheritanceHelper<AccessibleBrowseBoxCell,
@@ -34,10 +36,9 @@ private:
     virtual void                            implGetSelection( sal_Int32& nStartIndex, sal_Int32& nEndIndex ) override;
 
 public:
-    AccessibleBrowseBoxTableCell( const css::uno::Reference< css::accessibility::XAccessible >& _rxParent,
-                                ::vcl::IAccessibleTableProvider& _rBrowseBox,
-                                sal_Int32 _nRowId,
-                                sal_uInt16 _nColId);
+    AccessibleBrowseBoxTableCell(const rtl::Reference<AccessibleBrowseBoxTable>& rpParent,
+                                 ::vcl::IAccessibleTableProvider& _rBrowseBox, sal_Int32 _nRowId,
+                                 sal_uInt16 _nColId);
 
     // XEventListener
     using AccessibleBrowseBoxBase::disposing;
