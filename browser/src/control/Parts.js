@@ -223,9 +223,11 @@ window.L.Map.include({
 			if (!tile)
 				break;
 			var isVisible = this._docLayer._preview._isPreviewVisible(tile[0]);
-			if (isVisible != true && tile[1].indexOf('slideshow') < 0)
-				// skip this! we can't see it
+			if (isVisible != true && tile[1].indexOf('slideshow') < 0) {
+				// A preview out of view is asked for once scrolling brings it into view.
+				this._docLayer._preview._markPreviewUnfetched(tile[0]);
 				continue;
+			}
 			// The wait for the answers counts from the first request of a batch.
 			if (this._previewRequestsOnFly === 0) this._timeToEmptyQueue = new Date();
 			this._previewRequestsOnFly++;

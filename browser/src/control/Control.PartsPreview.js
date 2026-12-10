@@ -3117,11 +3117,16 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 	_markPreviewsUnfetched: function () {
 		if (!this._previewTiles)
 			return;
-		for (let part = 0; part < this._previewTiles.length; ++part) {
-			if (this._previewTiles[part]) {
-				this._previewTiles[part].fetched = false;
-				this._previewTiles[part].requestTime = undefined;
-			}
+		for (let part = 0; part < this._previewTiles.length; ++part)
+			this._markPreviewUnfetched(part);
+	},
+
+	// The preview of the slide at the given index counts as not fetched, and no request for it
+	// is waited for. It keeps its image until the new one arrives.
+	_markPreviewUnfetched: function (part) {
+		if (this._previewTiles && this._previewTiles[part]) {
+			this._previewTiles[part].fetched = false;
+			this._previewTiles[part].requestTime = undefined;
 		}
 	},
 

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:presentation="urn:oasis:names:tc:opendocument:xmlns:presentation:1.0" office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.presentation">
+ <office:automatic-styles>
+  <style:page-layout style:name="PM1">
+   <style:page-layout-properties fo:page-width="28cm" fo:page-height="15.75cm" style:print-orientation="landscape"/>
+  </style:page-layout>
+  <style:style style:name="Mp1" style:family="drawing-page">
+   <style:drawing-page-properties draw:fill="solid" draw:fill-color="#ffffff"/>
+  </style:style>
+  <style:style style:name="dp1" style:family="drawing-page">
+   <style:drawing-page-properties presentation:background-visible="true" presentation:background-objects-visible="true"/>
+  </style:style>
+ </office:automatic-styles>
+ <office:master-styles>
+  <style:master-page style:name="Default" style:page-layout-name="PM1" draw:style-name="Mp1"/>
+ </office:master-styles>
+ <office:body>
+  <office:presentation>
+   <draw:page draw:name="page1" draw:style-name="dp1" draw:master-page-name="Default"/>
+   <draw:page draw:name="page2" draw:style-name="dp1" draw:master-page-name="Default"/>
+   <draw:page draw:name="page3" draw:style-name="dp1" draw:master-page-name="Default"/>
+   <draw:page draw:name="page4" draw:style-name="dp1" draw:master-page-name="Default"/>
+   <draw:page draw:name="page5" draw:style-name="dp1" draw:master-page-name="Default"/>
+   <draw:page draw:name="page6" draw:style-name="dp1" draw:master-page-name="Default"/>
+   <draw:page draw:name="page7" draw:style-name="dp1" draw:master-page-name="Default"/>
+   <draw:page draw:name="page8" draw:style-name="dp1" draw:master-page-name="Default"/>
+   <draw:page draw:name="page9" draw:style-name="dp1" draw:master-page-name="Default"/>
+   <draw:page draw:name="page10" draw:style-name="dp1" draw:master-page-name="Default"/>
+   <draw:page draw:name="page11" draw:style-name="dp1" draw:master-page-name="Default"/>
+   <draw:page draw:name="page12" draw:style-name="dp1" draw:master-page-name="Default"/>
+  </office:presentation>
+ </office:body>
+</office:document>
