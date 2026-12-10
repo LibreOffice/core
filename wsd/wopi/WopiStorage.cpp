@@ -1427,6 +1427,7 @@ WopiStorage::handleUploadToStorageResponse(const WopiUploadDetails& details,
     const bool answered = http::StatusLine(details.httpResponseCode).statusCategory() !=
                           http::StatusLine::StatusCodeClass::Invalid;
     result.setDefiniteFailure(answered && !http::isTransientStatusCode(details.httpResponseCode));
+    result.setHttpStatus(answered ? static_cast<int>(details.httpResponseCode) : 0);
     result.setRetryAfter(details.retryAfter);
     try
     {

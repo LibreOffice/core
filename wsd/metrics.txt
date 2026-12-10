@@ -190,6 +190,13 @@ SAVE ERRORS - all integer counts since the start of the server
         result="file_plugin_refused" - the file plugin refused the user, so nothing was sent
         result="failed" - any other failure, including a failed connection
         result="diskfull" - not reported at present
+    save_errors_upload_failed{status=<status>} - uploads counted under result="failed", by the HTTP status of the answer, for example status="502". Only the statuses seen so far have a line.
+        status="none" - no answer: the request timed out, the connection failed, or the upload was never sent
+    save_errors_timeout - saves that the kit did not answer in time. A late answer can also count as save_errors_core.
+    save_errors_core - foreground saves that core reported as failed
+    save_errors_give_up - documents stopped because saving or uploading failed per_document.limit_store_failures times in a row
+    save_errors_data_loss - documents that stopped with changes that storage does not have
+    save_errors_conflict_after_failed_upload - failed uploads after which storage held another version, so the users were asked to resolve a conflict. Conflicts that the host reports on upload count under save_errors_upload.
 
 PER DOCUMENT DETAILS - suffixed by {pid=<pid>} for each document:
     doc_info - define the info of the related document with these data as labels:

@@ -81,12 +81,35 @@ void SaveErrorsWhiteBoxTests::testCounts()
     model.addSaveError(AdminModel::saveErrorName(Result::TOO_LARGE));
     model.addSaveError(AdminModel::saveErrorName(Result::TOO_LARGE));
     model.addSaveError(AdminModel::saveErrorName(Result::DOC_CHANGED));
+    model.addSaveError(AdminModel::uploadFailureName(502));
+    model.addSaveError(AdminModel::uploadFailureName(502));
+    model.addSaveError(AdminModel::uploadFailureName(0));
+    model.addSaveError(AdminModel::saveErrorName(AdminModel::SaveError::TIMEOUT));
+    model.addSaveError(AdminModel::saveErrorName(AdminModel::SaveError::GIVE_UP));
+    model.addSaveError(AdminModel::saveErrorName(AdminModel::SaveError::GIVE_UP));
 
     std::map<std::string, uint64_t> after = readSaveErrorMetrics(model);
 
-    // One line for background saves and one per upload result other than OK.
-    LOK_ASSERT_EQUAL(StorageBase::UploadResult::ResultMax, after.size());
+    // One line per upload result other than OK.
+    std::size_t uploadLines = 0;
+    for (const auto& metric : after)
+    {
+        if (metric.first.starts_with("save_errors_upload{"))
+            ++uploadLines;
+    }
+    LOK_ASSERT_EQUAL(StorageBase::UploadResult::ResultMax - 1, uploadLines);
     LOK_ASSERT_EQUAL(std::size_t(0), after.count("save_errors_upload{result=\"ok\"}"));
+
+    // A status that never failed an upload has no line.
+    LOK_ASSERT_EQUAL(std::size_t(0), after.count("save_errors_upload_failed{status=\"503\"}"));
+    LOK_ASSERT_EQUAL(uint64_t(2), after["save_errors_upload_failed{status=\"502\"}"]);
+    LOK_ASSERT_EQUAL(uint64_t(1), after["save_errors_upload_failed{status=\"none\"}"]);
+
+    LOK_ASSERT_EQUAL(uint64_t(1), after["save_errors_timeout"]);
+    LOK_ASSERT_EQUAL(uint64_t(2), after["save_errors_give_up"]);
+    LOK_ASSERT_EQUAL(uint64_t(0), after.at("save_errors_core"));
+    LOK_ASSERT_EQUAL(uint64_t(0), after.at("save_errors_data_loss"));
+    LOK_ASSERT_EQUAL(uint64_t(0), after.at("save_errors_conflict_after_failed_upload"));
 
     LOK_ASSERT_EQUAL(uint64_t(1), after["save_errors_bgsave"]);
     LOK_ASSERT_EQUAL(uint64_t(2), after["save_errors_upload{result=\"too_large\"}"]);
@@ -104,7 +127,9 @@ void SaveErrorsWhiteBoxTests::testDocumented()
     doc << ifs.rdbuf();
     const std::string text = doc.str();
 
-    const AdminModel model;
+    // A status has a line once an upload failed with it.
+    AdminModel model;
+    model.addSaveError(AdminModel::uploadFailureName(502));
     for (const auto& metric : readSaveErrorMetrics(model))
     {
         const std::string& line = metric.first;
@@ -117,8 +142,15 @@ void SaveErrorsWhiteBoxTests::testDocumented()
         if (brace != std::string::npos)
         {
             const std::string label = line.substr(brace + 1, line.size() - brace - 2);
-            LOK_ASSERT_MESSAGE(label + " is not in metrics.txt",
-                               text.find(label + " - ") != std::string::npos);
+            // An HTTP status has no line of its own: the metric line documents it as
+            // {status=<status>}.
+            if (label.starts_with("status=\"") && label != "status=\"none\"")
+                LOK_ASSERT_MESSAGE(name + "{status=<status>} is not in metrics.txt",
+                                   text.find("    " + name + "{status=<status>} - ")
+                                       != std::string::npos);
+            else
+                LOK_ASSERT_MESSAGE(label + " is not in metrics.txt",
+                                   text.find(label + " - ") != std::string::npos);
         }
     }
 }

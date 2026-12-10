@@ -1271,6 +1271,17 @@ std::string AdminModel::saveErrorName(StorageBase::UploadResult::Result result)
     return "upload{result=\"" + Util::toLower(name) + "\"}";
 }
 
+std::string AdminModel::uploadFailureName(int httpStatus)
+{
+    return "upload_failed{status=\""
+           + (httpStatus > 0 ? std::to_string(httpStatus) : std::string("none")) + "\"}";
+}
+
+std::string AdminModel::saveErrorName(SaveError error)
+{
+    return Util::toLower(std::string(nameShort(error)));
+}
+
 void AdminModel::getSaveErrorMetrics(std::ostream& oss) const
 {
     ASSERT_CORRECT_THREAD_OWNER(_owner);
@@ -1284,6 +1295,8 @@ void AdminModel::getSaveErrorMetrics(std::ostream& oss) const
         if (result != StorageBase::UploadResult::Result::OK)
             lines.emplace(saveErrorName(result), 0);
     }
+    for (std::size_t i = 0; i < SaveErrorMax; ++i)
+        lines.emplace(saveErrorName(static_cast<SaveError>(i)), 0);
 
     for (const auto& [name, count] : lines)
         oss << "save_errors_" << name << ' ' << count << '\n';

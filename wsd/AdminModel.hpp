@@ -431,6 +431,20 @@ public:
     static constexpr const char* BgSaveErrorName = "bgsave";
     /// The name of the save_errors_* line of an upload that ended with result.
     static std::string saveErrorName(StorageBase::UploadResult::Result result);
+    /// The name of the save_errors_* line of an upload that the host answered with httpStatus,
+    /// or 0 when it did not answer. A status has a line once an upload failed with it.
+    static std::string uploadFailureName(int httpStatus);
+
+    /// A save or store failure other than a failed background save or upload.
+    STATE_ENUM(SaveError,
+               TIMEOUT, ///< The kit did not answer a save request in time.
+               CORE, ///< Core reported a foreground save as failed.
+               GIVE_UP, ///< Saving or uploading failed limit_store_failures times in a row.
+               DATA_LOSS, ///< A document stopped with changes that storage does not have.
+               CONFLICT_AFTER_FAILED_UPLOAD ///< Storage held another version after a failed upload.
+    );
+    /// The name of the save_errors_* line of error.
+    static std::string saveErrorName(SaveError error);
     /// Writes the save_errors_* lines of getMetrics.
     void getSaveErrorMetrics(std::ostream& oss) const;
 

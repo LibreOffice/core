@@ -121,6 +121,17 @@ using namespace COOLProtocol;
 
 using Poco::JSON::Object;
 
+#if !MOBILEAPP
+namespace
+{
+/// Counts one more failure on its save_errors_* line of getMetrics.
+template <typename Failure> void countSaveError(Failure failure)
+{
+    Admin::instance().addSaveError(AdminModel::saveErrorName(failure));
+}
+} // namespace
+#endif
+
 void UrpHandler::handleIncomingMessage(SocketDisposition&)
 {
     std::shared_ptr<StreamSocket> socket = _socket.lock();
@@ -545,6 +556,7 @@ void DocumentBroker::pollThread()
                 << (_storage && _quarantine && Quarantine::isEnabled()
                         ? ". The document should be recoverable from the quarantine. "
                         : ", but Quarantine is disabled. "));
+        countSaveError(AdminModel::SaveError::GIVE_UP);
 #else
         LOG_ERR("Failed to store the document and reached maximum retry count of "
                 << limStoreFailures << " Save failures: " << _saveManager.saveFailureCount()
@@ -947,6 +959,9 @@ void DocumentBroker::pollThread()
                 if (_saveManager.hasSavingTimedOut())
                 {
                     LOG_DBG("Saving timedout. Ending save activity.");
+#if !MOBILEAPP
+                    countSaveError(AdminModel::SaveError::TIMEOUT);
+#endif
                     _saveManager.setLastSaveResult(/*success=*/false, /*newVersion=*/false);
                     clearSavesWaitingInKit();
                     endActivity();
@@ -1061,6 +1076,7 @@ void DocumentBroker::pollThread()
         {
 #if !MOBILEAPP
             dataLoss = true;
+            countSaveError(AdminModel::SaveError::DATA_LOSS);
 #endif
             if (haveModifyActivityAfterSaveRequest())
                 reason = "have unsaved modifications";
@@ -4015,6 +4031,8 @@ void DocumentBroker::handleSaveResponse(const std::shared_ptr<ClientSession>& se
 #if !MOBILEAPP
     if (backgroundSaveFailed)
         Admin::instance().addSaveError(AdminModel::BgSaveErrorName);
+    else if (!upToDate)
+        countSaveError(AdminModel::SaveError::CORE);
 #endif
 
     // A background save can be aborted while running (for example an
@@ -4928,6 +4946,8 @@ void DocumentBroker::handleUploadToStorageFailed(const StorageBase::UploadResult
 
 #if !MOBILEAPP
     Admin::instance().addSaveError(AdminModel::saveErrorName(uploadResult.getResult()));
+    if (uploadResult.getResult() == StorageBase::UploadResult::Result::FAILED)
+        Admin::instance().addSaveError(AdminModel::uploadFailureName(uploadResult.getHttpStatus()));
 #endif
 
     cleanUpAfterFailedUpload();
@@ -9581,6 +9601,7 @@ void DocumentBroker::checkFileInfo(const std::shared_ptr<ClientSession>& session
                         << lastModifiedTime << "] no longer matches our last known ["
                         << lastKnownTime << "]. The document was changed in storage");
 
+                countSaveError(AdminModel::SaveError::CONFLICT_AFTER_FAILED_UPLOAD);
                 handleDocumentConflict("Document changed in storage (timestamp changed after a "
                                        "rejected upload).\nLast known timestamp: " +
                                        lastKnownTime + "\nTimestamp in storage: " +
@@ -9629,6 +9650,7 @@ void DocumentBroker::checkFileInfo(const std::shared_ptr<ClientSession>& session
                             << "] no longer matches our last known [" << lastKnownTime
                             << "]. The document was changed in storage");
 
+                    countSaveError(AdminModel::SaveError::CONFLICT_AFTER_FAILED_UPLOAD);
                     handleDocumentConflict("Document changed in storage (timestamp changed after "
                                            "an upload with no response).\nLast known timestamp: " +
                                            lastKnownTime + "\nTimestamp in storage: " +

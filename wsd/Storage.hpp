@@ -256,6 +256,11 @@ public:
 
         bool isDefiniteFailure() const { return _definiteFailure; }
 
+        /// The HTTP status that the host answered the upload with, 0 when there was no answer.
+        void setHttpStatus(int status) { _httpStatus = status; }
+
+        int getHttpStatus() const { return _httpStatus; }
+
         /// Records how long the host asked us to wait before coming back, when
         /// it said so in Retry-After. Empty when it didn't, leaving the caller
         /// to fall back on its own pacing.
@@ -287,6 +292,7 @@ public:
         std::optional<std::chrono::seconds> _retryAfter;
         /// Whether we know for certain that the upload did not reach storage.
         bool _definiteFailure = false;
+        int _httpStatus = 0;
         std::string _filePluginOutputHash;
         std::optional<std::size_t> _filePluginOutputSize;
     };
