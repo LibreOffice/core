@@ -1493,27 +1493,30 @@ SfxSlotFilterState SfxDispatcher::IsSlotEnabledByFilter_Impl( sal_uInt16 nSID ) 
         return bFound ? SfxSlotFilterState::DISABLED : SfxSlotFilterState::ENABLED;
 }
 
+/// True for the commands that add, change or remove comments.
+static bool IsCommentCommand(std::u16string_view commandName)
+{
+    static constexpr std::u16string_view commentCommands[] = {
+        u".uno:InsertAnnotation",
+        u".uno:InsertThreadedComment",
+        u".uno:ReplyComment",
+        u".uno:ResolveComment",
+        u".uno:ResolveCommentThread",
+        u".uno:DeleteComment",
+        u".uno:DeleteAnnotation",
+        u".uno:EditAnnotation",
+        u".uno:PromoteComment",
+    };
+    return std::find(std::begin(commentCommands), std::end(commentCommands), commandName)
+           != std::end(commentCommands);
+}
+
 static bool IsCommandAllowedInKitReadOnlyViewMode(std::u16string_view commandName,
                                                   const SfxViewShell& viewShell)
 {
-    if (viewShell.IsAllowChangeComments())
-    {
-        static constexpr std::u16string_view allowed[] = {
-            u".uno:InsertAnnotation",
-            u".uno:InsertThreadedComment",
-            u".uno:ReplyComment",
-            u".uno:ResolveComment",
-            u".uno:ResolveCommentThread",
-            u".uno:DeleteComment",
-            u".uno:DeleteAnnotation",
-            u".uno:EditAnnotation",
-            u".uno:PromoteComment",
-            u".uno:Save",
-        };
-
-        if (std::find(std::begin(allowed), std::end(allowed), commandName) != std::end(allowed))
-            return true;
-    }
+    if (viewShell.IsAllowChangeComments()
+        && (IsCommentCommand(commandName) || commandName == u".uno:Save"))
+        return true;
     if (viewShell.IsAllowManageRedlines())
     {
         static constexpr std::u16string_view allowed[] = {
@@ -1583,6 +1586,12 @@ bool SfxDispatcher::FindServer_(sal_uInt16 nSlot, SfxSlotServer& rServer)
     const bool bReadOnlyKitView = !bReadOnlyGlobal && comphelper::COKit::isActive()
                                   && xImp->pFrame && xImp->pFrame->GetViewShell()
                                   && xImp->pFrame->GetViewShell()->IsKitReadOnlyView();
+    // A COKit read-only view changes comments only with the permission to, in a read-only
+    // document too, where the commands for comments are allowed.
+    const bool bKitViewWithoutComments
+        = comphelper::COKit::isActive() && xImp->pFrame && xImp->pFrame->GetViewShell()
+          && xImp->pFrame->GetViewShell()->IsKitReadOnlyView()
+          && !xImp->pFrame->GetViewShell()->IsAllowChangeComments();
 
     const bool bIsInPlace = xImp->pFrame && xImp->pFrame->GetObjectShell()->IsInPlaceActive();
     // Shell belongs to Server?
@@ -1626,6 +1635,14 @@ bool SfxDispatcher::FindServer_(sal_uInt16 nSlot, SfxSlotServer& rServer)
 
         if (!(pSlot->nFlags & SfxSlotMode::VIEWERAPP) && isViewerAppMode)
             return false;
+
+        if (bKitViewWithoutComments && IsCommentCommand(pSlot->GetCommand()))
+        {
+            SAL_INFO("sfx.control", "SfxDispatcher::FindServer_: rejecting command '"
+                                        << pSlot->GetCommand()
+                                        << "', the read-only view may not change comments");
+            return false;
+        }
 
         // The slot is not read-only
         if (!(pSlot->nFlags & SfxSlotMode::READONLYDOC))
