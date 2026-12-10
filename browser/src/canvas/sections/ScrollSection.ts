@@ -39,6 +39,9 @@ export class ScrollSection extends CanvasSectionObject {
 	// when no timer runs. Compared against so a stream of same-velocity requests
 	// keeps one timer running instead of restarting (and starving) it.
 	autoScrollVelocity: { x: number; y: number } = null;
+	// The rectangle of the document that the running autoscroll stays within, null for the
+	// whole document.
+	autoScrollLimit: cool.SimpleRectangle | null = null;
 	pendingScrollEvent: any = null;
 	stepByStepScrolling: boolean = false; // quick scroll will move "page up/down" not "jump to"
 
@@ -176,6 +179,7 @@ export class ScrollSection extends CanvasSectionObject {
 			this.autoScrollTimer = null;
 		}
 		this.autoScrollVelocity = null;
+		this.autoScrollLimit = null;
 		this.map.isAutoScrolling = false;
 	}
 
@@ -194,15 +198,42 @@ export class ScrollSection extends CanvasSectionObject {
 			this.autoScrollVelocity !== null &&
 			this.autoScrollVelocity.x === e.vx &&
 			this.autoScrollVelocity.y === e.vy
-		)
+		) {
+			this.autoScrollLimit = e.limit ?? null;
 			return;
+		}
 
 		this.cancelAutoScroll();
 		this.autoScrollVelocity = { x: e.vx, y: e.vy };
+		this.autoScrollLimit = e.limit ?? null;
 		this.map.isAutoScrolling = true;
 		this.autoScrollTimer = app.timerRegistry.setInterval('autoscroll', window.L.bind(function() {
-			this.onScrollBy({x: e.vx, y: e.vy});
+			const step = this.stepWithinLimit({x: e.vx, y: e.vy}, this.autoScrollLimit);
+			if (step.x === 0 && step.y === 0)
+				this.cancelAutoScroll();
+			else
+				this.onScrollBy(step);
 		}, this), 100);
+	}
+
+	// The part of a scroll step, in core pixels, that keeps the view within the limit.
+	private stepWithinLimit(
+		step: { x: number; y: number },
+		limit: cool.SimpleRectangle | null | undefined,
+	): { x: number; y: number } {
+		if (!limit) return step;
+
+		const view = app.activeDocument.activeLayout.viewedRectangle;
+		const within = (wanted: number, roomAfter: number, roomBefore: number): number => {
+			if (wanted > 0) return Math.min(wanted, Math.max(0, Math.ceil(roomAfter)));
+			if (wanted < 0) return -Math.min(-wanted, Math.max(0, Math.ceil(roomBefore)));
+			return 0;
+		};
+
+		return {
+			x: within(step.x, limit.pX2 - view.pX2, view.pX1 - limit.pX1),
+			y: within(step.y, limit.pY2 - view.pY2, view.pY1 - limit.pY1),
+		};
 	}
 
 	// eslint-disable-next-line @typescript-eslint/explicit-module-boundary-types
@@ -266,7 +297,12 @@ export class ScrollSection extends CanvasSectionObject {
 			vx = -stepFor(band - mousePosX);
 		}
 
-		this.onScrollVelocity({ vx: vx, vy: vy, pos: e.pos });
+		// Scroll only in the directions that have room within the limit.
+		const possible = this.stepWithinLimit({ x: vx, y: vy }, e.limit);
+		if (possible.x === 0) vx = 0;
+		if (possible.y === 0) vy = 0;
+
+		this.onScrollVelocity({ vx: vx, vy: vy, pos: e.pos, limit: e.limit });
 	}
 
 	private DrawVerticalScrollBarMobile(): void {

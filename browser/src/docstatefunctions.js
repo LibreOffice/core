@@ -218,6 +218,11 @@ app.isEditingCell = function () {
 	);
 };
 
+// The area that the cell cursor frames around the text of the cell being edited, or null.
+app.getTextEditArea = function () {
+	return app.isEditingCell() ? app.calc.cellCursor.rectangle : null;
+};
+
 // The cell cursor while it is visible, the text cursor otherwise.
 app.isOwnCursorInView = function () {
 	let twipsArray;

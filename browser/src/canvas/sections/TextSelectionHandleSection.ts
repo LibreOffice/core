@@ -24,7 +24,8 @@ class TextSelectionHandle extends HTMLObjectSection {
 		this.sectionProperties.objectDiv.style.left = candidateX + 'px';
 		this.sectionProperties.objectDiv.style.top = candidateY + 'px';
 
-		app.map.fire('handleautoscroll', {pos: { x: candidateX, y: candidateY }, map: app.map});
+		// The scroll stays within the text being edited, where its area is known.
+		app.map.fire('handleautoscroll', {pos: { x: candidateX, y: candidateY }, map: app.map, limit: app.getTextEditArea()});
 	}
 
 	setShowSection(show: boolean) {

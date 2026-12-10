@@ -327,6 +327,7 @@ interface AppInterface {
 		count(): number;
 	};
 	isEditingCell: () => boolean;
+	getTextEditArea: () => cool.SimpleRectangle | null;
 	exportFormats: Array<ExportFormat>;
 	getExportFormats: (docType: string) => Array<ExportFormat>;
 	initExportFormats: (docType: string) => void;
