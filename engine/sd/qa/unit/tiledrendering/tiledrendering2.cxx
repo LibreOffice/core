@@ -372,6 +372,42 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSidebarFieldCommitsBeforeTextEdit
     CPPUNIT_ASSERT_EQUAL(pShape, static_cast<SdrObject*>(pView->GetTextEditObject()));
 }
 
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSidebarSizeOfShapeLargerThanWorkArea)
+{
+    // Given a shape much larger than the slide, turned by 180 degrees, selected with the sidebar
+    // open:
+    SdXImpressDocument* pXImpressDocument = createDoc("huge-rotated-ellipse.fodp");
+    SdTestViewCallback aView;
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdrView* pView = pViewShell->GetView();
+    sfx2::sidebar::Sidebar::Setup(u"");
+    Scheduler::ProcessEventsToIdle();
+    SdrObject* pShape = pViewShell->GetActualPage()->GetObj(0);
+    pView->MarkObj(pShape, pView->GetSdrPageView());
+    Scheduler::ProcessEventsToIdle();
+    const OUString sSidebarId
+        = OUString::number(reinterpret_cast<sal_uInt64>(SfxViewShell::Current())) + "sidebar";
+
+    // When a width, a height and a position of 3 inches are typed into the sidebar:
+    StringMap aValue{ { u"type"_ustr, u"spinfield"_ustr },
+                      { u"cmd"_ustr, u"value"_ustr },
+                      { u"data"_ustr, u"3"_ustr } };
+    for (const OUString& rField : { u"selectwidth"_ustr, u"selectheight"_ustr,
+                                    u"horizontalpos"_ustr, u"verticalpos"_ustr })
+    {
+        CPPUNIT_ASSERT(jsdialog::ExecuteAction(sSidebarId, rField, aValue));
+        Scheduler::ProcessEventsToIdle();
+        // The sidebar learns the new geometry when the bindings update, which runs on a timer.
+        SfxViewShell::Current()->GetViewFrame().GetBindings().Update();
+    }
+
+    // Then the shape takes that size and that position. Without the fix in place, the fields
+    // limited the values to a range worked out for a shape that fits on the slide, and the shape
+    // kept its size and its position.
+    CPPUNIT_ASSERT_EQUAL(tools::Rectangle(7620, 7620, 15240, 15240),
+                         pShape->GetSnapRect());
+}
+
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSidebarLayoutsContextMenuUsesClickedLayout)
 {
     // The context menu of the Layouts panel acts on the layout that was right-clicked. The first

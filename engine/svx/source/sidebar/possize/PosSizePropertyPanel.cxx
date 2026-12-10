@@ -517,6 +517,20 @@ void PosSizePropertyPanel::NotifyItemUpdate(
     // have the current values.
     mePoolUnit = maTransfWidthControl.GetCoreMetric();
 
+    // The limits of the fields follow the selection, so they are set before the field takes the
+    // new value of the selection.
+    switch (nSID)
+    {
+        case SID_ATTR_TRANSFORM_WIDTH:
+        case SID_ATTR_TRANSFORM_HEIGHT:
+        case SID_ATTR_TRANSFORM_POS_X:
+        case SID_ATTR_TRANSFORM_POS_Y:
+            SetPosSizeMinMax(mpView->GetModel().GetUIScale());
+            break;
+        default:
+            break;
+    }
+
     switch (nSID)
     {
         case SID_ATTR_TRANSFORM_WIDTH:
@@ -1091,6 +1105,13 @@ void PosSizePropertyPanel::SetPosSizeMinMax(double fUIScale)
     fRight  -= maRect.getWidth();
     fBottom -= maRect.getHeight();
 
+    // The range holds the current position too, which is outside the work area for a selection
+    // that reaches out of it.
+    fLeft = std::min(fLeft, maRect.getMinX());
+    fRight = std::max(fRight, maRect.getMinX());
+    fTop = std::min(fTop, maRect.getMinY());
+    fBottom = std::max(fBottom, maRect.getMinY());
+
     const double fMaxLong(static_cast<double>(vcl::ConvertAndScaleValue( LONG_MAX, 0, MapUnit::Map100thMM, meDlgUnit ) - 1));
     fLeft = std::clamp(fLeft, -fMaxLong, fMaxLong);
     fRight = std::clamp(fRight, -fMaxLong, fMaxLong);
@@ -1102,8 +1123,10 @@ void PosSizePropertyPanel::SetPosSizeMinMax(double fUIScale)
     mxMtrPosY->set_range(basegfx::fround64(fTop), basegfx::fround64(fBottom), FieldUnit::NONE);
     limitWidth(*mxMtrPosY);
 
-    double fMaxWidth = maWorkArea.getWidth() - (maRect.getWidth() - fLeft);
-    double fMaxHeight = maWorkArea.getHeight() - (maRect.getHeight() - fTop);
+    // The top left corner stays in place, so the selection grows up to the right and the bottom
+    // edges of the work area. It can always keep its current size.
+    double fMaxWidth = std::max(maWorkArea.getMaxX() - maRect.getMinX(), maRect.getWidth());
+    double fMaxHeight = std::max(maWorkArea.getMaxY() - maRect.getMinY(), maRect.getHeight());
     mxMtrWidth->set_max(std::min<sal_Int64>(INT_MAX, basegfx::fround64(fMaxWidth*100)), FieldUnit::NONE);
     limitWidth(*mxMtrWidth);
     mxMtrHeight->set_max(std::min<sal_Int64>(INT_MAX, basegfx::fround64(fMaxHeight*100)), FieldUnit::NONE);
