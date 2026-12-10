@@ -280,10 +280,10 @@ void GraphicDescriptor::_getPropertyValues( const comphelper::PropertyMapEntry**
 
                 if( mpGraphic )
                 {
-                    if( mpGraphic->IsGfxLink() )
+                    // tdf#149508 - avoid swapping in the graphic in order to determine its mime type
+                    if (const auto& pGfxLink = mpGraphic->GetSharedGfxLink())
                     {
-                        GfxLink aLink = mpGraphic->GetGfxLink();
-                        switch (aLink.GetType())
+                        switch (pGfxLink->GetType())
                         {
                             case GfxLinkType::NativeGif: aMimeType = MIMETYPE_GIF; break;
 
@@ -294,7 +294,7 @@ void GraphicDescriptor::_getPropertyValues( const comphelper::PropertyMapEntry**
                             case GfxLinkType::NativeJxl: aMimeType = MIMETYPE_JXL; break;
                             case GfxLinkType::NativePng: aMimeType = MIMETYPE_PNG; break;
                             case GfxLinkType::NativeTif: aMimeType = MIMETYPE_TIF; break;
-                            case GfxLinkType::NativeWmf: aMimeType = aLink.IsEMF() ? MIMETYPE_EMF : MIMETYPE_WMF; break;
+                            case GfxLinkType::NativeWmf: aMimeType = pGfxLink->IsEMF() ? MIMETYPE_EMF : MIMETYPE_WMF; break;
                             case GfxLinkType::NativeMet: aMimeType = MIMETYPE_MET; break;
                             case GfxLinkType::NativePct: aMimeType = MIMETYPE_PCT; break;
                             case GfxLinkType::NativeWebp: aMimeType = MIMETYPE_WEBP; break;
