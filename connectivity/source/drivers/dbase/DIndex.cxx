@@ -315,6 +315,7 @@ void connectivity::dbase::ReadHeader(
 #if !defined(NDEBUG)
     sal_uInt64 const nOldPos(rStream.Tell());
 #endif
+    rHeader = {};
     rStream.ReadUInt32(rHeader.db_rootpage);
     rStream.ReadUInt32(rHeader.db_pagecount);
     rStream.ReadBytes(&rHeader.db_free, 4);
@@ -324,8 +325,13 @@ void connectivity::dbase::ReadHeader(
     rStream.ReadUInt16(rHeader.db_keyrec);
     rStream.ReadBytes(&rHeader.db_free1, 3);
     rStream.ReadUChar(rHeader.db_unique);
-    rStream.ReadBytes(&rHeader.db_name, 488);
+    rStream.ReadBytes(&rHeader.db_name, sizeof(rHeader.db_name));
     assert(rStream.GetError() || rStream.Tell() == nOldPos + DINDEX_PAGE_SIZE);
+    if (rHeader.db_name[sizeof(rHeader.db_name) - 1] != '\0')
+    {
+        SAL_WARN("connectivity.dbase", "index name is not terminated");
+        rHeader.db_name[sizeof(rHeader.db_name) - 1] = '\0';
+    }
 
     // a page starts with a four byte key count and a four byte child page id, then a record id, a
     // key and a child page id per key
