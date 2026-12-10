@@ -174,6 +174,7 @@ interface AppInterface {
 	LOUtil: typeof LOUtil;
 	socket: Socket;
 	setPermission: (permission: string) => void;
+	requestPermission: (permission: string) => void;
 	util: typeof Util;
 	CSections: any;
 	activeDocument: null | DocumentBase;
@@ -290,6 +291,7 @@ interface AppInterface {
 		readOnly: boolean;
 		modified: boolean;
 		permission: string;
+		requestedPermission: string;
 		viewModeExtensions: string;
 		isHybridPDF: boolean;
 		masterDocument: boolean;

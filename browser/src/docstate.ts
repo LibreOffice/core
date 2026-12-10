@@ -118,6 +118,8 @@
 		allowManageRedlines: false,
 		readOnly: true,
 		permission: 'readonly',
+		// The permission this client asks for when it opens a connection: edit or readonly.
+		requestedPermission: 'readonly',
 		modified: false, // Whether the document currently has unsaved changes.
 		disableSidebar: false,
 		textCursor: {

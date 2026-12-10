@@ -346,6 +346,10 @@ class Socket {
 		}
 		map._docHasPasswordToModify = false;
 		map._modifyPasswordProvided = false;
+		// A new view starts from the permission this client asks for, and the server answers
+		// with the one it gets. An app keeps its view and its permission, which can come from
+		// the remote host.
+		if (!window.ThisIsAnApp) app.setPermission(app.file.requestedPermission);
 		map.options.docParams['permission'] = app.getPermission();
 		if (this.socket) {
 			this.close();
@@ -2202,7 +2206,7 @@ class Socket {
 				// edit permission otherwise the user has to close the
 				// doc then re-open it again in order to be able to
 				// edit.
-				app.setPermission('edit');
+				app.requestPermission('edit');
 				this._map._isDraft = false;
 				this.close();
 				if (window.ThisIsTheQtApp || window.ThisIsTheWindowsApp) {

@@ -144,6 +144,13 @@ app.isRedlineManagementAllowed = function () {
 	return app.file.allowManageRedlines;
 };
 
+// Choose the permission this client asks for when it opens a connection, and take it for now. The
+// server answers with the permission of the view, which can be stricter.
+app.requestPermission = function (permission) {
+	app.file.requestedPermission = permission;
+	app.setPermission(permission);
+};
+
 app.setPermission = function (permission) {
 	app.file.permission = permission;
 	if (permission === 'edit') {
