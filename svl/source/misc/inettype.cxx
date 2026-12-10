@@ -265,7 +265,7 @@ INetContentType INetContentTypes::GetContentType(OUString const & rTypeName)
     {
         aType += "/" + aSubType;
         MediaTypeEntry const * pEntry = seekEntry(aType, aStaticTypeNameMap,
-                                                  SAL_N_ELEMENTS(aStaticTypeNameMap) + 1);
+                                                  SAL_N_ELEMENTS(aStaticTypeNameMap));
         return pEntry ? pEntry->m_eTypeID : CONTENT_TYPE_UNKNOWN;
     }
     else
