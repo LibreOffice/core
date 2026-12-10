@@ -98,8 +98,10 @@ constexpr std::string_view PendingKey = "pending";
 constexpr std::string_view CredentialKey = "credential";
 
 /// The line signin=again, printed with a refusal, says that the user's credential no longer works.
+/// The line signin=none from "signin start" says that the document needs no sign-in.
 constexpr std::string_view SignInKey = "signin";
 constexpr std::string_view SignInAgain = "again";
+constexpr std::string_view SignInNone = "none";
 
 /// Takes the answer of a run and what the program printed.
 using AnswerFunction = std::function<void(Access, const std::string&)>;
@@ -865,9 +867,14 @@ void answerSignInStart(Access access, const std::string& output, const std::stri
     SignInWindow window;
     if (access == Access::Allowed)
     {
+        const std::optional<std::string> signIn = printedValue(output, SignInKey, what);
         const std::optional<std::string> url = printedValue(output, UrlKey, what);
         const std::optional<std::string> pending = printedValue(output, PendingKey, what);
-        if (url && pending && Uri::isWebAddress(*url))
+        if (!signIn)
+            access = Access::Failed;
+        else if (*signIn == SignInNone)
+            window.needed = false;
+        else if (url && pending && Uri::isWebAddress(*url))
         {
             window.url = *url;
             window.pending = *pending;
@@ -958,14 +965,16 @@ std::optional<std::string> documentName(const std::string& wopiBaseFileName)
 
 std::unique_ptr<Question> startSignIn(const Authorization& auth, const std::string& redirect,
                                       const std::string& state, const std::string& userId,
+                                      const std::string& wopiBaseFileName,
                                       const std::shared_ptr<SocketPoll>& poll,
                                       std::function<void(Access, const SignInWindow&)> onStarted)
 {
     const std::string what = std::string(SignIn) + ' ' + std::string(Start);
     return askProgram(
         { std::string(SignIn), std::string(Start), redirect }, what,
-        environmentOf(auth, { "SIGNIN_STATE=" + state, "WOPI_USER_ID=" + userId }), poll,
-        Printed::Kept,
+        environmentOf(auth, { "SIGNIN_STATE=" + state, "WOPI_USER_ID=" + userId,
+                              "WOPI_BASE_FILE_NAME=" + wopiBaseFileName }),
+        poll, Printed::Kept,
         [what, onStarted = std::move(onStarted)](Access access, const std::string& output)
         { answerSignInStart(access, output, what, onStarted); });
 }

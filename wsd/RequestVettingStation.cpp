@@ -598,9 +598,10 @@ void addSession(const std::shared_ptr<DocumentBroker>& docBroker,
 }
 
 #if !MOBILEAPP
-/// Adds clientSession once its user has signed in through the file plugin. The client's
-/// messages are set aside until then, but for the answer of the sign-in. redirect is where the
-/// identity provider sends the sign-in window back.
+/// Adds clientSession once its user has signed in through the file plugin, or once the plugin
+/// says that the document needs no sign-in. The client's messages are set aside until then, but
+/// for the answer of the sign-in. redirect is where the identity provider sends the sign-in
+/// window back.
 void addAfterFilePluginSignIn(const std::shared_ptr<DocumentBroker>& docBroker,
                               const std::shared_ptr<ClientSession>& clientSession,
                               const SharedFileInfo& wopiFileInfo,
@@ -615,6 +616,7 @@ void addAfterFilePluginSignIn(const std::shared_ptr<DocumentBroker>& docBroker,
     const std::weak_ptr<DocumentBroker> weakBroker = docBroker;
     docBroker->signInThroughFilePlugin(
         clientSession, userId, redirect, (*wopiFileInfo)->getPostMessageOrigin(),
+        (*wopiFileInfo)->getFilename(),
         [weakBroker, clientSession, wopiFileInfo, ws, weakSocket](FilePlugin::Access access)
         {
             const std::shared_ptr<DocumentBroker> broker = weakBroker.lock();

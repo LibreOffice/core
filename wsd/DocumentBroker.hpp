@@ -605,9 +605,12 @@ public:
     /// onSignedIn Allowed in this broker's thread, or Failed when no sign-in can start. userId is
     /// the user that the WOPI host named. redirect is where the identity provider sends the
     /// sign-in window back. postMessageOrigin is the PostMessageOrigin of CheckFileInfo, or empty.
+    /// wopiBaseFileName is the name of the document in storage. onSignedIn gets Allowed with no
+    /// sign-in when the plugin says that the document needs none.
     void signInThroughFilePlugin(const std::shared_ptr<ClientSession>& session,
                                  const std::string& userId, const std::string& redirect,
                                  const std::string& postMessageOrigin,
+                                 const std::string& wopiBaseFileName,
                                  std::function<void(FilePlugin::Access)> onSignedIn);
 
     /// Finishes the sign-in that the session with sessionId waits for. callbackQuery is the
@@ -2546,6 +2549,7 @@ private:
         std::string userId; ///< The user that the WOPI host named.
         std::string redirect; ///< Where the identity provider sends the sign-in window back.
         std::string postMessageOrigin; ///< The PostMessageOrigin of CheckFileInfo, or empty.
+        std::string wopiBaseFileName; ///< The name of the document in storage.
         std::function<void(FilePlugin::Access)> onSignedIn;
         int attempts = 0; ///< How often the user started to sign in.
         std::string state; ///< The state parameter of the sign-in that runs, or empty.
@@ -2571,6 +2575,8 @@ private:
     void failFilePluginSignIns();
     /// Fails the sign-ins that are past their deadline at now.
     void expireFilePluginSignIns(std::chrono::steady_clock::time_point now);
+    /// Stops the session with sessionId from waiting, and gives its onSignedIn Allowed.
+    void allowFilePluginSignIn(const std::string& sessionId);
 #endif // !MOBILEAPP
 
     /// Whether a session waits for its user to sign in through the file plugin.

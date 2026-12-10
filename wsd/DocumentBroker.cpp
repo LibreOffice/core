@@ -9921,18 +9921,20 @@ void DocumentBroker::signInThroughFilePlugin(const std::shared_ptr<ClientSession
                                              const std::string& userId,
                                              const std::string& redirect,
                                              const std::string& postMessageOrigin,
+                                             const std::string& wopiBaseFileName,
                                              std::function<void(FilePlugin::Access)> onSignedIn)
 {
     ASSERT_CORRECT_THREAD();
 
     const std::string sessionId = session->getId();
     LOG_INF("Session [" << sessionId << "] of docKey [" << _docKey
-                        << "] waits for its user to sign in through the file plugin");
+                        << "] waits for the file plugin to start a sign-in");
     SignInWait& wait = _signInWaits[sessionId];
     wait.session = session;
     wait.userId = userId;
     wait.redirect = redirect;
     wait.postMessageOrigin = postMessageOrigin;
+    wait.wopiBaseFileName = wopiBaseFileName;
     wait.onSignedIn = std::move(onSignedIn);
     if (const std::chrono::seconds limit = FilePluginSignIn::getWaitLimit(); limit.count() > 0)
         wait.deadline = std::chrono::steady_clock::now() + limit;
@@ -9960,7 +9962,8 @@ void DocumentBroker::startFilePluginSignIn(const std::string& sessionId, bool re
     wait.state = Util::rng::getHexString(32);
     wait.pending.clear();
     wait.question = FilePlugin::startSignIn(
-        wait.session->getAuthorization(), wait.redirect, wait.state, wait.userId, _poll,
+        wait.session->getAuthorization(), wait.redirect, wait.state, wait.userId,
+        wait.wopiBaseFileName, _poll,
         [this, sessionId, retry](FilePlugin::Access access, const FilePlugin::SignInWindow& window)
         { answerFilePluginSignInStart(sessionId, retry, access, window); });
 }
@@ -9983,6 +9986,13 @@ void DocumentBroker::answerFilePluginSignInStart(const std::string& sessionId, b
         LOG_ERR("The file plugin cannot start a sign-in for session ["
                 << sessionId << "] of docKey [" << _docKey << ']');
         failFilePluginSignIn(sessionId);
+        return;
+    }
+
+    if (!window.needed)
+    {
+        LOG_INF("Session [" << sessionId << "] of docKey [" << _docKey << "] needs no sign-in");
+        allowFilePluginSignIn(sessionId);
         return;
     }
 
@@ -10040,6 +10050,17 @@ void DocumentBroker::answerFilePluginSignInFinish(const std::string& sessionId,
 
     LOG_INF("The user of session [" << sessionId << "] of docKey [" << _docKey
                                     << "] signed in through the file plugin");
+    allowFilePluginSignIn(sessionId);
+}
+
+void DocumentBroker::allowFilePluginSignIn(const std::string& sessionId)
+{
+    ASSERT_CORRECT_THREAD();
+
+    const auto it = _signInWaits.find(sessionId);
+    if (it == _signInWaits.end() || !it->second.onSignedIn)
+        return;
+
     std::function<void(FilePlugin::Access)> onSignedIn = std::move(it->second.onSignedIn);
     _signInWaits.erase(it);
     onSignedIn(FilePlugin::Access::Allowed);

@@ -96,7 +96,7 @@ private:
     /// Starts a sign-in for the user with token, and returns the answer and the sign-in window,
     /// or nothing when no answer came.
     std::optional<std::pair<FilePlugin::Access, FilePlugin::SignInWindow>>
-    startSignIn(const std::string& token);
+    startSignIn(const std::string& token, const std::string& name);
 
     /// Finishes a sign-in for the user of auth, and returns the answer, or nothing when none came.
     std::optional<FilePlugin::Access>
@@ -445,14 +445,14 @@ void UnitFilePlugin::testPassthrough()
 }
 
 std::optional<std::pair<FilePlugin::Access, FilePlugin::SignInWindow>>
-UnitFilePlugin::startSignIn(const std::string& token)
+UnitFilePlugin::startSignIn(const std::string& token, const std::string& name)
 {
     using Started = std::pair<FilePlugin::Access, FilePlugin::SignInWindow>;
     std::promise<Started> answer;
     std::future<Started> answered = answer.get_future();
     const Authorization auth(Authorization::Type::Token, token, false);
     const std::unique_ptr<FilePlugin::Question> question = FilePlugin::startSignIn(
-        auth, "https://cool.example/cool/signin/callback", "state1", "alice", _poll,
+        auth, "https://cool.example/cool/signin/callback", "state1", "alice", name, _poll,
         [&answer](FilePlugin::Access access, const FilePlugin::SignInWindow& window)
         { answer.set_value(Started(access, window)); });
     return answerOf(answered);
@@ -472,29 +472,36 @@ std::optional<FilePlugin::Access> UnitFilePlugin::finishSignIn(const Authorizati
 
 void UnitFilePlugin::testSignIn()
 {
-    usePlugin("signin", "echo protocol=1; echo commands=join in out signin",
-              "in|out) cp -- \"$2\" \"$3\" ;;\n"
-              "signin) case \"$2\" in\n"
-              "    start) [ \"$3\" = https://cool.example/cool/signin/callback ] || exit 3\n"
-              "        [ \"$WOPI_USER_ID\" = alice ] || exit 3\n"
-              "        case \"$WOPI_ACCESS_TOKEN\" in\n"
-              "        script) echo url=javascript:alert ;;\n"
-              "        *) echo \"url=https://idp.example/auth?state=$SIGNIN_STATE\" ;;\n"
-              "        esac\n"
-              "        echo \"pending=verifier-$SIGNIN_STATE\" ;;\n"
-              "    finish) [ \"$SIGNIN_PENDING\" = verifier-state1 ] || exit 3\n"
-              "        [ \"$WOPI_USER_ID\" = alice ] || exit 77\n"
-              "        echo \"credential=key-for-$WOPI_ACCESS_TOKEN:$SIGNIN_CALLBACK\" ;;\n"
-              "    esac ;;");
+    usePlugin(
+        "signin", "echo protocol=1; echo commands=join in out signin",
+        "in|out) cp -- \"$2\" \"$3\" ;;\n"
+        "signin) case \"$2\" in\n"
+        "    start) [ \"$3\" = https://cool.example/cool/signin/callback ] || exit 3\n"
+        "        [ \"$WOPI_USER_ID\" = alice ] || exit 3\n"
+        "        case \"$WOPI_BASE_FILE_NAME\" in *.tdf) ;; *) echo signin=none; exit ;; esac\n"
+        "        case \"$WOPI_ACCESS_TOKEN\" in\n"
+        "        script) echo url=javascript:alert ;;\n"
+        "        *) echo \"url=https://idp.example/auth?state=$SIGNIN_STATE\" ;;\n"
+        "        esac\n"
+        "        echo \"pending=verifier-$SIGNIN_STATE\" ;;\n"
+        "    finish) [ \"$SIGNIN_PENDING\" = verifier-state1 ] || exit 3\n"
+        "        [ \"$WOPI_USER_ID\" = alice ] || exit 77\n"
+        "        echo \"credential=key-for-$WOPI_ACCESS_TOKEN:$SIGNIN_CALLBACK\" ;;\n"
+        "    esac ;;");
     LOK_ASSERT_MESSAGE("Expected every session to sign in", FilePlugin::needsSignIn());
 
-    const auto started = startSignIn("alice");
+    const auto started = startSignIn("alice", "secret.docx.tdf");
     LOK_ASSERT_MESSAGE("Expected an answer to the start of the sign-in", started.has_value());
     LOK_ASSERT_EQUAL(FilePlugin::Access::Allowed, started->first);
     LOK_ASSERT_EQUAL(std::string("https://idp.example/auth?state=state1"), started->second.url);
     LOK_ASSERT_EQUAL(std::string("verifier-state1"), started->second.pending);
 
-    const auto script = startSignIn("script");
+    const auto plain = startSignIn("alice", "plain.docx");
+    LOK_ASSERT_MESSAGE("Expected an answer to the start of the sign-in", plain.has_value());
+    LOK_ASSERT_EQUAL(FilePlugin::Access::Allowed, plain->first);
+    LOK_ASSERT_MESSAGE("Expected a document that needs no sign-in", !plain->second.needed);
+
+    const auto script = startSignIn("script", "secret.docx.tdf");
     LOK_ASSERT_MESSAGE("Expected an answer to the start of the sign-in", script.has_value());
     LOK_ASSERT_EQUAL_MESSAGE("Expected no sign-in window that is not a web address",
                              FilePlugin::Access::Failed, script->first);
