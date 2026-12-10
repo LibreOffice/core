@@ -131,4 +131,30 @@ describe(['tagmobile'], 'Text selection handles in a cell being edited.', functi
 			cy.cGet('body').realMouseUp({ x: drag.edge[0], y: drag.edge[1] });
 		});
 	});
+
+	it('The sheet scrolls back to the start of a long text', function() {
+		var win = this.win;
+		var drag = {};
+		var leftEdge;
+
+		editFirstCellAndSelectFirstWord(win, longText);
+		holdEndHandleAtTheRightEdge(win, drag);
+
+		cy.then(function() {
+			leftEdge = [canvasRectangle(win).left + intoTheBand, drag.edge[1]];
+		});
+
+		helper.retryUntil(function() {
+			cy.cGet('body').realMouseMove(leftEdge[0], leftEdge[1]);
+		}, function() {
+			return viewTopLeft(win)[0] === drag.viewBefore[0];
+		});
+		helper.waitForTimers(win, 'autoscroll');
+
+		cy.then(function() {
+			expect(viewTopLeft(win)).to.deep.equal(drag.viewBefore);
+
+			cy.cGet('body').realMouseUp({ x: leftEdge[0], y: leftEdge[1] });
+		});
+	});
 });

@@ -262,8 +262,8 @@ export class ScrollSection extends CanvasSectionObject {
 			mouse in the band or just past the edge scrolls gently, and taken further out it
 			scrolls faster the further out it is, up to a limit, so a long way across the lawn is
 			quick and a short one stays under control. Elsewhere a
-			step is always 50, as it was. The vector view scrolls up and left as long as there is
-			anything to scroll to; elsewhere it waits for a band's width of it, as it did.
+			step is always 50. Every view scrolls up and left as long as there is anything to
+			scroll to.
 		*/
 		const band = 50;
 		// The step at the edge and just past it, how far past the edge it stays so, how many CSS
@@ -281,11 +281,10 @@ export class ScrollSection extends CanvasSectionObject {
 				calmStep * Math.pow(2, beyondTheCalm / doublingDistance),
 			);
 		};
-		const roomNeeded = roomBefore ? 0 : band;
 
 		if (e.pos.y > frame.cY - band) {
 			vy = stepFor(e.pos.y - (frame.cY - band));
-		} else if (e.pos.y < band && topLeftY > roomNeeded) {
+		} else if (e.pos.y < band && topLeftY > 0) {
 			vy = -stepFor(band - e.pos.y);
 		}
 
@@ -293,7 +292,7 @@ export class ScrollSection extends CanvasSectionObject {
 		const mapLeft: number = this.isRTL() ? frame.cX - topLeftX : topLeftX;
 		if (mousePosX > frame.cX - band) {
 			vx = stepFor(mousePosX - (frame.cX - band));
-		} else if (mousePosX < band && mapLeft > roomNeeded) {
+		} else if (mousePosX < band && mapLeft > 0) {
 			vx = -stepFor(band - mousePosX);
 		}
 
