@@ -36,6 +36,18 @@
 	min-width: 70px;
 }
 
+/* In the tabbed view, a listbox in the notebookbar looks like the text field of a combobox: the
+   lighter background and the combobox border. */
+[data-userinterfacemode='notebookbar'] #toolbar-wrapper .ui-listbox {
+	background-color: var(--color-background-lighter);
+	border-color: var(--color-border);
+}
+
+[data-userinterfacemode='notebookbar'] #toolbar-wrapper .ui-listbox:not([disabled]):hover {
+	background-color: var(--color-background-hover);
+	border-color: var(--color-border);
+}
+
 /* center text vertically */
 
 .notebookbar.ui-radiobutton,

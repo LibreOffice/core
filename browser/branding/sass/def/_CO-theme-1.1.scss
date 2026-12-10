@@ -111,11 +111,13 @@ $clr-wdgt-header-close-bg: $color--brave-purple;
 }
 
 /*dropdown menu: compact view*/
-#toolbar-wrapper .select2-selection__rendered, #toolbar-wrapper .ui-listbox {
+[data-userinterfacemode='classic'] #toolbar-wrapper .select2-selection__rendered,
+[data-userinterfacemode='classic'] #toolbar-wrapper .ui-listbox {
 	background-color: var(--color-background-lighter);
 	border-color: transparent;
 }
-#toolbar-wrapper .select2-selection__rendered:hover, #toolbar-wrapper .ui-listbox:hover {
+[data-userinterfacemode='classic'] #toolbar-wrapper .select2-selection__rendered:hover,
+[data-userinterfacemode='classic'] #toolbar-wrapper .ui-listbox:hover {
   background-color: var(--color-background-hover);
   border-color: transparent;
 }
