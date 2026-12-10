@@ -789,6 +789,57 @@ CPPUNIT_TEST_FIXTURE(Test, testRejectInsertedParagraphKeepsEmptyParagraphAfter)
     CPPUNIT_ASSERT_EQUAL(u"Standard"_ustr,
                          getProperty<OUString>(getParagraph(1), u"ParaStyleName"_ustr));
 }
+
+CPPUNIT_TEST_FIXTURE(Test, testFormatOnAdjacentDeletionsJoinsTheFormatChanges)
+{
+    // Given a document with "abcdefgh", where Bob inserted "XYZ" after "abcde" and Alice deleted
+    // "eXYZ", with change tracking on:
+    createSwDoc();
+    SwDocShell* pDocShell = getSwDocShell();
+    SwWrtShell* pWrtShell = pDocShell->GetWrtShell();
+    SwDoc* pDoc = pDocShell->GetDoc();
+    pWrtShell->Insert(u"abcdefgh"_ustr);
+    IDocumentRedlineAccess& rIDRA = pDoc->getIDocumentRedlineAccess();
+    rIDRA.SetRedlineFlags(RedlineFlags::On | RedlineFlags::ShowInsert | RedlineFlags::ShowDelete);
+    SwModule* pModule = SwModule::get();
+    comphelper::ScopeGuard g(
+        [pModule] { pModule->SetRedlineAuthor(SwResId(STR_REDLINE_UNKNOWN_AUTHOR)); });
+    pModule->SetRedlineAuthor(u"Bob"_ustr);
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->Right(SwCursorSkipMode::Chars, /*bSelect=*/false, 5, /*bBasicCall=*/false);
+    pWrtShell->Insert(u"XYZ"_ustr);
+    pModule->SetRedlineAuthor(u"Alice"_ustr);
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->Right(SwCursorSkipMode::Chars, /*bSelect=*/false, 4, /*bBasicCall=*/false);
+    pWrtShell->Right(SwCursorSkipMode::Chars, /*bSelect=*/true, 4, /*bBasicCall=*/false);
+    pWrtShell->Delete();
+    // "e" is a plain deletion, and "XYZ" is a deletion on top of Bob's insertion:
+    SwRedlineTable& rRedlines = rIDRA.GetRedlineTable();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(2), rRedlines.size());
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(5), rRedlines[0]->End()->GetContentIndex());
+    CPPUNIT_ASSERT(rRedlines[1]->GetRedlineData(0).Next());
+
+    // When Alice selects "eXY" and makes it bold:
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->Right(SwCursorSkipMode::Chars, /*bSelect=*/false, 4, /*bBasicCall=*/false);
+    pWrtShell->Right(SwCursorSkipMode::Chars, /*bSelect=*/true, 3, /*bBasicCall=*/false);
+    {
+        SvxWeightItem aWeightItem(WEIGHT_BOLD, RES_CHRATR_WEIGHT);
+        SfxItemSetFixed<RES_CHRATR_BEGIN, RES_CHRATR_END> aSet(pWrtShell->GetView().GetPool());
+        aSet.Put(aWeightItem);
+        pWrtShell->SetAttrSet(aSet);
+    }
+
+    // Then "eXY" is one format change on top of Alice's deletion, and "Z" stays a deletion on
+    // top of Bob's insertion:
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(2), rRedlines.size());
+    CPPUNIT_ASSERT_EQUAL(RedlineType::Format, rRedlines[0]->GetType());
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(4), rRedlines[0]->Start()->GetContentIndex());
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(7), rRedlines[0]->End()->GetContentIndex());
+    CPPUNIT_ASSERT_EQUAL(RedlineType::Delete, rRedlines[0]->GetType(1));
+    CPPUNIT_ASSERT_EQUAL(RedlineType::Delete, rRedlines[1]->GetType());
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(7), rRedlines[1]->Start()->GetContentIndex());
+}
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

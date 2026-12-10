@@ -199,6 +199,9 @@ private:
     /// the record of the headers and footers in one version. Also removes each one that holds
     /// no tracked change any more.
     void UpdateHeadersFootersInOneVersion(const std::vector<HeaderFooter>& rHeadersFooters);
+    /// Merges each redline from nStartIndex on into the redline before it, when the two touch and
+    /// can combine. Sets rpRedline to nullptr when the redline it points to was merged and deleted.
+    void CompressRedlines(size_t nStartIndex, SwRangeRedline*& rpRedline);
     void PreAppendInsertRedline(AppendRedlineContext& rCtx);
     void PreAppendDeleteRedline(AppendRedlineContext& rCtx);
     void PreAppendFormatRedline(AppendRedlineContext& rCtx);

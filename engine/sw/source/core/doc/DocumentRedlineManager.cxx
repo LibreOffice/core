@@ -2898,7 +2898,13 @@ DocumentRedlineManager::AppendRedline(SwRangeRedline* pNewRedl, bool const bCall
     }
 
     if( bCompress )
-        CompressRedlines(nStartPos);
+    {
+        const bool bInTable = pNewRedl != nullptr;
+        CompressRedlines(nStartPos, pNewRedl);
+        // The redline before the new one took it over.
+        if (bInTable && !pNewRedl)
+            bMerged = true;
+    }
 
     CHECK_REDLINE( *this )
 
@@ -2993,6 +2999,12 @@ bool DocumentRedlineManager::AppendTableCellRedline( SwTableCellRedline* pNewRed
 
 void DocumentRedlineManager::CompressRedlines(size_t nStartIndex)
 {
+    SwRangeRedline* pRedline = nullptr;
+    CompressRedlines(nStartIndex, pRedline);
+}
+
+void DocumentRedlineManager::CompressRedlines(size_t nStartIndex, SwRangeRedline*& rpRedline)
+{
     CHECK_REDLINE( *this )
 
     void (SwRangeRedline::*pFnc)(sal_uInt16, size_t, bool) = nullptr;
@@ -3023,6 +3035,8 @@ void DocumentRedlineManager::CompressRedlines(size_t nStartIndex)
             pCur->Show(0, n);
 
             pPrev->SetEnd( *pCur->End() );
+            if (pCur == rpRedline)
+                rpRedline = nullptr;
             maRedlineTable.DeleteAndDestroy( n );
             --n;
             if( pFnc )

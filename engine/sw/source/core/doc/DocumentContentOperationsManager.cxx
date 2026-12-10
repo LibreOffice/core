@@ -1322,7 +1322,7 @@ namespace //local functions originally from docfmt.cxx
         SwRangeRedline * pRedline = new SwRangeRedline( RedlineType::Format, rRg );
         auto const result(rDoc.getIDocumentRedlineAccess().AppendRedline( pRedline, true));
         // store original text attributes to reject formatting change
-        if (IDocumentRedlineAccess::AppendResult::IGNORED == result)
+        if (IDocumentRedlineAccess::AppendResult::APPENDED != result)
             return;
 
         // no existing format redline in the range
