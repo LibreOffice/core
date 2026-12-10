@@ -705,6 +705,7 @@ public:
     int getPageCount() override;
     int getSignatureCount() override;
     int getAttachmentCount() override;
+    sal_uInt32 getUserPermissions() override;
     int getFileVersion() override;
     bool saveWithVersion(SvMemoryStream& rStream, int nFileVersion, bool bRemoveSecurity) override;
 
@@ -1087,6 +1088,11 @@ int PDFiumDocumentImpl::getPageCount() { return FPDF_GetPageCount(mpPdfDocument)
 int PDFiumDocumentImpl::getSignatureCount() { return FPDF_GetSignatureCount(mpPdfDocument); }
 
 int PDFiumDocumentImpl::getAttachmentCount() { return FPDFDoc_GetAttachmentCount(mpPdfDocument); }
+
+sal_uInt32 PDFiumDocumentImpl::getUserPermissions()
+{
+    return FPDF_GetDocUserPermissions(mpPdfDocument);
+}
 
 int PDFiumDocumentImpl::getFileVersion()
 {

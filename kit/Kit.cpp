@@ -3099,6 +3099,14 @@ std::shared_ptr<COKitDocument> Document::load(const std::shared_ptr<ChildSession
     if (_hasPasswordToModify && !session->isDocPasswordToModifyEntered())
         _loKitDocument->setViewReadOnly(viewId, true);
 
+    // A PDF that a save cannot write back as it was is only viewed, from the first message of the
+    // view on.
+    if (LOKitHelper::isViewOnlyPDF(_loKitDocument.get()))
+    {
+        _loKitDocument->setViewReadOnly(viewId, true);
+        _loKitDocument->setAllowChangeComments(viewId, false);
+    }
+
     // Whether the user of this view owns the settings the kit runs with.
     _loKitDocument->setView(viewId);
     _loKitDocument->setViewOption("userpersistence", session->getUserPersistenceState().c_str());

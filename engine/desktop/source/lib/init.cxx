@@ -236,6 +236,10 @@
 #include <sfx2/docfilt.hxx>
 #include <sfx2/docfile.hxx>
 #include <sfx2/ipclient.hxx>
+#include <sfx2/sfxsids.hrc>
+#include <svl/stritem.hxx>
+#include <vcl/filter/PDFiumLibrary.hxx>
+#include <vcl/pdf/HybridPDF.hxx>
 #include <sfx2/viewsh.hxx>
 #include <sfx2/viewfrm.hxx>
 #include <sfx2/bindings.hxx>
@@ -2562,6 +2566,68 @@ static bool isHybridPDF(const SfxObjectShell* pObjectShell)
     return pFilter && pFilter->GetFilterName().endsWith("_pdf_addstream_import");
 }
 
+/// True when the document was loaded from a PDF that a save cannot write back as it was: the
+/// permissions of the PDF deny something that a saved PDF allows, or the PDF carries the document
+/// it was made from and that document did not load. A PDF that cannot be read again counts as one.
+static bool isViewOnlyPDF(COKitDocumentImpl* pDocument)
+{
+    if (pDocument->moViewOnlyPDF)
+        return *pDocument->moViewOnlyPDF;
+
+    const SfxObjectShell* pObjectShell = getSfxObjectShell(pDocument);
+    const SfxMedium* pMedium = pObjectShell ? pObjectShell->GetMedium() : nullptr;
+    if (!pMedium || !pMedium->GetFilter()
+        || pMedium->GetFilter()->GetTypeName() != "pdf_Portable_Document_Format")
+    {
+        pDocument->moViewOnlyPDF = false;
+        return false;
+    }
+
+    pDocument->moViewOnlyPDF = true;
+    const std::shared_ptr<vcl::pdf::PDFium>& pPdfium = vcl::pdf::PDFiumLibrary::get();
+    if (!pPdfium)
+        return true;
+
+    oslFileHandle pFile = nullptr;
+    if (osl_openFile(pMedium->GetName().pData, &pFile, osl_File_OpenFlag_Read) != osl_File_E_None)
+        return true;
+    comphelper::ScopeGuard aClose([pFile]() { osl_closeFile(pFile); });
+    sal_uInt64 nSize = 0;
+    void* pData = nullptr;
+    if (osl_getFileSize(pFile, &nSize) != osl_File_E_None
+        || osl_mapFile(pFile, &pData, nSize, 0, osl_File_MapFlag_RandomAccess) != osl_File_E_None)
+        return true;
+    comphelper::ScopeGuard aUnmap([pFile, pData, nSize]() {
+        osl_unmapMappedFile(pFile, pData, nSize);
+    });
+
+    OString aPassword;
+    if (const SfxStringItem* pPassword = pMedium->GetItemSet().GetItem(SID_PASSWORD, false))
+        aPassword = OUStringToOString(pPassword->GetValue(), RTL_TEXTENCODING_ISO_8859_1);
+    std::unique_ptr<vcl::pdf::PDFiumDocument> pPdfDocument
+        = pPdfium->openDocument(pData, nSize, aPassword);
+    if (!pPdfDocument)
+        return true;
+
+    if (!vcl::pdf::isSavedWithSamePermissions(pPdfDocument->getUserPermissions()))
+        return true;
+
+    // A hybrid PDF carries one embedded file, the document it was made from.
+    if (!isHybridPDF(pObjectShell) && pPdfDocument->getAttachmentCount() == 1)
+    {
+        std::unique_ptr<vcl::pdf::PDFiumAttachment> pAttachment = pPdfDocument->getAttachment(0);
+        const OUString aName = pAttachment ? pAttachment->getName() : OUString();
+        for (const vcl::pdf::HybridPDFDocument& rDocument : vcl::pdf::aHybridPDFDocuments)
+        {
+            if (rDocument.maFileName == aName)
+                return true;
+        }
+    }
+
+    pDocument->moViewOnlyPDF = false;
+    return false;
+}
+
 /// True when the document is a master document, a text document that links its chapters.
 static bool isMasterDocument(COKitDocument* pThis)
 {
@@ -2674,6 +2740,15 @@ static bool doc_saveAs(COKitDocument* pThis, const char* sUrl, const char* pForm
             }
         }
         sFormat = sFormat.toAsciiLowerCase();
+
+        // A PDF whose passwords or permissions a save would not keep is written only as a
+        // picture of its page, such as a thumbnail.
+        if (sFormat != "png" && sFormat != "jpg" && sFormat != "jpeg" && sFormat != "webp"
+            && isViewOnlyPDF(pDocument))
+        {
+            SetLastExceptionMsg(u"The PDF can only be viewed."_ustr);
+            return false;
+        }
 
         const OUString aFilterName = getFilterNameForFormat(pThis, sFormat);
         if (aFilterName.isEmpty())
@@ -5020,6 +5095,15 @@ void COKitDocumentImpl::postUnoCommand(const char* pCommand, const char* pArgume
         OUString aMimeType = lcl_getCurrentDocumentMimeType(this);
         const bool bModified = pDocSh && pDocSh->IsModified();
         const bool bHybridPDF = isHybridPDF(pDocSh);
+        if (aMimeType == "application/pdf" && isViewOnlyPDF(this))
+        {
+            // The PDF stays as it is on the storage, with all its passwords and permissions.
+            tools::JsonWriter aJson;
+            aJson.put("commandName", pCommand);
+            aJson.put("success", false);
+            lcl_reportSaveResult(this, nView, aJson.finishAndGetAsOString());
+            return;
+        }
         if (aMimeType == "application/pdf"
             && (bModified || (bHybridPDF && !bDontSaveIfUnmodified)))
         {
@@ -9695,6 +9779,17 @@ static std::string verifyDocPasswordToModify(COKitDocument* pThis, std::u16strin
     return aStream.str();
 }
 
+static std::string getViewOnlyPDF(COKitDocument* pThis)
+{
+    boost::property_tree::ptree aTree;
+    aTree.put("commandName", ".uno:ViewOnlyPDF");
+    aTree.put("viewonlypdf", isViewOnlyPDF(static_cast<COKitDocumentImpl*>(pThis)));
+
+    std::stringstream aStream;
+    boost::property_tree::write_json(aStream, aTree, false /* pretty */);
+    return aStream.str();
+}
+
 static std::string getHybridPDF(COKitDocument* pThis)
 {
     SfxObjectShell* pObjectShell = getSfxObjectShell(pThis);
@@ -10467,6 +10562,10 @@ std::string COKitDocumentImpl::getCommandValues(const char* pCommand)
     else if (aCommand == ".uno:HybridPDF")
     {
         return getHybridPDF(this);
+    }
+    else if (aCommand == ".uno:ViewOnlyPDF")
+    {
+        return getViewOnlyPDF(this);
     }
     else if (aCommand == ".uno:MasterDocument")
     {

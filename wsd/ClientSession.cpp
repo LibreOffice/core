@@ -6079,8 +6079,11 @@ ClientSession::handleOpenDocKitToClientMessage(const std::shared_ptr<Message>& p
 #endif // !MOBILEAPP
         if (statusJsonObject->has("viewid"))
             _kitViewId = std::atoi(statusJsonObject->get("viewid").toString().c_str());
-        if (statusJsonObject->has("hybridpdf") &&
-            statusJsonObject->get("hybridpdf").toString() == "true")
+        if (statusJsonObject->has("viewonlypdf") &&
+            statusJsonObject->get("viewonlypdf").toString() == "true")
+            docBroker->onViewOnlyPDFLoaded(client_from_this());
+        else if (statusJsonObject->has("hybridpdf") &&
+                 statusJsonObject->get("hybridpdf").toString() == "true")
             docBroker->onHybridPDFLoaded(client_from_this());
 
         // Forward the status response to the client. The first one after a reconnect says that

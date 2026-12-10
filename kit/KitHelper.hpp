@@ -173,6 +173,17 @@ namespace LOKitHelper
         return JsonUtil::getJSONValue<std::string>(object, "hybridpdf") == "true";
     }
 
+    /// True when the document was loaded from a PDF that a save cannot write back as it was, such
+    /// as one whose permissions deny changes or printing. Such a document is only viewed.
+    inline bool isViewOnlyPDF(COKitDocument* loKitDocument)
+    {
+        const std::string value(loKitDocument->getCommandValues(".uno:ViewOnlyPDF"));
+        Poco::JSON::Object::Ptr object;
+        if (!JsonUtil::parseJSON(value, object))
+            return false;
+        return JsonUtil::getJSONValue<std::string>(object, "viewonlypdf") == "true";
+    }
+
     /// True when the document is a master document, a text document that links its chapters.
     inline bool isMasterDocument(COKitDocument* document)
     {
@@ -219,6 +230,9 @@ namespace LOKitHelper
 
         if (isHybridPDF(loKitDocument))
             resultInfo["hybridpdf"] = "true";
+
+        if (isViewOnlyPDF(loKitDocument))
+            resultInfo["viewonlypdf"] = "true";
 
         if (type == COKitDocumentType::TEXT && isMasterDocument(loKitDocument))
             resultInfo["masterdocument"] = "true";

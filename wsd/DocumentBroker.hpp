@@ -446,6 +446,10 @@ public:
     /// the view-only rule of the PDF extension does not hold for it.
     void onHybridPDFLoaded(const std::shared_ptr<ClientSession>& session);
 
+    /// The kit loaded the document from a PDF that a save cannot write back as it was, such as one
+    /// whose permissions deny changes or printing. The view becomes read-only, without comments.
+    void onViewOnlyPDFLoaded(const std::shared_ptr<ClientSession>& session);
+
     /// If not yet locked, try to lock
     bool attemptLock(ClientSession& session, std::string& failReason);
 
@@ -2687,6 +2691,10 @@ private:
     /// True when the document was loaded from a hybrid PDF. The file has a view-only extension, but
     /// the document is editable.
     bool _isHybridPDF = false;
+
+    /// True when the document was loaded from a PDF that a save cannot write back as it was, such
+    /// as one whose permissions deny changes. Every view of it is read-only, without comments.
+    bool _isViewOnlyPDF = false;
 
     bool _isViewSettingsUpdated;
 

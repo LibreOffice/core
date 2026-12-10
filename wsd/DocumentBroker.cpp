@@ -1542,6 +1542,10 @@ bool DocumentBroker::download(
                                               << localStorage->getFileExtension() << ']');
                     session->setAllowChangeComments(true);
 
+                    // A view that joins a PDF that a save cannot write back is only a viewer.
+                    if (_isViewOnlyPDF)
+                        session->setWritable(false);
+
                     // Related to fix for issue #5887: only send a read-only
                     // message for "view file extension" document types
                     session->sendFileMode(session->isReadOnly(), session->isAllowChangeComments(), session->isAllowManageRedlines());
@@ -2162,6 +2166,13 @@ DocumentBroker::updateSessionWithWopiInfo(const std::shared_ptr<ClientSession>& 
         session->setWritable(true);
         session->setReadOnly(false);
         session->setAllowChangeComments(true);
+    }
+
+    // A view that joins a PDF that a save cannot write back is only a viewer.
+    if (_isViewOnlyPDF)
+    {
+        LOG_DBG("Setting session [" << sessionId << "] to readonly for a view-only PDF");
+        session->setWritable(false);
     }
 
     // Mark the session as 'Document owner' if WOPI hosts supports it
@@ -5143,6 +5154,29 @@ void DocumentBroker::onHybridPDFLoaded(const std::shared_ptr<ClientSession>& ses
     session->sendFileMode(session->isReadOnly(), session->isAllowChangeComments(),
                           session->isAllowManageRedlines());
     forwardToChild(session, "setviewreadonly value=false");
+}
+
+void DocumentBroker::onViewOnlyPDFLoaded(const std::shared_ptr<ClientSession>& session)
+{
+    if (!_isViewOnlyPDF)
+    {
+        LOG_INF("Document [" << _docKey << "] is a PDF whose passwords or permissions a save "
+                                           "would not keep, it opens for viewing only");
+        _isViewOnlyPDF = true;
+    }
+
+    // The status comes again after every change of the document size, and the session changes
+    // only once.
+    if (!session || !session->isWritable())
+        return;
+
+    LOG_DBG("Setting session [" << session->getId() << "] of view-only PDF to readonly");
+    session->setReadOnlyForViewFile(false);
+    session->setWritable(false);
+    session->sendTextFrame("perm: readonly");
+    session->sendFileMode(session->isReadOnly(), session->isAllowChangeComments(),
+                          session->isAllowManageRedlines());
+    forwardToChild(session, "setviewreadonly value=true");
 }
 
 void DocumentBroker::keepLoaded(std::string_view reason)
@@ -9913,6 +9947,7 @@ void DocumentBroker::dumpState(std::ostream& os)
     os << "\n  anySaveEverFailed: " << (_anySaveEverFailed?"true":"false");
     os << "\n  isViewFileExtension: " << _isViewFileExtension;
     os << "\n  isHybridPDF: " << _isHybridPDF;
+    os << "\n  isViewOnlyPDF: " << _isViewOnlyPDF;
     os << "\n  Total PSS: " << ProcUtil::getProcessTreePss(ProcUtil::getProcessId()) << " KB";
     if (childPid)
         os << "\n  Doc PSS: " << ProcUtil::getProcessTreePss(childPid) << " KB";

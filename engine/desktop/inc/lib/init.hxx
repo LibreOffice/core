@@ -129,6 +129,9 @@ namespace desktop {
         // keyed by at load (empty if none); used to clear it at destroy without
         // touching the possibly-disposed model. See comphelper::COKit.
         OUString maOriginalDocumentUrlKey;
+        /// Whether the document was loaded from a PDF that a save cannot write back as it was.
+        /// Empty until it is first asked for.
+        std::optional<bool> moViewOnlyPDF;
 
         // Area that has had tiles painted, by view render state.
         std::map<OString, std::map<OString, std::map<int, tools::Rectangle>>>

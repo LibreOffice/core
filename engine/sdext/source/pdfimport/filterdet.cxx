@@ -41,6 +41,7 @@
 #include <comphelper/diagnose_ex.hxx>
 #include <tools/stream.hxx>
 #include <vcl/filter/PDFiumLibrary.hxx>
+#include <vcl/pdf/HybridPDF.hxx>
 #include <vcl/pdf/pwdinteract.hxx>
 #include <memory>
 #include <utility>
@@ -278,19 +279,6 @@ bool copyToTemp(uno::Reference<io::XInputStream> const& xInput, oslFileHandle& r
     return false;
 }
 
-struct FilenameMime {
-    OUString aFilename;
-    OUString aMimetype;
-};
-
-constexpr FilenameMime aFilenameMimeMap[] = {
-    { u"Original.odt"_ustr, u"application/vnd.oasis.opendocument.text"_ustr },
-    { u"Original.odm"_ustr, u"application/vnd.oasis.opendocument.text-master"_ustr },
-    { u"Original.odp"_ustr, u"application/vnd.oasis.opendocument.presentation"_ustr },
-    { u"Original.ods"_ustr, u"application/vnd.oasis.opendocument.spreadsheet"_ustr },
-    { u"Original.odg"_ustr, u"application/vnd.oasis.opendocument.graphics"_ustr },
-};
-
 // The package of an embedded document as it is to be loaded. A document saved with a password
 // keeps all its content in one encrypted entry, and rPassword opens that entry. Empty when
 // rPassword does not open it.
@@ -402,6 +390,14 @@ uno::Reference<io::XStream> getEmbeddedFile(const OUString& rInPDFFileURL,
                 break;
             }
             bAgain = false;
+            // A PDF whose permissions a save would not keep is only viewed, so it opens as a PDF
+            // without the password of the document it carries.
+            if (pPdfiumDoc
+                && !vcl::pdf::isSavedWithSamePermissions(pPdfiumDoc->getUserPermissions()))
+            {
+                SAL_INFO("sdext.pdfimport", "getEmbeddedFile restricted permissions");
+                break;
+            }
             // The new style hybrids have exactly one embedded file
             if (!pPdfiumDoc || pPdfiumDoc->getAttachmentCount() != 1)
             {
@@ -418,11 +414,11 @@ uno::Reference<io::XStream> getEmbeddedFile(const OUString& rInPDFFileURL,
             // Find the mimetype for the filename
             OUString aMimetype;
 
-            for (auto& rFM : aFilenameMimeMap)
+            for (const vcl::pdf::HybridPDFDocument& rDocument : vcl::pdf::aHybridPDFDocuments)
             {
-                if (rFM.aFilename == aName)
+                if (rDocument.maFileName == aName)
                 {
-                    aMimetype = rFM.aMimetype;
+                    aMimetype = rDocument.maMimeType;
                     break;
                 }
             }

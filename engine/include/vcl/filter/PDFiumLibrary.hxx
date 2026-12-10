@@ -363,6 +363,9 @@ public:
     virtual int getSignatureCount() = 0;
     virtual int getFileVersion() = 0;
     virtual int getAttachmentCount() = 0;
+    // The permission flags of the document, the P entry of its encryption dictionary, whatever
+    // password opened it. All bits are set when the document is not encrypted.
+    virtual sal_uInt32 getUserPermissions() = 0;
     virtual bool saveWithVersion(SvMemoryStream& rStream, int nFileVersion, bool bRemoveSecurity)
         = 0;
 
