@@ -59,7 +59,6 @@ $(eval $(call gb_StaticLibrary_add_generated_exception_objects,zxing,\
 	UnpackedTarball/zxing/core/src/Utf \
 	UnpackedTarball/zxing/core/src/WhiteRectDetector \
 	UnpackedTarball/zxing/core/src/WriteBarcode \
-	UnpackedTarball/zxing/core/src/ZXingC \
 	UnpackedTarball/zxing/core/src/ZXingCpp \
 	UnpackedTarball/zxing/core/src/maxicode/MCBitMatrixParser \
 	UnpackedTarball/zxing/core/src/maxicode/MCDecoder \
