@@ -1222,7 +1222,8 @@ bool PDFDocument::Tokenize(SvStream& rStream, TokenizeMode eMode,
                             pObject = new PDFObjectElement(*this, pObjectNumber->GetValue(),
                                                            pGenerationNumber->GetValue());
                             rElements.push_back(std::unique_ptr<PDFElement>(pObject));
-                            m_aOffsetObjects[pObjectNumber->GetLocation()] = pObject;
+                            if (eMode != TokenizeMode::STORED_OBJECT)
+                                m_aOffsetObjects[pObjectNumber->GetLocation()] = pObject;
                             m_aIDObjects[pObjectNumber->GetValue()] = pObject;
                             bInObject = true;
                         }
