@@ -48,7 +48,7 @@ m4_dnl# the page from a local file, so the policy is in this meta tag. It comes 
 m4_dnl# and stylesheet, because a meta policy covers only what follows it. The Android app loads
 m4_dnl# stylesheets from cool: on WebViews without :has(), see js/polyfills-android.js.
 m4_ifelse(APP, [true], [m4_ifelse(EMSCRIPTENAPP, [true], [],
-[<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: m4_ifelse(QTAPP, [true], [qrc: ])'unsafe-eval'; style-src 'self' file:m4_ifelse(ANDROIDAPP, [true], [ cool:]); font-src 'self' file:; img-src 'self' file: data: blob: cool: https://www.collaboraoffice.com/; media-src 'self' file: blob: cool:m4_ifelse(WINDOWSAPP, [true], [ https://coda-media.invalid]); connect-src 'self' file: cool: https: wss:; frame-src 'self' file: blob: https:; object-src 'self' file:">
+[<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: m4_ifelse(QTAPP, [true], [qrc: ])'unsafe-eval'; style-src 'self' file:m4_ifelse(ANDROIDAPP, [true], [ cool:]); font-src 'self' file:; img-src 'self' file: data: blob: cool: https://www.collaboraoffice.com/; media-src 'self' file: blob: cool:m4_ifelse(WINDOWSAPP, [true], [ https://coda-media.invalid]); connect-src 'self' file: cool: https: wss:; frame-src 'self' file: blob: https:; object-src 'none'">
 ])])m4_dnl
 m4_dnl# The apps apply the loading screen theme with this script. It goes here, at the top of
 m4_dnl# <head>, for two reasons: it has to run before the stylesheets below so that the very

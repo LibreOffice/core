@@ -1892,7 +1892,7 @@ FileServerRequestHandler::ResourceAccessDetails FileServerRequestHandler::prepro
     csp.appendDirective("script-src", "'unsafe-eval'");
     csp.appendDirective("style-src", "'self'");
     csp.appendDirective("font-src", "'self'");
-    csp.appendDirective("object-src", "'self'");
+    csp.appendDirective("object-src", "'none'");
     csp.appendDirective("media-src", "'self'");
     csp.appendDirective("media-src", "blob:");
     csp.appendDirectiveUrl("media-src", cnxDetails.getWebServerUrl());
@@ -3167,7 +3167,7 @@ void FileServerRequestHandler::preprocessIntegratorAdminFile(const HTTPRequest& 
     csp.appendDirective("script-src", "'self'");
     csp.appendDirective("script-src", "'unsafe-eval'");
     csp.appendDirective("font-src", "'self'");
-    csp.appendDirective("object-src", "'self'");
+    csp.appendDirective("object-src", "'none'");
     csp.appendDirective("media-src", "'self'");
     csp.appendDirective("media-src", "blob:");
     csp.appendDirectiveUrl("media-src", cnxDetails.getWebServerUrl());
