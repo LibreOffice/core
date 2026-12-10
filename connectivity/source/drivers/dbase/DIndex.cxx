@@ -88,7 +88,8 @@ void ODbaseIndex::refreshColumns()
     {
         OSL_ENSURE(m_pFileStream,"FileStream is not opened!");
         OSL_ENSURE(m_aHeader.db_name[0] != '\0',"Invalid name for the column!");
-        aVector.push_back(OUString::createFromAscii(m_aHeader.db_name));
+        aVector.push_back(OStringToOUString(m_aHeader.db_name,
+                                            m_pTable->getConnection()->getTextEncoding()));
     }
 
     if(m_pColumns)
