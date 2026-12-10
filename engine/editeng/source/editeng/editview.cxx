@@ -1787,15 +1787,16 @@ void EditView::SetCursorLogicPosition(const Point& rPosition, bool bPoint, bool 
     if (bClearMark)
     {
         getImpl().DeselectAll();
-        aSelection = getImpl().GetEditSelection();
+        aSelection = EditSelection(aPaM);
     }
     else
+    {
         getImpl().CreateAnchor();
-
-    if (bPoint)
-        aSelection.Max() = aPaM;
-    else
-        aSelection.Min() = aPaM;
+        if (bPoint)
+            aSelection.Max() = aPaM;
+        else
+            aSelection.Min() = aPaM;
+    }
 
     if (getImpl().GetEditSelection().Min() != aSelection.Min())
     {

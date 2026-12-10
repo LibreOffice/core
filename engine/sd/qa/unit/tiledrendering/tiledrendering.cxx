@@ -385,6 +385,36 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSetTextSelection)
     CPPUNIT_ASSERT_EQUAL(u"bbb."_ustr, rEditView.GetSelected());
 }
 
+// A reset of the text selection moves the cursor and leaves no text selected.
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testResetTextSelection)
+{
+    SdXImpressDocument* pXImpressDocument = createDoc("dummy.odp");
+    uno::Reference<drawing::XDrawPage> xDrawPage(pXImpressDocument->getDrawPages()->getDrawPageByIndex(0));
+    uno::Reference<text::XTextRange> xShape(xDrawPage->getShapeByIndex(0), uno::UNO_QUERY);
+    xShape->setString(u"Aaa bbb."_ustr);
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdPage* pActualPage = pViewShell->GetActualPage();
+    SdrObject* pObject = pActualPage->GetObj(0);
+    SdrView* pView = pViewShell->GetView();
+    pView->SdrBeginTextEdit(pObject);
+    CPPUNIT_ASSERT(pView->GetTextEditObject());
+    EditView& rEditView = pView->GetTextEditOutlinerView()->GetEditView();
+
+    // The cursor visits the end of the text, so that its position there is known. An empty
+    // selection leaves the position of the cursor to the caller, so it is updated here.
+    rEditView.SetSelection(ESelection(0, 8, 0, 8));
+    rEditView.ShowCursor();
+    vcl::Cursor* pCursor = rEditView.GetCursor();
+    Point aEndOfText(pCursor->GetPos().getX(), pCursor->GetPos().getY() + pCursor->GetSize().Height() / 2);
+    rEditView.SetSelection(ESelection(0, 0, 0, 0));
+
+    pXImpressDocument->setTextSelection(COKitSetTextSelectionType::RESET,
+                                        o3tl::toTwips(aEndOfText.getX(), o3tl::Length::mm100),
+                                        o3tl::toTwips(aEndOfText.getY(), o3tl::Length::mm100));
+
+    CPPUNIT_ASSERT_EQUAL(ESelection(0, 8, 0, 8), rEditView.GetSelection());
+}
+
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testGetTextSelection)
 {
     SdXImpressDocument* pXImpressDocument = createDoc("dummy.odp");

@@ -3689,6 +3689,39 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testHandleDraggedPastCellKeepsTextSel
     CPPUNIT_ASSERT_EQUAL(u"hello world"_ustr, pTableView->GetSelected());
 }
 
+// A reset of the text selection past the edited cell moves the cursor to the end of the text and
+// leaves no text selected.
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testResetPastCellLeavesNoTextSelection)
+{
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocSh = dynamic_cast<ScDocShell*>(SfxObjectShell::Current());
+    CPPUNIT_ASSERT(pDocSh);
+    ScTabViewShell* pViewShell = ScTabViewShell::GetActiveViewShell();
+    CPPUNIT_ASSERT(pViewShell);
+    ScViewData* pViewData = ScDocShell::GetViewData();
+    CPPUNIT_ASSERT(pViewData);
+
+    pDocSh->GetDocument().SetString(0, 2, 0, u"hello world"_ustr);
+    pViewShell->SetCursor(0, 2);
+    pressKey(pModelObj, awt::Key::F2);
+    pressKey(pModelObj, awt::Key::HOME);
+
+    ScInputHandler* pInputHandler = ScModule::get()->GetInputHdl(pViewShell);
+    CPPUNIT_ASSERT(pInputHandler);
+    CPPUNIT_ASSERT(pInputHandler->IsInputMode());
+
+    // Move the cursor past the cell, to the middle of D5.
+    const Point aD5 = cellMiddleTwips(*pViewData, 3, 4);
+    pModelObj->setTextSelection(COKitSetTextSelectionType::RESET, aD5.X(), aD5.Y());
+    Scheduler::ProcessEventsToIdle();
+
+    CPPUNIT_ASSERT(pInputHandler->IsInputMode());
+    EditView* pTableView = pInputHandler->GetTableView();
+    CPPUNIT_ASSERT(pTableView);
+    CPPUNIT_ASSERT(!pTableView->HasSelection());
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(11), pTableView->GetSelection().start.nIndex);
+}
+
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSelectionEndWithCursorIsMarked)
 {
     ScModelObj* pModelObj = createDoc("empty.ods");
