@@ -3465,7 +3465,6 @@ export class CommentSection extends CanvasSectionObject {
 			line.setAttribute('y1', String(startPoint[1]));
 			line.setAttribute('x2', String(endPoint[0]));
 			line.setAttribute('y2', String(endPoint[1]));
-			line.setAttribute('stroke', 'darkblue');
 			line.setAttribute('stroke-width', '1');
 			svg.appendChild(line);
 			document.getElementById('document-container').appendChild(svg);

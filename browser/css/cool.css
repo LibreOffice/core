@@ -689,6 +689,17 @@ input, button {
 	outline: none;
 }
 
+/* The line from a comment's anchor to its card. Slides have colours of their own, so there the
+   line takes the neutral border colour. */
+#comment-arrow-line {
+	stroke: darkblue;
+}
+
+[data-docType='presentation'] #comment-arrow-line,
+[data-docType='drawing'] #comment-arrow-line {
+	stroke: var(--color-border-dark);
+}
+
 .annotation-anchor-area {
 	margin-left: 0px;
 	margin-top: 0px;
