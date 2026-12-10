@@ -21,13 +21,18 @@
 class BackgroundSaveWatchdog
 {
 public:
-    BackgroundSaveWatchdog(unsigned mobileAppDocId, ProcUtil::ThreadId savingTid);
+    /// parentFd is this process's end of the socket to the parent Kit.
+    BackgroundSaveWatchdog(unsigned mobileAppDocId, ProcUtil::ThreadId savingTid, int parentFd);
     ~BackgroundSaveWatchdog();
     void complete();
 
     /// The exit code of a background save child that the watchdog ended. Distinct
     /// from the sysexits(3) codes, so the parent can tell why the child is gone.
     static constexpr int TimeoutExitCode = 79;
+
+    /// The exit code of a background save child that ended because the parent Kit closed the
+    /// socket before the save completed.
+    static constexpr int ParentClosedExitCode = 80;
 
 private:
     std::atomic_bool _saveCompleted; ///< Defend against spurious wakes.

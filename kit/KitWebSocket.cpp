@@ -34,6 +34,9 @@
 
 #include <Poco/URI.h>
 
+#include <sstream>
+#include <thread>
+
 #include <sys/types.h>
 
 #ifndef _WIN32
@@ -274,6 +277,7 @@ BgSaveParentWebSocketHandler::BgSaveParentWebSocketHandler(
     : WebSocketHandler(/* isClient = */ false, /* isMasking */ false)
     , _childPid(childPid)
     , _saveCompleted(false)
+    , _childReaped(false)
     , _socketName(socketName)
     , _document(std::move(document))
     , _session(session)
@@ -295,6 +299,73 @@ void BgSaveParentWebSocketHandler::terminateSave(const std::string &reason)
     shutdown(true, "unexpected dialog");
 
     reportFailure(reason);
+}
+
+void BgSaveParentWebSocketHandler::endForNewerSave()
+{
+    if (!_saveCompleted)
+    {
+        // Each save sent to the kit gets exactly one result.
+        LOG_DBG("A newer save replaces the background save of process " << _childPid);
+        sendFailedSaveResult("replaced by a newer save", /*replaced=*/true);
+    }
+
+    shutdown(true, "newer save");
+
+#if !MOBILEAPP
+    // The child exits as soon as it sees the socket close. The kit closes the socket only on a
+    // later poll, so this shuts it down now.
+    if (const std::shared_ptr<StreamSocket> socket = getSocket().lock())
+        net::shutdownDescriptor(socket->getFD());
+
+    // A child in slow I/O, or one that unmaps a large memory, takes longer to exit. After the
+    // limit the kit goes on and reaps the child later. The watchdog of the child calls _Exit
+    // within 20 ms of the close, and its other threads then end before they run more code.
+    static constexpr std::chrono::milliseconds waitLimit(2000);
+    static constexpr std::chrono::milliseconds slowWait(100);
+    const auto start = std::chrono::steady_clock::now();
+    int status = 0;
+    pid_t waitResult;
+    for (;;)
+    {
+        waitResult = ::waitpid(_childPid, &status, WNOHANG);
+        if (waitResult != 0 && !(waitResult < 0 && errno == EINTR))
+            break;
+        if (std::chrono::steady_clock::now() - start >= waitLimit)
+            break;
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+
+    const int waitErrno = errno;
+    const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now() - start);
+    if (waitResult == 0)
+    {
+        LOG_WRN("Background save process " << _childPid << " has not exited after " << elapsed
+                                           << ", the newer save starts anyway");
+        return;
+    }
+
+    _childReaped = true;
+    if (waitResult < 0)
+    {
+        LOG_DBG("Background save process " << _childPid << " was reaped already: "
+                                           << Util::symbolicErrno(waitErrno));
+        return;
+    }
+
+    std::ostringstream end;
+    if (WIFSIGNALED(status))
+        end << "ended by signal " << SigUtil::signalName(WTERMSIG(status));
+    else
+        end << "exited with code " << WEXITSTATUS(status);
+    if (elapsed >= slowWait)
+        LOG_WRN("Background save process " << _childPid << ' ' << end.str() << " after "
+                                           << elapsed);
+    else
+        LOG_DBG("Background save process " << _childPid << ' ' << end.str() << " after "
+                                           << elapsed);
+#endif
 }
 
 void BgSaveParentWebSocketHandler::terminateExportForForeground(const std::string& reason)
@@ -341,29 +412,47 @@ void BgSaveParentWebSocketHandler::finishExport(bool success)
         _exportFinished(success);
 }
 
-std::string BgSaveParentWebSocketHandler::buildFailedSaveResult(const std::string& reason)
+std::string BgSaveParentWebSocketHandler::buildFailedSaveResult(const std::string& reason,
+                                                                bool replaced)
 {
     // wsd reads the result text of a failed save and passes it on to the client in the save
     // error, so the reason ends up in the client's log.
-    return "{ \"commandName\": \".uno:Save\", \"success\": false, \"background\": true, "
+    return std::string("{ \"commandName\": \".uno:Save\", \"success\": false, "
+                       "\"background\": true, ") +
+           (replaced ? "\"replaced\": true, " : "") +
            "\"result\": { \"type\": \"string\", \"value\": \"" +
            JsonUtil::escapeJSONValue(reason) + "\" } }";
 }
 
+void BgSaveParentWebSocketHandler::sendFailedSaveResult(const std::string& reason, bool replaced)
+{
+    _document->sendFrame("client-" + _session->getId() + " unocommandresult: " +
+                             buildFailedSaveResult(reason, replaced),
+                         WSOpCode::Text);
+
+    // The next save writes the edits of this one only when the document is modified.
+    _document->updateModifiedOnFailedBgSave();
+    _saveCompleted = true;
+}
+
 void BgSaveParentWebSocketHandler::reportFailedSave(const std::string &reason)
 {
+    // A child that ends after its save has a result, for example after a newer save replaced
+    // it, adds nothing to that result.
+    if (_saveCompleted)
+    {
+        LOG_DBG("Background save of process " << _childPid << " has a result already: "
+                                              << reason);
+        return;
+    }
+
     // next time we get a non-background save.
     _document->disableBgSave(reason);
 
     // Synthesize a failed save result
     // FIXME: could this allow another new manual save to race against the ongoing bgsave ?
     // either way - that's better than hanging and blocking if we get interactive dialogs on save.
-    const std::string saveFailed = "client-" + _session->getId() +
-                                   " unocommandresult: " + buildFailedSaveResult(reason);
-    _document->sendFrame(saveFailed, WSOpCode::Text);
-
-    _document->updateModifiedOnFailedBgSave();
-    _saveCompleted = true;
+    sendFailedSaveResult(reason, /*replaced=*/false);
 }
 
 bool BgSaveParentWebSocketHandler::isBenignBgSaveJSDialog(const std::string& jsdialogPayload)
@@ -561,12 +650,16 @@ void BgSaveParentWebSocketHandler::onDisconnect()
 
     if constexpr (!Util::isMobileAppBuild())
     {
-        // reap and de-zombify children.
-        const auto [ret, sig] = SigUtil::reapZombieChild(_childPid, /*sighandler=*/false);
-        if (sig)
-            reportFailure(std::string("crashed with status ") + SigUtil::signalName(sig));
-        else if (ret <= 0)
-            LOG_DBG("Background save process disconnected but not terminated yet " << _childPid);
+        if (!_childReaped)
+        {
+            // reap and de-zombify children.
+            const auto [ret, sig] = SigUtil::reapZombieChild(_childPid, /*sighandler=*/false);
+            if (sig)
+                reportFailure(std::string("crashed with status ") + SigUtil::signalName(sig));
+            else if (ret <= 0)
+                LOG_DBG("Background save process disconnected but not terminated yet "
+                        << _childPid);
+        }
     }
 
     if (!_saveCompleted)

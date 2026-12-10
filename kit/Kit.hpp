@@ -252,6 +252,7 @@ public:
 };
 
 class ChildSession;
+class BgSaveParentWebSocketHandler;
 
 /// What a forked child process was started to produce. Save writes the document back to
 /// its own file, so the parent takes the document to be unmodified while it runs. Export
@@ -583,6 +584,11 @@ public:
     void bgSaveStarted() { _bgSavesOngoing++; }
     void bgSaveEnded();
 
+    /// Ends the forked child that saves the document now, if there is one, and waits up to 2 s
+    /// until it is gone. A child that takes longer is reaped later. The save that comes next then
+    /// writes the file last.
+    void endRunningSave();
+
     /// Writes the given pages of the document out for session and sends them to it, in a forked
     /// child where one can be had. One slide export runs in a child at a time, and the others
     /// wait for it in the order they came.
@@ -679,6 +685,8 @@ private:
 
     // Connection a child background save process has to its parent: a precious thing.
     std::weak_ptr<WebSocketHandler> _saveProcessParent;
+    /// The connection to the forked child that saves the document now, empty when none does.
+    std::weak_ptr<BgSaveParentWebSocketHandler> _saveChild;
     ModifiedState _modified;
     bool _isBgSaveProcess;
     bool _isBgSaveDisabled;

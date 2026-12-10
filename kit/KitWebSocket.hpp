@@ -97,6 +97,8 @@ class BgSaveParentWebSocketHandler final : public WebSocketHandler
 {
     pid_t _childPid;
     bool _saveCompleted;
+    /// Whether waitpid has collected the child already.
+    bool _childReaped;
     std::string _socketName;
     std::shared_ptr<Document> _document;
     std::shared_ptr<ChildSession> _session;
@@ -122,8 +124,13 @@ public:
     static bool isNewBgSaveWindowDialog(const std::string& windowPayload);
 
     // The .uno:Save result JSON for a background save that ended without an answer from Core.
-    // It has the shape of Core's own answer, with the reason as the result text.
-    static std::string buildFailedSaveResult(const std::string& reason);
+    // It has the shape of Core's own answer, with the reason as the result text. A replaced
+    // result also has "replaced": true, for a save that a newer save follows.
+    static std::string buildFailedSaveResult(const std::string& reason, bool replaced = false);
+
+    /// Ends the child because a newer save replaces its save, and waits up to 2 s until the child
+    /// is gone. wsd gets a failed result for the save, unless the child has already reported one.
+    void endForNewerSave();
 
 protected:
     virtual void handleMessage(const std::vector<char>& data) override;
@@ -145,6 +152,10 @@ protected:
 
     // let WSD know something went wrong during the save
     void reportFailedSave(const std::string &reason);
+
+    // Sends wsd a failed result for the save, and marks the document as modified when the
+    // save may have missed edits.
+    void sendFailedSaveResult(const std::string& reason, bool replaced);
 
     // let the client know the work the child was forked for did not happen
     void reportFailure(const std::string &reason);

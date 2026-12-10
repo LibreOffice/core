@@ -89,6 +89,7 @@ Util::LoadTimings KitLoadTimings;
 #endif
 
 #ifndef _WIN32
+#include <poll.h>
 #include <unistd.h>
 #include <utime.h>
 #include <sys/time.h>
@@ -229,12 +230,23 @@ static CokHookFunction2* initFunction = nullptr;
 
 #if !MOBILEAPP
 
+namespace
+{
+/// Whether the parent Kit has closed its end of the socket to this background save process.
+bool isParentSocketClosed(int parentFd)
+{
+    // No events are asked for, so poll reports only a hang-up or an error.
+    pollfd parent{ parentFd, 0, 0 };
+    return ::poll(&parent, 1, 0) > 0;
+}
+} // namespace
+
 BackgroundSaveWatchdog::BackgroundSaveWatchdog(unsigned mobileAppDocId,
-                                               ProcUtil::ThreadId savingTid)
+                                               ProcUtil::ThreadId savingTid, int parentFd)
     : _saveCompleted(false)
     , _watchdogThread(
           // mobileAppDocId is on the stack, so capture it by value.
-          [mobileAppDocId, savingTid, this]()
+          [mobileAppDocId, savingTid, parentFd, this]()
           {
               ProcUtil::setThreadName("kitbgsv_" + HexUtil::encodeId(mobileAppDocId, 3) + "_wdg");
 
@@ -246,8 +258,27 @@ BackgroundSaveWatchdog::BackgroundSaveWatchdog(unsigned mobileAppDocId,
               std::unique_lock<std::mutex> lock(_watchdogMutex);
 
               LOG_TRC("Starting bgsave watchdog with " << timeout << " timeout");
-              if (_watchdogCV.wait_for(lock, timeout,
-                                       [this]() { return _saveCompleted.load(); }))
+              bool timedOut = false;
+              while (!_watchdogCV.wait_for(lock, std::chrono::milliseconds(20),
+                                           [this]() { return _saveCompleted.load(); }))
+              {
+                  // A closed socket means the parent no longer wants this save.
+                  if (isParentSocketClosed(parentFd))
+                  {
+                      LOG_DBG("Parent Kit closed the socket before the save completed, so "
+                              "background save process " << getpid() << " exits");
+                      Log::shutdown(); // Flush logs.
+                      std::_Exit(ParentClosedExitCode);
+                  }
+
+                  if (std::chrono::steady_clock::now() - saveStart >= timeout)
+                  {
+                      timedOut = true;
+                      break;
+                  }
+              }
+
+              if (!timedOut)
               {
                   // Done!
                   LOG_TRC("BgSave finished in time");
@@ -266,10 +297,22 @@ BackgroundSaveWatchdog::BackgroundSaveWatchdog(unsigned mobileAppDocId,
                   ProcUtil::killThreadById(savingTid, SIGABRT);
 
                   // It is possible that this process will not exit cleanly after
-                  // handling SIGABRT, so instead after some time fall-back to this:
+                  // handling SIGABRT, so instead after some time fall-back to this.
+                  // The parent Kit can still close the socket in that time.
+                  const auto abortStart = std::chrono::steady_clock::now();
+                  while (std::chrono::steady_clock::now() - abortStart < std::chrono::seconds(30))
+                  {
+                      if (isParentSocketClosed(parentFd))
+                      {
+                          std::cerr << "Parent Kit closed the socket after the timeout, so "
+                                       "background save process "
+                                    << getpid() << " exits" << std::endl;
+                          std::_Exit(ParentClosedExitCode);
+                      }
 
-                  // coverity[sleep : SUPPRESS] - don't report sleep with lock held
-                  sleep(30); // long enough for a trace ?
+                      // coverity[sleep : SUPPRESS] - don't report sleep with lock held
+                      std::this_thread::sleep_for(std::chrono::milliseconds(20));
+                  }
                   std::cerr << "BgSave failed to terminate after SIGABRT - will hard self-destroy process " << getpid() << std::endl;
 
                   // Exit the whole process, from this thread, without running anything
@@ -1776,6 +1819,9 @@ void Document::finishBackgroundForkProcess()
     if (_queue)
         _queue->clear();
 
+    // The save has its result, so the closing socket is no sign of the parent going away.
+    shutdownBackgroundWatchdog();
+
     auto socket = _saveProcessParent.lock();
     if (socket)
     {
@@ -1919,7 +1965,8 @@ bool Document::forkToSave(const std::function<void()>& childSave, int viewId,
 
         assert(!BackgroundSaveWatchdog::Instance && "Unexpected to have BackgroundSaveWatchdog instance");
         BackgroundSaveWatchdog::Instance =
-            std::make_unique<BackgroundSaveWatchdog>(_mobileAppDocId, ProcUtil::getThreadId());
+            std::make_unique<BackgroundSaveWatchdog>(_mobileAppDocId, ProcUtil::getThreadId(),
+                                                     parentSocket->getFD());
 
         UnitKit::get().postBackgroundSaveFork();
 
@@ -1994,6 +2041,8 @@ bool Document::forkToSave(const std::function<void()>& childSave, int viewId,
         childSocket->setHandler(bgSaveChild);
         childSocket->setWebSocket(); // avoid http upgrade.
         KitSocketPoll::getMainPoll()->insertNewSocket(childSocket);
+        if (purpose == BackgroundForkPurpose::Save)
+            _saveChild = bgSaveChild;
 
         getLOKit()->setForkedChild(false);
 
@@ -2004,6 +2053,13 @@ bool Document::forkToSave(const std::function<void()>& childSave, int viewId,
         reapZombieChildren();
     }
     return true;
+}
+
+void Document::endRunningSave()
+{
+    if (const std::shared_ptr<BgSaveParentWebSocketHandler> saveChild = _saveChild.lock())
+        saveChild->endForNewerSave();
+    _saveChild.reset();
 }
 
 void Document::reapZombieChildren()
@@ -3818,7 +3874,8 @@ void Document::dumpState(std::ostream& oss)
         << "\n\tloadDialogs: " << _loadDialogIds.size() << "\n\tmodified: " << name(_modified)
         << "\n\tbgSaveProc: " << _isBgSaveProcess << "\n\tbgSaveDisabled: " << _isBgSaveDisabled;
     if (!_isBgSaveProcess)
-        oss << "\n\tbgSavesOnging: "<< _bgSavesOngoing;
+        oss << "\n\tbgSavesOnging: "<< _bgSavesOngoing
+            << "\n\tsaveChild: " << (_saveChild.expired() ? "none" : "running");
     oss << "\n\tslideContentHashesStale: " << _slideContentHashesStale;
     oss << "\n\tslideExportInChild: " << _slideExportInChild
         << "\n\twaitingSlideExports: " << _waitingSlideExports.size();

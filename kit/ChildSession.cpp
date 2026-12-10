@@ -1045,6 +1045,11 @@ bool ChildSession::_handleInput(const char *buffer, std::size_t length)
             bool background = tokens[1] == "background=true";
             SigUtil::addActivity(getId(), (background ? "bg " : "") + firstLine);
 
+            // This save writes the edits of a save that still runs in a child too, and has to be
+            // the one that writes the file last.
+            if constexpr (!Util::isMobileAppBuild())
+                _docManager->endRunningSave();
+
             StringVector unoSave = StringVector::tokenize("uno .uno:Save " + tokens.cat(' ', 2));
 
             bool saving = false;
