@@ -214,6 +214,7 @@ private:
     void renewAccessToken(std::string const & token);
     void onRenewalCheckFileInfoFinished(CheckFileInfo & cfi, std::string const & token);
     void takeRights(CheckFileInfo & cfi);
+    bool userCanHaveLocalCopy() const;
 
     /// Callback when fetch completes
     static void onFetchComplete(const std::string& requestId, const std::string& stream,

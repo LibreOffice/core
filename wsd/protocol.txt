@@ -3282,7 +3282,9 @@ server -> client messages on /cool/collab/ws
     contents stream", "The host allows this user no writes", "The upload has neither
     lastModifiedTime nor force", "The upload has a lastModifiedTime that cannot go into a header",
     "Session expired", "Server shutting down").  With "permanent":true, a repeat of the request
-    gets the same reply while the rights of the user stay as they are.
+    gets the same reply while the rights of the user stay as they are.  An upload by a user whose
+    fetch of "contents" gets "cleanExport":false carries "error":"User up-loading but has no
+    download rights".
 
 {"type":"access_token","accepted":<bool>}
 

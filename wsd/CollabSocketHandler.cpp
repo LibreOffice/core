@@ -470,6 +470,12 @@ void CollabSocketHandler::takeRights(CheckFileInfo & cfi) {
                 }
 }
 
+bool CollabSocketHandler::userCanHaveLocalCopy() const
+{
+    return _allowsCleanExport && !_userCanOnlyCommentOrManageRedlines && !_userIsRestricted
+        && !_userIsLocked;
+}
+
 void CollabSocketHandler::renewAccessToken(std::string const & token) {
     if (token.empty()) {
         sendTextMessage(R"({"type":"access_token","accepted":false})");
@@ -768,9 +774,7 @@ void CollabSocketHandler::handleFetch(const std::string& stream, const std::stri
     // Build the URL for the requested stream
     std::string url;
     bool wopiContents = false;
-    if (stream == "contents"
-        && (!_allowsCleanExport || _userCanOnlyCommentOrManageRedlines || _userIsRestricted
-            || _userIsLocked))
+    if (stream == "contents" && !userCanHaveLocalCopy())
     {
         LOG_WRN(
             "Collab: refusing " << stream
@@ -1047,7 +1051,7 @@ void CollabSocketHandler::handleUpload(const std::string& stream, const std::str
         error = "Upload only supported for contents stream";
     else if (!_userCanWrite)
         error = "The host allows this user no writes";
-    else if (!_allowsCleanExport)
+    else if (!userCanHaveLocalCopy())
         error = "User up-loading but has no download rights";
     else if (!versioned && !force)
         error = "The upload has neither lastModifiedTime nor force";
