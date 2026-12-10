@@ -30,12 +30,16 @@
 #include <unotools/datetime.hxx>
 
 #include <sfx2/viewsh.hxx>
+#include <svx/svdmodel.hxx>
+#include <svx/svdobj.hxx>
 #include <svx/svdundo.hxx>
 #include <svx/unopage.hxx>
 
 #include <COKit/COKitTypes.hxx>
 
 #include <notifydocumentevent.hxx>
+
+#include <algorithm>
 
 
 using namespace css;
@@ -251,6 +255,63 @@ void Annotation::createChangeUndoImpl(std::unique_lock<std::mutex>& g)
             u"OnAnnotationChanged"_ustr ,
             xSource );
     }
+}
+
+void Annotation::LinkToShape(SdrObject& rShape)
+{
+    m_xLinkedShape = &rShape;
+    m_aLinkedShapeCorner = rShape.GetSnapRect().TopRight();
+    if (SdrModel* pModel = GetModel(); pModel && !IsListening(*pModel))
+        StartListening(*pModel);
+}
+
+void Annotation::Notify(SfxBroadcaster& /*rBroadcaster*/, const SfxHint& rHint)
+{
+    if (rHint.GetId() != SfxHintId::ThisIsAnSdrHint)
+        return;
+    const SdrHint& rSdrHint = static_cast<const SdrHint&>(rHint);
+    if (rSdrHint.GetKind() != SdrHintKind::ObjectChange)
+        return;
+
+    rtl::Reference<SdrObject> xShape = m_xLinkedShape.get();
+    if (!xShape)
+    {
+        EndListeningAll();
+        return;
+    }
+    if (rSdrHint.GetObject() == xShape.get())
+        FollowLinkedShape(*xShape);
+}
+
+void Annotation::FollowLinkedShape(const SdrObject& rShape)
+{
+    const Point aCorner = rShape.GetSnapRect().TopRight();
+    const Size aDistance(aCorner.X() - m_aLinkedShapeCorner.X(),
+                         aCorner.Y() - m_aLinkedShapeCorner.Y());
+    m_aLinkedShapeCorner = aCorner;
+    if (aDistance.Width() == 0 && aDistance.Height() == 0)
+        return;
+
+    // A comment that was removed from its page, or a shape that is on another page now, leaves
+    // the comment where it is.
+    SdrPage* pPage = getPage();
+    if (!pPage || rShape.getSdrPageFromSdrObject() != pPage)
+        return;
+    const sdr::annotation::AnnotationVector& rAnnotations = pPage->getAnnotations();
+    if (std::find(rAnnotations.begin(), rAnnotations.end(), this) == rAnnotations.end())
+        return;
+
+    // Only a page on screen has a marker object. Moving the marker moves the comment with it.
+    if (SdrObject* pMarker = findAnnotationObject())
+        pMarker->Move(aDistance);
+    else
+    {
+        const geometry::RealPoint2D aPosition = getPosition();
+        SetPosition({ aPosition.X + aDistance.Width() / 100.0,
+                      aPosition.Y + aDistance.Height() / 100.0 });
+    }
+
+    sdr::annotation::KitCommentNotifyAll(sdr::annotation::CommentNotificationType::Modify, *this);
 }
 
 rtl::Reference<sdr::annotation::Annotation> Annotation::clone(SdrPage* pTargetPage)

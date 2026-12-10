@@ -120,7 +120,9 @@ public:
 
     /// Top left corner (mm/100) for a new annotation at the top right corner of the shapes
     /// selected on rPage, kept inside the page. Empty when no shape is selected.
-    std::optional<Point> GetPositionBesideSelection(const SdPage& rPage) const;
+    /// rpSingleShape is the selected shape when exactly one is selected, otherwise null.
+    std::optional<Point> GetPositionBesideSelection(const SdPage& rPage,
+                                                    SdrObject*& rpSingleShape) const;
 
     void ShowAnnotations(bool bShow);
     static bool isVisibleAnnotations();

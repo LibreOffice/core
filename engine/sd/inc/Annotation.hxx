@@ -26,7 +26,10 @@
 #include <com/sun/star/office/XAnnotation.hpp>
 #include <comphelper/compbase.hxx>
 #include <cppuhelper/propertysetmixin.hxx>
+#include <svl/lstner.hxx>
 #include <svx/annotation/Annotation.hxx>
+#include <tools/gen.hxx>
+#include <unotools/weakref.hxx>
 
 #include "sdpage.hxx"
 #include "sddllapi.h"
@@ -34,6 +37,7 @@
 #include <basegfx/polygon/b2dpolygon.hxx>
 #include <tools/color.hxx>
 
+class SdrObject;
 class SdrUndoAction;
 
 namespace cpo::uno { template <typename > class Reference; }
@@ -45,7 +49,8 @@ rtl::Reference<sdr::annotation::Annotation> createAnnotation(SdPage* pPage);
 
 std::unique_ptr<SdrUndoAction> CreateUndoInsertOrRemoveAnnotation(rtl::Reference<sdr::annotation::Annotation>& xAnnotation, bool bInsert);
 
-class UNLESS_MERGELIBS(SAL_DLLPUBLIC_RTTI) Annotation final : public sdr::annotation::Annotation
+class UNLESS_MERGELIBS(SAL_DLLPUBLIC_RTTI) Annotation final : public sdr::annotation::Annotation,
+                                                            public SfxListener
 {
 public:
     explicit Annotation(const cpo::uno::Reference<cpo::uno::XComponentContext>& context, SdrPage* pPage);
@@ -81,8 +86,20 @@ public:
     void createChangeUndo();
     rtl::Reference<sdr::annotation::Annotation> clone(SdrPage* pTargetPage) override;
 
+    /// Ties the comment to a shape until the document is closed. When the top right corner of
+    /// the shape moves, the comment moves by the same distance. The tie is not saved.
+    SD_DLLPUBLIC void LinkToShape(SdrObject& rShape);
+
+    virtual void Notify(SfxBroadcaster& rBroadcaster, const SfxHint& rHint) override;
+
 private:
     void createChangeUndoImpl(std::unique_lock<std::mutex>& g);
+    void FollowLinkedShape(const SdrObject& rShape);
+
+    /// The shape the comment is tied to, or empty when it is tied to none.
+    unotools::WeakReference<SdrObject> m_xLinkedShape;
+    /// The top right corner of the linked shape the last time the comment was placed beside it.
+    Point m_aLinkedShapeCorner;
 };
 
 }

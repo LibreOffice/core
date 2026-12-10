@@ -552,6 +552,7 @@ void AnnotationManagerImpl::InsertAnnotation(const OUString& rText,
 
     int y = 0;
     int x = 0;
+    SdrObject* pShape = nullptr;
 
     if (oPosition)
     {
@@ -559,7 +560,7 @@ void AnnotationManagerImpl::InsertAnnotation(const OUString& rText,
         x = oPosition->X();
         y = oPosition->Y();
     }
-    else if (std::optional<Point> oBesideSelection = GetPositionBesideSelection(*pPage))
+    else if (std::optional<Point> oBesideSelection = GetPositionBesideSelection(*pPage, pShape))
     {
         x = oBesideSelection->X();
         y = oBesideSelection->Y();
@@ -660,6 +661,8 @@ void AnnotationManagerImpl::InsertAnnotation(const OUString& rText,
         xAnnotation->SetSizeExplicit(true);
 
     pPage->addAnnotation(xAnnotation, -1);
+    if (pShape)
+        static_cast<sd::Annotation*>(xAnnotation.get())->LinkToShape(*pShape);
 
     if (mpDoc->IsUndoEnabled())
         mpDoc->EndUndo();
@@ -1409,8 +1412,11 @@ SdPage* AnnotationManagerImpl::GetCurrentPage()
     return nullptr;
 }
 
-std::optional<Point> AnnotationManagerImpl::GetPositionBesideSelection(const SdPage& rPage) const
+std::optional<Point>
+AnnotationManagerImpl::GetPositionBesideSelection(const SdPage& rPage,
+                                                  SdrObject*& rpSingleShape) const
 {
+    rpSingleShape = nullptr;
     SdrView* pView = mrBase.GetDrawView();
     if (!pView)
         return {};
@@ -1418,17 +1424,23 @@ std::optional<Point> AnnotationManagerImpl::GetPositionBesideSelection(const SdP
     // Annotation markers are objects on the page too. Only the other shapes count, so a
     // selected comment does not get the new one placed next to it.
     ::tools::Rectangle aBound;
+    size_t nShapes = 0;
+    SdrObject* pLastShape = nullptr;
     const SdrMarkList& rMarkList = pView->GetMarkedObjectList();
     for (size_t i = 0; i < rMarkList.GetMarkCount(); ++i)
     {
-        const SdrObject* pObject = rMarkList.GetMark(i)->GetMarkedSdrObj();
+        SdrObject* pObject = rMarkList.GetMark(i)->GetMarkedSdrObj();
         if (!pObject || pObject->isAnnotationObject()
             || pObject->getSdrPageFromSdrObject() != &rPage)
             continue;
         aBound.Union(pObject->GetSnapRect());
+        ++nShapes;
+        pLastShape = pObject;
     }
     if (aBound.IsEmpty())
         return {};
+    if (nShapes == 1)
+        rpSingleShape = pLastShape;
 
     // The marker sits on the top right corner of the shapes, and moves down past markers
     // already there, so several comments on one shape stay apart. The marker is 500 mm/100

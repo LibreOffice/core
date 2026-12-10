@@ -153,6 +153,46 @@ CPPUNIT_TEST_FIXTURE(AnnotationTest, testAnnotationInsertOnSelectedShape)
     CPPUNIT_ASSERT_DOUBLES_EQUAL(fExpectedY + 5.0, aPosition.Y, 1E-4);
 }
 
+CPPUNIT_TEST_FIXTURE(AnnotationTest, testAnnotationOnShapeFollowsShape)
+{
+    createSdDrawDoc();
+
+    auto pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdPage* pPage = pViewShell->GetActualPage();
+
+    rtl::Reference<SdrRectObj> pShape = new SdrRectObj(
+        pPage->getSdrModelFromSdrPage(), tools::Rectangle(Point(5000, 4000), Size(6000, 3000)));
+    pPage->InsertObject(pShape.get());
+    SdrView* pView = pViewShell->GetView();
+    pView->MarkObj(pShape.get(), pView->GetSdrPageView());
+
+    dispatchCommand(mxComponent, u".uno:InsertAnnotation"_ustr, {});
+    CPPUNIT_ASSERT_EQUAL(size_t(1), pPage->getAnnotations().size());
+    rtl::Reference<sdr::annotation::Annotation> xAnnotation = pPage->getAnnotations().at(0);
+    const geometry::RealPoint2D aStart = xAnnotation->getPosition();
+
+    // Moving the shape moves its comment by the same distance.
+    pView->UnmarkAll();
+    pView->MarkObj(pShape.get(), pView->GetSdrPageView());
+    pView->MoveMarkedObj(Size(2000, 1000));
+    geometry::RealPoint2D aPosition = xAnnotation->getPosition();
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(aStart.X + 20.0, aPosition.X, 1E-4);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(aStart.Y + 10.0, aPosition.Y, 1E-4);
+
+    // Undoing the move puts the comment back as well.
+    dispatchCommand(mxComponent, u".uno:Undo"_ustr, {});
+    aPosition = xAnnotation->getPosition();
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(aStart.X, aPosition.X, 1E-4);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(aStart.Y, aPosition.Y, 1E-4);
+
+    // Making the shape wider to the right moves the comment with its top right corner.
+    pShape->SetSnapRect(tools::Rectangle(Point(5000, 4000), Size(7000, 3000)));
+    aPosition = xAnnotation->getPosition();
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(aStart.X + 10.0, aPosition.X, 1E-4);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(aStart.Y, aPosition.Y, 1E-4);
+}
+
 CPPUNIT_TEST_FIXTURE(AnnotationTest, testAnnotationDeleteAll)
 {
     createSdDrawDoc();
