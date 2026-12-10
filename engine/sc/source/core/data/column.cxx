@@ -301,26 +301,6 @@ bool ScColumn::HasSelectionMatrixFragment(const ScMarkData& rMark, const ScRange
     return bOpen;
 }
 
-bool ScColumn::HasAttribSelection( const ScMarkData& rMark, HasAttrFlags nMask ) const
-{
-    bool bFound = false;
-
-    SCROW nTop;
-    SCROW nBottom;
-
-    if (rMark.IsMultiMarked())
-    {
-        ScMultiSelIter aMultiIter( rMark.GetMultiSelData(), nCol );
-        while (aMultiIter.Next( nTop, nBottom ) && !bFound)
-        {
-            if (pAttrArray->HasAttrib( nTop, nBottom, nMask ))
-                bFound = true;
-        }
-    }
-
-    return bFound;
-}
-
 void ScColumn::MergeSelectionPattern( ScMergePatternState& rState, const ScMarkData& rMark, bool bDeep ) const
 {
     SCROW nTop;

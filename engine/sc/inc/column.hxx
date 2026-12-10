@@ -278,7 +278,6 @@ public:
     void        FreeNotes();
     void        Swap( ScColumn& rOther, SCROW nRow1, SCROW nRow2, bool bPattern );
 
-    bool        HasAttribSelection( const ScMarkData& rMark, HasAttrFlags nMask ) const;
     bool        IsMerged( SCROW nRow ) const;
     bool        ExtendMerge( SCCOL nThisCol, SCROW nStartRow, SCROW nEndRow,
                                 SCCOL& rPaintCol, SCROW& rPaintRow,

@@ -34,6 +34,7 @@
 #include <COKit/COKit.hxx>
 
 #include <sctestviewcallback.hxx>
+#include <attrib.hxx>
 #include <conditio.hxx>
 #include <docfunc.hxx>
 #include <docsh.hxx>
@@ -42,6 +43,7 @@
 #include <SparklineGroup.hxx>
 #include <docuno.hxx>
 #include <globstr.hrc>
+#include <sc.hrc>
 #include <scmod.hxx>
 #include <scresid.hxx>
 #include <tabprotection.hxx>
@@ -2540,6 +2542,50 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testFillSelectionWithEmptyInputClears
     for (SCCOL nCol = 0; nCol < 2; ++nCol)
         for (SCROW nRow = 0; nRow < 2; ++nRow)
             CPPUNIT_ASSERT_EQUAL(CELLTYPE_NONE, rDoc.GetCellType(ScAddress(nCol, nRow, 0)));
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testMultiSelectionOfEmptyColumnsOnProtectedSheet)
+{
+    // On a protected sheet, the empty columns keep the protection of the default cell
+    // attributes. A selection of several ranges that includes such cells is not editable, even
+    // when its other cells are unprotected, so the commands that change the selected cells are
+    // disabled.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    CPPUNIT_ASSERT(pModelObj);
+    ScTabViewShell* pView = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
+    CPPUNIT_ASSERT(pView);
+    ScDocument& rDoc = pView->GetViewData().GetDocument();
+
+    rDoc.ApplyAttr(1, 1, 0, ScProtectionAttr(false));
+    CPPUNIT_ASSERT_LESS(SCCOL(11), rDoc.GetAllocatedColumnsCount(0));
+
+    ScTableProtection aProtection;
+    aProtection.setProtected(true);
+    rDoc.SetTabProtection(0, &aProtection);
+
+    cpo::uno::Sequence<beans::PropertyValue> aPropertyValues = {
+        comphelper::makePropertyValue(u"ToPoint"_ustr, u"$L$23:$N$41"_ustr),
+    };
+    dispatchCommand(mxComponent, u".uno:GoToCell"_ustr, aPropertyValues);
+
+    // Ctrl+click in the unprotected B2 adds that cell to the selection.
+    const tools::Long nX
+        = rDoc.GetColWidth(SCCOL(0), SCTAB(0)) + rDoc.GetColWidth(SCCOL(1), SCTAB(0)) / 2;
+    const tools::Long nY
+        = rDoc.GetRowHeight(SCROW(0), SCTAB(0)) + rDoc.GetRowHeight(SCROW(1), SCTAB(0)) / 2;
+    pModelObj->postMouseEvent(COKitMouseEventType::BUTTONDOWN, nX, nY, 1, MOUSE_LEFT, KEY_MOD1);
+    pModelObj->postMouseEvent(COKitMouseEventType::BUTTONUP, nX, nY, 1, MOUSE_LEFT, KEY_MOD1);
+    Scheduler::ProcessEventsToIdle();
+
+    const ScMarkData& rMark = pView->GetViewData().GetMarkData();
+    CPPUNIT_ASSERT(rMark.IsMultiMarked());
+    CPPUNIT_ASSERT(rMark.IsCellMarked(1, 1));
+    CPPUNIT_ASSERT(rMark.IsCellMarked(11, 22));
+
+    // Clear Direct Formatting needs an editable selection.
+    std::unique_ptr<SfxPoolItem> pState;
+    CPPUNIT_ASSERT_EQUAL(SfxItemState::DISABLED, pView->GetViewFrame().GetBindings().QueryState(
+                                                     SID_CELL_FORMAT_RESET, pState));
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

@@ -2470,14 +2470,32 @@ bool ScTable::HasAttrib( SCCOL nCol, SCROW nRow, HasAttrFlags nMask, SCROW* nSta
 
 bool ScTable::HasAttribSelection( const ScMarkData& rMark, HasAttrFlags nMask ) const
 {
+    if (!rMark.IsMultiMarked())
+        return false;
+
+    // The columns from nFirstEqualDefaultCol to the last column of the sheet are not created yet
+    // and have the same marked rows, so the first of them gives the answer for all of them.
+    const SCCOL nFirstEqualDefaultCol
+        = rMark.GetStartOfEqualColumns(rDocument.MaxCol(), aCol.size());
+
     std::vector<sc::ColRowSpan> aSpans = rMark.GetMarkedColSpans();
 
     for (const sc::ColRowSpan & aSpan : aSpans)
     {
         for (SCCOLROW j = aSpan.mnStart; j <= aSpan.mnEnd; ++j)
         {
-            if (aCol[j].HasAttribSelection(rMark, nMask))
-              return true;
+            const SCCOL nCol = static_cast<SCCOL>(j);
+            const ScColumnData& rColData = GetColumnData(nCol);
+            ScMultiSelIter aMultiIter(rMark.GetMultiSelData(), nCol);
+            SCROW nTop;
+            SCROW nBottom;
+            while (aMultiIter.Next(nTop, nBottom))
+            {
+                if (rColData.HasAttrib(nTop, nBottom, nMask))
+                    return true;
+            }
+            if (nCol >= nFirstEqualDefaultCol)
+                return false;
         }
     }
     return false;
