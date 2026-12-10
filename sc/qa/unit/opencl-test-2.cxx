@@ -32,8 +32,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaPi)
 
     for (SCROW i = 0; i <= 15; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(0,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(0,i,0));
+        double fLibre = pDoc->GetValue(0, i, 0);
+        double fExcel = pDocRes->GetValue(0, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -47,8 +47,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaRandom)
 
     for (SCROW i = 0; i <= 15; ++i)
     {
-        pDoc->GetValue(ScAddress(0,i,0)); // LO
-        pDocRes->GetValue(ScAddress(0,i,0)); // Excel
+        pDoc->GetValue(0, i, 0); // LO
+        pDocRes->GetValue(0, i, 0); // Excel
         //because the random numbers will always change,so give the test "true"
         CPPUNIT_ASSERT(true);
     }
@@ -63,8 +63,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaSumSQ)
 
     for (SCROW i = 0; i < 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(5,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(5,i,0));
+        double fLibre = pDoc->GetValue(5, i, 0);
+        double fExcel = pDocRes->GetValue(5, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -79,8 +79,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaVar)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -95,8 +95,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaSkew)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -111,8 +111,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaSkewp)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -126,8 +126,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaTrunc)
 
     for (SCROW i = 0; i <= 15; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -142,8 +142,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaCovar)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 0; i <= 16; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -158,8 +158,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaDevSq)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 0; i <= 11; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -173,8 +173,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaCscH)
 
     for (SCROW i = 0; i <= 15; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -188,8 +188,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaPower)
 
     for (SCROW i = 0; i <= 15; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -204,14 +204,14 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaChiSqDist)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 9; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
     for (SCROW i = 1; i <= 9; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(3,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(3,i,0));
+        double fLibre = pDoc->GetValue(3, i, 0);
+        double fExcel = pDocRes->GetValue(3, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -226,8 +226,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaFDist)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 0; i <= 9; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(3,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(3,i,0));
+        double fLibre = pDoc->GetValue(3, i, 0);
+        double fExcel = pDocRes->GetValue(3, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -242,8 +242,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaArcTan2)
     // Verify ATan2 Function
     for (SCROW i = 1; i <= 17; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, 0.000001);
     }
 }
@@ -258,8 +258,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaChiSqInv)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 9; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -274,8 +274,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaPoisson)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 19; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(3,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(3,i,0));
+        double fLibre = pDoc->GetValue(3, i, 0);
+        double fExcel = pDocRes->GetValue(3, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -290,8 +290,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaExpondist)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 0; i <= 9; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(3,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(3,i,0));
+        double fLibre = pDoc->GetValue(3, i, 0);
+        double fExcel = pDocRes->GetValue(3, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -306,8 +306,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaBitOr)
     // Verify BitOr Function
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -321,8 +321,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaOdd)
 
     for (SCROW i = 0; i <= 15; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -336,8 +336,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaMod)
 
     for (SCROW i = 0; i <= 15; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         if(fExcel == 0.0f)
             CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, 1e-10);
         else
@@ -355,11 +355,11 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaGammaInv)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 19; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(3,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(3,i,0));
+        double fLibre = pDoc->GetValue(3, i, 0);
+        double fExcel = pDocRes->GetValue(3, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
-        fLibre = pDoc->GetValue(ScAddress(4,i,0));
-        fExcel = pDocRes->GetValue(ScAddress(4,i,0));
+        fLibre = pDoc->GetValue(4, i, 0);
+        fExcel = pDocRes->GetValue(4, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -374,11 +374,11 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaFInv)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 19; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(3,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(3,i,0));
+        double fLibre = pDoc->GetValue(3, i, 0);
+        double fExcel = pDocRes->GetValue(3, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
-        fLibre = pDoc->GetValue(ScAddress(4,i,0));
-        fExcel = pDocRes->GetValue(ScAddress(4,i,0));
+        fLibre = pDoc->GetValue(4, i, 0);
+        fExcel = pDocRes->GetValue(4, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -393,8 +393,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaFTest)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 19; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -409,11 +409,11 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaB)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 19; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(4,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(4,i,0));
+        double fLibre = pDoc->GetValue(4, i, 0);
+        double fExcel = pDocRes->GetValue(4, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
-        fLibre = pDoc->GetValue(ScAddress(5,i,0));
-        fExcel = pDocRes->GetValue(ScAddress(5,i,0));
+        fLibre = pDoc->GetValue(5, i, 0);
+        fExcel = pDocRes->GetValue(5, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -428,11 +428,11 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaBetaDist)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 19; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(6,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(6,i,0));
+        double fLibre = pDoc->GetValue(6, i, 0);
+        double fExcel = pDocRes->GetValue(6, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
-        fLibre = pDoc->GetValue(ScAddress(7,i,0));
-        fExcel = pDocRes->GetValue(ScAddress(7,i,0));
+        fLibre = pDoc->GetValue(7, i, 0);
+        fExcel = pDocRes->GetValue(7, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -446,8 +446,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaEven)
 
     for (SCROW i = 0; i <= 15; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -461,8 +461,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaExp)
 
     for (SCROW i = 0; i <= 15; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -477,8 +477,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaChiDist)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 19; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -493,8 +493,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaBitLshift)
     // Verify BitLshift Function
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -509,8 +509,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaBitRshift)
     // Verify BitRshift Function
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -524,8 +524,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaFloor)
 
     for (SCROW i = 0; i <= 9; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(3,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(3,i,0));
+        double fLibre = pDoc->GetValue(3, i, 0);
+        double fExcel = pDocRes->GetValue(3, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -539,8 +539,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaLog)
 
     for (SCROW i = 0; i <= 47; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -555,14 +555,14 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testSpreadSheetFormulaVLookup)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 32; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(5,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(5,i,0));
+        double fLibre = pDoc->GetValue(5, i, 0);
+        double fExcel = pDocRes->GetValue(5, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
     for (SCROW i = 40; i <= 50; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(5,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(5,i,0));
+        double fLibre = pDoc->GetValue(5, i, 0);
+        double fExcel = pDocRes->GetValue(5, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -577,8 +577,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaChiInv)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 10; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -592,8 +592,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaConvert)
 
     for (SCROW i = 0; i <= 3; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -608,8 +608,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathCountIfsFormula)
 
     for (SCROW i = 1; i < 10; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(4, i, 0));
-        double fExcel = pDocRes->GetValue(ScAddress(4, i, 0));
+        double fLibre = pDoc->GetValue(4, i, 0);
+        double fExcel = pDocRes->GetValue(4, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -624,8 +624,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaBitXor)
     // Verify BitXor Function
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -641,8 +641,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathAverageIfsFormula)
 
     for (SCROW i = 1; i <= 11; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(4,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(4,i,0));
+        double fLibre = pDoc->GetValue(4, i, 0);
+        double fExcel = pDocRes->GetValue(4, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -656,8 +656,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaLog10)
 
     for (SCROW i = 0; i <= 15; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -671,8 +671,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaCombina)
 
     for (SCROW i = 0; i <= 47; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -687,8 +687,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaCeil)
     // Verify Ceiling Function
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -702,8 +702,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaSqrtPi)
 
     for (SCROW i = 0; i < 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -718,8 +718,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaVarP)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -734,8 +734,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaStDev)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -750,8 +750,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaStDevP)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -766,8 +766,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaSlope)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -782,8 +782,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaSTEYX)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -798,8 +798,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaZTest)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(3,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(3,i,0));
+        double fLibre = pDoc->GetValue(3, i, 0);
+        double fExcel = pDocRes->GetValue(3, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -814,8 +814,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaTTest)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(4,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(4,i,0));
+        double fLibre = pDoc->GetValue(4, i, 0);
+        double fExcel = pDocRes->GetValue(4, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -830,8 +830,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaTDist)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(3,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(3,i,0));
+        double fLibre = pDoc->GetValue(3, i, 0);
+        double fExcel = pDocRes->GetValue(3, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -846,8 +846,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaTInv)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -862,8 +862,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaBinomDist)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 9; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(4,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(4,i,0));
+        double fLibre = pDoc->GetValue(4, i, 0);
+        double fExcel = pDocRes->GetValue(4, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -877,8 +877,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaProduct)
 
     for (SCROW i = 0; i <= 3; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -893,8 +893,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaKombin)
     // Verify Combin Function
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -908,14 +908,14 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testArrayFormulaSumX2MY2)
 
     for (SCROW i = 0; i <= 9; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2, i, 0));
-        double fExcel = pDocRes->GetValue(ScAddress(2, i, 0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
     for (SCROW i = 20; i <= 26; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2, i, 0));
-        double fExcel = pDocRes->GetValue(ScAddress(2, i, 0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -930,8 +930,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaHypGeomDist)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 19; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(4,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(4,i,0));
+        double fLibre = pDoc->GetValue(4, i, 0);
+        double fExcel = pDocRes->GetValue(4, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -945,14 +945,14 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testArrayFormulaSumX2PY2)
 
     for (SCROW i = 0; i <= 9; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2, i, 0));
-        double fExcel = pDocRes->GetValue(ScAddress(2, i, 0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
     for (SCROW i = 20; i <= 26; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2, i, 0));
-        double fExcel = pDocRes->GetValue(ScAddress(2, i, 0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -967,8 +967,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaBetainv)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 19; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(5,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(5,i,0));
+        double fLibre = pDoc->GetValue(5, i, 0);
+        double fExcel = pDocRes->GetValue(5, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -982,8 +982,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaMina)
 
     for (SCROW i = 0; i <= 9; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(6, i, 0));
-        double fExcel = pDocRes->GetValue(ScAddress(6, i, 0));
+        double fLibre = pDoc->GetValue(6, i, 0);
+        double fExcel = pDocRes->GetValue(6, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -997,14 +997,14 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testArrayFormulaSumXMY2)
 
     for (SCROW i = 0; i <= 9; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2, i, 0));
-        double fExcel = pDocRes->GetValue(ScAddress(2, i, 0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
     for (SCROW i = 20; i <= 26; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2, i, 0));
-        double fExcel = pDocRes->GetValue(ScAddress(2, i, 0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1018,8 +1018,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaCountA)
 
     for (SCROW i = 0; i <= 9; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(6, i, 0));
-        double fExcel = pDocRes->GetValue(ScAddress(6, i, 0));
+        double fLibre = pDoc->GetValue(6, i, 0);
+        double fExcel = pDocRes->GetValue(6, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1033,8 +1033,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaMaxa)
 
     for (SCROW i = 0; i <= 9; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(6, i, 0));
-        double fExcel = pDocRes->GetValue(ScAddress(6, i, 0));
+        double fLibre = pDoc->GetValue(6, i, 0);
+        double fExcel = pDocRes->GetValue(6, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1049,8 +1049,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaSumProduct)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 0; i <= 9; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         if ( i == 1 )
             CPPUNIT_ASSERT_DOUBLES_EQUAL(82,  fLibre, fabs(0.0001*fExcel));
         else if ( i == 2 )
@@ -1077,8 +1077,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaAverageIf)
 
     for (SCROW i = 2; i <= 21; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(6,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(6,i,0));
+        double fLibre = pDoc->GetValue(6, i, 0);
+        double fExcel = pDocRes->GetValue(6, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1092,8 +1092,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaAverageA)
 
     for (SCROW i = 0; i <= 9; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(6, i, 0));
-        double fExcel = pDocRes->GetValue(ScAddress(6, i, 0));
+        double fLibre = pDoc->GetValue(6, i, 0);
+        double fExcel = pDocRes->GetValue(6, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1107,14 +1107,14 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testLogicalFormulaAnd)
 
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2, i, 0));
-        double fExcel = pDocRes->GetValue(ScAddress(2, i, 0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(3, i, 0));
-        double fExcel = pDocRes->GetValue(ScAddress(3, i, 0));
+        double fLibre = pDoc->GetValue(3, i, 0);
+        double fExcel = pDocRes->GetValue(3, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1129,8 +1129,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaVarA)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1144,8 +1144,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaVarPA)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1160,8 +1160,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaStDevA)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1176,8 +1176,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaStDevPA)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1191,8 +1191,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testFinancialMDurationFormula1)
 
     for (SCROW i = 0; i <= 9; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(6, i, 0));
-        double fExcel = pDocRes->GetValue(ScAddress(6, i, 0));
+        double fLibre = pDoc->GetValue(6, i, 0);
+        double fExcel = pDocRes->GetValue(6, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel,fLibre,fabs(0.00000000001*fExcel));
     }
 }
@@ -1207,8 +1207,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaSumProduct2)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 2; i <= 12; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(4,i,1));
-        double fExcel = pDocRes->GetValue(ScAddress(4,i,1));
+        double fLibre = pDoc->GetValue(4, i, 1);
+        double fExcel = pDocRes->GetValue(4, i, 1);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel,  fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1222,8 +1222,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalParallelCountBug)
 
     for (SCROW i = 0; i < 13; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2, i, 0));
-        double fExcel = pDocRes->GetValue(ScAddress(2, i, 0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1237,8 +1237,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testLogicalFormulaOr)
 
     for (SCROW i = 0; i < 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2, i, 0));
-        double fExcel = pDocRes->GetValue(ScAddress(2, i, 0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1252,8 +1252,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testLogicalFormulaNot)
 
     for (SCROW i = 0; i < 3000; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1, i, 0));
-        double fExcel = pDocRes->GetValue(ScAddress(1, i, 0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1267,8 +1267,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testLogicalFormulaXor)
 
     for (SCROW i = 0; i < 3000; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1, i, 0));
-        double fExcel = pDocRes->GetValue(ScAddress(1, i, 0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1283,8 +1283,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testDatabaseFormulaDcount)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 32; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(9,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(10,i,0));
+        double fLibre = pDoc->GetValue(9, i, 0);
+        double fExcel = pDocRes->GetValue(10, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.00000000001));
     }
 }
@@ -1299,8 +1299,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testDatabaseFormulaDcountA)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 32; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(9,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(10,i,0));
+        double fLibre = pDoc->GetValue(9, i, 0);
+        double fExcel = pDocRes->GetValue(10, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.00000000001));
     }
 }
@@ -1315,8 +1315,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testDatabaseFormulaDmax)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 32; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(9,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(10,i,0));
+        double fLibre = pDoc->GetValue(9, i, 0);
+        double fExcel = pDocRes->GetValue(10, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.00000000001));
     }
 }
@@ -1331,8 +1331,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testDatabaseFormulaDmin)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 32; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(9,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(10,i,0));
+        double fLibre = pDoc->GetValue(9, i, 0);
+        double fExcel = pDocRes->GetValue(10, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.00000000001));
     }
 }
@@ -1347,8 +1347,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testDatabaseFormulaDproduct)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 32; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(9,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(10,i,0));
+        double fLibre = pDoc->GetValue(9, i, 0);
+        double fExcel = pDocRes->GetValue(10, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.00000000001));
     }
 }
@@ -1363,8 +1363,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testDatabaseFormulaDaverage)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 32; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(9,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(10,i,0));
+        double fLibre = pDoc->GetValue(9, i, 0);
+        double fExcel = pDocRes->GetValue(10, i, 0);
         //CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.00000000001));
     }
@@ -1380,8 +1380,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testDatabaseFormulaDstdev)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 32; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(9,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(10,i,0));
+        double fLibre = pDoc->GetValue(9, i, 0);
+        double fExcel = pDocRes->GetValue(10, i, 0);
         //CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.00000000001));
     }
@@ -1397,8 +1397,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testDatabaseFormulaDstdevp)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 32; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(9,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(10,i,0));
+        double fLibre = pDoc->GetValue(9, i, 0);
+        double fExcel = pDocRes->GetValue(10, i, 0);
         //CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.00000000001));
     }
@@ -1414,8 +1414,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testDatabaseFormulaDsum)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 32; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(9,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(10,i,0));
+        double fLibre = pDoc->GetValue(9, i, 0);
+        double fExcel = pDocRes->GetValue(10, i, 0);
         //CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.00000000001));
     }
@@ -1431,8 +1431,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testDatabaseFormulaDvar)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 32; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(9,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(10,i,0));
+        double fLibre = pDoc->GetValue(9, i, 0);
+        double fExcel = pDocRes->GetValue(10, i, 0);
         //CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.00000000001));
     }
@@ -1448,8 +1448,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testDatabaseFormulaDvarp)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 32; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(9,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(10,i,0));
+        double fLibre = pDoc->GetValue(9, i, 0);
+        double fExcel = pDocRes->GetValue(10, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.00000000001));
     }
 }
@@ -1464,8 +1464,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaRoundUp)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 9; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1480,8 +1480,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaRoundDown)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 9; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1496,8 +1496,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaInt)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 9; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1512,8 +1512,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaRadians)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 9; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1527,8 +1527,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaDegrees)
 
     for (SCROW i = 0; i <= 200; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1543,8 +1543,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaIsEven)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 9; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1558,8 +1558,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaCountIf)
 
     for (SCROW i = 0; i <= 26; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1574,8 +1574,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaIsOdd)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 9; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1589,8 +1589,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaFact)
 
     for (SCROW i = 0; i <= 18; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1604,8 +1604,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaSEC)
 
     for (SCROW i = 0; i <= 15; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1619,8 +1619,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaSECH)
 
     for (SCROW i = 0; i <= 15; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1634,8 +1634,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaMROUND)
 
     for (SCROW i = 0; i <= 13; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1650,8 +1650,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaQuotient)
     // Verify BitAnd Function
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1665,8 +1665,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaSeriesSum)
 
     for (SCROW i = 0; i <= 15; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1680,8 +1680,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaSumIf)
 
     for (SCROW i = 0; i <= 26; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1696,8 +1696,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testAddInFormulaBesseLJ)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1712,8 +1712,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaAvedev)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 19; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(3,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(3,i,0));
+        double fLibre = pDoc->GetValue(3, i, 0);
+        double fExcel = pDocRes->GetValue(3, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1728,8 +1728,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testNegSub)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 0; i <= 9; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1743,8 +1743,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testMathFormulaAverageIf_Mix)
 
     for (SCROW i = 0; i <= 9; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1759,8 +1759,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaKurt1)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 19; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,0));
+        double fLibre = pDoc->GetValue(2, i, 0);
+        double fExcel = pDocRes->GetValue(2, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1775,8 +1775,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaHarMean1)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 19; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1791,8 +1791,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaVarA1)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1807,8 +1807,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaVarPA1)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1823,8 +1823,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaStDevA1)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1839,8 +1839,8 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testStatisticalFormulaStDevPA1)
     // Check the results of formula cells in the shared formula range.
     for (SCROW i = 1; i <= 20; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,0));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,0));
+        double fLibre = pDoc->GetValue(1, i, 0);
+        double fExcel = pDocRes->GetValue(1, i, 0);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.0001*fExcel));
     }
 }
@@ -1854,20 +1854,20 @@ CPPUNIT_TEST_FIXTURE(ScOpenCLTest2, testTdf149940_VLookup)
 
     for (SCROW i = 4; i <= 12; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(1,i,1));
-        double fExcel = pDocRes->GetValue(ScAddress(1,i,1));
+        double fLibre = pDoc->GetValue(1, i, 1);
+        double fExcel = pDocRes->GetValue(1, i, 1);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.00001));
     }
     for (SCROW i = 4; i <= 12; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(2,i,1));
-        double fExcel = pDocRes->GetValue(ScAddress(2,i,1));
+        double fLibre = pDoc->GetValue(2, i, 1);
+        double fExcel = pDocRes->GetValue(2, i, 1);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.00001));
     }
     for (SCROW i = 4; i <= 12; ++i)
     {
-        double fLibre = pDoc->GetValue(ScAddress(3,i,1));
-        double fExcel = pDocRes->GetValue(ScAddress(3,i,1));
+        double fLibre = pDoc->GetValue(3, i, 1);
+        double fExcel = pDocRes->GetValue(3, i, 1);
         CPPUNIT_ASSERT_DOUBLES_EQUAL(fExcel, fLibre, fabs(0.00001));
     }
 }
