@@ -7197,7 +7197,9 @@ void ClientSession::unpark(const std::shared_ptr<ProtocolHandlerInterface>& ws,
     _parkedSince = std::chrono::steady_clock::time_point();
     // The host may have renewed the access token while the browser was away. The new request
     // carries the current one, so uploads from now on use it.
-    _auth = Authorization::create(uriPublic);
+    Authorization auth = Authorization::create(uriPublic);
+    auth.shareFilePluginCredential(_auth);
+    _auth = std::move(auth);
     _resyncOnNextLoad = true;
 }
 

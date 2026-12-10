@@ -87,6 +87,23 @@ constexpr int MaxOutputSize = 64 * 1024;
 /// The name in the "name=value" line the program prints to give the document a name.
 constexpr std::string_view FilenameKey = "filename";
 
+constexpr std::string_view CredentialKey = "credential";
+
+/// The line signin=again, printed with a refusal, says that the user's credential no longer works.
+constexpr std::string_view SignInKey = "signin";
+constexpr std::string_view SignInAgain = "again";
+
+/// Takes the answer of a run and what the program printed.
+using AnswerFunction = std::function<void(Access, const std::string&)>;
+
+/// What a run that is not waited for does with what the program prints: Kept, up to
+/// MaxOutputSize, or Dropped, whatever its size.
+enum class Printed
+{
+    Kept,
+    Dropped
+};
+
 /// The values of the lines "key=VALUE" that the program printed, which may end in "\r\n".
 std::vector<std::string> printedValues(const std::string& output, std::string_view key)
 {
@@ -178,11 +195,15 @@ std::vector<std::string> environmentOf(const Authorization& auth,
                                        std::vector<std::string> extra = {})
 {
     extra.push_back("WOPI_ACCESS_TOKEN=" + auth.getAccessToken());
+    extra.push_back("FILE_PLUGIN_CREDENTIAL=" + *auth.getFilePluginCredential());
     return extra;
 }
 
 /// The environment of a run for no particular user.
-std::vector<std::string> environmentOfNobody() { return { "WOPI_ACCESS_TOKEN=" }; }
+std::vector<std::string> environmentOfNobody()
+{
+    return { "WOPI_ACCESS_TOKEN=", "FILE_PLUGIN_CREDENTIAL=" };
+}
 
 /// Starts program with args and environment. Its standard output is a pipe, whose read end,
 /// which does not block, goes to outputFd. what names the call in the log.
@@ -470,22 +491,23 @@ std::optional<std::set<std::string>> commandsOf(const std::string& program)
 }
 
 /// Watches a running program from a SocketPoll, without waiting for it, by the pipe that is its
-/// standard output: gives its answer once the output ends, or stops the program once its time is
-/// up.
+/// standard output: gives its answer and what it printed once the output ends, or stops the
+/// program once its time is up.
 class ProgramWatch final : public Socket
 {
 public:
     /// Watches the program with pid, which started at start as what. The watch owns outputFd, the
     /// read end of the pipe that is the program's standard output.
     ProgramWatch(int outputFd, pid_t pid, std::string program, std::string what,
-                 std::chrono::steady_clock::time_point start,
-                 std::weak_ptr<std::function<void(Access)>> onAnswer)
+                 std::chrono::steady_clock::time_point start, Printed printed,
+                 std::weak_ptr<AnswerFunction> onAnswer)
         : Socket(outputFd, Socket::Type::Unix)
         , _pid(pid)
         , _program(std::move(program))
         , _what(std::move(what))
         , _start(start)
         , _deadline(_start + getTimeout())
+        , _printed(printed)
         , _onAnswer(std::move(onAnswer))
         , _reaped(false)
         , _killed(false)
@@ -524,13 +546,17 @@ public:
     {
         if (events & (POLLIN | POLLHUP | POLLERR))
         {
-            const OutputState state = readOutput(getFD(), nullptr);
-            if (state == OutputState::Ended || state == OutputState::Failed)
+            const OutputState state =
+                readOutput(getFD(), _printed == Printed::Kept ? &_output : nullptr);
+            if (state != OutputState::Open)
             {
                 Access access = Access::Failed;
                 if (state == OutputState::Failed)
                     LOG_SYS("File plugin [" << _program << "] " << _what
                                             << " cannot be read, killing it");
+                else if (state == OutputState::TooLong)
+                    LOG_ERR("File plugin [" << _program << "] " << _what << " printed more than "
+                                            << MaxOutputSize << " bytes, killing it");
 
                 if (state == OutputState::Ended && !_killed)
                     access = answerOfEnded(_pid, _program, _what, _start);
@@ -587,8 +613,8 @@ private:
             return;
 
         _answered = true;
-        if (const std::shared_ptr<std::function<void(Access)>> onAnswer = _onAnswer.lock())
-            (*onAnswer)(access);
+        if (const std::shared_ptr<AnswerFunction> onAnswer = _onAnswer.lock())
+            (*onAnswer)(access, _output);
     }
 
     const pid_t _pid;
@@ -596,8 +622,10 @@ private:
     const std::string _what;
     const std::chrono::steady_clock::time_point _start;
     const std::chrono::steady_clock::time_point _deadline;
+    const Printed _printed;
     /// Expires when nobody waits for the answer any more.
-    const std::weak_ptr<std::function<void(Access)>> _onAnswer;
+    const std::weak_ptr<AnswerFunction> _onAnswer;
+    std::string _output; ///< What the program printed so far.
     bool _reaped; ///< Whether the program was reaped or left behind, so its pid is not ours.
     bool _killed; ///< Whether the program was killed, and is watched only until it exits.
     bool _answered; ///< Whether the answer was given, or nobody waits for it any more.
@@ -607,8 +635,8 @@ private:
 class AskedQuestion final : public Question
 {
 public:
-    AskedQuestion(std::function<void(Access)> onAnswer, const std::shared_ptr<SocketPoll>& poll)
-        : _onAnswer(std::make_shared<std::function<void(Access)>>(std::move(onAnswer)))
+    AskedQuestion(AnswerFunction onAnswer, const std::shared_ptr<SocketPoll>& poll)
+        : _onAnswer(std::make_shared<AnswerFunction>(std::move(onAnswer)))
         , _poll(poll)
     {
     }
@@ -625,15 +653,47 @@ public:
                 });
     }
 
-    std::weak_ptr<std::function<void(Access)>> answer() const { return _onAnswer; }
+    std::weak_ptr<AnswerFunction> answer() const { return _onAnswer; }
 
     void setWatch(const std::shared_ptr<ProgramWatch>& watch) { _watch = watch; }
 
 private:
-    std::shared_ptr<std::function<void(Access)>> _onAnswer;
+    std::shared_ptr<AnswerFunction> _onAnswer;
     const std::weak_ptr<SocketPoll> _poll;
     std::weak_ptr<ProgramWatch> _watch;
 };
+
+/// Takes a credential that the program printed for the user of auth after a run that ended with
+/// access, or drops the user's credential when the program refused with signin=again. who names
+/// the run in the log.
+/// Returns access, or Failed when what the program printed cannot be used.
+Access takeCredential(const Authorization& auth, Access access, const std::string& output,
+                      const std::string& who)
+{
+    if (access == Access::Allowed)
+    {
+        const std::optional<std::string> credential = printedValue(output, CredentialKey, who);
+        if (!credential)
+            return Access::Failed;
+
+        if (!credential->empty())
+            *auth.getFilePluginCredential() = *credential;
+    }
+    else if (access == Access::Refused)
+    {
+        const std::optional<std::string> signIn = printedValue(output, SignInKey, who);
+        if (!signIn)
+            return Access::Failed;
+
+        if (*signIn == SignInAgain)
+        {
+            LOG_INF("File plugin " << who << " says the user's credential no longer works");
+            auth.getFilePluginCredential()->clear();
+        }
+    }
+
+    return access;
+}
 
 /// Runs program in the given direction from source to target for the user of auth, and waits for
 /// it.
@@ -656,9 +716,13 @@ Access passThrough(std::string_view direction, const std::string& source, const 
     // Whatever is at target now is not the program's output.
     FileUtil::removeFile(target);
 
-    const Access access = runProgram(program, { std::string(direction), source, target },
-                                     std::string(direction) + " [" + sourceAnonym + ']',
-                                     environmentOf(auth), nullptr);
+    const std::string what = std::string(direction) + " [" + sourceAnonym + ']';
+    std::string output;
+    const Access access =
+        takeCredential(auth,
+                       runProgram(program, { std::string(direction), source, target }, what,
+                                  environmentOf(auth), &output),
+                       output, what);
     if (access != Access::Allowed)
         return access;
 
@@ -680,20 +744,19 @@ void answerLater(const AskedQuestion& question, Access access,
     if (!poll->addCallback(
             [answer = question.answer(), access]()
             {
-                if (const std::shared_ptr<std::function<void(Access)>> answerFunction =
-                        answer.lock())
-                    (*answerFunction)(access);
+                if (const std::shared_ptr<AnswerFunction> answerFunction = answer.lock())
+                    (*answerFunction)(access, std::string());
             }))
         LOG_WRN("The poll to answer a file plugin question in has stopped, so there is no answer");
 }
 
-/// Runs the program with args and environment without waiting for it: onAnswer gets its answer in
-/// the thread of poll, also when it cannot run, as long as the returned Question lives. what names
-/// the call in the log.
+/// Runs the program with args and environment without waiting for it: onAnswer gets its answer,
+/// and what it printed if printed is Kept, in the thread of poll, also when it cannot run, as long
+/// as the returned Question lives. what names the call in the log.
 std::unique_ptr<Question> askProgram(const std::vector<std::string>& args, const std::string& what,
                                      const std::vector<std::string>& environment,
-                                     const std::shared_ptr<SocketPoll>& poll,
-                                     std::function<void(Access)> onAnswer)
+                                     const std::shared_ptr<SocketPoll>& poll, Printed printed,
+                                     AnswerFunction onAnswer)
 {
     assert(poll && "Expected a poll to answer in");
 
@@ -711,7 +774,7 @@ std::unique_ptr<Question> askProgram(const std::vector<std::string>& args, const
         int outputFd = -1;
         const pid_t pid = startProgram(program, args, what, environment, outputFd);
         if (pid > 0)
-            watch = std::make_shared<ProgramWatch>(outputFd, pid, program, what, start,
+            watch = std::make_shared<ProgramWatch>(outputFd, pid, program, what, start, printed,
                                                    question->answer());
     }
 
@@ -726,6 +789,19 @@ std::unique_ptr<Question> askProgram(const std::vector<std::string>& args, const
 
     answerLater(*question, Access::Failed, poll);
     return question;
+}
+
+/// Runs a command for the user of auth like askProgram, and gives onAnswer the answer once the
+/// credential that the program printed is taken.
+std::unique_ptr<Question> askAndTakeCredential(const std::vector<std::string>& args,
+                                               const std::string& what, const Authorization& auth,
+                                               const std::shared_ptr<SocketPoll>& poll,
+                                               std::function<void(Access)> onAnswer)
+{
+    return askProgram(
+        args, what, environmentOf(auth), poll, Printed::Kept,
+        [auth, what, onAnswer = std::move(onAnswer)](Access access, const std::string& output)
+        { onAnswer(takeCredential(auth, access, output, what)); });
 }
 } // namespace
 
@@ -782,8 +858,8 @@ std::unique_ptr<Question> checkAccess(const Authorization& auth, const std::stri
 {
     const std::string what =
         std::string(Join) + " [" + Anonymizer::anonymizeUrl(fileFromWopi) + ']';
-    return askProgram({ std::string(Join), fileFromWopi }, what, environmentOf(auth), poll,
-                      std::move(onAnswer));
+    return askAndTakeCredential({ std::string(Join), fileFromWopi }, what, auth, poll,
+                                std::move(onAnswer));
 }
 
 Access openFile(const Authorization& auth, const std::string& fileFromWopi,
@@ -807,17 +883,18 @@ std::unique_ptr<Question> saveFile(const Authorization& auth, const std::string&
         args.push_back(originalFromWopi);
 
     const std::string what = std::string(Out) + " [" + Anonymizer::anonymizeUrl(localFile) + ']';
-    return askProgram(args, what, environmentOf(auth), poll,
-                      [fileToWopi, what, onSaved = std::move(onSaved)](Access access)
-                      {
-                          if (access == Access::Allowed && !FileUtil::Stat(fileToWopi).isFile())
-                          {
-                              LOG_ERR("File plugin " << what << " wrote nothing");
-                              access = Access::Failed;
-                          }
+    return askAndTakeCredential(args, what, auth, poll,
+                                [fileToWopi, what, onSaved = std::move(onSaved)](Access access)
+                                {
+                                    if (access == Access::Allowed &&
+                                        !FileUtil::Stat(fileToWopi).isFile())
+                                    {
+                                        LOG_ERR("File plugin " << what << " wrote nothing");
+                                        access = Access::Failed;
+                                    }
 
-                          onSaved(access);
-                      });
+                                    onSaved(access);
+                                });
 }
 
 std::unique_ptr<Question> labelChanged(const Authorization& auth,
@@ -845,7 +922,9 @@ std::unique_ptr<Question> labelChanged(const Authorization& auth,
         environmentOf(auth, { "COOL_SECURITY_LABEL_ACTION=" + change.action,
                               "COOL_SECURITY_LABEL_MARKING=" + change.marking,
                               "COOL_SECURITY_LABEL_OLD_MARKING=" + change.oldMarking }),
-        poll, std::move(onAnswer));
+        poll, Printed::Dropped,
+        [onAnswer = std::move(onAnswer)](Access access, const std::string& /*output*/)
+        { onAnswer(access); });
 }
 
 } // namespace FilePlugin

@@ -18,6 +18,7 @@
 #include <common/StateEnum.hpp>
 
 #include <chrono>
+#include <memory>
 #include <string>
 
 namespace Poco
@@ -55,6 +56,9 @@ private:
     std::chrono::steady_clock::time_point _tokenRefreshStartTime; ///< Only when refreshing.
     std::chrono::seconds _tokenRefreshTimeout; ///< Maximum time to wait for Token refresh.
     bool _noHeader;
+    /// The file plugin's credential for the user, or an empty string. Every copy of this
+    /// Authorization shares it.
+    std::shared_ptr<std::string> _filePluginCredential;
 
     Authorization()
         : Authorization(Type::None, std::string(), false)
@@ -70,6 +74,7 @@ public:
         , _tokenRefreshStartTime(duration::zero())
         , _tokenRefreshTimeout(std::chrono::seconds::zero())
         , _noHeader(noHeader)
+        , _filePluginCredential(std::make_shared<std::string>())
     {
     }
 
@@ -177,6 +182,18 @@ public:
                std::chrono::system_clock::now().time_since_epoch() < _expiryEpoch;
     }
 
+    /// The file plugin's credential for the user, which every copy of this Authorization shares.
+    const std::shared_ptr<std::string>& getFilePluginCredential() const
+    {
+        return _filePluginCredential;
+    }
+
+    /// Shares the file plugin's credential of other, for the same session.
+    void shareFilePluginCredential(const Authorization& other)
+    {
+        _filePluginCredential = other._filePluginCredential;
+    }
+
     /// Set the access_token parameter to the given URI.
     void authorizeURI(Poco::URI& uri) const;
 
@@ -199,6 +216,8 @@ public:
            << "\ttokenRefreshStartTime: " << Util::getTimeForLog(now, _tokenRefreshStartTime);
         os << indent << "\ttokenRefreshTimeout: " << _tokenRefreshTimeout;
         os << indent << "\theader: " << (_noHeader ? "No" : "Yes");
+        os << indent
+           << "\tfilePluginCredential: " << (_filePluginCredential->empty() ? "none" : "<set>");
     }
 };
 

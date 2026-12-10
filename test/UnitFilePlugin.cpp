@@ -60,6 +60,14 @@ private:
     /// The contents of the file at path, or "missing".
     static std::string contentsOf(const std::string& path);
 
+    /// The value of answered once it is ready, or nothing when it is not within 30 seconds.
+    template <typename T> static std::optional<T> answerOf(std::future<T>& answered)
+    {
+        if (answered.wait_for(std::chrono::seconds(30)) != std::future_status::ready)
+            return std::nullopt;
+        return answered.get();
+    }
+
     void testExperimentalOnly();
     void testInAndName();
     void testNameOptional();
@@ -72,10 +80,15 @@ private:
     void testOutWithdrawn();
     void testJoin();
     void testPassthrough();
+    void testCredential();
 
     /// Asks the plugin whether the user with token may join source, and returns the answer, or
     /// nothing when none came.
     std::optional<FilePlugin::Access> join(const std::string& token, const std::string& source);
+
+    /// Asks the plugin whether the user of auth may join source, and returns the answer, or
+    /// nothing when none came.
+    std::optional<FilePlugin::Access> join(const Authorization& auth, const std::string& source);
 
     /// Saves source to target through the plugin for the user with token, and returns the
     /// answer, or nothing when none came.
@@ -262,9 +275,7 @@ std::optional<FilePlugin::Access> UnitFilePlugin::save(const std::string& token,
     const std::unique_ptr<FilePlugin::Question> question =
         FilePlugin::saveFile(auth, source, target, original, "report.odt", _poll,
                              [&answer](FilePlugin::Access access) { answer.set_value(access); });
-    if (answered.wait_for(std::chrono::seconds(30)) != std::future_status::ready)
-        return std::nullopt;
-    return answered.get();
+    return answerOf(answered);
 }
 
 void UnitFilePlugin::testOut()
@@ -343,14 +354,17 @@ void UnitFilePlugin::testOutWithdrawn()
 std::optional<FilePlugin::Access> UnitFilePlugin::join(const std::string& token,
                                                        const std::string& source)
 {
+    return join(Authorization(Authorization::Type::Token, token, false), source);
+}
+
+std::optional<FilePlugin::Access> UnitFilePlugin::join(const Authorization& auth,
+                                                       const std::string& source)
+{
     std::promise<FilePlugin::Access> answer;
     std::future<FilePlugin::Access> answered = answer.get_future();
-    const Authorization auth(Authorization::Type::Token, token, false);
     const std::unique_ptr<FilePlugin::Question> question = FilePlugin::checkAccess(
         auth, source, _poll, [&answer](FilePlugin::Access access) { answer.set_value(access); });
-    if (answered.wait_for(std::chrono::seconds(30)) != std::future_status::ready)
-        return std::nullopt;
-    return answered.get();
+    return answerOf(answered);
 }
 
 void UnitFilePlugin::testJoin()
@@ -401,6 +415,32 @@ void UnitFilePlugin::testPassthrough()
     LOK_ASSERT_EQUAL(std::string("Hello\n"), contentsOf(target));
 }
 
+void UnitFilePlugin::testCredential()
+{
+    usePlugin("credential", "echo protocol=1; echo commands=join in out",
+              "in) [ \"$FILE_PLUGIN_CREDENTIAL\" = first ] || exit 3\n"
+              "    echo credential=second; cp -- \"$2\" \"$3\" ;;\n"
+              "out) cp -- \"$2\" \"$3\" ;;\n"
+              "join) [ \"$FILE_PLUGIN_CREDENTIAL\" = second ] || exit 3\n"
+              "    echo signin=again; exit 77 ;;");
+
+    const Authorization auth(Authorization::Type::Token, "alice", false);
+    *auth.getFilePluginCredential() = "first";
+
+    // A copy of the Authorization shares the credential.
+    const Authorization copy(auth);
+    const std::string source = writeFile("credential-source", "Hello\n");
+    const std::string target = Poco::Path(_dir->_file, "credential-target").toString();
+    LOK_ASSERT_EQUAL(FilePlugin::Access::Allowed, FilePlugin::openFile(copy, source, target));
+    LOK_ASSERT_EQUAL_MESSAGE("Expected the credential that the plugin printed",
+                             std::string("second"), *auth.getFilePluginCredential());
+
+    LOK_ASSERT_EQUAL(FilePlugin::Access::Refused,
+                     join(auth, source).value_or(FilePlugin::Access::Failed));
+    LOK_ASSERT_EQUAL_MESSAGE("Expected no credential after signin=again", std::string(),
+                             *auth.getFilePluginCredential());
+}
+
 void UnitFilePlugin::invokeWSDTest()
 {
     if (_dir)
@@ -425,6 +465,7 @@ void UnitFilePlugin::invokeWSDTest()
     testOutWithdrawn();
     testJoin();
     testPassthrough();
+    testCredential();
 
     _poll->joinThread();
     passTest("The file plugin program is run as its protocol says");
