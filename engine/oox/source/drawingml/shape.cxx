@@ -2122,8 +2122,16 @@ Reference< XShape > const & Shape::createAndInsert(
             // of the 1. paragraph
             // It is not perfect, because we have 1 TextHorizontalAdjust / 1 shape,
             // while we can have many ParagraphAdjust / 1 shape
-            if (!mpTextBody->getTextProperties().maPropertyMap.hasProperty(PROP_WritingMode)
-                && mpTextBody->getParagraphs().size() > 0)
+            // A file may state that its text runs left to right, or leave that out and mean the
+            // same. Either way the text stands upright, which is what this is about.
+            const PropertyMap& rTextProperties = mpTextBody->getTextProperties().maPropertyMap;
+            const bool bTextStandsUpright
+                = !rTextProperties.hasProperty(PROP_WritingMode)
+                  || rTextProperties.getProperty(PROP_WritingMode)
+                         == cpo::uno::Any(text::WritingMode2::LR_TB)
+                  || rTextProperties.getProperty(PROP_WritingMode)
+                         == cpo::uno::Any(text::WritingMode2::RL_TB);
+            if (bTextStandsUpright && mpTextBody->getParagraphs().size() > 0)
             {
                 std::optional<css::style::ParagraphAdjust>& oParaAdjust
                     = mpTextBody->getParagraphs()[0]->getProperties().getParaAdjust();

@@ -297,6 +297,45 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest5, testTdf162571HorzAnchor)
     CPPUNIT_ASSERT_EQUAL(drawing::TextHorizontalAdjust::TextHorizontalAdjust_LEFT, eHori);
 }
 
+// The text of a shape that grows to its text, and does not wrap, takes the side its first
+// paragraph is aligned to, whether or not the file states the direction the text runs in.
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest5, testTextTakesItsSideWhateverTheFileStates)
+{
+    // Given two such shapes with a right aligned paragraph, one of which states that its text
+    // runs left to right while the other leaves that out:
+    createSdImpressDoc("pptx/text-grows-to-its-alignment.pptx");
+
+    for (sal_Int32 nShape = 0; nShape < 2; ++nShape)
+    {
+        uno::Reference<beans::XPropertySet> xShape(getShapeFromPage(nShape, 0));
+        drawing::TextHorizontalAdjust eHorizontal;
+        CPPUNIT_ASSERT(xShape->getPropertyValue(u"TextHorizontalAdjust"_ustr) >>= eHorizontal);
+        // The shape that states the direction used to keep the text across its whole width, so
+        // the two shapes showed their text differently and a save moved one of them.
+        CPPUNIT_ASSERT_EQUAL(drawing::TextHorizontalAdjust::TextHorizontalAdjust_RIGHT,
+                             eHorizontal);
+    }
+
+    saveAndReload(TestFilter::PPTX);
+
+    for (sal_Int32 nShape = 0; nShape < 2; ++nShape)
+    {
+        uno::Reference<beans::XPropertySet> xShape(getShapeFromPage(nShape, 0));
+        drawing::TextHorizontalAdjust eHorizontal;
+        CPPUNIT_ASSERT(xShape->getPropertyValue(u"TextHorizontalAdjust"_ustr) >>= eHorizontal);
+        CPPUNIT_ASSERT_EQUAL(drawing::TextHorizontalAdjust::TextHorizontalAdjust_RIGHT,
+                             eHorizontal);
+    }
+
+    // Neither shape is written as centred, so both stay on the right.
+    xmlDocUniquePtr pSlide = parseExport(u"ppt/slides/slide1.xml"_ustr);
+    for (int nShape = 1; nShape <= 2; ++nShape)
+        assertXPathNoAttribute(pSlide,
+                               "/p:sld/p:cSld/p:spTree/p:sp[" + OString::number(nShape)
+                                   + "]/p:txBody/a:bodyPr",
+                               "anchorCtr");
+}
+
 CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest5, testTdf165261HorzAnchor)
 {
     createSdImpressDoc("pptx/tdf165261.pptx");
