@@ -68,6 +68,7 @@ describe('Backstage view', function () {
 	// Builds the backstage view and shows it on Home. withUserTemplates stands in for the Qt app,
 	// the only app that keeps templates of the user.
 	async function showBackstage(withUserTemplates = false): Promise<void> {
+		page.window.features.backstage = page.window.Platform.ALL;
 		view = new page.window.L.Control.BackstageView(page.map);
 		if (withUserTemplates) view.hasUserTemplates = () => true;
 		view.show();

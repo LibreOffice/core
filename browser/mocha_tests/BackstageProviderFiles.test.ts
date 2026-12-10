@@ -89,6 +89,7 @@ describe('Backstage provider files', function () {
 	});
 
 	function createBackstage(): void {
+		page.window.features.backstage = page.window.Platform.ALL;
 		view = new page.window.L.Control.BackstageView(page.map);
 	}
 
