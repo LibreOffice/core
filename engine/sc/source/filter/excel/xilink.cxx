@@ -32,6 +32,7 @@
 #include <scmatrix.hxx>
 #include <svl/sharedstringpool.hxx>
 #include <sal/log.hxx>
+#include <tools/urlobj.hxx>
 #include <defaultsoptions.hxx>
 #include <scmod.hxx>
 
@@ -142,6 +143,7 @@ private:
     sal_uInt16          mnSBTab;            /// Current Excel sheet index from SUPBOOK for XCT/CRN records.
 
     bool                mbXlStartup = false;  /// true if path is relative to XLSTART folder.
+    bool                mbDriveRoot = false;  /// true if path starts at the root of the drive.
 };
 
 // Import link manager ========================================================
@@ -675,7 +677,7 @@ XclImpSupbook::XclImpSupbook( XclImpStream& rStrm ) :
 
     OUString aEncUrl( rStrm.ReadUniString() );
     bool bSelf = false;
-    XclImpUrlHelper::DecodeUrl( maXclUrl, bSelf, GetRoot(), aEncUrl, &mbXlStartup );
+    XclImpUrlHelper::DecodeUrl( maXclUrl, bSelf, GetRoot(), aEncUrl, &mbXlStartup, &mbDriveRoot );
 
     if( maXclUrl.equalsIgnoreAsciiCase( "\010EUROTOOL.XLA" ) )
     {
@@ -793,6 +795,17 @@ void XclImpSupbook::LoadCachedValues()
 
     if (mbXlStartup)
         pRefMgr->setXlStartup(nFileId);
+    else if (mbDriveRoot)
+    {
+        // Here Target is a path from the drive root, eg. /Folder%20Name/source.xls.
+        // The URL has the drive of this document in front of that path in such cases,
+        // as in /C:/Folder%20Name/source.xls.
+        // Remove the drive from it.
+        OUString aPath = INetURLObject(aUrl).GetURLPath();
+        if (aPath.getLength() > 3 && aPath[2] == ':' && aPath[3] == '/')
+            aPath = aPath.copy(3);
+        pRefMgr->setTarget(nFileId, aPath);
+    }
 
     for (auto& rxTab : maSupbTabList)
     {

@@ -433,7 +433,7 @@ public:
         OUString maFileName;      /// original file name as loaded from the file.
         OUString maRealFileName;  /// file name created from the relative name.
         OUString maRelativeName;
-        OUString maTarget;        /// Target as read from an xlsx file.
+        OUString maTarget;        /// Target of the link in the form an xlsx file stores it.
         OUString maFilterName;
         OUString maFilterOptions;
         bool mbPathMissing = false;  /// true if external relation is (xlPathMissing).

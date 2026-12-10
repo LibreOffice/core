@@ -612,7 +612,7 @@ void lclAppendUrlChar( OUString& rUrl, sal_Unicode cChar )
 
 void XclImpUrlHelper::DecodeUrl(OUString& rUrl, OUString& rTabName, bool& rbSameWb,
                                 const XclImpRoot& rRoot, const OUString& rEncodedUrl,
-                                bool* pbXlStartup)
+                                bool* pbXlStartup, bool* pbDriveRoot)
 {
     enum
     {
@@ -628,6 +628,8 @@ void XclImpUrlHelper::DecodeUrl(OUString& rUrl, OUString& rTabName, bool& rbSame
 
     if (pbXlStartup)
         *pbXlStartup = false;
+    if (pbDriveRoot)
+        *pbDriveRoot = false;
 
     sal_Unicode cCurrDrive = 0;
     OUString aDosBase( INetURLObject( rRoot.GetBasePath() ).getFSysPath( FSysStyle::Dos ) );
@@ -690,6 +692,8 @@ void XclImpUrlHelper::DecodeUrl(OUString& rUrl, OUString& rTabName, bool& rbSame
                     }
                     break;
                     case EXC_URL_DRIVEROOT:
+                        if (pbDriveRoot && bEncoded)
+                            *pbDriveRoot = true;
                         if( cCurrDrive )
                         {
                             lclAppendUrlChar( rUrl, cCurrDrive );
@@ -762,11 +766,12 @@ void XclImpUrlHelper::DecodeUrl(OUString& rUrl, OUString& rTabName, bool& rbSame
 }
 
 void XclImpUrlHelper::DecodeUrl(OUString& rUrl, bool& rbSameWb, const XclImpRoot& rRoot,
-                                const OUString& rEncodedUrl, bool* const pbXlStartup)
+                                const OUString& rEncodedUrl, bool* const pbXlStartup,
+                                bool* const pbDriveRoot)
 {
     OUString aTabName;
     OUString aUrl;
-    DecodeUrl( aUrl, aTabName, rbSameWb, rRoot, rEncodedUrl, pbXlStartup );
+    DecodeUrl( aUrl, aTabName, rbSameWb, rRoot, rEncodedUrl, pbXlStartup, pbDriveRoot );
     rUrl = aUrl;
     OSL_ENSURE( aTabName.isEmpty(), "XclImpUrlHelper::DecodeUrl - sheet name ignored" );
 }

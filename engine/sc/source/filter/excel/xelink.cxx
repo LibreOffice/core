@@ -368,7 +368,7 @@ private:
     XclSupbookType      meType;         /// Type of this SUPBOOK record.
     sal_uInt16          mnXclTabCount;  /// Number of internal sheets.
     sal_uInt16          mnFileId;       /// 1-based external reference file ID for OOXML
-    OUString            maTarget;       /// Target as read from an xlsx file.
+    OUString            maTarget;       /// Target of the link in the form an xlsx file stores it.
 
     bool                mbPathMissing = false;  /// true if external relation is xlPathMissing.
     bool                mbXlStartup = false;    /// true if path is relative to XLSTART folder.
@@ -1694,7 +1694,7 @@ void XclExpSupbook::SaveXml( XclExpXmlStream& rStrm )
     else if (!maTarget.isEmpty()
              && ScGlobal::GetAbsDocName(rStrm.getAbsoluteUrl(maTarget), GetDocShell()) == maUrl)
     {
-        // Write the Target as read while it still names this source from here: our URL loses
+        // Write the stored Target while it still names this source from here: our URL loses
         // the drive of a path from the root of a drive, and the spelling of a server or drive.
         sFile = maTarget;
         sRelType = oox::getRelationship(Relationship::EXTERNALLINKPATH);

@@ -948,6 +948,19 @@ CPPUNIT_TEST_FIXTURE(ScExportTest4, testExternalLinkChangedSourceDropsTarget)
     CPPUNIT_ASSERT_MESSAGE(aTarget.toUtf8().getStr(), aTarget.endsWith("/xlsx/elsewhere/source.xlsx"));
 }
 
+CPPUNIT_TEST_FIXTURE(ScExportTest4, testCool16489_XLSExternalLinkFromDriveRoot)
+{
+    // The XLS file links to \Test One\test_one_source.xls, a path from the drive root
+    createScDoc("xls/external-link-drive-root.xls");
+    save(TestFilter::XLSX);
+
+    xmlDocUniquePtr pRels = parseExport(u"xl/externalLinks/_rels/externalLink1.xml.rels"_ustr);
+    // For now the location is exported with slashes, if that changes, this test needs
+    // to be adapted
+    assertXPath(pRels, "/rels:Relationships/rels:Relationship", "Target",
+                u"/Test%20One/test_one_source.xls");
+}
+
 CPPUNIT_TEST_FIXTURE(ScExportTest4, testTdf51022_lostPrintRange)
 {
     createScDoc("ods/tdf87973_externalLinkSkipUnuseds.ods");

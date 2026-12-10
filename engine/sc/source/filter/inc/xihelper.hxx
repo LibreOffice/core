@@ -269,26 +269,32 @@ public:
         @param rTabName  Returns the decoded sheet name.
         @param rbSameWb  Returns true, if the URL is a reference to the own workbook.
         @param rEncodedUrl   An encoded URL from Excel.
-        @param pbXlStartup   If non-null, returns true if the path is relative to XLSTART folder. */
+        @param pbXlStartup   If non-null, returns true if the path is relative to XLSTART folder.
+        @param pbDriveRoot   If non-null, returns true if the path starts at the root of the drive
+                             the document is on. */
     static void         DecodeUrl(
                             OUString& rUrl,
                             OUString& rTabName,
                             bool& rbSameWb,
                             const XclImpRoot& rRoot,
                             const OUString& rEncodedUrl,
-                            bool* pbXlStartup = nullptr );
+                            bool* pbXlStartup = nullptr,
+                            bool* pbDriveRoot = nullptr );
 
     /** Decodes an encoded external document URL without sheet name.
         @param rUrl  Returns the decoded file name incl. path.
         @param rbSameWb  Returns true, if the URL is a reference to the own workbook.
         @param rEncodedUrl   An encoded URL from Excel.
-        @param pbXlStartup   If non-null, returns true if the path is relative to XLSTART folder. */
+        @param pbXlStartup   If non-null, returns true if the path is relative to XLSTART folder.
+        @param pbDriveRoot   If non-null, returns true if the path starts at the root of the drive
+                             the document is on. */
     static void         DecodeUrl(
                             OUString& rUrl,
                             bool& rbSameWb,
                             const XclImpRoot& rRoot,
                             const OUString& rEncodedUrl,
-                            bool* pbXlStartup = nullptr );
+                            bool* pbXlStartup = nullptr,
+                            bool* pbDriveRoot = nullptr );
 
     /** Decodes the passed URL to OLE or DDE link components.
         @descr  For DDE links: Decodes to application name and topic.
