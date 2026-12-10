@@ -23,7 +23,7 @@ $(eval $(call gb_ExternalProject_use_externals,libwpg,\
 $(call gb_ExternalProject_get_state_target,libwpg,build) :
 	$(call gb_Trace_StartRange,libwpg,EXTERNAL)
 	$(call gb_ExternalProject_run,build,\
-		export PKG_CONFIG="" \
+		export PKG_CONFIG=true \
 		&& MAKE=$(MAKE) $(gb_RUN_CONFIGURE) ./configure \
 			--with-pic \
 			$(if $(DISABLE_DYNLOADING), \

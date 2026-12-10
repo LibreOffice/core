@@ -668,11 +668,11 @@
           "dest-filename": "libwpd-0.10.3.tar.xz"
         },
         {
-          "url": "https://gerrit.collaboraoffice.com/src/libwpg-0.3.4.tar.xz",
-          "sha256": "b55fda9440d1e070630eb2487d8b8697cf412c214a27caee9df69cec7c004de3",
+          "url": "https://gerrit.collaboraoffice.com/src/libwpg-0.3.5.tar.xz",
+          "sha256": "c877a89043fd8b7683e16debc78f53bf6bb0a8995575ac0d9e59cd134de44ddb",
           "type": "file",
           "dest": "engine/external/tarballs",
-          "dest-filename": "libwpg-0.3.4.tar.xz"
+          "dest-filename": "libwpg-0.3.5.tar.xz"
         },
         {
           "url": "https://gerrit.collaboraoffice.com/src/libwps-0.4.15.tar.xz",
