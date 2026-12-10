@@ -52,3 +52,5 @@ a message from the server, and page.sent holds what the page sent. page.errors h
 the page reported, such as an exception in a message handler. A page takes a second or two
 to load, so a suite loads one in before() and shares it between its tests.
 CollabNotices.test.ts is an example. It needs a built dist, which "make check" builds first.
+The last parameter of openDocumentPage() gives the URL query, the ui_defaults of the integrator
+and other settings that coolwsd fills into the page, such as SAVED_UI_STATE.

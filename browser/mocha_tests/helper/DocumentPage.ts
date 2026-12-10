@@ -23,19 +23,36 @@ interface DocumentPage {
 	close(): void;
 }
 
+/// What a page load gets from the integrator and from coolwsd.xml. query is added to the page
+/// URL, such as "darkTheme=true". uiDefaults is the object that wsd/FileServerUtil.cpp makes from
+/// the ui_defaults of the integrator, and it is {} when not given. placeholders gives other
+/// placeholders of cool.html by name, without the % signs, such as SAVED_UI_STATE. A placeholder
+/// that is not given is empty.
+interface DocumentPageOptions {
+	query?: string;
+	uiDefaults?: object;
+	placeholders?: { [name: string]: string };
+}
+
 function documentPageDist(): string {
 	const path = require('path');
 	return process.env.COOL_DIST_DIR || path.join(__dirname, '..', '..', 'dist');
 }
 
-/// The page as wsd/FileServer.cpp fills it in for a plain browser load.
-function documentPageHtml(dist: string): string {
+/// The page as wsd/FileServer.cpp fills it in, with the placeholders in options and the other
+/// placeholders empty.
+function documentPageHtml(dist: string, options: DocumentPageOptions): string {
 	const fs = require('fs');
 	const path = require('path');
 	let html: string = fs.readFileSync(path.join(dist, 'cool.html'), 'utf8');
 	html = html.replace(/%SERVICE_ROOT%/g, '').replace(/%VERSION%/g, 'dist');
 	html = html.replace('<!--%CSS_VARIABLES%-->', '');
-	html = html.replace('%UI_DEFAULTS%', Buffer.from('{}').toString('base64'));
+	html = html.replace(
+		'%UI_DEFAULTS%',
+		Buffer.from(JSON.stringify(options.uiDefaults || {})).toString('base64'),
+	);
+	for (const [name, value] of Object.entries(options.placeholders || {}))
+		html = html.split('%' + name + '%').join(value);
 	return html.replace(/%[A-Z_]+%/g, '');
 }
 
@@ -386,11 +403,13 @@ function skipDocumentPageNotForBrowser(
 
 /// Loads the page for a document of the given type, as getDocType() names it, and plays the
 /// server's side of the load. Resolves once the map has its document layer. setupPage, when given,
-/// gets the window of the page before its scripts run.
+/// gets the window of the page before its scripts run. options gives the URL query and the
+/// settings that the integrator and coolwsd.xml give a page.
 async function openDocumentPage(
 	context: Mocha.Context,
 	docType: string,
 	setupPage?: (pageWindow: any) => void,
+	options: DocumentPageOptions = {},
 ): Promise<DocumentPage> {
 	const jsdom = require('jsdom');
 	const dist = documentPageDist();
@@ -409,8 +428,10 @@ async function openDocumentPage(
 		errors.push(args.map(String).join(' '));
 	});
 
-	const dom = new jsdom.JSDOM(documentPageHtml(dist), {
-		url: 'http://localhost:9980/browser/dist/cool.html?file_path=/test/document&lang=en-US',
+	const dom = new jsdom.JSDOM(documentPageHtml(dist, options), {
+		url:
+			'http://localhost:9980/browser/dist/cool.html?file_path=/test/document&lang=en-US' +
+			(options.query ? '&' + options.query : ''),
 		runScripts: 'dangerously',
 		resources: documentPageLoader(dist, errors),
 		pretendToBeVisual: true,
