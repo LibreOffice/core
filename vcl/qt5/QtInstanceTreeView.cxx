@@ -697,8 +697,12 @@ bool QtInstanceTreeView::get_sort_order() const
     SolarMutexGuard g;
 
     bool bAscending = true;
-    GetQtInstance().RunInMainThread([&]
-                                    { bAscending = m_pModel->sortOrder() == Qt::AscendingOrder; });
+    GetQtInstance().RunInMainThread(
+        [&]
+        {
+            bAscending
+                = m_pTreeView->isSortingEnabled() && m_pModel->sortOrder() == Qt::AscendingOrder;
+        });
 
     return bAscending;
 }
