@@ -166,7 +166,7 @@
         var form = document.getElementById("form");
         var settingsBaseUrl = new URLSearchParams(window.location.search).get('wopi_setting_base_url');
         if (!settingsBaseUrl)
-          settingsBaseUrl = window.location.protocol + "//" + window.location.host + "/wopi/settings";
+          settingsBaseUrl = window.location.protocol + "//" + window.location.host + serviceRoot() + "/wopi/settings";
         document.getElementById("wopi_setting_base_url").value = settingsBaseUrl;
         form.action = constructWopiUrl();
         // The access token is an auth credential, not an identity, and the test
