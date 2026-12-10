@@ -1364,7 +1364,9 @@ void CloudAccountPage::allowPasteOnPasteKey(QObject * watched, QKeyEvent const &
 void CloudAccountPage::registerEmptyCoolPageScript()
 {
     QWebEngineScript emptyCoolPage;
-    emptyCoolPage.setSourceCode(QString::fromStdString(EditorFrameScripts::emptyCoolPageScript));
+    emptyCoolPage.setSourceCode(
+        QString::fromStdString(EditorFrameScripts::emptyCoolPageScript)
+        + QString::fromStdString(EditorFrameScripts::serverEditorQtClassScript));
     emptyCoolPage.setInjectionPoint(QWebEngineScript::DocumentCreation);
     emptyCoolPage.setWorldId(QWebEngineScript::ApplicationWorld);
     emptyCoolPage.setRunsOnSubFrames(true);

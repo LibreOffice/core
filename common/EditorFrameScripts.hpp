@@ -44,6 +44,15 @@ if (window !== window.top && location.pathname.endsWith('/cool.html')
 }
 )JS";
 
+// Adds the class qt-app to the body of the server's own editor in the editor frame. With that
+// class the page shows a cell pointer that Qt WebEngine 6.11 can draw.
+inline std::string const serverEditorQtClassScript = R"JS(
+if (window !== window.top && location.pathname.endsWith('/cool.html')
+    && location.hash === '#)JS" + serverEditorFragment + R"JS(') {
+    document.addEventListener('DOMContentLoaded', () => document.body.classList.add('qt-app'));
+}
+)JS";
+
 // A JS function of the address of coolwsd's editor page, whose promise gives the reason why the
 // server does not allow client document loading, or else null (also when the server cannot be
 // asked, which leaves the outcome to the connection to its /cool/collab):
