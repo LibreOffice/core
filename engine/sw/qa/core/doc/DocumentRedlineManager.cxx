@@ -840,6 +840,138 @@ CPPUNIT_TEST_FIXTURE(Test, testFormatOnAdjacentDeletionsJoinsTheFormatChanges)
     CPPUNIT_ASSERT_EQUAL(RedlineType::Delete, rRedlines[1]->GetType());
     CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(7), rRedlines[1]->Start()->GetContentIndex());
 }
+
+/// Makes "abcdef" italic, then, with change tracking on, deletes "cd" and makes "cd" bold.
+void formatDeletedPartOfItalicTextAsBold(SwWrtShell& rWrtShell, IDocumentRedlineAccess& rIDRA)
+{
+    rWrtShell.Insert(u"abcdef"_ustr);
+    rWrtShell.SelAll();
+    {
+        SvxPostureItem aPostureItem(ITALIC_NORMAL, RES_CHRATR_POSTURE);
+        SfxItemSetFixed<RES_CHRATR_BEGIN, RES_CHRATR_END> aSet(rWrtShell.GetView().GetPool());
+        aSet.Put(aPostureItem);
+        rWrtShell.SetAttrSet(aSet);
+    }
+    rIDRA.SetRedlineFlags(RedlineFlags::On | RedlineFlags::ShowInsert | RedlineFlags::ShowDelete);
+    rWrtShell.SttEndDoc(/*bStt=*/true);
+    rWrtShell.Right(SwCursorSkipMode::Chars, /*bSelect=*/false, 2, /*bBasicCall=*/false);
+    rWrtShell.Right(SwCursorSkipMode::Chars, /*bSelect=*/true, 2, /*bBasicCall=*/false);
+    rWrtShell.Delete();
+    rWrtShell.SttEndDoc(/*bStt=*/true);
+    rWrtShell.Right(SwCursorSkipMode::Chars, /*bSelect=*/false, 2, /*bBasicCall=*/false);
+    rWrtShell.Right(SwCursorSkipMode::Chars, /*bSelect=*/true, 2, /*bBasicCall=*/false);
+    {
+        SvxWeightItem aWeightItem(WEIGHT_BOLD, RES_CHRATR_WEIGHT);
+        SfxItemSetFixed<RES_CHRATR_BEGIN, RES_CHRATR_END> aSet(rWrtShell.GetView().GetPool());
+        aSet.Put(aWeightItem);
+        rWrtShell.SetAttrSet(aSet);
+    }
+}
+
+/// Rejects the format change on the deletion of "cd" and checks that "cd" is still a deletion,
+/// italic and not bold, as before the format change.
+void rejectFormatOnDeletionAndCheckOriginalFormat(SwWrtShell& rWrtShell,
+                                                  IDocumentRedlineAccess& rIDRA)
+{
+    SwRedlineTable& rRedlines = rIDRA.GetRedlineTable();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(1), rRedlines.size());
+    CPPUNIT_ASSERT_EQUAL(RedlineType::Format, rRedlines[0]->GetType());
+    CPPUNIT_ASSERT_EQUAL(RedlineType::Delete, rRedlines[0]->GetType(1));
+    rWrtShell.RejectRedline(0, /*bDirect=*/true);
+
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(1), rRedlines.size());
+    CPPUNIT_ASSERT_EQUAL(RedlineType::Delete, rRedlines[0]->GetType());
+    rWrtShell.SttEndDoc(/*bStt=*/true);
+    rWrtShell.Right(SwCursorSkipMode::Chars, /*bSelect=*/false, 3, /*bBasicCall=*/false);
+    SfxItemSetFixed<RES_CHRATR_POSTURE, RES_CHRATR_WEIGHT> aSet(rWrtShell.GetAttrPool());
+    rWrtShell.GetCurAttr(aSet);
+    CPPUNIT_ASSERT_EQUAL(WEIGHT_NORMAL, aSet.Get(RES_CHRATR_WEIGHT).GetValue());
+    CPPUNIT_ASSERT_EQUAL(ITALIC_NORMAL, aSet.Get(RES_CHRATR_POSTURE).GetValue());
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testRejectFormatOnDeletionRestoresTheOriginalFormat)
+{
+    // Given a document with "abcdef" in italic, where Alice deleted "cd" and made it bold, with
+    // change tracking on:
+    createSwDoc();
+    SwModule* pModule = SwModule::get();
+    comphelper::ScopeGuard g(
+        [pModule] { pModule->SetRedlineAuthor(SwResId(STR_REDLINE_UNKNOWN_AUTHOR)); });
+    pModule->SetRedlineAuthor(u"Alice"_ustr);
+    formatDeletedPartOfItalicTextAsBold(*getSwDocShell()->GetWrtShell(),
+                                        getSwDoc()->getIDocumentRedlineAccess());
+
+    // When Alice rejects the format change, then "cd" is italic and not bold again:
+    rejectFormatOnDeletionAndCheckOriginalFormat(*getSwDocShell()->GetWrtShell(),
+                                                 getSwDoc()->getIDocumentRedlineAccess());
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testRejectFormatOnDeletionRestoresTheOriginalFormatAfterODTReload)
+{
+    // Given a document with "abcdef" in italic, where Alice deleted "cd" and made it bold, with
+    // change tracking on, saved as ODT and loaded again:
+    createSwDoc();
+    SwModule* pModule = SwModule::get();
+    comphelper::ScopeGuard g(
+        [pModule] { pModule->SetRedlineAuthor(SwResId(STR_REDLINE_UNKNOWN_AUTHOR)); });
+    pModule->SetRedlineAuthor(u"Alice"_ustr);
+    formatDeletedPartOfItalicTextAsBold(*getSwDocShell()->GetWrtShell(),
+                                        getSwDoc()->getIDocumentRedlineAccess());
+    saveAndReload(TestFilter::ODT);
+
+    // When Alice rejects the format change, then "cd" is italic and not bold again:
+    rejectFormatOnDeletionAndCheckOriginalFormat(*getSwDocShell()->GetWrtShell(),
+                                                 getSwDoc()->getIDocumentRedlineAccess());
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testFormatChangesOfOneAuthorNextToEachOtherJoin)
+{
+    // Given a document with "abcdef", with change tracking on:
+    createSwDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->Insert(u"abcdef"_ustr);
+    IDocumentRedlineAccess& rIDRA = getSwDoc()->getIDocumentRedlineAccess();
+    rIDRA.SetRedlineFlags(RedlineFlags::On | RedlineFlags::ShowInsert | RedlineFlags::ShowDelete);
+
+    // When the same author makes "ab" bold and then "cd" italic:
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->Right(SwCursorSkipMode::Chars, /*bSelect=*/true, 2, /*bBasicCall=*/false);
+    {
+        SvxWeightItem aWeightItem(WEIGHT_BOLD, RES_CHRATR_WEIGHT);
+        SfxItemSetFixed<RES_CHRATR_BEGIN, RES_CHRATR_END> aSet(pWrtShell->GetView().GetPool());
+        aSet.Put(aWeightItem);
+        pWrtShell->SetAttrSet(aSet);
+    }
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->Right(SwCursorSkipMode::Chars, /*bSelect=*/false, 2, /*bBasicCall=*/false);
+    pWrtShell->Right(SwCursorSkipMode::Chars, /*bSelect=*/true, 2, /*bBasicCall=*/false);
+    {
+        SvxPostureItem aPostureItem(ITALIC_NORMAL, RES_CHRATR_POSTURE);
+        SfxItemSetFixed<RES_CHRATR_BEGIN, RES_CHRATR_END> aSet(pWrtShell->GetView().GetPool());
+        aSet.Put(aPostureItem);
+        pWrtShell->SetAttrSet(aSet);
+    }
+
+    // Then "abcd" is one format change, as the text had the same format before both changes:
+    SwRedlineTable& rRedlines = rIDRA.GetRedlineTable();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(1), rRedlines.size());
+    CPPUNIT_ASSERT_EQUAL(RedlineType::Format, rRedlines[0]->GetType());
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(0), rRedlines[0]->Start()->GetContentIndex());
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(4), rRedlines[0]->End()->GetContentIndex());
+
+    // And rejecting it makes "ab" not bold and "cd" not italic again:
+    pWrtShell->RejectRedline(0);
+    CPPUNIT_ASSERT(rRedlines.empty());
+    SfxItemSetFixed<RES_CHRATR_POSTURE, RES_CHRATR_WEIGHT> aSet(pWrtShell->GetAttrPool());
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->Right(SwCursorSkipMode::Chars, /*bSelect=*/false, 1, /*bBasicCall=*/false);
+    pWrtShell->GetCurAttr(aSet);
+    CPPUNIT_ASSERT_EQUAL(WEIGHT_NORMAL, aSet.Get(RES_CHRATR_WEIGHT).GetValue());
+    aSet.ClearItem();
+    pWrtShell->Right(SwCursorSkipMode::Chars, /*bSelect=*/false, 2, /*bBasicCall=*/false);
+    pWrtShell->GetCurAttr(aSet);
+    CPPUNIT_ASSERT_EQUAL(ITALIC_NONE, aSet.Get(RES_CHRATR_POSTURE).GetValue());
+}
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

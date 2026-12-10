@@ -4800,6 +4800,11 @@ xmlns:coext="urn:com:collaboraoffice:names:experimental:office:xmlns:coext:1.0"
   </rng:define>
   <rng:define name="text-changed-region-content-format-change">
     <rng:element name="text:format-change">
+      <rng:optional>
+        <rng:attribute name="loext:style-name">
+          <rng:ref name="styleNameRef"/>
+        </rng:attribute>
+      </rng:optional>
       <rng:ref name="office-change-info"/>
     </rng:element>
   </rng:define>

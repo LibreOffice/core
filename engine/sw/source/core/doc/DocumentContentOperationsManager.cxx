@@ -1319,12 +1319,6 @@ namespace //local functions originally from docfmt.cxx
                 UIName(u""_ustr), SwPoolFormatId::UNKNOWN, nullptr));
         }
 
-        SwRangeRedline * pRedline = new SwRangeRedline( RedlineType::Format, rRg );
-        auto const result(rDoc.getIDocumentRedlineAccess().AppendRedline( pRedline, true));
-        // store original text attributes to reject formatting change
-        if (IDocumentRedlineAccess::AppendResult::APPENDED != result)
-            return;
-
         // no existing format redline in the range
         if (!xExtra)
         {
@@ -1357,7 +1351,11 @@ namespace //local functions originally from docfmt.cxx
             xExtra.reset(new SwRedlineExtraData_FormatColl(UIName(u""_ustr), SwPoolFormatId::UNKNOWN, pAutoStyle));
         }
 
-        pRedline->SetExtraData(xExtra.get() );
+        // The redline gets the original text attributes before it is appended, because appending can
+        // put a copy of it on top of an existing redline, and rejecting the copy needs them too.
+        SwRangeRedline* pRedline = new SwRangeRedline(RedlineType::Format, rRg);
+        pRedline->SetExtraData(xExtra.get());
+        rDoc.getIDocumentRedlineAccess().AppendRedline(pRedline, true);
     }
 
     // create format redline(s) for the given range:
