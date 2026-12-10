@@ -179,10 +179,24 @@ void SslContext::initDH()
 void SslContext::initECDH()
 {
 #ifndef OPENSSL_NO_EC
-    #define DEFAULT_TLS_GROUPS "X448:X25519:P-521:P-384:P-256:ffdhe2048:ffdhe3072:ffdhe4096:ffdhe6144:ffdhe8192"
-    if (SSL_CTX_set1_groups_list(_ctx, DEFAULT_TLS_GROUPS) == 0)
+    // The hybrid groups combine ML-KEM, a post-quantum key exchange, with a classic elliptic curve
+    // key exchange. They come first, so a peer that offers one of them uses it. They exist only in
+    // TLS 1.3 and from OpenSSL 3.5, so an older OpenSSL gets the classic list alone.
+    static constexpr const char* classicGroups =
+        "X448:X25519:P-521:P-384:P-256:ffdhe2048:ffdhe3072:ffdhe4096:ffdhe6144:ffdhe8192";
+    const std::string groups =
+        std::string("X25519MLKEM768:SecP256r1MLKEM768:SecP384r1MLKEM1024:") + classicGroups;
+    if (SSL_CTX_set1_groups_list(_ctx, groups.c_str()) == 1)
     {
-        throw std::runtime_error("Cannot set ECDH groups: " DEFAULT_TLS_GROUPS);
+        LOG_INF("TLS key exchange groups: " << groups);
+    }
+    else
+    {
+        ERR_clear_error();
+        LOG_INF("TLS key exchange groups: " << classicGroups
+                                            << ". This OpenSSL has no post-quantum hybrid groups");
+        if (SSL_CTX_set1_groups_list(_ctx, classicGroups) != 1)
+            throw std::runtime_error(std::string("Cannot set TLS groups: ") + classicGroups);
     }
     SSL_CTX_set_options(_ctx, SSL_OP_SINGLE_ECDH_USE);
 #endif
