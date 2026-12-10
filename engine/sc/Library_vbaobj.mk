@@ -38,6 +38,7 @@ $(eval $(call gb_Library_use_libraries,vbaobj,\
 	comphelper \
 	cppu \
 	cppuhelper \
+	drawinglayer \
 	editeng \
 	for \
 	i18nlangtag \

@@ -33,6 +33,8 @@ $(eval $(call gb_Library_use_libraries,sdui,\
     comphelper \
     cppu \
     cppuhelper \
+    drawinglayercore \
+    drawinglayer \
     editeng \
     i18nlangtag \
     fwk \
