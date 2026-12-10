@@ -33,8 +33,8 @@ CAIRO_TARBALL := cairo-1.18.$(CAIRO_VERSION_MICRO).tar.xz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
-CDR_SHA256SUM := f7bb6abdd7f226820f288a93dd8d07759833c0250d9e202af90f9b312c4665a3
-CDR_TARBALL := libcdr-0.1.9.tar.xz
+CDR_SHA256SUM := 63943c9777deab7c67cb82d117e7d68f712239469bedf053e1baea96fd484b2d
+CDR_TARBALL := libcdr-0.1.11.tar.xz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts

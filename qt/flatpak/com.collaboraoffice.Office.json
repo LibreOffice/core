@@ -563,11 +563,11 @@
           "dest-filename": "libabw-0.1.4.tar.xz"
         },
         {
-          "url": "https://gerrit.collaboraoffice.com/src/libcdr-0.1.9.tar.xz",
-          "sha256": "f7bb6abdd7f226820f288a93dd8d07759833c0250d9e202af90f9b312c4665a3",
+          "url": "https://gerrit.collaboraoffice.com/src/libcdr-0.1.11.tar.xz",
+          "sha256": "63943c9777deab7c67cb82d117e7d68f712239469bedf053e1baea96fd484b2d",
           "type": "file",
           "dest": "engine/external/tarballs",
-          "dest-filename": "libcdr-0.1.9.tar.xz"
+          "dest-filename": "libcdr-0.1.11.tar.xz"
         },
         {
           "url": "https://gerrit.collaboraoffice.com/src/libe-book-0.1.5.tar.xz",
