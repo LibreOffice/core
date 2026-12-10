@@ -4318,7 +4318,8 @@ class Turn3DHandle extends HandleGroup {
 	}
 
 	public reachOf(usual: number): number {
-		return Math.max(usual, Turn3DHandle.size() * app.dpiScale * 0.5);
+		// as far as the rings of its symbol reach
+		return Math.max(usual, Turn3DHandle.size() * app.dpiScale * 0.7);
 	}
 
 	public shape(
@@ -4330,35 +4331,145 @@ class Turn3DHandle extends HandleGroup {
 		return Turn3DHandle.drawShape(context, at, grown);
 	}
 
-	/// Draws the turn symbol with the pair of axes beside it; the handle itself is see-through.
+	/*
+		Draws the pair of axes in use, each with a ring and an arrow around it, the way a turn
+		about it goes, as seen a little from the side and from above, so every axis shows: a
+		turn about the axis across shows as a tall ring, one about the upright axis as a flat
+		one, one about the axis into the depth as a nearly round one. The handle itself is
+		see-through.
+	*/
 	public static drawShape(
 		context: CanvasRenderingContext2D,
 		at: cool.SimplePoint,
 		grown: number,
 	): string {
-		HandleLook.drawPicture(
-			context,
-			app.LOUtil.getURL('images/cursors/rotate.svg'),
-			at,
-			Turn3DHandle.size(),
-			grown,
-		);
-
-		// the pair of axes, written below and to the right of the handle at its usual size, so
-		// it stays in place while the handle grows
+		// a little larger than the handle, as two rings need more room than one symbol
+		const across = 1.4 * Turn3DHandle.size() * app.dpiScale + 2 * grown;
+		const radius = across * 0.42;
 		const pair = Turn3DInteraction.pairs[Turn3DInteraction.pairInUse];
-		const half = (Turn3DHandle.size() * app.dpiScale) / 2;
+
 		context.save();
-		context.font = String(Math.round(10 * app.dpiScale)) + 'px sans-serif';
-		context.textBaseline = 'top';
-		context.lineWidth = 3 * app.dpiScale;
-		context.strokeStyle = 'white';
-		context.fillStyle = HandleLook.outlineColour;
-		const text = pair.join('').toUpperCase();
-		context.strokeText(text, at.vX + half, at.vY + half);
-		context.fillText(text, at.vX + half, at.vY + half);
+		context.setTransform(1, 0, 0, 1, at.vX, at.vY);
+		context.lineCap = 'round';
+		context.lineJoin = 'round';
+		// white below black, so it reads on dark and on light pictures alike
+		for (const [colour, wider] of [
+			['white', 1.5],
+			[HandleLook.outlineColour, 0],
+		] as [string, number][]) {
+			context.strokeStyle = colour;
+			context.fillStyle = colour;
+			for (const axis of pair) {
+				const ring = Turn3DHandle.ringAround(axis, radius);
+				context.lineWidth = (1.4 + wider) * app.dpiScale;
+				context.beginPath();
+				ring.points.forEach((point: cool.Point, index: number) =>
+					index ?
+						context.lineTo(point.x, point.y)
+					:	context.moveTo(point.x, point.y),
+				);
+				context.stroke();
+
+				context.lineWidth = (1 + wider) * app.dpiScale;
+				context.beginPath();
+				for (const stub of ring.axis) {
+					context.moveTo(stub[0].x, stub[0].y);
+					context.lineTo(stub[1].x, stub[1].y);
+				}
+				context.stroke();
+
+				context.lineWidth = wider * app.dpiScale;
+				context.beginPath();
+				ring.arrow.forEach((point: cool.Point, index: number) =>
+					index ?
+						context.lineTo(point.x, point.y)
+					:	context.moveTo(point.x, point.y),
+				);
+				context.closePath();
+				context.fill();
+				if (wider) context.stroke();
+			}
+		}
 		context.restore();
 		return 'transparent';
+	}
+
+	/*
+		The ring around an axis, 'x', 'y' or 'z', that large, as seen from the side and from above,
+		around the middle of the handle, in canvas pixels: the open ring, from where its arrow
+		ends; the axis, as a short piece out of the ring on either side; and the arrowhead at
+		its end, pointing the way a turn about the axis goes.
+	*/
+	private static ringAround(
+		axis: string,
+		radius: number,
+	): { points: cool.Point[]; axis: cool.Point[][]; arrow: cool.Point[] } {
+		const unit: Record<string, number[]> = {
+			x: [1, 0, 0],
+			y: [0, 1, 0],
+			z: [0, 0, 1],
+		};
+		const along = unit[axis] ?? unit.z;
+		// two ways at a right angle to the axis, which the ring goes round in
+		const first =
+			unit[
+				axis === 'x' ? 'y'
+				: axis === 'y' ? 'z'
+				: 'x'
+			];
+		const second =
+			unit[
+				axis === 'x' ? 'z'
+				: axis === 'y' ? 'x'
+				: 'y'
+			];
+
+		// turned a little about the upright axis, then tipped a little towards the viewer; the
+		// page's y goes down
+		const side = (-25 * Math.PI) / 180;
+		const above = (20 * Math.PI) / 180;
+		const seen = (point: number[]): cool.Point => {
+			const x = point[0] * Math.cos(side) + point[2] * Math.sin(side);
+			const z = -point[0] * Math.sin(side) + point[2] * Math.cos(side);
+			const y = point[1] * Math.cos(above) - z * Math.sin(above);
+			return new cool.Point(x, -y);
+		};
+		const onTheRing = (angle: number): number[] =>
+			[0, 1, 2].map(
+				(at: number) =>
+					radius * (Math.cos(angle) * first[at] + Math.sin(angle) * second[at]),
+			);
+
+		const from = (30 * Math.PI) / 180;
+		const to = from + (290 * Math.PI) / 180;
+		const points: cool.Point[] = [];
+		for (let step = 0; step <= 40; ++step)
+			points.push(seen(onTheRing(from + ((to - from) * step) / 40)));
+
+		// the arrowhead along the ring's way at its end, as wide as the ring is round there
+		const end = points[points.length - 1];
+		const before = seen(onTheRing(to - 0.05));
+		const way = end.subtract(before);
+		const length = way.length() || 1;
+		const ahead = new cool.Point(way.x / length, way.y / length);
+		const beside = new cool.Point(-ahead.y, ahead.x);
+		const head = radius * 0.45;
+		const arrow = [
+			end.add(ahead.multiplyBy(head * 0.7)),
+			end.add(beside.multiplyBy(head * 0.5)),
+			end.subtract(beside.multiplyBy(head * 0.5)),
+		];
+
+		const at = (share: number): cool.Point =>
+			seen(along.map((value: number) => value * radius * share));
+		return {
+			points: points,
+			axis: [
+				[at(1), at(1.4)],
+				[at(-1), at(-1.4)],
+			],
+			arrow: arrow,
+		};
 	}
 
 	public interactionFor(

@@ -678,8 +678,11 @@ Ungroup (toolbar, menu or the button) takes apart, each by one level:
 ### Turning in 3D
 
 Done, not yet in master. A selected 3D scene, or the 3D objects selected inside an entered one,
-show a handle with a turn symbol in their middle. A drag anywhere else still moves the scene; a
-drag of that handle turns in 3D, as on the desktop:
+show a handle in their middle that shows the pair of axes in use: each axis as a short stub with
+a ring and an arrow around it, the way a turn about it goes, seen a little from the side and from
+above. A turn about the axis across shows as a tall ring, one about the upright axis as a flat
+one, one about the axis into the depth as a nearly round one. A drag anywhere else still moves
+the scene; a drag of that handle turns in 3D, as on the desktop:
 
 - Across the whole width of what is selected turns by a quarter about the upright axis, down its
   whole height by a quarter about the axis across. They turn about the handle's place, at the
@@ -687,8 +690,8 @@ drag of that handle turns in 3D, as on the desktop:
   on from where the objects stand, so a drag down after one across tilts the turned objects.
 - Ctrl, Shift and Alt snap each angle to 45, 15 and 5 degrees (the settings of the 2D turn),
   counted from where the drag began. Space during the drag, a click on the handle, or Return or
-  Space on the handle by keyboard, switches the pair of axes: Y and X, Z and X, Y and Z. The pair
-  in use is written beside the handle, the first one too.
+  Space on the handle by keyboard, switches the pair of axes: Y and X, Z and X, Y and Z. The
+  handle shows the pair in use by its two rings.
 - While turning, the lines of the turned objects are drawn as the scene will look, and the two
   angles are written beside the mouse (vectorAngleAtMouse). Letting go turns them, one step to
   undo, and the scene grows or shrinks on the slide with what it shows. The lines stay until
