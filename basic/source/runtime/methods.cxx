@@ -1497,7 +1497,7 @@ void SbRtl_Tab(StarBASIC *, SbxArray & rPar, bool)
 
 void SbRtl_Tan(StarBASIC *, SbxArray & rPar, bool)
 {
-    if (rPar.Count() < 2)
+    if (rPar.Count() != 2)
     {
         return StarBASIC::Error(ERRCODE_BASIC_BAD_ARGUMENT);
     }
