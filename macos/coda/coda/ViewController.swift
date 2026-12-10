@@ -983,6 +983,10 @@ class ViewController: NSViewController, WKScriptMessageHandlerWithReply, WKNavig
             }
             return (nil, nil)
         }
+        else if body == "ABOUT" {
+            (NSApp.delegate as? AppDelegate)?.showAboutPanel(nil)
+            return (nil, nil)
+        }
         else if body == "LICENSE" {
             guard let url = Bundle.main.url(forResource: "LICENSE", withExtension: "html") else {
                 COWrapper.LOG_ERR("LICENSE.html not found in bundle")

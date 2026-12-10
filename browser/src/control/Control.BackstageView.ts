@@ -1622,7 +1622,7 @@ class BackstageView extends window.L.Class {
 	}
 
 	private async executeAbout(): Promise<void> {
-		if (this.isStarterMode) {
+		if (this.isStarterMode && !window.ThisIsTheMacOSApp) {
 			if (this.aboutLoading) return;
 			this.aboutLoading = true;
 			await this.loadVersionInfo();

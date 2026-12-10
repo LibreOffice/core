@@ -223,7 +223,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
      * dialog: the product name, the version with its source revision, a link
      * to the source revision and to the license, and the copyright line.
      */
-    @objc private func showAboutPanel(_ sender: Any?) {
+    @objc func showAboutPanel(_ sender: Any?) {
         let hash = COWrapper.coolwsdVersionHash()
 
         // The standard panel reads the copyright line from the raw "Copyright"

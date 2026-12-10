@@ -902,6 +902,11 @@ window.L.Map.include({
 	},
 
 	showLOAboutDialog: function() {
+		// CODA-M shows its About panel, which is one for the whole app.
+		if (window.ThisIsTheMacOSApp) {
+			window.postMobileMessage('ABOUT');
+			return;
+		}
 		if (this.aboutDialog)
 			this.aboutDialog.show();
 	},

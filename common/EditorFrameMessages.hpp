@@ -29,12 +29,12 @@ namespace EditorFrameMessages
 {
 /// Allowed app commands from the editor page.
 inline constexpr std::string_view ALLOWED_APP_COMMANDS[] = {
-    "BYE",                   "CLOSE_CANCELLED",    "CLOSE_WINDOW",  "COMMANDRESULT",
-    "COMMANDSTATECHANGED",   "FOCUSIFHWKBD",       "FONTPICKER",    "HULLO",
-    "HYPERLINK",             "LICENSE",            "OPENSETTINGS",  "PRINT",
-    "REMOTEBOOTSTRAPFAILED", "REMOTEUNSAVED",      "SAVECOMPLETED", "SAVEFAILED",
-    "SAVESTARTED",           "SETDARKMODE",        "SYNCSETTINGS",  "TEXTCLIPBOARD",
-    "WELCOME",               "switchToServerMode",
+    "ABOUT",         "BYE",                   "CLOSE_CANCELLED",    "CLOSE_WINDOW",
+    "COMMANDRESULT", "COMMANDSTATECHANGED",   "FOCUSIFHWKBD",       "FONTPICKER",
+    "HULLO",         "HYPERLINK",             "LICENSE",            "OPENSETTINGS",
+    "PRINT",         "REMOTEBOOTSTRAPFAILED", "REMOTEUNSAVED",      "SAVECOMPLETED",
+    "SAVEFAILED",    "SAVESTARTED",           "SETDARKMODE",        "SYNCSETTINGS",
+    "TEXTCLIPBOARD", "WELCOME",               "switchToServerMode",
 };
 
 /// Commands that name a local file or open another document, or let the document read the files
