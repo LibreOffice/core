@@ -1185,8 +1185,13 @@ void CondFormat::insertRule( std::unique_ptr<CondFormatRule> xRule )
     {
         assert(&xRule->getParentCondFormat() == this);
         OSL_ENSURE( maRules.find( xRule->getPriority() ) == maRules.end(), "CondFormat::insertRule - multiple rules with equal priority" );
-        maRules[ xRule->getPriority() ] = std::move(xRule);
+        std::unique_ptr<CondFormatRule>& rxRule = maRules[ xRule->getPriority() ];
+        if (rxRule)
+            getCondFormats().keepUnusedRule(std::move(rxRule));
+        rxRule = std::move(xRule);
     }
+    else
+        getCondFormats().keepUnusedRule(std::move(xRule));
 }
 
 CondFormatBuffer::CondFormatBuffer( const WorksheetHelper& rHelper ) :
@@ -1544,6 +1549,11 @@ std::vector< std::unique_ptr<ExtCfCondFormat> >& CondFormatBuffer::importExtCond
 std::vector<std::unique_ptr<ScFormatEntry> >& CondFormatBuffer::importExtFormatEntries()
 {
     return maExtFormatEntries;
+}
+
+void CondFormatBuffer::keepUnusedRule(std::unique_ptr<CondFormatRule> xRule)
+{
+    maUnusedRules.push_back(std::move(xRule));
 }
 
 sal_Int32 CondFormatBuffer::convertToApiOperator( sal_Int32 nToken )
