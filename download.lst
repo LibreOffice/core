@@ -727,8 +727,8 @@ ZXCVBN_C_TARBALL := zxcvbn-c-2.7.tar.gz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
-ZXING_SHA256SUM := eacc2495f452be751d9dd453f4d6cccd0e9a40131e002bcf54d2580ce5c19ad8
-ZXING_TARBALL := zxing-cpp-3.2.0.tar.gz
+ZXING_SHA256SUM := b862b3207e482f9259be0f9bde70c009e632969d0caf35807143c80153182dfb
+ZXING_TARBALL := zxing-cpp-3.2.2.tar.gz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
