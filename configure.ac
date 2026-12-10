@@ -10477,8 +10477,11 @@ AS_IF([test "$COM" = "MSC"],
       [librevenge_libdir='$(gb_Library_DLLDIR)'],
       [librevenge_libdir="${WORKDIR}/UnpackedTarball/librevenge/src/lib/.libs"]
 )
-REVENGE_LIBS_internal="-L${librevenge_libdir} -lrevenge-0.0"
-libo_CHECK_SYSTEM_MODULE([librevenge],[REVENGE],[librevenge-0.0 >= 0.0.1])
+AS_IF([test "$COM" = "MSC"],
+      [REVENGE_LIBS_internal="-L${librevenge_libdir} -lrevenge-0.0"],
+      [REVENGE_LIBS_internal="-L${librevenge_libdir} -lrevenge-stream-0.0 -lrevenge-0.0"]
+)
+libo_CHECK_SYSTEM_MODULE([librevenge],[REVENGE],[librevenge-0.0 >= 0.0.1 librevenge-stream-0.0])
 
 libo_CHECK_SYSTEM_MODULE([libodfgen],[ODFGEN],[libodfgen-0.1])
 

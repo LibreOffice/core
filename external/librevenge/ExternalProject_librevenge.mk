@@ -17,6 +17,7 @@ $(eval $(call gb_ExternalProject_register_targets,librevenge,\
 
 $(eval $(call gb_ExternalProject_use_externals,librevenge,\
 	boost_headers \
+	zlib \
 ))
 
 $(call gb_ExternalProject_get_state_target,librevenge,build) :
@@ -30,7 +31,6 @@ $(call gb_ExternalProject_get_state_target,librevenge,build) :
 			$(if $(ENABLE_DEBUG),--enable-debug,--disable-debug) \
 			--disable-werror \
 			--disable-weffc \
-			--disable-streams \
 			--disable-generators \
 			--without-docs \
 			$(if $(verbose),--disable-silent-rules,--enable-silent-rules) \
@@ -42,6 +42,8 @@ $(call gb_ExternalProject_get_state_target,librevenge,build) :
 		$(if $(filter MACOSX,$(OS)),\
 			&& $(PERL) $(SRCDIR)/solenv/bin/macosx-change-install-names.pl shl OOO \
 				$(EXTERNAL_WORKDIR)/src/lib/.libs/librevenge-0.0.0.dylib \
+			&& $(PERL) $(SRCDIR)/solenv/bin/macosx-change-install-names.pl shl OOO \
+				$(EXTERNAL_WORKDIR)/src/lib/.libs/librevenge-stream-0.0.0.dylib \
 		) \
 	)
 	$(call gb_Trace_EndRange,librevenge,EXTERNAL)
