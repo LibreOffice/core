@@ -1098,6 +1098,7 @@ window.L.Control.JSDialog = window.L.Control.extend({
 		instance.posx = canvasTrailX / app.dpiScale + canvasEl.left;
 		if (!isRTL)
 			instance.posx -= instance.container.offsetWidth;
+		instance.posx = this.getRTLAutoPopPosition(instance.container, instance.posx);
 
 		this.updateAutoPopPosition(instance.container, instance.posx, instance.posy);
 	},
@@ -1187,6 +1188,7 @@ window.L.Control.JSDialog = window.L.Control.extend({
 		var height = instance.form.getBoundingClientRect().height;
 		if (instance.posy + height > window.innerHeight)
 			instance.posy = window.innerHeight - height;
+		instance.posx = this.getRTLAutoPopPosition(instance.container, instance.posx);
 
 		this.updateAutoPopPosition(instance.container, instance.posx, instance.posy);
 	},
@@ -1668,6 +1670,12 @@ window.L.Control.JSDialog = window.L.Control.extend({
 
 			this.setNewPosition(target.container, newX, newY);
 		}
+	},
+
+	getRTLAutoPopPosition: function (target, newX) {
+		if (document.documentElement.dir === 'rtl')
+			return window.innerWidth - newX - target.offsetWidth;
+		return newX;
 	},
 
 	updateAutoPopPosition: function (target, newX, newY) {
