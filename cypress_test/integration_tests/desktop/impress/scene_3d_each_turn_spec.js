@@ -1,5 +1,5 @@
 /* -*- js-indent-level: 8 -*- */
-/* global describe it cy beforeEach require expect */
+/* global describe it cy beforeEach afterEach require expect */
 
 var helper = require('../../common/helper');
 
@@ -19,6 +19,10 @@ describe(['tagdesktop'], 'A 3D turn of several scenes on a vector slide', functi
 			});
 			return helper.processToIdle(win);
 		}.bind(this));
+	});
+
+	afterEach(function() {
+		this.win.prefs.remove('vectorMultiSelection');
 	});
 
 	function geometry(win) {
@@ -372,6 +376,30 @@ describe(['tagdesktop'], 'A 3D turn of several scenes on a vector slide', functi
 			expect(apart(turnOfTheRectangle(win), 0), 'the rectangle upright').to.be.lessThan(0.001);
 			expect(apart(leanOf(win, scene), 0), 'the scene upright on the page').to.be.lessThan(0.002);
 			expect(scene.scene3D.transformation[10], 'still tilted').to.be.closeTo(tilted, 0.02);
+		});
+	});
+
+	it('With the frame\'s handles alone each scene keeps its own handle to turn all in 3D.', function() {
+		var win = this.win;
+		cy.then(function() {
+			win.prefs.set('vectorMultiSelection', 'frame');
+		});
+		selectBoth(win);
+		cy.then(function() {
+			expect(handlesOfKind(win, 'turn3d'), 'the handle of the frame').to.have.length(0);
+			var own = selection(win).handles().filter(function(handle) {
+				return handle.name.indexOf('each.') === 0;
+			});
+			expect(own.map(function(handle) { return handle.kind; }), 'only the 3D handles')
+				.to.deep.equal(['EachTurn3D', 'EachTurn3D']);
+		});
+
+		keyboardOnTheSmallScene(win);
+		cy.realPress('ArrowRight');
+		cy.wrap(null).should(function() {
+			var scenes = theScenes(win);
+			expect(isIdentity(scenes[0].scene3D.transformation), 'the large one turned').to.equal(false);
+			expectTheSameTurn(scenes[0].scene3D.transformation, scenes[1].scene3D.transformation);
 		});
 	});
 });

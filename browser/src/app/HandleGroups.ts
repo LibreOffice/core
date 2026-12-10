@@ -3977,10 +3977,40 @@ class EachObjectHandles extends HandleGroup {
 		);
 	}
 
+	/// The handle in the middle of a scene, or of a 3D object in an entered one, that turns all
+	/// of them in 3D; nothing for an object that does not turn in 3D.
+	private static turn3DHandleOf(
+		objectId: number,
+	): (SelectionHandle & { of: number }) | null {
+		const box =
+			Turn3DInteraction.turnsIn([objectId]) &&
+			Turn3DInteraction.boxOf([objectId]);
+		if (!box) return null;
+		return {
+			name: 'each.' + String(objectId) + '.turn3d',
+			kind: EachObjectHandles.turn3DKind,
+			pointer: 'pointer',
+			point: new cool.Point(
+				(box.minX + box.maxX) / 2,
+				(box.minY + box.maxY) / 2,
+			),
+			of: objectId,
+		};
+	}
+
 	public handles(): SelectionHandle[] {
 		const objectIds = this.selection.selectedObjects();
-		if (objectIds.length < 2 || EachObjectHandles.setting() === 'frame')
-			return [];
+		if (objectIds.length < 2) return [];
+
+		// with the frame's handles alone each scene still has its own handle to turn in 3D
+		if (EachObjectHandles.setting() === 'frame') {
+			const turns3D: SelectionHandle[] = [];
+			for (const objectId of objectIds) {
+				const turn3D = EachObjectHandles.turn3DHandleOf(objectId);
+				if (turn3D) turns3D.push(turn3D);
+			}
+			return turns3D;
+		}
 
 		return EachObjectHandles.inPaintOrder(objectIds).flatMap(
 			(objectId: number) => {
@@ -3994,20 +4024,8 @@ class EachObjectHandles extends HandleGroup {
 				}));
 
 				// a scene, or a 3D object in an entered one, turns in 3D by the handle in its middle
-				const box =
-					Turn3DInteraction.turnsIn([objectId]) &&
-					Turn3DInteraction.boxOf([objectId]);
-				if (box)
-					own.push({
-						name: 'each.' + String(objectId) + '.turn3d',
-						kind: EachObjectHandles.turn3DKind,
-						pointer: 'pointer',
-						point: new cool.Point(
-							(box.minX + box.maxX) / 2,
-							(box.minY + box.maxY) / 2,
-						),
-						of: objectId,
-					});
+				const turn3D = EachObjectHandles.turn3DHandleOf(objectId);
+				if (turn3D) own.push(turn3D);
 
 				// a form control is not turned by the handle of the frame either
 				const above = TurningHandle.placeAbove(
@@ -4289,11 +4307,9 @@ class Turn3DHandle extends HandleGroup {
 	public static readonly kind: string = 'turn3d';
 
 	public handles(): SelectionHandle[] {
-		// several objects inside a scene turn by their own handles, unless only the frame's are
-		// shown
+		// several scenes, or several objects inside a scene, turn by their own handles
 		const objectIds = this.selection.selectedObjects();
-		if (objectIds.length > 1 && EachObjectHandles.setting() !== 'frame')
-			return [];
+		if (objectIds.length > 1) return [];
 
 		const what = Turn3DInteraction.turnsIn(objectIds);
 		const box = what && Turn3DInteraction.boxOf(what.objectIds);
