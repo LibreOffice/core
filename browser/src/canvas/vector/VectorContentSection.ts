@@ -178,9 +178,8 @@ namespace cool {
 			this._ensureOffscreen(w, h);
 
 			/*
-				Inside an entered group the rest of the page is drawn pale and what lies in front
-				of the group transparent; for an object active in place, whose surround is dimmed
-				already, only what lies in front of it. Entering and leaving draw it anew.
+				Inside an entered group, and around an object active in place, the rest of the page
+				is drawn pale and what lies in front transparent. Entering and leaving draw it anew.
 			*/
 			const place = Interaction.placeOf(GraphicSelection.selectedObjectIDs);
 			const edited =
@@ -190,7 +189,7 @@ namespace cool {
 				: place.kind === 'table' && place.group ?
 					{ objectId: place.group, paleOutside: true }
 				: place.kind === 'inPlace' ?
-					{ objectId: place.object, paleOutside: false }
+					{ objectId: place.object, paleOutside: true }
 				:	undefined;
 
 			// An object active in place covers the upright window its parts are drawn into.

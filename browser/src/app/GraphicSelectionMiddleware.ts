@@ -1145,6 +1145,15 @@ class GraphicSelection {
 		const selected = this.selectedObjectIDs;
 		// each group or diagram allows being taken apart, as one selected on its own does
 		if (objectId === GroupButtonSection.theSelection) return true;
+		// an object active in place is left, as a group one stands in is, and broken into shapes
+		// as when it is selected
+		if (this.inPlaceActive && objectId === this.inPlaceObject)
+			return (
+				role === 'leave' ||
+				(role === 'ungroup' &&
+					app.map.isEditMode() &&
+					!!RenderGeometrySection.objectOf(objectId)?.breaksIntoShapes)
+			);
 		if (selected.includes(objectId)) {
 			// an embedded object is activated and broken into shapes where the document may be
 			// edited and the engine holds what it embeds
@@ -1224,9 +1233,22 @@ class GraphicSelection {
 				Interaction.context().enterKey();
 				return;
 			case 'leave':
+				// an object active in place is left as Escape leaves it, staying selected
+				if (this.inPlaceActive && objectId === this.inPlaceObject) {
+					this.leaveInPlace();
+					this.selectObjects([objectId]);
+					this.updateSelectionSection();
+					return;
+				}
 				app.map.sendUnoCommand('.uno:LeaveGroup');
 				return;
 			case 'ungroup':
+				// an object active in place is left first, its changes are then in what is broken
+				if (this.inPlaceActive && objectId === this.inPlaceObject) {
+					this.leaveInPlace();
+					this.breakApart(objectId);
+					return;
+				}
 				if (itself && RenderGeometrySection.isEmbedded(objectId))
 					this.breakApart(objectId);
 				else if (itself) this.takeApart(objectId);
@@ -1258,18 +1280,22 @@ class GraphicSelection {
 		// a popup to choose a mode belongs to the selection it came up for
 		ModeChooser.closeUnlessFor(SelectionSection.chooserKeyOf(objectIds));
 		const several = objectIds.length > 1;
-		// An object active in place is edited by itself, with its own undo, so it has no handles;
-		// a part of it selected inside it has the handles the part allows.
+		// An object active in place is edited by itself, with its own undo, so it has no handles,
+		// only its band; a part of it selected inside it has the handles the part allows.
 		const place = Interaction.placeOf(objectIds);
+		const itself =
+			place.kind === 'inPlace' &&
+			objectIds.length === 1 &&
+			objectIds[0] === place.object;
 		const wanted =
 			(
 				RenderManager.drawsFromObjects() &&
 				objectIds.length &&
-				(place.kind !== 'inPlace' ||
-					(objectIds.length === 1 && objectIds[0] !== place.object))
+				(place.kind !== 'inPlace' || objectIds.length === 1)
 			) ?
 				several ? MultiSelectionSection.sectionName
-				:	ObjectSelectionSection.nameFor(objectIds[0])
+				: itself ? ActiveObjectSection.nameFor(objectIds[0])
+				: ObjectSelectionSection.nameFor(objectIds[0])
 			:	null;
 
 		if (this.selectionSection && this.selectionSection.name !== wanted) {
@@ -1287,9 +1313,9 @@ class GraphicSelection {
 
 		if (!this.selectionSection) {
 			this.selectionSection =
-				several ?
-					new MultiSelectionSection(objectIds)
-				:	new ObjectSelectionSection(objectIds[0]);
+				several ? new MultiSelectionSection(objectIds)
+				: itself ? new ActiveObjectSection(objectIds[0])
+				: new ObjectSelectionSection(objectIds[0]);
 
 			// A section takes its place among the others only once it is in the container, so
 			// the handles are worked out after it has been added and not before.
@@ -1559,6 +1585,12 @@ class GraphicSelection {
 
 	static renderDarkOverlay(rectangle: cool.SimpleRectangle = this.rectangle) {
 		this.darkOverlayRectangle = rectangle;
+
+		// the vector view shows what lies around an active object as around an entered group
+		if (RenderManager.drawsSlidesFromVectors()) {
+			app.map._docLayer._oleCSelections.clear();
+			return;
+		}
 
 		const anchor = app.activeDocument.activeLayout.documentAnchorPosition;
 		var topLeft = new cool.Point(

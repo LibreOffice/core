@@ -1593,9 +1593,12 @@ abstract class SelectionSection extends CanvasSectionObject {
 		stand on.
 	*/
 	private surroundObjects(): number[] {
-		if (!Interaction.context().showsGroupBands()) return [];
 		const objects = this.selectedObjects();
 		if (!objects.length) return [];
+		// an object active in place has the one band, round its window, whatever is selected in it
+		const place = Interaction.placeOf(objects);
+		if (place.kind === 'inPlace') return [place.object];
+		if (!Interaction.context().showsGroupBands()) return [];
 
 		const holding: number[] = [];
 		let walking = RenderGeometrySection.parentOf(objects[0]);
@@ -1638,6 +1641,21 @@ abstract class SelectionSection extends CanvasSectionObject {
 		the frame, however that is turned.
 	*/
 	private surroundPlaces(objectId: number): cool.SimplePoint[] {
+		// an object active in place is edited in an upright window, which its band goes round
+		const window =
+			objectId === GraphicSelection.inPlaceObject ?
+				GraphicSelection.inPlaceArea
+			:	null;
+		if (GraphicSelection.inPlaceActive && window) {
+			const [left, top, width, height] = window;
+			return [
+				new cool.SimplePoint(left, top),
+				new cool.SimplePoint(left + width, top),
+				new cool.SimplePoint(left + width, top + height),
+				new cool.SimplePoint(left, top + height),
+			];
+		}
+
 		const objects = this.selectedObjects();
 		const frame =
 			objects.length === 1 && objects[0] === objectId ?
@@ -1680,8 +1698,9 @@ abstract class SelectionSection extends CanvasSectionObject {
 	public bandsWithButtons(): number[] {
 		const objects = this.selectedObjects();
 		if (!objects.length) return [];
-		if (!Interaction.contextAt(Interaction.placeOf(objects)).showsGroupBands())
-			return [];
+		const place = Interaction.placeOf(objects);
+		if (place.kind === 'inPlace') return [place.object];
+		if (!Interaction.contextAt(place).showsGroupBands()) return [];
 
 		let outermost: number | undefined;
 		for (

@@ -96,4 +96,35 @@ describe(['tagdesktop'], 'An embedded object as a group on a vector slide', func
 			expect(onThePage(win).length, 'what it broke into').to.be.above(0);
 		});
 	});
+
+	it('An active chart keeps the band and the column, and Leave leaves it with the chart selected.', function() {
+		var win = this.win;
+		var chart;
+		selectTheChart(win);
+		cy.then(function() {
+			chart = theChart(win).id;
+			win.eval('GraphicSelection').pressTheGroupButton(chart, 'enter');
+		});
+		cy.wrap(null).should(function() {
+			var selection = win.eval('GraphicSelection');
+			expect(selection.inPlaceActive, 'the chart active').to.equal(true);
+			expect(selection.selectionSection && selection.selectionSection.name, 'its band')
+				.to.equal('active-object-' + chart);
+			expect(JSON.stringify(buttons(win)), 'Leave and Break on')
+				.to.equal(JSON.stringify({ enter: true, leave: false, group: true, ungroup: false }));
+			// what lies around it is shown as around an entered group, with no cover over it
+			expect(win.app.map._docLayer._oleCSelections.empty(), 'no cover').to.equal(true);
+		});
+
+		cy.then(function() {
+			win.eval('GraphicSelection').pressTheGroupButton(chart, 'leave');
+		});
+		cy.wrap(null).should(function() {
+			var selection = win.eval('GraphicSelection');
+			expect(selection.inPlaceActive, 'the chart left').to.equal(false);
+			expect(selection.selectedObjectIDs, 'the chart selected').to.deep.equal([chart]);
+			expect(JSON.stringify(buttons(win)), 'the column of the selected chart')
+				.to.equal(JSON.stringify({ enter: false, leave: true, group: true, ungroup: false }));
+		});
+	});
 });

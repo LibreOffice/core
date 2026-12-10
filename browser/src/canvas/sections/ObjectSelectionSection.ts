@@ -34,4 +34,32 @@ class ObjectSelectionSection extends SelectionSection {
 	}
 }
 
+/*
+	An object active in place, with nothing selected inside it. It is edited by itself, so it has
+	no handles and takes no press. It shows the band round its upright window and the column of
+	buttons beside it, as a group one stands in does.
+*/
+class ActiveObjectSection extends SelectionSection {
+	private objectId: number;
+
+	constructor(objectId: number) {
+		super(ActiveObjectSection.nameFor(objectId));
+
+		this.objectId = objectId;
+	}
+
+	/// What the section of that active object is called among the sections of the document.
+	public static nameFor(objectId: number): string {
+		return 'active-object-' + String(objectId);
+	}
+
+	public selectedObjects(): number[] {
+		return [this.objectId];
+	}
+
+	protected groups(): HandleGroup[] {
+		return [];
+	}
+}
+
 app.definitions.objectSelectionSection = ObjectSelectionSection;

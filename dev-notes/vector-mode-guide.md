@@ -813,6 +813,11 @@ band, and the groups and diagrams among them get none of their own.
   inside it is grouped. Ungroup says Break and breaks it into shapes from the picture that stands
   for it, one step to undo. Enter and Break are pale in a document that may not be edited and
   for an object whose content the office does not hold.
+- While an embedded object is active, its band goes round the upright window it is edited in,
+  also when something inside it is selected, and its column has Leave and Break on. Leave ends
+  the editing and keeps the object selected, as Escape does. Break ends the editing and breaks
+  the object with the changes made in it. What lies around it is shown as around an entered
+  group, and no more covered in white.
 - On a low band, buttons that do not fit are left out from the bottom up.
 - The column hides while you drag, and comes back where the drag ends.
 
