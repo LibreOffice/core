@@ -31,9 +31,12 @@ version
     Prints:
         protocol=1
         commands=<command> <command> ...
+        [extensions=<extension> <extension> ...]
     protocol: a protocol version that the program speaks, one line for each. coolwsd uses no
     program that does not print 1.
     commands: the commands that the program handles. "join", "in" and "out" are required.
+    extensions: the extensions, lower-case letters and digits without the dot, of documents that
+    only the program can open, such as "tdf". Read once, when coolwsd starts.
 
 in SOURCE TARGET
 

@@ -35,6 +35,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <cctype>
 #include <cerrno>
 #include <chrono>
 #include <csignal>
@@ -75,6 +76,7 @@ constexpr std::string_view Finish = "finish";
 constexpr std::string_view ProtocolVersion = "1";
 constexpr std::string_view ProtocolKey = "protocol";
 constexpr std::string_view CommandsKey = "commands";
+constexpr std::string_view ExtensionsKey = "extensions";
 
 /// The exit status by which the program refuses the user.
 constexpr int RefusedExitStatus = EX_NOPERM;
@@ -430,9 +432,38 @@ std::optional<std::string> runAndRead(const std::string& program,
     return output;
 }
 
-/// The commands that program handles, from its answer to "version", or nothing when the answer
-/// cannot be used.
-std::optional<std::set<std::string>> askCommands(const std::string& program)
+/// A program's answer to "version".
+struct VersionAnswer
+{
+    std::set<std::string> commands;
+    std::vector<std::string> extensions;
+};
+
+/// The extensions in the line extensions=, leaving out and logging those that are not lower-case
+/// letters and digits, as discovery has them.
+std::vector<std::string> extensionsOf(const std::string& line, const std::string& program)
+{
+    std::vector<std::string> extensions;
+    const StringVector tokens = StringVector::tokenize(line, ' ');
+    for (std::size_t i = 0; i < tokens.size(); ++i)
+    {
+        const std::string extension = tokens[i];
+        if (extension.empty())
+            continue;
+
+        if (std::all_of(extension.begin(), extension.end(),
+                        [](unsigned char c) { return std::islower(c) || std::isdigit(c); }))
+            extensions.push_back(extension);
+        else
+            LOG_ERR("File plugin [" << program << "] printed the extension [" << extension
+                                    << "], which is not lower-case letters and digits");
+    }
+
+    return extensions;
+}
+
+/// program's answer to "version", or nothing when the answer cannot be used.
+std::optional<VersionAnswer> askVersion(const std::string& program)
 {
     const std::optional<std::string> output =
         runAndRead(program, { std::string(Version) }, std::string(Version));
@@ -452,14 +483,14 @@ std::optional<std::set<std::string>> askCommands(const std::string& program)
     if (!commandsLine)
         return std::nullopt;
 
-    std::set<std::string> commands;
+    VersionAnswer answer;
     const StringVector tokens = StringVector::tokenize(*commandsLine, ' ');
     for (std::size_t i = 0; i < tokens.size(); ++i)
-        commands.insert(tokens[i]);
+        answer.commands.insert(tokens[i]);
 
     for (const std::string_view& required : { Join, In, Out })
     {
-        if (!commands.contains(std::string(required)))
+        if (!answer.commands.contains(std::string(required)))
         {
             LOG_ERR("File plugin [" << program << "] does not handle " << required
                                     << ", so no document loads or uploads");
@@ -467,33 +498,39 @@ std::optional<std::set<std::string>> askCommands(const std::string& program)
         }
     }
 
+    const std::optional<std::string> extensionsLine =
+        printedValue(*output, ExtensionsKey, '[' + program + "] " + std::string(Version));
+    if (!extensionsLine)
+        return std::nullopt;
+    answer.extensions = extensionsOf(*extensionsLine, program);
+
     LOG_INF("File plugin [" << program << "] speaks protocol " << ProtocolVersion);
-    return commands;
+    return answer;
 }
 
-/// askCommands(program), asked again only once the program file changes, so that a broken
+/// askVersion(program), asked again only once the program file changes, so that a broken
 /// program costs one run, and an upgraded one is asked again.
-std::optional<std::set<std::string>> commandsOf(const std::string& program)
+std::optional<VersionAnswer> versionOf(const std::string& program)
 {
-    struct Answer
+    struct KnownAnswer
     {
         int64_t modifiedTimeUs;
         std::size_t size;
-        std::optional<std::set<std::string>> commands;
+        std::optional<VersionAnswer> answer;
     };
     static std::mutex mutex;
-    static std::map<std::string, Answer> known;
+    static std::map<std::string, KnownAnswer> known;
 
     const FileUtil::Stat stat(program);
     std::lock_guard<std::mutex> lock(mutex);
     const auto it = known.find(program);
     if (it != known.end() && it->second.modifiedTimeUs == stat.modifiedTimeUs() &&
         it->second.size == stat.size())
-        return it->second.commands;
+        return it->second.answer;
 
-    std::optional<std::set<std::string>> commands = askCommands(program);
-    known[program] = Answer{ stat.modifiedTimeUs(), stat.size(), commands };
-    return commands;
+    std::optional<VersionAnswer> answer = askVersion(program);
+    known[program] = KnownAnswer{ stat.modifiedTimeUs(), stat.size(), answer };
+    return answer;
 }
 
 /// Whether there is a plugin, and it lists command among its commands.
@@ -503,8 +540,8 @@ bool handles(std::string_view command)
     if (program.empty())
         return false;
 
-    const std::optional<std::set<std::string>> commands = commandsOf(program);
-    return commands && commands->contains(std::string(command));
+    const std::optional<VersionAnswer> version = versionOf(program);
+    return version && version->commands.contains(std::string(command));
 }
 
 /// Watches a running program from a SocketPoll, without waiting for it, by the pipe that is its
@@ -725,7 +762,7 @@ Access passThrough(std::string_view direction, const std::string& source, const 
         return Access::Failed;
     }
 
-    if (!commandsOf(program))
+    if (!versionOf(program))
         return Access::Failed;
 
     const std::string sourceAnonym = Anonymizer::anonymizeUrl(source);
@@ -785,7 +822,7 @@ std::unique_ptr<Question> askProgram(const std::vector<std::string>& args, const
     {
         LOG_ERR("No file plugin for " << what);
     }
-    else if (commandsOf(program))
+    else if (versionOf(program))
     {
         const auto start = std::chrono::steady_clock::now();
         int outputFd = -1;
@@ -864,6 +901,16 @@ bool isEnabled() { return !getPath().empty(); }
 
 bool needsSignIn() { return handles(SignIn); }
 
+std::vector<std::string> documentExtensions()
+{
+    const std::string program = getPath();
+    if (program.empty())
+        return {};
+
+    const std::optional<VersionAnswer> version = versionOf(program);
+    return version ? version->extensions : std::vector<std::string>();
+}
+
 std::optional<std::string> documentName(const std::string& wopiBaseFileName)
 {
     const std::string program = getPath();
@@ -873,11 +920,11 @@ std::optional<std::string> documentName(const std::string& wopiBaseFileName)
         return std::nullopt;
     }
 
-    const std::optional<std::set<std::string>> commands = commandsOf(program);
-    if (!commands)
+    const std::optional<VersionAnswer> version = versionOf(program);
+    if (!version)
         return std::nullopt;
 
-    if (!commands->contains(std::string(Name)))
+    if (!version->commands.contains(std::string(Name)))
         return wopiBaseFileName;
 
     const std::string nameAnonym = Anonymizer::anonymizeUrl(wopiBaseFileName);

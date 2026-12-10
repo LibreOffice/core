@@ -74,6 +74,7 @@ private:
     void testNameOptional();
     void testUnusableVersion();
     void testVersionAnswer();
+    void testExtensions();
     void testBadName();
     void testInRefusedOrFailed();
     void testOut();
@@ -226,6 +227,23 @@ void UnitFilePlugin::testVersionAnswer()
     LOK_ASSERT_EQUAL_MESSAGE("Expected the program to be asked again once it changed",
                              std::string("a.odt"),
                              FilePlugin::documentName("a.odt").value_or("failed"));
+}
+
+void UnitFilePlugin::testExtensions()
+{
+    usePlugin("no-extensions", "echo protocol=1; echo commands=join in out",
+              "in) cp -- \"$2\" \"$3\" ;;");
+    LOK_ASSERT_MESSAGE("Expected no extensions when the program lists none",
+                       FilePlugin::documentExtensions().empty());
+
+    usePlugin("extensions",
+              "echo protocol=1; echo commands=join in out; echo 'extensions=tdf ../x TDF p7m'",
+              "in) cp -- \"$2\" \"$3\" ;;");
+    std::string extensions;
+    for (const std::string& extension : FilePlugin::documentExtensions())
+        extensions += extension + ' ';
+    LOK_ASSERT_EQUAL_MESSAGE("Expected the extensions of lower-case letters and digits only",
+                             std::string("tdf p7m "), extensions);
 }
 
 void UnitFilePlugin::testBadName()
@@ -543,6 +561,7 @@ void UnitFilePlugin::invokeWSDTest()
     testNameOptional();
     testUnusableVersion();
     testVersionAnswer();
+    testExtensions();
     testBadName();
     testInRefusedOrFailed();
     testOut();

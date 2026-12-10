@@ -42,6 +42,7 @@
 #include <wsd/DocumentBroker.hpp>
 #include <wsd/RemoteDocumentBroker.hpp>
 #include <wsd/Exceptions.hpp>
+#include <wsd/FilePlugin.hpp>
 #include <wsd/FileServer.hpp>
 #include <wsd/McpRequests.hpp>
 #include <wsd/ProofKey.hpp>
@@ -85,6 +86,7 @@
 
 #include <algorithm>
 #include <map>
+#include <set>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -3594,6 +3596,52 @@ const std::string& ClientRequestDispatcher::getFileContent(const std::string& fi
     return it->second;
 }
 
+#if !MOBILEAPP
+namespace
+{
+/// Adds an app with view and edit actions for the extensions that only the file plugin opens, and
+/// that the discovery in docXML does not have yet.
+void addFilePluginApp(Poco::XML::Document& docXML)
+{
+    const std::vector<std::string> extensions = FilePlugin::documentExtensions();
+    if (extensions.empty())
+        return;
+
+    std::set<std::string> known;
+    Poco::AutoPtr<Poco::XML::NodeList> actions = docXML.getElementsByTagName("action");
+    for (unsigned long i = 0; i < actions->length(); ++i)
+        known.insert(static_cast<Poco::XML::Element*>(actions->item(i))->getAttribute("ext"));
+
+    Poco::AutoPtr<Poco::XML::Element> app = docXML.createElement("app");
+    app->setAttribute("name", "file-plugin");
+    app->setAttribute("favIconUrl", "images/x-office-document.svg");
+    for (const std::string& extension : extensions)
+    {
+        if (!known.insert(extension).second)
+        {
+            LOG_WRN("Discovery lists the file plugin's extension [" << extension << "] already");
+            continue;
+        }
+
+        Poco::AutoPtr<Poco::XML::Element> edit = docXML.createElement("action");
+        edit->setAttribute("name", "edit");
+        edit->setAttribute("default", "true");
+        edit->setAttribute("ext", extension);
+        app->appendChild(edit);
+
+        Poco::AutoPtr<Poco::XML::Element> view = docXML.createElement("action");
+        view->setAttribute("name", "view");
+        view->setAttribute("ext", extension);
+        app->appendChild(view);
+    }
+
+    Poco::AutoPtr<Poco::XML::NodeList> zones = docXML.getElementsByTagName("net-zone");
+    if (app->hasChildNodes() && zones->length() > 0)
+        zones->item(0)->appendChild(app);
+}
+} // namespace
+#endif // !MOBILEAPP
+
 /// Process the discovery.xml file and return as string.
 std::string ClientRequestDispatcher::getDiscoveryXML()
 {
@@ -3626,6 +3674,7 @@ std::string ClientRequestDispatcher::getDiscoveryXML()
     Poco::XML::InputSource inputSrc(discoveryPath);
     Poco::XML::DOMParser parser;
     Poco::AutoPtr<Poco::XML::Document> docXML = parser.parse(&inputSrc);
+    addFilePluginApp(*docXML);
     Poco::AutoPtr<Poco::XML::NodeList> listNodes = docXML->getElementsByTagName(action);
 
     for (unsigned long it = 0; it < listNodes->length(); ++it)

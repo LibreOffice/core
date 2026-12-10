@@ -17,6 +17,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <vector>
 
 class Authorization;
 class SocketPoll;
@@ -77,6 +78,10 @@ startSignIn(const Authorization& auth, const std::string& redirect, const std::s
 finishSignIn(const Authorization& auth, const std::string& pending,
              const std::string& callbackQuery, const std::string& userId,
              const std::shared_ptr<SocketPoll>& poll, std::function<void(Access)> onFinished);
+
+/// The extensions of documents that only the plugin opens, such as encrypted ones. Empty without a
+/// working plugin.
+std::vector<std::string> documentExtensions();
 
 /// Returns the filename that the kit loads the document by.
 /// An encrypted document may have an extra extension in wopiBaseFileName.
