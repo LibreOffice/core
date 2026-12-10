@@ -119,12 +119,14 @@
 #include <IDocumentContentOperations.hxx>
 #include <IDocumentLayoutAccess.hxx>
 #include <IDocumentLinksAdministration.hxx>
+#include <IDocumentRedlineAccess.hxx>
 #include <IDocumentUndoRedo.hxx>
 #include <PostItMgr.hxx>
 #include <postithelper.hxx>
 #include <docufld.hxx>
 #include <txtfld.hxx>
 #include <fmtinfmt.hxx>
+#include <redline.hxx>
 #include <rootfrm.hxx>
 #include <pagefrm.hxx>
 #include <doc.hxx>
@@ -8174,6 +8176,36 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testSidebarFontNameAfterFontListChang
     CPPUNIT_ASSERT(pFontItem);
     CPPUNIT_ASSERT_EQUAL(u"Fraunces"_ustr, pFontItem->GetFamilyName());
     CPPUNIT_ASSERT_EQUAL(PITCH_VARIABLE, pFontItem->GetPitch());
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testAcceptTrackedChangeOutsideChangeKeepsDocument)
+{
+    // Given a document with a tracked insertion after some untracked text:
+    createDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->Insert(u"abc"_ustr);
+    cpo::uno::Sequence<beans::PropertyValue> aOn = {
+        comphelper::makePropertyValue(u"TrackChanges"_ustr, true),
+    };
+    dispatchCommand(mxComponent, u".uno:TrackChanges"_ustr, aOn);
+    pWrtShell->Insert(u"def"_ustr);
+    const SwRedlineTable& rRedlineTable = getSwDoc()->getIDocumentRedlineAccess().GetRedlineTable();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(1), rRedlineTable.size());
+
+    // When the cursor is at the start of the document, outside the change, and the user accepts
+    // the tracked change at the cursor, without and with an id that names no change:
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    dispatchCommand(mxComponent, u".uno:AcceptTrackedChange"_ustr, {});
+    cpo::uno::Sequence<beans::PropertyValue> aUnknownId = {
+        comphelper::makePropertyValue(u"AcceptTrackedChange"_ustr,
+                                      static_cast<sal_uInt16>(rRedlineTable[0]->GetId() + 1)),
+    };
+    dispatchCommand(mxComponent, u".uno:AcceptTrackedChange"_ustr, aUnknownId);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then nothing is accepted and the tracked insertion stays in the document:
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(1), rRedlineTable.size());
+    CPPUNIT_ASSERT_EQUAL(u"abcdef"_ustr, getParagraph(1)->getString());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

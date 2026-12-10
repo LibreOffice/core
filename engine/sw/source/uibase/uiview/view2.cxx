@@ -1194,11 +1194,9 @@ void SwView::Execute(SfxRequest &rReq)
                         }
                     }
                 }
-                else
-                {
-                    assert(pRedline != nullptr);
-                }
 
+                // With no change at the cursor and none named by the id, nothing is accepted or
+                // rejected. The id of a change accepted in another view names no change anymore.
                 if (pRedline && !bTableChange)
                 {
                     if (FN_REDLINE_ACCEPT_DIRECT == nSlot || FN_REDLINE_ACCEPT_TONEXT == nSlot)
