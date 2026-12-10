@@ -4553,16 +4553,7 @@ void DocxAttributeOutput::Redline( const SwRedlineData* pRedlineData)
                     // Output the redline item set
                     m_rExport.OutputItemSet( *pChangesSet, false, true, i18n::ScriptType::LATIN, m_rExport.m_bExportModeRTF );
 
-                    // If we generated a w:b element, we need to output it, because the callback is shared
-                    // with w:r elements.
-                    if (m_oBoldValue.has_value())
-                    {
-                        if ( *m_oBoldValue == nullptr )
-                            m_pSerializer->singleElementNS(XML_w, XML_b);
-                        else
-                            m_pSerializer->singleElementNS(XML_w, XML_b, FSNS(XML_w, XML_val), *m_oBoldValue);
-                        m_oBoldValue.reset();
-                    }
+                    WriteCollectedRunProperties();
 
                     m_pSerializer->endElementNS( XML_w, XML_rPr );
 
