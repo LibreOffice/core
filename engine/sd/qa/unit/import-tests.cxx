@@ -2033,6 +2033,45 @@ CPPUNIT_TEST_FIXTURE(SdImportTest, testTdf93830)
     CPPUNIT_ASSERT_EQUAL(sal_Int32(4024), nTextLeftDistance);
 }
 
+// Where the two distances of an axis leave no room for text, the format cuts both back so that
+// they fit. The room there is for text is the one the shape has on the page.
+CPPUNIT_TEST_FIXTURE(SdImportTest, testTheTextOfAGroupedShapeFitsItsSizeOnThePage)
+{
+    // Given a group that makes what it holds six times as big, and one shape in it that keeps
+    // its text half an inch from each edge:
+    createSdImpressDoc("pptx/group-scaled-text-insets.pptx");
+    uno::Reference<container::XIndexAccess> xGroup(getPage(0)->getByIndex(0), uno::UNO_QUERY);
+    uno::Reference<beans::XPropertySet> xShape(xGroup->getByIndex(0), uno::UNO_QUERY);
+
+    // Half an inch from each edge, because the shape is wide enough on the page for both. The
+    // room for text used to be measured in the coordinate space of the group, where the shape is
+    // six times smaller, so the distances were cut back to a fifth of what the file states.
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1270),
+                         xShape->getPropertyValue(u"TextLeftDistance"_ustr).get<sal_Int32>());
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1270),
+                         xShape->getPropertyValue(u"TextRightDistance"_ustr).get<sal_Int32>());
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1270),
+                         xShape->getPropertyValue(u"TextUpperDistance"_ustr).get<sal_Int32>());
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1270),
+                         xShape->getPropertyValue(u"TextLowerDistance"_ustr).get<sal_Int32>());
+
+    // The second group makes what it holds four times as tall and leaves its width, and the
+    // shape in it stands on its side, so the page shows that shape four times as wide:
+    uno::Reference<container::XIndexAccess> xTurnedGroup(getPage(0)->getByIndex(1),
+                                                         uno::UNO_QUERY);
+    uno::Reference<beans::XPropertySet> xTurnedShape(xTurnedGroup->getByIndex(0), uno::UNO_QUERY);
+
+    // Eighteen millimetres left and right of the text, as the file states. A shape standing on
+    // its side takes the scale of the other axis on each side, so the room for text used to be
+    // measured across the width the shape has lying down, which the two distances fill.
+    CPPUNIT_ASSERT_EQUAL(
+        sal_Int32(1800),
+        xTurnedShape->getPropertyValue(u"TextLeftDistance"_ustr).get<sal_Int32>());
+    CPPUNIT_ASSERT_EQUAL(
+        sal_Int32(1800),
+        xTurnedShape->getPropertyValue(u"TextRightDistance"_ustr).get<sal_Int32>());
+}
+
 CPPUNIT_TEST_FIXTURE(SdImportTest, testTdf165732)
 {
     // Text insets larger than shape dimension should be clamped symmetrically.

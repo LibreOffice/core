@@ -1604,6 +1604,15 @@ Reference< XShape > const & Shape::createAndInsert(
     // Apply further parent transformations. First scale object then rotate. Other way round would
     // introduce shearing.
 
+    // How much a group scales what it holds, on the way to the coordinate space of the page.
+    double fFactorX = 1.0;
+    double fFactorY = 1.0;
+
+    // The same two factors, each paired with the side of the shape it makes longer or shorter.
+    // A shape that stands on its side takes the factor of the other axis on each side.
+    double fWidthFactor = 1.0;
+    double fHeightFactor = 1.0;
+
     // The attributes chExt and chOff of the group in oox file contain the values on which the size
     // and position of the child is based on. If they differ from the actual size of the group as
     // given in its ext and off attributes, the child has to be transformed according the new values.
@@ -1622,8 +1631,6 @@ Reference< XShape > const & Shape::createAndInsert(
         // such cases. For own made groups (e.g. diagrams) that is missing.
         // The factors cumulate on the way through the parent groups, so we do not use maSize of the
         // direct parent group but the cumulated value from aParentScale.
-        double fFactorX = 1.0;
-        double fFactorY = 1.0;
         if (pParentGroupShape->maChSize.Width != 0)
             fFactorX = aParentScale.getX() / pParentGroupShape->maChSize.Width;
         if (pParentGroupShape->maChSize.Height != 0)
@@ -1635,6 +1642,8 @@ Reference< XShape > const & Shape::createAndInsert(
             const sal_Int32 nDeg(mnRotation / 60000);
             const bool bNeedsMSOWidthHeightToggle
                 = (nDeg >= 45 && nDeg < 135) || (nDeg >= 225 && nDeg < 315);
+            fWidthFactor = bNeedsMSOWidthHeightToggle ? fFactorY : fFactorX;
+            fHeightFactor = bNeedsMSOWidthHeightToggle ? fFactorX : fFactorY;
             if (bNeedsMSOWidthHeightToggle)
                 lcl_doSpecialMSOWidthHeightToggle(aTransformation);
 
@@ -2137,7 +2146,14 @@ Reference< XShape > const & Shape::createAndInsert(
                 }
             }
 
-            mpTextBody->getTextProperties().pushTextDistances(Size(aShapeRectHmm.Width, aShapeRectHmm.Height));
+            // A group states the size of what it holds in a coordinate space of its own, and the
+            // page shows that space scaled. The size a shape has on the page is the one its text
+            // has to fit in.
+            mpTextBody->getTextProperties().pushTextDistances(
+                Size(std::round(o3tl::convert(maSize.Width * std::abs(fWidthFactor),
+                                              o3tl::Length::emu, o3tl::Length::mm100)),
+                     std::round(o3tl::convert(maSize.Height * std::abs(fHeightFactor),
+                                              o3tl::Length::emu, o3tl::Length::mm100))));
             aShapeProps.assignUsed( mpTextBody->getTextProperties().maPropertyMap );
             // Push char properties as well - specifically useful when this is a placeholder
             if( mpMasterTextListStyle &&  mpMasterTextListStyle->getListStyle()[0].getTextCharacterProperties().moHeight.has_value() )
