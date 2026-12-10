@@ -700,7 +700,8 @@ drag of that handle turns in 3D, as on the desktop:
 - 0, with the keyboard on the handle or on the selection, takes the turns in 3D away: of the
   scenes where they are selected, of the selected 3D objects inside an entered one. Each keeps
   its size and place. 0 on the 2D turn handle only stands the content upright on the page, see
-  "Turning and shearing".
+  "Turning and shearing". Where 2D objects are selected with the scenes, 0 on the selection
+  works on all of them as on 2D objects, the lean of a scene counting as its turn.
 
 ### Moving and scaling in 3D
 

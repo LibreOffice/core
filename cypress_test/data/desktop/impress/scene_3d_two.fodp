@@ -24,6 +24,7 @@
      <dr3d:light dr3d:diffuse-color="#cccccc" dr3d:direction="(0.577 0.577 0.577)" dr3d:enabled="true" dr3d:specular="true"/>
      <dr3d:cube draw:style-name="standard" dr3d:min-edge="(-2500 -2500 -2500)" dr3d:max-edge="(2500 2500 2500)"/>
     </dr3d:scene>
+    <draw:rect draw:style-name="standard" svg:width="4cm" svg:height="2cm" draw:transform="rotate (0.5236) translate (3cm 15cm)"/>
    </draw:page>
   </office:presentation>
  </office:body>

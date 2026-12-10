@@ -312,4 +312,66 @@ describe(['tagdesktop'], 'A 3D turn of several scenes on a vector slide', functi
 			expect(scene.scene3D.transformation[10], 'still tilted').to.be.closeTo(tilted, 0.02);
 		});
 	});
+
+	// the turned rectangle below the scenes
+	function theRectangle(win) {
+		var found = null;
+		geometry(win).currentPart().objects.forEach(function(object) {
+			if (object.id && object.objectKind !== 202 && object.parent === 0 && !object.scene3D)
+				found = object;
+		});
+		return found;
+	}
+
+	function turnOfTheRectangle(win) {
+		var mapping = geometry(win).transformOf(theRectangle(win).id);
+		return Math.atan2(mapping.b, mapping.a);
+	}
+
+	it('0 with the keyboard on no handle takes the 2D turns away where a 2D shape is selected too.', function() {
+		var win = this.win;
+		var tilted;
+		cy.wrap(null).should(function() {
+			expect(theScenes(win), 'the scenes').to.have.length(2);
+			expect(theRectangle(win), 'the rectangle').to.not.equal(null);
+			expect(apart(turnOfTheRectangle(win), 0), 'the rectangle is turned').to.be.greaterThan(0.1);
+		});
+		cy.then(function() {
+			var large = theScenes(win)[0];
+			win.eval('GraphicSelection').selectObjects([large.id, theRectangle(win).id]);
+		});
+		cy.wrap(null).should(function() {
+			expect(handlesOfKind(win, 'EachTurn3D'), 'the scene\'s handle').to.have.length(1);
+		});
+
+		// the scene leans, about the axis towards the viewer, and tilts
+		cy.then(function() {
+			var turn3D = win.eval('Turn3DInteraction');
+			turn3D.pairInUse = turn3D.pairs.findIndex(function(pair) {
+				return pair.join('') === 'zx';
+			});
+			win.document.getElementById('clipboard-area').focus();
+			selection(win).travel.goTo(handlesOfKind(win, 'EachTurn3D')[0].name);
+		});
+		cy.realPress(['Shift', 'ArrowRight']);
+		cy.wrap(null).should(function() {
+			expect(apart(leanOf(win, theScenes(win)[0]), 0), 'leans').to.be.greaterThan(0.1);
+		});
+		cy.realPress(['Shift', 'ArrowUp']);
+		cy.wrap(null).should(function() {
+			expect(theScenes(win)[0].scene3D.transformation[10], 'tilted').to.be.lessThan(0.99);
+		});
+
+		cy.then(function() {
+			tilted = theScenes(win)[0].scene3D.transformation[10];
+			selection(win).travel.leave();
+		});
+		cy.realPress('0');
+		cy.wrap(null).should(function() {
+			var scene = theScenes(win)[0];
+			expect(apart(turnOfTheRectangle(win), 0), 'the rectangle upright').to.be.lessThan(0.001);
+			expect(apart(leanOf(win, scene), 0), 'the scene upright on the page').to.be.lessThan(0.002);
+			expect(scene.scene3D.transformation[10], 'still tilted').to.be.closeTo(tilted, 0.02);
+		});
+	});
 });

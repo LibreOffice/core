@@ -2710,8 +2710,17 @@ abstract class SelectionSection extends CanvasSectionObject {
 			return false;
 		if (CropHandles.areShownFor(this)) return CropHandles.takeTheCropAway(this);
 
-		// 3D scenes, or 3D objects inside one, have their turns in 3D taken away
-		if (EachTurn3DInteraction.uprightByKey(this)) return true;
+		// 3D scenes, or 3D objects inside one, have their turns in 3D taken away; with 2D objects
+		// among them every object goes as a 2D object, the lean of a scene counting as its turn
+		const objectIds = this.selectedObjects();
+		if (
+			objectIds.length &&
+			objectIds.every(
+				(objectId: number) => !!Turn3DInteraction.turnsIn([objectId]),
+			) &&
+			EachTurn3DInteraction.uprightByKey(this)
+		)
+			return true;
 
 		const turned = () =>
 			(this.anglesOf('turn').any || this.aLineStandsAslant()) &&
