@@ -474,8 +474,6 @@ std::unique_ptr<SvxFieldData> SvxUnoTextField::CreateFieldData() const noexcept
     case text::textfield::Type::AUTHOR:
     {
         OUString aContent;
-        OUString aFirstName;
-        OUString aLastName;
 
         // do we have CurrentPresentation given?
         // mimic behaviour of writer, which means:
@@ -486,19 +484,8 @@ std::unique_ptr<SvxFieldData> SvxUnoTextField::CreateFieldData() const noexcept
         else
             aContent = mpImpl->msString2;
 
-        sal_Int32 nPos = aContent.lastIndexOf( ' ', 0 );
-        if( nPos > 0 )
-        {
-            aFirstName = aContent.copy( 0, nPos );
-            aLastName = aContent.copy( nPos + 1 );
-        }
-        else
-        {
-            aLastName = aContent;
-        }
-
         // #92009# pass fixed attribute to constructor
-        pData.reset( new SvxAuthorField( aFirstName, aLastName, u""_ustr,
+        pData.reset( new SvxAuthorField( u""_ustr, u""_ustr, u""_ustr,
                                     mpImpl->mbBoolean1 ? SvxAuthorType::Fix : SvxAuthorType::Var ) );
 
         if( !mpImpl->mbBoolean2 )
@@ -510,6 +497,7 @@ std::unique_ptr<SvxFieldData> SvxUnoTextField::CreateFieldData() const noexcept
         {
             static_cast<SvxAuthorField*>(pData.get())->SetFormat( static_cast<SvxAuthorFormat>(mpImpl->mnInt16) );
         }
+        static_cast<SvxAuthorField*>(pData.get())->SetFormatted(aContent);
 
         break;
     }

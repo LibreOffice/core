@@ -2306,6 +2306,74 @@ CPPUNIT_TEST_FIXTURE(SdMiscTest, testPageLayoutReachesOnlyTheMasterOfItsPage)
     }
 }
 
+CPPUNIT_TEST_FIXTURE(SdMiscTest, testAnAuthorNameKeepsItsSpacingOverASave)
+{
+    // Given two fixed author names, one of three words and one that ends in two spaces:
+    loadFromFile(u"odp/author-name-field.odp");
+    const OUString aNames[] = { u"First Middle Last"_ustr, u"Name  "_ustr };
+    for (sal_Int32 nShape = 0; nShape < 2; ++nShape)
+    {
+        uno::Reference<text::XTextRange> xShape(getShapeFromPage(nShape, 0),
+                                                uno::UNO_QUERY_THROW);
+        CPPUNIT_ASSERT_EQUAL(aNames[nShape], xShape->getString());
+    }
+
+    saveAndReload(TestFilter::ODP);
+
+    // Each name reads the way it was written. Saving the presentation used to put a space in
+    // front of the first one, and one more on every save after that.
+    for (sal_Int32 nShape = 0; nShape < 2; ++nShape)
+    {
+        uno::Reference<text::XTextRange> xShape(getShapeFromPage(nShape, 0),
+                                                uno::UNO_QUERY_THROW);
+        CPPUNIT_ASSERT_EQUAL(aNames[nShape], xShape->getString());
+    }
+}
+
+CPPUNIT_TEST_FIXTURE(SdMiscTest, testAnAuthorWithoutANameShowsASpace)
+{
+    // Given a new presentation, whose user has no name, and the subtitle placeholder of its
+    // first slide:
+    createSdImpressDoc();
+    uno::Reference<lang::XMultiServiceFactory> xFactory(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<text::XText> xSubtitle(getShapeFromPage(1, 0), uno::UNO_QUERY_THROW);
+
+    uno::Reference<text::XTextContent> xField(
+        xFactory->createInstance(u"com.sun.star.text.TextField.Author"_ustr),
+        uno::UNO_QUERY_THROW);
+    xSubtitle->insertTextContent(xSubtitle->getEnd(), xField, false);
+
+    // The field shows a space, so the placeholder has text and keeps the field.
+    CPPUNIT_ASSERT_EQUAL(u" "_ustr, xSubtitle->getString());
+}
+
+CPPUNIT_TEST_FIXTURE(SdMiscTest, testAnAuthorFieldShowsItsWholeNameInEachFormat)
+{
+    // Given fixed author fields that show only the last name, and only the first name, of two
+    // words each, attached to the end of a text:
+    createSdImpressDoc();
+    uno::Reference<lang::XMultiServiceFactory> xFactory(mxComponent, uno::UNO_QUERY_THROW);
+    const std::pair<sal_Int16, OUString> aFields[]
+        = { { 1, u"Van Damme"_ustr }, { 2, u"Mary Ann"_ustr } };
+    for (const auto & [ nFormat, aName ] : aFields)
+    {
+        uno::Reference<text::XText> xSubtitle(getShapeFromPage(1, 0), uno::UNO_QUERY_THROW);
+        xSubtitle->setString(OUString());
+        uno::Reference<beans::XPropertySet> xField(
+            xFactory->createInstance(u"com.sun.star.text.TextField.Author"_ustr),
+            uno::UNO_QUERY_THROW);
+        xField->setPropertyValue(u"IsFixed"_ustr, uno::Any(true));
+        xField->setPropertyValue(u"AuthorFormat"_ustr, uno::Any(nFormat));
+        xField->setPropertyValue(u"Content"_ustr, uno::Any(aName));
+        uno::Reference<text::XTextContent>(xField, uno::UNO_QUERY_THROW)
+            ->attach(xSubtitle->getEnd());
+
+        // Each field shows the whole name it was given. Splitting the name in two used to leave
+        // the field with only one of its words.
+        CPPUNIT_ASSERT_EQUAL(aName, xSubtitle->getString());
+    }
+}
+
 CPPUNIT_TEST_FIXTURE(SdMiscTest, testSlideWithoutALayoutLeavesItsMasterAlone)
 {
     // The same presentation as a package and as a single flat file.

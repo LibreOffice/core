@@ -178,7 +178,7 @@ SvxFieldData* SvxFieldData::Create(const uno::Reference<text::XTextContent>& xTe
                     bool bIsFixed = false;
                     bool bFullName = false;
                     sal_Int16 nFmt = -1;
-                    OUString aPresentation, aContent, aFirstName, aLastName;
+                    OUString aPresentation, aContent;
                     xPropSet->getPropertyValue(UNO_TC_PROP_IS_FIXED) >>= bIsFixed;
                     xPropSet->getPropertyValue(UNO_TC_PROP_AUTHOR_FULLNAME) >>= bFullName;
                     xPropSet->getPropertyValue(UNO_TC_PROP_CURRENT_PRESENTATION) >>= aPresentation;
@@ -191,20 +191,9 @@ SvxFieldData* SvxFieldData::Create(const uno::Reference<text::XTextContent>& xTe
                     if (!aPresentation.isEmpty())
                         aContent = aPresentation;
 
-                    sal_Int32 nPos = aContent.lastIndexOf(' ', 0);
-                    if (nPos > 0)
-                    {
-                        aFirstName = aContent.copy(0, nPos);
-                        aLastName = aContent.copy(nPos + 1);
-                    }
-                    else
-                    {
-                        aLastName = aContent;
-                    }
-
                     // #92009# pass fixed attribute to constructor
                     SvxAuthorField* pData = new SvxAuthorField(
-                            aFirstName, aLastName, OUString(), bIsFixed ? SvxAuthorType::Fix : SvxAuthorType::Var);
+                            OUString(), OUString(), OUString(), bIsFixed ? SvxAuthorType::Fix : SvxAuthorType::Var);
 
                     if (!bIsFixed)
                     {
@@ -218,6 +207,7 @@ SvxFieldData* SvxFieldData::Create(const uno::Reference<text::XTextContent>& xTe
                             pData->SetFormat(static_cast<SvxAuthorFormat>(nFmt));
                         }
                     }
+                    pData->SetFormatted(aContent);
 
                     return pData;
                 }
@@ -885,7 +875,16 @@ OUString SvxAuthorField::GetFormatted() const
     switch( m_eFormat )
     {
         case SvxAuthorFormat::FullName:
-            aString = m_aFirstName + " " + m_aName;
+            // A space joins the two parts of a name that has both. A name held in one part
+            // alone stands as it is, so that reading it back gives the same name again.
+            aString = m_aFirstName;
+            if (!aString.isEmpty() && !m_aName.isEmpty())
+                aString += " ";
+            aString += m_aName;
+            // A name that has neither part shows as a space, so a text that holds only the
+            // field still has text.
+            if (aString.isEmpty())
+                aString = u" "_ustr;
         break;
         case SvxAuthorFormat::LastName:
             aString = m_aName;
@@ -901,6 +900,40 @@ OUString SvxAuthorField::GetFormatted() const
     }
 
     return aString;
+}
+
+void SvxAuthorField::SetFormatted(const OUString& rText)
+{
+    m_aName.clear();
+    m_aFirstName.clear();
+    m_aShortName.clear();
+
+    // The text holds the part of the name that the format shows.
+    switch (m_eFormat)
+    {
+        case SvxAuthorFormat::FullName:
+        {
+            // A name that ends in a space stays in one piece, as a last name.
+            const sal_Int32 nPos = rText.lastIndexOf(' ');
+            if (nPos > 0 && nPos < rText.getLength() - 1)
+            {
+                m_aFirstName = rText.copy(0, nPos);
+                m_aName = rText.copy(nPos + 1);
+            }
+            else
+                m_aName = rText;
+            break;
+        }
+        case SvxAuthorFormat::LastName:
+            m_aName = rText;
+            break;
+        case SvxAuthorFormat::FirstName:
+            m_aFirstName = rText;
+            break;
+        case SvxAuthorFormat::ShortName:
+            m_aShortName = rText;
+            break;
+    }
 }
 
 SvxHeaderField::SvxHeaderField() {}

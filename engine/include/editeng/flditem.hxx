@@ -391,6 +391,9 @@ public:
     void                    SetFormat( SvxAuthorFormat eFmt ) { m_eFormat = eFmt; }
 
     OUString                GetFormatted() const;
+    /// Sets the name from the text the field shows in its format. A full name is split into
+    /// first and last name at its last space that has text on both sides.
+    void                    SetFormatted(const OUString& rText);
 
     virtual std::unique_ptr<SvxFieldData> Clone() const override;
     virtual bool            operator==( const SvxFieldData& ) const override;
