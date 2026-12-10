@@ -4903,6 +4903,32 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareChangedWordWithOtherRsids)
     }
 }
 
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareSplitParagraph)
+{
+    // Given a document where a paragraph of the old version was split in two, which gives both
+    // parts a new paragraph RSID:
+    createSwDoc("compare-split-paragraph-new.fodt");
+
+    // When comparing it with the older version:
+    compareWith(u"compare-split-paragraph-old.fodt");
+
+    // Then only the paragraph break is shown as inserted:
+    // Without the fix in place, this test would have failed with:
+    // - Expected: 1
+    // - Actual  : 2
+    // i.e. the paragraph was shown as deleted and both parts as inserted.
+    const SwRedlineTable& rRedlines = getSwDoc()->getIDocumentRedlineAccess().GetRedlineTable();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(1), rRedlines.size());
+    CPPUNIT_ASSERT_EQUAL(RedlineType::Insert, rRedlines[0]->GetType());
+
+    // And rejecting it joins the two parts again:
+    getSwDoc()->getIDocumentRedlineAccess().AcceptAllRedline(/*bAccept=*/false);
+    CPPUNIT_ASSERT_EQUAL(u"Integer sodales tincidunt tristique. Sed a metus posuere, adipiscing "
+                         "nunc et, viverra odio. Cras sodales nisl sed orci mattis iaculis. Nunc "
+                         "eget dolor accumsan, pharetra risus a, vestibulum mauris."_ustr,
+                         getParagraph(1)->getString());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

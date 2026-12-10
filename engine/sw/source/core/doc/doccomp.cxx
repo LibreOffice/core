@@ -206,6 +206,8 @@ public:
     sal_uLong CompareFormatting();
 
     void ShowInsert( sal_uLong nStt, sal_uLong nEnd );
+    /// Records the paragraph break between line nLine and the line after it as inserted.
+    void ShowInsertedParagraphBreak( sal_uLong nLine );
     /// Records all the text of the section as inserted, for a section that the other document
     /// lacks. Returns false when the section has no text.
     bool ShowAllInserted();
@@ -2050,6 +2052,17 @@ void CompareData::ShowInsert( sal_uLong nStt, sal_uLong nEnd )
     // #i65201#: These SwPaMs are calculated smaller than needed, see comment below
 }
 
+void CompareData::ShowInsertedParagraphBreak( sal_uLong nLine )
+{
+    // #i65201#: A range that ends at the start of a paragraph is recorded one node shorter. So the
+    // point is at offset 0 of the paragraph itself, and the range stands for the end of this
+    // paragraph up to the start of the next one: the paragraph break.
+    const SwTextNode& rNode = *GetLine( nLine ).GetNode().GetTextNode();
+    SwPaM* pTmp = new SwPaM( rNode, rNode.Len(), rNode, 0, m_pInsertRing.get() );
+    if( !m_pInsertRing )
+        m_pInsertRing.reset( pTmp );
+}
+
 vector<std::pair<const SwTextNode*, const SwTextNode*>> CompareData::GetTextRuns()
 {
     // The start and end nodes of tables split the runs, so each run starts and ends in a
@@ -2173,6 +2186,23 @@ bool CompareData::IsLastLineOfSection( sal_uLong nLine )
            && GetLine( nLine ).GetEndNode().GetIndex() + 1 == GetEndOfContent().GetIndex();
 }
 
+namespace
+{
+// Whether rFirst and rSecond are text nodes whose texts together make the text of rWhole, as when
+// the paragraph rWhole is split in two.
+bool IsSplitParagraph( const SwNode& rFirst, const SwNode& rSecond, const SwNode& rWhole )
+{
+    const SwTextNode* pFirst = rFirst.GetTextNode();
+    const SwTextNode* pSecond = rSecond.GetTextNode();
+    const SwTextNode* pWhole = rWhole.GetTextNode();
+    if( !pFirst || !pSecond || !pWhole )
+        return false;
+    const OUString& rText = pWhole->GetText();
+    return rText.getLength() == pFirst->Len() + pSecond->Len()
+           && rText.startsWith( pFirst->GetText() ) && rText.endsWith( pSecond->GetText() );
+}
+}
+
 void CompareData::CheckForChangesInLine( const CompareData& rData,
                                     sal_uLong nStt, sal_uLong nEnd,
                                     sal_uLong nThisStt, sal_uLong nThisEnd )
@@ -2186,6 +2216,10 @@ void CompareData::CheckForChangesInLine( const CompareData& rData,
 
     FastCommonSubseq subseq( aCmp );
     int nLcsLen = subseq.Find( pLcsDst.get(), pLcsSrc.get() );
+    // A paragraph that was split in two is matched with one of its two parts, and the other part
+    // is an inserted line next to it. Then only the paragraph break between them is shown as
+    // inserted. bSecondPartOfSplit is whether the matched lines at i are the second part.
+    bool bSecondPartOfSplit = false;
     for (int i = 0; i <= nLcsLen; i++)
     {
         // Beginning of inserted lines (inclusive)
@@ -2197,26 +2231,47 @@ void CompareData::CheckForChangesInLine( const CompareData& rData,
         // End of deleted lines (exclusive)
         int nSrcTo = ( i == nLcsLen ) ? aCmp.GetLen2() : pLcsSrc[i];
 
-        if( i )
+        // The paragraph break in front of the second part of a split paragraph is shown already.
+        if( i && !bSecondPartOfSplit )
         {
             const SwCompareLine aDstLn = GetLine( nThisStt + nDstFrom - 1 );
             const SwCompareLine aSrcLn = rData.GetLine( nStt + nSrcFrom - 1 );
 
-            // Show differences in detail for lines that
-            // were matched as only slightly different
-            const SwTableNode* pDstTable = aDstLn.GetNode().GetTableNode();
-            const SwTableNode* pSrcTable = aSrcLn.GetNode().GetTableNode();
-            bool bShownInDetail
-                = pDstTable && pSrcTable
-                      ? CompareTableCells(rData, *pDstTable, *pSrcTable)
-                      : aDstLn.ChangesInLine(aSrcLn, m_pInsertRing, m_pDelRing,
-                                             IsLastLineOfSection(nThisStt + nDstFrom - 1));
-            if( !bShownInDetail )
+            if( nDstFrom < nDstTo
+                && IsSplitParagraph( aDstLn.GetNode(), GetLine( nThisStt + nDstFrom ).GetNode(),
+                                     aSrcLn.GetNode() ) )
             {
-                ShowInsert( nThisStt + nDstFrom - 1, nThisStt + nDstFrom );
-                ShowDelete( rData, nStt + nSrcFrom - 1, nStt + nSrcFrom,
-                                                    nThisStt + nDstFrom );
+                ShowInsertedParagraphBreak( nThisStt + nDstFrom - 1 );
+                ++nDstFrom;
             }
+            else
+            {
+                // Show differences in detail for lines that
+                // were matched as only slightly different
+                const SwTableNode* pDstTable = aDstLn.GetNode().GetTableNode();
+                const SwTableNode* pSrcTable = aSrcLn.GetNode().GetTableNode();
+                bool bShownInDetail
+                    = pDstTable && pSrcTable
+                          ? CompareTableCells(rData, *pDstTable, *pSrcTable)
+                          : aDstLn.ChangesInLine(aSrcLn, m_pInsertRing, m_pDelRing,
+                                                 IsLastLineOfSection(nThisStt + nDstFrom - 1));
+                if( !bShownInDetail )
+                {
+                    ShowInsert( nThisStt + nDstFrom - 1, nThisStt + nDstFrom );
+                    ShowDelete( rData, nStt + nSrcFrom - 1, nStt + nSrcFrom,
+                                                        nThisStt + nDstFrom );
+                }
+            }
+        }
+
+        bSecondPartOfSplit = i < nLcsLen && nDstFrom < nDstTo
+                             && IsSplitParagraph( GetLine( nThisStt + nDstTo - 1 ).GetNode(),
+                                                  GetLine( nThisStt + nDstTo ).GetNode(),
+                                                  rData.GetLine( nStt + nSrcTo ).GetNode() );
+        if( bSecondPartOfSplit )
+        {
+            ShowInsertedParagraphBreak( nThisStt + nDstTo - 1 );
+            --nDstTo;
         }
 
         // The deleted lines are copied after the inserted lines. At the end of a section no
