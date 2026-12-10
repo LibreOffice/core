@@ -154,7 +154,7 @@ tools::Rectangle AccessibleBrowseBox::implGetBoundingBox()
     return mpBrowseBox->GetWindowExtentsRelative( *pParent );
 }
 
-rtl::Reference<comphelper::OAccessible> AccessibleBrowseBox::getTable()
+rtl::Reference<AccessibleBrowseBoxTable> AccessibleBrowseBox::getTable()
 {
     if( !mxTable.is() )
     {

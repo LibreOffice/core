@@ -36,6 +36,7 @@
 #include <o3tl/typed_flags_set.hxx>
 
 class AccessibleBrowseBox;
+class AccessibleBrowseBoxTable;
 class BrowserColumn;
 class BrowserHeader;
 class ScrollAdaptor;
@@ -395,7 +396,7 @@ private:
                             const rtl::Reference<comphelper::OAccessible>& rpParent);
 
     /// @see AccessibleBrowseBox::getTable
-    rtl::Reference<comphelper::OAccessible> getAccessibleTable();
+    rtl::Reference<AccessibleBrowseBoxTable> getAccessibleTable();
 
 protected:
     bool                m_bNavigationBar;

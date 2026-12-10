@@ -22,6 +22,7 @@
 #include <vcl/accessibility/AccessibleBrowseBox.hxx>
 #include <vcl/accessibility/AccessibleBrowseBoxHeaderCell.hxx>
 #include <vcl/accessibility/AccessibleBrowseBoxObjType.hxx>
+#include <vcl/accessibility/AccessibleBrowseBoxTable.hxx>
 #include <vcl/accessibility/AccessibleBrowseBoxTableCell.hxx>
 #include <sal/log.hxx>
 #include <tools/debug.hxx>
@@ -59,7 +60,7 @@ BrowseBox::getAccessibleHeaderBar(AccessibleBrowseBoxObjType _eObjType)
     return nullptr;
 }
 
-rtl::Reference<comphelper::OAccessible> BrowseBox::getAccessibleTable()
+rtl::Reference<AccessibleBrowseBoxTable> BrowseBox::getAccessibleTable()
 {
     if (m_xAccessible && m_xAccessible->isAlive())
         return m_xAccessible->getTable();

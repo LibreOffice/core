@@ -105,7 +105,7 @@ public:
 
     /** returns the accessible object for the table representation
     */
-    rtl::Reference<comphelper::OAccessible> getTable();
+    rtl::Reference<AccessibleBrowseBoxTable> getTable();
 
 protected:
     // internal virtual methods
