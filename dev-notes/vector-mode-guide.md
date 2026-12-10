@@ -47,6 +47,7 @@ Ctrl + Shift + Alt + D opens and closes the debug panel. Under "Display":
 | Vector | Switches vector mode on and off for the open document, at once. It starts at what the document was opened with. Switching ends the selection. |
 | Vector Overlays | Draws the outline of every object and what the hit test finds under the pointer, for checking. Only with Vector on. |
 | Engine copies of a drag | While a drag runs, the engine draws the objects as the drag leaves them, where the client cannot draw them right by itself (see "Shown while dragging"). The field says how long the engine may take to answer, in milliseconds, 500 at first; 0 switches it off, as the switch does. It holds for the session and takes the place of the setting vectorEngineGhosts. Only with Vector on. |
+| Multiselection | A list rather than a switch: which handles several selected objects show, the common handles on the frame round all of them, the own handles of each object, or common and own handles. It sets vectorMultiSelection and shows the handles of the selection anew at once. Only for a vector document. |
 | Client 3D (WebGL) | Draws the 3D scenes in the browser with WebGL 2 instead of showing the picture the engine renders of them: the same objects, light and shade mode, with smooth edges; the lines of 3D objects as thin lines, or round tubes where they have a width. Gradients, hatches, pictures and transparency on 3D objects are drawn by the client as well. Off by default while it is young; where the browser has no WebGL 2 the engine's picture stays. While it is on in every view of a document, the engine makes no pictures of the 3D scenes; a scene the browser cannot draw after all gets its picture on request. Switched on, the slide previews with 3D scenes are drawn again with WebGL; switched off, they keep their look until their slides have come again with the engine's pictures. Only with Vector on. |
 
 
@@ -1203,7 +1204,7 @@ steps from where the object stood.
 | vectorHitTolerance | 8 | How far beside a line or an edge a click still hits it, in screen pixels. It is the same at every zoom. |
 | vectorHandleSize | 12 | How wide a handle is, in screen pixels, 4 or more. The other kinds of handle (the points of a path, the tie points) and the band round a group keep their size in relation to it. |
 | vectorSelectionColor | #E6EFF9 | The color of the band round several selected objects and of its handles, as #rrggbb. |
-| vectorMultiSelection | both | Which handles several selected objects show: frame (the eight and the turn handle on the band round all of them), each (each object's own eight and turn handle), or both. The band and its buttons are there in every case. Takes effect at the next selection. |
+| vectorMultiSelection | both | Which handles several selected objects show: frame, the common handles (the eight and the turn handle on the band round all of them), each, the own handles (each object's own eight and turn handle), or both. The band and its buttons are there in every case. Takes effect at the next selection; the Multiselection list in the debug panel changes it at once. |
 
 ### Waiting for the engine
 

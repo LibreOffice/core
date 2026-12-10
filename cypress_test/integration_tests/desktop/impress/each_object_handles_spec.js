@@ -512,4 +512,53 @@ describe(['tagdesktop'], 'The handles of each of several selected shapes', funct
 			});
 		});
 	});
+
+	// which handles the selection shows now: each shape's own ones, those of the frame round
+	// both, or both kinds
+	function groupsShown(win) {
+		var own = shownHandles(win).some(function(handle) {
+			return handle.name.indexOf('each.') === 0;
+		});
+		var common = handleAt(win, '1.0.0') !== undefined;
+		return [own ? 'each' : '', common ? 'framing' : ''].filter(Boolean).join(',');
+	}
+
+	// the list in the debug panel that chooses the handles of several selected objects
+	function theChoice() {
+		return cy.cGet('label').contains('span', 'Multiselection').parent().find('select');
+	}
+
+	it('The debug panel chooses between common handles, own handles and both.', function() {
+		var win = this.win;
+		// the panel goes first, as opening it ends the selection
+		cy.then(function() {
+			win.app.map._debug.toggle();
+		});
+		selectBoth(win);
+		theChoice().should('have.value', 'both');
+		cy.wrap(null).should(function() {
+			expect(groupsShown(win), 'both kinds at first').to.equal('each,framing');
+		});
+
+		theChoice().select('frame');
+		cy.wrap(null).should(function() {
+			expect(win.prefs.get('vectorMultiSelection')).to.equal('frame');
+			expect(groupsShown(win), 'the common handles alone').to.equal('framing');
+		});
+
+		theChoice().select('each');
+		cy.wrap(null).should(function() {
+			expect(win.prefs.get('vectorMultiSelection')).to.equal('each');
+			expect(groupsShown(win), 'the own handles alone').to.equal('each');
+		});
+
+		theChoice().select('both');
+		cy.wrap(null).should(function() {
+			expect(win.prefs.get('vectorMultiSelection')).to.equal('both');
+			expect(groupsShown(win), 'both kinds again').to.equal('each,framing');
+		});
+		cy.then(function() {
+			win.app.map._debug.toggle();
+		});
+	});
 });

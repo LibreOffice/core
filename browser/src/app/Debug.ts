@@ -509,6 +509,38 @@ class DebugManager {
 		}
 	}
 
+	/// A name with a list to choose one of those values from, rather than a switch: one of them is
+	/// always chosen, the one given at first.
+	private _addDebugChoice(
+		name: string,
+		category: string,
+		dependsOn: string | undefined,
+		choices: { value: string; label: string }[],
+		chosen: string,
+		onChange: (value: string) => void,
+	) {
+		const fieldset = this._categoryFieldset(category);
+		const label = document.createElement('label');
+		if (dependsOn) label.className = 'debug-panel-subtool';
+		const span = document.createElement('span');
+		span.textContent = name + ' ';
+		const select = document.createElement('select');
+		for (const choice of choices) {
+			const option = document.createElement('option');
+			option.value = choice.value;
+			option.textContent = choice.label;
+			option.selected = choice.value === chosen;
+			select.appendChild(option);
+		}
+		// The keys used in the list are the list's, and the document hears none of them.
+		for (const type of ['keydown', 'keypress', 'keyup'])
+			select.addEventListener(type, (event: Event) => event.stopPropagation());
+		select.addEventListener('change', () => onChange(select.value));
+		label.appendChild(span);
+		label.appendChild(select);
+		fieldset.appendChild(label);
+	}
+
 	/// A button rather than a switch, for something that is done once each time it is pressed.
 	private _addDebugAction(name: string, category: string, onClick: () => void) {
 		const fieldset = this._categoryFieldset(category);
@@ -642,6 +674,26 @@ class DebugManager {
 					},
 				},
 			});
+
+		// Several selected objects show the common handles on the frame round them, the own
+		// handles of each object, or both.
+		if (vectorDocument)
+			this._addDebugChoice(
+				'Multiselection',
+				'Display',
+				'Vector',
+				[
+					{ value: 'both', label: 'common and own handles' },
+					{ value: 'frame', label: 'common handles' },
+					{ value: 'each', label: 'own handles' },
+				],
+				VectorSettings.multiSelection(),
+				function (value: string) {
+					window.prefs.set('vectorMultiSelection', value);
+					GraphicSelection.selectionSection?.refresh();
+					app.sectionContainer.requestReDraw();
+				},
+			);
 
 		// 3D scenes drawn in the client with WebGL instead of the engine's picture of them
 		if (vectorDocument)
