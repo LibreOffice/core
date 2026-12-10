@@ -689,6 +689,10 @@ input, button {
 	outline: none;
 }
 
+[data-theme='dark'] .annotation-marker {
+	background-image: url('images/dark/note.svg');
+}
+
 /* The line from a comment's anchor to its card. Slides have colours of their own, so there the
    line takes the neutral border colour. */
 #comment-arrow-line {
