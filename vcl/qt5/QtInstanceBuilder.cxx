@@ -523,6 +523,7 @@ constexpr auto SUPPORTED_WITH_QT_PARENT = frozen::make_unordered_set<std::u16str
     u"filter/ui/pdfsignpage.ui",
     u"filter/ui/pdfuserinterfacepage.ui",
     u"filter/ui/pdfviewpage.ui",
+    u"modules/BasicIDE/ui/sortmenu.ui",
     u"modules/scalc/ui/cellprotectionpage.ui",
     u"modules/scalc/ui/conditionalentry.ui",
     u"modules/scalc/ui/conditionaliconset.ui",
