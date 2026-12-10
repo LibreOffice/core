@@ -1974,6 +1974,10 @@ private:
         /// Whether this is the WOPI PutFile of the document, not a Save As, an export or a rename.
         bool isPutFile() const { return !_isSaveAs && !_isExport && !_isRename; }
 
+        /// The Base64 SHA-256 of the sent file, set only when a save replaced it during the upload.
+        const std::string& sentFileHash() const { return _sentFileHash; }
+        void setSentFileHash(std::string hash) { _sentFileHash = std::move(hash); }
+
         /// When the callback fires, we set this request as completed, so we destroy it.
         bool isComplete() const { return _completed; }
         void setComplete() { _completed = true; }
@@ -1987,6 +1991,7 @@ private:
         const std::vector<UploadedThumbnail> _thumbnails;
         const bool _isExport;
         const bool _isRename;
+        std::string _sentFileHash;
         bool _completed;
     };
 

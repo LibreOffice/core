@@ -3855,8 +3855,22 @@ void DocumentBroker::handleSaveResponse(const std::shared_ptr<ClientSession>& se
                 _quarantine->quarantineFile(oldName);
             }
 
-            // Rename even if no new save, in case we have an older version.
+            // A running upload sends the file that this save replaces. Keep its hash, in case the
+            // upload gets no clear answer and storage has to be compared with what it sent.
+#if !MOBILEAPP
+            const bool keepSentHash = !FilePlugin::isEnabled();
+#else
+            constexpr bool keepSentHash = true;
+#endif
             const std::string newName = _storage->getRootFilePathUploading();
+            if (keepSentHash && isAsyncUploading() && _uploadRequest &&
+                _uploadRequest->isPutFile() && _uploadRequest->sentFileHash().empty() &&
+                FileUtil::Stat(newName).exists())
+            {
+                _uploadRequest->setSentFileHash(FileUtil::sha256Base64(newName));
+            }
+
+            // Rename even if no new save, in case we have an older version.
             if (renameInJail(oldName, newName))
                 renameThumbnailsForUpload(wroteNewVersion);
         }
@@ -4954,13 +4968,14 @@ void DocumentBroker::handleUploadToStorageFailed(const StorageBase::UploadResult
         _checkFileInfoNotBefore = std::chrono::steady_clock::time_point();
         if (!_lastUploadDefinitelyFailed)
         {
-            // Our upload may have landed. Hash what we sent now, while the file
-            // we sent it from is still on disk, so that we can tell our own
-            // version from somebody else's when we ask storage what it holds.
+            // Our upload may have landed. Hash what we sent, so that we can tell our
+            // own version from somebody else's when we ask storage what it holds.
             _lastUploadedFileHash = uploadResult.getFilePluginOutputHash();
             if (_lastUploadedFileHash.empty())
                 _lastUploadedFileHash =
-                    FileUtil::sha256Base64(_storage->getRootFilePathUploading());
+                    !_uploadRequest->sentFileHash().empty()
+                        ? _uploadRequest->sentFileHash()
+                        : FileUtil::sha256Base64(_storage->getRootFilePathUploading());
 
             // The host either never answered or asked us to come back later, so
             // it may still be writing what we sent. Give it a moment before

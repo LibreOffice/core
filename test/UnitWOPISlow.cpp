@@ -23,6 +23,7 @@
 #include <lokassert.hpp>
 
 #include <WopiTestServer.hpp>
+#include <test/SecurityLabelTest.hpp>
 #include <common/Log.hpp>
 #include <common/Message.hpp>
 #include <Unit.hpp>
@@ -984,14 +985,77 @@ public:
     }
 };
 
+/// A save during an upload that lands but gets no clear answer causes no conflict.
+class UnitWOPIUploadLandedAfterSave : public SecurityLabelTest
+{
+    std::atomic<bool> _savingAgain;
+    std::atomic<bool> _savedAgain;
+
+public:
+    UnitWOPIUploadLandedAfterSave()
+        : SecurityLabelTest("UnitWOPIUploadLandedAfterSave", { "editor" })
+        , _savingAgain(false)
+        , _savedAgain(false)
+    {
+    }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        SecurityLabelTest::configure(config);
+
+        config.setUInt("per_document.min_time_between_uploads_ms", 100);
+    }
+
+    void configFileInfo(const std::string& /*token*/, const std::string& /*label*/,
+                        Poco::JSON::Object::Ptr& fileInfo) override
+    {
+        fileInfo->set("SHA256", getFileContentSha256Base64());
+    }
+
+    void onViewsLoaded() override { modifyAndSave(); }
+
+    std::unique_ptr<http::Response> answerUpload(std::size_t count) override
+    {
+        if (count > 1)
+            return nullptr;
+
+        // Save again while this upload runs, then store what it sent and fail, like a host that
+        // wrote the file but failed to answer.
+        _savingAgain = true;
+        modifyAndSave();
+        LOK_ASSERT_MESSAGE("Expected the second save during the upload",
+                           helpers::waitForFlag(_savedAgain, 60s));
+        setFileContent(getUploadedDocument());
+        return std::make_unique<http::Response>(http::StatusCode::InternalServerError);
+    }
+
+    bool onFilterLOKitMessage(const std::shared_ptr<Message>& message) override
+    {
+        if (_savingAgain && message->firstTokenMatches("unocommandresult:") &&
+            message->contains("\".uno:Save\""))
+            _savedAgain = true;
+
+        return false;
+    }
+
+    bool isSettled() override { return getUploadedCount() == 1; }
+
+    void verify() override
+    {
+        LOK_ASSERT_EQUAL(std::size_t(0), getErrorCount("documentconflict"));
+        LOK_ASSERT_EQUAL(std::size_t(2), getUploadCount());
+    }
+};
+
 UnitBase** unit_create_wsd_multi(void)
 {
-    return new UnitBase* [8] { new UnitWOPISlow(), new UnitSuperfluousSaves(),
+    return new UnitBase* [9] { new UnitWOPISlow(), new UnitSuperfluousSaves(),
                                new UnitWOPISaveDuringUpload(),
                                new UnitWOPIForcedSaveDuringFailedUpload(),
                                new UnitWOPISaveDuringRetryUpload(),
                                new UnitWOPIThrottledSaveAfterSaveAs(),
-                               new UnitWOPIForcedSaveDuringFailedConnect(), nullptr };
+                               new UnitWOPIForcedSaveDuringFailedConnect(),
+                               new UnitWOPIUploadLandedAfterSave(), nullptr };
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
