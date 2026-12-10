@@ -1083,7 +1083,9 @@ class GraphicSelection {
 		the one that opens it and Ungroup. A 3D scene takes Enter and Leave: it is never taken
 		apart, and Enter stays for the scenes it may hold. A group takes Enter, Leave and Ungroup,
 		and the one that opens a diagram above them where it holds a diagram at any depth, so that
-		its column keeps one shape however the selection moves inside it.
+		its column keeps one shape however the selection moves inside it. A group and a scene
+		take Group after Leave as well, for several objects selected inside them, so the column
+		keeps its shape whether they are selected themselves or entered.
 	*/
 	private static buttonsBeside(objectId: number): GroupButtonRole[] {
 		// several selected objects are grouped, and the groups and diagrams among them taken
@@ -1100,9 +1102,9 @@ class GraphicSelection {
 		const object = RenderGeometrySection.objectOf(objectId);
 		if (object?.isDiagram) return ['diagram', 'ungroup'];
 		if (object?.objectKind === cool.Scene3D.sceneKind)
-			return ['enter', 'leave'];
+			return ['enter', 'leave', 'group'];
 
-		const roles: GroupButtonRole[] = ['enter', 'leave', 'ungroup'];
+		const roles: GroupButtonRole[] = ['enter', 'leave', 'group', 'ungroup'];
 		return GraphicSelection.holdsADiagram(objectId) ?
 				['diagram', ...roles]
 			:	roles;
@@ -1144,6 +1146,8 @@ class GraphicSelection {
 			const aDiagram =
 				RenderGeometrySection.objectOf(objectId)?.isDiagram === true;
 			if (role === 'ungroup') return true;
+			// Group is for objects selected inside it
+			if (role === 'group') return false;
 			return role === 'diagram' ? aDiagram : role === 'enter' && !aDiagram;
 		}
 
@@ -1161,6 +1165,10 @@ class GraphicSelection {
 			case 'ungroup':
 				return (
 					Interaction.context().commandStates()['.uno:FormatUngroup'] === true
+				);
+			case 'group':
+				return (
+					Interaction.context().commandStates()['.uno:FormatGroup'] === true
 				);
 		}
 	}

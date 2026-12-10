@@ -171,14 +171,15 @@ describe(['tagdesktop'], 'A 3D scene on a vector slide', function() {
 			expect(sphere.cannotBeMoved, 'a 3D object changes in 3D').to.equal(true);
 		});
 
-		// beside the scene stand Enter, pale as there is nothing to enter, and Leave, but no
-		// Ungroup, as a scene is never taken apart
+		// beside the scene stand Enter, pale as there is nothing to enter, Leave, and Group, pale
+		// as 3D objects are not grouped, but no Ungroup, as a scene is never taken apart
 		cy.wrap(null).should(function() {
 			var buttons = {};
 			win.eval('GraphicSelection').groupButtons.forEach(function(button) {
 				buttons[button.role] = button.getHTMLObject().classList.contains('group-button-off');
 			});
-			expect(buttons, 'the buttons and whether each is pale').to.deep.equal({ enter: true, leave: false });
+			expect(buttons, 'the buttons and whether each is pale')
+				.to.deep.equal({ enter: true, leave: false, group: true });
 		});
 
 		// Tab goes on to the cube in the scene inside, and round to the sphere, as in a group

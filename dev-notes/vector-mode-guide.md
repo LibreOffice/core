@@ -782,7 +782,7 @@ band, and the groups and diagrams among them get none of their own.
 | Enter | a group; a 3D scene | Enters the group. Inside a 3D scene it stays pale, as no scene can be made inside one. |
 | Leave | a group; a 3D scene | Leaves the group you stand in. |
 | Ungroup | a group or a diagram | Takes it apart. A 3D scene has no Ungroup button, as it is never taken apart. |
-| Group | several selected objects | Makes one group of them. Always on. |
+| Group | several selected objects; a group; a 3D scene | Makes one group of them. Beside the band of several objects it is always on. A group and a 3D scene always show it before Ungroup, so their column keeps its shape; it is on only with two objects or more selected inside, and not when they are all the objects of that group, which are a group already. Inside a 3D scene it stays pale, as 3D objects are not grouped. |
 
 - When the group or diagram itself is selected, its buttons act on it alone: it is selected on
   its own and entered, opened or taken apart.

@@ -188,7 +188,8 @@ abstract class ClassicContext implements InteractionContext {
 		  Group wherever one stands in a group; Ungroup where groups or diagrams are selected,
 		  each of which it takes apart by one level, and otherwise where one stands in a group,
 		  which it takes apart.
-		- Group with two objects or more; aligning, arranging and the position and size with one
+		- Group with two objects or more, but not all the objects of the group stood in, which
+		  are a group already; aligning, arranging and the position and size with one
 		  or more; naming with exactly one; spreading out with three or more. As the office does,
 		  a part inside a 3D scene is neither aligned nor arranged.
 		- Bringing to the front and forward where what is selected does not stand at the front
@@ -203,6 +204,16 @@ abstract class ClassicContext implements InteractionContext {
 		  selected.
 		  With nothing selected the area and the line are offered, for the objects drawn next.
 	*/
+	/// whether those are all the objects the group stood in holds; nothing is on the page
+	private holdsAllOf(selected: number[]): boolean {
+		if (this.groupStoodIn === undefined) return false;
+		const held = RenderGeometrySection.heldBy(this.groupStoodIn);
+		return (
+			held.length > 0 &&
+			held.every((objectId: number) => selected.includes(objectId))
+		);
+	}
+
 	public commandStates(): { [command: string]: boolean } {
 		const selected = GraphicSelection.selectedObjectIDs;
 		const count = selected.length;
@@ -226,7 +237,7 @@ abstract class ClassicContext implements InteractionContext {
 				selected.some((objectId: number) =>
 					RenderGeometrySection.holdsObjects(objectId),
 				),
-			'.uno:FormatGroup': count >= 2,
+			'.uno:FormatGroup': count >= 2 && !this.holdsAllOf(selected),
 		};
 		for (const command of Interaction.commandsForOneOrMore)
 			states[command] =
