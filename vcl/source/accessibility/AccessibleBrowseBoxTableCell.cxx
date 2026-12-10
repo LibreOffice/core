@@ -280,10 +280,10 @@ sal_Bool SAL_CALL AccessibleBrowseBoxTableCell::scrollSubstringTo( sal_Int32, sa
 }
 void AccessibleBrowseBoxTableCell::disposing( const EventObject& _rSource )
 {
-        if ( _rSource.Source == mxParent )
-        {
-            dispose();
-        }
+    if (_rSource.Source == mxParent)
+    {
+        dispose();
+    }
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
