@@ -1128,7 +1128,13 @@ bool PDFDocument::Tokenize(SvStream& rStream, TokenizeMode eMode,
 
                 if (pObject && pObjectKey && pObjectKey->GetValue() == "Type"
                     && pNameElement->GetValue() == "ObjStm")
-                    pObjectStream = pObject;
+                {
+                    if (eMode == TokenizeMode::STORED_OBJECT)
+                        SAL_WARN("vcl.filter", "PDFDocument::Tokenize: object stream inside an "
+                                               "object stream is unsupported");
+                    else
+                        pObjectStream = pObject;
+                }
                 else
                     pObjectKey = pNameElement;
 
