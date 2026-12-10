@@ -594,7 +594,7 @@ bool ODbaseTable::ReadMemoHeader()
             else if (m_aMemoHeader.db_size == 512)
             {
                 // There are files using size specification, though they are dBase-files
-                char sHeader[4];
+                char sHeader[4] = {};
                 m_pMemoStream->Seek(m_aMemoHeader.db_size);
                 m_pMemoStream->ReadBytes(sHeader, 4);
 
@@ -2014,7 +2014,7 @@ void ODbaseTable::WriteMemo(const ORowSetValue& aVariable, std::size_t& rBlockNr
             case MemoFoxPro:
             case MemodBaseIV: // dBase IV-Memofield with length
             {
-                char sHeader[4];
+                char sHeader[4] = {};
                 m_pMemoStream->Seek(rBlockNr * m_aMemoHeader.db_size);
                 m_pMemoStream->SeekRel(4);
                 m_pMemoStream->ReadBytes(sHeader, 4);
@@ -2643,23 +2643,25 @@ bool ODbaseTable::ReadMemo(std::size_t nBlockNo, ORowSetValue& aVariable)
         {
             const char cEOF = char(DBF_EOL);
             OStringBuffer aBStr;
-            static char aBuf[514];
-            aBuf[512] = 0;          // avoid random value
+            char aBuf[513];
+            const std::size_t nBlockSize = sizeof(aBuf) - 1;
+            std::size_t nRead = 0;
             bool bReady = false;
 
             do
             {
-                m_pMemoStream->ReadBytes(&aBuf, 512);
+                nRead = m_pMemoStream->ReadBytes(aBuf, nBlockSize);
 
-                sal_uInt16 i = 0;
-                while (aBuf[i] != cEOF && ++i < 512)
-                    ;
-                bReady = aBuf[i] == cEOF;
+                std::size_t i = 0;
+                while (i < nRead && aBuf[i] != cEOF)
+                    ++i;
+                bReady = i < nRead;
 
                 aBuf[i] = 0;
                 aBStr.append(aBuf);
 
-            } while (!bReady && !m_pMemoStream->eof());
+            } while (!bReady && nRead == nBlockSize);
+            SAL_WARN_IF(!bReady, "connectivity.drivers", "memo ends without its end marker");
 
             aVariable = OStringToOUString(aBStr,
                 m_eEncoding);
@@ -2669,7 +2671,7 @@ bool ODbaseTable::ReadMemo(std::size_t nBlockNo, ORowSetValue& aVariable)
         case MemodBaseIV: // dBase IV-Memofield with length
         {
             bool bIsText = true;
-            char sHeader[4];
+            char sHeader[4] = {};
             m_pMemoStream->ReadBytes(sHeader, 4);
             // Foxpro stores text and binary data
             if (m_aMemoHeader.db_typ == MemoFoxPro)
