@@ -340,6 +340,7 @@ DocumentBroker::DocumentBroker(ChildType type, const std::string& uri, const Poc
     , _documentChangedInStorageByCollab(false)
     , _forceUploadAfterSave(false)
     , _forceUploadOfSavedFile(false)
+    , _savesWaitingInKit(0)
     , _lastUploadDefinitelyFailed(false)
     , _lastResortUpload(false)
     , _lastResortUploadFailed(false)
@@ -923,6 +924,7 @@ void DocumentBroker::pollThread()
                     // We will never save. No need to wait for timeout.
                     LOG_DBG("Doc disconnected while saving. Ending save activity.");
                     _saveManager.setLastSaveResult(/*success=*/false, /*newVersion=*/false);
+                    clearSavesWaitingInKit();
                     endActivity();
                 }
                 else
@@ -930,6 +932,7 @@ void DocumentBroker::pollThread()
                 {
                     LOG_DBG("Saving timedout. Ending save activity.");
                     _saveManager.setLastSaveResult(/*success=*/false, /*newVersion=*/false);
+                    clearSavesWaitingInKit();
                     endActivity();
                 }
             }
@@ -3783,6 +3786,26 @@ bool DocumentBroker::isNextSaveAutosave() const
     return _nextStorageAttrs.isAutosave();
 }
 
+bool DocumentBroker::skipEarlierSaveResult()
+{
+    ASSERT_CORRECT_THREAD();
+
+    if (_savesWaitingInKit == 0)
+        return false;
+
+    LOG_DBG("Save result for docKey [" << _docKey << "] is followed by " << _savesWaitingInKit
+                                       << " more");
+    --_savesWaitingInKit;
+    return true;
+}
+
+void DocumentBroker::clearSavesWaitingInKit()
+{
+    ASSERT_CORRECT_THREAD();
+
+    _savesWaitingInKit = 0;
+}
+
 void DocumentBroker::handleSaveResponse(const std::shared_ptr<ClientSession>& session,
                                         const Poco::JSON::Object::Ptr& json)
 {
@@ -5477,8 +5500,24 @@ bool DocumentBroker::manualSave(const std::shared_ptr<ClientSession>& session,
                            /*isAutosave=*/false, /*finalWrite=*/false, extendedData);
     }
 
-    LOG_DBG("Document [" << _docKey << "] is currently saving and cannot issue another save");
-    return false;
+    if (!haveModifyActivityAfterSaveRequest())
+    {
+        LOG_DBG("Document [" << _docKey << "] is currently saving and has no input since that "
+                                           "save was asked for, so it does not issue another save");
+        return false;
+    }
+
+    // The upload after this save carries the extendedData of the running save, unless this
+    // save has its own.
+    LOG_DBG("Manual save by " << session->getName() << " on docKey [" << _docKey
+                              << "] follows the running save");
+    if (!sendUnoSave(session, dontTerminateEdit, dontSaveIfUnmodified, /*isAutosave=*/false,
+                     /*finalWrite=*/false,
+                     extendedData.empty() ? _nextStorageAttrs.getExtendedData() : extendedData))
+        return false;
+
+    ++_savesWaitingInKit;
+    return true;
 }
 
 bool DocumentBroker::isBackgroundSaveWorking(bool canBackground) const
@@ -9132,6 +9171,11 @@ bool DocumentBroker::forwardToClient(const std::shared_ptr<Message>& payload)
                 return true;
             }
 #endif
+            // The result of a save still counts when the session that asked for it is gone.
+            if (payload->firstTokenMatches("unocommandresult:") &&
+                payload->contains("\".uno:Save\""))
+                skipEarlierSaveResult();
+
             LOG_WRN("Client session [" << sid << "] not found to forward message: "
                                        << (Anonymizer::enabled() ? "..." : payload->abbr()));
         }
@@ -10357,6 +10401,7 @@ void DocumentBroker::dumpState(std::ostream& os)
 
     os << "\n  SaveManager:";
     _saveManager.dumpState(os, "\n    ");
+    os << "\n    saves waiting in kit: " << _savesWaitingInKit;
 
     os << "\n  StorageManager:";
     _storageManager.dumpState(os, "\n    ");

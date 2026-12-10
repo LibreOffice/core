@@ -477,6 +477,10 @@ public:
     /// Get whether the next save operation is an autosave.
     bool isNextSaveAutosave() const;
 
+    /// Returns true for the result of a save that a later save follows, and counts that result
+    /// off. Returns false for the result of the last save sent.
+    bool skipEarlierSaveResult();
+
     /// Handle the save response from Core and upload to storage as necessary.
     /// Also notifies clients of the result.
     void handleSaveResponse(const std::shared_ptr<ClientSession>& session,
@@ -918,7 +922,8 @@ public:
             _lastEditingSessionId = viewId;
     }
 
-    /// User wants to issue a save on the document.
+    /// User wants to issue a save on the document. While a save runs, the save is sent only when
+    /// there was input that may modify the document after the last save request.
     bool manualSave(const std::shared_ptr<ClientSession>& session, bool dontTerminateEdit,
                     bool dontSaveIfUnmodified, const std::string& extendedData);
 
@@ -1448,6 +1453,9 @@ private:
 
     /// Send the error message about failed upload
     void reportUploadToStorageFailed(std::string_view reason = {});
+
+    /// Forgets the saves sent while another save ran. Their results are not counted any more.
+    void clearSavesWaitingInKit();
 
     /// Sends the .uno:Save command to LoKit.
     bool sendUnoSave(const std::shared_ptr<ClientSession>& session, bool dontTerminateEdit = true,
@@ -2721,6 +2729,10 @@ private:
 
     /// Whether the file saved for the forced upload is on disk and waits for its upload.
     bool _forceUploadOfSavedFile;
+
+    /// The number of saves sent while another save ran, whose results have not come yet. Their
+    /// results come after the result of the running save, in the order the saves were sent.
+    std::size_t _savesWaitingInKit;
 
     /// Whether we know that our last upload did not reach storage. When we do,
     /// any change in storage is somebody else's. When we don't, our own upload

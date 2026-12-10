@@ -5450,6 +5450,12 @@ bool ClientSession::handleKitToClientMessage(const std::shared_ptr<Message>& pay
                 auto object = parsedJSON.extract<Poco::JSON::Object::Ptr>();
                 if (object->get("commandName").toString() == ".uno:Save")
                 {
+                    // A later save writes the edits of this one too. Its result ends the save,
+                    // starts the upload and goes to the client. A replaced save always has a
+                    // later save, even one that a save timeout no longer counts.
+                    if (docBroker->skipEarlierSaveResult() || object->optValue("replaced", false))
+                        return true;
+
                     // Capture isNextSaveAutosave flag before calling handleSaveResponse as it will reset the value!
                     // Add it to the JSON so clients can differentiate between manual saves and autosaves
                     const bool isAutosave = docBroker->isNextSaveAutosave();

@@ -559,6 +559,7 @@ noinst_HEADERS = \
                  test/UnitHTTP.hpp \
                  test/UnitWSDClient.hpp \
                  test/WOPIUploadConflictCommon.hpp \
+                 test/WopiSaveTest.hpp \
                  test/WebSocketSession.hpp \
                  test/WopiTestServer.hpp \
                  test/helpers.hpp \

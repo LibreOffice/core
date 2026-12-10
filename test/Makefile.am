@@ -55,6 +55,7 @@ all_la_unit_tests = \
 	unit-tiletest.la \
 	unit-wopi-documentconflict.la \
 	unit-wopi-stuck-save.la \
+	unit-wopi-save-during-save.la \
 	unit-wopi-upload-precondition.la \
 	unit-wopi-access-recheck.la \
 	unit-wopi-fail-upload.la \
@@ -434,6 +435,8 @@ unit_wopi_save_on_exit_la_SOURCES = UnitWOPISaveOnExit.cpp
 unit_wopi_save_on_exit_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
 unit_wopi_stuck_save_la_SOURCES = UnitWOPIStuckSave.cpp
 unit_wopi_stuck_save_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
+unit_wopi_save_during_save_la_SOURCES = UnitWOPISaveDuringSave.cpp
+unit_wopi_save_during_save_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
 unit_wopi_upload_precondition_la_SOURCES = UnitWOPIUploadPrecondition.cpp
 unit_wopi_upload_precondition_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
 unit_wopi_access_recheck_la_SOURCES = UnitWOPIAccessRecheck.cpp
