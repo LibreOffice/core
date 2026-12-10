@@ -271,35 +271,60 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /**
-     * The entries of the Help menu of the document's own UI, with the menu item ID of each.
-     * NSLocalizedString needs a literal, so the titles are spelled out here.
+     * An entry of the Help menu of the menu bar: a menu item of the document's own UI, given by
+     * its ID, or a web address, which opens in the browser.
      */
-    private static let helpEntries: [(id: String, title: String)?] = [
-        ("online-help", NSLocalizedString("User Manual", comment: "Help menu")),
-        ("onboardingtour", NSLocalizedString("Show Tour", comment: "Help menu")),
-        nil,
-        ("keyboard-shortcuts", NSLocalizedString("Keyboard Shortcuts", comment: "Help menu")),
-        nil,
-        ("forum", NSLocalizedString("Forum", comment: "Help menu")),
-        ("report-an-issue", NSLocalizedString("Report an Issue", comment: "Help menu")),
-        ("latestupdates", NSLocalizedString("Latest Updates", comment: "Help menu")),
+    private enum HelpEntry {
+        case inDocument(id: String, title: String)
+        case address(url: URL, title: String)
+        case separator
+    }
+
+    /**
+     * The entries of the Help menu of the document's own UI. Forum and Report an Issue are the
+     * web addresses that those entries open in the document. NSLocalizedString needs a literal,
+     * so the titles are spelled out here.
+     */
+    private static let helpEntries: [HelpEntry] = [
+        .inDocument(id: "online-help",
+                    title: NSLocalizedString("User Manual", comment: "Help menu")),
+        .inDocument(id: "onboardingtour",
+                    title: NSLocalizedString("Show Tour", comment: "Help menu")),
+        .separator,
+        .inDocument(id: "keyboard-shortcuts",
+                    title: NSLocalizedString("Keyboard Shortcuts", comment: "Help menu")),
+        .separator,
+        .address(url: URL(string: "https://forum.collaboraonline.com")!,
+                 title: NSLocalizedString("Forum", comment: "Help menu")),
+        .address(url: URL(string: "https://github.com/CollaboraOnline/online/issues")!,
+                 title: NSLocalizedString("Report an Issue", comment: "Help menu")),
+        .inDocument(id: "latestupdates",
+                    title: NSLocalizedString("Latest Updates", comment: "Help menu")),
     ]
 
     /**
      * Put the entries of the document's Help menu in the Help menu of the menu bar, below the
-     * search field that macOS gives it. Each one runs in the document of the key window.
+     * search field that macOS gives it. An entry with an ID runs in the document of the key
+     * window. An entry with a web address opens it in the browser, with or without a document.
      */
     private func fillHelpMenu() {
         guard let helpMenu = NSApp.helpMenu else { return }
         for entry in Self.helpEntries {
-            guard let entry else {
+            let item: NSMenuItem
+            switch entry {
+            case .separator:
                 helpMenu.addItem(.separator())
                 continue
-            }
-            let item = NSMenuItem(title: entry.title, action: #selector(runHelpEntry(_:)),
+            case .inDocument(let id, let title):
+                item = NSMenuItem(title: title, action: #selector(runHelpEntry(_:)),
                                   keyEquivalent: "")
+                item.representedObject = id
+            case .address(let url, let title):
+                item = NSMenuItem(title: title, action: #selector(openHelpAddress(_:)),
+                                  keyEquivalent: "")
+                item.representedObject = url
+            }
             item.target = self
-            item.representedObject = entry.id
             helpMenu.addItem(item)
         }
     }
@@ -319,6 +344,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         document.evaluateInClient(
             "window.Menubar.executeMenuActionFor(window.app.map, '\(id)');",
             logText: "Help menu entry \(id)")
+    }
+
+    @objc private func openHelpAddress(_ sender: NSMenuItem) {
+        guard let url = sender.representedObject as? URL else { return }
+        NSWorkspace.shared.open(url)
     }
 
     /**
@@ -549,7 +579,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
 extension AppDelegate: NSMenuItemValidation {
     /**
-     * A Help menu entry runs in a document, so it is enabled only while one is in front.
+     * A Help menu entry that runs in a document is enabled only while one is in front.
      */
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         if menuItem.action == #selector(runHelpEntry(_:)) {
