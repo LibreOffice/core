@@ -890,7 +890,7 @@ algned to the bottom */
 	outline-offset: -2px;
 }
 
-body button:not(.ui-corner-all):not(.button):not(.button-primary):not(.unobutton):not(.form-field-button):not(.notebookbar.ui-tab):not(.ui-expander-btn):not(.arrowbackground):not(.ui-combobox-button):not(.inserttable-grid .col):not(.spinfieldbutton-up):not(.spinfieldbutton-down):not(.slide-import-source-main):not(.ui-chip-main):not(.ui-chip-action):not(.ui-progressdots-dot):not([aria-disabled='true']):not(.snackbar *):hover {
+body button:not(.ui-corner-all):not(.button):not(.button-primary):not(.unobutton):not(.form-field-button):not(.notebookbar.ui-tab):not(.ui-expander-btn):not(.arrowbackground):not(.ui-combobox-button):not(.ui-listbox-button):not(.inserttable-grid .col):not(.spinfieldbutton-up):not(.spinfieldbutton-down):not(.slide-import-source-main):not(.ui-chip-main):not(.ui-chip-action):not(.ui-progressdots-dot):not([aria-disabled='true']):not(.snackbar *):hover {
 	color: rgba(var(--doc-type), 1) !important;
 	background-color: var(--color-background-darker) !important;
 }
@@ -2197,6 +2197,34 @@ img.ui-combobox-value-preview {
 		   resolve as soon as the list is drawn also settles its width there and then,
 		   so the list opens at the width it goes on to keep. */
 		max-height: calc(90vh - 34px);
+	}
+
+	/* The closed box is a grid with one cell. The selected entry and a hidden list of the
+	   longest entries share that cell, so the cell is as wide as the longest entry. */
+	.ui-listbox > .ui-listbox-button {
+		display: grid;
+		align-items: center;
+		border: 0;
+		padding: 0;
+		background: none;
+		font: inherit;
+		color: inherit;
+	}
+
+	.ui-listbox > .ui-listbox-button > selectedcontent {
+		grid-area: 1 / 1;
+	}
+
+	/* One entry per line. It takes up width and has no height, and visibility: hidden keeps it
+	   out of sight and out of the accessibility tree. */
+	.ui-listbox > .ui-listbox-button::after {
+		content: attr(data-longest-entries);
+		grid-area: 1 / 1;
+		white-space: pre;
+		visibility: hidden;
+		height: 0;
+		overflow: hidden;
+		padding-inline-end: var(--spacing-xs);
 	}
 
 	/* Hide the browser marker; the app's own arrow span shows instead. */

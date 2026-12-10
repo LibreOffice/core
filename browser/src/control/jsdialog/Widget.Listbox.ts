@@ -191,5 +191,18 @@ JSDialog.listbox = function (
 		}
 	}
 
+	// place a button with the data-longest-entries attribute in the listbox
+	// so that we can create a psuedo-element and fix the width of the listbox
+	// to fit the longest entry.
+	const button = window.L.DomUtil.create('button', 'ui-listbox-button');
+	button.append(document.createElement('selectedcontent'));
+	// Take the 10 longest strings as the string with the most characters isn't
+	// necessarily longest one in non-monospaced fonts.
+	button.dataset.longestEntries = [...data.entries, title]
+		.sort((first, second) => second.length - first.length)
+		.slice(0, 10)
+		.join('\n');
+	listbox.prepend(button);
+
 	return false;
 };
