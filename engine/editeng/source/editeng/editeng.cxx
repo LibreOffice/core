@@ -756,12 +756,22 @@ EditPaM EditEngine::DeleteSelected(const EditSelection& rSel)
 
 void EditEngine::HandleBeginPasteOrDrop(PasteOrDropInfos& rInfos)
 {
+    // maBeginPasteOrDropHdl may set the destination's existing attributes, disable merged paste
+    // there.
+    bool bWasInMergedPaste = getImpl().mbInMergedPaste;
+    getImpl().mbInMergedPaste = false;
     getImpl().maBeginPasteOrDropHdl.Call(rInfos);
+    getImpl().mbInMergedPaste = bWasInMergedPaste;
 }
 
 void EditEngine::HandleEndPasteOrDrop(PasteOrDropInfos& rInfos)
 {
+    // maEndPasteOrDropHdl may set the destination's existing attributes, disable merged paste
+    // there.
+    bool bWasInMergedPaste = getImpl().mbInMergedPaste;
+    getImpl().mbInMergedPaste = false;
     getImpl().maEndPasteOrDropHdl.Call(rInfos);
+    getImpl().mbInMergedPaste = bWasInMergedPaste;
 }
 
 bool EditEngine::HasText() const
