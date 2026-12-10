@@ -3467,7 +3467,9 @@ void DrawingML::WriteRun( const Reference< XTextRange >& rRun,
     if (bIsURLField && !sText.isEmpty())
         sText = sFieldValue;
 
-    if( sText.isEmpty())
+    // A field is written for the kind of field it is, and what it says is worked out again on
+    // every load. A field that says nothing at the moment is still a field, so it is written.
+    if (sText.isEmpty() && !bWriteField)
     {
         Reference< XPropertySet > xPropSet( rRun, UNO_QUERY );
 
@@ -5224,6 +5226,44 @@ static ParaAdjustPair lcl_WriterParaAdjustOfFontwork(style::ParagraphAdjust eAdj
     return aPair;
 }
 
+namespace
+{
+// Whether any run of the text stands for a field. A field shows what the document works out for
+// it, which can be nothing at all, so a text that reads as empty can still hold one.
+bool lcl_HasTextField(const Reference<XText>& rXText)
+{
+    Reference<XEnumerationAccess> xParagraphs(rXText, UNO_QUERY);
+    if (!xParagraphs.is())
+        return false;
+
+    try
+    {
+        Reference<XEnumeration> xParagraphEnum(xParagraphs->createEnumeration());
+        while (xParagraphEnum.is() && xParagraphEnum->hasMoreElements())
+        {
+            Reference<XEnumerationAccess> xRuns(xParagraphEnum->nextElement(), UNO_QUERY);
+            if (!xRuns.is())
+                continue;
+            Reference<XEnumeration> xRunEnum(xRuns->createEnumeration());
+            while (xRunEnum.is() && xRunEnum->hasMoreElements())
+            {
+                Reference<XPropertySet> xRun(xRunEnum->nextElement(), UNO_QUERY);
+                OUString aPortionType;
+                if (xRun.is() && (xRun->getPropertyValue(u"TextPortionType"_ustr) >>= aPortionType)
+                    && aPortionType == "TextField")
+                    return true;
+            }
+        }
+    }
+    catch (const cpo::uno::Exception&)
+    {
+        TOOLS_WARN_EXCEPTION("oox", "looking for a field in the text of a shape");
+    }
+
+    return false;
+}
+}
+
 void DrawingML::WriteText(const Reference<XInterface>& rXIface, bool bBodyPr, bool bText,
                           sal_Int32 nXmlNamespace, bool bWritePropertiesAsLstStyles,
                           const Reference<XPropertySet>& rXListStyle)
@@ -5429,7 +5469,9 @@ void DrawingML::WriteText(const Reference<XInterface>& rXIface, bool bBodyPr, bo
     sal_Int32 nCharHeight = -1;
     bool bFirstParagraph = true;
 
-    if (xXText->getString().isEmpty())
+    // A shape whose text is one field reads as having no text while the field shows nothing, and
+    // the field is part of the shape all the same, so its paragraphs are written.
+    if (xXText->getString().isEmpty() && !lcl_HasTextField(xXText))
     {
         if (bText)
             WriteTextlessParagraph(rXIface);
