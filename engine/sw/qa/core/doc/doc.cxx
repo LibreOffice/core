@@ -4878,6 +4878,31 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsDeletionsAroundParagraph
         CPPUNIT_ASSERT_EQUAL(RedlineType::Delete, pRedline->GetType());
 }
 
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareChangedWordWithOtherRsids)
+{
+    // Given a document where one word of a paragraph changed, and the paragraph and all its
+    // characters have other RSIDs than in the old version, which has the same RsidRoot:
+    createSwDoc("compare-word-rsid-new.fodt");
+
+    // When comparing it with the older version:
+    compareWith(u"compare-word-rsid-old.fodt");
+
+    // Then only the changed word is shown as deleted and inserted:
+    // Without the fix in place, this test would have failed with:
+    // - Expected: sleepy
+    // - Actual  : The quick brown fox jumps over the sleepy dog near the bank of the river.
+    // i.e. the whole paragraph was shown as deleted and inserted again.
+    CPPUNIT_ASSERT_EQUAL(size_t(1), countRedlines(RedlineType::Delete));
+    CPPUNIT_ASSERT_EQUAL(size_t(1), countRedlines(RedlineType::Insert));
+    const SwRedlineTable& rRedlines = getSwDoc()->getIDocumentRedlineAccess().GetRedlineTable();
+    for (const SwRangeRedline* pRedline : rRedlines)
+    {
+        CPPUNIT_ASSERT_EQUAL(pRedline->GetType() == RedlineType::Delete ? u"lazy"_ustr
+                                                                         : u"sleepy"_ustr,
+                             pRedline->GetText());
+    }
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

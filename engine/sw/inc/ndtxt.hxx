@@ -908,7 +908,6 @@ public:
     sal_uInt32 GetParRsid() const;
 
     bool CompareRsid( const SwTextNode &rTextNode, sal_Int32 nStt1, sal_Int32 nStt2 ) const;
-    bool CompareParRsid( const SwTextNode &rTextNode ) const;
 
     // Access to DrawingLayer FillAttributes in a preprocessed form for primitive usage
     virtual drawinglayer::attribute::SdrAllFillAttributesHelperPtr getSdrAllFillAttributesHelper() const override;

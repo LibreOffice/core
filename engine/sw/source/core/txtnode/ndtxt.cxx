@@ -5781,14 +5781,6 @@ sal_uInt32 SwTextNode::GetParRsid() const
     return reinterpret_cast<const SvxRsidItem&>(GetAttr( RES_PARATR_RSID )).GetValue();
 }
 
-bool SwTextNode::CompareParRsid( const SwTextNode &rTextNode ) const
-{
-    sal_uInt32 nThisRsid = GetParRsid();
-    sal_uInt32 nRsid = rTextNode.GetParRsid();
-
-    return nThisRsid == nRsid;
-}
-
 bool SwTextNode::CompareRsid( const SwTextNode &rTextNode, sal_Int32 nStt1, sal_Int32 nStt2 ) const
 {
     sal_uInt32 nThisRsid = GetRsid( nStt1, nStt1 );

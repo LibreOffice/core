@@ -469,11 +469,13 @@ private:
     const SwTextNode *m_pTextNode1, *m_pTextNode2;
     std::unique_ptr<int[]> m_pPos1, m_pPos2;
     int m_nCount1, m_nCount2;       // number of words
+    // Two words are equal only when their characters have the same RSIDs too.
+    bool m_bUseRsid;
 
     static void CalcPositions( int *pPos, const SwTextNode *pTextNd, int &nCnt );
 
 public:
-    WordArrayComparator( const SwTextNode *pNode1, const SwTextNode *pNode2 );
+    WordArrayComparator( const SwTextNode *pNode1, const SwTextNode *pNode2, bool bUseRsid );
 
     virtual bool Compare( int nIdx1, int nIdx2 ) const override;
     virtual int GetLen1() const override { return m_nCount1; }
@@ -1736,6 +1738,67 @@ bool SwCompareLine::CompareTextNd( const SwTextNode& rDstNd,
     return bRet;
 }
 
+namespace
+{
+// pLcsDst and pLcsSrc hold the positions of the nLcsLen characters that rDstNd and rSrcNd have in
+// common, found by comparing the characters together with their RSIDs. Adds the characters of the
+// words that have the same text in both paragraphs, where they fall between these characters, and
+// returns the new length. Each array has room for one more position than the shorter paragraph
+// has characters.
+int AddSameWords( const SwTextNode& rDstNd, const SwTextNode& rSrcNd, int* pLcsDst, int* pLcsSrc,
+                  int nLcsLen )
+{
+    const int nDstLen = rDstNd.GetText().getLength();
+    const int nSrcLen = rSrcNd.GetText().getLength();
+    const int nMinLen = std::min( nDstLen, nSrcLen );
+
+    WordArrayComparator aCmp( &rDstNd, &rSrcNd, /*bUseRsid=*/false );
+    LgstCommonSubseq aSeq( aCmp );
+    std::vector<int> aWordDst( nMinLen + 1 ), aWordSrc( nMinLen + 1 );
+    int nWordLen = aSeq.Find( aWordDst.data(), aWordSrc.data() );
+    if( CmpOptions.nIgnoreLen )
+    {
+        nWordLen = CommonSubseq::IgnoreIsolatedPieces( aWordDst.data(), aWordSrc.data(),
+                                                       aCmp.GetLen1(), aCmp.GetLen2(), nWordLen,
+                                                       CmpOptions.nIgnoreLen );
+    }
+    std::vector<int> aWordCharDst( nMinLen + 1 ), aWordCharSrc( nMinLen + 1 );
+    const int nWordCharLen = aCmp.GetCharSequence( aWordDst.data(), aWordSrc.data(),
+                                                   aWordCharDst.data(), aWordCharSrc.data(),
+                                                   nWordLen );
+
+    std::vector<int> aDst, aSrc;
+    int nPrevDst = -1;
+    int nPrevSrc = -1;
+    int nWordChar = 0;
+    for( int i = 0; i <= nLcsLen; ++i )
+    {
+        const int nNextDst = i < nLcsLen ? pLcsDst[i] : nDstLen;
+        const int nNextSrc = i < nLcsLen ? pLcsSrc[i] : nSrcLen;
+        for( ; nWordChar < nWordCharLen && aWordCharDst[nWordChar] < nNextDst; ++nWordChar )
+        {
+            if( aWordCharDst[nWordChar] > nPrevDst && aWordCharSrc[nWordChar] > nPrevSrc
+                && aWordCharSrc[nWordChar] < nNextSrc )
+            {
+                aDst.push_back( aWordCharDst[nWordChar] );
+                aSrc.push_back( aWordCharSrc[nWordChar] );
+            }
+        }
+        if( i < nLcsLen )
+        {
+            aDst.push_back( nNextDst );
+            aSrc.push_back( nNextSrc );
+            nPrevDst = nNextDst;
+            nPrevSrc = nNextSrc;
+        }
+    }
+
+    std::copy( aDst.begin(), aDst.end(), pLcsDst );
+    std::copy( aSrc.begin(), aSrc.end(), pLcsSrc );
+    return aDst.size();
+}
+}
+
 bool SwCompareLine::ChangesInLine( const SwCompareLine& rLine,
                             std::unique_ptr<SwPaM>& rpInsRing, std::unique_ptr<SwPaM>& rpDelRing,
                             bool bEvenIfDissimilar ) const
@@ -1765,7 +1828,7 @@ bool SwCompareLine::ChangesInLine( const SwCompareLine& rLine,
             std::vector<int> aTmpLcsDst( nMinLen + 1 );
             std::vector<int> aTmpLcsSrc( nMinLen + 1 );
 
-            WordArrayComparator aCmp( &rDstNd, &rSrcNd );
+            WordArrayComparator aCmp( &rDstNd, &rSrcNd, CmpOptions.bUseRsid );
 
             LgstCommonSubseq aSeq( aCmp );
 
@@ -1794,6 +1857,11 @@ bool SwCompareLine::ChangesInLine( const SwCompareLine& rLine,
                                                     nSrcLen, nLcsLen,
                                                     CmpOptions.nIgnoreLen );
             }
+        }
+
+        if( CmpOptions.bUseRsid )
+        {
+            nLcsLen = AddSameWords( rDstNd, rSrcNd, aLcsDst.data(), aLcsSrc.data(), nLcsLen );
         }
 
         // find the sum of the squares of the continuous substrings
@@ -4113,8 +4181,7 @@ bool LineArrayComparator::Compare( int nIdx1, int nIdx2 ) const
     const SwTextNode *pTextNd1 = rNode1.GetTextNode();
     const SwTextNode *pTextNd2 = rNode2.GetTextNode();
 
-    if( !pTextNd1 || !pTextNd2
-        || ( CmpOptions.bUseRsid && !pTextNd1->CompareParRsid( *pTextNd2 ) ) )
+    if( !pTextNd1 || !pTextNd2 )
     {
         return false;
     }
@@ -4194,8 +4261,8 @@ bool CharArrayComparator::Compare( int nIdx1, int nIdx2 ) const
 }
 
 WordArrayComparator::WordArrayComparator( const SwTextNode *pNode1,
-                                            const SwTextNode *pNode2 )
-    : m_pTextNode1( pNode1 ), m_pTextNode2( pNode2 )
+                                            const SwTextNode *pNode2, bool bUseRsid )
+    : m_pTextNode1( pNode1 ), m_pTextNode2( pNode2 ), m_bUseRsid( bUseRsid )
 {
     m_pPos1.reset( new int[ m_pTextNode1->GetText().getLength() + 1 ] );
     m_pPos2.reset( new int[ m_pTextNode2->GetText().getLength() + 1 ] );
@@ -4215,7 +4282,7 @@ bool WordArrayComparator::Compare( int nIdx1, int nIdx2 ) const
     {
         if( m_pTextNode1->GetText()[ m_pPos1[ nIdx1 ] + i ]
             != m_pTextNode2->GetText()[ m_pPos2[ nIdx2 ] + i ]
-            || ( CmpOptions.bUseRsid && !m_pTextNode1->CompareRsid( *m_pTextNode2,
+            || ( m_bUseRsid && !m_pTextNode1->CompareRsid( *m_pTextNode2,
                                 m_pPos1[ nIdx1 ] + i, m_pPos2[ nIdx2 ] + i ) ) )
         {
             return false;
