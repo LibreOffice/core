@@ -318,6 +318,9 @@ public:
     ExtCfDataBarRuleRef createExtCfDataBarRule(ScDataBarFormatData* pTarget);
     std::vector< std::unique_ptr<ExtCfCondFormat> >& importExtCondFormat();
     std::vector<std::unique_ptr<ScFormatEntry> >& importExtFormatEntries();
+    /** Keeps a rule that no conditional formatting uses until the import ends. An x14:id in the
+        file can still name its data bar. */
+    void                keepUnusedRule(std::unique_ptr<CondFormatRule> xRule);
 
     /** Converts an OOXML condition operator token to the API constant. */
     static sal_Int32    convertToApiOperator( sal_Int32 nToken );
@@ -337,6 +340,7 @@ private:
     ExtCfDataBarRuleVec        maCfRules;          /// All external conditional formatting rules in a sheet.
     std::vector< std::unique_ptr<ExtCfCondFormat> > maExtCondFormats;
     std::vector<std::unique_ptr<ScFormatEntry> > maExtFormatEntries;
+    std::vector<std::unique_ptr<CondFormatRule>> maUnusedRules;
     sal_Int32 mnNonPrioritizedRuleNextPriority = 1048576;
 };
 
