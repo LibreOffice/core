@@ -20,7 +20,6 @@
 #include <basctl/sbxitem.hxx>
 #include <comphelper/processfactory.hxx>
 #include <o3tl/string_view.hxx>
-#include <rtl/string.hxx>
 #include <rtl/ustrbuf.hxx>
 #include <sal/log.hxx>
 #include <sfx2/bindings.hxx>

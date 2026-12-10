@@ -8,7 +8,6 @@
  */
 
 #include <basctl/idecodecompletiontypes.hxx>
-#include <rtl/ustrbuf.hxx>
 
 namespace basctl
 {

@@ -19,7 +19,6 @@
 
 #include <vcl/errinf.hxx>
 #include <vcl/svapp.hxx>
-#include <vcl/weld/Button.hxx>
 #include <vcl/weld/MessageDialog.hxx>
 #include <basic/basmgr.hxx>
 #include <basic/sbmeth.hxx>

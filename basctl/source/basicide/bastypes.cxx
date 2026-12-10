@@ -33,9 +33,7 @@
 
 #include <com/sun/star/script/XLibraryContainer.hpp>
 #include <com/sun/star/script/XLibraryContainerPassword.hpp>
-#include <basic/sbutil.hxx>
 #include <basctl/basctldllpublic.hxx>
-#include <sal/log.hxx>
 #include <sfx2/dispatch.hxx>
 #include <sfx2/infobar.hxx>
 #include <sfx2/passwd.hxx>
@@ -50,7 +48,6 @@
 #include <vcl/event.hxx>
 #include <vcl/svapp.hxx>
 #include <vcl/weld/Builder.hxx>
-#include <vcl/weld/Button.hxx>
 #include <vcl/weld/MessageDialog.hxx>
 #include <tools/stream.hxx>
 #include <o3tl/hash_combine.hxx>

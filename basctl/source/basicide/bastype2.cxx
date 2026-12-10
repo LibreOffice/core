@@ -30,7 +30,6 @@
 #include <com/sun/star/script/XLibraryContainerPassword.hpp>
 #include <com/sun/star/script/XStorageBasedLibraryContainer.hpp>
 #include <com/sun/star/frame/ModuleManager.hpp>
-#include <com/sun/star/frame/XFrame.hpp>
 #include <basctl/basctldllpublic.hxx>
 #include <comphelper/processfactory.hxx>
 #include <sfx2/dispatch.hxx>
@@ -41,7 +40,6 @@
 #include <vcl/weld/Menu.hxx>
 #include <vcl/weld/weldutils.hxx>
 
-#include <initializer_list>
 #include <memory>
 #include <string_view>
 
