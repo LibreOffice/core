@@ -39,11 +39,19 @@ interface DebugTool {
 	onAdd: () => void;
 	onRemove: () => void;
 	input?: DebugToolInput;
-	/// Name of the tool this one belongs under. It is drawn indented and is offered only while
-	/// that tool is on.
+	/// Name of the tool this one belongs under.
 	dependsOn?: string;
 	/// Left running when the debug panel closes, instead of being switched off with it.
 	keepOnClose?: boolean;
+	/// Returns true while the tool applies to the document as it is drawn now. A tool without it
+	/// always applies.
+	offered?: () => boolean;
+}
+
+interface DebugToolEntry {
+	tool: DebugTool;
+	checkbox: HTMLInputElement;
+	label: HTMLLabelElement;
 }
 
 interface DebugTimeArray {
@@ -85,7 +93,9 @@ class DebugManager {
 	public debugOn: boolean;
 	public debugNeverStarted: boolean;
 	private _panel: HTMLDivElement;
-	private _toolEntries: { tool: DebugTool; checkbox: HTMLInputElement }[];
+	private _toolEntries: DebugToolEntry[];
+	/// The names of the tools whose switch the user has changed in the panel.
+	private _switchedByUser: Set<string> = new Set();
 
 	public overlayOn: boolean;
 	private _overlayData: OverlaysInterface;
@@ -93,11 +103,11 @@ class DebugManager {
 	private tileOverlaysOn: boolean;
 	public renderGeometryOn: boolean;
 	public vectorOn: boolean;
-	/// True once the user has changed the vector switch in the panel.
-	private _vectorSwitched: boolean = false;
 	public predictedCaretOn: boolean;
 	public vectorCacheOff: boolean = false;
 	public localCellCursorOn: boolean;
+	/// True when the document was opened with a parameter that sets the local cell cursor.
+	private _localCellCursorGiven: boolean;
 
 	public tileInvalidationsOn: boolean;
 	private _tileInvalidationMessages: Map<number, string>;
@@ -204,17 +214,34 @@ class DebugManager {
 		// The local cell cursor starts out as the vector switch does, unless
 		// the document was opened with a parameter of its own.
 		const localCellCursor = window.coolParams.get('localcellcursor');
-		if (localCellCursor === '')
-			// No parameter was given - follow the vector switch.
-			this.localCellCursorOn = this.vectorOn;
-		else this.localCellCursorOn = localCellCursor === 'true';
+		this._localCellCursorGiven = localCellCursor !== '';
+		this.localCellCursorOn =
+			this._localCellCursorGiven ? localCellCursor === 'true' : this.vectorOn;
 	}
 
 	/// Set the vector switch to the default for the type of the document, which is known once
 	/// the document has a layer. A switch that the user has changed stays as it is.
 	public startVectorFor(docType: string): void {
-		if (this._vectorSwitched) return;
+		if (this._switchedByUser.has('Vector')) return;
 		this.vectorOn = cool.VectorRenderingConfig.startsOn(docType);
+		this.followVectorWithLocalCellCursor();
+	}
+
+	/// Set the local cell cursor to what the vector switch is, which is its default. It stays as
+	/// it is when the document was opened with a parameter for it, or when the user has changed
+	/// its switch.
+	private followVectorWithLocalCellCursor(): void {
+		if (
+			this._localCellCursorGiven ||
+			this._switchedByUser.has('Local cell cursor')
+		)
+			return;
+
+		const entry = this._toolEntries?.find(
+			(item) => item.tool.name === 'Local cell cursor',
+		);
+		if (entry) this.setToolOn(entry, this.vectorOn);
+		else this.localCellCursorOn = this.vectorOn;
 	}
 
 	public toggle(): void {
@@ -331,27 +358,40 @@ class DebugManager {
 		}
 	}
 
-	/// Offer the tools that belong under the given one, or take the offer away. One that is on
-	/// when the offer goes is switched off first, so what it draws goes with it.
-	private setDependentToolsEnabled(name: string, enabled: boolean): void {
-		for (const entry of this._toolEntries) {
-			if (entry.tool.dependsOn !== name) continue;
+	/// Whether the tool applies now: the tool it belongs under is on, and the tool applies to
+	/// the document as it is drawn.
+	private isOffered(tool: DebugTool): boolean {
+		if (tool.dependsOn) {
+			const owner = this._toolEntries.find(
+				(entry) => entry.tool.name === tool.dependsOn,
+			);
+			if (!owner || !owner.checkbox.checked) return false;
+		}
+		return !tool.offered || tool.offered();
+	}
 
-			if (!enabled && entry.checkbox.checked) {
-				entry.checkbox.checked = false;
-				entry.tool.onRemove();
-			}
-			entry.checkbox.disabled = !enabled;
+	/// Show the tools that apply now, and hide the others. One that is on when it is hidden is
+	/// switched off first, so what it draws goes with it. One that is shown again is set to its
+	/// default. A tool comes after the one it belongs under, so one pass settles both.
+	private updateOfferedTools(): void {
+		for (const entry of this._toolEntries) {
+			const offered = this.isOffered(entry.tool);
+			const shown = entry.label.style.display !== 'none';
+			if (offered === shown) continue;
+
+			if (!offered) this.setToolOn(entry, false);
+			entry.label.style.display = offered ? '' : 'none';
+			if (offered && entry.tool.startsOn) this.setToolOn(entry, true);
 		}
 	}
 
-	/// Switch the tool of that name on, if it is there and off.
-	private switchToolOn(name: string): void {
-		const entry = this._toolEntries.find((item) => item.tool.name === name);
-		if (!entry || entry.checkbox.checked) return;
+	/// Switch the tool on or off, if it is not that way already.
+	private setToolOn(entry: DebugToolEntry, on: boolean): void {
+		if (entry.checkbox.checked === on) return;
 
-		entry.checkbox.checked = true;
-		entry.tool.onAdd();
+		entry.checkbox.checked = on;
+		if (on) entry.tool.onAdd();
+		else entry.tool.onRemove();
 	}
 
 	/*
@@ -443,19 +483,18 @@ class DebugManager {
 				toolInput.onChange(value);
 			});
 		}
-		if (tool.dependsOn) {
-			label.className = 'debug-panel-subtool';
-			const owner = this._toolEntries.find(
-				(entry) => entry.tool.name === tool.dependsOn,
-			);
-			checkbox.disabled = owner === undefined || !owner.checkbox.checked;
-		}
+		if (tool.dependsOn) label.className = 'debug-panel-subtool';
+
+		const offered = this.isOffered(tool);
+		if (!offered) label.style.display = 'none';
 
 		fieldset.appendChild(label);
 
-		this._toolEntries.push({ tool, checkbox });
+		this._toolEntries.push({ tool, checkbox, label });
 
-		checkbox.addEventListener('change', function () {
+		// The change event comes only from the user, never from a switch set here.
+		checkbox.addEventListener('change', () => {
+			this._switchedByUser.add(tool.name);
 			if (checkbox.checked) {
 				tool.onAdd();
 			} else {
@@ -463,7 +502,8 @@ class DebugManager {
 			}
 		});
 
-		if (tool.startsOn) {
+		// A hidden tool starts once it is shown.
+		if (tool.startsOn && offered) {
 			checkbox.checked = true;
 			tool.onAdd();
 		}
@@ -486,30 +526,12 @@ class DebugManager {
 		const self = this; // easier than using (function (){}).bind(this) each time
 
 		// A document drawn from vector primitives has no tiles, so the switches that watch or
-		// steer the tiles are left out of its panel.
-		const tilesDrawn = RenderManager.kind() === 'tiles';
-
-		this._addDebugTool({
-			name: 'Data Overlay',
-			category: 'Display',
-			startsOn: true,
-			onAdd: function () {
-				Util.ensureValue(self._painter);
-				self.overlayOn = true;
-				self._overlayData = {};
-				self._painter._addDebugOverlaySection();
-				if (self._map._serverLoadTimings) self.dumpServerLoadTimings();
-			},
-			onRemove: function () {
-				Util.ensureValue(self._painter);
-				self.overlayOn = false;
-				self._overlayData = {};
-				self._painter._removeDebugOverlaySection();
-			},
-		});
+		// steer the tiles are hidden while it is.
+		const tilesDrawn = () => RenderManager.kind() === 'tiles';
 
 		// The engine sends the primitives of slides, drawings and text document pages, and the
 		// cells of spreadsheets. The tools for the objects of a page are for slides and drawings.
+		// The vector tools come first, so their group is at the top of the panel.
 		const docType = self._docLayer._docType;
 		const vectorDocument = docType === 'presentation' || docType === 'drawing';
 		const vectorText = docType === 'text';
@@ -518,25 +540,28 @@ class DebugManager {
 		if (vectorDocument || vectorText || vectorSpreadsheet)
 			this._addDebugTool({
 				name: 'Vector',
-				category: 'Display',
+				category: 'Render',
 				startsOn: cool.VectorRenderingConfig.isEnabled(),
 				keepOnClose: true,
 				onAdd: function () {
-					self._vectorSwitched = true;
 					self.vectorOn = true;
 					RenderManager.reinitialize(self._docLayer._docType);
 					RenderManager.updateVectorSections();
 					GraphicSelection.drawingSwitched();
-					self.setDependentToolsEnabled('Vector', true);
+					self.updateOfferedTools();
+					self.followVectorWithLocalCellCursor();
 					app.sectionContainer.requestReDraw();
 				},
 				onRemove: function () {
-					self._vectorSwitched = true;
-					self.setDependentToolsEnabled('Vector', false);
+					// The tools under this one go while the document is still drawn from
+					// vector primitives, and the tile tools come once it is drawn from tiles.
+					self.updateOfferedTools();
 					self.vectorOn = false;
 					RenderManager.reinitialize(self._docLayer._docType);
 					RenderManager.updateVectorSections();
 					GraphicSelection.drawingSwitched();
+					self.updateOfferedTools();
+					self.followVectorWithLocalCellCursor();
 
 					// Tell the engine, the kit and the server that this view draws from tiles again.
 					if (!RenderManager.drawsFromPrimitives())
@@ -557,7 +582,7 @@ class DebugManager {
 		if (vectorDocument)
 			this._addDebugTool({
 				name: 'Vector Overlays',
-				category: 'Display',
+				category: 'Render',
 				startsOn: self.renderGeometryOn,
 				dependsOn: 'Vector',
 				keepOnClose: true,
@@ -575,7 +600,7 @@ class DebugManager {
 		if (vectorDocument)
 			this._addDebugTool({
 				name: 'Keep shape looks',
-				category: 'Display',
+				category: 'Render',
 				startsOn: true,
 				dependsOn: 'Vector',
 				keepOnClose: true,
@@ -592,7 +617,7 @@ class DebugManager {
 		if (vectorDocument)
 			this._addDebugTool({
 				name: 'Engine copies of a drag',
-				category: 'Display',
+				category: 'Render',
 				startsOn: CloneInteraction.enabled(),
 				dependsOn: 'Vector',
 				keepOnClose: true,
@@ -622,7 +647,7 @@ class DebugManager {
 		if (vectorDocument)
 			this._addDebugTool({
 				name: 'Client 3D (WebGL)',
-				category: 'Display',
+				category: 'Render',
 				startsOn: self.webGLOn,
 				dependsOn: 'Vector',
 				keepOnClose: true,
@@ -643,7 +668,7 @@ class DebugManager {
 		if (vectorDocument || vectorText || vectorSpreadsheet)
 			this._addDebugTool({
 				name: 'Predicted caret',
-				category: 'Display',
+				category: 'Render',
 				startsOn: false,
 				dependsOn: 'Vector',
 				onAdd: function () {
@@ -658,7 +683,7 @@ class DebugManager {
 		if (vectorText)
 			this._addDebugTool({
 				name: 'Disable cache',
-				category: 'Display',
+				category: 'Render',
 				startsOn: self.vectorCacheOff,
 				dependsOn: 'Vector',
 				keepOnClose: true,
@@ -672,6 +697,50 @@ class DebugManager {
 				},
 			});
 
+		if (vectorDocument)
+			this._addDebugTool({
+				name: 'Caret and selection slide',
+				category: 'Render',
+				startsOn: false,
+				dependsOn: 'Vector',
+				onAdd: function () {
+					self.slideOn = true;
+					Cursor.slideTime = self._slideMs;
+				},
+				onRemove: function () {
+					self.slideOn = false;
+					Cursor.slideTime = Cursor.usualSlideTime;
+				},
+				input: {
+					value: this._slideMs,
+					min: 0,
+					unit: 'ms',
+					onChange: function (value: number) {
+						self._slideMs = value;
+						if (self.slideOn) Cursor.slideTime = value;
+					},
+				},
+			});
+
+		this._addDebugTool({
+			name: 'Data Overlay',
+			category: 'Display',
+			startsOn: true,
+			onAdd: function () {
+				Util.ensureValue(self._painter);
+				self.overlayOn = true;
+				self._overlayData = {};
+				self._painter._addDebugOverlaySection();
+				if (self._map._serverLoadTimings) self.dumpServerLoadTimings();
+			},
+			onRemove: function () {
+				Util.ensureValue(self._painter);
+				self.overlayOn = false;
+				self._overlayData = {};
+				self._painter._removeDebugOverlaySection();
+			},
+		});
+
 		// The client moves the cell cursor locally and reports it to the
 		// engine.
 		if (docType === 'spreadsheet')
@@ -683,12 +752,10 @@ class DebugManager {
 				onAdd: function () {
 					self.localCellCursorOn = true;
 					LocalCellCursor.reportMode(true);
-					self.setDependentToolsEnabled('Local cell cursor', true);
-					// The cursor slides again, as it does by default.
-					self.switchToolOn('Cell cursor slide');
+					self.updateOfferedTools();
 				},
 				onRemove: function () {
-					self.setDependentToolsEnabled('Local cell cursor', false);
+					self.updateOfferedTools();
 					self.localCellCursorOn = false;
 					LocalCellCursor.report();
 					LocalCellCursor.reportMode(false);
@@ -721,92 +788,64 @@ class DebugManager {
 				},
 			});
 
-		if (vectorDocument)
-			this._addDebugTool({
-				name: 'Caret and selection slide',
-				category: 'Display',
-				startsOn: false,
-				dependsOn: 'Vector',
-				onAdd: function () {
-					self.slideOn = true;
-					Cursor.slideTime = self._slideMs;
-				},
-				onRemove: function () {
-					self.slideOn = false;
-					Cursor.slideTime = Cursor.usualSlideTime;
-				},
-				input: {
-					value: this._slideMs,
-					min: 0,
-					unit: 'ms',
-					onChange: function (value: number) {
-						self._slideMs = value;
-						if (self.slideOn) Cursor.slideTime = value;
-					},
-				},
-			});
+		this._addDebugTool({
+			name: 'Tile Overlays',
+			category: 'Display',
+			offered: tilesDrawn,
+			startsOn: false,
+			onAdd: function () {
+				Util.ensureValue(self._painter);
+				self.tileOverlaysOn = true;
+				self._painter.update();
+			},
+			onRemove: function () {
+				Util.ensureValue(self._painter);
+				self.tileOverlaysOn = false;
+				self._painter.update();
+			},
+		});
 
-		if (tilesDrawn) {
-			this._addDebugTool({
-				name: 'Tile Overlays',
-				category: 'Display',
-				startsOn: false,
-				onAdd: function () {
-					Util.ensureValue(self._painter);
-					self.tileOverlaysOn = true;
-					self._painter.update();
-				},
-				onRemove: function () {
-					Util.ensureValue(self._painter);
-					self.tileOverlaysOn = false;
-					self._painter.update();
-				},
-			});
-		}
+		this._addDebugTool({
+			name: 'Tile Invalidations',
+			category: 'Display',
+			offered: tilesDrawn,
+			startsOn: false,
+			onAdd: function () {
+				self.tileInvalidationsOn = true;
+				self._tileInvalidationMessages = new Map();
+				self._tileInvalidationId = 0;
+				self._tileInvalidationKeypressQueue = [];
+				self._tileInvalidationKeypressTimes = self.getTimeArray();
+				self._tileInvalidationTimeout();
+			},
+			onRemove: function () {
+				Util.ensureValue(self._painter);
+				self.tileInvalidationsOn = false;
+				self.clearOverlayMessage('tileInvalidationMessages');
+				self.clearOverlayMessage('tileInvalidationTime');
+				clearTimeout(self._tileInvalidationTimeoutId);
+				self._painter.update();
+			},
+		});
 
-		if (tilesDrawn) {
-			this._addDebugTool({
-				name: 'Tile Invalidations',
-				category: 'Display',
-				startsOn: false,
-				onAdd: function () {
-					self.tileInvalidationsOn = true;
-					self._tileInvalidationMessages = new Map();
-					self._tileInvalidationId = 0;
-					self._tileInvalidationKeypressQueue = [];
-					self._tileInvalidationKeypressTimes = self.getTimeArray();
-					self._tileInvalidationTimeout();
-				},
-				onRemove: function () {
-					Util.ensureValue(self._painter);
-					self.tileInvalidationsOn = false;
-					self.clearOverlayMessage('tileInvalidationMessages');
-					self.clearOverlayMessage('tileInvalidationTime');
-					clearTimeout(self._tileInvalidationTimeoutId);
-					self._painter.update();
-				},
-			});
-		}
-
-		if (tilesDrawn) {
-			this._addDebugTool({
-				name: 'Tile data',
-				category: 'Display',
-				startsOn: true,
-				onAdd: function () {
-					self.tileDataOn = true;
-					self._tileDataTotalMessages = 0;
-					self._tileDataTotalLoads = 0;
-					self._tileDataTotalUpdates = 0;
-					self._tileDataTotalDeltas = 0;
-					self._tileDataTotalInvalidates = 0;
-				},
-				onRemove: function () {
-					self.tileDataOn = false;
-					self.clearOverlayMessage('top-tileData');
-				},
-			});
-		}
+		this._addDebugTool({
+			name: 'Tile data',
+			category: 'Display',
+			offered: tilesDrawn,
+			startsOn: true,
+			onAdd: function () {
+				self.tileDataOn = true;
+				self._tileDataTotalMessages = 0;
+				self._tileDataTotalLoads = 0;
+				self._tileDataTotalUpdates = 0;
+				self._tileDataTotalDeltas = 0;
+				self._tileDataTotalInvalidates = 0;
+			},
+			onRemove: function () {
+				self.tileDataOn = false;
+				self.clearOverlayMessage('top-tileData');
+			},
+		});
 
 		/*
 		 * Doesn't seem to do anything
@@ -836,37 +875,35 @@ class DebugManager {
 			},
 		});
 
-		if (tilesDrawn) {
-			this._addDebugTool({
-				name: 'Tile pixel grid section',
-				category: 'Display',
-				startsOn: false,
-				onAdd: function () {
-					Util.ensureValue(self._painter);
-					self._painter._addTilePixelGridSection();
-				},
-				onRemove: function () {
-					Util.ensureValue(self._painter);
-					self._painter._removeTilePixelGridSection();
-				},
-			});
-		}
+		this._addDebugTool({
+			name: 'Tile pixel grid section',
+			category: 'Display',
+			offered: tilesDrawn,
+			startsOn: false,
+			onAdd: function () {
+				Util.ensureValue(self._painter);
+				self._painter._addTilePixelGridSection();
+			},
+			onRemove: function () {
+				Util.ensureValue(self._painter);
+				self._painter._removeTilePixelGridSection();
+			},
+		});
 
-		if (tilesDrawn) {
-			this._addDebugTool({
-				name: 'Tile preload map',
-				category: 'Display',
-				startsOn: false,
-				onAdd: function () {
-					Util.ensureValue(self._painter);
-					self._painter._addPreloadMap();
-				},
-				onRemove: function () {
-					Util.ensureValue(self._painter);
-					self._painter._removePreloadMap();
-				},
-			});
-		}
+		this._addDebugTool({
+			name: 'Tile preload map',
+			category: 'Display',
+			offered: tilesDrawn,
+			startsOn: false,
+			onAdd: function () {
+				Util.ensureValue(self._painter);
+				self._painter._addPreloadMap();
+			},
+			onRemove: function () {
+				Util.ensureValue(self._painter);
+				self._painter._removePreloadMap();
+			},
+		});
 
 		if (this._docLayer.isCalc()) {
 			this._addDebugTool({
@@ -1023,31 +1060,31 @@ class DebugManager {
 			},
 		});
 
-		if (tilesDrawn) {
-			this._addDebugTool({
-				name: 'Tile Dumping',
-				category: 'Logging',
-				startsOn: false,
-				onAdd: function () {
-					app.socket.sendMessage('toggletiledumping true');
-				},
-				onRemove: function () {
-					app.socket.sendMessage('toggletiledumping false');
-				},
-			});
+		this._addDebugTool({
+			name: 'Tile Dumping',
+			category: 'Logging',
+			offered: tilesDrawn,
+			startsOn: false,
+			onAdd: function () {
+				app.socket.sendMessage('toggletiledumping true');
+			},
+			onRemove: function () {
+				app.socket.sendMessage('toggletiledumping false');
+			},
+		});
 
-			this._addDebugTool({
-				name: 'Debug Deltas',
-				category: 'Logging',
-				startsOn: false,
-				onAdd: function () {
-					RenderManager.setDebugDeltas(true);
-				},
-				onRemove: function () {
-					RenderManager.setDebugDeltas(false);
-				},
-			});
-		}
+		this._addDebugTool({
+			name: 'Debug Deltas',
+			category: 'Logging',
+			offered: tilesDrawn,
+			startsOn: false,
+			onAdd: function () {
+				RenderManager.setDebugDeltas(true);
+			},
+			onRemove: function () {
+				RenderManager.setDebugDeltas(false);
+			},
+		});
 
 		this._addDebugTool({
 			name: 'Event delay watchdog',
@@ -1188,19 +1225,18 @@ class DebugManager {
 				},
 			});
 
-		if (tilesDrawn) {
-			this._addDebugTool({
-				name: 'Test refetching tiles',
-				category: 'Functionality',
-				startsOn: false,
-				onAdd: function () {
-					BitmapTileManager.setLimitedCacheSize();
-				},
-				onRemove: function () {
-					BitmapTileManager.setDefaultCacheSize();
-				},
-			});
-		}
+		this._addDebugTool({
+			name: 'Test refetching tiles',
+			category: 'Functionality',
+			offered: tilesDrawn,
+			startsOn: false,
+			onAdd: function () {
+				BitmapTileManager.setLimitedCacheSize();
+			},
+			onRemove: function () {
+				BitmapTileManager.setDefaultCacheSize();
+			},
+		});
 
 		this._addDebugTool({
 			name: 'Randomize user settings',
