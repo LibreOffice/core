@@ -27,6 +27,7 @@
 #include <common/ProcUtil.hpp>
 #include <common/Syscall.hpp>
 #include <common/StringVector.hpp>
+#include <common/Uri.hpp>
 #include <common/Util.hpp>
 #include <net/Socket.hpp>
 
@@ -66,6 +67,9 @@ constexpr std::string_view Name = "name";
 constexpr std::string_view In = "in";
 constexpr std::string_view Out = "out";
 constexpr std::string_view Label = "label";
+constexpr std::string_view SignIn = "signin";
+constexpr std::string_view Start = "start";
+constexpr std::string_view Finish = "finish";
 
 /// The version of the protocol that coolwsd speaks with the program.
 constexpr std::string_view ProtocolVersion = "1";
@@ -87,6 +91,8 @@ constexpr int MaxOutputSize = 64 * 1024;
 /// The name in the "name=value" line the program prints to give the document a name.
 constexpr std::string_view FilenameKey = "filename";
 
+constexpr std::string_view UrlKey = "url";
+constexpr std::string_view PendingKey = "pending";
 constexpr std::string_view CredentialKey = "credential";
 
 /// The line signin=again, printed with a refusal, says that the user's credential no longer works.
@@ -490,6 +496,17 @@ std::optional<std::set<std::string>> commandsOf(const std::string& program)
     return commands;
 }
 
+/// Whether there is a plugin, and it lists command among its commands.
+bool handles(std::string_view command)
+{
+    const std::string program = getPath();
+    if (program.empty())
+        return false;
+
+    const std::optional<std::set<std::string>> commands = commandsOf(program);
+    return commands && commands->contains(std::string(command));
+}
+
 /// Watches a running program from a SocketPoll, without waiting for it, by the pipe that is its
 /// standard output: gives its answer and what it printed once the output ends, or stops the
 /// program once its time is up.
@@ -803,9 +820,49 @@ std::unique_ptr<Question> askAndTakeCredential(const std::vector<std::string>& a
         [auth, what, onAnswer = std::move(onAnswer)](Access access, const std::string& output)
         { onAnswer(takeCredential(auth, access, output, what)); });
 }
+
+/// The answer to "signin start", with access Failed when what the program printed cannot be used.
+void answerSignInStart(Access access, const std::string& output, const std::string& what,
+                       const std::function<void(Access, const SignInWindow&)>& onStarted)
+{
+    SignInWindow window;
+    if (access == Access::Allowed)
+    {
+        const std::optional<std::string> url = printedValue(output, UrlKey, what);
+        const std::optional<std::string> pending = printedValue(output, PendingKey, what);
+        if (url && pending && Uri::isWebAddress(*url))
+        {
+            window.url = *url;
+            window.pending = *pending;
+        }
+        else
+        {
+            LOG_ERR("File plugin " << what << " gave no web address to sign in at");
+            access = Access::Failed;
+        }
+    }
+
+    onStarted(access, window);
+}
+
+/// The answer to "signin finish", once the credential that the program printed is the user's.
+void answerSignInFinish(const Authorization& auth, Access access, const std::string& output,
+                        const std::string& what, const std::function<void(Access)>& onFinished)
+{
+    const std::optional<std::string> credential = printedValue(output, CredentialKey, what);
+    if (access == Access::Allowed && credential && credential->empty())
+    {
+        LOG_ERR("File plugin " << what << " gave no credential");
+        access = Access::Failed;
+    }
+
+    onFinished(takeCredential(auth, access, output, what));
+}
 } // namespace
 
 bool isEnabled() { return !getPath().empty(); }
+
+bool needsSignIn() { return handles(SignIn); }
 
 std::optional<std::string> documentName(const std::string& wopiBaseFileName)
 {
@@ -850,6 +907,35 @@ std::optional<std::string> documentName(const std::string& wopiBaseFileName)
     LOG_INF("File plugin [" << program << "] names [" << nameAnonym << "] as ["
                             << Anonymizer::anonymizeUrl(name) << ']');
     return name;
+}
+
+std::unique_ptr<Question> startSignIn(const Authorization& auth, const std::string& redirect,
+                                      const std::string& state, const std::string& userId,
+                                      const std::shared_ptr<SocketPoll>& poll,
+                                      std::function<void(Access, const SignInWindow&)> onStarted)
+{
+    const std::string what = std::string(SignIn) + ' ' + std::string(Start);
+    return askProgram(
+        { std::string(SignIn), std::string(Start), redirect }, what,
+        environmentOf(auth, { "SIGNIN_STATE=" + state, "WOPI_USER_ID=" + userId }), poll,
+        Printed::Kept,
+        [what, onStarted = std::move(onStarted)](Access access, const std::string& output)
+        { answerSignInStart(access, output, what, onStarted); });
+}
+
+std::unique_ptr<Question> finishSignIn(const Authorization& auth, const std::string& pending,
+                                       const std::string& callbackQuery, const std::string& userId,
+                                       const std::shared_ptr<SocketPoll>& poll,
+                                       std::function<void(Access)> onFinished)
+{
+    const std::string what = std::string(SignIn) + ' ' + std::string(Finish);
+    return askProgram(
+        { std::string(SignIn), std::string(Finish) }, what,
+        environmentOf(auth, { "SIGNIN_PENDING=" + pending, "SIGNIN_CALLBACK=" + callbackQuery,
+                              "WOPI_USER_ID=" + userId }),
+        poll, Printed::Kept,
+        [auth, what, onFinished = std::move(onFinished)](Access access, const std::string& output)
+        { answerSignInFinish(auth, access, output, what, onFinished); });
 }
 
 std::unique_ptr<Question> checkAccess(const Authorization& auth, const std::string& fileFromWopi,
@@ -903,14 +989,9 @@ std::unique_ptr<Question> labelChanged(const Authorization& auth,
                                        const std::shared_ptr<SocketPoll>& poll,
                                        std::function<void(Access)> onAnswer)
 {
-    const std::string program = getPath();
-    if (program.empty())
-        return nullptr;
-
-    const std::optional<std::set<std::string>> commands = commandsOf(program);
-    if (!commands || !commands->contains(std::string(Label)))
+    if (!handles(Label))
     {
-        LOG_DBG("File plugin [" << program << "] is not told of security label changes");
+        LOG_DBG("File plugin is not told of security label changes");
         return nullptr;
     }
 

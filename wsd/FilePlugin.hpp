@@ -51,6 +51,33 @@ public:
     virtual ~Question() = default;
 };
 
+/// Whether every session signs in through the plugin before it gets a document.
+bool needsSignIn();
+
+/// Where a user's sign-in window goes, and what the plugin needs again to finish the sign-in.
+struct SignInWindow
+{
+    std::string url;
+    std::string pending;
+};
+
+/// Starts a sign-in for the user. The identity provider sends the sign-in window back to redirect
+/// with state as its state parameter. userId is the user of the WOPI host.
+/// onStarted gets the answer later, in the thread of poll, while the returned Question lives.
+[[nodiscard]] std::unique_ptr<Question>
+startSignIn(const Authorization& auth, const std::string& redirect, const std::string& state,
+            const std::string& userId, const std::shared_ptr<SocketPoll>& poll,
+            std::function<void(Access, const SignInWindow&)> onStarted);
+
+/// Finishes the sign-in that the identity provider sent back with callbackQuery, whose pending
+/// came from startSignIn. Allowed gives auth the plugin's credential for the user. Refused when
+/// the user who signed in is not userId, the user of the WOPI host.
+/// onFinished gets the answer later, in the thread of poll, while the returned Question lives.
+[[nodiscard]] std::unique_ptr<Question>
+finishSignIn(const Authorization& auth, const std::string& pending,
+             const std::string& callbackQuery, const std::string& userId,
+             const std::shared_ptr<SocketPoll>& poll, std::function<void(Access)> onFinished);
+
 /// Returns the filename that the kit loads the document by.
 /// An encrypted document may have an extra extension in wopiBaseFileName.
 /// Returns nothing when the plugin failed.
