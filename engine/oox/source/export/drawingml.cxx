@@ -1411,7 +1411,7 @@ void DrawingML::WriteOutline( const Reference<XPropertySet>& rXPropSet, Referenc
         }
     }
 
-    if (!bNoFill && nLineWidth > 1 && GetProperty(rXPropSet, u"LineJoint"_ustr))
+    if (!bNoFill && GetProperty(rXPropSet, u"LineJoint"_ustr))
     {
         LineJoint eLineJoint = mAny.get<LineJoint>();
 

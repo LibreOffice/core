@@ -20,6 +20,7 @@
 
 #include <com/sun/star/animations/TransitionType.hpp>
 #include <com/sun/star/animations/TransitionSubType.hpp>
+#include <com/sun/star/drawing/LineJoint.hpp>
 #include <com/sun/star/drawing/EnhancedCustomShapeParameterPair.hpp>
 #include <com/sun/star/drawing/FillStyle.hpp>
 #include <com/sun/star/style/LineSpacing.hpp>
@@ -973,6 +974,20 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest2, testExtFileField)
                 CPPUNIT_ASSERT_EQUAL_MESSAGE("File formats don't match", sal_Int32(3), nNumFmt);
         }
     }
+}
+
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest2, testHairlineKeepsItsJoint)
+{
+    createSdImpressDoc("odp/hairline-joint.odp");
+
+    saveAndReload(TestFilter::PPTX);
+
+    // A hairline keeps the joint it has. Without a joint in the file, it would come back with
+    // the default joint.
+    uno::Reference<beans::XPropertySet> xShape(getShapeFromPage(0, 0));
+    drawing::LineJoint eJoint = drawing::LineJoint_ROUND;
+    xShape->getPropertyValue(u"LineJoint"_ustr) >>= eJoint;
+    CPPUNIT_ASSERT_EQUAL(drawing::LineJoint_MITER, eJoint);
 }
 
 CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest2, testAuthorField)
