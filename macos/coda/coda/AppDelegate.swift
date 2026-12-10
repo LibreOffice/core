@@ -299,7 +299,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         .address(url: URL(string: "https://github.com/CollaboraOnline/online/issues")!,
                  title: NSLocalizedString("Report an Issue", comment: "Help menu")),
         .inDocument(id: "latestupdates",
-                    title: NSLocalizedString("Latest Updates", comment: "Help menu")),
+                    title: String(format: NSLocalizedString("Welcome to %@", comment: "Help menu; %@ is the name of this app"),
+                                  AppDelegate.getAppName())),
     ]
 
     /**

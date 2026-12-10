@@ -301,10 +301,6 @@ msgstr ""
 msgid "Keyboard Shortcuts"
 msgstr ""
 
-#. Help menu
-msgid "Latest Updates"
-msgstr ""
-
 #. About panel
 msgid "License Information"
 msgstr ""
@@ -442,6 +438,11 @@ msgstr ""
 
 #. About panel
 msgid "View source revision"
+msgstr ""
+
+#. Help menu; %@ is the name of this app
+#, objc-format
+msgid "Welcome to %@"
 msgstr ""
 
 #. Title of the alert when a cloud account window refuses a new window
