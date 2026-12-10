@@ -806,6 +806,93 @@ public:
     }
 };
 
+/// After the plugin fails "out" once, the retry still says that the user modified the document.
+class UnitWOPIFilePluginOutFailsOnce : public WopiTestServer
+{
+    STATE_ENUM(Phase, Load, WaitLoadStatus, WaitModified, WaitUpload, Done) _phase;
+
+    /// The file that test/data/file-plugin-out makes when it fails "out" for "out-fails-once".
+    const std::string _markerFile;
+
+public:
+    UnitWOPIFilePluginOutFailsOnce()
+        : WopiTestServer("UnitWOPIFilePluginOutFailsOnce", "Hello, world\n")
+        , _phase(Phase::Load)
+        , _markerFile("/tmp/file-plugin-out." + std::to_string(getpid()) + ".out-fails-once")
+    {
+        FileUtil::removeFile(_markerFile);
+    }
+
+    ~UnitWOPIFilePluginOutFailsOnce() { FileUtil::removeFile(_markerFile); }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        WopiTestServer::configure(config);
+
+        useFilePlugin(config, TDOC "/file-plugin-out");
+        config.setUInt("storage.wopi.file_plugin.timeout_secs", 30);
+        config.setUInt("per_document.min_time_between_uploads_ms", 100);
+        config.setBool("per_document.always_save_on_exit", false);
+    }
+
+    std::unique_ptr<http::Response>
+    assertPutFileRequest(const Poco::Net::HTTPRequest& request) override
+    {
+        LOK_ASSERT_STATE(_phase, Phase::WaitUpload);
+        LOK_ASSERT_MESSAGE("Expected the file plugin to have failed once before",
+                           FileUtil::Stat(_markerFile).exists());
+        LOK_ASSERT_EQUAL_MESSAGE("Expected the retry to be marked as modified by the user",
+                                 std::string("true"),
+                                 request.get("X-COOL-WOPI-IsModifiedByUser", ""));
+        return nullptr;
+    }
+
+    void onDocumentUploaded(bool success) override
+    {
+        TST_LOG("Uploaded: " << success << " in " << name(_phase));
+        if (_phase == Phase::WaitUpload && success)
+        {
+            TRANSITION_STATE(_phase, Phase::Done);
+            passTest("The retry after the file plugin failed kept its attributes");
+        }
+    }
+
+    bool onDocumentLoaded(const std::string& message) override
+    {
+        TST_LOG("Loaded: [" << message << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitLoadStatus);
+
+        TRANSITION_STATE(_phase, Phase::WaitModified);
+        WSD_CMD("key type=input char=97 key=0");
+        WSD_CMD("key type=up char=0 key=512");
+
+        return true;
+    }
+
+    bool onDocumentModified(const std::string& message) override
+    {
+        TST_LOG("Modified in " << name(_phase) << ": [" << message << ']');
+        if (_phase == Phase::WaitModified)
+        {
+            TRANSITION_STATE(_phase, Phase::WaitUpload);
+            WSD_CMD("save dontTerminateEdit=0 dontSaveIfUnmodified=0");
+        }
+
+        return true;
+    }
+
+    void invokeWSDTest() override
+    {
+        if (_phase == Phase::Load)
+        {
+            TRANSITION_STATE(_phase, Phase::WaitLoadStatus);
+
+            initWebsocket("/wopi/files/0?access_token=out-fails-once");
+            WSD_CMD("load url=" + getWopiSrc());
+        }
+    }
+};
+
 /// A second user joins a document that the first user has open, through
 /// test/data/file-plugin-access, which decides by the second user's token: the second user gets
 /// a view or no view.
@@ -996,6 +1083,7 @@ UnitBase** unit_create_wsd_multi(void)
         new UnitWOPIFilePluginSaveRefusedNoRetry(),
         new UnitWOPIFilePluginSaveAsRefused(),
         new UnitWOPIFilePluginOutOriginal(),
+        new UnitWOPIFilePluginOutFailsOnce(),
         new UnitWOPIFilePluginJoin("editor2", true),
         new UnitWOPIFilePluginJoin("refused", false),
         new UnitWOPIFilePluginLabel("Allowed", "editor", TDOC "/file-plugin-label",

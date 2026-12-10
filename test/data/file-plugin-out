@@ -1,7 +1,7 @@
 #!/bin/sh
 # A file plugin for UnitWOPIFilePlugin that keeps the name and passes documents through
-# unchanged, but refuses "out" for "no-out", and records for "out-original" what the document
-# was in storage.
+# unchanged, but refuses "out" for "no-out", fails the first "out" for "out-fails-once", and
+# records for "out-original" what the document was in storage.
 # Usage: file-plugin-out version | file-plugin-out join SOURCE | file-plugin-out name NAME |
 #        file-plugin-out in SOURCE TARGET |
 #        file-plugin-out out SOURCE TARGET NAME [ORIGINAL]
@@ -17,6 +17,13 @@ out)
     case "$WOPI_ACCESS_TOKEN" in
     no-out)
         exit 77
+        ;;
+    out-fails-once)
+        # Fails the first "out", as a plugin that cannot reach its key server would.
+        if [ ! -e "/tmp/file-plugin-out.$PPID.out-fails-once" ]; then
+            touch "/tmp/file-plugin-out.$PPID.out-fails-once"
+            exit 1
+        fi
         ;;
     out-original)
         # Records the first line of the document as storage has it, which must be there.

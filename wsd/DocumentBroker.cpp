@@ -4371,6 +4371,10 @@ void DocumentBroker::uploadToStorageInternal(const std::shared_ptr<ClientSession
                                      << ", reason: " << asyncUp.result().getReason());
         _storageManager.setLastUploadResult(false);
 
+        // Keep the attributes for the retry, as when the host fails the upload.
+        _currentStorageAttrs.merge(_lastStorageAttrs);
+        _lastStorageAttrs.reset();
+
         switch (_docState.activity())
         {
             case DocumentState::Activity::Rename:
