@@ -65,8 +65,8 @@ DRAGONBOX_TARBALL := dragonbox-1.1.3.tar.gz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
-FAST_FLOAT_SHA256SUM := 0bf4277827259720028bbef6c11d400f07482608bea5952b289baaef6af141a4
-FAST_FLOAT_TARBALL := fast_float-8.4.0.tar.gz
+FAST_FLOAT_SHA256SUM := cfba46a91942ccf9261a442f3e07b7b3e08f59cf50cbcaeff2c442732f2441d7
+FAST_FLOAT_TARBALL := fast_float-9.0.0.tar.gz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
