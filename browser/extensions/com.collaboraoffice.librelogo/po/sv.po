@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: com.collaboraoffice.librelogo\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 16:23+0000\n"
+"POT-Creation-Date: 2026-12-10 19:46+0000\n"
 "PO-Revision-Date: 2026-11-17 10:31+0000\n"
 "Last-Translator: bittin1ddc447d824349b2 "
 "<bittin1ddc447d824349b2@users.noreply.hosted.weblate.org>\n"
@@ -16,15 +16,15 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 2026.12.dev0\n"
 
-#: panel.js:443
+#: panel.js:449
 msgid "%1 has no embedded LibreLogo program."
 msgstr "%1 har inget inbäddat LibreLogo-program."
 
-#: panel.js:438
+#: panel.js:444
 msgid "%1 is not a valid SVG file."
 msgstr "%1 är inte en giltig SVG fil."
 
-#: panel.js:413
+#: panel.js:419
 msgid "Animation"
 msgstr "Animation"
 
@@ -32,7 +32,7 @@ msgstr "Animation"
 msgid "Back"
 msgstr "Tillbaka"
 
-#: panel.js:414
+#: panel.js:420
 msgid "Beaver"
 msgstr "Bäver"
 
@@ -56,27 +56,27 @@ msgstr "Kommandorad"
 msgid "Copy the document text (or the selection) into the editor"
 msgstr "Kopiera dokumenttexten (eller markeringen) till redigeraren"
 
-#: panel.js:375
+#: panel.js:381
 msgid "Could not insert the drawing: %1"
 msgstr "Kunde inte infoga ritning: %1"
 
-#: panel.js:450
+#: panel.js:456
 msgid "Could not read %1: %2"
 msgstr "Kunde inte läsa %1: %2"
 
-#: panel.js:389
+#: panel.js:395
 msgid "Could not save %1: %2"
 msgstr "Kunde inte spara %1: %2"
 
-#: panel.js:480
+#: panel.js:486
 msgid "Could not start LibreLogo: %1"
 msgstr "Kunde inte starta LibreLogo: %1"
 
-#: panel.js:386
+#: panel.js:392
 msgid "Downloaded %1"
 msgstr "Nedladdat %1"
 
-#: panel.js:188
+#: panel.js:194
 msgid "Drawing removed from the document."
 msgstr "Ritning borttagen från dokument."
 
@@ -112,7 +112,7 @@ msgstr "Hem"
 msgid "Insert the drawing into the document after each run"
 msgstr "Infoga ritning i dokumentet efter varje körning"
 
-#: panel.js:117
+#: panel.js:123
 msgid "Internal error: %1"
 msgstr "Internt fel: %1"
 
@@ -128,15 +128,15 @@ msgstr "LibreLogo"
 msgid "Load an example…"
 msgstr "Ladda ett exempel…"
 
-#: panel.js:458
+#: panel.js:464
 msgid "Loaded the document text."
 msgstr "Dokumenttexten har laddats."
 
-#: panel.js:448
+#: panel.js:454
 msgid "Loaded the program from %1."
 msgstr "Laddade programmet från %1."
 
-#: panel.js:458
+#: panel.js:464
 msgid "Loaded the selected text."
 msgstr "Laddade in den markerade texten."
 
@@ -148,7 +148,7 @@ msgstr "Logo"
 msgid "Logo language: commands are read in this language and in English"
 msgstr "Logo-språk: kommandon läses på detta språk och på engelska"
 
-#: panel.js:188
+#: panel.js:194
 msgid "No LibreLogo drawing in the document."
 msgstr "Ingen LibreLogo ritning i detta dokument."
 
@@ -168,7 +168,7 @@ msgstr "Placera den"
 msgid "Program"
 msgstr "Program"
 
-#: panel.js:472
+#: panel.js:478
 msgid "Program written to the document."
 msgstr "Program skrivet till dokument."
 
@@ -184,7 +184,7 @@ msgstr "Ta bort ritning från dokument"
 msgid "Right"
 msgstr "Höger"
 
-#: panel.js:411
+#: panel.js:417
 msgid "Rosette"
 msgstr "Rosett"
 
@@ -200,15 +200,15 @@ msgstr "Kör Logo program"
 msgid "Run the Logo program (Ctrl+Enter)"
 msgstr "Kör Logo program (Ctrl+Enter)"
 
-#: panel.js:255
+#: panel.js:261
 msgid "Running the document text."
 msgstr "Kör dokumenttexten."
 
-#: panel.js:255
+#: panel.js:261
 msgid "Running the selected text."
 msgstr "Kör den markerade texten."
 
-#: panel.js:387
+#: panel.js:393
 msgid "Saved %1"
 msgstr "Sparat %1"
 
@@ -216,11 +216,11 @@ msgstr "Sparat %1"
 msgid "Show the turtle in the inserted drawing"
 msgstr "Visa sköldpaddan i den infogade ritningen"
 
-#: panel.js:410
+#: panel.js:416
 msgid "Square spiral"
 msgstr "Fyrkantig spiral"
 
-#: panel.js:409
+#: panel.js:415
 msgid "Star"
 msgstr "Stjärna"
 
@@ -232,12 +232,12 @@ msgstr "Stopp"
 msgid "Stop the program"
 msgstr "Stoppa programmet"
 
-#: panel.js:252
+#: panel.js:258
 msgid ""
 "The document is empty. Type a program in the editor or in the document."
 msgstr "Dokumentet är tomt. Skriv ett program i redigeraren eller i dokumentet."
 
-#: panel.js:467
+#: panel.js:473
 msgid "The editor is empty, so there is no program to write to the document."
 msgstr ""
 "Redigeraren är tom, så det finns inget program som kan skriva till "
@@ -247,7 +247,7 @@ msgstr ""
 msgid "To document"
 msgstr "Till dokument"
 
-#: panel.js:412
+#: panel.js:418
 msgid "Tree"
 msgstr "Träd"
 
@@ -259,7 +259,7 @@ msgstr "Sköldpadda"
 msgid "Turtle canvas"
 msgstr "Sköldpaddaduk"
 
-#: panel.js:90
+#: panel.js:96
 msgid "Using A4 page size: %1"
 msgstr "Använder A4 sidstorlek: %1"
 

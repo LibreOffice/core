@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: com.collaboraoffice.librelogo\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 16:23+0000\n"
+"POT-Creation-Date: 2026-12-10 19:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -11,15 +11,15 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: panel.js:443
+#: panel.js:449
 msgid "%1 has no embedded LibreLogo program."
 msgstr ""
 
-#: panel.js:438
+#: panel.js:444
 msgid "%1 is not a valid SVG file."
 msgstr ""
 
-#: panel.js:413
+#: panel.js:419
 msgid "Animation"
 msgstr ""
 
@@ -27,7 +27,7 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#: panel.js:414
+#: panel.js:420
 msgid "Beaver"
 msgstr ""
 
@@ -51,27 +51,27 @@ msgstr ""
 msgid "Copy the document text (or the selection) into the editor"
 msgstr ""
 
-#: panel.js:375
+#: panel.js:381
 msgid "Could not insert the drawing: %1"
 msgstr ""
 
-#: panel.js:450
+#: panel.js:456
 msgid "Could not read %1: %2"
 msgstr ""
 
-#: panel.js:389
+#: panel.js:395
 msgid "Could not save %1: %2"
 msgstr ""
 
-#: panel.js:480
+#: panel.js:486
 msgid "Could not start LibreLogo: %1"
 msgstr ""
 
-#: panel.js:386
+#: panel.js:392
 msgid "Downloaded %1"
 msgstr ""
 
-#: panel.js:188
+#: panel.js:194
 msgid "Drawing removed from the document."
 msgstr ""
 
@@ -107,7 +107,7 @@ msgstr ""
 msgid "Insert the drawing into the document after each run"
 msgstr ""
 
-#: panel.js:117
+#: panel.js:123
 msgid "Internal error: %1"
 msgstr ""
 
@@ -123,15 +123,15 @@ msgstr ""
 msgid "Load an example…"
 msgstr ""
 
-#: panel.js:458
+#: panel.js:464
 msgid "Loaded the document text."
 msgstr ""
 
-#: panel.js:448
+#: panel.js:454
 msgid "Loaded the program from %1."
 msgstr ""
 
-#: panel.js:458
+#: panel.js:464
 msgid "Loaded the selected text."
 msgstr ""
 
@@ -143,7 +143,7 @@ msgstr ""
 msgid "Logo language: commands are read in this language and in English"
 msgstr ""
 
-#: panel.js:188
+#: panel.js:194
 msgid "No LibreLogo drawing in the document."
 msgstr ""
 
@@ -163,7 +163,7 @@ msgstr ""
 msgid "Program"
 msgstr ""
 
-#: panel.js:472
+#: panel.js:478
 msgid "Program written to the document."
 msgstr ""
 
@@ -179,7 +179,7 @@ msgstr ""
 msgid "Right"
 msgstr ""
 
-#: panel.js:411
+#: panel.js:417
 msgid "Rosette"
 msgstr ""
 
@@ -195,15 +195,15 @@ msgstr ""
 msgid "Run the Logo program (Ctrl+Enter)"
 msgstr ""
 
-#: panel.js:255
+#: panel.js:261
 msgid "Running the document text."
 msgstr ""
 
-#: panel.js:255
+#: panel.js:261
 msgid "Running the selected text."
 msgstr ""
 
-#: panel.js:387
+#: panel.js:393
 msgid "Saved %1"
 msgstr ""
 
@@ -211,11 +211,11 @@ msgstr ""
 msgid "Show the turtle in the inserted drawing"
 msgstr ""
 
-#: panel.js:410
+#: panel.js:416
 msgid "Square spiral"
 msgstr ""
 
-#: panel.js:409
+#: panel.js:415
 msgid "Star"
 msgstr ""
 
@@ -227,12 +227,12 @@ msgstr ""
 msgid "Stop the program"
 msgstr ""
 
-#: panel.js:252
+#: panel.js:258
 msgid ""
 "The document is empty. Type a program in the editor or in the document."
 msgstr ""
 
-#: panel.js:467
+#: panel.js:473
 msgid "The editor is empty, so there is no program to write to the document."
 msgstr ""
 
@@ -240,7 +240,7 @@ msgstr ""
 msgid "To document"
 msgstr ""
 
-#: panel.js:412
+#: panel.js:418
 msgid "Tree"
 msgstr ""
 
@@ -252,7 +252,7 @@ msgstr ""
 msgid "Turtle canvas"
 msgstr ""
 
-#: panel.js:90
+#: panel.js:96
 msgid "Using A4 page size: %1"
 msgstr ""
 

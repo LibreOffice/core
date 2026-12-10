@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: com.collaboraoffice.librelogo\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 16:23+0000\n"
+"POT-Creation-Date: 2026-12-10 19:46+0000\n"
 "PO-Revision-Date: 2026-11-28 07:21+0000\n"
 "Last-Translator: Rob Pearson <rob.dunedin@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United Kingdom) <https://hosted.weblate.org/projects/"
@@ -15,15 +15,15 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 2026.12.dev0\n"
 
-#: panel.js:443
+#: panel.js:449
 msgid "%1 has no embedded LibreLogo program."
 msgstr "%1 has no embedded LibreLogo program."
 
-#: panel.js:438
+#: panel.js:444
 msgid "%1 is not a valid SVG file."
 msgstr "%1 is not a valid SVG file."
 
-#: panel.js:413
+#: panel.js:419
 msgid "Animation"
 msgstr "Animation"
 
@@ -31,7 +31,7 @@ msgstr "Animation"
 msgid "Back"
 msgstr "Back"
 
-#: panel.js:414
+#: panel.js:420
 msgid "Beaver"
 msgstr "Beaver"
 
@@ -55,27 +55,27 @@ msgstr "Command line"
 msgid "Copy the document text (or the selection) into the editor"
 msgstr "Copy the document text (or the selection) into the editor"
 
-#: panel.js:375
+#: panel.js:381
 msgid "Could not insert the drawing: %1"
 msgstr "Could not insert the drawing: %1"
 
-#: panel.js:450
+#: panel.js:456
 msgid "Could not read %1: %2"
 msgstr "Could not read %1: %2"
 
-#: panel.js:389
+#: panel.js:395
 msgid "Could not save %1: %2"
 msgstr "Could not save %1: %2"
 
-#: panel.js:480
+#: panel.js:486
 msgid "Could not start LibreLogo: %1"
 msgstr "Could not start LibreLogo: %1"
 
-#: panel.js:386
+#: panel.js:392
 msgid "Downloaded %1"
 msgstr "Downloaded %1"
 
-#: panel.js:188
+#: panel.js:194
 msgid "Drawing removed from the document."
 msgstr "Drawing removed from the document."
 
@@ -111,7 +111,7 @@ msgstr "Home"
 msgid "Insert the drawing into the document after each run"
 msgstr "Insert the drawing into the document after each run"
 
-#: panel.js:117
+#: panel.js:123
 msgid "Internal error: %1"
 msgstr "Internal error: %1"
 
@@ -127,15 +127,15 @@ msgstr "LibreLogo"
 msgid "Load an example…"
 msgstr "Load an example…"
 
-#: panel.js:458
+#: panel.js:464
 msgid "Loaded the document text."
 msgstr "Loaded the document text."
 
-#: panel.js:448
+#: panel.js:454
 msgid "Loaded the program from %1."
 msgstr "Loaded the program from %1."
 
-#: panel.js:458
+#: panel.js:464
 msgid "Loaded the selected text."
 msgstr "Loaded the selected text."
 
@@ -147,7 +147,7 @@ msgstr "Logo"
 msgid "Logo language: commands are read in this language and in English"
 msgstr "Logo language: commands are read in this language and in English"
 
-#: panel.js:188
+#: panel.js:194
 msgid "No LibreLogo drawing in the document."
 msgstr "No LibreLogo drawing in the document."
 
@@ -167,7 +167,7 @@ msgstr "Place it"
 msgid "Program"
 msgstr "Program"
 
-#: panel.js:472
+#: panel.js:478
 msgid "Program written to the document."
 msgstr "Program written to the document."
 
@@ -183,7 +183,7 @@ msgstr "Remove the drawing from the document"
 msgid "Right"
 msgstr "Right"
 
-#: panel.js:411
+#: panel.js:417
 msgid "Rosette"
 msgstr "Rosette"
 
@@ -199,15 +199,15 @@ msgstr "Run Logo Program"
 msgid "Run the Logo program (Ctrl+Enter)"
 msgstr "Run the Logo program (Ctrl+Enter)"
 
-#: panel.js:255
+#: panel.js:261
 msgid "Running the document text."
 msgstr "Running the document text."
 
-#: panel.js:255
+#: panel.js:261
 msgid "Running the selected text."
 msgstr "Running the selected text."
 
-#: panel.js:387
+#: panel.js:393
 msgid "Saved %1"
 msgstr "Saved %1"
 
@@ -215,11 +215,11 @@ msgstr "Saved %1"
 msgid "Show the turtle in the inserted drawing"
 msgstr "Show the turtle in the inserted drawing"
 
-#: panel.js:410
+#: panel.js:416
 msgid "Square spiral"
 msgstr "Square spiral"
 
-#: panel.js:409
+#: panel.js:415
 msgid "Star"
 msgstr "Star"
 
@@ -231,12 +231,12 @@ msgstr "Stop"
 msgid "Stop the program"
 msgstr "Stop the program"
 
-#: panel.js:252
+#: panel.js:258
 msgid ""
 "The document is empty. Type a program in the editor or in the document."
 msgstr "The document is empty. Type a program in the editor or in the document."
 
-#: panel.js:467
+#: panel.js:473
 msgid "The editor is empty, so there is no program to write to the document."
 msgstr "The editor is empty, so there is no program to write to the document."
 
@@ -244,7 +244,7 @@ msgstr "The editor is empty, so there is no program to write to the document."
 msgid "To document"
 msgstr "To document"
 
-#: panel.js:412
+#: panel.js:418
 msgid "Tree"
 msgstr "Tree"
 
@@ -256,7 +256,7 @@ msgstr "Turtle"
 msgid "Turtle canvas"
 msgstr "Turtle canvas"
 
-#: panel.js:90
+#: panel.js:96
 msgid "Using A4 page size: %1"
 msgstr "Using A4 page size: %1"
 
