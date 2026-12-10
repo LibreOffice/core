@@ -48,19 +48,21 @@ class GroupButtonSection extends GenericButtonSection {
 		this.sectionProperties.lastInputEvent = null;
 		this.getHTMLObject()?.setAttribute(
 			'data-cooltip',
-			GroupButtonSection.tooltipFor(role),
+			GroupButtonSection.tooltipFor(role, objectId),
 		);
 	}
 
 	/*
 		The text shown while the pointer rests on the button, the one the toolbar shows for the
 		same command, with its shortcut. The engine's command that opens a diagram has no text on
-		this side, so it is given here.
+		this side, so it is given here. Ungroup breaks an embedded object into shapes, and says so.
 	*/
-	private static tooltipFor(role: GroupButtonRole): string {
+	private static tooltipFor(role: GroupButtonRole, objectId: number): string {
 		const command =
 			role === 'enter' ? '.uno:EnterGroup'
 			: role === 'leave' ? '.uno:LeaveGroup'
+			: role === 'ungroup' && RenderGeometrySection.isEmbedded(objectId) ?
+				'.uno:Break'
 			: role === 'ungroup' ? '.uno:FormatUngroup'
 			: role === 'group' ? '.uno:FormatGroup'
 			: undefined;

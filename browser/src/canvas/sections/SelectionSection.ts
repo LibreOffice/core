@@ -1612,8 +1612,13 @@ abstract class SelectionSection extends CanvasSectionObject {
 		);
 		if (diagram >= 0) return holding.slice(0, diagram + 1);
 
+		// an embedded object is entered by activating it, so it shows as a group does
 		for (const objectId of objects)
-			if (RenderGeometrySection.holdsObjects(objectId)) holding.push(objectId);
+			if (
+				RenderGeometrySection.holdsObjects(objectId) ||
+				RenderGeometrySection.isEmbedded(objectId)
+			)
+				holding.push(objectId);
 
 		return holding;
 	}
@@ -1688,8 +1693,10 @@ abstract class SelectionSection extends CanvasSectionObject {
 		if (outermost !== undefined) return [outermost];
 		if (objects.length > 1) return [GroupButtonSection.theSelection];
 
-		return objects.filter((objectId: number) =>
-			RenderGeometrySection.holdsObjects(objectId),
+		return objects.filter(
+			(objectId: number) =>
+				RenderGeometrySection.holdsObjects(objectId) ||
+				RenderGeometrySection.isEmbedded(objectId),
 		);
 	}
 

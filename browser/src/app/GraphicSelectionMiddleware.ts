@@ -1085,7 +1085,8 @@ class GraphicSelection {
 		and the one that opens a diagram above them where it holds a diagram at any depth, so that
 		its column keeps one shape however the selection moves inside it. A group and a scene
 		take Group after Leave as well, for several objects selected inside them, so the column
-		keeps its shape whether they are selected themselves or entered.
+		keeps its shape whether they are selected themselves or entered. An embedded object takes
+		the column of a group, its Ungroup breaking it into shapes.
 	*/
 	private static buttonsBeside(objectId: number): GroupButtonRole[] {
 		// several selected objects are grouped, and the groups and diagrams among them taken
@@ -1101,6 +1102,8 @@ class GraphicSelection {
 
 		const object = RenderGeometrySection.objectOf(objectId);
 		if (object?.isDiagram) return ['diagram', 'ungroup'];
+		if (RenderGeometrySection.isEmbedded(objectId))
+			return ['enter', 'leave', 'group', 'ungroup'];
 		if (object?.objectKind === cool.Scene3D.sceneKind)
 			return ['enter', 'leave', 'group'];
 
@@ -1143,6 +1146,15 @@ class GraphicSelection {
 		// each group or diagram allows being taken apart, as one selected on its own does
 		if (objectId === GroupButtonSection.theSelection) return true;
 		if (selected.includes(objectId)) {
+			// an embedded object is activated and broken into shapes where the document may be
+			// edited and the engine holds what it embeds
+			if (RenderGeometrySection.isEmbedded(objectId))
+				return (
+					(role === 'enter' || role === 'ungroup') &&
+					app.map.isEditMode() &&
+					!!RenderGeometrySection.objectOf(objectId)?.breaksIntoShapes
+				);
+
 			const aDiagram =
 				RenderGeometrySection.objectOf(objectId)?.isDiagram === true;
 			if (role === 'ungroup') return true;
@@ -1202,13 +1214,22 @@ class GraphicSelection {
 					return;
 				}
 				this.selectObjects([objectId]);
+				// an embedded object is entered by activating it, as a double click does
+				if (RenderGeometrySection.isEmbedded(objectId)) {
+					app.map.sendUnoCommand('.uno:ObjectMenue', {
+						VerbID: { type: 'short', value: 0 },
+					});
+					return;
+				}
 				Interaction.context().enterKey();
 				return;
 			case 'leave':
 				app.map.sendUnoCommand('.uno:LeaveGroup');
 				return;
 			case 'ungroup':
-				if (itself) this.takeApart(objectId);
+				if (itself && RenderGeometrySection.isEmbedded(objectId))
+					this.breakApart(objectId);
+				else if (itself) this.takeApart(objectId);
 				else app.map.sendUnoCommand('.uno:FormatUngroup');
 				return;
 		}
@@ -1223,6 +1244,13 @@ class GraphicSelection {
 		this.takeTheNextReportAsItIs();
 		app.socket.sendMessage('selectobjects ids=' + String(objectId));
 		app.socket.sendMessage('uno .uno:FormatUngroup');
+	}
+
+	/// Breaks that embedded object into shapes on its own, from the picture that stands for it.
+	public static breakApart(objectId: number): void {
+		this.takeTheNextReportAsItIs();
+		app.socket.sendMessage('selectobjects ids=' + String(objectId));
+		app.socket.sendMessage('uno .uno:Break');
 	}
 
 	private static makeSelectionSection(): void {

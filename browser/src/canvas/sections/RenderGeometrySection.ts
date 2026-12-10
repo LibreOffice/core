@@ -1785,6 +1785,18 @@ class RenderGeometrySection extends CanvasSectionObject {
 		});
 	}
 
+	/// The kind of an object embedded from another document: a chart, a formula, a spreadsheet
+	/// or anything else made by another program.
+	public static readonly embeddedKind: number = 23;
+
+	/// whether that object is embedded from another document, which is entered by activating it
+	public static isEmbedded(objectId: number): boolean {
+		return (
+			RenderGeometrySection.objectOf(objectId)?.objectKind ===
+			RenderGeometrySection.embeddedKind
+		);
+	}
+
 	public static holdsObjects(objectId: number): boolean {
 		/*
 			A chart holds its parts only while it is edited in place. Once it is left, the engine
@@ -1792,7 +1804,7 @@ class RenderGeometrySection extends CanvasSectionObject {
 			the chart is no group meanwhile, whatever the parts say.
 		*/
 		if (
-			RenderGeometrySection.objectOf(objectId)?.objectKind === 23 &&
+			RenderGeometrySection.isEmbedded(objectId) &&
 			GraphicSelection.inPlaceObject !== objectId
 		)
 			return false;

@@ -807,6 +807,12 @@ band, and the groups and diagrams among them get none of their own.
 - Beside the band of several objects, Ungroup is there when a group or a diagram is among
   them, and takes all of those apart, as the menu command does.
 - A pale button cannot be pressed now. Resting the pointer on a button shows its name.
+- An embedded object (a chart, a formula, a spreadsheet, or one made by another program) is
+  shown as a group is when it is selected: with a band and the column Enter, Leave, Group and
+  Ungroup. Enter activates it in place, as a double click does. Group stays pale, as nothing
+  inside it is grouped. Ungroup says Break and breaks it into shapes from the picture that stands
+  for it, one step to undo. Enter and Break are pale in a document that may not be edited and
+  for an object whose content the office does not hold.
 - On a low band, buttons that do not fit are left out from the bottom up.
 - The column hides while you drag, and comes back where the drag ends.
 
