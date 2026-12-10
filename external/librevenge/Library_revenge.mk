@@ -13,6 +13,7 @@ $(eval $(call gb_Library_use_unpacked,revenge,librevenge))
 
 $(eval $(call gb_Library_use_externals,revenge,\
     boost_headers \
+    zlib \
 ))
 
 $(eval $(call gb_Library_set_warnings_disabled,revenge))
@@ -37,12 +38,15 @@ $(eval $(call gb_Library_set_generated_cxx_suffix,revenge,cpp))
 $(eval $(call gb_Library_add_generated_exception_objects,revenge,\
     UnpackedTarball/librevenge/src/lib/RVNGBinaryData \
     UnpackedTarball/librevenge/src/lib/RVNGMemoryStream \
+    UnpackedTarball/librevenge/src/lib/RVNGOLEStream \
     UnpackedTarball/librevenge/src/lib/RVNGProperty \
     UnpackedTarball/librevenge/src/lib/RVNGPropertyList \
     UnpackedTarball/librevenge/src/lib/RVNGPropertyListVector \
+    UnpackedTarball/librevenge/src/lib/RVNGStreamImplementation \
     UnpackedTarball/librevenge/src/lib/RVNGString \
     UnpackedTarball/librevenge/src/lib/RVNGStringVector \
     UnpackedTarball/librevenge/src/lib/RVNGSVGDrawingGenerator \
+    UnpackedTarball/librevenge/src/lib/RVNGZipStream \
 ))
 
 # vim: set noet sw=4 ts=4:

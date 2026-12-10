@@ -1,6 +1,6 @@
---- src/lib/Makefile.in.orig	2015-08-07 11:57:42.256742305 +0200
-+++ src/lib/Makefile.in	2015-08-07 11:58:11.818741799 +0200
-@@ -470,7 +470,7 @@
+--- src/lib/Makefile.in.orig
++++ src/lib/Makefile.in
+@@ -548,7 +548,7 @@
  	$(am__append_2)
  librevenge_@RVNG_MAJOR_VERSION@_@RVNG_MINOR_VERSION@_la_LIBADD = @LIBREVENGE_WIN32_RESOURCE@
  librevenge_@RVNG_MAJOR_VERSION@_@RVNG_MINOR_VERSION@_la_DEPENDENCIES = @LIBREVENGE_WIN32_RESOURCE@
@@ -9,3 +9,12 @@
  librevenge_@RVNG_MAJOR_VERSION@_@RVNG_MINOR_VERSION@_la_SOURCES = \
  	RVNGBinaryData.cpp \
  	RVNGMemoryStream.cpp \
+@@ -617,7 +617,7 @@
+ @BUILD_STREAMS_TRUE@	-DLIBREVENGE_STREAM_BUILD $(am__append_10)
+ @BUILD_STREAMS_TRUE@librevenge_stream_@RVNG_MAJOR_VERSION@_@RVNG_MINOR_VERSION@_la_LIBADD = $(ZLIB_LIBS) @LIBREVENGE_STREAM_WIN32_RESOURCE@
+ @BUILD_STREAMS_TRUE@librevenge_stream_@RVNG_MAJOR_VERSION@_@RVNG_MINOR_VERSION@_la_DEPENDENCIES = @LIBREVENGE_STREAM_WIN32_RESOURCE@
+-@BUILD_STREAMS_TRUE@librevenge_stream_@RVNG_MAJOR_VERSION@_@RVNG_MINOR_VERSION@_la_LDFLAGS = $(version_info) -export-dynamic $(no_undefined)
++@BUILD_STREAMS_TRUE@librevenge_stream_@RVNG_MAJOR_VERSION@_@RVNG_MINOR_VERSION@_la_LDFLAGS = $(version_info) -export-dynamic $(no_undefined) -release lo
+ @BUILD_STREAMS_TRUE@librevenge_stream_@RVNG_MAJOR_VERSION@_@RVNG_MINOR_VERSION@_la_SOURCES = \
+ @BUILD_STREAMS_TRUE@	RVNGStreamImplementation.cpp \
+ @BUILD_STREAMS_TRUE@	RVNGDirectoryStream.cpp \
