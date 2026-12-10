@@ -1843,11 +1843,16 @@ bool SwCompareLine::ChangesInLine( const SwCompareLine& rLine,
             {
                 bool bUndo = rDstDoc.GetIDocumentUndoRedo().DoesUndo();
                 rDstDoc.GetIDocumentUndoRedo().DoUndo( false );
+                // The copied text gets only the tracked deletion that the comparison adds later.
+                IDocumentRedlineAccess& rRedlineAccess = rDstDoc.getIDocumentRedlineAccess();
+                const RedlineFlags eOldFlags = rRedlineAccess.GetRedlineFlags();
+                rRedlineAccess.SetRedlineFlags_intern(eOldFlags & ~RedlineFlags::On);
                 SwPaM aCpyPam( rSrcNd, nSrcFrom );
                 aCpyPam.SetMark();
                 aCpyPam.GetPoint()->SetContent(nSrcTo);
                 aCpyPam.GetDoc().getIDocumentContentOperations().CopyRange( aCpyPam, *aPam.GetPoint(),
                     SwCopyFlags::CheckPosInFly);
+                rRedlineAccess.SetRedlineFlags_intern(eOldFlags);
                 rDstDoc.GetIDocumentUndoRedo().DoUndo( bUndo );
 
                 SwPaM* pTmp = new SwPaM( *aPam.GetPoint(), rpDelRing.get() );

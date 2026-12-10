@@ -4858,6 +4858,26 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsNotesInOneVersionAcceptR
     CPPUNIT_ASSERT(rRedlineAccess.GetRedlineTable().empty());
 }
 
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsDeletionsAroundParagraphEnd)
+{
+    // Given a document where text was deleted at the end of a paragraph and at the start of the
+    // next one, and the paragraph break between them is in both versions:
+    createSwDoc("compare-paragraph-ends-new.fodt");
+
+    // When comparing with the old version:
+    compareWith(u"compare-paragraph-ends-old.fodt");
+
+    // Then only the two deletions are tracked, and the paragraph break is not:
+    const SwRedlineTable& rRedlines = getSwDoc()->getIDocumentRedlineAccess().GetRedlineTable();
+    // Without the fix in place, this test would have failed with:
+    // - Expected: 2
+    // - Actual  : 3
+    // i.e. the paragraph break between the deletions was tracked as inserted.
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(2), rRedlines.size());
+    for (const SwRangeRedline* pRedline : rRedlines)
+        CPPUNIT_ASSERT_EQUAL(RedlineType::Delete, pRedline->GetType());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
