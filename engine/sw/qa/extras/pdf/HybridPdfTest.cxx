@@ -14,6 +14,9 @@
 
 #include <com/sun/star/packages/zip/ZipFileAccess.hpp>
 #include <comphelper/processfactory.hxx>
+#include <comphelper/propertysequence.hxx>
+#include <com/sun/star/lang/XServiceInfo.hpp>
+#include <com/sun/star/text/XTextDocument.hpp>
 
 using namespace css;
 using namespace ::cpo;
@@ -34,6 +37,8 @@ public:
     void testHybridWithAdditionalStreamsAndAttachedFile();
     void testHybridWithAttachedFileAndPass();
     void testHybridWithEmbeddedObject();
+    void testHybridWithPasswordSavedAgain();
+    void testHybridWithPermissionPassword();
 
     CPPUNIT_TEST_SUITE(HybridPdfTest);
     CPPUNIT_TEST(testNoHybridDataInPDF);
@@ -41,6 +46,8 @@ public:
     CPPUNIT_TEST(testHybridWithAdditionalStreamsAndAttachedFile);
     CPPUNIT_TEST(testHybridWithAttachedFileAndPass);
     CPPUNIT_TEST(testHybridWithEmbeddedObject);
+    CPPUNIT_TEST(testHybridWithPasswordSavedAgain);
+    CPPUNIT_TEST(testHybridWithPermissionPassword);
     CPPUNIT_TEST_SUITE_END();
 };
 
@@ -112,6 +119,52 @@ void HybridPdfTest::testHybridWithEmbeddedObject()
         = packages::zip::ZipFileAccess::createWithURL(comphelper::getComponentContext(m_xSFactory),
                                                       maTempFile.GetURL());
     CPPUNIT_ASSERT(xNameAccess->hasByName(u"Object 1/content.xml"_ustr));
+#endif
+}
+
+void HybridPdfTest::testHybridWithPasswordSavedAgain()
+{
+#if ENABLE_PDFIMPORT
+    // Load a hybrid PDF with its open password and save it as a hybrid PDF again. The new PDF
+    // and the document embedded in it both keep the password.
+    createSwDoc("Hybrid_EmbeddedFileOnlyPDF20UAPasswordpop.pdf", "pop");
+    uno::Sequence<beans::PropertyValue> aFilterData(
+        comphelper::InitPropertySequence({ { "IsAddStream", uno::Any(true) } }));
+    save(TestFilter::PDF_WRITER,
+         comphelper::InitPropertySequence({ { "FilterData", uno::Any(aFilterData) } }));
+
+    // The password opens the saved PDF as the embedded document, with its text
+    loadFromURL(maTempFile.GetURL(), "pop");
+    CPPUNIT_ASSERT_EQUAL(u"He heard quiet steps behind him. \nThat didn't bode well."_ustr,
+                         getParagraph(1)->getString());
+#endif
+}
+
+void HybridPdfTest::testHybridWithPermissionPassword()
+{
+#if ENABLE_PDFIMPORT
+    // A hybrid PDF with an open password and a permission password. The permission password
+    // encrypts the embedded document.
+    createSwDoc();
+    uno::Reference<text::XTextDocument> xTextDocument(mxComponent, uno::UNO_QUERY_THROW);
+    xTextDocument->getText()->setString(u"Hello"_ustr);
+    uno::Sequence<beans::PropertyValue> aFilterData(comphelper::InitPropertySequence(
+        { { "IsAddStream", uno::Any(true) },
+          { "EncryptFile", uno::Any(true) },
+          { "DocumentOpenPassword", uno::Any(u"open"_ustr) },
+          { "RestrictPermissions", uno::Any(true) },
+          { "PermissionPassword", uno::Any(u"permission"_ustr) } }));
+    save(TestFilter::PDF_WRITER,
+         comphelper::InitPropertySequence({ { "FilterData", uno::Any(aFilterData) } }));
+
+    // The open password opens it as a PDF
+    loadFromURL(maTempFile.GetURL(), "open");
+    uno::Reference<lang::XServiceInfo> xServiceInfo(mxComponent, uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT(xServiceInfo->supportsService(u"com.sun.star.drawing.DrawingDocument"_ustr));
+
+    // The permission password opens it as the embedded document, with its text
+    loadFromURL(maTempFile.GetURL(), "permission");
+    CPPUNIT_ASSERT_EQUAL(u"Hello"_ustr, getParagraph(1)->getString());
 #endif
 }
 

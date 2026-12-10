@@ -29,10 +29,14 @@
 #include <com/sun/star/io/XInputStream.hpp>
 #include <com/sun/star/io/XStream.hpp>
 #include <com/sun/star/io/XSeekable.hpp>
+#include <com/sun/star/beans/NamedValue.hpp>
+#include <com/sun/star/embed/ElementModes.hpp>
+#include <com/sun/star/embed/XStorage.hpp>
 #include <com/sun/star/io/TempFile.hpp>
 #include <com/sun/star/task/XInteractionHandler.hpp>
 #include <comphelper/fileurl.hxx>
 #include <comphelper/hash.hxx>
+#include <comphelper/storagehelper.hxx>
 #include <cppuhelper/supportsservice.hxx>
 #include <comphelper/diagnose_ex.hxx>
 #include <tools/stream.hxx>
@@ -287,6 +291,39 @@ constexpr FilenameMime aFilenameMimeMap[] = {
     { u"Original.odg"_ustr, u"application/vnd.oasis.opendocument.graphics"_ustr },
 };
 
+// The package of an embedded document as it is to be loaded. A document saved with a password
+// keeps all its content in one encrypted entry, and rPassword opens that entry. Empty when
+// rPassword does not open it.
+uno::Reference<io::XStream>
+getDecryptedPackage(const uno::Reference<io::XStream>& xPackage, std::u16string_view rPassword,
+                    const uno::Reference<cpo::uno::XComponentContext>& xContext)
+{
+    try
+    {
+        uno::Reference<io::XSeekable>(xPackage, uno::UNO_QUERY_THROW)->seek(0);
+        uno::Reference<embed::XStorage> xStorage
+            = comphelper::OStorageHelper::GetStorageOfFormatFromInputStream(
+                PACKAGE_STORAGE_FORMAT_STRING, xPackage->getInputStream(), xContext);
+        if (!xStorage->hasByName(u"encrypted-package"_ustr))
+            return xPackage;
+
+        comphelper::OStorageHelper::SetCommonStorageEncryptionData(
+            xStorage, comphelper::OStorageHelper::CreatePackageEncryptionData(rPassword));
+        uno::Reference<io::XStream> xEncrypted = xStorage->openStreamElement(
+            u"encrypted-package"_ustr, embed::ElementModes::READ | embed::ElementModes::NOCREATE);
+        uno::Reference<io::XStream> xDecrypted(io::TempFile::create(xContext),
+                                               uno::UNO_QUERY_THROW);
+        comphelper::OStorageHelper::CopyInputToOutput(xEncrypted->getInputStream(),
+                                                      xDecrypted->getOutputStream());
+        return xDecrypted;
+    }
+    catch (const uno::Exception&)
+    {
+        TOOLS_INFO_EXCEPTION("sdext.pdfimport", "embedded document not opened");
+        return {};
+    }
+}
+
 } // end anonymous namespace
 
 // Check for a hybrid that is stored using the newer method, the standard PDF embedded file
@@ -413,6 +450,15 @@ uno::Reference<io::XStream> getEmbeddedFile(const OUString& rInPDFFileURL,
             // writeBytes wants a Uno::Sequence rather than the std::vector above, convert again
             cpo::uno::Sequence<sal_Int8> aExtractedFileSeq(reinterpret_cast<sal_Int8 *>(aExtractedFileBuf.data()), aExtractedFileBuf.size());
             xOut->writeBytes(aExtractedFileSeq);
+
+            // The password that opened the PDF opens the embedded document too. A document
+            // locked with another password stays out, and the file opens as a PDF.
+            if (!io_rPwd.isEmpty())
+            {
+                xContextStream = getDecryptedPackage(xContextStream, io_rPwd, xContext);
+                if (!xContextStream.is())
+                    break;
+            }
 
             xEmbed = std::move(xContextStream);
             rOutMimetype = aMimetype;
