@@ -2306,6 +2306,42 @@ CPPUNIT_TEST_FIXTURE(SdMiscTest, testPageLayoutReachesOnlyTheMasterOfItsPage)
     }
 }
 
+CPPUNIT_TEST_FIXTURE(SdMiscTest, testSlideWithoutALayoutLeavesItsMasterAlone)
+{
+    // The same presentation as a package and as a single flat file.
+    const std::pair<OUString, TestFilter> aFiles[]
+        = { { u"odp/slide-without-a-layout.odp"_ustr, TestFilter::ODP },
+            { u"odp/slide-without-a-layout.fodp"_ustr, TestFilter::FODP } };
+    for (const auto& [rFile, eFilter] : aFiles)
+    {
+        loadFromFile(rFile);
+
+        auto xMasterPages
+            = mxComponent.queryThrow<drawing::XMasterPagesSupplier>()->getMasterPages();
+        CPPUNIT_ASSERT_EQUAL(sal_Int32(1), xMasterPages->getCount());
+        CPPUNIT_ASSERT_EQUAL(sal_Int32(0), xMasterPages->getDrawPageByIndex(0)->getCount());
+
+        saveAndReload(eFilter);
+
+        // The slide names no layout, so it has none, and the master it stands on keeps the
+        // shapes the file gives it, which here are none at all.
+        xMasterPages = mxComponent.queryThrow<drawing::XMasterPagesSupplier>()->getMasterPages();
+        CPPUNIT_ASSERT_EQUAL(sal_Int32(1), xMasterPages->getCount());
+        CPPUNIT_ASSERT_EQUAL(sal_Int32(0), xMasterPages->getDrawPageByIndex(0)->getCount());
+    }
+}
+
+CPPUNIT_TEST_FIXTURE(SdMiscTest, testPresentationWithoutSlidesStartsWithTitleSlide)
+{
+    // Given a presentation that has no slides, as the template of a new presentation:
+    loadFromFile(u"TextFittingNoSettings.odp");
+
+    // The slide it opens on has the layout a new presentation starts with, title and subtitle.
+    uno::Reference<beans::XPropertySet> xSlide(getPage(0), uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int16>(AUTOLAYOUT_TITLE),
+                         xSlide->getPropertyValue(u"Layout"_ustr).get<sal_Int16>());
+}
+
 CPPUNIT_TEST_FIXTURE(SdMiscTest, testMasterPlaceholderKeepsItsMinimumHeight)
 {
     createSdImpressDoc();

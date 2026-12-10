@@ -51,6 +51,7 @@
 #include <docmodel/theme/ColorSet.hxx>
 #include <docmodel/theme/Theme.hxx>
 #include <docmodel/uno/UnoComplexColor.hxx>
+#include <xmloff/autolayout.hxx>
 
 #include <algorithm>
 #include <cstdlib>
@@ -327,6 +328,28 @@ SdXMLImport::SdXMLImport(
         XML_NAMESPACE_SMIL);
 }
 
+namespace
+{
+// Sets the layout of the first slide of the document. The slide a new presentation starts with
+// stands on a master. A first page without a master belongs to a model the import builds up from
+// nothing, such as one for pasting, and keeps its layout.
+void lcl_SetFirstSlideLayout(const uno::Reference<drawing::XDrawPages>& rDrawPages,
+                             AutoLayout eLayout)
+{
+    if (!rDrawPages.is() || rDrawPages->getCount() == 0)
+        return;
+
+    uno::Reference<drawing::XMasterPageTarget> xMasterTarget(rDrawPages->getDrawPageByIndex(0),
+                                                             uno::UNO_QUERY);
+    if (!xMasterTarget.is() || !xMasterTarget->getMasterPage().is())
+        return;
+
+    uno::Reference<beans::XPropertySet> xSlide(xMasterTarget, uno::UNO_QUERY);
+    if (xSlide.is() && xSlide->getPropertySetInfo()->hasPropertyByName(u"Layout"_ustr))
+        xSlide->setPropertyValue(u"Layout"_ustr, uno::Any(static_cast<sal_Int16>(eLayout)));
+}
+}
+
 // XImporter
 void SdXMLImport::setTargetDocument( const uno::Reference< lang::XComponent >& xDoc )
 {
@@ -359,6 +382,12 @@ void SdXMLImport::setTargetDocument( const uno::Reference< lang::XComponent >& x
     mxDocDrawPages = xDrawPagesSupplier->getDrawPages();
     if(!mxDocDrawPages.is())
         throw lang::IllegalArgumentException();
+
+    // The first slide of the file is read into the slide a new presentation starts with, and the
+    // masters of the file are read before it. That slide has no layout until the file gives it
+    // one, so the masters keep the shapes the file gives them.
+    if (IsImpress() && (getImportFlags() & SvXMLImportFlags::MASTERSTYLES))
+        lcl_SetFirstSlideLayout(mxDocDrawPages, AUTOLAYOUT_NONE);
 
     if( mxDocDrawPages.is() && mxDocDrawPages->getCount() > 0 )
     {
@@ -581,6 +610,12 @@ void SdXMLImport::endDocument()
     // The content comes last, so its import sees every page, style and theme of the document.
     if (mbLoadDoc && (getImportFlags() & SvXMLImportFlags::CONTENT))
         dropStaleThemeColorsOfDocument(GetModel());
+
+    // A file without slides opens on the slide a new presentation starts with, which has title
+    // and subtitle.
+    if (mbLoadDoc && IsImpress() && (getImportFlags() & SvXMLImportFlags::CONTENT)
+        && GetNewPageCount() == 0)
+        lcl_SetFirstSlideLayout(mxDocDrawPages, AUTOLAYOUT_TITLE);
 }
 
 SvXMLImportContext *SdXMLImport::CreateFastContext( sal_Int32 nElement,
