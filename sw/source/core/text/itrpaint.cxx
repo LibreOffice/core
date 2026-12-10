@@ -609,6 +609,9 @@ void SwTextPainter::DrawTextLine( const SwRect &rPaint, SwSaveClip &rClip,
             pArrow = static_cast<SwArrowPortion*>(pPor);
 
         pPor = bDrawInWindow || GetInfo().X() <= nMaxRight ||
+               // exceeding hyphen at minimum letter spacing or glyph scaling
+               m_pCurr->GetLetterSpacing() < 0 ||
+               m_pCurr->GetScaleWidthSpacing() < 0 ||
                // #i16816# tagged pdf support
                ( GetInfo().GetVsh() &&
                  GetInfo().GetVsh()->GetViewOptions()->IsPDFExport() &&

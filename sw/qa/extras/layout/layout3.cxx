@@ -3519,7 +3519,7 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter3, testTdf168251)
         auto pAction = xMetaFile->GetAction(nAction);
         if (pAction->GetType() == MetaActionType::TEXTARRAY)
         {
-            if (++nLine < 6)
+            if (++nLine < 7)
                 continue;
 
             auto pTextArrayAction = static_cast<MetaTextArrayAction*>(pAction);
@@ -3984,6 +3984,52 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter3, testTdf169168_hyphen)
             auto nX = pTextArrayAction->GetPoint().X();
             CPPUNIT_ASSERT_GREATER(sal_Int32(4100), sal_Int32(nX));
 
+            break;
+        }
+    }
+}
+
+CPPUNIT_TEST_FIXTURE(SwLayoutWriter3, testTdf174841)
+{
+    uno::Reference<linguistic2::XHyphenator> xHyphenator = LinguMgr::GetHyphenator();
+    if (!xHyphenator->hasLocale(lang::Locale(u"en"_ustr, u"US"_ustr, OUString())))
+        return;
+
+    createSwDoc("tdf174841.fodt");
+    // Ensure that all text portions are calculated before testing.
+    SwDocShell* pShell = getSwDocShell();
+
+    // Dump the rendering of the first page as an XML file.
+    std::shared_ptr<GDIMetaFile> xMetaFile = pShell->GetPreviewMetaFile();
+    MetafileXmlDump dumper;
+
+    xmlDocUniquePtr pXmlDoc = dumpAndParse(dumper, *xMetaFile);
+    CPPUNIT_ASSERT(pXmlDoc);
+
+    // Find the text array action for the second non-empty (shrunk) line
+    int nArray = 0;
+    for (size_t nAction = 0; nAction < xMetaFile->GetActionSize(); nAction++)
+    {
+        auto pAction = xMetaFile->GetAction(nAction);
+
+        if (pAction->GetType() == MetaActionType::TEXTARRAY)
+        {
+            auto pTextArrayAction = static_cast<MetaTextArrayAction*>(pAction);
+            auto pDXArray = pTextArrayAction->GetDXArray();
+
+            if (nArray == 0)
+                CPPUNIT_ASSERT_EQUAL(size_t(76), pDXArray.size());
+            else if (nArray == 1)
+                CPPUNIT_ASSERT_EQUAL(size_t(1), pDXArray.size());
+            else if (nArray == 2)
+                CPPUNIT_ASSERT_EQUAL(size_t(77), pDXArray.size());
+
+            if (nArray++ < 3)
+                continue;
+
+            // There should be 1 character, the hyphen of the second line
+            // (This was 73: missing hyphen in the PDF/WMF export)
+            CPPUNIT_ASSERT_EQUAL(size_t(1), pDXArray.size());
             break;
         }
     }
