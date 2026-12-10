@@ -51,6 +51,14 @@
 #include <vector>
 #include <vcl/graph.hxx>
 #include <svx/svxids.hrc>
+#include <svx/charthelper.hxx>
+#include <svx/scene3d.hxx>
+#include <svx/svdotext.hxx>
+#include <editeng/editeng.hxx>
+#include <editeng/fhgtitem.hxx>
+#include <svx/unopage.hxx>
+#include <comphelper/servicehelper.hxx>
+#include <com/sun/star/drawing/XDrawPageSupplier.hpp>
 #include <dstribut_enum.hxx>
 #include <osl/diagnose.h>
 
@@ -2221,6 +2229,230 @@ namespace
 }
 
 // Metafile Import
+namespace
+{
+// a shape that paints nothing, as the ones a chart lays over its parts to find them by
+bool paintsNothing(const SdrObject& rObject)
+{
+    if (rObject.GetSubList() || rObject.HasText())
+        return false;
+    const SfxItemSet& rSet(rObject.GetMergedItemSet());
+    return rSet.Get(XATTR_LINESTYLE).GetValue() == drawing::LineStyle_NONE
+           && rSet.Get(XATTR_FILLSTYLE).GetValue() == drawing::FillStyle_NONE;
+}
+
+// takes the shapes that paint nothing out of the list, and the groups that hold nothing else
+void dropWhatPaintsNothing(SdrObjList& rList)
+{
+    for (size_t n = rList.GetObjCount(); n > 0;)
+    {
+        SdrObject* pObject(rList.GetObj(--n));
+        if (SdrObjList* pMembers = pObject->GetSubList())
+        {
+            dropWhatPaintsNothing(*pMembers);
+            if (pMembers->GetObjCount())
+                continue;
+        }
+        else if (!paintsNothing(*pObject))
+            continue;
+        rList.NbcRemoveObject(n);
+    }
+}
+
+/*
+    takes out the groups in the list, and in what it holds, that add only a level: a group of
+    one, whose one object takes its place, and a 3D group inside a scene, whose members go up in
+    its place, each with the group's transformation added to its own. a scene that stands in no
+    other scene is kept, it holds the camera and the lights
+*/
+void dropTheGroupsThatAddNothing(SdrObjList& rList)
+{
+    const bool bInAScene(DynCastE3dScene(rList.getSdrObjectFromSdrObjList()) != nullptr);
+    for (size_t n = 0; n < rList.GetObjCount();)
+    {
+        SdrObject* pObject(rList.GetObj(n));
+        SdrObjList* pMembers(pObject->GetSubList());
+        E3dScene* p3DGroup(bInAScene ? DynCastE3dScene(pObject) : nullptr);
+        if (!pMembers)
+        {
+            ++n;
+            continue;
+        }
+        dropTheGroupsThatAddNothing(*pMembers);
+        if (!p3DGroup && !dynamic_cast<SdrObjGroup*>(pObject))
+        {
+            ++n;
+            continue;
+        }
+        const size_t nMembers(pMembers->GetObjCount());
+        if (p3DGroup)
+        {
+            const basegfx::B3DHomMatrix aTransform(p3DGroup->GetTransform());
+            const rtl::Reference<SdrObject> xGroup(rList.NbcRemoveObject(n));
+            for (size_t nMember = 0; nMember < nMembers; ++nMember)
+            {
+                const rtl::Reference<SdrObject> xMember(pMembers->NbcRemoveObject(0));
+                if (E3dObject* pMember = DynCastE3dObject(xMember.get());
+                    pMember && !aTransform.isIdentity())
+                    pMember->NbcSetTransform(aTransform * pMember->GetTransform());
+                rList.NbcInsertObject(xMember.get(), n + nMember);
+            }
+            n += nMembers;
+            continue;
+        }
+        if (nMembers == 1)
+        {
+            const rtl::Reference<SdrObject> xOnly(pMembers->NbcRemoveObject(0));
+            const rtl::Reference<SdrObject> xGroup(rList.NbcRemoveObject(n));
+            rList.NbcInsertObject(xOnly.get(), n);
+        }
+        ++n;
+    }
+}
+
+// the font heights in the set, as many times as large, where they are given in it; a height in
+// proportion to another one stays as it is
+void scaleTheFontHeights(SfxItemSet& rSet, double fFactor, bool bOnlyTheGivenOnes)
+{
+    for (const sal_uInt16 nWhich : { EE_CHAR_FONTHEIGHT, EE_CHAR_FONTHEIGHT_CJK,
+                                     EE_CHAR_FONTHEIGHT_CTL })
+    {
+        if (bOnlyTheGivenOnes && rSet.GetItemState(nWhich, false) != SfxItemState::SET)
+            continue;
+        std::unique_ptr<SvxFontHeightItem> pHeight(
+            static_cast<const SvxFontHeightItem&>(rSet.Get(nWhich)).Clone());
+        if (pHeight->GetProp() != 100)
+            continue;
+        pHeight->SetHeight(basegfx::fround(pHeight->GetHeight() * fFactor));
+        rSet.Put(std::move(pHeight));
+    }
+}
+
+void scaleTheHeightsInTheText(SdrTextObj& rText, const OutlinerParaObject& rParagraphs,
+                              double fFactor);
+
+/*
+    the texts of the object and of what it holds, as many times as large: the heights the object
+    gives its text and the ones given to parts of the text. a picture of the object stretched
+    stretches its text with it, a copy that is stretched keeps the size of its text without this
+*/
+void scaleTheTexts(SdrObject& rObject, double fFactor)
+{
+    if (SdrObjList* pMembers = rObject.GetSubList())
+    {
+        for (const rtl::Reference<SdrObject>& rMember : *pMembers)
+            scaleTheTexts(*rMember, fFactor);
+        return;
+    }
+    SdrTextObj* pText(DynCastSdrTextObj(&rObject));
+    if (!pText || !pText->HasText())
+        return;
+
+    // the heights in the text first, as the height given to the object is written into its text
+    // too and is not to be scaled twice
+    const SfxItemSet aBefore(rObject.GetMergedItemSet());
+    if (const OutlinerParaObject* pParagraphs = pText->GetOutlinerParaObject())
+        scaleTheHeightsInTheText(*pText, *pParagraphs, fFactor);
+    SfxItemSet aSet(aBefore);
+    scaleTheFontHeights(aSet, fFactor, false);
+    rObject.SetMergedItemSet(aSet);
+}
+
+// the heights given to paragraphs and parts of the text, as many times as large
+void scaleTheHeightsInTheText(SdrTextObj& rText, const OutlinerParaObject& rParagraphs,
+                              double fFactor)
+{
+    std::unique_ptr<SdrOutliner> pOutliner(
+        SdrMakeOutliner(OutlinerMode::TextObject, rText.getSdrModelFromSdrObject()));
+    pOutliner->SetText(rParagraphs);
+    EditEngine& rEngine(pOutliner->GetEditEngine());
+    for (sal_Int32 nParagraph = 0; nParagraph < rEngine.GetParagraphCount(); ++nParagraph)
+    {
+        SfxItemSet aParagraph(rEngine.GetParaAttribs(nParagraph));
+        scaleTheFontHeights(aParagraph, fFactor, true);
+        rEngine.SetParaAttribs(nParagraph, aParagraph);
+
+        std::vector<EECharAttrib> aAttributes;
+        rEngine.GetCharAttribs(nParagraph, aAttributes);
+        for (const EECharAttrib& rAttribute : aAttributes)
+        {
+            const sal_uInt16 nWhich(rAttribute.pAttr->Which());
+            if (nWhich != EE_CHAR_FONTHEIGHT && nWhich != EE_CHAR_FONTHEIGHT_CJK
+                && nWhich != EE_CHAR_FONTHEIGHT_CTL)
+                continue;
+            SfxItemSet aPart(rEngine.GetEmptyItemSet());
+            aPart.Put(*rAttribute.pAttr);
+            scaleTheFontHeights(aPart, fFactor, true);
+            rEngine.QuickSetAttribs(
+                aPart, ESelection(nParagraph, rAttribute.nStart, nParagraph, rAttribute.nEnd));
+        }
+    }
+    rText.NbcSetOutlinerParaObject(pOutliner->CreateParaObject());
+}
+
+/*
+    The shapes a chart draws itself, copied into that model, placed on the logic rectangle as the
+    chart's picture is: the range round the shapes on its page onto that
+    rectangle. Nothing for an object that is no chart, or whose page is measured in another unit.
+    The names the chart gives its parts mean nothing outside of it, so the copies have none.
+    Several shapes come in one group, a single one as it is.
+*/
+rtl::Reference<SdrObject> copyTheShapesOfTheChart(SdrOle2Obj& rChart,
+                                                  const tools::Rectangle& rLogicRect,
+                                                  SdrModel& rModel)
+{
+    if (!rChart.IsChart())
+        return nullptr;
+    const cpo::uno::Reference<frame::XModel> xModel(rChart.getXModel());
+    const cpo::uno::Reference<drawing::XDrawPageSupplier> xSupplier(xModel, cpo::uno::UNO_QUERY);
+    if (!xSupplier.is())
+        return nullptr;
+    // the shapes on the page are built anew for the chart as it is now
+    ChartHelper::updateChart(xModel);
+    SvxDrawPage* pDrawPage(comphelper::getFromUnoTunnel<SvxDrawPage>(xSupplier->getDrawPage()));
+    SdrPage* pPage(pDrawPage ? pDrawPage->GetSdrPage() : nullptr);
+    if (!pPage || !pPage->GetObjCount()
+        || pPage->getSdrModelFromSdrPage().GetScaleUnit() != rModel.GetScaleUnit())
+        return nullptr;
+
+    const tools::Rectangle aRange(pPage->GetAllObjBoundRect());
+    if (aRange.IsEmpty() || aRange.GetWidth() <= 0 || aRange.GetHeight() <= 0)
+        return nullptr;
+
+    rtl::Reference<SdrObjGroup> xGroup(new SdrObjGroup(rModel));
+    SdrObjList* pMembers(xGroup->GetSubList());
+    for (const rtl::Reference<SdrObject>& rShape : *pPage)
+        pMembers->NbcInsertObject(rShape->CloneSdrObject(rModel).get());
+    dropWhatPaintsNothing(*pMembers);
+    if (!pMembers->GetObjCount())
+        return nullptr;
+    dropTheGroupsThatAddNothing(*pMembers);
+
+    // the group made here holds one object where the chart's page held a single one
+    rtl::Reference<SdrObject> xResult(xGroup);
+    if (pMembers->GetObjCount() == 1)
+        xResult = pMembers->NbcRemoveObject(0);
+
+    xResult->SetName(OUString());
+    if (SdrObjList* pInside = xResult->GetSubList())
+    {
+        SdrObjListIter aAll(pInside, SdrIterMode::DeepWithGroups);
+        while (aAll.IsMore())
+            aAll.Next()->SetName(OUString());
+    }
+
+    const double fWidths(double(rLogicRect.GetWidth()) / aRange.GetWidth());
+    const double fHeights(double(rLogicRect.GetHeight()) / aRange.GetHeight());
+    // the texts grow as the chart's picture shows them, by the smaller of the two, so no text
+    // takes more room than it had there
+    if (const double fTexts(std::min(fWidths, fHeights)); std::abs(fTexts - 1.0) > 0.001)
+        scaleTheTexts(*xResult, fTexts);
+    xResult->NbcResize(aRange.TopLeft(), fWidths, fHeights);
+    xResult->NbcMove(Size(rLogicRect.Left() - aRange.Left(), rLogicRect.Top() - aRange.Top()));
+    return xResult;
+}
+}
+
 void SdrEditView::DoImportMarkedMtf(SvdProgressInfo *pProgrInfo)
 {
     const bool bUndo = IsUndoEnabled();
@@ -2286,11 +2518,30 @@ void SdrEditView::DoImportMarkedMtf(SvdProgressInfo *pProgrInfo)
         SdrOle2Obj* pOle2 = dynamic_cast<SdrOle2Obj*>(pObj);
         if (pOle2)
         {
-            if (const Graphic* pGraphic = pOle2->GetGraphic())
+            // a chart breaks into the shapes it draws, others into their picture, several pieces
+            // into one group
+            aLogicRect = pOle2->GetLogicRect();
+            if (const rtl::Reference<SdrObject> xShapes
+                = copyTheShapesOfTheChart(*pOle2, aLogicRect, GetModel()))
             {
-                aLogicRect = pOle2->GetLogicRect();
+                xShapes->NbcSetLayer(pObj->GetLayer());
+                pOL->NbcInsertObject(xShapes.get(), nInsPos);
+                nInsCnt = 1;
+            }
+            else if (const Graphic* pGraphic = pOle2->GetGraphic())
+            {
                 ImpSdrGDIMetaFileImport aFilter(GetModel(), pObj->GetLayer(), aLogicRect);
                 nInsCnt = aFilter.DoImport(pGraphic->GetGDIMetaFile(), *pOL, nInsPos, pProgrInfo);
+                if (nInsCnt > 1)
+                {
+                    rtl::Reference<SdrObjGroup> xGroup(new SdrObjGroup(GetModel()));
+                    for (size_t n = 0; n < nInsCnt; ++n)
+                        xGroup->GetSubList()->NbcInsertObject(
+                            pOL->NbcRemoveObject(nInsPos).get());
+                    xGroup->NbcSetLayer(pObj->GetLayer());
+                    pOL->NbcInsertObject(xGroup.get(), nInsPos);
+                    nInsCnt = 1;
+                }
             }
         }
 

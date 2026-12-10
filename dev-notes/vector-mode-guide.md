@@ -818,6 +818,10 @@ band, and the groups and diagrams among them get none of their own.
   the editing and keeps the object selected, as Escape does. Break ends the editing and breaks
   the object with the changes made in it. What lies around it is shown as around an entered
   group, and no more covered in white.
+- A chart breaks into the shapes it draws, a 3D chart into one 3D scene holding its 3D objects.
+  Its texts grow with the chart where its picture was stretched to its frame. Several shapes
+  come in one group, a group holding just one object is left out. Any other embedded object
+  breaks into what its picture holds, several pieces into one group as well.
 - On a low band, buttons that do not fit are left out from the bottom up.
 - The column hides while you drag, and comes back where the drag ends.
 
