@@ -537,8 +537,8 @@ void SwTextPainter::DrawTextLine( const SwRect &rPaint, SwSaveClip &rClip,
             else
             {
                 // adjust the hyphen at custom spacing
-                if ( pPor->Width() > 0 && pPor->InHyphGrp() && ( m_pCurr->GetLetterSpacing() > 0 ||
-                            m_pCurr->GetScaleWidthSpacing() > 0 ) &&
+                if ( pPor->Width() > 0 && pPor->InHyphGrp() && ( m_pCurr->GetLetterSpacing() != 0 ||
+                            m_pCurr->GetScaleWidthSpacing() != 0 ) &&
                                 m_pCurr->GetFirstPortion()->GetLen() == m_pCurr-> GetLetterCount() )
                 {
                     GetInfo().X( GetInfo().X() +

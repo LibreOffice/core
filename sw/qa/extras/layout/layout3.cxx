@@ -4030,6 +4030,12 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter3, testTdf174841)
             // There should be 1 character, the hyphen of the second line
             // (This was 73: missing hyphen in the PDF/WMF export)
             CPPUNIT_ASSERT_EQUAL(size_t(1), pDXArray.size());
+
+            // tdf#174839 fix exceeding hyphen
+            // This was 11203, now 10972
+            auto nX = pTextArrayAction->GetPoint().X();
+            CPPUNIT_ASSERT_LESS(sal_Int32(11000), sal_Int32(nX));
+
             break;
         }
     }
