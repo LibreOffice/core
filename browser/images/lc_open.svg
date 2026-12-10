@@ -1,6 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
-  <path class="icon-white" fill="rgb(250, 250, 250)" d="M3 5H7.293L10.293 8H18V19H3Z"/>
-  <path class="icon-primary" fill="rgb(58, 58, 56)" d="M3 4H7.707L10.707 7H18A1 1 0 0 1 19 8V10H18V8H10.293L7.293 5H3V20H2V5A1 1 0 0 1 3 4Z"/>
-  <path class="icon-primary" fill="rgb(58, 58, 56)" fill-rule="evenodd" d="M5.14 10H22.194L18.86 20H1.806ZM5.86 11L3.194 19H18.14L20.806 11Z"/>
-  <path class="icon-white" fill="rgb(250, 250, 250)" d="M5.86 11H20.806L18.14 19H3.194Z"/>
+  <g transform="translate(1 0)">
+    <path class="icon-white" fill="rgb(250, 250, 250)" d="M3 5H7.293L10.293 8H18V19H3Z"/>
+    <path class="icon-primary" fill="rgb(58, 58, 56)" d="M3 4H7.707L10.707 7H18A1 1 0 0 1 19 8V10H18V8H10.293L7.293 5H3V20H2V5A1 1 0 0 1 3 4Z"/>
+    <path class="icon-primary" fill="rgb(58, 58, 56)" fill-rule="evenodd" d="M5.14 10H22.194L18.86 20H1.806ZM5.86 11L3.194 19H18.14L20.806 11Z"/>
+    <path class="icon-white" fill="rgb(250, 250, 250)" d="M5.86 11H20.806L18.14 19H3.194Z"/>
+  </g>
 </svg>
