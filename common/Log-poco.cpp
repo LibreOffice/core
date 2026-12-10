@@ -741,6 +741,18 @@ namespace Log
         channel.setArchiveStrategy(strategy);
     }
 
+    /// Opens the channel and waits until the earlier log it archives is compressed, so that the
+    /// process can fork with no other thread running. The compression runs in a thread of the
+    /// archive strategy, which FileChannel does not expose, so this closes the channel, which waits
+    /// for that thread and ends it, and opens the channel again. The file is empty by then, so the
+    /// second open archives nothing.
+    void openAndFinishArchiving(Poco::Channel& channel)
+    {
+        channel.open();
+        channel.close();
+        channel.open();
+    }
+
     /// Creates and opens the file channel with the given properties, or returns null, with the
     /// reason in @error, when the file cannot be opened.
     /// Open it now, instead of waiting for the first log message: the Kit would otherwise
@@ -757,7 +769,7 @@ namespace Log
                 channel->setProperty(pair.first, pair.second);
             archiveByCopying(*fileChannel, config);
 
-            channel->open();
+            openAndFinishArchiving(*channel);
             return channel;
         }
         catch (const Poco::Exception& exc)
