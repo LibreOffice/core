@@ -1111,8 +1111,8 @@ std::size_t WopiStorage::uploadThroughFilePlugin(
         auth, sourcePath, uploadPath,
         FileUtil::Stat(originalPath).exists() ? originalPath : std::string(), storageName,
         socketPoll,
-        [this, auth, lockContext, filePath, filePathAnonym, snapshot, uploadPath,
-         saveAsFilename, isSaveAs,
+        [this, auth, lockContext, filePath, filePathAnonym, snapshot = std::move(snapshot),
+         uploadPath, saveAsFilename, isSaveAs,
          isRename, attribs, socketPoll, asyncUploadCallback, storageName,
          profileZone = std::move(profileZone)](FilePlugin::Access access) mutable
         {
