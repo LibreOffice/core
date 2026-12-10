@@ -152,6 +152,8 @@ window.L.Map.include({
 		}
 
 		if (!app.file.fileBasedView || !commentSection) {
+			if (commentSection)
+				commentSection.expectAddedComment();
 			this.sendUnoCommand(command, cleanArgs, true);
 			return;
 		}
@@ -171,6 +173,7 @@ window.L.Map.include({
 				finalArgs.Height = { type: 'int32', value: pick.docBR.y - pick.docTL.y };
 			}
 			this.setPart(pick.partIndex, false);
+			commentSection.expectAddedComment();
 			this.sendUnoCommand(command, finalArgs, true);
 			this.setPart(0, false);
 		});
@@ -303,6 +306,9 @@ export class CommentSection extends CanvasSectionObject {
 	// The comment that this user added since the last layout, such as a posted
 	// reply. It is null when there is none.
 	private addedCommentToShow: Comment = null;
+	// The number of comments and replies that this view has sent for insertion
+	// and that have not come back from core as added yet.
+	private insertionsAwaitingComment: number = 0;
 	// True while the layout moves cards into or out of a page's box. A card
 	// loses the focus for a moment while it moves.
 	public movingCards: boolean = false;
@@ -1368,6 +1374,7 @@ export class CommentSection extends CanvasSectionObject {
 			};
 			var unoCommand = annotation.sectionProperties.data.threaded
 				? '.uno:InsertThreadedComment' : '.uno:InsertAnnotation';
+			this.expectAddedComment();
 			if (app.file.fileBasedView) {
 				this.map.setPart(app.map._docLayer._selectedPart, false);
 				this.map.sendUnoCommand(unoCommand, comment, true /* force */);
@@ -1910,6 +1917,7 @@ export class CommentSection extends CanvasSectionObject {
 				} }
 		};
 
+		this.expectAddedComment();
 		if (app.map._docLayer._docType === 'text' || app.map._docLayer._docType === 'spreadsheet')
 			this.map.sendUnoCommand('.uno:ReplyComment', comment);
 		else if (app.map._docLayer._docType === 'presentation')
@@ -2377,6 +2385,11 @@ export class CommentSection extends CanvasSectionObject {
 		return obj.comment.author === this.map._viewInfo[this.map._docLayer._viewId].username;
 	}
 
+	// Counts a comment or a reply that this view sends to core for insertion.
+	public expectAddedComment(): void {
+		this.insertionsAwaitingComment++;
+	}
+
 	private notifyCommentInserted(data: InsertedComment): void {
 		const parent = data.parent ? data.parent : '0';
 		const type =
@@ -2475,14 +2488,21 @@ export class CommentSection extends CanvasSectionObject {
 
 				if (this.actionPerformedByCurrentUser(obj)) {
 					this.notifyCommentInserted(annotation.sectionProperties.data);
-					// An auto-saved comment is saved because the user left it,
-					// so it is not brought back into view.
-					if (app.map._docLayer._docType === 'text' && !annotation.isAutoSaved())
-						this.addedCommentToShow = annotation;
-					if (!annotation.isRootComment())
-						app.layoutingService.appendLayoutingTask(() => {
-							annotation.scrollDocumentToShowRight();
-						});
+					// Core also reports a comment as added when the layout first
+					// places it, for example on a later page some time after the
+					// document has loaded. The view moves to a comment only when
+					// this view sent it.
+					if (this.insertionsAwaitingComment > 0) {
+						this.insertionsAwaitingComment--;
+						// An auto-saved comment is saved because the user left it,
+						// so it is not brought back into view.
+						if (app.map._docLayer._docType === 'text' && !annotation.isAutoSaved())
+							this.addedCommentToShow = annotation;
+						if (!annotation.isRootComment())
+							app.layoutingService.appendLayoutingTask(() => {
+								annotation.scrollDocumentToShowRight();
+							});
+					}
 				}
 
 				var autoSavedComment = CommentSection.autoSavedComment;

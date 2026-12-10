@@ -263,4 +263,44 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Scroll through document', 
 		});
 	});
 
+	it('The view stays put when a comment of the user is laid out on a later page', function() {
+		let readingPosition;
+
+		// Core reports a comment as added when its page is laid out, which in a long
+		// document can be some time after the load. This comment is by the user of
+		// this view and is on the last page.
+		cy.then(() => {
+			const win = this.win;
+			readingPosition = win.app.activeDocument.activeLayout.viewedRectangle.y1;
+
+			const pages = win.app.file.writer.pageRectangleList;
+			const lastPage = pages[pages.length - 1];
+			const anchorX = lastPage[0] + 1500;
+			const anchorY = lastPage[1] + 1500;
+			const comment = {
+				action: 'Add',
+				id: '9000',
+				parentId: '0',
+				author: win.app.map._viewInfo[win.app.map._docLayer._viewId].username,
+				html: '<div>Laid out after the load</div>',
+				resolved: 'false',
+				dateTime: '2026-12-10T10:00:00',
+				anchorPos: anchorX + ', ' + anchorY + ', 1, 300',
+				textRange: anchorX + ', ' + anchorY + ', 2000, 300',
+				layoutStatus: '1',
+			};
+			win.app.map._docLayer._onMessage('comment: ' + JSON.stringify({ comment: comment }));
+		});
+
+		cy.cGet('#comment-container-9000').should('exist');
+		helper.processToIdle(this.win);
+
+		// The user did not add the comment from this view, so the view stays at the
+		// top of the document.
+		cy.then(() => {
+			const layout = this.win.app.activeDocument.activeLayout;
+			expect(layout.viewedRectangle.y1).to.equal(readingPosition);
+		});
+	});
+
 });
