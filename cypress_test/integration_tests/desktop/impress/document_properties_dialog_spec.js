@@ -43,4 +43,11 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Document Properties dialog
 				expect(field[0].scrollWidth).to.be.at.most(field[0].clientWidth);
 			});
 	});
+
+	it('aligns Comments label with the other field labels on Description tab', function() {
+		cy.cGet('.jsdialog-window .ui-tab').contains('Description').click();
+		cy.cGet('#DescriptionInfoPage').should('be.visible');
+		cy.cGet('#label27').should('have.css', 'text-align', 'right');
+		cy.cGet('#label30').should('have.css', 'text-align', 'right');
+	});
 });

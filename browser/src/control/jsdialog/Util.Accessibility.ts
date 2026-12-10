@@ -231,6 +231,7 @@ JSDialog.GetFormControlTypesInEngine = function () {
 		'edit',
 		'formattedfield',
 		'metricfield',
+		'multilineedit',
 		'combobox',
 		'radiobutton',
 		'checkbox',
