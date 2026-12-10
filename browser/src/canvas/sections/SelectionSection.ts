@@ -430,13 +430,37 @@ abstract class SelectionSection extends CanvasSectionObject {
 		return ObjectHandles.canBeSheared(this.selectedObjects());
 	}
 
-	/// Switches the handle above the selection to the other mode, where shearing is offered.
-	public switchTheHandleMode(): void {
-		if (!this.shearingIsOffered()) return;
+	/// The modes of the handle above the selection: turning, and shearing where it is offered.
+	public handleModes(): HandleModes {
+		const modes: HandleMode[] = [
+			{
+				id: 'turn',
+				text: _('Turn'),
+				draw: (context, at, grown) =>
+					HandleLook.lay(context, 'turning', at, grown),
+			},
+		];
+		if (this.shearingIsOffered())
+			modes.push({
+				id: 'shear',
+				text: _('Shear'),
+				draw: (context, at, grown) =>
+					HandleLook.layShearing(context, at, grown),
+			});
 
-		SelectionSection.shearing =
-			this.handleMode() === 'shear' ? null : this.keyOfTheSelection();
-		this.containerObject.requestReDraw();
+		return {
+			entries: () => modes,
+			current: () => (this.handleMode() === 'shear' ? 1 : 0),
+			choose: (index: number) => {
+				SelectionSection.shearing =
+					modes[index]?.id === 'shear' ? this.keyOfTheSelection() : null;
+			},
+		};
+	}
+
+	/// Switches the handle above the selection to the next mode, where shearing is offered.
+	public switchTheHandleMode(): void {
+		ModeChooser.next(this.handleModes());
 	}
 
 	/// The kind of the handle beside the one above the selection that switches it to the other

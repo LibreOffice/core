@@ -1035,9 +1035,25 @@ class Turn3DInteraction extends SelectionInteraction {
 		return true;
 	}
 
+	/// The modes of the handle that turns in 3D: one for each pair of axes a drag turns about.
+	public static readonly modes: HandleModes = {
+		entries: () =>
+			Turn3DInteraction.pairs.map((pair: string[], index: number) => ({
+				id: pair.join(''),
+				text: _('Turn about %1 and %2')
+					.replace('%1', pair[0].toUpperCase())
+					.replace('%2', pair[1].toUpperCase()),
+				draw: (context, at, grown) =>
+					Turn3DHandle.drawShape(context, at, grown, index),
+			})),
+		current: () => Turn3DInteraction.pairInUse,
+		choose: (index: number) => {
+			Turn3DInteraction.pairInUse = index;
+		},
+	};
+
 	public static switchThePair(): void {
-		Turn3DInteraction.pairInUse =
-			(Turn3DInteraction.pairInUse + 1) % Turn3DInteraction.pairs.length;
+		ModeChooser.next(Turn3DInteraction.modes);
 	}
 
 	/// The handles hide once a drag turns, as they stand where the objects were. A press that has

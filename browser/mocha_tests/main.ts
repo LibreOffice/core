@@ -129,6 +129,7 @@
 /// <reference path="./CalcVectorManager.test.ts" />
 /// <reference path="./LocalCellCursor.test.ts" />
 /// <reference path="./CloneInteraction.test.ts" />
+/// <reference path="./ModeChooser.test.ts" />
 /// <reference path="./LightPreview3D.test.ts" />
 /// <reference path="./TakeApartStates.test.ts" />
 /// <reference path="./Triangulator.test.ts" />

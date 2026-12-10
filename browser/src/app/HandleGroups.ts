@@ -4358,11 +4358,12 @@ class Turn3DHandle extends HandleGroup {
 		context: CanvasRenderingContext2D,
 		at: cool.SimplePoint,
 		grown: number,
+		pairIndex: number = Turn3DInteraction.pairInUse,
 	): string {
 		// a little larger than the handle, as two rings need more room than one symbol
 		const across = 1.4 * Turn3DHandle.size() * app.dpiScale + 2 * grown;
 		const radius = across * 0.42;
-		const pair = Turn3DInteraction.pairs[Turn3DInteraction.pairInUse];
+		const pair = Turn3DInteraction.pairs[pairIndex];
 
 		context.save();
 		context.setTransform(1, 0, 0, 1, at.vX, at.vY);
