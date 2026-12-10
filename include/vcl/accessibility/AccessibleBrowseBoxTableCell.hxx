@@ -19,6 +19,7 @@
 #pragma once
 
 #include <comphelper/accessibletexthelper.hxx>
+#include <rtl/ref.hxx>
 #include <vcl/accessibility/AccessibleBrowseBoxCell.hxx>
 
 class AccessibleBrowseBoxTable;
@@ -30,6 +31,8 @@ class VCL_DLLPUBLIC AccessibleBrowseBoxTableCell final
       public ::comphelper::OCommonAccessibleText
 {
 private:
+    rtl::Reference<AccessibleBrowseBoxTable> m_pTable;
+
     // OCommonAccessibleText
     virtual OUString                        implGetText() final override;
     virtual css::lang::Locale               implGetLocale() override;

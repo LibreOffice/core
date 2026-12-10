@@ -65,13 +65,14 @@ AccessibleBrowseBoxTableCell::AccessibleBrowseBoxTableCell(
     const rtl::Reference<AccessibleBrowseBoxTable>& rpParent,
     vcl::IAccessibleTableProvider& _rBrowseBox, sal_Int32 _nRowPos, sal_uInt16 _nColPos)
     : ImplInheritanceHelper(rpParent, _rBrowseBox, nullptr, _nRowPos, _nColPos)
+    , m_pTable(rpParent)
 {
     const sal_Int32 nIndex = implGetIndexInParent();
     setAccessibleName( _rBrowseBox.GetAccessibleObjectName( AccessibleBrowseBoxObjType::TableCell, nIndex ) );
     setAccessibleDescription( _rBrowseBox.GetAccessibleObjectDescription( AccessibleBrowseBoxObjType::TableCell, nIndex ) );
     // Need to register as event listener
-    if (rpParent.is())
-        rpParent->addEventListener(static_cast<XEventListener*>(this));
+    assert(m_pTable.is());
+    m_pTable->addEventListener(static_cast<XEventListener*>(this));
 }
 
 css::awt::Rectangle SAL_CALL AccessibleBrowseBoxTableCell::getCharacterBounds( sal_Int32 nIndex )
@@ -142,7 +143,7 @@ sal_Int64 AccessibleBrowseBoxTableCell::implCreateStateSet()
 sal_Int32 AccessibleBrowseBoxTableCell::implGetIndexInParent() const
 {
     return (static_cast<sal_Int64>(getRowPos())
-            * static_cast<sal_Int64>(mpBrowseBox->GetColumnCount()))
+            * static_cast<sal_Int64>(m_pTable->getAccessibleColumnCount()))
            + getColumnPos();
 }
 
@@ -282,6 +283,8 @@ sal_Bool SAL_CALL AccessibleBrowseBoxTableCell::scrollSubstringTo( sal_Int32, sa
 }
 void AccessibleBrowseBoxTableCell::disposing( const EventObject& _rSource )
 {
+    m_pTable.clear();
+
     if (_rSource.Source == mxParent)
     {
         dispose();
