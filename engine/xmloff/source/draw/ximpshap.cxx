@@ -52,6 +52,7 @@
 #include <xexptran.hxx>
 #include <com/sun/star/drawing/PolyPolygonBezierCoords.hpp>
 #include <com/sun/star/beans/XPropertySetInfo.hpp>
+#include <com/sun/star/beans/XPropertyState.hpp>
 #include <com/sun/star/drawing/HomogenMatrix3.hpp>
 #include <com/sun/star/graphic/XGraphic.hpp>
 #include <com/sun/star/style/XStyle.hpp>
@@ -611,7 +612,43 @@ void SdXMLShapeContext::SetTransformation()
     aUnoMatrix.Line3.Column2 = 0;
     aUnoMatrix.Line3.Column3 = 1;
 
+    // The smallest size the text of a shape may take is the one the file gives it. Putting the
+    // shape where the file puts it carries the size of its frame over to that smallest size,
+    // the way it does for a user dragging the shape to a new size, so the two sizes the file
+    // gives separately would end up as one. Keep the one the file gives the text.
+    static constexpr OUString aSmallestTextSize[]
+        = { u"TextMinimumFrameWidth"_ustr, u"TextMinimumFrameHeight"_ustr };
+    std::vector<std::pair<OUString, uno::Any>> aFromTheFile;
+    try
+    {
+        uno::Reference<beans::XPropertyState> xState(mxShape, uno::UNO_QUERY);
+        uno::Reference<beans::XPropertySetInfo> xInfo(mxShape->getPropertySetInfo());
+        if (xState.is() && xInfo.is())
+        {
+            for (const auto& rName : aSmallestTextSize)
+            {
+                if (xInfo->hasPropertyByName(rName)
+                    && xState->getPropertyState(rName) == beans::PropertyState_DIRECT_VALUE)
+                    aFromTheFile.emplace_back(rName, mxShape->getPropertyValue(rName));
+            }
+        }
+    }
+    catch (const uno::Exception&)
+    {
+        aFromTheFile.clear();
+    }
+
     mxShape->setPropertyValue(u"Transformation"_ustr, Any(aUnoMatrix));
+
+    try
+    {
+        for (const auto& [rName, rValue] : aFromTheFile)
+            mxShape->setPropertyValue(rName, rValue);
+    }
+    catch (const uno::Exception&)
+    {
+        TOOLS_WARN_EXCEPTION("xmloff", "keeping the smallest text size of a shape");
+    }
 }
 
 void SdXMLShapeContext::SetStyle( bool bSupportsStyle /* = true */)

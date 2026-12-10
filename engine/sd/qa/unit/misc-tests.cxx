@@ -2410,6 +2410,23 @@ CPPUNIT_TEST_FIXTURE(SdMiscTest, testPresentationWithoutSlidesStartsWithTitleSli
                          xSlide->getPropertyValue(u"Layout"_ustr).get<sal_Int16>());
 }
 
+CPPUNIT_TEST_FIXTURE(SdMiscTest, testATextFrameKeepsTheSmallestSizeTheFileGivesIt)
+{
+    loadFromFile(u"odp/text-frame-smallest-size.odp");
+    uno::Reference<beans::XPropertySet> xShape(getShapeFromPage(0, 0));
+    sal_Int32 nMinimumHeight = 0;
+    xShape->getPropertyValue(u"TextMinimumFrameHeight"_ustr) >>= nMinimumHeight;
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1000), nMinimumHeight);
+
+    saveAndReload(TestFilter::ODP);
+
+    // The frame grows to fit its text, and the smallest size its text may have stays the one
+    // the file gives it. It used to take the size of the frame on the first save.
+    xShape = getShapeFromPage(0, 0);
+    xShape->getPropertyValue(u"TextMinimumFrameHeight"_ustr) >>= nMinimumHeight;
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1000), nMinimumHeight);
+}
+
 CPPUNIT_TEST_FIXTURE(SdMiscTest, testMasterPlaceholderKeepsItsMinimumHeight)
 {
     createSdImpressDoc();
