@@ -694,6 +694,13 @@ function clipboardTextShouldBeDifferentThan(text) {
 	cy.log('<< clipboardTextShouldBeDifferentThan - end');
 }
 
+// The address of the admin console of the coolwsd under test, logged in as the admin user. It is
+// under the service root of the server, which is empty unless the run sets one.
+function adminConsoleUrl() {
+	return 'http://admin:admin@' + Cypress.env('SERVER') + ':' + Cypress.env('SERVER_PORT') +
+		Cypress.env('SERVICE_ROOT') + '/browser/dist/admin/admin.html';
+}
+
 // This method is intended to call after each test case.
 // We use this method to close the document, before step
 // on to the next test case.
@@ -749,9 +756,7 @@ function closeDocument(filePath) {
 		}
 
 		// Make sure that the document is closed
-		cy.visit('http://admin:admin@' + Cypress.env('SERVER') + ':' +
-			Cypress.env('SERVER_PORT') +
-			'/browser/dist/admin/admin.html');
+		cy.visit(adminConsoleUrl());
 
 		// We have all lines of document infos as one long string.
 		// We have PID number before the file names, with matching
@@ -1693,6 +1698,7 @@ module.exports.expectTextForClipboard = expectTextForClipboard;
 module.exports.matchClipboardText = matchClipboardText;
 module.exports.clipboardTextShouldBeDifferentThan = clipboardTextShouldBeDifferentThan;
 module.exports.closeDocument = closeDocument;
+module.exports.adminConsoleUrl = adminConsoleUrl;
 module.exports.initAliasToNegative = initAliasToNegative;
 module.exports.doIfInCalc = doIfInCalc;
 module.exports.doIfInImpress = doIfInImpress;

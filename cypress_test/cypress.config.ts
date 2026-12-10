@@ -29,6 +29,8 @@ export default defineConfig({
 	env: {
 		USER_INTERFACE: process.env.USER_INTERFACE,
 		WSD_VERSION_HASH: process.env.COOLWSD_VERSION_HASH,
+		// The path that coolwsd serves everything under, or empty.
+		SERVICE_ROOT: process.env.SERVICE_ROOT || '',
 		// Absolute path of the presets the dev WOPI server offers, in the builddir.
 		PRESETS_ROOT: process.env.PRESETS_ROOT,
 		visualRegressionType: 'regression',
