@@ -3,30 +3,33 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Writer-Intro-Template.odt\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
+"PO-Revision-Date: 2026-12-10 10:24+0000\n"
+"Last-Translator: Stephan Paternotte <stephan-"
+"p@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Dutch <https://hosted.weblate.org/projects/collabora-online/"
+"desktop-apps/writer-intro-template/nl/>\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 #. content.xml
 msgid "Collabora Office Text Document"
-msgstr ""
+msgstr "Collabora Office Tekstdocument"
 
 #. content.xml
 msgid "Introduction template — get to know the product in 8 short chapters"
-msgstr ""
+msgstr "Introductiesjabloon — leer het product kennen in 8 korte hoofdstukken"
 
 #. content.xml
 msgid "01 👋 INTRODUCTION"
-msgstr ""
+msgstr "01 👋 INTRODUCTIE"
 
 #. content.xml
 msgid "Get to know the product"
-msgstr ""
+msgstr "Maak kennis met het product"
 
 #. content.xml
 msgid ""
@@ -34,6 +37,9 @@ msgid ""
 "and share text documents in a simple and straightforward way. You can work "
 "alone on a document, or collaboratively as part of a team."
 msgstr ""
+"<1>Collabora Office-tekstdocument</1> is een tool waarmee u tekstdocumenten "
+"op een eenvoudige manier kunt maken, bewerken en delen. U kunt alleen aan "
+"een document werken of samenwerken als onderdeel van een team."
 
 #. content.xml
 msgid ""
@@ -42,56 +48,68 @@ msgid ""
 "<3>page layout</3>, <4>tables and images</4>, <5>navigation</5>, <6>track "
 "changes, the AI assistant</6>, and <7>collaboration</7>."
 msgstr ""
+"<1>Dit introductiesjabloon helpt u op weg en verkent enkele van de "
+"belangrijkste kenmerken van het product, waaronder </1><2>tekst en opmaak</2>"
+", <3>pagina-indeling</3>, <4>tabellen en afbeeldingen</4>, <5>navigatie</5>, "
+"<6>wijzigingen bijhouden en de AI-assistent</6>, en <7>samenwerking</7>."
 
 #. content.xml (sheet 'Table1'); content.xml (sheet 'Table2'); content.xml
 #. (sheet 'Table3'); content.xml (sheet 'Table4'); content.xml (sheet
 #. 'Table5'); content.xml (sheet 'Table6'); content.xml (sheet 'Table7');
 #. content.xml (sheet 'Table8')
 msgid "TRY IT"
-msgstr ""
+msgstr "PROBEER HET"
 
 #. content.xml (sheet 'Table1')
 msgid "<1>R</1>ead through each chapter in order to take the full tour."
-msgstr ""
+msgstr "<1>N</1>eem elk hoofdstuk aandachtig door voor de volledige tour."
 
 #. content.xml (sheet 'Table1')
 msgid "Or jump to a specific chapter using the Navigation panel on the left."
 msgstr ""
+"Of ga naar een specifiek hoofdstuk met behulp van het navigatiepaneel aan de "
+"linkerkant."
 
 #. content.xml (sheet 'Table1')
 msgid ""
 "<1>T</1>ry out each <2>“Try it”</2> exercise as you go — it’s the fastest "
 "way to learn."
 msgstr ""
+"<1>V</1>oer onderweg elke <2>“Probeer het”</2>-oefening uit — het is de "
+"snelste manier om te leren."
 
 #. content.xml (sheet 'Table1'); content.xml (sheet 'Table2'); content.xml
 #. (sheet 'Table3'); content.xml (sheet 'Table4'); content.xml (sheet
 #. 'Table5'); content.xml (sheet 'Table6'); content.xml (sheet 'Table7');
 #. content.xml (sheet 'Table8')
 msgid "USEFUL TIP"
-msgstr ""
+msgstr "NUTTIGE TIP"
 
 #. content.xml (sheet 'Table1')
 msgid ""
 "Each chapter has the same shape: a short description, a Try it exercise, and"
 " a useful tip."
 msgstr ""
+"Elk hoofdstuk heeft dezelfde vorm: een korte beschrijving, een Probeer het-"
+"oefening en een handige tip."
 
 #. content.xml (sheet 'Table1')
 msgid "There’s no right order — read what you need, when you need it."
 msgstr ""
+"Er is geen goede volgorde — lees wat u nodig heeft, wanneer u het nodig "
+"heeft."
 
 #. content.xml
 msgid "→ Next Chapter: <1>🖋</1> Text & Formatting"
-msgstr ""
+msgstr "→ Volgende hoofdstuk: <1>🖋</1> Tekst & opmaak"
 
 #. content.xml
 msgid "02 🖋 TEXT & FORMATTING"
-msgstr ""
+msgstr "02 🖋 TEKST & OPMAAK"
 
 #. content.xml
 msgid "Format your text using direct formatting or styles"
-msgstr ""
+msgstr "Maak uw tekst op met behulp van directe opmaak of stijlen"
 
 #. content.xml
 msgid ""
@@ -101,6 +119,12 @@ msgid ""
 "a consistent set of properties (font, size, colour, spacing) to many "
 "paragraphs at once."
 msgstr ""
+"Geef uw tekst opmaak om een document duidelijk, gestructureerd en "
+"gemakkelijk leesbaar te maken. U kunt tekst op twee manieren opmaken: <1>"
+"directe opmaak</1> — selecteer tekst en pas wijzigingen toe zoals vetgedrukt "
+"of kleur — of <2>alineastijlen</2> die een consistente reeks eigenschappen "
+"toepassen (lettertype, grootte, kleur, spatiëring) voor veel alinea's "
+"tegelijk."
 
 #. content.xml
 msgid ""
@@ -108,18 +132,25 @@ msgid ""
 "change a style, every paragraph using it updates automatically. The same "
 "logic powers how master slides work in presentations."
 msgstr ""
+"Stijlen zijn de snelste manier om een lang document consistent te houden: "
+"wanneer u een stijl wijzigt, wordt elke alinea die deze gebruikt automatisch "
+"bijgewerkt. Hoofddia's in presentaties werken op dezelfde manier."
 
 #. content.xml (sheet 'Table2')
 msgid ""
 "Type a heading, then apply a Heading style from the <1>Style</1> dropdown in"
 " the Notebook bar."
 msgstr ""
+"Typ een kop en pas vervolgens een kopstijl toe vanuit de vervolgkeuzelijst "
+"<1>Stijl</1> in de notebookbalk."
 
 #. content.xml (sheet 'Table2')
 msgid ""
 "Select a paragraph and change its font, size, or weight using the <1>Format "
 "tab</1>."
 msgstr ""
+"Selecteer een alinea en wijzig het lettertype, de grootte of het gewicht "
+"ervan met behulp van het tabblad <1>Opmaak</1>."
 
 #. content.xml (sheet 'Table2')
 msgid ""
@@ -128,6 +159,11 @@ msgid ""
 " choose <5>Edit Style</5> — every paragraph using that style updates at "
 "once. Style list is also available in the Home tab and in the sidebar."
 msgstr ""
+"Klik in het tabblad <1>Opmaak</1> op <2>Stijllijst</2> om de lijst met alle "
+"stijlen te openen. <3>Selecteer de stijl</3> die u wilt bewerken, <4>klik "
+"het met de rechtermuisknop</4> en kies <5>Stijl bewerken</5> — elke "
+"paragraaf met die stijl wordt in één keer bijgewerkt. De stijllijst is ook "
+"beschikbaar in het tabblad Start en in de zijbalk."
 
 #. content.xml (sheet 'Table2')
 msgid ""
