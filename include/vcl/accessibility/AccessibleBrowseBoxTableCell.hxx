@@ -34,6 +34,7 @@ private:
     virtual OUString                        implGetText() final override;
     virtual css::lang::Locale               implGetLocale() override;
     virtual void                            implGetSelection( sal_Int32& nStartIndex, sal_Int32& nEndIndex ) override;
+    sal_Int32 implGetIndexInParent() const;
 
 public:
     AccessibleBrowseBoxTableCell(const rtl::Reference<AccessibleBrowseBoxTable>& rpParent,

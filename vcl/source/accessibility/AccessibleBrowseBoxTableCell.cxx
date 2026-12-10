@@ -36,11 +36,6 @@ namespace
         if ( _nIndex >= static_cast<sal_Int32>(_sText.size()) )
             throw css::lang::IndexOutOfBoundsException();
     }
-
-    sal_Int32 getIndex_Impl( sal_Int32 _nRow, sal_uInt16 _nColumn, sal_uInt16 _nColumnCount )
-    {
-        return _nRow * _nColumnCount + _nColumn;
-    }
 }
 using namespace ::com::sun::star::lang;
 using namespace comphelper;
@@ -71,7 +66,7 @@ AccessibleBrowseBoxTableCell::AccessibleBrowseBoxTableCell(
     vcl::IAccessibleTableProvider& _rBrowseBox, sal_Int32 _nRowPos, sal_uInt16 _nColPos)
     : ImplInheritanceHelper(rpParent, _rBrowseBox, nullptr, _nRowPos, _nColPos)
 {
-    sal_Int32 nIndex = getIndex_Impl( _nRowPos, _nColPos, _rBrowseBox.GetColumnCount() );
+    const sal_Int32 nIndex = implGetIndexInParent();
     setAccessibleName( _rBrowseBox.GetAccessibleObjectName( AccessibleBrowseBoxObjType::TableCell, nIndex ) );
     setAccessibleDescription( _rBrowseBox.GetAccessibleObjectDescription( AccessibleBrowseBoxObjType::TableCell, nIndex ) );
     // Need to register as event listener
@@ -144,6 +139,13 @@ sal_Int64 AccessibleBrowseBoxTableCell::implCreateStateSet()
     return nStateSet;
 }
 
+sal_Int32 AccessibleBrowseBoxTableCell::implGetIndexInParent() const
+{
+    return (static_cast<sal_Int64>(getRowPos())
+            * static_cast<sal_Int64>(mpBrowseBox->GetColumnCount()))
+           + getColumnPos();
+}
+
 // XAccessibleContext -----------------------------------------------------
 
 sal_Int64 SAL_CALL AccessibleBrowseBoxTableCell::getAccessibleIndexInParent()
@@ -151,7 +153,7 @@ sal_Int64 SAL_CALL AccessibleBrowseBoxTableCell::getAccessibleIndexInParent()
     SolarMethodGuard aGuard(getMutex());
     ensureIsAlive();
 
-    return (static_cast<sal_Int64>(getRowPos()) * static_cast<sal_Int64>(mpBrowseBox->GetColumnCount())) + getColumnPos();
+    return implGetIndexInParent();
 }
 
 sal_Int32 SAL_CALL AccessibleBrowseBoxTableCell::getCaretPosition(  )
