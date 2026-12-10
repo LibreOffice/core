@@ -2098,6 +2098,55 @@ body.slideshow-presenting-in-window .jsdialog-window.modalpopup {
 	opacity: 0.4;
 }
 
+/* the popup to choose the mode of a handle: a pill of round buttons laid along the selection */
+.mode-chooser {
+	position: fixed;
+	z-index: 1000;
+	display: flex;
+	gap: 4px;
+	padding: 4px;
+	transform-origin: 0 0;
+	border-radius: var(--border-radius-pill);
+	border: 1px solid var(--color-border);
+	background-color: var(--color-background-lighter);
+	box-shadow: 0 2px 6px var(--color-box-shadow);
+	user-select: none;
+}
+
+.mode-chooser-button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 36px;
+	height: 36px;
+	border-radius: 50%;
+	border: 1px solid transparent;
+	cursor: pointer;
+}
+
+.mode-chooser-button.lit,
+.mode-chooser-button:hover {
+	background-color: var(--color-background-dark);
+}
+
+/* the mode in use, marked as a pressed toggle button with a picture is */
+.mode-chooser-button.current {
+	background-color: rgba(var(--doc-type), 0.1);
+	border-color: rgb(var(--doc-type));
+}
+
+.mode-chooser-button.current.lit,
+.mode-chooser-button.current:hover {
+	background-color: rgba(var(--doc-type), 0.2);
+}
+
+.mode-chooser-symbol {
+	width: 36px;
+	height: 36px;
+	pointer-events: none;
+}
+
 .group-button-diagram {
 	background-image: url('images/lc_selecttheme.svg');
 }

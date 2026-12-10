@@ -362,8 +362,24 @@ Switching the mode:
 | How | What happens |
 |---|---|
 | Click the handle | Switches to the other mode. |
-| Rest the mouse on the handle for two seconds | The other mode's symbol comes up beside it on a bar, to the right of the circle or to the left of the slanted rectangle. Move along the bar onto it to switch. Leaving the bar puts it away; a press on the handle does too. |
-| Space or Return, keyboard on the handle | Switches to the other mode. |
+| Space, keyboard on the handle | Switches to the other mode. |
+| Rest the mouse on the handle for two seconds, hold a press on it for half a second, or Return with the keyboard on it | The popup to choose the mode comes up, see below. |
+
+The popup to choose the mode is a pill of round buttons, one for each mode, each with the
+handle's symbol in that mode. It lies along the selection's upper side, with the button of the
+mode in use under the pointer, or on the handle where Return brought it; that button is marked
+as a pressed tool button is. Where it would stick out of the window it moves in.
+
+- Moving the mouse onto a button lights it; resting there half a second shows its name.
+- A click on a button chooses that mode and closes the popup. A press held on the handle may
+  slide along the pill and let go on a mode to choose it.
+- Left and Right go along the buttons, Return chooses the one lit.
+- Esc, a press elsewhere, any other key, or the mouse going more than 48 pixels away for a
+  moment closes it with the mode as it was.
+
+The handle above the selection offers Turn and Shear; the 3D turn handle offers its three pairs
+of axes, see "Turning in 3D". A handle with one mode, a selection that cannot be sheared, has
+no popup.
 
 A shear works as the office's slant does, about the middle of the selection: the upper side
 keeps its direction and length, and the other axis turns by the angle the mouse goes round the
@@ -400,7 +416,7 @@ The angle beside the turn handle shows only while the selection is turned, or in
 mode slanted; at nought it is left out. Beside the mouse, while turning or shearing, it always
 shows. The two angle readings can be switched off in the client's preferences: vectorAngleAtMouse
 for the one beside the mouse, vectorAngleAtHandle for the one beside the handle. How long the mouse
-rests before the bar comes up is vectorOtherModeDelay, in milliseconds.
+rests before the popup comes up is vectorOtherModeDelay, in milliseconds.
 
 ### Other keys
 
@@ -608,15 +624,15 @@ A group is selected as one object. To work on what it holds you enter it.
     object may be sheared. A drag then gives every object the same change of slant, each about
     its own middle and along its own upper side.
   - The keys work the same way: Ctrl + Tab reaches the handles of each object after the band's,
-    an arrow key on one of them does the step to every object, and Return or Space on
-    an object's turn handle switches between turning and shearing.
+    an arrow key on one of them does the step to every object, and Space on an object's
+    turn handle switches between turning and shearing, Return brings up the popup.
   - Each selected 3D scene, or each 3D object selected inside an entered scene, has its own
     handle to turn in 3D in its middle, also where vectorMultiSelection shows the frame's
     handles alone; there is no common one in the middle of all. A drag of one scene's handle
     works out the angles from that scene's size and turns every scene by the same angles, each
-    about its own middle, about the pair of axes in use, one step to undo. A click, or Return or
-    Space, on it switches the pair for all, an arrow key turns all by a step, also held down,
-    and 0 takes the turns in 3D of all of them away.
+    about its own middle, about the pair of axes in use, one step to undo. A click, or Space,
+    on it switches the pair for all, the popup chooses one for all, an arrow key turns all by
+    a step, also held down, and 0 takes the turns in 3D of all of them away.
   The option vectorMultiSelection picks which handles are shown: the frame's, each object's, or
   both (see the options).
 - Inside a group, Tab, Ctrl + Home and Ctrl + End travel the objects of that group.
@@ -690,9 +706,10 @@ the scene; a drag of that handle turns in 3D, as on the desktop:
   depth of the middle of the objects, as the camera sees them. As on the desktop each move turns
   on from where the objects stand, so a drag down after one across tilts the turned objects.
 - Ctrl, Shift and Alt snap each angle to 45, 15 and 5 degrees (the settings of the 2D turn),
-  counted from where the drag began. Space during the drag, a click on the handle, or Return or
-  Space on the handle by keyboard, switches the pair of axes: Y and X, Z and X, Y and Z. The
-  handle shows the pair in use by its two rings.
+  counted from where the drag began. Space during the drag, a click on the handle, or Space
+  on the handle by keyboard, switches the pair of axes: Y and X, Z and X, Y and Z. The popup
+  to choose the mode, as for the turn handle, shows all three. The handle shows the pair in use
+  by its two rings.
 - While turning, the lines of the turned objects are drawn as the scene will look, and the two
   angles are written beside the mouse (vectorAngleAtMouse). Letting go turns them, one step to
   undo, and the scene grows or shrinks on the slide with what it shows. The lines stay until
@@ -1193,7 +1210,7 @@ steps from where the object stood.
 | vectorTurnSnapShift | 15 | The same with Shift, in degrees. |
 | vectorTurnSnapAlt | 5 | The same with Alt, in degrees. With no key held the mouse turns freely. |
 | vectorKeyTurnStep | 1 | The step an arrow key turns or shears by on the handle above the selection, with no key held, in degrees. With Ctrl, Shift or Alt the key goes to the next step of the three above. |
-| vectorOtherModeDelay | 2000 | How long the mouse rests on the handle above the selection before the other mode's symbol comes up beside it, in milliseconds. 0 shows it at once. |
+| vectorOtherModeDelay | 2000 | How long the mouse rests on a handle with modes before the popup to choose one comes up, in milliseconds. 0 shows it at once. |
 | vectorAngleAtMouse | true | Shows the angle beside the mouse while turning or shearing. |
 | vectorAngleAtHandle | true | Shows the turn or the slant of the selection beside the handle above it, while nothing is dragged. |
 

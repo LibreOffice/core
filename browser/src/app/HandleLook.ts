@@ -292,7 +292,7 @@ class HandleLook {
 	*/
 	public static layShearing(
 		context: CanvasRenderingContext2D,
-		at: cool.SimplePoint,
+		at: { vX: number; vY: number },
 		grown: number,
 		turnedBy: number = 0,
 	): string {
@@ -325,7 +325,7 @@ class HandleLook {
 	public static lay(
 		context: CanvasRenderingContext2D,
 		kind: HandleKind,
-		at: cool.SimplePoint,
+		at: { vX: number; vY: number },
 		grown: number,
 		turnedBy?: number,
 	): string {

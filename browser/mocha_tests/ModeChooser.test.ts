@@ -14,7 +14,7 @@ describe('The modes of a handle', function () {
 	function handleWith(count: number): HandleModes & { inUse: number } {
 		const entries: HandleMode[] = [];
 		for (let index = 0; index < count; ++index)
-			entries.push({ id: String(index), text: String(index), draw: () => {} });
+			entries.push({ id: String(index), text: String(index), draw: () => '' });
 		const handle = {
 			inUse: 0,
 			entries: () => entries,

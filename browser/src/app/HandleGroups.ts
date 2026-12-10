@@ -331,6 +331,12 @@ abstract class HandleGroup {
 		return false;
 	}
 
+	/// The modes that handle can be switched between; null for a handle with no modes, as most
+	/// are.
+	public modesOf(_handle: SelectionHandle): HandleModes | null {
+		return null;
+	}
+
 	/*
 		Return and Space on one of its handles do what a click on it does, which opens the menu of
 		a point and does nothing on a weight. Answers whether the key was one of the two, so it
@@ -1497,41 +1503,14 @@ class TurningHandle extends HandleGroup {
 			},
 		];
 
-		/*
-			While the mouse is on it, the handle of the other mode stands beside it along the
-			upper side: to the right of the turning handle, to the left of the shearing one. Both
-			are drawn as large as a handle under the mouse, with a handle between them, and a bar
-			lies behind the two.
-		*/
-		if (this.selection.showsTheOtherMode())
-			handles.push({
-				name: SelectionSection.otherModeKind,
-				kind: SelectionSection.otherModeKind,
-				pointer: '0',
-				point: TurningHandle.placeOfTheOtherMode(
-					point,
-					turnedBy,
-					this.selection.handleMode() === 'shear' ? -1 : 1,
-				),
-				turnedBy: turnedBy,
-			});
-
 		return handles;
 	}
 
-	/// Where the handle of the other mode stands beside the handle above the selection at that
-	/// point, in twips, turned by that angle: on its right for a side of 1, on its left for -1.
-	public static placeOfTheOtherMode(
-		point: cool.Point,
-		turnedBy: number,
-		side: number,
-	): cool.Point {
-		const apart = 2.25 * ShapeHandlesSection.handleSize();
-		const across = cool.SimplePoint.fromCorePixels([apart, apart]);
-		return new cool.Point(
-			point.x + side * Math.cos(turnedBy) * across.x,
-			point.y + side * Math.sin(turnedBy) * across.y,
-		).round();
+	/// the handle above the selection turns or shears
+	public modesOf(handle: SelectionHandle): HandleModes | null {
+		return handle.kind === SelectionSection.turningKind ?
+				this.selection.handleModes()
+			:	null;
 	}
 
 	/*
@@ -1554,18 +1533,16 @@ class TurningHandle extends HandleGroup {
 		return top.dot(out) < 0 ? turn + Math.PI : turn;
 	}
 
-	/// The handle shows the mode it is in, and the one beside it the other mode: the circle for
-	/// turning, the slanted rectangle for shearing.
+	/// The handle shows the mode it is in: the circle for turning, the slanted rectangle for
+	/// shearing.
 	public shape(
 		context: CanvasRenderingContext2D,
 		handle: SelectionHandle,
 		at: cool.SimplePoint,
 		grown: number,
 	): string {
-		const shearing = this.selection.handleMode() === 'shear';
-		const other = handle.kind === SelectionSection.otherModeKind;
 		const color =
-			shearing !== other ?
+			this.selection.handleMode() === 'shear' ?
 				HandleLook.layShearing(context, at, grown, handle.turnedBy)
 			:	HandleLook.lay(context, 'turning', at, grown);
 		return EachObjectHandles.colorOfTheFrame(this.selection) ?? color;
@@ -4201,8 +4178,18 @@ class EachObjectHandles extends HandleGroup {
 		return shearing.ghostChange();
 	}
 
-	/// Return and Space on the handle above an object switch between turning and shearing, as a
-	/// click on it does.
+	/// the handle above an object turns or shears it, the one in the middle of a scene turns
+	/// about a pair of axes
+	public modesOf(handle: SelectionHandle): HandleModes | null {
+		if (handle.kind === EachObjectHandles.turn3DKind)
+			return Turn3DInteraction.modes;
+		if (handle.kind === EachObjectHandles.turningKind)
+			return this.selection.handleModes();
+		return null;
+	}
+
+	/// Space on the handle above an object switches between turning and shearing, as a click on
+	/// it does.
 	public pressByKey(handle: SelectionHandle, event: KeyboardEvent): boolean {
 		if (handle.kind === EachObjectHandles.turn3DKind) {
 			// 0 takes the turns in 3D of all of them away, where there are any
@@ -4356,7 +4343,7 @@ class Turn3DHandle extends HandleGroup {
 	*/
 	public static drawShape(
 		context: CanvasRenderingContext2D,
-		at: cool.SimplePoint,
+		at: { vX: number; vY: number },
 		grown: number,
 		pairIndex: number = Turn3DInteraction.pairInUse,
 	): string {
@@ -4509,6 +4496,11 @@ class Turn3DHandle extends HandleGroup {
 	/// The lines of the last turn stand for the scene until its new picture is there.
 	public outline(): cool.ObjectPathPolygon[] | null {
 		return Turn3DInteraction.linesWhileAnswered();
+	}
+
+	/// the handle turns about one pair of axes of three
+	public modesOf(_handle: SelectionHandle): HandleModes | null {
+		return Turn3DInteraction.modes;
 	}
 
 	public pressByKey(handle: SelectionHandle, event: KeyboardEvent): boolean {

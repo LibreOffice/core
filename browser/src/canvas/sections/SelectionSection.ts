@@ -80,15 +80,20 @@ abstract class SelectionSection extends CanvasSectionObject {
 	}
 
 	/*
-		Space, Return or 0 on a handle the keyboard is on. On the handle above the selection, 0
-		brings the angle of its mode back to nought, the turn or the slant, and once that is
-		nought the other one. Space and Return switch between turning and shearing, where both are
-		offered, as a click on it does. Other handles take no such key.
+		Space, Return or 0 on a handle the keyboard is on. On a handle with modes Return brings
+		up the popup to choose one. On the handle above the selection, 0 brings the angle of its
+		mode back to nought, the turn or the slant, and once that is nought the other one. Space
+		switches between turning and shearing, where both are offered, as a click on it does.
+		Other handles take no such key.
 	*/
 	private pressTheHandle(
 		handle: SelectionHandle,
 		event: KeyboardEvent,
 	): boolean {
+		if (event.key === 'Enter' && this.modesOf(handle)) {
+			this.openTheModeChooser(handle, 'key');
+			return true;
+		}
 		if (this.groupOf(handle)?.pressByKey(handle, event)) return true;
 		if (handle.kind !== SelectionSection.turningKind) return false;
 
@@ -183,6 +188,15 @@ abstract class SelectionSection extends CanvasSectionObject {
 	/// The key of the selected objects, the same for the same objects in any order.
 	private keyOfTheSelection(): string {
 		return SelectionSection.keyOf(this.selectedObjects());
+	}
+
+	/// what a popup to choose a mode belongs to: those objects on the slide shown
+	public static chooserKeyOf(objectIds: number[]): string {
+		return (
+			String(app.map?._docLayer?._selectedPart ?? '') +
+			':' +
+			SelectionSection.keyOf(objectIds)
+		);
 	}
 
 	private static keyOf(objectIds: number[]): string {
@@ -463,206 +477,122 @@ abstract class SelectionSection extends CanvasSectionObject {
 		ModeChooser.next(this.handleModes());
 	}
 
-	/// The kind of the handle beside the one above the selection that switches it to the other
-	/// mode.
-	public static readonly otherModeKind: string = 'othermode';
-
-	/*
-		Whether the handle that switches to the other mode is shown beside the one above the
-		selection: while the mouse is on that one and shearing is offered.
-	*/
-	private otherModeShown: boolean = false;
-
-	public showsTheOtherMode(): boolean {
-		return this.otherModeShown;
+	/// The modes of that handle, where it has more than one to choose from.
+	private modesOf(handle: SelectionHandle | undefined): HandleModes | null {
+		if (!handle || handle.deactivated) return null;
+		const modes = this.groupOf(handle)?.modesOf(handle) ?? null;
+		return modes && modes.entries().length > 1 ? modes : null;
 	}
 
-	/*
-		The bar behind the handle above the selection and the handle of the other mode while that
-		one is shown, in canvas pixels: the two points its line runs between and how far the bar
-		reaches out from that line. Its ends are half circles around those points, as wide as the
-		bar. The points are the middles of the two handles, and beyond the one that shows the
-		slanted symbol of shearing the line goes on a little, since that symbol is wider than the
-		circle and needs more room to the end. Nothing while the handle of the other mode is not
-		shown.
-	*/
-	private barToTheOtherMode(): {
-		from: cool.Point;
-		to: cool.Point;
-		reach: number;
-	} | null {
-		if (!this.otherModeShown) return null;
-
-		const shown = this.handles();
-		const from = shown.find(
-			(handle: SelectionHandle) => handle.kind === SelectionSection.turningKind,
-		);
-		const to = shown.find(
-			(handle: SelectionHandle) =>
-				handle.kind === SelectionSection.otherModeKind,
-		);
-		if (!from || !to) return null;
-
-		const start = HandleLook.drawnAt(from);
-		const end = HandleLook.drawnAt(to);
-		const a = new cool.Point(start.vX, start.vY);
-		const b = new cool.Point(end.vX, end.vY);
-		const length = b.subtract(a).length();
-		if (!length) return null;
-
-		const size = ShapeHandlesSection.handleSize();
-		const along = b.subtract(a).multiplyBy((0.5 * size) / length);
-		const shearingFirst = this.handleMode() === 'shear';
-		return {
-			from: shearingFirst ? a.subtract(along) : a,
-			to: shearingFirst ? b : b.add(along),
-			reach: 1.25 * size,
-		};
-	}
-
-	/*
-		The middle of the bar to the handle of the other mode, the angle it lies at and its half
-		length, in canvas pixels; the half height is how far it reaches out.
-	*/
-	private static layOfTheBar(bar: {
-		from: cool.Point;
-		to: cool.Point;
-		reach: number;
-	}): { middle: cool.Point; turn: number; halfLength: number } {
-		const way = bar.to.subtract(bar.from);
-		return {
-			middle: bar.from.add(way.multiplyBy(0.5)),
-			turn: Math.atan2(way.y, way.x),
-			halfLength: way.length() / 2 + bar.reach,
-		};
-	}
-
-	/// Whether that point on the canvas lies on the bar to the handle of the other mode: no
-	/// further from the line between the two middles than the bar reaches out.
-	private onTheBarToTheOtherMode(mouse: cool.Point): boolean {
-		const bar = this.barToTheOtherMode();
-		if (!bar) return false;
-
-		const way = bar.to.subtract(bar.from);
-		const length = way.length();
-		if (!length) return false;
-
-		const along = Math.max(
-			0,
-			Math.min(length, mouse.subtract(bar.from).dot(way) / length),
-		);
-		const nearest = bar.from.add(way.multiplyBy(along / length));
-		return mouse.distanceTo(nearest) <= bar.reach;
-	}
-
-	/*
-		Draws the bar to the handle of the other mode, behind the handles, where it is shown: a
-		rectangle along the upper side with half circles for ends, filled and edged as a handle
-		under the mouse is, as both handles on it are drawn.
-	*/
-	private drawTheBarToTheOtherMode(): void {
-		const bar = this.barToTheOtherMode();
-		if (!bar) return;
-
-		const lay = SelectionSection.layOfTheBar(bar);
-		const width = lay.halfLength;
-		const height = bar.reach;
-		const corner = height;
-
-		this.context.save();
-		this.context.translate(lay.middle.x, lay.middle.y);
-		this.context.rotate(lay.turn);
-		this.context.beginPath();
-		this.context.moveTo(-width + corner, -height);
-		this.context.arcTo(width, -height, width, height, corner);
-		this.context.arcTo(width, height, -width, height, corner);
-		this.context.arcTo(-width, height, -width, -height, corner);
-		this.context.arcTo(-width, -height, width, -height, corner);
-		this.context.closePath();
-		this.context.fillStyle = HandleLook.colorOfTheKind.turning;
-		this.context.strokeStyle = SelectionSection.underTheMouse(
-			HandleLook.colorOfTheKind.turning,
-		);
-		this.context.lineWidth = 2 * app.dpiScale;
-		this.context.fill();
-		this.context.stroke();
-		this.context.restore();
-	}
-
-	/// The wait before the handle of the other mode comes up, while it runs.
-	private otherModeWait: any = null;
-
-	/// How long the mouse rests on the handle above the selection before the handle of the other
-	/// mode comes up, in milliseconds (vectorOtherModeDelay).
-	private static otherModeDelay(): number {
+	/// How long the mouse rests on a handle with modes before the popup to choose one comes up,
+	/// in milliseconds (vectorOtherModeDelay).
+	private static restDelay(): number {
 		const delay = window.prefs?.getNumber('vectorOtherModeDelay', 2000) ?? 2000;
 		return delay >= 0 ? delay : 2000;
 	}
 
-	/// Puts the handle of the other mode away, and calls off a wait for it.
-	private dropTheOtherMode(): void {
-		if (this.otherModeWait !== null) {
-			app.timerRegistry.clearTimeout(this.otherModeWait);
-			this.otherModeWait = null;
+	/// how long a press is held on a handle with modes, unmoved, before the popup comes up, in
+	/// milliseconds
+	private static readonly holdDelay: number = 500;
+
+	/// the wait while the mouse rests on a handle with modes, and the name of that handle
+	private restWait: any = null;
+	private restingOn: string | null = null;
+
+	/// the wait while a press is held on a handle with modes
+	private holdWait: any = null;
+
+	/// Follows the mouse on the handles: once it has rested on one with modes for a while, the
+	/// popup to choose one comes up there. Going off it calls the wait off.
+	private followTheRest(over: SelectionHandle | undefined): void {
+		const modes =
+			!this.interaction && !ModeChooser.isShown() ? this.modesOf(over) : null;
+		if (!modes || !over) {
+			this.endTheRest();
+			return;
 		}
-		if (this.otherModeShown) {
-			this.otherModeShown = false;
-			this.containerObject.requestReDraw();
-		}
+		if (this.restingOn === over.name) return;
+
+		this.endTheRest();
+		this.restingOn = over.name;
+		this.restWait = app.timerRegistry.setTimeout(
+			'modeChooserRest',
+			() => {
+				this.restWait = null;
+				const handle = this.handles().find(
+					(one: SelectionHandle) => one.name === this.restingOn,
+				);
+				if (handle && !this.interaction)
+					this.openTheModeChooser(handle, 'rest');
+			},
+			SelectionSection.restDelay(),
+		);
+	}
+
+	private endTheRest(): void {
+		if (this.restWait !== null) app.timerRegistry.clearTimeout(this.restWait);
+		this.restWait = null;
+		this.restingOn = null;
+	}
+
+	/// A press on a handle with modes that is held without moving brings the popup up, and the
+	/// press ends there, as no drag came of it.
+	private waitForAHold(handle: SelectionHandle): void {
+		this.endTheHold();
+		if (!this.modesOf(handle)) return;
+
+		this.holdWait = app.timerRegistry.setTimeout(
+			'modeChooserHold',
+			() => {
+				this.holdWait = null;
+				if (this.pressedHandle !== handle) return;
+				this.containerObject.cancelPress();
+				this.interaction = null;
+				this.pressedHandle = null;
+				this.pressedAHandle = false;
+				this.openTheModeChooser(handle, 'press');
+			},
+			SelectionSection.holdDelay,
+		);
+	}
+
+	private endTheHold(): void {
+		if (this.holdWait !== null) app.timerRegistry.clearTimeout(this.holdWait);
+		this.holdWait = null;
 	}
 
 	/*
-		Follows the mouse for the switch to the other mode. Once the mouse has rested on the handle
-		above the selection for a while, the handle of the other mode comes up beside it, with a
-		bar behind both, and stays while the mouse is on the bar, given as the point on the
-		canvas. A press on the handle, which begins a drag, comes before that, so a drag starts
-		without the bar. Reaching that handle switches the mode, and it goes again with the bar,
-		so the mouse stands beside the handle and nothing switches again until it comes back onto
-		it. Answers whether the mode was switched.
+		Brings the popup to choose the mode of that handle up, with the button of the mode in use
+		on the handle, laid along the selection's upper side: the way from its left corner to its
+		right one, or the way the handle is turned by where the corners are not known.
 	*/
-	private followTheOtherMode(
-		over: SelectionHandle | undefined,
-		mouse?: cool.Point,
-	): boolean {
-		if (over?.kind === SelectionSection.otherModeKind) {
-			this.dropTheOtherMode();
-			this.switchTheHandleMode();
-			return true;
-		}
+	private openTheModeChooser(
+		handle: SelectionHandle,
+		opening: ModeChooserOpening,
+	): void {
+		const modes = this.modesOf(handle);
+		if (!modes) return;
 
-		const onTheHandle =
-			over?.kind === SelectionSection.turningKind &&
-			!over.deactivated &&
-			!this.interaction &&
-			this.shearingIsOffered();
+		const drawnAt = HandleLook.drawnAt(handle);
+		const canvas = this.context.canvas.getBoundingClientRect();
+		const scale = app.dpiScale || 1;
+		const corners = this.cornersInView();
+		const angle =
+			corners.length === 4 ?
+				Math.atan2(corners[1].y - corners[0].y, corners[1].x - corners[0].x)
+			:	(handle.turnedBy ?? 0);
 
-		if (this.otherModeShown) {
-			const onTheBar =
-				!over &&
-				!!mouse &&
-				!this.interaction &&
-				this.onTheBarToTheOtherMode(mouse);
-			if (!onTheHandle && !onTheBar) this.dropTheOtherMode();
-			return false;
-		}
-
-		if (!onTheHandle) {
-			this.dropTheOtherMode();
-			return false;
-		}
-
-		if (this.otherModeWait === null)
-			this.otherModeWait = app.timerRegistry.setTimeout(
-				'otherMode',
-				() => {
-					this.otherModeWait = null;
-					if (this.interaction) return;
-					this.otherModeShown = true;
-					this.containerObject.requestReDraw();
-				},
-				SelectionSection.otherModeDelay(),
-			);
-		return false;
+		this.endTheRest();
+		ModeChooser.open(
+			modes,
+			{
+				x: canvas.left + drawnAt.vX / scale,
+				y: canvas.top + drawnAt.vY / scale,
+			},
+			angle,
+			opening,
+			SelectionSection.chooserKeyOf(this.selectedObjects()),
+		);
 	}
 
 	/// What a drag is doing to the selection, null while nothing is being dragged.
@@ -1088,11 +1018,6 @@ abstract class SelectionSection extends CanvasSectionObject {
 	*/
 	isHit(point: number[]): boolean {
 		if (this.handleAt(point[0], point[1], true) !== undefined) return true;
-
-		// The bar to the handle of the other mode belongs to the section while it is shown, so
-		// the mouse stays here on the way along it.
-		if (this.onTheBarToTheOtherMode(new cool.Point(point[0], point[1])))
-			return true;
 
 		return this.groups().some((group: HandleGroup) =>
 			group.takesAPress(point[0], point[1]),
@@ -2367,22 +2292,17 @@ abstract class SelectionSection extends CanvasSectionObject {
 		this.context.save();
 		this.context.setTransform(1, 0, 0, 1, 0, 0);
 
-		this.drawTheBarToTheOtherMode();
-
 		const size = ShapeHandlesSection.handleSize();
 		for (const handle of this.handles()) {
 			const group = this.groupOf(handle);
 			if (!group) continue;
 
 			const point = HandleLook.drawnAt(handle);
-			// The handle of the other mode is drawn as one under the mouse, as large as the
-			// handle it stands beside.
 			const hovered =
 				(!handle.deactivated &&
 					handle.name !== '' &&
 					handle.name === this.hovered) ||
-				handle.lit === true ||
-				handle.kind === SelectionSection.otherModeKind;
+				handle.lit === true;
 
 			/*
 				The handle the keyboard is on is drawn a third larger, at the larger half of its
@@ -4277,8 +4197,9 @@ abstract class SelectionSection extends CanvasSectionObject {
 		if (this.interaction) {
 			this.lastMoved = null;
 
-			// The handle of the other mode goes with the press, and one waiting to come up.
-			this.dropTheOtherMode();
+			// the popup waiting to come up goes with the press, and a held press brings it
+			this.endTheRest();
+			if (handle) this.waitForAHold(handle);
 		}
 
 		this.stopPropagating();
@@ -4306,14 +4227,8 @@ abstract class SelectionSection extends CanvasSectionObject {
 			this.myTopLeft[0] + point.pX,
 			this.myTopLeft[1] + point.pY,
 		];
-		let over = this.handleAt(onCanvas[0], onCanvas[1]);
-		// While a press runs that has not become a drag yet, the handle of the other mode,
-		// which the press took away, stays away.
-		if (
-			!this.interaction &&
-			this.followTheOtherMode(over, new cool.Point(onCanvas[0], onCanvas[1]))
-		)
-			over = undefined;
+		const over = this.handleAt(onCanvas[0], onCanvas[1]);
+		this.followTheRest(over);
 
 		// Off a handle but still on the object, the pointer is the object's again, or the
 		// one it left on a handle would stay: over text the text pointer, the hand where the
@@ -4342,9 +4257,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 
 		// The handle under the mouse is marked, so that it is plain which one a press would
 		// take hold of where several lie close together.
-		// On the bar to the handle of the other mode the one it stands beside stays marked.
-		const hovered =
-			over?.name ?? (this.otherModeShown ? SelectionSection.turningKind : null);
+		const hovered = over?.name ?? null;
 		if (hovered !== this.hovered) {
 			this.hovered = hovered;
 			this.containerObject.requestReDraw();
@@ -4380,6 +4293,10 @@ abstract class SelectionSection extends CanvasSectionObject {
 
 		this.stopPropagating();
 		e.stopPropagation();
+
+		// a press that moves is a drag and brings no popup, a small shake of the hand aside
+		if (Math.hypot(dragDistance[0], dragDistance[1]) > 4 * app.dpiScale)
+			this.endTheHold();
 
 		const onCanvas = point.clone();
 		onCanvas.pX += this.myTopLeft[0];
@@ -4427,6 +4344,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 	}
 
 	onMouseUp(point: cool.SimplePoint, e: MouseEvent): void {
+		this.endTheHold();
 		if (this.pressedTheText) {
 			this.handToTheMouseControl(point, (control, at) =>
 				control.onMouseUp(at, e),
@@ -4446,11 +4364,9 @@ abstract class SelectionSection extends CanvasSectionObject {
 				this.shearingIsOffered()
 			) {
 				// On the handle above the selection a click switches between turning and
-				// shearing instead, where both are offered, and the handle of the other mode
-				// comes up beside it again after the wait.
+				// shearing instead, where both are offered.
 				this.switchTheHandleMode();
 				this.interaction = null;
-				this.followTheOtherMode(this.pressedHandle);
 			} else if (
 				this.pressedHandle?.name &&
 				this.editor?.waitsToBeAdded(this.pressedHandle.name)
@@ -4787,7 +4703,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 
 	/// The mouse has left what is selected, so no handle is under it any more.
 	onMouseLeave(): void {
-		this.followTheOtherMode(undefined);
+		this.endTheRest();
 		if (this.hovered === null) return;
 
 		this.hovered = null;
@@ -4798,6 +4714,10 @@ abstract class SelectionSection extends CanvasSectionObject {
 	/// the container does not hand its release to a section that is gone.
 	onRemove(): void {
 		if (this.interaction) this.containerObject.cancelPress();
+		// the popup to choose a mode goes with the selection, and one waiting to come up
+		this.endTheRest();
+		this.endTheHold();
+		ModeChooser.closeUnlessFor('');
 		this.toldTheStatusBar = null;
 		app.map.statusBar?.showObjectGeometry(null);
 		app.map.statusBar?.showChartPartText(null);
@@ -4854,6 +4774,7 @@ abstract class SelectionSection extends CanvasSectionObject {
 	}
 
 	onDragCancel(): void {
+		this.endTheHold();
 		if (this.pressedTheText) {
 			this.handToTheMouseControl(null, (control) => control.onDragCancel());
 			return;

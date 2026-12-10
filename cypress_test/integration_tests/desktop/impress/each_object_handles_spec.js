@@ -412,9 +412,9 @@ describe(['tagdesktop'], 'The handles of each of several selected shapes', funct
 			});
 		});
 
-		// Return on it switches to shearing
+		// Space on it switches to shearing
 		cy.then(function() {
-			pressOn(win, 'each.' + theShapes(win)[1].id + '.turning', 'Enter');
+			pressOn(win, 'each.' + theShapes(win)[1].id + '.turning', 'Space');
 		});
 
 		cy.wrap(null).should(function() {

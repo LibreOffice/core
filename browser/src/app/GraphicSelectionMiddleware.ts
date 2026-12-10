@@ -1227,6 +1227,8 @@ class GraphicSelection {
 
 	private static makeSelectionSection(): void {
 		const objectIds = this.selectedObjectIDs;
+		// a popup to choose a mode belongs to the selection it came up for
+		ModeChooser.closeUnlessFor(SelectionSection.chooserKeyOf(objectIds));
 		const several = objectIds.length > 1;
 		// An object active in place is edited by itself, with its own undo, so it has no handles;
 		// a part of it selected inside it has the handles the part allows.
