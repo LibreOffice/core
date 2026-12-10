@@ -410,6 +410,7 @@ constexpr auto SUPPORTED_UI_FILES = frozen::make_unordered_set<std::u16string_vi
     u"svx/ui/themecoloreditdialog.ui",
     u"svx/ui/themedialog.ui",
     u"uui/ui/logindialog.ui",
+    u"uui/ui/macrowarnmedium.ui",
     u"uui/ui/masterpassworddlg.ui",
     u"uui/ui/password.ui",
     u"uui/ui/setmasterpassworddlg.ui",
