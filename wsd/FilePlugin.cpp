@@ -171,13 +171,25 @@ std::chrono::seconds getTimeout()
         "storage.wopi.file_plugin.timeout_secs", 60);
 }
 
-/// Starts program with args for the user with accessToken, with the variables env in its
-/// environment as well. Its standard output is a pipe, whose read end, which does not block, goes
-/// to outputFd. what names the call in the log.
+/// The environment of a run for the user with auth, with extra "NAME=value" entries. The user's
+/// secrets go in the environment, because the arguments of a process are visible to every user of
+/// the machine.
+std::vector<std::string> environmentOf(const Authorization& auth,
+                                       std::vector<std::string> extra = {})
+{
+    extra.push_back("WOPI_ACCESS_TOKEN=" + auth.getAccessToken());
+    return extra;
+}
+
+/// The environment of a run for no particular user.
+std::vector<std::string> environmentOfNobody() { return { "WOPI_ACCESS_TOKEN=" }; }
+
+/// Starts program with args and environment. Its standard output is a pipe, whose read end,
+/// which does not block, goes to outputFd. what names the call in the log.
 /// Returns the pid of the program, or -1 when it cannot run.
 pid_t startProgram(const std::string& program, const std::vector<std::string>& args,
-                   const std::string& what, const std::string& accessToken, int& outputFd,
-                   std::vector<std::string> env = {})
+                   const std::string& what, const std::vector<std::string>& environment,
+                   int& outputFd)
 {
     int pipeFds[2];
     if (Syscall::pipe2(pipeFds, O_CLOEXEC) != 0 ||
@@ -188,11 +200,8 @@ pid_t startProgram(const std::string& program, const std::vector<std::string>& a
     }
 
     LOG_DBG("File plugin [" << program << "] " << what << " starts");
-    // The token goes in the environment, because the arguments of a process are visible to
-    // every user of the machine.
-    env.push_back("WOPI_ACCESS_TOKEN=" + accessToken);
-    const pid_t pid =
-        ProcUtil::spawnProgram(program, args, pipeFds[1], env, /*ownProcessGroup=*/true);
+    const pid_t pid = ProcUtil::spawnProgram(program, args, pipeFds[1], environment,
+                                             /*ownProcessGroup=*/true);
     ::close(pipeFds[1]);
     if (pid <= 0)
     {
@@ -363,16 +372,17 @@ Access waitForProgram(pid_t pid, int outputFd, const std::string& program,
     return Access::Failed;
 }
 
-/// Runs program with args for the user with accessToken, and waits for it. What it prints goes
-/// to output, or is dropped when output is null. what names the call in the log.
+/// Runs program with args and environment, and waits for it. What it prints goes to output, or is
+/// dropped when output is null. what names the call in the log.
 /// Returns Allowed when the program exited with status 0, and Refused when it exited with
 /// RefusedExitStatus.
 Access runProgram(const std::string& program, const std::vector<std::string>& args,
-                  const std::string& what, const std::string& accessToken, std::string* output)
+                  const std::string& what, const std::vector<std::string>& environment,
+                  std::string* output)
 {
     const auto start = std::chrono::steady_clock::now();
     int outputFd = -1;
-    const pid_t pid = startProgram(program, args, what, accessToken, outputFd);
+    const pid_t pid = startProgram(program, args, what, environment, outputFd);
     if (pid < 0)
         return Access::Failed;
 
@@ -381,14 +391,13 @@ Access runProgram(const std::string& program, const std::vector<std::string>& ar
     return access;
 }
 
-/// Runs program with args for the user with accessToken and waits for it. what names the call in
-/// the log. Returns what the program printed, or nothing unless it exited with status 0.
+/// Runs program with args for no particular user and waits for it. what names the call in the
+/// log. Returns what the program printed, or nothing unless it exited with status 0.
 std::optional<std::string> runAndRead(const std::string& program,
-                                      const std::vector<std::string>& args,
-                                      const std::string& what, const std::string& accessToken)
+                                      const std::vector<std::string>& args, const std::string& what)
 {
     std::string output;
-    if (runProgram(program, args, what, accessToken, &output) != Access::Allowed)
+    if (runProgram(program, args, what, environmentOfNobody(), &output) != Access::Allowed)
         return std::nullopt;
 
     return output;
@@ -399,7 +408,7 @@ std::optional<std::string> runAndRead(const std::string& program,
 std::optional<std::set<std::string>> askCommands(const std::string& program)
 {
     const std::optional<std::string> output =
-        runAndRead(program, { std::string(Version) }, std::string(Version), std::string());
+        runAndRead(program, { std::string(Version) }, std::string(Version));
     if (!output)
         return std::nullopt;
 
@@ -626,11 +635,11 @@ private:
     std::weak_ptr<ProgramWatch> _watch;
 };
 
-/// Runs program in the given direction from source to target for the user with accessToken, and
-/// waits for it.
+/// Runs program in the given direction from source to target for the user of auth, and waits for
+/// it.
 /// Returns Allowed when the program exited with status 0 and wrote target.
-Access passThrough(std::string_view direction, const std::string& source,
-                   const std::string& target, const std::string& accessToken)
+Access passThrough(std::string_view direction, const std::string& source, const std::string& target,
+                   const Authorization& auth)
 {
     const std::string program = getPath();
     if (program.empty())
@@ -647,9 +656,9 @@ Access passThrough(std::string_view direction, const std::string& source,
     // Whatever is at target now is not the program's output.
     FileUtil::removeFile(target);
 
-    const Access access =
-        runProgram(program, { std::string(direction), source, target },
-                   std::string(direction) + " [" + sourceAnonym + ']', accessToken, nullptr);
+    const Access access = runProgram(program, { std::string(direction), source, target },
+                                     std::string(direction) + " [" + sourceAnonym + ']',
+                                     environmentOf(auth), nullptr);
     if (access != Access::Allowed)
         return access;
 
@@ -678,14 +687,13 @@ void answerLater(const AskedQuestion& question, Access access,
         LOG_WRN("The poll to answer a file plugin question in has stopped, so there is no answer");
 }
 
-/// Runs the program with args for the user with accessToken without waiting for it: onAnswer gets
-/// its answer in the thread of poll, also when it cannot run, as long as the returned Question
-/// lives. what names the call in the log. env holds more variables for its environment.
+/// Runs the program with args and environment without waiting for it: onAnswer gets its answer in
+/// the thread of poll, also when it cannot run, as long as the returned Question lives. what names
+/// the call in the log.
 std::unique_ptr<Question> askProgram(const std::vector<std::string>& args, const std::string& what,
-                                     const std::string& accessToken,
+                                     const std::vector<std::string>& environment,
                                      const std::shared_ptr<SocketPoll>& poll,
-                                     std::function<void(Access)> onAnswer,
-                                     std::vector<std::string> env = {})
+                                     std::function<void(Access)> onAnswer)
 {
     assert(poll && "Expected a poll to answer in");
 
@@ -701,8 +709,7 @@ std::unique_ptr<Question> askProgram(const std::vector<std::string>& args, const
     {
         const auto start = std::chrono::steady_clock::now();
         int outputFd = -1;
-        const pid_t pid =
-            startProgram(program, args, what, accessToken, outputFd, std::move(env));
+        const pid_t pid = startProgram(program, args, what, environment, outputFd);
         if (pid > 0)
             watch = std::make_shared<ProgramWatch>(outputFd, pid, program, what, start,
                                                    question->answer());
@@ -743,7 +750,7 @@ std::optional<std::string> documentName(const std::string& wopiBaseFileName)
     const std::string nameAnonym = Anonymizer::anonymizeUrl(wopiBaseFileName);
     const std::optional<std::string> output =
         runAndRead(program, { std::string(Name), wopiBaseFileName },
-                   std::string(Name) + " [" + nameAnonym + ']', std::string());
+                   std::string(Name) + " [" + nameAnonym + ']');
     if (!output)
         return std::nullopt;
 
@@ -775,14 +782,14 @@ std::unique_ptr<Question> checkAccess(const Authorization& auth, const std::stri
 {
     const std::string what =
         std::string(Join) + " [" + Anonymizer::anonymizeUrl(fileFromWopi) + ']';
-    return askProgram({ std::string(Join), fileFromWopi }, what, auth.getAccessToken(), poll,
+    return askProgram({ std::string(Join), fileFromWopi }, what, environmentOf(auth), poll,
                       std::move(onAnswer));
 }
 
 Access openFile(const Authorization& auth, const std::string& fileFromWopi,
                 const std::string& localFile)
 {
-    return passThrough(In, fileFromWopi, localFile, auth.getAccessToken());
+    return passThrough(In, fileFromWopi, localFile, auth);
 }
 
 std::unique_ptr<Question> saveFile(const Authorization& auth, const std::string& localFile,
@@ -800,7 +807,7 @@ std::unique_ptr<Question> saveFile(const Authorization& auth, const std::string&
         args.push_back(originalFromWopi);
 
     const std::string what = std::string(Out) + " [" + Anonymizer::anonymizeUrl(localFile) + ']';
-    return askProgram(args, what, auth.getAccessToken(), poll,
+    return askProgram(args, what, environmentOf(auth), poll,
                       [fileToWopi, what, onSaved = std::move(onSaved)](Access access)
                       {
                           if (access == Access::Allowed && !FileUtil::Stat(fileToWopi).isFile())
@@ -832,12 +839,13 @@ std::unique_ptr<Question> labelChanged(const Authorization& auth,
 
     const std::string what =
         std::string(Label) + " [" + Anonymizer::anonymizeUrl(wopiBaseFileName) + ']';
-    return askProgram({ std::string(Label), wopiBaseFileName, change.oldClassification,
-                        change.classification },
-                      what, auth.getAccessToken(), poll, std::move(onAnswer),
-                      { "COOL_SECURITY_LABEL_ACTION=" + change.action,
-                        "COOL_SECURITY_LABEL_MARKING=" + change.marking,
-                        "COOL_SECURITY_LABEL_OLD_MARKING=" + change.oldMarking });
+    return askProgram(
+        { std::string(Label), wopiBaseFileName, change.oldClassification, change.classification },
+        what,
+        environmentOf(auth, { "COOL_SECURITY_LABEL_ACTION=" + change.action,
+                              "COOL_SECURITY_LABEL_MARKING=" + change.marking,
+                              "COOL_SECURITY_LABEL_OLD_MARKING=" + change.oldMarking }),
+        poll, std::move(onAnswer));
 }
 
 } // namespace FilePlugin
