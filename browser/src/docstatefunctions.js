@@ -210,6 +210,14 @@ app.isFollowingEditor = function () {
 	return app.following.mode === 'editor';
 };
 
+// Whether the text of a cell of a sheet is being edited.
+app.isEditingCell = function () {
+	const docLayer = app.map._docLayer;
+	return (
+		docLayer.isCalc() && !!docLayer.insertMode && app.file.textCursor.visible
+	);
+};
+
 // The cell cursor while it is visible, the text cursor otherwise.
 app.isOwnCursorInView = function () {
 	let twipsArray;

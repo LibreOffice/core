@@ -231,8 +231,7 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 			return;
 
 		// The selection while a cell is edited is a text selection.
-		const editing = this.insertMode && app.file.textCursor.visible;
-		if (editing || !app.calc.cellCursor.visible)
+		if (app.isEditingCell() || !app.calc.cellCursor.visible)
 			return;
 
 		this.setCellSelection(selection.ranges);
@@ -311,8 +310,7 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 		this.setCellCursor({ col: cursorCell[0], row: cursorCell[1] });
 
 		// The selection while a cell is edited is a text selection.
-		const editing = this.insertMode && app.file.textCursor.visible;
-		if (!editing)
+		if (!app.isEditingCell())
 			this.setCellSelection(state.selection);
 	},
 
@@ -1865,7 +1863,7 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 	_onTextSelectionMsg: function (textMsg) {
 		window.L.CanvasTileLayer.prototype._onTextSelectionMsg.call(this, textMsg);
 		// If this is a cellSelection message, user shouldn't be editing a cell. Below check is for ensuring that.
-		if ((this.insertMode === false || app.file.textCursor.visible === false) && app.calc.cellCursor.visible) {
+		if (!app.isEditingCell() && app.calc.cellCursor.visible) {
 			// When insertMode is false, this is a cell selection message.
 			textMsg = textMsg.replace('textselection:', '').trim();
 			if (textMsg !== 'EMPTY' && textMsg !== '') {

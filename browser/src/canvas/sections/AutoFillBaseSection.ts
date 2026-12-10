@@ -194,8 +194,7 @@ class AutoFillBaseSection extends CanvasSectionObject {
 		// cursor locally.
 		if (LocalCellCursor.isEnabled()) {
 			// The marker can fill whenever it is shown and no cell is edited.
-			const editing = docLayer.insertMode && app.file.textCursor.visible;
-			return this.isSectionShown() && !editing;
+			return this.isSectionShown() && !app.isEditingCell();
 		}
 
 		return !!docLayer._cellAutoFillAreaPixels;
