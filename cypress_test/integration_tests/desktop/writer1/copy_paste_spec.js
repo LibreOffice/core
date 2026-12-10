@@ -194,7 +194,7 @@ describe(['tagdesktop', 'tagnextcloud'], 'Clipboard operations.', function() {
 		helper.setupAndLoadDocument('writer/copy_paste.odt', false, false, undefined, 'vector=false');
 		cy.getFrameWindow().then(function(win) {
 			const clip = win.app.map._clip;
-			const imageUrl = win.location.origin + '/browser/'
+			const imageUrl = win.location.origin + win.serviceRoot + '/browser/'
 				+ Cypress.env('WSD_VERSION_HASH') + '/images/lc_paste.svg';
 			const html = '<img src="' + imageUrl + '"/>';
 			const clipboardItem = {

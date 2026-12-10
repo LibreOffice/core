@@ -55,8 +55,13 @@ FREE_PORT = $(lastword $(SERVER_ARG))
 # is the source directory.
 PRESETS_ROOT = $(abs_top_builddir)/test/data/presets
 
+# A path such as /office/collabora that coolwsd serves everything under, as net.service_root.
+# Empty by default, so coolwsd serves at the top of the server.
+SERVICE_ROOT =
+
 export COOLWSD_SERVER
 export FREE_PORT
+export SERVICE_ROOT
 export COOLWSD_VERSION_HASH
 export PRESETS_ROOT
 
@@ -430,8 +435,10 @@ define start_coolwsd_instance
 			--o:per_document.redlining_as_comments=$(REDLINE_ENABLE) \
 			--unattended \
 			$(if $(findstring php-proxy, $(CYPRESS_INTEGRATION)),--o:net.proxy_prefix=true) \
+			$(if $(SERVICE_ROOT),--o:net.service_root=$(SERVICE_ROOT)) \
 			 > $(COOLWSD_OUTPUT) 2>&1 &
-	$(V)$(WAIT_ON_BINARY) http://localhost:$(FREE_PORT) --timeout 60000 || (echo ==dump coolwsd console output== && cat $(COOLWSD_OUTPUT) && exit 1)
+	$(V)$(if $(SERVICE_ROOT),echo "coolwsd serves under the service root $(SERVICE_ROOT)")
+	$(V)$(WAIT_ON_BINARY) http://localhost:$(FREE_PORT)$(SERVICE_ROOT)/ --timeout 60000 || (echo ==dump coolwsd console output== && cat $(COOLWSD_OUTPUT) && exit 1)
 	$(V)echo
 endef
 

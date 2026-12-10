@@ -56,7 +56,11 @@
             params.delete('userid1');
             params.delete('userid2');
             params.delete('userid3');
-            var wopiSrc = window.location.protocol + "//" + window.location.host + "/wopi/files/" + encodeURIComponent(filePath);
+            // The path this server serves everything under (net.service_root) comes before
+            // /browser/ in the address of this page, and the WOPI host is under it as well.
+            const browserIndex = window.location.pathname.indexOf('/browser/');
+            const serviceRoot = browserIndex > 0 ? window.location.pathname.substring(0, browserIndex) : '';
+            var wopiSrc = window.location.protocol + "//" + window.location.host + serviceRoot + "/wopi/files/" + encodeURIComponent(filePath);
             wopiUrl = wopiUrl + "WOPISrc=" + wopiSrc + '&' + params.toString();
             if (userid)
                 wopiUrl += '&userid=' + userid;

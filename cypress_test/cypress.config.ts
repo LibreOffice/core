@@ -39,7 +39,7 @@ export default defineConfig({
 		openMode: 0,
 	},
 	e2e: {
-		baseUrl: 'http://' + process.env.COOLWSD_SERVER + ':' + process.env.FREE_PORT,
+		baseUrl: 'http://' + process.env.COOLWSD_SERVER + ':' + process.env.FREE_PORT + (process.env.SERVICE_ROOT || ''),
 		setupNodeEvents(on, config) {
 			installLogsPrinter(on, {
 				printLogsToConsole: 'onFail', // 'always', 'onFail', 'never'

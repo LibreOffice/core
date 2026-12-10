@@ -74,6 +74,13 @@
     <iframe id="coolframe" name= "coolframe" style="width:100%;height:100%;position:absolute;" title="Collabora Office" allow="fullscreen">
     </iframe>
     <script>
+        // The path this server serves everything under (net.service_root), which is what comes
+        // before /browser/ in the address of this page. It is empty when there is none.
+        function serviceRoot() {
+            const browserIndex = window.location.pathname.indexOf('/browser/');
+            return browserIndex > 0 ? window.location.pathname.substring(0, browserIndex) : '';
+        }
+
         function constructWopiUrl() {
             let localServer = window.location.protocol + "//" + window.location.host;
             let localUrl = localServer + window.location.pathname + "?";
@@ -113,7 +120,7 @@
                 if (wopiPort)
                   wopiSrc = window.location.protocol + "//" + window.location.hostname + ':' + wopiPort;
                 else
-                  wopiSrc = localServer;
+                  wopiSrc = localServer + serviceRoot();
                 wopiSrc += "/wopi/files/" + encodeURIComponent(filePath);
             }
             var filename = "Document"; // default
@@ -240,7 +247,7 @@
           const filesPath = '/wopi/files/';
           const filesIndex = (parentWopiSrc || '').indexOf(filesPath);
           const base = filesIndex === -1
-            ? window.location.protocol + '//' + window.location.host + filesPath
+            ? window.location.protocol + '//' + window.location.host + serviceRoot() + filesPath
             : parentWopiSrc.substring(0, filesIndex + filesPath.length);
           return base + encodeURIComponent(path.substring(1));
         }
