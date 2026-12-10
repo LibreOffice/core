@@ -50,6 +50,8 @@
 #include <frameformats.hxx>
 #include <unotextrange.hxx>
 #include <fmtanchr.hxx>
+#include <ndtxt.hxx>
+
 
 using namespace css;
 using namespace ::cpo;
@@ -691,6 +693,193 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter5, testTdf163182SelectedHiddenImage)
     pView->GetEditWin().KeyInput(aKeyEvent);
     Scheduler::ProcessEventsToIdle();
     CPPUNIT_ASSERT(getShapeByName(u"Image1").is());
+}
+
+CPPUNIT_TEST_FIXTURE(SwLayoutWriter5, testTdf163182LeaveHiddenFrameSelection)
+{
+    {
+        createSwDoc("tdf163182.odt");
+
+        auto xModel = mxComponent.queryThrow<frame::XModel>();
+        auto g = setUpViewSettings(xModel);
+        auto xImage = getShapeByName(u"Image1");
+        CPPUNIT_ASSERT(xImage.is());
+        uno::Reference<view::XSelectionSupplier> xSelection(xModel->getCurrentController(),
+                                                            uno::UNO_QUERY_THROW);
+        CPPUNIT_ASSERT(xSelection->select(uno::Any(xImage)));
+
+        SwWrtShell& rShell = getSwDocShell()->GetView()->GetWrtShell();
+        CPPUNIT_ASSERT(rShell.IsFrameSelected());
+        const SwFrameFormat* pFlyFormat = rShell.GetFlyFrameFormat();
+        CPPUNIT_ASSERT(pFlyFormat);
+        const SwPosition* pAnchorPosition = pFlyFormat->GetAnchor().GetContentAnchor();
+        CPPUNIT_ASSERT(pAnchorPosition);
+        const SwFrameFormat* pFrame1Format = pAnchorPosition->GetNode().GetFlyFormat();
+        CPPUNIT_ASSERT(pFrame1Format);
+        CPPUNIT_ASSERT_EQUAL(u"Frame1"_ustr, pFrame1Format->GetName().toString());
+        const SwPosition* pFrame1Anchor = pFrame1Format->GetAnchor().GetContentAnchor();
+        CPPUNIT_ASSERT(pFrame1Anchor);
+
+        dispatchCommand(mxComponent, u".uno:ControlCodes"_ustr, {});
+        Scheduler::ProcessEventsToIdle();
+
+        CPPUNIT_ASSERT(!rShell.IsFrameSelected());
+        CPPUNIT_ASSERT(!rShell.IsSelFrameMode());
+        CPPUNIT_ASSERT_EQUAL(size_t(0), rShell.GetSelectedObjCount());
+        const SwPosition* pCursorPosition = rShell.GetCursor()->GetPoint();
+        CPPUNIT_ASSERT_EQUAL(pFrame1Anchor->GetNodeIndex(), pCursorPosition->GetNodeIndex());
+        CPPUNIT_ASSERT_EQUAL(pFrame1Anchor->GetContentIndex(), pCursorPosition->GetContentIndex());
+    }
+
+    {
+        createSwDoc("tdf163182-hidden-anchors.fodt");
+
+        auto xModel = mxComponent.queryThrow<frame::XModel>();
+        uno::Reference<beans::XPropertySet> xViewSettings;
+        auto g = setUpViewSettings(xModel, &xViewSettings);
+        uno::Reference<view::XSelectionSupplier> xSelection(xModel->getCurrentController(),
+                                                            uno::UNO_QUERY_THROW);
+        SwWrtShell& rShell = getSwDocShell()->GetView()->GetWrtShell();
+        auto xImageInHiddenRun = getShapeByName(u"ImageInHiddenRun");
+        auto xImageInHiddenParagraph = getShapeByName(u"ImageInHiddenParagraph");
+        CPPUNIT_ASSERT(xImageInHiddenRun.is());
+        CPPUNIT_ASSERT(xImageInHiddenParagraph.is());
+
+        CPPUNIT_ASSERT(xSelection->select(uno::Any(xImageInHiddenRun)));
+        CPPUNIT_ASSERT(rShell.IsSelFrameMode());
+        dispatchCommand(mxComponent, u".uno:ControlCodes"_ustr, {});
+        Scheduler::ProcessEventsToIdle();
+        CPPUNIT_ASSERT_EQUAL(size_t(0), rShell.GetSelectedObjCount());
+        CPPUNIT_ASSERT(!rShell.IsSelFrameMode());
+        const SwPosition* pCursorPosition = rShell.GetCursor()->GetPoint();
+        const SwTextNode* pCursorTextNode = pCursorPosition->GetNode().GetTextNode();
+        CPPUNIT_ASSERT(pCursorTextNode);
+        const sal_Int32 nRightText = pCursorTextNode->GetText().indexOf(u"right"_ustr);
+        CPPUNIT_ASSERT(nRightText >= 0);
+        CPPUNIT_ASSERT_EQUAL(nRightText, pCursorPosition->GetContentIndex());
+        CPPUNIT_ASSERT(pCursorTextNode->getLayoutFrame(rShell.GetLayout()));
+
+        xViewSettings->setPropertyValue(u"ShowHiddenCharacters"_ustr, uno::Any(true));
+        xViewSettings->setPropertyValue(u"ShowNonprintingCharacters"_ustr, uno::Any(true));
+        Scheduler::ProcessEventsToIdle();
+        CPPUNIT_ASSERT(xSelection->select(uno::Any(xImageInHiddenParagraph)));
+        CPPUNIT_ASSERT(rShell.IsSelFrameMode());
+        dispatchCommand(mxComponent, u".uno:ControlCodes"_ustr, {});
+        Scheduler::ProcessEventsToIdle();
+        CPPUNIT_ASSERT_EQUAL(size_t(0), rShell.GetSelectedObjCount());
+        CPPUNIT_ASSERT(!rShell.IsSelFrameMode());
+        pCursorPosition = rShell.GetCursor()->GetPoint();
+        pCursorTextNode = pCursorPosition->GetNode().GetTextNode();
+        CPPUNIT_ASSERT(pCursorTextNode);
+        CPPUNIT_ASSERT_EQUAL(u"next visible paragraph"_ustr, pCursorTextNode->GetText());
+        CPPUNIT_ASSERT_EQUAL(sal_Int32(0), pCursorPosition->GetContentIndex());
+        CPPUNIT_ASSERT(pCursorTextNode->getLayoutFrame(rShell.GetLayout()));
+    }
+
+    {
+        createSwDoc("tdf163182.odt");
+
+        auto xModel = mxComponent.queryThrow<frame::XModel>();
+        uno::Reference<beans::XPropertySet> xViewSettings;
+        auto g = setUpViewSettings(xModel, &xViewSettings);
+        auto xImage = getShapeByName(u"Image1");
+        CPPUNIT_ASSERT(xImage.is());
+        uno::Reference<view::XSelectionSupplier> xSelection(xModel->getCurrentController(),
+                                                            uno::UNO_QUERY_THROW);
+        CPPUNIT_ASSERT(xSelection->select(uno::Any(xImage)));
+
+        SwWrtShell& rShell = getSwDocShell()->GetView()->GetWrtShell();
+        CPPUNIT_ASSERT(rShell.IsFrameSelected());
+        const SwFrameFormat* pFlyFormat = rShell.GetFlyFrameFormat();
+        CPPUNIT_ASSERT(pFlyFormat);
+        const SwPosition* pAnchorPosition = pFlyFormat->GetAnchor().GetContentAnchor();
+        CPPUNIT_ASSERT(pAnchorPosition);
+        const SwFrameFormat* pFrame1Format = pAnchorPosition->GetNode().GetFlyFormat();
+        CPPUNIT_ASSERT(pFrame1Format);
+        const SwPosition* pFrame1Anchor = pFrame1Format->GetAnchor().GetContentAnchor();
+        CPPUNIT_ASSERT(pFrame1Anchor);
+
+        xViewSettings->setPropertyValue(u"ShowHiddenCharacters"_ustr, uno::Any(false));
+        Scheduler::ProcessEventsToIdle();
+
+        CPPUNIT_ASSERT(!rShell.IsFrameSelected());
+        CPPUNIT_ASSERT(!rShell.IsSelFrameMode());
+        const SwPosition* pCursorPosition = rShell.GetCursor()->GetPoint();
+        CPPUNIT_ASSERT_EQUAL(pFrame1Anchor->GetNodeIndex(), pCursorPosition->GetNodeIndex());
+        CPPUNIT_ASSERT_EQUAL(pFrame1Anchor->GetContentIndex(), pCursorPosition->GetContentIndex());
+    }
+
+    {
+        createSwDoc("tdf163182-field-hidden-paragraph.fodt");
+
+        auto xModel = mxComponent.queryThrow<frame::XModel>();
+        uno::Reference<beans::XPropertySet> xViewSettings;
+        auto g = setUpViewSettings(xModel, &xViewSettings);
+        xViewSettings->setPropertyValue(u"ShowHiddenParagraphs"_ustr, uno::Any(true));
+        Scheduler::ProcessEventsToIdle();
+        auto xImage = getShapeByName(u"FieldHiddenImage");
+        CPPUNIT_ASSERT(xImage.is());
+
+        uno::Reference<view::XSelectionSupplier> xSelection(xModel->getCurrentController(),
+                                                            uno::UNO_QUERY_THROW);
+        CPPUNIT_ASSERT(xSelection->select(uno::Any(xImage)));
+        SwWrtShell& rShell = getSwDocShell()->GetView()->GetWrtShell();
+        CPPUNIT_ASSERT(rShell.IsSelFrameMode());
+        dispatchCommand(mxComponent, u".uno:ShowHiddenParagraphs"_ustr, {});
+        Scheduler::ProcessEventsToIdle();
+
+        CPPUNIT_ASSERT_EQUAL(size_t(0), rShell.GetSelectedObjCount());
+        CPPUNIT_ASSERT(!rShell.IsSelFrameMode());
+        const SwPosition* pCursorPosition = rShell.GetCursor()->GetPoint();
+        const SwTextNode* pCursorTextNode = pCursorPosition->GetNode().GetTextNode();
+        CPPUNIT_ASSERT(pCursorTextNode);
+        CPPUNIT_ASSERT_EQUAL(u"After visible paragraph"_ustr, pCursorTextNode->GetText());
+        CPPUNIT_ASSERT_EQUAL(sal_Int32(0), pCursorPosition->GetContentIndex());
+        CPPUNIT_ASSERT(pCursorTextNode->getLayoutFrame(rShell.GetLayout()));
+    }
+
+    {
+        createSwDoc("tdf163182-hidden-last-paragraph.fodt");
+
+        auto xModel = mxComponent.queryThrow<frame::XModel>();
+        auto g = setUpViewSettings(xModel);
+        auto xImage = getShapeByName(u"ImageInHiddenParagraph");
+        CPPUNIT_ASSERT(xImage.is());
+
+        uno::Reference<view::XSelectionSupplier> xSelection(xModel->getCurrentController(),
+                                                            uno::UNO_QUERY_THROW);
+        CPPUNIT_ASSERT(xSelection->select(uno::Any(xImage)));
+        SwWrtShell& rShell = getSwDocShell()->GetView()->GetWrtShell();
+        CPPUNIT_ASSERT(rShell.IsSelFrameMode());
+
+        dispatchCommand(mxComponent, u".uno:ControlCodes"_ustr, {});
+        Scheduler::ProcessEventsToIdle();
+
+        CPPUNIT_ASSERT_EQUAL(size_t(0), rShell.GetSelectedObjCount());
+        const bool bFrameSelectionMode = rShell.IsSelFrameMode();
+        const SwPosition* pCursorPosition = rShell.GetCursor()->GetPoint();
+        const SwTextNode* pCursorTextNode = pCursorPosition->GetNode().GetTextNode();
+        const bool bHasLayoutFrame
+            = pCursorTextNode && pCursorTextNode->getLayoutFrame(rShell.GetLayout());
+        const OUString aCursorText = pCursorTextNode ? pCursorTextNode->GetText() : OUString();
+        const sal_Int32 nCursorOffset = pCursorPosition->GetContentIndex();
+
+        rShell.Insert(u"x"_ustr);
+        Scheduler::ProcessEventsToIdle();
+
+        CPPUNIT_ASSERT(!bFrameSelectionMode);
+        CPPUNIT_ASSERT(pCursorTextNode);
+        CPPUNIT_ASSERT(bHasLayoutFrame);
+        // The visible "right" suffix follows the hidden run in this paragraph.
+        CPPUNIT_ASSERT(aCursorText.endsWith(u"right"_ustr));
+        CPPUNIT_ASSERT_EQUAL(aCursorText.getLength(), nCursorOffset);
+        pCursorPosition = rShell.GetCursor()->GetPoint();
+        CPPUNIT_ASSERT_EQUAL(pCursorTextNode, static_cast<const SwTextNode*>(
+                                                  pCursorPosition->GetNode().GetTextNode()));
+        CPPUNIT_ASSERT(pCursorTextNode->GetText().endsWith(u"rightx"_ustr));
+        CPPUNIT_ASSERT_EQUAL(pCursorTextNode->GetText().getLength(),
+                             pCursorPosition->GetContentIndex());
+    }
 }
 
 CPPUNIT_TEST_FIXTURE(SwLayoutWriter5, testTdf163182SelectedHiddenCharacterAnchoredImages)

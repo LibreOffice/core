@@ -51,6 +51,9 @@
 #include <pview.hxx>
 #include <wview.hxx>
 #include <wrtsh.hxx>
+#include <fmtanchr.hxx>
+#include <ndtxt.hxx>
+#include <node.hxx>
 #include <docsh.hxx>
 #include <uinums.hxx>
 #include <prtopt.hxx>
@@ -63,6 +66,7 @@
 #include <tools/color.hxx>
 #include <tools/json_writer.hxx>
 #include <PostItMgr.hxx>
+#include <scriptinfo.hxx>
 
 using namespace ::svx;
 using namespace ::com::sun::star;
@@ -117,6 +121,88 @@ static void lcl_SetUIPrefs(const SwViewOption &rPref, SwView* pView, SwViewShell
     }
 
     pView->GetPostItMgr()->PrepareView(true);
+}
+
+static bool lcl_HasVisibleTextFrame(SwWrtShell& rShell)
+{
+    SwPaM* pCursor = rShell.GetCursor();
+    SwContentNode* pContentNode = pCursor ? pCursor->GetPointContentNode() : nullptr;
+    SwContentFrame* pFrame
+        = pContentNode ? pContentNode->getLayoutFrame(rShell.GetLayout(), pCursor->GetPoint())
+                       : nullptr;
+    if (!pFrame)
+        return false;
+    const SwTextNode* pTextNode = pContentNode->GetTextNode();
+    return !pTextNode
+           || !SwScriptInfo::IsInHiddenRange(*pTextNode, pCursor->GetPoint()->GetContentIndex());
+}
+
+static bool lcl_MoveToVisibleTextFrame(SwWrtShell& rShell)
+{
+    SwPaM* pCursor = rShell.GetCursor();
+    if (!pCursor)
+        return false;
+    const SwPaM aSavedCursor(*pCursor, nullptr);
+    while (pCursor)
+    {
+        const SwFrameFormat* pFlyFormat = pCursor->GetPoint()->GetNode().GetFlyFormat();
+        if (!pFlyFormat)
+            break;
+
+        const SwFormatAnchor& rAnchor = pFlyFormat->GetAnchor();
+        switch (rAnchor.GetAnchorId())
+        {
+            case RndStdIds::FLY_AS_CHAR:
+            case RndStdIds::FLY_AT_CHAR:
+                if (const SwPosition* pAnchor = rAnchor.GetContentAnchor())
+                    rShell.SetSelection(SwPaM(*pAnchor));
+                else
+                {
+                    rShell.SetSelection(aSavedCursor);
+                    return false;
+                }
+                break;
+            case RndStdIds::FLY_AT_PARA:
+                if (const SwNode* pAnchorNode = rAnchor.GetAnchorNode())
+                    rShell.SetSelection(SwPaM(SwPosition(*pAnchorNode)));
+                else
+                {
+                    rShell.SetSelection(aSavedCursor);
+                    return false;
+                }
+                break;
+            default:
+                rShell.SetSelection(aSavedCursor);
+                return false;
+        }
+        pCursor = rShell.GetCursor();
+    }
+
+    const SwPaM aAnchorCursor(*rShell.GetCursor(), nullptr);
+
+    while (pCursor && !lcl_HasVisibleTextFrame(rShell)
+           && pCursor->Move(fnMoveForward, GoInContentSkipHidden))
+        pCursor = rShell.GetCursor();
+    if (lcl_HasVisibleTextFrame(rShell))
+        return true;
+
+    rShell.SetSelection(aAnchorCursor);
+    pCursor = rShell.GetCursor();
+    while (pCursor && !lcl_HasVisibleTextFrame(rShell)
+           && pCursor->Move(fnMoveBackward, GoInContentSkipHidden))
+        pCursor = rShell.GetCursor();
+    if (lcl_HasVisibleTextFrame(rShell))
+        return true;
+
+    rShell.SetSelection(aSavedCursor);
+    return false;
+}
+
+static void lcl_LeaveHiddenFrameSelection(SwWrtShell& rShell)
+{
+    if (rShell.IsSelFrameMode() && !rShell.IsFrameSelected() && !rShell.GetSelectedObjCount()
+        && lcl_MoveToVisibleTextFrame(rShell))
+        rShell.EnterStdMode();
 }
 
 SwWrtShell* GetActiveWrtShell()
@@ -210,6 +296,8 @@ void SwModule::ApplyUsrPref(const SwViewOption &rUsrPref, SwView* pActView,
         pSh->SetReadonlyOption(bReadonly);
 
     lcl_SetUIPrefs(*xViewOpt, pCurrView, pSh);
+    // Hiding text can hide the selected object together with its anchor.
+    lcl_LeaveHiddenFrameSelection(static_cast<SwWrtShell&>(*pSh));
 
     // in the end the Idle-Flag is set again
     pPref->SetIdle(true);
