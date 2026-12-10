@@ -112,7 +112,7 @@ public:
 
 private:
     void send(const OString& sMsg);
-    bool isInFullUpdate(const JSDialogMessageInfo& rMessage) const;
+    static bool isCarriedByDumpOf(const JSDialogMessageInfo& rMessage, const vcl::Window& rWindow);
     OString generateFullUpdate() const;
     OString generateWidgetUpdate(const VclPtr<vcl::Window>& pWindow) const;
     OString generateRedrawMessage(const VclPtr<vcl::Window>& pWindow) const;

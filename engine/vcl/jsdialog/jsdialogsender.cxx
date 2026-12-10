@@ -59,6 +59,14 @@ void JSDialogNotifyIdle::sendMessage(const jsdialog::MessageType eType,
 {
     std::scoped_lock aGuard(m_aQueueMutex);
 
+    JSDialogMessageInfo aMessage(eType, pTarget, std::move(pData));
+
+    const vcl::Window* pDumpedWindow = nullptr;
+    if (eType == jsdialog::MessageType::FullUpdate)
+        pDumpedWindow = m_aContentWindow.get();
+    else if (eType == jsdialog::MessageType::Popup)
+        pDumpedWindow = aMessage.m_pWindow.get();
+
     // we want only the latest update of same type
     auto it = m_aMessageQueue.begin();
     const VclReferenceBase* pRawTarget = static_cast<VclReferenceBase*>(pTarget);
@@ -78,29 +86,28 @@ void JSDialogNotifyIdle::sendMessage(const jsdialog::MessageType eType,
             }
             it = m_aMessageQueue.erase(it);
         }
-        else if (eType == jsdialog::MessageType::FullUpdate && isInFullUpdate(*it))
+        else if (pDumpedWindow && isCarriedByDumpOf(*it, *pDumpedWindow))
             it = m_aMessageQueue.erase(it);
         else
             it++;
     }
 
-    JSDialogMessageInfo aMessage(eType, pTarget, std::move(pData));
     m_aMessageQueue.push_back(aMessage);
 }
 
-// A full update dumps the content window when it is sent, so it carries the state of a widget
-// update or a redraw of a widget inside that window, too.
-bool JSDialogNotifyIdle::isInFullUpdate(const JSDialogMessageInfo& rMessage) const
+// A message that dumps rWindow carries the state of a widget update or a redraw of a widget
+// inside that window, too.
+bool JSDialogNotifyIdle::isCarriedByDumpOf(const JSDialogMessageInfo& rMessage,
+                                           const vcl::Window& rWindow)
 {
     if (rMessage.m_eType != jsdialog::MessageType::WidgetUpdate
         && rMessage.m_eType != jsdialog::MessageType::Redraw)
         return false;
 
-    if (!rMessage.m_pWindow || rMessage.m_pWindow->isDisposed() || !m_aContentWindow
-        || m_aContentWindow->isDisposed())
+    if (!rMessage.m_pWindow || rMessage.m_pWindow->isDisposed() || rWindow.isDisposed())
         return false;
 
-    return m_aContentWindow->IsWindowOrChild(rMessage.m_pWindow);
+    return rWindow.IsWindowOrChild(rMessage.m_pWindow);
 }
 
 OString JSDialogNotifyIdle::generateFullUpdate() const
