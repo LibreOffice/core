@@ -786,6 +786,21 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest1, testFdo90607)
     CPPUNIT_ASSERT_MESSAGE("not equal", nDepth != -1);
 }
 
+// A bulleted line that ends in a break keeps the text it has.
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest1, testABulletedLineThatEndsInABreakKeepsItsText)
+{
+    // Given a bulleted paragraph that holds a line break after its text:
+    createSdImpressDoc("pptx/bullet-paragraph-ends-in-a-break.pptx");
+
+    save(TestFilter::PPTX);
+
+    // The paragraph states its text and the break, and nothing more. The empty place a break
+    // leaves after it used to be written as a space, which the line then carried for good.
+    xmlDocUniquePtr pSlide = parseExport(u"ppt/slides/slide1.xml"_ustr);
+    assertXPath(pSlide, "/p:sld/p:cSld/p:spTree/p:sp/p:txBody/a:p[1]/a:r", 1);
+    assertXPath(pSlide, "/p:sld/p:cSld/p:spTree/p:sp/p:txBody/a:p[1]/a:br", 1);
+}
+
 CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest1, testFdo83751)
 {
     createSdImpressDoc("pptx/fdo83751.pptx");

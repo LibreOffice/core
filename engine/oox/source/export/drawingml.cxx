@@ -3437,7 +3437,8 @@ OUString DrawingML::GetDatetimeTypeFromDateTime(SvxDateFormat eDate, SvxTimeForm
 
 void DrawingML::WriteRun( const Reference< XTextRange >& rRun,
                           bool& rbOverridingCharHeight, sal_Int32& rnCharHeight,
-                          const cpo::uno::Reference< css::beans::XPropertySet >& rXShapePropSet)
+                          const cpo::uno::Reference< css::beans::XPropertySet >& rXShapePropSet,
+                          bool bParagraphHasNoText)
 {
     Reference< XPropertySet > rXPropSet( rRun, UNO_QUERY );
     sal_Int16 nLevel = -1;
@@ -3458,9 +3459,10 @@ void DrawingML::WriteRun( const Reference< XTextRange >& rRun,
 
     OUString sText = rRun->getString();
 
-    //if there is no text following the bullet, add a space after the bullet
-    if (nLevel !=-1 && bNumberingIsNumber && sText.isEmpty() )
-         sText=u" "_ustr;
+    // A bullet is shown beside a paragraph that has text. A bulleted paragraph that has none
+    // states a space, so that the bullet is shown and the line keeps its place in the list.
+    if (nLevel != -1 && bNumberingIsNumber && bParagraphHasNoText && sText.isEmpty())
+        sText = u" "_ustr;
 
     // A run that stands for a hyperlink shows the words it was given, and the text of the run
     // is those words, so the two agree wherever the run shows anything at all.
@@ -4369,6 +4371,9 @@ void DrawingML::WriteParagraph( const Reference< XTextContent >& rParagraph,
 
     mpFS->startElementNS(XML_a, XML_p);
 
+    Reference<XTextRange> xParagraphText(rParagraph, UNO_QUERY);
+    const bool bParagraphHasNoText = xParagraphText.is() && xParagraphText->getString().isEmpty();
+
     bool bPropertiesWritten = false;
     Reference<XPropertySet> xLastRunPropSet;
     while( enumeration->hasMoreElements() )
@@ -4394,7 +4399,8 @@ void DrawingML::WriteParagraph( const Reference< XTextContent >& rParagraph,
                 WriteParagraphProperties(rParagraph, fFirstCharHeight, XML_pPr);
                 bPropertiesWritten = true;
             }
-            WriteRun( run, rbOverridingCharHeight, rnCharHeight, rXShapePropSet);
+            WriteRun(run, rbOverridingCharHeight, rnCharHeight, rXShapePropSet,
+                     bParagraphHasNoText);
         }
     }
     // endParaRPr is the formatting for text typed after the last run, so a paragraph with text

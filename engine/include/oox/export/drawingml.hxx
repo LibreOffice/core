@@ -627,7 +627,8 @@ public:
     void WriteParagraphTabStops(const cpo::uno::Reference<css::beans::XPropertySet>& rXPropSet);
     void WriteRun( const cpo::uno::Reference< css::text::XTextRange >& rRun,
                    bool& rbOverridingCharHeight, sal_Int32& rnCharHeight,
-                   const cpo::uno::Reference< css::beans::XPropertySet >& rXShapePropSet);
+                   const cpo::uno::Reference< css::beans::XPropertySet >& rXShapePropSet,
+                   bool bParagraphHasNoText);
 
     OOX_DLLPUBLIC void WriteRunProperties(const cpo::uno::Reference< css::beans::XPropertySet >& rRun, sal_Int32 nElement, WriteRunInput& rRunInput);
 
