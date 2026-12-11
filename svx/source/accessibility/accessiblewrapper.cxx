@@ -391,6 +391,8 @@ void SAL_CALL OAccessibleContextWrapper::dispose()
 
     // let the base class dispose the inner component
     OComponentProxyAggregationHelper::dispose();
+
+    OAccessibleContextWrapper_CBase::dispose();
 }
 
 IMPLEMENT_FORWARD_REFCOUNT(OAccessibleContextWrapper, OAccessibleContextWrapper_CBase)
@@ -558,10 +560,6 @@ void OAccessibleContextWrapper::implDisposing(const css::lang::EventObject* pEve
     {
         // simply disambiguate this
         OComponentProxyAggregationHelper::disposing(*pEvent);
-    }
-    else
-    {
-        dispose();
     }
 
     // notify the disposal
