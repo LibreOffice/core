@@ -1011,7 +1011,7 @@
     <table:table-column table:style-name="co1" table:number-columns-repeated="16288" table:default-cell-style-name="Default"/>
     <table:table-row table:style-name="ro1">
      <table:table-cell table:style-name="ce5" office:value-type="string" calcext:value-type="string">
-      <text:p>Collabora Online calc test sample</text:p>
+      <text:p>Collabora Office calc test sample</text:p>
      </table:table-cell>
      <table:table-cell table:number-columns-repeated="6"/>
      <table:table-cell table:style-name="Default" office:value-type="string" calcext:value-type="string">
@@ -1180,7 +1180,7 @@
      </table:table-cell>
      <table:table-cell/>
      <table:table-cell table:style-name="ce5" office:value-type="string" calcext:value-type="string">
-      <text:p>Collabora Online calc test sample</text:p>
+      <text:p>Collabora Office calc test sample</text:p>
      </table:table-cell>
      <table:table-cell table:number-columns-repeated="16295"/>
     </table:table-row>

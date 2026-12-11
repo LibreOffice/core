@@ -1678,7 +1678,7 @@
  <office:master-styles>
   <style:master-page style:name="Standard" style:page-layout-name="pm1" draw:style-name="dp1">
    <style:header>
-    <text:p text:style-name="P1">Collabora Online doc</text:p>
+    <text:p text:style-name="P1">Collabora Office doc</text:p>
    </style:header>
    <style:footer>
     <text:p text:style-name="P2">Collabora Ltd </text:p>
@@ -2033,7 +2033,7 @@
      </text:index-title>
      <text:p text:style-name="P38"><text:a xlink:type="simple" xlink:href="#__RefHeading___Toc510_380714148" text:style-name="Index_20_Link" text:visited-style-name="Index_20_Link">1 Introduction<text:tab/>2</text:a></text:p>
      <text:p text:style-name="P38"><text:a xlink:type="simple" xlink:href="#__RefHeading___Toc512_380714148" text:style-name="Index_20_Link" text:visited-style-name="Index_20_Link">2 Collabora Productivity: A Brief Overview<text:tab/>2</text:a></text:p>
-     <text:p text:style-name="P38"><text:a xlink:type="simple" xlink:href="#__RefHeading___Toc928_380714148" text:style-name="Index_20_Link" text:visited-style-name="Index_20_Link">3 Products – The Collabora Online Apps<text:tab/>3</text:a></text:p>
+     <text:p text:style-name="P38"><text:a xlink:type="simple" xlink:href="#__RefHeading___Toc928_380714148" text:style-name="Index_20_Link" text:visited-style-name="Index_20_Link">3 Products – The Collabora Office Apps<text:tab/>3</text:a></text:p>
      <text:p text:style-name="P39"><text:a xlink:type="simple" xlink:href="#__RefHeading___Toc574_3587465723" text:style-name="Index_20_Link" text:visited-style-name="Index_20_Link">Writer<text:tab/>3</text:a></text:p>
      <text:p text:style-name="P40"><text:a xlink:type="simple" xlink:href="#__RefHeading___Toc578_3587465723" text:style-name="Index_20_Link" text:visited-style-name="Index_20_Link">Supports<text:tab/>3</text:a></text:p>
      <text:p text:style-name="P40"><text:a xlink:type="simple" xlink:href="#__RefHeading___Toc585_3587465723%20Copy%201" text:style-name="Index_20_Link" text:visited-style-name="Index_20_Link">Features<text:tab/>3</text:a></text:p>
@@ -2051,7 +2051,7 @@
      <text:p text:style-name="P39"><text:a xlink:type="simple" xlink:href="#__RefHeading___Toc732_3587465723" text:style-name="Index_20_Link" text:visited-style-name="Index_20_Link">Chart<text:tab/>6</text:a></text:p>
      <text:p text:style-name="P38"><text:a xlink:type="simple" xlink:href="#__RefHeading___Toc1200_959359226" text:style-name="Index_20_Link" text:visited-style-name="Index_20_Link">5 Subscriptions<text:tab/>6</text:a></text:p>
      <text:p text:style-name="P39"><text:a xlink:type="simple" xlink:href="#__RefHeading___Toc610_3587465723" text:style-name="Index_20_Link" text:visited-style-name="Index_20_Link">Subscription Table<text:tab/>6</text:a></text:p>
-     <text:p text:style-name="P40"><text:a xlink:type="simple" xlink:href="#__RefHeading___Toc617_3587465723" text:style-name="Index_20_Link" text:visited-style-name="Index_20_Link">CODE - Collabora Online Development Edition<text:tab/>6</text:a></text:p>
+     <text:p text:style-name="P40"><text:a xlink:type="simple" xlink:href="#__RefHeading___Toc617_3587465723" text:style-name="Index_20_Link" text:visited-style-name="Index_20_Link">CODE - Collabora Office Development Edition<text:tab/>6</text:a></text:p>
      <text:p text:style-name="P40"><text:a xlink:type="simple" xlink:href="#__RefHeading___Toc1146_380714148" text:style-name="Index_20_Link" text:visited-style-name="Index_20_Link">Collabora for Business<text:tab/>6</text:a></text:p>
      <text:p text:style-name="P40"><text:a xlink:type="simple" xlink:href="#__RefHeading___Toc1150_380714148" text:style-name="Index_20_Link" text:visited-style-name="Index_20_Link">Collabora for Enterprise<text:tab/>7</text:a></text:p>
      <text:p text:style-name="P39"><text:a xlink:type="simple" xlink:href="#__RefHeading___Toc612_3587465723" text:style-name="Index_20_Link" text:visited-style-name="Index_20_Link">Forms<text:tab/>8</text:a></text:p>
@@ -2084,7 +2084,7 @@
      <dc:creator>Jose (Guest)</dc:creator>
      <dc:date>2024-09-19T08:14:54.516331120</dc:date>
      <text:p text:style-name="Comment">Suspendisse vel augue id ligula finibus aliquet. Mauris faucibus facilisis tortor vel bibendum. Etiam congue, eros eu iaculis pellentesque, dolor urna porttitor erat, eu commodo est sapien nec eros. In hac habitasse platea dictumst. Quisque egestas bibendum mi at convallis. Sed sed leo nec enim interdum imperdiet. Donec hendrerit nisi mollis euismod porta. Quisque iaculis ac ligula ac fringilla.</text:p>
-    </office:annotation><text:span text:style-name="T1"> tools are essential for individuals and organizations alike. Among the myriad of options available, </text:span><text:a xlink:type="simple" xlink:href="https://www.collaboraoffice.com/" text:style-name="Internet_20_link" text:visited-style-name="Visited_20_Internet_20_Link"><text:span text:style-name="T1">Collabora Productivity</text:span></text:a><text:span text:style-name="T1"> stands out as a beacon of innovation and collaboration.</text:span><text:change-start text:change-id="ct519215008"/><text:span text:style-name="T1"> This piece aims to delve into the remarkable journey of Collabora Online highlighting its evolution, impact, and the tireless efforts behind its success.</text:span><text:change-end text:change-id="ct519215008"/></text:p>
+    </office:annotation><text:span text:style-name="T1"> tools are essential for individuals and organizations alike. Among the myriad of options available, </text:span><text:a xlink:type="simple" xlink:href="https://www.collaboraoffice.com/" text:style-name="Internet_20_link" text:visited-style-name="Visited_20_Internet_20_Link"><text:span text:style-name="T1">Collabora Productivity</text:span></text:a><text:span text:style-name="T1"> stands out as a beacon of innovation and collaboration.</text:span><text:change-start text:change-id="ct519215008"/><text:span text:style-name="T1"> This piece aims to delve into the remarkable journey of Collabora Office highlighting its evolution, impact, and the tireless efforts behind its success.</text:span><text:change-end text:change-id="ct519215008"/></text:p>
    <text:p text:style-name="Standard"/>
    <text:p text:style-name="Standard"/>
    <text:h text:style-name="Heading_20_2" text:outline-level="2"><text:bookmark-start text:name="__RefHeading___Toc512_380714148"/>Collabora Productivity: A Brief Overview<text:note text:id="ftn1" text:note-class="footnote"><text:note-citation>1</text:note-citation><text:note-body>
@@ -2308,7 +2308,7 @@
    <text:p text:style-name="P27"/>
    <text:p text:style-name="P27"/>
    <text:p text:style-name="P26"><text:change-start text:change-id="ct519355728"/><text:soft-page-break/>Collabora Productivity est à l&apos;avant-garde de la fourniture de solutions de productivité open source. L&apos;accent est mis sur la mise à disposition des utilisateurs d&apos;outils de pointe.<text:change-end text:change-id="ct519355728"/></text:p>
-   <text:h text:style-name="Heading_20_2" text:outline-level="2"><text:bookmark-start text:name="__RefHeading___Toc928_380714148"/>Products – The Collabora Online Apps<text:note text:id="ftn2" text:note-class="footnote"><text:note-citation>2</text:note-citation><text:note-body>
+   <text:h text:style-name="Heading_20_2" text:outline-level="2"><text:bookmark-start text:name="__RefHeading___Toc928_380714148"/>Products – The Collabora Office Apps<text:note text:id="ftn2" text:note-class="footnote"><text:note-citation>2</text:note-citation><text:note-body>
       <text:p text:style-name="Footnote"><text:a xlink:type="simple" xlink:href="https://www.collaboraoffice.com/collabora-online/" text:style-name="Internet_20_link" text:visited-style-name="Visited_20_Internet_20_Link"><text:span text:style-name="T7">https://www.collaboraoffice.com/collabora-online/</text:span></text:a></text:p></text:note-body></text:note><text:bookmark-end text:name="__RefHeading___Toc928_380714148"/></text:h>
    <text:h text:style-name="P43" text:outline-level="3"><text:bookmark-start text:name="__RefHeading___Toc574_3587465723"/>Writer<text:bookmark-end text:name="__RefHeading___Toc574_3587465723"/></text:h>
    <text:h text:style-name="P49" text:outline-level="4"><text:bookmark-start text:name="__RefHeading___Toc578_3587465723"/>Supports<text:bookmark-end text:name="__RefHeading___Toc578_3587465723"/></text:h>
@@ -3021,7 +3021,7 @@
       <text:p text:style-name="P13">1</text:p>
      </table:table-cell>
      <table:table-cell table:style-name="Table2.A2" office:value-type="string">
-      <text:h text:style-name="Heading_20_4" text:outline-level="4"><text:bookmark-start text:name="__RefHeading___Toc617_3587465723"/>CODE - Collabora Online Development Edition<text:bookmark-end text:name="__RefHeading___Toc617_3587465723"/></text:h>
+      <text:h text:style-name="Heading_20_4" text:outline-level="4"><text:bookmark-start text:name="__RefHeading___Toc617_3587465723"/>CODE - Collabora Office Development Edition<text:bookmark-end text:name="__RefHeading___Toc617_3587465723"/></text:h>
      </table:table-cell>
      <table:table-cell table:style-name="Table2.A2" office:value-type="string">
       <table:table table:name="Table1" table:style-name="Table1" table:template-name="Default Style">
