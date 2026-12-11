@@ -1767,7 +1767,8 @@ void CairoPixelProcessor2D::processTransparencePrimitive2D(
     const double fContainedHeight(aVisibleRange.getHeight());
     cairo_surface_t* pMask(cairo_surface_create_similar_image(pTarget, CAIRO_FORMAT_ARGB32,
                                                               fContainedWidth, fContainedHeight));
-    CairoPixelProcessor2D aMaskRenderer(getBColorModifierStack(), aViewInformation2D, pMask);
+    // the mask gives transparence intensities, so it is painted without the color stack
+    CairoPixelProcessor2D aMaskRenderer(basegfx::BColorModifierStack(), aViewInformation2D, pMask);
     aMaskRenderer.process(rTransCandidate.getTransparence());
 
     // convert mask to something cairo can use
