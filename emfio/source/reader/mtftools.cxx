@@ -50,6 +50,30 @@
 #define EMFP_DEBUG(x)
 #endif
 
+namespace
+{
+// Returns whether the width was scaled
+bool scaleFontWidth(vcl::Font& rFont, float fXScale, float fYScale)
+{
+    if (fXScale == 0.0 || std::abs(fYScale) == std::abs(fXScale))
+        return false;
+    Size aFontSize = rFont.GetFontSize();
+    if (aFontSize.Width() == 0) // unscaled
+    {
+#ifdef _WIN32
+        // a font width is the average character width on Windows
+        aFontSize.setWidth(rFont.GetOrCalculateAverageFontWidth());
+#else
+        aFontSize.setWidth(aFontSize.Height());
+#endif
+    }
+    aFontSize.setWidth(
+        basegfx::fround<tools::Long>(aFontSize.Width() * std::abs(fYScale / fXScale)));
+    rFont.SetFontSize(aFontSize);
+    return true;
+}
+}
+
 namespace emfio
 {
     SvStream& operator >> (SvStream& rInStream, XForm& rXForm)
@@ -2112,24 +2136,8 @@ namespace emfio
         }
         else if (nGfxMode == GraphicsMode::GM_COMPATIBLE)
         {
-            if (fXScale != 0.0)
-            {
-                // As we changing only font width, we are skipping if scales have the same values
-                const bool bNeedsWidthScale = (std::fabs(fYScale) != std::fabs(fXScale));
-                if (bNeedsWidthScale)
-                {
-                    Size aFontSize = aTmp.GetFontSize();
-                    const float fTestWidthScale = std::fabs(fYScale / fXScale);
-
-                    // If Width is 0, the font is scaled proportionally based on Height.
-                    if (aFontSize.Width() == 0)
-                        aFontSize.setWidth(basegfx::fround<tools::Long>(aFontSize.Height() * fTestWidthScale));
-                    else
-                        aFontSize.setWidth(basegfx::fround<tools::Long>(aFontSize.Width() * fTestWidthScale));
-                    aTmp.SetFontSize(aFontSize);
-                    bChangeFont = true;
-                }
-            }
+            if (scaleFontWidth(aTmp, fXScale, fYScale))
+                bChangeFont = true;
 
             if ((fYScale < 0.0) && (fXScale < 0.0))
             {
@@ -2400,22 +2408,8 @@ namespace emfio
         }
         else if (nGfxMode == GraphicsMode::GM_COMPATIBLE)
         {
-            if (fXScale != 0.0)
-            {
-                const bool bNeedsWidthScale = (std::fabs(fYScale) != std::fabs(fXScale));
-                if (bNeedsWidthScale)
-                {
-                    Size aFontSize = aTmp.GetFontSize();
-                    const float fTestWidthScale = std::fabs(fYScale / fXScale);
-
-                    if (aFontSize.Width() == 0)
-                        aFontSize.setWidth(basegfx::fround<tools::Long>(aFontSize.Height() * fTestWidthScale));
-                    else
-                        aFontSize.setWidth(basegfx::fround<tools::Long>(aFontSize.Width() * fTestWidthScale));
-                    aTmp.SetFontSize(aFontSize);
-                    bChangeFont = true;
-                }
-            }
+            if (scaleFontWidth(aTmp, fXScale, fYScale))
+                bChangeFont = true;
 
             if ((fYScale < 0.0) && (fXScale < 0.0))
             {
