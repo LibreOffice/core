@@ -1,0 +1,30 @@
+From aedaa459135735f09e10374c461ddf94d548a2c8 Mon Sep 17 00:00:00 2001
+From: David Tardon <dave.tardon@gmail.com>
+Date: Wed, 9 Dec 2026 13:02:58 +0100
+Subject: [PATCH] fix build on i686
+
+RVNGZipStream.cpp: In static member function 'static librevenge::RVNGInputStream* librevenge::RVNGZipStream::getSubstream(librevenge::RVNGInputStream*, const char*)':
+RVNGZipStream.cpp:483:47: error: no matching function for call to 'min(long unsigned int, std::size_t)'
+  483 |                         data.resize((std::min)(data.size() + blockSize, std::size_t(entry.uncompressed_size)));
+      |                                     ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+---
+ src/lib/RVNGZipStream.cpp | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/lib/RVNGZipStream.cpp b/src/lib/RVNGZipStream.cpp
+index ee50e8ca..7d40ad6a 100644
+--- src/lib/RVNGZipStream.cpp
++++ src/lib/RVNGZipStream.cpp
+@@ -480,7 +480,8 @@ RVNGInputStream *RVNGZipStream::getSubstream(RVNGInputStream *input, const char
+ 				strm.total_out = 0;
+ 				break;
+ 			}
+-			data.resize((std::min)(data.size() + blockSize, std::size_t(entry.uncompressed_size)));
++			data.resize((std::min)(std::size_t(data.size() +
++					blockSize), std::size_t(entry.uncompressed_size)));
+ 			assert(data.size() > std::size_t(nextOutIndex));
+ 			strm.avail_out = unsigned((std::min)(data.size() - std::size_t(nextOutIndex),
+ 			                                     std::size_t(entry.uncompressed_size - strm.total_out)));
+-- 
+2.47.3
+

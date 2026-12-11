@@ -23,6 +23,7 @@ ifneq ($(OS),MACOSX)
 ifneq ($(OS),WNT)
 $(eval $(call gb_UnpackedTarball_add_patches,librevenge, \
     external/librevenge/librevenge-bundled-soname.patch.0 \
+    external/librevenge/0001-fix-build-on-i686.patch \
 ))
 endif
 endif
