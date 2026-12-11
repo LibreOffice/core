@@ -42,25 +42,43 @@ namespace accessibility
 
 //= OAccessibleWrapper
 
-class OAccessibleContextWrapper;
 class OWrappedAccessibleChildrenManager;
 
-using OAccessibleWrapper_Base
-    = cppu::WeakComponentImplHelper<css::accessibility::XAccessible, css::lang::XEventListener>;
+using OAccessibleWrapper_Base = cppu::WeakComponentImplHelper<
+    css::accessibility::XAccessible, css::accessibility::XAccessibleContext,
+    css::accessibility::XAccessibleEventBroadcaster, css::accessibility::XAccessibleEventListener>;
 
-/** a class which wraps an XAccessible and the context returned by this XAccessible. */
+/** a class which wraps an XAccessible and its XAccessibleContext.
+ *
+    <p>The methods of the XAccessibleContext interface are implemented using the
+       inner context (such as getAccessibleChild*).</p>
+
+    <p>Children of the inner XAccessibleContext are wrapped, too.</p>
+
+    <p>AccessibleEvents fired by the inner context are multiplexed, especially, any references to
+    children in such events are translated. This means that even in such events, no un-wrapped object
+    will ever leave this class - if the inner context notifies a child event, the child passed
+    to the event is wrapped</p>
+*/
 class OAccessibleWrapper final : public cppu::BaseMutex, public OAccessibleWrapper_Base
-
 {
 private:
     css::uno::Reference< css::accessibility::XAccessible >
             m_xParentAccessible;
-    unotools::WeakReference<OAccessibleContextWrapper> m_aContext;
+
+    /// the accessible we're wrapping (properly typed, in opposite to m_xInnerComponent)
     css::uno::Reference< css::accessibility::XAccessible >
             m_xInnerAccessible;
+    /// XAccessibleContext interface of the accessible
+    css::uno::Reference<css::accessibility::XAccessibleContext> m_xInnerContext;
 
     // XComponent interface of the inner accessible
     css::uno::Reference<css::lang::XComponent> m_xInnerComponent;
+
+    // for mapping children from our inner context to our callers
+    rtl::Reference<OWrappedAccessibleChildrenManager> m_xChildMapper;
+    // for notifying AccessibleEvents
+    ::comphelper::AccessibleEventNotifier::TClientId m_nNotifierClient;
 
 public:
     /** ctor
@@ -77,87 +95,14 @@ public:
     );
     virtual css::uno::Any SAL_CALL queryInterface(const css::uno::Type& aType) override;
 
-    // OComponentHelper
-    virtual void SAL_CALL disposing() override;
+    // XComponent
+    virtual void SAL_CALL dispose() override;
 
     // XEventListener
-    virtual void SAL_CALL disposing(const css::lang::EventObject& _rSource) override;
+    virtual void SAL_CALL disposing(const css::lang::EventObject& rEvent) override final;
 
-    // returns the context without creating it
-    css::uno::Reference< css::accessibility::XAccessibleContext >
-                getContextNoCreate( ) const;
-
-protected:
-    virtual css::uno::Reference< css::accessibility::XAccessibleContext > SAL_CALL
-                getAccessibleContext(  ) override final;
-
-protected:
-    virtual ~OAccessibleWrapper( ) override;
-
-private:
-    OAccessibleWrapper( const OAccessibleWrapper& ) = delete;
-    OAccessibleWrapper& operator=( const OAccessibleWrapper& ) = delete;
-};
-
-typedef ::cppu::WeakComponentImplHelper<css::accessibility::XAccessibleEventBroadcaster,
-                                        css::accessibility::XAccessibleEventListener,
-                                        css::accessibility::XAccessibleContext>
-    OAccessibleContextWrapper_CBase;
-
-/** Class for wrapping an XAccessibleContext.
-
-    <p>The methods of the XAccessibleContext interface are implemented using the
-       inner context (such as getAccessibleChild*).</p>
-
-    <p>Children of the inner XAccessibleContext are wrapped, too.</p>
-
-    <p>AccessibleEvents fired by the inner context are multiplexed, especially, any references to
-    children in such events are translated. This means that even in such events, no un-wrapped object
-    will ever leave this class - if the inner context notifies a child event, the child passed
-    to the event is wrapped</p>
-*/
-class OAccessibleContextWrapper final : public cppu::BaseMutex,
-                                        public OAccessibleContextWrapper_CBase
-{
-private:
-    /// the context we're wrapping (properly typed, in opposite to m_xInnerComponent)
-    css::uno::Reference<css::accessibility::XAccessibleContext> m_xInnerContext;
-    /// XComponent interface of the inner accessible context
-    css::uno::Reference<css::lang::XComponent> m_xInnerComponent;
-    /// the OAccessibleWrapper which created this context
-    rtl::Reference<OAccessibleWrapper> m_pOwningAccessible;
-    /// the XAccessible which is to be returned in getAccessibleParent
-    css::uno::Reference<css::accessibility::XAccessible> m_xParentAccessible;
-
-    rtl::Reference<OWrappedAccessibleChildrenManager>   m_xChildMapper;     // for mapping children from our inner context to our callers
-
-    ::comphelper::AccessibleEventNotifier::TClientId    m_nNotifierClient;      // for notifying AccessibleEvents
-
-public:
-    /** ctor
-
-        @param _rxInnerAccessibleContext
-            the object to wrap
-
-        @param rpOwningAccessible
-            The OAccessibleWrapper which created this object. This is necessary because children
-            of our wrapped context need to be wrapped, too, and if they're asked for a parent,
-            they of course should return the proper parent<br/>
-            The object will be held with a hard reference
-
-        @param _rxParentAccessible
-            The XAccessible to return in the getAccessibleParent call
-    */
-    OAccessibleContextWrapper(
-        const css::uno::Reference< css::accessibility::XAccessibleContext >& _rxInnerAccessibleContext,
-        const rtl::Reference<OAccessibleWrapper>& rpOwningAccessible,
-        const css::uno::Reference< css::accessibility::XAccessible >& _rxParentAccessible
-    );
-
-    // XInterface
-    virtual css::uno::Any SAL_CALL queryInterface(const css::uno::Type& aType) override;
-    // XTypeProvider
-    virtual css::uno::Sequence<css::uno::Type> SAL_CALL getTypes() override;
+    // WeakComponentImplHelper
+    void SAL_CALL disposing() override final;
 
     // XAccessibleContext
     virtual sal_Int64 SAL_CALL getAccessibleChildCount(  ) override final;
@@ -175,33 +120,27 @@ public:
     virtual void SAL_CALL addAccessibleEventListener( const css::uno::Reference< css::accessibility::XAccessibleEventListener >& xListener ) override final;
     virtual void SAL_CALL removeAccessibleEventListener( const css::uno::Reference< css::accessibility::XAccessibleEventListener >& xListener ) override final;
 
+    // XAccessibleEventListener
+    virtual void SAL_CALL
+    notifyEvent(const css::accessibility::AccessibleEventObject& aEvent) override final;
+
+protected:
+    virtual css::uno::Reference<css::accessibility::XAccessibleContext>
+        SAL_CALL getAccessibleContext() override final;
+
+protected:
+    virtual ~OAccessibleWrapper() override;
+
+private:
+    OAccessibleWrapper(const OAccessibleWrapper&) = delete;
+    OAccessibleWrapper& operator=(const OAccessibleWrapper&) = delete;
+
     /** notify an accessible event which has been translated (if necessary) */
     void notifyTranslatedEvent(const css::accessibility::AccessibleEventObject& _rEvent);
 
     // helper method for both 'disposing' methods
     void implDisposing(const css::lang::EventObject* pEvent);
-
-    // XComponent
-    virtual void SAL_CALL dispose() override final;
-
-    // OComponentHelper
-    void SAL_CALL disposing() override final;
-
-    // XAccessibleEventListener
-    virtual void SAL_CALL disposing(const css::lang::EventObject& rEvent) override final;
-
-protected:
-    virtual ~OAccessibleContextWrapper() override;
-
-    // XAccessibleEventListener
-    virtual void SAL_CALL
-    notifyEvent(const css::accessibility::AccessibleEventObject& aEvent) override final;
-
-private:
-    OAccessibleContextWrapper( const OAccessibleContextWrapper& ) = delete;
-    OAccessibleContextWrapper& operator=( const OAccessibleContextWrapper& ) = delete;
 };
-
 
 //= OWrappedAccessibleChildrenManager
 
