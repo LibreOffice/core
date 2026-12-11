@@ -227,9 +227,10 @@ void SAL_CALL OWrappedAccessibleChildrenManager::disposing( const EventObject& _
     }
 }
 
-OAccessibleWrapper::OAccessibleWrapper(const Reference<XAccessible>& _rxInnerAccessible,
-                                       const Reference<XAccessible>& _rxParentAccessible)
-    : m_xParentAccessible(_rxParentAccessible)
+OAccessibleWrapper::OAccessibleWrapper(
+    const Reference<XAccessible>& _rxInnerAccessible,
+    const rtl::Reference<comphelper::OAccessible>& rpParentAccessible)
+    : m_pParentAccessible(rpParentAccessible)
     , m_xInnerAccessible(_rxInnerAccessible)
     // initialize the mapper for our children
     , m_xChildMapper(new OWrappedAccessibleChildrenManager)
@@ -369,7 +370,7 @@ Reference<XAccessible> SAL_CALL OAccessibleWrapper::getAccessibleChild(sal_Int64
 
 Reference<XAccessible> SAL_CALL OAccessibleWrapper::getAccessibleParent()
 {
-    return m_xParentAccessible;
+    return m_pParentAccessible;
 }
 
 sal_Int64 SAL_CALL OAccessibleWrapper::getAccessibleIndexInParent()

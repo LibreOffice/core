@@ -63,8 +63,7 @@ class OAccessibleWrapper final
                                          css::accessibility::XAccessibleEventListener>
 {
 private:
-    css::uno::Reference< css::accessibility::XAccessible >
-            m_xParentAccessible;
+    rtl::Reference<comphelper::OAccessible> m_pParentAccessible;
 
     /// the accessible we're wrapping (properly typed, in opposite to m_xInnerComponent)
     css::uno::Reference< css::accessibility::XAccessible >
@@ -90,9 +89,8 @@ public:
             The XAccessible which is our parent
     */
     OAccessibleWrapper(
-        const css::uno::Reference< css::accessibility::XAccessible >& _rxInnerAccessible,
-        const css::uno::Reference< css::accessibility::XAccessible >& _rxParentAccessible
-    );
+        const css::uno::Reference<css::accessibility::XAccessible>& _rxInnerAccessible,
+        const rtl::Reference<comphelper::OAccessible>& rpParentAccessible);
     virtual css::uno::Any SAL_CALL queryInterface(const css::uno::Type& aType) override;
 
     // XComponent
