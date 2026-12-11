@@ -132,8 +132,8 @@
         <translation>無法開啟遠端文件</translation>
     </message>
     <message>
-        <source>the Collabora Online server</source>
-        <translation>Collabora Online 伺服器</translation>
+        <source>the Collabora Office for Web server</source>
+        <translation>Collabora Office for Web 伺服器</translation>
     </message>
     <message>
         <source>Add Template</source>
@@ -300,7 +300,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>%1 runs a version of Collabora Online that does not support editing in %2, so the document is open in the server&apos;s own editor.</source>
+        <source>%1 runs a version of Collabora Office for Web that does not support editing in %2, so the document is open in the server&apos;s own editor.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
