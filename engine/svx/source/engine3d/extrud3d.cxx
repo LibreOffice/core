@@ -82,11 +82,7 @@ E3dExtrudeObj::E3dExtrudeObj(SdrModel& rSdrModel)
 E3dExtrudeObj::E3dExtrudeObj(SdrModel& rSdrModel, E3dExtrudeObj const & rSource)
 :   E3dCompoundObject(rSdrModel, rSource)
 {
-    // Set Defaults
-    const E3dDefaultAttributes aDefault;
-
-    SetDefaultAttributes(aDefault);
-
+    // the copy keeps the items of the source, character mode and smoothing included
     maExtrudePolygon = rSource.maExtrudePolygon;
 }
 

@@ -91,11 +91,7 @@ E3dLatheObj::E3dLatheObj(SdrModel& rSdrModel)
 E3dLatheObj::E3dLatheObj(SdrModel& rSdrModel, E3dLatheObj const & rSource)
 :    E3dCompoundObject(rSdrModel, rSource)
 {
-    // Set Defaults
-    const E3dDefaultAttributes aDefault;
-
-    SetDefaultAttributes(aDefault);
-
+    // the copy keeps the items of the source, character mode and smoothing included
     maPolyPoly2D = rSource.maPolyPoly2D;
 }
 

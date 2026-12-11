@@ -64,6 +64,9 @@
 #include <sfx2/objsh.hxx>
 
 #include <sdr/contact/objectcontactofobjlistpainter.hxx>
+#include <com/sun/star/drawing/XShapes.hpp>
+#include <svx/svddef.hxx>
+#include <svl/eitem.hxx>
 #include <tools/XPath.hxx>
 
 using namespace ::com::sun::star;
@@ -341,6 +344,51 @@ CPPUNIT_TEST_FIXTURE(SvdrawTest, testPngWithManifestKeepsBytesOnSave)
             0, std::memcmp(aWithManifest.data(), aSavedLink.GetData(), aWithManifest.size()));
         mxComponent->dispose();
         mxComponent.clear();
+    }
+}
+
+bool lcl_boolItem(const SdrObject& rObject, sal_uInt16 nWhich)
+{
+    return static_cast<const SfxBoolItem&>(rObject.GetMergedItem(nWhich)).GetValue();
+}
+
+CPPUNIT_TEST_FIXTURE(SvdrawTest, testCopyOf3DObjectKeepsItsSettings)
+{
+    // a copy of an extrusion or a lathe object looks like the object, so a drag shown on a copy
+    // or a pasted copy builds the same lids
+    loadFromURL(u"private:factory/sdraw"_ustr);
+    uno::Reference<lang::XMultiServiceFactory> xFactory(mxComponent, uno::UNO_QUERY);
+    uno::Reference<drawing::XDrawPagesSupplier> xDrawPagesSupplier(mxComponent, uno::UNO_QUERY);
+    uno::Reference<drawing::XDrawPage> xDrawPage(
+        xDrawPagesSupplier->getDrawPages()->getDrawPageByIndex(0));
+    uno::Reference<drawing::XShape> xScene(
+        xFactory->createInstance(u"com.sun.star.drawing.Shape3DSceneObject"_ustr),
+        uno::UNO_QUERY_THROW);
+    xDrawPage->add(xScene);
+    uno::Reference<drawing::XShapes> xSceneShapes(xScene, uno::UNO_QUERY_THROW);
+
+    const auto aAdded = [&](const OUString& rService) {
+        uno::Reference<drawing::XShape> xShape(xFactory->createInstance(rService),
+                                               uno::UNO_QUERY_THROW);
+        xSceneShapes->add(xShape);
+        // settings unlike those a new object gets
+        uno::Reference<beans::XPropertySet> xProperties(xShape, uno::UNO_QUERY_THROW);
+        xProperties->setPropertyValue(u"D3DCharacterMode"_ustr, uno::Any(true));
+        xProperties->setPropertyValue(u"D3DCloseFront"_ustr, uno::Any(false));
+        SdrObject* pObject(SdrObject::getSdrObjectFromXShape(xShape));
+        CPPUNIT_ASSERT(pObject);
+        return pObject;
+    };
+
+    for (const OUString& rService : { u"com.sun.star.drawing.Shape3DExtrudeObject"_ustr,
+                                      u"com.sun.star.drawing.Shape3DLatheObject"_ustr })
+    {
+        SdrObject* pObject(aAdded(rService));
+        rtl::Reference<SdrObject> pCopy(pObject->CloneSdrObject(pObject->getSdrModelFromSdrObject()));
+        CPPUNIT_ASSERT_MESSAGE(rService.toUtf8().getStr(),
+                               lcl_boolItem(*pCopy, SDRATTR_3DOBJ_CHARACTER_MODE));
+        CPPUNIT_ASSERT_MESSAGE(rService.toUtf8().getStr(),
+                               !lcl_boolItem(*pCopy, SDRATTR_3DOBJ_CLOSE_FRONT));
     }
 }
 
