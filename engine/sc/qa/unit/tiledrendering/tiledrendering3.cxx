@@ -80,6 +80,8 @@
 #include <chgtrack.hxx>
 #include <patattr.hxx>
 #include <scitems.hxx>
+#include <scresid.hxx>
+#include <strings.hrc>
 #include <document.hxx>
 #include <docuno.hxx>
 #include <editutil.hxx>
@@ -5391,6 +5393,63 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellEditGoesOnWhileSpellingHoldsE
     Scheduler::ProcessEventsToIdle();
     CPPUNIT_ASSERT(!pInputHandler->IsInputMode());
     pView->KillEditView(true);
+}
+
+// A change below the Accepted row of the Manage Changes dialog has no expander, so a request to
+// expand it leaves the dialog open and adds no row.
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testManageChangesExpandAcceptedChange)
+{
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScTestViewCallback aView;
+    ScTabViewShell* pView = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
+    CPPUNIT_ASSERT(pView);
+
+    // Given two recorded changes that are both accepted,
+    dispatchCommand(mxComponent, u".uno:TraceChangeMode"_ustr,
+                    { comphelper::makePropertyValue(u"TraceChangeMode"_ustr, true) });
+    ScChangeTrack* pChangeTrack = pModelObj->GetDocument()->GetChangeTrack();
+    CPPUNIT_ASSERT(pChangeTrack);
+    typeCharsInCell("a", 0, 0, pView, pModelObj);
+    typeCharsInCell("b", 0, 1, pView, pModelObj);
+    for (ScChangeAction* pAction = pChangeTrack->GetFirst(); pAction; pAction = pAction->GetNext())
+        CPPUNIT_ASSERT(pChangeTrack->Accept(pAction));
+
+    // and the Manage Changes dialog, which lists them below its Accepted row, row 0,
+    dispatchCommand(mxComponent, u".uno:AcceptChanges"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    const OUString sDialogId = lcl_getOpenDialogId();
+    CPPUNIT_ASSERT(!sDialogId.isEmpty());
+
+    // when the Accepted row is expanded, and then the second change below it, row 2,
+    StringMap aExpandAccepted{ { u"type"_ustr, u"treeview"_ustr },
+                               { u"cmd"_ustr, u"expand"_ustr },
+                               { u"data"_ustr, u"0"_ustr } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sDialogId, u"calcchanges"_ustr, aExpandAccepted));
+    StringMap aExpandChange{ { u"type"_ustr, u"treeview"_ustr },
+                             { u"cmd"_ustr, u"expand"_ustr },
+                             { u"data"_ustr, u"2"_ustr } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sDialogId, u"calcchanges"_ustr, aExpandChange));
+    Scheduler::ProcessEventsToIdle();
+
+    // then the dialog is still open, both changes stay accepted, and no No Entry row appears below
+    // the change. Without the accompanying fix in place, the change got a No Entry row.
+    CPPUNIT_ASSERT_EQUAL(sDialogId, lcl_getOpenDialogId());
+    for (const ScChangeAction* pAction = pChangeTrack->GetFirst(); pAction;
+         pAction = pAction->GetNext())
+        CPPUNIT_ASSERT(pAction->IsAccepted());
+    VclPtr<vcl::Window> pDialog = vcl::Window::FindKitWindow(sDialogId.toUInt64());
+    CPPUNIT_ASSERT(pDialog);
+    tools::JsonWriter aJsonWriter;
+    pDialog->DumpAsPropertyTree(aJsonWriter);
+    const OString aDialogJson = aJsonWriter.finishAndGetAsOString();
+    const OString aAcceptedText = "\"" + ScResId(STR_CHG_ACCEPTED).toUtf8() + "\"";
+    CPPUNIT_ASSERT(aDialogJson.indexOf(aAcceptedText) >= 0);
+    const OString aNoEntryText = "\"" + ScResId(STR_CHG_NO_ENTRY).toUtf8() + "\"";
+    CPPUNIT_ASSERT(aDialogJson.indexOf(aNoEntryText) < 0);
+
+    dispatchCommand(mxComponent, u".uno:AcceptChanges"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(lcl_getOpenDialogId().isEmpty());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

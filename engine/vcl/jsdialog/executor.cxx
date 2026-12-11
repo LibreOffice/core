@@ -755,7 +755,12 @@ bool ExecuteAction(const OUString& nWindowId, const OUString& rWidget, const Str
                     {
                         pTreeView->set_cursor_without_notify(*itEntry);
                         pTreeView->grab_focus();
-                        pTreeView->expand_row(*itEntry);
+                        // Expand only a row that has children or children on demand.
+                        if (pTreeView->iter_has_child(*itEntry)
+                            || pTreeView->get_children_on_demand(*itEntry))
+                            pTreeView->expand_row(*itEntry);
+                        else
+                            SAL_WARN("vcl", "Row " << nAbsPos << " of treeview has no children");
                     }
                     else
                         SAL_WARN("vcl",

@@ -1037,21 +1037,16 @@ void ScAcceptChgDlg::GetDependents(const ScChangeAction* pScChangeAction,
 
     weld::TreeView& rTreeView = pTheView->GetWidget();
     std::unique_ptr<weld::TreeIter> xParent(rTreeView.make_iterator(&rEntry));
-    if (rTreeView.iter_parent(*xParent))
-    {
-        ScRedlinData *pParentData = weld::fromId<ScRedlinData*>(rTreeView.get_id(*xParent));
-        ScChangeAction* pParentAction=static_cast<ScChangeAction*>(pParentData->pData);
-
-        if(pParentAction!=pScChangeAction)
-            pChanges->GetDependents(const_cast<ScChangeAction*>(pScChangeAction),
-                        aActionMap,pScChangeAction->IsMasterDelete());
-        else
-            pChanges->GetDependents( const_cast<ScChangeAction*>(pScChangeAction),
-                        aActionMap );
-    }
+    // The Accepted and Rejected rows have no change action, so a row below them is handled like
+    // a top-level row.
+    const ScRedlinData* pParentData = rTreeView.iter_parent(*xParent)
+                                          ? weld::fromId<ScRedlinData*>(rTreeView.get_id(*xParent))
+                                          : nullptr;
+    if (pParentData && pParentData->pData == pScChangeAction)
+        pChanges->GetDependents(const_cast<ScChangeAction*>(pScChangeAction), aActionMap);
     else
-        pChanges->GetDependents(const_cast<ScChangeAction*>(pScChangeAction),
-                    aActionMap, pScChangeAction->IsMasterDelete() );
+        pChanges->GetDependents(const_cast<ScChangeAction*>(pScChangeAction), aActionMap,
+                                pScChangeAction->IsMasterDelete());
 }
 
 bool ScAcceptChgDlg::InsertContentChildren(ScChangeActionMap* pActionMap, const weld::TreeIter& rParent)
