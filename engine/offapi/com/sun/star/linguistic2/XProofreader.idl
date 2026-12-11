@@ -63,6 +63,11 @@ interface XProofreader: com::sun::star::linguistic2::XSupportedLocales
                         <td>sequence&lt;long&gt;</td>
                         <td>indexes of footnotes in aText</td>
                     </tr>
+                    <tr>
+                        <td>Document</td>
+                        <td>com::sun::star::lang::XComponent</td>
+                        <td>the document that holds aText (or null when it is unknown)</td>
+                    </tr>
                 </table>
 
         @throws IllegalArgumentException

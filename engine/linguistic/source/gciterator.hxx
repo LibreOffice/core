@@ -29,6 +29,7 @@
 #include <com/sun/star/util/XChangesBatch.hpp>
 
 #include <cppuhelper/implbase.hxx>
+#include <cppuhelper/weakref.hxx>
 #include <osl/mutex.hxx>
 #include <osl/conditn.hxx>
 #include <osl/thread.h>
@@ -99,6 +100,8 @@ class GrammarCheckingIterator:
     // Note that it must be the pointer and not the uno-reference to check if it is the same implementation object
     typedef std::map< XComponent *, OUString > DocMap_t;
     DocMap_t        m_aDocIdMap;
+    // The documents of the IDs in m_aDocIdMap:
+    std::map<OUString, cpo::uno::WeakReference<css::lang::XComponent>> m_documentsById;
 
 
     // BCP-47 language tag -> implname mapping

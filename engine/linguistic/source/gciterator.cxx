@@ -49,6 +49,7 @@
 #include <osl/conditn.hxx>
 #include <cppuhelper/supportsservice.hxx>
 #include <cppuhelper/weak.hxx>
+#include <cppuhelper/weakref.hxx>
 #include <i18nlangtag/languagetag.hxx>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/sequence.hxx>
@@ -348,6 +349,7 @@ OUString GrammarCheckingIterator::GetOrCreateDocId(
             sal_Int32 nRes = NextDocId();
             aRes = OUString::number( nRes );
             m_aDocIdMap[ xComponent.get() ] = aRes;
+            m_documentsById[aRes] = xComponent;
             xComponent->addEventListener( this );
         }
     }
@@ -681,7 +683,9 @@ uno::Reference< linguistic2::XProofreader > GrammarCheckingIterator::GetGrammarC
 }
 
 static cpo::uno::Sequence<beans::PropertyValue>
-lcl_makeProperties(uno::Reference<text::XFlatParagraph> const& xFlatPara, sal_Int32 nProofInfo)
+lcl_makeProperties(
+    uno::Reference<text::XFlatParagraph> const& xFlatPara, sal_Int32 nProofInfo,
+    uno::Reference<lang::XComponent> const & document)
 {
     uno::Reference<beans::XPropertySet> const xProps(
             xFlatPara, uno::UNO_QUERY_THROW);
@@ -691,7 +695,8 @@ lcl_makeProperties(uno::Reference<text::XFlatParagraph> const& xFlatPara, sal_In
         { u"FootnotePositions"_ustr, xProps->getPropertyValue(u"FootnotePositions"_ustr) },
         { u"SortedTextId"_ustr, xProps->getPropertyValue(u"SortedTextId"_ustr) },
         { u"DocumentElementsCount"_ustr, xProps->getPropertyValue(u"DocumentElementsCount"_ustr) },
-        { u"ProofInfo"_ustr, a }
+        { u"ProofInfo"_ustr, a },
+        { u"Document"_ustr, cpo::uno::Any(document) }
     });
 }
 
@@ -717,6 +722,7 @@ void GrammarCheckingIterator::DequeueAndCheck()
             uno::Reference< text::XFlatParagraph > xFlatPara;
             FPEntry aFPEntryItem;
             OUString aCurDocId;
+            uno::Reference<lang::XComponent> document;
             // ---- THREAD SAFE START ----
             {
                 ::osl::Guard< ::osl::Mutex > aGuard( MyMutex() );
@@ -725,6 +731,9 @@ void GrammarCheckingIterator::DequeueAndCheck()
                 xFlatPara           = aFPEntryItem.m_xPara;
                 m_aCurCheckedDocId  = aFPEntryItem.m_aDocId;
                 aCurDocId = m_aCurCheckedDocId;
+                if (auto const it = m_documentsById.find(aCurDocId); it != m_documentsById.end()) {
+                    document = it->second;
+                }
 
                 m_aFPEntriesQueue.pop_front();
             }
@@ -759,7 +768,8 @@ void GrammarCheckingIterator::DequeueAndCheck()
                             if (xGC.is())
                             {
                                 cpo::uno::Sequence<beans::PropertyValue> const aProps(
-                                    lcl_makeProperties(xFlatPara, PROOFINFO_MARK_PARAGRAPH));
+                                    lcl_makeProperties(
+                                        xFlatPara, PROOFINFO_MARK_PARAGRAPH, document));
                                 aRes = xGC->doProofreading(aCurDocId, aCurTxt, aCurLocale,
                                                            nStartPos, nSuggestedEnd, aProps);
 
@@ -916,7 +926,7 @@ linguistic2::ProofreadingResult GrammarCheckingIterator::checkSentenceAtPosition
             if (xGC.is())
             {
                 cpo::uno::Sequence<beans::PropertyValue> const aProps(
-                    lcl_makeProperties(xFlatPara, PROOFINFO_GET_PROOFRESULT));
+                    lcl_makeProperties(xFlatPara, PROOFINFO_GET_PROOFRESULT, xComponent));
                 aTmpRes = xGC->doProofreading(aDocId, rText, aCurLocale, nStartPos,
                                               nSuggestedEndOfSentencePos, aProps);
 
@@ -1142,6 +1152,7 @@ void GrammarCheckingIterator::dispose()
         FPQueue_t       aTmpEmpty3;
         m_aGCReferencesByService.swap( aTmpEmpty1 );
         m_aDocIdMap.swap( aTmpEmpty2 );
+        m_documentsById.clear();
         m_aFPEntriesQueue.swap( aTmpEmpty3 );
 
         // the cache holds a reference into m_aGCReferencesByService
@@ -1188,6 +1199,9 @@ void GrammarCheckingIterator::disposing( const lang::EventObject &rSource )
     {
         // ---- THREAD SAFE START ----
         ::osl::Guard< ::osl::Mutex > aGuard( MyMutex() );
+        if (auto const it = m_aDocIdMap.find(xDoc.get()); it != m_aDocIdMap.end()) {
+            m_documentsById.erase(it->second);
+        }
         m_aDocIdMap.erase( xDoc.get() );
         // ---- THREAD SAFE END ----
     }
