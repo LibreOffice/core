@@ -3,8 +3,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: welcome-slideshow.odp\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-11-16 19:33+0000\n"
-"Last-Translator: Valdemar <valdemar1st@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-11 13:00+0000\n"
+"Last-Translator: Valdemar Ischeryakov "
+"<valdemar1st@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/collabora-online/"
 "desktop-apps/welcome-presentation/ru/>\n"
 "Language: ru\n"
@@ -13,40 +14,42 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 #. content.xml (slide 'Writer')
 msgid "Write"
-msgstr ""
+msgstr "Пишите"
 
 #. content.xml (slide 'Writer')
 msgid ""
 "Documents, letters and reports with styles, comments and tracked changes."
 msgstr ""
+"Документы, письма и отчёты со стилями, примечаниями и отслеживанием "
+"изменений."
 
 #. content.xml (slide 'Calc')
 msgid "Calculate"
-msgstr ""
+msgstr "Считайте"
 
 #. content.xml (slide 'Calc')
 msgid "Spreadsheets with formulas, charts and pivot tables."
-msgstr ""
+msgstr "Электронные таблицы с формулами, диаграммами и сводными таблицами."
 
 #. content.xml (slide 'Impress')
 msgid "Present"
-msgstr ""
+msgstr "Показывайте"
 
 #. content.xml (slide 'Impress')
 msgid "Slides with transitions, animations and a presenter console."
-msgstr ""
+msgstr "Слайды с переходами, анимацией и консолью докладчика."
 
 #. content.xml (slide 'Draw')
 msgid "Draw"
-msgstr ""
+msgstr "Рисуйте"
 
 #. content.xml (slide 'Draw')
 msgid "Diagrams and sketches with shapes, lines and text."
-msgstr ""
+msgstr "Схемы и эскизы с фигурами, линиями и текстом."
 
 #~ msgid "All New Collabora Office"
 #~ msgstr "Знакомьтесь: новый Collabora Office"

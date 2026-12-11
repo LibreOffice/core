@@ -8,12 +8,12 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-10 20:46+0100\n"
-"PO-Revision-Date: 2026-12-04 19:58+0000\n"
+"PO-Revision-Date: 2026-12-11 13:00+0000\n"
 "Last-Translator: Valdemar Ischeryakov "
 "<valdemar1st@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/collabora-online/"
 "collabora-ui/ru/>\n"
-"Language: \n"
+"Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -407,7 +407,7 @@ msgstr "ОК"
 #: src/control/Permission.js:1198 src/app/Socket.ts:2050
 #: src/map/handler/Map.Settings.ts:250 src/control/Control.Extension.ts:1962
 msgid "Cancel"
-msgstr "Отмена"
+msgstr "Отменить"
 
 #: admin/src/AdminSocketAnalytics.js:266
 msgid "Received"
@@ -3640,78 +3640,80 @@ msgstr ""
 
 #: src/control/Control.AIFirstUseNotice.ts:76
 msgid "Using AI for the First Time"
-msgstr ""
+msgstr "Первое использование ИИ"
 
 #. TRANSLATORS: {0} is the name of the rating, such as Best
 #: src/control/Control.AIFirstUseNotice.ts:187
 msgid "Green ({0}): an open model on a self-hosted server"
-msgstr ""
+msgstr "Зелёный ({0}): открытая модель на собственном сервере"
 
 #. TRANSLATORS: {0} is the name of the rating, such as Good
 #: src/control/Control.AIFirstUseNotice.ts:193
 msgid "Orange ({0}): an open model from an online service"
-msgstr ""
+msgstr "Оранжевый ({0}): открытая модель из онлайн-сервиса"
 
 #. TRANSLATORS: {0} is the name of the rating, such as Poor
 #: src/control/Control.AIFirstUseNotice.ts:199
 msgid "Red ({0}): a closed model"
-msgstr ""
+msgstr "Красный ({0}): закрытая модель"
 
 #. TRANSLATORS: {0} is the name of the rating, such as
 #. Unknown
 #: src/control/Control.AIFirstUseNotice.ts:206
 msgid "Gray ({0}): the model is not known"
-msgstr ""
+msgstr "Серый ({0}): модель неизвестна"
 
 #. TRANSLATORS: {0} is the name of the AI model, such as llama3.1
 #: src/control/Control.AIFirstUseNotice.ts:216
 msgid "What you type and the content you select are sent to the AI model {0}."
-msgstr ""
+msgstr "Вводимый текст и выделенное содержимое отправляются модели ИИ {0}."
 
 #: src/control/Control.AIFirstUseNotice.ts:221
 msgid "What you type and the content you select are sent to an AI model."
-msgstr ""
+msgstr "Вводимый текст и выделенное содержимое отправляются модели ИИ."
 
 #: src/control/Control.AIFirstUseNotice.ts:229
 msgid ""
 "You are about to use an artificial intelligence (AI) feature for the first "
 "time."
 msgstr ""
+"Вы впервые собираетесь использовать функцию искусственного интеллекта (ИИ)."
 
 #: src/control/Control.AIFirstUseNotice.ts:231
 msgid "The AI Assistant is an AI system, not a person."
-msgstr ""
+msgstr "ИИ-ассистент — это система ИИ, а не человек."
 
 #: src/control/Control.AIFirstUseNotice.ts:239
 msgid "Its answers can be wrong, so check them before you use them."
 msgstr ""
+"Его ответы могут быть ошибочными, поэтому проверяйте их перед использованием."
 
 #: src/control/Control.AIFirstUseNotice.ts:259
 msgid ""
 "The AI Assistant and every answer it writes are marked with a sparkle icon."
-msgstr ""
+msgstr "ИИ-ассистент и каждый его ответ помечены значком искры."
 
 #: src/control/Control.AIFirstUseNotice.ts:272
 msgid "In the AI Assistant, a colored dot rates the AI model in use:"
-msgstr ""
+msgstr "В ИИ-ассистенте цветная точка оценивает используемую модель ИИ:"
 
 #: src/control/Control.AIFirstUseNotice.ts:299
 msgid "If you do not want to use AI, select Turn Off AI Assistant."
-msgstr ""
+msgstr "Если вы не хотите использовать ИИ, выберите «Отключить ИИ-ассистент»."
 
 #: src/control/Control.AIFirstUseNotice.ts:300
 msgid "You can turn it on again at any time in the AI Assistant tab."
-msgstr ""
+msgstr "Вы можете снова включить его в любой момент на вкладке «ИИ-ассистент»."
 
 #: src/control/Control.AIFirstUseNotice.ts:306
 #: src/control/Notebookbar.AIAssistantTab.ts:320
 #: src/control/Notebookbar.AIAssistantTab.ts:321
 msgid "Turn Off AI Assistant"
-msgstr ""
+msgstr "Отключить ИИ-ассистент"
 
 #: src/control/Control.AIFirstUseNotice.ts:319
 msgid "Continue"
-msgstr ""
+msgstr "Продолжить"
 
 #: src/control/Control.CleanupSidebar.ts:204
 msgid "Images stored with more detail than a slide can show"
@@ -3767,11 +3769,11 @@ msgstr "изображения оставлены без изменений"
 
 #: src/control/Control.CleanupSidebar.ts:362
 msgid "%1 DPI, JPEG quality %2"
-msgstr ""
+msgstr "%1 DPI, качество JPEG %2"
 
 #: src/control/Control.CleanupSidebar.ts:368
 msgid "%1, for sharing"
-msgstr ""
+msgstr "%1, для обмена"
 
 #: src/control/Control.CleanupSidebar.ts:379
 msgid "%1 can be cleaned up"
@@ -3927,9 +3929,8 @@ msgid "Image resolution"
 msgstr "Разрешение изображения"
 
 #: src/control/Control.CleanupSidebar.ts:818
-#, fuzzy
 msgid "JPEG quality"
-msgstr "Качество JPEG (%)"
+msgstr "Качество JPEG"
 
 #: src/control/Control.CleanupSidebar.ts:843
 msgid "Prepare for sharing"
@@ -3949,7 +3950,7 @@ msgstr "Остановить очистку"
 
 #: src/control/Control.CleanupSidebar.ts:939
 msgid "Scan"
-msgstr ""
+msgstr "Сканировать"
 
 #: src/control/Control.CleanupSidebar.ts:975
 msgid "Fix all"
@@ -3965,6 +3966,8 @@ msgid ""
 "Scan to find what makes this presentation large, such as big images, hidden "
 "slides and unused master slides."
 msgstr ""
+"Сканируйте, чтобы найти, что увеличивает размер презентации, например "
+"большие изображения, скрытые слайды и неиспользуемые мастер-слайды."
 
 #: src/control/Control.CleanupSidebar.ts:1066
 msgid "saves %1"
@@ -4105,7 +4108,7 @@ msgstr "Выйти"
 
 #: src/control/Control.BackstageView.ts:297
 msgid "Open Options from the File tab of a document"
-msgstr ""
+msgstr "Откройте «Параметры» на вкладке «Файл» документа"
 
 #: src/control/Control.BackstageView.ts:362
 msgid "Start something new, or continue where you left off."
@@ -5581,7 +5584,7 @@ msgstr "Показать обзор"
 #: src/control/Control.Menubar.ts:870 src/control/Control.Menubar.ts:1200
 #: src/control/Control.NotebookbarWriter.js:556
 msgid "Keyboard Shortcuts"
-msgstr "Комбинации клавиш"
+msgstr "Сочетания клавиш"
 
 #: src/control/Control.Menubar.ts:478 src/control/Control.Menubar.ts:699
 #: src/control/Control.Menubar.ts:872 src/control/Control.Menubar.ts:1202
@@ -6038,7 +6041,7 @@ msgstr "Подберите диаграмму для выбранных данн
 #: src/control/Notebookbar.AIAssistantTab.ts:258
 #: src/control/Notebookbar.AIAssistantTab.ts:259
 msgid "Turn On AI Assistant"
-msgstr ""
+msgstr "Включить ИИ-ассистент"
 
 #: src/control/Notebookbar.CalcTableTab.ts:45
 #: src/control/Notebookbar.TableDesignTabBase.ts:54
@@ -6811,7 +6814,7 @@ msgstr "Мастер"
 
 #: src/control/Control.NotebookbarImpress.js:568
 msgid "Beginning"
-msgstr ""
+msgstr "С начала"
 
 #: src/control/Control.NotebookbarImpress.js:569
 #: src/slideshow/PresenterConsole.js:31
@@ -6820,11 +6823,11 @@ msgstr "Текущий слайд"
 
 #: src/control/Control.NotebookbarImpress.js:579
 msgid "Full Screen"
-msgstr ""
+msgstr "Во весь экран"
 
 #: src/control/Control.NotebookbarImpress.js:580
 msgid "Window"
-msgstr ""
+msgstr "В окне"
 
 #: src/control/Control.NotebookbarImpress.js:624
 msgid "Start Slide Show"
@@ -6832,17 +6835,16 @@ msgstr "Начать показ слайдов"
 
 #: src/control/Control.NotebookbarImpress.js:629
 msgid "Present"
-msgstr "Показ"
+msgstr "Показывайте"
 
 #: src/control/Control.NotebookbarImpress.js:630
 msgid "Starts the slideshow with the presenting options"
-msgstr ""
+msgstr "Запускает показ слайдов с параметрами демонстрации"
 
 #: src/control/Control.NotebookbarImpress.js:639
 #: src/slideshow/SlideShowPresenter.ts:323
-#, fuzzy
 msgid "Follow Presentation"
-msgstr "Свернуть презентацию"
+msgstr "Следовать за презентацией"
 
 #: src/control/Control.NotebookbarImpress.js:640
 msgid "View slides as the presenter advances them"
@@ -6850,16 +6852,15 @@ msgstr "Просматривать слайды по мере их перекл�
 
 #: src/control/Control.NotebookbarImpress.js:650
 msgid "Presenting Options"
-msgstr ""
+msgstr "Параметры демонстрации"
 
 #: src/control/Control.NotebookbarImpress.js:659
 msgid "Present From:"
-msgstr ""
+msgstr "Показ с:"
 
 #: src/control/Control.NotebookbarImpress.js:668
-#, fuzzy
 msgid "View:"
-msgstr "Вид"
+msgstr "Вид:"
 
 #: src/control/Control.NotebookbarImpress.js:684
 msgid "Shows your notes, next slide, and a timer"
@@ -7302,9 +7303,8 @@ msgid "Checking..."
 msgstr "Проверка..."
 
 #: src/control/Control.SlideImportPane.tsx:926
-#, fuzzy
 msgid "Closed"
-msgstr "Закрыть"
+msgstr "Закрыто"
 
 #: src/control/Control.SlideImportPane.tsx:932
 msgid "{0} changed"
@@ -7399,6 +7399,8 @@ msgid ""
 "This file was closed after a time without use. Reload the slides to show "
 "them again."
 msgstr ""
+"Этот файл был закрыт после периода без использования. Перезагрузите слайды, "
+"чтобы показать их снова."
 
 #: src/control/Control.SlideImportPane.tsx:1038
 msgid "Choose file…"
@@ -7674,19 +7676,19 @@ msgstr "Пропущено"
 
 #: src/control/LinkedChapters.tsx:54
 msgid "Moved"
-msgstr ""
+msgstr "Перемещено"
 
 #: src/control/LinkedChapters.tsx:58
 msgid "Changed"
-msgstr ""
+msgstr "Изменено"
 
 #: src/control/LinkedChapters.tsx:62
 msgid "Up to date"
-msgstr ""
+msgstr "Актуально"
 
 #: src/control/LinkedChapters.tsx:91 src/control/LinkedChapters.tsx:94
 msgid "Linked files"
-msgstr ""
+msgstr "Связанные файлы"
 
 #: src/control/LinkedChapters.tsx:100
 msgid "Look again"
@@ -7694,28 +7696,27 @@ msgstr "Проверить снова"
 
 #: src/control/LinkedChapters.tsx:107
 msgid "Update all"
-msgstr ""
+msgstr "Обновить все"
 
 #: src/control/LinkedChapters.tsx:129
-#, fuzzy
 msgid "Now: {0}"
-msgstr "Строка {0}"
+msgstr "Сейчас: {0}"
 
 #: src/control/LinkedChapters.tsx:138
 msgid "Update {0}"
-msgstr ""
+msgstr "Обновить {0}"
 
 #: src/control/LinkedChapters.tsx:141
 msgid "Read the file at {0}"
-msgstr ""
+msgstr "Прочитать файл по пути {0}"
 
 #: src/control/LinkedChapters.tsx:155
 msgid "Link {0} to {1}"
-msgstr ""
+msgstr "Связать {0} с {1}"
 
 #: src/control/LinkedChapters.tsx:168
 msgid "Link to new place"
-msgstr ""
+msgstr "Связать с новым расположением"
 
 #: src/control/SlideSectionHeader.tsx:74
 msgid "Toggle section %1"
@@ -7861,6 +7862,8 @@ msgstr "{0} не удалось прочитать."
 msgid ""
 "{0} was closed after a time without use. Run the update again to load it."
 msgstr ""
+"{0} был закрыт после периода без использования. Запустите обновление снова, "
+"чтобы загрузить его."
 
 #: src/slideimport/SlideLinks.ts:902
 msgid "You do not have access to {0}, so its slides cannot be updated."
@@ -7868,7 +7871,7 @@ msgstr "У вас нет доступа к {0}, поэтому его слайд
 
 #: src/slideimport/SlideLinks.ts:975
 msgid "The slides of {0} are up to date."
-msgstr ""
+msgstr "Слайды {0} актуальны."
 
 #: src/slideimport/SlideLinks.ts:1149
 msgid "Cannot update the slides of {0}: source lacks the matching slides"
@@ -8259,11 +8262,11 @@ msgstr "Введите новое имя"
 
 #: src/control/Control.UIManager.ts:1564
 msgid "The AI Assistant is turned off."
-msgstr ""
+msgstr "ИИ-ассистент отключён."
 
 #: src/control/Control.UIManager.ts:1566
 msgid "You can turn it on again in the AI Assistant tab."
-msgstr ""
+msgstr "Вы можете снова включить его на вкладке «ИИ-ассистент»."
 
 #: src/control/Control.UIManager.ts:2291
 msgid "Hide Menu"
@@ -8490,12 +8493,11 @@ msgid "Unlinked citations"
 msgstr "Несвязанные цитаты"
 
 #: src/control/Control.Zotero.js:1543
-#, fuzzy
 msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"Отвязка цитат не позволит Collabora Online обновлять цитаты и библиографию в "
+"Отвязка цитат не позволит {productname} обновлять цитаты и библиографию в "
 "этом документе."
 
 #: src/control/HRuler.ts:326
@@ -8651,17 +8653,19 @@ msgstr ""
 #: src/control/Permission.js:984
 msgid "Document recovered after a crash. Save to keep the recovered changes."
 msgstr ""
+"Документ восстановлен после сбоя. Сохраните, чтобы оставить восстановленные "
+"изменения."
 
 #: src/control/Permission.js:1084
-#, fuzzy
 msgid "Document has been recovered"
-msgstr "Документ был изменен"
+msgstr "Документ восстановлен"
 
 #: src/control/Permission.js:1085
 msgid ""
 "Document was recovered after a crash. What would you like to do with the "
 "recovered changes?"
 msgstr ""
+"Документ восстановлен после сбоя. Что сделать с восстановленными изменениями?"
 
 #: src/control/Permission.js:1135
 msgid "Close without saving"
@@ -8897,7 +8901,7 @@ msgstr "Переименование..."
 
 #: src/control/Toolbar.js:339
 msgid "Document signing is disabled for remote documents."
-msgstr ""
+msgstr "Подписывание документов отключено для удалённых документов."
 
 #: src/control/Toolbar.js:971
 msgid "Unable to share"
@@ -8946,7 +8950,7 @@ msgstr "Рецензирование"
 #. one
 #: src/control/jsdialog/Control.ContextMenu.ts:462
 msgid "Select Object"
-msgstr ""
+msgstr "Выбрать объект"
 
 #: src/control/jsdialog/Control.ContextMenu.ts:537
 msgid "Save Image to Server"
@@ -9139,7 +9143,7 @@ msgstr "Сравнить с локальным документом"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1798
 msgid "Comparison Options..."
-msgstr ""
+msgstr "Параметры сравнения..."
 
 #: src/control/jsdialog/Definitions.Menu.ts:1802
 msgid "Very Tight"
@@ -9323,19 +9327,19 @@ msgstr "Водяной знак"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2477
 msgid "To Only Curves"
-msgstr ""
+msgstr "Только в кривые"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2483
 msgid "To Areas"
-msgstr ""
+msgstr "В области"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2489
 msgid "To Only Lines"
-msgstr ""
+msgstr "Только в линии"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2501
 msgid "To Lines and Curves"
-msgstr ""
+msgstr "В линии и кривые"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2518
 msgid "Eliminate Points"
@@ -9745,6 +9749,8 @@ msgstr "Разрешить"
 msgid ""
 "A copy was saved as {filename}. This window still shows the remote document."
 msgstr ""
+"Копия сохранена как {filename}. Это окно по-прежнему показывает удалённый "
+"документ."
 
 #: src/app/Socket.ts:2262
 msgid "Server is now reachable. We have to refresh the page now."
@@ -9790,7 +9796,7 @@ msgstr "Документ переносится"
 msgid ""
 "Document has been changed in storage, so it was reloaded with the new "
 "version."
-msgstr ""
+msgstr "Документ изменён в хранилище, поэтому он перезагружен с новой версией."
 
 #: src/app/Socket.ts:2728
 msgid ""
@@ -9963,7 +9969,7 @@ msgstr ""
 
 #: src/errormessages.ts:35
 msgid "You do not have access to this document."
-msgstr ""
+msgstr "У вас нет доступа к этому документу."
 
 #: src/errormessages.ts:37
 msgid ""
@@ -10376,11 +10382,11 @@ msgstr "Нет комментариев"
 
 #: src/main.js:347
 msgid "Not connected. Your changes are kept on this computer."
-msgstr ""
+msgstr "Нет подключения. Ваши изменения хранятся на этом компьютере."
 
 #: src/main.js:368
 msgid "Reconnect"
-msgstr ""
+msgstr "Переподключиться"
 
 #: src/main.js:774
 msgid "Warning! The browser you are using is not supported."
@@ -10426,7 +10432,7 @@ msgstr ""
 
 #: src/map/Clipboard.js:1743
 msgid "In a cloud document, paste with these keyboard shortcuts:"
-msgstr ""
+msgstr "В облачном документе вставляйте с помощью этих сочетаний клавиш:"
 
 #: src/map/Clipboard.js:1744
 msgid ""
@@ -10454,7 +10460,7 @@ msgstr "Отменить специальную вставку"
 
 #: src/map/Clipboard.js:1834
 msgid "In a cloud document, paste with the keyboard"
-msgstr ""
+msgstr "В облачном документе вставляйте с помощью клавиатуры"
 
 #: src/map/Clipboard.js:1835
 msgid "Your browser has very limited access to the clipboard"
@@ -10597,7 +10603,6 @@ msgstr ""
 "Редактирование слайда %1 — кликните снаружи или нажмите Esc для завершения"
 
 #: src/map/handler/Map.VersionBar.js:50
-#, fuzzy
 msgid "Your {productname} server needs updating. Version {0} is available."
 msgstr "Ваш сервер Collabora Online требует обновления. Доступна версия {0}."
 
@@ -10777,7 +10782,7 @@ msgstr "Нажмите для выхода из презентации..."
 
 #: src/slideshow/SlideShowPresenter.ts:304
 msgid "%1 is presenting"
-msgstr ""
+msgstr "%1 ведёт показ"
 
 #: src/slideshow/SlideShowPresenter.ts:997
 msgid "You are on the first slide"
@@ -10933,7 +10938,7 @@ msgstr "Добро пожаловать в Презентацию"
 
 #: introdocs/introdocs.js:21 introdocs/introdocs.js:24
 msgid "Welcome to Text"
-msgstr ""
+msgstr "Добро пожаловать в Text"
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
 msgid "Collabora Online Welcome"
