@@ -104,7 +104,7 @@ static StringMap uriEncodedJsonToStringMap(const OUString& rData)
 {
     OUString sDataJSON = rtl::Uri::decode(rData, rtl_UriDecodeMechanism::rtl_UriDecodeWithCharset,
                                           RTL_TEXTENCODING_UTF8);
-    return jsonToStringMap(OUStringToOString(sDataJSON, RTL_TEXTENCODING_ASCII_US).getStr());
+    return jsonToStringMap(OUStringToOString(sDataJSON, RTL_TEXTENCODING_UTF8).getStr());
 }
 
 void SendNavigatorForView(const sal_uInt64 nShellId)
