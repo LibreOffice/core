@@ -20,7 +20,7 @@
 module com { module sun { module star { module rendering {
 
     /**
-     * This interface exists only to deal with a circular dependency between the canvas/ and vcl/ modules.
+     * This interface exists only to deal with a circular dependency between the drawinglayer/ and vcl/ modules.
      */
     interface XMtfRenderer : ::cpo::uno::XInterface
     {

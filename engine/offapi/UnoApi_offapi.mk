@@ -2740,23 +2740,8 @@ $(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/rdf,\
 	XURI \
 ))
 $(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/rendering,\
-	Color \
 	ColorComponent \
-	FillRule \
-	FontInfo \
-	FontRequest \
-	Panose \
-	PanoseLetterForm \
-	PanoseProportion \
-	PanoseWeight \
-	PathCapType \
-	PathJoinType \
 	RGBColor \
-	RepaintResult \
-	StringContext \
-	StrokeAttributes \
-	TextDirection \
-	TexturingMode \
 	XMtfRenderer \
 ))
 $(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/resource,\
