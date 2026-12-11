@@ -9,6 +9,8 @@
 
 #include <sal/config.h>
 
+#include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -30,6 +32,13 @@
 #include <vector>
 
 #include <quickjs.h>
+
+#if defined __linux__ || defined __APPLE__
+#include <pthread.h>
+#elif defined _WIN32
+#include <prewin.h>
+#include <postwin.h>
+#endif
 
 #include <com/sun/star/beans/XIntrospectionAccess.hpp>
 #include <com/sun/star/container/XEnumeration.hpp>
@@ -202,6 +211,16 @@ private:
     JSContext* ctx_;
     char const* ptr_;
 };
+
+// The name of the atom (throwing JsException, with the JS exception pending, when the conversion
+// fails, e.g. at the memory limit):
+OUString atomName(JSContext * ctx, JSAtom atom) {
+    UniqueCString8 const name(ctx, JS_AtomToCString(ctx, atom));
+    if (name.get() == nullptr) {
+        throw JsException();
+    }
+    return OUString::fromUtf8(name.get());
+}
 
 class UniqueCString16
 {
@@ -874,7 +893,7 @@ int wrapperGetOwnProperty(JSContext* ctx, JSPropertyDescriptor* desc, JSValueCon
         {
             return 0;
         }
-        auto const name = OUString::fromUtf8(JS_AtomToCString(ctx, atom));
+        auto const name = atomName(ctx, atom);
         // Check for UNO interface method overloads:
         cpo::uno::Reference<cpo::uno::XInterface> const object(
             static_cast<cpo::uno::XInterface *>(
@@ -977,7 +996,7 @@ int wrapperSetProperty(JSContext* ctx, JSValueConst obj, JSAtom atom, JSValueCon
             auto prop = false;
             try
             {
-                info = invoke->getInfoForName(OUString::fromUtf8(JS_AtomToCString(ctx, atom)),
+                info = invoke->getInfoForName(atomName(ctx, atom),
                                               false);
                 prop = info.eMemberType == css::script::MemberType_PROPERTY;
             }
@@ -1709,7 +1728,11 @@ JSValue moduleGetProperty(JSContext* ctx, JSValueConst obj, JSAtom atom, JSValue
     {
         buf.append('.');
     }
-    buf.append(OUString::fromUtf8(JS_AtomToCString(ctx, atom)));
+    try {
+        buf.append(atomName(ctx, atom));
+    } catch (JsException) {
+        return JS_EXCEPTION;
+    }
     auto id = buf.makeStringAndClear();
     if (comphelper::isLegacyUnoApi(id) && !comphelper::isLegacyApiWarningSuppressed())
     {
@@ -3515,6 +3538,48 @@ jsuno::Exception extractException(JSContext* ctx, ValueRef const& err)
     }
     return exc;
 }
+
+// The stack that a script may use on the current thread, which is at most 4 MiB, and leaves 256
+// KiB of the thread's stack (where its size is known) for the native code that the script calls:
+std::size_t maxStackSize() {
+    std::size_t const max = 4 * 1024 * 1024;
+    std::size_t const reserve = 256 * 1024;
+    char here;
+    auto const top = reinterpret_cast<std::uintptr_t>(&here);
+    std::uintptr_t bottom = 0;
+#if defined __linux__
+    pthread_attr_t attr;
+    if (pthread_getattr_np(pthread_self(), &attr) == 0) {
+        void * address;
+        std::size_t size;
+        if (pthread_attr_getstack(&attr, &address, &size) == 0) {
+            bottom = reinterpret_cast<std::uintptr_t>(address);
+        }
+        pthread_attr_destroy(&attr);
+    }
+#elif defined __APPLE__
+    bottom = reinterpret_cast<std::uintptr_t>(pthread_get_stackaddr_np(pthread_self()))
+        - pthread_get_stacksize_np(pthread_self());
+#elif defined _WIN32
+    ULONG_PTR low;
+    ULONG_PTR high;
+    GetCurrentThreadStackLimits(&low, &high);
+    bottom = low;
+#endif
+    if (bottom == 0 || bottom >= top) {
+        return max;
+    }
+    // The limit is at least one byte (as QuickJS takes a size of zero as no limit, and one byte
+    // makes every call of a JS function fail):
+    return std::clamp<std::size_t>(top - bottom, reserve + 1, reserve + max) - reserve;
+}
+
+int interruptAtDeadline(JSContext *, void * opaque) {
+    return std::chrono::steady_clock::now()
+            >= *static_cast<std::chrono::steady_clock::time_point const *>(opaque)
+        ? 1 : 0;
+}
+
 }
 
 jsuno::Exception::~Exception() = default;
@@ -3523,10 +3588,20 @@ jsuno::Result jsuno::execute(
     std::u8string_view prelude, std::string_view script, std::string_view source, int line,
     std::string_view arguments,
     std::function<void(std::string_view level, std::string_view message)> consoleHook,
-    std::function<bool(std::string_view payload)> proxyCallHook)
+    std::function<bool(std::string_view payload)> proxyCallHook,
+    std::chrono::steady_clock::duration timeLimit, std::size_t memoryLimit)
 {
     auto const rt = JS_NewRuntime();
-    JS_SetMaxStackSize(rt, 4 * 1024 * 1024); // from default 256 KiB to 4 MiB
+    JS_SetMaxStackSize(rt, maxStackSize());
+    if (memoryLimit != 0) {
+        JS_SetMemoryLimit(rt, memoryLimit);
+    }
+    auto const deadline = std::chrono::steady_clock::now() + timeLimit;
+    if (timeLimit != std::chrono::steady_clock::duration::zero()) {
+        JS_SetInterruptHandler(
+            rt, interruptAtDeadline,
+            const_cast<std::chrono::steady_clock::time_point *>(&deadline));
+    }
     JS_SetRuntimeOpaque(
         rt, new RuntimeData(rt, source, line, std::move(consoleHook), std::move(proxyCallHook)));
     JS_NewClassID(rt, &getRuntimeData(rt)->pointerClassId);

@@ -149,7 +149,7 @@ protected:
                         std::cout << msg << std::endl;
                     }
                 },
-                hook);
+                hook, {}, 0);
             CPPUNIT_ASSERT(!result.usedLegacyUnoApi);
         } catch (jsuno::Exception const & e) {
             std::ostringstream buf;

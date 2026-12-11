@@ -11607,7 +11607,7 @@ COKitScriptResult COKitImpl::executeScript(
             std::string_view(arguments.c_str(), arguments.size() + 1),
             [consoleCallback, consoleCallbackData](std::string_view level, std::string_view message)
             { consoleCallback(consoleCallbackData, level, message); },
-            std::move(hook));
+            std::move(hook), {}, 0);
         aScriptResult.bUsedLegacyUnoApi = legacy;
         for (auto const & registration: registrations) {
             SAL_WARN("desktop.lib", "unknown registration kind " << registration.kind);

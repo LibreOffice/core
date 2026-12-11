@@ -11,6 +11,7 @@
 
 #include <sal/config.h>
 
+#include <chrono>
 #include <cstddef>
 #include <string>
 
@@ -192,12 +193,55 @@ public:
         }
     }
 
+    void testLimits() {
+        // A script that runs longer than its time limit is stopped:
+        try {
+            testexec(
+                "(function () { for (;;) {} })"_ostr, "[]"_ostr, std::chrono::milliseconds(100));
+            CPPUNIT_FAIL("expected jsuno::Exception");
+        } catch (jsuno::Exception const & e) {
+            CPPUNIT_ASSERT_EQUAL(std::string("InternalError"), e.name);
+            CPPUNIT_ASSERT_EQUAL(std::string("interrupted"), e.message);
+        }
+        // A script that allocates more than its memory limit fails:
+        try {
+            testexec(
+                "(function () { const a = [];"
+                " for (;;) { a.push(new Array(100000).fill(0)); } })"_ostr,
+                "[]"_ostr, {}, 16 * 1024 * 1024);
+            CPPUNIT_FAIL("expected jsuno::Exception");
+        } catch (jsuno::Exception const & e) {
+            CPPUNIT_ASSERT_EQUAL(std::string("InternalError"), e.name);
+            CPPUNIT_ASSERT_EQUAL(std::string("out of memory"), e.message);
+        }
+        // A script whose UNO property name cannot be converted within its memory limit fails:
+        try {
+            testexec(
+                "(function () {"
+                " return uno.componentContext['\\u00e9'.repeat(6 * 1024 * 1024)]; })"_ostr,
+                "[]"_ostr, {}, 16 * 1024 * 1024);
+            CPPUNIT_FAIL("expected jsuno::Exception");
+        } catch (jsuno::Exception const & e) {
+            CPPUNIT_ASSERT_EQUAL(std::string("InternalError"), e.name);
+            CPPUNIT_ASSERT_EQUAL(std::string("out of memory"), e.message);
+        }
+        // A script that recurses without end fails, without exhausting the thread's stack:
+        try {
+            testexec("(function f() { return f() + 1; })"_ostr);
+            CPPUNIT_FAIL("expected jsuno::Exception");
+        } catch (jsuno::Exception const & e) {
+            CPPUNIT_ASSERT_EQUAL(std::string("RangeError"), e.name);
+            CPPUNIT_ASSERT_EQUAL(std::string("Maximum call stack size exceeded"), e.message);
+        }
+    }
+
     CPPUNIT_TEST_SUITE(Execute);
     CPPUNIT_TEST(testReturnValue);
     CPPUNIT_TEST(testThrows);
     CPPUNIT_TEST(testArguments);
     CPPUNIT_TEST(testLegacyUnoApiUse);
     CPPUNIT_TEST(testRegistrations);
+    CPPUNIT_TEST(testLimits);
     CPPUNIT_TEST_SUITE_END();
 };
 

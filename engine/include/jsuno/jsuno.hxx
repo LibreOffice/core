@@ -11,6 +11,8 @@
 
 #include <sal/config.h>
 
+#include <chrono>
+#include <cstddef>
 #include <functional>
 #include <string>
 #include <string_view>
@@ -82,12 +84,17 @@ struct Result {
 // when it can no longer pass calls on; a void call then does nothing, and a non-void call throws a
 // DisposedException.
 //
+// `timeLimit`, if non-zero, is the time after which the script is stopped with an InternalError
+// "interrupted", and `memoryLimit`, if non-zero, is the number of bytes that the script may
+// allocate at most.
+//
 // @throws jsuno::Exception
 LO_DLLPUBLIC_JSUNO Result execute(
     std::u8string_view prelude, std::string_view script, std::string_view source, int line,
     std::string_view arguments,
     std::function<void(std::string_view level, std::string_view message)> consoleHook,
-    std::function<bool(std::string_view payload)> proxyCallHook);
+    std::function<bool(std::string_view payload)> proxyCallHook,
+    std::chrono::steady_clock::duration timeLimit, std::size_t memoryLimit);
 
 // Deliver an iframe-side `jsonValue` to a `ProxyInvocation::invoke` blocked in Application::
 // Yield on `callId`; spurious callIds are silently ignored:

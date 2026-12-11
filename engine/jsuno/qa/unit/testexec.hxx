@@ -13,6 +13,8 @@
 
 #include <sal/config.h>
 
+#include <chrono>
+#include <cstddef>
 #include <cstdlib>
 #include <iostream>
 #include <string_view>
@@ -20,7 +22,10 @@
 #include <jsuno/jsuno.hxx>
 #include <rtl/string.hxx>
 
-jsuno::Result testexec(OString const & script, OString const & arguments = "[]"_ostr) {
+jsuno::Result testexec(
+    OString const & script, OString const & arguments = "[]"_ostr,
+    std::chrono::steady_clock::duration timeLimit = {}, std::size_t memoryLimit = 0)
+{
     return jsuno::execute(
         std::u8string_view(u8"", 1),
         std::string_view(script.getStr(), script.getLength() + 1), "<input>", 1,
@@ -31,7 +36,7 @@ jsuno::Result testexec(OString const & script, OString const & arguments = "[]"_
                 std::abort();
             }
         },
-        {});
+        {}, timeLimit, memoryLimit);
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */
