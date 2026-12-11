@@ -848,8 +848,8 @@ class A11yValidator {
 		}
 		if (!rawContentList) return 0;
 
-		const NbaDefs = (window as any).NotebookbarAccessibilityDefinitions;
-		const language = NbaDefs ? new NbaDefs().getLanguage() : null;
+		const language =
+			app.UI.notebookbarAccessibility?.definitions.getLanguage() ?? null;
 
 		const items: Array<{ id: string; combination: string }> = [];
 		this.collectAllCombinations(rawContentList, items, language);
