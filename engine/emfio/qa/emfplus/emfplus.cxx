@@ -22,7 +22,7 @@ class Test : public UnoApiTest
 {
 public:
     Test()
-        : UnoApiTest(u"/canvas/qa/emfplus/data/"_ustr)
+        : UnoApiTest(u"/emfio/qa/emfplus/data/"_ustr)
     {
     }
 
@@ -36,7 +36,7 @@ public:
         Bitmap aResultBitmap;
         CPPUNIT_ASSERT(xMetaFile->CreateThumbnail(aResultBitmap));
         // If this is set, the metafile will be dumped as a PNG one for debug purposes.
-        char* pEnv = getenv("CPPCANVAS_DEBUG_EMFPLUS_DUMP_TO");
+        char* pEnv = getenv("EMFIO_DEBUG_EMFPLUS_DUMP_TO");
         if (pEnv)
         {
             SvFileStream aStream(OUString::fromUtf8(pEnv), StreamMode::WRITE);

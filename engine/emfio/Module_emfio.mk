@@ -27,4 +27,10 @@ $(eval $(call gb_Module_add_check_targets,emfio,\
 	CppunitTest_emfio_wmf \
 ))
 
+ifneq ($(DISPLAY),)
+$(eval $(call gb_Module_add_slowcheck_targets,emfio,\
+    CppunitTest_emfio_emfplus \
+))
+endif
+
 # vim: set noet ts=4 sw=4:
