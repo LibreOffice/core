@@ -71,9 +71,6 @@ protected:
         return m_xContext;
     }
 
-    /// @throws css::uno::RuntimeException
-    css::uno::Any SAL_CALL queryAggregation(const css::uno::Type& _rType);
-
     // XInterface
     css::uno::Any SAL_CALL queryInterface(const css::uno::Type& _rType) override;
 

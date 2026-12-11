@@ -89,16 +89,11 @@ void OComponentProxyAggregationHelper::componentAggregateProxyFor(
     osl_atomic_decrement(&_rRefCount);
 }
 
-Any SAL_CALL OComponentProxyAggregationHelper::queryAggregation(const Type& _rType)
-{
-    return m_xProxyAggregate.is() ? m_xProxyAggregate->queryAggregation(_rType) : Any();
-}
-
 Any SAL_CALL OComponentProxyAggregationHelper::queryInterface(const Type& _rType)
 {
     Any aReturn(BASE::queryInterface(_rType));
-    if (!aReturn.hasValue())
-        aReturn = queryAggregation(_rType);
+    if (!aReturn.hasValue() && m_xProxyAggregate.is())
+        aReturn = m_xProxyAggregate->queryAggregation(_rType);
     return aReturn;
 }
 
