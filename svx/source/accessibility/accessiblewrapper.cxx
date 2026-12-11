@@ -424,7 +424,7 @@ OAccessibleContextWrapper::OAccessibleContextWrapper(
     , m_pOwningAccessible(rpOwningAccessible)
     ,m_xParentAccessible( _rxParentAccessible )
     // initialize the mapper for our children
-    , m_xChildMapper(new OWrappedAccessibleChildrenManager(getComponentContext()))
+    , m_xChildMapper(new OWrappedAccessibleChildrenManager(_rxContext))
     , m_nNotifierClient(0)
 {
     // determine if we're allowed to cache children
