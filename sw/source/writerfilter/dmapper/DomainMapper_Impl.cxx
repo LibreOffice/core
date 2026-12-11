@@ -372,6 +372,7 @@ DomainMapper_Impl::DomainMapper_Impl(
         m_bStartTOC(false),
         m_bStartTOCHeaderFooter(false),
         m_bStartedTOC(false),
+        m_bTOCTextAppendPushed(false),
         m_bStartIndex(false),
         m_bStartBibliography(false),
         m_nStartGenericField(0),
@@ -3808,6 +3809,7 @@ void DomainMapper_Impl::appendTextPortion( const OUString& rString, const Proper
                     if (m_nStartGenericField == 0)
                     {
                         m_aTextAppendStack.push(TextAppendContext(xTextAppend, xTOCTextCursor));
+                        m_bTOCTextAppendPushed = true;
                     }
                 }
             }
@@ -7658,6 +7660,7 @@ DomainMapper_Impl::StartIndexSectionChecked(std::u16string_view sServiceName)
             assert(xTOCTextCursor.is());
             xTOCTextCursor->gotoEnd(false);
             m_aTextAppendStack.push(TextAppendContext(xTextAppend, xTOCTextCursor));
+            m_bTOCTextAppendPushed = true;
         }
         catch (const uno::Exception&)
         {
@@ -9537,7 +9540,11 @@ void DomainMapper_Impl::PopFieldContext()
                             }
                         }
                         m_bStartedTOC = false;
-                        m_aTextAppendStack.pop();
+                        if (m_bTOCTextAppendPushed)
+                        {
+                            m_aTextAppendStack.pop();
+                            m_bTOCTextAppendPushed = false;
+                        }
                         m_StreamStateStack.top().bTextInserted = false;
                         m_StreamStateStack.top().bParaChanged = true; // the paragraph must stay anyway
                     }
