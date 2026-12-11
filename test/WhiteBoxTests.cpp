@@ -1159,6 +1159,11 @@ void WhiteBoxTests::testAnonymization()
         Anonymizer::hideAuthorization("/cool/collab/avatar?userId=u&token=secret&WOPISrc=x"));
     LOK_ASSERT_EQUAL_STR("?csrf_token=kept&token_ttl=0",
                          Anonymizer::hideAuthorization("?csrf_token=kept&token_ttl=0"));
+    LOK_ASSERT_EQUAL_STR(
+        "/cool/signin/callback?code=<hidden>&state=s1",
+        Anonymizer::hideAuthorization("/cool/signin/callback?code=secret&state=s1"));
+    LOK_ASSERT_EQUAL_STR("?barcode=kept&code_type=0",
+                         Anonymizer::hideAuthorization("?barcode=kept&code_type=0"));
 
     const std::string plainUrlHidden =
         Util::replace(plainUrl, "Hn0zttjbwkvGWb5BHbDa5ArgTykJAyBl", "<hidden>");
