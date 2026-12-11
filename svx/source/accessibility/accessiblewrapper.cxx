@@ -339,7 +339,7 @@ void SAL_CALL OAccessibleContextWrapper::notifyEvent(const AccessibleEventObject
     AccessibleEventObject aTranslatedEvent( _rEvent );
 
     {
-        ::osl::MutexGuard aGuard( m_rBHelper.rMutex );
+        ::osl::MutexGuard aGuard(rBHelper.rMutex);
 
         // translate the event
         queryInterface( cppu::UnoType<XInterface>::get() ) >>= aTranslatedEvent.Source;
@@ -348,9 +348,9 @@ void SAL_CALL OAccessibleContextWrapper::notifyEvent(const AccessibleEventObject
         // see if any of these notifications affect our child manager
         m_xChildMapper->handleChildNotification( _rEvent );
 
-        if ( aTranslatedEvent.NewValue == m_xInner )
+        if (aTranslatedEvent.NewValue == m_xInnerComponent)
             aTranslatedEvent.NewValue <<= aTranslatedEvent.Source;
-        if ( aTranslatedEvent.OldValue == m_xInner )
+        if (aTranslatedEvent.OldValue == m_xInnerComponent)
             aTranslatedEvent.OldValue <<= aTranslatedEvent.Source;
     }
 
@@ -359,10 +359,10 @@ void SAL_CALL OAccessibleContextWrapper::notifyEvent(const AccessibleEventObject
 
 void SAL_CALL OAccessibleContextWrapper::dispose()
 {
-    ::osl::MutexGuard aGuard( m_rBHelper.rMutex );
+    ::osl::MutexGuard aGuard(rBHelper.rMutex);
 
     // stop multiplexing events
-    Reference< XAccessibleEventBroadcaster > xBroadcaster( m_xInner, UNO_QUERY );
+    Reference<XAccessibleEventBroadcaster> xBroadcaster(m_xInnerContext, UNO_QUERY);
     OSL_ENSURE( xBroadcaster.is(), "OAccessibleContextWrapperHelper::disposing(): inner context is no broadcaster!" );
     if ( xBroadcaster.is() )
         xBroadcaster->removeAccessibleEventListener( this );
@@ -370,28 +370,34 @@ void SAL_CALL OAccessibleContextWrapper::dispose()
     // dispose the child cache/map
     m_xChildMapper->dispose();
 
-    // let the base class dispose the inner component
-    OComponentProxyAggregationHelper::dispose();
+    // dispose our inner context
+    // before we do this, remove ourself as listener - else in disposing( EventObject ), we
+    // would dispose ourself a second time
+    if (m_xInnerComponent.is())
+    {
+        m_xInnerComponent->removeEventListener(this);
+        m_xInnerComponent->dispose();
+        m_xInnerComponent.clear();
+    }
 
     OAccessibleContextWrapper_CBase::dispose();
 }
-
-IMPLEMENT_FORWARD_REFCOUNT(OAccessibleContextWrapper, OAccessibleContextWrapper_CBase)
 
 css::uno::Any SAL_CALL OAccessibleContextWrapper::queryInterface(const css::uno::Type& _rType)
 {
     css::uno::Any aReturn = OAccessibleContextWrapper_CBase::queryInterface(_rType);
     if (!aReturn.hasValue())
     {
-        aReturn = OComponentProxyAggregationHelper::queryInterface(_rType);
+        aReturn = m_xInnerContext->queryInterface(_rType);
     }
     return aReturn;
 }
 
 css::uno::Sequence<css::uno::Type> SAL_CALL OAccessibleContextWrapper::getTypes()
 {
-    return ::comphelper::concatSequences(OAccessibleContextWrapper_CBase::getTypes(),
-                                         OComponentProxyAggregationHelper::getTypes());
+    css::uno::Reference<XTypeProvider> xInnerContextTypeProvider(m_xInnerContext, UNO_QUERY_THROW);
+    return comphelper::concatSequences(OAccessibleContextWrapper_CBase::getTypes(),
+                                       xInnerContextTypeProvider->getTypes());
 }
 
 OAccessibleContextWrapper::OAccessibleContextWrapper(
@@ -400,7 +406,6 @@ OAccessibleContextWrapper::OAccessibleContextWrapper(
     const rtl::Reference<OAccessibleWrapper>& rpOwningAccessible,
     const Reference<XAccessible>& _rxParentAccessible)
     :OAccessibleContextWrapper_CBase( m_aMutex )
-    , OComponentProxyAggregationHelper( _rxContext, rBHelper )
     ,m_xInnerContext( _rxInnerAccessibleContext )
     , m_pOwningAccessible(rpOwningAccessible)
     ,m_xParentAccessible( _rxParentAccessible )
@@ -414,17 +419,18 @@ OAccessibleContextWrapper::OAccessibleContextWrapper(
 
     m_xChildMapper->setOwningAccessible(m_pOwningAccessible);
 
-    // aggregation of a proxy for m_xInnerContext
-    Reference<XComponent> xInnerComponent(m_xInnerContext, UNO_QUERY);
-    OSL_ENSURE(xInnerComponent.is(),
-               "OAccessibleContextWrapper ctor: accessible is no XComponent!");
-    if (xInnerComponent.is())
-        componentAggregateProxyFor(xInnerComponent, m_refCount, *this);
+    m_xInnerComponent.set(_rxInnerAccessibleContext, UNO_QUERY_THROW);
+    // add as event listener to the inner accessible context, because we want to be notified of disposals
+    osl_atomic_increment(&m_refCount);
+    {
+        m_xInnerComponent->addEventListener(this);
+    }
+    osl_atomic_decrement(&m_refCount);
 
     // add as event listener to the inner context, because we want to multiplex the AccessibleEvents
     osl_atomic_increment(&m_refCount);
     {
-        Reference<XAccessibleEventBroadcaster> xBroadcaster(m_xInner, UNO_QUERY);
+        Reference<XAccessibleEventBroadcaster> xBroadcaster(m_xInnerComponent, UNO_QUERY);
         if (xBroadcaster.is())
             xBroadcaster->addAccessibleEventListener(this);
     }
@@ -434,8 +440,8 @@ OAccessibleContextWrapper::OAccessibleContextWrapper(
 
 OAccessibleContextWrapper::~OAccessibleContextWrapper()
 {
-    OSL_ENSURE(m_rBHelper.bDisposed, "OAccessibleContextWrapper::~OAccessibleContextWrapper: you "
-                                     "should ensure (in your dtor) that the object is disposed!");
+    OSL_ENSURE(rBHelper.bDisposed, "OAccessibleContextWrapper::~OAccessibleContextWrapper: you "
+                                   "should ensure (in your dtor) that the object is disposed!");
 }
 
 
@@ -551,10 +557,11 @@ void OAccessibleContextWrapper::implDisposing(const css::lang::EventObject* pEve
     }
     // --- </mutex lock> -----------------------------------------
 
-    if (pEvent)
+    if (pEvent && pEvent->Source == m_xInnerComponent)
     {
-        // simply disambiguate this
-        OComponentProxyAggregationHelper::disposing(*pEvent);
+        // it's our inner context which is dying -> dispose ourself if necessary
+        if (!rBHelper.bDisposed && !rBHelper.bInDispose)
+            dispose();
     }
 
     // notify the disposal

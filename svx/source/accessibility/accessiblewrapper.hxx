@@ -22,8 +22,6 @@
 #include <config_options.h>
 #include <sal/config.h>
 
-#include "proxyaggregation.hxx"
-
 #include <map>
 
 #include <com/sun/star/accessibility/XAccessible.hpp>
@@ -112,25 +110,26 @@ typedef ::cppu::WeakComponentImplHelper<css::accessibility::XAccessibleEventBroa
                                         css::accessibility::XAccessibleContext>
     OAccessibleContextWrapper_CBase;
 
-/** Class for wrapping an XAccessibleContext by aggregating a proxy for it.
+/** Class for wrapping an XAccessibleContext.
 
     <p>The methods of the XAccessibleContext interface are implemented using the
        inner context (such as getAccessibleChild*).</p>
 
-    <p>Children of the aggregated XAccessibleContext are wrapped, too.</p>
+    <p>Children of the inner XAccessibleContext are wrapped, too.</p>
 
     <p>AccessibleEvents fired by the inner context are multiplexed, especially, any references to
     children in such events are translated. This means that even in such events, no un-wrapped object
-    will ever leave this class - if the aggregated context notifies a child event, the child passed
+    will ever leave this class - if the inner context notifies a child event, the child passed
     to the event is wrapped</p>
 */
 class OAccessibleContextWrapper final : public cppu::BaseMutex,
-                                        public OAccessibleContextWrapper_CBase,
-                                        private OComponentProxyAggregationHelper
+                                        public OAccessibleContextWrapper_CBase
 {
 private:
-    /// the context we're wrapping (properly typed, in opposite to OComponentProxyAggregationHelper::m_xInner)
+    /// the context we're wrapping (properly typed, in opposite to m_xInnerComponent)
     css::uno::Reference<css::accessibility::XAccessibleContext> m_xInnerContext;
+    /// XComponent interface of the inner accessible context
+    css::uno::Reference<css::lang::XComponent> m_xInnerComponent;
     /// the OAccessibleWrapper which created this context
     rtl::Reference<OAccessibleWrapper> m_pOwningAccessible;
     /// the XAccessible which is to be returned in getAccessibleParent
@@ -166,7 +165,7 @@ public:
     );
 
     // XInterface
-    DECLARE_XINTERFACE( )
+    virtual css::uno::Any SAL_CALL queryInterface(const css::uno::Type& aType) override;
     // XTypeProvider
     virtual css::uno::Sequence<css::uno::Type> SAL_CALL getTypes() override;
 
@@ -192,7 +191,7 @@ public:
     // helper method for both 'disposing' methods
     void implDisposing(const css::lang::EventObject* pEvent);
 
-    // XComponent/OComponentProxyAggregationHelper
+    // XComponent
     virtual void SAL_CALL dispose() override final;
 
     // OComponentHelper
