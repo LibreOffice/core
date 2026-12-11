@@ -197,47 +197,47 @@
     </message>
     <message>
         <source>Signing in to %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>Bejelentkezés ide: %1...</translation>
     </message>
     <message>
         <source>%1 asks for a user name and password.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 felhasználónevet és jelszót kér.</translation>
     </message>
     <message>
         <source>Not secure: the connection is not encrypted.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nem biztonságos: a kapcsolat nincs titkosítva.</translation>
     </message>
     <message>
         <source>Sign in - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Bejelentkezés - %1</translation>
     </message>
     <message>
         <source>User name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Felhasználónév:</translation>
     </message>
     <message>
         <source>Password:</source>
-        <translation type="unfinished"></translation>
+        <translation>Jelszó:</translation>
     </message>
     <message>
         <source>Changes not saved</source>
-        <translation type="unfinished"></translation>
+        <translation>A módosítások nincsenek mentve</translation>
     </message>
     <message>
         <source>The document closed before your latest changes could reach the server. They are still here. Save them on this computer, then upload the file to the server.</source>
-        <translation type="unfinished"></translation>
+        <translation>A dokumentum bezárult, mielőtt a legutóbbi módosításai elérték volna a kiszolgálót. A módosítások még itt vannak. Mentse őket erre a számítógépre, majd töltse fel a fájlt a kiszolgálóra.</translation>
     </message>
     <message>
         <source>Save Locally...</source>
-        <translation type="unfinished"></translation>
+        <translation>Mentés helyileg...</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished">Bezárás</translation>
+        <translation>Bezárás</translation>
     </message>
     <message>
         <source>Don&apos;t show again</source>
-        <translation type="unfinished"></translation>
+        <translation>Ne jelenjen meg újra</translation>
     </message>
     <message>
         <source>Account not opened</source>
@@ -245,131 +245,131 @@
     </message>
     <message>
         <source>%1 redirected to %2, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 átirányított ide: %2, ezért a fiók nem nyílt meg.</translation>
     </message>
     <message>
         <source>The sign-in to %1 was cancelled, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>A(z) %1 címre való bejelentkezés megszakadt, ezért a fiók nem nyílt meg.</translation>
     </message>
     <message>
         <source>Window not opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Az ablak nem nyílt meg</translation>
     </message>
     <message>
         <source>A page asked to open a window, but the request could not be confirmed as coming from %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Egy oldal ablakot akart megnyitni, de nem lehetett megerősíteni, hogy a kérés a(z) %1 webhelyről érkezett.</translation>
     </message>
     <message>
         <source>Content from another site, shown on %1, asked to open a window.</source>
-        <translation type="unfinished"></translation>
+        <translation>Egy másik webhelyről származó, a(z) %1 webhelyen megjelenített tartalom ablakot akart megnyitni.</translation>
     </message>
     <message>
         <source>The editor asked to open a window, which a document from %1 cannot open yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>A szerkesztő ablakot akart megnyitni, de a(z) %1 webhelyről származó dokumentum ezt még nem teheti meg.</translation>
     </message>
     <message>
         <source>Downloading %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 letöltése...</translation>
     </message>
     <message>
         <source>Download failed</source>
-        <translation type="unfinished"></translation>
+        <translation>A letöltés nem sikerült</translation>
     </message>
     <message>
         <source>%1 could not be downloaded.</source>
-        <translation type="unfinished"></translation>
+        <translation>A(z) %1 letöltése nem sikerült.</translation>
     </message>
     <message>
         <source>Document not opened</source>
-        <translation type="unfinished"></translation>
+        <translation>A dokumentum nem nyílt meg</translation>
     </message>
     <message>
         <source>The editor frame went to another site before the server&apos;s editor could start.</source>
-        <translation type="unfinished"></translation>
+        <translation>A szerkesztőkeret egy másik webhelyre lépett, mielőtt a kiszolgáló szerkesztője elindulhatott volna.</translation>
     </message>
     <message>
         <source>The document from %1 was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>A(z) %1 webhelyről származó dokumentum nem nyílt meg.</translation>
     </message>
     <message>
         <source>%1 does not allow editing in %2, so the document is open in the server&apos;s own editor. To edit documents from %1 in %2, ask the server&apos;s administrator to allow that (client_document_loading.enable in coolwsd.xml).</source>
-        <translation type="unfinished"></translation>
+        <translation>A(z) %1 nem engedélyezi a szerkesztést a(z) %2 alkalmazásban, ezért a dokumentum a kiszolgáló saját szerkesztőjében nyílt meg. Ha a(z) %1 dokumentumait a(z) %2 alkalmazásban szeretné szerkeszteni, kérje meg a kiszolgáló rendszergazdáját, hogy engedélyezze ezt (client_document_loading.enable a coolwsd.xml fájlban).</translation>
     </message>
     <message>
         <source>This version of %2 is too old to edit documents from %1, so the document is open in the server&apos;s own editor. To edit documents from %1 in %2, update your copy of %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>A(z) %2 ezen verziója túl régi a(z) %1 dokumentumainak szerkesztéséhez, ezért a dokumentum a kiszolgáló saját szerkesztőjében nyílt meg. Ha a(z) %1 dokumentumait a(z) %2 alkalmazásban szeretné szerkeszteni, frissítse a(z) %2 alkalmazást.</translation>
     </message>
     <message>
         <source>%1 runs a version of Collabora Office for Web that does not support editing in %2, so the document is open in the server&apos;s own editor.</source>
-        <translation type="unfinished"></translation>
+        <translation>A(z) %1 a Collabora Office for Web olyan verzióját futtatja, amely nem támogatja a szerkesztést a(z) %2 alkalmazásban, ezért a dokumentum a kiszolgáló saját szerkesztőjében nyílt meg.</translation>
     </message>
     <message>
         <source>Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Beállítások</translation>
     </message>
     <message>
         <source>%1 Document Recovery</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 dokumentum-helyreállítás</translation>
     </message>
     <message>
         <source>%1 could not finish recovering the documents you were working on. Click &apos;Recover Selected&apos; to recover the selected documents and discard the others, or click &apos;Discard All&apos; to discard all of them.</source>
-        <translation type="unfinished"></translation>
+        <translation>A(z) %1 nem tudta befejezni a korábban szerkesztett dokumentumok helyreállítását. Kattintson a „Kijelöltek helyreállítása” gombra a kijelölt dokumentumok helyreállításához és a többi elvetéséhez, vagy az „Összes elvetése” gombra az összes elvetéséhez.</translation>
     </message>
     <message>
         <source>Recover Selected</source>
-        <translation type="unfinished"></translation>
+        <translation>Kijelöltek helyreállítása</translation>
     </message>
     <message>
         <source>Discard All</source>
-        <translation type="unfinished"></translation>
+        <translation>Összes elvetése</translation>
     </message>
     <message>
         <source>Are you sure you want to discard all the documents?</source>
-        <translation type="unfinished"></translation>
+        <translation>Biztosan elveti az összes dokumentumot?</translation>
     </message>
     <message>
         <source>Are you sure you want to discard the documents that are not selected?</source>
-        <translation type="unfinished"></translation>
+        <translation>Biztosan elveti a nem kijelölt dokumentumokat?</translation>
     </message>
     <message>
         <source>Document Recovery</source>
-        <translation type="unfinished"></translation>
+        <translation>Dokumentum-helyreállítás</translation>
     </message>
     <message>
         <source>Saving documents</source>
-        <translation type="unfinished"></translation>
+        <translation>Dokumentumok mentése</translation>
     </message>
     <message>
         <source>The editor frame loaded a page from another site.</source>
-        <translation type="unfinished"></translation>
+        <translation>A szerkesztőkeret egy másik webhely oldalát töltötte be.</translation>
     </message>
     <message>
         <source>Address not opened</source>
-        <translation type="unfinished"></translation>
+        <translation>A cím nem nyílt meg</translation>
     </message>
     <message>
         <source>Only web addresses open in the browser. This one starts with &quot;%1:&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>A böngészőben csak webcímek nyílnak meg. Ez a cím így kezdődik: „%1:”.</translation>
     </message>
     <message>
         <source>%1 asks for a user name and password, and it is not the account&apos;s site. Sign in anyway?</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 felhasználónevet és jelszót kér, pedig nem a fiók webhelye. Mégis bejelentkezik?</translation>
     </message>
     <message>
         <source>The sign-in was cancelled, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>A bejelentkezés megszakadt, ezért a fiók nem nyílt meg.</translation>
     </message>
     <message>
         <source>The sign-in failed, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>A bejelentkezés nem sikerült, ezért a fiók nem nyílt meg.</translation>
     </message>
     <message>
         <source>The web view for %1 could not be started, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>A(z) %1 webnézetét nem sikerült elindítani, ezért a fiók nem nyílt meg.</translation>
     </message>
     <message>
         <source>The WebView2 runtime is too old to open %1, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>A WebView2 futtatókörnyezet túl régi a(z) %1 megnyitásához, ezért a fiók nem nyílt meg.</translation>
     </message>
 </context>
 <context>
@@ -387,7 +387,7 @@
     <message>
         <source>The Start page is already open</source>
         <extracomment>Tooltip of the + button at the end of the tab strip while the Start page is the active tab</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>A Kezdőlap már meg van nyitva</translation>
     </message>
     <message>
         <source>(untitled)</source>
@@ -402,17 +402,17 @@
     <message>
         <source>Minimize</source>
         <extracomment>Tooltip of the button that minimizes the window</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Minimalizálás</translation>
     </message>
     <message>
         <source>Maximize</source>
         <extracomment>Tooltip of the button that maximizes the window</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Maximalizálás</translation>
     </message>
     <message>
         <source>Restore</source>
         <extracomment>Tooltip of the button that brings a maximized window back to its size</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Visszaállítás</translation>
     </message>
     <message>
         <source>Close</source>

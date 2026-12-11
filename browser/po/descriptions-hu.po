@@ -1,10 +1,10 @@
-# Andras Timar <andras.timar@collabora.com>, 2020, 2021, 2024.
+# Andras Timar <andras.timar@collabora.com>, 2020, 2021, 2024, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 19:31+0200\n"
-"PO-Revision-Date: 2024-08-20 05:32+0000\n"
+"PO-Revision-Date: 2026-12-11 20:41+0000\n"
 "Last-Translator: Andras Timar <andras.timar@collabora.com>\n"
 "Language-Team: Hungarian <https://hosted.weblate.org/projects/collabora-"
 "online/app-store-descriptions/hu/>\n"
@@ -13,7 +13,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #. App name - 50 chars limit
 #: descriptions/google-play.html%2Bhtml.body.h3:5-1
@@ -98,6 +98,9 @@ msgid ""
 "interface as Collabora Office for Web and Collabora Office for Desktop, so "
 "it reads and saves documents the same way."
 msgstr ""
+"A Collabora Office for Android ugyanarra a motorra és felhasználói felületre "
+"épül, mint a Collabora Office for Web és a Collabora Office for Desktop, így "
+"ugyanúgy olvassa és menti a dokumentumokat."
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:48-1

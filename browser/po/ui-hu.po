@@ -8,16 +8,16 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 19:31+0100\n"
-"PO-Revision-Date: 2026-12-10 21:42+0000\n"
+"PO-Revision-Date: 2026-12-11 20:41+0000\n"
 "Last-Translator: Andras Timar <andras.timar@collabora.com>\n"
 "Language-Team: Hungarian <https://hosted.weblate.org/projects/collabora-"
 "online/collabora-ui/hu/>\n"
-"Language: \n"
+"Language: hu\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.2.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -5677,15 +5677,15 @@ msgstr "Helyi multimédia..."
 
 #: src/control/Control.Menubar.ts:569
 msgid "Record"
-msgstr ""
+msgstr "Felvétel"
 
 #: src/control/Control.Menubar.ts:570
 msgid "Camera..."
-msgstr ""
+msgstr "Kamera..."
 
 #: src/control/Control.Menubar.ts:571
 msgid "Audio..."
-msgstr ""
+msgstr "Hang..."
 
 #: src/control/Control.Menubar.ts:573
 msgid "Background Video..."
@@ -7589,9 +7589,8 @@ msgid "Select all slides"
 msgstr "Minden dia kijelölése"
 
 #: src/control/Control.SlideImportPane.tsx:1754
-#, fuzzy
 msgid "Deselect all slides"
-msgstr "Minden dia kijelölése"
+msgstr "Minden dia kijelölésének megszüntetése"
 
 #: src/control/Control.SlideImportPane.tsx:1769
 msgid "Link whole presentation"
@@ -7748,51 +7747,61 @@ msgid ""
 "Access to the camera or the microphone is blocked. Allow it in the browser "
 "site settings and try again."
 msgstr ""
+"A kamera vagy a mikrofon használata le van tiltva. Engedélyezze a böngésző "
+"webhelybeállításaiban, majd próbálja újra."
 
 #: src/control/MediaCapture.tsx:93
 msgid ""
 "Access to the microphone is blocked. Allow it in the browser site settings "
 "and try again."
 msgstr ""
+"A mikrofon használata le van tiltva. Engedélyezze a böngésző "
+"webhelybeállításaiban, majd próbálja újra."
 
 #: src/control/MediaCapture.tsx:98
 msgid "No camera or no microphone was found. Recording the camera needs both."
 msgstr ""
+"Nem található kamera vagy mikrofon. A kamerás felvételhez mindkettőre "
+"szükség van."
 
 #: src/control/MediaCapture.tsx:100
 msgid "No microphone was found."
-msgstr ""
+msgstr "Nem található mikrofon."
 
 #: src/control/MediaCapture.tsx:104
 msgid ""
 "The camera or the microphone could not be started. Another application may "
 "be using it."
 msgstr ""
+"A kamerát vagy a mikrofont nem sikerült elindítani. Lehet, hogy egy másik "
+"alkalmazás használja."
 
 #: src/control/MediaCapture.tsx:107
 msgid ""
 "The microphone could not be started. Another application may be using it."
 msgstr ""
+"A mikrofont nem sikerült elindítani. Lehet, hogy egy másik alkalmazás "
+"használja."
 
 #: src/control/MediaCapture.tsx:110
 msgid "The recording could not be started."
-msgstr ""
+msgstr "A felvételt nem sikerült elindítani."
 
 #: src/control/MediaCapture.tsx:147
 msgid "Recording not inserted"
-msgstr ""
+msgstr "A felvétel nincs beszúrva"
 
 #: src/control/MediaCapture.tsx:148
 msgid "Save the recording to this computer to keep it."
-msgstr ""
+msgstr "A felvétel megtartásához mentse erre a számítógépre."
 
 #: src/control/MediaCapture.tsx:149
 msgid "Save Recording"
-msgstr ""
+msgstr "Felvétel mentése"
 
 #: src/control/MediaCapture.tsx:228
 msgid "This browser cannot make recordings here."
-msgstr ""
+msgstr "Ez a böngésző itt nem tud felvételt készíteni."
 
 #: src/control/MediaCapture.tsx:328 src/slideshow/PresenterConsole.js:41
 #: templates/templates.js:40
@@ -7806,21 +7815,21 @@ msgstr "Szünet"
 
 #: src/control/MediaCapture.tsx:384
 msgid "The recording failed before anything was recorded."
-msgstr ""
+msgstr "A felvétel meghiúsult, mielőtt bármit rögzített volna."
 
 #: src/control/MediaCapture.tsx:385
 msgid "Nothing was recorded."
-msgstr ""
+msgstr "Semmi nem lett rögzítve."
 
 #: src/control/MediaCapture.tsx:395
 msgid ""
 "The recording stopped because of an error. The part recorded so far was "
 "inserted."
-msgstr ""
+msgstr "A felvétel hiba miatt leállt. Az addig rögzített rész be lett szúrva."
 
 #: src/control/MediaCapture.tsx:402 src/control/MediaCapture.tsx:486
 msgid "Recording"
-msgstr ""
+msgstr "Felvétel"
 
 #: src/control/MediaCapture.tsx:438
 #: src/slideshow/engine/SlideShowHandler.ts:125
@@ -7829,19 +7838,19 @@ msgstr "Szüneteltetve"
 
 #: src/control/MediaCapture.tsx:441
 msgid "Recording video"
-msgstr ""
+msgstr "Videofelvétel"
 
 #: src/control/MediaCapture.tsx:441
 msgid "Recording audio"
-msgstr ""
+msgstr "Hangfelvétel"
 
 #: src/control/MediaCapture.tsx:459
 msgid "Stop and Insert"
-msgstr ""
+msgstr "Leállítás és beszúrás"
 
 #: src/control/MediaCapture.tsx:474
 msgid "Starting the camera..."
-msgstr ""
+msgstr "A kamera indítása..."
 
 #: src/control/MediaCapture.tsx:478 src/control/Permission.js:947
 #: src/control/Permission.js:1057 src/control/Permission.js:1199
@@ -7851,7 +7860,7 @@ msgstr "Elvetés"
 
 #: src/control/MediaCapture.tsx:502
 msgid "Starting..."
-msgstr ""
+msgstr "Indítás..."
 
 #: src/control/SlideSectionHeader.tsx:74
 msgid "Toggle section %1"
@@ -9273,11 +9282,11 @@ msgstr "Multimédia beillesztése helyi gépről"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1797
 msgid "Record Camera..."
-msgstr ""
+msgstr "Videofelvétel kamerával..."
 
 #: src/control/jsdialog/Definitions.Menu.ts:1804
 msgid "Record Audio..."
-msgstr ""
+msgstr "Hangfelvétel..."
 
 #: src/control/jsdialog/Definitions.Menu.ts:1814
 msgid "Compare Local Document"
