@@ -207,14 +207,16 @@ class Tooltip {
 
 	show(elem, textContent) {
 		if (this._disabled) return;
-		if (!elem || !elem.isConnected) {
+		// The window the tooltip is drawn in, which can close while a show is pending.
+		const view = this._options.window || window;
+		if (!elem || !elem.isConnected || view.closed) {
 			this.hide();
 			return;
 		}
 		// `textContent` adds flexibility, enabling custom messages like document "Saved" instead of the fixed "cool-tooltip."
 		let content = textContent ? textContent : elem.dataset.cooltip,
 			iconUrl = elem.dataset.cooltipIcon,
-			rectView = new DOMRect(0, 0, window.innerWidth, window.innerHeight),
+			rectView = new DOMRect(0, 0, view.innerWidth, view.innerHeight),
 			rectElem = elem.getBoundingClientRect(),
 			rectCont,
 			rectTooltip,
@@ -364,6 +366,8 @@ class Tooltip {
 		if (e.key.toUpperCase() === 'ESCAPE') {
 			this._cancel = false;
 			this.hide();
+			// Some owners need the same key press, e.g. to end a slide show.
+			if (this._options.passEscape) return;
 			e.stopPropagation();
 			if (e.cancelable) e.preventDefault();
 			return;
@@ -376,19 +380,23 @@ class Tooltip {
 		this.hide();
 	}
 
-	static attachEventListener(elem, map) {
-		if (!map.tooltip) {
+	// `target` is a Tooltip, or an object such as the map that holds one.
+	static attachEventListener(elem, target) {
+		// Looked up on each event, as map.tooltip can change after attaching.
+		const getTooltip = () =>
+			target instanceof Tooltip ? target : target.tooltip;
+		if (!getTooltip()) {
 			return;
 		}
 
 		elem.addEventListener('mouseenter', function () {
-			map.tooltip.beginShow(elem);
+			getTooltip().beginShow(elem);
 		});
 		elem.addEventListener('mouseleave', function () {
-			map.tooltip.beginHide();
+			getTooltip().beginHide();
 		});
 		elem.addEventListener('click', function () {
-			map.tooltip.mouseLeave();
+			getTooltip().mouseLeave();
 		});
 	}
 }

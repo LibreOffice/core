@@ -137,6 +137,9 @@ class SlideShowPresenter {
 	private _androidSlideShowReported: boolean = false;
 	_presenterContainer: HTMLDivElement = null;
 	_slideShowCanvas: HTMLCanvasElement = null;
+	// Set while the show has its own document, which map.tooltip cannot draw in.
+	private _slideTooltip: { disable(): void } | null = null;
+	private _slideTooltipContainer: HTMLDivElement | null = null;
 	// On the web build this is the in-page iframe the slideshow renders into.
 	// On the desktop app it is a real top-level window opened with
 	// window.origOpen, so the original document window keeps its content.
@@ -1021,6 +1024,8 @@ class SlideShowPresenter {
 		container: HTMLDivElement,
 		showSwitchMonitors: boolean,
 	): void {
+		const tooltipTarget = this._slideTooltip || this._map;
+
 		const closeImg = window.L.DomUtil.create('img', 'left-img', container);
 		const setImgSize = (img: HTMLImageElement) => {
 			img.style.width = '48px';
@@ -1035,7 +1040,7 @@ class SlideShowPresenter {
 		closeImg.setAttribute('aria-label', slideshowCloseText);
 		closeImg.setAttribute('data-cooltip', slideshowCloseText);
 		setImgSize(closeImg);
-		window.L.control.attachTooltipEventListener(closeImg, this._map);
+		window.L.control.attachTooltipEventListener(closeImg, tooltipTarget);
 		closeImg.addEventListener('click', this._onQuit);
 
 		const leftImg = window.L.DomUtil.create('img', 'left-img', container);
@@ -1045,7 +1050,7 @@ class SlideShowPresenter {
 		leftImg.setAttribute('data-cooltip', slideshowPrevText);
 		setImgSize(leftImg);
 		this._prevButton = leftImg;
-		window.L.control.attachTooltipEventListener(leftImg, this._map);
+		window.L.control.attachTooltipEventListener(leftImg, tooltipTarget);
 		app.LOUtil.setImage(leftImg, 'slideshow-slidePrevious.svg', this._map);
 		leftImg.addEventListener('click', this._onPrevNextSlide);
 
@@ -1053,7 +1058,7 @@ class SlideShowPresenter {
 		rightImg.id = 'next';
 		const slideshowNextText = _('Next');
 		this._nextButton = rightImg;
-		window.L.control.attachTooltipEventListener(rightImg, this._map);
+		window.L.control.attachTooltipEventListener(rightImg, tooltipTarget);
 		rightImg.setAttribute('aria-label', slideshowNextText);
 		rightImg.setAttribute('data-cooltip', slideshowNextText);
 		setImgSize(rightImg);
@@ -1070,7 +1075,7 @@ class SlideShowPresenter {
 		animationsImage.setAttribute('aria-label', slideshowAnimIniText);
 		animationsImage.setAttribute('data-cooltip', slideshowAnimIniText);
 		setImgSize(animationsImage);
-		window.L.control.attachTooltipEventListener(animationsImage, this._map);
+		window.L.control.attachTooltipEventListener(animationsImage, tooltipTarget);
 		app.LOUtil.setImage(animationsImage, 'slideshow-transition.svg', this._map);
 		animationsImage.addEventListener(
 			'click',
@@ -1097,7 +1102,7 @@ class SlideShowPresenter {
 			);
 			ExchangeImg.id = 'exchange';
 			const followText = _('Exchange');
-			window.L.control.attachTooltipEventListener(ExchangeImg, this._map);
+			window.L.control.attachTooltipEventListener(ExchangeImg, tooltipTarget);
 			ExchangeImg.setAttribute('aria-label', followText);
 			ExchangeImg.setAttribute('data-cooltip', followText);
 			app.LOUtil.setImage(
@@ -1116,7 +1121,7 @@ class SlideShowPresenter {
 			const followImg = window.L.DomUtil.create('img', 'right-img', container);
 			this._followBtn = followImg;
 			followImg.id = 'follow';
-			window.L.control.attachTooltipEventListener(followImg, this._map);
+			window.L.control.attachTooltipEventListener(followImg, tooltipTarget);
 			this.setFollowing(this.isFollowing());
 			setImgSize(followImg);
 			app.LOUtil.setImage(
@@ -1257,6 +1262,7 @@ class SlideShowPresenter {
 		// shell closing the other window at the same moment, returns here instead
 		// of running the cleanup again.
 		this._slideShowWindowProxy = null;
+		this._disposeSlideTooltip();
 		setTimeout(
 			function () {
 				// The shell may have closed the window already; if so, only the
@@ -1280,6 +1286,45 @@ class SlideShowPresenter {
 			}.bind(this),
 			this._enableA11y ? 500 : 0,
 		);
+	}
+
+	// Styled from code, as in PresenterConsole: the slide show document does not
+	// load tooltip.css, and the Content-Security-Policy blocks inline <style>.
+	private _createSlideTooltip(doc: Document): void {
+		this._disposeSlideTooltip();
+
+		const container = doc.createElement('div');
+		Object.assign(container.style, {
+			position: 'absolute',
+			visibility: 'hidden',
+			pointerEvents: 'none',
+			zIndex: '2147483647',
+			padding: '7px 9px',
+			borderRadius: '6px',
+			backgroundColor: '#262626',
+			color: '#e8e8e8',
+			boxShadow: 'rgba(77, 77, 77, 0.5) 0px 0px 4px 0px',
+			font: '14px sans-serif',
+			whiteSpace: 'nowrap',
+		});
+		// In the body, so the slide show container cannot clip it.
+		doc.body.appendChild(container);
+		this._slideTooltipContainer = container;
+
+		this._slideTooltip = window.L.control.tooltip({
+			window: doc.defaultView,
+			container: container,
+			// One press of Escape must still end the show.
+			passEscape: true,
+		});
+	}
+
+	private _disposeSlideTooltip(): void {
+		// Also drops a tooltip that is still waiting to be shown.
+		this._slideTooltip?.disable();
+		this._slideTooltip = null;
+		this._slideTooltipContainer?.remove();
+		this._slideTooltipContainer = null;
 	}
 
 	_doFallbackPresentation() {
@@ -1354,6 +1399,8 @@ class SlideShowPresenter {
 		this._getProxyDocumentNode().body.style.height = '100%';
 		this._getProxyDocumentNode().body.style.overflow = 'hidden';
 
+		this._createSlideTooltip(this._getProxyDocumentNode());
+
 		const body = this._getProxyDocumentNode().querySelector('#root-in-window');
 		this._presenterContainer = this._createPresenterHTML(
 			body,
@@ -1417,6 +1464,7 @@ class SlideShowPresenter {
 	}
 
 	slideshowWindowCleanUp = () => {
+		this._disposeSlideTooltip();
 		app.timerRegistry.clearInterval(this._windowCloseInterval);
 		this._reportAndroidSlideShow(false);
 		this._slideShowNavigator.quit();
