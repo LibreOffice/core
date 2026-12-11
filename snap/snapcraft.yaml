@@ -3,15 +3,15 @@ title: Collabora Office
 adopt-info: collabora-office
 summary: Collabora Office — create, edit and present with a modern UI
 description: |
-  Collabora Office brings the familiar Collabora Online experience
-  to your computer — so you can create, edit, and present with a beautiful,
-  modern UI. It delivers excellent interoperability with ODF and Microsoft
-  Office formats (DOCX/XLSX/PPTX), and exports to PDF with ease. Your
-  documents stay on your device unless you choose to share them — privacy
-  by design.
+  Collabora Office for Desktop has the same modern interface and the same
+  code as Collabora Office for Web, so you can create, edit and present on
+  your computer with nothing new to learn. It delivers excellent
+  interoperability with ODF and Microsoft Office formats (DOCX/XLSX/PPTX),
+  and exports to PDF with ease. Your documents stay on your device unless
+  you choose to share them - privacy by design.
 
   Why you'll love it:
-  * Instantly familiar: Same interface as Collabora Online — no relearning
+  * Instantly familiar: Same interface as Collabora Office for Web - no relearning
   * Powerful offline working: Work locally with your files, printers, and shortcuts
   * Great compatibility: DOCX or ODF, we want to work your way, not the other way around
   * Focused & fast: A clean, streamlined workspace designed for flow
@@ -21,7 +21,7 @@ description: |
   * Writer, Calc, and Impress editing with a consistent, modern UI
   * Excellent document interoperability; robust ODF & OOXML support
   * Local file access; print with native system dialogs
-  * Works great alongside Collabora Online for team collaboration
+  * Works great alongside Collabora Office for Web for team collaboration
   * No cloud required
 
 icon: qt/hicolor/scalable/apps/com.collaboraoffice.Office.startcenter.svg
