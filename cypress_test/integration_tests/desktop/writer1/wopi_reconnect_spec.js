@@ -15,7 +15,7 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'WOPI app-loaded state acro
 	// _appLoadedConditions, then the reload re-fires the per-connection events
 	// (docloaded, updatepermission, viewinfo). The 'initializedui' event is not.
 	// In such case _appLoaded stays false and all later post messages
-	// were ignored with "Collabora Online not loaded yet".
+	// were ignored with "Collabora Office not loaded yet".
 	//
 	it('re-sends Document_Loaded after a reconnect without re-initializing the UI', function() {
 		stubParentPostMessage();

@@ -1515,7 +1515,7 @@ QVariant Bridge::cool(const QString& messageStr)
     else if (tokens.equals(0, "REMOTEBOOTSTRAPFAILED"))
     {
         const QString server = _document._remoteInfo ? _document._remoteInfo->coolServer : QString();
-        QString serverName = QObject::tr("the Collabora Online server");
+        QString serverName = QObject::tr("the Collabora Office for Web server");
         if (!server.isEmpty())
             serverName = server;
 

@@ -2070,8 +2070,8 @@ void CloudAccountPage::showServerEditorNotice(QUrl const & origin, QString const
             dontShowAgain);
     } else {
         window->showNotice(
-            QObject::tr("%1 runs a version of Collabora Online that does not support editing in "
-                        "%2, so the document is open in the server's own editor.")
+            QObject::tr("%1 runs a version of Collabora Office for Web that does not support "
+                        "editing in %2, so the document is open in the server's own editor.")
                 .arg(server, app),
             dontShowAgain);
     }

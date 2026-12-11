@@ -193,7 +193,7 @@ void Config::displayHelp()
     HelpFormatter helpFormatter(options());
     helpFormatter.setCommand(commandName());
     helpFormatter.setUsage("COMMAND [OPTIONS]");
-    helpFormatter.setHeader("coolconfig - Configuration tool for Collabora Online.\n"
+    helpFormatter.setHeader("coolconfig - Configuration tool for Collabora Office for Web.\n"
                             "\n"
                             "Some options make sense only with a specific command.\n\n"
                             "Options:");

@@ -601,7 +601,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         } else if reason == COWrapper.outdatedReason() {
             text = NSLocalizedString("This version of %2$@ is too old to edit documents from %1$@, so the document is open in the server's own editor. To edit documents from %1$@ in %2$@, update your copy of %2$@.", comment: "Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app")
         } else {
-            text = NSLocalizedString("%1$@ runs a version of Collabora Online that does not support editing in %2$@, so the document is open in the server's own editor.", comment: "Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app")
+            text = NSLocalizedString("%1$@ runs a version of Collabora Office for Web that does not support editing in %2$@, so the document is open in the server's own editor.", comment: "Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app")
         }
         showNotice(String(format: text, server, app), dontShowAgain: dontShowAgain)
     }
@@ -609,7 +609,7 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
     private func showRemoteFailure(_ error: String, in frameInfo: WKFrameInfo) {
         COWrapper.LOG_ERR("The remote bootstrap failed in the editor frame")
 
-        var server = NSLocalizedString("the Collabora Online server", comment: "Stands in for the address of a server that has none, in the message that a document could not be opened from it")
+        var server = NSLocalizedString("the Collabora Office for Web server", comment: "Stands in for the address of a server that has none, in the message that a document could not be opened from it")
         if let editorFormUrl, let origin = Self.origin(of: editorFormUrl) {
             server = origin
         }

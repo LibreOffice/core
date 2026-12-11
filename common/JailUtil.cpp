@@ -130,7 +130,7 @@ std::string explainNamespaceRefusal(std::string_view maxUserNamespaces,
         return "A seccomp filter is in force and is the likely cause. A container runtime's "
                "default profile permits unshare and mount only to a container holding "
                "CAP_SYS_ADMIN. Run with the cool-seccomp-profile.json profile that Collabora "
-               "Online ships, which permits them with no capability granted.";
+               "Office ships, which permits them with no capability granted.";
     }
 
     return std::string();

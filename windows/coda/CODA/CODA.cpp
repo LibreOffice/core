@@ -7054,8 +7054,8 @@ static void showServerEditorNotice(
     } else {
         text = translate(
             "QObject",
-            "%1 runs a version of Collabora Online that does not support editing in %2, so the "
-            "document is open in the server's own editor.");
+            "%1 runs a version of Collabora Office for Web that does not support editing in %2, "
+            "so the document is open in the server's own editor.");
     }
     showNotice(
         account,
@@ -10403,7 +10403,7 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
 
             LOG_ERR("The remote bootstrap failed in the editor frame");
 
-            std::string server = "the Collabora Online server";
+            std::string server = "the Collabora Office for Web server";
             if (!data.editorFormUrl.empty())
                 server = originOf(Poco::URI(data.editorFormUrl));
 
