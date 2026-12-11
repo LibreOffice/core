@@ -1003,9 +1003,9 @@ void Svx3DEffects::Update( SfxItemSet const & rAttrs )
     }
     else
     {
-        if( !m_xMtrDepth->get_text().isEmpty() )
+        if( !m_xMtrDistance->get_text().isEmpty() )
         {
-            m_xMtrDepth->set_text(u""_ustr);
+            m_xMtrDistance->set_text(u""_ustr);
             m_bUpdate = true;
         }
     }
