@@ -143,6 +143,15 @@ describe('JSDialog spin field', function () {
 		nodeassert.strictEqual(parseFloat(input.value), englishField.min);
 	});
 
+	it('a field without a value stays empty', function () {
+		// the formatter still holds a value, but the text is empty, e.g. for a distance that
+		// differs between several selected 3D scenes
+		const emptyField = field('', 1.97, 0.02);
+		emptyField.value = 0.04;
+		const input = openField(emptyField, '.');
+		nodeassert.strictEqual(input.value, '');
+	});
+
 	it('Ctrl+End sets the maximum value', function () {
 		const input = openField(englishField, '.');
 		press(input, 'End', true);

@@ -447,6 +447,15 @@ const _createBaseSpinField = function (
 
 	listenNumericChanges(data, builder, controls, customCallback);
 
+	// an empty text is a field without a value, e.g. one that differs between the selected
+	// objects, the value of the formatter beside it is only the last one it held
+	if (typeof data.text === 'string' && data.text.trim() === '') {
+		controls.spinfield.value = '';
+		controls.spinfield.removeAttribute('aria-valuenow');
+		controls.spinfield.removeAttribute('aria-valuetext');
+		return false;
+	}
+
 	const value = parseFloat(data.value);
 	JSDialog._setSpinFieldValue(
 		controls.spinfield,
