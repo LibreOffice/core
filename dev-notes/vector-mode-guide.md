@@ -820,8 +820,10 @@ band, and the groups and diagrams among them get none of their own.
   group, and no more covered in white.
 - A chart breaks into the shapes it draws, a 3D chart into one 3D scene holding its 3D objects.
   Its texts grow with the chart where its picture was stretched to its frame. Several shapes
-  come in one group, a group holding just one object is left out. Any other embedded object
-  breaks into what its picture holds, several pieces into one group as well.
+  come in one group, a group holding just one object is left out. An embedded drawing or
+  presentation of one page breaks the same way into all the shapes on its page, with their
+  names kept, also those its picture cuts off at its visible area. Any other embedded object, and a drawing or presentation
+  of several pages, breaks into what its picture holds, several pieces into one group as well.
 - On a low band, buttons that do not fit are left out from the bottom up.
 - The column hides while you drag, and comes back where the drag ends.
 

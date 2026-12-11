@@ -210,3 +210,58 @@ describe(['tagdesktop'], 'An embedded formula broken on a vector slide', functio
 		});
 	});
 });
+
+// A drawing and a presentation embedded on a slide, each of a page with a rectangle, an ellipse,
+// a group of two rectangles and a text.
+[
+	{ kind: 'drawing', file: 'impress/embedded_draw.fodp' },
+	{ kind: 'presentation', file: 'impress/embedded_impress.odp' },
+].forEach(function(embedded) {
+	describe(['tagdesktop'], 'An embedded ' + embedded.kind + ' broken on a vector slide', function() {
+
+		beforeEach(function() {
+			cy.viewport(1920, 1080);
+			var path = helper.setupDocument(embedded.file);
+			helper.loadDocument(path, true, undefined, undefined, 'vector=true');
+			cy.getFrameWindow().then(function(win) {
+				this.win = win;
+				cy.wrap(null).should(function() {
+					expect(win.app.impress.partList).to.have.length.greaterThan(0);
+				});
+				return helper.processToIdle(win);
+			}.bind(this));
+		});
+
+		it('Break gives one group of the shapes of its page, selected.', function() {
+			var win = this.win;
+			var object;
+			cy.wrap(null).should(function() {
+				object = onThePage(win).find(function(one) { return one.objectKind === 23; });
+				expect(object, 'the embedded ' + embedded.kind).to.not.equal(undefined);
+			});
+			cy.then(function() {
+				win.eval('GraphicSelection').selectObjects([object.id]);
+				win.eval('GraphicSelection').pressTheGroupButton(object.id, 'ungroup');
+			});
+			cy.wrap(null).should(function() {
+				var page = onThePage(win);
+				expect(page.length, 'one object in its place').to.equal(1);
+				expect(page[0].objectKind, 'no embedded object').to.not.equal(23);
+				expect(win.eval('GraphicSelection').selectedObjectIDs, 'it is selected')
+					.to.deep.equal([page[0].id]);
+				var membersOf = function(id) {
+					var found = [];
+					geometry(win).currentPart().objects.forEach(function(one) {
+						if (one.parent === id) found.push(one);
+					});
+					return found;
+				};
+				// the four shapes of the page, where its picture would give many pieces
+				var members = membersOf(page[0].id);
+				expect(members.length, 'the shapes of the page').to.equal(4);
+				var groups = members.filter(function(one) { return membersOf(one.id).length === 2; });
+				expect(groups.length, 'the group of two in it').to.equal(1);
+			});
+		});
+	});
+});

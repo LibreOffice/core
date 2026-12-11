@@ -59,6 +59,9 @@
 #include <svx/unopage.hxx>
 #include <comphelper/servicehelper.hxx>
 #include <com/sun/star/drawing/XDrawPageSupplier.hpp>
+#include <com/sun/star/drawing/XDrawPagesSupplier.hpp>
+#include <com/sun/star/embed/Aspects.hpp>
+#include <sfx2/objsh.hxx>
 #include <dstribut_enum.hxx>
 #include <osl/diagnose.h>
 
@@ -2231,9 +2234,12 @@ namespace
 // Metafile Import
 namespace
 {
-// a shape that paints nothing, as the ones a chart lays over its parts to find them by
+// a shape that paints nothing, as the ones a chart lays over its parts to find them by, or an
+// empty placeholder of a slide
 bool paintsNothing(const SdrObject& rObject)
 {
+    if (rObject.IsEmptyPresObj())
+        return true;
     if (rObject.GetSubList() || rObject.HasText())
         return false;
     const SfxItemSet& rSet(rObject.GetMergedItemSet());
@@ -2391,32 +2397,67 @@ void scaleTheHeightsInTheText(SdrTextObj& rText, const OutlinerParaObject& rPara
 }
 
 /*
-    The shapes a chart draws itself, copied into that model, placed on the logic rectangle as the
-    chart's picture is: the range round the shapes on its page onto that
-    rectangle. Nothing for an object that is no chart, or whose page is measured in another unit.
-    The names the chart gives its parts mean nothing outside of it, so the copies have none.
-    Several shapes come in one group, a single one as it is.
+    the page an embedded object shows and the part of it its picture holds: for a chart the page
+    it draws on, all of it, for a drawing or a presentation of a single page that page, as far
+    as the visible area of the document goes. Nothing for other objects, for a document of
+    several pages, whose picture shows the one its view had last, and for a page measured in
+    another unit than that model
 */
-rtl::Reference<SdrObject> copyTheShapesOfTheChart(SdrOle2Obj& rChart,
-                                                  const tools::Rectangle& rLogicRect,
-                                                  SdrModel& rModel)
+SdrPage* theShownPage(SdrOle2Obj& rObject, const SdrModel& rModel, tools::Rectangle& rShown)
 {
-    if (!rChart.IsChart())
-        return nullptr;
-    const cpo::uno::Reference<frame::XModel> xModel(rChart.getXModel());
-    const cpo::uno::Reference<drawing::XDrawPageSupplier> xSupplier(xModel, cpo::uno::UNO_QUERY);
-    if (!xSupplier.is())
-        return nullptr;
-    // the shapes on the page are built anew for the chart as it is now
-    ChartHelper::updateChart(xModel);
-    SvxDrawPage* pDrawPage(comphelper::getFromUnoTunnel<SvxDrawPage>(xSupplier->getDrawPage()));
-    SdrPage* pPage(pDrawPage ? pDrawPage->GetSdrPage() : nullptr);
+    const cpo::uno::Reference<frame::XModel> xModel(rObject.getXModel());
+    SdrPage* pPage(nullptr);
+    if (rObject.IsChart())
+    {
+        const cpo::uno::Reference<drawing::XDrawPageSupplier> xSupplier(xModel,
+                                                                       cpo::uno::UNO_QUERY);
+        if (!xSupplier.is())
+            return nullptr;
+        // the shapes on the page are built anew for the chart as it is now
+        ChartHelper::updateChart(xModel);
+        SvxDrawPage* pDrawPage(
+            comphelper::getFromUnoTunnel<SvxDrawPage>(xSupplier->getDrawPage()));
+        pPage = pDrawPage ? pDrawPage->GetSdrPage() : nullptr;
+        if (pPage)
+            rShown = pPage->GetAllObjBoundRect();
+    }
+    else
+    {
+        const cpo::uno::Reference<drawing::XDrawPagesSupplier> xSupplier(xModel,
+                                                                        cpo::uno::UNO_QUERY);
+        SfxObjectShell* pShell(SfxObjectShell::GetShellFromComponent(xModel));
+        if (!xSupplier.is() || !pShell)
+            return nullptr;
+        const cpo::uno::Reference<drawing::XDrawPages> xPages(xSupplier->getDrawPages());
+        if (!xPages.is() || xPages->getCount() != 1)
+            return nullptr;
+        SvxDrawPage* pDrawPage(comphelper::getFromUnoTunnel<SvxDrawPage>(
+            xPages->getByIndex(0).get<cpo::uno::Reference<drawing::XDrawPage>>()));
+        pPage = pDrawPage ? pDrawPage->GetSdrPage() : nullptr;
+        if (pPage)
+            rShown = pShell->GetVisArea(embed::Aspects::MSOLE_CONTENT);
+    }
     if (!pPage || !pPage->GetObjCount()
-        || pPage->getSdrModelFromSdrPage().GetScaleUnit() != rModel.GetScaleUnit())
+        || pPage->getSdrModelFromSdrPage().GetScaleUnit() != rModel.GetScaleUnit()
+        || rShown.IsEmpty() || rShown.GetWidth() <= 0 || rShown.GetHeight() <= 0)
         return nullptr;
+    return pPage;
+}
 
-    const tools::Rectangle aRange(pPage->GetAllObjBoundRect());
-    if (aRange.IsEmpty() || aRange.GetWidth() <= 0 || aRange.GetHeight() <= 0)
+/*
+    The shapes an embedded object shows of its own page, copied into that model, placed on the
+    logic rectangle as the object's picture is: the shown part of the page onto that rectangle.
+    All shapes of the page come, also those the picture cuts off or leaves out, whole. Nothing
+    for an object whose page is not known. The names a chart gives its parts mean nothing outside of
+    it, so their copies have none. Several shapes come in one group, a single one as it is.
+*/
+rtl::Reference<SdrObject> copyTheShapesItShows(SdrOle2Obj& rObject,
+                                               const tools::Rectangle& rLogicRect,
+                                               SdrModel& rModel)
+{
+    tools::Rectangle aRange;
+    SdrPage* pPage(theShownPage(rObject, rModel, aRange));
+    if (!pPage)
         return nullptr;
 
     rtl::Reference<SdrObjGroup> xGroup(new SdrObjGroup(rModel));
@@ -2428,23 +2469,26 @@ rtl::Reference<SdrObject> copyTheShapesOfTheChart(SdrOle2Obj& rChart,
         return nullptr;
     dropTheGroupsThatAddNothing(*pMembers);
 
-    // the group made here holds one object where the chart's page held a single one
+    // the group made here holds one object where the page held a single one
     rtl::Reference<SdrObject> xResult(xGroup);
     if (pMembers->GetObjCount() == 1)
         xResult = pMembers->NbcRemoveObject(0);
 
-    xResult->SetName(OUString());
-    if (SdrObjList* pInside = xResult->GetSubList())
+    if (rObject.IsChart())
     {
-        SdrObjListIter aAll(pInside, SdrIterMode::DeepWithGroups);
-        while (aAll.IsMore())
-            aAll.Next()->SetName(OUString());
+        xResult->SetName(OUString());
+        if (SdrObjList* pInside = xResult->GetSubList())
+        {
+            SdrObjListIter aAll(pInside, SdrIterMode::DeepWithGroups);
+            while (aAll.IsMore())
+                aAll.Next()->SetName(OUString());
+        }
     }
 
     const double fWidths(double(rLogicRect.GetWidth()) / aRange.GetWidth());
     const double fHeights(double(rLogicRect.GetHeight()) / aRange.GetHeight());
-    // the texts grow as the chart's picture shows them, by the smaller of the two, so no text
-    // takes more room than it had there
+    // the texts grow as the picture shows them, by the smaller of the two, so no text takes
+    // more room than it had there
     if (const double fTexts(std::min(fWidths, fHeights)); std::abs(fTexts - 1.0) > 0.001)
         scaleTheTexts(*xResult, fTexts);
     xResult->NbcResize(aRange.TopLeft(), fWidths, fHeights);
@@ -2518,11 +2562,11 @@ void SdrEditView::DoImportMarkedMtf(SvdProgressInfo *pProgrInfo)
         SdrOle2Obj* pOle2 = dynamic_cast<SdrOle2Obj*>(pObj);
         if (pOle2)
         {
-            // a chart breaks into the shapes it draws, others into their picture, several pieces
-            // into one group
+            // a chart, a drawing or a presentation breaks into the shapes it shows, others into
+            // their picture, several pieces into one group
             aLogicRect = pOle2->GetLogicRect();
             if (const rtl::Reference<SdrObject> xShapes
-                = copyTheShapesOfTheChart(*pOle2, aLogicRect, GetModel()))
+                = copyTheShapesItShows(*pOle2, aLogicRect, GetModel()))
             {
                 xShapes->NbcSetLayer(pObj->GetLayer());
                 pOL->NbcInsertObject(xShapes.get(), nInsPos);
