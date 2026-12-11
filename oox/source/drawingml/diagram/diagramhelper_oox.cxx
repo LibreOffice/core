@@ -73,7 +73,7 @@ void gatherCover(oox::drawingml::Shape& rShape, const basegfx::B2DPoint& rOrigin
     const double fHeight(rShape.getSize().Height);
     if (rShape.getChildren().empty() && fWidth > 0.0 && fHeight > 0.0)
     {
-        const double fAngle(basegfx::deg2rad(rShape.getRotation() / 60000.0));
+        const double fAngle(basegfx::deg2rad<60000>(rShape.getRotation()));
         const double fAcross(std::abs(cos(fAngle)));
         const double fAlong(std::abs(sin(fAngle)));
         const double fHalfWidth((fAcross * fWidth + fAlong * fHeight) / 2.0);

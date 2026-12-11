@@ -10095,7 +10095,7 @@ void AlgAtom::layoutShape(const SmartArtDiagram& rDgm, const ShapePtr& rShape, c
                             }
                             const size_t nPairs(bWholeRing ? aPlaced.size()
                                                            : aPlaced.size() - 1);
-                            const double fHalfStep(basegfx::deg2rad(std::abs(fStep)) / 2.0);
+                            const double fHalfStep(basegfx::deg2rad<2>(std::abs(fStep)));
                             for (size_t nPair = 0; aPlaced.size() >= 2 && nPair < nPairs
                                                    && sin(fHalfStep) > 0.001;
                                  ++nPair)

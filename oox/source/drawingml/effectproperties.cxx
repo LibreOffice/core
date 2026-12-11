@@ -104,7 +104,7 @@ void EffectProperties::pushToPropMap( PropertyMap& rPropMap,
 
             // Negative X or Y dist indicates left or up, respectively
             // Negative X or Y dist indicates left or up, respectively
-            double nAngle = basegfx::deg2rad(static_cast<double>(nAttrDir) / PER_DEGREE);
+            double nAngle = basegfx::deg2rad<PER_DEGREE>(static_cast<double>(nAttrDir));
             sal_Int32 nDist = convertEmuToHmm( nAttrDist );
             sal_Int32 nXDist = cos(nAngle) * nDist;
             sal_Int32 nYDist = sin(nAngle) * nDist;
