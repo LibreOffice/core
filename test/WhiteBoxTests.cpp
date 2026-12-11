@@ -1790,6 +1790,14 @@ void WhiteBoxTests::testJsonUtilEscapeJSONValue()
     constexpr std::string_view in = "domain\\username";
     const std::string expected = "domain\\\\username";
     LOK_ASSERT_EQUAL(JsonUtil::escapeJSONValue(in), expected);
+
+    LOK_ASSERT_EQUAL(
+        std::string("a\\u0001b\\u001Bc\\u001F"),
+        JsonUtil::escapeJSONValue("a\x01" "b\x1b" "c\x1f"));
+
+    LOK_ASSERT_EQUAL(
+        std::string("a\\u2028b\\u2029c"),
+        JsonUtil::escapeJSONValue("a\xE2\x80\xA8" "b\xE2\x80\xA9" "c"));
 }
 
 namespace

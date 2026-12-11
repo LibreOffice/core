@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include <common/HexUtil.hpp>
 #include <common/NumUtil.hpp>
 #include <common/Util.hpp>
 #include <common/Log.hpp>
@@ -200,35 +201,10 @@ static char getEscapementChar(char ch)
     }
 }
 
-inline void writeEscapedSequence(uint32_t ch, std::string& buf)
-{
-    switch (ch)
-    {
-        case '\b':
-        case '\t':
-        case '\n':
-        case '\f':
-        case '\r':
-        case '"':
-        case '/':
-        case '\\':
-            buf.push_back('\\');
-            buf.push_back(getEscapementChar(ch));
-            break;
-        // Special processing of U+2028 and U+2029, which are valid JSON, but invalid JavaScript
-        // Write them in escaped '\u2028' or '\u2029' form
-        case 0x2028:
-        case 0x2029:
-            buf.push_back('\\');
-            buf.push_back('u');
-            buf.push_back('2');
-            buf.push_back('0');
-            buf.push_back('2');
-            buf.push_back(ch == 0x2028 ? '8' : '9');
-            break;
-        default:
-            assert(!"Unexpected character passed to writeEscapedSequence");
-    }
+inline void appendUnicodeEscape(char16_t unit, std::string & buf) {
+    auto const high = HexUtil::hexFromByte(unit >> 8);
+    auto const low = HexUtil::hexFromByte(unit & 0xFF);
+    buf.append({'\\', 'u', high[0], high[1], low[0], low[1]});
 }
 
 inline std::string escapeJSONValue(const std::string_view val)
@@ -248,19 +224,24 @@ inline std::string escapeJSONValue(const std::string_view val)
             case '"':
             case '/':
             case '\\':
-                writeEscapedSequence(ch, buf);
+                buf.push_back('\\');
+                buf.push_back(getEscapementChar(ch));
                 break;
             case '\xE2': // Special processing of U+2028 and U+2029
                 if (i + 2 < val.size() && val[i + 1] == '\x80'
                     && (val[i + 2] == '\xA8' || val[i + 2] == '\xA9'))
                 {
-                    writeEscapedSequence(val[i + 2] == '\xA8' ? 0x2028 : 0x2029, buf);
+                    appendUnicodeEscape(val[i + 2] == '\xA8' ? u'\u2028' : u'\u2029', buf);
                     i += 2;
                     break;
                 }
                 [[fallthrough]];
             default:
-                buf.push_back(ch);
+                if (static_cast<unsigned char>(ch) < 0x20) {
+                    appendUnicodeEscape(ch, buf);
+                } else {
+                    buf.push_back(ch);
+                }
                 break;
         }
     }
