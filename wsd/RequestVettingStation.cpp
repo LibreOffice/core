@@ -541,6 +541,58 @@ void addSessionAndReport(const std::shared_ptr<DocumentBroker>& docBroker,
                                WebSocketHandler::StatusCodes::POLICY_VIOLATION);
     }
 }
+
+using SharedFileInfo = std::shared_ptr<std::unique_ptr<WopiStorage::WOPIFileInfo>>;
+
+#if !MOBILEAPP
+/// Adds clientSession, which joins a document that another user opened, once the file plugin
+/// allows its user. The client's messages, such as "load", wait until then, and the user gets
+/// nothing of the document, nor of the others in it, before.
+void addAfterFilePluginJoin(const std::shared_ptr<DocumentBroker>& docBroker,
+                            const std::shared_ptr<ClientSession>& clientSession,
+                            const SharedFileInfo& wopiFileInfo,
+                            const std::shared_ptr<WebSocketHandler>& ws,
+                            const std::shared_ptr<StreamSocket>& streamSocket)
+{
+    streamSocket->enableProcessInput(false);
+    const int fd = streamSocket->getFD();
+    const std::weak_ptr<StreamSocket> weakSocket = streamSocket;
+    // The broker keeps the question, so the answer holds it weakly.
+    const std::weak_ptr<DocumentBroker> weakBroker = docBroker;
+    docBroker->askFilePluginAboutJoin(
+        clientSession,
+        [weakBroker, clientSession, wopiFileInfo, ws, fd, weakSocket](FilePlugin::Access)
+        {
+            const std::shared_ptr<DocumentBroker> broker = weakBroker.lock();
+            const std::shared_ptr<StreamSocket> joining = weakSocket.lock();
+            if (!broker || !joining || !joining->isOpen())
+                return;
+
+            addSessionAndReport(broker, clientSession, std::move(*wopiFileInfo), ws, fd);
+            joining->enableProcessInput(true);
+            if (const std::shared_ptr<SocketPoll> poll = broker->getPoll().lock())
+                poll->wakeup();
+        });
+}
+#endif // !MOBILEAPP
+
+/// Adds clientSession to docBroker, after the file plugin allows its user to join when it must.
+void addSession(const std::shared_ptr<DocumentBroker>& docBroker,
+                const std::shared_ptr<ClientSession>& clientSession,
+                const SharedFileInfo& wopiFileInfo, const std::shared_ptr<WebSocketHandler>& ws,
+                const std::shared_ptr<StreamSocket>& streamSocket)
+{
+#if !MOBILEAPP
+    if (docBroker->mustAskFilePluginAboutJoin())
+    {
+        addAfterFilePluginJoin(docBroker, clientSession, wopiFileInfo, ws, streamSocket);
+        return;
+    }
+#endif // !MOBILEAPP
+
+    addSessionAndReport(docBroker, clientSession, std::move(*wopiFileInfo), ws,
+                        streamSocket->getFD());
+}
 } // namespace
 
 void RequestVettingStation::createClientSession(const std::shared_ptr<DocumentBroker>& docBroker,
@@ -567,7 +619,7 @@ void RequestVettingStation::createClientSession(const std::shared_ptr<DocumentBr
 #endif // !MOBILEAPP
 
     // std::unique_ptr is not copyable, so cannot be captured in a std::function-wrapped lambda.
-    std::shared_ptr<std::unique_ptr<WopiStorage::WOPIFileInfo>> wopiFileInfo =
+    SharedFileInfo wopiFileInfo =
         std::make_shared<std::unique_ptr<WopiStorage::WOPIFileInfo>>(std::move(realWopiFileInfo));
 
     std::weak_ptr<StreamSocket> socket = _socket;
@@ -631,38 +683,7 @@ void RequestVettingStation::createClientSession(const std::shared_ptr<DocumentBr
                 LOG_DBG_S(logPrefix << "ClientSession [" << clientSession->getName() << "] for ["
                                     << docKey << "] acquired for [" << url << ']');
 
-#if !MOBILEAPP
-                // A user who joins gets nothing of the document, nor of the others in it, before
-                // the file plugin allows them. Their messages, such as "load", wait until then.
-                if (docBroker->mustAskFilePluginAboutJoin())
-                {
-                    streamSocket->enableProcessInput(false);
-                    const int fd = moveSocket->getFD();
-                    const std::weak_ptr<StreamSocket> weakSocket = streamSocket;
-                    // The broker keeps the question, so the answer holds it weakly.
-                    const std::weak_ptr<DocumentBroker> weakBroker = docBroker;
-                    docBroker->askFilePluginAboutJoin(
-                        clientSession,
-                        [weakBroker, clientSession, wopiFileInfo, ws, fd,
-                         weakSocket](FilePlugin::Access)
-                        {
-                            const std::shared_ptr<DocumentBroker> broker = weakBroker.lock();
-                            const std::shared_ptr<StreamSocket> joining = weakSocket.lock();
-                            if (!broker || !joining || !joining->isOpen())
-                                return;
-
-                            addSessionAndReport(broker, clientSession, std::move(*wopiFileInfo),
-                                                ws, fd);
-                            joining->enableProcessInput(true);
-                            if (const std::shared_ptr<SocketPoll> poll = broker->getPoll().lock())
-                                poll->wakeup();
-                        });
-                    return;
-                }
-#endif // !MOBILEAPP
-
-                addSessionAndReport(docBroker, clientSession, std::move(*wopiFileInfo), ws,
-                                    moveSocket->getFD());
+                addSession(docBroker, clientSession, wopiFileInfo, ws, streamSocket);
             }
             catch (const std::exception& exc)
             {
