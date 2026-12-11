@@ -1631,7 +1631,10 @@ const SwStartNode *SwXMLTableContext::GetPrevStartNode( sal_uInt32 nRow,
     if( GetColumnCount() == nCol )
     {
         // The last cell is the right one here.
-        pPrevCell = GetCell( m_pRows->size() - 1U, GetColumnCount() - 1 );
+        if (!m_pRows->empty() && nCol > 0)
+            pPrevCell = GetCell( m_pRows->size() - 1U, GetColumnCount() - 1 );
+        else
+            SAL_WARN("sw.xml", "table without rows or columns");
     }
     else if( nCol > 0 )
     {
