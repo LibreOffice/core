@@ -4,7 +4,7 @@ Upstream-Contact: Collabora Productivity <hello@collaboraoffice.com>
 Source: https://github.com/CollaboraOnline/online/tree/master/browser/branding
 
 Files: *
-Copyright: 2020-@YEAR@ Collabora Online contributors
+Copyright: 2020-@YEAR@ Collabora Office contributors
 License: Apache-2.0
 
 License: Apache-2.0
