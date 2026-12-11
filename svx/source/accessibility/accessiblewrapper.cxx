@@ -228,9 +228,8 @@ void SAL_CALL OWrappedAccessibleChildrenManager::disposing( const EventObject& _
 
 OAccessibleWrapper::OAccessibleWrapper(const Reference<XAccessible>& _rxInnerAccessible,
                                        const Reference<XAccessible>& _rxParentAccessible)
-    : OAccessibleWrapper_Base(m_aMutex)
-    ,m_xParentAccessible( _rxParentAccessible )
-    ,m_xInnerAccessible( _rxInnerAccessible )
+    : m_xParentAccessible(_rxParentAccessible)
+    , m_xInnerAccessible(_rxInnerAccessible)
     // initialize the mapper for our children
     , m_xChildMapper(new OWrappedAccessibleChildrenManager)
     , m_nNotifierClient(0)
@@ -278,7 +277,7 @@ OAccessibleWrapper::~OAccessibleWrapper( )
 Any OAccessibleWrapper::queryInterface( const Type& _rType )
 {
     // #111089# instead of the inner XAccessible the proxy XAccessible must be returned
-    Any aReturn = OAccessibleWrapper_Base::queryInterface( _rType );
+    Any aReturn = ImplInheritanceHelper::queryInterface(_rType);
     if ( !aReturn.hasValue() )
         aReturn = m_xInnerAccessible->queryInterface(_rType);
     if (!aReturn.hasValue())
@@ -287,7 +286,10 @@ Any OAccessibleWrapper::queryInterface( const Type& _rType )
     return aReturn;
 }
 
-Reference<XAccessibleContext> SAL_CALL OAccessibleWrapper::getAccessibleContext() { return this; }
+css::awt::Rectangle OAccessibleWrapper::implGetBounds()
+{
+    return getAccessibleComponent()->getBounds();
+}
 
 void SAL_CALL OAccessibleWrapper::notifyEvent(const AccessibleEventObject& _rEvent)
 {
@@ -349,7 +351,7 @@ void SAL_CALL OAccessibleWrapper::dispose()
         m_xInnerComponent.clear();
     }
 
-    OAccessibleWrapper_Base::dispose();
+    ImplInheritanceHelper::dispose();
 }
 
 sal_Int64 SAL_CALL OAccessibleWrapper::getAccessibleChildCount()
@@ -403,11 +405,6 @@ sal_Int64 SAL_CALL OAccessibleWrapper::getAccessibleStateSet()
 
 Locale SAL_CALL OAccessibleWrapper::getLocale() { return m_xInnerContext->getLocale(); }
 
-sal_Bool SAL_CALL OAccessibleWrapper::containsPoint(const ::css::awt::Point& rPoint)
-{
-    return getAccessibleComponent()->containsPoint(rPoint);
-}
-
 css::uno::Reference<css::accessibility::XAccessible>
     SAL_CALL OAccessibleWrapper::getAccessibleAtPoint(const css::awt::Point& rPoint)
 {
@@ -419,24 +416,9 @@ css::uno::Reference<css::accessibility::XAccessible>
     return {};
 }
 
-css::awt::Rectangle SAL_CALL OAccessibleWrapper::getBounds()
-{
-    return getAccessibleComponent()->getBounds();
-}
-
-css::awt::Point SAL_CALL OAccessibleWrapper::getLocation()
-{
-    return getAccessibleComponent()->getLocation();
-}
-
 css::awt::Point SAL_CALL OAccessibleWrapper::getLocationOnScreen()
 {
     return getAccessibleComponent()->getLocationOnScreen();
-}
-
-css::awt::Size SAL_CALL OAccessibleWrapper::getSize()
-{
-    return getAccessibleComponent()->getSize();
 }
 
 void SAL_CALL OAccessibleWrapper::grabFocus() { getAccessibleComponent()->grabFocus(); }

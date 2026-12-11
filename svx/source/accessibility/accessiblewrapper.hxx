@@ -32,6 +32,7 @@
 #include <cppuhelper/compbase.hxx>
 #include <cppuhelper/implbase.hxx>
 #include <cppuhelper/basemutex.hxx>
+#include <comphelper/OAccessible.hxx>
 #include <comphelper/uno3.hxx>
 #include <cppuhelper/interfacecontainer.h>
 #include <comphelper/accessibleeventnotifier.hxx>
@@ -45,11 +46,6 @@ namespace accessibility
 
 class OWrappedAccessibleChildrenManager;
 
-using OAccessibleWrapper_Base = cppu::WeakComponentImplHelper<
-    css::accessibility::XAccessible, css::accessibility::XAccessibleComponent,
-    css::accessibility::XAccessibleContext, css::accessibility::XAccessibleEventBroadcaster,
-    css::accessibility::XAccessibleEventListener>;
-
 /** a class which wraps an XAccessible and its XAccessibleContext.
  *
     <p>The methods of the XAccessibleContext interface are implemented using the
@@ -62,7 +58,9 @@ using OAccessibleWrapper_Base = cppu::WeakComponentImplHelper<
     will ever leave this class - if the inner context notifies a child event, the child passed
     to the event is wrapped</p>
 */
-class OAccessibleWrapper final : public cppu::BaseMutex, public OAccessibleWrapper_Base
+class OAccessibleWrapper final
+    : public cppu::ImplInheritanceHelper<comphelper::OAccessible,
+                                         css::accessibility::XAccessibleEventListener>
 {
 private:
     css::uno::Reference< css::accessibility::XAccessible >
@@ -119,13 +117,9 @@ public:
     virtual css::lang::Locale SAL_CALL getLocale(  ) override final;
 
     // XAccessibleComponent
-    virtual sal_Bool SAL_CALL containsPoint(const ::css::awt::Point& rPoint) override;
     virtual css::uno::Reference<css::accessibility::XAccessible>
         SAL_CALL getAccessibleAtPoint(const css::awt::Point& rPoint) override;
-    virtual css::awt::Rectangle SAL_CALL getBounds() override;
-    virtual css::awt::Point SAL_CALL getLocation() override;
     virtual css::awt::Point SAL_CALL getLocationOnScreen() override;
-    virtual css::awt::Size SAL_CALL getSize() override;
     virtual void SAL_CALL grabFocus() override;
     virtual sal_Int32 SAL_CALL getForeground() override;
     virtual sal_Int32 SAL_CALL getBackground() override;
@@ -139,8 +133,8 @@ public:
     notifyEvent(const css::accessibility::AccessibleEventObject& aEvent) override final;
 
 protected:
-    virtual css::uno::Reference<css::accessibility::XAccessibleContext>
-        SAL_CALL getAccessibleContext() override final;
+    // OAccessible
+    virtual css::awt::Rectangle implGetBounds() override;
 
 protected:
     virtual ~OAccessibleWrapper() override;
