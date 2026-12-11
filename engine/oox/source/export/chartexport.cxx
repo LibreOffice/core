@@ -7090,7 +7090,8 @@ void ChartExport::outputFontRef(FSHelperPtr pFS, sal_Int32 nElTokenId,
 }
 
 // Create cs:CT_StyleEntry
-void ChartExport::outputStyleEntry(FSHelperPtr pFS, sal_Int32 nElTokenId, model::StyleEntry& aEntry)
+void ChartExport::outputStyleEntry(FSHelperPtr pFS, sal_Int32 nElTokenId,
+        const model::StyleEntry& aEntry)
 {
     // Just default values for now
     pFS->startElement(FSNS(XML_cs, nElTokenId));
@@ -7119,10 +7120,7 @@ void ChartExport::outputStyleEntry(FSHelperPtr pFS, sal_Int32 nElTokenId, model:
     }
 
     if (aEntry.mxTextBodyPr) {
-        PropertyMap *pPM = aEntry.mxTextBodyPr.get();
-        aEntry.mxTextBodyPr.reset();
-        Reference< XPropertySet > rPS = pPM->makePropertySet();
-        WriteBodyProps(rPS, XML_cs, false, 0, 0, 0, 0);
+        WriteBodyProps(aEntry.mxTextBodyPr->makePropertySet(), XML_cs, false, 0, 0, 0, 0);
     }
 
     pFS->endElement(FSNS(XML_cs, nElTokenId));

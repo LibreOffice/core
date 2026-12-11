@@ -331,7 +331,7 @@ private:
 
     // Functions for style file output
     void outputStyleEntry(::sax_fastparser::FSHelperPtr pFS,
-            sal_Int32 nElTokenId, model::StyleEntry& aEntry);
+            sal_Int32 nElTokenId, const model::StyleEntry& aEntry);
     void outputStyleRef(::sax_fastparser::FSHelperPtr pFS,
             sal_Int32 nElTokenId, const model::StyleRef& aColor);
     void outputFontRef(::sax_fastparser::FSHelperPtr pFS,
