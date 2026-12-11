@@ -38,6 +38,7 @@
 #include <comphelper/interfacecontainer3.hxx>
 #include <i18nlangtag/lang.h>
 
+#include <cstdint>
 #include <map>
 #include <vector>
 #include <optional>
@@ -115,6 +116,8 @@ class GrammarCheckingIterator:
     css::lang::Locale m_aLastGCLocale;
     cpo::uno::Reference< css::linguistic2::XProofreader > m_xLastGC;
     std::optional<OUString> m_oLastGCFallback;
+    // The number of times that the cache above has been cleared:
+    std::uintmax_t m_lastGCGeneration = 0;
 
     OUString m_aCurCheckedDocId;
     bool        m_bGCServicesChecked;
@@ -147,6 +150,8 @@ class GrammarCheckingIterator:
     sal_Int32 GetSuggestedEndOfSentence( const OUString &rText, sal_Int32 nSentenceStartPos, const css::lang::Locale &rLocale );
 
     void GetConfiguredGCSvcs_Impl();
+    // Must be called with MyMutex() not locked (as it calls out to the grammar checkers without
+    // it):
     cpo::uno::Reference< css::linguistic2::XProofreader > GetGrammarChecker( css::lang::Locale & rLocale );
 
     cpo::uno::Reference< css::util::XChangesBatch > const & GetUpdateAccess() const;

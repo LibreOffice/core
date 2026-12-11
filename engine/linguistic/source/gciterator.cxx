@@ -556,7 +556,7 @@ uno::Reference< linguistic2::XProofreader > GrammarCheckingIterator::GetGrammarC
     uno::Reference< linguistic2::XProofreader > xRes;
 
     // ---- THREAD SAFE START ----
-    ::osl::Guard< ::osl::Mutex > aGuard( MyMutex() );
+    osl::ClearableMutexGuard aGuard( MyMutex() );
 
     // check supported locales for each grammarchecker if not already done
     if (!m_bGCServicesChecked)
@@ -580,6 +580,12 @@ uno::Reference< linguistic2::XProofreader > GrammarCheckingIterator::GetGrammarC
     }
 
     const auto [aSvcImplNames, oFallbackBcp47] = getServiceForLocale(rLocale);
+    // The grammar checkers are created and asked without the mutex (as they can take mutexes of
+    // their own that other threads hold while they wait for this one), and the choice is cached
+    // only if the cache has not been cleared meanwhile:
+    auto const generation = m_lastGCGeneration;
+    aGuard.clear();
+    // ---- THREAD SAFE END ----
     if (!aSvcImplNames.empty()) // matching configured language found?
     {
         if (oFallbackBcp47)
@@ -594,16 +600,18 @@ uno::Reference< linguistic2::XProofreader > GrammarCheckingIterator::GetGrammarC
             // A service instantiated for one language is kept for the next,
             // but it still has to be asked about this locale: the one that
             // serves English need not serve Hungarian.
-            GCReferences_t::const_iterator aImplNameIt(
-                m_aGCReferencesByService.find(rSvcImplName) );
-            const bool bKnown = aImplNameIt != m_aGCReferencesByService.end();
-
+            bool bKnown;
             uno::Reference< linguistic2::XProofreader > xGC;
-            if (bKnown)
             {
-                xGC = aImplNameIt->second;
+                osl::MutexGuard guard(MyMutex());
+                GCReferences_t::const_iterator aImplNameIt(
+                    m_aGCReferencesByService.find(rSvcImplName) );
+                bKnown = aImplNameIt != m_aGCReferencesByService.end();
+                if (bKnown) {
+                    xGC = aImplNameIt->second;
+                }
             }
-            else    // the service is to be instantiated here for the first time...
+            if (!bKnown)    // the service is to be instantiated here for the first time...
             {
                 try
                 {
@@ -620,13 +628,22 @@ uno::Reference< linguistic2::XProofreader > GrammarCheckingIterator::GetGrammarC
 
             if (!bKnown && xGC.is())
             {
-                m_aGCReferencesByService[ rSvcImplName ] = xGC;
+                {
+                    osl::MutexGuard guard(MyMutex());
+                    // Another thread may have added an instance of the service meanwhile (which is
+                    // then used instead, and gets the listener from that thread):
+                    auto const [it, inserted] = m_aGCReferencesByService.emplace(rSvcImplName, xGC);
+                    if (!inserted) {
+                        xGC = it->second;
+                        bKnown = true;
+                    }
+                }
 
                 // Listen before asking: a checker that declines now, because
                 // it is switched off, says so through this listener when it
                 // is switched on, and is then asked again.
                 uno::Reference< linguistic2::XLinguServiceEventBroadcaster > xBC( xGC, uno::UNO_QUERY );
-                if (xBC.is())
+                if (!bKnown && xBC.is())
                     xBC->addLinguServiceEventListener( this );
             }
 
@@ -652,11 +669,13 @@ uno::Reference< linguistic2::XProofreader > GrammarCheckingIterator::GetGrammarC
     // rewrite)
     if (xRes.is())
     {
-        m_aLastGCLocale = aRequestedLocale;
-        m_xLastGC = xRes;
-        m_oLastGCFallback = oFallbackBcp47;
+        osl::MutexGuard guard(MyMutex());
+        if (m_lastGCGeneration == generation) {
+            m_aLastGCLocale = aRequestedLocale;
+            m_xLastGC = xRes;
+            m_oLastGCFallback = oFallbackBcp47;
+        }
     }
-    // ---- THREAD SAFE END ----
 
     return xRes;
 }
@@ -734,11 +753,11 @@ void GrammarCheckingIterator::DequeueAndCheck()
                                            || nSuggestedEnd > nStartPos,
                                        "nSuggestedEndOfSentencePos calculation failed?");
 
+                            aGuard.clear();
                             uno::Reference<linguistic2::XProofreader> xGC =
                                 GetGrammarChecker(aCurLocale);
                             if (xGC.is())
                             {
-                                aGuard.clear();
                                 cpo::uno::Sequence<beans::PropertyValue> const aProps(
                                     lcl_makeProperties(xFlatPara, PROOFINFO_MARK_PARAGRAPH));
                                 aRes = xGC->doProofreading(aCurDocId, aCurTxt, aCurLocale,
@@ -890,10 +909,9 @@ linguistic2::ProofreadingResult GrammarCheckingIterator::checkSentenceAtPosition
                     = GetSuggestedEndOfSentence(rText, nStartPos, aCurLocale);
                 DBG_ASSERT(nSuggestedEndOfSentencePos > nStartPos,
                            "nSuggestedEndOfSentencePos calculation failed?");
-
-                xGC = GetGrammarChecker(aCurLocale);
             }
             // ---- THREAD SAFE START ----
+            xGC = GetGrammarChecker(aCurLocale);
             sal_Int32 nEndPos = -1;
             if (xGC.is())
             {
@@ -1058,6 +1076,7 @@ void GrammarCheckingIterator::processLinguServiceEvent(
         ::osl::Guard< ::osl::Mutex > aGuard( MyMutex() );
         m_xLastGC.clear();
         m_oLastGCFallback.reset();
+        ++m_lastGCGeneration;
     }
 
     try
@@ -1128,6 +1147,7 @@ void GrammarCheckingIterator::dispose()
         // the cache holds a reference into m_aGCReferencesByService
         m_xLastGC.clear();
         m_oLastGCFallback.reset();
+        ++m_lastGCGeneration;
     }
     // ---- THREAD SAFE END ----
 }
@@ -1247,6 +1267,7 @@ void GrammarCheckingIterator::GetConfiguredGCSvcs_Impl()
         // the locale->impl mapping just changed; invalidate the cache
         m_xLastGC.clear();
         m_oLastGCFallback.reset();
+        ++m_lastGCGeneration;
         // ---- THREAD SAFE END ----
     }
 }
@@ -1287,6 +1308,7 @@ void GrammarCheckingIterator::SetServiceList(
             m_aGCImplNamesByLang.erase(sBcp47);
         m_xLastGC.clear();
         m_oLastGCFallback.reset();
+        ++m_lastGCGeneration;
     }
 }
 
