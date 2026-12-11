@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Writer-Intro-Template.odt\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-10 10:24+0000\n"
+"PO-Revision-Date: 2026-12-11 13:00+0000\n"
 "Last-Translator: Stephan Paternotte <stephan-"
 "p@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/collabora-online/"
@@ -170,6 +170,8 @@ msgid ""
 "Use paragraph styles for anything that repeats — headings, body text, "
 "captions, quotes."
 msgstr ""
+"Gebruik alineastijlen voor alle — koppen, hoofdtekst, bijschriften en "
+"citaten."
 
 #. content.xml (sheet 'Table2')
 msgid ""
@@ -177,24 +179,27 @@ msgid ""
 "appears more than twice, a style saves you time and keeps your document "
 "consistent."
 msgstr ""
+"Directe opmaak is oké voor een eenmalig vet woord, maar voor alles wat meer "
+"dan twee keer voorkomt, bespaart een stijl u tijd en houdt het uw document "
+"consistent."
 
 #. content.xml (sheet 'Table2'); content.xml (sheet 'Table3'); content.xml
 #. (sheet 'Table4'); content.xml (sheet 'Table5'); content.xml (sheet
 #. 'Table6'); content.xml (sheet 'Table7')
 msgid "Want to see it in action? Watch the short video <1>tutorial</1>"
-msgstr ""
+msgstr "Wilt u zien hoe dat gaat? Bekijk de korte video <1>instructie</1>"
 
 #. content.xml
 msgid "→ Next Chapter: <1>📐</1> Page Layout"
-msgstr ""
+msgstr "→ Volgend hoofdstuk: <1>📐</1> Paginaopmaak"
 
 #. content.xml
 msgid "03 📐 PAGE LAYOUT"
-msgstr ""
+msgstr "03 📐 PAGINAOPMAAK"
 
 #. content.xml
 msgid "Margins, orientation, headers, and page styles"
-msgstr ""
+msgstr "Marges, oriëntatie, kopteksten en paginastijlen"
 
 #. content.xml
 msgid ""
@@ -202,6 +207,9 @@ msgid ""
 "<2>orientation</2>, <3>headers</3>, <4>footers</4>, and <5>page numbers</5>."
 " Set it once and your whole document follows."
 msgstr ""
+"Paginaopmaak bepaalt hoe uw document eruit ziet op de pagina — <1>marges</1>"
+", <2>oriëntatie</2>, <3>kopteksten</3>, <4>voetteksten</4>, en <5>"
+"paginanummering</5>. Stel het één keer in en uw hele document volgt."
 
 #. content.xml
 msgid ""
@@ -209,18 +217,25 @@ msgid ""
 "heading styles, it lists every section and lets you jump straight to any "
 "part of the document, so it stays easy to find your way around."
 msgstr ""
+"Voeg voor langere documenten een<1> inhoudsopgave</1> toe. Deze is opgebouwd "
+"vanuit uw kopstijlen, vermeldt elke sectie en laat u rechtstreeks naar elk "
+"deel van het document springen, zodat u gemakkelijk de weg vindt."
 
 #. content.xml (sheet 'Table3')
 msgid ""
 "Open the <1>Format tab</1> and set your <2>Margins</2>, <3>Orientation</3>, "
 "and page <4>Size</4>."
 msgstr ""
+"Open het tabblad <1>Opmaak</1> en stel uw <2>Marges</2>, <3>Oriëntatie</3> "
+"en <4>Afmetingen</4> van de pagina in."
 
 #. content.xml (sheet 'Table3')
 msgid ""
 "<1>In the </1><2>Insert tab</2><3>, choose </3><4>Header</4><5> and "
 "</5><6>Footer</6><7> to add a header or footer to all pages.</7>"
 msgstr ""
+"<1>Op het tabblad </1><2>Invoegen</2><3>, kiest u </3><4>Koptekst</4><5> en "
+"</5><6>Voettekst</6><7> om deze aan alle pagina's toe te voegen.</7>"
 
 #. content.xml (sheet 'Table3')
 msgid ""
@@ -229,12 +244,19 @@ msgid ""
 "styles. When your document changes, right-click the table and choose Update "
 "Table of Contents to refresh it.</5>"
 msgstr ""
+"<1>Klik op het tabblad </1><2>Verwijzingen</2><3> op </3><4>Inhoudsopgave en "
+"index</4><5> om een automatische inhoudsopgave in te voegen die is opgebouwd "
+"uit uw kopstijlen. Wanneer uw document verandert, klikt u met de "
+"rechtermuisknop op de tabel en kiest u Inhoudsopgave bijwerken om deze te "
+"vernieuwen.</5>"
 
 #. content.xml (sheet 'Table3')
 msgid ""
 "Use the ruler at the top of the document to drag margins quickly without "
 "opening any dialog."
 msgstr ""
+"Gebruik de liniaal bovenaan het document om marges snel te slepen zonder een "
+"dialoogvenster te openen."
 
 #. content.xml (sheet 'Table3')
 msgid ""
@@ -242,18 +264,21 @@ msgid ""
 "number or document title, and they update on their own as your document "
 "grows."
 msgstr ""
+"Kop- en voetteksten kunnen meer bevatten dan alleen tekst. Voer velden in "
+"zoals paginanummer of documenttitel en ze worden vanzekf bijgewerkt naarmate "
+"uw document zich ontwikkeld."
 
 #. content.xml
 msgid "→ Next Chapter:<1> 🖼️</1> Tables & Images"
-msgstr ""
+msgstr "→ Volgend hoofdstuk:<1> 🖼️</1> Tabellen & Afbeeldingen"
 
 #. content.xml
 msgid "04 🖼️ TABLES & IMAGES"
-msgstr ""
+msgstr "04 🖼️ TABELLEN & AFBEELDINGEN"
 
 #. content.xml
 msgid "Add structure and visual support to your document"
-msgstr ""
+msgstr "Structuur en visuele ondersteuning aan uw document toevoegen"
 
 #. content.xml
 msgid ""
@@ -262,6 +287,10 @@ msgid ""
 "organise data side by side. Images, charts and shapes give your story a "
 "visual anchor."
 msgstr ""
+"Voeg visuele structuur en ondersteunend bewijsmateriaal toe aan uw document "
+"met <1>tabellen</1>, <2>afbeeldingen</2>, <3>vormen</3> en <4>grafieken</4>. "
+"Tabellen organiseren gegevens naast elkaar. Afbeeldingen, grafieken en "
+"vormen geven uw verhaal een visueel steunpunt."
 
 #. content.xml
 msgid ""
@@ -270,12 +299,18 @@ msgid ""
 " an image to a paragraph so it moves with the text, or to the page so it "
 "stays put."
 msgstr ""
+"Alle objecten kunnen worden aangepast, geherpositioneerd en er kan tekst "
+"omheen worden gevloeid —, waardoor u volledige controle heeft over hoe de "
+"inhoud rond uw beelden stroomt. Veranker een afbeelding aan een alinea zodat "
+"deze met de tekst meebeweegt of aan de pagina zodat deze blijft staan."
 
 #. content.xml (sheet 'Table4')
 msgid ""
 "Click the <1>Insert tab</1> in the toolbar and insert <2>Table</2>, "
 "<3>Image</3>, <4>Shape</4> or <5>Chart</5>."
 msgstr ""
+"Klik in de werkbalk op het tabblad <1>Invoegen</1> om een <2>Tabel</2>, <3>"
+"Afbeelding</3>, <4>Vorm</4> of <5>Grafiek</5> in te voegen."
 
 #. content.xml (sheet 'Table4')
 msgid ""
@@ -283,6 +318,9 @@ msgid ""
 "<2>contextual tab appears in the notebook bar</2> with options for that "
 "element."
 msgstr ""
+"Wanneer u een tabel, afbeelding, vorm of grafiek <1>selecteert</1>, "
+"verschijnt een overeenkomende <2>contextuele tab in de notebookbalk</2> met "
+"opties voor dat element."
 
 #. content.xml (sheet 'Table4')
 msgid ""
@@ -291,30 +329,39 @@ msgid ""
 " elements exactly where you want them. And if you do not need a complex "
 "layout, columns are a simpler way to arrange text side by side."
 msgstr ""
+"Tabellen zijn primair bedoeld voor gegevens, maar ze zijn ook een slimme "
+"manier om de lay-out te controleren. Schakel de randen uit en gebruik de "
+"cellen als een onzichtbaar raster om elementen precies te plaatsen waar u ze "
+"wilt hebben. Als u geen complexe lay-out nodig heeft, zijn kolommen een "
+"eenvoudigere manier om tekst naast elkaar te ordenen."
 
 #. content.xml (sheet 'Table4')
 msgid ""
 "Got your data ready in spreadsheets? Copy the chart and paste it directly "
 "into your document."
 msgstr ""
+"Staan uw gegevens al in spreadsheets? Kopieer het diagram en plak het "
+"rechtstreeks in uw document."
 
 #. content.xml (sheet 'Table4')
 msgid ""
 "Use <1>wrap </1><2>feature</2> so your text flows around the image instead "
 "of sitting above or below it."
 msgstr ""
+"Gebruik de <1>wrap </1><2>functie</2> zodat de tekst rond de afbeelding "
+"stroomt in plaats van er overheen of eronder."
 
 #. content.xml
 msgid "→ Next Chapter:<1> 🔗 </1><2>Navigation</2>"
-msgstr ""
+msgstr "→ Volgend hoofdstuk:<1> 🔗 </1><2>Navigatie</2>"
 
 #. content.xml
 msgid "05 🔗 NAVIGATION"
-msgstr ""
+msgstr "05 🔗 NAVIGATIE"
 
 #. content.xml
 msgid "Move through long documents using the Navigation panel"
-msgstr ""
+msgstr "Beweeg door lange documenten met behulp van het navigatiepaneel"
 
 #. content.xml
 msgid ""
@@ -323,48 +370,65 @@ msgid ""
 "<2>headings</2>, <3>tables</3>, <4>images</4>, <5>bookmarks</5>, "
 "<6>hyperlinks</6>, <7>comments</7>, and <8>fields</8> — in a single sidebar."
 msgstr ""
+"Lange documenten zijn gemakkelijker te beheren als u hun structuur kunt "
+"zien. Het linker <1>Navigatiepaneel</1> toont alle onderdelen van uw "
+"document — <2>koppen</2>, <3>tabellen</3>, <4>afbeeldingen</4>, <5>"
+"bladwijzers</5>, <6>hyperlinks</6>, <7>notities</7>, en <8>velden</8> — in "
+"een enkele zijbalk."
 
 #. content.xml
 msgid ""
 "Click any item in the Navigation panel to jump straight to it in the "
 "document. No more scrolling through 50 pages to find a specific section."
 msgstr ""
+"Klik op een item in het navigatiepaneel om er rechtstreeks naar toe te "
+"springen in het document. Niet meer scrollen door 50 pagina's om een "
+"specifieke sectie te vinden."
 
 #. content.xml (sheet 'Table5')
 msgid ""
 "Open the <1>Navigation</1> panel from the <2>View tab</2> and click "
 "Navigator, or use the<3> floating icon</3> on the left side of the canvas."
 msgstr ""
+"Open het paneel <1>Navigatie</1> vanaf het tabblad <2>Beeld</2> en klik op "
+"Navigator, of gebruik het <3> zwevende pictogram</3> aan de linkerkant van "
+"het doek."
 
 #. content.xml (sheet 'Table5')
 msgid ""
 "<1>C</1>lick any item in the panel to jump straight to it in your document. "
 "Expand a group to see everything of that type."
 msgstr ""
+"<1>C</1>klik op een item in het paneel om er rechtstreeks naar toe te "
+"springen in uw document. Breid een groep uit om alles van dat type te zien."
 
 #. content.xml (sheet 'Table5')
 msgid ""
 "The Navigation panel works best when your heading styles are consistent. Use"
 " Heading 1 for section titles, Heading 2 for sub-sections, and so on."
 msgstr ""
+"Het navigatiepaneel werkt het beste als uw kopstijlen consistent zijn. "
+"Gebruik Kop 1 voor sectietitels, Kop 2 voor subsecties, enzovoort."
 
 #. content.xml (sheet 'Table5')
 msgid ""
 "When your document gets really long, use the <1>search input</1> in the "
 "Navigation panel to find any item by name instead of scrolling."
 msgstr ""
+"Wanneer uw document erg lang wordt, gebruikt u de <1>zoekinvoer</1> in het "
+"navigatiepaneel om een item te vinden op naam in plaats van te scrollen."
 
 #. content.xml
 msgid "→ Next Chapter: <1>🔁 </1>Track Changes & Review"
-msgstr ""
+msgstr "→ Volgend hoofdstuk: <1>🔁 </1>Wijzigingen bijhouden & Beoordelen"
 
 #. content.xml
 msgid "06 🔁 TRACK CHANGES & REVIEW"
-msgstr ""
+msgstr "06 🔁 WIJZIGINGEN BIJHOUDEN & BEOORDELEN"
 
 #. content.xml
 msgid "Review edits with track changes and comments"
-msgstr ""
+msgstr "Beoordeel bewerkingen met wijzigingen bijhouden en commentaar"
 
 #. content.xml
 msgid ""
@@ -373,6 +437,11 @@ msgid ""
 "each change and when. Hover over any change to see the author and timestamp "
 "in a tooltip."
 msgstr ""
+"Wanneer meerdere personen een document bekijken, registreert <1>Wijzigingen "
+"bijhouden</1> elke bewerking — invoegingen, verwijderingen en "
+"opmaakwijzigingen —, samen met wie elke wijziging heeft aangebracht en "
+"wanneer. Beweeg over elke wijziging om de auteur en tijdstempel in een "
+"tooltip te zien."
 
 #. content.xml
 msgid ""
@@ -382,24 +451,37 @@ msgid ""
 "feedback that doesn't change the text itself, add a comment — comments sit "
 "alongside the text and can be replied to or resolved."
 msgstr ""
+"De wijzigingen van elke gebruiker verschijnen in hun eigen kleur, zodat u "
+"bijdragers uit elkaar kunt houden. U kunt wijzigingen één voor één <1>"
+"accepteren</1> of <2>afwijzen</2> of ze allemaal tegelijk <3>afhandelen</3>, "
+"<4>filteren</4> op auteur, <5>datum</5>, of actie. Voor feedback die de "
+"tekst zelf niet verandert, voegt u een commentaar toe. — commentaar staat "
+"naast de tekst en kunnen worden beantwoord of opgelost."
 
 #. content.xml (sheet 'Table6')
 msgid ""
 "Turn on tracking in the <1>Review tab.</1> Click <2>Record</2> to start "
 "tracking changes."
 msgstr ""
+"Zet Wijzigingen bijhouden aan in het tabblad <1>Beoordeling</1>. Klik op <2>"
+"Bijhouden</2> om te beginnen met het volgen van wijzigingen."
 
 #. content.xml (sheet 'Table6')
 msgid ""
 "Make a few edits. Additions appear as coloured underlines and deletions as "
 "strikethroughs, each tagged with the author's name."
 msgstr ""
+"Maak een paar bewerkingen. Toevoegingen verschijnen als gekleurde "
+"onderstrepingen en verwijderingen als doorhalingen, elk gelabeld met de naam "
+"van de auteur."
 
 #. content.xml (sheet 'Table6')
 msgid ""
 "<1>Right-click a change</1> or use the <2>Review tab</2> to <3>Accept</3> or"
 " <4>Reject</4> it."
 msgstr ""
+"<1>Klik met de rechtermuisknop op een wijziging</1> of gebruik het tabblad "
+"<2>Beoordeling</2> om het te <3>Accepteren</3> of <4>Afwijzen</4>."
 
 #. content.xml (sheet 'Table6')
 msgid ""
@@ -407,6 +489,10 @@ msgid ""
 "Review tab. To compare against an earlier version instead, use version "
 "history, where differences can be shown side-by-side."
 msgstr ""
+"Bekijk bijgehouden wijzigingen <1>in de regel</1> of<2> verberg ze</2> met "
+"Weergeven op het tabblad Beoordeling. Om in plaats daarvan te vergelijken "
+"met een eerdere versie, gebruikt u de versiegeschiedenis, waarbij "
+"verschillen naast elkaar kunnen worden weergegeven."
 
 #. content.xml (sheet 'Table6')
 msgid ""
@@ -414,6 +500,10 @@ msgid ""
 "that need approval. Together they keep the full picture — comments answer "
 "\"why\", changes show \"what\"."
 msgstr ""
+"Gebruik commentaar voor zaken die discussie behoeven en volg wijzigingen "
+"voor bewerkingen waarvoor goedkeuring nodig is. Samen behouden ze het "
+"volledige beeld. — commentaar beantwoordt \"waarom\", veranderingen laten "
+"zien \"wat\"."
 
 #. content.xml (sheet 'Table6')
 msgid ""
@@ -422,18 +512,22 @@ msgid ""
 "so you can review everything from a single panel instead of hunting through "
 "the document."
 msgstr ""
+"Wanneer een document veel wijzigingen bevat, opent u <1>Beheren</1> voor een "
+"volledig overzicht. Het vermeldt elke bewerking op één plek, met auteur, "
+"datum en actie, zodat u alles vanuit één paneel kunt bekijken in plaats van "
+"door het document te jagen."
 
 #. content.xml
 msgid "→ Next Chapter: <1>✨</1> AI Assistant"
-msgstr ""
+msgstr "→ Volgend hoofdstuk: <1>✨</1> AI-assistent"
 
 #. content.xml
 msgid "07 ✨ AI ASSISTANT"
-msgstr ""
+msgstr "07 ✨ AI-ASSISTENT"
 
 #. content.xml
 msgid "Bring your own model. Keep your data. Know the ethics."
-msgstr ""
+msgstr "Neem uw eigen model mee. Behoud uw gegevens. Ken de ethiek."
 
 #. content.xml
 msgid ""
@@ -442,36 +536,49 @@ msgid ""
 "default, so you or your admin will need to enable it and connect it to an AI"
 " model. You can use <3>any model you want</3>, from any provider."
 msgstr ""
+"De <1>AI-assistent</1> helpt u uw document sneller te schrijven, bewerken en "
+"verfijnen — maar het moet <2>geconfigureerd zijn vóór het eerste gebruik</2>"
+". Het is standaard uitgeschakeld, dus u of uw beheerder moet het inschakelen "
+"en aansluiten op een AI-model. U kunt <3>elk model gebruiken dat u wilt</3>, "
+"van elke dienstverlener."
 
 #. content.xml
 msgid ""
 "When AI is enabled, each model shows an<1> ethical rating</1> so you can see"
 " at a glance how open and transparent it is."
 msgstr ""
+"Wanneer AI is ingeschakeld, toont elk model een<1> ethische beoordeling</1> "
+"zodat u in één oogopslag kunt zien hoe open en transparant het is."
 
 #. content.xml (sheet 'Table7')
 msgid ""
 "The AI assistant is off by default — you need to <1>enable it</1> first."
 msgstr ""
+"De AI-assistent is standaard uitgeschakeld — u moet deze eerst <1>"
+"inschakelen</1>."
 
 #. content.xml (sheet 'Table7')
 msgid ""
 "<1>Choose an AI model</1> to connect to Collabora — any provider works."
 msgstr ""
+"<1>Kies een AI-model</1> om te verbinden met Collabora — elke aanbieder "
+"werkt."
 
 #. content.xml (sheet 'Table7')
 msgid "Once configured, open a document and select some text."
-msgstr ""
+msgstr "Eenmaal geconfigureerd, opent u een document en selecteert u wat tekst."
 
 #. content.xml (sheet 'Table7')
 msgid "Open the <1>AI assistant</1> from the<2> View tab</2>."
-msgstr ""
+msgstr "Open de <1>AI-assistent</1> vanuit het tabblad<2> Beeld</2>."
 
 #. content.xml (sheet 'Table7')
 msgid ""
 "Pick a quick action (Summarise, Rephrase, Fix grammar) or type your own "
 "prompt in “Ask AI”."
 msgstr ""
+"Kies een snelle actie (samenvatten, herformuleren, grammatica verbeteren) of "
+"typ uw eigen prompt in “Vraag het aan AI”."
 
 #. content.xml (sheet 'Table7')
 msgid ""
@@ -479,6 +586,9 @@ msgid ""
 " a prompt, so you can create a quick illustration without leaving your "
 "document."
 msgstr ""
+"De AI-assistent schrijft niet alleen tekst — maar kan ook afbeeldingen "
+"genereren via een prompt, zodat u een snelle illustratie kunt maken zonder "
+"uw document te verlaten."
 
 #. content.xml (sheet 'Table7')
 msgid ""

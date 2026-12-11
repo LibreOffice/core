@@ -8,17 +8,17 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-10 20:46+0100\n"
-"PO-Revision-Date: 2026-12-01 19:49+0000\n"
+"PO-Revision-Date: 2026-12-11 13:00+0000\n"
 "Last-Translator: Stephan Paternotte <stephan-"
 "p@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/collabora-online/"
 "collabora-ui/nl/>\n"
-"Language: \n"
+"Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.1.dev0\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -131,7 +131,7 @@ msgstr "Inactieve tijd"
 
 #: admin/admin.strings.js:41
 msgid "Modified"
-msgstr "Gewijzigd"
+msgstr "Aangepast"
 
 #: admin/admin.strings.js:42
 msgid "Uploaded"
@@ -3652,78 +3652,89 @@ msgstr ""
 
 #: src/control/Control.AIFirstUseNotice.ts:76
 msgid "Using AI for the First Time"
-msgstr ""
+msgstr "Voor het eerst AI gebruiken"
 
 #. TRANSLATORS: {0} is the name of the rating, such as Best
 #: src/control/Control.AIFirstUseNotice.ts:187
 msgid "Green ({0}): an open model on a self-hosted server"
-msgstr ""
+msgstr "Groen ({0}): een open model op een self-hosted server"
 
 #. TRANSLATORS: {0} is the name of the rating, such as Good
 #: src/control/Control.AIFirstUseNotice.ts:193
 msgid "Orange ({0}): an open model from an online service"
-msgstr ""
+msgstr "Oranje ({0}): een open model van een online dienst"
 
 #. TRANSLATORS: {0} is the name of the rating, such as Poor
 #: src/control/Control.AIFirstUseNotice.ts:199
 msgid "Red ({0}): a closed model"
-msgstr ""
+msgstr "Rood ({0}): een gesloten model"
 
 #. TRANSLATORS: {0} is the name of the rating, such as
 #. Unknown
 #: src/control/Control.AIFirstUseNotice.ts:206
 msgid "Gray ({0}): the model is not known"
-msgstr ""
+msgstr "Grijs ({0}): het model is onbekend"
 
 #. TRANSLATORS: {0} is the name of the AI model, such as llama3.1
 #: src/control/Control.AIFirstUseNotice.ts:216
 msgid "What you type and the content you select are sent to the AI model {0}."
 msgstr ""
+"Wat u typt en de inhoud die u selecteert, wordt naar het AI-model {0} "
+"verzonden."
 
 #: src/control/Control.AIFirstUseNotice.ts:221
 msgid "What you type and the content you select are sent to an AI model."
 msgstr ""
+"Wat u typt en de inhoud die u selecteert, wordt naar een AI-model verzonden."
 
 #: src/control/Control.AIFirstUseNotice.ts:229
 msgid ""
 "You are about to use an artificial intelligence (AI) feature for the first "
 "time."
 msgstr ""
+"U staat op het punt om voor het eerst een kunstmatige intelligentie (AI) "
+"functie te gebruiken."
 
 #: src/control/Control.AIFirstUseNotice.ts:231
 msgid "The AI Assistant is an AI system, not a person."
-msgstr ""
+msgstr "De AI-assistent is een AI-systeem, geen persoon."
 
 #: src/control/Control.AIFirstUseNotice.ts:239
 msgid "Its answers can be wrong, so check them before you use them."
 msgstr ""
+"De antwoorden kunnen verkeerd zijn, dus controleer ze voordat u ze gebruikt."
 
 #: src/control/Control.AIFirstUseNotice.ts:259
 msgid ""
 "The AI Assistant and every answer it writes are marked with a sparkle icon."
 msgstr ""
+"De AI-assistent en elk antwoord dat het geeft, worden gemarkeerd met een "
+"sprankelend pictogram."
 
 #: src/control/Control.AIFirstUseNotice.ts:272
 msgid "In the AI Assistant, a colored dot rates the AI model in use:"
 msgstr ""
+"In de AI-Assistent beoordeelt een gekleurde stip het gebruikte AI-model:"
 
 #: src/control/Control.AIFirstUseNotice.ts:299
 msgid "If you do not want to use AI, select Turn Off AI Assistant."
-msgstr ""
+msgstr "Als u geen AI wilt gebruiken, kies dan AI-assistent uitschakelen."
 
 #: src/control/Control.AIFirstUseNotice.ts:300
 msgid "You can turn it on again at any time in the AI Assistant tab."
 msgstr ""
+"U kunt het op elk gewenst moment opnieuw inschakelen op het tabblad AI-"
+"assistent."
 
 #: src/control/Control.AIFirstUseNotice.ts:306
 #: src/control/Notebookbar.AIAssistantTab.ts:320
 #: src/control/Notebookbar.AIAssistantTab.ts:321
 msgid "Turn Off AI Assistant"
-msgstr ""
+msgstr "AI-assistent uitschakelen"
 
 #: src/control/Control.AIFirstUseNotice.ts:319
 msgid "Continue"
-msgstr ""
+msgstr "Doorgaan"
 
 #: src/control/Control.CleanupSidebar.ts:204
 msgid "Images stored with more detail than a slide can show"
@@ -3779,11 +3790,11 @@ msgstr "afbeeldingen niet verwerkt"
 
 #: src/control/Control.CleanupSidebar.ts:362
 msgid "%1 DPI, JPEG quality %2"
-msgstr ""
+msgstr "%1 DPI, JPEG-kwaliteit %2"
 
 #: src/control/Control.CleanupSidebar.ts:368
 msgid "%1, for sharing"
-msgstr ""
+msgstr "%1, om te delen"
 
 #: src/control/Control.CleanupSidebar.ts:379
 msgid "%1 can be cleaned up"
@@ -3937,9 +3948,8 @@ msgid "Image resolution"
 msgstr "Afbeeldingsresolutie"
 
 #: src/control/Control.CleanupSidebar.ts:818
-#, fuzzy
 msgid "JPEG quality"
-msgstr "JPEG-kwaliteit (%)"
+msgstr "JPEG-kwaliteit"
 
 #: src/control/Control.CleanupSidebar.ts:843
 msgid "Prepare for sharing"
@@ -3975,6 +3985,8 @@ msgid ""
 "Scan to find what makes this presentation large, such as big images, hidden "
 "slides and unused master slides."
 msgstr ""
+"Scan de presentatie om te vinden wat deze groot maakt, zoals grote "
+"afbeeldingen, verborgen dia's en ongebruikte hoofddia's."
 
 #: src/control/Control.CleanupSidebar.ts:1066
 msgid "saves %1"
@@ -4120,7 +4132,7 @@ msgstr "Afsluiten"
 
 #: src/control/Control.BackstageView.ts:297
 msgid "Open Options from the File tab of a document"
-msgstr ""
+msgstr "Open Opties vanaf het tabblad Bestand van een document"
 
 #: src/control/Control.BackstageView.ts:362
 msgid "Start something new, or continue where you left off."
@@ -4855,7 +4867,7 @@ msgstr "Inhoud gekopieerd naar klembord"
 
 #: src/control/Control.DownloadProgress.js:302
 msgid "Download failed"
-msgstr "Downloaden mislukt"
+msgstr "Download is mislukt"
 
 #: src/control/Control.VersionHistory.js:82
 #: src/control/Control.VersionHistory.js:252
@@ -5594,7 +5606,7 @@ msgstr "Gebruikershandleiding"
 #: src/control/Control.Menubar.ts:868 src/control/Control.Menubar.ts:1198
 #: src/control/Control.NotebookbarWriter.js:530
 msgid "Show Tour"
-msgstr "Rondleiding"
+msgstr "Rondleiding weergeven"
 
 #: src/control/Control.Menubar.ts:476 src/control/Control.Menubar.ts:697
 #: src/control/Control.Menubar.ts:870 src/control/Control.Menubar.ts:1200
@@ -5612,7 +5624,7 @@ msgstr "Forum"
 #: src/control/Control.Menubar.ts:873 src/control/Control.Menubar.ts:1203
 #: src/control/Control.NotebookbarWriter.js:581
 msgid "Report an Issue"
-msgstr "Meld een probleem"
+msgstr "Rapporteert een probleem"
 
 #: src/control/Control.Menubar.ts:480 src/control/Control.Menubar.ts:701
 #: src/control/Control.Menubar.ts:874 src/control/Control.Menubar.ts:1204
@@ -6058,7 +6070,7 @@ msgstr "Stel een grafiek voor bij de geselecteerde gegevens."
 #: src/control/Notebookbar.AIAssistantTab.ts:258
 #: src/control/Notebookbar.AIAssistantTab.ts:259
 msgid "Turn On AI Assistant"
-msgstr ""
+msgstr "AI-assistent inschakelen"
 
 #: src/control/Notebookbar.CalcTableTab.ts:45
 #: src/control/Notebookbar.TableDesignTabBase.ts:54
@@ -6832,7 +6844,7 @@ msgstr "Model"
 
 #: src/control/Control.NotebookbarImpress.js:568
 msgid "Beginning"
-msgstr ""
+msgstr "Beginnen"
 
 #: src/control/Control.NotebookbarImpress.js:569
 #: src/slideshow/PresenterConsole.js:31
@@ -6841,11 +6853,11 @@ msgstr "Huidige dia"
 
 #: src/control/Control.NotebookbarImpress.js:579
 msgid "Full Screen"
-msgstr ""
+msgstr "Volledig scherm"
 
 #: src/control/Control.NotebookbarImpress.js:580
 msgid "Window"
-msgstr ""
+msgstr "Venster"
 
 #: src/control/Control.NotebookbarImpress.js:624
 msgid "Start Slide Show"
@@ -6853,11 +6865,11 @@ msgstr "Diavoorstelling starten"
 
 #: src/control/Control.NotebookbarImpress.js:629
 msgid "Present"
-msgstr "Aanwezig"
+msgstr "Presenteren"
 
 #: src/control/Control.NotebookbarImpress.js:630
 msgid "Starts the slideshow with the presenting options"
-msgstr ""
+msgstr "Start de diavoorstelling met de presentatie-opties"
 
 #: src/control/Control.NotebookbarImpress.js:639
 #: src/slideshow/SlideShowPresenter.ts:323
@@ -6870,16 +6882,15 @@ msgstr "De dia’s bekijken terwijl de presentator ze toont"
 
 #: src/control/Control.NotebookbarImpress.js:650
 msgid "Presenting Options"
-msgstr ""
+msgstr "Presentatie-opties"
 
 #: src/control/Control.NotebookbarImpress.js:659
 msgid "Present From:"
-msgstr ""
+msgstr "Presenteren vanaf:"
 
 #: src/control/Control.NotebookbarImpress.js:668
-#, fuzzy
 msgid "View:"
-msgstr "Beeld"
+msgstr "Beeld:"
 
 #: src/control/Control.NotebookbarImpress.js:684
 msgid "Shows your notes, next slide, and a timer"
@@ -7319,9 +7330,8 @@ msgid "Checking..."
 msgstr "Controleren…"
 
 #: src/control/Control.SlideImportPane.tsx:926
-#, fuzzy
 msgid "Closed"
-msgstr "Sluiten"
+msgstr "Gesloten"
 
 #: src/control/Control.SlideImportPane.tsx:932
 msgid "{0} changed"
@@ -7420,6 +7430,8 @@ msgid ""
 "This file was closed after a time without use. Reload the slides to show "
 "them again."
 msgstr ""
+"Dit bestand is gesloten na een tijd zonder gebruik. Laad de dia's opnieuw om "
+"ze opnieuw te tonen."
 
 #: src/control/Control.SlideImportPane.tsx:1038
 msgid "Choose file…"
@@ -7696,19 +7708,19 @@ msgstr "Ontbrekende"
 
 #: src/control/LinkedChapters.tsx:54
 msgid "Moved"
-msgstr ""
+msgstr "Verplaatst"
 
 #: src/control/LinkedChapters.tsx:58
 msgid "Changed"
-msgstr ""
+msgstr "Gewijzigd"
 
 #: src/control/LinkedChapters.tsx:62
 msgid "Up to date"
-msgstr ""
+msgstr "Up-to-date"
 
 #: src/control/LinkedChapters.tsx:91 src/control/LinkedChapters.tsx:94
 msgid "Linked files"
-msgstr ""
+msgstr "Gekoppelde bestanden"
 
 #: src/control/LinkedChapters.tsx:100
 msgid "Look again"
@@ -7716,28 +7728,27 @@ msgstr "Opnieuw zoeken"
 
 #: src/control/LinkedChapters.tsx:107
 msgid "Update all"
-msgstr ""
+msgstr "Alles bijwerken"
 
 #: src/control/LinkedChapters.tsx:129
-#, fuzzy
 msgid "Now: {0}"
-msgstr "Rij {0}"
+msgstr "Nu: {0}"
 
 #: src/control/LinkedChapters.tsx:138
 msgid "Update {0}"
-msgstr ""
+msgstr "{0} bijwerken"
 
 #: src/control/LinkedChapters.tsx:141
 msgid "Read the file at {0}"
-msgstr ""
+msgstr "Bestand lezen op {0}"
 
 #: src/control/LinkedChapters.tsx:155
 msgid "Link {0} to {1}"
-msgstr ""
+msgstr "{0} koppelen naar {1}"
 
 #: src/control/LinkedChapters.tsx:168
 msgid "Link to new place"
-msgstr ""
+msgstr "Koppelen naar nieuwe plaats"
 
 #: src/control/SlideSectionHeader.tsx:74
 msgid "Toggle section %1"
@@ -7880,6 +7891,8 @@ msgstr "{0} kon niet worden gelezen."
 msgid ""
 "{0} was closed after a time without use. Run the update again to load it."
 msgstr ""
+"{0} was gesloten na een tijd zonder gebruik. Voer de update opnieuw uit om "
+"deze te laden."
 
 #: src/slideimport/SlideLinks.ts:902
 msgid "You do not have access to {0}, so its slides cannot be updated."
@@ -7888,7 +7901,7 @@ msgstr ""
 
 #: src/slideimport/SlideLinks.ts:975
 msgid "The slides of {0} are up to date."
-msgstr ""
+msgstr "De dia's van {0} zijn up-to-date."
 
 #: src/slideimport/SlideLinks.ts:1149
 msgid "Cannot update the slides of {0}: source lacks the matching slides"
@@ -8276,11 +8289,11 @@ msgstr "Geef nieuwe naam op"
 
 #: src/control/Control.UIManager.ts:1564
 msgid "The AI Assistant is turned off."
-msgstr ""
+msgstr "De AI-assistent is uitgeschakeld."
 
 #: src/control/Control.UIManager.ts:1566
 msgid "You can turn it on again in the AI Assistant tab."
-msgstr ""
+msgstr "U kunt het opnieuw inschakelen op het tabblad AI-assistent."
 
 #: src/control/Control.UIManager.ts:2291
 msgid "Hide Menu"
@@ -8506,12 +8519,11 @@ msgid "Unlinked citations"
 msgstr "Niet gekoppelde citaten"
 
 #: src/control/Control.Zotero.js:1543
-#, fuzzy
 msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"Door het ontkoppelen van citaten wordt voorkomen dat Collabora Online de "
+"Door het ontkoppelen van citaten wordt voorkomen dat {productname} de "
 "citaten en bibliografie in dit document bijwerkt."
 
 #: src/control/HRuler.ts:326
@@ -8669,17 +8681,20 @@ msgstr ""
 #: src/control/Permission.js:984
 msgid "Document recovered after a crash. Save to keep the recovered changes."
 msgstr ""
+"Document hersteld na een crash. Sla het op om de herstelde wijzigingen te "
+"behouden."
 
 #: src/control/Permission.js:1084
-#, fuzzy
 msgid "Document has been recovered"
-msgstr "Document is gewijzigd"
+msgstr "Document is hersteld"
 
 #: src/control/Permission.js:1085
 msgid ""
 "Document was recovered after a crash. What would you like to do with the "
 "recovered changes?"
 msgstr ""
+"Document is hersteld na een crash. Wat wilt u doen met de herstelde "
+"wijzigingen?"
 
 #: src/control/Permission.js:1135
 msgid "Close without saving"
@@ -8914,7 +8929,7 @@ msgstr "Hernoemen..."
 
 #: src/control/Toolbar.js:339
 msgid "Document signing is disabled for remote documents."
-msgstr ""
+msgstr "Documentondertekening is uitgeschakeld voor externe documenten."
 
 #: src/control/Toolbar.js:971
 msgid "Unable to share"
@@ -8963,7 +8978,7 @@ msgstr "Beoordeling"
 #. one
 #: src/control/jsdialog/Control.ContextMenu.ts:462
 msgid "Select Object"
-msgstr ""
+msgstr "Selecteer object"
 
 #: src/control/jsdialog/Control.ContextMenu.ts:537
 msgid "Save Image to Server"
@@ -9092,7 +9107,7 @@ msgstr "Big 32 Kai"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1556
 msgid "User"
-msgstr "Aangepast"
+msgstr "Gebruiker"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1557
 msgid "DL Envelope"
@@ -9156,7 +9171,7 @@ msgstr "Lokaal document vergelijken"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1798
 msgid "Comparison Options..."
-msgstr ""
+msgstr "Vergelijkingsopties…"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1802
 msgid "Very Tight"
@@ -9340,19 +9355,19 @@ msgstr "Watermerk"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2477
 msgid "To Only Curves"
-msgstr ""
+msgstr "Naar Alleen curves"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2483
 msgid "To Areas"
-msgstr ""
+msgstr "Naar Vlakken"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2489
 msgid "To Only Lines"
-msgstr ""
+msgstr "Naar Alleen lijnen"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2501
 msgid "To Lines and Curves"
-msgstr ""
+msgstr "Naar Lijnen en curves"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2518
 msgid "Eliminate Points"
@@ -9765,6 +9780,8 @@ msgstr "Toestaan"
 msgid ""
 "A copy was saved as {filename}. This window still shows the remote document."
 msgstr ""
+"Er is een kopie opgeslagen als {filename}. Dit venster toont nog steeds het "
+"externe document."
 
 #: src/app/Socket.ts:2262
 msgid "Server is now reachable. We have to refresh the page now."
@@ -9812,6 +9829,8 @@ msgid ""
 "Document has been changed in storage, so it was reloaded with the new "
 "version."
 msgstr ""
+"Document is gewijzigd in opslag, dus het is opnieuw geladen met de nieuwe "
+"versie."
 
 #: src/app/Socket.ts:2728
 msgid ""
@@ -9981,7 +10000,7 @@ msgstr ""
 
 #: src/errormessages.ts:35
 msgid "You do not have access to this document."
-msgstr ""
+msgstr "U heeft geen toegang tot dit document."
 
 #: src/errormessages.ts:37
 msgid ""
@@ -10402,11 +10421,11 @@ msgstr "Geen opmerkingen"
 
 #: src/main.js:347
 msgid "Not connected. Your changes are kept on this computer."
-msgstr ""
+msgstr "Niet verbonden. Uw wijzigingen worden op deze computer bewaard."
 
 #: src/main.js:368
 msgid "Reconnect"
-msgstr ""
+msgstr "Opnieuw verbinden"
 
 #: src/main.js:774
 msgid "Warning! The browser you are using is not supported."
@@ -10451,7 +10470,7 @@ msgstr ""
 
 #: src/map/Clipboard.js:1743
 msgid "In a cloud document, paste with these keyboard shortcuts:"
-msgstr ""
+msgstr "In een clouddocument, plekken met deze sneltoetsen:"
 
 #: src/map/Clipboard.js:1744
 msgid ""
@@ -10479,7 +10498,7 @@ msgstr "Speciaal plakken annuleren"
 
 #: src/map/Clipboard.js:1834
 msgid "In a cloud document, paste with the keyboard"
-msgstr ""
+msgstr "In een clouddocument, plakken met het toetsenbord"
 
 #: src/map/Clipboard.js:1835
 msgid "Your browser has very limited access to the clipboard"
@@ -10628,10 +10647,9 @@ msgid "Editing slide %1 - click outside or press Esc to finish"
 msgstr "Dia %1 bewerken - klik erbuiten of druk op Esc om te voltooien"
 
 #: src/map/handler/Map.VersionBar.js:50
-#, fuzzy
 msgid "Your {productname} server needs updating. Version {0} is available."
 msgstr ""
-"Uw Collabora Online server moet worden bijgewerkt. Versie {0} is beschikbaar."
+"Uw {productname} server moet worden bijgewerkt. Versie {0} is beschikbaar."
 
 #: src/map/handler/Map.WOPI.js:251
 msgid "Creating new file from template..."
@@ -10810,7 +10828,7 @@ msgstr "Klik om presentatie te sluiten…"
 
 #: src/slideshow/SlideShowPresenter.ts:304
 msgid "%1 is presenting"
-msgstr ""
+msgstr "%1 presenteert"
 
 #: src/slideshow/SlideShowPresenter.ts:997
 msgid "You are on the first slide"
@@ -10966,7 +10984,7 @@ msgstr "Welkom bij Presentatie"
 
 #: introdocs/introdocs.js:21 introdocs/introdocs.js:24
 msgid "Welcome to Text"
-msgstr ""
+msgstr "Welkom bij Tekst"
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
 msgid "Collabora Online Welcome"

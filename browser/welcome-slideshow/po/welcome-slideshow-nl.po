@@ -8,9 +8,9 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-11-14 21:16+0000\n"
-"PO-Revision-Date: 2026-10-25 21:04+0000\n"
-"Last-Translator: Stephan Paternotte <stephan-p@users.noreply.hosted.weblate."
-"org>\n"
+"PO-Revision-Date: 2026-12-11 13:00+0000\n"
+"Last-Translator: Stephan Paternotte <stephan-"
+"p@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/collabora-online/"
 "desktop-apps/welcome-presentation/nl/>\n"
 "Language: nl\n"
@@ -18,40 +18,42 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.11.dev0\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 #. content.xml (slide 'Writer')
 msgid "Write"
-msgstr ""
+msgstr "Schrijven"
 
 #. content.xml (slide 'Writer')
 msgid ""
 "Documents, letters and reports with styles, comments and tracked changes."
 msgstr ""
+"Documenten, brieven en rapporten met stijlen, commentaar en bijgehouden "
+"wijzigingen."
 
 #. content.xml (slide 'Calc')
 msgid "Calculate"
-msgstr ""
+msgstr "Rekenen"
 
 #. content.xml (slide 'Calc')
 msgid "Spreadsheets with formulas, charts and pivot tables."
-msgstr ""
+msgstr "Spreadsheets met formules, grafieken en draaitabellen."
 
 #. content.xml (slide 'Impress')
 msgid "Present"
-msgstr ""
+msgstr "Presenteren"
 
 #. content.xml (slide 'Impress')
 msgid "Slides with transitions, animations and a presenter console."
-msgstr ""
+msgstr "Dia's met overgangen, animaties en een presentatorconsole."
 
 #. content.xml (slide 'Draw')
 msgid "Draw"
-msgstr ""
+msgstr "Tekenen"
 
 #. content.xml (slide 'Draw')
 msgid "Diagrams and sketches with shapes, lines and text."
-msgstr ""
+msgstr "Diagrammen en schetsen met vormen, lijnen en tekst."
 
 #~ msgid "All New Collabora Office"
 #~ msgstr "Gloednieuwe Collabora Office"
