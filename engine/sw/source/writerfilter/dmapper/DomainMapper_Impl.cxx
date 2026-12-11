@@ -6458,7 +6458,7 @@ void DomainMapper_Impl::ChainTextFrames()
 
 void DomainMapper_Impl::PushTextBoxContent()
 {
-    if (m_StreamStateStack.top().bIsInTextBox)
+    if (m_StreamStateStack.top().bIsInTextBox || m_aTextAppendStack.empty())
         return;
 
     try
