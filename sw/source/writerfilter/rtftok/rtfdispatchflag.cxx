@@ -703,6 +703,8 @@ RTFError RTFDocumentImpl::dispatchFlag(RTFKeyword nKeyword)
         case RTFKeyword::CLBRDRL:
         case RTFKeyword::CLBRDRB:
         case RTFKeyword::CLBRDRR:
+        case RTFKeyword::CLDGLU:
+        case RTFKeyword::CLDGLL:
         {
             RTFSprms aAttributes;
             RTFSprms aSprms;
@@ -720,6 +722,12 @@ RTFError RTFDocumentImpl::dispatchFlag(RTFKeyword nKeyword)
                     break;
                 case RTFKeyword::CLBRDRR:
                     nSprm = NS_ooxml::LN_CT_TcBorders_right;
+                    break;
+                case RTFKeyword::CLDGLU:
+                    nSprm = NS_ooxml::LN_CT_TcBorders_tl2br;
+                    break;
+                case RTFKeyword::CLDGLL:
+                    nSprm = NS_ooxml::LN_CT_TcBorders_tr2bl;
                     break;
                 default:
                     break;
