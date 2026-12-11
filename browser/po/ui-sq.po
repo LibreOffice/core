@@ -8,16 +8,16 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-10 20:46+0100\n"
-"PO-Revision-Date: 2026-11-03 01:46+0000\n"
+"PO-Revision-Date: 2026-12-11 13:00+0000\n"
 "Last-Translator: Besnik Bleta <besnik_b@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Albanian <https://hosted.weblate.org/projects/collabora-"
 "online/collabora-ui/sq/>\n"
-"Language: \n"
+"Language: sq\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.11.1.dev0\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -728,9 +728,8 @@ msgid "Show Grid"
 msgstr "Shfaq Rrjetë"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:868
-#, fuzzy
 msgid "Snap to grid"
-msgstr "Madhësi sa rrjeta"
+msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:869
 msgid "Synchronize axes"
@@ -1278,9 +1277,8 @@ msgid "Use the AI provider set on the server"
 msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3808
-#, fuzzy
 msgid "Providers"
-msgstr "Shërbimi"
+msgstr "Shërbime"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3811
 msgid "Managed by your admin"
@@ -1494,9 +1492,8 @@ msgid "Short"
 msgstr "Shkurt"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5193
-#, fuzzy
 msgid "Long"
-msgstr "Regjistër"
+msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5194
 msgid "Long, with an example"
@@ -1780,9 +1777,8 @@ msgstr "EPUB (.epub)"
 
 #: src/app/ExportFormats.ts:65 src/control/Control.Menubar.ts:144
 #: src/control/Control.NotebookbarBuilder.js:433
-#, fuzzy
 msgid "ODF master document (.odm)"
-msgstr "Dokument tekst ODF (.odt)"
+msgstr "Dokument master ODF (.odt)"
 
 #: src/app/ExportFormats.ts:66 src/app/ExportFormats.ts:78
 #: src/control/Control.Menubar.ts:145
@@ -1904,9 +1900,8 @@ msgid "Center"
 msgstr ""
 
 #: src/app/HandleGroups.ts:2143 src/app/HandleGroups.ts:2284
-#, fuzzy
 msgid "Right"
-msgstr "E çelët"
+msgstr ""
 
 #: src/app/HandleGroups.ts:2144
 msgid "Bottom Left"
@@ -1946,9 +1941,8 @@ msgid "Add Point"
 msgstr ""
 
 #: src/app/HandleGroups.ts:3191
-#, fuzzy
 msgid "Point"
-msgstr "Shtype"
+msgstr ""
 
 #: src/app/HandleGroups.ts:3203
 msgid "To Line"
@@ -2588,9 +2582,8 @@ msgstr "Dërgo mesazhin"
 
 #: src/control/Control.AIChatSidebar.ts:1129
 #: src/control/Control.AIChatSidebar.ts:1142
-#, fuzzy
 msgid "Set Tone"
-msgstr "Caktoni tonin"
+msgstr "Caktoni Tonin"
 
 #: src/control/Control.AIChatSidebar.ts:1153
 msgid "Set tone of voice"
@@ -2746,9 +2739,8 @@ msgid "Prompt instruction"
 msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:1514
-#, fuzzy
 msgid "Delete prompt confirmation"
-msgstr "Ripohim fshirjeje toni"
+msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:1525
 msgid "The prompt \"{0}\" will be deleted."
@@ -2760,9 +2752,8 @@ msgid "Cancel delete"
 msgstr "Anuloje fshirjen"
 
 #: src/control/Control.AIChatSidebar.ts:1634
-#, fuzzy
 msgid "You have reached the maximum of {0} saved prompts."
-msgstr "Keni mbërritur në maksimumin e {0} toneve vetjakë."
+msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:1752
 msgid "No saved prompt matches this name."
@@ -3709,9 +3700,8 @@ msgid "Fix %1"
 msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:558
-#, fuzzy
 msgid "Master slide"
-msgstr "Diapozitivi i Fundit"
+msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:559
 msgid "Master slide, image %1"
@@ -4132,9 +4122,8 @@ msgid "Back to document"
 msgstr "Mbrapsht te dokumenti"
 
 #: src/control/backstage/HomeView.tsx:57 src/control/backstage/HomeView.tsx:60
-#, fuzzy
 msgid "More templates"
-msgstr "Më Tepër Gjedhe"
+msgstr "Më tepër gjedhe"
 
 #: src/control/backstage/HomeView.tsx:77
 msgid "Modified Date"
@@ -4199,18 +4188,16 @@ msgid "Spreadsheet template"
 msgstr ""
 
 #: src/control/backstage/MyTemplatesView.tsx:77
-#, fuzzy
 msgid "Presentation template"
-msgstr "Gjedhe Paraqitjesh"
+msgstr "Gjedhe paraqitjesh"
 
 #: src/control/backstage/MyTemplatesView.tsx:78
 msgid "Drawing template"
 msgstr ""
 
 #: src/control/backstage/MyTemplatesView.tsx:103
-#, fuzzy
 msgid "My templates"
-msgstr "Më Tepër Gjedhe"
+msgstr "Gjedhet e mia"
 
 #: src/control/backstage/MyTemplatesView.tsx:109
 msgid "Manage"
@@ -4229,9 +4216,8 @@ msgid "Back"
 msgstr ""
 
 #: src/control/backstage/MyTemplatesView.tsx:161
-#, fuzzy
 msgid "Manage templates"
-msgstr "Më Tepër Gjedhe"
+msgstr "Administroni gjedhe"
 
 #: src/control/backstage/MyTemplatesView.tsx:174
 msgid ""
@@ -4244,9 +4230,8 @@ msgid "Templates you add will appear here and in New."
 msgstr ""
 
 #: src/control/backstage/MyTemplatesView.tsx:183
-#, fuzzy
 msgid "Search my templates"
-msgstr "Kërkoni për gjedhe"
+msgstr "Kërko te gjedhet e mia"
 
 #: src/control/backstage/MyTemplatesView.tsx:192
 msgid "No templates yet"
@@ -4303,9 +4288,8 @@ msgid "The template could not be renamed."
 msgstr ""
 
 #: src/control/backstage/MyTemplatesView.tsx:423
-#, fuzzy
 msgid "Rename template"
-msgstr "Më Tepër Gjedhe"
+msgstr "Riemërtoni gjedhen"
 
 #: src/control/backstage/MyTemplatesView.tsx:470
 msgid "Remove this template?"
@@ -4721,18 +4705,16 @@ msgstr "Shkarkimi dështoi"
 
 #: src/control/Control.VersionHistory.js:82
 #: src/control/Control.VersionHistory.js:252
-#, fuzzy
 msgid "Delete history"
-msgstr "Fshije këtë ton"
+msgstr "Fshije historikun"
 
 #: src/control/Control.VersionHistory.js:94
 msgid "Open a copy"
 msgstr ""
 
 #: src/control/Control.VersionHistory.js:162
-#, fuzzy
 msgid "When"
-msgstr "Kur?"
+msgstr "Kur"
 
 #: src/control/Control.VersionHistory.js:162
 #: src/control/Control.Menubar.ts:1441
@@ -5230,9 +5212,8 @@ msgid "Language"
 msgstr "Gjuhë"
 
 #: src/control/Control.Mention.ts:193
-#, fuzzy
 msgid "No search results found"
-msgstr "S’u gjetën përfundime kërkimi!"
+msgstr "S’u gjetën përfundime kërkimi"
 
 #: src/control/Control.Menubar.ts:57
 msgid "PDF Document (.pdf) as..."
@@ -5424,9 +5405,8 @@ msgstr "Parapëlqime Citimesh"
 
 #: src/control/Control.Menubar.ts:426 src/control/Control.Menubar.ts:654
 #: src/control/Control.Menubar.ts:1143
-#, fuzzy
 msgid "Table Styles..."
-msgstr "Stile Tabelash"
+msgstr "Stile Tabelash…"
 
 #: src/control/Control.Menubar.ts:430 src/control/Control.Menubar.ts:1495
 msgid "Insert Rich Text"
@@ -6135,9 +6115,8 @@ msgid "Area"
 msgstr ""
 
 #: src/control/Control.Notebookbar.js:693
-#, fuzzy
 msgid "Line"
-msgstr "Lidhje"
+msgstr ""
 
 #: src/control/Control.Notebookbar.js:736
 msgid "Line Width"
@@ -6682,9 +6661,8 @@ msgstr "Paragraf"
 #: src/control/Control.NotebookbarDraw.js:1675
 #: src/control/Control.NotebookbarImpress.js:1805
 #: src/control/Control.TopToolbar.js:286
-#, fuzzy
 msgid "Lines"
-msgstr "Lidhje"
+msgstr ""
 
 #: src/control/Control.NotebookbarDraw.js:1695
 #: src/control/Control.NotebookbarImpress.js:1825
@@ -6732,9 +6710,8 @@ msgstr ""
 
 #: src/control/Control.NotebookbarImpress.js:639
 #: src/slideshow/SlideShowPresenter.ts:323
-#, fuzzy
 msgid "Follow Presentation"
-msgstr "Mbylle Paraqitjen"
+msgstr "Ndiqeni Paraqitjen"
 
 #: src/control/Control.NotebookbarImpress.js:640
 msgid "View slides as the presenter advances them"
@@ -6749,9 +6726,8 @@ msgid "Present From:"
 msgstr ""
 
 #: src/control/Control.NotebookbarImpress.js:668
-#, fuzzy
 msgid "View:"
-msgstr "Parje"
+msgstr ""
 
 #: src/control/Control.NotebookbarImpress.js:684
 msgid "Shows your notes, next slide, and a timer"
@@ -6771,9 +6747,8 @@ msgid "Slide Views"
 msgstr "Parje Diapozitivash"
 
 #: src/control/Control.NotebookbarImpress.js:884
-#, fuzzy
 msgid "Snap to Grid"
-msgstr "Madhësi sa rrjeta"
+msgstr ""
 
 #: src/control/Control.NotebookbarImpress.js:927
 msgid "Shapes Sidebar"
@@ -7155,14 +7130,12 @@ msgid "Close Panel"
 msgstr ""
 
 #: src/control/Control.PartsPreview.js:2447
-#, fuzzy
 msgid "Collapse Presentation"
-msgstr "Mbylle Paraqitjen"
+msgstr "Tkurre Paraqitjen"
 
 #: src/control/Control.PartsPreview.js:2447
-#, fuzzy
 msgid "Expand Presentation"
-msgstr "Përfundojeni Paraqitjen"
+msgstr "Zgjeroje Paraqitjen"
 
 #: src/control/Control.PartsPreview.js:2454
 msgid "Open in Panel"
@@ -7173,9 +7146,8 @@ msgid "Update Presentation"
 msgstr ""
 
 #: src/control/Control.PartsPreview.js:2470
-#, fuzzy
 msgid "Unlink Presentation"
-msgstr "Paraqitje e Zbrazët"
+msgstr ""
 
 #: src/control/Control.PartsPreview.js:2477
 msgid "Unlink Presentation & Contents"
@@ -7195,9 +7167,8 @@ msgid "Checking..."
 msgstr ""
 
 #: src/control/Control.SlideImportPane.tsx:926
-#, fuzzy
 msgid "Closed"
-msgstr "Mbylle"
+msgstr ""
 
 #: src/control/Control.SlideImportPane.tsx:932
 msgid "{0} changed"
@@ -7577,9 +7548,8 @@ msgid "Update all"
 msgstr ""
 
 #: src/control/LinkedChapters.tsx:129
-#, fuzzy
 msgid "Now: {0}"
-msgstr "Rreshti {0}"
+msgstr "Tani: {0}"
 
 #: src/control/LinkedChapters.tsx:138
 msgid "Update {0}"
@@ -8340,12 +8310,11 @@ msgid "Unlinked citations"
 msgstr "U hoqën lidhje citimesh"
 
 #: src/control/Control.Zotero.js:1543
-#, fuzzy
 msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"Heqja e lidhjeve për te citime do të pengojë Collabora Online të përditësojë "
+"Heqja e lidhjeve për te citime do të pengojë {productname} të përditësojë "
 "citime dhe bibliografi në këtë dokument."
 
 #: src/control/HRuler.ts:326
@@ -8501,9 +8470,8 @@ msgid "Document recovered after a crash. Save to keep the recovered changes."
 msgstr ""
 
 #: src/control/Permission.js:1084
-#, fuzzy
 msgid "Document has been recovered"
-msgstr "Dokumenti u ndryshua"
+msgstr "Dokumenti u rimor"
 
 #: src/control/Permission.js:1085
 msgid ""
@@ -9023,9 +8991,8 @@ msgid "Highlight cells with"
 msgstr "Theksoji kutizat me"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1969
-#, fuzzy
 msgid "Top/Bottom Rules"
-msgstr "Rregulla për Sipër/Poshtë…"
+msgstr "Rregulla për Sipër/Poshtë"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2005
 msgid "Color Scale"
@@ -9426,14 +9393,12 @@ msgid "Table Cell Functions"
 msgstr "Funksione Kutizash Tabele"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:71
-#, fuzzy
 msgid "Selection"
-msgstr "Ndarje"
+msgstr "Përzgjedhje"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:73
-#, fuzzy
 msgid "Master Slide"
-msgstr "Diapozitivi i Fundit"
+msgstr ""
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:75
 msgid "Position"
@@ -10025,14 +9990,12 @@ msgid "Heading level {0}"
 msgstr ""
 
 #: src/layer/marker/A11yTextInput.js:723
-#, fuzzy
 msgid "Footnote"
-msgstr "Poshtëshënime"
+msgstr "Poshtëshënim"
 
 #: src/layer/marker/A11yTextInput.js:725
-#, fuzzy
 msgid "Endnote"
-msgstr "Fundshënime"
+msgstr "Fundshënim"
 
 #: src/layer/marker/A11yTextInput.js:733
 msgid "Out of header"
@@ -10113,9 +10076,8 @@ msgid "Insertion"
 msgstr ""
 
 #: src/layer/marker/TextInput.js:571
-#, fuzzy
 msgid "Deletion"
-msgstr "Ndarje"
+msgstr "Fshirje"
 
 #: src/layer/marker/TextInput.js:644
 msgid "Placeholder"
@@ -10243,9 +10205,8 @@ msgid "Failed to upload the clipboard"
 msgstr ""
 
 #: src/map/Clipboard.js:1167
-#, fuzzy
 msgid "Copying to clipboard"
-msgstr "Kopjoje në të papastër"
+msgstr "Po kopjohet në të papastër"
 
 #: src/map/Clipboard.js:1736
 msgid ""
@@ -10309,9 +10270,8 @@ msgid "Last saved:"
 msgstr "Ruajtur së fundi më:"
 
 #: src/map/Map.js:1176
-#, fuzzy
 msgid "Please wait..."
-msgstr "Ju lutemi, prisni!"
+msgstr "Ju lutemi, prisni…"
 
 #: src/map/handler/Map.Feedback.js:102
 msgid "Please send us your feedback"
@@ -10366,9 +10326,8 @@ msgstr "Shfaqje Diapozitivash e Zbrazët"
 
 #: src/map/handler/Map.SlideShow.js:60
 #: src/slideshow/SlideShowPresenter.ts:1558
-#, fuzzy
 msgid "All slides are hidden."
-msgstr "Krejt diapozitivat janë të fshehur!"
+msgstr "Krejt diapozitivat janë të fshehur."
 
 #: src/map/handler/Map.SlideShow.js:175
 #: src/slideshow/SlideShowPresenter.ts:1585
@@ -10433,11 +10392,10 @@ msgid "Editing slide %1 - click outside or press Esc to finish"
 msgstr ""
 
 #: src/map/handler/Map.VersionBar.js:50
-#, fuzzy
 msgid "Your {productname} server needs updating. Version {0} is available."
 msgstr ""
-"Shërbyesi juaj Collabora Online ka nevojë të përditësohet. Është gati "
-"versioni {0}."
+"Shërbyesi juaj {productname} ka nevojë të përditësohet. Është gati versioni "
+"{0}."
 
 #: src/map/handler/Map.WOPI.js:251
 msgid "Creating new file from template..."
