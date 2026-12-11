@@ -676,8 +676,11 @@ export class CommentSection extends CanvasSectionObject {
 		if (CommentSection.isMultiColumnLayout())
 			return this.myTopLeft[0] - availableSpace - app.activeDocument.activeLayout.scrollProperties.viewX;
 
-		if (document.documentElement.dir === 'rtl')
-			return availableSpace - this.sectionProperties.commentWidth;
+		if (document.documentElement.dir === 'rtl') {
+			const shownComment = this.sectionProperties.commentList.find((comment: Comment) => comment.isContainerVisible());
+			const width = shownComment ? shownComment.getCommentWidth() : this.sectionProperties.commentWidth;
+			return (new cool.SimplePoint(0, 0)).vX - width;
+		}
 
 		let x = (app.activeDocument.fileSize.cX - app.activeDocument.activeLayout.viewedRectangle.cX1 - app.sectionContainer.getCanvasBoundingClientRect().x) * app.dpiScale;
 		x += app.map.navigator ? app.map.navigator.navigationPanel.offsetWidth * app.dpiScale : 0;
@@ -3546,7 +3549,7 @@ export class CommentSection extends CanvasSectionObject {
 					this.hideArrow();
 				}
 				else if (!resolved || resolved === 'false' || this.sectionProperties.showResolved) {
-					var posX = isRTL ? (this.containerObject.getDocumentAnchorSection().size[0] + x + 15) : x;
+					var posX = isRTL ? (new cool.SimplePoint(0, 0)).vX : x;
 					this.showArrow([tempCrd[0], tempCrd[1]], [posX, tempCrd[1]]);
 				}
 			}

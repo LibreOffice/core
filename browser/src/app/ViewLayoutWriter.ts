@@ -99,7 +99,10 @@ class ViewLayoutWriter extends ViewLayoutBase {
 			this.commentMarginShift = this.computeDocumentScrollOffset();
 			this.commentMarginDirty = false;
 		}
-		centerX -= this.commentMarginShift;
+		centerX +=
+			document.documentElement.dir === 'rtl' ?
+				this.commentMarginShift
+			:	-this.commentMarginShift;
 
 		const centerY = Math.max(0, Math.round((frame.pY - content.pY) / 2));
 		return [centerX, centerY];
@@ -113,7 +116,10 @@ class ViewLayoutWriter extends ViewLayoutBase {
 	): void {
 		const centeringWidth =
 			extraWidth > 0 ? this.getCenteringOffset()[0] * app.pixelsToTwips : 0;
-		super.ensureViewSizeCoversComments(extraWidth + centeringWidth, bottomY);
+		if (document.documentElement.dir === 'rtl')
+			super.ensureViewSizeCoversComments(centeringWidth, bottomY);
+		else
+			super.ensureViewSizeCoversComments(extraWidth + centeringWidth, bottomY);
 	}
 
 	private getCommentAndDocumentSpacingInfo(): DocumentSpacingInfo {
@@ -163,6 +169,16 @@ class ViewLayoutWriter extends ViewLayoutBase {
 			return 0;
 
 		if (this.commentsHiddenOrNotPresent()) return 0;
+
+		if (document.documentElement.dir === 'rtl') {
+			const spacingInfo = this.getCommentAndDocumentSpacingInfo();
+			return Math.max(
+				0,
+				spacingInfo.commentSectionWidth -
+					Math.max(0, spacingInfo.documentMarginsWidth),
+			);
+		}
+
 		if (!this.viewHasEnoughSpaceToShowFullWidthComments()) return 0;
 
 		if (this.documentCanMoveLeft()) {

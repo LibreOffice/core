@@ -1152,7 +1152,7 @@ export class Comment extends CanvasSectionObject {
 		this.sectionProperties.container.style.visibility = '';
 	}
 
-	private getCommentWidth() {
+	public getCommentWidth() {
 		// note: getComputedStyle can be an exceptional bottle-neck with many comments
 		return parseFloat(getComputedStyle(this.sectionProperties.container).width) * app.dpiScale;
 	}
