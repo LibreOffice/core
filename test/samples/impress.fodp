@@ -4729,7 +4729,7 @@
     <office:forms form:automatic-focus="false" form:apply-design-mode="false"/>
     <draw:frame presentation:style-name="pr29" draw:text-style-name="P53" draw:layer="layout" svg:width="25.191cm" svg:height="2.63cm" svg:x="1.398cm" svg:y="0.626cm" presentation:class="title" presentation:user-transformed="true">
      <draw:text-box>
-      <text:p text:style-name="P52"><text:span text:style-name="T12">Collabora Office and Collabora Online</text:span></text:p>
+      <text:p text:style-name="P52"><text:span text:style-name="T12">Collabora Office for Desktop and for Web</text:span></text:p>
      </draw:text-box>
     </draw:frame>
     <draw:frame presentation:style-name="pr30" draw:text-style-name="P54" draw:layer="layout" svg:width="25.191cm" svg:height="6.855cm" svg:x="1.399cm" svg:y="4.76cm" presentation:class="outline" presentation:user-transformed="true">
@@ -4742,7 +4742,7 @@
       <text:p text:style-name="P52"><text:span text:style-name="T13"/></text:p>
       <text:list text:continue-numbering="true" text:style-name="L5">
        <text:list-item>
-        <text:p text:style-name="P52"><text:span text:style-name="T13">Collabora Online extends these capabilities to the web, facilitating real-time collaboration and document editing from any device, anywhere.</text:span></text:p>
+        <text:p text:style-name="P52"><text:span text:style-name="T13">Collabora Office for Web extends these capabilities to the web, facilitating real-time collaboration and document editing from any device, anywhere.</text:span></text:p>
        </text:list-item>
       </text:list>
       <text:p text:style-name="P52"><text:span text:style-name="T13"/></text:p>
@@ -5073,14 +5073,14 @@
     <office:forms form:automatic-focus="false" form:apply-design-mode="false"/>
     <draw:frame presentation:style-name="pr34" draw:text-style-name="P48" draw:layer="layout" svg:width="25.191cm" svg:height="2.63cm" svg:x="1.398cm" svg:y="0.626cm" presentation:class="title" presentation:user-transformed="true">
      <draw:text-box>
-      <text:p text:style-name="P52"><text:span text:style-name="T10">Collabora Online</text:span></text:p>
+      <text:p text:style-name="P52"><text:span text:style-name="T10">Collabora Office for Web</text:span></text:p>
      </draw:text-box>
     </draw:frame>
     <draw:frame presentation:style-name="pr35" draw:text-style-name="P62" draw:layer="layout" svg:width="25.191cm" svg:height="9.133cm" svg:x="1.399cm" svg:y="3.649cm" presentation:class="outline" presentation:user-transformed="true">
      <draw:text-box>
       <text:list text:style-name="L6">
        <text:list-item>
-        <text:p xml:id="id6" text:id="id6" text:style-name="P52"><text:span text:style-name="T17">Collabora Online is a cloud-based office productivity suite that extends Collabora Office to the web, enabling users to create, edit and collaborate on documents directly from a web browser.</text:span></text:p>
+        <text:p xml:id="id6" text:id="id6" text:style-name="P52"><text:span text:style-name="T17">Collabora Office for Web is a cloud-based office productivity suite that extends Collabora Office to the web, enabling users to create, edit and collaborate on documents directly from a web browser.</text:span></text:p>
        </text:list-item>
        <text:list-item>
         <text:p xml:id="id7" text:id="id7" text:style-name="P52"><text:span text:style-name="T18">Benefits</text:span><text:span text:style-name="T17"> </text:span><text:span text:style-name="T18">of</text:span><text:span text:style-name="T17"> </text:span><text:span text:style-name="T18">using</text:span><text:span text:style-name="T17"> </text:span><text:span text:style-name="T18">Collabora</text:span><text:span text:style-name="T17"> </text:span><text:span text:style-name="T18">Online</text:span><text:span text:style-name="T17">:</text:span><text:span text:style-name="T17"><text:line-break/></text:span><text:span text:style-name="T17"/></text:p>
@@ -5089,8 +5089,8 @@
       <text:list text:style-name="L7">
        <text:list-header>
         <text:p xml:id="id8" text:id="id8" text:style-name="P52"><text:span text:style-name="T18">1. Flexibility</text:span><text:span text:style-name="T17">: Users can work from anywhere with an internet connection, enhancing flexibilty and productivity.</text:span><text:span text:style-name="T17"><text:line-break/></text:span><text:span text:style-name="T17"/></text:p>
-        <text:p xml:id="id9" text:id="id9" text:style-name="P52"><text:span text:style-name="T18">2. Real</text:span><text:span text:style-name="T17">-</text:span><text:span text:style-name="T18">time</text:span><text:span text:style-name="T17"> </text:span><text:span text:style-name="T18">Collaboration</text:span><text:span text:style-name="T17">: Collabora Online facilitates simultaneous document editing, promoting teamwork and efficiency.</text:span><text:span text:style-name="T17"><text:line-break/></text:span><text:span text:style-name="T17"/></text:p>
-        <text:p xml:id="id10" text:id="id10" text:style-name="P52"><text:span text:style-name="T18">3. Cost-effectiveness</text:span><text:span text:style-name="T17">: Collabora Online offers a cost-effective solution without the need for expensive software licenses or Infrastruture investments.</text:span></text:p>
+        <text:p xml:id="id9" text:id="id9" text:style-name="P52"><text:span text:style-name="T18">2. Real</text:span><text:span text:style-name="T17">-</text:span><text:span text:style-name="T18">time</text:span><text:span text:style-name="T17"> </text:span><text:span text:style-name="T18">Collaboration</text:span><text:span text:style-name="T17">: Collabora Office for Web facilitates simultaneous document editing, promoting teamwork and efficiency.</text:span><text:span text:style-name="T17"><text:line-break/></text:span><text:span text:style-name="T17"/></text:p>
+        <text:p xml:id="id10" text:id="id10" text:style-name="P52"><text:span text:style-name="T18">3. Cost-effectiveness</text:span><text:span text:style-name="T17">: Collabora Office for Web offers a cost-effective solution without the need for expensive software licenses or Infrastruture investments.</text:span></text:p>
        </text:list-header>
       </text:list>
      </draw:text-box>
@@ -5151,7 +5151,7 @@
     <office:forms form:automatic-focus="false" form:apply-design-mode="false"/>
     <draw:frame presentation:style-name="pr34" draw:text-style-name="P48" draw:layer="layout" svg:width="25.191cm" svg:height="2.63cm" svg:x="1.398cm" svg:y="0.626cm" presentation:class="title" presentation:user-transformed="true">
      <draw:text-box>
-      <text:p text:style-name="P52"><text:span text:style-name="T10">Advantages of Collabora Online</text:span></text:p>
+      <text:p text:style-name="P52"><text:span text:style-name="T10">Advantages of Collabora Office for Web</text:span></text:p>
      </draw:text-box>
     </draw:frame>
     <draw:frame draw:style-name="gr30" draw:text-style-name="P57" draw:layer="layout" svg:width="8.149cm" svg:height="1.748cm" svg:x="2cm" svg:y="14cm">
@@ -5230,7 +5230,7 @@
        </text:list-header>
        <text:list-item>
         <text:p xml:id="id18" text:id="id18" text:style-name="P47">Collaborative Learning Environments:</text:p>
-        <text:p xml:id="id19" text:id="id19" text:style-name="P47">Collabora Office and Collabora Online facilitate real-time collaboration among students and educators, allowing them to work together on assignments and projects regardless of location.</text:p>
+        <text:p xml:id="id19" text:id="id19" text:style-name="P47">Collabora Office for Desktop and for Web facilitate real-time collaboration among students and educators, allowing them to work together on assignments and projects regardless of location.</text:p>
         <text:p text:style-name="P47"/>
        </text:list-item>
        <text:list-item>
@@ -5741,7 +5741,7 @@
       <text:list text:style-name="L9">
        <text:list-item>
         <text:p xml:id="id27" text:id="id27" text:style-name="P52"><text:span text:style-name="T24">Scalability:</text:span></text:p>
-        <text:p xml:id="id28" text:id="id28" text:style-name="P52"><text:span text:style-name="T25">Collabora Office and Collabora Online offer scalability, catering to the evolving needs of enterprises. Whether it&apos;s adding new users, expanding storage capacity, or integrating with additional systems.</text:span></text:p>
+        <text:p xml:id="id28" text:id="id28" text:style-name="P52"><text:span text:style-name="T25">Collabora Office for Desktop and for Web offer scalability, catering to the evolving needs of enterprises. Whether it&apos;s adding new users, expanding storage capacity, or integrating with additional systems.</text:span></text:p>
        </text:list-item>
        <text:list-item>
         <text:p xml:id="id29" text:id="id29" text:style-name="P52"><text:span text:style-name="T24">Security Features:</text:span></text:p>
