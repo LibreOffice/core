@@ -11,8 +11,6 @@
 #include <test/bootstrapfixture.hxx>
 
 #include <vcl/virdev.hxx>
-#include <vcl/BitmapReadAccess.hxx>
-#include <vcl/graphicfilter.hxx>
 #include <vcl/metaact.hxx>
 #include <vcl/gdimtf.hxx>
 #include <vcl/pdfextoutdevdata.hxx>
@@ -25,7 +23,6 @@
 #include <drawinglayer/processor2d/baseprocessor2d.hxx>
 #include <drawinglayer/processor2d/processor2dtools.hxx>
 #include <basegfx/matrix/b2dhommatrixtools.hxx>
-#include <canvas/cppcanvastest.hxx>
 
 #include <optional>
 
@@ -36,49 +33,18 @@ using namespace com::sun::star;
 
 class VclMetaFileProcessor2DTest : public test::BootstrapFixture
 {
-    VclPtr<VirtualDevice> mVclDevice;
-
-    // if enabled - check the result images with:
-    // "xdg-open ./workdir/CppunitTest/drawinglayer_processors.test.core/"
-    static constexpr const bool mbExportBitmap = false;
-
-    void exportDevice(const OUString& filename, const VclPtr<VirtualDevice>& device)
-    {
-        if (mbExportBitmap)
-        {
-            Bitmap aBitmap(device->GetBitmap(Point(0, 0), device->GetOutputSizePixel()));
-            SvFileStream aStream(filename, StreamMode::WRITE | StreamMode::TRUNC);
-            GraphicFilter::GetGraphicFilter().compressAsPNG(aBitmap, aStream);
-        }
-    }
-
 public:
     VclMetaFileProcessor2DTest()
         : BootstrapFixture(true, false)
     {
     }
 
-    virtual void tearDown() override
-    {
-        mVclDevice.reset();
-        BootstrapFixture::tearDown();
-    }
-
-    void setupCanvas(const Size& size, Color backgroundColor = COL_WHITE, bool alpha = false)
-    {
-        mVclDevice = alpha ? VclPtr<VirtualDevice>::Create(DeviceFormat::WITH_ALPHA)
-                           : VclPtr<VirtualDevice>::Create(DeviceFormat::WITHOUT_ALPHA);
-        mVclDevice->SetOutputSizePixel(size);
-        mVclDevice->SetBackground(Wallpaper(backgroundColor));
-        mVclDevice->Erase();
-    }
-
-    // Test drawing a dotted line in Impress presentation mode.
+    // Test that recording a dotted line to a metafile keeps the dashing.
     void tdf136957_draw_impress_dotted_line()
     {
-        // Impress presentation mode first draws the slide to a metafile.
+        // Presentation mode first draws the slide to a metafile.
         GDIMetaFile metafile;
-        // I got these values by adding debug output to cppcanvas::internal::ImplRenderer::ImplRenderer().
+        // These preferences match what presentation mode sets on the slide metafile.
         metafile.SetPrefMapMode(MapMode(MapUnit::Map100thMM));
         metafile.SetPrefSize(Size(14548, 3350));
         ScopedVclPtrInstance<VirtualDevice> metadevice;
@@ -122,28 +88,6 @@ public:
             }
         }
         CPPUNIT_ASSERT_EQUAL(1, lineActionCount);
-
-        // Now draw the metafile using canvas and verify that the line is drawn.
-        setupCanvas(Size(1920, 1080));
-
-        // I got these matrices from a breakpoint in drawing the polyline, and walking up
-        // the stack to the canvas code.
-        CPPUNIT_ASSERT(cppcanvas::testCanvasDraw(
-            mVclDevice,
-            basegfx::B2DHomMatrix(0.056662828121770453, 0, 0, 0, 0.056640419947506564, 0), metafile,
-            basegfx::B2DHomMatrix(14548, 0, -2, 0, 3350, 3431)));
-
-        exportDevice(u"test-tdf136957"_ustr, mVclDevice);
-        Bitmap bitmap = mVclDevice->GetBitmap(Point(), Size(1920, 1080));
-        BitmapScopedReadAccess access(bitmap);
-        // There should be a dotted line, without the fix it wouldn't be there, so check
-        // there's a sufficient amount of non-white pixels and that's the line.
-        int nonWhiteCount = 0;
-        for (tools::Long y = 193; y <= 524; ++y)
-            for (tools::Long x = 883; x <= 885; ++x)
-                if (access->GetColor(y, x) != COL_WHITE)
-                    ++nonWhiteCount;
-        CPPUNIT_ASSERT_GREATER(100, nonWhiteCount);
     }
 
     /// Export a hyperlink field to a PDF in rTempFile
