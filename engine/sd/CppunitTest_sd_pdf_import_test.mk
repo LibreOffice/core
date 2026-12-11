@@ -29,7 +29,6 @@ $(eval $(call gb_CppunitTest_set_include,sd_pdf_import_test,\
 $(eval $(call gb_CppunitTest_use_libraries,sd_pdf_import_test, \
     $(call gb_Helper_optional,AVMEDIA,avmedia) \
     basegfx \
-    canvastools \
     comphelper \
     cppu \
     cppuhelper \

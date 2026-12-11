@@ -24,7 +24,6 @@ $(eval $(call gb_CppunitTest_add_exception_objects,sd_ui_func, \
 
 $(eval $(call gb_CppunitTest_use_libraries,sd_ui_func, \
     basegfx \
-    canvastools \
     comphelper \
     cppu \
     cppuhelper \

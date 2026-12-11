@@ -25,7 +25,6 @@ $(eval $(call gb_CppunitTest_add_exception_objects,sd_uiimpress, \
 $(eval $(call gb_CppunitTest_use_libraries,sd_uiimpress, \
     $(call gb_Helper_optional,AVMEDIA,avmedia) \
     basegfx \
-    canvastools \
     comphelper \
     cppu \
     cppuhelper \

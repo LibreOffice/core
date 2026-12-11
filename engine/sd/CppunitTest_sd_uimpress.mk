@@ -21,7 +21,6 @@ $(eval $(call gb_CppunitTest_use_library_objects,sd_uimpress,sd))
 $(eval $(call gb_CppunitTest_use_libraries,sd_uimpress,\
 	avmedia \
     basegfx \
-    canvastools \
     comphelper \
     cppu \
     cppuhelper \

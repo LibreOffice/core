@@ -32,7 +32,6 @@ $(eval $(call gb_CppunitTest_set_include,sd_shape_import_export_tests,\
 $(eval $(call gb_CppunitTest_use_libraries,sd_shape_import_export_tests, \
     $(call gb_Helper_optional,AVMEDIA,avmedia) \
     basegfx \
-    canvastools \
     comphelper \
     cppu \
     cppuhelper \

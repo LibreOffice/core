@@ -62,7 +62,6 @@ $(eval $(call gb_Library_use_sdk_api,sd))
 $(eval $(call gb_Library_use_libraries,sd,\
 	avmedia \
 	basegfx \
-	canvastools \
 	comphelper \
 	cppu \
 	cppuhelper \
