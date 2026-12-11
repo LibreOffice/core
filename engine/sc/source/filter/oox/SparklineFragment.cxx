@@ -201,6 +201,8 @@ ContextHandlerRef SparklineGroupsContext::onCreateContext(sal_Int32 nElement,
         case XLS14_TOKEN(colorHigh):
         case XLS14_TOKEN(colorLow):
         {
+            if (m_aSparklineGroups.empty())
+                break;
             auto& rLastGroup = m_aSparklineGroups.back();
             auto& rSparklineAttributes = rLastGroup.getSparklineGroup()->getAttributes();
             addColorsToSparklineAttributes(rSparklineAttributes, nElement, rAttribs, getTheme(),
@@ -213,6 +215,8 @@ ContextHandlerRef SparklineGroupsContext::onCreateContext(sal_Int32 nElement,
         }
         case XLS14_TOKEN(sparkline):
         {
+            if (m_aSparklineGroups.empty())
+                break;
             auto& rLastGroup = m_aSparklineGroups.back();
             rLastGroup.getSparklines().emplace_back();
             return this;
@@ -227,6 +231,8 @@ void SparklineGroupsContext::onCharacters(const OUString& rChars)
 {
     if (getCurrentElement() == XM_TOKEN(sqref) || getCurrentElement() == XM_TOKEN(f))
     {
+        if (m_aSparklineGroups.empty())
+            return;
         ScDocument& rDocument = getScDocument();
         auto& rLastGroup = m_aSparklineGroups.back();
         if (rLastGroup.getSparklines().empty())
