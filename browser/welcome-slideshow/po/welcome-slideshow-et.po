@@ -8,49 +8,51 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-11-14 21:16+0000\n"
-"PO-Revision-Date: 2025-12-18 18:00+0000\n"
+"PO-Revision-Date: 2026-12-11 16:09+0000\n"
 "Last-Translator: Priit Jõerüüt <jrthwlate@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Estonian <https://hosted.weblate.org/projects/collabora-"
-"online/welcome-presentation/et/>\n"
+"online/desktop-apps/welcome-presentation/et/>\n"
 "Language: et\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.15.1-dev\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 #. content.xml (slide 'Writer')
 msgid "Write"
-msgstr ""
+msgstr "Kirjuta"
 
 #. content.xml (slide 'Writer')
 msgid ""
 "Documents, letters and reports with styles, comments and tracked changes."
 msgstr ""
+"Dokumendid, kirjad ja aruanded, milles on kasutatud stiile, kommentaare ning "
+"muudatuste jälgimist."
 
 #. content.xml (slide 'Calc')
 msgid "Calculate"
-msgstr ""
+msgstr "Arvuta"
 
 #. content.xml (slide 'Calc')
 msgid "Spreadsheets with formulas, charts and pivot tables."
-msgstr ""
+msgstr "Tabelarvutus, kus saad kasutad valemeid, graafikuid ja pöördtabeleid."
 
 #. content.xml (slide 'Impress')
 msgid "Present"
-msgstr ""
+msgstr "Esitle"
 
 #. content.xml (slide 'Impress')
 msgid "Slides with transitions, animations and a presenter console."
-msgstr ""
+msgstr "Slaidid, millel on üleminekud, animatsioonid ja esitajavaade."
 
 #. content.xml (slide 'Draw')
 msgid "Draw"
-msgstr ""
+msgstr "Joonista"
 
 #. content.xml (slide 'Draw')
 msgid "Diagrams and sketches with shapes, lines and text."
-msgstr ""
+msgstr "Diagrammid ja visandid, millel on kujundeid, jooni ja teksti."
 
 #~ msgid "All New Collabora Office"
 #~ msgstr "Uuendunud Collabora Office"

@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-08 15:27+0200\n"
-"PO-Revision-Date: 2026-12-04 01:02+0000\n"
+"PO-Revision-Date: 2026-12-11 16:09+0000\n"
 "Last-Translator: Priit Jõerüüt <jrthwlate@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Estonian <https://hosted.weblate.org/projects/collabora-"
 "online/desktop-apps/collabora-office-macos-app/et/>\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.1.dev0\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 msgctxt "1UK-8n-QPP.title"
 msgid "Customize Toolbar…"
@@ -211,7 +211,7 @@ msgstr "%1$@ ( %2$d. vaade)"
 #. Alert when a download from a cloud account window fails; %1$@ is the file name, %2$@ the reason macOS gives
 #, objc-format
 msgid "%1$@ could not be downloaded. %2$@"
-msgstr ""
+msgstr "„%1$@“ fail jäi allalaadimata. %2$@"
 
 #. Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app
 #, objc-format
@@ -246,10 +246,8 @@ msgid "Account not opened"
 msgstr "Kasutajakonto pole avatud"
 
 #. Title of the alert when a cloud account window does not open an address in the browser
-#, fuzzy
-#| msgid "Account not opened"
 msgid "Address not opened"
-msgstr "Kasutajakonto pole avatud"
+msgstr "Aadress jäi avamata"
 
 #. Folder access panel button
 msgid "Allow Access"
@@ -257,7 +255,7 @@ msgstr "Luba ligipääs"
 
 #. Button of the dialog that asks for a login
 msgid "Cancel"
-msgstr ""
+msgstr "Katkesta"
 
 #. Title of the page shown instead of a document that could not be opened from a server
 msgid "Cannot open remote document"
@@ -287,10 +285,8 @@ msgid "Details: %@"
 msgstr "Üksikasjad: %@"
 
 #. Title of the alert when a cloud account window does not open a document in its editor frame
-#, fuzzy
-#| msgid "Account not opened"
 msgid "Document not opened"
-msgstr "Kasutajakonto pole avatud"
+msgstr "Dokument jäi avamata"
 
 #. Button under the notice that says why the server's own editor is shown
 msgid "Don't show again"
@@ -298,7 +294,7 @@ msgstr "Ära näita enam uuesti"
 
 #. Title of the alert when a download from a cloud account window fails
 msgid "Download failed"
-msgstr ""
+msgstr "Allalaadimine ei õnnestunud"
 
 #. Title of the alert when a cloud account window refuses a download from another site
 msgid "Download not saved"
@@ -311,7 +307,7 @@ msgstr ""
 
 #. Help menu
 msgid "Forum"
-msgstr ""
+msgstr "Foorum"
 
 #. Help menu
 msgid "Keyboard Shortcuts"
@@ -339,7 +335,7 @@ msgstr ""
 
 #. Button of the dialog that asks for a login
 msgid "OK"
-msgstr ""
+msgstr "Sobib"
 
 #. Alert when a cloud account window refuses a download from another site; %@ is the account's address
 #, objc-format
@@ -355,7 +351,7 @@ msgstr ""
 
 #. Field in the dialog that asks for a login
 msgid "Password"
-msgstr ""
+msgstr "Salasõna"
 
 #. Accessible name of the card that appears while the pointer rests on a document tab, read by screen readers and not shown on screen; %@ is the document's name
 #, objc-format
@@ -368,14 +364,11 @@ msgstr ""
 
 #. Button that saves the document on this computer
 msgid "Save Locally..."
-msgstr ""
+msgstr "Salvesta kohalikus seadmes…"
 
 #. Help menu
-#, fuzzy
-#| msgctxt "snW-S8-Cw5.title"
-#| msgid "Show Toolbar"
 msgid "Show Tour"
-msgstr "Näita tööriistariba"
+msgstr "Näita tutvustust"
 
 #. Title of the window for a sign-in at another site; %@ is the site's host name
 #, objc-format
@@ -467,21 +460,19 @@ msgstr "Ilma nimeta"
 
 #. Help menu
 msgid "User Manual"
-msgstr ""
+msgstr "Kasutusjuhend"
 
 #. Field in the dialog that asks for a login
 msgid "User name"
-msgstr ""
+msgstr "Kasutajanimi"
 
 #. About panel
 msgid "View source revision"
 msgstr "Vaata lähtekoodi väljavõtte teavet"
 
 #. Title of the alert when a cloud account window refuses a new window
-#, fuzzy
-#| msgid "Account not opened"
 msgid "Window not opened"
-msgstr "Kasutajakonto pole avatud"
+msgstr "Aken jäi avamata"
 
 #. Name offered in the save panel for a file an extension made, when it has no name
 msgid "file"
