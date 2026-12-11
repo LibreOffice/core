@@ -403,6 +403,61 @@ sal_Int64 SAL_CALL OAccessibleWrapper::getAccessibleStateSet()
 
 Locale SAL_CALL OAccessibleWrapper::getLocale() { return m_xInnerContext->getLocale(); }
 
+sal_Bool SAL_CALL OAccessibleWrapper::containsPoint(const ::css::awt::Point& rPoint)
+{
+    return getAccessibleComponent()->containsPoint(rPoint);
+}
+
+css::uno::Reference<css::accessibility::XAccessible>
+    SAL_CALL OAccessibleWrapper::getAccessibleAtPoint(const css::awt::Point& rPoint)
+{
+    css::uno::Reference<XAccessible> xAccAtPoint
+        = getAccessibleComponent()->getAccessibleAtPoint(rPoint);
+    if (xAccAtPoint.is())
+        return m_xChildMapper->getAccessibleWrapperFor(xAccAtPoint);
+
+    return {};
+}
+
+css::awt::Rectangle SAL_CALL OAccessibleWrapper::getBounds()
+{
+    return getAccessibleComponent()->getBounds();
+}
+
+css::awt::Point SAL_CALL OAccessibleWrapper::getLocation()
+{
+    return getAccessibleComponent()->getLocation();
+}
+
+css::awt::Point SAL_CALL OAccessibleWrapper::getLocationOnScreen()
+{
+    return getAccessibleComponent()->getLocationOnScreen();
+}
+
+css::awt::Size SAL_CALL OAccessibleWrapper::getSize()
+{
+    return getAccessibleComponent()->getSize();
+}
+
+void SAL_CALL OAccessibleWrapper::grabFocus() { getAccessibleComponent()->grabFocus(); }
+
+sal_Int32 SAL_CALL OAccessibleWrapper::getForeground()
+{
+    return getAccessibleComponent()->getForeground();
+}
+
+sal_Int32 SAL_CALL OAccessibleWrapper::getBackground()
+{
+    return getAccessibleComponent()->getBackground();
+}
+
+css::uno::Reference<css::accessibility::XAccessibleComponent>
+OAccessibleWrapper::getAccessibleComponent() const
+{
+    return css::uno::Reference<css::accessibility::XAccessibleComponent>(m_xInnerContext,
+                                                                         UNO_QUERY_THROW);
+}
+
 void OAccessibleWrapper::notifyTranslatedEvent(const AccessibleEventObject& _rEvent)
 {
     if ( m_nNotifierClient )

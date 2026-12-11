@@ -25,6 +25,7 @@
 #include <map>
 
 #include <com/sun/star/accessibility/XAccessible.hpp>
+#include <com/sun/star/accessibility/XAccessibleComponent.hpp>
 #include <com/sun/star/accessibility/XAccessibleContext.hpp>
 #include <com/sun/star/accessibility/XAccessibleEventBroadcaster.hpp>
 #include <com/sun/star/accessibility/XAccessibleEventListener.hpp>
@@ -45,8 +46,9 @@ namespace accessibility
 class OWrappedAccessibleChildrenManager;
 
 using OAccessibleWrapper_Base = cppu::WeakComponentImplHelper<
-    css::accessibility::XAccessible, css::accessibility::XAccessibleContext,
-    css::accessibility::XAccessibleEventBroadcaster, css::accessibility::XAccessibleEventListener>;
+    css::accessibility::XAccessible, css::accessibility::XAccessibleComponent,
+    css::accessibility::XAccessibleContext, css::accessibility::XAccessibleEventBroadcaster,
+    css::accessibility::XAccessibleEventListener>;
 
 /** a class which wraps an XAccessible and its XAccessibleContext.
  *
@@ -116,6 +118,18 @@ public:
     virtual sal_Int64 SAL_CALL getAccessibleStateSet(  ) override final;
     virtual css::lang::Locale SAL_CALL getLocale(  ) override final;
 
+    // XAccessibleComponent
+    virtual sal_Bool SAL_CALL containsPoint(const ::css::awt::Point& rPoint) override;
+    virtual css::uno::Reference<css::accessibility::XAccessible>
+        SAL_CALL getAccessibleAtPoint(const css::awt::Point& rPoint) override;
+    virtual css::awt::Rectangle SAL_CALL getBounds() override;
+    virtual css::awt::Point SAL_CALL getLocation() override;
+    virtual css::awt::Point SAL_CALL getLocationOnScreen() override;
+    virtual css::awt::Size SAL_CALL getSize() override;
+    virtual void SAL_CALL grabFocus() override;
+    virtual sal_Int32 SAL_CALL getForeground() override;
+    virtual sal_Int32 SAL_CALL getBackground() override;
+
     // XAccessibleEventBroadcaster
     virtual void SAL_CALL addAccessibleEventListener( const css::uno::Reference< css::accessibility::XAccessibleEventListener >& xListener ) override final;
     virtual void SAL_CALL removeAccessibleEventListener( const css::uno::Reference< css::accessibility::XAccessibleEventListener >& xListener ) override final;
@@ -134,6 +148,8 @@ protected:
 private:
     OAccessibleWrapper(const OAccessibleWrapper&) = delete;
     OAccessibleWrapper& operator=(const OAccessibleWrapper&) = delete;
+
+    css::uno::Reference<css::accessibility::XAccessibleComponent> getAccessibleComponent() const;
 
     /** notify an accessible event which has been translated (if necessary) */
     void notifyTranslatedEvent(const css::accessibility::AccessibleEventObject& _rEvent);
