@@ -1293,8 +1293,7 @@ QVariant Bridge::cool(const QString& messageStr)
     }
     else if (tokens.equals(0, "WELCOME"))
     {
-        // "WELCOME auto" is the first start or an update, "WELCOME" is Help > Welcome to
-        // Collabora Office.
+        // "WELCOME auto" is the first start or an update, "WELCOME" is Help > Latest Updates.
 #if ENABLE_DEBUG
         // A debug build opens the slideshow only from the menu.
         const bool welcomeEnabled = !(tokens.size() > 1 && tokens.equals(1, "auto"));

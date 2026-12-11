@@ -372,7 +372,7 @@ final class DocumentController: NSDocumentController {
 
     /**
      * Opens the bundled welcome file (welcome/welcome-slideshow.odp). automatic is the first
-     * start or an update, as opposed to Help > Welcome to Collabora Office.
+     * start or an update, as opposed to Help > Latest Updates.
      */
     func openWelcome(automatic: Bool) {
         guard !automatic || COWrapper.autoStartsWelcome() else {

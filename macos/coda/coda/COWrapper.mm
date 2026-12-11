@@ -1001,7 +1001,7 @@ static std::atomic<int> appDocIdCounter(1);
     return LangUtil::isRtlLanguage([language UTF8String]);
 }
 
-// A debug build opens the welcome slideshow only from Help > Welcome to Collabora Office.
+// A debug build opens the welcome slideshow only from Help > Latest Updates.
 + (bool)autoStartsWelcome {
 #if ENABLE_DEBUG
     return false;

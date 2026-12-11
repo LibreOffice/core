@@ -70,15 +70,6 @@ function menuDefinitionEntries(entries: MenuDefinition[], idPrefix: string): Men
 	});
 }
 
-/// The label of the Help menu entry that opens the welcome slideshow in the desktop apps, which
-/// introduces the applications. In the browser the entry opens the welcome dialog, which shows
-/// the changes in the release.
-function welcomeMenuLabel(): string {
-	if (window.detect(window.features.welcomeSlideshow))
-		return _('Welcome to {productname}').replace('{productname}', app.util.getProductName());
-	return _('Latest Updates');
-}
-
 interface MenuStructure {
 	id?: string;
 	type: string;
@@ -486,7 +477,7 @@ class Menubar extends window.L.Control {
 				{type: 'separator'},
 				{name: _('Forum'), id: 'forum', type: 'action'},
 				{name: _('Report an Issue'), id: 'report-an-issue', type: 'action', iosapp: false},
-				{name: welcomeMenuLabel(), id: 'latestupdates', type: 'action', iosapp: false},
+				{name: _('Latest Updates'), id: 'latestupdates', type: 'action', iosapp: false},
 				{name: _('Send Feedback'), id: 'feedback', type: 'action', mobileapp: false},
 				{type: 'separator'},
 				{name: _('Server Audit'), id: 'serveraudit', type: 'action', mobileapp: false},
@@ -707,7 +698,7 @@ class Menubar extends window.L.Control {
 				{type: 'separator'},
 				{name: _('Forum'), id: 'forum', type: 'action'},
 				{name: _('Report an Issue'), id: 'report-an-issue', type: 'action', iosapp: false},
-				{name: welcomeMenuLabel(), id: 'latestupdates', type: 'action', iosapp: false},
+				{name: _('Latest Updates'), id: 'latestupdates', type: 'action', iosapp: false},
 				{name: _('Send Feedback'), id: 'feedback', type: 'action', mobileapp: false},
 				{type: 'separator'},
 				{name: _('Server Audit'), id: 'serveraudit', type: 'action', mobileapp: false},
@@ -880,7 +871,7 @@ class Menubar extends window.L.Control {
 				{type: 'separator'},
 				{name: _('Forum'), id: 'forum', type: 'action'},
 				{name: _('Report an Issue'), id: 'report-an-issue', type: 'action', iosapp: false},
-				{name: welcomeMenuLabel(), id: 'latestupdates', type: 'action', iosapp: false},
+				{name: _('Latest Updates'), id: 'latestupdates', type: 'action', iosapp: false},
 				{name: _('Send Feedback'), id: 'feedback', type: 'action', mobileapp: false},
 				{type: 'separator'},
 				{name: _('Server Audit'), id: 'serveraudit', type: 'action', mobileapp: false},
@@ -1210,7 +1201,7 @@ class Menubar extends window.L.Control {
 				{type: 'separator'},
 				{name: _('Forum'), id: 'forum', type: 'action'},
 				{name: _('Report an Issue'), id: 'report-an-issue', type: 'action', iosapp: false},
-				{name: welcomeMenuLabel(), id: 'latestupdates', type: 'action', iosapp: false},
+				{name: _('Latest Updates'), id: 'latestupdates', type: 'action', iosapp: false},
 				{name: _('Send Feedback'), id: 'feedback', type: 'action', mobileapp: false},
 				{type: 'separator'},
 				{name: _('Server Audit'), id: 'serveraudit', type: 'action', mobileapp: false},
@@ -1270,7 +1261,7 @@ class Menubar extends window.L.Control {
 					uno: '.uno:Translate', hideWhenDisabled: true
 				} : {},
 			{name: _UNO('.uno:RunMacro'), id: 'runmacro', uno: '.uno:RunMacro'},
-			{name: welcomeMenuLabel(), id: 'latestupdates', type: 'action', iosapp: false},
+			{name: _('Latest Updates'), id: 'latestupdates', type: 'action', iosapp: false},
 			{name: _('Send Feedback'), id: 'feedback', type: 'action', mobileapp: false},
 			{name: _('About'), id: 'about', type: 'action'},
 		],
@@ -1327,7 +1318,7 @@ class Menubar extends window.L.Control {
 			},
 			{name: _UNO('.uno:RunMacro'), id: 'runmacro', uno: '.uno:RunMacro'},
 			{name: _('Fullscreen Presentation'), id: 'fullscreen-presentation', type: 'action'},
-			{name: welcomeMenuLabel(), id: 'latestupdates', type: 'action', iosapp: false},
+			{name: _('Latest Updates'), id: 'latestupdates', type: 'action', iosapp: false},
 			{name: _('Send Feedback'), id: 'feedback', type: 'action', mobileapp: false},
 			{name: _('About'), id: 'about', type: 'action'},
 		],
@@ -1377,7 +1368,7 @@ class Menubar extends window.L.Control {
 				{name: _UNO('.uno:DeletePage', 'presentation'), unoid: '.uno:DeletePage', id: 'deletepage', type: 'action'}]
 			},
 			{name: _UNO('.uno:RunMacro'), id: 'runmacro', uno: '.uno:RunMacro'},
-			{name: welcomeMenuLabel(), id: 'latestupdates', type: 'action', iosapp: false},
+			{name: _('Latest Updates'), id: 'latestupdates', type: 'action', iosapp: false},
 			{name: _('Send Feedback'), id: 'feedback', type: 'action', mobileapp: false},
 			{name: _('About'), id: 'about', type: 'action'},
 		],
@@ -1454,7 +1445,7 @@ class Menubar extends window.L.Control {
 					menu: menuDefinitionEntries(JSDialog.calcPageMarginMenuEntries(), 'pagemargins-')},
 			]},
 			{name: _UNO('.uno:RunMacro'), id: 'runmacro', uno: '.uno:RunMacro'},
-			{name: welcomeMenuLabel(), id: 'latestupdates', type: 'action', iosapp: false},
+			{name: _('Latest Updates'), id: 'latestupdates', type: 'action', iosapp: false},
 			{name: _('Send Feedback'), id: 'feedback', type: 'action', mobileapp: false},
 			{name: _('About'), id: 'about', type: 'action'},
 		],

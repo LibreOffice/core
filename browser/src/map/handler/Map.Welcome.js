@@ -99,8 +99,8 @@ window.L.Map.Welcome = window.L.Handler.extend({
 		return false;
 	},
 
-	// automatic: the first start or an update, as opposed to the entry in the Help menu. The
-	// desktop apps start the slideshow by themselves only in release builds.
+	// automatic: the first start or an update, as opposed to Help > Latest Updates. The desktop
+	// apps start the slideshow by themselves only in release builds.
 	showWelcomeSlideshow: function(automatic) {
 		if (window.coolParams.get('welcome') === 'true')
 			return;

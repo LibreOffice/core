@@ -70,6 +70,9 @@
 /* Help menu */
 "Keyboard Shortcuts" = "Keyboard Shortcuts";
 
+/* Help menu */
+"Latest Updates" = "Latest Updates";
+
 /* About panel */
 "License Information" = "License Information";
 
@@ -168,9 +171,6 @@
 
 /* About panel */
 "View source revision" = "View source revision";
-
-/* Help menu; %@ is the name of this app */
-"Welcome to %@" = "Welcome to %@";
 
 /* Title of the alert when a cloud account window refuses a new window */
 "Window not opened" = "Window not opened";

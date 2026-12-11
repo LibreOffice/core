@@ -13,7 +13,7 @@
  * window.L.Control.NotebookbarWriter - definition of notebookbar content in Writer
  */
 
-/* global _ _UNO app JSDialog welcomeMenuLabel */
+/* global _ _UNO app JSDialog */
 
 var fileTabName = 'File';
 var homeTabName = 'Home';
@@ -591,7 +591,7 @@ window.L.Control.NotebookbarWriter = window.L.Control.Notebookbar.extend({
 							{
 								'id': 'latestupdates',
 								'type': 'bigtoolitem',
-								'text': welcomeMenuLabel(),
+								'text': _('Latest Updates'),
 								'command': '.uno:LatestUpdates',
 								'accessibility': { focusBack: true,	combination: 'LU', de: null }
 
