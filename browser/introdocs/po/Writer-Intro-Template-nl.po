@@ -602,13 +602,13 @@ msgstr ""
 
 #. content.xml (sheet 'Table7')
 msgid ""
-"Content is only shared when you actively choose, and Collabora Online runs "
-"in stateless containers — we never store any session information. We don’t "
-"want your data."
+"Content is only shared when you actively choose, and Collabora Office for "
+"Web runs in stateless containers — we never store any session information. "
+"We don’t want your data."
 msgstr ""
-"Inhoud wordt alleen gedeeld als u daar actief voor kiest en Collabora Online "
-"draait in toestandsloze containers — wij slaan nooit sessie-informatie op. "
-"Wij willen uw gegevens niet."
+"Inhoud wordt alleen gedeeld als u daar actief voor kiest en Collabora Office "
+"for Web draait in toestandsloze containers — wij slaan nooit "
+"sessie-informatie op. Wij willen uw gegevens niet."
 
 #. content.xml
 msgid "→ Last Chapter: <1>🤝</1> Productivity & Collaboration"

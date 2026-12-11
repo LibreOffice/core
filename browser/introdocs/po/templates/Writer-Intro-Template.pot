@@ -452,9 +452,9 @@ msgstr ""
 
 #. content.xml (sheet 'Table7')
 msgid ""
-"Content is only shared when you actively choose, and Collabora Online runs "
-"in stateless containers — we never store any session information. We don’t "
-"want your data."
+"Content is only shared when you actively choose, and Collabora Office for "
+"Web runs in stateless containers — we never store any session information. "
+"We don’t want your data."
 msgstr ""
 
 #. content.xml
