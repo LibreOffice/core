@@ -27,4 +27,8 @@
     <string name="all_files_access_grant">Ceadaigh rochtain</string>
     <string name="do_not_ask_again">Ná fiafraigh arís</string>
     <string name="failed_to_save_file">Níorbh fhéidir na hathruithe ar an gcomhad a shábháil</string>
+    <string name="webview_too_old_title">Nuashonrú WebView ag teastáil</string>
+    <string name="webview_too_old_message">Taispeánann %1$s doiciméid ag baint úsáide as comhpháirt WebView an ghléis seo, ach tá an leagan atá i gceist ró-shean.\n\nAtá suiteáilte: %2$s, leagan %3$d\nRiachtanach: leagan %4$d nó níos nuaí\n\nSeiceáil an bhfuil nuashonrú ar fáil dó. Mura bhfuil, ní féidir leis an ngléas seo doiciméid a oscailt le %1$s.</string>
+    <string name="webview_update">Seiceáil le haghaidh nuashonraithe</string>
+    <string name="webview_too_old_close">Dún</string>
 </resources>

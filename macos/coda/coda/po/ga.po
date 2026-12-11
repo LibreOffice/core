@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: coolwsd 25.04.7.3\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-08 15:27+0200\n"
-"PO-Revision-Date: 2026-11-26 10:44+0000\n"
+"PO-Revision-Date: 2026-12-11 13:00+0000\n"
 "Last-Translator: Aindriú Mac Giolla Eoin "
 "<aindriu80@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Irish <https://hosted.weblate.org/projects/collabora-online/"
@@ -13,7 +13,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=n==1 ? 0 : n==2 ? 1 : 2;\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 msgctxt "1UK-8n-QPP.title"
 msgid "Customize Toolbar…"
@@ -212,7 +212,7 @@ msgstr "%1$@ (amharc %2$d)"
 #. Alert when a download from a cloud account window fails; %1$@ is the file name, %2$@ the reason macOS gives
 #, objc-format
 msgid "%1$@ could not be downloaded. %2$@"
-msgstr ""
+msgstr "Níorbh fhéidir %1$@ a íoslódáil. %2$@"
 
 #. Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app
 #, objc-format
@@ -227,14 +227,9 @@ msgstr ""
 "(client_document_loading.enable i coolwsd.xml)."
 
 #. Alert when a cloud account's address redirects elsewhere; %1$@ is the account's address, %2$@ the address it redirected to
-#, fuzzy, objc-format
-#| msgid ""
-#| "%1$@ redirected to %2$@, so the account was not opened. Only a redirect "
-#| "within the same site is followed."
+#, objc-format
 msgid "%1$@ redirected to %2$@, so the account was not opened."
-msgstr ""
-"Atreoraíodh %1$@ chuig %2$@, mar sin níor osclaíodh an cuntas. Ní leantar "
-"ach d'atreorú laistigh den suíomh céanna."
+msgstr "Atreoraíodh %1$@ chuig %2$@, mar sin níor osclaíodh an cuntas."
 
 #. Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app
 #, objc-format
@@ -249,17 +244,15 @@ msgstr ""
 #. Text of the dialog that asks for a login; %@ is the server's host name
 #, objc-format
 msgid "%@ asks for a user name and password."
-msgstr ""
+msgstr "Iarrann %@ ainm úsáideora agus pasfhocal."
 
 #. Title of the alert when a cloud account's address redirects elsewhere
 msgid "Account not opened"
 msgstr "Cuntas gan oscailt"
 
 #. Title of the alert when a cloud account window does not open an address in the browser
-#, fuzzy
-#| msgid "Account not opened"
 msgid "Address not opened"
-msgstr "Cuntas gan oscailt"
+msgstr "Seoladh nár osclaíodh"
 
 #. Folder access panel button
 msgid "Allow Access"
@@ -267,7 +260,7 @@ msgstr "Ceadaigh Rochtain"
 
 #. Button of the dialog that asks for a login
 msgid "Cancel"
-msgstr ""
+msgstr "Cealaigh"
 
 #. Title of the page shown instead of a document that could not be opened from a server
 msgid "Cannot open remote document"
@@ -275,7 +268,7 @@ msgstr "Ní féidir doiciméad cianda a oscailt"
 
 #. Title of the alert when the editor closed before its changes reached the server
 msgid "Changes not saved"
-msgstr ""
+msgstr "Athruithe gan sábháil"
 
 #. The button that hides the notice that says why the server's own editor is shown
 msgid "Close"
@@ -284,7 +277,7 @@ msgstr "Dún"
 #. Alert when a frame from another site asks a cloud account window for a new window; %@ is the account's address
 #, objc-format
 msgid "Content from another site, shown on %@, asked to open a window."
-msgstr ""
+msgstr "D’iarr ábhar ó shuíomh eile, a thaispeántar ar %@, fuinneog a oscailt."
 
 #. %@ is the server's address
 #, objc-format
@@ -297,10 +290,8 @@ msgid "Details: %@"
 msgstr "Sonraí: %@"
 
 #. Title of the alert when a cloud account window does not open a document in its editor frame
-#, fuzzy
-#| msgid "Account not opened"
 msgid "Document not opened"
-msgstr "Cuntas gan oscailt"
+msgstr "Níor osclaíodh an doiciméad"
 
 #. Button under the notice that says why the server's own editor is shown
 msgid "Don't show again"
@@ -308,28 +299,28 @@ msgstr "Ná taispeáin arís"
 
 #. Title of the alert when a download from a cloud account window fails
 msgid "Download failed"
-msgstr ""
+msgstr "Theip ar an íoslódáil"
 
 #. Title of the alert when a cloud account window refuses a download from another site
 msgid "Download not saved"
-msgstr ""
+msgstr "Níor sábháladh an íoslódáil"
 
 #. Shown over a new cloud account window that only downloads a file; %@ is the file name
 #, objc-format
 msgid "Downloading %@..."
-msgstr ""
+msgstr "Ag íoslódáil %@..."
 
 #. Help menu
 msgid "Forum"
-msgstr ""
+msgstr "Fóram"
 
 #. Help menu
 msgid "Keyboard Shortcuts"
-msgstr ""
+msgstr "Aicearraí Méarchláir"
 
 #. Help menu
 msgid "Latest Updates"
-msgstr ""
+msgstr "Na Nuashonruithe is Déanaí"
 
 #. About panel
 msgid "License Information"
@@ -341,15 +332,15 @@ msgstr "Nua"
 
 #. In the dialog that asks for a login over http
 msgid "Not secure: the connection is not encrypted."
-msgstr ""
+msgstr "Neamhshlán: níl an nasc criptithe."
 
 #. Title of the alert when the user closes the sign-in window of a cloud account
 msgid "Not signed in"
-msgstr ""
+msgstr "Gan síniú isteach"
 
 #. Button of the dialog that asks for a login
 msgid "OK"
-msgstr ""
+msgstr "Ceart go leor"
 
 #. Alert when a cloud account window refuses a download from another site; %@ is the account's address
 #, objc-format
@@ -357,45 +348,46 @@ msgid ""
 "Only downloads from %@ and its COOL server are saved. This one came from "
 "another site."
 msgstr ""
+"Ní shábháiltear ach íoslódálacha ó %@ agus ón bhfreastalaí COOL aige. "
+"Tháinig an ceann seo ó shuíomh eile."
 
 #. Alert when a cloud account window does not open an address; %@ is its scheme, such as mailto
 #, objc-format
 msgid "Only web addresses open in the browser. This one starts with \"%@:\"."
 msgstr ""
+"Ní osclaítear ach seoltaí gréasáin sa bhrabhsálaí. Tosaíonn an ceann seo le "
+"\"%@:\"."
 
 #. Field in the dialog that asks for a login
 msgid "Password"
-msgstr ""
+msgstr "Pasfhocal"
 
 #. Accessible name of the card that appears while the pointer rests on a document tab, read by screen readers and not shown on screen; %@ is the document's name
 #, objc-format
 msgid "Preview of %@"
-msgstr ""
+msgstr "Réamhamharc ar %@"
 
 #. Help menu
 msgid "Report an Issue"
-msgstr ""
+msgstr "Tuairiscigh Fadhb"
 
 #. Button that saves the document on this computer
 msgid "Save Locally..."
-msgstr ""
+msgstr "Sábháil go háitiúil..."
 
 #. Help menu
-#, fuzzy
-#| msgctxt "snW-S8-Cw5.title"
-#| msgid "Show Toolbar"
 msgid "Show Tour"
-msgstr "Taispeáin an Barra Uirlisí"
+msgstr "Taispeáin Turas"
 
 #. Title of the window for a sign-in at another site; %@ is the site's host name
 #, objc-format
 msgid "Sign in - %@"
-msgstr ""
+msgstr "Sín isteach - %@"
 
 #. Shown over a cloud account window while it waits for a login; %@ is the server's host name
 #, objc-format
 msgid "Signing in to %@..."
-msgstr ""
+msgstr "Ag logáil isteach i %@..."
 
 #. Error when the template of a new document is missing from the app
 msgid "Template not found."
@@ -411,30 +403,38 @@ msgid ""
 "are still here. Save them on this computer, then upload the file to the "
 "server."
 msgstr ""
+"Dúnadh an doiciméad sular tháinig na hathruithe is déanaí uait chuig an "
+"bhfreastalaí. Tá siad fós anseo. Sábháil iad ar an ríomhaire seo, agus ansin "
+"uaslódáil an comhad chuig an bhfreastalaí."
 
 #. Alert when a cloud account window does not open a document; %@ is the account's address
 #, objc-format
 msgid "The document from %@ was not opened."
-msgstr ""
+msgstr "Níor osclaíodh an doiciméad ó %@."
 
 #. Alert when CODA's editor in a cloud account window asks for a new window; %@ is the account's address
 #, objc-format
 msgid ""
 "The editor asked to open a window, which a document from %@ cannot open yet."
 msgstr ""
+"D'iarr an t-eagarthóir fuinneog a oscailt, rud nach féidir le doiciméad ó %@ "
+"a dhéanamh go fóill."
 
 #. Reason in the alert that a document was not opened in a cloud account window
 msgid "The editor frame loaded a page from another site."
-msgstr ""
+msgstr "Lódáil fráma an eagarthóra leathanach ó shuíomh eile."
 
 #. Reason in the alert that a document was not opened in a cloud account window
 msgid "The editor frame went to another site before CODA's editor could start."
 msgstr ""
+"Chuaigh fráma an eagarthóra chuig suíomh eile sular thosaigh eagarthóir CODA."
 
 #. Reason in the alert that a document was not opened in a cloud account window
 msgid ""
 "The editor frame went to another site before the server's editor could start."
 msgstr ""
+"Chuaigh fráma an eagarthóra chuig suíomh eile sular thosaigh eagarthóir an "
+"fhreastalaí."
 
 #. Stands in for the name of a server that has no host name, in the notices that say why the server's own editor is shown
 msgid "The server"
@@ -443,12 +443,12 @@ msgstr "An freastalaí"
 #. Alert when the user cancels a sign-in before the cloud account opens; %@ is the account's address
 #, objc-format
 msgid "The sign-in to %@ was cancelled, so the account was not opened."
-msgstr ""
+msgstr "Cealaíodh an logáil isteach i %@, mar sin níor osclaíodh an cuntas."
 
 #. Alert when the user closes a sign-in window after the cloud account opened; %@ is the account's address
 #, objc-format
 msgid "The sign-in to %@ was cancelled."
-msgstr ""
+msgstr "Cealaíodh an logáil isteach i %@."
 
 #. Folder access panel for the files a document links to
 #, objc-format
@@ -480,21 +480,19 @@ msgstr "Gan teideal"
 
 #. Help menu
 msgid "User Manual"
-msgstr ""
+msgstr "Lámhleabhar Úsáideora"
 
 #. Field in the dialog that asks for a login
 msgid "User name"
-msgstr ""
+msgstr "Ainm úsáideora"
 
 #. About panel
 msgid "View source revision"
 msgstr "Féach ar leagan den fhoinse"
 
 #. Title of the alert when a cloud account window refuses a new window
-#, fuzzy
-#| msgid "Account not opened"
 msgid "Window not opened"
-msgstr "Cuntas gan oscailt"
+msgstr "Fuinneog gan oscailt"
 
 #. Name offered in the save panel for a file an extension made, when it has no name
 msgid "file"
