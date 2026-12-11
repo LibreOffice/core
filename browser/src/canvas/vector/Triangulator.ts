@@ -54,21 +54,35 @@ namespace cool {
 		}
 	}
 
+	/// A point added where two edges cross: on the edge from the point numbered first to the
+	/// one numbered second, at that part of its length.
+	export interface TriangulatorCrossing {
+		first: number;
+		second: number;
+		along: number;
+	}
+
 	/*
 		Cuts a set of polygons into triangles, filled as the drawing engine fills them: a polygon
-		inside another one is a hole. It is the sweep the engine's basegfx triangulator does: the
+		inside another one is a hole, and where polygons overlap, what two of them cover is left
+		out, as with the even-odd rule. It is the sweep the engine's basegfx triangulator does: the
 		edges sorted from the top, the two leaving the topmost point make a triangle with the
-		edge that closes it, unless a point lies inside, which splits it. No point is added, so
-		each corner of a triangle is a point given, named by its number.
+		edge that closes it, unless a point lies inside, which splits it. A point is added only
+		where two edges cross, numbered after the points given; every other corner of a triangle
+		is a point given, named by its number.
 	*/
 	export class Triangulator {
 		private list: TriangulatorEdge | null = null;
 		private readonly triangles: number[] = [];
 
 		/// The triangles of the polygons, three numbers of points each, the points counted
-		/// through all polygons one after the other.
-		static triangulate(polygons: { x: number; y: number }[][]): number[] {
-			const points: TriangulatorPoint[][] = [];
+		/// through all polygons one after the other. The points added where edges cross go into
+		/// crossings, the first of them numbered right after the points given.
+		static triangulate(
+			polygons: { x: number; y: number }[][],
+			crossings: TriangulatorCrossing[] = [],
+		): number[] {
+			let points: TriangulatorPoint[][] = [];
 			let index = 0;
 			for (const polygon of polygons)
 				points.push(
@@ -83,7 +97,73 @@ namespace cool {
 			if (points.length === 1 && Triangulator.isConvex(points[0]))
 				return Triangulator.fan(points[0]);
 
+			points = Triangulator.splitWhereTheyCross(points, index, crossings);
 			return new Triangulator(points).triangles;
+		}
+
+		/*
+			The polygons with a point put in on both edges wherever two edges cross inside of
+			them, one point shared by the two, numbered from the given number on. The sweep
+			takes edges that meet only at their ends.
+		*/
+		private static splitWhereTheyCross(
+			polygons: TriangulatorPoint[][],
+			firstIndex: number,
+			crossings: TriangulatorCrossing[],
+		): TriangulatorPoint[][] {
+			type Edge = {
+				from: TriangulatorPoint;
+				to: TriangulatorPoint;
+				on: { along: number; point: TriangulatorPoint }[];
+			};
+			const edges: Edge[][] = polygons.map((polygon: TriangulatorPoint[]) =>
+				polygon.map((point: TriangulatorPoint, at: number) => ({
+					from: point,
+					to: polygon[(at + 1) % polygon.length],
+					on: [],
+				})),
+			);
+			const all = edges.flat();
+			let index = firstIndex;
+			for (let one = 0; one < all.length; ++one)
+				for (let other = one + 1; other < all.length; ++other) {
+					const a = all[one];
+					const b = all[other];
+					const ax = a.to.x - a.from.x;
+					const ay = a.to.y - a.from.y;
+					const bx = b.to.x - b.from.x;
+					const by = b.to.y - b.from.y;
+					const across = ax * by - ay * bx;
+					if (Math.abs(across) < 1e-12) continue;
+					const dx = b.from.x - a.from.x;
+					const dy = b.from.y - a.from.y;
+					const alongA = (dx * by - dy * bx) / across;
+					const alongB = (dx * ay - dy * ax) / across;
+					// only a crossing inside both edges, not where they meet at an end
+					const inside = (along: number): boolean =>
+						along > 1e-9 && along < 1 - 1e-9;
+					if (!inside(alongA) || !inside(alongB)) continue;
+					const point = {
+						x: a.from.x + alongA * ax,
+						y: a.from.y + alongA * ay,
+						index: index++,
+					};
+					a.on.push({ along: alongA, point: point });
+					b.on.push({ along: alongB, point: point });
+					crossings.push({
+						first: a.from.index,
+						second: a.to.index,
+						along: alongA,
+					});
+				}
+			if (index === firstIndex) return polygons;
+
+			return edges.map((polygon: Edge[]) =>
+				polygon.flatMap((edge: Edge) => [
+					edge.from,
+					...edge.on.sort((p, q) => p.along - q.along).map((on) => on.point),
+				]),
+			);
 		}
 
 		static same(a: number, b: number): boolean {

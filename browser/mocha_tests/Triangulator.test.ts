@@ -18,9 +18,23 @@ describe('Cutting polygons into triangles', function () {
 		{ x: x, y: y + size },
 	];
 
-	// the area the triangles cover, every one counted once
-	const covered = (polygons: Spot[][], triangles: number[]): number => {
+	// the area the triangles cover, every one counted once; the points added where edges cross
+	// come after the points given
+	const covered = (
+		polygons: Spot[][],
+		triangles: number[],
+		crossings: cool.TriangulatorCrossing[] = [],
+	): number => {
 		const points = polygons.flat();
+		const given = points.slice();
+		for (const crossing of crossings) {
+			const from = given[crossing.first];
+			const to = given[crossing.second];
+			points.push({
+				x: from.x + (to.x - from.x) * crossing.along,
+				y: from.y + (to.y - from.y) * crossing.along,
+			});
+		}
 		let area = 0;
 		for (let at = 0; at < triangles.length; at += 3) {
 			const [a, b, c] = [
@@ -45,6 +59,19 @@ describe('Cutting polygons into triangles', function () {
 		const polygons = [square(0, 0, 10), square(3, 3, 4)];
 		const triangles = cool.Triangulator.triangulate(polygons);
 		nodeassert.strictEqual(covered(polygons, triangles), 100 - 16);
+	});
+
+	it('what two overlapping polygons both cover is left out', function () {
+		// two 10 by 10 squares, the second moved by 2 down and right, as an outline and its
+		// shadow: they share an 8 by 8 square
+		const polygons = [square(0, 0, 10), square(2, 2, 10)];
+		const crossings: cool.TriangulatorCrossing[] = [];
+		const triangles = cool.Triangulator.triangulate(polygons, crossings);
+		nodeassert.strictEqual(crossings.length, 2);
+		nodeassert.strictEqual(
+			covered(polygons, triangles, crossings),
+			200 - 2 * 64,
+		);
 	});
 
 	it('a concave polygon is covered without its notch', function () {

@@ -47,6 +47,12 @@ namespace cool {
 			return Math.hypot(this.x, this.y, this.z);
 		}
 
+		/// The same direction with the length 1; a point at the origin stays where it is.
+		normalized(): Point3D {
+			const length = this.length();
+			return length > 0 ? this.times(1 / length) : this;
+		}
+
 		/// The point that far on the way to the other one: this one at 0, the other at 1.
 		towards(other: Point3D, share: number): Point3D {
 			return this.plus(other.minus(this).times(share));

@@ -1482,25 +1482,46 @@ void main() {
 					deep >= across && deep >= down ? { x: point.x, y: point.y }
 					: down >= across ? { x: point.z, y: point.x }
 					: { x: point.y, y: point.z };
+				const crossings: TriangulatorCrossing[] = [];
 				const triangles = Triangulator.triangulate(
 					lit.face.polygons.map((polygon: Polygon3D) =>
 						polygon.points.map(laidFlat),
 					),
+					crossings,
 				);
+				// a point where two edges of the face cross lies on the first of them, its
+				// normal and its texture point taken along that edge too
+				const facePlaces = facePoints.slice();
+				for (const crossing of crossings) {
+					const along = crossing.along;
+					const from = crossing.first;
+					const to = crossing.second;
+					const index = facePlaces.length;
+					facePlaces.push(facePoints[from].towards(facePoints[to], along));
+					if (normals[from] && normals[to])
+						normals[index] = normals[from]
+							.towards(normals[to], along)
+							.normalized();
+					if (textures[from] && textures[to])
+						textures[index] = {
+							x: textures[from].x + (textures[to].x - textures[from].x) * along,
+							y: textures[from].y + (textures[to].y - textures[from].y) * along,
+						};
+				}
 				for (let at = 0; at + 2 < triangles.length; at += 3) {
 					const first = triangles[at];
 					let second = triangles[at + 1];
 					let third = triangles[at + 2];
 					// the normal of the plane turns from the corner before to the one after,
 					// so a triangle running as the face does turns against it
-					const a = facePoints[first];
-					const turn = facePoints[second]
+					const a = facePlaces[first];
+					const turn = facePlaces[second]
 						.minus(a)
-						.cross(facePoints[third].minus(a));
+						.cross(facePlaces[third].minus(a));
 					if (turn.x * plane.x + turn.y * plane.y + turn.z * plane.z > 0)
 						[second, third] = [third, second];
 					for (const index of [first, second, third]) {
-						const point = facePoints[index];
+						const point = facePlaces[index];
 						const normal = (perPoint && normals[index]) || plane;
 						const texture = textures[index] ?? { x: 0, y: 0 };
 						vertices.push(
