@@ -79,6 +79,14 @@ namespace drawinglayer::unorenderer
                 return 0;
             }
 
+            // The decomposition below normalizes the metafile's preferred size to the unit
+            // range, so it needs both axes to be positive. A degenerate metafile is drawn by
+            // the caller's plain action playback instead, which scales such a size up itself.
+            if(pMtf->GetPrefSize().IsEmpty())
+            {
+                return 0;
+            }
+
             // The MetafilePrimitive2D decomposition maps the metafile's PrefMapMode/PrefSize
             // range onto the unit range and interprets the metafile, including its EMF+ data,
             // as primitives. Scaling the unit range by the requested pixel size places the
