@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:07+0200\n"
+"POT-Creation-Date: 2026-12-11 19:31+0200\n"
 "PO-Revision-Date: 2024-11-05 22:00+0000\n"
 "Last-Translator: Besnik Bleta <besnik@programeshqip.org>\n"
 "Language-Team: Albanian <https://hosted.weblate.org/projects/collabora-"
@@ -61,11 +61,11 @@ msgstr "Format Open Document (.odt, .odp, .ods, .ots, .ott, .otp)"
 
 #: descriptions/google-play.html%2Bhtml.body.ul.li:27-5
 msgid ""
-"Microsoft Office 2007/2010/2013/2016/2019 "
-"(.docx, .pptx, .xlsx, .dotx, .xltx, .ppsx)"
+"Microsoft Office 2007/2010/2013/2016/2019 (.docx, .pptx, .xlsx, .dotx, "
+".xltx, .ppsx)"
 msgstr ""
-"Microsoft Office 2007/2010/2013/2016/2019 "
-"(.docx, .pptx, .xlsx, .dotx, .xltx, .ppsx)"
+"Microsoft Office 2007/2010/2013/2016/2019 (.docx, .pptx, .xlsx, .dotx, "
+".xltx, .ppsx)"
 
 #: descriptions/google-play.html%2Bhtml.body.ul.li:28-5
 msgid "Microsoft Office 97/2000/XP/2003 (.doc, .ppt, .xls, .dot, .xlt, .pps)"
@@ -96,14 +96,10 @@ msgstr "Rreth aplikacionit:"
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:44-1
 msgid ""
-"Collabora Office for Android uses the same engine as LibreOffice for "
-"Windows, Mac, and Linux. This, combined with a new front-end based on "
-"Collabora Online, reads and saves documents similarly to LibreOffice desktop."
+"Collabora Office for Android is built from the same engine and user "
+"interface as Collabora Office for Web and Collabora Office for Desktop, so "
+"it reads and saves documents the same way."
 msgstr ""
-"Collabora Office për Android përdor të njëjtin motor si LibreOffice për "
-"Windows, Mac dhe Linux. Kjo, e ndërthurur me një pjesë të përparme të re, "
-"bazuar në Collabora Online, lexon dhe ruan dokumente në mënyrë të ngjashme "
-"me LibreOffice-in për desktop."
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:48-1
@@ -133,3 +129,13 @@ msgstr "Me Burim të Hapët - Mozilla Public License v2 dhe tjetër"
 #: descriptions/google-play.html%2Bhtml.body.p:60-1
 msgid "Credits:"
 msgstr "Falënderime:"
+
+#~ msgid ""
+#~ "Collabora Office for Android uses the same engine as LibreOffice for "
+#~ "Windows, Mac, and Linux. This, combined with a new front-end based on "
+#~ "Collabora Online, reads and saves documents similarly to LibreOffice desktop."
+#~ msgstr ""
+#~ "Collabora Office për Android përdor të njëjtin motor si LibreOffice për "
+#~ "Windows, Mac dhe Linux. Kjo, e ndërthurur me një pjesë të përparme të re, "
+#~ "bazuar në Collabora Online, lexon dhe ruan dokumente në mënyrë të ngjashme "
+#~ "me LibreOffice-in për desktop."

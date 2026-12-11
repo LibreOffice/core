@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:07+0100\n"
+"POT-Creation-Date: 2026-12-11 19:31+0100\n"
 "PO-Revision-Date: 2026-12-11 13:00+0000\n"
 "Last-Translator: Valdemar Ischeryakov "
 "<valdemar1st@users.noreply.hosted.weblate.org>\n"
@@ -295,10 +295,10 @@ msgid "License"
 msgstr "Лицензионное соглашение"
 
 #: admin/admin.strings.js:72 src/control/Control.BackstageView.ts:302
-#: src/control/Control.Menubar.ts:485 src/control/Control.Menubar.ts:706
-#: src/control/Control.Menubar.ts:879 src/control/Control.Menubar.ts:1209
-#: src/control/Control.Menubar.ts:1266 src/control/Control.Menubar.ts:1323
-#: src/control/Control.Menubar.ts:1373 src/control/Control.Menubar.ts:1450
+#: src/control/Control.Menubar.ts:485 src/control/Control.Menubar.ts:709
+#: src/control/Control.Menubar.ts:882 src/control/Control.Menubar.ts:1212
+#: src/control/Control.Menubar.ts:1269 src/control/Control.Menubar.ts:1326
+#: src/control/Control.Menubar.ts:1376 src/control/Control.Menubar.ts:1453
 #: src/control/Control.NotebookbarWriter.js:679
 msgid "About"
 msgstr "О программе"
@@ -641,9 +641,9 @@ msgstr "Экранный диктор в документе"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:844
 #: src/control/Control.Menubar.ts:213 src/control/Control.Menubar.ts:553
-#: src/control/Control.Menubar.ts:758 src/control/Control.Menubar.ts:954
-#: src/control/Control.Menubar.ts:1250 src/control/Control.Menubar.ts:1294
-#: src/control/Control.Menubar.ts:1350 src/control/Control.Menubar.ts:1403
+#: src/control/Control.Menubar.ts:761 src/control/Control.Menubar.ts:957
+#: src/control/Control.Menubar.ts:1253 src/control/Control.Menubar.ts:1297
+#: src/control/Control.Menubar.ts:1353 src/control/Control.Menubar.ts:1406
 #: src/control/Control.NotebookbarCalc.js:1740
 #: src/control/Control.NotebookbarDraw.js:601
 #: src/control/Control.NotebookbarImpress.js:902
@@ -714,7 +714,7 @@ msgid "Custom Animation"
 msgstr "Пользовательская анимация"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:861
-#: src/control/Control.Menubar.ts:216 src/control/Control.Menubar.ts:958
+#: src/control/Control.Menubar.ts:216 src/control/Control.Menubar.ts:961
 #: src/control/Control.NotebookbarCalc.js:3006
 #: src/control/Control.NotebookbarWriter.js:1200
 msgid "Style List"
@@ -760,7 +760,7 @@ msgid "Force Breaks"
 msgstr "Принудительные разрывы"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:872
-#: src/control/Control.Menubar.ts:904 src/control/Control.TopToolbar.js:193
+#: src/control/Control.Menubar.ts:907 src/control/Control.TopToolbar.js:193
 #: src/control/jsdialog/Definitions.Menu.ts:1616
 msgid "All Sheets"
 msgstr "Все Листы"
@@ -988,8 +988,8 @@ msgid "Upload Theme"
 msgstr "Загрузить тему"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1778
-#: src/control/Control.Menubar.ts:471 src/control/Control.Menubar.ts:692
-#: src/control/Control.Menubar.ts:865 src/control/Control.Menubar.ts:1195
+#: src/control/Control.Menubar.ts:471 src/control/Control.Menubar.ts:695
+#: src/control/Control.Menubar.ts:868 src/control/Control.Menubar.ts:1198
 #: src/control/Control.NotebookbarCalc.js:115
 #: src/control/Control.NotebookbarDraw.js:135
 #: src/control/Control.NotebookbarImpress.js:197
@@ -1143,7 +1143,7 @@ msgstr "Что-то пошло не так при загрузке файла. �
 #: src/control/Control.PartsPreview.js:2377
 #: src/control/jsdialog/Control.ContextMenu.ts:518
 #: src/control/jsdialog/Definitions.DialogModification.ts:185
-#: src/docdispatcher.ts:1155
+#: src/docdispatcher.ts:1161
 msgid "Delete"
 msgstr "Удалить"
 
@@ -1286,8 +1286,8 @@ msgstr "Настройки подписания документов"
 #: admin/src/integrator/AdminIntegratorSettings.ts:3777
 #: admin/src/integrator/AdminIntegratorSettings.ts:5970
 #: src/control/Control.AIChatSidebar.ts:779 src/control/Control.Menubar.ts:263
-#: src/control/Control.Menubar.ts:580 src/control/Control.Menubar.ts:775
-#: src/control/Control.Menubar.ts:986
+#: src/control/Control.Menubar.ts:583 src/control/Control.Menubar.ts:778
+#: src/control/Control.Menubar.ts:989
 #: src/control/Notebookbar.AIAssistantTab.ts:40
 #: src/control/Notebookbar.AIAssistantTab.ts:270
 #: src/control/Notebookbar.AIAssistantTab.ts:271
@@ -1350,7 +1350,7 @@ msgstr "Генерация текста"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4028
 #: src/control/Control.NotebookbarCalc.js:1048
-#: src/control/jsdialog/Definitions.Menu.ts:2448
+#: src/control/jsdialog/Definitions.Menu.ts:2468
 msgid "Default"
 msgstr "По умолчанию"
 
@@ -1861,17 +1861,17 @@ msgstr "Файл HTML (.html)"
 msgid "Markdown (.md)"
 msgstr "Markdown (.md)"
 
-#: src/app/ExportFormats.ts:90 src/control/Control.Menubar.ts:888
+#: src/app/ExportFormats.ts:90 src/control/Control.Menubar.ts:891
 #: src/control/Control.NotebookbarBuilder.js:439
 msgid "ODF spreadsheet (.ods)"
 msgstr "ODF эл.таблица (.ods)"
 
-#: src/app/ExportFormats.ts:91 src/control/Control.Menubar.ts:889
+#: src/app/ExportFormats.ts:91 src/control/Control.Menubar.ts:892
 #: src/control/Control.NotebookbarBuilder.js:447
 msgid "Excel 2003 Spreadsheet (.xls)"
 msgstr "Таблица Excel 2003 (.xls)"
 
-#: src/app/ExportFormats.ts:92 src/control/Control.Menubar.ts:890
+#: src/app/ExportFormats.ts:92 src/control/Control.Menubar.ts:893
 #: src/control/Control.NotebookbarBuilder.js:443
 msgid "Excel Spreadsheet (.xlsx)"
 msgstr "Таблица Excel (.xlsx)"
@@ -1984,7 +1984,7 @@ msgid "Default connector entry points cannot be edited."
 msgstr "Стандартные точки соединения нельзя редактировать."
 
 #: src/app/HandleGroups.ts:2621 src/app/HandleGroups.ts:3848
-#: src/control/jsdialog/Definitions.Menu.ts:2512
+#: src/control/jsdialog/Definitions.Menu.ts:2532
 msgid "Add Point"
 msgstr "Добавить точку"
 
@@ -2024,15 +2024,15 @@ msgstr "Путь перемещения"
 msgid "Open Path"
 msgstr "Разомкнуть путь"
 
-#: src/app/HandleGroups.ts:3853 src/control/jsdialog/Definitions.Menu.ts:2525
+#: src/app/HandleGroups.ts:3853 src/control/jsdialog/Definitions.Menu.ts:2545
 msgid "Close Path"
 msgstr "Замкнуть путь"
 
-#: src/app/HandleGroups.ts:3860 src/control/jsdialog/Definitions.Menu.ts:2534
+#: src/app/HandleGroups.ts:3860 src/control/jsdialog/Definitions.Menu.ts:2554
 msgid "Simplify Curves"
 msgstr "Упростить кривые"
 
-#: src/app/HandleGroups.ts:3866 src/control/jsdialog/Definitions.Menu.ts:2539
+#: src/app/HandleGroups.ts:3866 src/control/jsdialog/Definitions.Menu.ts:2559
 msgid "Simplify All"
 msgstr "Упростить всё"
 
@@ -2691,7 +2691,7 @@ msgstr "Вкл"
 
 #: src/control/Control.AIChatSidebar.ts:1291
 #: src/control/Control.StatusBar.js:191
-#: src/control/jsdialog/Definitions.Menu.ts:1877
+#: src/control/jsdialog/Definitions.Menu.ts:1897
 msgid "Off"
 msgstr "Выкл"
 
@@ -3913,8 +3913,8 @@ msgstr[2] "%1 элементов для очистки"
 
 #: src/control/Control.CleanupSidebar.ts:772
 #: src/control/Control.BackstageView.ts:291 src/control/Control.Menubar.ts:159
-#: src/control/Control.Menubar.ts:507 src/control/Control.Menubar.ts:724
-#: src/control/Control.Menubar.ts:900
+#: src/control/Control.Menubar.ts:507 src/control/Control.Menubar.ts:727
+#: src/control/Control.Menubar.ts:903
 #: src/control/Control.NotebookbarCalc.js:443
 #: src/control/Control.NotebookbarDraw.js:439
 #: src/control/Control.NotebookbarImpress.js:534
@@ -3980,7 +3980,7 @@ msgid "Not checked"
 msgstr "Не проверено"
 
 #: src/control/Control.CleanupSidebar.ts:1262
-#: src/control/Control.Menubar.ts:686
+#: src/control/Control.Menubar.ts:689
 #: src/control/Control.NotebookbarImpress.js:2306
 #: src/control/Control.NotebookbarImpress.js:2307
 msgid "Clean Up"
@@ -4273,7 +4273,7 @@ msgstr "Текст"
 
 #: src/control/backstage/TemplatesView.tsx:193
 #: src/control/Control.Menubar.ts:250 src/control/Control.Menubar.ts:252
-#: src/control/Control.Menubar.ts:1473 src/control/Control.Menubar.ts:1475
+#: src/control/Control.Menubar.ts:1476 src/control/Control.Menubar.ts:1478
 msgid "All"
 msgstr "Все"
 
@@ -4420,7 +4420,7 @@ msgid "\"%1\" will be removed from My templates."
 msgstr "\"%1\" будет удалён из раздела «Мои шаблоны»."
 
 #: src/control/backstage/InfoView.tsx:31 src/control/Control.Menubar.ts:435
-#: src/control/Control.Menubar.ts:1500
+#: src/control/Control.Menubar.ts:1503
 #: src/control/Notebookbar.CalcTableTab.ts:62
 #: src/control/Notebookbar.ImpressFormTab.ts:119
 #: src/control/Control.NotebookbarCalc.js:370
@@ -4852,7 +4852,7 @@ msgid "When"
 msgstr "Когда"
 
 #: src/control/Control.VersionHistory.js:162
-#: src/control/Control.Menubar.ts:1441
+#: src/control/Control.Menubar.ts:1444
 #: src/control/Notebookbar.WriterTableTab.ts:209
 #: src/control/Control.NotebookbarCalc.js:1199
 #: src/control/Control.NotebookbarWriter.js:1971
@@ -5317,12 +5317,12 @@ msgid "Open {name}"
 msgstr "Открыть {name}"
 
 #: src/control/Control.JSDialogBuilder.js:2157
-#: src/control/Control.Menubar.ts:1087
+#: src/control/Control.Menubar.ts:1090
 msgid "Rows"
 msgstr "Строки"
 
 #: src/control/Control.JSDialogBuilder.js:2158
-#: src/control/Control.Menubar.ts:1090
+#: src/control/Control.Menubar.ts:1093
 msgid "Columns"
 msgstr "Столбцы"
 
@@ -5332,8 +5332,8 @@ msgstr "Вставить таблицу"
 
 #: src/control/Control.LanguageDialog.js:64 src/control/Control.Menubar.ts:447
 #: src/control/Control.Menubar.ts:449 src/control/Control.Menubar.ts:451
-#: src/control/Control.Menubar.ts:684 src/control/Control.Menubar.ts:861
-#: src/control/Control.Menubar.ts:1188 src/control/Control.StatusBar.js:867
+#: src/control/Control.Menubar.ts:687 src/control/Control.Menubar.ts:864
+#: src/control/Control.Menubar.ts:1191 src/control/Control.StatusBar.js:867
 msgid "None (Do not check spelling)"
 msgstr "Нет (не проверять орфографию)"
 
@@ -5356,12 +5356,12 @@ msgstr "Документ PDF (.pdf) как..."
 
 #: src/control/Control.Menubar.ts:150 src/control/Control.Menubar.ts:155
 #: src/control/Control.Menubar.ts:498 src/control/Control.Menubar.ts:503
-#: src/control/Control.Menubar.ts:715 src/control/Control.Menubar.ts:721
-#: src/control/Control.Menubar.ts:892 src/control/Control.Menubar.ts:896
-#: src/control/Control.Menubar.ts:1219 src/control/Control.Menubar.ts:1225
-#: src/control/Control.Menubar.ts:1274 src/control/Control.Menubar.ts:1280
-#: src/control/Control.Menubar.ts:1331 src/control/Control.Menubar.ts:1336
-#: src/control/Control.Menubar.ts:1381 src/control/Control.Menubar.ts:1389
+#: src/control/Control.Menubar.ts:718 src/control/Control.Menubar.ts:724
+#: src/control/Control.Menubar.ts:895 src/control/Control.Menubar.ts:899
+#: src/control/Control.Menubar.ts:1222 src/control/Control.Menubar.ts:1228
+#: src/control/Control.Menubar.ts:1277 src/control/Control.Menubar.ts:1283
+#: src/control/Control.Menubar.ts:1334 src/control/Control.Menubar.ts:1339
+#: src/control/Control.Menubar.ts:1384 src/control/Control.Menubar.ts:1392
 #: src/control/Control.NotebookbarCalc.js:333
 #: src/control/Control.NotebookbarImpress.js:424
 #: src/control/Control.NotebookbarWriter.js:377
@@ -5373,42 +5373,42 @@ msgid "Create Master Document..."
 msgstr "Создать главный документ..."
 
 #: src/control/Control.Menubar.ts:152 src/control/Control.Menubar.ts:499
-#: src/control/Control.Menubar.ts:716 src/control/Control.Menubar.ts:893
+#: src/control/Control.Menubar.ts:719 src/control/Control.Menubar.ts:896
 #: src/control/Control.UIManager.ts:694
 msgid "Rename Document"
 msgstr "Переименовать документ"
 
 #: src/control/Control.Menubar.ts:153 src/control/Control.Menubar.ts:501
-#: src/control/Control.Menubar.ts:718 src/control/Control.Menubar.ts:894
-#: src/control/Control.Menubar.ts:1220 src/control/Control.Menubar.ts:1275
-#: src/control/Control.Menubar.ts:1332 src/control/Control.Menubar.ts:1382
+#: src/control/Control.Menubar.ts:721 src/control/Control.Menubar.ts:897
+#: src/control/Control.Menubar.ts:1223 src/control/Control.Menubar.ts:1278
+#: src/control/Control.Menubar.ts:1335 src/control/Control.Menubar.ts:1385
 msgid "Share..."
 msgstr "Поделиться..."
 
 #: src/control/Control.Menubar.ts:154 src/control/Control.Menubar.ts:502
-#: src/control/Control.Menubar.ts:720 src/control/Control.Menubar.ts:895
-#: src/control/Control.Menubar.ts:1221 src/control/Control.Menubar.ts:1276
-#: src/control/Control.Menubar.ts:1334 src/control/Control.Menubar.ts:1383
+#: src/control/Control.Menubar.ts:723 src/control/Control.Menubar.ts:898
+#: src/control/Control.Menubar.ts:1224 src/control/Control.Menubar.ts:1279
+#: src/control/Control.Menubar.ts:1337 src/control/Control.Menubar.ts:1386
 msgid "See Revision History"
 msgstr "Журнал редакций"
 
 #: src/control/Control.Menubar.ts:155 src/control/Control.Menubar.ts:503
-#: src/control/Control.Menubar.ts:721 src/control/Control.Menubar.ts:896
-#: src/control/Control.Menubar.ts:1225 src/control/Control.Menubar.ts:1280
-#: src/control/Control.Menubar.ts:1336 src/control/Control.Menubar.ts:1389
+#: src/control/Control.Menubar.ts:724 src/control/Control.Menubar.ts:899
+#: src/control/Control.Menubar.ts:1228 src/control/Control.Menubar.ts:1283
+#: src/control/Control.Menubar.ts:1339 src/control/Control.Menubar.ts:1392
 msgid "Download as"
 msgstr "Загрузить как"
 
 #: src/control/Control.Menubar.ts:162 src/control/Control.Menubar.ts:513
-#: src/control/Control.Menubar.ts:726 src/control/Control.Menubar.ts:906
+#: src/control/Control.Menubar.ts:729 src/control/Control.Menubar.ts:909
 #: src/control/Control.Toolbar.js:1347
 msgid "Close Document"
 msgstr "Закрыть документ"
 
 #: src/control/Control.Menubar.ts:167 src/control/Control.Menubar.ts:518
-#: src/control/Control.Menubar.ts:731 src/control/Control.Menubar.ts:911
-#: src/control/Control.Menubar.ts:1229 src/control/Control.Menubar.ts:1284
-#: src/control/Control.Menubar.ts:1340 src/control/Control.Menubar.ts:1393
+#: src/control/Control.Menubar.ts:734 src/control/Control.Menubar.ts:914
+#: src/control/Control.Menubar.ts:1232 src/control/Control.Menubar.ts:1287
+#: src/control/Control.Menubar.ts:1343 src/control/Control.Menubar.ts:1396
 #: src/control/Control.NotebookbarCalc.js:349
 #: src/control/Control.NotebookbarDraw.js:375
 #: src/control/Control.NotebookbarImpress.js:440
@@ -5417,7 +5417,7 @@ msgid "Repair"
 msgstr "Восстановить"
 
 #: src/control/Control.Menubar.ts:176 src/control/Control.Menubar.ts:528
-#: src/control/Control.Menubar.ts:741 src/control/Control.Menubar.ts:920
+#: src/control/Control.Menubar.ts:744 src/control/Control.Menubar.ts:923
 msgid "Find"
 msgstr "Найти"
 
@@ -5426,9 +5426,9 @@ msgid "Compare Changes"
 msgstr "Сравнить изменения"
 
 #: src/control/Control.Menubar.ts:199 src/control/Control.Menubar.ts:532
-#: src/control/Control.Menubar.ts:538 src/control/Control.Menubar.ts:745
-#: src/control/Control.Menubar.ts:751 src/control/Control.Menubar.ts:942
-#: src/control/Control.Menubar.ts:948
+#: src/control/Control.Menubar.ts:538 src/control/Control.Menubar.ts:748
+#: src/control/Control.Menubar.ts:754 src/control/Control.Menubar.ts:945
+#: src/control/Control.Menubar.ts:951
 #: src/control/Control.NotebookbarCalc.js:1659
 #: src/control/Control.NotebookbarDraw.js:474
 #: src/control/Control.NotebookbarImpress.js:746
@@ -5441,7 +5441,7 @@ msgid "Fit to Screen"
 msgstr "По размеру экрана"
 
 #: src/control/Control.Menubar.ts:208 src/control/Control.Menubar.ts:544
-#: src/control/Control.Menubar.ts:757 src/control/Control.Menubar.ts:951
+#: src/control/Control.Menubar.ts:760 src/control/Control.Menubar.ts:954
 msgid "Toggle UI Mode"
 msgstr "Переключить режим интерфейса"
 
@@ -5452,19 +5452,19 @@ msgid "Multi Page View"
 msgstr "Многостраничный вид"
 
 #: src/control/Control.Menubar.ts:211 src/control/Control.Menubar.ts:546
-#: src/control/Control.Menubar.ts:762 src/control/Control.Menubar.ts:952
+#: src/control/Control.Menubar.ts:765 src/control/Control.Menubar.ts:955
 msgid "Show Status Bar"
 msgstr "Показать строку состояния"
 
 #: src/control/Control.Menubar.ts:212 src/control/Control.Menubar.ts:552
-#: src/control/Control.Menubar.ts:763 src/control/Control.Menubar.ts:953
+#: src/control/Control.Menubar.ts:766 src/control/Control.Menubar.ts:956
 msgid "Hide Menu Bar"
 msgstr "Скрыть строку меню"
 
 #: src/control/Control.Menubar.ts:214 src/control/Control.Menubar.ts:554
-#: src/control/Control.Menubar.ts:759 src/control/Control.Menubar.ts:955
-#: src/control/Control.Menubar.ts:1251 src/control/Control.Menubar.ts:1295
-#: src/control/Control.Menubar.ts:1351 src/control/Control.Menubar.ts:1404
+#: src/control/Control.Menubar.ts:762 src/control/Control.Menubar.ts:958
+#: src/control/Control.Menubar.ts:1254 src/control/Control.Menubar.ts:1298
+#: src/control/Control.Menubar.ts:1354 src/control/Control.Menubar.ts:1407
 #: src/control/Control.NotebookbarCalc.js:1748
 #: src/control/Control.NotebookbarDraw.js:609
 #: src/control/Control.NotebookbarImpress.js:910
@@ -5473,19 +5473,19 @@ msgid "Invert Background"
 msgstr "Инвертировать фон"
 
 #: src/control/Control.Menubar.ts:225 src/control/Control.Menubar.ts:566
-#: src/control/Control.Menubar.ts:766 src/control/Control.Menubar.ts:970
-#: src/control/Control.Menubar.ts:1456 src/control/Control.Menubar.ts:1506
-#: src/control/Control.Menubar.ts:1521 src/control/Control.Menubar.ts:1544
+#: src/control/Control.Menubar.ts:769 src/control/Control.Menubar.ts:973
+#: src/control/Control.Menubar.ts:1459 src/control/Control.Menubar.ts:1509
+#: src/control/Control.Menubar.ts:1524 src/control/Control.Menubar.ts:1547
 msgid "Local Image..."
 msgstr "Локальное изображение..."
 
-#: src/control/Control.Menubar.ts:229 src/control/Control.Menubar.ts:573
-#: src/control/Control.Menubar.ts:771 src/control/Control.Menubar.ts:978
+#: src/control/Control.Menubar.ts:229 src/control/Control.Menubar.ts:576
+#: src/control/Control.Menubar.ts:774 src/control/Control.Menubar.ts:981
 msgid "Shapes ..."
 msgstr "Фигуры ..."
 
-#: src/control/Control.Menubar.ts:262 src/control/Control.Menubar.ts:579
-#: src/control/Control.Menubar.ts:774 src/control/Control.Menubar.ts:985
+#: src/control/Control.Menubar.ts:262 src/control/Control.Menubar.ts:582
+#: src/control/Control.Menubar.ts:777 src/control/Control.Menubar.ts:988
 #: src/control/Control.NotebookbarCalc.js:1996
 #: src/control/Control.NotebookbarDraw.js:1727
 #: src/control/Control.NotebookbarImpress.js:1861
@@ -5538,96 +5538,96 @@ msgstr "Разорвать связи цитат"
 msgid "Citation Preferences"
 msgstr "Настройки цитат"
 
-#: src/control/Control.Menubar.ts:426 src/control/Control.Menubar.ts:654
-#: src/control/Control.Menubar.ts:1143
+#: src/control/Control.Menubar.ts:426 src/control/Control.Menubar.ts:657
+#: src/control/Control.Menubar.ts:1146
 msgid "Table Styles..."
 msgstr "Стили таблицы..."
 
-#: src/control/Control.Menubar.ts:430 src/control/Control.Menubar.ts:1495
+#: src/control/Control.Menubar.ts:430 src/control/Control.Menubar.ts:1498
 msgid "Insert Rich Text"
 msgstr "Вставить форматированный текст"
 
-#: src/control/Control.Menubar.ts:431 src/control/Control.Menubar.ts:1496
+#: src/control/Control.Menubar.ts:431 src/control/Control.Menubar.ts:1499
 msgid "Insert Checkbox"
 msgstr "Вставить флажок"
 
-#: src/control/Control.Menubar.ts:432 src/control/Control.Menubar.ts:1497
+#: src/control/Control.Menubar.ts:432 src/control/Control.Menubar.ts:1500
 msgid "Insert Dropdown"
 msgstr "Вставить выпадающий список"
 
-#: src/control/Control.Menubar.ts:433 src/control/Control.Menubar.ts:1498
+#: src/control/Control.Menubar.ts:433 src/control/Control.Menubar.ts:1501
 msgid "Insert Picture"
 msgstr "Вставить изображение"
 
-#: src/control/Control.Menubar.ts:434 src/control/Control.Menubar.ts:1499
+#: src/control/Control.Menubar.ts:434 src/control/Control.Menubar.ts:1502
 msgid "Insert Date"
 msgstr "Вставить дату"
 
-#: src/control/Control.Menubar.ts:455 src/control/Control.Menubar.ts:1255
+#: src/control/Control.Menubar.ts:455 src/control/Control.Menubar.ts:1258
 #: src/control/Control.NotebookbarWriter.js:638
 msgid "Screen Reading"
 msgstr "Чтение вслух"
 
-#: src/control/Control.Menubar.ts:473 src/control/Control.Menubar.ts:694
-#: src/control/Control.Menubar.ts:867 src/control/Control.Menubar.ts:1197
+#: src/control/Control.Menubar.ts:473 src/control/Control.Menubar.ts:697
+#: src/control/Control.Menubar.ts:870 src/control/Control.Menubar.ts:1200
 #: src/control/Control.NotebookbarWriter.js:543
 msgid "User Manual"
 msgstr "Руководство пользователя"
 
-#: src/control/Control.Menubar.ts:474 src/control/Control.Menubar.ts:695
-#: src/control/Control.Menubar.ts:868 src/control/Control.Menubar.ts:1198
+#: src/control/Control.Menubar.ts:474 src/control/Control.Menubar.ts:698
+#: src/control/Control.Menubar.ts:871 src/control/Control.Menubar.ts:1201
 #: src/control/Control.NotebookbarWriter.js:530
 msgid "Show Tour"
 msgstr "Показать обзор"
 
-#: src/control/Control.Menubar.ts:476 src/control/Control.Menubar.ts:697
-#: src/control/Control.Menubar.ts:870 src/control/Control.Menubar.ts:1200
+#: src/control/Control.Menubar.ts:476 src/control/Control.Menubar.ts:700
+#: src/control/Control.Menubar.ts:873 src/control/Control.Menubar.ts:1203
 #: src/control/Control.NotebookbarWriter.js:556
 msgid "Keyboard Shortcuts"
 msgstr "Сочетания клавиш"
 
-#: src/control/Control.Menubar.ts:478 src/control/Control.Menubar.ts:699
-#: src/control/Control.Menubar.ts:872 src/control/Control.Menubar.ts:1202
+#: src/control/Control.Menubar.ts:478 src/control/Control.Menubar.ts:702
+#: src/control/Control.Menubar.ts:875 src/control/Control.Menubar.ts:1205
 #: src/control/Control.NotebookbarWriter.js:569
 msgid "Forum"
 msgstr "Форум"
 
-#: src/control/Control.Menubar.ts:479 src/control/Control.Menubar.ts:700
-#: src/control/Control.Menubar.ts:873 src/control/Control.Menubar.ts:1203
+#: src/control/Control.Menubar.ts:479 src/control/Control.Menubar.ts:703
+#: src/control/Control.Menubar.ts:876 src/control/Control.Menubar.ts:1206
 #: src/control/Control.NotebookbarWriter.js:581
 msgid "Report an Issue"
 msgstr "Сообщить о проблеме"
 
-#: src/control/Control.Menubar.ts:480 src/control/Control.Menubar.ts:701
-#: src/control/Control.Menubar.ts:874 src/control/Control.Menubar.ts:1204
-#: src/control/Control.Menubar.ts:1264 src/control/Control.Menubar.ts:1321
-#: src/control/Control.Menubar.ts:1371 src/control/Control.Menubar.ts:1448
+#: src/control/Control.Menubar.ts:480 src/control/Control.Menubar.ts:704
+#: src/control/Control.Menubar.ts:877 src/control/Control.Menubar.ts:1207
+#: src/control/Control.Menubar.ts:1267 src/control/Control.Menubar.ts:1324
+#: src/control/Control.Menubar.ts:1374 src/control/Control.Menubar.ts:1451
 #: src/control/Control.NotebookbarWriter.js:594
 msgid "Latest Updates"
 msgstr "Последние обновления"
 
-#: src/control/Control.Menubar.ts:481 src/control/Control.Menubar.ts:702
-#: src/control/Control.Menubar.ts:875 src/control/Control.Menubar.ts:1205
-#: src/control/Control.Menubar.ts:1265 src/control/Control.Menubar.ts:1322
-#: src/control/Control.Menubar.ts:1372 src/control/Control.Menubar.ts:1449
+#: src/control/Control.Menubar.ts:481 src/control/Control.Menubar.ts:705
+#: src/control/Control.Menubar.ts:878 src/control/Control.Menubar.ts:1208
+#: src/control/Control.Menubar.ts:1268 src/control/Control.Menubar.ts:1325
+#: src/control/Control.Menubar.ts:1375 src/control/Control.Menubar.ts:1452
 #: src/control/Control.NotebookbarWriter.js:608
 msgid "Send Feedback"
 msgstr "Отправить отзыв"
 
-#: src/control/Control.Menubar.ts:483 src/control/Control.Menubar.ts:704
-#: src/control/Control.Menubar.ts:877 src/control/Control.Menubar.ts:1207
+#: src/control/Control.Menubar.ts:483 src/control/Control.Menubar.ts:707
+#: src/control/Control.Menubar.ts:880 src/control/Control.Menubar.ts:1210
 #: src/control/Control.NotebookbarWriter.js:624
 #: src/control/Control.ServerAuditDialog.ts:354
 #: src/control/Control.ServerAuditDialog.ts:355
 msgid "Server Audit"
 msgstr "Аудит сервера"
 
-#: src/control/Control.Menubar.ts:487 src/control/Control.Menubar.ts:708
-#: src/control/Control.Menubar.ts:881 src/control/Control.Menubar.ts:1211
+#: src/control/Control.Menubar.ts:487 src/control/Control.Menubar.ts:711
+#: src/control/Control.Menubar.ts:884 src/control/Control.Menubar.ts:1214
 msgid "Last Modification"
 msgstr "Последнее изменение"
 
-#: src/control/Control.Menubar.ts:500 src/control/Control.Menubar.ts:717
+#: src/control/Control.Menubar.ts:500 src/control/Control.Menubar.ts:720
 msgid "Save Comments"
 msgstr "Сохранить примечания"
 
@@ -5658,7 +5658,7 @@ msgstr "Раздаточный материал"
 
 #: src/control/Control.Menubar.ts:550
 #: src/control/Control.NotebookbarImpress.js:843
-#: src/control/jsdialog/Definitions.Menu.ts:1868
+#: src/control/jsdialog/Definitions.Menu.ts:1888
 msgid "Hidden"
 msgstr "Скрытый"
 
@@ -5672,11 +5672,23 @@ msgstr "Мастер-слайд"
 msgid "Local Multimedia..."
 msgstr "Мультимедиа на локальном устройстве..."
 
+#: src/control/Control.Menubar.ts:569
+msgid "Record"
+msgstr ""
+
 #: src/control/Control.Menubar.ts:570
+msgid "Camera..."
+msgstr ""
+
+#: src/control/Control.Menubar.ts:571
+msgid "Audio..."
+msgstr ""
+
+#: src/control/Control.Menubar.ts:573
 msgid "Background Video..."
 msgstr "Фоновое видео..."
 
-#: src/control/Control.Menubar.ts:611 src/control/Control.Menubar.ts:805
+#: src/control/Control.Menubar.ts:614 src/control/Control.Menubar.ts:808
 #: src/control/Control.NotebookbarDraw.js:1425
 #: src/control/Control.NotebookbarImpress.js:2453
 #: src/control/Control.NotebookbarImpress.js:2859
@@ -5684,119 +5696,119 @@ msgstr "Фоновое видео..."
 msgid "Distribute"
 msgstr "Распределить"
 
-#: src/control/Control.Menubar.ts:662
+#: src/control/Control.Menubar.ts:665
 msgid "Insert Slides from File..."
 msgstr "Вставить слайды из файла..."
 
-#: src/control/Control.Menubar.ts:664
+#: src/control/Control.Menubar.ts:667
 msgid "Update Linked Slides..."
 msgstr "Обновить связанные слайды..."
 
-#: src/control/Control.Menubar.ts:671 src/control/Control.Menubar.ts:1320
+#: src/control/Control.Menubar.ts:674 src/control/Control.Menubar.ts:1323
 #: src/control/Control.PresentationBar.js:144
 msgid "Fullscreen Presentation"
 msgstr "Полноэкранная презентация"
 
-#: src/control/Control.Menubar.ts:672
+#: src/control/Control.Menubar.ts:675
 msgid "Present Current Slide"
 msgstr "Показать текущий слайд"
 
-#: src/control/Control.Menubar.ts:674
+#: src/control/Control.Menubar.ts:677
 #: src/control/Control.NotebookbarImpress.js:683
 #: src/slideshow/PresenterConsole.js:297
 msgid "Presenter View"
 msgstr "Режим докладчика"
 
-#: src/control/Control.Menubar.ts:677
+#: src/control/Control.Menubar.ts:680
 msgid "Present in Window"
 msgstr "Презентация в окне"
 
-#: src/control/Control.Menubar.ts:903 src/control/Control.TopToolbar.js:192
+#: src/control/Control.Menubar.ts:906 src/control/Control.TopToolbar.js:192
 #: src/control/jsdialog/Definitions.Menu.ts:1615
 msgid "Active Sheet"
 msgstr "Активный лист"
 
-#: src/control/Control.Menubar.ts:962
+#: src/control/Control.Menubar.ts:965
 #: src/control/Control.NotebookbarCalc.js:1613
 msgid "Focus Cell"
 msgstr "Фокус на ячейку"
 
-#: src/control/Control.Menubar.ts:1059
+#: src/control/Control.Menubar.ts:1062
 msgid "Highlight cells with..."
 msgstr "Выделить ячейки с..."
 
-#: src/control/Control.Menubar.ts:1060
-#: src/control/jsdialog/Definitions.Menu.ts:1941
+#: src/control/Control.Menubar.ts:1063
+#: src/control/jsdialog/Definitions.Menu.ts:1961
 msgid "Values greater than..."
 msgstr "Значения больше чем..."
 
-#: src/control/Control.Menubar.ts:1061
-#: src/control/jsdialog/Definitions.Menu.ts:1945
+#: src/control/Control.Menubar.ts:1064
+#: src/control/jsdialog/Definitions.Menu.ts:1965
 msgid "Values less than..."
 msgstr "Значения меньше чем..."
 
-#: src/control/Control.Menubar.ts:1062
-#: src/control/jsdialog/Definitions.Menu.ts:1949
+#: src/control/Control.Menubar.ts:1065
+#: src/control/jsdialog/Definitions.Menu.ts:1969
 msgid "Values equal to..."
 msgstr "Значения, равные..."
 
-#: src/control/Control.Menubar.ts:1063
-#: src/control/jsdialog/Definitions.Menu.ts:1953
+#: src/control/Control.Menubar.ts:1066
+#: src/control/jsdialog/Definitions.Menu.ts:1973
 msgid "Values between..."
 msgstr "Значения между..."
 
-#: src/control/Control.Menubar.ts:1064
-#: src/control/jsdialog/Definitions.Menu.ts:1957
+#: src/control/Control.Menubar.ts:1067
+#: src/control/jsdialog/Definitions.Menu.ts:1977
 msgid "Values duplicate..."
 msgstr "Дублирующиеся значения..."
 
-#: src/control/Control.Menubar.ts:1065
-#: src/control/jsdialog/Definitions.Menu.ts:1961
+#: src/control/Control.Menubar.ts:1068
+#: src/control/jsdialog/Definitions.Menu.ts:1981
 msgid "Containing text..."
 msgstr "Содержит текст..."
 
-#: src/control/Control.Menubar.ts:1067 src/control/Control.Menubar.ts:1077
-#: src/control/jsdialog/Definitions.Menu.ts:1965
-#: src/control/jsdialog/Definitions.Menu.ts:1996
+#: src/control/Control.Menubar.ts:1070 src/control/Control.Menubar.ts:1080
+#: src/control/jsdialog/Definitions.Menu.ts:1985
+#: src/control/jsdialog/Definitions.Menu.ts:2016
 msgid "More highlights..."
 msgstr "Другие варианты выделения..."
 
-#: src/control/Control.Menubar.ts:1069
+#: src/control/Control.Menubar.ts:1072
 msgid "Top/Bottom Rules..."
 msgstr "Правила первых/последних..."
 
-#: src/control/Control.Menubar.ts:1070
-#: src/control/jsdialog/Definitions.Menu.ts:1972
+#: src/control/Control.Menubar.ts:1073
+#: src/control/jsdialog/Definitions.Menu.ts:1992
 msgid "Top N elements..."
 msgstr "В первых N элементах..."
 
-#: src/control/Control.Menubar.ts:1071
-#: src/control/jsdialog/Definitions.Menu.ts:1976
+#: src/control/Control.Menubar.ts:1074
+#: src/control/jsdialog/Definitions.Menu.ts:1996
 msgid "Top N percent..."
 msgstr "В первых N процентах..."
 
-#: src/control/Control.Menubar.ts:1072
-#: src/control/jsdialog/Definitions.Menu.ts:1980
+#: src/control/Control.Menubar.ts:1075
+#: src/control/jsdialog/Definitions.Menu.ts:2000
 msgid "Bottom N elements..."
 msgstr "В нижних N элементах..."
 
-#: src/control/Control.Menubar.ts:1073
-#: src/control/jsdialog/Definitions.Menu.ts:1984
+#: src/control/Control.Menubar.ts:1076
+#: src/control/jsdialog/Definitions.Menu.ts:2004
 msgid "Bottom N percent..."
 msgstr "В нижних N процентах..."
 
-#: src/control/Control.Menubar.ts:1074
-#: src/control/jsdialog/Definitions.Menu.ts:1988
+#: src/control/Control.Menubar.ts:1077
+#: src/control/jsdialog/Definitions.Menu.ts:2008
 msgid "Above Average..."
 msgstr "Выше среднего..."
 
-#: src/control/Control.Menubar.ts:1075
-#: src/control/jsdialog/Definitions.Menu.ts:1992
+#: src/control/Control.Menubar.ts:1078
+#: src/control/jsdialog/Definitions.Menu.ts:2012
 msgid "Below Average..."
 msgstr "Ниже среднего..."
 
-#: src/control/Control.Menubar.ts:1215 src/control/Control.Menubar.ts:1270
-#: src/control/Control.Menubar.ts:1327 src/control/Control.Menubar.ts:1377
+#: src/control/Control.Menubar.ts:1218 src/control/Control.Menubar.ts:1273
+#: src/control/Control.Menubar.ts:1330 src/control/Control.Menubar.ts:1380
 #: src/control/Control.MobileSearchBar.ts:30
 #: src/control/Control.NavigatorPanel.ts:699
 #: src/control/Control.NotebookbarCalc.js:1117
@@ -5811,57 +5823,57 @@ msgstr "Ниже среднего..."
 msgid "Search"
 msgstr "Поиск"
 
-#: src/control/Control.Menubar.ts:1257 src/control/Control.Menubar.ts:1437
+#: src/control/Control.Menubar.ts:1260 src/control/Control.Menubar.ts:1440
 #: src/control/Control.NotebookbarCalc.js:1182
 #: src/control/Control.NotebookbarWriter.js:1954
 msgid "Page Setup"
 msgstr "Параметры страницы"
 
-#: src/control/Control.Menubar.ts:1386
+#: src/control/Control.Menubar.ts:1389
 msgid "Define Print Area"
 msgstr "Выберите область печати"
 
-#: src/control/Control.Menubar.ts:1387
+#: src/control/Control.Menubar.ts:1390
 msgid "Remove Print Area"
 msgstr "Убрать область печати"
 
-#: src/control/Control.Menubar.ts:1444
+#: src/control/Control.Menubar.ts:1447
 #: src/control/Control.NotebookbarCalc.js:1192
 #: src/control/Control.NotebookbarWriter.js:1964
 msgid "Margin"
 msgstr "Поля"
 
-#: src/control/Control.Menubar.ts:1763 src/control/Control.StatusBar.js:866
+#: src/control/Control.Menubar.ts:1766 src/control/Control.StatusBar.js:866
 msgid "Reset to Default Language"
 msgstr "Установить язык по умолчанию"
 
-#: src/control/Control.Menubar.ts:1794 src/control/Control.Menubar.ts:1795
-#: src/control/Control.Menubar.ts:1796 src/control/Control.Toolbar.js:257
-#: src/control/jsdialog/Definitions.Menu.ts:2225
+#: src/control/Control.Menubar.ts:1797 src/control/Control.Menubar.ts:1798
+#: src/control/Control.Menubar.ts:1799 src/control/Control.Toolbar.js:257
+#: src/control/jsdialog/Definitions.Menu.ts:2245
 msgid "More..."
 msgstr "Больше..."
 
-#: src/control/Control.Menubar.ts:2136
+#: src/control/Control.Menubar.ts:2139
 msgid "Menu"
 msgstr "Меню"
 
-#: src/control/Control.Menubar.ts:2364
+#: src/control/Control.Menubar.ts:2367
 msgid "Use Compact View"
 msgstr "Использовать компактный вид"
 
-#: src/control/Control.Menubar.ts:2366
+#: src/control/Control.Menubar.ts:2369
 msgid "Use Tabbed View"
 msgstr "Использовать представление вкладками"
 
-#: src/control/Control.Menubar.ts:2661
+#: src/control/Control.Menubar.ts:2664
 msgid "Insert Shape"
 msgstr "Вставить фигуру"
 
-#: src/control/Control.Menubar.ts:2752
+#: src/control/Control.Menubar.ts:2757
 msgid "The signature line can now be moved or resized as needed."
 msgstr "Теперь можно перемещать строку подписи и изменять её размер."
 
-#: src/control/Control.Menubar.ts:2757
+#: src/control/Control.Menubar.ts:2762
 msgid "Finish electronic signing"
 msgstr "Завершить создание электронной подписи"
 
@@ -7254,7 +7266,7 @@ msgstr "Свернуть все разделы"
 msgid "Expand All Sections"
 msgstr "Развернуть все разделы"
 
-#: src/control/Control.PartsPreview.js:2371 src/docdispatcher.ts:1136
+#: src/control/Control.PartsPreview.js:2371 src/docdispatcher.ts:1142
 msgid "Delete section \"%1\" and its %n slide?"
 msgid_plural "Delete section \"%1\" and its %n slides?"
 msgstr[0] "Удалить раздел \"%1\" и его %n слайд?"
@@ -7722,6 +7734,116 @@ msgstr "Связать {0} с {1}"
 #: src/control/LinkedChapters.tsx:168
 msgid "Link to new place"
 msgstr "Связать с новым расположением"
+
+#: src/control/MediaCapture.tsx:90
+msgid ""
+"Access to the camera or the microphone is blocked. Allow it in the browser "
+"site settings and try again."
+msgstr ""
+
+#: src/control/MediaCapture.tsx:93
+msgid ""
+"Access to the microphone is blocked. Allow it in the browser site settings "
+"and try again."
+msgstr ""
+
+#: src/control/MediaCapture.tsx:98
+msgid "No camera or no microphone was found. Recording the camera needs both."
+msgstr ""
+
+#: src/control/MediaCapture.tsx:100
+msgid "No microphone was found."
+msgstr ""
+
+#: src/control/MediaCapture.tsx:104
+msgid ""
+"The camera or the microphone could not be started. Another application may "
+"be using it."
+msgstr ""
+
+#: src/control/MediaCapture.tsx:107
+msgid ""
+"The microphone could not be started. Another application may be using it."
+msgstr ""
+
+#: src/control/MediaCapture.tsx:110
+msgid "The recording could not be started."
+msgstr ""
+
+#: src/control/MediaCapture.tsx:147
+msgid "Recording not inserted"
+msgstr ""
+
+#: src/control/MediaCapture.tsx:148
+msgid "Save the recording to this computer to keep it."
+msgstr ""
+
+#: src/control/MediaCapture.tsx:149
+msgid "Save Recording"
+msgstr ""
+
+#: src/control/MediaCapture.tsx:228
+msgid "This browser cannot make recordings here."
+msgstr ""
+
+#: src/control/MediaCapture.tsx:328 src/slideshow/PresenterConsole.js:41
+#: templates/templates.js:40
+msgid "Resume"
+msgstr "Продолжить"
+
+#: src/control/MediaCapture.tsx:334 src/control/MediaCapture.tsx:455
+#: src/slideshow/PresenterConsole.js:39
+msgid "Pause"
+msgstr "Пауза"
+
+#: src/control/MediaCapture.tsx:384
+msgid "The recording failed before anything was recorded."
+msgstr ""
+
+#: src/control/MediaCapture.tsx:385
+msgid "Nothing was recorded."
+msgstr ""
+
+#: src/control/MediaCapture.tsx:395
+msgid ""
+"The recording stopped because of an error. The part recorded so far was "
+"inserted."
+msgstr ""
+
+#: src/control/MediaCapture.tsx:402 src/control/MediaCapture.tsx:486
+msgid "Recording"
+msgstr ""
+
+#: src/control/MediaCapture.tsx:438
+#: src/slideshow/engine/SlideShowHandler.ts:125
+msgid "Paused"
+msgstr "Пауза"
+
+#: src/control/MediaCapture.tsx:441
+msgid "Recording video"
+msgstr ""
+
+#: src/control/MediaCapture.tsx:441
+msgid "Recording audio"
+msgstr ""
+
+#: src/control/MediaCapture.tsx:459
+msgid "Stop and Insert"
+msgstr ""
+
+#: src/control/MediaCapture.tsx:474
+msgid "Starting the camera..."
+msgstr ""
+
+#: src/control/MediaCapture.tsx:478 src/control/Permission.js:947
+#: src/control/Permission.js:1057 src/control/Permission.js:1199
+#: src/app/Socket.ts:2057
+msgid "Discard"
+msgstr "Отклонить"
+
+#: src/control/MediaCapture.tsx:502
+msgid "Starting..."
+msgstr ""
 
 #: src/control/SlideSectionHeader.tsx:74
 msgid "Toggle section %1"
@@ -8634,11 +8756,6 @@ msgstr "Продолжить со своей версией"
 msgid "Waiting for changes to be saved..."
 msgstr "Ожидание сохранения изменений..."
 
-#: src/control/Permission.js:947 src/control/Permission.js:1057
-#: src/control/Permission.js:1199 src/app/Socket.ts:2057
-msgid "Discard"
-msgstr "Отклонить"
-
 #: src/control/Permission.js:949 src/app/Socket.ts:2075
 msgid "Save to new file"
 msgstr "Сохранить в новый файл"
@@ -8807,67 +8924,67 @@ msgstr ""
 "Подпись в порядке, но сертификат не может быть проверен, и документ подписан "
 "только частично."
 
-#: src/control/Styles.js:19 src/control/jsdialog/Definitions.Menu.ts:2297
+#: src/control/Styles.js:19 src/control/jsdialog/Definitions.Menu.ts:2317
 msgid "Title Slide"
 msgstr "Титульный слайд"
 
-#: src/control/Styles.js:20 src/control/jsdialog/Definitions.Menu.ts:2298
+#: src/control/Styles.js:20 src/control/jsdialog/Definitions.Menu.ts:2318
 msgid "Title, Content"
 msgstr "Название, содержание"
 
-#: src/control/Styles.js:21 src/control/jsdialog/Definitions.Menu.ts:2299
+#: src/control/Styles.js:21 src/control/jsdialog/Definitions.Menu.ts:2319
 msgid "Title and 2 Content"
 msgstr "Название и 2 элемента содержания"
 
-#: src/control/Styles.js:22 src/control/jsdialog/Definitions.Menu.ts:2300
+#: src/control/Styles.js:22 src/control/jsdialog/Definitions.Menu.ts:2320
 msgid "Title Only"
 msgstr "Только заголовок"
 
-#: src/control/Styles.js:23 src/control/jsdialog/Definitions.Menu.ts:2296
+#: src/control/Styles.js:23 src/control/jsdialog/Definitions.Menu.ts:2316
 msgid "Blank Slide"
 msgstr "Пустой слайд"
 
-#: src/control/Styles.js:24 src/control/jsdialog/Definitions.Menu.ts:2301
+#: src/control/Styles.js:24 src/control/jsdialog/Definitions.Menu.ts:2321
 msgid "Centered Text"
 msgstr "Центрированный текст"
 
-#: src/control/Styles.js:25 src/control/jsdialog/Definitions.Menu.ts:2303
+#: src/control/Styles.js:25 src/control/jsdialog/Definitions.Menu.ts:2323
 msgid "Title, Content and 2 Content"
 msgstr "Название, содержание и 2 элемента содержания"
 
-#: src/control/Styles.js:26 src/control/jsdialog/Definitions.Menu.ts:2302
+#: src/control/Styles.js:26 src/control/jsdialog/Definitions.Menu.ts:2322
 msgid "Title, 2 Content and Content"
 msgstr "Название, 2 элемента содержания и содержание"
 
-#: src/control/Styles.js:27 src/control/jsdialog/Definitions.Menu.ts:2304
+#: src/control/Styles.js:27 src/control/jsdialog/Definitions.Menu.ts:2324
 msgid "Title, 2 Content over Content"
 msgstr "Название, 2 элемента содержания над содержанием"
 
-#: src/control/Styles.js:28 src/control/jsdialog/Definitions.Menu.ts:2305
+#: src/control/Styles.js:28 src/control/jsdialog/Definitions.Menu.ts:2325
 msgid "Title, Content over Content"
 msgstr "Название, содержание над содержанием"
 
-#: src/control/Styles.js:29 src/control/jsdialog/Definitions.Menu.ts:2306
+#: src/control/Styles.js:29 src/control/jsdialog/Definitions.Menu.ts:2326
 msgid "Title, 4 Content"
 msgstr "Название, 4 элемента содержания"
 
-#: src/control/Styles.js:30 src/control/jsdialog/Definitions.Menu.ts:2307
+#: src/control/Styles.js:30 src/control/jsdialog/Definitions.Menu.ts:2327
 msgid "Title, 6 Content"
 msgstr "Название, 6 элементов содержания"
 
-#: src/control/Styles.js:31 src/control/jsdialog/Definitions.Menu.ts:2308
+#: src/control/Styles.js:31 src/control/jsdialog/Definitions.Menu.ts:2328
 msgid "Vertical Title, Text, Chart"
 msgstr "Вертикальный заголовок, текст, диаграмма"
 
-#: src/control/Styles.js:32 src/control/jsdialog/Definitions.Menu.ts:2309
+#: src/control/Styles.js:32 src/control/jsdialog/Definitions.Menu.ts:2329
 msgid "Vertical Title, Vertical Text"
 msgstr "Вертикальный заголовок, вертикальный текст"
 
-#: src/control/Styles.js:33 src/control/jsdialog/Definitions.Menu.ts:2310
+#: src/control/Styles.js:33 src/control/jsdialog/Definitions.Menu.ts:2330
 msgid "Title, Vertical Text"
 msgstr "Заголовок, вертикальный текст"
 
-#: src/control/Styles.js:34 src/control/jsdialog/Definitions.Menu.ts:2311
+#: src/control/Styles.js:34 src/control/jsdialog/Definitions.Menu.ts:2331
 msgid "Title, Vertical Text, Clipart"
 msgstr "Заголовок, вертикальный текст, клипарт"
 
@@ -8978,7 +9095,7 @@ msgid "Fill Series"
 msgstr "Заполнить ряды"
 
 #: src/control/jsdialog/Definitions.Menu.ts:111
-#: src/control/jsdialog/Definitions.Menu.ts:1804
+#: src/control/jsdialog/Definitions.Menu.ts:1824
 msgid "Normal"
 msgstr "Обычные"
 
@@ -9142,230 +9259,238 @@ msgstr "Вставить изображение с компьютера"
 msgid "Insert Local Multimedia"
 msgstr "Вставить мультимедиа с компьютера"
 
-#: src/control/jsdialog/Definitions.Menu.ts:1794
+#: src/control/jsdialog/Definitions.Menu.ts:1797
+msgid "Record Camera..."
+msgstr ""
+
+#: src/control/jsdialog/Definitions.Menu.ts:1804
+msgid "Record Audio..."
+msgstr ""
+
+#: src/control/jsdialog/Definitions.Menu.ts:1814
 msgid "Compare Local Document"
 msgstr "Сравнить с локальным документом"
 
-#: src/control/jsdialog/Definitions.Menu.ts:1798
+#: src/control/jsdialog/Definitions.Menu.ts:1818
 msgid "Comparison Options..."
 msgstr "Параметры сравнения..."
 
-#: src/control/jsdialog/Definitions.Menu.ts:1802
+#: src/control/jsdialog/Definitions.Menu.ts:1822
 msgid "Very Tight"
 msgstr "Очень плотно"
 
-#: src/control/jsdialog/Definitions.Menu.ts:1803
+#: src/control/jsdialog/Definitions.Menu.ts:1823
 msgid "Tight"
 msgstr "Плотно"
 
-#: src/control/jsdialog/Definitions.Menu.ts:1805
+#: src/control/jsdialog/Definitions.Menu.ts:1825
 msgid "Loose"
 msgstr "Неплотно"
 
-#: src/control/jsdialog/Definitions.Menu.ts:1806
+#: src/control/jsdialog/Definitions.Menu.ts:1826
 msgid "Very Loose"
 msgstr "Очень свободно"
 
-#: src/control/jsdialog/Definitions.Menu.ts:1819
+#: src/control/jsdialog/Definitions.Menu.ts:1839
 msgid "Copy Markdown"
 msgstr "Копировать Markdown"
 
-#: src/control/jsdialog/Definitions.Menu.ts:1842
+#: src/control/jsdialog/Definitions.Menu.ts:1862
 msgid "Merge Formatting"
 msgstr "Объединить форматирование"
 
-#: src/control/jsdialog/Definitions.Menu.ts:1855
+#: src/control/jsdialog/Definitions.Menu.ts:1875
 msgid "Inline"
 msgstr "Встроенный"
 
-#: src/control/jsdialog/Definitions.Menu.ts:1862
+#: src/control/jsdialog/Definitions.Menu.ts:1882
 msgid "Side by Side"
 msgstr "Рядом"
 
-#: src/control/jsdialog/Definitions.Menu.ts:1882
+#: src/control/jsdialog/Definitions.Menu.ts:1902
 msgid "This user"
 msgstr "Этот пользователь"
 
-#: src/control/jsdialog/Definitions.Menu.ts:1890
+#: src/control/jsdialog/Definitions.Menu.ts:1910
 msgid "All users"
 msgstr "Все пользователи"
 
-#: src/control/jsdialog/Definitions.Menu.ts:1938
+#: src/control/jsdialog/Definitions.Menu.ts:1958
 msgid "Highlight cells with"
 msgstr "Выделить ячейки с помощью"
 
-#: src/control/jsdialog/Definitions.Menu.ts:1969
+#: src/control/jsdialog/Definitions.Menu.ts:1989
 msgid "Top/Bottom Rules"
 msgstr "Правила верхних/нижних значений"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2005
+#: src/control/jsdialog/Definitions.Menu.ts:2025
 msgid "Color Scale"
 msgstr "Цветовые шкалы"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2010
+#: src/control/jsdialog/Definitions.Menu.ts:2030
 msgid "Data Bar"
 msgstr "Гистограммы"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2015
+#: src/control/jsdialog/Definitions.Menu.ts:2035
 msgid "Icon Set"
 msgstr "Наборы значков"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2032
+#: src/control/jsdialog/Definitions.Menu.ts:2052
 msgid "No Borders"
 msgstr "Без границ"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2038
+#: src/control/jsdialog/Definitions.Menu.ts:2058
 msgid "Left Border"
 msgstr "Левая граница"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2044
+#: src/control/jsdialog/Definitions.Menu.ts:2064
 msgid "Right Border"
 msgstr "Правая граница"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2050
+#: src/control/jsdialog/Definitions.Menu.ts:2070
 msgid "Left And Right Borders"
 msgstr "Левая и правая границы"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2056
+#: src/control/jsdialog/Definitions.Menu.ts:2076
 msgid "Top Border"
 msgstr "Верхняя граница"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2062
+#: src/control/jsdialog/Definitions.Menu.ts:2082
 msgid "Bottom Border"
 msgstr "Нижняя граница"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2068
+#: src/control/jsdialog/Definitions.Menu.ts:2088
 msgid "Top And Bottom Border"
 msgstr "Верхняя и нижняя границы"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2074
+#: src/control/jsdialog/Definitions.Menu.ts:2094
 msgid "Outer Border"
 msgstr "Внешние границы"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2080
+#: src/control/jsdialog/Definitions.Menu.ts:2100
 msgid "All Horizontal Lines"
 msgstr "Все горизонтальные границы"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2086
+#: src/control/jsdialog/Definitions.Menu.ts:2106
 msgid "Outer Border And Horizontal Lines"
 msgstr "Внешние границы и горизонтальные линии"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2092
+#: src/control/jsdialog/Definitions.Menu.ts:2112
 msgid "Outer Border and Vertical Lines"
 msgstr "Внешние границы и вертикальные линии"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2098
+#: src/control/jsdialog/Definitions.Menu.ts:2118
 msgid "Outer Borders And All Inner lines"
 msgstr "Внешние и все внутренние границы"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2104
+#: src/control/jsdialog/Definitions.Menu.ts:2124
 msgid "Line color"
 msgstr "Цвет границ"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2117
+#: src/control/jsdialog/Definitions.Menu.ts:2137
 msgid "Line style"
 msgstr "Стиль линии"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2121
+#: src/control/jsdialog/Definitions.Menu.ts:2141
 msgid "Hairline (0.05 pt)"
 msgstr "Тонкая линия (0,05 пт)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2130
+#: src/control/jsdialog/Definitions.Menu.ts:2150
 msgid "Very thin (0.50 pt)"
 msgstr "Очень тонкая (0,50 пт)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2139
+#: src/control/jsdialog/Definitions.Menu.ts:2159
 msgid "Thin (0.75 pt)"
 msgstr "Тонкая (0,75 пт)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2148
+#: src/control/jsdialog/Definitions.Menu.ts:2168
 msgid "Medium (1.50 pt)"
 msgstr "Средняя (1,50 пт)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2157
+#: src/control/jsdialog/Definitions.Menu.ts:2177
 msgid "Thick (2.25 pt)"
 msgstr "Толстая (2,25 пт)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2166
+#: src/control/jsdialog/Definitions.Menu.ts:2186
 msgid "Extra thick (4.50 pt)"
 msgstr "Очень толстая (4,50 пт)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2175
+#: src/control/jsdialog/Definitions.Menu.ts:2195
 msgid "Double Hairline (1.10 pt)"
 msgstr "Двойная тонкая линия (1,10 пт)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2184
+#: src/control/jsdialog/Definitions.Menu.ts:2204
 msgid "Double Hairline (2.35 pt)"
 msgstr "Двойная тонкая линия (2,35 пт)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2193
+#: src/control/jsdialog/Definitions.Menu.ts:2213
 msgid "Thin/Medium (3.00 pt)"
 msgstr "Тонкая/средняя (3,00 пт)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2202
+#: src/control/jsdialog/Definitions.Menu.ts:2222
 msgid "Medium/Hairline (3.05 pt)"
 msgstr "Средняя/тонкая (3,05 пт)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2211
+#: src/control/jsdialog/Definitions.Menu.ts:2231
 msgid "Medium/Medium (4.50 pt)"
 msgstr "Средняя/средняя (4,50 пт)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2281
+#: src/control/jsdialog/Definitions.Menu.ts:2301
 msgid "Standard (4:3)"
 msgstr "Стандартный (4:3)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2286
+#: src/control/jsdialog/Definitions.Menu.ts:2306
 msgid "Widescreen (16:9)"
 msgstr "Широкоэкранный (16:9)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2453
+#: src/control/jsdialog/Definitions.Menu.ts:2473
 msgid "Grayscale"
 msgstr "Оттенки серого"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2458
+#: src/control/jsdialog/Definitions.Menu.ts:2478
 msgid "Black/White"
 msgstr "Чёрно-белый"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2463
+#: src/control/jsdialog/Definitions.Menu.ts:2483
 msgid "Watermark"
 msgstr "Водяной знак"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2477
+#: src/control/jsdialog/Definitions.Menu.ts:2497
 msgid "To Only Curves"
 msgstr "Только в кривые"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2483
+#: src/control/jsdialog/Definitions.Menu.ts:2503
 msgid "To Areas"
 msgstr "В области"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2489
+#: src/control/jsdialog/Definitions.Menu.ts:2509
 msgid "To Only Lines"
 msgstr "Только в линии"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2501
+#: src/control/jsdialog/Definitions.Menu.ts:2521
 msgid "To Lines and Curves"
 msgstr "В линии и кривые"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2518
+#: src/control/jsdialog/Definitions.Menu.ts:2538
 msgid "Eliminate Points"
 msgstr "Уменьшить число точек"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2549
+#: src/control/jsdialog/Definitions.Menu.ts:2569
 msgid "Insert comment"
 msgstr "Вставить комментарий"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2553
-#: src/control/jsdialog/Definitions.Menu.ts:2568
+#: src/control/jsdialog/Definitions.Menu.ts:2573
+#: src/control/jsdialog/Definitions.Menu.ts:2588
 msgid "Comments list"
 msgstr "Список примечаний"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2560
+#: src/control/jsdialog/Definitions.Menu.ts:2580
 #: src/control/jsdialog/Widget.Comment.ts:58
 #: src/layer/tile/CanvasTileLayer.js:4303
 msgid "Insert Comment"
 msgstr "Вставить комментарий"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2564
+#: src/control/jsdialog/Definitions.Menu.ts:2584
 msgid "Insert Note"
 msgstr "Вставить примечание"
 
@@ -9865,30 +9990,30 @@ msgstr "Соединение..."
 msgid "Server is shutting down"
 msgstr "Сервер выключается"
 
-#: src/docdispatcher.ts:746
+#: src/docdispatcher.ts:752
 msgid "AI is not configured, contact your administrator"
 msgstr "ИИ не настроен, обратитесь к администратору"
 
-#: src/docdispatcher.ts:1134
+#: src/docdispatcher.ts:1140
 msgid "Delete section"
 msgstr "Удалить раздел"
 
-#: src/docdispatcher.ts:1141
+#: src/docdispatcher.ts:1147
 msgid "Delete slides"
 msgstr "Удалить слайды"
 
-#: src/docdispatcher.ts:1142
+#: src/docdispatcher.ts:1148
 msgid "Delete %n slide?"
 msgid_plural "Delete %n slides?"
 msgstr[0] "Удалить %n слайд?"
 msgstr[1] "Удалить %n слайда?"
 msgstr[2] "Удалить %n слайдов?"
 
-#: src/docdispatcher.ts:1146
+#: src/docdispatcher.ts:1152
 msgid "Delete pages"
 msgstr "Удалить страницы"
 
-#: src/docdispatcher.ts:1147
+#: src/docdispatcher.ts:1153
 msgid "Delete %n page?"
 msgid_plural "Delete %n pages?"
 msgstr[0] "Удалить %n страницу?"
@@ -9911,7 +10036,7 @@ msgstr "Цвета документа"
 msgid ", cluster configuration error: mis-matching serverid"
 msgstr ", ошибка конфигурации кластера: неверный идентификатор сервера"
 
-#: src/dom/NotebookbarAccessibility.js:350
+#: src/dom/NotebookbarAccessibility.js:353
 msgid "{0} tab selected"
 msgstr "{0} вкладка выбрана"
 
@@ -10495,11 +10620,11 @@ msgstr "Пожалуйста, подождите…"
 msgid "Please send us your feedback"
 msgstr "Пожалуйста, отправьте нам свой отзыв"
 
-#: src/map/handler/Map.FileInserter.js:340
+#: src/map/handler/Map.FileInserter.js:348
 msgid "The file of type: {0} cannot be inserted since the file has no name"
 msgstr "Файл типа {0} не может быть вставлен, поскольку у файла нет имени"
 
-#: src/map/handler/Map.FileInserter.js:341
+#: src/map/handler/Map.FileInserter.js:349
 #, javascript-format
 msgid ""
 "The file of type: {0} cannot be uploaded to server since the file has no "
@@ -10507,26 +10632,26 @@ msgid ""
 msgstr ""
 "Файл типа: {0} не может быть загружен на сервер, поскольку у файла нет имени"
 
-#: src/map/handler/Map.FileInserter.js:344
+#: src/map/handler/Map.FileInserter.js:352
 msgid "The file of type: {0} cannot be inserted since the file is empty"
 msgstr "Файл типа {0} не может быть вставлен, поскольку файл пуст"
 
-#: src/map/handler/Map.FileInserter.js:345
+#: src/map/handler/Map.FileInserter.js:353
 #, javascript-format
 msgid ""
 "The file of type: {0} cannot be uploaded to server since the file is empty"
 msgstr "Файл типа: {0} не может быть загружен на сервер, поскольку файл пуст"
 
-#: src/map/handler/Map.FileInserter.js:392
-#: src/map/handler/Map.FileInserter.js:489
+#: src/map/handler/Map.FileInserter.js:400
+#: src/map/handler/Map.FileInserter.js:497
 msgid "Uploading..."
 msgstr "Выгрузка…"
 
-#: src/map/handler/Map.FileInserter.js:428
+#: src/map/handler/Map.FileInserter.js:436
 msgid "Uploading file to server failed with status: {0}"
 msgstr "Загрузка файла на сервер не удалась, результат: {0}"
 
-#: src/map/handler/Map.FileInserter.js:460
+#: src/map/handler/Map.FileInserter.js:468
 msgid "Failed to read the selected file."
 msgstr "Не удалось прочитать выбранный файл."
 
@@ -10673,10 +10798,6 @@ msgstr "Последний слайд"
 msgid "End Show"
 msgstr "Завершить показ"
 
-#: src/slideshow/engine/SlideShowHandler.ts:125
-msgid "Paused"
-msgstr "Пауза"
-
 #: src/slideshow/engine/SlideShowHandler.ts:126
 msgid "Resumed"
 msgstr "Возобновлено"
@@ -10708,17 +10829,9 @@ msgstr "Отключить анимации"
 msgid "Exchange"
 msgstr "Обмен"
 
-#: src/slideshow/PresenterConsole.js:39
-msgid "Pause"
-msgstr "Пауза"
-
 #: src/slideshow/PresenterConsole.js:40
 msgid "Restart"
 msgstr "Перезапустить"
-
-#: src/slideshow/PresenterConsole.js:41 templates/templates.js:40
-msgid "Resume"
-msgstr "Продолжить"
 
 #: src/slideshow/PresenterConsole.js:42
 msgid "Present to all"
@@ -10946,7 +11059,8 @@ msgid "Welcome to Text"
 msgstr "Добро пожаловать в Text"
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
-msgid "Collabora Online Welcome"
+#, fuzzy
+msgid "Collabora Office Welcome"
 msgstr "Добро пожаловать в Collabora Online"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
@@ -10954,7 +11068,8 @@ msgid "Explore The New {coolversion}"
 msgstr "Узнайте о новой {coolversion}"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
-msgid "Collabora Online Development Edition"
+#, fuzzy
+msgid "Collabora Office Development Edition"
 msgstr "Collabora Online для разработчиков"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
@@ -10976,10 +11091,11 @@ msgid "Discover All The Changes"
 msgstr "Узнать обо всех изменениях"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:35-7
+#, fuzzy
 msgid ""
 "Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">release notes</a> and "
-"learn all about: The latest Collabora Online Development Edition, aimed at "
+"learn all about: The latest Collabora Office Development Edition, aimed at "
 "home users and small teams."
 msgstr ""
 "Ознакомьтесь с <a target=\"_blank\" rel=\"noopener\" href=\"https://"

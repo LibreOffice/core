@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 17:07+0200\n"
+"POT-Creation-Date: 2026-12-11 19:31+0200\n"
 "PO-Revision-Date: 2025-08-02 16:02+0000\n"
 "Last-Translator: Ricky Tigg <ricky.tigg@gmail.com>\n"
 "Language-Team: Finnish <https://hosted.weblate.org/projects/collabora-online/"
@@ -62,11 +62,11 @@ msgstr "Open Document -tiedostot (.odt, .odp, .ods, .ots, .ott, .otp)"
 
 #: descriptions/google-play.html%2Bhtml.body.ul.li:27-5
 msgid ""
-"Microsoft Office 2007/2010/2013/2016/2019 "
-"(.docx, .pptx, .xlsx, .dotx, .xltx, .ppsx)"
+"Microsoft Office 2007/2010/2013/2016/2019 (.docx, .pptx, .xlsx, .dotx, "
+".xltx, .ppsx)"
 msgstr ""
-"Microsoft Office 2007/2010/2013/2016/2019 "
-"(.docx, .pptx, .xlsx, .dotx, .xltx, .ppsx)"
+"Microsoft Office 2007/2010/2013/2016/2019 (.docx, .pptx, .xlsx, .dotx, "
+".xltx, .ppsx)"
 
 #: descriptions/google-play.html%2Bhtml.body.ul.li:28-5
 msgid "Microsoft Office 97/2000/XP/2003 (.doc, .ppt, .xls, .dot, .xlt, .pps)"
@@ -96,14 +96,10 @@ msgstr "Tietoja sovelluksesta:"
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:44-1
 msgid ""
-"Collabora Office for Android uses the same engine as LibreOffice for "
-"Windows, Mac, and Linux. This, combined with a new front-end based on "
-"Collabora Online, reads and saves documents similarly to LibreOffice desktop."
+"Collabora Office for Android is built from the same engine and user "
+"interface as Collabora Office for Web and Collabora Office for Desktop, so "
+"it reads and saves documents the same way."
 msgstr ""
-"Collabora Office Androidille käyttää samaa moottoria kuin LibreOffice "
-"Linuxille, Macille ja Windowsille. Tämä yhdistettynä uuteen Collabora "
-"Onlineen perustuvaan käyttöliittymään lukee ja tallentaa asiakirjoja samalla "
-"tavalla kuin LibreOffice-työpöytäversio."
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:48-1
@@ -115,8 +111,8 @@ msgid ""
 msgstr ""
 "Collaboran insinöörit Tor Lillqvist, Tomaž Vajngerl, Michael Meeks, Miklos "
 "Vajna, Jan Holešovský, Mert Tümer, Rashesh Padia ja Skyler Grey ovat "
-"kehittäneet Android-tukea vuodesta 2012 lähtien Google Summer of Code "
-"-opiskelijoiden Andrzej Huntin, Iain Billetin ja Kaishu Sahun avustuksella."
+"kehittäneet Android-tukea vuodesta 2012 lähtien Google Summer of Code -"
+"opiskelijoiden Andrzej Huntin, Iain Billetin ja Kaishu Sahun avustuksella."
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:52-1
@@ -132,3 +128,13 @@ msgstr "Avoin lähdekoodi – Mozilla Public License v2 ja muut"
 #: descriptions/google-play.html%2Bhtml.body.p:60-1
 msgid "Credits:"
 msgstr "Kiitettävää:"
+
+#~ msgid ""
+#~ "Collabora Office for Android uses the same engine as LibreOffice for "
+#~ "Windows, Mac, and Linux. This, combined with a new front-end based on "
+#~ "Collabora Online, reads and saves documents similarly to LibreOffice desktop."
+#~ msgstr ""
+#~ "Collabora Office Androidille käyttää samaa moottoria kuin LibreOffice "
+#~ "Linuxille, Macille ja Windowsille. Tämä yhdistettynä uuteen Collabora "
+#~ "Onlineen perustuvaan käyttöliittymään lukee ja tallentaa asiakirjoja samalla "
+#~ "tavalla kuin LibreOffice-työpöytäversio."
