@@ -10696,7 +10696,9 @@ void PDFWriterImpl::addInternalStructureContainer(const sal_Int32 nEle)
         {
             //inherit the same page as the first child to be reparented
             const sal_Int32 nPage(
-                m_aStructure[m_aStructure[nEle].m_aChildren.front()].m_nFirstPageObject);
+                m_aStructure[nEle].m_aChildren.empty()
+                    ? m_aStructure[nEle].m_nFirstPageObject
+                    : m_aStructure[m_aStructure[nEle].m_aChildren.front()].m_nFirstPageObject);
             PDFStructureElement aNew(nNewId, nEle, nPage);
             aNew.m_oType.emplace(StructElement::Division); // a new Div type container
             aNew.m_nObject = createObject(); //assign a PDF object number
