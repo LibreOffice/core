@@ -685,8 +685,8 @@ WPD_TARBALL := libwpd-0.10.$(WPD_VERSION_MICRO).tar.xz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
-WPG_SHA256SUM := b55fda9440d1e070630eb2487d8b8697cf412c214a27caee9df69cec7c004de3
-WPG_VERSION_MICRO := 4
+WPG_SHA256SUM := c877a89043fd8b7683e16debc78f53bf6bb0a8995575ac0d9e59cd134de44ddb
+WPG_VERSION_MICRO := 5
 WPG_TARBALL := libwpg-0.3.$(WPG_VERSION_MICRO).tar.xz
 # three static lines
 # so that git cherry-pick
