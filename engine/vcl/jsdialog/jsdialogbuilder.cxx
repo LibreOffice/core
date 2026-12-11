@@ -1522,6 +1522,17 @@ JSSpinButton::JSSpinButton(JSDialogSender* pSender, ::FormattedField* pSpin,
 {
 }
 
+void JSSpinButton::do_set_text(const OUString& rText)
+{
+    SalInstanceSpinButton::do_set_text(rText);
+
+    // the text as it is, an empty one included, which is a field without a value
+    std::unique_ptr<jsdialog::ActionDataMap> pMap = std::make_unique<jsdialog::ActionDataMap>();
+    (*pMap)[ACTION_TYPE ""_ostr] = u"setText"_ustr;
+    (*pMap)["text"_ostr] = rText;
+    sendAction(std::move(pMap));
+}
+
 void JSSpinButton::set_floating_point_value(double fValue)
 {
     SalInstanceSpinButton::set_floating_point_value(fValue);

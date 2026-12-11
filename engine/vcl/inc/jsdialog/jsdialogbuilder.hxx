@@ -650,6 +650,7 @@ public:
     JSSpinButton(JSDialogSender* pSender, ::FormattedField* pSpin, SalInstanceBuilder* pBuilder,
                  bool bTakeOwnership);
 
+    virtual void do_set_text(const OUString& rText) override;
     virtual void set_floating_point_value(double fValue) override;
     virtual void set_floating_point_range(double fMin, double fMax) override;
 };
