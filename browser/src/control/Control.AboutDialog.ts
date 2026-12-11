@@ -119,6 +119,24 @@ class AboutDialog {
 		) as HTMLElement;
 		productNameElement.innerText = app.util.getProductName();
 
+		// logoURL replaces the product logo, as on the toolbar; 'none' hides it.
+		const productLogo = content.querySelector('#product-logo') as HTMLElement;
+		if (productLogo && window.logoURL) {
+			if (window.logoURL === 'none') {
+				productLogo.style.setProperty('visibility', 'hidden', 'important');
+			} else {
+				// The theme offsets its own logo, which cuts off a custom one.
+				const s = productLogo.style;
+				s.setProperty(
+					'background-image',
+					`url("${window.logoURL}")`,
+					'important',
+				);
+				s.setProperty('background-position', 'center', 'important');
+				s.setProperty('background-size', 'contain', 'important');
+			}
+		}
+
 		// Version
 		if (info.coolwsdVersion) {
 			elements.coolwsdVersion.textContent = info.coolwsdVersion;
