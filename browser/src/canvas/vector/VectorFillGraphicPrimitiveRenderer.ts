@@ -159,6 +159,26 @@ namespace cool {
 			// per pixel.
 			if (tileWidth * pixels < 1 || tileHeight * pixels < 1) return;
 
+			// without an offset of rows or columns the tiles are one repeating pattern, which
+			// has no seams where tiles meet inside a pixel
+			const pattern =
+				!fill.offsetX && !fill.offsetY ?
+					context.createPattern(image, 'repeat')
+				:	null;
+			if (pattern && image.naturalWidth > 0 && image.naturalHeight > 0) {
+				pattern.setTransform({
+					a: tileWidth / image.naturalWidth,
+					b: 0,
+					c: 0,
+					d: tileHeight / image.naturalHeight,
+					e: range[0],
+					f: range[1],
+				});
+				context.fillStyle = pattern;
+				context.fillRect(0, 0, 1, 1);
+				return;
+			}
+
 			VectorScratchCanvases.iterateTiles(
 				range,
 				fill.offsetX ?? 0,
