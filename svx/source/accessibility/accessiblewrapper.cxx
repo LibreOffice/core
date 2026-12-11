@@ -236,66 +236,63 @@ void SAL_CALL OWrappedAccessibleChildrenManager::disposing( const EventObject& _
 OAccessibleWrapper::OAccessibleWrapper( const Reference< XComponentContext >& _rxContext,
         const Reference< XAccessible >& _rxInnerAccessible, const Reference< XAccessible >& _rxParentAccessible )
     : OAccessibleWrapper_Base(m_aMutex)
-    , OComponentProxyAggregationHelper(_rxContext, rBHelper)
+    , m_xComponentContext(_rxContext)
     ,m_xParentAccessible( _rxParentAccessible )
     ,m_xInnerAccessible( _rxInnerAccessible )
 {
-    Reference<XComponent> xComponent(_rxInnerAccessible, UNO_QUERY);
-    OSL_ENSURE(
-        xComponent.is(),
-        "OComponentProxyAggregation::OComponentProxyAggregation: accessible is no XComponent!");
-    if (xComponent.is())
-        componentAggregateProxyFor(xComponent, m_refCount, *this);
+    m_xInnerComponent.set(_rxInnerAccessible, UNO_QUERY_THROW);
+    // add as event listener to the inner accessible, because we want to be notified of disposals
+    osl_atomic_increment(&m_refCount);
+    {
+        m_xInnerComponent->addEventListener(this);
+    }
+    osl_atomic_decrement(&m_refCount);
 }
 
 
 OAccessibleWrapper::~OAccessibleWrapper( )
 {
-    if ( !m_rBHelper.bDisposed )
+    if (!rBHelper.bDisposed)
     {
         acquire();  // to prevent duplicate dtor calls
         dispose();
     }
 }
 
-IMPLEMENT_FORWARD_REFCOUNT(OAccessibleWrapper, WeakComponentImplHelper)
-
 Any OAccessibleWrapper::queryInterface( const Type& _rType )
 {
     // #111089# instead of the inner XAccessible the proxy XAccessible must be returned
     Any aReturn = OAccessibleWrapper_Base::queryInterface( _rType );
     if ( !aReturn.hasValue() )
-        aReturn = OComponentProxyAggregationHelper::queryInterface(_rType);
+        aReturn = m_xInnerAccessible->queryInterface(_rType);
 
     return aReturn;
 }
 
-Sequence<Type> SAL_CALL OAccessibleWrapper::getTypes()
-{
-    return comphelper::concatSequences(OComponentProxyAggregationHelper::getTypes(),
-                                       OAccessibleWrapper_Base::getTypes());
-}
-
 void SAL_CALL OAccessibleWrapper::disposing(const EventObject& _rSource)
 {
-    // Simply disambiguate---this is necessary for MSVC to distinguish
-    // "disposing(EventObject)" from "disposing()"; but it is also a good
-    // place to check for recursive calls that would be caused by an object
-    // being registered as an XEventListener at itself (cf. rhbz#928568):
     assert(_rSource.Source != static_cast<cppu::OWeakObject*>(this));
-    OComponentProxyAggregationHelper::disposing(_rSource);
+    if (_rSource.Source == m_xInnerComponent)
+    {
+        // it's our inner context which is dying -> dispose ourself if necessary
+        if (!rBHelper.bDisposed && !rBHelper.bInDispose)
+            dispose();
+    }
 }
 
 void SAL_CALL OAccessibleWrapper::disposing()
 {
-    // call the dispose-functionality of the base, which will dispose our aggregated component
-    OComponentProxyAggregationHelper::dispose();
-}
+    ::osl::MutexGuard aGuard(rBHelper.rMutex);
 
-void SAL_CALL OAccessibleWrapper::dispose()
-{
-    // simply disambiguate
-    WeakComponentImplHelper::dispose();
+    // dispose our inner context
+    // before we do this, remove ourself as listener - else in disposing( EventObject ), we
+    // would dispose ourself a second time
+    if (m_xInnerComponent.is())
+    {
+        m_xInnerComponent->removeEventListener(this);
+        m_xInnerComponent->dispose();
+        m_xInnerComponent.clear();
+    }
 }
 
 Reference< XAccessibleContext > OAccessibleWrapper::getContextNoCreate( ) const
@@ -313,7 +310,8 @@ Reference< XAccessibleContext > SAL_CALL OAccessibleWrapper::getAccessibleContex
         Reference< XAccessibleContext > xInnerContext = m_xInnerAccessible->getAccessibleContext( );
         if ( xInnerContext.is() )
         {
-            xContext = new OAccessibleContextWrapper(getComponentContext(), xInnerContext, this, m_xParentAccessible);
+            xContext = new OAccessibleContextWrapper(m_xComponentContext, xInnerContext, this,
+                                                     m_xParentAccessible);
             // cache it
             m_aContext = unotools::WeakReference<OAccessibleContextWrapper>(xContext);
         }

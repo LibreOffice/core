@@ -49,22 +49,23 @@ namespace accessibility
 class OAccessibleContextWrapper;
 class OWrappedAccessibleChildrenManager;
 
-using OAccessibleWrapper_Base = cppu::WeakComponentImplHelper<css::accessibility::XAccessible>;
+using OAccessibleWrapper_Base
+    = cppu::WeakComponentImplHelper<css::accessibility::XAccessible, css::lang::XEventListener>;
 
-/** a class which aggregates a proxy for an XAccessible, and wrapping the context returned by this
-    XAccessible.
-*/
-class OAccessibleWrapper final : public cppu::BaseMutex,
-                                 public OAccessibleWrapper_Base,
-                                 public OComponentProxyAggregationHelper
+/** a class which wraps an XAccessible and the context returned by this XAccessible. */
+class OAccessibleWrapper final : public cppu::BaseMutex, public OAccessibleWrapper_Base
 
 {
 private:
+    css::uno::Reference<css::uno::XComponentContext> m_xComponentContext;
     css::uno::Reference< css::accessibility::XAccessible >
             m_xParentAccessible;
     unotools::WeakReference<OAccessibleContextWrapper> m_aContext;
     css::uno::Reference< css::accessibility::XAccessible >
             m_xInnerAccessible;
+
+    // XComponent interface of the inner accessible
+    css::uno::Reference<css::lang::XComponent> m_xInnerComponent;
 
 public:
     /** ctor
@@ -82,17 +83,13 @@ public:
         const css::uno::Reference< css::accessibility::XAccessible >& _rxInnerAccessible,
         const css::uno::Reference< css::accessibility::XAccessible >& _rxParentAccessible
     );
-    DECLARE_XINTERFACE()
-    virtual css::uno::Sequence<css::uno::Type> SAL_CALL getTypes() override;
+    virtual css::uno::Any SAL_CALL queryInterface(const css::uno::Type& aType) override;
 
     // OComponentHelper
     virtual void SAL_CALL disposing() override;
 
     // XEventListener
     virtual void SAL_CALL disposing(const css::lang::EventObject& _rSource) override;
-
-    // XComponent/OComponentProxyAggregationHelper
-    virtual void SAL_CALL dispose() override;
 
     // returns the context without creating it
     css::uno::Reference< css::accessibility::XAccessibleContext >
