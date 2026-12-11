@@ -1471,11 +1471,14 @@ void SvxTableController::SplitMarkedCells(const SfxRequest& rReq)
     SvxAbstractDialogFactory* pFact = SvxAbstractDialogFactory::Create();
     VclPtr<SvxAbstractSplitTableDialog> xDlg(pFact->CreateSvxSplitTableDialog(rReq.GetFrameWeld(), false, 99));
 
-    xDlg->StartExecuteAsync([xDlg, this](int) {
+    xDlg->StartExecuteAsync([xDlg, this](int nResult) {
         const sal_Int32 nCount = xDlg->GetCount() - 1;
 
-        if( nCount < 1 )
+        if( nResult != RET_OK || nCount < 1 )
+        {
+            xDlg->disposeOnce();
             return;
+        }
 
         CellPos aStart, aEnd;
         getSelectedCells( aStart, aEnd );
