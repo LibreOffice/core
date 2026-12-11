@@ -64,6 +64,7 @@
 
 #include <rtl/ustrbuf.hxx>
 #include <tools/datetime.hxx>
+#include <tools/urlobj.hxx>
 #include <comphelper/diagnose_ex.hxx>
 #include <osl/mutex.hxx>
 #include <comphelper/fileformat.h>
@@ -2061,7 +2062,7 @@ SfxDocumentMetaData::loadFromMedium(const OUString & URL,
         if (xIn.is()) {
             xStorage = ::comphelper::OStorageHelper::GetStorageFromInputStream(
                             xIn, m_xContext);
-        } else { // fallback to url parameter
+        } else if (!INetURLObject(URL).IsExoticProtocol()) { // fallback to url parameter
             xStorage = ::comphelper::OStorageHelper::GetStorageFromURL(
                             URL, css::embed::ElementModes::READ, m_xContext);
         }
