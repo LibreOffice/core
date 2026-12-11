@@ -1126,4 +1126,14 @@ interface BaseTextEditView
         ExecMethod = Execute ;
     ]
 
+    SID_SWITCH_FORM_CONTEXT
+    [
+        ExecMethod = Execute;
+    ]
+
+    SID_SWITCH_DRAWING_CONTEXT
+    [
+        ExecMethod = Execute;
+    ]
+
 }
