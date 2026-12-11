@@ -42,8 +42,8 @@ $(eval $(call gb_CppunitTest_use_ure,canvas_test))
 $(eval $(call gb_CppunitTest_use_vcl,canvas_test))
 
 $(eval $(call gb_CppunitTest_use_components,canvas_test,\
-    canvas/source/factory/canvasfactory \
     configmgr/source/configmgr \
+    drawinglayer/drawinglayer \
     i18npool/util/i18npool \
 ))
 

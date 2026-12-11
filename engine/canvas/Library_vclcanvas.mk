@@ -24,8 +24,6 @@ $(eval $(call gb_Library_set_include,vclcanvas,\
     -I$(SRCDIR)/canvas/inc \
 ))
 
-$(eval $(call gb_Library_set_componentfile,vclcanvas,canvas/source/factory/canvasfactory,services))
-
 $(eval $(call gb_Library_set_precompiled_header,vclcanvas,canvas/inc/pch/precompiled_vclcanvas))
 
 $(eval $(call gb_Library_use_external,vclcanvas,boost_headers))
@@ -68,7 +66,6 @@ $(eval $(call gb_Library_add_exception_objects,vclcanvas,\
 	canvas/source/cppcanvas/textaction \
 	canvas/source/cppcanvas/textlineshelper \
 	canvas/source/cppcanvas/transparencygroupaction \
-	canvas/source/cppcanvas/uno_mtfrenderer \
 	canvas/source/cppcanvas/vclfactory \
 ))
 

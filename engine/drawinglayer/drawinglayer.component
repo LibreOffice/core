@@ -19,6 +19,10 @@
 
 <component loader="cpo.loader.SharedLibrary" environment="@CPPU_ENV@"
     xmlns="http://openoffice.org/2010/uno-components">
+  <implementation name="com.sun.star.comp.rendering.MtfRenderer"
+    constructor="com_sun_star_comp_rendering_MtfRenderer_get_implementation">
+    <service name="com.sun.star.rendering.MtfRenderer"/>
+  </implementation>
   <implementation name="drawinglayer::unorenderer::XPrimitive2DRenderer"
     constructor="drawinglayer_XPrimitive2DRenderer">
     <service name="com.sun.star.graphic.Primitive2DTools"/>

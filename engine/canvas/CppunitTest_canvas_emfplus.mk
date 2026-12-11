@@ -37,8 +37,8 @@ $(eval $(call gb_CppunitTest_use_ure,cppcanvas_emfplus))
 $(eval $(call gb_CppunitTest_use_vcl_non_headless,cppcanvas_emfplus))
 
 $(eval $(call gb_CppunitTest_use_components,cppcanvas_emfplus,\
-	canvas/source/factory/canvasfactory \
 	configmgr/source/configmgr \
+	drawinglayer/drawinglayer \
 	emfio/emfio \
 	extensions/source/scanner/scn \
 	filter/source/config/cache/filterconfig1 \

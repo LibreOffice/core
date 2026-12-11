@@ -270,8 +270,6 @@ int main()
     // connectivity/source/manager/sdbc2.component
     line("connectivity_OSDBCDriverManager_get_implementation");
 #endif
-    // cppcanvas/source/uno/mtfrenderer.component
-    line("com_sun_star_comp_rendering_MtfRenderer_get_implementation");
 #if !ENABLE_FUZZERS
     // cui/util/cui.component
     line("com_sun_star_cui_GetCreateDialogFactoryService");
@@ -317,6 +315,7 @@ int main()
     line("desktop_SplashScreen_get_implementation");
     line("desktop_UnxSplash_get_implementation");
     // drawinglayer/drawinglayer.component
+    line("com_sun_star_comp_rendering_MtfRenderer_get_implementation");
     line("drawinglayer_XPrimitive2DRenderer");
     // embeddedobj/source/msole/emboleobj.component
     line("embeddedobj_OleEmbeddedObjectFactory_get_implementation");

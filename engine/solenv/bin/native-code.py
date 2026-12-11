@@ -34,8 +34,6 @@ core_constructor_list = [
     "stardiv_UnoControls_ProgressBar_get_implementation",
     "stardiv_UnoControls_ProgressMonitor_get_implementation",
     "stardiv_UnoControls_StatusIndicator_get_implementation",
-# canvas/source/factory/canvasfactory.component
-    "com_sun_star_comp_rendering_MtfRenderer_get_implementation",
 # chart2/source/chart2.component
     "com_sun_star_chart2_ExponentialScaling_get_implementation",
     "com_sun_star_chart2_LinearScaling_get_implementation",
@@ -124,6 +122,7 @@ core_constructor_list = [
     "desktop_KitClipboard_get_implementation",
     "desktop_ExtensionProofreader_get_implementation",
 # drawinglayer/drawinglayer.component
+    "com_sun_star_comp_rendering_MtfRenderer_get_implementation",
     "drawinglayer_XPrimitive2DRenderer",
 # embeddedobj/util/embobj.component
     "embeddedobj_UNOEmbeddedObjectCreator_get_implementation",
