@@ -429,12 +429,13 @@ class Turn3DInteraction extends SelectionInteraction {
 			return;
 
 		Turn3DInteraction.keepTheLines(changes, lines, showsLines);
+		Turn3DInteraction.listenForAnswers();
 		Turn3DInteraction.keyLeft = Turn3DInteraction.leftAt(
 			changes,
 			Turn3DInteraction.byAKey,
 			frame,
+			ChangeOutbox.sendAChange(message),
 		);
-		ChangeOutbox.sendAChange(message);
 		// the page shows the step of a key as made, so it draws again
 		if (Turn3DInteraction.byAKey) RenderManager.changedHere();
 	}
@@ -453,17 +454,40 @@ class Turn3DInteraction extends SelectionInteraction {
 		changes: Changed3D[],
 		byAKey: boolean,
 		frame: cool.Range2D | null,
+		ticket: cool.InputTicket | null = null,
 	): NonNullable<typeof Turn3DInteraction.keyLeft> {
 		const all = Turn3DInteraction.allOf(changes);
 		return {
 			objectIds: Turn3DInteraction.keyOf(Array.from(all.keys())),
 			partId: changes[0].data.partId,
 			version: changes[0].data.version,
+			ticket: ticket,
 			changes: changes,
 			byAKey: byAKey,
 			transforms: all,
 			frame: frame,
 		};
+	}
+
+	/// whether the answers of the engine are listened to, which is once
+	private static listeningForAnswers: boolean = false;
+
+	/// Forgets where the keys left the objects once an answer reflects the message that carries
+	/// that change. A dropped cache, which names neither objects nor an input, ends it always.
+	private static listenForAnswers(): void {
+		if (Turn3DInteraction.listeningForAnswers) return;
+		Turn3DInteraction.listeningForAnswers = true;
+		RenderManager.onVectorChanged(
+			(answered?: number[], inputSequence?: number) => {
+				const left = Turn3DInteraction.keyLeft;
+				if (!left) return;
+				const reflected =
+					left.ticket && inputSequence !== undefined ?
+						left.ticket.appliedBy(inputSequence)
+					:	answered === undefined;
+				if (reflected) Turn3DInteraction.keyLeft = null;
+			},
+		);
 	}
 
 	/// The key of those objects, the same in any order.
@@ -760,14 +784,20 @@ class Turn3DInteraction extends SelectionInteraction {
 	}
 
 	/*
-		Where the keys last left the objects they turned, while the engine has not answered: the
-		version of the records the turn was worked out on, so a key that comes before the answer
-		goes on from there rather than from the objects as the records still hold them.
+		Where the keys last left the objects they turned, while the engine has not answered, so a
+		key that comes before the answer goes on from there rather than from the objects as the
+		records still hold them. The answer is the one that reflects the message with the ticket.
+		An answer to an earlier step only reflects that step, so the next key still goes on from
+		here. Without a ticket, the answer is any newer version of the records. A whole part that
+		arrives may have changed anything, so it ends this too.
 	*/
 	private static keyLeft: {
 		objectIds: string;
 		partId: cool.VectorPartGuid;
+		// the version of the records the turn was worked out on
 		version: number | string | undefined;
+		// the ticket of the message that carries the change, or null where none does
+		ticket: cool.InputTicket | null;
 		// the change of each scene the objects lie in
 		changes: Changed3D[];
 		// whether a key made the change, which then shows as made until the engine answers
@@ -791,7 +821,7 @@ class Turn3DInteraction extends SelectionInteraction {
 		if (
 			!left ||
 			left.objectIds !== Turn3DInteraction.keyOf(objectIds) ||
-			left.version !== version
+			(!left.ticket && left.version !== version)
 		)
 			return null;
 		return { transforms: new Map(left.transforms), frame: left.frame };
@@ -806,7 +836,7 @@ class Turn3DInteraction extends SelectionInteraction {
 			!left ||
 			!left.byAKey ||
 			left.partId !== data.partId ||
-			left.version !== data.version ||
+			(!left.ticket && left.version !== data.version) ||
 			!cool.Scene3DPainter.isOn()
 		)
 			return [];
