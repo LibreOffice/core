@@ -4413,7 +4413,8 @@ static void ImpExportEnhancedPath( SvXMLExport& rExport,
                     aStrBuffer.append( 'G' );
                     nParameter = 2;
                 } else {
-                    aStrBuffer.setLength( aStrBuffer.getLength() - 1);
+                    if (!aStrBuffer.isEmpty())
+                        aStrBuffer.setLength( aStrBuffer.getLength() - 1);
                     bNeedExtended = true;
                     i += 2;
                 }
