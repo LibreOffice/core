@@ -509,8 +509,8 @@ MYTHES_TARBALL := mythes-1.2.7.tar.xz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
-NSS_SHA256SUM := d37c4871ec83d72f5b98450458d09eb57e068a0b148a7f7cf5f6fa928af9664f
-NSS_TARBALL := nss-3.134-with-nspr-4.41.tar.gz
+NSS_SHA256SUM := 3662ca88eb5e9a8190e56e85a2894ad2c6bf16b5fbb7a4e75f860fd2cfaf6181
+NSS_TARBALL := nss-3.135-with-nspr-4.41.tar.gz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
