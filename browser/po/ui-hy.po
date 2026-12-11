@@ -8,16 +8,17 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-10 20:46+0100\n"
-"PO-Revision-Date: 2026-12-02 17:30+0000\n"
-"Last-Translator: tigran54 <tigran54@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-11 13:00+0000\n"
+"Last-Translator: Tigran Zargaryan "
+"<tigranflib@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Armenian <https://hosted.weblate.org/projects/collabora-"
 "online/collabora-ui/hy/>\n"
-"Language: \n"
+"Language: hy\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.12.1.dev0\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -75,7 +76,7 @@ msgstr "Օգտատերեր առցանց"
 
 #: admin/admin.strings.js:28
 msgid "User Name"
-msgstr "Օգտվողի անուն"
+msgstr "Օգտվողի Անուն"
 
 #: admin/admin.strings.js:29
 msgid "Documents open"
@@ -1469,7 +1470,7 @@ msgstr "Սերվերի URL"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5113
 msgid "Username"
-msgstr "Օգտանուն"
+msgstr "Օգտվողի անուն"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5135
 #: admin/src/integrator/AdminIntegratorSettings.ts:5495
@@ -3629,78 +3630,81 @@ msgstr ""
 
 #: src/control/Control.AIFirstUseNotice.ts:76
 msgid "Using AI for the First Time"
-msgstr ""
+msgstr "ԱԲ-ի կիրառումը առաջին անգամ"
 
 #. TRANSLATORS: {0} is the name of the rating, such as Best
 #: src/control/Control.AIFirstUseNotice.ts:187
 msgid "Green ({0}): an open model on a self-hosted server"
-msgstr ""
+msgstr "Կանաչ ({0}): բաց մոդել ինքնահյուրընկալող սերվերի վրա"
 
 #. TRANSLATORS: {0} is the name of the rating, such as Good
 #: src/control/Control.AIFirstUseNotice.ts:193
 msgid "Orange ({0}): an open model from an online service"
-msgstr ""
+msgstr "Նարնջագույն ({0}): առցանց ծառայությունից բաց մոդել"
 
 #. TRANSLATORS: {0} is the name of the rating, such as Poor
 #: src/control/Control.AIFirstUseNotice.ts:199
 msgid "Red ({0}): a closed model"
-msgstr ""
+msgstr "Կարմիր ({0}): փակ մոդել"
 
 #. TRANSLATORS: {0} is the name of the rating, such as
 #. Unknown
 #: src/control/Control.AIFirstUseNotice.ts:206
 msgid "Gray ({0}): the model is not known"
-msgstr ""
+msgstr "Մոխրագույն ({0}): մոդելը հայտնի չէ"
 
 #. TRANSLATORS: {0} is the name of the AI model, such as llama3.1
 #: src/control/Control.AIFirstUseNotice.ts:216
 msgid "What you type and the content you select are sent to the AI model {0}."
 msgstr ""
+"Ձեր մուտքագրածը և ընտրած բովանդակությունը ուղարկվում են ԱԲ-ն մոդելին {0}։"
 
 #: src/control/Control.AIFirstUseNotice.ts:221
 msgid "What you type and the content you select are sent to an AI model."
-msgstr ""
+msgstr "Ձեր մուտքագրածը և ընտրած բովանդակությունը ուղարկվում են ԱԲ-ն մոդելին։"
 
 #: src/control/Control.AIFirstUseNotice.ts:229
 msgid ""
 "You are about to use an artificial intelligence (AI) feature for the first "
 "time."
-msgstr ""
+msgstr "Դուք պատրաստվում եք առաջին անգամ օգտագործել ԱԲ-ն (AI) գործառույթ։"
 
 #: src/control/Control.AIFirstUseNotice.ts:231
 msgid "The AI Assistant is an AI system, not a person."
-msgstr ""
+msgstr "ԱԲ օգնականը ԱԲ համակարգ է, այլ ոչ թե անձ։"
 
 #: src/control/Control.AIFirstUseNotice.ts:239
 msgid "Its answers can be wrong, so check them before you use them."
 msgstr ""
+"Դրա պատասխանները կարող են սխալ լինել, ուստի ստուգեք դրանք օգտագործելուց առաջ։"
 
 #: src/control/Control.AIFirstUseNotice.ts:259
 msgid ""
 "The AI Assistant and every answer it writes are marked with a sparkle icon."
 msgstr ""
+"ԱԲ օգնականը և նրա գրած յուրաքանչյուր պատասխան նշված են փայլփլող պատկերակով։"
 
 #: src/control/Control.AIFirstUseNotice.ts:272
 msgid "In the AI Assistant, a colored dot rates the AI model in use:"
-msgstr ""
+msgstr "ԱԲ օգնականում գունավոր կետը գնահատում է օգտագործվող ԱԲ մոդելը:"
 
 #: src/control/Control.AIFirstUseNotice.ts:299
 msgid "If you do not want to use AI, select Turn Off AI Assistant."
-msgstr ""
+msgstr "Եթե չեք ցանկանում օգտագործել ԱԲ, ընտրեք «Անջատել ԱԲ օգնականը»:"
 
 #: src/control/Control.AIFirstUseNotice.ts:300
 msgid "You can turn it on again at any time in the AI Assistant tab."
-msgstr ""
+msgstr "Դուք կարող եք այն կրկին միացնել ցանկացած պահի «ԱԲ օգնական» ներդիրում։"
 
 #: src/control/Control.AIFirstUseNotice.ts:306
 #: src/control/Notebookbar.AIAssistantTab.ts:320
 #: src/control/Notebookbar.AIAssistantTab.ts:321
 msgid "Turn Off AI Assistant"
-msgstr ""
+msgstr "Անջատեք ԱԲ օգնականը"
 
 #: src/control/Control.AIFirstUseNotice.ts:319
 msgid "Continue"
-msgstr ""
+msgstr "Շարունակել"
 
 #: src/control/Control.CleanupSidebar.ts:204
 msgid "Images stored with more detail than a slide can show"
@@ -3755,11 +3759,11 @@ msgstr "պատկերները մնացել են մենակ"
 
 #: src/control/Control.CleanupSidebar.ts:362
 msgid "%1 DPI, JPEG quality %2"
-msgstr ""
+msgstr "%1 DPI, JPEG որակ %2"
 
 #: src/control/Control.CleanupSidebar.ts:368
 msgid "%1, for sharing"
-msgstr ""
+msgstr "%1, համօգտագործման համար"
 
 #: src/control/Control.CleanupSidebar.ts:379
 msgid "%1 can be cleaned up"
@@ -3913,9 +3917,8 @@ msgid "Image resolution"
 msgstr "Պատկերի լուծաչափը"
 
 #: src/control/Control.CleanupSidebar.ts:818
-#, fuzzy
 msgid "JPEG quality"
-msgstr "JPEG որակ (%)"
+msgstr "JPEG որակ"
 
 #: src/control/Control.CleanupSidebar.ts:843
 msgid "Prepare for sharing"
@@ -3950,6 +3953,8 @@ msgid ""
 "Scan to find what makes this presentation large, such as big images, hidden "
 "slides and unused master slides."
 msgstr ""
+"Սկանավորեք՝ գտնելու համար, թե ինչն է այս ներկայացումը դարձնում մեծ, օրինակ՝ "
+"մեծ պատկերներ, թաքնված սահիկներ և չօգտագործված գլխավոր սահիկներ:"
 
 #: src/control/Control.CleanupSidebar.ts:1066
 msgid "saves %1"
@@ -4090,7 +4095,7 @@ msgstr "Դուրս գալ"
 
 #: src/control/Control.BackstageView.ts:297
 msgid "Open Options from the File tab of a document"
-msgstr ""
+msgstr "Բացել Ընտրանքները փաստաթղթի «Նիշք» ներդիրից"
 
 #: src/control/Control.BackstageView.ts:362
 msgid "Start something new, or continue where you left off."
@@ -5558,13 +5563,13 @@ msgstr "Էկրանի ընթերցում"
 #: src/control/Control.Menubar.ts:867 src/control/Control.Menubar.ts:1197
 #: src/control/Control.NotebookbarWriter.js:543
 msgid "User Manual"
-msgstr "Օգտագործողի ձեռնարկ"
+msgstr "Օգտվողի ձեռնարկ"
 
 #: src/control/Control.Menubar.ts:474 src/control/Control.Menubar.ts:695
 #: src/control/Control.Menubar.ts:868 src/control/Control.Menubar.ts:1198
 #: src/control/Control.NotebookbarWriter.js:530
 msgid "Show Tour"
-msgstr "Ցույց տալ շրջագայությունը"
+msgstr "Ցուցադրել շրջագայությունը"
 
 #: src/control/Control.Menubar.ts:476 src/control/Control.Menubar.ts:697
 #: src/control/Control.Menubar.ts:870 src/control/Control.Menubar.ts:1200
@@ -6029,7 +6034,7 @@ msgstr "Առաջարկեք ընտրված տվյալների համար գրաֆ
 #: src/control/Notebookbar.AIAssistantTab.ts:258
 #: src/control/Notebookbar.AIAssistantTab.ts:259
 msgid "Turn On AI Assistant"
-msgstr ""
+msgstr "Միացնել ԱԲ օգնականը"
 
 #: src/control/Notebookbar.CalcTableTab.ts:45
 #: src/control/Notebookbar.TableDesignTabBase.ts:54
@@ -6804,7 +6809,7 @@ msgstr "Վարպետ"
 
 #: src/control/Control.NotebookbarImpress.js:568
 msgid "Beginning"
-msgstr ""
+msgstr "Սկիզբ"
 
 #: src/control/Control.NotebookbarImpress.js:569
 #: src/slideshow/PresenterConsole.js:31
@@ -6813,11 +6818,11 @@ msgstr "Ընթացիկ սահիկը"
 
 #: src/control/Control.NotebookbarImpress.js:579
 msgid "Full Screen"
-msgstr ""
+msgstr "Լիաէկրան"
 
 #: src/control/Control.NotebookbarImpress.js:580
 msgid "Window"
-msgstr ""
+msgstr "Պատուհան"
 
 #: src/control/Control.NotebookbarImpress.js:624
 msgid "Start Slide Show"
@@ -6829,7 +6834,7 @@ msgstr "Ներկայացնել"
 
 #: src/control/Control.NotebookbarImpress.js:630
 msgid "Starts the slideshow with the presenting options"
-msgstr ""
+msgstr "Սկսում է սահիկացուցադրումը ներկայացման ընտրանքներով"
 
 #: src/control/Control.NotebookbarImpress.js:639
 #: src/slideshow/SlideShowPresenter.ts:323
@@ -6842,16 +6847,15 @@ msgstr "Դիտեք սահիկները, երբ ներկայացնողը դրան�
 
 #: src/control/Control.NotebookbarImpress.js:650
 msgid "Presenting Options"
-msgstr ""
+msgstr "Ներկայացման ընտրանքներ"
 
 #: src/control/Control.NotebookbarImpress.js:659
 msgid "Present From:"
-msgstr ""
+msgstr "Ներկայացնել այստեղից:"
 
 #: src/control/Control.NotebookbarImpress.js:668
-#, fuzzy
 msgid "View:"
-msgstr "Տեսք"
+msgstr "Տեսք:"
 
 #: src/control/Control.NotebookbarImpress.js:684
 msgid "Shows your notes, next slide, and a timer"
@@ -7290,9 +7294,8 @@ msgid "Checking..."
 msgstr "Ստուգվում է..."
 
 #: src/control/Control.SlideImportPane.tsx:926
-#, fuzzy
 msgid "Closed"
-msgstr "Փակել"
+msgstr "Փակված"
 
 #: src/control/Control.SlideImportPane.tsx:932
 msgid "{0} changed"
@@ -7389,6 +7392,8 @@ msgid ""
 "This file was closed after a time without use. Reload the slides to show "
 "them again."
 msgstr ""
+"Այս նիշքը փակվել է որոշ ժամանակ չօգտագործվելուց հետո։ Վերաբեռնեք սահիկները՝ "
+"դրանք կրկին ցուցադրելու համար։"
 
 #: src/control/Control.SlideImportPane.tsx:1038
 msgid "Choose file…"
@@ -7669,19 +7674,19 @@ msgstr "Բացակայող"
 
 #: src/control/LinkedChapters.tsx:54
 msgid "Moved"
-msgstr ""
+msgstr "Շարժված"
 
 #: src/control/LinkedChapters.tsx:58
 msgid "Changed"
-msgstr ""
+msgstr "Փոխված"
 
 #: src/control/LinkedChapters.tsx:62
 msgid "Up to date"
-msgstr ""
+msgstr "Թարմացված է"
 
 #: src/control/LinkedChapters.tsx:91 src/control/LinkedChapters.tsx:94
 msgid "Linked files"
-msgstr ""
+msgstr "Կապված նիշքեր"
 
 #: src/control/LinkedChapters.tsx:100
 msgid "Look again"
@@ -7689,28 +7694,27 @@ msgstr "Նայեք կրկին"
 
 #: src/control/LinkedChapters.tsx:107
 msgid "Update all"
-msgstr ""
+msgstr "Թարմացնել բոլորը"
 
 #: src/control/LinkedChapters.tsx:129
-#, fuzzy
 msgid "Now: {0}"
-msgstr "Տող {0}"
+msgstr "Հիմա: {0}"
 
 #: src/control/LinkedChapters.tsx:138
 msgid "Update {0}"
-msgstr ""
+msgstr "Թարմացնել {0}"
 
 #: src/control/LinkedChapters.tsx:141
 msgid "Read the file at {0}"
-msgstr ""
+msgstr "Կարդացեք նիշքը այստեղից {0}"
 
 #: src/control/LinkedChapters.tsx:155
 msgid "Link {0} to {1}"
-msgstr ""
+msgstr "Կապել {0}-ն {1}-ին"
 
 #: src/control/LinkedChapters.tsx:168
 msgid "Link to new place"
-msgstr ""
+msgstr "Հղում դեպի նոր վայր"
 
 #: src/control/SlideSectionHeader.tsx:74
 msgid "Toggle section %1"
@@ -7858,6 +7862,8 @@ msgstr "{0}-ը հնարավոր չէր կարդալ։"
 msgid ""
 "{0} was closed after a time without use. Run the update again to load it."
 msgstr ""
+"{0}-ն փակվեց որոշ ժամանակ չօգտագործվելուց հետո։ Կրկին գործարկեք թարմացումը՝ "
+"այն բեռնելու համար։"
 
 #: src/slideimport/SlideLinks.ts:902
 msgid "You do not have access to {0}, so its slides cannot be updated."
@@ -7867,7 +7873,7 @@ msgstr ""
 
 #: src/slideimport/SlideLinks.ts:975
 msgid "The slides of {0} are up to date."
-msgstr ""
+msgstr "{0}-ի սահիկները թարմացված են։"
 
 #: src/slideimport/SlideLinks.ts:1149
 msgid "Cannot update the slides of {0}: source lacks the matching slides"
@@ -8260,11 +8266,11 @@ msgstr "Մուտքագրեք նոր անունը"
 
 #: src/control/Control.UIManager.ts:1564
 msgid "The AI Assistant is turned off."
-msgstr ""
+msgstr "ԱԲ օգնականն անջատված է։"
 
 #: src/control/Control.UIManager.ts:1566
 msgid "You can turn it on again in the AI Assistant tab."
-msgstr ""
+msgstr "Դուք կարող եք այն կրկին միացնել «ԱԲ օգնական» ներդիրում։"
 
 #: src/control/Control.UIManager.ts:2291
 msgid "Hide Menu"
@@ -8492,13 +8498,12 @@ msgid "Unlinked citations"
 msgstr "Անհղում վկայակոչումներ"
 
 #: src/control/Control.Zotero.js:1543
-#, fuzzy
 msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"Մեջբերումներ կապերի անջատումը կխանգարի Collabora Online-ին թարմացնել այս "
-"փաստաթղթի հղումները և մատենագիտությունը։"
+"Մեջբերումներ կապերի անջատումը կխանգարի {productname}-ին այս փաստաթղթում "
+"թարմացնել մեջբերումները և մատենագրությունը։"
 
 #: src/control/HRuler.ts:326
 msgid "First line"
@@ -8654,17 +8659,20 @@ msgstr ""
 #: src/control/Permission.js:984
 msgid "Document recovered after a crash. Save to keep the recovered changes."
 msgstr ""
+"Փաստաթուղթը վերականգնվել է վթարից հետո: Պահեք՝ վերականգնված փոփոխությունները "
+"պահպանելու համար:"
 
 #: src/control/Permission.js:1084
-#, fuzzy
 msgid "Document has been recovered"
-msgstr "Փաստաթուղթը փոփոխվել է"
+msgstr "Փաստաթուղթը վերականգնվել է"
 
 #: src/control/Permission.js:1085
 msgid ""
 "Document was recovered after a crash. What would you like to do with the "
 "recovered changes?"
 msgstr ""
+"Փաստաթուղթը վերականգնվել է վթարից հետո։ Ի՞նչ եք ուզում անել վերականգնված "
+"փոփոխությունների հետ։"
 
 #: src/control/Permission.js:1135
 msgid "Close without saving"
@@ -8901,7 +8909,7 @@ msgstr "Վերանվանվում է..."
 
 #: src/control/Toolbar.js:339
 msgid "Document signing is disabled for remote documents."
-msgstr ""
+msgstr "Հեռավար փաստաթղթերի համար փաստաթղթերի ստորագրումն անջատված է։"
 
 #: src/control/Toolbar.js:971
 msgid "Unable to share"
@@ -8950,7 +8958,7 @@ msgstr "Վերանայվում է"
 #. one
 #: src/control/jsdialog/Control.ContextMenu.ts:462
 msgid "Select Object"
-msgstr ""
+msgstr "Ընտրեք օբյեկտ"
 
 #: src/control/jsdialog/Control.ContextMenu.ts:537
 msgid "Save Image to Server"
@@ -9143,7 +9151,7 @@ msgstr "Համեմատել տեղային փաստաթուղթը"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1798
 msgid "Comparison Options..."
-msgstr ""
+msgstr "Համեմատության տարբերակներ..."
 
 #: src/control/jsdialog/Definitions.Menu.ts:1802
 msgid "Very Tight"
@@ -9327,19 +9335,19 @@ msgstr "Ջրանիշ"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2477
 msgid "To Only Curves"
-msgstr ""
+msgstr "Դեպի Միայն կորեր"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2483
 msgid "To Areas"
-msgstr ""
+msgstr "Դեպի Տիրույթներ"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2489
 msgid "To Only Lines"
-msgstr ""
+msgstr "Դեպի Միայն գծեր"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2501
 msgid "To Lines and Curves"
-msgstr ""
+msgstr "Դեպի Միայն գծեր և կորեր"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2518
 msgid "Eliminate Points"
@@ -9752,6 +9760,8 @@ msgstr "Թույլատրել"
 msgid ""
 "A copy was saved as {filename}. This window still shows the remote document."
 msgstr ""
+"Պատճենը պահպանվել է որպես {filename}: Այս պատուհանը դեռևս ցուցադրում է "
+"հեռավար փաստաթուղթը:"
 
 #: src/app/Socket.ts:2262
 msgid "Server is now reachable. We have to refresh the page now."
@@ -9799,6 +9809,7 @@ msgid ""
 "Document has been changed in storage, so it was reloaded with the new "
 "version."
 msgstr ""
+"Փաստաթուղթը պահեստում փոփոխվել է, ուստի այն վերաբեռնվել է նոր տարբերակով։"
 
 #: src/app/Socket.ts:2728
 msgid ""
@@ -9969,7 +9980,7 @@ msgstr ""
 
 #: src/errormessages.ts:35
 msgid "You do not have access to this document."
-msgstr ""
+msgstr "Դուք այս փաստաթղթին հասանելիություն չունեք։"
 
 #: src/errormessages.ts:37
 msgid ""
@@ -10388,11 +10399,11 @@ msgstr "Մեկնաբանություններ չկան"
 
 #: src/main.js:347
 msgid "Not connected. Your changes are kept on this computer."
-msgstr ""
+msgstr "Միացված չէ։ Ձեր փոփոխությունները պահվում են այս համակարգչում։"
 
 #: src/main.js:368
 msgid "Reconnect"
-msgstr ""
+msgstr "Վերամիացնել"
 
 #: src/main.js:774
 msgid "Warning! The browser you are using is not supported."
@@ -10438,7 +10449,7 @@ msgstr ""
 
 #: src/map/Clipboard.js:1743
 msgid "In a cloud document, paste with these keyboard shortcuts:"
-msgstr ""
+msgstr "Ամպային փաստաթղթում հետարկեք այս ստեղնաշարի կարճանցումներով:"
 
 #: src/map/Clipboard.js:1744
 msgid ""
@@ -10467,7 +10478,7 @@ msgstr "Չեղարկել հատուկ տեղադրումը"
 
 #: src/map/Clipboard.js:1834
 msgid "In a cloud document, paste with the keyboard"
-msgstr ""
+msgstr "Ամպային փաստաթղթում հետարկեք ստեղնաշարի միջոցով"
 
 #: src/map/Clipboard.js:1835
 msgid "Your browser has very limited access to the clipboard"
@@ -10606,10 +10617,9 @@ msgid "Editing slide %1 - click outside or press Esc to finish"
 msgstr "%1 սահիկի խմբագրում - սեղմեք դրսում կամ սեղմեք Esc՝ ավարտելու համար"
 
 #: src/map/handler/Map.VersionBar.js:50
-#, fuzzy
 msgid "Your {productname} server needs updating. Version {0} is available."
 msgstr ""
-"Ձեր Collabora Online սերվերը կարիք ունի թարմացման: Հասանելի է {0} տարբերակը:"
+"Ձեր {productname} սերվերը կարիք ունի թարմացման: {0} տարբերակը հասանելի է:"
 
 #: src/map/handler/Map.WOPI.js:251
 msgid "Creating new file from template..."
@@ -10788,7 +10798,7 @@ msgstr "Սեղմեք՝ շնորհանդեսից դուրս գալու համար
 
 #: src/slideshow/SlideShowPresenter.ts:304
 msgid "%1 is presenting"
-msgstr ""
+msgstr "%1 -ը ներկայացնում է"
 
 #: src/slideshow/SlideShowPresenter.ts:997
 msgid "You are on the first slide"
@@ -10944,7 +10954,7 @@ msgstr "Բարի գալուստ Ներկայացում"
 
 #: introdocs/introdocs.js:21 introdocs/introdocs.js:24
 msgid "Welcome to Text"
-msgstr ""
+msgstr "Բարի գալուստ Text"
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
 msgid "Collabora Online Welcome"

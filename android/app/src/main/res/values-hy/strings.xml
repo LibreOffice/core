@@ -25,7 +25,7 @@
     <string name="pref_filter_summary">Սահմանեք, թե որ նիշքի զտիչը պետք է օգտագործվի լռելյայնորեն։</string>
     <string name="pref_show_debug_info">Ցուցադրել վրիպազերծման տեղեկատվությունը</string>
     <string name="pref_show_debug_info_summary">Միացնել փաստաթղթերի դիտման մեջ վրիպազերծման տեղեկատվությունը ցուցադրելու հնարավորությունը</string>
-    <string name="pref_user_name">Օգտանուն</string>
+    <string name="pref_user_name">Օգտվողի Անուն</string>
     <string name="pref_user_name_info">Օգտագործվում է մեկնաբանություն ավելացնելիս</string>
     <string name="pref_user_name_guest">Հյուր օգտատեր</string>
     <string name="pref_enable_chrome_debugger">Chrome-ի վրիպազերծում</string>
@@ -95,7 +95,7 @@
     <string name="otg_warning">Փորձարարական գործառույթ. Օգտագործեք միայն այն դեպքում, եթե OTG սարքը գրելու հնարավորություն ունի։</string>
     <string name="server_url">Սերվերի URL</string>
     <string name="server_url_and_port">Ամպային սերվերի URL-ը և հանգույցը։</string>
-    <string name="user_name">Օգտանուն</string>
+    <string name="user_name">Օգտվողի անուն</string>
     <string name="password">Գաղտնաբառ</string>
     <string name="up_description">Դեպի ծնող գրացուցակ</string>
     <string name="confirm_label">Հաստատել</string>
