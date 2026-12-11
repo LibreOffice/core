@@ -712,7 +712,8 @@ template <typename rtl_tString> rtl_tString* Alloc(sal_Int32 nLen)
 {
     constexpr auto fix = offsetof(rtl_tString, buffer) + sizeof rtl_tString::buffer;
     rtl_tString * pData
-        = (o3tl::make_unsigned(nLen)
+        = (nLen >= 0
+           && o3tl::make_unsigned(nLen)
            <= ((std::numeric_limits<std::size_t>::max() - fix)
                / sizeof (Char_T<rtl_tString>)))
         ? static_cast<rtl_tString *>(rtl_allocateString(
