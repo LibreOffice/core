@@ -894,6 +894,8 @@ std::vector<unsigned char> PDFiumSignatureImpl::getContents()
 OString PDFiumSignatureImpl::getSubFilter()
 {
     int nSubFilterLen = FPDFSignatureObj_GetSubFilter(mpSignature, nullptr, 0);
+    if (nSubFilterLen <= 0)
+        return OString();
     std::vector<char> aSubFilterBuf(nSubFilterLen);
     FPDFSignatureObj_GetSubFilter(mpSignature, aSubFilterBuf.data(), aSubFilterBuf.size());
     // Buffer is NUL-terminated.
