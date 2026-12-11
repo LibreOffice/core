@@ -159,6 +159,9 @@ QM_FILES = $(TS_FILES:.ts=.qm)
 update-translations:
 	@$(LUPDATE) -no-obsolete -locations none $(srcdir) $(top_srcdir)/windows/coda/CODA -ts $(addprefix $(srcdir)/translations/coda_,$(addsuffix .ts,$(CONF_LANGS)))
 
+# The same name as the target that updates the catalogs in browser/ and macos/
+l10n: update-translations
+
 # Build all translations
 translations: $(QM_FILES)
 
