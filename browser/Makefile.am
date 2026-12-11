@@ -1439,6 +1439,7 @@ BRANDING_OUT = $(DIST_FOLDER)
 endif
 if ENABLE_BRANDING
 BRANDING_SRC = $(srcdir)/branding/brand.sh \
+	$(srcdir)/branding/inline-mask-images.js \
 	$(shell find $(srcdir)/branding/sass $(srcdir)/branding/themes -type f)
 BRANDING_DST = $(BRANDING_OUT)/branding.css
 endif

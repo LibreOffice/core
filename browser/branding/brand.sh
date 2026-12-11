@@ -165,6 +165,14 @@ for i in $(grep -ho "images/.*svg" "$OUTDIR"/branding*.css | sed -e "s/images\//
     fi
 done
 
+# The iOS app web view renders a mask image only when it is inlined in the
+# stylesheet as a data URI, so rewrite every mask that references an svg
+# file. This runs after the image copy above, when the per-theme svg files
+# already sit next to the CSS, so each mask picks up the icon the theme ships.
+for f in "$OUTDIR"/branding*.css; do
+    node "$SRCDIR/inline-mask-images.js" "$f" "$OUTDIR/images"
+done
+
 # Document type icons for the macOS app
 if [ -z "$FLAVOUR_DIR" ] && [ "$(uname)" = Darwin ] && command -v sips > /dev/null 2>&1; then
     "$SRCDIR/generate-document-icons.sh" "$BASE_DIR/styleguide" "$OUTDIR/images"

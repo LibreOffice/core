@@ -266,11 +266,15 @@ html[data-theme=dark] .sidebar.unotoolbutton.selected {
 					background-color: rgba(var(--doc-type), 0.1) !important;
 				}
 			}
-			#closebuttonwrapper #closebutton {
-				background-image: none !important;
-				background-color: rgb(var(--doc-type)) !important;
-				mask-repeat: no-repeat;
-				mask-position: center;
+			@if base.$img-app-close {
+				#closebuttonwrapper #closebutton {
+					background-image: none !important;
+					background-color: rgb(var(--doc-type)) !important;
+					mask-repeat: no-repeat;
+					mask-position: center;
+					mask-image: url(base.$img-app-close);
+					mask-size: base.$img-app-close-size-svg;
+				}
 			}
 			@if not $compact-doctype-logos and base.$img-app-logo-toolbar {
 				#document-header .document-logo {
@@ -281,10 +285,6 @@ html[data-theme=dark] .sidebar.unotoolbutton.selected {
 					mask-image: url(base.$img-app-logo-toolbar);
 					mask-size: 48px;
 				}
-			}
-			#closebuttonwrapper #closebutton {
-				mask-image: url(base.$img-app-close);
-				mask-size: base.$img-app-close-size-svg;
 			}
 		}
 		button.ui-tab.notebookbar {
