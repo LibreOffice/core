@@ -7,6 +7,6 @@ Homepage: https://www.collaboraoffice.com/code/
 Architecture: all
 Depends: coolwsd (>= 1.6.10)
 Conflicts: collabora-online-brand, cloudsuite-brand
-Description: Collabora Online Development Edition (CODE) branding
- The theme of Collabora Online Development Edition for the coolwsd server:
+Description: Collabora Office Development Edition (CODE) branding
+ The theme of Collabora Office Development Edition for the coolwsd server:
  stylesheets, images and the script that names the product.

@@ -4,9 +4,9 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 #
-# Build the brand packages of Collabora Online Development Edition (code-brand)
-# and Collabora Online (collabora-online-brand) from browser/branding. The
-# code-brand package carries the Nextcloud community theme as well, in the
+# Build the brand packages of Collabora Office Development Edition (code-brand)
+# and Collabora Office for Web (collabora-online-brand) from browser/branding.
+# The code-brand package carries the Nextcloud community theme as well, in the
 # nextcloud/ subdirectory that coolwsd serves for theme=nextcloud.
 #
 # Usage: make-brand-packages.sh [options] OUTDIR
@@ -124,7 +124,7 @@ build_package()
         {
             echo "$package ($VERSION) unstable; urgency=medium"
             echo
-            echo "  * Built from browser/branding of Collabora Online $UPSTREAM_VERSION."
+            echo "  * Built from browser/branding of Collabora Office $UPSTREAM_VERSION."
             echo
             echo " -- Collabora Productivity <hello@collaboraoffice.com>  $DATE"
         } | gzip -9n > "$doc/changelog.Debian.gz"

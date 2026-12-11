@@ -7,7 +7,7 @@ Name:           collabora-online-brand
 Version:        @VERSION@
 Release:        @RELEASE@
 Vendor:         Collabora
-Summary:        Collabora Online branding
+Summary:        Collabora Office for Web branding
 License:        Apache-2.0
 URL:            https://www.collaboraoffice.com/
 Source0:        collabora-online-brand.tar.gz
@@ -18,8 +18,8 @@ Obsoletes:      cloudsuite-brand <= 1.0.1
 Provides:       cloudsuite-brand = 1.0.1
 
 %description
-The theme of Collabora Online for the coolwsd server: stylesheets, images
-and the script that names the product.
+The theme of Collabora Office for Web for the coolwsd server: stylesheets,
+images and the script that names the product.
 
 %prep
 tar xzf %SOURCE0

@@ -8,6 +8,6 @@ Architecture: all
 Depends: coolwsd (>= 1.6.10)
 Conflicts: code-brand, cloudsuite-brand
 Provides: cloudsuite-brand
-Description: Collabora Online branding
- The theme of Collabora Online for the coolwsd server: stylesheets, images
- and the script that names the product.
+Description: Collabora Office for Web branding
+ The theme of Collabora Office for Web for the coolwsd server: stylesheets,
+ images and the script that names the product.

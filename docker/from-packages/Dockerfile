@@ -217,7 +217,7 @@ FROM ${runtime_base}
 # some descriptive metadata - docker image inspect
 ARG author
 LABEL author=${author:-"Collabora Productivity Ltd."}
-LABEL description="Collabora Online is a powerful collaborative Office suite that supports all major document, spreadsheet and presentation file formats, which you can integrate into your own infrastructure. Collabora Online provides data security and sovereignty, and is ideally suited to the demands of a modern distributed working environment. Delivering a familiar look and feel, Collabora Online represents a real alternative to other big-brands solutions, giving you control and flexibility."
+LABEL description="Collabora Office for Web is a powerful collaborative Office suite that supports all major document, spreadsheet and presentation file formats, which you can integrate into your own infrastructure. Collabora Office for Web provides data security and sovereignty, and is ideally suited to the demands of a modern distributed working environment. Delivering a familiar look and feel, Collabora Office for Web represents a real alternative to other big-brands solutions, giving you control and flexibility."
 ARG releasenotes
 LABEL release.notes=${releasenotes:-"https://www.collaboraoffice.com/code-26-04-release-notes/"}
 ARG version
