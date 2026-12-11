@@ -108,7 +108,7 @@ AccessibleControlShape::AccessibleControlShape (
     ,   m_bDisposeNativeContext( false )
     ,   m_bWaitingForControl( false )
 {
-    m_pChildManager = new OWrappedAccessibleChildrenManager( comphelper::getProcessComponentContext() );
+    m_pChildManager = new OWrappedAccessibleChildrenManager;
 
     osl_atomic_increment( &m_refCount );
     {

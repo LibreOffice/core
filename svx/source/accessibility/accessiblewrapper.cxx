@@ -30,9 +30,8 @@ using namespace ::com::sun::star::lang;
 
 namespace accessibility
 {
-OWrappedAccessibleChildrenManager::OWrappedAccessibleChildrenManager( const Reference< XComponentContext >& _rxContext )
-    :m_xContext( _rxContext )
-    ,m_bTransientChildren( true )
+OWrappedAccessibleChildrenManager::OWrappedAccessibleChildrenManager()
+    : m_bTransientChildren(true)
 {
 }
 
@@ -97,8 +96,7 @@ Reference< XAccessible > OWrappedAccessibleChildrenManager::getAccessibleWrapper
 
     // not found in the cache, and allowed to create
     // -> new wrapper
-    rtl::Reference<OAccessibleWrapper> xValue
-        = new OAccessibleWrapper(m_xContext, _rxKey, m_aOwningAccessible);
+    rtl::Reference<OAccessibleWrapper> xValue = new OAccessibleWrapper(_rxKey, m_aOwningAccessible);
 
     // see if we do cache children
     if ( !m_bTransientChildren )
@@ -233,10 +231,9 @@ void SAL_CALL OWrappedAccessibleChildrenManager::disposing( const EventObject& _
     }
 }
 
-OAccessibleWrapper::OAccessibleWrapper( const Reference< XComponentContext >& _rxContext,
-        const Reference< XAccessible >& _rxInnerAccessible, const Reference< XAccessible >& _rxParentAccessible )
+OAccessibleWrapper::OAccessibleWrapper(const Reference<XAccessible>& _rxInnerAccessible,
+                                       const Reference<XAccessible>& _rxParentAccessible)
     : OAccessibleWrapper_Base(m_aMutex)
-    , m_xComponentContext(_rxContext)
     ,m_xParentAccessible( _rxParentAccessible )
     ,m_xInnerAccessible( _rxInnerAccessible )
 {
@@ -310,8 +307,7 @@ Reference< XAccessibleContext > SAL_CALL OAccessibleWrapper::getAccessibleContex
         Reference< XAccessibleContext > xInnerContext = m_xInnerAccessible->getAccessibleContext( );
         if ( xInnerContext.is() )
         {
-            xContext = new OAccessibleContextWrapper(m_xComponentContext, xInnerContext, this,
-                                                     m_xParentAccessible);
+            xContext = new OAccessibleContextWrapper(xInnerContext, this, m_xParentAccessible);
             // cache it
             m_aContext = unotools::WeakReference<OAccessibleContextWrapper>(xContext);
         }
@@ -401,7 +397,6 @@ css::uno::Sequence<css::uno::Type> SAL_CALL OAccessibleContextWrapper::getTypes(
 }
 
 OAccessibleContextWrapper::OAccessibleContextWrapper(
-    const Reference<XComponentContext>& _rxContext,
     const Reference<XAccessibleContext>& _rxInnerAccessibleContext,
     const rtl::Reference<OAccessibleWrapper>& rpOwningAccessible,
     const Reference<XAccessible>& _rxParentAccessible)
@@ -410,7 +405,7 @@ OAccessibleContextWrapper::OAccessibleContextWrapper(
     , m_pOwningAccessible(rpOwningAccessible)
     ,m_xParentAccessible( _rxParentAccessible )
     // initialize the mapper for our children
-    , m_xChildMapper(new OWrappedAccessibleChildrenManager(_rxContext))
+    , m_xChildMapper(new OWrappedAccessibleChildrenManager)
     , m_nNotifierClient(0)
 {
     // determine if we're allowed to cache children

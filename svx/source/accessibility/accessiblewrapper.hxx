@@ -37,8 +37,6 @@
 #include <rtl/ref.hxx>
 #include <unotools/weakref.hxx>
 
-namespace com::sun::star::uno { class XComponentContext; }
-
 namespace accessibility
 {
 
@@ -55,7 +53,6 @@ class OAccessibleWrapper final : public cppu::BaseMutex, public OAccessibleWrapp
 
 {
 private:
-    css::uno::Reference<css::uno::XComponentContext> m_xComponentContext;
     css::uno::Reference< css::accessibility::XAccessible >
             m_xParentAccessible;
     unotools::WeakReference<OAccessibleContextWrapper> m_aContext;
@@ -67,8 +64,6 @@ private:
 
 public:
     /** ctor
-        @param _rxContext
-            a service factory
 
         @param _rxInnerAccessible
             the object to wrap
@@ -77,7 +72,6 @@ public:
             The XAccessible which is our parent
     */
     OAccessibleWrapper(
-        const css::uno::Reference< css::uno::XComponentContext >&     _rxContext,
         const css::uno::Reference< css::accessibility::XAccessible >& _rxInnerAccessible,
         const css::uno::Reference< css::accessibility::XAccessible >& _rxParentAccessible
     );
@@ -142,9 +136,6 @@ private:
 public:
     /** ctor
 
-        @param _rxContext
-            a service factory
-
         @param _rxInnerAccessibleContext
             the object to wrap
 
@@ -158,7 +149,6 @@ public:
             The XAccessible to return in the getAccessibleParent call
     */
     OAccessibleContextWrapper(
-        const css::uno::Reference< css::uno::XComponentContext >& _rxContext,
         const css::uno::Reference< css::accessibility::XAccessibleContext >& _rxInnerAccessibleContext,
         const rtl::Reference<OAccessibleWrapper>& rpOwningAccessible,
         const css::uno::Reference< css::accessibility::XAccessible >& _rxParentAccessible
@@ -227,8 +217,6 @@ typedef ::cppu::WeakImplHelper<   css::lang::XEventListener
 */
 class OWrappedAccessibleChildrenManager final : public OWrappedAccessibleChildrenManager_Base
 {
-    css::uno::Reference< css::uno::XComponentContext >
-                            m_xContext;
     css::uno::WeakReference< css::accessibility::XAccessible >
                             m_aOwningAccessible;    // the XAccessible which belongs to the XAccessibleContext which we work for
     AccessibleMap           m_aChildrenMap;         // for caching children
@@ -236,9 +224,7 @@ class OWrappedAccessibleChildrenManager final : public OWrappedAccessibleChildre
 
 public:
     /// ctor
-    OWrappedAccessibleChildrenManager(
-        const css::uno::Reference< css::uno::XComponentContext >& _rxContext
-    );
+    OWrappedAccessibleChildrenManager();
 
     /** specifies if the children are to be considered transient (i.e.: not cached)
         <p>to be called only once per lifetime</p>
