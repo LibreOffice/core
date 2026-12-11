@@ -111,6 +111,33 @@ describe(['tagdesktop'], 'Top toolbar tests.', { testIsolation: false }, functio
 		cy.cGet('.table-column-resize-marker').should('not.exist');
 	});
 
+	it('Arrow keys move in the insert table grid as soon as it opens.', function() {
+		helper.setDummyClipboardForCopy();
+		desktopHelper.getNbIcon('InsertTable', 'Home').click();
+		cy.cGet('.inserttable-grid').should('be.visible');
+
+		// No Tab first: the focus has to start on the first cell.
+		cy.getFrameWindow().should(function(win) {
+			expect(win.document.activeElement.getAttribute('aria-label')).to.equal('1x1');
+		});
+		cy.realPress('ArrowRight');
+		cy.realPress('ArrowRight');
+		cy.realPress('ArrowDown');
+		cy.getFrameWindow().should(function(win) {
+			expect(win.document.activeElement.getAttribute('aria-label')).to.equal('2x3');
+		});
+
+		cy.realPress('Enter');
+		cy.cGet('.inserttable-grid').should('not.exist');
+		helper.typeIntoDocument('{ctrl}a');
+		helper.copy();
+		cy.cGet('#copy-paste-container table tr').should('have.length', 2);
+		cy.cGet('#copy-paste-container table tr:first-child td').should('have.length', 3);
+		helper.typeIntoDocument('{ctrl}a');
+		helper.typeIntoDocument('{shift}{del}');
+		cy.cGet('.table-column-resize-marker').should('not.exist');
+	});
+
 	it('Insert image.', function() {
 		desktopHelper.getNbIcon('InsertGraphic', 'Home').click();
 		cy.cGet('#insertgraphic[type=file]').attachFile('/desktop/writer/image_to_insert.png');

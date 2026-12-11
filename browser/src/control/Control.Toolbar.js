@@ -315,6 +315,23 @@ var highlightTableFunction = function(event) {
 	lastHighlightedCell.attr('title', `${col} x ${row}`);
 };
 
+// Arrow keys move one cell in the grid, and stop at its edges.
+var moveInTableFunction = function(event) {
+	var steps = {ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0]};
+	var step = steps[event.key];
+	if (!step || event.target.tagName !== 'BUTTON')
+		return;
+	var cell = event.target;
+	var row = cell.parentElement;
+	var rows = row.parentElement.children;
+	var r = Array.prototype.indexOf.call(rows, row) + step[0];
+	var c = Array.prototype.indexOf.call(row.children, cell) + step[1];
+	if (r >= 0 && r < rows.length && c >= 0 && c < rows[r].children.length)
+		rows[r].children[c].focus();
+	event.preventDefault();
+	event.stopPropagation();
+};
+
 function getInsertTablePopupElements(closeCallback) {
 	lastClosePopupCallback = closeCallback;
 
@@ -325,6 +342,7 @@ function getInsertTablePopupElements(closeCallback) {
 	grid.setAttribute('role', 'grid');
 	grid.onmouseover = highlightTableFunction;
 	grid.onclick = sendInsertTableFunction;
+	grid.onkeydown = moveInTableFunction;
 
 	container.textContent = '\n';
 	container.appendChild(grid);
@@ -339,12 +357,13 @@ function getInsertTablePopupElements(closeCallback) {
 	const popUp = document.createElement('div');
 	popUp.id = 'inserttable-popup';
 	popUp.className = 'inserttable-pop ui-widget ui-corner-all';
-	popUp.tabIndex = 0;
 
 	wrapperContainer.appendChild(wrapper);
 	wrapperContainer.appendChild(popUp);
 
 	popUp.appendChild(grid);
+
+	focusFirstCellOnOpen(grid);
 
 	return wrapperContainer;
 }
@@ -733,7 +752,7 @@ function insertShapes(shapeType, grid = document.getElementsByClassName('inserts
 	}
 }
 
-function focusFirstShapeOnOpen(grid) {
+function focusFirstCellOnOpen(grid) {
 	app.layoutingService.appendLayoutingTask(function () {
 		const focusables = JSDialog.GetFocusableElements(grid);
 		if (focusables && focusables.length)
@@ -781,7 +800,7 @@ function getShapesPopupElements(closeCallback) {
 
 	popUp.appendChild(grid);
 
-	focusFirstShapeOnOpen(grid);
+	focusFirstCellOnOpen(grid);
 
 	return wrapperContainer;
 }
@@ -815,7 +834,7 @@ function getGridPopupElements(shapeType, width, closeCallback) {
 	wrapperContainer.appendChild(popUp);
 	popUp.appendChild(grid);
 
-	focusFirstShapeOnOpen(grid);
+	focusFirstCellOnOpen(grid);
 
 	return wrapperContainer;
 }
