@@ -506,6 +506,15 @@ void SwTextPortion::SetSpacing( SwTextFormatInfo &rInf, SwTextGuess const &rGues
     sal_Int32 nLetterCount = sal_Int32(rGuess.BreakPos()) -
             sal_Int32(rInf.GetLineStart()) - nZeroWidthCharCount;
 
+    // adjust letter count at breaking inside a hyphenated compound word:
+    // no blank space after the break point at the hard hyphen (or en-dash, em-dash etc.)
+    if ( !nHyphenWidth && rGuess.BreakPos() < TextFrameIndex(rInf.GetText().getLength()) )
+    {
+         sal_Unicode cChar = rInf.GetText()[sal_Int32(rGuess.BreakPos())];
+         if ( cChar != CH_BLANK && cChar != CH_FULL_BLANK && cChar != CH_SIX_PER_EM )
+             nLetterCount++;
+    }
+
     // letter spacing/character to be added or subtracted to get the desired word spacing
     float fLetterSpacingForDesiredWordSpacing =
         nLetterCount > 0 ? (((fSpaceNormal - nWidthOf10Spaces/10.0) * nSpaces) / nLetterCount) : 0;
