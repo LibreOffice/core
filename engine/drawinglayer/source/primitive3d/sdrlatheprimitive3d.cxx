@@ -71,7 +71,8 @@ namespace drawinglayer::primitive3d
                 std::vector< basegfx::B3DPolyPolygon > aFill;
                 extractPlanesFromSlice(aFill, rSliceVector,
                     bCreateNormals, getSmoothNormals(), getSmoothLids(), bClosedRotation,
-                    0.85, 0.6, bCreateTextureCoordinatesX || bCreateTextureCoordinatesY, aTexTransform);
+                    0.85, 0.6, bCreateTextureCoordinatesX || bCreateTextureCoordinatesY, aTexTransform,
+                    getDiagonal());
 
                 // get full range
                 const basegfx::B3DRange aRange(getRangeFrom3DGeometry(aFill));

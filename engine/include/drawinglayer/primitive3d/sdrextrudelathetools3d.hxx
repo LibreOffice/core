@@ -105,7 +105,8 @@ namespace drawinglayer::primitive3d
             double fSmoothNormalsMix,
             double fSmoothLidsMix,
             bool bCreateTextureCoordinates,
-            const basegfx::B2DHomMatrix& rTexTransform);
+            const basegfx::B2DHomMatrix& rTexTransform,
+            double fDiagonal = 0.0);
 
         void DRAWINGLAYER_DLLPUBLIC createReducedOutlines(
             const geometry::ViewInformation3D& rViewInformation,

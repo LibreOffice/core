@@ -978,6 +978,7 @@ namespace cool {
 					lathe ?
 						Scene3D.latheTextureTransform
 					:	Scene3D.extrudeTextureTransform(primitive),
+					Scene3D.bevelSlices(primitive),
 				);
 			} else {
 				Scene3D.forEachFace(primitive, (face: PolyPolygon3D) => {
@@ -1022,6 +1023,13 @@ namespace cool {
 						) ?? null,
 				}));
 			return textured ? Scene3D.withTextures(primitive, faces) : faces;
+		}
+
+		/// How many slices make the quarter round of a bevel, as the engine counts them: more the
+		/// wider the bevel is, one up to a diagonal of 1/16.
+		private static bevelSlices(primitive: Primitive3D): number {
+			const diagonal = primitive.diagonal ?? 0;
+			return Math.min(8, Math.max(1, Math.ceil(diagonal * 16)));
 		}
 
 		/// Whether the fill of the object lays a texture over it: a gradient, a hatch, a picture
@@ -1611,6 +1619,139 @@ namespace cool {
 			}
 		}
 
+		/*
+			The faces of a bevel between a side and a lid, the side's points being those of the body
+			and the lid's those of the lid. With slices, the bevel is a quarter round: the slices
+			lie on it from the side to the lid, round the corner the side and the lid's plane would
+			make. A point of the side and its point of the lid span their own quarter, so the rings
+			of points join from one face to the next, whatever the bevel is wide at each corner. A
+			normal turns from the side's to the lid's by the angle on the quarter, and the texture
+			runs from the side's to the lid's. Without slices it is the one flat strip.
+		*/
+		private static bevelFill(
+			target: LitFace3D[],
+			side: NormalPolyPolygon,
+			lid: NormalPolyPolygon,
+			textureSide: number,
+			textureLid: number,
+			sideFirst: boolean,
+			slices: number,
+			withNormals: boolean,
+			withTextures: boolean,
+		): void {
+			const fill = (
+				from: NormalPolyPolygon,
+				to: NormalPolyPolygon,
+				textureFrom: number,
+				textureTo: number,
+			): void =>
+				sideFirst ?
+					Scene3D.inBetweenFill(
+						target,
+						from,
+						to,
+						textureFrom,
+						textureTo,
+						withNormals,
+						withTextures,
+					)
+				:	Scene3D.inBetweenFill(
+						target,
+						to,
+						from,
+						textureTo,
+						textureFrom,
+						withNormals,
+						withTextures,
+					);
+			if (slices < 2) {
+				fill(side, lid, textureSide, textureLid);
+				return;
+			}
+			// every ring, the side and the lid included, lies on the quarter rounds with their
+			// normals, so the light runs on from the side over the round into the lid
+			const rings: NormalPolyPolygon[] = [];
+			for (let slice = 0; slice <= slices; ++slice) {
+				const share = slice / slices;
+				const angle = (share * Math.PI) / 2;
+				rings.push(
+					side.map((sidePolygon: NormalPolygon, at: number) => {
+						const lidPolygon = lid[at];
+						// the lid's plane, facing from the side towards the lid
+						let up = Scene3D.planeNormal(lidPolygon?.points ?? []);
+						const count = Math.min(
+							sidePolygon.points.length,
+							lidPolygon?.points.length ?? 0,
+						);
+						const points: Point3D[] = [];
+						const normals: Point3D[] = [];
+						for (let index = 0; index < count; ++index) {
+							const onTheSide = sidePolygon.points[index];
+							const onTheLid = lidPolygon.points[index];
+							let height = onTheLid.minus(onTheSide).dot(up);
+							if (height < 0) {
+								up = up.times(-1);
+								height = -height;
+							}
+							// from the corner over the side in the lid's plane to the lid
+							const corner = onTheSide.plus(up.times(height));
+							const inwards = onTheLid.minus(corner);
+							const width = inwards.length();
+							if (height > 1e-12 && width > 1e-12) {
+								points.push(
+									onTheSide
+										.plus(inwards.times(1 - Math.cos(angle)))
+										.plus(up.times(height * Math.sin(angle))),
+								);
+								// across the quarter round, out of it
+								normals.push(
+									Scene3D.unit(
+										inwards
+											.times((-height * Math.cos(angle)) / width)
+											.plus(up.times(width * Math.sin(angle))),
+									),
+								);
+							} else {
+								points.push(onTheSide.towards(onTheLid, share));
+								normals.push(
+									Scene3D.turned(
+										sidePolygon.normals[index],
+										lidPolygon.normals[index],
+										share,
+									),
+								);
+							}
+						}
+						return {
+							points: points,
+							closed: sidePolygon.closed,
+							normals: normals,
+							textures: points.map(() => ({ x: 0, y: 0 })),
+						};
+					}),
+				);
+			}
+			for (let slice = 0; slice < slices; ++slice)
+				fill(
+					rings[slice],
+					rings[slice + 1],
+					textureSide + ((textureLid - textureSide) * slice) / slices,
+					textureSide + ((textureLid - textureSide) * (slice + 1)) / slices,
+				);
+		}
+
+		/// One normal turned towards another by that share of the angle between them.
+		private static turned(from: Point3D, to: Point3D, share: number): Point3D {
+			const angle = Math.acos(Math.max(-1, Math.min(1, from.dot(to))));
+			if (angle < 1e-6 || Math.PI - angle < 1e-6)
+				return Scene3D.unit(from.towards(to, share));
+			return Scene3D.unit(
+				from
+					.times(Math.sin((1 - share) * angle))
+					.plus(to.times(Math.sin(share * angle))),
+			);
+		}
+
 		/// A lid as a face, turned round where asked as basegfx flips a polygon: the first point
 		/// stays first.
 		private static lidFace(
@@ -1665,6 +1806,7 @@ namespace cool {
 			textureTransform: (texture: TexturePoint) => TexturePoint = (
 				texture: TexturePoint,
 			) => texture,
+			bevelSlices: number = 0,
 		): LitFace3D[] {
 			const fill: LitFace3D[] = [];
 			const edgeRounding: LitFace3D[] = [];
@@ -1749,7 +1891,12 @@ namespace cool {
 									Scene3D.planeNormal(front[0].points).times(-1)
 								:	new Point3D(0, 0, -1),
 							);
-							if (slant) {
+							if (slant && bevelSlices > 1) {
+								// the edge is round, so the side and the lid keep their own
+								// normals and the slices turn from one to the other
+								polAA = Scene3D.copied(polA);
+								previous = Scene3D.copied(front);
+							} else if (slant) {
 								Scene3D.inBetweenNormals(polAA, previous);
 								if (smoothNormals)
 									Scene3D.mixNormals(polA, polAA, smoothNormalsMix);
@@ -1767,7 +1914,7 @@ namespace cool {
 							}
 						}
 						if (slant)
-							Scene3D.inBetweenFill(
+							Scene3D.bevelFill(
 								edgeRounding,
 								polAA,
 								previous,
@@ -1775,6 +1922,8 @@ namespace cool {
 								createTextures ?
 									(heightAt - heights[(at + loops - 1) % loops]) * perHeight
 								:	0,
+								true,
+								bevelSlices,
 								createNormals,
 								createTextures,
 							);
@@ -1806,7 +1955,12 @@ namespace cool {
 									Scene3D.planeNormal(back[0].points)
 								:	new Point3D(0, 0, 1),
 							);
-							if (slant) {
+							if (slant && bevelSlices > 1) {
+								// the edge is round, so the side and the lid keep their own
+								// normals and the slices turn from one to the other
+								polBB = Scene3D.copied(polB);
+								next = Scene3D.copied(back);
+							} else if (slant) {
 								Scene3D.inBetweenNormals(next, polBB);
 								if (smoothNormals)
 									Scene3D.mixNormals(polB, polBB, smoothNormalsMix);
@@ -1823,15 +1977,17 @@ namespace cool {
 							}
 						}
 						if (slant)
-							Scene3D.inBetweenFill(
+							Scene3D.bevelFill(
 								edgeRounding,
-								next,
 								polBB,
+								next,
+								createTextures ? (heightAt + heights[at]) * perHeight : 0,
 								createTextures ?
 									(heightAt + heights[at] + heights[(at + 1) % loops]) *
 										perHeight
 								:	0,
-								createTextures ? (heightAt + heights[at]) * perHeight : 0,
+								false,
+								bevelSlices,
 								createNormals,
 								createTextures,
 							);

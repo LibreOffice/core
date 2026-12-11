@@ -32,6 +32,8 @@
 #include <basegfx/matrix/b3dhommatrix.hxx>
 #include <basegfx/polygon/b2dpolygontools.hxx>
 #include <drawinglayer/geometry/viewinformation3d.hxx>
+#include <algorithm>
+#include <cmath>
 #include <numeric>
 
 
@@ -287,6 +289,148 @@ namespace
                 rPolA.setB3DPolygon(a, aSubA);
                 rPolB.setB3DPolygon(a, aSubB);
             }
+        }
+    }
+
+    // one normal turned towards the other by that share of the angle between them
+    basegfx::B3DVector impTurnedNormal(
+        const basegfx::B3DVector& rFrom,
+        const basegfx::B3DVector& rTo,
+        double fShare)
+    {
+        const double fAngle(acos(std::clamp(rFrom.scalar(rTo), -1.0, 1.0)));
+        basegfx::B3DVector aRetval;
+
+        if(fAngle < 1e-6 || M_PI - fAngle < 1e-6)
+        {
+            aRetval = rFrom * (1.0 - fShare) + rTo * fShare;
+        }
+        else
+        {
+            aRetval = rFrom * sin((1.0 - fShare) * fAngle) + rTo * sin(fShare * fAngle);
+        }
+
+        aRetval.normalize();
+        return aRetval;
+    }
+
+    // the stripes of a rounded edge: more the wider the edge is, one up to a diagonal of 1/16
+    sal_uInt32 impBevelStripes(double fDiagonal)
+    {
+        return static_cast<sal_uInt32>(std::clamp(std::ceil(fDiagonal * 16.0), 1.0, 8.0));
+    }
+
+    /*
+        The faces of a rounded edge between the side and the lid, rSide holding the points of the
+        side and rLid those of the lid. With more than one stripe the stripes lie on a quarter
+        round from the side to the lid, round the corner the side and the plane of the lid make.
+        Each point of the side spans its own quarter to its point of the lid, so the stripes of
+        neighbouring faces share their points whatever the edge is wide there. A normal turns
+        from the side's to the lid's by the angle on the quarter, the texture runs from the side
+        to the lid. bSideFirst gives the order the faces take their two polygons in.
+        With more than one stripe each point takes the normal of its quarter round, from the
+        direction of the side at the side to the one of the lid at the lid.
+    */
+    void impAddBevelFill(
+        basegfx::B3DPolyPolygon& rTarget,
+        const basegfx::B3DPolyPolygon& rSide,
+        const basegfx::B3DPolyPolygon& rLid,
+        double fTexSide,
+        double fTexLid,
+        bool bSideFirst,
+        sal_uInt32 nStripes,
+        bool bCreateNormals,
+        bool bCreateTextureCoordinates)
+    {
+        const auto aFill = [&](const basegfx::B3DPolyPolygon& rFrom, const basegfx::B3DPolyPolygon& rTo,
+                               double fTexFrom, double fTexTo)
+        {
+            if(bSideFirst)
+                impAddInBetweenFill(rTarget, rFrom, rTo, fTexFrom, fTexTo, bCreateNormals, bCreateTextureCoordinates);
+            else
+                impAddInBetweenFill(rTarget, rTo, rFrom, fTexTo, fTexFrom, bCreateNormals, bCreateTextureCoordinates);
+        };
+
+        if(nStripes < 2)
+        {
+            aFill(rSide, rLid, fTexSide, fTexLid);
+            return;
+        }
+
+        const sal_uInt32 nPolygonCount(std::min(rSide.count(), rLid.count()));
+        basegfx::B3DPolyPolygon aPrevious;
+
+        for(sal_uInt32 nStripe(0); nStripe <= nStripes; nStripe++)
+        {
+            const double fShare(double(nStripe) / nStripes);
+            basegfx::B3DPolyPolygon aRing(rSide);
+
+            {
+                const double fAngle(fShare * M_PI_2);
+
+                for(sal_uInt32 a(0); a < nPolygonCount; a++)
+                {
+                    basegfx::B3DPolygon aSub(rSide.getB3DPolygon(a));
+                    const basegfx::B3DPolygon& rSubLid(rLid.getB3DPolygon(a));
+                    // the plane of the lid, facing from the side towards the lid
+                    basegfx::B3DVector aUp(rSubLid.getNormal());
+                    const sal_uInt32 nPointCount(std::min(aSub.count(), rSubLid.count()));
+
+                    for(sal_uInt32 b(0); b < nPointCount; b++)
+                    {
+                        const basegfx::B3DPoint aOnTheSide(aSub.getB3DPoint(b));
+                        const basegfx::B3DPoint aOnTheLid(rSubLid.getB3DPoint(b));
+                        double fHeight(basegfx::B3DVector(aOnTheLid - aOnTheSide).scalar(aUp));
+
+                        if(fHeight < 0.0)
+                        {
+                            aUp = -aUp;
+                            fHeight = -fHeight;
+                        }
+
+                        // from the corner over the side in the plane of the lid to the lid
+                        const basegfx::B3DPoint aCorner(aOnTheSide + aUp * fHeight);
+                        const basegfx::B3DVector aInwards(aOnTheLid - aCorner);
+
+                        const double fWidth(aInwards.getLength());
+
+                        if(fHeight > 1e-12 && fWidth > 1e-12)
+                        {
+                            aSub.setB3DPoint(b, aOnTheSide + aInwards * (1.0 - cos(fAngle))
+                                                    + aUp * (fHeight * sin(fAngle)));
+
+                            if(bCreateNormals)
+                            {
+                                // across the quarter round, out of it
+                                basegfx::B3DVector aNormal(aInwards * (-fHeight * cos(fAngle) / fWidth)
+                                                           + aUp * (fWidth * sin(fAngle)));
+                                aNormal.normalize();
+                                aSub.setNormal(b, aNormal);
+                            }
+                        }
+                        else
+                        {
+                            aSub.setB3DPoint(b, basegfx::interpolate(aOnTheSide, aOnTheLid, fShare));
+
+                            if(bCreateNormals)
+                            {
+                                aSub.setNormal(b, impTurnedNormal(aSub.getNormal(b), rSubLid.getNormal(b), fShare));
+                            }
+                        }
+                    }
+
+                    aRing.setB3DPolygon(a, aSub);
+                }
+            }
+
+            if(nStripe)
+            {
+                aFill(aPrevious, aRing,
+                      fTexSide + (fTexLid - fTexSide) * (nStripe - 1) / nStripes,
+                      fTexSide + (fTexLid - fTexSide) * fShare);
+            }
+
+            aPrevious = aRing;
         }
     }
 
@@ -584,9 +728,11 @@ namespace drawinglayer::primitive3d
             double fSmoothNormalsMix,
             double fSmoothLidsMix,
             bool bCreateTextureCoordinates,
-            const basegfx::B2DHomMatrix& rTexTransform)
+            const basegfx::B2DHomMatrix& rTexTransform,
+            double fDiagonal)
         {
             const sal_uInt32 nNumSlices(rSliceVector.size());
+            const sal_uInt32 nBevelStripes(impBevelStripes(fDiagonal));
 
             if(!nNumSlices)
                 return;
@@ -681,7 +827,14 @@ namespace drawinglayer::primitive3d
 
                                     impSetNormal(aFront, aNormal);
 
-                                    if(bHasSlant)
+                                    if(bHasSlant && nBevelStripes > 1)
+                                    {
+                                        // the edge is round, so the side and the lid keep their
+                                        // own normals and the stripes turn from one to the other
+                                        aPolAA = aPolA;
+                                        aPrev = aFront;
+                                    }
+                                    else if(bHasSlant)
                                     {
                                         impCreateInBetweenNormals(aPolAA, aPrev);
 
@@ -736,7 +889,7 @@ namespace drawinglayer::primitive3d
                                         fTexStop = (fTexHeightPos - aTexHeightArray[(a + nLoopCount - 1) % nLoopCount]) * fInvTexHeight;
                                     }
 
-                                    impAddInBetweenFill(aEdgeRounding, aPolAA, aPrev, fTexStart, fTexStop, bCreateNormals, bCreateTextureCoordinates);
+                                    impAddBevelFill(aEdgeRounding, aPolAA, aPrev, fTexStart, fTexStop, true, nBevelStripes, bCreateNormals, bCreateTextureCoordinates);
                                 }
 
                                 aFront.flip();
@@ -773,7 +926,14 @@ namespace drawinglayer::primitive3d
                                     const basegfx::B3DVector aNormal(aBack.count() ? aBack.getB3DPolygon(0).getNormal() : basegfx::B3DVector(0.0, 0.0, 1.0));
                                     impSetNormal(aBack, aNormal);
 
-                                    if(bHasSlant)
+                                    if(bHasSlant && nBevelStripes > 1)
+                                    {
+                                        // the edge is round, so the side and the lid keep their
+                                        // own normals and the stripes turn from one to the other
+                                        aPolBB = aPolB;
+                                        aNext = aBack;
+                                    }
+                                    else if(bHasSlant)
                                     {
                                         impCreateInBetweenNormals(aNext, aPolBB);
 
@@ -828,7 +988,7 @@ namespace drawinglayer::primitive3d
                                         fTexStop = (fTexHeightPos + aTexHeightArray[a]) * fInvTexHeight;
                                     }
 
-                                    impAddInBetweenFill(aEdgeRounding, aNext, aPolBB, fTexStart, fTexStop, bCreateNormals, bCreateTextureCoordinates);
+                                    impAddBevelFill(aEdgeRounding, aPolBB, aNext, fTexStop, fTexStart, false, nBevelStripes, bCreateNormals, bCreateTextureCoordinates);
                                 }
 
                                 rFill.push_back(aBack);
