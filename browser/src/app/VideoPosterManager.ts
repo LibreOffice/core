@@ -155,7 +155,7 @@ class VideoPosterManager {
 		const video = this._queue.shift();
 		if (!video) return;
 		this._capturing = true;
-		this.captureFrame(video.url)
+		this.captureFrame(video.url, { width: video.width, height: video.height })
 			.catch(() => null)
 			.then((blob: Blob | null) => {
 				this._capturing = false;
@@ -176,10 +176,56 @@ class VideoPosterManager {
 		this._map.fire('videoposter', { file: file, id: id });
 	}
 
-	// The frame of the video at the poster time, as a JPEG no larger than
-	// maxPosterSide, or null when the video cannot be played here or takes
-	// too long.
-	public captureFrame(url: string): Promise<Blob | null> {
+	/*
+		The size of the poster of a video and the place of the video's frame in it, in pixels.
+	*/
+	public static posterLayout(
+		videoWidth: number,
+		videoHeight: number,
+		boxWidth: number,
+		boxHeight: number,
+	): {
+		width: number;
+		height: number;
+		frame: { x: number; y: number; width: number; height: number };
+	} {
+		const videoAspect = videoWidth / videoHeight;
+		const boxAspect =
+			boxWidth > 0 && boxHeight > 0 ? boxWidth / boxHeight : videoAspect;
+		// Bars at the sides where the box is wider than the frame, above and below otherwise.
+		const barsAtTheSides = boxAspect >= videoAspect;
+		const fullWidth = barsAtTheSides ? videoHeight * boxAspect : videoWidth;
+		const fullHeight = barsAtTheSides ? videoHeight : videoWidth / boxAspect;
+		const scale = Math.min(
+			1,
+			VideoPosterManager.maxPosterSide / Math.max(fullWidth, fullHeight),
+		);
+		const width = Math.max(1, Math.round(fullWidth * scale));
+		const height = Math.max(1, Math.round(fullHeight * scale));
+		const frameWidth =
+			barsAtTheSides ? Math.max(1, Math.round(height * videoAspect)) : width;
+		const frameHeight =
+			barsAtTheSides ? height : Math.max(1, Math.round(width / videoAspect));
+		return {
+			width: width,
+			height: height,
+			frame: {
+				x: Math.floor((width - frameWidth) / 2),
+				y: Math.floor((height - frameHeight) / 2),
+				width: frameWidth,
+				height: frameHeight,
+			},
+		};
+	}
+
+	// The frame of the video at the poster time, as a JPEG at the shape of
+	// the video's box, no larger than maxPosterSide, or null when the video
+	// cannot be played here or takes too long. The box is the size the video
+	// has on the slide, in any unit, since only its shape matters.
+	public captureFrame(
+		url: string,
+		box: { width: number; height: number } = { width: 0, height: 0 },
+	): Promise<Blob | null> {
 		return new Promise<Blob | null>((resolve) => {
 			const video = document.createElement('video');
 			video.muted = true;
@@ -207,7 +253,7 @@ class VideoPosterManager {
 
 			video.addEventListener('error', () => finish(null));
 			video.addEventListener('loadedmetadata', () => {
-				if (video.videoWidth === 0) {
+				if (video.videoWidth === 0 || video.videoHeight === 0) {
 					finish(null);
 					return;
 				}
@@ -217,35 +263,44 @@ class VideoPosterManager {
 				if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
 					video.addEventListener(
 						'loadeddata',
-						() => this._draw(video, finish),
+						() => this._draw(video, box, finish),
 						{
 							once: true,
 						},
 					);
 					return;
 				}
-				this._draw(video, finish);
+				this._draw(video, box, finish);
 			});
 			video.src = url;
 		});
 	}
 
-	private _draw(video: HTMLVideoElement, finish: (blob: Blob | null) => void) {
-		const scale = Math.min(
-			1,
-			VideoPosterManager.maxPosterSide /
-				Math.max(video.videoWidth, video.videoHeight),
+	private _draw(
+		video: HTMLVideoElement,
+		box: { width: number; height: number },
+		finish: (blob: Blob | null) => void,
+	) {
+		const layout = VideoPosterManager.posterLayout(
+			video.videoWidth,
+			video.videoHeight,
+			box.width,
+			box.height,
 		);
 		const canvas = document.createElement('canvas');
-		canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
-		canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+		canvas.width = layout.width;
+		canvas.height = layout.height;
 		try {
 			const context = canvas.getContext('2d');
 			if (!context) {
 				finish(null);
 				return;
 			}
-			context.drawImage(video, 0, 0, canvas.width, canvas.height);
+			// The bars beside the frame are black, as a player shows them.
+			context.fillStyle = '#000000';
+			context.fillRect(0, 0, canvas.width, canvas.height);
+			const frame = layout.frame;
+			context.drawImage(video, frame.x, frame.y, frame.width, frame.height);
 			// A frame of a video from another origin cannot be read back.
 			canvas.toBlob((blob) => finish(blob), 'image/jpeg', 0.85);
 		} catch (error) {

@@ -116,6 +116,87 @@ describe('VideoPosterManager', function () {
 		nodeassert.strictEqual(VideoPosterManager.posterTime(0), 0.5);
 	});
 
+	it('lays the poster out at the shape of the box, with the frame whole in the middle', function () {
+		// A wide box around a 4:3 frame: bars at the sides, the frame as tall as the poster.
+		let layout = VideoPosterManager.posterLayout(640, 480, 1600, 900);
+		nodeassert.deepStrictEqual([layout.width, layout.height], [853, 480]);
+		nodeassert.deepStrictEqual(layout.frame, {
+			x: 106,
+			y: 0,
+			width: 640,
+			height: 480,
+		});
+
+		// A tall box around the same frame: bars above and below, the frame as wide as the
+		// poster.
+		layout = VideoPosterManager.posterLayout(640, 480, 900, 1600);
+		nodeassert.deepStrictEqual([layout.width, layout.height], [640, 1138]);
+		nodeassert.deepStrictEqual(layout.frame, {
+			x: 0,
+			y: 329,
+			width: 640,
+			height: 480,
+		});
+
+		// A box of the frame's own shape, or none, gives no bars.
+		layout = VideoPosterManager.posterLayout(640, 480, 2000, 1500);
+		nodeassert.deepStrictEqual(layout.frame, {
+			x: 0,
+			y: 0,
+			width: 640,
+			height: 480,
+		});
+		layout = VideoPosterManager.posterLayout(640, 480, 0, 0);
+		nodeassert.deepStrictEqual([layout.width, layout.height], [640, 480]);
+		nodeassert.deepStrictEqual(layout.frame, {
+			x: 0,
+			y: 0,
+			width: 640,
+			height: 480,
+		});
+	});
+
+	it('keeps the poster within the largest side, bars included', function () {
+		// A large frame alone is scaled down to the largest side.
+		let layout = VideoPosterManager.posterLayout(3840, 2160, 3840, 2160);
+		nodeassert.deepStrictEqual([layout.width, layout.height], [1280, 720]);
+		nodeassert.deepStrictEqual(layout.frame, {
+			x: 0,
+			y: 0,
+			width: 1280,
+			height: 720,
+		});
+
+		// A box much wider than a frame that fits by itself: the bars make the poster too
+		// wide, so the whole poster, frame included, is scaled down.
+		layout = VideoPosterManager.posterLayout(1000, 1000, 4000, 1000);
+		nodeassert.deepStrictEqual([layout.width, layout.height], [1280, 320]);
+		nodeassert.deepStrictEqual(layout.frame, {
+			x: 480,
+			y: 0,
+			width: 320,
+			height: 320,
+		});
+	});
+
+	it('asks for the frame at the shape of the box the video has on the slide', async function () {
+		const boxes: { width: number; height: number }[] = [];
+		manager.captureFrame = (
+			url: string,
+			box: { width: number; height: number },
+		) => {
+			boxes.push(box);
+			return Promise.resolve(new Blob(['frame'], { type: 'image/jpeg' }));
+		};
+		documentIsOpen();
+		const wide = video(1, false);
+		wide.width = 3000;
+		wide.height = 1000;
+		deliver('presentationinfo', info([wide]));
+		await settled();
+		nodeassert.deepStrictEqual(boxes, [{ width: 3000, height: 1000 }]);
+	});
+
 	it('captures every video without a poster, slide and master videos alike', async function () {
 		documentIsOpen();
 		deliver(
