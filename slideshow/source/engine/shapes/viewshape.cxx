@@ -25,6 +25,7 @@
 
 #include <rtl/math.hxx>
 #include <sal/log.hxx>
+#include <sal/types.h>
 
 #include <com/sun/star/rendering/PanoseLetterForm.hpp>
 #include <com/sun/star/awt/FontSlant.hpp>
@@ -348,6 +349,23 @@ namespace slideshow::internal
             // not done already
             auto aRange = aSpriteBoundsPixel.getRange();
             basegfx::B2DSize rSpriteSizePixel(aRange.getX(), aRange.getY());
+            // Avoid creating sprites with dimensions that can't be represented by the X11 pixmap backend
+            constexpr double nMaxSpriteDimension = SAL_MAX_INT16 - 10;
+            if (!std::isfinite(rSpriteSizePixel.getWidth())
+                || !std::isfinite(rSpriteSizePixel.getHeight())
+                || rSpriteSizePixel.getWidth() <= 0.0
+                || rSpriteSizePixel.getHeight() <= 0.0
+                || rSpriteSizePixel.getWidth() > nMaxSpriteDimension
+                || rSpriteSizePixel.getHeight() > nMaxSpriteDimension)
+            {
+                SAL_WARN("slideshow", "ViewShape::renderSprite(): refusing sprite with invalid dimensions: "
+                         << rSpriteSizePixel.getWidth() << " x "
+                         << rSpriteSizePixel.getHeight());
+                if (mpSprite)
+                    mpSprite->hide();
+                mbForceUpdate = true;
+                return true;
+            }
             if( !mpSprite )
             {
                 mpSprite = std::make_shared<AnimatedSprite>( mpViewLayer,
