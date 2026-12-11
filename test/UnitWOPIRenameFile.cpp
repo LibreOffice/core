@@ -17,6 +17,7 @@
 
 #include <common/Util.hpp>
 #include <WopiTestServer.hpp>
+#include <test/SecurityLabelTest.hpp>
 #include <common/Log.hpp>
 #include <Unit.hpp>
 #include <UnitHTTP.hpp>
@@ -136,9 +137,67 @@ public:
     }
 };
 
-UnitBase *unit_create_wsd(void)
+/// A rename made while a failed upload waits for its retry goes ahead after that retry.
+class UnitWOPIRenameAfterFailedUpload : public SecurityLabelTest
 {
-    return new UnitWOPIRenameFile();
+    std::atomic_bool _renameAsked;
+    std::atomic<std::size_t> _uploadsBeforeRename;
+
+public:
+    UnitWOPIRenameAfterFailedUpload()
+        : SecurityLabelTest("UnitWOPIRenameAfterFailedUpload", { "editor" })
+        , _renameAsked(false)
+        , _uploadsBeforeRename(0)
+    {
+    }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        SecurityLabelTest::configure(config);
+
+        // The retry waits this long after the failure, so the rename starts before it.
+        config.setUInt("per_document.min_time_between_uploads_ms", 3000);
+    }
+
+    void onViewsLoaded() override { modifyAndSave(); }
+
+    std::unique_ptr<http::Response> answerUpload(std::size_t count) override
+    {
+        if (count > 1)
+            return nullptr;
+
+        TST_LOG("Failing the upload of the save with 400");
+        return std::make_unique<http::Response>(http::StatusCode::BadRequest);
+    }
+
+    bool onFilterSendWebSocketMessage(const std::string_view message, const WSOpCode /*code*/,
+                                      const bool /*flush*/, int& /*unitReturn*/) override
+    {
+        if (message.find("renamefile: filename=") == 0 && _uploadsBeforeRename == 0)
+            _uploadsBeforeRename = getUploadCount();
+
+        return false;
+    }
+
+    void onTick() override
+    {
+        if (getErrorCount("savefailed") == 1 && !_renameAsked.exchange(true))
+            WSD_CMD_BY_CONNECTION_INDEX(0, "renamefile filename=renamed");
+    }
+
+    bool isSettled() override { return _uploadsBeforeRename != 0; }
+
+    void verify() override
+    {
+        LOK_ASSERT_EQUAL_MESSAGE("Expected the retry of the document before the rename",
+                                 std::size_t(2), _uploadsBeforeRename.load());
+    }
+};
+
+UnitBase** unit_create_wsd_multi(void)
+{
+    return new UnitBase* [3] { new UnitWOPIRenameFile(), new UnitWOPIRenameAfterFailedUpload(),
+                               nullptr };
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -896,16 +896,9 @@ void DocumentBroker::pollThread()
                     LOG_TRC("Triggering an autosave by timer");
                     autoSave(/*force=*/false, /*dontSaveIfUnmodified=*/true);
                 }
-                else if (!isAsyncUploading() && !_storageManager.lastUploadSuccessful() &&
-                         needToUploadToStorage() != NeedToUpload::No)
+                else
                 {
-                    // Retry uploading, if the last one failed and we can try again. Only an
-                    // editable view with a valid token can upload.
-                    const auto session = getWriteableSession();
-                    if (session && session->isEditable() && session->getAuthorization().isValid())
-                    {
-                        checkAndUploadToStorage(session, /*justSaved=*/false);
-                    }
+                    retryFailedUpload();
                 }
             }
             break;
@@ -967,6 +960,17 @@ void DocumentBroker::pollThread()
 #endif
             }
             break;
+
+            case DocumentState::Activity::Rename:
+            {
+                // A rename that has saved the document waits for its upload, so an upload that
+                // failed is retried meanwhile.
+                // TODO: Switching to offline waits for the upload in the same way, so it can also
+                // stay stuck behind the throttle.
+                if (!_saveManager.isSaving())
+                    retryFailedUpload();
+            }
+            [[fallthrough]];
 
             // We have some activity ongoing.
             default:
@@ -3949,6 +3953,21 @@ void DocumentBroker::onTokenRefreshed(const std::shared_ptr<ClientSession>& sess
     {
         LOG_INF("Token refreshed for session [" << session->getId() << "] on docKey [" << _docKey
                                                 << "] but no upload needs retrying");
+    }
+}
+
+void DocumentBroker::retryFailedUpload()
+{
+    if (!isAsyncUploading() && !_storageManager.lastUploadSuccessful() &&
+        needToUploadToStorage() != NeedToUpload::No)
+    {
+        // Retry uploading, if the last one failed and we can try again. Only an
+        // editable view with a valid token can upload.
+        const auto session = getWriteableSession();
+        if (session && session->isEditable() && session->getAuthorization().isValid())
+        {
+            checkAndUploadToStorage(session, /*justSaved=*/false);
+        }
     }
 }
 

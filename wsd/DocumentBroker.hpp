@@ -1353,6 +1353,9 @@ private:
     /// whether that upload started, even when storage finished it before returning.
     bool uploadSavedDuringUpload();
 
+    /// Uploads the document again after a failed upload, once the throttle allows it.
+    void retryFailedUpload();
+
     /// Goes on with the activity that waited for the document to be in storage, such as a rename.
     void continueActivityAfterUpload();
 
