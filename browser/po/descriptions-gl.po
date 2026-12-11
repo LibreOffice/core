@@ -130,13 +130,3 @@ msgstr "Código aberto - Mozilla Public License v2 e outros"
 #: descriptions/google-play.html%2Bhtml.body.p:60-1
 msgid "Credits:"
 msgstr "Recoñecementos:"
-
-#~ msgid ""
-#~ "Collabora Office for Android uses the same engine as LibreOffice for "
-#~ "Windows, Mac, and Linux. This, combined with a new front-end based on "
-#~ "Collabora Online, reads and saves documents similarly to LibreOffice desktop."
-#~ msgstr ""
-#~ "Collabora Office para Android emprega o mesmo motor que LibreOffice para "
-#~ "Windows, Mac e Linux. Isto, combinado cunha nova interface baseada en "
-#~ "Collabora Online, le e garda documentos de xeito semellante ao escritorio de "
-#~ "LibreOffice."

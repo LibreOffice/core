@@ -121,12 +121,3 @@ msgstr "ໂອເພັນຊອດ (Open Source) - ໃບອະນຸຍາດ�
 #: descriptions/google-play.html%2Bhtml.body.p:60-1
 msgid "Credits:"
 msgstr "ລາຍຊື່ຜູ້ປະກອບສ່ວນ:"
-
-#~ msgid ""
-#~ "Collabora Office for Android uses the same engine as LibreOffice for "
-#~ "Windows, Mac, and Linux. This, combined with a new front-end based on "
-#~ "Collabora Online, reads and saves documents similarly to LibreOffice desktop."
-#~ msgstr ""
-#~ "Collabora Office ສຳລັບ Android ແມ່ນໃຊ້ກົນໄກດຽວກັນກັບ LibreOffice ສຳລັບ Windows, "
-#~ "Mac, ແລະ Linux. ສິ່ງນີ້, ເມື່ອລວມເຂົ້າກັບສ່ວນຕິດຕໍ່ຜູ້ໃຊ້ໃໝ່ທີ່ອີງໃສ່ Collabora Online, "
-#~ "ຈະເຮັດໃຫ້ການອ່ານ ແລະ ບັນທຶກເອກະສານຄ້າຍຄືກັບ LibreOffice ເວີຊັນເດັສທັອບ."

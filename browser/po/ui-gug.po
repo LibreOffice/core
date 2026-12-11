@@ -10790,22 +10790,3 @@ msgid ""
 "translate=\"true\">2</a> <a id=\"slide-3-indicator\" href=\"#slide-3\" data-"
 "translate=\"true\">3</a>"
 msgstr ""
-
-#, fuzzy
-#~ msgid "ODF Spreadsheet (.ods)"
-#~ msgstr "Kuatia Kálculo Peguarã ODF (.ods)"
-
-#, fuzzy
-#~ msgid "ODF Presentation (.odp)"
-#~ msgstr "Ojechauka ODF (.odp)"
-
-#, fuzzy
-#~ msgid "ODF Text Document (.odt)"
-#~ msgstr "Documento moñe'ẽrã ODF (.odt)"
-
-#, fuzzy
-#~ msgid "Documents"
-#~ msgstr "Documento"
-
-#~ msgid "First sheet"
-#~ msgstr "Peteĩha togue"

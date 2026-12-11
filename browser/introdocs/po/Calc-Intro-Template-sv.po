@@ -993,33 +993,3 @@ msgstr ""
 #. content.xml (sheet '🤝 Productivity & collaboration')
 msgid "Check out video tutorials"
 msgstr "Kolla in videoguider"
-
-#~ msgid "5"
-#~ msgstr "5"
-
-#~ msgid "20"
-#~ msgstr "20"
-
-#~ msgid "50"
-#~ msgstr "50"
-
-#~ msgid "10"
-#~ msgstr "10"
-
-#~ msgid "100"
-#~ msgstr "100"
-
-#~ msgid "900"
-#~ msgstr "900"
-
-#~ msgid "15"
-#~ msgstr "15"
-
-#~ msgid "3"
-#~ msgstr "3"
-
-#~ msgid "40"
-#~ msgstr "40"
-
-#~ msgid "1"
-#~ msgstr "1"

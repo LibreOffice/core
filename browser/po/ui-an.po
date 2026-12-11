@@ -10789,23 +10789,3 @@ msgstr ""
 "translate=\"true\">1</a> <a id=\"slide-2-indicator\" href=\"#slide-2\" data-"
 "translate=\"true\">2</a> <a id=\"slide-3-indicator\" href=\"#slide-3\" data-"
 "translate=\"true\">3</a>"
-
-#, fuzzy
-#~ msgid "Scan presentation"
-#~ msgstr "Presentación"
-
-#~ msgid "Time zone:"
-#~ msgstr "Fuso horario:"
-
-#~ msgid "Images and Objects"
-#~ msgstr "Imáchens y obchectos"
-
-#~ msgid "Option"
-#~ msgstr "Opción"
-
-#, fuzzy
-#~ msgid "Type:"
-#~ msgstr "Tipo"
-
-#~ msgid "Timestamp"
-#~ msgstr "Marca de tiempo"

@@ -10842,18 +10842,3 @@ msgid ""
 "translate=\"true\">2</a> <a id=\"slide-3-indicator\" href=\"#slide-3\" data-"
 "translate=\"true\">3</a>"
 msgstr ""
-
-#, fuzzy
-#~ msgid "CSV File (.csv)"
-#~ msgstr "Restr CSV (.csv)"
-
-#, fuzzy
-#~ msgid "ODF Text Document (.odt)"
-#~ msgstr "Restr text ODF (.odt)"
-
-#, fuzzy
-#~ msgid "For~m"
-#~ msgstr "Forum"
-
-#~ msgid "Sign document"
-#~ msgstr "Sinañ ar restr"

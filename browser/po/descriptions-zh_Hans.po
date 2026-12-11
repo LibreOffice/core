@@ -122,12 +122,3 @@ msgstr "开源 - Mozilla 公共许可证 v2 及其它"
 #: descriptions/google-play.html%2Bhtml.body.p:60-1
 msgid "Credits:"
 msgstr "职员名单："
-
-#~ msgid ""
-#~ "Collabora Office for Android uses the same engine as LibreOffice for "
-#~ "Windows, Mac, and Linux. This, combined with a new front-end based on "
-#~ "Collabora Online, reads and saves documents similarly to LibreOffice desktop."
-#~ msgstr ""
-#~ "安卓版 Collabora Office 使用与 Windows，Mac，Linux 一样的 LibreOffice 引擎。"
-#~ "连同新的基于 Collabora Online 的前端，他们都和桌面版 LibreOffice 一样读写文"
-#~ "档。"

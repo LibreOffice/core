@@ -277,6 +277,3 @@ msgstr "a kurzornál, beágyazott képként"
 #: index.html:75
 msgid "on the page where the turtle drew"
 msgstr "az oldalon, ahol a teknőc rajzolt"
-
-#~ msgid "Write the editor's program to the end of the document"
-#~ msgstr "A szerkesztő programjának beírása a dokumentum végére"

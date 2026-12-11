@@ -128,13 +128,3 @@ msgstr "Atviras kodas - Mozilla Public licencija v2 ir kita"
 #: descriptions/google-play.html%2Bhtml.body.p:60-1
 msgid "Credits:"
 msgstr "Kūrėjai:"
-
-#~ msgid ""
-#~ "Collabora Office for Android uses the same engine as LibreOffice for "
-#~ "Windows, Mac, and Linux. This, combined with a new front-end based on "
-#~ "Collabora Online, reads and saves documents similarly to LibreOffice desktop."
-#~ msgstr ""
-#~ "Android skirta Collabora Office naudoja tą patį variklį kaip ir LibreOffice "
-#~ "skirta Windows, Mac ir Linux. Tai, kartu su nauja Collabora Online pagrindu "
-#~ "sukurta sąsaja, nuskaito ir išsaugo dokumentus panašiai kaip LibreOffice "
-#~ "skirta kompiuteriams."

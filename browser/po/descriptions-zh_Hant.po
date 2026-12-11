@@ -124,12 +124,3 @@ msgstr "開放原始碼 - Mozilla公眾授權條款第二版與其他授權條�
 #: descriptions/google-play.html%2Bhtml.body.p:60-1
 msgid "Credits:"
 msgstr "致謝名單："
-
-#~ msgid ""
-#~ "Collabora Office for Android uses the same engine as LibreOffice for "
-#~ "Windows, Mac, and Linux. This, combined with a new front-end based on "
-#~ "Collabora Online, reads and saves documents similarly to LibreOffice desktop."
-#~ msgstr ""
-#~ "Android 版 Collabora Office 使用與 Windows、Mac 與 Linux 版 LibreOffice 相同"
-#~ "的引擎。結合以 Collabora Online 為基礎的全新前端，讀取與儲存文件的方式與 "
-#~ "LibreOffice 桌面版類似。"

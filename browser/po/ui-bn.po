@@ -10760,11 +10760,3 @@ msgid ""
 "translate=\"true\">2</a> <a id=\"slide-3-indicator\" href=\"#slide-3\" data-"
 "translate=\"true\">3</a>"
 msgstr ""
-
-#, fuzzy
-#~ msgid "Are you sure you want to delete this slide?"
-#~ msgstr "আপনি কি এই সেশন শেষ করতে চান?"
-
-#, fuzzy
-#~ msgid "Are you sure you want to delete this page?"
-#~ msgstr "আপনি কি এই সেশন শেষ করতে চান?"

@@ -127,29 +127,3 @@ msgstr "Åpen kildekode – Mozilla Public License v2 og andre"
 #: descriptions/google-play.html%2Bhtml.body.p:60-1
 msgid "Credits:"
 msgstr "Bidragsytere:"
-
-#~ msgid ""
-#~ "Collabora Office for Android uses the same engine as LibreOffice for "
-#~ "Windows, Mac, and Linux. This, combined with a new front-end based on "
-#~ "Collabora Online, reads and saves documents similarly to LibreOffice desktop."
-#~ msgstr ""
-#~ "Collabora Office for Android bruker samme motor som LibreOffice for Windows, "
-#~ "Mac og Linux. Sammen med et nytt grensesnitt basert på Collabora Online "
-#~ "leser og lagrer appen dokumenter på samme måte som LibreOffice for "
-#~ "skrivebordet."
-
-#, fuzzy
-#~ msgid "Major upgrade to the new 6.4 core."
-#~ msgstr "Storoppgradering til den nye 6.4-kjernen."
-
-#~ msgid "Improved MS Office interoperability."
-#~ msgstr "Forbedret samhandling med Microsoft Office."
-
-#~ msgid "Better keyboard, mouse and trackpad support on Chromebooks."
-#~ msgstr "Bedre tastatur, mus og pekeflate-støtte på Chromebook."
-
-#~ msgid "New tablet UI featuring a notebookbar."
-#~ msgstr "Nytt nettbrettsgrensesnitt som inkluderer et nettbrettfelt."
-
-#~ msgid "Numerous fixes and improvements all over the place."
-#~ msgstr "Flertallige fikser og forbedringer over hele linja."

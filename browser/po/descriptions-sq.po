@@ -129,13 +129,3 @@ msgstr "Me Burim të Hapët - Mozilla Public License v2 dhe tjetër"
 #: descriptions/google-play.html%2Bhtml.body.p:60-1
 msgid "Credits:"
 msgstr "Falënderime:"
-
-#~ msgid ""
-#~ "Collabora Office for Android uses the same engine as LibreOffice for "
-#~ "Windows, Mac, and Linux. This, combined with a new front-end based on "
-#~ "Collabora Online, reads and saves documents similarly to LibreOffice desktop."
-#~ msgstr ""
-#~ "Collabora Office për Android përdor të njëjtin motor si LibreOffice për "
-#~ "Windows, Mac dhe Linux. Kjo, e ndërthurur me një pjesë të përparme të re, "
-#~ "bazuar në Collabora Online, lexon dhe ruan dokumente në mënyrë të ngjashme "
-#~ "me LibreOffice-in për desktop."

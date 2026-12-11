@@ -129,13 +129,3 @@ msgstr ""
 #: descriptions/google-play.html%2Bhtml.body.p:60-1
 msgid "Credits:"
 msgstr "Tänuavaldused:"
-
-#~ msgid ""
-#~ "Collabora Office for Android uses the same engine as LibreOffice for "
-#~ "Windows, Mac, and Linux. This, combined with a new front-end based on "
-#~ "Collabora Online, reads and saves documents similarly to LibreOffice desktop."
-#~ msgstr ""
-#~ "Androidi Collabora Office kasutab sama sisumootorit, mida LibreOffice "
-#~ "Windowsi, Maci ja Linuxi jaoks. See koos Collabora Online'il põhineva uue "
-#~ "kasutajaliidesega loeb ja salvestab dokumente sarnaselt LibreOffice'i "
-#~ "töölauarakendusele."

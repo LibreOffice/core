@@ -129,13 +129,3 @@ msgstr "Foinse Oscailte - Ceadúnas Poiblí Mozilla v2 agus eile"
 #: descriptions/google-play.html%2Bhtml.body.p:60-1
 msgid "Credits:"
 msgstr "Creidmheasanna:"
-
-#~ msgid ""
-#~ "Collabora Office for Android uses the same engine as LibreOffice for "
-#~ "Windows, Mac, and Linux. This, combined with a new front-end based on "
-#~ "Collabora Online, reads and saves documents similarly to LibreOffice desktop."
-#~ msgstr ""
-#~ "Úsáideann Collabora Office for Android an t-inneall céanna le LibreOffice do "
-#~ "Windows, Mac agus Linux. Léann sé seo, in éineacht le ceann tosaigh nua "
-#~ "bunaithe ar Collabora Online, agus sábhálann sé doiciméid mar a chéile le "
-#~ "LibreOffice desktop."

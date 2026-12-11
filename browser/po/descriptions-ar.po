@@ -127,13 +127,3 @@ msgstr "رخصة موزيلا العامة مفتوحة المصدر الإصد�
 #: descriptions/google-play.html%2Bhtml.body.p:60-1
 msgid "Credits:"
 msgstr "شكر و تقدير:"
-
-#~ msgid ""
-#~ "Collabora Office for Android uses the same engine as LibreOffice for "
-#~ "Windows, Mac, and Linux. This, combined with a new front-end based on "
-#~ "Collabora Online, reads and saves documents similarly to LibreOffice desktop."
-#~ msgstr ""
-#~ "يستعمل كولابورا أوفيس لنظام أندرويد نفس المحرك الذي يستعمله ليبر أوفيس "
-#~ "لأنظمة التشغيل وندوز و ماك و لينكس. يقوم هذا، بالإضافة إلى واجهة أمامية "
-#~ "جديدة تعتمد على كولابورا أون لاين، بقراءة المستندات وحفظها بشكل مشابه لتطبيق "
-#~ "سطح المكتب ليبر أوفيس."

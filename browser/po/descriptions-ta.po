@@ -128,12 +128,3 @@ msgstr "திறந்த மூல - மொசில்லா பொது உ
 #: descriptions/google-play.html%2Bhtml.body.p:60-1
 msgid "Credits:"
 msgstr "வரவு:"
-
-#~ msgid ""
-#~ "Collabora Office for Android uses the same engine as LibreOffice for "
-#~ "Windows, Mac, and Linux. This, combined with a new front-end based on "
-#~ "Collabora Online, reads and saves documents similarly to LibreOffice desktop."
-#~ msgstr ""
-#~ "அண்ட்ராய்டுக்கான ஒத்துழைப்பு அலுவலகம் சாளரங்கள், மேக் மற்றும் லினக்சிற்கான லிப்ரேஃபிச் போன்ற "
-#~ "இயந்திரத்தைப் பயன்படுத்துகிறது. இது, ஒத்துழைப்பு நிகழ்நிலை அடிப்படையில் ஒரு புதிய முன்-"
-#~ "முனையுடன் இணைந்து, லிப்ரேஃபிச் டெச்க்டாப்பைப் போலவே ஆவணங்களையும் படித்து சேமிக்கிறது."

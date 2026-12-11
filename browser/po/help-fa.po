@@ -2806,6 +2806,3 @@ msgstr ""
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:895-7
 msgid "Set the properties of the element of the object."
 msgstr ""
-
-#~ msgid "General"
-#~ msgstr "عمومی"

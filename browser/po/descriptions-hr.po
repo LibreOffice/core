@@ -129,30 +129,3 @@ msgstr "Otvoreni kod – Javna Mozilla licenca v2 i druge"
 #: descriptions/google-play.html%2Bhtml.body.p:60-1
 msgid "Credits:"
 msgstr "Zasluge:"
-
-#~ msgid ""
-#~ "Collabora Office for Android uses the same engine as LibreOffice for "
-#~ "Windows, Mac, and Linux. This, combined with a new front-end based on "
-#~ "Collabora Online, reads and saves documents similarly to LibreOffice desktop."
-#~ msgstr ""
-#~ "Collabora Office za Android koristi isti mehanizam kao LibreOffice za "
-#~ "Windows, Mac i Linux. To, u kombinaciji s novim sučeljem temeljenim na "
-#~ "Collabora Online, čita i sprema dokumente slično desktop verziji "
-#~ "LibreOfficea."
-
-#~ msgid "Major upgrade to the new 6.4 core."
-#~ msgstr "Glavna nadogradnja na novu jezgru verzije 6.4."
-
-#~ msgid "Improved MS Office interoperability."
-#~ msgstr "Poboljšana kompatibilnost s MS Officeom."
-
-#~ msgid "Better keyboard, mouse and trackpad support on Chromebooks."
-#~ msgstr ""
-#~ "Bolja podrška za tipkovnicu, miša i dodirnu površinu na Chromebook "
-#~ "uređajima."
-
-#~ msgid "New tablet UI featuring a notebookbar."
-#~ msgstr "Novo korisničko sučelje s trakom kartica za tablete."
-
-#~ msgid "Numerous fixes and improvements all over the place."
-#~ msgstr "Brojni popravci i poboljšanja."

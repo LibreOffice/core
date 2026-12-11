@@ -51,12 +51,3 @@ msgstr ""
 #. content.xml (slide 'Draw')
 msgid "Diagrams and sketches with shapes, lines and text."
 msgstr ""
-
-#~ msgid "Your files, your device"
-#~ msgstr "Ifuyla-nwen, ibenkan-nwen"
-
-#~ msgid "Find out more!"
-#~ msgstr "Issin ugar!"
-
-#~ msgid "ODF or DOCX"
-#~ msgstr "ODF naɣ DOCX"

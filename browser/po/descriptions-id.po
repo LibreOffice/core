@@ -130,24 +130,3 @@ msgstr "Sumber Terbuka - Mozilla Public License v2 dan lainnya"
 #: descriptions/google-play.html%2Bhtml.body.p:60-1
 msgid "Credits:"
 msgstr "Kredit:"
-
-#~ msgid ""
-#~ "Collabora Office for Android uses the same engine as LibreOffice for "
-#~ "Windows, Mac, and Linux. This, combined with a new front-end based on "
-#~ "Collabora Online, reads and saves documents similarly to LibreOffice desktop."
-#~ msgstr ""
-#~ "Collabora Office untuk Android menggunakan mesin yang sama seperti "
-#~ "LibreOffice untuk Windows, Mac, dan Linux. Ini, dikombinasikan dengan front-"
-#~ "end baru berdasarkan Collabora Online, membaca dan menyimpan dokumen mirip "
-#~ "dengan LibreOffice desktop."
-
-#~ msgid "Improved MS Office interoperability."
-#~ msgstr "Interoperabilitas MS Office ditingkatkan."
-
-#~ msgid "Better keyboard, mouse and trackpad support on Chromebooks."
-#~ msgstr ""
-#~ "Dukungan lebih baik untuk papan ketik, tetikus dan trackpad untuk "
-#~ "Chromebook."
-
-#~ msgid "Numerous fixes and improvements all over the place."
-#~ msgstr "Beberapa perbaikan serta peningkatan pada seluruh tempat."

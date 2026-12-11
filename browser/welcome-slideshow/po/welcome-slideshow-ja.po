@@ -51,12 +51,3 @@ msgstr ""
 #. content.xml (slide 'Draw')
 msgid "Diagrams and sketches with shapes, lines and text."
 msgstr ""
-
-#~ msgid "All New Collabora Office"
-#~ msgstr "すべてが新しいCollabora Office"
-
-#~ msgid "Same look, same code"
-#~ msgstr "同じ見た目、 同じコード"
-
-#~ msgid "Next"
-#~ msgstr "次へ"

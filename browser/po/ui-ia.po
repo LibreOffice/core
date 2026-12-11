@@ -10760,7 +10760,3 @@ msgid ""
 "translate=\"true\">2</a> <a id=\"slide-3-indicator\" href=\"#slide-3\" data-"
 "translate=\"true\">3</a>"
 msgstr ""
-
-#, fuzzy
-#~ msgid "tone"
-#~ msgstr "Necun"

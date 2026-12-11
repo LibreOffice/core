@@ -851,6 +851,3 @@ msgstr ""
 #. content.xml (sheet '🤝 Productivity & collaboration')
 msgid "Check out video tutorials"
 msgstr ""
-
-#~ msgid "15"
-#~ msgstr "15"

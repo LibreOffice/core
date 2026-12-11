@@ -51,6 +51,3 @@ msgstr ""
 #. content.xml (slide 'Draw')
 msgid "Diagrams and sketches with shapes, lines and text."
 msgstr ""
-
-#~ msgid "Your files, your device"
-#~ msgstr "आपकी फ़ाइलें, आपका डिवाइस"
