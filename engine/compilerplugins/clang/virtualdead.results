@@ -7,24 +7,6 @@ basic/source/comp/codegen.cxx:490
 basic/source/comp/codegen.cxx:540
     _Bool (anonymous namespace)::BufferTransformer::processParams()
     1
-canvas/inc/base/bitmapcanvasbase.hxx:79
-    unsigned char canvas::BitmapCanvasBase::hasAlpha()
-    1
-canvas/inc/base/bufferedgraphicdevicebase.hxx:105
-    void canvas::BufferedGraphicDeviceBase::destroyBuffers()
-    empty
-canvas/inc/base/graphicdevicebase.hxx:234
-    unsigned char canvas::GraphicDeviceBase::hasFullScreenMode()
-    0
-canvas/inc/base/graphicdevicebase.hxx:239
-    unsigned char canvas::GraphicDeviceBase::enterFullScreenMode(unsigned char,)
-    0
-canvas/inc/base/graphicdevicebase.hxx:305
-    void canvas::GraphicDeviceBase::removePropertyChangeListener(const class rtl::OUString &,const class cpo::uno::Reference<class com::sun::star::beans::XPropertyChangeListener> &,)
-    empty
-canvas/inc/base/graphicdevicebase.hxx:318
-    void canvas::GraphicDeviceBase::removeVetoableChangeListener(const class rtl::OUString &,const class cpo::uno::Reference<class com::sun::star::beans::XVetoableChangeListener> &,)
-    empty
 include/basegfx/utils/unopolypolygon.hxx:93
     void basegfx::unotools::UnoPolyPolygon::modifying()const
     empty

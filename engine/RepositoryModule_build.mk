@@ -60,7 +60,6 @@ $(eval $(call gb_Module_add_moduledirs,cross_toolset,\
 	$(if $(WITH_GALLERY_BUILD), \
 		avmedia \
 		basic \
-		canvas \
 		configmgr \
 		connectivity \
 		docmodel \

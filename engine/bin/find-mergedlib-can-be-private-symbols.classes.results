@@ -81,7 +81,6 @@
 38 SdrObjEditView
 37 SwXStyle
 37 SdDrawDocument
-36 canvastools
 36 antlr4::Lexer
 35 UnoControlModel
 35 SwXTextTable
@@ -243,7 +242,6 @@
 18 LanguageTag
 18 FormattedField
 17 cpo::uno::Any SwXStyle
-17 canvas::ParametricPolyPolygon
 17 basegfx::B3DPolyPolygon
 17 UnoButtonControl
 17 SwWriteTable
@@ -261,7 +259,6 @@
 17 ImplJobSetup
 16 vcl::test::OutputDeviceTestCommon
 16 chart::DataInterpreter
-16 canvas::CanvasCustomSpriteHelper
 16 antlr4::Recognizer
 16 TextView
 16 SystemWindow
@@ -379,7 +376,6 @@
 12 dbtools::SQLExceptionInfo
 12 dbtools::DBTypeConversion
 12 connectivity::file::OConnection
-12 canvas::SpriteRedrawManager
 12 antlr4::misc::Interval
 12 antlr4::atn::ParseInfo
 12 antlr4::atn::ATN

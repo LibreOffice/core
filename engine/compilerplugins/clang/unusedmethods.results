@@ -20,8 +20,6 @@ bridges/source/cpp_uno/gcc3_linux_x86-64/share.hxx:181
     void CPPU_CURRENT_NAMESPACE::raiseException(struct _uno_Any *,struct _uno_Mapping *)
 bridges/source/cpp_uno/gcc3_linux_x86-64/share.hxx:184
     void CPPU_CURRENT_NAMESPACE::fillUnoException(struct _uno_Any *,struct _uno_Mapping *)
-canvas/inc/canvasfont.hxx:78
-    const struct com::sun::star::geometry::Matrix2D & vclcanvas::CanvasFont::getFontMatrix() const
 chart2/source/inc/chartview/ChartSfxItemIds.hxx:278
     _Bool AxisFlags::operator==(const AxisFlags<T, U> &)
 chart2/source/view/axes/VAxisBase.hxx:72

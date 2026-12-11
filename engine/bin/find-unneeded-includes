@@ -353,7 +353,6 @@ def processIWYUOutput(iwyuOutput, moduleRules, fileName, noexclude, checknamespa
                                     'basegfx|utils|'
                                     'boost|posix_time|gregorian'
                                     'cairo|'
-                                    'canvas|'
                                     'chelp|'
                                     'comphelper|'
                                     'connectivity|'

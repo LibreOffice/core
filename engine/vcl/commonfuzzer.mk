@@ -58,7 +58,6 @@ fuzzer_core_libraries = \
         basctl \
         basprov \
     ) \
-    canvastools \
     configmgr \
     ctl \
     dba \

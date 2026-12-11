@@ -27,13 +27,6 @@ $(eval $(call gb_Module_add_moduledirs,libreoffice,\
 ))
 endif
 
-# WASM_CANVAS change
-ifneq ($(ENABLE_WASM_STRIP_CANVAS),TRUE)
-$(eval $(call gb_Module_add_moduledirs,libreoffice,\
-	canvas \
-))
-endif
-
 ifneq ($(ENABLE_WASM_STRIP_DBACCESS),TRUE)
 $(eval $(call gb_Module_add_moduledirs,libreoffice,\
 	$(call gb_Helper_optional,DBCONNECTIVITY,dbaccess) \

@@ -29,9 +29,6 @@ with io.open("workdir/loplugin.unnecessaryvirtual.log", "r", buffering=1024*1024
 unnecessaryVirtualSet = set()
 
 for clazz in (definitionSet - overridingSet):
-    # windows-specific stuff
-    if clazz.startswith("canvas::"):
-        continue
     if clazz.startswith("psp::PrinterInfoManager"):
         continue
     if clazz.startswith("DdeTopic::"):
@@ -69,9 +66,6 @@ for clazz in (definitionSet - overridingSet):
     if loc.startswith("64-linux-gnu/"):
         continue
     if loc.startswith("ux-gnu/"):
-        continue
-    # there is a bunch of Windows specific code that we don't see
-    if loc.startswith("include/canvas/"):
         continue
     # not sure what the problem is here
     if loc.startswith("include/test/"):

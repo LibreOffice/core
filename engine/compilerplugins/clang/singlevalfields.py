@@ -81,8 +81,7 @@ for fieldInfo, assignValues in fieldAssignDict.items():
         continue
     # Windows-only
     if containingClass in ["SfxAppData_Impl", "sfx2::ImplDdeItem", "SvFileStream",
-            "DdeService", "DdeTopic", "DdeItem", "DdeConnection", "connectivity::sdbcx::OUser", "connectivity::sdbcx::OGroup", "connectivity::sdbcx::OCatalog",
-            "cairocanvas::SpriteHelper"]:
+            "DdeService", "DdeTopic", "DdeItem", "DdeConnection", "connectivity::sdbcx::OUser", "connectivity::sdbcx::OGroup", "connectivity::sdbcx::OCatalog"]:
         continue
     if v2.startswith("include/svl/svdde.hxx") or v2.startswith("embeddedobj/source/inc/oleembobj.hxx"):
         continue

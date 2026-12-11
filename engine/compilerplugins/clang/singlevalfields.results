@@ -34,18 +34,6 @@ bridges/source/jni_uno/jni_bridge.h:49
 bridges/source/jni_uno/jni_uno2java.cxx:389
     jni_uno::(anonymous namespace)::UNO_proxy m_ref
     1
-canvas/inc/rendering/irendermodule.hxx:36
-    canvas::Vertex b
-    1\10
-canvas/inc/rendering/irendermodule.hxx:36
-    canvas::Vertex g
-    1\10
-canvas/inc/rendering/irendermodule.hxx:36
-    canvas::Vertex r
-    1\10
-canvas/inc/rendering/irendermodule.hxx:38
-    canvas::Vertex z
-    0\10
 chart2/source/controller/inc/TitleDialogData.hxx:36
     chart::TitleDialogData aTextList
     7

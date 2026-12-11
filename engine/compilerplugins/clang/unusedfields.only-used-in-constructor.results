@@ -14,8 +14,6 @@ binaryurp/source/unmarshal.hxx:86
     binaryurp::Unmarshal buffer_ cpo::uno::Sequence<sal_Int8>
 binaryurp/source/writer.hxx:135
     binaryurp::Writer state_ WriterState
-canvas/source/vcl/impltools.hxx:93
-    vclcanvastools::LocalGuard aSolarGuard SolarMutexGuard
 chart2/source/controller/accessibility/AccessibleChartShape.hxx:61
     chart::AccessibleChartShape m_aShapeTreeInfo ::accessibility::AccessibleShapeTreeInfo
 chart2/source/controller/dialogs/tp_3D_SceneIllumination.hxx:70
@@ -96,16 +94,6 @@ connectivity/source/inc/OTypeInfo.hxx:33
     connectivity::OTypeInfo nPrecision sal_Int32
 connectivity/source/inc/OTypeInfo.hxx:35
     connectivity::OTypeInfo nMaximumScale sal_Int16
-cppcanvas/source/mtfrenderer/textaction.cxx:743
-    cppcanvas::internal::(anonymous namespace)::EffectTextAction maTextLineInfo const cppcanvastools::TextLineInfo
-cppcanvas/source/mtfrenderer/textaction.cxx:744
-    cppcanvas::internal::(anonymous namespace)::EffectTextAction maLinesOverallSize ::basegfx::B2DSize
-cppcanvas/source/mtfrenderer/textaction.cxx:1441
-    cppcanvas::internal::(anonymous namespace)::OutlineAction maTextLineInfo const cppcanvastools::TextLineInfo
-cppcanvas/source/mtfrenderer/textaction.cxx:1442
-    cppcanvas::internal::(anonymous namespace)::OutlineAction maLinesOverallSize ::basegfx::B2DSize
-cppcanvas/source/wrapper/implbitmap.hxx:54
-    cppcanvas::internal::ImplBitmap mpBitmapCanvas BitmapCanvasSharedPtr
 cppu/source/threadpool/threadpool.cxx:351
     _uno_ThreadPool dummy sal_Int32
 cppu/source/typelib/typelib.cxx:56

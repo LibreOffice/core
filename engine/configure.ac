@@ -1843,11 +1843,6 @@ AC_ARG_ENABLE(split-opt-features,
          Has effect only with make distro-pack-install]),
 ,)
 
-libo_FUZZ_ARG_ENABLE(cairo-canvas,
-    AS_HELP_STRING([--disable-cairo-canvas],
-        [Determines whether to build the Cairo canvas on platforms where Cairo is available.]),
-,)
-
 libo_FUZZ_ARG_ENABLE(dbus,
     AS_HELP_STRING([--disable-dbus],
         [Determines whether to enable features that depend on dbus.
@@ -6041,7 +6036,6 @@ if test "$cross_compiling" = "yes"; then
     # WARNING: any option with an argument containing spaces must be handled separately (see --with-theme)
     sub_conf_defaults=" \
         --build="$build_alias" \
-        --disable-cairo-canvas \
         --disable-cups \
         --disable-customtarget-components \
         --disable-gtk3 \

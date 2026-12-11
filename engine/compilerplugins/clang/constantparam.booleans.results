@@ -26,34 +26,6 @@ basic/source/runtime/methods.cxx:3122
     short GetOptionalIntegerParamOrDefault(class SbxArray &,const unsigned int,const short)
     const short defaultValue
     0
-canvas/inc/parametricpolypolygon.hxx:138
-    void canvas::ParametricPolyPolygon::ParametricPolyPolygon(class cpo::uno::Reference<class com::sun::star::vclcanvas::XGraphicDevice>,enum canvas::ParametricPolyPolygon::GradientType,const class cpo::uno::Sequence<class cpo::uno::Sequence<double> > &,const class cpo::uno::Sequence<double> &)
-    enum canvas::ParametricPolyPolygon::GradientType eType
-    0
-canvas/inc/verifyinput.hxx:147
-    void verifyInput(const struct com::sun::star::geometry::RealBezierSegment2D &,const char *,const class cpo::uno::Reference<class cpo::uno::XInterface> &,short)
-    short nArgPos
-    0
-canvas/inc/verifyinput.hxx:279
-    void verifyInput(const struct com::sun::star::rendering::IntegerBitmapLayout &,const char *,const class cpo::uno::Reference<class cpo::uno::XInterface> &,short)
-    short nArgPos
-    0
-canvas/inc/verifyinput.hxx:518
-    void verifyRange(type-parameter-?-?,type-parameter-?-?,_Bool)
-    type-parameter-?-? bound
-    1
-canvas/inc/verifyinput.hxx:518
-    void verifyRange(type-parameter-?-?,type-parameter-?-?,_Bool)
-    _Bool bLowerBound
-    1
-canvas/qa/cppunit/canvastest.cxx:77
-    void CanvasTest::setupCanvas(const class Size &,class Color,_Bool)
-    _Bool alpha
-    0
-canvas/source/cairo/cairo_canvashelper.hxx:248
-    void cairocanvas::CanvasHelper::useStates(const struct com::sun::star::rendering::ViewState &,const struct com::sun::star::rendering::RenderState &,_Bool)
-    _Bool setColor
-    1
 chart2/qa/extras/chart2dump/chart2dump.cxx:90
     void Chart2DumpTest::Chart2DumpTest(_Bool)
     _Bool bDumpMode
@@ -266,10 +238,6 @@ connectivity/source/inc/odbc/OFunctions.hxx:245
     short connectivity::odbc::Functions::GetDiagRecW(short,void *,short,unsigned short *,int *,unsigned short *,short,short *) const
     short RecNumber
     1
-cppcanvas/source/mtfrenderer/mtftools.cxx:284
-    void appendRect(class basegfx::B2DPolyPolygon &,const class basegfx::B2DPoint &,const double,const double,const double,const double)
-    const double nX1
-    0
 cppu/qa/test_reference.cxx:88
     const class cpo::uno::Type & (anonymous namespace)::Base1::static_type(void *)
     void * 
@@ -736,10 +704,6 @@ include/connectivity/sqlscan.hxx:49
     void connectivity::OSQLScanner::prepareScan(const class rtl::OUString &,const class connectivity::IParseContext *,_Bool)
     _Bool bInternational
     1
-include/cppcanvas/color.hxx:60
-    int makeColorARGB(unsigned char,unsigned char,unsigned char,unsigned char)
-    unsigned char nAlpha
-    0
 include/drawinglayer/converters.hxx:34
     class AlphaMask createAlphaMask(class drawinglayer::primitive2d::Primitive2DContainer &&,const class drawinglayer::geometry::ViewInformation2D &,unsigned int,unsigned int,unsigned int,_Bool)
     _Bool bUseLuminance

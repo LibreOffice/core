@@ -72,10 +72,6 @@ binaryurp/source/cache.hxx:35
     enum binaryurp::cache::(unnamed at /home/noel/libo-plugin/binaryurp/qa/../source/cache.hxx:35:1) size
 bridges/source/cpp_uno/gcc3_linux_x86-64/abi.hxx:56
     enum x86_64::ReturnKind RegistersGeneral
-canvas/inc/rendering/irendermodule.hxx:56
-    enum canvas::IRenderModule::PrimitiveType Triangle
-canvas/inc/rendering/irendermodule.hxx:57
-    enum canvas::IRenderModule::PrimitiveType Quad
 chart2/source/controller/chartapiwrapper/AxisWrapper.cxx:67
     enum (anonymous namespace)::(unnamed at /home/noel/libo-plugin/chart2/source/controller/chartapiwrapper/AxisWrapper.cxx:65:1) PROP_AXIS_MAX
 chart2/source/controller/chartapiwrapper/AxisWrapper.cxx:68

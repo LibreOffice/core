@@ -26,7 +26,6 @@ gb_UNITED_LIBRARY_LIST := \
 	bootstrap \
 	$(call gb_Helper_optional,DBCONNECTIVITY,calc) \
 	cached1 \
-	canvastools \
 	chart2 \
 	chart2api \
 	$(if $(filter $(OS),WNT),,cmdmail) \

@@ -115,10 +115,6 @@ bool StaticMethods::TraverseCXXMethodDecl(const CXXMethodDecl * pCXXMethodDecl) 
     if (cdc.Class("BitmapInfoAccess").GlobalNamespace()) {
         return true;
     }
-    // there is some odd stuff happening here I don't fully understand, leave it for now
-    if (loplugin::hasPathnamePrefix(aFilename, SRCDIR "/include/canvas/") || loplugin::hasPathnamePrefix(aFilename, SRCDIR "/canvas/")) {
-        return true;
-    }
     // classes that have static data and some kind of weird reference-counting trick in its constructor
     if (cdc.Class("LinguOptions").GlobalNamespace()
         || (cdc.Class("ExtendedColorConfig").Namespace("svtools")

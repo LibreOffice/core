@@ -56,16 +56,6 @@ found cycle
     sdext/source/presenter/PresenterToolBar.cxx:129
 
 found cycle
-    void cppcanvas::internal::ImplRenderer::createActions(GDIMetaFile &,const cppcanvas::internal::ActionFactoryParameters &,bool)
-    cppcanvas/source/inc/implrenderer.hxx:170
-
-    cppcanvas::internal::ImplRenderer::ImplRenderer(const std::shared_ptr<cppcanvas::Canvas> &,const GDIMetaFile &,const cppcanvas::Renderer::Parameters &)
-    cppcanvas/source/inc/implrenderer.hxx:122
-
-    void cppcanvas::internal::ImplRenderer::createGradientAction(const tools::PolyPolygon &,const Gradient &,const cppcanvas::internal::ActionFactoryParameters &,bool,bool)
-    cppcanvas/source/inc/implrenderer.hxx:185
-
-found cycle
     void SbxObject::Dump(SvStream &,bool)
     include/basic/sbxobj.hxx:80
 

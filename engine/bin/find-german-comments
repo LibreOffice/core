@@ -252,7 +252,6 @@ class Parser:
             "basic" : 1,
             "binaryurp" : 1,
             "bridges" : 1,
-            "canvas" : 1,
             "chart2" : 1,
             "codemaker" : 1,
             "comphelper" : 1,

@@ -22,7 +22,6 @@ gb_MERGE_LIBRARY_LIST := \
 	basegfx \
 	bib \
 	cached1 \
-	canvastools \
 	chart2 \
 	chart2api \
 	comphelper \

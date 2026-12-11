@@ -429,13 +429,6 @@ maybe merge basic::SfxLibrary with cppu::ImplInheritanceHelper, in modules basic
 merge bib::OComponentAdapterBase with bib::OLoadListenerAdapter
 merge bib::OComponentListener with bib::OLoadListener
 merge bib::OLoadListener with bib::FormControlContainer
-merge cairocanvas::CanvasBaseSurfaceProvider_Base with canvas::CanvasBase
-merge cairocanvas::CanvasBitmapSpriteSurface_Base with canvas::CanvasBase
-merge cairocanvas::CanvasCustomSpriteSpriteBase_Base with canvas::CanvasBase
-merge cairocanvas::Sprite with cairocanvas::CanvasCustomSpriteSpriteBase_Base
-merge cairocanvas::SpriteCanvasBaseSpriteSurface_Base with canvas::CanvasBase
-merge canvas::ISurfaceProxy with canvas::SurfaceProxy
-merge canvas::ISurfaceProxyManager with canvas::(anonymous namespace)::SurfaceProxyManager
 maybe merge chart::AccessibleBase with cppu::ImplInheritanceHelper, in modules chart2 and cppuhelper
 merge chart::CategoryPositionHelper with chart::BarPositionHelper
 merge chart::ExplicitValueProvider with chart::ChartView
@@ -481,13 +474,6 @@ merge connectivity::odbc::ODBCDriver with (anonymous namespace)::ORealOdbcDriver
 merge connectivity::odbc::OStatement_Base with connectivity::odbc::OStatement_BASE2
 merge connectivity::sdbcx::IObjectCollection with (anonymous namespace)::OHardRefMap
 merge connectivity::sdbcx::OKey with connectivity::OTableKeyHelper
-merge cppcanvas::Bitmap with cppcanvas::internal::ImplBitmap
-merge cppcanvas::BitmapCanvas with cppcanvas::internal::ImplBitmapCanvas
-merge cppcanvas::CustomSprite with cppcanvas::internal::ImplCustomSprite
-merge cppcanvas::PolyPolygon with cppcanvas::internal::ImplPolyPolygon
-merge cppcanvas::Renderer with cppcanvas::internal::ImplRenderer
-merge cppcanvas::SpriteCanvas with cppcanvas::internal::ImplSpriteCanvas
-merge cppcanvas::internal::ImplSprite with cppcanvas::internal::ImplCustomSprite
 maybe merge cppu::IEventNotificationHook with comphelper::OPropertyBag, in modules cppuhelper and comphelper
 maybe merge cppu::OPropertySetHelper2 with comphelper::OPropertyStateHelper, in modules cppuhelper and comphelper
 merge cppu::PropertySetMixinImpl with cppu::PropertySetMixin
@@ -535,7 +521,6 @@ merge http_dav_ucp::DAVSession with http_dav_ucp::CurlSession
 merge i18nutil::DirectionChangeScanner with i18nutil::(anonymous namespace)::IcuDirectionChangeScanner
 merge i18nutil::ScriptChangeScanner with i18nutil::(anonymous namespace)::GreedyScriptChangeScanner
 merge io_stm::MemRingBuffer with io_stm::MemFIFO
-merge oglcanvas::IBufferContext with oglcanvas::(anonymous namespace)::BufferContextImpl
 maybe merge oox::FormulaImExportBase with SmModel, in modules oox and starmath
 merge oox::SequenceSeekableStream with oox::SequenceInputStream
 merge oox::core::FilterBase with oox::core::XmlFilterBase
@@ -718,9 +703,6 @@ merge vcl::pdf::PDFiumSignature with vcl::pdf::(anonymous namespace)::PDFiumSign
 merge vcl::pdf::PDFiumStructureElement with vcl::pdf::(anonymous namespace)::PDFiumStructureElementImpl
 merge vcl::pdf::PDFiumStructureTree with vcl::pdf::(anonymous namespace)::PDFiumStructureTreeImpl
 merge vcl::pdf::PDFiumTextPage with vcl::pdf::(anonymous namespace)::PDFiumTextPageImpl
-merge vclcanvas::CanvasCustomSpriteSpriteBase_Base with canvas::CanvasBase
-merge vclcanvas::Sprite with vclcanvas::CanvasCustomSpriteSpriteBase_Base
-merge vclcanvas::SpriteCanvasBaseSpriteSurface_Base with canvas::CanvasBase
 merge weld::AssistantController with vcl::WizardMachine
 merge weld::WidgetStatusListener_Base with weld::WidgetStatusListener
 merge writerfilter::Stream with writerfilter::LoggedStream

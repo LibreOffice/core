@@ -106,8 +106,6 @@ connectivity/source/inc/TConnection.hxx:54
     connectivity::OMetaConnection m_aResources SharedResources
 connectivity/source/inc/writer/WTable.hxx:39
     connectivity::writer::OWriterTable m_nStartCol sal_Int32
-cppcanvas/source/mtfrenderer/textaction.cxx:1448
-    cppcanvas::internal::(anonymous namespace)::OutlineAction maTextFillColor const ::Color
 cppu/source/helper/purpenv/helper_purpenv_Mapping.cxx:36
     (anonymous namespace)::Mapping m_from uno::Environment
 cppu/source/helper/purpenv/helper_purpenv_Mapping.cxx:37
@@ -290,8 +288,6 @@ include/basic/sbxvar.hxx:71
     SbxValues::(anonymous union at /home/noel/online-plugin/engine/include/basic/sbxvar.hxx:42:5) pSingle float *
 include/basic/sbxvar.hxx:72
     SbxValues::(anonymous union at /home/noel/online-plugin/engine/include/basic/sbxvar.hxx:42:5) pDouble double *
-include/canvas/elapsedtime.hxx:71
-    canvastools::ElapsedTime m_pTimeBase const std::shared_ptr<ElapsedTime>
 include/codemaker/exceptiontree.hxx:55
     codemaker::ExceptionTreeNode children Children
 include/codemaker/global.hxx:61
@@ -610,8 +606,6 @@ sd/source/ui/sidebar/MasterPageContainer.cxx:151
     sd::sidebar::MasterPageContainer::Implementation maSmallPreviewNotAvailable Image
 sd/source/ui/slidesorter/cache/SlsPageCacheManager.cxx:144
     sd::slidesorter::cache::PageCacheManager::RecentlyUsedPageCaches maMap std::map<key_type, mapped_type>
-sd/source/ui/slidesorter/inc/controller/SlsAnimator.hxx:96
-    sd::slidesorter::controller::Animator maElapsedTime ::canvastools::ElapsedTime
 sfx2/source/appl/lnkbase2.cxx:83
     sfx2::(anonymous namespace)::ImplDdeItem pLink SvBaseLink *
 sfx2/source/inc/appdata.hxx:64

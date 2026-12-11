@@ -32,12 +32,6 @@ $(eval $(call gb_Library_use_externals,drawinglayer,\
 	$(if $(USE_HEADLESS_CODE), cairo) \
 ))
 
-ifneq ($(ENABLE_WASM_STRIP_CANVAS),TRUE)
-$(eval $(call gb_Library_use_libraries,drawinglayer,\
-    canvastools \
-))
-endif
-
 $(eval $(call gb_Library_use_system_win32_libs,drawinglayer,\
     d2d1 \
     dxguid \

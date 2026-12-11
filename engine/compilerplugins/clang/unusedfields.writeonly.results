@@ -106,10 +106,6 @@ connectivity/source/inc/OTypeInfo.hxx:37
     connectivity::OTypeInfo nType sal_Int16
 connectivity/source/inc/writer/WConnection.hxx:50
     connectivity::writer::OWriterConnection::CloseVetoButTerminateListener m_pCloseListener std::unique_ptr<utl::CloseVeto>
-cppcanvas/source/inc/implrenderer.hxx:196
-    cppcanvas::internal::ImplRenderer aBaseTransform XForm
-cppcanvas/source/wrapper/implbitmap.hxx:54
-    cppcanvas::internal::ImplBitmap mpBitmapCanvas BitmapCanvasSharedPtr
 cppu/source/uno/check.cxx:38
     (anonymous namespace)::C1 n1 sal_Int16
 cppu/source/uno/check.cxx:42
