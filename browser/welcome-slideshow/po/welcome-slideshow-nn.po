@@ -8,46 +8,46 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-11-14 21:16+0000\n"
-"PO-Revision-Date: 2026-10-15 13:26+0000\n"
+"PO-Revision-Date: 2026-12-11 20:33+0000\n"
 "Last-Translator: Roy-Magne Mo <gaupe@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Norwegian Nynorsk <https://hosted.weblate.org/projects/"
-"collabora-online/welcome-presentation/nn/>\n"
+"collabora-online/desktop-apps/welcome-presentation/nn/>\n"
 "Language: nn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.11.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #. content.xml (slide 'Writer')
 msgid "Write"
-msgstr ""
+msgstr "Skriv"
 
 #. content.xml (slide 'Writer')
 msgid ""
 "Documents, letters and reports with styles, comments and tracked changes."
-msgstr ""
+msgstr "Dokument, brev og rapportar med stilar, merknadar og spora endringar."
 
 #. content.xml (slide 'Calc')
 msgid "Calculate"
-msgstr ""
+msgstr "Rekn"
 
 #. content.xml (slide 'Calc')
 msgid "Spreadsheets with formulas, charts and pivot tables."
-msgstr ""
+msgstr "Rekneark med formlar, diagram og pivottabellar."
 
 #. content.xml (slide 'Impress')
 msgid "Present"
-msgstr ""
+msgstr "Presenter"
 
 #. content.xml (slide 'Impress')
 msgid "Slides with transitions, animations and a presenter console."
-msgstr ""
+msgstr "Lysbilete med overgangar, animasjonar og presentasjonskonsoll."
 
 #. content.xml (slide 'Draw')
 msgid "Draw"
-msgstr ""
+msgstr "Teikn"
 
 #. content.xml (slide 'Draw')
 msgid "Diagrams and sketches with shapes, lines and text."
-msgstr ""
+msgstr "Diagram og skisser med former, linjer og tekst."

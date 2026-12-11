@@ -1,0 +1,672 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Writer-Intro-Template.odt\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-11 20:50+0000\n"
+"Last-Translator: Roy-Magne Mo <gaupe@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Norwegian Bokmål <https://hosted.weblate.org/projects/"
+"collabora-online/desktop-apps/writer-intro-template/nb/>\n"
+"Language: nb\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
+
+#. content.xml
+msgid "Collabora Office Text Document"
+msgstr "Collabora Office-tekstdokument"
+
+#. content.xml
+msgid "Introduction template — get to know the product in 8 short chapters"
+msgstr "Introduksjonsmal – bli kjent med produktet i 8 korte kapitler"
+
+#. content.xml
+msgid "01 👋 INTRODUCTION"
+msgstr "01 👋 INNLEDNING"
+
+#. content.xml
+msgid "Get to know the product"
+msgstr "Bli kjent med produktet"
+
+#. content.xml
+msgid ""
+"<1>Collabora Office text document</1> is a tool that lets you create, edit, "
+"and share text documents in a simple and straightforward way. You can work "
+"alone on a document, or collaboratively as part of a team."
+msgstr ""
+"<1>Collabora Office-tekstdokument</1> er et verktøy som lar deg lage, "
+"redigere og dele tekstdokumenter på en enkel og grei måte. Du kan jobbe "
+"alene med et dokument, eller samarbeide som del av et team."
+
+#. content.xml
+msgid ""
+"<1>This introduction template will help you get started and explore some of "
+"the main features of the product, including </1><2>text and formatting</2>, "
+"<3>page layout</3>, <4>tables and images</4>, <5>navigation</5>, <6>track "
+"changes, the AI assistant</6>, and <7>collaboration</7>."
+msgstr ""
+"<1>Denne introduksjonsmalen vil hjelpe deg med å komme i gang og utforske "
+"noen av hovedfunksjonene i produktet, blant annet </1><2>tekst og "
+"formatering</2>, <3>sideoppsett</3>, <4>tabeller og bilder</4>, <5>"
+"navigering</5>, <6>sporing av endringer, KI-assistenten</6> og <7>samarbeid</"
+"7>."
+
+#. content.xml (sheet 'Table1'); content.xml (sheet 'Table2'); content.xml
+#. (sheet 'Table3'); content.xml (sheet 'Table4'); content.xml (sheet
+#. 'Table5'); content.xml (sheet 'Table6'); content.xml (sheet 'Table7');
+#. content.xml (sheet 'Table8')
+msgid "TRY IT"
+msgstr "PRØV SELV"
+
+#. content.xml (sheet 'Table1')
+msgid "<1>R</1>ead through each chapter in order to take the full tour."
+msgstr "<1>L</1>es kapitlene i rekkefølge for å få med deg hele omvisningen."
+
+#. content.xml (sheet 'Table1')
+msgid "Or jump to a specific chapter using the Navigation panel on the left."
+msgstr "Eller hopp til et bestemt kapittel med navigasjonspanelet til venstre."
+
+#. content.xml (sheet 'Table1')
+msgid ""
+"<1>T</1>ry out each <2>“Try it”</2> exercise as you go — it’s the fastest "
+"way to learn."
+msgstr ""
+"<1>G</1>jør hver <2>«Prøv selv»</2>-øvelse underveis – det er den raskeste "
+"måten å lære på."
+
+#. content.xml (sheet 'Table1'); content.xml (sheet 'Table2'); content.xml
+#. (sheet 'Table3'); content.xml (sheet 'Table4'); content.xml (sheet
+#. 'Table5'); content.xml (sheet 'Table6'); content.xml (sheet 'Table7');
+#. content.xml (sheet 'Table8')
+msgid "USEFUL TIP"
+msgstr "NYTTIG TIPS"
+
+#. content.xml (sheet 'Table1')
+msgid ""
+"Each chapter has the same shape: a short description, a Try it exercise, and"
+" a useful tip."
+msgstr ""
+"Alle kapitlene er bygd opp likt: en kort beskrivelse, en «Prøv selv»-øvelse "
+"og et nyttig tips."
+
+#. content.xml (sheet 'Table1')
+msgid "There’s no right order — read what you need, when you need it."
+msgstr ""
+"Det finnes ingen riktig rekkefølge – les det du trenger, når du trenger det."
+
+#. content.xml
+msgid "→ Next Chapter: <1>🖋</1> Text & Formatting"
+msgstr "→ Neste kapittel: <1>🖋</1> Tekst og formatering"
+
+#. content.xml
+msgid "02 🖋 TEXT & FORMATTING"
+msgstr "02 🖋 TEKST OG FORMATERING"
+
+#. content.xml
+msgid "Format your text using direct formatting or styles"
+msgstr "Formater teksten med direkte formatering eller stiler"
+
+#. content.xml
+msgid ""
+"Format your text to make your document clear, structured, and easy to read. "
+"You can format text in two ways: <1>direct formatting</1> — select text and "
+"apply changes like bold or colour — or <2>paragraph styles</2>, which apply "
+"a consistent set of properties (font, size, colour, spacing) to many "
+"paragraphs at once."
+msgstr ""
+"Formater teksten for å gjøre dokumentet klart, strukturert og lett å lese. "
+"Du kan formatere tekst på to måter: <1>direkte formatering</1> – merk tekst "
+"og bruk endringer som fet skrift eller farge – eller <2>avsnittsstiler</2>, "
+"som gir mange avsnitt det samme settet med egenskaper (skrift, størrelse, "
+"farge, avstand) på én gang."
+
+#. content.xml
+msgid ""
+"Styles are the fastest way to keep a long document consistent: when you "
+"change a style, every paragraph using it updates automatically. The same "
+"logic powers how master slides work in presentations."
+msgstr ""
+"Stiler er den raskeste måten å holde et langt dokument enhetlig på: når du "
+"endrer en stil, blir alle avsnittene som bruker den, oppdatert automatisk. "
+"Hovedlysbilder i presentasjoner virker på samme måte."
+
+#. content.xml (sheet 'Table2')
+msgid ""
+"Type a heading, then apply a Heading style from the <1>Style</1> dropdown in"
+" the Notebook bar."
+msgstr ""
+"Skriv en overskrift, og velg deretter en overskriftsstil fra nedtrekkslisten "
+"<1>Stil</1> i verktøybåndet."
+
+#. content.xml (sheet 'Table2')
+msgid ""
+"Select a paragraph and change its font, size, or weight using the <1>Format "
+"tab</1>."
+msgstr ""
+"Merk et avsnitt og endre skriften, størrelsen eller tykkelsen i <1>fanen "
+"Format</1>."
+
+#. content.xml (sheet 'Table2')
+msgid ""
+"In the <1>Format tab</1>, click <2>Style list</2> to open the list of all "
+"styles. <3>Select the style</3> you want to edit, <4>right-click</4> it, and"
+" choose <5>Edit Style</5> — every paragraph using that style updates at "
+"once. Style list is also available in the Home tab and in the sidebar."
+msgstr ""
+"Klikk på <2>Stilliste</2> i <1>fanen Format</1> for å åpne listen over alle "
+"stilene. <3>Velg stilen</3> du vil redigere, <4>høyreklikk</4> på den og "
+"velg <5>Rediger stil</5> – alle avsnittene som bruker stilen, blir oppdatert "
+"med én gang. Stillisten finnes også i fanen Hjem og i sidepanelet."
+
+#. content.xml (sheet 'Table2')
+msgid ""
+"Use paragraph styles for anything that repeats — headings, body text, "
+"captions, quotes."
+msgstr ""
+"Bruk avsnittsstiler til alt som går igjen – overskrifter, brødtekst, "
+"bildetekster, sitater."
+
+#. content.xml (sheet 'Table2')
+msgid ""
+"Direct formatting is fine for a one-off bold word, but for anything that "
+"appears more than twice, a style saves you time and keeps your document "
+"consistent."
+msgstr ""
+"Direkte formatering går fint for ett enkelt ord i fet skrift, men for alt "
+"som kommer igjen mer enn to ganger, sparer en stil deg tid og holder "
+"dokumentet enhetlig."
+
+#. content.xml (sheet 'Table2'); content.xml (sheet 'Table3'); content.xml
+#. (sheet 'Table4'); content.xml (sheet 'Table5'); content.xml (sheet
+#. 'Table6'); content.xml (sheet 'Table7')
+msgid "Want to see it in action? Watch the short video <1>tutorial</1>"
+msgstr "Vil du se hvordan det virker? Se den korte <1>videoopplæringen</1>"
+
+#. content.xml
+msgid "→ Next Chapter: <1>📐</1> Page Layout"
+msgstr "→ Neste kapittel: <1>📐</1> Sideoppsett"
+
+#. content.xml
+msgid "03 📐 PAGE LAYOUT"
+msgstr "03 📐 SIDEOPPSETT"
+
+#. content.xml
+msgid "Margins, orientation, headers, and page styles"
+msgstr "Marger, orientering, topptekster og sidestiler"
+
+#. content.xml
+msgid ""
+"Page layout controls how your document looks on the page — <1>margins</1>, "
+"<2>orientation</2>, <3>headers</3>, <4>footers</4>, and <5>page numbers</5>."
+" Set it once and your whole document follows."
+msgstr ""
+"Sideoppsettet styrer hvordan dokumentet ser ut på siden – <1>marger</1>, <2>"
+"orientering</2>, <3>topptekster</3>, <4>bunntekster</4> og <5>sidetall</5>. "
+"Sett det opp én gang, så følger hele dokumentet etter."
+
+#. content.xml
+msgid ""
+"For longer documents, add a<1> table of contents</1>. Built from your "
+"heading styles, it lists every section and lets you jump straight to any "
+"part of the document, so it stays easy to find your way around."
+msgstr ""
+"I lengre dokumenter kan du legge til en<1> innholdsliste</1>. Den bygges fra "
+"overskriftsstilene dine, lister opp alle delene og lar deg hoppe rett til "
+"hvilken som helst del av dokumentet, slik at det er lett å finne fram."
+
+#. content.xml (sheet 'Table3')
+msgid ""
+"Open the <1>Format tab</1> and set your <2>Margins</2>, <3>Orientation</3>, "
+"and page <4>Size</4>."
+msgstr ""
+"Åpne <1>fanen Format</1> og angi <2>Marger</2>, <3>Orientering</3> og <4>"
+"Størrelse</4> på siden."
+
+#. content.xml (sheet 'Table3')
+msgid ""
+"<1>In the </1><2>Insert tab</2><3>, choose </3><4>Header</4><5> and "
+"</5><6>Footer</6><7> to add a header or footer to all pages.</7>"
+msgstr ""
+"<1>Velg </1><2>fanen Sett inn</2><3> og så </3><4>Topptekst</4><5> og </5><6>"
+"Bunntekst</6><7> for å legge til topptekst eller bunntekst på alle sidene.</"
+"7>"
+
+#. content.xml (sheet 'Table3')
+msgid ""
+"<1>In the </1><2>References tab</2><3>, click </3><4>Table of Contents and "
+"Index</4><5> to insert an automatic contents list built from your heading "
+"styles. When your document changes, right-click the table and choose Update "
+"Table of Contents to refresh it.</5>"
+msgstr ""
+"<1>I </1><2>fanen Referanser</2><3> klikker du på </3><4>Innholdsliste og "
+"register</4><5> for å sette inn en automatisk innholdsliste bygd fra "
+"overskriftsstilene dine. Når dokumentet endrer seg, høyreklikker du på "
+"listen og velger Oppdater innholdslisten for å oppdatere den.</5>"
+
+#. content.xml (sheet 'Table3')
+msgid ""
+"Use the ruler at the top of the document to drag margins quickly without "
+"opening any dialog."
+msgstr ""
+"Bruk linjalen øverst i dokumentet til å dra margene raskt uten å åpne noe "
+"dialogvindu."
+
+#. content.xml (sheet 'Table3')
+msgid ""
+"Headers and footers can hold more than just text. Insert fields like page "
+"number or document title, and they update on their own as your document "
+"grows."
+msgstr ""
+"Topp- og bunntekster kan inneholde mer enn tekst. Sett inn felter som "
+"sidetall eller dokumenttittel, så oppdaterer de seg selv når dokumentet "
+"vokser."
+
+#. content.xml
+msgid "→ Next Chapter:<1> 🖼️</1> Tables & Images"
+msgstr "→ Neste kapittel:<1> 🖼️</1> Tabeller og bilder"
+
+#. content.xml
+msgid "04 🖼️ TABLES & IMAGES"
+msgstr "04 🖼️ TABELLER OG BILDER"
+
+#. content.xml
+msgid "Add structure and visual support to your document"
+msgstr "Gi dokumentet struktur og visuell støtte"
+
+#. content.xml
+msgid ""
+"Add visual structure and supporting evidence to your document with "
+"<1>tables</1>, <2>images</2>, <3>shapes</3> and <4>charts</4>. Tables "
+"organise data side by side. Images, charts and shapes give your story a "
+"visual anchor."
+msgstr ""
+"Gi dokumentet visuell struktur og underbygg innholdet med <1>tabeller</1>, "
+"<2>bilder</2>, <3>former</3> og <4>diagrammer</4>. Tabeller ordner data side "
+"om side. Bilder, diagrammer og former gir fortellingen din et visuelt feste."
+
+#. content.xml
+msgid ""
+"All objects can be resized, repositioned, and have text wrapped around them "
+"— giving you full control over how content flows around your visuals. Anchor"
+" an image to a paragraph so it moves with the text, or to the page so it "
+"stays put."
+msgstr ""
+"Alle objekter kan få ny størrelse og ny plassering, og du kan bryte tekst "
+"rundt dem – slik har du full kontroll over hvordan innholdet flyter rundt "
+"det visuelle. Forankre et bilde til et avsnitt, så følger det med teksten, "
+"eller til siden, så blir det stående."
+
+#. content.xml (sheet 'Table4')
+msgid ""
+"Click the <1>Insert tab</1> in the toolbar and insert <2>Table</2>, "
+"<3>Image</3>, <4>Shape</4> or <5>Chart</5>."
+msgstr ""
+"Klikk på <1>fanen Sett inn</1> i verktøylinjen og sett inn <2>Tabell</2>, <3>"
+"Bilde</3>, <4>Form</4> eller <5>Diagram</5>."
+
+#. content.xml (sheet 'Table4')
+msgid ""
+"When you <1>select</1> a table, image, shape or chart, a matching "
+"<2>contextual tab appears in the notebook bar</2> with options for that "
+"element."
+msgstr ""
+"Når du <1>merker</1> en tabell, et bilde, en form eller et diagram, <2>"
+"dukker det opp en kontekstavhengig fane i verktøybåndet</2> med valg for "
+"elementet."
+
+#. content.xml (sheet 'Table4')
+msgid ""
+"Tables are meant for data first, but they are also a clever way to control "
+"layout. Turn off the borders and use the cells as an invisible grid to place"
+" elements exactly where you want them. And if you do not need a complex "
+"layout, columns are a simpler way to arrange text side by side."
+msgstr ""
+"Tabeller er først og fremst ment for data, men de er også en lur måte å "
+"styre oppsettet på. Slå av kantlinjene og bruk cellene som et usynlig "
+"rutenett for å plassere elementer nøyaktig der du vil ha dem. Og trenger du "
+"ikke et innviklet oppsett, er spalter en enklere måte å ordne tekst side om "
+"side på."
+
+#. content.xml (sheet 'Table4')
+msgid ""
+"Got your data ready in spreadsheets? Copy the chart and paste it directly "
+"into your document."
+msgstr ""
+"Har du dataene klare i et regneark? Kopier diagrammet og lim det rett inn i "
+"dokumentet."
+
+#. content.xml (sheet 'Table4')
+msgid ""
+"Use <1>wrap </1><2>feature</2> so your text flows around the image instead "
+"of sitting above or below it."
+msgstr ""
+"Bruk <1>funksjonen </1><2>Tekstbryting</2>, så flyter teksten rundt bildet i "
+"stedet for å stå over eller under det."
+
+#. content.xml
+msgid "→ Next Chapter:<1> 🔗 </1><2>Navigation</2>"
+msgstr "→ Neste kapittel:<1> 🔗 </1><2>Navigering</2>"
+
+#. content.xml
+msgid "05 🔗 NAVIGATION"
+msgstr "05 🔗 NAVIGERING"
+
+#. content.xml
+msgid "Move through long documents using the Navigation panel"
+msgstr "Gå gjennom lange dokumenter med navigasjonspanelet"
+
+#. content.xml
+msgid ""
+"Long documents are easier to manage when you can see their structure. The "
+"left <1>Navigation panel</1> shows all the parts of your document — "
+"<2>headings</2>, <3>tables</3>, <4>images</4>, <5>bookmarks</5>, "
+"<6>hyperlinks</6>, <7>comments</7>, and <8>fields</8> — in a single sidebar."
+msgstr ""
+"Lange dokumenter er lettere å håndtere når du ser strukturen. <1>"
+"Navigasjonspanelet</1> til venstre viser alle delene av dokumentet – <2>"
+"overskrifter</2>, <3>tabeller</3>, <4>bilder</4>, <5>bokmerker</5>, <6>"
+"hyperlenker</6>, <7>kommentarer</7> og <8>felter</8> – i ett og samme "
+"sidepanel."
+
+#. content.xml
+msgid ""
+"Click any item in the Navigation panel to jump straight to it in the "
+"document. No more scrolling through 50 pages to find a specific section."
+msgstr ""
+"Klikk på et element i navigasjonspanelet for å hoppe rett til det i "
+"dokumentet. Du slipper å rulle gjennom 50 sider for å finne en bestemt del."
+
+#. content.xml (sheet 'Table5')
+msgid ""
+"Open the <1>Navigation</1> panel from the <2>View tab</2> and click "
+"Navigator, or use the<3> floating icon</3> on the left side of the canvas."
+msgstr ""
+"Åpne <1>navigasjonspanelet</1> fra <2>fanen Vis</2> ved å klikke på "
+"Dokumentstruktur, eller bruk det<3> flytende ikonet</3> til venstre i "
+"dokumentvinduet."
+
+#. content.xml (sheet 'Table5')
+msgid ""
+"<1>C</1>lick any item in the panel to jump straight to it in your document. "
+"Expand a group to see everything of that type."
+msgstr ""
+"<1>K</1>likk på et element i panelet for å hoppe rett til det i dokumentet. "
+"Fold ut en gruppe for å se alt av den typen."
+
+#. content.xml (sheet 'Table5')
+msgid ""
+"The Navigation panel works best when your heading styles are consistent. Use"
+" Heading 1 for section titles, Heading 2 for sub-sections, and so on."
+msgstr ""
+"Navigasjonspanelet fungerer best når overskriftsstilene er enhetlige. Bruk "
+"Overskrift 1 til hovedavsnitt, Overskrift 2 til underavsnitt, og så videre."
+
+#. content.xml (sheet 'Table5')
+msgid ""
+"When your document gets really long, use the <1>search input</1> in the "
+"Navigation panel to find any item by name instead of scrolling."
+msgstr ""
+"Når dokumentet blir svært langt, kan du bruke <1>søkefeltet</1> i "
+"navigasjonspanelet til å finne elementer etter navn i stedet for å rulle."
+
+#. content.xml
+msgid "→ Next Chapter: <1>🔁 </1>Track Changes & Review"
+msgstr "→ Neste kapittel: <1>🔁 </1>Sporing av endringer og gjennomgang"
+
+#. content.xml
+msgid "06 🔁 TRACK CHANGES & REVIEW"
+msgstr "06 🔁 SPORING AV ENDRINGER OG GJENNOMGANG"
+
+#. content.xml
+msgid "Review edits with track changes and comments"
+msgstr "Gå gjennom endringer med sporing og kommentarer"
+
+#. content.xml
+msgid ""
+"When multiple people review a document, <1>Track Changes</1> records every "
+"edit — insertions, deletions, and formatting changes — along with who made "
+"each change and when. Hover over any change to see the author and timestamp "
+"in a tooltip."
+msgstr ""
+"Når flere går gjennom et dokument, registrerer <1>Spor endringer</1> hver "
+"redigering – innsettinger, slettinger og formateringsendringer – sammen med "
+"hvem som gjorde endringen og når. Hold pekeren over en endring for å se "
+"forfatteren og tidspunktet i et verktøytips."
+
+#. content.xml
+msgid ""
+"Each user's changes appear in their own colour, so you can tell contributors"
+" apart. <1>Accept</1> or <2>reject</2> changes one by one, or <3>handle</3> "
+"them all at once, <4>filtering</4> by author, <5>date</5>, or action. For "
+"feedback that doesn't change the text itself, add a comment — comments sit "
+"alongside the text and can be replied to or resolved."
+msgstr ""
+"Endringene til hver bruker vises i en egen farge, så du kan skille "
+"bidragsyterne fra hverandre. <1>Godta</1> eller <2>avvis</2> endringene én "
+"etter én, eller <3>håndter</3> alle på én gang, <4>filtrert</4> etter "
+"forfatter, <5>dato</5> eller handling. For tilbakemeldinger som ikke endrer "
+"selve teksten, kan du legge til en kommentar – kommentarer står ved siden av "
+"teksten, og du kan svare på dem eller merke dem som løst."
+
+#. content.xml (sheet 'Table6')
+msgid ""
+"Turn on tracking in the <1>Review tab.</1> Click <2>Record</2> to start "
+"tracking changes."
+msgstr ""
+"Slå på sporing i <1>fanen Gjennomgang.</1> Klikk på <2>Registrer</2> for å "
+"begynne å spore endringer."
+
+#. content.xml (sheet 'Table6')
+msgid ""
+"Make a few edits. Additions appear as coloured underlines and deletions as "
+"strikethroughs, each tagged with the author's name."
+msgstr ""
+"Gjør noen endringer. Tillegg vises med farget understreking og slettinger "
+"med gjennomstreking, hver merket med navnet til forfatteren."
+
+#. content.xml (sheet 'Table6')
+msgid ""
+"<1>Right-click a change</1> or use the <2>Review tab</2> to <3>Accept</3> or"
+" <4>Reject</4> it."
+msgstr ""
+"<1>Høyreklikk på en endring</1> eller bruk <2>fanen Gjennomgang</2> for å <3>"
+"Godta</3> eller <4>Avvise</4> den."
+
+#. content.xml (sheet 'Table6')
+msgid ""
+"View tracked changes <1>inline</1> or<2> hide them</2> with Show in the "
+"Review tab. To compare against an earlier version instead, use version "
+"history, where differences can be shown side-by-side."
+msgstr ""
+"Vis sporede endringer <1>i teksten</1> eller<2> skjul dem</2> med Vis i "
+"fanen Gjennomgang. Vil du heller sammenligne med en tidligere versjon, kan "
+"du bruke versjonshistorikken, der forskjellene kan vises side om side."
+
+#. content.xml (sheet 'Table6')
+msgid ""
+"Use comments for things that need discussion and track changes for edits "
+"that need approval. Together they keep the full picture — comments answer "
+"\"why\", changes show \"what\"."
+msgstr ""
+"Bruk kommentarer til det som trenger diskusjon, og sporing av endringer til "
+"redigeringer som må godkjennes. Sammen gir de hele bildet – kommentarene "
+"svarer på «hvorfor», endringene viser «hva»."
+
+#. content.xml (sheet 'Table6')
+msgid ""
+"When a document has a lot of changes, open <1>Manage</1> for a complete "
+"overview. It lists every edit in one place, with author, date, and action, "
+"so you can review everything from a single panel instead of hunting through "
+"the document."
+msgstr ""
+"Når et dokument har mange endringer, kan du åpne <1>Håndter</1> for å få "
+"full oversikt. Der er alle redigeringene listet opp på ett sted, med "
+"forfatter, dato og handling, så du kan gå gjennom alt fra ett panel i stedet "
+"for å lete gjennom dokumentet."
+
+#. content.xml
+msgid "→ Next Chapter: <1>✨</1> AI Assistant"
+msgstr "→ Neste kapittel: <1>✨</1> KI-assistent"
+
+#. content.xml
+msgid "07 ✨ AI ASSISTANT"
+msgstr "07 ✨ KI-ASSISTENT"
+
+#. content.xml
+msgid "Bring your own model. Keep your data. Know the ethics."
+msgstr "Ta med din egen modell. Behold dataene dine. Kjenn etikken."
+
+#. content.xml
+msgid ""
+"The <1>AI assistant</1> helps you write, edit, and refine your document "
+"faster — but it needs to be <2>configured before first use</2>. It’s off by "
+"default, so you or your admin will need to enable it and connect it to an AI"
+" model. You can use <3>any model you want</3>, from any provider."
+msgstr ""
+"<1>KI-assistenten</1> hjelper deg med å skrive, redigere og finpusse "
+"dokumentet raskere – men den må <2>settes opp før første bruk</2>. Den er "
+"slått av som standard, så du eller administratoren din må slå den på og "
+"koble den til en KI-modell. Du kan bruke <3>hvilken modell du vil</3>, fra "
+"hvilken som helst leverandør."
+
+#. content.xml
+msgid ""
+"When AI is enabled, each model shows an<1> ethical rating</1> so you can see"
+" at a glance how open and transparent it is."
+msgstr ""
+"Når KI er slått på, viser hver modell en<1> etisk vurdering</1>, så du med "
+"én gang ser hvor åpen og gjennomsiktig den er."
+
+#. content.xml (sheet 'Table7')
+msgid ""
+"The AI assistant is off by default — you need to <1>enable it</1> first."
+msgstr ""
+"KI-assistenten er slått av som standard – du må <1>slå den på</1> først."
+
+#. content.xml (sheet 'Table7')
+msgid ""
+"<1>Choose an AI model</1> to connect to Collabora — any provider works."
+msgstr ""
+"<1>Velg en KI-modell</1> å koble til Collabora – alle leverandører fungerer."
+
+#. content.xml (sheet 'Table7')
+msgid "Once configured, open a document and select some text."
+msgstr "Når den er satt opp, åpner du et dokument og merker litt tekst."
+
+#. content.xml (sheet 'Table7')
+msgid "Open the <1>AI assistant</1> from the<2> View tab</2>."
+msgstr "Åpne <1>KI-assistenten</1> fra<2> fanen Vis</2>."
+
+#. content.xml (sheet 'Table7')
+msgid ""
+"Pick a quick action (Summarise, Rephrase, Fix grammar) or type your own "
+"prompt in “Ask AI”."
+msgstr ""
+"Velg en hurtighandling (Oppsummer, Omformuler, Rett grammatikk) eller skriv "
+"din egen instruks i «Spør KI»."
+
+#. content.xml (sheet 'Table7')
+msgid ""
+"The AI assistant does not just write text — it can also generate images from"
+" a prompt, so you can create a quick illustration without leaving your "
+"document."
+msgstr ""
+"KI-assistenten skriver ikke bare tekst – den kan også lage bilder ut fra en "
+"instruks, så du kan lage en rask illustrasjon uten å gå ut av dokumentet."
+
+#. content.xml (sheet 'Table7')
+msgid ""
+"Every AI model shows an Ethical AI Rating: green for open, freely licensed "
+"models with transparent training data, down to red for closed ones, and grey"
+" when unrated."
+msgstr ""
+"Hver KI-modell viser en etisk KI-vurdering: grønn for åpne modeller med fri "
+"lisens og gjennomsiktige treningsdata, ned til rød for lukkede modeller, og "
+"grå når modellen ikke er vurdert."
+
+#. content.xml (sheet 'Table7')
+msgid ""
+"Content is only shared when you actively choose, and Collabora Office for "
+"Web runs in stateless containers — we never store any session information. "
+"We don’t want your data."
+msgstr ""
+"Innhold deles bare når du selv aktivt velger det, og Collabora Office for "
+"Web kjører i tilstandsløse containere – vi lagrer aldri noen øktinformasjon. "
+"Vi vil ikke ha dataene dine."
+
+#. content.xml
+msgid "→ Last Chapter: <1>🤝</1> Productivity & Collaboration"
+msgstr "→ Siste kapittel: <1>🤝</1> Produktivitet og samarbeid"
+
+#. content.xml
+msgid "08 🤝 PRODUCTIVITY & COLLABORATION"
+msgstr "08 🤝 PRODUKTIVITET OG SAMARBEID"
+
+#. content.xml
+msgid "Work together in real time"
+msgstr "Jobb sammen i sanntid"
+
+#. content.xml
+msgid ""
+"Work together in real time. <1>Multiple people can edit</1> the same "
+"document at once, each with their own <2>cursor colour and avatar</2> so you"
+" can see who’s working where. <3>Comments</3> let you discuss specific parts"
+" of the text without changing the content itself."
+msgstr ""
+"Jobb sammen i sanntid. <1>Flere personer kan redigere</1> det samme "
+"dokumentet samtidig, hver med sin egen <2>markørfarge og avatar</2>, så du "
+"ser hvem som jobber hvor. Med <3>kommentarer</3> kan dere diskutere bestemte "
+"deler av teksten uten å endre selve innholdet."
+
+#. content.xml
+msgid ""
+"<1>Share your document</1> via a link and control who can view or edit. "
+"Speed things up with <2>keyboard shortcuts</2> for the actions you use most."
+msgstr ""
+"<1>Del dokumentet</1> via en lenke og bestem hvem som kan se eller redigere. "
+"Jobb raskere med <2>hurtigtaster</2> for handlingene du bruker mest."
+
+#. content.xml (sheet 'Table8')
+msgid ""
+"Click the <1>Share button</1> at the top right and share your document with "
+"your colleagues."
+msgstr ""
+"Klikk på <1>Del-knappen</1> øverst til høyre og del dokumentet med kollegene "
+"dine."
+
+#. content.xml (sheet 'Table8')
+msgid ""
+"Add a comment by selecting text and choosing <1>Comment</1> in <2>Insert "
+"tab</2>."
+msgstr ""
+"Legg til en kommentar ved å merke tekst og velge <1>Kommentar</1> i <2>fanen "
+"Sett inn</2>."
+
+#. content.xml (sheet 'Table8')
+msgid "View selection of <1>Keyboard shortcuts</1> in <2>Help tab</2>."
+msgstr "Se et utvalg av <1>hurtigtaster</1> i <2>fanen Hjelp</2>."
+
+#. content.xml (sheet 'Table8')
+msgid ""
+"Learning even 3–4 keyboard shortcuts will save you a lot of time across a "
+"working day."
+msgstr ""
+"Lærer du bare 3–4 hurtigtaster, sparer du mye tid i løpet av en arbeidsdag."
+
+#. content.xml (sheet 'Table8')
+msgid ""
+"Use comments instead of editing someone else’s text directly — it keeps a "
+"clear trail of feedback and avoids misunderstandings."
+msgstr ""
+"Bruk kommentarer i stedet for å redigere andres tekst direkte – da har du et "
+"tydelig spor av tilbakemeldinger og unngår misforståelser."
+
+#. content.xml (sheet 'Table8')
+msgid ""
+"Want more tips and tricks? Watch the full <1>video playlist</1> for short "
+"tutorials on many more features."
+msgstr ""
+"Vil du ha flere tips og triks? Se hele <1>videospillelisten</1> med korte "
+"opplæringsvideoer om mange flere funksjoner."

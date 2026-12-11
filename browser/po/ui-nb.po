@@ -8,16 +8,16 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 19:31+0100\n"
-"PO-Revision-Date: 2026-12-01 19:54+0000\n"
+"PO-Revision-Date: 2026-12-11 20:42+0000\n"
 "Last-Translator: Roy-Magne Mo <gaupe@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Norwegian Bokmål <https://hosted.weblate.org/projects/"
 "collabora-online/collabora-ui/nb/>\n"
-"Language: \n"
+"Language: nb\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.1.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -3606,78 +3606,83 @@ msgstr ""
 
 #: src/control/Control.AIFirstUseNotice.ts:76
 msgid "Using AI for the First Time"
-msgstr ""
+msgstr "Første gang du bruker KI"
 
 #. TRANSLATORS: {0} is the name of the rating, such as Best
 #: src/control/Control.AIFirstUseNotice.ts:187
 msgid "Green ({0}): an open model on a self-hosted server"
-msgstr ""
+msgstr "Grønn ({0}): en åpen modell på en tjener du drifter selv"
 
 #. TRANSLATORS: {0} is the name of the rating, such as Good
 #: src/control/Control.AIFirstUseNotice.ts:193
 msgid "Orange ({0}): an open model from an online service"
-msgstr ""
+msgstr "Oransje ({0}): en åpen modell fra en nettbasert tjeneste"
 
 #. TRANSLATORS: {0} is the name of the rating, such as Poor
 #: src/control/Control.AIFirstUseNotice.ts:199
 msgid "Red ({0}): a closed model"
-msgstr ""
+msgstr "Rød ({0}): en lukket modell"
 
 #. TRANSLATORS: {0} is the name of the rating, such as
 #. Unknown
 #: src/control/Control.AIFirstUseNotice.ts:206
 msgid "Gray ({0}): the model is not known"
-msgstr ""
+msgstr "Grå ({0}): modellen er ukjent"
 
 #. TRANSLATORS: {0} is the name of the AI model, such as llama3.1
 #: src/control/Control.AIFirstUseNotice.ts:216
 msgid "What you type and the content you select are sent to the AI model {0}."
-msgstr ""
+msgstr "Det du skriver og innholdet du velger, sendes til KI-modellen {0}."
 
 #: src/control/Control.AIFirstUseNotice.ts:221
 msgid "What you type and the content you select are sent to an AI model."
-msgstr ""
+msgstr "Det du skriver og innholdet du velger, sendes til en KI-modell."
 
 #: src/control/Control.AIFirstUseNotice.ts:229
 msgid ""
 "You are about to use an artificial intelligence (AI) feature for the first "
 "time."
 msgstr ""
+"Du er i ferd med å bruke en funksjon med kunstig intelligens (KI) for første "
+"gang."
 
 #: src/control/Control.AIFirstUseNotice.ts:231
 msgid "The AI Assistant is an AI system, not a person."
-msgstr ""
+msgstr "KI-assistenten er et KI-system, ikke en person."
 
 #: src/control/Control.AIFirstUseNotice.ts:239
 msgid "Its answers can be wrong, so check them before you use them."
-msgstr ""
+msgstr "Svarene kan være feil, så sjekk dem før du bruker dem."
 
 #: src/control/Control.AIFirstUseNotice.ts:259
 msgid ""
 "The AI Assistant and every answer it writes are marked with a sparkle icon."
 msgstr ""
+"KI-assistenten og alle svarene den skriver, er merket med et glitterikon."
 
 #: src/control/Control.AIFirstUseNotice.ts:272
 msgid "In the AI Assistant, a colored dot rates the AI model in use:"
 msgstr ""
+"I KI-assistenten gir en farget prikk en vurdering av KI-modellen som er i "
+"bruk:"
 
 #: src/control/Control.AIFirstUseNotice.ts:299
 msgid "If you do not want to use AI, select Turn Off AI Assistant."
-msgstr ""
+msgstr "Velg «Slå av KI-assistenten» hvis du ikke vil bruke KI."
 
 #: src/control/Control.AIFirstUseNotice.ts:300
 msgid "You can turn it on again at any time in the AI Assistant tab."
-msgstr ""
+msgstr "Du kan slå den på igjen når som helst i fanen KI-assistent."
 
 #: src/control/Control.AIFirstUseNotice.ts:306
 #: src/control/Notebookbar.AIAssistantTab.ts:320
 #: src/control/Notebookbar.AIAssistantTab.ts:321
 msgid "Turn Off AI Assistant"
-msgstr ""
+msgstr "Slå av KI-assistenten"
 
 #: src/control/Control.AIFirstUseNotice.ts:319
 msgid "Continue"
-msgstr ""
+msgstr "Fortsett"
 
 #: src/control/Control.CleanupSidebar.ts:204
 msgid "Images stored with more detail than a slide can show"
@@ -3731,11 +3736,11 @@ msgstr "bilder som er latt stå"
 
 #: src/control/Control.CleanupSidebar.ts:362
 msgid "%1 DPI, JPEG quality %2"
-msgstr ""
+msgstr "%1 DPI, JPEG-kvalitet %2"
 
 #: src/control/Control.CleanupSidebar.ts:368
 msgid "%1, for sharing"
-msgstr ""
+msgstr "%1, for deling"
 
 #: src/control/Control.CleanupSidebar.ts:379
 msgid "%1 can be cleaned up"
@@ -3889,9 +3894,8 @@ msgid "Image resolution"
 msgstr "Bildeoppløsning"
 
 #: src/control/Control.CleanupSidebar.ts:818
-#, fuzzy
 msgid "JPEG quality"
-msgstr "JPEG-kvalitet (%)"
+msgstr "JPEG-kvalitet"
 
 #: src/control/Control.CleanupSidebar.ts:843
 msgid "Prepare for sharing"
@@ -3911,7 +3915,7 @@ msgstr "Stopp opprydding"
 
 #: src/control/Control.CleanupSidebar.ts:939
 msgid "Scan"
-msgstr ""
+msgstr "Skann"
 
 #: src/control/Control.CleanupSidebar.ts:975
 msgid "Fix all"
@@ -3927,6 +3931,8 @@ msgid ""
 "Scan to find what makes this presentation large, such as big images, hidden "
 "slides and unused master slides."
 msgstr ""
+"Skann for å finne ut hva som gjør presentasjonen stor, for eksempel store "
+"bilder, skjulte lysbilder og ubrukte hovedlysbilder."
 
 #: src/control/Control.CleanupSidebar.ts:1066
 msgid "saves %1"
@@ -4066,7 +4072,7 @@ msgstr "Avslutt"
 
 #: src/control/Control.BackstageView.ts:297
 msgid "Open Options from the File tab of a document"
-msgstr ""
+msgstr "Åpne Innstillinger fra fanen Fil i et dokument"
 
 #: src/control/Control.BackstageView.ts:362
 msgid "Start something new, or continue where you left off."
@@ -5531,7 +5537,7 @@ msgstr "Brukerhåndbok"
 #: src/control/Control.Menubar.ts:871 src/control/Control.Menubar.ts:1201
 #: src/control/Control.NotebookbarWriter.js:530
 msgid "Show Tour"
-msgstr "Vis omvising"
+msgstr "Vis omvisning"
 
 #: src/control/Control.Menubar.ts:476 src/control/Control.Menubar.ts:700
 #: src/control/Control.Menubar.ts:873 src/control/Control.Menubar.ts:1203
@@ -5557,7 +5563,7 @@ msgstr "Rapporter et problem"
 #: src/control/Control.Menubar.ts:1374 src/control/Control.Menubar.ts:1451
 #: src/control/Control.NotebookbarWriter.js:594
 msgid "Latest Updates"
-msgstr "Siste opplastinger"
+msgstr "Siste oppdateringer"
 
 #: src/control/Control.Menubar.ts:481 src/control/Control.Menubar.ts:705
 #: src/control/Control.Menubar.ts:878 src/control/Control.Menubar.ts:1208
@@ -5627,15 +5633,15 @@ msgstr "Lokalt multimedium …"
 
 #: src/control/Control.Menubar.ts:569
 msgid "Record"
-msgstr ""
+msgstr "Ta opp"
 
 #: src/control/Control.Menubar.ts:570
 msgid "Camera..."
-msgstr ""
+msgstr "Kamera …"
 
 #: src/control/Control.Menubar.ts:571
 msgid "Audio..."
-msgstr ""
+msgstr "Lyd …"
 
 #: src/control/Control.Menubar.ts:573
 msgid "Background Video..."
@@ -6005,7 +6011,7 @@ msgstr "Foreslå et diagram for de valgte dataene."
 #: src/control/Notebookbar.AIAssistantTab.ts:258
 #: src/control/Notebookbar.AIAssistantTab.ts:259
 msgid "Turn On AI Assistant"
-msgstr ""
+msgstr "Slå på KI-assistenten"
 
 #: src/control/Notebookbar.CalcTableTab.ts:45
 #: src/control/Notebookbar.TableDesignTabBase.ts:54
@@ -6779,7 +6785,7 @@ msgstr "Hovedlysbilde"
 
 #: src/control/Control.NotebookbarImpress.js:568
 msgid "Beginning"
-msgstr ""
+msgstr "Begynnelsen"
 
 #: src/control/Control.NotebookbarImpress.js:569
 #: src/slideshow/PresenterConsole.js:31
@@ -6788,11 +6794,11 @@ msgstr "Gjeldende lysbilde"
 
 #: src/control/Control.NotebookbarImpress.js:579
 msgid "Full Screen"
-msgstr ""
+msgstr "Fullskjerm"
 
 #: src/control/Control.NotebookbarImpress.js:580
 msgid "Window"
-msgstr ""
+msgstr "Vindu"
 
 #: src/control/Control.NotebookbarImpress.js:624
 msgid "Start Slide Show"
@@ -6804,13 +6810,12 @@ msgstr "Presenter"
 
 #: src/control/Control.NotebookbarImpress.js:630
 msgid "Starts the slideshow with the presenting options"
-msgstr ""
+msgstr "Starter lysbildefremvisningen med presentasjonsinnstillingene"
 
 #: src/control/Control.NotebookbarImpress.js:639
 #: src/slideshow/SlideShowPresenter.ts:326
-#, fuzzy
 msgid "Follow Presentation"
-msgstr "Fold sammen presentasjonen"
+msgstr "Følg presentasjonen"
 
 #: src/control/Control.NotebookbarImpress.js:640
 msgid "View slides as the presenter advances them"
@@ -6818,16 +6823,15 @@ msgstr "Vis lysbildene etter hvert som presentatøren går videre"
 
 #: src/control/Control.NotebookbarImpress.js:650
 msgid "Presenting Options"
-msgstr ""
+msgstr "Presentasjonsinnstillinger"
 
 #: src/control/Control.NotebookbarImpress.js:659
 msgid "Present From:"
-msgstr ""
+msgstr "Presenter fra:"
 
 #: src/control/Control.NotebookbarImpress.js:668
-#, fuzzy
 msgid "View:"
-msgstr "Vis"
+msgstr "Visning:"
 
 #: src/control/Control.NotebookbarImpress.js:684
 msgid "Shows your notes, next slide, and a timer"
@@ -7267,9 +7271,8 @@ msgid "Checking..."
 msgstr "Kontrollerer …"
 
 #: src/control/Control.SlideImportPane.tsx:926
-#, fuzzy
 msgid "Closed"
-msgstr "Lukk"
+msgstr "Lukket"
 
 #: src/control/Control.SlideImportPane.tsx:932
 msgid "{0} changed"
@@ -7366,6 +7369,8 @@ msgid ""
 "This file was closed after a time without use. Reload the slides to show "
 "them again."
 msgstr ""
+"Filen ble lukket etter en stund uten bruk. Last lysbildene inn på nytt for å "
+"vise dem igjen."
 
 #: src/control/Control.SlideImportPane.tsx:1048
 msgid "Choose file…"
@@ -7537,9 +7542,8 @@ msgid "Select all slides"
 msgstr "Velg alle lysbildene"
 
 #: src/control/Control.SlideImportPane.tsx:1754
-#, fuzzy
 msgid "Deselect all slides"
-msgstr "Velg alle lysbildene"
+msgstr "Fjern merkingen av alle lysbildene"
 
 #: src/control/Control.SlideImportPane.tsx:1769
 msgid "Link whole presentation"
@@ -7647,19 +7651,19 @@ msgstr "Mangler"
 
 #: src/control/LinkedChapters.tsx:54
 msgid "Moved"
-msgstr ""
+msgstr "Flyttet"
 
 #: src/control/LinkedChapters.tsx:58
 msgid "Changed"
-msgstr ""
+msgstr "Endret"
 
 #: src/control/LinkedChapters.tsx:62
 msgid "Up to date"
-msgstr ""
+msgstr "Oppdatert"
 
 #: src/control/LinkedChapters.tsx:91 src/control/LinkedChapters.tsx:94
 msgid "Linked files"
-msgstr ""
+msgstr "Lenkede filer"
 
 #: src/control/LinkedChapters.tsx:100
 msgid "Look again"
@@ -7667,79 +7671,84 @@ msgstr "Se etter på nytt"
 
 #: src/control/LinkedChapters.tsx:107
 msgid "Update all"
-msgstr ""
+msgstr "Oppdater alle"
 
 #: src/control/LinkedChapters.tsx:129
-#, fuzzy
 msgid "Now: {0}"
-msgstr "Rad {0}"
+msgstr "Nå: {0}"
 
 #: src/control/LinkedChapters.tsx:138
 msgid "Update {0}"
-msgstr ""
+msgstr "Oppdater {0}"
 
 #: src/control/LinkedChapters.tsx:141
 msgid "Read the file at {0}"
-msgstr ""
+msgstr "Les filen på {0}"
 
 #: src/control/LinkedChapters.tsx:155
 msgid "Link {0} to {1}"
-msgstr ""
+msgstr "Lenk {0} til {1}"
 
 #: src/control/LinkedChapters.tsx:168
 msgid "Link to new place"
-msgstr ""
+msgstr "Lenk til ny plassering"
 
 #: src/control/MediaCapture.tsx:90
 msgid ""
 "Access to the camera or the microphone is blocked. Allow it in the browser "
 "site settings and try again."
 msgstr ""
+"Tilgangen til kameraet eller mikrofonen er blokkert. Tillat tilgangen i "
+"nettstedsinnstillingene i nettleseren, og prøv igjen."
 
 #: src/control/MediaCapture.tsx:93
 msgid ""
 "Access to the microphone is blocked. Allow it in the browser site settings "
 "and try again."
 msgstr ""
+"Tilgangen til mikrofonen er blokkert. Tillat tilgangen i "
+"nettstedsinnstillingene i nettleseren, og prøv igjen."
 
 #: src/control/MediaCapture.tsx:98
 msgid "No camera or no microphone was found. Recording the camera needs both."
-msgstr ""
+msgstr "Fant ikke kamera eller mikrofon. Opptak med kamera krever begge."
 
 #: src/control/MediaCapture.tsx:100
 msgid "No microphone was found."
-msgstr ""
+msgstr "Fant ingen mikrofon."
 
 #: src/control/MediaCapture.tsx:104
 msgid ""
 "The camera or the microphone could not be started. Another application may "
 "be using it."
 msgstr ""
+"Kunne ikke starte kameraet eller mikrofonen. Kanskje bruker et annet program "
+"enheten."
 
 #: src/control/MediaCapture.tsx:107
 msgid ""
 "The microphone could not be started. Another application may be using it."
-msgstr ""
+msgstr "Kunne ikke starte mikrofonen. Et annet program bruker den kanskje."
 
 #: src/control/MediaCapture.tsx:110
 msgid "The recording could not be started."
-msgstr ""
+msgstr "Kunne ikke starte opptaket."
 
 #: src/control/MediaCapture.tsx:147
 msgid "Recording not inserted"
-msgstr ""
+msgstr "Opptaket ble ikke satt inn"
 
 #: src/control/MediaCapture.tsx:148
 msgid "Save the recording to this computer to keep it."
-msgstr ""
+msgstr "Lagre opptaket på denne datamaskinen for å beholde det."
 
 #: src/control/MediaCapture.tsx:149
 msgid "Save Recording"
-msgstr ""
+msgstr "Lagre opptaket"
 
 #: src/control/MediaCapture.tsx:228
 msgid "This browser cannot make recordings here."
-msgstr ""
+msgstr "Denne nettleseren kan ikke gjøre opptak her."
 
 #: src/control/MediaCapture.tsx:328 src/slideshow/PresenterConsole.js:41
 #: templates/templates.js:40
@@ -7753,21 +7762,23 @@ msgstr "Pause"
 
 #: src/control/MediaCapture.tsx:384
 msgid "The recording failed before anything was recorded."
-msgstr ""
+msgstr "Opptaket mislyktes før noe ble tatt opp."
 
 #: src/control/MediaCapture.tsx:385
 msgid "Nothing was recorded."
-msgstr ""
+msgstr "Ingenting ble tatt opp."
 
 #: src/control/MediaCapture.tsx:395
 msgid ""
 "The recording stopped because of an error. The part recorded so far was "
 "inserted."
 msgstr ""
+"Opptaket stoppet på grunn av en feil. Det som var tatt opp så langt, er satt "
+"inn."
 
 #: src/control/MediaCapture.tsx:402 src/control/MediaCapture.tsx:486
 msgid "Recording"
-msgstr ""
+msgstr "Opptak"
 
 #: src/control/MediaCapture.tsx:438
 #: src/slideshow/engine/SlideShowHandler.ts:125
@@ -7776,19 +7787,19 @@ msgstr "Satt på pause"
 
 #: src/control/MediaCapture.tsx:441
 msgid "Recording video"
-msgstr ""
+msgstr "Tar opp video"
 
 #: src/control/MediaCapture.tsx:441
 msgid "Recording audio"
-msgstr ""
+msgstr "Tar opp lyd"
 
 #: src/control/MediaCapture.tsx:459
 msgid "Stop and Insert"
-msgstr ""
+msgstr "Stopp og sett inn"
 
 #: src/control/MediaCapture.tsx:474
 msgid "Starting the camera..."
-msgstr ""
+msgstr "Starter kameraet …"
 
 #: src/control/MediaCapture.tsx:478 src/control/Permission.js:947
 #: src/control/Permission.js:1057 src/control/Permission.js:1199
@@ -7798,7 +7809,7 @@ msgstr "Forkast"
 
 #: src/control/MediaCapture.tsx:502
 msgid "Starting..."
-msgstr ""
+msgstr "Starter …"
 
 #: src/control/SlideSectionHeader.tsx:74
 msgid "Toggle section %1"
@@ -7945,6 +7956,8 @@ msgstr "{0} kunne ikke leses."
 msgid ""
 "{0} was closed after a time without use. Run the update again to load it."
 msgstr ""
+"{0} ble lukket etter en stund uten bruk. Kjør oppdateringen på nytt for å "
+"laste inn filen."
 
 #: src/slideimport/SlideLinks.ts:902
 msgid "You do not have access to {0}, so its slides cannot be updated."
@@ -7952,7 +7965,7 @@ msgstr "Du har ikke tilgang til {0}, så lysbildene derfra kan ikke oppdateres."
 
 #: src/slideimport/SlideLinks.ts:975
 msgid "The slides of {0} are up to date."
-msgstr ""
+msgstr "Lysbildene i {0} er oppdatert."
 
 #: src/slideimport/SlideLinks.ts:1149
 msgid "Cannot update the slides of {0}: source lacks the matching slides"
@@ -8339,11 +8352,11 @@ msgstr "Skriv inn nytt navn"
 
 #: src/control/Control.UIManager.ts:1564
 msgid "The AI Assistant is turned off."
-msgstr ""
+msgstr "KI-assistenten er slått av."
 
 #: src/control/Control.UIManager.ts:1566
 msgid "You can turn it on again in the AI Assistant tab."
-msgstr ""
+msgstr "Du kan slå den på igjen i fanen KI-assistent."
 
 #: src/control/Control.UIManager.ts:2291
 msgid "Hide Menu"
@@ -8723,17 +8736,20 @@ msgstr ""
 #: src/control/Permission.js:984
 msgid "Document recovered after a crash. Save to keep the recovered changes."
 msgstr ""
+"Dokumentet ble gjenopprettet etter et krasj. Lagre for å beholde de "
+"gjenopprettede endringene."
 
 #: src/control/Permission.js:1084
-#, fuzzy
 msgid "Document has been recovered"
-msgstr "Dokumentet er endret"
+msgstr "Dokumentet er gjenopprettet"
 
 #: src/control/Permission.js:1085
 msgid ""
 "Document was recovered after a crash. What would you like to do with the "
 "recovered changes?"
 msgstr ""
+"Dokumentet ble gjenopprettet etter et krasj. Hva vil du gjøre med de "
+"gjenopprettede endringene?"
 
 #: src/control/Permission.js:1135
 msgid "Close without saving"
@@ -8965,7 +8981,7 @@ msgstr "Endre navn..."
 
 #: src/control/Toolbar.js:339
 msgid "Document signing is disabled for remote documents."
-msgstr ""
+msgstr "Dokumentsignering er slått av for dokumenter på tjeneren."
 
 #: src/control/Toolbar.js:976
 msgid "Unable to share"
@@ -9014,7 +9030,7 @@ msgstr "Gjennomgang"
 #. one
 #: src/control/jsdialog/Control.ContextMenu.ts:462
 msgid "Select Object"
-msgstr ""
+msgstr "Velg objekt"
 
 #: src/control/jsdialog/Control.ContextMenu.ts:537
 msgid "Save Image to Server"
@@ -9203,11 +9219,11 @@ msgstr "Sett inn lokalt multimedium"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1797
 msgid "Record Camera..."
-msgstr ""
+msgstr "Ta opp med kamera …"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1804
 msgid "Record Audio..."
-msgstr ""
+msgstr "Ta opp lyd …"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1814
 msgid "Compare Local Document"
@@ -9215,7 +9231,7 @@ msgstr "Sammenlign med lokalt dokument"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1818
 msgid "Comparison Options..."
-msgstr ""
+msgstr "Innstillinger for sammenligning …"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1822
 msgid "Very Tight"
@@ -9399,19 +9415,19 @@ msgstr "Vannmerke"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2497
 msgid "To Only Curves"
-msgstr ""
+msgstr "Til bare kurver"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2503
 msgid "To Areas"
-msgstr ""
+msgstr "Til områder"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2509
 msgid "To Only Lines"
-msgstr ""
+msgstr "Til bare linjer"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2521
 msgid "To Lines and Curves"
-msgstr ""
+msgstr "Til linjer og kurver"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2538
 msgid "Eliminate Points"
@@ -9821,6 +9837,8 @@ msgstr "Tillat"
 msgid ""
 "A copy was saved as {filename}. This window still shows the remote document."
 msgstr ""
+"En kopi ble lagret som {filename}. Dette vinduet viser fortsatt dokumentet "
+"på tjeneren."
 
 #: src/app/Socket.ts:2266
 msgid "Server is now reachable. We have to refresh the page now."
@@ -9867,6 +9885,8 @@ msgid ""
 "Document has been changed in storage, so it was reloaded with the new "
 "version."
 msgstr ""
+"Dokumentet i lageret er endret, så det ble lastet inn på nytt med den nye "
+"versjonen."
 
 #: src/app/Socket.ts:2732
 msgid ""
@@ -10033,7 +10053,7 @@ msgstr ""
 
 #: src/errormessages.ts:35
 msgid "You do not have access to this document."
-msgstr ""
+msgstr "Du har ikke tilgang til dette dokumentet."
 
 #: src/errormessages.ts:37
 msgid ""
@@ -10438,11 +10458,11 @@ msgstr "Ingen kommentarer"
 
 #: src/main.js:347
 msgid "Not connected. Your changes are kept on this computer."
-msgstr ""
+msgstr "Ikke tilkoblet. Endringene dine blir værende på denne datamaskinen."
 
 #: src/main.js:368
 msgid "Reconnect"
-msgstr ""
+msgstr "Koble til på nytt"
 
 #: src/main.js:774
 msgid "Warning! The browser you are using is not supported."
@@ -10489,7 +10509,7 @@ msgstr ""
 
 #: src/map/Clipboard.js:1743
 msgid "In a cloud document, paste with these keyboard shortcuts:"
-msgstr ""
+msgstr "I et skydokument limer du inn med disse hurtigtastene:"
 
 #: src/map/Clipboard.js:1744
 msgid ""
@@ -10518,7 +10538,7 @@ msgstr "Avbryt spesialliminnsetting"
 
 #: src/map/Clipboard.js:1834
 msgid "In a cloud document, paste with the keyboard"
-msgstr ""
+msgstr "I et skydokument limer du inn med tastaturet"
 
 #: src/map/Clipboard.js:1835
 msgid "Your browser has very limited access to the clipboard"
@@ -10829,7 +10849,7 @@ msgstr "Klikk for å avslutte presentasjonen …"
 
 #: src/slideshow/SlideShowPresenter.ts:307
 msgid "%1 is presenting"
-msgstr ""
+msgstr "%1 presenterer"
 
 #: src/slideshow/SlideShowPresenter.ts:1000
 msgid "You are on the first slide"
@@ -10985,7 +11005,7 @@ msgstr "Velkommen til presentasjon"
 
 #: introdocs/introdocs.js:21 introdocs/introdocs.js:24
 msgid "Welcome to Text"
-msgstr ""
+msgstr "Velkommen til tekst"
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
 msgid "Collabora Office Welcome"
