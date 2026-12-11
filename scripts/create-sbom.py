@@ -872,16 +872,11 @@ def run_checks(args, annotations, gbuild_externals, poco_bundled, seeds,
     return errors
 
 
-NEXTCLOUD_THEME_PREFIX = "usr/share/coolwsd/browser/dist/nextcloud/"
-
-
 def write_brand_package_sbom(args):
     """The SBOM of a brand package staged by make-brand-packages.sh.
 
-    The root is the theme from browser/branding. The Nextcloud community
-    theme, when the package carries it, comes from the online-branding
-    repository under its own terms, so its files hang off a component of
-    their own."""
+    The root is the theme from browser/branding; every file of the package,
+    the Nextcloud community theme included, is part of it."""
     for option in ("package_root", "version", "output"):
         if not getattr(args, option):
             raise Exception(f"--brand-package needs --{option.replace('_', '-')}")
@@ -913,7 +908,6 @@ def write_brand_package_sbom(args):
 
     emit_licenses(entry["declared"], entry["concluded"])
 
-    nextcloud_id = None
     output = os.path.abspath(args.output)
     count = 0
     for root, dirs, names in os.walk(args.package_root):
@@ -923,21 +917,7 @@ def write_brand_package_sbom(args):
             if os.path.abspath(abspath) == output:
                 continue
             instpath = os.path.relpath(abspath, args.package_root)
-            parent = root_spdx_id
-            if instpath.startswith(NEXTCLOUD_THEME_PREFIX):
-                if nextcloud_id is None:
-                    nextcloud_id = make_component(
-                        graph, "SPDXRef-NC-theme-community",
-                        "NC-theme-community", None, args.version,
-                        "https://www.collaboraonline.com/", None, None,
-                        "NOASSERTION", "NOASSERTION", with_cpe=False,
-                        comment="The Nextcloud community theme, generated "
-                                "from the online-branding repository of "
-                                "Collabora Productivity.")
-                    emit_licenses("NOASSERTION")
-                    add_contains(graph, root_spdx_id, nextcloud_id)
-                parent = nextcloud_id
-            emit_file(graph, parent, instpath, abspath)
+            emit_file(graph, root_spdx_id, instpath, abspath)
             count += 1
 
     with open(output, "w", encoding="utf-8") as f:

@@ -114,12 +114,12 @@ and conflicts the online-branding packages had, so the repositories and the
 repository jobs sign the packages.
 
 The CODE package also carries the Nextcloud community theme, which integrators ask for
-with `theme=nextcloud`. The job still generates it in the online-branding repository
-(`brand.sh --pure /nowhere nc NC-theme-community`) and passes the directory with
-`--overlay nc`; the script copies it into the dist directory of
-`code-brand` and adds its own stanza to the copyright file.
+with `theme=nextcloud`: the script generates it with `brand.sh NC-theme-community` into
+the `nextcloud/` subdirectory of the package's dist directory.
 
-The customer brands are built by online-branding as before.
+The deb and rpm jobs of the CODE release build `code-brand` from the release tarball with
+this script, next to the `coolwsd` packages. The customer brands are built by
+online-branding as before.
 
 ## Keeping online-branding in sync
 

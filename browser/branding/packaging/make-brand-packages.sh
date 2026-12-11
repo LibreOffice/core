@@ -5,7 +5,9 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Build the brand packages of Collabora Online Development Edition (code-brand)
-# and Collabora Online (collabora-online-brand) from browser/branding.
+# and Collabora Online (collabora-online-brand) from browser/branding. The
+# code-brand package carries the Nextcloud community theme as well, in the
+# nextcloud/ subdirectory that coolwsd serves for theme=nextcloud.
 #
 # Usage: make-brand-packages.sh [options] OUTDIR
 #
@@ -13,9 +15,6 @@
 #                     (default: the version of configure.ac with revision 1)
 #   --package NAME    build only code-brand or collabora-online-brand
 #   --format FORMAT   deb, rpm or all (default: all)
-#   --overlay DIR     copy the contents of DIR into the dist directory of
-#                     code-brand: the Nextcloud community theme, which the
-#                     online-branding repository generates as nextcloud/
 #
 # Environment: SASS (the dart-sass binary; default: browser/node_modules/.bin/sass
 # when present, else sass on the PATH), PYTHON (default: python3).
@@ -37,13 +36,11 @@ TOPDIR=$(cd "$BRANDING_DIR/../.." && pwd)
 VERSION=
 PACKAGES="code-brand collabora-online-brand"
 FORMAT=all
-OVERLAY=
 while [ $# -gt 0 ]; do
     case "$1" in
         --version) VERSION="$2"; shift 2 ;;
         --package) PACKAGES="$2"; shift 2 ;;
         --format) FORMAT="$2"; shift 2 ;;
-        --overlay) OVERLAY=$(cd "$2" && pwd); shift 2 ;;
         -*) usage ;;
         *) break ;;
     esac
@@ -62,10 +59,6 @@ case "$FORMAT" in
     deb|rpm|all) ;;
     *) echo "make-brand-packages.sh: unknown format '$FORMAT'" 1>&2; exit 1 ;;
 esac
-if [ -n "$OVERLAY" ] && [ "$PACKAGES" = collabora-online-brand ]; then
-    echo "make-brand-packages.sh: the overlay goes into code-brand only" 1>&2
-    exit 1
-fi
 
 if [ -z "$VERSION" ]; then
     VERSION=$(sed -n 's/^AC_INIT(\[coolwsd\], \[\([^]]*\)\].*/\1/p' "$TOPDIR/configure.ac")
@@ -105,15 +98,12 @@ build_package()
     echo "Building $package $VERSION ($theme)"
     mkdir -p "$dist" "$doc"
     BRAND_VERSION="$VERSION" "$BRANDING_DIR/brand.sh" "$dist" "$theme"
-    if [ -n "$OVERLAY" ] && [ "$package" = code-brand ]; then
-        cp -a "$OVERLAY/." "$dist/"
+    if [ "$package" = code-brand ]; then
+        BRAND_VERSION="$VERSION" "$BRANDING_DIR/brand.sh" "$dist" NC-theme-community
     fi
 
     cp "$BRANDING_DIR/LICENSE" "$doc/LICENSE"
     sed -e "s/@PACKAGE@/$package/g" -e "s/@YEAR@/$YEAR/g" "$SRCDIR/copyright.in" > "$doc/copyright"
-    if [ -d "$dist/nextcloud" ]; then
-        sed -e "s/@YEAR@/$YEAR/g" "$SRCDIR/copyright-nextcloud.in" >> "$doc/copyright"
-    fi
     "$PYTHON" "$TOPDIR/scripts/create-sbom.py" --srcdir "$TOPDIR" \
         --brand-package "$package" --package-root "$stage" --version "$VERSION" \
         --output "$doc/$package-sbom.spdx.json"
