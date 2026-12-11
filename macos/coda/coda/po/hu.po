@@ -234,10 +234,10 @@ msgstr "%1$@ átirányított ide: %2$@, ezért a fiók nem nyílt meg."
 #. Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app
 #, objc-format
 msgid ""
-"%1$@ runs a version of Collabora Online that does not support editing in "
+"%1$@ runs a version of Collabora Office for Web that does not support editing in "
 "%2$@, so the document is open in the server's own editor."
 msgstr ""
-"A(z) %1$@ a Collabora Online olyan verzióját futtatja, amely nem támogatja a "
+"A(z) %1$@ a Collabora Office for Web olyan verzióját futtatja, amely nem támogatja a "
 "szerkesztést a(z) %2$@ alkalmazásban, ezért a dokumentum a kiszolgáló saját "
 "szerkesztőjében nyílt meg."
 
@@ -502,5 +502,5 @@ msgid "file"
 msgstr "fájl"
 
 #. Stands in for the address of a server that has none, in the message that a document could not be opened from it
-msgid "the Collabora Online server"
-msgstr "a Collabora Online kiszolgáló"
+msgid "the Collabora Office for Web server"
+msgstr "a Collabora Office for Web kiszolgáló"

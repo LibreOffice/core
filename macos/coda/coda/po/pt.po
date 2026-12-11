@@ -233,10 +233,10 @@ msgstr "%1$@ redirecionou para %2$@, pelo que a conta não foi aberta."
 #. Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app
 #, objc-format
 msgid ""
-"%1$@ runs a version of Collabora Online that does not support editing in "
+"%1$@ runs a version of Collabora Office for Web that does not support editing in "
 "%2$@, so the document is open in the server's own editor."
 msgstr ""
-"%1$@ executa uma versão do Collabora Online que não suporta a edição no "
+"%1$@ executa uma versão do Collabora Office for Web que não suporta a edição no "
 "%2$@, pelo que o documento está aberto no editor próprio do servidor."
 
 #. Text of the dialog that asks for a login; %@ is the server's host name
@@ -485,5 +485,5 @@ msgid "file"
 msgstr "ficheiro"
 
 #. Stands in for the address of a server that has none, in the message that a document could not be opened from it
-msgid "the Collabora Online server"
-msgstr "o servidor Collabora Online"
+msgid "the Collabora Office for Web server"
+msgstr "o servidor Collabora Office for Web"

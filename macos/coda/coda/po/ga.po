@@ -234,10 +234,10 @@ msgstr "Atreoraíodh %1$@ chuig %2$@, mar sin níor osclaíodh an cuntas."
 #. Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app
 #, objc-format
 msgid ""
-"%1$@ runs a version of Collabora Online that does not support editing in "
+"%1$@ runs a version of Collabora Office for Web that does not support editing in "
 "%2$@, so the document is open in the server's own editor."
 msgstr ""
-"Tá leagan de Collabora Online á rith ag %1$@ nach dtacaíonn le heagar a "
+"Tá leagan de Collabora Office for Web á rith ag %1$@ nach dtacaíonn le heagar a "
 "dhéanamh in %2$@; dá bhrí sin, tá an doiciméad ar oscailt in eagarthóir an "
 "fhreastalaí féin."
 
@@ -499,5 +499,5 @@ msgid "file"
 msgstr "comhad"
 
 #. Stands in for the address of a server that has none, in the message that a document could not be opened from it
-msgid "the Collabora Online server"
-msgstr "an freastalaí Collabora Online"
+msgid "the Collabora Office for Web server"
+msgstr "an freastalaí Collabora Office for Web"

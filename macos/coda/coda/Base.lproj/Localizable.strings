@@ -11,7 +11,7 @@
 "%1$@ redirected to %2$@, so the account was not opened." = "%1$@ redirected to %2$@, so the account was not opened.";
 
 /* Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app */
-"%1$@ runs a version of Collabora Online that does not support editing in %2$@, so the document is open in the server's own editor." = "%1$@ runs a version of Collabora Online that does not support editing in %2$@, so the document is open in the server's own editor.";
+"%1$@ runs a version of Collabora Office for Web that does not support editing in %2$@, so the document is open in the server's own editor." = "%1$@ runs a version of Collabora Office for Web that does not support editing in %2$@, so the document is open in the server's own editor.";
 
 /* Text of the dialog that asks for a login; %@ is the server's host name */
 "%@ asks for a user name and password." = "%@ asks for a user name and password.";
@@ -122,7 +122,7 @@
 "The account address" = "The account address";
 
 /* Stands in for the address of a server that has none, in the message that a document could not be opened from it */
-"the Collabora Online server" = "the Collabora Online server";
+"the Collabora Office for Web server" = "the Collabora Office for Web server";
 
 /* Alert when the editor closed before its changes reached the server */
 "The document closed before your latest changes could reach the server. They are still here. Save them on this computer, then upload the file to the server." = "The document closed before your latest changes could reach the server. They are still here. Save them on this computer, then upload the file to the server.";

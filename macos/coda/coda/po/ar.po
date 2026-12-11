@@ -226,7 +226,7 @@ msgstr ""
 #. Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app
 #, objc-format
 msgid ""
-"%1$@ runs a version of Collabora Online that does not support editing in "
+"%1$@ runs a version of Collabora Office for Web that does not support editing in "
 "%2$@, so the document is open in the server's own editor."
 msgstr ""
 
@@ -471,5 +471,5 @@ msgid "file"
 msgstr ""
 
 #. Stands in for the address of a server that has none, in the message that a document could not be opened from it
-msgid "the Collabora Online server"
+msgid "the Collabora Office for Web server"
 msgstr ""
