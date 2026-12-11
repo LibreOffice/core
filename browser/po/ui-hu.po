@@ -7,12 +7,12 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 20:46+0100\n"
+"POT-Creation-Date: 2026-12-11 17:07+0100\n"
 "PO-Revision-Date: 2026-12-10 21:42+0000\n"
 "Last-Translator: Andras Timar <andras.timar@collabora.com>\n"
 "Language-Team: Hungarian <https://hosted.weblate.org/projects/collabora-"
 "online/collabora-ui/hu/>\n"
-"Language: hu\n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -272,8 +272,8 @@ msgstr "Naplózási szintek"
 #: src/control/Control.VersionHistory.js:88
 #: src/control/Control.MobileWizardWindow.js:280
 #: src/control/Control.UIManager.ts:3742 src/control/Control.Zotero.js:191
-#: src/control/jsdialog/Widget.SidebarContainers.tsx:71 src/app/Socket.ts:1045
-#: src/app/Socket.ts:2731 src/app/Socket.ts:3151 src/app/Socket.ts:3162
+#: src/control/jsdialog/Widget.SidebarContainers.tsx:71 src/app/Socket.ts:1049
+#: src/app/Socket.ts:2735 src/app/Socket.ts:3155 src/app/Socket.ts:3166
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.div.button:48-8
 msgid "Close"
 msgstr "Bezárás"
@@ -333,9 +333,9 @@ msgstr "Figyelmeztetés"
 #: admin/src/AdminClusterOverview.js:560 admin/src/AdminSocketBase.js:63
 #: admin/src/AdminSocketBase.js:74 admin/src/AdminSocketOverview.js:108
 #: admin/src/AdminSocketOverview.js:434 admin/src/AdminSocketSettings.js:47
-#: admin/src/integrator/AdminIntegratorSettings.ts:6620 src/app/Debug.ts:2236
+#: admin/src/integrator/AdminIntegratorSettings.ts:6620 src/app/Debug.ts:2272
 #: src/canvas/sections/CommentListSection.ts:2335
-#: src/control/Control.AboutDialog.ts:244
+#: src/control/Control.AboutDialog.ts:262
 #: src/control/Control.AlertDialog.js:68
 #: src/control/backstage/CloudDialogs.tsx:404
 #: src/control/CrashReportPrompt.ts:132 src/control/CrashReportPrompt.ts:151
@@ -350,20 +350,20 @@ msgstr "Figyelmeztetés"
 #: src/control/Control.TableStylesDialog.ts:83 src/control/Control.Tabs.js:724
 #: src/control/Control.Tabs.js:733 src/control/Control.Tabs.js:772
 #: src/control/Control.Tabs.js:776 src/control/Control.Zotero.js:365
-#: src/control/Control.Zotero.js:411 src/control/Parts.js:709
+#: src/control/Control.Zotero.js:411 src/control/Parts.js:711
 #: src/control/Permission.js:145 src/control/Permission.js:155
 #: src/control/Permission.js:419 src/control/Toolbar.js:340
-#: src/control/Toolbar.js:878 src/app/Socket.ts:1111 src/app/Socket.ts:2119
-#: src/app/Socket.ts:2302 src/app/Socket.ts:3050 src/app/Socket.ts:3065
-#: src/app/Socket.ts:3203 src/main.js:149 src/main.js:152 src/main.js:775
+#: src/control/Toolbar.js:878 src/app/Socket.ts:1115 src/app/Socket.ts:2123
+#: src/app/Socket.ts:2306 src/app/Socket.ts:3054 src/app/Socket.ts:3069
+#: src/app/Socket.ts:3207 src/main.js:149 src/main.js:152 src/main.js:775
 #: src/map/Clipboard.js:1714 src/map/handler/Map.Feedback.js:103
 #: src/map/handler/Map.SlideShow.js:60 src/map/handler/Map.SlideShow.js:177
 #: src/map/handler/Map.SlideShow.js:305 src/map/handler/Map.SlideShow.js:316
 #: src/map/handler/Map.WOPI.js:971 src/map/handler/Map.WOPI.js:1088
-#: src/slideshow/SlideShowPresenter.ts:1560
-#: src/slideshow/SlideShowPresenter.ts:1575
-#: src/slideshow/SlideShowPresenter.ts:1590
-#: src/slideshow/SlideShowPresenter.ts:1616
+#: src/slideshow/SlideShowPresenter.ts:1608
+#: src/slideshow/SlideShowPresenter.ts:1623
+#: src/slideshow/SlideShowPresenter.ts:1638
+#: src/slideshow/SlideShowPresenter.ts:1664
 #: src/control/Control.Extension.ts:1961
 msgid "OK"
 msgstr "OK"
@@ -399,9 +399,9 @@ msgstr "OK"
 #: src/control/Control.UIManager.ts:3168 src/control/Control.UIManager.ts:3263
 #: src/control/Control.UIManager.ts:3429 src/control/Control.UIManager.ts:3521
 #: src/control/Control.UIManager.ts:3706 src/control/Control.Zotero.js:360
-#: src/control/Parts.js:704 src/control/Permission.js:946
+#: src/control/Parts.js:706 src/control/Permission.js:946
 #: src/control/Permission.js:1056 src/control/Permission.js:1127
-#: src/control/Permission.js:1198 src/app/Socket.ts:2050
+#: src/control/Permission.js:1198 src/app/Socket.ts:2054
 #: src/map/handler/Map.Settings.ts:250 src/control/Control.Extension.ts:1962
 msgid "Cancel"
 msgstr "Mégse"
@@ -1810,15 +1810,15 @@ msgstr ""
 msgid "Failed to get RouteToken from controller"
 msgstr "Nem sikerült megszerezni a RouteTokent a kontrollertől."
 
-#: src/app/Debug.ts:256
+#: src/app/Debug.ts:283
 msgid "Debug Tools"
 msgstr "Hibakereső eszközök"
 
-#: src/app/Debug.ts:261
+#: src/app/Debug.ts:288
 msgid "Ctrl+Shift+Alt+D to exit"
 msgstr "Kilépés: Ctrl+Shift+Alt+D"
 
-#: src/app/Debug.ts:2229
+#: src/app/Debug.ts:2265
 msgid "Event handling has been delayed for an unexpectedly long time: {0}ms"
 msgstr "Az eseménykezelést váratlanul hosszú ideig késleltették: {0} ms"
 
@@ -2164,7 +2164,7 @@ msgstr ""
 
 #: src/canvas/sections/CommentListSection.ts:2348
 #: src/control/Permission.js:948 src/control/Styles.js:39
-#: src/app/Socket.ts:2054
+#: src/app/Socket.ts:2058
 msgid "Overwrite"
 msgstr "Felülírás"
 
@@ -2401,27 +2401,27 @@ msgstr "Automatikus szín"
 msgid "(opens in new tab)"
 msgstr "(új lapon nyílik meg)"
 
-#: src/control/Control.AboutDialog.ts:139
+#: src/control/Control.AboutDialog.ts:157
 msgid "Served by: "
 msgstr "Kiszolgáló: "
 
-#: src/control/Control.AboutDialog.ts:162
+#: src/control/Control.AboutDialog.ts:180
 msgid "View widgets"
 msgstr "Widgetek megtekintése"
 
-#: src/control/Control.AboutDialog.ts:215
+#: src/control/Control.AboutDialog.ts:233
 msgid "\"Slow Proxy\""
 msgstr "„Lassú proxy üzemmód”"
 
-#: src/control/Control.AboutDialog.ts:296
+#: src/control/Control.AboutDialog.ts:314
 msgid "Copy all version information in English"
 msgstr "Összes verzióinformáció másolása angolul"
 
-#: src/control/Control.AboutDialog.ts:417
+#: src/control/Control.AboutDialog.ts:435
 msgid "Version information has been copied"
 msgstr "A verzióinformáció másolva"
 
-#: src/control/Control.AboutDialog.ts:461
+#: src/control/Control.AboutDialog.ts:479
 msgid "Version:"
 msgstr "Verzió:"
 
@@ -2588,7 +2588,7 @@ msgid "AI generated image"
 msgstr "AI által létrehozott kép"
 
 #: src/control/Control.AIChatSidebar.ts:993
-#: src/control/Control.SlideImportPane.tsx:1562
+#: src/control/Control.SlideImportPane.tsx:1572
 msgid "Retry"
 msgstr "Újrapróbálás"
 
@@ -3921,7 +3921,7 @@ msgstr[1] "%1 tisztítandó elem"
 #: src/control/Control.NotebookbarDraw.js:439
 #: src/control/Control.NotebookbarImpress.js:534
 #: src/control/Control.NotebookbarWriter.js:502
-#: src/control/Control.SlideImportPane.tsx:1953 src/control/IFrameDialog.js:39
+#: src/control/Control.SlideImportPane.tsx:1979 src/control/IFrameDialog.js:39
 #: src/map/handler/Map.Settings.ts:246
 msgid "Options"
 msgstr "Beállítások"
@@ -4731,8 +4731,8 @@ msgstr "Kész"
 #: src/control/Control.Zotero.js:270 src/control/Control.Zotero.js:469
 #: src/slideshow/engine/SlideShowHandler.ts:116
 #: src/slideshow/PresenterConsole.js:34
-#: src/slideshow/SlideShowPresenter.ts:1003
-#: src/slideshow/SlideShowPresenter.ts:1054
+#: src/slideshow/SlideShowPresenter.ts:1006
+#: src/slideshow/SlideShowPresenter.ts:1059
 msgid "Next"
 msgstr "Következő"
 
@@ -4748,7 +4748,7 @@ msgstr "Dokumentum neve"
 msgid "A document name cannot contain a slash or a backslash."
 msgstr "A dokumentum neve nem tartalmazhat perjelet vagy fordított perjelet."
 
-#: src/control/Control.DocumentNameInput.js:52 src/app/Socket.ts:2886
+#: src/control/Control.DocumentNameInput.js:52 src/app/Socket.ts:2890
 msgid "Please enter a valid document name."
 msgstr "Adjon meg egy érvényes dokumentumnevet."
 
@@ -6811,7 +6811,7 @@ msgid "Curves"
 msgstr "Görbék"
 
 #: src/control/Control.NotebookbarImpress.js:132
-#: src/slideshow/SlideShowPresenter.ts:1306
+#: src/slideshow/SlideShowPresenter.ts:1351
 msgid "Slide Show"
 msgstr "Diavetítés"
 
@@ -6849,7 +6849,7 @@ msgid "Starts the slideshow with the presenting options"
 msgstr "Diavetítés indítása a vetítési beállításokkal"
 
 #: src/control/Control.NotebookbarImpress.js:639
-#: src/slideshow/SlideShowPresenter.ts:323
+#: src/slideshow/SlideShowPresenter.ts:326
 msgid "Follow Presentation"
 msgstr "Bemutató követése"
 
@@ -7326,32 +7326,32 @@ msgid "Linked"
 msgstr "Csatolva"
 
 #: src/control/Control.SlideImportPane.tsx:939
-#: src/control/Control.SlideImportPane.tsx:1875
+#: src/control/Control.SlideImportPane.tsx:1901
 msgid "Not linked"
 msgstr "Nincs csatolva"
 
-#: src/control/Control.SlideImportPane.tsx:989
-#: src/control/Control.SlideImportPane.tsx:1031
+#: src/control/Control.SlideImportPane.tsx:999
+#: src/control/Control.SlideImportPane.tsx:1041
 msgid "Reading the slides..."
 msgstr "Diák beolvasása..."
 
-#: src/control/Control.SlideImportPane.tsx:991
+#: src/control/Control.SlideImportPane.tsx:1001
 msgid "Looking for the file..."
 msgstr "A fájl keresése..."
 
-#: src/control/Control.SlideImportPane.tsx:997
+#: src/control/Control.SlideImportPane.tsx:1007
 msgid ""
 "This file is listed in the presentation. You do not have permission to open "
 "it."
 msgstr "Ez a fájl szerepel a bemutatóban. Nincs jogosultsága a megnyitásához."
 
-#: src/control/Control.SlideImportPane.tsx:1001
+#: src/control/Control.SlideImportPane.tsx:1011
 msgid ""
 "This file is listed in the presentation. Looking for it did not work this "
 "time."
 msgstr "Ez a fájl szerepel a bemutatóban. Ezúttal nem sikerült megkeresni."
 
-#: src/control/Control.SlideImportPane.tsx:1004
+#: src/control/Control.SlideImportPane.tsx:1014
 msgid ""
 "This file is listed in the presentation, but it can't be found. Choose it "
 "again to import its slides."
@@ -7359,7 +7359,7 @@ msgstr ""
 "Ez a fájl szerepel a bemutatóban, de nem található. Válassza ki újra a diái "
 "importálásához."
 
-#: src/control/Control.SlideImportPane.tsx:1009
+#: src/control/Control.SlideImportPane.tsx:1019
 msgid ""
 "The slides are in this presentation. You do not have permission to open the "
 "file they came from."
@@ -7367,7 +7367,7 @@ msgstr ""
 "A diák ebben a bemutatóban vannak. Nincs jogosultsága megnyitni a fájlt, "
 "amelyből származnak."
 
-#: src/control/Control.SlideImportPane.tsx:1013
+#: src/control/Control.SlideImportPane.tsx:1023
 msgid ""
 "The slides are in this presentation. Looking for the file they came from "
 "did not work this time."
@@ -7375,7 +7375,7 @@ msgstr ""
 "A diák ebben a bemutatóban vannak. A fájl, amelyből származnak, ezúttal nem "
 "volt megtalálható."
 
-#: src/control/Control.SlideImportPane.tsx:1016
+#: src/control/Control.SlideImportPane.tsx:1026
 msgid ""
 "Original file can't be found. Choose it again to keep your slides up to "
 "date."
@@ -7383,11 +7383,11 @@ msgstr ""
 "Az eredeti fájl nem található. Válassza ki újra, hogy a diák naprakészek "
 "maradjanak."
 
-#: src/control/Control.SlideImportPane.tsx:1020
+#: src/control/Control.SlideImportPane.tsx:1030
 msgid "This file is here. You do not have permission to open it."
 msgstr "Ez a fájl itt van. Nincs jogosultsága a megnyitásához."
 
-#: src/control/Control.SlideImportPane.tsx:1023
+#: src/control/Control.SlideImportPane.tsx:1033
 msgid ""
 "Slides cannot be linked from this file: the link would lead back to this "
 "presentation."
@@ -7395,11 +7395,11 @@ msgstr ""
 "Ebből a fájlból nem csatolhatók diák: a csatolás visszavezetne ehhez a "
 "bemutatóhoz."
 
-#: src/control/Control.SlideImportPane.tsx:1026
+#: src/control/Control.SlideImportPane.tsx:1036
 msgid "This file could not be read this time."
 msgstr "Ezt a fájlt most nem sikerült beolvasni."
 
-#: src/control/Control.SlideImportPane.tsx:1029
+#: src/control/Control.SlideImportPane.tsx:1039
 msgid ""
 "This file was closed after a time without use. Reload the slides to show "
 "them again."
@@ -7407,226 +7407,231 @@ msgstr ""
 "Ez a fájl egy ideig nem volt használatban, ezért bezárult. A diák ismételt "
 "megjelenítéséhez töltse be újra őket."
 
-#: src/control/Control.SlideImportPane.tsx:1038
+#: src/control/Control.SlideImportPane.tsx:1048
 msgid "Choose file…"
 msgstr "Fájl kiválasztása…"
 
-#: src/control/Control.SlideImportPane.tsx:1046
+#: src/control/Control.SlideImportPane.tsx:1056
 msgid "Try again"
 msgstr "Újrapróbálkozás"
 
-#: src/control/Control.SlideImportPane.tsx:1059
-#: src/control/Control.SlideImportPane.tsx:1729
+#: src/control/Control.SlideImportPane.tsx:1069
+#: src/control/Control.SlideImportPane.tsx:1739
 msgid "Reload slides"
 msgstr "Diák újratöltése"
 
-#: src/control/Control.SlideImportPane.tsx:1143
+#: src/control/Control.SlideImportPane.tsx:1153
 msgid "1 slide inserted"
 msgstr "1 dia beszúrva"
 
-#: src/control/Control.SlideImportPane.tsx:1144
+#: src/control/Control.SlideImportPane.tsx:1154
 msgid "{0} slides inserted"
 msgstr "{0} dia beszúrva"
 
-#: src/control/Control.SlideImportPane.tsx:1151
+#: src/control/Control.SlideImportPane.tsx:1161
 msgid "Slide {0}"
 msgstr "{0}. dia"
 
-#: src/control/Control.SlideImportPane.tsx:1156
+#: src/control/Control.SlideImportPane.tsx:1166
 msgid "Insert slides"
 msgstr "Diák beszúrása"
 
-#: src/control/Control.SlideImportPane.tsx:1159
+#: src/control/Control.SlideImportPane.tsx:1169
 msgid "Insert section \"{0}\""
 msgstr "Szakasz beszúrása: „{0}”"
 
-#: src/control/Control.SlideImportPane.tsx:1167
+#: src/control/Control.SlideImportPane.tsx:1177
 msgid "Insert {0} from {1}"
 msgstr "{0} beszúrása innen: {1}"
 
-#: src/control/Control.SlideImportPane.tsx:1170
+#: src/control/Control.SlideImportPane.tsx:1180
 msgid "Insert 1 slide"
 msgstr "1 dia beszúrása"
 
-#: src/control/Control.SlideImportPane.tsx:1171
+#: src/control/Control.SlideImportPane.tsx:1181
 msgid "Insert {0} slides"
 msgstr "{0} dia beszúrása"
 
-#: src/control/Control.SlideImportPane.tsx:1227
+#: src/control/Control.SlideImportPane.tsx:1237
 msgid "How the section goes in"
 msgstr "A szakasz beszúrásának módja"
 
-#: src/control/Control.SlideImportPane.tsx:1232
+#: src/control/Control.SlideImportPane.tsx:1242
 msgid "Insert as section \"{0}\""
 msgstr "Beszúrás „{0}” szakaszként"
 
-#: src/control/Control.SlideImportPane.tsx:1238
+#: src/control/Control.SlideImportPane.tsx:1248
 msgid "Insert as separate slides"
 msgstr "Beszúrás különálló diákként"
 
-#: src/control/Control.SlideImportPane.tsx:1244
+#: src/control/Control.SlideImportPane.tsx:1254
 msgid "Linked to its section in {0}. Update Links brings in later changes."
 msgstr ""
 "Csatolva a forrásszakaszához ebben a fájlban: {0}. A Csatolások frissítése "
 "paranccsal a későbbi változások is átvehetők."
 
-#: src/control/Control.SlideImportPane.tsx:1297
+#: src/control/Control.SlideImportPane.tsx:1307
 msgid "{0} of {1}"
 msgstr "{0}/{1}"
 
-#: src/control/Control.SlideImportPane.tsx:1300
-#: src/control/Control.SlideImportPane.tsx:2130
+#: src/control/Control.SlideImportPane.tsx:1310
+#: src/control/Control.SlideImportPane.tsx:2156
 msgid "{0} slides"
 msgstr "{0} dia"
 
-#: src/control/Control.SlideImportPane.tsx:1307
+#: src/control/Control.SlideImportPane.tsx:1317
 msgid "Inserts at the end"
 msgstr "Beszúrás a végére"
 
-#: src/control/Control.SlideImportPane.tsx:1308
+#: src/control/Control.SlideImportPane.tsx:1318
 msgid "Inserts after slide {0}"
 msgstr "Beszúrás a(z) {0}. dia után"
 
-#: src/control/Control.SlideImportPane.tsx:1312
+#: src/control/Control.SlideImportPane.tsx:1322
 msgid "Opening file..."
 msgstr "Fájl megnyitása..."
 
-#: src/control/Control.SlideImportPane.tsx:1313
+#: src/control/Control.SlideImportPane.tsx:1323
 msgid "Inserting slides..."
 msgstr "Diák beszúrása..."
 
-#: src/control/Control.SlideImportPane.tsx:1398
+#: src/control/Control.SlideImportPane.tsx:1408
 msgid "Import slides"
 msgstr "Diák importálása"
 
-#: src/control/Control.SlideImportPane.tsx:1404
-#: src/control/Control.SlideImportPane.tsx:1405
+#: src/control/Control.SlideImportPane.tsx:1414
+#: src/control/Control.SlideImportPane.tsx:1415
 msgid "Close slide import"
 msgstr "Diaimportálás bezárása"
 
-#: src/control/Control.SlideImportPane.tsx:1420
+#: src/control/Control.SlideImportPane.tsx:1430
 msgid "Add presentation…"
 msgstr "Bemutató hozzáadása…"
 
-#: src/control/Control.SlideImportPane.tsx:1435
+#: src/control/Control.SlideImportPane.tsx:1445
 msgid "No presentations yet"
 msgstr "Még nincsenek bemutatók"
 
-#: src/control/Control.SlideImportPane.tsx:1439
+#: src/control/Control.SlideImportPane.tsx:1449
 msgid ""
 "Add a presentation to browse its slides and insert them into this deck."
 msgstr ""
 "Adjon hozzá egy bemutatót, hogy böngészhesse a diáit, és beszúrhassa őket "
 "ebbe a bemutatóba."
 
-#: src/control/Control.SlideImportPane.tsx:1472
+#: src/control/Control.SlideImportPane.tsx:1482
 msgid "Hide all slides"
 msgstr "Minden dia elrejtése"
 
-#: src/control/Control.SlideImportPane.tsx:1472
+#: src/control/Control.SlideImportPane.tsx:1482
 msgid "Show all slides"
 msgstr "Minden dia megjelenítése"
 
-#: src/control/Control.SlideImportPane.tsx:1504
-#: src/control/Control.SlideImportPane.tsx:1505
+#: src/control/Control.SlideImportPane.tsx:1514
+#: src/control/Control.SlideImportPane.tsx:1515
 msgid "Filter presentations"
 msgstr "Bemutatók szűrése"
 
-#: src/control/Control.SlideImportPane.tsx:1533
+#: src/control/Control.SlideImportPane.tsx:1543
 msgid "Slide sources"
 msgstr "Diaforrások"
 
-#: src/control/Control.SlideImportPane.tsx:1541
+#: src/control/Control.SlideImportPane.tsx:1551
 msgid "Presentations to import from"
 msgstr "Bemutatók, amelyekből importálhat"
 
-#: src/control/Control.SlideImportPane.tsx:1617
+#: src/control/Control.SlideImportPane.tsx:1627
 msgid "Kept in this presentation because it is linked"
 msgstr "A bemutatóban marad, mert csatolva van"
 
-#: src/control/Control.SlideImportPane.tsx:1618
+#: src/control/Control.SlideImportPane.tsx:1628
 msgid "Keep in this presentation"
 msgstr "Megtartás ebben a bemutatóban"
 
-#: src/control/Control.SlideImportPane.tsx:1622
+#: src/control/Control.SlideImportPane.tsx:1632
 msgid "Anyone who opens this presentation will find it under Slide sources."
 msgstr "Aki megnyitja ezt a bemutatót, a Diaforrások között találja meg."
 
-#: src/control/Control.SlideImportPane.tsx:1629
+#: src/control/Control.SlideImportPane.tsx:1639
 msgid "Keep {0} in this presentation"
 msgstr "{0} megtartása ebben a bemutatóban"
 
-#: src/control/Control.SlideImportPane.tsx:1662
+#: src/control/Control.SlideImportPane.tsx:1672
 msgid "{0} picked"
 msgstr "{0} kiválasztva"
 
-#: src/control/Control.SlideImportPane.tsx:1683
+#: src/control/Control.SlideImportPane.tsx:1693
 msgid "Actions for {0}"
 msgstr "Műveletek: {0}"
 
-#: src/control/Control.SlideImportPane.tsx:1720
+#: src/control/Control.SlideImportPane.tsx:1730
 msgid "Hide slides"
 msgstr "Diák elrejtése"
 
-#: src/control/Control.SlideImportPane.tsx:1720
+#: src/control/Control.SlideImportPane.tsx:1730
 msgid "Show slides"
 msgstr "Diák megjelenítése"
 
-#: src/control/Control.SlideImportPane.tsx:1736
+#: src/control/Control.SlideImportPane.tsx:1748
 msgid "Select all slides"
 msgstr "Minden dia kijelölése"
 
-#: src/control/Control.SlideImportPane.tsx:1751
+#: src/control/Control.SlideImportPane.tsx:1754
+#, fuzzy
+msgid "Deselect all slides"
+msgstr "Minden dia kijelölése"
+
+#: src/control/Control.SlideImportPane.tsx:1769
 msgid "Link whole presentation"
 msgstr "Teljes bemutató csatolása"
 
-#: src/control/Control.SlideImportPane.tsx:1759
+#: src/control/Control.SlideImportPane.tsx:1777
 msgid "Update the slides linked to this file"
 msgstr "Az ehhez a fájlhoz csatolt diák frissítése"
 
-#: src/control/Control.SlideImportPane.tsx:1766
+#: src/control/Control.SlideImportPane.tsx:1784
 msgid "Remove from list"
 msgstr "Eltávolítás a listából"
 
-#: src/control/Control.SlideImportPane.tsx:1860
+#: src/control/Control.SlideImportPane.tsx:1886
 msgid "Slides in {0}"
 msgstr "A(z) {0} diái"
 
-#: src/control/Control.SlideImportPane.tsx:1874
+#: src/control/Control.SlideImportPane.tsx:1900
 msgid "Original design"
 msgstr "Eredeti megjelenés"
 
-#: src/control/Control.SlideImportPane.tsx:1877
+#: src/control/Control.SlideImportPane.tsx:1903
 msgid "Linked, follows the slide number"
 msgstr "Csatolva, a diaszámot követi"
 
-#: src/control/Control.SlideImportPane.tsx:1878
+#: src/control/Control.SlideImportPane.tsx:1904
 msgid "Linked, follows the slide"
 msgstr "Csatolva, a diát követi"
 
-#: src/control/Control.SlideImportPane.tsx:1915
+#: src/control/Control.SlideImportPane.tsx:1941
 msgid "Keep original design"
 msgstr "Eredeti megjelenés megtartása"
 
-#: src/control/Control.SlideImportPane.tsx:1921
+#: src/control/Control.SlideImportPane.tsx:1947
 msgid "Not supported in PPTX, please save as ODP to use links"
 msgstr ""
 "PPTX formátumban nem támogatott, a csatolások használatához mentse ODP "
 "formátumban"
 
-#: src/control/Control.SlideImportPane.tsx:1937
+#: src/control/Control.SlideImportPane.tsx:1963
 msgid "Stay linked to the source file"
 msgstr "Maradjon csatolva a forrásfájlhoz"
 
-#: src/control/Control.SlideImportPane.tsx:1975
+#: src/control/Control.SlideImportPane.tsx:2001
 msgid "Follow the slide, wherever it moves"
 msgstr "A dia követése, bárhová kerül"
 
-#: src/control/Control.SlideImportPane.tsx:1977
+#: src/control/Control.SlideImportPane.tsx:2003
 msgid "Follow the slide number"
 msgstr "A diaszám követése"
 
-#: src/control/Control.SlideImportPane.tsx:2136
+#: src/control/Control.SlideImportPane.tsx:2162
 msgid "Select the slides of {0}"
 msgstr "A(z) {0} diáinak kijelölése"
 
@@ -8379,15 +8384,15 @@ msgstr ""
 "keresztül nem érhető el. Ez problémákat okozhat a hivatkozások vagy az "
 "irodalomjegyzék szerkesztése során."
 
-#: src/control/Control.Zotero.js:246 src/app/Socket.ts:3414
+#: src/control/Control.Zotero.js:246 src/app/Socket.ts:3418
 msgid "Loading..."
 msgstr "Betöltés…"
 
 #: src/control/Control.Zotero.js:257 src/control/Control.Zotero.js:454
 #: src/slideshow/engine/SlideShowHandler.ts:115
 #: src/slideshow/PresenterConsole.js:33
-#: src/slideshow/SlideShowPresenter.ts:997
-#: src/slideshow/SlideShowPresenter.ts:1043
+#: src/slideshow/SlideShowPresenter.ts:1000
+#: src/slideshow/SlideShowPresenter.ts:1048
 msgid "Previous"
 msgstr "Előző"
 
@@ -8547,7 +8552,7 @@ msgstr "Tabulátorpozíció törlése"
 msgid "%1 - linked presentation"
 msgstr "%1 - csatolt bemutató"
 
-#: src/control/Parts.js:682 src/control/Parts.js:686
+#: src/control/Parts.js:684 src/control/Parts.js:688
 msgid "Show sheets"
 msgstr "Munkalapok megjelenítése"
 
@@ -8609,7 +8614,7 @@ msgstr "Várakozás a mentésre és a közös szerkesztésre: {0}..."
 msgid "Nobody edits a local copy any more"
 msgstr "Már senki sem szerkeszt helyi másolatot"
 
-#: src/control/Permission.js:397 src/app/Socket.ts:2965
+#: src/control/Permission.js:397 src/app/Socket.ts:2969
 msgid "Wrong password provided. Please try again."
 msgstr "A megadott jelszó nem jó. Próbálja újra."
 
@@ -8642,19 +8647,19 @@ msgid "Waiting for changes to be saved..."
 msgstr "Várakozás a módosítások mentésére…"
 
 #: src/control/Permission.js:947 src/control/Permission.js:1057
-#: src/control/Permission.js:1199 src/app/Socket.ts:2053
+#: src/control/Permission.js:1199 src/app/Socket.ts:2057
 msgid "Discard"
 msgstr "Elvetés"
 
-#: src/control/Permission.js:949 src/app/Socket.ts:2071
+#: src/control/Permission.js:949 src/app/Socket.ts:2075
 msgid "Save to new file"
 msgstr "Új fájlba mentés"
 
-#: src/control/Permission.js:974 src/app/Socket.ts:2084
+#: src/control/Permission.js:974 src/app/Socket.ts:2088
 msgid "Document has been changed"
 msgstr "A dokumentum megváltozott"
 
-#: src/control/Permission.js:975 src/app/Socket.ts:2086
+#: src/control/Permission.js:975 src/app/Socket.ts:2090
 msgid ""
 "Document has been changed in storage. What would you like to do with your "
 "unsaved changes?"
@@ -8915,7 +8920,7 @@ msgstr "Átnevezés..."
 msgid "Document signing is disabled for remote documents."
 msgstr "A dokumentumok aláírása távoli dokumentumoknál le van tiltva."
 
-#: src/control/Toolbar.js:971
+#: src/control/Toolbar.js:976
 msgid "Unable to share"
 msgstr "A megosztás nem lehetséges"
 
@@ -9721,11 +9726,11 @@ msgstr "Itt jelennek meg a dokumentumhoz hozzáadott címsorok és objektumok."
 msgid "Search items"
 msgstr "Elemek keresése"
 
-#: src/app/Socket.ts:366
+#: src/app/Socket.ts:370
 msgid "Oops, there is a problem connecting to {productname}: "
 msgstr "Probléma történt a {productname}-hoz kapcsolódás során: "
 
-#: src/app/Socket.ts:682
+#: src/app/Socket.ts:686
 msgid ""
 "Well, this is embarrassing, we cannot connect to your document. Please try "
 "again."
@@ -9733,70 +9738,70 @@ msgstr ""
 "Nagyon sajnáljuk, de nem lehet kapcsolódni a dokumentumhoz. Próbálja meg "
 "később."
 
-#: src/app/Socket.ts:717
+#: src/app/Socket.ts:721
 msgid "The connection to the document has been lost."
 msgstr "Megszűnt a kapcsolat a dokumentummal."
 
-#: src/app/Socket.ts:718
+#: src/app/Socket.ts:722
 msgid "The server has been disconnected."
 msgstr "Megszűnt a kapcsolat a kiszolgálóval."
 
-#: src/app/Socket.ts:753
+#: src/app/Socket.ts:757
 msgid "Reconnecting..."
 msgstr "Újrakapcsolódás..."
 
-#: src/app/Socket.ts:1108
+#: src/app/Socket.ts:1112
 msgid "Exported to storage"
 msgstr "Exportálva a tárolóba"
 
-#: src/app/Socket.ts:1109
+#: src/app/Socket.ts:1113
 msgid "Successfully exported: "
 msgstr "Sikeresen exportálva: "
 
-#: src/app/Socket.ts:1276
+#: src/app/Socket.ts:1280
 msgid "This document has links to external content."
 msgstr "A dokumentum külső tartalomra hivatkozik."
 
-#: src/app/Socket.ts:1277
+#: src/app/Socket.ts:1281
 msgid "Allow"
 msgstr "Engedélyezés"
 
-#: src/app/Socket.ts:2152
+#: src/app/Socket.ts:2156
 msgid ""
 "A copy was saved as {filename}. This window still shows the remote document."
 msgstr ""
 "Egy másolat mentve {filename} néven. Ez az ablak továbbra is a távoli "
 "dokumentumot mutatja."
 
-#: src/app/Socket.ts:2262
+#: src/app/Socket.ts:2266
 msgid "Server is now reachable. We have to refresh the page now."
 msgstr "A kiszolgáló most már elérhető. Most frissítenünk kell az oldalt."
 
-#: src/app/Socket.ts:2265
+#: src/app/Socket.ts:2269
 msgid "Server is now reachable..."
 msgstr "A kiszolgáló már elérhető..."
 
-#: src/app/Socket.ts:2273
+#: src/app/Socket.ts:2277
 msgid "RELOAD"
 msgstr "ÚJRATÖLTÉS"
 
-#: src/app/Socket.ts:2299
+#: src/app/Socket.ts:2303
 msgid "Cluster configuration warning"
 msgstr "Klaszterkonfigurációs figyelmeztetés"
 
-#: src/app/Socket.ts:2308
+#: src/app/Socket.ts:2312
 msgid "Wrong server, reconnecting..."
 msgstr "Rossz kiszolgáló, újrakapcsolás..."
 
-#: src/app/Socket.ts:2326
+#: src/app/Socket.ts:2330
 msgid "Unsupported version."
 msgstr "Nem támogatott verzió."
 
-#: src/app/Socket.ts:2327
+#: src/app/Socket.ts:2331
 msgid "Unsupported server version."
 msgstr "Nem támogatott kiszolgálóverzió."
 
-#: src/app/Socket.ts:2426
+#: src/app/Socket.ts:2430
 msgid ""
 "This file cannot be written, so the document opened read-only. Use Save As "
 "to keep your changes in a new file."
@@ -9804,11 +9809,11 @@ msgstr ""
 "Ez a fájl nem írható, ezért a dokumentum csak olvasásra nyílt meg. A "
 "módosítások megtartásához mentse őket új fájlba a Mentés másként paranccsal."
 
-#: src/app/Socket.ts:2574
+#: src/app/Socket.ts:2578
 msgid "Document is getting migrated"
 msgstr "A dokumentum áttelepítése folyamatban van"
 
-#: src/app/Socket.ts:2604
+#: src/app/Socket.ts:2608
 msgid ""
 "Document has been changed in storage, so it was reloaded with the new "
 "version."
@@ -9816,7 +9821,7 @@ msgstr ""
 "A dokumentum megváltozott a tárhelyen, ezért újra be lett töltve az új "
 "verzióval."
 
-#: src/app/Socket.ts:2728
+#: src/app/Socket.ts:2732
 msgid ""
 "Waiting for %USERS to decide which version of this document to keep. The "
 "document opens here once they decide."
@@ -9824,58 +9829,58 @@ msgstr ""
 "Várakozás %USERS döntésére arról, hogy a dokumentum melyik verziója maradjon "
 "meg. A dokumentum a döntés után itt nyílik meg."
 
-#: src/app/Socket.ts:2957
+#: src/app/Socket.ts:2961
 msgid "Document requires password to view."
 msgstr "A dokumentum megnyitásához jelszó szükséges."
 
-#: src/app/Socket.ts:2959
+#: src/app/Socket.ts:2963
 msgid "Document requires password to modify."
 msgstr "A dokumentum módosításához jelszó szükséges."
 
-#: src/app/Socket.ts:2961
+#: src/app/Socket.ts:2965
 msgid "Hit Cancel to open in view-only mode."
 msgstr ""
 "A Mégse gombra kattintva a dokumentum csak olvasható módban fog megnyílni."
 
-#: src/app/Socket.ts:3049
+#: src/app/Socket.ts:3053
 msgid "Only the document owner can change the password."
 msgstr "Csak a dokumentum tulajdonosa módosíthatja a jelszót."
 
-#: src/app/Socket.ts:3063
+#: src/app/Socket.ts:3067
 msgid "You do not have permission to edit this document."
 msgstr "Nincs jogosultsága a dokumentum szerkesztésére."
 
-#: src/app/Socket.ts:3064
+#: src/app/Socket.ts:3068
 msgid "The document could not be made editable."
 msgstr "A dokumentumot nem sikerült szerkeszthetővé tenni."
 
-#: src/app/Socket.ts:3148 src/app/Socket.ts:3159
+#: src/app/Socket.ts:3152 src/app/Socket.ts:3163
 msgid "Missing Fonts"
 msgstr "Hiányzó betűkészletek"
 
-#: src/app/Socket.ts:3192
+#: src/app/Socket.ts:3196
 msgid "Someone"
 msgstr "Valaki"
 
-#: src/app/Socket.ts:3194
+#: src/app/Socket.ts:3198
 msgid "{username} saved this document as {filename}. Do you want to join?"
 msgstr ""
 "{username} a következő néven mentette ezt a dokumentumot: {filename}. "
 "Csatlakozik?"
 
-#: src/app/Socket.ts:3217
+#: src/app/Socket.ts:3221
 msgid "The document is being renamed and will reload shortly"
 msgstr "A dokumentum átnevezése folyamatban van, és hamarosan újratöltődik"
 
-#: src/app/Socket.ts:3220
+#: src/app/Socket.ts:3224
 msgid "The document is switching to Offline mode and will reload shortly"
 msgstr "A dokumentum az Offline módra vált, és hamarosan újratöltődik"
 
-#: src/app/Socket.ts:3414
+#: src/app/Socket.ts:3418
 msgid "Connecting..."
 msgstr "Kapcsolódás..."
 
-#: src/app/Socket.ts:3430
+#: src/app/Socket.ts:3434
 msgid "Server is shutting down"
 msgstr "A kiszolgáló leáll"
 
@@ -9907,19 +9912,19 @@ msgid_plural "Delete %n pages?"
 msgstr[0] "Töröl %n oldalt?"
 msgstr[1] "Töröl %n oldalt?"
 
-#: src/docstate.ts:182 src/layer/tile/CanvasTileLayer.js:685
+#: src/docstate.ts:184 src/layer/tile/CanvasTileLayer.js:685
 msgid "Standard"
 msgstr "Standard"
 
-#: src/docstate.ts:183 src/layer/tile/CanvasTileLayer.js:703
+#: src/docstate.ts:185 src/layer/tile/CanvasTileLayer.js:703
 msgid "Theme colors"
 msgstr "Témaszínek"
 
-#: src/docstate.ts:184 src/layer/tile/CanvasTileLayer.js:704
+#: src/docstate.ts:186 src/layer/tile/CanvasTileLayer.js:704
 msgid "Document colors"
 msgstr "Dokumentumszínek"
 
-#: src/docstatefunctions.js:252
+#: src/docstatefunctions.js:259
 msgid ", cluster configuration error: mis-matching serverid"
 msgstr ", klaszterkonfigurációs hiba: eltérő kiszolgálóazonosító"
 
@@ -10553,22 +10558,22 @@ msgid "Print dialog"
 msgstr "Nyomtatás párbeszédablak"
 
 #: src/map/handler/Map.SlideShow.js:59
-#: src/slideshow/SlideShowPresenter.ts:1557
+#: src/slideshow/SlideShowPresenter.ts:1605
 msgid "Empty Slide Show"
 msgstr "Üres bemutató"
 
 #: src/map/handler/Map.SlideShow.js:60
-#: src/slideshow/SlideShowPresenter.ts:1558
+#: src/slideshow/SlideShowPresenter.ts:1606
 msgid "All slides are hidden."
 msgstr "Minden dia rejtett."
 
 #: src/map/handler/Map.SlideShow.js:175
-#: src/slideshow/SlideShowPresenter.ts:1585
+#: src/slideshow/SlideShowPresenter.ts:1633
 msgid "Windowed Presentation Blocked"
 msgstr "Az ablakban diavetítés blokkolva van"
 
 #: src/map/handler/Map.SlideShow.js:176
-#: src/slideshow/SlideShowPresenter.ts:1587
+#: src/slideshow/SlideShowPresenter.ts:1635
 msgid ""
 "Presentation was blocked. Please allow pop-ups in your browser. This lets "
 "slide shows to be displayed in separated windows, allowing for easy screen "
@@ -10583,12 +10588,12 @@ msgid "Windowed Presentation: "
 msgstr "Ablakban vetített bemutató: "
 
 #: src/map/handler/Map.SlideShow.js:210
-#: src/slideshow/SlideShowPresenter.ts:1249
+#: src/slideshow/SlideShowPresenter.ts:1254
 msgid "Presenting in another window"
 msgstr "A bemutató másik ablakban fut"
 
 #: src/map/handler/Map.SlideShow.js:211
-#: src/slideshow/SlideShowPresenter.ts:1390
+#: src/slideshow/SlideShowPresenter.ts:1437
 msgid "Close Presentation"
 msgstr "Bemutató bezárása"
 
@@ -10601,22 +10606,22 @@ msgid "End Presentation"
 msgstr "Diavetítés befejezése"
 
 #: src/map/handler/Map.SlideShow.js:303
-#: src/slideshow/SlideShowPresenter.ts:1572
+#: src/slideshow/SlideShowPresenter.ts:1620
 msgid "Already presenting"
 msgstr "Már megy a diavetítés"
 
 #: src/map/handler/Map.SlideShow.js:304
-#: src/slideshow/SlideShowPresenter.ts:1573
+#: src/slideshow/SlideShowPresenter.ts:1621
 msgid "You are already presenting this document"
 msgstr "Ezt a dokumentumot már megnyitotta diavetítésre"
 
 #: src/map/handler/Map.SlideShow.js:314
-#: src/slideshow/SlideShowPresenter.ts:1613
+#: src/slideshow/SlideShowPresenter.ts:1661
 msgid "Presentation disabled"
 msgstr "Diavetítés letiltva"
 
 #: src/map/handler/Map.SlideShow.js:315
-#: src/slideshow/SlideShowPresenter.ts:1614
+#: src/slideshow/SlideShowPresenter.ts:1662
 msgid "Presentation mode has been disabled for this document"
 msgstr "A bemutató levetítése nem megengedett"
 
@@ -10691,7 +10696,7 @@ msgid "Last Slide"
 msgstr "Utolsó dia"
 
 #: src/slideshow/engine/SlideShowHandler.ts:124
-#: src/slideshow/SlideShowPresenter.ts:1033
+#: src/slideshow/SlideShowPresenter.ts:1038
 msgid "End Show"
 msgstr "Bemutató vége"
 
@@ -10720,13 +10725,13 @@ msgid "Pause... ( %SECONDS% )"
 msgstr "Szünet... ( %SECONDS% )"
 
 #: src/slideshow/PresenterConsole.js:35 src/slideshow/PresenterConsole.js:1229
-#: src/slideshow/SlideShowPresenter.ts:1069
-#: src/slideshow/SlideShowPresenter.ts:1083
+#: src/slideshow/SlideShowPresenter.ts:1074
+#: src/slideshow/SlideShowPresenter.ts:1088
 msgid "Disable Animations"
 msgstr "Animációk kikapcsolása"
 
 #: src/slideshow/PresenterConsole.js:38
-#: src/slideshow/SlideShowPresenter.ts:1099
+#: src/slideshow/SlideShowPresenter.ts:1104
 msgid "Exchange"
 msgstr "Felcserélés"
 
@@ -10783,7 +10788,7 @@ msgid "The link is not valid."
 msgstr "A hivatkozás érvénytelen."
 
 #: src/slideshow/PresenterConsole.js:1228
-#: src/slideshow/SlideShowPresenter.ts:1082
+#: src/slideshow/SlideShowPresenter.ts:1087
 msgid "Enable Animations"
 msgstr "Animációk engedélyezése"
 
@@ -10802,27 +10807,27 @@ msgstr[0] "Ismétlés %n másodperc múlva"
 msgstr[1] "Ismétlés %n másodperc múlva"
 
 #: src/slideshow/PresenterConsole.js:1830
-#: src/slideshow/SlideShowPresenter.ts:825
+#: src/slideshow/SlideShowPresenter.ts:828
 msgid "Click to exit presentation..."
 msgstr "Kattintson bárhova a bemutató befejezéséhez..."
 
-#: src/slideshow/SlideShowPresenter.ts:304
+#: src/slideshow/SlideShowPresenter.ts:307
 msgid "%1 is presenting"
 msgstr "%1 bemutatót tart"
 
-#: src/slideshow/SlideShowPresenter.ts:997
+#: src/slideshow/SlideShowPresenter.ts:1000
 msgid "You are on the first slide"
 msgstr "Az első dián van"
 
-#: src/slideshow/SlideShowPresenter.ts:1005
+#: src/slideshow/SlideShowPresenter.ts:1008
 msgid "Waiting for presenter to advance"
 msgstr "Várunk az előadóra, hogy továbbhaladjon"
 
-#: src/slideshow/SlideShowPresenter.ts:1814
+#: src/slideshow/SlideShowPresenter.ts:1862
 msgid "Stop Following"
 msgstr "Követés megszüntetése"
 
-#: src/slideshow/SlideShowPresenter.ts:1819
+#: src/slideshow/SlideShowPresenter.ts:1867
 msgid "Follow Presenter"
 msgstr "Előadó követése"
 

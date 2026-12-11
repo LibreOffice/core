@@ -7,13 +7,13 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 20:46+0100\n"
+"POT-Creation-Date: 2026-12-11 17:07+0100\n"
 "PO-Revision-Date: 2026-12-11 13:00+0000\n"
 "Last-Translator: Valdemar Ischeryakov "
 "<valdemar1st@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/collabora-online/"
 "collabora-ui/ru/>\n"
-"Language: ru\n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -276,8 +276,8 @@ msgstr "Уровни логирования"
 #: src/control/Control.VersionHistory.js:88
 #: src/control/Control.MobileWizardWindow.js:280
 #: src/control/Control.UIManager.ts:3742 src/control/Control.Zotero.js:191
-#: src/control/jsdialog/Widget.SidebarContainers.tsx:71 src/app/Socket.ts:1045
-#: src/app/Socket.ts:2731 src/app/Socket.ts:3151 src/app/Socket.ts:3162
+#: src/control/jsdialog/Widget.SidebarContainers.tsx:71 src/app/Socket.ts:1049
+#: src/app/Socket.ts:2735 src/app/Socket.ts:3155 src/app/Socket.ts:3166
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.div.button:48-8
 msgid "Close"
 msgstr "Закрыть"
@@ -336,9 +336,9 @@ msgstr "Предупреждение"
 #: admin/src/AdminClusterOverview.js:560 admin/src/AdminSocketBase.js:63
 #: admin/src/AdminSocketBase.js:74 admin/src/AdminSocketOverview.js:108
 #: admin/src/AdminSocketOverview.js:434 admin/src/AdminSocketSettings.js:47
-#: admin/src/integrator/AdminIntegratorSettings.ts:6620 src/app/Debug.ts:2236
+#: admin/src/integrator/AdminIntegratorSettings.ts:6620 src/app/Debug.ts:2272
 #: src/canvas/sections/CommentListSection.ts:2335
-#: src/control/Control.AboutDialog.ts:244
+#: src/control/Control.AboutDialog.ts:262
 #: src/control/Control.AlertDialog.js:68
 #: src/control/backstage/CloudDialogs.tsx:404
 #: src/control/CrashReportPrompt.ts:132 src/control/CrashReportPrompt.ts:151
@@ -353,20 +353,20 @@ msgstr "Предупреждение"
 #: src/control/Control.TableStylesDialog.ts:83 src/control/Control.Tabs.js:724
 #: src/control/Control.Tabs.js:733 src/control/Control.Tabs.js:772
 #: src/control/Control.Tabs.js:776 src/control/Control.Zotero.js:365
-#: src/control/Control.Zotero.js:411 src/control/Parts.js:709
+#: src/control/Control.Zotero.js:411 src/control/Parts.js:711
 #: src/control/Permission.js:145 src/control/Permission.js:155
 #: src/control/Permission.js:419 src/control/Toolbar.js:340
-#: src/control/Toolbar.js:878 src/app/Socket.ts:1111 src/app/Socket.ts:2119
-#: src/app/Socket.ts:2302 src/app/Socket.ts:3050 src/app/Socket.ts:3065
-#: src/app/Socket.ts:3203 src/main.js:149 src/main.js:152 src/main.js:775
+#: src/control/Toolbar.js:878 src/app/Socket.ts:1115 src/app/Socket.ts:2123
+#: src/app/Socket.ts:2306 src/app/Socket.ts:3054 src/app/Socket.ts:3069
+#: src/app/Socket.ts:3207 src/main.js:149 src/main.js:152 src/main.js:775
 #: src/map/Clipboard.js:1714 src/map/handler/Map.Feedback.js:103
 #: src/map/handler/Map.SlideShow.js:60 src/map/handler/Map.SlideShow.js:177
 #: src/map/handler/Map.SlideShow.js:305 src/map/handler/Map.SlideShow.js:316
 #: src/map/handler/Map.WOPI.js:971 src/map/handler/Map.WOPI.js:1088
-#: src/slideshow/SlideShowPresenter.ts:1560
-#: src/slideshow/SlideShowPresenter.ts:1575
-#: src/slideshow/SlideShowPresenter.ts:1590
-#: src/slideshow/SlideShowPresenter.ts:1616
+#: src/slideshow/SlideShowPresenter.ts:1608
+#: src/slideshow/SlideShowPresenter.ts:1623
+#: src/slideshow/SlideShowPresenter.ts:1638
+#: src/slideshow/SlideShowPresenter.ts:1664
 #: src/control/Control.Extension.ts:1961
 msgid "OK"
 msgstr "ОК"
@@ -402,9 +402,9 @@ msgstr "ОК"
 #: src/control/Control.UIManager.ts:3168 src/control/Control.UIManager.ts:3263
 #: src/control/Control.UIManager.ts:3429 src/control/Control.UIManager.ts:3521
 #: src/control/Control.UIManager.ts:3706 src/control/Control.Zotero.js:360
-#: src/control/Parts.js:704 src/control/Permission.js:946
+#: src/control/Parts.js:706 src/control/Permission.js:946
 #: src/control/Permission.js:1056 src/control/Permission.js:1127
-#: src/control/Permission.js:1198 src/app/Socket.ts:2050
+#: src/control/Permission.js:1198 src/app/Socket.ts:2054
 #: src/map/handler/Map.Settings.ts:250 src/control/Control.Extension.ts:1962
 msgid "Cancel"
 msgstr "Отменить"
@@ -1803,15 +1803,15 @@ msgstr ""
 msgid "Failed to get RouteToken from controller"
 msgstr "Не удалось получить RouteToken от контроллера"
 
-#: src/app/Debug.ts:256
+#: src/app/Debug.ts:283
 msgid "Debug Tools"
 msgstr "Инструменты отладки"
 
-#: src/app/Debug.ts:261
+#: src/app/Debug.ts:288
 msgid "Ctrl+Shift+Alt+D to exit"
 msgstr "Нажмите Ctrl+Shift+Alt+D для выхода"
 
-#: src/app/Debug.ts:2229
+#: src/app/Debug.ts:2265
 msgid "Event handling has been delayed for an unexpectedly long time: {0}ms"
 msgstr "Обработка события была отложена на неожиданно долгое время: {0}мс"
 
@@ -2161,7 +2161,7 @@ msgstr ""
 
 #: src/canvas/sections/CommentListSection.ts:2348
 #: src/control/Permission.js:948 src/control/Styles.js:39
-#: src/app/Socket.ts:2054
+#: src/app/Socket.ts:2058
 msgid "Overwrite"
 msgstr "Перезаписать"
 
@@ -2397,27 +2397,27 @@ msgstr "Автоматический цвет"
 msgid "(opens in new tab)"
 msgstr "(будет открыто в новой вкладке)"
 
-#: src/control/Control.AboutDialog.ts:139
+#: src/control/Control.AboutDialog.ts:157
 msgid "Served by: "
 msgstr "Предоставлено: "
 
-#: src/control/Control.AboutDialog.ts:162
+#: src/control/Control.AboutDialog.ts:180
 msgid "View widgets"
 msgstr "Показать виджеты"
 
-#: src/control/Control.AboutDialog.ts:215
+#: src/control/Control.AboutDialog.ts:233
 msgid "\"Slow Proxy\""
 msgstr "\"Медленный прокси\""
 
-#: src/control/Control.AboutDialog.ts:296
+#: src/control/Control.AboutDialog.ts:314
 msgid "Copy all version information in English"
 msgstr "Скопировать всю информацию о версии на английском языке"
 
-#: src/control/Control.AboutDialog.ts:417
+#: src/control/Control.AboutDialog.ts:435
 msgid "Version information has been copied"
 msgstr "Информация о версии скопирована"
 
-#: src/control/Control.AboutDialog.ts:461
+#: src/control/Control.AboutDialog.ts:479
 msgid "Version:"
 msgstr "Версия:"
 
@@ -2585,7 +2585,7 @@ msgid "AI generated image"
 msgstr "Изображение, сгенерированое ИИ"
 
 #: src/control/Control.AIChatSidebar.ts:993
-#: src/control/Control.SlideImportPane.tsx:1562
+#: src/control/Control.SlideImportPane.tsx:1572
 msgid "Retry"
 msgstr "Повторить"
 
@@ -3919,7 +3919,7 @@ msgstr[2] "%1 элементов для очистки"
 #: src/control/Control.NotebookbarDraw.js:439
 #: src/control/Control.NotebookbarImpress.js:534
 #: src/control/Control.NotebookbarWriter.js:502
-#: src/control/Control.SlideImportPane.tsx:1953 src/control/IFrameDialog.js:39
+#: src/control/Control.SlideImportPane.tsx:1979 src/control/IFrameDialog.js:39
 #: src/map/handler/Map.Settings.ts:246
 msgid "Options"
 msgstr "Параметры"
@@ -4730,8 +4730,8 @@ msgstr "Готово"
 #: src/control/Control.Zotero.js:270 src/control/Control.Zotero.js:469
 #: src/slideshow/engine/SlideShowHandler.ts:116
 #: src/slideshow/PresenterConsole.js:34
-#: src/slideshow/SlideShowPresenter.ts:1003
-#: src/slideshow/SlideShowPresenter.ts:1054
+#: src/slideshow/SlideShowPresenter.ts:1006
+#: src/slideshow/SlideShowPresenter.ts:1059
 msgid "Next"
 msgstr "Дальше"
 
@@ -4747,7 +4747,7 @@ msgstr "Имя документа"
 msgid "A document name cannot contain a slash or a backslash."
 msgstr "Имя документа не может содержать косую черту или обратную косую черту."
 
-#: src/control/Control.DocumentNameInput.js:52 src/app/Socket.ts:2886
+#: src/control/Control.DocumentNameInput.js:52 src/app/Socket.ts:2890
 msgid "Please enter a valid document name."
 msgstr "Пожалуйста, введите корректное имя документа."
 
@@ -6804,7 +6804,7 @@ msgid "Curves"
 msgstr "Кривые"
 
 #: src/control/Control.NotebookbarImpress.js:132
-#: src/slideshow/SlideShowPresenter.ts:1306
+#: src/slideshow/SlideShowPresenter.ts:1351
 msgid "Slide Show"
 msgstr "Показ слайдов"
 
@@ -6842,7 +6842,7 @@ msgid "Starts the slideshow with the presenting options"
 msgstr "Запускает показ слайдов с параметрами демонстрации"
 
 #: src/control/Control.NotebookbarImpress.js:639
-#: src/slideshow/SlideShowPresenter.ts:323
+#: src/slideshow/SlideShowPresenter.ts:326
 msgid "Follow Presentation"
 msgstr "Следовать за презентацией"
 
@@ -7321,32 +7321,32 @@ msgid "Linked"
 msgstr "Связано"
 
 #: src/control/Control.SlideImportPane.tsx:939
-#: src/control/Control.SlideImportPane.tsx:1875
+#: src/control/Control.SlideImportPane.tsx:1901
 msgid "Not linked"
 msgstr "Не связано"
 
-#: src/control/Control.SlideImportPane.tsx:989
-#: src/control/Control.SlideImportPane.tsx:1031
+#: src/control/Control.SlideImportPane.tsx:999
+#: src/control/Control.SlideImportPane.tsx:1041
 msgid "Reading the slides..."
 msgstr "Чтение слайдов..."
 
-#: src/control/Control.SlideImportPane.tsx:991
+#: src/control/Control.SlideImportPane.tsx:1001
 msgid "Looking for the file..."
 msgstr "Поиск файла..."
 
-#: src/control/Control.SlideImportPane.tsx:997
+#: src/control/Control.SlideImportPane.tsx:1007
 msgid ""
 "This file is listed in the presentation. You do not have permission to open "
 "it."
 msgstr "Этот файл указан в презентации. У вас нет прав на его открытие."
 
-#: src/control/Control.SlideImportPane.tsx:1001
+#: src/control/Control.SlideImportPane.tsx:1011
 msgid ""
 "This file is listed in the presentation. Looking for it did not work this "
 "time."
 msgstr "Этот файл указан в презентации. На этот раз найти его не удалось."
 
-#: src/control/Control.SlideImportPane.tsx:1004
+#: src/control/Control.SlideImportPane.tsx:1014
 msgid ""
 "This file is listed in the presentation, but it can't be found. Choose it "
 "again to import its slides."
@@ -7354,7 +7354,7 @@ msgstr ""
 "Этот файл указан в презентации, но его не удаётся найти. Выберите его снова, "
 "чтобы импортировать слайды."
 
-#: src/control/Control.SlideImportPane.tsx:1009
+#: src/control/Control.SlideImportPane.tsx:1019
 msgid ""
 "The slides are in this presentation. You do not have permission to open the "
 "file they came from."
@@ -7362,7 +7362,7 @@ msgstr ""
 "Слайды присутствуют в данной презентации. У вас нет прав на открытие "
 "исходного файла."
 
-#: src/control/Control.SlideImportPane.tsx:1013
+#: src/control/Control.SlideImportPane.tsx:1023
 msgid ""
 "The slides are in this presentation. Looking for the file they came from "
 "did not work this time."
@@ -7370,7 +7370,7 @@ msgstr ""
 "Слайды присутствуют в этой презентации, но на этот раз не удалось найти "
 "исходный файл, из которого они были взяты."
 
-#: src/control/Control.SlideImportPane.tsx:1016
+#: src/control/Control.SlideImportPane.tsx:1026
 msgid ""
 "Original file can't be found. Choose it again to keep your slides up to "
 "date."
@@ -7378,11 +7378,11 @@ msgstr ""
 "Исходный файл не найден. Выберите его снова, чтобы слайды оставались "
 "актуальными."
 
-#: src/control/Control.SlideImportPane.tsx:1020
+#: src/control/Control.SlideImportPane.tsx:1030
 msgid "This file is here. You do not have permission to open it."
 msgstr "Файл находится здесь, однако у вас нет разрешения на его открытие."
 
-#: src/control/Control.SlideImportPane.tsx:1023
+#: src/control/Control.SlideImportPane.tsx:1033
 msgid ""
 "Slides cannot be linked from this file: the link would lead back to this "
 "presentation."
@@ -7390,11 +7390,11 @@ msgstr ""
 "Нельзя связать слайды из этого файла: ссылка вела бы обратно к этой "
 "презентации."
 
-#: src/control/Control.SlideImportPane.tsx:1026
+#: src/control/Control.SlideImportPane.tsx:1036
 msgid "This file could not be read this time."
 msgstr "Не удалось прочитать файл."
 
-#: src/control/Control.SlideImportPane.tsx:1029
+#: src/control/Control.SlideImportPane.tsx:1039
 msgid ""
 "This file was closed after a time without use. Reload the slides to show "
 "them again."
@@ -7402,223 +7402,228 @@ msgstr ""
 "Этот файл был закрыт после периода без использования. Перезагрузите слайды, "
 "чтобы показать их снова."
 
-#: src/control/Control.SlideImportPane.tsx:1038
+#: src/control/Control.SlideImportPane.tsx:1048
 msgid "Choose file…"
 msgstr "Выбрать файл…"
 
-#: src/control/Control.SlideImportPane.tsx:1046
+#: src/control/Control.SlideImportPane.tsx:1056
 msgid "Try again"
 msgstr "Повторить"
 
-#: src/control/Control.SlideImportPane.tsx:1059
-#: src/control/Control.SlideImportPane.tsx:1729
+#: src/control/Control.SlideImportPane.tsx:1069
+#: src/control/Control.SlideImportPane.tsx:1739
 msgid "Reload slides"
 msgstr "Обновить слайды"
 
-#: src/control/Control.SlideImportPane.tsx:1143
+#: src/control/Control.SlideImportPane.tsx:1153
 msgid "1 slide inserted"
 msgstr "1 слайд вставлен"
 
-#: src/control/Control.SlideImportPane.tsx:1144
+#: src/control/Control.SlideImportPane.tsx:1154
 msgid "{0} slides inserted"
 msgstr "Вставлено слайдов: {0}"
 
-#: src/control/Control.SlideImportPane.tsx:1151
+#: src/control/Control.SlideImportPane.tsx:1161
 msgid "Slide {0}"
 msgstr "Слайд {0}"
 
-#: src/control/Control.SlideImportPane.tsx:1156
+#: src/control/Control.SlideImportPane.tsx:1166
 msgid "Insert slides"
 msgstr "Вставить слайды"
 
-#: src/control/Control.SlideImportPane.tsx:1159
+#: src/control/Control.SlideImportPane.tsx:1169
 msgid "Insert section \"{0}\""
 msgstr "Вставить раздел \"{0}\""
 
-#: src/control/Control.SlideImportPane.tsx:1167
+#: src/control/Control.SlideImportPane.tsx:1177
 msgid "Insert {0} from {1}"
 msgstr "Вставлено {0} из {1}"
 
-#: src/control/Control.SlideImportPane.tsx:1170
+#: src/control/Control.SlideImportPane.tsx:1180
 msgid "Insert 1 slide"
 msgstr "Вставить 1 слайд"
 
-#: src/control/Control.SlideImportPane.tsx:1171
+#: src/control/Control.SlideImportPane.tsx:1181
 msgid "Insert {0} slides"
 msgstr "Вставить слайды: {0}"
 
-#: src/control/Control.SlideImportPane.tsx:1227
+#: src/control/Control.SlideImportPane.tsx:1237
 msgid "How the section goes in"
 msgstr "Как разместить раздел"
 
-#: src/control/Control.SlideImportPane.tsx:1232
+#: src/control/Control.SlideImportPane.tsx:1242
 msgid "Insert as section \"{0}\""
 msgstr "Вставить как раздел \"{0}"
 
-#: src/control/Control.SlideImportPane.tsx:1238
+#: src/control/Control.SlideImportPane.tsx:1248
 msgid "Insert as separate slides"
 msgstr "Вставить как отдельные слайды"
 
-#: src/control/Control.SlideImportPane.tsx:1244
+#: src/control/Control.SlideImportPane.tsx:1254
 msgid "Linked to its section in {0}. Update Links brings in later changes."
 msgstr ""
 "Связано с разделом в {0}. Чтобы загрузить последующие изменения, используйте "
 "\"Обновить связи\"."
 
-#: src/control/Control.SlideImportPane.tsx:1297
+#: src/control/Control.SlideImportPane.tsx:1307
 msgid "{0} of {1}"
 msgstr "{0} из {1}"
 
-#: src/control/Control.SlideImportPane.tsx:1300
-#: src/control/Control.SlideImportPane.tsx:2130
+#: src/control/Control.SlideImportPane.tsx:1310
+#: src/control/Control.SlideImportPane.tsx:2156
 msgid "{0} slides"
 msgstr "{0} слайдов"
 
-#: src/control/Control.SlideImportPane.tsx:1307
+#: src/control/Control.SlideImportPane.tsx:1317
 msgid "Inserts at the end"
 msgstr "Вставляет в конец"
 
-#: src/control/Control.SlideImportPane.tsx:1308
+#: src/control/Control.SlideImportPane.tsx:1318
 msgid "Inserts after slide {0}"
 msgstr "Вставка после слайда {0}"
 
-#: src/control/Control.SlideImportPane.tsx:1312
+#: src/control/Control.SlideImportPane.tsx:1322
 msgid "Opening file..."
 msgstr "Открытие файла..."
 
-#: src/control/Control.SlideImportPane.tsx:1313
+#: src/control/Control.SlideImportPane.tsx:1323
 msgid "Inserting slides..."
 msgstr "Вставка слайдов.."
 
-#: src/control/Control.SlideImportPane.tsx:1398
+#: src/control/Control.SlideImportPane.tsx:1408
 msgid "Import slides"
 msgstr "Импорт слайдов"
 
-#: src/control/Control.SlideImportPane.tsx:1404
-#: src/control/Control.SlideImportPane.tsx:1405
+#: src/control/Control.SlideImportPane.tsx:1414
+#: src/control/Control.SlideImportPane.tsx:1415
 msgid "Close slide import"
 msgstr "Закрыть импорт слайдов"
 
-#: src/control/Control.SlideImportPane.tsx:1420
+#: src/control/Control.SlideImportPane.tsx:1430
 msgid "Add presentation…"
 msgstr "Добавить презентацию…"
 
-#: src/control/Control.SlideImportPane.tsx:1435
+#: src/control/Control.SlideImportPane.tsx:1445
 msgid "No presentations yet"
 msgstr "Презентаций пока нет"
 
-#: src/control/Control.SlideImportPane.tsx:1439
+#: src/control/Control.SlideImportPane.tsx:1449
 msgid ""
 "Add a presentation to browse its slides and insert them into this deck."
 msgstr "Добавьте презентацию, чтобы просмотреть её слайды и вставить их сюда."
 
-#: src/control/Control.SlideImportPane.tsx:1472
+#: src/control/Control.SlideImportPane.tsx:1482
 msgid "Hide all slides"
 msgstr "Скрыть все слайды"
 
-#: src/control/Control.SlideImportPane.tsx:1472
+#: src/control/Control.SlideImportPane.tsx:1482
 msgid "Show all slides"
 msgstr "Показать все слайды"
 
-#: src/control/Control.SlideImportPane.tsx:1504
-#: src/control/Control.SlideImportPane.tsx:1505
+#: src/control/Control.SlideImportPane.tsx:1514
+#: src/control/Control.SlideImportPane.tsx:1515
 msgid "Filter presentations"
 msgstr "Фильтр презентаций"
 
-#: src/control/Control.SlideImportPane.tsx:1533
+#: src/control/Control.SlideImportPane.tsx:1543
 msgid "Slide sources"
 msgstr "Источники слайдов"
 
-#: src/control/Control.SlideImportPane.tsx:1541
+#: src/control/Control.SlideImportPane.tsx:1551
 msgid "Presentations to import from"
 msgstr "Презентации для импорта"
 
-#: src/control/Control.SlideImportPane.tsx:1617
+#: src/control/Control.SlideImportPane.tsx:1627
 msgid "Kept in this presentation because it is linked"
 msgstr "Оставлено в презентации, так как связано"
 
-#: src/control/Control.SlideImportPane.tsx:1618
+#: src/control/Control.SlideImportPane.tsx:1628
 msgid "Keep in this presentation"
 msgstr "Оставить в этой презентации"
 
-#: src/control/Control.SlideImportPane.tsx:1622
+#: src/control/Control.SlideImportPane.tsx:1632
 msgid "Anyone who opens this presentation will find it under Slide sources."
 msgstr ""
 "Любой, кто откроет эту презентацию, найдёт её в разделе «Источники слайдов»."
 
-#: src/control/Control.SlideImportPane.tsx:1629
+#: src/control/Control.SlideImportPane.tsx:1639
 msgid "Keep {0} in this presentation"
 msgstr "Оставить {0} в этой презентации"
 
-#: src/control/Control.SlideImportPane.tsx:1662
+#: src/control/Control.SlideImportPane.tsx:1672
 msgid "{0} picked"
 msgstr "Выбрано: {0}"
 
-#: src/control/Control.SlideImportPane.tsx:1683
+#: src/control/Control.SlideImportPane.tsx:1693
 msgid "Actions for {0}"
 msgstr "Действия для {0}"
 
-#: src/control/Control.SlideImportPane.tsx:1720
+#: src/control/Control.SlideImportPane.tsx:1730
 msgid "Hide slides"
 msgstr "Скрыть слайды"
 
-#: src/control/Control.SlideImportPane.tsx:1720
+#: src/control/Control.SlideImportPane.tsx:1730
 msgid "Show slides"
 msgstr "Показать слайды"
 
-#: src/control/Control.SlideImportPane.tsx:1736
+#: src/control/Control.SlideImportPane.tsx:1748
 msgid "Select all slides"
 msgstr "Выбрать все слайды"
 
-#: src/control/Control.SlideImportPane.tsx:1751
+#: src/control/Control.SlideImportPane.tsx:1754
+#, fuzzy
+msgid "Deselect all slides"
+msgstr "Выбрать все слайды"
+
+#: src/control/Control.SlideImportPane.tsx:1769
 msgid "Link whole presentation"
 msgstr "Связать всю презентацию"
 
-#: src/control/Control.SlideImportPane.tsx:1759
+#: src/control/Control.SlideImportPane.tsx:1777
 msgid "Update the slides linked to this file"
 msgstr "Обновить связанные с этим файлом слайды"
 
-#: src/control/Control.SlideImportPane.tsx:1766
+#: src/control/Control.SlideImportPane.tsx:1784
 msgid "Remove from list"
 msgstr "Удалить из списка"
 
-#: src/control/Control.SlideImportPane.tsx:1860
+#: src/control/Control.SlideImportPane.tsx:1886
 msgid "Slides in {0}"
 msgstr "Слайды в {0}"
 
-#: src/control/Control.SlideImportPane.tsx:1874
+#: src/control/Control.SlideImportPane.tsx:1900
 msgid "Original design"
 msgstr "Исходный дизайн"
 
-#: src/control/Control.SlideImportPane.tsx:1877
+#: src/control/Control.SlideImportPane.tsx:1903
 msgid "Linked, follows the slide number"
 msgstr "Связано, следует порядку слайдов"
 
-#: src/control/Control.SlideImportPane.tsx:1878
+#: src/control/Control.SlideImportPane.tsx:1904
 msgid "Linked, follows the slide"
 msgstr "Связано, следует за слайдом"
 
-#: src/control/Control.SlideImportPane.tsx:1915
+#: src/control/Control.SlideImportPane.tsx:1941
 msgid "Keep original design"
 msgstr "Сохранить исходный дизайн"
 
-#: src/control/Control.SlideImportPane.tsx:1921
+#: src/control/Control.SlideImportPane.tsx:1947
 msgid "Not supported in PPTX, please save as ODP to use links"
 msgstr "Не поддерживается в PPTX, сохраните как ODP, чтобы использовать ссылки"
 
-#: src/control/Control.SlideImportPane.tsx:1937
+#: src/control/Control.SlideImportPane.tsx:1963
 msgid "Stay linked to the source file"
 msgstr "Сохранить связь с исходным файлом"
 
-#: src/control/Control.SlideImportPane.tsx:1975
+#: src/control/Control.SlideImportPane.tsx:2001
 msgid "Follow the slide, wherever it moves"
 msgstr "Перемещаться вместе со слайдом"
 
-#: src/control/Control.SlideImportPane.tsx:1977
+#: src/control/Control.SlideImportPane.tsx:2003
 msgid "Follow the slide number"
 msgstr "Следовать номеру слайда"
 
-#: src/control/Control.SlideImportPane.tsx:2136
+#: src/control/Control.SlideImportPane.tsx:2162
 msgid "Select the slides of {0}"
 msgstr "Выберите слайды из {0}"
 
@@ -8369,15 +8374,15 @@ msgstr ""
 "API. Это может вызвать некоторые проблемы при редактировании цитат или "
 "библиографии."
 
-#: src/control/Control.Zotero.js:246 src/app/Socket.ts:3414
+#: src/control/Control.Zotero.js:246 src/app/Socket.ts:3418
 msgid "Loading..."
 msgstr "Загрузка…"
 
 #: src/control/Control.Zotero.js:257 src/control/Control.Zotero.js:454
 #: src/slideshow/engine/SlideShowHandler.ts:115
 #: src/slideshow/PresenterConsole.js:33
-#: src/slideshow/SlideShowPresenter.ts:997
-#: src/slideshow/SlideShowPresenter.ts:1043
+#: src/slideshow/SlideShowPresenter.ts:1000
+#: src/slideshow/SlideShowPresenter.ts:1048
 msgid "Previous"
 msgstr "Предыдущий"
 
@@ -8536,7 +8541,7 @@ msgstr "Удалить позицию табуляции"
 msgid "%1 - linked presentation"
 msgstr "%1 — связанная презентация"
 
-#: src/control/Parts.js:682 src/control/Parts.js:686
+#: src/control/Parts.js:684 src/control/Parts.js:688
 msgid "Show sheets"
 msgstr "Показать листы"
 
@@ -8597,7 +8602,7 @@ msgstr "Ожидание, пока {0} сохранит, чтобы редакт
 msgid "Nobody edits a local copy any more"
 msgstr "Локальную копию больше никто не редактирует"
 
-#: src/control/Permission.js:397 src/app/Socket.ts:2965
+#: src/control/Permission.js:397 src/app/Socket.ts:2969
 msgid "Wrong password provided. Please try again."
 msgstr "Неправильный пароль. Попробуйте снова."
 
@@ -8630,19 +8635,19 @@ msgid "Waiting for changes to be saved..."
 msgstr "Ожидание сохранения изменений..."
 
 #: src/control/Permission.js:947 src/control/Permission.js:1057
-#: src/control/Permission.js:1199 src/app/Socket.ts:2053
+#: src/control/Permission.js:1199 src/app/Socket.ts:2057
 msgid "Discard"
 msgstr "Отклонить"
 
-#: src/control/Permission.js:949 src/app/Socket.ts:2071
+#: src/control/Permission.js:949 src/app/Socket.ts:2075
 msgid "Save to new file"
 msgstr "Сохранить в новый файл"
 
-#: src/control/Permission.js:974 src/app/Socket.ts:2084
+#: src/control/Permission.js:974 src/app/Socket.ts:2088
 msgid "Document has been changed"
 msgstr "Документ был изменен"
 
-#: src/control/Permission.js:975 src/app/Socket.ts:2086
+#: src/control/Permission.js:975 src/app/Socket.ts:2090
 msgid ""
 "Document has been changed in storage. What would you like to do with your "
 "unsaved changes?"
@@ -8903,7 +8908,7 @@ msgstr "Переименование..."
 msgid "Document signing is disabled for remote documents."
 msgstr "Подписывание документов отключено для удалённых документов."
 
-#: src/control/Toolbar.js:971
+#: src/control/Toolbar.js:976
 msgid "Unable to share"
 msgstr "Не удалось поделиться"
 
@@ -9707,80 +9712,80 @@ msgstr "Заголовки и объекты, которые вы добавит
 msgid "Search items"
 msgstr "Поиск элементов"
 
-#: src/app/Socket.ts:366
+#: src/app/Socket.ts:370
 msgid "Oops, there is a problem connecting to {productname}: "
 msgstr "Упс, неполадки при подключении к {productname}: "
 
-#: src/app/Socket.ts:682
+#: src/app/Socket.ts:686
 msgid ""
 "Well, this is embarrassing, we cannot connect to your document. Please try "
 "again."
 msgstr "Не удалось подключиться к документу. Попробуйте снова."
 
-#: src/app/Socket.ts:717
+#: src/app/Socket.ts:721
 msgid "The connection to the document has been lost."
 msgstr "Соединение с документом потеряно."
 
-#: src/app/Socket.ts:718
+#: src/app/Socket.ts:722
 msgid "The server has been disconnected."
 msgstr "Сервер был отключен."
 
-#: src/app/Socket.ts:753
+#: src/app/Socket.ts:757
 msgid "Reconnecting..."
 msgstr "Переподключение..."
 
-#: src/app/Socket.ts:1108
+#: src/app/Socket.ts:1112
 msgid "Exported to storage"
 msgstr "Экспортировано в хранилище"
 
-#: src/app/Socket.ts:1109
+#: src/app/Socket.ts:1113
 msgid "Successfully exported: "
 msgstr "Успешно экспортировано: "
 
-#: src/app/Socket.ts:1276
+#: src/app/Socket.ts:1280
 msgid "This document has links to external content."
 msgstr "Этот документ содержит ссылки на внешние ресурсы."
 
-#: src/app/Socket.ts:1277
+#: src/app/Socket.ts:1281
 msgid "Allow"
 msgstr "Разрешить"
 
-#: src/app/Socket.ts:2152
+#: src/app/Socket.ts:2156
 msgid ""
 "A copy was saved as {filename}. This window still shows the remote document."
 msgstr ""
 "Копия сохранена как {filename}. Это окно по-прежнему показывает удалённый "
 "документ."
 
-#: src/app/Socket.ts:2262
+#: src/app/Socket.ts:2266
 msgid "Server is now reachable. We have to refresh the page now."
 msgstr "Сервер теперь доступен. Теперь нужно обновить страницу."
 
-#: src/app/Socket.ts:2265
+#: src/app/Socket.ts:2269
 msgid "Server is now reachable..."
 msgstr "Сервер теперь доступен..."
 
-#: src/app/Socket.ts:2273
+#: src/app/Socket.ts:2277
 msgid "RELOAD"
 msgstr "ПЕРЕЗАГРУЗИТЬ"
 
-#: src/app/Socket.ts:2299
+#: src/app/Socket.ts:2303
 msgid "Cluster configuration warning"
 msgstr "Предупреждение конфигурации кластера"
 
-#: src/app/Socket.ts:2308
+#: src/app/Socket.ts:2312
 msgid "Wrong server, reconnecting..."
 msgstr "Неверный сервер, переподключение..."
 
-#: src/app/Socket.ts:2326
+#: src/app/Socket.ts:2330
 msgid "Unsupported version."
 msgstr "Неподдерживаемая версия."
 
-#: src/app/Socket.ts:2327
+#: src/app/Socket.ts:2331
 msgid "Unsupported server version."
 msgstr "Версия сервера не поддерживается."
 
-#: src/app/Socket.ts:2426
+#: src/app/Socket.ts:2430
 msgid ""
 "This file cannot be written, so the document opened read-only. Use Save As "
 "to keep your changes in a new file."
@@ -9788,17 +9793,17 @@ msgstr ""
 "Этот файл недоступен для записи, поэтому документ открыт только для чтения. "
 "Используйте «Сохранить как», чтобы сохранить изменения в новый файл."
 
-#: src/app/Socket.ts:2574
+#: src/app/Socket.ts:2578
 msgid "Document is getting migrated"
 msgstr "Документ переносится"
 
-#: src/app/Socket.ts:2604
+#: src/app/Socket.ts:2608
 msgid ""
 "Document has been changed in storage, so it was reloaded with the new "
 "version."
 msgstr "Документ изменён в хранилище, поэтому он перезагружен с новой версией."
 
-#: src/app/Socket.ts:2728
+#: src/app/Socket.ts:2732
 msgid ""
 "Waiting for %USERS to decide which version of this document to keep. The "
 "document opens here once they decide."
@@ -9806,57 +9811,57 @@ msgstr ""
 "Ждём, пока %USERS решит, какую версию этого документа оставить. Документ "
 "откроется здесь, как только будет принято решение."
 
-#: src/app/Socket.ts:2957
+#: src/app/Socket.ts:2961
 msgid "Document requires password to view."
 msgstr "Документ требует пароль для просмотра."
 
-#: src/app/Socket.ts:2959
+#: src/app/Socket.ts:2963
 msgid "Document requires password to modify."
 msgstr "Документ требует пароль для редактирования."
 
-#: src/app/Socket.ts:2961
+#: src/app/Socket.ts:2965
 msgid "Hit Cancel to open in view-only mode."
 msgstr "Отмена для открытия в режиме просмотра."
 
-#: src/app/Socket.ts:3049
+#: src/app/Socket.ts:3053
 msgid "Only the document owner can change the password."
 msgstr "Только владелец документа может изменить пароль."
 
-#: src/app/Socket.ts:3063
+#: src/app/Socket.ts:3067
 msgid "You do not have permission to edit this document."
 msgstr "У вас нет прав на редактирование этого документа."
 
-#: src/app/Socket.ts:3064
+#: src/app/Socket.ts:3068
 msgid "The document could not be made editable."
 msgstr "Не удалось сделать документ доступным для редактирования."
 
-#: src/app/Socket.ts:3148 src/app/Socket.ts:3159
+#: src/app/Socket.ts:3152 src/app/Socket.ts:3163
 msgid "Missing Fonts"
 msgstr "Отсутствуют шрифты"
 
-#: src/app/Socket.ts:3192
+#: src/app/Socket.ts:3196
 msgid "Someone"
 msgstr "Кто-то"
 
-#: src/app/Socket.ts:3194
+#: src/app/Socket.ts:3198
 msgid "{username} saved this document as {filename}. Do you want to join?"
 msgstr ""
 "{username} сохранил(а) этот документ как {filename}. Вы хотите "
 "присоединиться?"
 
-#: src/app/Socket.ts:3217
+#: src/app/Socket.ts:3221
 msgid "The document is being renamed and will reload shortly"
 msgstr "Документ переименовывается и вскоре перезагрузится"
 
-#: src/app/Socket.ts:3220
+#: src/app/Socket.ts:3224
 msgid "The document is switching to Offline mode and will reload shortly"
 msgstr "Документ переключается в режим офлайн и скоро будет перезагружен"
 
-#: src/app/Socket.ts:3414
+#: src/app/Socket.ts:3418
 msgid "Connecting..."
 msgstr "Соединение..."
 
-#: src/app/Socket.ts:3430
+#: src/app/Socket.ts:3434
 msgid "Server is shutting down"
 msgstr "Сервер выключается"
 
@@ -9890,19 +9895,19 @@ msgstr[0] "Удалить %n страницу?"
 msgstr[1] "Удалить %n страницы?"
 msgstr[2] "Удалить %n страниц?"
 
-#: src/docstate.ts:182 src/layer/tile/CanvasTileLayer.js:685
+#: src/docstate.ts:184 src/layer/tile/CanvasTileLayer.js:685
 msgid "Standard"
 msgstr "Стандартная"
 
-#: src/docstate.ts:183 src/layer/tile/CanvasTileLayer.js:703
+#: src/docstate.ts:185 src/layer/tile/CanvasTileLayer.js:703
 msgid "Theme colors"
 msgstr "Цвета темы"
 
-#: src/docstate.ts:184 src/layer/tile/CanvasTileLayer.js:704
+#: src/docstate.ts:186 src/layer/tile/CanvasTileLayer.js:704
 msgid "Document colors"
 msgstr "Цвета документа"
 
-#: src/docstatefunctions.js:252
+#: src/docstatefunctions.js:259
 msgid ", cluster configuration error: mis-matching serverid"
 msgstr ", ошибка конфигурации кластера: неверный идентификатор сервера"
 
@@ -10530,22 +10535,22 @@ msgid "Print dialog"
 msgstr "Окно печати"
 
 #: src/map/handler/Map.SlideShow.js:59
-#: src/slideshow/SlideShowPresenter.ts:1557
+#: src/slideshow/SlideShowPresenter.ts:1605
 msgid "Empty Slide Show"
 msgstr "Пустой показ слайдов"
 
 #: src/map/handler/Map.SlideShow.js:60
-#: src/slideshow/SlideShowPresenter.ts:1558
+#: src/slideshow/SlideShowPresenter.ts:1606
 msgid "All slides are hidden."
 msgstr "Все слайды скрыты."
 
 #: src/map/handler/Map.SlideShow.js:175
-#: src/slideshow/SlideShowPresenter.ts:1585
+#: src/slideshow/SlideShowPresenter.ts:1633
 msgid "Windowed Presentation Blocked"
 msgstr "Презентация в окне заблокирована"
 
 #: src/map/handler/Map.SlideShow.js:176
-#: src/slideshow/SlideShowPresenter.ts:1587
+#: src/slideshow/SlideShowPresenter.ts:1635
 msgid ""
 "Presentation was blocked. Please allow pop-ups in your browser. This lets "
 "slide shows to be displayed in separated windows, allowing for easy screen "
@@ -10560,12 +10565,12 @@ msgid "Windowed Presentation: "
 msgstr "Презентация в окне: "
 
 #: src/map/handler/Map.SlideShow.js:210
-#: src/slideshow/SlideShowPresenter.ts:1249
+#: src/slideshow/SlideShowPresenter.ts:1254
 msgid "Presenting in another window"
 msgstr "Показ в другом окне"
 
 #: src/map/handler/Map.SlideShow.js:211
-#: src/slideshow/SlideShowPresenter.ts:1390
+#: src/slideshow/SlideShowPresenter.ts:1437
 msgid "Close Presentation"
 msgstr "Закрыть презентацию"
 
@@ -10578,22 +10583,22 @@ msgid "End Presentation"
 msgstr "Завершить презентацию"
 
 #: src/map/handler/Map.SlideShow.js:303
-#: src/slideshow/SlideShowPresenter.ts:1572
+#: src/slideshow/SlideShowPresenter.ts:1620
 msgid "Already presenting"
 msgstr "Презентация уже запущена"
 
 #: src/map/handler/Map.SlideShow.js:304
-#: src/slideshow/SlideShowPresenter.ts:1573
+#: src/slideshow/SlideShowPresenter.ts:1621
 msgid "You are already presenting this document"
 msgstr "Вы уже начали презентацию этого документа"
 
 #: src/map/handler/Map.SlideShow.js:314
-#: src/slideshow/SlideShowPresenter.ts:1613
+#: src/slideshow/SlideShowPresenter.ts:1661
 msgid "Presentation disabled"
 msgstr "Презентация запрещена"
 
 #: src/map/handler/Map.SlideShow.js:315
-#: src/slideshow/SlideShowPresenter.ts:1614
+#: src/slideshow/SlideShowPresenter.ts:1662
 msgid "Presentation mode has been disabled for this document"
 msgstr "Режим презентации был запрещён для этого документа"
 
@@ -10664,7 +10669,7 @@ msgid "Last Slide"
 msgstr "Последний слайд"
 
 #: src/slideshow/engine/SlideShowHandler.ts:124
-#: src/slideshow/SlideShowPresenter.ts:1033
+#: src/slideshow/SlideShowPresenter.ts:1038
 msgid "End Show"
 msgstr "Завершить показ"
 
@@ -10693,13 +10698,13 @@ msgid "Pause... ( %SECONDS% )"
 msgstr "Пауза... ( %SECONDS% )"
 
 #: src/slideshow/PresenterConsole.js:35 src/slideshow/PresenterConsole.js:1229
-#: src/slideshow/SlideShowPresenter.ts:1069
-#: src/slideshow/SlideShowPresenter.ts:1083
+#: src/slideshow/SlideShowPresenter.ts:1074
+#: src/slideshow/SlideShowPresenter.ts:1088
 msgid "Disable Animations"
 msgstr "Отключить анимации"
 
 #: src/slideshow/PresenterConsole.js:38
-#: src/slideshow/SlideShowPresenter.ts:1099
+#: src/slideshow/SlideShowPresenter.ts:1104
 msgid "Exchange"
 msgstr "Обмен"
 
@@ -10756,7 +10761,7 @@ msgid "The link is not valid."
 msgstr "Ссылка недействительна."
 
 #: src/slideshow/PresenterConsole.js:1228
-#: src/slideshow/SlideShowPresenter.ts:1082
+#: src/slideshow/SlideShowPresenter.ts:1087
 msgid "Enable Animations"
 msgstr "Включить анимации"
 
@@ -10776,27 +10781,27 @@ msgstr[1] "Повтор через %n секунды"
 msgstr[2] "Повтор через %n секунд"
 
 #: src/slideshow/PresenterConsole.js:1830
-#: src/slideshow/SlideShowPresenter.ts:825
+#: src/slideshow/SlideShowPresenter.ts:828
 msgid "Click to exit presentation..."
 msgstr "Нажмите для выхода из презентации..."
 
-#: src/slideshow/SlideShowPresenter.ts:304
+#: src/slideshow/SlideShowPresenter.ts:307
 msgid "%1 is presenting"
 msgstr "%1 ведёт показ"
 
-#: src/slideshow/SlideShowPresenter.ts:997
+#: src/slideshow/SlideShowPresenter.ts:1000
 msgid "You are on the first slide"
 msgstr "Вы на первом слайде"
 
-#: src/slideshow/SlideShowPresenter.ts:1005
+#: src/slideshow/SlideShowPresenter.ts:1008
 msgid "Waiting for presenter to advance"
 msgstr "Ожидание перехода докладчика к следующему слайду"
 
-#: src/slideshow/SlideShowPresenter.ts:1814
+#: src/slideshow/SlideShowPresenter.ts:1862
 msgid "Stop Following"
 msgstr "Остановить следование"
 
-#: src/slideshow/SlideShowPresenter.ts:1819
+#: src/slideshow/SlideShowPresenter.ts:1867
 msgid "Follow Presenter"
 msgstr "Следовать за докладчиком"
 

@@ -7,13 +7,13 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 20:46+0100\n"
+"POT-Creation-Date: 2026-12-11 17:07+0100\n"
 "PO-Revision-Date: 2026-12-11 13:00+0000\n"
 "Last-Translator: Stephan Paternotte <stephan-"
 "p@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/collabora-online/"
 "collabora-ui/nl/>\n"
-"Language: nl\n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -274,8 +274,8 @@ msgstr "Logboekniveaus"
 #: src/control/Control.VersionHistory.js:88
 #: src/control/Control.MobileWizardWindow.js:280
 #: src/control/Control.UIManager.ts:3742 src/control/Control.Zotero.js:191
-#: src/control/jsdialog/Widget.SidebarContainers.tsx:71 src/app/Socket.ts:1045
-#: src/app/Socket.ts:2731 src/app/Socket.ts:3151 src/app/Socket.ts:3162
+#: src/control/jsdialog/Widget.SidebarContainers.tsx:71 src/app/Socket.ts:1049
+#: src/app/Socket.ts:2735 src/app/Socket.ts:3155 src/app/Socket.ts:3166
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.div.button:48-8
 msgid "Close"
 msgstr "Sluiten"
@@ -333,9 +333,9 @@ msgstr "Waarschuwing"
 #: admin/src/AdminClusterOverview.js:560 admin/src/AdminSocketBase.js:63
 #: admin/src/AdminSocketBase.js:74 admin/src/AdminSocketOverview.js:108
 #: admin/src/AdminSocketOverview.js:434 admin/src/AdminSocketSettings.js:47
-#: admin/src/integrator/AdminIntegratorSettings.ts:6620 src/app/Debug.ts:2236
+#: admin/src/integrator/AdminIntegratorSettings.ts:6620 src/app/Debug.ts:2272
 #: src/canvas/sections/CommentListSection.ts:2335
-#: src/control/Control.AboutDialog.ts:244
+#: src/control/Control.AboutDialog.ts:262
 #: src/control/Control.AlertDialog.js:68
 #: src/control/backstage/CloudDialogs.tsx:404
 #: src/control/CrashReportPrompt.ts:132 src/control/CrashReportPrompt.ts:151
@@ -350,20 +350,20 @@ msgstr "Waarschuwing"
 #: src/control/Control.TableStylesDialog.ts:83 src/control/Control.Tabs.js:724
 #: src/control/Control.Tabs.js:733 src/control/Control.Tabs.js:772
 #: src/control/Control.Tabs.js:776 src/control/Control.Zotero.js:365
-#: src/control/Control.Zotero.js:411 src/control/Parts.js:709
+#: src/control/Control.Zotero.js:411 src/control/Parts.js:711
 #: src/control/Permission.js:145 src/control/Permission.js:155
 #: src/control/Permission.js:419 src/control/Toolbar.js:340
-#: src/control/Toolbar.js:878 src/app/Socket.ts:1111 src/app/Socket.ts:2119
-#: src/app/Socket.ts:2302 src/app/Socket.ts:3050 src/app/Socket.ts:3065
-#: src/app/Socket.ts:3203 src/main.js:149 src/main.js:152 src/main.js:775
+#: src/control/Toolbar.js:878 src/app/Socket.ts:1115 src/app/Socket.ts:2123
+#: src/app/Socket.ts:2306 src/app/Socket.ts:3054 src/app/Socket.ts:3069
+#: src/app/Socket.ts:3207 src/main.js:149 src/main.js:152 src/main.js:775
 #: src/map/Clipboard.js:1714 src/map/handler/Map.Feedback.js:103
 #: src/map/handler/Map.SlideShow.js:60 src/map/handler/Map.SlideShow.js:177
 #: src/map/handler/Map.SlideShow.js:305 src/map/handler/Map.SlideShow.js:316
 #: src/map/handler/Map.WOPI.js:971 src/map/handler/Map.WOPI.js:1088
-#: src/slideshow/SlideShowPresenter.ts:1560
-#: src/slideshow/SlideShowPresenter.ts:1575
-#: src/slideshow/SlideShowPresenter.ts:1590
-#: src/slideshow/SlideShowPresenter.ts:1616
+#: src/slideshow/SlideShowPresenter.ts:1608
+#: src/slideshow/SlideShowPresenter.ts:1623
+#: src/slideshow/SlideShowPresenter.ts:1638
+#: src/slideshow/SlideShowPresenter.ts:1664
 #: src/control/Control.Extension.ts:1961
 msgid "OK"
 msgstr "OK"
@@ -399,9 +399,9 @@ msgstr "OK"
 #: src/control/Control.UIManager.ts:3168 src/control/Control.UIManager.ts:3263
 #: src/control/Control.UIManager.ts:3429 src/control/Control.UIManager.ts:3521
 #: src/control/Control.UIManager.ts:3706 src/control/Control.Zotero.js:360
-#: src/control/Parts.js:704 src/control/Permission.js:946
+#: src/control/Parts.js:706 src/control/Permission.js:946
 #: src/control/Permission.js:1056 src/control/Permission.js:1127
-#: src/control/Permission.js:1198 src/app/Socket.ts:2050
+#: src/control/Permission.js:1198 src/app/Socket.ts:2054
 #: src/map/handler/Map.Settings.ts:250 src/control/Control.Extension.ts:1962
 msgid "Cancel"
 msgstr "Annuleren"
@@ -1815,15 +1815,15 @@ msgstr ""
 msgid "Failed to get RouteToken from controller"
 msgstr "Verkrijgen RouteToken van controller is niet gelukt"
 
-#: src/app/Debug.ts:256
+#: src/app/Debug.ts:283
 msgid "Debug Tools"
 msgstr "Hulpmiddelen voor debuggen"
 
-#: src/app/Debug.ts:261
+#: src/app/Debug.ts:288
 msgid "Ctrl+Shift+Alt+D to exit"
 msgstr "Ctrl+Shift+Alt+D om te verlaten"
 
-#: src/app/Debug.ts:2229
+#: src/app/Debug.ts:2265
 msgid "Event handling has been delayed for an unexpectedly long time: {0}ms"
 msgstr ""
 "De afhandeling van gebeurtenissen heeft langer geduurd dan verwacht: {0}ms"
@@ -2170,7 +2170,7 @@ msgstr ""
 
 #: src/canvas/sections/CommentListSection.ts:2348
 #: src/control/Permission.js:948 src/control/Styles.js:39
-#: src/app/Socket.ts:2054
+#: src/app/Socket.ts:2058
 msgid "Overwrite"
 msgstr "Overschrijven"
 
@@ -2407,27 +2407,27 @@ msgstr "Automatische kleur"
 msgid "(opens in new tab)"
 msgstr "(wordt in een nieuw tabblad geopend)"
 
-#: src/control/Control.AboutDialog.ts:139
+#: src/control/Control.AboutDialog.ts:157
 msgid "Served by: "
 msgstr "Ondersteund door: "
 
-#: src/control/Control.AboutDialog.ts:162
+#: src/control/Control.AboutDialog.ts:180
 msgid "View widgets"
 msgstr "Widgets weergeven"
 
-#: src/control/Control.AboutDialog.ts:215
+#: src/control/Control.AboutDialog.ts:233
 msgid "\"Slow Proxy\""
 msgstr "\"Trage Proxy\""
 
-#: src/control/Control.AboutDialog.ts:296
+#: src/control/Control.AboutDialog.ts:314
 msgid "Copy all version information in English"
 msgstr "Kopieer alle versie informatie in het Engels"
 
-#: src/control/Control.AboutDialog.ts:417
+#: src/control/Control.AboutDialog.ts:435
 msgid "Version information has been copied"
 msgstr "Versie informatie is gekopieerd"
 
-#: src/control/Control.AboutDialog.ts:461
+#: src/control/Control.AboutDialog.ts:479
 msgid "Version:"
 msgstr "Versie:"
 
@@ -2594,7 +2594,7 @@ msgid "AI generated image"
 msgstr "AI gegenereerde afbeelding"
 
 #: src/control/Control.AIChatSidebar.ts:993
-#: src/control/Control.SlideImportPane.tsx:1562
+#: src/control/Control.SlideImportPane.tsx:1572
 msgid "Retry"
 msgstr "Opnieuw proberen"
 
@@ -3938,7 +3938,7 @@ msgstr[1] "%1 dingen om op te schonen"
 #: src/control/Control.NotebookbarDraw.js:439
 #: src/control/Control.NotebookbarImpress.js:534
 #: src/control/Control.NotebookbarWriter.js:502
-#: src/control/Control.SlideImportPane.tsx:1953 src/control/IFrameDialog.js:39
+#: src/control/Control.SlideImportPane.tsx:1979 src/control/IFrameDialog.js:39
 #: src/map/handler/Map.Settings.ts:246
 msgid "Options"
 msgstr "Opties"
@@ -4761,8 +4761,8 @@ msgstr "Klaar"
 #: src/control/Control.Zotero.js:270 src/control/Control.Zotero.js:469
 #: src/slideshow/engine/SlideShowHandler.ts:116
 #: src/slideshow/PresenterConsole.js:34
-#: src/slideshow/SlideShowPresenter.ts:1003
-#: src/slideshow/SlideShowPresenter.ts:1054
+#: src/slideshow/SlideShowPresenter.ts:1006
+#: src/slideshow/SlideShowPresenter.ts:1059
 msgid "Next"
 msgstr "Volgende"
 
@@ -4778,7 +4778,7 @@ msgstr "Documentnaam"
 msgid "A document name cannot contain a slash or a backslash."
 msgstr "Een documentnaam mag geen schuine streep of een backslash bevatten."
 
-#: src/control/Control.DocumentNameInput.js:52 src/app/Socket.ts:2886
+#: src/control/Control.DocumentNameInput.js:52 src/app/Socket.ts:2890
 msgid "Please enter a valid document name."
 msgstr "Voer een geldige documentnaam in."
 
@@ -6834,7 +6834,7 @@ msgid "Curves"
 msgstr "Curves"
 
 #: src/control/Control.NotebookbarImpress.js:132
-#: src/slideshow/SlideShowPresenter.ts:1306
+#: src/slideshow/SlideShowPresenter.ts:1351
 msgid "Slide Show"
 msgstr "Presentatie"
 
@@ -6872,7 +6872,7 @@ msgid "Starts the slideshow with the presenting options"
 msgstr "Start de diavoorstelling met de presentatie-opties"
 
 #: src/control/Control.NotebookbarImpress.js:639
-#: src/slideshow/SlideShowPresenter.ts:323
+#: src/slideshow/SlideShowPresenter.ts:326
 msgid "Follow Presentation"
 msgstr "Presentatie volgen"
 
@@ -7348,20 +7348,20 @@ msgid "Linked"
 msgstr "Gekoppeld"
 
 #: src/control/Control.SlideImportPane.tsx:939
-#: src/control/Control.SlideImportPane.tsx:1875
+#: src/control/Control.SlideImportPane.tsx:1901
 msgid "Not linked"
 msgstr "Niet gekoppeld"
 
-#: src/control/Control.SlideImportPane.tsx:989
-#: src/control/Control.SlideImportPane.tsx:1031
+#: src/control/Control.SlideImportPane.tsx:999
+#: src/control/Control.SlideImportPane.tsx:1041
 msgid "Reading the slides..."
 msgstr "Dia's lezen..."
 
-#: src/control/Control.SlideImportPane.tsx:991
+#: src/control/Control.SlideImportPane.tsx:1001
 msgid "Looking for the file..."
 msgstr "Op zoek naar het bestand…"
 
-#: src/control/Control.SlideImportPane.tsx:997
+#: src/control/Control.SlideImportPane.tsx:1007
 msgid ""
 "This file is listed in the presentation. You do not have permission to open "
 "it."
@@ -7369,7 +7369,7 @@ msgstr ""
 "Dit bestand staat vermeld in de presentatie. U heeft geen toestemming om het "
 "te openen."
 
-#: src/control/Control.SlideImportPane.tsx:1001
+#: src/control/Control.SlideImportPane.tsx:1011
 msgid ""
 "This file is listed in the presentation. Looking for it did not work this "
 "time."
@@ -7377,7 +7377,7 @@ msgstr ""
 "Dit bestand staat vermeld in de presentatie. Het zoeken ernaar werkte deze "
 "keer niet."
 
-#: src/control/Control.SlideImportPane.tsx:1004
+#: src/control/Control.SlideImportPane.tsx:1014
 msgid ""
 "This file is listed in the presentation, but it can't be found. Choose it "
 "again to import its slides."
@@ -7385,7 +7385,7 @@ msgstr ""
 "Dit bestand wordt in de presentatie vermeld, maar kan niet worden gevonden. "
 "Kies het opnieuw om de dia's te importeren."
 
-#: src/control/Control.SlideImportPane.tsx:1009
+#: src/control/Control.SlideImportPane.tsx:1019
 msgid ""
 "The slides are in this presentation. You do not have permission to open the "
 "file they came from."
@@ -7393,7 +7393,7 @@ msgstr ""
 "De dia's staan in deze presentatie. U heeft geen toestemming om het bestand "
 "waar ze vandaan komen te openen."
 
-#: src/control/Control.SlideImportPane.tsx:1013
+#: src/control/Control.SlideImportPane.tsx:1023
 msgid ""
 "The slides are in this presentation. Looking for the file they came from "
 "did not work this time."
@@ -7401,7 +7401,7 @@ msgstr ""
 "De dia's staan in deze presentatie. Het zoeken naar het bestand waar ze "
 "vandaan kwamen werkte dit keer niet."
 
-#: src/control/Control.SlideImportPane.tsx:1016
+#: src/control/Control.SlideImportPane.tsx:1026
 msgid ""
 "Original file can't be found. Choose it again to keep your slides up to "
 "date."
@@ -7409,11 +7409,11 @@ msgstr ""
 "Het originele bestand kan niet worden gevonden. Kies het opnieuw om uw dia's "
 "up-to-date te houden."
 
-#: src/control/Control.SlideImportPane.tsx:1020
+#: src/control/Control.SlideImportPane.tsx:1030
 msgid "This file is here. You do not have permission to open it."
 msgstr "Dit bestand staat hier. U bent niet gemachtigd om het te openen."
 
-#: src/control/Control.SlideImportPane.tsx:1023
+#: src/control/Control.SlideImportPane.tsx:1033
 msgid ""
 "Slides cannot be linked from this file: the link would lead back to this "
 "presentation."
@@ -7421,11 +7421,11 @@ msgstr ""
 "Dia's kunnen niet vanuit dit bestand worden gekoppeld: de koppeling zou "
 "terugleiden naar deze presentatie."
 
-#: src/control/Control.SlideImportPane.tsx:1026
+#: src/control/Control.SlideImportPane.tsx:1036
 msgid "This file could not be read this time."
 msgstr "Dit bestand kon deze keer niet gelezen worden."
 
-#: src/control/Control.SlideImportPane.tsx:1029
+#: src/control/Control.SlideImportPane.tsx:1039
 msgid ""
 "This file was closed after a time without use. Reload the slides to show "
 "them again."
@@ -7433,224 +7433,229 @@ msgstr ""
 "Dit bestand is gesloten na een tijd zonder gebruik. Laad de dia's opnieuw om "
 "ze opnieuw te tonen."
 
-#: src/control/Control.SlideImportPane.tsx:1038
+#: src/control/Control.SlideImportPane.tsx:1048
 msgid "Choose file…"
 msgstr "Kies bestand…"
 
-#: src/control/Control.SlideImportPane.tsx:1046
+#: src/control/Control.SlideImportPane.tsx:1056
 msgid "Try again"
 msgstr "Opnieuw proberen"
 
-#: src/control/Control.SlideImportPane.tsx:1059
-#: src/control/Control.SlideImportPane.tsx:1729
+#: src/control/Control.SlideImportPane.tsx:1069
+#: src/control/Control.SlideImportPane.tsx:1739
 msgid "Reload slides"
 msgstr "Dia's opnieuw laden"
 
-#: src/control/Control.SlideImportPane.tsx:1143
+#: src/control/Control.SlideImportPane.tsx:1153
 msgid "1 slide inserted"
 msgstr "1 dia ingevoegd"
 
-#: src/control/Control.SlideImportPane.tsx:1144
+#: src/control/Control.SlideImportPane.tsx:1154
 msgid "{0} slides inserted"
 msgstr "{0} dia's ingevoegd"
 
-#: src/control/Control.SlideImportPane.tsx:1151
+#: src/control/Control.SlideImportPane.tsx:1161
 msgid "Slide {0}"
 msgstr "Dia {0}"
 
-#: src/control/Control.SlideImportPane.tsx:1156
+#: src/control/Control.SlideImportPane.tsx:1166
 msgid "Insert slides"
 msgstr "Dia's invoegen"
 
-#: src/control/Control.SlideImportPane.tsx:1159
+#: src/control/Control.SlideImportPane.tsx:1169
 msgid "Insert section \"{0}\""
 msgstr "Sectie \"{0}\" invoegen"
 
-#: src/control/Control.SlideImportPane.tsx:1167
+#: src/control/Control.SlideImportPane.tsx:1177
 msgid "Insert {0} from {1}"
 msgstr "{0} van {1} invoegen"
 
-#: src/control/Control.SlideImportPane.tsx:1170
+#: src/control/Control.SlideImportPane.tsx:1180
 msgid "Insert 1 slide"
 msgstr "1 dia invoegen"
 
-#: src/control/Control.SlideImportPane.tsx:1171
+#: src/control/Control.SlideImportPane.tsx:1181
 msgid "Insert {0} slides"
 msgstr "Voeg {0} dia's in"
 
-#: src/control/Control.SlideImportPane.tsx:1227
+#: src/control/Control.SlideImportPane.tsx:1237
 msgid "How the section goes in"
 msgstr "Hoe de sectie wordt ingevoegd"
 
-#: src/control/Control.SlideImportPane.tsx:1232
+#: src/control/Control.SlideImportPane.tsx:1242
 msgid "Insert as section \"{0}\""
 msgstr "Invoegen als sectie \"{0}\""
 
-#: src/control/Control.SlideImportPane.tsx:1238
+#: src/control/Control.SlideImportPane.tsx:1248
 msgid "Insert as separate slides"
 msgstr "Invoegen als afzonderlijke dia's"
 
-#: src/control/Control.SlideImportPane.tsx:1244
+#: src/control/Control.SlideImportPane.tsx:1254
 msgid "Linked to its section in {0}. Update Links brings in later changes."
 msgstr ""
 "Gekoppeld aan de sectie in {0}. 'Koppelingen bijwerken' synchroniseert "
 "latere wijzigingen."
 
-#: src/control/Control.SlideImportPane.tsx:1297
+#: src/control/Control.SlideImportPane.tsx:1307
 msgid "{0} of {1}"
 msgstr "{0} van {1}"
 
-#: src/control/Control.SlideImportPane.tsx:1300
-#: src/control/Control.SlideImportPane.tsx:2130
+#: src/control/Control.SlideImportPane.tsx:1310
+#: src/control/Control.SlideImportPane.tsx:2156
 msgid "{0} slides"
 msgstr "{0} dia's"
 
-#: src/control/Control.SlideImportPane.tsx:1307
+#: src/control/Control.SlideImportPane.tsx:1317
 msgid "Inserts at the end"
 msgstr "Invoegen aan het einde"
 
-#: src/control/Control.SlideImportPane.tsx:1308
+#: src/control/Control.SlideImportPane.tsx:1318
 msgid "Inserts after slide {0}"
 msgstr "Invoegen na dia {0}"
 
-#: src/control/Control.SlideImportPane.tsx:1312
+#: src/control/Control.SlideImportPane.tsx:1322
 msgid "Opening file..."
 msgstr "Bestand openen..."
 
-#: src/control/Control.SlideImportPane.tsx:1313
+#: src/control/Control.SlideImportPane.tsx:1323
 msgid "Inserting slides..."
 msgstr "Dia's invoegen..."
 
-#: src/control/Control.SlideImportPane.tsx:1398
+#: src/control/Control.SlideImportPane.tsx:1408
 msgid "Import slides"
 msgstr "Dia's importeren"
 
-#: src/control/Control.SlideImportPane.tsx:1404
-#: src/control/Control.SlideImportPane.tsx:1405
+#: src/control/Control.SlideImportPane.tsx:1414
+#: src/control/Control.SlideImportPane.tsx:1415
 msgid "Close slide import"
 msgstr "Dia-import sluiten"
 
-#: src/control/Control.SlideImportPane.tsx:1420
+#: src/control/Control.SlideImportPane.tsx:1430
 msgid "Add presentation…"
 msgstr "Presentatie toevoegen…"
 
-#: src/control/Control.SlideImportPane.tsx:1435
+#: src/control/Control.SlideImportPane.tsx:1445
 msgid "No presentations yet"
 msgstr "Nog geen presentaties"
 
-#: src/control/Control.SlideImportPane.tsx:1439
+#: src/control/Control.SlideImportPane.tsx:1449
 msgid ""
 "Add a presentation to browse its slides and insert them into this deck."
 msgstr ""
 "Voeg een presentatie toe om de dia's ervan te bekijken en in deze "
 "presentatie in te voegen."
 
-#: src/control/Control.SlideImportPane.tsx:1472
+#: src/control/Control.SlideImportPane.tsx:1482
 msgid "Hide all slides"
 msgstr "Alle dia's verbergen"
 
-#: src/control/Control.SlideImportPane.tsx:1472
+#: src/control/Control.SlideImportPane.tsx:1482
 msgid "Show all slides"
 msgstr "Alle dia's weergeven"
 
-#: src/control/Control.SlideImportPane.tsx:1504
-#: src/control/Control.SlideImportPane.tsx:1505
+#: src/control/Control.SlideImportPane.tsx:1514
+#: src/control/Control.SlideImportPane.tsx:1515
 msgid "Filter presentations"
 msgstr "Presentaties filteren"
 
-#: src/control/Control.SlideImportPane.tsx:1533
+#: src/control/Control.SlideImportPane.tsx:1543
 msgid "Slide sources"
 msgstr "Diabronnen"
 
-#: src/control/Control.SlideImportPane.tsx:1541
+#: src/control/Control.SlideImportPane.tsx:1551
 msgid "Presentations to import from"
 msgstr "Presentaties om vanuit te importeren"
 
-#: src/control/Control.SlideImportPane.tsx:1617
+#: src/control/Control.SlideImportPane.tsx:1627
 msgid "Kept in this presentation because it is linked"
 msgstr "In deze presentatie gehouden omdat het gekoppeld is"
 
-#: src/control/Control.SlideImportPane.tsx:1618
+#: src/control/Control.SlideImportPane.tsx:1628
 msgid "Keep in this presentation"
 msgstr "In deze presentatie houden"
 
-#: src/control/Control.SlideImportPane.tsx:1622
+#: src/control/Control.SlideImportPane.tsx:1632
 msgid "Anyone who opens this presentation will find it under Slide sources."
 msgstr "Iedereen die deze presentatie opent, kan het vinden onder Dia-bronnen."
 
-#: src/control/Control.SlideImportPane.tsx:1629
+#: src/control/Control.SlideImportPane.tsx:1639
 msgid "Keep {0} in this presentation"
 msgstr "{0} in deze presentatie houden"
 
-#: src/control/Control.SlideImportPane.tsx:1662
+#: src/control/Control.SlideImportPane.tsx:1672
 msgid "{0} picked"
 msgstr "{0} gekozen"
 
-#: src/control/Control.SlideImportPane.tsx:1683
+#: src/control/Control.SlideImportPane.tsx:1693
 msgid "Actions for {0}"
 msgstr "Acties voor {0}"
 
-#: src/control/Control.SlideImportPane.tsx:1720
+#: src/control/Control.SlideImportPane.tsx:1730
 msgid "Hide slides"
 msgstr "Dia's verbergen"
 
-#: src/control/Control.SlideImportPane.tsx:1720
+#: src/control/Control.SlideImportPane.tsx:1730
 msgid "Show slides"
 msgstr "Dia's weergeven"
 
-#: src/control/Control.SlideImportPane.tsx:1736
+#: src/control/Control.SlideImportPane.tsx:1748
 msgid "Select all slides"
 msgstr "Alle dia's selecteren"
 
-#: src/control/Control.SlideImportPane.tsx:1751
+#: src/control/Control.SlideImportPane.tsx:1754
+#, fuzzy
+msgid "Deselect all slides"
+msgstr "Alle dia's selecteren"
+
+#: src/control/Control.SlideImportPane.tsx:1769
 msgid "Link whole presentation"
 msgstr "Hele presentatie koppelen"
 
-#: src/control/Control.SlideImportPane.tsx:1759
+#: src/control/Control.SlideImportPane.tsx:1777
 msgid "Update the slides linked to this file"
 msgstr "Werk de dia's bij die aan dit bestand zijn gekoppeld"
 
-#: src/control/Control.SlideImportPane.tsx:1766
+#: src/control/Control.SlideImportPane.tsx:1784
 msgid "Remove from list"
 msgstr "Verwijderen van lijst"
 
-#: src/control/Control.SlideImportPane.tsx:1860
+#: src/control/Control.SlideImportPane.tsx:1886
 msgid "Slides in {0}"
 msgstr "Dia's in {0}"
 
-#: src/control/Control.SlideImportPane.tsx:1874
+#: src/control/Control.SlideImportPane.tsx:1900
 msgid "Original design"
 msgstr "Origineel ontwerp"
 
-#: src/control/Control.SlideImportPane.tsx:1877
+#: src/control/Control.SlideImportPane.tsx:1903
 msgid "Linked, follows the slide number"
 msgstr "Gekoppeld, volgt het dianummer"
 
-#: src/control/Control.SlideImportPane.tsx:1878
+#: src/control/Control.SlideImportPane.tsx:1904
 msgid "Linked, follows the slide"
 msgstr "Gekoppeld, volgt de dia"
 
-#: src/control/Control.SlideImportPane.tsx:1915
+#: src/control/Control.SlideImportPane.tsx:1941
 msgid "Keep original design"
 msgstr "Behoud het oorspronkelijke ontwerp"
 
-#: src/control/Control.SlideImportPane.tsx:1921
+#: src/control/Control.SlideImportPane.tsx:1947
 msgid "Not supported in PPTX, please save as ODP to use links"
 msgstr "Niet ondersteund in PPTX, sla op als ODP om koppelingen te gebruiken"
 
-#: src/control/Control.SlideImportPane.tsx:1937
+#: src/control/Control.SlideImportPane.tsx:1963
 msgid "Stay linked to the source file"
 msgstr "Gekoppeld blijven aan het bronbestand"
 
-#: src/control/Control.SlideImportPane.tsx:1975
+#: src/control/Control.SlideImportPane.tsx:2001
 msgid "Follow the slide, wherever it moves"
 msgstr "Volg de dia, waarheen deze ook verplaatst"
 
-#: src/control/Control.SlideImportPane.tsx:1977
+#: src/control/Control.SlideImportPane.tsx:2003
 msgid "Follow the slide number"
 msgstr "Volg het dianummer"
 
-#: src/control/Control.SlideImportPane.tsx:2136
+#: src/control/Control.SlideImportPane.tsx:2162
 msgid "Select the slides of {0}"
 msgstr "Selecteer de dia's van {0}"
 
@@ -8395,15 +8400,15 @@ msgstr ""
 "Het document bevat enkele citaten die ontoegankelijk zijn via de web-API. "
 "Dit kan problemen veroorzaken bij het bewerken van citaten of bibliografie."
 
-#: src/control/Control.Zotero.js:246 src/app/Socket.ts:3414
+#: src/control/Control.Zotero.js:246 src/app/Socket.ts:3418
 msgid "Loading..."
 msgstr "Laden…"
 
 #: src/control/Control.Zotero.js:257 src/control/Control.Zotero.js:454
 #: src/slideshow/engine/SlideShowHandler.ts:115
 #: src/slideshow/PresenterConsole.js:33
-#: src/slideshow/SlideShowPresenter.ts:997
-#: src/slideshow/SlideShowPresenter.ts:1043
+#: src/slideshow/SlideShowPresenter.ts:1000
+#: src/slideshow/SlideShowPresenter.ts:1048
 msgid "Previous"
 msgstr "Vorige"
 
@@ -8562,7 +8567,7 @@ msgstr "Tabstop verwijderen"
 msgid "%1 - linked presentation"
 msgstr "%1 - heeft presentatie gekoppeld"
 
-#: src/control/Parts.js:682 src/control/Parts.js:686
+#: src/control/Parts.js:684 src/control/Parts.js:688
 msgid "Show sheets"
 msgstr "Werkbladen tonen"
 
@@ -8625,7 +8630,7 @@ msgstr "Wachten tot {0} opslaat en samen bewerken…"
 msgid "Nobody edits a local copy any more"
 msgstr "Niemand bewerkt nog een lokale kopie"
 
-#: src/control/Permission.js:397 src/app/Socket.ts:2965
+#: src/control/Permission.js:397 src/app/Socket.ts:2969
 msgid "Wrong password provided. Please try again."
 msgstr "Verkeerd wachtwoord opgegeven. Probeer het opnieuw."
 
@@ -8658,19 +8663,19 @@ msgid "Waiting for changes to be saved..."
 msgstr "Wachten tot er wijzigingen worden opgeslagen…"
 
 #: src/control/Permission.js:947 src/control/Permission.js:1057
-#: src/control/Permission.js:1199 src/app/Socket.ts:2053
+#: src/control/Permission.js:1199 src/app/Socket.ts:2057
 msgid "Discard"
 msgstr "Verwerpen"
 
-#: src/control/Permission.js:949 src/app/Socket.ts:2071
+#: src/control/Permission.js:949 src/app/Socket.ts:2075
 msgid "Save to new file"
 msgstr "Als nieuw bestand opslaan"
 
-#: src/control/Permission.js:974 src/app/Socket.ts:2084
+#: src/control/Permission.js:974 src/app/Socket.ts:2088
 msgid "Document has been changed"
 msgstr "Document is gewijzigd"
 
-#: src/control/Permission.js:975 src/app/Socket.ts:2086
+#: src/control/Permission.js:975 src/app/Socket.ts:2090
 msgid ""
 "Document has been changed in storage. What would you like to do with your "
 "unsaved changes?"
@@ -8931,7 +8936,7 @@ msgstr "Hernoemen..."
 msgid "Document signing is disabled for remote documents."
 msgstr "Documentondertekening is uitgeschakeld voor externe documenten."
 
-#: src/control/Toolbar.js:971
+#: src/control/Toolbar.js:976
 msgid "Unable to share"
 msgstr "Kan niet delen"
 
@@ -9736,11 +9741,11 @@ msgstr "Koppen en objecten die u aan het document toevoegt worden hier getoond"
 msgid "Search items"
 msgstr "Items zoeken"
 
-#: src/app/Socket.ts:366
+#: src/app/Socket.ts:370
 msgid "Oops, there is a problem connecting to {productname}: "
 msgstr "Oeps, er is een probleem met het verbinden met {productname}: "
 
-#: src/app/Socket.ts:682
+#: src/app/Socket.ts:686
 msgid ""
 "Well, this is embarrassing, we cannot connect to your document. Please try "
 "again."
@@ -9748,70 +9753,70 @@ msgstr ""
 "Ach, dit is vervelend. We kunnen geen verbinding maken met uw document. "
 "Probeer het opnieuw."
 
-#: src/app/Socket.ts:717
+#: src/app/Socket.ts:721
 msgid "The connection to the document has been lost."
 msgstr "De verbinding met het document is verbroken."
 
-#: src/app/Socket.ts:718
+#: src/app/Socket.ts:722
 msgid "The server has been disconnected."
 msgstr "De verbinding met de server is verbroken."
 
-#: src/app/Socket.ts:753
+#: src/app/Socket.ts:757
 msgid "Reconnecting..."
 msgstr "Opnieuw verbinden..."
 
-#: src/app/Socket.ts:1108
+#: src/app/Socket.ts:1112
 msgid "Exported to storage"
 msgstr "Geëxporteerd naar opslag"
 
-#: src/app/Socket.ts:1109
+#: src/app/Socket.ts:1113
 msgid "Successfully exported: "
 msgstr "Succesvol geëxporteerd: "
 
-#: src/app/Socket.ts:1276
+#: src/app/Socket.ts:1280
 msgid "This document has links to external content."
 msgstr "Dit document bevat links naar externe inhoud."
 
-#: src/app/Socket.ts:1277
+#: src/app/Socket.ts:1281
 msgid "Allow"
 msgstr "Toestaan"
 
-#: src/app/Socket.ts:2152
+#: src/app/Socket.ts:2156
 msgid ""
 "A copy was saved as {filename}. This window still shows the remote document."
 msgstr ""
 "Er is een kopie opgeslagen als {filename}. Dit venster toont nog steeds het "
 "externe document."
 
-#: src/app/Socket.ts:2262
+#: src/app/Socket.ts:2266
 msgid "Server is now reachable. We have to refresh the page now."
 msgstr "Server is nu bereikbaar. We moeten de pagina nu bijwerken."
 
-#: src/app/Socket.ts:2265
+#: src/app/Socket.ts:2269
 msgid "Server is now reachable..."
 msgstr "Server is nu bereikbaar..."
 
-#: src/app/Socket.ts:2273
+#: src/app/Socket.ts:2277
 msgid "RELOAD"
 msgstr "OPNIEUW LADEN"
 
-#: src/app/Socket.ts:2299
+#: src/app/Socket.ts:2303
 msgid "Cluster configuration warning"
 msgstr "Waarschuwing clusterconfiguratie"
 
-#: src/app/Socket.ts:2308
+#: src/app/Socket.ts:2312
 msgid "Wrong server, reconnecting..."
 msgstr "Verkeerde server, opnieuw verbinden..."
 
-#: src/app/Socket.ts:2326
+#: src/app/Socket.ts:2330
 msgid "Unsupported version."
 msgstr "Niet-ondersteunde versie."
 
-#: src/app/Socket.ts:2327
+#: src/app/Socket.ts:2331
 msgid "Unsupported server version."
 msgstr "Niet ondersteunde serverversie."
 
-#: src/app/Socket.ts:2426
+#: src/app/Socket.ts:2430
 msgid ""
 "This file cannot be written, so the document opened read-only. Use Save As "
 "to keep your changes in a new file."
@@ -9820,11 +9825,11 @@ msgstr ""
 "geopend. Gebruik 'Opslaan als' om uw wijzigingen in een nieuw bestand te "
 "behouden."
 
-#: src/app/Socket.ts:2574
+#: src/app/Socket.ts:2578
 msgid "Document is getting migrated"
 msgstr "Document wordt gemigreerd"
 
-#: src/app/Socket.ts:2604
+#: src/app/Socket.ts:2608
 msgid ""
 "Document has been changed in storage, so it was reloaded with the new "
 "version."
@@ -9832,7 +9837,7 @@ msgstr ""
 "Document is gewijzigd in opslag, dus het is opnieuw geladen met de nieuwe "
 "versie."
 
-#: src/app/Socket.ts:2728
+#: src/app/Socket.ts:2732
 msgid ""
 "Waiting for %USERS to decide which version of this document to keep. The "
 "document opens here once they decide."
@@ -9840,57 +9845,57 @@ msgstr ""
 "Wachten tot %USERS beslissen welke versie van dit document wordt bewaard. "
 "Het document wordt hier geopend zodra zij een beslissing hebben genomen."
 
-#: src/app/Socket.ts:2957
+#: src/app/Socket.ts:2961
 msgid "Document requires password to view."
 msgstr "Er is een wachtwoord nodig om dit document te bekijken."
 
-#: src/app/Socket.ts:2959
+#: src/app/Socket.ts:2963
 msgid "Document requires password to modify."
 msgstr "Er is een wachtwoord nodig om dit document te bewerken."
 
-#: src/app/Socket.ts:2961
+#: src/app/Socket.ts:2965
 msgid "Hit Cancel to open in view-only mode."
 msgstr "Klik Annuleren om in alleen-lezen modus te openen."
 
-#: src/app/Socket.ts:3049
+#: src/app/Socket.ts:3053
 msgid "Only the document owner can change the password."
 msgstr "Alleen de eigenaar van het document kan het wachtwoord wijzigen."
 
-#: src/app/Socket.ts:3063
+#: src/app/Socket.ts:3067
 msgid "You do not have permission to edit this document."
 msgstr "U hebt geen toestemming om dit document te bewerken."
 
-#: src/app/Socket.ts:3064
+#: src/app/Socket.ts:3068
 msgid "The document could not be made editable."
 msgstr "Het document kon niet aanpasbaar worden gemaakt."
 
-#: src/app/Socket.ts:3148 src/app/Socket.ts:3159
+#: src/app/Socket.ts:3152 src/app/Socket.ts:3163
 msgid "Missing Fonts"
 msgstr "Ontbrekende lettertypes"
 
-#: src/app/Socket.ts:3192
+#: src/app/Socket.ts:3196
 msgid "Someone"
 msgstr "Iemand"
 
-#: src/app/Socket.ts:3194
+#: src/app/Socket.ts:3198
 msgid "{username} saved this document as {filename}. Do you want to join?"
 msgstr ""
 "{username} heeft dit document opgeslagen als {filename}. Wilt u meedoen?"
 
-#: src/app/Socket.ts:3217
+#: src/app/Socket.ts:3221
 msgid "The document is being renamed and will reload shortly"
 msgstr "Het document wordt hernoemd en zal binnenkort opnieuw worden geladen"
 
-#: src/app/Socket.ts:3220
+#: src/app/Socket.ts:3224
 msgid "The document is switching to Offline mode and will reload shortly"
 msgstr ""
 "Het document schakelt over naar Offline modus en zal binnenkort herladen"
 
-#: src/app/Socket.ts:3414
+#: src/app/Socket.ts:3418
 msgid "Connecting..."
 msgstr "Bezig met verbinden..."
 
-#: src/app/Socket.ts:3430
+#: src/app/Socket.ts:3434
 msgid "Server is shutting down"
 msgstr "Server wordt afgesloten"
 
@@ -9922,19 +9927,19 @@ msgid_plural "Delete %n pages?"
 msgstr[0] "%n pagina verwijderen?"
 msgstr[1] "%n pagina's verwijderen?"
 
-#: src/docstate.ts:182 src/layer/tile/CanvasTileLayer.js:685
+#: src/docstate.ts:184 src/layer/tile/CanvasTileLayer.js:685
 msgid "Standard"
 msgstr "Standaard"
 
-#: src/docstate.ts:183 src/layer/tile/CanvasTileLayer.js:703
+#: src/docstate.ts:185 src/layer/tile/CanvasTileLayer.js:703
 msgid "Theme colors"
 msgstr "Themakleuren"
 
-#: src/docstate.ts:184 src/layer/tile/CanvasTileLayer.js:704
+#: src/docstate.ts:186 src/layer/tile/CanvasTileLayer.js:704
 msgid "Document colors"
 msgstr "Documentkleuren"
 
-#: src/docstatefunctions.js:252
+#: src/docstatefunctions.js:259
 msgid ", cluster configuration error: mis-matching serverid"
 msgstr ", fout in clusterconfiguratie: serverid komt niet overeen"
 
@@ -10575,22 +10580,22 @@ msgid "Print dialog"
 msgstr "Afdrukdialoog"
 
 #: src/map/handler/Map.SlideShow.js:59
-#: src/slideshow/SlideShowPresenter.ts:1557
+#: src/slideshow/SlideShowPresenter.ts:1605
 msgid "Empty Slide Show"
 msgstr "Lege diapresentatie"
 
 #: src/map/handler/Map.SlideShow.js:60
-#: src/slideshow/SlideShowPresenter.ts:1558
+#: src/slideshow/SlideShowPresenter.ts:1606
 msgid "All slides are hidden."
 msgstr "Alle dia's zijn verborgen."
 
 #: src/map/handler/Map.SlideShow.js:175
-#: src/slideshow/SlideShowPresenter.ts:1585
+#: src/slideshow/SlideShowPresenter.ts:1633
 msgid "Windowed Presentation Blocked"
 msgstr "Vensterpresentatie geblokkeerd"
 
 #: src/map/handler/Map.SlideShow.js:176
-#: src/slideshow/SlideShowPresenter.ts:1587
+#: src/slideshow/SlideShowPresenter.ts:1635
 msgid ""
 "Presentation was blocked. Please allow pop-ups in your browser. This lets "
 "slide shows to be displayed in separated windows, allowing for easy screen "
@@ -10605,12 +10610,12 @@ msgid "Windowed Presentation: "
 msgstr "Presentatie in venster: "
 
 #: src/map/handler/Map.SlideShow.js:210
-#: src/slideshow/SlideShowPresenter.ts:1249
+#: src/slideshow/SlideShowPresenter.ts:1254
 msgid "Presenting in another window"
 msgstr "Presenteren in een ander venster"
 
 #: src/map/handler/Map.SlideShow.js:211
-#: src/slideshow/SlideShowPresenter.ts:1390
+#: src/slideshow/SlideShowPresenter.ts:1437
 msgid "Close Presentation"
 msgstr "Presentatie sluiten"
 
@@ -10623,22 +10628,22 @@ msgid "End Presentation"
 msgstr "Presentatie beëindigen"
 
 #: src/map/handler/Map.SlideShow.js:303
-#: src/slideshow/SlideShowPresenter.ts:1572
+#: src/slideshow/SlideShowPresenter.ts:1620
 msgid "Already presenting"
 msgstr "Presenteren al gestart"
 
 #: src/map/handler/Map.SlideShow.js:304
-#: src/slideshow/SlideShowPresenter.ts:1573
+#: src/slideshow/SlideShowPresenter.ts:1621
 msgid "You are already presenting this document"
 msgstr "U presenteert dit document reeds in een ander venster"
 
 #: src/map/handler/Map.SlideShow.js:314
-#: src/slideshow/SlideShowPresenter.ts:1613
+#: src/slideshow/SlideShowPresenter.ts:1661
 msgid "Presentation disabled"
 msgstr "Presentatie uitgeschakeld"
 
 #: src/map/handler/Map.SlideShow.js:315
-#: src/slideshow/SlideShowPresenter.ts:1614
+#: src/slideshow/SlideShowPresenter.ts:1662
 msgid "Presentation mode has been disabled for this document"
 msgstr "De presentatiemodus is uitgeschakeld voor dit document"
 
@@ -10711,7 +10716,7 @@ msgid "Last Slide"
 msgstr "Laatste dia"
 
 #: src/slideshow/engine/SlideShowHandler.ts:124
-#: src/slideshow/SlideShowPresenter.ts:1033
+#: src/slideshow/SlideShowPresenter.ts:1038
 msgid "End Show"
 msgstr "Presentatie beëindigen"
 
@@ -10740,13 +10745,13 @@ msgid "Pause... ( %SECONDS% )"
 msgstr "Pauze... ( %SECONDS% )"
 
 #: src/slideshow/PresenterConsole.js:35 src/slideshow/PresenterConsole.js:1229
-#: src/slideshow/SlideShowPresenter.ts:1069
-#: src/slideshow/SlideShowPresenter.ts:1083
+#: src/slideshow/SlideShowPresenter.ts:1074
+#: src/slideshow/SlideShowPresenter.ts:1088
 msgid "Disable Animations"
 msgstr "Animaties uitschakelen"
 
 #: src/slideshow/PresenterConsole.js:38
-#: src/slideshow/SlideShowPresenter.ts:1099
+#: src/slideshow/SlideShowPresenter.ts:1104
 msgid "Exchange"
 msgstr "Uitwisselen"
 
@@ -10803,7 +10808,7 @@ msgid "The link is not valid."
 msgstr "De link is niet geldig."
 
 #: src/slideshow/PresenterConsole.js:1228
-#: src/slideshow/SlideShowPresenter.ts:1082
+#: src/slideshow/SlideShowPresenter.ts:1087
 msgid "Enable Animations"
 msgstr "Animaties inschakelen"
 
@@ -10822,27 +10827,27 @@ msgstr[0] "Herhalen over %n seconde"
 msgstr[1] "Herhalen over %n seconden"
 
 #: src/slideshow/PresenterConsole.js:1830
-#: src/slideshow/SlideShowPresenter.ts:825
+#: src/slideshow/SlideShowPresenter.ts:828
 msgid "Click to exit presentation..."
 msgstr "Klik om presentatie te sluiten…"
 
-#: src/slideshow/SlideShowPresenter.ts:304
+#: src/slideshow/SlideShowPresenter.ts:307
 msgid "%1 is presenting"
 msgstr "%1 presenteert"
 
-#: src/slideshow/SlideShowPresenter.ts:997
+#: src/slideshow/SlideShowPresenter.ts:1000
 msgid "You are on the first slide"
 msgstr "U bent op de eerste dia"
 
-#: src/slideshow/SlideShowPresenter.ts:1005
+#: src/slideshow/SlideShowPresenter.ts:1008
 msgid "Waiting for presenter to advance"
 msgstr "Wachten tot presentator verdergaat"
 
-#: src/slideshow/SlideShowPresenter.ts:1814
+#: src/slideshow/SlideShowPresenter.ts:1862
 msgid "Stop Following"
 msgstr "Stop volgen"
 
-#: src/slideshow/SlideShowPresenter.ts:1819
+#: src/slideshow/SlideShowPresenter.ts:1867
 msgid "Follow Presenter"
 msgstr "Volg Presentator"
 

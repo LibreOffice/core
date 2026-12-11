@@ -7,13 +7,13 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 20:46+0100\n"
+"POT-Creation-Date: 2026-12-11 17:07+0100\n"
 "PO-Revision-Date: 2026-12-11 13:00+0000\n"
 "Last-Translator: Tigran Zargaryan "
 "<tigranflib@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Armenian <https://hosted.weblate.org/projects/collabora-"
 "online/collabora-ui/hy/>\n"
-"Language: hy\n"
+"Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -275,8 +275,8 @@ msgstr "Գրանցամատյանի մակարդակներ"
 #: src/control/Control.VersionHistory.js:88
 #: src/control/Control.MobileWizardWindow.js:280
 #: src/control/Control.UIManager.ts:3742 src/control/Control.Zotero.js:191
-#: src/control/jsdialog/Widget.SidebarContainers.tsx:71 src/app/Socket.ts:1045
-#: src/app/Socket.ts:2731 src/app/Socket.ts:3151 src/app/Socket.ts:3162
+#: src/control/jsdialog/Widget.SidebarContainers.tsx:71 src/app/Socket.ts:1049
+#: src/app/Socket.ts:2735 src/app/Socket.ts:3155 src/app/Socket.ts:3166
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.div.button:48-8
 msgid "Close"
 msgstr "Փակել"
@@ -334,9 +334,9 @@ msgstr "Զգուշացում"
 #: admin/src/AdminClusterOverview.js:560 admin/src/AdminSocketBase.js:63
 #: admin/src/AdminSocketBase.js:74 admin/src/AdminSocketOverview.js:108
 #: admin/src/AdminSocketOverview.js:434 admin/src/AdminSocketSettings.js:47
-#: admin/src/integrator/AdminIntegratorSettings.ts:6620 src/app/Debug.ts:2236
+#: admin/src/integrator/AdminIntegratorSettings.ts:6620 src/app/Debug.ts:2272
 #: src/canvas/sections/CommentListSection.ts:2335
-#: src/control/Control.AboutDialog.ts:244
+#: src/control/Control.AboutDialog.ts:262
 #: src/control/Control.AlertDialog.js:68
 #: src/control/backstage/CloudDialogs.tsx:404
 #: src/control/CrashReportPrompt.ts:132 src/control/CrashReportPrompt.ts:151
@@ -351,20 +351,20 @@ msgstr "Զգուշացում"
 #: src/control/Control.TableStylesDialog.ts:83 src/control/Control.Tabs.js:724
 #: src/control/Control.Tabs.js:733 src/control/Control.Tabs.js:772
 #: src/control/Control.Tabs.js:776 src/control/Control.Zotero.js:365
-#: src/control/Control.Zotero.js:411 src/control/Parts.js:709
+#: src/control/Control.Zotero.js:411 src/control/Parts.js:711
 #: src/control/Permission.js:145 src/control/Permission.js:155
 #: src/control/Permission.js:419 src/control/Toolbar.js:340
-#: src/control/Toolbar.js:878 src/app/Socket.ts:1111 src/app/Socket.ts:2119
-#: src/app/Socket.ts:2302 src/app/Socket.ts:3050 src/app/Socket.ts:3065
-#: src/app/Socket.ts:3203 src/main.js:149 src/main.js:152 src/main.js:775
+#: src/control/Toolbar.js:878 src/app/Socket.ts:1115 src/app/Socket.ts:2123
+#: src/app/Socket.ts:2306 src/app/Socket.ts:3054 src/app/Socket.ts:3069
+#: src/app/Socket.ts:3207 src/main.js:149 src/main.js:152 src/main.js:775
 #: src/map/Clipboard.js:1714 src/map/handler/Map.Feedback.js:103
 #: src/map/handler/Map.SlideShow.js:60 src/map/handler/Map.SlideShow.js:177
 #: src/map/handler/Map.SlideShow.js:305 src/map/handler/Map.SlideShow.js:316
 #: src/map/handler/Map.WOPI.js:971 src/map/handler/Map.WOPI.js:1088
-#: src/slideshow/SlideShowPresenter.ts:1560
-#: src/slideshow/SlideShowPresenter.ts:1575
-#: src/slideshow/SlideShowPresenter.ts:1590
-#: src/slideshow/SlideShowPresenter.ts:1616
+#: src/slideshow/SlideShowPresenter.ts:1608
+#: src/slideshow/SlideShowPresenter.ts:1623
+#: src/slideshow/SlideShowPresenter.ts:1638
+#: src/slideshow/SlideShowPresenter.ts:1664
 #: src/control/Control.Extension.ts:1961
 msgid "OK"
 msgstr "ԼԱՎ"
@@ -400,9 +400,9 @@ msgstr "ԼԱՎ"
 #: src/control/Control.UIManager.ts:3168 src/control/Control.UIManager.ts:3263
 #: src/control/Control.UIManager.ts:3429 src/control/Control.UIManager.ts:3521
 #: src/control/Control.UIManager.ts:3706 src/control/Control.Zotero.js:360
-#: src/control/Parts.js:704 src/control/Permission.js:946
+#: src/control/Parts.js:706 src/control/Permission.js:946
 #: src/control/Permission.js:1056 src/control/Permission.js:1127
-#: src/control/Permission.js:1198 src/app/Socket.ts:2050
+#: src/control/Permission.js:1198 src/app/Socket.ts:2054
 #: src/map/handler/Map.Settings.ts:250 src/control/Control.Extension.ts:1962
 msgid "Cancel"
 msgstr "Չեղարկել"
@@ -1802,15 +1802,15 @@ msgstr "Փաստաթուղթը տեղափոխվում է նոր սերվեր։ �
 msgid "Failed to get RouteToken from controller"
 msgstr "Չհաջողվեց ստանալ RouteToken-ը կառավարիչից"
 
-#: src/app/Debug.ts:256
+#: src/app/Debug.ts:283
 msgid "Debug Tools"
 msgstr "Վրիպակազերծման գործիքներ"
 
-#: src/app/Debug.ts:261
+#: src/app/Debug.ts:288
 msgid "Ctrl+Shift+Alt+D to exit"
 msgstr "Ctrl+Shift+Alt+D դուրս գալու համար"
 
-#: src/app/Debug.ts:2229
+#: src/app/Debug.ts:2265
 msgid "Event handling has been delayed for an unexpectedly long time: {0}ms"
 msgstr ""
 "Իրադարձությունների մշակումը հետաձգվել է անսպասելիորեն երկար ժամանակով՝ {0} մվ"
@@ -2158,7 +2158,7 @@ msgstr ""
 
 #: src/canvas/sections/CommentListSection.ts:2348
 #: src/control/Permission.js:948 src/control/Styles.js:39
-#: src/app/Socket.ts:2054
+#: src/app/Socket.ts:2058
 msgid "Overwrite"
 msgstr "Վերագրել"
 
@@ -2394,27 +2394,27 @@ msgstr "Ինքնաշխատ գույն"
 msgid "(opens in new tab)"
 msgstr "(բացվում է նոր ներդիրում)"
 
-#: src/control/Control.AboutDialog.ts:139
+#: src/control/Control.AboutDialog.ts:157
 msgid "Served by: "
 msgstr "Սպասարկված է: "
 
-#: src/control/Control.AboutDialog.ts:162
+#: src/control/Control.AboutDialog.ts:180
 msgid "View widgets"
 msgstr "Դիտել վիջեթները"
 
-#: src/control/Control.AboutDialog.ts:215
+#: src/control/Control.AboutDialog.ts:233
 msgid "\"Slow Proxy\""
 msgstr "«Դանդաղ պրոքսի»"
 
-#: src/control/Control.AboutDialog.ts:296
+#: src/control/Control.AboutDialog.ts:314
 msgid "Copy all version information in English"
 msgstr "Պատճենեք բոլոր տարբերակների տեղեկությունները անգլերենով"
 
-#: src/control/Control.AboutDialog.ts:417
+#: src/control/Control.AboutDialog.ts:435
 msgid "Version information has been copied"
 msgstr "Տարբերակի տեղեկատվությունը պատճենվել է"
 
-#: src/control/Control.AboutDialog.ts:461
+#: src/control/Control.AboutDialog.ts:479
 msgid "Version:"
 msgstr "Տարբերակ:"
 
@@ -2581,7 +2581,7 @@ msgid "AI generated image"
 msgstr "ԱԲ գեներացված պատկեր"
 
 #: src/control/Control.AIChatSidebar.ts:993
-#: src/control/Control.SlideImportPane.tsx:1562
+#: src/control/Control.SlideImportPane.tsx:1572
 msgid "Retry"
 msgstr "Կրկին փորձել"
 
@@ -3907,7 +3907,7 @@ msgstr[1] "%1 բաներ մաքրելու համար"
 #: src/control/Control.NotebookbarDraw.js:439
 #: src/control/Control.NotebookbarImpress.js:534
 #: src/control/Control.NotebookbarWriter.js:502
-#: src/control/Control.SlideImportPane.tsx:1953 src/control/IFrameDialog.js:39
+#: src/control/Control.SlideImportPane.tsx:1979 src/control/IFrameDialog.js:39
 #: src/map/handler/Map.Settings.ts:246
 msgid "Options"
 msgstr "Ընտրանքներ"
@@ -4721,8 +4721,8 @@ msgstr "Կատարված է"
 #: src/control/Control.Zotero.js:270 src/control/Control.Zotero.js:469
 #: src/slideshow/engine/SlideShowHandler.ts:116
 #: src/slideshow/PresenterConsole.js:34
-#: src/slideshow/SlideShowPresenter.ts:1003
-#: src/slideshow/SlideShowPresenter.ts:1054
+#: src/slideshow/SlideShowPresenter.ts:1006
+#: src/slideshow/SlideShowPresenter.ts:1059
 msgid "Next"
 msgstr "Հաջորդը"
 
@@ -4738,7 +4738,7 @@ msgstr "Փաստաթղթի անուն"
 msgid "A document name cannot contain a slash or a backslash."
 msgstr "Փաստաթղթի անվանումը չի կարող պարունակել թեք կամ հակառակ թեք գիծ։"
 
-#: src/control/Control.DocumentNameInput.js:52 src/app/Socket.ts:2886
+#: src/control/Control.DocumentNameInput.js:52 src/app/Socket.ts:2890
 msgid "Please enter a valid document name."
 msgstr "Խնդրում ենք մուտքագրել վավեր փաստաթղթի անուն։"
 
@@ -6799,7 +6799,7 @@ msgid "Curves"
 msgstr "Կորեր"
 
 #: src/control/Control.NotebookbarImpress.js:132
-#: src/slideshow/SlideShowPresenter.ts:1306
+#: src/slideshow/SlideShowPresenter.ts:1351
 msgid "Slide Show"
 msgstr "Սահիկացուցադրություն"
 
@@ -6837,7 +6837,7 @@ msgid "Starts the slideshow with the presenting options"
 msgstr "Սկսում է սահիկացուցադրումը ներկայացման ընտրանքներով"
 
 #: src/control/Control.NotebookbarImpress.js:639
-#: src/slideshow/SlideShowPresenter.ts:323
+#: src/slideshow/SlideShowPresenter.ts:326
 msgid "Follow Presentation"
 msgstr "Հետևեք ներկայացմանը"
 
@@ -7312,20 +7312,20 @@ msgid "Linked"
 msgstr "Կապված"
 
 #: src/control/Control.SlideImportPane.tsx:939
-#: src/control/Control.SlideImportPane.tsx:1875
+#: src/control/Control.SlideImportPane.tsx:1901
 msgid "Not linked"
 msgstr "Կապված չէ"
 
-#: src/control/Control.SlideImportPane.tsx:989
-#: src/control/Control.SlideImportPane.tsx:1031
+#: src/control/Control.SlideImportPane.tsx:999
+#: src/control/Control.SlideImportPane.tsx:1041
 msgid "Reading the slides..."
 msgstr "Սահիկների ընթերցում..."
 
-#: src/control/Control.SlideImportPane.tsx:991
+#: src/control/Control.SlideImportPane.tsx:1001
 msgid "Looking for the file..."
 msgstr "Փնտրում եմ նիշքը..."
 
-#: src/control/Control.SlideImportPane.tsx:997
+#: src/control/Control.SlideImportPane.tsx:1007
 msgid ""
 "This file is listed in the presentation. You do not have permission to open "
 "it."
@@ -7333,13 +7333,13 @@ msgstr ""
 "Այս նիշքը ներկայացված է շնորհանդեսում։ Դուք չունեք այն բացելու թույլտվություն"
 "։"
 
-#: src/control/Control.SlideImportPane.tsx:1001
+#: src/control/Control.SlideImportPane.tsx:1011
 msgid ""
 "This file is listed in the presentation. Looking for it did not work this "
 "time."
 msgstr "Այս նիշքը ներկայացված է շնորհանդեսում։ Այս անգամ դրա որոնումը չաշխատեց։"
 
-#: src/control/Control.SlideImportPane.tsx:1004
+#: src/control/Control.SlideImportPane.tsx:1014
 msgid ""
 "This file is listed in the presentation, but it can't be found. Choose it "
 "again to import its slides."
@@ -7347,7 +7347,7 @@ msgstr ""
 "Այս նիշքը ներկայացված է շնորհանդեսում, բայց այն չի կարող գտնվել: Կրկին "
 "ընտրեք այն՝ դրա սահիկները ներմուծելու համար:"
 
-#: src/control/Control.SlideImportPane.tsx:1009
+#: src/control/Control.SlideImportPane.tsx:1019
 msgid ""
 "The slides are in this presentation. You do not have permission to open the "
 "file they came from."
@@ -7355,7 +7355,7 @@ msgstr ""
 "Սահիկները այս ներկայացման մեջ են։ Դուք թույլտվություն չունեք բացելու այն "
 "նիշքը, որտեղից դրանք վերցված են։"
 
-#: src/control/Control.SlideImportPane.tsx:1013
+#: src/control/Control.SlideImportPane.tsx:1023
 msgid ""
 "The slides are in this presentation. Looking for the file they came from "
 "did not work this time."
@@ -7363,7 +7363,7 @@ msgstr ""
 "Սահիկները այս ներկայացման մեջ են։ Այս անգամ չհաջողվեց գտնել այն նիշքը, "
 "որտեղից դրանք վերցված են։"
 
-#: src/control/Control.SlideImportPane.tsx:1016
+#: src/control/Control.SlideImportPane.tsx:1026
 msgid ""
 "Original file can't be found. Choose it again to keep your slides up to "
 "date."
@@ -7371,11 +7371,11 @@ msgstr ""
 "Բնօրինակ նիշքը չի կարող գտնվել: Ընտրեք այն կրկին՝ ձեր սահիկները թարմացված "
 "պահելու համար:"
 
-#: src/control/Control.SlideImportPane.tsx:1020
+#: src/control/Control.SlideImportPane.tsx:1030
 msgid "This file is here. You do not have permission to open it."
 msgstr "Այս նիշքը այստեղ է։ Դուք չունեք այն բացելու թույլտվություն։"
 
-#: src/control/Control.SlideImportPane.tsx:1023
+#: src/control/Control.SlideImportPane.tsx:1033
 msgid ""
 "Slides cannot be linked from this file: the link would lead back to this "
 "presentation."
@@ -7383,11 +7383,11 @@ msgstr ""
 "Սահիկները չեն կարող հղումով կապվել այս նիշքից. հղումը կվերադառնա այս "
 "ներկայացմանը:"
 
-#: src/control/Control.SlideImportPane.tsx:1026
+#: src/control/Control.SlideImportPane.tsx:1036
 msgid "This file could not be read this time."
 msgstr "Այս պահին նիշքը հնարավոր չէ կարդալ։"
 
-#: src/control/Control.SlideImportPane.tsx:1029
+#: src/control/Control.SlideImportPane.tsx:1039
 msgid ""
 "This file was closed after a time without use. Reload the slides to show "
 "them again."
@@ -7395,228 +7395,233 @@ msgstr ""
 "Այս նիշքը փակվել է որոշ ժամանակ չօգտագործվելուց հետո։ Վերաբեռնեք սահիկները՝ "
 "դրանք կրկին ցուցադրելու համար։"
 
-#: src/control/Control.SlideImportPane.tsx:1038
+#: src/control/Control.SlideImportPane.tsx:1048
 msgid "Choose file…"
 msgstr "Ընտրեք նիշք…"
 
-#: src/control/Control.SlideImportPane.tsx:1046
+#: src/control/Control.SlideImportPane.tsx:1056
 msgid "Try again"
 msgstr "Կրկին փորձեք"
 
-#: src/control/Control.SlideImportPane.tsx:1059
-#: src/control/Control.SlideImportPane.tsx:1729
+#: src/control/Control.SlideImportPane.tsx:1069
+#: src/control/Control.SlideImportPane.tsx:1739
 msgid "Reload slides"
 msgstr "Վերաբեռնել սահիկները"
 
-#: src/control/Control.SlideImportPane.tsx:1143
+#: src/control/Control.SlideImportPane.tsx:1153
 msgid "1 slide inserted"
 msgstr "Զետեղվել է 1 սահիկ"
 
-#: src/control/Control.SlideImportPane.tsx:1144
+#: src/control/Control.SlideImportPane.tsx:1154
 msgid "{0} slides inserted"
 msgstr "{0} սահիկներ են զետեղվել"
 
-#: src/control/Control.SlideImportPane.tsx:1151
+#: src/control/Control.SlideImportPane.tsx:1161
 msgid "Slide {0}"
 msgstr "Սահիկ {0}"
 
-#: src/control/Control.SlideImportPane.tsx:1156
+#: src/control/Control.SlideImportPane.tsx:1166
 msgid "Insert slides"
 msgstr "Զետեղեք սահիկներ"
 
-#: src/control/Control.SlideImportPane.tsx:1159
+#: src/control/Control.SlideImportPane.tsx:1169
 msgid "Insert section \"{0}\""
 msgstr "Զետեղեք \"{0}\" բաժինը"
 
-#: src/control/Control.SlideImportPane.tsx:1167
+#: src/control/Control.SlideImportPane.tsx:1177
 msgid "Insert {0} from {1}"
 msgstr "Զետեղեք {0} այստեղից {1}"
 
-#: src/control/Control.SlideImportPane.tsx:1170
+#: src/control/Control.SlideImportPane.tsx:1180
 msgid "Insert 1 slide"
 msgstr "զետեղեք 1 սահիկ"
 
-#: src/control/Control.SlideImportPane.tsx:1171
+#: src/control/Control.SlideImportPane.tsx:1181
 msgid "Insert {0} slides"
 msgstr "Զետեղեք {0} սահիկ"
 
-#: src/control/Control.SlideImportPane.tsx:1227
+#: src/control/Control.SlideImportPane.tsx:1237
 msgid "How the section goes in"
 msgstr "Ինչպես է բաժինը մտնում"
 
-#: src/control/Control.SlideImportPane.tsx:1232
+#: src/control/Control.SlideImportPane.tsx:1242
 msgid "Insert as section \"{0}\""
 msgstr "Զետեղեք որպես \"{0}\" բաժին"
 
-#: src/control/Control.SlideImportPane.tsx:1238
+#: src/control/Control.SlideImportPane.tsx:1248
 msgid "Insert as separate slides"
 msgstr "Զետեղեք որպես առանձին սահիկներ"
 
-#: src/control/Control.SlideImportPane.tsx:1244
+#: src/control/Control.SlideImportPane.tsx:1254
 msgid "Linked to its section in {0}. Update Links brings in later changes."
 msgstr ""
 "Կապված է {0}-ի իր բաժնի հետ։ «Թարմացնել հղումները» ներառում է ավելի ուշ "
 "կատարված փոփոխությունները։"
 
-#: src/control/Control.SlideImportPane.tsx:1297
+#: src/control/Control.SlideImportPane.tsx:1307
 msgid "{0} of {1}"
 msgstr "{0} ընդ․ {1}"
 
-#: src/control/Control.SlideImportPane.tsx:1300
-#: src/control/Control.SlideImportPane.tsx:2130
+#: src/control/Control.SlideImportPane.tsx:1310
+#: src/control/Control.SlideImportPane.tsx:2156
 msgid "{0} slides"
 msgstr "{0} սահիկ"
 
-#: src/control/Control.SlideImportPane.tsx:1307
+#: src/control/Control.SlideImportPane.tsx:1317
 msgid "Inserts at the end"
 msgstr "Զետեղեք վերջում"
 
-#: src/control/Control.SlideImportPane.tsx:1308
+#: src/control/Control.SlideImportPane.tsx:1318
 msgid "Inserts after slide {0}"
 msgstr "Զետեղում է սահիկ {0}-ից հետո"
 
-#: src/control/Control.SlideImportPane.tsx:1312
+#: src/control/Control.SlideImportPane.tsx:1322
 msgid "Opening file..."
 msgstr "Նիշքի բացում..."
 
-#: src/control/Control.SlideImportPane.tsx:1313
+#: src/control/Control.SlideImportPane.tsx:1323
 msgid "Inserting slides..."
 msgstr "Սահիկների զետեղում..."
 
-#: src/control/Control.SlideImportPane.tsx:1398
+#: src/control/Control.SlideImportPane.tsx:1408
 msgid "Import slides"
 msgstr "Ներմուծեք սահիկներ"
 
-#: src/control/Control.SlideImportPane.tsx:1404
-#: src/control/Control.SlideImportPane.tsx:1405
+#: src/control/Control.SlideImportPane.tsx:1414
+#: src/control/Control.SlideImportPane.tsx:1415
 msgid "Close slide import"
 msgstr "Փակեք սահիկի ներմուծումը"
 
-#: src/control/Control.SlideImportPane.tsx:1420
+#: src/control/Control.SlideImportPane.tsx:1430
 msgid "Add presentation…"
 msgstr "Ավելացնել ներկայացում…"
 
-#: src/control/Control.SlideImportPane.tsx:1435
+#: src/control/Control.SlideImportPane.tsx:1445
 msgid "No presentations yet"
 msgstr "Դեռևս ներկայացումներ չկան"
 
-#: src/control/Control.SlideImportPane.tsx:1439
+#: src/control/Control.SlideImportPane.tsx:1449
 msgid ""
 "Add a presentation to browse its slides and insert them into this deck."
 msgstr ""
 "Ավելացրեք ներկայացում՝ դրա սահիկները դիտելու և դրանք այս հավաքածուի մեջ "
 "տեղադրելու համար։"
 
-#: src/control/Control.SlideImportPane.tsx:1472
+#: src/control/Control.SlideImportPane.tsx:1482
 msgid "Hide all slides"
 msgstr "Թաքցնել բոլոր սահիկները"
 
-#: src/control/Control.SlideImportPane.tsx:1472
+#: src/control/Control.SlideImportPane.tsx:1482
 msgid "Show all slides"
 msgstr "Ցուցադրել բոլոր սահիկները"
 
-#: src/control/Control.SlideImportPane.tsx:1504
-#: src/control/Control.SlideImportPane.tsx:1505
+#: src/control/Control.SlideImportPane.tsx:1514
+#: src/control/Control.SlideImportPane.tsx:1515
 msgid "Filter presentations"
 msgstr "Զտեք ներկայացումները"
 
-#: src/control/Control.SlideImportPane.tsx:1533
+#: src/control/Control.SlideImportPane.tsx:1543
 msgid "Slide sources"
 msgstr "Սահիկի աղբյուրներ"
 
-#: src/control/Control.SlideImportPane.tsx:1541
+#: src/control/Control.SlideImportPane.tsx:1551
 msgid "Presentations to import from"
 msgstr "Ներմուծման համար նախատեսված ներկայացումներ"
 
-#: src/control/Control.SlideImportPane.tsx:1617
+#: src/control/Control.SlideImportPane.tsx:1627
 msgid "Kept in this presentation because it is linked"
 msgstr "Պահվել է այս ներկայացման մեջ, քանի որ այն հղումով կապված է"
 
-#: src/control/Control.SlideImportPane.tsx:1618
+#: src/control/Control.SlideImportPane.tsx:1628
 msgid "Keep in this presentation"
 msgstr "Պահել այս ներկայացման մեջ"
 
-#: src/control/Control.SlideImportPane.tsx:1622
+#: src/control/Control.SlideImportPane.tsx:1632
 msgid "Anyone who opens this presentation will find it under Slide sources."
 msgstr ""
 "Այս ներկայացումը բացող յուրաքանչյուր ոք այն կգտնի «Սահիկների աղբյուրներ» "
 "բաժնում։"
 
-#: src/control/Control.SlideImportPane.tsx:1629
+#: src/control/Control.SlideImportPane.tsx:1639
 msgid "Keep {0} in this presentation"
 msgstr "Պահել {0}-ը այս ներկայացման մեջ"
 
-#: src/control/Control.SlideImportPane.tsx:1662
+#: src/control/Control.SlideImportPane.tsx:1672
 msgid "{0} picked"
 msgstr "{0} վերցված է"
 
-#: src/control/Control.SlideImportPane.tsx:1683
+#: src/control/Control.SlideImportPane.tsx:1693
 msgid "Actions for {0}"
 msgstr "Գործողություններ {0}-ի համար"
 
-#: src/control/Control.SlideImportPane.tsx:1720
+#: src/control/Control.SlideImportPane.tsx:1730
 msgid "Hide slides"
 msgstr "Թաքցնել սահիկները"
 
-#: src/control/Control.SlideImportPane.tsx:1720
+#: src/control/Control.SlideImportPane.tsx:1730
 msgid "Show slides"
 msgstr "Ցուցադրել սահիկները"
 
-#: src/control/Control.SlideImportPane.tsx:1736
+#: src/control/Control.SlideImportPane.tsx:1748
 msgid "Select all slides"
 msgstr "Ընտրել բոլոր սահիկները"
 
-#: src/control/Control.SlideImportPane.tsx:1751
+#: src/control/Control.SlideImportPane.tsx:1754
+#, fuzzy
+msgid "Deselect all slides"
+msgstr "Ընտրել բոլոր սահիկները"
+
+#: src/control/Control.SlideImportPane.tsx:1769
 msgid "Link whole presentation"
 msgstr "Հղումով կապեք ողջ ներկայացումը"
 
-#: src/control/Control.SlideImportPane.tsx:1759
+#: src/control/Control.SlideImportPane.tsx:1777
 msgid "Update the slides linked to this file"
 msgstr "Թարմացրեք այս նիշքին կապված սահիկները"
 
-#: src/control/Control.SlideImportPane.tsx:1766
+#: src/control/Control.SlideImportPane.tsx:1784
 msgid "Remove from list"
 msgstr "Հեռացնել ցանկից"
 
-#: src/control/Control.SlideImportPane.tsx:1860
+#: src/control/Control.SlideImportPane.tsx:1886
 msgid "Slides in {0}"
 msgstr "Սահիկներ {0}-ում"
 
-#: src/control/Control.SlideImportPane.tsx:1874
+#: src/control/Control.SlideImportPane.tsx:1900
 msgid "Original design"
 msgstr "Բնօրինակ դիզայն"
 
-#: src/control/Control.SlideImportPane.tsx:1877
+#: src/control/Control.SlideImportPane.tsx:1903
 msgid "Linked, follows the slide number"
 msgstr "Կապված է, հետևում է սահիկի թվին"
 
-#: src/control/Control.SlideImportPane.tsx:1878
+#: src/control/Control.SlideImportPane.tsx:1904
 msgid "Linked, follows the slide"
 msgstr "Կապված է, հետևում է սահիկին"
 
-#: src/control/Control.SlideImportPane.tsx:1915
+#: src/control/Control.SlideImportPane.tsx:1941
 msgid "Keep original design"
 msgstr "Պահպանեք բնօրինակ դիզայնը"
 
-#: src/control/Control.SlideImportPane.tsx:1921
+#: src/control/Control.SlideImportPane.tsx:1947
 msgid "Not supported in PPTX, please save as ODP to use links"
 msgstr ""
 "Չի աջակցվում PPTX-ում, խնդրում ենք պահպանել որպես ODP՝ հղումներ օգտագործելու "
 "համար"
 
-#: src/control/Control.SlideImportPane.tsx:1937
+#: src/control/Control.SlideImportPane.tsx:1963
 msgid "Stay linked to the source file"
 msgstr "Մնացեք կապված աղբյուրի նիշքի հետ"
 
-#: src/control/Control.SlideImportPane.tsx:1975
+#: src/control/Control.SlideImportPane.tsx:2001
 msgid "Follow the slide, wherever it moves"
 msgstr "Հետևեք սահիկին, ուր էլ որ այն շարժվի"
 
-#: src/control/Control.SlideImportPane.tsx:1977
+#: src/control/Control.SlideImportPane.tsx:2003
 msgid "Follow the slide number"
 msgstr "Հետևեք սահիկի թվին"
 
-#: src/control/Control.SlideImportPane.tsx:2136
+#: src/control/Control.SlideImportPane.tsx:2162
 msgid "Select the slides of {0}"
 msgstr "Ընտրեք {0}-ի սահիկները"
 
@@ -8373,15 +8378,15 @@ msgstr ""
 "վեբ API-ի միջոցով: Դա կարող է որոշ խնդիրներ առաջացնել մեջբերումները կամ "
 "մատենագիտությունը խմբագրելիս:"
 
-#: src/control/Control.Zotero.js:246 src/app/Socket.ts:3414
+#: src/control/Control.Zotero.js:246 src/app/Socket.ts:3418
 msgid "Loading..."
 msgstr "Բեռնվում է..."
 
 #: src/control/Control.Zotero.js:257 src/control/Control.Zotero.js:454
 #: src/slideshow/engine/SlideShowHandler.ts:115
 #: src/slideshow/PresenterConsole.js:33
-#: src/slideshow/SlideShowPresenter.ts:997
-#: src/slideshow/SlideShowPresenter.ts:1043
+#: src/slideshow/SlideShowPresenter.ts:1000
+#: src/slideshow/SlideShowPresenter.ts:1048
 msgid "Previous"
 msgstr "Նախորդ"
 
@@ -8541,7 +8546,7 @@ msgstr "Ջնջեք ներդիրի կանգը"
 msgid "%1 - linked presentation"
 msgstr "%1 - կապված ներկայացում"
 
-#: src/control/Parts.js:682 src/control/Parts.js:686
+#: src/control/Parts.js:684 src/control/Parts.js:688
 msgid "Show sheets"
 msgstr "Ցուցադրել թերթիկները"
 
@@ -8603,7 +8608,7 @@ msgstr "Սպասում ենք, որ {0}-ին, որպեսզի միասին պահ
 msgid "Nobody edits a local copy any more"
 msgstr "Ոչ մեկը այլևս չի խմբագրում տեղային օրինակը"
 
-#: src/control/Permission.js:397 src/app/Socket.ts:2965
+#: src/control/Permission.js:397 src/app/Socket.ts:2969
 msgid "Wrong password provided. Please try again."
 msgstr "Սխալ գաղտնաբառ է տրամադրվել։ Խնդրում ենք կրկին փորձել։"
 
@@ -8636,19 +8641,19 @@ msgid "Waiting for changes to be saved..."
 msgstr "Սպասում ենք փոփոխությունների պահպանմանը..."
 
 #: src/control/Permission.js:947 src/control/Permission.js:1057
-#: src/control/Permission.js:1199 src/app/Socket.ts:2053
+#: src/control/Permission.js:1199 src/app/Socket.ts:2057
 msgid "Discard"
 msgstr "Հրաժարվել"
 
-#: src/control/Permission.js:949 src/app/Socket.ts:2071
+#: src/control/Permission.js:949 src/app/Socket.ts:2075
 msgid "Save to new file"
 msgstr "Պահպանել նոր նիշքում"
 
-#: src/control/Permission.js:974 src/app/Socket.ts:2084
+#: src/control/Permission.js:974 src/app/Socket.ts:2088
 msgid "Document has been changed"
 msgstr "Փաստաթուղթը փոփոխվել է"
 
-#: src/control/Permission.js:975 src/app/Socket.ts:2086
+#: src/control/Permission.js:975 src/app/Socket.ts:2090
 msgid ""
 "Document has been changed in storage. What would you like to do with your "
 "unsaved changes?"
@@ -8911,7 +8916,7 @@ msgstr "Վերանվանվում է..."
 msgid "Document signing is disabled for remote documents."
 msgstr "Հեռավար փաստաթղթերի համար փաստաթղթերի ստորագրումն անջատված է։"
 
-#: src/control/Toolbar.js:971
+#: src/control/Toolbar.js:976
 msgid "Unable to share"
 msgstr "Հնարավոր չէ կիսվել"
 
@@ -9716,11 +9721,11 @@ msgstr "Փաստաթղթին ավելացված վերնախորագրերն ո�
 msgid "Search items"
 msgstr "Որոնել տարրերը"
 
-#: src/app/Socket.ts:366
+#: src/app/Socket.ts:370
 msgid "Oops, there is a problem connecting to {productname}: "
 msgstr "Վա՜յ, {productname}-ին միանալու խնդիր կա: "
 
-#: src/app/Socket.ts:682
+#: src/app/Socket.ts:686
 msgid ""
 "Well, this is embarrassing, we cannot connect to your document. Please try "
 "again."
@@ -9728,70 +9733,70 @@ msgstr ""
 "Դե, սա ամոթալի է, մենք չենք կարողանում կապ հաստատել ձեր փաստաթղթի հետ։ "
 "Խնդրում ենք կրկին փորձել։"
 
-#: src/app/Socket.ts:717
+#: src/app/Socket.ts:721
 msgid "The connection to the document has been lost."
 msgstr "Փաստաթղթի հետ կապը կորել է։"
 
-#: src/app/Socket.ts:718
+#: src/app/Socket.ts:722
 msgid "The server has been disconnected."
 msgstr "Սերվերը անջատվել է։"
 
-#: src/app/Socket.ts:753
+#: src/app/Socket.ts:757
 msgid "Reconnecting..."
 msgstr "Վերամիացում..."
 
-#: src/app/Socket.ts:1108
+#: src/app/Socket.ts:1112
 msgid "Exported to storage"
 msgstr "Արտահանվել է պահեստում"
 
-#: src/app/Socket.ts:1109
+#: src/app/Socket.ts:1113
 msgid "Successfully exported: "
 msgstr "Հաջողությամբ արտահանվեց: "
 
-#: src/app/Socket.ts:1276
+#: src/app/Socket.ts:1280
 msgid "This document has links to external content."
 msgstr "Այս փաստաթուղթը պարունակում է հղումներ դեպի արտաքին բովանդակություն։"
 
-#: src/app/Socket.ts:1277
+#: src/app/Socket.ts:1281
 msgid "Allow"
 msgstr "Թույլատրել"
 
-#: src/app/Socket.ts:2152
+#: src/app/Socket.ts:2156
 msgid ""
 "A copy was saved as {filename}. This window still shows the remote document."
 msgstr ""
 "Պատճենը պահպանվել է որպես {filename}: Այս պատուհանը դեռևս ցուցադրում է "
 "հեռավար փաստաթուղթը:"
 
-#: src/app/Socket.ts:2262
+#: src/app/Socket.ts:2266
 msgid "Server is now reachable. We have to refresh the page now."
 msgstr "Սերվերն այժմ հասանելի է։ Մենք պետք է թարմացնենք էջը։"
 
-#: src/app/Socket.ts:2265
+#: src/app/Socket.ts:2269
 msgid "Server is now reachable..."
 msgstr "Սերվերն այժմ հասանելի է..."
 
-#: src/app/Socket.ts:2273
+#: src/app/Socket.ts:2277
 msgid "RELOAD"
 msgstr "ՎԵՐԱԲԵՌՆԵԼ"
 
-#: src/app/Socket.ts:2299
+#: src/app/Socket.ts:2303
 msgid "Cluster configuration warning"
 msgstr "Կլաստերի կարգավորման նախազգուշացում"
 
-#: src/app/Socket.ts:2308
+#: src/app/Socket.ts:2312
 msgid "Wrong server, reconnecting..."
 msgstr "Սխալ սերվեր, վերամիացում..."
 
-#: src/app/Socket.ts:2326
+#: src/app/Socket.ts:2330
 msgid "Unsupported version."
 msgstr "Չաջակցվող տարբերակ։"
 
-#: src/app/Socket.ts:2327
+#: src/app/Socket.ts:2331
 msgid "Unsupported server version."
 msgstr "Չաջակցվող սերվերի տարբերակ։"
 
-#: src/app/Socket.ts:2426
+#: src/app/Socket.ts:2430
 msgid ""
 "This file cannot be written, so the document opened read-only. Use Save As "
 "to keep your changes in a new file."
@@ -9800,18 +9805,18 @@ msgstr ""
 "Օգտագործեք «Պահպանել որպես»՝ ձեր փոփոխությունները նոր նիշքում պահպանելու "
 "համար:"
 
-#: src/app/Socket.ts:2574
+#: src/app/Socket.ts:2578
 msgid "Document is getting migrated"
 msgstr "Փաստաթուղթը տեղափոխվում է"
 
-#: src/app/Socket.ts:2604
+#: src/app/Socket.ts:2608
 msgid ""
 "Document has been changed in storage, so it was reloaded with the new "
 "version."
 msgstr ""
 "Փաստաթուղթը պահեստում փոփոխվել է, ուստի այն վերաբեռնվել է նոր տարբերակով։"
 
-#: src/app/Socket.ts:2728
+#: src/app/Socket.ts:2732
 msgid ""
 "Waiting for %USERS to decide which version of this document to keep. The "
 "document opens here once they decide."
@@ -9819,57 +9824,57 @@ msgstr ""
 "Սպասում եմ %USERS-ին, որ որոշի, թե այս փաստաթղթի որ տարբերակը պահել։ "
 "Փաստաթուղթը կբացվի այստեղ, երբ նրանք որոշեն։"
 
-#: src/app/Socket.ts:2957
+#: src/app/Socket.ts:2961
 msgid "Document requires password to view."
 msgstr "Փաստաթուղթը դիտելու համար գաղտնաբառ է պահանջվում։"
 
-#: src/app/Socket.ts:2959
+#: src/app/Socket.ts:2963
 msgid "Document requires password to modify."
 msgstr "Փաստաթուղթը փոփոխելու համար գաղտնաբառ է պահանջվում։"
 
-#: src/app/Socket.ts:2961
+#: src/app/Socket.ts:2965
 msgid "Hit Cancel to open in view-only mode."
 msgstr "Սեղմեք «Չեղարկել»՝ միայն դիտման ռեժիմով բացելու համար։"
 
-#: src/app/Socket.ts:3049
+#: src/app/Socket.ts:3053
 msgid "Only the document owner can change the password."
 msgstr "Միայն փաստաթղթի սեփականատերը կարող է փոխել գաղտնաբառը։"
 
-#: src/app/Socket.ts:3063
+#: src/app/Socket.ts:3067
 msgid "You do not have permission to edit this document."
 msgstr "Դուք չունեք այս փաստաթուղթը խմբագրելու թույլտվություն։"
 
-#: src/app/Socket.ts:3064
+#: src/app/Socket.ts:3068
 msgid "The document could not be made editable."
 msgstr "Փաստաթուղթը հնարավոր չէ խմբագրելի դարձնել։"
 
-#: src/app/Socket.ts:3148 src/app/Socket.ts:3159
+#: src/app/Socket.ts:3152 src/app/Socket.ts:3163
 msgid "Missing Fonts"
 msgstr "Բացակայող տառատեսակներ"
 
-#: src/app/Socket.ts:3192
+#: src/app/Socket.ts:3196
 msgid "Someone"
 msgstr "Ինչ-որ մեկը"
 
-#: src/app/Socket.ts:3194
+#: src/app/Socket.ts:3198
 msgid "{username} saved this document as {filename}. Do you want to join?"
 msgstr ""
 "{username}-ը պահպանել է այս փաստաթուղթը որպես {filename}: Ցանկանո՞ւմ եք "
 "միանալ:"
 
-#: src/app/Socket.ts:3217
+#: src/app/Socket.ts:3221
 msgid "The document is being renamed and will reload shortly"
 msgstr "Փաստաթուղթը վերանվանվում է և շուտով կվերաբեռնվի"
 
-#: src/app/Socket.ts:3220
+#: src/app/Socket.ts:3224
 msgid "The document is switching to Offline mode and will reload shortly"
 msgstr "Փաստաթուղթը անցնում է անցանց ռեժիմի և շուտով կվերբեռնվի"
 
-#: src/app/Socket.ts:3414
+#: src/app/Socket.ts:3418
 msgid "Connecting..."
 msgstr "Միանում է..."
 
-#: src/app/Socket.ts:3430
+#: src/app/Socket.ts:3434
 msgid "Server is shutting down"
 msgstr "Սերվերը անջատվում է"
 
@@ -9901,19 +9906,19 @@ msgid_plural "Delete %n pages?"
 msgstr[0] "Ջնջե՞լ %n էջը։"
 msgstr[1] "Ջնջե՞լ %n էջերը։"
 
-#: src/docstate.ts:182 src/layer/tile/CanvasTileLayer.js:685
+#: src/docstate.ts:184 src/layer/tile/CanvasTileLayer.js:685
 msgid "Standard"
 msgstr "Ստանդարտ"
 
-#: src/docstate.ts:183 src/layer/tile/CanvasTileLayer.js:703
+#: src/docstate.ts:185 src/layer/tile/CanvasTileLayer.js:703
 msgid "Theme colors"
 msgstr "Թեմայի գույներ"
 
-#: src/docstate.ts:184 src/layer/tile/CanvasTileLayer.js:704
+#: src/docstate.ts:186 src/layer/tile/CanvasTileLayer.js:704
 msgid "Document colors"
 msgstr "Փաստաթղթի գույները"
 
-#: src/docstatefunctions.js:252
+#: src/docstatefunctions.js:259
 msgid ", cluster configuration error: mis-matching serverid"
 msgstr ", կլաստերի կարգավորման սխալ. սերվերի նույնականացուցիչի սխալ համընկնում"
 
@@ -10545,22 +10550,22 @@ msgid "Print dialog"
 msgstr "Տպելու երկխոսություն"
 
 #: src/map/handler/Map.SlideShow.js:59
-#: src/slideshow/SlideShowPresenter.ts:1557
+#: src/slideshow/SlideShowPresenter.ts:1605
 msgid "Empty Slide Show"
 msgstr "Դատարկ սահիկացուցադրություն"
 
 #: src/map/handler/Map.SlideShow.js:60
-#: src/slideshow/SlideShowPresenter.ts:1558
+#: src/slideshow/SlideShowPresenter.ts:1606
 msgid "All slides are hidden."
 msgstr "Բոլոր սահիկները թաքնված են։"
 
 #: src/map/handler/Map.SlideShow.js:175
-#: src/slideshow/SlideShowPresenter.ts:1585
+#: src/slideshow/SlideShowPresenter.ts:1633
 msgid "Windowed Presentation Blocked"
 msgstr "Պատուհանային ներկայացումը արգելափակված է"
 
 #: src/map/handler/Map.SlideShow.js:176
-#: src/slideshow/SlideShowPresenter.ts:1587
+#: src/slideshow/SlideShowPresenter.ts:1635
 msgid ""
 "Presentation was blocked. Please allow pop-ups in your browser. This lets "
 "slide shows to be displayed in separated windows, allowing for easy screen "
@@ -10575,12 +10580,12 @@ msgid "Windowed Presentation: "
 msgstr "Պատուհանային ներկայացում: "
 
 #: src/map/handler/Map.SlideShow.js:210
-#: src/slideshow/SlideShowPresenter.ts:1249
+#: src/slideshow/SlideShowPresenter.ts:1254
 msgid "Presenting in another window"
 msgstr "Ներկայացվում է մեկ այլ պատուհանում"
 
 #: src/map/handler/Map.SlideShow.js:211
-#: src/slideshow/SlideShowPresenter.ts:1390
+#: src/slideshow/SlideShowPresenter.ts:1437
 msgid "Close Presentation"
 msgstr "Փակել շնորհանդեսը"
 
@@ -10593,22 +10598,22 @@ msgid "End Presentation"
 msgstr "Ավարտել Շնորհանդեսը"
 
 #: src/map/handler/Map.SlideShow.js:303
-#: src/slideshow/SlideShowPresenter.ts:1572
+#: src/slideshow/SlideShowPresenter.ts:1620
 msgid "Already presenting"
 msgstr "Արդեն ներկայացված է"
 
 #: src/map/handler/Map.SlideShow.js:304
-#: src/slideshow/SlideShowPresenter.ts:1573
+#: src/slideshow/SlideShowPresenter.ts:1621
 msgid "You are already presenting this document"
 msgstr "Դուք արդեն ներկայացնում եք այս փաստաթուղթը"
 
 #: src/map/handler/Map.SlideShow.js:314
-#: src/slideshow/SlideShowPresenter.ts:1613
+#: src/slideshow/SlideShowPresenter.ts:1661
 msgid "Presentation disabled"
 msgstr "Շնորհանդեսը արգելափակված է"
 
 #: src/map/handler/Map.SlideShow.js:315
-#: src/slideshow/SlideShowPresenter.ts:1614
+#: src/slideshow/SlideShowPresenter.ts:1662
 msgid "Presentation mode has been disabled for this document"
 msgstr "Ներկայացման ռեժիմը անջատված է այս փաստաթղթի համար"
 
@@ -10681,7 +10686,7 @@ msgid "Last Slide"
 msgstr "Վերջին սահիկը"
 
 #: src/slideshow/engine/SlideShowHandler.ts:124
-#: src/slideshow/SlideShowPresenter.ts:1033
+#: src/slideshow/SlideShowPresenter.ts:1038
 msgid "End Show"
 msgstr "Ավարտել ցուցադրությունը"
 
@@ -10710,13 +10715,13 @@ msgid "Pause... ( %SECONDS% )"
 msgstr "Դադար... ( %SECONDS% )"
 
 #: src/slideshow/PresenterConsole.js:35 src/slideshow/PresenterConsole.js:1229
-#: src/slideshow/SlideShowPresenter.ts:1069
-#: src/slideshow/SlideShowPresenter.ts:1083
+#: src/slideshow/SlideShowPresenter.ts:1074
+#: src/slideshow/SlideShowPresenter.ts:1088
 msgid "Disable Animations"
 msgstr "Արգելափակել անիմացիաները"
 
 #: src/slideshow/PresenterConsole.js:38
-#: src/slideshow/SlideShowPresenter.ts:1099
+#: src/slideshow/SlideShowPresenter.ts:1104
 msgid "Exchange"
 msgstr "Փոխանակում"
 
@@ -10773,7 +10778,7 @@ msgid "The link is not valid."
 msgstr "Հղումը վավեր չէ։"
 
 #: src/slideshow/PresenterConsole.js:1228
-#: src/slideshow/SlideShowPresenter.ts:1082
+#: src/slideshow/SlideShowPresenter.ts:1087
 msgid "Enable Animations"
 msgstr "Միացնել անիմացիաները"
 
@@ -10792,27 +10797,27 @@ msgstr[0] "Կրկնել %n վայրկյանից"
 msgstr[1] "Կրկնել %n վայրկյանից"
 
 #: src/slideshow/PresenterConsole.js:1830
-#: src/slideshow/SlideShowPresenter.ts:825
+#: src/slideshow/SlideShowPresenter.ts:828
 msgid "Click to exit presentation..."
 msgstr "Սեղմեք՝ շնորհանդեսից դուրս գալու համար..."
 
-#: src/slideshow/SlideShowPresenter.ts:304
+#: src/slideshow/SlideShowPresenter.ts:307
 msgid "%1 is presenting"
 msgstr "%1 -ը ներկայացնում է"
 
-#: src/slideshow/SlideShowPresenter.ts:997
+#: src/slideshow/SlideShowPresenter.ts:1000
 msgid "You are on the first slide"
 msgstr "Դուք առաջին սահիկի վրա եք"
 
-#: src/slideshow/SlideShowPresenter.ts:1005
+#: src/slideshow/SlideShowPresenter.ts:1008
 msgid "Waiting for presenter to advance"
 msgstr "Սպասում եմ ներկայացնողի առաջխաղացմանը"
 
-#: src/slideshow/SlideShowPresenter.ts:1814
+#: src/slideshow/SlideShowPresenter.ts:1862
 msgid "Stop Following"
 msgstr "Դադարեք հետևել"
 
-#: src/slideshow/SlideShowPresenter.ts:1819
+#: src/slideshow/SlideShowPresenter.ts:1867
 msgid "Follow Presenter"
 msgstr "Հետևեք ներկայացնողին"
 
