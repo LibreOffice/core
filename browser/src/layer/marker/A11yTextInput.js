@@ -46,6 +46,8 @@ class A11yTextInput extends window.L.TextInput {
 		this._lastSelectionStart = 0;
 		this._lastSelectionEnd = 0;
 		this._listPrefixLength = 0;
+		// the previous message's text, whole and past the numbering
+		this._headingTexts = [];
 		this._isLeftRightArrow = 0;
 		// inputs no report includes yet, while a caret key is among them: {sequence, step, shift}
 		this._inputsAhead = [];
@@ -243,10 +245,31 @@ class A11yTextInput extends window.L.TextInput {
 			input._updateHitTestable();
 	}
 
+	// in Writer, where a paragraph may be a heading
+	_keepsParagraphElement() {
+		return this._map.getDocType() === 'text';
+	}
+
+	// Firefox replaces an element's accessible object when its role changes, so in Writer the
+	// paragraph's element has a role on every line, and a heading is an element inside it
+	_wrapReadableContent(escapedContent) {
+		if (!this._keepsParagraphElement())
+			return super._wrapReadableContent(escapedContent);
+		const level = this._headingLevel;
+		const heading = '<span role="heading" aria-level="' + level + '">';
+		const content = level ? heading + escapedContent + '</span>' : escapedContent;
+		return '<span id="readable-content" role="paragraph">' + content + '</span>';
+	}
+
 	// elements: cool.InlineElements of content
 	// kept: elements of the old content, from the paragraph down, left empty (a zero-width space
 	// on Windows) after the new one until the editable is rebuilt or the next key
-	setHTML(content, elements, kept) {
+	// inPlace: the paragraph's element takes the new content, see _fillParagraphInPlace
+	setHTML(content, elements, kept, inPlace) {
+		if (inPlace) {
+			this._fillParagraphInPlace(content, elements);
+			return;
+		}
 		if (!kept) {
 			// Orca keeps focus mode on a line, as the content under its caret goes away
 			const lineBreak = content.length === 0 && this._lineNavigation
@@ -258,8 +281,7 @@ class A11yTextInput extends window.L.TextInput {
 			// switches Orca to browse mode
 			if (!this._refreshingParagraph || html !== this._filledSource
 				|| this._textArea.innerHTML !== this._filledHTML) {
-				// eslint-disable-next-line no-restricted-syntax -- markup around escaped text
-				this._textArea.innerHTML = html;
+				this._fillEditable(html);
 				this._filledSource = html;
 				this._keptElements = null;
 			}
@@ -294,6 +316,104 @@ class A11yTextInput extends window.L.TextInput {
 		this._linkCommentDetails();
 		this._linkChangeDetails();
 		this._filledHTML = this._textArea.innerHTML; // for a paragraph asked for again
+	}
+
+	_isHeading(node) {
+		return !!node && node.nodeType === Node.ELEMENT_NODE
+			&& node.getAttribute('role') === 'heading';
+	}
+
+	// In Writer the paragraph's element, and a heading's element for a heading, take the
+	// content of html: replaced, they take the object holding Orca's caret with them
+	_fillEditable(html) {
+		const template = document.createElement('template');
+		// eslint-disable-next-line no-restricted-syntax -- markup around escaped text
+		template.innerHTML = html;
+		const old = this._textArea.childNodes;
+		const fresh = template.content.childNodes;
+		const isParagraph = (nodes) => nodes.length === 3 && nodes[0].id === 'pre-space'
+			&& nodes[1].id === 'readable-content' && nodes[2].id === 'post-space';
+		if (!this._keepsParagraphElement() || !isParagraph(old) || !isParagraph(fresh)) {
+			this._textArea.replaceChildren(template.content);
+			return;
+		}
+		const paragraph = old[1];
+		const content = fresh[1];
+		const heading = paragraph.firstChild;
+		const freshHeading = content.childNodes.length === 1 ? content.firstChild : null;
+		if (this._isHeading(heading) && this._isHeading(freshHeading)) {
+			heading.setAttribute('aria-level', freshHeading.getAttribute('aria-level'));
+			heading.replaceChildren(...freshHeading.childNodes);
+			while (heading.nextSibling)
+				heading.nextSibling.remove();
+		} else {
+			paragraph.replaceChildren(...content.childNodes);
+		}
+	}
+
+	// The elements down to the caret stay, emptied, after the new content: Orca leaves focus
+	// mode, or reads no line, when its caret's object goes before it handles the move.
+	_fillParagraphInPlace(content, elements) {
+		const html = this._wrapContent(content, elements);
+		// the paragraph asked for again, with Windows' zero-width space still there
+		if (this._refreshingParagraph && html === this._filledSource
+			&& this._textArea.innerHTML === this._filledHTML)
+			return;
+		const paragraph = this._textArea.querySelector('#readable-content');
+		let kept = [];
+		let node = window.getSelection().focusNode;
+		while (node && node !== paragraph && node !== this._textArea) {
+			if (node.nodeType === Node.ELEMENT_NODE)
+				kept.unshift(node);
+			node = node.parentNode;
+		}
+		if (node !== paragraph)
+			kept = [];
+		for (const [index, element] of [paragraph, ...kept].entries()) {
+			for (const child of [...element.childNodes]) {
+				if (child !== kept[index])
+					child.remove();
+			}
+		}
+		const template = document.createElement('template');
+		// eslint-disable-next-line no-restricted-syntax -- markup around escaped text
+		template.innerHTML = html;
+		const fresh = template.content.querySelector('#readable-content');
+		paragraph.prepend(...fresh.childNodes);
+		for (const element of kept) {
+			delete element.dataset.commentId;
+			delete element.dataset.commentAnchor;
+			delete element.dataset.changeDetails;
+			element.removeAttribute('aria-details');
+		}
+		this._keptElements = null;
+		if (kept.length && window.L.Browser.win) {
+			// NVDA reads the line after its own caret timeout, so the emptied elements
+			// go with the next key; Chrome refuses offset 0 of an empty element, and
+			// NVDA announces a role
+			for (const element of kept) {
+				for (const name of element.getAttributeNames())
+					element.removeAttribute(name);
+				element.setAttribute('role', 'none');
+			}
+			kept[kept.length - 1].textContent = '\u200b';
+			this._keptElements = kept;
+		} else if (kept.length) {
+			// the emptied elements go once Orca has handled the move, some 200 ms, and
+			// before a list of headings shows them
+			setTimeout(() => {
+				if (!kept[0].isConnected)
+					return;
+				const filled = this._textArea.innerHTML === this._filledHTML;
+				kept[0].remove();
+				if (filled)
+					this._filledHTML = this._textArea.innerHTML;
+			}, 600);
+		}
+		this._filledSource = html;
+		this._linkCommentDetails();
+		this._linkChangeDetails();
+		this._filledHTML = this._textArea.innerHTML;
 	}
 
 	_hasLineBreakOnly() {
@@ -479,7 +599,15 @@ class A11yTextInput extends window.L.TextInput {
 
 		const current = this.getPlainTextContent();
 		this._pendingFocusedParagraph = null;
-		if (!this._lineNavigation || current === '' || content === '' || content === current) {
+		const another = current !== '' && content !== '' && content !== current;
+		const moved = this._lineNavigation || this._movingToCell;
+		if (another && moved && this._keepsParagraphElement()
+			&& this._textArea.querySelector('#readable-content')) {
+			this._fillFocusedParagraph(content, pos, start, end, elements, null, true);
+			return;
+		}
+
+		if (!this._lineNavigation || !another) {
 			this._fillFocusedParagraph(content, pos, start, end, elements);
 			return;
 		}
@@ -549,7 +677,7 @@ class A11yTextInput extends window.L.TextInput {
 		return false;
 	}
 
-	_fillFocusedParagraph(content, pos, start, end, elements, kept) {
+	_fillFocusedParagraph(content, pos, start, end, elements, kept, inPlace) {
 		this._focusedComments = Array.isArray(elements.comments) ? elements.comments : [];
 		this._focusedChanges = Array.isArray(elements.changes) ? elements.changes : [];
 		this._focusedControls = Array.isArray(elements.contentControls)
@@ -557,7 +685,7 @@ class A11yTextInput extends window.L.TextInput {
 		const changed = content !== this.getPlainTextContent();
 		if (changed)
 			this._lastArrow = null; // another paragraph
-		this.setHTML(content, elements, kept);
+		this.setHTML(content, elements, kept, inPlace);
 		// another user's edit moves the stop with its images, or takes them
 		const stop = this._anchoredImageStop;
 		if (stop && !stop.fromRight) {
@@ -653,14 +781,9 @@ class A11yTextInput extends window.L.TextInput {
 		this._remoteSelectionEnd = undefined;
 	}
 
-	// One description carries every piece, so setting it alone would drop the others.
+	// the caret's area, which every description set also carries
 	_caretDescription() {
-		const parts = [];
-		if (this._area)
-			parts.push(this._areaName(this._area));
-		if (this._headingLevel)
-			parts.push(_('Heading level {0}').replace('{0}', this._headingLevel));
-		return parts.join('. ');
+		return this._area ? this._areaName(this._area) : '';
 	}
 
 	_describeCaretState() {
@@ -684,12 +807,21 @@ class A11yTextInput extends window.L.TextInput {
 		super._onFocusBlur(ev);
 	}
 
-	_setHeadingLevel(level) {
+	// for the paragraph's markup, see _wrapReadableContent
+	// content, prefixLength: the paragraph's text and the length of its numbering, to detect a
+	// heading style applied to the paragraph of the previous message
+	_setHeadingLevel(level, content, prefixLength) {
 		const parsed = parseInt(level) || 0;
-		if (parsed === (this._headingLevel || 0))
-			return;
+		// the numbering changes with the level; an unnumbered heading reports its first run
+		const texts = [content];
+		if (prefixLength < content.length)
+			texts.push(content.slice(prefixLength));
+		const same = texts.some((text) => this._headingTexts.includes(text));
+		// the caret doesn't move, so no reader announces the new level
+		if (parsed && parsed !== this._headingLevel && content && same)
+			this._announce(_('Heading level {0}').replace('{0}', parsed));
 		this._headingLevel = parsed;
-		this._describeCaretStateAfterFill();
+		this._headingTexts = texts;
 	}
 
 	// Orca rereads the line on the caret move of the new paragraph and cuts a description sent before it.
@@ -750,8 +882,7 @@ class A11yTextInput extends window.L.TextInput {
 		return previous ? this._areaExitName(previous) + '. ' : '';
 	}
 
-	// Leaving an area is announced once, like leaving a table. Called after _setHeadingLevel,
-	// whose description would otherwise replace that announcement.
+	// Leaving an area is announced once, like leaving a table.
 	_updateArea(area) {
 		const exitDescription = this._setArea(area);
 		if (exitDescription === null)
@@ -772,7 +903,7 @@ class A11yTextInput extends window.L.TextInput {
 	onAccessibilityFocusChanged(content, pos, start, end, listPrefixLength, force, before, after,
 		beforeRects, afterRects, headingLevel, beforeLevels, afterLevels, elements, list, table, area) {
 		this._listPrefixLength = listPrefixLength;
-		this._setHeadingLevel(headingLevel);
+		this._setHeadingLevel(headingLevel, content, listPrefixLength);
 		// after the focus returns from a context region, which describes the caret again
 		this._endContextJump();
 		this._updateArea(area);
@@ -799,9 +930,9 @@ class A11yTextInput extends window.L.TextInput {
 
 	// elements: cool.ParagraphInlineElements
 	setA11yFocusedParagraph(content, pos, start, end, before, after, beforeRects, afterRects, headingLevel,
-		beforeLevels, afterLevels, elements, list, table, area) {
+		beforeLevels, afterLevels, elements, list, table, area, listPrefixLength) {
 		this._contextPending = Math.max(0, (this._contextPending || 0) - 1);
-		this._setHeadingLevel(headingLevel);
+		this._setHeadingLevel(headingLevel, content, listPrefixLength);
 		this._updateArea(area);
 		this._keepCommentDetails(elements, list, table);
 		if (this._isComposing) {
@@ -2085,9 +2216,17 @@ class A11yTextInput extends window.L.TextInput {
 			paragraph.beforeLevels, paragraph.afterLevels, elements);
 		this._setContextList(paragraph.list);
 		this._setContextTable(paragraph.table);
-		this._setFocusedParagraph(paragraph.content, parseInt(paragraph.position),
-			parseInt(paragraph.start), parseInt(paragraph.end), elements.paragraph);
-		this._setHeadingLevel(paragraph.headingLevel);
+		this._setHeadingLevel(paragraph.headingLevel, paragraph.content,
+			parseInt(paragraph.listPrefixLength) || 0);
+		// as on Up or Down, Orca reads nothing of the cell when its caret's object goes
+		this._movingToCell = true;
+		try {
+			const pos = parseInt(paragraph.position);
+			this._setFocusedParagraph(paragraph.content, pos, parseInt(paragraph.start),
+				parseInt(paragraph.end), elements.paragraph);
+		} finally {
+			this._movingToCell = false;
+		}
 		const areaExit = this._setArea(paragraph.area);
 		this._updateTable(outCount, inList, row + 1, col + 1, rowSpan, colSpan, areaExit || '');
 	}
@@ -2251,7 +2390,9 @@ class A11yTextInput extends window.L.TextInput {
 				// When typing, let's say 'k', at beginning of a not empty paragraph,
 				// we get: <img>k<span>Hello World</span><img>
 				// moved as a node, which keeps any link of the paragraph
-				children[2].insertBefore(children[1], children[2].firstChild);
+				const first = children[2].firstChild;
+				const parent = this._isHeading(first) ? first : children[2];
+				parent.insertBefore(children[1], parent.firstChild);
 			}
 		}
 	}

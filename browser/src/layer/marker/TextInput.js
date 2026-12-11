@@ -418,13 +418,18 @@ window.L.TextInput = window.L.Layer.extend({
 	_wrapContent: function(content, elements) {
 		const escapedContent = this._escapeWithLinks(content, elements);
 		const wrappedContent = this.hasAccessibilitySupport()
-			? '<span id="readable-content" role="presentation">' + escapedContent + '</span>'
+			? this._wrapReadableContent(escapedContent)
 			: escapedContent;
 		// an empty paragraph may still have an image anchored to it
 		const images = elements && elements.images;
 		return content.length === 0 && !(images || []).some(this._isAnchoredImage)
 			? this._initialContent
 			: this._preSpaceChar + this._caretMarker + wrappedContent + this._postSpaceChar;
+	},
+
+	_wrapReadableContent: function(escapedContent) {
+		const open = '<span id="readable-content" role="presentation">';
+		return open + escapedContent + '</span>';
 	},
 
 	// elements: the inline elements of content, see cool.InlineElements

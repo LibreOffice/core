@@ -1217,7 +1217,7 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 					obj.content, parseInt(obj.position), parseInt(obj.start), parseInt(obj.end),
 					obj.before, obj.after, obj.beforeRects, obj.afterRects, obj.headingLevel,
 					obj.beforeLevels, obj.afterLevels, cool.inlineElements(obj), obj.list, obj.table,
-					obj.area);
+					obj.area, parseInt(obj.listPrefixLength) || 0);
 			}
 			else if (textMsg.startsWith('a11ycaretposition:')) {
 				var pos = textMsg.substring('a11ycaretposition:'.length + 1);

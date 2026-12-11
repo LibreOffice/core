@@ -62,129 +62,61 @@ describe(['tagdesktop'], 'Tracked changes for the reader', { testIsolation: fals
 		});
 	});
 
-	it('the element with the caret stays until the next key', function () {
+	it('the element with the caret stays, emptied, until Orca has handled the move', function () {
 		helper.typeIntoDocument('{downarrow}{downarrow}');
 		cy.then(function () {
 			return helper.processToIdle(win);
 		});
 
 		// Orca, when the element with the caret goes away on Up, moves out of the editable
-		const early = [];
-		let removed = 0;
+		let atFill = null;
 		let observer;
 		let old;
 		cy.cGet('#clipboard-area ins').should('have.text', 'Another verse').then(function ($ins) {
 			old = $ins[0];
-			const area = win.document.getElementById('clipboard-area');
-			let shown = false;
+			const paragraph = win.document.getElementById('readable-content');
 			observer = new win.MutationObserver(function () {
-				if (!shown && area.textContent.includes('Keep fresh')) {
-					shown = true;
-					if (!$ins[0].isConnected)
-						early.push('removed before the new paragraph was shown');
-				}
-				if ($ins[0].isConnected || removed)
-					return;
-				++removed;
-				const caret = win.getSelection().focusNode;
-				if (!area.textContent.includes('Keep fresh and lazy then warm end.')
-					|| !area.contains(caret))
-					early.push(area.textContent);
+				if (atFill === null && paragraph.textContent.includes('Keep fresh'))
+					atFill = { kept: old.isConnected, text: old.textContent,
+						last: paragraph.lastChild === old };
 			});
-			observer.observe(area, { childList: true, subtree: true });
-		});
-		// the spacer stays last while it is kept
-		let spacerObserver;
-		cy.cGet('#clipboard-area').then(function ($area) {
-			const area = $area[0];
-			spacerObserver = new win.MutationObserver(function () {
-				if (area.lastChild && area.lastChild.id !== 'post-space')
-					early.push('after the post-space: ' + area.lastChild.nodeName);
-			});
-			spacerObserver.observe(area, { childList: true });
+			observer.observe(paragraph, { childList: true, subtree: true });
 		});
 
 		helper.typeIntoDocument('{uparrow}');
 		cy.cGet('#clipboard-area').should('contain.text', 'Keep fresh and lazy then warm end.');
 		cy.then(function () {
-			return a11yHelper.processToIdleWithA11yContext(win);
-		});
-		cy.then(function () {
-			// Without the fix, it was removed two frames after the new paragraph.
-			expect(old.isConnected, 'the old insertion kept').to.equal(true);
-			expect(old.textContent, 'the old insertion emptied').to.equal('');
-		});
-		helper.typeIntoDocument('{home}');
-		cy.wrap(null).should(function () {
-			expect(removed, 'the old insertion removed').to.be.greaterThan(0);
-		});
-		cy.then(function () {
 			observer.disconnect();
-			spacerObserver.disconnect();
-			expect(early, 'removed before the caret was in the new paragraph').to.be.empty;
+			expect(atFill, 'the old insertion as the new paragraph came')
+				.to.deep.equal({ kept: true, text: '', last: true });
+		});
+		cy.wrap(null).should(function () {
+			expect(old.isConnected, 'the old insertion gone a moment later, with no key')
+				.to.equal(false);
 		});
 	});
 
-	it('a line move drops the kept element together with the paragraph it leaves', function () {
-		// Orca caches the editable's relations when the kept element goes alone
-		let textAtRemoval;
+	it('a line move leaves the editable\'s own children alone', function () {
+		// Orca caches the editable's relations when its children change on their own
+		const changed = [];
 		let observer;
-		const keepInsertion = function () {
-			helper.typeIntoDocument('{uparrow}');
-			cy.cGet('#clipboard-area').should('contain.text', 'Keep fresh and lazy then warm end.');
-			cy.then(function () {
-				return a11yHelper.processToIdleWithA11yContext(win);
+		cy.then(function () {
+			const area = win.document.getElementById('clipboard-area');
+			observer = new win.MutationObserver(function (records) {
+				changed.push(records.length + ' at "' + area.textContent.slice(0, 20) + '"');
 			});
-			cy.then(function () {
-				const kept = win.app.map._textInput._keptElements;
-				expect(kept, 'the insertion kept').to.be.an('array');
-				const old = kept[kept.length - 1];
-				const area = win.document.getElementById('clipboard-area');
-				textAtRemoval = undefined;
-				observer = new win.MutationObserver(function () {
-					if (textAtRemoval === undefined && !old.isConnected)
-						textAtRemoval = area.textContent;
-				});
-				observer.observe(area, { childList: true, subtree: true });
-			});
-		};
-		const waitForRemoval = function () {
-			cy.wrap(null).should(function () {
-				expect(textAtRemoval, 'the text as the kept insertion went').to.be.a('string');
-			});
-			cy.then(function () {
-				observer.disconnect();
-			});
-		};
-
+			observer.observe(area, { childList: true });
+		});
 		helper.typeIntoDocument('{downarrow}');
 		cy.cGet('#clipboard-area ins').should('have.text', 'Another verse');
-		keepInsertion();
-		helper.typeIntoDocument('{downarrow}');
-		cy.cGet('#clipboard-area ins').should('have.text', 'Another verse');
-		waitForRemoval();
-		cy.then(function () {
-			// Without the fix, it went at the key, with the old paragraph still there.
-			expect(textAtRemoval, 'the text as the kept insertion went').to.contain('Another verse')
-				.and.not.contain('Keep fresh');
-		});
-
-		// the Ctrl of Ctrl+End comes as a key of its own
-		keepInsertion();
-		helper.typeIntoDocument('{ctrl}{end}');
-		cy.cGet('#clipboard-area').should('contain.text', 'Last paragraph');
-		waitForRemoval();
-		cy.then(function () {
-			// Without the fix, it went at the Ctrl key; here the editable is emptied for plain text
-			// first, and it goes then.
-			expect(textAtRemoval, 'the text as the kept insertion went')
-				.to.not.contain('Keep fresh');
-		});
-
-		// back in the paragraph with the changes
-		helper.typeIntoDocument('{ctrl}{home}');
-		helper.typeIntoDocument('{downarrow}');
+		helper.typeIntoDocument('{uparrow}');
 		cy.cGet('#clipboard-area').should('contain.text', 'Keep fresh and lazy then warm end.');
+		// the insertion kept from "Another verse" goes too
+		cy.cGet('#clipboard-area ins').should('have.length', 1);
+		cy.then(function () {
+			observer.disconnect();
+			expect(changed, 'changes of the editable\'s children').to.be.empty;
+		});
 	});
 
 	it('the type, the author and the time of a change are its details', function () {
@@ -237,7 +169,7 @@ describe(['tagdesktop'], 'Tracked changes for the reader', { testIsolation: fals
 		expectStatus(/^Insertion, Ben, .*2026.*: Another verse$/);
 	});
 
-	it('Down onto a paragraph starting with an insertion fills the editable at once', function () {
+	it('Down fills the editable at once, also onto an insertion', function () {
 		helper.typeIntoDocument('{ctrl}{home}');
 		cy.cGet('#clipboard-area').should('have.text', 'First paragraph');
 		let emptied = 0;
@@ -250,15 +182,9 @@ describe(['tagdesktop'], 'Tracked changes for the reader', { testIsolation: fals
 			observer.observe($area[0], { childList: true, subtree: true, characterData: true });
 		});
 
-		// a paragraph starting with plain text, emptied first for Orca to hear it whole
+		// Orca would read the line for the emptying, then again for the caret's move
 		helper.typeIntoDocument('{downarrow}');
 		cy.cGet('#clipboard-area').should('contain.text', 'Keep fresh');
-		cy.then(function () {
-			expect(emptied, 'the editable emptied for plain text').to.be.greaterThan(0);
-			emptied = 0;
-		});
-
-		// Orca would read the line for the emptying, then again for the caret in the insertion
 		helper.typeIntoDocument('{downarrow}');
 		cy.cGet('#clipboard-area ins').should('have.text', 'Another verse');
 		cy.then(function () {
@@ -266,8 +192,7 @@ describe(['tagdesktop'], 'Tracked changes for the reader', { testIsolation: fals
 		});
 		cy.then(function () {
 			observer.disconnect();
-			// Without the fix, the editable was emptied first here too.
-			expect(emptied, 'the editable emptied for the insertion').to.equal(0);
+			expect(emptied, 'the editable emptied').to.equal(0);
 			const inside = win.document.querySelector('#clipboard-area ins')
 				.contains(win.getSelection().focusNode);
 			expect(inside, 'the caret in the insertion').to.equal(true);

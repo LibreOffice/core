@@ -1,10 +1,17 @@
-/* global describe expect it cy before require */
+/* global describe expect it cy before afterEach require */
 
 const helper = require('../../common/helper');
 const a11yHelper = require('../../common/a11y_helper');
 
 describe(['tagdesktop'], 'Writer headings given to the reader', { testIsolation: false }, function () {
 	let win;
+	let wasWindows;
+
+	afterEach(function () {
+		if (wasWindows !== undefined)
+			win.L.Browser.win = wasWindows;
+		wasWindows = undefined;
+	});
 
 	const OUTLINE = [
 		{ level: 1, text: 'Introduction' },
@@ -94,35 +101,33 @@ describe(['tagdesktop'], 'Writer headings given to the reader', { testIsolation:
 		});
 	}
 
-	function described() {
-		return a11yHelper.getAXNodes().then(function (nodes) {
-			return nodes.filter(function (node) {
-				return !node.ignored && node.description;
-			}).map(function (node) { return node.description; }).join(' | ');
-		});
-	}
-
-	// the level is described a couple of frames after the paragraph is shown
-	function toldUntil(wanted, label) {
-		let text = '';
+	// the headings of the reader's tree in the editable; a heading left by a line move goes a
+	// moment later
+	function expectHeadingsInEditable(wanted, label) {
+		let found = [];
 		cy.waitUntil(function () {
-			return described().then(function (description) {
-				text = description;
-				return wanted(text);
+			return a11yHelper.getAXNodesWithin('#clipboard-area').then(function (nodes) {
+				found = nodes.filter(function (node) {
+					return !node.ignored && node.role === 'heading';
+				}).map(function (node) {
+					return { level: node.properties.level, text: node.name.trim() };
+				});
+				return JSON.stringify(found) === JSON.stringify(wanted);
 			});
-		}, { errorMsg: function () { return 'what the reader is told about the paragraph ' + label + ': "' + text + '"'; } });
+		}, { errorMsg: function () {
+			return 'the headings in the editable ' + label + ': ' + JSON.stringify(found);
+		} });
 	}
 
 	function toldLevel(level) {
-		toldUntil(function (text) {
-			return text.indexOf('Heading level ' + level) !== -1;
-		}, 'contains Heading level ' + level);
+		cy.cGet('#readable-content').then(function ($paragraph) {
+			expectHeadingsInEditable([{ level: level, text: $paragraph.text() }],
+				'at level ' + level);
+		});
 	}
 
 	function toldNoLevel() {
-		toldUntil(function (text) {
-			return text.indexOf('Heading level') === -1;
-		}, 'has no heading level');
+		expectHeadingsInEditable([], 'with no heading');
 	}
 
 	before(function () {
@@ -204,6 +209,78 @@ describe(['tagdesktop'], 'Writer headings given to the reader', { testIsolation:
 		toldLevel(OUTLINE[1].level);
 	});
 
+	it('on Windows the heading left stays to the next key, with no role', function () {
+		let left;
+		move('{ctrl}{home}');
+		editing(OUTLINE[0].text);
+		cy.cGet('#readable-content > [role="heading"]').then(function ($heading) {
+			left = $heading[0];
+			wasWindows = win.L.Browser.win;
+			win.L.Browser.win = true;
+		});
+		move('{downarrow}');
+		cy.cGet('#readable-content').should('contain.text', 'Opening paragraph.');
+		cy.then(function () {
+			const kept = win.app.map._textInput._keptElements;
+			expect(kept && kept[0], 'the heading left, recorded for the next key').to.equal(left);
+			expect(left.isConnected, 'still there').to.equal(true);
+			expect(left.getAttributeNames(), 'its attributes').to.deep.equal(['role']);
+			expect(left.getAttribute('role'), 'its role').to.equal('none');
+			// Chrome refuses offset 0 of an empty element
+			expect(left.textContent, 'its text').to.equal('\u200b');
+			win.app.map._textInput._requestFocusedParagraph();
+		});
+		cy.waitUntil(function () {
+			return win.app.map._textInput._contextPending === 0;
+		});
+		cy.then(function () {
+			expect(left.isConnected, 'still there once the paragraph is asked for again')
+				.to.equal(true);
+		});
+		helper.typeIntoDocument('{rightarrow}');
+		cy.wrap(null).should(function () {
+			expect(left.isConnected, 'gone with the next key').to.equal(false);
+		});
+	});
+
+	it('typing in a heading keeps the paragraph\'s and the heading\'s elements', function () {
+		// the reader itself reads the level of a heading the caret moves to
+		announcedWith(function () { move('{ctrl}{home}'); }, []);
+		editing(OUTLINE[0].text);
+		let paragraph;
+		let heading;
+		const removed = [];
+		let refilled = 0;
+		let observer;
+		cy.cGet('#readable-content > [role="heading"]').then(function ($heading) {
+			heading = $heading[0];
+			paragraph = win.document.getElementById('readable-content');
+			// Orca reads nothing for a caret move whose object has gone
+			observer = new win.MutationObserver(function (records) {
+				records.forEach(function (record) {
+					if (record.target === heading)
+						++refilled;
+					record.removedNodes.forEach(function (node) {
+						if (node === heading || node === paragraph)
+							removed.push(node === heading ? 'heading' : 'paragraph');
+					});
+				});
+			});
+			observer.observe(win.document.getElementById('clipboard-area'),
+				{ childList: true, subtree: true });
+		});
+		move('{end}s');
+		editing(OUTLINE[0].text + 's');
+		move('{backspace}');
+		editing(OUTLINE[0].text);
+		cy.then(function () {
+			observer.disconnect();
+			expect(refilled, 'the heading filled anew').to.be.greaterThan(0);
+			expect(removed, 'the elements taken out of the editable').to.be.empty;
+			expect(paragraph.firstChild, 'the same heading in the paragraph').to.equal(heading);
+		});
+	});
+
 	it('the headings above the caret reach the reader in order', function () {
 		move('{ctrl}{home}{downarrow}{downarrow}{downarrow}{downarrow}');
 		editing('Scope paragraph.');
@@ -250,6 +327,24 @@ describe(['tagdesktop'], 'Writer headings given to the reader', { testIsolation:
 		});
 	});
 
+	// what the live region is given, which empties itself a few seconds later
+	function announcedWith(action, expected) {
+		const announced = [];
+		cy.then(function () {
+			const textInput = win.app.map._textInput;
+			const announce = textInput._announce;
+			textInput._announce = function (message) {
+				announced.push(message);
+				return announce.apply(this, arguments);
+			};
+		});
+		action();
+		cy.then(function () {
+			delete win.app.map._textInput._announce;
+			expect(announced, 'what the live region is given').to.deep.equal(expected);
+		});
+	}
+
 	function applyStyle(style) {
 		cy.then(function () {
 			win.app.map.sendUnoCommand('.uno:StyleApply', {
@@ -264,7 +359,8 @@ describe(['tagdesktop'], 'Writer headings given to the reader', { testIsolation:
 		move('{ctrl}{end}');
 		editing('Results paragraph.');
 		move('{enter}Discussion');
-		applyStyle('Heading 1');
+		// the caret doesn't move, so the level is announced
+		announcedWith(function () { applyStyle('Heading 1'); }, ['Heading level 1']);
 		toldLevel(1);
 
 		move('{uparrow}');
@@ -277,7 +373,7 @@ describe(['tagdesktop'], 'Writer headings given to the reader', { testIsolation:
 	it('a heading moved to another level is told the new one', function () {
 		move('{downarrow}');
 		editing('Discussion');
-		applyStyle('Heading 2');
+		announcedWith(function () { applyStyle('Heading 2'); }, ['Heading level 2']);
 		toldLevel(2);
 	});
 

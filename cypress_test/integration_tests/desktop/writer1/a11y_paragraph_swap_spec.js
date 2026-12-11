@@ -10,7 +10,8 @@ describe(['tagdesktop'], 'Writer paragraph swap for the reader', { testIsolation
 		return win.app.map._textInput.getPlainTextContent();
 	}
 
-	// Orca reads an object inside the editable as "￼", and loses its focus when that object is replaced.
+	// Orca loses its focus when the object holding it is replaced; in Writer that object is the
+	// paragraph's element, kept from line to line.
 	function readerView() {
 		return a11yHelper.getAXNodesWithin('#clipboard-area').then(function (nodes) {
 			const live = nodes.filter(function (node) { return !node.ignored; });
@@ -31,7 +32,8 @@ describe(['tagdesktop'], 'Writer paragraph swap for the reader', { testIsolation
 		cy.then(function () {
 			return readerView().then(function (view) {
 				expect(view.objects.map(function (node) { return node.role; }),
-					'only the editable itself ' + when).to.have.length(1);
+					'the editable and its paragraph ' + when)
+					.to.deep.equal(['generic', 'paragraph']);
 				expect(editableText(), 'the editable holds a paragraph ' + when).to.not.equal('');
 				expect(view.text, 'the reader is given the whole paragraph ' + when)
 					.to.equal(editableText());
@@ -57,23 +59,29 @@ describe(['tagdesktop'], 'Writer paragraph swap for the reader', { testIsolation
 		});
 	});
 
-	it('the paragraph is the editable\'s own text, with no object inside it', function () {
+	it('the one object in the editable, the paragraph\'s element, stays', function () {
 		expectWholeParagraphInEditable('at the start');
 
 		let previous;
+		let paragraph;
 		cy.then(function () {
 			previous = editableText();
+			paragraph = win.document.getElementById('readable-content');
 		});
 		helper.typeIntoDocument('{downarrow}');
 		expectWholeParagraphInEditable('after Down');
 		cy.then(function () {
 			expect(editableText(), 'Down moved to another paragraph').to.not.equal(previous);
+			expect(win.document.getElementById('readable-content'), 'the same element after Down')
+				.to.equal(paragraph);
 		});
 
 		helper.typeIntoDocument('{uparrow}');
 		expectWholeParagraphInEditable('after Up');
 		cy.then(function () {
 			expect(editableText(), 'Up came back to the first paragraph').to.equal(previous);
+			expect(win.document.getElementById('readable-content'), 'the same element after Up')
+				.to.equal(paragraph);
 		});
 	});
 

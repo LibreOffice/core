@@ -133,7 +133,20 @@ describe(['tagdesktop'], 'Writer readable content', { testIsolation: false }, fu
 		});
 		cy.cGet('#readable-content .a11y-bold').should('have.text', FIRST);
 
-		// Down keeps the bold element, emptied, until the editable is rebuilt or the next key
+		// Down keeps the bold element after the new paragraph, emptied, for a moment
+		let bold;
+		let atFill = null;
+		let observer;
+		cy.then(function () {
+			bold = win.document.querySelector('#readable-content .a11y-bold');
+			const paragraph = win.document.getElementById('readable-content');
+			observer = new win.MutationObserver(function () {
+				if (atFill === null && paragraph.textContent.indexOf(SECOND) === 0)
+					atFill = { kept: bold.isConnected, text: bold.textContent,
+						last: paragraph.lastChild === bold };
+			});
+			observer.observe(paragraph, { childList: true, subtree: true, characterData: true });
+		});
 		helper.typeIntoDocument('{downarrow}');
 		cy.then(function () {
 			return a11yHelper.processToIdleWithA11yContext(win);
@@ -141,16 +154,14 @@ describe(['tagdesktop'], 'Writer readable content', { testIsolation: false }, fu
 		// the document's own text follows what the first test typed
 		const second = SECOND + ' text';
 		cy.cGet('#readable-content').should('have.text', second);
-		let bold;
-		cy.cGet('#clipboard-area .a11y-bold').should('have.text', '').then(function ($bold) {
-			bold = $bold[0];
+		cy.then(function () {
+			observer.disconnect();
+			expect(atFill, 'the bold element as the new paragraph came')
+				.to.deep.equal({ kept: true, text: '', last: true });
+		});
+		cy.wrap(null).should(function () {
+			expect(bold.isConnected, 'the bold element gone a moment later').to.equal(false);
 		});
 		checkAskedAgainKeepsCaretNode(second);
-		cy.then(function () {
-			const kept = win.app.map._textInput._keptElements;
-			expect(bold.isConnected, 'the bold element still there').to.equal(true);
-			// Without the fix, it stayed with nothing recording it, so no key removed it.
-			expect(kept && kept.includes(bold), 'still recorded for removal').to.equal(true);
-		});
 	});
 });
