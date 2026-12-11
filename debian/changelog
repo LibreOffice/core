@@ -1,3 +1,9 @@
+coolwsd (26.04.7.1-1) unstable; urgency=medium
+
+  * https://github.com/CollaboraOnline/online.mirror/releases/tag/cp-26.04.7-1
+
+ -- Andras Timar <andras.timar@collabora.com>  Fri, 11 Dec 2026 22:10:00 +0100
+
 coolwsd (26.04.7.0-1) unstable; urgency=medium
 
   * snapshot from main
