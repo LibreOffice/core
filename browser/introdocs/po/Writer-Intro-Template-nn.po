@@ -5,7 +5,8 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
+"Language-Team: Norwegian Nynorsk <https://hosted.weblate.org/projects/"
+"collabora-online/desktop-apps/writer-intro-template/nn/>\n"
 "Language: nn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -73,8 +74,8 @@ msgstr ""
 
 #. content.xml (sheet 'Table1')
 msgid ""
-"Each chapter has the same shape: a short description, a Try it exercise, and"
-" a useful tip."
+"Each chapter has the same shape: a short description, a Try it exercise, and "
+"a useful tip."
 msgstr ""
 
 #. content.xml (sheet 'Table1')
@@ -111,8 +112,8 @@ msgstr ""
 
 #. content.xml (sheet 'Table2')
 msgid ""
-"Type a heading, then apply a Heading style from the <1>Style</1> dropdown in"
-" the Notebook bar."
+"Type a heading, then apply a Heading style from the <1>Style</1> dropdown in "
+"the Notebook bar."
 msgstr ""
 
 #. content.xml (sheet 'Table2')
@@ -124,9 +125,9 @@ msgstr ""
 #. content.xml (sheet 'Table2')
 msgid ""
 "In the <1>Format tab</1>, click <2>Style list</2> to open the list of all "
-"styles. <3>Select the style</3> you want to edit, <4>right-click</4> it, and"
-" choose <5>Edit Style</5> — every paragraph using that style updates at "
-"once. Style list is also available in the Home tab and in the sidebar."
+"styles. <3>Select the style</3> you want to edit, <4>right-click</4> it, and "
+"choose <5>Edit Style</5> — every paragraph using that style updates at once. "
+"Style list is also available in the Home tab and in the sidebar."
 msgstr ""
 
 #. content.xml (sheet 'Table2')
@@ -163,8 +164,8 @@ msgstr ""
 #. content.xml
 msgid ""
 "Page layout controls how your document looks on the page — <1>margins</1>, "
-"<2>orientation</2>, <3>headers</3>, <4>footers</4>, and <5>page numbers</5>."
-" Set it once and your whole document follows."
+"<2>orientation</2>, <3>headers</3>, <4>footers</4>, and <5>page numbers</5>. "
+"Set it once and your whole document follows."
 msgstr ""
 
 #. content.xml
@@ -182,8 +183,8 @@ msgstr ""
 
 #. content.xml (sheet 'Table3')
 msgid ""
-"<1>In the </1><2>Insert tab</2><3>, choose </3><4>Header</4><5> and "
-"</5><6>Footer</6><7> to add a header or footer to all pages.</7>"
+"<1>In the </1><2>Insert tab</2><3>, choose </3><4>Header</4><5> and </"
+"5><6>Footer</6><7> to add a header or footer to all pages.</7>"
 msgstr ""
 
 #. content.xml (sheet 'Table3')
@@ -230,8 +231,8 @@ msgstr ""
 #. content.xml
 msgid ""
 "All objects can be resized, repositioned, and have text wrapped around them "
-"— giving you full control over how content flows around your visuals. Anchor"
-" an image to a paragraph so it moves with the text, or to the page so it "
+"— giving you full control over how content flows around your visuals. Anchor "
+"an image to a paragraph so it moves with the text, or to the page so it "
 "stays put."
 msgstr ""
 
@@ -251,8 +252,8 @@ msgstr ""
 #. content.xml (sheet 'Table4')
 msgid ""
 "Tables are meant for data first, but they are also a clever way to control "
-"layout. Turn off the borders and use the cells as an invisible grid to place"
-" elements exactly where you want them. And if you do not need a complex "
+"layout. Turn off the borders and use the cells as an invisible grid to place "
+"elements exactly where you want them. And if you do not need a complex "
 "layout, columns are a simpler way to arrange text side by side."
 msgstr ""
 
@@ -308,8 +309,8 @@ msgstr ""
 
 #. content.xml (sheet 'Table5')
 msgid ""
-"The Navigation panel works best when your heading styles are consistent. Use"
-" Heading 1 for section titles, Heading 2 for sub-sections, and so on."
+"The Navigation panel works best when your heading styles are consistent. Use "
+"Heading 1 for section titles, Heading 2 for sub-sections, and so on."
 msgstr ""
 
 #. content.xml (sheet 'Table5')
@@ -340,8 +341,8 @@ msgstr ""
 
 #. content.xml
 msgid ""
-"Each user's changes appear in their own colour, so you can tell contributors"
-" apart. <1>Accept</1> or <2>reject</2> changes one by one, or <3>handle</3> "
+"Each user's changes appear in their own colour, so you can tell contributors "
+"apart. <1>Accept</1> or <2>reject</2> changes one by one, or <3>handle</3> "
 "them all at once, <4>filtering</4> by author, <5>date</5>, or action. For "
 "feedback that doesn't change the text itself, add a comment — comments sit "
 "alongside the text and can be replied to or resolved."
@@ -361,8 +362,8 @@ msgstr ""
 
 #. content.xml (sheet 'Table6')
 msgid ""
-"<1>Right-click a change</1> or use the <2>Review tab</2> to <3>Accept</3> or"
-" <4>Reject</4> it."
+"<1>Right-click a change</1> or use the <2>Review tab</2> to <3>Accept</3> or "
+"<4>Reject</4> it."
 msgstr ""
 
 #. content.xml (sheet 'Table6')
@@ -403,14 +404,14 @@ msgstr ""
 msgid ""
 "The <1>AI assistant</1> helps you write, edit, and refine your document "
 "faster — but it needs to be <2>configured before first use</2>. It’s off by "
-"default, so you or your admin will need to enable it and connect it to an AI"
-" model. You can use <3>any model you want</3>, from any provider."
+"default, so you or your admin will need to enable it and connect it to an AI "
+"model. You can use <3>any model you want</3>, from any provider."
 msgstr ""
 
 #. content.xml
 msgid ""
-"When AI is enabled, each model shows an<1> ethical rating</1> so you can see"
-" at a glance how open and transparent it is."
+"When AI is enabled, each model shows an<1> ethical rating</1> so you can see "
+"at a glance how open and transparent it is."
 msgstr ""
 
 #. content.xml (sheet 'Table7')
@@ -419,8 +420,7 @@ msgid ""
 msgstr ""
 
 #. content.xml (sheet 'Table7')
-msgid ""
-"<1>Choose an AI model</1> to connect to Collabora — any provider works."
+msgid "<1>Choose an AI model</1> to connect to Collabora — any provider works."
 msgstr ""
 
 #. content.xml (sheet 'Table7')
@@ -439,16 +439,16 @@ msgstr ""
 
 #. content.xml (sheet 'Table7')
 msgid ""
-"The AI assistant does not just write text — it can also generate images from"
-" a prompt, so you can create a quick illustration without leaving your "
+"The AI assistant does not just write text — it can also generate images from "
+"a prompt, so you can create a quick illustration without leaving your "
 "document."
 msgstr ""
 
 #. content.xml (sheet 'Table7')
 msgid ""
 "Every AI model shows an Ethical AI Rating: green for open, freely licensed "
-"models with transparent training data, down to red for closed ones, and grey"
-" when unrated."
+"models with transparent training data, down to red for closed ones, and grey "
+"when unrated."
 msgstr ""
 
 #. content.xml (sheet 'Table7')
@@ -473,9 +473,9 @@ msgstr ""
 #. content.xml
 msgid ""
 "Work together in real time. <1>Multiple people can edit</1> the same "
-"document at once, each with their own <2>cursor colour and avatar</2> so you"
-" can see who’s working where. <3>Comments</3> let you discuss specific parts"
-" of the text without changing the content itself."
+"document at once, each with their own <2>cursor colour and avatar</2> so you "
+"can see who’s working where. <3>Comments</3> let you discuss specific parts "
+"of the text without changing the content itself."
 msgstr ""
 
 #. content.xml
