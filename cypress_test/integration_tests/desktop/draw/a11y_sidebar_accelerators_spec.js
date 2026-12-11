@@ -50,11 +50,23 @@ describe(['tagdesktop'], 'Sidebar accelerator info boxes', function () {
 		});
 
 		cy.then(function () {
-			return helper.processToIdle(win).then(function () {
-				const a11y = win.app.UI.notebookbarAccessibility;
-				a11y.mayShowAcceleratorInfoBoxes = true;
-				a11y.onDocumentKeyUp({ keyCode: 18 });
-			});
+			return helper.processToIdle(win);
+		});
+
+		// The requested deck moves the focus to its first widget after a timer, and a focus change
+		// removes the info boxes. So Alt comes after that move.
+		cy.then(function () {
+			return helper.waitForTimers(win, 'sidebarstealfocus');
+		});
+
+		cy.then(function () {
+			return helper.waitUntilLayoutingIsIdle(win);
+		});
+
+		cy.then(function () {
+			const a11y = win.app.UI.notebookbarAccessibility;
+			a11y.mayShowAcceleratorInfoBoxes = true;
+			a11y.onDocumentKeyUp({ keyCode: 18 });
 		});
 	});
 
