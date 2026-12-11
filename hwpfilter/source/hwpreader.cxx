@@ -2080,6 +2080,14 @@ void HwpReader::makeTableStyle(Table* tbl)
                     break;
             }
         }
+        // HWP 3.x stores the diagonal direction but not its line style
+        if (cl->diagonal & CELL_DIAGONAL_TLBR)
+            mxList->addAttribute(u"style:diagonal-tl-br"_ustr, sXML_CDATA,
+                                 u"0.002cm solid #000000"_ustr);
+        if (cl->diagonal & CELL_DIAGONAL_BLTR)
+            mxList->addAttribute(u"style:diagonal-bl-tr"_ustr, sXML_CDATA,
+                                 u"0.002cm solid #000000"_ustr);
+
         if (cl->shade != 0)
             mxList->addAttribute(u"fo:background-color"_ustr, sXML_CDATA,
                                  hcolor2str(sal::static_int_cast<uchar>(cl->color),

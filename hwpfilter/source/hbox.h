@@ -201,6 +201,14 @@ struct CellLine
     short color;                                  // cell color
     unsigned char shade;                          // <100%
 };
+
+enum CellDiagonalFlags : unsigned char
+{
+    CELL_DIAGONAL_TLBR = 0x01,
+    CELL_DIAGONAL_BLTR = 0x02,
+    CELL_DIAGONAL_MASK = 0x03
+};
+
 /**
  * A cell has four properties to specify the position for itself in hwp.
  * @li xpos -  distance between left border of cell and left border of table
@@ -224,7 +232,7 @@ struct Cell                                       // Cell
     unsigned char ver_align;                      // vertical align  {1=center}
     unsigned char linetype[4];                    // [left,right,top,bottom]
     unsigned char shade;                          // <100%
-    unsigned char diagonal;                       // { 0=none,\=1,/=2,X=3}
+    unsigned char diagonal;                       // { 0=none,\=1,/=2,X=3} bits 0-1: diagonal lines; bit 2: single-line input; bits 4-5: diagonal cell merge
     unsigned char protect;
 
     bool  Read(HWPFile &hwpf);
