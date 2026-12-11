@@ -10,6 +10,13 @@ function toggleAutofilter() {
 	cy.cGet('body').contains('#menu-data li', 'AutoFilter').click();
 }
 
+function openAutoFilterAtCursor() {
+	cy.getFrameWindow().then(function(win) {
+		win.app.socket.sendMessage('uno .uno:DataSelect');
+	});
+	cy.cGet('.autofilter .vertical').should('be.visible');
+}
+
 describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'AutoFilter Complex', function() {
 
 	beforeEach(function() {
@@ -226,13 +233,6 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'AutoFilter', function() {
 
 describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'AutoFilter Scroll Position', function() {
 
-	function openAutoFilterAtCursor() {
-		cy.getFrameWindow().then(function(win) {
-			win.app.socket.sendMessage('uno .uno:DataSelect');
-		});
-		cy.cGet('.autofilter .vertical').should('be.visible');
-	}
-
 	beforeEach(function() {
 		helper.setupAndLoadDocument('calc/autofilter-complex.ods', false, false, undefined, 'vector=false');
 		desktopHelper.switchUIToCompact();
@@ -330,13 +330,6 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'AutoFilter Scroll Position
 
 describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'AutoFilter Search', function() {
 
-	function openAutoFilterAtCursor() {
-		cy.getFrameWindow().then(function(win) {
-			win.app.socket.sendMessage('uno .uno:DataSelect');
-		});
-		cy.cGet('.autofilter .vertical').should('be.visible');
-	}
-
 	beforeEach(function() {
 		// The column holds the numbers 1 to 30, which is more values than the
 		// popup shows at once, so the search field is the way to reach one.
@@ -388,5 +381,41 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'AutoFilter Search', functi
 		cy.cGet('div.autofilter').should('not.exist');
 
 		calcHelper.assertSheetContents(['Value', '5', '15', '25'], true);
+	});
+});
+
+describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'AutoFilter Long List', function() {
+
+	beforeEach(function() {
+		// The column holds the numbers 2 to 2501, and the check list of its AutoFilter
+		// button gets only some of those rows at a time.
+		helper.setupAndLoadDocument('calc/autofilter-long.fods', false, false, undefined, 'vector=false');
+		desktopHelper.switchUIToCompact();
+
+		cy.getFrameWindow().then(function(win) {
+			helper.processToIdle(win);
+		});
+		openAutoFilterAtCursor();
+		cy.cGet('#check_list_box .ui-treeview-entry').should('have.length', 500);
+	});
+
+	it('Rows show at the place the list is scrolled to', function() {
+		cy.cGet('#check_list_box').then(function(list) {
+			list[0].scrollTop = list[0].scrollHeight / 2;
+		});
+
+		// Row 1250 is the first one in view at the middle of 2500 rows.
+		cy.cGet('body').contains('#check_list_box .ui-treeview-entry', '1252').should('be.visible');
+		cy.cGet('#check_list_box').should(function(list) {
+			expect(list[0].scrollTop).to.be.closeTo(list[0].scrollHeight / 2, 1);
+		});
+	});
+
+	it('Typing in the list goes to a row that was not loaded', function() {
+		cy.cGet('#check_list_box .ui-treeview-entry').first().focus();
+		cy.cGet('#check_list_box .ui-treeview-entry').first().type('1777');
+
+		cy.cGet('#check_list_box .ui-treeview-entry.selected').should('have.text', '1777')
+			.and('have.focus').and('be.visible');
 	});
 });

@@ -45,12 +45,17 @@
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::accessibility;
 
+// ROWS_LOADED_AHEAD in Widget.TreeView.ts is less than ROWS_AT_EACH_END and half of ROWS_IN_PART.
+constexpr sal_uInt32 ROWS_IN_PART = 400;
+constexpr sal_uInt32 ROWS_AT_EACH_END = 100;
+
 static void lcl_DumpEntryAndSiblings(tools::JsonWriter& rJsonWriter,
                                      SvTreeListEntry* pEntry,
                                      SvTabListBox* pTabListBox,
-                                     bool bCheckButtons)
+                                     bool bCheckButtons,
+                                     sal_uInt32 nMaxEntries = SAL_MAX_UINT32)
 {
-    while (pEntry)
+    for (; pEntry && nMaxEntries; --nMaxEntries)
     {
         auto aNode = rJsonWriter.startStruct();
 
@@ -290,8 +295,46 @@ void SvTabListBox::DumpAsPropertyTree(tools::JsonWriter& rJsonWriter)
         }
     }
 
+    const sal_uInt32 nRows = GetLevelChildCount(nullptr);
+    const bool bInParts = IsDumpedInParts();
+    if (bInParts)
+    {
+        rJsonWriter.put("totalEntries", nRows);
+
+        // The client sizes the list for its longest text, which can be in a row that is left out.
+        sal_Int32 nLongestEntry = 0;
+        for (SvTreeListEntry* pEntry = First(); pEntry; pEntry = pEntry->NextSibling())
+        {
+            if (const SvLBoxItem* pItem = pEntry->GetFirstItem(SvLBoxItemType::String))
+                nLongestEntry = std::max(
+                    nLongestEntry, static_cast<const SvLBoxString*>(pItem)->GetText().getLength());
+        }
+        rJsonWriter.put("longestEntry", nLongestEntry);
+    }
+
     auto entriesNode = rJsonWriter.startArray("entries");
-    lcl_DumpEntryAndSiblings(rJsonWriter, First(), this, bCheckButtons);
+    if (!bInParts)
+    {
+        lcl_DumpEntryAndSiblings(rJsonWriter, First(), this, bCheckButtons);
+        return;
+    }
+
+    lcl_DumpEntryAndSiblings(rJsonWriter, First(), this, bCheckButtons, ROWS_AT_EACH_END);
+    // The middle part is the rows of it that are in neither of the end parts.
+    const sal_uInt32 nPartFirst
+        = std::min(m_nMiddlePartRow - std::min(m_nMiddlePartRow, ROWS_IN_PART / 2),
+                   nRows - ROWS_IN_PART);
+    const sal_uInt32 nFirst = std::max(nPartFirst, ROWS_AT_EACH_END);
+    const sal_uInt32 nEnd = std::min(nPartFirst + ROWS_IN_PART, nRows - ROWS_AT_EACH_END);
+    lcl_DumpEntryAndSiblings(rJsonWriter, GetEntry(nullptr, nFirst), this, bCheckButtons,
+                             nEnd - nFirst);
+    lcl_DumpEntryAndSiblings(rJsonWriter, GetEntry(nullptr, nRows - ROWS_AT_EACH_END), this,
+                             bCheckButtons, ROWS_AT_EACH_END);
+}
+
+bool SvTabListBox::IsDumpedInParts() const
+{
+    return m_bRowsInParts && GetLevelChildCount(nullptr) > ROWS_IN_PART + 2 * ROWS_AT_EACH_END;
 }
 
 // SvTreeListBox callback
@@ -343,6 +386,8 @@ SvTabListBox::SvTabListBox( vcl::Window* pParent, WinBits nBits )
     : SvTreeListBox( pParent, nBits )
     , m_eRole(SvTabListBoxRole::Unknown)
     , m_bHeadersSortable(true)
+    , m_bRowsInParts(false)
+    , m_nMiddlePartRow(0)
 {
     SetHighlightRange();    // select full width
 }

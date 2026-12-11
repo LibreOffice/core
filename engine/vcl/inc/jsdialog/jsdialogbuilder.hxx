@@ -813,6 +813,15 @@ public:
 
     virtual void do_clear() override;
 
+    virtual void set_rows_in_parts(bool bInParts) override;
+    void show_rows_around(sal_uInt32 nRow);
+    // Selects the first row at or after nStart whose text contains rText, whatever the case of
+    // the letters, and shows the rows around it. After the last row the search continues from
+    // the first. Returns false if there is no such row.
+    bool select_row_containing(sal_uInt32 nStart, const OUString& rText);
+
+    virtual void sendUpdate(bool bForce = false) override;
+
     void drag_start();
     void drag_end();
 

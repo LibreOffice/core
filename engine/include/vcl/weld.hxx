@@ -1636,6 +1636,9 @@ public:
     // column-click). Default no-op; backends that render clickable headers
     // override it.
     virtual void set_headers_sortable(bool /*bSortable*/) {}
+    // A long list with its rows in parts gives an online client the rows near the ones in view.
+    // Default no-op, as other backends draw only the rows in view anyway.
+    virtual void set_rows_in_parts(bool /*bInParts*/) {}
     // Accessible name announced for the editable header-name input boxes.
     // Default no-op; backends that render those inputs override it.
     virtual void set_header_name_aria_label(const OUString& /*rLabel*/) {}

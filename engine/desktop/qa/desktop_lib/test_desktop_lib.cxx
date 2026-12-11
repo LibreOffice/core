@@ -322,6 +322,7 @@ public:
     void testAutoCorrectDialogOnlyOnce();
     void testSpecialCharactersGridSentOnce();
     void testAutoFilterListSentOnce();
+    void testAutoFilterListSentInParts();
     void testSpecialCharactersGridOfOtherFontRedrawn();
     void testSpecialCharactersGridOfReopenedDialogRedrawn();
     void testAutoCorrectSettingsOnlyForOwner();
@@ -515,6 +516,7 @@ public:
     CPPUNIT_TEST(testAutoCorrectDialogOnlyOnce);
     CPPUNIT_TEST(testSpecialCharactersGridSentOnce);
     CPPUNIT_TEST(testAutoFilterListSentOnce);
+    CPPUNIT_TEST(testAutoFilterListSentInParts);
     CPPUNIT_TEST(testSpecialCharactersGridOfOtherFontRedrawn);
     CPPUNIT_TEST(testSpecialCharactersGridOfReopenedDialogRedrawn);
     CPPUNIT_TEST(testAutoCorrectSettingsOnlyForOwner);
@@ -6260,6 +6262,79 @@ void DesktopKitTest::testAutoFilterListSentOnce()
     // - Actual  : 2
     // i.e. an update of the list went out before the popup, which has the list as well.
     CPPUNIT_ASSERT_EQUAL(1, nLists);
+}
+
+namespace
+{
+/// The AutoFilter check list of the last dialog message that has one. rPopupId is the kit
+/// window id of its popup.
+boost::property_tree::ptree getCheckList(const std::vector<std::string>& rPayloads,
+                                         sal_uInt64& rPopupId)
+{
+    boost::property_tree::ptree aList;
+    for (const std::string& rPayload : rPayloads)
+    {
+        boost::property_tree::ptree aTree;
+        std::stringstream aStream(rPayload);
+        boost::property_tree::read_json(aStream, aTree);
+        const boost::property_tree::ptree* pList = findWidget(aTree, "check_list_box", "entries");
+        if (!pList)
+            continue;
+        aList = *pList;
+        rPopupId = getKitWindowId(aTree);
+    }
+    return aList;
+}
+}
+
+void DesktopKitTest::testAutoFilterListSentInParts()
+{
+    // An AutoFilter button over a column of 2500 different values.
+    COKitDocumentImpl* pDocument = loadDoc("autofilter-long.fods", COKitDocumentType::SPREADSHEET);
+    pDocument->initializeForRendering("{}");
+    ViewCallback aView(pDocument);
+    pDocument->postUnoCommand(".uno:GoToCell",
+                              "{ \"ToPoint\": { \"type\": \"string\", \"value\": \"A1\" } }",
+                              false);
+    Scheduler::ProcessEventsToIdle();
+    aView.m_aJSDialogPayloads.clear();
+
+    pDocument->postUnoCommand(".uno:DataSelect", nullptr, false);
+    Scheduler::ProcessEventsToIdle();
+
+    // The popup has the first and the last rows of the list, and how long the list is.
+    sal_uInt64 nPopupId = 0;
+    boost::property_tree::ptree aList = getCheckList(aView.m_aJSDialogPayloads, nPopupId);
+    CPPUNIT_ASSERT_EQUAL(2500, aList.get<int>("totalEntries"));
+    CPPUNIT_ASSERT_EQUAL(size_t(500), aList.get_child("entries").size());
+    CPPUNIT_ASSERT_EQUAL(2499, aList.get_child("entries").back().second.get<int>("row"));
+    aView.m_aJSDialogPayloads.clear();
+
+    pDocument->sendDialogEvent(nPopupId, "{\"id\":\"check_list_box\", \"cmd\": \"showrows\", "
+                                         "\"data\": \"1200\", \"type\": \"treeview\"}");
+    Scheduler::ProcessEventsToIdle();
+
+    // The rows around the one asked for come between the first and the last ones.
+    aList = getCheckList(aView.m_aJSDialogPayloads, nPopupId);
+    CPPUNIT_ASSERT_EQUAL(size_t(600), aList.get_child("entries").size());
+    auto aEntry = aList.get_child("entries").begin();
+    std::advance(aEntry, 100);
+    CPPUNIT_ASSERT_EQUAL(1000, aEntry->second.get<int>("row"));
+    aView.m_aJSDialogPayloads.clear();
+
+    // {"row":0,"text":"1777"}, and the list holds the numbers from 2 on.
+    pDocument->sendDialogEvent(
+        nPopupId, "{\"id\":\"check_list_box\", \"cmd\": \"findrow\", \"data\": "
+                  "\"%7B%22row%22%3A0%2C%22text%22%3A%221777%22%7D\", \"type\": \"treeview\"}");
+    Scheduler::ProcessEventsToIdle();
+
+    // The row with the text is selected, among the rows around it.
+    aList = getCheckList(aView.m_aJSDialogPayloads, nPopupId);
+    aEntry = aList.get_child("entries").begin();
+    std::advance(aEntry, 300);
+    CPPUNIT_ASSERT_EQUAL(1775, aEntry->second.get<int>("row"));
+    CPPUNIT_ASSERT_EQUAL(std::string("1777"), aEntry->second.get<std::string>("text"));
+    CPPUNIT_ASSERT(aEntry->second.get<bool>("selected", false));
 }
 
 void DesktopKitTest::testSpecialCharactersGridOfOtherFontRedrawn()

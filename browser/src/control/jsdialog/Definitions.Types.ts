@@ -604,6 +604,8 @@ interface TreeWidgetJSON extends WidgetJSON {
 	checkboxtype: string; // radio or checkbox
 	draggable?: boolean; // indicates if we can drag entries to another treeview
 	entries: Array<TreeEntryJSON>;
+	totalEntries?: number; // the number of rows of a long list, whose entries are only some of them
+	longestEntry?: number; // with totalEntries: the number of characters in the longest text of the whole list
 	headers: Array<TreeHeaderJSON>; // header columns
 	highlightTerm?: string; // what, if any, entries are we highlighting?
 	customEntryRenderer?: boolean;

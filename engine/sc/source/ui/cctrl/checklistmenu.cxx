@@ -606,6 +606,7 @@ ScCheckListMenuControl::ScCheckListMenuControl(weld::Widget* pParent, ScViewData
     {
         mxTreeChecks->hide();
         mxListChecks->show();
+        mxListChecks->set_rows_in_parts(true);
         mpChecks = mxListChecks.get();
     }
 

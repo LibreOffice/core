@@ -68,6 +68,10 @@ private:
     // Accessible name announced for the editable header-name input boxes.
     // Empty means no accessible name is sent for them.
     OUString                    m_sHeaderNameAriaLabel;
+    // DumpAsPropertyTree writes a long flat list in parts: its first rows, its last rows and the
+    // rows around m_nMiddlePartRow.
+    bool                        m_bRowsInParts;
+    sal_uInt32                  m_nMiddlePartRow;
 
 protected:
     static std::u16string_view  GetToken( std::u16string_view sStr, sal_Int32 &nIndex );
@@ -119,6 +123,11 @@ public:
     void             SetColumnCount( sal_uInt16 nCount );
 
     void             SetRole(SvTabListBoxRole e) { m_eRole = e; }
+
+    void             SetRowsInParts(bool bInParts) { m_bRowsInParts = bInParts; }
+    // True for a list that is long enough for DumpAsPropertyTree to leave rows out.
+    bool             IsDumpedInParts() const;
+    void             SetMiddlePartRow(sal_uInt32 nRow) { m_nMiddlePartRow = nRow; }
 
     virtual void     DumpAsPropertyTree(tools::JsonWriter& rJsonWriter) override;
 };

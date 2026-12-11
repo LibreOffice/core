@@ -57,9 +57,18 @@
  * 'ondemand' property can be set to provide nodes lazy loading
  * 'collapsed' property means, this entry have childrens, but they are not visible, because
  *             this branch is collapsed.
+ * 'totalEntries' property is the number of rows of a long flat list, whose 'entries' are only
+ *             its first rows, its last rows and the rows around the row of the last 'showrows'
+ * 'longestEntry' property comes with 'totalEntries', the length of the longest text of the list
  */
 
 declare var JSDialog: any;
+
+// A row of a list, or the gap for the rows of a long list that are not loaded.
+interface TreeRowElement extends HTMLElement {
+	_row?: number | string; // the row, or the first row of the gap
+	_rowCount?: number; // gap only: the number of its rows
+}
 
 // TODO: remove this hack
 var lastClickHelperRow: string | number = -1;
@@ -96,11 +105,23 @@ class TreeViewControl {
 	// Only meaningful in grid mode; the marker class follows row focus
 	// so the user sees one highlighted cell at all times.
 	_activeColumn: number = 0;
+	_rowGapObserver: IntersectionObserver = null;
+	_rowGaps: Array<TreeRowElement> = [];
+	_requestedRow: number = -1;
+	// The searches for typed text in a long list that wait for the redraw that answers them.
+	_findingRows: number = 0;
+	// What each row of a long list was built from, as JSON, by row number. A redraw compares
+	// with these, as the model of the dialog has the new entries by then.
+	_builtEntries: Map<string, string> = new Map<string, string>();
 	readonly PAGE_ENTRY_PREFIX = '-$#~';
 	readonly PAGE_ENTRY_SUFFIX = '~#$-';
 	readonly PAGE_DIVIDER_ROW_CLASS = 'page-divider-row';
 	// Idle time after which the accumulated type-ahead text is cleared, in milliseconds.
 	readonly TYPE_AHEAD_RESET_TIMEOUT = 1000;
+	// The rows of a gap are asked for when the row this far from it comes into view. It is
+	// less than ROWS_AT_EACH_END and than half of ROWS_IN_PART in svtabbx.cxx, so that such a
+	// row exists on both sides of a gap.
+	readonly ROWS_LOADED_AHEAD = 50;
 
 	// Lazy-evaluated: at construction/build time the container isn't in
 	// the DOM yet, so closest() returns null. Only cache once connected,
@@ -229,6 +250,7 @@ class TreeViewControl {
 
 	// The number of characters in the longest text of the entries.
 	static getLongestTextLength(data: TreeWidgetJSON): number {
+		if (data.longestEntry !== undefined) return data.longestEntry;
 		let longest = 0;
 		for (const entry of data.entries || []) {
 			const column = entry.columns && entry.columns[0];
@@ -2361,6 +2383,27 @@ class TreeViewControl {
 		this._typeAheadText += char.toLowerCase();
 		const search = this._typeAheadText;
 
+		// The kit finds the row in a long list, which has only some of its rows here, and
+		// selects it.
+		if (this._rowGapObserver) {
+			const current =
+				currIndex >= 0 ?
+					Number((listElements[currIndex] as TreeRowElement)._row)
+				:	-1;
+			const row = search.length > 1 ? Math.max(current, 0) : current + 1;
+			// The rows around the one that is found take the place of the ones last asked for.
+			this._requestedRow = -1;
+			this._findingRows++;
+			builder.callback(
+				'treeview',
+				'findrow',
+				data,
+				{ row, text: search },
+				builder,
+			);
+			return;
+		}
+
 		// With a single character, begin after the current row so repeated
 		// presses of the same key step through the matches. With more, begin
 		// at the current row so refining the text keeps the row in place when
@@ -2440,7 +2483,10 @@ class TreeViewControl {
 					listElements[nextIndex].clientHeight <= 0
 				)
 					nextIndex++;
-				if (nextIndex < treeLength)
+				if (
+					nextIndex < treeLength &&
+					!TreeViewControl.isRowGap(listElements[currIndex].nextElementSibling)
+				)
 					this.changeFocusedRow(
 						listElements,
 						currIndex,
@@ -2463,15 +2509,20 @@ class TreeViewControl {
 				var nextIndex = currIndex - 1;
 				while (nextIndex >= 0 && listElements[nextIndex].clientHeight <= 0)
 					nextIndex--;
-				if (nextIndex >= 0)
-					this.changeFocusedRow(
-						listElements,
-						currIndex,
-						nextIndex,
-						builder,
-						data,
-					);
-				else {
+				if (nextIndex >= 0) {
+					if (
+						!TreeViewControl.isRowGap(
+							listElements[currIndex].previousElementSibling,
+						)
+					)
+						this.changeFocusedRow(
+							listElements,
+							currIndex,
+							nextIndex,
+							builder,
+							data,
+						);
+				} else {
 					const searchInput = this._container.querySelector(
 						'.ui-treeview-search-input',
 					) as HTMLElement;
@@ -3032,6 +3083,154 @@ class TreeViewControl {
 			this._container.scrollTop += row.bottom - viewBottom;
 	}
 
+	// True for the gap that stands for the rows of a long list that are not loaded.
+	static isRowGap(element: Element | null): boolean {
+		return !!element && element.classList.contains('ui-treeview-rows-gap');
+	}
+
+	// Puts a gap as tall as the rows that are left out wherever the row numbers of a long
+	// list skip some, so the list is as long as all of its rows.
+	private fillRowGaps(data: TreeWidgetJSON, builder: JSBuilder) {
+		if (this._rowGapObserver) this._rowGapObserver.disconnect();
+		this._rowGapObserver = new IntersectionObserver(
+			(entries: Array<IntersectionObserverEntry>) =>
+				this.showRowsInView(entries, data, builder),
+		);
+
+		const rows = data.entries.map((entry) => this._rows.get(String(entry.row)));
+		const ahead = this.ROWS_LOADED_AHEAD;
+		const isOption = this._containerRole === 'listbox';
+		let next = 0;
+		this._builtEntries.clear();
+		this._rowGaps = [];
+		rows.forEach((row: HTMLElement, index: number) => {
+			const position = Number(data.entries[index].row);
+			this._builtEntries.set(
+				String(position),
+				JSON.stringify(data.entries[index]),
+			);
+			if (isOption) {
+				row.setAttribute('aria-posinset', String(position + 1));
+				row.setAttribute('aria-setsize', String(data.totalEntries));
+			} else row.setAttribute('aria-rowindex', String(position + 1));
+
+			if (position > next) {
+				const gap: TreeRowElement = window.L.DomUtil.create(
+					'div',
+					'ui-treeview-rows-gap',
+				);
+				gap.style.setProperty('--treeview-rows', String(position - next));
+				gap._row = next;
+				gap._rowCount = position - next;
+				this._container.insertBefore(gap, row);
+				this._rowGapObserver.observe(gap);
+				this._rowGaps.push(gap);
+
+				const before = data.entries[index - 1 - ahead];
+				if (before && Number(before.row) === next - 1 - ahead)
+					this._rowGapObserver.observe(rows[index - 1 - ahead]);
+				const after = data.entries[index + ahead];
+				if (after && Number(after.row) === position + ahead)
+					this._rowGapObserver.observe(rows[index + ahead]);
+			}
+			next = position + 1;
+		});
+		if (!isOption)
+			this._container.setAttribute('aria-rowcount', String(data.totalEntries));
+	}
+
+	// Asks for the rows around the place of a gap, or of a row near a gap, that came into
+	// view.
+	private showRowsInView(
+		entries: Array<IntersectionObserverEntry>,
+		data: TreeWidgetJSON,
+		builder: JSBuilder,
+	) {
+		const entry = entries.find((entry) => entry.isIntersecting);
+		if (!entry) return;
+
+		const target = entry.target as TreeRowElement;
+		let row = Number(target._row);
+		if (target._rowCount) {
+			const hidden = entry.intersectionRect.top - entry.boundingClientRect.top;
+			row += Math.floor(
+				(hidden / entry.boundingClientRect.height) * target._rowCount,
+			);
+		}
+		if (row === this._requestedRow) return;
+		this._requestedRow = row;
+		builder.callback('treeview', 'showrows', data, row, builder);
+	}
+
+	// Puts the rows of newData in place of the rows of a long list. The list stays as it
+	// is, with its scroll position.
+	redrawRows(
+		data: TreeWidgetJSON,
+		newData: TreeWidgetJSON,
+		builder: JSBuilder,
+	): boolean {
+		if (!this._rowGapObserver || newData.totalEntries === undefined)
+			return false;
+
+		const focused = document.activeElement as HTMLElement | null;
+		const focusedRow =
+			focused && this._container.contains(focused) ?
+				focused.closest('.ui-treeview-entry')
+			:	null;
+
+		// A row whose entry is the same as before stays, and the others are built again.
+		const oldRows = this._rows;
+		const oldFirstRow = oldRows.values().next().value;
+		this._rows = new Map<string, HTMLElement>();
+		const newRows = document.createElement('div');
+		let previous: HTMLElement = null;
+		for (const entry of newData.entries) {
+			const key = String(entry.row);
+			let row = oldRows.get(key);
+			if (row && this._builtEntries.get(key) === JSON.stringify(entry)) {
+				this._rows.set(key, row);
+				oldRows.delete(key);
+			} else {
+				row = this.fillRow(data, entry, builder, 1, newRows);
+				if (previous) previous.after(row);
+				else this._container.insertBefore(row, oldFirstRow);
+			}
+			previous = row;
+		}
+		// The gaps go after the rows, so the list keeps its height, and with it its scroll
+		// position, while the focus leaves a row that is removed.
+		oldRows.forEach((row) => row.remove());
+		this._rowGaps.forEach((gap) => gap.remove());
+
+		data.entries = newData.entries;
+		data.totalEntries = newData.totalEntries;
+		this._container.style.setProperty(
+			'--treeview-longest-entry',
+			String(newData.longestEntry),
+		);
+		this.fillRowGaps(data, builder);
+		if (!newData.entries.some((entry) => entry.selected))
+			this.makeTreeViewFocusable(true);
+
+		const found =
+			this._findingRows > 0 && newData.entries.find((entry) => entry.selected);
+		if (this._findingRows > 0) this._findingRows--;
+		if (found) {
+			this.scrollSelectedRowIntoView();
+			const row = this._rows.get(String(found.row));
+			row.tabIndex = 0;
+			row.focus({ preventScroll: true });
+		} else if (focusedRow) {
+			// The focus goes to the row that was asked for, which is in view, when its own
+			// row is left out.
+			const target =
+				document.getElementById(focused.id) ||
+				this._rows.get(String(this._requestedRow));
+			if (target) target.focus({ preventScroll: true });
+		}
+		return true;
+	}
+
 	static findSelectedRow(
 		entries: Array<TreeEntryJSON>,
 	): number | string | undefined {
@@ -3126,6 +3325,14 @@ class TreeViewControl {
 		this.preprocessColumnData(data.entries);
 		this.fillHeaders(data, data.headers, builder);
 		this.fillEntries(data, data.entries, builder, 1, this._tbody);
+		if (this._isSimpleList && data.totalEntries !== undefined)
+			this.fillRowGaps(data, builder);
+		else if (data.totalEntries !== undefined)
+			app.console.error(
+				'treeview: "' +
+					data.id +
+					'" has only some of its rows, and is not a list that can load the others',
+			);
 
 		if (TreeViewControl.hasSearchField(data)) {
 			this.showSearchBar(this._container);
@@ -3293,6 +3500,8 @@ JSDialog.treeView = function (
 	};
 
 	(treeView._container as any).updateRenders = updateRenders;
+	(treeView._container as any).onRedraw = (newData: TreeWidgetJSON) =>
+		treeView.redrawRows(data, newData, builder);
 
 	return false;
 };

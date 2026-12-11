@@ -1493,10 +1493,30 @@ input[type='checkbox']:checked.autofilter, .jsdialog input[type='checkbox']:chec
 	contain: inline-size;
 	/* A character of running text is narrower than the digit that 1ch measures. */
 	contain-intrinsic-inline-size: calc(var(--treeview-longest-entry, 20) * 0.85ch + 50px);
+	--treeview-entry-height: calc(var(--default-height) + 2 * var(--treeview-entry-border-width));
+	/* A row is at the place its number gives it, so the scroll position holds when rows are loaded. */
+	overflow-anchor: none;
+}
+
+/* The rows of a long list that are not loaded. */
+.ui-treeview.ui-treeview-simple-list > .ui-treeview-rows-gap {
+	/* --treeview-rows: the number of those rows - set inside JS */
+	height: calc(var(--treeview-rows) * var(--treeview-entry-height));
+	/* The outline of a check box and of a text in each row, to show that the rows exist. */
+	--treeview-gap-color: var(--color-background-dark);
+	--treeview-gap-box: linear-gradient(transparent calc(50% - 8px), var(--treeview-gap-color) 0 calc(50% + 8px), transparent 0);
+	--treeview-gap-text: linear-gradient(transparent calc(50% - 4px), var(--treeview-gap-color) 0 calc(50% + 4px), transparent 0);
+	background-image: var(--treeview-gap-box), var(--treeview-gap-text);
+	background-size: 16px var(--treeview-entry-height), 40% var(--treeview-entry-height);
+	background-position: 8px 0, 37px 0;
+	background-repeat: repeat-y;
+}
+
+[dir='rtl'] .ui-treeview.ui-treeview-simple-list > .ui-treeview-rows-gap {
+	background-position: right 8px top 0, right 37px top 0;
 }
 
 .ui-treeview.ui-treeview-simple-list > .ui-treeview-entry {
-	--treeview-entry-height: calc(var(--default-height) + 2 * var(--treeview-entry-border-width));
 	display: flex;
 	align-items: center;
 	box-sizing: border-box;

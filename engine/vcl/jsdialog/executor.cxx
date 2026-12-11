@@ -728,6 +728,19 @@ bool ExecuteAction(const OUString& nWindowId, const OUString& rWidget, const Str
                     KitTrigger::trigger_changed(*pTreeView);
                     return true;
                 }
+                else if (sAction == "showrows")
+                {
+                    pTreeView->show_rows_around(o3tl::toUInt32(rData.at(u"data"_ustr)));
+                    return true;
+                }
+                else if (sAction == "findrow")
+                {
+                    StringMap aMap(uriEncodedJsonToStringMap(rData.at(u"data"_ustr)));
+                    if (pTreeView->select_row_containing(o3tl::toUInt32(aMap[u"row"_ustr]),
+                                                         aMap[u"text"_ustr]))
+                        KitTrigger::trigger_changed(*pTreeView);
+                    return true;
+                }
                 else if (sAction == "activate")
                 {
                     sal_Int32 nRow = o3tl::toInt32(rData.at(u"data"_ustr));

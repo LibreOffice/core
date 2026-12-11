@@ -13,6 +13,7 @@
 #include <iconview.hxx>
 #include <customwidget.hxx>
 #include <vcl/menu.hxx>
+#include <vcl/settings.hxx>
 #include <vcl/svapp.hxx>
 #include <vcl/toolbox.hxx>
 #include <vcl/toolkit/button.hxx>
@@ -24,6 +25,7 @@
 #include <verticaltabctrl.hxx>
 #include <messagedialog.hxx>
 #include <tools/json_writer.hxx>
+#include <unotools/charclass.hxx>
 #include <memory>
 #include <vcl/jsdialog/executor.hxx>
 #include <cppuhelper/supportsservice.hxx>
@@ -2053,6 +2055,48 @@ void JSTreeView::do_clear()
 {
     SalInstanceTreeView::do_clear();
     sendUpdate();
+}
+
+void JSTreeView::set_rows_in_parts(bool bInParts) { m_xTreeView->SetRowsInParts(bInParts); }
+
+void JSTreeView::show_rows_around(sal_uInt32 nRow)
+{
+    m_xTreeView->SetMiddlePartRow(nRow);
+    sendUpdate();
+}
+
+bool JSTreeView::select_row_containing(sal_uInt32 nStart, const OUString& rText)
+{
+    const CharClass aCharClass(Application::GetSettings().GetLanguageTag());
+    const OUString aText = aCharClass.lowercase(rText);
+    const sal_uInt32 nRows = n_children();
+    bool bFound = false;
+    for (sal_uInt32 i = 0; i < nRows && !bFound; ++i)
+    {
+        const sal_uInt32 nRow = (nStart + i) % nRows;
+        if (aCharClass.lowercase(get_text(nRow)).indexOf(aText) == -1)
+            continue;
+        // The update below carries the selection, in place of an action for each step.
+        m_xTreeView->SelectAll(false);
+        SalInstanceTreeView::do_select(nRow);
+        SalInstanceTreeView::do_set_cursor(nRow);
+        m_xTreeView->SetMiddlePartRow(nRow);
+        bFound = true;
+    }
+    sendUpdate();
+    return bFound;
+}
+
+void JSTreeView::sendUpdate(bool bForce)
+{
+    // The client puts the rows of a redraw into the list it has, which keeps its scroll position.
+    if (m_xTreeView->IsDumpedInParts() && !bForce)
+    {
+        if (!m_nFreezeCounter && m_pSender)
+            m_pSender->sendRedraw(m_xWidget);
+        return;
+    }
+    JSWidget::sendUpdate(bForce);
 }
 
 void JSTreeView::set_cursor_without_notify(const weld::TreeIter& rIter)
