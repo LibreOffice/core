@@ -15,6 +15,10 @@
 declare var Autolinker: any;
 declare var DOMPurify : any;
 
+interface FocusOptions {
+	focusVisible?: boolean;
+}
+
 // By default DOMPurify will strip all targets, so set everything
 // as target=_blank with rel=noopener
 DOMPurify.addHook('afterSanitizeAttributes', function (node: HTMLElement) {
@@ -1967,8 +1971,8 @@ export class Comment extends CanvasSectionObject {
 
 	public focus (): void {
 		this.sectionProperties.container.classList.add('annotation-active');
-		this.sectionProperties.nodeModifyText.focus({ focusVisible: true });
-		this.sectionProperties.nodeReplyText.focus({ focusVisible: true });
+		this.sectionProperties.nodeModifyText.focus({ focusVisible: true, preventScroll: true });
+		this.sectionProperties.nodeReplyText.focus({ focusVisible: true, preventScroll: true });
 
 		// set cursor at the last position on refocus after autosave
 		if (this.isModifying() && this.sectionProperties.nodeModifyText.childNodes.length > 0) {
@@ -1979,6 +1983,9 @@ export class Comment extends CanvasSectionObject {
 			sel.removeAllRanges()
 			sel.addRange(range)
 		}
+
+		if (document.activeElement === this.sectionProperties.nodeModifyText || document.activeElement === this.sectionProperties.nodeReplyText)
+			(document.activeElement as HTMLElement).focus({ focusVisible: true, preventScroll: true });
 
 		this.resetSaveControls();
 		this.resetReplyControls();
