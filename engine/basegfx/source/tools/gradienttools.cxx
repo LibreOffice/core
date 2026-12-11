@@ -841,7 +841,7 @@ namespace basegfx
             // involved) show wrong results for GradientElliptical
             // and GradientRect, this can be best seen when using
             // less steps, e.g. just four. This thus has influence
-            // on cppcanvas (slideshow) and 3D textures, so needs
+            // on 3D textures, so needs
             // to be corrected.
             // Missing is to use the aspect ratio of the object
             // in this [-1, -1, 1, 1] unified coordinate space

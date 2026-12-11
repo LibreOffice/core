@@ -25,7 +25,6 @@
 #include <cppuhelper/supportsservice.hxx>
 
 #include <parametricpolypolygon.hxx>
-#include <canvas.hxx>
 #include <utility>
 
 using namespace ::com::sun::star;

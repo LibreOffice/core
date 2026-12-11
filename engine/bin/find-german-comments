@@ -259,7 +259,6 @@ class Parser:
             "compilerplugins" : 1,
             "configmgr" : 1,
             "connectivity" : 1,
-            "cppcanvas" : 1,
             "cppu" : 1,
             "cppuhelper" : 1,
             "cpputools" : 1,

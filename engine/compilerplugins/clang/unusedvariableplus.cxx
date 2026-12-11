@@ -414,7 +414,6 @@ public:
             "utl::DisposableComponent",
             "ValueCounter_Impl",
             "VclListenerLock",
-            "vclcanvastools::OutDevStateKeeper",
             "vcl::PaintBufferGuard",
             "vcl::RoadmapWizardTravelSuspension",
             "vcl::ScopedAntialiasing",

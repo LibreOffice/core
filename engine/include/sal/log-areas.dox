@@ -624,8 +624,6 @@ certain functionality.
 @li @c binaryurp
 @li @c cli
 @li @c configmgr
-@li @c cppcanvas
-@li @c cppcanvas.emf
 @li @c idl
 @li @c javaunohelper
 @li @c jsuno

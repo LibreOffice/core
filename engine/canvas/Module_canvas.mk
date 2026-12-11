@@ -21,12 +21,6 @@ $(eval $(call gb_Module_Module,canvas))
 
 $(eval $(call gb_Module_add_targets,canvas,\
 	Library_canvastools \
-	Library_vclcanvas \
-))
-
-$(eval $(call gb_Module_add_check_targets,canvas,\
-    CppunitTest_canvas_test \
-    CppunitTest_canvas_cppcanvas \
 ))
 
 # vim: set noet sw=4 ts=4:

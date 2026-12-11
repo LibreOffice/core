@@ -54,7 +54,6 @@ def is_ignore(srcLoc):
         # this is all representations of on-disk or external data structures
          "basic/source/inc/filefmt.hxx",
          "basic/source/sbx/sbxscan.cxx",
-         "cppcanvas/source/mtfrenderer/emfpbrush.hxx",
          "filter/source/graphicfilter/ipcd/ipcd.cxx",
          "filter/source/t602/t602filter.hxx",
          "include/filter/msfilter/escherex.hxx",
@@ -126,8 +125,6 @@ def is_ignore(srcLoc):
          "include/sfx2/sidebar/Theme.hxx", # ThemeItem
          "sc/source/ui/docshell/impex.cxx", # SylkVersion
          "include/i18nutil/paper.hxx", # Paper
-         "cppcanvas/source/mtfrenderer/emfplus.cxx", # EmfPlusCombineMode
-         "cppcanvas/source/mtfrenderer/emfpbrush.hxx", # EmfPlusHatchStyle
          "include/filter/msfilter/svdfppt.hxx", # PptPlaceholder, PptSlideLayout
          "include/filter/msfilter/escherex.hxx", # various
          "basic/source/inc/opcodes.hxx", # SbiOpcode

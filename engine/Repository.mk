@@ -17,12 +17,6 @@
 #   the License at http://www.apache.org/licenses/LICENSE-2.0 .
 #
 
-ifneq ($(ENABLE_WASM_STRIP_CANVAS),TRUE)
-$(eval $(call gb_Helper_register_executables,NONE, \
-	canvasdemo \
-))
-endif
-
 $(eval $(call gb_Helper_register_executables,NONE, \
 	bestreversemap \
 	cfgex \
@@ -250,7 +244,6 @@ endif
 ifneq ($(ENABLE_WASM_STRIP_CANVAS),TRUE)
 $(eval $(call gb_Helper_register_libraries_for_install,OOOLIBS,ooo, \
 	canvastools \
-	vclcanvas \
 ))
 endif
 

@@ -41,7 +41,6 @@
 
 #include <verifyinput.hxx>
 #include <ViewState.hxx>
-#include <canvas.hxx>
 
 
 using namespace ::com::sun::star;

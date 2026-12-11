@@ -1937,7 +1937,7 @@ void VclMetafileProcessor2D::processPolygonStrokePrimitive2D(
                     if (array.size() == pos)
                     {
                         aHairLinePolyPolygon.append(rBasePolygon);
-                        // This will be used by setupStrokeAttributes() in canvas/source/cppcanvas.
+                        // Record the dash pattern on the LineInfo, so the PolyLine action keeps it.
                         aLineInfo.SetStyle(LineStyle::Dash);
                         aLineInfo.SetDashCount(dashCount);
                         aLineInfo.SetDashLen(getTransformedLineWidth(dashLen));

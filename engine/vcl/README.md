@@ -109,8 +109,8 @@ emf/wmf is translated to GDIMetafile in import filter
 `vcl/source/filter/wmf` and so special handling ends here
 
 emf+ is encapsulated into GDIMetafile inside comment records and
-parsed/rendered later, when it reaches cppcanvas. It is parsed and
-rendered in canvas/source/cppcanvas/mtfrenderer. also note that there are
+parsed later, when the emfio module translates the metafile into
+drawinglayer primitives. also note that there are
 emf+-only and emf+-dual files. dual files contains both types of
 records (emf and emf+) for rendering the images. these can used also
 in applications which don't know emf+. in that case we must ignore
@@ -119,49 +119,14 @@ the documentation.
 
 ## Parsing
 
- wmf/emf filter --> GDI metafile with emf+ in comments --> cppcanvas metafile renderer
-
-lately the GDIMetafile rendering path changed which also influenced
-emf+ rendering. now many things happen in drawing layer, where
-GDIMetafile is translated into drawing layer primitives. for
-metafiles with emf+ we let the mtfrenderer render them into bitmap
-(with transparency) and use this bitmap in drawinlayer. cleaner
-solution for current state would be to extend the drawing layer for
-missing features and move parsing into drawing layer (might be quite
-a lot of work). intermediary enhancement would be to know better the
-needed size/resolution of the bitmap, before we render emf+ into
-bitmap in drawing layer. Thorsten is working on the same problem with
-svg rendering, so hopefully his approach could be extended for emf+ as
-well. the places in drawing layer where we use canvas mtfrenderer to
-render into bitmaps can be found when you grep for GetUseCanvas. also
-look at vcl/source/gdi/gdimetafile.cxx where you can look for
-UseCanvas again. moving the parsing into drawinglayer might also have
-nice side effect for emf+-dual metafiles. in case the emf+ records
-are broken, it would be easier to use the duplicit emf
-rendering. fortunately we didn't run into such a broken emf+ file
-yet. but there were already few cases where we first though that the
-problem might be because of broken emf+ part. so far it always turned
-out to be another problem.
-
-## Rendering
-
- before
-
- vcl --> cppcanvas metafile renderer --> vcl
-
- now
-
- drawing layer --> vcl --> cppcanvas metafile renderer --> vcl --> drawing layer
-
-another interesting part is actual rendering into canvas bitmap and
-using that bitmap later in code using vcl API.
+ wmf/emf filter --> GDI metafile with emf+ in comments --> emfio --> drawinglayer primitives
 
 EMF+ implementation has some extensive logging, best if you do a dbgutil
 build, and then
 
-    export SAL_LOG=+INFO.cppcanvas.emf+INFO.vcl.emf
+    export SAL_LOG=+INFO.vcl.emf
 
-before running LibreOffice; it will give you lots of useful hints.
+before running the application; it will give you lots of useful hints.
 
 You can also fallback to EMF (from EMF+) rendering via
 

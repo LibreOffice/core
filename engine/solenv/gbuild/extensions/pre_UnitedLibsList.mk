@@ -26,7 +26,6 @@ gb_UNITED_LIBRARY_LIST := \
 	bootstrap \
 	$(call gb_Helper_optional,DBCONNECTIVITY,calc) \
 	cached1 \
-	$(if $(ENABLE_CAIRO_CANVAS),cairocanvas) \
 	canvastools \
 	chart2 \
 	chart2api \
@@ -207,7 +206,6 @@ gb_UNITED_LIBRARY_LIST := \
 		vbaswobj \
 	) \
 	vcl \
-	vclcanvas \
     $(if $(ENABLE_GEN),vclplug_gen) \
     $(if $(filter $(OS)-$(USE_HEADLESS_CODE),WNT-),vclplug_win) \
     $(if $(filter $(OS)-$(USE_HEADLESS_CODE),MACOSX-),vclplug_osx) \

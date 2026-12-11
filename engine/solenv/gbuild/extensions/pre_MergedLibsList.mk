@@ -152,7 +152,6 @@ gb_MERGE_LIBRARY_LIST := \
 		vbahelper \
 	) \
 	vcl \
-	vclcanvas \
 	wpftcalc \
 	wpftdraw \
 	wpftimpress \

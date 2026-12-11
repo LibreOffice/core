@@ -134,7 +134,6 @@ fuzzer_core_libraries = \
     ucptdoc1 \
     srtrs1 \
     storagefd \
-    vclcanvas \
     pdfimport \
     xof \
     xmlfa \
