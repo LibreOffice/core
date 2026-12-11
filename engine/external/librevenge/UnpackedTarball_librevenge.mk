@@ -17,6 +17,7 @@ $(eval $(call gb_UnpackedTarball_set_patchlevel,librevenge,0))
 
 $(eval $(call gb_UnpackedTarball_add_patches,librevenge, \
     external/librevenge/rpath.patch \
+    external/librevenge/aedaa4-fix-32-bit.patch \
 ))
 
 ifneq ($(OS),MACOSX)
