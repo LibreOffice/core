@@ -242,7 +242,7 @@
         {
             "name": "CollaboraOnline-branding",
             "source": "browser/branding",
-            "url": "https://www.collaboraonline.com/",
+            "url": "https://www.collaboraoffice.com/",
             "declared": "Apache-2.0",
             "concluded": "Apache-2.0",
             "comment": "The Collabora Online, CODE and Collabora Office theme, applied to browser/dist by --enable-branding"

@@ -1682,7 +1682,7 @@
    </style:header>
    <style:footer>
     <text:p text:style-name="P2">Collabora Ltd </text:p>
-    <text:p text:style-name="P3"><text:span text:style-name="T1">All rights reserved. <text:s/></text:span><text:a xlink:type="simple" xlink:href="https://www.collaboraonline.com/" text:style-name="Internet_20_link" text:visited-style-name="Visited_20_Internet_20_Link"><text:span text:style-name="T2">www.collaboraonline.com</text:span></text:a><text:span text:style-name="T1"> | </text:span><text:a xlink:type="simple" xlink:href="mailto:hello@collaboraoffice.com" text:style-name="Internet_20_link" text:visited-style-name="Visited_20_Internet_20_Link"><text:span text:style-name="T1">hello@collaboraoffice.com</text:span></text:a><text:span text:style-name="T1"><text:tab/></text:span><text:span text:style-name="T3"><text:page-number text:select-page="current">12</text:page-number></text:span></text:p>
+    <text:p text:style-name="P3"><text:span text:style-name="T1">All rights reserved. <text:s/></text:span><text:a xlink:type="simple" xlink:href="https://www.collaboraoffice.com/" text:style-name="Internet_20_link" text:visited-style-name="Visited_20_Internet_20_Link"><text:span text:style-name="T2">www.collaboraoffice.com</text:span></text:a><text:span text:style-name="T1"> | </text:span><text:a xlink:type="simple" xlink:href="mailto:hello@collaboraoffice.com" text:style-name="Internet_20_link" text:visited-style-name="Visited_20_Internet_20_Link"><text:span text:style-name="T1">hello@collaboraoffice.com</text:span></text:a><text:span text:style-name="T1"><text:tab/></text:span><text:span text:style-name="T3"><text:page-number text:select-page="current">12</text:page-number></text:span></text:p>
    </style:footer>
   </style:master-page>
   <style:master-page style:name="Footnote" style:page-layout-name="pm2" draw:style-name="dp1">
@@ -2088,7 +2088,7 @@
    <text:p text:style-name="Standard"/>
    <text:p text:style-name="Standard"/>
    <text:h text:style-name="Heading_20_2" text:outline-level="2"><text:bookmark-start text:name="__RefHeading___Toc512_380714148"/>Collabora Productivity: A Brief Overview<text:note text:id="ftn1" text:note-class="footnote"><text:note-citation>1</text:note-citation><text:note-body>
-      <text:p text:style-name="P29"><text:a xlink:type="simple" xlink:href="https://www.collaboraonline.com/collabora-online/" text:style-name="Internet_20_link" text:visited-style-name="Visited_20_Internet_20_Link"><text:span text:style-name="T2">https://www.collaboraonline.com/collabora-online/</text:span></text:a></text:p>
+      <text:p text:style-name="P29"><text:a xlink:type="simple" xlink:href="https://www.collaboraoffice.com/collabora-online/" text:style-name="Internet_20_link" text:visited-style-name="Visited_20_Internet_20_Link"><text:span text:style-name="T2">https://www.collaboraoffice.com/collabora-online/</text:span></text:a></text:p>
       <text:p text:style-name="P10"/></text:note-body></text:note> <text:bookmark-end text:name="__RefHeading___Toc512_380714148"/></text:h>
    <text:p text:style-name="P12"/>
    <text:p text:style-name="P12"><draw:frame draw:style-name="fr3" draw:name="Frame1" text:anchor-type="char" svg:x="-0.2083in" svg:y="0.002in" svg:width="6.6929in" draw:z-index="0">
@@ -2281,7 +2281,7 @@
      </draw:text-box>
     </draw:frame></text:p>
    <text:p text:style-name="P12"/>
-   <text:p text:style-name="Standard"><text:a xlink:type="simple" xlink:href="https://www.collaboraonline.com/" text:style-name="Internet_20_link" text:visited-style-name="Visited_20_Internet_20_Link"><text:span text:style-name="T1">Collabora Productivity</text:span></text:a><text:span text:style-name="T1"> has been at the </text:span><office:annotation office:name="__Annotation__1912_380714148" loext:resolved="false">
+   <text:p text:style-name="Standard"><text:a xlink:type="simple" xlink:href="https://www.collaboraoffice.com/" text:style-name="Internet_20_link" text:visited-style-name="Visited_20_Internet_20_Link"><text:span text:style-name="T1">Collabora Productivity</text:span></text:a><text:span text:style-name="T1"> has been at the </text:span><office:annotation office:name="__Annotation__1912_380714148" loext:resolved="false">
      <dc:creator>Unknown Author</dc:creator>
      <dc:date>2024-05-06T17:18:03.448990089</dc:date>
      <text:p text:style-name="Comment"><text:span text:style-name="T34">Fusce vel tortor non neque auctor eleifend non sit amet mauris.</text:span></text:p>
@@ -2309,7 +2309,7 @@
    <text:p text:style-name="P27"/>
    <text:p text:style-name="P26"><text:change-start text:change-id="ct519355728"/><text:soft-page-break/>Collabora Productivity est à l&apos;avant-garde de la fourniture de solutions de productivité open source. L&apos;accent est mis sur la mise à disposition des utilisateurs d&apos;outils de pointe.<text:change-end text:change-id="ct519355728"/></text:p>
    <text:h text:style-name="Heading_20_2" text:outline-level="2"><text:bookmark-start text:name="__RefHeading___Toc928_380714148"/>Products – The Collabora Online Apps<text:note text:id="ftn2" text:note-class="footnote"><text:note-citation>2</text:note-citation><text:note-body>
-      <text:p text:style-name="Footnote"><text:a xlink:type="simple" xlink:href="https://www.collaboraonline.com/collabora-online/" text:style-name="Internet_20_link" text:visited-style-name="Visited_20_Internet_20_Link"><text:span text:style-name="T7">https://www.collaboraonline.com/collabora-online/</text:span></text:a></text:p></text:note-body></text:note><text:bookmark-end text:name="__RefHeading___Toc928_380714148"/></text:h>
+      <text:p text:style-name="Footnote"><text:a xlink:type="simple" xlink:href="https://www.collaboraoffice.com/collabora-online/" text:style-name="Internet_20_link" text:visited-style-name="Visited_20_Internet_20_Link"><text:span text:style-name="T7">https://www.collaboraoffice.com/collabora-online/</text:span></text:a></text:p></text:note-body></text:note><text:bookmark-end text:name="__RefHeading___Toc928_380714148"/></text:h>
    <text:h text:style-name="P43" text:outline-level="3"><text:bookmark-start text:name="__RefHeading___Toc574_3587465723"/>Writer<text:bookmark-end text:name="__RefHeading___Toc574_3587465723"/></text:h>
    <text:h text:style-name="P49" text:outline-level="4"><text:bookmark-start text:name="__RefHeading___Toc578_3587465723"/>Supports<text:bookmark-end text:name="__RefHeading___Toc578_3587465723"/></text:h>
    <text:list text:style-name="L5">
@@ -2989,7 +2989,7 @@
      </draw:image>
     </draw:frame></text:p>
    <text:h text:style-name="Heading_20_2" text:outline-level="2"><text:bookmark-start text:name="__RefHeading___Toc1200_959359226"/>Subscriptions<text:note text:id="ftn3" text:note-class="footnote"><text:note-citation>3</text:note-citation><text:note-body>
-      <text:p text:style-name="P11"><text:a xlink:type="simple" xlink:href="https://www.collaboraonline.com/subscriptions/" text:style-name="Internet_20_link" text:visited-style-name="Visited_20_Internet_20_Link">https://www.collaborao<text:span text:style-name="T10">nlin</text:span>e.com/subscriptions/</text:a></text:p></text:note-body></text:note><text:bookmark-end text:name="__RefHeading___Toc1200_959359226"/></text:h>
+      <text:p text:style-name="P11"><text:a xlink:type="simple" xlink:href="https://www.collaboraoffice.com/subscriptions/" text:style-name="Internet_20_link" text:visited-style-name="Visited_20_Internet_20_Link">https://www.collaborao<text:span text:style-name="T10">nlin</text:span>e.com/subscriptions/</text:a></text:p></text:note-body></text:note><text:bookmark-end text:name="__RefHeading___Toc1200_959359226"/></text:h>
    <text:h text:style-name="Heading_20_3" text:outline-level="3"><text:bookmark-start text:name="__RefHeading___Toc610_3587465723"/><office:annotation office:name="__Annotation__1105_573016" loext:resolved="false">
      <dc:creator>Mary J</dc:creator>
      <dc:date>2024-09-25T14:34:28.088768585</dc:date>

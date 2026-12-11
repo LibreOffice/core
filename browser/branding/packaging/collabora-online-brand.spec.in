@@ -9,7 +9,7 @@ Release:        @RELEASE@
 Vendor:         Collabora
 Summary:        Collabora Online branding
 License:        Apache-2.0
-URL:            https://www.collaboraonline.com/
+URL:            https://www.collaboraoffice.com/
 Source0:        collabora-online-brand.tar.gz
 BuildArch:      noarch
 Requires:       coolwsd >= 1.6.4

@@ -8,7 +8,7 @@ in this directory are licensed under the Apache License, Version 2.0, see
 The customer brands are not here, they are still in the online-branding repository.
 
 The Collabora name and logos are not to be used except in accordance with the
-[Trademark Policy](https://www.collaboraonline.com/trademark-policy/) and must
+[Trademark Policy](https://www.collaboraoffice.com/trademark-policy/) and must
 be removed from custom builds. The same applies to the Nextcloud name and logo, see
 the [Nextcloud trademark guidelines](https://nextcloud.com/trademarks/).
 

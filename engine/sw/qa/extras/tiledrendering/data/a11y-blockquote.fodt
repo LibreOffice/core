@@ -14,7 +14,7 @@
  <office:body>
   <office:text>
    <text:p>First paragraph</text:p>
-   <text:p text:style-name="Quotations">Quoted from <text:a xlink:type="simple" xlink:href="https://www.collaboraonline.com/">the Collabora website</text:a>.</text:p>
+   <text:p text:style-name="Quotations">Quoted from <text:a xlink:type="simple" xlink:href="https://www.collaboraoffice.com/">the Collabora website</text:a>.</text:p>
    <text:p>Last paragraph</text:p>
   </office:text>
  </office:body>

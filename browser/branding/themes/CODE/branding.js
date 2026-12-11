@@ -1,6 +1,6 @@
 var brandProductName = 'Collabora Office Development Edition (CODE)';
-var brandProductURL = 'https://www.collaboraonline.com/code/';
-var brandProductFAQURL = 'https://www.collaboraonline.com/code/#code-scalability';
+var brandProductURL = 'https://www.collaboraoffice.com/code/';
+var brandProductFAQURL = 'https://www.collaboraoffice.com/code/#code-scalability';
 var menuItems;
 window.onload = function() {
 	// wait until the menu (and particularly the document-header) actually exists

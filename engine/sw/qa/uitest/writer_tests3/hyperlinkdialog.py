@@ -108,7 +108,7 @@ class HyperlinkDialog(UITestCase):
     def test_selected_url_fills_target(self):
         # The selected text is the expected URL when it is a web address, and only then
         cases = [
-            ("https://www.collaboraonline.com/", "https://www.collaboraonline.com/"),
+            ("https://www.collaboraoffice.com/", "https://www.collaboraoffice.com/"),
             ("www.libreoffice.org", "http://www.libreoffice.org/"),
             ("someone@example.org", ""),
             ("not a link", ""),

@@ -2829,7 +2829,7 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yFocusedParagraphLinks)
     boost::property_tree::ptree aLink = aLinks.begin()->second;
     CPPUNIT_ASSERT_EQUAL(6, aLink.get<int>("start"));
     CPPUNIT_ASSERT_EQUAL(27, aLink.get<int>("end"));
-    CPPUNIT_ASSERT_EQUAL(std::string("https://www.collaboraonline.com/"),
+    CPPUNIT_ASSERT_EQUAL(std::string("https://www.collaboraoffice.com/"),
                          aLink.get<std::string>("url"));
     // The paragraph after it carries its link too:
     aLinks = aView.m_aA11yFocusedParagraph.get_child("afterLinks").begin()->second;
@@ -4451,7 +4451,7 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yFocusedParagraphBlockQuote)
                          aView.m_aA11yFocusedParagraph.get<std::string>("content"));
     boost::property_tree::ptree aLinks = aView.m_aA11yFocusedParagraph.get_child("links");
     CPPUNIT_ASSERT_EQUAL(size_t(1), aLinks.size());
-    CPPUNIT_ASSERT_EQUAL(std::string("https://www.collaboraonline.com/"),
+    CPPUNIT_ASSERT_EQUAL(std::string("https://www.collaboraoffice.com/"),
                          aLinks.begin()->second.get<std::string>("url"));
 
     // And when the cursor moves back up:

@@ -23,20 +23,20 @@
 
 **Secure Document Collaboration. Controlled by You.**
 
-![](https://www.collaboraonline.com/wp-content/uploads/2024/02/Website_COOL_2305_Home-1024x366.png)
+![](https://www.collaboraoffice.com/wp-content/uploads/2024/02/Website_COOL_2305_Home-1024x366.png)
 
 ## Learn more 💡
-* [Collabora Online Development Edition (CODE)](https://www.collaboraonline.com/code/)
-* [Collabora Online](https://www.collaboraonline.com/collabora-online/)
-* [Collabora Office](https://www.collaboraonline.com/collabora-office/)
-* [Collabora Office for iOS and Android](https://www.collaboraonline.com/collabora-office-android-ios/)
+* [Collabora Online Development Edition (CODE)](https://www.collaboraoffice.com/code/)
+* [Collabora Online](https://www.collaboraoffice.com/collabora-online/)
+* [Collabora Office](https://www.collaboraoffice.com/collabora-office/)
+* [Collabora Office for iOS and Android](https://www.collaboraoffice.com/collabora-office-android-ios/)
 * For additional details, build instructions, downloads, and more, please visit [www.collaboraoffice.org](https://www.collaboraoffice.org/). You can also explore the [SDK Documentation](https://sdk.collaboraonline.com/).
 
 ## Key features
 * View and edit text documents, spreadsheets, presentations & more
 * Collaborative editing features
 * Collabora Online works in any modern browser – no plugin needed
-* [Integrate, extend and customise](https://www.collaboraonline.com/integrations/)
+* [Integrate, extend and customise](https://www.collaboraoffice.com/integrations/)
 * Open Source – primarily under the [MPLv2](http://mozilla.org/MPL/2.0/) license. Some parts are under other open source licences, see e.g. [browser/LICENSE](https://github.com/CollaboraOnline/online/blob/main/browser/LICENSE); the branding in [browser/branding](https://github.com/CollaboraOnline/online/tree/main/browser/branding) is under the [Apache License 2.0](https://github.com/CollaboraOnline/online/blob/main/browser/branding/LICENSE).
 
 ## Get in touch 💬
@@ -57,7 +57,7 @@ To [integrate](https://sdk.collaboraonline.com/docs/why_integrate.html) Collabor
 
 ### Test running with integration for developers
 
-Set up Nextcloud or ownCloud on localhost and install the richdocuments app, or explore other integrations that can be used to test Collabora Online at https://www.collaboraonline.com/integrations/.
+Set up Nextcloud or ownCloud on localhost and install the richdocuments app, or explore other integrations that can be used to test Collabora Online at https://www.collaboraoffice.com/integrations/.
 
 Good tutorials exist how to install ownCloud or Nextcloud, we don't repeat
 them here. richdocuments is called Collabora Online in the respective app
@@ -78,7 +78,7 @@ as configure the Collabora Online endpoint in NC/OC as https://localhost:9980.
 
 ## Find a partner
 
-Do you want a ready-to-go or simplified solution? Find a trusted vendor from our [list of global partners](https://www.collaboraonline.com/partners/) who integrate and host Collabora Online.
+Do you want a ready-to-go or simplified solution? Find a trusted vendor from our [list of global partners](https://www.collaboraoffice.com/partners/) who integrate and host Collabora Online.
 
 ## Developer assistance
 Please ask your questions on any of the bridged Matrix/Telegram rooms

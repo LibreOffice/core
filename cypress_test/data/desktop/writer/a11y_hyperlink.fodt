@@ -10,9 +10,9 @@
  </office:styles>
  <office:body>
   <office:text>
-   <text:p>Visit <text:a xlink:type="simple" xlink:href="https://www.collaboraonline.com/">the Collabora website</text:a> for details.</text:p>
+   <text:p>Visit <text:a xlink:type="simple" xlink:href="https://www.collaboraoffice.com/">the Collabora website</text:a> for details.</text:p>
    <text:p>Long: <text:a xlink:type="simple" xlink:href="https://www.example.com/long">a link text long enough to wrap over two lines of the page, still going on and on and on until it finally reaches the next line of the paragraph</text:a> end.</text:p>
-   <text:p>Visit <text:a xlink:type="simple" xlink:href="https://www.collaboraonline.com/">the Collabora website</text:a> for details.</text:p>
+   <text:p>Visit <text:a xlink:type="simple" xlink:href="https://www.collaboraoffice.com/">the Collabora website</text:a> for details.</text:p>
   </office:text>
  </office:body>
 </office:document>

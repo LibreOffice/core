@@ -9,7 +9,7 @@ Release:        @RELEASE@
 Vendor:         Collabora
 Summary:        Collabora Online Development Edition (CODE) branding
 License:        Apache-2.0
-URL:            https://www.collaboraonline.com/code/
+URL:            https://www.collaboraoffice.com/code/
 Source0:        code-brand.tar.gz
 BuildArch:      noarch
 Requires:       coolwsd >= 1.6.10

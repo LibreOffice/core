@@ -8,7 +8,7 @@ describe(['tagdesktop'], 'Writer hyperlinks for the reader', { testIsolation: fa
 
 	const PARAGRAPH = 'Visit the Collabora website for details.';
 	const LINK_TEXT = 'the Collabora website';
-	const LINK_URL = 'https://www.collaboraonline.com/';
+	const LINK_URL = 'https://www.collaboraoffice.com/';
 
 	function links(selector) {
 		return a11yHelper.getAXNodesWithin(selector || '#clipboard-area').then(function (nodes) {

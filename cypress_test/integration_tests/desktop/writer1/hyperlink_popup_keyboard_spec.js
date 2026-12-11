@@ -5,7 +5,7 @@ const helper = require('../../common/helper');
 const options = { testIsolation: false };
 
 describe(['tagdesktop'], 'Writer link popup from the keyboard', options, function () {
-	const LINK_URL = 'https://www.collaboraonline.com/';
+	const LINK_URL = 'https://www.collaboraoffice.com/';
 
 	before(function () {
 		helper.setupAndLoadDocument('writer/a11y_hyperlink.fodt', false, false, undefined, 'vector=false');

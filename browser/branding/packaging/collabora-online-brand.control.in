@@ -3,7 +3,7 @@ Version: @VERSION@
 Section: web
 Priority: optional
 Maintainer: Andras Timar <andras.timar@collabora.com>
-Homepage: https://www.collaboraonline.com/
+Homepage: https://www.collaboraoffice.com/
 Architecture: all
 Depends: coolwsd (>= 1.6.10)
 Conflicts: code-brand, cloudsuite-brand
