@@ -165,10 +165,7 @@ void SalCall::handleFunctionDecl(FunctionDecl const* decl)
     if (auto recordDecl = dyn_cast<CXXRecordDecl>(decl->getDeclContext()))
     {
         auto dc = loplugin::DeclCheck(recordDecl);
-        if (dc.Class("OComponentProxyAggregationHelper")
-                .Namespace("accessibility")
-                .GlobalNamespace()
-            || dc.Class("SvxShapeMaster").GlobalNamespace()
+        if (dc.Class("SvxShapeMaster").GlobalNamespace()
             || dc.Class("ListBoxAccessibleBase").Namespace("accessibility").GlobalNamespace()
             || dc.Class("AsyncEventNotifierBase").Namespace("comphelper").GlobalNamespace()
             || dc.Class("ODescriptor")
