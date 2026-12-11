@@ -166,8 +166,8 @@ typedef ::cppu::WeakImplHelper<   css::lang::XEventListener
 */
 class OWrappedAccessibleChildrenManager final : public OWrappedAccessibleChildrenManager_Base
 {
-    css::uno::WeakReference< css::accessibility::XAccessible >
-                            m_aOwningAccessible;    // the XAccessible which belongs to the XAccessibleContext which we work for
+    // the accessible we work for
+    unotools::WeakReference<comphelper::OAccessible> m_aOwningAccessible;
     AccessibleMap           m_aChildrenMap;         // for caching children
     bool                    m_bTransientChildren;   // are we prohibited to cache our children?
 
@@ -180,10 +180,10 @@ public:
     */
     void    setTransientChildren( bool _bSet );
 
-    /** sets the XAccessible which belongs to the XAccessibleContext which we work for
+    /** sets the accessible which we work for
         <p>to be called only once per lifetime</p>
     */
-    void    setOwningAccessible( const css::uno::Reference< css::accessibility::XAccessible >& _rxAcc );
+    void setOwningAccessible(const rtl::Reference<comphelper::OAccessible>& rpAcc);
 
     /// retrieves a wrapper for the given accessible
     css::uno::Reference< css::accessibility::XAccessible >

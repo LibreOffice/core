@@ -46,11 +46,11 @@ void OWrappedAccessibleChildrenManager::setTransientChildren( bool _bSet )
     m_bTransientChildren = _bSet;
 }
 
-
-void OWrappedAccessibleChildrenManager::setOwningAccessible( const Reference< XAccessible >& _rxAcc )
+void OWrappedAccessibleChildrenManager::setOwningAccessible(
+    const rtl::Reference<comphelper::OAccessible>& rpAcc)
 {
     OSL_ENSURE( !m_aOwningAccessible.get().is(), "OWrappedAccessibleChildrenManager::setOwningAccessible: to be called only once!" );
-    m_aOwningAccessible = WeakReference< XAccessible >( _rxAcc );
+    m_aOwningAccessible = unotools::WeakReference<comphelper::OAccessible>(rpAcc);
 }
 
 
@@ -96,7 +96,8 @@ Reference< XAccessible > OWrappedAccessibleChildrenManager::getAccessibleWrapper
 
     // not found in the cache, and allowed to create
     // -> new wrapper
-    rtl::Reference<OAccessibleWrapper> xValue = new OAccessibleWrapper(_rxKey, m_aOwningAccessible);
+    rtl::Reference<OAccessibleWrapper> xValue
+        = new OAccessibleWrapper(_rxKey, m_aOwningAccessible.get());
 
     // see if we do cache children
     if ( !m_bTransientChildren )
