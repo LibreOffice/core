@@ -99,6 +99,13 @@ public:
     bool isRemoved() const { return _isRemoved; }
     void setRemoved() { _isRemoved = true; }
 
+    /// Sets aside the client's messages, but for the answer of a sign-in, until
+    /// releaseHeldInput.
+    void holdInput() { _heldInput.emplace(); }
+
+    /// Handles the messages that were set aside, in the order that they came in.
+    void releaseHeldInput();
+
     /// transition to a new state
     void setState(SessionState newState);
 
@@ -1077,6 +1084,9 @@ private:
     /// Whether the broker has started to remove this session. Once set, it stays set for the rest
     /// of the session's life.
     bool _isRemoved = false;
+
+    /// The client's messages that wait for its user to sign in, while they are set aside.
+    std::optional<std::vector<std::vector<char>>> _heldInput;
 
     /// If it is allowed to try to switch from read-only to edit mode,
     /// because it's read-only just because of transient lock failure.

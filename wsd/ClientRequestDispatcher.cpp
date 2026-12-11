@@ -43,6 +43,7 @@
 #include <wsd/RemoteDocumentBroker.hpp>
 #include <wsd/Exceptions.hpp>
 #include <wsd/FilePlugin.hpp>
+#include <wsd/FilePluginSignIn.hpp>
 #include <wsd/FileServer.hpp>
 #include <wsd/McpRequests.hpp>
 #include <wsd/ProofKey.hpp>
@@ -1571,6 +1572,14 @@ ClientRequestDispatcher::MessageResult ClientRequestDispatcher::handleMessage(Po
             servedSync = handleSignatureRequest(request, socket);
         }
 #if !MOBILEAPP
+        else if (requestDetails.equals(RequestDetails::Field::Type, "cool") &&
+                 requestDetails.equals(1, "signin") && requestDetails.equals(2, "callback") &&
+                 request.getMethod() == Poco::Net::HTTPRequest::HTTP_GET &&
+                 FilePlugin::needsSignIn())
+        {
+            FilePluginSignIn::handleCallback(socket);
+            servedSync = true;
+        }
         else if (requestDetails.equals(RequestDetails::Field::Type, "cool") &&
                  requestDetails.equals(1, "preview") && requestDetails.equals(3, "content") &&
                  request.getMethod() == Poco::Net::HTTPRequest::HTTP_GET)

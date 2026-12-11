@@ -286,6 +286,7 @@ const Util::UnorderedStringMap<std::string> DefAppConfig = {
     { "storage.wopi.alias_groups[@mode]", "first" },
     { "storage.wopi.file_plugin.path", "" },
     { "storage.wopi.file_plugin.timeout_secs", "60" },
+    { "storage.wopi.file_plugin.signin_timeout_secs", "600" },
     { "storage.wopi.internal_zone", "false" },
     { "storage.wopi.is_legacy_server", "false" },
     { "storage.wopi.locking.refresh", "900" },

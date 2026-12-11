@@ -30,8 +30,10 @@
 #include <wsd/ClientSession.hpp>
 #include <wsd/DocumentBroker.hpp>
 #include <wsd/Exceptions.hpp>
+#include <wsd/FilePluginSignIn.hpp>
 #include <wsd/RequestDetails.hpp>
 #include <wsd/ServerAuditUtil.hpp>
+#include <wsd/ServerURL.hpp>
 #include <wsd/SharedSettings.hpp>
 #include <wsd/Storage.hpp>
 
@@ -497,6 +499,7 @@ void addSessionAndReport(const std::shared_ptr<DocumentBroker>& docBroker,
         COOLWSD::checkSessionLimitsAndWarnClients();
 
         sendLoadResult(clientSession, /*success=*/true, /*errorMsg=*/std::string());
+        clientSession->releaseHeldInput();
     }
     catch (const UnauthorizedRequestException& exc)
     {
@@ -593,6 +596,43 @@ void addSession(const std::shared_ptr<DocumentBroker>& docBroker,
     addSessionAndReport(docBroker, clientSession, std::move(*wopiFileInfo), ws,
                         streamSocket->getFD());
 }
+
+#if !MOBILEAPP
+/// Adds clientSession once its user has signed in through the file plugin. The client's
+/// messages are set aside until then, but for the answer of the sign-in. redirect is where the
+/// identity provider sends the sign-in window back.
+void addAfterFilePluginSignIn(const std::shared_ptr<DocumentBroker>& docBroker,
+                              const std::shared_ptr<ClientSession>& clientSession,
+                              const SharedFileInfo& wopiFileInfo,
+                              const std::shared_ptr<WebSocketHandler>& ws,
+                              const std::shared_ptr<StreamSocket>& streamSocket,
+                              const std::string& redirect)
+{
+    clientSession->holdInput();
+    const std::string userId = (*wopiFileInfo)->getUserId();
+    const std::weak_ptr<StreamSocket> weakSocket = streamSocket;
+    // The broker keeps the sign-in, so the answer holds it weakly.
+    const std::weak_ptr<DocumentBroker> weakBroker = docBroker;
+    docBroker->signInThroughFilePlugin(
+        clientSession, userId, redirect,
+        [weakBroker, clientSession, wopiFileInfo, ws, weakSocket](FilePlugin::Access access)
+        {
+            const std::shared_ptr<DocumentBroker> broker = weakBroker.lock();
+            const std::shared_ptr<StreamSocket> socket = weakSocket.lock();
+            if (!broker || !socket || !socket->isOpen())
+                return;
+
+            if (access != FilePlugin::Access::Allowed)
+            {
+                sendErrorAndShutdownWS(ws, "error: cmd=internal kind=signinfailed",
+                                       WebSocketHandler::StatusCodes::POLICY_VIOLATION);
+                return;
+            }
+
+            addSession(broker, clientSession, wopiFileInfo, ws, socket);
+        });
+}
+#endif // !MOBILEAPP
 } // namespace
 
 void RequestVettingStation::createClientSession(const std::shared_ptr<DocumentBroker>& docBroker,
@@ -682,6 +722,17 @@ void RequestVettingStation::createClientSession(const std::shared_ptr<DocumentBr
 
                 LOG_DBG_S(logPrefix << "ClientSession [" << clientSession->getName() << "] for ["
                                     << docKey << "] acquired for [" << url << ']');
+
+#if !MOBILEAPP
+                if (*wopiFileInfo && FilePlugin::needsSignIn())
+                {
+                    addAfterFilePluginSignIn(
+                        docBroker, clientSession, wopiFileInfo, ws, streamSocket,
+                        ServerURL(requestDetails)
+                            .getSubURLForEndpoint(std::string(FilePluginSignIn::CallbackPath)));
+                    return;
+                }
+#endif // !MOBILEAPP
 
                 addSession(docBroker, clientSession, wopiFileInfo, ws, streamSocket);
             }

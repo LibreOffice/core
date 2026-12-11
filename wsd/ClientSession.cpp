@@ -111,6 +111,12 @@ std::atomic<std::size_t> ClientSession::MaxSenderQueueBytes = 400 * 1024 * 1024;
 /// bytes on 64-bit Linux.
 constexpr std::size_t SenderQueueMessageOverheadBytes = 512;
 
+#if !MOBILEAPP
+/// The most that a client can send, in messages and in bytes, while its messages are set aside.
+constexpr std::size_t MaxHeldMessages = 64;
+constexpr std::size_t MaxHeldInput = 256 * 1024;
+#endif // !MOBILEAPP
+
 namespace
 {
 /// Closes a WebSocket at once, dropping what it had left to write, and without a close: message.
@@ -1918,10 +1924,24 @@ void ClientSession::checkAIRequestTimeout(std::chrono::steady_clock::time_point 
 }
 #endif
 
+void ClientSession::releaseHeldInput()
+{
+    if (!_heldInput)
+        return;
+
+    const std::vector<std::vector<char>> held = std::move(*_heldInput);
+    _heldInput.reset();
+    for (const std::vector<char>& message : held)
+        handleMessage(message);
+}
+
 bool ClientSession::_handleInput(const char *buffer, std::size_t length)
 {
     const std::string_view message(buffer, length);
-    LOG_TRC("handling incoming [" << getAbbreviatedMessage(message) << ']');
+    // The answer of a sign-in holds the user's authorization code, which stays out of the log.
+    const bool signInAnswer = _heldInput && message.starts_with("signin ");
+    LOG_TRC("handling incoming ["
+            << (signInAnswer ? std::string("signin") : getAbbreviatedMessage(message)) << ']');
     const std::string firstLine = getFirstLine(message);
     const StringVector tokens = StringVector::tokenize(firstLine.data(), firstLine.size());
 
@@ -1937,6 +1957,32 @@ bool ClientSession::_handleInput(const char *buffer, std::size_t length)
         sendTextFrameAndLogError("error: cmd=empty kind=unknown");
         return false;
     }
+
+#if !MOBILEAPP
+    if (_heldInput)
+    {
+        if (tokens.equals(0, "signin"))
+        {
+            docBroker->finishFilePluginSignIn(getId(),
+                                              tokens.size() == 2 ? tokens[1] : std::string());
+            return true;
+        }
+
+        std::size_t held = length;
+        for (const std::vector<char>& earlier : *_heldInput)
+            held += earlier.size();
+        if (_heldInput->size() >= MaxHeldMessages || held > MaxHeldInput)
+        {
+            LOG_WRN("Session " << getName() << " sent too much before its user signed in");
+            closeFrame();
+            shutdownGoingAway("too much input before the sign-in");
+            return false;
+        }
+
+        _heldInput->emplace_back(buffer, buffer + length);
+        return true;
+    }
+#endif // !MOBILEAPP
 
     if (docBroker->handleAppMessage(client_from_this(), tokens, firstLine))
         return true;
@@ -7212,7 +7258,8 @@ void ClientSession::dumpState(std::ostream& os)
        << "\n\t\tisViewLoaded: " << isViewLoaded()
        << "\n\t\tisDocumentOwner: " << isDocumentOwner()
        << "\n\t\tstate: " << name(_state)
-       << "\n\t\tisRemoved: " << _isRemoved;
+       << "\n\t\tisRemoved: " << _isRemoved
+       << "\n\t\theldInput: " << (_heldInput ? _heldInput->size() : 0);
 
     _auth.dumpState(os);
 

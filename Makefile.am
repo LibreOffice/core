@@ -274,6 +274,7 @@ coolwsd_sources = \
                   wsd/DocumentBroker.cpp \
                   wsd/Extensions.cpp \
                   wsd/FilePlugin.cpp \
+                  wsd/FilePluginSignIn.cpp \
                   wsd/FileServer.cpp \
                   wsd/FileServerUtil.cpp \
                   wsd/HealthCheck.cpp \
@@ -388,6 +389,7 @@ wsd_headers = \
               wsd/Exceptions.hpp \
               wsd/Extensions.hpp \
               wsd/FilePlugin.hpp \
+              wsd/FilePluginSignIn.hpp \
               wsd/FileServer.hpp \
               wsd/HealthCheck.hpp \
               wsd/HostUtil.hpp \

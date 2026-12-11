@@ -1476,6 +1476,14 @@ resetaccesstoken <token=<accessToken>> [<expiryEpoch>]
     - <token>: The new access token that replaces the previous one.
     - <expiryEpoch>: The time from Unix/Javascript epoch when the access token will expire. Optional. 0 means unknown/missing.
 
+signin <query>
+
+    The answer of the sign-in that "signin:" asked for.
+
+    - <query>: the query string that the sign-in window came back with.
+
+    The load goes on once the sign-in succeeds. Otherwise the reply is "signin: <address> retry".
+
 renamefile <filename=<newFilename>>
 
     Requests a file rename operation.
@@ -2565,6 +2573,16 @@ signaturestatus: <sign status>
 shapeselectioncontent: <content>
 
     Current selection's content
+
+signin: <address> [retry]
+
+    The user signs in before the document loads, in a window that the client opens at
+    <address> from a click. That window posts { MessageId: 'signin', Query: <query> } to the
+    client, which answers with "signin <query>". The client takes the post only from this
+    server's origin and from the window that it opened.
+    retry: the last sign-in did not succeed.
+    Error: "error: cmd=internal kind=signinfailed" when no sign-in can start, or none
+    succeeded in time or in 5 attempts.
 
 mobile: <event>
 

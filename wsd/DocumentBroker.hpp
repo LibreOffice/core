@@ -600,6 +600,18 @@ public:
     /// thread. A broker destroyed before the answer gives none.
     void askFilePluginAboutJoin(const std::shared_ptr<ClientSession>& session,
                                 std::function<void(FilePlugin::Access)> onAnswer);
+
+    /// Holds session until its user has signed in through the file plugin, and then gives
+    /// onSignedIn Allowed in this broker's thread, or Failed when no sign-in can start. userId is
+    /// the user that the WOPI host named. redirect is where the identity provider sends the
+    /// sign-in window back.
+    void signInThroughFilePlugin(const std::shared_ptr<ClientSession>& session,
+                                 const std::string& userId, const std::string& redirect,
+                                 std::function<void(FilePlugin::Access)> onSignedIn);
+
+    /// Finishes the sign-in that the session with sessionId waits for. callbackQuery is the
+    /// query string that the identity provider sent the sign-in window back with.
+    void finishFilePluginSignIn(const std::string& sessionId, const std::string& callbackQuery);
 #endif
 
     /// Add a callback to be invoked in our polling thread. Returns false when that
@@ -2525,7 +2537,49 @@ private:
     /// The security label changes that the file plugin is told of, until it answers.
     std::map<std::uint64_t, std::unique_ptr<FilePlugin::Question>> _labelQuestions;
     std::uint64_t _labelQuestionCount = 0;
+
+    /// A session that waits for its user to sign in through the file plugin.
+    struct SignInWait
+    {
+        std::shared_ptr<ClientSession> session;
+        std::string userId; ///< The user that the WOPI host named.
+        std::string redirect; ///< Where the identity provider sends the sign-in window back.
+        std::function<void(FilePlugin::Access)> onSignedIn;
+        int attempts = 0; ///< How often the user started to sign in.
+        std::string state; ///< The state parameter of the sign-in that runs, or empty.
+        std::string pending; ///< What the plugin needs again to finish that sign-in.
+        std::unique_ptr<FilePlugin::Question> question;
+        /// When the session stops waiting, signed in or not, or empty for no limit.
+        std::chrono::steady_clock::time_point deadline;
+    };
+
+    /// The sessions that wait for their user to sign in through the file plugin, by session id.
+    std::map<std::string, SignInWait> _signInWaits;
+
+    /// Starts a new sign-in for the session with sessionId, after a failed one when retry.
+    void startFilePluginSignIn(const std::string& sessionId, bool retry);
+    void answerFilePluginSignInStart(const std::string& sessionId, bool retry,
+                                     FilePlugin::Access access,
+                                     const FilePlugin::SignInWindow& window);
+    void answerFilePluginSignInFinish(const std::string& sessionId, FilePlugin::Access access);
+    /// Ends the sign-in of the session with sessionId and gives its onSignedIn Failed. The
+    /// session waits on until it is removed, so that removing it decides about the document.
+    void failFilePluginSignIn(const std::string& sessionId);
+    /// Fails every sign-in that still waits.
+    void failFilePluginSignIns();
+    /// Fails the sign-ins that are past their deadline at now.
+    void expireFilePluginSignIns(std::chrono::steady_clock::time_point now);
 #endif // !MOBILEAPP
+
+    /// Whether a session waits for its user to sign in through the file plugin.
+    bool hasSignInWaits() const
+    {
+#if !MOBILEAPP
+        return !_signInWaits.empty();
+#else
+        return false;
+#endif
+    }
 
     /// Security-label changes are numbered, so that we know which of them a file holds.
     /// The latest change, the one current when the last save was asked for, the one in the

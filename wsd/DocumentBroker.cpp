@@ -58,6 +58,7 @@
 #endif
 #include <wsd/Exceptions.hpp>
 #include <wsd/FilePlugin.hpp>
+#include <wsd/FilePluginSignIn.hpp>
 #include <wsd/FileServer.hpp>
 #include <wsd/HostUtil.hpp>
 #include <wsd/PlatformDesktop.hpp>
@@ -593,6 +594,8 @@ void DocumentBroker::pollThread()
         // nothing else does while the document is idle.
         for (const auto& it : _previewSessions)
             capPollTimeout(it.second->nextDeadline());
+        for (const auto& it : _signInWaits)
+            capPollTimeout(it.second.deadline);
 #endif
 
         // A parked session's deadline has to wake the poll too, since its browser is away and
@@ -710,6 +713,13 @@ void DocumentBroker::pollThread()
             loadDeadline = now + limit_load_secs;
             continue;
         }
+
+#if !MOBILEAPP
+        expireFilePluginSignIns(now);
+        // The load starts once a user has signed in.
+        if (!_signInWaits.empty() && _sessions.empty())
+            loadDeadline = now + limit_load_secs;
+#endif // !MOBILEAPP
 
         if (!isLoaded() && (limit_load_secs > std::chrono::seconds::zero()) && (now > loadDeadline))
         {
@@ -836,7 +846,7 @@ void DocumentBroker::pollThread()
                 // unsaved changes stay in memory until a view comes back, because a save
                 // needs a session to go through. A document that never finished loading
                 // is ended as usual, detached or not.
-                else if (_sessions.empty() && !(isDetached() && isLoaded()) &&
+                else if (_sessions.empty() && !hasSignInWaits() && !(isDetached() && isLoaded()) &&
                          (isLoaded() || _docState.isMarkedToDestroy()))
                 {
                     if (!isLoaded())
@@ -1224,6 +1234,9 @@ void DocumentBroker::pollThread()
     }
 
     failLoadingSessions(/*remove=*/false);
+#if !MOBILEAPP
+    failFilePluginSignIns();
+#endif // !MOBILEAPP
 
     // The polling thread is ending and the sessions go with it, so a request that installed a
     // responder and has not been answered is answered here. This runs on this broker's own poll
@@ -6122,7 +6135,7 @@ std::size_t DocumentBroker::addSession(const std::shared_ptr<ClientSession>& ses
                 << _docKey << "] with URI ["
                 << Anonymizer::anonymizeUrl(session->getPublicUri().toString())
                 << "]: " << exc.what());
-        if (_sessions.empty())
+        if (_sessions.empty() && !hasSignInWaits())
         {
             LOG_INF("Doc [" << _docKey << "] has no more sessions. Marking to destroy.");
             _docState.markToDestroy();
@@ -6187,6 +6200,18 @@ std::size_t DocumentBroker::removeSession(const std::shared_ptr<ClientSession>& 
     }
 
     const std::string id = session->getId();
+#if !MOBILEAPP
+    // A session that waits for its user to sign in has no view yet, so it has nothing to save
+    // or disconnect. A document that no other session opened ends with it.
+    if (_signInWaits.contains(id))
+    {
+        _signInWaits.erase(id);
+        if (_sessions.empty() && _signInWaits.empty() && !isLoaded())
+            _docState.markToDestroy();
+        return _sessions.size();
+    }
+#endif // !MOBILEAPP
+
     try
     {
         // A session that was removed before has had its save, the upload of its presets and the
@@ -6326,7 +6351,7 @@ std::size_t DocumentBroker::removeSession(const std::shared_ptr<ClientSession>& 
                 LOG_DBG("Removing last session and will unload after saving and uploading. Setting "
                         "UnloadRequested flag.");
             }
-            else if (_sessions.empty())
+            else if (_sessions.empty() && !hasSignInWaits())
             {
                 // Nothing to save, and we were the last.
                 _docState.markToDestroy();
@@ -9859,6 +9884,207 @@ void DocumentBroker::tellFilePluginLabelChanged(const std::shared_ptr<ClientSess
     if (question)
         _labelQuestions.emplace(id, std::move(question));
 }
+
+namespace
+{
+/// How often a session's user can start to sign in.
+constexpr int MaxSignInAttempts = 5;
+
+/// The state parameter of callbackQuery, or empty when it does not have exactly one.
+std::string stateOfSignInAnswer(const std::string& callbackQuery)
+{
+    std::string state;
+    int states = 0;
+    try
+    {
+        Poco::URI callback;
+        callback.setRawQuery(callbackQuery);
+        for (const auto& [name, value] : callback.getQueryParameters())
+        {
+            if (name == "state")
+            {
+                state = value;
+                ++states;
+            }
+        }
+    }
+    catch (const Poco::Exception&)
+    {
+        return std::string();
+    }
+
+    return states == 1 ? state : std::string();
+}
+} // namespace
+
+void DocumentBroker::signInThroughFilePlugin(const std::shared_ptr<ClientSession>& session,
+                                             const std::string& userId,
+                                             const std::string& redirect,
+                                             std::function<void(FilePlugin::Access)> onSignedIn)
+{
+    ASSERT_CORRECT_THREAD();
+
+    const std::string sessionId = session->getId();
+    LOG_INF("Session [" << sessionId << "] of docKey [" << _docKey
+                        << "] waits for its user to sign in through the file plugin");
+    SignInWait& wait = _signInWaits[sessionId];
+    wait.session = session;
+    wait.userId = userId;
+    wait.redirect = redirect;
+    wait.onSignedIn = std::move(onSignedIn);
+    if (const std::chrono::seconds limit = FilePluginSignIn::getWaitLimit(); limit.count() > 0)
+        wait.deadline = std::chrono::steady_clock::now() + limit;
+    startFilePluginSignIn(sessionId, /*retry=*/false);
+}
+
+void DocumentBroker::startFilePluginSignIn(const std::string& sessionId, bool retry)
+{
+    ASSERT_CORRECT_THREAD();
+
+    const auto it = _signInWaits.find(sessionId);
+    if (it == _signInWaits.end())
+        return;
+
+    SignInWait& wait = it->second;
+    if (++wait.attempts > MaxSignInAttempts)
+    {
+        LOG_WRN("The user of session [" << sessionId << "] of docKey [" << _docKey
+                                        << "] did not sign in after " << MaxSignInAttempts
+                                        << " attempts");
+        failFilePluginSignIn(sessionId);
+        return;
+    }
+
+    wait.state = Util::rng::getHexString(32);
+    wait.pending.clear();
+    wait.question = FilePlugin::startSignIn(
+        wait.session->getAuthorization(), wait.redirect, wait.state, wait.userId, _poll,
+        [this, sessionId, retry](FilePlugin::Access access, const FilePlugin::SignInWindow& window)
+        { answerFilePluginSignInStart(sessionId, retry, access, window); });
+}
+
+void DocumentBroker::answerFilePluginSignInStart(const std::string& sessionId, bool retry,
+                                                 FilePlugin::Access access,
+                                                 const FilePlugin::SignInWindow& window)
+{
+    ASSERT_CORRECT_THREAD();
+
+    const auto it = _signInWaits.find(sessionId);
+    if (it == _signInWaits.end())
+        return;
+
+    SignInWait& wait = it->second;
+    wait.question.reset();
+    // The address is one word of the message to the client.
+    if (access != FilePlugin::Access::Allowed || window.url.find(' ') != std::string::npos)
+    {
+        LOG_ERR("The file plugin cannot start a sign-in for session ["
+                << sessionId << "] of docKey [" << _docKey << ']');
+        failFilePluginSignIn(sessionId);
+        return;
+    }
+
+    wait.pending = window.pending;
+    wait.session->sendTextFrame("signin: " + window.url + (retry ? " retry" : ""));
+}
+
+void DocumentBroker::finishFilePluginSignIn(const std::string& sessionId,
+                                            const std::string& callbackQuery)
+{
+    ASSERT_CORRECT_THREAD();
+
+    const auto it = _signInWaits.find(sessionId);
+    if (it == _signInWaits.end() || !it->second.onSignedIn || it->second.question)
+        return;
+
+    SignInWait& wait = it->second;
+    if (wait.state.empty() || stateOfSignInAnswer(callbackQuery) != wait.state)
+    {
+        LOG_WRN("Session [" << sessionId << "] of docKey [" << _docKey
+                            << "] sent the answer of a sign-in that it does not wait for");
+        startFilePluginSignIn(sessionId, /*retry=*/true);
+        return;
+    }
+
+    // A sign-in is answered once.
+    wait.state.clear();
+    wait.question =
+        FilePlugin::finishSignIn(wait.session->getAuthorization(), wait.pending, callbackQuery,
+                                 wait.userId, _poll, [this, sessionId](FilePlugin::Access access)
+                                 { answerFilePluginSignInFinish(sessionId, access); });
+}
+
+void DocumentBroker::answerFilePluginSignInFinish(const std::string& sessionId,
+                                                  FilePlugin::Access access)
+{
+    ASSERT_CORRECT_THREAD();
+
+    const auto it = _signInWaits.find(sessionId);
+    if (it == _signInWaits.end())
+        return;
+
+    if (access != FilePlugin::Access::Allowed)
+    {
+        LOG_WRN("The sign-in of session [" << sessionId << "] of docKey [" << _docKey
+                                           << "] ended with " << access << ", starting again");
+        startFilePluginSignIn(sessionId, /*retry=*/true);
+        return;
+    }
+
+    LOG_INF("The user of session [" << sessionId << "] of docKey [" << _docKey
+                                    << "] signed in through the file plugin");
+    std::function<void(FilePlugin::Access)> onSignedIn = std::move(it->second.onSignedIn);
+    _signInWaits.erase(it);
+    onSignedIn(FilePlugin::Access::Allowed);
+}
+
+void DocumentBroker::failFilePluginSignIn(const std::string& sessionId)
+{
+    ASSERT_CORRECT_THREAD();
+
+    const auto it = _signInWaits.find(sessionId);
+    if (it == _signInWaits.end() || !it->second.onSignedIn)
+        return;
+
+    SignInWait& wait = it->second;
+    wait.question.reset();
+    wait.state.clear();
+    std::function<void(FilePlugin::Access)> onSignedIn = std::move(wait.onSignedIn);
+    wait.onSignedIn = nullptr;
+    onSignedIn(FilePlugin::Access::Failed);
+}
+
+void DocumentBroker::failFilePluginSignIns()
+{
+    ASSERT_CORRECT_THREAD();
+
+    std::vector<std::string> waiting;
+    for (const auto& [sessionId, wait] : _signInWaits)
+        waiting.push_back(sessionId);
+
+    for (const std::string& sessionId : waiting)
+        failFilePluginSignIn(sessionId);
+}
+
+void DocumentBroker::expireFilePluginSignIns(std::chrono::steady_clock::time_point now)
+{
+    ASSERT_CORRECT_THREAD();
+
+    std::vector<std::string> expired;
+    for (const auto& [sessionId, wait] : _signInWaits)
+    {
+        if (wait.onSignedIn && wait.deadline != std::chrono::steady_clock::time_point() &&
+            now > wait.deadline)
+            expired.push_back(sessionId);
+    }
+
+    for (const std::string& sessionId : expired)
+    {
+        LOG_WRN("The user of session [" << sessionId << "] of docKey [" << _docKey
+                                        << "] did not sign in in time");
+        failFilePluginSignIn(sessionId);
+    }
+}
 #endif // !MOBILEAPP
 
 std::vector<std::shared_ptr<ClientSession>> DocumentBroker::getSessionsTestOnlyUnsafe()
@@ -9924,6 +10150,7 @@ void DocumentBroker::dumpState(std::ostream& os)
     os << "\n  num sessions: " << _sessions.size();
 #if !MOBILEAPP
     os << "\n  file plugin join questions: " << _joinQuestions.size();
+    os << "\n  file plugin sign-in waits: " << _signInWaits.size();
     _remoteLinks.dumpState(os);
 #endif
     os << "\n  createTime: " << Util::getTimeForLog(now, _createTime);

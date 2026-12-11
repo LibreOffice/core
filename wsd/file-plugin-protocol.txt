@@ -85,21 +85,28 @@ signin start REDIRECT
 
     Optional, listed in "commands" as "signin". With it, a session that comes through a WebSocket
     signs in before "in" or "join" runs for it, and other sessions, such as previews, run with an
-    empty FILE_PLUGIN_CREDENTIAL. Run when the user starts to sign in. 77 or a failure of
-    "signin start" or "signin finish" ends the sign-in, and the user may start again.
-    REDIRECT: where the identity provider sends the sign-in window back.
+    empty FILE_PLUGIN_CREDENTIAL. Run when the user starts to sign in, at most 5 times for a
+    session. 77 or a failure of "signin start" ends the session. After 77 or a failure of
+    "signin finish" the user starts again.
+    The sign-in window gives its answer to the document that opened it. A
+    Cross-Origin-Opener-Policy of same-origin, on the page of the WOPI host or at the identity
+    provider, parts the two, and no sign-in succeeds.
+    REDIRECT: where the identity provider sends the sign-in window back, /cool/signin/callback
+    at the address that the client reached coolwsd by. The identity provider has to allow it.
     In the environment:
         SIGNIN_STATE: the state parameter to give the identity provider.
         WOPI_USER_ID: the UserId that CheckFileInfo gave for the user.
     Prints:
         url=URL
         pending=PENDING
-    URL: the identity provider's sign-in address, which coolwsd opens in a separate window.
+    URL: the identity provider's sign-in address, without a space, which the client opens in a
+    separate window.
     PENDING: data for "signin finish", such as the PKCE verifier.
 
 signin finish
 
-    Run when the sign-in window comes back to REDIRECT with SIGNIN_STATE.
+    Run when the client sends what the sign-in window came back to REDIRECT with, and its state
+    is SIGNIN_STATE.
     In the environment:
         SIGNIN_PENDING: PENDING from "signin start".
         SIGNIN_CALLBACK: the query string that the window came back with, as received, without
@@ -107,4 +114,4 @@ signin finish
         WOPI_USER_ID: the UserId that CheckFileInfo gave for the user.
     Prints:
         credential=CREDENTIAL
-    Exits with 77 when the user who signed in is not WOPI_USER_ID.
+    Exits with 77 to refuse the user who signed in.

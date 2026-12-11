@@ -67,6 +67,7 @@ $(eval $(call gb_StaticLibrary_add_generated_exception_objects,wsd, \
     wsd/DocumentBroker \
     wsd/Extensions \
     wsd/FilePlugin \
+    wsd/FilePluginSignIn \
     wsd/FileServer \
     wsd/FileServerUtil \
     wsd/HealthCheck \
