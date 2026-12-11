@@ -273,6 +273,11 @@ bool RTFDocumentImpl::dispatchParagraphSprmValue(RTFKeyword nKeyword, int nParam
                  "table nesting depth " << nParam << " limited to " << nMaxTableDepth);
         nParam = nMaxTableDepth;
     }
+    else if (nKeyword == RTFKeyword::ITAP && nParam < 0)
+    {
+        SAL_WARN("writerfilter.rtf", "negative table nesting depth " << nParam);
+        nParam = 0;
+    }
 
     int nSprm = 0;
     tools::SvRef<RTFValue> pIntValue(new RTFValue(nParam));
