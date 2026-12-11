@@ -184,10 +184,8 @@ public:
     void setOwningAccessible(const rtl::Reference<comphelper::OAccessible>& rpAcc);
 
     /// retrieves a wrapper for the given accessible
-    css::uno::Reference< css::accessibility::XAccessible >
-            getAccessibleWrapperFor(
-                const css::uno::Reference< css::accessibility::XAccessible >& _rxKey
-            );
+    rtl::Reference<OAccessibleWrapper>
+    getAccessibleWrapperFor(const css::uno::Reference<css::accessibility::XAccessible>& _rxKey);
 
     /// erases the given key from the map (if it is present there)
     void    removeFromCache( const css::uno::Reference< css::accessibility::XAccessible >& _rxKey );

@@ -82,9 +82,8 @@ void OWrappedAccessibleChildrenManager::invalidateAll( )
     m_aChildrenMap.clear();
 }
 
-
-Reference< XAccessible > OWrappedAccessibleChildrenManager::getAccessibleWrapperFor(
-    const Reference< XAccessible >& _rxKey )
+rtl::Reference<OAccessibleWrapper>
+OWrappedAccessibleChildrenManager::getAccessibleWrapperFor(const Reference<XAccessible>& _rxKey)
 {
     if( !_rxKey.is() )
         return {};
@@ -139,7 +138,8 @@ void OWrappedAccessibleChildrenManager::implTranslateChildEventValue( const Any&
     _rOutValue.clear();
     Reference< XAccessible > xChild;
     if ( _rInValue >>= xChild )
-        _rOutValue <<= getAccessibleWrapperFor( xChild );
+        _rOutValue <<= css::uno::Reference<css::accessibility::XAccessible>(
+            getAccessibleWrapperFor(xChild));
 }
 
 
