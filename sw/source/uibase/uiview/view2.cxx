@@ -36,6 +36,8 @@
 #include <SwCapObjType.hxx>
 #include <SwStyleNameMapper.hxx>
 #include <docary.hxx>
+#include <drawsh.hxx>
+#include <drformsh.hxx>
 #include <hintids.hxx>
 #include <SwRewriter.hxx>
 #include <numrule.hxx>
@@ -1749,6 +1751,18 @@ void SwView::Execute(SfxRequest &rReq)
         case FN_SORT_CHAPTERS:
         {
             m_pWrtShell->SortChapters();
+        }
+        break;
+        case SID_SWITCH_FORM_CONTEXT:
+        {
+            m_pShell = new SwDrawFormShell( *this );
+            GetViewFrame().GetDispatcher()->Push( *m_pShell );
+        }
+        break;
+        case SID_SWITCH_DRAWING_CONTEXT:
+        {
+            m_pShell = new SwDrawShell( *this );
+            GetViewFrame().GetDispatcher()->Push( *m_pShell );
         }
         break;
         default:

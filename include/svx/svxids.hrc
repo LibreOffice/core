@@ -1137,8 +1137,11 @@ class XFillGradientItem;
 #define SID_ATTR_REFLECTION_END_TRANSPARENCY            ( SID_SVX_START + 1265 )
 #define SID_ATTR_REFLECTION_END_POSITION                ( SID_SVX_START + 1266 )
 
+#define SID_SWITCH_FORM_CONTEXT                         ( SID_SVX_START + 1267 )
+#define SID_SWITCH_DRAWING_CONTEXT                      ( SID_SVX_START + 1268 )
+
 // IMPORTANT NOTE: adjust SID_SVX_FIRSTFREE, when adding new slot id
-#define SID_SVX_FIRSTFREE                               ( SID_SVX_START + 1266 + 1 )
+#define SID_SVX_FIRSTFREE                               ( SID_SVX_START + 1268 + 1 )
 
 // Overflow check for slot IDs
 #if SID_SVX_FIRSTFREE > SID_SVX_END

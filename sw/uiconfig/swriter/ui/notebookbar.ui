@@ -4777,8 +4777,8 @@
                       </packing>
                     </child>
                     <child>
-                      <!-- n-columns=3 n-rows=3 -->
-                      <object class="GtkGrid" id="gdInsertDrawingObjects">
+                      <!-- n-columns=3 n-rows=2 -->
+                      <object class="GtkGrid" id="gdInsertOtherControls">
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="margin-start">3</property>
@@ -4788,23 +4788,23 @@
                         <property name="row-spacing">3</property>
                         <property name="column-spacing">3</property>
                         <child>
-                          <object class="GtkLabel" id="lbInsertDrawingObjects">
+                          <object class="GtkLabel" id="lbInsertOtherControls">
                             <property name="visible">True</property>
                             <property name="can-focus">False</property>
                             <property name="valign">end</property>
                             <property name="vexpand">True</property>
-                            <property name="label" translatable="yes" context="TabbedWriter|labelInsertDrawingObjects">Drawing Objects</property>
+                            <property name="label" translatable="yes" context="TabbedWriter|labelInsertOther">Controls</property>
                             <attributes>
                               <attribute name="style" value="italic"/>
                               <attribute name="scale" value="0.9"/>
                             </attributes>
                             <accessibility>
-                              <relation type="label-for" target="gdInsertDrawingObjects"/>
+                              <relation type="label-for" target="gdInsertOtherControls"/>
                             </accessibility>
                           </object>
                           <packing>
                             <property name="left-attach">0</property>
-                            <property name="top-attach">2</property>
+                            <property name="top-attach">1</property>
                             <property name="width">2</property>
                           </packing>
                         </child>
@@ -4817,39 +4817,25 @@
                           <packing>
                             <property name="left-attach">2</property>
                             <property name="top-attach">0</property>
-                            <property name="height">3</property>
+                            <property name="height">2</property>
                           </packing>
                         </child>
                         <child>
-                          <object class="sfxlo-NotebookbarToolBox" id="bxInsertShapes1">
+                          <object class="sfxlo-NotebookbarToolBox" id="bxInsertDrawings">
                             <property name="visible">True</property>
                             <property name="can-focus">False</property>
                             <property name="toolbar-style">icons</property>
+                            <property name="valign">center</property>
+                            <property name="vexpand">True</property>
+                            <property name="toolbar-style">both</property>
                             <property name="show-arrow">False</property>
+                            <property name="icon_size">3</property>
                             <child>
-                              <object class="GtkToolButton" id="btnInsertLine">
+                              <object class="GtkToolButton" id="btnSwitchDrawingContext">
                                 <property name="visible">True</property>
-                                <property name="action-name">.uno:Line</property>
-                              </object>
-                              <packing>
-                                <property name="expand">True</property>
-                                <property name="homogeneous">True</property>
-                              </packing>
-                            </child>
-                            <child>
-                              <object class="GtkToolButton" id="btnInsertConnectorToolbox">
-                                <property name="visible">True</property>
-                                <property name="action-name">.uno:ConnectorToolbox</property>
-                              </object>
-                              <packing>
-                                <property name="expand">False</property>
-                                <property name="homogeneous">True</property>
-                              </packing>
-                            </child>
-                            <child>
-                              <object class="GtkToolButton" id="btnInsertArrowsToolbox">
-                                <property name="visible">True</property>
-                                <property name="action-name">.uno:ArrowsToolbox</property>
+                                <property name="can-focus">False</property>
+                                <property name="action-name">.uno:SwitchDrawingContext</property>
+                                <property name="use-underline">True</property>
                               </object>
                               <packing>
                                 <property name="expand">False</property>
@@ -4863,45 +4849,21 @@
                           </packing>
                         </child>
                         <child>
-                          <object class="sfxlo-NotebookbarToolBox" id="bxInsertShapes2">
+                          <object class="sfxlo-NotebookbarToolBox" id="bxInsertForms">
                             <property name="visible">True</property>
                             <property name="can-focus">False</property>
                             <property name="toolbar-style">icons</property>
+                            <property name="valign">center</property>
+                            <property name="vexpand">True</property>
+                            <property name="toolbar-style">both</property>
                             <property name="show-arrow">False</property>
+                            <property name="icon_size">3</property>
                             <child>
-                              <object class="GtkToolButton" id="btnInsertBasicShapes.rectangle">
+                              <object class="GtkToolButton" id="btnSwitchFormContext">
                                 <property name="visible">True</property>
-                                <property name="action-name">.uno:BasicShapes.rectangle</property>
-                              </object>
-                              <packing>
-                                <property name="expand">True</property>
-                                <property name="homogeneous">True</property>
-                              </packing>
-                            </child>
-                            <child>
-                              <object class="GtkToolButton" id="btnInsertBasicShapes.ellipse">
-                                <property name="visible">True</property>
-                                <property name="action-name">.uno:BasicShapes.ellipse</property>
-                              </object>
-                              <packing>
-                                <property name="expand">True</property>
-                                <property name="homogeneous">True</property>
-                              </packing>
-                            </child>
-                            <child>
-                              <object class="GtkToolButton" id="btnInsertDrawCaption">
-                                <property name="visible">True</property>
-                                <property name="action-name">.uno:DrawCaption</property>
-                              </object>
-                              <packing>
-                                <property name="expand">True</property>
-                                <property name="homogeneous">True</property>
-                              </packing>
-                            </child>
-                            <child>
-                              <object class="GtkToolButton" id="btnInsertLineToolbox">
-                                <property name="visible">True</property>
-                                <property name="action-name">.uno:LineToolbox</property>
+                                <property name="can-focus">False</property>
+                                <property name="action-name">.uno:SwitchFormContext</property>
+                                <property name="use-underline">True</property>
                               </object>
                               <packing>
                                 <property name="expand">False</property>
@@ -4910,92 +4872,12 @@
                             </child>
                           </object>
                           <packing>
-                            <property name="left-attach">0</property>
-                            <property name="top-attach">1</property>
-                          </packing>
-                        </child>
-                        <child>
-                          <object class="sfxlo-NotebookbarToolBox" id="bxInsertShapes3">
-                            <property name="visible">True</property>
-                            <property name="can-focus">False</property>
-                            <child>
-                              <object class="GtkToolButton" id="btnInsertBasicShapes">
-                                <property name="visible">True</property>
-                                <property name="action-name">.uno:BasicShapes</property>
-                              </object>
-                              <packing>
-                                <property name="expand">True</property>
-                                <property name="homogeneous">True</property>
-                              </packing>
-                            </child>
-                            <child>
-                              <object class="GtkToolButton" id="btnInsertSymbolShapes">
-                                <property name="visible">True</property>
-                                <property name="action-name">.uno:SymbolShapes</property>
-                              </object>
-                              <packing>
-                                <property name="expand">True</property>
-                                <property name="homogeneous">True</property>
-                              </packing>
-                            </child>
-                            <child>
-                              <object class="GtkToolButton" id="btnInsertArrowShapes">
-                                <property name="visible">True</property>
-                                <property name="action-name">.uno:ArrowShapes</property>
-                              </object>
-                              <packing>
-                                <property name="expand">True</property>
-                                <property name="homogeneous">True</property>
-                              </packing>
-                            </child>
-                          </object>
-                          <packing>
                             <property name="left-attach">1</property>
                             <property name="top-attach">0</property>
-                          </packing>
-                        </child>
-                        <child>
-                          <object class="sfxlo-NotebookbarToolBox" id="bxInsertShapes4">
-                            <property name="visible">True</property>
-                            <property name="can-focus">False</property>
-                            <child>
-                              <object class="GtkToolButton" id="btnInsertStarShapes">
-                                <property name="visible">True</property>
-                                <property name="action-name">.uno:StarShapes</property>
-                              </object>
-                              <packing>
-                                <property name="expand">True</property>
-                                <property name="homogeneous">True</property>
-                              </packing>
-                            </child>
-                            <child>
-                              <object class="GtkToolButton" id="btnInsertCalloutShapes">
-                                <property name="visible">True</property>
-                                <property name="action-name">.uno:CalloutShapes</property>
-                              </object>
-                              <packing>
-                                <property name="expand">True</property>
-                                <property name="homogeneous">True</property>
-                              </packing>
-                            </child>
-                            <child>
-                              <object class="GtkToolButton" id="btnInsertFlowChartShapes">
-                                <property name="visible">True</property>
-                                <property name="action-name">.uno:FlowChartShapes</property>
-                              </object>
-                              <packing>
-                                <property name="expand">True</property>
-                                <property name="homogeneous">True</property>
-                              </packing>
-                            </child>
-                          </object>
-                          <packing>
-                            <property name="left-attach">1</property>
-                            <property name="top-attach">1</property>
                           </packing>
                         </child>
                         <accessibility>
-                          <relation type="labelled-by" target="lbInsertDrawingObjects"/>
+                          <relation type="labelled-by" target="lbInsertOtherControls"/>
                         </accessibility>
                       </object>
                       <packing>
@@ -10459,7 +10341,235 @@
                     <property name="can-focus">False</property>
                     <child>
                       <!-- n-columns=3 n-rows=3 -->
-                      <object class="GtkGrid" id="gdDraw">
+                      <object class="GtkGrid" id="gdDrawDrawingObjects">
+                        <property name="visible">True</property>
+                        <property name="can-focus">False</property>
+                        <property name="margin-start">3</property>
+                        <property name="margin-end">6</property>
+                        <property name="margin-top">6</property>
+                        <property name="margin-bottom">6</property>
+                        <property name="row-spacing">3</property>
+                        <property name="column-spacing">3</property>
+                        <child>
+                          <object class="GtkLabel" id="lbDrawDrawingObjects">
+                            <property name="visible">True</property>
+                            <property name="can-focus">False</property>
+                            <property name="valign">end</property>
+                            <property name="vexpand">True</property>
+                            <property name="label" translatable="yes" context="TabbedWriter|labelDrawDrawingObjects">Drawing Objects</property>
+                            <attributes>
+                              <attribute name="style" value="italic"/>
+                              <attribute name="scale" value="0.9"/>
+                            </attributes>
+                            <accessibility>
+                              <relation type="label-for" target="gdDrawDrawingObjects"/>
+                            </accessibility>
+                          </object>
+                          <packing>
+                            <property name="left-attach">0</property>
+                            <property name="top-attach">2</property>
+                            <property name="width">2</property>
+                          </packing>
+                        </child>
+                        <child>
+                          <object class="GtkSeparator">
+                            <property name="visible">True</property>
+                            <property name="can-focus">False</property>
+                            <property name="orientation">vertical</property>
+                          </object>
+                          <packing>
+                            <property name="left-attach">2</property>
+                            <property name="top-attach">0</property>
+                            <property name="height">3</property>
+                          </packing>
+                        </child>
+                        <child>
+                          <object class="sfxlo-NotebookbarToolBox" id="bxDrawShapes1">
+                            <property name="visible">True</property>
+                            <property name="can-focus">False</property>
+                            <property name="toolbar-style">icons</property>
+                            <property name="show-arrow">False</property>
+                            <child>
+                              <object class="GtkToolButton" id="btnInsertLine">
+                                <property name="visible">True</property>
+                                <property name="action-name">.uno:Line</property>
+                              </object>
+                              <packing>
+                                <property name="expand">True</property>
+                                <property name="homogeneous">True</property>
+                              </packing>
+                            </child>
+                            <child>
+                              <object class="GtkToolButton" id="btnDrawConnectorToolbox">
+                                <property name="visible">True</property>
+                                <property name="action-name">.uno:ConnectorToolbox</property>
+                              </object>
+                              <packing>
+                                <property name="expand">False</property>
+                                <property name="homogeneous">True</property>
+                              </packing>
+                            </child>
+                            <child>
+                              <object class="GtkToolButton" id="btnDrawArrowsToolbox">
+                                <property name="visible">True</property>
+                                <property name="action-name">.uno:ArrowsToolbox</property>
+                              </object>
+                              <packing>
+                                <property name="expand">False</property>
+                                <property name="homogeneous">True</property>
+                              </packing>
+                            </child>
+                          </object>
+                          <packing>
+                            <property name="left-attach">0</property>
+                            <property name="top-attach">0</property>
+                          </packing>
+                        </child>
+                        <child>
+                          <object class="sfxlo-NotebookbarToolBox" id="bxDrawShapes2">
+                            <property name="visible">True</property>
+                            <property name="can-focus">False</property>
+                            <property name="toolbar-style">icons</property>
+                            <property name="show-arrow">False</property>
+                            <child>
+                              <object class="GtkToolButton" id="btnDrawBasicShapes.rectangle">
+                                <property name="visible">True</property>
+                                <property name="action-name">.uno:BasicShapes.rectangle</property>
+                              </object>
+                              <packing>
+                                <property name="expand">True</property>
+                                <property name="homogeneous">True</property>
+                              </packing>
+                            </child>
+                            <child>
+                              <object class="GtkToolButton" id="btnDrawBasicShapes.ellipse">
+                                <property name="visible">True</property>
+                                <property name="action-name">.uno:BasicShapes.ellipse</property>
+                              </object>
+                              <packing>
+                                <property name="expand">True</property>
+                                <property name="homogeneous">True</property>
+                              </packing>
+                            </child>
+                            <child>
+                              <object class="GtkToolButton" id="btnDrawDrawCaption">
+                                <property name="visible">True</property>
+                                <property name="action-name">.uno:DrawCaption</property>
+                              </object>
+                              <packing>
+                                <property name="expand">True</property>
+                                <property name="homogeneous">True</property>
+                              </packing>
+                            </child>
+                            <child>
+                              <object class="GtkToolButton" id="btnDrawLineToolbox">
+                                <property name="visible">True</property>
+                                <property name="action-name">.uno:LineToolbox</property>
+                              </object>
+                              <packing>
+                                <property name="expand">False</property>
+                                <property name="homogeneous">True</property>
+                              </packing>
+                            </child>
+                          </object>
+                          <packing>
+                            <property name="left-attach">0</property>
+                            <property name="top-attach">1</property>
+                          </packing>
+                        </child>
+                        <child>
+                          <object class="sfxlo-NotebookbarToolBox" id="bxDrawShapes3">
+                            <property name="visible">True</property>
+                            <property name="can-focus">False</property>
+                            <child>
+                              <object class="GtkToolButton" id="btnDrawBasicShapes">
+                                <property name="visible">True</property>
+                                <property name="action-name">.uno:BasicShapes</property>
+                              </object>
+                              <packing>
+                                <property name="expand">True</property>
+                                <property name="homogeneous">True</property>
+                              </packing>
+                            </child>
+                            <child>
+                              <object class="GtkToolButton" id="btnDrawSymbolShapes">
+                                <property name="visible">True</property>
+                                <property name="action-name">.uno:SymbolShapes</property>
+                              </object>
+                              <packing>
+                                <property name="expand">True</property>
+                                <property name="homogeneous">True</property>
+                              </packing>
+                            </child>
+                            <child>
+                              <object class="GtkToolButton" id="btnDrawArrowShapes">
+                                <property name="visible">True</property>
+                                <property name="action-name">.uno:ArrowShapes</property>
+                              </object>
+                              <packing>
+                                <property name="expand">True</property>
+                                <property name="homogeneous">True</property>
+                              </packing>
+                            </child>
+                          </object>
+                          <packing>
+                            <property name="left-attach">1</property>
+                            <property name="top-attach">0</property>
+                          </packing>
+                        </child>
+                        <child>
+                          <object class="sfxlo-NotebookbarToolBox" id="bxDrawShapes4">
+                            <property name="visible">True</property>
+                            <property name="can-focus">False</property>
+                            <child>
+                              <object class="GtkToolButton" id="btnDrawStarShapes">
+                                <property name="visible">True</property>
+                                <property name="action-name">.uno:StarShapes</property>
+                              </object>
+                              <packing>
+                                <property name="expand">True</property>
+                                <property name="homogeneous">True</property>
+                              </packing>
+                            </child>
+                            <child>
+                              <object class="GtkToolButton" id="btnDrawCalloutShapes">
+                                <property name="visible">True</property>
+                                <property name="action-name">.uno:CalloutShapes</property>
+                              </object>
+                              <packing>
+                                <property name="expand">True</property>
+                                <property name="homogeneous">True</property>
+                              </packing>
+                            </child>
+                            <child>
+                              <object class="GtkToolButton" id="btnDrawFlowChartShapes">
+                                <property name="visible">True</property>
+                                <property name="action-name">.uno:FlowChartShapes</property>
+                              </object>
+                              <packing>
+                                <property name="expand">True</property>
+                                <property name="homogeneous">True</property>
+                              </packing>
+                            </child>
+                          </object>
+                          <packing>
+                            <property name="left-attach">1</property>
+                            <property name="top-attach">1</property>
+                          </packing>
+                        </child>
+                        <accessibility>
+                          <relation type="labelled-by" target="lbDrawDrawingObjects"/>
+                        </accessibility>
+                      </object>
+                      <packing>
+                        <property name="expand">False</property>
+                        <property name="fill">True</property>
+                        <property name="position">0</property>
+                      </packing>
+                    </child>
+                    <child>
+                      <!-- n-columns=3 n-rows=3 -->
+                      <object class="GtkGrid" id="gdDrawTools">
                         <property name="visible">True</property>
                         <property name="can-focus">False</property>
                         <property name="margin-start">6</property>
@@ -10469,18 +10579,18 @@
                         <property name="row-spacing">3</property>
                         <property name="column-spacing">3</property>
                         <child>
-                          <object class="GtkLabel" id="lbDraw">
+                          <object class="GtkLabel" id="lbDrawTools">
                             <property name="visible">True</property>
                             <property name="can-focus">False</property>
                             <property name="valign">end</property>
                             <property name="vexpand">True</property>
-                            <property name="label" translatable="yes" context="TabbedWriter|labelDraw">Drawing Object</property>
+                            <property name="label" translatable="yes" context="TabbedWriter|labelDrawTools">Tools</property>
                             <attributes>
                               <attribute name="style" value="italic"/>
                               <attribute name="scale" value="0.9"/>
                             </attributes>
                             <accessibility>
-                              <relation type="label-for" target="gdDraw"/>
+                              <relation type="label-for" target="gdDrawTools"/>
                             </accessibility>
                           </object>
                           <packing>
@@ -10533,7 +10643,7 @@
                           </packing>
                         </child>
                         <child>
-                          <object class="sfxlo-NotebookbarToolBox" id="bxDrawToggleRotate">
+                          <object class="sfxlo-NotebookbarToolBox" id="bxDrawToolsRotate">
                             <property name="visible">True</property>
                             <property name="can-focus">False</property>
                             <property name="toolbar-style">icons</property>
@@ -10560,6 +10670,18 @@
                                 <property name="homogeneous">False</property>
                               </packing>
                             </child>
+                          </object>
+                          <packing>
+                            <property name="left-attach">1</property>
+                            <property name="top-attach">0</property>
+                          </packing>
+                        </child>
+                        <child>
+                          <object class="sfxlo-NotebookbarToolBox" id="bxDrawToolsFlip">
+                            <property name="visible">True</property>
+                            <property name="can-focus">False</property>
+                            <property name="toolbar-style">icons</property>
+                            <property name="show-arrow">False</property>
                             <child>
                               <object class="GtkToolButton" id="btnDrawFlipVertical">
                                 <property name="visible">True</property>
@@ -10586,36 +10708,14 @@
                             <property name="top-attach">1</property>
                           </packing>
                         </child>
-                        <child>
-                          <object class="sfxlo-NotebookbarToolBox" id="bxDrawToggleObjectBezierMode">
-                            <property name="visible">True</property>
-                            <property name="can-focus">False</property>
-                            <property name="toolbar-style">both-horiz</property>
-                            <property name="show-arrow">False</property>
-                            <child>
-                              <object class="GtkToolButton" id="btnDrawToggleObjectBezierMode">
-                                <property name="visible">True</property>
-                                <property name="action-name">.uno:ToggleObjectBezierMode</property>
-                              </object>
-                              <packing>
-                                <property name="expand">False</property>
-                                <property name="homogeneous">True</property>
-                              </packing>
-                            </child>
-                          </object>
-                          <packing>
-                            <property name="left-attach">1</property>
-                            <property name="top-attach">0</property>
-                          </packing>
-                        </child>
                         <accessibility>
-                          <relation type="labelled-by" target="lbDraw"/>
+                          <relation type="labelled-by" target="lbDrawTools"/>
                         </accessibility>
                       </object>
                       <packing>
                         <property name="expand">False</property>
                         <property name="fill">True</property>
-                        <property name="position">0</property>
+                        <property name="position">1</property>
                       </packing>
                     </child>
                     <child>
@@ -10804,7 +10904,7 @@
                       <packing>
                         <property name="expand">False</property>
                         <property name="fill">True</property>
-                        <property name="position">1</property>
+                        <property name="position">2</property>
                       </packing>
                     </child>
                     <child>
@@ -11017,7 +11117,7 @@
                       <packing>
                         <property name="expand">False</property>
                         <property name="fill">True</property>
-                        <property name="position">2</property>
+                        <property name="position">3</property>
                       </packing>
                     </child>
                     <child>
@@ -11246,7 +11346,7 @@
                       <packing>
                         <property name="expand">False</property>
                         <property name="fill">True</property>
-                        <property name="position">3</property>
+                        <property name="position">4</property>
                       </packing>
                     </child>
                     <child>
@@ -11377,7 +11477,7 @@
                       <packing>
                         <property name="expand">False</property>
                         <property name="fill">True</property>
-                        <property name="position">4</property>
+                        <property name="position">5</property>
                       </packing>
                     </child>
                     <child>
@@ -11507,7 +11607,7 @@
                       <packing>
                         <property name="expand">False</property>
                         <property name="fill">True</property>
-                        <property name="position">5</property>
+                        <property name="position">6</property>
                       </packing>
                     </child>
                   </object>

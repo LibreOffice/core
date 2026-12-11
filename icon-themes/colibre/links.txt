@@ -2738,3 +2738,10 @@ cmd/sc_objecttitledescription-oleobjects.png cmd/sc_objecttitledescription.png
 cmd/lc_objecttitledescription-oleobjects.png cmd/lc_objecttitledescription.png
 cmd/sc_objecttitledescription-drawingobjects.png cmd/sc_objecttitledescription.png
 cmd/lc_objecttitledescription-drawingobjects.png cmd/lc_objecttitledescription.png
+
+cmd/32/switchformcontext.png cmd/32/edit.png 
+cmd/lc_switchformcontext.png cmd/lc_edit.png
+cmd/sc_switchformcontext.png cmd/sc_edit.png
+cmd/32/switchdrawingcontext.png cmd/32/starshapes.star5.png 
+cmd/lc_switchdrawingcontext.png cmd/lc_starshapes.star5.png
+cmd/sc_switchdrawingcontext.png cmd/sc_starshapes.star5.png
