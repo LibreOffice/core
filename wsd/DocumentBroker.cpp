@@ -588,6 +588,13 @@ void DocumentBroker::pollThread()
         capPollTimeout(nextAccessCheck());
         capPollTimeout(_userConfigUploadDue);
         capPollTimeout(_localEditorsExpiry);
+
+        // The load deadline and the conversion time limit have to wake the poll too,
+        // since a Kit that is stuck sends nothing that would.
+        if (!isLoaded() && limit_load_secs > std::chrono::seconds::zero())
+            capPollTimeout(loadDeadline);
+        if (_limitLifeSeconds > std::chrono::seconds::zero())
+            capPollTimeout(threadStart + _limitLifeSeconds);
 #endif
         if (_lockCtx)
             capPollTimeout(_lockCtx->nextRefresh());
