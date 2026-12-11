@@ -201,7 +201,8 @@ abstract class ClassicContext implements InteractionContext {
 		  one object at least may be changed to curves or is a curve, and is no empty
 		  placeholder; the area unless each object is a line or a table and one at least is a
 		  line, a picture having a fill behind what it shows; the line where no table is
-		  selected.
+		  selected; the 3D effects for one object or less, and for more where one at least is
+		  3D.
 		  With nothing selected the area and the line are offered, for the objects drawn next.
 	*/
 	/// whether those are all the objects the group stood in holds; nothing is on the page
@@ -315,6 +316,9 @@ abstract class ClassicContext implements InteractionContext {
 			kinds.every((kind: number) => withNoArea.includes(kind) || kind === 35)
 		);
 		states['.uno:FormatLine'] = !kinds.includes(35);
+		// The kinds from 202 on to 209 are the 3D scene and the objects inside one.
+		states['.uno:Window3D'] =
+			count < 2 || kinds.some((kind: number) => kind >= 202 && kind <= 209);
 		return states;
 	}
 

@@ -20,6 +20,7 @@
 #include <config_features.h>
 
 #include <DrawViewShell.hxx>
+#include <ViewShellBase.hxx>
 #include <sfx2/request.hxx>
 #include <vcl/svapp.hxx>
 #include <vcl/weld.hxx>
@@ -222,8 +223,28 @@ void DrawViewShell::SetChildWindowState( SfxItemSet& rSet )
     }
     if( SfxItemState::DEFAULT == rSet.GetItemState( SID_3D_WIN ) )
     {
+        // several objects get 3D effects when at least one of them is 3D, one object always,
+        // and an open window can always be closed. A client that draws from the objects works
+        // that out from its own selection.
         sal_uInt16 nId = Svx3DChildWindow::GetChildWindowId();
-        rSet.Put( SfxBoolItem( SID_3D_WIN, GetViewFrame()->HasChildWindow( nId ) ) );
+        const bool bOpen(GetViewFrame()->HasChildWindow(nId));
+        const SdrMarkList& rMarkList = mpDrawView->GetMarkedObjectList();
+        bool bOffered(bOpen || rMarkList.GetMarkCount() < 2
+                      || GetViewShellBase().drawsFromObjects());
+
+        for (size_t nMark(0); !bOffered && nMark < rMarkList.GetMarkCount(); nMark++)
+        {
+            bOffered = SdrInventor::E3d == rMarkList.GetMark(nMark)->GetMarkedSdrObj()->GetObjInventor();
+        }
+
+        if (bOffered)
+        {
+            rSet.Put( SfxBoolItem( SID_3D_WIN, bOpen ) );
+        }
+        else
+        {
+            rSet.DisableItem( SID_3D_WIN );
+        }
     }
 #if HAVE_FEATURE_AVMEDIA
     if( SfxItemState::DEFAULT == rSet.GetItemState( SID_AVMEDIA_PLAYER ) )

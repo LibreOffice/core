@@ -248,6 +248,7 @@ class Interaction {
 		'.uno:ConvertToEditableShape',
 		'.uno:FormatArea',
 		'.uno:FormatLine',
+		'.uno:Window3D',
 	];
 
 	/// Every command whose state a view that draws from the objects gives itself, from where the
