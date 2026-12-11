@@ -693,7 +693,13 @@ namespace cool {
 
 			context.save();
 			context.clip(new Path2D(primitive.path));
-			context.setTransform(this._pageTransform);
+			// the page lies on the canvas drawing began on, so on the scratch canvas of an effect
+			// it goes through the step onto that canvas
+			context.setTransform(
+				this._toTheTarget ?
+					this._toTheTarget().multiply(this._pageTransform)
+				:	this._pageTransform,
+			);
 			const width = this._slideWidth;
 			const height = this._slideHeight;
 			const area =
