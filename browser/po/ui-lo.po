@@ -8411,12 +8411,11 @@ msgid "Unlinked citations"
 msgstr "ຍົກເລີກການເຊື່ອມໂຍງການອ້າງອີງ"
 
 #: src/control/Control.Zotero.js:1543
-#, fuzzy
 msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"ການຍົກເລີກການເຊື່ອມໂຍງການອ້າງອີງຈະປ້ອງກັນບໍ່ໃຫ້ Collabora Online ອັບເດດການອ້າງອີງ ແລະ ບັນນານຸ"
+"ການຍົກເລີກການເຊື່ອມໂຍງການອ້າງອີງຈະປ້ອງກັນບໍ່ໃຫ້ {productname} ອັບເດດການອ້າງອີງ ແລະ ບັນນານຸ"
 "ກົມໃນເອກະສານນີ້."
 
 #: src/control/HRuler.ts:326
@@ -10475,10 +10474,9 @@ msgid "Editing slide %1 - click outside or press Esc to finish"
 msgstr ""
 
 #: src/map/handler/Map.VersionBar.js:50
-#, fuzzy
 msgid "Your {productname} server needs updating. Version {0} is available."
 msgstr ""
-"ເຊີບເວີ Collabora Online ຂອງທ່ານຕ້ອງໄດ້ຮັບການອັບເດດ. ມີເວີຊັນ {0} ໃຫ້ໃຊ້."
+"ເຊີບເວີ {productname} ຂອງທ່ານຕ້ອງໄດ້ຮັບການອັບເດດ. ມີເວີຊັນ {0} ໃຫ້ໃຊ້."
 
 #: src/map/handler/Map.WOPI.js:251
 msgid "Creating new file from template..."
@@ -10806,18 +10804,16 @@ msgid "Welcome to Text"
 msgstr ""
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
-#, fuzzy
 msgid "Collabora Office Welcome"
-msgstr "ຍິນດີຕ້ອນຮັບສູ່ Collabora Online"
+msgstr "ຍິນດີຕ້ອນຮັບສູ່ Collabora Office"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {coolversion}"
 msgstr "ສຳຫຼວດ {coolversion} ໃໝ່"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
-#, fuzzy
 msgid "Collabora Office Development Edition"
-msgstr "Collabora Online ສະບັບພັດທະນາ"
+msgstr "Collabora Office ສະບັບພັດທະນາ"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 msgid ""
@@ -10837,7 +10833,6 @@ msgid "Discover All The Changes"
 msgstr "ຄົ້ນພົບການປ່ຽນແປງທັງໝົດ"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:35-7
-#, fuzzy
 msgid ""
 "Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">release notes</a> and "
@@ -10846,7 +10841,7 @@ msgid ""
 msgstr ""
 "ກວດສອບ <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">ບັນທຶກການອອກລຸ້ນ</a> ແລະ ຮຽນຮູ້"
-"ທັງໝົດກ່ຽວກັບ: Collabora Online ສະບັບພັດທະນາຫຼ້າສຸດ, ເຊິ່ງແນໃສ່ຜູ້ໃຊ້ຕາມບ້ານ ແລະ ທີມງານຂະໜາດນ້ອ"
+"ທັງໝົດກ່ຽວກັບ: Collabora Office ສະບັບພັດທະນາຫຼ້າສຸດ, ເຊິ່ງແນໃສ່ຜູ້ໃຊ້ຕາມບ້ານ ແລະ ທີມງານຂະໜາດນ້ອ"
 "ຍ."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:44-7

@@ -8436,12 +8436,11 @@ msgid "Unlinked citations"
 msgstr "Trích dẫn chưa được liên kết"
 
 #: src/control/Control.Zotero.js:1543
-#, fuzzy
 msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"Việc hủy liên kết các trích dẫn sẽ ngăn Collabora Online cập nhật các trích "
+"Việc hủy liên kết các trích dẫn sẽ ngăn {productname} cập nhật các trích "
 "dẫn và thư mục trong tài liệu này."
 
 #: src/control/HRuler.ts:326
@@ -10525,9 +10524,8 @@ msgid "Editing slide %1 - click outside or press Esc to finish"
 msgstr ""
 
 #: src/map/handler/Map.VersionBar.js:50
-#, fuzzy
 msgid "Your {productname} server needs updating. Version {0} is available."
-msgstr "Máy chủ Collabora Online của bạn cần cập nhật. Đã có phiên bản {0}."
+msgstr "Máy chủ {productname} của bạn cần cập nhật. Đã có phiên bản {0}."
 
 #: src/map/handler/Map.WOPI.js:251
 msgid "Creating new file from template..."
@@ -10855,18 +10853,16 @@ msgid "Welcome to Text"
 msgstr ""
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
-#, fuzzy
 msgid "Collabora Office Welcome"
-msgstr "Collabora Online Chào mừng"
+msgstr "Collabora Office Chào mừng"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {coolversion}"
 msgstr "Khám phá phiên bản mới {coolversion}"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
-#, fuzzy
 msgid "Collabora Office Development Edition"
-msgstr "Collabora Online bản Phát triển"
+msgstr "Collabora Office bản Phát triển"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 msgid ""

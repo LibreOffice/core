@@ -8453,12 +8453,11 @@ msgid "Unlinked citations"
 msgstr "Цитаталарды ажырату"
 
 #: src/control/Control.Zotero.js:1543
-#, fuzzy
 msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"Цитаталарды ажырату Collabora Online жүйесіне бұл құжаттағы цитаталарды және "
+"Цитаталарды ажырату {productname} жүйесіне бұл құжаттағы цитаталарды және "
 "библиографияны жаңартуға мүмкіндік бермейді."
 
 #: src/control/HRuler.ts:326
@@ -10535,10 +10534,9 @@ msgid "Editing slide %1 - click outside or press Esc to finish"
 msgstr ""
 
 #: src/map/handler/Map.VersionBar.js:50
-#, fuzzy
 msgid "Your {productname} server needs updating. Version {0} is available."
 msgstr ""
-"Сіздің Collabora Online серверіңіз жаңартуды қажет етеді. {0} нұсқасы "
+"Сіздің {productname} серверіңіз жаңартуды қажет етеді. {0} нұсқасы "
 "қолжетімді."
 
 #: src/map/handler/Map.WOPI.js:251
@@ -10869,18 +10867,16 @@ msgid "Welcome to Text"
 msgstr ""
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
-#, fuzzy
 msgid "Collabora Office Welcome"
-msgstr "Collabora Online-ға қош келдіңіз"
+msgstr "Collabora Office-ға қош келдіңіз"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {coolversion}"
 msgstr "Жаңа {coolversion} туралы білу"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
-#, fuzzy
 msgid "Collabora Office Development Edition"
-msgstr "Collabora Online әзірлеушілер нұсқасы"
+msgstr "Collabora Office әзірлеушілер нұсқасы"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 #, fuzzy

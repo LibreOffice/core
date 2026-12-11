@@ -8518,12 +8518,11 @@ msgid "Unlinked citations"
 msgstr "إلغاء ربط الاقتباسات"
 
 #: src/control/Control.Zotero.js:1543
-#, fuzzy
 msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"سيؤدي إلغاء ربط الاستشهادات إلى منع Collabora Online من تحديث الاستشهادات "
+"سيؤدي إلغاء ربط الاستشهادات إلى منع {productname} من تحديث الاستشهادات "
 "والمراجع في هذا المستند."
 
 #: src/control/HRuler.ts:326
@@ -10941,9 +10940,8 @@ msgid "Welcome to Text"
 msgstr ""
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
-#, fuzzy
 msgid "Collabora Office Welcome"
-msgstr "مرحبا بكم في Collabora Online"
+msgstr "مرحبا بكم في Collabora Office"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {coolversion}"

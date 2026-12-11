@@ -8504,12 +8504,11 @@ msgid "Unlinked citations"
 msgstr "Zrušiť odkazy na citácie"
 
 #: src/control/Control.Zotero.js:1543
-#, fuzzy
 msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"Odpojenie citácií zabráni Collabora Online v aktualizácii citácií a "
+"Odpojenie citácií zabráni {productname} v aktualizácii citácií a "
 "bibliografie v tomto dokumente."
 
 #: src/control/HRuler.ts:326
@@ -10600,10 +10599,9 @@ msgid "Editing slide %1 - click outside or press Esc to finish"
 msgstr ""
 
 #: src/map/handler/Map.VersionBar.js:50
-#, fuzzy
 msgid "Your {productname} server needs updating. Version {0} is available."
 msgstr ""
-"Váš server Collabora Online vyžaduje aktualizáciu. Je dostupná verzia {0}."
+"Váš server {productname} vyžaduje aktualizáciu. Je dostupná verzia {0}."
 
 #: src/map/handler/Map.WOPI.js:251
 msgid "Creating new file from template..."
@@ -10933,18 +10931,16 @@ msgid "Welcome to Text"
 msgstr ""
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
-#, fuzzy
 msgid "Collabora Office Welcome"
-msgstr "Vitajte v Collabora Online"
+msgstr "Vitajte v Collabora Office"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {coolversion}"
 msgstr "Zoznámte sa s novou verziou {coolversion}"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
-#, fuzzy
 msgid "Collabora Office Development Edition"
-msgstr "Collabora Online, developerská edícia"
+msgstr "Collabora Office, developerská edícia"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 #, fuzzy

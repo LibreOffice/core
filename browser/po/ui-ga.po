@@ -8712,12 +8712,11 @@ msgid "Unlinked citations"
 msgstr "Sleachta neamhnasctha"
 
 #: src/control/Control.Zotero.js:1543
-#, fuzzy
 msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"Cuirfidh luanna neamhnasctha cosc ar Collabora Online luanna agus "
+"Cuirfidh luanna neamhnasctha cosc ar {productname} luanna agus "
 "leabharliosta a nuashonrú sa doiciméad seo."
 
 #: src/control/HRuler.ts:326

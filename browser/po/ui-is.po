@@ -8423,12 +8423,11 @@ msgid "Unlinked citations"
 msgstr "Aftengja tilvitnanir"
 
 #: src/control/Control.Zotero.js:1543
-#, fuzzy
 msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"Aftenging tilvitnana mun koma í veg fyrir að Collabora Online geti uppfært "
+"Aftenging tilvitnana mun koma í veg fyrir að {productname} geti uppfært "
 "tilvitnanir og heimildaskrár í þessu skjali."
 
 #: src/control/HRuler.ts:326
@@ -10830,18 +10829,16 @@ msgid "Welcome to Text"
 msgstr ""
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
-#, fuzzy
 msgid "Collabora Office Welcome"
-msgstr "Velkomin í Collabora Online"
+msgstr "Velkomin í Collabora Office"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {coolversion}"
 msgstr "Kynntu þér nýju útgáfuna af {coolversion}"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
-#, fuzzy
 msgid "Collabora Office Development Edition"
-msgstr "þróunarútgáfu Collabora Online"
+msgstr "þróunarútgáfu Collabora Office"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 #, fuzzy

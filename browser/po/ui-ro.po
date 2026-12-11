@@ -8496,12 +8496,11 @@ msgid "Unlinked citations"
 msgstr "Deconectare citate"
 
 #: src/control/Control.Zotero.js:1543
-#, fuzzy
 msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"Deconectarea citărilor va împiedica Collabora Online să actualizeze citările "
+"Deconectarea citărilor va împiedica {productname} să actualizeze citările "
 "și bibliografia din acest document."
 
 #: src/control/HRuler.ts:326
@@ -10607,10 +10606,9 @@ msgid "Editing slide %1 - click outside or press Esc to finish"
 msgstr ""
 
 #: src/map/handler/Map.VersionBar.js:50
-#, fuzzy
 msgid "Your {productname} server needs updating. Version {0} is available."
 msgstr ""
-"Serverul dvs. Collabora Online necesită actualizare. Versiunea {0} este "
+"Serverul dvs. {productname} necesită actualizare. Versiunea {0} este "
 "disponibilă."
 
 #: src/map/handler/Map.WOPI.js:251
@@ -10941,18 +10939,16 @@ msgid "Welcome to Text"
 msgstr ""
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
-#, fuzzy
 msgid "Collabora Office Welcome"
-msgstr "Bine ați venit în Collabora Online"
+msgstr "Bine ați venit în Collabora Office"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {coolversion}"
 msgstr "Explorează noua versiune {coolversion}"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
-#, fuzzy
 msgid "Collabora Office Development Edition"
-msgstr "Collabora Online Ediţia Dezvoltator"
+msgstr "Collabora Office Ediţia Dezvoltator"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 #, fuzzy

@@ -8478,12 +8478,11 @@ msgid "Unlinked citations"
 msgstr "Odspoji citate"
 
 #: src/control/Control.Zotero.js:1543
-#, fuzzy
 msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"Uklanjanje poveznica citata spriječit će Collabora Online aktualizirati "
+"Uklanjanje poveznica citata spriječit će {productname} aktualizirati "
 "citate i bibliografiju u ovom dokumentu."
 
 #: src/control/HRuler.ts:326
@@ -10569,10 +10568,9 @@ msgid "Editing slide %1 - click outside or press Esc to finish"
 msgstr ""
 
 #: src/map/handler/Map.VersionBar.js:50
-#, fuzzy
 msgid "Your {productname} server needs updating. Version {0} is available."
 msgstr ""
-"Tvoj se Collabora Online server treba aktualizirati. Dostupna je verzija {0}."
+"Tvoj se {productname} server treba aktualizirati. Dostupna je verzija {0}."
 
 #: src/map/handler/Map.WOPI.js:251
 msgid "Creating new file from template..."
@@ -10897,18 +10895,16 @@ msgid "Welcome to Text"
 msgstr ""
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
-#, fuzzy
 msgid "Collabora Office Welcome"
-msgstr "Collabora Online dobrodošlica"
+msgstr "Collabora Office dobrodošlica"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {coolversion}"
 msgstr "Istraži novu {coolversion}"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
-#, fuzzy
 msgid "Collabora Office Development Edition"
-msgstr "Razvojno izdanje Collabora Online"
+msgstr "Razvojno izdanje Collabora Office"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 msgid ""
@@ -10929,7 +10925,6 @@ msgid "Discover All The Changes"
 msgstr "Otkrij sve promjene"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:35-7
-#, fuzzy
 msgid ""
 "Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">release notes</a> and "
@@ -10938,7 +10933,7 @@ msgid ""
 msgstr ""
 "Pregledaj <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">bilješke uz izdanje</a> "
-"i saznaj sve o najnovijem razvojnom izdanju Collabora Online, koje je "
+"i saznaj sve o najnovijem razvojnom izdanju Collabora Office, koje je "
 "prikladno za obične korisnike i male timove."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:44-7
@@ -10963,7 +10958,7 @@ msgid ""
 msgstr ""
 "Želiš doprinijeti, ali ne znaš gdje početi? Prijeđi na stranicu s <a "
 "target=\"_blank\" rel=\"noopener\" href=\"https://www.collaboraoffice.org/"
-"post/build-code/\">uputama</a> i programiraj razvojno Collabora Online "
+"post/build-code/\">uputama</a> i programiraj razvojno Collabora Office "
 "izdanje (CODE) od nule. Pomoći možeš i putem <a target=\"_blank\" "
 "rel=\"noopener\" href=\"https://www.collaboraoffice.org/post/translate/\">"
 "prevođenja</a> aplikacije ili <a target=\"_blank\" rel=\"noopener\" "

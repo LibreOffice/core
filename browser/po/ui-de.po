@@ -8665,12 +8665,11 @@ msgid "Unlinked citations"
 msgstr "Zitate ohne Verlinkung"
 
 #: src/control/Control.Zotero.js:1543
-#, fuzzy
 msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"Das Aufheben der Verlinkung von Zitaten führt dazu, dass Collabora Online "
+"Das Aufheben der Verlinkung von Zitaten führt dazu, dass {productname} "
 "die Zitate und die Bibliographie in diesem Dokument nicht aktualisieren kann."
 
 #: src/control/HRuler.ts:326
@@ -10804,10 +10803,9 @@ msgid "Editing slide %1 - click outside or press Esc to finish"
 msgstr "Folie %1 bearbeiten – außerhalb klicken oder Esc zum Beenden drücken"
 
 #: src/map/handler/Map.VersionBar.js:50
-#, fuzzy
 msgid "Your {productname} server needs updating. Version {0} is available."
 msgstr ""
-"Ihr Collabora Online-Server muss aktualisiert werden. Version {0} ist "
+"Ihr {productname}-Server muss aktualisiert werden. Version {0} ist "
 "verfügbar."
 
 #: src/map/handler/Map.WOPI.js:251
@@ -11134,18 +11132,16 @@ msgid "Welcome to Text"
 msgstr ""
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
-#, fuzzy
 msgid "Collabora Office Welcome"
-msgstr "Begrüßung bei Collabora Online"
+msgstr "Begrüßung bei Collabora Office"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {coolversion}"
 msgstr "Entdecken Sie die neue {coolversion}"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
-#, fuzzy
 msgid "Collabora Office Development Edition"
-msgstr "Collabora Online Entwicklungsedition"
+msgstr "Collabora Office Entwicklungsedition"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 msgid ""
@@ -11166,7 +11162,6 @@ msgid "Discover All The Changes"
 msgstr "Entdecken Sie alle Neuigkeiten"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:35-7
-#, fuzzy
 msgid ""
 "Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">release notes</a> and "
@@ -11175,7 +11170,7 @@ msgid ""
 msgstr ""
 "Schauen Sie sich die <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">Release Notes</a> an und "
-"erfahren Sie alles über die neueste Collabora Online Development Edition, "
+"erfahren Sie alles über die neueste Collabora Office Development Edition, "
 "die für Heimanwender und kleine Teams geeignet ist."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:44-7

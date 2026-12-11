@@ -8587,12 +8587,11 @@ msgid "Unlinked citations"
 msgstr "Dyfyniadau heb gysylltiadau"
 
 #: src/control/Control.Zotero.js:1543
-#, fuzzy
 msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"Bydd datgysylltu dyfyniadau yn atal Collabora Online rhag diweddaru "
+"Bydd datgysylltu dyfyniadau yn atal {productname} rhag diweddaru "
 "dyfyniadau a llyfryddiaeth yn y ddogfen hon."
 
 #: src/control/HRuler.ts:326

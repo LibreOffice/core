@@ -11085,18 +11085,16 @@ msgid "Welcome to Text"
 msgstr "Üdvözöljük a szövegszerkesztőben"
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
-#, fuzzy
 msgid "Collabora Office Welcome"
-msgstr "Üdvözli a Collabora Online"
+msgstr "Üdvözli a Collabora Office"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {coolversion}"
 msgstr "Fedezze fel az új {coolversion}-t"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
-#, fuzzy
 msgid "Collabora Office Development Edition"
-msgstr "Collabora Online Development Edition"
+msgstr "Collabora Office Development Edition"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 msgid ""
@@ -11117,7 +11115,6 @@ msgid "Discover All The Changes"
 msgstr "Fedezze fel az összes újdonságot"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:35-7
-#, fuzzy
 msgid ""
 "Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">release notes</a> and "
@@ -11127,7 +11124,7 @@ msgstr ""
 "Olvassa el az <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">angol „release notes”-"
 "ot</a>, ahol részletezzük az otthoni felhasználók és kis munkacsoportok "
-"számára készített Collabora Online Development Edition újdonságait."
+"számára készített Collabora Office Development Edition újdonságait."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:44-7
 msgid "Get Involved"

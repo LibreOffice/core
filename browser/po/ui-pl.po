@@ -8629,12 +8629,11 @@ msgid "Unlinked citations"
 msgstr "Rozłączone cytaty"
 
 #: src/control/Control.Zotero.js:1543
-#, fuzzy
 msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"Rozłączenie cytatów uniemożliwi Collabora Online aktualizowanie cytatów i "
+"Rozłączenie cytatów uniemożliwi {productname} aktualizowanie cytatów i "
 "bibliografii w tym dokumencie."
 
 #: src/control/HRuler.ts:326
@@ -10738,10 +10737,9 @@ msgid "Editing slide %1 - click outside or press Esc to finish"
 msgstr ""
 
 #: src/map/handler/Map.VersionBar.js:50
-#, fuzzy
 msgid "Your {productname} server needs updating. Version {0} is available."
 msgstr ""
-"Twój serwer Collabora Online wymaga aktualizacji. Wersja {0} jest dostępna."
+"Twój serwer {productname} wymaga aktualizacji. Wersja {0} jest dostępna."
 
 #: src/map/handler/Map.WOPI.js:251
 msgid "Creating new file from template..."
@@ -11067,18 +11065,16 @@ msgid "Welcome to Text"
 msgstr ""
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
-#, fuzzy
 msgid "Collabora Office Welcome"
-msgstr "Witamy w Collabora Online"
+msgstr "Witamy w Collabora Office"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {coolversion}"
 msgstr "Poznaj nową wersję {coolversion}"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
-#, fuzzy
 msgid "Collabora Office Development Edition"
-msgstr "Collabora Online Development Edition"
+msgstr "Collabora Office Development Edition"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 msgid ""
@@ -11099,7 +11095,6 @@ msgid "Discover All The Changes"
 msgstr "Odkryj wszystkie zmiany"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:35-7
-#, fuzzy
 msgid ""
 "Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">release notes</a> and "
@@ -11108,7 +11103,7 @@ msgid ""
 msgstr ""
 "Sprawdź <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">informacje o wydaniu</a> "
-"i dowiedz się wszystkiego o najnowszej wersji Collabora Online Development "
+"i dowiedz się wszystkiego o najnowszej wersji Collabora Office Development "
 "Edition, skierowanej do użytkowników domowych i małych zespołów."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:44-7

@@ -8459,12 +8459,11 @@ msgid "Unlinked citations"
 msgstr "نەقىل كەلتۈرۈش"
 
 #: src/control/Control.Zotero.js:1543
-#, fuzzy
 msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"نەقىل ئېلىنغان نەقىللەر Collabora Online نىڭ بۇ ھۆججەتتىكى نەقىل ۋە "
+"نەقىل ئېلىنغان نەقىللەر {productname} نىڭ بۇ ھۆججەتتىكى نەقىل ۋە "
 "بىبلىئوگرافىيەنى يېڭىلىشىنىڭ ئالدىنى ئالىدۇ."
 
 #: src/control/HRuler.ts:326

@@ -8513,12 +8513,11 @@ msgid "Unlinked citations"
 msgstr "Desestekatu aipamenak"
 
 #: src/control/Control.Zotero.js:1543
-#, fuzzy
 msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"Aipuak kentzeak Collabora Online-k dokumentu honetako aipamenak eta "
+"Aipuak kentzeak {productname}-k dokumentu honetako aipamenak eta "
 "bibliografia eguneratzea eragotziko du."
 
 #: src/control/HRuler.ts:326
@@ -10608,10 +10607,9 @@ msgid "Editing slide %1 - click outside or press Esc to finish"
 msgstr ""
 
 #: src/map/handler/Map.VersionBar.js:50
-#, fuzzy
 msgid "Your {productname} server needs updating. Version {0} is available."
 msgstr ""
-"Collabora Online zerbitzariak eguneraketa behar du. {0} bertsioa eskuragarri "
+"{productname} zerbitzariak eguneraketa behar du. {0} bertsioa eskuragarri "
 "dago."
 
 #: src/map/handler/Map.WOPI.js:251
@@ -10942,18 +10940,16 @@ msgid "Welcome to Text"
 msgstr ""
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
-#, fuzzy
 msgid "Collabora Office Welcome"
-msgstr "Collabora Online-ren ongi etorria"
+msgstr "Collabora Office-ren ongi etorria"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {coolversion}"
 msgstr "Begiratu {coolversion} berria"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
-#, fuzzy
 msgid "Collabora Office Development Edition"
-msgstr "Collabora Online Garapen Edizioa"
+msgstr "Collabora Office Garapen Edizioa"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 #, fuzzy

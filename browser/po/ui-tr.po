@@ -8481,12 +8481,11 @@ msgid "Unlinked citations"
 msgstr "Atıfların Bağlantısını Kaldır"
 
 #: src/control/Control.Zotero.js:1543
-#, fuzzy
 msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"Atıfların bağlantısını kaldırmak Collabora Online'ın bu belgedeki atıfları "
+"Atıfların bağlantısını kaldırmak {productname}'ın bu belgedeki atıfları "
 "ve kaynakçayı güncellemesini engelleyecektir."
 
 #: src/control/HRuler.ts:326
@@ -10572,10 +10571,9 @@ msgid "Editing slide %1 - click outside or press Esc to finish"
 msgstr ""
 
 #: src/map/handler/Map.VersionBar.js:50
-#, fuzzy
 msgid "Your {productname} server needs updating. Version {0} is available."
 msgstr ""
-"Collabora Online sunucunuzun güncelleştirilmesi gerekiyor. Sürüm {0} mevcut."
+"{productname} sunucunuzun güncelleştirilmesi gerekiyor. Sürüm {0} mevcut."
 
 #: src/map/handler/Map.WOPI.js:251
 msgid "Creating new file from template..."
@@ -10905,18 +10903,16 @@ msgid "Welcome to Text"
 msgstr ""
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
-#, fuzzy
 msgid "Collabora Office Welcome"
-msgstr "Collabora Online'a Hoş Geldiniz"
+msgstr "Collabora Office'a Hoş Geldiniz"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {coolversion}"
 msgstr "Yeni {coolversion} sürümünü keşfedin"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
-#, fuzzy
 msgid "Collabora Office Development Edition"
-msgstr "Collabora Online Development Edition"
+msgstr "Collabora Office Development Edition"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 #, fuzzy

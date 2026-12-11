@@ -8694,12 +8694,11 @@ msgid "Unlinked citations"
 msgstr "Μη συνδεδεμένες αναφορές"
 
 #: src/control/Control.Zotero.js:1543
-#, fuzzy
 msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"Η αποσύνδεση των παραπομπών θα εμποδίσει το Collabora Online να ενημερώσει "
+"Η αποσύνδεση των παραπομπών θα εμποδίσει το {productname} να ενημερώσει "
 "τις αναφορές και τη βιβλιογραφία σε αυτό το έγγραφο."
 
 #: src/control/HRuler.ts:326
@@ -10837,10 +10836,9 @@ msgstr ""
 "Επεξεργασία διαφάνειας %1 - κάντε κλικ έξω ή πατήστε Esc για να ολοκληρώσετε"
 
 #: src/map/handler/Map.VersionBar.js:50
-#, fuzzy
 msgid "Your {productname} server needs updating. Version {0} is available."
 msgstr ""
-"Ο διακομιστής σας Collabora Online χρειάζεται ενημέρωση. Η έκδοση {0} είναι "
+"Ο διακομιστής σας {productname} χρειάζεται ενημέρωση. Η έκδοση {0} είναι "
 "διαθέσιμη."
 
 #: src/map/handler/Map.WOPI.js:251
@@ -11167,18 +11165,16 @@ msgid "Welcome to Text"
 msgstr ""
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
-#, fuzzy
 msgid "Collabora Office Welcome"
-msgstr "Καλώς ήρθατε στο Collabora Online"
+msgstr "Καλώς ήρθατε στο Collabora Office"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {coolversion}"
 msgstr "Εξερευνήστε το νέο {coolversion}"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
-#, fuzzy
 msgid "Collabora Office Development Edition"
-msgstr "Collabora Online Έκδοση Ανάπτυξης"
+msgstr "Collabora Office Έκδοση Ανάπτυξης"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 msgid ""
@@ -11199,7 +11195,6 @@ msgid "Discover All The Changes"
 msgstr "Ανακαλύψτε Όλες Τις Αλλαγές"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:35-7
-#, fuzzy
 msgid ""
 "Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">release notes</a> and "
@@ -11208,7 +11203,7 @@ msgid ""
 msgstr ""
 "Ελέγξτε τις <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">release notes</a> και "
-"μάθετε τα πάντα για: Την τελευταία έκδοση Collabora Online Development "
+"μάθετε τα πάντα για: Την τελευταία έκδοση Collabora Office Development "
 "Edition, που απευθύνεται σε οικιακούς χρήστες και μικρές ομάδες."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:44-7

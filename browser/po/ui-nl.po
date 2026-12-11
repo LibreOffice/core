@@ -11105,18 +11105,16 @@ msgid "Welcome to Text"
 msgstr "Welkom bij Tekst"
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
-#, fuzzy
 msgid "Collabora Office Welcome"
-msgstr "Collabora Online Welkom"
+msgstr "Collabora Office Welkom"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {coolversion}"
 msgstr "Maak kennis met versie {coolversion}"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
-#, fuzzy
 msgid "Collabora Office Development Edition"
-msgstr "Collabora Online Ontwikkel Versie"
+msgstr "Collabora Office Ontwikkel Versie"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 msgid ""
@@ -11137,7 +11135,6 @@ msgid "Discover All The Changes"
 msgstr "Kennis nemen van veranderingen"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:35-7
-#, fuzzy
 msgid ""
 "Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">release notes</a> and "
@@ -11146,7 +11143,7 @@ msgid ""
 msgstr ""
 "Lees de <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">uitgavenotities van deze "
-"versie</a> en kom meer te weten over de meest recente Collabora Online "
+"versie</a> en kom meer te weten over de meest recente Collabora Office "
 "Ontwikkel Versie, gericht op thuisgebruikers en kleine teams."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:44-7

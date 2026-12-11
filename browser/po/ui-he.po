@@ -8469,12 +8469,11 @@ msgid "Unlinked citations"
 msgstr "ציטוטים מנותקים"
 
 #: src/control/Control.Zotero.js:1543
-#, fuzzy
 msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"ניתוק ציטוטים ימנע מ־Collabora Online לעדכן את הציטוטים והביבליוגרפיה במסמך "
+"ניתוק ציטוטים ימנע מ־{productname} לעדכן את הציטוטים והביבליוגרפיה במסמך "
 "הזה."
 
 #: src/control/HRuler.ts:326
@@ -10545,9 +10544,8 @@ msgid "Editing slide %1 - click outside or press Esc to finish"
 msgstr ""
 
 #: src/map/handler/Map.VersionBar.js:50
-#, fuzzy
 msgid "Your {productname} server needs updating. Version {0} is available."
-msgstr "שרת ה־Collabora Online שלך דורש עדכון. גרסה {0} זמינה."
+msgstr "שרת ה־{productname} שלך דורש עדכון. גרסה {0} זמינה."
 
 #: src/map/handler/Map.WOPI.js:251
 msgid "Creating new file from template..."
@@ -10879,18 +10877,16 @@ msgid "Welcome to Text"
 msgstr ""
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
-#, fuzzy
 msgid "Collabora Office Welcome"
-msgstr "ברוך בואך אל Collabora Online"
+msgstr "ברוך בואך אל Collabora Office"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {coolversion}"
 msgstr "הנה החידושים ב־{coolversion} החדשה"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
-#, fuzzy
 msgid "Collabora Office Development Edition"
-msgstr "מהדורת הפיתוח של Collabora Online"
+msgstr "מהדורת הפיתוח של Collabora Office"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 msgid ""
@@ -10911,7 +10907,6 @@ msgid "Discover All The Changes"
 msgstr "לגלות את כל השינויים"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:35-7
-#, fuzzy
 msgid ""
 "Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">release notes</a> and "
@@ -10920,7 +10915,7 @@ msgid ""
 msgstr ""
 "ב<a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">הערות ההפצה</a> אפשר "
-"ללמוד עוד על: מהדורת הפיתוח האחרונה של Collabora Online, שמיועדת למשתמשים "
+"ללמוד עוד על: מהדורת הפיתוח האחרונה של Collabora Office, שמיועדת למשתמשים "
 "ביתיים ולצוותים קטנים."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:44-7

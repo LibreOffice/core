@@ -8658,12 +8658,11 @@ msgid "Unlinked citations"
 msgstr "Citations détachées"
 
 #: src/control/Control.Zotero.js:1543
-#, fuzzy
 msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"Délier les citations empêchera Collabora Online de mettre à jour les "
+"Délier les citations empêchera {productname} de mettre à jour les "
 "citations et la bibliographie de ce document."
 
 #: src/control/HRuler.ts:326
@@ -10795,10 +10794,9 @@ msgstr ""
 "Échap pour terminer"
 
 #: src/map/handler/Map.VersionBar.js:50
-#, fuzzy
 msgid "Your {productname} server needs updating. Version {0} is available."
 msgstr ""
-"Votre serveur Collabora Online a besoin d’être mis à jour. La version {0} "
+"Votre serveur {productname} a besoin d’être mis à jour. La version {0} "
 "est disponible."
 
 #: src/map/handler/Map.WOPI.js:251
@@ -11124,18 +11122,16 @@ msgid "Welcome to Text"
 msgstr ""
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
-#, fuzzy
 msgid "Collabora Office Welcome"
-msgstr "Bienvenue dans Collabora Online"
+msgstr "Bienvenue dans Collabora Office"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {coolversion}"
 msgstr "Explorez la nouvelle version {coolversion}"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
-#, fuzzy
 msgid "Collabora Office Development Edition"
-msgstr "Collabora Online Édition Développeur"
+msgstr "Collabora Office Édition Développeur"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 msgid ""
@@ -11156,7 +11152,6 @@ msgid "Discover All The Changes"
 msgstr "Découvrir toutes les nouveautés"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:35-7
-#, fuzzy
 msgid ""
 "Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">release notes</a> and "
@@ -11166,7 +11161,7 @@ msgstr ""
 "Consultez les <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">notes de mise à jour</a> "
 "et découvrez les nouveautés : La dernière édition de développement de "
-"Collabora Online, destinée aux utilisateurs privés et aux petites équipes."
+"Collabora Office, destinée aux utilisateurs privés et aux petites équipes."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:44-7
 msgid "Get Involved"

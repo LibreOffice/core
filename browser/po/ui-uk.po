@@ -8533,12 +8533,11 @@ msgid "Unlinked citations"
 msgstr "Непов'язані цитати"
 
 #: src/control/Control.Zotero.js:1543
-#, fuzzy
 msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"Не пов'язання цитат не дозволить Collabora Online оновлювати цитати та "
+"Не пов'язання цитат не дозволить {productname} оновлювати цитати та "
 "бібліографію в цьому документі."
 
 #: src/control/HRuler.ts:326
@@ -10635,9 +10634,8 @@ msgid "Editing slide %1 - click outside or press Esc to finish"
 msgstr ""
 
 #: src/map/handler/Map.VersionBar.js:50
-#, fuzzy
 msgid "Your {productname} server needs updating. Version {0} is available."
-msgstr "Ваш сервер Collabora Online потребує оновлення. Доступна версія {0}."
+msgstr "Ваш сервер {productname} потребує оновлення. Доступна версія {0}."
 
 #: src/map/handler/Map.WOPI.js:251
 msgid "Creating new file from template..."
@@ -10963,18 +10961,16 @@ msgid "Welcome to Text"
 msgstr ""
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
-#, fuzzy
 msgid "Collabora Office Welcome"
-msgstr "Вітаємо в Collabora Online"
+msgstr "Вітаємо в Collabora Office"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {coolversion}"
 msgstr "Ознайомтеся З Новою {coolversion}"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
-#, fuzzy
 msgid "Collabora Office Development Edition"
-msgstr "Collabora Online Версія Для Розробників"
+msgstr "Collabora Office Версія Для Розробників"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 msgid ""
@@ -10995,7 +10991,6 @@ msgid "Discover All The Changes"
 msgstr "Дізнайтеся Про Всі Зміни"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:35-7
-#, fuzzy
 msgid ""
 "Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">release notes</a> and "
@@ -11004,7 +10999,7 @@ msgid ""
 msgstr ""
 "Перегляньте <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">примітки до випуску</a> "
-"та дізнайтеся все про: Останню версію Collabora Online Development Edition, "
+"та дізнайтеся все про: Останню версію Collabora Office Development Edition, "
 "призначену для домашніх користувачів та невеликих команд."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:44-7
