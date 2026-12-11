@@ -1027,6 +1027,8 @@ float gradientPlace(int style, mat3 back, float aspect, vec2 point) {
 vec3 rampColor(float t, int steps, int count,
 		float offsets[${Scene3DPainter.maximumStops}],
 		vec3 colors[${Scene3DPainter.maximumStops}]) {
+	// how far t goes over one pixel, taken before any branch so it is known for all pixels
+	float tPerPixel = fwidth(t);
 	if (count <= 1 || t < offsets[0]) return colors[0];
 	if (t > offsets[count - 1]) return colors[count - 1];
 	for (int at = 0; at + 1 < ${Scene3DPainter.maximumStops}; ++at) {
@@ -1041,7 +1043,15 @@ vec3 rampColor(float t, int steps, int count,
 			vec3 apart = abs(to - from);
 			float most = floor(max(apart.r, max(apart.g, apart.b)) * 127.5 + 0.5);
 			float bands = max(1.0, min(float(steps), most));
-			if (bands > 1.0) local = min(1.0, floor(local * bands) / (bands - 1.0));
+			if (bands > 1.0) {
+				// the band each pixel shows, with the share of the next band where an edge
+				// runs through the pixel, so the edges are smooth as the 2D bands
+				float value = local * bands;
+				float width = max(tPerPixel / span * bands, 1e-6);
+				float band = floor(value + width * 0.5);
+				band = max(0.0, band - 1.0 + clamp((value + width * 0.5 - band) / width, 0.0, 1.0));
+				local = min(1.0, band / (bands - 1.0));
+			}
 		}
 		return mix(from, to, local);
 	}
