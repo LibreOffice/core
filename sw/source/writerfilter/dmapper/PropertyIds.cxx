@@ -146,6 +146,8 @@ const OUString & getPropertyName( PropertyIds eId )
         { PROP_RIGHT_BORDER, u"RightBorder"_ustr},
         { PROP_TOP_BORDER, u"TopBorder"_ustr},
         { PROP_BOTTOM_BORDER, u"BottomBorder"_ustr},
+        { PROP_DIAGONAL_TLBR, u"DiagonalTLBR2"_ustr},
+        { PROP_DIAGONAL_BLTR, u"DiagonalBLTR2"_ustr},
         { PROP_BORDER_LEFT_COMPLEX_COLOR, u"LeftBorderComplexColor"_ustr},
         { PROP_BORDER_RIGHT_COMPLEX_COLOR, u"RightBorderComplexColor"_ustr},
         { PROP_BORDER_TOP_COMPLEX_COLOR, u"TopBorderComplexColor"_ustr},

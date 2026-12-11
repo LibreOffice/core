@@ -231,6 +231,8 @@
 #define OOO_STRING_SVTOOLS_RTF_CLBRDRL "\\clbrdrl"
 #define OOO_STRING_SVTOOLS_RTF_CLBRDRR "\\clbrdrr"
 #define OOO_STRING_SVTOOLS_RTF_CLBRDRT "\\clbrdrt"
+#define OOO_STRING_SVTOOLS_RTF_CLDGLU "\\cldglu"
+#define OOO_STRING_SVTOOLS_RTF_CLDGLL "\\cldgll"
 #define OOO_STRING_SVTOOLS_RTF_CLCBPAT "\\clcbpat"
 #define OOO_STRING_SVTOOLS_RTF_CLCFPAT "\\clcfpat"
 #define OOO_STRING_SVTOOLS_RTF_CLMGF "\\clmgf"

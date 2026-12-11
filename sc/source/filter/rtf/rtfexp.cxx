@@ -27,6 +27,9 @@
 #include <editeng/udlnitem.hxx>
 #include <editeng/fhgtitem.hxx>
 #include <editeng/fontitem.hxx>
+#include <editeng/boxitem.hxx>
+#include <editeng/borderline.hxx>
+#include <editeng/lineitem.hxx>
 #include <editeng/justifyitem.hxx>
 #include <svtools/rtfout.hxx>
 #include <svtools/rtfkeywd.hxx>
@@ -41,6 +44,56 @@
 #include <cellform.hxx>
 #include <editutil.hxx>
 #include <ftools.hxx>
+#include <algorithm>
+
+namespace
+{
+const char* lcl_GetRTFBorderStyle(SvxBorderLineStyle eStyle)
+{
+    switch (eStyle)
+    {
+        case SvxBorderLineStyle::SOLID:
+            return OOO_STRING_SVTOOLS_RTF_BRDRS;
+        case SvxBorderLineStyle::DOTTED:
+            return OOO_STRING_SVTOOLS_RTF_BRDRDOT;
+        case SvxBorderLineStyle::DASHED:
+            return OOO_STRING_SVTOOLS_RTF_BRDRDASH;
+        case SvxBorderLineStyle::DOUBLE:
+        case SvxBorderLineStyle::DOUBLE_THIN:
+            return OOO_STRING_SVTOOLS_RTF_BRDRDB;
+        case SvxBorderLineStyle::THINTHICK_SMALLGAP:
+            return OOO_STRING_SVTOOLS_RTF_BRDRTNTHSG;
+        case SvxBorderLineStyle::THINTHICK_MEDIUMGAP:
+            return OOO_STRING_SVTOOLS_RTF_BRDRTNTHMG;
+        case SvxBorderLineStyle::THINTHICK_LARGEGAP:
+            return OOO_STRING_SVTOOLS_RTF_BRDRTNTHLG;
+        case SvxBorderLineStyle::THICKTHIN_SMALLGAP:
+            return OOO_STRING_SVTOOLS_RTF_BRDRTHTNSG;
+        case SvxBorderLineStyle::THICKTHIN_MEDIUMGAP:
+            return OOO_STRING_SVTOOLS_RTF_BRDRTHTNMG;
+        case SvxBorderLineStyle::THICKTHIN_LARGEGAP:
+            return OOO_STRING_SVTOOLS_RTF_BRDRTHTNLG;
+        case SvxBorderLineStyle::EMBOSSED:
+            return OOO_STRING_SVTOOLS_RTF_BRDREMBOSS;
+        case SvxBorderLineStyle::ENGRAVED:
+            return OOO_STRING_SVTOOLS_RTF_BRDRENGRAVE;
+        case SvxBorderLineStyle::OUTSET:
+            return OOO_STRING_SVTOOLS_RTF_BRDROUTSET;
+        case SvxBorderLineStyle::INSET:
+            return OOO_STRING_SVTOOLS_RTF_BRDRINSET;
+        case SvxBorderLineStyle::FINE_DASHED:
+            return OOO_STRING_SVTOOLS_RTF_BRDRDASHSM;
+        case SvxBorderLineStyle::DASH_DOT:
+            return OOO_STRING_SVTOOLS_RTF_BRDRDASHD;
+        case SvxBorderLineStyle::DASH_DOT_DOT:
+            return OOO_STRING_SVTOOLS_RTF_BRDRDASHDD;
+        case SvxBorderLineStyle::NONE:
+            return nullptr;
+        default:
+            return OOO_STRING_SVTOOLS_RTF_BRDRS;
+    }
+}
+}
 
 void ScFormatFilterPluginImpl::ScExportRTF( SvStream& rStrm, ScDocument* pDoc,
         const ScRange& rRange, const rtl_TextEncoding /*eNach*/ )
@@ -76,11 +129,62 @@ void ScRTFExport::Write()
     }
 
     m_aFontStrm.WriteChar( '}' );
+    if (!m_aBorderColors.empty())
+    {
+        m_aColorStrm.WriteChar('{')
+            .WriteOString(OOO_STRING_SVTOOLS_RTF_COLORTBL)
+            .WriteChar(';');
+        for (const Color& rColor : m_aBorderColors)
+        {
+            m_aColorStrm.WriteOString(OOO_STRING_SVTOOLS_RTF_RED)
+                .WriteNumberAsString(rColor.GetRed())
+                .WriteOString(OOO_STRING_SVTOOLS_RTF_GREEN)
+                .WriteNumberAsString(rColor.GetGreen())
+                .WriteOString(OOO_STRING_SVTOOLS_RTF_BLUE)
+                .WriteNumberAsString(rColor.GetBlue())
+                .WriteChar(';');
+        }
+        m_aColorStrm.WriteChar('}');
+        m_aColorStrm.Seek(0);
+    }
     m_aFontStrm.Seek(0);
     rStrm.WriteStream(m_aFontStrm);
     m_aDocStrm.Seek(0);
+    if (!m_aBorderColors.empty())
+        rStrm.WriteStream(m_aColorStrm);
     rStrm.WriteStream(m_aDocStrm);
     rStrm.WriteChar( '}' ).WriteOString( SAL_NEWLINE_STRING );
+}
+
+sal_Int32 ScRTFExport::AddBorderColor(const Color& rColor)
+{
+    const auto it = std::find_if(m_aBorderColors.begin(), m_aBorderColors.end(),
+                                 [&rColor](const Color& rExisting) {
+                                     return rExisting.GetRGBColor() == rColor.GetRGBColor();
+                                 });
+    if (it != m_aBorderColors.end())
+        return static_cast<sal_Int32>(it - m_aBorderColors.begin()) + 1;
+
+    m_aBorderColors.push_back(rColor);
+    return static_cast<sal_Int32>(m_aBorderColors.size());
+}
+
+void ScRTFExport::WriteBorder(const editeng::SvxBorderLine* pLine,
+                              const char* pKeyword)
+{
+    if (!pLine || pLine->isEmpty())
+        return;
+
+    const char* pStyle = lcl_GetRTFBorderStyle(pLine->GetBorderLineStyle());
+    if (!pStyle)
+        return;
+
+    m_aDocStrm.WriteOString(pKeyword)
+        .WriteOString(pStyle)
+        .WriteOString(OOO_STRING_SVTOOLS_RTF_BRDRW)
+        .WriteNumberAsString(pLine->GetWidth())
+        .WriteOString(OOO_STRING_SVTOOLS_RTF_BRDRCF)
+        .WriteNumberAsString(AddBorderColor(pLine->GetColor()));
 }
 
 void ScRTFExport::WriteTab( SCTAB nTab )
@@ -138,6 +242,17 @@ void ScRTFExport::WriteRow( SCTAB nTab, SCROW nRow )
         }
         if ( pChar )
             m_aDocStrm.WriteOString( pChar );
+
+        // Cell borders.
+        const SvxBoxItem& rBoxItem = pAttr->GetItem(ATTR_BORDER);
+        WriteBorder(rBoxItem.GetLeft(), OOO_STRING_SVTOOLS_RTF_CLBRDRL);
+        WriteBorder(rBoxItem.GetRight(), OOO_STRING_SVTOOLS_RTF_CLBRDRR);
+        WriteBorder(rBoxItem.GetTop(), OOO_STRING_SVTOOLS_RTF_CLBRDRT);
+        WriteBorder(rBoxItem.GetBottom(), OOO_STRING_SVTOOLS_RTF_CLBRDRB);
+
+        // Diagonal borders.
+        WriteBorder(pAttr->GetItem(ATTR_BORDER_TLBR).GetLine(), OOO_STRING_SVTOOLS_RTF_CLDGLU);
+        WriteBorder(pAttr->GetItem(ATTR_BORDER_BLTR).GetLine(), OOO_STRING_SVTOOLS_RTF_CLDGLL);
 
         m_aDocStrm.WriteOString( OOO_STRING_SVTOOLS_RTF_CELLX ).WriteOString( OString::number(m_pCellX[nCol+1]) );
         if ( (nCol & 0x0F) == 0x0F )

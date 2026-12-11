@@ -438,10 +438,12 @@ void TDefTableHandler::localResolve(Id rName, const writerfilter::Reference<Prop
                 aSavedGrabBag.push_back(getInteropGrabBag(u"insideV"_ustr));
         break;
         case NS_ooxml::LN_CT_TcBorders_tl2br:
+            m_aTl2BrBorderLines.push_back(aBorderLine);
             if (!m_aInteropGrabBagName.isEmpty())
                 aSavedGrabBag.push_back(getInteropGrabBag(u"tl2br"_ustr));
         break;
         case NS_ooxml::LN_CT_TcBorders_tr2bl:
+            m_aTr2BlBorderLines.push_back(aBorderLine);
             if (!m_aInteropGrabBagName.isEmpty())
                 aSavedGrabBag.push_back(getInteropGrabBag(u"tr2bl"_ustr));
         break;
@@ -489,7 +491,10 @@ void TDefTableHandler::fillCellProperties( const ::tools::SvRef< TablePropertyMa
         pCellProperties->Insert( META_PROP_HORIZONTAL_BORDER, uno::Any( m_aInsideHBorderLines[0] ) );
     if( !m_aInsideVBorderLines.empty() )
         pCellProperties->Insert( META_PROP_VERTICAL_BORDER, uno::Any( m_aInsideVBorderLines[0] ) );
-
+    if (!m_aTl2BrBorderLines.empty())
+        pCellProperties->Insert(PROP_DIAGONAL_TLBR, uno::Any(m_aTl2BrBorderLines[0]));
+    if (!m_aTr2BlBorderLines.empty())
+        pCellProperties->Insert(PROP_DIAGONAL_BLTR, uno::Any(m_aTr2BlBorderLines[0]));
     if (m_eThemeColorType != model::ThemeColorType::Unknown)
     {
         model::ComplexColor aComplexColor;
