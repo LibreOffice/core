@@ -1620,20 +1620,12 @@ CPPUNIT_TEST_FIXTURE(Test, testExtTextOutScaleGM_COMPATIBLE)
 
     assertXPath(pDocument, aXPathPrefix + "textsimpleportion[3]", "text", u"24");
     assertXPath(pDocument, aXPathPrefix + "textsimpleportion[3]", "fontcolor", u"#000000");
-#ifndef _WIN32 //FIXME
-    assertXPath(pDocument, aXPathPrefix + "textsimpleportion[3]", "width", u"201");
-#else
-    assertXPathDoubleValue(pDocument, aXPathPrefix + "textsimpleportion[3]", "width", 200.0, 2.0);
-#endif
+    assertXPathDoubleValue(pDocument, aXPathPrefix + "textsimpleportion[3]", "width", 201.0, 2.0);
     assertXPath(pDocument, aXPathPrefix + "textsimpleportion[3]", "height", u"317");
 
     assertXPath(pDocument, aXPathPrefix + "textsimpleportion[4]", "text", u"25");
     assertXPath(pDocument, aXPathPrefix + "textsimpleportion[4]", "fontcolor", u"#000000");
-#ifndef _WIN32 //FIXME
-    assertXPath(pDocument, aXPathPrefix + "textsimpleportion[4]", "width", u"268");
-#else
-    assertXPathDoubleValue(pDocument, aXPathPrefix + "textsimpleportion[4]", "width", 267.0, 1.0);
-#endif
+    assertXPathDoubleValue(pDocument, aXPathPrefix + "textsimpleportion[4]", "width", 268.0, 2.0);
     assertXPath(pDocument, aXPathPrefix + "textsimpleportion[4]", "height", u"317");
 
     assertXPath(pDocument, aXPathPrefix + "polygonstroke", 9);
@@ -1642,6 +1634,23 @@ CPPUNIT_TEST_FIXTURE(Test, testExtTextOutScaleGM_COMPATIBLE)
                 u"m0 0v21589h27944v-21589z");
     assertXPath(pDocument, aXPathPrefix + "polypolygoncolor[2]/polypolygon", "path",
                 u"m24258 16413v264h383v-264z");
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testExtTextOutAlmostEqualScales)
+{
+    // GM_COMPATIBLE EXTTEXTOUTW, scales 0.1% apart, font width 0, no DX array
+    Primitive2DSequence aSequence
+        = parseEmf(u"/emfio/qa/cppunit/emf/data/TestExtTextOutAlmostEqualScales.emf");
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), aSequence.getLength());
+    drawinglayer::Primitive2dXmlDump dumper;
+    xmlDocUniquePtr pDocument = dumper.dumpAndParse(Primitive2DContainer(aSequence));
+    CPPUNIT_ASSERT(pDocument);
+
+    assertXPath(pDocument, aXPathPrefix + "textsimpleportion", "height", u"389");
+    // Without the fix in place, this test would have failed with the win VCL plugin:
+    // - Expected: 389
+    // - Actual  : 672.537777777778
+    assertXPathDoubleValue(pDocument, aXPathPrefix + "textsimpleportion", "width", 389.0, 1.0);
 }
 
 CPPUNIT_TEST_FIXTURE(Test, testUnderlineTransparentBackground)
@@ -2010,12 +2019,8 @@ CPPUNIT_TEST_FIXTURE(Test, testCreatePen)
 
     assertXPath(pDocument, aXPathPrefix + "mask//textsimpleportion", 69);
     assertXPath(pDocument, aXPathPrefix + "mask/textsimpleportion[1]", "height", u"374");
-#ifndef _WIN32 // FIXME
-    assertXPath(pDocument, aXPathPrefix + "mask/textsimpleportion[1]", "width", u"310");
-#else
-    assertXPathDoubleValue(pDocument, aXPathPrefix + "mask/textsimpleportion[1]", "width", 308.0,
+    assertXPathDoubleValue(pDocument, aXPathPrefix + "mask/textsimpleportion[1]", "width", 310.0,
                            2.0);
-#endif
     assertXPath(pDocument, aXPathPrefix + "mask/textsimpleportion[1]", "x", u"28124");
     assertXPath(pDocument, aXPathPrefix + "mask/textsimpleportion[1]", "y", u"16581");
     assertXPath(pDocument, aXPathPrefix + "mask/textsimpleportion[1]", "text", u"0.0");
