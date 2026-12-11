@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Writer-Intro-Template.odt\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-11 13:00+0000\n"
+"PO-Revision-Date: 2026-12-11 16:09+0000\n"
 "Last-Translator: Stephan Paternotte <stephan-"
 "p@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/collabora-online/"
@@ -596,6 +596,9 @@ msgid ""
 "models with transparent training data, down to red for closed ones, and grey"
 " when unrated."
 msgstr ""
+"Elk AI-model toont een ethische AI-beoordeling: groen voor open, vrij "
+"gelicentieerde modellen met transparante trainingsgegevens, tot rood voor "
+"gesloten modellen en grijs als ze geen beoordeling hebben."
 
 #. content.xml (sheet 'Table7')
 msgid ""
@@ -603,18 +606,21 @@ msgid ""
 "in stateless containers — we never store any session information. We don’t "
 "want your data."
 msgstr ""
+"Inhoud wordt alleen gedeeld als u daar actief voor kiest en Collabora Online "
+"draait in toestandsloze containers — wij slaan nooit sessie-informatie op. "
+"Wij willen uw gegevens niet."
 
 #. content.xml
 msgid "→ Last Chapter: <1>🤝</1> Productivity & Collaboration"
-msgstr ""
+msgstr "→ Laatste hoofdstuk: <1>🤝</1> Productiviteit & Samenwerking"
 
 #. content.xml
 msgid "08 🤝 PRODUCTIVITY & COLLABORATION"
-msgstr ""
+msgstr "08 🤝 PRODUCTIVITEIT & SAMENWERKING"
 
 #. content.xml
 msgid "Work together in real time"
-msgstr ""
+msgstr "Gelijktijdige samenwerking"
 
 #. content.xml
 msgid ""
@@ -623,43 +629,60 @@ msgid ""
 " can see who’s working where. <3>Comments</3> let you discuss specific parts"
 " of the text without changing the content itself."
 msgstr ""
+"Gelijktijdige samenwerking. <1>Meerdere personen kunnen</1> hetzelfde "
+"document tegelijk bewerken, elk met hun eigen <2>cursorkleur en avatar</2>, "
+"zodat zichtbaar is wie waar werkt. Met <3>commentaar</3> kunt u specifieke "
+"delen van de tekst bespreken zonder de inhoud zelf te wijzigen."
 
 #. content.xml
 msgid ""
 "<1>Share your document</1> via a link and control who can view or edit. "
 "Speed things up with <2>keyboard shortcuts</2> for the actions you use most."
 msgstr ""
+"<1>Deel uw document</1> via een link en controleer wie kan bekijken of "
+"bewerken. Versnel de boel met <2>sneltoetsen op het toetsenbord</2> voor de "
+"acties die u het meest gebruikt."
 
 #. content.xml (sheet 'Table8')
 msgid ""
 "Click the <1>Share button</1> at the top right and share your document with "
 "your colleagues."
 msgstr ""
+"Klik rechtsboven op de knop <1>Delen</1> en deel uw document met uw "
+"collega's."
 
 #. content.xml (sheet 'Table8')
 msgid ""
 "Add a comment by selecting text and choosing <1>Comment</1> in <2>Insert "
 "tab</2>."
 msgstr ""
+"Voeg commentaar toe door tekst te selecteren en <1>Commentaar</1> te kiezen "
+"in het tabblad <2>Invoegen</2>."
 
 #. content.xml (sheet 'Table8')
 msgid "View selection of <1>Keyboard shortcuts</1> in <2>Help tab</2>."
-msgstr ""
+msgstr "Bekijk een selectie <1>Sneltoetsen</1> in het tabblad <2>Help</2>."
 
 #. content.xml (sheet 'Table8')
 msgid ""
 "Learning even 3–4 keyboard shortcuts will save you a lot of time across a "
 "working day."
 msgstr ""
+"Slechts 3–4-sneltoetsen kunnen u veel tijd besparen gedurende een werkdag."
 
 #. content.xml (sheet 'Table8')
 msgid ""
 "Use comments instead of editing someone else’s text directly — it keeps a "
 "clear trail of feedback and avoids misunderstandings."
 msgstr ""
+"Gebruik commentaar in plaats van de tekst van iemand anders rechtstreeks te "
+"bewerken — Het houdt een duidelijk spoor van feedback bij en vermijdt "
+"misverstanden."
 
 #. content.xml (sheet 'Table8')
 msgid ""
 "Want more tips and tricks? Watch the full <1>video playlist</1> for short "
 "tutorials on many more features."
 msgstr ""
+"Wilt u meer tips en trucs? Bekijk de volledige <1>video-afspeellijst</1> "
+"voor korte instructies over nog veel meer functies."
