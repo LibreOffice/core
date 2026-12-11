@@ -8,17 +8,17 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-10 20:46+0100\n"
-"PO-Revision-Date: 2026-12-03 11:02+0000\n"
+"PO-Revision-Date: 2026-12-11 13:00+0000\n"
 "Last-Translator: bittin1ddc447d824349b2 "
 "<bittin1ddc447d824349b2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/collabora-online/"
 "collabora-ui/sv/>\n"
-"Language: \n"
+"Language: sv\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.1.dev0\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -3627,78 +3627,83 @@ msgstr ""
 
 #: src/control/Control.AIFirstUseNotice.ts:76
 msgid "Using AI for the First Time"
-msgstr ""
+msgstr "Använder AI för första gången"
 
 #. TRANSLATORS: {0} is the name of the rating, such as Best
 #: src/control/Control.AIFirstUseNotice.ts:187
 msgid "Green ({0}): an open model on a self-hosted server"
-msgstr ""
+msgstr "Grön ({0}): en öppen modell på en självhostad server"
 
 #. TRANSLATORS: {0} is the name of the rating, such as Good
 #: src/control/Control.AIFirstUseNotice.ts:193
 msgid "Orange ({0}): an open model from an online service"
-msgstr ""
+msgstr "Orange ({0}): en öppen modell från en onlinetjänst"
 
 #. TRANSLATORS: {0} is the name of the rating, such as Poor
 #: src/control/Control.AIFirstUseNotice.ts:199
 msgid "Red ({0}): a closed model"
-msgstr ""
+msgstr "Röd ({0}): en stängd modell"
 
 #. TRANSLATORS: {0} is the name of the rating, such as
 #. Unknown
 #: src/control/Control.AIFirstUseNotice.ts:206
 msgid "Gray ({0}): the model is not known"
-msgstr ""
+msgstr "Grå ({0}): modellen är okänd"
 
 #. TRANSLATORS: {0} is the name of the AI model, such as llama3.1
 #: src/control/Control.AIFirstUseNotice.ts:216
 msgid "What you type and the content you select are sent to the AI model {0}."
-msgstr ""
+msgstr "Det du skriver och det innehåll du väljer skickas till AI-modellen {0}."
 
 #: src/control/Control.AIFirstUseNotice.ts:221
 msgid "What you type and the content you select are sent to an AI model."
-msgstr ""
+msgstr "Det du skriver och det innehåll du väljer skickas till AI-modellen."
 
 #: src/control/Control.AIFirstUseNotice.ts:229
 msgid ""
 "You are about to use an artificial intelligence (AI) feature for the first "
 "time."
 msgstr ""
+"Du är på väg att använda en funktion baserad på artificiell intelligens (AI) "
+"för första gången."
 
 #: src/control/Control.AIFirstUseNotice.ts:231
 msgid "The AI Assistant is an AI system, not a person."
-msgstr ""
+msgstr "AI-assistenten är ett AI-system, inte en person."
 
 #: src/control/Control.AIFirstUseNotice.ts:239
 msgid "Its answers can be wrong, so check them before you use them."
-msgstr ""
+msgstr "Dess svar kan vara felaktiga, så kontrollera dem innan du använder dem."
 
 #: src/control/Control.AIFirstUseNotice.ts:259
 msgid ""
 "The AI Assistant and every answer it writes are marked with a sparkle icon."
 msgstr ""
+"AI-assistenten och varje svar den skriver är markerade med en gnistikon."
 
 #: src/control/Control.AIFirstUseNotice.ts:272
 msgid "In the AI Assistant, a colored dot rates the AI model in use:"
 msgstr ""
+"I AI-assistenten anger en färgad punkt ett betyg för den AI-modell som "
+"används:"
 
 #: src/control/Control.AIFirstUseNotice.ts:299
 msgid "If you do not want to use AI, select Turn Off AI Assistant."
-msgstr ""
+msgstr "Om du inte vill använda AI, välj Stäng av AI-assistent."
 
 #: src/control/Control.AIFirstUseNotice.ts:300
 msgid "You can turn it on again at any time in the AI Assistant tab."
-msgstr ""
+msgstr "Du kan när som helst slå på det igen på fliken AI-assistent."
 
 #: src/control/Control.AIFirstUseNotice.ts:306
 #: src/control/Notebookbar.AIAssistantTab.ts:320
 #: src/control/Notebookbar.AIAssistantTab.ts:321
 msgid "Turn Off AI Assistant"
-msgstr ""
+msgstr "Stäng av AI-assistent"
 
 #: src/control/Control.AIFirstUseNotice.ts:319
 msgid "Continue"
-msgstr ""
+msgstr "Fortsätt"
 
 #: src/control/Control.CleanupSidebar.ts:204
 msgid "Images stored with more detail than a slide can show"
@@ -3751,11 +3756,11 @@ msgstr "bilder som lämnats ifred"
 
 #: src/control/Control.CleanupSidebar.ts:362
 msgid "%1 DPI, JPEG quality %2"
-msgstr ""
+msgstr "%1 DPI, JPEG kvalitet %2"
 
 #: src/control/Control.CleanupSidebar.ts:368
 msgid "%1, for sharing"
-msgstr ""
+msgstr "%1, för delning"
 
 #: src/control/Control.CleanupSidebar.ts:379
 msgid "%1 can be cleaned up"
@@ -3909,9 +3914,8 @@ msgid "Image resolution"
 msgstr "Bildupplösning"
 
 #: src/control/Control.CleanupSidebar.ts:818
-#, fuzzy
 msgid "JPEG quality"
-msgstr "JPEG-kvalitet (%)"
+msgstr "JPEG kvalitet"
 
 #: src/control/Control.CleanupSidebar.ts:843
 msgid "Prepare for sharing"
@@ -3946,6 +3950,8 @@ msgid ""
 "Scan to find what makes this presentation large, such as big images, hidden "
 "slides and unused master slides."
 msgstr ""
+"Skanna för att hitta vad som gör presentationen stor, till exempel stora "
+"bilder, dolda bilder och oanvända sidmallar."
 
 #: src/control/Control.CleanupSidebar.ts:1066
 msgid "saves %1"
@@ -4085,7 +4091,7 @@ msgstr "Avsluta"
 
 #: src/control/Control.BackstageView.ts:297
 msgid "Open Options from the File tab of a document"
-msgstr ""
+msgstr "Öppna Alternativ från fliken Arkiv i ett dokument"
 
 #: src/control/Control.BackstageView.ts:362
 msgid "Start something new, or continue where you left off."
@@ -5559,7 +5565,7 @@ msgstr "Visa rundtur"
 #: src/control/Control.Menubar.ts:870 src/control/Control.Menubar.ts:1200
 #: src/control/Control.NotebookbarWriter.js:556
 msgid "Keyboard Shortcuts"
-msgstr "Kortkommandon"
+msgstr "Tangentbordsgenvägar"
 
 #: src/control/Control.Menubar.ts:478 src/control/Control.Menubar.ts:699
 #: src/control/Control.Menubar.ts:872 src/control/Control.Menubar.ts:1202
@@ -6016,7 +6022,7 @@ msgstr "Föreslå ett diagram för den valda datan."
 #: src/control/Notebookbar.AIAssistantTab.ts:258
 #: src/control/Notebookbar.AIAssistantTab.ts:259
 msgid "Turn On AI Assistant"
-msgstr ""
+msgstr "Slå på AI-assistent"
 
 #: src/control/Notebookbar.CalcTableTab.ts:45
 #: src/control/Notebookbar.TableDesignTabBase.ts:54
@@ -6790,7 +6796,7 @@ msgstr "Master"
 
 #: src/control/Control.NotebookbarImpress.js:568
 msgid "Beginning"
-msgstr ""
+msgstr "Början"
 
 #: src/control/Control.NotebookbarImpress.js:569
 #: src/slideshow/PresenterConsole.js:31
@@ -6799,11 +6805,11 @@ msgstr "Aktuell bild"
 
 #: src/control/Control.NotebookbarImpress.js:579
 msgid "Full Screen"
-msgstr ""
+msgstr "Helskärm"
 
 #: src/control/Control.NotebookbarImpress.js:580
 msgid "Window"
-msgstr ""
+msgstr "Fönster"
 
 #: src/control/Control.NotebookbarImpress.js:624
 msgid "Start Slide Show"
@@ -6811,11 +6817,11 @@ msgstr "Starta bildspel"
 
 #: src/control/Control.NotebookbarImpress.js:629
 msgid "Present"
-msgstr "Nuvarande"
+msgstr "Presentera"
 
 #: src/control/Control.NotebookbarImpress.js:630
 msgid "Starts the slideshow with the presenting options"
-msgstr ""
+msgstr "Startar bildspelet med presentationsalternativen"
 
 #: src/control/Control.NotebookbarImpress.js:639
 #: src/slideshow/SlideShowPresenter.ts:323
@@ -6828,16 +6834,15 @@ msgstr "Visa bilder medan presentatören flyttar dem framåt"
 
 #: src/control/Control.NotebookbarImpress.js:650
 msgid "Presenting Options"
-msgstr ""
+msgstr "Presentationsalternativen"
 
 #: src/control/Control.NotebookbarImpress.js:659
 msgid "Present From:"
-msgstr ""
+msgstr "Presentera från:"
 
 #: src/control/Control.NotebookbarImpress.js:668
-#, fuzzy
 msgid "View:"
-msgstr "Vy"
+msgstr "Vy:"
 
 #: src/control/Control.NotebookbarImpress.js:684
 msgid "Shows your notes, next slide, and a timer"
@@ -7276,9 +7281,8 @@ msgid "Checking..."
 msgstr "Kontrollerar..."
 
 #: src/control/Control.SlideImportPane.tsx:926
-#, fuzzy
 msgid "Closed"
-msgstr "Stäng"
+msgstr "Stängd"
 
 #: src/control/Control.SlideImportPane.tsx:932
 msgid "{0} changed"
@@ -7377,6 +7381,8 @@ msgid ""
 "This file was closed after a time without use. Reload the slides to show "
 "them again."
 msgstr ""
+"Den här filen stängdes efter en tid utan användning. Läs in bilderna på nytt "
+"för att visa dem igen."
 
 #: src/control/Control.SlideImportPane.tsx:1038
 msgid "Choose file…"
@@ -7652,19 +7658,19 @@ msgstr "Saknas"
 
 #: src/control/LinkedChapters.tsx:54
 msgid "Moved"
-msgstr ""
+msgstr "Flyttad"
 
 #: src/control/LinkedChapters.tsx:58
 msgid "Changed"
-msgstr ""
+msgstr "Ändrad"
 
 #: src/control/LinkedChapters.tsx:62
 msgid "Up to date"
-msgstr ""
+msgstr "Uppdaterad"
 
 #: src/control/LinkedChapters.tsx:91 src/control/LinkedChapters.tsx:94
 msgid "Linked files"
-msgstr ""
+msgstr "Länkade filer"
 
 #: src/control/LinkedChapters.tsx:100
 msgid "Look again"
@@ -7672,28 +7678,27 @@ msgstr "Leta igen"
 
 #: src/control/LinkedChapters.tsx:107
 msgid "Update all"
-msgstr ""
+msgstr "Uppdatera alla"
 
 #: src/control/LinkedChapters.tsx:129
-#, fuzzy
 msgid "Now: {0}"
-msgstr "Rad {0}"
+msgstr "Nu: {0}"
 
 #: src/control/LinkedChapters.tsx:138
 msgid "Update {0}"
-msgstr ""
+msgstr "Uppdatera {0}"
 
 #: src/control/LinkedChapters.tsx:141
 msgid "Read the file at {0}"
-msgstr ""
+msgstr "Läs filen på {0}"
 
 #: src/control/LinkedChapters.tsx:155
 msgid "Link {0} to {1}"
-msgstr ""
+msgstr "Länk {0} till {1}"
 
 #: src/control/LinkedChapters.tsx:168
 msgid "Link to new place"
-msgstr ""
+msgstr "Länk till ny plats"
 
 #: src/control/SlideSectionHeader.tsx:74
 msgid "Toggle section %1"
@@ -7843,6 +7848,8 @@ msgstr "{0} kunde inte läsas."
 msgid ""
 "{0} was closed after a time without use. Run the update again to load it."
 msgstr ""
+"{0} stängdes efter en tid utan användning. Kör uppdateringen igen för att "
+"läsa in den."
 
 #: src/slideimport/SlideLinks.ts:902
 msgid "You do not have access to {0}, so its slides cannot be updated."
@@ -7850,7 +7857,7 @@ msgstr "Du har inte åtkomst till {0}, så dess bilder kan inte uppdateras."
 
 #: src/slideimport/SlideLinks.ts:975
 msgid "The slides of {0} are up to date."
-msgstr ""
+msgstr "Bildspelen för {0} är uppdaterade."
 
 #: src/slideimport/SlideLinks.ts:1149
 msgid "Cannot update the slides of {0}: source lacks the matching slides"
@@ -8240,11 +8247,11 @@ msgstr "Ange nytt namn"
 
 #: src/control/Control.UIManager.ts:1564
 msgid "The AI Assistant is turned off."
-msgstr ""
+msgstr "AI-assistenten är avstängd."
 
 #: src/control/Control.UIManager.ts:1566
 msgid "You can turn it on again in the AI Assistant tab."
-msgstr ""
+msgstr "Du kan slå på den igen på fliken AI-assistent."
 
 #: src/control/Control.UIManager.ts:2291
 msgid "Hide Menu"
@@ -8471,13 +8478,12 @@ msgid "Unlinked citations"
 msgstr "Olänkade citeringar"
 
 #: src/control/Control.Zotero.js:1543
-#, fuzzy
 msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
-"Att ta bort länken till citat kommer att förhindra Collabora Online från att "
-"uppdatera citat och bibliografi i detta dokument."
+"Om du tar bort länkar till citat kan {productname} inte uppdatera citat och "
+"bibliografi i det här dokumentet."
 
 #: src/control/HRuler.ts:326
 msgid "First line"
@@ -8631,17 +8637,20 @@ msgstr ""
 #: src/control/Permission.js:984
 msgid "Document recovered after a crash. Save to keep the recovered changes."
 msgstr ""
+"Dokument återställt efter en krasch. Spara för att behålla de återställda "
+"ändringarna."
 
 #: src/control/Permission.js:1084
-#, fuzzy
 msgid "Document has been recovered"
-msgstr "Dokumentet har ändrats"
+msgstr "Dokumentet har återställts"
 
 #: src/control/Permission.js:1085
 msgid ""
 "Document was recovered after a crash. What would you like to do with the "
 "recovered changes?"
 msgstr ""
+"Dokumentet återställdes efter en krasch. Vad vill du göra med de återställda "
+"ändringarna?"
 
 #: src/control/Permission.js:1135
 msgid "Close without saving"
@@ -8874,7 +8883,7 @@ msgstr "Byter namn..."
 
 #: src/control/Toolbar.js:339
 msgid "Document signing is disabled for remote documents."
-msgstr ""
+msgstr "Dokumentsignering är inaktiverad för fjärrdokument."
 
 #: src/control/Toolbar.js:971
 msgid "Unable to share"
@@ -8923,7 +8932,7 @@ msgstr "Granskar"
 #. one
 #: src/control/jsdialog/Control.ContextMenu.ts:462
 msgid "Select Object"
-msgstr ""
+msgstr "Välj objekt"
 
 #: src/control/jsdialog/Control.ContextMenu.ts:537
 msgid "Save Image to Server"
@@ -9116,7 +9125,7 @@ msgstr "Jämför lokalt dokument"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1798
 msgid "Comparison Options..."
-msgstr ""
+msgstr "Jämförelsealternativ..."
 
 #: src/control/jsdialog/Definitions.Menu.ts:1802
 msgid "Very Tight"
@@ -9300,19 +9309,19 @@ msgstr "Vattenmärke"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2477
 msgid "To Only Curves"
-msgstr ""
+msgstr "Till endast kurvor"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2483
 msgid "To Areas"
-msgstr ""
+msgstr "Till områden"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2489
 msgid "To Only Lines"
-msgstr ""
+msgstr "Till endast linjer"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2501
 msgid "To Lines and Curves"
-msgstr ""
+msgstr "Till linjer och kurvor"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2518
 msgid "Eliminate Points"
@@ -9722,6 +9731,8 @@ msgstr "Tillåt"
 msgid ""
 "A copy was saved as {filename}. This window still shows the remote document."
 msgstr ""
+"En kopia sparades som {filename}. Det här fönstret visar fortfarande "
+"fjärrdokumentet."
 
 #: src/app/Socket.ts:2262
 msgid "Server is now reachable. We have to refresh the page now."
@@ -9768,6 +9779,8 @@ msgid ""
 "Document has been changed in storage, so it was reloaded with the new "
 "version."
 msgstr ""
+"Dokumentet har ändrats i lagringen, så det har lästs in på nytt med den nya "
+"versionen."
 
 #: src/app/Socket.ts:2728
 msgid ""
@@ -9935,7 +9948,7 @@ msgstr ""
 
 #: src/errormessages.ts:35
 msgid "You do not have access to this document."
-msgstr ""
+msgstr "Du har inte åtkomst till det här dokumentet."
 
 #: src/errormessages.ts:37
 msgid ""
@@ -10347,11 +10360,11 @@ msgstr "Inga kommentarer"
 
 #: src/main.js:347
 msgid "Not connected. Your changes are kept on this computer."
-msgstr ""
+msgstr "Inte ansluten. Dina ändringar sparas på den här datorn."
 
 #: src/main.js:368
 msgid "Reconnect"
-msgstr ""
+msgstr "Återanslut"
 
 #: src/main.js:774
 msgid "Warning! The browser you are using is not supported."
@@ -10398,7 +10411,7 @@ msgstr ""
 
 #: src/map/Clipboard.js:1743
 msgid "In a cloud document, paste with these keyboard shortcuts:"
-msgstr ""
+msgstr "I ett molndokument klistrar du in med hjälp av dessa kortkommandon:"
 
 #: src/map/Clipboard.js:1744
 msgid ""
@@ -10426,7 +10439,7 @@ msgstr "Avbryt klistra in-special"
 
 #: src/map/Clipboard.js:1834
 msgid "In a cloud document, paste with the keyboard"
-msgstr ""
+msgstr "Klistra in med tangentbordet i ett molndokument"
 
 #: src/map/Clipboard.js:1835
 msgid "Your browser has very limited access to the clipboard"
@@ -10569,9 +10582,9 @@ msgid "Editing slide %1 - click outside or press Esc to finish"
 msgstr "Redigerar bild %1 – klicka utanför eller tryck på Esc för att avsluta"
 
 #: src/map/handler/Map.VersionBar.js:50
-#, fuzzy
 msgid "Your {productname} server needs updating. Version {0} is available."
-msgstr "Din Collabora Online-server kan uppdateras. Version {0} är tillgänglig."
+msgstr ""
+"Din {productname}-server behöver uppdateras. Version {0} finns tillgänglig."
 
 #: src/map/handler/Map.WOPI.js:251
 msgid "Creating new file from template..."
@@ -10750,7 +10763,7 @@ msgstr "Klicka för att avsluta presentationen ..."
 
 #: src/slideshow/SlideShowPresenter.ts:304
 msgid "%1 is presenting"
-msgstr ""
+msgstr "%1 presenterar"
 
 #: src/slideshow/SlideShowPresenter.ts:997
 msgid "You are on the first slide"
@@ -10906,7 +10919,7 @@ msgstr "Välkommen till presentation"
 
 #: introdocs/introdocs.js:21 introdocs/introdocs.js:24
 msgid "Welcome to Text"
-msgstr ""
+msgstr "Välkommen till text"
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
 msgid "Collabora Online Welcome"

@@ -8,49 +8,52 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-11-14 21:16+0000\n"
-"PO-Revision-Date: 2025-12-03 06:42+0000\n"
-"Last-Translator: bittin1ddc447d824349b2 <bittin@reimu.nl>\n"
+"PO-Revision-Date: 2026-12-11 13:00+0000\n"
+"Last-Translator: bittin1ddc447d824349b2 "
+"<bittin1ddc447d824349b2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/collabora-online/"
-"welcome-presentation/sv/>\n"
+"desktop-apps/welcome-presentation/sv/>\n"
 "Language: sv\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.15-dev\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 #. content.xml (slide 'Writer')
 msgid "Write"
-msgstr ""
+msgstr "Skriv"
 
 #. content.xml (slide 'Writer')
 msgid ""
 "Documents, letters and reports with styles, comments and tracked changes."
 msgstr ""
+"Dokument, brev och rapporter med formatmallar, kommentarer och "
+"ändringsmarkeringar."
 
 #. content.xml (slide 'Calc')
 msgid "Calculate"
-msgstr ""
+msgstr "Kalkylera"
 
 #. content.xml (slide 'Calc')
 msgid "Spreadsheets with formulas, charts and pivot tables."
-msgstr ""
+msgstr "Kalkylblad med formler, diagram och pivottabeller."
 
 #. content.xml (slide 'Impress')
 msgid "Present"
-msgstr ""
+msgstr "Presentera"
 
 #. content.xml (slide 'Impress')
 msgid "Slides with transitions, animations and a presenter console."
-msgstr ""
+msgstr "Bildspel med övergångar, animeringar och en presentatörsvy."
 
 #. content.xml (slide 'Draw')
 msgid "Draw"
-msgstr ""
+msgstr "Rita"
 
 #. content.xml (slide 'Draw')
 msgid "Diagrams and sketches with shapes, lines and text."
-msgstr ""
+msgstr "Diagram och skisser med former, linjer och text."
 
 #~ msgid "All New Collabora Office"
 #~ msgstr "Helt nytt Collabara Office"
