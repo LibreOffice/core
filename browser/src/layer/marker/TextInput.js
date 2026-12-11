@@ -2190,16 +2190,31 @@ window.L.TextInput = window.L.Layer.extend({
 		});
 	},
 
-	// the objects anchored where the caret is, which a reader reads there: {name, objectName, kind}
+	// the objects anchored where the caret is, and one anchored as a character on each side of
+	// it, first those a reader reads from the caret on: {name, objectName, kind}
 	getAnchoredObjectsAtCaret: function() {
 		const selection = window.getSelection();
 		if (!selection.rangeCount || !selection.isCollapsed
 			|| !this._textArea.contains(selection.anchorNode))
 			return [];
-		return this._getAnchoredImagesAt(this._getSelectionEnd())
-			.filter((image) => image.dataset.objectName)
-			.map((image) => ({ name: image.getAttribute('aria-label'),
-				objectName: image.dataset.objectName, kind: image.dataset.kind }));
+		const pos = this._getSelectionEnd();
+		const nodes = this._textArea.querySelectorAll('[data-object-name]');
+		const images = [...nodes].filter((image) => {
+			const before = document.createRange();
+			before.setStart(this._textArea, 0);
+			before.setEndBefore(image);
+			const start = this._getTextLength(before);
+			return start === pos || (!image.dataset.anchored && start === pos - 1);
+		});
+		// the caret may stop among the images anchored at one position
+		const caret = selection.getRangeAt(0);
+		const ahead = images.filter((image) => caret.comparePoint(image, 0) >= 0);
+		const behind = images.filter((image) => caret.comparePoint(image, 0) < 0);
+		return ahead.concat(behind).map((image) => ({
+			name: image.getAttribute('aria-label'),
+			objectName: image.dataset.objectName,
+			kind: image.dataset.kind,
+		}));
 	},
 
 	// one document position for the images at pos and the text: the caret goes before them,

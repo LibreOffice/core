@@ -328,5 +328,132 @@ describe(['tagdesktop'], 'Writer images anchored to the text, for the reader', {
 					.to.equal('Two xhere.');
 			});
 		});
+
+		// the entries of the submenu, opened from the menu of the text
+		function expectObjectsInMenu(expected) {
+			cy.realPress(['Shift', 'F10']);
+			cy.cGet('#jsd-context-menu-entry-0').should('have.focus')
+				.and('have.text', 'Select Object');
+			cy.realPress('ArrowRight');
+			cy.cGet('[id^="jsd-context-menu-0-entry-"][role="option"]').should(function ($objects) {
+				const texts = $objects.toArray().map(function (entry) {
+					return entry.textContent;
+				});
+				expect(texts, 'the objects at the caret').to.deep.equal(expected);
+			});
+			cy.cGet('#jsd-context-menu-0-entry-0').should('have.focus');
+		}
+
+		function expectText(text) {
+			cy.cGet('#clipboard-area').should(function () {
+				expect(win.app.map._textInput.getPlainTextContent(), 'the editable text')
+					.to.equal(text);
+			});
+		}
+
+		it('on either side of an image anchored as a character offers to select it', function () {
+			helper.typeIntoDocument('{ctrl}{home}');
+			helper.typeIntoDocument('{downarrow}'.repeat(6) + '{home}');
+			processToIdle();
+			for (let i = 0; i < 9; ++i)
+				cy.realPress('ArrowRight');
+			processToIdle();
+			expectText('Pictured \ufffc and \ufffc here.');
+			expectCaret(9, 0);
+
+			// before the image, which a reader reads at the caret
+			expectObjectsInMenu(['A violet square']);
+			cy.realPress('Escape');
+			cy.realPress('Escape');
+			cy.cGet('[id^="jsd-context-menu-entry-"]').should('not.exist');
+
+			cy.realPress('ArrowRight');
+			processToIdle();
+			expectCaret(10, 0);
+			expectObjectsInMenu(['A violet square']);
+			cy.realPress('Enter');
+			cy.cGet('#a11y-jump-status').should('have.text', 'A violet square selected. ');
+			cy.cGet('[id^="jsd-context-menu-entry-"]').should('not.exist');
+			cy.cGet('#clipboard-area').should(function () {
+				expect(win.app.map.context.context, 'the context').to.equal('Graphic');
+			});
+
+			// as after Shift+F4, the caret goes before the image
+			cy.realPress('Escape');
+			cy.cGet('#clipboard-area').should(function () {
+				expect(win.app.map._textInput._hasAnySelection, 'a selection held').to.equal(false);
+			});
+			processToIdle();
+			helper.typeIntoDocument('x');
+			processToIdle();
+			expectText('Pictured x\ufffc and \ufffc here.');
+		});
+
+		it('after a text frame anchored as a character offers to select it', function () {
+			helper.typeIntoDocument('{end}');
+			processToIdle();
+			for (let i = 0; i < 6; ++i)
+				cy.realPress('ArrowLeft');
+			processToIdle();
+			expectCaret(17, 0);
+
+			expectObjectsInMenu(['Side note']);
+			cy.realPress('Enter');
+			// a line break follows each paragraph of the frame's text
+			cy.cGet('#a11y-jump-status')
+				.should('contain.text', 'Side note selected. Has text: Inside the frame.');
+			cy.cGet('[id^="jsd-context-menu-entry-"]').should('not.exist');
+
+			// as after Shift+F4, the caret goes after the frame, spaced from the text by its style
+			cy.realPress('Escape');
+			cy.cGet('#a11y-jump-status').should('have.text', 'Side note unselected');
+			cy.cGet('#clipboard-area').should(function () {
+				expect(win.app.map._textInput._hasAnySelection, 'a selection held').to.equal(false);
+			});
+			processToIdle();
+			expectCaret(17, 0);
+			helper.typeIntoDocument('y');
+			processToIdle();
+			expectText('Pictured x\ufffc and \ufffcy here.');
+		});
+
+		it('between two images anchored as characters lists the next one first', function () {
+			helper.typeIntoDocument('{downarrow}{home}');
+			processToIdle();
+			for (let i = 0; i < 14; ++i)
+				cy.realPress('ArrowRight');
+			processToIdle();
+			expectText('Side by side \ufffc\ufffc here.');
+			expectCaret(14, 0);
+
+			// the image after the caret is the one a reader reads there
+			expectObjectsInMenu(['A teal square', 'A grey square']);
+			cy.realPress('Escape');
+			cy.realPress('Escape');
+			cy.cGet('[id^="jsd-context-menu-entry-"]').should('not.exist');
+		});
+
+		it('between two images anchored to one character lists the next one first', function () {
+			helper.typeIntoDocument('{downarrow}{home}');
+			processToIdle();
+			for (let i = 0; i < 5; ++i)
+				cy.realPress('ArrowRight');
+			processToIdle();
+			expectText('Pair here.');
+			expectCaret(5, 0);
+			expectObjectsInMenu(['A navy square', 'A pink square']);
+			cy.realPress('Escape');
+			cy.realPress('Escape');
+			cy.cGet('[id^="jsd-context-menu-entry-"]').should('not.exist');
+
+			// the caret stops between them, and a reader reads the second one
+			cy.realPress('ArrowRight');
+			processToIdle();
+			expectCaret(5, 1);
+			expectObjectsInMenu(['A pink square', 'A navy square']);
+			cy.realPress('Escape');
+			cy.realPress('Escape');
+			cy.cGet('[id^="jsd-context-menu-entry-"]').should('not.exist');
+		});
 	});
 });

@@ -3116,6 +3116,8 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yFocusedParagraphImage)
     CPPUNIT_ASSERT_EQUAL(std::string("A small square filled with red"),
                          rImage.get<std::string>("description"));
     CPPUNIT_ASSERT(!rImage.get_child_optional("kind"));
+    // Without the fix, there was no object name, which the client selects the image by.
+    CPPUNIT_ASSERT_EQUAL(std::string("Image1"), rImage.get<std::string>("objectName", ""));
 }
 
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yFocusedParagraphAnchoredImages)
@@ -3262,6 +3264,8 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yFocusedParagraphShape)
     CPPUNIT_ASSERT_EQUAL(std::string("shape"), rImage.get<std::string>("kind", ""));
     // the object name holds no type, as Writer's object names are "Shape 1" and the like
     CPPUNIT_ASSERT_EQUAL(std::string("Rectangle"), rImage.get<std::string>("shapeType", ""));
+    // no object name for a shape yet
+    CPPUNIT_ASSERT(!rImage.get_child_optional("objectName"));
 }
 
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yFocusedParagraphCustomShape)
@@ -3312,6 +3316,8 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yFocusedParagraphEmbeddedObjec
     CPPUNIT_ASSERT_EQUAL(std::string("The letter b over the number 2"),
                          rImage.get<std::string>("description"));
     CPPUNIT_ASSERT_EQUAL(std::string("formula"), rImage.get<std::string>("kind", ""));
+    // Without the fix, there was no object name.
+    CPPUNIT_ASSERT_EQUAL(std::string("Object1"), rImage.get<std::string>("objectName", ""));
 }
 
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yFocusedParagraphEmbeddedKinds)
@@ -3373,6 +3379,8 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yFocusedParagraphTextFrame)
     CPPUNIT_ASSERT_EQUAL(std::string("A box beside the text"),
                          rImage.get<std::string>("description"));
     CPPUNIT_ASSERT_EQUAL(std::string("frame"), rImage.get<std::string>("kind", ""));
+    // Without the fix, there was no object name.
+    CPPUNIT_ASSERT_EQUAL(std::string("Frame1"), rImage.get<std::string>("objectName", ""));
 
     // And when the cursor moves on to the paragraph holding a frame anchored to it:
     pWrtShell->Down(/*bSelect=*/false);

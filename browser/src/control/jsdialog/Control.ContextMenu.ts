@@ -54,7 +54,7 @@ class ContextMenuControl extends JSControl {
 	private _spellingContextMenu: boolean = false;
 	// The editengine widget that had the focus when the menu arrived, or null.
 	private _editEngine: HTMLElement | null = null;
-	// The objects anchored at the caret with an entry in the menu, indexed as their entries.
+	// The objects at the caret with an entry in the menu, indexed as their entries.
 	private _anchoredObjects: Array<{
 		name: string;
 		objectName: string;
@@ -432,8 +432,8 @@ class ContextMenuControl extends JSControl {
 		}
 	}
 
-	// In a menu opened from the keyboard, first a submenu with an entry for each object anchored
-	// at the caret
+	// In a menu opened from the keyboard, first a submenu with an entry for each object at the
+	// caret, see getAnchoredObjectsAtCaret
 	private _addAnchoredObjectEntries(obj: any): void {
 		this._anchoredObjects = [];
 		if (

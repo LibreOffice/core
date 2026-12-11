@@ -1054,7 +1054,7 @@ struct ParagraphImage
     std::string_view aKind; // empty for an image
     OUString aShapeType; // e.g. "Rectangle", for a shape
     bool bAnchored = false; // to the paragraph or to a character, not as a character
-    OUString aObjectName{}; // of an anchored one, which .uno:JumpToMark selects it by
+    OUString aObjectName{}; // which .uno:JumpToMark selects it by
 
     bool operator==(const ParagraphImage&) const = default;
 };
@@ -1113,7 +1113,8 @@ sal_Int32 overlapWidth(const css::awt::Rectangle& rA, const css::awt::Rectangle&
 // An image, a shape, an embedded object or a text frame anchored as a character is a child of the
 // paragraph, and U+FFFC (OBJECT REPLACEMENT CHARACTER) in its text.
 std::vector<ParagraphImage>
-collectImages(const uno::Reference<css::accessibility::XAccessibleText>& xAccText)
+collectImages(const uno::Reference<css::accessibility::XAccessibleText>& xAccText,
+              const SfxViewShell* pViewShell = nullptr)
 {
     const OUString aText = xAccText->getText();
     if (aText.indexOf(u'\xfffc') < 0)
@@ -1174,7 +1175,9 @@ collectImages(const uno::Reference<css::accessibility::XAccessibleText>& xAccTex
                                 .aName = xGraphic->getAccessibleName(),
                                 .aDescription = xGraphic->getAccessibleDescription(),
                                 .aKind = getImageKind(xGraphic),
-                                .aShapeType = getShapeType(xGraphic) });
+                                .aShapeType = getShapeType(xGraphic),
+                                .aObjectName = pViewShell ? pViewShell->getKitObjectName(xGraphic)
+                                                          : OUString() });
     }
     std::ranges::stable_sort(aResult, {}, &ParagraphImage::nPosition);
     return aResult;
@@ -1185,7 +1188,7 @@ std::vector<ParagraphImage>
 collectAllImages(const SfxViewShell* pViewShell,
                  const uno::Reference<css::accessibility::XAccessibleText>& xAccText)
 {
-    std::vector<ParagraphImage> aResult = collectImages(xAccText);
+    std::vector<ParagraphImage> aResult = collectImages(xAccText, pViewShell);
     if (!pViewShell)
         return aResult;
     for (const SfxParagraphObject& rObject : pViewShell->getKitParagraphAnchoredObjects(xAccText))

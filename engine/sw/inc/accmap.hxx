@@ -207,6 +207,9 @@ public:
     /// SfxViewShell::getKitObjectContentControl()
     static std::optional<SfxContentControl> GetObjectContentControl(
         const cpo::uno::Reference<css::accessibility::XAccessibleContext>& xContext);
+    /// The name of an accessible frame, see SfxViewShell::getKitObjectName()
+    static OUString
+    GetObjectName(const cpo::uno::Reference<css::accessibility::XAccessibleContext>& xContext);
     void AddShapeContext(const SdrObject *pObj,
                              rtl::Reference < ::accessibility::AccessibleShape > const & xAccShape);
 

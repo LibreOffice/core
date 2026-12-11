@@ -651,6 +651,12 @@ public:
     {
         return {};
     }
+    /// The name of an accessible object of this view, which .uno:JumpToMark selects it by
+    virtual OUString
+    getKitObjectName(const cpo::uno::Reference<css::accessibility::XAccessibleContext>&) const
+    {
+        return {};
+    }
 
     // Blocked Command view settings
     void setBlockedCommandList(const char* blockedCommandList);

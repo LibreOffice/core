@@ -2203,6 +2203,12 @@ std::optional<SfxContentControl> SwView::getKitObjectContentControl(
     return SwAccessibleMap::GetObjectContentControl(xContext);
 }
 
+OUString SwView::getKitObjectName(
+    const uno::Reference<css::accessibility::XAccessibleContext>& xContext) const
+{
+    return SwAccessibleMap::GetObjectName(xContext);
+}
+
 void SwView::flushPendingKitInvalidateTiles()
 {
     if (SwWrtShell* pSh = GetWrtShellPtr())

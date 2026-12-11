@@ -767,6 +767,8 @@ public:
         const cpo::uno::Reference<css::accessibility::XAccessibleText>& xText) const override;
     virtual std::optional<SfxContentControl> getKitObjectContentControl(
         const cpo::uno::Reference<css::accessibility::XAccessibleContext>& xContext) const override;
+    virtual OUString getKitObjectName(
+        const cpo::uno::Reference<css::accessibility::XAccessibleContext>& xContext) const override;
     virtual void flushPendingKitInvalidateTiles() override;
     /// See SfxViewShell::textEditContentChanged().
     void textEditContentChanged() override;

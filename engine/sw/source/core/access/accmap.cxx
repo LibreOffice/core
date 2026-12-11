@@ -1897,6 +1897,17 @@ SwAccessibleMap::GetObjectContentControl(const uno::Reference<XAccessibleContext
     return SwAccessibleParagraph::GetContentControl(*pControl);
 }
 
+OUString SwAccessibleMap::GetObjectName(const uno::Reference<XAccessibleContext>& xContext)
+{
+    SolarMutexGuard aGuard;
+
+    auto pContext = dynamic_cast<SwAccessibleContext*>(xContext.get());
+    const SwFrame* pFrame = pContext ? pContext->GetFrame() : nullptr;
+    if (!pFrame || !pFrame->IsFlyFrame())
+        return {};
+    return static_cast<const SwFlyFrame*>(pFrame)->GetFormat()->GetName().toString();
+}
+
 void SwAccessibleMap::AddShapeContext(const SdrObject *pObj, rtl::Reference < ::accessibility::AccessibleShape > const & xAccShape)
 {
     DBG_TESTSOLARMUTEX();
