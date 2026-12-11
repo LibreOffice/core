@@ -3,7 +3,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 #
-# Generate the image-level SBOMs of the Collabora Online container, in the
+# Generate the image-level SBOMs of the Collabora Office container, in the
 # 'sbom' stage of the from-packages Dockerfile. Standard library only.
 #
 # Two documents are produced:
@@ -162,7 +162,7 @@ def external_identifiers(element):
     """type -> identifier of an SPDX 3.0.1 element.
 
     The property is externalIdentifier and the purl type packageUrl. Documents
-    written by Collabora Online's generator before it followed the spec say
+    written by Collabora Office's generator before it followed the spec say
     externalIdentifiers and packageURL, and released packages still carry
     those, so both spellings are read."""
     result = {}

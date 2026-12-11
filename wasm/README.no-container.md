@@ -1,11 +1,11 @@
 <!---
-NOTE: This file describes how to build Collabora Online as WASM
+NOTE: This file describes how to build Collabora Office as WASM
 without using the Allotropia container.
 -->
 
-# Collabora Online as WASM (COWASM)
+# Collabora Office as WASM (COWASM)
 
-Before building Collabora Online as WASM you only need to build the
+Before building Collabora Office as WASM you only need to build the
 CollaboraOffice core. (POCO, zstd and libpng are built as part of the
 CollaboraOffice core engine, so they no longer need to be built separately.)
 

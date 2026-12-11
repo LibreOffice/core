@@ -1,8 +1,8 @@
 
 # ODF Implementer Notes: List of Collabora ODF Extensions
 
-This page contains a list of all **ODF Extensions** in Collabora Online
-and Collabora Office (both current and past).
+This page contains a list of all **ODF Extensions** in Collabora Office
+(both current and past).
 
 ## Collabora ODF extensions
 

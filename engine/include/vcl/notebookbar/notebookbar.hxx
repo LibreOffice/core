@@ -14,7 +14,7 @@
 
 class SfxViewShell;
 
-/// Container for the welded notebookbar that Collabora Online builds
+/// Container for the welded notebookbar that Collabora Office builds
 /// from notebookbar_online.ui via jsdialog.
 class UNLESS_MERGELIBS(VCL_DLLPUBLIC) NotebookBar final : public Control
 {

@@ -38,7 +38,7 @@ using namespace vcl::remoteclipboard;
 
 namespace
 {
-// The HTML a browser session of Collabora Online puts on the system clipboard: the copied
+// The HTML a browser session of Collabora Office puts on the system clipboard: the copied
 // content wrapped in the marker div, whose value is the percent-encoded clipboard endpoint.
 constexpr std::string_view aBrowserHtml
     = "<!DOCTYPE HTML><html><body lang=\"en-US\"><div id=\"meta-origin\" data-coolorigin=\""

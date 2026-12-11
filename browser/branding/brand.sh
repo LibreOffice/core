@@ -54,10 +54,10 @@ THEME="$2"
 SRCDIR=$(cd "$(dirname "$0")" && pwd)
 SASS="${SASS:-sass}"
 
-# CO-theme, CODE and CODA share the Collabora Online look (CO-theme-1.1); they
+# CO-theme, CODE and CODA share the Collabora Office look (CO-theme-1.1); they
 # differ in their branding.js, which names the product. The Nextcloud theme is a
 # flavour: it goes into a subdirectory that the integration selects at runtime,
-# and its images override those of the Collabora Online theme.
+# and its images override those of the Collabora Office for Web theme.
 BASE_DIR="$SRCDIR/themes/collabora-online-brand"
 SCSS_THEME=CO-theme-1.1
 FLAVOUR_DIR=

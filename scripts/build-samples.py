@@ -20,7 +20,7 @@ def usageAndExit():
     message = """usage: {program} template_path dest_path
 
 Expands and fully populates sample files to better exercise
-and test Collabora Online.
+and test Collabora Office.
 """
     print(message.format(program=sys.argv[0]))
     exit(1)

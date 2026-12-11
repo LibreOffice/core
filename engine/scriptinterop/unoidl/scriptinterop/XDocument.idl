@@ -65,7 +65,7 @@ interface XDocument : XBase
         XBody.appendImage.
 
         @param data
-            The image file contents, in any image format Collabora Online can open.
+            The image file contents, in any image format Collabora Office can open.
         @throws RuntimeException
             if the data cannot be read as an image.
      */

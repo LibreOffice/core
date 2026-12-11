@@ -650,7 +650,7 @@ void DicList::CreateDicList(bool bDispatchEvents)
         }
     }
 
-    // Under Collabora Online, a wordbook the WOPI host supplies lands in the
+    // Under Collabora Office for Web, a wordbook the WOPI host supplies lands in the
     // same directory as the engine's own bundled dictionaries, without ever
     // being added to the ActiveDictionaries list consulted above. Activate
     // every dictionary found on this instance so a host-supplied wordbook is

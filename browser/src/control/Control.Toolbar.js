@@ -11,7 +11,7 @@
  */
 
 /*
- * Collabora Online toolbar
+ * Collabora Office toolbar
  */
 
 /* global app $ _ _UNO JSDialog URLPopUpSection HyperlinkWizard cool Util ClassicCreateContext ClassicShapeCreateContext */

@@ -1530,7 +1530,7 @@ void DesktopKitTest::testClipboardMarkdownFlavor()
 
 namespace
 {
-// A platform clipboard holding what a browser session of Collabora Online copied: HTML with the
+// A platform clipboard holding what a browser session of Collabora Office copied: HTML with the
 // marker of the server's clipboard endpoint, and plain text.
 constexpr std::string_view aRemoteClipboardHtml
     = "<!DOCTYPE HTML><html><body><div id=\"meta-origin\" data-coolorigin=\""

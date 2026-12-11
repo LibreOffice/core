@@ -70,7 +70,7 @@ properties:
     - resource: Microsoft.WinGet.DSC/WinGetPackage
       id: nodejs
       directives:
-        description: install Node.js LTS (Collabora Online needs node >= 20 with npm >= 9 to build the browser bundle)
+        description: install Node.js LTS (Collabora Office needs node >= 20 with npm >= 9 to build the browser bundle)
         securityContext: elevated
       settings:
         id: OpenJS.NodeJS.LTS

@@ -1,8 +1,8 @@
 
 # ODF Implementer Notes
 
-This page concerns **ODF-specific Implementer Notes** for Collabora
-Online and Collabora Office developers.
+This page concerns **ODF-specific Implementer Notes** for Collabora Office
+developers.
 
 ## ODF Extensions
 
@@ -138,7 +138,7 @@ from this version.
 ## `settings.xml`
 
 A (somewhat outdated) overview of the config-items supported by
-Collabora Online and Collabora Office can be found
+Collabora Office can be found
 [in a spreadsheet in `online.git`](https://cgit.collaboraoffice.com/c/online/tree/engine/xmloff/documentation/LibreOffice_settings.xml_config-items.fods).
 
 ------------------------------------------------------------------------

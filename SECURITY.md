@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Currently the following Collabora Online versions are supported with security updates.
+Currently the following Collabora Office versions are supported with security updates.
 
 | Version | Supported          |
 | ------- | ------------------ |

@@ -24,7 +24,7 @@
 // including animation and compression.  It does not rely on any specific
 // underlying system, so should run in the browser, Node, or Plask.
 //
-// Collabora Online keeps only the decoder (GifReader) from upstream commit 0ec9069a525e.
+// Collabora Office keeps only the decoder (GifReader) from upstream commit 0ec9069a525e.
 // The encoder, the BGRA blit and the CommonJS export are removed.
 
 "use strict";

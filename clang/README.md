@@ -1,4 +1,4 @@
-# Collabora Online clang plugin
+# Collabora Office clang plugin
 
 ## Building
 

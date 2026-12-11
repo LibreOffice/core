@@ -11,7 +11,7 @@
 
 module scriptinterop {
 
-/** CLIP_ART and DIAGRAM are never reported, since Collabora Online presentations have no
+/** CLIP_ART and DIAGRAM are never reported, since Collabora Office presentations have no
     such placeholders.
 
     @gas PlaceholderType

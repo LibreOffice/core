@@ -40,8 +40,8 @@
 # One VEX covers all products. A statement whose reasoning holds for some of
 # them only (a patch to a bundled library that another product takes from
 # the system) names them in a collabora:platforms property: server for
-# Collabora Online, windows, macos, flatpak, snap, freebsd for Collabora
-# Office. A statement with "affects" applies only where one of its refs is
+# Collabora Office for Web, windows, macos, flatpak, snap, freebsd for
+# Collabora Office for Desktop. A statement with "affects" applies only where one of its refs is
 # the bom-ref or purl of the product or of a component of the scanned SBOM.
 #
 # The scanners take the severity from their own databases, where a CVSS score

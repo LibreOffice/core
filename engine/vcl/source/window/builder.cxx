@@ -1387,16 +1387,16 @@ void VclBuilderPreload()
 
 #if defined DISABLE_DYNLOADING && !HAVE_FEATURE_DESKTOP
 
-// This ifdef branch is mainly for building for the Collabora Online
-// -based mobile apps for Android and iOS.
+// This ifdef branch is mainly for building the Collabora Office mobile apps
+// for Android and iOS.
 
 extern "C" VclBuilder::customMakeWidget lo_get_custom_widget_func(const char* name);
 
 #elif defined __EMSCRIPTEN__
 
 // This branch is mainly for building for WASM, and especially for
-// Collabora Online in the browser, where code from core and Collabora
-// Online is compiled to WASM and linked into a single WASM binary.
+// Collabora Office in the browser, where code from core and Collabora
+// Office is compiled to WASM and linked into a single WASM binary.
 // (Not for Allotropia's Qt-based LibreOffice in the browser.)
 
 // When building core for WASM it doesn't use the same
@@ -1489,7 +1489,7 @@ VclBuilder::customMakeWidget GetCustomMakeWidget(const OUString& rName)
                 aI->second->getFunctionSymbol(sFunction));
 #elif !HAVE_FEATURE_DESKTOP || (defined __EMSCRIPTEN__)
         // This ifdef branch is mainly for building for either the
-        // Android or iOS apps, or the Collabora Online as WASM thing.
+        // Android or iOS apps, or the Collabora Office as WASM thing.
         pFunction = lo_get_custom_widget_func(sFunction.toUtf8().getStr());
         SAL_WARN_IF(!pFunction, "vcl.builder", "Could not find " << sFunction);
         assert(pFunction);

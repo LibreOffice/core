@@ -276,7 +276,7 @@ what each side actually needs.
   rich ODF and embed-source bytes stay on the source web server. Since
   September 2026 the engine follows the meta-origin URL itself when a paste
   asks for the clipboard (see "Engine: pastes resolve a remote Collabora
-  Online clipboard" in the Done section): it downloads the full clipboard
+  Office for Web clipboard" in the Done section): it downloads the full clipboard
   from that server, and the paste then picks the embed source. This holds
   for CODA and for plain soffice. The server kit has no network access, so
   the web client keeps the cross-server path of scenario 3.
@@ -569,7 +569,7 @@ This design measured against an external requirements list.
 | PC to PC copy and paste, including Calc cut and move of large sheets | Mostly met | Native desktop copy carries the full flavor set (scenario 4), and large or whole-sheet selections download on demand (scenario 9). Gap: cut as move is same-document only, so a cut pasted into another instance becomes a copy. |
 | Works for non-document content (comments, formula-bar text, core text) | Works, but by bypass | Comments and inputs are browser-native, the formula bar is a hybrid with a copy-versus-paste asymmetry and a fragile focus check (see Non-document content). No single model spans widgets and document text. |
 | Better clipboard for collaboration inside CODA | Partial | Copy and paste between documents on one server keep full fidelity through the server-held transferable (scenarios 2 and 3). More comes from the reworks below. |
-| Efficient remote download when pasting remote into local | Built | The engine downloads the full clipboard from the source server when a paste asks for it, on a worker thread with a cancellable progress dialog, and keeps it for the next paste (Done, "Engine: pastes resolve a remote Collabora Online clipboard"). |
+| Efficient remote download when pasting remote into local | Built | The engine downloads the full clipboard from the source server when a paste asks for it, on a worker thread with a cancellable progress dialog, and keeps it for the next paste (Done, "Engine: pastes resolve a remote Collabora Office for Web clipboard"). |
 | Super-bonus: hook and push PC to online pastes in the CODA shell | Feasible, natural home | The shell has native operating system clipboard access and the in-process Kit, so it can read the system clipboard and push it into the document. It rides the shared C++ bridge (action plan). |
 | Shares lots of code cross-platform | Goal of the rework | The shared C++ bridge replaces five native glue layers with one helper plus thin adapters (action plan). |
 
@@ -748,7 +748,7 @@ font. A percentage computes to one length on the paragraph and the runs
 inherit that length, so a mail compose box drew the wrapped lines of a
 pasted paragraph on top of each other.
 
-### Engine: pastes resolve a remote Collabora Online clipboard
+### Engine: pastes resolve a remote Collabora Office for Web clipboard
 
 Scenario 7, the browser to native half, is done in the engine's clipboard
 layer rather than in any app or in the kit, so CODA, the server kit and plain

@@ -15,7 +15,7 @@ interface XMaster;
 
 /** A layout that slides are based on.
 
-    Collabora Online presentations have no layout pages of their own: each master page also
+    Collabora Office presentations have no layout pages of their own: each master page also
     serves as the only layout based on it. A layout and its master are therefore the same
     page.
 

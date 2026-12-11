@@ -449,7 +449,7 @@ void SdTransferable::AddSupportedFormats()
 
         // A web page can read HTML from the system clipboard, but none of the formats above. So a
         // copy of whole slides also offers HTML that carries the slides inside it. In Collabora
-        // Online the browser handles the clipboard, so the kit offers no such HTML.
+        // Office the browser handles the clipboard, so the kit offers no such HTML.
         if (mbPageTransferable && mbPageTransferablePersistent && mpObjDesc
             && !comphelper::COKit::isActive())
             AddFormat(SotClipboardFormatId::HTML);
@@ -611,7 +611,7 @@ bool SdTransferable::SetSlidesHtml()
     }
 
     // The data-coolxml attribute of the image holds the embed source, which is the ODF package
-    // of the slides, base64 encoded. Collabora Online reads it from there and pastes the slides.
+    // of the slides, base64 encoded. Collabora Office reads it from there and pastes the slides.
     OStringBuffer aHtml("<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\"></head><body><img");
     if (aPng.TellEnd())
     {

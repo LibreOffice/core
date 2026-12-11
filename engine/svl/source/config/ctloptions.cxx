@@ -392,7 +392,7 @@ SvtCTLOptions::TextNumerals SvtCTLOptions::GetCTLTextNumerals()
     if (comphelper::IsFuzzing())
         return SvtCTLOptions::NUMERALS_ARABIC;
 
-    // Collabora Online admins pick a server-wide default via coolwsd.xml's
+    // Collabora Office for Web admins pick a server-wide default via coolwsd.xml's
     // per_document.ctl_numerals, forwarded here as an environment variable
     // because kit processes have no per-user profile to read a preference
     // from otherwise.

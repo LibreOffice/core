@@ -11,7 +11,7 @@ Then to get a shell in the container to debug that from we want to use
 
 $ docker exec -i -t --user root `docker ps -f ancestor=collabora/code -q` /bin/bash
 
-At which point you have a shell as root. The version of collabora online in the
+At which point you have a shell as root. The version of Collabora Office in the
 docker image is installed from packages, so to get debugging symbols and source we
 can install matching debuginfo packages with:
 

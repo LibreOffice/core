@@ -9,7 +9,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 #
-# Generate the SPDX 3.0.1 SBOM for Collabora Online, following the same
+# Generate the SPDX 3.0.1 SBOM for Collabora Office, following the same
 # conventions as the engine's solenv/bin/create-sbom.py so the two sets of
 # documents can be consumed uniformly.
 #
@@ -1511,7 +1511,7 @@ def build_document(srcdir, builddir, version, branding_theme, files,
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Generate the Collabora Online SPDX 3.0.1 SBOM")
+        description="Generate the Collabora Office SPDX 3.0.1 SBOM")
     parser.add_argument("--srcdir", default=os.path.dirname(
         os.path.dirname(os.path.abspath(__file__))))
     parser.add_argument("--builddir",

@@ -1,16 +1,16 @@
 /* Version-related variables */
 
-/* Collabora Online WebSocket server version */
+/* Collabora Office WebSocket server version */
 #undef COOLWSD_VERSION
 
-/* Collabora Online major version, for compile-time checks */
+/* Collabora Office major version, for compile-time checks */
 #undef COOLWSD_VERSION_MAJOR
 
-/* Collabora Online version as numbers, for the Windows version resource */
+/* Collabora Office version as numbers, for the Windows version resource */
 #undef COOLWSD_FILEVERSION
 
 /* The user-visible name of the app */
 #undef COOLWSD_PRODUCT_NAME
 
-/* Collabora Online git hash if present */
+/* Collabora Office git hash if present */
 #undef COOLWSD_VERSION_HASH

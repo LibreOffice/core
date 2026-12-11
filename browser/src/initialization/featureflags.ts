@@ -75,7 +75,7 @@ const features = {
 	/**
 	 * Environments which run online
 	 *
-	 * This is the traditional Collabora Online experience, with a WOPI host and
+	 * This is the traditional Collabora Office for Web experience, with a WOPI host and
 	 * a COOLWSD server
 	 */
 	online:

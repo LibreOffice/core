@@ -1,6 +1,6 @@
 # Server-side Python macro test for the container images
 
-Checks whether a Collabora Online container can execute server-side Python
+Checks whether a Collabora Office container can execute server-side Python
 macros (the `CallPythonScript` postMessage API, i.e. share-location scripts
 under `/opt/collaboraoffice/share/Scripts/python`). The test macro does what
 an integrator typically wants: it enables track changes programmatically

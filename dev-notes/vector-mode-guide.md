@@ -33,7 +33,7 @@ A full line for diagrams:
 
     ACTIVATE_ADVANCED_DIAGRAM_FEATURES=1 CODA_VECTOR=1 ./qt/coda-qt --edit presentation.odp
 
-### In the browser, with a Collabora Online server
+### In the browser, with a Collabora Office for Web server
 
 Add the parameter vector=true to the address of the page that loads the document. It is the
 same parameter the desktop application sets for you.

@@ -3,7 +3,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 #
-# Publish a Collabora Online image the way ZenDiS publishes their hardened
+# Publish a Collabora Office image the way ZenDiS publishes their hardened
 # base images: push, then attach a cosign signature and attestations as
 # sidecar tags (sha256-<digest>.sig / .att) on every per-platform manifest
 # digest. Registry-agnostic: works for Docker Hub, registry.opencode.de or a

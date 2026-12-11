@@ -276,7 +276,7 @@ function phpProxyOrigin() {
 }
 
 /*
- * Loads the test document directly in Collabora Online.
+ * Loads the test document directly in Collabora Office.
  */
 function loadDocumentNoIntegration(filePath, isMultiUser, lang, extraQuery) {
 	cy.log('>> loadDocumentNoIntegration - start');

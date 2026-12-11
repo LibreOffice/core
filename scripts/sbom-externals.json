@@ -1,6 +1,6 @@
 {
     "_comment": [
-        "Metadata for third-party components of Collabora Online that cannot be",
+        "Metadata for third-party components of Collabora Office that cannot be",
         "discovered mechanically, consumed by scripts/create-sbom.py.",
         "engine_externals: statically linked C++ libraries built in the engine tree;",
         "  version and source tarball sha256 come from the engine's download.lst",
@@ -245,7 +245,7 @@
             "url": "https://www.collaboraoffice.com/",
             "declared": "Apache-2.0",
             "concluded": "Apache-2.0",
-            "comment": "The Collabora Online, CODE and Collabora Office theme, applied to browser/dist by --enable-branding"
+            "comment": "The Collabora Office for Web, CODE and Collabora Office for Desktop theme, applied to browser/dist by --enable-branding"
         }
     ],
     "npm_thirdparty": {

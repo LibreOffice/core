@@ -1,7 +1,7 @@
-Collabora Online docker
+Collabora Office docker
 
 This directory contains everything needed to compile a
-working docker container with Collabora Online.
+working docker container with Collabora Office.
 
 Docker image can be built from packages or from source code.
 
@@ -9,7 +9,7 @@ All docker images built from this directory can be run with a TZ environment var
 to set the server timezone to something other than UTC.
 
 The Dockerfile uses the --mount parameter of RUN command. Actually it is used for
-building  Collabora Online images for Collabora Partners/Customers, who have the secret
+building  Collabora Office images for Collabora Partners/Customers, who have the secret
 URL of supported packages. The --mount parameter requires BuildKit.
 
    export DOCKER_BUILDKIT=1
@@ -58,7 +58,7 @@ Pick the Debian release matching the builder stage (debian:stable-slim):
 Plain debian:stable-slim also works as runtime_base, but it is not
 distroless: it ships a shell and a package manager.
 
-5. Build Collabora Online
+5. Build Collabora Office
 
    cd from-packages
    # Get your secret URL key from https://support.collaboraoffice.com/ (Collabora Partners/Customers)
@@ -66,12 +66,12 @@ distroless: it ships a shell and a package manager.
    echo Example-413539ece39485afc35b4a469adfde0a279d2fd2 > secret_key
    docker build --no-cache --secret id=secret_key,src=secret_key --build-arg type=cool -t mydomain/cool .
 
-6. Build Collabora Online license key enabled version
+6. Build Collabora Office license key enabled version
 
    cd from-packages
    docker build --no-cache --build-arg type=key -t mydomain/cool .
 
-7. Build Collabora Online from master branch (from source code)
+7. Build Collabora Office from master branch (from source code)
 
    cd from-source
    ./build.sh
@@ -162,7 +162,7 @@ an nginx front with a certificate of its own, set up by what tls/ holds:
 
 Usage
 
-On using the pre-made or self-built Docker images, see Collabora Online SDK:
+On using the pre-made or self-built Docker images, see Collabora Office SDK:
 
 - https://sdk.collaboraonline.com/docs/installation/Docker_image.html
 

@@ -1,9 +1,9 @@
 External package containing the POCO C++ Libraries from [https://pocoproject.org].
 
 POCO is not used by the engine itself.  It is built here, unconditionally,
-only so that the Collabora Online (COOL) and CODA applications, which live in
-the enclosing tree, can link against it without requiring a system or
-hand-built POCO installation.
+only so that the Collabora Office for Web (COOL) and Collabora Office for
+Desktop (CODA) applications, which live in the enclosing tree, can link against
+it without requiring a system or hand-built POCO installation.
 
 Only the components used by that code are built as static libraries:
 PocoFoundation, PocoXML, PocoJSON, PocoUtil, PocoCrypto, PocoNet and

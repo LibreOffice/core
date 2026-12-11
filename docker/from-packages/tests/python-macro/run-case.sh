@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run one Python-macro test case against a Collabora Online container image.
+# Run one Python-macro test case against a Collabora Office container image.
 #
 # Usage: run-case.sh <image> <label> [--install-pyuno]
 #

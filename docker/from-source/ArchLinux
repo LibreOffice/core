@@ -12,10 +12,10 @@ RUN pacman -Syu --noconfirm && \
               wqy-zenhei wqy-microhei ttf-droid \
               noto-fonts-cjk perl
 
-# copy freshly built engine and Collabora Online
+# copy freshly built engine and Collabora Office
 COPY /instdir /
 
-# set up Collabora Online (normally done by postinstall script of package)
+# set up Collabora Office (normally done by postinstall script of package)
 # Fix permissions
 RUN setcap cap_fowner,cap_chown,cap_sys_chroot=ep /usr/bin/coolforkit-caps && \
     setcap cap_sys_admin=ep /usr/bin/coolmount && \

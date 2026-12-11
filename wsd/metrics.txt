@@ -6,7 +6,7 @@ GLOBAL
 
     global_host_system_memory_bytes - Total host system memory in bytes.
     global_host_tcp_connections - Configured maximum number of concurrent TCP connections.
-    global_memory_available_bytes – Memory available to our application in bytes. This is equal to global_host_system_memory_bytes * memproportion where memproportion represents the maximum percentage of system memory consumed by all of the Collabora Online, after which we start cleaning up idle documents. This parameter can be setup in coolwsd.xml.
+    global_memory_available_bytes – Memory available to our application in bytes. This is equal to global_host_system_memory_bytes * memproportion where memproportion represents the maximum percentage of system memory consumed by Collabora Office, after which we start cleaning up idle documents. This parameter can be setup in coolwsd.xml.
     global_memory_used_bytes – Total memory usage: PSS(coolwsd) + RSS(forkit) + Private_Dirty(all assigned coolkits).
     global_memory_free_bytes - global_memory_available_bytes - global_memory_used_bytes
 

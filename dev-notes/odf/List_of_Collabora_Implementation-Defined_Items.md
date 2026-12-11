@@ -6,8 +6,7 @@ used in this standard for values or processing that may differ between
 ODF implementations, but is required to be specified by the implementor
 for each particular ODF-implementation."
 (section 1.2 Terminology, Part 1, ODF 1.2).
-The list below specifies these values and processing for Collabora Online
-and Collabora Office.
+The list below specifies these values and processing for Collabora Office.
 
 ## General
 
@@ -36,7 +35,7 @@ appreciated.
 3.11 Cursor Position Setting, Part 1, ODF 1.2  
 3.11 Cursor Position Setting, Part 3, ODF 1.3
 
-Collabora Online and Collabora Office do not implement this
+Collabora Office does not implement this
 processing instruction. No implementation defined values are supported.
 
 ### Document Signatures
@@ -79,7 +78,7 @@ Leading and trailing blanks are ignored.
 
 11.3 \<chart:coordinate-region\>, Part 3, ODF 1.3
 
-Collabora Online and Collabora Office have no non-predefined chart classes.
+Collabora Office has no non-predefined chart classes.
 
 ### chart:plot-area\>
 
@@ -254,7 +253,7 @@ The default values for `text:note-class="endnote"`:
 19.85.4 \<db:table-definition\>, Part 1, ODF 1.2  
 19.85.4 \<db:table-definition\>, Part 3, ODF 1.3
 
-Collabora Online and Collabora Office do not support the
+Collabora Office does not support the
 element `db:schema-definition` or its children.
 
 ### draw:extrusion-first-light-harsh
@@ -315,7 +314,7 @@ form.
 19.414 presentation:show-end-of-presentation-slide, part 1, ODF 1.2  
 19.418 presentation:show-end-of-presentation-slide, part 3, ODF 1.3
 
-Collabora Online and Collabora Office do not implement this attribute.
+Collabora Office does not implement this attribute.
 
 ### presentation:show-logo
 

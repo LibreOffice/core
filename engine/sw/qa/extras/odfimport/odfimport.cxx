@@ -1834,7 +1834,7 @@ CPPUNIT_TEST_FIXTURE(Test, testFillImageNameMissingDefinition)
     // style:background-image with actual image data. The import should recover
     // the missing bitmap table entry from the old background image so that the
     // fill-image-name resolves and the bitmap is accessible via UNO (which is
-    // the code path Collabora Online uses for the page setup dialog).
+    // the code path Collabora Office uses for the page setup dialog).
     createSwDoc("fill-image-name-missing-definition.odt");
 
     // The BitmapTable must contain the recovered entry

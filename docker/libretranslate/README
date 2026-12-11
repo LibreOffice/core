@@ -27,7 +27,7 @@ Build and try it:
 The answer is the German sentence. The languages the server has models
 for are listed at http://127.0.0.1:5000/languages. The server speaks plain
 HTTP here, which is fine for trying it on your own machine, but Collabora
-Online reaches the translation providers over HTTPS only: an http:// base
+Office reaches the translation providers over HTTPS only: an http:// base
 URL is never asked.
 
 Running it next to Collabora Office:
@@ -82,7 +82,7 @@ api_key of the libretranslate block of coolwsd.xml.
 The server settings show in the Options dialog only where the
 administrator allows it, with allow_user_settings in coolwsd.xml, and only
 while the provider is enabled there. With it, a user may point Collabora
-Online at a server and key of their own.
+Office at a server and key of their own.
 
 The desktop application of Collabora Office has the same provider, and it
 is configured in its own Options dialog.

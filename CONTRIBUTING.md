@@ -1,14 +1,14 @@
-# Contributing to Collabora Online
+# Contributing to Collabora Office
 
 Thanks for taking the time to contribute! The following is a set of
-rules and guidelines for contributing to Collabora Online. Feel free
+rules and guidelines for contributing to Collabora Office. Feel free
 to propose changes to this document via Gerrit.
 
 ## Submitting issues
 
-If you have questions about how to install or use Collabora Online,
+If you have questions about how to install or use Collabora Office,
 please direct these to our [forum][forum]. If you have questions
-about Collabora Online development, you may join us on [Matrix][matrix]
+about Collabora Office development, you may join us on [Matrix][matrix]
 or [Telegram][telegram].
 
 ### Guidelines
@@ -38,7 +38,7 @@ new features by not reporting duplicate issues.
 
 ## Contributing source code
 
-Thanks for wanting to contribute source code to Collabora Online.
+Thanks for wanting to contribute source code to Collabora Office.
 
 Development and code review happen on our Gerrit instance at
 **https://gerrit.collaboraoffice.com**. Pull requests on GitHub will
@@ -129,7 +129,7 @@ If you get stuck at any point, drop by one of our
 ### Sign your work
 
 We use the Developer Certificate of Origin (DCO) as an additional
-safeguard for the Collabora Online project. This is a well
+safeguard for the Collabora Office project. This is a well
 established and widely used mechanism to assure contributors have
 confirmed their right to license their contribution under the
 project's license.

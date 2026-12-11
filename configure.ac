@@ -75,13 +75,13 @@ AC_SUBST([COOLWSD_VERSION_NANO])
 AC_SUBST([COOLWSD_VERSION_BUILD_ID])
 AC_SUBST([COOLWSD_VERSION])
 
-AC_DEFINE_UNQUOTED([COOLWSD_VERSION],[["$COOLWSD_VERSION"]],[Collabora Online WebSocket server version])
-AC_DEFINE_UNQUOTED([COOLWSD_VERSION_MAJOR],[$COOLWSD_VERSION_MAJOR],[Collabora Online major version, for compile-time checks])
+AC_DEFINE_UNQUOTED([COOLWSD_VERSION],[["$COOLWSD_VERSION"]],[Collabora Office WebSocket server version])
+AC_DEFINE_UNQUOTED([COOLWSD_VERSION_MAJOR],[$COOLWSD_VERSION_MAJOR],[Collabora Office major version, for compile-time checks])
 
 # The same as numbers, e.g. 26,4,7,0, for the version resource of the Windows app. Leading zeros go:
 # 08 is not a number in C.
 COOLWSD_FILEVERSION=`echo "$COOLWSD_VERSION_MAJOR.$COOLWSD_VERSION_MINOR.$COOLWSD_VERSION_MICRO.$COOLWSD_VERSION_NANO" | awk -F. '{printf "%d,%d,%d,%d", $1, $2, $3, $4}'`
-AC_DEFINE_UNQUOTED([COOLWSD_FILEVERSION],[$COOLWSD_FILEVERSION],[Collabora Online version as numbers, for the Windows version resource])
+AC_DEFINE_UNQUOTED([COOLWSD_FILEVERSION],[$COOLWSD_FILEVERSION],[Collabora Office version as numbers, for the Windows version resource])
 
 # try to add a git hash for a version if we're developing
 COOLWSD_VERSION_HASH="$COOLWSD_VERSION"
@@ -91,7 +91,7 @@ if test "z$git_hash" != "z"; then
 fi
 AC_SUBST([COOLWSD_VERSION_HASH])
 
-AC_DEFINE_UNQUOTED([COOLWSD_VERSION_HASH],[["$COOLWSD_VERSION_HASH"]],[Collabora Online git hash if present])
+AC_DEFINE_UNQUOTED([COOLWSD_VERSION_HASH],[["$COOLWSD_VERSION_HASH"]],[Collabora Office git hash if present])
 
 AC_CONFIG_SRCDIR([wsd/COOLWSD.cpp])
 
@@ -429,8 +429,8 @@ AC_ARG_WITH([lokit-path],
 
 AC_ARG_WITH([lo-path],
             AS_HELP_STRING([--with-lo-path=<path>],
-                           [For Collabora Online, the path to a working installation directory
-                           or instdir of Collabora Office, to be used at run-time.
+                           [For Collabora Office for Web, the path to a working installation
+                           directory or instdir of Collabora Office, to be used at run-time.
                            Overrides the value derived from --with-lo-builddir.
 
                            For CODA-W, a *Windows* format path to the core build instdir, used at build-time.
@@ -548,7 +548,7 @@ AC_ARG_ENABLE([ssl],
 
 AC_ARG_WITH([support-public-key],
             AS_HELP_STRING([--with-support-public-key=<public-key-name.pub>],
-                [Implements signed key with expiration required for support. Targeted at Collabora Online Service Providers.]))
+                [Implements signed key with expiration required for support. Targeted at Collabora Office Service Providers.]))
 
 AC_ARG_WITH([max-connections],
             AS_HELP_STRING([--with-max-connections],

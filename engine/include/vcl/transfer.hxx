@@ -266,7 +266,7 @@ public:
 
 /**
  * Whether reading the system clipboard may download the full content of a clipboard that was
- * copied in a browser session of Collabora Online. The download goes to that server, can take a
+ * copied in a browser session of Collabora Office. The download goes to that server, can take a
  * while and may show a progress dialog, so only a paste asks for it; a check whether a paste is
  * possible must not.
  */
@@ -370,7 +370,7 @@ public:
     static TransferableDataHelper   CreateFromClipboard(const cpo::uno::Reference<css::datatransfer::clipboard::XClipboard>& rClipboard);
     /**
      * The system clipboard contents. With DownloadRemoteContent::Yes, and when the clipboard was
-     * copied in a browser session of Collabora Online, the returned helper serves the full
+     * copied in a browser session of Collabora Office, the returned helper serves the full
      * content downloaded from that server instead of the HTML, so a paste picks a rich format.
      * The download may show a progress dialog parented to pWindow; cancelling it leaves the
      * helper with the HTML the system clipboard holds.

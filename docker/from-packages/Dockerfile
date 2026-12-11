@@ -46,7 +46,7 @@ ARG sbom_strict
 FROM ${runtime_base} AS hardened
 
 # ---------------------------------------------------------------------------
-# Builder stage: install Collabora Online from packages on Debian exactly as
+# Builder stage: install Collabora Office from packages on Debian exactly as
 # before, then assemble a self-contained root filesystem to hand to the base.
 # ---------------------------------------------------------------------------
 FROM debian:stable-slim AS builder
@@ -56,9 +56,9 @@ FROM debian:stable-slim AS builder
 ARG repo
 
 # type: can be
-# 'code' - Collabora Online Development Edition
-# 'cool' - Collabora Online, to build this you need to give your secret URL part from https://support.collaboraoffice.com, i.e. you have to be Collabora partner or customer
-# 'key'  - Collabora Online, the license key enabled version.
+# 'code' - Collabora Office Development Edition
+# 'cool' - Collabora Office, to build this you need to give your secret URL part from https://support.collaboraoffice.com, i.e. you have to be Collabora partner or customer
+# 'key'  - Collabora Office, the license key enabled version.
 # Optional. The default is 'code'.
 ARG type
 
@@ -81,24 +81,24 @@ ADD --chmod=644 https://pkgs.collaboraoffice.com/downloads/gpg/collaboraonline-s
 # Mount secret URL part (for type 'cool') securely
 RUN --mount=type=secret,id=secret_key \
 # Capture the pristine package set so we can later tell exactly what the
-# Collabora install added (Collabora Online plus its full dependency closure)
+# Collabora install added (Collabora Office plus its full dependency closure)
     dpkg-query -W -f '${Package}\n' | sort > /tmp/pkgs.before && \
 # Update repos before installing packages
     apt-get update && \
-# Install dependencies of installer of Collabora Online (setcap and locale
+# Install dependencies of installer of Collabora Office (setcap and locale
 # generation are build-time only)
     apt-get -y install libcap2-bin ca-certificates locales && \
 # Setup Collabora repo
     repourl="https://pkgs.collaboraoffice.com/${repo:-repos}/CollaboraOnline/"; \
     secret_key=$(cat /run/secrets/secret_key); \
     if [ "$type" = "cool" ] && [ -n ${secret_key+set} ]; then \
-        echo "Based on the provided build arguments Collabora Online from customer repo will be used."; \
+        echo "Based on the provided build arguments Collabora Office from customer repo will be used."; \
         repourl="${repourl}26.04/customer-deb-${secret_key}/"; \
     elif [ "$type" = "key" ]; then \
-        echo "Based on the provided build arguments license key enabled Collabora Online will be used."; \
+        echo "Based on the provided build arguments license key enabled Collabora Office will be used."; \
         repourl="${repourl}26.04-key/"; \
     else \
-        echo "Based on the provided build arguments Collabora Online Development Edition will be used."; \
+        echo "Based on the provided build arguments Collabora Office Development Edition will be used."; \
         repourl="${repourl}26.04-CODE/CODE-deb/"; \
     fi && \
     keyring=collaboraonline-release-keyring; \
@@ -113,7 +113,7 @@ RUN --mount=type=secret,id=secret_key \
 # "Language module for ..."
     langpacks=$(apt-cache search '^Language module for ' | awk '/^collaboraofficebasis-/ {print $1}') && \
     [ -n "$langpacks" ] && \
-# Install Collabora Online (Collabora Office is a dependency)
+# Install Collabora Office for Web (the Collabora Office engine is a dependency)
     apt-get -y install coolwsd coolwsd-deprecated \
 # Install all dictionaries
                        collaboraoffice-dict-* \
@@ -209,7 +209,7 @@ RUN set -eu; \
     touch /caps-verified
 
 # ---------------------------------------------------------------------------
-# Runtime stage: the hardened, distroless base with only Collabora Online and
+# Runtime stage: the hardened, distroless base with only Collabora Office and
 # its runtime dependencies copied in. No shell, no package manager.
 # ---------------------------------------------------------------------------
 FROM ${runtime_base}
@@ -228,7 +228,7 @@ LABEL commit.history.core="https://gerrit.collaboraoffice.com/plugins/gitiles/on
 # UTF-8 locale is needed to handle file names with non-ASCII characters
 ENV LC_CTYPE C.UTF-8
 
-# Bring in Collabora Online and all its runtime dependencies, assembled in the
+# Bring in Collabora Office and all its runtime dependencies, assembled in the
 # builder. This relies on COPY --from carrying the file capabilities on
 # coolforkit-caps and coolmount (security.capability xattr); the verify-caps
 # stage proves that holds in this build environment.

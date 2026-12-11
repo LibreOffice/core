@@ -8,8 +8,8 @@ from the source copy of parts that use `source: .`, breaking the build.
 ## Files
 
 - `snapcraft.yaml` — snap package definition. Four parts: `local-parts` (the
-  command-chain wrapper), `collabora-office` (the engine plus Collabora Online
-  and coda-qt in one build — POCO is built within the engine), `mythes-pl`,
+  command-chain wrapper), `collabora-office` (the engine plus Collabora Office
+  for Web and coda-qt in one build — POCO is built within the engine), `mythes-pl`,
   and `sbom`, which runs last and writes the SBOM of the primed snap to
   `$SNAP/usr/share/sbom` (see "Collabora Office desktop products" in
   `SBOM.md`).

@@ -1,8 +1,8 @@
-# Collabora Online and Collabora Office
+# Collabora Office
 
 > [!IMPORTANT]
 > **The CollaboraOnline/online.mirror repository on GitHub is a read-only mirror.**
-> Collabora Online and Collabora Office are developed on our Gerrit
+> Collabora Office is developed on our Gerrit
 > instance at **https://gerrit.collaboraoffice.com**; the GitHub repository only mirrors that
 > source code.
 >
@@ -26,8 +26,8 @@
 ![](https://www.collaboraoffice.com/wp-content/uploads/2024/02/Website_COOL_2305_Home-1024x366.png)
 
 ## Learn more 💡
-* [Collabora Online Development Edition (CODE)](https://www.collaboraoffice.com/code/)
-* [Collabora Online](https://www.collaboraoffice.com/collabora-online/)
+* [Collabora Office Development Edition (CODE)](https://www.collaboraoffice.com/code/)
+* [Collabora Office for Web](https://www.collaboraoffice.com/collabora-online/)
 * [Collabora Office](https://www.collaboraoffice.com/collabora-office/)
 * [Collabora Office for iOS and Android](https://www.collaboraoffice.com/collabora-office-android-ios/)
 * For additional details, build instructions, downloads, and more, please visit [www.collaboraoffice.org](https://www.collaboraoffice.org/). You can also explore the [SDK Documentation](https://sdk.collaboraonline.com/).
@@ -35,7 +35,7 @@
 ## Key features
 * View and edit text documents, spreadsheets, presentations & more
 * Collaborative editing features
-* Collabora Online works in any modern browser – no plugin needed
+* Collabora Office for Web works in any modern browser – no plugin needed
 * [Integrate, extend and customise](https://www.collaboraoffice.com/integrations/)
 * Open Source – primarily under the [MPLv2](http://mozilla.org/MPL/2.0/) license. Some parts are under other open source licences, see e.g. [browser/LICENSE](https://github.com/CollaboraOnline/online/blob/main/browser/LICENSE); the branding in [browser/branding](https://github.com/CollaboraOnline/online/tree/main/browser/branding) is under the [Apache License 2.0](https://github.com/CollaboraOnline/online/blob/main/browser/branding/LICENSE).
 
@@ -52,33 +52,34 @@
 
 ## Integrating
 
-To [integrate](https://sdk.collaboraonline.com/docs/why_integrate.html) Collabora Online into your own solution, you can see our [step-by-step tutorial](https://sdk.collaboraonline.com/docs/Step_by_step_tutorial.html), view the [available integrations](https://sdk.collaboraonline.com/docs/available_integrations.html), understand the [post message API](https://sdk.collaboraonline.com/docs/postmessage_api.html) used to customize and interact with Collabora Online, and a lot more.
+To [integrate](https://sdk.collaboraonline.com/docs/why_integrate.html) Collabora Office for Web into your own solution, you can see our [step-by-step tutorial](https://sdk.collaboraonline.com/docs/Step_by_step_tutorial.html), view the [available integrations](https://sdk.collaboraonline.com/docs/available_integrations.html), understand the [post message API](https://sdk.collaboraonline.com/docs/postmessage_api.html) used to customize and interact with Collabora Office, and a lot more.
 
 
 ### Test running with integration for developers
 
-Set up Nextcloud or ownCloud on localhost and install the richdocuments app, or explore other integrations that can be used to test Collabora Online at https://www.collaboraoffice.com/integrations/.
+Set up Nextcloud or ownCloud on localhost and install the richdocuments app, or explore other integrations that can be used to test Collabora Office at https://www.collaboraoffice.com/integrations/.
 
 Good tutorials exist how to install ownCloud or Nextcloud, we don't repeat
-them here. richdocuments is called Collabora Online in the respective app
-stores / marketplaces / whatever.
+them here. In the Nextcloud app store and the ownCloud marketplace, the
+richdocuments app is listed under the name Collabora Online.
 
 When you have a running Nextcloud or ownCloud instance at
-http://localhost/nextcloud or at http://localhost/owncloud
-go to Collabora Online settings, and set the WOPI URL to
-http://localhost:9980
+http://localhost/nextcloud or at http://localhost/owncloud, open the
+administration settings of the richdocuments app and set the WOPI URL to
+http://localhost:9980. In Nextcloud they are a section of their own in the
+Administration settings, in ownCloud they are under Additional.
 
 Then in the build tree, edit the generated coolwsd.xml and set ssl setting to
 false. You can run make run, and test coolwsd with the ownCloud or Nextcloud
 integration.
 
-Note: if SSL is enabled in either Online or the integration, both must
+Note: if SSL is enabled in either coolwsd or the integration, both must
 have SSL enabled. That is, you must access NC/OC using https:// as well
-as configure the Collabora Online endpoint in NC/OC as https://localhost:9980.
+as configure the Collabora Office for Web endpoint in NC/OC as https://localhost:9980.
 
 ## Find a partner
 
-Do you want a ready-to-go or simplified solution? Find a trusted vendor from our [list of global partners](https://www.collaboraoffice.com/partners/) who integrate and host Collabora Online.
+Do you want a ready-to-go or simplified solution? Find a trusted vendor from our [list of global partners](https://www.collaboraoffice.com/partners/) who integrate and host Collabora Office for Web.
 
 ## Developer assistance
 Please ask your questions on any of the bridged Matrix/Telegram rooms
@@ -128,7 +129,7 @@ See also README-gbuild.md for an ongoing merge of the two-step engine and online
 
 ## Software Bill of Materials
 
-Collabora Online generates SBOMs for the server, the browser client, the
+Collabora Office generates SBOMs for the server, the browser client, the
 engine and the container images. [SBOM.md](SBOM.md) describes how they are
 generated, how to check them (`make sbom-check`, `make sbom-audit`,
 `make sbom-freshness`), how to scan them for known vulnerabilities, and what
@@ -136,7 +137,7 @@ a clean scan does *not* tell you.
 
 ## Further recommended reading with build details
 
-* **[Build Collabora Online](https://www.collaboraoffice.org/post/build-code/)**
+* **[Build Collabora Office for Web](https://www.collaboraoffice.org/post/build-code/)**
 * **[Build Collabora Office for iOS](https://www.collaboraoffice.org/post/build-code-ios/)**
 * **[Build Collabora Office for Android](https://www.collaboraoffice.org/post/build-code-android/)**
 * **[Build Collabora Office for Windows](https://www.collaboraoffice.org/post/build-co-windows/)**

@@ -6,7 +6,7 @@
 #
 """Compare and synchronize the open-sourced branding with online-branding.
 
-During the transition the Collabora Online, CODE and Collabora Office
+During the transition the Collabora Office for Web, CODE and Collabora Office for Desktop
 branding lives both here (browser/branding/) and in the online-branding
 repository.  This tool knows which files correspond and how the two copies
 are allowed to differ:

@@ -30,9 +30,9 @@ class Window;
 }
 
 /**
- * A clipboard whose full content lives on a Collabora Online server.
+ * A clipboard whose full content lives on a Collabora Office server.
  *
- * When content is copied in a browser session of Collabora Online, the system clipboard only
+ * When content is copied in a browser session of Collabora Office, the system clipboard only
  * receives HTML and plain text. The HTML carries a marker with the URL of the server's clipboard
  * endpoint, and a GET of that URL returns every format the engine offered for the copy, packed in
  * the clipboard wire format: "<mime type>\n<hex length>\n<bytes>\n" repeated. This module
@@ -72,7 +72,7 @@ VCL_DLLPUBLIC cpo::uno::Reference<css::datatransfer::XTransferable>
 createTransferable(std::vector<Item>&& rItems);
 
 /**
- * The clipboard endpoint URL of the Collabora Online server the HTML was copied from, or an
+ * The clipboard endpoint URL of the Collabora Office server the HTML was copied from, or an
  * empty string. The marker is the div the browser and the server wrap copied content in:
  *   <div id="meta-origin" data-coolorigin="<URL-encoded clipboard endpoint>">
  * Only an absolute http(s) URL of the expected shape counts; the in-process apps use a synthetic

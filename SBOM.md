@@ -1,6 +1,6 @@
 # Software Bill of Materials
 
-Collabora Online ships SBOMs describing everything in the product: the
+Collabora Office ships SBOMs describing everything in the product: the
 server, the browser client, the Collabora Office engine underneath, and — for
 the container images — the base image and the distribution packages on top of
 it. Every Collabora Office desktop product (Windows, macOS, flatpak, snap,
@@ -109,7 +109,7 @@ build stage, merging:
   SHA256, *and* their component inventory lifted into the CycloneDX component
   list — because most scanners cannot read SPDX 3.x, and without the lift a
   scan of the image SBOM would only see the Debian layer and nothing of
-  Collabora Online's own contents.
+  Collabora Office's own contents.
 
 A `collabora:sbom-completeness` property records which of those inputs were
 actually present.
@@ -442,7 +442,7 @@ All products share `docker/from-packages/vex/cool.vex.json`. A statement
 whose reasoning holds for some products only — a patch to a bundled library
 that another product takes from the system, an argument about what the
 container image contains — names them in a `collabora:platforms` property
-(`server` for Collabora Online, `windows`, `macos`, `flatpak`, `snap`,
+(`server` for Collabora Office for Web, `windows`, `macos`, `flatpak`, `snap`,
 `freebsd`), and `scan-sbom.py` applies it to those only. A statement without
 the property applies to all. When writing a statement, check whether its
 evidence is true for every product: "the bundled version contains the fix"

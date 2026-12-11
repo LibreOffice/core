@@ -2,15 +2,14 @@
 # ODF Implementer Notes: List of Collabora OpenFormula Extensions
 
 This page contains a list of all **Collabora OpenFormula Extensions**
--- functions that we've added to Collabora Online and Collabora Office
+-- functions that we've added to Collabora Office
 to extend what's available in the OpenFormula specification.
 
 ## Collabora OpenFormula extensions
 
 The OpenFormula specification permits implementations to use namespaces
 in function names similar to how they're used in xml proper. This page
-lists the non-default extensions contained in Collabora Online
-and Collabora Office.
+lists the non-default extensions contained in Collabora Office.
 
 ## Namespace: ORG.LIBREOFFICE
 

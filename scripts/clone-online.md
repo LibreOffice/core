@@ -1,7 +1,7 @@
 # clone-online.sh
 
 A one-stop helper that gets you from "nothing on disk" to a working
-Collabora Online build. It is written for people who do not work with
+Collabora Office build. It is written for people who do not work with
 git, SSH, or build systems every day, so every step is explained as it
 runs.
 

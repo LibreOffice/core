@@ -1,4 +1,4 @@
-Cypress based test framework for Collabora Online
+Cypress based test framework for Collabora Office
 ===================================================
 
 
@@ -249,7 +249,7 @@ CYPRESS_INTEGRATION environment variable. For example:
 CYPRESS_INTEGRATION="nextcloud" make check
 
 Prerequisites:
-* Need a local NC 20 installation connected with Collabora Online
+* Need a local NC 20 installation connected with Collabora Office
 * NC should be available at http://localhost/nextcloud/ (no ssl)
 * Need an NC user with 'cypress_test' as user name and password.
 

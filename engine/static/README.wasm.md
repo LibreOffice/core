@@ -6,7 +6,7 @@ You can build LibreOffice for WASM for two separate purposes: 1)
 Either to produce a WASM binary of LibreOffice as such, using Qt5 for
 its GUI, or 2) just compiling LibreOffice core ("LibreOffice
 Technology") to WASM without any UI for use in other software that
-provides the UI, like Collabora Online built as WASM.
+provides the UI, like Collabora Office built as WASM.
 
 The first purpose was the original reason for the WASM port and this
 document was originally written with that in mind. For the second

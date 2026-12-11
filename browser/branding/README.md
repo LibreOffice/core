@@ -1,7 +1,7 @@
 # Branding
 
-The themes of Collabora Online, CODE (Collabora Online Development Edition),
-Collabora Office (the desktop apps, CODA) and the Nextcloud community theme. The files
+The themes of Collabora Office for Web, CODE (Collabora Office Development Edition),
+Collabora Office for Desktop (the desktop apps, CODA) and the Nextcloud community theme. The files
 in this directory are licensed under the Apache License, Version 2.0, see
 [LICENSE](LICENSE).
 
@@ -17,12 +17,12 @@ the [Nextcloud trademark guidelines](https://nextcloud.com/trademarks/).
 - `brand.sh`: generates a theme into a `browser/dist` directory
 - `sass/`: the stylesheets
   - `def/`: variables and mixins; `_base.scss` holds the defaults, `_CO-theme-1.1.scss`
-    the Collabora Online theme, `_NC-theme.scss` and `_NC-icons.scss` the Nextcloud theme
+    the Collabora Office for Web theme, `_NC-theme.scss` and `_NC-icons.scss` the Nextcloud theme
   - `desktop/`: the rules per UI component
   - `mobile/`: the phone and tablet overrides
   - `main.scss`, `device-mobile.scss`, `device-tablet.scss`: the entry points for
     `branding.css`, `branding-mobile.css` and `branding-tablet.css`
-- `themes/collabora-online-brand/`: the Collabora Online theme
+- `themes/collabora-online-brand/`: the Collabora Office for Web theme
   - `branding.js`, `branding-unsupported.js`: the brand's script, and its variant shown
     without a valid support key
   - `images/`: the icons and logos the stylesheets reference
@@ -30,7 +30,7 @@ the [Nextcloud trademark guidelines](https://nextcloud.com/trademarks/).
 - `themes/CODE/branding.js`: the product name and links of CODE
 - `themes/CODA/branding.js`: the product name and link of Collabora Office
 - `themes/nextcloud/`: the script and the images of the Nextcloud theme; the images
-  override those of the Collabora Online theme
+  override those of the Collabora Office for Web theme
 - `generate-document-icons.sh`: the macOS document type icons, called by `brand.sh`
 - `sync-online-branding.py`: compares and synchronizes with online-branding, see below
 - `packaging/`: builds the `code-brand` and `collabora-online-brand` packages, see below
@@ -98,8 +98,8 @@ never modifies its sources.
 ## Brand packages
 
 The Linux repositories ship the theme as a package of its own next to the unbranded
-`coolwsd`: `code-brand` for Collabora Online Development Edition and
-`collabora-online-brand` for Collabora Online. `packaging/make-brand-packages.sh` builds
+`coolwsd`: `code-brand` for Collabora Office Development Edition and
+`collabora-online-brand` for Collabora Office for Web. `packaging/make-brand-packages.sh` builds
 them from this directory, as deb and rpm:
 
     browser/branding/packaging/make-brand-packages.sh --version 26.04.6.0-1 out/

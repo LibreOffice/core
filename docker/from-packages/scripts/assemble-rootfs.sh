@@ -4,12 +4,12 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 #
 # Assemble a self-contained root filesystem under /rootfs that holds Collabora
-# Online and every runtime dependency the hardened base image does not already
+# Office and every runtime dependency the hardened base image does not already
 # provide. Runs in the Debian builder stage, AFTER the packages are installed
 # and configured. The result is COPY'd into the distroless runtime image.
 #
 # There is deliberately no hand-maintained file list: the set of files to ship
-# is derived from dpkg. Installing Collabora Online pulls in its full
+# is derived from dpkg. Installing Collabora Office pulls in its full
 # dependency closure; we copy exactly what that install added to a pristine
 # base image, so the list tracks packaging changes automatically.
 

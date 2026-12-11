@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Drives a Collabora Online server over its websocket protocol: loads a WOPI
+# Drives a Collabora Office server over its websocket protocol: loads a WOPI
 # document, dispatches a share-location Python macro the way the
 # CallPythonScript postMessage API does, and checks that the macro ran.
 #

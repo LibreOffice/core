@@ -10,7 +10,7 @@
 #
 # clone-online.sh
 #
-# Standalone helper that clones the Collabora Online monorepo from
+# Standalone helper that clones the Collabora Office monorepo from
 # gerrit.collaboraoffice.com over SSH. It walks the user through
 # generating an SSH key, registering it in Gerrit, cloning the repo,
 # and (optionally) running the two-step engine + online build.

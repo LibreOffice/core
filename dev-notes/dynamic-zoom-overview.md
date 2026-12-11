@@ -1,4 +1,4 @@
-# Dynamic zoom in Collabora Online
+# Dynamic zoom in Collabora Office
 
 This document explains "dynamic zoom" (also called "smart zoom") on the
 Writer/Impress document load path: what it is, how it works, and the bugs and gotchas
