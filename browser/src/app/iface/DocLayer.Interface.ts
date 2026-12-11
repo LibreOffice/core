@@ -55,6 +55,7 @@ interface DocLayerInterface {
 	isCalc(): boolean;
 	isWriter(): boolean;
 	isImpress(): boolean;
+	isMasterView?(): boolean;
 	isCalcRTL(): boolean;
 
 	_pixelsToTwips(cssPix: cool.PointLike): cool.PointLike;

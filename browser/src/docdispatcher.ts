@@ -1126,6 +1126,8 @@ class Dispatcher {
 		};
 
 		this.actionsMap['deletepage'] = function () {
+			if (app.map._docLayer.isMasterView?.()) return;
+
 			const count = app.impress.getSelectedSlidesCount();
 			const sectionName = app.impress.getSelectedSectionName();
 			if (!sectionName && count <= 1) {
