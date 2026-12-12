@@ -1641,10 +1641,20 @@ bool DocumentBroker::download(
                 session->setUserId(localfileinfo->getUserId());
                 session->setUserName(localfileinfo->getUsername());
 
+#if !WASMAPP
+                // In the desktop and mobile apps the user opened their own local file, so they
+                // own it: that lets them set a document password, for one. For the local copy of
+                // a remote document, the page keeps the IsOwner of the integrator instead. In the
+                // WASM build the page does not, so leave the user there without ownership.
+                if (Util::isMobileApp())
+                    session->setDocumentOwner(true);
+#endif
+
                 Object::Ptr wopiInfo = new Object();
                 wopiInfo->set("BaseFileName",
                               shownFileName(localStorage->getFileInfo().getFilename()));
                 wopiInfo->set("UserCanWrite", !session->isReadOnly());
+                wopiInfo->set("IsOwner", session->isDocumentOwner());
                 std::ostringstream ossWopiInfo;
                 wopiInfo->stringify(ossWopiInfo);
                 session->sendTextFrame("wopi: " + ossWopiInfo.str());
