@@ -132,7 +132,7 @@ RUN_DEPENDS=	${LOCALBASE}/share/fonts/Alef/Alef-Bold.ttf:x11-fonts/alef \
 USES=		autoreconf:build bison compiler:c++20-lang desktop-file-utils \
 		gettext-runtime gettext-tools gmake gnome ninja:build perl5 \
 		pkgconfig python qt:6 shebangfix ssl tar:xz
-USE_GNOME=	libxml2 libxslt
+USE_GNOME=	glib20 libxml2 libxslt
 # The app links everything the Qt pkg-config modules it asks for list,
 # including Quick, Qml and Positioning, which come with WebEngine.
 USE_QT=		base declarative positioning webchannel webengine websockets \

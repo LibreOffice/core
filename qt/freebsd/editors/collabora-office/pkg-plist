@@ -3808,6 +3808,7 @@ share/coolwsd/browser/dist/images/areasfull_52x60.svg
 share/coolwsd/browser/dist/images/areaspiled3d_52x60.svg
 share/coolwsd/browser/dist/images/areaspiled_52x60.svg
 share/coolwsd/browser/dist/images/arrow-left.svg
+share/coolwsd/browser/dist/images/backstage-save.svg
 share/coolwsd/browser/dist/images/bar3d_52x60.svg
 share/coolwsd/browser/dist/images/bar3ddeep_52x60.svg
 share/coolwsd/browser/dist/images/bar_52x60.svg
@@ -3830,6 +3831,7 @@ share/coolwsd/browser/dist/images/close-widget-hover.svg
 share/coolwsd/browser/dist/images/close-widget.svg
 share/coolwsd/browser/dist/images/closedoc-dark_branding.svg
 share/coolwsd/browser/dist/images/closedoc.svg
+share/coolwsd/browser/dist/images/closepanel.svg
 share/coolwsd/browser/dist/images/cloud-providers/generic.svg
 share/coolwsd/browser/dist/images/coda-collab-collaborative-editing-dark.svg
 share/coolwsd/browser/dist/images/coda-collab-collaborative-editing-light.svg
@@ -3921,6 +3923,7 @@ share/coolwsd/browser/dist/images/dark/ar/lc_chapternumberingdialog.svg
 share/coolwsd/browser/dist/images/dark/ar/lc_linenumberingdialog.svg
 share/coolwsd/browser/dist/images/dark/arrow-left.svg
 share/coolwsd/browser/dist/images/dark/closedoc.svg
+share/coolwsd/browser/dist/images/dark/closepanel.svg
 share/coolwsd/browser/dist/images/dark/collapse-slides.svg
 share/coolwsd/browser/dist/images/dark/compact_backcolor.svg
 share/coolwsd/browser/dist/images/dark/compact_basicshapes.svg
@@ -4391,6 +4394,7 @@ share/coolwsd/browser/dist/images/dark/lc_fontworkshapetype.fontwork-triangle-up
 share/coolwsd/browser/dist/images/dark/lc_fontworkshapetype.fontwork-wave.svg
 share/coolwsd/browser/dist/images/dark/lc_fontworkshapetype.svg
 share/coolwsd/browser/dist/images/dark/lc_footnotedialog.svg
+share/coolwsd/browser/dist/images/dark/lc_forbidden-outlined.svg
 share/coolwsd/browser/dist/images/dark/lc_formataxis.svg
 share/coolwsd/browser/dist/images/dark/lc_formatbulletsmenu.svg
 share/coolwsd/browser/dist/images/dark/lc_formatcelldialog.svg
@@ -4756,6 +4760,7 @@ share/coolwsd/browser/dist/images/dark/lc_searchdialog.svg
 share/coolwsd/browser/dist/images/dark/lc_searchnext.svg
 share/coolwsd/browser/dist/images/dark/lc_searchprev.svg
 share/coolwsd/browser/dist/images/dark/lc_searchreplace.svg
+share/coolwsd/browser/dist/images/dark/lc_securitylabel.svg
 share/coolwsd/browser/dist/images/dark/lc_selectall.svg
 share/coolwsd/browser/dist/images/dark/lc_selectbackground.svg
 share/coolwsd/browser/dist/images/dark/lc_selectdb.svg
@@ -5019,7 +5024,10 @@ share/coolwsd/browser/dist/images/dark/sl/lc_bold.svg
 share/coolwsd/browser/dist/images/dark/sl/lc_italic.svg
 share/coolwsd/browser/dist/images/dark/slide-deck-large.svg
 share/coolwsd/browser/dist/images/dark/slide-deck.svg
+share/coolwsd/browser/dist/images/dark/slide-import-source-keep.svg
+share/coolwsd/browser/dist/images/dark/slide-import-source-kept.svg
 share/coolwsd/browser/dist/images/dark/statusbarmenu.svg
+share/coolwsd/browser/dist/images/dark/statusbarnotesmode.svg
 share/coolwsd/browser/dist/images/dark/symbol_SPIN_DOWN.svg
 share/coolwsd/browser/dist/images/dark/symbol_SPIN_UP.svg
 share/coolwsd/browser/dist/images/dark/template-favorite-off.svg
@@ -5727,6 +5735,7 @@ share/coolwsd/browser/dist/images/lc_fontworkshapetype.fontwork-triangle-up.svg
 share/coolwsd/browser/dist/images/lc_fontworkshapetype.fontwork-wave.svg
 share/coolwsd/browser/dist/images/lc_fontworkshapetype.svg
 share/coolwsd/browser/dist/images/lc_footnotedialog.svg
+share/coolwsd/browser/dist/images/lc_forbidden-outlined.svg
 share/coolwsd/browser/dist/images/lc_formataxis.svg
 share/coolwsd/browser/dist/images/lc_formatbulletsmenu.svg
 share/coolwsd/browser/dist/images/lc_formatcelldialog.svg
@@ -6509,6 +6518,8 @@ share/coolwsd/browser/dist/images/sl/lc_bold.svg
 share/coolwsd/browser/dist/images/sl/lc_italic.svg
 share/coolwsd/browser/dist/images/slide-deck-large.svg
 share/coolwsd/browser/dist/images/slide-deck.svg
+share/coolwsd/browser/dist/images/slide-import-source-keep.svg
+share/coolwsd/browser/dist/images/slide-import-source-kept.svg
 share/coolwsd/browser/dist/images/slideshow-exit.svg
 share/coolwsd/browser/dist/images/slideshow-followPresenter.svg
 share/coolwsd/browser/dist/images/slideshow-slideNext.svg
@@ -6610,6 +6621,9 @@ share/coolwsd/browser/dist/images/valueaxissmoothlines_52x60.svg
 share/coolwsd/browser/dist/images/valueaxisstepped3d_52x60.svg
 share/coolwsd/browser/dist/images/valueaxissteppedboth_52x60.svg
 share/coolwsd/browser/dist/images/valueaxissteppedlines_52x60.svg
+share/coolwsd/browser/dist/images/videobackgrounds/bokeh.png
+share/coolwsd/browser/dist/images/videobackgrounds/clouds-day.png
+share/coolwsd/browser/dist/images/videobackgrounds/clouds-dusk.png
 share/coolwsd/browser/dist/images/warningbox.svg
 share/coolwsd/browser/dist/images/wrapoff.svg
 share/coolwsd/browser/dist/images/x-office-document.svg
@@ -6624,15 +6638,27 @@ share/coolwsd/browser/dist/introdocs/Calc-Intro-Template.ods
 share/coolwsd/browser/dist/introdocs/Impress-Intro-Template.odp
 share/coolwsd/browser/dist/introdocs/Writer-Intro-Template.odt
 share/coolwsd/browser/dist/introdocs/introdocs.js
+share/coolwsd/browser/dist/introdocs/preview/Calc-Intro-Template-cs.png
+share/coolwsd/browser/dist/introdocs/preview/Calc-Intro-Template-da.png
 share/coolwsd/browser/dist/introdocs/preview/Calc-Intro-Template-de.png
+share/coolwsd/browser/dist/introdocs/preview/Calc-Intro-Template-fr.png
 share/coolwsd/browser/dist/introdocs/preview/Calc-Intro-Template-hu.png
+share/coolwsd/browser/dist/introdocs/preview/Calc-Intro-Template-nb.png
 share/coolwsd/browser/dist/introdocs/preview/Calc-Intro-Template-nl.png
+share/coolwsd/browser/dist/introdocs/preview/Calc-Intro-Template-nn.png
+share/coolwsd/browser/dist/introdocs/preview/Calc-Intro-Template-ru.png
 share/coolwsd/browser/dist/introdocs/preview/Calc-Intro-Template-sv.png
 share/coolwsd/browser/dist/introdocs/preview/Calc-Intro-Template-zh-Hans.png
 share/coolwsd/browser/dist/introdocs/preview/Calc-Intro-Template.png
+share/coolwsd/browser/dist/introdocs/preview/Impress-Intro-Template-cs.png
+share/coolwsd/browser/dist/introdocs/preview/Impress-Intro-Template-da.png
 share/coolwsd/browser/dist/introdocs/preview/Impress-Intro-Template-de.png
+share/coolwsd/browser/dist/introdocs/preview/Impress-Intro-Template-fr.png
 share/coolwsd/browser/dist/introdocs/preview/Impress-Intro-Template-hu.png
+share/coolwsd/browser/dist/introdocs/preview/Impress-Intro-Template-nb.png
 share/coolwsd/browser/dist/introdocs/preview/Impress-Intro-Template-nl.png
+share/coolwsd/browser/dist/introdocs/preview/Impress-Intro-Template-nn.png
+share/coolwsd/browser/dist/introdocs/preview/Impress-Intro-Template-ru.png
 share/coolwsd/browser/dist/introdocs/preview/Impress-Intro-Template-sv.png
 share/coolwsd/browser/dist/introdocs/preview/Impress-Intro-Template-zh-Hans.png
 share/coolwsd/browser/dist/introdocs/preview/Impress-Intro-Template.png
@@ -6781,6 +6807,9 @@ share/coolwsd/browser/dist/templates/previews/text/writer-styles-simple.png
 share/coolwsd/browser/dist/templates/templates.js
 share/coolwsd/browser/dist/toolbar.css
 share/coolwsd/browser/dist/tooltip.css
+share/coolwsd/browser/dist/videobackgrounds/bokeh.mp4
+share/coolwsd/browser/dist/videobackgrounds/clouds-day.mp4
+share/coolwsd/browser/dist/videobackgrounds/clouds-dusk.mp4
 share/coolwsd/browser/dist/welcome.css
 share/coolwsd/browser/dist/welcome/welcome-slideshow.odp
 share/coolwsd/browser/dist/welcome/welcome.svg
