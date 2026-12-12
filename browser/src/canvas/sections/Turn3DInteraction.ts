@@ -624,7 +624,7 @@ class Turn3DInteraction extends SelectionInteraction {
 			return false;
 
 		let held = Turn3DInteraction.keyCopy;
-		if (held?.clones.hasGivenUp()) {
+		if (held && held.clones.hasGivenUp()) {
 			// the rest of the steps until the key is let go go to the objects
 			Turn3DInteraction.keyCopy = null;
 			Turn3DInteraction.keyCopyGaveUp = true;
