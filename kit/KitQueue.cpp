@@ -19,7 +19,6 @@
 #include "KitQueue.hpp"
 
 #include <common/JsonUtil.hpp>
-#include <common/NumUtil.hpp>
 #include <common/Util.hpp>
 
 #include <algorithm>
@@ -583,7 +582,7 @@ namespace {
     constexpr int maxCombinedGridSpan = 16;
 
     std::pair<int, int> combineHoriAround(std::vector<TileDesc>& tileQueue,
-                                          std::vector<TileDesc>& destTiles, int tilePos)
+                                          std::vector<TileDesc>& destTiles, std::size_t tilePos)
     {
         const TileDesc& prioTile = tileQueue[tilePos];
         const int tileWidth = prioTile.getTileWidth();
@@ -593,8 +592,9 @@ namespace {
         int leftGridX = prioGridPos;
         int rightGridX = prioGridPos;
 
-        int leftTile = tilePos - 1;
-        int rightTile = tilePos + 1;
+        // The tiles in [left, right) are the priority tile and the ones combined with it.
+        std::size_t left = tilePos;
+        std::size_t right = tilePos + 1;
 
         int tilePosY = prioTile.getTilePosY();
 
@@ -604,10 +604,10 @@ namespace {
         // But limit the request at maxCombinedGridSpan wide.
         while (true)
         {
-            const bool canCombineLeft = leftTile > -1 &&
-                allowCombineIfRow(prioTile, tilePosY, tileQueue[leftTile], "same row, left");
-            const bool canCombineRight = NumUtil::makeUnsigned(rightTile) < tileQueue.size() &&
-                allowCombineIfRow(prioTile, tilePosY, tileQueue[rightTile], "same row, right");
+            const bool canCombineLeft = left > 0 &&
+                allowCombineIfRow(prioTile, tilePosY, tileQueue[left - 1], "same row, left");
+            const bool canCombineRight = right < tileQueue.size() &&
+                allowCombineIfRow(prioTile, tilePosY, tileQueue[right], "same row, right");
             if (!canCombineLeft && !canCombineRight)
                 break;
 
@@ -615,7 +615,7 @@ namespace {
             int leftProposedGridX = leftGridX;
             if (canCombineLeft)
             {
-                leftProposedGridX = tileQueue[leftTile].getTilePosX() / tileWidth;
+                leftProposedGridX = tileQueue[left - 1].getTilePosX() / tileWidth;
                 leftGridDistance = prioGridPos - leftProposedGridX;
             }
 
@@ -623,18 +623,18 @@ namespace {
             int rightProposedGridX = rightGridX;
             if (canCombineRight)
             {
-                rightProposedGridX = tileQueue[rightTile].getTilePosX() / tileWidth;
+                rightProposedGridX = tileQueue[right].getTilePosX() / tileWidth;
                 rightGridDistance = rightProposedGridX - prioGridPos;
             }
 
-            int combineCandidate;
+            std::size_t combineCandidate;
             if (leftGridDistance < rightGridDistance)
             {
                 if (rightGridX - leftProposedGridX >= maxCombinedGridSpan)
                     break;
 
                 leftGridX = leftProposedGridX;
-                combineCandidate = leftTile--;
+                combineCandidate = --left;
             }
             else
             {
@@ -642,14 +642,14 @@ namespace {
                     break;
 
                 rightGridX = rightProposedGridX;
-                combineCandidate = rightTile++;
+                combineCandidate = right++;
             }
 
             sortedInsert(destTiles, tileQueue[combineCandidate]);
         }
 
         // erase from source all the dest inserted tiles in one fell swoop
-        tileQueue.erase(tileQueue.begin() + (leftTile + 1), tileQueue.begin() + rightTile);
+        tileQueue.erase(tileQueue.begin() + left, tileQueue.begin() + right);
 
         return std::make_pair(leftGridX, rightGridX);
     }
@@ -717,7 +717,7 @@ TileCombined KitQueue::popTileQueue(std::vector<TileDesc>& tileQueue, TilePriori
 
     // We are handling a tile; first try to find one that is at the cursor's
     // position, otherwise handle the one that is at the front
-    int prioritized = 0;
+    std::size_t prioritized = 0;
     priority = _prio.getTilePriority(tileQueue[0]);
     for (std::size_t i = 1; i < tileQueue.size(); ++i)
     {
@@ -727,7 +727,7 @@ TileCombined KitQueue::popTileQueue(std::vector<TileDesc>& tileQueue, TilePriori
         if (p > priority)
         {
             priority = p;
-            prioritized = static_cast<int>(i);
+            prioritized = i;
         }
     }
 
@@ -739,7 +739,7 @@ TileCombined KitQueue::popTileQueue(std::vector<TileDesc>& tileQueue, TilePriori
         if (_prio.getTilePriority(tileQueue[i]) == priority &&
             tileQueue[i].getTilePosY() > _lastServicedPosY)
         {
-            prioritized = static_cast<int>(i);
+            prioritized = i;
             break;
         }
     }
