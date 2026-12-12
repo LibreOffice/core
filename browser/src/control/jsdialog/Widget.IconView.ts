@@ -151,6 +151,7 @@ function _createEntryText(parent: HTMLElement, entryData: IconViewEntry) {
 		'ui-iconview-entry-title',
 		parent,
 	);
+	placeholder.setAttribute('aria-hidden', 'true');
 	placeholder.innerText = entryData.text ? entryData.text : '';
 }
 
