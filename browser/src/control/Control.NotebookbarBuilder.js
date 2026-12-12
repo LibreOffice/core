@@ -570,6 +570,7 @@ window.L.Control.NotebookbarBuilder = window.L.Control.JSDialogBuilder.extend({
 	_selectBackgroundControl: function(parentContainer, data, builder) {
 		var options = {hasDropdownArrow: false};
 		var control = builder._unoToolButton(parentContainer, data, builder, options);
+		control.button.setAttribute('aria-haspopup', 'dialog');
 
 		$(control.button).unbind('click');
 		$(control.label).unbind('click');
