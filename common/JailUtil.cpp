@@ -83,7 +83,7 @@ void mapuser(uid_t origuid, uid_t newuid, gid_t origgid, gid_t newgid)
 }
 
 /// Contents of a small file, empty when it cannot be read.
-std::string readWholeFile(const std::string& path, int maxSize)
+std::string readWholeFile(const std::string& path, std::size_t maxSize)
 {
     std::vector<char> buffer;
     if (FileUtil::readFile(path, buffer, maxSize) <= 0)

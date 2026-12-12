@@ -353,7 +353,7 @@ std::optional<std::string> AccountPresets::providerFileText() const
 
         std::string text;
         const ssize_t size =
-            FileUtil::readFile(path.string<char>(), text, static_cast<int>(MaxProviderFileBytes));
+            FileUtil::readFile(path.string<char>(), text, MaxProviderFileBytes);
         if (size >= 0)
             return text;
     }

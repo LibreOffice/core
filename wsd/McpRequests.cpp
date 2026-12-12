@@ -289,8 +289,7 @@ McpServer::McpToolResult makeProducedDocumentResult(const std::string& downloadB
     else
     {
         std::string bytes;
-        if (FileUtil::readFile(pathOrError, bytes,
-                               static_cast<int>(McpTools::MaxInlineDocumentBytes)) <= 0)
+        if (FileUtil::readFile(pathOrError, bytes, McpTools::MaxInlineDocumentBytes) <= 0)
             return { /*isError=*/true,
                      McpTools::describeFailure("the produced document could not be read",
                                                "produced") };

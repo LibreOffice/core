@@ -4130,7 +4130,7 @@ bool ChildSession::sendWrittenSlides(bool written, const std::string& directory)
                     "exportslides: {\"status\":\"written\"}\n";
                 answer.assign(Header.begin(), Header.end());
                 // A presentation that could not be read back, or that holds nothing, is no answer.
-                if (FileUtil::readFile(path, answer, static_cast<int>(MaxExportSize)) <= 0)
+                if (FileUtil::readFile(path, answer, MaxExportSize) <= 0)
                     answer.clear();
             }
         }

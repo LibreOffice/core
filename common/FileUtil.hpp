@@ -24,6 +24,7 @@
 #include <fstream>
 #include <optional>
 #include <string>
+#include <utility>
 #include <sys/stat.h>
 
 #ifndef _WIN32
@@ -327,14 +328,14 @@ namespace FileUtil
     /// Reads the whole file appending onto the given buffer. Only for small files.
     /// Does *not* clear the buffer before writing to it. Returns the number of bytes read, -1 for error.
     template <typename T>
-    ssize_t readFile(const std::string& path, T& data, int maxSize = 256 * 1024)
+    ssize_t readFile(const std::string& path, T& data, std::size_t maxSize = 256 * 1024)
     {
         const int fd = FileUtil::openFileAsFD(path, O_RDONLY);
         if (fd < 0)
             return -1;
 
         struct stat st;
-        if (::fstat(fd, &st) != 0 || st.st_size > maxSize)
+        if (::fstat(fd, &st) != 0 || std::cmp_greater(st.st_size, maxSize))
         {
             closeFD(fd);
             return -1;
@@ -356,11 +357,10 @@ namespace FileUtil
 
         // Size unknown, as the files in /proc report, so read a page at a time and double.
         constexpr std::size_t firstStep = 4 * 1024;
-        const std::size_t limit = static_cast<std::size_t>(maxSize);
         std::size_t got = 0;
-        for (std::size_t step = firstStep; got < limit; step *= 2)
+        for (std::size_t step = firstStep; got < maxSize; step *= 2)
         {
-            const std::size_t room = std::min(step, limit - got);
+            const std::size_t room = std::min(step, maxSize - got);
             data.resize(originalSize + got + room);
 
             const ssize_t n = read(fd, &data[originalSize + got], room);
@@ -377,7 +377,7 @@ namespace FileUtil
                 break;
         }
 
-        if (got == limit)
+        if (got == maxSize)
         {
             // Probe one more byte: anything but end-of-file means the content is over maxSize.
             char probe;
@@ -399,7 +399,8 @@ namespace FileUtil
     }
 
     /// Reads the whole file to memory. Only for small files.
-    std::unique_ptr<std::vector<char>> readFile(const std::string& path, int maxSize = 256 * 1024);
+    std::unique_ptr<std::vector<char>> readFile(const std::string& path,
+                                                std::size_t maxSize = 256 * 1024);
 
 #ifndef _WIN32
     /// Read the symlink target at fpath using the size from the stat struct. This will perform

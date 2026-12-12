@@ -306,7 +306,7 @@ namespace FileUtil
         }
     }
 
-    std::unique_ptr<std::vector<char>> readFile(const std::string& path, int maxSize)
+    std::unique_ptr<std::vector<char>> readFile(const std::string& path, std::size_t maxSize)
     {
         auto data = std::make_unique<std::vector<char>>();
         return (readFile(path, *data, maxSize) >= 0) ? std::move(data) : nullptr;

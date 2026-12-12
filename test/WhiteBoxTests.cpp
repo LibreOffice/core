@@ -1322,7 +1322,7 @@ void WhiteBoxTests::testReadFile()
     {
         std::ofstream ofs(tmpFile, std::ios::trunc);
     }
-    constexpr int hugeLimit = 500 * 1024 * 1024;
+    constexpr std::size_t hugeLimit = 500 * 1024 * 1024;
     gPeakAllocation = 0;
     CountedString contents;
     LOK_ASSERT_EQUAL(static_cast<ssize_t>(0), FileUtil::readFile(tmpFile, contents, hugeLimit));

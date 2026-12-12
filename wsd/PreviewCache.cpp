@@ -40,7 +40,7 @@
 namespace
 {
 /// The largest index or picture file read back from the cache.
-constexpr int MaxCachedFileSize = 64 * 1024 * 1024;
+constexpr std::size_t MaxCachedFileSize = 64 * 1024 * 1024;
 
 /// How often a lookup sweeps the entries past their time, so they leave the disk while no
 /// store happens.
