@@ -754,6 +754,15 @@ public:
             _sawIdleSave = true;
             finishWhenResubscribed();
         }
+        else if (message.find("event=disconnected") != std::string::npos &&
+                 ((_phase == Phase::WaitConnected && !_linkConnected) ||
+                  (_phase == Phase::WaitResubscribed && !_resubscribedConnected)))
+        {
+            // The preview index request opens the remote document too, and its session leaves
+            // once the index is refused. When that was the last session, the document closes as
+            // the link joins it, and the link dials again after a delay.
+            TST_LOG("The link dials again after losing the remote document while connecting");
+        }
         else if (message.find("event=disconnected") != std::string::npos ||
                  message.find("event=failed") != std::string::npos ||
                  message.find("event=missing") != std::string::npos ||
