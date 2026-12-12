@@ -29,6 +29,10 @@ RENDERER_SRCS = $(wildcard $(srcdir)/renderer/*.ts) \
 		$(top_srcdir)/browser/mocha_tests/sources.ts \
 		\( -name '*.ts' -o -name '*.tsx' -o -name '*.js' \))
 
+# The type declarations of the initialization code, which the browser build writes to its build
+# folder.
+RENDERER_DECLARATIONS = $(wildcard $(abs_top_builddir)/browser/declarations/initialization/*.d.ts)
+
 # The port coolwsd listens on. Pass another one when a server already listens on the default.
 COOLWSD_BIN = $(abs_top_builddir)/coolwsd
 COOLWSD_PORT ?= 9980
@@ -69,7 +73,8 @@ $(BUILD_MARKER): $(SRCS) $(srcdir)/tsconfig.json
 # tsc can report a failure and still write the script, so a failure deletes it.
 .SECONDEXPANSION:
 $(RENDERER_BUNDLE): $$(RENDERER_SRCS)
-	$(TSC) $(srcdir)/renderer/main.ts --outfile $@ --module none --moduleResolution node \
+	$(TSC) $(srcdir)/renderer/main.ts $(RENDERER_DECLARATIONS) --outfile $@ \
+		--module none --moduleResolution node \
 		--lib dom,es2016 --target ES5 --downlevelIteration --allowJs --jsx react \
 		--jsxFactory h --jsxFragmentFactory Fragment --typeRoots $(NODE_MODULES)/@types \
 		|| (rm -f $@ && false)
