@@ -848,7 +848,8 @@ def process_install_script(install_script, root_gids):
     known_optional_root_gids = (
         "gid_Module_Optional_Gnome",
         "gid_Module_Optional_Pyuno_LibreLogo",
-        "gid_Module_Pdfimport")
+        "gid_Module_Pdfimport",
+        "gid_Module_Root_Fonts_OOo_Hidden")
 
     for gid in root_gids:
         if not(gid in modules) and gid in known_optional_root_gids:
