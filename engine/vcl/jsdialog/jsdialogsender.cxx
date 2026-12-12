@@ -10,10 +10,31 @@
 #include <jsdialog/jsdialogsender.hxx>
 #include <COKit/COKitTypes.hxx>
 #include <comphelper/diagnose_ex.hxx>
+#include <tools/debug.hxx>
 #include <tools/json_writer.hxx>
 #include <customwidget.hxx>
 #include <vcl/dockwin.hxx>
 #include <vcl/toolkit/dialog.hxx>
+
+#include <unordered_set>
+#include <vector>
+
+namespace
+{
+/// Every JSDialogNotifyIdle that exists. The set is allocated once and never freed, so an idle
+/// destroyed during exit still finds it.
+struct LiveNotifyIdles
+{
+    std::mutex maMutex;
+    std::unordered_set<JSDialogNotifyIdle*> maIdles;
+};
+
+LiveNotifyIdles& GetLiveNotifyIdles()
+{
+    static LiveNotifyIdles* pLiveNotifyIdles = new LiveNotifyIdles;
+    return *pLiveNotifyIdles;
+}
+}
 
 JSDialogNotifyIdle::JSDialogNotifyIdle(VclPtr<vcl::Window> aNotifierWindow,
                                        VclPtr<vcl::Window> aContentWindow,
@@ -25,6 +46,17 @@ JSDialogNotifyIdle::JSDialogNotifyIdle(VclPtr<vcl::Window> aNotifierWindow,
     , m_bForce(false)
 {
     SetPriority(TaskPriority::POST_PAINT);
+
+    LiveNotifyIdles& rLiveNotifyIdles = GetLiveNotifyIdles();
+    std::scoped_lock aGuard(rLiveNotifyIdles.maMutex);
+    rLiveNotifyIdles.maIdles.insert(this);
+}
+
+JSDialogNotifyIdle::~JSDialogNotifyIdle()
+{
+    LiveNotifyIdles& rLiveNotifyIdles = GetLiveNotifyIdles();
+    std::scoped_lock aGuard(rLiveNotifyIdles.maMutex);
+    rLiveNotifyIdles.maIdles.erase(this);
 }
 
 void JSDialogNotifyIdle::forceUpdate() { m_bForce = true; }
@@ -379,6 +411,43 @@ void JSDialogNotifyIdle::Invoke()
 }
 
 void JSDialogNotifyIdle::clearQueue() { m_aMessageQueue.clear(); }
+
+std::deque<JSDialogMessageInfo> JSDialogNotifyIdle::takeQueued()
+{
+    std::deque<JSDialogMessageInfo> aMessageQueue;
+    {
+        std::scoped_lock aGuard(m_aQueueMutex);
+        std::swap(aMessageQueue, m_aMessageQueue);
+    }
+    m_bForce = false;
+    Stop();
+    return aMessageQueue;
+}
+
+namespace jsdialog
+{
+void DiscardQueuedMessages()
+{
+    DBG_TESTSOLARMUTEX();
+
+    // The idles are listed with the set locked, and their messages are taken after it is
+    // unlocked, so this holds one lock at a time. An idle is destroyed only with the SolarMutex
+    // held, so the listed idles stay alive meanwhile.
+    std::vector<JSDialogNotifyIdle*> aIdles;
+    {
+        LiveNotifyIdles& rLiveNotifyIdles = GetLiveNotifyIdles();
+        std::scoped_lock aGuard(rLiveNotifyIdles.maMutex);
+        aIdles.assign(rLiveNotifyIdles.maIdles.begin(), rLiveNotifyIdles.maIdles.end());
+    }
+
+    // A dropped message can hold the last reference to its window, and releasing it can destroy
+    // a builder with its notify idles. So the messages are released once all are taken.
+    std::vector<std::deque<JSDialogMessageInfo>> aDropped;
+    aDropped.reserve(aIdles.size());
+    for (JSDialogNotifyIdle* pIdle : aIdles)
+        aDropped.push_back(pIdle->takeQueued());
+}
+}
 
 void JSDialogSender::ImplDestroy()
 {

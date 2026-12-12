@@ -207,6 +207,9 @@ VCL_DLLPUBLIC void SendAction(const OUString& nWindowId, const OUString& rWidget
 VCL_DLLPUBLIC void SendAction(weld::TreeView& rTreeView,
                               std::unique_ptr<ActionDataMap> pData);
 VCL_DLLPUBLIC StringMap jsonToStringMap(const char* pJSON);
+/// Drops the messages that every dialog, bar and panel has queued and not yet sent. A message
+/// queued afterwards is sent as usual. The SolarMutex must be held.
+VCL_DLLPUBLIC void DiscardQueuedMessages();
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

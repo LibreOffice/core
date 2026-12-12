@@ -90,6 +90,7 @@
 #include <svl/undo.hxx>
 #include <sfx2/viewfrm.hxx>
 #include <sfx2/bindings.hxx>
+#include <sfx2/sidebar/Sidebar.hxx>
 #include <unotools/datetime.hxx>
 #include <unotools/syslocaleoptions.hxx>
 #include <comphelper/string.hxx>
@@ -138,6 +139,7 @@
 #include <vcl/BitmapTools.hxx>
 #include <vcl/filter/PngImageWriter.hxx>
 #include <vcl/filter/PDFiumLibrary.hxx>
+#include <vcl/jsdialog/executor.hxx>
 #include <svtools/colorcfg.hxx>
 #include <sal/types.h>
 #include <test/kitcallback.hxx>
@@ -338,6 +340,7 @@ public:
     void testNotificationCompression();
     void testTrackedChangeMoveNotification();
     void testForkedChildSendsOnlyItsOwnMessages();
+    void testForkedChildDropsQueuedDialogMessages();
     void testPaintedAreaOutlivesTheLastView();
     void testVectorDeltaPushCoalescing();
     void testPresentationDrawnFromVectorsWhileAViewIs();
@@ -529,6 +532,7 @@ public:
     CPPUNIT_TEST(testNotificationCompression);
     CPPUNIT_TEST(testTrackedChangeMoveNotification);
     CPPUNIT_TEST(testForkedChildSendsOnlyItsOwnMessages);
+    CPPUNIT_TEST(testForkedChildDropsQueuedDialogMessages);
     CPPUNIT_TEST(testPaintedAreaOutlivesTheLastView);
     CPPUNIT_TEST(testVectorDeltaPushCoalescing);
     CPPUNIT_TEST(testPresentationDrawnFromVectorsWhileAViewIs);
@@ -3386,6 +3390,42 @@ void DesktopKitTest::testForkedChildSendsOnlyItsOwnMessages()
     // Then the forked process sends only its own dialog, and not the one queued before the fork:
     CPPUNIT_ASSERT_EQUAL(size_t(0), lcl_countWith(aNotifications, "1111"));
     CPPUNIT_ASSERT_EQUAL(size_t(1), lcl_countWith(aNotifications, "2222"));
+}
+
+namespace
+{
+// Queues a message from the sidebar about its font name box, with the given action type.
+void lcl_queueSidebarAction(const OUString& rActionType)
+{
+    const OUString sSidebarId
+        = OUString::number(reinterpret_cast<sal_uInt64>(SfxViewShell::Current())) + "sidebar";
+    auto pData = std::make_unique<jsdialog::ActionDataMap>();
+    (*pData)["action_type"_ostr] = rActionType;
+    jsdialog::SendAction(sSidebarId, u"fontnamecombobox"_ustr, std::move(pData));
+}
+}
+
+void DesktopKitTest::testForkedChildDropsQueuedDialogMessages()
+{
+    // Given a view with a sidebar, whose messages reach the client:
+    COKitImpl aOffice;
+    COKitDocumentImpl* pDocument = loadDoc("blank_text.odt");
+    std::vector<std::tuple<int, std::string>> aNotifications;
+    pDocument->registerCallback(&callbackCompressionTest, &aNotifications);
+    sfx2::sidebar::Sidebar::Setup(u"");
+    Scheduler::ProcessEventsToIdle();
+    lcl_queueSidebarAction(u"sent_before_fork"_ustr);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(size_t(1), lcl_countWith(aNotifications, "sent_before_fork"));
+
+    // When the sidebar queues another message, and the process forks before it is sent:
+    lcl_queueSidebarAction(u"queued_before_fork"_ustr);
+    aOffice.setForkedChild(true);
+    comphelper::ScopeGuard aParentAgain([&aOffice] { aOffice.setForkedChild(false); });
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the forked process does not send it, because the parent process does:
+    CPPUNIT_ASSERT_EQUAL(size_t(0), lcl_countWith(aNotifications, "queued_before_fork"));
 }
 
 void DesktopKitTest::testPaintedAreaOutlivesTheLastView()

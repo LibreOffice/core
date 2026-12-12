@@ -101,10 +101,14 @@ class JSDialogNotifyIdle final : public Idle
 public:
     JSDialogNotifyIdle(VclPtr<vcl::Window> aNotifierWindow, VclPtr<vcl::Window> aContentWindow,
                        const rtl::OUString& sTypeOfJSON);
+    ~JSDialogNotifyIdle() override;
 
     void Invoke() override;
 
     void clearQueue();
+    /// Returns the queued messages, leaving the queue empty, and stops the idle that would send
+    /// them. The next message is sent only when it differs from the one sent last.
+    std::deque<JSDialogMessageInfo> takeQueued();
     void forceUpdate();
     template <class VclType>
     void sendMessage(const jsdialog::MessageType eType, const VclPtr<VclType>& pTarget,

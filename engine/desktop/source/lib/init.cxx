@@ -2511,9 +2511,11 @@ void COKitImpl::setForkedChild(bool bIsChild)
 
     Application::UpdateMainThread();
 
-    // A forked process starts with a copy of the messages each view had queued. The parent process
-    // sends those itself, so the forked process drops its copies and sends only what it queues.
+    // A forked process starts with a copy of the messages that each dialog and each view had
+    // queued. The parent process sends those itself, so the forked process drops its copies and
+    // sends only what it queues.
     SolarMutexGuard aGuard;
+    jsdialog::DiscardQueuedMessages();
     for (SfxViewShell* pViewShell = SfxViewShell::GetFirst(false); pViewShell;
          pViewShell = SfxViewShell::GetNext(*pViewShell, false))
     {
