@@ -767,7 +767,7 @@ XclExpLabelCell::XclExpLabelCell(
 
 bool XclExpLabelCell::IsMultiLineText() const
 {
-    return mbLineBreak || mxText->HasNewline();
+    return mbMultiLine;
 }
 
 void XclExpLabelCell::Init( const XclExpRoot& rRoot,
@@ -800,7 +800,9 @@ void XclExpLabelCell::Init( const XclExpRoot& rRoot,
 
     // get auto-wrap attribute from cell format
     const XclExpXF* pXF = rRoot.GetXFBuffer().GetXFById( GetXFId() );
-    mbLineBreak = pXF && pXF->GetAlignmentData().mbLineBreak;
+    const bool bLineBreak = pXF && pXF->GetAlignmentData().mbLineBreak;
+    // cache this before the cell string may be released below
+    mbMultiLine = bLineBreak || xText->HasNewline();
 
     // initialize the record contents
     switch( rRoot.GetBiff() )
@@ -821,6 +823,10 @@ void XclExpLabelCell::Init( const XclExpRoot& rRoot,
         case EXC_BIFF8:
             // BIFF8+: create a LABELSST record
             mnSstIndex = rRoot.GetSst().Insert( xText );
+            // The SST owns the string if it is unique. Duplicates are discarded
+            // by the SST, so release our reference to avoid keeping a copy of
+            // every cell text alive. Only the SST index is needed from now on.
+            mxText.reset();
             SetRecId( EXC_ID_LABELSST );
             SetContSize( 4 );
         break;

@@ -449,9 +449,9 @@ private:
     virtual void        WriteContents( XclExpStream& rStrm ) override;
 
 private:
-    XclExpStringRef     mxText;         /// The cell text.
+    XclExpStringRef     mxText;         /// The cell text (not needed for BIFF8 after SST insert).
     sal_uInt32          mnSstIndex;     /// Index into Shared String Table (only used for BIFF8).
-    bool                mbLineBreak;    /// True = cell has automatic linebreaks enabled.
+    bool                mbMultiLine;    /// True = cell text contains line breaks or wrap is enabled.
 };
 
 class ScFormulaCell;
