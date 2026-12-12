@@ -2679,8 +2679,7 @@ void AIChatSession::onExpansionSlideApplied(const std::string& result)
     {
         // The content passed validation; the kit could not apply it. A model
         // retry would not change that, so record the slide as skipped.
-        _deckExpansion->skippedSlides.push_back(
-            static_cast<int>(_deckExpansion->nextIndex) + 1);
+        _deckExpansion->skippedSlides.push_back(_deckExpansion->nextIndex + 1);
         LOG_WRN("AIChat: deck expansion could not apply slide "
                 << (_deckExpansion->nextIndex + 1) << ": " << result);
     }
@@ -2713,7 +2712,7 @@ void AIChatSession::failCurrentExpansionSlide(const std::string& reason)
     // Second failure: give up on this slide and move on to the next.
     LOG_WRN("AIChat: deck expansion slide " << slideNumber << " failed again, skipping: "
                                             << reason);
-    _deckExpansion->skippedSlides.push_back(static_cast<int>(slideNumber));
+    _deckExpansion->skippedSlides.push_back(slideNumber);
     sendToolProgress(std::string(AIToolNames::ProposeOutline),
                      "Skipping slide " + std::to_string(slideNumber) + "...", "skippingSlide",
                      { std::to_string(slideNumber) });
@@ -2742,7 +2741,7 @@ void AIChatSession::finishDeckExpansion()
     const auto isSkipped = [this](std::size_t position)
     {
         return std::find(_deckExpansion->skippedSlides.begin(),
-                         _deckExpansion->skippedSlides.end(), static_cast<int>(position)) !=
+                         _deckExpansion->skippedSlides.end(), position) !=
                _deckExpansion->skippedSlides.end();
     };
 

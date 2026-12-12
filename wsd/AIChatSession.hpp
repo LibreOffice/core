@@ -214,7 +214,7 @@ struct DeckExpansionState
     int builtCount = 0;              // slides successfully applied to the deck
     bool retriedCurrentSlide = false; // the current slide already had one retry
     std::string lastSlideError;      // why the current slide's last attempt failed
-    std::vector<int> skippedSlides;  // 1-based outline positions that were skipped
+    std::vector<std::size_t> skippedSlides; // 1-based outline positions that were skipped
     std::vector<std::string> failedImagePrompts; // image briefs that did not render
 };
 
