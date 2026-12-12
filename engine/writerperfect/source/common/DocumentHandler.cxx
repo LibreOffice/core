@@ -136,7 +136,7 @@ void DocumentHandler::startElement(const char* psName,
         {
             size_t keyLength = strlen(i.key());
             OUString sName(i.key(), keyLength, RTL_TEXTENCODING_UTF8);
-            OUString sValue(i()->getStr().cstr(), i()->getStr().len(), RTL_TEXTENCODING_UTF8);
+            OUString sValue(i()->getStr().cstr(), i()->getStr().size(), RTL_TEXTENCODING_UTF8);
 
             // libodfgen xml-encodes some attribute's value, so check if the value is encoded or not
             for (int j = 0; j < 9; ++j)
@@ -151,10 +151,9 @@ void DocumentHandler::startElement(const char* psName,
                     && strncmp(i.key(), listEncoded[j], keyLength) == 0)
                 {
                     librevenge::RVNGString decodedValue("");
-                    unescapeXML(i()->getStr().cstr(),
-                                static_cast<unsigned long>(i()->getStr().len()), decodedValue);
+                    unescapeXML(i()->getStr().cstr(), i()->getStr().size(), decodedValue);
                     sValue
-                        = OUString(decodedValue.cstr(), decodedValue.len(), RTL_TEXTENCODING_UTF8);
+                        = OUString(decodedValue.cstr(), decodedValue.size(), RTL_TEXTENCODING_UTF8);
                     break;
                 }
             }
