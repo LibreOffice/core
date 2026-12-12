@@ -74,6 +74,7 @@ $(eval $(call gb_Module_add_slowcheck_targets,sw,\
     CppunitTest_sw_htmlexport2 \
     CppunitTest_sw_xhtmlexport \
     CppunitTest_sw_htmlimport \
+    CppunitTest_sw_htmlimport_mathml \
     CppunitTest_sw_indexingexport \
     CppunitTest_sw_macros_test \
     CppunitTest_sw_roundtrip_diff \

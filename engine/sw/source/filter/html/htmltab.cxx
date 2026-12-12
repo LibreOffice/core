@@ -3816,6 +3816,12 @@ void SwHTMLParser::BuildTableCell( HTMLTable *pCurTable, bool bReadOptions,
         return;
     }
 
+    if( m_nMathDepth )
+    {
+        InsertMath();
+        NextToken( HtmlTokenId::TEXTTOKEN );
+    }
+
     // If the content of the cell was empty, we need to create an empty content
     // We also create an empty content if the cell ended with a table and had no
     // COL tags. Otherwise, it was probably exported by us and we don't
@@ -4618,7 +4624,12 @@ void SwHTMLParser::BuildTableCaption( HTMLTable *pCurTable )
 
         nToken = FilterToken( nToken );
 
-        switch( nToken )
+        if( m_vPendingStack.empty() && m_bCallNextToken && m_nMathDepth )
+        {
+            // Call NextToken directly for the content of an open <math> element
+            NextToken( nToken );
+        }
+        else switch( nToken )
         {
         case HtmlTokenId::TABLE_ON:
             if( m_vPendingStack.empty() )
@@ -4674,6 +4685,12 @@ void SwHTMLParser::BuildTableCaption( HTMLTable *pCurTable )
         m_vPendingStack.emplace_back( HtmlTokenId::CAPTION_ON );
         m_vPendingStack.back().pData = std::move(xSaveStruct);
         return;
+    }
+
+    if( m_nMathDepth )
+    {
+        InsertMath();
+        NextToken( HtmlTokenId::TEXTTOKEN );
     }
 
     // end all still open contexts

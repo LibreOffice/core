@@ -571,6 +571,7 @@ $(eval $(call gb_Library_add_exception_objects,sw,\
     sw/source/filter/html/htmlforw \
     sw/source/filter/html/htmlftn \
     sw/source/filter/html/htmlgrin \
+    sw/source/filter/html/htmlmath \
     sw/source/filter/html/htmlnum \
     sw/source/filter/html/htmlnumreader \
     sw/source/filter/html/htmlnumwriter \

@@ -28,6 +28,7 @@
 #include <i18npool/breakiterator.hxx>
 #include <comphelper/string.hxx>
 #include <o3tl/safeint.hxx>
+#include <o3tl/string_view.hxx>
 #include <rtl/ustrbuf.hxx>
 #include <svx/svxids.hrc>
 #include <svx/svdotext.hxx>
@@ -512,6 +513,7 @@ SwHTMLParser::~SwHTMLParser()
     }
 
     delete m_pSttNdIdx;
+    m_oAfterMathBlockNode.reset();
 
     if( !m_aSetAttrTab.empty() )
     {
@@ -779,6 +781,19 @@ void SwHTMLParser::Continue( HtmlTokenId nToken )
     {
         // set the last attributes yet
         {
+            // A <math> element still open at the end of the input becomes its text: an incomplete
+            // formula makes no Math object, so InsertMath() leaves that text in aToken.
+            if( m_nMathDepth )
+            {
+                InsertMath();
+                NextToken( HtmlTokenId::TEXTTOKEN );
+            }
+            // Inserted HTML ends with its last paragraph joined to the text after the insert
+            // position, which must not join a display formula's centered paragraph.
+            if( IsAfterMathBlock() && !IsNewDoc() && m_pPam->GetPoint()->GetContentIndex() )
+                AppendTextNode( AM_NOSPACE );
+            m_oAfterMathBlockNode.reset();
+
             if( !m_aScriptSource.isEmpty() )
             {
                 SwScriptFieldType *pType =
@@ -1179,6 +1194,51 @@ void SwHTMLParser::NextToken( HtmlTokenId nToken )
     bool bGetIDOption = false, bInsertUnknown = false;
     bool bUpperSpaceSave = m_bUpperSpace;
     m_bUpperSpace = false;
+
+    // Inside <math>, the tokens are collected until the element ends. When no Math object can be
+    // made of them, the formula's text is inserted as a text token instead. A token that ends an
+    // unclosed formula is read again after that text.
+    if( m_nMathDepth && m_vPendingStack.empty() )
+    {
+        if( !AddMathToken( nToken ) || InsertMath() )
+            return;
+        nToken = HtmlTokenId::TEXTTOKEN;
+    }
+
+    // Content after a display formula starts a paragraph of its own. A block that ends instead
+    // appends the next paragraph itself, so no empty one is left. A <spacer>, a named anchor and a
+    // comment do not start a paragraph: the bookmark and the post-it stay at the end of the
+    // formula's paragraph, and InsertSpacer() treats the formula as text before the spacer.
+    if( IsAfterMathBlock() && m_vPendingStack.empty() )
+    {
+        // An <object> starts a paragraph also outside XHTML, where it inserts nothing.
+        bool bContent = IsHtmlEmbeddedContent( nToken, true );
+        switch( nToken )
+        {
+        case HtmlTokenId::TEXTTOKEN:
+        case HtmlTokenId::CDATA:
+            // Blank text between the formula and the end of its block is not content.
+            if( o3tl::trim(aToken).empty() )
+            {
+                m_bUpperSpace = bUpperSpaceSave;
+                return;
+            }
+            [[fallthrough]];
+        case HtmlTokenId::NONBREAKSPACE:
+        case HtmlTokenId::SOFTHYPH:
+        case HtmlTokenId::SDFIELD_ON:
+            bContent = true;
+            break;
+        default:
+            break;
+        }
+        if( bContent )
+        {
+            if( m_pPam->GetPoint()->GetContentIndex() )
+                AppendTextNode( AM_NOSPACE );
+            m_oAfterMathBlockNode.reset();
+        }
+    }
 
     // The following special cases may or have to be treated after the
     // filter detection
@@ -2166,6 +2226,10 @@ void SwHTMLParser::NextToken( HtmlTokenId nToken )
         break;
 
     case HtmlTokenId::UNKNOWNCONTROL_ON:
+        // Inserted HTML stays in the header state until a tag such as <body> ends it, and a
+        // pasted fragment often has none.
+        if( (!IsInHeader() || !IsNewDoc()) && m_vPendingStack.empty() && NewMath() )
+            break;
         // Ignore content of unknown token in the header, if the token
         // does not start with a '!'.
         // (but judging from the code, also if does not start with a '%')
@@ -2251,6 +2315,8 @@ bool SwHTMLParser::AppendTextNode( SwHTMLAppendMode eMode, bool bUpdateNum )
 
     // the hard attributes of this paragraph will never be invalid again
     m_aParaAttrs.clear();
+    if( IsAfterMathBlock() )
+        m_oAfterMathBlockNode.reset();
 
     SwTextNode *pTextNode = (AM_SPACE==eMode || AM_NOSPACE==eMode) ?
         m_pPam->GetPoint()->GetNode().GetTextNode() : nullptr;

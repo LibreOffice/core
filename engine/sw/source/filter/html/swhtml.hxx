@@ -401,6 +401,14 @@ class SwHTMLParser : public SfxHTMLParser, public SvtListener
     OUString      m_aStyleSource;   // content of current style sheet
     OUString      m_aContents;      // text of current marquee, field and so
     OUStringBuffer m_sTitle;
+    // Open <math> element buffers (htmlmath.cxx): MathML XML, plain text, TeX annotations,
+    // and current non-TeX annotation text.
+    OUStringBuffer m_aMathML;
+    OUStringBuffer m_aMathText;
+    OUStringBuffer m_aMathTeX;
+    OUStringBuffer m_aMathAnnotationText;
+    OUString      m_aMathAltText;   // alttext of the root <math>
+    std::vector<OUString> m_aMathElements; // open MathML element names
     OUString      m_aUnknownToken;  // a started unknown token
     OUString      m_aBulletGrfs[MAXLEVEL];
     OUString      m_sJmpMark;
@@ -457,6 +465,23 @@ class SwHTMLParser : public SfxHTMLParser, public SvtListener
     size_t m_nContextStAttrMin;       // lower limit of attributes
     sal_uInt16  m_nSelectEntryCnt;    // Number of entries in the actual listbox
     HtmlTokenId m_nOpenParaToken;     // opened paragraph element
+    std::optional<SwNodeIndex> m_oAfterMathBlockNode; // paragraph of trailing display formula
+    size_t m_nMathDepth = 0;          // open tracked <math> elements (collects MathML while > 0)
+    size_t m_nMathAnnotation = 0;     // stack depth of open annotation element (0 if none)
+    size_t m_nMathTextElement = 0;    // stack depth of outermost open text element (0 if none)
+    size_t m_nMathUntracked = 0;      // open MathML elements past the tracked depth limit
+    size_t m_nMathUntrackedMath = 0;  // open untracked <math> elements past the depth limit
+    size_t m_nMathObjects = 0;        // Math object loads attempted in this import
+    bool m_bMathBlock = false;        // root <math> has display="block"
+    bool m_bMathTeX = false;          // open <annotation> uses a TeX encoding
+    bool m_bMathHtmlAnnotation = false; // open <annotation-xml> uses HTML or XHTML encoding
+    bool m_bMathTooDeep = false;      // <math> is nested past the tracked depth limit
+    bool m_bMathChild = false;        // <math> has content beyond rows, semantics, or annotations
+    bool m_bMathIgnoredTag = false;   // previous token inside <math> was an ignored tag
+    bool m_bMathUntrackedMathTag = false; // previous token was an untracked <math> start tag
+    bool m_bMathRestartPRE = false;   // tokenizer PRE mode active when <math> opened
+    bool m_bMathRestartListing = false; // tokenizer LISTING mode active when <math> opened
+    bool m_bMathWasInHeader = false;  // tokenizer header mode active when <math> opened
 
     enum class JumpToMarks { NONE, Mark, Table, Region, Graphic };
     JumpToMarks m_eJumpTo;
@@ -762,6 +787,13 @@ private:
     // the actual insert methods for <IMG>, <EMBED> and <PARAM>
     void InsertImage();     // htmlgrin.cxx
     bool InsertEmbed();     // htmlplug.cxx
+
+    // MathML (htmlmath.cxx): collect a <math> element and insert it as a Math object
+    bool NewMath();
+    bool AddMathToken( HtmlTokenId nToken );
+    bool InsertMath();
+    bool IsAfterMathBlock() const;
+    static bool IsHtmlEmbeddedContent( HtmlTokenId nToken, bool bXHTML );
 
     void InsertFloatingFrame();
 
