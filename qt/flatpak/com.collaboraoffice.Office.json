@@ -682,11 +682,11 @@
           "dest-filename": "libwps-0.4.15.tar.xz"
         },
         {
-          "url": "https://gerrit.collaboraoffice.com/src/libzmf-0.0.2.tar.xz",
-          "sha256": "27051a30cb057fdb5d5de65a1f165c7153dc76e27fe62251cbb86639eb2caf22",
+          "url": "https://gerrit.collaboraoffice.com/src/libzmf-0.0.3.tar.xz",
+          "sha256": "bc1c07fc8187676717e5921134e266c8871165f42b0bb2c6c6e9e605a2f56d09",
           "type": "file",
           "dest": "engine/external/tarballs",
-          "dest-filename": "libzmf-0.0.2.tar.xz"
+          "dest-filename": "libzmf-0.0.3.tar.xz"
         },
         {
           "url": "https://gerrit.collaboraoffice.com/src/mdds-4.0.0.tar.xz",
