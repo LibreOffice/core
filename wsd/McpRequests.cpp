@@ -214,7 +214,7 @@ McpServer::McpToolResult makeDownloadLinkResult(const std::string& path, std::si
 
     Poco::JSON::Object::Ptr object = new Poco::JSON::Object();
     object->set("download_url", linkBase + fileId);
-    object->set("expires_in", static_cast<int>(McpUploads::TimeToLive.count()));
+    object->set("expires_in", McpUploads::TimeToLive.count());
     object->set("filename", safeName);
     object->set("mimeType", std::string(ContentType::fromFileName(safeName)));
     object->set("size", static_cast<Poco::UInt64>(size));
@@ -512,7 +512,7 @@ void sendUploadAnswer(const std::shared_ptr<StreamSocket>& socket, const std::st
 {
     Poco::JSON::Object::Ptr result = new Poco::JSON::Object();
     result->set("file_id", fileId);
-    result->set("expires_in", static_cast<int>(McpUploads::TimeToLive.count()));
+    result->set("expires_in", McpUploads::TimeToLive.count());
     std::ostringstream resultStream;
     result->stringify(resultStream);
 

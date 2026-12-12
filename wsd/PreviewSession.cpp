@@ -756,7 +756,7 @@ Poco::JSON::Object::Ptr PreviewSession::buildIndex() const
         }
     }
 
-    file->set("slideCount", static_cast<int>(slides->size()));
+    file->set("slideCount", slides->size());
     root->set("file", file);
     root->set("sections", sections);
     root->set("slides", slides);
