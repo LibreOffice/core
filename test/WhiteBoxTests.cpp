@@ -80,6 +80,7 @@ class WhiteBoxTests : public CPPUNIT_NS::TestFixture
     CPPUNIT_TEST(testRegexListMatcher);
     CPPUNIT_TEST(testRegexListMatcher_Init);
     CPPUNIT_TEST(testTileDesc);
+    CPPUNIT_TEST(testTileCombinedImageSizes);
     CPPUNIT_TEST(testTileData);
     CPPUNIT_TEST(testRectanglesIntersect);
     CPPUNIT_TEST(testRectangleStaysInIntRange);
@@ -130,6 +131,7 @@ class WhiteBoxTests : public CPPUNIT_NS::TestFixture
     void testRegexListMatcher();
     void testRegexListMatcher_Init();
     void testTileDesc();
+    void testTileCombinedImageSizes();
     void testTileData();
     void testRectanglesIntersect();
     void testRectangleStaysInIntRange();
@@ -835,6 +837,43 @@ void WhiteBoxTests::testTileDesc()
         combined = TileCombined::parse(base + s.inp);
         LOK_ASSERT_EQUAL(combined.serialize("tilecombine"), base + s.outp);
     }
+}
+
+void WhiteBoxTests::testTileCombinedImageSizes()
+{
+    constexpr std::string_view testname = __func__;
+
+    const std::string tile = "tile nviewid=0 part=0 width=256 height=256 tileposy=0 tilewidth=3840 "
+                             "tileheight=3840 tileposx=";
+    const TileDesc first = TileDesc::parse(tile + '0');
+    const TileDesc second = TileDesc::parse(tile + "3840");
+
+    // Rendered tiles carry their image sizes in order.
+    TileCombinedBuilder rendered;
+    rendered.pushRendered(first, 1, 100);
+    rendered.pushRendered(second, 2, 0);
+    const std::string message = rendered.serialize("tilecombine:");
+    LOK_ASSERT_MESSAGE(message, message.find(" imgsize=100,0 ") != std::string::npos);
+
+    // Rendered tiles that are all empty need no image sizes, and read back as empty.
+    TileCombinedBuilder empty;
+    empty.pushRendered(first, 1, 0);
+    empty.pushRendered(second, 2, 0);
+    const std::string emptyMessage = empty.serialize("tilecombine:");
+    LOK_ASSERT_MESSAGE(emptyMessage, emptyMessage.find("imgsize") == std::string::npos);
+    for (const TileDesc& desc : TileCombined::parse(emptyMessage).getTiles())
+        LOK_ASSERT_EQUAL(std::size_t(0), desc.getImgSize());
+
+    // A single tile keeps its image size, and has none when it was given none.
+    const std::string single = TileCombined(TileDesc::parse(tile + "0 imgsize=42")).serialize();
+    LOK_ASSERT_MESSAGE(single, single.find(" imgsize=42 ") != std::string::npos);
+    LOK_ASSERT(TileCombined(first).serialize().find("imgsize") == std::string::npos);
+
+    // A request to render tiles carries no image sizes.
+    TileDesc sized = first;
+    sized.setImgSize(42);
+    const std::string request = TileCombined::create({ sized, second }).serialize("tilecombine");
+    LOK_ASSERT_MESSAGE(request, request.find("imgsize") == std::string::npos);
 }
 
 void WhiteBoxTests::testTileData()

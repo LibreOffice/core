@@ -22,6 +22,7 @@
 #include <common/StringVector.hpp>
 #include <wsd/Exceptions.hpp>
 
+#include <algorithm>
 #include <cassert>
 #include <sstream>
 #include <string>
@@ -446,8 +447,7 @@ private:
         _tileHeight(tileHeight),
         _hasWids(false),
         _hasOldWids(false),
-        _isCombined(true),
-        _hasImgSizes(false)
+        _isCombined(true)
     {
         if (!COOLProtocol::isValidPartId(_part) ||
             _mode < 0 ||
@@ -503,7 +503,6 @@ private:
                     throw BadArgumentException("Invalid 'imgsize' in tilecombine descriptor.");
                 imgSize = parsed;
             }
-            _hasImgSizes = _hasImgSizes || (imgSize != 0);
 
             int ver = -1;
             if (!verTokens.empty() && !verTokens[i].empty() && !COOLProtocol::stringToInteger(verTokens[i], ver))
@@ -543,8 +542,7 @@ protected:
         _tileHeight(-1),
         _hasWids(false),
         _hasOldWids(false),
-        _isCombined(false),
-        _hasImgSizes(false)
+        _isCombined(false)
     {
     }
 
@@ -621,7 +619,8 @@ public:
         for (const auto& tile : _tiles)
             oss << (num++ ? "," : "") << tile.getTilePosY();
 
-        if (_hasImgSizes)
+        if (std::any_of(_tiles.begin(), _tiles.end(),
+                        [](const TileDesc& tile) { return tile.getImgSize() != 0; }))
         {
             oss << " imgsize=";
             num = 0;
@@ -850,7 +849,6 @@ public:
         _isCombined = false;
         _hasWids = desc.getWireId() != 0;
         _hasOldWids = desc.getOldWireId() != 0;
-        _hasImgSizes = desc.getImgSize() != 0;
     }
 
     /// To support legacy / under-used renderTile
@@ -874,7 +872,6 @@ protected:
     bool _hasWids : 1;
     bool _hasOldWids : 1;
     bool _isCombined : 1;
-    bool _hasImgSizes : 1;
 };
 
 class TileCombinedBuilder final : public TileCombined
@@ -894,7 +891,6 @@ public:
         _hasWids = true;
 
         _tiles.back().setImgSize(imgSize);
-        _hasImgSizes = true;
 
         _isCombined = _tiles.size() > 1;
     }
