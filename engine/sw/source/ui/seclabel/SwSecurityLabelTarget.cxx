@@ -21,12 +21,9 @@
 #include <com/sun/star/frame/XModel.hpp>
 #include <com/sun/star/text/XTextViewCursorSupplier.hpp>
 
-#include <COKit/COKit.hxx>
-#include <comphelper/kit.hxx>
 #include <comphelper/scopeguard.hxx>
 #include <sfx2/watermarkitem.hxx>
 #include <tools/color.hxx>
-#include <tools/json_writer.hxx>
 
 using namespace css;
 using namespace ::cpo;
@@ -104,23 +101,7 @@ void SwSecurityLabelTarget::clearMarkings()
 
 void SwSecurityLabelTarget::notify(const svx::seclabel::LabelChange& rChange)
 {
-    if (!comphelper::COKit::isActive())
-        return;
-
-    // The enriched .uno:SecurityLabel statechanged payload: the browser banner reads
-    // state.marking (empty => hide) and fires a Security_Label_Changed postMessage from
-    // state.action + old/new. wsd broadcasts this to every session.
-    tools::JsonWriter aJson;
-    aJson.put("commandName", ".uno:SecurityLabel");
-    {
-        auto aState = aJson.startNode("state");
-        aJson.put("action", rChange.aAction);
-        aJson.put("marking", rChange.aMarking);
-        aJson.put("classification", rChange.aClassification);
-        aJson.put("oldMarking", rChange.aOldMarking);
-        aJson.put("oldClassification", rChange.aOldClassification);
-    }
-    m_rSh.GetView().viewCallback(COKitCallbackType::STATE_CHANGED, aJson.finishAndGetAsOString());
+    svx::seclabel::notifyLabelChange(m_rSh.GetView(), rChange);
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

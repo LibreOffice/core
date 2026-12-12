@@ -512,6 +512,7 @@ void SvxSecurityLabelDialog::applyLabel(const OUString& rClassification,
     uno::Reference<frame::XModel> xModel = m_pTarget->getModel();
     if (!xModel.is())
         return;
+    const svx::seclabel::LabelSummary aBefore = svx::seclabel::readLabelSummary(xModel);
 
     const DateTime aNow(DateTime::SYSTEM);
     DateTime aReview(aNow);
@@ -545,25 +546,9 @@ void SvxSecurityLabelDialog::applyLabel(const OUString& rClassification,
     aPlacement.bWatermark = m_pPolicy->wantsWatermark(rClassification, rSelected);
     m_pTarget->applyMarking(aPlacement);
 
-    // Broadcast the lifecycle event: applied when the document had no label, else
-    // changed (carrying the prior classification + marking).
-    svx::seclabel::LabelChange aChange;
-    aChange.aAction = m_bHasLabel ? u"changed"_ustr : u"applied"_ustr;
-    aChange.aClassification = rClassification;
-    aChange.aMarking = sMarking;
-    if (m_bHasLabel)
-    {
-        aChange.aOldClassification = m_aLabel.aClassification;
-        aChange.aOldMarking = priorMarking();
-    }
-    m_pTarget->notify(aChange);
-}
-
-OUString SvxSecurityLabelDialog::priorMarking() const
-{
-    if (!m_bHasLabel)
-        return OUString();
-    return m_aLabel.aMarking.isEmpty() ? m_aLabel.summary() : m_aLabel.aMarking;
+    // Broadcast the lifecycle event, from the label the document had before and has now.
+    m_pTarget->notify(
+        svx::seclabel::makeLabelChange(aBefore, svx::seclabel::readLabelSummary(xModel)));
 }
 
 IMPL_LINK_NOARG(SvxSecurityLabelDialog, PolicyHdl, weld::ComboBox&, void)
@@ -601,16 +586,13 @@ IMPL_LINK_NOARG(SvxSecurityLabelDialog, RemoveHdl, weld::Button&, void)
     uno::Reference<frame::XModel> xModel = m_pTarget->getModel();
     if (!xModel.is())
         return;
+    const svx::seclabel::LabelSummary aBefore = svx::seclabel::readLabelSummary(xModel);
     svx::seclabel::removeLabelPart(xModel); // the customXml part
     m_pTarget->clearMarkings(); // header/footer, body, watermark
 
-    // Broadcast the removal, carrying the prior classification + marking; the empty
-    // new marking hides the banner.
-    svx::seclabel::LabelChange aChange;
-    aChange.aAction = u"removed"_ustr;
-    aChange.aOldClassification = m_aLabel.aClassification;
-    aChange.aOldMarking = priorMarking();
-    m_pTarget->notify(aChange);
+    // Broadcast the removal; the empty new marking hides the banner.
+    m_pTarget->notify(
+        svx::seclabel::makeLabelChange(aBefore, svx::seclabel::readLabelSummary(xModel)));
     m_xDialog->response(RET_OK);
 }
 

@@ -11,8 +11,11 @@
 #define INCLUDED_SVX_SECLABEL_SECURITYLABELTARGET_HXX
 
 #include <svx/svxdllapi.h>
+#include <svx/seclabel/SecLabelStore.hxx>
 #include <cpo/uno/Reference.hxx>
 #include <rtl/ustring.hxx>
+
+class SfxViewShell;
 
 namespace com::sun::star::frame
 {
@@ -50,6 +53,16 @@ struct LabelChange
 /// computes the marking + placements from the SPIF policy and drives one of these;
 /// each app (Writer/Calc/Impress) renders the marking its own way. Label storage is
 /// app-agnostic and handled separately (see <svx/seclabel/SecLabelStore.hxx>).
+/// The change from the label rBefore to the label rAfter: applied when rBefore is no label,
+/// removed when rAfter is no label, changed otherwise.
+SVXCORE_DLLPUBLIC LabelChange makeLabelChange(const LabelSummary& rBefore,
+                                              const LabelSummary& rAfter);
+
+/// Sends rChange to the clients of the document of rView as the state of .uno:SecurityLabel. The
+/// banner of every client and the Security_Label_Changed postMessage follow it. Nothing is sent
+/// when COKit is not active.
+SVXCORE_DLLPUBLIC void notifyLabelChange(SfxViewShell& rView, const LabelChange& rChange);
+
 class SVXCORE_DLLPUBLIC SecurityLabelTarget
 {
 public:

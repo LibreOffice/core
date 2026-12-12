@@ -222,23 +222,42 @@ bool readLabel(const uno::Reference<frame::XModel>& xModel, StanagLabel& rLabel)
     return false;
 }
 
-OUString readMarking(const uno::Reference<frame::XModel>& xModel)
+namespace
 {
-    StanagLabel aLabel;
-    if (!readLabel(xModel, aLabel))
-        return OUString();
-
+OUString markingOf(const StanagLabel& rLabel)
+{
     // Render with the policy the label was created under (matched by OID) -- the
     // authoritative source. When it is not provisioned this session, fall back to the
     // marking cached in the 4778 binding at apply time, and only if that is absent to
     // the label's self-describing summary.
     SpifPolicySet aPolicies;
     aPolicies.loadProvisioned();
-    if (const SpifPolicy* pPolicy = aPolicies.findByLabel(aLabel))
-        return pPolicy->deriveMarking(aLabel);
-    if (!aLabel.aMarking.isEmpty())
-        return aLabel.aMarking;
-    return aLabel.summary();
+    if (const SpifPolicy* pPolicy = aPolicies.findByLabel(rLabel))
+        return pPolicy->deriveMarking(rLabel);
+    if (!rLabel.aMarking.isEmpty())
+        return rLabel.aMarking;
+    return rLabel.summary();
+}
+}
+
+OUString readMarking(const uno::Reference<frame::XModel>& xModel)
+{
+    StanagLabel aLabel;
+    if (!readLabel(xModel, aLabel))
+        return OUString();
+    return markingOf(aLabel);
+}
+
+LabelSummary readLabelSummary(const uno::Reference<frame::XModel>& xModel)
+{
+    LabelSummary aSummary;
+    StanagLabel aLabel;
+    if (readLabel(xModel, aLabel))
+    {
+        aSummary.aClassification = aLabel.aClassification;
+        aSummary.aMarking = markingOf(aLabel);
+    }
+    return aSummary;
 }
 
 bool isMarking(const uno::Reference<frame::XModel>& xModel, std::u16string_view rText)

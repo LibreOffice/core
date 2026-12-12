@@ -24,9 +24,6 @@
 #include <com/sun/star/text/XText.hpp>
 #include <com/sun/star/text/XTextCursor.hpp>
 
-#include <COKit/COKit.hxx>
-#include <comphelper/kit.hxx>
-#include <tools/json_writer.hxx>
 
 using namespace css;
 using namespace ::cpo;
@@ -130,23 +127,7 @@ void ScSecurityLabelTarget::clearMarkings()
 
 void ScSecurityLabelTarget::notify(const svx::seclabel::LabelChange& rChange)
 {
-    if (!comphelper::COKit::isActive())
-        return;
-
-    // The enriched .uno:SecurityLabel statechanged payload: the browser banner reads
-    // state.marking (empty => hide) and fires a Security_Label_Changed postMessage from
-    // state.action + old/new. wsd broadcasts this to every session.
-    tools::JsonWriter aJson;
-    aJson.put("commandName", ".uno:SecurityLabel");
-    {
-        auto aState = aJson.startNode("state");
-        aJson.put("action", rChange.aAction);
-        aJson.put("marking", rChange.aMarking);
-        aJson.put("classification", rChange.aClassification);
-        aJson.put("oldMarking", rChange.aOldMarking);
-        aJson.put("oldClassification", rChange.aOldClassification);
-    }
-    m_rViewShell.viewCallback(COKitCallbackType::STATE_CHANGED, aJson.finishAndGetAsOString());
+    svx::seclabel::notifyLabelChange(m_rViewShell, rChange);
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
