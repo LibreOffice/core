@@ -202,6 +202,17 @@ PhysicalFontFamily* PhysicalFontCollection::GetGlyphFallbackFont(FontSelectPatte
                                                            &rFontSelData.maSearchName,
                                                            &rFontSelData.mbEmbolden,
                                                            &rFontSelData.maItalicMatrix);
+            // An empty cached font name means that the previous fallback lookup did not find a suitable font.
+            // Do not treat this character as resolved: a subsequent lookup with a different set of missing characters may
+            // find a suitable font.
+            if (bCached && rFontSelData.maSearchName.isEmpty())
+            {
+                pFontInstance->IgnoreFallbackForUnicode(
+                    cChar, rFontSelData.GetWeight(), {});
+                bCached = false;
+                nStrIndex = 0;
+                break;
+            }
 
             // ignore entries which don't have a fallback
             if( !bCached || !rFontSelData.maSearchName.isEmpty() )
