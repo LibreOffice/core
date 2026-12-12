@@ -52,14 +52,21 @@ parseToDom(const uno::Reference<cpo::uno::XComponentContext>& xContext, std::u16
     return xBuilder->parse(xInput);
 }
 
-void appendDom(comphelper::SequenceAsHashMap& rGrabBag, const OUString& rKey,
-               const uno::Reference<xml::dom::XDocument>& xDom)
+// Insert xDom into the rKey list of rGrabBag at nIndex, or at its end when nIndex is not a
+// position in the list.
+void insertDomAt(comphelper::SequenceAsHashMap& rGrabBag, const OUString& rKey,
+                 const uno::Reference<xml::dom::XDocument>& xDom, sal_Int32 nIndex)
 {
     cpo::uno::Sequence<uno::Reference<xml::dom::XDocument>> aList;
     rGrabBag[rKey] >>= aList; // empty if the key was absent
     const sal_Int32 nOld = aList.getLength();
+    if (nIndex < 0 || nIndex > nOld)
+        nIndex = nOld;
     aList.realloc(nOld + 1);
-    aList.getArray()[nOld] = xDom;
+    auto* pList = aList.getArray();
+    for (sal_Int32 i = nOld; i > nIndex; --i)
+        pList[i] = pList[i - 1];
+    pList[nIndex] = xDom;
     rGrabBag[rKey] <<= aList;
 }
 
@@ -151,64 +158,90 @@ void markModified(const uno::Reference<frame::XModel>& xModel)
 }
 }
 
-void storeLabelPart(const uno::Reference<frame::XModel>& xModel, std::u16string_view rBindingXml,
-                    std::u16string_view rItemPropsXml)
+namespace
+{
+// The properties of xModel's document, when they hold an InteropGrabBag.
+uno::Reference<beans::XPropertySet> grabBagOwner(const uno::Reference<frame::XModel>& xModel)
 {
     uno::Reference<beans::XPropertySet> xModelProps(xModel, uno::UNO_QUERY);
     if (!xModelProps.is())
-        return;
+        return nullptr;
     uno::Reference<beans::XPropertySetInfo> xInfo = xModelProps->getPropertySetInfo();
     if (!xInfo.is() || !xInfo->hasPropertyByName(u"InteropGrabBag"_ustr))
+        return nullptr;
+    return xModelProps;
+}
+}
+
+LabelPart readLabelPart(const uno::Reference<frame::XModel>& xModel)
+{
+    LabelPart aPart;
+    uno::Reference<beans::XPropertySet> xModelProps = grabBagOwner(xModel);
+    if (!xModelProps.is())
+        return aPart;
+    comphelper::SequenceAsHashMap aGrabBag(xModelProps->getPropertyValue(u"InteropGrabBag"_ustr));
+    const sal_Int32 nIndex = findStanagPart(aGrabBag);
+    if (nIndex < 0)
+        return aPart;
+    cpo::uno::Sequence<uno::Reference<xml::dom::XDocument>> aList;
+    aGrabBag[u"OOXCustomXml"_ustr] >>= aList;
+    cpo::uno::Sequence<uno::Reference<xml::dom::XDocument>> aProps;
+    aGrabBag[u"OOXCustomXmlProps"_ustr] >>= aProps;
+    if (nIndex < aList.getLength())
+        aPart.xBinding = aList[nIndex];
+    if (nIndex < aProps.getLength())
+        aPart.xItemProps = aProps[nIndex];
+    aPart.nIndex = nIndex;
+    return aPart;
+}
+
+void writeLabelPart(const uno::Reference<frame::XModel>& xModel, const LabelPart& rPart)
+{
+    uno::Reference<beans::XPropertySet> xModelProps = grabBagOwner(xModel);
+    if (!xModelProps.is())
         return;
-
-    const uno::Reference<cpo::uno::XComponentContext> xContext
-        = comphelper::getProcessComponentContext();
-
     comphelper::SequenceAsHashMap aGrabBag(xModelProps->getPropertyValue(u"InteropGrabBag"_ustr));
 
     // Replace any label already present, so re-applying or re-labeling never
     // leaves a second STANAG customXml part behind.
     const sal_Int32 nExisting = findStanagPart(aGrabBag);
+    if (nExisting < 0 && !rPart.xBinding.is())
+        return;
     if (nExisting >= 0)
     {
         eraseDomAt(aGrabBag, u"OOXCustomXml"_ustr, nExisting);
         eraseDomAt(aGrabBag, u"OOXCustomXmlProps"_ustr, nExisting);
     }
-
-    appendDom(aGrabBag, u"OOXCustomXml"_ustr, parseToDom(xContext, rBindingXml));
-    appendDom(aGrabBag, u"OOXCustomXmlProps"_ustr, parseToDom(xContext, rItemPropsXml));
+    if (rPart.xBinding.is())
+    {
+        insertDomAt(aGrabBag, u"OOXCustomXml"_ustr, rPart.xBinding, rPart.nIndex);
+        insertDomAt(aGrabBag, u"OOXCustomXmlProps"_ustr, rPart.xItemProps, rPart.nIndex);
+    }
     xModelProps->setPropertyValue(u"InteropGrabBag"_ustr,
                                   cpo::uno::Any(aGrabBag.getAsConstPropertyValueList()));
     markModified(xModel);
+}
+
+void storeLabelPart(const uno::Reference<frame::XModel>& xModel, std::u16string_view rBindingXml,
+                    std::u16string_view rItemPropsXml)
+{
+    const uno::Reference<cpo::uno::XComponentContext> xContext
+        = comphelper::getProcessComponentContext();
+    LabelPart aPart;
+    aPart.xBinding = parseToDom(xContext, rBindingXml);
+    aPart.xItemProps = parseToDom(xContext, rItemPropsXml);
+    writeLabelPart(xModel, aPart);
 }
 
 void removeLabelPart(const uno::Reference<frame::XModel>& xModel)
 {
-    uno::Reference<beans::XPropertySet> xModelProps(xModel, uno::UNO_QUERY);
-    if (!xModelProps.is())
-        return;
-    uno::Reference<beans::XPropertySetInfo> xInfo = xModelProps->getPropertySetInfo();
-    if (!xInfo.is() || !xInfo->hasPropertyByName(u"InteropGrabBag"_ustr))
-        return;
-
-    comphelper::SequenceAsHashMap aGrabBag(xModelProps->getPropertyValue(u"InteropGrabBag"_ustr));
-    const sal_Int32 nIndex = findStanagPart(aGrabBag);
-    if (nIndex < 0)
-        return;
-    eraseDomAt(aGrabBag, u"OOXCustomXml"_ustr, nIndex);
-    eraseDomAt(aGrabBag, u"OOXCustomXmlProps"_ustr, nIndex);
-    xModelProps->setPropertyValue(u"InteropGrabBag"_ustr,
-                                  cpo::uno::Any(aGrabBag.getAsConstPropertyValueList()));
-    markModified(xModel);
+    writeLabelPart(xModel, LabelPart());
 }
 
 bool readLabel(const uno::Reference<frame::XModel>& xModel, StanagLabel& rLabel)
 {
-    uno::Reference<beans::XPropertySet> xProps(xModel, uno::UNO_QUERY);
+    uno::Reference<beans::XPropertySet> xProps = grabBagOwner(xModel);
     if (!xProps.is())
-        return false;
-    uno::Reference<beans::XPropertySetInfo> xInfo = xProps->getPropertySetInfo();
-    if (!xInfo.is() || !xInfo->hasPropertyByName(u"InteropGrabBag"_ustr))
         return false;
 
     comphelper::SequenceAsHashMap aGrabBag(xProps->getPropertyValue(u"InteropGrabBag"_ustr));

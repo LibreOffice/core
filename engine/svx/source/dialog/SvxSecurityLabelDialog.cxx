@@ -11,6 +11,7 @@
 
 #include <svx/dialmgr.hxx>
 #include <svx/seclabel/SecLabelStore.hxx>
+#include <svx/seclabel/SecLabelUndo.hxx>
 #include <svx/seclabel/SecurityLabelDialog.hxx>
 #include <svx/seclabel/StanagLabel.hxx>
 #include <svx/strings.hrc>
@@ -527,8 +528,6 @@ void SvxSecurityLabelDialog::applyLabel(const OUString& rClassification,
     aLabel.aMarking = sMarking;
     const OUString sItemProps
         = svx::seclabel::buildItemProps(makeGuid(), svx::seclabel::STANAG_BINDING_SCHEMA);
-    svx::seclabel::storeLabelPart(xModel, aLabel.toBindingXml(), sItemProps);
-
     // The target renders the marking + placements. The marking is the one just cached.
     svx::seclabel::LabelPlacement aPlacement;
     aPlacement.aMarking = sMarking;
@@ -544,7 +543,10 @@ void SvxSecurityLabelDialog::applyLabel(const OUString& rClassification,
     aPlacement.bCoverEnd = m_pPolicy->wantsDocumentEnd(rClassification, rSelected);
     aPlacement.bPortion = m_pPolicy->wantsPortionMarking(rClassification, rSelected);
     aPlacement.bWatermark = m_pPolicy->wantsWatermark(rClassification, rSelected);
-    m_pTarget->applyMarking(aPlacement);
+    svx::seclabel::editInUndoStep(*m_pTarget, xModel, [&] {
+        svx::seclabel::storeLabelPart(xModel, aLabel.toBindingXml(), sItemProps);
+        m_pTarget->applyMarking(aPlacement);
+    });
 
     // Broadcast the lifecycle event, from the label the document had before and has now.
     m_pTarget->notify(
@@ -587,8 +589,10 @@ IMPL_LINK_NOARG(SvxSecurityLabelDialog, RemoveHdl, weld::Button&, void)
     if (!xModel.is())
         return;
     const svx::seclabel::LabelSummary aBefore = svx::seclabel::readLabelSummary(xModel);
-    svx::seclabel::removeLabelPart(xModel); // the customXml part
-    m_pTarget->clearMarkings(); // header/footer, body, watermark
+    svx::seclabel::editInUndoStep(*m_pTarget, xModel, [this, &xModel] {
+        svx::seclabel::removeLabelPart(xModel); // the customXml part
+        m_pTarget->clearMarkings(); // header/footer, body, watermark
+    });
 
     // Broadcast the removal; the empty new marking hides the banner.
     m_pTarget->notify(

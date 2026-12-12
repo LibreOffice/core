@@ -64,6 +64,10 @@
 #include <IDocumentDrawModelAccess.hxx>
 #include <swdtflvr.hxx>
 #include <SecLabelApply.hxx>
+#include <svx/seclabel/SecLabelStore.hxx>
+#include <svx/seclabel/SecLabelUndo.hxx>
+#include <svx/seclabel/SecurityLabelTarget.hxx>
+#include <svx/seclabel/StanagLabel.hxx>
 #include <sfx2/watermarkitem.hxx>
 #include <swundo.hxx>
 #include <fmthdft.hxx>
@@ -1489,6 +1493,97 @@ CPPUNIT_TEST_FIXTURE(Test, testSecurityLabelRedoWithHeaderAndFooter)
     // Then redo puts the marking back:
     dispatchCommand(mxComponent, u".uno:Redo"_ustr, {});
     CPPUNIT_ASSERT_EQUAL(u"SEcret"_ustr, getHeaderString());
+}
+
+namespace
+{
+/// A label target for Writer that marks the header and footer of the default page style, and
+/// opens the undo step of a security label.
+class LabelTarget : public svx::seclabel::SecurityLabelTarget
+{
+public:
+    LabelTarget(SwWrtShell& rShell, uno::Reference<frame::XModel> xModel)
+        : m_rShell(rShell)
+        , m_xModel(std::move(xModel))
+    {
+    }
+    uno::Reference<frame::XModel> getModel() const override { return m_xModel; }
+    void applyMarking(const svx::seclabel::LabelPlacement& rPlacement) override
+    {
+        sw::seclabel::applyMarking(m_xModel, rPlacement.aMarking, 0xC00000, u"Standard"_ustr);
+    }
+    void clearMarkings() override { sw::seclabel::removeLabel(m_xModel, u"Standard"_ustr); }
+    void notify(const svx::seclabel::LabelChange&) override {}
+    bool beginUndoStep() override
+    {
+        m_rShell.StartUndo(SwUndoId::SECURITY_LABEL);
+        return true;
+    }
+    void endUndoStep() override { m_rShell.EndUndo(SwUndoId::SECURITY_LABEL); }
+
+private:
+    SwWrtShell& m_rShell;
+    uno::Reference<frame::XModel> m_xModel;
+};
+
+/// Applies the label rClassification, with the marking rClassification, as the dialog does.
+void applyLabel(LabelTarget& rTarget, const OUString& rClassification)
+{
+    svx::seclabel::StanagLabel aLabel;
+    aLabel.aPolicyName = u"Test Policy"_ustr;
+    aLabel.aPolicyId = u"urn:oid:1.2.3.6"_ustr;
+    aLabel.aClassification = rClassification;
+    aLabel.aCreationDateTime = u"2026-12-12T10:00:00Z"_ustr;
+    aLabel.aReviewDateTime = u"2027-12-12T10:00:00Z"_ustr;
+    aLabel.aMarking = rClassification;
+    const uno::Reference<frame::XModel> xModel = rTarget.getModel();
+    svx::seclabel::editInUndoStep(rTarget, xModel, [&] {
+        svx::seclabel::storeLabelPart(
+            xModel, aLabel.toBindingXml(),
+            svx::seclabel::buildItemProps(u"{B6E4D8A1-1A35-4F0E-9B7A-71F4C0F5E0D3}"_ustr,
+                                         svx::seclabel::STANAG_BINDING_SCHEMA));
+        svx::seclabel::LabelPlacement aPlacement;
+        aPlacement.aMarking = rClassification;
+        rTarget.applyMarking(aPlacement);
+    });
+}
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testSecurityLabelUndoRestoresLabel)
+{
+    // Given a document with a header and a footer, and the label OFFICIAL:
+    createSwDoc();
+    uno::Reference<beans::XPropertySet> xPageStyle(
+        getStyles(u"PageStyles"_ustr)->getByName(u"Standard"_ustr), uno::UNO_QUERY);
+    xPageStyle->setPropertyValue(u"HeaderIsOn"_ustr, cpo::uno::Any(true));
+    xPageStyle->setPropertyValue(u"FooterIsOn"_ustr, cpo::uno::Any(true));
+    uno::Reference<frame::XModel> xModel(mxComponent, uno::UNO_QUERY);
+    LabelTarget aTarget(*getSwDocShell()->GetWrtShell(), xModel);
+    applyLabel(aTarget, u"OFFICIAL"_ustr);
+    const svx::seclabel::LabelPart aOfficialPart = svx::seclabel::readLabelPart(xModel);
+
+    // When the label is changed to SECRET:
+    applyLabel(aTarget, u"SECRET"_ustr);
+    CPPUNIT_ASSERT_EQUAL(u"SECRET"_ustr, svx::seclabel::readLabelSummary(xModel).aClassification);
+    CPPUNIT_ASSERT_EQUAL(u"SECRET"_ustr, getHeaderString());
+
+    // Then one undo puts back the stored label part of OFFICIAL and its marking:
+    dispatchCommand(mxComponent, u".uno:Undo"_ustr, {});
+    const svx::seclabel::LabelPart aPart = svx::seclabel::readLabelPart(xModel);
+    CPPUNIT_ASSERT_EQUAL(aOfficialPart.xBinding, aPart.xBinding);
+    CPPUNIT_ASSERT_EQUAL(aOfficialPart.nIndex, aPart.nIndex);
+    CPPUNIT_ASSERT_EQUAL(u"OFFICIAL"_ustr, getHeaderString());
+
+    // And redo puts back SECRET:
+    dispatchCommand(mxComponent, u".uno:Redo"_ustr, {});
+    CPPUNIT_ASSERT_EQUAL(u"SECRET"_ustr, svx::seclabel::readLabelSummary(xModel).aClassification);
+    CPPUNIT_ASSERT_EQUAL(u"SECRET"_ustr, getHeaderString());
+
+    // And undoing both changes leaves no label:
+    dispatchCommand(mxComponent, u".uno:Undo"_ustr, {});
+    dispatchCommand(mxComponent, u".uno:Undo"_ustr, {});
+    CPPUNIT_ASSERT(!svx::seclabel::readLabelPart(xModel).xBinding.is());
+    CPPUNIT_ASSERT_EQUAL(OUString(), getHeaderString());
 }
 
 CPPUNIT_TEST_FIXTURE(Test, testWatermarkIsOneUndoStep)

@@ -80,6 +80,13 @@ public:
     /// Push a label lifecycle event to any live UI: every client's classification
     /// banner (broadcast) and a host postMessage. No-op off-line.
     virtual void notify(const LabelChange& rChange) = 0;
+
+    /// Opens one undo step of the document for the edits of a label change, and returns true. The
+    /// default opens none and returns false, for an app whose label edits are not recorded.
+    virtual bool beginUndoStep() { return false; }
+
+    /// Closes the undo step that beginUndoStep opened.
+    virtual void endUndoStep() {}
 };
 
 } // namespace svx::seclabel

@@ -31,6 +31,8 @@ public:
     void applyMarking(const svx::seclabel::LabelPlacement& rPlacement) override;
     void clearMarkings() override;
     void notify(const svx::seclabel::LabelChange& rChange) override;
+    bool beginUndoStep() override;
+    void endUndoStep() override;
 };
 
 #endif // INCLUDED_SW_SOURCE_UIBASE_INC_SWSECURITYLABELTARGET_HXX

@@ -6,11 +6,9 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 #
-import os
-import uno
-
 from uitest.framework import UITestCase
 from uitest.uihelper.common import get_state_as_dict, get_url_for_data_file
+from uitest.uihelper.seclabel import check_undo_and_redo, provisioned_policy
 
 
 def make_policy(name, group_sizes):
@@ -39,24 +37,11 @@ def make_policy(name, group_sizes):
 
 class securityLabelDialog(UITestCase):
 
-    def write_policy(self, policy):
-        """Provisions the policy in the user profile, where the dialog loads policies from."""
-        substitution = self.xContext.ServiceManager.createInstanceWithContext(
-            "com.sun.star.util.PathSubstitution", self.xContext)
-        directory = os.path.join(
-            uno.fileUrlToSystemPath(substitution.substituteVariables("$(user)", True)), "spif")
-        os.makedirs(directory, exist_ok=True)
-        path = os.path.join(directory, "policy.xml")
-        with open(path, "w", encoding="utf-8") as policyFile:
-            policyFile.write(policy)
-        return path
-
     def open_dialog_and_read_error(self, policy, name):
         """Opens the dialog on an OOXML document with only the given policy provisioned, checks
         that the policy with the given name is the active one, and returns whether the error
         about what the dialog cannot show is visible, and its text."""
-        path = self.write_policy(policy)
-        try:
+        with provisioned_policy(self.xContext, policy):
             with self.ui_test.load_file(get_url_for_data_file("date_picker.docx")):
                 with self.ui_test.execute_dialog_through_command(
                         ".uno:SecurityLabel", close_button="cancel") as xDialog:
@@ -64,8 +49,6 @@ class securityLabelDialog(UITestCase):
                         name, get_state_as_dict(xDialog.getChild("policy"))["SelectEntryText"])
                     state = get_state_as_dict(xDialog.getChild("seclabeloverflow"))
                     return state["Visible"] == "true", state["Text"]
-        finally:
-            os.remove(path)
 
     def test_policy_that_fits_shows_no_error(self):
         visible, _ = self.open_dialog_and_read_error(
@@ -83,5 +66,23 @@ class securityLabelDialog(UITestCase):
             "Not shown: 'Group 11'.\n"
             "Category group 'Group 1' has 302 categories, but this dialog can show only 300. "
             "The other 2 are not shown.", text)
+
+    def test_undo_and_redo_of_label_changes(self):
+        def header_text(document):
+            styles = document.StyleFamilies.PageStyles
+            return "\n".join(
+                styles.getByName(name).HeaderText.String for name in styles.ElementNames
+                if styles.getByName(name).isInUse() and styles.getByName(name).HeaderIsOn)
+
+        with provisioned_policy(self.xContext):
+            with self.ui_test.load_file(get_url_for_data_file("date_picker.docx")) as document:
+                # The page styles have a header and a footer before the first label. The undo of
+                # a label that switched a header on deletes that header and clears redo.
+                styles = document.StyleFamilies.PageStyles
+                for name in styles.ElementNames:
+                    if styles.getByName(name).isInUse():
+                        styles.getByName(name).HeaderIsOn = True
+                        styles.getByName(name).FooterIsOn = True
+                check_undo_and_redo(self, document, lambda: header_text(document))
 
 # vim: set shiftwidth=4 softtabstop=4 expandtab:

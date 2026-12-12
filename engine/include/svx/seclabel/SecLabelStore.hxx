@@ -20,6 +20,10 @@ namespace com::sun::star::frame
 {
 class XModel;
 }
+namespace com::sun::star::xml::dom
+{
+class XDocument;
+}
 
 // App-agnostic security-label helpers: the customXml part carrying the STANAG
 // label lives in the document's InteropGrabBag and round-trips generically for
@@ -32,6 +36,24 @@ namespace svx::seclabel
 /// and is how we find the existing label to replace or remove (never by index).
 inline constexpr OUString STANAG_BINDING_SCHEMA
     = u"urn:nato:stanag:4778:bindinginformation:1:0"_ustr;
+
+/// The customXml part of a STANAG label in the InteropGrabBag of a document: the 4778 binding,
+/// its item properties, and the position of the two in the OOXCustomXml and OOXCustomXmlProps
+/// lists. No binding means no label part, and a position of -1 means the end of the lists.
+struct LabelPart
+{
+    cpo::uno::Reference<css::xml::dom::XDocument> xBinding;
+    cpo::uno::Reference<css::xml::dom::XDocument> xItemProps;
+    sal_Int32 nIndex = -1;
+};
+
+/// The label part of xModel's document, found the way readLabel finds the label.
+SVXCORE_DLLPUBLIC LabelPart readLabelPart(const cpo::uno::Reference<css::frame::XModel>& xModel);
+
+/// Replaces the label part of xModel's document with rPart, or removes it when rPart has no
+/// binding, and marks the document modified when it changes.
+SVXCORE_DLLPUBLIC void writeLabelPart(const cpo::uno::Reference<css::frame::XModel>& xModel,
+                                      const LabelPart& rPart);
 
 /// Store a STANAG customXml part (the 4778 binding) and its itemProps in the
 /// document's InteropGrabBag, so the OOXML export writes them as
