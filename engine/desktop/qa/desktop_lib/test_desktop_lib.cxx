@@ -337,6 +337,7 @@ public:
     void testContextMenuWriter();
     void testNotificationCompression();
     void testTrackedChangeMoveNotification();
+    void testForkedChildSendsOnlyItsOwnMessages();
     void testPaintedAreaOutlivesTheLastView();
     void testVectorDeltaPushCoalescing();
     void testPresentationDrawnFromVectorsWhileAViewIs();
@@ -527,6 +528,7 @@ public:
     CPPUNIT_TEST(testContextMenuWriter);
     CPPUNIT_TEST(testNotificationCompression);
     CPPUNIT_TEST(testTrackedChangeMoveNotification);
+    CPPUNIT_TEST(testForkedChildSendsOnlyItsOwnMessages);
     CPPUNIT_TEST(testPaintedAreaOutlivesTheLastView);
     CPPUNIT_TEST(testVectorDeltaPushCoalescing);
     CPPUNIT_TEST(testPresentationDrawnFromVectorsWhileAViewIs);
@@ -3346,6 +3348,44 @@ void DesktopKitTest::testTrackedChangeMoveNotification()
     CPPUNIT_ASSERT_EQUAL(std::string(".uno:CurrentTrackedChangeId=1"), std::get<1>(notifs[0]));
     CPPUNIT_ASSERT_EQUAL(std::string(".uno:CurrentTrackedChangeId=1"), std::get<1>(notifs[1]));
     CPPUNIT_ASSERT_EQUAL(std::string(".uno:Bold=true"), std::get<1>(notifs[2]));
+}
+
+namespace
+{
+size_t lcl_countWith(const std::vector<std::tuple<int, std::string>>& rNotifications,
+                     std::string_view aText)
+{
+    return std::count_if(rNotifications.begin(), rNotifications.end(),
+                         [aText](const std::tuple<int, std::string>& rNotification)
+                         { return std::get<1>(rNotification).find(aText) != std::string::npos; });
+}
+}
+
+void DesktopKitTest::testForkedChildSendsOnlyItsOwnMessages()
+{
+    // Given a view that has queued a dialog message, which is not sent yet:
+    COKitImpl aOffice;
+    COKitDocumentImpl* pDocument = loadDoc("blank_text.odt");
+    std::vector<std::tuple<int, std::string>> aNotifications;
+    pDocument->registerCallback(&callbackCompressionTest, &aNotifications);
+    Scheduler::ProcessEventsToIdle();
+    CallbackFlushHandler* pHandler
+        = pDocument->mpCallbackFlushHandlers[KitHelper::getCurrentView()].get();
+    CPPUNIT_ASSERT(pHandler);
+    pHandler->queue(COKitCallbackType::WINDOW,
+                    R"({"id":"1111","action":"created","type":"dialog"})"_ostr);
+
+    // When the process forks, and the forked process opens a dialog of its own:
+    aOffice.setForkedChild(true);
+    comphelper::ScopeGuard aParentAgain([&aOffice] { aOffice.setForkedChild(false); });
+    aNotifications.clear();
+    pHandler->queue(COKitCallbackType::WINDOW,
+                    R"({"id":"2222","action":"created","type":"dialog"})"_ostr);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the forked process sends only its own dialog, and not the one queued before the fork:
+    CPPUNIT_ASSERT_EQUAL(size_t(0), lcl_countWith(aNotifications, "1111"));
+    CPPUNIT_ASSERT_EQUAL(size_t(1), lcl_countWith(aNotifications, "2222"));
 }
 
 void DesktopKitTest::testPaintedAreaOutlivesTheLastView()

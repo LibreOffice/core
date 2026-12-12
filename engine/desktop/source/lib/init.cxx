@@ -2506,8 +2506,23 @@ void COKitImpl::startThreads()
 void COKitImpl::setForkedChild(bool bIsChild)
 {
     comphelper::COKit::setForkedChild(bIsChild);
-    if (bIsChild)
-        Application::UpdateMainThread();
+    if (!bIsChild)
+        return;
+
+    Application::UpdateMainThread();
+
+    // A forked process starts with a copy of the messages each view had queued. The parent process
+    // sends those itself, so the forked process drops its copies and sends only what it queues.
+    SolarMutexGuard aGuard;
+    for (SfxViewShell* pViewShell = SfxViewShell::GetFirst(false); pViewShell;
+         pViewShell = SfxViewShell::GetNext(*pViewShell, false))
+    {
+        // A registered view holds its handler as its callback, so this reaches the handler of
+        // every registered view, and every message queued for one.
+        if (CallbackFlushHandler* pHandler
+            = dynamic_cast<CallbackFlushHandler*>(pViewShell->getCOKitViewCallback()))
+            pHandler->discardQueued();
+    }
 }
 
 static void lo_user_settings_persisted_callback(void* data)

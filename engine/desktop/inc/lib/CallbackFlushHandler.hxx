@@ -61,6 +61,10 @@ namespace desktop {
 
         void setViewId( int viewId ) { m_viewId = viewId; }
 
+        /// Drops the queued messages and the updated types not yet fetched, with the flush
+        /// scheduled for them. A message queued afterwards is flushed as usual.
+        void discardQueued();
+
         // True for a view that renders from vector primitives rather than
         // painting bitmap tiles. A view asks in each mode it renders.
         void setVectorRendering(int nMode)

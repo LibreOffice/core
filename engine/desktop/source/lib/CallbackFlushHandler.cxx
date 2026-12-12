@@ -261,6 +261,17 @@ CallbackFlushHandler::~CallbackFlushHandler()
     stop();
 }
 
+void CallbackFlushHandler::discardQueued()
+{
+    std::unique_lock<std::recursive_mutex> aLock(m_mutex);
+    m_queue1.clear();
+    m_queue2.clear();
+    m_updatedTypes.clear();
+    m_updatedTypesPerViewId.clear();
+    m_vectorDeltaParts.clear();
+    stop();
+}
+
 CallbackFlushHandler::queue_type2::iterator CallbackFlushHandler::toQueue2(CallbackFlushHandler::queue_type1::iterator pos)
 {
     int delta = std::distance(m_queue1.begin(), pos);
