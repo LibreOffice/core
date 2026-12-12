@@ -172,6 +172,7 @@ class Sidebar extends SidebarBase {
 		else if (deckId === 'A11yCheckDeck')
 			return '.uno:SidebarDeck.A11yCheckDeck';
 		else if (deckId === 'ElementsDeck') return '.uno:SidebarDeck.ElementsDeck';
+		else if (deckId === 'ShapesDeck') return '.uno:SidebarDeck.ShapesDeck';
 		return '';
 	}
 

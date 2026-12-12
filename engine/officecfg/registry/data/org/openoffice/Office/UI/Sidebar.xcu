@@ -1113,7 +1113,7 @@
 
       <node oor:name="DefaultShapesPanel" oor:op="replace">
         <prop oor:name="Title" oor:type="xs:string">
-          <value xml:lang="en-US">Default</value>
+          <value xml:lang="en-US">Shapes</value>
         </prop>
         <prop oor:name="Id" oor:type="xs:string">
           <value>DefaultShapesPanel</value>
