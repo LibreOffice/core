@@ -91,6 +91,20 @@ namespace cppu {
     cpo::uno::Any getCaughtException() { return cpo::uno::Any(); }
 }
 
+/* http::InputFile takes ownership of the descriptor it is constructed with and closes it in its
+ * destructor. The descriptor reaches the constructor through std::make_shared, where the derived
+ * model loses it, so every open() passed in is reported as leaked. Model the constructor as
+ * storing it.
+ */
+namespace http {
+    class InputFile {
+    public:
+        explicit InputFile(int fd);
+    };
+
+    InputFile::InputFile(int fd) { __coverity_escape__(fd); }
+}
+
 namespace __gnu_cxx {
     /* libstdc++ throws from these when a pthread mutex call fails. Terminating is the acceptable
      * response, so model them as paths that do not return.
