@@ -207,6 +207,10 @@ public:
 
     // comphelper::COKit::ThreadJoinable
     virtual bool joinThreads() override;
+
+    // The grammar checkers configured for the locale itself, or none (where GetServiceList falls
+    // back to a more general locale):
+    cpo::uno::Sequence<OUString> GetOwnServiceList(css::lang::Locale const & locale) const;
 };
 
 

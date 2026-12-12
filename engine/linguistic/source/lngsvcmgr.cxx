@@ -1477,8 +1477,10 @@ void
             GetGrammarCheckerDsp_Impl();
         if (!mxGrammarDsp) // e.g., when !SvtLinguConfig().HasGrammarChecker()
             return;
+        // The list is compared with the one configured for the locale itself (so that a list equal
+        // to the one of the more general locale that it falls back to gets set too):
         bool bChanged = !IsEqSvcList( rServiceImplNames,
-                                      mxGrammarDsp->GetServiceList( rLocale ) );
+                                      mxGrammarDsp->GetOwnServiceList( rLocale ) );
         if (bChanged)
         {
             mxGrammarDsp->SetServiceList( rLocale, rServiceImplNames );

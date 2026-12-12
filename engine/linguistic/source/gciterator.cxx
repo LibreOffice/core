@@ -1336,6 +1336,19 @@ cpo::uno::Sequence< OUString > GrammarCheckingIterator::GetServiceList(
 }
 
 
+cpo::uno::Sequence<OUString> GrammarCheckingIterator::GetOwnServiceList(
+    lang::Locale const & locale) const
+{
+    osl::MutexGuard guard(MyMutex());
+    auto const it = m_aGCImplNamesByLang.find(LanguageTag::convertToBcp47(locale, false));
+    if (it == m_aGCImplNamesByLang.end()) {
+        return {};
+    } else {
+        return comphelper::containerToSequence(it->second);
+    }
+}
+
+
 extern "C" SAL_DLLPUBLIC_EXPORT cpo::uno::XInterface*
 linguistic_GrammarCheckingIterator_get_implementation(
     cpo::uno::XComponentContext* , cpo::uno::Sequence<cpo::uno::Any> const&)
