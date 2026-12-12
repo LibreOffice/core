@@ -379,7 +379,7 @@ std::string validateBlocks(const Poco::JSON::Object::Ptr& slide, std::size_t ind
     // The block count is checked before the blocks themselves, so an
     // oversized array is rejected without walking every element.
     const int maxBlocks = rule.maxBullets + rule.maxText;
-    if (blocks && static_cast<int>(blocks->size()) > maxBlocks)
+    if (blocks && std::cmp_greater(blocks->size(), maxBlocks))
         return prefix + "allows at most " + std::to_string(maxBlocks) + " block(s), found " +
                std::to_string(blocks->size()) + ".";
 
@@ -411,7 +411,7 @@ std::string validateBlocks(const Poco::JSON::Object::Ptr& slide, std::size_t ind
                 const std::string heading = parseEmphasis(rawHeading).plain;
                 if (heading.empty() || heading.find('\n') != std::string::npos)
                     return prefix + "a column \"heading\" must be one non-empty line.";
-                if (static_cast<int>(utf16Length(heading)) > DeckSpec::MaxHeadingLength)
+                if (std::cmp_greater(utf16Length(heading), DeckSpec::MaxHeadingLength))
                     return prefix + "a column \"heading\" exceeds " +
                            std::to_string(DeckSpec::MaxHeadingLength) + " characters.";
             }
@@ -459,7 +459,7 @@ std::string validateBlocks(const Poco::JSON::Object::Ptr& slide, std::size_t ind
             // giant wrapped text.
             if (intent == "big-number" &&
                 (plain.find('\n') != std::string::npos ||
-                 static_cast<int>(utf16Length(plain)) > DeckSpec::MaxBigNumberLength))
+                 std::cmp_greater(utf16Length(plain), DeckSpec::MaxBigNumberLength)))
                 return prefix + "the text block holds only the figure, on one line and at most " +
                        std::to_string(DeckSpec::MaxBigNumberLength) +
                        " characters, such as \"40%\" or \"4,210\". Say what the figure means "
