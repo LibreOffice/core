@@ -710,6 +710,9 @@ OUString GetUndoComment(SwUndoId eId)
         case SwUndoId::SECURITY_LABEL:
             pId = STR_UNDO_SECURITY_LABEL;
             break;
+        case SwUndoId::WATERMARK:
+            pId = STR_UNDO_WATERMARK;
+            break;
     }
 
     assert(pId);

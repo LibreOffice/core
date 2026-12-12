@@ -1491,6 +1491,37 @@ CPPUNIT_TEST_FIXTURE(Test, testSecurityLabelRedoWithHeaderAndFooter)
     CPPUNIT_ASSERT_EQUAL(u"SEcret"_ustr, getHeaderString());
 }
 
+CPPUNIT_TEST_FIXTURE(Test, testWatermarkIsOneUndoStep)
+{
+    // Given a document without a header, where a word was typed:
+    createSwDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->Insert(u"typed"_ustr);
+
+    // When a watermark is set:
+    SfxWatermarkItem aWatermark;
+    aWatermark.SetText(u"Draft"_ustr);
+    pWrtShell->SetWatermark(aWatermark);
+    uno::Reference<beans::XPropertySet> xStandard(
+        getStyles(u"PageStyles"_ustr)->getByName(u"Standard"_ustr), uno::UNO_QUERY);
+    uno::Reference<beans::XPropertySet> xFirstPage(
+        getStyles(u"PageStyles"_ustr)->getByName(u"First Page"_ustr), uno::UNO_QUERY);
+    CPPUNIT_ASSERT(getProperty<bool>(xStandard, u"HeaderIsOn"_ustr));
+    CPPUNIT_ASSERT(getProperty<bool>(xFirstPage, u"HeaderIsOn"_ustr));
+    CPPUNIT_ASSERT(getShapes() > 0);
+
+    // Then one undo removes the watermark and the headers it switched on:
+    dispatchCommand(mxComponent, u".uno:Undo"_ustr, {});
+    CPPUNIT_ASSERT_EQUAL(0, getShapes());
+    CPPUNIT_ASSERT(!getProperty<bool>(xStandard, u"HeaderIsOn"_ustr));
+    CPPUNIT_ASSERT(!getProperty<bool>(xFirstPage, u"HeaderIsOn"_ustr));
+    CPPUNIT_ASSERT_EQUAL(u"typed"_ustr, getParagraph(1)->getString());
+
+    // And the next undo removes the typing:
+    dispatchCommand(mxComponent, u".uno:Undo"_ustr, {});
+    CPPUNIT_ASSERT_EQUAL(OUString(), getParagraph(1)->getString());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

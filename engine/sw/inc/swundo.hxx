@@ -188,7 +188,8 @@ enum class SwUndoId
     COPY_HEADER_FOOTER = 155,
     RENAME_TABLE = 156,
     TABLE_STYLE = 157,
-    SECURITY_LABEL = 158
+    SECURITY_LABEL = 158,
+    WATERMARK = 159
 };
 
 /// Whether a step with this id is one whose undo deletes the headers and footers that the step
@@ -196,7 +197,7 @@ enum class SwUndoId
 inline bool UndoDeletesNewHeaderFooter(SwUndoId eId)
 {
     return eId == SwUndoId::HEADER_FOOTER || eId == SwUndoId::INSERT_PAGE_NUMBER
-           || eId == SwUndoId::SECURITY_LABEL;
+           || eId == SwUndoId::SECURITY_LABEL || eId == SwUndoId::WATERMARK;
 }
 
 OUString GetUndoComment(SwUndoId eId);

@@ -1624,6 +1624,10 @@ void SwEditShell::SetWatermark(const SfxWatermarkItem& rWatermark)
     uno::Reference<style::XStyleFamily> xStyleFamily(xStyleFamilies->getStyleFamilyByName(u"PageStyles"_ustr));
     const cpo::uno::Sequence<OUString> aStyles = xStyleFamily->getElementNames();
 
+    // The watermark is one undo step. Its undo also deletes the headers that it switched on.
+    StartUndo(SwUndoId::WATERMARK);
+    comphelper::ScopeGuard aEndUndo([this] { EndUndo(SwUndoId::WATERMARK); });
+
     for (const OUString& rPageStyleName : aStyles)
     {
         uno::Reference<style::XStyle> xPageStyle(xStyleFamily->getStyleByName(rPageStyleName));
@@ -1644,7 +1648,12 @@ void SwEditShell::SetWatermark(const SfxWatermarkItem& rWatermark)
         sal_Int32 nOldValue;
         xPageStyle->getPropertyValue(UNO_NAME_HEADER_HEIGHT) >>= nOldValue;
         xPageStyle->getPropertyValue(UNO_NAME_HEADER_IS_DYNAMIC_HEIGHT) >>= bDynamicHeight;
-        xPageStyle->setPropertyValue(UNO_NAME_HEADER_IS_DYNAMIC_HEIGHT, cpo::uno::Any(false));
+        {
+            // The header height changes end where they started, so they are made with recording
+            // off, and the undo history stays as it is.
+            ::sw::UndoGuard const aUndoGuard(GetDoc()->GetIDocumentUndoRedo());
+            xPageStyle->setPropertyValue(UNO_NAME_HEADER_IS_DYNAMIC_HEIGHT, cpo::uno::Any(false));
+        }
 
         // If the header already contains a document header field, no need to do anything.
         uno::Reference<text::XText> xHeaderText;
@@ -1666,6 +1675,7 @@ void SwEditShell::SetWatermark(const SfxWatermarkItem& rWatermark)
 
         // tdf#108494 the header height was switched to height of a watermark
         // and shape was moved to the lower part of a page
+        ::sw::UndoGuard const aUndoGuard(GetDoc()->GetIDocumentUndoRedo());
         xPageStyle->setPropertyValue(UNO_NAME_HEADER_HEIGHT, cpo::uno::Any(sal_Int32(11)));
         xPageStyle->setPropertyValue(UNO_NAME_HEADER_HEIGHT, cpo::uno::Any(nOldValue));
         xPageStyle->setPropertyValue(UNO_NAME_HEADER_IS_DYNAMIC_HEIGHT, cpo::uno::Any(bDynamicHeight));
