@@ -20,10 +20,4 @@ $(eval $(call gb_UnpackedTarball_add_patches,liborcus,\
 	external/liborcus/no-ostringstream-view.patch.1 \
 ))
 
-ifeq ($(WITH_PARQUET_FILTER),TRUE)
-$(eval $(call gb_UnpackedTarball_add_patches,liborcus,\
-	external/liborcus/arrow-23.diff \
-))
-endif
-
 # vim: set noet sw=4 ts=4:
