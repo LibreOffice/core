@@ -1598,8 +1598,9 @@ window.L.TextInput = window.L.Layer.extend({
 		}
 
 		if (this.hasAccessibilitySupport()) {
-			if ((this._hasAnySelection && !this._isEditingInSelection && this._map.getDocType() !== 'spreadsheet') ||
-				(!this._hasAnySelection && this._map.getDocType() === 'presentation')) {
+			if (!app.file.textCursor.visible &&
+				((this._hasAnySelection && !this._isEditingInSelection && this._map.getDocType() !== 'spreadsheet') ||
+				(!this._hasAnySelection && this._map.getDocType() === 'presentation'))) {
 				// A Cypress test types with this filter off, unless it loads the document with
 				// a11ykeyfilter=true.
 				if (!window.L.Browser.cypressTest ||
