@@ -676,9 +676,9 @@ bool AIChatSession::handleAction(const std::string& firstLine)
     req.messages = std::move(sanitizedMessages);
 
     // Check whether the last user message includes selected text from the document.
-    for (int i = static_cast<int>(messages->size()) - 1; i >= 0; --i)
+    for (std::size_t i = messages->size(); i-- > 0;)
     {
-        auto msg = messages->getObject(i);
+        auto msg = JsonUtil::getObject(messages, i);
         if (!msg)
             continue;
         std::string role;

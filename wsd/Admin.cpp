@@ -1018,7 +1018,7 @@ std::string Admin::getLogLines() const
         {
             line.reserve(lineCount * 128); // Avoid repeated resizing.
             // Newest will be on top.
-            for (int i = static_cast<int>(lineCount) - 1; i >= 0; i--)
+            for (std::size_t i = lineCount; i-- > 0;)
             {
                 line += '\n';
                 line += lines[i];
