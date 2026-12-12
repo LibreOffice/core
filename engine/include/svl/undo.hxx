@@ -210,7 +210,7 @@ public:
     virtual void            AddUndoAction( std::unique_ptr<SfxUndoAction> pAction, bool bTryMerg=false );
     virtual size_t          GetUndoActionCount( bool const i_currentLevel = CurrentLevel ) const;
     OUString                GetUndoActionComment( size_t nNo=0, bool const i_currentLevel = CurrentLevel ) const;
-    SfxUndoAction*          GetUndoAction( size_t nNo=0 ) const;
+    SfxUndoAction*          GetUndoAction( size_t nNo=0, bool const i_currentLevel = CurrentLevel ) const;
     /// Get info about all undo actions (comment, view shell id, etc.)
     std::string             GetUndoActionsInfo() const;
     virtual size_t          GetRedoActionCount( bool const i_currentLevel = CurrentLevel ) const;

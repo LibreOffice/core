@@ -12,6 +12,7 @@
 #include <SecLabelApply.hxx>
 #include <doc.hxx>
 #include <docsh.hxx>
+#include <swundo.hxx>
 #include <view.hxx>
 #include <wrtsh.hxx>
 
@@ -22,6 +23,7 @@
 
 #include <COKit/COKit.hxx>
 #include <comphelper/kit.hxx>
+#include <comphelper/scopeguard.hxx>
 #include <sfx2/watermarkitem.hxx>
 #include <tools/color.hxx>
 #include <tools/json_writer.hxx>
@@ -61,6 +63,11 @@ void SwSecurityLabelTarget::applyMarking(const svx::seclabel::LabelPlacement& rP
     if (!xModel.is())
         return;
 
+    // The edits of the label are one undo step. Its undo also deletes a header or footer that the
+    // label switched on.
+    m_rSh.StartUndo(SwUndoId::SECURITY_LABEL);
+    comphelper::ScopeGuard aEndUndo([this] { m_rSh.EndUndo(SwUndoId::SECURITY_LABEL); });
+
     // Header/footer marking is always applied (v1 pageTopBottom behaviour).
     sw::seclabel::applyMarking(xModel, rPlacement.aMarking, rPlacement.nColor,
                                getCurrentPageStyle(xModel));
@@ -89,6 +96,8 @@ void SwSecurityLabelTarget::clearMarkings()
     uno::Reference<frame::XModel> xModel = getModel();
     if (!xModel.is())
         return;
+    m_rSh.StartUndo(SwUndoId::SECURITY_LABEL);
+    comphelper::ScopeGuard aEndUndo([this] { m_rSh.EndUndo(SwUndoId::SECURITY_LABEL); });
     sw::seclabel::removeLabel(xModel, getCurrentPageStyle(xModel));
     m_rSh.SetWatermark(SfxWatermarkItem()); // empty text clears the watermark
 }

@@ -426,11 +426,16 @@ void clearArea(const uno::Reference<beans::XPropertySet>& xPageStyle, const Area
 
 // Enable an area and mark every variant the page style actually shows: shared/right
 // always, left when left and right pages differ, first when the first page differs.
+// An area that is on already stays as it is, so the page style changes only when the area
+// has to be switched on.
 void markArea(const uno::Reference<frame::XModel>& xModel,
               const uno::Reference<beans::XPropertySet>& xPageStyle, const Area& rArea,
               const OUString& rMarking, sal_Int32 nColor)
 {
-    xPageStyle->setPropertyValue(rArea.aIsOn, cpo::uno::Any(true));
+    bool bIsOn = false;
+    xPageStyle->getPropertyValue(rArea.aIsOn) >>= bIsOn;
+    if (!bIsOn)
+        xPageStyle->setPropertyValue(rArea.aIsOn, cpo::uno::Any(true));
     insertMarkingParagraph(xModel, areaText(xPageStyle, rArea.aText), rMarking, nColor,
                            rArea.bAtStart, OUString());
     if (!getBool(xPageStyle, rArea.aIsShared))

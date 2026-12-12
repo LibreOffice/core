@@ -311,6 +311,16 @@ UndoManager::StartUndo(SwUndoId const i_eUndoId,
     return eUndoId;
 }
 
+SwUndoId UndoManager::GetOpenUndoId() const
+{
+    if (!SdrUndoManager::IsInListAction())
+        return SwUndoId::EMPTY;
+    // The outermost open list action is the last action at the top level.
+    auto pListAction = dynamic_cast<const SfxListUndoAction*>(
+        SdrUndoManager::GetUndoAction(0, SfxUndoManager::TopLevel));
+    return pListAction ? static_cast<SwUndoId>(pListAction->GetId()) : SwUndoId::EMPTY;
+}
+
 SwUndoId UndoManager::GetUndoingId() const
 {
     // While an action is undone, it is the first action that can be redone.
@@ -719,7 +729,7 @@ bool UndoManager::impl_DoUndoRedo(UndoOrRedoType undoOrRedo, size_t nUndoOffset)
         SfxUndoAction * pUndo{GetUndoActionCount() ? GetUndoAction() : nullptr};
         if (auto const*const pListAction = dynamic_cast<SfxListUndoAction*>(pUndo))
         {
-            if (pListAction->GetId() == sal_uInt16(SwUndoId::HEADER_FOOTER))
+            if (UndoDeletesNewHeaderFooter(static_cast<SwUndoId>(pListAction->GetId())))
             {   // urgh! argh! this one destroys itself! aieeeee!
                 pUndo = nullptr;
             }

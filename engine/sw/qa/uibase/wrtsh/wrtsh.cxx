@@ -64,8 +64,11 @@
 #include <IDocumentDrawModelAccess.hxx>
 #include <swdtflvr.hxx>
 #include <SecLabelApply.hxx>
+#include <sfx2/watermarkitem.hxx>
+#include <swundo.hxx>
 #include <fmthdft.hxx>
 #include <pagedesc.hxx>
+#include <IDocumentUndoRedo.hxx>
 #include <com/sun/star/frame/XModel.hpp>
 #include <com/sun/star/awt/FontSlant.hpp>
 #include <com/sun/star/style/ParagraphAdjust.hpp>
@@ -1384,6 +1387,108 @@ CPPUNIT_TEST_FIXTURE(Test, testSecurityLabelMarkingAllowsParagraphFormatting)
         style::ParagraphAdjust_LEFT,
         static_cast<style::ParagraphAdjust>(
             getProperty<sal_Int16>(getMarkingTextPortion(), u"ParaAdjust"_ustr)));
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testSecurityLabelUndoKeepsEarlierEdits)
+{
+    // Given a document without a header or a footer, where a word was typed:
+    createSwDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->Insert(u"typed"_ustr);
+    uno::Reference<beans::XPropertySet> xPageStyle(
+        getStyles(u"PageStyles"_ustr)->getByName(u"Standard"_ustr), uno::UNO_QUERY);
+    CPPUNIT_ASSERT(!getProperty<bool>(xPageStyle, u"HeaderIsOn"_ustr));
+
+    // When a label with a watermark is applied in one undo step:
+    uno::Reference<frame::XModel> xModel(mxComponent, uno::UNO_QUERY);
+    pWrtShell->StartUndo(SwUndoId::SECURITY_LABEL);
+    sw::seclabel::applyMarking(xModel, u"SEcret"_ustr, 0xC00000, u"Standard"_ustr);
+    SfxWatermarkItem aWatermark;
+    aWatermark.SetText(u"SEcret"_ustr);
+    pWrtShell->SetWatermark(aWatermark);
+    pWrtShell->EndUndo(SwUndoId::SECURITY_LABEL);
+    CPPUNIT_ASSERT(getProperty<bool>(xPageStyle, u"HeaderIsOn"_ustr));
+    CPPUNIT_ASSERT(getProperty<bool>(xPageStyle, u"FooterIsOn"_ustr));
+    CPPUNIT_ASSERT(getShapes() > 0);
+
+    // Then one undo puts the document back as it was before the label:
+    dispatchCommand(mxComponent, u".uno:Undo"_ustr, {});
+    // Without the fix, the label deleted the undo history, so the header stayed on.
+    CPPUNIT_ASSERT(!getProperty<bool>(xPageStyle, u"HeaderIsOn"_ustr));
+    CPPUNIT_ASSERT(!getProperty<bool>(xPageStyle, u"FooterIsOn"_ustr));
+    CPPUNIT_ASSERT_EQUAL(0, getShapes());
+    CPPUNIT_ASSERT_EQUAL(u"typed"_ustr, getParagraph(1)->getString());
+
+    // And the typing made before the label can still be undone:
+    dispatchCommand(mxComponent, u".uno:Undo"_ustr, {});
+    CPPUNIT_ASSERT_EQUAL(OUString(), getParagraph(1)->getString());
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testSecurityLabelUndoOfUnsharedHeader)
+{
+    // Given a page style whose header and footer are off, and whose left, right and first pages
+    // do not share them, in a document where a word was typed:
+    createSwDoc();
+    SwDoc* pDoc = getSwDoc();
+    {
+        ::sw::UndoGuard const aUndoGuard(pDoc->GetIDocumentUndoRedo());
+        SwPageDesc aDesc(pDoc->GetPageDesc(0));
+        aDesc.ChgHeaderShare(false);
+        aDesc.ChgFooterShare(false);
+        aDesc.ChgFirstShare(false);
+        pDoc->ChgPageDesc(0, aDesc);
+    }
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->Insert(u"typed"_ustr);
+
+    // When a label is applied in one undo step:
+    uno::Reference<frame::XModel> xModel(mxComponent, uno::UNO_QUERY);
+    pWrtShell->StartUndo(SwUndoId::SECURITY_LABEL);
+    sw::seclabel::applyMarking(xModel, u"SEcret"_ustr, 0xC00000, u"Standard"_ustr);
+    pWrtShell->EndUndo(SwUndoId::SECURITY_LABEL);
+    uno::Reference<beans::XPropertySet> xPageStyle(
+        getStyles(u"PageStyles"_ustr)->getByName(u"Standard"_ustr), uno::UNO_QUERY);
+    CPPUNIT_ASSERT(getProperty<bool>(xPageStyle, u"HeaderIsOn"_ustr));
+    const bool bHeaderShared = getProperty<bool>(xPageStyle, u"HeaderIsShared"_ustr);
+    const bool bFirstShared = getProperty<bool>(xPageStyle, u"FirstIsShared"_ustr);
+
+    // Then undo switches the header and footer off again:
+    dispatchCommand(mxComponent, u".uno:Undo"_ustr, {});
+    CPPUNIT_ASSERT(!getProperty<bool>(xPageStyle, u"HeaderIsOn"_ustr));
+    CPPUNIT_ASSERT(!getProperty<bool>(xPageStyle, u"FooterIsOn"_ustr));
+    CPPUNIT_ASSERT_EQUAL(u"typed"_ustr, getParagraph(1)->getString());
+
+    // And the typing can still be undone, so no header nodes were left behind:
+    dispatchCommand(mxComponent, u".uno:Undo"_ustr, {});
+    CPPUNIT_ASSERT_EQUAL_MESSAGE(OString("header shared: " + OString::boolean(bHeaderShared)
+                                         + ", first shared: " + OString::boolean(bFirstShared))
+                                     .getStr(),
+                                 OUString(), getParagraph(1)->getString());
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testSecurityLabelRedoWithHeaderAndFooter)
+{
+    // Given a document that has a header and a footer:
+    createSwDoc();
+    uno::Reference<beans::XPropertySet> xPageStyle(
+        getStyles(u"PageStyles"_ustr)->getByName(u"Standard"_ustr), uno::UNO_QUERY);
+    xPageStyle->setPropertyValue(u"HeaderIsOn"_ustr, cpo::uno::Any(true));
+    xPageStyle->setPropertyValue(u"FooterIsOn"_ustr, cpo::uno::Any(true));
+
+    // When a label is applied in one undo step, and undone:
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    uno::Reference<frame::XModel> xModel(mxComponent, uno::UNO_QUERY);
+    pWrtShell->StartUndo(SwUndoId::SECURITY_LABEL);
+    sw::seclabel::applyMarking(xModel, u"SEcret"_ustr, 0xC00000, u"Standard"_ustr);
+    pWrtShell->EndUndo(SwUndoId::SECURITY_LABEL);
+    CPPUNIT_ASSERT_EQUAL(u"SEcret"_ustr, getHeaderString());
+    dispatchCommand(mxComponent, u".uno:Undo"_ustr, {});
+    CPPUNIT_ASSERT_EQUAL(OUString(), getHeaderString());
+    CPPUNIT_ASSERT(getProperty<bool>(xPageStyle, u"HeaderIsOn"_ustr));
+
+    // Then redo puts the marking back:
+    dispatchCommand(mxComponent, u".uno:Redo"_ustr, {});
+    CPPUNIT_ASSERT_EQUAL(u"SEcret"_ustr, getHeaderString());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

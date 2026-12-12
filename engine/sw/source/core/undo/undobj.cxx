@@ -707,6 +707,9 @@ OUString GetUndoComment(SwUndoId eId)
         case SwUndoId::TABLE_STYLE:
             pId = STR_UNDO_TABLE_STYLE;
             break;
+        case SwUndoId::SECURITY_LABEL:
+            pId = STR_UNDO_SECURITY_LABEL;
+            break;
     }
 
     assert(pId);

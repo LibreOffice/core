@@ -705,14 +705,15 @@ OUString SfxUndoManager::GetUndoActionComment( size_t nNo, bool const i_currentL
 }
 
 
-SfxUndoAction* SfxUndoManager::GetUndoAction( size_t nNo ) const
+SfxUndoAction* SfxUndoManager::GetUndoAction( size_t nNo, bool const i_currentLevel ) const
 {
     UndoManagerGuard aGuard( *m_xData );
 
-    assert(nNo < m_xData->pActUndoArray->nCurUndoAction);
-    if( nNo >= m_xData->pActUndoArray->nCurUndoAction )
+    const SfxUndoArray* pUndoArray = i_currentLevel ? m_xData->pActUndoArray : &m_xData->maUndoArray;
+    assert(nNo < pUndoArray->nCurUndoAction);
+    if( nNo >= pUndoArray->nCurUndoAction )
         return nullptr;
-    return m_xData->pActUndoArray->maUndoActions[m_xData->pActUndoArray->nCurUndoAction-1-nNo].pAction.get();
+    return pUndoArray->maUndoActions[pUndoArray->nCurUndoAction-1-nNo].pAction.get();
 }
 
 

@@ -187,8 +187,17 @@ enum class SwUndoId
     REINSTATE_REDLINE = 154,
     COPY_HEADER_FOOTER = 155,
     RENAME_TABLE = 156,
-    TABLE_STYLE = 157
+    TABLE_STYLE = 157,
+    SECURITY_LABEL = 158
 };
+
+/// Whether a step with this id is one whose undo deletes the headers and footers that the step
+/// switched on, with their content nodes.
+inline bool UndoDeletesNewHeaderFooter(SwUndoId eId)
+{
+    return eId == SwUndoId::HEADER_FOOTER || eId == SwUndoId::INSERT_PAGE_NUMBER
+           || eId == SwUndoId::SECURITY_LABEL;
+}
 
 OUString GetUndoComment(SwUndoId eId);
 

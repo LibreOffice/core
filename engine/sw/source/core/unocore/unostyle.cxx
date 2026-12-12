@@ -3233,12 +3233,21 @@ void SwXPageStyle::SetPropertyValues_Impl(const cpo::uno::Sequence<OUString>& rP
 
     if(aBaseImpl.HasItemSet())
     {
-        ::sw::UndoGuard const undoGuard(GetDoc()->GetIDocumentUndoRedo());
+        IDocumentUndoRedo& rUndoRedo = GetDoc()->GetIDocumentUndoRedo();
+        if (rUndoRedo.DoesUndo() && UndoDeletesNewHeaderFooter(rUndoRedo.GetOpenUndoId()))
+        {
+            // The open undo step deletes the headers and footers it switched on when it is
+            // undone, so the change is recorded.
+            aBaseImpl.getNewBase()->SetItemSet(aBaseImpl.GetItemSet());
+            return;
+        }
+
+        ::sw::UndoGuard const undoGuard(rUndoRedo);
 
         if (undoGuard.UndoWasEnabled())
         {
             // Fix i64460: as long as Undo of page styles with header/footer causes trouble...
-            GetDoc()->GetIDocumentUndoRedo().DelAllUndoObj();
+            rUndoRedo.DelAllUndoObj();
         }
 
         aBaseImpl.getNewBase()->SetItemSet(aBaseImpl.GetItemSet());

@@ -67,6 +67,7 @@ public:
                                SwRewriter const*const pRewriter) override;
     SW_DLLPUBLIC virtual SwUndoId EndUndo(SwUndoId const eUndoId,
                              SwRewriter const*const pRewriter) override;
+    virtual SwUndoId GetOpenUndoId() const override;
     virtual SwUndoId GetUndoingId() const override;
     virtual void DelAllUndoObj() override;
     virtual bool GetLastUndoInfo(OUString *const o_pStr,

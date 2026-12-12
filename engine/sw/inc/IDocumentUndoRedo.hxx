@@ -132,6 +132,9 @@ public:
     virtual SwUndoId EndUndo(SwUndoId const eUndoId,
                 SwRewriter const*const  pRewriter) = 0;
 
+    /// The undo ID of the outermost undo block that is open, or SwUndoId::EMPTY when none is open.
+    virtual SwUndoId GetOpenUndoId() const = 0;
+
     /// The undo ID of the action that is being undone, or SwUndoId::EMPTY when no undo runs.
     virtual SwUndoId GetUndoingId() const = 0;
 
