@@ -794,6 +794,14 @@ public:
     */
     static void                 RemoveUserEvent( ImplSVEvent * nUserEvent );
 
+    /** Take every user event that is posted and not dispatched yet out of the queue, so its link is
+     never called. The event stays allocated, so it can still be removed. If VCL shuts down, an
+     event that was removed and refers to no window is freed then. Events posted afterwards are
+     dispatched as usual. This needs a backend whose user events the instance holds, such as the
+     headless one, and does nothing with any other backend.
+    */
+    static void                 DropPendingUserEvents();
+
     /** Get the DisplayConnection.
 
     It allows toolkits to send display events to the application.

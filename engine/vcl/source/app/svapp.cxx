@@ -60,6 +60,7 @@
 
 #include <dbggui.hxx>
 #include <salinst.hxx>
+#include <salusereventlist.hxx>
 #include <vcl/graphic/Manager.hxx>
 #include <salframe.hxx>
 #include <salsys.hxx>
@@ -1090,6 +1091,12 @@ void Application::RemoveUserEvent( ImplSVEvent * nUserEvent )
         nUserEvent->mpInstanceRef.reset();
         nUserEvent->mbCall = false;
     }
+}
+
+void Application::DropPendingUserEvents()
+{
+    if (auto pUserEvents = dynamic_cast<SalUserEventList*>(ImplGetSVData()->mpDefInst))
+        pUserEvents->DropPendingUserEvents();
 }
 
 vcl::Window* Application::GetFocusWindow()

@@ -217,9 +217,9 @@ struct COKit
     /**
      * Informs that this process is either a parent, or a child
      * process post-fork, allowing improved resource sharing.
-     * A child drops the messages that its dialogs and views had
-     * queued and not yet sent, and sends only the messages it queues
-     * afterwards.
+     * A child drops the work posted to run later, and the messages
+     * that its dialogs and views had queued and not yet sent. It runs
+     * and sends only what it starts afterwards.
      */
     virtual void setForkedChild(bool bIsChild) = 0;
 

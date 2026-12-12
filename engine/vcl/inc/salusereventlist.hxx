@@ -25,14 +25,18 @@
 #include <osl/thread.hxx>
 
 #include <list>
+#include <vector>
 #include <o3tl/sorted_vector.hxx>
 
 class SalFrame;
+struct ImplSVEvent;
 enum class SalEvent;
 
 typedef o3tl::sorted_vector< SalFrame* > SalFrameSet;
 
-class VCL_PLUGIN_PUBLIC SalUserEventList
+// A backend instance or display derives from this class as well as from its own base, so a
+// cast from that base to this class is expected.
+class VCL_PLUGIN_PUBLIC SAL_LOPLUGIN_ANNOTATE("crosscast") SalUserEventList
 {
 public:
     struct SalUserEvent
@@ -59,6 +63,8 @@ protected:
     mutable std::mutex         m_aUserEventsMutex;
     std::list< SalUserEvent >  m_aUserEvents;
     std::list< SalUserEvent >  m_aProcessingUserEvents;
+    /// User events taken out of the queue, which are never dispatched.
+    std::vector< ImplSVEvent* > m_aDroppedUserEvents;
     bool                       m_bAllUserEventProcessedSignaled;
     SalFrameSet                m_aFrames;
     oslThreadIdentifier        m_aProcessingThread;
@@ -80,6 +86,10 @@ public:
 
     void PostEvent( SalFrame* pFrame, void* pData, SalEvent nEvent );
     void RemoveEvent( SalFrame* pFrame, void* pData, SalEvent nEvent );
+    /// Takes every user event that is posted and not dispatched yet out of the queue, so it never
+    /// runs. The ImplSVEvent of each stays allocated until the list is destroyed, and is freed then
+    /// if it was removed and refers to no window. Events posted afterwards are dispatched as usual.
+    void DropPendingUserEvents();
     inline bool HasUserEvents() const;
 
     bool DispatchUserEvents( bool bHandleAllCurrentEvents );

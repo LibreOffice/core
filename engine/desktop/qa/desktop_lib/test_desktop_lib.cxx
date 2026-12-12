@@ -341,6 +341,7 @@ public:
     void testTrackedChangeMoveNotification();
     void testForkedChildSendsOnlyItsOwnMessages();
     void testForkedChildDropsQueuedDialogMessages();
+    void testForkedChildDropsPostedWork();
     void testPaintedAreaOutlivesTheLastView();
     void testVectorDeltaPushCoalescing();
     void testPresentationDrawnFromVectorsWhileAViewIs();
@@ -533,6 +534,7 @@ public:
     CPPUNIT_TEST(testTrackedChangeMoveNotification);
     CPPUNIT_TEST(testForkedChildSendsOnlyItsOwnMessages);
     CPPUNIT_TEST(testForkedChildDropsQueuedDialogMessages);
+    CPPUNIT_TEST(testForkedChildDropsPostedWork);
     CPPUNIT_TEST(testPaintedAreaOutlivesTheLastView);
     CPPUNIT_TEST(testVectorDeltaPushCoalescing);
     CPPUNIT_TEST(testPresentationDrawnFromVectorsWhileAViewIs);
@@ -3426,6 +3428,37 @@ void DesktopKitTest::testForkedChildDropsQueuedDialogMessages()
 
     // Then the forked process does not send it, because the parent process does:
     CPPUNIT_ASSERT_EQUAL(size_t(0), lcl_countWith(aNotifications, "queued_before_fork"));
+}
+
+namespace
+{
+void lcl_countCall(void* pCount, void*) { ++*static_cast<int*>(pCount); }
+}
+
+void DesktopKitTest::testForkedChildDropsPostedWork()
+{
+    // Given work that is posted to run later, and has not run yet:
+    COKitImpl aOffice;
+    loadDoc("blank_text.odt");
+    Scheduler::ProcessEventsToIdle();
+    int nPostedBeforeFork = 0;
+    ImplSVEvent* pPostedBeforeFork
+        = Application::PostUserEvent(LINK_NONMEMBER(&nPostedBeforeFork, lcl_countCall));
+    CPPUNIT_ASSERT(pPostedBeforeFork);
+
+    // When the process forks, and the forked process posts work of its own:
+    aOffice.setForkedChild(true);
+    comphelper::ScopeGuard aParentAgain([&aOffice] { aOffice.setForkedChild(false); });
+    int nPostedAfterFork = 0;
+    Application::PostUserEvent(LINK_NONMEMBER(&nPostedAfterFork, lcl_countCall));
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the forked process runs only its own work, because the parent process runs the rest:
+    CPPUNIT_ASSERT_EQUAL(0, nPostedBeforeFork);
+    CPPUNIT_ASSERT_EQUAL(1, nPostedAfterFork);
+
+    // And the work posted before the fork can still be removed.
+    Application::RemoveUserEvent(pPostedBeforeFork);
 }
 
 void DesktopKitTest::testPaintedAreaOutlivesTheLastView()

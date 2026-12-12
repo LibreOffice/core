@@ -40,6 +40,14 @@ SalUserEventList::SalUserEventList()
 
 SalUserEventList::~SalUserEventList()
 {
+    // A removed event that refers to no window is freed, as it is when it is dispatched. An event
+    // that is still posted, or that still holds a window, is left allocated, as one in the queue
+    // is, so the window outlives VCL as it would then.
+    for (ImplSVEvent* pEvent : m_aDroppedUserEvents)
+    {
+        if (!pEvent->mbCall && !pEvent->mpWindow && !pEvent->mpInstanceRef)
+            delete pEvent;
+    }
 }
 
 void SalUserEventList::insertFrame( SalFrame* pFrame )
@@ -133,6 +141,23 @@ bool SalUserEventList::DispatchUserEvents( bool bHandleAllCurrentEvents )
     }
 
     return bWasEvent;
+}
+
+void SalUserEventList::DropPendingUserEvents()
+{
+    // The events stay allocated, so they can still be removed.
+    std::unique_lock aGuard(m_aUserEventsMutex);
+    for (std::list<SalUserEvent>* pEvents : { &m_aUserEvents, &m_aProcessingUserEvents })
+    {
+        std::erase_if(*pEvents,
+                      [this](const SalUserEvent& rEvent)
+                      {
+                          if (rEvent.m_nEvent != SalEvent::UserEvent)
+                              return false;
+                          m_aDroppedUserEvents.push_back(static_cast<ImplSVEvent*>(rEvent.m_pData));
+                          return true;
+                      });
+    }
 }
 
 void SalUserEventList::RemoveEvent( SalFrame* pFrame, void* pData, SalEvent nEvent )
