@@ -58,7 +58,19 @@
 		border-top-color: ButtonText !important;
 	}
 
+	/* Spinfield up/down arrows */
+	.spinfieldbutton-up::after {
+		forced-color-adjust: none;
+		border-bottom-color: ButtonText !important;
+	}
+
+	.spinfieldbutton-down::after {
+		forced-color-adjust: none;
+		border-top-color: ButtonText !important;
+	}
+
 	/* Restore original Sidebar expanders */
+	.ui-expander-label::before,
 	.ui-expander-label.expanded::before,
 	.ui-treeview-expandable > div > .ui-treeview-expander::before,
 	.ui-treeview div[aria-expanded] > div > .ui-treeview-expander::before {
@@ -133,6 +145,7 @@
 
 	/* Dark mode: restore brightness for sidebar expanders (filter: none
 	   overrides dark mode's brightness(1), leaving dark chevron on dark bg) */
+	[data-theme='dark'] .ui-expander-label::before,
 	[data-theme='dark'] .ui-expander-label.expanded::before,
 	[data-theme='dark'] .ui-treeview-expandable > div > .ui-treeview-expander::before,
 	[data-theme='dark'] .ui-treeview div[aria-expanded] > div > .ui-treeview-expander::before {
@@ -234,5 +247,23 @@
 		background-color: Highlight !important;
 		color: HighlightText !important;
 		border-color: Highlight !important;
+	}
+	/* Sidebar section "More Options" button: paint as a mask in ButtonText */
+	.ui-expander-icon-right.jsdialog.sidebar .sidebar.unotoolbutton button {
+		position: relative;
+	}
+
+	.ui-expander-icon-right.jsdialog.sidebar .sidebar.unotoolbutton button::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		forced-color-adjust: none;
+		background-color: ButtonText !important;
+		-webkit-mask: url('images/lc_morebutton.svg') no-repeat center / 10px 10px;
+		mask: url('images/lc_morebutton.svg') no-repeat center / 10px 10px;
+	}
+
+	.ui-expander-icon-right.jsdialog.sidebar .sidebar.unotoolbutton button img {
+		visibility: hidden;
 	}
 }
