@@ -132,6 +132,9 @@ public:
     virtual SwUndoId EndUndo(SwUndoId const eUndoId,
                 SwRewriter const*const  pRewriter) = 0;
 
+    /// The undo ID of the action that is being undone, or SwUndoId::EMPTY when no undo runs.
+    virtual SwUndoId GetUndoingId() const = 0;
+
     /**
         Delete all Undo actions.
         Of course Undo will be disabled during deletion.

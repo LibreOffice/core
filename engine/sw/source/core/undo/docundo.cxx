@@ -36,6 +36,7 @@
 #include <IDocumentDrawModelAccess.hxx>
 #include <IDocumentRedlineAccess.hxx>
 #include <IDocumentState.hxx>
+#include <comphelper/flagguard.hxx>
 #include <comphelper/kit.hxx>
 #include <assert.h>
 
@@ -52,6 +53,18 @@ using namespace ::com::sun::star;
 #define UNDO_ACTION_LIMIT (USHRT_MAX - 1000)
 
 namespace sw {
+
+namespace
+{
+SwUndoId getUndoId(const SfxUndoAction& rAction)
+{
+    if (auto pListAction = dynamic_cast<const SfxListUndoAction*>(&rAction))
+        return static_cast<SwUndoId>(pListAction->GetId());
+    if (auto pSwAction = dynamic_cast<const SwUndo*>(&rAction))
+        return pSwAction->GetId();
+    return SwUndoId::EMPTY;
+}
+}
 
 UndoManager::UndoManager(std::shared_ptr<SwNodes> xUndoNodes,
             IDocumentDrawModelAccess & rDrawModelAccess,
@@ -298,6 +311,14 @@ UndoManager::StartUndo(SwUndoId const i_eUndoId,
     return eUndoId;
 }
 
+SwUndoId UndoManager::GetUndoingId() const
+{
+    // While an action is undone, it is the first action that can be redone.
+    if (!m_bUndoing || !SdrUndoManager::GetRedoActionCount())
+        return SwUndoId::EMPTY;
+    return getUndoId(*SdrUndoManager::GetRedoAction());
+}
+
 SwUndoId
 UndoManager::EndUndo(SwUndoId eUndoId, SwRewriter const*const pRewriter)
 {
@@ -478,12 +499,7 @@ UndoManager::GetLastUndoInfo(
     }
     if (o_pId)
     {
-        if (auto pListAction = dynamic_cast<const SfxListUndoAction*>(pAction))
-            *o_pId = static_cast<SwUndoId>(pListAction->GetId());
-        else if (auto pSwAction = dynamic_cast<const SwUndo*>(pAction))
-            *o_pId = pSwAction->GetId();
-        else
-            *o_pId = SwUndoId::EMPTY;
+        *o_pId = getUndoId(*pAction);
     }
 
     return true;
@@ -541,12 +557,7 @@ bool UndoManager::GetFirstRedoInfo(OUString *const o_pStr,
     }
     if (o_pId)
     {
-        if (auto pListAction = dynamic_cast<const SfxListUndoAction*>(pAction))
-            *o_pId = static_cast<SwUndoId>(pListAction->GetId());
-        else if (auto pSwAction = dynamic_cast<const SwUndo*>(pAction))
-            *o_pId = pSwAction->GetId();
-        else
-            *o_pId = SwUndoId::EMPTY;
+        *o_pId = getUndoId(*pAction);
     }
 
     return true;
@@ -714,6 +725,7 @@ bool UndoManager::impl_DoUndoRedo(UndoOrRedoType undoOrRedo, size_t nUndoOffset)
             }
         }
 #endif
+        comphelper::FlagRestorationGuard aUndoingGuard(m_bUndoing, true);
         bRet = SdrUndoManager::UndoWithContext(context);
 #if ENABLE_YRS
         m_rState.YrsDoUndo(pUndo);

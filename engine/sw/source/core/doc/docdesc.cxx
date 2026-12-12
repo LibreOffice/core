@@ -452,8 +452,7 @@ void SwDoc::ChgPageDesc( size_t i, const SwPageDesc &rChged )
     }
     else
     {
-        SwUndoId nBeingUndone(SwUndoId::EMPTY);
-        GetIDocumentUndoRedo().GetFirstRedoInfo(nullptr, &nBeingUndone);
+        const SwUndoId nBeingUndone = GetIDocumentUndoRedo().GetUndoingId();
         if (SwUndoId::HEADER_FOOTER == nBeingUndone || SwUndoId::INSERT_PAGE_NUMBER == nBeingUndone)
         {
             // The last format change is currently being undone. Remove header/footer and corresponding nodes.

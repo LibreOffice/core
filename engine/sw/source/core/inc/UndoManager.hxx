@@ -67,6 +67,7 @@ public:
                                SwRewriter const*const pRewriter) override;
     SW_DLLPUBLIC virtual SwUndoId EndUndo(SwUndoId const eUndoId,
                              SwRewriter const*const pRewriter) override;
+    virtual SwUndoId GetUndoingId() const override;
     virtual void DelAllUndoObj() override;
     virtual bool GetLastUndoInfo(OUString *const o_pStr,
                                  SwUndoId *const o_pId,
@@ -121,6 +122,8 @@ private:
     bool m_bDrawUndo        : 1;    // TRUE: Draw Undo enabled
     /// If true, then repair mode is enabled.
     bool m_bRepair;
+    /// True while an undo runs, false otherwise, also while a redo runs.
+    bool m_bUndoing = false;
     bool m_bLockUndoNoModifiedPosition : 1;
     /// set the IgnoreRepeat flag on every added action
     bool m_isAddWithIgnoreRepeat;
