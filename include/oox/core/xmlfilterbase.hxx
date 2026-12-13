@@ -265,8 +265,8 @@ public:
     /// user about it.
     void setMissingExtDrawing();
 
-    void setDiagramFontHeights(NamedShapePairs* pDiagramFontHeights);
-    NamedShapePairs* getDiagramFontHeights();
+    void setDiagramFontHeights(const std::shared_ptr<NamedShapePairs>& pDiagramFontHeights);
+    std::shared_ptr<NamedShapePairs> getDiagramFontHeights();
 
     void checkDocumentProperties(
             const css::uno::Reference<css::document::XDocumentProperties>& xDocProps);

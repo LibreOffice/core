@@ -330,6 +330,9 @@ private:
 
 typedef std::shared_ptr< SmartArtDiagram > DiagramPtr;
 
+/// The font heights of rDiagram, sharing its ownership
+std::shared_ptr<oox::core::NamedShapePairs> getDiagramFontHeights(const DiagramPtr& rDiagram);
+
 }
 
 #endif
