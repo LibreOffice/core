@@ -11878,7 +11878,9 @@ fi
 dnl ===================================================================
 dnl Orcus
 dnl ===================================================================
-libo_CHECK_SYSTEM_MODULE([orcus],[ORCUS],[liborcus-0.22 >= 0.22.0])
+orcus_version=0.22
+orcus_version_long=${orcus_version}.0
+libo_CHECK_SYSTEM_MODULE([orcus],[ORCUS],[liborcus-${orcus_version} >= ${orcus_version_long}])
 
 dnl FIXME by renaming SYSTEM_LIBORCUS to SYSTEM_ORCUS in the build system world
 SYSTEM_LIBORCUS=$SYSTEM_ORCUS
@@ -11892,7 +11894,7 @@ if test "$with_parquet_filter" = "yes"; then
     # FIXME: probably we should better check for it (orcus_parquet::detect() existing in the lib?)
     # but I fail to do that with C++.. So let's do this for now...
     AC_MSG_CHECKING([whether liborcus has parquet support])
-    _orcus_so=`pkg-config --variable=libdir liborcus-0.22`/liborcus-0.22.so
+    _orcus_so=`pkg-config --variable=libdir liborcus-${orcus_version}`/liborcus-${orcus_version}.so
     if objdump -p $_orcus_so | grep NEEDED | grep -q parquet; then
       AC_MSG_RESULT([yes])
     else
