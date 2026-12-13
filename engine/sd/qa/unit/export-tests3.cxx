@@ -251,6 +251,22 @@ CPPUNIT_TEST_FIXTURE(SdExportTest3, testTextRotation)
     }
 }
 
+CPPUNIT_TEST_FIXTURE(SdExportTest3, testAnimationColorStringRoundTripPPT)
+{
+    // The color #333399 that the Color Over by Word effect sets the words and their fill to is the
+    // same after a PPT round trip. The PPTX export writes the same string, and its test checks the
+    // string itself.
+    createSdImpressDoc("odp/animation-fractional-times.fodp");
+    saveAndReload(TestFilter::PPT);
+    save(TestFilter::ODP);
+    xmlDocUniquePtr pXmlDoc = parseExport(u"content.xml"_ustr);
+    for (std::string_view aAttributeName : { "color", "fill-color" })
+        // Without the fix in place, this was #333300, and #993300 with only the export fixed.
+        assertXPath(pXmlDoc,
+                    OString::Concat("//anim:set[@smil:attributeName='") + aAttributeName + "']",
+                    "to", u"#333399");
+}
+
 CPPUNIT_TEST_FIXTURE(SdExportTest3, testAnimationFractionalTimesPPT)
 {
     createSdImpressDoc("odp/animation-fractional-times.fodp");
