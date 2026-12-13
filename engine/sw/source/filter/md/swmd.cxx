@@ -80,8 +80,7 @@ bool IsValidUtf8(const OString& rBytes)
         &pTarget, rBytes.getStr(), rBytes.getLength(), RTL_TEXTENCODING_UTF8,
         RTL_TEXTTOUNICODE_FLAGS_UNDEFINED_ERROR | RTL_TEXTTOUNICODE_FLAGS_MBUNDEFINED_ERROR
             | RTL_TEXTTOUNICODE_FLAGS_INVALID_ERROR);
-    if (pTarget)
-        rtl_uString_release(pTarget);
+    rtl_uString_release(pTarget);
     return bValid;
 }
 }

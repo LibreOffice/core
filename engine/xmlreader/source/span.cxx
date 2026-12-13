@@ -40,6 +40,7 @@ OUString Span::convertFromUtf8() const {
              RTL_TEXTTOUNICODE_FLAGS_MBUNDEFINED_ERROR |
              RTL_TEXTTOUNICODE_FLAGS_INVALID_ERROR)))
     {
+        rtl_uString_release(s);
         throw cpo::uno::RuntimeException(
             u"cannot convert from UTF-8"_ustr);
     }

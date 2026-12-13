@@ -572,6 +572,9 @@ bool rtl_convertStringToUString(
     assert(length >= 0);
     sal_uInt32 info;
     rtl_string2UString_status(target, source, length, encoding, flags, &info);
+    if (*target == nullptr) {
+        rtl_uString_new(target);
+    }
     return (info & RTL_TEXTTOUNICODE_INFO_ERROR) == 0;
 }
 
