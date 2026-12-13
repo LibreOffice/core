@@ -212,7 +212,13 @@ int spawnProgram(const std::string& cmd, const std::vector<std::string>& args, i
     for (char** entry = environ; *entry; ++entry)
     {
         const std::string_view inherited(*entry);
-        const std::string_view name = inherited.substr(0, inherited.find('=') + 1);
+        const std::size_t equals = inherited.find('=');
+        if (equals == std::string_view::npos)
+        {
+            environment.push_back(*entry);
+            continue;
+        }
+        const std::string_view name = inherited.substr(0, equals + 1);
         if (std::none_of(extraEnvironment.begin(), extraEnvironment.end(),
                          [name](const std::string& extra) { return extra.starts_with(name); }))
             environment.push_back(*entry);
