@@ -861,7 +861,8 @@ void WhiteBoxTests::testTileCombinedImageSizes()
     empty.pushRendered(second, 2, 0);
     const std::string emptyMessage = empty.serialize("tilecombine:");
     LOK_ASSERT_MESSAGE(emptyMessage, emptyMessage.find("imgsize") == std::string::npos);
-    for (const TileDesc& desc : TileCombined::parse(emptyMessage).getTiles())
+    const TileCombined emptyParsed = TileCombined::parse(emptyMessage);
+    for (const TileDesc& desc : emptyParsed.getTiles())
         LOK_ASSERT_EQUAL(std::size_t(0), desc.getImgSize());
 
     // A single tile keeps its image size, and has none when it was given none.
