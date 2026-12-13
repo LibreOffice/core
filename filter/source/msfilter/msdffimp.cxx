@@ -5150,6 +5150,7 @@ void SvxMSDffManager::NotifyFreeObj(SvxMSDffClientData& rData, SdrObject* pObj)
             NotifyFreeObj(rData, pChildObj.get());
     }
 
+    removeShapeId(pObj);
     rData.NotifyFreeObj(pObj);
 }
 
