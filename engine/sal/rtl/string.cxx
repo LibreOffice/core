@@ -19,6 +19,7 @@
 
 #include <sal/config.h>
 
+#include <algorithm>
 #include <cassert>
 #include <cstdlib>
 
@@ -68,9 +69,9 @@ double rtl_str_toDouble(char const * pStr) noexcept
 
 /* ======================================================================= */
 
-static int rtl_ImplGetFastUTF8ByteLen( const sal_Unicode* pStr, sal_Int32 nLen )
+static sal_uInt64 rtl_ImplGetFastUTF8ByteLen( const sal_Unicode* pStr, sal_Int32 nLen )
 {
-    int                 n;
+    sal_uInt64          n;
     sal_Unicode         c;
     sal_uInt32          nUCS4Char;
     const sal_Unicode*  pEndStr;
@@ -145,16 +146,16 @@ static bool rtl_impl_convertUStringToString(rtl_String ** pTarget,
         sal_Size                    nDestBytes;
         sal_Size                    nNewLen;
         sal_Size                    nNotConvertedChars;
-        sal_Size                    nMaxCharLen;
+        sal_uInt64                  nMaxCharLen;
 
         /* Optimization for UTF-8 - we try to calculate the exact length */
         /* For all other encoding we try a good estimation */
         if ( nEncoding == RTL_TEXTENCODING_UTF8 )
         {
-            nNewLen = rtl_ImplGetFastUTF8ByteLen( pSource, nLength );
+            sal_uInt64 const nUtf8Len = rtl_ImplGetFastUTF8ByteLen( pSource, nLength );
             /* Includes the string only ASCII, then we could copy
                the buffer faster */
-            if ( nNewLen == static_cast<sal_Size>(nLength) )
+            if ( nUtf8Len == static_cast<sal_uInt64>(nLength) )
             {
                 char* pBuffer;
                 if ( *pTarget )
@@ -177,6 +178,7 @@ static bool rtl_impl_convertUStringToString(rtl_String ** pTarget,
                 return true;
             }
 
+            nNewLen = std::min<sal_uInt64>(nUtf8Len, SAL_MAX_INT32);
             nMaxCharLen = 4;
         }
         else
@@ -189,7 +191,8 @@ static bool rtl_impl_convertUStringToString(rtl_String ** pTarget,
                 aTextEncInfo.MaximumCharSize    = 8;
             }
 
-            nNewLen = nLength * static_cast<sal_Size>(aTextEncInfo.AverageCharSize);
+            nNewLen = std::min<sal_uInt64>(
+                nLength * static_cast<sal_uInt64>(aTextEncInfo.AverageCharSize), SAL_MAX_INT32);
             nMaxCharLen = aTextEncInfo.MaximumCharSize;
         }
 
@@ -218,10 +221,15 @@ static bool rtl_impl_convertUStringToString(rtl_String ** pTarget,
             /* Buffer not big enough, try again with enough space */
             rtl_freeString( pTemp );
 
+            if (nNewLen == SAL_MAX_INT32) {
+                std::abort();
+            }
+
             /* Try with the max. count of characters with
                additional overhead for replacing functionality */
             nNotConvertedChars = nLength-nSrcChars;
-            nNewLen = nDestBytes+(nNotConvertedChars*nMaxCharLen)+nNotConvertedChars+4;
+            nNewLen = std::min<sal_uInt64>(
+                nDestBytes+(nNotConvertedChars*nMaxCharLen)+nNotConvertedChars+4, SAL_MAX_INT32);
         }
 
         /* Set the buffer to the correct size or is there to
