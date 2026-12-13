@@ -20,10 +20,12 @@
 #include "ImageButton.hxx"
 #include <tools/debug.hxx>
 #include <tools/urlobj.hxx>
+#include <o3tl/string_view.hxx>
 #include <vcl/svapp.hxx>
 #include <osl/mutex.hxx>
 #include <comphelper/basicio.hxx>
 #include <com/sun/star/awt/MouseButton.hpp>
+#include <com/sun/star/awt/XVclWindowPeer.hpp>
 #include <com/sun/star/beans/PropertyAttribute.hpp>
 #include <com/sun/star/form/FormComponentType.hpp>
 #include <property.hxx>
@@ -41,6 +43,7 @@ using namespace ::com::sun::star::form;
 using namespace ::com::sun::star::io;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::util;
+using ::com::sun::star::frame::XDispatchProviderInterceptor;
 
 // OImageButtonModel
 OImageButtonModel::OImageButtonModel(const Reference<XComponentContext>& _rxFactory)
@@ -154,8 +157,8 @@ void OImageButtonModel::read(const Reference<XObjectInputStream>& _rxInStream)
 // OImageButtonControl
 Sequence<Type> OImageButtonControl::_getTypes()
 {
-    static Sequence<Type> const aTypes =
-        concatSequences(OClickableImageBaseControl::_getTypes(), OImageButtonControl_BASE::getTypes());
+    static Sequence<Type> const aTypes = concatSequences(OClickableImageBaseControl::_getTypes(),
+        OImageButtonControl_BASE::getTypes(), OFormNavigationHelper::getTypes());
     return aTypes;
 }
 
@@ -171,7 +174,10 @@ css::uno::Sequence<OUString>  OImageButtonControl::getSupportedServiceNames()
 }
 
 OImageButtonControl::OImageButtonControl(const Reference<XComponentContext>& _rxFactory)
-            :OClickableImageBaseControl(_rxFactory, VCL_CONTROL_IMAGEBUTTON)
+            : OClickableImageBaseControl(_rxFactory, VCL_CONTROL_IMAGEBUTTON)
+            , OFormNavigationHelper(_rxFactory)
+            , m_nTargetUrlFeatureId(-1)
+            , m_bEnabledByPropertyValue(true)
 {
     osl_atomic_increment(&m_refCount);
     {
@@ -185,12 +191,214 @@ OImageButtonControl::OImageButtonControl(const Reference<XComponentContext>& _rx
 // UNO Binding
 Any SAL_CALL OImageButtonControl::queryAggregation(const Type& _rType)
 {
-    Any aReturn = OClickableImageBaseControl::queryAggregation(_rType);
-    if (!aReturn.hasValue())
+    Any aReturn;
+    if (!_rType.equals(cppu::UnoType<XTypeProvider>::get()))
         aReturn = OImageButtonControl_BASE::queryInterface(_rType);
+    if (!aReturn.hasValue())
+        aReturn = OClickableImageBaseControl::queryAggregation(_rType);
+    if (!aReturn.hasValue())
+        aReturn = OFormNavigationHelper::queryInterface(_rType);
 
     return aReturn;
 }
+
+void SAL_CALL OImageButtonControl::disposing()
+{
+    startOrStopModelPropertyListening(false);
+    OClickableImageBaseControl::disposing();
+    OFormNavigationHelper::dispose();
+}
+
+void SAL_CALL OImageButtonControl::registerDispatchProviderInterceptor(
+    const Reference<XDispatchProviderInterceptor>& _rxInterceptor)
+{
+    OClickableImageBaseControl::registerDispatchProviderInterceptor(_rxInterceptor);
+    OFormNavigationHelper::registerDispatchProviderInterceptor(_rxInterceptor);
+}
+
+void SAL_CALL OImageButtonControl::releaseDispatchProviderInterceptor(
+    const Reference<XDispatchProviderInterceptor>& _rxInterceptor)
+{
+    OClickableImageBaseControl::releaseDispatchProviderInterceptor(_rxInterceptor);
+    OFormNavigationHelper::releaseDispatchProviderInterceptor(_rxInterceptor);
+}
+
+void OImageButtonControl::actionPerformed_Impl(
+    bool _bNotifyListener, const awt::MouseEvent& _rEvt)
+{
+    sal_Int16 nFeatureId;
+    {
+        ::osl::MutexGuard aGuard(m_aMutex);
+        nFeatureId = m_nTargetUrlFeatureId;
+    }
+
+    if (nFeatureId != -1)
+    {
+        if (!approveAction())
+            return;
+
+        SolarMutexGuard aGuard;
+        dispatch(nFeatureId);
+        return;
+    }
+
+    // Keep the existing behavior for ordinary URLs, RESET, SUBMIT, etc.
+    OClickableImageBaseControl::actionPerformed_Impl(_bNotifyListener, _rEvt);
+}
+
+namespace
+{
+    bool isFormControllerURL(std::u16string_view rURL)
+    {
+        static constexpr std::u16string_view PREFIX = u".uno:FormController/";
+        return rURL.size() > PREFIX.size() && o3tl::starts_with(rURL, PREFIX);
+    }
+}
+
+sal_Int16 OImageButtonControl::getModelUrlFeatureId() const
+{
+    sal_Int16 nFeatureId = -1;
+    OUString sURL;
+    FormButtonType eButtonType = FormButtonType_PUSH;
+
+    Reference<XPropertySet> xModelProps(
+        const_cast<OImageButtonControl*>(this)->getModel(), UNO_QUERY);
+    if (xModelProps.is())
+    {
+        xModelProps->getPropertyValue(PROPERTY_TARGET_URL) >>= sURL;
+        xModelProps->getPropertyValue(PROPERTY_BUTTONTYPE) >>= eButtonType;
+    }
+
+    if (eButtonType == FormButtonType_URL && isFormControllerURL(sURL))
+        nFeatureId = OFormNavigationMapper::getFeatureId(sURL);
+
+    return nFeatureId;
+}
+
+void OImageButtonControl::modelFeatureUrlPotentiallyChanged()
+{
+    const sal_Int16 nOldFeatureId = m_nTargetUrlFeatureId;
+    m_nTargetUrlFeatureId = getModelUrlFeatureId();
+
+    if (nOldFeatureId != m_nTargetUrlFeatureId)
+    {
+        invalidateSupportedFeaturesSet();
+        if (!isDesignMode())
+            updateDispatches();
+    }
+}
+
+namespace
+{
+    class DoImageButtonPropertyListening
+    {
+        Reference<XPropertySet> m_xProps;
+        Reference<XPropertyChangeListener> m_xListener;
+        bool m_bStartListening;
+
+    public:
+        DoImageButtonPropertyListening(
+            const Reference<XInterface>& _rxComponent,
+            const Reference<XPropertyChangeListener>& _rxListener,
+            bool _bStart)
+            : m_xProps(_rxComponent, UNO_QUERY)
+            , m_xListener(_rxListener)
+            , m_bStartListening(_bStart)
+        {
+        }
+
+        void handleListening(const OUString& rPropertyName)
+        {
+            if (!m_xProps.is())
+                return;
+
+            if (m_bStartListening)
+                m_xProps->addPropertyChangeListener(rPropertyName, m_xListener);
+            else
+                m_xProps->removePropertyChangeListener(rPropertyName, m_xListener);
+        }
+    };
+}
+
+void OImageButtonControl::startOrStopModelPropertyListening(bool _bStart)
+{
+    DoImageButtonPropertyListening aListening(getModel(), this, _bStart);
+    aListening.handleListening(PROPERTY_TARGET_URL);
+    aListening.handleListening(PROPERTY_BUTTONTYPE);
+    aListening.handleListening(PROPERTY_ENABLED);
+}
+
+sal_Bool SAL_CALL OImageButtonControl::setModel(const css::uno::Reference<css::awt::XControlModel>& _rxModel)
+{
+    startOrStopModelPropertyListening(false);
+    const bool bResult = OClickableImageBaseControl::setModel(_rxModel);
+    startOrStopModelPropertyListening(true);
+
+    m_bEnabledByPropertyValue = true;
+    Reference<XPropertySet> xModelProps(_rxModel, UNO_QUERY);
+    if (xModelProps.is())
+        xModelProps->getPropertyValue(PROPERTY_ENABLED) >>= m_bEnabledByPropertyValue;
+
+    modelFeatureUrlPotentiallyChanged();
+    return bResult;
+}
+
+void SAL_CALL OImageButtonControl::propertyChange(const PropertyChangeEvent& rEvent)
+{
+    if (rEvent.PropertyName == PROPERTY_TARGET_URL
+        || rEvent.PropertyName == PROPERTY_BUTTONTYPE)
+    {
+        modelFeatureUrlPotentiallyChanged();
+    }
+    else if (rEvent.PropertyName == PROPERTY_ENABLED)
+    {
+        rEvent.NewValue >>= m_bEnabledByPropertyValue;
+    }
+}
+
+void SAL_CALL OImageButtonControl::setDesignMode(sal_Bool bOn)
+{
+    OClickableImageBaseControl::setDesignMode(bOn);
+    if (bOn)
+        disconnectDispatchers();
+    else
+        connectDispatchers();
+}
+
+void OImageButtonControl::getSupportedFeatures(std::vector<sal_Int16>& rFeatureIds)
+{
+    if (m_nTargetUrlFeatureId != -1)
+        rFeatureIds.push_back(m_nTargetUrlFeatureId);
+}
+
+void OImageButtonControl::featureStateChanged(sal_Int16 nFeatureId, bool bEnabled)
+{
+    if (nFeatureId == m_nTargetUrlFeatureId)
+    {
+        Reference<awt::XVclWindowPeer> xPeer(getPeer(), UNO_QUERY);
+        if (xPeer.is())
+            xPeer->setProperty(PROPERTY_ENABLED, Any(m_bEnabledByPropertyValue && bEnabled));
+    }
+
+    OFormNavigationHelper::featureStateChanged(nFeatureId, bEnabled);
+}
+
+void OImageButtonControl::allFeatureStatesChanged()
+{
+    if (m_nTargetUrlFeatureId != -1)
+        featureStateChanged(m_nTargetUrlFeatureId, isEnabled(m_nTargetUrlFeatureId));
+
+    OFormNavigationHelper::allFeatureStatesChanged();
+}
+
+bool OImageButtonControl::isEnabled(sal_Int16 nFeatureId) const
+{
+    if (const_cast<OImageButtonControl*>(this)->isDesignMode())
+        return true;
+
+    return OFormNavigationHelper::isEnabled(nFeatureId);
+}
+
 
 void OImageButtonControl::mousePressed(const awt::MouseEvent& e)
 {

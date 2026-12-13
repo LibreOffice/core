@@ -20,6 +20,10 @@
 #pragma once
 
 #include "clickableimage.hxx"
+#include <formnavigation.hxx>
+
+#include <com/sun/star/beans/PropertyChangeEvent.hpp>
+#include <com/sun/star/beans/XPropertyChangeListener.hpp>
 #include <com/sun/star/awt/XMouseListener.hpp>
 
 
@@ -59,13 +63,29 @@ protected:
     virtual css::uno::Reference< css::util::XCloneable > SAL_CALL createClone(  ) override;
 };
 
-typedef ::cppu::ImplHelper1< css::awt::XMouseListener> OImageButtonControl_BASE;
+typedef ::cppu::ImplHelper2< css::awt::XMouseListener,
+                             css::beans::XPropertyChangeListener > OImageButtonControl_BASE;
 class OImageButtonControl : public OClickableImageBaseControl,
-                            public OImageButtonControl_BASE
+                            public OImageButtonControl_BASE,
+                            public OFormNavigationHelper
 {
+    sal_Int16 m_nTargetUrlFeatureId;
+    bool m_bEnabledByPropertyValue;
 protected:
     // UNO Binding
     virtual css::uno::Sequence< css::uno::Type> _getTypes() override;
+    // OFormNavigationHelper
+    virtual void getSupportedFeatures(std::vector< sal_Int16 >& _rFeatureIds) override;
+    virtual void featureStateChanged(sal_Int16 _nFeatureId, bool _bEnabled) override;
+    virtual void allFeatureStatesChanged() override;
+    virtual bool isEnabled(sal_Int16 _nFeatureId) const override;
+
+    // XDispatchProviderInterception
+    virtual void SAL_CALL registerDispatchProviderInterceptor(const css::uno::Reference< css::frame::XDispatchProviderInterceptor >& _rxInterceptor) override;
+    virtual void SAL_CALL releaseDispatchProviderInterceptor(const css::uno::Reference< css::frame::XDispatchProviderInterceptor >& _rxInterceptor) override;
+
+    // OClickableImageBaseControl
+    virtual void actionPerformed_Impl(bool _bNotifyListener, const css::awt::MouseEvent& _rEvt) override;
 
 public:
     explicit OImageButtonControl(const css::uno::Reference< css::uno::XComponentContext>& _rxFactory);
@@ -79,10 +99,22 @@ public:
     // UNO Binding
     DECLARE_UNO3_AGG_DEFAULTS(OImageButtonControl, OClickableImageBaseControl)
     virtual css::uno::Any SAL_CALL queryAggregation(const css::uno::Type& _rType) override;
+    // XControl
+    virtual sal_Bool SAL_CALL setModel(const css::uno::Reference< css::awt::XControlModel >& _rxModel) override;
+    virtual void SAL_CALL setDesignMode(sal_Bool bOn) override;
+
+    // XPropertyChangeListener
+    virtual void SAL_CALL propertyChange(const css::beans::PropertyChangeEvent& _rEvent) override;
+
+    // OComponentHelper
+    virtual void SAL_CALL disposing() override;
 
     // XEventListener
     virtual void SAL_CALL disposing(const css::lang::EventObject& _rSource) override
-        { OControl::disposing(_rSource); }
+    {
+        OControl::disposing(_rSource);
+        OFormNavigationHelper::disposing(_rSource);
+    }
 
     // XMouseListener
     virtual void SAL_CALL mousePressed(const css::awt::MouseEvent& e) override;
@@ -92,6 +124,11 @@ public:
 
     // prevent method hiding
     using OClickableImageBaseControl::disposing;
+
+private:
+    void modelFeatureUrlPotentiallyChanged();
+    sal_Int16 getModelUrlFeatureId() const;
+    void startOrStopModelPropertyListening(bool _bStart);
 };
 
 
