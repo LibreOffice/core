@@ -13,7 +13,6 @@
 
 #include <cmath>
 #include <limits>
-#include <type_traits>
 #include <o3tl/concepts.hxx>
 
 namespace o3tl
