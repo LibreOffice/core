@@ -342,6 +342,16 @@ void ScTestViewCallback::callbackImpl(COKitCallbackType eType, const char* pPayl
             m_aTextSelections.emplace_back(pPayload);
         }
         break;
+        case COKitCallbackType::TEXT_SELECTION_START:
+        {
+            m_sTextSelectionStart = OString(pPayload);
+        }
+        break;
+        case COKitCallbackType::TEXT_SELECTION_END:
+        {
+            m_sTextSelectionEnd = OString(pPayload);
+        }
+        break;
         case COKitCallbackType::CELL_SELECTION_AREA:
         {
             m_aCellSelectionAreas.emplace_back(pPayload);

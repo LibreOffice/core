@@ -385,7 +385,9 @@ enum class COKitCallbackType
      * This callback must be called prior to COKitCallbackType::TEXT_SELECTION every
      * time the selection is updated.
      *
-     * Rectangle format is the same as COKitCallbackType::INVALIDATE_TILES.
+     * Rectangle format is the same as COKitCallbackType::INVALIDATE_TILES. The
+     * rectangle is followed by ", cursor" when the cursor of the selection is
+     * at its start, and the anchor is at its end.
      */
     TEXT_SELECTION_START = 3,
     /**
@@ -395,7 +397,9 @@ enum class COKitCallbackType
      * This callback must be called prior to COKitCallbackType::TEXT_SELECTION every
      * time the selection is updated.
      *
-     * Rectangle format is the same as COKitCallbackType::INVALIDATE_TILES.
+     * Rectangle format is the same as COKitCallbackType::INVALIDATE_TILES. The
+     * rectangle is followed by ", cursor" when the cursor of the selection is
+     * at its end, and the anchor is at its start.
      */
     TEXT_SELECTION_END = 4,
     /**

@@ -336,7 +336,7 @@ private:
         return mpEditViewCallbacks;
     }
 
-    void kitSelectionCallback(const std::optional<tools::PolyPolygon> &pPolyPoly, bool bStartHandleVisible, bool bEndHandleVisible);
+    void kitSelectionCallback(const std::optional<tools::PolyPolygon> &pPolyPoly, bool bStartHandleVisible, bool bEndHandleVisible, bool bCursorAtStart);
 
     void setEditViewCallbacks(EditViewCallbacks* pEditViewCallbacks)
     {

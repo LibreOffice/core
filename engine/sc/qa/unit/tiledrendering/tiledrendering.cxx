@@ -3689,6 +3689,40 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testHandleDraggedPastCellKeepsTextSel
     CPPUNIT_ASSERT_EQUAL(u"hello world"_ustr, pTableView->GetSelected());
 }
 
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testSelectionEndWithCursorIsMarked)
+{
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocSh = dynamic_cast<ScDocShell*>(SfxObjectShell::Current());
+    CPPUNIT_ASSERT(pDocSh);
+    ScTabViewShell* pViewShell = ScTabViewShell::GetActiveViewShell();
+    CPPUNIT_ASSERT(pViewShell);
+    ScViewData* pViewData = ScDocShell::GetViewData();
+    CPPUNIT_ASSERT(pViewData);
+    ScTestViewCallback aView;
+
+    pDocSh->GetDocument().SetString(0, 2, 0, u"hello world"_ustr);
+    pViewShell->SetCursor(0, 2);
+    pressKey(pModelObj, awt::Key::F2);
+    pressKey(pModelObj, awt::Key::HOME);
+    pressKey(pModelObj, awt::Key::RIGHT);
+    pressKey(pModelObj, awt::Key::RIGHT);
+    pressKey(pModelObj, awt::Key::RIGHT);
+
+    // Forward selection, the cursor is on its end.
+    const Point aD5 = cellMiddleTwips(*pViewData, 3, 4);
+    pModelObj->setTextSelection(COKitSetTextSelectionType::END, aD5.X(), aD5.Y());
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(-1), aView.m_sTextSelectionStart.indexOf(", cursor"));
+    CPPUNIT_ASSERT(aView.m_sTextSelectionEnd.indexOf(", cursor") != -1);
+
+    // Backward selection, the cursor is on its start.
+    const Point aA3 = cellMiddleTwips(*pViewData, 0, 2);
+    pModelObj->setTextSelection(COKitSetTextSelectionType::END, 0, aA3.Y());
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(aView.m_sTextSelectionStart.indexOf(", cursor") != -1);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(-1), aView.m_sTextSelectionEnd.indexOf(", cursor"));
+}
+
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testHandleDragUpdatesFormulabarSelection)
 {
     ScModelObj* pModelObj = createDoc("empty.ods");

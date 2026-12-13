@@ -75,6 +75,8 @@ public:
     boost::property_tree::ptree m_aCommentCallbackResult;
     ScTestEditCursorMessage m_aInvalidateCursorResult;
     ScTestTextSelectionMessage m_aTextSelectionResult;
+    OString m_sTextSelectionStart;
+    OString m_sTextSelectionEnd;
     OString m_sInvalidateHeader;
     OString m_sInvalidateSheetGeometry;
     /// Every sheet geometry invalidation payload the view received, oldest first.

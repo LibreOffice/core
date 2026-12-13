@@ -139,6 +139,16 @@ void SwTiledRenderingTest::callbackImpl(COKitCallbackType eType, const char* pPa
                 ++m_nSelectionAfterSearchResult;
         }
         break;
+        case COKitCallbackType::TEXT_SELECTION_START:
+        {
+            m_sTextSelectionStart = OString(pPayload);
+        }
+        break;
+        case COKitCallbackType::TEXT_SELECTION_END:
+        {
+            m_sTextSelectionEnd = OString(pPayload);
+        }
+        break;
         case COKitCallbackType::SEARCH_NOT_FOUND:
         {
             m_bFound = false;

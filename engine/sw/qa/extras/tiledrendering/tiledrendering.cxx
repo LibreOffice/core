@@ -178,6 +178,32 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testSetTextSelection)
     CPPUNIT_ASSERT_EQUAL(u"Aaa b"_ustr, pShellCursor->GetText());
 }
 
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testSelectionEndWithCursorIsMarked)
+{
+    SwXTextDocument* pXTextDocument = createDoc("dummy.fodt");
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    setupCOKitViewCallback(pWrtShell->GetSfxViewShell());
+
+    // Forward selection, the cursor is on its end.
+    pWrtShell->Right(SwCursorSkipMode::Chars, /*bSelect=*/false, 5, /*bBasicCall=*/false);
+    pWrtShell->SelWrd();
+    SwShellCursor* pShellCursor = pWrtShell->getShellCursor(false);
+    CPPUNIT_ASSERT_EQUAL(u"bbb"_ustr, pShellCursor->GetText());
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(-1), m_sTextSelectionStart.indexOf(", cursor"));
+    CPPUNIT_ASSERT(m_sTextSelectionEnd.indexOf(", cursor") != -1);
+
+    // Backward selection, the cursor is on its start.
+    Point aBeforeAnchor = pShellCursor->GetSttPos();
+    aBeforeAnchor.setX(aBeforeAnchor.getX() - 1000);
+    pXTextDocument->setTextSelection(COKitSetTextSelectionType::END, aBeforeAnchor.getX(),
+                                     aBeforeAnchor.getY());
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(u"Aaa "_ustr, pShellCursor->GetText());
+    CPPUNIT_ASSERT(m_sTextSelectionStart.indexOf(", cursor") != -1);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(-1), m_sTextSelectionEnd.indexOf(", cursor"));
+}
+
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testGetTextSelection)
 {
     SwXTextDocument* pXTextDocument = createDoc("shape-with-text.fodt");

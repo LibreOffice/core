@@ -7267,7 +7267,7 @@ void DesktopKitTest::testTextSelectionHandles()
     std::string aSelText = pDocument->getTextSelection("text/plain;charset=utf-8");
     CPPUNIT_ASSERT_EQUAL(aText, OString(aSelText));
     CPPUNIT_ASSERT_EQUAL("1418, 1418, 0, 275"_ostr, m_aTextSelectionStart);
-    CPPUNIT_ASSERT_EQUAL("1897, 1418, 0, 275"_ostr, m_aTextSelectionEnd);
+    CPPUNIT_ASSERT_EQUAL("1897, 1418, 0, 275, cursor"_ostr, m_aTextSelectionEnd);
 
     // deselect & check
     m_aTextSelectionStart = ""_ostr;
@@ -7286,7 +7286,7 @@ void DesktopKitTest::testTextSelectionHandles()
     aSelText = pDocument->getTextSelection("text/plain;charset=utf-8");
     CPPUNIT_ASSERT_EQUAL(aText, OString(aSelText));
     CPPUNIT_ASSERT_EQUAL("1418, 1418, 0, 275"_ostr, m_aTextSelectionStart);
-    CPPUNIT_ASSERT_EQUAL("1897, 1418, 0, 275"_ostr, m_aTextSelectionEnd);
+    CPPUNIT_ASSERT_EQUAL("1897, 1418, 0, 275, cursor"_ostr, m_aTextSelectionEnd);
 }
 
 void DesktopKitTest::testDialogPaste()

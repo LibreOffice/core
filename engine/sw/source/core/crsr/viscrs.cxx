@@ -652,18 +652,18 @@ std::optional<OString> SwSelPaintRects::getKitPayload(COKitCallbackType eType) c
             if (!size())
                 return {};
 
-            if( eType == COKitCallbackType::TEXT_SELECTION_START )
-            {
-                if (aStartRect.HasArea())
-                    return aStartRect.SVRect().toString();
+            const SwShellCursor* pCursor = GetShell()->getShellCursor(false);
+            const bool bCursorAtStart = *pCursor->GetPoint() < *pCursor->GetMark();
+
+            const bool bStart = eType == COKitCallbackType::TEXT_SELECTION_START;
+            const SwRect& rRect = bStart ? aStartRect : aEndRect;
+            if (!rRect.HasArea())
                 return {};
-            }
-            else // COKitCallbackType::TEXT_SELECTION_END
-            {
-                if (aEndRect.HasArea())
-                    return aEndRect.SVRect().toString();
-                return {};
-            }
+
+            OString aPayload = rRect.SVRect().toString();
+            if (bStart == bCursorAtStart)
+                aPayload += ", cursor";
+            return aPayload;
         }
         break;
         default:

@@ -35,6 +35,8 @@ protected:
     tools::Rectangle m_aInvalidations;
     Size m_aDocumentSize;
     OString m_aTextSelection;
+    OString m_sTextSelectionStart;
+    OString m_sTextSelectionEnd;
     bool m_bFound;
     std::vector<OString> m_aSearchResultSelection;
     std::vector<int> m_aSearchResultPart;

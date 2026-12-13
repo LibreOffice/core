@@ -342,7 +342,7 @@ void ImpEditView::SelectionChanged()
 }
 
 // This function is also called when a text's font || size is changed. Because its highlight rectangle must be updated.
-void ImpEditView::kitSelectionCallback(const std::optional<tools::PolyPolygon> &pPolyPoly, bool bStartHandleVisible, bool bEndHandleVisible) {
+void ImpEditView::kitSelectionCallback(const std::optional<tools::PolyPolygon> &pPolyPoly, bool bStartHandleVisible, bool bEndHandleVisible, bool bCursorAtStart) {
     VclPtr<vcl::Window> pParent = mpOutputWindow->GetParentWithKitNotifier();
     vcl::Region aRegion( *pPolyPoly );
 
@@ -435,6 +435,8 @@ void ImpEditView::kitSelectionCallback(const std::optional<tools::PolyPolygon> &
             tools::Rectangle aStart(rStart.Left(), rStart.Top(), rStart.Left() + 1, rStart.Bottom());
 
             OString aPayload = aStart.toString();
+            if (bCursorAtStart)
+                aPayload += ", cursor";
             if (mpKitSpecialPositioning)
                 aPayload += ":: " + sRefPoint;
 
@@ -444,6 +446,8 @@ void ImpEditView::kitSelectionCallback(const std::optional<tools::PolyPolygon> &
             tools::Rectangle aEnd(rEnd.Right() - 1, rEnd.Top(), rEnd.Right(), rEnd.Bottom());
 
             aPayload = aEnd.toString();
+            if (!bCursorAtStart)
+                aPayload += ", cursor";
             if (mpKitSpecialPositioning)
                 aPayload += ":: " + sRefPoint;
 
@@ -532,7 +536,9 @@ void ImpEditView::DrawSelectionXOR( EditSelection aTmpSel, vcl::Region* pRegion,
     pPolyPoly = tools::PolyPolygon();
 
     DBG_ASSERT(!getEditEngine().IsIdleFormatterActive(), "DrawSelectionXOR: Not formatted!");
+    const EditPaM aCursor(aTmpSel.Max());
     aTmpSel.Adjust(getEditEngine().GetEditDoc());
+    const bool bCursorAtStart = aTmpSel.HasRange() && aCursor == aTmpSel.Min();
 
     ContentNode* pStartNode = aTmpSel.Min().GetNode();
     ContentNode* pEndNode = aTmpSel.Max().GetNode();
@@ -692,7 +698,7 @@ void ImpEditView::DrawSelectionXOR( EditSelection aTmpSel, vcl::Region* pRegion,
 
     if (comphelper::COKit::isActive() && mpViewShell && mpOutputWindow && !bRendering
         && !mbSuppressKitMessages)
-        kitSelectionCallback(pPolyPoly, bStartHandleVisible, bEndHandleVisible);
+        kitSelectionCallback(pPolyPoly, bStartHandleVisible, bEndHandleVisible, bCursorAtStart);
 
     if (pRegion || comphelper::COKit::isActive())
     {
