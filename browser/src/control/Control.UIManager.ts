@@ -742,6 +742,11 @@ class UIManager extends window.L.Control {
 	initializeBasicUI(): void {
 		app.console.debug('UIManager: initialize basic UI');
 
+		// The UI mode comes from the settings and not from the document, so the header gets the
+		// layout of its mode already while the document loads.
+		if (!window.mode.isInteractivePreview())
+			document.body.setAttribute('data-userInterfaceMode', this.getCurrentMode());
+
 		this.initializeMenubarAndTopToolbar();
 
 		// A presentation holds linked slides on every device.
