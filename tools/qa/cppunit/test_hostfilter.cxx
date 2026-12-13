@@ -349,7 +349,7 @@ void TestHostFilter::testScopeAllowsItsOrigin()
     CPPUNIT_ASSERT(!HostFilter::isUrlForbidden(u"https://cool.example:9980/image.png"_ustr));
     CPPUNIT_ASSERT(!HostFilter::isUrlForbidden(u"https://COOL.Example:9980/image.png"_ustr));
     CPPUNIT_ASSERT(!HostFilter::isFileUrlForbidden(u"https://cool.example:9980/doc.ods"_ustr));
-    CPPUNIT_ASSERT(!HostFilter::isOutsideScope(u"https://cool.example:9980/doc.ods"_ustr));
+    CPPUNIT_ASSERT(!HostFilter::isOutsideScope(u"https://cool.example:9980/doc.ods"));
     CPPUNIT_ASSERT(!HostFilter::isForbidden(u"cool.example"_ustr));
 }
 
@@ -369,7 +369,7 @@ void TestHostFilter::testScopeForbidsOtherUrls()
     CPPUNIT_ASSERT(HostFilter::isFileUrlForbidden(u"../doc.ods"_ustr));
     CPPUNIT_ASSERT(HostFilter::isFileUrlForbidden(u"doc.ods"_ustr));
     CPPUNIT_ASSERT(HostFilter::isUrlForbidden(u"/tmp/doc.ods"_ustr));
-    CPPUNIT_ASSERT(HostFilter::isOutsideScope(u"smb://server/share/doc.ods"_ustr));
+    CPPUNIT_ASSERT(HostFilter::isOutsideScope(u"smb://server/share/doc.ods"));
 }
 
 void TestHostFilter::testScopeWithEmptyOrigin()
@@ -396,7 +396,7 @@ void TestHostFilter::testScopeEnds()
         HostFilter::Scope const scope(u"https://cool.example"_ustr);
         CPPUNIT_ASSERT(HostFilter::isFileUrlForbidden(u"file:///tmp/doc.ods"_ustr));
     }
-    CPPUNIT_ASSERT(!HostFilter::isOutsideScope(u"file:///tmp/doc.ods"_ustr));
+    CPPUNIT_ASSERT(!HostFilter::isOutsideScope(u"file:///tmp/doc.ods"));
     CPPUNIT_ASSERT(!HostFilter::isFileUrlForbidden(u"file:///tmp/doc.ods"_ustr));
     CPPUNIT_ASSERT(!HostFilter::isUrlForbidden(u"https://other.example/image.png"_ustr));
     CPPUNIT_ASSERT(!HostFilter::isForbidden(u"other.example"_ustr));
