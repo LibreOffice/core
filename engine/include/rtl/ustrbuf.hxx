@@ -199,7 +199,7 @@ public:
     template< typename T1, typename T2 >
     OUStringBuffer( OUStringConcat< T1, T2 >&& c )
     {
-        const sal_Int32 l = c.length();
+        const sal_Int32 l = libreoffice_internal::ThrowIfInvalidStrLen(c.length(), 16);
         nCapacity = l + 16;
         pData = rtl_uString_alloc( nCapacity );
         sal_Unicode* end = c.addData( pData->buffer );
@@ -248,7 +248,7 @@ public:
     /** Assign from a string.
     */
     OUStringBuffer & operator =(std::u16string_view string) {
-        sal_Int32 n = string.length();
+        sal_Int32 n = libreoffice_internal::ThrowIfInvalidStrLen(string.length(), 16);
         // shortcutting code may hand back the own text unchanged
         if (string.data() == pData->buffer && n == pData->length)
             return *this;
@@ -256,7 +256,7 @@ public:
         assert(nCapacity == 0
                || !concatPartRefersTo(string, pData->buffer, pData->buffer + pData->length));
         if (n >= nCapacity) {
-            ensureCapacity(n + 16); //TODO: check for overflow
+            ensureCapacity(n + 16);
         }
         std::memcpy(
             pData->buffer, string.data(),
@@ -305,9 +305,9 @@ public:
     OUStringBuffer & operator =(OUStringConcat<T1, T2> && concat) {
         // own text is overwritten or freed; capacity 0 shares the static empty string
         assert(nCapacity == 0 || !concat.refersTo(pData->buffer, pData->buffer + pData->length));
-        sal_Int32 const n = concat.length();
+        sal_Int32 const n = libreoffice_internal::ThrowIfInvalidStrLen(concat.length(), 16);
         if (n >= nCapacity) {
-            ensureCapacity(n + 16); //TODO: check for overflow
+            ensureCapacity(n + 16);
         }
         *concat.addData(pData->buffer) = 0;
         pData->length = n;

@@ -128,9 +128,11 @@ void rtl::OUStringBuffer::replaceAt(sal_Int32 nIndex, sal_Int32 nCount, std::u16
         return;
     }
 
-    sal_Int32 nNewLength = nOldLength + newStr.size() - nCount;
+    sal_Int32 nNewLength =
+        libreoffice_internal::ThrowIfInvalidStrLen(newStr.size(), nOldLength - nCount)
+        + (nOldLength - nCount);
     if (newStr.size() > o3tl::make_unsigned(nCount))
-        ensureCapacity(nOldLength + newStr.size() - nCount);
+        ensureCapacity(nNewLength);
 
     sal_Unicode* pStr = const_cast<sal_Unicode*>(getStr());
     // move the piece after the insert site into the right place

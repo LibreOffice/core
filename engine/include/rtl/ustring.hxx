@@ -428,7 +428,7 @@ public:
     template< typename T1, typename T2 >
     OUString( OUStringConcat< T1, T2 >&& c )
     {
-        const sal_Int32 l = c.length();
+        const sal_Int32 l = libreoffice_internal::ThrowIfInvalidStrLen(c.length());
         pData = rtl_uString_alloc( l );
         if (l != 0)
         {
@@ -562,7 +562,8 @@ public:
         if (sv.empty()) {
             rtl_uString_new(&pData);
         } else {
-            rtl_uString_newFromStr_WithLength(&pData, sv.data(), sv.size());
+            rtl_uString_newFromStr_WithLength(
+                &pData, sv.data(), libreoffice_internal::ThrowIfInvalidStrLen(sv.size()));
         }
         return *this;
     }
@@ -2040,7 +2041,7 @@ public:
     [[nodiscard]] OUString replaceAt( sal_Int32 index, sal_Int32 count, std::u16string_view newStr ) const
     {
         rtl_uString* pNew = NULL;
-        rtl_uString_newReplaceStrAtUtf16L( &pNew, pData, index, count, newStr.data(), newStr.size() );
+        rtl_uString_newReplaceStrAtUtf16L( &pNew, pData, index, count, newStr.data(), libreoffice_internal::ThrowIfInvalidStrLen(newStr.size()) );
         return OUString( pNew, SAL_NO_ACQUIRE );
     }
     // Disambiguation
@@ -2097,7 +2098,8 @@ public:
         rtl_uString * s = nullptr;
         sal_Int32 i = 0;
         rtl_uString_newReplaceFirstUtf16LUtf16L(
-            &s, pData, from.data(), from.size(), to.data(), to.size(),
+            &s, pData, from.data(), libreoffice_internal::ThrowIfInvalidStrLen(from.size()),
+            to.data(), libreoffice_internal::ThrowIfInvalidStrLen(to.size()),
             index == nullptr ? &i : index);
         return OUString(s, SAL_NO_ACQUIRE);
     }
@@ -2127,7 +2129,8 @@ public:
         sal_Int32 i = 0;
         rtl_uString_newReplaceFirstAsciiLUtf16L(
             &s, pData, libreoffice_internal::ConstCharArrayDetector<T>::toPointer(from),
-            libreoffice_internal::ConstCharArrayDetector<T>::length, to.data(), to.size(),
+            libreoffice_internal::ConstCharArrayDetector<T>::length, to.data(),
+            libreoffice_internal::ThrowIfInvalidStrLen(to.size()),
             index == nullptr ? &i : index);
         return OUString(s, SAL_NO_ACQUIRE);
     }
@@ -2156,7 +2159,7 @@ public:
         rtl_uString * s = nullptr;
         sal_Int32 i = 0;
         rtl_uString_newReplaceFirstUtf16LAsciiL(
-            &s, pData, from.data(), from.size(),
+            &s, pData, from.data(), libreoffice_internal::ThrowIfInvalidStrLen(from.size()),
             libreoffice_internal::ConstCharArrayDetector<T>::toPointer(to),
             libreoffice_internal::ConstCharArrayDetector<T>::length, index == nullptr ? &i : index);
         return OUString(s, SAL_NO_ACQUIRE);
@@ -2214,7 +2217,8 @@ public:
     {
         rtl_uString * s = nullptr;
         rtl_uString_newReplaceAllFromIndexUtf16LUtf16L(
-            &s, pData, from.data(), from.size(), to.data(), to.size(), fromIndex);
+            &s, pData, from.data(), libreoffice_internal::ThrowIfInvalidStrLen(from.size()),
+            to.data(), libreoffice_internal::ThrowIfInvalidStrLen(to.size()), fromIndex);
         return OUString(s, SAL_NO_ACQUIRE);
     }
 
@@ -2237,7 +2241,8 @@ public:
         rtl_uString * s = nullptr;
         rtl_uString_newReplaceAllAsciiLUtf16L(
             &s, pData, libreoffice_internal::ConstCharArrayDetector<T>::toPointer(from),
-            libreoffice_internal::ConstCharArrayDetector<T>::length, to.data(), to.size());
+            libreoffice_internal::ConstCharArrayDetector<T>::length, to.data(),
+            libreoffice_internal::ThrowIfInvalidStrLen(to.size()));
         return OUString(s, SAL_NO_ACQUIRE);
     }
 
@@ -2259,7 +2264,7 @@ public:
         assert(libreoffice_internal::ConstCharArrayDetector<T>::isValid(to));
         rtl_uString * s = nullptr;
         rtl_uString_newReplaceAllUtf16LAsciiL(
-            &s, pData, from.data(), from.size(),
+            &s, pData, from.data(), libreoffice_internal::ThrowIfInvalidStrLen(from.size()),
             libreoffice_internal::ConstCharArrayDetector<T>::toPointer(to),
             libreoffice_internal::ConstCharArrayDetector<T>::length);
         return OUString(s, SAL_NO_ACQUIRE);
@@ -2602,7 +2607,8 @@ public:
         OUString aTarget;
         bool bSuccess = rtl_convertStringToUString(&aTarget.pData,
                                                    rSource.data(),
-                                                   rSource.length(),
+                                                   libreoffice_internal::ThrowIfInvalidStrLen(
+                                                       rSource.length()),
                                                    RTL_TEXTENCODING_UTF8,
                                                    RTL_TEXTTOUNICODE_FLAGS_UNDEFINED_ERROR|RTL_TEXTTOUNICODE_FLAGS_MBUNDEFINED_ERROR|RTL_TEXTTOUNICODE_FLAGS_INVALID_ERROR);
         (void) bSuccess;
@@ -2837,7 +2843,9 @@ inline OUString OStringToOUString( std::string_view rStr,
                                    rtl_TextEncoding encoding,
                                    sal_uInt32 convertFlags = OSTRING_TO_OUSTRING_CVTFLAGS )
 {
-    return OUString( rStr.data(), rStr.length(), encoding, convertFlags );
+    return OUString(
+        rStr.data(), libreoffice_internal::ThrowIfInvalidStrLen(rStr.length()), encoding,
+        convertFlags);
 }
 
 /** Convert an OUString to an OString, using a specific text encoding.
@@ -2861,7 +2869,9 @@ inline OString OUStringToOString( std::u16string_view rUnicode,
                                   rtl_TextEncoding encoding,
                                   sal_uInt32 convertFlags = OUSTRING_TO_OSTRING_CVTFLAGS )
 {
-    return OString( rUnicode.data(), rUnicode.length(), encoding, convertFlags );
+    return OString(
+        rUnicode.data(), libreoffice_internal::ThrowIfInvalidStrLen(rUnicode.length()), encoding,
+        convertFlags);
 }
 
 /* ======================================================================= */

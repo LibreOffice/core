@@ -396,7 +396,7 @@ public:
     template< typename T1, typename T2 >
     OString( OStringConcat< T1, T2 >&& c )
     {
-        const sal_Int32 l = c.length();
+        const sal_Int32 l = libreoffice_internal::ThrowIfInvalidStrLen(c.length());
         pData = rtl_string_alloc( l );
         if (l != 0)
         {
@@ -1669,7 +1669,7 @@ public:
     [[nodiscard]] OString replaceAt( sal_Int32 index, sal_Int32 count, std::string_view newStr ) const
     {
         rtl_String* pNew = NULL;
-        rtl_string_newReplaceStrAt_WithLength ( &pNew, pData, index, count, newStr.data(), newStr.size() );
+        rtl_string_newReplaceStrAt_WithLength ( &pNew, pData, index, count, newStr.data(), libreoffice_internal::ThrowIfInvalidStrLen(newStr.size()) );
         return OString( pNew, SAL_NO_ACQUIRE );
     }
 
