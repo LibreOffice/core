@@ -117,7 +117,7 @@ public:
 
     CanonicalViewId getCanonicalViewId() const { return _canonicalViewId; }
     void setCanonicalViewId(CanonicalViewId canonicalViewId) { _canonicalViewId = canonicalViewId; }
-    const std::string& getPart() const { return _part; }
+    const std::string& getPart() const LIFETIME_BOUND { return _part; }
     int getEditMode() const { return _mode; }
     int getWidth() const { return _width; }
     int getHeight() const { return _height; }
@@ -549,14 +549,14 @@ protected:
 
 public:
     CanonicalViewId getCanonicalViewId() const { return _canonicalViewId; }
-    const std::string& getPart() const { return _part; }
+    const std::string& getPart() const LIFETIME_BOUND { return _part; }
     int getEditMode() const { return _mode; }
     int getWidth() const { return _width; }
     int getHeight() const { return _height; }
     int getTileWidth() const { return _tileWidth; }
     int getTileHeight() const { return _tileHeight; }
     /// Returns the combined-tile's AABBox, i.e. min-position + max-extend
-    const Util::Rectangle& toAABBox() const { return _aabbox; }
+    const Util::Rectangle& toAABBox() const LIFETIME_BOUND { return _aabbox; }
     bool getCombined() const { return _isCombined; }
 
     const std::vector<TileDesc>& getTiles() const LIFETIME_BOUND { return _tiles; }

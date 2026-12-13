@@ -14,6 +14,7 @@
 #pragma once
 
 #include <common/Anonymizer.hpp>
+#include <common/Lifetime.hpp>
 #include <common/Log.hpp>
 #include <common/StateEnum.hpp>
 
@@ -189,7 +190,7 @@ public:
     }
 
     /// The file plugin's credential for the user, which every copy of this Authorization shares.
-    const std::shared_ptr<FilePluginCredential>& getFilePluginCredential() const
+    const std::shared_ptr<FilePluginCredential>& getFilePluginCredential() const LIFETIME_BOUND
     {
         return _filePluginCredential;
     }
