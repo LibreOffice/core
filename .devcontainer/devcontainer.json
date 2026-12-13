@@ -13,6 +13,8 @@
     // The kit processes that hold documents run in their own namespaces.
     "runArgs": ["--security-opt", "seccomp=unconfined"],
     "postCreateCommand": ".devcontainer/post-create.sh",
+    // The terminal opens once online is built, so "make run" works there right away.
+    "waitFor": "postCreateCommand",
     "forwardPorts": [9980],
     "portsAttributes": {
         "9980": {

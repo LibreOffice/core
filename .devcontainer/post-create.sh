@@ -42,8 +42,24 @@ if [ "$(git rev-parse HEAD)" != "$ENGINE_COMMIT" ]; then
     fi
 fi
 
+BUNDLE=
+if [ "${CODESPACES:-}" = true ]; then
+    # The Codespaces tunnel serves at most 1500 requests a minute on a port, and the debug build
+    # loads each browser source file separately, which is more than that. Bundled, the browser
+    # code is a handful of files.
+    BUNDLE=--enable-bundle
+
+    # The tunnel passes requests on with "Host: localhost:9980", so coolwsd learns its public
+    # address from server_name. The page that frames the editor is on that address too.
+    HOST="$CODESPACE_NAME-9980.$GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN"
+    if ! grep -q "^export RUN_EXTRA=" ~/.bashrc 2>/dev/null; then
+        echo "export RUN_EXTRA=\"--o:server_name=$HOST" \
+             "--o:net.content_security_policy='frame-ancestors https://$HOST'\"" >> ~/.bashrc
+    fi
+fi
+
 ./autogen.sh
-./configure --enable-debug --disable-cypress --with-lo-builddir="$ENGINE"
+./configure --enable-debug $BUNDLE --disable-cypress --with-lo-builddir="$ENGINE"
 make -j "$(nproc)"
 
 echo
