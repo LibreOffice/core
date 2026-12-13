@@ -189,18 +189,6 @@ TextParagraphPropertiesContext::~TextParagraphPropertiesContext()
         rPropertyMap.setProperty( PROP_ParaTabStops, aSeq);
     }
 
-    if (mxBlipProps && mxBlipProps->mxFillGraphic.is())
-    {
-        mrBulletList.setGraphic( mxBlipProps->mxFillGraphic );
-        mrBulletList.setBulletAspectRatio( lclGetGraphicAspectRatio(mxBlipProps->mxFillGraphic) );
-    }
-
-    // The list is tracked only for a:pPr of a paragraph. Not for a:lvl1pPr etc. of a list
-    // style: a restart there would be inherited by every paragraph using the style
-    if (mpListNumberingState
-        && mpListNumberingState->markParagraph(mrTextParagraphProperties.getLevel(), mrBulletList))
-        mrTextParagraphProperties.setRestartNumbering(true);
-
     if( mrBulletList.is() )
         rPropertyMap.setProperty( PROP_IsNumbering, true);
     sal_Int16 nLevel = mrTextParagraphProperties.getLevel();
@@ -235,6 +223,24 @@ bool ListNumberingState::markParagraph(int nLevel, const BulletList& rBullet)
     bool bRestart = maLastNum[nLevel] != aNum;
     maLastNum[nLevel] = aNum;
     return bRestart;
+}
+
+void TextParagraphPropertiesContext::onEndElement()
+{
+    if (!isRootElement())
+        return;
+
+    if (mxBlipProps && mxBlipProps->mxFillGraphic.is())
+    {
+        mrBulletList.setGraphic( mxBlipProps->mxFillGraphic );
+        mrBulletList.setBulletAspectRatio( lclGetGraphicAspectRatio(mxBlipProps->mxFillGraphic) );
+    }
+
+    // The list is tracked only for a:pPr of a paragraph. Not for a:lvl1pPr etc. of a list
+    // style: a restart there would be inherited by every paragraph using the style
+    if (mpListNumberingState
+        && mpListNumberingState->markParagraph(mrTextParagraphProperties.getLevel(), mrBulletList))
+        mrTextParagraphProperties.setRestartNumbering(true);
 }
 
 ContextHandlerRef TextParagraphPropertiesContext::onCreateContext( sal_Int32 aElementToken, const AttributeList& rAttribs )
