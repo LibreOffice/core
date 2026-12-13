@@ -3048,6 +3048,10 @@ class Menubar extends window.L.Control {
 				|| this._map['stateChangeHandler'].getItemValue('.uno:NewGlobalDoc') === 'disabled')) {
 			return false;
 		}
+		// The menus are built again when the permission changes, so the Insert menu comes
+		// back when a document that was opened read-only is switched to editing.
+		if (menuItem.id === 'insert' && this._map.isReadOnlyMode() && !app.file.editComment)
+			return false;
 		if (this._map.isReadOnlyMode() && menuItem.type === 'menu') {
 			var found = this.options.allowedReadonlyMenus.includes(menuItem.id);
 			if (!found && app.isRedlineManagementAllowed() && !this._map['wopi'].HideChangeTrackingControls)
@@ -3173,10 +3177,6 @@ class Menubar extends window.L.Control {
 		var itemList = [];
 		var docType = this._map.getDocType();
 		var isReadOnly = this._map.isReadOnlyMode();
-
-		if (isReadOnly && !app.file.editComment) {
-			this._hiddenItems.push('insert');
-		}
 
 		if (!window.documentSigningEnabled) {
 			this._hiddenItems.push('signature');
