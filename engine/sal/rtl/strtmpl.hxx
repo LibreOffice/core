@@ -150,7 +150,11 @@ template <typename T> sal_Int32 getLength( const T* pStr )
     else
     {
         // take advantage of builtin optimisations
-        return std::char_traits<T>::length(pStr);
+        auto const n = std::char_traits<T>::length(pStr);
+        if (n > std::numeric_limits<sal_Int32>::max()) {
+            std::abort();
+        }
+        return n;
     }
 }
 
