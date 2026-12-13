@@ -47,8 +47,11 @@ apt-get install -y git ca-certificates file ccache meson ninja-build curl nasm l
 
 # The engine build does not run as root. Ubuntu images carry the user "ubuntu" with uid 1000, the
 # uid of the dev container user, so the engine tree stays writable in the image.
+# The caches restored from an earlier run belong to the user that restored them, so the files in
+# them change owner too.
 mkdir -p "$ENGINE" /ccache /tarballs
-chown ubuntu:ubuntu "$ENGINE" /ccache /tarballs
+chown ubuntu:ubuntu "$ENGINE"
+chown -R ubuntu:ubuntu /ccache /tarballs
 [ -z "$(ls -A "$ENGINE")" ] || { echo "$ENGINE is not empty" >&2; exit 1; }
 
 runuser -u ubuntu -- env ONLINE_REPO="$ONLINE_REPO" ONLINE_REF="$ONLINE_REF" \
