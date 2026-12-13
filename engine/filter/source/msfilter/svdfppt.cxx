@@ -2861,6 +2861,8 @@ void SdrPowerPointImport::ImportPage( SdrPage* pRet, const PptSlidePersistEntry*
                                                 // do not follow master colorscheme?
                                                 sal_uInt64 nPos = rStCtrl.Tell();
                                                 rStCtrl.Seek( pE->nBackgroundOffset );
+                                                if (rSlidePersist.pBObj)
+                                                    FreeObj(aProcessData, rSlidePersist.pBObj.get());
                                                 rSlidePersist.pBObj = ImportObj( rStCtrl, aProcessData, aPageSize, aPageSize, /*nCalledByGroup*/0, /*pShapeId*/nullptr );
                                                 rStCtrl.Seek( nPos );
                                             }
@@ -2877,6 +2879,8 @@ void SdrPowerPointImport::ImportPage( SdrPage* pRet, const PptSlidePersistEntry*
                                             if (rStCtrl.good() && ShapeFlag(nSpFlags) & ShapeFlag::Background)
                                             {
                                                 aEscherObjListHd.SeekToBegOfRecord( rStCtrl );
+                                                if (rSlidePersist.pBObj)
+                                                    FreeObj(aProcessData, rSlidePersist.pBObj.get());
                                                 rSlidePersist.pBObj = ImportObj( rStCtrl, aProcessData, aPageSize, aPageSize, /*nCalledByGroup*/0, /*pShapeId*/nullptr );
                                             }
                                         }
@@ -2950,19 +2954,7 @@ void SdrPowerPointImport::ImportPage( SdrPage* pRet, const PptSlidePersistEntry*
                             // to the Page and delete it.
                             pRet->getSdrPageProperties().ClearItem();
                             pRet->getSdrPageProperties().PutItemSet(rSlidePersist.pBObj->GetMergedItemSet());
-                            if (rSlidePersist.xSolverContainer)
-                            {
-                                for (auto & pPtr : rSlidePersist.xSolverContainer->aCList)
-                                {
-                                    // check connections to the group object
-                                    if (pPtr->pAObj == rSlidePersist.pBObj.get())
-                                        pPtr->pAObj = nullptr;
-                                    if (pPtr->pBObj == rSlidePersist.pBObj.get())
-                                        pPtr->pBObj = nullptr;
-                                    if (pPtr->pCObj == rSlidePersist.pBObj.get())
-                                        pPtr->pCObj = nullptr;
-                                }
-                            }
+                            FreeObj(aProcessData, rSlidePersist.pBObj.get());
                             rSlidePersist.pBObj.clear();
                         }
                     }
