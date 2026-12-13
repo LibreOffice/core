@@ -207,23 +207,31 @@ CollabFileProxy::~CollabFileProxy()
     if (!_locked)
         return;
 
-    // At shutdown the web server poll stops running, so we send this UNLOCK synchronously:
-    if (SigUtil::getShutdownRequestFlag())
+    try
     {
-        // An editor on /cool/ws may hold this lock, as it has the same token,
-        // so we leave the unlock to its broker, which unlocks when it unloads.
-        const std::string docKey = RequestDetails::getDocKey(_wopiSrc);
-        if (findDocBroker(docKey))
+        // At shutdown the web server poll stops running, so we send this UNLOCK synchronously:
+        if (SigUtil::getShutdownRequestFlag())
         {
-            LOG_WRN("CollabFileProxy: not unlocking at shutdown, the document is open on /cool/ws");
+            // An editor on /cool/ws may hold this lock, as it has the same token,
+            // so we leave the unlock to its broker, which unlocks when it unloads.
+            const std::string docKey = RequestDetails::getDocKey(_wopiSrc);
+            if (findDocBroker(docKey))
+            {
+                LOG_WRN("CollabFileProxy: not unlocking at shutdown, the document is open on "
+                        "/cool/ws");
+                return;
+            }
+
+            sendUnlockAndWait(_lockUri, docKey);
             return;
         }
 
-        sendUnlockAndWait(_lockUri, docKey);
-        return;
+        releaseLock(COOLWSD::getWebServerPoll(), {});
     }
-
-    releaseLock(COOLWSD::getWebServerPoll(), {});
+    catch (const std::exception& exc)
+    {
+        LOG_ERR("CollabFileProxy: failed to unlock: " << exc.what());
+    }
 }
 
 void CollabFileProxy::releaseLock(std::shared_ptr<SocketPoll> const & poll,
