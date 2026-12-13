@@ -3,7 +3,7 @@ PORTNAME=	collabora-office
 # scripts/make-source-tarball.sh makes from the release tag of the same
 # version and which is published at the first of the MASTER_SITES below. Bump
 # it for every release, together with distinfo; see qt/freebsd/RELEASE.md.
-DISTVERSION=	26.04.4.1-1
+DISTVERSION=	26.04.6.4-2
 CATEGORIES=	editors
 MASTER_SITES=	https://pkgs.collaboraoffice.com/downloads/collabora-office/src/ \
 		https://gerrit.collaboraoffice.com/src/:src \
