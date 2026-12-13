@@ -19,6 +19,7 @@
 
 #include <sal/config.h>
 
+#include <algorithm>
 #include <cassert>
 #include <cstdlib>
 #include <limits>
@@ -486,8 +487,12 @@ retry:
             while ( nInfo & RTL_TEXTTOUNICODE_INFO_DESTBUFFERTOOSMALL )
             {
                 rtl_freeString( pTemp );
-                nNewLen += 8;
-                pTemp = rtl_uString_ImplAlloc( nNewLen );
+                if (nNewLen == SAL_MAX_INT32) {
+                    pTemp = nullptr;
+                } else {
+                    nNewLen = std::min<sal_Size>(nNewLen + 8, SAL_MAX_INT32);
+                    pTemp = rtl_uString_ImplAlloc( nNewLen );
+                }
                 if (pTemp == nullptr) {
                     if (pInfo != nullptr) {
                         *pInfo = RTL_TEXTTOUNICODE_INFO_ERROR |
