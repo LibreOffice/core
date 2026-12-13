@@ -16,6 +16,7 @@
 
 #pragma once
 
+#include <common/Lifetime.hpp>
 #include <common/NumUtil.hpp>
 #include <common/Protocol.hpp>
 #include <common/Rectangle.hpp>
@@ -558,10 +559,10 @@ public:
     const Util::Rectangle& toAABBox() const { return _aabbox; }
     bool getCombined() const { return _isCombined; }
 
-    const std::vector<TileDesc>& getTiles() const { return _tiles; }
+    const std::vector<TileDesc>& getTiles() const LIFETIME_BOUND { return _tiles; }
 
     // for DocumentBroker::handleTileCombinedRequest
-    std::vector<TileDesc>& getTiles() { return _tiles; }
+    std::vector<TileDesc>& getTiles() LIFETIME_BOUND { return _tiles; }
     void setHasOldWireId() { _hasOldWids = true; }
 
     void setCanonicalViewId(CanonicalViewId viewId)

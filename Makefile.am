@@ -467,6 +467,7 @@ shared_headers = \
                  common/JsonUtil.hpp \
                  common/Landlock.hpp \
                  common/LangUtil.hpp \
+                 common/Lifetime.hpp \
                  common/LoadCommand.hpp \
                  common/Log.hpp \
                  common/Message.hpp \
