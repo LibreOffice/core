@@ -826,7 +826,8 @@ void PPTShape::addShape(
             if (xShapes.is())
             {
                 // temporarily remember setting
-                NamedShapePairs* pDiagramFontHeights(rFilterBase.getDiagramFontHeights());
+                std::shared_ptr<NamedShapePairs> pDiagramFontHeights(
+                    rFilterBase.getDiagramFontHeights());
 
                 // for shapes unequal to FRAMETYPE_DIAGRAM do
                 // disable DiagramFontHeights recording

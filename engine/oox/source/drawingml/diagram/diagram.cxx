@@ -741,6 +741,11 @@ oox::core::ContextHandlerRef DiagramShapeCounter::onCreateContext(sal_Int32 nEle
 }
 }
 
+std::shared_ptr<oox::core::NamedShapePairs> getDiagramFontHeights(const DiagramPtr& rDiagram)
+{
+    return std::shared_ptr<oox::core::NamedShapePairs>(rDiagram, &rDiagram->getDiagramFontHeights());
+}
+
 void loadDiagram( ShapePtr const & pShape,
                   core::XmlFilterBase& rFilter,
                   const OUString& rDataModelPath,
@@ -751,156 +756,146 @@ void loadDiagram( ShapePtr const & pShape,
 {
     DiagramPtr pDiagram = std::make_shared<SmartArtDiagram>();
 
-    try
+    // set DiagramFontHeights at filter
+    rFilter.setDiagramFontHeights(getDiagramFontHeights(pDiagram));
+
+    // data
+    if( !rDataModelPath.isEmpty() )
     {
-        // set DiagramFontHeights at filter
-        rFilter.setDiagramFontHeights(&pDiagram->getDiagramFontHeights());
+        rtl::Reference< core::FragmentHandler > xRefDataModel(
+                new DiagramDataFragmentHandler( rFilter, rDataModelPath, pDiagram->getData() ));
 
-        // data
-        if( !rDataModelPath.isEmpty() )
+        importFragment(rFilter,
+                       loadFragment(rFilter,xRefDataModel),
+                       svx::diagram::DomMapFlag::OOXData,
+                       pDiagram,
+                       xRefDataModel);
+
+        cpo::uno::Sequence<cpo::uno::Sequence<cpo::uno::Any>> aDataImageRelsMap(
+            pShape->resolveRelationshipsOfTypeFromOfficeDoc(
+                rFilter, xRefDataModel->getFragmentPath(), u"image"));
+        cpo::uno::Sequence<cpo::uno::Sequence<cpo::uno::Any>> aDataHlinkRelsMap(
+            pShape->resolveRelationshipsOfTypeFromOfficeDoc(
+                rFilter, xRefDataModel->getFragmentPath(), u"hlink"));
+
+        pDiagram->setOOXDomValue(svx::diagram::DomMapFlag::OOXDataImageRels,
+                                 cpo::uno::Any(aDataImageRelsMap));
+        pDiagram->setOOXDomValue(svx::diagram::DomMapFlag::OOXDataHlinkRels,
+                                 cpo::uno::Any(aDataHlinkRelsMap));
+
+        // Pass the info to pShape
+        for (auto const& extDrawing : pDiagram->getData()->getExtDrawings())
         {
-            rtl::Reference< core::FragmentHandler > xRefDataModel(
-                    new DiagramDataFragmentHandler( rFilter, rDataModelPath, pDiagram->getData() ));
+            OUString aFragmentPath = rRelations.getFragmentPathFromRelId(extDrawing);
+            // Ignore RelIds which don't resolve to a fragment path.
+            if (aFragmentPath.isEmpty())
+                continue;
 
-            importFragment(rFilter,
-                           loadFragment(rFilter,xRefDataModel),
-                           svx::diagram::DomMapFlag::OOXData,
-                           pDiagram,
-                           xRefDataModel);
+            sal_Int32 nCounter = 0;
+            rtl::Reference<core::FragmentHandler> xCounter(
+                new DiagramShapeCounter(rFilter, aFragmentPath, nCounter));
+            rFilter.importFragment(xCounter);
+            // Ignore ext drawings which don't actually have any shapes.
+            if (nCounter == 0)
+                continue;
 
-            cpo::uno::Sequence<cpo::uno::Sequence<cpo::uno::Any>> aDataImageRelsMap(
-                pShape->resolveRelationshipsOfTypeFromOfficeDoc(
-                    rFilter, xRefDataModel->getFragmentPath(), u"image"));
-            cpo::uno::Sequence<cpo::uno::Sequence<cpo::uno::Any>> aDataHlinkRelsMap(
-                pShape->resolveRelationshipsOfTypeFromOfficeDoc(
-                    rFilter, xRefDataModel->getFragmentPath(), u"hlink"));
-
-            pDiagram->setOOXDomValue(svx::diagram::DomMapFlag::OOXDataImageRels,
-                                     cpo::uno::Any(aDataImageRelsMap));
-            pDiagram->setOOXDomValue(svx::diagram::DomMapFlag::OOXDataHlinkRels,
-                                     cpo::uno::Any(aDataHlinkRelsMap));
-
-            // Pass the info to pShape
-            for (auto const& extDrawing : pDiagram->getData()->getExtDrawings())
-            {
-                OUString aFragmentPath = rRelations.getFragmentPathFromRelId(extDrawing);
-                // Ignore RelIds which don't resolve to a fragment path.
-                if (aFragmentPath.isEmpty())
-                    continue;
-
-                sal_Int32 nCounter = 0;
-                rtl::Reference<core::FragmentHandler> xCounter(
-                    new DiagramShapeCounter(rFilter, aFragmentPath, nCounter));
-                rFilter.importFragment(xCounter);
-                // Ignore ext drawings which don't actually have any shapes.
-                if (nCounter == 0)
-                    continue;
-
-                pShape->addExtDrawingRelId(extDrawing);
-            }
+            pShape->addExtDrawingRelId(extDrawing);
         }
+    }
 
-        // Layout: always import to allow editing in the future. It's needed for
-        // DiagramHelper_oox::reLayout to re-create the oox::Shape(s) for the
-        // model. Without importing these the diagram model will be not complete.
-        // NOTE: This also adds the DomMaps to rMainDomMap, so the lines
-        //     DiagramDomMap& rMainDomMap = pDiagram->getDomMap();
-        //     rMainDomMap[u"OOXLayout"_ustr] = loadFragment(rFilter,rLayoutPath);
-        //     rMainDomMap[u"OOXStyle"_ustr] = loadFragment(rFilter,rQStylePath);
-        // which were used before if !pShape->getExtDrawings().empty() are not
-        // needed
-        if (!rLayoutPath.isEmpty())
-        {
-            rtl::Reference< core::FragmentHandler > xRefLayout(
-                    new DiagramLayoutFragmentHandler( *pDiagram, rFilter, rLayoutPath, pDiagram->getLayout()));
+    // Layout: always import to allow editing in the future. It's needed for
+    // DiagramHelper_oox::reLayout to re-create the oox::Shape(s) for the
+    // model. Without importing these the diagram model will be not complete.
+    // NOTE: This also adds the DomMaps to rMainDomMap, so the lines
+    //     DiagramDomMap& rMainDomMap = pDiagram->getDomMap();
+    //     rMainDomMap[u"OOXLayout"_ustr] = loadFragment(rFilter,rLayoutPath);
+    //     rMainDomMap[u"OOXStyle"_ustr] = loadFragment(rFilter,rQStylePath);
+    // which were used before if !pShape->getExtDrawings().empty() are not
+    // needed
+    if (!rLayoutPath.isEmpty())
+    {
+        rtl::Reference< core::FragmentHandler > xRefLayout(
+                new DiagramLayoutFragmentHandler( *pDiagram, rFilter, rLayoutPath, pDiagram->getLayout()));
 
-            importFragment(rFilter,
-                    loadFragment(rFilter,xRefLayout),
-                    svx::diagram::DomMapFlag::OOXLayout,
-                    pDiagram,
-                    xRefLayout);
-        }
-
-        // Style: same as for Layout (above)
-        if( !rQStylePath.isEmpty() )
-        {
-            rtl::Reference< core::FragmentHandler > xRefQStyle(
-                    new DiagramQStylesFragmentHandler( rFilter, rQStylePath, pDiagram->getStyles() ));
-
-            importFragment(rFilter,
-                    loadFragment(rFilter,xRefQStyle),
-                    svx::diagram::DomMapFlag::OOXStyle,
-                    pDiagram,
-                    xRefQStyle);
-        }
-
-        // colors
-        if( !rColorStylePath.isEmpty() )
-        {
-            rtl::Reference< core::FragmentHandler > xRefColorStyle(
-                new ColorFragmentHandler( rFilter, rColorStylePath, pDiagram->getColors() ));
-
-            importFragment(rFilter,
-                loadFragment(rFilter,xRefColorStyle),
-                svx::diagram::DomMapFlag::OOXColor,
+        importFragment(rFilter,
+                loadFragment(rFilter,xRefLayout),
+                svx::diagram::DomMapFlag::OOXLayout,
                 pDiagram,
-                xRefColorStyle);
-        }
+                xRefLayout);
+    }
 
-        if( !pDiagram->getData()->getExtDrawings().empty() )
+    // Style: same as for Layout (above)
+    if( !rQStylePath.isEmpty() )
+    {
+        rtl::Reference< core::FragmentHandler > xRefQStyle(
+                new DiagramQStylesFragmentHandler( rFilter, rQStylePath, pDiagram->getStyles() ));
+
+        importFragment(rFilter,
+                loadFragment(rFilter,xRefQStyle),
+                svx::diagram::DomMapFlag::OOXStyle,
+                pDiagram,
+                xRefQStyle);
+    }
+
+    // colors
+    if( !rColorStylePath.isEmpty() )
+    {
+        rtl::Reference< core::FragmentHandler > xRefColorStyle(
+            new ColorFragmentHandler( rFilter, rColorStylePath, pDiagram->getColors() ));
+
+        importFragment(rFilter,
+            loadFragment(rFilter,xRefColorStyle),
+            svx::diagram::DomMapFlag::OOXColor,
+            pDiagram,
+            xRefColorStyle);
+    }
+
+    if( !pDiagram->getData()->getExtDrawings().empty() )
+    {
+        const DiagramColorMap::const_iterator aColor = pDiagram->getColors().find(u"node0"_ustr);
+        if( aColor != pDiagram->getColors().end()
+            && !aColor->second.maTextFillColors.maColors.empty())
         {
-            const DiagramColorMap::const_iterator aColor = pDiagram->getColors().find(u"node0"_ustr);
-            if( aColor != pDiagram->getColors().end()
-                && !aColor->second.maTextFillColors.maColors.empty())
-            {
-                // TODO(F1): well, actually, there might be *several* color
-                // definitions in it, after all it's called list.
-                pShape->setFontRefColorForNodes(
-                    DiagramColor::getColorByIndex(aColor->second.maTextFillColors, -1, 0));
-            }
+            // TODO(F1): well, actually, there might be *several* color
+            // definitions in it, after all it's called list.
+            pShape->setFontRefColorForNodes(
+                DiagramColor::getColorByIndex(aColor->second.maTextFillColors, -1, 0));
         }
+    }
 
-        // collect data, init maps
-        // for Diagram import, do - for now - NOT clear all oox::drawingml::Shape
-        pDiagram->getData()->buildDiagramDataModel(false);
+    // collect data, init maps
+    // for Diagram import, do - for now - NOT clear all oox::drawingml::Shape
+    pDiagram->getData()->buildDiagramDataModel(false);
 #ifdef DBG_UTIL
-        pDiagram->getData()->dump();
+    pDiagram->getData()->dump();
 #endif
 
-        // diagram loaded. now lump together & attach to shape
-        // create own geometry if extLst is not present (no geometric
-        // representation is available in file). This will - if false -
-        // just create the BackgroundShape.
-        // NOTE: Need to use pShape->getExtDrawings() here, this is the
-        // already *filtered* version, see usage of DiagramShapeCounter
-        // above. Moving to local bool, there might more conditions show
-        // up
-        static bool bIgnoreExtDrawings(nullptr != std::getenv("DIAGRAM_IGNORE_EXTDRAWINGS"));
-        const bool bCreate(bIgnoreExtDrawings || pShape->getExtDrawings().empty());
-        // the text font of the theme, the layout measures the text with it
-        if (const std::shared_ptr<::oox::drawingml::Theme> pTheme = rFilter.getCurrentThemePtr();
-            pTheme && pTheme->getTheme())
-            pDiagram->setTextFont(pTheme->getTheme()->getFontScheme().getMinorLatin().maTypeface);
-        pDiagram->createShapeHierarchyFromModel(pShape, bCreate);
+    // diagram loaded. now lump together & attach to shape
+    // create own geometry if extLst is not present (no geometric
+    // representation is available in file). This will - if false -
+    // just create the BackgroundShape.
+    // NOTE: Need to use pShape->getExtDrawings() here, this is the
+    // already *filtered* version, see usage of DiagramShapeCounter
+    // above. Moving to local bool, there might more conditions show
+    // up
+    static bool bIgnoreExtDrawings(nullptr != std::getenv("DIAGRAM_IGNORE_EXTDRAWINGS"));
+    const bool bCreate(bIgnoreExtDrawings || pShape->getExtDrawings().empty());
+    // the text font of the theme, the layout measures the text with it
+    if (const std::shared_ptr<::oox::drawingml::Theme> pTheme = rFilter.getCurrentThemePtr();
+        pTheme && pTheme->getTheme())
+        pDiagram->setTextFont(pTheme->getTheme()->getFontScheme().getMinorLatin().maTypeface);
+    pDiagram->createShapeHierarchyFromModel(pShape, bCreate);
 
-        // Get the oox::Theme definition and - if available - move/secure the
-        // original ImportData directly to the Diagram ModelData
-        std::shared_ptr<::oox::drawingml::Theme> aTheme(rFilter.getCurrentThemePtr());
-        if(aTheme)
-            pDiagram->getData()->setThemeDocument(aTheme->getFragment());
+    // Get the oox::Theme definition and - if available - move/secure the
+    // original ImportData directly to the Diagram ModelData
+    std::shared_ptr<::oox::drawingml::Theme> aTheme(rFilter.getCurrentThemePtr());
+    if(aTheme)
+        pDiagram->getData()->setThemeDocument(aTheme->getFragment());
 
-        // Prepare support for the advanced DiagramHelper using Diagram & Theme data
-        // This is where pDiagram is moved to where it will stay, else it wil get
-        // cleaned up (what is intended)
-        pShape->prepareDiagramHelper(pDiagram, rFilter.getCurrentThemePtr());
-    }
-    catch (...)
-    {
-        // unset DiagramFontHeights at filter if there was a failure
-        // to avoid dangling pointer
-        rFilter.setDiagramFontHeights(nullptr);
-        throw;
-    }
+    // Prepare support for the advanced DiagramHelper using Diagram & Theme data
+    // This is where pDiagram is moved to where it will stay, else it wil get
+    // cleaned up (what is intended)
+    pShape->prepareDiagramHelper(pDiagram, rFilter.getCurrentThemePtr());
 }
 
 oox::drawingml::Color DiagramColor::getColorByIndex(const DiagramColorList& rList,

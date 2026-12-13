@@ -202,7 +202,7 @@ struct XmlFilterBaseImpl
     FastParser                     maFastParser;
     RelationsMap                   maRelationsMap;
     const NamespaceMap&            mrNamespaceMap;
-    NamedShapePairs* mpDiagramFontHeights = nullptr;
+    std::weak_ptr<NamedShapePairs> mpDiagramFontHeights;
     /// Package path of each linked chart data file in the GrabBag, and the path it is written to.
     std::unordered_map<OUString, OUString> maLinkedChartEmbeddings;
     /// Package paths reserved for parts of this export, in lowercase.
@@ -1139,12 +1139,16 @@ void XmlFilterBase::setMissingExtDrawing()
     mbMissingExtDrawing = true;
 }
 
-void XmlFilterBase::setDiagramFontHeights(NamedShapePairs* pDiagramFontHeights)
+void XmlFilterBase::setDiagramFontHeights(
+    const std::shared_ptr<NamedShapePairs>& pDiagramFontHeights)
 {
     mxImpl->mpDiagramFontHeights = pDiagramFontHeights;
 }
 
-NamedShapePairs* XmlFilterBase::getDiagramFontHeights() { return mxImpl->mpDiagramFontHeights; }
+std::shared_ptr<NamedShapePairs> XmlFilterBase::getDiagramFontHeights()
+{
+    return mxImpl->mpDiagramFontHeights.lock();
+}
 
 OUString XmlFilterBase::getNamespaceURL(sal_Int32 nNSID) const
 {

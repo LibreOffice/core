@@ -393,7 +393,7 @@ void DiagramHelper_oox::reLayout()
     xFilter->setTargetDocument(aComponentModel);
 
     // set DiagramFontHeights
-    xFilter->setDiagramFontHeights(&mpDiagramPtr->getDiagramFontHeights());
+    xFilter->setDiagramFontHeights(getDiagramFontHeights(mpDiagramPtr));
 
     // Prepare the target for the to-be-created XShapes
     uno::Reference<drawing::XShapes> xShapes(accessRootShape(), uno::UNO_QUERY_THROW);
