@@ -67,6 +67,14 @@ class TextSelections {
 		return viewed.pX2 - (x - viewed.pX1);
 	}
 
+	// The middle of the text line at one end of the selection, as [x, y] where handles are placed.
+	private static textPosition(rectangle: cool.SimpleRectangle): number[] {
+		return [
+			this.mirrorForRTL(rectangle.pX1),
+			(rectangle.pY1 + rectangle.pY2) / 2,
+		];
+	}
+
 	private static handlePositions(
 		startRectangle: cool.SimpleRectangle,
 		endRectangle: cool.SimpleRectangle,
@@ -97,6 +105,13 @@ class TextSelections {
 		return start.y < end.y || (start.y <= end.y && start.x < end.x);
 	}
 
+	private static standsOnStart(
+		handle: TextSelectionHandle,
+		tradePlaces: boolean,
+	): boolean {
+		return (handle === this.start) !== tradePlaces;
+	}
+
 	// The handle that moves the cursor takes the end that the engine marks as holding the cursor.
 	private static assignHandles(tradePlaces: boolean) {
 		const onStart = tradePlaces ? this.end : this.start;
@@ -104,8 +119,22 @@ class TextSelections {
 			this.switchStartEndHandles();
 	}
 
-	public static startHandleDrag() {
+	// Returns the place in the text that the handle stands on, null when the selection has no ends.
+	public static startHandleDrag(handle: TextSelectionHandle): number[] | null {
 		this.handleDragged = true;
+
+		if (this.startRectangle === null || this.endRectangle === null) return null;
+
+		const tradePlaces = this.handlesTradePlaces(
+			this.startRectangle,
+			this.endRectangle,
+		);
+
+		return this.textPosition(
+			this.standsOnStart(handle, tradePlaces) ?
+				this.startRectangle
+			:	this.endRectangle,
+		);
 	}
 
 	public static endHandleDrag() {
@@ -209,12 +238,12 @@ class TextSelections {
 		);
 		this.assignHandles(tradePlaces);
 
-		if (tradePlaces) {
-			this.start.setPosition(positions.end.x, positions.end.y);
-			this.end.setPosition(positions.start.x, positions.start.y);
-		} else {
-			this.start.setPosition(positions.start.x, positions.start.y);
-			this.end.setPosition(positions.end.x, positions.end.y);
+		for (const handle of [this.start, this.end]) {
+			const position =
+				this.standsOnStart(handle, tradePlaces) ?
+					positions.start
+				:	positions.end;
+			handle.setPosition(position.x, position.y);
 		}
 
 		// Schedule a redraw if there's not any.

@@ -31,18 +31,16 @@ class TextSelectionHandle extends HTMLObjectSection {
 		classes.toggle('text-selection-handle-end', !atStart);
 	}
 
-	// Sends the finger position to the engine, which reports the new ends of the selection.
+	// Sends the place in the text for the finger to the engine, which reports the new ends of the
+	// selection.
 	private dragTo(point: cool.SimplePoint) {
-		TextSelections.startHandleDrag();
-
-		let x = this.position[0] + point.pX;
-		const y = this.position[1] + point.pY;
-
+		const finger = [this.position[0] + point.pX, this.position[1] + point.pY];
 		const type = this.movesCursor() ? 'end' : 'start';
-		if (type === 'start')
-			x += 30 / app.dpiScale;
 
-		this.drag.moveTo(type, [x, y], (viewX) => TextSelections.mirrorForRTL(viewX));
+		this.drag.moveTo(type, finger, () => {
+			const textPosition = TextSelections.startHandleDrag(this) ?? this.position;
+			return [finger[0] - textPosition[0], finger[1] - textPosition[1]];
+		}, (x) => TextSelections.mirrorForRTL(x));
 	}
 
 	private endDrag() {

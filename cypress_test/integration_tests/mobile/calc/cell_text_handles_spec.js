@@ -39,12 +39,8 @@ describe(['tagmobile'], 'Text selection handles in a cell being edited.', functi
 		return win.app.getTextEditArea().pX2 - view.pX2;
 	}
 
-	// Edit the first cell with the given text and select its first word, so the handles show.
-	function editFirstCellAndSelectFirstWord(win, text) {
-		calcHelper.clickOnFirstCell();
-		helper.typeIntoDocument(text + '{enter}');
-		calcHelper.dblClickOnFirstCell();
-		cy.cGet(formulaText).should('have.text', text);
+	// Select the first word of the line at partOfHeight of the first cell, which is being edited.
+	function selectFirstWordInFirstCell(win, partOfHeight) {
 		helper.waitForTimers(win, 'clicktimer');
 		helper.processToIdle(win);
 
@@ -52,7 +48,7 @@ describe(['tagmobile'], 'Text selection handles in a cell being edited.', functi
 		cy.then(function() {
 			var cell = win.app.map._docLayer.sheetGeometry.getCellSimpleRectangle(0, 0);
 			var x = Math.round(cell.x1 + 200);
-			var y = Math.round((cell.y1 + cell.y2) / 2);
+			var y = Math.round(cell.y1 + (cell.y2 - cell.y1) * partOfHeight);
 			win.app.map._docLayer._postMouseEvent('buttondown', x, y, 2, 1, 0);
 			win.app.map._docLayer._postMouseEvent('buttonup', x, y, 2, 1, 0);
 		});
@@ -62,6 +58,15 @@ describe(['tagmobile'], 'Text selection handles in a cell being edited.', functi
 		// Moves are dropped while the click timer is pending.
 		helper.waitForTimers(win, 'clicktimer');
 		helper.processToIdle(win);
+	}
+
+	// Edit the first cell with the given text and select its first word, so the handles show.
+	function editFirstCellAndSelectFirstWord(win, text) {
+		calcHelper.clickOnFirstCell();
+		helper.typeIntoDocument(text + '{enter}');
+		calcHelper.dblClickOnFirstCell();
+		cy.cGet(formulaText).should('have.text', text);
+		selectFirstWordInFirstCell(win, 1 / 2);
 	}
 
 	// Hold the end handle at the right edge of the view until the view shows the end of the
@@ -123,16 +128,32 @@ describe(['tagmobile'], 'Text selection handles in a cell being edited.', functi
 		return [rectangle.pX1, rectangle.pY1];
 	}
 
-	it('Dragging a handle updates the selection', function() {
+	it('Dragging a handle along a line of text updates the selection on that line', function() {
 		var win = this.win;
+		var firstLine = 'some words on the first line';
+		var secondLine = 'and more words on the second line';
 
-		editFirstCellAndSelectFirstWord(win, longText);
+		// A modifier stays pressed until the end of a type call, so the line break is typed alone.
+		calcHelper.clickOnFirstCell();
+		helper.typeIntoDocument(firstLine);
+		helper.typeIntoDocument('{ctrl}{enter}');
+		helper.typeIntoDocument(secondLine + '{enter}');
+		// A quarter of the height of the cell is the middle of the first of its two lines.
+		helper.typeIntoInputField(helper.addressInputSelector, 'A1');
+		calcHelper.clickOnFirstCell(false, true, 'A1', 1 / 4);
+		cy.cGet(formulaText).should('contain.text', firstLine);
+		cy.cGet(formulaText).should('contain.text', secondLine);
+		selectFirstWordInFirstCell(win, 1 / 4);
 
 		var endBefore;
 		var target;
 
 		cy.cGet(endHandle).then(function($handle) {
 			endBefore = selectionEnd(win);
+			// The selection is on the first line.
+			var cell = win.app.map._docLayer.sheetGeometry.getCellSimpleRectangle(0, 0);
+			expect(endBefore[1]).to.be.lessThan((cell.pY1 + cell.pY2) / 2);
+			// The middle of the handle is below the first line of the text.
 			var handle = center($handle);
 			target = [handle[0] + 40, handle[1]];
 
@@ -146,6 +167,7 @@ describe(['tagmobile'], 'Text selection handles in a cell being edited.', functi
 			return cy.wrap(null).should(function() {
 				expect(win.app.sectionContainer.isDraggingSomething()).to.be.true;
 				expect(selectionEnd(win)[0]).to.be.greaterThan(endBefore[0]);
+				expect(selectionEnd(win)[1]).to.equal(endBefore[1]);
 			});
 		});
 
@@ -155,7 +177,11 @@ describe(['tagmobile'], 'Text selection handles in a cell being edited.', functi
 
 		helper.processToIdle(win);
 		helper.textSelectionShouldExist();
-		cy.cGet(formulaText).should('have.text', longText);
+		cy.then(function() {
+			expect(selectionEnd(win)[1]).to.equal(endBefore[1]);
+		});
+		cy.cGet(formulaText).should('contain.text', firstLine);
+		cy.cGet(formulaText).should('contain.text', secondLine);
 	});
 
 	it('The sheet scrolls to the end of the edit area of a long text and stops there', function() {
