@@ -815,7 +815,7 @@ class LOUtil {
 		element.addEventListener('dragstart', (event: DragEvent) => {
 			const selection = document.getSelection();
 			const text = selection?.toString();
-			if (!event.dataTransfer || !text) return;
+			if (!event.dataTransfer || !selection || !text) return;
 
 			const holder = document.createElement('div');
 			for (let i = 0; i < selection.rangeCount; i++)
