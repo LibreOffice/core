@@ -956,6 +956,11 @@ std::optional<SvXMLNamespaceMap> SvXMLImport::processNSAttributes(
 
 void SAL_CALL SvXMLImport::characters( const OUString& rChars )
 {
+    if (maContexts.empty())
+    {
+        SAL_WARN("xmloff.core", "SvXMLImport::characters: no context left");
+        return;
+    }
     maContexts.top()->characters( rChars );
 }
 
