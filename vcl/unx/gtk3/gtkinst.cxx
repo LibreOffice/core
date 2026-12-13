@@ -12242,7 +12242,7 @@ private:
     GtkLinkButton* m_pButton;
     gulong m_nSignalId;
 
-    static bool signalActivateLink(GtkButton*, gpointer widget)
+    static gboolean signalActivateLink(GtkButton*, gpointer widget)
     {
         GtkInstanceLinkButton* pThis = static_cast<GtkInstanceLinkButton*>(widget);
         SolarMutexGuard aGuard;
