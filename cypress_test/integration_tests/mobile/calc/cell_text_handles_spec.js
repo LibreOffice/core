@@ -89,22 +89,24 @@ describe(['tagmobile'], 'Text selection handles in a cell being edited.', functi
 	it('The sheet stays in place while a handle is held at the edge of the view', function() {
 		var win = this.win;
 		var viewBefore;
+		var handleBefore;
 		var edge;
 
 		editFirstCellAndSelectFirstWord(win, 'some words');
 
 		cy.cGet(endHandle).then(function($handle) {
 			viewBefore = viewTopLeft(win);
-			var handle = center($handle);
-			edge = [handle[0], canvasRectangle(win).bottom - intoTheBand];
+			handleBefore = center($handle);
+			edge = [handleBefore[0], canvasRectangle(win).bottom - intoTheBand];
 
-			cy.cGet('body').realMouseDown({ x: handle[0], y: handle[1] });
+			cy.cGet('body').realMouseDown({ x: handleBefore[0], y: handleBefore[1] });
 			cy.cGet('body').realMouseMove(edge[0], edge[1]);
 		});
 
-		// The handle has followed the pointer to the edge.
+		// The handle stays on the line of text while the finger is far below it.
 		cy.cGet(endHandle).should(function($handle) {
-			expect($handle[0].getBoundingClientRect().top).to.be.closeTo(edge[1], 30);
+			expect(center($handle)[1]).to.be.closeTo(handleBefore[1], 30);
+			expect(edge[1]).to.be.greaterThan(handleBefore[1] + 100);
 		});
 
 		cy.then(function() {
@@ -114,6 +116,46 @@ describe(['tagmobile'], 'Text selection handles in a cell being edited.', functi
 
 			cy.cGet('body').realMouseUp({ x: edge[0], y: edge[1] });
 		});
+	});
+
+	function selectionEnd(win) {
+		var rectangle = win.TextSelections.getEndRectangle();
+		return [rectangle.pX1, rectangle.pY1];
+	}
+
+	it('Dragging a handle updates the selection', function() {
+		var win = this.win;
+
+		editFirstCellAndSelectFirstWord(win, longText);
+
+		var endBefore;
+		var target;
+
+		cy.cGet(endHandle).then(function($handle) {
+			endBefore = selectionEnd(win);
+			var handle = center($handle);
+			target = [handle[0] + 40, handle[1]];
+
+			cy.cGet('body').realMouseDown({ x: handle[0], y: handle[1] });
+			cy.cGet('body').realMouseMove(handle[0] + 20, handle[1]);
+			cy.cGet('body').realMouseMove(target[0], target[1]);
+		});
+
+		// Before the mouse up.
+		cy.then(function() {
+			return cy.wrap(null).should(function() {
+				expect(win.app.sectionContainer.isDraggingSomething()).to.be.true;
+				expect(selectionEnd(win)[0]).to.be.greaterThan(endBefore[0]);
+			});
+		});
+
+		cy.then(function() {
+			cy.cGet('body').realMouseUp({ x: target[0], y: target[1] });
+		});
+
+		helper.processToIdle(win);
+		helper.textSelectionShouldExist();
+		cy.cGet(formulaText).should('have.text', longText);
 	});
 
 	it('The sheet scrolls to the end of the edit area of a long text and stops there', function() {

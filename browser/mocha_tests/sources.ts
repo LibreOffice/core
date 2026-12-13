@@ -303,6 +303,7 @@
 /// <reference path="../src/canvas/sections/CellCursorSection.ts" />
 /// <reference path="../src/canvas/sections/CellSelectionHandleSection.ts" />
 /// <reference path="../src/canvas/sections/CalcValidityDropDownSection.ts" />
+/// <reference path="../src/canvas/sections/TextHandleDrag.ts" />
 /// <reference path="../src/canvas/sections/TextSelectionHandleSection.ts" />
 /// <reference path="../src/canvas/sections/TextSelectionSection.ts" />
 /// <reference path="../src/canvas/sections/OtherViewGraphicSelectionSection.ts" />

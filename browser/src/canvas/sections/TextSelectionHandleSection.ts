@@ -17,6 +17,8 @@ class TextSelectionHandle extends HTMLObjectSection {
 		super(sectionName, objectWidth, objectHeight, documentPosition, extraClass, showSection);
 	}
 
+	private drag = new TextHandleDrag();
+
 	// True for the handle that moves the cursor of the text selection, false for the handle that
 	// moves its anchor.
 	movesCursor(): boolean {
@@ -29,12 +31,30 @@ class TextSelectionHandle extends HTMLObjectSection {
 		classes.toggle('text-selection-handle-end', !atStart);
 	}
 
+	// Sends the finger position to the engine, which reports the new ends of the selection.
+	private dragTo(point: cool.SimplePoint) {
+		TextSelections.startHandleDrag();
+
+		let x = this.position[0] + point.pX;
+		const y = this.position[1] + point.pY;
+
+		const type = this.movesCursor() ? 'end' : 'start';
+		if (type === 'start')
+			x += 30 / app.dpiScale;
+
+		this.drag.moveTo(type, [x, y], (viewX) => TextSelections.mirrorForRTL(viewX));
+	}
+
+	private endDrag() {
+		this.drag.end();
+		TextSelections.endHandleDrag();
+	}
+
 	onDrag(point: cool.SimplePoint) {
 		const candidateX = Math.round((this.myTopLeft[0] + point.pX) / app.dpiScale);
 		const candidateY = Math.round((this.myTopLeft[1] + point.pY) / app.dpiScale);
 
-		this.sectionProperties.objectDiv.style.left = candidateX + 'px';
-		this.sectionProperties.objectDiv.style.top = candidateY + 'px';
+		this.dragTo(point);
 
 		// The scroll stays within the text being edited, where its area is known.
 		app.map.fire('handleautoscroll', {pos: { x: candidateX, y: candidateY }, map: app.map, limit: app.getTextEditArea()});
@@ -55,23 +75,12 @@ class TextSelectionHandle extends HTMLObjectSection {
 	}
 
 	onDragEnd(point: cool.SimplePoint) {
-		let x = this.position[0] + point.pX;
-		const y = this.position[1] + point.pY;
-		this.setPosition(x, y);
+		this.dragTo(point);
+		this.endDrag();
+	}
 
-		app.map.fire('scrollvelocity', {vx: 0, vy: 0});
-		const type = this.movesCursor() ? 'end' : 'start';
-
-		if (type === 'start')
-			x += 30 / app.dpiScale;
-
-		if (!app.map._docLayer.isCalcRTL()) {
-			app.map._docLayer._postSelectTextEvent(type, Math.round(x * app.pixelsToTwips), Math.round(y * app.pixelsToTwips));
-		}
-		else {
-			const referenceX = app.activeDocument.activeLayout.viewedRectangle.pX1 + (app.activeDocument.activeLayout.viewedRectangle.pX2 - this.position[0]);
-			app.map._docLayer._postSelectTextEvent(type, Math.round(referenceX * app.pixelsToTwips), Math.round(y * app.pixelsToTwips));
-		}
+	onDragCancel(): void {
+		this.endDrag();
 	}
 
 	onMouseMove(point: cool.SimplePoint, dragDistance: number[], e: MouseEvent): void {

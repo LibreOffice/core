@@ -20,6 +20,9 @@ class TextSelections {
 
 	private static active: boolean = false; // Is there a text selection or not.
 
+	// True while the user drags one of the handles.
+	private static handleDragged: boolean = false;
+
 	public static initiate() {
 		this.start = new TextSelectionHandle(
 			'selection_start_handle',
@@ -49,8 +52,7 @@ class TextSelections {
 		this.startRectangle = null;
 		this.endRectangle = null;
 		app.map.fire('textselectionchange', { active: this.active });
-		this.start.setShowSection(false);
-		this.end.setShowSection(false);
+		this.refreshHandles();
 
 		// Schedule a redraw if there's not any.
 		app.sectionContainer.requestReDraw();
@@ -102,6 +104,17 @@ class TextSelections {
 			this.switchStartEndHandles();
 	}
 
+	public static startHandleDrag() {
+		this.handleDragged = true;
+	}
+
+	public static endHandleDrag() {
+		if (!this.handleDragged) return;
+
+		this.handleDragged = false;
+		this.refreshHandles();
+	}
+
 	public static activate() {
 		if (this.active) return;
 
@@ -122,6 +135,12 @@ class TextSelections {
 
 	public static refreshHandles() {
 		if (!this.start) return;
+
+		// Both handles stay shown during a drag, also while the selection is empty.
+		if (this.handleDragged) {
+			this.updateMarkers();
+			return;
+		}
 
 		const shown = this.handlesWanted();
 		this.start.setShowSection(shown);
