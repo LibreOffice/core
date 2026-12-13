@@ -117,8 +117,13 @@
                 // wopiPort names the port of coolwsd when this page came
                 // through proxy.php on another port, so it replaces the port
                 // of the page rather than being appended to it.
+                // Behind the GitHub Codespaces tunnel, coolwsd reaches itself only at
+                // localhost, because the public address of the port asks for a sign-in.
+                const codespacesPort = window.location.hostname.match(/-(\d+)\.app\.github\.dev$/);
                 if (wopiPort)
                   wopiSrc = window.location.protocol + "//" + window.location.hostname + ':' + wopiPort;
+                else if (codespacesPort)
+                  wopiSrc = 'https://localhost:' + codespacesPort[1] + serviceRoot();
                 else
                   wopiSrc = localServer + serviceRoot();
                 wopiSrc += "/wopi/files/" + encodeURIComponent(filePath);
