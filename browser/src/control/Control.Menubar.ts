@@ -111,7 +111,6 @@ interface JQuery {
 class Menubar extends window.L.Control {
 	// TODO: Some mechanism to stop the need to copy duplicate menus (eg. Help, eg: mobiledrawing)
 	options: {
-        initial: MenuItem[];
         text: MenuItem[];
         presentation: MenuItem[];
         drawing: MenuItem[];
@@ -130,13 +129,6 @@ class Menubar extends window.L.Control {
         allowedRedlineManagementModeCommands: string[];
         allowedRedlineManagementModeActions: string[];
     } = {
-		initial: [
-			{name: _UNO('.uno:PickList')},
-			{name: _UNO('.uno:EditMenu')},
-			{name: _UNO('.uno:ViewMenu')},
-			{name: _UNO('.uno:InsertMenu')},
-			{name: _UNO('.uno:ToolsMenu')}
-		],
 		text:  [
 			{name: _UNO('.uno:PickList', 'text'), id: 'file', type: 'menu', accessibility: {combination: 'MF'}, menu: [
 				{name: _UNO('.uno:Save', 'text'), unoid: '.uno:Save', id: 'save', type: 'action'},
@@ -1668,7 +1660,8 @@ class Menubar extends window.L.Control {
 		if (!this._map['wopi'].DisablePresentation)
 			this.options.allowedViewModeActions = this.options.allowedViewModeActions.concat(['fullscreen-presentation', 'presentation-currentslide', 'present-in-window','presentation-in-console']);
 
-		this._initializeMenu(this.options.initial);
+		// The menus come in _onRefresh(), once the type of the document is known. Until then
+		// the menu bar is empty.
 
 		map.on('doclayerinit', this._onDocLayerInit, this);
 		this._onRefresh = this._onRefresh.bind(this);
@@ -1995,7 +1988,7 @@ class Menubar extends window.L.Control {
 		// handlers don't stack and one click doesn't fire 'select' twice.
 		$('#main-menu').smartmenus('destroy');
 
-		// clear initial menu
+		// clear the previous menus
 		if (this._menubarCont)
 			window.L.DomUtil.removeChildNodes(this._menubarCont);
 
