@@ -15,6 +15,9 @@ class TextSelections {
 	private static startRectangle: cool.SimpleRectangle | null = null; // This is the rectangle sent from the core side.
 	private static endRectangle: cool.SimpleRectangle | null = null; // This is the rectangle sent from the core side.
 
+	// True when the cursor of the selection is at its start, false when it is at its end.
+	private static cursorAtStart: boolean = false;
+
 	private static active: boolean = false; // Is there a text selection or not.
 
 	public static initiate() {
@@ -51,6 +54,52 @@ class TextSelections {
 
 		// Schedule a redraw if there's not any.
 		app.sectionContainer.requestReDraw();
+	}
+
+	// Mirrors x in the view on a right-to-left sheet.
+	public static mirrorForRTL(x: number): number {
+		if (!app.map._docLayer.isCalcRTL()) return x;
+
+		Util.ensureValue(app.activeDocument);
+		const viewed = app.activeDocument.activeLayout.viewedRectangle;
+		return viewed.pX2 - (x - viewed.pX1);
+	}
+
+	private static handlePositions(
+		startRectangle: cool.SimpleRectangle,
+		endRectangle: cool.SimpleRectangle,
+	) {
+		return {
+			start: {
+				x: Math.round(
+					this.mirrorForRTL(startRectangle.pX1) - 30 * app.dpiScale,
+				),
+				y: Math.round(startRectangle.pY2),
+			},
+			end: {
+				x: Math.round(this.mirrorForRTL(endRectangle.pX1)),
+				y: Math.round(endRectangle.pY2),
+			},
+		};
+	}
+
+	// True on a right-to-left sheet when the start of the selection is above its end, or on the
+	// same line and to the left of it. Each handle then stands on the other end.
+	private static handlesTradePlaces(
+		startRectangle: cool.SimpleRectangle,
+		endRectangle: cool.SimpleRectangle,
+	): boolean {
+		if (!app.map._docLayer.isCalcRTL()) return false;
+
+		const { start, end } = this.handlePositions(startRectangle, endRectangle);
+		return start.y < end.y || (start.y <= end.y && start.x < end.x);
+	}
+
+	// The handle that moves the cursor takes the end that the engine marks as holding the cursor.
+	private static assignHandles(tradePlaces: boolean) {
+		const onStart = tradePlaces ? this.end : this.start;
+		if (onStart.movesCursor() !== this.cursorAtStart)
+			this.switchStartEndHandles();
 	}
 
 	public static activate() {
@@ -106,13 +155,22 @@ class TextSelections {
 		return this.endRectangle ? this.endRectangle.clone() : null;
 	}
 
-	public static setStartRectangle(rectangle: cool.SimpleRectangle | null) {
+	// holdsCursor: the cursor of the selection is on this end, the anchor is on the other end.
+	public static setStartRectangle(
+		rectangle: cool.SimpleRectangle | null,
+		holdsCursor: boolean = false,
+	) {
 		this.startRectangle = rectangle;
+		if (rectangle !== null) this.cursorAtStart = holdsCursor;
 		this.updateMarkers();
 	}
 
-	public static setEndRectangle(rectangle: cool.SimpleRectangle | null) {
+	public static setEndRectangle(
+		rectangle: cool.SimpleRectangle | null,
+		holdsCursor: boolean = false,
+	) {
 		this.endRectangle = rectangle;
+		if (rectangle !== null) this.cursorAtStart = !holdsCursor;
 		this.updateMarkers();
 	}
 
@@ -121,58 +179,36 @@ class TextSelections {
 
 		if (this.startRectangle === null || this.endRectangle === null) return;
 
-		var startPos = { x: this.startRectangle.pX1, y: this.startRectangle.pY2 };
-		var endPos = { x: this.endRectangle.pX1, y: this.endRectangle.pY2 };
+		const positions = this.handlePositions(
+			this.startRectangle,
+			this.endRectangle,
+		);
 
-		if (app.map._docLayer.isCalcRTL()) {
-			Util.ensureValue(app.activeDocument);
-			// Mirror position from right to left.
-			startPos.x =
-				app.activeDocument.activeLayout.viewedRectangle.pX2 -
-				(startPos.x - app.activeDocument.activeLayout.viewedRectangle.pX1);
-			endPos.x =
-				app.activeDocument.activeLayout.viewedRectangle.pX2 -
-				(endPos.x - app.activeDocument.activeLayout.viewedRectangle.pX1);
-		}
+		const tradePlaces = this.handlesTradePlaces(
+			this.startRectangle,
+			this.endRectangle,
+		);
+		this.assignHandles(tradePlaces);
 
-		const oldStart = this.start.getPosition();
-		const oldEnd = this.end.getPosition();
-
-		startPos.x -= 30 * app.dpiScale;
-		this.start.setPosition(startPos.x, startPos.y);
-		const newStart = this.start.getPosition();
-
-		this.end.setPosition(endPos.x, endPos.y);
-		const newEnd = this.end.getPosition();
-
-		if (
-			app.map._docLayer.isCalcRTL() &&
-			(newStart.y < newEnd.y ||
-				(newStart.y <= newEnd.y && newStart.x < newEnd.x))
-		) {
-			// If the start handle is actually closer to the end of the selection, reverse positions (Right To Left case).
-			this.start.setPosition(newEnd.pX, newEnd.pY);
-			this.end.setPosition(newStart.pX, newStart.pY);
-		} else if (
-			!app.map._docLayer.isCalcRTL() &&
-			(oldEnd.distanceTo(newStart.toArray()) < 20 ||
-				oldStart.distanceTo(newEnd.toArray()) < 20)
-		) {
-			/*
-				If the start handle is actually closer to the end of the selection, reverse positions.
-				This seems to be a core side issue to me. I think the start and end positions are switched but the handlers aren't on the core side.
-			*/
-			this.switchStartEndHandles();
+		if (tradePlaces) {
+			this.start.setPosition(positions.end.x, positions.end.y);
+			this.end.setPosition(positions.start.x, positions.start.y);
+		} else {
+			this.start.setPosition(positions.start.x, positions.start.y);
+			this.end.setPosition(positions.end.x, positions.end.y);
 		}
 
 		// Schedule a redraw if there's not any.
 		app.sectionContainer.requestReDraw();
 	}
 
-	public static switchStartEndHandles() {
+	private static switchStartEndHandles() {
 		const temp = this.start;
 		this.start = this.end;
 		this.end = temp;
+
+		this.start.showAsStart(true);
+		this.end.showAsStart(false);
 	}
 
 	public static dispose() {

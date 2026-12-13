@@ -17,6 +17,18 @@ class TextSelectionHandle extends HTMLObjectSection {
 		super(sectionName, objectWidth, objectHeight, documentPosition, extraClass, showSection);
 	}
 
+	// True for the handle that moves the cursor of the text selection, false for the handle that
+	// moves its anchor.
+	movesCursor(): boolean {
+		return this.name === 'selection_end_handle';
+	}
+
+	showAsStart(atStart: boolean) {
+		const classes = this.getHTMLObject().classList;
+		classes.toggle('text-selection-handle-start', atStart);
+		classes.toggle('text-selection-handle-end', !atStart);
+	}
+
 	onDrag(point: cool.SimplePoint) {
 		const candidateX = Math.round((this.myTopLeft[0] + point.pX) / app.dpiScale);
 		const candidateY = Math.round((this.myTopLeft[1] + point.pY) / app.dpiScale);
@@ -48,7 +60,7 @@ class TextSelectionHandle extends HTMLObjectSection {
 		this.setPosition(x, y);
 
 		app.map.fire('scrollvelocity', {vx: 0, vy: 0});
-		const type = this.name === 'selection_start_handle' ? 'start' : 'end';
+		const type = this.movesCursor() ? 'end' : 'start';
 
 		if (type === 'start')
 			x += 30 / app.dpiScale;

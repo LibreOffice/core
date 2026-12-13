@@ -1649,8 +1649,8 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 					)
 				:	null;
 		};
-		TextSelections.setStartRectangle(handle(from));
-		TextSelections.setEndRectangle(handle(to));
+		TextSelections.setStartRectangle(handle(from), from === logical);
+		TextSelections.setEndRectangle(handle(to), to === logical);
 	}
 
 	// Apply an edit at the caret, record it for replay and move the caret. build gets the code
