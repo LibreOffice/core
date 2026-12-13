@@ -22,6 +22,8 @@
 #include <comphelper/processfactory.hxx>
 #include <rtl/math.hxx>
 
+#include <algorithm>
+
 #include <com/sun/star/lang/XServiceName.hpp>
 #include <com/sun/star/util/NumberFormatter.hpp>
 
@@ -78,7 +80,7 @@ void RegressionCurveCalculator::setRegressionProperties(
 {
     if( aPeriod < 0 )
         throw lang::IllegalArgumentException(u"aPeriod may not be < 0"_ustr, static_cast<cppu::OWeakObject*>(this), 3);
-    mDegree = aDegree;
+    mDegree = std::clamp<sal_Int32>(aDegree, 0, 100);
     mForceIntercept = aForceIntercept;
     mInterceptValue = aInterceptValue;
     mPeriod  = aPeriod;
