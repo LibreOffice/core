@@ -16,6 +16,7 @@
 #include "clang/AST/Expr.h"
 #include "clang/AST/ExprCXX.h"
 #include "clang/Basic/SourceManager.h"
+#include "clang/Sema/Sema.h"
 
 #include "config_clang.h"
 
@@ -199,6 +200,18 @@ inline clang::Type const * getClass(clang::MemberPointerType const * type) {
     return type->getQualifier()->getAsType();
 #else
     return type->getClass();
+#endif
+}
+
+inline bool isQualificationConversion(
+    clang::Sema & sema, clang::QualType FromType, clang::QualType ToType, bool CStyle,
+    bool &ObjCLifetimeConversion)
+{
+#if CLANG_VERSION >= 240000
+    return sema.getASTContext().isQualificationConversion(
+        FromType, ToType, CStyle, ObjCLifetimeConversion);
+#else
+    return sema.IsQualificationConversion(FromType, ToType, CStyle, ObjCLifetimeConversion);
 #endif
 }
 

@@ -214,7 +214,8 @@ bool RedundantCast::VisitImplicitCastExpr(const ImplicitCastExpr * expr) {
                 auto t3 = expr->getType().getCanonicalType();
                 bool ObjCLifetimeConversion;
                 if (t1.getTypePtr() == t3.getTypePtr()
-                    || (compiler.getSema().IsQualificationConversion(
+                    || (compat::isQualificationConversion(
+                            compiler.getSema(),
                             t1, t3, false, ObjCLifetimeConversion)
                         && (e->getType().getCanonicalType().getTypePtr()
                             != t3.getTypePtr())))
@@ -497,7 +498,8 @@ bool RedundantCast::VisitCXXStaticCastExpr(CXXStaticCastExpr const * expr) {
         bool ObjCLifetimeConversion;
         if (nonClassObjectType
             || (c1.getTypePtr() != c3.getTypePtr()
-                && !compiler.getSema().IsQualificationConversion(
+                && !compat::isQualificationConversion(
+                    compiler.getSema(),
                     c1, c3, false, ObjCLifetimeConversion)))
         {
             return true;
