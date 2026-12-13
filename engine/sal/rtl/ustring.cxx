@@ -465,6 +465,8 @@ retry:
 
             pTemp = rtl_uString_ImplAlloc( nNewLen );
             if (pTemp == nullptr) {
+                rtl_destroyTextToUnicodeConverter(hConverter);
+                *ppThis = nullptr;
                 if (pInfo != nullptr) {
                     *pInfo = RTL_TEXTTOUNICODE_INFO_ERROR |
                         RTL_TEXTTOUNICODE_INFO_DESTBUFFERTOOSMALL;
@@ -491,6 +493,8 @@ retry:
                     pTemp = rtl_uString_ImplAlloc( nNewLen );
                 }
                 if (pTemp == nullptr) {
+                    rtl_destroyTextToUnicodeConverter(hConverter);
+                    *ppThis = nullptr;
                     if (pInfo != nullptr) {
                         *pInfo = RTL_TEXTTOUNICODE_INFO_ERROR |
                             RTL_TEXTTOUNICODE_INFO_DESTBUFFERTOOSMALL;
