@@ -3144,6 +3144,7 @@ if test `uname -s` = "Darwin"; then
     fi
     AC_SUBST(HOMEBREW_PATH)
     AC_CONFIG_FILES([macos/coda/Config.xcconfig
+                     macos/coda/coda.xcodeproj/xcshareddata/xcschemes/coda.xcscheme
                      macos/coolwsd/gmake-wrapper.sh],
                     [chmod +x macos/coolwsd/gmake-wrapper.sh])
 fi
