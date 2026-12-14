@@ -1224,9 +1224,10 @@ body button:not(.ui-corner-all):not(.button):not(.button-primary):not(.unobutton
 
 /* Only in dialogs. A list is as tall as the rows core asks for, plus its header if it has one.
    It takes at most 40% of the window, or less when the dialog would not fit in the window
-   otherwise, so the list scrolls rather than the dialog, down to 150px. It is at least as wide as
-   the digits core asks for, up to 80% of the window. A list without a width from core keeps the
-   width of its content. */
+   otherwise, so the list scrolls rather than the dialog, down to 150px. A list with few rows keeps
+   that height, so the dialog keeps its size when the rows change. It is at least as wide as the
+   digits core asks for, up to 80% of the window. A list without a width from core keeps the width
+   of its content. */
 .jsdialog:not(.sidebar).ui-treeview {
 	--treeview-header-rows: 0;
 	--treeview-requested-height: calc(
@@ -1239,6 +1240,7 @@ body button:not(.ui-corner-all):not(.button):not(.button-primary):not(.unobutton
 		var(--dialog-list-max-height, 40vh)
 	);
 	max-height: var(--treeview-list-height);
+	min-height: max(100px, min(var(--treeview-requested-height), var(--treeview-list-height)));
 	min-width: min(calc(var(--treeview-width-chars, 0) * 1ch), 80vw);
 }
 
@@ -4841,10 +4843,10 @@ kbd .kbd--plus {
 	outline-offset: -2px;
 }
 
-/* Spelling dialog - error sentence (Widget.SpellSentence.ts) */
+/* Spelling dialog - error sentence (Widget.SpellSentence.ts). The box fills its grid column and is
+   six lines tall for every sentence, so the dialog keeps its size. A longer sentence scrolls. */
 .ui-spell-sentence {
-	min-height: calc(1.4em * 4);
-	max-height: 160px;
+	height: calc(1.4em * 6);
 	overflow: auto;
 	padding: 4px 6px;
 	border: 1px solid var(--color-border);
