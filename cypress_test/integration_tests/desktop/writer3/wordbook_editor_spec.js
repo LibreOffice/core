@@ -108,6 +108,19 @@ describe(['tagdesktop'], 'Editing the custom dictionaries.', function() {
 			.and('not.contain', 'technical.dic');
 	});
 
+	it('A built-in dictionary shows its words, and the view cannot change them.', function() {
+		openDictionaries();
+		settingsBody().contains('.builtin-wordbook-row', 'technical [All]').find('.view-icon').click();
+
+		settingsBody().find('.modal h2').should('have.text', 'technical [All]');
+		settingsBody().find('.modal #dicWordList').should('contain.text', 'Accenture');
+		settingsBody().find('.modal #languageSelect').should('be.disabled');
+		settingsBody().find('.modal .wordbook-add-button').should('not.exist');
+		settingsBody().find('.modal .wordbook-import-button').should('not.exist');
+		settingsBody().find('.modal #dicWordList .delete-icon').should('not.exist');
+		settingsBody().find('.modal .button-primary').should('not.exist');
+	});
+
 	it('After a delete, the focus is on the dictionary that took its place.', function() {
 		const emptyDictionary = 'OOoUserDict1\nlang: <none>\ntype: positive\n---\n';
 		cy.writeFile(userStore + '/alpha.dic', emptyDictionary);

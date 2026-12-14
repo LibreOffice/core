@@ -112,6 +112,9 @@ class WordBook {
 	private loadingModal: HTMLDivElement | null = null;
 	private currWordbookFile: WordbookFile;
 	private virtualWordList: VirtualWordList | null = null;
+	// Whether the open dictionary can be changed. A dictionary of the
+	// installation is only shown.
+	private editable = true;
 	private options = [
 		{
 			value: 'positive',
@@ -200,7 +203,7 @@ class WordBook {
 				);
 			}
 		});
-		listItemDiv.appendChild(delButton);
+		if (window.WordBook.editable) listItemDiv.appendChild(delButton);
 
 		container.appendChild(listItemDiv);
 	};
@@ -217,12 +220,20 @@ class WordBook {
 
 	// fileUri is where the stored wordbook is read from, empty for one just
 	// created.
+	// Shows the words of a dictionary of the installation, which cannot be
+	// changed: the editor without the controls that change it.
+	viewWordbook(title: string, wordbook: WordbookFile): void {
+		this.openWordbookEditor(title, wordbook, '', false);
+	}
+
 	openWordbookEditor(
 		fileName: string,
 		wordbook: WordbookFile,
 		fileUri: string = '',
+		editable: boolean = true,
 	): void {
 		this.currWordbookFile = wordbook;
+		this.editable = editable;
 		const openedWords = new Set(wordbook.words);
 		const modal = document.createElement('div');
 		modal.className = 'modal';
@@ -231,7 +242,7 @@ class WordBook {
 		modalContent.className = 'modal-content';
 
 		const titleEl = document.createElement('h2');
-		titleEl.textContent = `${fileName} (Edit)`;
+		titleEl.textContent = editable ? `${fileName} (Edit)` : fileName;
 		titleEl.style.textAlign = 'center';
 		modalContent.appendChild(titleEl);
 
@@ -249,6 +260,7 @@ class WordBook {
 		});
 
 		languageSelect.value = wordbook.language || '<none>';
+		languageSelect.disabled = !editable;
 
 		languageContainer.appendChild(languageSelect);
 		modalContent.appendChild(languageContainer);
@@ -258,6 +270,8 @@ class WordBook {
 
 		const currentDictType = wordbook.dictType || 'positive';
 		dictDropdownContainer.setAttribute('data-selected', currentDictType);
+		if (!editable)
+			dictDropdownContainer.classList.add('dic-dropdown-container--read-only');
 
 		const dictDropdownSelected = document.createElement('div');
 		dictDropdownSelected.className = 'dic-dropdown-selected';
@@ -321,6 +335,7 @@ class WordBook {
 		dictDropdownContainer.appendChild(dictDropdownList);
 
 		dictDropdownSelected.addEventListener('click', () => {
+			if (!editable) return;
 			if (dictDropdownList.style.display === 'none') {
 				populateDropdownList();
 				dictDropdownList.style.display = 'block';
@@ -376,7 +391,7 @@ class WordBook {
 			}
 		});
 		inputContainer.appendChild(addButton);
-		modalContent.appendChild(inputContainer);
+		if (editable) modalContent.appendChild(inputContainer);
 
 		const wordList = document.createElement('ul');
 		wordList.id = 'dicWordList';
@@ -430,10 +445,10 @@ class WordBook {
 			'wordbook-import-button',
 		);
 		importButton.addEventListener('click', () => importInput.click());
-		buttonContainer.appendChild(importButton);
+		if (editable) buttonContainer.appendChild(importButton);
 
 		const cancelButton = document.createElement('button');
-		cancelButton.textContent = _('Cancel');
+		cancelButton.textContent = editable ? _('Cancel') : _('Close');
 		cancelButton.classList.add('button', 'button--vue-tertiary');
 		cancelButton.addEventListener('click', () => {
 			document.body.removeChild(modal);
@@ -454,7 +469,7 @@ class WordBook {
 			await window.settingIframe.uploadWordbookFile(fileName, updatedContent);
 			document.body.removeChild(modal);
 		});
-		buttonContainer.appendChild(submitButton);
+		if (editable) buttonContainer.appendChild(submitButton);
 		modalContent.appendChild(importStatus);
 		modalContent.appendChild(buttonContainer);
 		modal.appendChild(modalContent);

@@ -495,6 +495,13 @@ ul {
   margin-inline-end: auto;
 }
 
+.builtin-wordbook-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--default-grid-baseline) * 2);
+}
+
 .section-button-row {
   display: flex;
   flex-wrap: wrap;
@@ -563,6 +570,14 @@ ul {
   pointer-events: none;
   font-size: 0.8em;
   color: var(--color-text-light);
+}
+
+.dic-dropdown-container--read-only {
+  cursor: default;
+}
+
+.dic-dropdown-container--read-only::after {
+  content: none;
 }
 
 .dic-dropdown-container .open {

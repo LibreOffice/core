@@ -1351,6 +1351,7 @@ class SettingIframe {
 		download: `<svg fill="currentColor" width="20" height="20" viewBox="0 0 24 24"><path d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z"></path></svg>`,
 		delete: `<svg fill="currentColor" width="20" height="20" viewBox="0 0 24 24"><path d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z"></path></svg>`,
 		edit: `<svg fill="currentColor" width="20" height="20" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75l11-11.03-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"></path></svg>`,
+		view: `<svg fill="currentColor" width="20" height="20" viewBox="0 0 24 24"><path d="M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,4.5C7,4.5 2.73,7.61 1,12C2.73,16.39 7,19.5 12,19.5C17,19.5 21.27,16.39 23,12C21.27,7.61 17,4.5 12,4.5Z"></path></svg>`,
 		add: `<svg fill="currentColor" width="20" height="20" viewBox="0 0 24 24"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>`,
 		reset: `<svg fill="currentColor" width="24" height="24" viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 .34-.03.67-.08 1h2.02c.05-.33.06-.66.06-1 0-4.42-3.58-8-8-8zm-6 7c0-.34.03-.67.08-1H4.06c-.05.33-.06.66-.06 1 0 4.42 3.58 8 8 8v3l4-4-4-4v3c-3.31 0-6-2.69-6-6z"></path></svg>`,
 		updateAll: '',
@@ -3279,7 +3280,7 @@ class SettingIframe {
 		const dictionaries = builtIn
 			.filter((dictionary) => !ownNames.has(dictionary.name.toLowerCase()))
 			.map((dictionary) => ({
-				name: dictionary.name,
+				...dictionary,
 				label: this.dictionaryLabel(
 					this.withoutExtension(dictionary.name),
 					dictionary.language,
@@ -3311,7 +3312,9 @@ class SettingIframe {
 		const list = document.createElement('div');
 		list.className = 'builtin-wordbook-list';
 		dictionaries.forEach((dictionary, index) => {
-			list.appendChild(
+			const row = document.createElement('div');
+			row.className = 'builtin-wordbook-row';
+			row.appendChild(
 				this.createCheckbox(
 					'builtin-wordbook-' + index,
 					activeNames().includes(dictionary.name),
@@ -3325,6 +3328,26 @@ class SettingIframe {
 					},
 				),
 			);
+			row.appendChild(
+				this.createButtonWithIcon(
+					'',
+					'view',
+					_('View'),
+					['button--vue-secondary', 'view-icon'],
+					() =>
+						this.wordbook.viewWordbook(dictionary.label, {
+							headerType: 'OOoUserDict1',
+							language: dictionary.language,
+							dictType: dictionary.type,
+							// The engine keeps the words in no order.
+							words: [...(dictionary.words || [])].sort((a, b) =>
+								a.localeCompare(b),
+							),
+						}),
+					true,
+				),
+			);
+			list.appendChild(row);
 		});
 		container.appendChild(list);
 		section.appendChild(container);
