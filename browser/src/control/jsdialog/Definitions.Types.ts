@@ -611,6 +611,7 @@ interface TreeWidgetJSON extends WidgetJSON {
 	sortLocally?: boolean; // When true, the widget will run sort algorithm in JS instead of callback (lists only)
 	role?: string; // ARIA role from core: 'tree', 'treegrid', 'listbox', or 'grid'
 	heightRows?: number; // number of rows the dialog asked to be visible
+	widthChars?: number; // width the dialog asked for, in digits
 }
 
 interface IconViewEntry {

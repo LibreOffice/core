@@ -214,6 +214,13 @@ void SvTabListBox::DumpAsPropertyTree(tools::JsonWriter& rJsonWriter)
     if (nHeightRequest > 0 && nRowHeight > 0)
         rJsonWriter.put("heightRows", nHeightRequest / nRowHeight);
 
+    // The width the dialog asked for, counted in digits, as the client draws the text in its own
+    // font.
+    const sal_Int32 nWidthRequest = get_width_request();
+    const float fDigitWidth = approximate_digit_width();
+    if (nWidthRequest > 0 && fDigitWidth > 0)
+        rJsonWriter.put("widthChars", static_cast<sal_Int32>(nWidthRequest / fDigitWidth));
+
     switch (m_eRole)
     {
         case SvTabListBoxRole::Unknown:

@@ -66,7 +66,7 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Chart dialog tests', funct
 		cy.cGet('#CHART2_HID_SCH_WIZARD_ROADMAP')
 			.should('be.visible')
 			.invoke('width')
-			.should('be.greaterThan', 380).and('be.lessThan', 450);
+			.should('be.greaterThan', 437).and('be.lessThan', 467);
 	});
 
 	// Opens the Format Data Series dialog on the chart's first data series and

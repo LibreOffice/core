@@ -1224,7 +1224,9 @@ body button:not(.ui-corner-all):not(.button):not(.button-primary):not(.unobutton
 
 /* Only in dialogs. A list is as tall as the rows core asks for, plus its header if it has one.
    It takes at most 40% of the window, or less when the dialog would not fit in the window
-   otherwise, so the list scrolls rather than the dialog, down to 150px. */
+   otherwise, so the list scrolls rather than the dialog, down to 150px. It is at least as wide as
+   the digits core asks for, up to 80% of the window. A list without a width from core keeps the
+   width of its content. */
 .jsdialog:not(.sidebar).ui-treeview {
 	--treeview-header-rows: 0;
 	--treeview-requested-height: calc(
@@ -1237,6 +1239,7 @@ body button:not(.ui-corner-all):not(.button):not(.button-primary):not(.unobutton
 		var(--dialog-list-max-height, 40vh)
 	);
 	max-height: var(--treeview-list-height);
+	min-width: min(calc(var(--treeview-width-chars, 0) * 1ch), 80vw);
 }
 
 .jsdialog:not(.sidebar).ui-treeview:has(> .ui-treeview-headers) {

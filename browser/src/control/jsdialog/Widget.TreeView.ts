@@ -3095,6 +3095,11 @@ class TreeViewControl {
 				'--treeview-height-rows',
 				String(data.heightRows),
 			);
+		if (data.widthChars)
+			this._container.style.setProperty(
+				'--treeview-width-chars',
+				String(data.widthChars),
+			);
 		if (this._isRealTree && (!data.headers || data.headers.length === 0))
 			window.L.DomUtil.addClass(this._container, 'ui-treeview-tree');
 		if (this._isSimpleList) {
