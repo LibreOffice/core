@@ -2370,6 +2370,10 @@ window.L.Control.NotebookbarWriter = window.L.Control.Notebookbar.extend({
 				'id': 'review-Spellcheck',
 				'name': _('Spellcheck'),
 				'icon': 'lc_spellcheck.svg',
+				'more': app.LOUtil.canOpenSettings() ? {
+					'command': 'dictionarysettings',
+					'accessibility': { focusBack: false, combination: 'DI', de: null },
+				} : undefined,
 				'accessibility': { focusBack: false,combination: 'SP',	de:	'SP' },
 				'children' : [
 					{

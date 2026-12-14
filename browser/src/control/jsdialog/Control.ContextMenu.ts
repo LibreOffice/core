@@ -49,6 +49,8 @@ class ContextMenuControl extends JSControl {
 	public static readonly menuID: string = 'jsd-context-menu';
 	public static readonly generateVideoPoster: string =
 		'.uno:GenerateVideoPoster';
+	// Opens the user's dictionaries in the Options dialog.
+	private static readonly editDictionariesCommand = 'dictionarysettings';
 	private _menuID: string = ContextMenuControl.menuID;
 	private _menuPosID: string = 'canvas-context-menupos';
 	private _menuPosEl: HTMLElement | null = null;
@@ -206,6 +208,11 @@ class ContextMenuControl extends JSControl {
 			if (editPointsEntry && typeof editPointsEntry !== 'string')
 				editPointsEntry.callback = () =>
 					app.dispatcher.dispatch(SelectionSection.pathPointsCommand);
+			const dictionariesEntry =
+				contextMenu[ContextMenuControl.editDictionariesCommand];
+			if (dictionariesEntry && typeof dictionariesEntry !== 'string')
+				dictionariesEntry.callback = () =>
+					app.dispatcher.dispatch(ContextMenuControl.editDictionariesCommand);
 			const menuData =
 				window.L.Control.JSDialogBuilder.getMenuStructureForMobileWizard(
 					contextMenu,
@@ -292,6 +299,11 @@ class ContextMenuControl extends JSControl {
 			if (key === SelectionSection.pathPointsCommand) {
 				app.dispatcher.dispatch(key);
 				this._map?.focus();
+				return false;
+			}
+
+			if (key === ContextMenuControl.editDictionariesCommand) {
+				app.dispatcher.dispatch(key);
 				return false;
 			}
 
@@ -602,6 +614,8 @@ class ContextMenuControl extends JSControl {
 			}
 		}
 
+		this._addEditDictionariesEntry(obj.menu);
+
 		// On the overview page a right click on a preview selects it; offer to fit that
 		// preview to the view.
 		if (
@@ -618,6 +632,29 @@ class ContextMenuControl extends JSControl {
 				enabled: 'true',
 			});
 		}
+	}
+
+	// The menu of a misspelled word offers to edit the dictionaries right after
+	// the entry that adds the word to one, where the Options dialog can be opened.
+	private _addEditDictionariesEntry(menu: MenuEntry[]): void {
+		if (!app.LOUtil.canOpenSettings()) return;
+		const isAddToDictionary = (item: MenuEntry): boolean =>
+			!!item.command && item.command.startsWith('.uno:AddToWordbook');
+		const index = menu.findIndex(
+			(item: MenuEntry) =>
+				isAddToDictionary(item) ||
+				(item.type === 'menu' &&
+					!!item.menu &&
+					item.menu.some(isAddToDictionary)),
+		);
+		if (index === -1) return;
+		menu.splice(index + 1, 0, {
+			text: _('Edit Dictionaries...'),
+			type: 'command',
+			command: ContextMenuControl.editDictionariesCommand,
+			enabled: 'true',
+			translated: true,
+		});
 	}
 
 	// Appends each loaded extension's contributes.contextMenu entries to the raw menu

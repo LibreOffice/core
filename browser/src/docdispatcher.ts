@@ -366,6 +366,10 @@ class Dispatcher {
 			(app.map as any).settings.showSettingsDialog('zoom-behaviour');
 		};
 
+		this.actionsMap['dictionarysettings'] = () => {
+			(app.map as any).settings.showSettingsDialog('wordbook');
+		};
+
 		this.actionsMap['searchprev'] = () => {
 			app.searchService.searchPrevious();
 		};

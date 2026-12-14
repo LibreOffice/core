@@ -1,6 +1,8 @@
 /* global describe it cy beforeEach require Cypress */
 
 const helper = require('../../common/helper');
+const ceHelper = require('../../common/contenteditable_helper');
+const desktopHelper = require('../../common/desktop_helper');
 
 describe(['tagdesktop'], 'Editing the custom dictionaries.', function() {
 
@@ -33,6 +35,7 @@ describe(['tagdesktop'], 'Editing the custom dictionaries.', function() {
 		cy.task('removeUserPresets', { userId: userId });
 		helper.setupAndLoadDocument('writer/presets.odt', false, false,
 			undefined, userQuery + '&vector=false');
+		cy.cGet('div.clipboard').as('clipboard');
 	});
 
 	it('A new dictionary is stored empty and opens in the editor.', function() {
@@ -79,5 +82,43 @@ describe(['tagdesktop'], 'Editing the custom dictionaries.', function() {
 		settingsBody().find('.wordbook-import-status').should('have.text', '');
 		settingsBody().find('.modal .dic-button-container .button-primary').click();
 		cy.readFile(storedWordbook).should('eq', 'OOoUserDict1\nlang: <none>\ntype: positive\n---');
+	});
+
+	it('The menu of a misspelled word opens the dictionaries in Options.', function() {
+		ceHelper.type('zzquixotry');
+		// The menu offers the dictionaries once the spelling check has flagged the word.
+		cy.getFrameWindow().then(function(win) {
+			return helper.processToIdle(win);
+		});
+		cy.cGet('.cursor-overlay .blinking-cursor').then(function(cursor) {
+			const rect = cursor[0].getBoundingClientRect();
+			cy.cGet('body').rightclick(rect.left - 20, rect.top + 5);
+		});
+
+		cy.cGet('#jsd-context-menu-dropdown-overlay .ui-combobox-entry')
+			.contains('span', 'Edit Dictionaries...')
+			.click();
+
+		cy.cGet('.iframe-settings-wrap').should('be.visible');
+		// As above, the section waits for the user's settings.
+		settingsBody().find('#wordbook', { timeout: 30000 }).should('exist');
+	});
+
+	it('More Options of the Spellcheck group in the Review tab opens the dictionaries in Options.', function() {
+		desktopHelper.switchUIToNotebookbar();
+		desktopHelper.selectNotebookbarTab('Review');
+		// A folded group shows its More Options button only in the popup of the group.
+		cy.getFrameWindow().then(function(win) {
+			helper.processToIdle(win);
+			cy.then(function() {
+				const more = win.document.querySelector('#review-Spellcheck-more-button');
+				if (!more || !more.checkVisibility())
+					desktopHelper.openOverflowGroup('overflow-button-review-Spellcheck');
+			});
+		});
+		cy.cGet('#review-Spellcheck-more-button').filter(':visible').click();
+
+		cy.cGet('.iframe-settings-wrap').should('be.visible');
+		settingsBody().find('#wordbook', { timeout: 30000 }).should('exist');
 	});
 });

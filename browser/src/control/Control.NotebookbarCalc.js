@@ -2782,6 +2782,15 @@ window.L.Control.NotebookbarCalc = window.L.Control.NotebookbarWriter.extend({
 						],
 						'vertical': 'true'
 					},
+					app.LOUtil.canOpenSettings() ?
+						{
+							'id': 'review-edit-dictionaries',
+							'type': 'bigcustomtoolitem',
+							'text': _('Edit Dictionaries'),
+							'icon': 'lc_spelling.svg',
+							'command': 'dictionarysettings',
+							'accessibility': { focusBack: false, combination: 'DI', de: null }
+						} : {},
 					{
 						'id': 'review-autocorrect-dialog',
 						'type': 'bigtoolitem',

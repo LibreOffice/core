@@ -448,6 +448,7 @@ class Menubar extends window.L.Control {
 			{name: _UNO('.uno:ToolsMenu', 'text'), id: 'tools', type: 'menu', accessibility: {combination: 'MT'}, menu: [
 				{uno: '.uno:SpellingAndGrammarDialog'},
 				{uno: '.uno:SpellOnline'},
+				{name: _('Edit Dictionaries...'), id: 'dictionarysettings', type: 'action'},
 				window.translationEnabled ?
 					{
 						uno: '.uno:Translate', hideWhenDisabled: true
@@ -691,6 +692,7 @@ class Menubar extends window.L.Control {
 			{name: _UNO('.uno:ToolsMenu', 'presentation'), id: 'tools', type: 'menu', accessibility: {combination: 'MT'}, menu: [
 				{uno: '.uno:SpellDialog'},
 				{uno: '.uno:SpellOnline'},
+				{name: _('Edit Dictionaries...'), id: 'dictionarysettings', type: 'action'},
 				{name: _UNO('.uno:LanguageMenu'), type: 'menu', menu: [
 					{name: _('None (Do not check spelling)'), id: 'nonelanguage', uno: '.uno:LanguageStatus?Language:string=Default_LANGUAGE_NONE'}]},
 				{uno: '.uno:AutoCorrectDlg'},
@@ -869,6 +871,7 @@ class Menubar extends window.L.Control {
 			{name: _UNO('.uno:ToolsMenu', 'presentation'), id: 'tools', type: 'menu', accessibility: {combination: 'MT'}, menu: [
 				{uno: '.uno:SpellDialog'},
 				{uno: '.uno:SpellOnline'},
+				{name: _('Edit Dictionaries...'), id: 'dictionarysettings', type: 'action'},
 				{name: _UNO('.uno:LanguageMenu'), type: 'menu', menu: [
 					{name: _('None (Do not check spelling)'), id: 'nonelanguage', uno: '.uno:LanguageStatus?Language:string=Default_LANGUAGE_NONE'}]},
 				{uno: '.uno:AutoCorrectDlg'},
@@ -1193,6 +1196,7 @@ class Menubar extends window.L.Control {
 			{name: _UNO('.uno:ToolsMenu', 'spreadsheet'), id: 'tools', type: 'menu', accessibility: {combination: 'MT'}, menu: [
 				{uno: '.uno:SpellDialog'},
 				{uno: '.uno:SpellOnline'},
+				{name: _('Edit Dictionaries...'), id: 'dictionarysettings', type: 'action'},
 				{name: _UNO('.uno:LanguageMenu'), type: 'menu', menu: [
 					{name: _('None (Do not check spelling)'), id: 'nonelanguage', uno: '.uno:LanguageStatus?Language:string=Default_LANGUAGE_NONE'}]},
 				{uno: '.uno:AutoCorrectDlg'},
@@ -2761,6 +2765,7 @@ class Menubar extends window.L.Control {
 			|| id === 'updateslidelinks'
 			|| id === 'createmasterdocument'
 			|| id === 'managetrackedchanges'
+			|| id === 'dictionarysettings'
 			|| id === 'onboardingtour'
 			|| id === 'recordcamera'
 			|| id === 'recordaudio') {
@@ -3047,6 +3052,9 @@ class Menubar extends window.L.Control {
 			return false;
 		}
 		if (menuItem.id === 'about' && (window.L.DomUtil.get('about-dialog') === null)) {
+			return false;
+		}
+		if (menuItem.id === 'dictionarysettings' && !app.LOUtil.canOpenSettings()) {
 			return false;
 		}
 		if (menuItem.id === 'fontworkgalleryfloater' && !this._isFileODF) {
