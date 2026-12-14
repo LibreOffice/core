@@ -115,6 +115,48 @@ frog, dogg, catt"""
             output_text = writer_doc.Text.getString().replace('\n', '').replace('\r', '')
             self.assertTrue(output_text.startswith("xx xx xx xxxxxxxxxxix xxxxxxxxxxxxxxviii"))
 
+    def test_undo_shorter_correction_then_ignore(self):
+        supported_locale = self.is_supported_locale("en", "US")
+        if not supported_locale:
+            self.skipTest("no dictionary support for en_US available")
+
+        with self.ui_test.create_doc_in_start_center("writer") as document:
+            cursor = document.getCurrentController().getViewCursor()
+            # Inserted text must be en_US, so make sure to set language in current location
+            cursor.CharLocale = Locale("en", "US", "")
+            document.Text.insertString(cursor, "Thiss verry here. Anothr one.", False)
+            cursor.gotoStart(False)
+
+            with self.ui_test.execute_modeless_dialog_through_command(".uno:SpellingAndGrammarDialog", close_button="close") as xDialog:
+                checkgrammar = xDialog.getChild('checkgrammar')
+                if get_state_as_dict(checkgrammar)['Selected'] == 'true':
+                    checkgrammar.executeAction('CLICK', ())
+
+                # Correct "Thiss" with a shorter suggestion, such as "This"
+                suggestions = xDialog.getChild('suggestionslb')
+                shorter = None
+                for i in range(int(get_state_as_dict(suggestions)['Children'])):
+                    entry = suggestions.getChild(str(i))
+                    if len(get_state_as_dict(entry)['Text']) < len("Thiss"):
+                        shorter = entry
+                        break
+                if shorter is None:
+                    self.skipTest("no suggestion shorter than the misspelled word")
+                shorter.executeAction("SELECT", ())
+                xDialog.getChild('change').executeAction("CLICK", ())
+
+                # Undo the correction, the first button over the sentence
+                xDialog.getChild('toolbar').executeAction("CLICK", mkPropertyValues({"POS": "0"}))
+
+                # Ignore "Thiss" and "verry", which finishes the first sentence
+                ignore = xDialog.getChild('ignore')
+                ignore.executeAction("CLICK", ())
+                ignore.executeAction("CLICK", ())
+
+            # Without the fix in place, this was "Thissss verry here."
+            output_text = document.Text.getString()
+            self.assertTrue(output_text.startswith("Thiss verry here."), output_text)
+
     def test_tdf66043(self):
         supported_locale = self.is_supported_locale("en", "US")
         if not supported_locale:

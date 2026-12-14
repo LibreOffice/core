@@ -2242,11 +2242,9 @@ void SentenceEditWindow_Impl::UndoActionEnd()
 
 void SentenceEditWindow_Impl::MoveErrorEnd(tools::Long nOffset)
 {
-    // Shouldn't we always add the real signed value instead???
-    if(nOffset > 0)
-        m_nErrorEnd = m_nErrorEnd - static_cast<sal_Int32>(nOffset);
-    else
-        m_nErrorEnd = m_nErrorEnd - static_cast<sal_Int32>(-nOffset);
+    // The offset is how much a replacement changed the length of the error, so undoing it takes
+    // the offset back off, whichever its sign.
+    m_nErrorEnd = m_nErrorEnd - static_cast<sal_Int32>(nOffset);
 }
 
 
