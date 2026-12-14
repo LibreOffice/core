@@ -186,6 +186,17 @@
 		background-color: CanvasText !important;
 	}
 
+	.spinfieldbutton-up::after,
+	.spinfieldbutton-down::after {
+		forced-color-adjust: none;
+		border-color: ButtonText transparent !important;
+	}
+
+	.spinfieldcontainer[disabled] .spinfieldbutton-up::after,
+	.spinfieldcontainer[disabled] .spinfieldbutton-down::after {
+		border-color: GrayText transparent !important;
+	}
+
 	.ui-progressdots-dot {
 		forced-color-adjust: none;
 		background-color: CanvasText;
