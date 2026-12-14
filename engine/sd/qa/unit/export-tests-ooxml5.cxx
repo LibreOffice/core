@@ -253,6 +253,38 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest5, testConvertWithMasterDeduplication)
     }
 }
 
+// The text of a shape that grows with it and does not wrap sits on the side its first paragraph
+// is aligned to, unless the file centres it with anchorCtr.
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest5, testTextCentredByAnchorOnlyWhereTheFileSaysSo)
+{
+    // Given a shape with a right aligned paragraph, and one with a left aligned paragraph that
+    // the file centres:
+    createSdImpressDoc("pptx/text-grows-centred-by-anchor.pptx");
+
+    const drawing::TextHorizontalAdjust aExpected[]
+        = { drawing::TextHorizontalAdjust_RIGHT, drawing::TextHorizontalAdjust_CENTER };
+    for (int nRound = 0; nRound < 2; ++nRound)
+    {
+        for (sal_Int32 nShape = 0; nShape < 2; ++nShape)
+        {
+            uno::Reference<beans::XPropertySet> xShape(getShapeFromPage(nShape, 0));
+            drawing::TextHorizontalAdjust eHorizontal;
+            CPPUNIT_ASSERT(xShape->getPropertyValue(u"TextHorizontalAdjust"_ustr)
+                           >>= eHorizontal);
+            CPPUNIT_ASSERT_EQUAL(aExpected[nShape], eHorizontal);
+        }
+
+        if (nRound == 0)
+            saveAndReload(TestFilter::PPTX);
+    }
+
+    // Only the centred shape states anchorCtr, so the right aligned one stays on the right.
+    xmlDocUniquePtr pSlide = parseExport(u"ppt/slides/slide1.xml"_ustr);
+    assertXPathNoAttribute(pSlide, "/p:sld/p:cSld/p:spTree/p:sp[1]/p:txBody/a:bodyPr",
+                           "anchorCtr");
+    assertXPath(pSlide, "/p:sld/p:cSld/p:spTree/p:sp[2]/p:txBody/a:bodyPr", "anchorCtr", u"1");
+}
+
 CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest5, testTdf162571HorzAnchor)
 {
     createSdImpressDoc("pptx/tdf165261.pptx");

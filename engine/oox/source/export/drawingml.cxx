@@ -4826,6 +4826,21 @@ void DrawingML::WriteBodyProps(const cpo::uno::Reference< cpo::uno::XInterface >
         }
 
         pWrap = (bHasWrap && !bWrap) || bIsFontworkShape ? "none" : nullptr;
+
+        // Upright text in a shape that grows with it, does not wrap and is not rotated sits on
+        // the side its first paragraph is aligned to, and anchorCtr centres it. So only a centre
+        // is written for such a shape.
+        if (bHasWrap && !bWrap && !sWritingMode)
+        {
+            bool bAutoGrowHeight = false;
+            if (GetProperty(rXPropSet, u"TextAutoGrowHeight"_ustr))
+                mAny >>= bAutoGrowHeight;
+            sal_Int32 nRotateAngle = 0;
+            if (GetProperty(rXPropSet, u"RotateAngle"_ustr))
+                mAny >>= nRotateAngle;
+            if (bAutoGrowHeight && nRotateAngle == 0)
+                bAnchorCtr = eHorizontalAlignment == TextHorizontalAdjust_CENTER;
+        }
         if (GetDocumentType() == DOCUMENT_DOCX)
         {
             // In case of DOCX, if we want to have the same effect as

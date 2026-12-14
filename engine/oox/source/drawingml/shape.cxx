@@ -2138,11 +2138,15 @@ Reference< XShape > const & Shape::createAndInsert(
                     .maPropertyMap.getProperty(PROP_TextWordWrap)
                     .get<bool>();
 
+                // The text of such a shape is centred where the file says so with anchorCtr.
                 if (bAutoGrowHeight && !bWrap && nShapeRotateInclCamera == 0)
                 {
                     mpTextBody->getTextProperties().maPropertyMap.setProperty(
-                        PROP_TextHorizontalAdjust, lcl_convertTextAdjust(
-                            oParaAdjust ? *oParaAdjust : ParagraphAdjust_LEFT));
+                        PROP_TextHorizontalAdjust,
+                        mpTextBody->getTextProperties().mbAnchorCtr
+                            ? TextHorizontalAdjust_CENTER
+                            : lcl_convertTextAdjust(oParaAdjust ? *oParaAdjust
+                                                                : ParagraphAdjust_LEFT));
                 }
             }
 
