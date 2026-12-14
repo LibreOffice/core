@@ -213,6 +213,21 @@ SpellUndoAction SpellUndoAction_Impl::GetId()const
     return m_nId;
 }
 
+namespace
+{
+// The id of a step on the undo stack of the sentence: the id of an action of the dialog, or the id
+// a group of actions was started with. A step of the text engine alone, such as typed text, has no
+// id of the dialog.
+std::optional<SpellUndoAction> GetSpellUndoId(const SfxUndoAction* pAction)
+{
+    if (auto pSpellAction = dynamic_cast<const SpellUndoAction_Impl*>(pAction))
+        return pSpellAction->GetId();
+    if (auto pListAction = dynamic_cast<const SfxListUndoAction*>(pAction))
+        return static_cast<SpellUndoAction>(pListAction->GetId());
+    return std::nullopt;
+}
+}
+
 // class SvxSpellCheckDialog ---------------------------------------------
 
 SpellDialog::SpellDialog(SpellDialogChildWindow* pChildWindow,
@@ -2195,15 +2210,17 @@ void SentenceEditWindow_Impl::Undo()
     m_xEditView->SetSelection(ESelection(0, std::min(m_nSelStart, nTextLen),
                                          0, std::min(m_nSelEnd, nTextLen)));
     bool bSaveUndoEdit = IsUndoEditMode();
-    SpellUndoAction_Impl* pUndoAction;
+    std::optional<SpellUndoAction> oUndoId;
     //if the undo edit mode is active then undo all changes until the UNDO_EDIT_MODE action has been found
     do
     {
-        pUndoAction = static_cast<SpellUndoAction_Impl*>(rUndoMgr.GetUndoAction());
+        oUndoId = GetSpellUndoId(rUndoMgr.GetUndoAction());
         rUndoMgr.Undo();
-    }while(bSaveUndoEdit && SpellUndoAction::UNDO_EDIT_MODE != pUndoAction->GetId() && GetUndoActionCount());
+    }while(bSaveUndoEdit && oUndoId != SpellUndoAction::UNDO_EDIT_MODE && GetUndoActionCount());
 
-    if(bSaveUndoEdit || SpellUndoAction::CHANGE_GROUP == pUndoAction->GetId())
+    // Undoing the text of the sentence disables the suggestions, as if the user had typed, so a
+    // group that changed the text fills and enables them again for the error it restores.
+    if(bSaveUndoEdit || oUndoId == SpellUndoAction::CHANGE_GROUP)
         GetSpellDialog()->UpdateBoxes_Impl();
 
     const ESelection aSel = m_xEditView->GetSelection();

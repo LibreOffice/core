@@ -157,6 +157,45 @@ frog, dogg, catt"""
             output_text = document.Text.getString()
             self.assertTrue(output_text.startswith("Thiss verry here."), output_text)
 
+    def test_correct_after_undo(self):
+        supported_locale = self.is_supported_locale("en", "US")
+        if not supported_locale:
+            self.skipTest("no dictionary support for en_US available")
+
+        with self.ui_test.create_doc_in_start_center("writer") as document:
+            cursor = document.getCurrentController().getViewCursor()
+            # Inserted text must be en_US, so make sure to set language in current location
+            cursor.CharLocale = Locale("en", "US", "")
+            document.Text.insertString(cursor, "Thiss verry here. Anothr one.", False)
+            cursor.gotoStart(False)
+
+            with self.ui_test.execute_modeless_dialog_through_command(".uno:SpellingAndGrammarDialog", close_button="close") as xDialog:
+                checkgrammar = xDialog.getChild('checkgrammar')
+                if get_state_as_dict(checkgrammar)['Selected'] == 'true':
+                    checkgrammar.executeAction('CLICK', ())
+
+                # Correct "Thiss", then undo the correction
+                change = xDialog.getChild('change')
+                change.executeAction("CLICK", ())
+                xDialog.getChild('toolbar').executeAction("CLICK", mkPropertyValues({"POS": "0"}))
+
+                # The suggestions for "Thiss" are offered again, with one selected
+                suggestions = xDialog.getChild('suggestionslb')
+                state = get_state_as_dict(suggestions)
+                # Without the fix in place, the list was disabled with nothing selected
+                self.assertEqual('true', state['Enabled'])
+                self.assertEqual('1', state['SelectionCount'])
+                replacement = state['SelectEntryText']
+
+                # Correct applies the selected suggestion, and ignoring "verry" finishes the
+                # first sentence
+                change.executeAction("CLICK", ())
+                xDialog.getChild('ignore').executeAction("CLICK", ())
+
+            # Without the fix in place, this was "Thiss verry here."
+            output_text = document.Text.getString()
+            self.assertTrue(output_text.startswith(replacement + " verry here."), output_text)
+
     def test_tdf66043(self):
         supported_locale = self.is_supported_locale("en", "US")
         if not supported_locale:
