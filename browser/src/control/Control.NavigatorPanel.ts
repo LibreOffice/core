@@ -398,10 +398,16 @@ class NavigatorPanel extends SidebarBase {
 		}
 
 		this.builder.setWindowId(windowId);
+		const focusWasInNavigator = this.navigationPanel.contains(
+			document.activeElement,
+		);
 		this.container.replaceChildren();
 
 		if (navigatorData.action === 'close') {
 			this.closeSidebar();
+			// The keyboard focus in the navigator goes back to the document, so typing and the
+			// shortcuts work again once the navigator is gone.
+			if (focusWasInNavigator) app.map.focus();
 		} else if (navigatorData.children) {
 			// Whether the navigator was already open before this message, so
 			// focus is only moved into it on the closed-to-open transition and
