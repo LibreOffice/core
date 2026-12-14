@@ -271,8 +271,7 @@ DicList::~DicList()
 void DicList::SearchForDictionaries(
     DictionaryVec_t&rDicList,
     const OUString &rDicDirURL,
-    bool bIsWriteablePath,
-    bool bDispatchEvents )
+    bool bIsWriteablePath )
 {
     osl::MutexGuard aGuard( GetLinguMutex() );
 
@@ -326,28 +325,7 @@ void DicList::SearchForDictionaries(
             uno::Reference< XDictionary > xDic =
                         new DictionaryNeo( aDicName, nLang, eType, aURL, bIsWriteablePath );
 
-            // For runtime re-init (e.g. setOption("addconfig") after a
-            // wordbook install) attach the listener before setActive so the
-            // (conditional) setActive triggered ACTIVATE_DIC event reaches
-            // DicEvtListenerHelper and notifies listeners of dictionary
-            // changes.
-            if (bDispatchEvents)
-                addDictionary( xDic );
-
-            // when using kit we don't have "options" dialog to make user-dictionaries active
-            // so when we add user-dictionary, we make them active as well
-            if (comphelper::COKit::isActive())
-                xDic->setActive(true);
-
-            // Alternatively, for lazy first-time creation path which can enter
-            // here from a grammar-checking worker holding GetLinguMutex,
-            // firing events can deadlock against the main thread waiting on
-            // GetLinguMutex in getSpellChecker. In this case m_aDictionaryMap
-            // is empty until after CreateDicList returns anyway, so the events
-            // aren't needed.  In this case call addDictionary after it is
-            // already set as active to avoid firing the events.
-            if (!bDispatchEvents)
-                addDictionary( xDic );
+            addDictionary( xDic );
 
             nCount++;
         }
@@ -656,7 +634,7 @@ void DicList::CreateDicList(bool bDispatchEvents)
     for (const OUString & aPath : aPaths)
     {
         const bool bIsWriteablePath = (aPath == aWriteablePath);
-        SearchForDictionaries( aDicList, aPath, bIsWriteablePath, bDispatchEvents );
+        SearchForDictionaries( aDicList, aPath, bIsWriteablePath );
     }
 
     // create IgnoreAllList dictionary with empty URL (non persistent)
@@ -673,10 +651,9 @@ void DicList::CreateDicList(bool bDispatchEvents)
     }
 
 
-    // evaluate list of dictionaries to be activated from configuration
-    //! to suppress overwriting the list of active dictionaries in the
-    //! configuration with incorrect arguments during the following
-    //! activation of the dictionaries
+    // The changes of the activation go to the listeners as one event. A list that is created for
+    // the first time sends none, as nothing has read it yet. A list that is created again sends
+    // it, as the dictionaries that are active may differ from the ones that were active before.
     mxDicEvtLstnrHelper->BeginCollectEvents();
     const cpo::uno::Sequence< OUString > aActiveDics( aOpt.GetActiveDics() );
     for (const OUString& rActiveDic : aActiveDics)
@@ -701,10 +678,8 @@ void DicList::CreateDicList(bool bDispatchEvents)
                 xDic->setActive( true );
     }
 
-    // suppress collected events during creation of the dictionary list.
-    // there should be no events during creation.
-    mxDicEvtLstnrHelper->ClearEvents();
-
+    if (!bDispatchEvents)
+        mxDicEvtLstnrHelper->ClearEvents();
     mxDicEvtLstnrHelper->EndCollectEvents();
 
     bInCreation = false;

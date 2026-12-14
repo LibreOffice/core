@@ -74,7 +74,7 @@ class DicList : public cppu::WeakImplHelper<css::linguistic2::XSearchableDiction
                         }
 
     void                SearchForDictionaries( DictionaryVec_t &rDicList,
-                                            const OUString &rDicDir, bool bIsWritePath, bool bDispatchEvents );
+                                            const OUString &rDicDir, bool bIsWritePath );
     // Takes out of the list the dictionaries whose file was written by something else, is gone,
     // or is in a folder that is no longer searched, so that a search of the folders reads them
     // anew, or leaves them out.
