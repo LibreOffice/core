@@ -4008,11 +4008,14 @@ bool DrawingML::WriteParagraphProperties(const Reference<XTextContent>& rParagra
     sal_Int32 nLeftMargin =  getBulletMarginIndentation ( rXPropSet, nLevel,u"LeftMargin");
     sal_Int32 nLineIndentation = getBulletMarginIndentation ( rXPropSet, nLevel,u"FirstLineOffset");
 
+    // A paragraph outside a list, aligned left, with the default line spacing and no first-line
+    // indent of its own has no properties to write.
     if (bWriteNumbering && !bForceZeroIndent)
     {
         if (!(nLevel != -1
             || nAlignment != style::ParagraphAdjust_LEFT
-            || bHasLinespacing))
+            || bHasLinespacing
+            || nParaFirstLineIndent))
             return false;
     }
 
@@ -4053,10 +4056,11 @@ bool DrawingML::WriteParagraphProperties(const Reference<XTextContent>& rParagra
 
     // A paragraph with a left margin of its own writes that margin, otherwise marL and indent
     // come from the numbering rule of its level, which is where the indent of a bulleted level
-    // is kept. Levels of a list style are written the same way.
-    if (nParaLeftMargin)
+    // is kept. Levels of a list style are written the same way. A paragraph whose first line
+    // alone is indented, under a rule that indents nothing, writes its own pair too.
+    if (nParaLeftMargin || (nParaFirstLineIndent && !nLeftMargin && !nLineIndentation))
         mpFS->startElementNS( XML_a, nElement,
-                           XML_marL, sax_fastparser::UseIf(OString::number(oox::drawingml::convertHmmToEmu(nParaLeftMargin)), nParaLeftMargin > 0),
+                           XML_marL, sax_fastparser::UseIf(OString::number(oox::drawingml::convertHmmToEmu(nParaLeftMargin)), nParaLeftMargin >= 0),
                            XML_marR, sax_fastparser::UseIf(OString::number(oox::drawingml::convertHmmToEmu(nParaRightMargin)), nParaRightMargin > 0),
                            XML_lvl, sax_fastparser::UseIf(OString::number(nOutLevel), nOutLevel > 0),
                            XML_indent, sax_fastparser::UseIf(OString::number((bForceZeroIndent && nParaFirstLineIndent == 0) ? 0 : oox::drawingml::convertHmmToEmu(nParaFirstLineIndent)), (bForceZeroIndent || nParaFirstLineIndent != 0)),

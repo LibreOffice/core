@@ -1000,6 +1000,49 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest6, testParagraphKeepsItsRightIndent)
     assertXPath(pXmlDoc, "//p:sp/p:txBody/a:p/a:pPr", "marR", u"914400");
 }
 
+// A paragraph without a bullet keeps its first line indented further than the lines after it.
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest6, testParagraphKeepsItsFirstLineIndent)
+{
+    // Given a paragraph whose first line alone starts 0.44 inch to the right:
+    createSdImpressDoc("pptx/paragraph-first-line-indent.pptx");
+
+    save(TestFilter::PPTX);
+
+    // Without the fix in place, the saved file left the indent out, so every line of the
+    // paragraph started at the left edge when it was read back.
+    xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/slides/slide1.xml"_ustr);
+    assertXPath(pXmlDoc, "//p:sp/p:txBody/a:p/a:pPr", "marL", u"0");
+    assertXPath(pXmlDoc, "//p:sp/p:txBody/a:p/a:pPr", "indent", u"406440");
+}
+
+// A text box made in the editor keeps the first-line indent of its paragraph.
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest6, testTextBoxKeepsItsFirstLineIndent)
+{
+    // Given a new text box whose paragraph, not in a list and aligned left, indents its first
+    // line by 1 cm:
+    createSdImpressDoc();
+    uno::Reference<lang::XMultiServiceFactory> xFactory(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<drawing::XShape> xShape(
+        xFactory->createInstance(u"com.sun.star.drawing.TextShape"_ustr), uno::UNO_QUERY_THROW);
+    xShape->setPosition(awt::Point(2000, 2000));
+    xShape->setSize(awt::Size(10000, 3000));
+    uno::Reference<drawing::XShapes> xShapes(getPage(0), uno::UNO_QUERY_THROW);
+    xShapes->add(xShape);
+    uno::Reference<text::XText>(xShape, uno::UNO_QUERY_THROW)->setString(u"Text"_ustr);
+    uno::Reference<beans::XPropertySet> xPara(
+        getParagraphFromShape(0, uno::Reference<beans::XPropertySet>(xShape, uno::UNO_QUERY_THROW)),
+        uno::UNO_QUERY_THROW);
+    xPara->setPropertyValue(u"ParaFirstLineIndent"_ustr, uno::Any(sal_Int32(1000)));
+
+    save(TestFilter::PPTX);
+
+    // Without the fix in place, the paragraph had no properties at all in the saved file.
+    xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/slides/slide1.xml"_ustr);
+    assertXPath(pXmlDoc, "//p:sp[not(p:nvSpPr/p:nvPr/p:ph)]/p:txBody/a:p/a:pPr", "marL", u"0");
+    assertXPath(pXmlDoc, "//p:sp[not(p:nvSpPr/p:nvPr/p:ph)]/p:txBody/a:p/a:pPr", "indent",
+                u"360000");
+}
+
 // The text of a bulleted paragraph begins where its bullet ends.
 CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest6, testBulletedTextBeginsWhereItsBulletEnds)
 {
