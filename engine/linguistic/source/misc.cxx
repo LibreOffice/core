@@ -41,6 +41,9 @@
 #include <unotools/charclass.hxx>
 #include <unotools/linguprops.hxx>
 #include <unotools/localedatawrapper.hxx>
+#include <osl/file.hxx>
+#include <unotools/pathoptions.hxx>
+#include <config_folders.h>
 #include <svtools/strings.hrc>
 #include <unotools/resmgr.hxx>
 #include <o3tl/string_view.hxx>
@@ -87,6 +90,35 @@ css::lang::Locale LinguLanguageToLocale( LanguageType nLanguage )
     if (nLanguage == LANGUAGE_NONE)
         return css::lang::Locale();
     return LanguageTag::convertToLocale( nLanguage);
+}
+
+namespace
+{
+// The URL of a folder in one spelling: with no "." or ".." segment, which the installation URL can
+// have, as the one of the apps on Windows does, and with no slash at the end.
+OUString lcl_FolderUrl(const OUString& rUrl)
+{
+    OUString aFolder;
+    if (osl::FileBase::getAbsoluteFileURL(OUString(), rUrl, aFolder) != osl::FileBase::E_None)
+        aFolder = rUrl;
+    if (aFolder.endsWith("/"))
+        aFolder = aFolder.copy(0, aFolder.getLength() - 1);
+    return aFolder;
+}
+}
+
+bool IsInstallationDictionary(const uno::Reference<XDictionary>& xDictionary)
+{
+    uno::Reference<frame::XStorable> xStorable(xDictionary, uno::UNO_QUERY);
+    if (!xStorable.is())
+        return false;
+    const OUString aLocation = xStorable->getLocation();
+    const sal_Int32 nSlash = aLocation.lastIndexOf('/');
+    if (nSlash <= 0)
+        return false;
+    return lcl_FolderUrl(aLocation.copy(0, nSlash))
+           == lcl_FolderUrl(SvtPathOptions().SubstituteVariable(
+               u"$(insturl)/" LIBO_SHARE_FOLDER "/wordbook"_ustr));
 }
 
 bool LinguIsUnspecified( LanguageType nLanguage )

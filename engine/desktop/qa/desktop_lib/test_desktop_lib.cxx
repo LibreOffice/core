@@ -383,6 +383,7 @@ public:
     void testDictionaryFollowsItsFile();
     void testUserDictionaryFolder();
     void testUserSettingsSetActiveDictionaries();
+    void testBuiltInDictionariesFollowTheSettings();
     void testCommentAuthorFromSession();
     void testCommentAuthorAnonymous();
     void testSheetOperations();
@@ -588,6 +589,7 @@ public:
     CPPUNIT_TEST(testDictionaryFollowsItsFile);
     CPPUNIT_TEST(testUserDictionaryFolder);
     CPPUNIT_TEST(testUserSettingsSetActiveDictionaries);
+    CPPUNIT_TEST(testBuiltInDictionariesFollowTheSettings);
     CPPUNIT_TEST(testCommentAuthorFromSession);
     CPPUNIT_TEST(testCommentAuthorAnonymous);
     CPPUNIT_TEST(testSheetOperations);
@@ -7109,6 +7111,69 @@ void DesktopKitTest::testUserSettingsSetActiveDictionaries()
     // user left the list as it was.
     CPPUNIT_ASSERT_EQUAL(sal_Int32(1), aActive.getLength());
     CPPUNIT_ASSERT_EQUAL(u"standard.dic"_ustr, aActive[0]);
+}
+
+void DesktopKitTest::testBuiltInDictionariesFollowTheSettings()
+{
+    // The installation has dictionaries that the settings of the user switch on and off. The
+    // dictionaries of the user and of the server are always on.
+    COKitImpl aOffice;
+    const uno::Sequence<OUString> aDefaultActive
+        = officecfg::Office::Linguistic::General::DictionaryList::ActiveDictionaries::get();
+    const OUString aUserDicUrl
+        = SvtPathOptions().SubstituteVariable(u"$(user)/wordbook/zzqu.dic"_ustr);
+    // The profile of the tests has a technical.dic of its own, which would be read instead of the
+    // one of the installation.
+    const OUString aProfileTechnicalUrl
+        = SvtPathOptions().SubstituteVariable(u"$(user)/wordbook/technical.dic"_ustr);
+    utl::TempFileNamed aTempDir(nullptr, /*bDirectory=*/true);
+    aTempDir.EnableKillingFile();
+    const OUString aXcuFolder = aTempDir.GetURL() + "/xcu";
+    const OUString aPresetsFolder = aTempDir.GetURL() + "/presets";
+    const OUString aSetAsideUrl = aTempDir.GetURL() + "/technical.dic";
+    CPPUNIT_ASSERT_EQUAL(osl::FileBase::E_None, osl::File::move(aProfileTechnicalUrl, aSetAsideUrl));
+    uno::Reference<linguistic2::XSearchableDictionaryList> xDicList
+        = linguistic2::DictionaryList::create(comphelper::getProcessComponentContext());
+    comphelper::ScopeGuard aRestore([&] {
+        osl::File::move(aSetAsideUrl, aProfileTechnicalUrl);
+        std::shared_ptr<comphelper::ConfigurationChanges> xChanges
+            = comphelper::ConfigurationChanges::create();
+        officecfg::Office::Linguistic::General::DictionaryList::ActiveDictionaries::set(
+            aDefaultActive, xChanges);
+        xChanges->commit();
+        comphelper::COKit::setUserConfigDir(OUString());
+        comphelper::COKit::setSharedPresetsDir(OUString());
+        osl::File::remove(aUserDicUrl);
+        comphelper::DirectoryHelper::deleteDirRecursively(aXcuFolder);
+        comphelper::DirectoryHelper::deleteDirRecursively(aPresetsFolder);
+        reinitializeDictionaryList(xDicList);
+    });
+    writeDictionaryFile(aUserDicUrl, "Plorkvane\n");
+    // A dictionary that the server gives to every user, which the setting does not name either.
+    CPPUNIT_ASSERT_EQUAL(osl::FileBase::E_None,
+                         osl::Directory::createPath(aPresetsFolder + "/wordbook"));
+    writeDictionaryFile(aPresetsFolder + "/wordbook/zzqs.dic", "Quorvlant\n");
+    aOffice.setOption("addsharedpresetpaths", aPresetsFolder.toUtf8().getStr());
+    // The dictionary of the old Hungarian spelling rules is named by its title, with a dot at the
+    // end in the place of an extension.
+    const OUString aOldHungarian = u"R\u00e9gi helyes\u00edr\u00e1s (AkH. 11.)."_ustr;
+    CPPUNIT_ASSERT(xDicList->getDictionaryByName(u"technical.dic"_ustr)->isActive());
+    // Without the accompanying fix in place, this test would have failed, as every dictionary
+    // was active whatever the settings said.
+    CPPUNIT_ASSERT(!xDicList->getDictionaryByName(aOldHungarian)->isActive());
+    CPPUNIT_ASSERT(xDicList->getDictionaryByName(u"zzqu.dic"_ustr)->isActive());
+    CPPUNIT_ASSERT(xDicList->getDictionaryByName(u"zzqs.dic"_ustr)->isActive());
+
+    // When the settings of the user switch the old Hungarian spelling on and the technical
+    // terms off:
+    writeActiveDictionaries(aXcuFolder, { u"standard.dic", aOldHungarian });
+    aOffice.setOption("addconfig", aTempDir.GetURL().toUtf8().getStr());
+
+    // Then the two dictionaries swap, and the ones of the user and of the server stay on.
+    CPPUNIT_ASSERT(!xDicList->getDictionaryByName(u"technical.dic"_ustr)->isActive());
+    CPPUNIT_ASSERT(xDicList->getDictionaryByName(aOldHungarian)->isActive());
+    CPPUNIT_ASSERT(xDicList->getDictionaryByName(u"zzqu.dic"_ustr)->isActive());
+    CPPUNIT_ASSERT(xDicList->getDictionaryByName(u"zzqs.dic"_ustr)->isActive());
 }
 
 void DesktopKitTest::testAutoCorrectDialogToggleColumns()

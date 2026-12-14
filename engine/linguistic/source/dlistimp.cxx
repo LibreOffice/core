@@ -633,10 +633,8 @@ void DicList::ApplyActiveStates()
         // The list of ignored words has no file, and it stays active.
         if (!xStorable.is() || xStorable->getLocation().isEmpty())
             continue;
-        // Under COKit the dictionaries of the user and of the server are active, and the setting
-        // does not name them.
         xDic->setActive(comphelper::findValue(aActiveDics, xDic->getName()) != -1
-                        || comphelper::COKit::isActive());
+                        || (comphelper::COKit::isActive() && !IsInstallationDictionary(xDic)));
     }
 }
 

@@ -106,6 +106,12 @@ LNG_DLLPUBLIC LanguageType LinguLocaleToLanguage( const css::lang::Locale& rLoca
  */
 LNG_DLLPUBLIC css::lang::Locale LinguLanguageToLocale( LanguageType nLanguage );
 
+/** Whether the file of a dictionary is in the wordbook folder of the installation. The list of
+    ignored words has no file, so it is not.
+ */
+LNG_DLLPUBLIC bool IsInstallationDictionary(
+    const cpo::uno::Reference<css::linguistic2::XDictionary>& xDictionary);
+
 /** Checks if a LanguageType is one of the values that denote absence of
     language or undetermined language or multiple languages, in short all
     values used in linguistic context that do not denote a specific language.
