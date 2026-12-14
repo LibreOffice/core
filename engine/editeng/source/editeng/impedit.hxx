@@ -1197,6 +1197,9 @@ public:
     /// In merged paste, clear most character-range items from rSet.
     void FilterMergedPasteCharItems(SfxItemSet& rSet) const;
 
+    /// In merged paste, clear most paragraph-range items from rSet.
+    void FilterMergedPasteParaItems(SfxItemSet& rSet) const;
+
 //  For Undo/Redo
     void            Undo( EditView* pView );
     void            Redo( EditView* pView );

@@ -526,6 +526,26 @@ void ImpEditEngine::FilterMergedPasteCharItems(SfxItemSet& rSet) const
     }
 }
 
+void ImpEditEngine::FilterMergedPasteParaItems(SfxItemSet& rSet) const
+{
+    assert(mbInMergedPaste);
+    for (sal_uInt16 nWhich = EE_PARA_START; nWhich <= EE_PARA_END; ++nWhich)
+    {
+        switch (nWhich)
+        {
+            // Bullet / numbering rule, outline level and legacy bullet
+            case EE_PARA_NUMBULLET:
+            case EE_PARA_BULLETSTATE:
+            case EE_PARA_OUTLLEVEL:
+            case EE_PARA_BULLET:
+                continue;
+            default:
+                rSet.ClearItem(nWhich);
+                break;
+        }
+    }
+}
+
 void ImpEditEngine::SetAttribs( EditSelection aSel, const SfxItemSet& rUnfiltered, SetAttribsMode nSpecial, bool bSetSelection )
 {
     aSel.Adjust( maEditDoc );
@@ -543,6 +563,7 @@ void ImpEditEngine::SetAttribs( EditSelection aSel, const SfxItemSet& rUnfiltere
     {
         oFilteredSet.emplace(rUnfiltered);
         FilterMergedPasteCharItems(*oFilteredSet);
+        FilterMergedPasteParaItems(*oFilteredSet);
     }
     const SfxItemSet& rSet = oFilteredSet ? *oFilteredSet : rUnfiltered;
 
@@ -759,6 +780,7 @@ void ImpEditEngine::SetParaAttribs( sal_Int32 nPara, const SfxItemSet& rUnfilter
         oFilteredSet.emplace(rNode.GetContentAttribs().GetItems());
         SfxItemSet aFiltered(rUnfiltered);
         FilterMergedPasteCharItems(aFiltered);
+        FilterMergedPasteParaItems(aFiltered);
         oFilteredSet->Put(aFiltered);
     }
     const SfxItemSet& rSet = oFilteredSet ? *oFilteredSet : rUnfiltered;

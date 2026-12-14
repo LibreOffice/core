@@ -9,6 +9,7 @@
 
 #include <test/bootstrapfixture.hxx>
 
+#include <editeng/adjustitem.hxx>
 #include <editeng/colritem.hxx>
 #include <editeng/editdata.hxx>
 #include <editeng/editeng.hxx>
@@ -127,6 +128,30 @@ CPPUNIT_TEST_FIXTURE(RtfTest, testImportMergedPaste)
     // Without the accompanying fix in place, this test would have failed, the
     // red color was kept.
     CPPUNIT_ASSERT(!aAttribs.GetItemIfSet(EE_CHAR_COLOR));
+}
+
+CPPUNIT_TEST_FIXTURE(RtfTest, testMergedPasteParaProps)
+{
+    // Given an empty editeng document in merged-paste mode:
+    EditEngine aEditEngine(mpItemPool.get());
+    aEditEngine.SetInMergedPaste(true);
+
+    // When importing an RTF with a center-aligned, bold paragraph:
+    SvFileStream aStream(
+        m_directories.getURLFromSrc(u"/editeng/qa/rtf/data/merged-paste-para.rtf"),
+        StreamMode::READ);
+    aEditEngine.Read(aStream, u""_ustr, EETextFormat::Rtf);
+
+    // Then make sure bold survives but the paragraph alignment is dropped, so
+    // the destination paragraph's own alignment is used:
+    SfxItemSet aAttribs = aEditEngine.GetAttribs(0, 0, 4);
+    const SvxWeightItem* pWeight = aAttribs.GetItemIfSet(EE_CHAR_WEIGHT);
+    CPPUNIT_ASSERT(pWeight);
+    CPPUNIT_ASSERT_EQUAL(WEIGHT_BOLD, pWeight->GetWeight());
+    const SfxItemSet& rParaAttribs = aEditEngine.GetParaAttribs(0);
+    // Without the accompanying fix in place, this test would have failed, the
+    // center alignment was kept.
+    CPPUNIT_ASSERT(!rParaAttribs.GetItemIfSet(EE_PARA_JUST));
 }
 
 CPPUNIT_TEST_FIXTURE(RtfTest, testMergedPasteHyperlink)
