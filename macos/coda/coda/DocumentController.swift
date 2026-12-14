@@ -548,7 +548,7 @@ final class LiveViewLimit {
               let url = document.fileURL,
               let typeName = document.fileType else { return }
 
-        NSLog("CollaboraOffice: appDocId \(document.appDocId) saves before its view goes")
+        NSLog("CollaboraOffice: appDocId %d saves before its view goes", document.appDocId)
         controller.dropWaitsForSave = true
         controller.dropSaveAsked = true
 
@@ -557,7 +557,7 @@ final class LiveViewLimit {
             if let error {
                 // The view stays, and nothing is put in front of the user. One save was
                 // asked for, so the next activation is what asks again.
-                NSLog("CollaboraOffice: the save before a view drop failed: \(error.localizedDescription)")
+                NSLog("CollaboraOffice: the save before a view drop failed: %@", error.localizedDescription)
             }
             // The save took time, and in that time the user can have come back to this
             // document. Ask the whole policy again rather than dropping this view now.

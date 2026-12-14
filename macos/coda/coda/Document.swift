@@ -824,7 +824,7 @@ class Document: NSDocument {
         self.fakeClientFd = COWrapper.fakeSocketSocket()
         self.isDetached = false
 
-        NSLog("CollaboraOffice: load into webview with appDocId \(self.appDocId), client fd \(self.fakeClientFd), temp file \(self.tempFileURL?.absoluteString ?? "<none>")")
+        NSLog("CollaboraOffice: load into webview with appDocId %d, client fd %d, temp file %@", self.appDocId, self.fakeClientFd, self.tempFileURL?.absoluteString ?? "<none>")
     }
 
     /**

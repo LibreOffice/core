@@ -456,7 +456,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         for doc in editedDocuments {
             doc.autosave(withImplicitCancellability: false) { error in
                 if let error {
-                    NSLog("CollaboraOffice: Saving \(doc.displayName ?? "") failed: \(error.localizedDescription)")
+                    NSLog("CollaboraOffice: Saving %@ failed: %@", doc.displayName ?? "", error.localizedDescription)
                     saveFailed = true
                 }
                 savesToWaitFor -= 1
@@ -536,7 +536,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 doc.removeTemporaryDirectory()
             }
             quitsWithDocumentsOpen = true
-            NSLog("CollaboraOffice: Quitting with \(openDocuments.count) documents open.")
+            NSLog("CollaboraOffice: Quitting with %ld documents open.", openDocuments.count)
         }
         else {
             NSLog("CollaboraOffice: Quit cancelled.")

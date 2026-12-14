@@ -16,7 +16,7 @@ int main(int argc, char **argv)
 {
     fakeSocketSetLoggingCallback([](const std::string& line)
                                  {
-                                     NSLog([NSString stringWithUTF8String:line.c_str()]);
+                                     NSLog(@"%@", [NSString stringWithUTF8String:line.c_str()]);
                                  });
 
     int s0 = fakeSocketSocket();

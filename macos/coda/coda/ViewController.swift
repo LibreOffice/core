@@ -113,7 +113,7 @@ final class CODAWebView: WKWebView {
         let js = "window.app && window.app.\(method) && window.app.\(method)();"
         evaluateJavaScript(js) { (_, error) in
             if let error {
-                NSLog("Error toggling drop overlay: \(error.localizedDescription)")
+                NSLog("Error toggling drop overlay: %@", error.localizedDescription)
             }
         }
     }
@@ -313,7 +313,7 @@ class ViewController: NSViewController, WKScriptMessageHandlerWithReply, WKNavig
         for url in urls {
             NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { _, _, error in
                 if let error {
-                    NSLog("openDocument failed for \(url): \(error)")
+                    NSLog("openDocument failed for %@: %@", url as NSURL, error as NSError)
                 }
             }
         }
@@ -1344,7 +1344,7 @@ class ViewController: NSViewController, WKScriptMessageHandlerWithReply, WKNavig
             return
         }
 
-        NSLog("CollaboraOffice: discarding the view of appDocId \(document?.appDocId ?? -1)")
+        NSLog("CollaboraOffice: discarding the view of appDocId %d", document?.appDocId ?? -1)
 
         // The presentation and console windows are extra views onto this document and they
         // are driven by the webview that is about to go.
@@ -1378,7 +1378,7 @@ class ViewController: NSViewController, WKScriptMessageHandlerWithReply, WKNavig
             return
         }
 
-        NSLog("CollaboraOffice: restoring the view of appDocId \(document.appDocId)")
+        NSLog("CollaboraOffice: restoring the view of appDocId %d", document.appDocId)
 
         isViewDiscarded = false
         buildWebView()
@@ -1433,7 +1433,7 @@ class ViewController: NSViewController, WKScriptMessageHandlerWithReply, WKNavig
         let isPresentation = self.presentationController != nil && webView == self.presentationController.webView
         let isConsole = self.consoleController != nil && webView == self.consoleController.webView
         let which = isMain ? "main" : (isPresentation ? "presentation" : (isConsole ? "console" : "other"))
-        NSLog("CollaboraOffice: the \(which) renderer died for appDocId \(self.document?.appDocId ?? -1), client fd \(self.document?.fakeClientFd ?? -1)")
+        NSLog("CollaboraOffice: the %@ renderer died for appDocId %d, client fd %d", which, self.document?.appDocId ?? -1, self.document?.fakeClientFd ?? -1)
 
         // The presentation and console windows are extra views onto this same document,
         // and only the main webview holds the connection to the in-process server.
