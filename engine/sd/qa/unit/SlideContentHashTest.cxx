@@ -115,6 +115,10 @@ protected:
     void saveAndLoad();
     /// Asserts that the hashes differ from rBefore at the slides rChanged and nowhere else.
     void assertChanged(const std::vector<OUString>& rBefore, const std::set<size_t>& rChanged);
+    /// Sets the character colour of the style rStyle of the master page nMaster to nColor.
+    void setMasterStyleColor(sal_Int32 nMaster, const OUString& rStyle, sal_Int32 nColor);
+    /// The name of the master page the slide nSlide uses.
+    OUString getMasterName(sal_Int32 nSlide);
     /// Loads a new presentation and links every slide of the file rUrl to Source.odp.
     void linkSlides(const OUString& rUrl);
     /// Runs rEdit in an undo step, as an edit of somebody's is recorded.
@@ -202,6 +206,21 @@ void SlideContentHashTest::assertChanged(const std::vector<OUString>& rBefore,
     }
 }
 
+void SlideContentHashTest::setMasterStyleColor(sal_Int32 nMaster, const OUString& rStyle,
+                                               sal_Int32 nColor)
+{
+    const OUString aMasterName
+        = uno::Reference<container::XNamed>(getPage(getMasters(), nMaster), uno::UNO_QUERY_THROW)
+              ->getName();
+    uno::Reference<container::XNameAccess> xStyles(
+        uno::Reference<style::XStyleFamiliesSupplier>(mxComponent, uno::UNO_QUERY_THROW)
+            ->getStyleFamilies()
+            ->getByName(aMasterName),
+        uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet>(xStyles->getByName(rStyle), uno::UNO_QUERY_THROW)
+        ->setPropertyValue(u"CharColor"_ustr, uno::Any(nColor));
+}
+
 void SlideContentHashTest::linkSlides(const OUString& rUrl)
 {
     newPresentation();
@@ -216,6 +235,14 @@ void SlideContentHashTest::editInUndoStep(const std::function<void()>& rEdit)
     pUndoManager->EnterListAction(u"Edit"_ustr, OUString(), 0, ViewShellId(-1));
     rEdit();
     pUndoManager->LeaveListAction();
+}
+
+OUString SlideContentHashTest::getMasterName(sal_Int32 nSlide)
+{
+    uno::Reference<drawing::XMasterPageTarget> xTarget(getPage(getSlides(), nSlide),
+                                                       uno::UNO_QUERY_THROW);
+    return uno::Reference<container::XNamed>(xTarget->getMasterPage(), uno::UNO_QUERY_THROW)
+        ->getName();
 }
 
 // Slides of different content hash differently, and a document that was saved and read again
@@ -753,6 +780,44 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testMasterObjectMoveKeepsSlideLinks)
         CPPUNIT_ASSERT_MESSAGE(
             "slide " + std::to_string(nSlide),
             pDoc->GetSlideLinkManager().Find(sd::SlideLinkKind::Slide, aIds[nSlide]));
+}
+
+// A master page that comes in from another file brings the styles of its own layout, and leaves
+// the styles of a master page here whose name starts with its name
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testMasterPageOfFileLeavesStylesOfLongerName)
+{
+    // The file holds the master pages "Theme" and "Theme Dark". Here the first one goes by
+    // another name afterwards, and the title of "Theme Dark" takes a colour of its own.
+    createDeck();
+    uno::Reference<container::XNamed>(getPage(getMasters(), 0), uno::UNO_QUERY_THROW)
+        ->setName(u"Theme"_ustr);
+    uno::Reference<container::XNamed>(getPage(getMasters(), 1), uno::UNO_QUERY_THROW)
+        ->setName(u"Theme Dark"_ustr);
+    const OUString aUrl = exportSlides();
+    uno::Reference<container::XNamed>(getPage(getMasters(), 0), uno::UNO_QUERY_THROW)
+        ->setName(u"Other"_ustr);
+    setMasterStyleColor(1, u"title"_ustr, 0x123456);
+
+    // The first slide takes the master page "Theme" of the file.
+    SdDrawDocument* pDoc = getDocument().GetDoc();
+    SdDrawDocument* pFile = pDoc->OpenBookmarkDoc(aUrl, /*bNoDialogs=*/true);
+    CPPUNIT_ASSERT(pFile);
+    pDoc->SetMasterPage(0, u"Theme", pFile, /*bMaster=*/true, /*bCheckMasters=*/false);
+    pDoc->CloseBookmarkDoc();
+    CPPUNIT_ASSERT_EQUAL(u"Theme"_ustr, getMasterName(0));
+
+    sal_Int32 nColor = 0;
+    uno::Reference<beans::XPropertySet>(
+        uno::Reference<container::XNameAccess>(
+            uno::Reference<style::XStyleFamiliesSupplier>(mxComponent, uno::UNO_QUERY_THROW)
+                ->getStyleFamilies()
+                ->getByName(u"Theme Dark"_ustr),
+            uno::UNO_QUERY_THROW)
+            ->getByName(u"title"_ustr),
+        uno::UNO_QUERY_THROW)
+        ->getPropertyValue(u"CharColor"_ustr)
+        >>= nColor;
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x123456), nColor);
 }
 
 // The cells of a table that stands in a placeholder are part of what the slide holds

@@ -2008,8 +2008,10 @@ void SdDrawDocument::SetMasterPage(sal_uInt16 nSdPageNum,
                 aName = pHisSheet->GetName();
 
                 // #i121863# search in source styles with original style name from source of
-                // evtl. cloned master (not-cloned, renamed for uniqueness)
-                if( aName.startsWith( aOriginalNewLayoutName ) )
+                // evtl. cloned master (not-cloned, renamed for uniqueness). The name of a style of
+                // the layout is the layout name and the separator, then the name of the style, so
+                // the layout of a longer name that starts the same way has none of these styles.
+                if (aName.startsWith(Concat2View(aOriginalNewLayoutName + SD_LT_SEPARATOR)))
                 {
                     // #i121863# build name of evtl. cloned master style to search for
                     if(aOriginalNewLayoutName != aTargetNewLayoutName)
