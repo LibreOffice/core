@@ -85,6 +85,8 @@ struct SlideLinkRecord
     /// not saved with the link: a presentation read from the file spans the sections that hold
     /// the slides it lists.
     std::vector<OUString> maSections;
+
+    bool operator==(const SlideLinkRecord&) const = default;
 };
 
 /// The section of a source document a run of inserted pages makes up.
@@ -248,21 +250,34 @@ public:
         longer lists goes. A slide of a section or a presentation that is linked to its source
         slide under the content hash the file records for that slide stays the page it is. Each
         page read is a page of its own with an identifier of its own, and a section and a
-        presentation keep their own identifiers. A section takes the
-        name rName when its own name is still the name the source section had, a presentation
-        records rName as the name of the source document and gives it to the section of the
-        pages outside any section the same way, and rLastModifiedTime is recorded either way. A
-        unit the file holds nothing for, or whose slides could not be read, keeps the slides it
-        holds. One undo step.
+        presentation keep their own identifiers.
+
+        A master page here follows the master page of a source slide when it carries the
+        identifier of that master page. A slide whose source slide changed in its master page
+        alone stays the page it is when its master page here follows the one of its source slide,
+        and is read again otherwise. A changed master page here that follows the source is
+        replaced in place by the master page of the file, under its name here, before any slide
+        is read: every slide that uses it takes the new design, and a slide read
+        afterwards takes it as it is. Every slide link to the same source on such a master page
+        that recorded the design it held records the new design, whether the file holds its
+        source slide or not, so one slide of the file on each changed master page is enough.
+
+        A section takes the name rName when its own name is still the name the source section
+        had, a presentation records rName as the name of the source document and gives it to the
+        section of the pages outside any section the same way, and rLastModifiedTime is recorded
+        either way. A unit the file holds nothing for, or whose slides could not be read, keeps
+        the slides it holds. One undo step.
 
         With bKeepUnits a section and a presentation keep the slides and the sections they
         hold, and each slide link to rSourceName they span is read as a slide link is. The file
-        then holds the source slides that changed and no other slide.
+        then holds the source slides that changed in what they hold of their own, and one slide
+        on each master page that changed.
 
         @param pNotUpdated takes the identifier of every slide the file held nothing for or
-               could not read.
-        @return the number of slides replaced, or -1 for a link that does not hold or is not
-                linked to rSourceName, a file that is no local file, a name or time that is not
+               could not read, and that took no new design either.
+        @return the number of slides replaced, and of linked slides that stayed and whose
+                master page was replaced, or -1 for a link that does not hold or is not linked
+                to rSourceName, a file that is no local file, a name or time that is not
                 readable, or a file that could not be read.
     */
     sal_Int32 Refresh(SlideLinkKind eKind, std::u16string_view rId, const OUString& rSourceName,
@@ -329,7 +344,8 @@ public:
     /// Every record, holding or not, as it is.
     std::vector<SlideLinkRecord> GetSnapshot() const { return maLinks; }
 
-    /// Puts the records of a snapshot back in place of every record held now.
+    /// Puts the records of a snapshot back in place of every record held now, and announces the
+    /// link list as changed when any record differs from the one it replaces.
     void RestoreSnapshot(std::vector<SlideLinkRecord> aLinks);
 
     /** Holds the announcement of the links back while it lives, for an operation that changes
@@ -426,7 +442,8 @@ private:
                              std::vector<OString>* pNotUpdated);
 
     /// Reads the source slide of each slide link of rRecords from rSource, in runs of consecutive
-    /// pages. Returns how many slides were replaced.
+    /// pages, and replaces the master pages here whose source master page changed. Returns how
+    /// many slides were replaced, and how many stayed and had their master page replaced.
     sal_Int32 RefreshSlides(const std::vector<SlideLinkRecord>& rRecords, SdDrawDocument& rSource,
                             const OUString& rLastModifiedTime, std::vector<OString>* pNotUpdated);
 
@@ -436,10 +453,12 @@ private:
         among the slides that stay. Every other source slide is read into a new page, linked to
         rSourceName in rSlideRecords, and every other slide goes. When no slide can stay, or a
         new page would come before the first slide, every source slide is read and every slide
-        goes.
+        goes. A slide whose source slide changed in its master page alone stays as well, and the
+        master page here is replaced first, as Refresh describes.
 
         @param rSlideCount takes the number of slides the run holds afterwards.
-        @return the number of slides read, or -1 when the slides could not be read.
+        @return the number of slides read, and of slides that stayed and whose master page was
+                replaced, or -1 when the slides could not be read.
     */
     sal_Int32 ReadUnitSlides(sal_Int32 nStart, sal_Int32 nEnd, SdDrawDocument& rSource,
                              const std::vector<OUString>& rReadNames, const OUString& rSourceName,

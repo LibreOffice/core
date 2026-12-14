@@ -14,7 +14,10 @@
 #include <optional>
 #include <vector>
 
+#include <rtl/ref.hxx>
+#include <svx/svdpage.hxx>
 #include <svx/svdundo.hxx>
+#include <tools/Guid.hxx>
 
 #include "SlideLinkManager.hxx"
 #include "sddllapi.h"
@@ -69,6 +72,23 @@ private:
     std::optional<SlideLinkSource> moOldSource;
     std::optional<SlideLinkSource> moNewSource;
     OUString maComment;
+};
+
+/** One page given another identifier. Undo gives the page the identifier it had before, and redo
+    the one it was given.
+*/
+class SD_DLLPUBLIC UndoPageGuid final : public SdrUndoAction
+{
+public:
+    UndoPageGuid(SdDrawDocument& rDoc, SdrPage& rPage, const tools::Guid& rOldGuid);
+
+    virtual void Undo() override;
+    virtual void Redo() override;
+
+private:
+    rtl::Reference<SdrPage> mxPage;
+    tools::Guid maOldGuid;
+    tools::Guid maNewGuid;
 };
 
 } // namespace sd

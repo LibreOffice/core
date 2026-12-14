@@ -121,6 +121,10 @@ protected:
                              const std::set<size_t>& rChanged);
     /// Sets the character colour of the style rStyle of the master page nMaster to nColor.
     void setMasterStyleColor(sal_Int32 nMaster, const OUString& rStyle, sal_Int32 nColor);
+    /// Gives the master page nMaster a background of the solid colour nColor.
+    void setMasterBackground(sal_Int32 nMaster, sal_Int32 nColor);
+    /// The fill colour of the background of the master page the slide nSlide uses, or -1.
+    sal_Int32 getBackground(sal_Int32 nSlide);
     /// The name of the master page the slide nSlide uses.
     OUString getMasterName(sal_Int32 nSlide);
     /// Loads a new presentation and links every slide of the file rUrl to Source.odp.
@@ -234,6 +238,31 @@ void SlideContentHashTest::setMasterStyleColor(sal_Int32 nMaster, const OUString
         uno::UNO_QUERY_THROW);
     uno::Reference<beans::XPropertySet>(xStyles->getByName(rStyle), uno::UNO_QUERY_THROW)
         ->setPropertyValue(u"CharColor"_ustr, uno::Any(nColor));
+}
+
+void SlideContentHashTest::setMasterBackground(sal_Int32 nMaster, sal_Int32 nColor)
+{
+    uno::Reference<beans::XPropertySet> xBackground(
+        uno::Reference<lang::XMultiServiceFactory>(mxComponent, uno::UNO_QUERY_THROW)
+            ->createInstance(u"com.sun.star.drawing.Background"_ustr),
+        uno::UNO_QUERY_THROW);
+    xBackground->setPropertyValue(u"FillStyle"_ustr, uno::Any(drawing::FillStyle_SOLID));
+    xBackground->setPropertyValue(u"FillColor"_ustr, uno::Any(nColor));
+    uno::Reference<beans::XPropertySet>(getPage(getMasters(), nMaster), uno::UNO_QUERY_THROW)
+        ->setPropertyValue(u"Background"_ustr, uno::Any(xBackground));
+}
+
+sal_Int32 SlideContentHashTest::getBackground(sal_Int32 nSlide)
+{
+    uno::Reference<drawing::XMasterPageTarget> xTarget(getPage(getSlides(), nSlide),
+                                                       uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xMaster(xTarget->getMasterPage(), uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xBackground;
+    xMaster->getPropertyValue(u"Background"_ustr) >>= xBackground;
+    sal_Int32 nColor = -1;
+    if (xBackground.is())
+        xBackground->getPropertyValue(u"FillColor"_ustr) >>= nColor;
+    return nColor;
 }
 
 void SlideContentHashTest::linkSlides(const OUString& rUrl)
@@ -741,52 +770,28 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshFollowsIdentifierNotName)
     CPPUNIT_ASSERT(aIds[3] != aRefreshedIds[3]);
 }
 
-// An update brings the master page of the source in again when the source changed it, and the
-// master page that held the design as it was goes
-CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshBringsChangedMasterPage)
+// An update replaces the master page here in place when the source changed it alone: every slide
+// on it shows the new design, no slide is read again, and the document holds as many master pages
+// as before. One undo puts the old design back
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshReplacesChangedMasterPage)
 {
-    const auto setBackground = [this](sal_Int32 nMaster, sal_Int32 nColor)
-    {
-        uno::Reference<beans::XPropertySet> xBackground(
-            uno::Reference<lang::XMultiServiceFactory>(mxComponent, uno::UNO_QUERY_THROW)
-                ->createInstance(u"com.sun.star.drawing.Background"_ustr),
-            uno::UNO_QUERY_THROW);
-        xBackground->setPropertyValue(u"FillStyle"_ustr, uno::Any(drawing::FillStyle_SOLID));
-        xBackground->setPropertyValue(u"FillColor"_ustr, uno::Any(nColor));
-        uno::Reference<beans::XPropertySet>(getPage(getMasters(), nMaster), uno::UNO_QUERY_THROW)
-            ->setPropertyValue(u"Background"_ustr, uno::Any(xBackground));
-    };
-    // The fill colour of the background of the master page the slide nSlide uses.
-    const auto getBackground = [this](sal_Int32 nSlide) -> sal_Int32
-    {
-        uno::Reference<drawing::XMasterPageTarget> xTarget(getPage(getSlides(), nSlide),
-                                                           uno::UNO_QUERY_THROW);
-        uno::Reference<beans::XPropertySet> xMaster(xTarget->getMasterPage(), uno::UNO_QUERY_THROW);
-        uno::Reference<beans::XPropertySet> xBackground;
-        xMaster->getPropertyValue(u"Background"_ustr) >>= xBackground;
-        sal_Int32 nColor = -1;
-        if (xBackground.is())
-            xBackground->getPropertyValue(u"FillColor"_ustr) >>= nColor;
-        return nColor;
-    };
-
     // The first master page of the source, which its first and third slide use, has a
     // background. The slides are written out, the background changes, and they are written out
     // again.
     createDeck();
-    setBackground(0, 0x112233);
+    setMasterBackground(0, 0x112233);
     const OUString aFirstUrl = exportSlides();
     const std::vector<OUString> aHashes = getHashes();
-    setBackground(0, 0x445566);
-    assertChanged(aHashes, { 0, 2 });
+    setMasterBackground(0, 0x445566);
+    assertDesignChanged(aHashes, { 0, 2 });
     const OUString aChangedUrl = exportSlides();
 
-    newPresentation();
-    CPPUNIT_ASSERT(getDocument().insertPagesFromFile(
-        aFirstUrl, "{\"link\":true,\"source\":\"Source.odp\","
-                   "\"lastModifiedTime\":\"2026-11-01T09:00:00Z\"}"_ostr));
+    linkSlides(aFirstUrl);
     const sal_Int32 nMasters = getMasters()->getCount();
+    const std::vector<OUString> aIds = getSlideIds();
+    const OUString aMasterName = getMasterName(1);
     CPPUNIT_ASSERT_EQUAL(sal_Int32(0x112233), getBackground(1));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x112233), getBackground(3));
 
     // The file that holds the slides as they were brings no master page.
     CPPUNIT_ASSERT_EQUAL(sal_Int32(0), getDocument().refreshSlideLinks(
@@ -794,25 +799,236 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshBringsChangedMasterPage)
                                            u"2026-11-01T10:00:00Z"_ustr));
     CPPUNIT_ASSERT_EQUAL(nMasters, getMasters()->getCount());
 
-    // One of the two slides on the changed master page is read on its own and shows the new
-    // background. The other one still uses the master page with the old background.
-    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), getDocument().refreshSlideLink(
-                                           u"slide"_ustr, getSlideIds()[1], u"Source.odp"_ustr,
-                                           aChangedUrl, u"2026-11-02T09:00:00Z"_ustr, OUString()));
-    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x445566), getBackground(1));
-    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x112233), getBackground(3));
-    CPPUNIT_ASSERT_EQUAL(nMasters + 1, getMasters()->getCount());
-
-    // The other slide is read with the rest and shows the new background as well. The master
-    // page with the old background is used by no slide any more, so the document holds as many
-    // master pages as before.
-    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), getDocument().refreshSlideLinks(
-                                           u"Source.odp"_ustr, aChangedUrl,
-                                           u"2026-11-02T09:00:00Z"_ustr));
+    // One of the two slides on the changed master page is updated on its own. The master page
+    // they share is replaced, under its name, so both show the new background and both count as
+    // updated.
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(2), getDocument().refreshSlideLink(
+                                           u"slide"_ustr, aIds[1], u"Source.odp"_ustr, aChangedUrl,
+                                           u"2026-11-02T09:00:00Z"_ustr, OUString()));
     CPPUNIT_ASSERT_EQUAL(sal_Int32(0x445566), getBackground(1));
     CPPUNIT_ASSERT_EQUAL(sal_Int32(0x445566), getBackground(3));
     CPPUNIT_ASSERT(getBackground(2) != sal_Int32(0x445566));
     CPPUNIT_ASSERT_EQUAL(nMasters, getMasters()->getCount());
+    CPPUNIT_ASSERT_EQUAL(aMasterName, getMasterName(1));
+    CPPUNIT_ASSERT(std::ranges::equal(aIds, getSlideIds()));
+
+    // The update is one step to undo and to redo.
+    SfxUndoManager* pUndoManager = getDocument().GetDocShell()->GetUndoManager();
+    pUndoManager->Undo();
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x112233), getBackground(1));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x112233), getBackground(3));
+    CPPUNIT_ASSERT_EQUAL(nMasters, getMasters()->getCount());
+    CPPUNIT_ASSERT_EQUAL(aMasterName, getMasterName(1));
+    pUndoManager->Redo();
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x445566), getBackground(1));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x445566), getBackground(3));
+
+    // An update of every link finds every slide up to date, the other slide on the replaced
+    // master page as well.
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0),
+                         getDocument().refreshSlideLinks(u"Source.odp"_ustr, aChangedUrl,
+                                                         u"2026-11-03T09:00:00Z"_ustr));
+    CPPUNIT_ASSERT(std::ranges::equal(aIds, getSlideIds()));
+    CPPUNIT_ASSERT_EQUAL(nMasters, getMasters()->getCount());
+}
+
+// A slide whose source slide changed in its own content and in its master page is read again
+// after its master page here was replaced, and takes that master page: the document gains no
+// master page, and the other slide on it stays the page it is with the new design
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshReadsSlideOntoReplacedMasterPage)
+{
+    createDeck();
+    setMasterBackground(0, 0x112233);
+    const OUString aFirstUrl = exportSlides();
+    setMasterBackground(0, 0x445566);
+    setBoxText(getPage(getSlides(), 0), u"Slide 1, revised"_ustr);
+    const OUString aChangedUrl = exportSlides();
+
+    linkSlides(aFirstUrl);
+    const sal_Int32 nMasters = getMasters()->getCount();
+    const std::vector<OUString> aIds = getSlideIds();
+    const OUString aMasterName = getMasterName(1);
+
+    // The first linked slide is read again, and the third one stays with the new design. Both
+    // count as updated.
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(2),
+                         getDocument().refreshSlideLinks(u"Source.odp"_ustr, aChangedUrl,
+                                                         u"2026-11-02T09:00:00Z"_ustr));
+    const std::vector<OUString> aRefreshedIds = getSlideIds();
+    CPPUNIT_ASSERT(aIds[1] != aRefreshedIds[1]);
+    CPPUNIT_ASSERT_EQUAL(aIds[3], aRefreshedIds[3]);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x445566), getBackground(1));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x445566), getBackground(3));
+    CPPUNIT_ASSERT_EQUAL(aMasterName, getMasterName(1));
+    CPPUNIT_ASSERT_EQUAL(aMasterName, getMasterName(3));
+    CPPUNIT_ASSERT_EQUAL(nMasters, getMasters()->getCount());
+}
+
+// An update of a linked presentation whose source changed a master page alone keeps every slide,
+// and the slides on that master page show the new design
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshPresentationReplacesChangedMasterPage)
+{
+    createDeck();
+    setMasterBackground(0, 0x112233);
+    const OUString aFirstUrl = exportSlides();
+    setMasterBackground(0, 0x445566);
+    const OUString aChangedUrl = exportSlides();
+
+    newPresentation();
+    CPPUNIT_ASSERT(getDocument().insertPagesFromFile(
+        aFirstUrl, "{\"link\":true,\"as\":\"presentation\",\"source\":\"Source.odp\","
+                   "\"sourceName\":\"Source.odp\","
+                   "\"lastModifiedTime\":\"2026-11-01T09:00:00Z\"}"_ostr));
+    const sal_Int32 nMasters = getMasters()->getCount();
+    const std::vector<OUString> aIds = getSlideIds();
+    OUString aPresentationId;
+    for (const sd::SlideLinkRecord& rLink :
+         getDocument().GetDoc()->GetSlideLinkManager().GetLinks())
+    {
+        if (rLink.meKind == sd::SlideLinkKind::Presentation)
+            aPresentationId = rLink.maId;
+    }
+    CPPUNIT_ASSERT(!aPresentationId.isEmpty());
+
+    // The two slides on the changed master page count as updated.
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(2),
+                         getDocument().refreshSlideLink(u"presentation"_ustr, aPresentationId,
+                                                        u"Source.odp"_ustr, aChangedUrl,
+                                                        u"2026-11-02T09:00:00Z"_ustr, OUString()));
+    CPPUNIT_ASSERT(std::ranges::equal(aIds, getSlideIds()));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x445566), getBackground(1));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x445566), getBackground(3));
+    CPPUNIT_ASSERT_EQUAL(nMasters, getMasters()->getCount());
+
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0),
+                         getDocument().refreshSlideLink(u"presentation"_ustr, aPresentationId,
+                                                        u"Source.odp"_ustr, aChangedUrl,
+                                                        u"2026-11-03T09:00:00Z"_ustr, OUString()));
+}
+
+// A slide whose source slide uses another master page now is read again and takes that master page
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshReadsSlideOnOtherMasterPage)
+{
+    createDeck();
+    const OUString aFirstUrl = exportSlides();
+    uno::Reference<drawing::XMasterPageTarget>(getPage(getSlides(), 0), uno::UNO_QUERY_THROW)
+        ->setMasterPage(getPage(getMasters(), 1));
+    const OUString aChangedUrl = exportSlides();
+
+    linkSlides(aFirstUrl);
+    const sal_Int32 nMasters = getMasters()->getCount();
+    const std::vector<OUString> aIds = getSlideIds();
+    CPPUNIT_ASSERT(getMasterName(1) != getMasterName(2));
+
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1),
+                         getDocument().refreshSlideLinks(u"Source.odp"_ustr, aChangedUrl,
+                                                         u"2026-11-02T09:00:00Z"_ustr));
+    CPPUNIT_ASSERT(aIds[1] != getSlideIds()[1]);
+    CPPUNIT_ASSERT_EQUAL(getMasterName(2), getMasterName(1));
+    CPPUNIT_ASSERT_EQUAL(nMasters, getMasters()->getCount());
+}
+
+// A file that holds one slide on a master page that changed is enough for every linked slide on
+// that master page: the slide the file leaves out takes the new design with its master page, its
+// link is up to date, and it is not listed as a slide the update left alone
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshTakesDesignForSlideLeftOutOfFile)
+{
+    createDeck();
+    setMasterBackground(0, 0x112233);
+    const OUString aFirstUrl = exportSlides();
+    setMasterBackground(0, 0x445566);
+    const OUString aChangedUrl = exportSlides({ 0 });
+    const std::vector<OUString> aChangedHashes = getHashes();
+
+    linkSlides(aFirstUrl);
+    const std::vector<OUString> aIds = getSlideIds();
+
+    std::vector<OString> aNotUpdated;
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(2),
+                         getDocument().refreshSlideLinks(u"Source.odp"_ustr, aChangedUrl,
+                                                         u"2026-11-02T09:00:00Z"_ustr, &aNotUpdated,
+                                                         /*bKeepUnits=*/true));
+    CPPUNIT_ASSERT(std::ranges::equal(aIds, getSlideIds()));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x445566), getBackground(1));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x445566), getBackground(3));
+    const sd::SlideLinkRecord* pLink
+        = getDocument().GetDoc()->GetSlideLinkManager().Find(sd::SlideLinkKind::Slide, aIds[3]);
+    CPPUNIT_ASSERT(pLink);
+    CPPUNIT_ASSERT_EQUAL(aChangedHashes[2], pLink->maSourceHash);
+    CPPUNIT_ASSERT_EQUAL(std::ptrdiff_t(0), std::ranges::count(aNotUpdated, aIds[3].toUtf8()));
+    // The slides on the other master page are not in the file either and stay as they are.
+    CPPUNIT_ASSERT(std::ranges::find(aNotUpdated, aIds[2].toUtf8()) != aNotUpdated.end());
+}
+
+// A linked slide that uses another master page here than the one its source slide uses is read
+// again. When the file holds that slide alone, the master page here that follows the changed
+// source master page is still replaced, and the slide left out of the file on it takes the new
+// design
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshReplacesMasterPageOfSlideOnOtherMaster)
+{
+    createDeck();
+    setMasterBackground(0, 0x112233);
+    const OUString aFirstUrl = exportSlides();
+    setMasterBackground(0, 0x445566);
+    const OUString aChangedUrl = exportSlides({ 0 });
+
+    linkSlides(aFirstUrl);
+    // The first linked slide takes the other master page of the source here, through the API,
+    // which keeps its link.
+    uno::Reference<drawing::XMasterPageTarget>(getPage(getSlides(), 1), uno::UNO_QUERY_THROW)
+        ->setMasterPage(uno::Reference<drawing::XMasterPageTarget>(getPage(getSlides(), 2),
+                                                                   uno::UNO_QUERY_THROW)
+                            ->getMasterPage());
+    const std::vector<OUString> aIds = getSlideIds();
+    CPPUNIT_ASSERT(
+        getDocument().GetDoc()->GetSlideLinkManager().Find(sd::SlideLinkKind::Slide, aIds[1]));
+
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(2),
+                         getDocument().refreshSlideLinks(u"Source.odp"_ustr, aChangedUrl,
+                                                         u"2026-11-02T09:00:00Z"_ustr, nullptr,
+                                                         /*bKeepUnits=*/true));
+    const std::vector<OUString> aRefreshedIds = getSlideIds();
+    CPPUNIT_ASSERT(aIds[1] != aRefreshedIds[1]);
+    CPPUNIT_ASSERT_EQUAL(aIds[3], aRefreshedIds[3]);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x445566), getBackground(1));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x445566), getBackground(3));
+    CPPUNIT_ASSERT_EQUAL(getMasterName(3), getMasterName(1));
+}
+
+// A replaced master page brings the styles of its own layout and leaves those of another master
+// page here whose name starts with its name
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshLeavesStylesOfMasterPageOfLongerName)
+{
+    createDeck();
+    uno::Reference<container::XNamed>(getPage(getMasters(), 0), uno::UNO_QUERY_THROW)
+        ->setName(u"Theme"_ustr);
+    uno::Reference<container::XNamed>(getPage(getMasters(), 1), uno::UNO_QUERY_THROW)
+        ->setName(u"Theme Dark"_ustr);
+    setMasterBackground(0, 0x112233);
+    const OUString aFirstUrl = exportSlides();
+    setMasterBackground(0, 0x445566);
+    const OUString aChangedUrl = exportSlides();
+
+    linkSlides(aFirstUrl);
+    CPPUNIT_ASSERT_EQUAL(u"Theme"_ustr, getMasterName(1));
+    CPPUNIT_ASSERT_EQUAL(u"Theme Dark"_ustr, getMasterName(2));
+    uno::Reference<beans::XPropertySet> xDarkTitle(
+        uno::Reference<container::XNameAccess>(
+            uno::Reference<style::XStyleFamiliesSupplier>(mxComponent, uno::UNO_QUERY_THROW)
+                ->getStyleFamilies()
+                ->getByName(u"Theme Dark"_ustr),
+            uno::UNO_QUERY_THROW)
+            ->getByName(u"title"_ustr),
+        uno::UNO_QUERY_THROW);
+    xDarkTitle->setPropertyValue(u"CharColor"_ustr, uno::Any(sal_Int32(0x123456)));
+
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(2),
+                         getDocument().refreshSlideLinks(u"Source.odp"_ustr, aChangedUrl,
+                                                         u"2026-11-02T09:00:00Z"_ustr));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x445566), getBackground(1));
+    sal_Int32 nColor = 0;
+    xDarkTitle->getPropertyValue(u"CharColor"_ustr) >>= nColor;
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x123456), nColor);
 }
 
 // The slides on a master page follow a moved object of that master page, which is no edit of

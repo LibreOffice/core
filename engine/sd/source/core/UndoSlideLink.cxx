@@ -71,6 +71,18 @@ void UndoSlideLinkSources::Redo()
 
 OUString UndoSlideLinkSources::GetComment() const { return maComment; }
 
+UndoPageGuid::UndoPageGuid(SdDrawDocument& rDoc, SdrPage& rPage, const tools::Guid& rOldGuid)
+    : SdrUndoAction(rDoc)
+    , mxPage(&rPage)
+    , maOldGuid(rOldGuid)
+    , maNewGuid(rPage.GetGuid())
+{
+}
+
+void UndoPageGuid::Undo() { mxPage->SetGuid(maOldGuid); }
+
+void UndoPageGuid::Redo() { mxPage->SetGuid(maNewGuid); }
+
 } // namespace sd
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */
