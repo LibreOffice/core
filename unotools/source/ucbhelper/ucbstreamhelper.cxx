@@ -40,6 +40,8 @@ using namespace ::com::sun::star::task;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::beans;
 
+constexpr sal_uInt16 DEFAULT_STREAM_BUFFER_SIZE = 4096;
+
 namespace utl
 {
 
@@ -120,7 +122,7 @@ static std::unique_ptr<SvStream> lcl_CreateStream( const OUString& rFileName, St
         if ( xLockBytes.is() )
         {
             pStream.reset( new SvStream( xLockBytes.get() ) );
-            pStream->SetBufferSize( 4096 );
+            pStream->SetBufferSize( DEFAULT_STREAM_BUFFER_SIZE );
             pStream->SetError( xLockBytes->GetError() );
         }
     }
@@ -180,7 +182,7 @@ std::unique_ptr<SvStream> UcbStreamHelper::CreateStream( const Reference < XInpu
     if ( xLockBytes.is() )
     {
         pStream.reset( new SvStream( xLockBytes.get() ) );
-        pStream->SetBufferSize( 4096 );
+        pStream->SetBufferSize( DEFAULT_STREAM_BUFFER_SIZE );
         pStream->SetError( xLockBytes->GetError() );
     }
 
@@ -196,7 +198,7 @@ std::unique_ptr<SvStream> UcbStreamHelper::CreateStream( const Reference < XStre
         if ( xLockBytes.is() )
         {
             pStream.reset( new SvStream( xLockBytes.get() ) );
-            pStream->SetBufferSize( 4096 );
+            pStream->SetBufferSize( DEFAULT_STREAM_BUFFER_SIZE );
             pStream->SetError( xLockBytes->GetError() );
         }
     }
@@ -216,7 +218,7 @@ std::unique_ptr<SvStream> UcbStreamHelper::CreateStream( const Reference < XInpu
             xLockBytes->setDontClose();
 
         pStream.reset( new SvStream( xLockBytes.get() ) );
-        pStream->SetBufferSize( 4096 );
+        pStream->SetBufferSize( DEFAULT_STREAM_BUFFER_SIZE );
         pStream->SetError( xLockBytes->GetError() );
     }
 
@@ -235,7 +237,7 @@ std::unique_ptr<SvStream> UcbStreamHelper::CreateStream( const Reference < XStre
                 xLockBytes->setDontClose();
 
             pStream.reset( new SvStream( xLockBytes.get() ) );
-            pStream->SetBufferSize( 4096 );
+            pStream->SetBufferSize( DEFAULT_STREAM_BUFFER_SIZE );
             pStream->SetError( xLockBytes->GetError() );
         }
     }
