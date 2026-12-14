@@ -69,12 +69,21 @@ const RowFunctions& getRowFunctions()
     if (bHasAVX2)
         return aAVX2Functions;
 #endif
+#ifdef LO_ARM64_NEON_AVAILABLE
+    static const RowFunctions aNEONFunctions{
+        bitmap::convolution::convolveRowN32NEON, bitmap::convolution::blendRowsN32NEON,
+        bitmap::convolution::boxHalveRowN32,     bitmap::convolution::boxQuarterRowN32NEON,
+        bitmap::convolution::expandRowN24ToN32,  bitmap::convolution::packRowN32ToN24
+    };
+    return aNEONFunctions;
+#else
     static const RowFunctions aFunctions{
         bitmap::convolution::convolveRowN32,    bitmap::convolution::blendRowsN32,
         bitmap::convolution::boxHalveRowN32,    bitmap::convolution::boxQuarterRowN32,
         bitmap::convolution::expandRowN24ToN32, bitmap::convolution::packRowN32ToN24
     };
     return aFunctions;
+#endif
 }
 
 bool useThreads(sal_Int64 nWork)
@@ -527,7 +536,7 @@ bool ImplConvolveRows(const Bitmap& rSource, Bitmap& rTarget, const Contribution
             rFunctions.mpPackRow24(pPackBuffer, pWriteAccess->GetScanline(y), nNewWidth);
     };
 
-    // The vector kernel needs a window that is a multiple of 4, the scalar one is fastest with the
+    // The vector kernels need a window that is a multiple of 4, the scalar one is fastest with the
     // smallest window. A window capped at a narrow source width uses the scalar kernel.
     const bool bVectorKernel = rFunctions.mpConvolveRow != bitmap::convolution::convolveRowN32;
     WindowContributions aWindow;

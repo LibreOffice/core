@@ -20,7 +20,7 @@
 
 // Row kernels for scaling premultiplied 32-bit pixels. All 4 channels are treated the same.
 // The weights of one destination pixel sum to 1 << constWeightShift, and the results are rounded
-// and clamped to 0..255. The AVX2 versions give the same bytes as the scalar ones.
+// and clamped to 0..255. The AVX2 and NEON versions give the same bytes as the scalar ones.
 namespace vcl::bitmap::convolution
 {
 constexpr int32_t constWeightShift = 14;
@@ -81,6 +81,24 @@ VCL_DLLPUBLIC void expandRowN24ToN32AVX2(const uint8_t* pSource, uint8_t* pDesti
 
 VCL_DLLPUBLIC void packRowN32ToN24AVX2(const uint8_t* pSource, uint8_t* pDestination,
                                        int32_t nWidth);
+
+#endif
+
+#ifdef LO_ARM64_NEON_AVAILABLE
+
+// NEON versions of the kernels where NEON is faster than what the compilers make of the scalar
+// ones.
+
+// nWindow is a multiple of 4.
+VCL_DLLPUBLIC void convolveRowN32NEON(const uint8_t* pSource, uint8_t* pDestination,
+                                      int32_t nDestinationWidth, const int16_t* pWeights,
+                                      const int32_t* pStarts, int32_t nWindow);
+
+VCL_DLLPUBLIC void blendRowsN32NEON(const uint8_t* const* pSourceRows, const int16_t* pWeights,
+                                    int32_t nRowCount, uint8_t* pDestination, int32_t nWidth);
+
+VCL_DLLPUBLIC void boxQuarterRowN32NEON(const uint8_t* const* pSourceRows, uint8_t* pDestination,
+                                        int32_t nDestinationWidth);
 
 #endif
 }

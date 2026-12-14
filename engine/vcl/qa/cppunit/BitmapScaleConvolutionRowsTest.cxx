@@ -247,10 +247,12 @@ class BitmapScaleConvolutionRowsTest : public CppUnit::TestFixture
 {
     void testRowsGiveRoundedWeightedSums();
     void testAVX2RowsGiveSameBytesAsScalarRows();
+    void testNEONRowsGiveSameBytesAsScalarRows();
 
     CPPUNIT_TEST_SUITE(BitmapScaleConvolutionRowsTest);
     CPPUNIT_TEST(testRowsGiveRoundedWeightedSums);
     CPPUNIT_TEST(testAVX2RowsGiveSameBytesAsScalarRows);
+    CPPUNIT_TEST(testNEONRowsGiveSameBytesAsScalarRows);
     CPPUNIT_TEST_SUITE_END();
 };
 
@@ -345,6 +347,33 @@ void BitmapScaleConvolutionRowsTest::testAVX2RowsGiveSameBytesAsScalarRows()
             runBlockAverage(aQuarter, nQuarterWidth,
                             vcl::bitmap::convolution::boxQuarterRowN32AVX2),
             "boxQuarterRowN32AVX2", nCase);
+    }
+#endif
+}
+
+void BitmapScaleConvolutionRowsTest::testNEONRowsGiveSameBytesAsScalarRows()
+{
+#ifdef LO_ARM64_NEON_AVAILABLE
+    TestData aData;
+    for (sal_Int32 nCase = 0; nCase < constCases; nCase++)
+    {
+        const ConvolveCase aConvolve(aData, true);
+        assertSameBytes(aConvolve.run(vcl::bitmap::convolution::convolveRowN32),
+                        aConvolve.run(vcl::bitmap::convolution::convolveRowN32NEON),
+                        "convolveRowN32NEON", nCase);
+
+        const RowsCase aBlend(aData, aData.next(1, 30), aData.next(1, 200));
+        assertSameBytes(runBlend(aBlend, vcl::bitmap::convolution::blendRowsN32),
+                        runBlend(aBlend, vcl::bitmap::convolution::blendRowsN32NEON),
+                        "blendRowsN32NEON", nCase);
+
+        const sal_Int32 nQuarterWidth = aData.next(1, 100);
+        const RowsCase aQuarter(aData, 4, nQuarterWidth * 4 + aData.next(0, 3));
+        assertSameBytes(
+            runBlockAverage(aQuarter, nQuarterWidth, vcl::bitmap::convolution::boxQuarterRowN32),
+            runBlockAverage(aQuarter, nQuarterWidth,
+                            vcl::bitmap::convolution::boxQuarterRowN32NEON),
+            "boxQuarterRowN32NEON", nCase);
     }
 #endif
 }
