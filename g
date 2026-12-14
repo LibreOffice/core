@@ -309,7 +309,10 @@ if [ "$1" == "review" ]; then
         # or a backtick in the path may not survive it.
         self="$(cd "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/$(basename -- "${BASH_SOURCE[0]}")"
         push_command="$(printf %q "$self") __review-push"
-        eval "${G_REVIEW_AUTH//'{}'/"$push_command"}"
+        # The text before the first '{}', the push command, and the text
+        # after that '{}'.  Removing a suffix and a prefix gives the same
+        # result in bash 3.2, which macOS ships, and in current bash.
+        eval "${G_REVIEW_AUTH%%\{\}*}$push_command${G_REVIEW_AUTH#*\{\}}"
     fi
 
     exit 0
