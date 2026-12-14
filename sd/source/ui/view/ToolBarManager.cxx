@@ -1107,6 +1107,10 @@ void ToolBarRules::SubShellAdded (
 {
     // For some tool bar shells (those defined in sd) we have to add the
     // actual tool bar here.
+    // tdf#174896 Don't do anything when the Notebookbar UI is active
+    if (sfx2::SfxNotebookBar::IsActive(true))
+        return;
+
     switch (nShellId)
     {
         case ToolbarId::Draw_Graf_Toolbox:
@@ -1132,9 +1136,7 @@ void ToolBarRules::SubShellAdded (
             break;
 
         case ToolbarId::Draw_Table_Toolbox:
-            // tdf#142489 Do not show the table toolbar when the Notebookbar UI is active
-            if (!sfx2::SfxNotebookBar::IsActive(true))
-                mpToolBarManager->AddToolBar(eGroup, ToolBarManager::msTableObjectBar);
+            mpToolBarManager->AddToolBar(eGroup, ToolBarManager::msTableObjectBar);
             break;
 
         default:
