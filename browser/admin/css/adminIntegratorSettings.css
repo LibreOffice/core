@@ -490,6 +490,21 @@ ul {
   margin: 0px 5px;
 }
 
+/* The import button sits at the start of the row, the Cancel and Save buttons at its end. */
+.dic-button-container .wordbook-import-button {
+  margin-inline-end: auto;
+}
+
+.section-button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--default-grid-baseline) * 2);
+}
+
+.wordbook-import-status {
+  margin: 8px 0 0;
+}
+
 #dicWordList {
   list-style: none;
   padding: 0;

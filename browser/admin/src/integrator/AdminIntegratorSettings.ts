@@ -787,6 +787,7 @@ const isChatModel = (m: AIModelEntry): boolean => {
 class SettingIframe {
 	private settingsStorage: SettingsStorage;
 	private wordbook;
+	private _wordbookFileNames: string[] = [];
 	private xcuEditor;
 	private _viewSetting!: ViewSettings;
 	// The first fetch and build of every section. It never rejects.
@@ -1569,6 +1570,16 @@ class SettingIframe {
 		await this.uploadFile(this.PATH.XcuUpload(), file);
 	}
 
+	// The text of a stored settings file, or null when it has none.
+	public async fetchSettingText(fileUri: string): Promise<string | null> {
+		return this.settingsStorage.fetchSettingFile(fileUri);
+	}
+
+	// The file names of the user's wordbooks, as the dialog last listed them.
+	public wordbookFileNames(): string[] {
+		return this._wordbookFileNames;
+	}
+
 	async uploadWordbookFile(filename: string, content: string): Promise<void> {
 		const file = new File([content], filename, { type: 'text/plain' });
 		await this.uploadFile(this.PATH.wordBookUpload(), file);
@@ -1751,13 +1762,13 @@ class SettingIframe {
 				id: 'wordbook',
 				sectionTitle: _('Custom dictionaries'),
 				sectionDesc: _(
-					'Add or edit words in a spell check dictionary. Words in your wordbook (.dic) will be available for spelling checks.',
+					'Words in these dictionaries are accepted by the spelling check. Create a dictionary, or import a dictionary file (.dic) or a text file with one word on each line, then edit its words.',
 				),
 				listId: 'wordbookList',
 				inputId: 'wordbookFile',
 				buttonId: 'uploadWordbookButton',
-				fileAccept: '.dic',
-				buttonText: _('Upload Wordbook'),
+				fileAccept: '.dic,.txt',
+				buttonText: _('Import Dictionary'),
 				uploadPath: this.PATH.wordBookUpload(),
 				desktop: true,
 				element: null,
@@ -1853,6 +1864,20 @@ class SettingIframe {
 			}
 
 			const sectionEl = this.createConfigSection(cfg);
+			if (cfg.id === 'wordbook') {
+				const newButton = this.createButton(
+					'newWordbookButton',
+					_('New Dictionary'),
+				);
+				newButton.addEventListener('click', () => {
+					this.wordbook.createWordbook();
+				});
+				const buttonRow = document.createElement('div');
+				buttonRow.className = 'section-button-row';
+				buttonRow.appendChild(newButton);
+				buttonRow.appendChild(sectionEl.querySelector(`#${cfg.buttonId}`)!);
+				sectionEl.appendChild(buttonRow);
+			}
 			const fileInput = sectionEl.querySelector<HTMLInputElement>(
 				`#${cfg.inputId}`,
 			);
@@ -2121,13 +2146,13 @@ class SettingIframe {
 			const wordbook = await this.wordbook.parseWordbookFileAsync(textValue);
 			const fileName = this.getFilename(fileId, false);
 			this.wordbook.stopLoader();
-			this.wordbook.openWordbookEditor(fileName, wordbook);
+			this.wordbook.openWordbookEditor(fileName, wordbook, fileId);
 		} catch (error: unknown) {
 			const message = error instanceof Error ? error.message : 'Unknown error';
 			console.error(`Error uploading file: ${message}`);
 			SettingIframe.showErrorModal(
 				_(
-					'Something went wrong while fetching wordbook. Please try to refresh the page.',
+					'Something went wrong while opening the dictionary. Please try again.',
 				),
 			);
 			this.wordbook.stopLoader();
@@ -6131,6 +6156,9 @@ class SettingIframe {
 		if (data) {
 			if (data.autotext)
 				this.populateList('autotextList', data.autotext, '/autotext');
+			this._wordbookFileNames = (data.wordbook || []).map((item) =>
+				this.getFilename(item.uri, false),
+			);
 			if (data.wordbook)
 				this.populateList('wordbookList', data.wordbook, '/wordbook');
 			if (data.xcu) this.populateList('XcuList', data.xcu, '/xcu');
@@ -6621,37 +6649,67 @@ class SettingIframe {
 	}
 
 	static showErrorModal(message: string, onClose?: () => void): void {
-		const modal = document.createElement('div');
-		modal.className = 'modal';
-
-		const modalContent = document.createElement('div');
-		modalContent.className = 'modal-content';
-
-		const header = document.createElement('h2');
-		header.textContent = _('Error');
-		header.style.textAlign = 'center';
-		modalContent.appendChild(header);
-
 		const messageEl = document.createElement('p');
 		messageEl.textContent = message;
-		modalContent.appendChild(messageEl);
+		SettingIframe.showModal(
+			_('Error'),
+			[messageEl],
+			[{ text: _('OK'), classes: ['button--vue-secondary'], value: true }],
+		).then(() => onClose?.());
+	}
 
-		const buttonContainer = document.createElement('div');
-		buttonContainer.className = 'modal-button-container';
+	// Shows a modal dialog with a heading, the content and a row of buttons. It
+	// closes when a button is pressed, and the promise gives that button's value.
+	// The last button is the default one, which Enter in a text field presses.
+	static showModal<T>(
+		heading: string,
+		content: HTMLElement[],
+		buttons: Array<{ text: string; classes: string[]; value: T }>,
+	): Promise<T> {
+		return new Promise<T>((resolve) => {
+			const modal = document.createElement('div');
+			modal.className = 'modal';
 
-		const okButton = document.createElement('button');
-		okButton.textContent = _('OK');
-		okButton.classList.add('button', 'button--vue-secondary');
-		okButton.addEventListener('click', () => {
-			document.body.removeChild(modal);
-			onClose?.();
+			const modalContent = document.createElement('div');
+			modalContent.className = 'modal-content';
+
+			const header = document.createElement('h2');
+			header.textContent = heading;
+			header.style.textAlign = 'center';
+			modalContent.appendChild(header);
+
+			content.forEach((element) => modalContent.appendChild(element));
+
+			const buttonContainer = document.createElement('div');
+			buttonContainer.className = 'modal-button-container';
+
+			let defaultButton: HTMLButtonElement | null = null;
+			buttons.forEach((button) => {
+				const buttonEl = document.createElement('button');
+				buttonEl.type = 'button';
+				buttonEl.textContent = button.text;
+				buttonEl.classList.add('button', ...button.classes);
+				buttonEl.addEventListener('click', () => {
+					modal.remove();
+					resolve(button.value);
+				});
+				buttonContainer.appendChild(buttonEl);
+				defaultButton = buttonEl;
+			});
+
+			modalContent.addEventListener('keydown', (event: KeyboardEvent) => {
+				if (
+					event.key === 'Enter' &&
+					event.target instanceof HTMLInputElement &&
+					event.target.type === 'text'
+				)
+					defaultButton?.click();
+			});
+
+			modalContent.appendChild(buttonContainer);
+			modal.appendChild(modalContent);
+			document.body.appendChild(modal);
 		});
-
-		buttonContainer.appendChild(okButton);
-		modalContent.appendChild(buttonContainer);
-
-		modal.appendChild(modalContent);
-		document.body.appendChild(modal);
 	}
 
 	private settingConfigBasePath(): string {

@@ -129,7 +129,7 @@ class WordBook {
 		this.loadingModal.className = 'modal';
 		const loadingContent = document.createElement('div');
 		loadingContent.className = 'modal-content';
-		loadingContent.textContent = _('Loading Wordbook...');
+		loadingContent.textContent = _('Loading Dictionary...');
 		this.loadingModal.appendChild(loadingContent);
 		document.body.appendChild(this.loadingModal);
 	}
@@ -214,8 +214,15 @@ class WordBook {
 		return element;
 	}
 
-	openWordbookEditor(fileName: string, wordbook: WordbookFile): void {
+	// fileUri is where the stored wordbook is read from, empty for one just
+	// created.
+	openWordbookEditor(
+		fileName: string,
+		wordbook: WordbookFile,
+		fileUri: string = '',
+	): void {
 		this.currWordbookFile = wordbook;
+		const openedWords = new Set(wordbook.words);
 		const modal = document.createElement('div');
 		modal.className = 'modal';
 
@@ -382,6 +389,48 @@ class WordBook {
 		const buttonContainer = document.createElement('div');
 		buttonContainer.className = 'dic-button-container';
 
+		const importInput = document.createElement('input');
+		importInput.type = 'file';
+		importInput.accept = '.dic,.txt';
+		importInput.classList.add('hidden');
+		modalContent.appendChild(importInput);
+
+		const importStatus = document.createElement('p');
+		importStatus.className = 'wordbook-import-status';
+		importStatus.setAttribute('role', 'status');
+
+		importInput.addEventListener('change', async () => {
+			const file = importInput.files?.[0];
+			importInput.value = '';
+			if (!file) return;
+			let added: number | null;
+			try {
+				added = await this.importWords(file);
+			} catch (error) {
+				console.error('Could not import words:', error);
+				SettingIframe.showErrorModal(
+					_('Something went wrong while reading the file.'),
+				);
+				return;
+			}
+			if (added !== null)
+				importStatus.textContent = _('Words added: %1').replace(
+					'%1',
+					String(added),
+				);
+		});
+
+		const importButton = document.createElement('button');
+		importButton.type = 'button';
+		importButton.textContent = _('Import Words...');
+		importButton.classList.add(
+			'button',
+			'button--vue-secondary',
+			'wordbook-import-button',
+		);
+		importButton.addEventListener('click', () => importInput.click());
+		buttonContainer.appendChild(importButton);
+
 		const cancelButton = document.createElement('button');
 		cancelButton.textContent = _('Cancel');
 		cancelButton.classList.add('button', 'button--vue-tertiary');
@@ -398,12 +447,14 @@ class WordBook {
 			this.currWordbookFile.language = languageSelect.value;
 			this.currWordbookFile.dictType =
 				dictDropdownContainer.getAttribute('data-selected') || 'positive';
+			if (fileUri) await this.takeWordsAddedMeanwhile(fileUri, openedWords);
 			const updatedContent = this.buildWordbookFile(this.currWordbookFile);
 			console.debug('Updated Dictionary Content:\n', updatedContent);
 			await window.settingIframe.uploadWordbookFile(fileName, updatedContent);
 			document.body.removeChild(modal);
 		});
 		buttonContainer.appendChild(submitButton);
+		modalContent.appendChild(importStatus);
 		modalContent.appendChild(buttonContainer);
 		modal.appendChild(modalContent);
 		document.body.appendChild(modal);
@@ -455,38 +506,159 @@ class WordBook {
 
 	async wordbookValidation(uploadPath: string, file: File) {
 		try {
-			const content = await this.readFileAsText(file);
-			if (this.isSpellingDictionary(content)) {
-				window.alert(
-					_(
-						'This file is a spelling dictionary, not a wordbook. Upload a list of words with one word per line.',
-					),
-				);
-				return;
-			}
-			let dicWords: string[];
-			try {
-				dicWords = this.parseWords(content);
-			} catch (error) {
-				window.alert(_('Invalid dictionary format. Please check the file.'));
-				console.error('Error parsing dictionary file:', error);
-				return;
-			}
-			// TODO: Assuming default values - should be dynamic later?
-			const defaultHeaderType = 'OOoUserDict1';
-			const defaultLanguage = '<none>';
-			const defaultDictType = 'positive';
-			const newDic: WordbookFile = {
-				headerType: defaultHeaderType,
-				language: defaultLanguage,
-				dictType: defaultDictType,
-				words: dicWords,
-			};
-			const newContent = this.buildWordbookFile(newDic);
-			await window.settingIframe.uploadWordbookFile(file.name, newContent);
+			const dicWords = await this.readWords(file);
+			if (dicWords === null) return;
+			const fileName = await this.chooseFileName(
+				this.wordbookFileName(file.name),
+			);
+			if (fileName === null) return;
+			const newContent = this.buildWordbookFile(this.newWordbook(dicWords));
+			await window.settingIframe.uploadWordbookFile(fileName, newContent);
 		} catch (error) {
-			window.alert(_('Something went wrong while uploading dictionary file'));
+			console.error('Could not import the dictionary:', error);
+			SettingIframe.showErrorModal(
+				_('Something went wrong while importing the dictionary.'),
+			);
 		}
+	}
+
+	// Asks for a name, stores an empty dictionary under it, and opens it in the
+	// editor.
+	async createWordbook(): Promise<void> {
+		const nameInput = document.createElement('input');
+		nameInput.type = 'text';
+		nameInput.className = 'input-field__input';
+		nameInput.placeholder = _('Dictionary name');
+		nameInput.setAttribute('aria-label', _('Dictionary name'));
+		const create = SettingIframe.showModal(
+			_('New Dictionary'),
+			[nameInput],
+			[
+				{ text: _('Cancel'), classes: ['button--vue-tertiary'], value: false },
+				{ text: _('Create'), classes: ['button-primary'], value: true },
+			],
+		);
+		nameInput.focus();
+		if (!(await create)) return;
+
+		// A name that is also a valid file name on every system the apps run on.
+		const name = nameInput.value.trim();
+		if (!name || /[<>:"/\\|?*\u0000-\u001f]/.test(name) || /^\.+$/.test(name)) {
+			SettingIframe.showErrorModal(
+				_(
+					'A dictionary name cannot be empty, and cannot contain any of these characters: < > : " / \\ | ? *',
+				),
+			);
+			return;
+		}
+		const fileName = await this.chooseFileName(
+			name.toLowerCase().endsWith('.dic') ? name : name + '.dic',
+		);
+		if (fileName === null) return;
+
+		const wordbook = this.newWordbook([]);
+		await window.settingIframe.uploadWordbookFile(
+			fileName,
+			this.buildWordbookFile(wordbook),
+		);
+		this.openWordbookEditor(fileName, wordbook);
+	}
+
+	// A dictionary for any language whose words are accepted.
+	private newWordbook(words: string[]): WordbookFile {
+		return {
+			headerType: 'OOoUserDict1',
+			language: '<none>',
+			dictType: 'positive',
+			words: words,
+		};
+	}
+
+	// The name an uploaded file is stored under: a wordbook is a file with the
+	// .dic extension, which replaces the extension the file has.
+	private wordbookFileName(name: string): string {
+		return name.trim().replace(/\.[^.]*$/, '') + '.dic';
+	}
+
+	// The name to store a wordbook under, or null when it is not to be stored.
+	// A wordbook whose name differs only in case is the same one, replaced if
+	// the user agrees, under the name it has.
+	private async chooseFileName(fileName: string): Promise<string | null> {
+		const lowerCaseName = fileName.toLowerCase();
+		const existing = window.settingIframe
+			.wordbookFileNames()
+			.find((name) => name.toLowerCase() === lowerCaseName);
+		if (existing === undefined) return fileName;
+
+		const messageEl = document.createElement('p');
+		messageEl.textContent = _(
+			'A dictionary named "%1" already exists. Do you want to replace it?',
+		).replace('%1', existing);
+		const replace = await SettingIframe.showModal(
+			_('Replace Dictionary'),
+			[messageEl],
+			[
+				{ text: _('Cancel'), classes: ['button--vue-tertiary'], value: false },
+				{ text: _('Replace'), classes: ['button-primary'], value: true },
+			],
+		);
+		return replace ? existing : null;
+	}
+
+	// Adds to the open dictionary the words that the stored file has gained
+	// since the editor read it, such as one added from a document meanwhile.
+	private async takeWordsAddedMeanwhile(
+		fileUri: string,
+		openedWords: Set<string>,
+	): Promise<void> {
+		let stored: WordbookFile;
+		try {
+			const content = await window.settingIframe.fetchSettingText(fileUri);
+			if (!content) return;
+			stored = await this.parseWordbookFileAsync(content);
+		} catch (error) {
+			console.error('Could not read the stored wordbook again:', error);
+			return;
+		}
+		const words = new Set(this.currWordbookFile.words);
+		for (const word of stored.words) {
+			if (!openedWords.has(word) && !words.has(word)) {
+				words.add(word);
+				this.currWordbookFile.words.push(word);
+			}
+		}
+	}
+
+	// The words of a dictionary file or of a text file with one word on each line,
+	// or null after telling the user why the file cannot be imported.
+	private async readWords(file: File): Promise<string[] | null> {
+		const content = (await this.readFileAsText(file)).replace(/^\uFEFF/, '');
+		const error = this.checkWordList(content, file.name);
+		if (error !== null) {
+			SettingIframe.showErrorModal(error);
+			return null;
+		}
+		return this.parseWords(content);
+	}
+
+	// Adds the words of the file that the open dictionary does not have yet.
+	// Returns how many were added, or null when the file is not a list of words.
+	private async importWords(file: File): Promise<number | null> {
+		const words = await this.readWords(file);
+		if (words === null) return null;
+		// The spelling check tells words apart by case, so the comparison does too.
+		const known = new Set(this.currWordbookFile.words);
+		let added = 0;
+		for (const word of words) {
+			if (known.has(word)) continue;
+			known.add(word);
+			this.currWordbookFile.words.push(word);
+			added++;
+		}
+		if (this.virtualWordList) {
+			this.virtualWordList.refresh(this.currWordbookFile.words);
+		}
+		return added;
 	}
 
 	private buildWordbookFile(wordbook: WordbookFile): string {
@@ -507,11 +679,19 @@ class WordBook {
 		});
 	}
 
-	// A Hunspell spelling dictionary starts with a line holding only its word count, while a
-	// wordbook starts with a header or directly with its first word.
-	private isSpellingDictionary(content: string): boolean {
+	// Null when the file can be imported, otherwise the message that tells the user why
+	// not. A .dic file is imported only when it is a user dictionary, which starts with
+	// the OOoUserDict1 header, as spelling, hyphenation and thesaurus files are .dic files
+	// too. Any other text file is a list with one word on each line.
+	private checkWordList(content: string, fileName: string): string | null {
+		if (content.includes('\0') || content.includes('\uFFFD'))
+			return _('This file is not text in UTF-8 encoding.');
 		const firstLine = content.split(/\r?\n/, 1)[0].trim();
-		return /^\d+$/.test(firstLine);
+		if (fileName.toLowerCase().endsWith('.dic') && firstLine !== 'OOoUserDict1')
+			return _(
+				'This .dic file is not a user dictionary. Import a user dictionary or a text file with one word on each line.',
+			);
+		return null;
 	}
 
 	private parseWords(content: string): string[] {
