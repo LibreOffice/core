@@ -511,4 +511,33 @@ void SwLayouter::ClearMoveBwdLayoutInfo( const SwDoc& _rDoc )
         const_cast<SwDoc&>(_rDoc).getIDocumentLayoutAccess().GetLayouter()->maMoveBwdLayoutInfo.clear();
 }
 
+bool SwLayouter::RowSplitSuppressed(const SwDoc& rDoc, sal_uInt32 nRowFrameId, SwTwips nRowTop,
+                                    SwTwips nRowHeight, SwTwips nRemainingSpace)
+{
+    if (!rDoc.getIDocumentLayoutAccess().GetLayouter())
+    {
+        const_cast<SwDoc&>(rDoc).getIDocumentLayoutAccess().SetLayouter(new SwLayouter());
+    }
+
+    tRowSplitLayoutInfoKey aRowSplitLayoutInfo;
+    aRowSplitLayoutInfo.mnRowFrameId = nRowFrameId;
+    aRowSplitLayoutInfo.mnRowTop = nRowTop;
+    aRowSplitLayoutInfo.mnRowHeight = nRowHeight;
+    aRowSplitLayoutInfo.mnRemainingSpace = nRemainingSpace;
+
+    // Allow a few layout retries, but stop before each failed retry creates another follow.
+    constexpr sal_uInt16 cRowSplitCountSuppressThreshold = 3;
+    SwLayouter* pLayouter = const_cast<SwDoc&>(rDoc).getIDocumentLayoutAccess().GetLayouter();
+    return ++pLayouter->maRowSplitLayoutInfo[aRowSplitLayoutInfo] > cRowSplitCountSuppressThreshold;
+}
+
+void SwLayouter::ClearRowSplitLayoutInfo(const SwDoc& rDoc)
+{
+    if (rDoc.getIDocumentLayoutAccess().GetLayouter())
+    {
+        SwLayouter* pLayouter = const_cast<SwDoc&>(rDoc).getIDocumentLayoutAccess().GetLayouter();
+        pLayouter->maRowSplitLayoutInfo.clear();
+    }
+}
+
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

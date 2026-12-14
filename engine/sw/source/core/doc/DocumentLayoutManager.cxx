@@ -490,6 +490,7 @@ void DocumentLayoutManager::ClearSwLayouterEntries()
     SwLayouter::ClearObjsTmpConsiderWrapInfluence( m_rDoc );
     // #i65250#
     SwLayouter::ClearMoveBwdLayoutInfo( m_rDoc );
+    SwLayouter::ClearRowSplitLayoutInfo(m_rDoc);
 }
 
 size_t DocumentLayoutManager::GetMovedFwdFramesCount() const

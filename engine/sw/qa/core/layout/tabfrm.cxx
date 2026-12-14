@@ -118,6 +118,22 @@ CPPUNIT_TEST_FIXTURE(Test, testSplitFlyNestedRowSpan)
     CPPUNIT_ASSERT_EQUAL(6, getPages());
 }
 
+CPPUNIT_TEST_FIXTURE(Test, testTdf165979SplitFlyRowSpan)
+{
+    createSwDoc("tdf165979.docx");
+    CPPUNIT_ASSERT_EQUAL(4, getPages());
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testSplitFlyMergedRowStillSplits)
+{
+    createSwDoc("floattable-vmerge-rowsplit.docx");
+    CPPUNIT_ASSERT_EQUAL(2, getPages());
+
+    xmlDocUniquePtr pLayout = parseLayoutDump();
+    CPPUNIT_ASSERT(pLayout);
+    CPPUNIT_ASSERT(!getXPath(pLayout, "//cell[@rowspan='2']", "follow").isEmpty());
+}
+
 CPPUNIT_TEST_FIXTURE(Test, testSplitFlyTableJoin)
 {
     // Given a document with a multi-page floating table:

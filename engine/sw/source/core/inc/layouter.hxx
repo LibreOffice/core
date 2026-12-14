@@ -92,6 +92,32 @@ private:
     std::unordered_map< tMoveBwdLayoutInfoKey, sal_uInt16,
                    fMoveBwdLayoutInfoKeyHash,
                    fMoveBwdLayoutInfoKeyEq > maMoveBwdLayoutInfo;
+
+    struct tRowSplitLayoutInfoKey
+    {
+        sal_uInt32 mnRowFrameId;
+        SwTwips mnRowTop;
+        SwTwips mnRowHeight;
+        SwTwips mnRemainingSpace;
+    };
+    struct fRowSplitLayoutInfoKeyHash
+    {
+        size_t operator()(const tRowSplitLayoutInfoKey& p_key) const { return p_key.mnRowFrameId; }
+    };
+    struct fRowSplitLayoutInfoKeyEq
+    {
+        bool operator()(const tRowSplitLayoutInfoKey& p_key1,
+                        const tRowSplitLayoutInfoKey& p_key2) const
+        {
+            return p_key1.mnRowFrameId == p_key2.mnRowFrameId && p_key1.mnRowTop == p_key2.mnRowTop
+                   && p_key1.mnRowHeight == p_key2.mnRowHeight
+                   && p_key1.mnRemainingSpace == p_key2.mnRemainingSpace;
+        }
+    };
+    std::unordered_map<tRowSplitLayoutInfoKey, sal_uInt16, fRowSplitLayoutInfoKeyHash,
+                       fRowSplitLayoutInfoKeyEq>
+        maRowSplitLayoutInfo;
+
 public:
     SwLayouter();
     ~SwLayouter();
@@ -139,6 +165,9 @@ public:
                                    const SwFlowFrame& p_rFlowFrame,
                                    const SwLayoutFrame& p_rNewUpperFrame );
     static void ClearMoveBwdLayoutInfo( const SwDoc& p_rDoc );
+    static bool RowSplitSuppressed(const SwDoc& rDoc, sal_uInt32 nRowFrameId, SwTwips nRowTop,
+                                   SwTwips nRowHeight, SwTwips nRemainingSpace);
+    static void ClearRowSplitLayoutInfo(const SwDoc& rDoc);
 };
 
 extern void LOOPING_LOUIE_LIGHT( bool bCondition, const SwTextFrame& rTextFrame );

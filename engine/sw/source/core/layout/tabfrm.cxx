@@ -2343,6 +2343,48 @@ static bool IsFirstNonHeadlineRowDeleteForbidden(const SwTabFrame& rFoll)
     return pFirstRow && pFirstRow->IsDeleteForbidden();
 }
 
+namespace
+{
+struct SplitRowInfo
+{
+    const SwFrame* pRow;
+    SwTwips nRemaining;
+    bool bHasRowspan;
+};
+
+SplitRowInfo lcl_FindSplitRowWithRowspan(const SwTabFrame& rTable, SwRectFnSet& rRectFnSet,
+                                         SwTwips nDeadLine)
+{
+    SwTwips nRemaining = rRectFnSet.YDiff(nDeadLine, rRectFnSet.GetTop(rTable.getFrameArea()));
+    nRemaining -= rRectFnSet.GetTopMargin(rTable);
+
+    const SwFrame* pRow = rTable.Lower();
+    if (!pRow)
+        return { nullptr, nRemaining, false };
+
+    for (; pRow->GetNext(); pRow = pRow->GetNext())
+    {
+        if (nRemaining < rRectFnSet.GetHeight(pRow->getFrameArea()))
+            break;
+
+        nRemaining -= rRectFnSet.GetHeight(pRow->getFrameArea());
+    }
+
+    bool bHasRowspan = false;
+    for (const SwFrame* pLower = pRow->GetLower(); pLower; pLower = pLower->GetNext())
+    {
+        const auto pCellFrame = static_cast<const SwCellFrame*>(pLower);
+        if (pCellFrame->GetTabBox()->getRowSpan() != 1)
+        {
+            bHasRowspan = true;
+            break;
+        }
+    }
+
+    return { pRow, nRemaining, bHasRowspan };
+}
+}
+
 void SwTabFrame::MakeAll(vcl::RenderContext* pRenderContext)
 {
     if ( IsJoinLocked() || StackHack::IsLocked() || StackHack::Count() > 50 )
@@ -3104,32 +3146,13 @@ void SwTabFrame::MakeAll(vcl::RenderContext* pRenderContext)
                         SwTextFrame* pAnchorCharFrame = pUpperFly->FindAnchorCharFrame();
                         if (pAnchorCharFrame && pAnchorCharFrame->IsInFly())
                         {
-                            // Find the row we'll split.
-                            SwTwips nRemaining
-                                = aRectFnSet.YDiff(nDeadLine, aRectFnSet.GetTop(getFrameArea()));
-                            nRemaining -= aRectFnSet.GetTopMargin(*this);
-                            const SwFrame* pRow = Lower();
-                            for (; pRow->GetNext(); pRow = pRow->GetNext())
+                            const SplitRowInfo aSplitRow
+                                = lcl_FindSplitRowWithRowspan(*this, aRectFnSet, nDeadLine);
+                            if (aSplitRow.bHasRowspan)
                             {
-                                if (nRemaining < aRectFnSet.GetHeight(pRow->getFrameArea()))
-                                {
-                                    break;
-                                }
-
-                                nRemaining -= aRectFnSet.GetHeight(pRow->getFrameArea());
-                            }
-                            // See if any cells have rowspans.
-                            for (const SwFrame* pLower = pRow->GetLower(); pLower;
-                                 pLower = pLower->GetNext())
-                            {
-                                auto pCellFrame = static_cast<const SwCellFrame*>(pLower);
-                                if (pCellFrame->GetTabBox()->getRowSpan() != 1)
-                                {
-                                    // The cell has a rowspan, don't split the row itself in this
-                                    // case (but just move it forward, i.e. split between the rows).
-                                    bTryToSplit = false;
-                                    break;
-                                }
+                                // The cell has a rowspan, don't split the row itself in this
+                                // case (but just move it forward, i.e. split between the rows).
+                                bTryToSplit = false;
                             }
                         }
                     }
@@ -3144,6 +3167,24 @@ void SwTabFrame::MakeAll(vcl::RenderContext* pRenderContext)
                             GetUpper()->InvalidateSize_();
                         }
                         nDeadLine = aRectFnSet.YInc(nDeadLine, nGrow);
+                    }
+                }
+
+                // If the same merged row is retried with identical geometry, the last row split
+                // did not make progress. Fall back to a between-rows split once loop control says
+                // that enough identical attempts have been made.
+                if (bFlySplit && bTryToSplit)
+                {
+                    const SplitRowInfo aSplitRow
+                        = lcl_FindSplitRowWithRowspan(*this, aRectFnSet, nDeadLine);
+                    if (aSplitRow.bHasRowspan && aSplitRow.pRow
+                        && SwLayouter::RowSplitSuppressed(
+                               GetFormat()->GetDoc(), aSplitRow.pRow->GetFrameId(),
+                               aRectFnSet.GetTop(aSplitRow.pRow->getFrameArea()),
+                               aRectFnSet.GetHeight(aSplitRow.pRow->getFrameArea()),
+                               aSplitRow.nRemaining))
+                    {
+                        bTryToSplit = false;
                     }
                 }
 
