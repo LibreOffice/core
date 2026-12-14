@@ -1551,6 +1551,12 @@ void SAL_CALL OReportDefinition::initNew(  )
 {
      setPageHeaderOn( true );
      setPageFooterOn( true );
+
+     // Controls take their number formats from the report, so a new report needs a supplier
+     // even before attachResource (or never, when it is created through the API).
+     ::osl::MutexGuard aGuard(m_aMutex);
+     if ( !m_pImpl->m_xNumberFormatsSupplier.is() )
+         m_pImpl->m_xNumberFormatsSupplier.set( util::NumberFormatsSupplier::createWithDefaultLocale( m_aProps->m_xContext ) );
 }
 
 void SAL_CALL OReportDefinition::load( const uno::Sequence< beans::PropertyValue >& _rArguments )

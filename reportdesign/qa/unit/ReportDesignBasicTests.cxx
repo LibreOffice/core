@@ -26,6 +26,11 @@
 #include <com/sun/star/text/XTextTablesSupplier.hpp>
 #include <com/sun/star/text/XTextTable.hpp>
 #include <com/sun/star/report/XReportDefinition.hpp>
+#include <com/sun/star/report/XSection.hpp>
+#include <com/sun/star/drawing/XShape.hpp>
+#include <com/sun/star/frame/XLoadable.hpp>
+#include <com/sun/star/lang/XMultiServiceFactory.hpp>
+#include <com/sun/star/util/XNumberFormatsSupplier.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <com/sun/star/sdb/XSubDocument.hpp>
 #include <comphelper/scopeguard.hxx>
@@ -290,6 +295,34 @@ void RptBasicTest::testLoadingAndSaving(const OUString& rFilterName, const OUStr
     xCloseable->close(true);
 }
 #endif
+
+class RptApiTest : public ReportDesignTestBase
+{
+};
+
+CPPUNIT_TEST_FIXTURE(RptApiTest, testFormattedFieldInNewReport)
+{
+    // A report created through the API and initialized with initNew(), as macros do,
+    // is never attached to a database document
+    Reference<report::XReportDefinition> xReport(
+        m_xSFactory->createInstance(u"com.sun.star.report.ReportDefinition"_ustr), UNO_QUERY_THROW);
+    Reference<frame::XLoadable>(xReport, UNO_QUERY_THROW)->initNew();
+
+    // Without the fix the report had no number formats until attachResource or load
+    Reference<util::XNumberFormatsSupplier> xSupplier(xReport, UNO_QUERY_THROW);
+    CPPUNIT_ASSERT(xSupplier->getNumberFormatSettings().is());
+
+    // Adding a formatted field reads the null date from those settings; this used to crash
+    Reference<drawing::XShape> xField(
+        Reference<lang::XMultiServiceFactory>(xReport, UNO_QUERY_THROW)
+            ->createInstance(u"com.sun.star.report.FormattedField"_ustr),
+        UNO_QUERY_THROW);
+    Reference<report::XSection> xDetail = xReport->getDetail();
+    xDetail->add(xField);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), xDetail->getCount());
+
+    Reference<util::XCloseable>(xReport, UNO_QUERY_THROW)->close(true);
+}
 
 CPPUNIT_PLUGIN_IMPLEMENT();
 
