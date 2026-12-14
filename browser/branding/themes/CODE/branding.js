@@ -1,5 +1,5 @@
-var brandProductName = 'Collabora Office Development Edition (CODE)';
-var brandProductURL = 'https://www.collaboraoffice.com/code/';
+var brandProductName = brandProductName === undefined ? 'Collabora Office Development Edition (CODE)' : brandProductName;
+var brandProductURL = brandProductURL === undefined ? 'https://www.collaboraoffice.com/code/' : brandProductURL;
 var brandProductFAQURL = 'https://www.collaboraoffice.com/code/#code-scalability';
 var menuItems;
 window.onload = function() {

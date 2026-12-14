@@ -1,5 +1,5 @@
-var brandProductName = 'Nextcloud Office';
-var brandProductURL = 'https://nextcloud.com/office';
+var brandProductName = brandProductName === undefined ? 'Nextcloud Office' : brandProductName;
+var brandProductURL = brandProductURL === undefined ? 'https://nextcloud.com/office' : brandProductURL;
 var brandProductFAQURL = 'https://nextcloud.com/office';
 
 var menuItems;
