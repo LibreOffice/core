@@ -230,7 +230,8 @@ button.jsdialog[disabled] img {
 	outline-offset: 2px;
 }
 
-.button-primary {
+.button-primary,
+.button-primary:focus-visible {
 	background-color: rgb(var(--doc-type, 0, 99, 177));
 	border-color: rgb(var(--doc-type, 0, 99, 177));
 	color: var(--color-primary-text);
@@ -241,24 +242,25 @@ button.jsdialog[disabled] img {
 }
 
 /* Primary hover: invert to a light fill with the primary color as text. */
-.button-primary:hover,
-.button-primary:focus-visible {
+.button-primary:hover {
 	background-color: rgba(var(--doc-type, 0, 99, 177), 0.06);
 	border-color: rgb(var(--doc-type, 0, 99, 177));
 	color: rgb(var(--doc-type, 0, 99, 177));
 }
 
-[data-theme='dark'] [data-doctype] .button-primary:not(:disabled):hover,
-[data-theme='dark'] [data-doctype] .button-primary:not(:disabled):focus-visible {
+[data-theme='dark'] [data-doctype] .button-primary:not(:disabled):hover {
 	background-color: rgba(0, 0, 0, 0.3);
 	color: rgb(var(--doc-type));
 }
 
-[data-theme='dark'] body:not([data-doctype]) .backstage-view .button-primary:not(:disabled):hover,
-[data-theme='dark'] body:not([data-doctype]) .backstage-view .button-primary:not(:disabled):focus-visible {
+[data-theme='dark'] body:not([data-doctype]) .backstage-view .button-primary:not(:disabled):hover {
 	background-color: rgba(0, 0, 0, 0.3);
 	border-color: rgb(176, 142, 202);
 	color: rgb(176, 142, 202);
+}
+
+[data-theme='dark'] body:not([data-doctype]) .backstage-view .button-primary:not(:disabled):focus-visible {
+	outline-color: rgb(176, 142, 202);
 }
 
 .button-primary:disabled {
@@ -274,29 +276,29 @@ button.jsdialog[disabled] img {
 	}
 }
 
-.button-danger {
+.button-danger,
+.button-danger:focus-visible {
 	background-color: var(--color-btn-danger-bg);
 	border-color: var(--color-btn-danger-bg);
 	color: #fff;
 }
 
 /* Danger hover: light red fill with the danger color as text. */
-.button-danger:hover,
-.button-danger:focus-visible {
+.button-danger:hover {
 	background-color: var(--color-btn-danger-hover-bg);
 	border-color: var(--color-btn-danger-bg);
 	color: var(--color-btn-danger-bg);
 }
 
 /* Outline-style destructive: transparent fill, red text and border. */
-.button-danger-outline {
+.button-danger-outline,
+.button-danger-outline:focus-visible {
 	background-color: transparent;
 	border-color: var(--color-btn-danger-outline);
 	color: var(--color-btn-danger-outline);
 }
 
-.button-danger-outline:hover,
-.button-danger-outline:focus-visible {
+.button-danger-outline:hover {
 	background-color: var(--color-btn-danger-hover-bg);
 	border-color: var(--color-btn-danger-bg);
 	color: var(--color-btn-danger-bg);

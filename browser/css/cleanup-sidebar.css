@@ -305,8 +305,7 @@
 	color: var(--color-primary-text);
 }
 
-#cleanup-fix-all.cleanup-primary > .ui-pushbutton:hover,
-#cleanup-fix-all.cleanup-primary > .ui-pushbutton:focus-visible {
+#cleanup-fix-all.cleanup-primary > .ui-pushbutton:hover {
 	background-color: var(--color-btn-primary-hover-bg);
 	border-color: var(--color-primary-dark);
 	color: var(--color-primary-dark);

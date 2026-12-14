@@ -220,33 +220,10 @@ html:not([data-theme='dark']) #modal-dialog-onboarding-tour-next .ui-dialog-titl
 /* The label of the primary button takes the page background colour, which
    reads on the accent fill in both themes. Its hover state keeps the shared
    inverted look. */
-#modal-dialog-onboarding-tour #onboarding-next-button.button-primary:not(:hover):not(:focus-visible),
-#modal-dialog-onboarding-tour-next #onboarding-next-button.button-primary:not(:hover):not(:focus-visible) {
+#modal-dialog-onboarding-tour #onboarding-next-button.button-primary:not(:hover),
+#modal-dialog-onboarding-tour-next #onboarding-next-button.button-primary:not(:hover) {
 	font-weight: 500;
 	color: var(--color-main-background);
-}
-
-/* Next has the focus on every step, so it keeps its filled look with the
-   focus. The shared .button-primary:focus-visible rule in btns.css inverts a
-   focused primary button to a pale fill, and its border then reads as a second
-   ring inside the outline. Here the fill stays and the ring is drawn outside
-   the button in the text colour, which clears the card in both themes. The
-   fill is rgb(var(--doc-type)), the colour of a primary button and
-   the accent of the tour, the same as the highlight ring and the
-   current dot. The pointer over the button still gives the shared hover
-   look. */
-#modal-dialog-onboarding-tour #onboarding-next-button.button-primary:focus-visible,
-#modal-dialog-onboarding-tour-next #onboarding-next-button.button-primary:focus-visible {
-	outline: 2px solid var(--color-main-text);
-	outline-offset: 2px;
-}
-
-#modal-dialog-onboarding-tour #onboarding-next-button.button-primary:focus-visible:not(:hover),
-#modal-dialog-onboarding-tour-next #onboarding-next-button.button-primary:focus-visible:not(:hover) {
-	background-color: rgb(var(--doc-type, 3, 105, 163));
-	border-color: rgb(var(--doc-type, 3, 105, 163));
-	color: var(--color-main-background);
-	font-weight: 500;
 }
 
 /* The highlight is drawn by an ::after pseudo-element that covers the
