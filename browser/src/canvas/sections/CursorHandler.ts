@@ -25,8 +25,24 @@ class CursorHandler extends HTMLObjectSection {
 			'cursor-handler',
 			false,
 		);
+	}
 
-		this.sectionProperties.lastPosition = null;
+	private drag = new TextHandleDrag();
+
+	// Moves the text cursor to the place in the text that is as far from the finger as the
+	// cursor was when the drag began. The engine reports where the cursor is, and the handle is
+	// then placed under it.
+	private dragTo(point: cool.SimplePoint) {
+		const finger = [this.position[0] + point.pX, this.position[1] + point.pY];
+
+		this.drag.moveTo('reset', finger, () => {
+			const cursor = app.file.textCursor.rectangle;
+			Util.ensureValue(cursor);
+			return [
+				finger[0] - cursor.pX1,
+				finger[1] - (cursor.pY1 + cursor.pY2) / 2,
+			];
+		});
 	}
 
 	onMouseMove(
@@ -41,44 +57,22 @@ class CursorHandler extends HTMLObjectSection {
 			this.stopPropagating();
 			e.stopPropagation();
 
-			if (!this.sectionProperties.lastPosition)
-				this.sectionProperties.lastPosition = this.position.slice();
-			else {
-				this.setPosition(
-					this.sectionProperties.lastPosition[0] + dragDistance[0],
-					this.sectionProperties.lastPosition[1] + dragDistance[1],
-				);
-			}
+			this.dragTo(point);
 		}
 	}
 
 	onMouseUp(point: cool.SimplePoint, e: MouseEvent): void {
-		if (
-			this.containerObject.isDraggingSomething() &&
-			this.containerObject.targetSection === this.name
-		) {
-			app.map._docLayer._postMouseEvent(
-				'buttondown',
-				Math.round(this.position[0] * app.pixelsToTwips),
-				Math.round(this.position[1] * app.pixelsToTwips),
-				1,
-				1,
-				0,
-			);
-			app.map._docLayer._postMouseEvent(
-				'buttonup',
-				Math.round(this.position[0] * app.pixelsToTwips),
-				Math.round(this.position[1] * app.pixelsToTwips),
-				1,
-				1,
-				0,
-			);
+		if (!this.drag.isUnderWay()) return;
 
-			// Put the handle under the caret now. The cursor update from core moves it again
-			// when the caret moved.
-			this.moveUnderCaret();
-		}
-		this.sectionProperties.lastPosition = null;
+		this.stopPropagating();
+		e.stopPropagation();
+
+		this.dragTo(point);
+		this.drag.end();
+	}
+
+	onDragCancel(): void {
+		this.drag.end();
 	}
 
 	// Place the handle directly below the text cursor.

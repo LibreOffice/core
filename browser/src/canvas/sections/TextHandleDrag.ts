@@ -10,9 +10,9 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-// The drag of a handle that hangs below a place in the text, such as one end of the text
-// selection. The place in the text follows the finger at the distance it had from the finger when
-// the drag began, and each new place is sent to the engine as a "selecttext" message.
+// The drag of a handle that hangs below a place in the text: the text cursor, or one end of the
+// text selection. The place in the text follows the finger at the distance it had from the finger
+// when the drag began, and each new place is sent to the engine as a "selecttext" message.
 
 class TextHandleDrag {
 	// How far the finger was from the place in the text when the drag began, as [x, y] in core
@@ -21,6 +21,10 @@ class TextHandleDrag {
 
 	// The last position sent to the engine during the drag, null when there is none.
 	private lastPostedPosition: string | null = null;
+
+	public isUnderWay(): boolean {
+		return this.grabOffset !== null;
+	}
 
 	// Sends the place in the text for a finger at [x, y], in core pixels. The first call of a
 	// drag takes the distance from the finger to the place in the text from offsetAtGrab. The x

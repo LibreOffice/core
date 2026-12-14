@@ -609,6 +609,14 @@ void ViewShell::SetCursorMm100Position(const Point& rPosition, bool bPoint, bool
     {
         rtl::Reference<sdr::SelectionController> xSelectionController(GetView()->getSelectionController());
 
+        // a reset while text is edited moves the text cursor, also inside a table cell
+        if (bClearMark && pSdrView->IsTextEdit())
+        {
+            EditView& rEditView = pSdrView->GetTextEditOutlinerView()->GetEditView();
+            rEditView.SetCursorLogicPosition(rPosition, bPoint, bClearMark);
+            return;
+        }
+
         // a reset ends a selection of table cells, the table itself stays selected
         if (bClearMark && xSelectionController.is() && xSelectionController->hasSelectedCells())
         {
