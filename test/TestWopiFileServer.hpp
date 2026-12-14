@@ -1174,12 +1174,7 @@ void handleSettingsRequest(const Poco::Net::HTTPRequest& request,
         const std::string& type = splitStr[1];
         const std::string& fileName = splitStr[3];
 
-        std::string userId;
-        for (const auto& param : params)
-        {
-            if (param.first == "userid")
-                userId = param.second;
-        }
+        const std::string userId = settingsUserId(params);
 
         // Match the read/upload path (COOLWSD::FileServerRoot-based, keyed by
         // user id); see the upload handler above for why a relative path is
@@ -1206,6 +1201,8 @@ void handleSettingsRequest(const Poco::Net::HTTPRequest& request,
 
         http::Response httpResponse(http::StatusCode::OK);
         FileServerRequestHandler::hstsHeaders(httpResponse);
+        // The reply has no body, and says so, as the client reads a body up to its length.
+        httpResponse.setContentLength(0);
         socket->send(httpResponse);
     }
 }
