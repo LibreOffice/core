@@ -157,13 +157,17 @@ constexpr sal_Int32 MAX_PBKDF2_ITERATIONS = 10000000;
 constexpr sal_Int32 MAX_ARGON2_PASSES = 32;
 constexpr sal_Int32 MAX_ARGON2_MEMORY_KIB = 512 * 1024;
 constexpr sal_Int32 MAX_ARGON2_LANES = 32;
+// The key derivation repeats its work for every block of output. The export writes keys of at
+// most 32 bytes, the AES-256 key length.
+constexpr sal_Int32 MAX_DERIVED_KEY_SIZE = 32;
 }
 
 uno::Reference< xml::crypto::XCipherContext > ZipFile::StaticGetCipher( const uno::Reference< cpo::uno::XComponentContext >& xArgContext, const ::rtl::Reference< EncryptionData >& xEncryptionData, bool bEncrypt )
 {
     uno::Reference< xml::crypto::XCipherContext > xResult;
 
-    if (xEncryptionData->m_nDerivedKeySize < 0)
+    if (xEncryptionData->m_nDerivedKeySize < 0
+        || xEncryptionData->m_nDerivedKeySize > MAX_DERIVED_KEY_SIZE)
     {
         throw ZipIOException(u"Invalid derived key length!"_ustr );
     }
