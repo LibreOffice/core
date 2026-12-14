@@ -379,7 +379,10 @@ protected:
     void WriteFontElement(sal_Int32 nElement, const OUString& rTypeface,
                           const cpo::uno::Reference<css::beans::XPropertySet>& rXPropSet,
                           const OUString& rPitchName, const OUString& rFamilyName);
-    OUString GetFieldValue( const cpo::uno::Reference< css::text::XTextRange >& rRun, bool& bIsURLField );
+    /** The type the field of a run has in a:fld, such as slidenum, or an empty string for a run
+        that is no field. For a URL field it is the text the link shows, and bIsURLField is set.
+    */
+    OUString GetFieldType( const cpo::uno::Reference< css::text::XTextRange >& rRun, bool& bIsURLField );
     /** Gets OOXML datetime field type from LO Date format
 
         @param eDate LO Date format

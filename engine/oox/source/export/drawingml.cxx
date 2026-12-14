@@ -3271,18 +3271,18 @@ void DrawingML::WriteRunProperties(const Reference<XPropertySet>& rRun, sal_Int3
     mpFS->endElementNS( XML_a, nElement );
 }
 
-OUString DrawingML::GetFieldValue( const cpo::uno::Reference< css::text::XTextRange >& rRun, bool& bIsURLField )
+OUString DrawingML::GetFieldType( const cpo::uno::Reference< css::text::XTextRange >& rRun, bool& bIsURLField )
 {
     Reference< XPropertySet > rXPropSet( rRun, UNO_QUERY );
-    OUString aFieldType, aFieldValue;
+    OUString aPortionType, aFieldType;
 
     if (GetProperty(rXPropSet, u"TextPortionType"_ustr))
     {
-        aFieldType = *o3tl::doAccess<OUString>(mAny);
-        SAL_INFO("oox.shape", "field type: " << aFieldType);
+        aPortionType = *o3tl::doAccess<OUString>(mAny);
+        SAL_INFO("oox.shape", "portion type: " << aPortionType);
     }
 
-    if( aFieldType == "TextField" )
+    if( aPortionType == "TextField" )
     {
         Reference< XTextField > rXTextField;
         if (GetProperty(rXPropSet, u"TextField"_ustr))
@@ -3296,40 +3296,40 @@ OUString DrawingML::GetFieldValue( const cpo::uno::Reference< css::text::XTextRa
                 SAL_INFO("oox.shape", "field kind: " << aFieldKind);
                 if( aFieldKind == "Page" )
                 {
-                    aFieldValue = u"slidenum"_ustr;
+                    aFieldType = u"slidenum"_ustr;
                 }
                 else if( aFieldKind == "Pages" )
                 {
-                    aFieldValue = u"slidecount"_ustr;
+                    aFieldType = u"slidecount"_ustr;
                 }
                 else if( aFieldKind == "PageName" )
                 {
-                    aFieldValue = u"slidename"_ustr;
+                    aFieldType = u"slidename"_ustr;
                 }
                 else if( aFieldKind == "URL" )
                 {
                     bIsURLField = true;
                     if (GetProperty(rXPropSet, u"Representation"_ustr))
-                        mAny >>= aFieldValue;
+                        mAny >>= aFieldType;
 
                 }
                 else if(aFieldKind == "Date")
                 {
                     sal_Int32 nNumFmt = -1;
                     rXPropSet->getPropertyValue(UNO_TC_PROP_NUMFORMAT) >>= nNumFmt;
-                    aFieldValue = GetDatetimeTypeFromDate(static_cast<SvxDateFormat>(nNumFmt));
+                    aFieldType = GetDatetimeTypeFromDate(static_cast<SvxDateFormat>(nNumFmt));
                 }
                 else if(aFieldKind == "DateTime")
                 {
                     // The date/time field of a header/footer area carries no format of its own -
                     // the page holds it - and "datetime" seems a perfect fit (see MS-OI29500).
-                    aFieldValue = u"datetime"_ustr;
+                    aFieldType = u"datetime"_ustr;
                 }
                 else if(aFieldKind == "ExtTime")
                 {
                     sal_Int32 nNumFmt = -1;
                     rXPropSet->getPropertyValue(UNO_TC_PROP_NUMFORMAT) >>= nNumFmt;
-                    aFieldValue = GetDatetimeTypeFromTime(static_cast<SvxTimeFormat>(nNumFmt));
+                    aFieldType = GetDatetimeTypeFromTime(static_cast<SvxTimeFormat>(nNumFmt));
                 }
                 else if(aFieldKind == "ExtFile")
                 {
@@ -3337,23 +3337,23 @@ OUString DrawingML::GetFieldValue( const cpo::uno::Reference< css::text::XTextRa
                     rXPropSet->getPropertyValue(UNO_TC_PROP_FILE_FORMAT) >>= nNumFmt;
                     switch(nNumFmt)
                     {
-                        case 0: aFieldValue = u"file"_ustr; // Path/File name
+                        case 0: aFieldType = u"file"_ustr; // Path/File name
                                 break;
-                        case 1: aFieldValue = u"file1"_ustr; // Path
+                        case 1: aFieldType = u"file1"_ustr; // Path
                                 break;
-                        case 2: aFieldValue = u"file2"_ustr; // File name without extension
+                        case 2: aFieldType = u"file2"_ustr; // File name without extension
                                 break;
-                        case 3: aFieldValue = u"file3"_ustr; // File name with extension
+                        case 3: aFieldType = u"file3"_ustr; // File name with extension
                     }
                 }
                 else if(aFieldKind == "Author")
                 {
-                    aFieldValue = u"author"_ustr;
+                    aFieldType = u"author"_ustr;
                 }
             }
         }
     }
-    return aFieldValue;
+    return aFieldType;
 }
 
 OUString DrawingML::GetDatetimeTypeFromDate(SvxDateFormat eDate)
@@ -3454,8 +3454,8 @@ void DrawingML::WriteRun( const Reference< XTextRange >& rRun,
         mAny >>= nFontSize;
 
     bool bIsURLField = false;
-    OUString sFieldValue = GetFieldValue( rRun, bIsURLField );
-    bool bWriteField  = !( sFieldValue.isEmpty() || bIsURLField );
+    OUString sFieldType = GetFieldType( rRun, bIsURLField );
+    bool bWriteField  = !( sFieldType.isEmpty() || bIsURLField );
 
     OUString sText = rRun->getString();
 
@@ -3467,7 +3467,7 @@ void DrawingML::WriteRun( const Reference< XTextRange >& rRun,
     // A run that stands for a hyperlink shows the words it was given, and the text of the run
     // is those words, so the two agree wherever the run shows anything at all.
     if (bIsURLField && !sText.isEmpty())
-        sText = sFieldValue;
+        sText = sFieldType;
 
     // A field is written for the kind of field it is, and what it says is worked out again on
     // every load. A field that says nothing at the moment is still a field, so it is written.
@@ -3519,7 +3519,7 @@ void DrawingML::WriteRun( const Reference< XTextRange >& rRun,
             OString sUUID(comphelper::xml::generateGUIDString());
             mpFS->startElementNS( XML_a, XML_fld,
                                   XML_id, sUUID.getStr(),
-                                  XML_type, sFieldValue );
+                                  XML_type, sFieldType );
         }
         else
         {
