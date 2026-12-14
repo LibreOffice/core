@@ -136,7 +136,6 @@
                   <object class="GtkLabel" id="languageft">
                     <property name="visible">True</property>
                     <property name="can-focus">False</property>
-                    <property name="hexpand">True</property>
                     <property name="label" translatable="yes" context="spellingdialog|languageft">Text languag_e:</property>
                     <property name="use-underline">True</property>
                     <property name="mnemonic-widget">languagelb</property>
@@ -151,7 +150,7 @@
                   <object class="GtkComboBox" id="languagelb">
                     <property name="visible">True</property>
                     <property name="can-focus">False</property>
-                    <property name="halign">end</property>
+                    <property name="hexpand">True</property>
                     <property name="model">liststore6</property>
                     <property name="entry-text-column">0</property>
                     <property name="id-column">1</property>
