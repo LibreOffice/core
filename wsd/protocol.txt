@@ -610,7 +610,7 @@ slidelink update source=<source name> file=<staged name> [time=<source time>]
                                "parent":"<id>","source":"<source document>",
                                "sourceId":"<id>","name":"<name>",
                                "lastModifiedTime":"<time>","sourceHash":"<hash>",
-                               "slides":["<part>",...]},...],
+                               "master":"<master id>","slides":["<part>",...]},...],
                      "sources":[{"source":"<source document>","name":"<name>"},...]}
     The links are one flat array in document order: a presentation, then the
     sections it spans, each followed by the slides it spans. The unit says
@@ -635,7 +635,12 @@ slidelink update source=<source name> file=<staged name> [time=<source time>]
     is the content hash the source slide had when a slide link was last read,
     as slidecontenthashes: reports it, empty when none was recorded and for a
     section and a presentation; a slide link is out of date when its source
-    slide reports another hash. slides lists
+    slide reports another hash. master is the identifier of the master page
+    the slide of a slide link uses, left out for a section and a
+    presentation. While it equals the master that slidecontenthashes: reports
+    for the source slide, a change of that master page alone reaches the
+    slide through its master page, and the update needs no copy of the slide
+    itself. slides lists
     the parts the link spans, in slide order. A page linked to a file by its
     path is no link of this list, since a refresh has no way to reach it. A
     document that links to nothing reports an empty array.
@@ -1550,9 +1555,12 @@ getslidecontenthashes
     Returns the content hash of every slide of an Impress presentation, in
     slide order.
     Response: slidecontenthashes: {"slides":[{"guid":"<id>","hash":"<hash>",
+                                              "master":"<master id>",
                                               "section":"<section id>"},...]}
-    <id> is the identifier of the slide and <hash> is 64 hexadecimal digits,
-    of which the last 32 change only with the master page of the slide.
+    <id> is the identifier of the slide and <hash> is 64 hexadecimal digits:
+    the first 32 change only with what the slide holds of its own, and the
+    last 32 only with its master page. <master id> is the identifier of the
+    master page the slide uses.
     <section id> is the identifier of the section that holds the slide, empty
     for a slide outside any section, and left out when the section has no
     identifier.

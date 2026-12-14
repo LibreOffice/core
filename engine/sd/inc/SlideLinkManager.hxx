@@ -197,14 +197,15 @@ public:
 
         {"links":[{"unit":"<slide|section|presentation>","id":"<id>","parent":"<id>",
                    "source":"<source>","sourceId":"<id>","name":"<name>",
-                   "lastModifiedTime":"<time>","sourceHash":"<hash>",
+                   "lastModifiedTime":"<time>","sourceHash":"<hash>","master":"<id>",
                    "slides":["<part>",...]},...],
          "sources":[{"source":"<source>","name":"<name>"},...]}
 
         The links are one flat array in document order, a presentation before its sections and
         a section before its slides. A part is the identifier the page holds now, and the parent
-        is the innermost link that spans the unit, or empty. The sources are the kept sources,
-        in the order they were recorded.
+        is the innermost link that spans the unit, or empty. The master is the identifier of the
+        master page a linked slide uses, and a section and a presentation have none. The sources
+        are the kept sources, in the order they were recorded.
     */
     void WriteLinks(tools::JsonWriter& rJsonWriter) const;
 
@@ -413,9 +414,7 @@ private:
     /// The master pages that were edited here, in the order they were marked. An update leaves
     /// such a master page as it is.
     std::vector<SlideLinkOwnDesign> maOwnDesigns;
-    /// The kind and identifier of each link that held when the link list was last announced as
-    /// changed, in document order, followed by the persistent link and the name of each source
-    /// kept then.
+    /// The keys of GetHoldingKeys when the link list was last announced as changed.
     std::vector<OUString> maAnnouncedLinks;
     /// How many operations hold the announcement back now. Zero when nothing does.
     sal_Int32 mnAnnouncementsHeld = 0;
@@ -447,8 +446,9 @@ private:
     /// Whether a link to the whole of the source document rSource holds.
     bool IsLinkedAsWhole(std::u16string_view rSource) const;
 
-    /// The kind and identifier of every link that holds, in document order, followed by the
-    /// persistent link and the name of every kept source.
+    /// The kind and identifier of every link that holds, with the master page its slide uses for
+    /// a slide link, in document order, followed by the persistent link and the name of every
+    /// kept source.
     std::vector<OUString> GetHoldingKeys() const;
 
     /// The records of the slides nFirstSlide on, each linked to the slide of rSource it was read

@@ -63,6 +63,9 @@ interface SlideLink {
 	// The content hash the source slide had when a slide link was last read,
 	// empty when none was recorded.
 	sourceHash: string;
+	// The master page the slide of a slide link uses here, by its identifier,
+	// empty when the list names none.
+	master: string;
 	// The parts the link spans, in slide order.
 	slides: string[];
 }
@@ -126,7 +129,8 @@ class SlideLinks {
 	// each slide, by the identifier of the slide, and the order is the slides
 	// in slide order, each with the identifier of the section that holds it,
 	// which is empty outside any section and undefined for a section with no
-	// identifier. Both are null until the source reports them.
+	// identifier, and the master page it uses, when the source reports one.
+	// Both are null until the source reports them.
 	private sourceSlides: Map<
 		string,
 		{
@@ -135,7 +139,7 @@ class SlideLinks {
 			names: Map<string, string>;
 			sections: Map<string, string> | null;
 			hashes: Map<string, string> | null;
-			order: { guid: string; section?: string }[] | null;
+			order: { guid: string; section?: string; master?: string }[] | null;
 		}
 	> = new Map();
 	// Whether the link list of this load has been asked for.
@@ -780,6 +784,7 @@ class SlideLinks {
 				name: entry.name || '',
 				lastModifiedTime: entry.lastModifiedTime || '',
 				sourceHash: entry.sourceHash || '',
+				master: entry.master || '',
 				slides: entry.slides.filter((part: any) => typeof part === 'string'),
 			};
 			this.links.set(link.id, link);
@@ -993,7 +998,11 @@ class SlideLinks {
 	// its source unit holds now.
 	// The slides whose source slide reports the content hash the link recorded
 	// are left out, so the list is empty when every link is up to date. A
-	// refresh of one slide link reads that link whatever its hash.
+	// slide whose source slide changed in its master page alone, while its
+	// master page here is that same master page, takes the change with its
+	// master page, so one slide on each such master page is enough, and none
+	// when a slide that is read brings that change already. A refresh of one
+	// slide link reads that link whatever its hash.
 	private sourceGuids(refresh: SlideLinkRefresh): string[] | null {
 		refresh.asked = undefined;
 		const slides: SlideLink[] = [];
@@ -1014,13 +1023,70 @@ class SlideLinks {
 		}
 		if (slides.length === 0) return null;
 
-		const changed = slides.filter(
-			(link) =>
-				refresh.unit === 'slide' ||
-				this.currentSourceHash(link) !== link.sourceHash,
-		);
+		const read = new Set<SlideLink>();
+		const byMaster = new Map<string, SlideLink>();
+		for (const link of slides) {
+			if (
+				refresh.unit !== 'slide' &&
+				this.currentSourceHash(link) === link.sourceHash
+			)
+				continue;
+			const master = refresh.unit === 'slide' ? '' : this.followedMaster(link);
+			if (!master) read.add(link);
+			else if (!byMaster.has(master)) byMaster.set(master, link);
+		}
+		// A slide that is read brings the change of a master page along when its
+		// master page here is the one of its source slide, and it recorded the
+		// design the slides left out on that master page recorded.
+		read.forEach((link) => {
+			const master = this.sourceMasterOf(link);
+			const follower = byMaster.get(master);
+			const design = SlideLinks.hashParts(link.sourceHash)[1];
+			if (
+				follower &&
+				link.master === master &&
+				design !== '' &&
+				design === SlideLinks.hashParts(follower.sourceHash)[1]
+			)
+				byMaster.delete(master);
+		});
+		byMaster.forEach((link) => read.add(link));
+
+		const changed = slides.filter((link) => read.has(link));
 		refresh.asked = new Set(changed.map((link) => link.id));
 		return changed.map((link) => link.sourceId);
+	}
+
+	// The master page the source slide of a slide link uses, by its
+	// identifier, when the source slide changed in its master page alone and
+	// the slide here uses that same master page, which then takes the change.
+	// An empty string otherwise.
+	private followedMaster(link: SlideLink): string {
+		const own = SlideLinks.hashParts(this.currentSourceHash(link) || '')[0];
+		if (own === '' || own !== SlideLinks.hashParts(link.sourceHash)[0])
+			return '';
+		const master = this.sourceMasterOf(link);
+		return master !== '' && master === link.master ? master : '';
+	}
+
+	// The part of a content hash for what the slide holds of its own and the
+	// part for its master page, 32 digits each, or two empty strings for a
+	// hash of another length.
+	private static hashParts(hash: string): [string, string] {
+		return hash.length === 64 ?
+				[hash.substring(0, 32), hash.substring(32)]
+			:	['', ''];
+	}
+
+	// The master page the source slide of a slide link uses, as the source
+	// reports it, or an empty string.
+	private sourceMasterOf(link: SlideLink): string {
+		const known = this.sourceSlides.get(link.source);
+		const slide =
+			known && known.order ?
+				known.order.find((entry) => entry.guid === link.sourceId)
+			:	undefined;
+		return (slide && slide.master) || '';
 	}
 
 	// Whether a refresh leaves out the slides that are up to date: it reads
@@ -1295,12 +1361,16 @@ class SlideLinks {
 			asked.order = null;
 			try {
 				const hashes = new Map<string, string>();
-				const order: { guid: string; section?: string }[] = [];
+				const order: { guid: string; section?: string; master?: string }[] = [];
 				const answer = JSON.parse(json);
 				for (const slide of Array.isArray(answer.slides) ? answer.slides : [])
 					if (slide && slide.guid && slide.hash) {
 						hashes.set(slide.guid, slide.hash);
-						order.push({ guid: slide.guid, section: slide.section });
+						order.push({
+							guid: slide.guid,
+							section: slide.section,
+							master: slide.master,
+						});
 					}
 				asked.hashes = hashes;
 				asked.order = order;

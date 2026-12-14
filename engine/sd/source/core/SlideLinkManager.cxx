@@ -916,6 +916,7 @@ OUString SlideLinkManager::GetParent(const SlideLinkRecord& rRecord) const
 
 void SlideLinkManager::WriteLinks(tools::JsonWriter& rJsonWriter) const
 {
+    const std::map<OUString, sal_Int32> aPageIndices = getPageIndices(mrDoc);
     {
         auto aLinksArray = rJsonWriter.startArray("links");
         for (const SlideLinkRecord& rRecord : GetLinks())
@@ -929,6 +930,11 @@ void SlideLinkManager::WriteLinks(tools::JsonWriter& rJsonWriter) const
             rJsonWriter.put("name", rRecord.maName);
             rJsonWriter.put("lastModifiedTime", rRecord.maLastModifiedTime);
             rJsonWriter.put("sourceHash", rRecord.maSourceHash);
+            if (rRecord.meKind == SlideLinkKind::Slide)
+            {
+                if (const SdrPage* pMaster = getMasterOfSlide(mrDoc, aPageIndices, rRecord.maId))
+                    rJsonWriter.put("master", pMaster->GetGuid().getOUString());
+            }
             auto aSlidesArray = rJsonWriter.startArray("slides");
             for (const OUString& rSlide : rRecord.maSlides)
                 rJsonWriter.putSimpleValue(rSlide);
@@ -2147,9 +2153,18 @@ void SlideLinkManager::RestoreOwnDesigns(std::vector<SlideLinkOwnDesign> aOwnDes
 
 std::vector<OUString> SlideLinkManager::GetHoldingKeys() const
 {
+    // The list names the master page of each linked slide, so a slide that takes another master
+    // page changes the list.
     std::vector<OUString> aKeys;
+    const std::map<OUString, sal_Int32> aPageIndices = getPageIndices(mrDoc);
     for (const SlideLinkRecord& rRecord : GetLinks())
-        aKeys.push_back(makeKey(rRecord));
+    {
+        const SdrPage* pMaster = rRecord.meKind == SlideLinkKind::Slide
+                                     ? getMasterOfSlide(mrDoc, aPageIndices, rRecord.maId)
+                                     : nullptr;
+        aKeys.push_back(pMaster ? makeKey(rRecord) + ":" + pMaster->GetGuid().getOUString()
+                                : makeKey(rRecord));
+    }
     for (const SlideLinkSource& rSource : maSources)
         aKeys.push_back(makeKey(rSource));
     return aKeys;

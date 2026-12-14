@@ -395,6 +395,7 @@ describe('SlideLinks', function () {
 			name: 'Outlook',
 			lastModifiedTime: '',
 			sourceHash: '',
+			master: '',
 			slides: [outlookPart],
 		});
 		nodeassert.equal(links.getLink(ticketsPart).source, 'Support deck.odp');
@@ -729,6 +730,124 @@ describe('SlideLinks', function () {
 
 		nodeassert.equal(told.length, 1);
 		nodeassert.ok(told[0].indexOf('1 slide updated') >= 0);
+	});
+
+	// Hashes of 64 digits: the first 32 for what a slide holds of its own, the
+	// last 32 for its master page.
+	const numbersOwn = '1'.repeat(32);
+	const outlookOwn = '2'.repeat(32);
+	const revisedOwn = '3'.repeat(32);
+	const design = 'a'.repeat(32);
+	const revisedDesign = 'b'.repeat(32);
+	const masterGuid = '{8C3E53D2-0001-4E7D-9F99-4B5C6D7E8F9A}';
+	const otherMasterGuid = '{8C3E53D2-0002-4E7D-9F99-4B5C6D7E8F9A}';
+
+	// The two slides of the sales deck are linked with the full hashes their
+	// source slides had. The first one uses the master page of masterGuid here,
+	// and so does the second one unless outlookHere names another. The source
+	// answers with the hashes and the master pages its slides have now.
+	function salesDeckReportsMasters(
+		numbers: string,
+		outlook: string,
+		numbersMaster: string,
+		outlookMaster: string,
+		outlookHere: string = masterGuid,
+	): void {
+		(app as any).remoteLinks = remoteLinks();
+		deliver('remotelinks', { documents: (app as any).remoteLinks });
+		deliver('slidelinks', {
+			message: {
+				links: [
+					{
+						...list.links[0],
+						sourceHash: numbersOwn + design,
+						master: masterGuid,
+					},
+					{
+						...list.links[1],
+						sourceHash: outlookOwn + design,
+						master: outlookHere,
+					},
+					list.links[2],
+				],
+			},
+		});
+		const answer = {
+			source: 'Sales deck.odp',
+			textMsg:
+				'slidecontenthashes: ' +
+				JSON.stringify({
+					slides: [
+						{ guid: numbersGuid, hash: numbers, master: numbersMaster },
+						{ guid: outlookGuid, hash: outlook, master: outlookMaster },
+					],
+				}),
+		};
+		deliver('remotedoccommandresult', answer);
+		sent = [];
+		told = [];
+		links.updateSource('Sales deck.odp');
+		deliver('remotedoccommandresult', answer);
+	}
+
+	it('asks a source for one slide of a master page that changed alone', function () {
+		salesDeckReportsMasters(
+			numbersOwn + revisedDesign,
+			outlookOwn + revisedDesign,
+			masterGuid,
+			masterGuid,
+		);
+
+		// Both slides are out of date, and one of them brings the master page.
+		nodeassert.equal(links.isOutdated(numbersPart), true);
+		nodeassert.equal(links.isOutdated(outlookPart), true);
+		nodeassert.deepEqual(sent.slice(1), [
+			exportOf('Sales deck.odp', [numbersGuid]),
+		]);
+	});
+
+	it('asks a source for a slide that uses another master page now', function () {
+		salesDeckReportsMasters(
+			numbersOwn + revisedDesign,
+			outlookOwn + revisedDesign,
+			masterGuid,
+			otherMasterGuid,
+		);
+
+		nodeassert.deepEqual(sent.slice(1), [
+			exportOf('Sales deck.odp', [numbersGuid, outlookGuid]),
+		]);
+	});
+
+	it('asks no other slide for a master page that a slide it reads brings', function () {
+		salesDeckReportsMasters(
+			numbersOwn + revisedDesign,
+			revisedOwn + revisedDesign,
+			masterGuid,
+			masterGuid,
+		);
+
+		// The second slide changed of its own, so it is read, and it brings
+		// the master page the first slide takes the change with.
+		nodeassert.deepEqual(sent.slice(1), [
+			exportOf('Sales deck.odp', [outlookGuid]),
+		]);
+	});
+
+	it('asks for a slide on a changed master page that a slide it reads does not use here', function () {
+		// The second slide changed of its own and uses another master page
+		// here, so reading it brings no change to the master page of the first.
+		salesDeckReportsMasters(
+			numbersOwn + revisedDesign,
+			revisedOwn + revisedDesign,
+			masterGuid,
+			masterGuid,
+			otherMasterGuid,
+		);
+
+		nodeassert.deepEqual(sent.slice(1), [
+			exportOf('Sales deck.odp', [numbersGuid, outlookGuid]),
+		]);
 	});
 
 	it('asks nothing of a source whose slides are all up to date', function () {

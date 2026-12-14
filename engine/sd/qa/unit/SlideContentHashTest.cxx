@@ -15,8 +15,10 @@
 #include <functional>
 #include <memory>
 #include <set>
+#include <sstream>
 #include <vector>
 
+#include <boost/property_tree/json_parser.hpp>
 #include <com/sun/star/awt/FontWeight.hpp>
 #include <com/sun/star/awt/Point.hpp>
 #include <com/sun/star/awt/Size.hpp>
@@ -48,9 +50,11 @@
 #include <comphelper/processfactory.hxx>
 #include <comphelper/propertyvalue.hxx>
 #include <comphelper/scopeguard.hxx>
+#include <sfx2/kit/ParsedCommand.hxx>
 #include <sfx2/kit/helper.hxx>
 #include <sfx2/viewsh.hxx>
 #include <svl/undo.hxx>
+#include <tools/json_writer.hxx>
 #include <unotools/tempfile.hxx>
 #include <vcl/bitmap.hxx>
 #include <vcl/graph.hxx>
@@ -958,6 +962,39 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshTakesDesignForSlideLeftOut
     CPPUNIT_ASSERT_EQUAL(std::ptrdiff_t(0), std::ranges::count(aNotUpdated, aIds[3].toUtf8()));
     // The slides on the other master page are not in the file either and stay as they are.
     CPPUNIT_ASSERT(std::ranges::find(aNotUpdated, aIds[2].toUtf8()) != aNotUpdated.end());
+}
+
+// Each slide reports the master page it uses with its hash, and each slide link the master page
+// its slide uses here, which is the one of the source slide while the master page here follows it
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testListsMasterPageOfEachSlide)
+{
+    createDeck();
+    const OUString aFirstUrl = exportSlides();
+    std::vector<OUString> aSourceMasters;
+    {
+        tools::JsonWriter aJsonWriter;
+        getDocument().getCommandValues(
+            aJsonWriter, KitParsedCommand::parse(std::string_view(".uno:SlideContentHashes")));
+        std::stringstream aStream(std::string(aJsonWriter.finishAndGetAsOString()));
+        boost::property_tree::ptree aTree;
+        boost::property_tree::read_json(aStream, aTree);
+        for (const auto& rSlide : aTree.get_child("slides"))
+            aSourceMasters.push_back(OUString::fromUtf8(rSlide.second.get<std::string>("master")));
+    }
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(4), aSourceMasters.size());
+    CPPUNIT_ASSERT_EQUAL(aSourceMasters[0], aSourceMasters[2]);
+    CPPUNIT_ASSERT(aSourceMasters[0] != aSourceMasters[1]);
+
+    linkSlides(aFirstUrl);
+    tools::JsonWriter aJsonWriter;
+    CPPUNIT_ASSERT(getDocument().getSlideLinks(aJsonWriter));
+    std::stringstream aStream(std::string(aJsonWriter.finishAndGetAsOString()));
+    boost::property_tree::ptree aTree;
+    boost::property_tree::read_json(aStream, aTree);
+    std::vector<OUString> aMasters;
+    for (const auto& rLink : aTree.get_child("links"))
+        aMasters.push_back(OUString::fromUtf8(rLink.second.get<std::string>("master")));
+    CPPUNIT_ASSERT(std::ranges::equal(aSourceMasters, aMasters));
 }
 
 // A master page here that somebody edited is the document's own design. An update leaves it as it

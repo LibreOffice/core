@@ -97,7 +97,9 @@ struct StagedSource
     OUString maFirstUrl;
     /// Holds every linked slide after the source was revised.
     OUString maAllUrl;
-    /// Holds only the linked slides the revision changed. Empty when it changed none.
+    /// Holds what an update of the revised slides reads: the linked slides the revision changed
+    /// in what they hold of their own, and one linked slide on the revised master page when none
+    /// of those uses it. Empty when the revision changed no linked slide.
     OUString maChangedUrl;
     sal_Int32 mnLinked = 0;
     sal_Int32 mnChanged = 0;
@@ -399,11 +401,26 @@ StagedSource SlideLinkBenchmark::stageSource(const SourcePlan& rPlan, sal_Int32 
             aChangedLinked.push_back(nSlide);
     aStaged.mnChanged = aChangedLinked.size();
 
+    // A slide on the revised master page takes the revision with its master page, so one of them
+    // is enough, and none when a slide revised of its own uses that master page already.
+    const auto isOnFirstMaster
+        = [&rPlan](sal_Int32 nSlide) { return nSlide % rPlan.maDeck.mnMasters == 0; };
+    std::vector<sal_Int32> aWritten;
+    for (sal_Int32 nSlide : rPlan.maLinked)
+        if (std::ranges::find(rPlan.maRevised, nSlide) != rPlan.maRevised.end())
+            aWritten.push_back(nSlide);
+    if (rPlan.mbReviseFirstMaster && std::ranges::none_of(aWritten, isOnFirstMaster))
+    {
+        const auto itFirst = std::ranges::find_if(rPlan.maLinked, isOnFirstMaster);
+        if (itFirst != rPlan.maLinked.end())
+            aWritten.insert(std::ranges::upper_bound(aWritten, *itFirst), *itFirst);
+    }
+
     rTotals.mfHashMilliseconds
         += timeMilliseconds([this] { sd::ComputeSlideContentHashes(*getDocument().GetDoc()); });
     aStaged.maAllUrl = exportSlides(rPlan.maLinked, rTotals.maAll);
-    if (!aChangedLinked.empty())
-        aStaged.maChangedUrl = exportSlides(aChangedLinked, rTotals.maChanged);
+    if (!aWritten.empty())
+        aStaged.maChangedUrl = exportSlides(aWritten, rTotals.maChanged);
     return aStaged;
 }
 

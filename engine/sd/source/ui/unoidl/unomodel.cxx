@@ -3315,6 +3315,11 @@ void SdXImpressDocument::Notify( SfxBroadcaster& rBC, const SfxHint& rHint )
                 }
                 else if (const auto oPart = partAndModeOfPage(pPage))
                 {
+                    // The link list names the master page of each linked slide, and this hint
+                    // also announces a slide that takes another master page.
+                    if (oPart->mnMode == constVectorModeSlides)
+                        mpDoc->GetSlideLinkManager().NotifyLinksIfChanged();
+
                     // The background travels with the page entry.
                     if (VectorPartState* pState = servedPartOf(maVectorParts, *pPage))
                     {
@@ -4952,6 +4957,11 @@ void SdXImpressDocument::getCommandValues(::tools::JsonWriter& rJsonWriter,
             auto aSlide = rJsonWriter.startStruct();
             rJsonWriter.put("guid", rSlide.maGuid);
             rJsonWriter.put("hash", rSlide.maHash);
+            // The master page the slide uses, by its identifier.
+            const SdPage* pPage
+                = mpDoc->GetSdPage(static_cast<sal_uInt16>(nSlide), PageKind::Standard);
+            if (pPage && pPage->TRG_HasMasterPage())
+                rJsonWriter.put("master", pPage->TRG_GetMasterPage().GetGuid().getOUString());
             // The section that holds the slide, by its identifier, empty for a slide outside
             // any section. A slide in a section with no identifier names none.
             const sal_Int32 nSection = rSections.GetSectionIndexForSlide(nSlide++);
