@@ -410,6 +410,15 @@ static std::optional<OUString> GetOptionalString(Reference<XPropertySet> const& 
     return sax_fastparser::UseIf(sValue, !sValue.isEmpty());
 }
 
+// true when the shape has the property Visible and its value is false
+static bool IsHiddenShape(Reference<XPropertySet> const& xShape)
+{
+    bool bVisible = true;
+    if (xShape->getPropertySetInfo()->hasPropertyByName(u"Visible"_ustr))
+        xShape->getPropertyValue(u"Visible"_ustr) >>= bVisible;
+    return !bVisible;
+}
+
 static void AddExtLst(FSHelperPtr const& pFS, Reference<XPropertySet> const& xShape)
 {
     if (xShape->getPropertySetInfo()->hasPropertyByName(u"Decorative"_ustr)
@@ -461,6 +470,7 @@ ShapeExport& ShapeExport::WritePolyPolygonShape( const Reference< XShape >& xSha
                               XML_id, OString::number(GetNewShapeID(xShape)),
                               XML_name, GetShapeName(xShape),
                               XML_descr, GetOptionalString(xShape, u"Description"_ustr),
+                              XML_hidden, sax_fastparser::UseIf("1", IsHiddenShape(xShape)),
                               XML_title, GetOptionalString(xShape, u"Title"_ustr));
         AddExtLst(pFS, xShape);
         pFS->endElementNS(mnXmlNamespace, XML_cNvPr);
@@ -521,10 +531,6 @@ ShapeExport& ShapeExport::WriteGroupShape(const uno::Reference<drawing::XShape>&
     if (GetDocumentType() != DOCUMENT_DOCX || mbUserShapes)
     {
         uno::Reference<beans::XPropertySet> const xShapeProps(xShape, uno::UNO_QUERY_THROW);
-        bool isVisible = true ;
-        if( GetProperty(xShapeProps, u"Visible"_ustr))
-            mAny >>= isVisible;
-
         OUString sDescr, sTitle;
         if (GetProperty(xShapeProps, u"Description"_ustr))
             mAny >>= sDescr;
@@ -534,9 +540,9 @@ ShapeExport& ShapeExport::WriteGroupShape(const uno::Reference<drawing::XShape>&
         pFS->startElementNS(mnXmlNamespace, XML_nvGrpSpPr);
         pFS->startElementNS(mnXmlNamespace, XML_cNvPr, XML_id,
                             OString::number(GetNewShapeID(xShape)), XML_name, GetShapeName(xShape),
-                            XML_hidden, sax_fastparser::UseIf("1", !isVisible), XML_descr,
-                            sax_fastparser::UseIf(sDescr, !sDescr.isEmpty()), XML_title,
-                            sax_fastparser::UseIf(sTitle, !sTitle.isEmpty()));
+                            XML_hidden, sax_fastparser::UseIf("1", IsHiddenShape(xShapeProps)),
+                            XML_descr, sax_fastparser::UseIf(sDescr, !sDescr.isEmpty()),
+                            XML_title, sax_fastparser::UseIf(sTitle, !sTitle.isEmpty()));
         AddExtLst(pFS, xShapeProps);
         pFS->endElementNS(mnXmlNamespace, XML_cNvPr);
         pFS->singleElementNS(mnXmlNamespace, XML_cNvGrpSpPr);
@@ -962,11 +968,6 @@ ShapeExport& ShapeExport::WriteCustomShape( const Reference< XShape >& xShape )
             mpFS->startElementNS(mnXmlNamespace, XML_sp, pAttrListSp);
         }
 
-        bool isVisible = true ;
-        if( GetProperty(xShape, u"Visible"_ustr))
-        {
-            mAny >>= isVisible;
-        }
         pFS->startElementNS( mnXmlNamespace, XML_nvSpPr );
 
         // export descr attribute of <cNvPr> element
@@ -983,8 +984,9 @@ ShapeExport& ShapeExport::WriteCustomShape( const Reference< XShape >& xShape )
         pFS->startElementNS(
             mnXmlNamespace, XML_cNvPr, XML_id,
             OString::number(GetShapeID(xShape) == -1 ? GetNewShapeID(xShape) : GetShapeID(xShape)),
-            XML_name, GetShapeName(xShape), XML_hidden, sax_fastparser::UseIf("1", !isVisible),
-            XML_descr, sax_fastparser::UseIf(sDescr, !sDescr.isEmpty()), XML_title,
+            XML_name, GetShapeName(xShape), XML_hidden,
+            sax_fastparser::UseIf("1", IsHiddenShape(xShape)), XML_descr,
+            sax_fastparser::UseIf(sDescr, !sDescr.isEmpty()), XML_title,
             sax_fastparser::UseIf(sTitle, !sTitle.isEmpty()));
 
         rtl::Reference<sax_fastparser::FastAttributeList> pAttrListHlinkClick
@@ -1365,6 +1367,7 @@ ShapeExport& ShapeExport::WriteEllipseShape( const Reference< XShape >& xShape )
                 XML_id, OString::number(GetNewShapeID(xShape)),
                 XML_name, GetShapeName(xShape),
                 XML_descr, GetOptionalString(xShape, u"Description"_ustr),
+                XML_hidden, sax_fastparser::UseIf("1", IsHiddenShape(xShape)),
                 XML_title, GetOptionalString(xShape, u"Title"_ustr));
         AddExtLst(pFS, xShape);
         pFS->endElementNS(mnXmlNamespace, XML_cNvPr);
@@ -1503,14 +1506,11 @@ void ShapeExport::WriteGraphicObjectShapePart( const Reference< XShape >& xShape
 
     presentation::ClickAction eClickAction = presentation::ClickAction_NONE;
     OUString sDescr, sURL, sBookmark, sPPAction;
-    bool bVisible = true;
 
     if ( GetProperty( xShape, u"Description"_ustr ) )
         mAny >>= sDescr;
     if ( GetProperty( xShape, u"URL"_ustr ) )
         mAny >>= sURL;
-    if ( GetProperty( xShape, u"Visible"_ustr ) )
-        mAny >>= bVisible;
     if (GetProperty(xShape, u"Bookmark"_ustr))
         mAny >>= sBookmark;
     if (GetProperty(xShape, u"OnClick"_ustr))
@@ -1522,7 +1522,7 @@ void ShapeExport::WriteGraphicObjectShapePart( const Reference< XShape >& xShape
                         GetShapeName(xShape), XML_descr,
                         sax_fastparser::UseIf(sDescr, !sDescr.isEmpty()), XML_title,
                         GetOptionalString(xShape, u"Title"_ustr), XML_hidden,
-                        sax_fastparser::UseIf("1", !bVisible));
+                        sax_fastparser::UseIf("1", IsHiddenShape(xShape)));
 
     if (eClickAction != presentation::ClickAction_NONE)
     {
@@ -2083,6 +2083,7 @@ ShapeExport& ShapeExport::WriteConnectorShape( const Reference< XShape >& xShape
             XML_id, OString::number(GetNewShapeID(xShape)),
             XML_name, GetShapeName(xShape),
             XML_descr, sax_fastparser::UseIf(sDescr, !sDescr.isEmpty()),
+            XML_hidden, sax_fastparser::UseIf("1", IsHiddenShape(xShape)),
             XML_title, sax_fastparser::UseIf(sTitle, !sTitle.isEmpty()));
         AddExtLst(pFS, xShape);
         pFS->endElementNS(mnXmlNamespace, XML_cNvPr);
@@ -2180,6 +2181,7 @@ ShapeExport& ShapeExport::WriteLineShape( const Reference< XShape >& xShape )
                               XML_id, OString::number(GetNewShapeID(xShape)),
                               XML_name, GetShapeName(xShape),
                               XML_descr, GetOptionalString(xShape, u"Description"_ustr),
+                              XML_hidden, sax_fastparser::UseIf("1", IsHiddenShape(xShape)),
                               XML_title, GetOptionalString(xShape, u"Title"_ustr));
         AddExtLst(pFS, xShape);
         pFS->endElementNS(mnXmlNamespace, XML_cNvPr);
@@ -2264,6 +2266,7 @@ ShapeExport& ShapeExport::WriteRectangleShape( const Reference< XShape >& xShape
                           XML_id, OString::number(GetNewShapeID(xShape)),
                           XML_name, GetShapeName(xShape),
                           XML_descr, GetOptionalString(xShape, u"Description"_ustr),
+                          XML_hidden, sax_fastparser::UseIf("1", IsHiddenShape(xShape)),
                           XML_title, GetOptionalString(xShape, u"Title"_ustr));
     AddExtLst(pFS, xShape);
     pFS->endElementNS(mnXmlNamespace, XML_cNvPr);
@@ -2901,6 +2904,7 @@ ShapeExport& ShapeExport::WriteTableShape( const Reference< XShape >& xShape )
                           XML_id, OString::number(GetNewShapeID(xShape)),
                           XML_name,   GetShapeName(xShape),
                           XML_descr, GetOptionalString(xShape, u"Description"_ustr),
+                          XML_hidden, sax_fastparser::UseIf("1", IsHiddenShape(xShape)),
                           XML_title, GetOptionalString(xShape, u"Title"_ustr));
     AddExtLst(pFS, xShape);
     pFS->endElementNS(mnXmlNamespace, XML_cNvPr);
@@ -2933,6 +2937,7 @@ ShapeExport& ShapeExport::WriteTextShape( const Reference< XShape >& xShape )
                               XML_id, OString::number(GetNewShapeID(xShape)),
                               XML_name, GetShapeName(xShape),
                               XML_descr, GetOptionalString(xShape, u"Description"_ustr),
+                              XML_hidden, sax_fastparser::UseIf("1", IsHiddenShape(xShape)),
                               XML_title, GetOptionalString(xShape, u"Title"_ustr));
         OUString sURL;
         if (GetProperty(xShape, u"URL"_ustr))
@@ -3261,7 +3266,8 @@ ShapeExport& ShapeExport::WriteOLE2Shape( const Reference< XShape >& xShape )
 
     mpFS->startElementNS(mnXmlNamespace, XML_cNvPr,
                            XML_id,     OString::number(GetNewShapeID(xShape)),
-                           XML_name,   GetShapeName(xShape));
+                           XML_name,   GetShapeName(xShape),
+                           XML_hidden, sax_fastparser::UseIf("1", IsHiddenShape(xShape)));
     AddExtLst(mpFS, xShape);
     mpFS->endElementNS(mnXmlNamespace, XML_cNvPr);
 

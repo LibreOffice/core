@@ -514,6 +514,41 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest5, testHiddenGroupShape)
     assertXPath(pXmlDoc, "/p:sld/p:cSld/p:spTree/p:grpSp/p:nvGrpSpPr/p:cNvPr", "hidden", u"1");
 }
 
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest5, testCool16503_PPTXHiddenShapesStayHidden)
+{
+    // The slide has various hidden objects both on the layout and on the slide itself.
+    createSdImpressDoc("pptx/hidden_shapes.pptx");
+    save(TestFilter::PPTX);
+
+    xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/slides/slide1.xml"_ustr);
+    for (const char* pName : { "Straight Connector 5", "Elbow Connector 8", "Table 9",
+                               "Straight Connector 13", "Group 17", "Oval 6" })
+        assertXPath(pXmlDoc,
+                    OString::Concat("/p:sld/p:cSld/p:spTree//p:cNvPr[@name='") + pName + "']",
+                    "hidden", u"1");
+    for (const char* pName : { "Group 14", "Rectangle 3", "Straight Connector 16" })
+        assertXPathNoAttribute(
+            pXmlDoc, OString::Concat("/p:sld/p:cSld/p:spTree//p:cNvPr[@name='") + pName + "']",
+            "hidden");
+
+    xmlDocUniquePtr pLayout = parseExport(u"ppt/slideLayouts/slideLayout7.xml"_ustr);
+    for (const char* pName : { "Straight Arrow Connector 5", "Table 4" })
+        assertXPath(pLayout,
+                    OString::Concat("/p:sldLayout/p:cSld/p:spTree//p:cNvPr[@name='") + pName + "']",
+                    "hidden", u"1");
+}
+
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest5, testPPTXHiddenOleObjectStaysHidden)
+{
+    // The slide has a hidden OLE object
+    createSdImpressDoc("pptx/tdf103477.pptx");
+    save(TestFilter::PPTX);
+
+    xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/slides/slide1.xml"_ustr);
+    assertXPath(pXmlDoc, "/p:sld/p:cSld/p:spTree/p:graphicFrame/p:nvGraphicFramePr/p:cNvPr",
+                "hidden", u"1");
+}
+
 CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest5, testtdf169825_vertical_layouts)
 {
     createSdImpressDoc("pptx/tdf169825_vertical_layouts.pptx");
