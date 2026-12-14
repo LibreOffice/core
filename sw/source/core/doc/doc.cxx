@@ -1582,6 +1582,40 @@ void SwDoc::ForEachBoxItem(const std::function<bool(const SvxBoxItem&)>& rFunc )
                         return;
         }
     }
+
+    // Table, row and cell borders are stored in their respective formats,
+    // not in the attributes of the content nodes.
+    const auto lcl_ProcessFormat = [&rFunc](const SwFrameFormat* pFormat)
+    {
+        if (const SvxBoxItem* pItem =
+                pFormat ? pFormat->GetAttrSet().GetItemIfSet(RES_BOX) : nullptr)
+            return rFunc(*pItem);
+        return true;
+    };
+
+    for (SwNodeOffset i(0); i < nCount; ++i)
+    {
+        const SwNode* pNode = GetNodes()[i];
+        if (!pNode->IsTableNode())
+            continue;
+
+        const SwTable& rTable = pNode->GetTableNode()->GetTable();
+
+        if (!lcl_ProcessFormat(rTable.GetFrameFormat()))
+            return;
+
+        for (const SwTableLine* pTableLine : rTable.GetTabLines())
+        {
+            if (!lcl_ProcessFormat(pTableLine->GetFrameFormat()))
+                return;
+
+            for (const SwTableBox* pTableBox : pTableLine->GetTabBoxes())
+            {
+                if (!lcl_ProcessFormat(pTableBox->GetFrameFormat()))
+                    return;
+            }
+        }
+    }
 }
 
 /// Iterate over all RES_SHADOW SvxBoxItem, if the function returns false, iteration is stopped
