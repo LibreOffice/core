@@ -481,6 +481,11 @@ namespace oox::ppt {
             mnTransitionType = TransitionType::MISCSHAPEWIPE;
             mnTransitionSubType = TransitionSubType::DRAPE;
         }
+        else if (sPresetTransition == u"curtains")
+        {
+            mnTransitionType = TransitionType::MISCSHAPEWIPE;
+            mnTransitionSubType = TransitionSubType::CURTAINS;
+        }
         else
         {
             mnTransitionType = 0;

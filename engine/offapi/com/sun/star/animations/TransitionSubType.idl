@@ -161,6 +161,9 @@ constants TransitionSubType
     /** Drape transition, used with TransitionType::MISCSHAPEWIPE.
     */
     const short DRAPE = 124;
+    /** Curtains transition, used with TransitionType::MISCSHAPEWIPE.
+    */
+    const short CURTAINS = 125;
 };
 
 

@@ -572,7 +572,8 @@ constexpr auto constTransitionSubTypeToString = mapEnumToString<sal_Int16>({
     { animations::TransitionSubType::MORPH, "Morph"},
     { animations::TransitionSubType::MORPHBYWORD, "MorphByWord"},
     { animations::TransitionSubType::MORPHBYCHARACTER, "MorphByCharacter"},
-    { animations::TransitionSubType::DRAPE, "Drape"}
+    { animations::TransitionSubType::DRAPE, "Drape"},
+    { animations::TransitionSubType::CURTAINS, "Curtains"}
 });
 
 constexpr auto constAnimationNodeTypeToString = mapEnumToString<sal_Int16>({

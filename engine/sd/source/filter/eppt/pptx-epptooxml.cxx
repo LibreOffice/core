@@ -1846,6 +1846,11 @@ void PowerPointExport::WriteTransition(const FSHelperPtr& pFS)
                 pPresetTransition = "drape";
                 bOOXmlSpecificTransition = true;
                 break;
+            case animations::TransitionSubType::CURTAINS:
+                nTransition = XML_fade;
+                pPresetTransition = "curtains";
+                bOOXmlSpecificTransition = true;
+                break;
             case animations::TransitionSubType::CORNERSIN: // Inside turning cube
                 pInverted = "true";
                 [[fallthrough]];
