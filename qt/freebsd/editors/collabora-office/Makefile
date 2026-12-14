@@ -189,9 +189,11 @@ do-install:
 	cd ${WRKSRC} && ${SETENV} ${MAKE_ENV} ${MAKE_CMD} DESTDIR=${STAGEDIR} install
 
 post-install:
-	${FIND} ${STAGEDIR}${LO_PATH} -type f \
-		\( -name '*.so' -o -name '*.so.*' -o -name '*.bin' \) \
-		-exec ${STRIP_CMD} {} +
+# Strip every ELF file of the engine, found by its type, because the
+# executables in program/ have no suffix and program/ also holds shell scripts.
+	${FIND} ${STAGEDIR}${LO_PATH} -type f -exec ${FILE} -N -F '|' {} + | \
+		${AWK} -F '[|]' '$$2 ~ /^ *ELF/ { print $$1 }' | \
+		${XARGS} ${STRIP_CMD}
 	${STRIP_CMD} ${STAGEDIR}${PREFIX}/bin/coda-qt
 # The zip tool in ports leaves its archives (autotext, autocorrect lists,
 # templates) readable by the build user only, and the engine's installer keeps
