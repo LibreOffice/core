@@ -1095,6 +1095,7 @@ constexpr std::pair<std::string_view, const char*> ENGINE_SETTINGS_COMMANDS[] = 
     { ".uno:SentenceCheckingPackages", "sentence_checking" },
     { ".uno:RemoteGrammarCheckers", "remote_checkers" },
     { ".uno:TranslationProviders", "translation_providers" },
+    { ".uno:BuiltInDictionaries", "builtin_dictionaries" },
 };
 
 static bool isEngineSettingsAnswer(std::string_view message)

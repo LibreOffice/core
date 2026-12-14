@@ -83,9 +83,11 @@ window.L.Map.Settings = window.L.Handler.extend({
 	forgetEngineSettings: function (): void {
 		app.remoteGrammarCheckers = undefined;
 		app.translationProviders = null;
+		app.builtInDictionaries = undefined;
 		for (const command of [
 			'.uno:RemoteGrammarCheckers',
 			'.uno:TranslationProviders',
+			'.uno:BuiltInDictionaries',
 		]) {
 			const question = this._questions.get(command);
 			if (question && !question.resolve) this._questions.delete(command);
@@ -169,6 +171,9 @@ window.L.Map.Settings = window.L.Handler.extend({
 				e.commandValues && typeof e.commandValues === 'object' ?
 					e.commandValues
 				:	null;
+		} else if (e.commandName === '.uno:BuiltInDictionaries') {
+			app.builtInDictionaries =
+				Array.isArray(e.commandValues) ? e.commandValues : [];
 		}
 
 		const question = this._questions.get(e.commandName);
@@ -198,6 +203,8 @@ window.L.Map.Settings = window.L.Handler.extend({
 			asked.push(this.askEngineFor('.uno:RemoteGrammarCheckers'));
 		if (!app.translationProviders)
 			asked.push(this.askEngineFor('.uno:TranslationProviders'));
+		if (!app.builtInDictionaries)
+			asked.push(this.askEngineFor('.uno:BuiltInDictionaries'));
 		await Promise.all(asked);
 
 		// The page of an editor frame comes from the remote server. The Qt app and
@@ -393,6 +400,12 @@ window.L.Map.Settings = window.L.Handler.extend({
 		} else if (data.MessageId === 'settings-cancel') {
 			this.removeIframe();
 		} else if (data.MessageId === 'settings-ready') {
+			// The words of the dictionaries are too long for the URL of the
+			// dialog, so they come in a message of their own.
+			this._iframeDialog.postMessage({
+				MessageId: 'settings-builtin-dictionaries',
+				dictionaries: app.builtInDictionaries || [],
+			});
 			this._iframeDialog.postMessage(data);
 		} else if (data.MessageId === 'settings-save-complete') {
 			this.removeIframe();

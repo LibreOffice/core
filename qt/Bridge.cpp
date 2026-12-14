@@ -232,6 +232,7 @@ namespace
         { ".uno:SentenceCheckingPackages", "sentence_checking" },
         { ".uno:RemoteGrammarCheckers", "remote_checkers" },
         { ".uno:TranslationProviders", "translation_providers" },
+        { ".uno:BuiltInDictionaries", "builtin_dictionaries" },
     };
 
     bool isEngineSettingsAnswer(std::string_view message)

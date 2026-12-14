@@ -104,6 +104,13 @@ const defaultXcuObj: Record<string, any> = {
 		},
 	},
 	Linguistic: {
+		General: {
+			DictionaryList: {
+				// The names of the dictionaries that check the spelling, or null
+				// while the user keeps the default of the installation.
+				ActiveDictionaries: null,
+			},
+		},
 		GrammarChecking: {
 			// The remote sentence checkers. Every value is null until the user
 			// sets it, see XcuValue: the dialog starts from what the engine
@@ -535,7 +542,11 @@ class Xcu {
 	}
 
 	// The properties written as lists of strings rather than as one string.
-	private static readonly LIST_PROPS = ['PropertySets', 'Dictionaries'];
+	private static readonly LIST_PROPS = [
+		'PropertySets',
+		'Dictionaries',
+		'ActiveDictionaries',
+	];
 
 	private static escapeXml(text: string): string {
 		return text
@@ -550,6 +561,23 @@ class Xcu {
 		const linguistic = this.xcuDataObj ? this.xcuDataObj['Linguistic'] : null;
 		const grammar = linguistic ? linguistic['GrammarChecking'] : null;
 		return grammar ? grammar[id] || null : null;
+	}
+
+	// The names of the active dictionaries, or null when the user has not
+	// chosen them.
+	public getActiveDictionaries(): string[] | null {
+		const linguistic = this.xcuDataObj ? this.xcuDataObj['Linguistic'] : null;
+		const list = linguistic?.['General']?.['DictionaryList'];
+		const names = list ? list['ActiveDictionaries'] : null;
+		return Array.isArray(names) ? names : null;
+	}
+
+	public setActiveDictionaries(names: string[]): void {
+		const linguistic = this.xcuDataObj['Linguistic'];
+		linguistic['General'] = linguistic['General'] || {};
+		linguistic['General']['DictionaryList'] =
+			linguistic['General']['DictionaryList'] || {};
+		linguistic['General']['DictionaryList']['ActiveDictionaries'] = names;
 	}
 
 	// The translation group, or null when the xcu has none.

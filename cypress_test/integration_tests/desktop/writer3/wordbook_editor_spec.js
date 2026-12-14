@@ -94,6 +94,20 @@ describe(['tagdesktop'], 'Editing the custom dictionaries.', function() {
 			.should('have.attr', 'title', 'travel.dic');
 	});
 
+	it('A built-in dictionary switched off stays off in the saved settings.', function() {
+		openDictionaries();
+		settingsBody().contains('.builtin-wordbooks .checkbox-radio-switch', 'technical [All]')
+			.find('input').should('be.checked').click({ force: true });
+		cy.cGet('#iframe-settings-save').click();
+
+		// The test server gives every user the shared configuser.xcu, which the dialog saves into
+		// the user's own store.
+		cy.readFile(userStore + '/configuser.xcu')
+			.should('contain', '<prop oor:name="ActiveDictionaries" oor:op="fuse"><value>')
+			.and('contain', '<it>en-US.dic</it>')
+			.and('not.contain', 'technical.dic');
+	});
+
 	it('The menu of a misspelled word opens the dictionaries in Options.', function() {
 		ceHelper.type('zzquixotry');
 		// The menu offers the dictionaries once the spelling check has flagged the word.

@@ -33,6 +33,8 @@ interface Window {
 	remoteCheckers?: Array<RemoteCheckerInfo>;
 	// The translation providers as the engine runs them.
 	translationProviders?: TranslationProvidersInfo | null;
+	// The dictionaries that come with the installation, as the engine reads them.
+	builtInDictionaries?: BuiltInDictionary[];
 	iframeType?: string;
 	cssVars?: string;
 	serviceRoot?: string;
@@ -109,6 +111,17 @@ interface TranslationProvidersInfo {
 	serverProvider?: string;
 	active: string;
 	providers: TranslationProviderInfo[];
+}
+
+// A dictionary that comes with the installation: the name the engine gives it,
+// its language tag, or "<none>" for all languages, its type, "positive" or
+// "negative", whether it checks the spelling, and its words.
+interface BuiltInDictionary {
+	name: string;
+	language: string;
+	type: string;
+	active: boolean;
+	words: string[];
 }
 
 // What the field builders of a remote service's panel need to know about it.
@@ -306,6 +319,9 @@ const onMessage = (e) => {
 					'{"MessageId":"settings-show"}',
 					parentTargetOrigin(),
 				);
+			} else if (data.MessageId === 'settings-builtin-dictionaries') {
+				window.builtInDictionaries = data.dictionaries || [];
+				window.settingIframe?.populateBuiltInDictionaries();
 			} else if (data.MessageId === 'settings-scope') {
 				// Someone joined or left the document while this was open.
 				window.userPresetsApplied = data.user_presets_applied !== false;
@@ -1661,6 +1677,13 @@ class SettingIframe {
 			);
 		} catch {
 			window.translationProviders = null;
+		}
+		try {
+			window.builtInDictionaries = JSON.parse(
+				read('builtInDictionaries', 'builtin_dictionaries') || '[]',
+			);
+		} catch {
+			window.builtInDictionaries = [];
 		}
 		window.wopiSettingBaseUrl = read(
 			'wopiSettingBaseUrl',
@@ -3232,6 +3255,71 @@ class SettingIframe {
 				}
 			}),
 		);
+	}
+
+	// The dictionaries that come with the installation, each with a switch
+	// that says whether it checks the spelling. A dictionary of the user with
+	// the same name is read in its place, so that one is left out.
+	public populateBuiltInDictionaries(): void {
+		const section = document.getElementById('wordbook');
+		section?.querySelector('.builtin-wordbooks')?.remove();
+		const xcuEditor = this.xcuEditor;
+		const ownNames = new Set(
+			this._wordbookFileNames.map((name) => name.toLowerCase()),
+		);
+		const builtIn = window.builtInDictionaries || [];
+		const dictionaries = builtIn
+			.filter((dictionary) => !ownNames.has(dictionary.name.toLowerCase()))
+			.map((dictionary) => ({
+				name: dictionary.name,
+				label: this.dictionaryLabel(
+					this.withoutExtension(dictionary.name),
+					dictionary.language,
+				),
+			}))
+			.sort((a, b) => a.label.localeCompare(b.label));
+		if (!section || !xcuEditor || !dictionaries.length) return;
+
+		// The ones that the engine has active, while the settings of the user
+		// do not choose them.
+		const activeNames = () =>
+			xcuEditor.getActiveDictionaries() ??
+			builtIn
+				.filter((dictionary) => dictionary.active)
+				.map((dictionary) => dictionary.name);
+
+		const container = document.createElement('div');
+		container.className = 'builtin-wordbooks';
+		const heading = document.createElement('h4');
+		heading.textContent = _('Built-in dictionaries');
+		container.appendChild(heading);
+		container.appendChild(
+			this.createParagraph(
+				_(
+					'Choose which of the dictionaries that come with the application check the spelling.',
+				),
+			),
+		);
+		const list = document.createElement('div');
+		list.className = 'builtin-wordbook-list';
+		dictionaries.forEach((dictionary, index) => {
+			list.appendChild(
+				this.createCheckbox(
+					'builtin-wordbook-' + index,
+					activeNames().includes(dictionary.name),
+					dictionary.label,
+					(input) => {
+						const names = activeNames().filter(
+							(name) => name !== dictionary.name,
+						);
+						if (input.checked) names.push(dictionary.name);
+						xcuEditor.setActiveDictionaries(names);
+					},
+				),
+			);
+		});
+		container.appendChild(list);
+		section.appendChild(container);
 	}
 
 	// A dictionary is shown as its name and, in brackets, the language it
@@ -6217,6 +6305,7 @@ class SettingIframe {
 				this.populateList('wordbookList', data.wordbook, '/wordbook');
 				this.labelUserDictionaries(data.wordbook);
 			}
+			this.populateBuiltInDictionaries();
 			if (data.xcu) this.populateList('XcuList', data.xcu, '/xcu');
 			if (data.themes) this.populateList('themesList', data.themes, '/themes');
 			if (data.extensions)

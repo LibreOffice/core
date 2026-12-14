@@ -83,6 +83,17 @@ interface TranslationProviderInfo {
 
 // The translation providers: which one is asked for, which one the server
 // asks for, which one translates, and each of them.
+// A dictionary that comes with the installation, from the .uno:BuiltInDictionaries command
+// values: its name, its language tag, or "<none>" for all languages, its type, "positive" or
+// "negative", whether it checks the spelling, and its words.
+interface BuiltInDictionary {
+	name: string;
+	language: string;
+	type: string;
+	active: boolean;
+	words: string[];
+}
+
 interface TranslationProvidersInfo {
 	provider: string;
 	serverProvider?: string;
@@ -342,6 +353,9 @@ interface AppInterface {
 	remoteGrammarCheckers?: RemoteCheckerInfo[];
 	// The translation providers as the engine runs them, for the settings dialog.
 	translationProviders?: TranslationProvidersInfo | null;
+	// The dictionaries that come with the installation, as the engine reads them, for the
+	// settings dialog.
+	builtInDictionaries?: BuiltInDictionary[];
 	// Whether this document is running with this user's own document
 	// settings. It is running with whoever opened it first's.
 	userPresetsApplied?: boolean;
