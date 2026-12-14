@@ -7615,15 +7615,15 @@ void SvxMSDffManager::insertShapeId( sal_Int32 nShapeId, SdrObject* pShape )
 void SvxMSDffManager::removeShapeId( SdrObject const * pShape )
 {
     SvxMSDffShapeIdContainer::iterator aIter = std::find_if(maShapeIdContainer.begin(), maShapeIdContainer.end(),
-        [&pShape](const SvxMSDffShapeIdContainer::value_type& rEntry) { return rEntry.second == pShape; });
+        [&pShape](const SvxMSDffShapeIdContainer::value_type& rEntry) { return rEntry.second.get() == pShape; });
     if (aIter != maShapeIdContainer.end())
         maShapeIdContainer.erase( aIter );
 }
 
-SdrObject* SvxMSDffManager::getShapeForId( sal_Int32 nShapeId )
+rtl::Reference<SdrObject> SvxMSDffManager::getShapeForId( sal_Int32 nShapeId )
 {
     SvxMSDffShapeIdContainer::iterator aIter( maShapeIdContainer.find(nShapeId) );
-    return aIter != maShapeIdContainer.end() ? (*aIter).second : nullptr;
+    return aIter != maShapeIdContainer.end() ? (*aIter).second.get() : nullptr;
 }
 
 css::uno::Reference<css::xml::dom::XDocument> SvxMSDffManager::ParseMetroBlobShapeXML(SvStream& rStream)
