@@ -11,6 +11,7 @@
 
 #include <bluthsndapi.hxx>
 #include <osl/file.hxx>
+#include <osl/process.h>
 #include <sfx2/app.hxx>
 #include <sfx2/sfxresid.hxx>
 #include <sfx2/strings.hrc>
@@ -19,9 +20,7 @@
 #include <vcl/vclenum.hxx>
 #include <vcl/weld/MessageDialog.hxx>
 
-#if defined(LINUX) || defined(MACOSX)
-#include <sys/wait.h>
-#endif
+#include <vector>
 
 SfxBluetoothModel::SendMailResult SfxBluetoothModel::SaveAndSend( const css::uno::Reference< css::frame::XFrame >& xFrame )
 {
@@ -47,6 +46,14 @@ SfxBluetoothModel::SendMailResult SfxBluetoothModel::Send()
     (void) this; // avoid loplugin:staticmethods
     return SEND_MAIL_ERROR;
 #else
+    SendMailResult eResult = SEND_MAIL_OK;
+    OUString aFilePath = maAttachedDocuments.back();
+    OUString aSystemPath;
+
+    osl::File::getSystemPathFromFileURL(aFilePath, aSystemPath);
+
+    OUString aExecutable;
+    std::vector<OUString> aArgs;
 #ifdef LINUX
     //KDE
     static constexpr OUString KdePackageName = u"bluedevil"_ustr;
@@ -64,81 +71,84 @@ SfxBluetoothModel::SendMailResult SfxBluetoothModel::Send()
     static constexpr OUString MatePackageName = u"blueberry"_ustr;
     static constexpr OUString MateToolName = u"blueberry-sendto"_ustr;
 
-    static constexpr int CommandNotFound = 127;
-#elif defined(MACOSX)
-    //macOS
-    static constexpr OUString MacToolName = u"Bluetooth File Exchange"_ustr;
-#endif
-
-    SendMailResult eResult = SEND_MAIL_OK;
-    OUString aFilePath = maAttachedDocuments.back();
-    OUString aSystemPath;
-
-    osl::File::getSystemPathFromFileURL(aFilePath, aSystemPath);
-
-    OUString aSendCommand;
-    OUString aToolName;
-#ifdef LINUX
     OUString aPackageName;
     const DesktopType eDesktopEnvironment = Application::GetDesktopEnvironment();
 
     if (eDesktopEnvironment == DesktopType::Plasma5 || eDesktopEnvironment == DesktopType::Plasma6)
     {
         aPackageName = KdePackageName;
-        aToolName =  KdeToolName;
-        aSendCommand = aToolName + " -f " + aSystemPath;
+        aExecutable = KdeToolName;
+        aArgs.emplace_back("-f");
+        aArgs.emplace_back(aSystemPath);
     }
     else if (eDesktopEnvironment == DesktopType::GNOME)
     {
         aPackageName = GnomePackageName;
-        aToolName = GnomeToolName;
-        aSendCommand = aToolName + " " + aSystemPath;
+        aExecutable = GnomeToolName;
+        aArgs.emplace_back(aSystemPath);
     }
     else if (eDesktopEnvironment == DesktopType::Xfce || eDesktopEnvironment == DesktopType::LXQt)
     {
         aPackageName = Xfce_Lxqt_PackageName;
-        aToolName = Xfce_Lxqt_ToolName;
-        aSendCommand = aToolName + " " + aSystemPath;
+        aExecutable = Xfce_Lxqt_ToolName;
+        aArgs.emplace_back(aSystemPath);
     }
     else if (eDesktopEnvironment == DesktopType::MATE)
     {
         aPackageName = MatePackageName;
-        aToolName = MateToolName;
-        aSendCommand = aToolName + " " + aSystemPath;
+        aExecutable = MateToolName;
+        aArgs.emplace_back(aSystemPath);
     }
 #elif defined(MACOSX)
-    aToolName = MacToolName;
-    aSendCommand = "open -a \"" + aToolName + "\" " + aSystemPath;
+    //macOS
+    static constexpr OUString MacToolName = u"Bluetooth File Exchange"_ustr;
+
+    aExecutable = u"open"_ustr;
+    aArgs.emplace_back("-a");
+    aArgs.emplace_back(MacToolName);
+    aArgs.emplace_back(aSystemPath);
 #endif
 
-    OString aRawCommand = OUStringToOString( aSendCommand, RTL_TEXTENCODING_UTF8);
+    if (aExecutable.isEmpty())
+        return SEND_MAIL_ERROR;
 
-    int status = system(aRawCommand.getStr());
-    if (status == -1 ||
-        !WIFEXITED(status) ||
-        WEXITSTATUS(status) != 0)
+    std::vector<rtl_uString*> aArgsPtrs;
+    aArgsPtrs.reserve(aArgs.size());
+    for (const auto& aArg : aArgs)
+        aArgsPtrs.emplace_back(aArg.pData);
+
+    oslProcess aProcess = nullptr;
+    oslProcessError nError = osl_executeProcess(aExecutable.pData, aArgsPtrs.data(),
+                                aArgsPtrs.size(), osl_Process_SEARCHPATH, nullptr,
+                                nullptr, nullptr, 0, &aProcess);
+
+    if (aProcess)
+        osl_freeProcessHandle(aProcess);
+
+    if (nError != osl_Process_E_None)
     {
         eResult = SEND_MAIL_ERROR;
         OUString errMsg;
 
 #ifdef LINUX
-        if(WIFEXITED(status) && WEXITSTATUS(status) == CommandNotFound)
+        if(nError == osl_Process_E_NotFound)
         {
             errMsg = SfxResId(STR_BLUETOOTH_PACKAGE_ERROR_LINUX)
-                                .replaceAll("%TOOL", aToolName)
+                                .replaceAll("%TOOL", aExecutable)
                                 .replaceAll("%PKG", aPackageName);
         }
+        else
+        {
+            errMsg = SfxResId(STR_BLUETOOTH_ERROR_MACOS).replaceAll("%TOOL", aExecutable);
+        }
 #elif defined(MACOSX)
-        errMsg = SfxResId(STR_BLUETOOTH_ERROR_MACOS).replaceAll("%TOOL", aToolName);
+        errMsg = SfxResId(STR_BLUETOOTH_ERROR_MACOS).replaceAll("%TOOL", MacToolName);
 #endif
 
-        if(!errMsg.isEmpty())
-        {
-            weld::Window* pWin = SfxGetpApp()->GetTopWindow();
-            std::unique_ptr<weld::MessageDialog> xBox(Application::CreateMessageDialog(
-                pWin, VclMessageType::Info, VclButtonsType::Ok, errMsg));
-            xBox->run();
-        }
+        weld::Window* pWin = SfxGetpApp()->GetTopWindow();
+        std::unique_ptr<weld::MessageDialog> xBox(Application::CreateMessageDialog(
+            pWin, VclMessageType::Info, VclButtonsType::Ok, errMsg));
+        xBox->run();
     }
     return eResult;
 #endif
