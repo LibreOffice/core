@@ -1014,17 +1014,17 @@ public class LOActivity extends AppCompatActivity {
                         }
 
                         Log.i(TAG, "Success copying " + bytes + " bytes from " + uri + " to " + mTempFile);
+                        result = true;
                     } finally {
                         if (inputStream != null)
                             inputStream.close();
                         if (outputStream != null)
                             outputStream.close();
-                        result = true;
                     }
                 } catch (FileNotFoundException e) {
                     Log.e(TAG, "file not found: " + e.getMessage());
                     result = false;
-                } catch (IOException e) {
+                } catch (Exception e) {
                     Log.e(TAG, "exception: " + e.getMessage());
                     result = false;
                 }
