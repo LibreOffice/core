@@ -46,6 +46,7 @@
 #include <tools/gen.hxx>
 #include <tools/solar.h>
 #include <tools/poly.hxx>
+#include <unotools/weakref.hxx>
 #include <vcl/graph.hxx>
 
 class GDIMetaFile;
@@ -163,9 +164,9 @@ struct SvxMSDffConnectorRule
                            ///< must be known when solving the Solver Container)
     ShapeFlag   nSpFlagsB; ///< SpFlags of shape B
 
-    SdrObject*  pAObj;     ///< pPtr of object (corresponding to shape A)
-    SdrObject*  pBObj;     ///< pPtr of object (corresponding to shape B)
-    SdrObject*  pCObj;     ///< pPtr of connector object
+    unotools::WeakReference<SdrObject> pAObj; ///< object (corresponding to shape A)
+    unotools::WeakReference<SdrObject> pBObj; ///< object (corresponding to shape B)
+    unotools::WeakReference<SdrObject> pCObj; ///< connector object
 
     SvxMSDffConnectorRule()
         : nShapeA(0)
@@ -175,9 +176,6 @@ struct SvxMSDffConnectorRule
         , ncptiB(0)
         , nSpFlagsA( ShapeFlag::NONE )
         , nSpFlagsB( ShapeFlag::NONE )
-        , pAObj( nullptr )
-        , pBObj( nullptr )
-        , pCObj( nullptr )
         {};
 
 };

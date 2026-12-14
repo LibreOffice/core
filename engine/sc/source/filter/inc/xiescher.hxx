@@ -881,15 +881,15 @@ public:
 
 private:
     /** Updates the data of a connected shape in a connector rule. */
-    void                UpdateConnection( sal_uInt32 nDffShapeId, SdrObject*& rpSdrObj, ShapeFlag* pnDffFlags = nullptr );
+    void                UpdateConnection( sal_uInt32 nDffShapeId, unotools::WeakReference<SdrObject>& rpSdrObj, ShapeFlag* pnDffFlags = nullptr );
 
 private:
     /** Stores data about an SdrObject processed during import. */
     struct XclImpSdrInfo
     {
-        SdrObject*          mpSdrObj;       /// Pointer to an SdrObject.
+        unotools::WeakReference<SdrObject> mpSdrObj; /// The SdrObject.
         ShapeFlag           mnDffFlags;     /// Shape flags from DFF stream.
-        explicit     XclImpSdrInfo() : mpSdrObj( nullptr ), mnDffFlags( ShapeFlag::NONE ) {}
+        explicit     XclImpSdrInfo() : mnDffFlags( ShapeFlag::NONE ) {}
         void         Set( SdrObject* pSdrObj, ShapeFlag nDffFlags )
                                 { mpSdrObj = pSdrObj; mnDffFlags = nDffFlags; }
     };
