@@ -148,6 +148,7 @@
 #include <salhelper/timer.hxx>
 #include <drawinglayer/primitive2d/BufferedDecompositionFlusher.hxx>
 #include <cppuhelper/bootstrap.hxx>
+#include <comphelper/DirectoryHelper.hxx>
 #include <comphelper/random.hxx>
 #include <comphelper/base64.hxx>
 #include <comphelper/dispatchcommand.hxx>
@@ -4643,6 +4644,82 @@ static void addOrganizationPath(const OUString& rPathName, const OUString& rDire
     SAL_INFO("kit", "Added " << rDirectoryUrl << " to the " << rPathName << " path");
 }
 
+/// Creates the second folder if needed, and copies into it each dictionary file of the first one
+/// that it does not have yet. False when that fails. Nothing is copied when the first folder does
+/// not exist.
+static bool copyDictionaryFiles(const OUString& rFromUrl, const OUString& rToUrl)
+{
+    const osl::FileBase::RC eCreated = osl::Directory::createPath(rToUrl);
+    if (eCreated != osl::FileBase::E_None && eCreated != osl::FileBase::E_EXIST)
+        return false;
+    osl::Directory aFrom(rFromUrl);
+    if (aFrom.open() != osl::FileBase::E_None)
+        return true;
+
+    osl::DirectoryItem aItem;
+    while (aFrom.getNextItem(aItem) == osl::FileBase::E_None)
+    {
+        osl::FileStatus aStatus(osl_FileStatus_Mask_Type | osl_FileStatus_Mask_FileName
+                                | osl_FileStatus_Mask_FileURL);
+        if (aItem.getFileStatus(aStatus) != osl::FileBase::E_None || !aStatus.isRegular()
+            || !aStatus.getFileName().endsWithIgnoreAsciiCase(".dic"))
+            continue;
+        const OUString aTargetUrl = rToUrl + "/" + aStatus.getFileName();
+        if (comphelper::DirectoryHelper::fileExists(aTargetUrl))
+            continue;
+        if (osl::File::copy(aStatus.getFileURL(), aTargetUrl) != osl::FileBase::E_None)
+            return false;
+    }
+    return true;
+}
+
+/// Makes a folder the one that the user's own dictionaries are kept in, where a new word goes. When
+/// the folder takes over from another one, it gets a copy of each dictionary there that it does not
+/// have yet, which keeps the words the user added before.
+static void setUserDictionaryFolder(const OUString& rFolderUrl)
+{
+    // The URL is written the way the file system functions write it, as are the URLs of the
+    // dictionaries found in the folder.
+    OUString aSystemPath;
+    OUString aFolderUrl;
+    if (osl::FileBase::getSystemPathFromFileURL(rFolderUrl, aSystemPath) != osl::FileBase::E_None
+        || osl::FileBase::getFileURLFromSystemPath(aSystemPath, aFolderUrl)
+               != osl::FileBase::E_None)
+    {
+        SAL_WARN("kit", "Not a folder URL: " << rFolderUrl);
+        return;
+    }
+    if (aFolderUrl.endsWith("/"))
+        aFolderUrl = aFolderUrl.copy(0, aFolderUrl.getLength() - 1);
+
+    try
+    {
+        const cpo::uno::Reference<css::util::XPathSettings> xPathSettings
+            = css::util::thePathSettings::get(comphelper::getProcessComponentContext());
+        OUString aWritePath;
+        xPathSettings->getPropertyValue(u"Dictionary_writable"_ustr) >>= aWritePath;
+        if (aWritePath == aFolderUrl)
+            return;
+
+        if (!copyDictionaryFiles(aWritePath, aFolderUrl))
+        {
+            SAL_WARN("kit", "Could not copy the dictionaries of " << aWritePath << " to "
+                                                                  << aFolderUrl);
+            return;
+        }
+
+        xPathSettings->setPropertyValue(u"Dictionary_writable"_ustr, cpo::uno::Any(aFolderUrl));
+    }
+    catch (const cpo::uno::Exception&)
+    {
+        TOOLS_WARN_EXCEPTION("kit", "Failed to make " << aFolderUrl << " the dictionary folder");
+        return;
+    }
+
+    SAL_INFO("kit", "The user's dictionaries are in " << aFolderUrl);
+    reInitDictionaryList();
+}
+
 /// Registers the preset groups of one configuration as organization paths. The directory is the
 /// one the presets are readable at now, which is not always where they are staged.
 static void addSharedPresetPaths(std::u16string_view rPresetsUrl)
@@ -4874,6 +4951,10 @@ void COKitImpl::setOption(const char *pOption, const char* pValue)
     {
         const OUString aPresetsUrl(pValue, strlen(pValue), RTL_TEXTENCODING_UTF8);
         addSharedPresetPaths(aPresetsUrl);
+    }
+    else if (strcmp(pOption, "userdictionaryfolder") == 0)
+    {
+        setUserDictionaryFolder(OUString(pValue, strlen(pValue), RTL_TEXTENCODING_UTF8));
     }
     else if (strcmp(pOption, "flushconfig") == 0)
     {

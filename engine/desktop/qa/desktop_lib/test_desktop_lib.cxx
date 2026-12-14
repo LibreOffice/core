@@ -51,6 +51,7 @@
 #include <com/sun/star/lang/Locale.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/linguistic2/DictionaryList.hpp>
+#include <com/sun/star/util/thePathSettings.hpp>
 #include <com/sun/star/linguistic2/DictionaryType.hpp>
 #include <com/sun/star/linguistic2/LinguServiceManager.hpp>
 #include <com/sun/star/linguistic2/ProofreadingResult.hpp>
@@ -100,6 +101,7 @@
 #include <unotools/datetime.hxx>
 #include <unotools/syslocaleoptions.hxx>
 #include <comphelper/string.hxx>
+#include <comphelper/DirectoryHelper.hxx>
 #include <comphelper/scopeguard.hxx>
 #include <comphelper/sequence.hxx>
 #include <osl/process.h>
@@ -379,6 +381,7 @@ public:
     void testAutoFormatToggleWithoutUserSettings();
     void testDictionaryWithoutUserSettings();
     void testDictionaryFollowsItsFile();
+    void testUserDictionaryFolder();
     void testCommentAuthorFromSession();
     void testCommentAuthorAnonymous();
     void testSheetOperations();
@@ -582,6 +585,7 @@ public:
     CPPUNIT_TEST(testAutoFormatToggleWithoutUserSettings);
     CPPUNIT_TEST(testDictionaryWithoutUserSettings);
     CPPUNIT_TEST(testDictionaryFollowsItsFile);
+    CPPUNIT_TEST(testUserDictionaryFolder);
     CPPUNIT_TEST(testCommentAuthorFromSession);
     CPPUNIT_TEST(testCommentAuthorAnonymous);
     CPPUNIT_TEST(testSheetOperations);
@@ -6994,6 +6998,58 @@ void DesktopKitTest::testDictionaryFollowsItsFile()
     CPPUNIT_ASSERT(!xDicList->getDictionaryByName(u"zz qz.dic"_ustr).is());
     osl::DirectoryItem aItem;
     CPPUNIT_ASSERT_EQUAL(osl::FileBase::E_NOENT, osl::DirectoryItem::get(aDicUrl, aItem));
+}
+
+void DesktopKitTest::testUserDictionaryFolder()
+{
+    // An app keeps the user's dictionaries in its settings folder, and the words added to the
+    // profile before stay.
+    COKitImpl aOffice;
+    const uno::Reference<util::XPathSettings> xPathSettings
+        = util::thePathSettings::get(comphelper::getProcessComponentContext());
+    OUString aProfileFolder;
+    xPathSettings->getPropertyValue(u"Dictionary_writable"_ustr) >>= aProfileFolder;
+    const OUString aProfileDicUrl = aProfileFolder + "/zzqw.dic";
+    utl::TempFileNamed aTempDir(nullptr, /*bDirectory=*/true);
+    aTempDir.EnableKillingFile();
+    // The app writes a quote in a folder name as %27, the engine's file functions keep it as is.
+    const OUString aFolder = aTempDir.GetURL() + "/word%20book's";
+    const OString aFolderFromApp = OUString(aTempDir.GetURL() + "/word%20book%27s/").toUtf8();
+    uno::Reference<linguistic2::XSearchableDictionaryList> xDicList
+        = linguistic2::DictionaryList::create(comphelper::getProcessComponentContext());
+    comphelper::ScopeGuard aRestore([&] {
+        xPathSettings->setPropertyValue(u"Dictionary_writable"_ustr, uno::Any(aProfileFolder));
+        osl::File::remove(aProfileDicUrl);
+        comphelper::DirectoryHelper::deleteDirRecursively(aFolder);
+        reinitializeDictionaryList(xDicList);
+    });
+    writeDictionaryFile(aProfileDicUrl, "Plorkvane\n");
+    // Read from the profile, before the app names its own folder.
+    reinitializeDictionaryList(xDicList);
+    CPPUNIT_ASSERT(xDicList->getDictionaryByName(u"zzqw.dic"_ustr).is());
+    // A dictionary the user stored in the folder before, while no document was open.
+    CPPUNIT_ASSERT_EQUAL(osl::FileBase::E_None, osl::Directory::createPath(aFolder));
+    writeDictionaryFile(aFolder + "/zzqv.dic", "Quorbel\n");
+
+    aOffice.setOption("userdictionaryfolder", aFolderFromApp.getStr());
+
+    OUString aWritePath;
+    xPathSettings->getPropertyValue(u"Dictionary_writable"_ustr) >>= aWritePath;
+    CPPUNIT_ASSERT_EQUAL(aFolder, aWritePath);
+    uno::Reference<linguistic2::XDictionary> xDic = xDicList->getDictionaryByName(u"zzqw.dic"_ustr);
+    CPPUNIT_ASSERT(xDic.is());
+    CPPUNIT_ASSERT_EQUAL(OUString(aFolder + "/zzqw.dic"),
+                         uno::Reference<frame::XStorable>(xDic, uno::UNO_QUERY_THROW)->getLocation());
+    CPPUNIT_ASSERT(xDic->getEntry(u"Plorkvane"_ustr).is());
+    CPPUNIT_ASSERT(xDicList->getDictionaryByName(u"zzqv.dic"_ustr).is());
+
+    // The copy is taken once: a dictionary the user then deletes from the folder stays deleted.
+    CPPUNIT_ASSERT_EQUAL(osl::FileBase::E_None, osl::File::remove(aFolder + "/zzqw.dic"));
+    aOffice.setOption("userdictionaryfolder", aFolderFromApp.getStr());
+    reinitializeDictionaryList(xDicList);
+    CPPUNIT_ASSERT(!xDicList->getDictionaryByName(u"zzqw.dic"_ustr).is());
+    // And the dictionaries of the folder are read once each.
+    CPPUNIT_ASSERT_EQUAL(sal_Int16(1), countDictionaries(xDicList, u"zzqv.dic"));
 }
 
 void DesktopKitTest::testAutoCorrectDialogToggleColumns()

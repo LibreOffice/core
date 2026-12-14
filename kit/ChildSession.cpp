@@ -624,6 +624,12 @@ bool ChildSession::_handleInput(const char *buffer, std::size_t length)
         // configuration out of the user's own profile, which is where the
         // settings dialog writes it.
         const Poco::Path presetsPath(Desktop::getUserConfigRoot());
+        // The user's dictionaries are kept in the store too, as its wordbook group, with the rest
+        // of the user's settings. A word the user adds goes there.
+        Poco::Path dictionaryFolder(presetsPath);
+        dictionaryFolder.pushDirectory("wordbook");
+        getLOKit()->setOption("userdictionaryfolder",
+                              Poco::URI(dictionaryFolder).toString().c_str());
 #else
         const Poco::Path presetsPath(getJailRoot() + JAILED_CONFIG_ROOT);
 #endif
