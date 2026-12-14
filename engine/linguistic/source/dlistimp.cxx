@@ -26,6 +26,8 @@
 #include <unotools/useroptions.hxx>
 #include <cppuhelper/supportsservice.hxx>
 #include <cppuhelper/weak.hxx>
+#include <unotools/lingucfg.hxx>
+#include <unotools/linguprops.hxx>
 #include <unotools/localfilehelper.hxx>
 #include <comphelper/kit.hxx>
 #include <comphelper/processfactory.hxx>
@@ -619,6 +621,25 @@ void DicList::RemoveOutdatedDictionaries()
     }
 }
 
+void DicList::ApplyActiveStates()
+{
+    // The setting as it is now, as the settings of the user may have changed it since the start.
+    cpo::uno::Sequence<OUString> aActiveDics;
+    SvtLinguConfig().GetProperty(UPN_ACTIVE_DICTIONARIES) >>= aActiveDics;
+
+    for (const uno::Reference<XDictionary>& xDic : aDicList)
+    {
+        uno::Reference<frame::XStorable> xStorable(xDic, UNO_QUERY);
+        // The list of ignored words has no file, and it stays active.
+        if (!xStorable.is() || xStorable->getLocation().isEmpty())
+            continue;
+        // Under COKit the dictionaries of the user and of the server are active, and the setting
+        // does not name them.
+        xDic->setActive(comphelper::findValue(aActiveDics, xDic->getName()) != -1
+                        || comphelper::COKit::isActive());
+    }
+}
+
 void DicList::CreateDicList(bool bDispatchEvents)
 {
     bInCreation = true;
@@ -655,29 +676,7 @@ void DicList::CreateDicList(bool bDispatchEvents)
     // the first time sends none, as nothing has read it yet. A list that is created again sends
     // it, as the dictionaries that are active may differ from the ones that were active before.
     mxDicEvtLstnrHelper->BeginCollectEvents();
-    const cpo::uno::Sequence< OUString > aActiveDics( aOpt.GetActiveDics() );
-    for (const OUString& rActiveDic : aActiveDics)
-    {
-        if (!rActiveDic.isEmpty())
-        {
-            uno::Reference< XDictionary > xDic( getDictionaryByName( rActiveDic ) );
-            if (xDic.is())
-                xDic->setActive( true );
-        }
-    }
-
-    // Under Collabora Office for Web, a wordbook the WOPI host supplies lands in the
-    // same directory as the engine's own bundled dictionaries, without ever
-    // being added to the ActiveDictionaries list consulted above. Activate
-    // every dictionary found on this instance so a host-supplied wordbook is
-    // used regardless of its file name.
-    if (comphelper::COKit::isActive())
-    {
-        for (const uno::Reference< XDictionary >& xDic : aDicList)
-            if (xDic.is())
-                xDic->setActive( true );
-    }
-
+    ApplyActiveStates();
     if (!bDispatchEvents)
         mxDicEvtLstnrHelper->ClearEvents();
     mxDicEvtLstnrHelper->EndCollectEvents();

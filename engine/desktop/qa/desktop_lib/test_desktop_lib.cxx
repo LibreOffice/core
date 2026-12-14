@@ -382,6 +382,7 @@ public:
     void testDictionaryWithoutUserSettings();
     void testDictionaryFollowsItsFile();
     void testUserDictionaryFolder();
+    void testUserSettingsSetActiveDictionaries();
     void testCommentAuthorFromSession();
     void testCommentAuthorAnonymous();
     void testSheetOperations();
@@ -586,6 +587,7 @@ public:
     CPPUNIT_TEST(testDictionaryWithoutUserSettings);
     CPPUNIT_TEST(testDictionaryFollowsItsFile);
     CPPUNIT_TEST(testUserDictionaryFolder);
+    CPPUNIT_TEST(testUserSettingsSetActiveDictionaries);
     CPPUNIT_TEST(testCommentAuthorFromSession);
     CPPUNIT_TEST(testCommentAuthorAnonymous);
     CPPUNIT_TEST(testSheetOperations);
@@ -6947,6 +6949,31 @@ void reinitializeDictionaryList(const uno::Reference<linguistic2::XSearchableDic
 {
     uno::Reference<lang::XInitialization>(rxList, uno::UNO_QUERY_THROW)->initialize({});
 }
+
+/// Writes the settings of a user into the folder rFolder, in which the ActiveDictionaries list has
+/// these names.
+void writeActiveDictionaries(const OUString& rFolder,
+                             std::initializer_list<std::u16string_view> aNames)
+{
+    CPPUNIT_ASSERT_EQUAL(osl::FileBase::E_None, osl::Directory::createPath(rFolder));
+    OUString aItems;
+    for (const std::u16string_view& aName : aNames)
+        aItems += OUString::Concat("<it>") + aName + "</it>";
+    const OString aContent
+        = OUString(u"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+                   "<oor:items xmlns:oor=\"http://openoffice.org/2001/registry\">\n"
+                   "  <item oor:path=\"/org.openoffice.Office.Linguistic/General/DictionaryList\">\n"
+                   "    <prop oor:name=\"ActiveDictionaries\" oor:op=\"fuse\"><value>"_ustr
+                   + aItems + "</value></prop>\n  </item>\n</oor:items>\n")
+              .toUtf8();
+    osl::File aXcu(rFolder + "/documentView.xcu");
+    CPPUNIT_ASSERT_EQUAL(osl::FileBase::E_None,
+                         aXcu.open(osl_File_OpenFlag_Write | osl_File_OpenFlag_Create));
+    sal_uInt64 nWritten = 0;
+    CPPUNIT_ASSERT_EQUAL(osl::FileBase::E_None,
+                         aXcu.write(aContent.getStr(), aContent.getLength(), nWritten));
+    CPPUNIT_ASSERT_EQUAL(osl::FileBase::E_None, aXcu.close());
+}
 }
 
 void DesktopKitTest::testDictionaryFollowsItsFile()
@@ -7050,6 +7077,38 @@ void DesktopKitTest::testUserDictionaryFolder()
     CPPUNIT_ASSERT(!xDicList->getDictionaryByName(u"zzqw.dic"_ustr).is());
     // And the dictionaries of the folder are read once each.
     CPPUNIT_ASSERT_EQUAL(sal_Int16(1), countDictionaries(xDicList, u"zzqv.dic"));
+}
+
+void DesktopKitTest::testUserSettingsSetActiveDictionaries()
+{
+    // Given the dictionaries that are active by default:
+    COKitImpl aOffice;
+    const uno::Sequence<OUString> aDefaultActive
+        = officecfg::Office::Linguistic::General::DictionaryList::ActiveDictionaries::get();
+    utl::TempFileNamed aTempDir(nullptr, /*bDirectory=*/true);
+    aTempDir.EnableKillingFile();
+    const OUString aXcuFolder = aTempDir.GetURL() + "/xcu";
+    comphelper::ScopeGuard aRestore([&] {
+        std::shared_ptr<comphelper::ConfigurationChanges> xChanges
+            = comphelper::ConfigurationChanges::create();
+        officecfg::Office::Linguistic::General::DictionaryList::ActiveDictionaries::set(
+            aDefaultActive, xChanges);
+        xChanges->commit();
+        comphelper::COKit::setUserConfigDir(OUString());
+        comphelper::DirectoryHelper::deleteDirRecursively(aXcuFolder);
+    });
+
+    // When the settings of the user name only the dictionary that new words go into:
+    writeActiveDictionaries(aXcuFolder, { u"standard.dic" });
+    aOffice.setOption("addconfig", aTempDir.GetURL().toUtf8().getStr());
+
+    // Then that is the list of the active dictionaries:
+    const uno::Sequence<OUString> aActive
+        = officecfg::Office::Linguistic::General::DictionaryList::ActiveDictionaries::get();
+    // Without the accompanying fix in place, this test would have failed, as the settings of the
+    // user left the list as it was.
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), aActive.getLength());
+    CPPUNIT_ASSERT_EQUAL(u"standard.dic"_ustr, aActive[0]);
 }
 
 void DesktopKitTest::testAutoCorrectDialogToggleColumns()

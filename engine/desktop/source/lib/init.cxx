@@ -4747,6 +4747,7 @@ static void updateConfig(const OUString& rConfigPath)
         SAL_WARN("kit", "Failed to open config URL: " << rConfigPath);
         return;
     }
+    bool bReadDictionaries = false;
     osl::DirectoryItem item;
     while (aScanRootDir.getNextItem(item) == ::osl::File::E_None)
     {
@@ -4830,6 +4831,8 @@ static void updateConfig(const OUString& rConfigPath)
                     u"/org.openoffice.Office.Common/I18N/CTL"_ustr,
 
                     u"/org.openoffice.Office.Linguistic/GrammarChecking/SentenceChecking"_ustr,
+                    // Which of the dictionaries of the installation check the spelling.
+                    u"/org.openoffice.Office.Linguistic/General/DictionaryList/ActiveDictionaries"_ustr,
                     // What a user asks a remote checker to look for is
                     // theirs to choose; the checker's server, account and
                     // key are not, unless the server allows it below.
@@ -4859,10 +4862,12 @@ static void updateConfig(const OUString& rConfigPath)
                 xUpdate->insertModificationXcuFile(rXcuFile.second,
                                                    comphelper::containerToSequence(aAllowedSubset), {});
             }
+            // The settings choose which dictionaries are active.
+            bReadDictionaries = true;
         }
         else if (sFileName == "wordbook")
         {
-            reInitDictionaryList();
+            bReadDictionaries = true;
         }
         else if (sFileName == "autocorr")
         {
@@ -4872,6 +4877,8 @@ static void updateConfig(const OUString& rConfigPath)
             SvxAutoCorrCfg::Get().ReloadPaths();
         }
     }
+    if (bReadDictionaries)
+        reInitDictionaryList();
 }
 
 void COKitImpl::setOption(const char *pOption, const char* pValue)

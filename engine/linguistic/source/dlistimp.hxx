@@ -79,6 +79,9 @@ class DicList : public cppu::WeakImplHelper<css::linguistic2::XSearchableDiction
     // or is in a folder that is no longer searched, so that a search of the folders reads them
     // anew, or leaves them out.
     void                RemoveOutdatedDictionaries();
+    // Makes active the dictionaries that the ActiveDictionaries setting names. Under COKit every
+    // dictionary is active.
+    void                ApplyActiveStates();
     sal_Int32           GetDicPos(const cpo::uno::Reference<
                             css::linguistic2::XDictionary > &xDic);
 
