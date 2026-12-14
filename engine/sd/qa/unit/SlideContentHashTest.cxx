@@ -115,6 +115,10 @@ protected:
     void saveAndLoad();
     /// Asserts that the hashes differ from rBefore at the slides rChanged and nowhere else.
     void assertChanged(const std::vector<OUString>& rBefore, const std::set<size_t>& rChanged);
+    /// Asserts that the hashes differ from rBefore in the part for the master page at the slides
+    /// rChanged and nowhere else, and that the part for the slide differs at no slide.
+    void assertDesignChanged(const std::vector<OUString>& rBefore,
+                             const std::set<size_t>& rChanged);
     /// Sets the character colour of the style rStyle of the master page nMaster to nColor.
     void setMasterStyleColor(sal_Int32 nMaster, const OUString& rStyle, sal_Int32 nColor);
     /// The name of the master page the slide nSlide uses.
@@ -204,6 +208,17 @@ void SlideContentHashTest::assertChanged(const std::vector<OUString>& rBefore,
         else
             CPPUNIT_ASSERT_EQUAL_MESSAGE(aMessage, rBefore[nSlide], aNow[nSlide]);
     }
+}
+
+void SlideContentHashTest::assertDesignChanged(const std::vector<OUString>& rBefore,
+                                               const std::set<size_t>& rChanged)
+{
+    assertChanged(rBefore, rChanged);
+    const std::vector<OUString> aNow = getHashes();
+    for (size_t nSlide = 0; nSlide < aNow.size(); ++nSlide)
+        CPPUNIT_ASSERT_EQUAL_MESSAGE("slide " + std::to_string(nSlide),
+                                     OUString(sd::GetOwnContentHash(rBefore[nSlide])),
+                                     OUString(sd::GetOwnContentHash(aNow[nSlide])));
 }
 
 void SlideContentHashTest::setMasterStyleColor(sal_Int32 nMaster, const OUString& rStyle,
@@ -365,14 +380,50 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testPositionAndNameLeaveHash)
                                      aMoved[nSlide]);
 }
 
-// A changed master page changes the hash of every slide that uses it, and of no other slide
+// A changed master page changes the part for the master page in the hash of every slide that
+// uses it, and of no other slide
 CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testMasterPageChangeChangesItsSlides)
 {
     createDeck();
     const std::vector<OUString> aHashes = getHashes();
 
     setBoxText(getPage(getMasters(), 1), u"Design 2, revised"_ustr);
-    assertChanged(aHashes, { 1, 3 });
+    assertDesignChanged(aHashes, { 1, 3 });
+}
+
+// A changed style of a master page that a placeholder of a slide uses changes the part for the
+// master page in the hash of that slide, and leaves the part for the slide
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testMasterPageStyleOfPlaceholderLeavesSlidePart)
+{
+    // The third slide gets a title placeholder with a text, which takes the title style of the
+    // first master page.
+    createDeck();
+    uno::Reference<beans::XPropertySet>(getPage(getSlides(), 2), uno::UNO_QUERY_THROW)
+        ->setPropertyValue(u"Layout"_ustr, uno::Any(sal_Int16(19)));
+    uno::Reference<text::XText>(
+        findLastShape(getPage(getSlides(), 2), u"com.sun.star.presentation.TitleTextShape"),
+        uno::UNO_QUERY_THROW)
+        ->setString(u"Title"_ustr);
+    const std::vector<OUString> aHashes = getHashes();
+
+    setMasterStyleColor(0, u"title"_ustr, 0x654321);
+    assertDesignChanged(aHashes, { 0, 2 });
+}
+
+// A shape that takes a style of another master page than the one its slide uses counts the
+// values of that style in the part for the slide
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testStyleOfOtherMasterPageCountsInSlidePart)
+{
+    // The first slide was given the first master page through the API, and its placeholders
+    // still take the styles of the second master page, which it used before.
+    createDeck();
+    const std::vector<OUString> aHashes = getHashes();
+
+    setMasterStyleColor(1, u"title"_ustr, 0x654321);
+    const std::vector<OUString> aNow = getHashes();
+    CPPUNIT_ASSERT(sd::GetOwnContentHash(aHashes[0]) != sd::GetOwnContentHash(aNow[0]));
+    CPPUNIT_ASSERT_EQUAL(OUString(sd::GetDesignHash(aHashes[0])),
+                         OUString(sd::GetDesignHash(aNow[0])));
 }
 
 // An image counts by its content: another image in its place changes the hash of its slide
@@ -857,17 +908,8 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testOutlineStyleChangeChangesSlidesOf
     const std::vector<OUString> aHashes = getHashes();
 
     // No shape of the deck uses the style of the second outline level.
-    const OUString aMasterName
-        = uno::Reference<container::XNamed>(getPage(getMasters(), 1), uno::UNO_QUERY_THROW)
-              ->getName();
-    uno::Reference<container::XNameAccess> xStyles(
-        uno::Reference<style::XStyleFamiliesSupplier>(mxComponent, uno::UNO_QUERY_THROW)
-            ->getStyleFamilies()
-            ->getByName(aMasterName),
-        uno::UNO_QUERY_THROW);
-    uno::Reference<beans::XPropertySet>(xStyles->getByName(u"outline2"_ustr), uno::UNO_QUERY_THROW)
-        ->setPropertyValue(u"CharColor"_ustr, uno::Any(sal_Int32(0x654321)));
-    assertChanged(aHashes, { 1, 3 });
+    setMasterStyleColor(1, u"outline2"_ustr, 0x654321);
+    assertDesignChanged(aHashes, { 1, 3 });
 }
 
 // A slide reports the same hash while one of its texts is edited and after the edit ended

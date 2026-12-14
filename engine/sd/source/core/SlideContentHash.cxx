@@ -251,6 +251,11 @@ private:
     /// no style stands for those defaults alone. It is worked out once for each style and kind.
     const std::string& getStyleHash(SfxStyleSheetBase* pStyle, const SfxItemPool& rPool,
                                     const PropertyKind& rKind);
+    /// Adds the style pStyle of an object or a paragraph. A style of the master page the page uses
+    /// counts by its name in that master page, and its values count in the hash of the master
+    /// page. Any other style counts by the value it gives each item property of rKind.
+    void addStyle(Digest& rDigest, SfxStyleSheetBase* pStyle, const SfxItemPool& rPool,
+                  const PropertyKind& rKind);
     /// Adds every attribute that the interfaces of xObject declare.
     void addAttributes(Digest& rDigest, const uno::Reference<uno::XInterface>& xObject);
     void addAny(Digest& rDigest, const uno::Any& rValue)
@@ -290,6 +295,9 @@ private:
     /// The shapes of the page that is being hashed, each with its place among them. A value that
     /// points at a shape counts by that place.
     std::map<uno::Reference<uno::XInterface>, sal_Int32> maShapeOrder;
+    /// The start of the name of every style of the master page the page that is being hashed
+    /// uses: the name of that master page and the separator. Empty for a page with no layout.
+    OUString maLayoutPrefix;
     std::map<uno::Reference<uno::XInterface>, std::string> maDesignHashes;
     uno::Reference<beans::XIntrospection> mxIntrospection;
     int mnObjectDepth = 0;
@@ -489,6 +497,22 @@ const std::string& SlideHasher::getStyleHash(SfxStyleSheetBase* pStyle, const Sf
         aKnown->second = aStyle.finish();
     }
     return aKnown->second;
+}
+
+void SlideHasher::addStyle(Digest& rDigest, SfxStyleSheetBase* pStyle, const SfxItemPool& rPool,
+                           const PropertyKind& rKind)
+{
+    // The name of a style of the master page the page uses starts with the name of the master
+    // page, which is no part of the hash. A style of another master page counts by its values,
+    // as a style of the document does.
+    if (pStyle && pStyle->GetFamily() == SfxStyleFamily::Page && !maLayoutPrefix.isEmpty()
+        && pStyle->GetName().startsWith(maLayoutPrefix))
+    {
+        rDigest.add("master page style");
+        rDigest.add(pStyle->GetName().subView(maLayoutPrefix.getLength()));
+        return;
+    }
+    rDigest.add(getStyleHash(pStyle, rPool, rKind));
 }
 
 void SlideHasher::addAttributes(Digest& rDigest, const uno::Reference<uno::XInterface>& xObject)
@@ -711,6 +735,12 @@ void SlideHasher::addPage(Digest& rDigest, const uno::Reference<drawing::XDrawPa
     maShapeOrder.clear();
     collectShapes(xPage);
 
+    // A slide, its notes page and a master page carry the layout name of the master page.
+    const SdPage* pPage = SdPage::getImplementation(xPage);
+    const OUString aLayout
+        = pPage ? SdDrawDocument::GetBaseLayoutName(pPage->GetLayoutName()) : OUString();
+    maLayoutPrefix = aLayout.isEmpty() ? OUString() : aLayout + SD_LT_SEPARATOR;
+
     const uno::Reference<beans::XPropertySet> xProperties(xPage, uno::UNO_QUERY);
     if (!rKind.isEmpty() && xProperties.is())
     {
@@ -736,6 +766,7 @@ void SlideHasher::addPage(Digest& rDigest, const uno::Reference<drawing::XDrawPa
         addAnimation(rDigest, xAnimations->getAnimationNode());
 
     maShapeOrder.clear();
+    maLayoutPrefix.clear();
 }
 
 void SlideHasher::addShapes(Digest& rDigest, const uno::Reference<drawing::XShapes>& xShapes)
@@ -772,7 +803,7 @@ void SlideHasher::addShape(Digest& rDigest, const uno::Reference<drawing::XShape
             = getKind(xProperties, aType, pShape->getPropertyMapEntries(), &rItems.GetRanges());
         addProperties(rDigest, xProperties, aType, rKind);
         addItems(rDigest, rItems, rItems.GetParent(), rKind);
-        rDigest.add(getStyleHash(pObject->GetStyleSheet(), pObject->GetObjectItemPool(), rKind));
+        addStyle(rDigest, pObject->GetStyleSheet(), pObject->GetObjectItemPool(), rKind);
     }
     else
         addProperties(rDigest, xProperties, aType);
@@ -898,7 +929,7 @@ void SlideHasher::addParagraphs(Digest& rDigest, const OutlinerParaObject& rText
         rParagraphs.GetStyleSheet(nParagraph, aStyleName, eFamily);
         SfxStyleSheetBase* pStyle
             = pStyles && !aStyleName.isEmpty() ? pStyles->Find(aStyleName, eFamily) : nullptr;
-        rDigest.add(getStyleHash(pStyle, rModel.GetItemPool(), rKind));
+        addStyle(rDigest, pStyle, rModel.GetItemPool(), rKind);
         const SfxItemSet* pStyleItems = pStyle ? &pStyle->GetItemSet() : nullptr;
         const SfxItemSet& rParagraphItems = rParagraphs.GetParaAttribs(nParagraph);
         addItems(rDigest, rParagraphItems, pStyleItems, rKind);
@@ -1068,7 +1099,7 @@ const std::string& SlideHasher::getDesignHash(const uno::Reference<drawing::XDra
         // The styles of the master page are part of the design. A slide takes some of them, such
         // as the style of an outline level, that no shape of the master page itself uses.
         Digest aDesign;
-        aDesign.add("slide-design-2");
+        aDesign.add("slide-design-3");
         addPage(aDesign, xMaster, u"master page"_ustr);
         addLayoutStyles(aDesign, xMaster);
         aKnown->second = aDesign.finish();
@@ -1079,7 +1110,7 @@ const std::string& SlideHasher::getDesignHash(const uno::Reference<drawing::XDra
 OUString SlideHasher::hashSlide(const uno::Reference<drawing::XDrawPage>& xSlide)
 {
     Digest aContent;
-    aContent.add("slide-content-2");
+    aContent.add("slide-content-3");
     addPage(aContent, xSlide, u"slide"_ustr);
     // The properties a notes page reports depend on when the page was first asked for them, so
     // its settings are read from the page itself and its properties are not asked for.
@@ -1093,12 +1124,11 @@ OUString SlideHasher::hashSlide(const uno::Reference<drawing::XDrawPage>& xSlide
         addPage(aContent, xNotes, OUString());
     }
 
-    // The master page the slide uses is hashed on its own, and that hash is part of the hash of
-    // the slide and its second half.
+    // The master page the slide uses is hashed on its own and makes up the second half, so the
+    // first half holds the slide alone.
     std::string aDesign(2 * gPartDigits, '0');
     if (const uno::Reference<drawing::XMasterPageTarget> xTarget{ xSlide, uno::UNO_QUERY })
         aDesign = getDesignHash(xTarget->getMasterPage());
-    aContent.add(aDesign);
 
     // Half of each digest is plenty to tell the slides of a presentation apart.
     return OUString::fromUtf8(aContent.finish().substr(0, gPartDigits)

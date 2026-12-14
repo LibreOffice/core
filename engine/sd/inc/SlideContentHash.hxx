@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <string_view>
 #include <vector>
 
@@ -27,10 +28,17 @@ struct SlideContentHash
 {
     /// The identifier of the slide, in braced form.
     OUString maGuid;
-    /// 64 hexadecimal digits. The first 32 change with anything the slide shows. The last 32
-    /// change only with the master page the slide uses and what that master page names.
+    /// 64 hexadecimal digits. The first 32 change only with what the slide holds of its own, and
+    /// the last 32 only with the master page the slide uses and the styles of that master page.
     OUString maHash;
 };
+
+/// The part of the content hash rHash that covers what the slide holds of its own, without its
+/// master page: the first 32 digits.
+inline std::u16string_view GetOwnContentHash(std::u16string_view rHash)
+{
+    return rHash.substr(0, std::min<size_t>(rHash.size(), 32));
+}
 
 /// The part of the content hash rHash that covers the master page of the slide alone, or empty
 /// for a hash that holds no such part.
@@ -48,7 +56,9 @@ inline std::u16string_view GetDesignHash(std::u16string_view rHash)
     settings of the notes page, and the master page the slide uses with the styles that belong
     to that master page. A property that a shape or a text takes from its style counts through
     the style, which is hashed once with the values of its parents and the defaults of the
-    document, so a changed style changes the hash of the slides that use it. An image counts by
+    document, so a changed style changes the hash of the slides that use it. A style of the
+    master page counts in the part for the master page, and in the part for the slide only by
+    its name in the master page, so a changed master page leaves that part. An image counts by
     the checksum it holds, so no image is decoded. Two slides that hold the same content hash
     the same, whether or not a text of one of them is being edited. A document that was never
     saved holds some values another way than the same document read from its file, so a slide
