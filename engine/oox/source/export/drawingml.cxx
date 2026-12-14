@@ -4372,7 +4372,7 @@ void DrawingML::WriteParagraph( const Reference< XTextContent >& rParagraph,
 
         if (any >>= run)
         {
-            if (!run->getString().isEmpty())
+            if (!xLastRunPropSet.is() || !run->getString().isEmpty())
                 xLastRunPropSet.set(run, UNO_QUERY);
             if( !bPropertiesWritten )
             {
@@ -4392,7 +4392,8 @@ void DrawingML::WriteParagraph( const Reference< XTextContent >& rParagraph,
         }
     }
     // endParaRPr is the formatting for text typed after the last run, so a paragraph with text
-    // takes it from its last run.
+    // takes it from its last run with text. A paragraph without text takes it from its first run,
+    // which is empty and has the character formatting of the empty line.
     Reference<XPropertySet> rXPropSet = xLastRunPropSet;
     if (!rXPropSet.is())
         rXPropSet.set(rParagraph, UNO_QUERY);

@@ -884,6 +884,29 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest6, testParagraphEndsInTheSizeOfItsLastBrea
     assertXPath(pXmlDoc, "//p:sp/p:txBody/a:p/a:endParaRPr", "sz", u"2800");
 }
 
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest6, testEmptyParagraphEndKeepsItsFormatting)
+{
+    // The second and fourth paragraphs have no text, only end properties
+    createSdImpressDoc("pptx/empty-paragraph-end.pptx");
+
+    save(TestFilter::PPTX);
+
+    xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/slides/slide1.xml"_ustr);
+    static constexpr OString aEmptyLine("//p:sp/p:txBody/a:p[2]/a:endParaRPr"_ostr);
+    // Without the fix in place, the end of the empty paragraph would have the
+    // defaults of the paragraph, not its own formatting
+    assertXPath(pXmlDoc, aEmptyLine, "lang", u"ru-RU");
+    assertXPath(pXmlDoc, aEmptyLine, "b", u"1");
+    assertXPath(pXmlDoc, aEmptyLine, "i", u"1");
+    assertXPath(pXmlDoc, aEmptyLine + "/a:solidFill/a:srgbClr", "val", u"9900CC");
+    assertXPath(pXmlDoc, aEmptyLine + "/a:latin", "typeface", u"Arial Black");
+
+    // The empty last paragraph has a theme color
+    static constexpr OString aLastLine("//p:sp/p:txBody/a:p[4]/a:endParaRPr"_ostr);
+    assertXPath(pXmlDoc, aLastLine, "lang", u"ru-RU");
+    assertXPath(pXmlDoc, aLastLine + "/a:solidFill/a:schemeClr", "val", u"accent2");
+}
+
 // A font keeps the pitch and the family it is classified by across a round trip.
 CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest6, testFontKeepsItsPitchAndFamily)
 {
