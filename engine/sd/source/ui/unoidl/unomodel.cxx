@@ -3182,6 +3182,10 @@ void SdXImpressDocument::Notify( SfxBroadcaster& rBC, const SfxHint& rHint )
                         = dynamic_cast<const SdPage*>(pObject->getSdrPageFromSdrObject());
                     if (pPage && pPage->IsMasterPage())
                     {
+                        // A master page follows its source until an edit, and this change is
+                        // one, so the master page becomes the document's own design.
+                        sd::SlideLink::MarkOwnDesignOnEdit(*mpDoc, *pPage);
+
                         // The master shows on every page that uses it, and a
                         // slide master is a part of its own in master view.
                         bumpMasterChangeForUsers(*mpDoc, mpDocShell, maVectorParts, pPage,
@@ -3283,9 +3287,17 @@ void SdXImpressDocument::Notify( SfxBroadcaster& rBC, const SfxHint& rHint )
                         maVectorParts.keepVersionsOnly(rKey);
                     else
                         maVectorParts.forget(rKey);
+
+                    // A master page that left the document is the document's own design no
+                    // more, so one that comes in later under its identifier follows its source.
+                    if (pPage->IsMasterPage() && pPage->GetPageKind() == PageKind::Standard)
+                        mpDoc->GetSlideLinkManager().ForgetOwnDesign(*pPage);
                 }
                 else if (pPage && pPage->IsMasterPage())
                 {
+                    // A changed background is an edit of the master page as well.
+                    sd::SlideLink::MarkOwnDesignOnEdit(*mpDoc, *pPage);
+
                     bumpMasterChangeForUsers(*mpDoc, mpDocShell, maVectorParts, pPage);
                     invalidateTilesOfMasterUsers(*mpDoc, mpDocShell, pPage);
 

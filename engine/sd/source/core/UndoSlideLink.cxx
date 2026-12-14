@@ -71,6 +71,29 @@ void UndoSlideLinkSources::Redo()
 
 OUString UndoSlideLinkSources::GetComment() const { return maComment; }
 
+UndoSlideLinkOwnDesigns::UndoSlideLinkOwnDesigns(SdDrawDocument& rDoc,
+                                                 std::vector<SlideLinkOwnDesign> aOldOwnDesigns)
+    : SdrUndoAction(rDoc)
+    , maOldOwnDesigns(std::move(aOldOwnDesigns))
+{
+}
+
+void UndoSlideLinkOwnDesigns::Undo()
+{
+    SlideLinkManager& rManager = static_cast<SdDrawDocument&>(m_rMod).GetSlideLinkManager();
+    if (!mbNewCaptured)
+    {
+        maNewOwnDesigns = rManager.GetOwnDesigns();
+        mbNewCaptured = true;
+    }
+    rManager.RestoreOwnDesigns(maOldOwnDesigns);
+}
+
+void UndoSlideLinkOwnDesigns::Redo()
+{
+    static_cast<SdDrawDocument&>(m_rMod).GetSlideLinkManager().RestoreOwnDesigns(maNewOwnDesigns);
+}
+
 UndoPageGuid::UndoPageGuid(SdDrawDocument& rDoc, SdrPage& rPage, const tools::Guid& rOldGuid)
     : SdrUndoAction(rDoc)
     , mxPage(&rPage)

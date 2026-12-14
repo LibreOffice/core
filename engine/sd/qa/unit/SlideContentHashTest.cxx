@@ -960,6 +960,86 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshTakesDesignForSlideLeftOut
     CPPUNIT_ASSERT(std::ranges::find(aNotUpdated, aIds[2].toUtf8()) != aNotUpdated.end());
 }
 
+// A master page here that somebody edited is the document's own design. An update leaves it as it
+// is when the source changed its master page, and a slide read again takes it as it is. The mark
+// is part of the undo step of the edit and is saved with the document
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshLeavesEditedMasterPage)
+{
+    // The source changes the background of its first master page and the text of its third
+    // slide, which uses that master page.
+    createDeck();
+    setMasterBackground(0, 0x112233);
+    const OUString aFirstUrl = exportSlides();
+    setMasterBackground(0, 0x445566);
+    setBoxText(getPage(getSlides(), 2), u"Slide 3, revised"_ustr);
+    const OUString aChangedUrl = exportSlides();
+    const std::vector<OUString> aChangedHashes = getHashes();
+
+    linkSlides(aFirstUrl);
+    const sal_Int32 nMasters = getMasters()->getCount();
+    const std::vector<OUString> aIds = getSlideIds();
+    SdDrawDocument* pDoc = getDocument().GetDoc();
+    const sd::SlideLinkManager& rLinks = pDoc->GetSlideLinkManager();
+    SdPage& rMaster
+        = static_cast<SdPage&>(pDoc->GetSdPage(1, PageKind::Standard)->TRG_GetMasterPage());
+    SdrObject* pBox = rMaster.GetObj(rMaster.GetObjCount() - 1);
+
+    // A change with no undo step in hand is no edit.
+    pBox->Move(Size(100, 100));
+    CPPUNIT_ASSERT(rLinks.GetOwnDesigns().empty());
+
+    // Somebody moves the box of the master page, which makes it the document's own design, in
+    // the undo step of the move.
+    SfxUndoManager* pUndoManager = getDocument().GetDocShell()->GetUndoManager();
+    editInUndoStep([&] { pBox->Move(Size(100, 100)); });
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), rLinks.GetOwnDesigns().size());
+    CPPUNIT_ASSERT_EQUAL(rMaster.GetGuid().getOUString(), rLinks.GetOwnDesigns()[0].maId);
+    CPPUNIT_ASSERT_EQUAL(u"Source.odp"_ustr, rLinks.GetOwnDesigns()[0].maSource);
+    pUndoManager->Undo();
+    CPPUNIT_ASSERT(rLinks.GetOwnDesigns().empty());
+    pUndoManager->Redo();
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), rLinks.GetOwnDesigns().size());
+
+    // The slides on the master page follow it, which is no edit of theirs, so they keep their
+    // links.
+    for (size_t nSlide = 1; nSlide < aIds.size(); ++nSlide)
+        CPPUNIT_ASSERT_MESSAGE("slide " + std::to_string(nSlide),
+                               rLinks.Find(sd::SlideLinkKind::Slide, aIds[nSlide]));
+
+    // The first linked slide stays as it is. The third one is read again and takes the master
+    // page here as well, so no slide shows the new background and no master page comes in.
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1),
+                         getDocument().refreshSlideLinks(u"Source.odp"_ustr, aChangedUrl,
+                                                         u"2026-11-02T09:00:00Z"_ustr));
+    const std::vector<OUString> aRefreshedIds = getSlideIds();
+    CPPUNIT_ASSERT_EQUAL(aIds[1], aRefreshedIds[1]);
+    CPPUNIT_ASSERT(aIds[3] != aRefreshedIds[3]);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x112233), getBackground(1));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x112233), getBackground(3));
+    CPPUNIT_ASSERT_EQUAL(nMasters, getMasters()->getCount());
+
+    // Every link records the hash of its source slide, so a second update finds nothing to do.
+    for (size_t nSlide = 1; nSlide < aRefreshedIds.size(); ++nSlide)
+    {
+        const std::string aMessage = "slide " + std::to_string(nSlide);
+        const sd::SlideLinkRecord* pLink
+            = rLinks.Find(sd::SlideLinkKind::Slide, aRefreshedIds[nSlide]);
+        CPPUNIT_ASSERT_MESSAGE(aMessage, pLink);
+        CPPUNIT_ASSERT_EQUAL_MESSAGE(aMessage, aChangedHashes[nSlide - 1], pLink->maSourceHash);
+    }
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0),
+                         getDocument().refreshSlideLinks(u"Source.odp"_ustr, aChangedUrl,
+                                                         u"2026-11-03T09:00:00Z"_ustr));
+
+    // The mark is saved with the document.
+    const OUString aMasterId = rMaster.GetGuid().getOUString();
+    saveAndLoad();
+    const std::vector<sd::SlideLinkOwnDesign>& rOwnDesigns
+        = getDocument().GetDoc()->GetSlideLinkManager().GetOwnDesigns();
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), rOwnDesigns.size());
+    CPPUNIT_ASSERT_EQUAL(aMasterId, rOwnDesigns[0].maId);
+}
+
 // A linked slide that uses another master page here than the one its source slide uses is read
 // again. When the file holds that slide alone, the master page here that follows the changed
 // source master page is still replaced, and the slide left out of the file on it takes the new
@@ -993,6 +1073,58 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshReplacesMasterPageOfSlideO
     CPPUNIT_ASSERT_EQUAL(sal_Int32(0x445566), getBackground(1));
     CPPUNIT_ASSERT_EQUAL(sal_Int32(0x445566), getBackground(3));
     CPPUNIT_ASSERT_EQUAL(getMasterName(3), getMasterName(1));
+}
+
+// An edit of a notes master page here is an edit of the design it belongs to
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testNotesMasterEditMarksOwnDesign)
+{
+    createDeck();
+    const OUString aFirstUrl = exportSlides();
+    linkSlides(aFirstUrl);
+    SdDrawDocument* pDoc = getDocument().GetDoc();
+    const SdPage& rMaster
+        = static_cast<SdPage&>(pDoc->GetSdPage(1, PageKind::Standard)->TRG_GetMasterPage());
+    SdPage& rNotesMaster
+        = static_cast<SdPage&>(pDoc->GetSdPage(1, PageKind::Notes)->TRG_GetMasterPage());
+    CPPUNIT_ASSERT(rNotesMaster.GetObjCount() > 0);
+
+    editInUndoStep([&] { rNotesMaster.GetObj(0)->Move(Size(100, 100)); });
+
+    const std::vector<sd::SlideLinkOwnDesign>& rOwnDesigns
+        = pDoc->GetSlideLinkManager().GetOwnDesigns();
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), rOwnDesigns.size());
+    CPPUNIT_ASSERT_EQUAL(rMaster.GetGuid().getOUString(), rOwnDesigns[0].maId);
+}
+
+// A master page of the document's own design that leaves the document takes its mark along, so a
+// master page that comes in later under its identifier follows its source. An undo gives the
+// mark back with the page
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testOwnDesignGoesWithItsMasterPage)
+{
+    createDeck();
+    const OUString aFirstUrl = exportSlides();
+    linkSlides(aFirstUrl);
+    SdDrawDocument* pDoc = getDocument().GetDoc();
+    const sd::SlideLinkManager& rLinks = pDoc->GetSlideLinkManager();
+    SdPage& rMaster
+        = static_cast<SdPage&>(pDoc->GetSdPage(1, PageKind::Standard)->TRG_GetMasterPage());
+    SfxUndoManager* pUndoManager = getDocument().GetDocShell()->GetUndoManager();
+    editInUndoStep([&] { rMaster.GetObj(rMaster.GetObjCount() - 1)->Move(Size(100, 100)); });
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), rLinks.GetOwnDesigns().size());
+
+    // The slides on the master page take the other master page of the source, so the master
+    // page leaves the document.
+    const OUString aOtherLayout = SdDrawDocument::GetBaseLayoutName(
+        pDoc->GetSdPage(2, PageKind::Standard)->GetLayoutName());
+    const OUString aMasterId = rMaster.GetGuid().getOUString();
+    pDoc->SetMasterPage(1, aOtherLayout, pDoc, /*bMaster=*/true, /*bCheckMasters=*/false);
+    CPPUNIT_ASSERT_EQUAL(getMasterName(2), getMasterName(1));
+    CPPUNIT_ASSERT(rLinks.GetOwnDesigns().empty());
+
+    pUndoManager->Undo();
+    CPPUNIT_ASSERT(getMasterName(2) != getMasterName(1));
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), rLinks.GetOwnDesigns().size());
+    CPPUNIT_ASSERT_EQUAL(aMasterId, rLinks.GetOwnDesigns()[0].maId);
 }
 
 // A replaced master page brings the styles of its own layout and leaves those of another master
@@ -1029,6 +1161,79 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshLeavesStylesOfMasterPageOf
     sal_Int32 nColor = 0;
     xDarkTitle->getPropertyValue(u"CharColor"_ustr) >>= nColor;
     CPPUNIT_ASSERT_EQUAL(sal_Int32(0x123456), nColor);
+}
+
+// An update that leaves a master page of the document's own design as it is, while the links on
+// it take the new design of the source, is one step to undo
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshOfOwnDesignIsOneUndoStep)
+{
+    createDeck();
+    setMasterBackground(0, 0x112233);
+    const OUString aFirstUrl = exportSlides();
+    const std::vector<OUString> aFirstHashes = getHashes();
+    setMasterBackground(0, 0x445566);
+    const OUString aChangedUrl = exportSlides();
+
+    linkSlides(aFirstUrl);
+    const std::vector<OUString> aIds = getSlideIds();
+    SdDrawDocument* pDoc = getDocument().GetDoc();
+    const sd::SlideLinkManager& rLinks = pDoc->GetSlideLinkManager();
+    SdPage& rMaster
+        = static_cast<SdPage&>(pDoc->GetSdPage(1, PageKind::Standard)->TRG_GetMasterPage());
+    SfxUndoManager* pUndoManager = getDocument().GetDocShell()->GetUndoManager();
+    editInUndoStep([&] { rMaster.GetObj(rMaster.GetObjCount() - 1)->Move(Size(100, 100)); });
+    const size_t nUndoActions = pUndoManager->GetUndoActionCount();
+
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0),
+                         getDocument().refreshSlideLinks(u"Source.odp"_ustr, aChangedUrl,
+                                                         u"2026-11-02T09:00:00Z"_ustr));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x112233), getBackground(1));
+    CPPUNIT_ASSERT_EQUAL(nUndoActions + 1, pUndoManager->GetUndoActionCount());
+
+    // The undo of the update puts the links back on the design they recorded, so the undo of the
+    // edit after it leaves a master page that follows its source and links that are out of date.
+    pUndoManager->Undo();
+    const sd::SlideLinkRecord* pLink = rLinks.Find(sd::SlideLinkKind::Slide, aIds[1]);
+    CPPUNIT_ASSERT(pLink);
+    CPPUNIT_ASSERT_EQUAL(aFirstHashes[0], pLink->maSourceHash);
+    pUndoManager->Undo();
+    CPPUNIT_ASSERT(rLinks.GetOwnDesigns().empty());
+}
+
+// A changed style of a master page here, in an undo step, makes the master page the document's own
+// design
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testMasterStyleEditMarksOwnDesign)
+{
+    // The second slide of the source has a title placeholder, which uses the title style of the
+    // second master page.
+    createDeck();
+    uno::Reference<beans::XPropertySet>(getPage(getSlides(), 1), uno::UNO_QUERY_THROW)
+        ->setPropertyValue(u"Layout"_ustr, uno::Any(sal_Int16(19)));
+    uno::Reference<text::XText>(
+        findLastShape(getPage(getSlides(), 1), u"com.sun.star.presentation.TitleTextShape"),
+        uno::UNO_QUERY_THROW)
+        ->setString(u"Title"_ustr);
+    const OUString aFirstUrl = exportSlides();
+
+    linkSlides(aFirstUrl);
+    const sd::SlideLinkManager& rLinks = getDocument().GetDoc()->GetSlideLinkManager();
+
+    sal_Int32 nMaster = 0;
+    while (uno::Reference<container::XNamed>(getPage(getMasters(), nMaster), uno::UNO_QUERY_THROW)
+               ->getName()
+           != getMasterName(2))
+        ++nMaster;
+
+    editInUndoStep([&] { setMasterStyleColor(nMaster, u"title"_ustr, 0x654321); });
+
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), rLinks.GetOwnDesigns().size());
+    CPPUNIT_ASSERT_EQUAL(getDocument()
+                             .GetDoc()
+                             ->GetSdPage(2, PageKind::Standard)
+                             ->TRG_GetMasterPage()
+                             .GetGuid()
+                             .getOUString(),
+                         rLinks.GetOwnDesigns()[0].maId);
 }
 
 // The slides on a master page follow a moved object of that master page, which is no edit of

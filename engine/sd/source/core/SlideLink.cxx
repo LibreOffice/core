@@ -151,21 +151,28 @@ sal_Int32 SlideLink::InsertPages(SdDrawDocument& rDoc, SdDrawDocument& rSource,
     return nInsertedCount;
 }
 
-void SlideLink::BreakOnEdit(SdDrawDocument& rDoc, sal_Int32 nIndex)
+namespace
+{
+/// Whether a change to a page of rDoc now is an edit of somebody's. A page operation of the
+/// document is none. An edit is recorded in an undo step, so a change outside a step is the
+/// engine's own work on the page: an undo or a redo putting it back the way it was, a document
+/// being read, a linked graphic given fresh content, an embedded object reporting the size it
+/// wants.
+bool isEdit(const SdDrawDocument& rDoc)
 {
     if (rDoc.ArePageLinksKept())
-        return;
+        return false;
 
     ::sd::DrawDocShell* pDocShell = rDoc.GetDocSh();
     SfxUndoManager* pUndoManager = pDocShell ? pDocShell->GetUndoManager() : nullptr;
-    if (!pUndoManager)
-        return;
+    return pUndoManager && pUndoManager->IsUndoEnabled() && pUndoManager->IsInListAction();
+}
+}
 
-    // The link comes off as part of the edit that changed the page, so there has to be an undo
-    // step in hand to record that in. A change outside a step is the engine's own work on the
-    // page: an undo or a redo putting it back the way it was, a document being read, a linked
-    // graphic given fresh content, an embedded object reporting the size it wants.
-    if (!pUndoManager->IsUndoEnabled() || !pUndoManager->IsInListAction())
+void SlideLink::BreakOnEdit(SdDrawDocument& rDoc, sal_Int32 nIndex)
+{
+    // The link comes off as part of the edit that changed the page, in its undo step.
+    if (!isEdit(rDoc))
         return;
 
     if (nIndex < 0 || nIndex >= rDoc.GetSdPageCount(PageKind::Standard))
@@ -177,6 +184,21 @@ void SlideLink::BreakOnEdit(SdDrawDocument& rDoc, sal_Int32 nIndex)
 
     rDoc.GetSlideLinkManager().Break(SlideLinkKind::Slide, pPage->GetGuid().getOUString(),
                                      /*bDeep=*/false);
+}
+
+void SlideLink::MarkOwnDesignOnEdit(SdDrawDocument& rDoc, const SdPage& rMaster)
+{
+    // The mark goes on as part of the edit that changed the master page, in its undo step.
+    if (!isEdit(rDoc) || !rMaster.IsMasterPage() || !rMaster.IsInserted())
+        return;
+
+    // A notes master page follows the master page of its layout among the master pages, so an
+    // edit of it is an edit of that design.
+    const SdPage* pMaster = &rMaster;
+    if (rMaster.GetPageKind() == PageKind::Notes && rMaster.GetPageNum() > 0)
+        pMaster = static_cast<const SdPage*>(rDoc.GetMasterPage(rMaster.GetPageNum() - 1));
+    if (pMaster && pMaster->GetLayoutName() == rMaster.GetLayoutName())
+        rDoc.GetSlideLinkManager().MarkOwnDesign(*pMaster);
 }
 
 } // namespace sd

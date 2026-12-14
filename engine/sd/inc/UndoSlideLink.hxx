@@ -74,6 +74,23 @@ private:
     OUString maComment;
 };
 
+/** One change to the master pages a document marks as its own design. Undo puts back the master
+    pages marked before the change, and redo the ones marked when the action was first undone.
+*/
+class SD_DLLPUBLIC UndoSlideLinkOwnDesigns final : public SdrUndoAction
+{
+public:
+    UndoSlideLinkOwnDesigns(SdDrawDocument& rDoc, std::vector<SlideLinkOwnDesign> aOldOwnDesigns);
+
+    virtual void Undo() override;
+    virtual void Redo() override;
+
+private:
+    std::vector<SlideLinkOwnDesign> maOldOwnDesigns;
+    std::vector<SlideLinkOwnDesign> maNewOwnDesigns;
+    bool mbNewCaptured = false;
+};
+
 /** One page given another identifier. Undo gives the page the identifier it had before, and redo
     the one it was given.
 */

@@ -20,6 +20,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string_view>
 
@@ -2190,6 +2191,11 @@ void SdDrawDocument::SetMasterPage(sal_uInt16 nSdPageNum,
                         aLayoutName,
                          eAutoLayout, eAutoLayout, false, pPage.get()));
             }
+            // A master page that takes its own layout again lays its objects out again, which is
+            // no edit of its design.
+            std::optional<KeepPageLinks> oKeepLinks;
+            if (pPage->IsMasterPage())
+                oKeepLinks.emplace(*this);
             pPage->SetPresentationLayout(aLayoutName);
             pPage->SetAutoLayout(eAutoLayout);
         }

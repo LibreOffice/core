@@ -125,6 +125,16 @@ public:
         change while the document is reading pages or moving them about.
     */
     static void BreakOnEdit(SdDrawDocument& rDoc, sal_Int32 nIndex);
+
+    /** Marks the master page rMaster of rDoc, which somebody just changed, as the document's own
+        design. A changed notes master page marks the master page of the same layout.
+
+        A master page brought in with linked slides follows the master page of its source until
+        somebody edits it, and an edited master page is the document's own, which an update
+        leaves as it is. The undo action goes with the edit being recorded, as for BreakOnEdit,
+        and the same changes are no edit.
+    */
+    static void MarkOwnDesignOnEdit(SdDrawDocument& rDoc, const SdPage& rMaster);
 };
 
 } // namespace sd

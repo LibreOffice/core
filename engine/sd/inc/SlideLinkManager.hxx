@@ -29,6 +29,7 @@ namespace tools
 class JsonWriter;
 }
 class SdDrawDocument;
+class SdPage;
 
 namespace sd
 {
@@ -112,6 +113,20 @@ struct SlideLinkSource
     bool operator==(const SlideLinkSource&) const = default;
 };
 
+/// A master page of the document that was edited here, so that it follows the master page of its
+/// source document no more.
+struct SlideLinkOwnDesign
+{
+    /// The identifier of the master page, in braced form. The master page of the source carries
+    /// the same identifier.
+    OUString maId;
+    /// The source document the master page came from, as the user knows it: the persistent link
+    /// the storage resolves.
+    OUString maSource;
+
+    bool operator==(const SlideLinkOwnDesign&) const = default;
+};
+
 /** Owns every link of the document to a unit of a source document, whatever its kind.
 
     A link holds while its span is what it was made with: the one page for a slide, the same
@@ -136,6 +151,13 @@ struct SlideLinkSource
     takes over that record: it holds under the identifier of the kept source, and while it
     holds the two are saved as the one link. A source linked as a whole is kept from then on,
     so the record with no slides is saved again once the link is taken off or holds no more.
+
+    A master page brought in with linked slides carries the identifier of the master page of
+    its source, and follows that master page until it is edited here. The manager keeps the
+    master pages that were edited here, the document's own designs. Each one is saved in the
+    SlideLinks property after the kept sources, while the document holds the master page, as a
+    link of the unit "design" that spans no slides: the fields of SlideLinkOwnDesign under the
+    names Id and Source.
 */
 class SD_DLLPUBLIC SlideLinkManager
 {
@@ -255,9 +277,9 @@ public:
         A master page here follows the master page of a source slide when it carries the
         identifier of that master page. A slide whose source slide changed in its master page
         alone stays the page it is when its master page here follows the one of its source slide,
-        and is read again otherwise. A changed master page here that follows the source is
-        replaced in place by the master page of the file, under its name here, before any slide
-        is read: every slide that uses it takes the new design, and a slide read
+        and is read again otherwise. A changed master page here that follows the source and was
+        not edited here is replaced in place by the master page of the file, under its name here,
+        before any slide is read: every slide that uses it takes the new design, and a slide read
         afterwards takes it as it is. Every slide link to the same source on such a master page
         that recorded the design it held records the new design, whether the file holds its
         source slide or not, so one slide of the file on each changed master page is enough.
@@ -336,6 +358,26 @@ public:
     void RestoreSource(std::u16string_view rSource, size_t nPosition,
                        const std::optional<SlideLinkSource>& rState);
 
+    /** Marks the master page rMaster as the document's own design when it is the master page of
+        a slide that is linked to its source slide, so that an update leaves it as it is from
+        then on. One undo action.
+
+        @return true when the master page is marked now and was not before.
+    */
+    bool MarkOwnDesign(const SdPage& rMaster);
+
+    /** Takes the mark of the document's own design off the master page rMaster, which left the
+        document. One undo action when the page left in an undo step, so that an undo of that
+        step gives the mark back with the page.
+    */
+    void ForgetOwnDesign(const SdPage& rMaster);
+
+    /// The master pages marked as the document's own design, in the order they were marked.
+    const std::vector<SlideLinkOwnDesign>& GetOwnDesigns() const { return maOwnDesigns; }
+
+    /// Puts aOwnDesigns in place of the master pages marked now, with no undo action.
+    void RestoreOwnDesigns(std::vector<SlideLinkOwnDesign> aOwnDesigns);
+
     /** Announces the link list as changed when the links that hold, or the kept sources, are
         not the ones they were at the last announcement.
     */
@@ -368,6 +410,9 @@ private:
     std::vector<SlideLinkRecord> maLinks;
     /// The kept sources, in the order they were recorded, each persistent link once.
     std::vector<SlideLinkSource> maSources;
+    /// The master pages that were edited here, in the order they were marked. An update leaves
+    /// such a master page as it is.
+    std::vector<SlideLinkOwnDesign> maOwnDesigns;
     /// The kind and identifier of each link that held when the link list was last announced as
     /// changed, in document order, followed by the persistent link and the name of each source
     /// kept then.

@@ -15,6 +15,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <utility>
 
 #include <COKit/COKitTypes.hxx>
@@ -52,7 +53,9 @@ namespace
 constexpr OUString gSlideKindName = u"slide"_ustr;
 constexpr OUString gSectionKindName = u"section"_ustr;
 constexpr OUString gPresentationKindName = u"presentation"_ustr;
-
+/// The unit under which the SlideLinks property holds a master page that is the document's own
+/// design.
+constexpr OUString gDesignUnitName = u"design"_ustr;
 
 /// The name a record keeps for a unit of the source: rName itself, or none when the record
 /// cannot keep it.
@@ -177,6 +180,14 @@ const SdrPage* getMasterOfSlide(SdDrawDocument& rDoc,
     return pPage && pPage->TRG_HasMasterPage() ? &pPage->TRG_GetMasterPage() : nullptr;
 }
 
+/// The place in rOwnDesigns of the master page rMaster, or the end of rOwnDesigns when none is.
+template <typename OwnDesigns> auto findOwnDesign(OwnDesigns& rOwnDesigns, const SdPage& rMaster)
+{
+    const OUString aId = rMaster.GetGuid().getOUString();
+    return std::find_if(rOwnDesigns.begin(), rOwnDesigns.end(),
+                        [&aId](const SlideLinkOwnDesign& rOwn) { return rOwn.maId == aId; });
+}
+
 /// Whether the content hashes rRecordedHash and rSourceHash differ in the part for the master page.
 bool isDesignChanged(std::u16string_view rRecordedHash, std::u16string_view rSourceHash)
 {
@@ -276,6 +287,11 @@ SdPage* replaceDesign(SdDrawDocument& rDoc, SdDrawDocument& rSource, SdPage& rMa
 class DesignUpdates
 {
 public:
+    explicit DesignUpdates(const std::vector<SlideLinkOwnDesign>& rOwnDesigns)
+        : mrOwnDesigns(rOwnDesigns)
+    {
+    }
+
     /** Notes that the slide rSlide here, linked by rRecord, reads the source slide rSourceSlide,
         whose hash in the file is rSourceHash.
 
@@ -314,7 +330,8 @@ public:
         return &rSlide.TRG_GetMasterPage() == pMaster;
     }
 
-    /** Replaces each changed master page here with the master page of the file rSource, and gives every link of rLinks that follows a changed
+    /** Replaces each changed master page here that is none of the document's own designs with the
+        master page of the file rSource, and gives every link of rLinks that follows a changed
         master page the new part for the master page and the time rLastModifiedTime. A link
         follows a changed master page when it is a slide link to the same source, its slide uses
         that master page here, and it recorded the design the master page held. The slides
@@ -360,7 +377,7 @@ public:
             const size_t nFirst = itFirst - maChanges.begin();
             if (nFirst < nChange)
                 aReplaced[nChange] = aReplaced[nFirst];
-            else
+            else if (findOwnDesign(mrOwnDesigns, *rChange.mpMaster) == mrOwnDesigns.end())
                 aReplaced[nChange]
                     = replaceDesign(rDoc, rSource, *rChange.mpMaster, *rChange.mpSourceMaster)
                       != nullptr;
@@ -395,6 +412,7 @@ private:
         OUString maSourceDesign;
     };
 
+    const std::vector<SlideLinkOwnDesign>& mrOwnDesigns;
     std::vector<Change> maChanges;
 };
 
@@ -520,6 +538,23 @@ cpo::uno::Sequence<beans::PropertyValue> SlideLinkManager::GetLinksAsPropertyVal
             comphelper::makePropertyValue(u"Link"_ustr + OUString::number(nEntry++),
                                           comphelper::containerToSequence(aProperties)));
     }
+    for (const SlideLinkOwnDesign& rOwnDesign : maOwnDesigns)
+    {
+        // A master page that left the document says nothing about the document any more.
+        if (!mrDoc.GetPageByGuid(
+                tools::Guid(OUStringToOString(rOwnDesign.maId, RTL_TEXTENCODING_ASCII_US))))
+            continue;
+
+        const std::vector<beans::PropertyValue> aProperties{
+            comphelper::makePropertyValue(u"Unit"_ustr, gDesignUnitName),
+            comphelper::makePropertyValue(u"Id"_ustr, rOwnDesign.maId),
+            comphelper::makePropertyValue(u"Source"_ustr, rOwnDesign.maSource),
+            comphelper::makePropertyValue(u"Slides"_ustr, cpo::uno::Sequence<OUString>())
+        };
+        aList.push_back(
+            comphelper::makePropertyValue(u"Link"_ustr + OUString::number(nEntry++),
+                                          comphelper::containerToSequence(aProperties)));
+    }
     return comphelper::containerToSequence(aList);
 }
 
@@ -528,6 +563,7 @@ void SlideLinkManager::SetLinksFromPropertyValues(
 {
     maLinks.clear();
     maSources.clear();
+    maOwnDesigns.clear();
 
     // Records one kept source, under an identifier that is a GUID and a persistent link that is
     // readable and not listed yet, up to the number of sources a document keeps. A name that is
@@ -542,6 +578,16 @@ void SlideLinkManager::SetLinksFromPropertyValues(
               maSources.push_back({ aId, rSource, getRecordableName(rName) });
               return true;
           };
+
+    // A design of this document is one of its master pages, each one listed once, so these are
+    // the master pages no design names yet.
+    std::set<OUString> aUnmarkedMasters;
+    for (sal_uInt16 nMaster = 0, nCount = mrDoc.GetMasterSdPageCount(PageKind::Standard);
+         nMaster < nCount; ++nMaster)
+    {
+        if (const SdPage* pMaster = mrDoc.GetMasterSdPage(nMaster, PageKind::Standard))
+            aUnmarkedMasters.insert(pMaster->GetGuid().getOUString());
+    }
 
     for (const beans::PropertyValue& rLink : rLinks)
     {
@@ -571,6 +617,17 @@ void SlideLinkManager::SetLinksFromPropertyValues(
                 rProp.Value >>= aSlides;
         }
         aRecord.maSlides = comphelper::sequenceToContainer<std::vector<OUString>>(aSlides);
+
+        if (aUnit == gDesignUnitName)
+        {
+            const OUString aId = SlideLink::NormaliseGuid(aRecord.maId);
+            if (!SlideLink::IsReadablePersistentLink(aRecord.maSource)
+                || aUnmarkedMasters.erase(aId) == 0)
+                SAL_WARN("sd", "dropping a design that names no master page of this document");
+            else
+                maOwnDesigns.push_back({ aId, aRecord.maSource });
+            continue;
+        }
 
         // A link to a whole presentation that spans no slides is a source the document keeps
         // with nothing linked to it yet.
@@ -1417,7 +1474,7 @@ sal_Int32 SlideLinkManager::RefreshSlides(const std::vector<SlideLinkRecord>& rR
     std::vector<OUString> aUnchanged;
     // The links whose source slide the file does not hold.
     std::vector<const SlideLinkRecord*> aMissing;
-    DesignUpdates aDesigns;
+    DesignUpdates aDesigns(maOwnDesigns);
     for (const SlideLinkRecord& rRecord : rRecords)
     {
         const sal_Int32 nIndex = SlideLink::GetPageIndex(mrDoc, rRecord.maId);
@@ -1550,7 +1607,9 @@ sal_Int32 SlideLinkManager::RefreshSlides(const std::vector<SlideLinkRecord>& rR
         nFirst = nPast;
     }
 
-    if (nRefreshed > 0)
+    // The links that took a new design are part of the undo step, whether or not their master
+    // page was replaced.
+    if (nRefreshed > 0 || !aFollowing.empty())
     {
         AddUndo(std::move(aOldLinks), SdResId(STR_UNDO_UPDATE_LINKED_SLIDES));
         mrDoc.SetChanged();
@@ -1622,7 +1681,7 @@ sal_Int32 SlideLinkManager::ReadUnitSlides(sal_Int32 nStart, sal_Int32 nEnd,
     std::vector<bool> aStays(nOldCount, false);
     // The hash each source slide has in the file.
     std::vector<OUString> aSourceHashes(rReadNames.size());
-    DesignUpdates aDesigns;
+    DesignUpdates aDesigns(maOwnDesigns);
     sal_Int32 nNextOld = 0;
     bool bAnyKept = false;
     bool bAllFound = true;
@@ -2036,6 +2095,54 @@ bool SlideLinkManager::Break(SlideLinkKind eKind, std::u16string_view rId, bool 
     mrDoc.SetChanged();
     NotifyLinksIfChanged();
     return true;
+}
+
+bool SlideLinkManager::MarkOwnDesign(const SdPage& rMaster)
+{
+    if (maLinks.empty() || !rMaster.IsMasterPage() || rMaster.GetPageKind() != PageKind::Standard
+        || findOwnDesign(maOwnDesigns, rMaster) != maOwnDesigns.end())
+        return false;
+
+    // The source of a slide on the master page that is linked to its source slide is the source
+    // the master page came from.
+    const std::map<OUString, sal_Int32> aPageIndices = getPageIndices(mrDoc);
+    const auto itLink = std::find_if(
+        maLinks.begin(), maLinks.end(),
+        [this, &aPageIndices, &rMaster](const SlideLinkRecord& rRecord)
+        {
+            return rRecord.meKind == SlideLinkKind::Slide && Holds(rRecord, aPageIndices)
+                   && getMasterOfSlide(mrDoc, aPageIndices, rRecord.maId) == &rMaster;
+        });
+    if (itLink == maLinks.end())
+        return false;
+
+    std::vector<SlideLinkOwnDesign> aOldOwnDesigns = maOwnDesigns;
+    maOwnDesigns.push_back({ rMaster.GetGuid().getOUString(), itLink->maSource });
+    if (mrDoc.IsUndoEnabled())
+        mrDoc.AddUndo(std::make_unique<UndoSlideLinkOwnDesigns>(mrDoc, std::move(aOldOwnDesigns)));
+    mrDoc.SetChanged();
+    return true;
+}
+
+void SlideLinkManager::ForgetOwnDesign(const SdPage& rMaster)
+{
+    // A copy of the master page made while pages are read in carries its identifier too, and
+    // the master page is still in the document then.
+    const auto it = findOwnDesign(maOwnDesigns, rMaster);
+    if (it == maOwnDesigns.end() || mrDoc.GetPageByGuid(rMaster.GetGuid()))
+        return;
+
+    std::vector<SlideLinkOwnDesign> aOldOwnDesigns = maOwnDesigns;
+    maOwnDesigns.erase(it);
+    ::sd::DrawDocShell* pDocShell = mrDoc.GetDocSh();
+    SfxUndoManager* pUndoManager = pDocShell ? pDocShell->GetUndoManager() : nullptr;
+    if (mrDoc.IsUndoEnabled() && pUndoManager && pUndoManager->IsInListAction())
+        mrDoc.AddUndo(std::make_unique<UndoSlideLinkOwnDesigns>(mrDoc, std::move(aOldOwnDesigns)));
+}
+
+void SlideLinkManager::RestoreOwnDesigns(std::vector<SlideLinkOwnDesign> aOwnDesigns)
+{
+    maOwnDesigns = std::move(aOwnDesigns);
 }
 
 std::vector<OUString> SlideLinkManager::GetHoldingKeys() const
