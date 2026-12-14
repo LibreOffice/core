@@ -21,7 +21,11 @@ with open(source, 'rb') as f:
 lines = ['// Generated from ' + os.path.basename(source) + ':', '#pragma once',
          '#include <string_view>', 'namespace detail {',
          'inline constexpr char8_t prelude[] = {', '#if defined __cpp_pp_embed //TODO: C++26',
-         '#embed "' + os.path.abspath(source).replace('\\', '/') + '" suffix(,)', '#else']
+         '#if defined __clang__ && __cplusplus <= 202302L', '#pragma clang diagnostic push',
+         '#pragma clang diagnostic ignored "-Wc++26-extensions"', '#endif',
+         '#embed "' + os.path.abspath(source).replace('\\', '/') + '" suffix(,)',
+         '#if defined __clang__ && __cplusplus <= 202302L', '#pragma clang diagnostic pop',
+         '#endif', '#else']
 for i in range(0, len(data), 12):
     lines.append('    ' + ' '.join('0x%02x,' % b for b in data[i:i + 12]))
 lines += ['#endif', '    0};', '}',
