@@ -236,6 +236,8 @@ interface SectionConfig {
 	cloudProviderFile?: boolean;
 	// The section holds one file at most.
 	singleFile?: boolean;
+	// The desktop apps offer the section too.
+	desktop?: boolean;
 	element: HTMLElement | null;
 }
 
@@ -468,7 +470,7 @@ class DesktopSettingsStorage extends SettingsStorage {
 	}
 
 	async deleteSettingsConfig(fileId: string): Promise<void> {
-		console.warn('Delete settings config not needed on desktop: ' + fileId);
+		(window.parent as any).postMobileMessage('DELETESETTINGS ' + fileId);
 	}
 }
 
@@ -1757,6 +1759,7 @@ class SettingIframe {
 				fileAccept: '.dic',
 				buttonText: _('Upload Wordbook'),
 				uploadPath: this.PATH.wordBookUpload(),
+				desktop: true,
 				element: null,
 			},
 			{
@@ -1829,6 +1832,10 @@ class SettingIframe {
 
 		this.getConfigSections().forEach((cfg) => {
 			if (cfg.enabledFor && cfg.enabledFor !== this.getConfigType()) {
+				return;
+			}
+
+			if (isCODesktop && !cfg.desktop) {
 				return;
 			}
 
@@ -1960,6 +1967,19 @@ class SettingIframe {
 
 		this._allConfigSection!.appendChild(section);
 		return section;
+	}
+
+	// The Custom dictionaries section stands right above the first writing aid that
+	// the page shows: the sentence checker, the grammar checkers or translation.
+	private placeDictionariesWithWritingAids(): void {
+		const container = this._allConfigSection;
+		if (!container) return;
+		const dictionaries = container.querySelector(':scope > #wordbook');
+		const firstWritingAid = container.querySelector(
+			':scope > #lightproof, :scope > #remote-checkers, :scope > #translation-section',
+		);
+		if (dictionaries && firstWritingAid)
+			container.insertBefore(dictionaries, firstWritingAid);
 	}
 
 	private mountConfigSection(
@@ -3190,16 +3210,19 @@ class SettingIframe {
 		const extraActionsDiv = document.createElement('div');
 		extraActionsDiv.classList.add('list-item-content__extra-actions');
 
-		extraActionsDiv.appendChild(
-			this.createButtonWithIcon(
-				'', // No specific ID needed for list item buttons
-				'download', // Use icon key
-				item.uri, // Use URI as title for download link
-				['button--vue-secondary', 'download-icon'],
-				(button) => window.open(item.uri, '_blank', 'noopener'),
-				true,
-			),
-		);
+		// The desktop apps keep the file on this machine, where it has no URL
+		// to download it from.
+		if (!isCODesktop)
+			extraActionsDiv.appendChild(
+				this.createButtonWithIcon(
+					'', // No specific ID needed for list item buttons
+					'download', // Use icon key
+					item.uri, // Use URI as title for download link
+					['button--vue-secondary', 'download-icon'],
+					(button) => window.open(item.uri, '_blank', 'noopener'),
+					true,
+				),
+			);
 		extraActionsDiv.appendChild(
 			this.createButtonWithIcon(
 				'',
@@ -6011,10 +6034,9 @@ class SettingIframe {
 			}
 		}
 
-		// Autotext, Custom dictionaries and Document themes
-		if (!isCODesktop) {
-			this.insertConfigSections(data);
-		}
+		// Autotext, Custom dictionaries and Document themes. The desktop apps
+		// offer only the sections marked for them.
+		this.insertConfigSections(data);
 
 		if (!isUserConfig && !isCODesktop && data && this.isAdmin()) {
 			let stored: any = null;
@@ -6103,6 +6125,7 @@ class SettingIframe {
 			}
 		}
 
+		this.placeDictionariesWithWritingAids();
 		this.setupLeftNavbar();
 
 		if (data) {
