@@ -392,8 +392,8 @@ struct COKit
      * The values of a command whose answer is the same for every document,
      * as JSON, the same that COKitDocument::getCommandValues() gives for it.
      * The commands are .uno:SentenceCheckingPackages,
-     * .uno:RemoteGrammarCheckers and .uno:TranslationProviders. Needs no
-     * document. For any other command the result is empty and getError()
+     * .uno:RemoteGrammarCheckers, .uno:TranslationProviders and
+     * .uno:BuiltInDictionaries. Needs no document. For any other command the result is empty and getError()
      * says why.
      */
     virtual std::string getGlobalCommandValues(const char* pCommand) = 0;

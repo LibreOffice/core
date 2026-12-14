@@ -213,6 +213,8 @@
 #include <cpo/security/XCertificate.hpp>
 
 #include <com/sun/star/linguistic2/DictionaryList.hpp>
+#include <com/sun/star/linguistic2/DictionaryType.hpp>
+#include <com/sun/star/linguistic2/XDictionaryEntry.hpp>
 #include <com/sun/star/linguistic2/LinguServiceManager.hpp>
 #include <com/sun/star/linguistic2/XSpellChecker.hpp>
 #include <com/sun/star/linguistic2/XProofreader.hpp>
@@ -9831,6 +9833,45 @@ static std::string getSentenceCheckingPackages()
     return aJson.finishAndGetAsStdString();
 }
 
+// The dictionaries that come with the installation and that the spelling check reads, each with
+// its name, its language tag, or "<none>" for all languages, its type, "positive" for words that
+// are accepted or "negative" for words that are not, whether it is active, and its words. A
+// dictionary of the user with the same name is read in the place of one of the installation, so
+// that one is left out.
+static std::string getBuiltInDictionaries()
+{
+    tools::JsonWriter aJson;
+    aJson.put("commandName", ".uno:BuiltInDictionaries");
+    {
+        auto aDictionaries = aJson.startArray("commandValues");
+        const cpo::uno::Reference<linguistic2::XSearchableDictionaryList> xList
+            = linguistic2::DictionaryList::create(comphelper::getProcessComponentContext());
+        for (const cpo::uno::Reference<linguistic2::XDictionary>& xDictionary :
+             xList->getDictionaries())
+        {
+            if (!linguistic::IsInstallationDictionary(xDictionary))
+                continue;
+            auto aDictionary = aJson.startStruct();
+            aJson.put("name", xDictionary->getName());
+            // A dictionary for all languages has the locale of no language, "zxx".
+            const LanguageType nLanguage
+                = linguistic::LinguLocaleToLanguage(xDictionary->getLocale());
+            aJson.put("language", nLanguage == LANGUAGE_NONE ? u"<none>"_ustr
+                                                             : LanguageTag(nLanguage).getBcp47());
+            aJson.put("type", xDictionary->getDictionaryType()
+                                      == linguistic2::DictionaryType_NEGATIVE
+                                  ? "negative"
+                                  : "positive");
+            aJson.put("active", xDictionary->isActive());
+            auto aWords = aJson.startArray("words");
+            for (const cpo::uno::Reference<linguistic2::XDictionaryEntry>& xEntry :
+                 xDictionary->getEntries())
+                aJson.putSimpleValue(xEntry->getDictionaryWord());
+        }
+    }
+    return aJson.finishAndGetAsStdString();
+}
+
 // The values of the commands whose answer is the same for every document, or no value for any
 // other command.
 static std::optional<std::string> getDocumentIndependentCommandValues(std::string_view aCommand)
@@ -9841,6 +9882,8 @@ static std::optional<std::string> getDocumentIndependentCommandValues(std::strin
         return desktop::remotechecker::getRemoteGrammarCheckers();
     if (aCommand == ".uno:TranslationProviders")
         return desktop::translation::getTranslationProviders();
+    if (aCommand == ".uno:BuiltInDictionaries")
+        return getBuiltInDictionaries();
     return std::nullopt;
 }
 

@@ -384,6 +384,7 @@ public:
     void testUserDictionaryFolder();
     void testUserSettingsSetActiveDictionaries();
     void testBuiltInDictionariesFollowTheSettings();
+    void testBuiltInDictionariesListed();
     void testCommentAuthorFromSession();
     void testCommentAuthorAnonymous();
     void testSheetOperations();
@@ -590,6 +591,7 @@ public:
     CPPUNIT_TEST(testUserDictionaryFolder);
     CPPUNIT_TEST(testUserSettingsSetActiveDictionaries);
     CPPUNIT_TEST(testBuiltInDictionariesFollowTheSettings);
+    CPPUNIT_TEST(testBuiltInDictionariesListed);
     CPPUNIT_TEST(testCommentAuthorFromSession);
     CPPUNIT_TEST(testCommentAuthorAnonymous);
     CPPUNIT_TEST(testSheetOperations);
@@ -7174,6 +7176,54 @@ void DesktopKitTest::testBuiltInDictionariesFollowTheSettings()
     CPPUNIT_ASSERT(xDicList->getDictionaryByName(aOldHungarian)->isActive());
     CPPUNIT_ASSERT(xDicList->getDictionaryByName(u"zzqu.dic"_ustr)->isActive());
     CPPUNIT_ASSERT(xDicList->getDictionaryByName(u"zzqs.dic"_ustr)->isActive());
+}
+
+void DesktopKitTest::testBuiltInDictionariesListed()
+{
+    // Given the dictionaries of the installation, one of them for the old Hungarian spelling
+    // rules, and a dictionary of the user:
+    COKitImpl aOffice;
+    const OUString aUserDicUrl
+        = SvtPathOptions().SubstituteVariable(u"$(user)/wordbook/zzqw.dic"_ustr);
+    uno::Reference<linguistic2::XSearchableDictionaryList> xDicList
+        = linguistic2::DictionaryList::create(comphelper::getProcessComponentContext());
+    comphelper::ScopeGuard aRestore([&] {
+        osl::File::remove(aUserDicUrl);
+        reinitializeDictionaryList(xDicList);
+    });
+    writeDictionaryFile(aUserDicUrl, "Plorkvane\n");
+    reinitializeDictionaryList(xDicList);
+    CPPUNIT_ASSERT(xDicList->getDictionaryByName(u"zzqw.dic"_ustr).is());
+
+    // When the client asks which dictionaries come with the installation:
+    const std::string aValues = aOffice.getGlobalCommandValues(".uno:BuiltInDictionaries");
+
+    // Then the answer has the one that is read from the installation, with its words, and none
+    // of the user's own:
+    std::stringstream aStream(aValues);
+    boost::property_tree::ptree aTree;
+    boost::property_tree::read_json(aStream, aTree);
+    CPPUNIT_ASSERT_EQUAL(std::string(".uno:BuiltInDictionaries"),
+                         aTree.get<std::string>("commandName"));
+    const OUString aOldHungarian = u"R\u00e9gi helyes\u00edr\u00e1s (AkH. 11.)."_ustr;
+    std::optional<boost::property_tree::ptree> oDictionary;
+    for (const auto& rEntry : aTree.get_child("commandValues"))
+    {
+        const OUString aName = OUString::fromUtf8(rEntry.second.get<std::string>("name"));
+        CPPUNIT_ASSERT(aName != "zzqw.dic");
+        if (aName == aOldHungarian)
+            oDictionary = rEntry.second;
+    }
+    CPPUNIT_ASSERT(oDictionary);
+    const boost::property_tree::ptree& rDictionary = *oDictionary;
+    CPPUNIT_ASSERT_EQUAL(std::string("hu-HU"), rDictionary.get<std::string>("language"));
+    CPPUNIT_ASSERT_EQUAL(std::string("positive"), rDictionary.get<std::string>("type"));
+    // The default of the ActiveDictionaries setting does not name it.
+    CPPUNIT_ASSERT(!rDictionary.get<bool>("active"));
+    bool bHasWord = false;
+    for (const auto& rWord : rDictionary.get_child("words"))
+        bHasWord = bHasWord || rWord.second.get_value<std::string>() == "Adriennel";
+    CPPUNIT_ASSERT(bHasWord);
 }
 
 void DesktopKitTest::testAutoCorrectDialogToggleColumns()
