@@ -4844,9 +4844,12 @@ kbd .kbd--plus {
 }
 
 /* Spelling dialog - error sentence (Widget.SpellSentence.ts). The box fills its grid column and is
-   six lines tall for every sentence, so the dialog keeps its size. A longer sentence scrolls. */
+   six lines tall for every sentence, so the dialog keeps its size. A longer sentence scrolls. The
+   width and height include the padding and border, so the box lines up with the suggestions list
+   in the same column. */
 .ui-spell-sentence {
-	height: calc(1.4em * 6);
+	box-sizing: border-box;
+	height: calc(1.4em * 6 + 2 * 4px + 2 * 1px);
 	overflow: auto;
 	padding: 4px 6px;
 	border: 1px solid var(--color-border);
