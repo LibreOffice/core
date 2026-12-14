@@ -50,4 +50,15 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Statusbar tests.', functio
 		desktopHelper.fitWidthZoom(false);
 		desktopHelper.shouldHaveZoomLevel('70');
 	});
+
+	it('Reset zoom returns to the default level.', function () {
+		desktopHelper.selectZoomLevel('280', false);
+		desktopHelper.shouldHaveZoomLevel('280');
+
+		// On a desktop, Reset Zoom in the View tab returns to 100%. Only a
+		// phone or a tablet refits the slide to the screen.
+		cy.cGet('#View-tab-label').click();
+		cy.cGet('#View-container .unozoomreset button').click();
+		desktopHelper.shouldHaveZoomLevel('100');
+	});
 });

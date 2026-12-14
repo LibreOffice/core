@@ -352,7 +352,8 @@ class Dispatcher {
 			);
 		};
 		this.actionsMap['zoomreset'] = () => {
-			app.zoomControl.zoomTo(app.map.options.zoom, undefined, true);
+			if (app.activeDocument && app.activeDocument.activeLayout)
+				app.activeDocument.activeLayout.resetViewZoomLevel();
 		};
 		this.actionsMap['fitwidthzoom'] = () => {
 			if (OverviewNavigation.fitNearestPreview(OverviewNavigation.fitFillRatio))

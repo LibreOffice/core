@@ -153,6 +153,15 @@ class ViewLayoutBase {
 			app.map._docLayer._fitWidthZoom(undefined, undefined, true);
 	}
 
+	// Resets the zoom. A presentation on a phone or a tablet has no separate command to fit the
+	// slide, so the reset fits the slide to the window as it is now. Every other document, and
+	// every document on a desktop, resets to the default level.
+	public resetViewZoomLevel(): void {
+		if (!window.mode.isDesktop() && app.map._docLayer?.isImpress())
+			this.adjustViewZoomLevel();
+		else app.zoomControl.zoomTo(app.map.options.zoom, undefined, true);
+	}
+
 	public documentToViewY(point: cool.SimplePoint): number {
 		return (
 			point.pY - this._viewedRectangle.pY1 + this._documentAnchorPosition[1]
