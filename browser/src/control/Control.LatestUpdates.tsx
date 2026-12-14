@@ -533,8 +533,8 @@ namespace cool {
       );
     }
 
-    // A card for the intro document. Selecting it opens the document, and the dialog stays
-    // open.
+    // A card with a picture of the intro document. Selecting it opens the document, and the
+    // dialog stays open.
     private static buildIntroCard(introDoc: TemplateData): HTMLElement {
       const icons: Record<TemplateType, string> = {
         writer: 'images/x-office-document.svg',
@@ -542,6 +542,12 @@ namespace cool {
         impress: 'images/x-office-presentation.svg',
         draw: 'images/x-office-drawing.svg',
       };
+      // Each type of document has a picture of the size of the card, light and dark.
+      const picture =
+        'welcome/intro-' +
+        introDoc.type +
+        (window.prefs.getBoolean('darkTheme') ? '-dark' : '') +
+        '.png';
       const open = () => app.map.backstageView.triggerNewDocument(introDoc);
       // Enter and Space select the card, as they select a button.
       const onKeyDown = (event: KeyboardEvent) => {
@@ -559,7 +565,7 @@ namespace cool {
           onKeyDown={onKeyDown}
         >
           <span class="latest-updates-intro-preview">
-            <img src="welcome/welcome.svg" alt="" />
+            <img src={app.LOUtil.getURL(picture)} alt="" />
           </span>
           <span class="latest-updates-intro-row">
             <img src={icons[introDoc.type]} alt="" />

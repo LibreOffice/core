@@ -199,10 +199,17 @@ if ENABLE_WELCOME_MESSAGE
 COOL_WELCOME_SRC = $(shell find $(srcdir)/welcome -name '*')
 COOL_WELCOME_DST = $(patsubst $(srcdir)/welcome/%,$(DIST_FOLDER)/welcome/%,$(COOL_WELCOME_SRC))
 else
-# A build with no welcome dialog still ships the pictures of its first and third slide.
+# A build with no welcome dialog still ships the pictures of its first and third slide, and
+# the pictures of the intro documents.
 COOL_WELCOME_DST = $(DIST_FOLDER)/welcome/slide1.png \
 	$(DIST_FOLDER)/welcome/slide1-dark.png \
-	$(DIST_FOLDER)/welcome/slide3.png
+	$(DIST_FOLDER)/welcome/slide3.png \
+	$(DIST_FOLDER)/welcome/intro-writer.png \
+	$(DIST_FOLDER)/welcome/intro-writer-dark.png \
+	$(DIST_FOLDER)/welcome/intro-calc.png \
+	$(DIST_FOLDER)/welcome/intro-calc-dark.png \
+	$(DIST_FOLDER)/welcome/intro-impress.png \
+	$(DIST_FOLDER)/welcome/intro-impress-dark.png
 endif
 
 COOL_EXTENSIONS_SRC = \

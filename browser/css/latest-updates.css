@@ -16,6 +16,9 @@
 		calc(var(--dialog-available-height) - 400px),
 		230px
 	);
+	/* The border follows the corners of the dialog. */
+	border-radius: var(--border-radius-large);
+	background: var(--color-background-lighter);
 }
 
 /* !important because the shared rule paints every dialog form with it. */
@@ -145,7 +148,8 @@ html:not([data-theme='dark']) #modal-dialog-latest-updates .ui-dialog-titlebar-c
 	display: block;
 	width: 100%;
 	height: 100%;
-	object-fit: fill;
+	object-fit: cover;
+	object-position: top;
 }
 
 .latest-updates-intro-row {
