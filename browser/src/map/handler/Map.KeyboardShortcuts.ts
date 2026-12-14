@@ -528,6 +528,10 @@ keyboardShortcuts.definitions.set('default', new Array<ShortcutDescriptor>(
         unoAction: '.uno:GraphicDialog' }),
     new ShortcutDescriptor({ docType: 'text', eventType: 'keydown', modifier: Mod.SHIFT, key: 'F4',
         unoAction: '.uno:JumpToNextFrame' }),
+    // F5 shows and hides the navigator wherever the focus is, also in the navigator, which takes
+    // the focus when it opens. The navigator is for reading too.
+    new ShortcutDescriptor({ docType: 'text', eventType: 'keydown', key: 'F5',
+        unoAction: '.uno:Navigator', showViewModeAttention: false }),
 
     // Impress.
     new ShortcutDescriptor({ docType: 'presentation', eventType: 'keydown', key: 'F5', dispatchAction: 'presentation' }),
