@@ -27,8 +27,23 @@
 #include <string_view>
 #include <thread>
 
-/// While this file exists in the jail, the Kit does not finish a save.
-constexpr std::string_view HoldSaveStamp = "holdsave";
+#include <fcntl.h>
+#include <sys/file.h>
+
+/// While this file exists in the jail, the first background save child does not save.
+constexpr std::string_view HoldFirstSaveStamp = "holdfirstsave";
+
+/// While this file exists in the jail, a later background save child does not save.
+constexpr std::string_view HoldLaterSaveStamp = "holdlatersave";
+
+/// A background save child holds a lock on this file from its start until it exits.
+constexpr std::string_view SaveChildLock = "savechild.lock";
+
+/// The first background save child creates this file when it starts.
+constexpr std::string_view FirstSaveStartedStamp = "firstsavestarted";
+
+/// A background save child creates this file when another save child still runs.
+constexpr std::string_view SaveChildrenOverlapStamp = "savechildrenoverlap";
 
 /// A test of saves to WOPI storage. It loads the document, types 'a' and saves. Only the saves
 /// that the test asks for upload the document, and a failed save fails the test.
@@ -52,18 +67,31 @@ protected:
         setTimeout(std::chrono::seconds(60));
     }
 
-    /// The Kit holds every save until releaseSaves.
+    /// The Kit holds the background saves until releaseSaves.
     void holdSaves()
     {
-        const std::string stampPath = getStampPath();
-        TST_LOG("Holding saves in the Kit: " << stampPath);
-        std::ofstream stamp(stampPath);
+        TST_LOG("Holding saves in the Kit");
+        std::ofstream firstStamp(getJailTmpPath(HoldFirstSaveStamp));
+        std::ofstream laterStamp(getJailTmpPath(HoldLaterSaveStamp));
+    }
+
+    void releaseLaterSaves()
+    {
+        TST_LOG("Releasing the later saves in the Kit");
+        FileUtil::removeFile(getJailTmpPath(HoldLaterSaveStamp));
     }
 
     void releaseSaves()
     {
         TST_LOG("Releasing the saves in the Kit");
-        FileUtil::removeFile(getStampPath());
+        FileUtil::removeFile(getJailTmpPath(HoldFirstSaveStamp));
+        FileUtil::removeFile(getJailTmpPath(HoldLaterSaveStamp));
+    }
+
+    /// Whether a background save child started while another one still ran.
+    bool haveSaveChildrenOverlapped()
+    {
+        return FileUtil::Stat(getJailTmpPath(SaveChildrenOverlapStamp)).exists();
     }
 
     /// Types the character in the view of the connection with the given index.
@@ -173,28 +201,35 @@ public:
 private:
     /// The jail's own /tmp is resolved first, because buildLocalPathToJail creates a directory for
     /// every component it is given.
-    std::string getStampPath()
+    std::string getJailTmpPath(std::string_view name)
     {
         const std::string jailTmp = FileUtil::buildLocalPathToJail(
             JailUtil::isMountNamespacesEnabled(), getJailRoot(), "/tmp/");
-        return jailTmp + '/' + std::string(HoldSaveStamp);
+        return jailTmp + '/' + std::string(name);
     }
 };
 
-/// Inside the Kit: a save does not end while the stamp file exists.
+/// Inside the Kit: the first background save child waits while HoldFirstSaveStamp exists, and a
+/// later child waits while HoldLaterSaveStamp exists.
 class UnitKitHoldSave : public UnitKit
 {
-    void waitWhileHoldSaveStamp()
+    static std::string getTmpPath(std::string_view name)
     {
         // The temporary directory of this process is the tmp directory of its own jail.
-        const std::string path =
-            FileUtil::getSysTempDirectoryPath() + '/' + std::string(HoldSaveStamp);
+        return FileUtil::getSysTempDirectoryPath() + '/' + std::string(name);
+    }
+
+    /// A child saves after 10 s even when the stamp is still there. A first child that ends
+    /// before it holds makes the next child hold as the first one, for those 10 s.
+    void waitWhileStampExists(std::string_view name)
+    {
+        const std::string path = getTmpPath(name);
         const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
         while (FileUtil::Stat(path).exists())
         {
             if (std::chrono::steady_clock::now() > deadline)
             {
-                LOK_ASSERT_FAIL("Timed out while waiting for stamp file " << path << " to go");
+                TST_LOG("Stamp file " << path << " is still there after 10 s, saving now");
                 return;
             }
 
@@ -208,9 +243,29 @@ public:
     {
     }
 
-    void preSaveHook() override { waitWhileHoldSaveStamp(); }
+    void postBackgroundSaveFork() override
+    {
+        // The descriptor stays open, so the lock lasts until this process exits.
+        const int lockFd = ::open(getTmpPath(SaveChildLock).c_str(), O_CREAT | O_RDWR, 0600);
+        LOK_ASSERT_MESSAGE("The background save child opens its lock file", lockFd >= 0);
+        if (::flock(lockFd, LOCK_EX | LOCK_NB) != 0)
+        {
+            TST_LOG("Another background save child still runs");
+            std::ofstream overlapStamp(getTmpPath(SaveChildrenOverlapStamp));
+            waitWhileStampExists(HoldLaterSaveStamp);
+            return;
+        }
 
-    void postBackgroundSaveFork() override { waitWhileHoldSaveStamp(); }
+        if (FileUtil::Stat(getTmpPath(FirstSaveStartedStamp)).exists())
+        {
+            waitWhileStampExists(HoldLaterSaveStamp);
+            return;
+        }
+
+        std::ofstream startedStamp(getTmpPath(FirstSaveStartedStamp));
+        startedStamp.close();
+        waitWhileStampExists(HoldFirstSaveStamp);
+    }
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

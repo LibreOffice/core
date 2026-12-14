@@ -29,7 +29,8 @@ enum class DuringSave
 };
 
 /// A save made while the previous save still runs reaches storage when it has an edit, and is
-/// not sent to the Kit when it has none.
+/// not sent to the Kit when it has none. The first save child holds until the newer save ends it,
+/// and two save children never run at the same time.
 class UnitWOPISaveDuringSave : public WopiSaveTest
 {
     const DuringSave _duringSave;
@@ -41,6 +42,9 @@ class UnitWOPISaveDuringSave : public WopiSaveTest
 
     /// The results of saves that a newer save replaced in the Kit.
     std::atomic<int> _replacedResults;
+
+    /// The number of saves that a newer save replaces.
+    int expectedReplacedResults() const { return _duringSave == DuringSave::SaveTwice ? 0 : 1; }
 
 public:
     UnitWOPISaveDuringSave(const std::string& name, DuringSave duringSave, bool secondView)
@@ -61,8 +65,9 @@ public:
         TST_LOG("PutFile " << uploads << ": [" << getUploadedDocument() << ']');
         LOK_ASSERT_EQUAL_MESSAGE("One upload for all the saves", 1, uploads);
         LOK_ASSERT_EQUAL_MESSAGE("A save with an edit after it replaces the running save",
-                                 _duringSave == DuringSave::SaveTwice ? 0 : 1,
-                                 _replacedResults.load());
+                                 expectedReplacedResults(), _replacedResults.load());
+        LOK_ASSERT_MESSAGE("Two save children never run at the same time",
+                           !haveSaveChildrenOverlapped());
         if (_duringSave == DuringSave::SaveTwice)
         {
             LOK_ASSERT_MESSAGE("The upload has the edit",
@@ -85,17 +90,18 @@ public:
             LOK_ASSERT_MESSAGE("The upload has both edits of the first view",
                                document.find('a') != std::string::npos &&
                                    document.find('b') != std::string::npos);
-            LOK_ASSERT_EQUAL_MESSAGE("Core saves the second edit too, before the upload", 2,
+            LOK_ASSERT_EQUAL_MESSAGE("Each save has one result, one of them replaced", 2,
                                      _saveResults.load());
         }
         else
         {
             LOK_ASSERT_MESSAGE("The upload has both edits",
                                getUploadedDocument().find("ab") != std::string::npos);
-            LOK_ASSERT_EQUAL_MESSAGE("Core saves the second edit too, before the upload", 2,
+            LOK_ASSERT_EQUAL_MESSAGE("Each save has one result, one of them replaced", 2,
                                      _saveResults.load());
         }
 
+        releaseSaves();
         passTest("The upload has every edit saved");
         return nullptr;
     }
@@ -113,7 +119,7 @@ public:
             case DuringSave::EditAndSave:
             case DuringSave::EditAndSwitchToViewing:
             case DuringSave::MoveAndSwitchToViewing:
-                // The Kit holds the saves until the second save replaces the first.
+                // The Kit holds the later save until the last save replaces the running one.
                 break;
             case DuringSave::SaveTwice:
                 lastRequest = message.starts_with("save ") && _saveRequests == 3;
@@ -149,9 +155,12 @@ public:
 
             if (message->contains("\"replaced\""))
             {
-                TST_LOG("Replaced save result " << ++_replacedResults);
-                if (_duringSave != DuringSave::EditSaveAndOtherViewTypes)
-                    releaseSaves();
+                const int replacedResults = ++_replacedResults;
+                TST_LOG("Replaced save result " << replacedResults);
+
+                if (_duringSave != DuringSave::EditSaveAndOtherViewTypes &&
+                    replacedResults == expectedReplacedResults())
+                    releaseLaterSaves();
             }
         }
 
@@ -161,7 +170,7 @@ public:
         {
             TST_LOG("The Kit answered the second view during the save: ["
                     << message->firstLine() << ']');
-            releaseSaves();
+            releaseLaterSaves();
         }
 
         return false;
