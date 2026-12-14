@@ -534,6 +534,11 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest2, testTdf80224)
     Color nCharColor;
     xPropSet->getPropertyValue(u"CharColor"_ustr) >>= nCharColor;
     CPPUNIT_ASSERT_EQUAL(Color(0x6562ac), nCharColor);
+
+    // The file has three masters and its one slide uses the last of them. The two masters that
+    // no slide uses are kept as well.
+    auto xMasterPages = mxComponent.queryThrow<drawing::XMasterPagesSupplier>()->getMasterPages();
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(3), xMasterPages->getCount());
 }
 
 CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest2, testTdf91378)

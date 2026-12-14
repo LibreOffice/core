@@ -3271,6 +3271,14 @@ void PowerPointExport::ImplWriteSlideMaster(sal_uInt32 nPageNum, Reference< XPro
         return aUsedLayouts;
     };
 
+    // Every master has at least one layout. A master that no slide uses gets Title Slide, the
+    // first layout of the default set.
+    auto ensureLayout = [](std::unordered_set<sal_Int32>& rLayouts)
+    {
+        if (rLayouts.empty())
+            rLayouts.insert(AUTOLAYOUT_TITLE);
+    };
+
     std::unordered_set<sal_Int32> aLayouts = getLayoutsUsedForMaster(pMasterPage);
 
     cpo::uno::Reference< css::beans::XPropertySet > xPagePropSet;
@@ -3281,6 +3289,7 @@ void PowerPointExport::ImplWriteSlideMaster(sal_uInt32 nPageNum, Reference< XPro
         if (GetPropertyValue(aAny, xPagePropSet, u"SlideLayout"_ustr))
             aLayouts.insert(aAny.get<sal_Int32>());
     }
+    ensureLayout(aLayouts);
 
     OUString aSlideName;
     Reference< XNamed > xNamed(mXDrawPage, UNO_QUERY);
@@ -3306,6 +3315,7 @@ void PowerPointExport::ImplWriteSlideMaster(sal_uInt32 nPageNum, Reference< XPro
             aLayouts = getLayoutsUsedForMaster(maMastersLayouts[i].first);
             if (maMastersLayouts[i].second != -1)
                 aLayouts.insert(maMastersLayouts[i].second);
+            ensureLayout(aLayouts);
 
             for (auto nLayout : aLayouts)
             {
