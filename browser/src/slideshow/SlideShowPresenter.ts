@@ -1388,6 +1388,13 @@ class SlideShowPresenter {
 		return !!(window.ThisIsTheQtApp || window.ThisIsTheMacOSApp);
 	}
 
+	_isConsoleFullScreen(): boolean {
+		return (
+			!!this._map.presenterConsole?._active &&
+			!this._map.presenterConsole._inDocumentWindow
+		);
+	}
+
 	_doInWindowPresentation(showSwitchMonitors: boolean) {
 		// Only the separate full-screen window shows this title, the windowed iframe does not.
 		const popupTitle = _('Slide Show') + ': ' + document.title;
@@ -1396,11 +1403,8 @@ class SlideShowPresenter {
 		// On the Qt and macOS shells a full screen show or a presenter-console
 		// show opens its own window with window.origOpen. "Present in Window",
 		// with or without the console, and the web build keep the in-page iframe.
-		const consoleDriven =
-			!!this._map.presenterConsole?._active &&
-			!this._map.presenterConsole._inDocumentWindow;
 		const separateWindowOpen =
-			(showSwitchMonitors || consoleDriven) &&
+			(showSwitchMonitors || this._isConsoleFullScreen()) &&
 			this._shellOpensSlideshowWindow() &&
 			window.origOpen;
 		this._slideShowInSeparateWindow = !!separateWindowOpen;
@@ -1592,6 +1596,13 @@ class SlideShowPresenter {
 
 		if (!this._map['wopi'].DownloadAsPostMessage) {
 			if (inWindow) {
+				// inWindow is also true when a console show plays full screen.
+				if (
+					window.mode.isCODesktop() &&
+					!this._shellOpensSlideshowWindow() &&
+					this._isConsoleFullScreen()
+				)
+					app.socket.sendMessage('FULLSCREENPRESENTATION true');
 				this._doInWindowPresentation(false);
 				return true;
 			}

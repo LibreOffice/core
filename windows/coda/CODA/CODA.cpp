@@ -1799,6 +1799,10 @@ static void exchangeMonitors(DocumentTab& data)
     WindowState* presentationWindow = findWindow(data.hWnd);
     if (!presentationWindow)
         return;
+
+    if (!presentationWindow->isPresFullScreen)
+        return;
+
     WindowState* consoleWindow = data.hConsoleWnd ? findWindow(data.hConsoleWnd) : nullptr;
 
     HMONITOR hConsoleMonitor = data.hConsoleWnd ? MonitorFromWindow(data.hConsoleWnd, MONITOR_DEFAULTTONEAREST) : 0;
@@ -2026,6 +2030,9 @@ static void arrangePresentationWindows(DocumentTab& data)
 
     Monitors monitors(getMonitors());
     presentationWindow->numMonitors = monitors.size();
+
+    if (!presentationWindow->isPresFullScreen)
+        return;
 
     HMONITOR laptopMonitor = 0;
     HMONITOR externalMonitor = 0;
@@ -5113,7 +5120,10 @@ static void closeTab(WindowState& window, int tabId)
         {
             WindowState* presentingWindow = findWindow(presenting->hWnd);
             if (presentingWindow)
+            {
+                presentingWindow->isPresFullScreen = false;
                 leave_full_screen(*presentingWindow);
+            }
             presenting->hConsoleWnd = 0;
         }
     }
