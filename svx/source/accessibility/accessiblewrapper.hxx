@@ -85,8 +85,8 @@ public:
         @param _rxInnerAccessible
             the object to wrap
 
-        @param _rxParentAccessible
-            The XAccessible which is our parent
+        @param rpParentAccessible
+            The accessible which is our parent
     */
     OAccessibleWrapper(
         const css::uno::Reference<css::accessibility::XAccessible>& _rxInnerAccessible,
