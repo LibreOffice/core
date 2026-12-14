@@ -24,3 +24,7 @@ APP_ICON_NAME = @IOSAPP_ICON_NAME@
 // Any files to leave out of the build. Used, say, to exclude a missing .icon file so the build
 // does not fail when using an .appiconset
 EXCLUDED_SOURCE_FILE_NAMES = @IOSAPP_EXCLUDED_SOURCE_FILE_NAMES@
+
+// Whether browser/dist holds bundled JS and CSS: true or false. When false, bundle.js, bundle.css
+// and initialization.js are empty and cool.html names every script and style sheet on its own.
+ENABLE_BUNDLE = @ENABLE_BUNDLE@

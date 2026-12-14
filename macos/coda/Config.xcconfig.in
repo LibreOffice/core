@@ -21,6 +21,10 @@ HEADER_SEARCH_PATHS = "@LOKIT_PATH@"
 GCC_PREPROCESSOR_DEFINITIONS = "COOLWSD_CONFIGDIR=\"@COOLWSD_CONFIGDIR@\"" "COOLWSD_LOGLEVEL=\"@COOLWSD_LOGLEVEL@\"" "NUM_PRESPAWN_CHILDREN=\"@NUM_PRESPAWN_CHILDREN@\"" "MACOSAPP=1" "CODA_VENDOR=\"@VENDOR@\""
 LO_PATH = @LO_PATH@
 
+// Whether browser/dist holds bundled JS and CSS: true or false. When false, bundle.js, bundle.css
+// and initialization.js are empty and cool.html names every script and style sheet on its own.
+ENABLE_BUNDLE = @ENABLE_BUNDLE@
+
 APP_BUNDLE_NAME = @APP_NAME@
 APP_PACKAGE_NAME = @APP_PACKAGE_NAME@
 PRODUCT_MODULE_NAME = coda
