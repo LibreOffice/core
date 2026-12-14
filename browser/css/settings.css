@@ -39,6 +39,9 @@
 	box-sizing: border-box;
 	padding-inline: 0.75rem;
 	overflow-y: auto;
+	/* The lists are built anew each time the user deletes or adds a file, so the view keeps its
+	   scroll position instead of following an element that the browser chose to anchor it to. */
+	overflow-anchor: none;
 }
 
 .jsdialog.ui-button-box-right {

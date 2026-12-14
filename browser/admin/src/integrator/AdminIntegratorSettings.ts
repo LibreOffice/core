@@ -808,6 +808,9 @@ class SettingIframe {
 	private _viewSetting!: ViewSettings;
 	// The first fetch and build of every section. It never rejects.
 	private _initialLoad: Promise<void> = Promise.resolve();
+	// Whether the dialog has shown its first view: the section it was opened at,
+	// with the focus in the navigation.
+	private _initialViewShown = false;
 	// URL of the stored viewsetting.json, remembered when it is fetched so a save
 	// can tell the server where to read back any secret the user chose to keep.
 	private _viewSettingFileUrl = '';
@@ -1979,7 +1982,12 @@ class SettingIframe {
 			console.error('Error fetching shared config:', error);
 		}
 
-		this.scrollWindowTargetIntoView();
+		// A list read again after the user deleted or added a file keeps the view
+		// and the focus where the user has them.
+		if (!this._initialViewShown) {
+			this._initialViewShown = true;
+			this.scrollWindowTargetIntoView();
+		}
 	}
 
 	private createConfigSection(config: SectionConfig): HTMLDivElement {
@@ -6326,10 +6334,10 @@ class SettingIframe {
 			});
 		}
 
-		var navItem = document.querySelector<HTMLElement>(
-			'#settings-nav .settings-nav-item',
-		);
-		if (navItem) navItem.focus();
+		if (!this._initialViewShown)
+			document
+				.querySelector<HTMLElement>('#settings-nav .settings-nav-item')
+				?.focus();
 	}
 
 	private appendXcuDebugUploadControls(
