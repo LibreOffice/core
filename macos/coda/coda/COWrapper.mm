@@ -1050,6 +1050,10 @@ static std::atomic<int> appDocIdCounter(1);
     uploadAndApplySettings(std::string([payload UTF8String]));
 }
 
++ (void)deleteSettings:(NSString *)relPath {
+    deleteAndApplySettings(std::string([relPath UTF8String]));
+}
+
 + (void)syncSettingsWith:(Document *)document withSecrets:(BOOL)withSecrets {
     // syncSettings() reads viewsetting.json and invokes the callback with a
     // "viewsetting: <json>" frame; hand it straight to the document's JS the

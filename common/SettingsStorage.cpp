@@ -52,6 +52,16 @@ static bool fileInSettingsFolder(const Poco::Path& target)
     return !fileName.empty() && fileName != "..";
 }
 
+// Whether the file at target is in a group the engine reads. The group of a file is the directory
+// it sits in.
+static bool inEngineGroup(const Poco::Path& target)
+{
+    if (target.depth() == 0)
+        return false;
+    const std::string& group = target.directory(target.depth() - 1);
+    return group == "xcu" || group == "wordbook";
+}
+
 bool uploadSettings(const std::string& payload)
 {
     try
@@ -90,15 +100,40 @@ bool uploadSettings(const std::string& payload)
         }
         out << content;
 
-        // The group is the directory the file sits in, the way fetchSettingsConfig()
-        // keys it.
-        return target.depth() > 0 && target.directory(target.depth() - 1) == "xcu";
+        return inEngineGroup(target);
     }
     catch (const std::exception& ex)
     {
         LOG_ERR("uploadSettings failed: " << ex.what());
         return false;
     }
+}
+
+bool deleteSettingsFile(const std::string& relPath)
+{
+    Poco::Path target = getConfigPath();
+    target.append(relPath);
+    if (!fileInSettingsFolder(target))
+    {
+        LOG_WRN("deleteSettingsFile refused: " << target.toString()
+                                               << " is not a file in the settings folder");
+        return false;
+    }
+
+    try
+    {
+        Poco::File file(target);
+        if (!file.exists() || !file.isFile())
+            return false;
+        file.remove();
+    }
+    catch (const std::exception& ex)
+    {
+        LOG_ERR("deleteSettingsFile failed: " << ex.what());
+        return false;
+    }
+
+    return inEngineGroup(target);
 }
 
 FileResult fetchSettingsFile(const std::string& relPath)
@@ -464,11 +499,9 @@ bool DocumentBroker::installUserPresets()
     return forwardToChild(_sessions.begin()->second, "addconfig reset");
 }
 
-void uploadAndApplySettings(const std::string& payload)
+// Every open document reads the same store, so they all take a change to it.
+static void applySettingsToOpenDocuments()
 {
-    if (!Desktop::uploadSettings(payload))
-        return;
-
     std::vector<std::shared_ptr<DocumentBroker>> brokers;
     {
         std::lock_guard<std::mutex> lock(DocBrokersMutex);
@@ -480,7 +513,6 @@ void uploadAndApplySettings(const std::string& payload)
         }
     }
 
-    // Every open document reads the same store, so they all take the change.
     for (const std::shared_ptr<DocumentBroker>& broker : brokers)
     {
         // The callback runs on the broker's own poll, so it holds the broker weakly and
@@ -491,4 +523,16 @@ void uploadAndApplySettings(const std::string& payload)
                 docBroker->installUserPresets();
         });
     }
+}
+
+void uploadAndApplySettings(const std::string& payload)
+{
+    if (Desktop::uploadSettings(payload))
+        applySettingsToOpenDocuments();
+}
+
+void deleteAndApplySettings(const std::string& relPath)
+{
+    if (Desktop::deleteSettingsFile(relPath))
+        applySettingsToOpenDocuments();
 }

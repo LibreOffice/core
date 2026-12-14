@@ -869,6 +869,10 @@ class ViewController: NSViewController, WKScriptMessageHandlerWithReply, WKNavig
             COWrapper.uploadSettings(String(body.dropFirst("UPLOADSETTINGS ".count)))
             return (nil, nil)
         }
+        else if body.hasPrefix("DELETESETTINGS ") {
+            COWrapper.deleteSettings(String(body.dropFirst("DELETESETTINGS ".count)))
+            return (nil, nil)
+        }
         else if body == "GETUIZOOM" {
             return (Int(COWrapper.uiZoomPercent()), nil)
         }

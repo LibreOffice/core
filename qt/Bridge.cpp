@@ -1385,6 +1385,11 @@ QVariant Bridge::cool(const QString& messageStr)
         uploadAndApplySettings(tokens.substrFromToken(1));
         return {};
     }
+    else if (tokens.equals(0, "DELETESETTINGS"))
+    {
+        deleteAndApplySettings(tokens.substrFromToken(1));
+        return {};
+    }
     else if (tokens.equals(0, "FETCHSETTINGSFILE"))
     {
         auto result = Desktop::fetchSettingsFile(tokens.substrFromToken(1));

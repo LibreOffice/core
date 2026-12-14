@@ -2896,6 +2896,11 @@ void closeDetachedDocument(unsigned mobileAppDocId);
 /// one that reads it, applies it to every open document, so a setting saved now takes
 /// effect without reopening them. Called from the app's own thread.
 void uploadAndApplySettings(const std::string& payload);
+
+/// Deletes one settings file the Options dialog lists, by its path below the configuration
+/// folder, and, when the engine is the one that reads it, applies that to every open document
+/// the same way.
+void deleteAndApplySettings(const std::string& relPath);
 #endif
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

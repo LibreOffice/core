@@ -21,7 +21,7 @@ namespace SettingsPageMessages
 {
 /// Commands that the page sends without waiting for a reply.
 inline constexpr std::string_view ALLOWED_MESSAGES[] = {
-    "SETTINGSCLOSED", "SETUIZOOM", "UPLOADSETTINGS",
+    "DELETESETTINGS", "SETTINGSCLOSED", "SETUIZOOM", "UPLOADSETTINGS",
 };
 
 /// Commands that the page sends and then waits for a reply.

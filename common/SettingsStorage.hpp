@@ -32,9 +32,13 @@ namespace Desktop
     std::string getDataDir();
 
     // Stores one settings file the Options dialog has uploaded. Returns whether
-    // it belongs to the xcu group, the one the engine reads, so the caller knows
-    // whether there is anything to apply to the open documents.
+    // it belongs to a group the engine reads (xcu or wordbook).
     bool uploadSettings(const std::string& payload);
+
+    // Deletes one settings file, by its path below the configuration folder.
+    // Returns whether a file of a group the engine reads (xcu or wordbook) was
+    // deleted.
+    bool deleteSettingsFile(const std::string& relPath);
 
     FileResult fetchSettingsFile(const std::string& relPath);
 
