@@ -16,6 +16,12 @@
 #define LO_X86_SIMD_AVAILABLE
 #endif
 
+// Defined on 64-bit ARM, where every CPU has NEON, so code that uses it needs no compiler options
+// and no check at runtime.
+#if defined(__aarch64__) || defined(_M_ARM64)
+#define LO_ARM64_NEON_AVAILABLE
+#endif
+
 // Force inlining of SIMD helper functions called in tight loops, ensuring they
 // are inlined even in debug builds where the compiler would otherwise skip it.
 #if defined(_MSC_VER)

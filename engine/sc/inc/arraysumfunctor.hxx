@@ -76,6 +76,11 @@ static inline KahanSum executeFast(size_t& i, size_t nSize, const double* pCurre
     double fErr = 0.0;
     executeSSE2(i, nSize, pCurrent, fSum, fErr);
     return { fSum, fErr };
+#elif defined LO_ARM64_NEON_AVAILABLE
+    double fSum = 0.0;
+    double fErr = 0.0;
+    executeNEON(i, nSize, pCurrent, fSum, fErr);
+    return { fSum, fErr };
 #else
     return executeUnrolled(i, nSize, pCurrent);
 #endif

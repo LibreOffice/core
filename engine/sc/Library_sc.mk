@@ -1001,6 +1001,10 @@ $(eval $(call gb_Library_add_exception_objects,sc,\
     sc/source/core/tool/arraysumSSE2, $(CXXFLAGS_INTRINSICS_SSE2) \
 ))
 
+$(eval $(call gb_Library_add_exception_objects,sc,\
+    sc/source/core/tool/arraysumNEON \
+))
+
 ifeq ($(ENABLE_FORMULA_LOGGER),TRUE)
 $(eval $(call gb_Library_add_exception_objects,sc,\
     sc/source/core/tool/formulalogger \

@@ -40,7 +40,7 @@ StatisticalFunctionsTest::StatisticalFunctionsTest():
 
 void StatisticalFunctionsTest::testIntrinsicSums()
 {
-    // Checkout SSE2, AVX and AVX512 operations
+    // Checkout SSE2, AVX, AVX512 and NEON operations
     // Needs exactly 9 terms
     double summands[9] = { 0, 1, 2, 3, 4, 10, 20, 2, -1 };
     double* pCurrent = summands;
@@ -63,6 +63,12 @@ void StatisticalFunctionsTest::testIntrinsicSums()
     i = 0;
     fSum = 0.0; fErr = 0.0;
     sc::op::executeSSE2(i, 9, pCurrent, fSum, fErr);
+    CPPUNIT_ASSERT_EQUAL(42.0, KahanSum(fSum, fErr).get());
+    i = 0;
+#endif
+#ifdef LO_ARM64_NEON_AVAILABLE
+    double fSum = 0.0, fErr = 0.0;
+    sc::op::executeNEON(i, 9, pCurrent, fSum, fErr);
     CPPUNIT_ASSERT_EQUAL(42.0, KahanSum(fSum, fErr).get());
     i = 0;
 #endif

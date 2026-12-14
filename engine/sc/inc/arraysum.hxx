@@ -26,4 +26,12 @@ SC_DLLPUBLIC void executeAVX512F(size_t& i, size_t nSize, const double* pCurrent
 }
 #endif
 
+#ifdef LO_ARM64_NEON_AVAILABLE
+namespace sc::op
+{
+SC_DLLPUBLIC void executeNEON(size_t& i, size_t nSize, const double* pCurrent, double& outSum,
+                              double& outErr);
+}
+#endif
+
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
