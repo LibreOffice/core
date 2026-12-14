@@ -57,10 +57,7 @@ ConnectorShapePropertiesContext::onCreateContext(sal_Int32 aElementToken,
             break;
         }
         case XML_cNvPr:
-            mpConnectorShapePtr->setId(rAttribs.getStringDefaulted(XML_id));
-            mpConnectorShapePtr->setName(rAttribs.getStringDefaulted(XML_name));
-            mpConnectorShapePtr->setDescription(rAttribs.getStringDefaulted(XML_descr));
-            mpConnectorShapePtr->setTitle(rAttribs.getStringDefaulted(XML_title));
+            mpConnectorShapePtr->setNonVisualProperties(rAttribs);
             break;
         case XML_stCxn:
         {
