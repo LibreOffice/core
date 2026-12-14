@@ -243,6 +243,7 @@ window.L.Map.Settings = window.L.Handler.extend({
 
 		const options = {
 			prefix: 'iframe-settings',
+			modal: true,
 			titlebar: _('Options'),
 			modalButtons: [
 				{

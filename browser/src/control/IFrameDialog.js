@@ -19,6 +19,8 @@ window.L.IFrameDialog = window.L.Class.extend({
 	options: {
 		prefix: 'iframe-none',
 		method: 'get',
+		// Blocks mouse and keyboard use of the rest of the page while open
+		modal: false,
 		// Called instead of remove when the user closes the dialog with Escape or the close
 		// button of its title bar. It is then in charge of removing the dialog.
 		onUserClose: null
@@ -198,6 +200,16 @@ window.L.IFrameDialog = window.L.Class.extend({
 			this._draggable = null;
 		}
 		window.L.DomEvent.off(this._iframe, 'load', this.onLoad, this);
+		if (this._blockPageClicks) {
+			for (const type of this._blockedClickEvents)
+				window.removeEventListener(type, this._blockPageClicks, true);
+			document.removeEventListener('focusin', this._keepFocus, true);
+			window.removeEventListener('keydown', this._stopBodyKeys, true);
+			for (const [el, value] of this._pagePointerEvents)
+				el.style.pointerEvents = value;
+			this._pagePointerEvents = null;
+			this._blockPageClicks = null;
+		}
 		window.L.DomUtil.remove(this._container);
 		this._container = this._iframe = null;
 		app.map._iframeDialog = null;
@@ -232,6 +244,50 @@ window.L.IFrameDialog = window.L.Class.extend({
 		return elem && elem.style.display !== 'none';
 	},
 
+	_blockPage: function() {
+		const pageElements = Array.from(document.body.children).filter(
+			(el) => el !== this._container && el instanceof HTMLElement);
+		const isOnPage = (target) => target instanceof Node && pageElements.some((el) => el.contains(target));
+		// With pointer-events off, clicks outside land on <body>/<html>
+		const isBlocked = (target) =>
+			target === document.body || target === document.documentElement || isOnPage(target);
+		// No hover highlight or pointer cursor on the page
+		this._pagePointerEvents = pageElements.map((el) => [el, el.style.pointerEvents]);
+		for (const el of pageElements)
+			el.style.pointerEvents = 'none';
+		// Focus left on the page (e.g. the button that opened the dialog) would still take keys
+		if (document.activeElement && isOnPage(document.activeElement))
+			document.activeElement.blur();
+		// Block clicks on the page; mouse-up stays so dialog drags still end
+		this._blockedClickEvents = [
+			'pointerdown', 'mousedown', 'click', 'dblclick', 'auxclick', 'contextmenu',
+		];
+		this._blockPageClicks = (ev) => {
+			if (isBlocked(ev.target)) {
+				ev.stopPropagation();
+				ev.preventDefault();
+			}
+		};
+
+		for (const type of this._blockedClickEvents)
+			window.addEventListener(type, this._blockPageClicks, true);
+
+		// Tab must not leave the dialog
+		this._keepFocus = (ev) => {
+			if (isOnPage(ev.target))
+				this.focus();
+		};
+		document.addEventListener('focusin', this._keepFocus, true);
+		// Keys on <body> would reach the global shortcut handlers
+		this._stopBodyKeys = (ev) => {
+			if (ev.target === document.body || ev.target === document.documentElement)
+				ev.stopPropagation();
+		};
+		window.addEventListener('keydown', this._stopBodyKeys, true);
+		// Same when the dialog's own container has focus (e.g. after clicking its titlebar)
+		this._container.addEventListener('keydown', (ev) => ev.stopPropagation());
+	},
+
 	show: function () {
 		this._container.style.display = '';
 		if (this.options.titlebar && !this._container._leaflet_pos) {
@@ -242,6 +298,8 @@ window.L.IFrameDialog = window.L.Class.extend({
 			window.L.DomUtil.setPosition(this._container, pos);
 		}
 		app.map._iframeDialog = this;
+		if (this.options.modal && !this._blockPageClicks)
+			this._blockPage();
 		this.focus();
 	}
 });
