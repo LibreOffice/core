@@ -172,7 +172,6 @@ private:
     std::unique_ptr<weld::Button> m_xAutoCorrPB;
     std::unique_ptr<weld::CheckButton> m_xCheckGrammarCB;
     std::unique_ptr<weld::Button> m_xOptionsPB;
-    std::unique_ptr<weld::Button> m_xUndoPB;
     std::unique_ptr<weld::Button> m_xClosePB;
     std::unique_ptr<weld::Toolbar> m_xToolbar;
     std::unique_ptr<weld::CustomClientWeld> m_xSentenceEDWeld;
@@ -187,13 +186,14 @@ private:
     DECL_LINK(ExtClickHdl, weld::Button&, void);
     DECL_LINK(CancelHdl, weld::Button&, void);
     DECL_LINK(ModifyHdl, LinkParamNone*, void);
-    DECL_LINK(UndoHdl, weld::Button&, void);
     DECL_LINK(AddToDictSelectHdl, const OUString&, void);
     DECL_LINK(AddToDictClickHdl, weld::Button&, void);
     DECL_LINK(LanguageSelectHdl, weld::ComboBox&, void);
     DECL_LINK(DialogUndoHdl, SpellUndoAction_Impl&, void);
 
     void            AddToDictionaryExecute(const OUString& rItemId);
+    void            Undo();
+    void            EnableUndo(bool bEnable);
     void            StartSpellOptDlg_Impl();
     int             InitUserDicts();
     void            UpdateBoxes_Impl(bool bCallFromSelectHdl = false);

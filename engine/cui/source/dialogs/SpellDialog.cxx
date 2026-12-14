@@ -244,7 +244,6 @@ SpellDialog::SpellDialog(SpellDialogChildWindow* pChildWindow,
     , m_xAutoCorrPB(m_xBuilder->weld_button(u"autocorrect"_ustr))
     , m_xCheckGrammarCB(m_xBuilder->weld_check_button(u"checkgrammar"_ustr))
     , m_xOptionsPB(m_xBuilder->weld_button(u"options"_ustr))
-    , m_xUndoPB(m_xBuilder->weld_button(u"undo"_ustr))
     , m_xClosePB(m_xBuilder->weld_button(u"close"_ustr))
     , m_xToolbar(m_xBuilder->weld_toolbar(u"toolbar"_ustr))
 {
@@ -275,7 +274,6 @@ SpellDialog::SpellDialog(SpellDialogChildWindow* pChildWindow,
     m_xIgnorePB->connect_clicked(LINK( this, SpellDialog, IgnoreHdl ) );
     m_xIgnoreAllPB->connect_clicked(LINK( this, SpellDialog, IgnoreAllHdl ) );
     m_xIgnoreRulePB->connect_clicked(LINK( this, SpellDialog, IgnoreAllHdl ) );
-    m_xUndoPB->connect_clicked(LINK( this, SpellDialog, UndoHdl ) );
 
     m_xAutoCorrPB->connect_clicked( LINK( this, SpellDialog, ExtClickHdl ) );
     m_xCheckGrammarCB->connect_toggled( LINK( this, SpellDialog, CheckGrammarHdl ));
@@ -430,7 +428,7 @@ void SpellDialog::SpellContinue_Impl(std::unique_ptr<UndoChangeGroupGuard>* pGua
     {
         //remove undo if a new sentence is active
         m_xSentenceED->ResetUndo();
-        m_xUndoPB->set_sensitive(false);
+        EnableUndo(false);
     }
 }
 
@@ -441,7 +439,7 @@ void SpellDialog::Initialize()
     m_xAutoCorrPB->set_visible(rParent.HasAutoCorrection());
     SpellContinue_Impl(nullptr);
     m_xSentenceED->ResetUndo();
-    m_xUndoPB->set_sensitive(false);
+    EnableUndo(false);
 
     // get current language
     UpdateBoxes_Impl();
@@ -716,11 +714,16 @@ IMPL_LINK( SpellDialog, IgnoreAllHdl, weld::Button&, rButton, void )
     SpellContinue_Impl(&xGuard);
 }
 
-IMPL_LINK_NOARG(SpellDialog, UndoHdl, weld::Button&, void)
+void SpellDialog::Undo()
 {
     m_xSentenceED->Undo();
     if(!m_xSentenceED->GetUndoActionCount())
-        m_xUndoPB->set_sensitive(false);
+        EnableUndo(false);
+}
+
+void SpellDialog::EnableUndo(bool bEnable)
+{
+    m_xToolbar->set_item_sensitive(u"undo"_ustr, bEnable);
 }
 
 
@@ -1074,12 +1077,12 @@ void SpellDialog::InvalidateDialog()
         m_xAddToDictPB.get(),
         m_xChangePB.get(),
         m_xChangeAllPB.get(),
-        m_xAutoCorrPB.get(),
-        m_xUndoPB.get()
+        m_xAutoCorrPB.get()
     };
     for (weld::Widget* pWidget : aDisableArr)
         if (pWidget)
             pWidget->set_sensitive(false);
+    EnableUndo(false);
 
     SfxModelessDialogController::Deactivate();
 }
@@ -1182,7 +1185,7 @@ bool SpellDialog::GetNextSentence_Impl(std::unique_ptr<UndoChangeGroupGuard>* pG
         if(!bHasReplaced)
             m_xSentenceED->ClearModifyFlag();
         m_xSentenceED->ResetUndo();
-        m_xUndoPB->set_sensitive(false);
+        EnableUndo(false);
         bRet = nStartPosition > 0;
     }
     return bRet;
@@ -1711,6 +1714,8 @@ IMPL_LINK(SentenceEditWindow_Impl, ToolbarHdl, const OUString&, rCurItemId, void
                 InsertTextAtSelection(sText);
         }
     }
+    else if (rCurItemId == "undo")
+        m_pSpellDialog->Undo();
     else if (rCurItemId == "insert")
     {
         auto xMap = std::make_shared<SvxCharacterMap>(m_pSpellDialog->getDialog(), nullptr, nullptr);
@@ -1847,7 +1852,7 @@ bool SentenceEditWindow_Impl::MarkNextError( bool bIgnoreCurrentError, const cpo
         pSpellDialog->m_xChangeAllPB->set_sensitive(bRet);
 
         pSpellDialog->m_xSentenceED->ResetUndo();
-        pSpellDialog->m_xUndoPB->set_sensitive(false);
+        pSpellDialog->EnableUndo(false);
     }
     return bRet;
 }
@@ -2217,7 +2222,7 @@ void SentenceEditWindow_Impl::AddUndoAction( std::unique_ptr<SfxUndoAction> pAct
 {
     EditUndoManager& rUndoMgr = m_xEditEngine->GetUndoManager();
     rUndoMgr.AddUndoAction(std::move(pAction));
-    GetSpellDialog()->m_xUndoPB->set_sensitive(true);
+    GetSpellDialog()->EnableUndo(true);
 }
 
 size_t SentenceEditWindow_Impl::GetUndoActionCount() const
