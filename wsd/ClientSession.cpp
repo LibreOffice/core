@@ -5451,9 +5451,9 @@ bool ClientSession::handleKitToClientMessage(const std::shared_ptr<Message>& pay
                 if (object->get("commandName").toString() == ".uno:Save")
                 {
                     // A later save writes the edits of this one too. Its result ends the save,
-                    // starts the upload and goes to the client. A replaced save always has a
-                    // later save, even one that a save timeout no longer counts.
-                    if (docBroker->skipEarlierSaveResult() || object->optValue("replaced", false))
+                    // starts the upload and goes to this client too.
+                    if (docBroker->skipEarlierSaveResult(getId(),
+                                                         object->optValue("replaced", false)))
                         return true;
 
                     // Capture isNextSaveAutosave flag before calling handleSaveResponse as it will reset the value!
@@ -5464,14 +5464,14 @@ bool ClientSession::handleKitToClientMessage(const std::shared_ptr<Message>& pay
                     // Save to Storage and log result.
                     docBroker->handleSaveResponse(client_from_this(), object);
 
+                    // create new payload with the updated JSON
+                    std::ostringstream oss;
+                    object->stringify(oss);
+                    const std::string updatedMessage = "unocommandresult: " + oss.str();
                     if (!isCloseFrame())
-                    {
-                        // create new payload with the updated JSON
-                        std::ostringstream oss;
-                        object->stringify(oss);
-                        const std::string updatedMessage = "unocommandresult: " + oss.str();
                         forwardToClient(std::make_shared<Message>(updatedMessage, Message::Dir::Out));
-                    }
+
+                    docBroker->sendSaveResultToSkippedSessions(updatedMessage, getId());
 
                     return true;
                 }

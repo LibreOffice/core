@@ -478,8 +478,14 @@ public:
     bool isNextSaveAutosave() const;
 
     /// Returns true for the result of a save that a later save follows, and counts that result
-    /// off. Returns false for the result of the last save sent.
-    bool skipEarlierSaveResult();
+    /// off. Returns false for the result of the last save sent. A replaced result always has a
+    /// later save. The session of a skipped result gets the result of the last save.
+    bool skipEarlierSaveResult(const std::string& sessionId, bool replaced);
+
+    /// Sends the result of the last save to the sessions whose earlier save results were skipped,
+    /// except the session given, which has the result already.
+    void sendSaveResultToSkippedSessions(const std::string& message,
+                                         const std::string& exceptSessionId);
 
     /// Handle the save response from Core and upload to storage as necessary.
     /// Also notifies clients of the result.
@@ -923,7 +929,8 @@ public:
     }
 
     /// User wants to issue a save on the document. While a save runs, the save is sent only when
-    /// there was input that may modify the document after the last save request.
+    /// there was input that may modify the document after the last save request. A save that is
+    /// not sent gets the result of the last save.
     bool manualSave(const std::shared_ptr<ClientSession>& session, bool dontTerminateEdit,
                     bool dontSaveIfUnmodified, const std::string& extendedData);
 
@@ -1454,8 +1461,12 @@ private:
     /// Send the error message about failed upload
     void reportUploadToStorageFailed(std::string_view reason = {});
 
-    /// Forgets the saves sent while another save ran. Their results are not counted any more.
+    /// Forgets the saves sent while another save ran, and the sessions whose save results were
+    /// skipped. Their results are not counted any more.
     void clearSavesWaitingInKit();
+
+    /// Adds a session to the sessions that get the result of the last save, once.
+    void addSessionOfSkippedSave(const std::string& sessionId);
 
     /// Sends the .uno:Save command to LoKit.
     bool sendUnoSave(const std::shared_ptr<ClientSession>& session, bool dontTerminateEdit = true,
@@ -2733,6 +2744,10 @@ private:
     /// The number of saves sent while another save ran, whose results have not come yet. Their
     /// results come after the result of the running save, in the order the saves were sent.
     std::size_t _savesWaitingInKit;
+
+    /// The sessions whose save results were skipped, or whose saves were not sent because a save
+    /// ran, since the last save result was handled.
+    std::vector<std::string> _sessionsOfSkippedSaves;
 
     /// Whether we know that our last upload did not reach storage. When we do,
     /// any change in storage is somebody else's. When we don't, our own upload

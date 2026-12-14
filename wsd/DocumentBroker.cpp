@@ -3786,17 +3786,28 @@ bool DocumentBroker::isNextSaveAutosave() const
     return _nextStorageAttrs.isAutosave();
 }
 
-bool DocumentBroker::skipEarlierSaveResult()
+bool DocumentBroker::skipEarlierSaveResult(const std::string& sessionId, bool replaced)
 {
     ASSERT_CORRECT_THREAD();
 
-    if (_savesWaitingInKit == 0)
+    if (_savesWaitingInKit == 0 && !replaced)
         return false;
 
-    LOG_DBG("Save result for docKey [" << _docKey << "] is followed by " << _savesWaitingInKit
-                                       << " more");
-    --_savesWaitingInKit;
+    LOG_DBG("Save result for docKey [" << _docKey << "] of session [" << sessionId
+                                       << "] is followed by " << _savesWaitingInKit << " more");
+    if (_savesWaitingInKit > 0)
+        --_savesWaitingInKit;
+
+    addSessionOfSkippedSave(sessionId);
     return true;
+}
+
+void DocumentBroker::addSessionOfSkippedSave(const std::string& sessionId)
+{
+    if (!sessionId.empty() &&
+        std::find(_sessionsOfSkippedSaves.begin(), _sessionsOfSkippedSaves.end(), sessionId) ==
+            _sessionsOfSkippedSaves.end())
+        _sessionsOfSkippedSaves.push_back(sessionId);
 }
 
 void DocumentBroker::clearSavesWaitingInKit()
@@ -3804,6 +3815,28 @@ void DocumentBroker::clearSavesWaitingInKit()
     ASSERT_CORRECT_THREAD();
 
     _savesWaitingInKit = 0;
+    _sessionsOfSkippedSaves.clear();
+}
+
+void DocumentBroker::sendSaveResultToSkippedSessions(const std::string& message,
+                                                     const std::string& exceptSessionId)
+{
+    ASSERT_CORRECT_THREAD();
+
+    const std::vector<std::string> sessionIds = std::move(_sessionsOfSkippedSaves);
+    _sessionsOfSkippedSaves.clear();
+    for (const std::string& sessionId : sessionIds)
+    {
+        if (sessionId == exceptSessionId)
+            continue;
+
+        const auto it = _sessions.find(sessionId);
+        if (it == _sessions.end())
+            continue;
+
+        LOG_DBG("Sending the result of the last save to session [" << sessionId << ']');
+        it->second->enqueueSendMessage(std::make_shared<Message>(message, Message::Dir::Out));
+    }
 }
 
 void DocumentBroker::handleSaveResponse(const std::shared_ptr<ClientSession>& session,
@@ -5504,6 +5537,9 @@ bool DocumentBroker::manualSave(const std::shared_ptr<ClientSession>& session,
     {
         LOG_DBG("Document [" << _docKey << "] is currently saving and has no input since that "
                                            "save was asked for, so it does not issue another save");
+        // The running save has every edit of this session, so its result is the result of this
+        // save too.
+        addSessionOfSkippedSave(session->getId());
         return false;
     }
 
@@ -9171,10 +9207,12 @@ bool DocumentBroker::forwardToClient(const std::shared_ptr<Message>& payload)
                 return true;
             }
 #endif
-            // The result of a save still counts when the session that asked for it is gone.
+            // The result of a save still counts when the session that asked for it is gone. The
+            // last save result is not handled then, so no session gets it.
             if (payload->firstTokenMatches("unocommandresult:") &&
-                payload->contains("\".uno:Save\""))
-                skipEarlierSaveResult();
+                payload->contains("\".uno:Save\"") &&
+                !skipEarlierSaveResult(std::string(), payload->contains("\"replaced\"")))
+                _sessionsOfSkippedSaves.clear();
 
             LOG_WRN("Client session [" << sid << "] not found to forward message: "
                                        << (Anonymizer::enabled() ? "..." : payload->abbr()));
@@ -10402,6 +10440,7 @@ void DocumentBroker::dumpState(std::ostream& os)
     os << "\n  SaveManager:";
     _saveManager.dumpState(os, "\n    ");
     os << "\n    saves waiting in kit: " << _savesWaitingInKit;
+    os << "\n    sessions of skipped saves: " << _sessionsOfSkippedSaves.size();
 
     os << "\n  StorageManager:";
     _storageManager.dumpState(os, "\n    ");

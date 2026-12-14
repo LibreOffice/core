@@ -26,6 +26,9 @@ enum class DuringSave
     EditAndSwitchToViewing, ///< Types 'b' and switches to viewing mode, which saves first.
     EditSaveAndOtherViewTypes, ///< Types 'b' and saves, then the second view types 'c'.
     MoveAndSwitchToViewing, ///< Moves the cursor and switches to viewing mode, which saves first.
+    /// The second view types 'b' and saves, then the first view types 'c' and saves.
+    TwoViewsEditAndSave,
+    OtherViewSaves, ///< The second view saves with no edit.
 };
 
 /// A save made while the previous save still runs reaches storage when it has an edit, and is
@@ -43,8 +46,49 @@ class UnitWOPISaveDuringSave : public WopiSaveTest
     /// The results of saves that a newer save replaced in the Kit.
     std::atomic<int> _replacedResults;
 
+    /// The .uno:Save results that the clients got.
+    std::atomic<int> _clientSaveResults;
+
+    std::atomic<bool> _uploaded;
+
+    std::atomic<bool> _passed;
+
     /// The number of saves that a newer save replaces.
-    int expectedReplacedResults() const { return _duringSave == DuringSave::SaveTwice ? 0 : 1; }
+    int expectedReplacedResults() const
+    {
+        switch (_duringSave)
+        {
+            case DuringSave::SaveTwice:
+            case DuringSave::OtherViewSaves:
+                return 0;
+            case DuringSave::TwoViewsEditAndSave:
+                return 2;
+            default:
+                return 1;
+        }
+    }
+
+    /// Each view that asked for a save gets one result.
+    int expectedClientSaveResults() const
+    {
+        return _duringSave == DuringSave::TwoViewsEditAndSave ||
+                       _duringSave == DuringSave::OtherViewSaves
+                   ? 2
+                   : 1;
+    }
+
+    /// The test passes when the upload has come and every view has its save result.
+    void passWhenDone()
+    {
+        if (!_uploaded || _clientSaveResults < expectedClientSaveResults() ||
+            _passed.exchange(true))
+            return;
+
+        LOK_ASSERT_EQUAL_MESSAGE("Each view that asked for a save gets one result",
+                                 expectedClientSaveResults(), _clientSaveResults.load());
+        releaseSaves();
+        passTest("The upload has every edit saved");
+    }
 
 public:
     UnitWOPISaveDuringSave(const std::string& name, DuringSave duringSave, bool secondView)
@@ -53,6 +97,9 @@ public:
         , _secondView(secondView)
         , _secondViewLoading(false)
         , _replacedResults(0)
+        , _clientSaveResults(0)
+        , _uploaded(false)
+        , _passed(false)
     {
     }
 
@@ -68,7 +115,7 @@ public:
                                  expectedReplacedResults(), _replacedResults.load());
         LOK_ASSERT_MESSAGE("Two save children never run at the same time",
                            !haveSaveChildrenOverlapped());
-        if (_duringSave == DuringSave::SaveTwice)
+        if (_duringSave == DuringSave::SaveTwice || _duringSave == DuringSave::OtherViewSaves)
         {
             LOK_ASSERT_MESSAGE("The upload has the edit",
                                getUploadedDocument().find('a') != std::string::npos);
@@ -93,6 +140,16 @@ public:
             LOK_ASSERT_EQUAL_MESSAGE("Each save has one result, one of them replaced", 2,
                                      _saveResults.load());
         }
+        else if (_duringSave == DuringSave::TwoViewsEditAndSave)
+        {
+            const std::string document = getUploadedDocument();
+            LOK_ASSERT_MESSAGE("The upload has the edits of both views",
+                               document.find('a') != std::string::npos &&
+                                   document.find('b') != std::string::npos &&
+                                   document.find('c') != std::string::npos);
+            LOK_ASSERT_EQUAL_MESSAGE("Each save has one result, two of them replaced", 3,
+                                     _saveResults.load());
+        }
         else
         {
             LOK_ASSERT_MESSAGE("The upload has both edits",
@@ -101,9 +158,25 @@ public:
                                      _saveResults.load());
         }
 
-        releaseSaves();
-        passTest("The upload has every edit saved");
+        _uploaded = true;
+        passWhenDone();
         return nullptr;
+    }
+
+    bool onFilterSendWebSocketMessage(const std::string_view message, const WSOpCode code,
+                                      const bool flush, int& unitReturn) override
+    {
+        WopiSaveTest::onFilterSendWebSocketMessage(message, code, flush, unitReturn);
+
+        if (!isFinished() && message.starts_with("unocommandresult:") &&
+            message.find("\".uno:Save\"") != std::string_view::npos)
+        {
+            TST_LOG("Save result to a client " << ++_clientSaveResults << ": [" << message
+                                               << ']');
+            passWhenDone();
+        }
+
+        return false;
     }
 
     bool filterSessionInput(Session* session, const char* buffer, std::size_t length,
@@ -121,8 +194,20 @@ public:
             case DuringSave::MoveAndSwitchToViewing:
                 // The Kit holds the later save until the last save replaces the running one.
                 break;
+            case DuringSave::TwoViewsEditAndSave:
+                // The edit of the second view comes after the first save request.
+                if (message.starts_with("save ") && _saveRequests == 1)
+                {
+                    typeCharacter('b', 1);
+                    WSD_CMD_BY_CONNECTION_INDEX(
+                        1, "save dontTerminateEdit=0 dontSaveIfUnmodified=0");
+                }
+                break;
             case DuringSave::SaveTwice:
                 lastRequest = message.starts_with("save ") && _saveRequests == 3;
+                break;
+            case DuringSave::OtherViewSaves:
+                lastRequest = message.starts_with("save ") && _saveRequests == 2;
                 break;
             case DuringSave::EditSaveAndOtherViewTypes:
                 // The second save goes to the Kit now, so the input of the second view reaches
@@ -157,6 +242,13 @@ public:
             {
                 const int replacedResults = ++_replacedResults;
                 TST_LOG("Replaced save result " << replacedResults);
+
+                // The edit of the first view comes after the save of the second view.
+                if (_duringSave == DuringSave::TwoViewsEditAndSave && replacedResults == 1)
+                {
+                    typeCharacter('c');
+                    WSD_CMD("save dontTerminateEdit=0 dontSaveIfUnmodified=0");
+                }
 
                 if (_duringSave != DuringSave::EditSaveAndOtherViewTypes &&
                     replacedResults == expectedReplacedResults())
@@ -227,13 +319,19 @@ protected:
                 WSD_CMD("key type=up char=0 key=1026");
                 WSD_CMD("setviewreadonly value=true");
                 break;
+            case DuringSave::OtherViewSaves:
+                WSD_CMD_BY_CONNECTION_INDEX(1, "save dontTerminateEdit=0 dontSaveIfUnmodified=0");
+                break;
+            case DuringSave::TwoViewsEditAndSave:
+                // The next edits and saves follow the progress of the saves.
+                break;
         }
     }
 };
 
 UnitBase** unit_create_wsd_multi(void)
 {
-    return new UnitBase* [7]
+    return new UnitBase* [9]
     {
         new UnitWOPISaveDuringSave("UnitWOPISaveDuringSave", DuringSave::EditAndSave,
                                    /*secondView=*/false),
@@ -247,6 +345,10 @@ UnitBase** unit_create_wsd_multi(void)
                                        DuringSave::EditSaveAndOtherViewTypes, /*secondView=*/true),
             new UnitWOPISaveDuringSave("UnitWOPIMoveDuringSaveThenSwitchToViewing",
                                        DuringSave::MoveAndSwitchToViewing, /*secondView=*/true),
+            new UnitWOPISaveDuringSave("UnitWOPITwoViewsSaveDuringSave",
+                                       DuringSave::TwoViewsEditAndSave, /*secondView=*/true),
+            new UnitWOPISaveDuringSave("UnitWOPIOtherViewSavesDuringSave",
+                                       DuringSave::OtherViewSaves, /*secondView=*/true),
             nullptr
     };
 }
