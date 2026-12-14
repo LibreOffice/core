@@ -34,6 +34,7 @@ $(eval $(call gb_CppunitTest_use_libraries,sw_core_fields, \
     tl \
     svl \
     svxcore \
+    editeng \
 ))
 
 $(eval $(call gb_CppunitTest_use_externals,sw_core_fields,\
