@@ -30,8 +30,9 @@ describe('Compact view: the document button and a hidden menu bar', function () 
 	});
 
 	afterEach(function () {
-		const errors = page?.errors;
-		page?.close();
+		if (!page) return;
+		const errors = page.errors;
+		page.close();
 		nodeassert.deepEqual(errors, [], 'the page reported no errors');
 	});
 
