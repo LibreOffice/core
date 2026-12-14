@@ -12,8 +12,9 @@
 /* global _ */
 
 /*
- * The page that covers the editor until the user signs in to open a protected document. Its
- * button opens the sign-in window, because a browser opens a window only for a click.
+ * The page that covers the editor until the user signs in, to open a protected document or to
+ * go on saving one. Its button opens the sign-in window, because a browser opens a window only
+ * for a click.
  */
 
 namespace SignInPage {
@@ -22,15 +23,20 @@ namespace SignInPage {
   let button: HTMLElement | null = null;
   let signInAddress = '';
   let signInWindow: Window | null = null;
+  let signInAgain = false;
+  let inertElements: HTMLElement[] = [];
 
   export function isShown(): boolean {
     return page !== null;
   }
 
-  // Shows the page for a sign-in at address. retry says that the last sign-in did not succeed.
-  export function show(address: string, retry: boolean): void {
+  // Shows the page for a sign-in at address. retry says that the last sign-in did not succeed,
+  // and again that the document is loaded.
+  export function show(address: string, retry: boolean, again: boolean): void {
     hide();
     signInAddress = window.sanitizeUrl(address);
+    signInAgain = again;
+    if (again) setDocumentInert(true);
 
     status = (
       <p class="sign-in-page-status" role="status">
@@ -62,10 +68,14 @@ namespace SignInPage {
             alt=""
           />
           <h1 id="sign-in-page-title" class="sign-in-page-title">
-            {_('This document is protected')}
+            {again ?
+              _('Your sign-in has expired')
+            : _('This document is protected')}
           </h1>
           <p id="sign-in-page-message" class="sign-in-page-message">
-            {_('Sign in to open it.')}
+            {again ?
+              _('Sign in again to save the document.')
+            : _('Sign in to open it.')}
           </p>
           {retry ?
             <p class="sign-in-page-error" role="alert">
@@ -91,6 +101,28 @@ namespace SignInPage {
     page = null;
     status = null;
     button = null;
+    if (signInAgain) {
+      signInAgain = false;
+      setDocumentInert(false);
+      app.map.focus();
+    }
+  }
+
+  // Focus and typed keys stay out of the loaded document and its toolbars while the page
+  // covers them.
+  function setDocumentInert(inert: boolean): void {
+    if (inert) {
+      for (const element of Array.from(document.body.children)) {
+        if (element instanceof HTMLElement && !element.inert) {
+          element.inert = true;
+          inertElements.push(element);
+        }
+      }
+      return;
+    }
+
+    for (const element of inertElements) element.inert = false;
+    inertElements = [];
   }
 
   // The sign-in is a window of its own, because identity providers refuse to be shown in a frame.
@@ -137,6 +169,8 @@ namespace SignInPage {
     // The server asks for a new sign-in when the answer is not one that it can use.
     const query = e.data.Query;
     const usable = typeof query === 'string' && /^\S+$/.test(query);
+    // A client that went idle while the user signed in sends nothing until it is active.
+    app.idleHandler.notifyActive();
     app.socket.sendMessage(usable ? 'signin ' + query : 'signin');
     if (status) status.textContent = _('Signing in...');
   }

@@ -2352,7 +2352,7 @@ body.slideshow-presenting-in-window .jsdialog-window.modalpopup {
 	white-space: nowrap;
 }
 
-/* the page that asks the user to sign in before a protected document loads */
+/* the page that asks the user to sign in, before or over a protected document */
 .sign-in-page {
 	position: fixed;
 	inset: 0;
