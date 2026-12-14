@@ -2213,10 +2213,10 @@ void WhiteBoxTests::testThumbnailParseSizeList()
 
 void WhiteBoxTests::testParseThumbnailSizes()
 {
-    constexpr auto testname = __func__;
+    constexpr std::string_view testname = __func__;
 
     // The sizes read from a CheckFileInfo body, joined with commas.
-    const auto sizes = [](const std::string& json)
+    const auto sizes = [testname](const std::string& json)
     {
         Poco::JSON::Object::Ptr object;
         LOK_ASSERT(JsonUtil::parseJSON(json, object));
