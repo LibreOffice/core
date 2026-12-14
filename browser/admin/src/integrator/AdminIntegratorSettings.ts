@@ -3356,6 +3356,25 @@ class SettingIframe {
 		return dot > 0 ? name.slice(0, dot) : name;
 	}
 
+	// After an item of a list is deleted, the focus goes to the item that took
+	// its place, or to the one before it when the deleted item was the last.
+	// From an empty list it goes to the first button of the section.
+	private focusAfterDelete(listId: string, index: number): void {
+		const list = listId ? document.getElementById(listId) : null;
+		if (!list) return;
+		const items = list.querySelectorAll('li');
+		if (items.length) {
+			items[Math.min(index, items.length - 1)]
+				.querySelector<HTMLElement>('.delete-icon')
+				?.focus();
+		} else {
+			list
+				.closest('.section')
+				?.querySelector<HTMLElement>('.inline-button')
+				?.focus();
+		}
+	}
+
 	private createListItemAnchor(fileName: string): HTMLDivElement {
 		const anchor = document.createElement('div');
 		anchor.classList.add('list-item__anchor');
@@ -3405,11 +3424,18 @@ class SettingIframe {
 				_('Delete'),
 				['button--vue-secondary', 'delete-icon'],
 				async (button) => {
+					const listItem = button.closest('li');
+					const listId = listItem?.parentElement?.id || '';
+					const index =
+						listItem?.parentElement ?
+							Array.from(listItem.parentElement.children).indexOf(listItem)
+						:	0;
 					try {
 						const fileId =
 							this.settingConfigBasePath() + category + '/' + fileName;
 						await this.settingsStorage.deleteSettingsConfig(fileId);
 						await this.fetchAndPopulateSharedConfigs();
+						this.focusAfterDelete(listId, index);
 					} catch (error: unknown) {
 						SettingIframe.showErrorModal(
 							_(

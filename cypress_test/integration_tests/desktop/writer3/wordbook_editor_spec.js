@@ -1,4 +1,4 @@
-/* global describe it cy beforeEach require Cypress */
+/* global describe it cy beforeEach require Cypress expect */
 
 const helper = require('../../common/helper');
 const ceHelper = require('../../common/contenteditable_helper');
@@ -106,6 +106,29 @@ describe(['tagdesktop'], 'Editing the custom dictionaries.', function() {
 			.should('contain', '<prop oor:name="ActiveDictionaries" oor:op="fuse"><value>')
 			.and('contain', '<it>en-US.dic</it>')
 			.and('not.contain', 'technical.dic');
+	});
+
+	it('After a delete, the focus is on the dictionary that took its place.', function() {
+		const emptyDictionary = 'OOoUserDict1\nlang: <none>\ntype: positive\n---\n';
+		cy.writeFile(userStore + '/alpha.dic', emptyDictionary);
+		cy.writeFile(userStore + '/beta.dic', emptyDictionary);
+		openDictionaries();
+		let deletedIndex = -1;
+		settingsBody().contains('#wordbookList .list-item-content__name', 'alpha [All]')
+			.closest('li').invoke('index').then(function(index) {
+				deletedIndex = index;
+			});
+		settingsBody().contains('#wordbookList .list-item-content__name', 'alpha [All]')
+			.closest('li').find('.delete-icon').click();
+
+		settingsBody().find('#wordbookList').should('not.contain.text', 'alpha [All]');
+		settingsBody().should(function(body) {
+			const doc = (body[0] || body).ownerDocument;
+			const focused = doc.activeElement;
+			const items = Array.from(doc.querySelectorAll('#wordbookList li'));
+			expect(focused.classList.contains('delete-icon')).to.equal(true);
+			expect(items.indexOf(focused.closest('li'))).to.equal(Math.min(deletedIndex, items.length - 1));
+		});
 	});
 
 	it('The menu of a misspelled word opens the dictionaries in Options.', function() {
