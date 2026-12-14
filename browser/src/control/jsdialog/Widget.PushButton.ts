@@ -47,6 +47,8 @@ JSDialog.pushButton = function (
 		parentContainer,
 	); // need for locking overlay
 	wrapper.id = data.id;
+	// A button that expands fills the width of its grid column.
+	if (data.hexpand) window.L.DomUtil.addClass(wrapper, 'ui-pushbutton-hexpand');
 
 	const pushbutton = window.L.DomUtil.create(
 		'button',

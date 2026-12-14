@@ -224,6 +224,12 @@ button.jsdialog[disabled] img {
 	border-color: var(--color-border-darker);
 }
 
+/* A button that expands fills the width of its grid column, so a column of such buttons has one
+ * width and one edge. */
+.ui-pushbutton-wrapper.ui-pushbutton-hexpand > .ui-pushbutton {
+	flex-grow: 1;
+}
+
 .button:focus-visible,
 .ui-pushbutton:focus-visible {
 	outline: 2px solid rgb(var(--doc-type, 11, 135, 231));
