@@ -16,6 +16,7 @@ interface WordbookFile {
 	headerType: string; // eg. "OOoUserDict1"
 	language: string; // the value after "lang:" (eg. "<none>")
 	dictType: string; // the value after "type:" (eg. "positive")
+	title?: string; // the value after "title:", the name the dictionary is shown under
 	words: string[]; // list of dictionary words
 }
 
@@ -476,12 +477,16 @@ class WordBook {
 						return;
 					}
 					const headerType = lines[0].trim();
-					const languageMatch = lines[1].trim().match(/^lang:\\s*(.*)$/i);
-					const language = languageMatch ? languageMatch[1].trim() : '';
-					const typeMatch = lines[2].trim().match(/^type:\\s*(.*)$/i);
-					const dictType = typeMatch ? typeMatch[1].trim() : '';
+					const header = lines.slice(1, delimiterIndex).map(line => line.trim());
+					const tag = (name) => {
+						const line = header.find(line => line.toLowerCase().startsWith(name + ':'));
+						return line === undefined ? undefined : line.slice(name.length + 1).trim();
+					};
+					const language = tag('lang') || '';
+					const dictType = tag('type') || '';
+					const title = tag('title');
 					const words = lines.slice(delimiterIndex + 1).filter(line => line.trim() !== '');
-					self.postMessage({ result: { headerType, language, dictType, words } });
+					self.postMessage({ result: { headerType, language, dictType, title, words } });
 				};
 			`;
 			const blob = new Blob([workerCode], { type: 'application/javascript' });
@@ -667,6 +672,7 @@ class WordBook {
 			`lang: ${wordbook.language}`,
 			`type: ${wordbook.dictType}`,
 		];
+		if (wordbook.title) header.push(`title: ${wordbook.title}`);
 		return [...header, '---', ...wordbook.words].join('\n');
 	}
 

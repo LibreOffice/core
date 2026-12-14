@@ -3206,6 +3206,60 @@ class SettingIframe {
 		});
 	}
 
+	// Shows each dictionary of the user under its title, or its file name
+	// without the extension, and the language it checks. The file name stays
+	// in the tooltip.
+	private async labelUserDictionaries(items: ConfigItem[]): Promise<void> {
+		const names = document.querySelectorAll<HTMLElement>(
+			'#wordbookList .list-item-content__name',
+		);
+		await Promise.all(
+			items.map(async (item, index) => {
+				const nameEl = names[index];
+				if (!nameEl) return;
+				const fileName = this.getFilename(item.uri, false);
+				try {
+					const content = await this.settingsStorage.fetchSettingFile(item.uri);
+					if (!content) return;
+					const wordbook = await this.wordbook.parseWordbookFileAsync(content);
+					nameEl.textContent = this.dictionaryLabel(
+						wordbook.title ?? this.withoutExtension(fileName),
+						wordbook.language,
+					);
+					nameEl.title = fileName;
+				} catch (error) {
+					console.error('Could not read the dictionary ' + fileName, error);
+				}
+			}),
+		);
+	}
+
+	// A dictionary is shown as its name and, in brackets, the language it
+	// checks, as "technical [All]".
+	private dictionaryLabel(name: string, language: string): string {
+		return name + ' [' + this.languageName(language) + ']';
+	}
+
+	// The name of a language in the language of the user interface.
+	private languageName(tag: string): string {
+		if (!tag || tag === '<none>') return _('All');
+		try {
+			const names = new Intl.DisplayNames([document.documentElement.lang], {
+				type: 'language',
+			});
+			return names.of(tag) || tag;
+		} catch (error) {
+			return tag;
+		}
+	}
+
+	// A file name, or the name the engine gives a dictionary with a title,
+	// without what follows its last dot.
+	private withoutExtension(name: string): string {
+		const dot = name.lastIndexOf('.');
+		return dot > 0 ? name.slice(0, dot) : name;
+	}
+
 	private createListItemAnchor(fileName: string): HTMLDivElement {
 		const anchor = document.createElement('div');
 		anchor.classList.add('list-item__anchor');
@@ -6159,8 +6213,10 @@ class SettingIframe {
 			this._wordbookFileNames = (data.wordbook || []).map((item) =>
 				this.getFilename(item.uri, false),
 			);
-			if (data.wordbook)
+			if (data.wordbook) {
 				this.populateList('wordbookList', data.wordbook, '/wordbook');
+				this.labelUserDictionaries(data.wordbook);
+			}
 			if (data.xcu) this.populateList('XcuList', data.xcu, '/xcu');
 			if (data.themes) this.populateList('themesList', data.themes, '/themes');
 			if (data.extensions)

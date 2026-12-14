@@ -11,7 +11,8 @@ describe(['tagdesktop'], 'Editing the custom dictionaries.', function() {
 	// test/TestWopiFileServer.hpp.
 	const userId = 'wordbook-editor';
 	const userQuery = 'userid=' + userId;
-	const storedWordbook = Cypress.env('PRESETS_ROOT') + '/user/u-' + userId + '/travel.dic';
+	const userStore = Cypress.env('PRESETS_ROOT') + '/user/u-' + userId;
+	const storedWordbook = userStore + '/travel.dic';
 
 	function settingsBody() {
 		return cy.cframe()
@@ -82,6 +83,15 @@ describe(['tagdesktop'], 'Editing the custom dictionaries.', function() {
 		settingsBody().find('.wordbook-import-status').should('have.text', '');
 		settingsBody().find('.modal .dic-button-container .button-primary').click();
 		cy.readFile(storedWordbook).should('eq', 'OOoUserDict1\nlang: <none>\ntype: positive\n---');
+	});
+
+	it('A dictionary is listed under its title and language.', function() {
+		cy.writeFile(userStore + '/travel.dic',
+			'OOoUserDict1\nlang: de-DE\ntype: positive\ntitle: Reisen und Orte\n---\nZzquixotry\n');
+		openDictionaries();
+
+		settingsBody().contains('#wordbookList .list-item-content__name', 'Reisen und Orte [German (Germany)]')
+			.should('have.attr', 'title', 'travel.dic');
 	});
 
 	it('The menu of a misspelled word opens the dictionaries in Options.', function() {
