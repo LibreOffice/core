@@ -152,10 +152,11 @@ uno::Reference< xml::crypto::XDigestContext > ZipFile::StaticGetDigestContextFor
 namespace
 {
 // The export writes at most 600000 PBKDF2 iterations, and Argon2id with 3 passes, 64 MiB and 4
-// lanes. These limits are far above that.
+// lanes. These limits are far above that, and allow the 2 GiB of the first Argon2id option that
+// RFC 9106 recommends.
 constexpr sal_Int32 MAX_PBKDF2_ITERATIONS = 10000000;
 constexpr sal_Int32 MAX_ARGON2_PASSES = 32;
-constexpr sal_Int32 MAX_ARGON2_MEMORY_KIB = 512 * 1024;
+constexpr sal_Int32 MAX_ARGON2_MEMORY_KIB = 2 * 1024 * 1024;
 constexpr sal_Int32 MAX_ARGON2_LANES = 32;
 // The key derivation repeats its work for every block of output. The export writes keys of at
 // most 32 bytes, the AES-256 key length.
