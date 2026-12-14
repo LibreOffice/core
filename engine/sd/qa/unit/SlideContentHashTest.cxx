@@ -12,6 +12,7 @@
 #include "slidedecktest.hxx"
 
 #include <algorithm>
+#include <functional>
 #include <memory>
 #include <set>
 #include <vector>
@@ -49,6 +50,7 @@
 #include <comphelper/scopeguard.hxx>
 #include <sfx2/kit/helper.hxx>
 #include <sfx2/viewsh.hxx>
+#include <svl/undo.hxx>
 #include <unotools/tempfile.hxx>
 #include <vcl/bitmap.hxx>
 #include <vcl/graph.hxx>
@@ -113,6 +115,10 @@ protected:
     void saveAndLoad();
     /// Asserts that the hashes differ from rBefore at the slides rChanged and nowhere else.
     void assertChanged(const std::vector<OUString>& rBefore, const std::set<size_t>& rChanged);
+    /// Loads a new presentation and links every slide of the file rUrl to Source.odp.
+    void linkSlides(const OUString& rUrl);
+    /// Runs rEdit in an undo step, as an edit of somebody's is recorded.
+    void editInUndoStep(const std::function<void()>& rEdit);
 };
 
 void SlideContentHashTest::createDeck()
@@ -194,6 +200,22 @@ void SlideContentHashTest::assertChanged(const std::vector<OUString>& rBefore,
         else
             CPPUNIT_ASSERT_EQUAL_MESSAGE(aMessage, rBefore[nSlide], aNow[nSlide]);
     }
+}
+
+void SlideContentHashTest::linkSlides(const OUString& rUrl)
+{
+    newPresentation();
+    CPPUNIT_ASSERT(getDocument().insertPagesFromFile(
+        rUrl, "{\"link\":true,\"source\":\"Source.odp\","
+              "\"lastModifiedTime\":\"2026-11-01T09:00:00Z\"}"_ostr));
+}
+
+void SlideContentHashTest::editInUndoStep(const std::function<void()>& rEdit)
+{
+    SfxUndoManager* pUndoManager = getDocument().GetDocShell()->GetUndoManager();
+    pUndoManager->EnterListAction(u"Edit"_ustr, OUString(), 0, ViewShellId(-1));
+    rEdit();
+    pUndoManager->LeaveListAction();
 }
 
 // Slides of different content hash differently, and a document that was saved and read again
@@ -713,6 +735,24 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshBringsChangedMasterPage)
     CPPUNIT_ASSERT_EQUAL(sal_Int32(0x445566), getBackground(3));
     CPPUNIT_ASSERT(getBackground(2) != sal_Int32(0x445566));
     CPPUNIT_ASSERT_EQUAL(nMasters, getMasters()->getCount());
+}
+
+// The slides on a master page follow a moved object of that master page, which is no edit of
+// theirs, so they keep their links
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testMasterObjectMoveKeepsSlideLinks)
+{
+    createDeck();
+    linkSlides(exportSlides());
+    SdDrawDocument* pDoc = getDocument().GetDoc();
+    SdPage& rMaster
+        = static_cast<SdPage&>(pDoc->GetSdPage(1, PageKind::Standard)->TRG_GetMasterPage());
+    editInUndoStep([&] { rMaster.GetObj(rMaster.GetObjCount() - 1)->Move(Size(100, 100)); });
+
+    const std::vector<OUString> aIds = getSlideIds();
+    for (size_t nSlide = 1; nSlide < aIds.size(); ++nSlide)
+        CPPUNIT_ASSERT_MESSAGE(
+            "slide " + std::to_string(nSlide),
+            pDoc->GetSlideLinkManager().Find(sd::SlideLinkKind::Slide, aIds[nSlide]));
 }
 
 // The cells of a table that stands in a placeholder are part of what the slide holds

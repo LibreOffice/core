@@ -848,7 +848,10 @@ void SdPage::Changed(const SdrObject& rObj, SdrUserCallType eType, const ::tools
             else
             {
                 // Object of the master page changed, therefore adjust
-                // object on all pages
+                // object on all pages. A page that follows its master page is not edited, so it
+                // keeps the source it records.
+                const SdDrawDocument::KeepPageLinks aKeepLinks(
+                    static_cast<SdDrawDocument&>(getSdrModelFromSdrPage()));
                 sal_uInt16 nPageCount = static_cast<SdDrawDocument&>(getSdrModelFromSdrPage())
                                             .GetSdPageCount(mePageKind);
 
