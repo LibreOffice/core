@@ -23,8 +23,11 @@ set -e
 # and offers to rebase onto that commit first when the two differ.
 # Commits Gerrit already has (checked anonymously over HTTPS) are not pushed
 # again; when it has HEAD, './g review' pushes nothing.
-# Set G_REVIEW_AUTH to run both pushes inside one authentication command; its
-# '{}' is replaced by the command doing the pushes, e.g.
+# Before it pushes, './g review' downloads the tip of the target branch from
+# Gerrit, so that the push uploads only the commits under review.  The fetch
+# changes no local branch, no remote-tracking branch and not FETCH_HEAD.
+# Set G_REVIEW_AUTH to run the fetch and both pushes inside one authentication
+# command; its '{}' is replaced by the command doing them, e.g.
 #   export G_REVIEW_AUTH='ssh-agent bash -c "ssh-add ~/.ssh/id_ed25519 && {}"'
 # asks for the key passphrase once per './g review' that pushes, and not at
 # all when nothing needs pushing.
@@ -164,6 +167,16 @@ on_gerrit() {
 # as the actual review.  Uses GERRIT_REMOTE, TRACKED_BRANCH, TOPIC and
 # PUSH_WIP, exported by the review handling below.
 push_for_review() {
+    # A push has no negotiation.  Git uploads every commit that is outside
+    # the history of the branch and tag tips that Gerrit lists and that the
+    # local repository has.  With the tip of the target branch downloaded,
+    # these are just the commits under review.  The empty --refmap keeps
+    # the remote-tracking branch where the last fetch or pull left it.
+    if ! git fetch --no-write-fetch-head --refmap= "$GERRIT_REMOTE" \
+            "refs/heads/$TRACKED_BRANCH"; then
+        echo "Note: cannot fetch $TRACKED_BRANCH from $GERRIT_REMOTE, so the push may"
+        echo "upload commits that Gerrit already has."
+    fi
     if [ -n "$PUSH_WIP" ]; then
         git push $GERRIT_REMOTE HEAD~1:refs/for/$TRACKED_BRANCH%wip${TOPIC:+,topic=$TOPIC}
     fi
