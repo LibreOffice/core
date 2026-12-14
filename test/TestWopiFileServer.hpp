@@ -264,6 +264,17 @@ std::string localWopiSrc(const RequestDetails& requestDetails, const std::string
     return wopiSrc;
 }
 
+// The URL of this server under the host name the client used in the request, so a document
+// opened through any address of this machine gets settings URLs on that same address.
+std::string requestServerUrl(const RequestDetails& requestDetails)
+{
+    std::string url = (ConfigUtil::isSslEnabled() || ConfigUtil::isSSLTermination()) ? "https://"
+                                                                                     : "http://";
+    url += requestDetails.getHostUntrusted();
+    url += COOLWSD::ServiceRoot;
+    return url;
+}
+
 // Names the document behind a persistent link for Slide Import feature.
 void handleLinkAccessRequest(const Poco::Net::HTTPRequest& request,
                              const RequestDetails& requestDetails, std::istream& message,
@@ -513,8 +524,8 @@ void handleWopiRequest(const Poco::Net::HTTPRequest& request, const RequestDetai
         // authentication token to get these settings??
         {
             Poco::JSON::Object::Ptr sharedSettings = new Poco::JSON::Object();
-            std::string uri = COOLWSD::getServerURL() + "/wopi/settings/sharedconfig.json";
-            sharedSettings->set("uri", Util::trim(uri));
+            std::string uri = requestServerUrl(requestDetails) + "/wopi/settings/sharedconfig.json";
+            sharedSettings->set("uri", uri);
             sharedSettings->set("stamp", etagString);
             fileInfo->set("SharedSettings", sharedSettings);
         }
@@ -541,8 +552,7 @@ void handleWopiRequest(const Poco::Net::HTTPRequest& request, const RequestDetai
             Poco::JSON::Object::Ptr userSettings = new Poco::JSON::Object();
             std::string userConfig = !cypressUserConfig ? "/wopi/settings/userconfig.json"
                                                         : "/wopi/settings/cypressuserconfig.json";
-            std::string uri = COOLWSD::getServerURL() + userConfig;
-            Util::trim(uri);
+            std::string uri = requestServerUrl(requestDetails) + userConfig;
             // Carry the user id so the settings handler can serve this user's
             // own preset store (see userPresetDir). It survives the round trip:
             // DocumentBroker fetches UserSettings.uri via getPathAndQuery().
@@ -731,7 +741,8 @@ using asset = std::pair<std::string, std::string>;
 
 //handle requests for settings.json contents
 void handlePresetRequest(const std::string& kind, const std::string& etagString,
-                         const std::string& prefix, const std::shared_ptr<StreamSocket>& socket,
+                         const std::string& serverUrl, const std::string& prefix,
+                         const std::shared_ptr<StreamSocket>& socket,
                          const std::vector<asset>& items, bool serveBrowserSetttings,
                          const std::string& unittest, const std::string& userId)
 {
@@ -755,9 +766,7 @@ void handlePresetRequest(const std::string& kind, const std::string& etagString,
         // Most typical is some url like: settings/path/to/something.dic
         // Less typically is like: settings/path/to?file_name=something.dic
         // For testing, use the first for 'shared' and the second for 'user'
-        std::string uri = COOLWSD::getServerURL().append(prefix + fwd);
-        //COOLWSD::getServerURL tediously includes spaces at the start
-        Util::trim(uri);
+        std::string uri = serverUrl + prefix + fwd;
         if (kind == "shared")
             uri += item.second;
         else
@@ -768,8 +777,6 @@ void handlePresetRequest(const std::string& kind, const std::string& etagString,
             uri += "?file_name=" + fileName;
             queryDelim = '&';
         }
-        //COOLWSD::getServerURL tediously includes spaces at the start
-        Util::trim(uri);
         if (!unittest.empty())
             uri.append(1, queryDelim).append("testname=").append(unittest);
         if (unitWsd)
@@ -815,8 +822,7 @@ void handlePresetRequest(const std::string& kind, const std::string& etagString,
         {
             Poco::JSON::Array::Ptr browsersettingArray = new Poco::JSON::Array();
             Poco::JSON::Object::Ptr configEntry = new Poco::JSON::Object();
-            std::string uri = COOLWSD::getServerURL().append(prefix + browserSettingPath);
-            Util::trim(uri);
+            std::string uri = serverUrl + prefix + browserSettingPath;
             configEntry->set("uri", uri);
             configEntry->set("stamp", etagString + '-' +
                                          std::to_string(browserSettingStat.modifiedTimeUs()));
@@ -835,8 +841,7 @@ void handlePresetRequest(const std::string& kind, const std::string& etagString,
         {
             Poco::JSON::Array::Ptr viewsettingArray = new Poco::JSON::Array();
             Poco::JSON::Object::Ptr configEntry = new Poco::JSON::Object();
-            std::string uri = COOLWSD::getServerURL().append(prefix + viewSettingPath);
-            Util::trim(uri);
+            std::string uri = serverUrl + prefix + viewSettingPath;
             configEntry->set("uri", uri);
             configEntry->set("stamp", etagString + '-' +
                                           std::to_string(viewSettingStat.modifiedTimeUs()));
@@ -932,7 +937,8 @@ std::vector<asset> getAssetVec(PresetType type, const std::string& userId)
 }
 
 //handles request starts with /wopi/settings
-void handleSettingsRequest(const Poco::Net::HTTPRequest& request, const std::string& etagString,
+void handleSettingsRequest(const Poco::Net::HTTPRequest& request,
+                           const RequestDetails& requestDetails, const std::string& etagString,
                            std::istream& message, const std::shared_ptr<StreamSocket>& socket)
 {
     Poco::URI requestUri(request.getURI());
@@ -981,14 +987,14 @@ void handleSettingsRequest(const Poco::Net::HTTPRequest& request, const std::str
             if (serveBrowerSettings)
                 presetUser = settingsUserId(params);
             auto items = getAssetVec(PresetType::User, presetUser);
-            handlePresetRequest("user", etagString, prefix, socket, items, serveBrowerSettings,
-                                unittest, presetUser);
+            handlePresetRequest("user", etagString, requestServerUrl(requestDetails), prefix,
+                                socket, items, serveBrowerSettings, unittest, presetUser);
         }
         else if (configPath == "/sharedconfig.json")
         {
             auto items = getAssetVec(PresetType::Shared, std::string());
-            handlePresetRequest("shared", etagString, prefix, socket, items, false, unittest,
-                                std::string());
+            handlePresetRequest("shared", etagString, requestServerUrl(requestDetails), prefix,
+                                socket, items, false, unittest, std::string());
         }
         else
             throw BadRequestException("Invalid Config Request: " + configPath);

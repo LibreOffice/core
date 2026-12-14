@@ -287,11 +287,6 @@ public:
 
     static void setLokitEnvironmentVariables(const Poco::Util::LayeredConfiguration& conf);
 
-#if ENABLE_DEBUG
-    /// get correct server URL with protocol + port number for this running server
-    static std::string getServerURL();
-#endif
-
 protected:
     void initialize(Poco::Util::Application& self) override
     {

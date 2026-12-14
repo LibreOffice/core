@@ -4756,15 +4756,6 @@ void COOLWSD::processFetchUpdate(const std::shared_ptr<SocketPoll>& poll)
         LOG_DBG("FetchUpdate: Unknown exception");
     }
 }
-
-#if ENABLE_DEBUG
-std::string COOLWSD::getServerURL()
-{
-    return getServiceURI("");
-}
-#endif
-#elif ENABLE_DEBUG
-std::string COOLWSD::getServerURL() { return std::string(); }
 #endif
 
 void COOLWSD::innerMain()

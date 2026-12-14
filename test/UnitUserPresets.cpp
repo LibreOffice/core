@@ -69,13 +69,15 @@ public:
         config.setUInt("serverside_config.idle_timeout_secs", 0);
     }
 
-    // replace the preset asset uri so dns requests for them can
-    // be identified when they are queried so we can delay their
-    // resolution until the document load is abandoned.
+    // Give the preset asset uri the host name presetasset, whatever host the settings list used,
+    // so dns requests for them can be identified when they are queried and their resolution
+    // delayed until the document load is abandoned.
     void filterRegisterPresetAsset(std::string& uri) override
     {
         TST_LOG("filterRegisterPresetAsset before: " << uri);
-        uri = Util::replace(uri, "localhost", "presetasset");
+        Poco::URI presetUri(uri);
+        presetUri.setHost("presetasset");
+        uri = presetUri.toString();
         TST_LOG("filterRegisterPresetAsset after: " << uri);
     }
 

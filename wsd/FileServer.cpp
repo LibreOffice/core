@@ -584,7 +584,7 @@ bool FileServerRequestHandler::handleRequest(const HTTPRequest& request,
 
         if (relPath.starts_with("/wopi/settings") || relPath.ends_with("/wopi/settings/upload"))
         {
-            handleSettingsRequest(request, etagString, message, socket);
+            handleSettingsRequest(request, requestDetails, etagString, message, socket);
             return true;
         }
 
