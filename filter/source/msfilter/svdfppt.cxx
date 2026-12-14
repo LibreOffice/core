@@ -8056,6 +8056,8 @@ rtl::Reference<SdrObject> SdrPowerPointImport::CreateTable(
                     pPtr->pAObj = nullptr;
                 if ( pPtr->pBObj == pGroup )
                     pPtr->pBObj = nullptr;
+                if ( pPtr->pCObj == pGroup )
+                    pPtr->pCObj = nullptr;
 
                 // check connections to all its subobjects
                 SdrObjListIter aIter( *pGroup, SdrIterMode::DeepWithGroups );
@@ -8066,6 +8068,8 @@ rtl::Reference<SdrObject> SdrPowerPointImport::CreateTable(
                         pPtr->pAObj = nullptr;
                     if ( pPtr->pBObj == pPartObj )
                         pPtr->pBObj = nullptr;
+                    if ( pPtr->pCObj == pPartObj )
+                        pPtr->pCObj = nullptr;
                 }
                 //In MS, the one_row_one_col table is made up of five
                 //shape,the connector is connected to some part of a
