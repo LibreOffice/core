@@ -10,6 +10,7 @@
 #include <sdtiledrenderingtest.hxx>
 
 #include <comphelper/propertysequence.hxx>
+#include <com/sun/star/awt/FontWeight.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/container/XEnumerationAccess.hpp>
 #include <com/sun/star/table/XCellRange.hpp>
@@ -54,17 +55,30 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testMergedPasteTableShape)
     });
     dispatchCommand(mxComponent, u".uno:FontHeight"_ustr, aArgs);
 
-    // Create a text selection on the B1 cell.
+    // Build a formatted clipboard source in A1: "before" at 20pt bold. Font
+    // height is outside the merged-paste character whitelist and bold is on it,
+    // so after a merged paste into B1 the font height should drop to the
+    // destination cell's 12pt while bold survives.
+    pTableObject->setActiveCell(sdr::table::CellPos(0, 0));
+    pView->SdrBeginTextEdit(pTableObject);
+    EditView& rSrcEditView = pView->GetTextEditOutlinerView()->GetEditView();
+    rSrcEditView.SetSelection(ESelection(0, 0, 0, 6));
+    CPPUNIT_ASSERT_EQUAL(u"before"_ustr, rSrcEditView.GetSelected());
+    aArgs = {};
+    dispatchCommand(mxComponent, u".uno:Bold"_ustr, aArgs);
+    aArgs = comphelper::InitPropertySequence({
+        { u"FontHeight.Height"_ustr, cpo::uno::Any(static_cast<float>(20)) },
+    });
+    dispatchCommand(mxComponent, u".uno:FontHeight"_ustr, aArgs);
+    rSrcEditView.SetSelection(ESelection(0, 0, 0, 6));
+    aArgs = {};
+    dispatchCommand(mxComponent, u".uno:Copy"_ustr, aArgs);
+    pView->SdrEndTextEdit();
+
+    // Merge-paste at the start of B1.
     pTableObject->setActiveCell(sdr::table::CellPos(1, 0));
     pView->SdrBeginTextEdit(pTableObject);
     EditView& rEditView = pView->GetTextEditOutlinerView()->GetEditView();
-    // Start para, start char, end para, end char.
-    rEditView.SetSelection(ESelection(0, 0, 0, 5));
-    CPPUNIT_ASSERT_EQUAL(u"hello"_ustr, rEditView.GetSelected());
-
-    // Copy selection, merge-paste at the start of the cell.
-    aArgs = {};
-    dispatchCommand(mxComponent, u".uno:Copy"_ustr, aArgs);
     rEditView.SetSelection(ESelection(0, 0, 0, 0));
     aArgs = comphelper::InitPropertySequence({
         { u"Merged"_ustr, cpo::uno::Any(true) },
@@ -72,22 +86,35 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testMergedPasteTableShape)
     dispatchCommand(mxComponent, u".uno:Paste"_ustr, aArgs);
     pView->SdrEndTextEdit();
 
-    // And now verify that the cell still has the correct font size.
+    // B1 should now be "beforehello": "before" (pasted) at 12pt bold and
+    // "hello" (original) at 12pt.
     uno::Reference<table::XCellRange> xTable = pTableObject->getTable();
     uno::Reference<text::XTextRange> xCell(xTable->getCellByPosition(1, 0), uno::UNO_QUERY);
     uno::Reference<container::XEnumerationAccess> xText(xCell->getText(), uno::UNO_QUERY);
     uno::Reference<container::XEnumerationAccess> xParagraph(
         xText->createEnumeration()->nextElement(), uno::UNO_QUERY);
-    uno::Reference<text::XTextRange> xPortion(xParagraph->createEnumeration()->nextElement(),
-                                              uno::UNO_QUERY);
-    CPPUNIT_ASSERT_EQUAL(u"hellohello"_ustr, xPortion->getString());
-    uno::Reference<beans::XPropertySet> xPropertySet(xPortion, uno::UNO_QUERY);
-    int nHeight = xPropertySet->getPropertyValue(u"CharHeight"_ustr).get<float>();
-    // Without the accompanying fix in place, this test would have failed with:
+    uno::Reference<container::XEnumeration> xPortions = xParagraph->createEnumeration();
+
+    uno::Reference<text::XTextRange> xPasted(xPortions->nextElement(), uno::UNO_QUERY);
+    CPPUNIT_ASSERT_EQUAL(u"before"_ustr, xPasted->getString());
+    uno::Reference<beans::XPropertySet> xPastedProps(xPasted, uno::UNO_QUERY);
+    int nPastedHeight = xPastedProps->getPropertyValue(u"CharHeight"_ustr).get<float>();
+    // Without the merged-paste character filter firing for the whole paste,
+    // this test would have failed with:
     // - Expected: 12
-    // - Actual  : 18
-    // i.e. the cell's own font height was lost, the paragraph's stylesheet height took over.
-    CPPUNIT_ASSERT_EQUAL(12, nHeight);
+    // - Actual  : 20
+    // i.e. "before" kept its source 20pt instead of taking the destination
+    // cell's 12pt.
+    CPPUNIT_ASSERT_EQUAL(12, nPastedHeight);
+    float fPastedWeight = {};
+    xPastedProps->getPropertyValue(u"CharWeight"_ustr) >>= fPastedWeight;
+    CPPUNIT_ASSERT_EQUAL(awt::FontWeight::BOLD, fPastedWeight);
+
+    uno::Reference<text::XTextRange> xOrig(xPortions->nextElement(), uno::UNO_QUERY);
+    CPPUNIT_ASSERT_EQUAL(u"hello"_ustr, xOrig->getString());
+    uno::Reference<beans::XPropertySet> xOrigProps(xOrig, uno::UNO_QUERY);
+    int nOrigHeight = xOrigProps->getPropertyValue(u"CharHeight"_ustr).get<float>();
+    CPPUNIT_ASSERT_EQUAL(12, nOrigHeight);
 }
 }
 
