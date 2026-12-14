@@ -32,6 +32,8 @@
 #include <vcl/BitmapWriteAccess.hxx>
 #include <vcl/alpha.hxx>
 #include <vcl/graphicfilter.hxx>
+#include <vcl/outdev.hxx>
+#include <vcl/svapp.hxx>
 #include <unotools/tempfile.hxx>
 
 using namespace css;
@@ -174,6 +176,7 @@ public:
     void testMsGifInPng();
     void testPngRoundtrip8BitGrey();
     void testPngRoundtrip24();
+    void testPixelSizedBitmapKeepsItsSizeOnPage();
     void testPngRoundtrip24_8();
     void testPngRoundtrip32();
     void testPngWrite8BitRGBPalette();
@@ -189,6 +192,7 @@ public:
     CPPUNIT_TEST(testMsGifInPng);
     CPPUNIT_TEST(testPngRoundtrip8BitGrey);
     CPPUNIT_TEST(testPngRoundtrip24);
+    CPPUNIT_TEST(testPixelSizedBitmapKeepsItsSizeOnPage);
     CPPUNIT_TEST(testPngRoundtrip24_8);
     CPPUNIT_TEST(testPngRoundtrip32);
     CPPUNIT_TEST(testPngWrite8BitRGBPalette);
@@ -1981,6 +1985,28 @@ void PngFilterTest::testPngRoundtrip24()
         CPPUNIT_ASSERT_EQUAL(COL_BLACK, aBitmap.GetPixelColor(15, 0));
         CPPUNIT_ASSERT_EQUAL(COL_BLACK, aBitmap.GetPixelColor(0, 15));
     }
+}
+
+void PngFilterTest::testPixelSizedBitmapKeepsItsSizeOnPage()
+{
+    // A bitmap measured in pixels is as large on a page as the default device shows its pixels.
+    // Saved as PNG and loaded again, it has that same size.
+    Bitmap aBitmap(Size(96, 48), vcl::PixelFormat::N24_BPP);
+    aBitmap.Erase(COL_LIGHTRED);
+    CPPUNIT_ASSERT_EQUAL(MapUnit::MapPixel, aBitmap.GetPrefMapMode().GetMapUnit());
+    const Size aSizeOnPage = Application::GetDefaultDevice()->PixelToLogic(
+        aBitmap.GetSizePixel(), MapMode(MapUnit::Map100thMM));
+
+    SvMemoryStream aStream;
+    CPPUNIT_ASSERT(vcl::PngImageWriter(aStream).write(Graphic(aBitmap)));
+    aStream.Seek(0);
+    Bitmap aLoaded;
+    CPPUNIT_ASSERT(vcl::PngImageReader(aStream).read(aLoaded));
+
+    CPPUNIT_ASSERT_EQUAL(MapUnit::Map100thMM, aLoaded.GetPrefMapMode().GetMapUnit());
+    // The file holds whole pixels per meter, which rounds the size by up to 0.02 mm.
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(aSizeOnPage.Width(), aLoaded.GetPrefSize().Width(), 2);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(aSizeOnPage.Height(), aLoaded.GetPrefSize().Height(), 2);
 }
 
 void PngFilterTest::testPngRoundtrip24_8()

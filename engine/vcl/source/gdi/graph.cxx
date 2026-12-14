@@ -397,7 +397,17 @@ basegfx::B2DSize Graphic::GetPPUnit(const MapMode& unit) const
     basegfx::B2DHomMatrix toPixels = basegfx::utils::createScaleB2DHomMatrix(
         double(aGrfPixelSize.Width()) / aGrfPrefMapModeSize.Width(),
         double(aGrfPixelSize.Height()) / aGrfPrefMapModeSize.Height());
-    toPixels *= OutputDevice::LogicToLogic(unit, GetPrefMapMode());
+    if (GetPrefMapMode().GetMapUnit() == MapUnit::MapPixel)
+    {
+        // A graphic measured in pixels has the resolution of the default device, which is
+        // what its size on a page is worked out with.
+        const OutputDevice* pDefault = Application::GetDefaultDevice();
+        toPixels *= basegfx::utils::createScaleB2DHomMatrix(pDefault->GetDPIX(),
+                                                            pDefault->GetDPIY());
+        toPixels *= OutputDevice::LogicToLogic(unit, MapMode(MapUnit::MapInch));
+    }
+    else
+        toPixels *= OutputDevice::LogicToLogic(unit, GetPrefMapMode());
     return toPixels * basegfx::B2DSize(1, 1);
 }
 
