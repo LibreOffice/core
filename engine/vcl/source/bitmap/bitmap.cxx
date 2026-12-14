@@ -162,6 +162,9 @@ static Bitmap createBitmapFromColorAndAlpha(const Bitmap& rColorBitmap, const Bi
             return Bitmap(std::move(xSalBmp));
         }
         Bitmap aRetBmp(std::move(xSalBmp));
+        // The combined bitmap has the size on a page of its color bitmap.
+        aRetBmp.SetPrefSize(rColorBitmap.GetPrefSize());
+        aRetBmp.SetPrefMapMode(rColorBitmap.GetPrefMapMode());
         BitmapScopedReadAccess pReadColorAcc(rColorBitmap);
         BitmapScopedReadAccess pReadAlphaAcc(rAlphaBitmap);
         BitmapScopedWriteAccess pWriteAcc(aRetBmp);

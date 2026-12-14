@@ -39,6 +39,7 @@ class BitmapTest : public CppUnit::TestFixture
     void testErase();
     void testBitmap32();
     void testSplitIntoColorAndAlpha();
+    void testColorAndAlphaKeepTheSizeOnPage();
     void testOctree();
     void testEmptyAccess();
     void testDitherSize();
@@ -58,6 +59,7 @@ class BitmapTest : public CppUnit::TestFixture
     CPPUNIT_TEST(testErase);
     CPPUNIT_TEST(testBitmap32);
     CPPUNIT_TEST(testSplitIntoColorAndAlpha);
+    CPPUNIT_TEST(testColorAndAlphaKeepTheSizeOnPage);
     CPPUNIT_TEST(testOctree);
     CPPUNIT_TEST(testEmptyAccess);
     CPPUNIT_TEST(testDitherSize);
@@ -540,6 +542,23 @@ void BitmapTest::testSplitIntoColorAndAlpha()
         CPPUNIT_ASSERT_EQUAL(sal_uInt8(0x00), pAlphaAcc->GetPixelIndex(1, 1));
         CPPUNIT_ASSERT_EQUAL(sal_uInt8(0x80), pAlphaAcc->GetPixelIndex(1, 2));
     }
+}
+
+void BitmapTest::testColorAndAlphaKeepTheSizeOnPage()
+{
+    // A bitmap made of a color bitmap and an alpha mask is as large on a page as the color
+    // bitmap.
+    Bitmap aColor(Size(4, 2), vcl::PixelFormat::N24_BPP);
+    aColor.Erase(COL_LIGHTRED);
+    aColor.SetPrefMapMode(MapMode(MapUnit::Map100thMM));
+    aColor.SetPrefSize(Size(1000, 500));
+    AlphaMask aAlpha(Size(4, 2));
+    aAlpha.Erase(128);
+
+    Bitmap aCombined(aColor, aAlpha);
+    CPPUNIT_ASSERT(aCombined.HasAlpha());
+    CPPUNIT_ASSERT_EQUAL(MapUnit::Map100thMM, aCombined.GetPrefMapMode().GetMapUnit());
+    CPPUNIT_ASSERT_EQUAL(Size(1000, 500), aCombined.GetPrefSize());
 }
 
 void BitmapTest::testOctree()
