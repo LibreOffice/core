@@ -74,6 +74,12 @@ function mediaCaptureTimestamp(): string {
   );
 }
 
+// Whether a page around this one may block the devices without this page knowing it. Only Chromium
+// reports the policy that the embedding page sets, and only a page in a frame has one.
+function mediaCaptureEmbeddingPolicyUnknown(): boolean {
+  return !(document as any).featurePolicy && window.parent !== window;
+}
+
 // The message for a capture that could not start, by the name of the error the browser raised.
 // NotAllowedError comes from the user declining the prompt, from a permission blocked earlier in
 // the site settings, or from an embedding page that does not allow the device, so the message says
@@ -85,6 +91,17 @@ function mediaCaptureFailureMessage(
   const camera = kind === 'camera';
   switch (name) {
     case 'NotAllowedError':
+      // Where the policy is known, a recording it blocks is not offered, so the error comes from
+      // the user or the site settings. Elsewhere it may also come from the integration, which only
+      // an administrator can change.
+      if (mediaCaptureEmbeddingPolicyUnknown())
+        return camera ?
+            _(
+              'The camera or the microphone cannot be used here. Allow them for this site in the browser. If they are already allowed, ask your administrator to enable recording.',
+            )
+          : _(
+              'The microphone cannot be used here. Allow it for this site in the browser. If it is already allowed, ask your administrator to enable recording.',
+            );
       return camera ?
           _(
             'Access to the camera or the microphone is blocked. Allow it in the browser site settings and try again.',
