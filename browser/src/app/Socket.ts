@@ -2026,6 +2026,14 @@ class Socket {
 				errorMsg: window.errorMessages.storageunavailable,
 			};
 		}
+		if (command.errorKind === 'configfailed') {
+			// The settings that the host gives for this document, for everyone or for this user,
+			// could not be loaded, so the document is not opened without them.
+			return {
+				errorType: 'websocketconfigfailed',
+				errorMsg: window.errorMessages.configfailed,
+			};
+		}
 		if (command.errorKind === 'accessdenied') {
 			// The document's own protection, such as the key server of an encrypted document,
 			// refused this user.

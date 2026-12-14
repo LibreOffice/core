@@ -186,7 +186,7 @@ void RequestVettingStation::launchInstallPresets()
         if (!success || !failedPresets.empty())
         {
             LOG_ERR("Failed to install config [" << configId << "]");
-            sendErrorAndShutdown("shared config install failed",
+            sendErrorAndShutdown("error: cmd=internal kind=configfailed",
                                  WebSocketHandler::StatusCodes::UNEXPECTED_CONDITION);
         }
         else

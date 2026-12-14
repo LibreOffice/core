@@ -438,6 +438,7 @@ interface ErrorMessages {
 	limitreachedprod: string;
 	serviceunavailable: string;
 	storageunavailable: string;
+	configfailed: string;
 	unauthorized: string;
 	accessdenied: string;
 	signinfailed: string;

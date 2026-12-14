@@ -45,6 +45,9 @@ const errorMessages: ErrorMessages = {
 	storageunavailable: _(
 		'The document storage is not responding. Please try again later and report to your administrator if the issue persists.',
 	),
+	configfailed: _(
+		'The settings for this document could not be loaded. Please try again later and report to your administrator if the issue persists.',
+	),
 	verificationerror: _("Authorization error was: '{errormessage}'."),
 	wrongwopisrc: _(
 		'Wrong or missing WOPISrc parameter, please contact support.',

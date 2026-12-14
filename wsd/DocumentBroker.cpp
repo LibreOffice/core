@@ -3027,6 +3027,7 @@ void DocumentBroker::asyncInstallPresets(const std::shared_ptr<ClientSession>& s
         {
             const std::string uriAnonym = Anonymizer::anonymizeUrl(userSettingsUri);
             LOG_ERR("Failed to load the settings list from [" << uriAnonym << ']');
+            session->sendTextFrameAndLogError("error: cmd=internal kind=configfailed");
             stop("configfailed");
         }
 
@@ -3155,6 +3156,15 @@ DocumentBroker::asyncInstallPresets(const std::shared_ptr<SocketPoll>& poll, con
     auto presetTasks = std::make_shared<PresetsInstallTask>(poll, configId, presetsPath,
                                                             sharedPresets, installFinishedCB);
 
+    // Without a connection there is no list of settings, so the install ends as failed.
+    httpSession->setConnectFailHandler(
+        [uriAnonym, presetTasks](const std::shared_ptr<http::Session>& configSession)
+        {
+            LOG_ERR("Failed to connect to get settings json from ["
+                    << uriAnonym << "]: " << configSession->getConnectFailureReason());
+            presetTasks->install(nullptr, nullptr);
+        });
+
     // When result arrives, extract uris of what we want to install to the jail's user presets
     // and async download and install those.
     http::Session::FinishedCallback finishedCallback =
@@ -3216,6 +3226,17 @@ void DocumentBroker::asyncInstallPreset(
     const Poco::URI uri{presetUri};
     std::shared_ptr<http::Session> httpSession(StorageConnectionManager::getWopiHttpSession(uri));
     http::Request request(uri.getPathAndQuery());
+
+    httpSession->setConnectFailHandler(
+        [uriAnonym, presetFile, id,
+         finishedCB](const std::shared_ptr<http::Session>& presetSession)
+        {
+            LOG_ERR("Failed to connect to fetch preset uri["
+                    << uriAnonym << "]: " << presetSession->getConnectFailureReason());
+            FileUtil::removeFile(presetFile);
+            if (finishedCB)
+                finishedCB(id, false);
+        });
 
     http::Session::FinishedCallback finishedCallback =
         [configId, presetUri, presetStamp, uriAnonym=std::move(uriAnonym),

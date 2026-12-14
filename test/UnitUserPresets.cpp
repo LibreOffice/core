@@ -1572,9 +1572,214 @@ public:
     }
 };
 
+/// The settings URL of this test server, on an address that is not an allowed WOPI host, so
+/// connecting to it fails.
+std::string unreachableSettingsUri(const std::string& path)
+{
+    constexpr std::string_view testname = __func__;
+    std::string uri = helpers::getTestServerURI();
+    Util::trim(uri);
+    const std::size_t hostPos = uri.find("127.0.0.1");
+    LOK_ASSERT_MESSAGE("the test server should be on 127.0.0.1", hostPos != std::string::npos);
+    uri.replace(hostPos, std::string_view("127.0.0.1").size(), "127.0.0.2");
+    return uri + path;
+}
+
+/// The client is told that the settings could not be loaded when the host of the settings list
+/// cannot be reached.
+class UnitPresetsListUnreachable : public WopiTestServer
+{
+    using Base = WopiTestServer;
+
+    STATE_ENUM(Phase, Load, WaitFailure, Done) _phase;
+
+    bool _installFailed = false;
+    bool _clientTold = false;
+
+    // The error goes out while the install ends, so the two arrive in either order.
+    void checkDone()
+    {
+        if (!_installFailed || !_clientTold)
+            return;
+
+        TRANSITION_STATE(_phase, Phase::Done);
+        passTest("the client was told that the settings could not be loaded");
+    }
+
+public:
+    UnitPresetsListUnreachable()
+        : Base("UnitPresetsListUnreachable")
+        , _phase(Phase::Load)
+    {
+    }
+
+    void configCheckFileInfo(const Poco::Net::HTTPRequest& /*request*/,
+                             Poco::JSON::Object::Ptr& fileInfo) override
+    {
+        Poco::JSON::Object::Ptr userSettings = new Poco::JSON::Object();
+        userSettings->set("uri", unreachableSettingsUri("/wopi/settings/userconfig.json"));
+        userSettings->set("stamp", "unreachableliststamp");
+        fileInfo->set("UserSettings", userSettings);
+    }
+
+    void onDocBrokerPresetsInstallEnd(bool success) override
+    {
+        TST_LOG("onDocBrokerPresetsInstallEnd: success=" << success);
+        // Without the accompanying fix in place, this test would have failed, as the install
+        // never ended.
+        LOK_ASSERT_STATE(_phase, Phase::WaitFailure);
+        LOK_ASSERT_MESSAGE("the install should fail without the settings list", !success);
+        _installFailed = true;
+        checkDone();
+    }
+
+    bool onFilterSendWebSocketMessage(std::string_view message, const WSOpCode /*code*/,
+                                      const bool /*flush*/, int& /*unitReturn*/) override
+    {
+        if (_phase == Phase::WaitFailure && message.starts_with("error:"))
+        {
+            TST_LOG("Load failed with: " << message);
+            LOK_ASSERT_EQUAL_STR("error: cmd=internal kind=configfailed", message);
+            _clientTold = true;
+            checkDone();
+        }
+
+        return false;
+    }
+
+    void invokeWSDTest() override
+    {
+        switch (_phase)
+        {
+            case Phase::Load:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitFailure);
+                initWebsocket("/wopi/files/0?access_token=anything");
+                WSD_CMD_BY_CONNECTION_INDEX(0, "load url=" + getWopiSrc());
+                break;
+            }
+            case Phase::WaitFailure:
+            case Phase::Done:
+                break;
+        }
+    }
+};
+
+/// A preset whose host cannot be reached is left out, and the document opens with the others.
+class UnitPresetUnreachable : public WopiTestServer
+{
+    using Base = WopiTestServer;
+
+    STATE_ENUM(Phase, Load, WaitLoad, Done) _phase;
+
+    static constexpr std::string_view GoodTemplate = "good.otp";
+    static constexpr std::string_view UnreachableTemplate = "unreachable.otp";
+
+    bool _installEnded = false;
+
+public:
+    UnitPresetUnreachable()
+        : Base("UnitPresetUnreachable")
+        , _phase(Phase::Load)
+    {
+    }
+
+    void configCheckFileInfo(const Poco::Net::HTTPRequest& /*request*/,
+                             Poco::JSON::Object::Ptr& fileInfo) override
+    {
+        Poco::JSON::Object::Ptr userSettings = new Poco::JSON::Object();
+        std::string uri = helpers::getTestServerURI()
+                          + "/wopi/settings/userconfig.json?testname=UnitPresetUnreachable";
+        userSettings->set("uri", Util::trim(uri));
+        userSettings->set("stamp", "unreachablepresetstamp");
+        fileInfo->set("UserSettings", userSettings);
+    }
+
+    bool handleHttpGetRequest(const Poco::Net::HTTPRequest& request,
+                              const std::shared_ptr<StreamSocket>& socket) override
+    {
+        const std::string path = Poco::URI(request.getURI()).getPath();
+        if (path == "/wopi/settings/userconfig.json")
+        {
+            std::string goodUri = helpers::getTestServerURI()
+                                  + "/wopi/settings/userconfig/template/"
+                                  + std::string(GoodTemplate);
+            Util::trim(goodUri);
+            const std::string unreachableUri = unreachableSettingsUri(
+                "/wopi/settings/userconfig/template/" + std::string(UnreachableTemplate));
+            const std::string json = "{\"kind\":\"user\",\"template\":[{\"uri\":\"" + goodUri
+                                     + "\",\"stamp\":\"t1\"},{\"uri\":\"" + unreachableUri
+                                     + "\",\"stamp\":\"t2\"}]}";
+            TST_LOG("Serving userconfig.json: " << json);
+            http::Response httpResponse(http::StatusCode::OK);
+            httpResponse.setBody(json, "application/json; charset=utf-8");
+            socket->sendAndShutdown(httpResponse);
+            return true;
+        }
+
+        if (path.ends_with(GoodTemplate))
+        {
+            TST_LOG("Serving the preset: " << path);
+            http::Response httpResponse(http::StatusCode::OK);
+            httpResponse.setBody("good-template", "application/octet-stream");
+            socket->sendAndShutdown(httpResponse);
+            return true;
+        }
+
+        return Base::handleHttpGetRequest(request, socket);
+    }
+
+    void onDocBrokerPresetsInstallEnd(bool success) override
+    {
+        TST_LOG("onDocBrokerPresetsInstallEnd: success=" << success);
+        LOK_ASSERT_MESSAGE("a preset that could not be reached should not fail the install",
+                           success);
+        _installEnded = true;
+    }
+
+    void onDocBrokerViewLoaded(const std::string&,
+                               const std::shared_ptr<ClientSession>& session) override
+    {
+        LOK_ASSERT_STATE(_phase, Phase::WaitLoad);
+        // Without the accompanying fix in place, this test would have failed, as the install
+        // never ended and the document did not load.
+        LOK_ASSERT_MESSAGE("the presets should be installed before the view loads",
+                           _installEnded);
+        const std::string configPath = jailConfigPath(session);
+        LOK_ASSERT_MESSAGE("the session should have a document", !configPath.empty());
+
+        std::ifstream file(configPath + "template/" + std::string(GoodTemplate));
+        const std::string content(std::istreambuf_iterator<char>(file), {});
+        LOK_ASSERT_EQUAL_MESSAGE("the template the host gave should be in the jail",
+                                 std::string("good-template"), content);
+        LOK_ASSERT_MESSAGE(
+            "the template that could not be reached should not be in the jail",
+            !FileUtil::Stat(configPath + "template/" + std::string(UnreachableTemplate)).exists());
+        TRANSITION_STATE(_phase, Phase::Done);
+        passTest("the document opened without the preset that could not be reached");
+    }
+
+    void invokeWSDTest() override
+    {
+        switch (_phase)
+        {
+            case Phase::Load:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitLoad);
+                initWebsocket("/wopi/files/0?access_token=anything");
+                WSD_CMD_BY_CONNECTION_INDEX(0, "load url=" + getWopiSrc());
+                break;
+            }
+            case Phase::WaitLoad:
+            case Phase::Done:
+                break;
+        }
+    }
+};
+
 UnitBase** unit_create_wsd_multi(void)
 {
-    return new UnitBase*[12]{ new UnitEarlyDocDeath(),
+    return new UnitBase*[14]{ new UnitEarlyDocDeath(),
                              new UnitSpifPreset(),
                              new UnitSecondUserPresets(),
                              new UnitLoneUserReloadsPresets(),
@@ -1585,6 +1790,8 @@ UnitBase** unit_create_wsd_multi(void)
                              new UnitNoSettingsOwner(),
                              new UnitUserConfigAfterLeaving(),
                              new UnitPresetFetchFails(),
+                             new UnitPresetsListUnreachable(),
+                             new UnitPresetUnreachable(),
                              nullptr };
 }
 
