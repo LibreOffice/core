@@ -668,6 +668,8 @@ window.L.Control.MobileWizardWindow = window.L.Control.extend({
 
 			this._customTitle ? this._setCustomTitle(this._customTitle) : this._setTitle(this._mainTitle);
 
+			document.getElementById('mobile-wizard').style.maxHeight = '';
+
 			if (data.id === 'menubar' || data.id === 'insertshape') {
 				document.getElementById('mobile-wizard').style.height = '100vh';
 				if (data.id === 'menubar')
@@ -687,7 +689,9 @@ window.L.Control.MobileWizardWindow = window.L.Control.extend({
 			else if (data.id === 'modal-dialog-about-dialog-box' || data.id === 'modal-dialog-unlock-features-popup') {
 				isPopup = true;
 			} else {
-				document.getElementById('mobile-wizard').style.height = this.options.maxHeight;
+				document.getElementById('mobile-wizard').style.height = data.collapsed ? 'auto' : this.options.maxHeight;
+				if (data.collapsed)
+					document.getElementById('mobile-wizard').style.maxHeight = this.options.maxHeight;
 				$('#mobile-wizard').css('top', '');
 			}
 			if (!this.map._docLoaded && !isPopup) {
