@@ -135,13 +135,19 @@ describe('Backstage view', function () {
 	}
 
 	it('shows the header, the sidebar with its tabs and the content, with Home active', async function () {
-		await showBackstage();
+		const originalName = page.window.brandProductName;
+		page.window.brandProductName = 'Example Office';
+		try {
+			await showBackstage();
+		} finally {
+			page.window.brandProductName = originalName;
+		}
 
 		nodeassert.strictEqual(isHidden(), false);
 		nodeassert.ok(query('.backstage-header').checkVisibility());
-		nodeassert.match(
+		nodeassert.strictEqual(
 			query('.backstage-header-title').textContent,
-			/Collabora Office/,
+			'Example Office',
 		);
 		nodeassert.ok(query('.backstage-sidebar').checkVisibility());
 		nodeassert.ok(query('.backstage-content').checkVisibility());
