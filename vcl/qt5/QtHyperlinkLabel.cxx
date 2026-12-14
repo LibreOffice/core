@@ -15,6 +15,7 @@
 QtHyperlinkLabel::QtHyperlinkLabel(QWidget* pParent)
     : QLabel(pParent)
 {
+    setTextFormat(Qt::TextFormat::RichText);
     setTextInteractionFlags(Qt::LinksAccessibleByMouse | Qt::LinksAccessibleByKeyboard);
 }
 
