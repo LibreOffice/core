@@ -91,6 +91,10 @@ describe(['tagdesktop'], 'A 3D scene on a vector slide', function() {
 			var corner = onCanvas(win, scene.x + scene.width - 200, scene.y + 200);
 			cy.cGet('#document-canvas').click(corner.x, corner.y);
 		});
+		// the engine answers that click once it is idle
+		cy.then(function() {
+			return helper.processToIdle(win);
+		});
 		cy.wrap(null).should(function() {
 			expect(win.eval('GraphicSelection').selectedObjectIDs).to.deep.equal([]);
 		});
@@ -100,6 +104,13 @@ describe(['tagdesktop'], 'A 3D scene on a vector slide', function() {
 		});
 		cy.wrap(null).should(function() {
 			expect(win.eval('GraphicSelection').selectedObjectIDs).to.deep.equal([scene.id]);
+		});
+		cy.then(function() {
+			return helper.processToIdle(win);
+		});
+		cy.wrap(null).should(function() {
+			expect(win.eval('GraphicSelection').selectedObjectIDs, 'after the engine answered')
+				.to.deep.equal([scene.id]);
 		});
 
 		// a move by key moves the scene, and the engine moves what it holds along
