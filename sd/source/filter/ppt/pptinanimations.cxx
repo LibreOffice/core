@@ -2155,8 +2155,8 @@ void AnimationImporter::importTargetElementContainer( const Atom* pAtom, Any& rT
             {
             case 1: // shape
             {
-                SdrObject* pSdrObject = mpPPTImport->getShapeForId( nRefId );
-                if( pSdrObject == nullptr )
+                rtl::Reference<SdrObject> pSdrObject = mpPPTImport->getShapeForId( nRefId );
+                if (!pSdrObject)
                     break;
 
                 rTarget <<= pSdrObject->getUnoShape();
@@ -2170,7 +2170,7 @@ void AnimationImporter::importTargetElementContainer( const Atom* pAtom, Any& rT
                     if((begin == -1) && (end == -1))
                         break;
 
-                    SdrTextObj* pTextObj = DynCastSdrTextObj( pSdrObject );
+                    SdrTextObj* pTextObj = DynCastSdrTextObj( pSdrObject.get() );
                     if(!pTextObj)
                         break;
 
@@ -2219,8 +2219,8 @@ void AnimationImporter::importTargetElementContainer( const Atom* pAtom, Any& rT
             case 3: // audio object
             case 4: // video object
                 {
-                    SdrObject* pSdrObject = mpPPTImport->getShapeForId( nRefId );
-                    if( pSdrObject == nullptr )
+                    rtl::Reference<SdrObject> pSdrObject = mpPPTImport->getShapeForId( nRefId );
+                    if (!pSdrObject)
                         break;
 
                     rTarget <<= pSdrObject->getUnoShape();

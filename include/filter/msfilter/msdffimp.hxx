@@ -118,7 +118,7 @@ public:
 
 #define COL_DEFAULT ::Color( 0xFA, 0xFB, 0xFC )
 
-typedef ::std::map< sal_Int32, SdrObject* > SvxMSDffShapeIdContainer;
+typedef ::std::map< sal_Int32, unotools::WeakReference<SdrObject> > SvxMSDffShapeIdContainer;
 
 inline constexpr OUString SVEXT_PERSIST_STREAM = u"\002OlePres000"_ustr;
 
@@ -746,7 +746,7 @@ public:
 
     void insertShapeId( sal_Int32 nShapeId, SdrObject* pShape );
     void removeShapeId( SdrObject const * pShape );
-    SdrObject* getShapeForId( sal_Int32 nShapeId );
+    rtl::Reference<SdrObject> getShapeForId( sal_Int32 nShapeId );
 
     // Read drs/shapexml.xml from metroBlob and return the document element
     css::uno::Reference<css::xml::dom::XDocument> ParseMetroBlobShapeXML(SvStream& rStream);
