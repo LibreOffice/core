@@ -129,7 +129,9 @@ void TextParagraph::insertAt(
                 if(aIt == maRuns.begin())
                     nCharHeightFirst = nCharHeightCurrent;
                 nCharHeight = std::max< sal_Int32 >( nCharHeight, nCharHeightCurrent);
-                nParagraphSize += nLen;
+                // A line break is a character of the paragraph, so a paragraph that holds only
+                // a break has content and shows its bullet.
+                nParagraphSize += (*aIt)->isLineBreak() ? 1 : nLen;
             }
         }
         xAt->gotoEnd( true );

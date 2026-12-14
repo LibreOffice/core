@@ -1965,6 +1965,29 @@ CPPUNIT_TEST_FIXTURE(SdImportTest, testBulletSuffix)
                                  pNumFmt->GetNumRule().GetLevel(0).GetSuffix(), OUString());
 }
 
+// A bulleted paragraph that holds only a line break shows its bullet.
+CPPUNIT_TEST_FIXTURE(SdImportTest, testABulletedParagraphOfOnlyABreakKeepsItsBullet)
+{
+    // Given a bulleted paragraph whose only content is a line break:
+    createSdImpressDoc("pptx/bullet-paragraph-only-a-break.pptx");
+
+    for (int nRound = 0; nRound < 2; ++nRound)
+    {
+        uno::Reference<beans::XPropertySet> xShape(getShapeFromPage(0, 0));
+        uno::Reference<beans::XPropertySet> xParagraph(getParagraphFromShape(0, xShape),
+                                                       uno::UNO_QUERY_THROW);
+
+        // The paragraph is on the first level of the list, as the file states, and keeps it
+        // over a save.
+        sal_Int16 nLevel = -1;
+        xParagraph->getPropertyValue(u"NumberingLevel"_ustr) >>= nLevel;
+        CPPUNIT_ASSERT_EQUAL(sal_Int16(0), nLevel);
+
+        if (nRound == 0)
+            saveAndReload(TestFilter::PPTX);
+    }
+}
+
 CPPUNIT_TEST_FIXTURE(SdImportTest, testBnc910045)
 {
     // Problem with table style which defines cell color with fill style
