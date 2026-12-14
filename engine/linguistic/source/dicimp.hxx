@@ -29,7 +29,19 @@
 
 #include "defs.hxx"
 
+#include <optional>
+
 #define DIC_MAX_ENTRIES SAL_MAX_INT32
+
+/// When a dictionary file was last written, and its length in bytes.
+struct DicFileStamp
+{
+    sal_uInt32 nSeconds;
+    sal_uInt32 nNanosec;
+    sal_uInt64 nSize;
+
+    bool operator==(const DicFileStamp&) const = default;
+};
 
 sal_Int16 ReadDicVersion( SvStream& rStream, LanguageType &nLng, bool &bNeg, OUString &aDicName );
 
@@ -53,6 +65,8 @@ class DictionaryNeo :
     bool                                                        bIsModified;
     bool                                                        bIsActive;
     bool                                                        bIsReadonly;
+    // The file as this object last read or wrote it, empty when it has no file.
+    std::optional<DicFileStamp>                                 moFileStamp;
 
     DictionaryNeo(const DictionaryNeo &) = delete;
     DictionaryNeo & operator = (const DictionaryNeo &) = delete;
@@ -140,6 +154,12 @@ public:
     virtual void
         storeToURL( const OUString& aURL,
                 const cpo::uno::Sequence< css::beans::PropertyValue >& aArgs ) override;
+
+    // Whether the file is no longer the one this object last read or wrote: something else
+    // wrote it, or it is gone. Always false for a dictionary with no file.
+    bool                        isChangedOnDisk();
+    // Marks the entries as saved, so that the dictionary holds no changes to save.
+    void                        discardUnsavedChanges();
 };
 
 

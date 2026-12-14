@@ -23,6 +23,7 @@
 #include <i18nlangtag/lang.h>
 #include <i18nlangtag/languagetag.hxx>
 #include <linguistic/misc.hxx>
+#include <osl/file.hxx>
 #include <osl/mutex.hxx>
 #include <osl/thread.h>
 #include <sal/log.hxx>
@@ -212,6 +213,19 @@ sal_Int16 ReadDicVersion( SvStream& rStream, LanguageType &nLng, bool &bNeg, OUS
     return nDicVersion;
 }
 
+// The stamp of the file at the URL, or nothing when there is no file there to read.
+static std::optional<DicFileStamp> readFileStamp(const OUString& rURL)
+{
+    osl::DirectoryItem aItem;
+    if (osl::DirectoryItem::get(rURL, aItem) != osl::FileBase::E_None)
+        return std::nullopt;
+    osl::FileStatus aStatus(osl_FileStatus_Mask_ModifyTime | osl_FileStatus_Mask_FileSize);
+    if (aItem.getFileStatus(aStatus) != osl::FileBase::E_None)
+        return std::nullopt;
+    const TimeValue aTime = aStatus.getModifyTime();
+    return DicFileStamp{ aTime.Seconds, aTime.Nanosec, aStatus.getFileSize() };
+}
+
 DictionaryNeo::DictionaryNeo(OUString aName,
                              LanguageType nLang, DictionaryType eType,
                              const OUString &rMainURL,
@@ -244,6 +258,8 @@ DictionaryNeo::DictionaryNeo(OUString aName,
                 saveEntries( rMainURL );
             bNeedEntries = false;
         }
+        else
+            moFileStamp = readFileStamp(rMainURL);
     }
     else
     {
@@ -270,6 +286,9 @@ ErrCode DictionaryNeo::loadEntries(const OUString &rMainURL)
 
     if (rMainURL.isEmpty())
         return ERRCODE_NONE;
+
+    // Taken before the read, so that a write during the read shows as a change.
+    moFileStamp = readFileStamp(rMainURL);
 
     const uno::Reference< cpo::uno::XComponentContext >& xContext( comphelper::getProcessComponentContext() );
 
@@ -472,6 +491,8 @@ ErrCode DictionaryNeo::saveEntries(const OUString &rURL)
         uno::Reference<io::XSeekable> xSeek(xInputStream, UNO_QUERY_THROW);
         xSeek->seek(0);
         xAccess->writeFile(rURL, xInputStream);
+        if (rURL == aMainURL)
+            moFileStamp = readFileStamp(rURL);
         //If we are migrating from an older version, then on first successful
         //write, we're now converted to the latest version, i.e. DIC_VERSION_7
         nDicVersion = DIC_VERSION_7;
@@ -1049,6 +1070,7 @@ void DictionaryNeo::storeAsURL(
     if (!saveEntries( aURL ))
     {
         aMainURL = aURL;
+        moFileStamp = readFileStamp(aURL);
         bIsModified = false;
         bIsReadonly = IsReadOnly( getLocation() );
     }
@@ -1060,6 +1082,20 @@ void DictionaryNeo::storeToURL(
 {
     MutexGuard  aGuard( GetLinguMutex() );
     saveEntries(aURL);
+}
+
+bool DictionaryNeo::isChangedOnDisk()
+{
+    MutexGuard aGuard(GetLinguMutex());
+    if (aMainURL.isEmpty())
+        return false;
+    return readFileStamp(aMainURL) != moFileStamp;
+}
+
+void DictionaryNeo::discardUnsavedChanges()
+{
+    MutexGuard aGuard(GetLinguMutex());
+    bIsModified = false;
 }
 
 

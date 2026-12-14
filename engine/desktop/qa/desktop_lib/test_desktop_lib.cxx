@@ -49,6 +49,7 @@
 #include <com/sun/star/document/XDocumentPropertiesSupplier.hpp>
 #include <com/sun/star/frame/XStorable.hpp>
 #include <com/sun/star/lang/Locale.hpp>
+#include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/linguistic2/DictionaryList.hpp>
 #include <com/sun/star/linguistic2/DictionaryType.hpp>
 #include <com/sun/star/linguistic2/LinguServiceManager.hpp>
@@ -377,6 +378,7 @@ public:
     void testCustomPropertiesKeptByRemoveOfEmptyLine();
     void testAutoFormatToggleWithoutUserSettings();
     void testDictionaryWithoutUserSettings();
+    void testDictionaryFollowsItsFile();
     void testCommentAuthorFromSession();
     void testCommentAuthorAnonymous();
     void testSheetOperations();
@@ -579,6 +581,7 @@ public:
     CPPUNIT_TEST(testCustomPropertiesKeptByRemoveOfEmptyLine);
     CPPUNIT_TEST(testAutoFormatToggleWithoutUserSettings);
     CPPUNIT_TEST(testDictionaryWithoutUserSettings);
+    CPPUNIT_TEST(testDictionaryFollowsItsFile);
     CPPUNIT_TEST(testCommentAuthorFromSession);
     CPPUNIT_TEST(testCommentAuthorAnonymous);
     CPPUNIT_TEST(testSheetOperations);
@@ -6907,6 +6910,94 @@ void DesktopKitTest::testDictionaryWithoutUserSettings()
     CPPUNIT_ASSERT_EQUAL(linguistic::DictionaryError::NONE, eAdded);
     CPPUNIT_ASSERT(xDic->getEntry(u"Plorkvane"_ustr).is());
     CPPUNIT_ASSERT(xDic->remove(u"Plorkvane"_ustr));
+}
+
+namespace
+{
+/// Writes a positive dictionary for any language with these words, one on each line.
+void writeDictionaryFile(const OUString& rUrl, std::string_view aWords)
+{
+    osl::File::remove(rUrl);
+    osl::File aFile(rUrl);
+    CPPUNIT_ASSERT_EQUAL(osl::FileBase::E_None,
+                         aFile.open(osl_File_OpenFlag_Write | osl_File_OpenFlag_Create));
+    const OString aContent
+        = OString::Concat("OOoUserDict1\nlang: <none>\ntype: positive\n---\n") + aWords;
+    sal_uInt64 nWritten = 0;
+    CPPUNIT_ASSERT_EQUAL(osl::FileBase::E_None,
+                         aFile.write(aContent.getStr(), aContent.getLength(), nWritten));
+    CPPUNIT_ASSERT_EQUAL(osl::FileBase::E_None, aFile.close());
+}
+
+/// How many dictionaries of the list have this name.
+sal_Int16 countDictionaries(const uno::Reference<linguistic2::XSearchableDictionaryList>& rxList,
+                            std::u16string_view aName)
+{
+    sal_Int16 nCount = 0;
+    for (const uno::Reference<linguistic2::XDictionary>& xDic : rxList->getDictionaries())
+    {
+        if (xDic->getName() == aName)
+            ++nCount;
+    }
+    return nCount;
+}
+
+/// Creates the dictionary list again, as a new configuration of the kit does.
+void reinitializeDictionaryList(const uno::Reference<linguistic2::XSearchableDictionaryList>& rxList)
+{
+    uno::Reference<lang::XInitialization>(rxList, uno::UNO_QUERY_THROW)->initialize({});
+}
+}
+
+void DesktopKitTest::testDictionaryFollowsItsFile()
+{
+    // A user dictionary that the settings dialog rewrites or deletes while the engine runs.
+    COKitDocumentImpl* pDocument = loadDoc("blank_text.odt");
+    KitHelper::registerViewCallbacks();
+    pDocument->setViewOption("userpersistence", "false");
+    // A name with a space, which its URL writes as %20.
+    const OUString aDicUrl
+        = SvtPathOptions().SubstituteVariable(u"$(user)/wordbook/zz%20qz.dic"_ustr);
+    uno::Reference<linguistic2::XSearchableDictionaryList> xDicList
+        = linguistic2::DictionaryList::create(comphelper::getProcessComponentContext());
+    comphelper::ScopeGuard aRestore([&aDicUrl, &xDicList] {
+        osl::File::remove(aDicUrl);
+        reinitializeDictionaryList(xDicList);
+        comphelper::COKit::setViewSetter(nullptr);
+        comphelper::COKit::setViewGetter(nullptr);
+    });
+    writeDictionaryFile(aDicUrl, "Plorkvane\n");
+    reinitializeDictionaryList(xDicList);
+    // Without the accompanying fix in place, this test would have failed, as each creation of the
+    // list added the dictionary once more.
+    reinitializeDictionaryList(xDicList);
+    CPPUNIT_ASSERT_EQUAL(sal_Int16(1), countDictionaries(xDicList, u"zz qz.dic"));
+    uno::Reference<linguistic2::XDictionary> xDic = xDicList->getDictionaryByName(u"zz qz.dic"_ustr);
+    CPPUNIT_ASSERT(xDic.is());
+    CPPUNIT_ASSERT(xDic->getEntry(u"Plorkvane"_ustr).is());
+    // A word added in memory only, which the edited file below wins over.
+    CPPUNIT_ASSERT(xDic->add(u"Zibbet"_ustr, false, OUString()));
+
+    writeDictionaryFile(aDicUrl, "Quorbel\n");
+    reinitializeDictionaryList(xDicList);
+
+    // Without the accompanying fix in place, this test would have failed, as the list kept the
+    // dictionary it had already read.
+    xDic = xDicList->getDictionaryByName(u"zz qz.dic"_ustr);
+    CPPUNIT_ASSERT(xDic.is());
+    CPPUNIT_ASSERT(xDic->isActive());
+    CPPUNIT_ASSERT(xDic->getEntry(u"Quorbel"_ustr).is());
+    CPPUNIT_ASSERT(!xDic->getEntry(u"Plorkvane"_ustr).is());
+    CPPUNIT_ASSERT(!xDic->getEntry(u"Zibbet"_ustr).is());
+
+    // A deleted file takes its dictionary out of the list, and the words held in memory stay
+    // unsaved.
+    CPPUNIT_ASSERT(xDic->add(u"Zibbet"_ustr, false, OUString()));
+    CPPUNIT_ASSERT_EQUAL(osl::FileBase::E_None, osl::File::remove(aDicUrl));
+    reinitializeDictionaryList(xDicList);
+    CPPUNIT_ASSERT(!xDicList->getDictionaryByName(u"zz qz.dic"_ustr).is());
+    osl::DirectoryItem aItem;
+    CPPUNIT_ASSERT_EQUAL(osl::FileBase::E_NOENT, osl::DirectoryItem::get(aDicUrl, aItem));
 }
 
 void DesktopKitTest::testAutoCorrectDialogToggleColumns()

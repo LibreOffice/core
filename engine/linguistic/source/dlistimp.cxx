@@ -40,6 +40,7 @@
 #include <unotools/resmgr.hxx>
 #include <unotools/charclass.hxx>
 #include <sal/log.hxx>
+#include <algorithm>
 #include <utility>
 
 #include "dlistimp.hxx"
@@ -299,12 +300,16 @@ void DicList::SearchForDictionaries(
                 continue;          // other files
         }
 
+        // get decoded dictionary file name
+        INetURLObject aURLObj( aURL );
+        OUString aDicName = aURLObj.getName( INetURLObject::LAST_SEGMENT,
+                    true, INetURLObject::DecodeMechanism::WithCharset );
+        if (!aDicTitle.isEmpty())
+            aDicName = aDicTitle;
+
         // Record in the list of Dictionaries
         // When it already exists don't record
-        OUString aTmp1 = aSysLocale.GetCharClass().lowercase( aURL);
-        sal_Int32 nPos = aTmp1.lastIndexOf( '/' );
-        if (-1 != nPos)
-            aTmp1 = aTmp1.copy( nPos + 1 );
+        const OUString aTmp1 = aSysLocale.GetCharClass().lowercase( aDicName);
         OUString aTmp2;
         size_t j;
         size_t nCount = rDicList.size();
@@ -317,14 +322,9 @@ void DicList::SearchForDictionaries(
         }
         if(j >= nCount)     // dictionary not yet in DicList
         {
-            // get decoded dictionary file name
-            INetURLObject aURLObj( aURL );
-            OUString aDicName = aURLObj.getName( INetURLObject::LAST_SEGMENT,
-                        true, INetURLObject::DecodeMechanism::WithCharset );
-
             DictionaryType eType = bNeg ? DictionaryType_NEGATIVE : DictionaryType_POSITIVE;
             uno::Reference< XDictionary > xDic =
-                        new DictionaryNeo( aDicTitle.isEmpty() ? aDicName : aDicTitle, nLang, eType, aURL, bIsWriteablePath );
+                        new DictionaryNeo( aDicName, nLang, eType, aURL, bIsWriteablePath );
 
             // For runtime re-init (e.g. setOption("addconfig") after a
             // wordbook install) attach the listener before setActive so the
@@ -607,9 +607,48 @@ void DicList::initialize(const cpo::uno::Sequence<cpo::uno::Any>& /*rArguments*/
     }
 }
 
+void DicList::RemoveOutdatedDictionaries()
+{
+    // URLs with no slash at the end, the way the folder of a file's URL is written.
+    std::vector<OUString> aFolders(GetDictionaryPaths());
+    for (OUString& rFolder : aFolders)
+    {
+        if (rFolder.endsWith("/"))
+            rFolder = rFolder.copy(0, rFolder.getLength() - 1);
+    }
+
+    // A copy, as each removal takes an element out of the list.
+    const DictionaryVec_t aDictionaries(aDicList);
+    for (const uno::Reference<XDictionary>& xDic : aDictionaries)
+    {
+        DictionaryNeo* pDic = dynamic_cast<DictionaryNeo*>(xDic.get());
+        if (!pDic || !pDic->hasLocation())
+            continue;
+        const OUString aLocation = pDic->getLocation();
+        const bool bInFolders
+            = std::find(aFolders.begin(), aFolders.end(),
+                        aLocation.copy(0, std::max<sal_Int32>(aLocation.lastIndexOf('/'), 0)))
+              != aFolders.end();
+        const bool bChangedOnDisk = pDic->isChangedOnDisk();
+        if (bInFolders && !bChangedOnDisk)
+            continue;
+        // The file on disk wins over the changes held in memory. They are dropped, and the
+        // removal deactivates the dictionary with nothing left to save. The changes to a file in
+        // a folder that is no longer searched are saved to it.
+        if (bChangedOnDisk)
+            pDic->discardUnsavedChanges();
+        removeDictionary(xDic);
+    }
+}
+
 void DicList::CreateDicList(bool bDispatchEvents)
 {
     bInCreation = true;
+
+    // A list that is created again, after a dictionary file was replaced, edited or deleted, or
+    // the folders changed, takes the files as they are now.
+    if (bDispatchEvents)
+        RemoveOutdatedDictionaries();
 
     // look for dictionaries
     const OUString aWriteablePath( GetDictionaryWriteablePath() );
