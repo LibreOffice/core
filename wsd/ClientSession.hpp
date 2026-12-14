@@ -106,6 +106,12 @@ public:
     /// Handles the messages that were set aside, in the order that they came in.
     void releaseHeldInput();
 
+    /// The address of path on this server, as the client reached the server.
+    std::string getSubURLForEndpoint(const std::string& path) const
+    {
+        return _serverURL.getSubURLForEndpoint(path);
+    }
+
     /// transition to a new state
     void setState(SessionState newState);
 

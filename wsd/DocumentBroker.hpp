@@ -2587,11 +2587,27 @@ private:
         std::unique_ptr<FilePlugin::Question> question;
         /// When the session stops waiting, signed in or not, or empty for no limit.
         std::chrono::steady_clock::time_point deadline;
+        bool again = false; ///< The session has the document, and its user has to sign in again.
+        /// With again, the file of the document upload that the file plugin refused, or empty.
+        std::chrono::system_clock::time_point refusedFileTime;
     };
 
     /// The sessions that wait for their user to sign in through the file plugin, by session id.
     std::map<std::string, SignInWait> _signInWaits;
 
+    /// Adds session to the sessions that wait, without starting its sign-in. again says that
+    /// the session has the document.
+    void addSignInWait(const std::shared_ptr<ClientSession>& session, const std::string& userId,
+                       const std::string& redirect, const std::string& postMessageOrigin,
+                       const std::string& wopiBaseFileName, bool again,
+                       std::function<void(FilePlugin::Access, bool)> onSignedIn);
+    /// Asks the user of session, which has the document, to sign in again, and then uploads
+    /// the document when refusedFileTime is still the file that the file plugin refused.
+    /// refusedFileTime is empty when the plugin refused another upload, which is not sent again.
+    void signInAgainThroughFilePlugin(const std::shared_ptr<ClientSession>& session,
+                                      std::chrono::system_clock::time_point refusedFileTime);
+    void answerFilePluginSignInAgain(const std::shared_ptr<ClientSession>& session,
+                                     FilePlugin::Access access);
     /// Starts a new sign-in for the session with sessionId, after a failed one when retry.
     void startFilePluginSignIn(const std::string& sessionId, bool retry);
     void answerFilePluginSignInStart(const std::string& sessionId, bool retry,

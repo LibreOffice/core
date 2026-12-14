@@ -88,6 +88,8 @@ signin start REDIRECT
     empty FILE_PLUGIN_CREDENTIAL. Run when such a session opens, and again after a sign-in did
     not succeed, at most 5 times for a session. 77 or a failure of "signin start" ends the
     session. After 77 or a failure of "signin finish" the user starts again.
+    Run also after "out" exits 77 with "signin=again", for the user to sign in again over the
+    loaded document. 77 or a failure of "signin start" then fails the upload and keeps the session.
     The sign-in window gives its answer to the document that opened it. A
     Cross-Origin-Opener-Policy of same-origin, on the page of the WOPI host or at the identity
     provider, parts the two, and no sign-in succeeds.

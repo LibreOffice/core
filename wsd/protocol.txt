@@ -1482,7 +1482,7 @@ signin <query>
 
     - <query>: the query string that the sign-in window came back with.
 
-    The load goes on once the sign-in succeeds. Otherwise the reply is "signin: <address> retry".
+    Reply: "signedin:", or "signin: <address> retry" when the sign-in did not succeed.
 
 renamefile <filename=<newFilename>>
 
@@ -2575,18 +2575,30 @@ shapeselectioncontent: <content>
 
     Current selection's content
 
-signin: <address> [origin=<origin>] [retry]
+signedin:
 
-    The user signs in before the document loads, in a window that the client opens at
-    <address> from a click. That window posts { MessageId: 'signin', Query: <query> } to the
-    client, which answers with "signin <query>". The client takes the post only from this
-    server's origin and from the window that it opened.
+    The sign-in that "signin:" asked for succeeded. The load goes on, when the document is
+    not loaded.
+
+signinfailed:
+
+    The sign-in that "signin: <address> again" asked for ended without success. An
+    "error: cmd=storage kind=savefailed" follows when an upload of the document waited for it.
+
+signin: <address> [origin=<origin>] [retry] [again]
+
+    The user signs in, before the document loads or over it with again, in a window that the
+    client opens at <address> from a click. That window posts
+    { MessageId: 'signin', Query: <query> } to the client, which answers with "signin <query>".
+    The client takes the post only from this server's origin and from the window that it opened.
     origin: the PostMessageOrigin of CheckFileInfo, when it has one.
     retry: the last sign-in did not succeed.
+    again: the document is loaded, and the file plugin refused an upload of this user.
+    Reply: "signedin:" when the sign-in succeeds.
     Error: "error: cmd=internal kind=signinfailed" when no sign-in can start, or none
-    succeeded in time or in 5 attempts. "error: cmd=load kind=docunloading" when the document
-    ends while the user signs in, for example because its last view closed: the client loads
-    it again.
+    succeeded in time or in 5 attempts. With again it is "signinfailed:".
+    "error: cmd=load kind=docunloading" when the document ends while the user signs in, for
+    example because its last view closed: the client loads it again.
 
 mobile: <event>
 

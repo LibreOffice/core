@@ -306,6 +306,9 @@ public:
     askCanJoin(const Authorization& auth, const std::shared_ptr<SocketPoll>& poll,
                std::function<void(FilePlugin::Access)> onAnswer) const;
 
+    /// The file name of the document in storage, the BaseFileName of CheckFileInfo.
+    const std::string& getStorageFilename() const { return _storageFilename; }
+
     /// Tells the file plugin that the user with auth changed the security label inside the
     /// document. It does not wait: onAnswer gets the answer in the thread of poll, as long as the
     /// returned question lives. Returns nothing when the plugin does not take the change.

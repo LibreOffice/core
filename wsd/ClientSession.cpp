@@ -1938,12 +1938,12 @@ void ClientSession::releaseHeldInput()
 bool ClientSession::_handleInput(const char *buffer, std::size_t length)
 {
     const std::string_view message(buffer, length);
-    // The answer of a sign-in holds the user's authorization code, which stays out of the log.
-    const bool signInAnswer = _heldInput && message.starts_with("signin ");
-    LOG_TRC("handling incoming ["
-            << (signInAnswer ? std::string("signin") : getAbbreviatedMessage(message)) << ']');
     const std::string firstLine = getFirstLine(message);
     const StringVector tokens = StringVector::tokenize(firstLine.data(), firstLine.size());
+    // The answer of a sign-in holds the user's authorization code, which stays out of the log.
+    const bool signInAnswer = tokens.equals(0, "signin");
+    LOG_TRC("handling incoming ["
+            << (signInAnswer ? std::string("signin") : getAbbreviatedMessage(message)) << ']');
 
     std::shared_ptr<DocumentBroker> docBroker = getDocumentBroker();
     if (!docBroker || docBroker->isMarkedToDestroy())
@@ -1959,15 +1959,14 @@ bool ClientSession::_handleInput(const char *buffer, std::size_t length)
     }
 
 #if !MOBILEAPP
+    if (signInAnswer)
+    {
+        docBroker->finishFilePluginSignIn(getId(), tokens.size() == 2 ? tokens[1] : std::string());
+        return true;
+    }
+
     if (_heldInput)
     {
-        if (tokens.equals(0, "signin"))
-        {
-            docBroker->finishFilePluginSignIn(getId(),
-                                              tokens.size() == 2 ? tokens[1] : std::string());
-            return true;
-        }
-
         std::size_t held = length;
         for (const std::vector<char>& earlier : *_heldInput)
             held += earlier.size();

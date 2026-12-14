@@ -5004,7 +5004,24 @@ void DocumentBroker::handleUploadToStorageFailed(const StorageBase::UploadResult
         }
 
         if (session)
-            session->sendTextFrameAndLogError("error: cmd=storage kind=savefailed");
+        {
+            bool signInAgain = false;
+#if !MOBILEAPP
+            // A user without a credential can get one by signing in.
+            signInAgain = !session->isRemoved() && FilePlugin::needsSignIn() &&
+                          session->getAuthorization().getFilePluginCredential()->empty();
+#endif // !MOBILEAPP
+            // A Save As or an export is not sent again, so its view is told in any case.
+            if (!signInAgain || !documentUpload)
+                session->sendTextFrameAndLogError("error: cmd=storage kind=savefailed");
+#if !MOBILEAPP
+            if (signInAgain)
+                signInAgainThroughFilePlugin(session,
+                                             documentUpload
+                                                 ? _refusedUploadFileTime
+                                                 : std::chrono::system_clock::time_point());
+#endif // !MOBILEAPP
+        }
     }
     else if (uploadResult.getResult() == StorageBase::UploadResult::Result::PRECONDITION)
     {
@@ -6333,14 +6350,18 @@ std::size_t DocumentBroker::removeSession(const std::shared_ptr<ClientSession>& 
 
     const std::string id = session->getId();
 #if !MOBILEAPP
-    // A session that waits for its user to sign in has no view yet, so it has nothing to save
-    // or disconnect. A document that no other session opened ends with it.
-    if (_signInWaits.contains(id))
+    // A session that waits for its user's first sign-in has no view yet, so it has nothing to
+    // save or disconnect. A document that no other session opened ends with it.
+    if (const auto it = _signInWaits.find(id); it != _signInWaits.end())
     {
-        _signInWaits.erase(id);
-        if (_sessions.empty() && _signInWaits.empty() && !isLoaded())
-            _docState.markToDestroy();
-        return _sessions.size();
+        const bool hasView = it->second.again;
+        _signInWaits.erase(it);
+        if (!hasView)
+        {
+            if (_sessions.empty() && _signInWaits.empty() && !isLoaded())
+                _docState.markToDestroy();
+            return _sessions.size();
+        }
     }
 #endif // !MOBILEAPP
 
@@ -10063,6 +10084,75 @@ void DocumentBroker::signInThroughFilePlugin(
 {
     ASSERT_CORRECT_THREAD();
 
+    addSignInWait(session, userId, redirect, postMessageOrigin, wopiBaseFileName,
+                  /*again=*/false, std::move(onSignedIn));
+    startFilePluginSignIn(session->getId(), /*retry=*/false);
+}
+
+void DocumentBroker::signInAgainThroughFilePlugin(
+    const std::shared_ptr<ClientSession>& session,
+    std::chrono::system_clock::time_point refusedFileTime)
+{
+    ASSERT_CORRECT_THREAD();
+
+    // One request to sign in covers every upload that is refused while the user answers it.
+    const auto it = _signInWaits.find(session->getId());
+    if (it != _signInWaits.end())
+    {
+        if (refusedFileTime != std::chrono::system_clock::time_point())
+            it->second.refusedFileTime = refusedFileTime;
+        return;
+    }
+
+    WopiStorage* wopiStorage = dynamic_cast<WopiStorage*>(_storage.get());
+    addSignInWait(session, session->getUserId(),
+                  session->getSubURLForEndpoint(std::string(FilePluginSignIn::CallbackPath)),
+                  std::string(), wopiStorage ? wopiStorage->getStorageFilename() : std::string(),
+                  /*again=*/true,
+                  [this, session](FilePlugin::Access access, bool /*documentEnds*/)
+                  { answerFilePluginSignInAgain(session, access); });
+    _signInWaits[session->getId()].refusedFileTime = refusedFileTime;
+    startFilePluginSignIn(session->getId(), /*retry=*/false);
+}
+
+void DocumentBroker::answerFilePluginSignInAgain(const std::shared_ptr<ClientSession>& session,
+                                                 FilePlugin::Access access)
+{
+    ASSERT_CORRECT_THREAD();
+
+    std::chrono::system_clock::time_point refusedFileTime;
+    const auto it = _signInWaits.find(session->getId());
+    if (it != _signInWaits.end())
+    {
+        refusedFileTime = it->second.refusedFileTime;
+        _signInWaits.erase(it);
+    }
+
+    if (access != FilePlugin::Access::Allowed)
+    {
+        session->sendTextFrame("signinfailed:");
+        // A Save As or an export that was refused has told its view already.
+        if (refusedFileTime != std::chrono::system_clock::time_point())
+            session->sendTextFrameAndLogError("error: cmd=storage kind=savefailed");
+        return;
+    }
+
+    if (refusedFileTime != std::chrono::system_clock::time_point() &&
+        refusedFileTime == _refusedUploadFileTime && !_storageManager.lastUploadSuccessful())
+    {
+        LOG_INF("Session [" << session->getId() << "] of docKey [" << _docKey
+                            << "] signed in again. Retrying upload");
+        _refusedUploadFileTime = std::chrono::system_clock::time_point();
+        checkAndUploadToStorage(session, /*justSaved=*/false);
+    }
+}
+
+void DocumentBroker::addSignInWait(const std::shared_ptr<ClientSession>& session,
+                                   const std::string& userId, const std::string& redirect,
+                                   const std::string& postMessageOrigin,
+                                   const std::string& wopiBaseFileName, bool again,
+                                   std::function<void(FilePlugin::Access, bool)> onSignedIn)
+{
     const std::string sessionId = session->getId();
     LOG_INF("Session [" << sessionId << "] of docKey [" << _docKey
                         << "] waits for the file plugin to start a sign-in");
@@ -10072,10 +10162,10 @@ void DocumentBroker::signInThroughFilePlugin(
     wait.redirect = redirect;
     wait.postMessageOrigin = postMessageOrigin;
     wait.wopiBaseFileName = wopiBaseFileName;
+    wait.again = again;
     wait.onSignedIn = std::move(onSignedIn);
     if (const std::chrono::seconds limit = FilePluginSignIn::getWaitLimit(); limit.count() > 0)
         wait.deadline = std::chrono::steady_clock::now() + limit;
-    startFilePluginSignIn(sessionId, /*retry=*/false);
 }
 
 void DocumentBroker::startFilePluginSignIn(const std::string& sessionId, bool retry)
@@ -10129,7 +10219,11 @@ void DocumentBroker::answerFilePluginSignInStart(const std::string& sessionId, b
     if (!window.needed)
     {
         LOG_INF("Session [" << sessionId << "] of docKey [" << _docKey << "] needs no sign-in");
-        allowFilePluginSignIn(sessionId);
+        // With no sign-in to renew, a user whose upload was refused stays refused.
+        if (wait.again)
+            failFilePluginSignIn(sessionId);
+        else
+            allowFilePluginSignIn(sessionId);
         return;
     }
 
@@ -10139,6 +10233,8 @@ void DocumentBroker::answerFilePluginSignInStart(const std::string& sessionId, b
         message += " origin=" + wait.postMessageOrigin;
     if (retry)
         message += " retry";
+    if (wait.again)
+        message += " again";
     wait.session->sendTextFrame(message);
 }
 
@@ -10187,6 +10283,7 @@ void DocumentBroker::answerFilePluginSignInFinish(const std::string& sessionId,
 
     LOG_INF("The user of session [" << sessionId << "] of docKey [" << _docKey
                                     << "] signed in through the file plugin");
+    it->second.session->sendTextFrame("signedin:");
     allowFilePluginSignIn(sessionId);
 }
 
@@ -10199,7 +10296,9 @@ void DocumentBroker::allowFilePluginSignIn(const std::string& sessionId)
         return;
 
     std::function<void(FilePlugin::Access, bool)> onSignedIn = std::move(it->second.onSignedIn);
-    _signInWaits.erase(it);
+    // The wait of a session that has the document holds the upload to send again.
+    if (!it->second.again)
+        _signInWaits.erase(it);
     onSignedIn(FilePlugin::Access::Allowed, /*documentEnds=*/false);
 }
 
