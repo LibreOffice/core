@@ -929,11 +929,11 @@ void ProcessData::NotifyFreeObj(SdrObject* pObj)
     {
         for (auto & pPtr : rPersistEntry.xSolverContainer->aCList)
         {
-            if (pPtr->pAObj == pObj)
+            if (pPtr->pAObj.get() == pObj)
                 pPtr->pAObj = nullptr;
-            if (pPtr->pBObj == pObj)
+            if (pPtr->pBObj.get() == pObj)
                 pPtr->pBObj = nullptr;
-            if (pPtr->pCObj == pObj)
+            if (pPtr->pCObj.get() == pObj)
                 pPtr->pCObj = nullptr;
         }
     }
@@ -8044,11 +8044,11 @@ rtl::Reference<SdrObject> SdrPowerPointImport::CreateTable(
             for (auto & pPtr : pSolverContainer->aCList)
             {
                 // check connections to the group object
-                if ( pPtr->pAObj == pGroup )
+                if ( pPtr->pAObj.get() == pGroup )
                     pPtr->pAObj = nullptr;
-                if ( pPtr->pBObj == pGroup )
+                if ( pPtr->pBObj.get() == pGroup )
                     pPtr->pBObj = nullptr;
-                if ( pPtr->pCObj == pGroup )
+                if ( pPtr->pCObj.get() == pGroup )
                     pPtr->pCObj = nullptr;
 
                 // check connections to all its subobjects
@@ -8056,11 +8056,11 @@ rtl::Reference<SdrObject> SdrPowerPointImport::CreateTable(
                 while( aIter.IsMore() )
                 {
                     SdrObject* pPartObj = aIter.Next();
-                    if ( pPtr->pAObj == pPartObj )
+                    if ( pPtr->pAObj.get() == pPartObj )
                         pPtr->pAObj = nullptr;
-                    if ( pPtr->pBObj == pPartObj )
+                    if ( pPtr->pBObj.get() == pPartObj )
                         pPtr->pBObj = nullptr;
-                    if ( pPtr->pCObj == pPartObj )
+                    if ( pPtr->pCObj.get() == pPartObj )
                         pPtr->pCObj = nullptr;
                 }
                 //In MS, the one_row_one_col table is made up of five
@@ -8069,9 +8069,9 @@ rtl::Reference<SdrObject> SdrPowerPointImport::CreateTable(
                 //whole group table,so the connector obj is a group
                 //table when export by us. We should process this
                 //situation when importing.
-                if ( pPtr->pAObj == pGroup )
+                if ( pPtr->pAObj.get() == pGroup )
                     pPtr->pAObj = pTable.get();
-                if ( pPtr->pBObj == pGroup )
+                if ( pPtr->pBObj.get() == pGroup )
                     pPtr->pBObj = pTable.get();
             }
         }
