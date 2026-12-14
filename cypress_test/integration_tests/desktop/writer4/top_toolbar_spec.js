@@ -505,6 +505,22 @@ describe(['tagdesktop'], 'Top toolbar tests.', { testIsolation: false }, functio
 		cy.cGet('#copy-paste-container p').should('exist');
 		cy.cGet('#copy-paste-container p b').should('not.exist');
 	});
+
+	it('The view mode button is not replaced while the pages load.', function() {
+		var button;
+		cy.cGet('#viewModeDropdownButton-button').then(function($button) {
+			button = $button[0];
+		});
+
+		cy.getFrameWindow().then(function(win) {
+			writerHelper.waitForPageCount(win.app.file.writer.pageRectangleList.length);
+			helper.waitUntilLayoutingIsIdle(win);
+		});
+
+		cy.cGet('#viewModeDropdownButton-button').should(function($button) {
+			expect($button[0]).to.equal(button);
+		});
+	});
 });
 
 // The formatting this test applies goes into the file on disk and the reload brings it

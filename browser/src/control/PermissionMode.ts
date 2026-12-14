@@ -187,6 +187,7 @@ class PermissionViewMode extends JSDialogComponent {
 	shareAsContainer!: HTMLElement;
 	notebookbarBuilder!: JSBuilder;
 	reviewMode: ReviewModeMachine;
+	private documentWasLoaded = false;
 
 	constructor(map: MapInterface) {
 		super(map, 'PermissionViewMode', 'permission');
@@ -202,8 +203,8 @@ class PermissionViewMode extends JSDialogComponent {
 			app.events.on('updatepermission', this.onUpdatePermission.bind(this));
 			this.map.on('commandstatechanged', this.onCommandStateChanged, this);
 
-			if (!this.map._docLoaded)
-				this.map.on('docloaded', this.updateReadonlyIndicator, this);
+			this.documentWasLoaded = this.map._docLoaded;
+			this.map.on('docloaded', this.onDocumentLoaded, this);
 
 			// may be not ready now and will apply update in above callback
 			this.updateReadonlyIndicator();
@@ -487,6 +488,11 @@ class PermissionViewMode extends JSDialogComponent {
 				// The view is read-only, so the report is picked up once it is editable.
 				break;
 		}
+	}
+
+	onDocumentLoaded(e: { status: boolean }): void {
+		if (e.status && !this.documentWasLoaded) this.updateReadonlyIndicator();
+		this.documentWasLoaded = e.status;
 	}
 
 	updateReadonlyIndicator(): void {
