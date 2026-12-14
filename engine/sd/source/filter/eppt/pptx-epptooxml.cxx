@@ -578,7 +578,8 @@ OString statedPlaceholderName(const Reference<css::drawing::XDrawPage>& rxPage,
     return OUStringToOString(aStated, RTL_TEXTENCODING_UTF8);
 }
 
-/** The number the document gave the area this shape stands for.
+/** The number the document gave the area this shape stands for, as the bits of the unsigned
+    number the document states.
 
     A page may state several areas of one kind, and a slide names the one of its layout that it
     fills, so the number belongs to the area itself and stays with it however the page changes
@@ -810,8 +811,9 @@ ShapeExport& PowerPointShapeExport::WriteNonVisualProperties(const Reference< XS
     GetFS()->startElementNS(XML_p, XML_nvPr);
     GetFS()->singleElementNS(XML_p, XML_ph, XML_type,
                              sax_fastparser::UseIf(aKind, !aKind.isEmpty()), XML_idx,
-                             sax_fastparser::UseIf(OString::number(oIndex.value_or(0)),
-                                                   oIndex.has_value()));
+                             sax_fastparser::UseIf(
+                                 OString::number(static_cast<sal_uInt32>(oIndex.value_or(0))),
+                                 oIndex.has_value()));
     GetFS()->endElementNS(XML_p, XML_nvPr);
 
     return *this;
@@ -3908,9 +3910,16 @@ ShapeExport& PowerPointShapeExport::WritePlaceholderShape(const Reference< XShap
     else if (oStatedIndex)
     {
         // The number the document gave this area, so that a page stating several of one kind
-        // still says which is which.
-        mpFS->singleElementNS(XML_p, XML_ph, XML_type, pType, XML_idx,
-                              OString::number(*oStatedIndex), XML_hasCustomPrompt,
+        // still says which is which. The text area of a slide or a layout states the kind the
+        // document named, and none where the document named none, which is an area for any
+        // object.
+        const bool bTextArea = (mePageType == PageType::LAYOUT || mePageType == PageType::NORMAL)
+                               && ePlaceholder == Outliner;
+        const OString aStatedKind = bTextArea ? statedPlaceholderKind(xShape) : OString(pType);
+        mpFS->singleElementNS(XML_p, XML_ph, XML_type,
+                              sax_fastparser::UseIf(aStatedKind, !aStatedKind.isEmpty()), XML_idx,
+                              OString::number(static_cast<sal_uInt32>(*oStatedIndex)),
+                              XML_hasCustomPrompt,
                               sax_fastparser::UseIf("1", bUseCustomPrompt));
     }
     else

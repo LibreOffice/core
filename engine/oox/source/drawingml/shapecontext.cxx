@@ -78,8 +78,14 @@ ContextHandlerRef ShapeContext::onCreateContext( sal_Int32 aElementToken, const 
         return new HyperLinkContext( *this, rAttribs,  getShape()->getShapeProperties() );
     case XML_ph:
         mpShapePtr->setSubType( rAttribs.getToken( XML_type, XML_obj ) );
-        if( rAttribs.hasAttribute( XML_idx ) )
-            mpShapePtr->setSubTypeIndex( rAttribs.getInteger( XML_idx, 0 ) );
+        // The index 4294967295 links the placeholder to none, so the placeholder has no index.
+        if (rAttribs.hasAttribute(XML_idx))
+        {
+            if (rAttribs.getUnsigned(XML_idx, 0) == SAL_MAX_UINT32)
+                mpShapePtr->setUnlinkedPlaceholder();
+            else
+                mpShapePtr->setSubTypeIndex(rAttribs.getInteger(XML_idx, 0));
+        }
         if( rAttribs.hasAttribute( XML_hasCustomPrompt ) )
             mpShapePtr->setCustomPrompt( rAttribs.getBool( XML_hasCustomPrompt, false ) );
         break;

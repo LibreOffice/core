@@ -766,7 +766,12 @@ void PPTShape::addShape(
             // the document gave it is kept beside the model, to be given back on the way out.
             keepStatedPlaceholder(rSlidePersist, xShape, rFilterBase, mnSubType,
                                   getTextBody() && !getTextBody()->isEmpty());
-            keepStatedPlaceholderIndex(xShape, rFilterBase, getSubTypeIndex());
+            // An unlinked placeholder keeps the index it states, so that it stays unlinked.
+            keepStatedPlaceholderIndex(xShape, rFilterBase,
+                                       isUnlinkedPlaceholder()
+                                           ? std::optional<sal_Int32>(
+                                                 static_cast<sal_Int32>(SAL_MAX_UINT32))
+                                           : getSubTypeIndex());
             keepStatedPlaceholderKind(xShape,
                                       mnSubType ? mnSubType : getTablePlaceholderType());
 

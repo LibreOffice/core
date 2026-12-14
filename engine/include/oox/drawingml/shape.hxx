@@ -214,6 +214,8 @@ public:
     sal_Int32                       getTablePlaceholderType() const { return mnTablePlaceholderType; }
     void                            setSubTypeIndex( sal_Int32 nSubTypeIndex ) { moSubTypeIndex = nSubTypeIndex; }
     const std::optional< sal_Int32 >& getSubTypeIndex() const { return moSubTypeIndex; }
+    void                            setUnlinkedPlaceholder() { mbUnlinkedPlaceholder = true; }
+    bool                            isUnlinkedPlaceholder() const { return mbUnlinkedPlaceholder; }
 
     // setDefaults has to be called if styles are imported (OfficeXML is not storing properties having the default value)
     SAL_DLLPRIVATE void             setDefaults(bool bHeight);
@@ -441,6 +443,9 @@ protected:
 
     sal_Int32                   mnSubType;      // if this type is not zero, then the shape is a placeholder
     std::optional< sal_Int32 >  moSubTypeIndex;
+    /// The placeholder states the index 4294967295, which links it to no placeholder of its
+    /// layout or master. Such a placeholder has no index of its own.
+    bool                        mbUnlinkedPlaceholder = false;
 
     /** The kind of placeholder a frame holding a table states, as the token of the name the
         document spelled, and zero for a frame that states none. */

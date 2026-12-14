@@ -1573,6 +1573,36 @@ CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest2, testPictureKeepsTheAreaItFills)
     assertXPath(pXmlDoc, "/p:sld/p:cSld/p:spTree/p:pic/p:nvPicPr/p:nvPr/p:ph", "idx", u"1");
 }
 
+// A text placeholder that is linked to no placeholder of its layout stays so.
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest2, testUnlinkedTextPlaceholderStaysUnlinked)
+{
+    // Given a slide whose text placeholder states the index that links it to none:
+    createSdImpressDoc("pptx/tdf163741.pptx");
+    save(TestFilter::PPTX);
+
+    // Without the fix in place, the placeholder went out with neither a type nor an index, which
+    // makes it a placeholder for any content instead of one for text.
+    xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/slides/slide1.xml"_ustr);
+    assertXPath(pXmlDoc, "/p:sld/p:cSld/p:spTree/p:sp/p:nvSpPr/p:nvPr/p:ph", "type", u"body");
+    assertXPath(pXmlDoc, "/p:sld/p:cSld/p:spTree/p:sp/p:nvSpPr/p:nvPr/p:ph", "idx",
+                u"4294967295");
+}
+
+// A placeholder for any object that is linked to no placeholder of its layout stays so.
+CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest2, testUnlinkedObjectPlaceholderStaysUnlinked)
+{
+    // Given a slide whose placeholder states no type, so it holds any object, and the index that
+    // links it to none:
+    createSdImpressDoc("pptx/unlinked-object-placeholder.pptx");
+    save(TestFilter::PPTX);
+
+    // Without the fix in place, the placeholder went out as one for text.
+    xmlDocUniquePtr pXmlDoc = parseExport(u"ppt/slides/slide1.xml"_ustr);
+    assertXPathNoAttribute(pXmlDoc, "/p:sld/p:cSld/p:spTree/p:sp/p:nvSpPr/p:nvPr/p:ph", "type");
+    assertXPath(pXmlDoc, "/p:sld/p:cSld/p:spTree/p:sp/p:nvSpPr/p:nvPr/p:ph", "idx",
+                u"4294967295");
+}
+
 // A picture stays as it is when the shape it sits on is seen through.
 CPPUNIT_TEST_FIXTURE(SdOOXMLExportTest2, testPictureOnASeeThroughFillStaysOpaque)
 {

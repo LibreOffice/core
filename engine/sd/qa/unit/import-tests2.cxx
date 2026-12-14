@@ -47,6 +47,7 @@
 #include <sot/exchange.hxx>
 #include <animations/animationnodehelper.hxx>
 
+#include <com/sun/star/awt/FontWeight.hpp>
 #include <com/sun/star/awt/XBitmap.hpp>
 #include <com/sun/star/awt/Gradient.hpp>
 #include <com/sun/star/document/XEventsSupplier.hpp>
@@ -2579,6 +2580,32 @@ CPPUNIT_TEST_FIXTURE(SdImportTest2, testTdf163741)
     double fCharHeight = 0;
     xPropSet->getPropertyValue(u"CharHeight"_ustr) >>= fCharHeight;
     CPPUNIT_ASSERT_EQUAL(18.0, fCharHeight);
+}
+
+// A title that stands outside the placeholders of its layout still looks like the titles of its
+// master.
+CPPUNIT_TEST_FIXTURE(SdImportTest2, testTitleOutsideTheLayoutFollowsTheMasterTitleStyle)
+{
+    // Given a title on a layout that has no title of its own, under a master whose titles are
+    // bold and centred, have a colour of their own and throw a shadow:
+    createSdImpressDoc("pptx/title-outside-the-layout.pptx");
+
+    uno::Reference<beans::XPropertySet> xShape(getShapeFromPage(0, 0));
+    uno::Reference<text::XTextRange> xParagraph(getParagraphFromShape(0, xShape));
+    uno::Reference<beans::XPropertySet> xParagraphProps(xParagraph, uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xRun(getRunFromParagraph(0, xParagraph),
+                                             uno::UNO_QUERY_THROW);
+
+    // Then the title shows the way the master asks for, at the size the run gives it.
+    CPPUNIT_ASSERT_EQUAL(44.0f, xRun->getPropertyValue(u"CharHeight"_ustr).get<float>());
+    CPPUNIT_ASSERT_EQUAL(awt::FontWeight::BOLD,
+                         xRun->getPropertyValue(u"CharWeight"_ustr).get<float>());
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x333399),
+                         xRun->getPropertyValue(u"CharColor"_ustr).get<sal_Int32>());
+    CPPUNIT_ASSERT(xRun->getPropertyValue(u"CharShadowed"_ustr).get<bool>());
+    CPPUNIT_ASSERT_EQUAL(
+        sal_Int16(style::ParagraphAdjust_CENTER),
+        xParagraphProps->getPropertyValue(u"ParaAdjust"_ustr).get<sal_Int16>());
 }
 
 CPPUNIT_TEST_FIXTURE(SdImportTest2, testTdf163343_brokenAnimation)
