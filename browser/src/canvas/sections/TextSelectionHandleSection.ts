@@ -49,13 +49,8 @@ class TextSelectionHandle extends HTMLObjectSection {
 	}
 
 	onDrag(point: cool.SimplePoint) {
-		const candidateX = Math.round((this.myTopLeft[0] + point.pX) / app.dpiScale);
-		const candidateY = Math.round((this.myTopLeft[1] + point.pY) / app.dpiScale);
-
 		this.dragTo(point);
-
-		// The scroll stays within the text being edited, where its area is known.
-		app.map.fire('handleautoscroll', {pos: { x: candidateX, y: candidateY }, map: app.map, limit: app.getTextEditArea()});
+		this.drag.scrollAtEdge(this, point);
 	}
 
 	setShowSection(show: boolean) {

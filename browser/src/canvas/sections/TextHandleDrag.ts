@@ -46,6 +46,19 @@ class TextHandleDrag {
 		app.map._docLayer._postSelectTextEvent(type, x, y);
 	}
 
+	// Scrolls the view while the finger, at point within the handle, is near an edge of the view.
+	// The scroll stays within the text being edited, where its area is known.
+	public scrollAtEdge(handle: CanvasSectionObject, point: cool.SimplePoint) {
+		app.map.fire('handleautoscroll', {
+			pos: {
+				x: Math.round((handle.myTopLeft[0] + point.pX) / app.dpiScale),
+				y: Math.round((handle.myTopLeft[1] + point.pY) / app.dpiScale),
+			},
+			map: app.map,
+			limit: app.getTextEditArea(),
+		});
+	}
+
 	// Ends the drag and the autoscroll that it started.
 	public end() {
 		app.map.fire('scrollvelocity', { vx: 0, vy: 0 });
