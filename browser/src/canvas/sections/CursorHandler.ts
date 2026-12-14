@@ -58,6 +58,7 @@ class CursorHandler extends HTMLObjectSection {
 			e.stopPropagation();
 
 			this.dragTo(point);
+			this.drag.scrollAtEdge(this, point);
 		}
 	}
 
