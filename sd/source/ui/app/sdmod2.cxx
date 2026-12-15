@@ -541,9 +541,9 @@ std::optional<SfxItemSet> SdModule::CreateItemSet( sal_uInt16 nSlot )
 
     if(pFrameView)
     {
-        Fraction aFraction(pDoc->GetUIScale());
-        nX=aFraction.GetNumerator();
-        nY=aFraction.GetDenominator();
+        const Fraction& rFraction =  pDoc->GetUIScale();
+        nX=rFraction.GetNumerator();
+        nY=rFraction.GetDenominator();
     }
     else
     {
@@ -670,7 +670,7 @@ void SdModule::ApplyItemSet( sal_uInt16 nSlot, const SfxItemSet& rSet )
             // Apply to document only if doc type match
             if( pDocSh && pDoc && eDocType == pDoc->GetDocumentType() )
             {
-                pDoc->SetUIScale( double(nX) / nY );
+                pDoc->SetUIScale( Fraction( nX, nY ) );
                 if( pViewShell )
                     // tdf#155798 - refresh ruler after scale change
                     pViewShell->GetViewShellBase().UpdateBorder(true);
