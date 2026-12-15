@@ -628,13 +628,15 @@ window.L.Control.JSDialog = window.L.Control.extend({
 			if (ev.isFirst)
 				instance.that.draggingObject = instance.that.dialogs[instance.id];
 
+			// translateX and translateY are set only while the title bar is dragged, and 0 is a
+			// valid position at the left or top edge of the window.
 			if (ev.isFinal && instance.that.draggingObject
-				&& instance.that.draggingObject.translateX
-				&& instance.that.draggingObject.translateY) {
+				&& instance.that.draggingObject.translateX !== undefined
+				&& instance.that.draggingObject.translateY !== undefined) {
 				instance.that.draggingObject.startX = instance.that.draggingObject.translateX;
 				instance.that.draggingObject.startY = instance.that.draggingObject.translateY;
-				instance.that.draggingObject.translateX = 0;
-				instance.that.draggingObject.translateY = 0;
+				instance.that.draggingObject.translateX = undefined;
+				instance.that.draggingObject.translateY = undefined;
 				instance.that.draggingObject = null;
 			}
 		};
@@ -1385,6 +1387,12 @@ window.L.Control.JSDialog = window.L.Control.extend({
 
 				instance.posx = existingNode.startX;
 				instance.posy = existingNode.startY;
+				// Core sends no position for a dialog, so the rebuilt dialog takes the place of
+				// the one on screen, also when the user moved it there.
+				if (instance.startX === undefined && instance.startY === undefined) {
+					instance.startX = existingNode.startX;
+					instance.startY = existingNode.startY;
+				}
 
 				// Preserve keyboard focus across a full-dialog rebuild (tdf#169006 follow-up).
 				// Multiple FullUpdates may arrive back-to-back before any of the
@@ -1492,7 +1500,8 @@ window.L.Control.JSDialog = window.L.Control.extend({
 				// in-page coordinates do not apply to it.
 				if (instance.popoutWindow) {
 					JSDialog.FitPopoutToContent(instance.id, instance.form);
-				} else if (instance.nonModal && !(instance.startX && instance.startY)) {
+				} else if (instance.nonModal
+					&& (instance.startX === undefined || instance.startY === undefined)) {
 					// Core does not send initial coordinates for non-modal
 					// dialogues, so center them.
 					this.centerDialogPosition(instance);
