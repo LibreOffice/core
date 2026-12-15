@@ -24,6 +24,7 @@
 #include <editeng/editeng.hxx>
 #include <editeng/txtrange.hxx>
 #include <rtl/strbuf.hxx>
+#include <sal/log.hxx>
 #include <svl/eitem.hxx>
 #include <svl/hint.hxx>
 #include <sfx2/app.hxx>
@@ -495,7 +496,12 @@ SfxItemSet ImpEditEngine::GetAttribs( sal_Int32 nPara, sal_Int32 nStart, sal_Int
 
 void ImpEditEngine::FilterMergedPasteCharItems(SfxItemSet& rSet) const
 {
-    assert(mbInMergedPaste);
+    if (!mbInMergedPaste)
+    {
+        SAL_WARN("editeng", "FilterMergedPasteCharItems: called outside of a merged paste");
+        return;
+    }
+
     for (sal_uInt16 nWhich = EE_CHAR_START; nWhich <= EE_CHAR_END; ++nWhich)
     {
         switch (nWhich)
@@ -528,7 +534,12 @@ void ImpEditEngine::FilterMergedPasteCharItems(SfxItemSet& rSet) const
 
 void ImpEditEngine::FilterMergedPasteParaItems(SfxItemSet& rSet) const
 {
-    assert(mbInMergedPaste);
+    if (!mbInMergedPaste)
+    {
+        SAL_WARN("editeng", "FilterMergedPasteParaItems: called outside of a merged paste");
+        return;
+    }
+
     for (sal_uInt16 nWhich = EE_PARA_START; nWhich <= EE_PARA_END; ++nWhich)
     {
         switch (nWhich)
