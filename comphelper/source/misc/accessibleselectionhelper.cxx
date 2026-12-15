@@ -52,15 +52,15 @@ void OCommonAccessibleSelection::selectAllAccessibleChildren()
 sal_Int64 OCommonAccessibleSelection::getSelectedAccessibleChildCount()
 {
     sal_Int64 nRet = 0;
-    Reference<XAccessibleContext> xParentContext(implGetAccessibleContext());
+    rtl::Reference<comphelper::OAccessible> pParent = implGetAccessible();
 
-    OSL_ENSURE(xParentContext.is(),
-               "OCommonAccessibleSelection::getSelectedAccessibleChildCount: no parent context!");
+    OSL_ENSURE(pParent.is(),
+               "OCommonAccessibleSelection::getSelectedAccessibleChildCount: no parent!");
 
-    if (xParentContext.is())
+    if (pParent.is())
     {
-        for (sal_Int64 i = 0, nChildCount = xParentContext->getAccessibleChildCount();
-             i < nChildCount; i++)
+        for (sal_Int64 i = 0, nChildCount = pParent->getAccessibleChildCount(); i < nChildCount;
+             i++)
             if (implIsSelected(i))
                 ++nRet;
     }
@@ -72,17 +72,17 @@ Reference<XAccessible>
 OCommonAccessibleSelection::getSelectedAccessibleChild(sal_Int64 nSelectedChildIndex)
 {
     Reference<XAccessible> xRet;
-    Reference<XAccessibleContext> xParentContext(implGetAccessibleContext());
+    rtl::Reference<comphelper::OAccessible> pParent = implGetAccessible();
 
-    OSL_ENSURE(xParentContext.is(),
-               "OCommonAccessibleSelection::getSelectedAccessibleChildCount: no parent context!");
+    OSL_ENSURE(pParent.is(),
+               "OCommonAccessibleSelection::getSelectedAccessibleChildCount: no parent!");
 
-    if (xParentContext.is())
+    if (pParent.is())
     {
-        for (sal_Int64 i = 0, nChildCount = xParentContext->getAccessibleChildCount(), nPos = 0;
+        for (sal_Int64 i = 0, nChildCount = pParent->getAccessibleChildCount(), nPos = 0;
              (i < nChildCount) && !xRet.is(); i++)
             if (implIsSelected(i) && (nPos++ == nSelectedChildIndex))
-                xRet = xParentContext->getAccessibleChild(i);
+                xRet = pParent->getAccessibleChild(i);
     }
 
     return xRet;
@@ -95,7 +95,7 @@ void OCommonAccessibleSelection::deselectAccessibleChild(sal_Int64 nSelectedChil
 
 OAccessibleSelectionHelper::OAccessibleSelectionHelper() {}
 
-Reference<XAccessibleContext> OAccessibleSelectionHelper::implGetAccessibleContext()
+rtl::Reference<comphelper::OAccessible> OAccessibleSelectionHelper::implGetAccessible()
 {
     return this;
 }

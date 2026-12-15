@@ -542,9 +542,8 @@ void AccessibleDocumentViewBase::SetAccessibleOLEObject (
     return m_aMutex;
 }
 
-// return ourself as context in default case
-uno::Reference< XAccessibleContext >
-    AccessibleDocumentViewBase::implGetAccessibleContext()
+// return ourself as accessible in default case
+rtl::Reference<comphelper::OAccessible> AccessibleDocumentViewBase::implGetAccessible()
 {
     return this;
 }

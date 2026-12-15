@@ -193,9 +193,8 @@ private:
     virtual ::osl::Mutex&
         implGetMutex() override;
 
-    // return ourself as context in default case
-    virtual css::uno::Reference< css::accessibility::XAccessibleContext >
-        implGetAccessibleContext() override;
+    // return ourself as accessible in default case
+    virtual rtl::Reference<comphelper::OAccessible> implGetAccessible() override;
 
     // return sal_False in default case
     virtual bool

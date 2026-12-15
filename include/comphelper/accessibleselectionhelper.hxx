@@ -23,6 +23,7 @@
 #include <cppuhelper/implbase.hxx>
 #include <com/sun/star/accessibility/XAccessibleSelection.hpp>
 #include <comphelper/comphelperdllapi.h>
+#include <rtl/ref.hxx>
 
 #define ACCESSIBLE_SELECTION_CHILD_ALL (sal_Int32(-1))
 
@@ -41,10 +42,9 @@ protected:
     ~OCommonAccessibleSelection();
 
 protected:
-    // access to context - still waiting to be overwritten
+    // access to accessible - still waiting to be overwritten
     /// @throws css::uno::RuntimeException
-    virtual css::uno::Reference<css::accessibility::XAccessibleContext> implGetAccessibleContext()
-        = 0;
+    virtual rtl::Reference<comphelper::OAccessible> implGetAccessible() = 0;
 
     // return if the specified child is visible => watch for special ChildIndexes (ACCESSIBLE_SELECTION_CHILD_xxx)
     /// @throws css::uno::RuntimeException
@@ -98,8 +98,7 @@ protected:
     OAccessibleSelectionHelper();
 
     // return ourself here by default
-    virtual css::uno::Reference<css::accessibility::XAccessibleContext>
-    implGetAccessibleContext() override final;
+    virtual rtl::Reference<comphelper::OAccessible> implGetAccessible() override final;
 
 public:
     // XAccessibleSelection - default implementations
