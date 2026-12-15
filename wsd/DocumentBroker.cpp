@@ -1889,14 +1889,7 @@ bool DocumentBroker::doDownloadDocument(const Authorization& auth,
 
     _docState.setStatus(DocumentState::Status::Loading); // Done downloading.
 
-    const std::string localFilePath =
-        // The apps have no jail, and without capabilities there is no chroot, so in both cases
-        // the storage gives a local path that is already usable.
-        Util::isMobileApp() || COOLWSD::NoCapsForKit
-            ? localPath
-            : Poco::Path(FileUtil::buildLocalPathToJail(COOLWSD::EnableMountNamespaces,
-                                                        getJailRoot(), localPath))
-                  .toString();
+    const std::string localFilePath = findFileInJail(localPath);
 
     // The log gets no digest of a document that a file plugin decrypted, because a digest
     // confirms a guess of the content.
@@ -1905,7 +1898,7 @@ bool DocumentBroker::doDownloadDocument(const Authorization& auth,
 #else
     const bool filePluginEnabled = false;
 #endif
-    if (Log::isEnabled(Log::Level::INF) && !filePluginEnabled)
+    if (Log::isEnabled(Log::Level::INF) && !filePluginEnabled && !localFilePath.empty())
     {
         std::ifstream istr;
         FileUtil::openFileToIFStream(localFilePath, istr, std::ios::in | std::ios::binary);
@@ -6113,9 +6106,11 @@ bool DocumentBroker::sendUnoSave(const std::shared_ptr<ClientSession>& session,
     return false;
 }
 
-#if !MOBILEAPP
 std::string DocumentBroker::findFileInJail(std::string kitPath) const
 {
+    if (Util::isMobileApp())
+        return FileUtil::Stat(kitPath).exists() ? kitPath : std::string();
+
     if (kitPath.starts_with('/'))
         kitPath.erase(0, 1);
 
@@ -6135,7 +6130,6 @@ std::string DocumentBroker::findFileInJail(std::string kitPath) const
 
     return FileUtil::findFileInJail(COOLWSD::EnableMountNamespaces, jailRoot, std::move(kitPath));
 }
-#endif
 
 #if !MOBILEAPP
 std::string DocumentBroker::moveFileIntoJail(const std::string& localPath,

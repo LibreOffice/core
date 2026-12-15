@@ -568,12 +568,13 @@ public:
     /// Returns false when it cannot, and then the file at localPath is left in place.
     bool moveToInsertFile(const std::string& localPath, const std::string& name) const;
 
-#if !MOBILEAPP
     /// The local path of the existing file that the kit names by kitPath, or an empty string
     /// when there is no such file in this document's jail. An unjailed kit names real paths,
-    /// which are then under the jail root.
+    /// which are then under the jail root. The apps have no jail, so there kitPath is the local
+    /// path.
     std::string findFileInJail(std::string kitPath) const;
 
+#if !MOBILEAPP
     /// Moves the file at localPath to jailPath in this document's jail, as
     /// FileUtil::moveFileIntoJail moves it. Returns the path the kit names the file by, or an
     /// empty string on failure.
