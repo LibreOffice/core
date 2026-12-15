@@ -8,7 +8,6 @@
 package org.libreoffice.androidapp.ui;
 
 import android.Manifest;
-import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -64,7 +63,6 @@ import org.libreoffice.androidapp.AboutDialogFragment;
 import org.libreoffice.androidapp.R;
 import org.libreoffice.androidapp.SettingsActivity;
 import org.libreoffice.androidapp.SettingsListenerModel;
-import org.libreoffice.androidlib.BuildConfig;
 import org.libreoffice.androidlib.LOActivity;
 
 import java.io.File;
@@ -76,7 +74,6 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 import androidx.annotation.NonNull;
@@ -777,38 +774,7 @@ public class LibreOfficeUIActivity extends AppCompatActivity implements Settings
     /** Start an ACTION_OPEN_DOCUMENT Intent to trigger opening a document. */
     private void openDocument() {
         collapseFabMenu();
-
-        Intent i = new Intent();
-        i.addCategory(Intent.CATEGORY_OPENABLE);
-
-        i.setType("*/*");
-
-        // from some reason, the file picker on ChromeOS is confused when it
-        // gets the EXTRA_MIME_TYPES; to the user it looks like it is
-        // impossible to choose any files, unless they notice the dropdown in
-        // the bottom left and choose "All files".  Interestingly, SVG / SVGZ
-        // are shown there as an option, the other mime types are just blank
-        if (!LOActivity.isChromeOS(this)) {
-            final ArrayList<String> mimeTypes = new ArrayList<>();
-            mimeTypes.add("application/pdf"); // PDF is here because we want you to be able to select PDFs from in the app - we don't have them in the AndroidManifest.xml to avoid them getting on the share sheet, see https://gerrit.collaboraoffice.com/c/online/+/21909
-            Collections.addAll(mimeTypes, BuildConfig.DOCUMENT_MIME_TYPES);
-            i.putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes.toArray(new String[0]));
-        }
-
-        // TODO remember where the user picked the file the last time
-        // TODO and that should default to Context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS)
-        //i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, previousDirectoryPath);
-
-        try {
-            i.setAction(Intent.ACTION_OPEN_DOCUMENT);
-            startActivityForResult(i, OPEN_FILE_REQUEST_CODE);
-            return;
-        } catch (ActivityNotFoundException exception) {
-            Log.w(LOGTAG, "Start of activity with ACTION_OPEN_DOCUMENT failed (no activity found). Trying the fallback.");
-        }
-        // Fallback
-        i.setAction(Intent.ACTION_GET_CONTENT);
-        startActivityForResult(i, OPEN_FILE_REQUEST_CODE);
+        LOActivity.openDocumentPicker(this, OPEN_FILE_REQUEST_CODE);
     }
 
     @Override

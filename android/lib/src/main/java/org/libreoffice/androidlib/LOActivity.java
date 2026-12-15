@@ -200,6 +200,7 @@ public class LOActivity extends AppCompatActivity {
     public static final int REQUEST_ALL_FILES_ACCESS = 601;
     public static final int REQUEST_LINKED_FOLDER = 602;
     public static final int REQUEST_PICK_FILE = 603;
+    public static final int REQUEST_OPEN_FILE = 604;
 
     /// The files the document links to that wait for the user to allow the folder holding them.
     private JSONArray mPendingLinkedFiles = null;
@@ -1255,6 +1256,21 @@ public class LOActivity extends AppCompatActivity {
             return;
         }
 
+        if (requestCode == REQUEST_OPEN_FILE) {
+            if (resultCode == RESULT_OK && intent != null && intent.getData() != null &&
+                !intent.getData().equals(getIntent().getData())) {
+                Uri uri = intent.getData();
+                try {
+                    getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                } catch (SecurityException e) { }
+
+                Intent openIntent = new Intent(Intent.ACTION_EDIT, uri, this, LOActivity.class);
+                openIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                startActivity(openIntent);
+            }
+            return;
+        }
+
         if (resultCode != RESULT_OK) {
             if (requestCode == REQUEST_SELECT_IMAGE_FILE) {
                 valueCallback.onReceiveValue(null);
@@ -2017,6 +2033,15 @@ public class LOActivity extends AppCompatActivity {
             case "exportfile":
                 initiateExportFile(messageAndParam[1]);
                 return false;
+            case "uno":
+                switch (messageAndParam[1]) {
+                    case ".uno:Open":
+                        getMainHandler().post(() -> openDocumentPicker(this, REQUEST_OPEN_FILE));
+                        return false;
+                    default:
+                        break;
+                }
+                break;
             case "DIM_SCREEN": {
                 getMainHandler().post(new Runnable() {
                     @Override
@@ -2087,6 +2112,40 @@ public class LOActivity extends AppCompatActivity {
             }
         }
         return true;
+    }
+
+    public static void openDocumentPicker(Activity activity, int requestCode) {
+        Intent i = new Intent();
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+
+        i.setType("*/*");
+
+        // from some reason, the file picker on ChromeOS is confused when it
+        // gets the EXTRA_MIME_TYPES; to the user it looks like it is
+        // impossible to choose any files, unless they notice the dropdown in
+        // the bottom left and choose "All files".  Interestingly, SVG / SVGZ
+        // are shown there as an option, the other mime types are just blank
+        if (!isChromeOS(activity)) {
+            final ArrayList<String> mimeTypes = new ArrayList<>();
+            mimeTypes.add("application/pdf"); // PDF is here because we want you to be able to select PDFs from in the app - we don't have them in the AndroidManifest.xml to avoid them getting on the share sheet, see https://gerrit.collaboraoffice.com/c/online/+/21909
+            Collections.addAll(mimeTypes, BuildConfig.DOCUMENT_MIME_TYPES);
+            i.putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes.toArray(new String[0]));
+        }
+
+        // TODO remember where the user picked the file the last time
+        // TODO and that should default to Context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS)
+        //i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, previousDirectoryPath);
+
+        try {
+            i.setAction(Intent.ACTION_OPEN_DOCUMENT);
+            activity.startActivityForResult(i, requestCode);
+            return;
+        } catch (ActivityNotFoundException exception) {
+            Log.w(TAG, "Start of activity with ACTION_OPEN_DOCUMENT failed (no activity found). Trying the fallback.");
+        }
+        // Fallback
+        i.setAction(Intent.ACTION_GET_CONTENT);
+        activity.startActivityForResult(i, requestCode);
     }
 
     public static void createNewFileInputDialog(Activity activity, final String defaultFileName, final @Nullable String mimeType, final int requestCode) {
