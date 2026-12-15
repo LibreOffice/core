@@ -102,6 +102,7 @@ static void filePickerProviderPick(const char* pTitle, const COKitFilePickerFilt
         [title, nameFilters, pfnPicked, pContext]()
         {
             QFileDialog* dialog = new QFileDialog(QApplication::activeWindow(), title);
+            dialog->setOption(QFileDialog::HideNameFilterDetails);
             if (!nameFilters.isEmpty())
                 dialog->setNameFilters(nameFilters);
             dialog->setFileMode(QFileDialog::ExistingFile);
@@ -152,6 +153,7 @@ static void filePickerProviderPickSaveLocation(const char* pTitle, const char* p
         [title, nameFilters, suggested, suffix, pfnPicked, pContext]()
         {
             QFileDialog* dialog = new QFileDialog(QApplication::activeWindow(), title);
+            dialog->setOption(QFileDialog::HideNameFilterDetails);
             dialog->setAcceptMode(QFileDialog::AcceptSave);
             dialog->setFileMode(QFileDialog::AnyFile);
             if (!nameFilters.isEmpty())
@@ -207,6 +209,7 @@ static void filePickerProviderPickLinkTarget(const char* pTitle,
         [title, nameFilters, pfnPicked, pContext]()
         {
             QFileDialog* dialog = new QFileDialog(QApplication::activeWindow(), title);
+            dialog->setOption(QFileDialog::HideNameFilterDetails);
             if (!nameFilters.isEmpty())
                 dialog->setNameFilters(nameFilters);
             dialog->setFileMode(QFileDialog::ExistingFile);
