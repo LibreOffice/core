@@ -31,6 +31,43 @@ function _getGridChild(
 	return null;
 }
 
+function _setupTablistKeyboardNavigation(tablist: Element) {
+	if (tablist.hasAttribute('data-tablist-nav')) return;
+	tablist.setAttribute('data-tablist-nav', 'true');
+
+	tablist.addEventListener('keydown', function (e: KeyboardEvent) {
+		const tabs = Array.from(
+			tablist.querySelectorAll<HTMLButtonElement>(
+				'[role="tab"]:not([disabled]):not(.hidden)',
+			),
+		);
+		if (tabs.length === 0) return;
+
+		const currentIndex = tabs.indexOf(
+			document.activeElement as HTMLButtonElement,
+		);
+		if (currentIndex === -1) return;
+
+		let nextIndex = -1;
+		if (e.key === 'ArrowLeft') {
+			nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+		} else if (e.key === 'ArrowRight') {
+			nextIndex = (currentIndex + 1) % tabs.length;
+		} else if (e.key === 'Home') {
+			nextIndex = 0;
+		} else if (e.key === 'End') {
+			nextIndex = tabs.length - 1;
+		} else {
+			return;
+		}
+
+		e.preventDefault();
+		e.stopPropagation();
+		tabs[nextIndex].focus();
+		tabs[nextIndex].click();
+	});
+}
+
 JSDialog.container = function (
 	parentContainer: Element,
 	data: ContainerWidgetJSON | GridWidgetJSON,
@@ -47,10 +84,12 @@ JSDialog.container = function (
 
 	// ARIA support for non-grid containers
 	if (parentContainer) {
-		if (data.allyRole) parentContainer.setAttribute('role', data.allyRole);
+		const role = data.allyRole || data.aria?.role;
+		if (role) parentContainer.setAttribute('role', role);
 		if (data.aria?.label)
 			parentContainer.setAttribute('aria-label', data.aria.label);
 		if (data.ariaLive) parentContainer.setAttribute('aria-live', data.ariaLive);
+		if (role === 'tablist') _setupTablistKeyboardNavigation(parentContainer);
 	}
 
 	return true;

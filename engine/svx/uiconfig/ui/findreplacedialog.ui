@@ -62,6 +62,11 @@
             <property name="can-focus">False</property>
             <property name="halign">start</property>
             <property name="spacing">6</property>
+            <child internal-child="accessible">
+              <object class="AtkObject" id="findreplacetabbox-atkobject">
+                <property name="AtkObject::accessible-role">page tab list</property>
+              </object>
+            </child>
             <child>
               <object class="GtkToggleButton" id="find_tab_btn">
                 <property name="label" translatable="yes" context="findreplacedialog|find_tab_btn">Find</property>
@@ -70,7 +75,7 @@
                 <property name="receives-default">True</property>
                 <child internal-child="accessible">
                   <object class="AtkObject" id="find_tab_btn-atkobject">
-                    <property name="AtkObject::accessible-role">page tab list</property>
+                    <property name="AtkObject::accessible-role">page tab</property>
                   </object>
                 </child>
               </object>
@@ -88,7 +93,7 @@
                 <property name="receives-default">True</property>
                 <child internal-child="accessible">
                   <object class="AtkObject" id="replace_tab_btn-atkobject">
-                    <property name="AtkObject::accessible-role">page tab list</property>
+                    <property name="AtkObject::accessible-role">page tab</property>
                   </object>
                 </child>
               </object>

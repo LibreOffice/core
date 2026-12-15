@@ -228,7 +228,11 @@ JSDialog.pushButton = function (
 	// Honour aria.pressed only when it's explicitly a boolean. `undefined`
 	// must not emit aria-pressed="false" - that would falsely advertise
 	// every regular pushbutton as a toggle to assistive tech.
-	if (data.aria && typeof data.aria.pressed === 'boolean') {
+	if (data.aria && data.aria.role === 'tab') {
+		const isSelected = data.checked === true || data.aria.pressed === true;
+		pushbutton.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+		pushbutton.setAttribute('tabindex', isSelected ? '0' : '-1');
+	} else if (data.aria && typeof data.aria.pressed === 'boolean') {
 		pushbutton.setAttribute(
 			'aria-pressed',
 			data.aria.pressed ? 'true' : 'false',

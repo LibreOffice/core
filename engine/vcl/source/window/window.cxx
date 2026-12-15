@@ -3506,6 +3506,8 @@ void Window::DumpAsPropertyTree(tools::JsonWriter& rJsonWriter)
     sal_uInt16 nAccessibleRole = GetAccessibleRole();
     if (nAccessibleRole == css::accessibility::AccessibleRole::PAGE_TAB_LIST)
         sAccRole = u"tablist"_ustr;
+    else if (nAccessibleRole == css::accessibility::AccessibleRole::PAGE_TAB)
+        sAccRole = u"tab"_ustr;
     else if (nAccessibleRole == css::accessibility::AccessibleRole::GROUP_BOX)
         sAccRole = u"group"_ustr;
     else if (nAccessibleRole == css::accessibility::AccessibleRole::TEXT)
