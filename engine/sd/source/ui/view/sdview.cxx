@@ -31,6 +31,7 @@
 #include <o3tl/deleter.hxx>
 #include <svx/obj3d.hxx>
 #include <svx/fmview.hxx>
+#include <editeng/editeng.hxx>
 #include <editeng/outliner.hxx>
 #include <svx/svdograf.hxx>
 #include <svx/svdoole2.hxx>
@@ -1102,12 +1103,22 @@ void View::OnBeginPasteOrDrop( PasteOrDropInfos* pInfo )
 
     // Turn character attributes of the table paragraph of the insert position into
     // character-level attributes, so they are not lost when OnEndPasteOrDrop()
-    // sets the paragraph stylesheet. (tdf#115783)
+    // sets the paragraph stylesheet. (tdf#115783) In merged paste, gap-fill the
+    // characters from the direct paragraph set only, so word-level formatting
+    // survives and the cell style's own char items are not set onto every character.
     const SdrTableObj* pTableObj = dynamic_cast<const SdrTableObj*>(pOutliner->GetTextObj());
     if (pTableObj)
     {
-        SfxItemSet aSet(pOutliner->GetParaAttribs(pInfo->nStartPara));
-        pOutliner->SetCharAttribs(pInfo->nStartPara, aSet);
+        if (pOutliner->GetEditEngine().IsInMergedPaste()
+            && pOutliner->GetEditEngine().GetTextLen(pInfo->nStartPara) > 0)
+        {
+            pOutliner->ParaAttribsToCharAttribs(pInfo->nStartPara, /*bHardOnly=*/true);
+        }
+        else
+        {
+            SfxItemSet aSet(pOutliner->GetParaAttribs(pInfo->nStartPara));
+            pOutliner->SetCharAttribs(pInfo->nStartPara, aSet);
+        }
     }
 }
 

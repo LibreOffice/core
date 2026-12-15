@@ -748,6 +748,11 @@ public:
     void            QuickDelete( const ESelection& rSel );
     /// Set attributes from rSet an all characters of nPara.
     void SetCharAttribs(sal_Int32 nPara, const SfxItemSet& rSet);
+    /// Promote nPara's paragraph attributes to character level, but only in gaps
+    /// where no character attribute of that which-id is already set. With
+    /// bHardOnly, consider only the direct paragraph set, not style-inherited
+    /// character items.
+    void ParaAttribsToCharAttribs(sal_Int32 nPara, bool bHardOnly = false);
     void            RemoveCharAttribs( sal_Int32 nPara, sal_uInt16 nWhich = 0 );
     void QuickFormatDoc();
 

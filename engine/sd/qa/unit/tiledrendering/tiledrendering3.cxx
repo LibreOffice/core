@@ -116,6 +116,76 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testMergedPasteTableShape)
     int nOrigHeight = xOrigProps->getPropertyValue(u"CharHeight"_ustr).get<float>();
     CPPUNIT_ASSERT_EQUAL(12, nOrigHeight);
 }
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testMergedPasteTableShapeDirectFormat)
+{
+    // Load the document.
+    SdXImpressDocument* pXImpressDocument = createDoc("table-shape.fodp");
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdPage* pActualPage = pViewShell->GetActualPage();
+    SdrObject* pObject = pActualPage->GetObj(0);
+    auto pTableObject = dynamic_cast<sdr::table::SdrTableObj*>(pObject);
+    CPPUNIT_ASSERT(pTableObject);
+    SdrView* pView = pViewShell->GetView();
+    pView->MarkObj(pTableObject, pView->GetSdrPageView());
+
+    // Set 12pt as the table-level font height on B1.
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, KEY_LEFT);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 0, KEY_LEFT);
+    const int nShiftRight = KEY_SHIFT + KEY_RIGHT;
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, nShiftRight);
+    pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 0, nShiftRight);
+    cpo::uno::Sequence<beans::PropertyValue> aArgs = comphelper::InitPropertySequence({
+        { u"FontHeight.Height"_ustr, cpo::uno::Any(static_cast<float>(12)) },
+    });
+    dispatchCommand(mxComponent, u".uno:FontHeight"_ustr, aArgs);
+
+    // Enter text edit on B1 and promote the "llo" run to 20pt.
+    pTableObject->setActiveCell(sdr::table::CellPos(1, 0));
+    pView->SdrBeginTextEdit(pTableObject);
+    EditView& rEditView = pView->GetTextEditOutlinerView()->GetEditView();
+    rEditView.SetSelection(ESelection(0, 2, 0, 5));
+    CPPUNIT_ASSERT_EQUAL(u"llo"_ustr, rEditView.GetSelected());
+    aArgs = comphelper::InitPropertySequence({
+        { u"FontHeight.Height"_ustr, cpo::uno::Any(static_cast<float>(20)) },
+    });
+    dispatchCommand(mxComponent, u".uno:FontHeight"_ustr, aArgs);
+
+    // Copy "hello", merge-paste at the start of the cell.
+    rEditView.SetSelection(ESelection(0, 0, 0, 5));
+    CPPUNIT_ASSERT_EQUAL(u"hello"_ustr, rEditView.GetSelected());
+    aArgs = {};
+    dispatchCommand(mxComponent, u".uno:Copy"_ustr, aArgs);
+    rEditView.SetSelection(ESelection(0, 0, 0, 0));
+    aArgs = comphelper::InitPropertySequence({
+        { u"Merged"_ustr, cpo::uno::Any(true) },
+    });
+    dispatchCommand(mxComponent, u".uno:Paste"_ustr, aArgs);
+    pView->SdrEndTextEdit();
+
+    // The paragraph should have two portions: "hellohe" at 12pt and "llo" at
+    // 20pt, so the user's direct 20pt override on "llo" is preserved.
+    uno::Reference<table::XCellRange> xTable = pTableObject->getTable();
+    uno::Reference<text::XTextRange> xCell(xTable->getCellByPosition(1, 0), uno::UNO_QUERY);
+    uno::Reference<container::XEnumerationAccess> xText(xCell->getText(), uno::UNO_QUERY);
+    uno::Reference<container::XEnumerationAccess> xParagraph(
+        xText->createEnumeration()->nextElement(), uno::UNO_QUERY);
+    uno::Reference<container::XEnumeration> xPortions(xParagraph->createEnumeration());
+    uno::Reference<text::XTextRange> xPortion1(xPortions->nextElement(), uno::UNO_QUERY);
+    CPPUNIT_ASSERT_EQUAL(u"hellohe"_ustr, xPortion1->getString());
+    uno::Reference<beans::XPropertySet> xPropertySet1(xPortion1, uno::UNO_QUERY);
+    int nHeight1 = xPropertySet1->getPropertyValue(u"CharHeight"_ustr).get<float>();
+    CPPUNIT_ASSERT_EQUAL(12, nHeight1);
+    uno::Reference<text::XTextRange> xPortion2(xPortions->nextElement(), uno::UNO_QUERY);
+    CPPUNIT_ASSERT_EQUAL(u"llo"_ustr, xPortion2->getString());
+    uno::Reference<beans::XPropertySet> xPropertySet2(xPortion2, uno::UNO_QUERY);
+    int nHeight2 = xPropertySet2->getPropertyValue(u"CharHeight"_ustr).get<float>();
+    // Without the accompanying fix in place, this test would have failed with:
+    // - Expected: 20
+    // - Actual  : 12
+    // i.e. the direct formatting to have a larger font size for the "llo" of "hello" got lost.
+    CPPUNIT_ASSERT_EQUAL(20, nHeight2);
+}
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

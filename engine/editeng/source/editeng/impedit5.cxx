@@ -852,23 +852,31 @@ void ImpEditEngine::GetCharAttribs( sal_Int32 nPara, std::vector<EECharAttrib>& 
     }
 }
 
-void ImpEditEngine::ParaAttribsToCharAttribs( ContentNode* pNode )
+void ImpEditEngine::ParaAttribsToCharAttribs( ContentNode* pNode, bool bHardOnly )
 {
     pNode->GetCharAttribs().DeleteEmptyAttribs();
     sal_Int32 nEndPos = pNode->Len();
+    // In hard-only mode, skip style-inherited character items, so only the
+    // direct paragraph format reaches the characters.
+    const SfxItemSet& rParaAttribs = pNode->GetContentAttribs().GetItems();
     for ( sal_uInt16 nWhich = EE_CHAR_START; nWhich <= EE_CHAR_END; nWhich++ )
     {
-        if ( pNode->GetContentAttribs().HasItem( nWhich ) )
+        bool bHasItem = bHardOnly ? (rParaAttribs.GetItemState(nWhich, false) == SfxItemState::SET)
+                                  : pNode->GetContentAttribs().HasItem(nWhich);
+        if ( bHasItem )
         {
-            const SfxPoolItem& rItem = pNode->GetContentAttribs().GetItem( nWhich );
+            const SfxPoolItem& rItem = bHardOnly ? rParaAttribs.Get(nWhich)
+                                                 : pNode->GetContentAttribs().GetItem(nWhich);
             // Fill the gap:
             sal_Int32 nLastEnd = 0;
             const EditCharAttrib* pAttr = pNode->GetCharAttribs().FindNextAttrib( nWhich, nLastEnd );
             while ( pAttr )
             {
-                nLastEnd = pAttr->GetEnd();
+                // Call GetEnd() first, pAttr may be deleted by InsertAttrib().
+                sal_Int32 nAttrEnd = pAttr->GetEnd();
                 if ( pAttr->GetStart() > nLastEnd )
                     maEditDoc.InsertAttrib( pNode, nLastEnd, pAttr->GetStart(), rItem );
+                nLastEnd = nAttrEnd;
                 // #112831# Last Attr might go from 0xffff to 0x0000
                 pAttr = nLastEnd ? pNode->GetCharAttribs().FindNextAttrib( nWhich, nLastEnd ) : nullptr;
             }

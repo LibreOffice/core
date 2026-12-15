@@ -725,6 +725,11 @@ void Outliner::SetCharAttribs(sal_Int32 nPara, const SfxItemSet& rSet)
     m_pEditEngine->SetCharAttribs(nPara, rSet);
 }
 
+void Outliner::ParaAttribsToCharAttribs(sal_Int32 nPara, bool bHardOnly)
+{
+    m_pEditEngine->ParaAttribsToCharAttribs(nPara, bHardOnly);
+}
+
 bool Outliner::Expand( sal_Int32 nParentPos )
 {
     if ( !HasHiddenChildren( nParentPos ) )

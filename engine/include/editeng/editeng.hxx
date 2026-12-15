@@ -574,6 +574,7 @@ public:
     SAL_DLLPRIVATE void CallHtmlImportHandler(HtmlImportInfo& rInfo);
 
     SAL_DLLPRIVATE void ParaAttribsToCharAttribs(ContentNode* pNode);
+    SAL_DLLPRIVATE void ParaAttribsToCharAttribs(sal_Int32 nPara, bool bHardOnly = false);
 
     SAL_DLLPRIVATE EditPaM CreateEditPaM(const EPaM& rEPaM);
     SAL_DLLPRIVATE EditPaM ConnectParagraphs(
