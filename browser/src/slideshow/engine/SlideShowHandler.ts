@@ -109,6 +109,7 @@ class SlideShowHandler {
 		TransitionSubType.HEART,
 		TransitionSubType.AIRPLANE,
 		TransitionSubType.DRAPE,
+		TransitionSubType.CURTAINS,
 	]);
 
 	private _labelMap: Record<string, string> = {

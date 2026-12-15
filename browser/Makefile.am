@@ -291,6 +291,8 @@ SLIDESHOW_SHADER_NAMES = \
 	AirplaneTransition.frag.glsl \
 	DrapeTransition.vert.glsl \
 	DrapeTransition.frag.glsl \
+	CurtainsTransition.vert.glsl \
+	CurtainsTransition.frag.glsl \
 	SlideQuad.vert.glsl \
 	SlideQuad.frag.glsl \
 	VectorSlideLayersStencil.vert.glsl \
@@ -1208,6 +1210,7 @@ COOL_JS_LST =\
 	src/slideshow/transition3d/StaticNoiseTransition.ts \
 	src/slideshow/transition3d/AirplaneTransition.ts \
 	src/slideshow/transition3d/DrapeTransition.ts \
+	src/slideshow/transition3d/CurtainsTransition.ts \
 	src/slideshow/transition3d/IrisTransition.ts \
 	src/slideshow/transition3d/RevolvingCirclesTransition.ts \
 	src/slideshow/transition3d/GlitterTransition.ts \

@@ -56,6 +56,8 @@ function MicsShapeWipeTransition(transitionParameters: TransitionParameters) {
 		return SlideShow.AirplaneTransition(transitionParameters);
 	} else if (transitionSubType == TransitionSubType.DRAPE) {
 		return SlideShow.DrapeTransition(transitionParameters);
+	} else if (transitionSubType == TransitionSubType.CURTAINS) {
+		return SlideShow.CurtainsTransition(transitionParameters);
 	}
 }
 

@@ -82,6 +82,7 @@ enum TransitionSubType {
 	MORPHBYWORD,
 	MORPHBYCHARACTER,
 	DRAPE,
+	CURTAINS,
 }
 
 const stringToTransitionTypeMap: Record<string, TransitionType> = {
@@ -153,6 +154,7 @@ const stringToTransitionSubTypeMap: Record<string, TransitionSubType> = {
 	MorphByWord: TransitionSubType.MORPHBYWORD,
 	MorphByCharacter: TransitionSubType.MORPHBYCHARACTER,
 	Drape: TransitionSubType.DRAPE,
+	Curtains: TransitionSubType.CURTAINS,
 };
 
 function createTransition(
