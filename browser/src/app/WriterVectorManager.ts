@@ -79,7 +79,7 @@ class WriterVectorManager extends VectorPartManagerBase {
 
 	// Where the top left of the page with the id lies in document twips, or null when the page
 	// list does not hold the page.
-	private _pageOriginOf(partId: string): { x: number; y: number } | null {
+	private _pageOriginOf(partId: string): cool.PointLike | null {
 		const rectangle = this.pageRectangles()[this._pageIndexOf(partId)];
 		return rectangle ? { x: rectangle[0], y: rectangle[1] } : null;
 	}
@@ -269,7 +269,7 @@ class WriterVectorManager extends VectorPartManagerBase {
 	/// page.
 	protected override _partOrigin(
 		partId: cool.VectorPartGuid,
-	): { x: number; y: number } | null {
+	): cool.PointLike | null {
 		return this._pageOriginOf(partId);
 	}
 

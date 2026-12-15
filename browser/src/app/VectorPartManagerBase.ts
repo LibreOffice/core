@@ -1244,16 +1244,14 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 	static entryOrigin(
 		data: cool.VectorPrimitivesData,
 		entry: cool.SlideObject | undefined,
-	): { x: number; y: number } | null {
+	): cool.PointLike | null {
 		if (data.coordinates !== 'entry') return { x: 0, y: 0 };
 		return entry ? { x: entry.x ?? 0, y: entry.y ?? 0 } : null;
 	}
 
 	/// Where the twips of a part start in document twips, or null when the place of the part
 	/// in the document is not known. The twips of a slide are document twips already.
-	protected _partOrigin(
-		_partId: cool.VectorPartGuid,
-	): { x: number; y: number } | null {
+	protected _partOrigin(_partId: cool.VectorPartGuid): cool.PointLike | null {
 		return { x: 0, y: 0 };
 	}
 
@@ -1262,7 +1260,7 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 	protected _entryOrigin(
 		data: cool.VectorPrimitivesData,
 		entryId: number | undefined,
-	): { x: number; y: number } | null {
+	): cool.PointLike | null {
 		const partOrigin = this._partOrigin(data.partId);
 		const origin = VectorPartManagerBase.entryOrigin(
 			data,

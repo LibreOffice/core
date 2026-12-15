@@ -121,7 +121,7 @@ namespace cool {
 			data: VectorPrimitivesData,
 			position: HitPosition,
 			accept: (entry: SlideObject, id: number) => boolean,
-			originOf: (entry: SlideObject) => { x: number; y: number } | null,
+			originOf: (entry: SlideObject) => PointLike | null,
 			takes: (at: EntryAtPoint) => boolean,
 		): EntryAtPoint | undefined {
 			for (let index = data.order.length - 1; index >= 0; --index) {
