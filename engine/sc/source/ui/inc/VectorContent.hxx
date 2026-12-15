@@ -210,8 +210,6 @@ private:
         /// Each client asks for it again before it draws from it, so the pushes leave out the
         /// parts up to this version.
         sal_uInt64 mnAskedVersion = 0;
-        /// Something in the block may have changed since its content was written.
-        bool mbDirty = false;
         /// The rows that may have changed, one bit for each row from the first row of the block.
         /// The borders of the whole block are looked at again either way.
         sal_uInt64 mnDirtyRows = 0;
@@ -241,6 +239,12 @@ private:
         /// found again after a change in the columns they were found from.
         std::optional<OverflowSources> moFromLeft;
         std::optional<OverflowSources> moFromRight;
+
+        /**
+         * Check whether the block content may be outdated and need a re-sync
+         * with the document.
+         */
+        bool dirty() const { return mnDirtyRows != 0; }
     };
 
     /// A block as it was just written, in the parts of BlockState. The parts carry no version.

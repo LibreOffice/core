@@ -899,7 +899,7 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
                     aPartlyBuilt.insert(rRequest.maKey);
                 continue;
             }
-            const bool bNamedStale = aIterator->second.mbDirty && aIterator->second.mbStaleSent;
+            const bool bNamedStale = aIterator->second.dirty() && aIterator->second.mbStaleSent;
             resolveBlock(rState, rRequest.maKey);
             if (bNamedStale)
             {
@@ -933,7 +933,7 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
         // columns that moved, and carries a text edit that changed.
         const bool bNewStale
             = std::ranges::any_of(rState.maBlocks, [](const auto& rEntry)
-                                  { return rEntry.second.mbDirty && !rEntry.second.mbStaleSent; });
+                                  { return rEntry.second.dirty() && !rEntry.second.mbStaleSent; });
         return aTextEdits != rState.maLastTextEdits || rState.mbTextEditChanged || bNewStale
                || !rState.maShifts.empty();
     };
@@ -1020,7 +1020,7 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
             {
                 // A block named twice in the request is built whole for the second time.
                 BlockState& rBlock = rState.maBlocks[rKey];
-                if (!rBlock.mbDirty)
+                if (!rBlock.dirty())
                     continue;
                 rWriter.putSimpleValue(rtl::Concat2View(OUString::number(rKey.first) + ":"
                                                         + OUString::number(rKey.second)));
@@ -1036,7 +1036,7 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
             writeStaleBlocks(rWriter, rState, nSince);
             for (auto& [rKey, rBlock] : rState.maBlocks)
             {
-                if (rBlock.mbDirty)
+                if (rBlock.dirty())
                     rBlock.mbStaleSent = true;
             }
         }
@@ -1298,7 +1298,7 @@ void VectorContent::resolveDirtyBlocks(SheetState& rState, bool bPush)
     size_t nNewDirty = 0;
     for (const auto& [rKey, rBlock] : rState.maBlocks)
     {
-        if (!rBlock.mbDirty || (rBlock.mbStaleSent && !bPush))
+        if (!rBlock.dirty() || (rBlock.mbStaleSent && !bPush))
             continue;
         aDirty.push_back(rKey);
         if (!rBlock.mbStaleSent)
@@ -1385,7 +1385,7 @@ void VectorContent::writeStaleBlocks(tools::JsonWriter& rWriter, const SheetStat
     {
         // An object in a block out of view may give it a new version before the block is built
         // again, and the push then writes its entry with only the object.
-        if (rBlock.mbDirty && (!rBlock.mbStaleSent || isPushed(rBlock, nSince)))
+        if (rBlock.dirty() && (!rBlock.mbStaleSent || isPushed(rBlock, nSince)))
             rWriter.putSimpleValue(
                 rtl::Concat2View(OUString::number(rKey.first) + ":" + OUString::number(rKey.second)));
     }
@@ -1497,7 +1497,7 @@ void VectorContent::dropOldContent()
 void VectorContent::resolveBlock(SheetState& rState, const BlockKey& rKey, sal_uInt64 nRows)
 {
     auto aIterator = rState.maBlocks.find(rKey);
-    if (aIterator != rState.maBlocks.end() && !aIterator->second.mbDirty
+    if (aIterator != rState.maBlocks.end() && !aIterator->second.dirty()
         && aIterator->second.mbContentHeld)
     {
         aIterator->second.mnLastUse = ++mnUseCount;
@@ -1522,7 +1522,6 @@ void VectorContent::resolveBlock(SheetState& rState, const BlockKey& rKey, sal_u
         rBlock.mnDirtyRows = constAllRows;
     }
     rBlock.mnDirtyRows &= ~nBuiltRows;
-    rBlock.mbDirty = rBlock.mnDirtyRows != 0;
 
     // Finding overflowing text walks the row of the block across empty columns, so the far
     // blocks found are kept until a change in the columns walked. A change in the block itself is
@@ -2492,13 +2491,9 @@ void VectorContent::markRangeDirty(const ScRange& rRange)
 void VectorContent::markRowsDirty(BlockState& rBlock, sal_uInt64 nRows)
 {
     // A block marked again after it was built is not known to the clients as stale yet.
-    if (!rBlock.mbDirty)
-    {
+    if (!rBlock.dirty())
         rBlock.mbStaleSent = false;
-        rBlock.mnDirtyRows = 0;
-    }
     rBlock.mnDirtyRows |= nRows;
-    rBlock.mbDirty = true;
 }
 
 void VectorContent::cellsChanged(const ScRange& rRange)
