@@ -2620,7 +2620,7 @@ signedin:
 signinfailed:
 
     The sign-in that "signin: <address> again" asked for ended without success. An
-    "error: cmd=storage kind=savefailed" follows when an upload of the document waited for it.
+    "error: cmd=storage kind=savefailed" follows when the document is not in storage.
 
 signin: <address> [origin=<origin>] [retry] [again]
 

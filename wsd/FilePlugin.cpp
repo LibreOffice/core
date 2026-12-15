@@ -206,7 +206,7 @@ std::vector<std::string> environmentOf(const Authorization& auth,
                                        std::vector<std::string> extra = {})
 {
     extra.push_back("WOPI_ACCESS_TOKEN=" + auth.getAccessToken());
-    extra.push_back("FILE_PLUGIN_CREDENTIAL=" + *auth.getFilePluginCredential());
+    extra.push_back("FILE_PLUGIN_CREDENTIAL=" + auth.getFilePluginCredential()->value);
     return extra;
 }
 
@@ -734,7 +734,8 @@ Access takeCredential(const Authorization& auth, Access access, const std::strin
             return Access::Failed;
 
         if (!credential->empty())
-            *auth.getFilePluginCredential() = *credential;
+            auth.getFilePluginCredential()->value = *credential;
+        auth.getFilePluginCredential()->withdrawn = false;
     }
     else if (access == Access::Refused)
     {
@@ -745,7 +746,9 @@ Access takeCredential(const Authorization& auth, Access access, const std::strin
         if (*signIn == SignInAgain)
         {
             LOG_INF("File plugin " << who << " says the user's credential no longer works");
-            auth.getFilePluginCredential()->clear();
+            auth.getFilePluginCredential()->value.clear();
+            // Only a program with "signin" can give the user a new one.
+            auth.getFilePluginCredential()->withdrawn = handles(SignIn);
         }
     }
 

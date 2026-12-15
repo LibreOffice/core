@@ -1173,8 +1173,11 @@ private:
     /// session is returned only when no other session can save.
     std::shared_ptr<ClientSession> getWriteableSession() const;
 
-    /// True when the session can save the document: its view is loaded, it can edit, and its
-    /// token is valid.
+    /// True when the session can upload the document: it can edit, its token is valid, and the
+    /// file plugin has not withdrawn its user's credential.
+    static bool canUploadWith(const ClientSession& session);
+
+    /// True when the session can save the document: its view is loaded and it can upload.
     static bool canSaveWith(const ClientSession& session);
 
     /// The session that autosaves the document: the last editing one, while it can edit, has its
@@ -2620,8 +2623,6 @@ private:
         /// When the session stops waiting, signed in or not, or empty for no limit.
         std::chrono::steady_clock::time_point deadline;
         bool again = false; ///< The session has the document, and its user has to sign in again.
-        /// With again, the file of the document upload that the file plugin refused, or empty.
-        std::chrono::system_clock::time_point refusedFileTime;
     };
 
     /// The sessions that wait for their user to sign in through the file plugin, by session id.
@@ -2634,11 +2635,8 @@ private:
                        const std::string& wopiBaseFileName, bool again,
                        std::function<void(FilePlugin::Access, bool)> onSignedIn);
     /// Asks the user of session, which has the document, to sign in again, and then uploads
-    /// the document while the file plugin's refusal of its newest file stands.
-    /// refusedFileTime is empty when the plugin refused a Save As or an export, which is not sent
-    /// again.
-    void signInAgainThroughFilePlugin(const std::shared_ptr<ClientSession>& session,
-                                      std::chrono::system_clock::time_point refusedFileTime);
+    /// the document when it is not in storage.
+    void signInAgainThroughFilePlugin(const std::shared_ptr<ClientSession>& session);
     void answerFilePluginSignInAgain(const std::shared_ptr<ClientSession>& session,
                                      FilePlugin::Access access);
     /// Starts a new sign-in for the session with sessionId, after a failed one when retry.
@@ -2807,13 +2805,6 @@ private:
     /// (Precondition Required) or by the file plugin, or the epoch when there is none. A file with
     /// this time or an older one is not sent again.
     std::chrono::system_clock::time_point _refusedUploadFileTime;
-
-    /// Whether the file plugin refused the file of _refusedUploadFileTime, rather than the host.
-    bool _refusedByFilePlugin = false;
-
-    /// The session whose user signed in again after the file plugin refused the document, so the
-    /// retry of that upload goes under this user, as the plugin decides by the user.
-    std::weak_ptr<ClientSession> _uploaderAfterSignIn;
 
     /// True while the upload in flight, or the last one, uses an access token that has expired or
     /// that the host has rejected.

@@ -4107,12 +4107,9 @@ void DocumentBroker::retryFailedUpload()
     if (!isAsyncUploading() && !_storageManager.lastUploadSuccessful() &&
         needToUploadToStorage() != NeedToUpload::No)
     {
-        // Retry uploading, if the last one failed and we can try again. Only an
-        // editable view with a valid token can upload.
-        std::shared_ptr<ClientSession> session = _uploaderAfterSignIn.lock();
-        if (!session || session->isRemoved())
-            session = getWriteableSession();
-        if (session && session->isEditable() && session->getAuthorization().isValid())
+        // Retry uploading, if the last one failed and we can try again.
+        const auto session = getWriteableSession();
+        if (session && canUploadWith(*session))
         {
             checkAndUploadToStorage(session, /*justSaved=*/false);
         }
@@ -4467,7 +4464,6 @@ void DocumentBroker::uploadToStorageInternal(const std::shared_ptr<ClientSession
     {
         // An upload of the document takes the newest saved file, so no upload waits any more.
         clearWaitingUpload();
-        _uploaderAfterSignIn.reset();
 #if !MOBILEAPP
         _labelGenerationUploading = _labelGenerationSaved;
 #endif
@@ -5079,32 +5075,28 @@ void DocumentBroker::handleUploadToStorageFailed(const StorageBase::UploadResult
                 << _docKey << "] for session [" << (session ? session->getId() : "closed")
                 << ']');
         const bool documentUpload = _uploadRequest->isPutFile();
+        // A user whose credential the plugin withdrew uploads again once they have signed in, and
+        // the other users upload this file meanwhile.
+        const bool withdrawn =
+            session && session->getAuthorization().getFilePluginCredential()->withdrawn;
         if (documentUpload)
         {
             _lastUploadDefinitelyFailed = true;
-            // A retry would send this file under whichever user can upload, so it waits for a
-            // newer save, as a file that the host refused with 428 does.
-            _refusedUploadFileTime = _uploadRequest->newFileModifiedLocalTime();
-            _refusedByFilePlugin = true;
+            // After any other refusal the file waits for a newer save, as a file that the host
+            // refused with 428 does.
+            if (!withdrawn)
+                _refusedUploadFileTime = _uploadRequest->newFileModifiedLocalTime();
         }
 
         if (session)
         {
-            bool signInAgain = false;
-#if !MOBILEAPP
-            // A user without a credential can get one by signing in.
-            signInAgain = !session->isRemoved() && FilePlugin::needsSignIn() &&
-                          session->getAuthorization().getFilePluginCredential()->empty();
-#endif // !MOBILEAPP
+            const bool signInAgain = withdrawn && !session->isRemoved();
             // A Save As or an export is not sent again, so its view is told in any case.
             if (!signInAgain || !documentUpload)
                 session->sendTextFrameAndLogError("error: cmd=storage kind=savefailed");
 #if !MOBILEAPP
             if (signInAgain)
-                signInAgainThroughFilePlugin(session,
-                                             documentUpload
-                                                 ? _refusedUploadFileTime
-                                                 : std::chrono::system_clock::time_point());
+                signInAgainThroughFilePlugin(session);
 #endif // !MOBILEAPP
         }
     }
@@ -5131,7 +5123,6 @@ void DocumentBroker::handleUploadToStorageFailed(const StorageBase::UploadResult
             // refuses the same file again, and the next save writes a newer one, which is uploaded
             // as usual.
             _refusedUploadFileTime = _uploadRequest->newFileModifiedLocalTime();
-            _refusedByFilePlugin = false;
 
             // Tell the views that can upload, which are the ones that can act on it. A view that
             // may only comment or manage tracked changes uploads its edits too.
@@ -5504,11 +5495,18 @@ std::shared_ptr<ClientSession> DocumentBroker::getFirstAuthorizedSession() const
     return removedSession;
 }
 
+bool DocumentBroker::canUploadWith(const ClientSession& session)
+{
+    // An owner that has not entered the document's edit password is not editable, as it has no
+    // changes of its own.
+    return session.isEditable() && session.getAuthorization().isValid() &&
+           !session.getAuthorization().getFilePluginCredential()->withdrawn;
+}
+
 bool DocumentBroker::canSaveWith(const ClientSession& session)
 {
-    // Note that isViewLoaded() precludes inWaitDisconnected(). An owner that has not entered the
-    // document's edit password is not editable, as it has no changes of its own.
-    return session.isViewLoaded() && session.isEditable() && session.getAuthorization().isValid();
+    // Note that isViewLoaded() precludes inWaitDisconnected().
+    return session.isViewLoaded() && canUploadWith(session);
 }
 
 std::shared_ptr<ClientSession> DocumentBroker::getWriteableSession() const
@@ -5936,11 +5934,10 @@ void DocumentBroker::autoSaveAndStop(const std::string_view reason)
         if (!autoSave(/*force=*/possiblyModified || !lastSaveSuccessful,
                       /*dontSaveIfUnmodified=*/true, /*finalWrite=*/true))
         {
-            // Nothing to save. Try to upload if necessary. Only an editable view with a valid
-            // token can upload, and getWriteableSession returns a view-only session when there is
-            // no other.
+            // Nothing to save. Try to upload if necessary. getWriteableSession returns a session
+            // that cannot upload when there is no other.
             const auto session = getWriteableSession();
-            if (session && session->isEditable() && session->getAuthorization().isValid())
+            if (session && canUploadWith(*session))
             {
                 checkAndUploadToStorage(session, /*justSaved=*/false);
                 if (isAsyncUploading())
@@ -10307,20 +10304,13 @@ void DocumentBroker::signInThroughFilePlugin(
     startFilePluginSignIn(session->getId(), /*retry=*/false);
 }
 
-void DocumentBroker::signInAgainThroughFilePlugin(
-    const std::shared_ptr<ClientSession>& session,
-    std::chrono::system_clock::time_point refusedFileTime)
+void DocumentBroker::signInAgainThroughFilePlugin(const std::shared_ptr<ClientSession>& session)
 {
     ASSERT_CORRECT_THREAD();
 
     // One request to sign in covers every upload that is refused while the user answers it.
-    const auto it = _signInWaits.find(session->getId());
-    if (it != _signInWaits.end())
-    {
-        if (refusedFileTime != std::chrono::system_clock::time_point())
-            it->second.refusedFileTime = refusedFileTime;
+    if (_signInWaits.contains(session->getId()))
         return;
-    }
 
     WopiStorage* wopiStorage = dynamic_cast<WopiStorage*>(_storage.get());
     addSignInWait(session, session->getUserId(),
@@ -10329,7 +10319,6 @@ void DocumentBroker::signInAgainThroughFilePlugin(
                   /*again=*/true,
                   [this, session](FilePlugin::Access access, bool /*documentEnds*/)
                   { answerFilePluginSignInAgain(session, access); });
-    _signInWaits[session->getId()].refusedFileTime = refusedFileTime;
     startFilePluginSignIn(session->getId(), /*retry=*/false);
 }
 
@@ -10338,24 +10327,14 @@ void DocumentBroker::answerFilePluginSignInAgain(const std::shared_ptr<ClientSes
 {
     ASSERT_CORRECT_THREAD();
 
-    std::chrono::system_clock::time_point refusedFileTime;
-    const auto it = _signInWaits.find(session->getId());
-    if (it != _signInWaits.end())
-    {
-        refusedFileTime = it->second.refusedFileTime;
-        _signInWaits.erase(it);
-    }
+    // The wait of a sign-in that failed is still there.
+    _signInWaits.erase(session->getId());
 
-    // The document still waits for an upload when the file plugin refused its newest file, for
-    // this user or for another one.
-    const bool uploadWaits =
-        _refusedUploadFileTime != std::chrono::system_clock::time_point() && _refusedByFilePlugin;
-
+    const bool uploadWaits = !_storageManager.lastUploadSuccessful();
     if (access != FilePlugin::Access::Allowed)
     {
         session->sendTextFrame("signinfailed:");
-        // A refused Save As or export has told its view already.
-        if (uploadWaits && refusedFileTime != std::chrono::system_clock::time_point())
+        if (uploadWaits)
             session->sendTextFrameAndLogError("error: cmd=storage kind=savefailed");
         return;
     }
@@ -10364,9 +10343,6 @@ void DocumentBroker::answerFilePluginSignInAgain(const std::shared_ptr<ClientSes
     {
         LOG_INF("Session [" << session->getId() << "] of docKey [" << _docKey
                             << "] signed in again. Retrying upload");
-        _refusedUploadFileTime = std::chrono::system_clock::time_point();
-        // A throttled upload is retried later, still under this user.
-        _uploaderAfterSignIn = session;
         checkAndUploadToStorage(session, /*justSaved=*/false);
     }
 }
@@ -10526,9 +10502,7 @@ void DocumentBroker::allowFilePluginSignIn(const std::string& sessionId)
         return;
 
     std::function<void(FilePlugin::Access, bool)> onSignedIn = std::move(it->second.onSignedIn);
-    // The wait of a session that has the document holds the upload to send again.
-    if (!it->second.again)
-        _signInWaits.erase(it);
+    _signInWaits.erase(it);
     onSignedIn(FilePlugin::Access::Allowed, /*documentEnds=*/false);
 }
 

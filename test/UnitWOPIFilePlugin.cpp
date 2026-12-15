@@ -58,6 +58,17 @@ void useFilePlugin(Poco::Util::LayeredConfiguration& config, const std::string& 
 
 /// The document in storage, as the marker plugin wants it.
 std::string markedDocument() { return std::string(Marker) + "\nHello, world\n"; }
+
+/// The state of the sign-in that message, a "signin: " one, asks the client for, or empty.
+std::string signInState(const std::string_view message)
+{
+    const std::size_t start = message.find("state=");
+    if (start == std::string_view::npos)
+        return std::string();
+
+    const std::string_view state = message.substr(start + 6);
+    return std::string(state.substr(0, state.find(' ')));
+}
 } // namespace
 
 /// Loads, modifies and saves a document through test/data/file-plugin-marker: the kit must get
@@ -1119,13 +1130,9 @@ public:
         {
             TST_LOG("Sign-in: [" << message << ']');
             const bool again = message.ends_with(" again");
-            const std::size_t start = message.find("state=");
-            LOK_ASSERT_MESSAGE("Expected the state in the address",
-                               start != std::string_view::npos);
-            const std::string_view state = message.substr(start + 6);
             {
                 std::lock_guard<std::mutex> lock(_stateMutex);
-                _signInState = std::string(state.substr(0, state.find(' ')));
+                _signInState = signInState(message);
             }
 
             if (_phase == Phase::WaitSignIn)
@@ -1223,6 +1230,157 @@ public:
             case Phase::WaitLoaded:
             case Phase::WaitModified:
             case Phase::WaitSignInAgain:
+            case Phase::WaitUpload:
+            case Phase::Done:
+                break;
+        }
+    }
+};
+
+/// Two users have a document open, and the credential of one of them has expired by the time
+/// that they save, as in UnitWOPIFilePluginSignInAgain. That user does not sign in again, and
+/// the refused file reaches storage under the other user.
+class UnitWOPIFilePluginSignInAgainOtherUser : public WopiTestServer
+{
+    STATE_ENUM(Phase, LoadRenewer, WaitSignIn, AnswerSignIn, WaitRenewerLoaded, LoadEditor,
+               WaitEditorLoaded, WaitModified, WaitRefusal, WaitUpload, Done);
+    // Changed by the hooks on the document broker's thread and by invokeWSDTest().
+    std::atomic<Phase> _phase;
+
+    std::size_t _viewCount;
+
+    std::mutex _stateMutex;
+    /// The state of the sign-in that the client was asked for.
+    std::string _signInState;
+
+public:
+    UnitWOPIFilePluginSignInAgainOtherUser()
+        : WopiTestServer("UnitWOPIFilePluginSignInAgainOtherUser")
+        , _phase(Phase::LoadRenewer)
+        , _viewCount(0)
+    {
+    }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        WopiTestServer::configure(config);
+
+        useFilePlugin(config, TDOC "/file-plugin-signin");
+    }
+
+    bool onFilterSendWebSocketMessage(const std::string_view message, const WSOpCode /*code*/,
+                                      const bool /*flush*/, int& /*unitReturn*/) override
+    {
+        // The renewer answers the first sign-in only.
+        if (message.starts_with("signin: ") && _phase == Phase::WaitSignIn)
+        {
+            TST_LOG("Sign-in: [" << message << ']');
+            {
+                std::lock_guard<std::mutex> lock(_stateMutex);
+                _signInState = signInState(message);
+            }
+            TRANSITION_STATE(_phase, Phase::AnswerSignIn);
+        }
+
+        return false;
+    }
+
+    void onDocBrokerViewLoaded(const std::string& /*docKey*/,
+                               const std::shared_ptr<ClientSession>& session) override
+    {
+        ++_viewCount;
+        TST_LOG("View #" << _viewCount << " [" << session->getName() << "] loaded");
+        if (_viewCount == 1)
+        {
+            LOK_ASSERT_STATE(_phase, Phase::WaitRenewerLoaded);
+            TRANSITION_STATE(_phase, Phase::LoadEditor);
+            return;
+        }
+
+        LOK_ASSERT_STATE(_phase, Phase::WaitEditorLoaded);
+        TRANSITION_STATE(_phase, Phase::WaitModified);
+        WSD_CMD_BY_CONNECTION_INDEX(1, "key type=input char=97 key=0");
+        WSD_CMD_BY_CONNECTION_INDEX(1, "key type=up char=0 key=512");
+    }
+
+    bool onDocumentModified(const std::string& message) override
+    {
+        // Each of the two views is told.
+        if (_phase != Phase::WaitModified)
+            return false;
+
+        TST_LOG("Modified: [" << message << ']');
+        TRANSITION_STATE(_phase, Phase::WaitRefusal);
+        WSD_CMD_BY_CONNECTION_INDEX(1, "save dontTerminateEdit=0 dontSaveIfUnmodified=0");
+        return true;
+    }
+
+    std::unique_ptr<http::Response>
+    assertPutFileRequest(const Poco::Net::HTTPRequest& request) override
+    {
+        LOK_ASSERT_STATE(_phase, Phase::WaitUpload);
+        LOK_ASSERT_MESSAGE("Expected the upload under the editor: [" + request.getURI() + ']',
+                           request.getURI().find("access_token=editor") != std::string::npos);
+        return nullptr;
+    }
+
+    void onDocumentUploaded(bool success) override
+    {
+        TST_LOG("Uploaded: " << (success ? "success" : "failure"));
+        if (!success)
+        {
+            // Only the upload under the expired credential is refused.
+            LOK_ASSERT_STATE(_phase, Phase::WaitRefusal);
+            TRANSITION_STATE(_phase, Phase::WaitUpload);
+            return;
+        }
+
+        LOK_ASSERT_STATE(_phase, Phase::WaitUpload);
+        LOK_ASSERT_MESSAGE("Expected the modified document: [" + getFileContent() + ']',
+                           getFileContent().find("aHello") != std::string::npos);
+
+        TRANSITION_STATE(_phase, Phase::Done);
+        passTest("The document was uploaded under the user who can upload");
+    }
+
+    void invokeWSDTest() override
+    {
+        switch (_phase)
+        {
+            case Phase::LoadRenewer:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitSignIn);
+
+                initWebsocket("/wopi/files/0?access_token=renewer");
+                WSD_CMD("load url=" + getWopiSrc());
+                break;
+            }
+            case Phase::AnswerSignIn:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitRenewerLoaded);
+
+                std::string state;
+                {
+                    std::lock_guard<std::mutex> lock(_stateMutex);
+                    state = _signInState;
+                }
+                WSD_CMD("signin state=" + state + "&code=expired");
+                break;
+            }
+            case Phase::LoadEditor:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitEditorLoaded);
+
+                // The editor's connection goes first, so the renewer's is the second one.
+                initWebsocket("/wopi/files/0?access_token=editor");
+                WSD_CMD_BY_CONNECTION_INDEX(0, "load url=" + getWopiSrc());
+                break;
+            }
+            case Phase::WaitSignIn:
+            case Phase::WaitRenewerLoaded:
+            case Phase::WaitEditorLoaded:
+            case Phase::WaitModified:
+            case Phase::WaitRefusal:
             case Phase::WaitUpload:
             case Phase::Done:
                 break;
@@ -1528,6 +1686,7 @@ UnitBase** unit_create_wsd_multi(void)
         new UnitWOPIFilePluginJoin("refused", false),
         new UnitWOPIFilePluginSignInDocumentEnds(),
         new UnitWOPIFilePluginSignInAgain(),
+        new UnitWOPIFilePluginSignInAgainOtherUser(),
         new UnitWOPIFilePluginLabel("Allowed", "editor", TDOC "/file-plugin-label",
                                     "Allowed,Allowed,Allowed"),
         new UnitWOPIFilePluginLabel("Refused", "label-refused", TDOC "/file-plugin-label",

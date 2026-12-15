@@ -517,14 +517,14 @@ void UnitFilePlugin::testSignIn()
         FilePlugin::Access::Allowed,
         finishSignIn(alice, started->second.pending, "alice").value_or(FilePlugin::Access::Failed));
     LOK_ASSERT_EQUAL(std::string("key-for-alice:code=c1&state=state1"),
-                     *alice.getFilePluginCredential());
+                     alice.getFilePluginCredential()->value);
 
     const Authorization mallory(Authorization::Type::Token, "mallory", false);
     LOK_ASSERT_EQUAL_MESSAGE(
         "Expected a refusal of a sign-in as someone else than the user",
         FilePlugin::Access::Refused,
         finishSignIn(mallory, started->second.pending, "bob").value_or(FilePlugin::Access::Failed));
-    LOK_ASSERT_EQUAL(std::string(), *mallory.getFilePluginCredential());
+    LOK_ASSERT_EQUAL(std::string(), mallory.getFilePluginCredential()->value);
 
     usePlugin("no-signin", "echo protocol=1; echo commands=join in out",
               "in|out) cp -- \"$2\" \"$3\" ;;");
@@ -541,7 +541,7 @@ void UnitFilePlugin::testCredential()
               "    echo signin=again; exit 77 ;;");
 
     const Authorization auth(Authorization::Type::Token, "alice", false);
-    *auth.getFilePluginCredential() = "first";
+    auth.getFilePluginCredential()->value = "first";
 
     // A copy of the Authorization shares the credential.
     const Authorization copy(auth);
@@ -549,12 +549,12 @@ void UnitFilePlugin::testCredential()
     const std::string target = Poco::Path(_dir->_file, "credential-target").toString();
     LOK_ASSERT_EQUAL(FilePlugin::Access::Allowed, FilePlugin::openFile(copy, source, target));
     LOK_ASSERT_EQUAL_MESSAGE("Expected the credential that the plugin printed",
-                             std::string("second"), *auth.getFilePluginCredential());
+                             std::string("second"), auth.getFilePluginCredential()->value);
 
     LOK_ASSERT_EQUAL(FilePlugin::Access::Refused,
                      join(auth, source).value_or(FilePlugin::Access::Failed));
     LOK_ASSERT_EQUAL_MESSAGE("Expected no credential after signin=again", std::string(),
-                             *auth.getFilePluginCredential());
+                             auth.getFilePluginCredential()->value);
 }
 
 void UnitFilePlugin::invokeWSDTest()

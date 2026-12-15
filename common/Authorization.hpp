@@ -38,6 +38,13 @@ class Authorization
     using duration = std::chrono::milliseconds;
 
 public:
+    struct FilePluginCredential
+    {
+        std::string value; ///< What the file plugin gets for the user, or empty.
+        /// The file plugin said that value no longer works, and the user has not signed in since.
+        bool withdrawn = false;
+    };
+
     STATE_ENUM(Type,
                None, ///< Unlike Expired, this implies no Authorization needed.
                Token, ///< Valid access_token -> "Authorization: Bearer ..." header.
@@ -56,9 +63,8 @@ private:
     std::chrono::steady_clock::time_point _tokenRefreshStartTime; ///< Only when refreshing.
     std::chrono::seconds _tokenRefreshTimeout; ///< Maximum time to wait for Token refresh.
     bool _noHeader;
-    /// The file plugin's credential for the user, or an empty string. Every copy of this
-    /// Authorization shares it.
-    std::shared_ptr<std::string> _filePluginCredential;
+    /// The file plugin's credential for the user. Every copy of this Authorization shares it.
+    std::shared_ptr<FilePluginCredential> _filePluginCredential;
 
     Authorization()
         : Authorization(Type::None, std::string(), false)
@@ -74,7 +80,7 @@ public:
         , _tokenRefreshStartTime(duration::zero())
         , _tokenRefreshTimeout(std::chrono::seconds::zero())
         , _noHeader(noHeader)
-        , _filePluginCredential(std::make_shared<std::string>())
+        , _filePluginCredential(std::make_shared<FilePluginCredential>())
     {
     }
 
@@ -183,7 +189,7 @@ public:
     }
 
     /// The file plugin's credential for the user, which every copy of this Authorization shares.
-    const std::shared_ptr<std::string>& getFilePluginCredential() const
+    const std::shared_ptr<FilePluginCredential>& getFilePluginCredential() const
     {
         return _filePluginCredential;
     }
@@ -217,7 +223,10 @@ public:
         os << indent << "\ttokenRefreshTimeout: " << _tokenRefreshTimeout;
         os << indent << "\theader: " << (_noHeader ? "No" : "Yes");
         os << indent
-           << "\tfilePluginCredential: " << (_filePluginCredential->empty() ? "none" : "<set>");
+           << "\tfilePluginCredential: "
+           << (_filePluginCredential->withdrawn      ? "withdrawn"
+               : _filePluginCredential->value.empty() ? "none"
+                                                      : "<set>");
     }
 };
 
