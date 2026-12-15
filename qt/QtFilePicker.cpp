@@ -18,17 +18,13 @@
 #include <QStringList>
 #include <QUrl>
 
-QString caseInsensitiveNameFilter(const QString& filter)
+// Return the pattern with each letter in a bracket expression of both cases, as in *.[oO][dD][tT].
+static QString caseInsensitivePattern(const QString& pattern)
 {
-    const qsizetype open = filter.lastIndexOf(QLatin1Char('('));
-    if (open < 0 || !filter.endsWith(QLatin1Char(')')))
-        return filter;
-
-    QString result = filter.left(open + 1);
+    QString result;
     bool inBrackets = false;
-    for (qsizetype i = open + 1; i < filter.size() - 1; ++i)
+    for (const QChar c : pattern)
     {
-        const QChar c = filter[i];
         // A bracket expression that the pattern already has stays as it is.
         if (c == QLatin1Char('['))
             inBrackets = true;
@@ -45,8 +41,27 @@ QString caseInsensitiveNameFilter(const QString& filter)
         else
             result += c;
     }
-    result += QLatin1Char(')');
     return result;
+}
+
+QString caseInsensitiveNameFilter(const QString& filter)
+{
+    const qsizetype open = filter.lastIndexOf(QLatin1Char('('));
+    if (open < 0 || !filter.endsWith(QLatin1Char(')')))
+        return filter;
+
+    // Qt's own save dialog gives the file name the suffix of the first pattern, so each plain
+    // pattern comes before its case-insensitive form.
+    QStringList patterns;
+    const QString inner = filter.mid(open + 1, filter.size() - open - 2);
+    for (const QString& pattern : inner.split(QLatin1Char(' '), Qt::SkipEmptyParts))
+    {
+        patterns << pattern;
+        const QString anyCase = caseInsensitivePattern(pattern);
+        if (anyCase != pattern)
+            patterns << anyCase;
+    }
+    return filter.left(open + 1) + patterns.join(QLatin1Char(' ')) + QLatin1Char(')');
 }
 
 // "Name (*.png *.jpg)" is the QFileDialog form of one name filter.
