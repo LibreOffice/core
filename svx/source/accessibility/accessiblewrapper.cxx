@@ -88,27 +88,29 @@ OWrappedAccessibleChildrenManager::getAccessibleWrapperFor(const Reference<XAcce
     if( !_rxKey.is() )
         return {};
 
+    rtl::Reference<comphelper::OAccessible> pKey(
+        dynamic_cast<comphelper::OAccessible*>(_rxKey.get()));
+    assert(pKey && "Accessible is not an OAccessible subclass)");
+
     // do we have this child in the cache?
-    AccessibleMap::const_iterator aPos = m_aChildrenMap.find( _rxKey );
+    AccessibleMap::const_iterator aPos = m_aChildrenMap.find(pKey);
     if ( m_aChildrenMap.end() != aPos )
         return aPos->second;
 
     // not found in the cache, and allowed to create
     // -> new wrapper
     rtl::Reference<OAccessibleWrapper> xValue
-        = new OAccessibleWrapper(_rxKey, m_aOwningAccessible.get());
+        = new OAccessibleWrapper(pKey, m_aOwningAccessible.get());
 
     // see if we do cache children
     if ( !m_bTransientChildren )
     {
-        m_aChildrenMap.emplace(_rxKey, xValue);
+        m_aChildrenMap.emplace(pKey, xValue);
 
         // listen for disposals of inner children - this may happen when the inner context
         // is the owner for the inner children (it will dispose these children, and of course
         // not our wrapper for these children)
-        Reference< XComponent > xComp( _rxKey, UNO_QUERY );
-        if ( xComp.is() )
-            xComp->addEventListener( this );
+        pKey->addEventListener(this);
     }
 
     return xValue;
