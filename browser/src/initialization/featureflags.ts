@@ -225,6 +225,10 @@ const features = {
 	 */
 	backstageOptionsNative:
 		Platform.APP_ANDROID | Platform.APP_CHROMEOS | Platform.APP_IOS,
+	/**
+	 * Environments for which open in the file backstage opens a native file picker rather than the open tab
+	 */
+	backstageOpenNative: 0,
 
 	/**
 	 * Environments which support writing to the platform clipboard via the engine (as opposed to the browser APIs)

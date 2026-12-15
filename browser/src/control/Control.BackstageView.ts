@@ -199,7 +199,10 @@ class BackstageView extends window.L.Class {
 			{
 				id: 'open',
 				label: _('Open'),
-				type: 'view',
+				type:
+					window.detect(window.features.backstageOpenNative) ? 'action' : (
+						'view'
+					),
 				actionType: 'open',
 				viewType: 'open',
 				icon: 'lc_open.svg',
@@ -1708,7 +1711,10 @@ class BackstageView extends window.L.Class {
 	}
 
 	private executeOpen(): void {
-		if (this.isStarterMode) {
+		if (window.detect(window.features.backstageOpenNative)) {
+			window.postMobileMessage('uno .uno:Open');
+			this.hide();
+		} else if (this.isStarterMode) {
 			window.postMobileMessage('uno .uno:Open');
 		} else {
 			this.sendUnoCommand('.uno:Open');
