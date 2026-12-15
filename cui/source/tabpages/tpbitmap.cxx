@@ -279,7 +279,7 @@ void SvxBitmapTabPage::Reset( const SfxItemSet* rAttrs )
     double fUIScale  = 1.0;
     if (mpView)
     {
-        double fModelUIScale = mpView->GetModel().GetUIScale();
+        double fModelUIScale  = double(mpView->GetModel().GetUIScale());
         if (fModelUIScale == 0)
             SAL_WARN("cui.tabpages", "zero UIScale");
         else
@@ -508,7 +508,7 @@ void SvxBitmapTabPage::UpdateBitmap()
     {
         Bitmap aBmp(pGraphicObject->GetGraphic().GetBitmap());
         Size aTempBitmapSize = aBmp.GetSizePixel();
-        const double fUIScale = mpView ? mpView->GetModel().GetUIScale() : 1.0;
+        const double fUIScale = mpView ? double(mpView->GetModel().GetUIScale()) : 1.0;
         Size aBitmapSize100mm = o3tl::convert(aTempBitmapSize, o3tl::Length::pt, o3tl::Length::mm100);
 
         m_aBitmapSize.setWidth(aBitmapSize100mm.Width() / fUIScale);

@@ -375,7 +375,7 @@ void ViewShell::Scroll(::tools::Long nScrollX, ::tools::Long nScrollY)
 void ViewShell::SetZoom(::tools::Long nZoom)
 {
     double aUIScale = double(nZoom) / 100;
-    aUIScale *= GetDoc()->GetUIScale();
+    aUIScale *= double(GetDoc()->GetUIScale());
 
     if (mpHorizontalRuler)
         mpHorizontalRuler->SetZoom(aUIScale);
@@ -426,7 +426,7 @@ void ViewShell::SetZoomRect(const ::tools::Rectangle& rZoomRect)
 {
     ::tools::Long nZoom = GetActiveWindow()->SetZoomRect(rZoomRect);
     double aUIScale = double(nZoom) / 100;
-    aUIScale *= GetDoc()->GetUIScale();
+    aUIScale *= double(GetDoc()->GetUIScale());
 
     Point aPos = GetActiveWindow()->GetWinViewPos();
 

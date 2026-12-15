@@ -109,7 +109,7 @@ void SdScaleControl::Command(const CommandEvent& rCEvt)
         nY = aTable[i % TABLE_COUNT];
     else
         nY = 1;
-    pDoc->SetUIScale(double(nX) / nY);
+    pDoc->SetUIScale(Fraction(nX, nY));
 
     SfxBindings& pBindings = pViewFrame->GetBindings();
     pBindings.Invalidate(SID_SCALE); //update statusbar
