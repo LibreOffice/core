@@ -719,9 +719,9 @@ class A11yTextInput extends window.L.TextInput {
 			'NumLock'].includes(ev.key);
 		this._lineNavigation = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown'].includes(ev.key)
 			|| ((ev.key === 'Home' || ev.key === 'End') && ev.ctrlKey);
-		// off Windows, a line move or a bare modifier leaves the kept elements to the rebuild or
-		// the next key: removed alone before a rebuild, they make Orca cache the editable's
-		// relations for the old paragraph
+		// off Windows, a line move, or a bare modifier that may start one, leaves the kept
+		// elements to the rebuild or the next key: removed alone by a key of a line move,
+		// right before the rebuild, they make Orca cache the editable's old relations
 		const bareModifier = ['Shift', 'Control', 'Alt', 'AltGraph', 'Meta'].includes(ev.key);
 		if (window.L.Browser.win || !(this._lineNavigation || bareModifier))
 			this._removeKeptElements();
