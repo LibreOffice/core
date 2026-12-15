@@ -26,11 +26,11 @@
 using namespace com::sun::star::accessibility;
 using namespace com::sun::star::uno;
 
-AccessibleCheckBoxCell::AccessibleCheckBoxCell(const Reference<XAccessible>& _rxParent,
-                                               vcl::IAccessibleTableProvider& _rBrowseBox,
-                                               sal_Int32 _nRowPos, sal_uInt16 _nColPos,
-                                               const TriState& _eState, bool _bIsTriState)
-    : ImplInheritanceHelper(_rxParent, _rBrowseBox, nullptr, _nRowPos, _nColPos,
+AccessibleCheckBoxCell::AccessibleCheckBoxCell(
+    const rtl::Reference<comphelper::OAccessible>& rpParent,
+    vcl::IAccessibleTableProvider& _rBrowseBox, sal_Int32 _nRowPos, sal_uInt16 _nColPos,
+    const TriState& _eState, bool _bIsTriState)
+    : ImplInheritanceHelper(rpParent, _rBrowseBox, nullptr, _nRowPos, _nColPos,
                             AccessibleBrowseBoxObjType::CheckBoxCell)
     , m_eState(_eState)
     , m_bIsTriState(_bIsTriState)

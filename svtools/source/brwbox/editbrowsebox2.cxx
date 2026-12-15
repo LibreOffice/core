@@ -44,8 +44,10 @@ EditBrowseBox::CreateAccessibleCheckBoxCell(sal_Int32 _nRow, sal_uInt16 _nColumn
     if (!pAccessible.is())
         return {};
 
-    return new AccessibleCheckBoxCell(pAccessible->getAccessibleChild(::vcl::BBINDEX_TABLE),
-                                      *this, _nRow, _nColumnPos, eState, true);
+    rtl::Reference<comphelper::OAccessible> pTableAcc(dynamic_cast<comphelper::OAccessible*>(
+        pAccessible->getAccessibleChild(::vcl::BBINDEX_TABLE).get()));
+    assert(pTableAcc.is() && "Table accessible is not an OAccessible");
+    return new AccessibleCheckBoxCell(pTableAcc, *this, _nRow, _nColumnPos, eState, true);
 }
 
 sal_Int32 EditBrowseBox::GetAccessibleControlCount() const
