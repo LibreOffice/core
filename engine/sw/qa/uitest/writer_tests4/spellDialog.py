@@ -15,6 +15,7 @@ from uitest.uihelper.common import type_text
 from libreoffice.linguistic.linguservice import get_spellchecker
 from libreoffice.uno.propertyvalue import mkPropertyValues
 from com.sun.star.lang import Locale
+from com.sun.star.linguistic2.DictionaryType import NEGATIVE
 
 class SpellingAndGrammarDialog(UITestCase):
 
@@ -32,6 +33,18 @@ class SpellingAndGrammarDialog(UITestCase):
 
             # we found the correct combination
             return True
+
+    # Give an en_US word a fixed suggestion through a negative dictionary entry, for the duration of
+    # the test (as Hunspell can run out of time before it finds any suggestions):
+    def set_fixed_suggestion(self, word, suggestion):
+        dictionaries = self.xContext.ServiceManager.createInstanceWithContext(
+            'com.sun.star.linguistic2.DictionaryList', self.xContext)
+        dictionary = dictionaries.createDictionary(
+            'fixed suggestions', Locale('en', 'US', ''), NEGATIVE, '')
+        dictionary.add(word, True, suggestion)
+        dictionaries.addDictionary(dictionary)
+        dictionary.setActive(True)
+        self.addCleanup(dictionaries.removeDictionary, dictionary)
 
     TDF46852_INPUT = """\
 dogg
@@ -120,6 +133,8 @@ frog, dogg, catt"""
         if not supported_locale:
             self.skipTest("no dictionary support for en_US available")
 
+        self.set_fixed_suggestion('Thiss', 'This')
+
         with self.ui_test.create_doc_in_start_center("writer") as document:
             cursor = document.getCurrentController().getViewCursor()
             # Inserted text must be en_US, so make sure to set language in current location
@@ -161,6 +176,8 @@ frog, dogg, catt"""
         supported_locale = self.is_supported_locale("en", "US")
         if not supported_locale:
             self.skipTest("no dictionary support for en_US available")
+
+        self.set_fixed_suggestion('Thiss', 'This')
 
         with self.ui_test.create_doc_in_start_center("writer") as document:
             cursor = document.getCurrentController().getViewCursor()
