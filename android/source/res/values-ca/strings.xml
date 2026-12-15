@@ -85,11 +85,11 @@
     <string name="message_saving_failed">No s\'ha pogut desar el document.</string>
     <string name="calc_optimal_length">Longitud òptima</string>
     <string name="calc_adjust_length">Ajusta la longitud</string>
-    <string name="calc_adjust_height">Ajusta l\'alçada</string>
+    <string name="calc_adjust_height">Ajusta l\'alçària</string>
     <string name="message_saved">S\'ha desat</string>
-    <string name="calc_adjust_width">Ajusta l\'amplada</string>
-    <string name="calc_optimal_height">Alçada òptima</string>
-    <string name="calc_optimal_width">Amplada òptima</string>
+    <string name="calc_adjust_width">Ajusta l\'amplària</string>
+    <string name="calc_optimal_height">Alçària òptima</string>
+    <string name="calc_optimal_width">Amplària òptima</string>
     <string name="calc_optimal_length_confirm">D\'acord</string>
     <string name="action_pwd_dialog_OK">D\'acord</string>
     <string name="calc_optimal_length_default_text">Introduïu la longitud addicional en centèsimes de mil·límetre</string>
@@ -115,5 +115,5 @@
     <string name="error">Error</string>
     <string name="action_rename_slide">Canvia el nom de la diapositiva</string>
     <string name="unable_to_save">No s\'ha pogut desar el fitxer</string>
-    <string name="calc_alert_double_click_optimal_length">Suggeriment: toqueu dues vegades una capçalera per a establir l\'amplada/alçada òptima.</string>
+    <string name="calc_alert_double_click_optimal_length">Suggeriment: toqueu dues vegades una capçalera per a establir l\'amplària/alçària òptima.</string>
 </resources>
