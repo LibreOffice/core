@@ -67,16 +67,6 @@ public:
     virtual void SAL_CALL addAccessibleEventListener( const css::uno::Reference< css::accessibility::XAccessibleEventListener >& xListener ) override;
     virtual void SAL_CALL removeAccessibleEventListener( const css::uno::Reference< css::accessibility::XAccessibleEventListener >& xListener ) override;
 
-    // XAccessibleContext - still waiting to be overwritten
-    virtual sal_Int64 SAL_CALL getAccessibleChildCount(  ) override = 0;
-    virtual css::uno::Reference< css::accessibility::XAccessible > SAL_CALL getAccessibleChild( sal_Int64 i ) override = 0;
-    virtual css::uno::Reference< css::accessibility::XAccessible > SAL_CALL getAccessibleParent(  ) override = 0;
-    virtual sal_Int16 SAL_CALL getAccessibleRole(  ) override = 0;
-    virtual OUString SAL_CALL getAccessibleDescription(  ) override = 0;
-    virtual OUString SAL_CALL getAccessibleName(  ) override = 0;
-    virtual css::uno::Reference< css::accessibility::XAccessibleRelationSet > SAL_CALL getAccessibleRelationSet(  ) override = 0;
-    virtual sal_Int64 SAL_CALL getAccessibleStateSet(  ) override = 0;
-
     // XAccessibleContext2 - default implementation
     virtual OUString SAL_CALL getAccessibleId(  ) override;
 
