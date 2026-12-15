@@ -535,15 +535,13 @@ int main(int argc, char** argv)
     if (!CODAConfig::instance().isForcedReadOnly())
         recoveredDrafts = coda::recoverDrafts();
 
-    if (!absoluteFiles.isEmpty())
-    {
-        coda::openFiles(absoluteFiles);
-    }
-    else if (!templateType.isEmpty())
+    // When none of the files named exists, the app starts as it does without them.
+    const bool openedFiles = !absoluteFiles.isEmpty() && coda::openFiles(absoluteFiles);
+    if (!openedFiles && !templateType.isEmpty())
     {
         coda::openNewDocument(templateType.toStdString(), {}, {});
     }
-    else if (!recoveredDrafts && !openedRecovered)
+    else if (!openedFiles && !recoveredDrafts && !openedRecovered)
     {
         // The start page is the first tab of a window, and a document opened from it takes its
         // place in that window.

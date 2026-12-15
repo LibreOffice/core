@@ -37,6 +37,7 @@
 #include <QFileInfo>
 #include <QMessageBox>
 #include <QStandardPaths>
+#include <QTimer>
 
 constexpr const char* SERVICE_NAME = "com.collaboraoffice.Office";
 constexpr const char* OBJECT_PATH = "/com/collaboraoffice/Office";
@@ -53,15 +54,23 @@ namespace coda
         return Poco::URI(Poco::Path(*hostPath)).toString();
     }
 
-    void openFiles(const QStringList& files, const QStringList& displayUris)
+    bool openFiles(const QStringList& files, const QStringList& displayUris)
     {
         if (files.isEmpty())
-            return;
+            return false;
 
+        bool opened = false;
+        QStringList missingFiles;
         TabbedWindow* tw = nullptr;
         for (int i = 0; i < files.size(); ++i)
         {
             const QString& file = files[i];
+            if (!QFileInfo::exists(file))
+            {
+                missingFiles << file;
+                continue;
+            }
+
             Poco::URI fileURL(Poco::Path(file.toStdString()));
 
             // A template opens as a new document based on it, unless the whole
@@ -78,6 +87,10 @@ namespace coda
                         nullptr, QObject::tr("Template Error"),
                         QObject::tr("Could not create a new document from this template."));
                 }
+                else
+                {
+                    opened = true;
+                }
                 // A template is a source to start from, not a document the user
                 // edited, so it does not belong in the recent files list.
                 continue;
@@ -88,12 +101,14 @@ namespace coda
             if (existingDocument)
             {
                 existingDocument->activateWindow();
+                opened = true;
                 continue;
             }
 
             if (!tw)
                 tw = TabbedWindow::getOrCreate(Application::getProfile());
             tw->openFile(fileURL);
+            opened = true;
 
             QFileInfo fileInfo(file);
             Poco::URI uri(Poco::Path(fileInfo.absoluteFilePath().toStdString()));
@@ -103,6 +118,17 @@ namespace coda
         }
         if (tw)
             surfaceWindow(tw);
+
+        if (!missingFiles.isEmpty())
+        {
+            const QString message =
+                missingFiles.size() == 1
+                    ? QObject::tr("The file %1 does not exist.").arg(missingFiles.first())
+                    : QObject::tr("These files do not exist:\n%1")
+                          .arg(missingFiles.join(QLatin1Char('\n')));
+            QMessageBox::warning(nullptr, QObject::tr("File Not Found"), message);
+        }
+        return opened;
     }
 
     bool openRecoveredFiles(const std::vector<RecoveredDocuments::Document>& documents)
@@ -197,7 +223,9 @@ DBusService::~DBusService()
 
 void DBusService::openFiles(const QStringList& files)
 {
-    coda::openFiles(files);
+    // The D-Bus reply goes out before the files open. coda::openFiles can show a modal message,
+    // and the reply reaches the caller at once all the same, well within the D-Bus timeout.
+    QTimer::singleShot(0, this, [files]() { coda::openFiles(files); });
 }
 
 void DBusService::openNewDocument(const QString& templateType)
