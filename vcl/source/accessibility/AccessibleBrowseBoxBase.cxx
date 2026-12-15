@@ -63,7 +63,7 @@ AccessibleBrowseBoxBase::AccessibleBrowseBoxBase(
     css::uno::Reference<css::awt::XWindow> _xFocusWindow, AccessibleBrowseBoxObjType eObjType,
     OUString rName, OUString rDescription) :
     ImplInheritanceHelper(),
-    mxParent(rpParent),
+    mpParent(rpParent),
     mpBrowseBox( &rBrowseBox ),
     m_xFocusWindow(std::move(_xFocusWindow)),
     maName(std::move( rName )),
@@ -85,7 +85,7 @@ void SAL_CALL AccessibleBrowseBoxBase::disposing()
 
     OAccessible::disposing();
 
-    mxParent = nullptr;
+    mpParent = nullptr;
     mpBrowseBox = nullptr;
 }
 
@@ -100,7 +100,7 @@ Reference< css::accessibility::XAccessible > SAL_CALL AccessibleBrowseBoxBase::g
 {
     ::osl::MutexGuard aGuard( getMutex() );
     ensureIsAlive();
-    return mxParent;
+    return mpParent;
 }
 
 OUString SAL_CALL AccessibleBrowseBoxBase::getAccessibleDescription()
@@ -138,13 +138,8 @@ lang::Locale SAL_CALL AccessibleBrowseBoxBase::getLocale()
 {
     ::osl::MutexGuard aGuard( getMutex() );
     ensureIsAlive();
-    if( mxParent.is() )
-    {
-        css::uno::Reference< css::accessibility::XAccessibleContext >
-            xParentContext( mxParent->getAccessibleContext() );
-        if( xParentContext.is() )
-            return xParentContext->getLocale();
-    }
+    if (mpParent.is())
+        return mpParent->getLocale();
     throw IllegalAccessibleComponentStateException();
 }
 
@@ -206,13 +201,10 @@ void AccessibleBrowseBoxBase::setAccessibleDescription( const OUString& rDescrip
 bool AccessibleBrowseBoxBase::implIsShowing()
 {
     bool bShowing = false;
-    if( mxParent.is() )
+    if (mpParent.is())
     {
-        css::uno::Reference< css::accessibility::XAccessibleComponent >
-            xParentComp( mxParent->getAccessibleContext(), uno::UNO_QUERY );
-        if( xParentComp.is() )
-            bShowing = implGetBoundingBox().Overlaps(
-                vcl::unohelper::ConvertToVCLRect(xParentComp->getBounds()));
+        bShowing = implGetBoundingBox().Overlaps(
+            vcl::unohelper::ConvertToVCLRect(mpParent->getBounds()));
     }
     return bShowing;
 }

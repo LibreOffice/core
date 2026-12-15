@@ -285,7 +285,7 @@ void AccessibleBrowseBoxTableCell::disposing( const EventObject& _rSource )
 {
     m_pTable.clear();
 
-    if (_rSource.Source == mxParent)
+    if (mpParent.is() && _rSource.Source == Reference<XInterface>(mpParent->getXWeak()))
     {
         dispose();
     }

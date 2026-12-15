@@ -198,14 +198,13 @@ Reference< XAccessibleTable > AccessibleBrowseBoxTable::implGetHeaderBar(
     assert(nChildIndex == vcl::BBINDEX_ROWHEADERBAR || nChildIndex == vcl::BBINDEX_COLUMNHEADERBAR);
 
     Reference< XAccessible > xRet;
-    Reference< XAccessibleContext > xContext( mxParent, uno::UNO_QUERY );
-    if( xContext.is() )
+    if (mpParent.is())
     {
         if (nChildIndex == vcl::BBINDEX_COLUMNHEADERBAR || mpBrowseBox->HasRowHeader())
         {
             try
             {
-                xRet = xContext->getAccessibleChild( nChildIndex );
+                xRet = mpParent->getAccessibleChild(nChildIndex);
             }
             catch (const lang::IndexOutOfBoundsException&)
             {

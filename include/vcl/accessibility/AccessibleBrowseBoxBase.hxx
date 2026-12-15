@@ -22,6 +22,7 @@
 
 #include <sal/config.h>
 
+#include <rtl/ref.hxx>
 #include <rtl/ustring.hxx>
 #include <vcl/svapp.hxx>
 #include <com/sun/star/awt/XFocusListener.hpp>
@@ -197,7 +198,7 @@ protected:
     // members
 
     /** The parent accessible object. */
-    css::uno::Reference< css::accessibility::XAccessible > mxParent;
+    rtl::Reference<comphelper::OAccessible> mpParent;
     /** The VCL BrowseBox control. */
     ::vcl::IAccessibleTableProvider* mpBrowseBox;
 
