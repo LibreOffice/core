@@ -33,6 +33,6 @@ and choose the new file with the Background Video command. While a slide is
 edited, Impress shows the background colour in place of the video.
 
 The Calc slide enters with a morph transition, the others with a shape wipe. The
-icon of the Calc slide sits lower and further right, so the Writer icon moves into
+icon of the Calc slide sits lower, so the Writer icon moves into
 its place. Both icons are named "!!icon", which makes the morph pair them although
 their pictures differ.
