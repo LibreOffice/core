@@ -65,14 +65,8 @@ class OAccessibleWrapper final
 private:
     rtl::Reference<comphelper::OAccessible> m_pParentAccessible;
 
-    /// the accessible we're wrapping (properly typed, in opposite to m_xInnerComponent)
-    css::uno::Reference< css::accessibility::XAccessible >
-            m_xInnerAccessible;
-    /// XAccessibleContext interface of the accessible
-    css::uno::Reference<css::accessibility::XAccessibleContext> m_xInnerContext;
-
-    // XComponent interface of the inner accessible
-    css::uno::Reference<css::lang::XComponent> m_xInnerComponent;
+    /// the accessible we're wrapping
+    rtl::Reference<comphelper::OAccessible> m_pInnerAccessible;
 
     // for mapping children from our inner context to our callers
     rtl::Reference<OWrappedAccessibleChildrenManager> m_xChildMapper;
@@ -140,8 +134,6 @@ protected:
 private:
     OAccessibleWrapper(const OAccessibleWrapper&) = delete;
     OAccessibleWrapper& operator=(const OAccessibleWrapper&) = delete;
-
-    css::uno::Reference<css::accessibility::XAccessibleComponent> getAccessibleComponent() const;
 
     /** notify an accessible event which has been translated (if necessary) */
     void notifyTranslatedEvent(const css::accessibility::AccessibleEventObject& _rEvent);
