@@ -86,7 +86,7 @@ static std::vector<std::u16string_view> split(std::u16string_view sStr, const sa
     return vec;
 }
 
-/**Format major.minor.maintenance_update
+/**Format major[.minor[.maintenance...]][_update][-prerelease]
  */
 bool SunVersion::init(const char *szVersion)
 {
@@ -96,9 +96,11 @@ bool SunVersion::init(const char *szVersion)
     OUString sToSplit = OUString::fromUtf8(szVersion);
     std::vector<std::u16string_view> aParts = split(sToSplit, '.');
 
-    // Reject single component ("10") versions, versions with too many components, and
-    // malformed versions with trailing or adjacent '.' (which cause an empty vector).
-    if (aParts.size() < 2 || aParts.size() > nMaxParts)
+    // Reject versions with too many components, and malformed versions with trailing
+    // or adjacent '.' (which cause an empty vector). Single component versions like
+    // "17" or "21-ea" are valid (JEP 223 omits trailing zero components, and the
+    // default minimum version on macOS aarch64 is "17").
+    if (aParts.empty() || aParts.size() > nMaxParts)
         return false;
 
     // Parse all components except the last one; they must be numeric.
