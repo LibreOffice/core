@@ -518,14 +518,20 @@ function documentChecks(skipInitializedCheck = false) {
 				cy.cGet('#sidebar-container').should('not.be.empty');
 			}
 
-			// Check that the document does not take the whole window width.
+			// Check that the document does not take the whole window width. The sidebar is at the
+			// end of the line, so it is on the left in a right-to-left user interface.
 			cy.window()
 				.then(function(win) {
 					cy.cframe().find('#document-container')
 						.should(function(doc) {
 							expect(doc).to.have.lengthOf(1);
-							if (Cypress.env('pdf-view') !== true)
-								expect(doc[0].getBoundingClientRect().right).to.be.lessThan(win.innerWidth * 0.95);
+							if (Cypress.env('pdf-view') === true)
+								return;
+							var rect = doc[0].getBoundingClientRect();
+							if (doc[0].ownerDocument.documentElement.dir === 'rtl')
+								expect(rect.left).to.be.greaterThan(win.innerWidth * 0.05);
+							else
+								expect(rect.right).to.be.lessThan(win.innerWidth * 0.95);
 						});
 				});
 		});
