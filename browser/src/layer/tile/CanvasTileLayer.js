@@ -287,6 +287,9 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 		app.calc.cellCursor.visible = false;
 		this._prevCellCursorAddress = null;
 		this._mousePressedDuringCellEdit = false;
+		// True when the latest key or mouse press of the user is a key pressed in the document
+		// that moves the end of the cell selection.
+		this.lastPressExtendsSelection = false;
 		this._scrollFreePaneToTopOnA1 = false;
 		this._shapeGridOffset = new cool.SimplePoint(0, 0);
 
@@ -3086,6 +3089,12 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 			return;
 
 		if (newSelection.equals(oldSelection.toArray()))
+			return;
+
+		// The view follows the moving end of a selection that the user extends from the keyboard.
+		// A selection that core makes, for example the data range marked for a dialog, leaves
+		// the view where it is.
+		if (!this.lastPressExtendsSelection)
 			return;
 
 		// When user is scrolling the view, don't scroll to selection position.

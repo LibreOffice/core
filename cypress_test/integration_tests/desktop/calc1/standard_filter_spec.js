@@ -1,6 +1,7 @@
 /* global describe it cy beforeEach require expect */
 
 var helper = require('../../common/helper');
+var calcHelper = require('../../common/calc_helper');
 
 describe(['tagdesktop'], 'Standard Filter dialog conditions', function() {
 
@@ -120,5 +121,55 @@ describe(['tagdesktop'], 'Standard Filter dialog conditions', function() {
 			var bottom = button[0].getBoundingClientRect().bottom;
 			expect(bottom, 'the OK button is inside the window').to.be.at.most(button[0].ownerDocument.defaultView.innerHeight);
 		});
+	});
+});
+
+describe(['tagdesktop'], 'Standard Filter dialog on a long table', function() {
+
+	beforeEach(function() {
+		helper.setupAndLoadDocument('calc/standard_filter_long.fods');
+		cy.getFrameWindow().then(function(win) {
+			this.win = win;
+		}.bind(this));
+	});
+
+	// The table is taller than the view. Opening the dialog selects the whole table, and the view
+	// stays at the top of the sheet.
+	function openDialogAtTopLeftCell(win) {
+		helper.typeIntoInputField(helper.addressInputSelector, 'A1');
+		calcHelper.assertAddressAfterIdle(win, 'A1');
+		cy.getFrameWindow().should(function(frameWindow) {
+			expect(frameWindow.app.activeDocument.activeLayout.viewedRectangle.pY1,
+				'the view starts at the top of the sheet').to.equal(0);
+		});
+
+		cy.then(function() {
+			win.app.map.sendUnoCommand('.uno:DataFilterStandardFilter');
+		});
+		cy.cGet('#StandardFilterDialog').should('be.visible');
+		helper.processToIdle(win);
+
+		cy.getFrameWindow().should(function(frameWindow) {
+			expect(frameWindow.app.activeDocument.activeLayout.viewedRectangle.pY1,
+				'the view is still at the top of the sheet').to.equal(0);
+		});
+	}
+
+	it('opening the Standard Filter dialog keeps the view where it is', function() {
+		openDialogAtTopLeftCell(this.win);
+
+		// Keep the rows with 1, so the filtered table is still taller than the view.
+		cy.cGet('#val1 input').type('{selectall}{backspace}1');
+		helper.processToIdle(this.win);
+		cy.cGet('#StandardFilterDialog #ok-button').should('not.be.disabled').click();
+		cy.cGet('#StandardFilterDialog').should('not.exist');
+		helper.processToIdle(this.win);
+		cy.getFrameWindow().should(function(frameWindow) {
+			var rows = frameWindow.app.map._docLayer.sheetGeometry.getRowsGeometry();
+			expect(rows.getElementData(1).size, 'row 2 with 1 is shown').to.be.greaterThan(0);
+			expect(rows.getElementData(2).size, 'row 3 with 2 is hidden').to.equal(0);
+		});
+
+		openDialogAtTopLeftCell(this.win);
 	});
 });

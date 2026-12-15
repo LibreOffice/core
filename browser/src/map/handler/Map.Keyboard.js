@@ -333,6 +333,8 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 		window.document.addEventListener('keyup', this._globalKeyUp.bind(this), true);
 		this._boundGlobalMouseDown = this._globalMouseDown.bind(this);
 		window.document.addEventListener('mousedown', this._boundGlobalMouseDown, true);
+		this._boundGlobalKeyDownCapture = this._globalKeyDownCapture.bind(this);
+		window.document.addEventListener('keydown', this._boundGlobalKeyDownCapture, true);
 	},
 
 	removeHooks: function () {
@@ -340,6 +342,7 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 		window.L.DomEvent.off(window.document, 'keydown', this._globalKeyEvent, this);
 		window.document.removeEventListener('keyup', this._globalKeyUp.bind(this));
 		window.document.removeEventListener('mousedown', this._boundGlobalMouseDown, true);
+		window.document.removeEventListener('keydown', this._boundGlobalKeyDownCapture, true);
 	},
 
 	_ignoreKeyEvent: function(ev) {
@@ -433,6 +436,20 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 		return this._isNavigationKey(ev) || this._isSlideSorterDeleteKey(ev);
 	},
 
+	// _extendsCellSelection - whether a key pressed in the document moves the end of the cell
+	// selection: a navigation key with Shift held, or with Shift locked by the extending selection
+	// mode.
+	_extendsCellSelection: function (ev) {
+		if (!this._isForDocument(ev) || !this._isNavigationKey(ev))
+			return false;
+
+		if (ev.shiftKey)
+			return true;
+
+		const selectionMode = this._map.stateChangeHandler.getItemValue('.uno:StatusSelectionMode');
+		return String(selectionMode) === '1';
+	},
+
 	_isRangeExtendKeystroke: function (ev) {
 		return this._isShiftOnly(ev) && [
 			this.keyCodes.UP, this.keyCodes.DOWN,
@@ -492,15 +509,10 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 
 		var completeEvent = app.socket.createCompleteTraceEvent('L.Map.Keyboard._onKeyDown', { type: ev.type, charCode: ev.charCode });
 
+		if (this._map._docLayer && ev.type === 'keydown' && this._extendsCellSelection(ev))
+			this._map._docLayer.lastPressExtendsSelection = true;
 		if (ev.charCode == 0) {
 			this._handleKeyEvent(ev);
-		}
-		if (this._map._docLayer) {
-			if (ev.shiftKey && ev.type === 'keydown') {
-				this._map._docLayer.shiftKeyPressed = true;
-			} else if (ev.keyCode === this.keyCodes.SHIFT && ev.type === 'keyup') {
-				this._map._docLayer.shiftKeyPressed = false;
-			}
 		}
 		if (completeEvent)
 			completeEvent.finish();
@@ -544,9 +556,26 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 		}
 	},
 
-	// _globalMouseDown - lets the accessibility helpers of both user interfaces
-	// record that a mouse button went down. The event itself is left untouched.
+	// _clearLastPressExtendsSelection - marks the latest key or mouse press as one that does not
+	// extend the cell selection.
+	_clearLastPressExtendsSelection: function() {
+		if (this._map._docLayer)
+			this._map._docLayer.lastPressExtendsSelection = false;
+	},
+
+	// _globalKeyDownCapture - runs for every key press in the page, before the handlers of the
+	// element that has the focus, and marks the press as one that does not extend the cell
+	// selection.
+	_globalKeyDownCapture: function() {
+		this._clearLastPressExtendsSelection();
+	},
+
+	// _globalMouseDown - marks the press as one that does not extend the cell selection, and lets
+	// the accessibility helpers of both user interfaces record that a mouse button went down. The
+	// event itself is left untouched.
 	_globalMouseDown: function() {
+		this._clearLastPressExtendsSelection();
+
 		if (app.UI.notebookbarAccessibility) {
 			app.UI.notebookbarAccessibility.onDocumentMouseDown();
 		}
