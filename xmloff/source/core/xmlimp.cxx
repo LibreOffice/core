@@ -2413,7 +2413,8 @@ OUString SvXMLImportFastNamespaceHandler::getNamespaceURI( const OUString&/* rNa
 
 SvXMLLegacyToFastDocHandler::SvXMLLegacyToFastDocHandler( rtl::Reference< SvXMLImport > xImport )
 :   mrImport(std::move( xImport )),
-    mxFastAttributes( new sax_fastparser::FastAttributeList( SvXMLImport::xTokenHandler.get() ) )
+    mxFastAttributes( new sax_fastparser::FastAttributeList( SvXMLImport::xTokenHandler.get() ) ),
+    meDocumentState(DocumentState::NotStarted)
 {
 }
 
@@ -2424,17 +2425,40 @@ void SAL_CALL SvXMLLegacyToFastDocHandler::setTargetDocument( const uno::Referen
 
 void SAL_CALL SvXMLLegacyToFastDocHandler::startDocument()
 {
+    if (meDocumentState != DocumentState::NotStarted)
+    {
+        SAL_WARN("xmloff.core", "SvXMLLegacyToFastDocHandler::startDocument: already started");
+        return;
+    }
+    meDocumentState = DocumentState::Open;
     mrImport->startDocument();
 }
 
 void SAL_CALL SvXMLLegacyToFastDocHandler::endDocument()
 {
+    if (meDocumentState != DocumentState::Open)
+    {
+        SAL_WARN("xmloff.core", "SvXMLLegacyToFastDocHandler::endDocument: no document open");
+        return;
+    }
+    meDocumentState = DocumentState::Ended;
+    // An import library, unlike an XML parser, can leave elements open here.
+    while (!maDefaultNamespaces.empty())
+    {
+        maDefaultNamespaces.pop();
+        mrImport->endFastElement(xmloff::XML_TOKEN_INVALID);
+    }
     mrImport->endDocument();
 }
 
 void SAL_CALL SvXMLLegacyToFastDocHandler::startElement( const OUString& rName,
                         const uno::Reference< xml::sax::XAttributeList >& xAttrList )
 {
+    if (meDocumentState != DocumentState::Open)
+    {
+        SAL_WARN("xmloff.core", "SvXMLLegacyToFastDocHandler::startElement: no document open");
+        return;
+    }
     sal_uInt16 nDefaultNamespace = XML_NAMESPACE_UNKNOWN;
     if (!maDefaultNamespaces.empty())
         nDefaultNamespace = maDefaultNamespaces.top();
@@ -2516,6 +2540,11 @@ void SAL_CALL SvXMLLegacyToFastDocHandler::endElement( const OUString& rName )
 
 void SAL_CALL SvXMLLegacyToFastDocHandler::characters( const OUString& aChars )
 {
+    if (meDocumentState != DocumentState::Open)
+    {
+        SAL_WARN("xmloff.core", "SvXMLLegacyToFastDocHandler::characters: no document open");
+        return;
+    }
     mrImport->characters( aChars );
 }
 
