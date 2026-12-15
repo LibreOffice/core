@@ -24,6 +24,7 @@
 // code.
 
 #include "clang/Sema/Sema.h"
+#include "llvm/Support/Path.h"
 
 #include "config_clang.h"
 
@@ -254,6 +255,20 @@ bool RedundantCast::VisitImplicitCastExpr(const ImplicitCastExpr * expr) {
                 e = cc->getSubExpr()->IgnoreParenImpCasts();
             }
             if (isa<CXXReinterpretCastExpr>(e)) {
+                // The NEON intrinsic macros of Clang's arm_neon.h, like vst1_lane_u32, pass their
+                // pointer argument on to a builtin that takes a void pointer, while the documented
+                // API requires the specific pointer type:
+                auto const loc = expr->getExprLoc();
+                if (compiler.getSourceManager().isMacroArgExpansion(loc)) {
+                    auto const def = compiler.getSourceManager().getSpellingLoc(
+                        compiler.getSourceManager().getImmediateExpansionRange(loc).getBegin());
+                    if (compiler.getSourceManager().isInSystemHeader(def)
+                        && llvm::sys::path::filename(compiler.getSourceManager().getFilename(def))
+                            == "arm_neon.h")
+                    {
+                        break;
+                    }
+                }
                 report(
                     DiagnosticsEngine::Warning,
                     ("redundant reinterpret_cast, result is implicitly cast to"
