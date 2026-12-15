@@ -26,6 +26,7 @@ $(eval $(call gb_UnpackedTarball_add_patches,ecma376_transitional,\
 	external/ecma376/spreadsheet-text-xml-space.patch \
 	external/ecma376/bullet-size-percent-mille.patch \
 	external/ecma376/hint-cs.patch \
+	external/ecma376/allow_pic_and_spid.patch \
 ))
 
 # vim: set noet sw=4 ts=4:

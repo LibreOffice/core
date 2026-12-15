@@ -1,0 +1,13 @@
+diff -ur ecma376_transitional.org/pml.rnc ecma376_transitional/pml.rnc
+--- ecma376_transitional.org/pml.rnc	2026-12-15 10:36:51.616267133 +0200
++++ ecma376_transitional/pml.rnc	2026-12-15 10:42:04.233797259 +0200
+@@ -531,7 +531,8 @@
+ p_CT_Control =
+   p_AG_Ole,
+   element extLst { p_CT_ExtensionList }?,
+-  (attribute spid { a_ST_ShapeID } | element pic { p_CT_Picture })
++  ((attribute spid { a_ST_ShapeID }, element pic { p_CT_Picture }?)
++  |(attribute spid { a_ST_ShapeID }?, element pic { p_CT_Picture }))
+ p_CT_ControlList = element control { p_CT_Control }*
+ p_ST_SlideId =
+   xsd:unsignedInt { minInclusive = "256" maxExclusive = "2147483648" }
