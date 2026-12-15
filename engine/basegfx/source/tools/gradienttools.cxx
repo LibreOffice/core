@@ -720,7 +720,8 @@ namespace basegfx
                 const double fAlong(1.0 - t / fRatio);
                 const double fAcross(1.0 - t);
 
-                maLongFactors[a] = 1.0 / (fAlong * fAlong);
+                maLongFactors[a] = fAlong == 0.0
+                    ? std::numeric_limits<double>::infinity() : 1.0 / (fAlong * fAlong);
                 // the last step is the line on the long axis, nothing beside it is inside
                 maShortFactors[a] = a == nSteps ? std::numeric_limits<double>::infinity()
                                                 : 1.0 / (fAcross * fAcross);
