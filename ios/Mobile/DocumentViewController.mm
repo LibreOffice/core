@@ -34,7 +34,43 @@
 
 #import <COKit/COKit.hxx>
 
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
+
 #import "DocumentViewController.h"
+
+@interface DocumentFilePicker : NSObject <UIDocumentPickerDelegate>
+@property (copy) void (^completion)(NSURL *url);
+@end
+
+@implementation DocumentFilePicker
+
+- (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        id<UIViewControllerTransitionCoordinator> coordinator = controller.transitionCoordinator;
+        if (coordinator != nil)
+            [coordinator animateAlongsideTransition:nil
+                                         completion:^(id<UIViewControllerTransitionCoordinatorContext> context) {
+                                             self.completion(urls.firstObject);
+                                         }];
+        else
+            self.completion(urls.firstObject);
+    });
+}
+
+- (void)documentPickerWasCancelled:(UIDocumentPickerViewController *)controller {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        id<UIViewControllerTransitionCoordinator> coordinator = controller.transitionCoordinator;
+        if (coordinator != nil)
+            [coordinator animateAlongsideTransition:nil
+                                         completion:^(id<UIViewControllerTransitionCoordinatorContext> context) {
+                                             self.completion(nil);
+                                         }];
+        else
+            self.completion(nil);
+    });
+}
+
+@end
 
 @interface DocumentViewController() <WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, UIScrollViewDelegate, UIDocumentPickerDelegate, UIFontPickerViewControllerDelegate> {
     int closeNotificationPipeForForwardingThread[2];
@@ -42,6 +78,9 @@
     // The picker of the folder that holds the files the document links to, as opposed to the
     // one that exports the document.
     UIDocumentPickerViewController *linkedFolderPicker;
+    // A document to open after closing this one
+    NSURL *nextDocument;
+    DocumentFilePicker *documentFilePicker;
 }
 
 @end
@@ -333,9 +372,19 @@ static UIColor *mainBackgroundColor(BOOL dark)
     cancel_filepicker_pick();
 
     [[NSNotificationCenter defaultCenter] removeObserver:self name:UIKeyboardWillHideNotification object:nil];
+    UIViewController *presenter = self.presentingViewController;
     [self dismissViewControllerAnimated:YES completion:^ {
             [self.document closeWithCompletionHandler:^(BOOL success){
                     LOG_TRC("close completion handler gets " << (success?"YES":"NO"));
+                    if (self->nextDocument) {
+                        UIStoryboard *storyBoard = [UIStoryboard storyboardWithName:@"Main" bundle:nil];
+                        DocumentViewController *documentViewController = [storyBoard instantiateViewControllerWithIdentifier:@"DocumentViewController"];
+                        documentViewController.document = [[CODocument alloc] initWithFileURL:self->nextDocument];
+                        documentViewController.document->fakeClientFd = -1;
+                        documentViewController.document->readOnly = false;
+                        documentViewController.document.viewController = documentViewController;
+                        [presenter presentViewController:documentViewController animated:YES completion:nil];
+                    }
                     [self.webView.configuration.userContentController removeScriptMessageHandlerForName:@"debug"];
                     [self.webView.configuration.userContentController removeScriptMessageHandlerForName:@"lok"];
                     [self.webView.configuration.userContentController removeScriptMessageHandlerForName:@"error"];
@@ -531,6 +580,28 @@ static UIColor *mainBackgroundColor(BOOL dark)
             [[UIApplication sharedApplication] openURL:[NSURL URLWithString:UIApplicationOpenSettingsURLString]
                                                options:@{}
                                                completionHandler:nil];
+            return;
+        } else if ([message.body isEqualToString:@"uno .uno:Open"]) {
+            NSMutableArray<UTType *> *contentTypes = [NSMutableArray array];
+            for (NSDictionary *documentType in [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDocumentTypes"]) {
+                for (NSString *identifier in documentType[@"LSItemContentTypes"]) {
+                    UTType *contentType = [UTType typeWithIdentifier:identifier];
+                    if (contentType)
+                        [contentTypes addObject:contentType];
+                }
+            }
+
+            UIDocumentPickerViewController *picker = [[UIDocumentPickerViewController alloc] initForOpeningContentTypes:contentTypes asCopy:NO];
+            documentFilePicker = [[DocumentFilePicker alloc] init];
+            documentFilePicker.completion = ^(NSURL *url) {
+                self->documentFilePicker = nil;
+                if (url) {
+                    self->nextDocument = url;
+                    [self bye];
+                }
+            };
+            picker.delegate = documentFilePicker;
+            [self presentViewController:picker animated:YES completion:nil];
             return;
         } else if ([message.body isEqualToString:@"PRINT"]) {
 
