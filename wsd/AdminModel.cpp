@@ -1282,6 +1282,11 @@ std::string AdminModel::saveErrorName(SaveError error)
     return Util::toLower(std::string(nameShort(error)));
 }
 
+std::string AdminModel::saveErrorName(DataLoss reason)
+{
+    return "data_loss{reason=\"" + Util::toLower(std::string(nameShort(reason))) + "\"}";
+}
+
 void AdminModel::getSaveErrorMetrics(std::ostream& oss) const
 {
     ASSERT_CORRECT_THREAD_OWNER(_owner);
@@ -1297,6 +1302,8 @@ void AdminModel::getSaveErrorMetrics(std::ostream& oss) const
     }
     for (std::size_t i = 0; i < SaveErrorMax; ++i)
         lines.emplace(saveErrorName(static_cast<SaveError>(i)), 0);
+    for (std::size_t i = 0; i < DataLossMax; ++i)
+        lines.emplace(saveErrorName(static_cast<DataLoss>(i)), 0);
 
     for (const auto& [name, count] : lines)
         oss << "save_errors_" << name << ' ' << count << '\n';

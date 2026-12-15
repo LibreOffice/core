@@ -1076,7 +1076,11 @@ void DocumentBroker::pollThread()
         {
 #if !MOBILEAPP
             dataLoss = true;
-            countSaveError(AdminModel::SaveError::DATA_LOSS);
+            using DataLoss = AdminModel::DataLoss;
+            countSaveError(haveModifyActivityAfterSaveRequest()     ? DataLoss::UNSAVED_EDITS
+                           : !_saveManager.lastSaveSuccessful()     ? DataLoss::SAVE_FAILED
+                           : !_storageManager.lastUploadSuccessful() ? DataLoss::UPLOAD_FAILED
+                                                                     : DataLoss::NOT_UPLOADED);
 #endif
             if (haveModifyActivityAfterSaveRequest())
                 reason = "have unsaved modifications";

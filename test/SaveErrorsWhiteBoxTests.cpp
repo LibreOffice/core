@@ -87,6 +87,7 @@ void SaveErrorsWhiteBoxTests::testCounts()
     model.addSaveError(AdminModel::saveErrorName(AdminModel::SaveError::TIMEOUT));
     model.addSaveError(AdminModel::saveErrorName(AdminModel::SaveError::GIVE_UP));
     model.addSaveError(AdminModel::saveErrorName(AdminModel::SaveError::GIVE_UP));
+    model.addSaveError(AdminModel::saveErrorName(AdminModel::DataLoss::UPLOAD_FAILED));
 
     std::map<std::string, uint64_t> after = readSaveErrorMetrics(model);
 
@@ -108,7 +109,8 @@ void SaveErrorsWhiteBoxTests::testCounts()
     LOK_ASSERT_EQUAL(uint64_t(1), after["save_errors_timeout"]);
     LOK_ASSERT_EQUAL(uint64_t(2), after["save_errors_give_up"]);
     LOK_ASSERT_EQUAL(uint64_t(0), after.at("save_errors_core"));
-    LOK_ASSERT_EQUAL(uint64_t(0), after.at("save_errors_data_loss"));
+    LOK_ASSERT_EQUAL(uint64_t(1), after["save_errors_data_loss{reason=\"upload_failed\"}"]);
+    LOK_ASSERT_EQUAL(uint64_t(0), after.at("save_errors_data_loss{reason=\"unsaved_edits\"}"));
     LOK_ASSERT_EQUAL(uint64_t(0), after.at("save_errors_conflict_after_failed_upload"));
 
     LOK_ASSERT_EQUAL(uint64_t(1), after["save_errors_bgsave"]);

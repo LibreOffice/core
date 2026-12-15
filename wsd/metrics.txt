@@ -195,7 +195,11 @@ SAVE ERRORS - all integer counts since the start of the server
     save_errors_timeout - saves that the kit did not answer in time. A late answer can also count as save_errors_core.
     save_errors_core - foreground saves that core reported as failed
     save_errors_give_up - documents stopped because saving or uploading failed per_document.limit_store_failures times in a row
-    save_errors_data_loss - documents that stopped with changes that storage does not have
+    save_errors_data_loss{reason=<reason>} - documents that stopped with changes that storage does not have, one line per reason
+        reason="unsaved_edits" - the document was edited after the last save request
+        reason="save_failed" - the last save in the kit failed
+        reason="upload_failed" - the last upload to storage failed
+        reason="not_uploaded" - the document was saved, but not uploaded since
     save_errors_conflict_after_failed_upload - failed uploads after which storage held another version, so the users were asked to resolve a conflict. Conflicts that the host reports on upload count under save_errors_upload.
 
 PER DOCUMENT DETAILS - suffixed by {pid=<pid>} for each document:

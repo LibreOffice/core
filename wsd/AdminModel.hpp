@@ -440,11 +440,20 @@ public:
                TIMEOUT, ///< The kit did not answer a save request in time.
                CORE, ///< Core reported a foreground save as failed.
                GIVE_UP, ///< Saving or uploading failed limit_store_failures times in a row.
-               DATA_LOSS, ///< A document stopped with changes that storage does not have.
                CONFLICT_AFTER_FAILED_UPLOAD ///< Storage held another version after a failed upload.
     );
     /// The name of the save_errors_* line of error.
     static std::string saveErrorName(SaveError error);
+
+    /// Why a document stopped with changes that storage does not have.
+    STATE_ENUM(DataLoss,
+               UNSAVED_EDITS, ///< The document was edited after the last save request.
+               SAVE_FAILED, ///< The last save in the kit failed.
+               UPLOAD_FAILED, ///< The last upload to storage failed.
+               NOT_UPLOADED ///< The last save is newer than the last upload.
+    );
+    /// The name of the save_errors_* line of a document that lost changes for reason.
+    static std::string saveErrorName(DataLoss reason);
     /// Writes the save_errors_* lines of getMetrics.
     void getSaveErrorMetrics(std::ostream& oss) const;
 
