@@ -51,6 +51,7 @@ window.L.Control.NotebookbarBuilder = window.L.Control.JSDialogBuilder.extend({
 		this._toolitemHandlers['.uno:Settings'] = this._onlineHelpControl;
 		this._toolitemHandlers['.uno:InsertPageHeader'] = this._headerFooterControl;
 		this._toolitemHandlers['.uno:InsertPageFooter'] = this._headerFooterControl;
+		this._toolitemHandlers['.uno:SlideMasterPage'] = this._masterViewControl;
 		this._toolitemHandlers['.uno:Text'] = this._insertTextBoxControl;
 		this._toolitemHandlers['.uno:DrawText'] = this._insertTextBoxControl;
 		this._toolitemHandlers['.uno:VerticalText'] = this._insertTextBoxControl;
@@ -518,6 +519,20 @@ window.L.Control.NotebookbarBuilder = window.L.Control.JSDialogBuilder.extend({
 				var command = data.command + '?On:bool=true';
 				builder.callback('toolbutton', 'click', control.button, command, builder);
 			}
+		});
+		builder._preventDocumentLosingFocusOnClick(control.container);
+	},
+
+	_masterViewControl: function(parentContainer, data, builder) {
+		var control = builder._unoToolButton(parentContainer, data, builder);
+
+		$(control.button).unbind('click');
+		$(control.label).unbind('click');
+		$(control.container).click(function () {
+			if (control.container.hasAttribute('disabled'))
+				return;
+			var command = control.container.classList.contains('selected') ? '.uno:CloseMasterView' : data.command;
+			builder.callback('toolbutton', 'click', control.button, command, builder);
 		});
 		builder._preventDocumentLosingFocusOnClick(control.container);
 	},
