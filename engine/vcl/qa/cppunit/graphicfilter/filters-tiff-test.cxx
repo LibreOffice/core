@@ -49,6 +49,8 @@ public:
     void testRoundtrip();
     void testRGB8bits();
     void testRGB16bits();
+    void testUnassociatedAlpha();
+    void testUnassociatedAlphaGrey();
 
     CPPUNIT_TEST_SUITE(TiffFilterTest);
     CPPUNIT_TEST(testCVEs);
@@ -60,6 +62,8 @@ public:
     CPPUNIT_TEST(testRoundtrip);
     CPPUNIT_TEST(testRGB8bits);
     CPPUNIT_TEST(testRGB16bits);
+    CPPUNIT_TEST(testUnassociatedAlpha);
+    CPPUNIT_TEST(testUnassociatedAlphaGrey);
     CPPUNIT_TEST_SUITE_END();
 };
 
@@ -309,6 +313,56 @@ void TiffFilterTest::testRGB16bits()
         else
             CPPUNIT_ASSERT_EQUAL(COL_LIGHTBLUE, aColor);
     }
+}
+
+void TiffFilterTest::testUnassociatedAlpha()
+{
+    // A half-transparent pixel keeps the color that the file gives it.
+    OUString aURL = getUrl() + "unassociated-alpha.tif";
+    SvFileStream aFileStream(aURL, StreamMode::READ);
+    Graphic aGraphic;
+    GraphicFilter& rFilter = GraphicFilter::GetGraphicFilter();
+
+    ErrCode bResult = rFilter.ImportGraphic(aGraphic, aURL, aFileStream);
+    CPPUNIT_ASSERT_EQUAL(ERRCODE_NONE, bResult);
+
+    Bitmap aBitmap = aGraphic.GetBitmap();
+    CPPUNIT_ASSERT(aBitmap.HasAlpha());
+
+    Bitmap aColorBitmap = aBitmap.CreateColorBitmap();
+    BitmapScopedReadAccess pColorAccess(aColorBitmap);
+    CPPUNIT_ASSERT_EQUAL(Color(200, 100, 50), Color(pColorAccess->GetColor(0, 0)));
+    CPPUNIT_ASSERT_EQUAL(COL_LIGHTBLUE, Color(pColorAccess->GetColor(0, 1)));
+
+    AlphaMask aAlpha = aBitmap.CreateAlphaMask();
+    BitmapScopedReadAccess pAlphaAccess(aAlpha);
+    CPPUNIT_ASSERT_EQUAL(sal_uInt8(51), pAlphaAccess->GetPixelIndex(0, 0));
+    CPPUNIT_ASSERT_EQUAL(sal_uInt8(255), pAlphaAccess->GetPixelIndex(0, 1));
+}
+
+void TiffFilterTest::testUnassociatedAlphaGrey()
+{
+    // A half-transparent grey pixel keeps the grey that the file gives it.
+    OUString aURL = getUrl() + "unassociated-alpha-grey.tif";
+    SvFileStream aFileStream(aURL, StreamMode::READ);
+    Graphic aGraphic;
+    GraphicFilter& rFilter = GraphicFilter::GetGraphicFilter();
+
+    ErrCode bResult = rFilter.ImportGraphic(aGraphic, aURL, aFileStream);
+    CPPUNIT_ASSERT_EQUAL(ERRCODE_NONE, bResult);
+
+    Bitmap aBitmap = aGraphic.GetBitmap();
+    CPPUNIT_ASSERT(aBitmap.HasAlpha());
+
+    Bitmap aColorBitmap = aBitmap.CreateColorBitmap();
+    BitmapScopedReadAccess pColorAccess(aColorBitmap);
+    CPPUNIT_ASSERT_EQUAL(Color(200, 200, 200), Color(pColorAccess->GetColor(0, 0)));
+    CPPUNIT_ASSERT_EQUAL(Color(128, 128, 128), Color(pColorAccess->GetColor(0, 1)));
+
+    AlphaMask aAlpha = aBitmap.CreateAlphaMask();
+    BitmapScopedReadAccess pAlphaAccess(aAlpha);
+    CPPUNIT_ASSERT_EQUAL(sal_uInt8(51), pAlphaAccess->GetPixelIndex(0, 0));
+    CPPUNIT_ASSERT_EQUAL(sal_uInt8(255), pAlphaAccess->GetPixelIndex(0, 1));
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(TiffFilterTest);

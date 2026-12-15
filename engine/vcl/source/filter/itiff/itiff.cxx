@@ -18,6 +18,9 @@
  */
 
 #include <sal/config.h>
+
+#include <algorithm>
+
 #include <sal/log.hxx>
 
 #include <comphelper/scopeguard.hxx>
@@ -278,15 +281,41 @@ bool ImportTiffGraphicImport(SvStream& rTIFF, Graphic& rGraphic)
             if (TIFFGetField(tif, TIFFTAG_ORIENTATION, &nOrientation) != 1)
                 nOrientation = 0;
 
+            // TIFFReadRGBAImageOriented gives colors premultiplied by alpha, whatever kind of alpha
+            // the file has, and Color takes straight alpha. The exception is 8-bit grey with
+            // unassociated alpha in one plane, which libtiff gives as stored, so already straight.
+            // A damaged file can give a premultiplied color above its alpha, which is taken as the
+            // alpha.
+            uint16_t nPlanarConfig = PLANARCONFIG_CONTIG;
+            uint16_t nBitsPerSample = 1;
+            uint16_t nSamplesPerPixel = 1;
+            uint16_t nExtraSamples = 0;
+            uint16_t* pSampleInfo = nullptr;
+            TIFFGetFieldDefaulted(tif, TIFFTAG_PLANARCONFIG, &nPlanarConfig);
+            TIFFGetFieldDefaulted(tif, TIFFTAG_BITSPERSAMPLE, &nBitsPerSample);
+            TIFFGetFieldDefaulted(tif, TIFFTAG_SAMPLESPERPIXEL, &nSamplesPerPixel);
+            TIFFGetFieldDefaulted(tif, TIFFTAG_EXTRASAMPLES, &nExtraSamples, &pSampleInfo);
+            const bool bStraightColors
+                = (PhotometricInterpretation == PHOTOMETRIC_MINISBLACK
+                   || PhotometricInterpretation == PHOTOMETRIC_MINISWHITE)
+                  && nPlanarConfig == PLANARCONFIG_CONTIG && nBitsPerSample == 8
+                  && nSamplesPerPixel == 2 && nExtraSamples >= 1 && pSampleInfo
+                  && pSampleInfo[0] == EXTRASAMPLE_UNASSALPHA;
+
             for (uint32_t y = 0; y < h; ++y)
             {
                 const uint32_t* src = raster.data() + w * y;
                 for (uint32_t x = 0; x < w; ++x)
                 {
-                    sal_uInt8 r = TIFFGetR(*src);
-                    sal_uInt8 g = TIFFGetG(*src);
-                    sal_uInt8 b = TIFFGetB(*src);
                     sal_uInt8 a = TIFFGetA(*src);
+                    auto straight = [a, bStraightColors](sal_uInt8 c)
+                    {
+                        return bStraightColors ? c
+                                               : vcl::bitmap::unpremultiply(std::min(c, a), a);
+                    };
+                    sal_uInt8 r = straight(TIFFGetR(*src));
+                    sal_uInt8 g = straight(TIFFGetG(*src));
+                    sal_uInt8 b = straight(TIFFGetB(*src));
 
                     uint32_t dest;
                     switch (nOrientation)
