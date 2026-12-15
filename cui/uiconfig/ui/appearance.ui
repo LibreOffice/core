@@ -645,56 +645,19 @@
             <property name="margin-top">6</property>
             <property name="spacing">6</property>
             <child>
-              <object class="GtkLabel" id="lbNBTransparency">
+              <object class="GtkCheckButton" id="cbNotebookbarColored">
+                <property name="label" translatable="yes" context="appearance|cbNotebookbarColor">Module-specific background color</property>
                 <property name="visible">True</property>
-                <property name="can-focus">False</property>
-                <property name="label" translatable="yes" context="appearance|label_transparency">Transparency:</property>
-                <accessibility>
-                  <relation type="label-for" target="scNBTransparency"/>
-                </accessibility>
+                <property name="can-focus">True</property>
+                <property name="receives-default">False</property>
+                <property name="tooltip-text" translatable="yes" context="appearance|cbNotebookbarColor_tooltip">Uncheck to completely remove the background color on the Tabbed UI (and other Notebookbars). Use the expert option "NotebookbarColorTransparency" to control the luminescence.</property>
+                <property name="active">True</property>
+                <property name="draw-indicator">True</property>
               </object>
               <packing>
                 <property name="expand">False</property>
                 <property name="fill">True</property>
                 <property name="position">0</property>
-              </packing>
-            </child>
-            <child>
-              <object class="GtkScale" id="scNBTransparency">
-                <property name="width-request">300</property>
-                <property name="visible">True</property>
-                <property name="can-focus">True</property>
-                <property name="tooltip-text" translatable="yes" context="appearance|scale_transparency_tooltip">Change the transparency to make the module specific background color opaque or fully transparent</property>
-                <property name="adjustment">adjustment1</property>
-                <property name="round-digits">1</property>
-                <property name="digits">0</property>
-                <property name="draw-value">False</property>
-                <property name="value-pos">right</property>
-                <accessibility>
-                  <relation type="labelled-by" target="lbNBTransparency"/>
-                </accessibility>
-              </object>
-              <packing>
-                <property name="expand">False</property>
-                <property name="fill">True</property>
-                <property name="position">1</property>
-              </packing>
-            </child>
-            <child>
-              <object class="GtkLabel" id="lbNBTransValue">
-                <property name="visible">True</property>
-                <property name="can-focus">False</property>
-                <property name="label">1%</property>
-                <child internal-child="accessible">
-                  <object class="AtkObject" id="lbNBTransValue-atkobject">
-                    <property name="AtkObject::accessible-role">static</property>
-                  </object>
-                </child>
-              </object>
-              <packing>
-                <property name="expand">False</property>
-                <property name="fill">True</property>
-                <property name="position">2</property>
               </packing>
             </child>
           </object>

@@ -23,6 +23,7 @@
 #include <vcl/themecolors.hxx>
 #include <vcl/weld/Builder.hxx>
 #include <vcl/weld/Dialog.hxx>
+#include <vcl/weld/Label.hxx>
 #include <comphelper/propertyvalue.hxx>
 #include <map>
 
@@ -125,14 +126,12 @@ SvxAppearanceTabPage::SvxAppearanceTabPage(weld::Container* pPage,
     , m_xDialogFrame(m_xBuilder->weld_widget(u"dialogs"_ustr))
     , m_xVerticalToolbars(m_xBuilder->weld_radio_button(u"rbVertical"_ustr))
     , m_xHorizontalToolbars(m_xBuilder->weld_radio_button(u"rbHorizontal"_ustr))
-    , m_xNBTransparency(m_xBuilder->weld_scale(u"scNBTransparency"_ustr))
-    , m_xNBTransLabel(m_xBuilder->weld_label(u"lbNBTransValue"_ustr))
+    , m_xNotebookbarColored(m_xBuilder->weld_check_button(u"cbNotebookbarColored"_ustr))
 {
     InitThemes();
     InitCustomization();
     InitIcons();
     InitDialogs();
-    InitNotebookbar();
 }
 
 void SvxAppearanceTabPage::LoadSchemeList()
@@ -318,6 +317,11 @@ void SvxAppearanceTabPage::Reset(const SfxItemSet* /* rSet */)
     m_xIconsDropDown->set_active(nInitialIconThemeSel);
     m_xIconsDropDown->set_sensitive(bEnable);
     m_xIconsDropDown->save_value();
+
+    const bool bTrans = officecfg::Office::Common::Misc::UseNotebookbarColorTransparency::get();
+    m_xNotebookbarColored->set_active(bTrans);
+    m_xNotebookbarColored->connect_toggled(
+        LINK(this, SvxAppearanceTabPage, OnNotebookbarColorChange));
 }
 
 IMPL_LINK_NOARG(SvxAppearanceTabPage, ShowInDocumentHdl, weld::Toggleable&, void)
@@ -611,28 +615,16 @@ IMPL_LINK_NOARG(SvxAppearanceTabPage, OnTabPosChange, weld::Toggleable&, void)
     xChanges->commit();
 }
 
-void SvxAppearanceTabPage::InitNotebookbar()
+IMPL_LINK_NOARG(SvxAppearanceTabPage, OnNotebookbarColorChange, weld::Toggleable&, void)
 {
-    int nTrans = officecfg::Office::Common::Misc::NotebookbarColorTransparency::get();
-    nTrans = std::trunc((static_cast<double>(nTrans) / 255) * 100);
-
-    m_xNBTransparency->set_value(nTrans);
-    m_xNBTransLabel->set_label(OUString::number(nTrans) + " %");
-
-    m_xNBTransparency->connect_value_changed(
-        LINK(this, SvxAppearanceTabPage, OnTransparencyChanged));
-}
-
-IMPL_LINK_NOARG(SvxAppearanceTabPage, OnTransparencyChanged, weld::Scale&, void)
-{
-    int nTrans = m_xNBTransparency->get_value();
-    m_xNBTransLabel->set_label(OUString::number(nTrans) + " %");
-    nTrans = std::trunc((static_cast<double>(nTrans) / 100) * 255);
+    const bool bTrans = m_xNotebookbarColored->get_active();
 
     std::shared_ptr<comphelper::ConfigurationChanges> xChanges(
         comphelper::ConfigurationChanges::create());
-    officecfg::Office::Common::Misc::NotebookbarColorTransparency::set(nTrans, xChanges);
+    officecfg::Office::Common::Misc::UseNotebookbarColorTransparency::set(bTrans, xChanges);
     xChanges->commit();
+
+    m_bRestartRequired = true;
 }
 
 IMPL_LINK_NOARG(SvxAppearanceTabPage, OnIconThemeChange, weld::ComboBox&, void)
