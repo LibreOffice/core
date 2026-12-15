@@ -31,6 +31,7 @@
 #include <Poco/Net/HTTPRequest.h>
 #include <Poco/Util/LayeredConfiguration.h>
 
+#include <atomic>
 #include <fstream>
 #include <iterator>
 #include <mutex>
@@ -982,6 +983,113 @@ public:
     }
 };
 
+/// The last user leaves while another user signs in, through test/data/file-plugin-signin: the
+/// document closes as it does without the waiting user, and that user is told to load it again.
+class UnitWOPIFilePluginSignInDocumentEnds : public WopiTestServer
+{
+    STATE_ENUM(Phase, LoadEditor, WaitEditorLoaded, LoadSigner, WaitSignIn, CloseEditor,
+               WaitDocumentEnd, Done);
+    // Changed by the hooks on the document broker's thread and by invokeWSDTest().
+    std::atomic<Phase> _phase;
+
+    std::atomic_bool _editorRemoved;
+
+public:
+    UnitWOPIFilePluginSignInDocumentEnds()
+        : WopiTestServer("UnitWOPIFilePluginSignInDocumentEnds")
+        , _phase(Phase::LoadEditor)
+        , _editorRemoved(false)
+    {
+    }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        WopiTestServer::configure(config);
+
+        useFilePlugin(config, TDOC "/file-plugin-signin");
+    }
+
+    void onDocBrokerViewLoaded(const std::string& /*docKey*/,
+                               const std::shared_ptr<ClientSession>& session) override
+    {
+        TST_LOG("View [" << session->getName() << "] loaded");
+        LOK_ASSERT_STATE(_phase, Phase::WaitEditorLoaded);
+        TRANSITION_STATE(_phase, Phase::LoadSigner);
+    }
+
+    bool onFilterSendWebSocketMessage(const std::string_view message, const WSOpCode /*code*/,
+                                      const bool /*flush*/, int& /*unitReturn*/) override
+    {
+        if (message.starts_with("signin: "))
+        {
+            TST_LOG("Sign-in: [" << message << ']');
+            LOK_ASSERT_STATE(_phase, Phase::WaitSignIn);
+            TRANSITION_STATE(_phase, Phase::CloseEditor);
+        }
+
+        return false;
+    }
+
+    void onDocBrokerRemoveSession(const std::string& /*docKey*/,
+                                  const std::shared_ptr<ClientSession>& session) override
+    {
+        if (_phase == Phase::Done)
+            return;
+
+        TST_LOG("View [" << session->getName() << "] removed");
+        LOK_ASSERT_STATE(_phase, Phase::WaitDocumentEnd);
+        _editorRemoved = true;
+    }
+
+    bool onDocumentError(const std::string& message) override
+    {
+        TST_LOG("Error: [" << message << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitDocumentEnd);
+        LOK_ASSERT_MESSAGE("Expected the editor to leave first", _editorRemoved);
+        LOK_ASSERT_EQUAL(std::string("error: cmd=load kind=docunloading"), message);
+
+        TRANSITION_STATE(_phase, Phase::Done);
+        passTest("The waiting user was told to load the document again");
+        return true;
+    }
+
+    void invokeWSDTest() override
+    {
+        switch (_phase)
+        {
+            case Phase::LoadEditor:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitEditorLoaded);
+
+                initWebsocket("/wopi/files/0?access_token=editor");
+                WSD_CMD("load url=" + getWopiSrc());
+                break;
+            }
+            case Phase::LoadSigner:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitSignIn);
+
+                // The signer's connection goes first, so the editor's is the second one.
+                initWebsocket("/wopi/files/0?access_token=signer");
+                WSD_CMD_BY_CONNECTION_INDEX(0, "load url=" + getWopiSrc());
+                break;
+            }
+            case Phase::CloseEditor:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitDocumentEnd);
+
+                deleteSocketAt(1);
+                break;
+            }
+            case Phase::WaitEditorLoaded:
+            case Phase::WaitSignIn:
+            case Phase::WaitDocumentEnd:
+            case Phase::Done:
+                break;
+        }
+    }
+};
+
 /// A user applies a security label and then changes it, and coolwsd tells the file plugin each
 /// time: test/data/file-plugin-label records the classifications it gets as arguments and the
 /// action and markings in its environment, and refuses the change for "label-refused". Its answer
@@ -1086,6 +1194,7 @@ UnitBase** unit_create_wsd_multi(void)
         new UnitWOPIFilePluginOutFailsOnce(),
         new UnitWOPIFilePluginJoin("editor2", true),
         new UnitWOPIFilePluginJoin("refused", false),
+        new UnitWOPIFilePluginSignInDocumentEnds(),
         new UnitWOPIFilePluginLabel("Allowed", "editor", TDOC "/file-plugin-label",
                                     "Allowed,Allowed"),
         new UnitWOPIFilePluginLabel("Refused", "label-refused", TDOC "/file-plugin-label",

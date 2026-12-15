@@ -1,0 +1,31 @@
+#!/bin/sh
+# A file plugin that passes documents through unchanged and has the user with the token "signer"
+# sign in, while other users need no sign-in. The sign-in window it gives leads nowhere, so that
+# user waits until the test ends.
+# Usage: file-plugin-signin version | file-plugin-signin join SOURCE |
+#        file-plugin-signin in SOURCE TARGET | file-plugin-signin out SOURCE TARGET NAME |
+#        file-plugin-signin signin start REDIRECT
+
+case "$1" in
+version)
+    echo protocol=1
+    echo commands=join in out signin
+    ;;
+join)
+    ;;
+in|out)
+    cat -- "$2" > "$3"
+    ;;
+signin)
+    [ "$2" = start ] || exit 2
+    if [ "$WOPI_ACCESS_TOKEN" != signer ]; then
+        echo signin=none
+        exit 0
+    fi
+    echo "url=https://idp.example/auth?state=$SIGNIN_STATE"
+    echo "pending=verifier"
+    ;;
+*)
+    exit 2
+    ;;
+esac

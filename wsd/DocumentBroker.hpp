@@ -606,12 +606,13 @@ public:
     /// the user that the WOPI host named. redirect is where the identity provider sends the
     /// sign-in window back. postMessageOrigin is the PostMessageOrigin of CheckFileInfo, or empty.
     /// wopiBaseFileName is the name of the document in storage. onSignedIn gets Allowed with no
-    /// sign-in when the plugin says that the document needs none.
+    /// sign-in when the plugin says that the document needs none. Its second argument is true when
+    /// the sign-in ends because the document ends, so that the client can load it again.
     void signInThroughFilePlugin(const std::shared_ptr<ClientSession>& session,
                                  const std::string& userId, const std::string& redirect,
                                  const std::string& postMessageOrigin,
                                  const std::string& wopiBaseFileName,
-                                 std::function<void(FilePlugin::Access)> onSignedIn);
+                                 std::function<void(FilePlugin::Access, bool)> onSignedIn);
 
     /// Finishes the sign-in that the session with sessionId waits for. callbackQuery is the
     /// query string that the identity provider sent the sign-in window back with.
@@ -2550,7 +2551,7 @@ private:
         std::string redirect; ///< Where the identity provider sends the sign-in window back.
         std::string postMessageOrigin; ///< The PostMessageOrigin of CheckFileInfo, or empty.
         std::string wopiBaseFileName; ///< The name of the document in storage.
-        std::function<void(FilePlugin::Access)> onSignedIn;
+        std::function<void(FilePlugin::Access, bool)> onSignedIn;
         int attempts = 0; ///< How often the user started to sign in.
         std::string state; ///< The state parameter of the sign-in that runs, or empty.
         std::string pending; ///< What the plugin needs again to finish that sign-in.
@@ -2568,10 +2569,11 @@ private:
                                      FilePlugin::Access access,
                                      const FilePlugin::SignInWindow& window);
     void answerFilePluginSignInFinish(const std::string& sessionId, FilePlugin::Access access);
-    /// Ends the sign-in of the session with sessionId and gives its onSignedIn Failed. The
-    /// session waits on until it is removed, so that removing it decides about the document.
-    void failFilePluginSignIn(const std::string& sessionId);
-    /// Fails every sign-in that still waits.
+    /// Ends the sign-in of the session with sessionId and gives its onSignedIn Failed, and
+    /// documentEnds. The session waits on until it is removed, so that removing it decides about
+    /// the document.
+    void failFilePluginSignIn(const std::string& sessionId, bool documentEnds = false);
+    /// Fails every sign-in that still waits, because the document ends.
     void failFilePluginSignIns();
     /// Fails the sign-ins that are past their deadline at now.
     void expireFilePluginSignIns(std::chrono::steady_clock::time_point now);

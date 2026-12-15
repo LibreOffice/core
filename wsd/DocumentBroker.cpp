@@ -846,7 +846,7 @@ void DocumentBroker::pollThread()
                 // unsaved changes stay in memory until a view comes back, because a save
                 // needs a session to go through. A document that never finished loading
                 // is ended as usual, detached or not.
-                else if (_sessions.empty() && !hasSignInWaits() && !(isDetached() && isLoaded()) &&
+                else if (_sessions.empty() && !(isDetached() && isLoaded()) &&
                          (isLoaded() || _docState.isMarkedToDestroy()))
                 {
                     if (!isLoaded())
@@ -6351,7 +6351,7 @@ std::size_t DocumentBroker::removeSession(const std::shared_ptr<ClientSession>& 
                 LOG_DBG("Removing last session and will unload after saving and uploading. Setting "
                         "UnloadRequested flag.");
             }
-            else if (_sessions.empty() && !hasSignInWaits())
+            else if (_sessions.empty())
             {
                 // Nothing to save, and we were the last.
                 _docState.markToDestroy();
@@ -9917,12 +9917,10 @@ std::string stateOfSignInAnswer(const std::string& callbackQuery)
 }
 } // namespace
 
-void DocumentBroker::signInThroughFilePlugin(const std::shared_ptr<ClientSession>& session,
-                                             const std::string& userId,
-                                             const std::string& redirect,
-                                             const std::string& postMessageOrigin,
-                                             const std::string& wopiBaseFileName,
-                                             std::function<void(FilePlugin::Access)> onSignedIn)
+void DocumentBroker::signInThroughFilePlugin(
+    const std::shared_ptr<ClientSession>& session, const std::string& userId,
+    const std::string& redirect, const std::string& postMessageOrigin,
+    const std::string& wopiBaseFileName, std::function<void(FilePlugin::Access, bool)> onSignedIn)
 {
     ASSERT_CORRECT_THREAD();
 
@@ -10061,12 +10059,12 @@ void DocumentBroker::allowFilePluginSignIn(const std::string& sessionId)
     if (it == _signInWaits.end() || !it->second.onSignedIn)
         return;
 
-    std::function<void(FilePlugin::Access)> onSignedIn = std::move(it->second.onSignedIn);
+    std::function<void(FilePlugin::Access, bool)> onSignedIn = std::move(it->second.onSignedIn);
     _signInWaits.erase(it);
-    onSignedIn(FilePlugin::Access::Allowed);
+    onSignedIn(FilePlugin::Access::Allowed, /*documentEnds=*/false);
 }
 
-void DocumentBroker::failFilePluginSignIn(const std::string& sessionId)
+void DocumentBroker::failFilePluginSignIn(const std::string& sessionId, bool documentEnds)
 {
     ASSERT_CORRECT_THREAD();
 
@@ -10077,9 +10075,9 @@ void DocumentBroker::failFilePluginSignIn(const std::string& sessionId)
     SignInWait& wait = it->second;
     wait.question.reset();
     wait.state.clear();
-    std::function<void(FilePlugin::Access)> onSignedIn = std::move(wait.onSignedIn);
+    std::function<void(FilePlugin::Access, bool)> onSignedIn = std::move(wait.onSignedIn);
     wait.onSignedIn = nullptr;
-    onSignedIn(FilePlugin::Access::Failed);
+    onSignedIn(FilePlugin::Access::Failed, documentEnds);
 }
 
 void DocumentBroker::failFilePluginSignIns()
@@ -10091,7 +10089,7 @@ void DocumentBroker::failFilePluginSignIns()
         waiting.push_back(sessionId);
 
     for (const std::string& sessionId : waiting)
-        failFilePluginSignIn(sessionId);
+        failFilePluginSignIn(sessionId, /*documentEnds=*/true);
 }
 
 void DocumentBroker::expireFilePluginSignIns(std::chrono::steady_clock::time_point now)

@@ -617,12 +617,22 @@ void addAfterFilePluginSignIn(const std::shared_ptr<DocumentBroker>& docBroker,
     docBroker->signInThroughFilePlugin(
         clientSession, userId, redirect, (*wopiFileInfo)->getPostMessageOrigin(),
         (*wopiFileInfo)->getFilename(),
-        [weakBroker, clientSession, wopiFileInfo, ws, weakSocket](FilePlugin::Access access)
+        [weakBroker, clientSession, wopiFileInfo, ws, weakSocket](FilePlugin::Access access,
+                                                                  bool documentEnds)
         {
             const std::shared_ptr<DocumentBroker> broker = weakBroker.lock();
             const std::shared_ptr<StreamSocket> socket = weakSocket.lock();
             if (!broker || !socket || !socket->isOpen())
                 return;
+
+            // The browser loads again after this, as for a document that unloads while it
+            // loads, and its user signs in to the next one.
+            if (documentEnds)
+            {
+                sendErrorAndShutdownWS(ws, "error: cmd=load kind=docunloading",
+                                       WebSocketHandler::StatusCodes::UNEXPECTED_CONDITION);
+                return;
+            }
 
             if (access != FilePlugin::Access::Allowed)
             {
