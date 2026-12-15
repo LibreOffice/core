@@ -7,6 +7,12 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+#include <sal/config.h>
+
+#include <chrono>
+#include <future>
+#include <thread>
+
 #include <cppunit/TestAssert.h>
 
 #include <com/sun/star/drawing/GraphicExportFilter.hpp>
@@ -18,14 +24,23 @@
 #include <com/sun/star/table/XCellRange.hpp>
 #include <com/sun/star/text/XTextRange.hpp>
 #include <com/sun/star/text/ControlCharacter.hpp>
+#include <com/sun/star/util/XCloseable.hpp>
 #include <com/sun/star/frame/XStorable.hpp>
+#include <com/sun/star/uno/XAdapter.hpp>
+#include <com/sun/star/uno/XReference.hpp>
+#include <com/sun/star/uno/XWeak.hpp>
 
+#include <comphelper/compbase.hxx>
 #include <comphelper/processfactory.hxx>
 #include <comphelper/propertysequence.hxx>
+#include <comphelper/scopeguard.hxx>
 #include <comphelper/sequenceashashmap.hxx>
 #include <test/unoapi_test.hxx>
 #include <unotools/tempfile.hxx>
+#include <unotools/weakref.hxx>
+#include <svx/svdobj.hxx>
 #include <svx/unopage.hxx>
+#include <vcl/svapp.hxx>
 #include <vcl/virdev.hxx>
 #include <svx/sdr/contact/displayinfo.hxx>
 #include <extendedprimitive2dxmldump.hxx>
@@ -217,6 +232,50 @@ CPPUNIT_TEST_FIXTURE(UnodrawTest, testPngExport)
     // i.e. it was not possible to influence the size from the cmdline.
     CPPUNIT_ASSERT_EQUAL(static_cast<tools::Long>(192), aSize.getHeight());
     CPPUNIT_ASSERT_EQUAL(static_cast<tools::Long>(192), aSize.getWidth());
+}
+
+CPPUNIT_TEST_FIXTURE(UnodrawTest, testShapeReleasedWhileClosing)
+{
+    // Create a Draw document with a text shape:
+    loadFromURL(u"private:factory/sdraw"_ustr);
+    uno::Reference<drawing::XShape> xShape
+        = mxComponent.queryThrow<lang::XMultiServiceFactory>()
+              ->createInstance(u"com.sun.star.drawing.RectangleShape"_ustr)
+              .queryThrow<drawing::XShape>();
+    mxComponent.queryThrow<drawing::XDrawPagesSupplier>()
+        ->getDrawPages()
+        ->getByIndex(0)
+        .queryThrow<drawing::XDrawPage>()
+        ->add(xShape);
+    xShape.queryThrow<text::XTextRange>()->setString(u"x"_ustr);
+    unotools::WeakReference<SdrObject> pObject(SdrObject::getSdrObjectFromXShape(xShape));
+    CPPUNIT_ASSERT(pObject.get().is());
+    struct ReleaseListener : public comphelper::WeakImplHelper<uno::XReference>
+    {
+        std::promise<void> maReleased;
+        // the shape's reference count is 0
+        void SAL_CALL dispose() override { maReleased.set_value(); }
+    };
+    rtl::Reference<ReleaseListener> pListener(new ReleaseListener);
+    std::future<void> aReleased = pListener->maReleased.get_future();
+    xShape.queryThrow<uno::XWeak>()->queryAdapter()->addReference(pListener);
+
+    // When the last reference to the shape is released on another thread, where its destructor
+    // waits for the SolarMutex held here:
+    std::thread aThread([&xShape] { xShape.clear(); });
+    comphelper::ScopeGuard aJoinGuard([&aThread] {
+        SolarMutexReleaser aReleaser;
+        aThread.join();
+    });
+    CPPUNIT_ASSERT(aReleased.wait_for(std::chrono::minutes(1)) != std::future_status::timeout);
+    // ... and the document is closed meanwhile:
+    mxComponent.queryThrow<util::XCloseable>()->close(true);
+    mxComponent.clear();
+
+    // Then make sure that closing the document destroyed the SdrObject. Without the fix in place,
+    // the shape still held it, and the thread crashed on the deleted model once aJoinGuard
+    // released the SolarMutex.
+    CPPUNIT_ASSERT(!pObject.get().is());
 }
 }
 

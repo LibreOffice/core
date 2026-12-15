@@ -613,6 +613,19 @@ void SdrModel::ClearModel(bool bCalledFromDestructor)
             if (xComp)
                 xComp->dispose();
         }
+        // a shape being destroyed is reachable only as a listener, and can't be acquired
+        if (const SfxBroadcaster* pBroadcaster = pSdrObj->GetBroadcaster())
+        {
+            std::vector<SvxShape*> aListeningShapes;
+            pBroadcaster->ForAllListeners([&aListeningShapes](SfxListener* pListener) {
+                if (auto pListeningShape = dynamic_cast<SvxShape*>(pListener))
+                    aListeningShapes.push_back(pListeningShape);
+                return false;
+            });
+            // InvalidateSdrObject may delete the broadcaster
+            for (SvxShape* pListeningShape : aListeningShapes)
+                pListeningShape->InvalidateSdrObject();
+        }
     }
     sal_Int32 i;
     // delete all drawing pages
