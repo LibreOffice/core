@@ -610,8 +610,8 @@ LIBTIFF_TARBALL := tiff-4.7.2.tar.xz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
-PYTHON_SHA256SUM := de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032
-PYTHON_TARBALL := Python-3.14.10.tar.xz
+PYTHON_SHA256SUM := 700b6544c39dab58dcde2d9358e77a3408995aa1bf9fa6eb51105432fe4e6335
+PYTHON_TARBALL := Python-3.14.11.tar.xz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts

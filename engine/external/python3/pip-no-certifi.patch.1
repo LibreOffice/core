@@ -25,7 +25,7 @@ uses the OS certificate store.
  class SessionCommandMixin(CommandContextMixIn):
 --- a/Lib/pip/_internal/commands/debug.py
 +++ b/Lib/pip/_internal/commands/debug.py
-@@ -8,7 +8,6 @@
+@@ -9,7 +9,6 @@
  from typing import Any
  
  import pip._vendor
@@ -44,7 +44,7 @@ uses the OS certificate store.
 --- a/Lib/pip/_internal/network/session.py
 +++ b/Lib/pip/_internal/network/session.py
 @@ -272,6 +272,21 @@
-             proxy_kwargs.setdefault("proxy_ssl_context", self._ssl_context)
+                 proxy_kwargs.setdefault("proxy_ssl_context", self._ssl_context)
          return super().proxy_manager_for(proxy, **proxy_kwargs)  # type: ignore[misc]
  
 +    def cert_verify(
@@ -71,32 +71,32 @@ uses the OS certificate store.
        "version": "0.14.4"
      },
      {
--      "bom-ref": "pkg:pypi/certifi@2026.10.19",
+-      "bom-ref": "pkg:pypi/certifi@2026.10.23",
 -      "name": "certifi",
--      "purl": "pkg:pypi/certifi@2026.10.19",
+-      "purl": "pkg:pypi/certifi@2026.10.23",
 -      "type": "library",
--      "version": "2026.10.19"
+-      "version": "2026.10.23"
 -    },
 -    {
-       "bom-ref": "pkg:pypi/distlib@0.4.2",
+       "bom-ref": "pkg:pypi/distlib@0.4.4",
        "name": "distlib",
-       "purl": "pkg:pypi/distlib@0.4.2",
+       "purl": "pkg:pypi/distlib@0.4.4",
 @@ -138,7 +131,6 @@
      {
        "dependsOn": [
          "pkg:pypi/CacheControl@0.14.4",
--        "pkg:pypi/certifi@2026.10.19",
-         "pkg:pypi/distlib@0.4.2",
+-        "pkg:pypi/certifi@2026.10.23",
+         "pkg:pypi/distlib@0.4.4",
          "pkg:pypi/distro@1.9.0",
-         "pkg:pypi/idna@3.18",
+         "pkg:pypi/idna@3.20",
 @@ -162,9 +154,6 @@
        "ref": "pkg:pypi/CacheControl@0.14.4"
      },
      {
--      "ref": "pkg:pypi/certifi@2026.10.19"
+-      "ref": "pkg:pypi/certifi@2026.10.23"
 -    },
 -    {
-       "ref": "pkg:pypi/distlib@0.4.2"
+       "ref": "pkg:pypi/distlib@0.4.4"
      },
      {
 --- a/Lib/pip/_vendor/requests/certs.py
@@ -116,10 +116,10 @@ uses the OS certificate store.
 --- a/Lib/pip/_vendor/vendor.txt
 +++ b/Lib/pip/_vendor/vendor.txt
 @@ -6,7 +6,6 @@
- platformdirs==4.10.0
- pyproject-hooks==1.2.0
+ platformdirs==4.12.4
+ pyproject-hooks==1.3.3
  requests==2.34.2
--    certifi==2026.10.19
-     idna==3.18
-     urllib3==2.7.0
- rich==14.2.0
+-    certifi==2026.10.23
+     idna==3.20
+     urllib3==2.8.0
+ rich==15.0.0

@@ -733,7 +733,6 @@ $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/p
 	Lib/pip/_internal/__init__.py \
 	Lib/pip/_internal/cache.py \
 	Lib/pip/_internal/configuration.py \
-	Lib/pip/_internal/exceptions.py \
 	Lib/pip/_internal/main.py \
 	Lib/pip/_internal/pyproject.py \
 	Lib/pip/_internal/self_outdated_check.py \
@@ -795,6 +794,17 @@ $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/p
 	Lib/pip/_internal/distributions/wheel.py \
 ))
 
+$(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/pip/_internal/exceptions,\
+	Lib/pip/_internal/exceptions/__init__.py \
+	Lib/pip/_internal/exceptions/_base.py \
+	Lib/pip/_internal/exceptions/build.py \
+	Lib/pip/_internal/exceptions/hashes.py \
+	Lib/pip/_internal/exceptions/network.py \
+	Lib/pip/_internal/exceptions/pyproject.py \
+	Lib/pip/_internal/exceptions/uninstall.py \
+	Lib/pip/_internal/exceptions/wheel.py \
+))
+
 $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/pip/_internal/index,\
 	Lib/pip/_internal/index/__init__.py \
 	Lib/pip/_internal/index/collector.py \
@@ -813,6 +823,7 @@ $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/p
 	Lib/pip/_internal/metadata/__init__.py \
 	Lib/pip/_internal/metadata/_json.py \
 	Lib/pip/_internal/metadata/base.py \
+	Lib/pip/_internal/metadata/direct_references.py \
 	Lib/pip/_internal/metadata/pkg_resources.py \
 ))
 
@@ -1024,6 +1035,7 @@ $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/p
 	Lib/pip/_vendor/packaging/_manylinux.py \
 	Lib/pip/_vendor/packaging/_musllinux.py \
 	Lib/pip/_vendor/packaging/_parser.py \
+	Lib/pip/_vendor/packaging/_ranges.py \
 	Lib/pip/_vendor/packaging/_structures.py \
 	Lib/pip/_vendor/packaging/_tokenizer.py \
 	Lib/pip/_vendor/packaging/dependency_groups.py \
@@ -1033,6 +1045,7 @@ $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/p
 	Lib/pip/_vendor/packaging/metadata.py \
 	Lib/pip/_vendor/packaging/py.typed \
 	Lib/pip/_vendor/packaging/pylock.py \
+	Lib/pip/_vendor/packaging/ranges.py \
 	Lib/pip/_vendor/packaging/requirements.py \
 	Lib/pip/_vendor/packaging/specifiers.py \
 	Lib/pip/_vendor/packaging/tags.py \
@@ -1057,8 +1070,11 @@ $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/p
 	Lib/pip/_vendor/platformdirs/_xdg.py \
 	Lib/pip/_vendor/platformdirs/android.py \
 	Lib/pip/_vendor/platformdirs/api.py \
+	Lib/pip/_vendor/platformdirs/ios.py \
 	Lib/pip/_vendor/platformdirs/macos.py \
 	Lib/pip/_vendor/platformdirs/py.typed \
+	Lib/pip/_vendor/platformdirs/pytest_plugin.py \
+	Lib/pip/_vendor/platformdirs/testing.py \
 	Lib/pip/_vendor/platformdirs/unix.py \
 	Lib/pip/_vendor/platformdirs/version.py \
 	Lib/pip/_vendor/platformdirs/windows.py \
@@ -1160,7 +1176,6 @@ $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/p
 	Lib/pip/_vendor/rich/LICENSE \
 	Lib/pip/_vendor/rich/__init__.py \
 	Lib/pip/_vendor/rich/__main__.py \
-	Lib/pip/_vendor/rich/_cell_widths.py \
 	Lib/pip/_vendor/rich/_emoji_codes.py \
 	Lib/pip/_vendor/rich/_emoji_replace.py \
 	Lib/pip/_vendor/rich/_export_format.py \
@@ -1236,6 +1251,32 @@ $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/p
 	Lib/pip/_vendor/rich/themes.py \
 	Lib/pip/_vendor/rich/traceback.py \
 	Lib/pip/_vendor/rich/tree.py \
+))
+
+$(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/pip/_vendor/rich/_unicode_data,\
+	Lib/pip/_vendor/rich/_unicode_data/__init__.py \
+	Lib/pip/_vendor/rich/_unicode_data/_versions.py \
+	Lib/pip/_vendor/rich/_unicode_data/unicode10-0-0.py \
+	Lib/pip/_vendor/rich/_unicode_data/unicode11-0-0.py \
+	Lib/pip/_vendor/rich/_unicode_data/unicode12-0-0.py \
+	Lib/pip/_vendor/rich/_unicode_data/unicode12-1-0.py \
+	Lib/pip/_vendor/rich/_unicode_data/unicode13-0-0.py \
+	Lib/pip/_vendor/rich/_unicode_data/unicode14-0-0.py \
+	Lib/pip/_vendor/rich/_unicode_data/unicode15-0-0.py \
+	Lib/pip/_vendor/rich/_unicode_data/unicode15-1-0.py \
+	Lib/pip/_vendor/rich/_unicode_data/unicode16-0-0.py \
+	Lib/pip/_vendor/rich/_unicode_data/unicode17-0-0.py \
+	Lib/pip/_vendor/rich/_unicode_data/unicode4-1-0.py \
+	Lib/pip/_vendor/rich/_unicode_data/unicode5-0-0.py \
+	Lib/pip/_vendor/rich/_unicode_data/unicode5-1-0.py \
+	Lib/pip/_vendor/rich/_unicode_data/unicode5-2-0.py \
+	Lib/pip/_vendor/rich/_unicode_data/unicode6-0-0.py \
+	Lib/pip/_vendor/rich/_unicode_data/unicode6-1-0.py \
+	Lib/pip/_vendor/rich/_unicode_data/unicode6-2-0.py \
+	Lib/pip/_vendor/rich/_unicode_data/unicode6-3-0.py \
+	Lib/pip/_vendor/rich/_unicode_data/unicode7-0-0.py \
+	Lib/pip/_vendor/rich/_unicode_data/unicode8-0-0.py \
+	Lib/pip/_vendor/rich/_unicode_data/unicode9-0-0.py \
 ))
 
 $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/pip/_vendor/tomli,\
@@ -1319,11 +1360,6 @@ $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/p
 	Lib/pip/_vendor/urllib3/util/wait.py \
 ))
 
-$(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/pkg_resources,\
-	Lib/pkg_resources/__init__.py \
-	Lib/pkg_resources/api_tests.txt \
-))
-
 $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/pydoc_data,\
 	Lib/pydoc_data/__init__.py \
 	Lib/pydoc_data/module_docs.py \
@@ -1341,6 +1377,7 @@ $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/p
 $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/setuptools,\
 	Lib/setuptools/__init__.py \
 	Lib/setuptools/_core_metadata.py \
+	Lib/setuptools/_discovery.py \
 	Lib/setuptools/_entry_points.py \
 	Lib/setuptools/_imp.py \
 	Lib/setuptools/_importlib.py \
@@ -1348,6 +1385,7 @@ $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/p
 	Lib/setuptools/_normalization.py \
 	Lib/setuptools/_path.py \
 	Lib/setuptools/_reqs.py \
+	Lib/setuptools/_scripts.py \
 	Lib/setuptools/_shutil.py \
 	Lib/setuptools/_static.py \
 	Lib/setuptools/archive_util.py \
@@ -1373,8 +1411,6 @@ $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/p
 	Lib/setuptools/monkey.py \
 	Lib/setuptools/msvc.py \
 	Lib/setuptools/namespaces.py \
-	Lib/setuptools/package_index.py \
-	Lib/setuptools/sandbox.py \
 	Lib/setuptools/unicode_utils.py \
 	Lib/setuptools/version.py \
 	Lib/setuptools/warnings.py \
@@ -1384,6 +1420,7 @@ $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/p
 
 $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/setuptools/_distutils,\
 	Lib/setuptools/_distutils/__init__.py \
+	Lib/setuptools/_distutils/_dataclass.py \
 	Lib/setuptools/_distutils/_log.py \
 	Lib/setuptools/_distutils/_macos_compat.py \
 	Lib/setuptools/_distutils/_modified.py \
@@ -1439,7 +1476,14 @@ $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/p
 $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/setuptools/_distutils/compat,\
 	Lib/setuptools/_distutils/compat/__init__.py \
 	Lib/setuptools/_distutils/compat/numpy.py \
-	Lib/setuptools/_distutils/compat/py39.py \
+	Lib/setuptools/_distutils/compat/py310.py \
+))
+
+$(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/setuptools/_distutils/compilers,\
+	Lib/setuptools/_distutils/compilers/_modified.py \
+	Lib/setuptools/_distutils/compilers/_util.py \
+	Lib/setuptools/_distutils/compilers/errors.py \
+	Lib/setuptools/_distutils/compilers/logging.py \
 ))
 
 $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/setuptools/_distutils/compilers/C,\
@@ -1451,8 +1495,9 @@ $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/p
 	Lib/setuptools/_distutils/compilers/C/zos.py \
 ))
 
-$(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/setuptools/_vendor,\
-	Lib/setuptools/_vendor/typing_extensions.py \
+$(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/setuptools/_distutils/compilers/platform,\
+	Lib/setuptools/_distutils/compilers/platform/detect.py \
+	Lib/setuptools/_distutils/compilers/platform/macos.py \
 ))
 
 $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/setuptools/_vendor/autocommand,\
@@ -1487,6 +1532,7 @@ $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/p
 	Lib/setuptools/_vendor/importlib_metadata/_itertools.py \
 	Lib/setuptools/_vendor/importlib_metadata/_meta.py \
 	Lib/setuptools/_vendor/importlib_metadata/_text.py \
+	Lib/setuptools/_vendor/importlib_metadata/_typing.py \
 	Lib/setuptools/_vendor/importlib_metadata/diagnose.py \
 ))
 
@@ -1496,21 +1542,8 @@ $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/p
 	Lib/setuptools/_vendor/importlib_metadata/compat/py39.py \
 ))
 
-$(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/setuptools/_vendor/inflect,\
-	Lib/setuptools/_vendor/inflect/__init__.py \
-))
-
-$(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/setuptools/_vendor/inflect/compat,\
-	Lib/setuptools/_vendor/inflect/compat/__init__.py \
-	Lib/setuptools/_vendor/inflect/compat/py38.py \
-))
-
-$(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/setuptools/_vendor/jaraco,\
-	Lib/setuptools/_vendor/jaraco/context.py \
-))
-
-$(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/setuptools/_vendor/jaraco/collections,\
-	Lib/setuptools/_vendor/jaraco/collections/__init__.py \
+$(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/setuptools/_vendor/jaraco/context,\
+	Lib/setuptools/_vendor/jaraco/context/__init__.py \
 ))
 
 $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/setuptools/_vendor/jaraco/functools,\
@@ -1539,10 +1572,16 @@ $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/p
 	Lib/setuptools/_vendor/packaging/_manylinux.py \
 	Lib/setuptools/_vendor/packaging/_musllinux.py \
 	Lib/setuptools/_vendor/packaging/_parser.py \
+	Lib/setuptools/_vendor/packaging/_ranges.py \
 	Lib/setuptools/_vendor/packaging/_structures.py \
 	Lib/setuptools/_vendor/packaging/_tokenizer.py \
+	Lib/setuptools/_vendor/packaging/dependency_groups.py \
+	Lib/setuptools/_vendor/packaging/direct_url.py \
+	Lib/setuptools/_vendor/packaging/errors.py \
 	Lib/setuptools/_vendor/packaging/markers.py \
 	Lib/setuptools/_vendor/packaging/metadata.py \
+	Lib/setuptools/_vendor/packaging/pylock.py \
+	Lib/setuptools/_vendor/packaging/ranges.py \
 	Lib/setuptools/_vendor/packaging/requirements.py \
 	Lib/setuptools/_vendor/packaging/specifiers.py \
 	Lib/setuptools/_vendor/packaging/tags.py \
@@ -1573,71 +1612,37 @@ $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/p
 	Lib/setuptools/_vendor/tomli/_types.py \
 ))
 
-$(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/setuptools/_vendor/typeguard,\
-	Lib/setuptools/_vendor/typeguard/__init__.py \
-	Lib/setuptools/_vendor/typeguard/_checkers.py \
-	Lib/setuptools/_vendor/typeguard/_config.py \
-	Lib/setuptools/_vendor/typeguard/_decorators.py \
-	Lib/setuptools/_vendor/typeguard/_exceptions.py \
-	Lib/setuptools/_vendor/typeguard/_functions.py \
-	Lib/setuptools/_vendor/typeguard/_importhook.py \
-	Lib/setuptools/_vendor/typeguard/_memo.py \
-	Lib/setuptools/_vendor/typeguard/_pytest_plugin.py \
-	Lib/setuptools/_vendor/typeguard/_suppression.py \
-	Lib/setuptools/_vendor/typeguard/_transformer.py \
-	Lib/setuptools/_vendor/typeguard/_union_transformer.py \
-	Lib/setuptools/_vendor/typeguard/_utils.py \
-))
-
 $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/setuptools/_vendor/wheel,\
 	Lib/setuptools/_vendor/wheel/__init__.py \
 	Lib/setuptools/_vendor/wheel/__main__.py \
 	Lib/setuptools/_vendor/wheel/_bdist_wheel.py \
+	Lib/setuptools/_vendor/wheel/_metadata.py \
 	Lib/setuptools/_vendor/wheel/_setuptools_logging.py \
 	Lib/setuptools/_vendor/wheel/bdist_wheel.py \
 	Lib/setuptools/_vendor/wheel/macosx_libfile.py \
 	Lib/setuptools/_vendor/wheel/metadata.py \
-	Lib/setuptools/_vendor/wheel/util.py \
 	Lib/setuptools/_vendor/wheel/wheelfile.py \
 ))
 
-$(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/setuptools/_vendor/wheel/cli,\
-	Lib/setuptools/_vendor/wheel/cli/__init__.py \
-	Lib/setuptools/_vendor/wheel/cli/convert.py \
-	Lib/setuptools/_vendor/wheel/cli/pack.py \
-	Lib/setuptools/_vendor/wheel/cli/tags.py \
-	Lib/setuptools/_vendor/wheel/cli/unpack.py \
-))
-
-$(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/setuptools/_vendor/wheel/vendored,\
-	Lib/setuptools/_vendor/wheel/vendored/__init__.py \
-	Lib/setuptools/_vendor/wheel/vendored/vendor.txt \
-))
-
-$(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/setuptools/_vendor/wheel/vendored/packaging,\
-	Lib/setuptools/_vendor/wheel/vendored/packaging/__init__.py \
-	Lib/setuptools/_vendor/wheel/vendored/packaging/_elffile.py \
-	Lib/setuptools/_vendor/wheel/vendored/packaging/_manylinux.py \
-	Lib/setuptools/_vendor/wheel/vendored/packaging/_musllinux.py \
-	Lib/setuptools/_vendor/wheel/vendored/packaging/_parser.py \
-	Lib/setuptools/_vendor/wheel/vendored/packaging/_structures.py \
-	Lib/setuptools/_vendor/wheel/vendored/packaging/_tokenizer.py \
-	Lib/setuptools/_vendor/wheel/vendored/packaging/markers.py \
-	Lib/setuptools/_vendor/wheel/vendored/packaging/requirements.py \
-	Lib/setuptools/_vendor/wheel/vendored/packaging/specifiers.py \
-	Lib/setuptools/_vendor/wheel/vendored/packaging/tags.py \
-	Lib/setuptools/_vendor/wheel/vendored/packaging/utils.py \
-	Lib/setuptools/_vendor/wheel/vendored/packaging/version.py \
+$(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/setuptools/_vendor/wheel/_commands,\
+	Lib/setuptools/_vendor/wheel/_commands/__init__.py \
+	Lib/setuptools/_vendor/wheel/_commands/convert.py \
+	Lib/setuptools/_vendor/wheel/_commands/pack.py \
+	Lib/setuptools/_vendor/wheel/_commands/tags.py \
+	Lib/setuptools/_vendor/wheel/_commands/unpack.py \
 ))
 
 $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/setuptools/_vendor/zipp,\
 	Lib/setuptools/_vendor/zipp/__init__.py \
+	Lib/setuptools/_vendor/zipp/_functools.py \
 	Lib/setuptools/_vendor/zipp/glob.py \
 ))
 
 $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/setuptools/_vendor/zipp/compat,\
 	Lib/setuptools/_vendor/zipp/compat/__init__.py \
+	Lib/setuptools/_vendor/zipp/compat/overlay.py \
 	Lib/setuptools/_vendor/zipp/compat/py310.py \
+	Lib/setuptools/_vendor/zipp/compat/py313.py \
 ))
 
 $(eval $(call gb_ExternalPackage_add_unpacked_files,python3,$(LIBO_BIN_FOLDER)/python-core-$(PYTHON_VERSION)/lib/setuptools/command,\
