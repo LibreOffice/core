@@ -65,11 +65,16 @@ describe(['tagdesktop'], 'Calc styled table resize handle.', function() {
 
 	// The client draws the tables from the sheet cell ranges it fetches when the engine says the
 	// sheet changed, and ignores the handles the engine sends on a cursor move. So a handle for a
-	// new table is the invalidation and the fetch at work.
+	// new table is the invalidation and the fetch at work. The handle of the new table sits at the
+	// corner of K4, which can be outside the view, and an off screen section has no test div. So
+	// ask the section container for that handle rather than the DOM.
 	it('shows a handle for a newly inserted table', function() {
 		calcHelper.clickOnFirstCell();
 		cy.cGet('[id="test-div-TableRange handle 1"]').should('exist');
-		cy.cGet('[id="test-div-TableRange handle 2"]').should('not.exist');
+		cy.getFrameWindow().should(function(win) {
+			expect(win.app.sectionContainer.getSectionWithName('TableRange handle 2'),
+				'no handle for a third table yet').to.not.exist;
+		});
 
 		calcHelper.selectCellsInRange('I2:K4');
 		cy.getFrameWindow().then(function(win) {
@@ -79,7 +84,10 @@ describe(['tagdesktop'], 'Calc styled table resize handle.', function() {
 		cy.cGet('#tablerangedialog #ok').click();
 		cy.cGet('#tablerangedialog').should('not.exist');
 
-		cy.cGet('[id="test-div-TableRange handle 2"]').should('exist');
+		cy.getFrameWindow().should(function(win) {
+			expect(win.app.sectionContainer.getSectionWithName('TableRange handle 2'),
+				'handle of the new table').to.exist;
+		});
 	});
 });
 
