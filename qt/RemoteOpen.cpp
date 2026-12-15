@@ -412,12 +412,16 @@ public:
     void setView(QWebEngineView * view);
     void showNotice(QString const & text, std::function<void()> const & dontShowAgain);
     void hideNotice() { _notice->hide(); }
+    std::shared_ptr<const bool> isClosing() const { return _isClosing; }
 
 protected:
     void closeEvent(QCloseEvent * event) override;
 
 private:
     QPointer<CloudAccountPage> _page;
+    /// Set once a close is accepted. It outlives the window, as Qt can call a script's
+    /// callback while it destroys the page.
+    std::shared_ptr<bool> _isClosing = std::make_shared<bool>(false);
     QWidget * _notice;
     QLabel * _noticeText;
     std::function<void()> _dontShowNoticeAgain;
@@ -1046,6 +1050,7 @@ void CloudAccountWindow::closeEvent(QCloseEvent * event) {
         event->ignore();
         return;
     }
+    *_isClosing = true;
     QMainWindow::closeEvent(event);
 }
 
@@ -1434,10 +1439,12 @@ void CloudAccountPage::openNewWindow(QWebEngineNewWindowRequest& request)
     // A new window has the origin of the frame that opened it until a page commits there. It
     // stays hidden until the page reports its origin, in a world its scripts cannot change.
     const QPointer<CloudAccountWindow> pending(window);
+    const std::shared_ptr<const bool> isClosing = window->isClosing();
     const QUrl editorOrigin = _frame.origin;
-    const auto showIfOpenedBySite = [pending, isEmpty, editorOrigin, sayNotOpened](
+    const auto showIfOpenedBySite = [pending, isClosing, isEmpty, editorOrigin, sayNotOpened](
                                         const QVariant& origin) {
-        if (!pending)
+        // Qt answers with no value while it destroys the page of a closed window.
+        if (*isClosing || !pending)
         {
             LOG_DBG("account window: the new window closed before its origin was known");
             return;
