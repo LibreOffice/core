@@ -82,14 +82,14 @@ private:
 public:
     /** ctor
 
-        @param _rxInnerAccessible
+        @param rpInnerAccessible
             the object to wrap
 
         @param rpParentAccessible
             The accessible which is our parent
     */
     OAccessibleWrapper(
-        const css::uno::Reference<css::accessibility::XAccessible>& _rxInnerAccessible,
+        const rtl::Reference<comphelper::OAccessible>& rpInnerAccessible,
         const rtl::Reference<comphelper::OAccessible>& rpParentAccessible);
     virtual css::uno::Any SAL_CALL queryInterface(const css::uno::Type& aType) override;
 

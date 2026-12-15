@@ -230,10 +230,10 @@ void SAL_CALL OWrappedAccessibleChildrenManager::disposing( const EventObject& _
 }
 
 OAccessibleWrapper::OAccessibleWrapper(
-    const Reference<XAccessible>& _rxInnerAccessible,
+    const rtl::Reference<comphelper::OAccessible>& rpInnerAccessible,
     const rtl::Reference<comphelper::OAccessible>& rpParentAccessible)
     : m_pParentAccessible(rpParentAccessible)
-    , m_xInnerAccessible(_rxInnerAccessible)
+    , m_xInnerAccessible(rpInnerAccessible)
     // initialize the mapper for our children
     , m_xChildMapper(new OWrappedAccessibleChildrenManager)
     , m_nNotifierClient(0)
@@ -252,7 +252,7 @@ OAccessibleWrapper::OAccessibleWrapper(
     sal_Int64 aStates = m_xInnerContext->getAccessibleStateSet();
     m_xChildMapper->setTransientChildren(aStates & AccessibleStateType::MANAGES_DESCENDANTS);
 
-    m_xInnerComponent.set(_rxInnerAccessible, UNO_QUERY_THROW);
+    m_xInnerComponent.set(rpInnerAccessible);
     osl_atomic_increment(&m_refCount);
     {
         m_xChildMapper->setOwningAccessible(this);
