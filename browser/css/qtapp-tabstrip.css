@@ -239,7 +239,7 @@ body {
 }
 /* The visible edges of the active tab are one radius in from its box. */
 .tab.active .content {
-	padding: 0 calc(2 * var(--tab-radius) + 22px) 0 calc(2 * var(--tab-radius));
+	padding-inline: calc(2 * var(--tab-radius)) calc(2 * var(--tab-radius) + 22px);
 }
 .tab .icon {
 	flex: 0 0 16px;
@@ -269,7 +269,7 @@ body {
 	color: var(--tab-accent, var(--color-primary));
 }
 @supports (text-box: trim-both cap alphabetic) {
-	.tab .draft {
+	html:not([dir='rtl']) .tab .draft {
 		line-height: 1;
 		text-box: trim-both cap alphabetic;
 		padding-block: 0.3em;
