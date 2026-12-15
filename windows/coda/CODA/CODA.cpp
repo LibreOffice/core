@@ -5291,6 +5291,22 @@ static void saveEnded(DocumentTab& tab, bool saved)
     PostMessageW(tab.hWnd, CODA_WM_CLOSETAB, (WPARAM)tab.tabId, 0);
 }
 
+// The session that the save ran in has ended, so no SAVECOMPLETED or SAVEFAILED follows.
+static void forgetPageSave(DocumentTab& tab)
+{
+    if (tab.closeWaitsForSave)
+    {
+        LOG_INF("Tab " << tab.tabId << " stays open: its session ended during the save");
+        if (WindowState* window = findWindow(tab.hWnd))
+            window->closingAll = false;
+    }
+
+    tab.saveInFlight = false;
+    tab.closeWaitsForSave = false;
+    tab.dropWaitsForSave = false;
+    tab.sessionEndWaitsForSave = false;
+}
+
 // The live-view limit can wait for the save of the page, and by the time it ends the user can be
 // back on this tab, so the limit is asked again rather than the WebView2 going now.
 static void pageSaveEnded(DocumentTab& tab, bool saved)
@@ -10049,6 +10065,7 @@ static void endLocalSession(DocumentTab& data)
         data.app2js.join();
     }
     DocumentData::deallocate(data.appDocId);
+    forgetPageSave(data);
 }
 
 static std::string remoteCopyPathPrefix()
@@ -10265,6 +10282,7 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
                 fakeSocketClose(data.closeNotificationPipeForForwardingThread[0]);
                 data.app2js.join();
                 data.fakeClientFd = fakeSocketSocket();
+                forgetPageSave(data);
                 LOG_INF("HULLO: rejoining appDocId " << data.appDocId << " after a reload");
             }
 
