@@ -1824,9 +1824,9 @@ bool DocumentBroker::doDownloadDocument(const Authorization& auth,
     _docState.setStatus(DocumentState::Status::Loading); // Done downloading.
 
     const std::string localFilePath =
-        // Without capabilities there is no chroot, so the storage gives a
-        // local path that is already usable.
-        !Util::isMobileApp() && COOLWSD::NoCapsForKit
+        // The apps have no jail, and without capabilities there is no chroot, so in both cases
+        // the storage gives a local path that is already usable.
+        Util::isMobileApp() || COOLWSD::NoCapsForKit
             ? localPath
             : Poco::Path(FileUtil::buildLocalPathToJail(COOLWSD::EnableMountNamespaces,
                                                         getJailRoot(), localPath))
