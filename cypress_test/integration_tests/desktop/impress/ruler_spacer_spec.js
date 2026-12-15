@@ -33,7 +33,7 @@ describe(['tagdesktop'], 'Ruler spacer on a vector slide', function() {
 		return section(win, win.app.CSections.Tiles.name).myTopLeft[1];
 	}
 
-	it('The view of the slide and the Edit Text button start under the ruler while it is shown.', function() {
+	it('The view of the slide starts under the ruler while it is shown.', function() {
 		var win = this.win;
 
 		cy.cGet('#showruler-input').should('not.be.checked');
@@ -57,24 +57,7 @@ describe(['tagdesktop'], 'Ruler spacer on a vector slide', function() {
 				.to.be.at.least(spacer.myTopLeft[1] + spacer.size[1]);
 		});
 
-		// The rectangle selected shows the Edit Text button under the ruler.
-		helper.typeIntoDocument('{esc}');
-		cy.realPress('Tab');
-		cy.then(function() {
-			return helper.processToIdle(win);
-		});
-		cy.cGet('.text-edit-section button').should('be.visible');
-		cy.wrap(null).should(function() {
-			var ruler = win.document.querySelector('.cool-ruler:not(.vruler)');
-			var button = win.document.querySelector('.text-edit-section button');
-			expect(button, 'the Edit Text button').to.not.equal(null);
-			expect(button.getBoundingClientRect().top, 'the top of the button')
-				.to.be.at.least(ruler.getBoundingClientRect().bottom);
-		});
-
-		// Without the ruler the view starts at the top of the canvas again. The selection
-		// brought the tab of the shape forward, so the View tab is opened again.
-		cy.cGet('#View-tab-label').click();
+		// Without the ruler the view starts at the top of the canvas again.
 		cy.cGet('#showruler-input').should('be.visible').uncheck();
 		cy.cGet('.cool-ruler').should('not.be.visible');
 		cy.wrap(null).should(function() {

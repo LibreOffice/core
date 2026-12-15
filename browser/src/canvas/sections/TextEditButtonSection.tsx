@@ -10,10 +10,10 @@
  */
 
 /*
-  The Edit Text button, at the top of the view of the document and in its middle. It is there
-  while one object is selected whose text may be edited, and a press starts the text edit of that
-  object, as F2 does. Without a mouse or keys, as on a touch screen, the button is the way into
-  the text of a shape.
+  The Edit Text button, at the top of the view of the document and in its middle. On a touch screen
+  it is there while one object is selected whose text may be edited, and a press starts the text
+  edit of that object, as F2 does. Without a mouse or keys the button is the way into the text of a
+  shape.
   The section is bound to the tiles, so it covers the view of the document and starts where the
   view starts, under the ruler while there is one. It takes no events itself. The presses on the
   button reach the button, and the rest of the section lets them through to the canvas.
@@ -89,12 +89,13 @@ class TextEditButtonSection extends HTMLObjectSection {
   }
 
   /*
-    The button is there in a presentation, a drawing or a spreadsheet that the client draws from
-    the objects, while the document may be edited and no mode is on. Exactly one object is
-    selected, of one of the kinds in kindsWithText, outside an object active in place, and nobody
-    edits its text. A group, a 3D scene and a chart are of none of those kinds.
+    The button is there on a touch screen, in a presentation, a drawing or a spreadsheet that the
+    client draws from the objects, while the document may be edited and no mode is on. Exactly one
+    object is selected, of one of the kinds in kindsWithText, outside an object active in place,
+    and nobody edits its text. A group, a 3D scene and a chart are of none of those kinds.
   */
   private static isWanted(): boolean {
+    if ((window as any).mode.isDesktop()) return false;
     if (!RenderManager.drawsFromObjects()) return false;
     const docType = app.map._docLayer?._docType;
     if (
@@ -130,12 +131,10 @@ class TextEditButtonSection extends HTMLObjectSection {
 
   /*
     Starts the text edit of the selected object, as F2 does. A spreadsheet has no command for it
-    and answers the key itself, so it gets the key. On a touch screen the keyboard opens once the
-    text cursor shows.
+    and answers the key itself, so it gets the key. The keyboard opens once the text cursor shows.
   */
   private static press(): void {
-    if (!(window as any).mode.isDesktop())
-      app.map._textInput.requestKeyboardWhenCaretAppears();
+    app.map._textInput.requestKeyboardWhenCaretAppears();
     if (app.map._docLayer._docType === 'spreadsheet') {
       const f2 = (window as any).UNOKey.F2;
       app.map._docLayer.postKeyboardEvent('input', 0, f2);
