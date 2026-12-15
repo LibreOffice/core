@@ -40,7 +40,7 @@ CPPUNIT_TEST_FIXTURE(TestSunVersion, testGoodVersions)
                          "1.4.1_00a", "1.4.1-ea", "1.4.1-beta", "1.4.1-rc1",
                          "1.5.0_01-ea", "1.5.0_01-rc2",
                          "10.0", "10.10", "1.5.0_010", "27.0.1.0.2", "1.2.3.4.5.6.7.8",
-                         "1.5.0-p27"};
+                         "1.5.0-p27", "17", "25", "21-ea"};
 
     //parsing test (positive)
     for (size_t i = 0; i < std::size(versions); i++)
@@ -54,6 +54,8 @@ CPPUNIT_TEST_FIXTURE(TestSunVersion, testGoodVersions)
 CPPUNIT_TEST_FIXTURE(TestSunVersion, testVersionParts)
 {
     static const std::map< const char *, std::tuple<std::vector<int>, jfw_plugin::SunVersion::PreRelease, char> > aReleases{
+        { "17",           { { 17 }, jfw_plugin::SunVersion::Rel_NONE, 0 } },
+        { "21-ea",        { { 21 }, jfw_plugin::SunVersion::Rel_EA, 0 } },
         { "10.0",         { { 10, 0 }, jfw_plugin::SunVersion::Rel_NONE, 0 } },
         { "1.4.0",        { { 1, 4, 0 }, jfw_plugin::SunVersion::Rel_NONE, 0 } },
         { "1.4.1",        { { 1, 4, 1 }, jfw_plugin::SunVersion::Rel_NONE, 0 } },
@@ -90,7 +92,7 @@ CPPUNIT_TEST_FIXTURE(TestSunVersion, testBadVersions)
                             "1.4b.1_01", "9.90.-99_09", "1.4.1_99-",
                             "1.4.1_00a2", "1.4.0_z01z", "1.4.1__99A",
                             "1.4.1-1ea", "1.5.0._01-", "1.5.0_01-eac", "1.4.1_-", "1.4.1-4_1",
-                            "1.1.1-01-01", "1.1.1a", "1.1.1_01.2", "1.2.3.4.5.6.7.8.9"};
+                            "1.1.1-01-01", "1.1.1a", "1.1.1_01.2", "1.2.3.4.5.6.7.8.9", "17.", "17-", "17a", "17_"};
 
     //Parsing test (negative)
     for (size_t i = 0; i < std::size(badVersions); i++)
@@ -105,7 +107,7 @@ CPPUNIT_TEST_FIXTURE(TestSunVersion, testVersionOrder)
 {
     static char const * orderedVer[] = { "1.3.1-ea", "1.3.1-beta", "1.3.1-rc1",
                             "1.3.1", "1.3.1_00a", "1.3.1_01", "1.3.1_01a",
-                            "1.3.2", "1.4.0", "1.5.0_01-ea", "2.0.0",
+                            "1.3.2", "1.4.0", "1.5.0_01-ea", "2.0.0", "17", "17.0.1",
                             "27.0.1.0.3", "27.0.1.0.3.0.0.1", "27.0.1.0.4", "27.0.1.1"};
 
     // Ordering test
