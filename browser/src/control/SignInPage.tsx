@@ -54,7 +54,7 @@ namespace SignInPage {
     );
     page = (
       <div
-        class="sign-in-page"
+        class={again ? 'sign-in-page sign-in-page-again' : 'sign-in-page'}
         role="dialog"
         aria-modal="true"
         aria-labelledby="sign-in-page-title"

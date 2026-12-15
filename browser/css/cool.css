@@ -2366,6 +2366,11 @@ body.slideshow-presenting-in-window .jsdialog-window.modalpopup {
 	font-family: var(--cool-font);
 }
 
+/* over a loaded document, also above the dialogs that were open, which are inert under it */
+.sign-in-page.sign-in-page-again {
+	z-index: 2002;
+}
+
 .sign-in-page:focus {
 	outline: none;
 }
