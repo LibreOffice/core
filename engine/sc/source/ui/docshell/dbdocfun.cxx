@@ -147,6 +147,14 @@ bool ScDBDocFunc::AddDBTable(const OUString& rName, const ScRange& rRange, bool 
 
     if (bReuseNamed)
     {
+        // The reused range takes the name of the new table, inside the same undo step.
+        const OUString aOldName = pExisting->GetName();
+        if (aOldName != rName && !pDocColl->getNamedDBs().rename(aOldName, rName))
+        {
+            if (!bApi)
+                rDocShell.ErrorMessage(STR_TABLE_ERR_ADD);
+            return false;
+        }
         pExisting->SetHeader(bHeader);
         pExisting->SetAutoFilter(true);
         pExisting->SetTableStyleInfo(aStyleParam);
@@ -216,7 +224,8 @@ bool ScDBDocFunc::AddDBTable(const OUString& rName, const ScRange& rRange, bool 
     // restores an empty generated-name set and a later Remove can't strip them.
     if (bHeader)
     {
-        if (ScDBData* pInserted = pDocColl->getNamedDBs().findByName(rName))
+        if (ScDBData* pInserted
+            = bReuseNamed ? pExisting : pDocColl->getNamedDBs().findByName(rName))
             FillEmptyHeaderColumnNames(*pInserted);
     }
 
@@ -946,6 +955,36 @@ bool ScDBDocFunc::DeleteDBRange(const OUString& rName)
     }
 
     return bDone;
+}
+
+bool ScDBDocFunc::HasNamedRange(const OUString& rName, const ScDocument& rDoc)
+{
+    const OUString aUpperName = ScGlobal::getCharClass().uppercase(rName);
+    if (rDoc.GetRangeName().findByUpperName(aUpperName))
+        return true;
+    for (SCTAB nTab = 0; nTab < rDoc.GetTableCount(); ++nTab)
+    {
+        const ScRangeName* pSheetNames = rDoc.GetRangeName(nTab);
+        if (pSheetNames && pSheetNames->findByUpperName(aUpperName))
+            return true;
+    }
+    return false;
+}
+
+TranslateId ScDBDocFunc::GetTableNameError(const OUString& rName, const ScDocument& rDoc)
+{
+    switch (ScRangeData::IsNameValid(rName, rDoc))
+    {
+        case ScRangeData::IsNameValidType::NAME_INVALID_CELL_REF:
+            return STR_ERR_NAME_INVALID_CELL_REF;
+        case ScRangeData::IsNameValidType::NAME_INVALID_BAD_STRING:
+            return STR_ERR_NAME_INVALID;
+        case ScRangeData::IsNameValidType::NAME_VALID:
+            break;
+    }
+    if (HasNamedRange(rName, rDoc))
+        return STR_NEWTABNAMENOTUNIQUE;
+    return {};
 }
 
 bool ScDBDocFunc::RenameDBRange( const OUString& rOld, const OUString& rNew )

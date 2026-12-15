@@ -44,6 +44,7 @@ ScDbTableDlg::ScDbTableDlg(SfxBindings* pB, SfxChildWindow* pCW, weld::Window* p
     , rDoc(rViewData.GetDocument())
     , bRefInputMode(true)
     , aAddrDetails(rDoc.GetAddressConvention(), 0, 0)
+    , m_xEdName(m_xBuilder->weld_entry(u"name"_ustr))
     , m_xAssignFrame(m_xBuilder->weld_frame(u"rangeframe"_ustr))
     , m_xEdAssign(new formula::RefEdit(m_xBuilder->weld_entry(u"assign"_ustr)))
     , m_xRbAssign(new formula::RefButton(m_xBuilder->weld_button(u"assgnrb"_ustr)))
@@ -80,8 +81,57 @@ void ScDbTableDlg::Init()
     theCurArea = ScRange(nStartCol, nStartRow, nStartTab, nEndCol, nEndRow, nEndTab);
     OUString theAreaStr = theCurArea.Format(rDoc, ScRefFlags::RANGE_ABS_3D, aAddrDetails);
     m_xEdAssign->SetText(theAreaStr);
+    UpdateSuggestedName();
+    m_xEdName->select_region(0, -1);
 
     bInvalid = false;
+}
+
+namespace
+{
+// The area of a table made from the given range. A table is at least two rows high.
+ScRange getTableArea(const ScRange& rRange)
+{
+    ScRange aArea(rRange);
+    if (aArea.aStart.Row() == aArea.aEnd.Row())
+        aArea.aEnd.IncRow();
+    return aArea;
+}
+}
+
+OUString ScDbTableDlg::SuggestName(const ScRange& rRange) const
+{
+    const ScRange aTableArea = getTableArea(rRange);
+    // A plain database range covering exactly this area becomes the table, so its name is
+    // the one to keep.
+    for (const ScDBData* pDBData : rDoc.GetAllNamedDBsInArea(aTableArea))
+    {
+        ScRange aArea;
+        pDBData->GetArea(aArea);
+        if (aArea == aTableArea && !pDBData->GetTableStyleInfo())
+            return pDBData->GetName();
+    }
+
+    const OUString aTable = ScResId(STR_CALC_TABLE);
+    ScDBCollection::NamedDBs& rDBs = rDoc.GetDBCollection()->getNamedDBs();
+    OUString aNewName;
+    tools::Long nCount = 0;
+    do
+    {
+        ++nCount;
+        aNewName = aTable + OUString::number(nCount);
+    } while (rDBs.findByUpperName(ScGlobal::getCharClass().uppercase(aNewName))
+             || ScDBDocFunc::HasNamedRange(aNewName, rDoc));
+    return aNewName;
+}
+
+void ScDbTableDlg::UpdateSuggestedName()
+{
+    // A name the user typed stays as it is.
+    if (m_xEdName->get_text() != m_aSuggestedName)
+        return;
+    m_aSuggestedName = SuggestName(theCurArea);
+    m_xEdName->set_text(m_aSuggestedName);
 }
 
 void ScDbTableDlg::SetReference(const ScRange& rRef, ScDocument& rDocP)
@@ -97,6 +147,7 @@ void ScDbTableDlg::SetReference(const ScRange& rRef, ScDocument& rDocP)
     OUString aRefStr(theCurArea.Format(rDocP, ScRefFlags::RANGE_ABS_3D, aAddrDetails));
     m_xEdAssign->SetRefString(aRefStr);
     m_xOptions->set_sensitive(true);
+    UpdateSuggestedName();
 }
 
 void ScDbTableDlg::Close() { DoClose(ScTableLayoutWrapper::GetChildWindowId()); }
@@ -132,11 +183,10 @@ IMPL_LINK_NOARG(ScDbTableDlg, OkBtnHdl, weld::Button&, void)
     ScRange aTmpRange;
     if (aTmpRange.ParseAny(aNewArea, rDoc, aAddrDetails) & ScRefFlags::VALID)
     {
-        if (aTmpRange.aStart.Row() == aTmpRange.aEnd.Row()) // minimum 2 row height needs
-            aTmpRange.aEnd.IncRow();
-        theCurArea = aTmpRange;
+        theCurArea = getTableArea(aTmpRange);
 
         std::vector<const ScDBData*> aDBData = rDoc.GetAllNamedDBsInArea(theCurArea);
+        const ScDBData* pReused = nullptr;
 
         for (const ScDBData* pDBData : aDBData)
         {
@@ -152,6 +202,7 @@ IMPL_LINK_NOARG(ScDbTableDlg, OkBtnHdl, weld::Button&, void)
                 theCurArea = ScRange();
                 break;
             }
+            pReused = pDBData;
         }
 
         if (bInvalid)
@@ -162,18 +213,33 @@ IMPL_LINK_NOARG(ScDbTableDlg, OkBtnHdl, weld::Button&, void)
             return;
         }
 
-        //  insert new area
-        OUString aTable = ScResId(STR_CALC_TABLE);
-        tools::Long nCount = 0;
-        const ScDBData* pDummy = nullptr;
-        ScDBCollection::NamedDBs& rDBs = rDoc.GetDBCollection()->getNamedDBs();
-        OUString aNewName;
-        do
+        // An empty field takes the name the dialog would suggest.
+        const OUString aSuggestedName = SuggestName(theCurArea);
+        OUString aNewName = comphelper::string::strip(m_xEdName->get_text(), ' ');
+        if (aNewName.isEmpty())
+            aNewName = aSuggestedName;
+
+        // The suggested name is taken unchecked. It can be the name of an imported database range,
+        // which may hold characters that a typed name may not.
+        TranslateId pNameError;
+        if (aNewName != aSuggestedName)
+            pNameError = ScDBDocFunc::GetTableNameError(aNewName, rDoc);
+        if (!pNameError)
         {
-            ++nCount;
-            aNewName = aTable + OUString::number(nCount);
-            pDummy = rDBs.findByUpperName(ScGlobal::getCharClass().uppercase(aNewName));
-        } while (pDummy);
+            // The reused range may keep its own name, any other match is a clash.
+            const ScDBData* pSameName = rDoc.GetDBCollection()->getNamedDBs().findByUpperName(
+                ScGlobal::getCharClass().uppercase(aNewName));
+            if (pSameName && pSameName != pReused)
+                pNameError = STR_MSSG_TABLE_RENAME_DUPLICATE;
+        }
+
+        if (pNameError)
+        {
+            ErrorBox(ScResId(pNameError));
+            m_xEdName->select_region(0, -1);
+            m_xEdName->grab_focus();
+            return;
+        }
 
         OUString aDefault = u""_ustr;
         if (const ScTableStyles* pTableStyles = rDoc.GetTableStyles())
@@ -214,7 +280,10 @@ IMPL_LINK_NOARG(ScDbTableDlg, AssModifyHdl, formula::RefEdit&, void)
     ScRange aTmpRange;
     OUString aText = m_xEdAssign->GetText();
     if (aTmpRange.ParseAny(aText, rDoc, aAddrDetails) & ScRefFlags::VALID)
+    {
         theCurArea = aTmpRange;
+        UpdateSuggestedName();
+    }
 
     if (!aText.isEmpty())
     {

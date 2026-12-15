@@ -21,6 +21,7 @@
 
 #include <address.hxx>
 #include <global.hxx>
+#include <unotools/resmgr.hxx>
 #include <vector>
 
 struct ScImportParam;
@@ -31,6 +32,7 @@ struct ScSubTotalParam;
 class SfxViewFrame;
 class ScDBData;
 class ScDocShell;
+class ScDocument;
 class ScMarkData;
 class ScDPObject;
 class ScDBCollection;
@@ -115,6 +117,12 @@ public:
     SC_DLLPUBLIC bool AddDBRange( const OUString& rName, const ScRange& rRange );
     bool DeleteDBRange( const OUString& rName );
     SC_DLLPUBLIC bool RenameDBRange( const OUString& rOld, const OUString& rNew );
+    // Whether the document or one of its sheets has a named range of this name, in any case.
+    static bool HasNamedRange(const OUString& rName, const ScDocument& rDoc);
+    // The message for a name that is not valid as the name of a table, or an empty id for a
+    // valid one. The name of a named range is not valid, because a formula would read it as that
+    // range. A name already in use by another database range counts as valid.
+    static TranslateId GetTableNameError(const OUString& rName, const ScDocument& rDoc);
     SC_DLLPUBLIC void ModifyDBData( const ScDBData& rNewData );  // Name unchanged
     // Resize an existing styled Table to rNewArea: relocates the Total Row when the row
     // span changes, otherwise a plain ModifyDBData. Returns false when refused (overlap).

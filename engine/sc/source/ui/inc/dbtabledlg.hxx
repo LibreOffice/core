@@ -47,7 +47,10 @@ private:
     bool            bRefInputMode;
     ScAddress::Details aAddrDetails;
     ScRange         theCurArea;
+    // The name last put into the name field automatically.
+    OUString m_aSuggestedName;
 
+    std::unique_ptr<weld::Entry> m_xEdName;
     std::unique_ptr<weld::Frame> m_xAssignFrame;
     std::unique_ptr<formula::RefEdit> m_xEdAssign;
     std::unique_ptr<formula::RefButton> m_xRbAssign;
@@ -62,6 +65,8 @@ private:
 
     void Init();
     void ErrorBox(const OUString& rString);
+    OUString SuggestName(const ScRange& rRange) const;
+    void UpdateSuggestedName();
 
     DECL_LINK( CancelBtnHdl, weld::Button&, void );
     DECL_LINK( OkBtnHdl, weld::Button&, void );

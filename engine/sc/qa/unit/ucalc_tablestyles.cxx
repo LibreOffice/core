@@ -2368,8 +2368,9 @@ CPPUNIT_TEST_FIXTURE(TableStylesTest, testCreateTableReusesDBRangeWithTotals)
         m_pDoc->GetDBCollection()->getNamedDBs().insert(std::unique_ptr<ScDBData>(pPlain)));
     const size_t nBefore = m_pDoc->GetDBCollection()->getNamedDBs().size();
 
+    // The table keeps the name of the range.
     ScDBDocFunc aFunc(*m_xDocShell);
-    CPPUNIT_ASSERT(aFunc.AddDBTable(u"Table1"_ustr, ScRange(0, 0, 0, 1, 4, 0),
+    CPPUNIT_ASSERT(aFunc.AddDBTable(u"MyRange"_ustr, ScRange(0, 0, 0, 1, 4, 0),
                                     /*bHeader*/ true, /*bRecord*/ true, /*bApi*/ true,
                                     u"TableStyleMedium2"_ustr));
 
@@ -2385,6 +2386,86 @@ CPPUNIT_TEST_FIXTURE(TableStylesTest, testCreateTableReusesDBRangeWithTotals)
     pPlain->GetArea(aArea);
     CPPUNIT_ASSERT_EQUAL(ScRange(0, 0, 0, 1, 4, 0), aArea);
     CPPUNIT_ASSERT(pPlain->HasTotals());
+
+    m_pDoc->DeleteTab(0);
+}
+
+// A table created under a new name over a plain named range takes that range over and renames
+// it, and one undo brings the plain range back under its old name.
+CPPUNIT_TEST_FIXTURE(TableStylesTest, testCreateTableRenamesReusedDBRange)
+{
+    m_pDoc->InsertTab(0, u"Rename"_ustr);
+    m_pDoc->EnableUndo(true);
+
+    m_pDoc->SetString(ScAddress(0, 0, 0), u"Sales"_ustr);
+    m_pDoc->SetString(ScAddress(1, 0, 0), u"Profit"_ustr);
+
+    const ScRange aArea(0, 0, 0, 1, 4, 0);
+    CPPUNIT_ASSERT(m_pDoc->GetDBCollection()->getNamedDBs().insert(
+        std::make_unique<ScDBData>(u"MyRange"_ustr, 0, 0, 0, 1, 4)));
+    const size_t nBefore = m_pDoc->GetDBCollection()->getNamedDBs().size();
+
+    ScDBDocFunc aFunc(*m_xDocShell);
+    CPPUNIT_ASSERT(aFunc.AddDBTable(u"Revenue"_ustr, aArea, /*bHeader*/ true, /*bRecord*/ true,
+                                    /*bApi*/ true, u"TableStyleMedium2"_ustr));
+
+    CPPUNIT_ASSERT_EQUAL_MESSAGE("the range became the table, no second range", nBefore,
+                                 m_pDoc->GetDBCollection()->getNamedDBs().size());
+    CPPUNIT_ASSERT_MESSAGE(
+        "the old name is gone",
+        !m_pDoc->GetDBCollection()->getNamedDBs().findByUpperName(u"MYRANGE"_ustr));
+    const ScDBData* pTable
+        = m_pDoc->GetDBCollection()->getNamedDBs().findByUpperName(u"REVENUE"_ustr);
+    CPPUNIT_ASSERT(pTable);
+    CPPUNIT_ASSERT(pTable->GetTableStyleInfo());
+    CPPUNIT_ASSERT_EQUAL(aArea, getArea(*pTable));
+
+    m_xDocShell->GetUndoManager()->Undo();
+
+    CPPUNIT_ASSERT_MESSAGE(
+        "the new name is gone",
+        !m_pDoc->GetDBCollection()->getNamedDBs().findByUpperName(u"REVENUE"_ustr));
+    const ScDBData* pPlain
+        = m_pDoc->GetDBCollection()->getNamedDBs().findByUpperName(u"MYRANGE"_ustr);
+    CPPUNIT_ASSERT(pPlain);
+    CPPUNIT_ASSERT_MESSAGE("the range has no table style again", !pPlain->GetTableStyleInfo());
+    CPPUNIT_ASSERT_EQUAL(aArea, getArea(*pPlain));
+
+    m_pDoc->DeleteTab(0);
+}
+
+// A table over a plain named range cannot take the name of another table. The range keeps its
+// name and stays plain.
+CPPUNIT_TEST_FIXTURE(TableStylesTest, testCreateTableRefusesNameOfAnotherTable)
+{
+    m_pDoc->InsertTab(0, u"Clash"_ustr);
+    m_pDoc->EnableUndo(true);
+
+    ScDBDocFunc aFunc(*m_xDocShell);
+    CPPUNIT_ASSERT(aFunc.AddDBTable(u"Sales"_ustr, ScRange(3, 0, 0, 4, 4, 0), /*bHeader*/ true,
+                                    /*bRecord*/ true, /*bApi*/ true, u"TableStyleMedium2"_ustr));
+
+    const ScRange aArea(0, 0, 0, 1, 4, 0);
+    CPPUNIT_ASSERT(m_pDoc->GetDBCollection()->getNamedDBs().insert(
+        std::make_unique<ScDBData>(u"MyRange"_ustr, 0, 0, 0, 1, 4)));
+    const size_t nBefore = m_pDoc->GetDBCollection()->getNamedDBs().size();
+
+    CPPUNIT_ASSERT_MESSAGE("the name of another table is refused",
+                           !aFunc.AddDBTable(u"Sales"_ustr, aArea, /*bHeader*/ true,
+                                             /*bRecord*/ true, /*bApi*/ true,
+                                             u"TableStyleMedium2"_ustr));
+
+    CPPUNIT_ASSERT_EQUAL(nBefore, m_pDoc->GetDBCollection()->getNamedDBs().size());
+    const ScDBData* pPlain
+        = m_pDoc->GetDBCollection()->getNamedDBs().findByUpperName(u"MYRANGE"_ustr);
+    CPPUNIT_ASSERT(pPlain);
+    CPPUNIT_ASSERT_MESSAGE("the range has no table style", !pPlain->GetTableStyleInfo());
+    CPPUNIT_ASSERT_EQUAL(aArea, getArea(*pPlain));
+    const ScDBData* pOther
+        = m_pDoc->GetDBCollection()->getNamedDBs().findByUpperName(u"SALES"_ustr);
+    CPPUNIT_ASSERT(pOther);
+    CPPUNIT_ASSERT_EQUAL_MESSAGE("the other table is where it was", ScRange(3, 0, 0, 4, 4, 0),
+                                 getArea(*pOther));
 
     m_pDoc->DeleteTab(0);
 }

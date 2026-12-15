@@ -1242,20 +1242,11 @@ void ScTabViewShell::ExecuteRenameCalcTable()
                 if (!aNewName.isEmpty() && aNewName != aOldName)
                 {
                     ScDocShell* pDocSh = GetViewData().GetDocShell();
-                    // Same name rule the Define Database Range dialog enforces.
-                    switch (ScRangeData::IsNameValid(aNewName, GetViewData().GetDocument()))
-                    {
-                        case ScRangeData::IsNameValidType::NAME_INVALID_CELL_REF:
-                            pDocSh->ErrorMessageAsync(STR_ERR_NAME_INVALID_CELL_REF);
-                            break;
-                        case ScRangeData::IsNameValidType::NAME_INVALID_BAD_STRING:
-                            pDocSh->ErrorMessageAsync(STR_ERR_NAME_INVALID);
-                            break;
-                        case ScRangeData::IsNameValidType::NAME_VALID:
-                            if (!ScDBDocFunc(*pDocSh).RenameDBRange(aOldName, aNewName))
-                                pDocSh->ErrorMessageAsync(STR_MSSG_TABLE_RENAME_DUPLICATE);
-                            break;
-                    }
+                    if (TranslateId pNameError
+                        = ScDBDocFunc::GetTableNameError(aNewName, GetViewData().GetDocument()))
+                        pDocSh->ErrorMessageAsync(pNameError);
+                    else if (!ScDBDocFunc(*pDocSh).RenameDBRange(aOldName, aNewName))
+                        pDocSh->ErrorMessageAsync(STR_MSSG_TABLE_RENAME_DUPLICATE);
                 }
             }
             pDlg->disposeOnce();
