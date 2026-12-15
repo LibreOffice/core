@@ -1214,8 +1214,63 @@ body button:not(.ui-corner-all):not(.button):not(.button-primary):not(.unobutton
 	box-sizing: border-box;
 }
 
+/* An engine menu has the spacing and font size of the document's context menu. The !important
+   outweighs the one of .jsdialog.one-child-popup. */
 #__MENU__.ui-treeview {
 	min-height: min-content;
+	padding: var(--spacing-s) 0 !important;
+	font-size: var(--default-font-size);
+}
+
+#__MENU__.ui-treeview:focus-within {
+	outline: none;
+}
+
+#__MENU__ .ui-treeview-entry {
+	padding: 5px 22px !important;
+}
+
+#__MENU__ .ui-treeview-entry:focus-visible {
+	outline: 2px solid var(--color-primary);
+	outline-offset: -2px;
+}
+
+/* A menu with icons has the row, icon and text sizes of the document's context menu. */
+#__MENU__.ui-treeview:has(.ui-treeview-icon-column) {
+	grid-template-columns: min-content 1fr;
+	padding: 0 !important;
+}
+
+#__MENU__:has(.ui-treeview-icon-column) .ui-treeview-entry {
+	min-height: calc(var(--btn-size) + var(--spacing-xs));
+	padding: 0 !important;
+}
+
+#__MENU__:has(.ui-treeview-icon-column) .ui-treeview-entry > div {
+	align-self: center;
+	align-items: center;
+	width: auto;
+	margin: 0;
+	padding: 0;
+}
+
+#__MENU__:has(.ui-treeview-icon-column) .ui-treeview-entry > div:not(.ui-treeview-icon-column) {
+	padding-inline: calc(var(--spacing-s) + var(--spacing-xs)) calc(var(--spacing-xl) + var(--spacing-s));
+}
+
+/* A disabled entry has the text colour of a disabled entry of the document's context menu. */
+#__MENU__ .ui-treeview-entry.disabled {
+	background-color: transparent !important;
+	color: var(--color-text-disabled) !important;
+}
+
+#__MENU__ .ui-treeview-entry.disabled img.ui-treeview-icon {
+	opacity: 0.5;
+}
+
+/* The size and the border of the icon are in the rules of the document's context menu icon. */
+#__MENU__ img.ui-treeview-icon {
+	margin: 0;
 }
 
 .ui-treeview * {
@@ -2510,14 +2565,16 @@ img.ui-combobox-value-preview {
 	padding: 0 6px;
 }
 
-.ui-combobox-icon {
+.ui-combobox-icon,
+#__MENU__ img.ui-treeview-icon {
 	background-repeat: no-repeat !important;
 	width: var(--btn-size);
 	height: var(--btn-size);
 }
 
 /* these rules are for custom rendering like font previews */
-.ui-combobox-entry img {
+.ui-combobox-entry img,
+#__MENU__ img.ui-treeview-icon {
 	border: 1px solid transparent;
 	max-height: 24px; /* required for hidpi*/
 }

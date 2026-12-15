@@ -42,5 +42,8 @@ describe(['tagdesktop'], 'Sidebar tests', function() {
 		cy.cGet('#__MENU__').contains('.ui-treeview-cell-text-content', 'Edit Style').should('exist');
 		cy.cGet('#__MENU__ .ui-treeview-entry').should('have.length', 2);
 		cy.cGet('#__MENU__ .ui-treeview-entry.disabled').should('not.exist');
+		// The menu has no icons, so an entry is its text and nothing else.
+		cy.cGet('#__MENU__ .ui-treeview-entry > div').should('have.length', 2);
+		cy.cGet('#__MENU__ img.ui-treeview-icon').should('not.exist');
 	});
 });

@@ -755,7 +755,10 @@ class TreeViewControl {
 		if (entry.selected === true) this.selectEntry(tr, selectionElement, false);
 
 		const disabled = entry.enabled === false;
-		if (disabled) window.L.DomUtil.addClass(tr, 'disabled');
+		if (disabled) {
+			window.L.DomUtil.addClass(tr, 'disabled');
+			tr.setAttribute('aria-disabled', 'true');
+		}
 
 		if (entry.ondemand || entry.collapsed) {
 			window.L.DomUtil.addClass(tr, 'collapsed');
@@ -1341,7 +1344,9 @@ class TreeViewControl {
 				expander.click();
 				preventDef = true;
 			} else if (event.key === 'Enter') {
-				if (this._singleClickActivate) clickFunction(event);
+				// In a menu Enter chooses the entry, as a click does.
+				if (this._singleClickActivate || TreeViewControl.isMenu(data))
+					clickFunction(event);
 				else doubleClickFunction(event);
 
 				if (selectionElement) selectionElement.click();
@@ -2295,7 +2300,8 @@ class TreeViewControl {
 			nextElement.focus();
 		}
 
-		if (data.serverSyncSelection !== false) {
+		// In a menu a select is the choice of the entry, so the arrow keys only move the focus.
+		if (data.serverSyncSelection !== false && !TreeViewControl.isMenu(data)) {
 			(builder as any).callback(
 				'treeview',
 				'select',
@@ -2816,10 +2822,12 @@ class TreeViewControl {
 	) {
 		// A menu lists only the actions that apply to the entry it was opened on,
 		// the same as the document context menu, so the loop skips a disabled entry.
-		const isMenu = TreeViewControl.isMenu(data);
+		const hideDisabled =
+			TreeViewControl.isMenu(data) &&
+			!TreeViewControl.menuShowsDisabled(entries);
 
 		for (const index in entries) {
-			if (isMenu && entries[index].enabled === false) continue;
+			if (hideDisabled && entries[index].enabled === false) continue;
 			if (entries[index].selected) selection.hasSelectedEntry = true;
 			this.fillEntry(data, entries[index], builder, level, parent, selection);
 		}
@@ -2984,6 +2992,40 @@ class TreeViewControl {
 	static isMenu(data: TreeWidgetJSON): boolean {
 		if (data.type === 'menu') return true;
 		return false;
+	}
+
+	// Whether a menu shows its disabled entries. A menu lists only the actions that apply to
+	// the entry it was opened on. A menu with no enabled entry shows them all greyed.
+	static menuShowsDisabled(entries: Array<TreeEntryJSON>): boolean {
+		return !entries.some((entry) => entry.enabled !== false);
+	}
+
+	// Icons for the entries of the engine menus, by entry id.
+	static menuEntryIcons: { [row: string]: string } = {
+		rename: 'lc_rename.svg',
+		delete: 'lc_delete.svg',
+	};
+
+	// Puts an icon in front of the text when every entry that the menu shows has an icon.
+	static withMenuIcons(data: TreeWidgetJSON): TreeWidgetJSON {
+		const icons = TreeViewControl.menuEntryIcons;
+		const entries = data.entries || [];
+		const showsDisabled = TreeViewControl.menuShowsDisabled(entries);
+		const shown = entries.filter(
+			(entry) => showsDisabled || entry.enabled !== false,
+		);
+		if (!shown.length || !shown.every((entry) => icons[entry.row])) return data;
+
+		return {
+			...data,
+			entries: entries.map((entry) => ({
+				...entry,
+				columns: [
+					{ collapsed: icons[entry.row] || '' },
+					...(entry.columns || []),
+				],
+			})),
+		};
 	}
 
 	static isAutoFilter(data: TreeWidgetJSON): boolean {
@@ -3347,6 +3389,8 @@ JSDialog.treeView = function (
 	data: TreeWidgetJSON,
 	builder: JSBuilder,
 ) {
+	if (TreeViewControl.isMenu(data)) data = TreeViewControl.withMenuIcons(data);
+
 	const entryTexts: { [row: string]: string } = {};
 	let hasRenderer = !!data.customEntryRenderer;
 	const collectEntryTexts = (entries: Array<TreeEntryJSON>) => {
