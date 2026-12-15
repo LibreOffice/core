@@ -922,7 +922,7 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
             const sal_uInt64 nSince = bDelta ? sal_uInt64(nFrom) : 0;
             for (auto& [rKey, rBlock] : rState.maBlocks)
             {
-                if (isPushed(rBlock, nSince) && !rBlock.mbContentHeld)
+                if (isPushed(rBlock, nSince) && rBlock.maPacked.empty())
                     resolveBlock(rState, rKey);
             }
         }
@@ -1110,7 +1110,7 @@ void VectorContent::writeBlockEntry(tools::JsonWriter& rWriter, const SheetState
                                                                 size_t nPart)
     {
         if (!oParts)
-            oParts = unpackContent(rBlock);
+            oParts = rBlock.maPacked.unpack();
         const OString aContent = nPart < oParts->size() ? (*oParts)[nPart] : OString();
         rTextStyles.insert(rPart.maTextStyles.begin(), rPart.maTextStyles.end());
         rWriter.put("version", sal_Int64(rPart.mnVersion));
@@ -1398,7 +1398,7 @@ sal_uInt64 VectorContent::contentHash(std::string_view rContent)
     return std::hash<std::string_view>{}(rContent);
 }
 
-void VectorContent::packContent(BlockState& rBlock, const std::vector<OString>& rParts)
+void VectorContent::PackedParts::pack(const std::vector<OString>& rParts)
 {
     OStringBuffer aJoined;
     std::vector<sal_Int32> aPartEnds;
@@ -1409,44 +1409,40 @@ void VectorContent::packContent(BlockState& rBlock, const std::vector<OString>& 
         aPartEnds.push_back(aJoined.getLength());
     }
 
+    constexpr int zstdCompressionLevel = 3;
     std::vector<char> aPacked(ZSTD_compressBound(aJoined.getLength()));
-    const size_t nPacked = ZSTD_compress(aPacked.data(), aPacked.size(), aJoined.getStr(),
-                                         aJoined.getLength(), constContentCompressionLevel);
+    const std::size_t nPacked = ZSTD_compress(aPacked.data(), aPacked.size(), aJoined.getStr(),
+                                              aJoined.getLength(), zstdCompressionLevel);
+
     if (ZSTD_isError(nPacked))
     {
-        // Without its content the block is built again whole when it is asked for.
-        SAL_WARN("sc", "VectorContent: compressing a block failed: " << ZSTD_getErrorName(nPacked));
-        rBlock.maPacked = std::vector<char>();
-        rBlock.maPartEnds.clear();
-        rBlock.mnContentBytes = 0;
-        rBlock.mbContentHeld = false;
+        SAL_WARN("sc", "PackedParts::pack: failed to compress a block: " << ZSTD_getErrorName(nPacked));
+        clear();
         return;
     }
     aPacked.resize(nPacked);
     aPacked.shrink_to_fit();
-    rBlock.maPacked = std::move(aPacked);
-    rBlock.maPartEnds = std::move(aPartEnds);
-    rBlock.mnContentBytes = nPacked;
-    rBlock.mbContentHeld = true;
+    maBytes = std::move(aPacked);
+    maEnds = std::move(aPartEnds);
 }
 
-std::vector<OString> VectorContent::unpackContent(const BlockState& rBlock)
+std::vector<OString> VectorContent::PackedParts::unpack() const
 {
-    if (!rBlock.mbContentHeld || rBlock.maPartEnds.empty())
+    if (maBytes.empty() || maEnds.empty())
         return {};
-    const sal_Int32 nSize = rBlock.maPartEnds.back();
+    const sal_Int32 nSize = maEnds.back();
     std::vector<char> aJoined(nSize);
-    const size_t nUnpacked = ZSTD_decompress(aJoined.data(), aJoined.size(),
-                                             rBlock.maPacked.data(), rBlock.maPacked.size());
+    const std::size_t nUnpacked
+        = ZSTD_decompress(aJoined.data(), aJoined.size(), maBytes.data(), maBytes.size());
     if (ZSTD_isError(nUnpacked) || nUnpacked != o3tl::make_unsigned(nSize))
     {
-        SAL_WARN("sc", "VectorContent: the content of a block does not decompress");
-        return std::vector<OString>(rBlock.maPartEnds.size());
+        SAL_WARN("sc", "PackedParts::unpack: failed to uncompress a block");
+        return std::vector<OString>(maEnds.size());
     }
     std::vector<OString> aParts;
-    aParts.reserve(rBlock.maPartEnds.size());
+    aParts.reserve(maEnds.size());
     sal_Int32 nStart = 0;
-    for (const sal_Int32 nEnd : rBlock.maPartEnds)
+    for (const sal_Int32 nEnd : maEnds)
     {
         aParts.emplace_back(aJoined.data() + nStart, nEnd - nStart);
         nStart = nEnd;
@@ -1454,12 +1450,18 @@ std::vector<OString> VectorContent::unpackContent(const BlockState& rBlock)
     return aParts;
 }
 
+void VectorContent::PackedParts::clear()
+{
+    maBytes = std::vector<char>();
+    maEnds.clear();
+}
+
 size_t VectorContent::heldContentBytes() const
 {
     size_t nBytes = 0;
     for (const auto& rSheet : maSheets)
         for (const auto& rEntry : rSheet.second.maBlocks)
-            nBytes += rEntry.second.mnContentBytes;
+            nBytes += rEntry.second.maPacked.size();
     return nBytes;
 }
 
@@ -1471,10 +1473,10 @@ void VectorContent::dropOldContent()
     {
         for (auto& [rKey, rBlock] : rSheet.second.maBlocks)
         {
-            if (!rBlock.mbContentHeld)
+            if (rBlock.maPacked.empty())
                 continue;
             aHeld.emplace_back(rBlock.mnLastUse, &rBlock);
-            nBytes += rBlock.mnContentBytes;
+            nBytes += rBlock.maPacked.size();
         }
     }
     if (nBytes <= mnHeldContentBudget)
@@ -1486,11 +1488,8 @@ void VectorContent::dropOldContent()
         if (nBytes <= mnHeldContentBudget)
             break;
         BlockState& rBlock = *rUse.second;
-        rBlock.maPacked = std::vector<char>();
-        rBlock.maPartEnds.clear();
-        nBytes -= rBlock.mnContentBytes;
-        rBlock.mnContentBytes = 0;
-        rBlock.mbContentHeld = false;
+        nBytes -= rBlock.maPacked.size();
+        rBlock.maPacked.clear();
     }
 }
 
@@ -1498,7 +1497,7 @@ void VectorContent::resolveBlock(SheetState& rState, const BlockKey& rKey, sal_u
 {
     auto aIterator = rState.maBlocks.find(rKey);
     if (aIterator != rState.maBlocks.end() && !aIterator->second.dirty()
-        && aIterator->second.mbContentHeld)
+        && !aIterator->second.maPacked.empty())
     {
         aIterator->second.mnLastUse = ++mnUseCount;
         return;
@@ -1510,7 +1509,7 @@ void VectorContent::resolveBlock(SheetState& rState, const BlockKey& rKey, sal_u
     // content was dropped is built whole, to hold it again.
     BlockState& rBlock = rState.maBlocks[rKey];
     sal_uInt64 nBuiltRows = constAllRows;
-    if (rBlock.mnVersion != 0 && rBlock.mbContentHeld)
+    if (rBlock.mnVersion != 0 && !rBlock.maPacked.empty())
     {
         nBuiltRows = rBlock.mnDirtyRows & nRows;
         if (nBuiltRows == 0)
@@ -1539,7 +1538,7 @@ void VectorContent::resolveBlock(SheetState& rState, const BlockKey& rKey, sal_u
 
     // The held content tells whether a part changed, or its hash where the content was dropped.
     // Part 0 is the borders, and part n + 1 row n.
-    std::vector<OString> aParts = unpackContent(rBlock);
+    std::vector<OString> aParts = rBlock.maPacked.unpack();
     const size_t nHeldParts = aParts.size();
     auto isChanged = [&aParts, nHeldParts](size_t nPart, const EntryState& rOld,
                                            const EntryState& rNew)
@@ -1573,7 +1572,7 @@ void VectorContent::resolveBlock(SheetState& rState, const BlockKey& rKey, sal_u
             takeContent(nIndex + 1, rBlock.maRows[nIndex], aContent.maRows[nIndex]);
     }
     takeContent(0, rBlock.maBorders, aContent.maBorders);
-    packContent(rBlock, aParts);
+    rBlock.maPacked.pack(aParts);
     rBlock.mnLastUse = ++mnUseCount;
 
     // Changed parts take the next version. A new empty block takes it too, so a client can hold it.

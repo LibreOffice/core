@@ -171,8 +171,6 @@ public:
 private:
     using BlockKey = std::pair<sal_Int32, sal_Int32>;
 
-    /// The zstd level the held block JSON is compressed at, the one the kit sends answers with.
-    static constexpr int constContentCompressionLevel = 3;
     /// Every row of a block, as one bit for each row.
     static constexpr sal_uInt64 constAllRows = ~sal_uInt64(0);
     static_assert(constBlockRows == 64, "the rows of a block are bits of a sal_uInt64");
@@ -199,6 +197,37 @@ private:
         SCCOL mnLastColumn = 0;
     };
 
+    /**
+     * Stores several byte sequences, or parts, joined and compressed as one
+     * buffer.
+     */
+    class PackedParts
+    {
+    public:
+        /**
+         * Join the parts, compress them as one and store the result. A
+         * failed compression leaves the object empty.
+         */
+        void pack(const std::vector<OString>& rParts);
+
+        /**
+         * Decompress the stored buffer and split it into its parts. Return no
+         * parts when nothing is stored.
+         */
+        std::vector<OString> unpack() const;
+
+        void clear();
+        bool empty() const { return maBytes.empty(); }
+
+        /** Get the size of stored compressed bytes. */
+        std::size_t size() const { return maBytes.size(); }
+
+    private:
+        std::vector<char> maBytes;
+        /** End offsets of the uncompressed parts. */
+        std::vector<sal_Int32> maEnds;
+    };
+
     struct BlockState
     {
         /// The newest version of the parts of the block, its objects included.
@@ -216,17 +245,17 @@ private:
         /// The block was named stale since rows of it were last marked, so the clients know to ask
         /// for it: by a push, or by the answer that first wrote it, when only that client held it.
         bool mbStaleSent = false;
-        /// The JSON of the parts is held. It is dropped from the blocks used longest ago.
-        bool mbContentHeld = false;
         /// The use count of the document when the block was last built or asked for.
         sal_uInt64 mnLastUse = 0;
-        /// The bytes of the compressed JSON held, 0 once it was dropped.
-        size_t mnContentBytes = 0;
-        /// The JSON of the borders and of every row, one after the other, compressed as one. The
-        /// parts of a block repeat each other, so together they compress several times better.
-        std::vector<char> maPacked;
-        /// Where each part ends in the JSON before it was compressed, the borders first.
-        std::vector<sal_Int32> maPartEnds;
+        /**
+         * JSON parts of the block. The first part stores the borders,
+         * and each part after it stores one row:
+         *
+         *   {borders}{row 0}{row 1} ... {row 63}
+         *
+         * If a row has nothing to draw, no bytes are stored.
+         */
+        PackedParts maPacked;
         /// The JSON of the range the cells of the block cover.
         OString maBounds;
         /// The version and hash of the borders of the whole block, whose JSON is in maPacked. A
@@ -447,10 +476,6 @@ private:
     /// and give the changed parts a new version. Of a held block and of a new one only the rows
     /// in nRows are built, and the other changed rows stay marked.
     void resolveBlock(SheetState& rState, const BlockKey& rKey, sal_uInt64 nRows = constAllRows);
-    /// Hold the JSON of the parts of the block, the borders first, compressed as one.
-    static void packContent(BlockState& rBlock, const std::vector<OString>& rParts);
-    /// The JSON of the parts the block holds, the borders first. Empty when none is held.
-    static std::vector<OString> unpackContent(const BlockState& rBlock);
     /// Drop the JSON of the blocks used longest ago, of any sheet, beyond the budget.
     void dropOldContent();
     static sal_uInt64 contentHash(std::string_view rContent);
