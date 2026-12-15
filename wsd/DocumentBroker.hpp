@@ -2602,8 +2602,9 @@ private:
                        const std::string& wopiBaseFileName, bool again,
                        std::function<void(FilePlugin::Access, bool)> onSignedIn);
     /// Asks the user of session, which has the document, to sign in again, and then uploads
-    /// the document when refusedFileTime is still the file that the file plugin refused.
-    /// refusedFileTime is empty when the plugin refused another upload, which is not sent again.
+    /// the document while the file plugin's refusal of its newest file stands.
+    /// refusedFileTime is empty when the plugin refused a Save As or an export, which is not sent
+    /// again.
     void signInAgainThroughFilePlugin(const std::shared_ptr<ClientSession>& session,
                                       std::chrono::system_clock::time_point refusedFileTime);
     void answerFilePluginSignInAgain(const std::shared_ptr<ClientSession>& session,
@@ -2774,6 +2775,13 @@ private:
     /// (Precondition Required) or by the file plugin, or the epoch when there is none. A file with
     /// this time or an older one is not sent again.
     std::chrono::system_clock::time_point _refusedUploadFileTime;
+
+    /// Whether the file plugin refused the file of _refusedUploadFileTime, rather than the host.
+    bool _refusedByFilePlugin = false;
+
+    /// The session whose user signed in again after the file plugin refused the document, so the
+    /// retry of that upload goes under this user, as the plugin decides by the user.
+    std::weak_ptr<ClientSession> _uploaderAfterSignIn;
 
     /// True while the upload in flight, or the last one, uses an access token that has expired or
     /// that the host has rejected.

@@ -1090,6 +1090,156 @@ public:
     }
 };
 
+/// A user signs in, and the credential that they get has expired by the time that they save:
+/// test/data/file-plugin-signin refuses the credential "expired" on the way out, with
+/// signin=again. The user is asked to sign in again over the loaded document, and once they have
+/// a working credential the refused file reaches storage, without a second save.
+class UnitWOPIFilePluginSignInAgain : public WopiTestServer
+{
+    STATE_ENUM(Phase, Load, WaitSignIn, AnswerSignIn, WaitLoaded, WaitModified, WaitSignInAgain,
+               AnswerSignInAgain, WaitUpload, Done);
+    // Changed by the hooks on the document broker's thread and by invokeWSDTest().
+    std::atomic<Phase> _phase;
+
+    std::atomic<int> _signedIn;
+
+    std::mutex _stateMutex;
+    /// The state of the sign-in that the client was asked for.
+    std::string _signInState;
+
+public:
+    UnitWOPIFilePluginSignInAgain()
+        : WopiTestServer("UnitWOPIFilePluginSignInAgain")
+        , _phase(Phase::Load)
+        , _signedIn(0)
+    {
+    }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        WopiTestServer::configure(config);
+
+        useFilePlugin(config, TDOC "/file-plugin-signin");
+    }
+
+    bool onFilterSendWebSocketMessage(const std::string_view message, const WSOpCode /*code*/,
+                                      const bool /*flush*/, int& /*unitReturn*/) override
+    {
+        if (message.starts_with("signin: "))
+        {
+            TST_LOG("Sign-in: [" << message << ']');
+            const bool again = message.ends_with(" again");
+            const std::size_t start = message.find("state=");
+            LOK_ASSERT_MESSAGE("Expected the state in the address",
+                               start != std::string_view::npos);
+            const std::string_view state = message.substr(start + 6);
+            {
+                std::lock_guard<std::mutex> lock(_stateMutex);
+                _signInState = std::string(state.substr(0, state.find(' ')));
+            }
+
+            if (_phase == Phase::WaitSignIn)
+            {
+                LOK_ASSERT_MESSAGE("Expected the first sign-in", !again);
+                TRANSITION_STATE(_phase, Phase::AnswerSignIn);
+            }
+            else
+            {
+                LOK_ASSERT_STATE(_phase, Phase::WaitSignInAgain);
+                LOK_ASSERT_MESSAGE("Expected a sign-in over the loaded document", again);
+                TRANSITION_STATE(_phase, Phase::AnswerSignInAgain);
+            }
+        }
+        else if (message.starts_with("signedin:"))
+            ++_signedIn;
+        else if (message.starts_with("signinfailed:") ||
+                 message.find("kind=savefailed") != std::string_view::npos)
+            failTest("Unexpected [" + std::string(message) + ']');
+
+        return false;
+    }
+
+    bool onDocumentLoaded(const std::string& message) override
+    {
+        TST_LOG("Loaded: [" << message << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitLoaded);
+        LOK_ASSERT_EQUAL(1, _signedIn.load());
+
+        TRANSITION_STATE(_phase, Phase::WaitModified);
+        WSD_CMD("key type=input char=97 key=0");
+        WSD_CMD("key type=up char=0 key=512");
+
+        return true;
+    }
+
+    bool onDocumentModified(const std::string& message) override
+    {
+        TST_LOG("Modified: [" << message << ']');
+        LOK_ASSERT_STATE(_phase, Phase::WaitModified);
+
+        TRANSITION_STATE(_phase, Phase::WaitSignInAgain);
+        WSD_CMD("save dontTerminateEdit=0 dontSaveIfUnmodified=0");
+
+        return true;
+    }
+
+    void onDocumentUploaded(bool success) override
+    {
+        TST_LOG("Uploaded: " << (success ? "success" : "failure"));
+        if (!success)
+        {
+            // The refusal of the expired credential, before the sign-in is asked for.
+            LOK_ASSERT_STATE(_phase, Phase::WaitSignInAgain);
+            return;
+        }
+
+        LOK_ASSERT_STATE(_phase, Phase::WaitUpload);
+        LOK_ASSERT_EQUAL(2, _signedIn.load());
+        LOK_ASSERT_MESSAGE("Expected the modified document: [" + getFileContent() + ']',
+                           getFileContent().find("aHello") != std::string::npos);
+
+        TRANSITION_STATE(_phase, Phase::Done);
+        passTest("The refused file was uploaded after the user signed in again");
+    }
+
+    void invokeWSDTest() override
+    {
+        switch (_phase)
+        {
+            case Phase::Load:
+            {
+                TRANSITION_STATE(_phase, Phase::WaitSignIn);
+
+                initWebsocket("/wopi/files/0?access_token=renewer");
+                WSD_CMD("load url=" + getWopiSrc());
+                break;
+            }
+            case Phase::AnswerSignIn:
+            case Phase::AnswerSignInAgain:
+            {
+                // The first credential has expired by the time of the save.
+                const bool again = _phase == Phase::AnswerSignInAgain;
+                TRANSITION_STATE(_phase, again ? Phase::WaitUpload : Phase::WaitLoaded);
+
+                std::string state;
+                {
+                    std::lock_guard<std::mutex> lock(_stateMutex);
+                    state = _signInState;
+                }
+                WSD_CMD("signin state=" + state + "&code=" + (again ? "renewed" : "expired"));
+                break;
+            }
+            case Phase::WaitSignIn:
+            case Phase::WaitLoaded:
+            case Phase::WaitModified:
+            case Phase::WaitSignInAgain:
+            case Phase::WaitUpload:
+            case Phase::Done:
+                break;
+        }
+    }
+};
+
 /// A user applies a security label and then changes it, and coolwsd tells the file plugin each
 /// time: test/data/file-plugin-label records the classifications it gets as arguments and the
 /// action and markings in its environment, and refuses the change for "label-refused". Its answer
@@ -1195,6 +1345,7 @@ UnitBase** unit_create_wsd_multi(void)
         new UnitWOPIFilePluginJoin("editor2", true),
         new UnitWOPIFilePluginJoin("refused", false),
         new UnitWOPIFilePluginSignInDocumentEnds(),
+        new UnitWOPIFilePluginSignInAgain(),
         new UnitWOPIFilePluginLabel("Allowed", "editor", TDOC "/file-plugin-label",
                                     "Allowed,Allowed"),
         new UnitWOPIFilePluginLabel("Refused", "label-refused", TDOC "/file-plugin-label",

@@ -1,10 +1,12 @@
 #!/bin/sh
-# A file plugin that passes documents through unchanged and has the user with the token "signer"
-# sign in, while other users need no sign-in. The sign-in window it gives leads nowhere, so that
-# user waits until the test ends.
+# A file plugin that passes documents through unchanged and has the users with the tokens "signer"
+# and "renewer" sign in, while other users need no sign-in. The sign-in window it gives leads
+# nowhere: "signer" waits until the test ends, and the test answers for "renewer" with the code
+# that becomes the credential. The credential "expired" is refused on the way out, and its user
+# has to sign in again.
 # Usage: file-plugin-signin version | file-plugin-signin join SOURCE |
 #        file-plugin-signin in SOURCE TARGET | file-plugin-signin out SOURCE TARGET NAME |
-#        file-plugin-signin signin start REDIRECT
+#        file-plugin-signin signin start REDIRECT | file-plugin-signin signin finish
 
 case "$1" in
 version)
@@ -13,17 +15,36 @@ version)
     ;;
 join)
     ;;
-in|out)
+in)
+    cat -- "$2" > "$3"
+    ;;
+out)
+    if [ "$FILE_PLUGIN_CREDENTIAL" = expired ]; then
+        echo signin=again
+        exit 77
+    fi
     cat -- "$2" > "$3"
     ;;
 signin)
-    [ "$2" = start ] || exit 2
-    if [ "$WOPI_ACCESS_TOKEN" != signer ]; then
-        echo signin=none
-        exit 0
-    fi
-    echo "url=https://idp.example/auth?state=$SIGNIN_STATE"
-    echo "pending=verifier"
+    case "$2" in
+    start)
+        case "$WOPI_ACCESS_TOKEN" in
+        signer|renewer) ;;
+        *)
+            echo signin=none
+            exit 0
+            ;;
+        esac
+        echo "url=https://idp.example/auth?state=$SIGNIN_STATE"
+        echo "pending=verifier"
+        ;;
+    finish)
+        echo "credential=${SIGNIN_CALLBACK##*code=}"
+        ;;
+    *)
+        exit 2
+        ;;
+    esac
     ;;
 *)
     exit 2

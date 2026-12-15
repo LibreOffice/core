@@ -4034,7 +4034,9 @@ void DocumentBroker::retryFailedUpload()
     {
         // Retry uploading, if the last one failed and we can try again. Only an
         // editable view with a valid token can upload.
-        const auto session = getWriteableSession();
+        std::shared_ptr<ClientSession> session = _uploaderAfterSignIn.lock();
+        if (!session || session->isRemoved())
+            session = getWriteableSession();
         if (session && session->isEditable() && session->getAuthorization().isValid())
         {
             checkAndUploadToStorage(session, /*justSaved=*/false);
@@ -4390,6 +4392,7 @@ void DocumentBroker::uploadToStorageInternal(const std::shared_ptr<ClientSession
     {
         // An upload of the document takes the newest saved file, so no upload waits any more.
         clearWaitingUpload();
+        _uploaderAfterSignIn.reset();
 #if !MOBILEAPP
         _labelGenerationUploading = _labelGenerationSaved;
 #endif
@@ -5001,6 +5004,7 @@ void DocumentBroker::handleUploadToStorageFailed(const StorageBase::UploadResult
             // A retry would send this file under whichever user can upload, so it waits for a
             // newer save, as a file that the host refused with 428 does.
             _refusedUploadFileTime = _uploadRequest->newFileModifiedLocalTime();
+            _refusedByFilePlugin = true;
         }
 
         if (session)
@@ -5046,6 +5050,7 @@ void DocumentBroker::handleUploadToStorageFailed(const StorageBase::UploadResult
             // refuses the same file again, and the next save writes a newer one, which is uploaded
             // as usual.
             _refusedUploadFileTime = _uploadRequest->newFileModifiedLocalTime();
+            _refusedByFilePlugin = false;
 
             // Tell the views that can upload, which are the ones that can act on it. A view that
             // may only comment or manage tracked changes uploads its edits too.
@@ -10128,21 +10133,27 @@ void DocumentBroker::answerFilePluginSignInAgain(const std::shared_ptr<ClientSes
         _signInWaits.erase(it);
     }
 
+    // The document still waits for an upload when the file plugin refused its newest file, for
+    // this user or for another one.
+    const bool uploadWaits =
+        _refusedUploadFileTime != std::chrono::system_clock::time_point() && _refusedByFilePlugin;
+
     if (access != FilePlugin::Access::Allowed)
     {
         session->sendTextFrame("signinfailed:");
-        // A Save As or an export that was refused has told its view already.
-        if (refusedFileTime != std::chrono::system_clock::time_point())
+        // A refused Save As or export has told its view already.
+        if (uploadWaits && refusedFileTime != std::chrono::system_clock::time_point())
             session->sendTextFrameAndLogError("error: cmd=storage kind=savefailed");
         return;
     }
 
-    if (refusedFileTime != std::chrono::system_clock::time_point() &&
-        refusedFileTime == _refusedUploadFileTime && !_storageManager.lastUploadSuccessful())
+    if (uploadWaits)
     {
         LOG_INF("Session [" << session->getId() << "] of docKey [" << _docKey
                             << "] signed in again. Retrying upload");
         _refusedUploadFileTime = std::chrono::system_clock::time_point();
+        // A throttled upload is retried later, still under this user.
+        _uploaderAfterSignIn = session;
         checkAndUploadToStorage(session, /*justSaved=*/false);
     }
 }
@@ -10221,9 +10232,15 @@ void DocumentBroker::answerFilePluginSignInStart(const std::string& sessionId, b
         LOG_INF("Session [" << sessionId << "] of docKey [" << _docKey << "] needs no sign-in");
         // With no sign-in to renew, a user whose upload was refused stays refused.
         if (wait.again)
+        {
             failFilePluginSignIn(sessionId);
-        else
-            allowFilePluginSignIn(sessionId);
+            return;
+        }
+
+        // The page of the sign-in that did not succeed hides.
+        if (retry)
+            wait.session->sendTextFrame("signedin:");
+        allowFilePluginSignIn(sessionId);
         return;
     }
 

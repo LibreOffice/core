@@ -2577,8 +2577,8 @@ shapeselectioncontent: <content>
 
 signedin:
 
-    The sign-in that "signin:" asked for succeeded. The load goes on, when the document is
-    not loaded.
+    The sign-in that "signin:" asked for succeeded, or the file plugin no longer asks for it.
+    The load goes on, when the document is not loaded.
 
 signinfailed:
 
