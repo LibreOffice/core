@@ -9,13 +9,6 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-/// A line of text and where it starts: its left end and its baseline, in twips.
-interface LinePlace {
-	text: string;
-	left: number;
-	baseline: number;
-}
-
 /// Where a press is, in twips, and the id of the text box that it lands in.
 interface PressOnTextBox {
 	x: number;
@@ -30,99 +23,29 @@ describe('Integration: starting a text edit against the engine', function () {
 
 	const KEY_ESCAPE = 1281;
 
-	/// How far a text line or caret shown here may lie from the engine's, in twips.
-	const TOLERANCE = 20;
-
-	/// A manager of the slides, with a measure for the text that the tests do not type.
-	/// The text of the engine comes with the advances of its glyphs.
-	class EditStartTestManager extends ImpressVectorManager {
-		protected _textMeasure(): cool.TextRunMeasure {
-			return (run, text) => text.length * (run.fontSize ?? 0) * 0.5;
-		}
-	}
-
+	let carets: EngineCaret;
 	let client: any;
 	let partId: string;
 	let viewId: number;
-	let saved: any;
 
 	before(async function () {
-		const { SocketClient } = require('../helper/SocketClient');
-		const { BASE_URL, sampleUrl } = require('../helper/Environment');
-		client = await SocketClient.connectAndLoad(
-			BASE_URL,
-			sampleUrl('impress-vector-typing.fodp'),
-		);
-		const status = await client.status();
-		partId = String(status.parts[0].part);
-		viewId = Number(status.viewid);
-		client.setClientPart(partId);
-
-		const anyApp = app as any;
-		saved = {
-			map: anyApp.map,
-			impress: anyApp.impress,
-			cursor: app.file.textCursor,
-			selections: (window as any).TextSelections,
-			sendMessage: anyApp.socket.sendMessage,
-		};
-		anyApp.map = {
-			_docLayer: {
-				_selectedPart: 0,
-				_viewId: viewId,
-				_onUpdateCursor() {},
-				_onCursorVisibleMsg(message: string) {
-					app.file.textCursor.visible = message === 'cursorvisible: true';
-				},
-			},
-		};
-		anyApp.impress = {
-			...anyApp.impress,
-			partList: [{ part: partId, mode: 0 }],
-		};
-		(window as any).TextSelections = { isActive: () => false };
-		// The tests leave out what the client code asks the engine for, such as fonts.
-		anyApp.socket.sendMessage = () => {};
+		carets = await EngineCaret.open(true);
+		client = carets.client;
+		partId = carets.partId;
+		viewId = carets.viewId;
 	});
 
 	after(function () {
-		const anyApp = app as any;
-		if (saved) {
-			anyApp.map = saved.map;
-			anyApp.impress = saved.impress;
-			anyApp.file.textCursor = saved.cursor;
-			(window as any).TextSelections = saved.selections;
-			anyApp.socket.sendMessage = saved.sendMessage;
-		}
-		if (client) client.close();
+		carets?.close();
 	});
 
 	afterEach(async function () {
 		cool.InputSequence.forget();
 		// Escape ends the edit, and a second one drops the selection.
-		const mark = client.mark();
 		client.pressKey(KEY_ESCAPE);
 		client.pressKey(KEY_ESCAPE);
-		await settled(mark);
+		await carets.quiet();
 	});
-
-	function near(actual: number, expected: number, what: string): void {
-		nodeassert.ok(
-			Math.abs(actual - expected) <= TOLERANCE,
-			what + ' is ' + actual + ', the engine has ' + expected,
-		);
-	}
-
-	/// Returns the messages after the mark, once the engine has sent nothing for a while.
-	async function settled(mark: number): Promise<any[]> {
-		let seen = client.messages.length;
-		for (let round = 0; round < 25; round++) {
-			await new Promise((resolve) => setTimeout(resolve, 400));
-			if (client.messages.length === seen) break;
-			seen = client.messages.length;
-		}
-		return client.messages.slice(mark);
-	}
 
 	/// The entry of the text edit of this view in the part, which the engine has to have sent.
 	function engineEditOf(data: any): any {
@@ -134,24 +57,13 @@ describe('Integration: starting a text edit against the engine', function () {
 		return edit;
 	}
 
-	/// The newest caret of this view among the messages.
-	function caretIn(messages: any[]): any {
-		const carets = messages.filter((message: any) =>
-			message.text.startsWith('invalidatecursor:'),
-		);
-		nodeassert.ok(carets.length, 'the engine reported no caret');
-		const text: string = carets[carets.length - 1].text;
-		return JSON.parse(text.substring(text.indexOf('{')));
-	}
-
-	/// Each line of the text of an entry: its text, its left end and its baseline, in twips.
-	/// Bullets and numbers are left out.
-	function linesOf(data: any, entry: any): LinePlace[] {
+	/// Each line of the text of an entry and where it starts. Bullets and numbers are left out.
+	function linesOf(data: any, entry: any): EngineCaret.Place[] {
 		const origin = VectorPartManagerBase.entryOrigin(data, entry) ?? {
 			x: 0,
 			y: 0,
 		};
-		const lines = new Map<number, LinePlace>();
+		const lines = new Map<number, EngineCaret.Place>();
 		for (const run of cool.TextRun.collect(entry.primitives)) {
 			const key = Math.round(run.baseline / 10);
 			const line = lines.get(key) ?? {
@@ -205,20 +117,11 @@ describe('Integration: starting a text edit against the engine', function () {
 		engineData: any,
 		engineEntry: any,
 	): void {
-		const expected = linesOf(engineData, engineEntry);
-		const actual = linesOf(data, entry);
-		nodeassert.deepStrictEqual(
-			actual.map((line) => line.text),
-			expected.map((line) => line.text),
+		EngineCaret.checkPlaces(
+			linesOf(data, entry),
+			linesOf(engineData, engineEntry),
+			'line',
 		);
-		expected.forEach((line, index) => {
-			near(
-				actual[index].baseline,
-				line.baseline,
-				'the baseline of line ' + index,
-			);
-			near(actual[index].left, line.left, 'the left end of line ' + index);
-		});
 	}
 
 	/// Starts the edit with a press that many characters into the text, here and then in the
@@ -234,7 +137,7 @@ describe('Integration: starting a text edit against the engine', function () {
 		);
 
 		app.file.textCursor = { visible: false } as any;
-		const manager = new EditStartTestManager();
+		const manager = new EngineSampleManager();
 		manager.handleVectorPrimitivesResponse(
 			await client.vectorPrimitives(partId),
 		);
@@ -252,7 +155,7 @@ describe('Integration: starting a text edit against the engine', function () {
 
 		const mark = client.mark();
 		client.click(press.x, press.y);
-		const engineCaret = caretIn(await settled(mark));
+		const engineCaret = await carets.settled(mark);
 		const after = await client.vectorPrimitives(partId);
 		const engineEdit = engineEditOf(after);
 		nodeassert.strictEqual(engineEdit.id, -2 - viewId);
@@ -260,16 +163,7 @@ describe('Integration: starting a text edit against the engine', function () {
 
 		checkLines(shown, shownEdit, after, engineEdit);
 
-		nodeassert.deepStrictEqual(shownCaret.logical, {
-			paragraph: Number(engineCaret.paragraph),
-			index: Number(engineCaret.index),
-		});
-		const [x, y, , height] = String(engineCaret.rectangle)
-			.split(',')
-			.map(Number);
-		near(shownCaret.rectangle.x1, x, 'the caret x');
-		near(shownCaret.rectangle.y1, y, 'the caret top');
-		near(shownCaret.rectangle.height, height, 'the caret height');
+		EngineCaret.checkCaret(shownCaret, engineCaret);
 	}
 
 	it('puts the caret where the engine does for a press in a line', async function () {
@@ -290,14 +184,13 @@ describe('Integration: starting a text edit against the engine', function () {
 	it('shows the text of an edit that ended here where the object draws it', async function () {
 		const before = await client.vectorPrimitives(partId);
 		const press = pressInto(before, 'First line', 3);
-		const mark = client.mark();
 		client.click(press.x, press.y);
-		await settled(mark);
+		await carets.quiet();
 		const during = await client.vectorPrimitives(partId);
 		const engineEdit = engineEditOf(during);
 
 		app.file.textCursor = { visible: true } as any;
-		const manager = new EditStartTestManager();
+		const manager = new EngineSampleManager();
 		manager.handleVectorPrimitivesResponse(during);
 		nodeassert.strictEqual(manager.endTextEditHere(), press.id);
 		nodeassert.ok(

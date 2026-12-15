@@ -39,6 +39,8 @@
 /// <reference path="../../mocha_tests/helper/requestCleanup.ts" />
 /// <reference path="./VectorPrimitiveSamples.ts"/>
 
+/// <reference path="./EngineCaret.ts"/>
+
 /// <reference path="./VectorPrimitiveRenderer.test.ts" />
 /// <reference path="./PredictedEnter.test.ts" />
 /// <reference path="./PredictedEditStart.test.ts" />
