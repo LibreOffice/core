@@ -5395,6 +5395,40 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellEditGoesOnWhileSpellingHoldsE
     pView->KillEditView(true);
 }
 
+// The theme can be switched while a chart is in edit mode.
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testThemeChangeInChartEditMode)
+{
+    svtools::EditableColorConfig aColorConfig;
+    aColorConfig.AddScheme(u"Dark"_ustr);
+
+    ScModelObj* pModelObj = createDoc("chartsel.ods");
+    auto* pTabViewShell = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
+    CPPUNIT_ASSERT(pTabViewShell);
+    const OUString aOldScheme(svtools::EditableColorConfig().GetCurrentSchemeName());
+    comphelper::ScopeGuard aRestoreScheme(
+        [this, aOldScheme]
+        {
+            dispatchCommand(mxComponent, u".uno:ChangeTheme"_ustr,
+                            comphelper::InitPropertySequence(
+                                { { u"NewTheme"_ustr, cpo::uno::Any(aOldScheme) } }));
+        });
+
+    SdrPage* pPage = pModelObj->GetDocument()->GetDrawLayer()->GetPage(0);
+    auto* pChart = dynamic_cast<SdrOle2Obj*>(pPage->GetObj(0));
+    CPPUNIT_ASSERT(pChart);
+    pTabViewShell->ActivateObject(pChart, embed::EmbedVerbs::MS_OLEVERB_PRIMARY);
+    Scheduler::ProcessEventsToIdle();
+
+    KitChartHelper(pTabViewShell)
+        .Dispatch(u".uno:ChangeTheme"_ustr,
+                  comphelper::InitPropertySequence(
+                      { { u"NewTheme"_ustr, cpo::uno::Any(u"Dark"_ustr) } }));
+
+    // Without the accompanying fix in place, this test would have failed, the sheet refused the
+    // command while the chart was active and the view stayed light.
+    CPPUNIT_ASSERT_EQUAL(";Dark"_ostr, pModelObj->getViewRenderState());
+}
+
 // A change below the Accepted row of the Manage Changes dialog has no expander, so a request to
 // expand it leaves the dialog open and adds no row.
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testManageChangesExpandAcceptedChange)

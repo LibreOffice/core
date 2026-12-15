@@ -26,6 +26,7 @@
 #include "ShapeController.hxx"
 #include <ChartModel.hxx>
 
+#include <com/sun/star/frame/Desktop.hpp>
 #include <com/sun/star/frame/XDispatchProvider.hpp>
 #include <com/sun/star/view/XSelectionSupplier.hpp>
 #include <osl/diagnose.h>
@@ -78,8 +79,7 @@ Reference< frame::XDispatch > CommandDispatchContainer::getDispatchForURL(
     static const o3tl::sorted_vector< std::u16string_view >  s_aContainerDocumentCommands {
         u"AddDirect",    u"NewDoc",             u"Open",
         u"Save",         u"SaveAs",             u"SendMail",
-        u"EditDoc",      u"ExportDirectToPDF",  u"PrintDefault",
-        u"ChangeTheme", };
+        u"EditDoc",      u"ExportDirectToPDF",  u"PrintDefault", };
 
     if (auto aIt = m_aCachedDispatches.find(rURL.Complete); aIt != m_aCachedDispatches.end())
         return aIt->second;
@@ -113,6 +113,13 @@ Reference< frame::XDispatch > CommandDispatchContainer::getDispatchForURL(
             m_aCachedDispatches[u".uno:ModifiedStatus"_ustr].set(pDispatch);
             m_aToBeDisposedDispatches.push_back(pDispatch);
             return pDispatch;
+        }
+        if (rURL.Path == "ChangeTheme" || rURL.Path == "InvertBackground")
+        {
+            Reference< frame::XDesktop > xDesktop = frame::Desktop::create( m_xContext );
+            Reference< frame::XDispatch > xDispatch = xDesktop->queryDispatch( rURL, OUString(), 0 );
+            m_aCachedDispatches[rURL.Complete].set(xDispatch);
+            return xDispatch;
         }
         if (s_aContainerDocumentCommands.contains(rURL.Path))
         {
