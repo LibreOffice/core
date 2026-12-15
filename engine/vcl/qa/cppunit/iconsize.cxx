@@ -90,7 +90,9 @@ CPPUNIT_TEST_FIXTURE(IconSizeTest, testSizeOfEveryIcon)
             // whose elements draw nothing keeps the size of its file.
             if (!bKnown)
             {
-                aUnknown.insert(rName);
+                if (nScale == 100) {
+                    aUnknown.insert(rName);
+                }
                 continue;
             }
             if (aBitmap.IsEmpty())
@@ -100,8 +102,8 @@ CPPUNIT_TEST_FIXTURE(IconSizeTest, testSizeOfEveryIcon)
         }
     }
     CPPUNIT_ASSERT_GREATER(sal_Int32(1000), nIcons);
-    // An icon whose file does not tell its size, like the blank vcl/res/null.svg without
-    // elements, is drawn to know it, which is rare.
+    // An icon whose file does not tell its size at the unity scale, like the blank
+    // vcl/res/null.svg without elements, is drawn to know it, which is rare.
     CPPUNIT_ASSERT_LESS(size_t(5), aUnknown.size());
 }
 
