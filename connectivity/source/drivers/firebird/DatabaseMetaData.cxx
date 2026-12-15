@@ -1306,7 +1306,9 @@ uno::Reference< XResultSet > SAL_CALL ODatabaseMetaData::getColumns(
         "relfields.RDB$FIELD_NAME, "    // 2
         "relfields.RDB$DESCRIPTION,"    // 3
         "relfields.RDB$DEFAULT_VALUE, " // 4
-        "relfields.RDB$FIELD_POSITION, "// 5
+        "(SELECT COUNT(*) FROM RDB$RELATION_FIELDS relfields2 "
+        "WHERE relfields2.RDB$RELATION_NAME = relfields.RDB$RELATION_NAME "
+        "AND relfields2.RDB$FIELD_POSITION <= relfields.RDB$FIELD_POSITION), " // 5
         "fields.RDB$FIELD_TYPE, "       // 6
         "fields.RDB$FIELD_SUB_TYPE, "   // 7
         "fields.RDB$FIELD_LENGTH, "     // 8
@@ -1347,7 +1349,7 @@ uno::Reference< XResultSet > SAL_CALL ODatabaseMetaData::getColumns(
 
         queryBuf.append(sAppend.replaceAll("%", columnNamePattern));
     }
-
+    queryBuf.append(" ORDER BY relfields.RDB$FIELD_POSITION");
     OUString query = queryBuf.makeStringAndClear();
 
     uno::Reference< XStatement > statement = m_pConnection->createStatement();
@@ -1474,12 +1476,7 @@ uno::Reference< XResultSet > SAL_CALL ODatabaseMetaData::getColumns(
             aCurrentRow[16] = new ORowSetValueDecorator(sal_Int32(0));
         }
         // 17. Index of column
-        {
-            short nColumnNumber = xRow->getShort(5);
-            // Firebird stores column numbers beginning with 0 internally
-            // SDBC expects column numbering to begin with 1.
-            aCurrentRow[17] = new ORowSetValueDecorator(sal_Int32(nColumnNumber + 1));
-        }
+        aCurrentRow[17] = new ORowSetValueDecorator(xRow->getInt(5));
         // 18. Is nullable
         if (xRow->getShort(9))
         {
