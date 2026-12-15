@@ -152,6 +152,8 @@ private:
     rtl::Reference< SvXMLImport > mrImport;
     rtl::Reference< sax_fastparser::FastAttributeList > mxFastAttributes;
     std::stack<sal_uInt16> maDefaultNamespaces;
+    enum class DocumentState { NotStarted, Open, Ended };
+    DocumentState meDocumentState;
 
 public:
     SvXMLLegacyToFastDocHandler( rtl::Reference< SvXMLImport > xImport );
