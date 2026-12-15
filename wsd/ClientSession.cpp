@@ -6637,6 +6637,36 @@ ClientSession::handleOpenDocKitToClientMessage(const std::shared_ptr<Message>& p
     return std::nullopt;
 }
 
+namespace
+{
+/// Answer a convert-to request with 500, and with the kind of the failure in X-ERROR-KIND.
+void sendConversionFailure(const std::shared_ptr<StreamSocket>& socket, std::string errorKind)
+{
+    http::Response response(http::StatusCode::InternalServerError);
+    response.set("X-ERROR-KIND", std::move(errorKind));
+    socket->sendAndShutdown(response);
+}
+} // namespace
+
+void ClientSession::failConversion(const std::string& errorKind)
+{
+    // A request with a responder gets its outcome through the responder.
+    if (_convertResponders)
+        return;
+
+    // A socket that is shutting down has already had its answer.
+    const std::shared_ptr<StreamSocket> saveAsSocket = _saveAsSocket.lock();
+    if (!saveAsSocket || saveAsSocket->isShutdownSignalled())
+        return;
+
+    LOG_WRN("Answering an unfinished conversion request with the failure [" << errorKind << ']');
+    sendConversionFailure(saveAsSocket, errorKind);
+
+    // Forget the socket once the request has been answered, so a late result from
+    // the Kit doesn't send a second answer.
+    _saveAsSocket.reset();
+}
+
 void ClientSession::failPendingResponder(const std::string& message)
 {
     if (!_convertResponders)
@@ -6748,11 +6778,7 @@ void ClientSession::abortConversion(const std::shared_ptr<DocumentBroker>& docBr
         }
     }
     else
-    {
-        http::Response response(http::StatusCode::InternalServerError);
-        response.set("X-ERROR-KIND", std::move(errorKind));
-        saveAsSocket->sendAndShutdown(response);
-    }
+        sendConversionFailure(saveAsSocket, std::move(errorKind));
 
     // Conversion failed, cleanup fake session.
     LOG_DBG("Removing save-as ClientSession after conversion error.");
@@ -6934,9 +6960,7 @@ bool ClientSession::handleSaveAs(const std::shared_ptr<Message>& payload,
         {
             // The conversion produced no file, so the client gets an error status.
             LOG_WRN("Conversion of [" << docBroker->getDocKey() << "] produced no output");
-            http::Response response(http::StatusCode::InternalServerError);
-            response.set("X-ERROR-KIND", "nooutput");
-            saveAsSocket->sendAndShutdown(response);
+            sendConversionFailure(saveAsSocket, "nooutput");
         }
 
         // Conversion is done, cleanup this fake session.

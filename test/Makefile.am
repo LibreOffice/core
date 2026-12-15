@@ -163,6 +163,7 @@ all_la_unit_tests = \
 	unit-view-setting-secrets.la \
 	unit-wopi-httpredirect.la \
 	unit-convert-to-password-protected.la \
+	unit-convert-to-time-limit.la \
 	unit-bad-doc-load.la \
 	unit-mcp.la \
 	unit-mcp-service-root.la \
@@ -375,6 +376,8 @@ unit_convert_csv_la_SOURCES = UnitConvertCSV.cpp
 unit_convert_csv_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
 unit_convert_to_password_protected_la_SOURCES = UnitConvertToPasswordProtected.cpp
 unit_convert_to_password_protected_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
+unit_convert_to_time_limit_la_SOURCES = UnitConvertToTimeLimit.cpp
+unit_convert_to_time_limit_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
 unit_initial_load_fail_la_SOURCES = UnitInitialLoadFail.cpp
 unit_initial_load_fail_la_LIBADD = libtesthelpers.la $(CPPUNIT_LIBS)
 unit_join_disconnect_la_SOURCES = UnitJoinDisconnect.cpp

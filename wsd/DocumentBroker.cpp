@@ -437,6 +437,12 @@ void DocumentBroker::pollThread()
 
     std::chrono::steady_clock::time_point threadStart = std::chrono::steady_clock::now();
 
+    // The error kind of what stopped this broker:
+    // - docloadtimeout - for the load deadline,
+    // - docexpired     - for the limit on its life
+    // - docunloading   - which loading sessions get at the end for any other reason.
+    std::string stopErrorKind = "docunloading";
+
     LOG_INF("Starting docBroker polling thread for docKey [" << _docKey << ']' << " and configId [" << _configId << ']');
 
     loadTimings().record("childRequested");
@@ -737,6 +743,7 @@ void DocumentBroker::pollThread()
                     << _childProcess->getPid() << "]. per_document.limit_load_secs set to "
                     << limit_load_secs << " secs.");
             broadcastMessage("error: cmd=load kind=docloadtimeout");
+            stopErrorKind = "docloadtimeout";
 
             // Brutal but effective.
             if (_childProcess)
@@ -755,6 +762,7 @@ void DocumentBroker::pollThread()
                             << "]. per_document.limit_convert_secs set to "
                             << _limitLifeSeconds.count() << " secs.");
             broadcastMessage("error: cmd=load kind=docexpired");
+            stopErrorKind = "docexpired";
 
             // Brutal but effective.
             if (_childProcess)
@@ -1254,9 +1262,14 @@ void DocumentBroker::pollThread()
     // responder and has not been answered is answered here. This runs on this broker's own poll
     // thread, and before the flush below, so the answer still reaches the client socket that was
     // moved into this poll.
+    //
+    // A conversion request that has no answer yet gets a failure here for the same reason.
     for (const auto& sessionIt : _sessions)
+    {
         sessionIt.second->failPendingResponder(
             "the document engine stopped before the result was ready");
+        sessionIt.second->failConversion(stopErrorKind);
+    }
 
     // Flush socket data first, if any.
     flushSockets();

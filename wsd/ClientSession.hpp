@@ -284,6 +284,10 @@ public:
     /// responder is installed.
     void failPendingResponder(const std::string& message);
 
+    /// Answer the request on the save-as socket with a failure of the given kind, if the socket
+    /// has had no answer yet. Does nothing when a responder carries the outcome instead.
+    void failConversion(const std::string& errorKind);
+
     std::shared_ptr<DocumentBroker> getDocumentBroker() const { return _docBroker.lock(); }
 
     /// Exact URI (including query params - access tokens etc.) with which

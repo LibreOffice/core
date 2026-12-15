@@ -32,7 +32,6 @@ public:
     {
     }
 
-    using StreamSocket::isShutdownSignalled;
     using StreamSocket::resetThreadOwner;
     using StreamSocket::setThreadOwner;
 

@@ -1187,6 +1187,8 @@ public:
         LOG_TRC("Async shutdown requested");
     }
 
+    bool isShutdownSignalled() const { return _shutdownSignalled; }
+
     void ignoreInput() override
     {
         Socket::ignoreInput();
@@ -1435,11 +1437,6 @@ protected:
     void setShutdownSignalled()
     {
         _shutdownSignalled = true;
-    }
-
-    bool isShutdownSignalled() const
-    {
-        return _shutdownSignalled;
     }
 
     void setThreadOwner(const ProcUtil::ThreadId id, LOG_CAPTURE_CALLER_DECLARATION) override
