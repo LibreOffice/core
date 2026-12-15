@@ -922,6 +922,11 @@ class JSMenu final : public SalInstanceMenu
     JSDialogSender* m_pSender;
     // under this id the browser reports the selection of the menu shown last
     OUString m_sMapId;
+    // The window id of a menu that has a builder of its own, or 0 for a menu that goes under the
+    // window id of the dialog or panel.
+    vcl::KitWindowId m_nWindowId = 0;
+    // The dialog or panel that a menu with a builder of its own belongs to.
+    VclPtr<vcl::Window> m_xParentWindow;
 
 public:
     JSMenu(JSDialogSender* pSender, PopupMenu* pMenu, SalInstanceBuilder* pBuilder,
@@ -929,6 +934,9 @@ public:
     virtual ~JSMenu() override;
 
     void set_map_id(const OUString& rMapId) { m_sMapId = rMapId; }
+    void set_window_id(vcl::KitWindowId nWindowId) { m_nWindowId = nWindowId; }
+    void set_parent_window(const VclPtr<vcl::Window>& rParent) { m_xParentWindow = rParent; }
+    const VclPtr<vcl::Window>& get_parent_window() const { return m_xParentWindow; }
 
     virtual OUString popup_at_rect(weld::Widget* pParent, const tools::Rectangle& rRect,
                                    weld::Placement ePlace = weld::Placement::Under) override;

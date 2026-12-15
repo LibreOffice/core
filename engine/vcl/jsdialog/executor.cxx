@@ -217,6 +217,10 @@ bool ExecuteAction(const OUString& nWindowId, const OUString& rWidget, const Str
         if (rWidget == "__MENU__")
         {
             weld::Menu* pMenu = JSInstanceBuilder::Menus().Find(nWindowId);
+            // A menu takes no input while its dialog waits for a dialog it opened.
+            if (JSMenu* pJSMenu = dynamic_cast<JSMenu*>(pMenu);
+                pJSMenu && vcl::IsBlockedBySyncDialog(pJSMenu->get_parent_window()))
+                return true;
             if (pMenu && sAction == "select")
             {
                 KitTrigger::trigger_activated(*pMenu, rData.at(u"data"_ustr));

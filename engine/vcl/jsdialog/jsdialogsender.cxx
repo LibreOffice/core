@@ -13,6 +13,7 @@
 #include <tools/debug.hxx>
 #include <tools/json_writer.hxx>
 #include <customwidget.hxx>
+#include <o3tl/string_view.hxx>
 #include <vcl/dockwin.hxx>
 #include <vcl/toolkit/dialog.hxx>
 
@@ -312,7 +313,8 @@ OString JSDialogNotifyIdle::generateClosePopupMessage(const OUString& sWindowId)
 
 OString JSDialogNotifyIdle::generateMenuMessage(const VclPtr<PopupMenu>& pMenu,
                                                 const OUString& sParentId,
-                                                const OUString& sCloseId) const
+                                                const OUString& sCloseId,
+                                                std::u16string_view sMenuId) const
 {
     if (!pMenu || !m_aNotifierWindow)
         return OString();
@@ -332,7 +334,9 @@ OString JSDialogNotifyIdle::generateMenuMessage(const VclPtr<PopupMenu>& pMenu,
     aJsonWriter.put("cancellable", true);
     aJsonWriter.put("popupParent", sParentId);
     aJsonWriter.put("clickToClose", sCloseId);
-    aJsonWriter.put("id", m_aNotifierWindow->GetKitWindowId());
+    // A menu with the id 0 goes under the window id of the dialog or panel.
+    const vcl::KitWindowId nMenuId = o3tl::toUInt32(sMenuId);
+    aJsonWriter.put("id", nMenuId ? nMenuId : m_aNotifierWindow->GetKitWindowId());
 
     return aJsonWriter.finishAndGetAsOString();
 }
@@ -398,7 +402,8 @@ void JSDialogNotifyIdle::Invoke()
                 {
                     send(generateMenuMessage(rMessage.m_pMenu,
                                              (*rMessage.m_pData)[PARENT_ID ""_ostr],
-                                             (*rMessage.m_pData)[CLOSE_ID ""_ostr]));
+                                             (*rMessage.m_pData)[CLOSE_ID ""_ostr],
+                                             (*rMessage.m_pData)[WINDOW_ID ""_ostr]));
                     break;
                 }
             }
@@ -546,7 +551,7 @@ void JSDialogSender::sendClosePopup(vcl::KitWindowId nWindowId)
 }
 
 void JSDialogSender::sendMenu(const VclPtr<PopupMenu>& pMenu, const OUString& sParentId,
-                              const OUString& sCloseId)
+                              const OUString& sCloseId, vcl::KitWindowId nMenuId)
 {
     if (!mpIdleNotify)
         return;
@@ -554,6 +559,7 @@ void JSDialogSender::sendMenu(const VclPtr<PopupMenu>& pMenu, const OUString& sP
     std::unique_ptr<jsdialog::ActionDataMap> pData = std::make_unique<jsdialog::ActionDataMap>();
     (*pData)[PARENT_ID ""_ostr] = sParentId;
     (*pData)[CLOSE_ID ""_ostr] = sCloseId;
+    (*pData)[WINDOW_ID ""_ostr] = OUString::number(nMenuId);
 
     mpIdleNotify->sendMessage(jsdialog::MessageType::Menu, pMenu, std::move(pData));
     mpIdleNotify->Start();

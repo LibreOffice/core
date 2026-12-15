@@ -64,7 +64,7 @@ public:
     void sendPopup(const VclPtr<vcl::Window>& pWindow, const OUString& sParentId,
                    const OUString& sCloseId);
     void sendMenu(const VclPtr<PopupMenu>& pMenu, const OUString& sParentId,
-                  const OUString& sCloseId);
+                  const OUString& sCloseId, vcl::KitWindowId nMenuId);
     void sendClosePopup(vcl::KitWindowId nWindowId);
     virtual void renameWidget(const OUString& rOldName, const OUString& rNewName);
     void flush() { mpIdleNotify->Invoke(); }

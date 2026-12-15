@@ -224,6 +224,26 @@ window.L.Control.JSDialog = window.L.Control.extend({
 		});
 	},
 
+	// The id of the dialog that holds the element a popup opens from, or undefined. With the
+	// same element id in several dialogs the popup belongs to the one opened last.
+	findOwnerDialogId: function(instance) {
+		const anchor = instance.popupParent;
+		if (!anchor || anchor === '_POPOVER_')
+			return undefined;
+
+		let ownerId;
+		Object.values(this.dialogs).forEach((dialog) => {
+			if (!dialog || dialog.isPopup || dialog.id === instance.id || !dialog.container)
+				return;
+			const element = typeof anchor === 'string'
+				? dialog.container.querySelector('[id="' + CSS.escape(anchor) + '"]')
+				: anchor;
+			if (element && dialog.container.contains(element))
+				ownerId = dialog.id;
+		});
+		return ownerId;
+	},
+
 	closeDialog: function(id, sendCloseEvent) {
 		if (id === undefined || !this.dialogs[id]) {
 			app.console.warn('missing dialog data');
@@ -234,7 +254,13 @@ window.L.Control.JSDialog = window.L.Control.extend({
 		this.updateBlockedDialogs(id);
 		this.focusToLastElement(id);
 
+		// A popup opened from an element of the dialog, such as a right-click menu, closes with it.
+		const childPopups = Object.values(this.dialogs).filter((dialog) => {
+			return dialog && dialog.isPopup && dialog.ownerDialogId === id;
+		});
+
 		var builder = this.clearDialog(id);
+		childPopups.forEach((popup) => this.close(popup.id, false, true));
 
 		// Special case: this dialog can be opened by toolbutton
 		if (builder.dialogId == 'BulletsAndNumberingDialog')
@@ -1316,6 +1342,8 @@ window.L.Control.JSDialog = window.L.Control.extend({
 			&& instance.id !== JSDialog.generateModalId(app.idleHandlerId);
 		instance.isDocumentAreaPopup = instance.popupParent === '_POPOVER_' && instance.posx !== undefined && instance.posy !== undefined;
 		instance.isPopup = instance.isModalPopUp || instance.isDocumentAreaPopup || instance.isSnackbar;
+		if (instance.isPopup)
+			instance.ownerDialogId = this.findOwnerDialogId(instance);
 		instance.isAutoPopup = instance.isDocumentAreaPopup && this.map._docLayer.isCalc();
 		instance.isAutofilter = instance.isAutoPopup && !instance.isAutoFillPreviewTooltip && !instance.isAutoCompletePopup;// separate the autofilter case
 		instance.containerParent = this.getAutoPopupParentContainer(instance);

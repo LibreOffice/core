@@ -3177,6 +3177,8 @@ KitWindowsMap& GetKitWindowsMap()
 // Counter to be able to have unique id's for each window.
 static vcl::KitWindowId sLastKitWindowId = 1;
 
+KitWindowId NewKitWindowId() { return sLastKitWindowId++; }
+
 void Window::SetKitNotifier(const vcl::ICOKitNotifier* pNotifier, bool bParent)
 {
     // don't allow setting this twice
@@ -3189,7 +3191,7 @@ void Window::SetKitNotifier(const vcl::ICOKitNotifier* pNotifier, bool bParent)
     {
         // assign the COKit window id
         assert(mpWindowImpl->mnKitWindowId == 0);
-        mpWindowImpl->mnKitWindowId = sLastKitWindowId++;
+        mpWindowImpl->mnKitWindowId = NewKitWindowId();
         GetKitWindowsMap().emplace(mpWindowImpl->mnKitWindowId, this);
     }
 
@@ -3203,7 +3205,7 @@ void Window::SetKitWindowId()
 
     // assign the COKit window id
     assert(mpWindowImpl->mnKitWindowId == 0);
-    mpWindowImpl->mnKitWindowId = sLastKitWindowId++;
+    mpWindowImpl->mnKitWindowId = NewKitWindowId();
     GetKitWindowsMap().emplace(mpWindowImpl->mnKitWindowId, this);
 }
 

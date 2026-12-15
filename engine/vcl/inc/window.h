@@ -411,6 +411,9 @@ public:
 
 namespace vcl
 {
+/// Returns a COKit window id that no window and no earlier call has received.
+KitWindowId NewKitWindowId();
+
 /// Sets up the buffer to have settings matching the window, and restores the original state in the dtor.
 class VCL_DLLPUBLIC PaintBufferGuard
 {

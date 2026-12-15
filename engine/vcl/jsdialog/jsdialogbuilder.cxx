@@ -30,6 +30,7 @@
 #include <vcl/jsdialog/executor.hxx>
 #include <cppuhelper/supportsservice.hxx>
 
+#include <window.h>
 #include <wizdlg.hxx>
 #include <jsdialog/enabled.hxx>
 
@@ -269,6 +270,11 @@ void JSInstanceBuilder::initializeFormulabarSender(sal_uInt64 nKitWindowId,
 void JSInstanceBuilder::initializeMenuSender(weld::Widget* pParent)
 {
     m_sTypeOfJSON = u"menu"_ustr;
+    // The client keeps each popup under its id. The menus have an id of their own, so they open
+    // next to the dialog they belong to.
+    m_nWindowId = vcl::NewKitWindowId();
+    // The menu closes as a popup, under its own id.
+    m_bCanClose = false;
     m_aParentDialog = extract_sal_widget(pParent)->GetParentWithKitNotifier();
     initializeSender(GetNotifierWindow(), GetContentWindow(), GetTypeOfJSON());
 }
@@ -851,6 +857,11 @@ std::unique_ptr<weld::Menu> JSInstanceBuilder::weld_menu(const OUString& id)
     if (pWeldWidget)
     {
         pMenu->set_map_id(getMapIdFromWindowId());
+        if (m_sTypeOfJSON == "menu")
+        {
+            pMenu->set_window_id(m_nWindowId);
+            pMenu->set_parent_window(m_aParentDialog);
+        }
         JSInstanceBuilder::Menus().Remember(getMapIdFromWindowId(), pWeldWidget.get());
     }
 
@@ -2426,7 +2437,8 @@ OUString JSMenu::popup_at_rect(weld::Widget* pParent, const tools::Rectangle& rR
     if (!m_sMapId.isEmpty())
         JSInstanceBuilder::Menus().Remember(m_sMapId, this);
 
-    m_pSender->sendMenu(m_pPopupMenu, pParent ? pParent->get_buildable_name() : u""_ustr, sCancelId);
+    m_pSender->sendMenu(m_pPopupMenu, pParent ? pParent->get_buildable_name() : u""_ustr, sCancelId,
+                        m_nWindowId);
 
     // Don't return any action - simulate canceled menu
     return u""_ustr;

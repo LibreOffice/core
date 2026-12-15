@@ -11,6 +11,7 @@
 
 #include <deque>
 #include <mutex>
+#include <string_view>
 
 #include <rtl/ustring.hxx>
 #include <vcl/idle.hxx>
@@ -127,7 +128,7 @@ private:
                                  const OUString& sCloseId) const;
     OString generateClosePopupMessage(const rtl::OUString& sWindowId) const;
     OString generateMenuMessage(const VclPtr<PopupMenu>& pMenu, const OUString& sParentId,
-                                const OUString& sCloseId) const;
+                                const OUString& sCloseId, std::u16string_view sMenuId) const;
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */
