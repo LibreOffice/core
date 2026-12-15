@@ -19,11 +19,15 @@
  */
 
 namespace cool {
+	/// The direction of a caret move: -1 toward the start of the text or up a line, 1 toward
+	/// the end of the text or down a line.
+	export type CaretStep = -1 | 1;
+
 	// The boundary one grapheme cluster from index, or null at the edge of the text.
 	export function graphemeBoundary(
 		text: string,
 		index: number,
-		step: -1 | 1,
+		step: CaretStep,
 	): number | null {
 		if (step > 0 ? index >= text.length : index <= 0) return null;
 
@@ -122,7 +126,7 @@ namespace cool {
 	export function stepByWord(
 		position: CaretPosition,
 		logical: LogicalCaret,
-		step: -1 | 1,
+		step: CaretStep,
 	): LogicalCaret | null {
 		const runs = position.objectRuns;
 		const textRuns = movableRuns(runs, logical.paragraph);
@@ -165,7 +169,7 @@ namespace cool {
 	export function stepByCharacter(
 		position: CaretPosition,
 		logical: LogicalCaret,
-		step: -1 | 1,
+		step: CaretStep,
 	): LogicalCaret | null {
 		const runs = position.objectRuns;
 		const textRuns = movableRuns(runs, logical.paragraph);
@@ -469,7 +473,7 @@ namespace cool {
 		caretOnNextLine(
 			from: TextRun,
 			x: number,
-			step: -1 | 1,
+			step: CaretStep,
 		): LogicalCaret | null {
 			const paragraph = from.paragraph;
 			if (paragraph === undefined) return null;

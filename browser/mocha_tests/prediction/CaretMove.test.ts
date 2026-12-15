@@ -22,7 +22,7 @@ describe('text prediction caret steps', function () {
 	function step(
 		data: cool.VectorPrimitivesData,
 		logical: cool.LogicalCaret,
-		direction: -1 | 1,
+		direction: cool.CaretStep,
 	): cool.LogicalCaret | null {
 		const position = findCaretPosition(data, 0, 0, 0, measure, logical, 1);
 		nodeassert.ok(position, 'the caret is in a run');
@@ -219,7 +219,7 @@ describe('text prediction caret steps', function () {
 		data: cool.VectorPrimitivesData,
 		logical: cool.LogicalCaret,
 		x: number,
-		direction: -1 | 1,
+		direction: cool.CaretStep,
 	): cool.LogicalCaret | null {
 		const position = findCaretPosition(data, 0, 0, 0, measure, logical, 1);
 		nodeassert.ok(position, 'the caret is in a run');
@@ -350,7 +350,7 @@ describe('text prediction caret steps', function () {
 	function wordStep(
 		data: cool.VectorPrimitivesData,
 		logical: cool.LogicalCaret,
-		direction: -1 | 1,
+		direction: cool.CaretStep,
 	): cool.LogicalCaret | null {
 		const position = findCaretPosition(data, 0, 0, 0, measure, logical, 1);
 		nodeassert.ok(position, 'the caret is in a run');

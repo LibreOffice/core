@@ -1332,7 +1332,7 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 	/// Move the caret one character left (step -1) or right (step 1). With extend, the
 	/// selection follows the caret. True when it moved.
 	override moveCaretByCharacter(
-		step: -1 | 1,
+		step: cool.CaretStep,
 		extend: boolean = false,
 	): boolean {
 		return this._stepCaret(extend, (position, logical) =>
@@ -1342,7 +1342,10 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 
 	/// Move the caret one word left (step -1) or right (step 1). With extend, the selection
 	/// follows the caret. True when it moved.
-	override moveCaretByWord(step: -1 | 1, extend: boolean = false): boolean {
+	override moveCaretByWord(
+		step: cool.CaretStep,
+		extend: boolean = false,
+	): boolean {
 		return this._stepCaret(extend, (position, logical) =>
 			cool.stepByWord(position, logical, step),
 		);
@@ -1387,7 +1390,10 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 
 	/// Move the caret one line up (step -1) or down (step 1), keeping its starting x over
 	/// several moves. With extend, the selection follows the caret. True when it moved.
-	override moveCaretByLine(step: -1 | 1, extend: boolean = false): boolean {
+	override moveCaretByLine(
+		step: cool.CaretStep,
+		extend: boolean = false,
+	): boolean {
 		const start = this._moveStart(extend);
 		if (!start) return false;
 		const { target, entryId, position } = start;

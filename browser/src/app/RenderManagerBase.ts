@@ -286,19 +286,19 @@ abstract class RenderManagerBase {
 
 	// Moves the caret one character without the server, and with extend selects text to it.
 	// True when it moved.
-	moveCaretByCharacter(_step: -1 | 1, _extend?: boolean): boolean {
+	moveCaretByCharacter(_step: cool.CaretStep, _extend?: boolean): boolean {
 		return false;
 	}
 
 	// Moves the caret one word without the server, and with extend selects text to it. True
 	// when it moved.
-	moveCaretByWord(_step: -1 | 1, _extend?: boolean): boolean {
+	moveCaretByWord(_step: cool.CaretStep, _extend?: boolean): boolean {
 		return false;
 	}
 
 	// Moves the caret one line up or down without the server, and with extend selects text to
 	// it. True when it moved.
-	moveCaretByLine(_step: -1 | 1, _extend?: boolean): boolean {
+	moveCaretByLine(_step: cool.CaretStep, _extend?: boolean): boolean {
 		return false;
 	}
 

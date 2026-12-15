@@ -409,15 +409,24 @@ class RenderManager {
 		return RenderManager.ensureInstance().canPredictAtCaret();
 	}
 
-	static moveCaretByCharacter(step: -1 | 1, extend: boolean = false): boolean {
+	static moveCaretByCharacter(
+		step: cool.CaretStep,
+		extend: boolean = false,
+	): boolean {
 		return RenderManager.ensureInstance().moveCaretByCharacter(step, extend);
 	}
 
-	static moveCaretByWord(step: -1 | 1, extend: boolean = false): boolean {
+	static moveCaretByWord(
+		step: cool.CaretStep,
+		extend: boolean = false,
+	): boolean {
 		return RenderManager.ensureInstance().moveCaretByWord(step, extend);
 	}
 
-	static moveCaretByLine(step: -1 | 1, extend: boolean = false): boolean {
+	static moveCaretByLine(
+		step: cool.CaretStep,
+		extend: boolean = false,
+	): boolean {
 		return RenderManager.ensureInstance().moveCaretByLine(step, extend);
 	}
 
