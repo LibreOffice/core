@@ -564,7 +564,7 @@ VclPtr<SvxRuler> DrawViewShell::CreateVRuler(::sd::Window* pWin)
     pRuler->SetUnit( FieldUnit( nMetric ) );
 
     double aUIScale(pWin->GetMapMode().GetScaleY());
-    aUIScale *= GetDoc()->GetUIScale();
+    aUIScale *= double(GetDoc()->GetUIScale());
     pRuler->SetZoom(aUIScale);
 
     return pRuler;
