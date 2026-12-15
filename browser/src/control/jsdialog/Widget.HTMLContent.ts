@@ -134,18 +134,26 @@ function getPermissionModeElements(
 	return permissionModeDiv;
 }
 
+function removeEllipsis(text: string): string {
+	return text.replace('...', '').replace('\u2026', '');
+}
+
 function getStatusbarItemElement(
 	id: string,
 	title: string,
 	text: string,
 	builder: any,
-	renderAsButton = false,
+	action?: string,
 ) {
-	const element = document.createElement(renderAsButton ? 'button' : 'div');
+	const element = document.createElement(action ? 'button' : 'div');
 	element.id = id;
-	element.className =
-		'jsdialog ui-badge' + (renderAsButton ? ' unobutton' : '');
+	element.className = 'jsdialog ui-badge' + (action ? ' unobutton' : '');
 	element.textContent = text;
+	if (action)
+		element.setAttribute(
+			'aria-label',
+			text.trim() ? action + ': ' + text : action,
+		);
 	element.setAttribute('data-cooltip', title);
 	window.L.control.attachTooltipEventListener(element, builder.map);
 
@@ -158,7 +166,7 @@ function getPageNumberElements(text: string, builder: any) {
 		getStatusbarItemMetadata('statepagenumber').cooltip,
 		text,
 		builder,
-		true,
+		removeEllipsis(_UNO('.uno:GotoPage', 'text')),
 	);
 	button.onclick = () => app.map.sendUnoCommand('.uno:GotoPage');
 	return button;
@@ -179,7 +187,7 @@ function getStatusDocPosElements(text: string, builder: any) {
 		getStatusbarItemMetadata('statusdocpos').cooltip,
 		text,
 		builder,
-		true,
+		removeEllipsis(_UNO('.uno:JumpToTable', 'spreadsheet')),
 	);
 	button.onclick = () => app.map.sendUnoCommand('.uno:JumpToTable');
 	return button;
@@ -227,7 +235,7 @@ function getSlideStatusElements(text: string, builder: any) {
 		getStatusbarItemMetadata('slidestatus').cooltip,
 		text,
 		builder,
-		true,
+		_('Go to Slide'),
 	);
 	button.onclick = () => app.map.sendUnoCommand('.uno:GotoPage');
 	return button;
@@ -239,7 +247,7 @@ function getPageStatusElements(text: string, builder: any) {
 		getStatusbarItemMetadata('pagestatus').cooltip,
 		text,
 		builder,
-		true,
+		removeEllipsis(_UNO('.uno:GotoPage', 'drawing')),
 	);
 	button.onclick = () => app.map.sendUnoCommand('.uno:GotoPage');
 	return button;
