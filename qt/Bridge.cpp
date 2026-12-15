@@ -1318,9 +1318,13 @@ QVariant Bridge::cool(const QString& messageStr)
     {
         // "WELCOMEVIEW show <left> <top> <width> <height>" gives a part of the page in CSS
         // pixels. "WELCOMEVIEW hide" keeps the slideshow loaded and "WELCOMEVIEW close" ends it.
-        // Each one runs on a later turn of the event loop, in the order they came.
+        // "WELCOMEVIEW preload <width> <height>" loads the slideshow at that size and shows
+        // it nowhere yet. Each one runs on a later turn of the event loop, in the order they
+        // came.
         QPointer<WebView> owner = _owner;
-        if (tokens.equals(1, "show") && tokens.size() >= 6)
+        const bool preload = tokens.equals(1, "preload");
+        const std::size_t first = preload ? 2 : 4;
+        if ((tokens.equals(1, "show") || preload) && tokens.size() >= first + 2)
         {
             try
             {
@@ -1334,10 +1338,11 @@ QVariant Bridge::cool(const QString& messageStr)
                         throw std::invalid_argument(tokens[index]);
                     return value;
                 };
-                const QRectF pageRect(number(2), number(3), number(4), number(5));
-                QTimer::singleShot(0, [owner, pageRect]() {
+                const QRectF pageRect(preload ? 0 : number(2), preload ? 0 : number(3),
+                                      number(first), number(first + 1));
+                QTimer::singleShot(0, [owner, pageRect, preload]() {
                     if (owner)
-                        owner->showEmbeddedWelcome(pageRect);
+                        owner->showEmbeddedWelcome(pageRect, !preload);
                 });
             }
             catch (const std::exception&)
@@ -1359,6 +1364,11 @@ QVariant Bridge::cool(const QString& messageStr)
                     owner->closeEmbeddedWelcome();
             });
         }
+    }
+    else if (tokens.equals(0, "EMBEDDEDREADY"))
+    {
+        if (_owner)
+            _owner->embeddedReady();
     }
     else if (tokens.equals(0, "LICENSE"))
     {

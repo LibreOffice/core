@@ -497,15 +497,28 @@ class SlideShowNavigator {
 				}
 			}
 
-			this.transitionSound.showSlide(
-				this.theMetaPres.getMetaSlideByIndex(this.currentSlide).info,
-			);
-			this.slideShowHandler.displaySlide(
-				this.currentSlide,
-				this.prevSlide,
-				bSkipTransition,
-				nStartEffect,
-			);
+			const currentSlide = this.currentSlide;
+			const prevSlide = this.prevSlide;
+			const display = () => {
+				this.transitionSound.showSlide(
+					this.theMetaPres.getMetaSlideByIndex(currentSlide).info,
+				);
+				this.slideShowHandler.displaySlide(
+					currentSlide,
+					prevSlide,
+					bSkipTransition,
+					nStartEffect,
+				);
+			};
+			// A welcome slideshow inside another view holds its first slide and reports that it
+			// is loaded. The slide comes with its transition once the show is released.
+			if (
+				window.coolParams.get('embedded') === 'true' &&
+				this.presenter._isWelcomePresentation &&
+				this.presenter.holdStart(display)
+			)
+				window.postMobileMessage('EMBEDDEDREADY');
+			else display();
 			if (this.isRewindingToPrevSlide) {
 				this.slideShowHandler.skipAllEffects();
 				this.isRewindingToPrevSlide = false;

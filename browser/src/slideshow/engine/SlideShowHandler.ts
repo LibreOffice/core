@@ -486,17 +486,17 @@ class SlideShowHandler {
 	 *  Hold or release the countdown that moves the show on to the next slide
 	 *  by itself. Releasing waits out only the time that was left.
 	 */
-	toggleAutomaticAdvancePause() {
+	toggleAutomaticAdvancePause(announce: boolean = true) {
 		if (this.bIsAutomaticAdvancePaused) {
 			this.bIsAutomaticAdvancePaused = false;
-			this.addA11yString(this._labelMap['resumeShow']);
+			if (announce) this.addA11yString(this._labelMap['resumeShow']);
 			if (this.nAutomaticAdvanceRemaining > 0)
 				this.startAutomaticAdvanceTimeout(this.nAutomaticAdvanceRemaining);
 			return;
 		}
 
 		this.bIsAutomaticAdvancePaused = true;
-		this.addA11yString(this._labelMap['pauseShow']);
+		if (announce) this.addA11yString(this._labelMap['pauseShow']);
 		if (typeof this.automaticAdvanceTimeout === 'number') {
 			clearTimeout(this.automaticAdvanceTimeout);
 			this.automaticAdvanceTimeout = null;

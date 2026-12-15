@@ -92,18 +92,24 @@ html:not([data-theme='dark']) #modal-dialog-latest-updates .ui-dialog-titlebar-c
 	gap: var(--spacing-l);
 }
 
-/* Keeps the dialog 627px high on every step, or lower in a window with less room. */
+/* The steps share one grid cell, so the page is as high as its highest step, plus some room
+   under the text of that step. */
 .latest-updates-page {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	padding-block-end: var(--spacing-xl);
+}
+
+.latest-updates-step {
 	display: flex;
+	grid-area: 1 / 1;
 	flex-direction: column;
 	align-items: center;
-	min-height: min(523px, calc(var(--dialog-available-height) - 216px));
 	text-align: center;
 }
 
-/* The texts are shorter here, so the dialog is 500px high. */
-.latest-updates-page.latest-updates-compact {
-	min-height: min(396px, calc(var(--dialog-available-height) - 216px));
+.latest-updates-step:not(.latest-updates-current) {
+	visibility: hidden;
 }
 
 .latest-updates-media {

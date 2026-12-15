@@ -85,8 +85,58 @@ namespace cool {
         { id: '__POPOVER__', type: 'close', func: () => this.close() },
       ]);
 
-      if (window.ThisIsTheQtApp)
+      if (window.ThisIsTheQtApp) {
         window.addEventListener('resize', this.syncPresentation);
+        app.layoutingService.onDrain(this.preloadViews);
+      }
+    }
+
+    // The place of the welcome slideshow on its step, as left, top, width and height. The
+    // picture area is at the same place on every step.
+    private static slideshowPlace(): number[] | null {
+      const media = document.querySelector<HTMLElement>(
+        '#' +
+          LatestUpdates.dialogId() +
+          ' .latest-updates-step > .latest-updates-media',
+      );
+      if (!media || media.clientHeight < 1) return null;
+
+      const rect = media.getBoundingClientRect();
+      const width = Math.min(rect.width, (rect.height * 16) / 9);
+      const height = (width * 9) / 16;
+      return [
+        rect.left + (rect.width - width) / 2,
+        rect.top + (rect.height - height) / 2,
+        width,
+        height,
+      ];
+    }
+
+    private static sendView(action: string, place: number[]): void {
+      window.postMobileMessage(
+        'WELCOMEVIEW ' +
+          action +
+          ' ' +
+          place.map((value) => value.toFixed(2)).join(' '),
+      );
+    }
+
+    // CODA-Q loads the welcome slideshow when the dialog opens, at the size that its step
+    // gives it, so it is there when its step shows.
+    private preloadViews = (): void => {
+      const place = LatestUpdates.slideshowPlace();
+      if (place) LatestUpdates.sendView('preload', place.slice(2));
+    };
+
+    // Shows the slideshow at the moment its step is selected, at the place worked out for it.
+    // The place is sent again when the step is laid out.
+    private showViewEarly(index: number): void {
+      if (!window.ThisIsTheQtApp) return;
+      const step = LatestUpdates.steps()[index];
+      const place = LatestUpdates.slideshowPlace();
+      if (!step || !place || step.image || step.introDoc) return;
+      this.presentationShown = true;
+      LatestUpdates.sendView('show', place);
     }
 
     isOpen(): boolean {
@@ -138,7 +188,9 @@ namespace cool {
       if (!window.ThisIsTheQtApp) return;
 
       const area = document.querySelector(
-        '#' + LatestUpdates.dialogId() + ' .latest-updates-presentation',
+        '#' +
+          LatestUpdates.dialogId() +
+          ' .latest-updates-current .latest-updates-presentation',
       );
       // The dialog can go away with no close of its own, and then the slideshow ends too.
       if (!area && !this.isOpen()) {
@@ -157,12 +209,12 @@ namespace cool {
         return;
       }
       this.presentationShown = true;
-      window.postMobileMessage(
-        'WELCOMEVIEW show ' +
-          [rect.left, rect.top, rect.width, rect.height]
-            .map((value) => value.toFixed(2))
-            .join(' '),
-      );
+      LatestUpdates.sendView('show', [
+        rect.left,
+        rect.top,
+        rect.width,
+        rect.height,
+      ]);
 
       // Runs again when the place of the slideshow leaves the page.
       this.areaObserver?.disconnect();
@@ -188,6 +240,7 @@ namespace cool {
       const progressHadFocus =
         !!progress && progress.contains(document.activeElement);
 
+      this.showViewEarly(index);
       this.stepIndex = index;
       const dialogId = LatestUpdates.dialogId();
       const callback = (
@@ -412,7 +465,8 @@ namespace cool {
           links: [LatestUpdates.releaseNotesUrl('collabora-office')],
         },
         {
-          image: null,
+          // CODA-Q plays the welcome slideshow here. The other apps show its picture.
+          image: window.ThisIsTheQtApp ? null : 'welcome/welcome.svg',
           title: _('Presentations That Move'),
           subtitle: _('3D transitions and animations'),
           subtitleLink: null,
@@ -469,8 +523,17 @@ namespace cool {
         Math.max(Math.floor(data.data && data.data.step) || 0, 0),
         steps.length - 1,
       );
-      const step = steps[index];
+      // Every step is in the page, one over the other, and only the current one shows. The
+      // page is then as high as its highest step, in every language.
+      parentContainer.appendChild(
+        <div id={data.id} class="latest-updates-page">
+          {steps.map((step, i) => LatestUpdates.buildStep(step, i === index))}
+        </div>,
+      );
+      return false;
+    }
 
+    private static buildStep(step: LatestUpdatesStep, current: boolean) {
       // The pictures are decorative, so their alt text is empty.
       const image =
         (window.prefs.getBoolean('darkTheme') && step.imageDark) || step.image;
@@ -484,12 +547,10 @@ namespace cool {
           LatestUpdates.buildLink(step.subtitle, step.subtitleLink)
         : step.subtitle;
 
-      parentContainer.appendChild(
+      const content: HTMLElement = (
         <div
-          id={data.id}
           class={
-            'latest-updates-page' +
-            (LatestUpdates.isApp() ? '' : ' latest-updates-compact')
+            'latest-updates-step' + (current ? ' latest-updates-current' : '')
           }
         >
           {step.introDoc ?
@@ -502,9 +563,11 @@ namespace cool {
           <p class="latest-updates-text">
             {LatestUpdates.buildText(step.text, step.links)}
           </p>
-        </div>,
+        </div>
       );
-      return false;
+      // A step that only gives its height takes no focus and is not read out.
+      if (!current) content.inert = true;
+      return content;
     }
 
     private static buildText(text: string, links: string[]): JSXChild[] {

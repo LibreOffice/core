@@ -182,6 +182,9 @@ public:
     void setOnModifiedStatusChange(ModifiedStatusChangeFn cb) { _onModifiedStatusChange = std::move(cb); }
     // Runs each time the image of the document's current view changes.
     void setOnThumbnailChange(ThumbnailChangeFn cb) { _onThumbnailChange = std::move(cb); }
+    // Runs when this view, which is inside another view, has drawn its content.
+    void setOnEmbeddedReady(std::function<void()> cb) { _onEmbeddedReady = std::move(cb); }
+    void embeddedReady();
     void requestClose();
     void closeCancelled();
     void updateTitle(const QString& title);
@@ -310,8 +313,8 @@ public:
     bool isWelcome() const { return _isWelcome; }
 
     /// Play the welcome slideshow in a view of its own that covers pageRect, a part of this
-    /// view's page in CSS pixels. The slideshow is loaded on the first call.
-    void showEmbeddedWelcome(const QRectF& pageRect);
+    /// view's page in CSS pixels. With inPlace false the view only loads, at that size.
+    void showEmbeddedWelcome(const QRectF& pageRect, bool inPlace = true);
     /// Take the welcome slideshow off the screen and keep it loaded.
     void hideEmbeddedWelcome();
     /// End the welcome slideshow and close its document.
@@ -338,6 +341,16 @@ private:
     void createWebEngineView();
     QUrl pageUrl() const;
 
+    // Put the welcome slideshow over the part of the page it covers, or beside the page.
+    void placeEmbeddedWelcome();
+    // Hold the welcome slideshow on its slide, or let it play on.
+    void pauseEmbeddedWelcome(bool paused);
+    // The welcome slideshow has drawn or has waited long enough. With held it keeps its
+    // first slide back until it is in view.
+    void embeddedWelcomeReady(bool held);
+    // How long a slideshow with a place on the page waits for its content before it shows.
+    static constexpr int EmbeddedReadyTimeoutMs = 5000;
+
     // Join the document of `first` as one more session, under the same appDocId.
     void loadAsSecondaryView(const WebView& first);
 
@@ -359,6 +372,13 @@ private:
     bool _isEmbedded = false;
     // The welcome slideshow that plays inside this view, a child widget of _webView.
     std::unique_ptr<WebView> _embeddedWelcome;
+    // The part of the page that _embeddedWelcome covers, in CSS pixels.
+    QRectF _embeddedWelcomeRect;
+    // The page has a place for _embeddedWelcome now, and the slideshow has drawn a slide.
+    bool _embeddedWelcomeShown = false;
+    bool _embeddedWelcomeReady = false;
+    // _embeddedWelcome is over the page, where the user sees it.
+    bool _embeddedWelcomeInPlace = false;
     // This is one more view of a document that another WebView has open.
     bool _isSecondaryView = false;
     // The windows of the secondary views of this document. A window that has closed leaves a null
@@ -372,6 +392,7 @@ private:
     bool _draftRecovered = false;
 
     CloseRequestFn _onCloseRequest;
+    std::function<void()> _onEmbeddedReady;
     CloseCancelledFn _onCloseCancelled;
     TitleChangeFn _onTitleChange;
     UnmodifiedFn _onUnmodified;

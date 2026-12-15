@@ -1878,7 +1878,9 @@ function showWelcomeSVG() {
 
 				if (global.coolParams.get('welcome') === 'true') {
 					msg += ' batch=true';
-					showWelcomeSVG();
+					// A slideshow inside another view stays out of sight while it loads.
+					if (global.coolParams.get('embedded') !== 'true')
+						showWelcomeSVG();
 				}
 
 				global.socket.send(msg);

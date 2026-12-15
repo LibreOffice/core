@@ -1058,7 +1058,7 @@ void WebView::requestClose()
         _mainWindow->close();
 }
 
-void WebView::showEmbeddedWelcome(const QRectF& pageRect)
+void WebView::showEmbeddedWelcome(const QRectF& pageRect, bool inPlace)
 {
     if (!_webView || _isWelcome)
         return;
@@ -1087,26 +1087,98 @@ void WebView::showEmbeddedWelcome(const QRectF& pageRect)
                                        evalJS("window.JSDialog?.LatestUpdates?.close();");
                                    });
             });
+        // The slideshow reports each time its first slide comes up. The report comes from
+        // inside its WebView, so it is handled a turn later.
+        _embeddedWelcome->setOnEmbeddedReady(
+            [this, view = _embeddedWelcome.get()]
+            {
+                QTimer::singleShot(0, this,
+                                   [this, view]
+                                   {
+                                       if (_embeddedWelcome.get() == view)
+                                           embeddedWelcomeReady(/*held*/ true);
+                                   });
+            });
         _embeddedWelcome->load(Poco::URI(Poco::Path(welcomePath)));
         LOG_INF("Playing the welcome slideshow inside the view of appDocId "
                 << _document._appDocId);
     }
 
-    // A widget measures in CSS pixels times the zoom factor of the page.
+    // A view that is in place keeps its place when it is only asked to load.
+    if (inPlace || !_embeddedWelcomeShown)
+        _embeddedWelcomeRect = pageRect;
+    if (inPlace)
+    {
+        _embeddedWelcomeShown = true;
+        // A view that reports nothing comes into view after a wait.
+        if (!_embeddedWelcomeReady)
+            QTimer::singleShot(EmbeddedReadyTimeoutMs, this,
+                               [this, view = _embeddedWelcome.get()]
+                               {
+                                   if (_embeddedWelcome.get() == view)
+                                       embeddedWelcomeReady(/*held*/ false);
+                               });
+    }
+    placeEmbeddedWelcome();
+    // A view that is shown draws its page, also beside the page.
+    _embeddedWelcome->webEngineView()->show();
+}
+
+void WebView::placeEmbeddedWelcome()
+{
+    if (!_webView || !_embeddedWelcome)
+        return;
+
+    // A widget measures in CSS pixels times the zoom factor of the page. A slideshow with no
+    // place on the page, or with nothing drawn yet, stays beside the page at its size.
     const qreal zoom = _webView->zoomFactor();
+    const bool inPlace = _embeddedWelcomeShown && _embeddedWelcomeReady;
+    QRect rect = QRectF(_embeddedWelcomeRect.x() * zoom, _embeddedWelcomeRect.y() * zoom,
+                        _embeddedWelcomeRect.width() * zoom, _embeddedWelcomeRect.height() * zoom)
+                     .toRect();
+    if (!inPlace)
+        rect.moveTo(-rect.width() - 1, 0);
     QWebEngineView* view = _embeddedWelcome->webEngineView();
-    view->setGeometry(QRectF(pageRect.x() * zoom, pageRect.y() * zoom, pageRect.width() * zoom,
-                             pageRect.height() * zoom)
-                          .toRect());
-    view->show();
-    view->raise();
+    // The keyboard reaches the slideshow only while it is in view.
+    view->setFocusPolicy(inPlace ? Qt::StrongFocus : Qt::NoFocus);
+    view->setGeometry(rect);
+    if (inPlace)
+        view->raise();
+    if (_embeddedWelcomeReady && inPlace != _embeddedWelcomeInPlace)
+        pauseEmbeddedWelcome(!inPlace);
+    _embeddedWelcomeInPlace = inPlace;
+}
+
+void WebView::embeddedWelcomeReady(bool held)
+{
+    if (_embeddedWelcomeReady)
+        return;
+    _embeddedWelcomeReady = true;
+    if (held)
+        pauseEmbeddedWelcome(true);
+    placeEmbeddedWelcome();
+}
+
+void WebView::pauseEmbeddedWelcome(bool paused)
+{
+    if (_embeddedWelcome)
+        _embeddedWelcome->evalJS(
+            std::string("window.app?.map?.slideShowPresenter?.setAutomaticAdvancePaused?.(")
+            + (paused ? "true" : "false") + ");");
+}
+
+void WebView::embeddedReady()
+{
+    if (_onEmbeddedReady)
+        _onEmbeddedReady();
 }
 
 void WebView::hideEmbeddedWelcome()
 {
     if (!_embeddedWelcome)
         return;
-    _embeddedWelcome->webEngineView()->hide();
+    _embeddedWelcomeShown = false;
+    placeEmbeddedWelcome();
     // The keyboard goes back to the page under the slideshow.
     if (_webView)
         _webView->setFocus();
@@ -1117,6 +1189,7 @@ void WebView::closeEmbeddedWelcome()
     if (!_embeddedWelcome)
         return;
     _embeddedWelcome.reset();
+    _embeddedWelcomeShown = _embeddedWelcomeReady = _embeddedWelcomeInPlace = false;
     if (_webView)
         _webView->setFocus();
 }

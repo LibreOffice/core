@@ -170,6 +170,9 @@ class SlideShowPresenter {
 	private _pauseTimer: PauseTimerGl | PauseTimer2d;
 	private _slideControlsTimer: ReturnType<typeof setTimeout> | null = null;
 	private _slideShowHandler: SlideShowHandler;
+	// The start of a show that waits for its release, and whether a start was held already.
+	private _heldStart: (() => void) | null = null;
+	private _startWasHeld: boolean = false;
 	private _slideShowNavigator: SlideShowNavigator;
 	public _metaPresentation: MetaPresentation;
 	private _startSlide: number;
@@ -1191,6 +1194,29 @@ class SlideShowPresenter {
 		);
 
 		this._pauseTimer.startTimer();
+	}
+
+	// Keeps the first slide of a show back until the show is released. Only the first start
+	// of a show is held. Returns whether it holds this one.
+	holdStart(start: () => void): boolean {
+		if (this._startWasHeld) return false;
+		this._startWasHeld = true;
+		this._heldStart = start;
+		return true;
+	}
+
+	// Holds or releases the countdown that moves the show on to the next slide by itself.
+	// A release also shows a first slide that was kept back.
+	setAutomaticAdvancePaused(paused: boolean): void {
+		const handler = this._slideShowHandler;
+		if (!handler) return;
+		// This change is not announced to a screen reader.
+		if (handler.isAutomaticAdvancePaused() !== paused)
+			handler.toggleAutomaticAdvancePause(false);
+		if (paused || !this._heldStart) return;
+		const start = this._heldStart;
+		this._heldStart = null;
+		start();
 	}
 
 	endPresentation(force: boolean) {
