@@ -320,13 +320,16 @@ std::unique_ptr<SwAccessibleObjShape_Impl[]>
 struct SwAccessibleEvent_Impl
 {
 public:
-    enum EventType { CARET_OR_STATES,
-                     INVALID_CONTENT,
-                     POS_CHANGED,
-                     CHILD_POS_CHANGED,
-                     SHAPE_SELECTION,
-                     DISPOSE,
-                     INVALID_ATTR };
+    enum class EventType
+    {
+        CARET_OR_STATES,
+        INVALID_CONTENT,
+        POS_CHANGED,
+        CHILD_POS_CHANGED,
+        SHAPE_SELECTION,
+        DISPOSE,
+        INVALID_ATTR
+    };
 
 private:
     SwRect      maOldBox;                       // the old bounds for CHILD_POS_CHANGED
@@ -342,7 +345,7 @@ public:
     const SwFrame* mpParentFrame;   // The object that fires the event
     bool IsNoXaccParentFrame() const
     {
-        return CHILD_POS_CHANGED == meType && mpParentFrame != nullptr;
+        return EventType::CHILD_POS_CHANGED == meType && mpParentFrame != nullptr;
     }
 
 public:
@@ -363,8 +366,7 @@ public:
           mnStates( AccessibleStates::NONE ),
           mpParentFrame( nullptr )
     {
-        assert(SwAccessibleEvent_Impl::DISPOSE == meType &&
-                "wrong event constructor, DISPOSE only");
+        assert(EventType::DISPOSE == meType && "wrong event constructor, DISPOSE only");
     }
 
     explicit SwAccessibleEvent_Impl( EventType eT )
@@ -372,8 +374,8 @@ public:
           mnStates( AccessibleStates::NONE ),
           mpParentFrame( nullptr )
     {
-        assert(SwAccessibleEvent_Impl::SHAPE_SELECTION == meType &&
-                "wrong event constructor, SHAPE_SELECTION only" );
+        assert(EventType::SHAPE_SELECTION == meType
+               && "wrong event constructor, SHAPE_SELECTION only");
     }
 
     SwAccessibleEvent_Impl( EventType eT,
@@ -387,9 +389,8 @@ public:
           mnStates( AccessibleStates::NONE ),
           mpParentFrame( nullptr )
     {
-        assert((SwAccessibleEvent_Impl::CHILD_POS_CHANGED == meType ||
-                SwAccessibleEvent_Impl::POS_CHANGED == meType) &&
-                "wrong event constructor, (CHILD_)POS_CHANGED only" );
+        assert((EventType::CHILD_POS_CHANGED == meType || EventType::POS_CHANGED == meType)
+               && "wrong event constructor, (CHILD_)POS_CHANGED only");
     }
 
     SwAccessibleEvent_Impl( EventType eT,
@@ -402,8 +403,8 @@ public:
           mnStates( _nStates ),
           mpParentFrame( nullptr )
     {
-        assert( SwAccessibleEvent_Impl::CARET_OR_STATES == meType &&
-                "wrong event constructor, CARET_OR_STATES only" );
+        assert(EventType::CARET_OR_STATES == meType
+               && "wrong event constructor, CARET_OR_STATES only");
     }
 
     SwAccessibleEvent_Impl( EventType eT, const SwFrame *pParentFrame,
@@ -414,8 +415,8 @@ public:
         mnStates( AccessibleStates::NONE ),
         mpParentFrame( pParentFrame )
     {
-        assert( SwAccessibleEvent_Impl::CHILD_POS_CHANGED == meType &&
-            "wrong event constructor, CHILD_POS_CHANGED only" );
+        assert(EventType::CHILD_POS_CHANGED == meType
+               && "wrong event constructor, CHILD_POS_CHANGED only");
     }
 
     // <SetType(..)> only used in method <SwAccessibleMap::AppendEvent(..)>
@@ -867,39 +868,39 @@ void SwAccessibleMap::FireEvent( const SwAccessibleEvent_Impl& rEvent )
             }
         }
     }
-    if( SwAccessibleEvent_Impl::SHAPE_SELECTION == rEvent.GetType() )
+    if (SwAccessibleEvent_Impl::EventType::SHAPE_SELECTION == rEvent.GetType())
     {
         DoInvalidateShapeSelection();
     }
     else if( xAccImpl.is() && xAccImpl->GetFrame() )
     {
-        if ( rEvent.GetType() != SwAccessibleEvent_Impl::DISPOSE &&
-             rEvent.IsInvalidateTextAttrs() )
+        if (rEvent.GetType() != SwAccessibleEvent_Impl::EventType::DISPOSE
+            && rEvent.IsInvalidateTextAttrs())
         {
             xAccImpl->InvalidateAttr();
         }
         switch( rEvent.GetType() )
         {
-        case SwAccessibleEvent_Impl::INVALID_CONTENT:
+        case SwAccessibleEvent_Impl::EventType::INVALID_CONTENT:
             xAccImpl->InvalidateContent();
             break;
-        case SwAccessibleEvent_Impl::POS_CHANGED:
+        case SwAccessibleEvent_Impl::EventType::POS_CHANGED:
             xAccImpl->InvalidatePosOrSize( rEvent.GetOldBox() );
             break;
-        case SwAccessibleEvent_Impl::CHILD_POS_CHANGED:
+        case SwAccessibleEvent_Impl::EventType::CHILD_POS_CHANGED:
             xAccImpl->InvalidateChildPosOrSize( rEvent.GetFrameOrObj(),
                                        rEvent.GetOldBox() );
             break;
-        case SwAccessibleEvent_Impl::DISPOSE:
+        case SwAccessibleEvent_Impl::EventType::DISPOSE:
             assert(!"dispose event has been stored");
             break;
-        case SwAccessibleEvent_Impl::INVALID_ATTR:
+        case SwAccessibleEvent_Impl::EventType::INVALID_ATTR:
             // nothing to do here - handled above
             break;
         default:
             break;
         }
-        if( SwAccessibleEvent_Impl::DISPOSE != rEvent.GetType() )
+        if (SwAccessibleEvent_Impl::EventType::DISPOSE != rEvent.GetType())
         {
             if( rEvent.IsUpdateCursorPos() )
                 xAccImpl->InvalidateCursorPos();
@@ -942,8 +943,8 @@ void SwAccessibleMap::AppendEvent( const SwAccessibleEvent_Impl& rEvent )
     {
         // While events are fired new ones are generated. They have to be fired
         // now. This does not work for DISPOSE events!
-        OSL_ENSURE( rEvent.GetType() != SwAccessibleEvent_Impl::DISPOSE,
-                "dispose event while firing events" );
+        OSL_ENSURE(rEvent.GetType() != SwAccessibleEvent_Impl::EventType::DISPOSE,
+                   "dispose event while firing events");
         FireEvent( rEvent );
     }
     else
@@ -954,20 +955,20 @@ void SwAccessibleMap::AppendEvent( const SwAccessibleEvent_Impl& rEvent )
         if( aIter != mpEventMap->end() )
         {
             SwAccessibleEvent_Impl aEvent( *(*aIter).second );
-            assert( aEvent.GetType() != SwAccessibleEvent_Impl::DISPOSE &&
-                    "dispose events should not be stored" );
+            assert(aEvent.GetType() != SwAccessibleEvent_Impl::EventType::DISPOSE
+                   && "dispose events should not be stored");
             bool bAppendEvent = true;
             switch( rEvent.GetType() )
             {
-            case SwAccessibleEvent_Impl::CARET_OR_STATES:
+            case SwAccessibleEvent_Impl::EventType::CARET_OR_STATES:
                 // A CARET_OR_STATES event is added to any other
                 // event only. It is broadcasted after any other event, so the
                 // event should be put to the back.
-                OSL_ENSURE( aEvent.GetType() != SwAccessibleEvent_Impl::CHILD_POS_CHANGED,
+                OSL_ENSURE( aEvent.GetType() != SwAccessibleEvent_Impl::EventType::CHILD_POS_CHANGED,
                         "invalid event combination" );
                 aEvent.SetStates( rEvent.GetAllStates() );
                 break;
-            case SwAccessibleEvent_Impl::INVALID_CONTENT:
+            case SwAccessibleEvent_Impl::EventType::INVALID_CONTENT:
                 // An INVALID_CONTENT event overwrites a CARET_OR_STATES
                 // event (but keeps its flags) and it is contained in a
                 // POS_CHANGED event.
@@ -976,55 +977,55 @@ void SwAccessibleMap::AppendEvent( const SwAccessibleEvent_Impl& rEvent )
                 //
                 // fdo#56031 An INVALID_CONTENT event overwrites a INVALID_ATTR
                 // event and overwrites its flags
-                OSL_ENSURE( aEvent.GetType() != SwAccessibleEvent_Impl::CHILD_POS_CHANGED,
+                OSL_ENSURE( aEvent.GetType() != SwAccessibleEvent_Impl::EventType::CHILD_POS_CHANGED,
                         "invalid event combination" );
-                if( aEvent.GetType() == SwAccessibleEvent_Impl::CARET_OR_STATES )
-                    aEvent.SetType( SwAccessibleEvent_Impl::INVALID_CONTENT );
-                else if ( aEvent.GetType() == SwAccessibleEvent_Impl::INVALID_ATTR )
+                if( aEvent.GetType() == SwAccessibleEvent_Impl::EventType::CARET_OR_STATES )
+                    aEvent.SetType( SwAccessibleEvent_Impl::EventType::INVALID_CONTENT );
+                else if ( aEvent.GetType() == SwAccessibleEvent_Impl::EventType::INVALID_ATTR )
                 {
-                    aEvent.SetType( SwAccessibleEvent_Impl::INVALID_CONTENT );
+                    aEvent.SetType( SwAccessibleEvent_Impl::EventType::INVALID_CONTENT );
                     aEvent.SetStates( rEvent.GetAllStates() );
                 }
 
                 break;
-            case SwAccessibleEvent_Impl::POS_CHANGED:
+            case SwAccessibleEvent_Impl::EventType::POS_CHANGED:
                 // A pos changed event overwrites CARET_STATES (keeping its
                 // flags) as well as INVALID_CONTENT. The old box position
                 // has to be stored however if the old event is not a
                 // POS_CHANGED itself.
-                OSL_ENSURE( aEvent.GetType() != SwAccessibleEvent_Impl::CHILD_POS_CHANGED,
+                OSL_ENSURE( aEvent.GetType() != SwAccessibleEvent_Impl::EventType::CHILD_POS_CHANGED,
                         "invalid event combination" );
-                if( aEvent.GetType() != SwAccessibleEvent_Impl::POS_CHANGED )
+                if( aEvent.GetType() != SwAccessibleEvent_Impl::EventType::POS_CHANGED )
                     aEvent.SetOldBox( rEvent.GetOldBox() );
-                aEvent.SetType( SwAccessibleEvent_Impl::POS_CHANGED );
+                aEvent.SetType( SwAccessibleEvent_Impl::EventType::POS_CHANGED );
                 break;
-            case SwAccessibleEvent_Impl::CHILD_POS_CHANGED:
+            case SwAccessibleEvent_Impl::EventType::CHILD_POS_CHANGED:
                 // CHILD_POS_CHANGED events can only follow CHILD_POS_CHANGED
                 // events. The only action that needs to be done again is
                 // to put the old event to the back. The new one cannot be used,
                 // because we are interested in the old frame bounds.
-                OSL_ENSURE( aEvent.GetType() == SwAccessibleEvent_Impl::CHILD_POS_CHANGED,
+                OSL_ENSURE( aEvent.GetType() == SwAccessibleEvent_Impl::EventType::CHILD_POS_CHANGED,
                         "invalid event combination" );
                 break;
-            case SwAccessibleEvent_Impl::SHAPE_SELECTION:
-                OSL_ENSURE( aEvent.GetType() == SwAccessibleEvent_Impl::SHAPE_SELECTION,
+            case SwAccessibleEvent_Impl::EventType::SHAPE_SELECTION:
+                OSL_ENSURE( aEvent.GetType() == SwAccessibleEvent_Impl::EventType::SHAPE_SELECTION,
                         "invalid event combination" );
                 break;
-            case SwAccessibleEvent_Impl::DISPOSE:
+            case SwAccessibleEvent_Impl::EventType::DISPOSE:
                 // DISPOSE events overwrite all others. They are not stored
                 // but executed immediately to avoid broadcasting of
                 // nonfunctional objects. So what needs to be done here is to
                 // remove all events for the frame in question.
                 bAppendEvent = false;
                 break;
-            case SwAccessibleEvent_Impl::INVALID_ATTR:
+            case SwAccessibleEvent_Impl::EventType::INVALID_ATTR:
                 // tdf#150708 if the old is CARET_OR_STATES then try updating it
                 // with the additional states
-                if (aEvent.GetType() == SwAccessibleEvent_Impl::CARET_OR_STATES)
+                if (aEvent.GetType() == SwAccessibleEvent_Impl::EventType::CARET_OR_STATES)
                     aEvent.SetStates(rEvent.GetAllStates());
                 else
                 {
-                    OSL_ENSURE( aEvent.GetType() == SwAccessibleEvent_Impl::INVALID_ATTR,
+                    OSL_ENSURE( aEvent.GetType() == SwAccessibleEvent_Impl::EventType::INVALID_ATTR,
                             "invalid event combination" );
                 }
                 break;
@@ -1040,7 +1041,7 @@ void SwAccessibleMap::AppendEvent( const SwAccessibleEvent_Impl& rEvent )
                 mpEventMap->erase( aIter );
             }
         }
-        else if( SwAccessibleEvent_Impl::DISPOSE != rEvent.GetType() )
+        else if (SwAccessibleEvent_Impl::EventType::DISPOSE != rEvent.GetType())
         {
             mpEventMap->emplace( rEvent.GetFrameOrObj(),
                     mpEvents->insert( mpEvents->end(), rEvent ) );
@@ -1054,8 +1055,8 @@ void SwAccessibleMap::InvalidateCursorPosition(const rtl::Reference<SwAccessible
     assert(rxAcc->GetFrame());
     if (GetShell().ActionPend())
     {
-        SwAccessibleEvent_Impl aEvent(SwAccessibleEvent_Impl::CARET_OR_STATES, rxAcc.get(),
-                                      SwAccessibleChild(rxAcc->GetFrame()),
+        SwAccessibleEvent_Impl aEvent(SwAccessibleEvent_Impl::EventType::CARET_OR_STATES,
+                                      rxAcc.get(), SwAccessibleChild(rxAcc->GetFrame()),
                                       AccessibleStates::CARET);
         AppendEvent( aEvent );
     }
@@ -1075,8 +1076,7 @@ void SwAccessibleMap::InvalidateShapeSelection()
 {
     if (GetShell().ActionPend())
     {
-        SwAccessibleEvent_Impl aEvent(
-            SwAccessibleEvent_Impl::SHAPE_SELECTION );
+        SwAccessibleEvent_Impl aEvent(SwAccessibleEvent_Impl::EventType::SHAPE_SELECTION);
         AppendEvent( aEvent );
     }
     else
@@ -2056,8 +2056,8 @@ void SwAccessibleMap::A11yDispose( const SwFrame *pFrame,
                 mpEventMap->find( aFrameOrObj );
             if( aIter != mpEventMap->end() )
             {
-                SwAccessibleEvent_Impl aEvent(
-                        SwAccessibleEvent_Impl::DISPOSE, aFrameOrObj );
+                SwAccessibleEvent_Impl aEvent(SwAccessibleEvent_Impl::EventType::DISPOSE,
+                                              aFrameOrObj);
                 AppendEvent( aEvent );
             }
         }
@@ -2134,9 +2134,8 @@ void SwAccessibleMap::InvalidatePosOrSize( const SwFrame *pFrame,
     {
         if (GetShell().ActionPend())
         {
-            SwAccessibleEvent_Impl aEvent(
-                SwAccessibleEvent_Impl::POS_CHANGED, xAccImpl.get(),
-                std::move(aFrameOrObj), rOldBox );
+            SwAccessibleEvent_Impl aEvent(SwAccessibleEvent_Impl::EventType::POS_CHANGED,
+                                          xAccImpl.get(), std::move(aFrameOrObj), rOldBox);
             AppendEvent( aEvent );
         }
         else
@@ -2158,9 +2157,9 @@ void SwAccessibleMap::InvalidatePosOrSize( const SwFrame *pFrame,
                 || xParentAccImpl->IsShowing(rOldBox)
                 || xParentAccImpl->IsShowing(*this, aFrameOrObj))
             {
-                SwAccessibleEvent_Impl aEvent(
-                    SwAccessibleEvent_Impl::CHILD_POS_CHANGED,
-                    xParentAccImpl.get(), std::move(aFrameOrObj), rOldBox );
+                SwAccessibleEvent_Impl aEvent(SwAccessibleEvent_Impl::EventType::CHILD_POS_CHANGED,
+                                              xParentAccImpl.get(), std::move(aFrameOrObj),
+                                              rOldBox);
                 AppendEvent( aEvent );
             }
         }
@@ -2201,9 +2200,8 @@ so run here: save the parent's SwFrame not the accessible object parent,
         {
             if (GetShell().ActionPend())
             {
-                SwAccessibleEvent_Impl aEvent(
-                    SwAccessibleEvent_Impl::CHILD_POS_CHANGED,
-                    pParent, std::move(aFrameOrObj), rOldBox );
+                SwAccessibleEvent_Impl aEvent(SwAccessibleEvent_Impl::EventType::CHILD_POS_CHANGED,
+                                              pParent, std::move(aFrameOrObj), rOldBox);
                 AppendEvent( aEvent );
             }
             else
@@ -2232,9 +2230,8 @@ void SwAccessibleMap::InvalidateContent( const SwFrame *pFrame )
 
     if (GetShell().ActionPend())
     {
-        SwAccessibleEvent_Impl aEvent(
-            SwAccessibleEvent_Impl::INVALID_CONTENT, xAcc.get(),
-            std::move(aFrameOrObj) );
+        SwAccessibleEvent_Impl aEvent(SwAccessibleEvent_Impl::EventType::INVALID_CONTENT,
+                                      xAcc.get(), std::move(aFrameOrObj));
         AppendEvent( aEvent );
     }
     else
@@ -2262,8 +2259,8 @@ void SwAccessibleMap::InvalidateAttr( const SwTextFrame& rTextFrame )
 
     if (GetShell().ActionPend())
     {
-        SwAccessibleEvent_Impl aEvent( SwAccessibleEvent_Impl::INVALID_ATTR,
-                                       xAcc.get(), std::move(aFrameOrObj) );
+        SwAccessibleEvent_Impl aEvent(SwAccessibleEvent_Impl::EventType::INVALID_ATTR, xAcc.get(),
+                                      std::move(aFrameOrObj));
         aEvent.SetStates( AccessibleStates::TEXT_ATTRIBUTE_CHANGED );
         AppendEvent( aEvent );
     }
@@ -2513,8 +2510,8 @@ void SwAccessibleMap::InvalidateEditableStates( const SwFrame* _pFrame )
     rtl::Reference<SwAccessibleContext> xAccImpl = GetContextImpl(pAccFrame);
     if (GetShell().ActionPend())
     {
-        SwAccessibleEvent_Impl aEvent(SwAccessibleEvent_Impl::CARET_OR_STATES, xAccImpl.get(),
-                                      SwAccessibleChild(xAccImpl->GetFrame()),
+        SwAccessibleEvent_Impl aEvent(SwAccessibleEvent_Impl::EventType::CARET_OR_STATES,
+                                      xAccImpl.get(), SwAccessibleChild(xAccImpl->GetFrame()),
                                       AccessibleStates::EDITABLE);
         AppendEvent( aEvent );
     }
@@ -2547,11 +2544,10 @@ void SwAccessibleMap::InvalidateRelationSet_(const SwFrame& rFrame,
 
     if (GetShell().ActionPend())
     {
-        SwAccessibleEvent_Impl aEvent( SwAccessibleEvent_Impl::CARET_OR_STATES,
-                                       xAcc.get(), SwAccessibleChild(&rFrame),
-                                       ( bFrom
-                                         ? AccessibleStates::RELATION_FROM
-                                         : AccessibleStates::RELATION_TO ) );
+        SwAccessibleEvent_Impl aEvent(
+            SwAccessibleEvent_Impl::EventType::CARET_OR_STATES, xAcc.get(),
+            SwAccessibleChild(&rFrame),
+            (bFrom ? AccessibleStates::RELATION_FROM : AccessibleStates::RELATION_TO));
         AppendEvent( aEvent );
     }
     else
@@ -2598,11 +2594,9 @@ void SwAccessibleMap::InvalidateParaTextSelection( const SwTextFrame& _rTextFram
 
     if (GetShell().ActionPend())
     {
-        SwAccessibleEvent_Impl aEvent(
-            SwAccessibleEvent_Impl::CARET_OR_STATES,
-            xAcc.get(),
-            SwAccessibleChild( &_rTextFrame ),
-            AccessibleStates::TEXT_SELECTION_CHANGED );
+        SwAccessibleEvent_Impl aEvent(SwAccessibleEvent_Impl::EventType::CARET_OR_STATES,
+                                      xAcc.get(), SwAccessibleChild(&_rTextFrame),
+                                      AccessibleStates::TEXT_SELECTION_CHANGED);
         AppendEvent( aEvent );
     }
     else
