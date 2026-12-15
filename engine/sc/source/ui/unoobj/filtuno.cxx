@@ -43,6 +43,7 @@
 #include <optutil.hxx>
 #include <cpo/uno/Any.hxx>
 #include <cpo/uno/Sequence.hxx>
+#include <comphelper/kit.hxx>
 #include <comphelper/namedvaluecollection.hxx>
 #include <comphelper/propertysequence.hxx>
 #include <comphelper/scopeguard.hxx>
@@ -218,15 +219,14 @@ sal_Int16 ScFilterOptionsObj::execute()
     {
         if (bExport)
             nRet = ui::dialogs::ExecutableDialogResults::OK;    // export HTML without dialog
+        else if (comphelper::COKit::isActive())
+            nRet = ui::dialogs::ExecutableDialogResults::OK;    // import HTML with the default options
         else
         {
             // HTML import.
             ScopedVclPtr<AbstractScTextImportOptionsDlg> pDlg(
                 pFact->CreateScTextImportOptionsDlg(Application::GetFrameWeld(xDialogParent)));
 
-            // this runs during the load, so the kitPoll re-entry it causes is expected
-            vcl::kit::pushExpectedReentry();
-            comphelper::ScopeGuard aPopReentry([] { vcl::kit::popExpectedReentry(); });
             if (pDlg->Execute() == RET_OK)
             {
                 LanguageType eLang = pDlg->GetLanguageType();
