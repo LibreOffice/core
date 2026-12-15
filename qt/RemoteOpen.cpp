@@ -106,6 +106,11 @@ const QSize SETTINGS_DIALOG_SIZE(800, 510);
 /// styles from coollocal:.
 const char* PUT_CODA_PAGE_IN_SCRIPT = R"JS(
 (config, clientDocumentLoadingRefusal) => {
+    // The frame can leave the form's origin before this runs.
+    // Page scripts cannot redefine location.
+    if (location.origin !== config.formOrigin)
+        return;
+
     if (window.codaRemotePage)
         return;
 
@@ -1949,6 +1954,7 @@ void CloudAccountPage::putCodaPageIn(QWebEngineFrame& frame)
 
     QJsonObject config;
     config["formUrl"] = _keptForm.url.toString(QUrl::FullyEncoded);
+    config["formOrigin"] = originOf(_keptForm.url).toString(QUrl::FullyEncoded);
     const std::string formUrl = _keptForm.url.toString(QUrl::FullyEncoded).toStdString();
     const std::string form = _keptForm.body.toStdString();
     const std::string accessToken = EditorFrameForm::accessToken(formUrl, form);
