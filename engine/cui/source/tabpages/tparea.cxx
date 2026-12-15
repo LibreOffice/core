@@ -64,6 +64,23 @@ OUString lclCaption(TranslateId aId, std::u16string_view aName)
     return comphelper::string::stripEnd(comphelper::string::stripEnd(sCaption, ':'), ' ');
 }
 
+// The name that the list of images has now for the image of a fill. An image that the list does
+// not have keeps the name of the fill.
+OUString lclImageName(const XBitmapListRef& rBitmapList, const XFillBitmapItem& rBitmap)
+{
+    const OUString sName = rBitmap.GetName();
+    if (!rBitmapList.is() || rBitmapList->GetIndex(sName) != -1)
+        return sName;
+    const OString aGraphicId = rBitmap.GetGraphicObject().GetUniqueID();
+    for (tools::Long i = 0; i < rBitmapList->Count(); ++i)
+    {
+        const XBitmapEntry* pEntry = rBitmapList->GetBitmap(i);
+        if (pEntry->GetGraphicObject().GetUniqueID() == aGraphicId)
+            return pEntry->GetName();
+    }
+    return sName;
+}
+
 // The caption of the preview for a fill: its kind and its color or name.
 OUString lclFillCaption(const SfxItemSet& rFill)
 {
@@ -656,7 +673,8 @@ IMPL_LINK(SvxAreaTabPage, UpdatePreviewHdl_Impl, SvxColorFillTabPage&, rColorPag
                 sCaption = lclCaption(RID_CUISTR_PREVIEW_PATTERN, aFill.Get(XATTR_FILLBITMAP).GetName());
                 break;
             default:
-                sCaption = lclCaption(RID_CUISTR_PREVIEW_IMAGE, aFill.Get(XATTR_FILLBITMAP).GetName());
+                sCaption = lclCaption(RID_CUISTR_PREVIEW_IMAGE,
+                                      lclImageName(m_pBitmapList, aFill.Get(XATTR_FILLBITMAP)));
                 break;
         }
     }
@@ -834,7 +852,11 @@ IMPL_LINK_NOARG(SvxAreaTabPage, MoreEffectsHdl_Impl, weld::Button&, void)
         m_pHatchingList, m_pBitmapList, m_pnColorListState);
     SfxTabDialogController::runAsync(xDialog, [this, xDialog](sal_Int32 nResult) {
         if (nResult != RET_OK || !xDialog->GetResult())
+        {
+            // The dialog renames an image at once, so the caption is written again.
+            UpdatePreview();
             return;
+        }
         // The Color tab stands for the effect, so it is shown before the effect is set.
         m_xNotebook->set_current_page(TABID_COLOR);
         m_oEffect = xDialog->GetEffect();

@@ -175,6 +175,27 @@ describe(['tagdesktop'], 'Slide background image from a file', function() {
 		cy.cGet('#AskDelBitmapDialog').should('not.exist');
 	});
 
+	it('The preview of the main dialog names the image by its new name after a rename', function() {
+		addImage(this.win, 'first_image');
+		cy.cGet('#FillEffectsDialog #ok-button').click();
+		cy.cGet('#FillEffectsDialog').should('not.exist');
+		cy.cGet('#previewcaption').should('have.text', 'Image: first_image');
+
+		cy.cGet('#moreeffects-button').click();
+		cy.cGet('button.ui-tab[aria-controls="bitmap"]').should('be.visible').click();
+		helper.processToIdle(this.win);
+		cy.cGet('#image_iconview .ui-iconview-entry').last().rightclick();
+		cy.cGet('#__MENU___rename').should('be.visible').click();
+		cy.cGet('#NameDialog #name_entry-input').type('{selectall}{backspace}second_image');
+		cy.cGet('#NameDialog #ok-button').should('be.enabled').click();
+		cy.cGet('#NameDialog').should('not.exist');
+		helper.processToIdle(this.win);
+
+		cy.cGet('#FillEffectsDialog #cancel-button').click();
+		cy.cGet('#FillEffectsDialog').should('not.exist');
+		cy.cGet('#previewcaption').should('have.text', 'Image: second_image');
+	});
+
 	it('The images that come with the program cannot be renamed or deleted', function() {
 		cy.cGet('#image_iconview .ui-iconview-entry').first().rightclick();
 		cy.cGet('#__MENU___rename').should('be.visible').and('have.class', 'disabled')
