@@ -989,8 +989,29 @@ public class LOActivity extends AppCompatActivity {
                         Uri uri = mActivity.getIntent().getData();
                         inputStream = contentResolver.openInputStream(uri);
 
-                        mTempFile = File.createTempFile("CollaboraOffice", suffix, mActivity.getCacheDir());
-                        outputStream = new FileOutputStream(mTempFile);
+                        String filename = getFileName(true);
+                        if (filename != null && !filename.isEmpty()) {
+                            if (suffix != null && !filename.toLowerCase().endsWith(suffix.toLowerCase()))
+                                filename += suffix;
+
+                            File directory = null;
+                            try {
+                                directory = File.createTempFile("CollaboraOffice", null, mActivity.getCacheDir());
+                                if (directory.delete() && directory.mkdir()) {
+                                    mTempFile = new File(directory, filename.replace('/', '_'));
+                                    outputStream = new FileOutputStream(mTempFile);
+                                }
+                            } catch (IOException e) {
+                                Log.w(TAG, "Failed to create filename " + filename + ": " + e.getMessage());
+                                if (directory != null)
+                                    directory.delete();
+                            }
+                        }
+
+                        if (outputStream == null) {
+                            mTempFile = File.createTempFile("CollaboraOffice", suffix, mActivity.getCacheDir());
+                            outputStream = new FileOutputStream(mTempFile);
+                        }
 
                         byte[] buffer = new byte[1024];
                         int length;
@@ -1524,7 +1545,7 @@ public class LOActivity extends AppCompatActivity {
 
         // trigger the load of the document
         String finalUrlToLoad = "file:///android_asset/dist/cool.html?file_path=" +
-                urlToLoad + "&closebutton=1";
+                Uri.encode(urlToLoad) + "&closebutton=1";
 
         // set the language
         String language = getResources().getConfiguration().locale.toLanguageTag();
