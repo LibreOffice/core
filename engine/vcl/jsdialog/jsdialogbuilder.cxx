@@ -2272,6 +2272,12 @@ void JSIconView::set_image(int pos, VirtualDevice& rIcon)
     sendUpdate();
 }
 
+void JSIconView::set_text(int pos, const OUString& rText)
+{
+    SalInstanceIconView::set_text(pos, rText);
+    sendUpdate();
+}
+
 void JSIconView::do_clear()
 {
     SalInstanceIconView::do_clear();
