@@ -39,6 +39,7 @@
 #include <editeng/kernitem.hxx>
 #include <editeng/crossedoutitem.hxx>
 #include <editeng/cmapitem.hxx>
+#include <editeng/lineitem.hxx>
 #include <editeng/wrlmitem.hxx>
 #include <editeng/udlnitem.hxx>
 #include <editeng/langitem.hxx>
@@ -1203,34 +1204,51 @@ void RtfAttributeOutput::TableDefaultBorders(
         = pRow->GetCells()[pTableTextNodeInfoInner->getCell()].get();
     const SwFrameFormat* pCellFormat = pCell->GetBox()->GetFrameFormat();
     const SvxBoxItem* pItem = pCellFormat->GetAttrSet().GetItemIfSet(RES_BOX);
-    if (!pItem)
-        return;
-
-    auto& rBox = *pItem;
-    static const SvxBoxItemLine aBorders[] = { SvxBoxItemLine::TOP, SvxBoxItemLine::LEFT,
-                                               SvxBoxItemLine::BOTTOM, SvxBoxItemLine::RIGHT };
-    static const char* const aBorderNames[]
-        = { OOO_STRING_SVTOOLS_RTF_CLBRDRT, OOO_STRING_SVTOOLS_RTF_CLBRDRL,
-            OOO_STRING_SVTOOLS_RTF_CLBRDRB, OOO_STRING_SVTOOLS_RTF_CLBRDRR };
-    //Yes left and top are swapped with each other for cell padding! Because
-    //that's what the thundering annoying rtf export/import word xp does.
-    static const char* const aCellPadNames[]
-        = { OOO_STRING_SVTOOLS_RTF_CLPADL, OOO_STRING_SVTOOLS_RTF_CLPADT,
-            OOO_STRING_SVTOOLS_RTF_CLPADB, OOO_STRING_SVTOOLS_RTF_CLPADR };
-    static const char* const aCellPadUnits[]
-        = { OOO_STRING_SVTOOLS_RTF_CLPADFL, OOO_STRING_SVTOOLS_RTF_CLPADFT,
-            OOO_STRING_SVTOOLS_RTF_CLPADFB, OOO_STRING_SVTOOLS_RTF_CLPADFR };
-    for (int i = 0; i < 4; ++i)
+    if (pItem)
     {
-        if (const editeng::SvxBorderLine* pLn = rBox.GetLine(aBorders[i]))
-            m_aRowDefs.append(OutTBLBorderLine(m_rExport, pLn, aBorderNames[i]));
-        if (rBox.GetDistance(aBorders[i]))
+        const auto& rBox = *pItem;
+        static const SvxBoxItemLine aBorders[] = { SvxBoxItemLine::TOP, SvxBoxItemLine::LEFT,
+                                                   SvxBoxItemLine::BOTTOM, SvxBoxItemLine::RIGHT };
+        static const char* const aBorderNames[]
+            = { OOO_STRING_SVTOOLS_RTF_CLBRDRT, OOO_STRING_SVTOOLS_RTF_CLBRDRL,
+                OOO_STRING_SVTOOLS_RTF_CLBRDRB, OOO_STRING_SVTOOLS_RTF_CLBRDRR };
+        // Yes left and top are swapped with each other for cell padding!
+        // Because that's what the thundering annoying rtf export/import word xp does.
+        static const char* const aCellPadNames[]
+            = { OOO_STRING_SVTOOLS_RTF_CLPADL, OOO_STRING_SVTOOLS_RTF_CLPADT,
+                OOO_STRING_SVTOOLS_RTF_CLPADB, OOO_STRING_SVTOOLS_RTF_CLPADR };
+        static const char* const aCellPadUnits[]
+            = { OOO_STRING_SVTOOLS_RTF_CLPADFL, OOO_STRING_SVTOOLS_RTF_CLPADFT,
+                OOO_STRING_SVTOOLS_RTF_CLPADFB, OOO_STRING_SVTOOLS_RTF_CLPADFR };
+        for (int i = 0; i < 4; ++i)
         {
-            m_aRowDefs.append(aCellPadUnits[i]);
-            m_aRowDefs.append(sal_Int32(3));
-            m_aRowDefs.append(aCellPadNames[i]);
-            m_aRowDefs.append(static_cast<sal_Int32>(rBox.GetDistance(aBorders[i])));
+            if (const editeng::SvxBorderLine* pLn = rBox.GetLine(aBorders[i]))
+                m_aRowDefs.append(OutTBLBorderLine(m_rExport, pLn, aBorderNames[i]));
+            if (rBox.GetDistance(aBorders[i]))
+            {
+                m_aRowDefs.append(aCellPadUnits[i]);
+                m_aRowDefs.append(sal_Int32(3));
+                m_aRowDefs.append(aCellPadNames[i]);
+                m_aRowDefs.append(static_cast<sal_Int32>(rBox.GetDistance(aBorders[i])));
+            }
         }
+    }
+    const SwAttrSet& rAttrSet = pCellFormat->GetAttrSet();
+
+    const SfxPoolItem* pDiagonalItem = nullptr;
+    if (rAttrSet.GetItemState(RES_BOX_DIAGONAL_TLBR, false, &pDiagonalItem) == SfxItemState::SET)
+    {
+        const auto& rDiagonal = static_cast<const SvxLineItem&>(*pDiagonalItem);
+        if (const auto* pLine = rDiagonal.GetLine())
+            m_aRowDefs.append(OutTBLBorderLine(m_rExport, pLine, OOO_STRING_SVTOOLS_RTF_CLDGLU));
+    }
+
+    pDiagonalItem = nullptr;
+    if (rAttrSet.GetItemState(RES_BOX_DIAGONAL_BLTR, false, &pDiagonalItem) == SfxItemState::SET)
+    {
+        const auto& rDiagonal = static_cast<const SvxLineItem&>(*pDiagonalItem);
+        if (const auto* pLine = rDiagonal.GetLine())
+            m_aRowDefs.append(OutTBLBorderLine(m_rExport, pLine, OOO_STRING_SVTOOLS_RTF_CLDGLL));
     }
 }
 

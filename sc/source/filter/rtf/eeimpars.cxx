@@ -266,6 +266,11 @@ void ScEEImport::WriteToDocument( bool bSizeColsRows, double nOutputFactor, SvNu
                 const SfxPoolItem* pNumFmt = nullptr;
                 if ( rESet.GetItemState(ATTR_VALUE_FORMAT, false, &pNumFmt) == SfxItemState::SET )
                     pAttrItemSet->Put(*pNumFmt);
+                if (rESet.GetItemState(ATTR_BORDER_TLBR, false, &pItem) == SfxItemState::SET)
+                    pAttrItemSet->Put(*pItem);
+                if (rESet.GetItemState(ATTR_BORDER_BLTR, false, &pItem) == SfxItemState::SET)
+                    pAttrItemSet->Put(*pItem);
+
                 if ( pFont || pHeight || pWeight || pPosture )
                 {
                     OUString aStr( mpEngine->GetText( pE->aSel ) );

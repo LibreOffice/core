@@ -1323,7 +1323,9 @@ void SvxRTFParser::ReadTabAttr( int nToken, SfxItemSet& rSet )
 }
 
 static void SetBorderLine( int nBorderTyp, SvxBoxItem& rItem,
-                            const SvxBorderLine& rBorder )
+                           const SvxBorderLine& rBorder, SfxItemSet& rSet,
+                           std::optional<TypedWhichId<SvxLineItem>> nDiagonalTLBR,
+                           std::optional<TypedWhichId<SvxLineItem>> nDiagonalBLTR )
 {
     switch( nBorderTyp )
     {
@@ -1347,11 +1349,31 @@ static void SetBorderLine( int nBorderTyp, SvxBoxItem& rItem,
         rItem.SetLine( &rBorder, SvxBoxItemLine::RIGHT );
         if( RTF_BOX != nBorderTyp )
             return;
+        break;
+    case RTF_CLDGLU:
+        if (nDiagonalTLBR)
+        {
+            SvxLineItem aLine(*nDiagonalTLBR);
+            aLine.SetLine(&rBorder);
+            rSet.Put(aLine);
+        }
+        break;
+
+    case RTF_CLDGLL:
+        if (nDiagonalBLTR)
+        {
+            SvxLineItem aLine(*nDiagonalBLTR);
+            aLine.SetLine(&rBorder);
+            rSet.Put(aLine);
+        }
+        break;
     }
 }
 
 void SvxRTFParser::ReadBorderAttr( int nToken, SfxItemSet& rSet,
-                                   bool bTableDef )
+                                   bool bTableDef,
+                                   std::optional<TypedWhichId<SvxLineItem>> nDiagonalTLBR,
+                                   std::optional<TypedWhichId<SvxLineItem>> nDiagonalBLTR )
 {
     // then read the border attribute
     std::unique_ptr<SvxBoxItem> aAttr(std::make_unique<SvxBoxItem>(aPardMap[SID_ATTR_BORDER_OUTER]));
@@ -1385,7 +1407,7 @@ void SvxRTFParser::ReadBorderAttr( int nToken, SfxItemSet& rSet,
                 if( bTableDef )
                 {
                     if (nBorderTyp != 0)
-                        SetBorderLine( nBorderTyp, *aAttr, aBrd );
+                        SetBorderLine( nBorderTyp, *aAttr, aBrd, rSet, nDiagonalTLBR, nDiagonalBLTR );
                     nBorderTyp = RTF_BRDRT;
                 }
                 break;
@@ -1395,7 +1417,7 @@ void SvxRTFParser::ReadBorderAttr( int nToken, SfxItemSet& rSet,
                 if( bTableDef )
                 {
                     if (nBorderTyp != 0)
-                        SetBorderLine( nBorderTyp, *aAttr, aBrd );
+                        SetBorderLine( nBorderTyp, *aAttr, aBrd, rSet, nDiagonalTLBR, nDiagonalBLTR );
                     nBorderTyp = RTF_BRDRB;
                 }
                 break;
@@ -1405,7 +1427,7 @@ void SvxRTFParser::ReadBorderAttr( int nToken, SfxItemSet& rSet,
                 if( bTableDef )
                 {
                     if (nBorderTyp != 0)
-                        SetBorderLine( nBorderTyp, *aAttr, aBrd );
+                        SetBorderLine( nBorderTyp, *aAttr, aBrd, rSet, nDiagonalTLBR, nDiagonalBLTR );
                     nBorderTyp = RTF_BRDRL;
                 }
                 break;
@@ -1415,12 +1437,20 @@ void SvxRTFParser::ReadBorderAttr( int nToken, SfxItemSet& rSet,
                 if( bTableDef )
                 {
                     if (nBorderTyp != 0)
-                        SetBorderLine( nBorderTyp, *aAttr, aBrd );
+                        SetBorderLine( nBorderTyp, *aAttr, aBrd, rSet, nDiagonalTLBR, nDiagonalBLTR );
                     nBorderTyp = RTF_BRDRR;
                 }
                 break;
             }
-
+        case RTF_CLDGLU:
+        case RTF_CLDGLL:
+            if (bTableDef)
+            {
+                if (nBorderTyp != 0)
+                    SetBorderLine(nBorderTyp, *aAttr, aBrd, rSet, nDiagonalTLBR, nDiagonalBLTR);
+                nBorderTyp = nToken;
+            }
+            break;
         case RTF_BRDRDOT:       // dotted border
             aBrd.SetBorderLineStyle(SvxBorderLineStyle::DOTTED);
             break;
@@ -1529,7 +1559,7 @@ void SvxRTFParser::ReadBorderAttr( int nToken, SfxItemSet& rSet,
     if ( bDoubleWidth ) nWidth *= 2;
     aBrd.SetWidth( nWidth );
 
-    SetBorderLine( nBorderTyp, *aAttr, aBrd );
+    SetBorderLine(nBorderTyp, *aAttr, aBrd, rSet, nDiagonalTLBR, nDiagonalBLTR);
 
     rSet.Put( std::move(aAttr) );
     SkipToken();

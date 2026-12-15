@@ -20,6 +20,7 @@
 #ifndef INCLUDED_EDITENG_SVXRTF_HXX
 #define INCLUDED_EDITENG_SVXRTF_HXX
 
+#include <editeng/lineitem.hxx>
 #include <svl/itemset.hxx>
 #include <svtools/parrtf.hxx>
 #include <rtl/ustring.hxx>
@@ -213,7 +214,9 @@ public:
     template<class T>
     void SetPardMap(TypedWhichId<T> wid, TypedWhichId<T> widTrue) { aPardMap.set(wid, widTrue); }
     // to be able to assign them from the outside as for example table cells
-    void ReadBorderAttr( int nToken, SfxItemSet& rSet, bool bTableDef=false );
+    void ReadBorderAttr(int nToken, SfxItemSet& rSet, bool bTableDef = false,
+        std::optional<TypedWhichId<SvxLineItem>> nDiagonalTLBR = std::nullopt,
+        std::optional<TypedWhichId<SvxLineItem>> nDiagonalBLTR = std::nullopt);
     void ReadBackgroundAttr( int nToken, SfxItemSet& rSet, bool bTableDef=false  );
 
     // for asynchronous read from the SvStream

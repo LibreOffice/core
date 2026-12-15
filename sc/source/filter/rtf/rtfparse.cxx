@@ -391,7 +391,9 @@ void ScRTFParser::ProcToken( RtfImportInfo* pInfo )
                 break;
                 case RTF_BRDRDEF:
                     static_cast<SvxRTFParser*>(pInfo->pParser)->ReadBorderAttr(
-                        pInfo->nToken, pInsDefault->aItemSet, true );
+                        pInfo->nToken, pInsDefault->aItemSet, true,
+                        TypedWhichId<SvxLineItem>(ATTR_BORDER_TLBR),
+                        TypedWhichId<SvxLineItem>(ATTR_BORDER_BLTR));
                 break;
             }
         }

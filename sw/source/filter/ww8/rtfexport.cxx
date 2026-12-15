@@ -47,6 +47,7 @@
 #include <editeng/lrspitem.hxx>
 #include <editeng/ulspitem.hxx>
 #include <editeng/boxitem.hxx>
+#include <editeng/lineitem.hxx>
 #include <editeng/shaditem.hxx>
 #include <lineinfo.hxx>
 #include <redline.hxx>
@@ -1439,6 +1440,47 @@ void RtfExport::OutColorTable()
                 InsColorLine(rBox);
                 return true;
             });
+    }
+
+    // Diagonal table border colors are stored in separate SvxLineItems.
+    {
+        const auto lcl_InsDiagonalColors = [this](const auto* pFormat)
+        {
+            if (!pFormat)
+                return;
+
+            const SwAttrSet& rAttrSet = pFormat->GetAttrSet();
+            if (const SvxLineItem* pLineItem = rAttrSet.GetItemIfSet(RES_BOX_DIAGONAL_TLBR);
+                pLineItem && pLineItem->GetLine())
+            {
+                InsColor(pLineItem->GetLine()->GetColor());
+            }
+
+            if (const SvxLineItem* pLineItem = rAttrSet.GetItemIfSet(RES_BOX_DIAGONAL_BLTR);
+                pLineItem && pLineItem->GetLine())
+            {
+                InsColor(pLineItem->GetLine()->GetColor());
+            }
+        };
+
+        const SwNodes& rNodes = m_rDoc.GetNodes();
+        const SwNodeOffset nCount = rNodes.Count();
+        for (SwNodeOffset i(0); i < nCount; ++i)
+        {
+            const SwNode* pNode = rNodes[i];
+            if (!pNode->IsTableNode())
+                continue;
+
+            const SwTable& rTable = pNode->GetTableNode()->GetTable();
+            lcl_InsDiagonalColors(rTable.GetFrameFormat());
+
+            for (const SwTableLine* pTableLine : rTable.GetTabLines())
+            {
+                lcl_InsDiagonalColors(pTableLine->GetFrameFormat());
+                for (const SwTableBox* pTableBox : pTableLine->GetTabBoxes())
+                    lcl_InsDiagonalColors(pTableBox->GetFrameFormat());
+            }
+        }
     }
 
     {

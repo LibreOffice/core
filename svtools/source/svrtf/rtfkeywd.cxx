@@ -244,6 +244,8 @@ constexpr RTF_TokenEntry aRTFTokenTab[] = {
     {std::u16string_view(u"" OOO_STRING_SVTOOLS_RTF_CLBRDRT),       RTF_CLBRDRT},
     {std::u16string_view(u"" OOO_STRING_SVTOOLS_RTF_CLCBPAT),       RTF_CLCBPAT},
     {std::u16string_view(u"" OOO_STRING_SVTOOLS_RTF_CLCFPAT),       RTF_CLCFPAT},
+    {std::u16string_view(u"" OOO_STRING_SVTOOLS_RTF_CLDGLL),        RTF_CLDGLL},
+    {std::u16string_view(u"" OOO_STRING_SVTOOLS_RTF_CLDGLU),        RTF_CLDGLU},
     {std::u16string_view(u"" OOO_STRING_SVTOOLS_RTF_CLMGF),         RTF_CLMGF},
     {std::u16string_view(u"" OOO_STRING_SVTOOLS_RTF_CLMRG),         RTF_CLMRG},
     {std::u16string_view(u"" OOO_STRING_SVTOOLS_RTF_CLPADB),        RTF_CLPADB},
