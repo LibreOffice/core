@@ -96,7 +96,7 @@ namespace cool {
 		const text = paragraphText(paragraphRuns);
 		return paragraphRuns
 			.filter((run) => run.text === text && !run.primitive.fillerBlanks)
-			.sort((a, b) => a.baseline - b.baseline || a.x - b.x);
+			.sort(readingOrder);
 	}
 
 	// The run and offset for a paragraph index, or null. At a line break the index ends one run
@@ -131,7 +131,8 @@ namespace cool {
 		return { run: previous, offset: previous.length };
 	}
 
-	// The runs after the target on its line, or null when one is rotated and cannot shift.
+	// The runs after the target on its line, raised or lowered text included, or null when one
+	// is rotated and cannot shift.
 	function collectRightward(
 		siblings: TextRun[],
 		target: TextRun,
@@ -139,7 +140,7 @@ namespace cool {
 		const rightward: TextRun[] = [];
 		for (const run of siblings) {
 			if (run === target) continue;
-			if (run.baseline !== target.baseline) continue;
+			if (!onSameLine(run, target)) continue;
 			if (run.x <= target.x) continue;
 			if (run.transform.b !== 0 || run.transform.c !== 0) return null;
 			rightward.push(run);

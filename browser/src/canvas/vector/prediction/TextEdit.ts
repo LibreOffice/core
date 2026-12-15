@@ -224,12 +224,12 @@ namespace cool {
 			);
 		}
 
-		// The runs of the caret's paragraph on the caret's line.
+		// The runs of the caret's paragraph on the caret's line, raised or lowered text
+		// included.
 		lineRuns(): TextRun[] {
 			return this.objectRuns.filter(
 				(run) =>
-					run.paragraph === this.run.paragraph &&
-					run.baseline === this.run.baseline,
+					run.paragraph === this.run.paragraph && onSameLine(run, this.run),
 			);
 		}
 

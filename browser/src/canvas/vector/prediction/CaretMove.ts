@@ -201,9 +201,15 @@ namespace cool {
 
 	// True when two runs are on the same line. A superscript or subscript moves its baseline by
 	// less than half a line height.
-	function onSameLine(a: TextRun, b: TextRun): boolean {
+	export function onSameLine(a: TextRun, b: TextRun): boolean {
 		const height = Math.min(a.lineHeight * a.scaleY, b.lineHeight * b.scaleY);
 		return Math.abs(a.baseline - b.baseline) < height / 2;
+	}
+
+	// Orders runs as they are read: line by line, then from left to right. Raised or lowered
+	// text sorts within its line.
+	export function readingOrder(a: TextRun, b: TextRun): number {
+		return onSameLine(a, b) ? a.x - b.x : a.baseline - b.baseline;
 	}
 
 	// True when the run ends at a soft line break: another line of its paragraph starts there.
@@ -436,10 +442,7 @@ namespace cool {
 			const [from, to] = compareCarets(a, b) <= 0 ? [a, b] : [b, a];
 
 			const rectangles: SelectionRectangle[] = [];
-			const runs = [...this.shown].sort(
-				(first, second) =>
-					first.baseline - second.baseline || first.x - second.x,
-			);
+			const runs = [...this.shown].sort(readingOrder);
 			for (const run of runs) {
 				const paragraph = run.paragraph;
 				if (paragraph === undefined) continue;

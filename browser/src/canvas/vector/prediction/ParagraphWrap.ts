@@ -86,7 +86,14 @@ namespace cool {
 			if (!runs.length) return null;
 			// A field has its own buffer, so its paragraph has no single text.
 			if (sharedParagraphText(runs) === null) return null;
-			runs.sort((a, b) => a.baseline - b.baseline || a.x - b.x);
+			// A re-wrap puts every run of a line on one baseline, so raised or lowered
+			// text, such as a superscript, stays with the engine.
+			const raised = (run: TextRun): boolean =>
+				runs.some(
+					(other) => other.baseline !== run.baseline && onSameLine(other, run),
+				);
+			if (runs.some(raised)) return null;
+			runs.sort(readingOrder);
 			return runs;
 		}
 

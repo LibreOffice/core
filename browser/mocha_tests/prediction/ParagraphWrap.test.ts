@@ -357,6 +357,48 @@ describe('text prediction paragraph wrap', function () {
 		nodeassert.strictEqual(runs[0].text, 'aax');
 	});
 
+	// "E=mc2" on one line of an 800-wide area, with the "2" raised by 100 as a superscript is.
+	function raisedTextSlide(): cool.VectorPrimitivesData {
+		return makeSharedWrapSlide(
+			'E=mc2',
+			[
+				{ start: 0, length: 4, translateY: 0 },
+				{ start: 4, length: 1, translateX: 400, translateY: -100 },
+			],
+			800,
+		);
+	}
+
+	it('moves raised text left with the line when a character before it is deleted', function () {
+		const data = raisedTextSlide();
+		predictionTest.predictTextDelete(data, 1300, 1800, 2050, 1, 0, measure, {
+			paragraph: 0,
+			index: 3,
+		});
+		const runs = runsOf(data);
+		nodeassert.strictEqual(runs.length, 2);
+		nodeassert.strictEqual(cool.visibleText(runs[0]), 'E=c');
+		nodeassert.strictEqual(cool.visibleText(runs[1]), '2');
+		nodeassert.strictEqual(runs[0].matrix[5], 0);
+		// The "2" stays raised and follows the text before it.
+		nodeassert.strictEqual(runs[1].matrix[5], -100);
+		nodeassert.strictEqual(runs[1].matrix[4], 300);
+	});
+
+	it('moves raised text right when a character is typed before it', function () {
+		const data = raisedTextSlide();
+		predictionTest.predictTextInsert(data, 1300, 1800, 2050, 'x', measure, {
+			paragraph: 0,
+			index: 3,
+		});
+		const runs = runsOf(data);
+		nodeassert.strictEqual(runs.length, 2);
+		nodeassert.strictEqual(cool.visibleText(runs[0]), 'E=mxc');
+		nodeassert.strictEqual(cool.visibleText(runs[1]), '2');
+		nodeassert.strictEqual(runs[1].matrix[5], -100);
+		nodeassert.strictEqual(runs[1].matrix[4], 500);
+	});
+
 	it('keeps a line unwrapped when it fits by the server widths but not by the browser widths', function () {
 		const data = makeWrapSlide([
 			wrapRun('abcde', 0, 0, { width: 490, lineHeight: 400, align: 'left' }),
