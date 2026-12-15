@@ -700,7 +700,7 @@ DocumentSettings::_setPropertyValues(const PropertyMapEntry** ppEntries,
                     sal_Int32 nValue = 0;
                     if( *pValues >>= nValue )
                     {
-                        double aFract = double( nValue ) / Fraction(pDoc->GetUIScale()).GetDenominator();
+                        Fraction aFract( nValue, pDoc->GetUIScale().GetDenominator() );
                         pDoc->SetUIScale( aFract );
                         bOk = true;
                         bChanged = true;
@@ -712,10 +712,10 @@ DocumentSettings::_setPropertyValues(const PropertyMapEntry** ppEntries,
                     sal_Int32 nValue = 0;
                     if( *pValues >>= nValue )
                     {
-                        auto nNumerator = Fraction(pDoc->GetUIScale()).GetNumerator();
+                        auto nNumerator = pDoc->GetUIScale().GetNumerator();
                         assert(nNumerator != 0);
                         Fraction aFract(nNumerator, nValue);
-                        pDoc->SetUIScale( double(aFract) );
+                        pDoc->SetUIScale( aFract );
                         bOk = true;
                         bChanged = true;
                     }
@@ -1199,10 +1199,10 @@ DocumentSettings::_getPropertyValues(
                 }
                 break;
             case HANDLE_SCALE_NUM:
-                *pValue <<= Fraction(pDoc->GetUIScale()).GetNumerator();
+                *pValue <<= pDoc->GetUIScale().GetNumerator();
                 break;
             case HANDLE_SCALE_DOM:
-                *pValue <<= Fraction(pDoc->GetUIScale()).GetDenominator();
+                *pValue <<= pDoc->GetUIScale().GetDenominator();
                 break;
             case HANDLE_TABSTOP:
                 *pValue <<= static_cast<sal_Int32>(pDoc->GetDefaultTabulator());
