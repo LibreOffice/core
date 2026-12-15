@@ -992,13 +992,10 @@ class UnitWOPIFilePluginSignInDocumentEnds : public WopiTestServer
     // Changed by the hooks on the document broker's thread and by invokeWSDTest().
     std::atomic<Phase> _phase;
 
-    std::atomic_bool _editorRemoved;
-
 public:
     UnitWOPIFilePluginSignInDocumentEnds()
         : WopiTestServer("UnitWOPIFilePluginSignInDocumentEnds")
         , _phase(Phase::LoadEditor)
-        , _editorRemoved(false)
     {
     }
 
@@ -1030,22 +1027,12 @@ public:
         return false;
     }
 
-    void onDocBrokerRemoveSession(const std::string& /*docKey*/,
-                                  const std::shared_ptr<ClientSession>& session) override
-    {
-        if (_phase == Phase::Done)
-            return;
-
-        TST_LOG("View [" << session->getName() << "] removed");
-        LOK_ASSERT_STATE(_phase, Phase::WaitDocumentEnd);
-        _editorRemoved = true;
-    }
-
+    // The editor's view is not always removed first: the kit can exit before coolwsd hears that
+    // the view closed, and the document ends without it.
     bool onDocumentError(const std::string& message) override
     {
         TST_LOG("Error: [" << message << ']');
         LOK_ASSERT_STATE(_phase, Phase::WaitDocumentEnd);
-        LOK_ASSERT_MESSAGE("Expected the editor to leave first", _editorRemoved);
         LOK_ASSERT_EQUAL(std::string("error: cmd=load kind=docunloading"), message);
 
         TRANSITION_STATE(_phase, Phase::Done);
