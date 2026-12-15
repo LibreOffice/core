@@ -2494,12 +2494,13 @@ function showWelcomeSVG() {
 	};
 
 	// A document starts out drawn from vector primitives when its parameter 'vector' says so.
-	// Without the parameter, the experimental features draw presentations from vector
-	// primitives and every other type from tiles.
+	// Without the parameter, the experimental features draw presentations and spreadsheets from
+	// vector primitives and every other type from tiles.
 	global.startsDrawnFromVectors = function (docType) {
 		const vectorParameter = global.coolParams.get('vector');
 		if (vectorParameter !== '') return vectorParameter === 'true';
-		return !!global.enableExperimentalFeatures && docType === 'presentation';
+		return !!global.enableExperimentalFeatures &&
+			(docType === 'presentation' || docType === 'spreadsheet');
 	};
 
 	// Encode a string to hex.
