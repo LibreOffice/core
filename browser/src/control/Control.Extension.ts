@@ -2232,7 +2232,7 @@ async function localizeManifest(
 // (built-in and admin preset), in that order, merging with admin >
 // built-in precedence on ID collision, then loading each surviving manifest.json and registering
 // one Control.Extension per entry on `map._extensions` (and manifests with an unsupported
-// manifestVersion or that don't apply to the current docType are skipped/ with a console warning
+// manifestVersion or that don't apply to the current docType are skipped with a console warning
 // rather than aborting discovery):
 window.L.loadExtensions = async function (map: any, docType: string) {
 	// Gated on the experimental-features flag so deployments not opting in to
