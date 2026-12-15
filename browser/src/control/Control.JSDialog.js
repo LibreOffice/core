@@ -1662,14 +1662,20 @@ window.L.Control.JSDialog = window.L.Control.extend({
 			let newX = startX + ev.deltaX * (isRTL ? -1 : 1);
 			let newY = startY + ev.deltaY;
 
+			// newX is the margin at the inline start of the window. Right to left, that margin is
+			// the distance from the right edge of the window to the left edge of the dialog.
+			let left = isRTL ? window.innerWidth - newX : newX;
+
 			// We want to allow dragging the dialog offscreen iff it also drags another part of the dialog onscreen
-			if (newX < 0 && newX + width < window.innerWidth) {
-				newX = Math.min(0, window.innerWidth - width);
+			if (left < 0 && left + width < window.innerWidth) {
+				left = Math.min(0, window.innerWidth - width);
 			}
 
-			if (newX + width > window.innerWidth && newX > 0) {
-				newX = Math.max(window.innerWidth - width, 0);
+			if (left + width > window.innerWidth && left > 0) {
+				left = Math.max(window.innerWidth - width, 0);
 			}
+
+			newX = isRTL ? window.innerWidth - left : left;
 
 			// Happily for us, jsdialogs scroll in the y direction if the screen is too small anyway which lets us not worry about the title bar going fully offscreen
 			newY = this._clamp(newY, 0, window.innerHeight - height);

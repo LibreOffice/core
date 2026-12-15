@@ -3,17 +3,87 @@
 var helper = require('../../common/helper');
 var calcHelper = require('../../common/calc_helper');
 
+// Loads the table in the user interface language lang, or in English when lang is undefined, and
+// opens the Standard Filter dialog.
+function openStandardFilter(context, lang) {
+	helper.setupAndLoadDocument('calc/standard_filter.fods', false, false, lang);
+	cy.getFrameWindow().then(function(win) {
+		context.win = win;
+	});
+	cy.then(function() {
+		context.win.app.map.sendUnoCommand('.uno:DataFilterStandardFilter');
+	});
+	cy.cGet('#StandardFilterDialog').should('be.visible');
+}
+
+// Drags the dialog by its title bar, by deltaX and deltaY pixels, with the pointer events that a
+// mouse sends.
+function dragDialog(win, deltaX, deltaY) {
+	cy.cGet('#StandardFilterDialog').then(function(content) {
+		var titlebar = content.closest('.jsdialog-window').find('.ui-dialog-titlebar');
+		var rect = titlebar[0].getBoundingClientRect();
+		var x = rect.left + 30;
+		var y = rect.top + rect.height / 2;
+		var send = function(target, type, clientX, clientY) {
+			target.dispatchEvent(new win.PointerEvent(type, {
+				bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse',
+				isPrimary: true, button: 0, buttons: type === 'pointerup' ? 0 : 1,
+				clientX: clientX, clientY: clientY,
+			}));
+		};
+		send(titlebar[0], 'pointerdown', x, y);
+		for (var step = 1; step <= 10; step++)
+			send(win, 'pointermove', x + deltaX * step / 10, y + deltaY * step / 10);
+		send(win, 'pointerup', x + deltaX, y + deltaY);
+	});
+}
+
+function getDialogPosition() {
+	return cy.cGet('#StandardFilterDialog').then(function(content) {
+		var rect = content.closest('.jsdialog-window')[0].getBoundingClientRect();
+		return { left: rect.left, top: rect.top };
+	});
+}
+
+function expectDialogAt(position) {
+	cy.cGet('#StandardFilterDialog').should(function(content) {
+		var rect = content.closest('.jsdialog-window')[0].getBoundingClientRect();
+		expect(rect.left, 'left edge of the dialog').to.be.closeTo(position.left, 1);
+		expect(rect.top, 'top edge of the dialog').to.be.closeTo(position.top, 1);
+	});
+}
+
+// Moves the dialog to the left and to the top edge of the window, then adds and removes a condition,
+// and checks that the dialog stays where the user dropped it.
+function expectDialogStaysWhereMoved(win) {
+	var centered;
+	getDialogPosition().then(function(position) { centered = position; });
+
+	// Past the top edge, so the dialog stops at the top of the window.
+	dragDialog(win, -150, -2000);
+
+	var moved;
+	getDialogPosition().then(function(position) {
+		moved = position;
+		expect(moved.left, 'the dialog moved to the left').to.be.lessThan(centered.left - 100);
+		expect(moved.top, 'the dialog moved up').to.be.lessThan(centered.top);
+	});
+
+	cy.cGet('#addcondition-button').should('not.be.disabled').click();
+	helper.processToIdle(win);
+	cy.cGet('#StandardFilterDialog #field2').should('exist');
+	cy.then(function() { expectDialogAt(moved); });
+
+	cy.cGet('#remove2-button').click();
+	helper.processToIdle(win);
+	cy.cGet('#StandardFilterDialog #field2').should('not.exist');
+	cy.then(function() { expectDialogAt(moved); });
+}
+
 describe(['tagdesktop'], 'Standard Filter dialog conditions', function() {
 
 	beforeEach(function() {
-		helper.setupAndLoadDocument('calc/standard_filter.fods');
-		cy.getFrameWindow().then(function(win) {
-			this.win = win;
-		}.bind(this));
-		cy.then(function() {
-			this.win.app.map.sendUnoCommand('.uno:DataFilterStandardFilter');
-		}.bind(this));
-		cy.cGet('#StandardFilterDialog').should('be.visible');
+		openStandardFilter(this);
 	});
 
 	function addOrCondition(win, row) {
@@ -61,66 +131,8 @@ describe(['tagdesktop'], 'Standard Filter dialog conditions', function() {
 		cy.cGet('#addcondition-button').should('not.be.disabled');
 	});
 
-	// Drags the dialog by its title bar, by deltaX and deltaY pixels, with the pointer events that a
-	// mouse sends.
-	function dragDialog(win, deltaX, deltaY) {
-		cy.cGet('#StandardFilterDialog').then(function(content) {
-			var titlebar = content.closest('.jsdialog-window').find('.ui-dialog-titlebar');
-			var rect = titlebar[0].getBoundingClientRect();
-			var x = rect.left + 30;
-			var y = rect.top + rect.height / 2;
-			var send = function(target, type, clientX, clientY) {
-				target.dispatchEvent(new win.PointerEvent(type, {
-					bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse',
-					isPrimary: true, button: 0, buttons: type === 'pointerup' ? 0 : 1,
-					clientX: clientX, clientY: clientY,
-				}));
-			};
-			send(titlebar[0], 'pointerdown', x, y);
-			for (var step = 1; step <= 10; step++)
-				send(win, 'pointermove', x + deltaX * step / 10, y + deltaY * step / 10);
-			send(win, 'pointerup', x + deltaX, y + deltaY);
-		});
-	}
-
-	function getDialogPosition() {
-		return cy.cGet('#StandardFilterDialog').then(function(content) {
-			var rect = content.closest('.jsdialog-window')[0].getBoundingClientRect();
-			return { left: rect.left, top: rect.top };
-		});
-	}
-
-	function expectDialogAt(position) {
-		cy.cGet('#StandardFilterDialog').should(function(content) {
-			var rect = content.closest('.jsdialog-window')[0].getBoundingClientRect();
-			expect(rect.left, 'left edge of the dialog').to.be.closeTo(position.left, 1);
-			expect(rect.top, 'top edge of the dialog').to.be.closeTo(position.top, 1);
-		});
-	}
-
 	it('stays where the user moved it when a condition is added or removed', function() {
-		var centered;
-		getDialogPosition().then(function(position) { centered = position; });
-
-		// Past the top edge, so the dialog stops at the top of the window.
-		dragDialog(this.win, -150, -2000);
-
-		var moved;
-		getDialogPosition().then(function(position) {
-			moved = position;
-			expect(moved.left, 'the dialog moved to the left').to.be.lessThan(centered.left - 100);
-			expect(moved.top, 'the dialog moved up').to.be.lessThan(centered.top);
-		});
-
-		cy.cGet('#addcondition-button').should('not.be.disabled').click();
-		helper.processToIdle(this.win);
-		cy.cGet('#StandardFilterDialog #field2').should('exist');
-		cy.then(function() { expectDialogAt(moved); });
-
-		cy.cGet('#remove2-button').click();
-		helper.processToIdle(this.win);
-		cy.cGet('#StandardFilterDialog #field2').should('not.exist');
-		cy.then(function() { expectDialogAt(moved); });
+		expectDialogStaysWhereMoved(this.win);
 	});
 
 	it('lets the user scroll to the fifth condition', function() {
@@ -183,6 +195,21 @@ describe(['tagdesktop'], 'Standard Filter dialog conditions', function() {
 			var bottom = button[0].getBoundingClientRect().bottom;
 			expect(bottom, 'the OK button is inside the window').to.be.at.most(button[0].ownerDocument.defaultView.innerHeight);
 		});
+	});
+});
+
+describe(['tagdesktop'], 'Standard Filter dialog in a right-to-left user interface', function() {
+
+	beforeEach(function() {
+		openStandardFilter(this, 'ar');
+	});
+
+	it('stays where the user moved it when a condition is added or removed', function() {
+		var win = this.win;
+		cy.then(function() {
+			expect(win.document.documentElement.dir, 'direction of the user interface').to.equal('rtl');
+		});
+		expectDialogStaysWhereMoved(win);
 	});
 });
 
