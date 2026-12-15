@@ -48,24 +48,22 @@ using namespace com::sun::star::accessibility::AccessibleStateType;
 // Ctor/Dtor/disposing
 
 AccessibleBrowseBoxBase::AccessibleBrowseBoxBase(
-    const css::uno::Reference<css::accessibility::XAccessible>& xParent,
+    const rtl::Reference<comphelper::OAccessible>& rpParent,
     ::vcl::IAccessibleTableProvider& rBrowseBox,
     const css::uno::Reference<css::awt::XWindow>& xFocusWindow, AccessibleBrowseBoxObjType eObjType)
-    : AccessibleBrowseBoxBase(xParent, rBrowseBox, xFocusWindow, eObjType,
+    : AccessibleBrowseBoxBase(rpParent, rBrowseBox, xFocusWindow, eObjType,
                               rBrowseBox.GetAccessibleObjectName(eObjType),
                               rBrowseBox.GetAccessibleObjectDescription(eObjType))
 {
 }
 
 AccessibleBrowseBoxBase::AccessibleBrowseBoxBase(
-        css::uno::Reference< css::accessibility::XAccessible >  rxParent,
-        ::vcl::IAccessibleTableProvider&                      rBrowseBox,
-        css::uno::Reference< css::awt::XWindow >  _xFocusWindow,
-        AccessibleBrowseBoxObjType      eObjType,
-        OUString           rName,
-        OUString           rDescription ) :
+    const rtl::Reference<comphelper::OAccessible>& rpParent,
+    ::vcl::IAccessibleTableProvider& rBrowseBox,
+    css::uno::Reference<css::awt::XWindow> _xFocusWindow, AccessibleBrowseBoxObjType eObjType,
+    OUString rName, OUString rDescription) :
     ImplInheritanceHelper(),
-    mxParent(std::move( rxParent )),
+    mxParent(rpParent),
     mpBrowseBox( &rBrowseBox ),
     m_xFocusWindow(std::move(_xFocusWindow)),
     maName(std::move( rName )),
