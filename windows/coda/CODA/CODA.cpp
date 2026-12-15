@@ -6455,6 +6455,16 @@ static void openCOOLWindow(const FilenameAndUri& filenameAndUri, DocumentMode mo
         }
     }
 
+    // A welcome slideshow that is open already comes to the front instead of a second one.
+    if (mode == DocumentMode::WELCOME)
+    {
+        if (const DocumentTab* openTab = findOpenDocumentTab(filenameAndUri.uri))
+        {
+            bringToFront(openTab->hWnd);
+            return;
+        }
+    }
+
     // The welcome slideshow gets a window to itself, as it is not a document the user works in
     // alongside others.
     WindowState* window = nullptr;

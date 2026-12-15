@@ -1311,6 +1311,13 @@ QVariant Bridge::cool(const QString& messageStr)
             Poco::URI fileURL{Poco::Path(welcomePath)};
             QPointer<QMainWindow> parent = _owner ? _owner->mainWindow() : nullptr;
             QTimer::singleShot(0, [fileURL, parent]() {
+                // A welcome slideshow that is open already comes to the front instead of a
+                // second one.
+                if (WebView* open = WebView::findOpenDocument(fileURL))
+                {
+                    open->activateWindow();
+                    return;
+                }
                 WebView* wv = new WebView(Application::getProfile(), /*isWelcome*/ true);
                 StandaloneWindow::wrap(wv, parent);
                 wv->load(fileURL);

@@ -385,6 +385,12 @@ final class DocumentController: NSDocumentController {
             return
         }
 
+        // A welcome slideshow that is open already comes to the front instead of a second one.
+        if let open = documents.first(where: { ($0 as? Document)?.isWelcome == true }) {
+            open.showWindows()
+            return
+        }
+
         do {
             let type = try self.typeForContents(of: url)
             guard let doc = try self.makeDocument(withContentsOf: url, ofType: type) as? Document else {
