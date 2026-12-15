@@ -911,43 +911,41 @@ IMPL_LINK_NOARG(SvxBitmapTabPage, ClickImportHdl, weld::Button&, void)
 void SvxBitmapTabPage::AskImportName(const Graphic& rGraphic, std::u16string_view rUrl)
 {
     INetURLObject aURL(rUrl);
-    SvxAbstractDialogFactory* pFact = SvxAbstractDialogFactory::Create();
-    VclPtr<AbstractSvxNameDialog> pDlg(
-        pFact->CreateSvxNameDialog(GetFrameWeld(), aURL.GetLastName().getToken(0, '.'),
-                                   CuiResId(RID_CUISTR_DESC_EXT_BITMAP)));
-
-    runImportNameDialog(pDlg, m_pBitmapList->Count(), rGraphic);
+    runImportNameDialog(aURL.GetLastName().getToken(0, '.'), rGraphic);
 }
 
-void SvxBitmapTabPage::runImportNameDialog(VclPtr<AbstractSvxNameDialog> pDlg, tools::Long nCount,
-                                           const Graphic& rGraphic)
+void SvxBitmapTabPage::runImportNameDialog(const OUString& rName, const Graphic& rGraphic)
 {
+    SvxAbstractDialogFactory* pFact = SvxAbstractDialogFactory::Create();
+    VclPtr<AbstractSvxNameDialog> pDlg(pFact->CreateSvxNameDialog(
+        GetFrameWeld(), rName, CuiResId(RID_CUISTR_DESC_EXT_BITMAP)));
+
     std::shared_ptr<bool> xAlive = m_xAlive;
-    pDlg->StartExecuteAsync([pDlg, nCount, rGraphic, xAlive, this](sal_Int32 nResult) {
+    pDlg->StartExecuteAsync([pDlg, rName, rGraphic, xAlive, this](sal_Int32 nResult) {
+        const OUString aName = pDlg->GetName().trim();
+        pDlg->disposeOnce();
         if (nResult != RET_OK || !*xAlive)
+            return;
+
+        if (aName.isEmpty())
         {
-            pDlg->disposeOnce();
+            runImportNameDialog(rName, rGraphic);
             return;
         }
 
-        OUString aName = pDlg->GetName();
-
-        bool bDifferent = (SearchBitmapList(aName) == -1);
-        if (bDifferent)
+        if (SearchBitmapList(aName) == -1)
         {
-            pDlg->disposeOnce();
-            ImportBitmap(aName, nCount, rGraphic);
+            ImportBitmap(aName, m_pBitmapList->Count(), rGraphic);
             return;
         }
 
-        std::shared_ptr<weld::MessageDialogController> xWarnBox = std::make_shared<weld::MessageDialogController>(
+        // A dialog that has ended is not run again, so the next question is a new dialog.
+        auto xWarnBox = std::make_shared<weld::MessageDialogController>(
             GetFrameWeld(), u"cui/ui/queryduplicatedialog.ui"_ustr, u"DuplicateNameDialog"_ustr);
         weld::DialogController::runAsync(
-            xWarnBox, [pDlg, nCount, rGraphic, xAlive, this](sal_Int32 nWarnResult) {
+            xWarnBox, [aName, rGraphic, xAlive, this](sal_Int32 nWarnResult) {
                 if (nWarnResult == RET_OK && *xAlive)
-                    runImportNameDialog(pDlg, nCount, rGraphic);
-                else
-                    pDlg->disposeOnce();
+                    runImportNameDialog(aName, rGraphic);
             });
     });
 }

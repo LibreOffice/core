@@ -697,8 +697,7 @@ private:
     tools::Long AddBitmap(const GraphicObject& rGraphicObject, const OUString& rName,
                           bool bOnlyForThisDocument = false);
     void runRenameDialog(VclPtr<AbstractSvxNameDialog> pDlg, sal_Int32 nPos);
-    void runImportNameDialog(VclPtr<AbstractSvxNameDialog> pDlg, tools::Long nCount,
-                             const Graphic& rGraphic);
+    void runImportNameDialog(const OUString& rName, const Graphic& rGraphic);
     void ImportBitmap(const OUString& aName, tools::Long nCount, const Graphic& rGraphic);
     void AskImportName(const Graphic& rGraphic, std::u16string_view rUrl);
     static ScopedVclPtr<VirtualDevice> GetVirtualDevice(Bitmap aBitmap);
