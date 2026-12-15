@@ -33,6 +33,7 @@ class ColorListBox;
 class Graphic;
 class SdrModel;
 class SvxBitmapCtl;
+struct ImplSVEvent;
 
 enum class PageType
 {
@@ -674,6 +675,11 @@ private:
     std::unique_ptr<weld::MetricSpinButton> m_xTileOffset;
     std::unique_ptr<weld::Button> m_xBtnImport;
     std::unique_ptr<weld::CustomWeld> m_xCtlBitmapPreview;
+    std::unique_ptr<weld::Builder> m_xMenuBuilder;
+    std::unique_ptr<weld::Menu> m_xMenu;
+    ImplSVEvent* m_pMenuSelectEvent = nullptr;
+    /// The names of the images in the grid, in the order of the grid.
+    std::vector<OUString> m_aShownNames;
     /// True while the page exists, false once it is destroyed.
     std::shared_ptr<bool> m_xAlive;
 
@@ -694,17 +700,29 @@ private:
     void CalculateBitmapPresetSize();
     sal_Int32 SearchBitmapList(std::u16string_view rBitmapName);
     sal_Int32 SearchBitmapList(const GraphicObject& rGraphicObject);
+    /// The position of the image with this graphic and this name, or -1.
+    sal_Int32 SearchBitmapList(std::string_view rGraphicId, std::u16string_view rBitmapName);
     tools::Long AddBitmap(const GraphicObject& rGraphicObject, const OUString& rName,
                           bool bOnlyForThisDocument = false);
-    void runRenameDialog(VclPtr<AbstractSvxNameDialog> pDlg, sal_Int32 nPos);
+    /// Asks for a new name of the image with this graphic and this name. rName is the proposal.
+    void runRenameDialog(const OString& rGraphicId, const OUString& rOldName,
+                         const OUString& rName);
     void runImportNameDialog(const OUString& rName, const Graphic& rGraphic);
     void ImportBitmap(const OUString& aName, tools::Long nCount, const Graphic& rGraphic);
     void AskImportName(const Graphic& rGraphic, std::u16string_view rUrl);
     static ScopedVclPtr<VirtualDevice> GetVirtualDevice(Bitmap aBitmap);
     void FillPresetListBox();
-    void ShowContextMenu(const Point& pPos);
+    /// Fills the grid again if the list of images changed since the grid was filled, and selects
+    /// the image of the object. Returns true if the grid was filled again.
+    bool RefillStaleGrid();
+    /// The position of the image that the object has now, or 0 if the list does not have it.
+    sal_Int32 GetAppliedBitmapPos();
+    /// False with COKit for an image that ships with the program, true otherwise.
+    bool IsBitmapEditable(sal_Int32 nPos) const;
+    void ShowContextMenu(const Point& pPos, bool bEditable);
     void ClickRenameHdl();
     void ClickDeleteHdl();
+    void DeleteBitmap(sal_Int32 nPos);
 
 public:
     SvxBitmapTabPage(weld::Container* pPage, weld::DialogController* pController, const SfxItemSet& rInAttrs);

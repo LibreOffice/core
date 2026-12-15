@@ -141,6 +141,7 @@ constexpr auto CuiDialogList
         { u"cui/ui/slantcornertabpage.ui" },
         { u"cui/ui/spinbox.ui" },
         { u"cui/ui/queryduplicatedialog.ui" },
+        { u"cui/ui/querydeletebitmapdialog.ui" },
         { u"cui/ui/querydialog.ui" },
         { u"cui/ui/querynoloadedfiledialog.ui" },
         { u"cui/ui/searchattrdialog.ui" },
@@ -533,6 +534,7 @@ constexpr auto MenuList
         { u"sfx/ui/stylecontextmenu.ui" },
         { u"modules/simpress/ui/mastermenu.ui" },
         { u"modules/simpress/ui/layoutmenu.ui" },
+        { u"svx/ui/presetmenu.ui" },
         { u"modules/swriter/ui/mastercontextmenu.ui" } // Writer -> Navigator -> Master View -> right click
     });
 

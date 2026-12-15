@@ -54,6 +54,9 @@
 #include <comphelper/kit.hxx>
 #include <svtools/unitconv.hxx>
 #include <tools/debug.hxx>
+#include <unotools/pathoptions.hxx>
+
+#include <unordered_set>
 
 using namespace com::sun::star;
 
@@ -71,6 +74,24 @@ enum TileOffset
     ROW,
     COLUMN
 };
+
+// The graphics of the images in the installation's palette, the first folder of the palette path.
+const std::unordered_set<OString>& GetShippedBitmapIds()
+{
+    static const std::unordered_set<OString> aIds = [] {
+        std::unordered_set<OString> aResult;
+        XBitmapListRef xShipped = XPropertyList::AsBitmapList(XPropertyList::CreatePropertyList(
+            XPropertyListType::Bitmap, SvtPathOptions().GetPalettePath().getToken(0, ';'),
+            u""_ustr));
+        if (xShipped.is() && xShipped->Load())
+        {
+            for (tools::Long i = 0; i < xShipped->Count(); ++i)
+                aResult.insert(xShipped->GetBitmap(i)->GetGraphicObject().GetUniqueID());
+        }
+        return aResult;
+    }();
+    return aIds;
+}
 
 }
 
@@ -150,6 +171,10 @@ SvxBitmapTabPage::SvxBitmapTabPage(weld::Container* pPage, weld::DialogControlle
 SvxBitmapTabPage::~SvxBitmapTabPage()
 {
     *m_xAlive = false;
+    if (m_pMenuSelectEvent)
+        Application::RemoveUserEvent(m_pMenuSelectEvent);
+    m_xMenu.reset();
+    m_xMenuBuilder.reset();
     m_xBitmapLB.reset();
     m_xCtlBitmapPreview.reset();
 
@@ -198,6 +223,43 @@ void SvxBitmapTabPage::FillPresetListBox()
     }
 
     m_xBitmapLB->thaw();
+
+    m_aShownNames.clear();
+    for (tools::Long nId = 0; nId < m_pBitmapList->Count(); nId++)
+        m_aShownNames.push_back(m_pBitmapList->GetBitmap(nId)->GetName());
+}
+
+bool SvxBitmapTabPage::RefillStaleGrid()
+{
+    // The list belongs to the document, so another view can change it while this page is open.
+    const tools::Long nCount = m_pBitmapList->Count();
+    bool bStale = static_cast<tools::Long>(m_aShownNames.size()) != nCount;
+    for (tools::Long i = 0; i < nCount && !bStale; ++i)
+        bStale = m_aShownNames[i] != m_pBitmapList->GetBitmap(i)->GetName();
+    if (!bStale)
+        return false;
+
+    FillPresetListBox();
+    if (nCount > 0)
+        m_xBitmapLB->select(GetAppliedBitmapPos());
+    return true;
+}
+
+sal_Int32 SvxBitmapTabPage::GetAppliedBitmapPos()
+{
+    const XFillStyleItem* pFillStyleItem = m_rOutAttrs.GetItemIfSet(GetWhich(XATTR_FILLSTYLE));
+    if (pFillStyleItem && pFillStyleItem->GetValue() == drawing::FillStyle_BITMAP)
+    {
+        const XFillBitmapItem* pBitmapItem
+            = m_rOutAttrs.GetItemIfSet(GetWhich(XATTR_FILLBITMAP));
+        if (pBitmapItem && !pBitmapItem->isPattern())
+        {
+            const sal_Int32 nPos = SearchBitmapList(pBitmapItem->GetGraphicObject());
+            if (nPos != -1)
+                return nPos;
+        }
+    }
+    return 0;
 }
 
 void SvxBitmapTabPage::ActivatePage( const SfxItemSet& rSet )
@@ -240,11 +302,11 @@ DeactivateRC SvxBitmapTabPage::DeactivatePage( SfxItemSet* _pSet )
 bool SvxBitmapTabPage::FillItemSet( SfxItemSet* rAttrs )
 {
     rAttrs->Put(XFillStyleItem(drawing::FillStyle_BITMAP));
+    RefillStaleGrid();
     OUString sId = m_xBitmapLB->get_selected_id();
     sal_Int32 nPos = !sId.isEmpty() ? sId.toInt32() : -1;
-    if(nPos != -1)
+    if (const XBitmapEntry* pXBitmapEntry = nPos != -1 ? m_pBitmapList->GetBitmap(nPos) : nullptr)
     {
-        const XBitmapEntry* pXBitmapEntry = m_pBitmapList->GetBitmap(nPos);
         const OUString aString(pXBitmapEntry->GetName());
         rAttrs->Put(XFillBitmapItem(aString, pXBitmapEntry->GetGraphicObject()));
     }
@@ -512,13 +574,15 @@ void SvxBitmapTabPage::CalculateBitmapPresetSize()
 
 IMPL_LINK_NOARG(SvxBitmapTabPage, ModifyBitmapHdl, weld::IconView&, void)
 {
+    RefillStaleGrid();
+
     std::unique_ptr<GraphicObject> pGraphicObject;
     OUString sId = m_xBitmapLB->get_selected_id();
     sal_Int32 nPos = !sId.isEmpty() ? sId.toInt32() : -1;
 
-    if( nPos != -1 )
+    if (const XBitmapEntry* pEntry = nPos != -1 ? m_pBitmapList->GetBitmap(nPos) : nullptr)
     {
-        pGraphicObject.reset(new GraphicObject(m_pBitmapList->GetBitmap( static_cast<sal_uInt16>(nPos) )->GetGraphicObject()));
+        pGraphicObject.reset(new GraphicObject(pEntry->GetGraphicObject()));
     }
     else
     {
@@ -572,12 +636,8 @@ IMPL_LINK(SvxBitmapTabPage, QueryTooltipHdl, const weld::TreeIter&, rIter, OUStr
     OUString sId = m_xBitmapLB->get_id(rIter);
     sal_Int32 nId = !sId.isEmpty() ? sId.toInt32() : -1;
 
-    if (nId >= 0)
-    {
-        const XBitmapEntry* pEntry = m_pBitmapList->GetBitmap(nId);
-        return pEntry->GetName();
-    }
-    return OUString();
+    const XBitmapEntry* pEntry = nId >= 0 ? m_pBitmapList->GetBitmap(nId) : nullptr;
+    return pEntry ? pEntry->GetName() : OUString();
 }
 
 IMPL_LINK(SvxBitmapTabPage, KeyPressHdl, const KeyEvent&, rKEvt, bool)
@@ -592,11 +652,7 @@ IMPL_LINK(SvxBitmapTabPage, KeyPressHdl, const KeyEvent&, rKEvt, bool)
 
 IMPL_LINK(SvxBitmapTabPage, MousePressHdl, const MouseEvent&, rMEvt, bool)
 {
-    if (!rMEvt.IsRight())
-        return false;
-
-    // Disable context menu for COKit mode
-    if (comphelper::COKit::isActive())
+    if (!rMEvt.IsRight() || RefillStaleGrid())
         return false;
 
     const Point& pPos = rMEvt.GetPosPixel();
@@ -605,22 +661,34 @@ IMPL_LINK(SvxBitmapTabPage, MousePressHdl, const MouseEvent&, rMEvt, bool)
         const ::tools::Rectangle aRect = m_xBitmapLB->get_rect(i);
         if (aRect.Contains(pPos))
         {
-            ShowContextMenu(pPos);
+            ShowContextMenu(pPos, IsBitmapEditable(i));
             break;
         }
     }
     return false;
 }
 
-void SvxBitmapTabPage::ShowContextMenu(const Point& pPos)
+bool SvxBitmapTabPage::IsBitmapEditable(sal_Int32 nPos) const
+{
+    const XBitmapEntry* pEntry = m_pBitmapList->GetBitmap(nPos);
+    if (!pEntry)
+        return false;
+    return !comphelper::COKit::isActive()
+           || !GetShippedBitmapIds().contains(pEntry->GetGraphicObject().GetUniqueID());
+}
+
+void SvxBitmapTabPage::ShowContextMenu(const Point& pPos, bool bEditable)
 {
     ::tools::Rectangle aRect(pPos, Size(1, 1));
-    std::unique_ptr<weld::Builder> xBuilder(
-        Application::CreateBuilder(m_xBitmapLB.get(), u"svx/ui/presetmenu.ui"_ustr));
-    std::unique_ptr<weld::Menu> xMenu(xBuilder->weld_menu(u"menu"_ustr));
+    // With COKit the menu answers after popup_at_rect returns, so the page keeps it.
+    m_xMenu.reset();
+    m_xMenuBuilder = Application::CreateBuilder(m_xBitmapLB.get(), u"svx/ui/presetmenu.ui"_ustr);
+    m_xMenu = m_xMenuBuilder->weld_menu(u"menu"_ustr);
+    m_xMenu->set_sensitive(u"rename"_ustr, bEditable);
+    m_xMenu->set_sensitive(u"delete"_ustr, bEditable);
 
-    xMenu->connect_activate(LINK(this, SvxBitmapTabPage, OnPopupEnd));
-    xMenu->popup_at_rect(m_xBitmapLB.get(), aRect);
+    m_xMenu->connect_activate(LINK(this, SvxBitmapTabPage, OnPopupEnd));
+    m_xMenu->popup_at_rect(m_xBitmapLB.get(), aRect);
 }
 
 IMPL_LINK(SvxBitmapTabPage, OnPopupEnd, const OUString&, sCommand, void)
@@ -629,11 +697,15 @@ IMPL_LINK(SvxBitmapTabPage, OnPopupEnd, const OUString&, sCommand, void)
     if (sLastItemIdent.isEmpty())
         return;
 
-    Application::PostUserEvent(LINK(this, SvxBitmapTabPage, MenuSelectAsyncHdl));
+    // One event is posted at a time, and it runs the command chosen last.
+    if (!m_pMenuSelectEvent)
+        m_pMenuSelectEvent
+            = Application::PostUserEvent(LINK(this, SvxBitmapTabPage, MenuSelectAsyncHdl));
 }
 
 IMPL_LINK_NOARG(SvxBitmapTabPage, MenuSelectAsyncHdl, void*, void)
 {
+    m_pMenuSelectEvent = nullptr;
     if (sLastItemIdent == u"rename")
     {
         ClickRenameHdl();
@@ -646,67 +718,96 @@ IMPL_LINK_NOARG(SvxBitmapTabPage, MenuSelectAsyncHdl, void*, void)
 
 void SvxBitmapTabPage::ClickRenameHdl()
 {
-    const OUString sId = m_xBitmapLB->get_selected_id();
-    const sal_Int32 nPos = !sId.isEmpty() ? sId.toInt32() : -1;
-    if( nPos == -1 )
+    if (RefillStaleGrid())
         return;
 
-    OUString aDesc( CuiResId( RID_CUISTR_DESC_NEW_BITMAP ) );
-    OUString aName( m_pBitmapList->GetBitmap( nPos )->GetName() );
+    const OUString sId = m_xBitmapLB->get_selected_id();
+    const sal_Int32 nPos = !sId.isEmpty() ? sId.toInt32() : -1;
+    const XBitmapEntry* pEntry = nPos != -1 ? m_pBitmapList->GetBitmap(nPos) : nullptr;
+    if (!pEntry || !IsBitmapEditable(nPos))
+        return;
 
-    SvxAbstractDialogFactory* pFact = SvxAbstractDialogFactory::Create();
-    VclPtr<AbstractSvxNameDialog> pDlg(pFact->CreateSvxNameDialog(GetFrameWeld(), aName, aDesc));
-
-    runRenameDialog(pDlg, nPos);
+    runRenameDialog(pEntry->GetGraphicObject().GetUniqueID(), pEntry->GetName(),
+                    pEntry->GetName());
 }
 
-void SvxBitmapTabPage::runRenameDialog(VclPtr<AbstractSvxNameDialog> pDlg, sal_Int32 nPos)
+void SvxBitmapTabPage::runRenameDialog(const OString& rGraphicId, const OUString& rOldName,
+                                       const OUString& rName)
 {
-    pDlg->StartExecuteAsync([pDlg, nPos, this](sal_Int32 nResult) {
-        if (nResult != RET_OK)
+    SvxAbstractDialogFactory* pFact = SvxAbstractDialogFactory::Create();
+    VclPtr<AbstractSvxNameDialog> pDlg(pFact->CreateSvxNameDialog(
+        GetFrameWeld(), rName, CuiResId(RID_CUISTR_DESC_NEW_BITMAP)));
+
+    std::shared_ptr<bool> xAlive = m_xAlive;
+    pDlg->StartExecuteAsync([pDlg, rGraphicId, rOldName, xAlive, this](sal_Int32 nResult) {
+        const OUString aName = pDlg->GetName().trim();
+        pDlg->disposeOnce();
+        if (nResult != RET_OK || !*xAlive)
+            return;
+
+        // The answer can come after the list changed, so the image is found again.
+        RefillStaleGrid();
+        const sal_Int32 nPos = SearchBitmapList(rGraphicId, rOldName);
+        if (nPos == -1)
+            return;
+
+        if (aName.isEmpty())
         {
-            pDlg->disposeOnce();
+            runRenameDialog(rGraphicId, rOldName, rOldName);
             return;
         }
 
-        OUString aName = pDlg->GetName();
-        sal_Int32 nBitmapPos = SearchBitmapList(aName);
-        bool bValidBitmapName = (nBitmapPos == nPos) || (nBitmapPos == -1);
-
-        if (bValidBitmapName)
+        const sal_Int32 nBitmapPos = SearchBitmapList(aName);
+        if (nBitmapPos == nPos || nBitmapPos == -1)
         {
-            pDlg->disposeOnce();
             m_pBitmapList->GetBitmap(nPos)->SetName(aName);
             m_xBitmapLB->set_text(nPos, aName);
+            m_aShownNames[nPos] = aName;
             m_nBitmapListState |= ChangeType::MODIFIED;
             return;
         }
 
-        std::shared_ptr<weld::MessageDialogController> xWarnBox = std::make_shared<weld::MessageDialogController>(
+        // A dialog that has ended is not run again, so the next question is a new dialog.
+        auto xWarnBox = std::make_shared<weld::MessageDialogController>(
             GetFrameWeld(), u"cui/ui/queryduplicatedialog.ui"_ustr, u"DuplicateNameDialog"_ustr);
-        weld::DialogController::runAsync(xWarnBox, [pDlg, nPos, this](sal_Int32 nWarnResult) {
-            if (nWarnResult == RET_OK)
-                runRenameDialog(pDlg, nPos);
-            else
-                pDlg->disposeOnce();
-        });
+        weld::DialogController::runAsync(
+            xWarnBox, [rGraphicId, rOldName, aName, xAlive, this](sal_Int32 nWarnResult) {
+                if (nWarnResult == RET_OK && *xAlive)
+                    runRenameDialog(rGraphicId, rOldName, aName);
+            });
     });
 }
 
 void SvxBitmapTabPage::ClickDeleteHdl()
 {
+    if (RefillStaleGrid())
+        return;
+
     const OUString sId = m_xBitmapLB->get_selected_id();
     const sal_Int32 nPos = !sId.isEmpty() ? sId.toInt32() : -1;
-
-    if( nPos == -1 )
+    const XBitmapEntry* pEntry = nPos != -1 ? m_pBitmapList->GetBitmap(nPos) : nullptr;
+    if (!pEntry || !IsBitmapEditable(nPos))
         return;
 
-    std::unique_ptr<weld::Builder> xBuilder(Application::CreateBuilder(GetFrameWeld(), u"cui/ui/querydeletebitmapdialog.ui"_ustr));
-    std::unique_ptr<weld::MessageDialog> xQueryBox(xBuilder->weld_message_dialog(u"AskDelBitmapDialog"_ustr));
+    const OString aGraphicId = pEntry->GetGraphicObject().GetUniqueID();
+    const OUString aName = pEntry->GetName();
+    auto xQueryBox = std::make_shared<weld::MessageDialogController>(
+        GetFrameWeld(), u"cui/ui/querydeletebitmapdialog.ui"_ustr, u"AskDelBitmapDialog"_ustr);
+    std::shared_ptr<bool> xAlive = m_xAlive;
+    weld::DialogController::runAsync(
+        xQueryBox, [aGraphicId, aName, xAlive, this](sal_Int32 nResult) {
+            if (nResult != RET_YES || !*xAlive)
+                return;
+            // The answer can come after the list changed, so the image is found again.
+            RefillStaleGrid();
+            const sal_Int32 nIndex = SearchBitmapList(aGraphicId, aName);
+            if (nIndex != -1)
+                DeleteBitmap(nIndex);
+        });
+}
 
-    if (xQueryBox->run() != RET_YES)
-        return;
-
+void SvxBitmapTabPage::DeleteBitmap(sal_Int32 nPos)
+{
     m_pBitmapList->Remove( static_cast<sal_uInt16>(nPos) );
     m_xBitmapLB->remove( nPos );
 
@@ -715,6 +816,11 @@ void SvxBitmapTabPage::ClickDeleteHdl()
     sal_Int32 nNextId = nPos;
     if (nPos >= m_xBitmapLB->n_children())
         nNextId = m_xBitmapLB->n_children() - 1;
+
+    // With COKit a right-click selects the image that the menu is for, so after the delete the
+    // image of the object is selected again.
+    if (comphelper::COKit::isActive())
+        nNextId = GetAppliedBitmapPos();
 
     if(m_xBitmapLB->n_children() > 0)
         m_xBitmapLB->select(nNextId);
@@ -935,6 +1041,7 @@ void SvxBitmapTabPage::runImportNameDialog(const OUString& rName, const Graphic&
 
         if (SearchBitmapList(aName) == -1)
         {
+            RefillStaleGrid();
             ImportBitmap(aName, m_pBitmapList->Count(), rGraphic);
             return;
         }
@@ -997,6 +1104,19 @@ sal_Int32 SvxBitmapTabPage::SearchBitmapList(const GraphicObject& rGraphicObject
         }
     }
     return nPos;
+}
+
+sal_Int32 SvxBitmapTabPage::SearchBitmapList(std::string_view rGraphicId,
+                                             std::u16string_view rBitmapName)
+{
+    for (tools::Long i = 0; i < m_pBitmapList->Count(); i++)
+    {
+        const XBitmapEntry* pEntry = m_pBitmapList->GetBitmap(i);
+        if (rBitmapName == pEntry->GetName()
+            && rGraphicId == pEntry->GetGraphicObject().GetUniqueID())
+            return i;
+    }
+    return -1;
 }
 
 sal_Int32 SvxBitmapTabPage::SearchBitmapList(std::u16string_view rBitmapName)

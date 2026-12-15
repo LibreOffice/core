@@ -268,6 +268,39 @@ function testNoLoadedFileDialog(win, level) {
 	handleDialog(win, level + 1, undefined, true, '#ok-button');
 }
 
+// Added images stay in the palette of the profile, so each one gets a name of its own.
+const addedImageRun = Date.now();
+let addedImageCount = 0;
+
+/**
+ * Add an image on the Fill Effects Image tab, then ask to delete it from the right-click menu and
+ * answer No.
+ * @param {Object} win - The frame window object
+ * @param {number} level - The current dialog nesting level
+ */
+function testDeleteImageDialog(win, level) {
+	// No native file dialog can open under cypress; attachFile stands in for it.
+	cy.then(() => {
+		win.document.getElementById('filepicker').click = function () {};
+	});
+	cy.cGet('#BTN_IMPORT-button').should('be.visible').click();
+	cy.cGet('#filepicker[type=file]').attachFile('/desktop/writer/image_to_insert.png');
+	cy.then(() => {
+		delete win.document.getElementById('filepicker').click;
+	});
+	addedImageCount++;
+	const name = 'added_image_' + addedImageRun + '_' + addedImageCount;
+	cy.cGet('#NameDialog #name_entry-input').type('{selectall}{backspace}' + name);
+	cy.cGet('#NameDialog #ok-button').should('be.enabled').click();
+	cy.cGet('#NameDialog').should('not.exist');
+	cy.then(() => {
+		return helper.processToIdle(win);
+	});
+	cy.cGet('#image_iconview .ui-iconview-entry').last().rightclick();
+	cy.cGet('#__MENU___delete').should('be.visible').click();
+	handleDialog(win, level + 1, undefined, true);
+}
+
 /**
  * Traverse tabs in a dialog and run a11y validation on each.
  * @param {Function} getContainer - Function that returns the container element
@@ -370,6 +403,7 @@ function traverseTabs(getContainer, win, level, command, isNested = false) {
 								testNameDialog(win, level);
 							} else if (command && command.endsWith(':FillEffects') && tabAriaControls == 'bitmap') {
 								testNoLoadedFileDialog(win, level);
+								testDeleteImageDialog(win, level);
 							}
 						})
 						.then(() => {

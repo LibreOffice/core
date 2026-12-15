@@ -98,6 +98,7 @@
               <object class="GtkEntry" id="name_entry">
                 <property name="visible">True</property>
                 <property name="can-focus">True</property>
+                <property name="hexpand">True</property>
                 <property name="activates-default">True</property>
                 <property name="width-chars">40</property>
                 <property name="truncate-multiline">True</property>
