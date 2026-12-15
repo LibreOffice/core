@@ -40,13 +40,26 @@ static inline double NormalizeRGB(double nValue)
         return pow((nValue+0.055)/1.055, 2.4);
 }
 
-sal_uInt8 Color::GetWCAGLuminance() const
+double Color::GetWCAGLuminance() const
 {
     // https://www.w3.org/TR/WCAG21/#dfn-relative-luminance
     const double nRed = NormalizeRGB(R/255.0);
     const double nGreen = NormalizeRGB(G/255.0);
     const double nBlue = NormalizeRGB(B/255.0);
-    return (nRed * 0.2126 + nGreen * 0.7152 + nBlue * 0.0722) * 255UL;
+    return (nRed * 0.2126 + nGreen * 0.7152 + nBlue * 0.0722);
+}
+
+double Color::GetWCAGContrast(const Color& rCompareColor) const
+{
+    // https://www.w3.org/TR/WCAG21/#dfn-contrast-ratio
+    const double fLuminance1 = GetWCAGLuminance();
+    const double fLuminance2 = rCompareColor.GetWCAGLuminance();
+    const std::pair<const double, const double> aMinMax = std::minmax(fLuminance1, fLuminance2);
+
+    // (L1 + 0.05) / (L2 + 0.05)
+    // L1 is the lighter color (greater luminance value)
+    // L2 is the darker color (smaller luminance value)
+    return (aMinMax.second + 0.05) / (aMinMax.first + 0.05);
 }
 
 bool Color::IsDark() const
@@ -54,7 +67,7 @@ bool Color::IsDark() const
     if (mValue == 0x729fcf) // COL_DEFAULT_SHAPE_FILLING
         return GetLuminance() <= 62;
     else
-        return GetWCAGLuminance() <= 87;
+        return GetWCAGLuminance() * 255 <= 87;
 }
 
 bool Color::IsBright() const
