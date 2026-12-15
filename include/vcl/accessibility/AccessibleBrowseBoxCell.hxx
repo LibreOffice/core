@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include <rtl/ref.hxx>
 #include <vcl/accessibility/AccessibleBrowseBoxBase.hxx>
 #include <vcl/accessibility/AccessibleBrowseBoxObjType.hxx>
 
@@ -46,14 +47,12 @@ protected:
     virtual void SAL_CALL grabFocus() override;
 
 protected:
-    AccessibleBrowseBoxCell(
-        const css::uno::Reference< css::accessibility::XAccessible >& _rxParent,
-        ::vcl::IAccessibleTableProvider& _rBrowseBox,
-        const css::uno::Reference< css::awt::XWindow >& _xFocusWindow,
-        sal_Int32 _nRowPos,
-        sal_uInt16 _nColPos,
-        AccessibleBrowseBoxObjType _eType = AccessibleBrowseBoxObjType::TableCell
-    );
+    AccessibleBrowseBoxCell(const rtl::Reference<comphelper::OAccessible>& rpParent,
+                            ::vcl::IAccessibleTableProvider& _rBrowseBox,
+                            const css::uno::Reference<css::awt::XWindow>& _xFocusWindow,
+                            sal_Int32 _nRowPos, sal_uInt16 _nColPos,
+                            AccessibleBrowseBoxObjType _eType
+                            = AccessibleBrowseBoxObjType::TableCell);
 
     virtual ~AccessibleBrowseBoxCell() override;
 

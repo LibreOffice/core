@@ -28,12 +28,13 @@ using namespace ::com::sun::star::accessibility;
 
 // AccessibleBrowseBoxCell
 AccessibleBrowseBoxCell::AccessibleBrowseBoxCell(
-        const css::uno::Reference< css::accessibility::XAccessible >& _rxParent, ::vcl::IAccessibleTableProvider& _rBrowseBox,
-        const css::uno::Reference< css::awt::XWindow >& _xFocusWindow,
-        sal_Int32 _nRowPos, sal_uInt16 _nColPos, AccessibleBrowseBoxObjType _eType )
-    :AccessibleBrowseBoxBase( _rxParent, _rBrowseBox, _xFocusWindow, _eType )
-    ,m_nRowPos( _nRowPos )
-    ,m_nColPos( _nColPos )
+    const rtl::Reference<comphelper::OAccessible>& rpParent,
+    ::vcl::IAccessibleTableProvider& _rBrowseBox,
+    const css::uno::Reference<css::awt::XWindow>& _xFocusWindow, sal_Int32 _nRowPos,
+    sal_uInt16 _nColPos, AccessibleBrowseBoxObjType _eType)
+    : AccessibleBrowseBoxBase(rpParent, _rBrowseBox, _xFocusWindow, _eType)
+    , m_nRowPos(_nRowPos)
+    , m_nColPos(_nColPos)
 {
     // set accessible name here, because for that we need the position of the cell
     // and so the base class isn't capable of doing this
