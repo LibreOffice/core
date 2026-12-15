@@ -23,7 +23,8 @@ Start it with the environment variable CODA_VECTOR set to anything, for example:
 
 | Part of the command | What it does |
 |---|---|
-| CODA_VECTOR=1 | Opens Draw and Impress documents in vector mode. Any value that is not empty does. |
+| CODA_VECTOR=1 | Opens every document in vector mode, text documents and spreadsheets too. Any value that is not empty does. |
+| CODA_DELAY=300 | Holds the messages between the page and the engine back by that round trip in milliseconds, as on a slow connection. |
 | ACTIVATE_ADVANCED_DIAGRAM_FEATURES=1 | Also needed to work on diagrams one object at a time; without it a diagram is a plain group. Put it in front the same way. |
 | --edit | Opens the document ready to edit. Without it the document opens read-only, and no handles are shown. |
 | --webgl=on, --webgl=off | Starts with the 3D scenes drawn with WebGL in the page (on), or as the engine's pictures (off), as the switch Client 3D (WebGL) in the debug panel does. Without it they start as the engine's pictures. |
@@ -36,17 +37,23 @@ A full line for diagrams:
 ### In the browser, with a Collabora Office for Web server
 
 Add the parameter vector=true to the address of the page that loads the document. It is the
-same parameter the desktop application sets for you.
+same parameter the desktop application sets for you. Without the parameter, a server with
+experimental features on opens presentations and spreadsheets in vector mode, and drawings and
+text documents with tiles. vector=false opens every document with tiles.
+
+Add webgl=true to draw the 3D scenes with WebGL from the start, and messagedelay with a round trip
+in milliseconds to try a slow connection.
 
 ### At runtime: the debug panel
 
-Ctrl + Shift + Alt + D opens and closes the debug panel. Under "Display":
+Ctrl + Shift + Alt + D opens and closes the debug panel. Under "Render", and Multiselection
+under "Display":
 
 | Switch | What it does |
 |---|---|
 | Vector | Switches vector mode on and off for the open document, at once. It starts at what the document was opened with. Switching ends the selection. |
-| Vector Overlays | Draws the outline of every object and what the hit test finds under the pointer, for checking. Only with Vector on. |
-| Engine copies of a drag | While a drag runs, the engine draws the objects as the drag leaves them, where the client cannot draw them right by itself (see "Shown while dragging"). The field says how long the engine may take to answer, in milliseconds, 500 at first; 0 switches it off, as the switch does. It holds for the session and takes the place of the setting vectorEngineGhosts. Only with Vector on. |
+| Vector Overlays | Draws a faint frame round every object, dashed for the objects of the master slide, and the name of the object under the pointer, for checking. It also writes to the console where a connector runs other than the engine runs it. Only with Vector on. |
+| Engine copies of a drag | While a drag runs, the engine draws the objects as the drag leaves them, where the client cannot draw them right by itself (see "During a drag"). The field says how long the engine may take to answer, in milliseconds, 500 at first; 0 switches it off, as the switch does. It holds for the session and takes the place of the setting vectorEngineGhosts. Only with Vector on. |
 | Multiselection | A list rather than a switch: which handles several selected objects show, the common handles on the frame round all of them, the own handles of each object, or common and own handles. It sets vectorMultiSelection and shows the handles of the selection anew at once. Only for a vector document. |
 | Client 3D (WebGL) | Draws the 3D scenes in the browser with WebGL 2 instead of showing the picture the engine renders of them: the same objects, light and shade mode, with smooth edges; the lines of 3D objects as thin lines, or round tubes where they have a width. Gradients, hatches, pictures and transparency on 3D objects are drawn by the client as well. Off by default while it is young; where the browser has no WebGL 2 the engine's picture stays. While it is on in every view of a document, the engine makes no pictures of the 3D scenes; a scene the browser cannot draw after all gets its picture on request. Switched on, the slide previews with 3D scenes are drawn again with WebGL; switched off, they keep their look until their slides have come again with the engine's pictures. Only with Vector on. |
 
@@ -61,9 +68,9 @@ Ctrl + Shift + Alt + D opens and closes the debug panel. Under "Display":
 | Page Up / Page Down | The slide before / after. |
 | Home / End (Pos1 / Ende) | The first / the last slide. |
 
-The keys change slides as in the office, while nothing is selected and no text is edited. With
-an object selected, Home and End with Ctrl select the first and the last object instead (see
-below).
+The keys change slides as in the office, while nothing is selected and no text is edited. Home
+and End with Ctrl select the first and the last object of the slide instead, also when nothing
+is selected (see below).
 
 ### Scrolling and zooming
 
@@ -93,7 +100,7 @@ slide can still be scrolled to.
 | Mouse | What it does |
 |---|---|
 | Click an object | Selects it alone. Inside a group you have not entered, the click selects the group. |
-| Click the selected object | Switches the points of a curve or a polygon, or the crop marks of a picture, on and off. Other objects switch nothing. Glue points are switched only by the Glue Points button. See "Editing points" for where the click must land. |
+| Click the selected object | Switches the points of a curve or a polygon, or the crop marks of a picture, on and off. Other objects switch nothing. Glue points are switched only by the Connector Entry Points button. See "Editing points" for where the click must land. |
 | Click empty space | Selects nothing. Inside a group it leaves the group (see section 3). |
 | Shift + click or Ctrl + click | Adds the object to the selection, or takes it out when it is selected. Only objects of the same level go together; an object of another level replaces the selection. |
 | Alt + click | Goes through all objects under the mouse, one per click, from the front to the back. A group comes before the objects it holds, so the clicks go into groups. |
@@ -108,7 +115,7 @@ slide can still be scrolled to.
 | Tab / Shift + Tab | Selects the next / the previous object of the level, going round at the end. With nothing selected it starts at the first / the last. |
 | Ctrl + Home / Ctrl + End | Selects the first / the last object of the level. |
 | Escape | On a page: selects nothing. In a group: selects the group, which leaves it. |
-| Enter or F3 | On one selected group: enters it and selects its first object. On another object: starts editing its text. |
+| Enter or F3 | On one selected group: enters it and selects its first object. On another object, Enter starts editing its text. |
 | Ctrl + F3 | Leaves the group you stand in and selects it. |
 | F2 | Starts editing the text of the selected object, as in the office. |
 | Ctrl + A | Selects all objects of the slide, as in the office. |
@@ -118,9 +125,9 @@ An object selected by a key is scrolled into view.
 While text is edited, every key goes to the text. Escape ends the text edit, and a click
 outside the object does too.
 
-The pointer says what a click would do: a text pointer over text, the hand where something can
-be dragged, the plain arrow elsewhere. With Ctrl held over empty space it is a lasso, as a drag
-there draws one, also when Ctrl is pressed while the mouse stands still.
+The pointer says what a click would do: a text pointer over text, the hand over a link, the move
+pointer where something can be dragged, the plain arrow elsewhere. With Ctrl held over empty space
+it is a lasso, as a drag there draws one, also when Ctrl is pressed while the mouse stands still.
 
 A click a little beside a thin line still takes the object: 8 screen pixels, whatever the zoom.
 The distance can be set in the client's preferences as vectorHitTolerance, in screen pixels.
@@ -138,9 +145,9 @@ and the shape is dragged out where it is to go, as in the office:
 | Press and drag | The shape itself shows, half see-through, in the dragged size, with its width and height beside the corner the mouse holds; towards the upper left they are negative and stand outside it. Until the engine has told how the shape looks, a frame stands in for it, so on a slow connection the drag can begin at once. |
 | Shift | The shape is as wide as it is high. The square, the circle, the ring, the circle pie and the rounded square are made so anyway; for them Shift lets the drag go free, as in the office. |
 | Alt | The shape is dragged from its middle. |
-| Ctrl | Turns the snap over: with the grid on, it snaps to the edges of other objects instead. |
+| Ctrl | Turns the snap over: with the grid off it snaps to the grid, and with the grid on to the edges of other objects. |
 | Let go | The shape is made where it was dragged and selected at once, with its handles, as one undo step, also before the engine has answered on a slow connection. The mode is over. |
-| Escape, a click without a drag, a command, a press elsewhere, another slide, a text edit that starts | End the mode without a shape. |
+| Escape, any other key, a click without a drag (less than 3 pixels), a command, a press elsewhere, another slide, a text edit that starts | End the mode without a shape. Any other key then does what it does anywhere. |
 
 Typing straight after letting go edits the text of the new shape at once, also before the engine
 has answered: the caret shows in the middle of the shape and what is typed shows there. This holds
@@ -157,7 +164,13 @@ all looks, the stored ones too, and keeps none until it is switched on again.
 
 Shift, Alt and Ctrl take effect at once, also while the mouse stands still. Positions and sizes are
 in the unit of the sidebar's Position and Size. The Shapes deck of the sidebar still adds the shape
-in the middle of the slide. Snap to grid is on by default in Impress (View, Snap to Grid).
+in the middle of the slide. Snap to grid is off until you switch it on (View, Snap to Grid). In
+vector mode the grid and the snap are kept as your own settings, for every document of the kind.
+
+While a mode is on, a bar at the top of the document says what to do next. Cancel leaves the mode
+without an object. Finish, shown where there is something to make, does what Enter does. The
+button you chose the mode with stays pressed while the mode is on, and pressing it again finishes
+the mode as Enter does.
 
 ### Creating a text box
 
@@ -181,45 +194,47 @@ another text.
 
 Insert, Line - in the notebookbar or the compact toolbar - puts one into the same mode for a line,
 with the cross as pointer. Its arrow opens "Lines and Arrows", a grid of the line kinds: the line
-with an arrow at one end or both, with a circle or a square, the plain line, the dimension line
-and the line at 45 degrees. Every one of them, chosen there or anywhere else, is dragged out from
-its start to its end:
+with an arrow at one end or both, with a circle or a square, the plain line, the dimension line,
+and the line at 45 degrees. Every one of them, chosen there or anywhere else, is drawn from its
+start to its end with two clicks:
 
 | What | What happens |
 |---|---|
-| Before the press | The lines across the view and the place, as for a shape. |
-| Press and drag | The line shows plain, half see-through, from where the press was to the mouse, with its length and its angle beside the mouse; the angle counts upwards from the right. A dimension line shows as one, with its help lines and the box of its text, and the value it will write beside the mouse. |
+| Before the first click | The lines across the view and the place, as for a shape. |
+| First click | Sets the start where the button goes down. From then on the line runs from it to the mouse, plain and half see-through, with its length and its angle beside the mouse; the angle counts upwards from the right. A dimension line shows as one, with its help lines and the box of its text, and the value it will write beside the mouse. A drag draws no line: the start is where the press was. |
 | Shift | The line turns to the nearest multiple of 45 degrees and keeps its length. The line at 45 degrees does so by itself, and Shift lets it go free. |
-| Alt | The line is dragged out from its middle. |
+| Alt | The start is the middle of the line. |
 | Ctrl | Turns the snap over, as for a shape. |
-| Let go | The line is made from the start to the end and selected at once, also before the engine has answered; its arrows show once the engine has. An arrow at the start stays at the start, whichever way the line was dragged. The mode is over. |
-| Escape, a click without a drag, a command, a press elsewhere, another slide | End the mode without a line. |
+| Second click | Sets the end where the button comes up. The line is made from the start to the end and selected at once, also before the engine has answered; its arrows show once the engine has. An arrow at the start stays at the start, whichever way the line runs. The mode is over. A second click too near the start sets no end. |
+| Escape, any other key, a command, a press elsewhere, another slide | End the mode without a line. |
 
 ### Creating a connector
 
 A connector chosen from the Connectors grid - in the Home tab, or in the grid of Lines in the
-Insert tab - or anywhere else puts one into the same mode for a connector. It is dragged out from
-its start to its end:
+Insert tab - or anywhere else puts one into the same mode for a connector. It is drawn from its
+start to its end with two clicks, as a line is. Shift and Alt change nothing, and Ctrl turns the
+snap over only where no place to tie to is within reach:
 
 | What | What happens |
 |---|---|
-| Before the press | The object under the mouse shows the places a connector can tie itself to, its own glue points and the middles of its sides. The one within reach is lit, and the press would start there. |
-| Press and drag | The connector shows the run it will take from its start to the mouse, round the objects it ties as a standard connector goes, with its length. It is drawn half see-through as a connector of its kind draws its line: width, colour, dashes, arrows and shadow; until the look of its kind is known it shows as a line. After the release it stands in that way, at full strength, until the engine reports it. The object under the mouse shows its places, and the end snaps to the one within reach. The start keeps showing the place it is tied to. Another connector lying over an object does not hide the object's places. |
-| Let go | The connector is made, tied at each end as shown: to a glue point of its own, to the middle of a side, or to the object as a whole where an end stands on its middle. An end over none of them stays free. It is selected at once, also before the engine has answered. The mode is over. |
-| Escape, a click without a drag, a command, a press elsewhere, another slide | End the mode without a connector. |
+| Before the first click | The object under the mouse shows the places a connector can tie itself to, its own glue points and the middles of its sides. The one within reach is lit, and the click would start there. |
+| After the first click | The connector shows the run it will take from its start to the mouse, round the objects it ties as a standard connector goes, with its length. It is drawn half see-through as a connector of its kind draws its line: width, color, dashes, arrows, and shadow; until the look of its kind is known it shows as a line. After the release it stands in that way, at full strength, until the engine reports it. The object under the mouse shows its places, and the end snaps to the one within reach. The start keeps showing the place it is tied to. Another connector lying over an object does not hide the object's places. |
+| Second click | The connector is made, tied at each end as shown: to a glue point of its own, to the middle of a side, or to the object as a whole where an end stands on its middle. An end over none of them stays free. It is selected at once, also before the engine has answered. The mode is over. |
+| Escape, any other key, a command, a press elsewhere, another slide | End the mode without a connector. |
 
 ### Creating a form control
 
-The Form tab inserts form controls. Every control of its Controls and Fields groups puts one
-into the same mode as for a shape, so the control is dragged out where it is to go. Out of design
-mode, while form controls are live, the tab greys them out.
+In Impress, the Form tab, which shows only in vector mode, inserts form controls. Draw has no
+Form tab. Every control of its Controls and Fields groups puts one into the same mode as for a
+shape, so the control is dragged out where it is to go. Out of design mode, while form controls
+are live, the tab grays them out.
 
 | What | What happens |
 |---|---|
 | Before the press | The lines across the view and the place, as for a shape. |
 | Press and drag | The control shows in the dragged rectangle, half see-through, as the view draws form controls, with the values a new one of its kind has: a button, a check box, an option button, a label field and a group box show their names as their label. Shift, Alt and Ctrl work as for a shape. |
 | Let go | The control is made in the rectangle and selected at once, also before the engine has answered. The mode is over. |
-| Escape, a click without a drag, a command, a press elsewhere, another slide | End the mode without a control. |
+| Escape, any other key, a click without a drag (less than 3 pixels), a command, a press elsewhere, another slide | End the mode without a control. Any other key then does what it does anywhere. |
 
 ### Creating a polygon or a curve
 
@@ -243,7 +258,7 @@ parts:
 | Right click | Sets the last point and ends the part, for a curve with the weights a drag of the right button pulls. Before the first point of a part it makes the object of the parts ended instead, a drag of it included. No menu opens. |
 | Closed or open | A filled kind closes every part. For the kinds that are not filled the first part decides: where it was closed on its start point, every later part closes too, also by a right click or Enter, and the object is closed with no fill; where it ended open, every later part stays open, and the start point of a part pulls no mouse in. |
 | Fill | A filled kind shows its fill while it is drawn, half see-through in the colour the object will get: the parts drawn so far and the part being drawn, closed back to its start. A part inside another one shows as a hole, as in the object made. Until the engine has answered, the object shows filled as well. |
-| After a part ended | The lines across the view follow the mouse again, and the next click begins the next part of the same object. A part with too few points - one, or two where it closes - is dropped. |
+| After a part ended | The lines across the view follow the mouse again, and the next click begins the next part of the same object. A part with too few points - one, or two straight ones where it closes - is dropped. |
 | Double click, Enter | Make the object of the parts drawn, the part being drawn ending as a right click ends it. The second click of a double click sets no point. The object is selected at once, also before the engine has answered. The mode is over. |
 | Backspace | Takes back the last point. Where the part being drawn has none, it takes back the last point of the part before, which is then drawn on. With nothing left the mode ends without an object. |
 | Delete | Takes away the part being drawn, then the parts before one by one; the last one ends the mode without an object. |
@@ -282,7 +297,7 @@ A freeform line is drawn by hand, a stroke for every part:
 | Path points | On curves and polygons, while Edit Points is on | Move a point or one of its two weights (curve handles); the curve keeps how it runs through the point. A click opens the menu of the point, see "Editing points" below. A drag on the line of the path, off the points, moves that polygon of the path whole, its points and weights together, as one step to undo; a path of one polygon moves as a whole. A path of two polygons or more shows the number of each, from 1, beside the point it starts at, so their order can be seen. |
 | Connector ends | At both ends of a connector | Tie the end to the object or glue point it is dropped on, or leave it free. Another connector lying over the object does not hide it. |
 | Connector lines | On the lines between the ends | Move that line, across itself only. |
-| Glue points | On the object, while Glue Points is on | Move a point someone added. A click opens the menu of the point, see "Editing points" below. The points the shape makes itself and the four at the middles of the sides stay where they are. |
+| Glue points | On the object, while Connector Entry Points is on | Move a point someone added. A click opens the menu of the point, see "Editing points" below. The points the shape makes itself and the four at the middles of the sides stay where they are. |
 
 Pale handles cannot be used: the object does not allow that change (it is protected, or it is
 a node of a diagram).
@@ -291,7 +306,7 @@ a node of a diagram).
 
 | Action | How | Modifiers |
 |---|---|---|
-| Move | Drag the object; it stops at the edge of the lawn, and a move back towards the slide is never stopped | Alt turns the snap over: with the grid on it is off while Alt is held, with the grid off Alt snaps to it. Without the grid the drag lines up with the edges and middles of other objects. Ctrl held when you let go: a copy goes to the new place and the object stays. |
+| Move | Drag the object; it stops at the edge of the lawn, and a move back towards the slide is never stopped | Alt turns the snap over: with the grid on it is off while Alt is held, with the grid off Alt snaps to it. Without the grid the drag lines up with the edges and middles of other objects, and where it stands as far from its neighbor as other objects stand from theirs; the equal gaps show as arrows. Ctrl held when you let go: a copy goes to the new place and the object stays. |
 | Scale | Drag a framing handle | A shape: Shift keeps the ratio. A picture or media: keeps the ratio, Shift lets it go. A shape turned off the right angles, or a group, a diagram or several objects with one among them: always keeps the ratio, from a side handle too, as the office does. An object that cannot be sheared, turned in a group or among several, always keeps it too. Ctrl held when you let go: a scaled copy, the object stays. |
 | Turn | Drag the turn handle | Snaps to angles counted from the page: Ctrl 45 degrees, Shift 15, Alt 5, no modifier free. The "0" mark beyond the handle stands it upright. |
 | Shear | Drag the turn handle in its shearing mode | The same snaps, counted from no slant. The "0" mark takes the slant away. |
@@ -313,12 +328,13 @@ with it off, Ctrl does not copy. A turn and a shear keep Ctrl for their snap and
 | Escape | Takes the keyboard off the handle. |
 | Delete, Backspace, keyboard on a point | Take the point away: a point of the path, a glue point, a point of a motion path (where its part keeps two points). On a weight or a crop mark they do nothing. The object stays. |
 | Return, Space, keyboard on a point | Open the menu of the point, as a click on it does. On a weight or a crop mark they do nothing, and no text edit begins. |
-| (any change of a path) | A change made from the menu of a point or of a path, or by a key, keeps the keyboard where it was: on the handle at that place, also where the change gave it another number, or on the nearest point where the handle went, as a deleted point. Only deleting the whole object takes it off. |
+| (any change of a path) | A change made from the menu of a point or of a path, or by a key, keeps the keyboard where it was: on the handle at that place, also where the change gave it another number, or on the nearest point where the handle went, as a deleted point. Deleting a glue point, or the whole object, takes it off. |
 | 0 | Takes every slant away, where some object is slanted; once none is, every turn, so each object stands upright again, where some object is turned or some line is not level; otherwise it is an ordinary key. So a turned and slanted object loses its slant with the first 0 and its turn with the second. A line is laid level the shorter way. |
 
 The 0 key works on each object by its own angle, around its own middle, also on objects
 selected together and on the objects inside a selected group, at any depth. All of it is one
-undo step. The result appears when the engine answers.
+undo step. The result shows at once. A connector tied to the objects is laid out anew when the
+engine answers.
 
 Steps for moving an object or a handle by key:
 
@@ -334,9 +350,11 @@ On a very large page the millimetre steps grow by ten for each tenfold of an A4 
 On the turn handle, Left and Up turn against the clock, Right and Down with it: Ctrl to the
 next 45 degrees, Shift 15, Alt 5, no modifier 1. In its shearing mode the same keys slant. The
 0 key brings the angle of the handle's mode back to nought, the turn in turning mode and the
-slant in shearing mode, and once that is nought the other one. Space or Return switch the mode.
+slant in shearing mode, and once that is nought the other one. Space switches the mode, and
+Return brings up the popup to choose it.
 
-A key step goes exactly where it says: no snap and no kept ratio. What the keys change is sent
+A key step goes exactly where it says: no snap, and no kept ratio except where the object always
+keeps it. What the keys change is sent
 to the engine when you let the keys go, so a run of steps is one undo step. A key held down
 goes on step by step on every handle, also on the ones the engine works out (a corner radius,
 the angles of a circle piece, a callout's tail, the points of a custom shape, connectors, glue
@@ -402,21 +420,17 @@ While turning or shearing:
   no slant. With the mouse on it the handle snaps there, so one movement stands the selection
   upright or takes the slant away.
 - The angle reached is written below and to the right of the mouse.
-- While the handle is shown, its angle is written below and to the right of it: the turn in
-  the turning mode, the slant in the shearing mode. With the keyboard on the handle the arrow
-  keys and the 0 key work as in "With the keyboard" above. A run of key steps keeps
-  counting its angle until something else changes the objects. Several objects or a group
-  that all have the same turn and slant show theirs and start from it.
+- With the keyboard on the handle the arrow keys and the 0 key work as in "With the keyboard"
+  above. A run of key steps keeps counting its angle until something else changes the objects,
+  but no angle is written while the keys turn or shear.
 
 A single object turns and shears from the angle and slant it has, and so do several objects or
 a group whose objects all have the same turn and slant. Otherwise several objects or a group
 start from nought each time, on their upright frame, and get one change all alike.
 
-The angle beside the turn handle shows only while the selection is turned, or in the shearing
-mode slanted; at nought it is left out. Beside the mouse, while turning or shearing, it always
-shows. The two angle readings can be switched off in the client's preferences: vectorAngleAtMouse
-for the one beside the mouse, vectorAngleAtHandle for the one beside the handle. How long the mouse
-rests before the popup comes up is vectorOtherModeDelay, in milliseconds.
+The angle beside the mouse shows only while the handle is dragged. It can be switched off in the
+client's preferences: vectorAngleAtMouse. How long the mouse rests before the popup comes up is
+vectorOtherModeDelay, in milliseconds.
 
 ### Other keys
 
@@ -456,15 +470,15 @@ a curve can move a little when the answer comes.
 | Button | What it does |
 |---|---|
 | Edit Points | Shown in place of Convert to Polygon when one path is selected, a straight line among them, which is a path of two points. Shows the points and weights of the path, and hides them again. Its arrow opens: Add Point, Eliminate Points, Close Path (closes an open path or opens a closed one), Simplify Curves, Simplify All, and the conversions To Only Curves, To Areas and To Only Lines. |
-| Convert to Polygon | Shown for a shape that is not a path. Turns it into a path whose points can be edited: curved edges stay curves, straight ones become lines. Its arrow opens To Only Curves, To Areas and To Only Lines. |
-| Glue Points | Shows the glue points of the selected object in place of its own handles - the eight, the turn handle, the yellow ones and those of its motion paths - and hides them again. The four at the middles of the sides show grey: they cannot be moved, and Ctrl+Tab passes them by. Its arrow opens Show and Add New. |
+| Convert to Polygon | Shown for a shape that is not a path. Turns it into a path whose points can be edited: curved edges stay curves, straight ones become lines. Its arrow opens To Lines and Curves, as the button does, then To Only Curves, To Areas, and To Only Lines. |
+| Connector Entry Points | Shows the glue points of the selected object in place of its own handles - the eight, the turn handle, the yellow ones and those of its motion paths - and hides them again. The four at the middles of the sides show gray: they cannot be moved, and Ctrl+Tab passes them by. |
 
-A click on the selected object, where the click is no drag, switches its one mode on, and off
-again. The object itself shows its own handles: the eight, the turn handle, the yellow ones and
-those of its motion paths; the mode hides all of them. The glue points are no mode of the click:
-only the Glue Points button switches them on, for all objects at once, so every object selected
-while they are on shows its glue points; the button or a selection that becomes empty switches
-them off. The points of a path or the crop marks take their place while they are shown.
+A click on the selected object, where the click is no drag, switches its one mode on, and off again.
+The object itself shows its own handles: the eight, the turn handle, the yellow ones and those of
+its motion paths; the mode hides all of them. The glue points are no mode of the click: only the
+Connector Entry Points button switches them on, for all objects at once, so every object selected
+while they are on shows its glue points; the button or a selection that becomes empty switches them
+off. The points of a path or the crop marks take their place while they are shown.
 
 | Object | The mode a click switches | Where the click must land |
 |---|---|---|
@@ -479,8 +493,9 @@ With Add Point the pointer turns into a cross over the object, as with Insert Po
 office. Every press on the object puts a point on the nearest edge and drags it on with the same
 press; letting go places it, as one step to undo, and a click without a drag leaves it on the
 edge. Adding goes on for the next press until Escape, Add Point again, or the points are hidden.
-Escape during the drag takes the new point away again. With Add New the next press adds a glue
-point there; Escape ends it without one.
+Escape during the drag takes the new point away again. While the glue points are shown, a right
+click on the object opens a menu with Add Point, which adds a glue point where the click landed.
+A right click on a glue point opens its menu, as a click does.
 
 Eliminate Points is a switch, as in the office, and it holds for every path until it is switched
 off. While it is on, a point dragged to where its two edges turn by no more than 15 degrees stands
@@ -494,7 +509,7 @@ A click on a point opens its menu:
 | Point | Menu |
 |---|---|
 | Path point | Delete; To Curve or To Line, for the piece after the point; Corner Point, Smooth Transition, Symmetric Transition; Split Path. |
-| Glue point | The ways a connector may leave it: Left, Right, Up, Down; Relative, where the point keeps its share of the size of the object, not its distance; Horizontal Alignment and Vertical Alignment, the sides its distance is measured from, only without Relative; Delete. A point the shape makes from its own geometry shows the entries disabled. |
+| Glue point | The ways a connector may leave it: Left, Right, Up, Down; Anchor, a submenu with None, where the point keeps its share of the size of the object, and a grid of the nine places on the object's box it can keep its distance from; Delete. The menu stays open while ways and anchors are chosen. A point the shape makes from its own geometry shows only a line that says it cannot be edited. |
 
 Delete with the keyboard on a point deletes that point, and the object stays. Each change is
 one undo step.
@@ -516,7 +531,8 @@ A dimension line (a measurement) has no frame of eight. It is shaped by its own 
 With Shift held while dragging, the handles behave as in the office: the start and end handle
 keep the direction of the measured line, the two bottom handles move together, and the top
 handles stay where they are. With Ctrl held, a handle snaps to whole units of what the dimension
-line shows, for example whole centimetres; with Alt, to tenths of that unit. The ends snap
+line shows, for example whole centimetres; with Alt, to tenths of that unit where the value is
+written with decimals, and to whole units otherwise. The ends snap
 the measured length, the other handles the length they change.
 
 While a handle is dragged or moved by keys, the dimension line is drawn thin as it will be: the
@@ -548,7 +564,7 @@ angle of a line is the one of that way: 0 degrees for a line drawn level from le
 and the snaps count from the level. A line is turned only, not slanted.
 
 A line or a dimension line without a length, both points on one spot, as a file may bring it,
-shows its two ends on that spot and a pale handle above it, which does nothing. A press takes
+shows its two ends on that spot and no turn handle. A press takes
 the end on top; drag it out to give the object a length. On a dimension line without a length
 the help line handles are pale as well, so the press reaches an end.
 
@@ -560,17 +576,18 @@ client. To Front is off when the selection is in front already, Flip is off for 
 and so on.
 
 The context menu offers what the desktop offers for the selection, enabled in the client from
-what each object tells of itself (done, not yet in master):
+what each object tells of itself. Close Object, Protect, and Original Size take their state from
+the engine:
 
 | Menu | Entries | Offered when |
 |---|---|---|
 | Shapes | Combine, Merge, Subtract, Intersect, Equalize Width, Equalize Height, Connect | Two or more objects are selected and each can be made a path or a polygon. |
-| Shapes | Split | One object is a path of two or more polygons, or a group of such paths. |
+| Shapes | Split | Some selected object is a path of two or more polygons, or a group of such paths. |
 | Shapes | Break | See Break below. |
 | Flip, or Rotate or Flip for a picture | Vertically, Horizontally | As Flip in the toolbar. |
 | Arrange | Bring Forward and Send Backward as well, Reverse for two or more | As To Front and To Back. Reverse is not offered inside a 3D scene. |
 | Distribute Selection | | Three or more objects are selected. |
-| Convert | To Polygon, To Contour, To 3D, To 3D Rotation Object, To Bitmap, To Metafile | As on the desktop: To Bitmap is off for bitmaps only, To Metafile for metafiles only, To 3D where something is 3D already. |
+| Convert | To Polygon, To Contour, To 3D, To 3D Rotation Object, To Bitmap, To Metafile | As on the desktop: To Bitmap is off where every object is a bitmap, a table or an embedded object, To Metafile likewise for metafiles, To 3D where something is 3D already. |
 | Group | Enter Group | One group is selected. |
 | Curve | Close Object | One open curve or polyline is selected. |
 | Picture | Protect (Position, Size), Original Size | One picture is selected. |
@@ -618,7 +635,8 @@ A group is selected as one object. To work on what it holds you enter it.
   - The turn handle turns every object by the same angle, each about its own middle.
   - One of the eight makes every object larger or smaller by the same length on the same
     sides, each keeping its opposite side where it is. With Shift the width changes by the same
-    length for all, and each object keeps its own ratio. Alt does not scale about the middle,
+    length for all, or the height where the handle is at the top or the bottom, and each object
+    keeps its own ratio. Alt does not scale about the middle,
     as it does not for a single object either.
   - A click on the turn handle of an object switches to shearing, as on the band's, where every
     object may be sheared. A drag then gives every object the same change of slant, each about
@@ -637,23 +655,23 @@ A group is selected as one object. To work on what it holds you enter it.
   both (see the options).
 - Inside a group, Tab, Ctrl + Home and Ctrl + End travel the objects of that group.
 - Moving, scaling and turning a group changes all the objects it holds.
-- While you stand in a group, everything else on the slide is drawn pale, mixed half way to
-  white as in the desktop application. The same transparency is used for an object in front of
-  a chart being edited (see Charts). An object in front of the group that covers part of it
-  is also drawn transparent, so what you edit shows through. The colour, how pale, and how
-  transparent are settings: vectorGhostColor (white), vectorGhostAmount (0.5) and
-  vectorGhostTransparency (0.8).
+- While you stand in a group, everything else on the slide is drawn pale, mixed half way to the
+  background color of the document, as in the desktop application. The same transparency is used
+  for an object in front of a chart being edited (see Charts). An object in front of the group that
+  covers part of it is also drawn transparent, so what you edit shows through. The color, how pale,
+  and how transparent are settings: vectorGhostColor (the background color of the document, white
+  in a light theme), vectorGhostAmount (0.5) and vectorGhostTransparency (0.8).
 
 ### Charts
 
 A double click or Return on a chart edits it in place, as in the desktop application. A turned
 chart is shown upright while edited, and an object in front of it is drawn transparent.
 
-Inside, the parts of the chart are selected as the chart itself selects them: a click takes the
-part under it (a series first, a single data point with the next click), Tab and Shift+Tab go
-through the parts of one level in the chart's own order, Return or F3 goes a level down - also
-from data labels to a single label - and Escape a level up; Escape at the top leaves the chart
-and keeps it selected. Return on a title starts its text edit.
+Inside, the parts of the chart are selected as the chart itself selects them: a click takes the part
+under it (a series first, a single data point with the next click), Tab and Shift+Tab go through the
+parts of one level in the chart's own order, Return or F3 goes a level down - also from data labels
+to a single label - and Escape or Ctrl + F3 a level up; Escape at the top leaves the chart and keeps
+it selected. Return on a title starts its text edit.
 
 A part the chart lets you move or resize (title, legend, diagram, a data label, a trend line's
 equation, a shape added to the chart) has the eight handles: drag them, or move by arrow key
@@ -694,7 +712,7 @@ Ungroup (toolbar, menu or the button) takes apart, each by one level:
 
 ### Turning in 3D
 
-Done, not yet in master. A selected 3D scene, or the 3D objects selected inside an entered one,
+A selected 3D scene, or the 3D objects selected inside an entered one,
 show a handle in their middle that shows the pair of axes in use: each axis as a short stub with
 a ring and an arrow around it, the way a turn about it goes, seen a little from the side and from
 above. A turn about the axis across shows as a tall ring, one about the upright axis as a flat
@@ -726,7 +744,7 @@ the scene; a drag of that handle turns in 3D, as on the desktop:
 
 ### Moving and scaling in 3D
 
-Done, not yet in master. Inside an entered 3D scene, as on the desktop:
+Inside an entered 3D scene, as on the desktop:
 
 - A drag on the selected 3D objects moves them in 3D across the screen, as the camera sees
   them; with Alt the way down goes into the depth, away from the camera or towards it.
@@ -741,7 +759,7 @@ Done, not yet in master. Inside an entered 3D scene, as on the desktop:
 
 ### Break
 
-Break in the context menu (done, not yet in master) takes objects apart as on the desktop:
+Break in the context menu takes objects apart as on the desktop:
 
 - a line of several segments or a polygon: into one line per segment;
 - a 3D scene whose 3D objects are extrusions or bodies of rotation: into one 2D object each,
@@ -754,7 +772,8 @@ bitmap picture offers no Break.
 
 ### 3D Effects
 
-3D Effects in the context menu of a 3D scene or a 3D object (done, not yet in master) opens the
+3D Effects in the context menu of a 3D scene, a 3D object, or several objects of which one is 3D,
+opens the
 desktop's 3D effects as a dialog that stays open: geometry, shading, light, textures and
 material, with the preview. The fields follow the selection while the update button is
 pressed; Assign puts the values on the selected 3D objects. The light is moved by dragging it on
@@ -780,7 +799,8 @@ its objects.
 - Double click a node: edits its text.
 - Tab / Shift + Tab: the next / previous object of the diagram; past the last you leave it.
 - Escape: from a node to the whole diagram, then out of it.
-- Shift + click or Ctrl + click adds the whole diagram to a selection only from outside it.
+- Shift + click or Ctrl + click on a node does nothing while you stand in the diagram. On an
+  object outside it, it selects the whole diagram with that object.
 - A frame or a lasso drawn while you stand in a diagram selects as on the level around the
   diagram, the page or the group holding it, since one object of a diagram is selected at a
   time.
@@ -874,7 +894,8 @@ color of their own, since they are the object's defaults and not points someone 
   it. For a shape with 3D on (extrusion) that line is the flat shape the handle acts on, which
   the 3D picture hides. The shape comes from the engine, so it follows the mouse a moment later,
   on a slow connection less often; the handle itself stays under the mouse. Where the engine
-  needs longer than a second to answer, the drag goes on with the handle alone.
+  answers later than the setting "Engine copies of a drag" allows (500 milliseconds by
+  default), the drag goes on with the handle alone.
 - While another handle the object shapes itself is dragged - the corner radius of a rectangle,
   the angles of a circle piece, the handles of a measurement, a bend of a connector - the object
   is shown from the engine in the same way. The ends of a connector are not, yet.
@@ -884,22 +905,27 @@ color of their own, since they are the object's defaults and not points someone 
 - A scale or a shear of an object with a visible line width, text, a gradient, a picture fill,
   a shadow, 3D or a custom shape, and a turn of one with a shadow or 3D, shows the object as the
   engine makes it: the line keeps its width, the text flows anew in the new size, the 3D
-  picture is drawn anew. Until the engine's first answer, and for every other object, the
-  object is shown stretched or turned as a picture, which is all it needs.
+  picture is drawn anew. Rounded corners, hatches, glow, soft edges and dashed lines are drawn
+  by the engine in a scale too, and a measurement also in a turn. Until the engine's first
+  answer, and for every other object, the object is shown stretched or turned as a picture,
+  which is all it needs.
 - What the engine draws for a drag takes the place of the object while the drag runs, as on
   the desktop: the object is not shown a second time under it, so a text does not show twice.
 - Dragging past the edge of the view scrolls it: the further out the mouse is, the faster,
   starting gently and growing up to a fast scroll. The drag goes on under the mouse while the
-  view moves, so you can drag an object to a place that was out of view.
+  view moves, so you can drag an object to a place that was out of view. A handle dragged past
+  the edge scrolls the view only as far as brings the handle back into view, at each move of
+  the mouse.
 - A side handle dragged past the opposite side mirrors the object, and the handle stays under
   the mouse; an object is never made thinner than a hair, so it does not vanish on the way.
 
 ### Other things you see
 
 - The pointer over a handle says what it does: an arrow in the direction a framing handle
-  scales, a hand over a handle that is dragged, the pointing finger over one that is only
-  clicked, such as the select squares of a table, and a "no" sign where the object cannot be
-  resized.
+  scales, a hand over a handle that is dragged, the pointing finger over the turn handle and
+  over one that is only clicked, such as the select squares of a table, a crop pointer over the
+  crop marks and the move pointer over the middle of a crop, a turning pointer over the handle
+  that turns in 3D, and a "no" sign where the object cannot be resized.
 - The handles stand a little outside the frame and face outwards, also on a turned or mirrored
   object, so they do not hide path points or small objects.
 - The handle the keyboard is on blinks larger, so you see which one the arrow keys move.
@@ -950,7 +976,7 @@ color of their own, since they are the object's defaults and not points someone 
   language the text of the selection, taking the room that is left, then the master slide, and
   the position and the size, each after its symbol, in the unit of the ruler. Position and size
   are always shown: for a selection the upright box round the frames of its objects, which
-  follows a drag at every step, and with nothing selected the place of the mouse and no size.
+  follows a drag at every step, and with nothing selected the place of the mouse and a size of 0.
   The client works the two out itself. The text of the selection and the master slide come from
   the engine.
 - Changes made by other people editing the same document arrive as they happen. When they
@@ -965,42 +991,42 @@ color of their own, since they are the object's defaults and not points someone 
   only the tiles you see are asked for, then a ring round them, so a small move finds its tiles
   there; until they come, the sharpest picture there is lies under them. Beyond a zoom limit,
   400% by default, the pictures of that zoom are shown enlarged. These pictures are kept apart
-  from the images of the document and go first when memory runs short, the one not drawn for
-  longest first. See "Pictures of 3D scenes" under Settings for the limits.
-- What a drag of a 3D scene, or of a 3D object in one, shows depends on what the client can
-  draw. With WebGL it draws the ghost itself from the 3D objects it holds, so the ghost does
-  not wait for the connection, and no pictures of 3D scenes are asked from the engine at all.
-  As for a change on the page, the scene a change in 3D draws is left out of the page
-  meanwhile; the change draws the whole scene, also where it moves only some 3D objects of an
-  entered scene, so they lie in front of or behind the others as they will. It is drawn as it
-  will stand, not see-through, as the engine's copies show it, until the engine's answer is
-  drawn.
-  A turn in 3D shows the shadows of the objects as they fall with each step, also a 3D shadow
-  thrown along the light onto the slanted plane, with their offset, colour, blur and
-  transparence. The tube of a fat line throws a shadow close to the engine's, with round ends
-  at the joins.
-  Without WebGL on a fast connection a move shows the scene's picture carried along, and a
-  turn or scale, on the page or in 3D, shows the scene's picture until the engine's copies of
-  the drag, drawn at your zoom, take its place. The slower the connection, the less time the
-  engine takes for the scene in each copy: it learns how fast it draws scenes now, and where
-  needed draws them without smoothed edges, or smaller and shown enlarged, so the copies keep
-  up with the drag. Without WebGL every drag starts on the engine's copies; where a copy comes
-  later than the setting "Engine copies of a drag" allows (500 milliseconds by default), that
-  drag goes on with thin blue lines of the 3D objects, and where the setting is 0 every drag
-  shows them. While a drag or its ghost shows, the pointer outlines no object. After a drag
-  that went on with the thin lines, they stay after you let go, in place of the scene, until
-  its new picture is there. A key that turns, moves or scales 3D objects makes one step per
-  press or repeat, with the step the modifier keys name: with WebGL the step shows at once.
-  Without WebGL a held key works on the engine's copy of the scene, as a drag does, and the
-  objects get the change once the key is let go, as one step to undo; where a copy comes
-  later than the same setting allows, the thin blue lines show where the keys took the
-  objects for the rest of the hold.
+  from the images of the document, with a room of their own of 64 MB. When a new picture does
+  not fit, the one not drawn for longest goes. Pictures asked for ahead take at most half of
+  that room. See "Pictures of 3D scenes" under Settings for the limits.
+- What a drag of a 3D scene, or of a 3D object in one, shows depends on what the client can draw.
+  With Client 3D (WebGL) on, it draws the ghost itself from the 3D objects it holds, so the ghost
+  does not wait for the connection, and no pictures of 3D scenes are asked from the engine at all.
+  As for a change on the page, the scene a change in 3D draws is left out of the page meanwhile; the
+  change draws the whole scene, also where it moves only some 3D objects of an entered scene, so
+  they lie in front of or behind the others as they will. It is drawn as it will stand, not
+  see-through, as the engine's copies show it, until the engine's answer is drawn. A turn in 3D
+  shows the shadows of the objects as they fall with each step, also a 3D shadow thrown along the
+  light onto the slanted plane, with their offset, color, blur, and transparence. The tube of a fat
+  line throws a shadow close to the engine's, with round ends at the joins. Without WebGL on a fast
+  connection a move shows the scene's picture carried along, and a turn or scale, on the page or in
+  3D, shows the scene's picture until the engine's copies of the drag, drawn at your zoom, take its
+  place. The slower the connection, the less time the engine takes for the scene in each copy: it
+  learns how fast it draws scenes now, and where needed draws them without smoothed edges, or
+  smaller and shown enlarged, so the copies keep up with the drag. Without WebGL every drag starts
+  on the engine's copies; where a copy comes later than the setting "Engine copies of a drag" allows
+  (500 milliseconds by default), that drag goes on with thin blue lines of the 3D objects, and where
+  the setting is 0 every drag shows them. While a drag or its ghost shows, the pointer outlines no
+  object. After a drag that went on with the thin lines, they stay after you let go, in place of the
+  scene, until its new picture is there. A key that turns, moves, or scales 3D objects makes one
+  step per press or repeat, with the step the modifier keys name: with WebGL the step shows at once.
+  Without WebGL a held key works on the engine's copy of the scene, as a drag does, and the objects
+  get the change once the key is let go, as one step to undo; where a copy comes later than the same
+  setting allows, the thin blue lines show where the keys took the objects for the rest of the hold.
 
 ### No waiting for the engine
 
-Everything shown during a drag is worked out in the client, from the objects it already holds.
-No message goes to the engine and back while the mouse moves, so the drag follows the mouse
-without delay however far away the engine is.
+The drag itself never waits for the engine. The objects, the handles, the snap lines and the
+connectors are worked out in the client, from the objects it already holds, so the drag follows
+the mouse without delay however far away the engine is. Where the engine draws a copy of the
+objects as the drag leaves them (see "During a drag"), one change at a time goes to it, and its
+copy shows when it comes. A copy that comes too late is dropped, and the drag goes on as the
+client draws it.
 
 When the drag ends, the engine is told the result in one message: the new mapping of each
 object, the points that moved, or the new crop window. The client does not wait for the answer.
@@ -1013,9 +1039,22 @@ The engine answers for the objects a change names also where it leaves them as t
 a move of an object whose position is protected, or a turn the object does not allow. The change
 laid on then goes, and the objects show as they stand again, handles and all.
 
-Text is the one thing the client does not lay out itself. Until the engine answers, a run of
-text keeps its glyphs and only moves and turns with the object; then the engine's new layout
-replaces it.
+Text you type is laid out by the client as well, so it shows at once. Letters go in at the
+caret, and the line keeps its alignment. A line that grows past its width wraps the paragraph
+again, and the text below moves. Enter breaks the paragraph in two. Backspace at the start of a
+paragraph, or Delete at its end, joins two paragraphs. The arrow keys, Home, End, Ctrl + Home and
+Ctrl + End move the caret at once.
+
+Some typing still waits for the engine and shows when it answers: Shift + Enter, a tab, pasted
+text, text written right to left, turned text, a paragraph with raised or lowered text that has
+to wrap again, a field, a character with no width, the bullet or number of a new paragraph, and
+a selection over more than one paragraph. Typed letters are measured without kerning, so they
+can shift a little when the engine's layout comes. After a key the client does not show itself,
+such as Ctrl + A, typing waits for the engine's answer.
+
+A drag is different. When text is scaled or turned with its object, a run of text keeps its
+glyphs and only moves and turns with the object until the engine answers. Then the engine's new
+layout replaces it.
 
 ### Holding a key down
 
@@ -1044,13 +1083,19 @@ objects in quick succession are single clicks, not a double click.
 An undo or a redo is the one change the client cannot predict, since only the engine knows its
 undo history. While one is on its way, the arrow keys and the 0 key wait, and a drag does not
 start. The keys pressed meanwhile are carried out, in order, once the engine has answered, from
-where the undo left the objects. If the answer takes longer than a second, a short notice below
-the selection says so ("Waiting for undo..."), and fades away. On a connection of usual speed
+where the undo left the objects. If a key or a drag is held back after the undo has been on its
+way for more than a second, a short notice below the selection says so ("Waiting for undo..."
+or "Waiting for redo..."), and fades away. A change to the points of a path made from its menu
+meanwhile is not made at all. Make it again once the undo has come. On a connection of usual speed
 the answer comes long before that, and the notice is never seen. The second and how long the
 notice is seen can be set (chapter 7).
 
 To try this out, the debug panel has "Delay messages", which holds back every message in both
-directions by the round trip you give it.
+directions by the round trip you give it, 2000 milliseconds by default. The URL parameter
+messagedelay, a round trip in milliseconds, switches it on as the document opens. Next to it,
+"Changes in flight" sets how many changes may be on their way at once, 4 by default, and
+"Combine typed text" holds typed text back for that many milliseconds, so more of it goes in one
+message.
 
 ### Like predictive text
 
@@ -1085,14 +1130,14 @@ in the sections above.
 | Table | As in the office | Eight handles; the table markers (see Tables below) | Light lines between cells come and go with the zoom, in the office too |
 | Form control | Drawn in Online's look (see below) | In design mode select, move, scale, undo, as any object; out of it they work | Not every kind works yet out of design mode |
 | 3D scene | As one picture | Select, move, scale, turn | Hit and hovered where its 3D objects are, as on the desktop: a press beside them goes to what lies behind. The hover draws the 3D object under the mouse by lines that read for its kind: a cube, an extrusion or a 3D polygon by its outline and the edges where its faces meet at an angle, a sphere by eight meridians and five rings, a body of rotation by a profile for each eighth of a turn and the rings of its open ends. A double click enters the scene at the 3D object under the mouse, as do Enter and F3 on a selected scene at its first one; inside, a click selects a 3D object, Alt and a click goes through the ones under the mouse from the front to the back, Shift with it the other way, Tab and Shift+Tab go through them and round, as in a group, Escape and Ctrl+F3 leave it. Deleting all 3D objects of a scene deletes the scene too; undo brings it back at the size it had. Inside an entered scene the selected 3D objects move and scale in 3D, see "Moving and scaling in 3D"; a selected scene, or the 3D objects selected inside one, turn in 3D by the handle in their middle, see "Turning in 3D" |
-| Video, audio | Filled black | Select, move, scale | The desktop application on Qt 6.10 may crash when a video is selected |
+| Video, audio | As in the office: a video by its preview picture or a dark box with a play sign, a sound by a light bar | Select, move, scale; a selected one shows a player over it | The desktop application on Qt 6.10 may crash when a video is selected |
 
 ### Tables
 
 A selected table shows, besides its eight handles, the markers of the table, outside the eight so
 that nothing lies on top of another. They are handles like the others: they light up under the
-mouse, Ctrl + Tab walks over them, and the one the keyboard is on blinks. A table has no turn
-handle, as it cannot be turned.
+mouse, Ctrl + Tab or Alt + Tab walks over them, and the one the keyboard is on blinks. A table has
+no turn handle, as it cannot be turned.
 
 | Marker | Where | What it does |
 |---|---|---|
@@ -1141,13 +1186,16 @@ of several lines is edited in the small editor behind the arrow beside it. The d
 while another control is selected, and then shows that one. A URL is typed; there is no button
 to pick a file.
 
-Design mode can be switched on and off (the place and the icon are not final, the icon is the
-office's own and does not match Online's look yet). The switch shows only in a document that
-holds form controls and can be edited, with tiles as well as in vector mode:
+Design mode can be switched on and off. In Draw and in the compact menu the switch shows only in a
+document that holds form controls and can be edited, with tiles as well as in vector mode (the
+place and the icon of Draw's button are not final). In Impress the Form tab is there in vector
+mode in every presentation. Besides the switch it holds Open in Design Mode, Automatic Control
+Focus, Control Properties, Form Properties and Activation Order.
 
 | How | What happens |
 |---|---|
-| Insert tab, Design Mode (notebookbar) | Switches design mode; the button shows whether it is on. |
+| Form tab, Design Mode (Impress, notebookbar) | Switches design mode; the button shows whether it is on. The tab is there in vector mode only. |
+| Insert tab, Design Mode (Draw, notebookbar) | The same. |
 | Tools, Design Mode (compact menu) | The same, with a check mark. |
 | Console: app.map.isFormControlDesignMode() | Says whether design mode is on. |
 | Console: app.map.setFormControlDesignMode(true or false) | Switches it on or off. |
@@ -1164,13 +1212,15 @@ adds an entry or takes it away. A list that drops down opens the browser's own l
 A combo box is typed into like a field, and its arrow opens its entries to choose from. A scroll
 bar goes a step with its arrows, a page with a click on its track, and follows its thumb when it
 is dragged. A spin button adds or takes a step with its arrows; a macro on its adjusting event
-does not run yet. A file selection takes a typed path; its Browse button is off, as there is no
+does not run yet. A file selection takes a typed path. It shows no Browse button, as there is no
 file picker for it. A field with spin buttons steps its value with them, or with the up and down
 arrow keys while the cursor is in it; what was typed counts first. The arrow of a date field opens
 a calendar of the month of its date, with arrows to the month before and after; a click on a day
 sets it. The table control and the navigation bar work on the records of a database and are shown
-only. The slide previews, the presentation and the other users
-in design mode show the controls drawn.
+only. An image control takes a new picture by a double click, and its right-click menu offers to
+insert a picture or to delete the one it shows. Tab and Shift + Tab go from control to control in
+their order and round. A view that cannot edit shows the controls, but they take no change. The
+slide previews, the presentation, and the other users in design mode show the controls drawn.
 
 ## 7. Settings
 
@@ -1185,9 +1235,13 @@ There is no dialog for them yet. Open the browser's developer console and write:
     window.prefs.set('vectorKeyStep', 2)
 
 The value counts at once, without a reload, and is kept for the next time. To go back to the
-default:
+default, set it to nothing:
 
-    window.prefs.remove('vectorKeyStep')
+    window.prefs.set('vectorKeyStep', '')
+
+window.prefs.remove('vectorKeyStep') goes back to the default only in this browser. A value kept
+with the user's settings on the server, or in the desktop application, comes back at the next
+start.
 
 The desktop application has no console of its own. Start it with
 QTWEBENGINE_REMOTE_DEBUGGING=9222 in front, as CODA_VECTOR above, and open
@@ -1229,7 +1283,6 @@ steps from where the object stood.
 | vectorKeyTurnStep | 1 | The step an arrow key turns or shears by on the handle above the selection, with no key held, in degrees. With Ctrl, Shift or Alt the key goes to the next step of the three above. |
 | vectorOtherModeDelay | 2000 | How long the mouse rests on a handle with modes before the popup to choose one comes up, in milliseconds. 0 shows it at once. |
 | vectorAngleAtMouse | true | Shows the angle beside the mouse while turning or shearing. |
-| vectorAngleAtHandle | true | Shows the turn or the slant of the selection beside the handle above it, while nothing is dragged. |
 
 ### Selecting
 
@@ -1257,7 +1310,7 @@ draws them.
 
 | Name | Default | What it is |
 |---|---|---|
-| vectorGhostColor | #ffffff | The colour the objects outside are mixed towards, as #rrggbb. |
+| vectorGhostColor | the background of the document | The color the objects outside are mixed towards, as #rrggbb. White in a light theme. |
 | vectorGhostAmount | 0.5 | How far they are mixed towards that colour, from 0 (not at all) to 1 (all of it). |
 | vectorGhostTransparency | 0.8 | How transparent the objects outside are where they lie in front of the group, from 0 (not at all) to 1 (not seen). |
 
@@ -1279,16 +1332,15 @@ the engine with each slide it loads.
 
 What is still missing, or only partly there:
 
-- Creating by a drag works for the shapes grid, text boxes, lines, connectors, polygons, curves
-  and freeform lines. Our own callouts and vertical text are still added in the middle of the
-  slide by default; they are to be created by drags of their own. Tables keep their own insert
-  dialog.
+- Creating by a drag or by clicks works for the shapes grid, text boxes, lines, connectors,
+  polygons, curves, freeform lines and, in design mode, form controls. Our own callouts and vertical
+  text are still added in the middle of the slide by default; they are to be created by drags of
+  their own. Tables keep their own insert dialog.
 
-- 3D objects and 3D charts: they are shown as one picture. A scene is entered and its 3D
-  objects selected, but moving, scaling and turning a 3D object, turning a scene in 3D as the
-  office does, and the 3D parts of a chart are planned.
+- 3D objects and 3D charts: a scene is shown as a picture the engine draws. Drawing it in the
+  client with WebGL is the switch Client 3D in the debug panel, and it is off by default. The 3D
+  parts of a chart are planned.
 - Thin lines: a hairline running across or down can land between two pixels and look pale or
   vanish at some zooms. Placing such lines on whole pixels, as the office does, is planned, and
   drawing the cells of a table without the light seams between them.
-- Form controls: the picture of an image button or image control is not shown yet, and a simple
-  look as a setting is planned.
+- Form controls: a simple look as a setting is planned.

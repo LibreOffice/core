@@ -11,7 +11,8 @@ does itself, and each manager answers them differently.
 | WriterVectorManager | text | false | false | true |
 | BitmapTileManager | any other type, and every type with vector rendering off | false | false | false |
 
-A text document whose status names no page ids is drawn by BitmapTileManager too.
+A text document whose status names no page ids is drawn by BitmapTileManager too, and so is a
+text document shown in the compare changes view.
 
 ## drawsFromPrimitives
 
@@ -19,7 +20,9 @@ The client draws the pages of the document from vector primitives and asks for n
 them. The pages are the slides of a presentation or a drawing, and the pages of a text
 document. VectorPartManagerBase answers true, so Impress and Writer do.
 
-Calc answers false. Its cells are not pages of primitives. A section of their own draws them.
+Calc answers false, but its cells are drawn from vector primitives too. A sheet has no pages.
+The engine sends it in blocks of 64 rows and 16 columns, and CalcVectorContentSection draws
+them in place of the tiles.
 
 ## drawsFromObjects
 
