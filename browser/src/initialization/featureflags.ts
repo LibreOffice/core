@@ -197,7 +197,12 @@ const features = {
 	/**
 	 * Environments which can use the open tab of the file backstage
 	 */
-	backstageOpen: Platform.APP_LINUX | Platform.APP_MAC | Platform.APP_WINDOWS,
+	backstageOpen:
+		Platform.APP_ANDROID |
+		Platform.APP_CHROMEOS |
+		Platform.APP_LINUX |
+		Platform.APP_MAC |
+		Platform.APP_WINDOWS,
 	/**
 	 * Environments which can use the save as button in the file backstage
 	 */
@@ -228,7 +233,7 @@ const features = {
 	/**
 	 * Environments for which open in the file backstage opens a native file picker rather than the open tab
 	 */
-	backstageOpenNative: 0,
+	backstageOpenNative: Platform.APP_ANDROID | Platform.APP_CHROMEOS,
 
 	/**
 	 * Environments which support writing to the platform clipboard via the engine (as opposed to the browser APIs)
