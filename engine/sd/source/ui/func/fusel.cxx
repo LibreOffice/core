@@ -313,6 +313,21 @@ bool FuSelection::MouseButtonDown(const MouseEvent& rMEvt)
         if (!bTextEdit && eHit == SdrHitKind::UrlField && !rMEvt.IsMod2() && !lcl_followHyperlinkAllowed(rMEvt))
             bTextEdit = true;
 
+        // The text of a shape stays with the view that edits it. A click on a URL field in that
+        // text from another view lets the client open the URL, as a Ctrl+click on a URL field
+        // does.
+        if (eHit == SdrHitKind::UrlField && aVEvt.mpURLField
+            && rMEvt.IsLeft() && !rMEvt.IsMod2() && rMEvt.GetClicks() == 1)
+        {
+            const SdrTextObj* pTextObj = DynCastSdrTextObj(aVEvt.mpObj);
+            if (pTextObj && pTextObj->IsInEditMode() && mpView->GetTextEditObject() != pTextObj)
+            {
+                mpWindow->ReleaseMouse();
+                mrViewShell.GetViewShellBase().sendHyperlinkClicked(aVEvt.mpURLField->GetURL());
+                return true;
+            }
+        }
+
         // A ctrl-click adds the object to the selection or removes it, also when it lands on
         // text, so it starts no text editing. When nothing or only the table itself is selected,
         // a ctrl-click into a table still puts the cursor into the cell.

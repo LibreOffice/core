@@ -476,7 +476,14 @@ SdrHitKind SdrView::PickAnything(const Point& rLogicPos, SdrViewEvent& rVEvt) co
         }
     }
     // check for URL field
-    if (eHit==SdrHitKind::UnmarkedObject)
+    // The text of an object that another view edits takes no text edit from this view. A URL field
+    // in it is hit the same way whether this view has the object marked or not.
+    const SdrTextObj* pMarkedTextObj
+        = eHit == SdrHitKind::MarkedObject ? DynCastSdrTextObj(pHitObj) : nullptr;
+    const bool bTextOfOtherView = pMarkedTextObj
+                                  && pMarkedTextObj->IsInEditMode()
+                                  && GetTextEditObject() != pMarkedTextObj;
+    if (eHit==SdrHitKind::UnmarkedObject || bTextOfOtherView)
     {
         SdrTextObj* pTextObj=DynCastSdrTextObj( pHitObj );
         if (pTextObj!=nullptr && pTextObj->HasText())

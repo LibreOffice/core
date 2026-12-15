@@ -1606,6 +1606,67 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testTextEditLockedAndTakeOver)
                          sal_Int32(pUndoManager->GetUndoAction()->GetViewShellId()));
 }
 
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testClientOpensURLFieldClickedInTextOfOtherView)
+{
+    // Given a shape with a URL field, whose text a first view edits:
+    SdXImpressDocument* pXImpressDocument = createDoc("title-shape.odp");
+    int nView1 = KitHelper::getCurrentView();
+    sd::ViewShell* pViewShell1 = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdrView* pView1 = pViewShell1->GetView();
+    SdrObject* pShape = pViewShell1->GetActualPage()->GetObj(0);
+    pView1->MarkObj(pShape, pView1->GetSdrPageView());
+    pView1->SdrBeginTextEdit(pShape);
+    OutlinerView* pOutlinerView = pView1->GetTextEditOutlinerView();
+    CPPUNIT_ASSERT(pOutlinerView);
+    pOutlinerView->SetSelection(ESelection(0, 0, 0, 0));
+    pOutlinerView->InsertField(SvxFieldItem(
+        SvxURLField(u"https://cool.example/page.odp"_ustr, u"link"_ustr, SvxURLFormat::Repr),
+        EE_FEATURE_FIELD));
+    // The middle of the field, away from the handles of the shape when it is selected.
+    const Point aFieldStart = getCharacterPosition(*pOutlinerView, 0, 0);
+    const Point aFieldEnd = getCharacterPosition(*pOutlinerView, 0, 1);
+    const Point aField((aFieldStart.X() + aFieldEnd.X()) / 2, aFieldStart.Y());
+    pView1->SdrEndTextEdit();
+    pView1->MarkObj(pShape, pView1->GetSdrPageView());
+    pView1->SdrBeginTextEdit(pShape);
+    CPPUNIT_ASSERT(pView1->IsTextEdit());
+
+    KitHelper::createView();
+    pXImpressDocument->initializeForTiledRendering(cpo::uno::Sequence<beans::PropertyValue>());
+    int nView2 = KitHelper::getCurrentView();
+    SdTestViewCallback aView2;
+    SdrView* pView2 = pXImpressDocument->GetDocShell()->GetViewShell()->GetView();
+    CPPUNIT_ASSERT(pView1 != pView2);
+
+    // When a second view clicks the field:
+    pXImpressDocument->postMouseEvent(COKitMouseEventType::BUTTONDOWN, aField.X(), aField.Y(), 1,
+                                      MOUSE_LEFT, 0);
+    pXImpressDocument->postMouseEvent(COKitMouseEventType::BUTTONUP, aField.X(), aField.Y(), 1,
+                                      MOUSE_LEFT, 0);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the client of the second view is told to open the URL, and the first view keeps
+    // editing the text. Without the fix in place, the click only asked to edit the text, which
+    // the first view holds, so the second view could not open the link.
+    CPPUNIT_ASSERT_EQUAL("https://cool.example/page.odp"_ostr, aView2.m_aHyperlinkClicked);
+    CPPUNIT_ASSERT(!pView2->IsTextEdit());
+
+    // The same holds when the second view has the shape selected, as after a click on its text
+    // away from the field.
+    aView2.m_aHyperlinkClicked.clear();
+    pView2->MarkObj(pShape, pView2->GetSdrPageView());
+    KitHelper::setView(nView2);
+    pXImpressDocument->postMouseEvent(COKitMouseEventType::BUTTONDOWN, aField.X(), aField.Y(), 1,
+                                      MOUSE_LEFT, 0);
+    pXImpressDocument->postMouseEvent(COKitMouseEventType::BUTTONUP, aField.X(), aField.Y(), 1,
+                                      MOUSE_LEFT, 0);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL("https://cool.example/page.odp"_ostr, aView2.m_aHyperlinkClicked);
+    CPPUNIT_ASSERT(!pView2->IsTextEdit());
+    KitHelper::setView(nView1);
+    CPPUNIT_ASSERT(pView1->IsTextEdit());
+}
+
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testViewLockChangedOnlyOnTextChange)
 {
     // The views learn when the text of a locked shape changes, and not when its caret only moves.
