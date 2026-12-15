@@ -753,39 +753,6 @@ public:
     }
 };
 
-// Based on https://www.w3.org/TR/WCAG21/#dfn-relative-luminance
-double calculateRelativeLuminance(Color const& rColor)
-{
-    // Convert to BColor which has R, G, B colors components
-    // represented by a floating point number from [0.0, 1.0]
-    const basegfx::BColor aBColor = rColor.getBColor();
-
-    double r = aBColor.getRed();
-    double g = aBColor.getGreen();
-    double b = aBColor.getBlue();
-
-    // Calculate the values according to the described algorithm
-    r = (r <= 0.04045) ? r / 12.92 : std::pow((r + 0.055) / 1.055, 2.4);
-    g = (g <= 0.04045) ? g / 12.92 : std::pow((g + 0.055) / 1.055, 2.4);
-    b = (b <= 0.04045) ? b / 12.92 : std::pow((b + 0.055) / 1.055, 2.4);
-
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-// TODO move to common color tools (BColorTools maybe)
-// Based on https://www.w3.org/TR/WCAG21/#dfn-contrast-ratio
-double calculateContrastRatio(Color const& rColor1, Color const& rColor2)
-{
-    const double fLuminance1 = calculateRelativeLuminance(rColor1);
-    const double fLuminance2 = calculateRelativeLuminance(rColor2);
-    const std::pair<const double, const double> aMinMax = std::minmax(fLuminance1, fLuminance2);
-
-    // (L1 + 0.05) / (L2 + 0.05)
-    // L1 is the lighter color (greater luminance value)
-    // L2 is the darker color (smaller luminance value)
-    return (aMinMax.second + 0.05) / (aMinMax.first + 0.05);
-}
-
 // Determine required minimum contrast ratio for text with the given properties
 // according to https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
 // * 3.0 for large text (font size >= 18 or bold and font size >= 14)
@@ -931,7 +898,7 @@ private:
         if (aBackgroundColor == COL_AUTO)
             aBackgroundColor = COL_WHITE;
 
-        double fContrastRatio = calculateContrastRatio(aForegroundColor, aBackgroundColor);
+        double fContrastRatio = aForegroundColor.GetWCAGContrast(aBackgroundColor);
         if (fContrastRatio < minimumContrastRatio(xProperties))
         {
             auto pIssue = lclAddIssue(m_rIssueCollection, SwResId(STR_TEXT_CONTRAST),

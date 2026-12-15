@@ -281,7 +281,12 @@ public:
     /** Gets the color luminance following WCAG 2.1.
       * @return luminance
       */
-    sal_uInt8 GetWCAGLuminance() const;
+    double GetWCAGLuminance() const;
+
+    /** Returns the color contrast following WCAG 2.1
+      * @return contrast
+      */
+    double GetWCAGContrast(const Color& rCompareColor) const;
 
     /** Increases the color luminance by cLumInc.
       * @param cLumInc
