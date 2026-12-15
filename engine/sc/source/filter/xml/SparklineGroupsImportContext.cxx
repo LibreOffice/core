@@ -358,7 +358,8 @@ void SparklineGroupsImportContext::insertSparklines()
     {
         auto* pSparkline
             = pDocument->CreateSparkline(rSparklineImportData.m_aAddress, m_pCurrentSparklineGroup);
-        pSparkline->setInputRange(rSparklineImportData.m_aDataRangeList);
+        if (pSparkline)
+            pSparkline->setInputRange(rSparklineImportData.m_aDataRangeList);
     }
 }
 
@@ -380,6 +381,8 @@ void SparklineGroupsImportContext::endFastElement(sal_Int32 nElement)
     {
         case XML_ELEMENT(CALC_EXT, XML_SPARKLINE_GROUP):
         {
+            if (!m_pCurrentSparklineGroup)
+                break;
             sc::SparklineAttributes& rAttributes = m_pCurrentSparklineGroup->getAttributes();
             {
                 rAttributes.setColorAxis(
