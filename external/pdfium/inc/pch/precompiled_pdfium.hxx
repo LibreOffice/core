@@ -13,7 +13,7 @@
  manual changes will be rewritten by the next run of update_pch.sh (which presumably
  also fixes all possible problems, so it's usually better to use it).
 
- Generated on 2026-11-02 18:32:54 using:
+ Generated on 2026-12-16 10:11:57 using:
  bin/update_pch external/pdfium pdfium --cutoff=1 --exclude:system --include:module --include:local
 
  If after updating build fails, use the following command to locate conflicting headers:
@@ -169,6 +169,7 @@
 #include <core/fpdfapi/page/cpdf_transferfunc.h>
 #include <core/fpdfapi/page/cpdf_transferfuncdib.h>
 #include <core/fpdfapi/page/cpdf_transparency.h>
+#include <core/fpdfapi/page/ipdf_page.h>
 #include <core/fpdfapi/page/jpx_decode_conversion.h>
 #include <core/fpdfapi/parser/cfdf_document.h>
 #include <core/fpdfapi/parser/cpdf_array.h>
@@ -204,6 +205,7 @@
 #include <core/fpdfapi/parser/fpdf_parser_decode.h>
 #include <core/fpdfapi/parser/fpdf_parser_utility.h>
 #include <core/fpdfapi/parser/object_tree_traversal_util.h>
+#include <core/fpdfapi/parser/tree_traversal_util.h>
 #include <core/fpdfapi/render/cpdf_devicebuffer.h>
 #include <core/fpdfapi/render/cpdf_docrenderdata.h>
 #include <core/fpdfapi/render/cpdf_imagerenderer.h>
@@ -312,6 +314,7 @@
 #include <core/fxcrt/compiler_specific.h>
 #include <core/fxcrt/containers/adapters.h>
 #include <core/fxcrt/containers/contains.h>
+#include <core/fxcrt/containers/extend.h>
 #include <core/fxcrt/containers/unique_ptr_adapters.h>
 #include <core/fxcrt/css/cfx_css.h>
 #include <core/fxcrt/css/cfx_csscolorvalue.h>
@@ -359,6 +362,7 @@
 #include <core/fxcrt/mask.h>
 #include <core/fxcrt/maybe_owned.h>
 #include <core/fxcrt/notreached.h>
+#include <core/fxcrt/numerics/checked_math.h>
 #include <core/fxcrt/numerics/clamped_math.h>
 #include <core/fxcrt/numerics/safe_conversions.h>
 #include <core/fxcrt/numerics/safe_math.h>
@@ -421,6 +425,7 @@
 #include <core/fxge/dib/cfx_cmyk_to_srgb.h>
 #include <core/fxge/dib/cfx_dibbase.h>
 #include <core/fxge/dib/cfx_dibitmap.h>
+#include <core/fxge/dib/cfx_dibitmap_hwy.h>
 #include <core/fxge/dib/cfx_imagestretcher.h>
 #include <core/fxge/dib/cfx_imagetransformer.h>
 #include <core/fxge/dib/cfx_scanlinecompositor.h>
@@ -516,7 +521,6 @@
 #include <public/fpdf_text.h>
 #include <public/fpdf_transformpage.h>
 #include <public/fpdfview.h>
-#include <third_party/abseil-cpp/absl/container/flat_hash_set.h>
 #include <third_party/agg23/agg_clip_liang_barsky.h>
 #include <third_party/agg23/agg_conv_dash.h>
 #include <third_party/agg23/agg_conv_stroke.h>

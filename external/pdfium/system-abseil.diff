@@ -31,8 +31,8 @@ diff -urN before/core/fpdfdoc/cpdf_nametree.cpp after/core/fpdfdoc/cpdf_nametree
 diff -urN before/core/fpdfdoc/cpvt_variabletext.cpp after/core/fpdfdoc/cpvt_variabletext.cpp
 --- core/fpdfdoc/cpvt_variabletext.cpp	2026-09-24 15:11:27.145556642 +0000
 +++ core/fpdfdoc/cpvt_variabletext.cpp	2026-09-24 15:11:41.189964784 +0000
-@@ -21,7 +21,11 @@
- #include "core/fxcrt/fx_safe_types.h"
+@@ -22,7 +22,11 @@
+ #include "core/fxcrt/numerics/safe_conversions.h"
  #include "core/fxcrt/span.h"
  #include "core/fxcrt/stl_util.h"
 +#ifdef USE_SYSTEM_ABSEIL
@@ -46,7 +46,7 @@ diff -urN before/core/fpdfdoc/cpvt_variabletext.cpp after/core/fpdfdoc/cpvt_vari
 diff -urN before/core/fxge/cfx_face.cpp after/core/fxge/cfx_face.cpp
 --- core/fxge/cfx_face.cpp	2026-09-24 15:11:27.161557107 +0000
 +++ core/fxge/cfx_face.cpp	2026-09-24 15:11:41.224965801 +0000
-@@ -46,7 +46,11 @@
+@@ -48,7 +48,11 @@
  
  #if defined(PDF_ENABLE_FONTATIONS)
  #include "core/fxge/skrifa/src/main.rs.h"
@@ -55,6 +55,6 @@ diff -urN before/core/fxge/cfx_face.cpp after/core/fxge/cfx_face.cpp
 +#else
  #include "third_party/abseil-cpp/absl/cleanup/cleanup.h"
 +#endif
- #include "third_party/rust/chromium_crates_io/vendor/cxx-v1/include/cxx.h"
+ #include "third_party/rust/chromium_crates_io/vendor/cxx-v1/include/cxx.h"  // nogncheck
  #endif
  
