@@ -14,6 +14,9 @@ class Socket {
 	// Close status for a connection that the browser ends on purpose, for example because the
 	// user closed the document.
 	private static readonly UserExitCode: number = 4000;
+	private static readonly MaxTokenRequests: number = 10;
+	// A host that renews the token with the same expiry is asked again at most this often.
+	private static readonly MinTokenRequestDelayMs: number = 30 * 1000;
 	private ProtocolVersionNumber: string = '0.1';
 	private ReconnectCount: number = 0;
 	private WasShownLimitDialog: boolean = false;
@@ -50,6 +53,7 @@ class Socket {
 	private _slurpDuringTransaction: boolean;
 	private _accessTokenExpireTimeout: TimeoutHdl | undefined;
 	private _accessTokenExpireWarningCount: number = 0;
+	private _accessTokenExpiry: number = 0;
 	private _reconnecting: boolean;
 	// External-content (linked graphics etc.) held back pending consent.
 	private _externalLinksDisabled: boolean = false;
@@ -410,18 +414,28 @@ class Socket {
 
 	public resetTokenExpiryTimer(): void {
 		clearTimeout(this._accessTokenExpireTimeout); // Always clear the old timer.
-		this._accessTokenExpireWarningCount = 0;
 		const ttl = parseInt(
 			this._map.options.docParams.access_token_ttl as string,
 		);
-		if (this._map.options.docParams.access_token && ttl) {
+
+		// A renewal that keeps the expiry leaves the earlier requests unanswered.
+		const expiryKept = ttl === this._accessTokenExpiry;
+		this._accessTokenExpiry = ttl;
+		if (!expiryKept) this._accessTokenExpireWarningCount = 0;
+
+		const tokenExpires = this._map.options.docParams.access_token && ttl;
+		const requestsLeft =
+			this._accessTokenExpireWarningCount < Socket.MaxTokenRequests;
+		if (tokenExpires && requestsLeft) {
 			const fifteenMinutes = 15 * 60 * 1000;
 			const remainingMs = ttl - Date.now();
 			const warningDelay = remainingMs - fifteenMinutes;
 
 			// A token shorter than 15 minutes is renewed when a quarter of it is left.
 			const quarterLeftDelay = (remainingMs * 3) / 4;
-			const delayMs = warningDelay > 0 ? warningDelay : quarterLeftDelay;
+			const requestDelay = warningDelay > 0 ? warningDelay : quarterLeftDelay;
+			const minDelayMs = expiryKept ? Socket.MinTokenRequestDelayMs : 0;
+			const delayMs = Math.max(requestDelay, minDelayMs);
 			this._accessTokenExpireTimeout = setTimeout(
 				this._sessionExpiredWarning.bind(this),
 				delayMs,
@@ -832,7 +846,7 @@ class Socket {
 		// Cap at 10 retries (~20 minutes, i.e. ~5 minutes after the access_token
 		// expires) so we don't spam the host indefinitely.
 		this._accessTokenExpireWarningCount++;
-		if (this._accessTokenExpireWarningCount < 10) {
+		if (this._accessTokenExpireWarningCount < Socket.MaxTokenRequests) {
 			this._accessTokenExpireTimeout = setTimeout(
 				this._sessionExpiredWarning.bind(this),
 				120 * 1000,
