@@ -1191,6 +1191,10 @@
 #define RID_SVXSTR_QRY_PRINT_ALL                            NC_("RID_SVXSTR_QRY_PRINT_ALL", "~All")
 #define RID_SVXSTR_QRY_PRINT_SELECTION                      NC_("RID_SVXSTR_QRY_PRINT_SELECTION", "~Selection")
 
+#define RID_SVXSTR_EDIT_QRCODE                              NC_("RID_SVXSTR_EDIT_QRCODE", "~Edit QR Code...")
+#define RID_SVXSTR_EDIT_BARCODE                             NC_("RID_SVXSTR_EDIT_BARCODE", "~Edit Barcode...")
+#define RID_SVXSTR_EDIT_UNKNOWN_CODE                        NC_("RID_SVXSTR_EDIT_UNKNOWN_CODE", "~Edit...")
+
 #define RID_SVXSTR_DIRECTION_NW                             NC_("RID_SVXSTR_DIRECTION_NW", "Extrusion North-West")
 #define RID_SVXSTR_DIRECTION_N                              NC_("RID_SVXSTR_DIRECTION_N", "Extrusion North")
 #define RID_SVXSTR_DIRECTION_NE                             NC_("RID_SVXSTR_DIRECTION_NE", "Extrusion North-East")

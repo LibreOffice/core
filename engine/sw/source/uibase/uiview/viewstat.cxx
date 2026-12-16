@@ -45,6 +45,7 @@
 #include <wview.hxx>
 #include <globdoc.hxx>
 #include <svl/stritem.hxx>
+#include <svx/svdograf.hxx>
 #include <unotools/moduleoptions.hxx>
 #include <comphelper/kit.hxx>
 #include <COKit/COKit.hxx>
@@ -168,7 +169,9 @@ void SwView::GetState(SfxItemSet &rSet)
                 }
                 break;
             case SID_EDIT_QRCODE:
-                if (!isQRCodeSelected())
+                if (const SdrGrafObj* pQrCode = getSelectedQrCode())
+                    rSet.Put(SfxStringItem(nWhich, pQrCode->getQrCodeEditLabel()));
+                else
                     rSet.DisableItem(nWhich);
                 break;
             case FN_INSERT_CAPTION:

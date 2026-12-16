@@ -57,6 +57,7 @@ class SvxRuler;
 class SvxSearchItem;
 class SearchAttrItemList;
 class SvxSearchDialog;
+class SdrGrafObj;
 class SdrPageView;
 class SwEditWin;
 class SwWrtShell;
@@ -587,7 +588,8 @@ public:
                                     vcl::Window* pWin=nullptr, bool bIsNewObj=false, bool bSetSelectionToStart=false );
     bool isSignatureLineSelected() const;
     bool isSignatureLineSigned() const;
-    bool isQRCodeSelected() const;
+    /// The selected image when it is the only selected object and has a QR code or barcode.
+    const SdrGrafObj* getSelectedQrCode() const;
 
     void            StateTabWin(SfxItemSet&);
 

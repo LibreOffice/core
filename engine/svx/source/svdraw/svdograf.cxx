@@ -792,6 +792,22 @@ void SdrGrafObj::ImpSetLinkedGraphic( const Graphic& rGraphic )
     getSdrModelFromSdrObject().SetChanged(bIsChanged);
 }
 
+OUString SdrGrafObj::getQrCodeEditLabel() const
+{
+    if (!mpBarCode)
+        return OUString();
+
+    switch (mpBarCode->Type)
+    {
+        case 0:
+            return SvxResId(RID_SVXSTR_EDIT_QRCODE);
+        case 1:
+            return SvxResId(RID_SVXSTR_EDIT_BARCODE);
+        default:
+            return SvxResId(RID_SVXSTR_EDIT_UNKNOWN_CODE);
+    }
+}
+
 OUString SdrGrafObj::TakeObjNameSingul() const
 {
     if (!mpGraphicObject)

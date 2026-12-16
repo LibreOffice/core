@@ -351,6 +351,11 @@ public:
     {
         return mpBarCode.get();
     }
+
+    /// Menu label for editing the code of this image, with a mnemonic: "Edit QR Code..." for
+    /// type 0, "Edit Barcode..." for type 1 and "Edit..." for any other type. Empty when the
+    /// image has no code.
+    OUString getQrCodeEditLabel() const;
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

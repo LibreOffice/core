@@ -43,6 +43,7 @@
 namespace com::sun::star::drawing { class XShapes; }
 namespace com::sun::star::table { struct CellRangeAddress; }
 
+class SdrGrafObj;
 class SdrObject;
 class SdrOle2Obj;
 namespace com::sun::star::drawing { class XShapes; }
@@ -234,7 +235,8 @@ private:
     void            DoReadUserDataSequence( const cpo::uno::Sequence< css::beans::PropertyValue >& rSettings );
     bool            IsSignatureLineSelected();
     bool            IsSignatureLineSigned();
-    bool            IsQRCodeSelected();
+    /// The selected image when it is the only selected object and has a QR code or barcode.
+    const SdrGrafObj* GetSelectedQrCode();
 
     /// The tracked changes in the selection, or the one on top at the cursor.
     std::vector<ScChangeAction*> GetSelectedChangeActions();

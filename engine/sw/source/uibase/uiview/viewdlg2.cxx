@@ -172,25 +172,25 @@ bool SwView::isSignatureLineSigned() const
     return pGraphic->isSignatureLineSigned();
 }
 
-bool SwView::isQRCodeSelected() const
+const SdrGrafObj* SwView::getSelectedQrCode() const
 {
     SwWrtShell& rSh = GetWrtShell();
     SdrView* pSdrView = rSh.GetDrawView();
     if (!pSdrView)
-        return false;
+        return nullptr;
 
     if (pSdrView->GetMarkedObjectList().GetMarkCount() != 1)
-        return false;
+        return nullptr;
 
     SdrObject* pPickObj = pSdrView->GetMarkedObjectList().GetMark(0)->GetMarkedSdrObj();
     if (!pPickObj)
-        return false;
+        return nullptr;
 
     SdrGrafObj* pGraphic = dynamic_cast<SdrGrafObj*>(pPickObj);
-    if (!pGraphic)
-        return false;
+    if (!pGraphic || !pGraphic->getQrCode())
+        return nullptr;
 
-    return pGraphic->getQrCode() != nullptr;
+    return pGraphic;
 }
 
 void SwView::AutoCaption(const sal_uInt16 nType, const SvGlobalName *pOleId)

@@ -1756,6 +1756,30 @@ CPPUNIT_TEST_FIXTURE(SvdrawTest, testValidOrganizationChartExport)
     save(TestFilter::PPTX);
 }
 
+CPPUNIT_TEST_FIXTURE(SvdrawTest, testQrCodeEditLabelNamesTheKindOfCode)
+{
+    std::unique_ptr<SdrModel> pModel(new SdrModel(nullptr, nullptr, true));
+    rtl::Reference<SdrGrafObj> pImage = new SdrGrafObj(*pModel);
+
+    // A plain image has no code to edit.
+    CPPUNIT_ASSERT(pImage->getQrCodeEditLabel().isEmpty());
+
+    css::drawing::BarCode aBarCode;
+    aBarCode.Payload = u"https://www.collaboraonline.com/"_ustr;
+    aBarCode.Type = 0;
+    pImage->setQrCode(aBarCode);
+    CPPUNIT_ASSERT_EQUAL(u"~Edit QR Code..."_ustr, pImage->getQrCodeEditLabel());
+
+    aBarCode.Type = 1;
+    pImage->setQrCode(aBarCode);
+    CPPUNIT_ASSERT_EQUAL(u"~Edit Barcode..."_ustr, pImage->getQrCodeEditLabel());
+
+    // A type that this version does not know is still offered for editing.
+    aBarCode.Type = 2;
+    pImage->setQrCode(aBarCode);
+    CPPUNIT_ASSERT_EQUAL(u"~Edit..."_ustr, pImage->getQrCodeEditLabel());
+}
+
 CPPUNIT_TEST_FIXTURE(SvdrawTest, testDiagramConnectorKeepsItsIdentifier)
 {
     // The file holds a diagram of type "Basic Target", whose items are joined by connectors.

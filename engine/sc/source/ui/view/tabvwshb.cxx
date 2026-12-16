@@ -657,7 +657,9 @@ void ScTabViewShell::GetDrawInsState(SfxItemSet &rSet)
                 break;
 
             case SID_EDIT_QRCODE:
-                if (!IsQRCodeSelected())
+                if (const SdrGrafObj* pQrCode = GetSelectedQrCode())
+                    rSet.Put(SfxStringItem(nWhich, pQrCode->getQrCodeEditLabel()));
+                else
                     rSet.DisableItem(nWhich);
                 break;
 
@@ -716,31 +718,25 @@ bool ScTabViewShell::IsSignatureLineSelected()
     return pGraphic->isSignatureLine();
 }
 
-bool ScTabViewShell::IsQRCodeSelected()
+const SdrGrafObj* ScTabViewShell::GetSelectedQrCode()
 {
     SdrView* pSdrView = GetScDrawView();
     if (!pSdrView)
-        return false;
+        return nullptr;
 
     const SdrMarkList& rMarkList = pSdrView->GetMarkedObjectList();
     if (rMarkList.GetMarkCount() != 1)
-        return false;
+        return nullptr;
 
     SdrObject* pPickObj = rMarkList.GetMark(0)->GetMarkedSdrObj();
     if (!pPickObj)
-        return false;
+        return nullptr;
 
     SdrGrafObj* pGraphic = dynamic_cast<SdrGrafObj*>(pPickObj);
-    if (!pGraphic)
-        return false;
+    if (!pGraphic || !pGraphic->getQrCode())
+        return nullptr;
 
-    if(pGraphic->getQrCode())
-    {
-        return true;
-    }
-    else{
-        return false;
-    }
+    return pGraphic;
 }
 
 bool ScTabViewShell::IsSignatureLineSigned()

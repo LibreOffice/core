@@ -362,15 +362,14 @@ void DrawViewShell::GetMenuState( SfxItemSet &rSet )
 
     if( nMarkCount == 1 )
     {
-        bool bDisable = true;
+        OUString aQrCodeEditLabel;
         SdrObject* pObj = rMarkList.GetMark(0)->GetMarkedSdrObj();
         if( auto pGrafObj = dynamic_cast<const SdrGrafObj*>( pObj) )
-            if( pGrafObj->getQrCode() )
-                bDisable = false;
-        if(bDisable)
-        {
+            aQrCodeEditLabel = pGrafObj->getQrCodeEditLabel();
+        if (aQrCodeEditLabel.isEmpty())
             rSet.DisableItem(SID_EDIT_QRCODE);
-        }
+        else
+            rSet.Put(SfxStringItem(SID_EDIT_QRCODE, aQrCodeEditLabel));
     }
 
     //format paintbrush
