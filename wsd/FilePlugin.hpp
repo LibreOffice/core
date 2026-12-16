@@ -43,6 +43,10 @@ struct SecurityLabelChange
     std::string classification; ///< Empty when the label was removed.
     std::string oldMarking;
     std::string marking;
+    /// The labels before and after the change, as the JSON objects that the kit sends, with the
+    /// classification and the categories. {} for no label, and empty when the kit sent none.
+    std::string oldLabel;
+    std::string label;
 };
 
 /// A question that the plugin has not answered yet. Destroying it withdraws the question, and

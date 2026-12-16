@@ -16,8 +16,9 @@ in|out)
     cat -- "$2" > "$3"
     ;;
 label)
-    printf '%s|%s|%s|%s|%s|%s\n' "$2" "$3" "$4" "$COOL_SECURITY_LABEL_ACTION" \
+    printf '%s|%s|%s|%s|%s|%s|%s|%s\n' "$2" "$3" "$4" "$COOL_SECURITY_LABEL_ACTION" \
         "$COOL_SECURITY_LABEL_OLD_MARKING" "$COOL_SECURITY_LABEL_MARKING" \
+        "$COOL_SECURITY_LABEL_OLD" "$COOL_SECURITY_LABEL_NEW" \
         >> "/tmp/file-plugin-label.$PPID"
     if [ "$WOPI_ACCESS_TOKEN" = label-refused ]; then exit 77; fi
     ;;

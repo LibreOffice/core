@@ -125,19 +125,30 @@ protected:
     virtual void verify() = 0;
 
     /// Gives the view of the first user the label, with the payload the kit sends. An empty
-    /// marking removes the label.
-    void changeLabel(const std::string& marking, const std::string& classification = std::string())
+    /// marking removes the label. The categories are the JSON array that the kit sends in the
+    /// label object. Empty categories leave the label objects out of the payload, as an editor
+    /// that does not send them.
+    void changeLabel(const std::string& marking, const std::string& classification = std::string(),
+                     const std::string& categories = "[]")
     {
+        const std::string labelObject =
+            marking.empty() || categories.empty()
+                ? "{}"
+                : "{\"classification\":\"" + classification + "\",\"categories\":" + categories +
+                      '}';
         std::string action;
         std::string oldMarking;
         std::string oldClassification;
+        std::string oldLabelObject;
         {
             std::lock_guard<std::mutex> lock(_mutex);
             action = marking.empty() ? "removed" : _pendingLabel.empty() ? "applied" : "changed";
             oldMarking = _pendingLabel;
             oldClassification = _pendingClassification;
+            oldLabelObject = _pendingLabelObject;
             _pendingLabel = marking;
             _pendingClassification = classification;
+            _pendingLabelObject = labelObject;
             _labelChanged = true;
         }
 
@@ -145,7 +156,10 @@ protected:
             "statechanged: {\"commandName\":\".uno:SecurityLabel\",\"state\":{\"action\":\"" +
             action + "\",\"marking\":\"" + marking + "\",\"oldMarking\":\"" + oldMarking +
             "\",\"classification\":\"" + classification + "\",\"oldClassification\":\"" +
-            oldClassification + "\"}}";
+            oldClassification + '"' +
+            (categories.empty() ? std::string()
+                                : ",\"label\":" + labelObject + ",\"oldLabel\":" + oldLabelObject) +
+            "}}";
         TST_LOG("Changing the label: " << message);
         const std::shared_ptr<ClientSession> session = getSession(_tokens[0]);
         const std::shared_ptr<DocumentBroker> docBroker = session->getDocumentBroker();
@@ -488,8 +502,9 @@ private:
     /// The label of the latest change, and the one the host stores. Empty when there is none.
     std::string _pendingLabel;
     std::string _storedLabel;
-    /// The classification of the latest change.
+    /// The classification and the label object of the latest change.
     std::string _pendingClassification;
+    std::string _pendingLabelObject = "{}";
 
     std::atomic_bool _running;
     std::atomic_bool _labelChanged;

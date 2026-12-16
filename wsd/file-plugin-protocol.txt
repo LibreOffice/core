@@ -84,6 +84,13 @@ label NAME OLD NEW
     COOL_SECURITY_LABEL_ACTION in the environment: "applied", "changed" or "removed".
     COOL_SECURITY_LABEL_OLD_MARKING and COOL_SECURITY_LABEL_MARKING in the environment: the
     marking of the label before and after the change.
+    COOL_SECURITY_LABEL_OLD and COOL_SECURITY_LABEL_NEW in the environment: the label before and
+    after the change, as a JSON object with its classification and its categories, each with its
+    name and values, in any key order:
+        {"classification":"SECRET","categories":[{"tagName":"Releasable To","values":["GBR"]}]}
+    No label gives {}. The object may get more keys, which a plugin should ignore when it does
+    not know them. The variable is empty when the editor did not send the label, which is not
+    the same as no label.
 
 signin start REDIRECT
 

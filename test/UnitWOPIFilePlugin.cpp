@@ -1229,13 +1229,26 @@ public:
     }
 };
 
-/// A user applies a security label and then changes it, and coolwsd tells the file plugin each
-/// time: test/data/file-plugin-label records the classifications it gets as arguments and the
-/// action and markings in its environment, and refuses the change for "label-refused". Its answer
-/// changes nothing, so the save of the label reaches storage and the user keeps their view. A
-/// plugin that does not list "label" in its commands is not run.
+/// A user applies a security label, changes only its categories, and removes it with a payload
+/// that has no categories, as an editor that does not send them. coolwsd tells the file plugin
+/// each time: test/data/file-plugin-label records the classifications it gets as arguments and
+/// the action, markings and labels in its environment, and refuses the change for
+/// "label-refused". Its answer changes nothing, so the save of the label reaches storage and the
+/// user keeps their view. A plugin that does not list "label" in its commands is not run.
 class UnitWOPIFilePluginLabel : public SecurityLabelTest
 {
+    /// The categories of the two labels, as the kit sends them. A value of the second has a
+    /// quote, a non-ASCII letter and a line break, which reach the plugin escaped, on one line.
+    static constexpr const char* ReleasableToGbr =
+        R"([{"tagName":"Releasable To","values":["GBR"]}])";
+    static constexpr const char* ReleasableToGbrUsa =
+        R"([{"tagName":"Releasable To","values":["GBR","USA"]},)"
+        R"({"tagName":"Handling","values":["\u00d6 \"x\"\nnext"]}])";
+    /// ReleasableToGbrUsa as coolwsd writes it, with the letter in UTF-8.
+    static constexpr const char* ReleasableToGbrUsaWritten =
+        R"([{"tagName":"Releasable To","values":["GBR","USA"]},)"
+        R"({"tagName":"Handling","values":[")" "\xC3\x96" R"( \"x\"\nnext"]}])";
+
     const std::string _plugin;
     /// The answers expected, comma-separated, or empty when the plugin must not run.
     const std::string _expectedAnswers;
@@ -1268,7 +1281,7 @@ public:
         FileUtil::removeFile(_recordFile);
     }
 
-    void onViewsLoaded() override { changeLabel("GBR SECRET", "SECRET"); }
+    void onViewsLoaded() override { changeLabel("GBR SECRET", "SECRET", ReleasableToGbr); }
 
     void onFilePluginLabelAnswer(const std::string& /*docKey*/,
                                  const std::string& answer) override
@@ -1283,13 +1296,15 @@ public:
 
         // One change at a time, so that the record has them in order.
         if (count == 1)
-            changeLabel("GBR OFFICIAL", "OFFICIAL");
+            changeLabel("GBR USA SECRET", "SECRET", ReleasableToGbrUsa);
+        else if (count == 2)
+            changeLabel(std::string(), std::string(), std::string());
     }
 
     bool isSettled() override
     {
         std::lock_guard<std::mutex> lock(_answersMutex);
-        const std::size_t expected = _expectedAnswers.empty() ? 0 : 2;
+        const std::size_t expected = _expectedAnswers.empty() ? 0 : 3;
         return _answers.size() == expected && getUploadedCount() > 0;
     }
 
@@ -1306,11 +1321,16 @@ public:
         std::ifstream recordStream(_recordFile);
         const std::string record((std::istreambuf_iterator<char>(recordStream)),
                                  std::istreambuf_iterator<char>());
+        // coolwsd writes the keys of a label in alphabetical order.
+        const auto secret = [](const std::string& categories)
+        { return "{\"categories\":" + categories + ",\"classification\":\"SECRET\"}"; };
         const std::string expected =
             _expectedAnswers.empty()
                 ? std::string()
-                : "0||SECRET|applied||GBR SECRET\n"
-                  "0|SECRET|OFFICIAL|changed|GBR SECRET|GBR OFFICIAL\n";
+                : "0||SECRET|applied||GBR SECRET|{}|" + secret(ReleasableToGbr) + '\n' +
+                      "0|SECRET|SECRET|changed|GBR SECRET|GBR USA SECRET|" +
+                      secret(ReleasableToGbr) + '|' + secret(ReleasableToGbrUsaWritten) + '\n' +
+                      "0|SECRET||removed|GBR USA SECRET|||\n";
         LOK_ASSERT_EQUAL_MESSAGE("Expected the label runs", expected, record);
 
         LOK_ASSERT_EQUAL_MESSAGE("Expected the user to keep their view", std::string(),
@@ -1337,9 +1357,9 @@ UnitBase** unit_create_wsd_multi(void)
         new UnitWOPIFilePluginSignInDocumentEnds(),
         new UnitWOPIFilePluginSignInAgain(),
         new UnitWOPIFilePluginLabel("Allowed", "editor", TDOC "/file-plugin-label",
-                                    "Allowed,Allowed"),
+                                    "Allowed,Allowed,Allowed"),
         new UnitWOPIFilePluginLabel("Refused", "label-refused", TDOC "/file-plugin-label",
-                                    "Refused,Refused"),
+                                    "Refused,Refused,Refused"),
         new UnitWOPIFilePluginLabel("Unlisted", "editor", TDOC "/file-plugin-label-unlisted",
                                     std::string()),
         nullptr,

@@ -1078,7 +1078,9 @@ std::unique_ptr<Question> labelChanged(const Authorization& auth,
         what,
         environmentOf(auth, { "COOL_SECURITY_LABEL_ACTION=" + change.action,
                               "COOL_SECURITY_LABEL_MARKING=" + change.marking,
-                              "COOL_SECURITY_LABEL_OLD_MARKING=" + change.oldMarking }),
+                              "COOL_SECURITY_LABEL_OLD_MARKING=" + change.oldMarking,
+                              "COOL_SECURITY_LABEL_OLD=" + change.oldLabel,
+                              "COOL_SECURITY_LABEL_NEW=" + change.label }),
         poll, Printed::Dropped,
         [onAnswer = std::move(onAnswer)](Access access, const std::string& /*output*/)
         { onAnswer(access); });

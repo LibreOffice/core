@@ -5642,6 +5642,10 @@ bool ClientSession::handleKitToClientMessage(const std::shared_ptr<Message>& pay
                     state->optValue<std::string>("classification", std::string());
                 change.oldMarking = state->optValue<std::string>("oldMarking", std::string());
                 change.marking = state->optValue<std::string>("marking", std::string());
+                if (const Poco::JSON::Object::Ptr label = state->getObject("oldLabel"))
+                    change.oldLabel = JsonUtil::jsonToString(label);
+                if (const Poco::JSON::Object::Ptr label = state->getObject("label"))
+                    change.label = JsonUtil::jsonToString(label);
             }
         }
 
