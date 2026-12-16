@@ -141,16 +141,14 @@ Reference< XAccessible > OAccessibleMenuComponent::getAccessibleParent(  )
 {
     OExternalLockGuard aGuard( this );
 
-    Reference< XAccessible > xParent;
-
     if ( m_pMenu )
     {
         vcl::Window* pWindow = m_pMenu->GetWindow();
         if ( pWindow )
-            xParent = pWindow->GetAccessibleParent();
+            return pWindow->GetAccessibleParent();
     }
 
-    return xParent;
+    return {};
 }
 
 
