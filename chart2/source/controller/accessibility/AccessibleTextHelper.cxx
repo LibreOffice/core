@@ -79,8 +79,7 @@ void AccessibleTextHelper::initialize(const OUString& aCID,
     OSL_ENSURE( m_oTextHelper, "Couldn't create text helper" );
 }
 
-// ____ XAccessibleContext ____
-sal_Int64 SAL_CALL AccessibleTextHelper::getAccessibleChildCount()
+sal_Int64 AccessibleTextHelper::getAccessibleChildCount()
 {
     if( m_oTextHelper )
     {
@@ -90,7 +89,7 @@ sal_Int64 SAL_CALL AccessibleTextHelper::getAccessibleChildCount()
     return 0;
 }
 
-Reference< XAccessible > SAL_CALL AccessibleTextHelper::getAccessibleChild( sal_Int64 i )
+Reference<XAccessible> AccessibleTextHelper::getAccessibleChild(sal_Int64 i)
 {
     if( m_oTextHelper )
     {
@@ -98,54 +97,6 @@ Reference< XAccessible > SAL_CALL AccessibleTextHelper::getAccessibleChild( sal_
         return m_oTextHelper->GetChild( i );
     }
     return Reference< XAccessible >();
-}
-
-Reference< XAccessible > SAL_CALL AccessibleTextHelper::getAccessibleParent()
-{
-    OSL_FAIL( "Not implemented in this helper" );
-    return Reference< XAccessible >();
-}
-
-sal_Int64 SAL_CALL AccessibleTextHelper::getAccessibleIndexInParent()
-{
-    OSL_FAIL( "Not implemented in this helper" );
-    return -1;
-}
-
-::sal_Int16 SAL_CALL AccessibleTextHelper::getAccessibleRole()
-{
-    OSL_FAIL( "Not implemented in this helper" );
-    return AccessibleRole::UNKNOWN;
-}
-
-OUString SAL_CALL AccessibleTextHelper::getAccessibleDescription()
-{
-    OSL_FAIL( "Not implemented in this helper" );
-    return OUString();
-}
-
-OUString SAL_CALL AccessibleTextHelper::getAccessibleName()
-{
-    OSL_FAIL( "Not implemented in this helper" );
-    return OUString();
-}
-
-Reference< XAccessibleRelationSet > SAL_CALL AccessibleTextHelper::getAccessibleRelationSet()
-{
-    OSL_FAIL( "Not implemented in this helper" );
-    return Reference< XAccessibleRelationSet >();
-}
-
-sal_Int64 SAL_CALL AccessibleTextHelper::getAccessibleStateSet()
-{
-    OSL_FAIL( "Not implemented in this helper" );
-    return 0;
-}
-
-lang::Locale SAL_CALL AccessibleTextHelper::getLocale()
-{
-    OSL_FAIL( "Not implemented in this helper" );
-    return lang::Locale();
 }
 
 } //  namespace chart
