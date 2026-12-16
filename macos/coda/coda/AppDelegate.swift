@@ -56,6 +56,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillFinishLaunching(_ notification: Notification) {
+        UserDefaults.standard.register(defaults: ["WebAutomaticSpellingCorrectionEnabled": false])
+
         // AppKit would add the Writing Tools items to the Edit menu; the web editor has its own.
         if #available(macOS 15.2, *),
            let mainMenu = NSApp.mainMenu,
