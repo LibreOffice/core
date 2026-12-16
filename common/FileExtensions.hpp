@@ -20,10 +20,10 @@
 
 namespace FileExtensions
 {
-/// Map a file extension to a document type for password-protected icons.
-inline std::string getDocTypeFromExtension(const std::string& ext)
+/// The document type of each extension that has an icon for a password-protected file.
+inline const Util::UnorderedStringMap<std::string>& typeOfIconExtension()
 {
-    static const Util::UnorderedStringMap<std::string> extToType = {
+    static const Util::UnorderedStringMap<std::string> extensionTypes = {
         // Writer
         { "odt", "writer" }, { "fodt", "writer" }, { "doc", "writer" }, { "docx", "writer" },
         { "docm", "writer" }, { "dot", "writer" }, { "dotx", "writer" }, { "dotm", "writer" },
@@ -46,9 +46,15 @@ inline std::string getDocTypeFromExtension(const std::string& ext)
         { "cdr", "draw" }, { "wpg", "draw" }, { "cgm", "draw" }, { "emf", "draw" },
         { "wmf", "draw" },
     };
+    return extensionTypes;
+}
 
-    auto it = extToType.find(ext);
-    return (it != extToType.end()) ? it->second : "writer";
+/// Map a file extension to a document type for password-protected icons.
+inline std::string getDocTypeFromExtension(const std::string& ext)
+{
+    const Util::UnorderedStringMap<std::string>& extensionTypes = typeOfIconExtension();
+    auto it = extensionTypes.find(ext);
+    return (it != extensionTypes.end()) ? it->second : "writer";
 }
 
 // The document kind the tab strip keys its icon and colour off. The engine
