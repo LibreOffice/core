@@ -145,6 +145,26 @@ inline const std::map<std::string, std::string>& typeOfDocumentExtension()
     };
     return types;
 }
+
+// Whether the app opens this extension, in upper or lower case. Besides the icon and template
+// types, it opens the other types of AppxManifest.xml.in, such as PDF, ODF formula and Visio.
+inline bool isDocumentExtension(const std::string& extension)
+{
+    static const std::set<std::string> otherExtensions = {
+        "dif", "dps", "dpt", "et", "ett", "htm", "html", "markdown", "md", "odc", "odf", "odm",
+        "pdf", "pps", "slk", "sxg", "sxs", "sylk", "tab", "uof", "uop", "uos", "uot", "vdx",
+        "vsdm", "vsdx", "vssx", "vstx", "wpt", "xhtml", "xlc", "xlk", "xlw", "xml",
+    };
+
+    std::string lower = extension;
+    for (char& c : lower)
+        c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+
+    const bool hasIcon = typeOfIconExtension().contains(lower);
+    const bool isTemplate = typeOfTemplateExtension().contains(lower);
+    const bool isOther = otherExtensions.contains(lower);
+    return hasIcon || isTemplate || isOther;
+}
 } // namespace FileExtensions
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
