@@ -175,6 +175,12 @@ const char* PUT_CODA_PAGE_IN_SCRIPT = R"JS(
 }
 )JS";
 
+/// True while a window from window.open('') still has its empty about:blank document.
+const char* BLANK_DOCUMENT_SCRIPT = R"JS(
+location.href === 'about:blank'
+    && document.documentElement.innerHTML === '<head></head><body></body>'
+)JS";
+
 const char* SETTINGS_BRIDGE_SCRIPT = R"JS(
 (() => {
     window.ThisIsTheQtApp = true;
@@ -1535,8 +1541,7 @@ void CloudAccountPage::handOverDownload(QWebEngineDownloadRequest* download)
     if (download->page() != this)
         return;
 
-    // A window from window.open('') has no load of its own when the page writes into it.
-    if (!_isNewWindow || _firstPageLoaded || _isShownEmpty)
+    if (!_isNewWindow || _firstPageLoaded)
     {
         saveDownload(download);
         return;
@@ -1545,6 +1550,30 @@ void CloudAccountPage::handOverDownload(QWebEngineDownloadRequest* download)
     // The opener can close this window while the save dialog is open.
     const QPointer<CloudAccountPage> self(this);
     const QPointer<QWebEngineDownloadRequest> pending(download);
+
+    // A window from window.open('') has no load of its own when the page writes into it.
+    // It closes after the download only when nothing was written into it.
+    if (_isShownEmpty)
+    {
+        // Qt answers with no value while it destroys the page.
+        const auto closeIfBlank = [self, pending](const QVariant& isBlank) {
+            if (!isBlank.toBool() || !self)
+                return;
+
+            LOG_INF("account window: closing the empty window after its download");
+            self->_isFirstLoadDownload = true;
+            self->closeAfterDownload(pending);
+        };
+
+        saveDownload(download);
+        if (!self)
+            return;
+
+        const QString blankScript = QString::fromUtf8(BLANK_DOCUMENT_SCRIPT);
+        runJavaScript(blankScript, QWebEngineScript::ApplicationWorld, closeIfBlank);
+        return;
+    }
+
     LOG_INF("account window: a new window's first load is a download, saving it");
     _isFirstLoadDownload = true;
 
