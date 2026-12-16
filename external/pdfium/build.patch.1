@@ -1,11 +1,10 @@
 -*- Mode: diff -*-
 --- a/core/fxcrt/fx_memory_wrappers.h	2025-02-13 13:38:35.761778900 +0100
 +++ b/core/fxcrt/fx_memory_wrappers.h	2025-02-13 13:38:48.136654800 +0100
-@@ -33,8 +33,5 @@
+@@ -37,7 +37,5 @@
  template <class T, void* Alloc(size_t, size_t), void Free(void*)>
  struct FxPartitionAllocAllocator {
--  static_assert(std::is_arithmetic<T>::value || std::is_enum<T>::value ||
--                    IsFXDataPartitionException<T>::value,
+-  static_assert(FxDataPartitionType<T>,
 -                "Only numeric types allowed in this partition");
  
    using value_type = T;

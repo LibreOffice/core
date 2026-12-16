@@ -8,6 +8,8 @@
 #
 
 pdfium_patches :=
+# Add back libpng support till we can depend on rustc.
+pdfium_patches += libpng.patch.1
 # Fixes build on our baseline.
 pdfium_patches += build.patch.1
 pdfium_patches += c++20-comparison.patch
