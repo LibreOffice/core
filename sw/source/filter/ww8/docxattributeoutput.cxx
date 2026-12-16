@@ -6575,9 +6575,11 @@ void DocxAttributeOutput::WriteOLEShape(const SwFlyFrameFormat& rFrameFormat, co
     rtl::Reference<FastAttributeList> pAttr = FastSerializerHelper::createAttrList();
     pAttr->add(XML_id, rShapeId);
 
-    //export the fixed shape type for picture frame
-    m_pSerializer->write(vml::VMLExport::GetVMLShapeTypeDefinition(rShapeId, true));
-    pAttr->add(XML_type, OString::Concat("_x0000_t") + rShapeId);
+    // Export the fixed shape type for picture frame, its id is "_x0000_t" followed by the preset
+    // number
+    m_pSerializer->write(
+        vml::VMLExport::GetVMLShapeTypeDefinition(ESCHER_ShpInst_PictureFrame, true));
+    pAttr->add(XML_type, "_x0000_t" + OString::number(ESCHER_ShpInst_PictureFrame));
 
     //Export the style attribute for position and size
     pAttr->add(XML_style, GetOLEStyle(rFrameFormat, rSize));

@@ -1275,23 +1275,14 @@ sal_uInt32 VMLExport::GenerateShapeId()
         return m_nShapeIDCounter++;
 }
 
-OString VMLExport::GetVMLShapeTypeDefinition(
-    std::string_view sShapeID, const bool bIsPictureFrame )
+OString VMLExport::GetVMLShapeTypeDefinition(sal_Int32 nSptId, bool bIsPictureFrame)
 {
-    // officeotron says that o:spt needs to be numeric
-    sal_Int32 nSptId = 0;
-    std::string_view sRest;
-    if (o3tl::starts_with(sShapeID, "ole_rId", &sRest))
-        nSptId = o3tl::toInt32(sRest);
-    else
-        nSptId = o3tl::toInt32(sShapeID);
-    SAL_WARN_IF(nSptId == 0, "oox", "o:spt needs to be numeric, but we have " << sShapeID);
     assert(nSptId != 0);
     OString sShapeType;
     if ( !bIsPictureFrame )
         // We don't have a shape definition for host control in presetShapeDefinitions.xml
         // So use a definition copied from DOCX file created with MSO
-        sShapeType = OString::Concat("<v:shapetype id=\"_x0000_t") + sShapeID +
+        sShapeType = OString::Concat("<v:shapetype id=\"_x0000_t") + OString::number(nSptId) +
                         "\" coordsize=\"21600,21600\" o:spt=\"" + OString::number(nSptId) +
                         "\" path=\"m,l,21600l21600,21600l21600,xe\">\n"
                         "<v:stroke joinstyle=\"miter\"/>\n"
@@ -1301,7 +1292,8 @@ OString VMLExport::GetVMLShapeTypeDefinition(
     else
         // We don't have a shape definition for picture frame in presetShapeDefinitions.xml
         // So use a definition copied from DOCX file created with MSO
-        sShapeType = OString::Concat("<v:shapetype id=\"_x0000_t") + sShapeID +
+        sShapeType
+            = OString::Concat("<v:shapetype id=\"_x0000_t") + OString::number(nSptId) +
                         "\" coordsize=\"21600,21600\" o:spt=\"" + OString::number(nSptId) +
                         "\" o:preferrelative=\"t\" path=\"m@4@5l@4@11@9@11@9@5xe\" filled=\"f\" stroked=\"f\">\n"
                         "<v:stroke joinstyle=\"miter\"/>\n"
@@ -1347,7 +1339,7 @@ sal_Int32 VMLExport::StartShape()
             nShapeElement = XML_shape;
             if ( !m_aShapeTypeWritten[ m_nShapeType ] )
             {
-                m_pSerializer->write(GetVMLShapeTypeDefinition(OString::number(m_nShapeType), false));
+                m_pSerializer->write(GetVMLShapeTypeDefinition(m_nShapeType, false));
                 m_aShapeTypeWritten[ m_nShapeType ] = true;
             }
             break;
@@ -1358,7 +1350,7 @@ sal_Int32 VMLExport::StartShape()
             nShapeElement = XML_shape;
             if ( !m_aShapeTypeWritten[ m_nShapeType ] )
             {
-                m_pSerializer->write(GetVMLShapeTypeDefinition(OString::number(m_nShapeType), true));
+                m_pSerializer->write(GetVMLShapeTypeDefinition(m_nShapeType, true));
                 m_aShapeTypeWritten[ m_nShapeType ] = true;
             }
             break;
