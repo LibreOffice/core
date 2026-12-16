@@ -1758,13 +1758,13 @@ bool SwCompareLine::CompareTextNd( const SwTextNode& rDstNd,
 
 namespace
 {
-// pLcsDst and pLcsSrc hold the positions of the nLcsLen characters that rDstNd and rSrcNd have in
+// rLcsDst and rLcsSrc hold the positions of the nLcsLen characters that rDstNd and rSrcNd have in
 // common, found by comparing the characters together with their RSIDs. Adds the characters of the
 // words that have the same text in both paragraphs, where they fall between these characters, and
-// returns the new length. Each array has room for one more position than the shorter paragraph
+// returns the new length. Each vector has room for one more position than the shorter paragraph
 // has characters.
-int AddSameWords( const SwTextNode& rDstNd, const SwTextNode& rSrcNd, int* pLcsDst, int* pLcsSrc,
-                  int nLcsLen )
+int AddSameWords( const SwTextNode& rDstNd, const SwTextNode& rSrcNd, std::vector<int>& rLcsDst,
+                  std::vector<int>& rLcsSrc, int nLcsLen )
 {
     const int nDstLen = rDstNd.GetText().getLength();
     const int nSrcLen = rSrcNd.GetText().getLength();
@@ -1791,8 +1791,8 @@ int AddSameWords( const SwTextNode& rDstNd, const SwTextNode& rSrcNd, int* pLcsD
     int nWordChar = 0;
     for( int i = 0; i <= nLcsLen; ++i )
     {
-        const int nNextDst = i < nLcsLen ? pLcsDst[i] : nDstLen;
-        const int nNextSrc = i < nLcsLen ? pLcsSrc[i] : nSrcLen;
+        const int nNextDst = i < nLcsLen ? rLcsDst[i] : nDstLen;
+        const int nNextSrc = i < nLcsLen ? rLcsSrc[i] : nSrcLen;
         for( ; nWordChar < nWordCharLen && aWordCharDst[nWordChar] < nNextDst; ++nWordChar )
         {
             if( aWordCharDst[nWordChar] > nPrevDst && aWordCharSrc[nWordChar] > nPrevSrc
@@ -1811,8 +1811,9 @@ int AddSameWords( const SwTextNode& rDstNd, const SwTextNode& rSrcNd, int* pLcsD
         }
     }
 
-    std::copy( aDst.begin(), aDst.end(), pLcsDst );
-    std::copy( aSrc.begin(), aSrc.end(), pLcsSrc );
+    assert( aDst.size() <= rLcsDst.size() && aSrc.size() <= rLcsSrc.size() );
+    std::copy( aDst.begin(), aDst.end(), rLcsDst.begin() );
+    std::copy( aSrc.begin(), aSrc.end(), rLcsSrc.begin() );
     return aDst.size();
 }
 }
@@ -1879,7 +1880,7 @@ bool SwCompareLine::ChangesInLine( const SwCompareLine& rLine,
 
         if( CmpOptions.bUseRsid )
         {
-            nLcsLen = AddSameWords( rDstNd, rSrcNd, aLcsDst.data(), aLcsSrc.data(), nLcsLen );
+            nLcsLen = AddSameWords( rDstNd, rSrcNd, aLcsDst, aLcsSrc, nLcsLen );
         }
 
         // find the sum of the squares of the continuous substrings
