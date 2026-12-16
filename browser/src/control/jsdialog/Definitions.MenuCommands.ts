@@ -60,7 +60,7 @@ const MenuCommands: MenuCommandsInterface = {
 				  'InsertTrendline', 'InsertMeanValue', 'InsertXErrorBars' , 'InsertYErrorBars', 'ResetAllDataPoints' , 'DeleteAxis',
 				  'InsertAxisTitle', 'InsertMinorGrid', 'InsertMajorGrid' , 'InsertAxis', 'DeleteMajorGrid' , 'DeleteMinorGrid',
 				  'SpellCheckIgnoreAll', 'LanguageStatus', 'SpellCheckApplySuggestion', 'PageDialog',
-				  'CompressGraphic', 'SaveGraphic', 'GraphicDialog', 'InsertCaptionDialog',
+				  'CompressGraphic', 'SaveGraphic', 'GraphicDialog', 'InsertCaptionDialog', 'EditQrCode',
 				  'AnimationEffects', 'ExecuteAnimationEffect',
 				  'InsertAnnotation', 'FormatGroup', 'FormatUngroup'],
 
