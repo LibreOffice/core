@@ -332,6 +332,7 @@ private:
     void openNewWindow(QWebEngineNewWindowRequest& request);
     void handOverDownload(QWebEngineDownloadRequest* download);
     void saveDownload(QWebEngineDownloadRequest* download);
+    void closeAfterDownload(const QPointer<QWebEngineDownloadRequest>& pending);
     void closeWindowLater();
     void askToSaveLocally(bool hasUploadPending);
     void showCover(const QString& text);
@@ -1555,6 +1556,11 @@ void CloudAccountPage::handOverDownload(QWebEngineDownloadRequest* download)
     if (!self)
         return;
 
+    closeAfterDownload(pending);
+}
+
+void CloudAccountPage::closeAfterDownload(const QPointer<QWebEngineDownloadRequest>& pending)
+{
     const bool isUnderWay = pending &&
                             !pending->isFinished() &&
                             pending->state() == QWebEngineDownloadRequest::DownloadInProgress;
