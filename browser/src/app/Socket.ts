@@ -2995,7 +2995,7 @@ class Socket {
 			} else if (command.errorKind === 'accessrevoked') {
 				// The host took this user's access away, after a security label
 				// change. The error ends the session, and the host is told why.
-				this._map.fire('error', { msg: errorMessages.accessrevoked });
+				SessionEndedPage.show(errorMessages.accessrevoked);
 				this._map.fire('postMessage', {
 					msgId: 'Session_Closed',
 					args: { Reason: 'AccessRevoked' },

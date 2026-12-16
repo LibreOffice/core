@@ -110,7 +110,7 @@ namespace SignInPage {
 
   // Focus and typed keys stay out of the loaded document and its toolbars while the page
   // covers them.
-  function setDocumentInert(inert: boolean): void {
+  export function setDocumentInert(inert: boolean): void {
     if (inert) {
       for (const element of Array.from(document.body.children)) {
         if (element instanceof HTMLElement && !element.inert) {
