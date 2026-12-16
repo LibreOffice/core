@@ -1390,12 +1390,17 @@ void DocumentBroker::joinThread()
 
 void DocumentBroker::flushSockets()
 {
+    ASSERT_CORRECT_THREAD();
+
     if (!_poll->getSocketCount() && !hasWaitingRequestSocket())
         return;
 
     static constexpr std::chrono::microseconds flushTimeoutMicroS(std::chrono::seconds(2));
     LOG_INF("Flushing " << _poll->getSocketCount() << " sockets for doc [" << _docKey
                         << "] for " << flushTimeoutMicroS);
+
+    // With no session left, the kit has been asked to exit already.
+    bool exitRequested = _sessions.empty();
 
     const auto flushStartTime = std::chrono::steady_clock::now();
     while (_poll->getSocketCount() || hasWaitingRequestSocket())
@@ -1415,6 +1420,15 @@ void DocumentBroker::flushSockets()
         }
 
         processBatchUpdates();
+
+        // A session that was still disconnecting finishes its handshake with the kit here. Once
+        // the last one is gone the kit is asked to exit, so its connection closes and the flush
+        // ends without running into the timeout.
+        if (!exitRequested && _childProcess && _sessions.empty())
+        {
+            exitRequested = true;
+            _childProcess->requestTermination();
+        }
     }
 
     LOG_INF("Finished flushing socket for doc [" << _docKey << ']');
