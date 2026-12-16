@@ -17,6 +17,7 @@ class Socket {
 	private static readonly MaxTokenRequests: number = 10;
 	// A host that renews the token with the same expiry is asked again at most this often.
 	private static readonly MinTokenRequestDelayMs: number = 30 * 1000;
+	private static readonly TokenRequestIntervalMs: number = 2 * 60 * 1000;
 	private ProtocolVersionNumber: string = '0.1';
 	private ReconnectCount: number = 0;
 	private WasShownLimitDialog: boolean = false;
@@ -830,8 +831,11 @@ class Socket {
 			:	window.errorMessages.sessionexpiry;
 		const timerepr = Util.humanizeDuration(remainingMs, 1);
 
-		// The user is warned only when the host left the first request without a new token.
-		if (this._accessTokenExpireWarningCount > 0)
+		// The user is warned at once when the token has expired, and otherwise as soon
+		// as the host left a request without a new token.
+		const requestUnanswered = this._accessTokenExpireWarningCount > 0;
+		const expired = remainingMs <= 0;
+		if (requestUnanswered || expired)
 			this._map.fire('warn', { msg: expirymsg.replace('{time}', timerepr) });
 
 		// Notify the host so it can refresh the token programmatically.
@@ -842,6 +846,11 @@ class Socket {
 			},
 		});
 
+		// The second request, which warns, comes no later than halfway to the expiry.
+		let retryDelayMs = Socket.TokenRequestIntervalMs;
+		if (!requestUnanswered && !expired)
+			retryDelayMs = Math.min(retryDelayMs, remainingMs / 2);
+
 		// If user still doesn't refresh the session, warn again periodically.
 		// Cap at 10 retries (~20 minutes, i.e. ~5 minutes after the access_token
 		// expires) so we don't spam the host indefinitely.
@@ -849,7 +858,7 @@ class Socket {
 		if (this._accessTokenExpireWarningCount < Socket.MaxTokenRequests) {
 			this._accessTokenExpireTimeout = setTimeout(
 				this._sessionExpiredWarning.bind(this),
-				120 * 1000,
+				retryDelayMs,
 			);
 		}
 	}
