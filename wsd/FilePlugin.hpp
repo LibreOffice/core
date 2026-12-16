@@ -60,6 +60,9 @@ public:
 /// Whether the plugin has a sign-in, which it can ask of a session before it gets a document.
 bool needsSignIn();
 
+/// Whether the plugin takes the "label" command, which decides about a new security label.
+bool checksLabels();
+
 /// Where a user's sign-in window goes, and what the plugin needs again to finish the sign-in.
 struct SignInWindow
 {

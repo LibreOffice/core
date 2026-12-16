@@ -75,9 +75,11 @@ name NAME
 
 label NAME OLD NEW
 
-    Optional. Run when a user changes the security label inside the document, for that user.
-    coolwsd only logs the exit status: the change and the save that follows it go on. The run is
-    killed when the document closes.
+    Optional. Run for the user who changes the security label inside the document. A new label
+    from the label dialog waits for the run: 0 applies it, and 77 or a failure leaves the
+    document as it was and tells the user. A removal, an undo or a redo is in the document
+    already when the command runs, so for those coolwsd only logs the exit status, and the change
+    and the save that follows it go on. The run is killed when the document closes.
     NAME: the file name of the document in storage.
     OLD: the classification of the label before the change, empty when the document had none.
     NEW: the classification of the label after the change, empty when it was removed.

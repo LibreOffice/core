@@ -103,6 +103,7 @@ public:
     const std::string& getViewUserExtraInfo() const { return getUserExtraInfo(); }
     const std::string& getViewUserPrivateInfo() const { return getUserPrivateInfo(); }
     bool isRemoteLink() const { return _isRemoteLink; }
+    bool isSecurityLabelApproval() const { return _isSecurityLabelApproval; }
     void updateSpeed();
     std::size_t getSpeed();
     bool isDocLoaded() const { return _isDocLoaded; }
@@ -543,6 +544,7 @@ public:
             << "\n\tisDocPasswordToModifyEntered: " << _isDocPasswordToModifyEntered
             << "\n\tisRestrictedUser: " << _isRestrictedUser
             << "\n\tisRemoteLink: " << _isRemoteLink
+            << "\n\tisSecurityLabelApproval: " << _isSecurityLabelApproval
             << "\n\tvectorParts: " << _vectorParts.size()
             << "\n\tinputSequence: " << _inputSequence
             << "\n\tinputSequenceAnswered: " << _inputSequenceAnswered
@@ -606,6 +608,9 @@ private:
 
     /// True when another document reads this one through this view, to show and copy its slides.
     bool _isRemoteLink = false;
+
+    /// True when coolwsd asks the file plugin about each new security label before it applies.
+    bool _isSecurityLabelApproval = false;
 
     /// The ids of the vector parts a primitives response served this session. A client that
     /// holds a part draws the document from primitives, and one that holds none draws it from

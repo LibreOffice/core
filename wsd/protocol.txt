@@ -2054,10 +2054,30 @@ statechanged: <key>=<value>
 
         {"classification":"SECRET","categories":[{"tagName":"Releasable To","values":["GBR"]}]}
 
+    The label objects give the whole label to programs, and the flat fields are for the
+    banner and the host message.
+
     The client updates its banner from "marking" and, for an action-bearing change,
     posts a Security_Label_Changed message to the host integration (see the SDK
     postMessage API). The separate on-load 'commandvalues command=.uno:SecurityLabel'
     seeds the banner without an action and is not broadcast.
+
+    When the file plugin takes the "label" command, a new label from the label dialog
+    is applied only once the plugin allows it. The kit sends the label to its own
+    session first, with the same fields and an id:
+
+        statechanged: {"commandName":".uno:SecurityLabelRequest","state":{
+            ...,"requestId":<id>}}
+
+    coolwsd sends this to no client and saves nothing. It asks the file plugin, and
+    answers each request exactly once in the kit of that session, unless the session
+    closes first:
+
+        uno .uno:SecurityLabelAnswer {"RequestId":{"type":"uint32","value":<id>},
+            "Result":{"type":"string","value":"allowed"|"refused"|"failed"}}
+
+    Only "allowed" applies the label, and the .uno:SecurityLabel change that follows
+    has the same "requestId". coolwsd drops .uno:SecurityLabelAnswer from clients.
 
     The text edit lock event is a statechanged whose value is a JSON object. It
     tells this view that it and another view both want to edit the text of one

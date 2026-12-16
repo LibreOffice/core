@@ -623,6 +623,13 @@ public:
     {
     }
 
+    /// Called when a DocumentBroker sends the kit its answer to a security label request, the
+    /// message as the kit gets it.
+    virtual void onFilePluginLabelRequestAnswer(const std::string& /*docKey*/,
+                                                const std::string& /*message*/)
+    {
+    }
+
     /// Called when a DocumentBroker starts taking a client session out: saving for
     /// it, unlocking with it and disconnecting it from the Kit. That happens once
     /// per session; onDocBrokerRemoveSession follows when it is finally dropped.

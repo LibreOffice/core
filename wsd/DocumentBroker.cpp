@@ -6843,6 +6843,11 @@ void DocumentBroker::finalRemoveSession(const std::shared_ptr<ClientSession>& se
         const bool readonly = session->isReadOnly();
         session->dispose();
 
+#if !MOBILEAPP
+        // Withdraws its question, as nobody waits for the answer.
+        _labelRequests.erase(sessionId);
+#endif
+
         // Remove. The caller must have a reference to the session
         // in question, lest we destroy from underneath them.
         _sessions.erase(sessionId);
@@ -7058,7 +7063,8 @@ void DocumentBroker::endActivity()
 
 void DocumentBroker::onSecurityLabelChanged(
     [[maybe_unused]] const std::shared_ptr<ClientSession>& session,
-    [[maybe_unused]] const FilePlugin::SecurityLabelChange& change)
+    [[maybe_unused]] const FilePlugin::SecurityLabelChange& change,
+    [[maybe_unused]] std::uint32_t requestId)
 {
     ASSERT_CORRECT_THREAD();
 
@@ -7071,10 +7077,119 @@ void DocumentBroker::onSecurityLabelChanged(
     LOG_INF("Security label change #" << _labelGeneration << " in session [" << session->getId()
                                       << "] of docKey [" << _docKey
                                       << "]. Saving it, for the host to re-check access");
-    tellFilePluginLabelChanged(session, change);
+
+    // The plugin already allowed this label, so a second run would only say the same again.
+    bool allowed = false;
+    const auto it = requestId ? _labelRequests.find(session->getId()) : _labelRequests.end();
+    if (it != _labelRequests.end() && it->second.id == requestId)
+    {
+        allowed = it->second.allowed && it->second.label == change.label;
+        _labelRequests.erase(it);
+    }
+
+    if (!allowed)
+        tellFilePluginLabelChanged(session, change);
     saveForSecurityLabel();
 #endif
 }
+
+void DocumentBroker::askFilePluginAboutLabel(
+    [[maybe_unused]] const std::shared_ptr<ClientSession>& session,
+    [[maybe_unused]] std::uint32_t requestId,
+    [[maybe_unused]] const FilePlugin::SecurityLabelChange& change)
+{
+    ASSERT_CORRECT_THREAD();
+
+#if !MOBILEAPP
+    const std::string sessionId = session->getId();
+    if (requestId == 0)
+    {
+        LOG_ERR("Security label request without an id in session [" << sessionId
+                                                                     << "] of docKey [" << _docKey
+                                                                     << ']');
+        return;
+    }
+
+    // The kit asks one question at a time, so an older request of the session is gone there. It
+    // still gets its answer, as every request does.
+    const auto old = _labelRequests.find(sessionId);
+    if (old != _labelRequests.end())
+    {
+        const std::uint32_t oldId = old->second.id;
+        const bool waiting = !old->second.allowed;
+        _labelRequests.erase(old);
+        if (waiting)
+            answerLabelRequest(session, oldId, FilePlugin::Access::Failed);
+    }
+
+    LOG_INF("Asking the file plugin about security label request #"
+            << requestId << " of session [" << sessionId << "] of docKey [" << _docKey << ']');
+    LabelRequest& request = _labelRequests[sessionId];
+    request.id = requestId;
+    request.label = change.label;
+
+    // The plugin answers later, from the poll, so the request is in place by then.
+    WopiStorage* wopiStorage = dynamic_cast<WopiStorage*>(_storage.get());
+    if (wopiStorage && FilePlugin::isEnabled())
+    {
+        std::weak_ptr<ClientSession> weakSession = session;
+        request.question = wopiStorage->tellLabelChanged(
+            session->getAuthorization(), change, _poll,
+            [this, weakSession, sessionId, requestId](FilePlugin::Access access)
+            {
+                ASSERT_CORRECT_THREAD();
+                const auto it = _labelRequests.find(sessionId);
+                if (it == _labelRequests.end() || it->second.id != requestId)
+                    return;
+
+                LOG_INF("The file plugin answers " << access << " to security label request #"
+                                                   << requestId << " of session [" << sessionId
+                                                   << "] of docKey [" << _docKey << ']');
+                if (access == FilePlugin::Access::Allowed)
+                {
+                    it->second.allowed = true;
+                    it->second.question.reset();
+                }
+                else
+                    _labelRequests.erase(it);
+
+                if (const std::shared_ptr<ClientSession> asking = weakSession.lock())
+                    answerLabelRequest(asking, requestId, access);
+            });
+    }
+
+    // The plugin may have dropped the command since the document was loaded.
+    if (!request.question)
+    {
+        LOG_WRN("The file plugin cannot check security label request #"
+                << requestId << " of session [" << sessionId << "] of docKey [" << _docKey
+                << ']');
+        _labelRequests.erase(sessionId);
+        answerLabelRequest(session, requestId, FilePlugin::Access::Failed);
+    }
+#endif
+}
+
+#if !MOBILEAPP
+void DocumentBroker::answerLabelRequest(const std::shared_ptr<ClientSession>& session,
+                                        std::uint32_t requestId, FilePlugin::Access access)
+{
+    ASSERT_CORRECT_THREAD();
+
+    std::string result = "failed";
+    if (access == FilePlugin::Access::Allowed)
+        result = "allowed";
+    else if (access == FilePlugin::Access::Refused)
+        result = "refused";
+
+    Poco::JSON::Object::Ptr arguments = new Poco::JSON::Object();
+    arguments->set("RequestId", JsonUtil::makePropertyValue("uint32", requestId));
+    arguments->set("Result", JsonUtil::makePropertyValue("string", result));
+    const std::string message = "uno .uno:SecurityLabelAnswer " + JsonUtil::jsonToString(arguments);
+    forwardToChild(session, message);
+    UNITWSD_CALL_INSTANCE(_unitWsd, onFilePluginLabelRequestAnswer(_docKey, message));
+}
+#endif // !MOBILEAPP
 
 bool DocumentBroker::sendTextFrameToKit(const std::string& message)
 {
@@ -10075,6 +10190,13 @@ bool DocumentBroker::mustAskFilePluginAboutJoin() const
            dynamic_cast<WopiStorage*>(_storage.get());
 }
 
+bool DocumentBroker::filePluginChecksLabels() const
+{
+    ASSERT_CORRECT_THREAD();
+    return FilePlugin::isEnabled() && dynamic_cast<WopiStorage*>(_storage.get()) &&
+           FilePlugin::checksLabels();
+}
+
 void DocumentBroker::askFilePluginAboutJoin(const std::shared_ptr<ClientSession>& session,
                                             std::function<void(FilePlugin::Access)> onAnswer)
 {
@@ -10522,6 +10644,7 @@ void DocumentBroker::dumpState(std::ostream& os)
     os << "\n  num sessions: " << _sessions.size();
 #if !MOBILEAPP
     os << "\n  file plugin join questions: " << _joinQuestions.size();
+    os << "\n  security label requests: " << _labelRequests.size();
     os << "\n  file plugin sign-in waits: " << _signInWaits.size();
     _remoteLinks.dumpState(os);
 #endif

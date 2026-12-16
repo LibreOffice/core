@@ -909,6 +909,8 @@ bool isEnabled() { return !getPath().empty(); }
 
 bool needsSignIn() { return handles(SignIn); }
 
+bool checksLabels() { return handles(Label); }
+
 std::vector<std::string> documentExtensions()
 {
     const std::string program = getPath();

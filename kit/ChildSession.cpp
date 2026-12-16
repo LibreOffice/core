@@ -1431,6 +1431,9 @@ void ChildSession::parseLoadCommand(const StringVector& tokens, std::string& par
             case LoadOption::RemoteLink:
                 _isRemoteLink = value == "true";
                 break;
+            case LoadOption::SecurityLabelApproval:
+                _isSecurityLabelApproval = value == "true";
+                break;
             case LoadOption::AllowChangeComments:
                 _isAllowChangeComments = value == "true";
                 break;

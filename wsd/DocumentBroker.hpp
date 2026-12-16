@@ -613,6 +613,10 @@ public:
     /// True when a file plugin already passed the document in for another user.
     bool mustAskFilePluginAboutJoin() const;
 
+    /// True when a file plugin decides whether each new security label of the document may be
+    /// applied, so that the kit asks before it applies one.
+    bool filePluginChecksLabels() const;
+
     /// Asks the file plugin whether the user of session may open the document as storage has it.
     /// It does not wait: the answer is set on session and given to onAnswer in this broker's
     /// thread. A broker destroyed before the answer gives none.
@@ -647,9 +651,19 @@ public:
     /// A security label was applied, changed or removed in the given session's view. The
     /// host decides access from the label it stores, so save and upload now; once that upload
     /// succeeds, ask the host whether each user may still access the document, unless the label
-    /// was removed. A file plugin is told of the change too.
+    /// was removed. A file plugin is told of the change too, unless it allowed the same label
+    /// for requestId, which is zero when the change answers no request.
     void onSecurityLabelChanged(const std::shared_ptr<ClientSession>& session,
-                                const FilePlugin::SecurityLabelChange& change);
+                                const FilePlugin::SecurityLabelChange& change,
+                                std::uint32_t requestId);
+
+    /// The kit of session asks for requestId whether its user may apply the new label of change,
+    /// which the document does not have yet. The file plugin decides, and the kit gets exactly one
+    /// answer, unless the session closes first. A request without an id, which the kit never
+    /// sends, gets none.
+    void askFilePluginAboutLabel(const std::shared_ptr<ClientSession>& session,
+                                 std::uint32_t requestId,
+                                 const FilePlugin::SecurityLabelChange& change);
 
     /// Sends a raw text frame to the kit child process, without a view prefix.
     bool sendTextFrameToKit(const std::string& message);
@@ -1212,6 +1226,10 @@ private:
 
     /// Saves for the latest security-label change when no save has been asked for since.
     void saveForSecurityLabel();
+
+    /// Sends the kit of session the answer to its label request requestId.
+    void answerLabelRequest(const std::shared_ptr<ClientSession>& session,
+                            std::uint32_t requestId, FilePlugin::Access access);
 
     /// Tells the file plugin, if there is one, that the user of session changed the security
     /// label inside the document. Its answer is only logged.
@@ -2571,6 +2589,20 @@ private:
     /// The security label changes that the file plugin is told of, until it answers.
     std::map<std::uint64_t, std::unique_ptr<FilePlugin::Question>> _labelQuestions;
     std::uint64_t _labelQuestionCount = 0;
+
+    /// A new security label that the kit of a session asks about, which waits for the file
+    /// plugin until it is allowed.
+    struct LabelRequest
+    {
+        std::uint32_t id = 0;
+        /// The label asked for, as the JSON object that the kit sends.
+        std::string label;
+        std::unique_ptr<FilePlugin::Question> question;
+        bool allowed = false;
+    };
+
+    /// The latest label request of each session, by session id, until the label is applied.
+    std::map<std::string, LabelRequest> _labelRequests;
 
     /// A session that waits for its user to sign in through the file plugin.
     struct SignInWait

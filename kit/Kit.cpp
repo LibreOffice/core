@@ -2798,6 +2798,7 @@ std::shared_ptr<COKitDocument> Document::load(const std::shared_ptr<ChildSession
     const std::string& macroSecurityLevel = session->getMacroSecurityLevel();
     const std::string& clientVisibleArea = session->getInitialClientVisibleArea();
     const std::string vectorRendering = session->getVectorRendering() ? "true" : "";
+    const std::string securityLabelApproval = session->isSecurityLabelApproval() ? "true" : "";
     const bool accessibilityState = session->getAccessibilityState();
     const std::string& userTimezone = session->getTimezone();
     const std::string& userPrivateInfo = session->getUserPrivateInfo();
@@ -2846,6 +2847,7 @@ std::shared_ptr<COKitDocument> Document::load(const std::shared_ptr<ChildSession
         { "VectorRendering", vectorRendering },
         { "RemoteDocument", remoteDocument },
         { "RemoteOrigin", remoteOrigin },
+        { "SecurityLabelApproval", securityLabelApproval },
     };
 
     std::string options;

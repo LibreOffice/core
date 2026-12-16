@@ -252,6 +252,7 @@ void LoadCommandTests::testServerOptionsTakeNoBrowserValue()
     LOK_ASSERT(!LoadCommand::isValidBrowserValue(LoadOption::Jail, "file:///tmp/a.odt"));
     LOK_ASSERT(!LoadCommand::isValidBrowserValue(LoadOption::AuthorPrivateInfo, "{}"));
     LOK_ASSERT(!LoadCommand::isValidBrowserValue(LoadOption::MacroSecurityLevel, "1"));
+    LOK_ASSERT(!LoadCommand::isValidBrowserValue(LoadOption::SecurityLabelApproval, "false"));
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(LoadCommandTests);

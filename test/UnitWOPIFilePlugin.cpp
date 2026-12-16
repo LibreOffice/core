@@ -32,6 +32,7 @@
 #include <Poco/Util/LayeredConfiguration.h>
 
 #include <atomic>
+#include <cstdint>
 #include <fstream>
 #include <iterator>
 #include <mutex>
@@ -1249,6 +1250,7 @@ class UnitWOPIFilePluginLabel : public SecurityLabelTest
         R"([{"tagName":"Releasable To","values":["GBR","USA"]},)"
         R"({"tagName":"Handling","values":[")" "\xC3\x96" R"( \"x\"\nnext"]}])";
 
+    const std::string _token;
     const std::string _plugin;
     /// The answers expected, comma-separated, or empty when the plugin must not run.
     const std::string _expectedAnswers;
@@ -1262,6 +1264,7 @@ public:
     UnitWOPIFilePluginLabel(const std::string& name, const std::string& token,
                             const std::string& plugin, const std::string& expectedAnswers)
         : SecurityLabelTest("UnitWOPIFilePluginLabel" + name, { token })
+        , _token(token)
         , _plugin(plugin)
         , _expectedAnswers(expectedAnswers)
         , _recordFile("/tmp/file-plugin-label." + std::to_string(getpid()))
@@ -1317,6 +1320,11 @@ public:
                 answers += (answers.empty() ? "" : ",") + answer;
         }
         LOK_ASSERT_EQUAL_MESSAGE("Expected the plugin's answers", _expectedAnswers, answers);
+        if (const std::shared_ptr<DocumentBroker> docBroker =
+                getSession(_token)->getDocumentBroker())
+            LOK_ASSERT_EQUAL_MESSAGE("Expected only a plugin that takes label to check labels",
+                                     !_expectedAnswers.empty(),
+                                     docBroker->filePluginChecksLabels());
 
         std::ifstream recordStream(_recordFile);
         const std::string record((std::istreambuf_iterator<char>(recordStream)),
@@ -1333,6 +1341,170 @@ public:
                       "0|SECRET||removed|GBR USA SECRET|||\n";
         LOK_ASSERT_EQUAL_MESSAGE("Expected the label runs", expected, record);
 
+        LOK_ASSERT_EQUAL_MESSAGE("Expected the user to keep their view", std::string(),
+                                 getRemoved());
+    }
+};
+
+/// The kit asks before it applies a new security label from the label dialog. coolwsd sets that
+/// up, as test/data/file-plugin-label takes "label", runs the plugin for each request and answers
+/// the kit, with "refused" for "label-refused" and "failed" for "label-failed". No client sees a
+/// request, and nothing is saved for one. A request that a newer one replaces gets "failed".
+/// With "allowed", the kit applies the label: the plugin is not run again for the same label of
+/// the allowed request, but it is for another label.
+class UnitWOPIFilePluginLabelRequest : public SecurityLabelTest
+{
+    static constexpr const char* ReleasableToGbr =
+        R"([{"tagName":"Releasable To","values":["GBR"]}])";
+    static constexpr const char* ReleasableToUsa =
+        R"([{"tagName":"Releasable To","values":["USA"]}])";
+    static constexpr const char* ReleasableToGbrUsa =
+        R"([{"tagName":"Releasable To","values":["GBR","USA"]}])";
+
+    const std::string _token;
+    /// The answer that the plugin gives, or "replaced" for two requests in a row.
+    const std::string _result;
+    /// Where test/data/file-plugin-label records its "label" runs.
+    const std::string _recordFile;
+
+    std::mutex _answersMutex;
+    /// The answers that coolwsd sends the kit.
+    std::vector<std::string> _kitAnswers;
+    std::atomic<std::size_t> _changeAnswers = 0;
+    std::atomic_bool _clientGotRequest = false;
+
+public:
+    UnitWOPIFilePluginLabelRequest(const std::string& name, const std::string& token,
+                                   std::string result)
+        : SecurityLabelTest("UnitWOPIFilePluginLabelRequest" + name, { token })
+        , _token(token)
+        , _result(std::move(result))
+        , _recordFile("/tmp/file-plugin-label." + std::to_string(getpid()))
+    {
+    }
+
+    ~UnitWOPIFilePluginLabelRequest() { FileUtil::removeFile(_recordFile); }
+
+    /// The answer to request id, as the kit has to get it to read it.
+    static std::string answerTo(std::uint32_t id, const std::string& result)
+    {
+        return R"(uno .uno:SecurityLabelAnswer {"RequestId":{"type":"uint32","value":)" +
+               std::to_string(id) + R"(},"Result":{"type":"string","value":")" + result + "\"}}";
+    }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        SecurityLabelTest::configure(config);
+
+        useFilePlugin(config, TDOC "/file-plugin-label");
+        config.setUInt("storage.wopi.file_plugin.timeout_secs", 30);
+
+        // The tests of this coolwsd share the record, as its name has the pid.
+        FileUtil::removeFile(_recordFile);
+    }
+
+    void onViewsLoaded() override
+    {
+        requestLabel(1, "GBR SECRET", "SECRET", ReleasableToGbr);
+        if (_result == "replaced")
+            requestLabel(2, "GBR USA SECRET", "SECRET", ReleasableToGbrUsa);
+    }
+
+    bool onFilterSendWebSocketMessage(const std::string_view message, const WSOpCode /*code*/,
+                                      const bool /*flush*/, int& /*unitReturn*/) override
+    {
+        if (message.find(".uno:SecurityLabelRequest") != std::string_view::npos)
+            _clientGotRequest = true;
+        return false;
+    }
+
+    void onFilePluginLabelRequestAnswer(const std::string& /*docKey*/,
+                                        const std::string& message) override
+    {
+        TST_LOG("coolwsd answers: " << message);
+        {
+            std::lock_guard<std::mutex> lock(_answersMutex);
+            _kitAnswers.push_back(message);
+        }
+
+        // As the kit does once the plugin allows: the first label is applied, and the second
+        // request is for another label than the one applied for it.
+        if (_result != "allowed")
+            return;
+        if (message == answerTo(1, "allowed"))
+        {
+            changeLabel("GBR SECRET", "SECRET", ReleasableToGbr, 1);
+            requestLabel(2, "GBR USA SECRET", "SECRET", ReleasableToGbrUsa);
+        }
+        else if (message == answerTo(2, "allowed"))
+            changeLabel("USA SECRET", "SECRET", ReleasableToUsa, 2);
+    }
+
+    void onFilePluginLabelAnswer(const std::string& /*docKey*/,
+                                 const std::string& answer) override
+    {
+        TST_LOG("The file plugin answers " << answer << " to the label change");
+        ++_changeAnswers;
+    }
+
+    bool isSettled() override
+    {
+        std::lock_guard<std::mutex> lock(_answersMutex);
+        if (_result == "allowed")
+            return _kitAnswers.size() == 2 && _changeAnswers >= 1 && getUploadedCount() > 0;
+        if (_result == "replaced")
+            return _kitAnswers.size() == 2;
+        return _kitAnswers.size() == 1;
+    }
+
+    void verify() override
+    {
+        std::string answers;
+        {
+            std::lock_guard<std::mutex> lock(_answersMutex);
+            for (const std::string& answer : _kitAnswers)
+                answers += answer + '\n';
+        }
+        if (const std::shared_ptr<DocumentBroker> docBroker =
+                getSession(_token)->getDocumentBroker())
+            LOK_ASSERT_MESSAGE("Expected a plugin that checks labels",
+                               docBroker->filePluginChecksLabels());
+        LOK_ASSERT_MESSAGE("Expected no client to see a label request", !_clientGotRequest);
+
+        if (_result == "replaced")
+        {
+            LOK_ASSERT_EQUAL_MESSAGE("Expected coolwsd's answers",
+                                     answerTo(1, "failed") + '\n' + answerTo(2, "allowed") + '\n',
+                                     answers);
+            LOK_ASSERT_EQUAL_MESSAGE("Expected no upload", std::size_t(0), getUploadCount());
+            return;
+        }
+
+        std::ifstream recordStream(_recordFile);
+        const std::string record((std::istreambuf_iterator<char>(recordStream)),
+                                 std::istreambuf_iterator<char>());
+        // coolwsd writes the keys of a label in alphabetical order.
+        const auto secret = [](const std::string& categories)
+        { return "{\"categories\":" + categories + ",\"classification\":\"SECRET\"}"; };
+        const std::string firstRun = "0||SECRET|applied||GBR SECRET|{}|" + secret(ReleasableToGbr);
+        if (_result != "allowed")
+        {
+            LOK_ASSERT_EQUAL_MESSAGE("Expected coolwsd's answer", answerTo(1, _result) + '\n',
+                                     answers);
+            LOK_ASSERT_EQUAL_MESSAGE("Expected one label run", firstRun + '\n', record);
+            LOK_ASSERT_EQUAL_MESSAGE("Expected no upload", std::size_t(0), getUploadCount());
+            return;
+        }
+
+        LOK_ASSERT_EQUAL_MESSAGE("Expected coolwsd's answers",
+                                 answerTo(1, "allowed") + '\n' + answerTo(2, "allowed") + '\n',
+                                 answers);
+        const std::string expected =
+            firstRun + '\n' + "0|SECRET|SECRET|changed|GBR SECRET|GBR USA SECRET|" +
+            secret(ReleasableToGbr) + '|' + secret(ReleasableToGbrUsa) + '\n' +
+            "0|SECRET|SECRET|changed|GBR SECRET|USA SECRET|" + secret(ReleasableToGbr) + '|' +
+            secret(ReleasableToUsa) + '\n';
+        LOK_ASSERT_EQUAL_MESSAGE("Expected the label runs", expected, record);
         LOK_ASSERT_EQUAL_MESSAGE("Expected the user to keep their view", std::string(),
                                  getRemoved());
     }
@@ -1362,6 +1534,10 @@ UnitBase** unit_create_wsd_multi(void)
                                     "Refused,Refused,Refused"),
         new UnitWOPIFilePluginLabel("Unlisted", "editor", TDOC "/file-plugin-label-unlisted",
                                     std::string()),
+        new UnitWOPIFilePluginLabelRequest("Allowed", "editor", "allowed"),
+        new UnitWOPIFilePluginLabelRequest("Refused", "label-refused", "refused"),
+        new UnitWOPIFilePluginLabelRequest("Failed", "label-failed", "failed"),
+        new UnitWOPIFilePluginLabelRequest("Replaced", "editor", "replaced"),
         nullptr,
     };
 }

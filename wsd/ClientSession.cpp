@@ -3162,6 +3162,12 @@ bool ClientSession::_handleInput(const char *buffer, std::size_t length)
                 LOG_WRN("Dropping " << tokens[1] << " from a client");
                 return true;
             }
+            // Only coolwsd answers a security label request, with the decision of the file plugin.
+            if (Util::iequal(COOLProtocol::getUnoCommandName(tokens[1]), "SecurityLabelAnswer"))
+            {
+                LOG_WRN("Dropping " << tokens[1] << " from a client");
+                return true;
+            }
         }
 #endif
 
@@ -4303,6 +4309,13 @@ bool ClientSession::loadDocument(const char* /*buffer*/, std::size_t /*length*/,
         {
             command.set(LoadOption::RemoteLink, true);
         }
+
+#if !MOBILEAPP
+        if (docBroker->filePluginChecksLabels())
+        {
+            command.set(LoadOption::SecurityLabelApproval, true);
+        }
+#endif
 
         if (isAllowChangeComments())
         {
@@ -5621,6 +5634,40 @@ bool ClientSession::handleKitToClientMessage(const std::shared_ptr<Message>& pay
     else if (tokens.equals(0, "statechanged:") &&
              firstLine.find(".uno:SecurityLabel") != std::string::npos)
     {
+        Poco::JSON::Object::Ptr object;
+        if (!JsonUtil::parseJSON(firstLine, object))
+            return forwardToClient(payload);
+
+        const std::string commandName = object->optValue<std::string>("commandName", std::string());
+        const Poco::JSON::Object::Ptr state = object->getObject("state");
+        FilePlugin::SecurityLabelChange change;
+        std::uint32_t requestId = 0;
+        if (state)
+        {
+            change.action = state->optValue<std::string>("action", std::string());
+            change.oldClassification =
+                state->optValue<std::string>("oldClassification", std::string());
+            change.classification = state->optValue<std::string>("classification", std::string());
+            change.oldMarking = state->optValue<std::string>("oldMarking", std::string());
+            change.marking = state->optValue<std::string>("marking", std::string());
+            if (const Poco::JSON::Object::Ptr label = state->getObject("oldLabel"))
+                change.oldLabel = JsonUtil::jsonToString(label);
+            if (const Poco::JSON::Object::Ptr label = state->getObject("label"))
+                change.label = JsonUtil::jsonToString(label);
+            requestId = state->optValue<std::uint32_t>("requestId", 0);
+        }
+
+        if (commandName == ".uno:SecurityLabelRequest")
+        {
+            // A label that the kit applies only once the file plugin allows it. Until then it is
+            // not in the document, so no view hears of it and nothing is saved.
+            docBroker->askFilePluginAboutLabel(client_from_this(), requestId, change);
+            return true;
+        }
+
+        if (commandName != ".uno:SecurityLabel")
+            return forwardToClient(payload);
+
         // A security-label lifecycle event (apply/change/remove). The banner it drives
         // is client-side chrome, not document content, so it must reach EVERY session,
         // not just the originating view: broadcast rather than forward. The originating
@@ -5629,27 +5676,7 @@ bool ClientSession::handleKitToClientMessage(const std::shared_ptr<Message>& pay
 
         // The host may give or take access by the label, once it has stored it, and a file plugin
         // hears of it.
-        FilePlugin::SecurityLabelChange change;
-        Poco::JSON::Object::Ptr object;
-        if (JsonUtil::parseJSON(firstLine, object))
-        {
-            if (const Poco::JSON::Object::Ptr state = object->getObject("state"))
-            {
-                change.action = state->optValue<std::string>("action", std::string());
-                change.oldClassification =
-                    state->optValue<std::string>("oldClassification", std::string());
-                change.classification =
-                    state->optValue<std::string>("classification", std::string());
-                change.oldMarking = state->optValue<std::string>("oldMarking", std::string());
-                change.marking = state->optValue<std::string>("marking", std::string());
-                if (const Poco::JSON::Object::Ptr label = state->getObject("oldLabel"))
-                    change.oldLabel = JsonUtil::jsonToString(label);
-                if (const Poco::JSON::Object::Ptr label = state->getObject("label"))
-                    change.label = JsonUtil::jsonToString(label);
-            }
-        }
-
-        docBroker->onSecurityLabelChanged(client_from_this(), change);
+        docBroker->onSecurityLabelChanged(client_from_this(), change, requestId);
         return true;
     }
     else if (tokens.size() == 2 && tokens.equals(0, "statechanged:"))

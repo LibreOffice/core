@@ -27,6 +27,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <cstdint>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -127,9 +128,28 @@ protected:
     /// Gives the view of the first user the label, with the payload the kit sends. An empty
     /// marking removes the label. The categories are the JSON array that the kit sends in the
     /// label object. Empty categories leave the label objects out of the payload, as an editor
-    /// that does not send them.
+    /// that does not send them. requestId names the request that the file plugin allowed for the
+    /// label, and zero names none.
     void changeLabel(const std::string& marking, const std::string& classification = std::string(),
-                     const std::string& categories = "[]")
+                     const std::string& categories = "[]", std::uint32_t requestId = 0)
+    {
+        sendLabelState(".uno:SecurityLabel", marking, classification, categories, requestId);
+    }
+
+    /// The kit of the first user's view asks for requestId whether its user may give the document
+    /// the label, as changeLabel describes it. The label that the document has stays.
+    void requestLabel(std::uint32_t requestId, const std::string& marking,
+                      const std::string& classification, const std::string& categories)
+    {
+        sendLabelState(".uno:SecurityLabelRequest", marking, classification, categories,
+                       requestId);
+    }
+
+    /// Sends the label state named commandName, as changeLabel and requestLabel describe it, from
+    /// the kit of the first user's view.
+    void sendLabelState(const std::string& commandName, const std::string& marking,
+                        const std::string& classification, const std::string& categories,
+                        std::uint32_t requestId)
     {
         const std::string labelObject =
             marking.empty() || categories.empty()
@@ -146,21 +166,24 @@ protected:
             oldMarking = _pendingLabel;
             oldClassification = _pendingClassification;
             oldLabelObject = _pendingLabelObject;
-            _pendingLabel = marking;
-            _pendingClassification = classification;
-            _pendingLabelObject = labelObject;
-            _labelChanged = true;
+            if (commandName == ".uno:SecurityLabel")
+            {
+                _pendingLabel = marking;
+                _pendingClassification = classification;
+                _pendingLabelObject = labelObject;
+                _labelChanged = true;
+            }
         }
 
         const std::string message =
-            "statechanged: {\"commandName\":\".uno:SecurityLabel\",\"state\":{\"action\":\"" +
+            "statechanged: {\"commandName\":\"" + commandName + "\",\"state\":{\"action\":\"" +
             action + "\",\"marking\":\"" + marking + "\",\"oldMarking\":\"" + oldMarking +
             "\",\"classification\":\"" + classification + "\",\"oldClassification\":\"" +
             oldClassification + '"' +
             (categories.empty() ? std::string()
                                 : ",\"label\":" + labelObject + ",\"oldLabel\":" + oldLabelObject) +
-            "}}";
-        TST_LOG("Changing the label: " << message);
+            (requestId ? ",\"requestId\":" + std::to_string(requestId) : std::string()) + "}}";
+        TST_LOG("Sending the label state: " << message);
         const std::shared_ptr<ClientSession> session = getSession(_tokens[0]);
         const std::shared_ptr<DocumentBroker> docBroker = session->getDocumentBroker();
         LOK_ASSERT(docBroker);
