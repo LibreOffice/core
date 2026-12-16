@@ -102,10 +102,20 @@ function availableTreeViewWidth(placeholder: Element): number {
 	const list = placeholder.closest('.ui-treeview') as HTMLElement;
 	if (!list) return 0;
 
-	const listLeft =
-		list.getBoundingClientRect().left + list.clientLeft - list.scrollLeft;
-	const offset = placeholder.getBoundingClientRect().left - listLeft;
-	const paddingEnd = parseFloat(getComputedStyle(list).paddingInlineEnd) || 0;
+	const style = getComputedStyle(list);
+	const listRect = list.getBoundingClientRect();
+	const placeholderRect = placeholder.getBoundingClientRect();
+	const isRtl = style.direction === 'rtl';
+	const listStart =
+		listRect.left +
+		list.clientLeft +
+		(isRtl ? list.clientWidth : 0) -
+		list.scrollLeft;
+	const offset =
+		isRtl ?
+			listStart - placeholderRect.right
+		:	placeholderRect.left - listStart;
+	const paddingEnd = parseFloat(style.paddingInlineEnd) || 0;
 	return Math.max(Math.floor(list.clientWidth - paddingEnd - offset), 0);
 }
 
