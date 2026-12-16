@@ -460,7 +460,7 @@ keyboardShortcuts.definitions.set('default', new Array<ShortcutDescriptor>(
     // ShortcutDescriptor constructor.
 
     // All document types.
-    new ShortcutDescriptor({ eventType: 'keydown', modifier: Mod.CTRL, key: 'o', features: window.features.fileLocalShortcuts, unoAction: '.uno:Open' }),
+    new ShortcutDescriptor({ eventType: 'keydown', modifier: Mod.CTRL, key: 'o', features: window.features.fileLocalShortcuts, unoAction: '.uno:Open', showViewModeAttention: false }),
 
     new ShortcutDescriptor({ eventType: 'keydown', modifier: Mod.CTRL, key: 'w', features: window.features.app & window.features.multiWindow & ~window.features.apple, unoAction: '.uno:CloseWin', showViewModeAttention: false }),
 
