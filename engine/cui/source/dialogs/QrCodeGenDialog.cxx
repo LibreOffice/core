@@ -15,6 +15,7 @@
 #include <dialmgr.hxx>
 #include <strings.hrc>
 #include <unotools/streamwrap.hxx>
+#include <algorithm>
 #include <utility>
 #include <vcl/svapp.hxx>
 
@@ -343,7 +344,21 @@ void QrCodeGenDialog::Apply()
     xShapeProps->setPropertyValue(u"BarCodeProperties"_ustr, Any(aBarCode));
 
     if (bIsExistingQRCode)
+    {
+        // A QR code is square. A code that is not square, such as a barcode that becomes a QR
+        // code, gets its shorter side as the side of the square, and its top left corner stays.
+        Reference<XShape> xExistingShape(xShapeProps, UNO_QUERY);
+        if (aBarCode.Type == 0 && xExistingShape.is())
+        {
+            awt::Size aSize = xExistingShape->getSize();
+            if (aSize.Width != aSize.Height)
+            {
+                sal_Int32 nSide = std::min(aSize.Width, aSize.Height);
+                xExistingShape->setSize(awt::Size(nSide, nSide));
+            }
+        }
         return;
+    }
 
     // Default size
     Reference<XShape> xShape(xShapeProps, UNO_QUERY);

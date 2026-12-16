@@ -9,7 +9,8 @@
 
 import os
 from uitest.framework import UITestCase
-from uitest.uihelper.common import type_text
+from uitest.uihelper.common import type_text, select_by_text
+from com.sun.star.awt import Size
 
 class insertQrCode(UITestCase):
 
@@ -35,5 +36,26 @@ class insertQrCode(UITestCase):
                 self.assertEqual(element.BarCodeProperties.Payload, "www.libreoffice.org")
                 self.assertEqual(element.BarCodeProperties.ErrorCorrection, 1)
                 self.assertEqual(element.BarCodeProperties.Border, 1)
+
+    def test_barcode_that_becomes_qr_code_becomes_square(self):
+        if os.getenv('ENABLE_ZXING') == 'TRUE':
+
+            with self.ui_test.create_doc_in_start_center("writer") as document:
+
+                with self.ui_test.execute_dialog_through_command(".uno:InsertQrCode") as xDialog:
+                    type_text(xDialog.getChild("edit_text"), "www.collaboraonline.com")
+                    select_by_text(xDialog.getChild("choose_type"), "Barcode")
+
+                element = document.DrawPage[0]
+                self.assertEqual(element.BarCodeProperties.Type, 1)
+                element.Size = Size(6000, 2000)
+                document.CurrentController.select(element)
+
+                with self.ui_test.execute_dialog_through_command(".uno:EditQrCode") as xDialog:
+                    select_by_text(xDialog.getChild("choose_type"), "QR Code")
+
+                self.assertEqual(element.BarCodeProperties.Type, 0)
+                self.assertEqual(element.Size.Width, 2000)
+                self.assertEqual(element.Size.Height, 2000)
 
 # vim: set shiftwidth=4 softtabstop=4 expandtab:
