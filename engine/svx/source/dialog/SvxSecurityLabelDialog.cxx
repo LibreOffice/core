@@ -235,14 +235,14 @@ void SvxSecurityLabelDialog::PopulateClassifications()
 void SvxSecurityLabelDialog::PopulateCategories()
 {
     // Preserve the current checks across a rebuild (classification change), keyed by
-    // group label (tag name) + checkbox label (category name).
+    // tag name + category name.
     std::set<std::pair<OUString, OUString>> aChecked;
     for (size_t g = 0; g < m_aGroups.size(); ++g)
     {
         for (int c = 0; c < m_aGroups[g].nCats; ++c)
         {
             if (m_xChecks[g][c]->get_active())
-                aChecked.emplace(m_xGroupLabels[g]->get_label(), m_xChecks[g][c]->get_label());
+                aChecked.emplace(m_aGroups[g].aTag, m_aGroups[g].aCategories[c]);
         }
     }
 
@@ -296,6 +296,10 @@ void SvxSecurityLabelDialog::PopulateCategories()
             m_xGroupHints[g]->set_visible(!sHint.isEmpty());
             m_xGroupBoxes[g]->set_visible(true);
 
+            GroupSlot aSlot;
+            aSlot.bSingle = rTag.bSingleSelection;
+            aSlot.nSelectable = static_cast<int>(aSelectable.size());
+            aSlot.aTag = rTag.aName;
             int c = 0;
             for (const auto* pCategory : aSelectable)
             {
@@ -311,10 +315,11 @@ void SvxSecurityLabelDialog::PopulateCategories()
                 m_xChecks[g][c]->set_active(bChecked);
                 m_xChecks[g][c]->set_visible(true);
                 m_aCheckGroup[m_xChecks[g][c].get()] = m_aGroups.size();
+                aSlot.aCategories.push_back(pCategory->aName);
                 ++c;
             }
-            m_aGroups.push_back(
-                { rTag.bSingleSelection, c, static_cast<int>(aSelectable.size()) });
+            aSlot.nCats = c;
+            m_aGroups.push_back(std::move(aSlot));
             ++g;
 
             const sal_Int32 nSelectable = static_cast<sal_Int32>(aSelectable.size());
@@ -391,7 +396,7 @@ void SvxSecurityLabelDialog::restoreFromLabel()
 
     PopulateCategories();
 
-    // Check the boxes whose category name (label) is among the label's values.
+    // Check the boxes whose category name is among the label's values.
     std::set<OUString> aValues;
     for (const auto& rCategory : m_aLabel.aCategories)
     {
@@ -404,8 +409,7 @@ void SvxSecurityLabelDialog::restoreFromLabel()
         {
             // Set both ways: switching policies and back must clear stale ticks, not
             // just add new ones.
-            m_xChecks[nGroup][c]->set_active(
-                aValues.count(m_xChecks[nGroup][c]->get_label()) != 0);
+            m_xChecks[nGroup][c]->set_active(aValues.count(m_aGroups[nGroup].aCategories[c]) != 0);
         }
     }
 }

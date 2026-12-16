@@ -59,6 +59,10 @@ class SvxSecurityLabelDialog final : public weld::GenericDialogController
         // Selectable categories the tag really has. Larger than nCats when the tag
         // outgrew the checkbox pool; collectSelection pads the difference.
         int nSelectable = 0;
+        // The tag and the categories of its checkboxes, by their names in the policy.
+        // Widget labels cannot be the key, because a shown dialog adds mnemonics to them.
+        OUString aTag;
+        std::vector<OUString> aCategories;
     };
     std::vector<GroupSlot> m_aGroups;
     // Maps a pooled checkbox to its used-group index, for the single-selection handler.

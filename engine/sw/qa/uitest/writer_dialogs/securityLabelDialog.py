@@ -7,8 +7,8 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 #
 from uitest.framework import UITestCase
-from uitest.uihelper.common import get_state_as_dict, get_url_for_data_file
-from uitest.uihelper.seclabel import check_undo_and_redo, provisioned_policy
+from uitest.uihelper.common import get_state_as_dict, get_url_for_data_file, select_by_text
+from uitest.uihelper.seclabel import POLICY, check_undo_and_redo, provisioned_policy
 
 
 def make_policy(name, group_sizes):
@@ -66,6 +66,27 @@ class securityLabelDialog(UITestCase):
             "Not shown: 'Group 11'.\n"
             "Category group 'Group 1' has 302 categories, but this dialog can show only 300. "
             "The other 2 are not shown.", text)
+
+    def test_classification_change_keeps_ticked_categories(self):
+        # The dialog is shown, so its checkboxes have mnemonics in their labels, which the
+        # rebuild for another classification must not take for the category names. A second
+        # category, which is not ticked, must stay so.
+        category = '<spif:tagCategory name="G1C1" lacv="1" obsolete="false" />'
+        policy = POLICY.replace(
+            category, category + '<spif:tagCategory name="G1C2" lacv="2" obsolete="false" />')
+        self.assertNotEqual(POLICY, policy)
+        with provisioned_policy(self.xContext, policy):
+            with self.ui_test.load_file(get_url_for_data_file("date_picker.docx")):
+                with self.ui_test.execute_dialog_through_command(
+                        ".uno:SecurityLabel", close_button="cancel") as xDialog:
+                    xTicked = xDialog.getChild("g0c0")
+                    xUnticked = xDialog.getChild("g0c1")
+                    xTicked.executeAction("CLICK", tuple())
+                    self.assertEqual("true", get_state_as_dict(xTicked)["Selected"])
+                    self.assertEqual("false", get_state_as_dict(xUnticked)["Selected"])
+                    select_by_text(xDialog.getChild("classification"), "SECRET")
+                    self.assertEqual("true", get_state_as_dict(xTicked)["Selected"])
+                    self.assertEqual("false", get_state_as_dict(xUnticked)["Selected"])
 
     def test_undo_and_redo_of_label_changes(self):
         def header_text(document):
