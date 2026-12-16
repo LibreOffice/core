@@ -219,7 +219,7 @@ sal_Int64 SAL_CALL
 {
     ensureAlive ();
 
-    if (mxAccessibleOLEObject.is())
+    if (mpAccessibleOLEObject.is())
         return 1;
     else
         return 0;
@@ -231,9 +231,9 @@ Reference<XAccessible> SAL_CALL
     ensureAlive();
 
     ::osl::MutexGuard aGuard (m_aMutex);
-    if (mxAccessibleOLEObject.is())
+    if (mpAccessibleOLEObject.is())
         if (nIndex == 0)
-            return mxAccessibleOLEObject;
+            return mpAccessibleOLEObject;
 
     throw lang::IndexOutOfBoundsException ( "no child with index " + OUString::number(nIndex) );
 }
@@ -396,7 +396,7 @@ void AccessibleDocumentViewBase::impl_dispose()
 
     maShapeTreeInfo.SetDocumentWindow (nullptr);
     maShapeTreeInfo.dispose();
-    mxAccessibleOLEObject.clear();
+    mpAccessibleOLEObject.clear();
 }
 
 //=====  XEventListener  ======================================================
@@ -507,30 +507,26 @@ void AccessibleDocumentViewBase::Deactivated()
     // Empty.  Overwrite to do something useful.
 }
 
-void AccessibleDocumentViewBase::SetAccessibleOLEObject (
-    const Reference <XAccessible>& xOLEObject)
+void AccessibleDocumentViewBase::SetAccessibleOLEObject(
+    const rtl::Reference<comphelper::OAccessible>& rpOLEObject)
 {
     // Send child event about removed accessible OLE object if necessary.
-    if (mxAccessibleOLEObject != xOLEObject)
-        if (mxAccessibleOLEObject.is())
-            CommitChange (
-                AccessibleEventId::CHILD,
-                uno::Any(),
-                uno::Any (mxAccessibleOLEObject), -1);
+    if (mpAccessibleOLEObject != rpOLEObject)
+        if (mpAccessibleOLEObject.is())
+            CommitChange(AccessibleEventId::CHILD, uno::Any(),
+                         uno::Any(uno::Reference<XAccessible>(mpAccessibleOLEObject)), -1);
 
     // Assume that the accessible OLE Object disposes itself correctly.
 
     {
         ::osl::MutexGuard aGuard (m_aMutex);
-        mxAccessibleOLEObject = xOLEObject;
+        mpAccessibleOLEObject = rpOLEObject;
     }
 
     // Send child event about new accessible OLE object if necessary.
-    if (mxAccessibleOLEObject.is())
-        CommitChange (
-            AccessibleEventId::CHILD,
-            uno::Any (mxAccessibleOLEObject),
-            uno::Any(), -1);
+    if (mpAccessibleOLEObject.is())
+        CommitChange(AccessibleEventId::CHILD,
+                     uno::Any(uno::Reference<XAccessible>(mpAccessibleOLEObject)), uno::Any(), -1);
 }
 
 //=====  methods from AccessibleSelectionBase ==================================================
