@@ -32,6 +32,7 @@
 #include <com/sun/star/sdbc/XParameters.hpp>
 #include <com/sun/star/sdbc/XPreparedStatement.hpp>
 #include <com/sun/star/sdbc/SQLException.hpp>
+#include <com/sun/star/sdbc/XDatabaseMetaData.hpp>
 #include <com/sun/star/sdbc/XResultSet.hpp>
 #include <com/sun/star/sdbc/XResultSetUpdate.hpp>
 #include <com/sun/star/sdbc/XRowSet.hpp>
@@ -84,6 +85,7 @@ public:
     void testDataAfterRecoveryFileSavedOnClose();
     void testTdf174314_UnnamedParametersOnOneColumn();
     void testTdf156464_AutoValueWithTableAlias();
+    void testTdf168012_GetColumns();
 
     CPPUNIT_TEST_SUITE(FirebirdTest);
     CPPUNIT_TEST(testEmptyDBConnection);
@@ -108,6 +110,7 @@ public:
     CPPUNIT_TEST(testDataAfterRecoveryFileSavedOnClose);
     CPPUNIT_TEST(testTdf174314_UnnamedParametersOnOneColumn);
     CPPUNIT_TEST(testTdf156464_AutoValueWithTableAlias);
+    CPPUNIT_TEST(testTdf168012_GetColumns);
     CPPUNIT_TEST_SUITE_END();
 
 private:
@@ -1133,6 +1136,69 @@ void FirebirdTest::testTdf156464_AutoValueWithTableAlias()
         sal_Int32(3),
         lcl_insertAndGetID(xConnection, u"SELECT * FROM \"T\" AS \"A\""_ustr, u"Clara"_ustr));
     CPPUNIT_ASSERT_EQUAL(sal_Int32(3), lcl_countRows(xConnection, u"SELECT * FROM \"T\""_ustr));
+}
+
+/**
+ * tdf#168012: Firebird field positions may contain gaps after
+ * dropping columns. getColumns() must return columns in their
+ * actual order with continuous ORDINAL_POSITION values.
+ */
+void FirebirdTest::testTdf168012_GetColumns()
+{
+    createTempCopy(u"firebird_empty.odb");
+
+    uno::Reference<XOfficeDatabaseDocument> xDocument = getDocumentForUrl(maTempFile.GetURL());
+
+    uno::Reference<XConnection> xConnection = getConnectionForDocument(xDocument);
+    uno::Reference<XStatement> xStatement = xConnection->createStatement();
+    xStatement->execute(
+        u"CREATE TABLE \"TDF168012\" ("
+        "\"ID\" INTEGER, "
+        "\"FIELD_A\" INTEGER, "
+        "\"FIELD_B\" INTEGER, "
+        "\"FIELD_C\" INTEGER)"_ustr);
+
+    // Leave a gap in RDB$FIELD_POSITION.
+    xStatement->execute(u"ALTER TABLE \"TDF168012\" DROP \"FIELD_B\""_ustr);
+
+    uno::Reference<XDatabaseMetaData> xMetaData = xConnection->getMetaData();
+
+    // Check all columns.
+    uno::Reference<XResultSet> xColumns = xMetaData->getColumns(
+            Any(), OUString(), u"TDF168012"_ustr, u"%"_ustr);
+
+    uno::Reference<XRow> xRow(xColumns, UNO_QUERY_THROW);
+
+    const OUString aExpectedNames[] = {
+        u"ID"_ustr,
+        u"FIELD_A"_ustr,
+        u"FIELD_C"_ustr
+    };
+
+    for (sal_Int32 i = 0; i < 3; ++i)
+    {
+        CPPUNIT_ASSERT(xColumns->next());
+
+        CPPUNIT_ASSERT_EQUAL(aExpectedNames[i], xRow->getString(4));
+
+        CPPUNIT_ASSERT_EQUAL(i + 1, xRow->getInt(17));
+    }
+
+    CPPUNIT_ASSERT(!xColumns->next());
+
+    // A filtered getColumns() must preserve the original ordinal.
+    uno::Reference<XResultSet> xFilteredColumns =
+        xMetaData->getColumns(Any(), OUString(), u"TDF168012"_ustr, u"FIELD_C"_ustr);
+
+    uno::Reference<XRow> xFilteredRow( xFilteredColumns, UNO_QUERY_THROW);
+
+    CPPUNIT_ASSERT(xFilteredColumns->next());
+
+    CPPUNIT_ASSERT_EQUAL(u"FIELD_C"_ustr, xFilteredRow->getString(4));
+
+    CPPUNIT_ASSERT_EQUAL( sal_Int32(3), xFilteredRow->getInt(17));
+
+    CPPUNIT_ASSERT(!xFilteredColumns->next());
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(FirebirdTest);
