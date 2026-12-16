@@ -82,6 +82,8 @@ private:
     bool                mbAdjustDisabled;
     bool                mbIgnoreAutoGrowWidth;
     bool                mbIgnoreAutoGrowHeight;
+    /// Whether a selected object keeps its aspect ratio whenever it is resized.
+    bool                mbAspectRatioFixed;
 
     // from size
     // #i75273#
@@ -151,6 +153,9 @@ public:
 
     void         Construct();
     void         SetView( const SdrView* pSdrView ) { mpView = pSdrView; }
+
+    /// Whether a change of the width changes the height too, and the other way round.
+    bool         KeepsRatio() const;
 
     virtual void FillUserData() override;
 

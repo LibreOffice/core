@@ -154,6 +154,8 @@ private:
     bool                                    mbAutoWidth : 1;
     bool                                    mbAutoHeight : 1;
     bool                                    mbAdjustEnabled : 1;
+    /// Whether a selected object keeps its aspect ratio whenever it is resized.
+    bool                                    mbAspectRatioFixed : 1;
 
     bool                                    mbMtrPosXBlanked : 1;
     bool                                    mbMtrPosYBlanked : 1;
@@ -177,6 +179,8 @@ private:
     void MetricState(SfxItemState eState, const SfxPoolItem* pState, double fUIScale);
     static FieldUnit GetCurrentUnit( SfxItemState eState, const SfxPoolItem* pState );
     void DisableControls();
+    /// Whether a change of the width changes the height too, and the other way round.
+    bool KeepsRatio() const;
     void SetPosSizeMinMax(double fUIScale);
 
     /** Check if the UI scale has changed and handle such a change.

@@ -732,6 +732,7 @@ SvxPositionSizeTabPage::SvxPositionSizeTabPage(weld::Container* pPage, weld::Dia
     , mbAdjustDisabled(true)
     , mbIgnoreAutoGrowWidth(true)
     , mbIgnoreAutoGrowHeight(true)
+    , mbAspectRatioFixed(false)
     , mfOldWidth(0.0)
     , mfOldHeight(0.0)
     , m_aCtlPos(this)
@@ -802,6 +803,7 @@ void SvxPositionSizeTabPage::Construct()
 {
     // get range and work area
     assert(mpView && "no valid view (!)");
+    mbAspectRatioFixed = mpView->IsAspectRatioFixed();
     meDlgUnit = GetModuleFieldUnit( GetItemSet() );
     SetFieldUnit( *m_xMtrPosX, meDlgUnit, true );
     SetFieldUnit( *m_xMtrPosY, meDlgUnit, true );
@@ -1112,7 +1114,7 @@ void SvxPositionSizeTabPage::Reset( const SfxItemSet*  )
 
     // Is matching set?
     OUString aStr = GetUserData();
-    m_xCbxScale->set_active(aStr.toInt32() != 0);
+    m_xCbxScale->set_active(mbAspectRatioFixed || aStr.toInt32() != 0);
     m_xCbxScaleImg->set_from_icon_name(m_xCbxScale->get_active() ? RID_SVXBMP_LOCKED : RID_SVXBMP_UNLOCKED);
 
     m_xMtrPosX->save_value();
@@ -1198,7 +1200,7 @@ void SvxPositionSizeTabPage::UpdateControlStates()
     m_xFtHeight->set_sensitive( !mbSizeDisabled && !bSizeProtect && !bHeightChecked );
     m_xMtrHeight->set_sensitive( !mbSizeDisabled && !bSizeProtect && !bHeightChecked );
 
-    m_xCbxScale->set_sensitive( !mbSizeDisabled && !bSizeProtect && !bHeightChecked && !bWidthChecked );
+    m_xCbxScale->set_sensitive( !mbAspectRatioFixed && !mbSizeDisabled && !bSizeProtect && !bHeightChecked && !bWidthChecked );
     m_xCtlSize->set_sensitive( !mbSizeDisabled && !bSizeProtect && (!bHeightChecked || !bWidthChecked) );
 
     m_xFlProtect->set_sensitive( !mbProtectDisabled );
@@ -1528,7 +1530,7 @@ void SvxPositionSizeTabPage::DisableProtect()
 
 IMPL_LINK_NOARG(SvxPositionSizeTabPage, ChangeWidthHdl, weld::MetricSpinButton&, void)
 {
-    if( !(m_xCbxScale->get_active() && m_xCbxScale->get_sensitive()) )
+    if (!KeepsRatio())
         return;
 
     sal_Int64 nHeight(basegfx::fround64((mfOldHeight * static_cast<double>(m_xMtrWidth->get_value(FieldUnit::NONE))) / mfOldWidth));
@@ -1551,7 +1553,7 @@ IMPL_LINK_NOARG(SvxPositionSizeTabPage, ChangeWidthHdl, weld::MetricSpinButton&,
 
 IMPL_LINK_NOARG(SvxPositionSizeTabPage, ChangeHeightHdl, weld::MetricSpinButton&, void)
 {
-    if( !(m_xCbxScale->get_active() && m_xCbxScale->get_sensitive()) )
+    if (!KeepsRatio())
         return;
 
     sal_Int64 nWidth(basegfx::fround64((mfOldWidth * static_cast<double>(m_xMtrHeight->get_value(FieldUnit::NONE))) / mfOldHeight));
@@ -1587,8 +1589,18 @@ IMPL_LINK_NOARG(SvxPositionSizeTabPage, ClickAutoHdl, weld::Toggleable&, void)
     }
 }
 
+bool SvxPositionSizeTabPage::KeepsRatio() const
+{
+    return mbAspectRatioFixed || (m_xCbxScale->get_active() && m_xCbxScale->get_sensitive());
+}
+
 void SvxPositionSizeTabPage::FillUserData()
 {
+    // The box is ticked for an object with a fixed aspect ratio, and that is not a choice of the
+    // user to remember.
+    if (mbAspectRatioFixed)
+        return;
+
     // matching is saved in the Ini-file
     OUString aStr = m_xCbxScale->get_active() ? u"1"_ustr : u"0"_ustr;
     SetUserData( aStr );

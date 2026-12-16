@@ -1026,6 +1026,13 @@ void SvxSwPosSizeTabPage::Reset( const SfxItemSet* rSet)
                                    m_xToCharRB->get_active());
     }
 
+    if (m_bAspectRatioFixed)
+    {
+        m_xKeepRatioCB->set_active(true);
+        m_xKeepRatioCB->set_sensitive(false);
+        m_xCbxScaleImg->set_from_icon_name(RID_SVXBMP_LOCKED);
+    }
+
     pItem = GetItem( *rSet, SID_ATTR_TRANSFORM_WIDTH );
     sal_Int32 nWidth = std::max( pItem ? ( static_cast<const SfxUInt32Item*>(pItem)->GetValue()) : 0, sal_uInt32(1) );
 
@@ -1866,6 +1873,8 @@ void SvxSwPosSizeTabPage::SetView( const SdrView* pSdrView )
         OSL_FAIL("No SdrView* set");
         return;
     }
+
+    m_bAspectRatioFixed = m_pSdrView->IsAspectRatioFixed();
 
     // setting of the rectangle and the working area
     m_aRect = m_pSdrView->GetAllMarkedRect();

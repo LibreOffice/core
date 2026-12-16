@@ -54,6 +54,8 @@ class SvxSwPosSizeTabPage : public SfxTabPage
     bool    m_bIsMultiSelection;
     bool    m_bIsInRightToLeft;
     bool m_bDoNotMirrorRtlDrawObjs = false;
+    /// Whether a selected object keeps its aspect ratio whenever it is resized.
+    bool m_bAspectRatioFixed = false;
     TriState    m_nProtectSizeState;
 
     SwFrameExample m_aExampleWN;

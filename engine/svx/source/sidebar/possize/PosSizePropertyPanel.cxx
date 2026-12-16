@@ -116,6 +116,7 @@ PosSizePropertyPanel::PosSizePropertyPanel(
     mbAutoWidth(false),
     mbAutoHeight(false),
     mbAdjustEnabled(false),
+    mbAspectRatioFixed(false),
     mbMtrPosXBlanked(false),
     mbMtrPosYBlanked(false),
     mbMtrWidthBlanked(false),
@@ -252,6 +253,7 @@ void PosSizePropertyPanel::Initialize()
     {
         maUIScale = mpView->GetModel().GetUIScale();
         mbAdjustEnabled = hasText(*mpView);
+        mbAspectRatioFixed = mpView->IsAspectRatioFixed();
     }
 
     mePoolUnit = maTransfWidthControl.GetCoreMetric();
@@ -365,8 +367,7 @@ void PosSizePropertyPanel::HandleContextChange(
 
 IMPL_LINK_NOARG( PosSizePropertyPanel, ChangeWidthHdl, weld::MetricSpinButton&, void )
 {
-    if( mxCbxScale->get_active() &&
-        mxCbxScale->get_sensitive() )
+    if (KeepsRatio())
     {
         tools::Long nHeight = static_cast<tools::Long>( (static_cast<double>(mlOldHeight) * static_cast<double>(mxMtrWidth->get_value(FieldUnit::NONE))) / static_cast<double>(mlOldWidth) );
         if( nHeight <= mxMtrHeight->get_max( FieldUnit::NONE ) )
@@ -387,8 +388,7 @@ IMPL_LINK_NOARG( PosSizePropertyPanel, ChangeWidthHdl, weld::MetricSpinButton&, 
 
 IMPL_LINK_NOARG( PosSizePropertyPanel, ChangeHeightHdl, weld::MetricSpinButton&, void )
 {
-    if( mxCbxScale->get_active() &&
-        mxCbxScale->get_sensitive() )
+    if (KeepsRatio())
     {
         tools::Long nWidth = static_cast<tools::Long>( (static_cast<double>(mlOldWidth) * static_cast<double>(mxMtrHeight->get_value(FieldUnit::NONE))) / static_cast<double>(mlOldHeight) );
         if( nWidth <= mxMtrWidth->get_max( FieldUnit::NONE ) )
@@ -512,6 +512,7 @@ void PosSizePropertyPanel::NotifyItemUpdate(
         return;
 
     mbAdjustEnabled = hasText(*mpView);
+    mbAspectRatioFixed = mpView->IsAspectRatioFixed();
 
     // Pool unit and dialog unit may have changed, make sure that we
     // have the current values.
@@ -821,8 +822,17 @@ void PosSizePropertyPanel::NotifyItemUpdate(
     OUString aTemp;
     if ( aUserItem >>= aTemp )
         sUserData = aTemp;
-    mxCbxScale->set_active(static_cast<bool>(sUserData.toInt32()));
+    mxCbxScale->set_active(mbAspectRatioFixed || static_cast<bool>(sUserData.toInt32()));
     m_xCbxScaleImg->set_from_icon_name(mxCbxScale->get_active() ? RID_SVXBMP_LOCKED : RID_SVXBMP_UNLOCKED);
+}
+
+bool PosSizePropertyPanel::KeepsRatio() const
+{
+    // A side of zero length gives no ratio to keep.
+    if (mlOldWidth == 0 || mlOldHeight == 0)
+        return false;
+
+    return mbAspectRatioFixed || (mxCbxScale->get_active() && mxCbxScale->get_sensitive());
 }
 
 void PosSizePropertyPanel::GetControlState(const sal_uInt16 nSID, boost::property_tree::ptree& rState)
@@ -1071,7 +1081,7 @@ void PosSizePropertyPanel::DisableControls()
     }
 
     // tdf#150743 Disable Keep ratio if there is zero width/height
-    if (bZeroDimension)
+    if (bZeroDimension || mbAspectRatioFixed)
         mxCbxScale->set_sensitive(false);
 }
 
