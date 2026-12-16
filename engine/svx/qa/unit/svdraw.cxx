@@ -1780,6 +1780,52 @@ CPPUNIT_TEST_FIXTURE(SvdrawTest, testQrCodeEditLabelNamesTheKindOfCode)
     CPPUNIT_ASSERT_EQUAL(u"~Edit..."_ustr, pImage->getQrCodeEditLabel());
 }
 
+CPPUNIT_TEST_FIXTURE(SvdrawTest, testQrCodeKeepsItsAspectRatioWhenResized)
+{
+    std::unique_ptr<SdrModel> pModel(new SdrModel(nullptr, nullptr, true));
+    rtl::Reference<SdrPage> pPage(new SdrPage(*pModel, false));
+    pPage->SetSize(Size(10000, 10000));
+    pModel->InsertPage(pPage.get(), 0);
+
+    rtl::Reference<SdrGrafObj> pImage
+        = new SdrGrafObj(*pModel, Graphic(), tools::Rectangle(Point(1000, 1000), Size(2000, 2000)));
+    css::drawing::BarCode aBarCode;
+    aBarCode.Payload = u"https://www.collaboraonline.com/"_ustr;
+    aBarCode.Type = 0;
+    pImage->setQrCode(aBarCode);
+    pPage->NbcInsertObject(pImage.get());
+
+    ScopedVclPtrInstance<VirtualDevice> aVirtualDevice;
+    SdrView aView(*pModel, aVirtualDevice);
+    aView.ShowSdrPage(pPage.get());
+    aView.MarkObj(pImage.get(), aView.GetSdrPageView());
+    CPPUNIT_ASSERT(aView.IsAspectRatioFixed());
+
+    // Drag the lower right corner to a place that would make the code wider than it is high.
+    const SdrHdlList& rHandles = aView.GetHdlList();
+    SdrHdl* pCorner = rHandles.GetHdl(SdrHdlKind::LowerRight);
+    CPPUNIT_ASSERT(pCorner);
+    aView.MoveShapeHandle(rHandles.GetHdlNum(pCorner), Point(6000, 4000));
+
+    // The QR code stays square.
+    Size aSize = pImage->GetLogicRect().GetSize();
+    CPPUNIT_ASSERT(aSize.Width() > 2000);
+    CPPUNIT_ASSERT_EQUAL(aSize.Width(), aSize.Height());
+
+    // A barcode can be stretched.
+    aBarCode.Type = 1;
+    pImage->setQrCode(aBarCode);
+    aView.UnmarkAll();
+    aView.MarkObj(pImage.get(), aView.GetSdrPageView());
+    CPPUNIT_ASSERT(!aView.IsAspectRatioFixed());
+    pCorner = rHandles.GetHdl(SdrHdlKind::LowerRight);
+    CPPUNIT_ASSERT(pCorner);
+    aView.MoveShapeHandle(rHandles.GetHdlNum(pCorner), Point(9000, 6000));
+
+    aSize = pImage->GetLogicRect().GetSize();
+    CPPUNIT_ASSERT(aSize.Width() != aSize.Height());
+}
+
 CPPUNIT_TEST_FIXTURE(SvdrawTest, testDiagramConnectorKeepsItsIdentifier)
 {
     // The file holds a diagram of type "Basic Target", whose items are joined by connectors.

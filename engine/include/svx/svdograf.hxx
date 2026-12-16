@@ -252,6 +252,9 @@ public:
 
     virtual bool shouldKeepAspectRatio() const override { return true; }
 
+    /// True for a QR code, which is square.
+    virtual bool hasFixedAspectRatio() const override;
+
     // Access to GrafAnimationAllowed flag
     SAL_DLLPRIVATE void SetGrafAnimationAllowed(bool bNew);
 

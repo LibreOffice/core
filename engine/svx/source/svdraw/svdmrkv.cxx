@@ -613,6 +613,17 @@ void SdrMarkView::BrkMarkGluePoints()
     }
 }
 
+bool SdrMarkView::IsAspectRatioFixed() const
+{
+    const SdrMarkList& rMarkList = GetMarkedObjectList();
+    for (size_t nMark = 0; nMark < rMarkList.GetMarkCount(); ++nMark)
+    {
+        if (rMarkList.GetMark(nMark)->GetMarkedSdrObj()->hasFixedAspectRatio())
+            return true;
+    }
+    return false;
+}
+
 bool SdrMarkView::MarkableObjectsExceed( int n ) const
 {
     SdrPageView* pPV = GetSdrPageView();

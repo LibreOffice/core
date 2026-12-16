@@ -755,9 +755,10 @@ void SdrGrafObj::TakeObjInfo(SdrObjTransformInfoRec& rInfo) const
 {
     bool bNoPresGrf = ( mpGraphicObject->GetType() != GraphicType::NONE ) && !m_bEmptyPresObj;
 
-    rInfo.bResizeFreeAllowed = maGeo.m_nRotationAngle.get() % 9000 == 0 ||
-                               maGeo.m_nRotationAngle.get() % 18000 == 0 ||
-                               maGeo.m_nRotationAngle.get() % 27000 == 0;
+    rInfo.bResizeFreeAllowed = !hasFixedAspectRatio() &&
+                               (maGeo.m_nRotationAngle.get() % 9000 == 0 ||
+                                maGeo.m_nRotationAngle.get() % 18000 == 0 ||
+                                maGeo.m_nRotationAngle.get() % 27000 == 0);
 
     rInfo.bResizePropAllowed = true;
     rInfo.bRotateFreeAllowed = bNoPresGrf;
@@ -790,6 +791,12 @@ void SdrGrafObj::ImpSetLinkedGraphic( const Graphic& rGraphic )
     ActionChanged();
     BroadcastObjectChange();
     getSdrModelFromSdrObject().SetChanged(bIsChanged);
+}
+
+bool SdrGrafObj::hasFixedAspectRatio() const
+{
+    // Type 0 is a QR code. A barcode can be stretched and still be read.
+    return mpBarCode && mpBarCode->Type == 0;
 }
 
 OUString SdrGrafObj::getQrCodeEditLabel() const

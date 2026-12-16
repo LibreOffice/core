@@ -833,6 +833,9 @@ public:
     /// Whether the aspect ratio should be kept by default when resizing.
     virtual bool shouldKeepAspectRatio() const { return false; }
 
+    /// Whether every resize has to keep the aspect ratio, whatever the user asks for.
+    virtual bool hasFixedAspectRatio() const { return false; }
+
     // user specific data access
     SdrObjUserData* getUserData(UserDataID aID) const;
     // these two return success (if needed)
@@ -1011,7 +1014,7 @@ protected:
 
     virtual std::unique_ptr<sdr::contact::ViewContact> CreateObjectSpecificViewContact();
 
-    static void ImpCommonDragCalcRect(const SdrDragStat& rDrag, tools::Rectangle& rTmpRect, const Point& rPos);
+    void ImpCommonDragCalcRect(const SdrDragStat& rDrag, tools::Rectangle& rTmpRect, const Point& rPos) const;
     tools::Rectangle ImpDragCalcRect(const SdrDragStat& rDrag) const;
 
     // for GetDragComment

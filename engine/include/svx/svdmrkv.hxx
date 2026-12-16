@@ -278,6 +278,9 @@ public:
     // all available const methods for read access to selection
     const SdrMarkList& GetMarkedObjectList() const { return maSdrViewSelection.GetMarkedObjectList(); }
 
+    /// Whether a marked object has to keep its aspect ratio whenever it is resized.
+    bool IsAspectRatioFixed() const;
+
     // Get a list of all those links which are connected to marked nodes,
     // but which are not marked themselves.
     const SdrMarkList& GetEdgesOfMarkedNodes() const { return maSdrViewSelection.GetEdgesOfMarkedNodes(); }

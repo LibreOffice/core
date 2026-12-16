@@ -1394,14 +1394,14 @@ bool SdrObject::GetHandleRails(const SdrHdl& /*rHandle*/, SdrHandleRails& /*rRai
     return false;
 }
 
-void SdrObject::ImpCommonDragCalcRect(const SdrDragStat& rDrag, tools::Rectangle& rTmpRect, const Point& rPos)
+void SdrObject::ImpCommonDragCalcRect(const SdrDragStat& rDrag, tools::Rectangle& rTmpRect, const Point& rPos) const
 {
     const tools::Rectangle aRect(rTmpRect);
     const SdrHdl* pHdl = rDrag.GetHdl();
     SdrHdlKind eHdl = (pHdl==nullptr ? SdrHdlKind::Move : pHdl->GetKind());
     bool bCorner = (eHdl==SdrHdlKind::UpperLeft || eHdl==SdrHdlKind::UpperRight || eHdl==SdrHdlKind::LowerLeft || eHdl==SdrHdlKind::LowerRight);
-    bool bOrtho = rDrag.GetView()!=nullptr && rDrag.GetView()->IsOrtho();
-    bool bBigOrtho = bCorner && bOrtho && rDrag.GetView()->IsBigOrtho();
+    bool bOrtho = hasFixedAspectRatio() || (rDrag.GetView()!=nullptr && rDrag.GetView()->IsOrtho());
+    bool bBigOrtho = bCorner && bOrtho && rDrag.GetView()!=nullptr && rDrag.GetView()->IsBigOrtho();
     bool bLft = (eHdl==SdrHdlKind::UpperLeft  || eHdl==SdrHdlKind::Left  || eHdl==SdrHdlKind::LowerLeft);
     bool bRgt = (eHdl==SdrHdlKind::UpperRight || eHdl==SdrHdlKind::Right || eHdl==SdrHdlKind::LowerRight);
     bool bTop = (eHdl==SdrHdlKind::UpperRight || eHdl==SdrHdlKind::Upper || eHdl==SdrHdlKind::UpperLeft);
