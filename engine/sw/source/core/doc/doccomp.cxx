@@ -3915,6 +3915,45 @@ namespace
             }
         }
     }
+
+    // The move id of each tracked change, by the id of the change.
+    std::unordered_map<sal_uInt32, sal_uInt32> getMovedIds(const SwRedlineTable& rTable)
+    {
+        std::unordered_map<sal_uInt32, sal_uInt32> aMovedIds;
+        for (const SwRangeRedline* pRedline : rTable)
+            aMovedIds[pRedline->GetId()] = pRedline->GetMoved();
+        return aMovedIds;
+    }
+
+    // Records the move ids that the comparison changed, so that undo and redo set them too.
+    // rMovedIdsBefore has the move ids of the changes that were in the document before, and the
+    // moves of the comparison have a move id of at least nFirstMovedId.
+    void addMovedIdsUndo(SwDoc& rDoc,
+                         const std::unordered_map<sal_uInt32, sal_uInt32>& rMovedIdsBefore,
+                         sal_uInt32 nFirstMovedId)
+    {
+        IDocumentUndoRedo& rUndoRedo = rDoc.GetIDocumentUndoRedo();
+        if (!rUndoRedo.DoesUndo())
+            return;
+        std::vector<SwUndoCompareMovedIds::Change> aChanges;
+        for (const SwRangeRedline* pRedline : rDoc.getIDocumentRedlineAccess().GetRedlineTable())
+        {
+            const sal_uInt32 nMovedAfter = pRedline->GetMoved();
+            auto it = rMovedIdsBefore.find(pRedline->GetId());
+            const sal_uInt32 nMovedBefore = it == rMovedIdsBefore.end() ? 0 : it->second;
+            if (it == rMovedIdsBefore.end() ? nMovedAfter < nFirstMovedId
+                                            : nMovedAfter == nMovedBefore)
+                continue;
+            const SwPosition* pStart = pRedline->Start();
+            const SwPosition* pEnd = pRedline->End();
+            aChanges.push_back({ pRedline->GetType(), pStart->GetNodeIndex(),
+                                 pStart->GetContentIndex(), pEnd->GetNodeIndex(),
+                                 pEnd->GetContentIndex(), nMovedBefore, nMovedAfter });
+        }
+        if (!aChanges.empty())
+            rUndoRedo.AppendUndo(
+                std::make_unique<SwUndoCompareMovedIds>(rDoc, std::move(aChanges)));
+    }
 }
 
 // Returns (the difference count?) if something is different
@@ -4033,6 +4072,7 @@ tools::Long SwDoc::CompareDoc( const SwDoc& rDoc )
     const SwRedlineTable& rRedlineTable = getIDocumentRedlineAccess().GetRedlineTable();
     const std::set<RedlineKey> aKeysBefore = getRedlineKeys(rRedlineTable);
     const sal_uInt32 nFirstMovedId = getNextMovedId(rRedlineTable);
+    const std::unordered_map<sal_uInt32, sal_uInt32> aMovedIdsBefore = getMovedIds(rRedlineTable);
     nRet |= compare(buildComparators(rSrcDoc, *this), &aShownNotes, &aInsertedNotes);
     // The deletions in the main text stay shown, so the copies of the old notes stay in place.
     if (CmpOptions.bCompareFootnotesEndnotes)
@@ -4045,6 +4085,7 @@ tools::Long SwDoc::CompareDoc( const SwDoc& rDoc )
         markMovedText(rRedlineTable, aKeysBefore);
     else
         clearMovedText(rRedlineTable, nFirstMovedId);
+    addMovedIdsUndo(*this, aMovedIdsBefore, nFirstMovedId);
     if( nRet )
         getIDocumentState().SetModified();
 

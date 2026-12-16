@@ -21,7 +21,10 @@
 #define INCLUDED_SW_SOURCE_CORE_INC_UNDOREDLINE_HXX
 
 #include <memory>
+#include <vector>
+#include <svx/ctredlin.hxx>
 #include <undobj.hxx>
+#include <nodeoffset.hxx>
 #include <names.hxx>
 #include <IDocumentContentOperations.hxx>
 
@@ -169,6 +172,35 @@ class SwUndoHeaderFooterInOneVersion final : public SwUndo
 public:
     SwUndoHeaderFooterInOneVersion(const SwDoc& rDoc, UIName aPageDesc, bool bHeader,
                                    bool bInOneVersion);
+
+    virtual void UndoImpl(::sw::UndoRedoContext&) override;
+    virtual void RedoImpl(::sw::UndoRedoContext&) override;
+};
+
+/// Sets the move ids that a comparison gave to tracked changes, or the ones that they had before.
+class SwUndoCompareMovedIds final : public SwUndo
+{
+public:
+    /// A tracked change, found by its type and its range, with its move id before and after the
+    /// comparison. A move id of 0 means that the change is not part of a move.
+    struct Change
+    {
+        RedlineType eType;
+        SwNodeOffset nStartNode;
+        sal_Int32 nStartContent;
+        SwNodeOffset nEndNode;
+        sal_Int32 nEndContent;
+        sal_uInt32 nMovedBefore;
+        sal_uInt32 nMovedAfter;
+    };
+
+private:
+    std::vector<Change> m_aChanges;
+
+    void setMovedIds(SwDoc& rDoc, bool bAfter) const;
+
+public:
+    SwUndoCompareMovedIds(const SwDoc& rDoc, std::vector<Change> aChanges);
 
     virtual void UndoImpl(::sw::UndoRedoContext&) override;
     virtual void RedoImpl(::sw::UndoRedoContext&) override;

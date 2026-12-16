@@ -39,6 +39,9 @@
 #include <sortopt.hxx>
 #include <docedt.hxx>
 
+#include <algorithm>
+#include <utility>
+
 SwUndoRedline::SwUndoRedline( SwUndoId nUsrId, const SwPaM& rRange, sal_Int8 nDepth, bool bHierarchical, bool bDirect )
     : SwUndo( SwUndoId::REDLINE, rRange.GetDoc() ), SwUndRng( rRange ),
     mnUserId( nUsrId ),
@@ -674,6 +677,54 @@ void SwUndoHeaderFooterInOneVersion::RedoImpl(::sw::UndoRedoContext& rContext)
 {
     rContext.GetDoc().GetDocumentRedlineManager().SetHeaderFooterInOneVersion(
         m_aPageDesc, m_bHeader, m_bInOneVersion);
+}
+
+SwUndoCompareMovedIds::SwUndoCompareMovedIds(const SwDoc& rDoc, std::vector<Change> aChanges)
+    : SwUndo(SwUndoId::COMPAREDOC, rDoc)
+    , m_aChanges(std::move(aChanges))
+{
+}
+
+// The undo actions of a comparison run in reverse order, so undo and redo both find the tracked
+// changes at the ranges that they had at the end of the comparison.
+void SwUndoCompareMovedIds::setMovedIds(SwDoc& rDoc, bool bAfter) const
+{
+    const SwRedlineTable& rTable = rDoc.getIDocumentRedlineAccess().GetRedlineTable();
+    using Start = std::pair<SwNodeOffset, sal_Int32>;
+    auto getStart = [](const SwRangeRedline* pRedline) {
+        const SwPosition* pStart = pRedline->Start();
+        return Start(pStart->GetNodeIndex(), pStart->GetContentIndex());
+    };
+    auto isBefore = [&getStart](const SwRangeRedline* pRedline, const Start& rStart) {
+        return getStart(pRedline) < rStart;
+    };
+    for (const Change& rChange : m_aChanges)
+    {
+        // The table is sorted by the start of each change.
+        const Start aStart(rChange.nStartNode, rChange.nStartContent);
+        for (auto it = std::lower_bound(rTable.begin(), rTable.end(), aStart, isBefore);
+             it != rTable.end() && getStart(*it) == aStart; ++it)
+        {
+            SwRangeRedline* pRedline = *it;
+            const SwPosition* pEnd = pRedline->End();
+            if (pRedline->GetType() != rChange.eType || pEnd->GetNodeIndex() != rChange.nEndNode
+                || pEnd->GetContentIndex() != rChange.nEndContent)
+                continue;
+            pRedline->SetMoved(bAfter ? rChange.nMovedAfter : rChange.nMovedBefore);
+            pRedline->InvalidateRange(SwRangeRedline::Invalidation::Add);
+            break;
+        }
+    }
+}
+
+void SwUndoCompareMovedIds::UndoImpl(::sw::UndoRedoContext& rContext)
+{
+    setMovedIds(rContext.GetDoc(), false);
+}
+
+void SwUndoCompareMovedIds::RedoImpl(::sw::UndoRedoContext& rContext)
+{
+    setMovedIds(rContext.GetDoc(), true);
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -5211,6 +5211,72 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsMovedTextOffKeepsMoveOfS
     CPPUNIT_ASSERT_EQUAL(pMovedFrom->GetMoved(), pMovedTo->GetMoved());
 }
 
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsMovedTextRedo)
+{
+    // Given a document where a paragraph moved two paragraphs down:
+    createSwDoc("compare-moved-near-new.fodt");
+    SwDoc* pDoc = getSwDoc();
+    compareWith(u"compare-moved-near-old.fodt");
+    const SwRedlineTable& rRedlines = pDoc->getIDocumentRedlineAccess().GetRedlineTable();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(2), rRedlines.size());
+    CPPUNIT_ASSERT(rRedlines[0]->IsMoved());
+
+    // When undoing the comparison and doing it again:
+    pDoc->GetUndoManager().Undo();
+    CPPUNIT_ASSERT(rRedlines.empty());
+    pDoc->GetUndoManager().Redo();
+
+    // Then the paragraph is a move again:
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(2), rRedlines.size());
+    // Without the fix in place, this test would have failed, because the comparison came back
+    // as a plain deletion and insertion.
+    CPPUNIT_ASSERT(rRedlines[0]->IsMoved());
+    CPPUNIT_ASSERT_EQUAL(rRedlines[0]->GetMoved(), rRedlines[1]->GetMoved());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsMovedTextUndoOldChange)
+{
+    // Given Alice as the author of the comparison:
+    ScopedConfigValue<officecfg::Office::Writer::Comparison::Author> aAuthor(u"Alice"_ustr);
+    // And a document whose last paragraph Alice inserted with change tracking:
+    createSwDoc("compare-moved-near-new.fodt");
+    SwDoc* pDoc = getSwDoc();
+    {
+        SwNodeIndex aLastIndex(pDoc->GetNodes().GetEndOfContent(), -1);
+        SwTextNode* pLast = aLastIndex.GetNode().GetTextNode();
+        const OUString aText = pLast->GetText();
+        SwPaM aAll(*pLast, 0, *pLast, pLast->Len());
+        pDoc->getIDocumentContentOperations().DeleteAndJoin(aAll);
+        auto aAuthorGuard = setRedlineAuthorAlice();
+        pDoc->getIDocumentRedlineAccess().SetRedlineFlags(
+            RedlineFlags::On | RedlineFlags::ShowInsert | RedlineFlags::ShowDelete);
+        SwPaM aEnd(*pLast, 0);
+        pDoc->getIDocumentContentOperations().InsertString(aEnd, aText);
+    }
+    const SwRedlineTable& rRedlines = pDoc->getIDocumentRedlineAccess().GetRedlineTable();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(1), rRedlines.size());
+    const SwRangeRedline* pInsertion = rRedlines[0];
+
+    // When comparing with an old version that has the inserted text at the start, so the comparison
+    // pairs its deletion there with the insertion of Alice, and undoing the comparison:
+    compareWith(u"compare-moved-near-old.fodt");
+    CPPUNIT_ASSERT(pInsertion->IsMoved());
+    pDoc->GetUndoManager().Undo();
+
+    // Then the insertion of Alice is not a move any more:
+    const SwRangeRedline* pAliceInsertion = nullptr;
+    for (const SwRangeRedline* pRedline : rRedlines)
+    {
+        if (pRedline->GetType() == RedlineType::Insert
+            && pRedline->GetText() == "The quick brown fox jumps.")
+            pAliceInsertion = pRedline;
+    }
+    CPPUNIT_ASSERT(pAliceInsertion);
+    // Without the fix in place, this test would have failed, because undo kept the move id that
+    // the comparison gave to the insertion of Alice.
+    CPPUNIT_ASSERT(!pAliceInsertion->IsMoved());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
