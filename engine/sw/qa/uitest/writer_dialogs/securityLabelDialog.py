@@ -88,6 +88,28 @@ class securityLabelDialog(UITestCase):
                     self.assertEqual("true", get_state_as_dict(xTicked)["Selected"])
                     self.assertEqual("false", get_state_as_dict(xUnticked)["Selected"])
 
+    def test_reopened_label_ticks_only_its_own_categories(self):
+        # Both groups have a category named C1. A label with C1 of the first group must not
+        # tick C1 of the second when the dialog opens again.
+        tag = ('<spif:securityCategoryTag name="Group {0}" tagType="enumerated" '
+               'enumType="permissive" singleSelection="false">'
+               '<spif:tagCategory name="C1" lacv="1" obsolete="false" />'
+               '</spif:securityCategoryTag>')
+        policy = POLICY.replace(
+            tag.format(1).replace('name="C1"', 'name="G1C1"'), tag.format(1) + tag.format(2))
+        self.assertNotEqual(POLICY, policy)
+        with provisioned_policy(self.xContext, policy):
+            with self.ui_test.load_file(get_url_for_data_file("date_picker.docx")):
+                with self.ui_test.execute_dialog_through_command(
+                        ".uno:SecurityLabel", close_button="ok") as xDialog:
+                    xDialog.getChild("g0c0").executeAction("CLICK", tuple())
+                with self.ui_test.execute_dialog_through_command(
+                        ".uno:SecurityLabel", close_button="cancel") as xDialog:
+                    xFirst = xDialog.getChild("g0c0")
+                    xSecond = xDialog.getChild("g1c0")
+                    self.assertEqual("true", get_state_as_dict(xFirst)["Selected"])
+                    self.assertEqual("false", get_state_as_dict(xSecond)["Selected"])
+
     def test_undo_and_redo_of_label_changes(self):
         def header_text(document):
             styles = document.StyleFamilies.PageStyles

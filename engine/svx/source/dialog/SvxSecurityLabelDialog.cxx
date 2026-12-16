@@ -396,20 +396,23 @@ void SvxSecurityLabelDialog::restoreFromLabel()
 
     PopulateCategories();
 
-    // Check the boxes whose category name is among the label's values.
-    std::set<OUString> aValues;
+    // Check the boxes whose tag and category name are among the label's values. Groups can
+    // have categories of the same name, which only the tag tells apart.
+    std::set<std::pair<OUString, OUString>> aValues;
     for (const auto& rCategory : m_aLabel.aCategories)
     {
         for (const auto& rValue : rCategory.aValues)
-            aValues.insert(rValue);
+            aValues.emplace(rCategory.aTagName, rValue);
     }
     for (size_t nGroup = 0; nGroup < m_aGroups.size(); ++nGroup)
     {
-        for (int c = 0; c < m_aGroups[nGroup].nCats; ++c)
+        const GroupSlot& rSlot = m_aGroups[nGroup];
+        for (int c = 0; c < rSlot.nCats; ++c)
         {
             // Set both ways: switching policies and back must clear stale ticks, not
             // just add new ones.
-            m_xChecks[nGroup][c]->set_active(aValues.count(m_aGroups[nGroup].aCategories[c]) != 0);
+            const bool bChecked = aValues.count({ rSlot.aTag, rSlot.aCategories[c] }) != 0;
+            m_xChecks[nGroup][c]->set_active(bChecked);
         }
     }
 }
