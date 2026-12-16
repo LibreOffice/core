@@ -501,15 +501,14 @@ uno::Reference< accessibility::XAccessible > VCLXAccessibleComponent::getAccessi
     if ( i >= getAccessibleChildCount() )
         throw lang::IndexOutOfBoundsException();
 
-    uno::Reference< accessibility::XAccessible > xAcc;
     if ( GetWindow() )
     {
         vcl::Window* pChild = GetWindow()->GetAccessibleChildWindow( static_cast<sal_uInt16>(i) );
         if ( pChild )
-            xAcc = pChild->GetAccessible();
+            return pChild->GetAccessible();
     }
 
-    return xAcc;
+    return {};
 }
 
 uno::Reference< accessibility::XAccessible > VCLXAccessibleComponent::getAccessibleParent(  )
