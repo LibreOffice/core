@@ -285,7 +285,6 @@
             </child>
             <child>
               <object class="GtkLabel" id="shareLabel">
-                <property name="visible">True</property>
                 <property name="can-focus">False</property>
                 <property name="label" translatable="yes" context="placeedit|shareLabel">Share:</property>
                 <property name="use-underline">True</property>
@@ -299,7 +298,6 @@
             </child>
             <child>
               <object class="GtkEntry" id="share">
-                <property name="visible">True</property>
                 <property name="can-focus">True</property>
                 <property name="hexpand">True</property>
                 <property name="activates-default">True</property>

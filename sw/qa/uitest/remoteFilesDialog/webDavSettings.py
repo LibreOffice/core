@@ -11,6 +11,7 @@ from uitest.framework import UITestCase
 from libreoffice.uno.propertyvalue import mkPropertyValues
 from uitest.uihelper.common import get_state_as_dict
 from uitest.uihelper.common import select_by_text
+import platform
 
 class WebDavSettings(UITestCase):
 
@@ -375,5 +376,38 @@ class WebDavSettings(UITestCase):
 
                     # OK button is disabled again
                     self.assertEqual("false", get_state_as_dict(xOkButton)["Enabled"])
+
+    # tdf#145197: Remote open/save services always show unnecessary "share" field (only on Windows)
+    def test_shareEntryVisibility(self):
+
+            with self.ui_test.execute_dialog_through_command(".uno:OpenRemote", close_button="cancel") as xRemoteFilesDialog:
+                xManageServiceMenu = xRemoteFilesDialog.getChild("add_service_btn")
+
+                with self.ui_test.execute_blocking_action(
+                        xManageServiceMenu.executeAction,
+                        args=('OPENFROMLIST', mkPropertyValues({"POS": "0"})),
+                        close_button="cancel") as xAddServiceDialog:
+
+                    # Hidden by default
+                    xShareEntry = xAddServiceDialog.getChild("share")
+                    self.assertEqual("false", get_state_as_dict(xShareEntry)["Visible"])
+
+                    xShareLabel = xAddServiceDialog.getChild("shareLabel")
+                    self.assertEqual("false", get_state_as_dict(xShareLabel)["Visible"])
+
+                    # Visible for Windows Share service type
+                    xServiceType = xAddServiceDialog.getChild("type")
+                    if platform.system() != "Windows": # Windows Share service type is not available on Windows
+                        select_by_text(xServiceType, "Windows Share")
+
+                        self.assertEqual("true", get_state_as_dict(xShareEntry)["Visible"])
+                        self.assertEqual("true", get_state_as_dict(xShareLabel)["Visible"])
+
+                    # Hidden for WebDAV service type
+                    select_by_text(xServiceType, "WebDAV")
+
+                    self.assertEqual("false", get_state_as_dict(xShareEntry)["Visible"])
+                    self.assertEqual("false", get_state_as_dict(xShareLabel)["Visible"])
+
 
 # vim: set shiftwidth=4 softtabstop=4 expandtab:

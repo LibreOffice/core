@@ -417,12 +417,6 @@ void CmisDetailsContainer::set_visible( bool bShow )
         m_pDialog->m_xRepositoryBox->hide();
         m_pDialog->m_xEDRoot->hide();
         m_pDialog->m_xFTRoot->hide();
-
-        if (m_sBinding == GDRIVE_BASE_URL || m_sBinding == ONEDRIVE_BASE_URL)
-        {
-            m_pDialog->m_xFTShare->hide();
-            m_pDialog->m_xEDShare->hide();
-        }
     }
     else
     {
