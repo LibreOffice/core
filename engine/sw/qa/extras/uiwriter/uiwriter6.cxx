@@ -71,6 +71,10 @@
 #include <unotxdoc.hxx>
 #include <wrong.hxx>
 #include <com/sun/star/linguistic2/LinguServiceManager.hpp>
+#include <com/sun/star/text/TextMarkupType.hpp>
+#include <com/sun/star/text/XFlatParagraph.hpp>
+#include <com/sun/star/text/XFlatParagraphIterator.hpp>
+#include <com/sun/star/text/XFlatParagraphIteratorProvider.hpp>
 #include <com/sun/star/linguistic2/XLinguProperties.hpp>
 #include <com/sun/star/linguistic2/XSpellChecker.hpp>
 #include <linguistic/misc.hxx>
@@ -2508,6 +2512,64 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest6, testTdf124603)
         // This was 0 (pending spell checking)
         CPPUNIT_ASSERT_EQUAL(sal_uInt16(1), pNode->GetWrong()->Count());
     }
+}
+
+CPPUNIT_TEST_FIXTURE(SwUiWriterTest6, testPendingWordKeepsRestOfParagraphChecked)
+{
+    uno::Reference<XLinguServiceManager2> xLngSvcMgr(GetLngSvcMgr_Impl());
+    uno::Reference<XSpellChecker> xSpell = xLngSvcMgr->getSpellChecker();
+    if (!xSpell.is() || !xSpell->hasLocale(lang::Locale(u"en"_ustr, u"US"_ustr, OUString())))
+        return;
+
+    createSwDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    dispatchCommand(mxComponent, u".uno:SpellOnline"_ustr,
+                    comphelper::InitPropertySequence({ { u"Enable"_ustr, uno::Any(true) } }));
+
+    // Given a paragraph with a misspelt word that has the cursor, and a misspelt word after it:
+    emulateTyping(u"The the the thex ");
+    pWrtShell->Left(SwCursorSkipMode::Chars, /*bSelect=*/false, 10, /*bBasicCall=*/false);
+    emulateTyping(u"x");
+    SwTextNode* pNode = pWrtShell->GetCursor()->GetPointNode().GetTextNode();
+    CPPUNIT_ASSERT_EQUAL(u"The thex the thex "_ustr, pNode->GetText());
+    CPPUNIT_ASSERT_EQUAL(static_cast<int>(sw::WrongState::PENDING),
+                         static_cast<int>(pNode->GetWrongDirty()));
+    SwWrongList* pWrong = pNode->GetWrong();
+    CPPUNIT_ASSERT(pWrong);
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(1), pWrong->Count());
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(13), pWrong->Pos(0));
+
+    // When a checker marks the correct word "the", which a check of the text after the cursor word
+    // would unmark, and the idle spell check runs again while the cursor stays in that word:
+    uno::Reference<text::XFlatParagraphIteratorProvider> xProvider(mxComponent,
+                                                                   uno::UNO_QUERY_THROW);
+    uno::Reference<text::XFlatParagraphIterator> xParagraphs
+        = xProvider->getFlatParagraphIterator(text::TextMarkupType::SPELLCHECK,
+                                              /*bAutomatic=*/false);
+    uno::Reference<text::XFlatParagraph> xParagraph = xParagraphs->getFirstPara();
+    CPPUNIT_ASSERT(xParagraph.is());
+    xParagraph->commitStringMarkup(text::TextMarkupType::SPELLCHECK, OUString(), 9, 3,
+                                   uno::Reference<container::XStringKeyMap>());
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(2), pNode->GetWrong()->Count());
+    pWrtShell->LayoutIdle();
+
+    // Then the marks after the cursor word are kept:
+    // Without the accompanying fix in place, this test would have failed with:
+    // - Expected: 2
+    // - Actual  : 1
+    pWrong = pNode->GetWrong();
+    CPPUNIT_ASSERT(pWrong);
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(2), pWrong->Count());
+    CPPUNIT_ASSERT_EQUAL(static_cast<int>(sw::WrongState::PENDING),
+                         static_cast<int>(pNode->GetWrongDirty()));
+
+    // And the misspelt word is marked once the cursor leaves it:
+    pWrtShell->EndPara();
+    Scheduler::ProcessEventsToIdle();
+    pWrong = pNode->GetWrong();
+    CPPUNIT_ASSERT(pWrong);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(4), pWrong->Pos(0));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(4), pWrong->Len(0));
 }
 
 CPPUNIT_TEST_FIXTURE(SwUiWriterTest6, testProofreaderSpellingLanguage)

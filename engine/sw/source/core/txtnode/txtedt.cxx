@@ -1372,6 +1372,8 @@ SwRect SwTextFrame::AutoSpell_(SwTextNode & rNode, sal_Int32 nActPos)
 
     sal_Int32 nBegin = 0;
     sal_Int32 nEnd = pNode->GetText().getLength();
+    // The words that start at or after this position are checked already.
+    sal_Int32 nCheckedFrom = COMPLETE_STRING;
     sal_Int32 nInsertPos = 0;
     sal_Int32 nChgStart = COMPLETE_STRING;
     sal_Int32 nChgEnd = 0;
@@ -1387,6 +1389,12 @@ SwRect SwTextFrame::AutoSpell_(SwTextNode & rNode, sal_Int32 nActPos)
         if( COMPLETE_STRING != nBegin )
         {
             nEnd = std::max(pNode->GetWrong()->GetEndInv(), pNode->GetText().getLength());
+            // A pending paragraph was checked to its end, except for the word that had the cursor,
+            // and that word is the invalid range. An edit sets the state back to TODO, so the text
+            // after that word is still as it was checked. A paragraph whose autocomplete words
+            // are not collected yet is scanned to its end.
+            if (pNode->GetWrongDirty() == sw::WrongState::PENDING && !bAddAutoCmpl)
+                nCheckedFrom = pNode->GetWrong()->GetEndInv();
         }
 
         // get word around nBegin, we start at nBegin - 1
@@ -1430,6 +1438,12 @@ SwRect SwTextFrame::AutoSpell_(SwTextNode & rNode, sal_Int32 nActPos)
         {
             const OUString& rWord = aScanner.GetWord();
             nBegin = aScanner.GetBegin();
+            if (nBegin >= nCheckedFrom)
+            {
+                // The marks from here on stay as they are.
+                nEnd = nBegin;
+                break;
+            }
             sal_Int32 nLen = aScanner.GetLen();
             bool bCalledNextWord = false;
 
