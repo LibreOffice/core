@@ -191,6 +191,8 @@ void SdSecurityLabelTarget::clearMarkings()
     setFooterOnAllSlides(m_rViewShell.GetDoc(), OUString(), false);
 }
 
+SfxViewShell* SdSecurityLabelTarget::getView() const { return &m_rViewShell.GetViewShellBase(); }
+
 void SdSecurityLabelTarget::notify(const svx::seclabel::LabelChange& rChange)
 {
     svx::seclabel::notifyLabelChange(m_rViewShell.GetViewShellBase(), rChange);

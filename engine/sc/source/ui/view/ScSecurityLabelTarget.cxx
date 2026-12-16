@@ -125,6 +125,8 @@ void ScSecurityLabelTarget::clearMarkings()
     setCenterText(xPageStyle, SC_UNO_PAGE_RIGHTFTRCON, OUString(), 0);
 }
 
+SfxViewShell* ScSecurityLabelTarget::getView() const { return &m_rViewShell; }
+
 void ScSecurityLabelTarget::notify(const svx::seclabel::LabelChange& rChange)
 {
     svx::seclabel::notifyLabelChange(m_rViewShell, rChange);

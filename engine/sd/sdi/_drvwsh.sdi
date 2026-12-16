@@ -2552,6 +2552,11 @@ interface DrawView
         StateMethod = GetMenuState ;
     ]
 
+    SID_SECURITY_LABEL_ANSWER
+    [
+        ExecMethod = ExecCtrl ;
+    ]
+
     SID_INSERT_PAGE_NUMBER // ole : no, status : ?
     [
         ExecMethod = ExecCtrl ;

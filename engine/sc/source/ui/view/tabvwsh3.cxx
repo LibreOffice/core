@@ -436,6 +436,10 @@ void ScTabViewShell::Execute( SfxRequest& rReq )
             }
             break;
 
+        case SID_SECURITY_LABEL_ANSWER:
+            svx::seclabel::answerLabelRequest(*this, rReq);
+            break;
+
         case FID_INSERT_FILE:
             {
                 const SfxPoolItem* pItem;

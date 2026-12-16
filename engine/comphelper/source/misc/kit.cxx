@@ -66,6 +66,9 @@ static ViewShellDocId g_nDialogsSuppressedLoadDocId(NoDocId);
 /// The documents whose client draws them from vector primitives.
 static std::set<ViewShellDocId> g_aDrawnFromVectorsDocIds;
 
+/// The documents whose embedder allows each new security label before it applies.
+static std::set<ViewShellDocId> g_aLabelApprovalDocIds;
+
 static bool g_bIdleLayouting(false);
 
 static bool g_bDialogPainting(false);
@@ -381,6 +384,15 @@ bool isDrawnFromVectors(ViewShellDocId nDocId)
 void setDrawnFromVectors(ViewShellDocId nDocId) { g_aDrawnFromVectorsDocIds.insert(nDocId); }
 
 void clearDrawnFromVectors(ViewShellDocId nDocId) { g_aDrawnFromVectorsDocIds.erase(nDocId); }
+
+bool isLabelApprovalRequired(ViewShellDocId nDocId)
+{
+    return g_aLabelApprovalDocIds.find(nDocId) != g_aLabelApprovalDocIds.end();
+}
+
+void setLabelApprovalRequired(ViewShellDocId nDocId) { g_aLabelApprovalDocIds.insert(nDocId); }
+
+void clearLabelApprovalRequired(ViewShellDocId nDocId) { g_aLabelApprovalDocIds.erase(nDocId); }
 
 void setIdleLayouting(bool bIdleLayouting)
 {

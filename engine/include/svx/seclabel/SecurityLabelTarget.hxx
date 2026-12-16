@@ -49,6 +49,8 @@ struct LabelChange
     OUString aOldClassification; ///< the prior classification (empty on applied)
     std::vector<StanagCategory> aOldCategories; ///< the prior categories (empty on applied)
     OUString aOldMarking; ///< the prior visual marking (empty on applied)
+    /// The request that the embedder allowed for this change, or 0 when nobody was asked.
+    sal_uInt32 nRequestId = 0;
 };
 
 /// App-specific placement of a security-label marking. The (app-agnostic) dialog
@@ -63,10 +65,18 @@ SVXCORE_DLLPUBLIC LabelChange makeLabelChange(const LabelSummary& rBefore,
 /// The .uno:SecurityLabel state message for rChange, as notifyLabelChange sends it.
 SVXCORE_DLLPUBLIC OString makeLabelChangeMessage(const LabelChange& rChange);
 
+/// The .uno:SecurityLabelRequest state message, which asks the embedder whether rChange may be
+/// applied. It has the fields of the .uno:SecurityLabel state, and rChange.nRequestId names it.
+SVXCORE_DLLPUBLIC OString makeLabelRequestMessage(const LabelChange& rChange);
+
 /// Sends rChange to the clients of the document of rView as the state of .uno:SecurityLabel. The
 /// banner of every client and the Security_Label_Changed postMessage follow it. Nothing is sent
 /// when COKit is not active.
 SVXCORE_DLLPUBLIC void notifyLabelChange(SfxViewShell& rView, const LabelChange& rChange);
+
+/// Sends the request for rChange to the embedder of rView, which answers it with
+/// .uno:SecurityLabelAnswer. Nothing is sent when COKit is not active.
+SVXCORE_DLLPUBLIC void requestLabelChange(SfxViewShell& rView, const LabelChange& rChange);
 
 class SVXCORE_DLLPUBLIC SecurityLabelTarget
 {
@@ -75,6 +85,9 @@ public:
 
     /// The document the label applies to (for the app-agnostic storage helpers).
     virtual cpo::uno::Reference<css::frame::XModel> getModel() const = 0;
+
+    /// The view the label is changed in, or null when there is none to ask the embedder through.
+    virtual SfxViewShell* getView() const { return nullptr; }
 
     /// Render the marking with the requested placements, replacing any prior one.
     virtual void applyMarking(const LabelPlacement& rPlacement) = 0;

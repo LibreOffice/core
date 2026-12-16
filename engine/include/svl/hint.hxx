@@ -41,6 +41,7 @@ enum class SfxHintId {
     RedlineChanged,
     DocumentRepair,
     SvxViewChanged,
+    SvxSecurityLabelAnswer,
     PoolItem,
     SfxStyleSheetPool,
     INetURLHistory,
@@ -262,6 +263,7 @@ inline std::basic_ostream<charT, traits> & operator <<(
     case SfxHintId::LanguageChanged: return stream << "LanguageChanged";
     case SfxHintId::RedlineChanged: return stream << "RedlineChanged";
     case SfxHintId::DocumentRepair: return stream << "DocumentRepair";
+    case SfxHintId::SvxSecurityLabelAnswer: return stream << "SvxSecurityLabelAnswer";
     case SfxHintId::TextParaInserted: return stream << "TextParaInserted";
     case SfxHintId::TextParaRemoved: return stream << "TextParaRemoved";
     case SfxHintId::TextParaContentChanged: return stream << "TextParaContentChanged";

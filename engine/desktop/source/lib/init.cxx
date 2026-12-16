@@ -1426,6 +1426,7 @@ COKitDocumentImpl::~COKitDocumentImpl()
 
     comphelper::COKit::clearDialogsSuppressed(ViewShellDocId(mnDocumentId));
     comphelper::COKit::clearDrawnFromVectors(ViewShellDocId(mnDocumentId));
+    comphelper::COKit::clearLabelApprovalRequired(ViewShellDocId(mnDocumentId));
 
     if (comphelper::COKit::isForkedChild())
     {
@@ -1656,6 +1657,10 @@ static COKitDocument* lo_documentLoadWithOptions(COKit* pThis, const char* pURL,
         const OUString aBatch = extractParameter(aOptions, u"Batch");
         const bool bSuppressDialogs = !aBatch.isEmpty();
 
+        // SecurityLabelApproval=true names a document whose embedder decides whether a user may
+        // set a new security label, so the label dialog asks it before it applies the label.
+        const bool bLabelApproval = extractParameter(aOptions, u"SecurityLabelApproval") == "true";
+
         bool const remoteDocument = extractParameter(aOptions, u"RemoteDocument") == "true";
         OUString const remoteOrigin = extractParameter(aOptions, u"RemoteOrigin");
 
@@ -1840,6 +1845,9 @@ static COKitDocument* lo_documentLoadWithOptions(COKit* pThis, const char* pURL,
 
         if (bSuppressDialogs)
             comphelper::COKit::setDialogsSuppressed(ViewShellDocId(nThisDocumentId));
+
+        if (bLabelApproval)
+            comphelper::COKit::setLabelApprovalRequired(ViewShellDocId(nThisDocumentId));
 
         // Type detection can resolve a load to a template-format filter for a
         // file whose own name does not have one of that filter's extensions,

@@ -111,6 +111,7 @@ void  DrawViewShell::ExecCtrl(SfxRequest& rReq)
         case SID_OUTPUT_QUALITY_GRAYSCALE:
         case SID_OUTPUT_QUALITY_BLACKWHITE:
         case SID_OUTPUT_QUALITY_CONTRAST:
+        case SID_SECURITY_LABEL_ANSWER:
             // Do nothing.
             break;
         case SID_SWITCHPAGE:
@@ -301,6 +302,10 @@ void  DrawViewShell::ExecCtrl(SfxRequest& rReq)
             rReq.Done();
             break;
         }
+
+        case SID_SECURITY_LABEL_ANSWER:
+            svx::seclabel::answerLabelRequest(GetViewShellBase(), rReq);
+            break;
 
         case SID_HEADER_AND_FOOTER:
         case SID_INSERT_PAGE_NUMBER:

@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include <svl/lstner.hxx>
 #include <vcl/weld.hxx>
 
 #include <svx/seclabel/SecurityLabelTarget.hxx>
@@ -26,12 +27,15 @@
 
 #include <map>
 #include <memory>
+#include <optional>
 #include <vector>
+
+class SfxViewShell;
 
 // SPIF/STANAG security label dialog. The provisioned policies populate the policy
 // selector; the chosen policy's classifications and category tag sets drive the
 // classification dropdown and the grouped checkable category list.
-class SvxSecurityLabelDialog final : public weld::GenericDialogController
+class SvxSecurityLabelDialog final : public weld::GenericDialogController, public SfxListener
 {
     // The category area is a static pool of group slots (see seclabeldialog.ui): each
     // slot is a bold header label plus a box of checkboxes. Runtime relabels/shows one
@@ -112,8 +116,33 @@ class SvxSecurityLabelDialog final : public weld::GenericDialogController
     DECL_LINK(RelabelHdl, weld::Button&, void);
     DECL_LINK(RemoveHdl, weld::Button&, void);
 
+    // A label that OK built, with what applying it needs.
+    struct PreparedLabel
+    {
+        svx::seclabel::StanagLabel aLabel;
+        OUString sItemProps;
+        svx::seclabel::LabelPlacement aPlacement;
+    };
+    // The request that waits for the embedder's answer.
+    struct PendingRequest
+    {
+        sal_uInt32 nId = 0;
+        // Kept as it was asked for, so the ticks that the user changes meanwhile are not applied.
+        PreparedLabel aLabel;
+    };
+    std::optional<PendingRequest> m_oPending;
+
     std::vector<bool> collectSelection() const;
-    void applyLabel(const OUString& rClassification, const std::vector<bool>& rSelected);
+    PreparedLabel prepareLabel(const OUString& rClassification,
+                               const std::vector<bool>& rSelected) const;
+    // nRequestId names the request that the embedder allowed, 0 when nobody was asked.
+    void applyLabel(const PreparedLabel& rLabel, sal_uInt32 nRequestId);
+    void askForLabel(PreparedLabel aLabel);
+    // Turns the editor and the buttons that change the label off while the dialog waits.
+    void setWaiting(bool bWaiting);
+    // Applies the asked label or keeps the document's label, from the embedder's answer aResult
+    // in rView.
+    void answer(SfxViewShell& rView, std::u16string_view aResult);
     void PopulatePolicies();
     void PopulateClassifications();
     void PopulateCategories();
@@ -136,6 +165,8 @@ public:
     SvxSecurityLabelDialog(weld::Window* pParent,
                            std::unique_ptr<svx::seclabel::SecurityLabelTarget> pTarget);
     virtual ~SvxSecurityLabelDialog() override;
+
+    virtual void Notify(SfxBroadcaster& rBC, const SfxHint& rHint) override;
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

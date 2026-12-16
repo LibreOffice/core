@@ -18,6 +18,10 @@
 
 interface BaseTextEditView
 {
+    SID_SECURITY_LABEL_ANSWER
+    [
+        ExecMethod = Execute ;
+    ]
     SID_ZOOM_IN
     [
         ExecMethod = Execute ;

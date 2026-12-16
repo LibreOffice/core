@@ -135,6 +135,7 @@
 #include <fmtfld.hxx>
 #include <docufld.hxx>
 #include <svx/postattr.hxx>
+#include <svx/seclabel/SecurityLabelDialog.hxx>
 
 #include <comphelper/processfactory.hxx>
 #include <COKit/COKit.hxx>
@@ -728,6 +729,10 @@ void SwView::Execute(SfxRequest &rReq)
     {
         case SID_CREATE_SW_DRAWVIEW:
             m_pWrtShell->getIDocumentDrawModelAccess().GetOrCreateDrawModel();
+            break;
+
+        case SID_SECURITY_LABEL_ANSWER:
+            svx::seclabel::answerLabelRequest(*this, rReq);
             break;
 
         case FN_LINE_NUMBERING_DLG:

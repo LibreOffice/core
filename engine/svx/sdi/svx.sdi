@@ -6957,6 +6957,22 @@ SfxVoidItem SetDefault SID_SET_DEFAULT
 ]
 
 
+SfxVoidItem SecurityLabelAnswer SID_SECURITY_LABEL_ANSWER
+(SfxUInt32Item RequestId FN_PARAM_1,SfxStringItem Result FN_PARAM_2)
+[
+    AutoUpdate = FALSE,
+    FastCall = TRUE,
+    ReadOnlyDoc = TRUE,
+    Toggle = FALSE,
+    Container = FALSE,
+
+    AccelConfig = FALSE,
+    MenuConfig = FALSE,
+    ToolBoxConfig = FALSE,
+    GroupId = SfxGroupId::Document;
+]
+
+
 SfxVoidItem SetHyperlink SID_HYPERLINK_SETLINK
 (SvxHyperlinkItem Hyperlink SID_HYPERLINK_SETLINK)
 [

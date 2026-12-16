@@ -1133,8 +1133,10 @@ class XFillGradientItem;
 // The fill of the master slide of a slide, as a set of fill items.
 #define SID_MASTER_SLIDE_BACKGROUND_FILL                TypedWhichId<SvxSetItem>( SID_SVX_START + 1275 )
 
+#define SID_SECURITY_LABEL_ANSWER                       ( SID_SVX_START + 1276 )
+
 // IMPORTANT NOTE: adjust SID_SVX_FIRSTFREE, when adding new slot id
-#define SID_SVX_FIRSTFREE                               ( SID_SVX_START + 1275 + 1 )
+#define SID_SVX_FIRSTFREE                               ( SID_SVX_START + 1276 + 1 )
 
 // Overflow check for slot IDs
 #if SID_SVX_FIRSTFREE > SID_SVX_END

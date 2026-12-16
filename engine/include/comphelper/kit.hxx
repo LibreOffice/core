@@ -203,6 +203,13 @@ COMPHELPER_DLLPUBLIC void setDrawnFromVectors(ViewShellDocId nDocId);
 /// Clears the marking of the document.
 COMPHELPER_DLLPUBLIC void clearDrawnFromVectors(ViewShellDocId nDocId);
 
+/// Whether a new security label of the document waits for the embedder to allow it.
+COMPHELPER_DLLPUBLIC bool isLabelApprovalRequired(ViewShellDocId nDocId);
+/// Makes a new security label of the document wait for the embedder, for as long as it is open.
+COMPHELPER_DLLPUBLIC void setLabelApprovalRequired(ViewShellDocId nDocId);
+/// Stops the waiting, for a document that is going away.
+COMPHELPER_DLLPUBLIC void clearLabelApprovalRequired(ViewShellDocId nDocId);
+
 /// Set if we are doing idle layout.
 COMPHELPER_DLLPUBLIC void setIdleLayouting(bool bIdleLayouting);
 /// Check if we are painting the dialog.

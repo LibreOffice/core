@@ -18,19 +18,54 @@
 
 #include <com/sun/star/frame/XModel.hpp>
 
+#include <comphelper/kit.hxx>
 #include <rtl/ustrbuf.hxx>
 #include <rtl/uuid.h>
+#include <sfx2/request.hxx>
+#include <sfx2/sfxsids.hrc>
+#include <sfx2/viewsh.hxx>
+#include <svl/hint.hxx>
+#include <svl/intitem.hxx>
+#include <svl/stritem.hxx>
 #include <tools/datetime.hxx>
 #include <unotools/datetime.hxx>
 #include <vcl/abstdlgimpl.hxx>
 
 #include <set>
+#include <utility>
 
 using namespace css;
 using namespace ::cpo;
 
 namespace
 {
+// The embedder's answer to a label request, which the view that asked broadcasts.
+class LabelAnswerHint final : public SfxHint
+{
+public:
+    LabelAnswerHint(sal_uInt32 nRequestId, OUString aResult)
+        : SfxHint(SfxHintId::SvxSecurityLabelAnswer)
+        , m_nRequestId(nRequestId)
+        , m_aResult(std::move(aResult))
+    {
+    }
+
+    sal_uInt32 getRequestId() const { return m_nRequestId; }
+    const OUString& getResult() const { return m_aResult; }
+
+private:
+    sal_uInt32 m_nRequestId;
+    OUString m_aResult;
+};
+
+// Whether the embedder of rTarget's document decides if a new label may be applied.
+bool needsApproval(const svx::seclabel::SecurityLabelTarget& rTarget)
+{
+    const SfxViewShell* pView = rTarget.getView();
+    return pView && comphelper::COKit::isActive()
+           && comphelper::COKit::isLabelApprovalRequired(pView->GetDocId());
+}
+
 OUString formatViolation(const svx::seclabel::SpifViolation& rViolation)
 {
     using T = svx::seclabel::SpifViolationType;
@@ -522,14 +557,10 @@ IMPL_LINK(SvxSecurityLabelDialog, CategoryToggleHdl, weld::Toggleable&, rToggle,
     UpdatePreview();
 }
 
-void SvxSecurityLabelDialog::applyLabel(const OUString& rClassification,
-                                        const std::vector<bool>& rSelected)
+SvxSecurityLabelDialog::PreparedLabel
+SvxSecurityLabelDialog::prepareLabel(const OUString& rClassification,
+                                     const std::vector<bool>& rSelected) const
 {
-    uno::Reference<frame::XModel> xModel = m_pTarget->getModel();
-    if (!xModel.is())
-        return;
-    const svx::seclabel::LabelSummary aBefore = svx::seclabel::readLabelSummary(xModel);
-
     const DateTime aNow(DateTime::SYSTEM);
     DateTime aReview(aNow);
     aReview.AddYears(1);
@@ -558,14 +589,102 @@ void SvxSecurityLabelDialog::applyLabel(const OUString& rClassification,
     aPlacement.bCoverEnd = m_pPolicy->wantsDocumentEnd(rClassification, rSelected);
     aPlacement.bPortion = m_pPolicy->wantsPortionMarking(rClassification, rSelected);
     aPlacement.bWatermark = m_pPolicy->wantsWatermark(rClassification, rSelected);
+    return { aLabel, sItemProps, aPlacement };
+}
+
+void SvxSecurityLabelDialog::applyLabel(const PreparedLabel& rLabel, sal_uInt32 nRequestId)
+{
+    uno::Reference<frame::XModel> xModel = m_pTarget->getModel();
+    if (!xModel.is())
+        return;
+    const svx::seclabel::LabelSummary aBefore = svx::seclabel::readLabelSummary(xModel);
+
     svx::seclabel::editInUndoStep(*m_pTarget, xModel, [&] {
-        svx::seclabel::storeLabelPart(xModel, aLabel.toBindingXml(), sItemProps);
-        m_pTarget->applyMarking(aPlacement);
+        svx::seclabel::storeLabelPart(xModel, rLabel.aLabel.toBindingXml(), rLabel.sItemProps);
+        m_pTarget->applyMarking(rLabel.aPlacement);
     });
 
     // Broadcast the lifecycle event, from the label the document had before and has now.
-    m_pTarget->notify(
-        svx::seclabel::makeLabelChange(aBefore, svx::seclabel::readLabelSummary(xModel)));
+    svx::seclabel::LabelChange aChange
+        = svx::seclabel::makeLabelChange(aBefore, svx::seclabel::readLabelSummary(xModel));
+    aChange.nRequestId = nRequestId;
+    m_pTarget->notify(aChange);
+}
+
+void SvxSecurityLabelDialog::askForLabel(PreparedLabel aLabel)
+{
+    uno::Reference<frame::XModel> xModel = m_pTarget->getModel();
+    if (!xModel.is())
+        return;
+
+    const svx::seclabel::LabelSummary aAfter{ aLabel.aLabel.aClassification,
+                                              aLabel.aLabel.aCategories,
+                                              aLabel.aPlacement.aMarking };
+    svx::seclabel::LabelChange aChange
+        = svx::seclabel::makeLabelChange(svx::seclabel::readLabelSummary(xModel), aAfter);
+    // Shared by all dialogs, so a late answer to a closed dialog never matches a new request.
+    static sal_uInt32 nLastRequestId = 0;
+    aChange.nRequestId = ++nLastRequestId;
+    m_oPending = PendingRequest{ aChange.nRequestId, std::move(aLabel) };
+    StartListening(*m_pTarget->getView());
+
+    setWaiting(true);
+    m_xWarning->set_label(SvxResId(RID_SVXSTR_SECLABEL_CHECKING));
+    m_xWarning->set_visible(true);
+    svx::seclabel::requestLabelChange(*m_pTarget->getView(), aChange);
+}
+
+void SvxSecurityLabelDialog::setWaiting(bool bWaiting)
+{
+    m_xEditBox->set_sensitive(!bWaiting);
+    m_xOkBtn->set_sensitive(!bWaiting);
+    m_xRemoveBtn->set_sensitive(!bWaiting);
+}
+
+void SvxSecurityLabelDialog::Notify(SfxBroadcaster& rBC, const SfxHint& rHint)
+{
+    // The view that asked closes, so no answer will come.
+    if (rHint.GetId() == SfxHintId::Dying)
+    {
+        m_oPending.reset();
+        return;
+    }
+
+    // Only the view that asked is heard, so an answer in another view never arrives here.
+    if (rHint.GetId() != SfxHintId::SvxSecurityLabelAnswer || !m_oPending)
+        return;
+
+    const auto& rAnswer = static_cast<const LabelAnswerHint&>(rHint);
+    if (rAnswer.getRequestId() == m_oPending->nId)
+        answer(static_cast<SfxViewShell&>(rBC), rAnswer.getResult());
+}
+
+void SvxSecurityLabelDialog::answer(SfxViewShell& rView, std::u16string_view aResult)
+{
+    EndListening(rView);
+    const PendingRequest aPending = std::move(*m_oPending);
+    m_oPending.reset();
+
+    m_xWarning->set_visible(true);
+
+    // A view that may no longer write keeps the document's label, whatever the answer. The
+    // editor stays off, as asking again cannot change that.
+    if (rView.IsKitReadOnlyView())
+    {
+        m_xWarning->set_label(SvxResId(RID_SVXSTR_SECLABEL_READONLY));
+        return;
+    }
+
+    if (aResult == u"allowed")
+    {
+        applyLabel(aPending.aLabel, aPending.nId);
+        m_xDialog->response(RET_OK);
+        return;
+    }
+
+    setWaiting(false);
+    m_xWarning->set_label(SvxResId(aResult == u"refused" ? RID_SVXSTR_SECLABEL_REFUSED
+                                                          : RID_SVXSTR_SECLABEL_NOT_CHECKED));
 }
 
 IMPL_LINK_NOARG(SvxSecurityLabelDialog, PolicyHdl, weld::ComboBox&, void)
@@ -576,13 +695,22 @@ IMPL_LINK_NOARG(SvxSecurityLabelDialog, PolicyHdl, weld::ComboBox&, void)
 
 IMPL_LINK_NOARG(SvxSecurityLabelDialog, OkHdl, weld::Button&, void)
 {
-    if (m_bForeignPolicy || !m_pPolicy || m_xClassification->get_active() == -1)
-        return; // read-only foreign/no-policy view, or no classification; nothing to apply
+    if (m_bForeignPolicy || !m_pPolicy || m_xClassification->get_active() == -1 || m_oPending)
+        return; // nothing to apply in the read-only foreign or no-policy view, without a
+                // classification, or while waiting
     const OUString sClassification = m_xClassification->get_active_text();
     const std::vector<bool> aSelected = collectSelection();
     if (!m_pPolicy->validate(sClassification, aSelected).empty())
         return; // the warning label already shows why; keep the dialog open
-    applyLabel(sClassification, aSelected);
+
+    PreparedLabel aLabel = prepareLabel(sClassification, aSelected);
+    if (needsApproval(*m_pTarget))
+    {
+        // The dialog stays open until the embedder answers.
+        askForLabel(std::move(aLabel));
+        return;
+    }
+    applyLabel(aLabel, 0);
     m_xDialog->response(RET_OK);
 }
 
@@ -600,6 +728,9 @@ IMPL_LINK_NOARG(SvxSecurityLabelDialog, RelabelHdl, weld::Button&, void)
 
 IMPL_LINK_NOARG(SvxSecurityLabelDialog, RemoveHdl, weld::Button&, void)
 {
+    // A removal is not asked about, as the next save keeps the encryption that the document has.
+    if (m_oPending)
+        return;
     uno::Reference<frame::XModel> xModel = m_pTarget->getModel();
     if (!xModel.is())
         return;
@@ -622,6 +753,16 @@ CreateSecurityLabelDialog(weld::Window* pParent, std::unique_ptr<SecurityLabelTa
 {
     using AbstractImpl = vcl::AbstractDialogImpl_Async<VclAbstractDialog, SvxSecurityLabelDialog>;
     return VclPtr<AbstractImpl>::Create(pParent, std::move(pTarget));
+}
+
+void answerLabelRequest(SfxViewShell& rView, const SfxRequest& rReq)
+{
+    const SfxUInt32Item* pRequestId = rReq.GetArg<SfxUInt32Item>(FN_PARAM_1);
+    const SfxStringItem* pResult = rReq.GetArg<SfxStringItem>(FN_PARAM_2);
+    if (!pRequestId || !pResult)
+        return;
+
+    rView.Broadcast(LabelAnswerHint(pRequestId->GetValue(), pResult->GetValue()));
 }
 }
 

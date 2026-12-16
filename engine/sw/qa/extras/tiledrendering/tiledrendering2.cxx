@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <chrono>
 #include <functional>
+#include <optional>
 #include <thread>
 #include <vector>
 
@@ -52,16 +53,19 @@
 #include <sfx2/sfxsids.hrc>
 #include <svl/slstitm.hxx>
 #include <svl/srchitem.hxx>
+#include <svx/seclabel/SecLabelStore.hxx>
 #include <i18nlangtag/languagetag.hxx>
 #include <vcl/jsdialog/executor.hxx>
 #include <vcl/keycodes.hxx>
 #include <tools/json_writer.hxx>
+#include <tools/stream.hxx>
 #include <tools/datetime.hxx>
 #include <tools/hostfilter.hxx>
 #include <o3tl/string_view.hxx>
 #include <unotools/datetime.hxx>
 #include <unotools/lingucfg.hxx>
 #include <unotools/linguprops.hxx>
+#include <unotools/pathoptions.hxx>
 #include <unotools/tempfile.hxx>
 #include <osl/file.hxx>
 #include <vcl/graph.hxx>
@@ -8214,6 +8218,222 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testAcceptTrackedChangeOutsideChangeK
     // Then nothing is accepted and the tracked insertion stays in the document:
     CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(1), rRedlineTable.size());
     CPPUNIT_ASSERT_EQUAL(u"abcdef"_ustr, getParagraph(1)->getString());
+}
+
+namespace
+{
+// A policy in the user profile, in which a label needs only its classification, for as long as
+// the object lives.
+class ProvisionedLabelPolicy
+{
+    OUString m_aFile;
+
+public:
+    ProvisionedLabelPolicy()
+    {
+        const OUString aDir = SvtPathOptions().SubstituteVariable(u"$(userurl)/spif"_ustr);
+        osl::Directory::createPath(aDir);
+        m_aFile = aDir + "/policy.xml";
+        SvFileStream aStream(m_aFile, StreamMode::WRITE | StreamMode::TRUNC);
+        aStream.WriteOString(
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>"
+            "<spif:SPIF xmlns:spif=\"http://www.xmlspif.org/spif\" schemaVersion=\"1.0\" "
+            "version=\"1\">"
+            "<spif:securityPolicyId name=\"Approval Policy\" id=\"1.2.3.7\" />"
+            "<spif:securityClassifications>"
+            "<spif:securityClassification name=\"OFFICIAL\" lacv=\"1\" hierarchy=\"1\" "
+            "obsolete=\"false\" />"
+            "</spif:securityClassifications>"
+            "<spif:securityCategoryTagSets>"
+            "<spif:securityCategoryTagSet name=\"Tags\" id=\"1.2.3.7.0\">"
+            "<spif:securityCategoryTag name=\"Group 1\" tagType=\"enumerated\" "
+            "enumType=\"permissive\" singleSelection=\"false\">"
+            "<spif:tagCategory name=\"G1C1\" lacv=\"1\" obsolete=\"false\" />"
+            "</spif:securityCategoryTag>"
+            "</spif:securityCategoryTagSet>"
+            "</spif:securityCategoryTagSets>"
+            "</spif:SPIF>");
+    }
+
+    ~ProvisionedLabelPolicy() { osl::File::remove(m_aFile); }
+};
+
+// The window id of the dialog that is open, or an empty string when none is.
+OUString openDialogId()
+{
+    for (vcl::Window* pWindow = Application::GetFirstTopLevelWindow(); pWindow;
+         pWindow = Application::GetNextTopLevelWindow(pWindow))
+    {
+        vcl::Window* pDialog = pWindow->GetWindow(GetWindowType::Client);
+        if (pDialog && pDialog->IsDialog())
+            return OUString::number(static_cast<sal_uInt64>(pDialog->GetKitWindowId()));
+    }
+    return OUString();
+}
+
+// Clicks the button rButton of the dialog, which answers nResponse, as a client does.
+void clickButton(const OUString& rDialogId, const OUString& rButton, int nResponse)
+{
+    StringMap aClick{ { u"type"_ustr, u"responsebutton"_ustr },
+                      { u"cmd"_ustr, u"click"_ustr },
+                      { u"data"_ustr, OUString::number(nResponse) } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(rDialogId, rButton, aClick));
+    Scheduler::ProcessEventsToIdle();
+}
+
+void clickOk(const OUString& rDialogId) { clickButton(rDialogId, u"ok"_ustr, RET_OK); }
+
+// The last state of aCommand that rView received, or an empty tree when it received none.
+boost::property_tree::ptree lastState(const SwTestViewCallback& rView, std::string_view aCommand)
+{
+    for (auto it = rView.m_aStateChanges.rbegin(); it != rView.m_aStateChanges.rend(); ++it)
+    {
+        if (!it->startsWith("{"))
+            continue;
+        std::stringstream aStream{ std::string(*it) };
+        boost::property_tree::ptree aTree;
+        boost::property_tree::read_json(aStream, aTree);
+        if (aTree.get<std::string>("commandName", "") == aCommand)
+            return aTree.get_child("state");
+    }
+    return {};
+}
+
+// The id of the last label request that rView received.
+sal_Int32 lastRequestId(const SwTestViewCallback& rView)
+{
+    return lastState(rView, ".uno:SecurityLabelRequest").get<sal_Int32>("requestId", 0);
+}
+}
+
+namespace
+{
+// A document whose embedder decides whether a new security label may be applied, with a policy in
+// which a label needs only its classification.
+class SwSecurityLabelApprovalTest : public SwTiledRenderingTest
+{
+    std::optional<ProvisionedLabelPolicy> m_oPolicy;
+    std::optional<ViewShellDocId> m_oDocId;
+
+protected:
+    void createDocAskingForLabels()
+    {
+        m_oPolicy.emplace();
+        createDoc("tdf114799_highlight.docx");
+        m_oDocId = getSwDocShell()->GetView()->GetDocId();
+        comphelper::COKit::setLabelApprovalRequired(*m_oDocId);
+    }
+
+    // The classification of the document's label, empty when it has none.
+    OUString classification()
+    {
+        return svx::seclabel::readLabelSummary(
+                   uno::Reference<frame::XModel>(mxComponent, uno::UNO_QUERY))
+            .aClassification;
+    }
+
+    // Opens the label dialog and chooses the one classification of the policy, as a client does,
+    // and returns the window id of the dialog.
+    OUString openLabelDialog()
+    {
+        dispatchCommand(mxComponent, u".uno:SecurityLabel"_ustr, {});
+        const OUString sDialogId = openDialogId();
+        CPPUNIT_ASSERT(!sDialogId.isEmpty());
+        StringMap aSelect{ { u"type"_ustr, u"combobox"_ustr },
+                           { u"cmd"_ustr, u"selected"_ustr },
+                           { u"data"_ustr, u"0;OFFICIAL"_ustr } };
+        CPPUNIT_ASSERT(jsdialog::ExecuteAction(sDialogId, u"classification"_ustr, aSelect));
+        Scheduler::ProcessEventsToIdle();
+        return sDialogId;
+    }
+
+    // Sends the embedder's answer in the current view.
+    void answer(sal_Int32 nRequestId, const OUString& rResult)
+    {
+        dispatchCommand(mxComponent, u".uno:SecurityLabelAnswer"_ustr,
+                        { comphelper::makePropertyValue(u"RequestId"_ustr, nRequestId),
+                          comphelper::makePropertyValue(u"Result"_ustr, rResult) });
+    }
+
+public:
+    void tearDown() override
+    {
+        if (m_oDocId)
+            comphelper::COKit::clearLabelApprovalRequired(*m_oDocId);
+        m_oPolicy.reset();
+        SwTiledRenderingTest::tearDown();
+    }
+};
+}
+
+CPPUNIT_TEST_FIXTURE(SwSecurityLabelApprovalTest, testSecurityLabelWaitsForApproval)
+{
+    // Given an OOXML document whose embedder decides whether a new security label may be applied:
+    createDocAskingForLabels();
+    SwTestViewCallback aView;
+    const int nView1 = KitHelper::getCurrentView();
+
+    // When OK is clicked in the label dialog:
+    const OUString sDialogId = openLabelDialog();
+    clickOk(sDialogId);
+
+    // Then the embedder is asked about the label, which the document does not have yet:
+    const sal_Int32 nFirstId = lastRequestId(aView);
+    CPPUNIT_ASSERT(nFirstId != 0);
+    CPPUNIT_ASSERT_EQUAL(
+        std::string("OFFICIAL"),
+        lastState(aView, ".uno:SecurityLabelRequest").get<std::string>("label.classification"));
+    CPPUNIT_ASSERT(classification().isEmpty());
+    CPPUNIT_ASSERT(lastState(aView, ".uno:SecurityLabel").empty());
+
+    // An allowance sent in another view does nothing:
+    KitHelper::createView();
+    answer(nFirstId, u"allowed"_ustr);
+    KitHelper::setView(nView1);
+    CPPUNIT_ASSERT(classification().isEmpty());
+
+    // A refusal leaves the dialog open and the document without a label:
+    answer(nFirstId, u"refused"_ustr);
+    CPPUNIT_ASSERT_EQUAL(sDialogId, openDialogId());
+    CPPUNIT_ASSERT(classification().isEmpty());
+
+    // OK asks again, and an answer to the first request is dropped:
+    clickOk(sDialogId);
+    const sal_Int32 nSecondId = lastRequestId(aView);
+    CPPUNIT_ASSERT(nSecondId != nFirstId);
+    answer(nFirstId, u"allowed"_ustr);
+    CPPUNIT_ASSERT(classification().isEmpty());
+
+    // An allowance applies the label and closes the dialog, and the change names the request:
+    answer(nSecondId, u"allowed"_ustr);
+    CPPUNIT_ASSERT_EQUAL(u"OFFICIAL"_ustr, classification());
+    CPPUNIT_ASSERT(openDialogId().isEmpty());
+    CPPUNIT_ASSERT_EQUAL(nSecondId,
+                         lastState(aView, ".uno:SecurityLabel").get<sal_Int32>("requestId", 0));
+}
+
+CPPUNIT_TEST_FIXTURE(SwSecurityLabelApprovalTest, testSecurityLabelAnswerInReadOnlyView)
+{
+    // Given a label dialog that waits for the embedder's answer:
+    createDocAskingForLabels();
+    SwTestViewCallback aView;
+    const OUString sDialogId = openLabelDialog();
+    clickOk(sDialogId);
+    const sal_Int32 nRequestId = lastRequestId(aView);
+
+    // When the view may no longer write before the embedder allows the label:
+    SwView* pView = getSwDocShell()->GetView();
+    pView->SetKitReadOnlyView(true);
+    answer(nRequestId, u"allowed"_ustr);
+    pView->SetKitReadOnlyView(false);
+
+    // Then the document keeps having no label, and the answer reached the dialog. Without it, the
+    // request would still wait, and the same answer in the writable view would apply the label.
+    CPPUNIT_ASSERT(classification().isEmpty());
+    CPPUNIT_ASSERT_EQUAL(sDialogId, openDialogId());
+    answer(nRequestId, u"allowed"_ustr);
+    CPPUNIT_ASSERT(classification().isEmpty());
+    clickButton(sDialogId, u"cancel"_ustr, RET_CANCEL);
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

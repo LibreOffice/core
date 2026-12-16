@@ -23,10 +23,12 @@ class LabelChangeTest : public CppUnit::TestFixture
 {
     void testCategoriesOnlyChange();
     void testRemoved();
+    void testRequest();
 
     CPPUNIT_TEST_SUITE(LabelChangeTest);
     CPPUNIT_TEST(testCategoriesOnlyChange);
     CPPUNIT_TEST(testRemoved);
+    CPPUNIT_TEST(testRequest);
     CPPUNIT_TEST_SUITE_END();
 };
 
@@ -46,12 +48,17 @@ svx::seclabel::LabelSummary makeSummary(const OUString& rClassification,
     return aSummary;
 }
 
-boost::property_tree::ptree readState(const svx::seclabel::LabelChange& rChange)
+boost::property_tree::ptree readMessage(const OString& rMessage)
 {
-    std::stringstream aStream(std::string(svx::seclabel::makeLabelChangeMessage(rChange)));
+    std::stringstream aStream{ std::string(rMessage) };
     boost::property_tree::ptree aTree;
     boost::property_tree::read_json(aStream, aTree);
-    return aTree.get_child("state");
+    return aTree;
+}
+
+boost::property_tree::ptree readState(const svx::seclabel::LabelChange& rChange)
+{
+    return readMessage(svx::seclabel::makeLabelChangeMessage(rChange)).get_child("state");
 }
 
 // The categories of the label rLabel of a message, as "Tag: value value" lines.
@@ -107,6 +114,28 @@ void LabelChangeTest::testRemoved()
     CPPUNIT_ASSERT_EQUAL(std::string("SECRET"),
                          aState.get<std::string>("oldLabel.classification"));
     CPPUNIT_ASSERT_EQUAL(std::string("Releasable To: GBR\n"), categoriesOf(aState, "oldLabel"));
+}
+
+void LabelChangeTest::testRequest()
+{
+    // A request has the fields of a change under its own command name, with its id. A change
+    // names the request only when the embedder was asked.
+    svx::seclabel::LabelChange aChange = svx::seclabel::makeLabelChange(
+        makeSummary(u"SECRET"_ustr, { u"GBR"_ustr }), makeSummary(u"SECRET"_ustr, { u"USA"_ustr }));
+    CPPUNIT_ASSERT(!readState(aChange).get_child_optional("requestId"));
+
+    aChange.nRequestId = 7;
+    const boost::property_tree::ptree aRequest
+        = readMessage(svx::seclabel::makeLabelRequestMessage(aChange));
+    CPPUNIT_ASSERT_EQUAL(std::string(".uno:SecurityLabelRequest"),
+                         aRequest.get<std::string>("commandName"));
+    const boost::property_tree::ptree& rState = aRequest.get_child("state");
+    CPPUNIT_ASSERT_EQUAL(7, rState.get<int>("requestId"));
+    CPPUNIT_ASSERT_EQUAL(std::string("changed"), rState.get<std::string>("action"));
+    CPPUNIT_ASSERT_EQUAL(std::string("SECRET RELEASABLE"), rState.get<std::string>("marking"));
+    CPPUNIT_ASSERT_EQUAL(std::string("Releasable To: USA\n"), categoriesOf(rState, "label"));
+    CPPUNIT_ASSERT_EQUAL(std::string("Releasable To: GBR\n"), categoriesOf(rState, "oldLabel"));
+    CPPUNIT_ASSERT_EQUAL(7, readState(aChange).get<int>("requestId"));
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(LabelChangeTest);

@@ -91,6 +91,8 @@ void SwSecurityLabelTarget::clearMarkings()
     m_rSh.SetWatermark(SfxWatermarkItem()); // empty text clears the watermark
 }
 
+SfxViewShell* SwSecurityLabelTarget::getView() const { return &m_rSh.GetView(); }
+
 void SwSecurityLabelTarget::notify(const svx::seclabel::LabelChange& rChange)
 {
     svx::seclabel::notifyLabelChange(m_rSh.GetView(), rChange);

@@ -2008,6 +2008,10 @@
 #define RID_SVXSTR_SECLABEL_HINT_ATLEAST      NC_("RID_SVXSTR_SECLABEL_HINT_ATLEAST", "select at least %1")
 #define RID_SVXSTR_SECLABEL_HINT_ATMOST       NC_("RID_SVXSTR_SECLABEL_HINT_ATMOST", "select at most %1")
 #define RID_SVXSTR_SECLABEL_HINT_RANGE        NC_("RID_SVXSTR_SECLABEL_HINT_RANGE", "select %1 to %2")
+#define RID_SVXSTR_SECLABEL_CHECKING          NC_("RID_SVXSTR_SECLABEL_CHECKING", "Checking whether you may set this security label…")
+#define RID_SVXSTR_SECLABEL_REFUSED           NC_("RID_SVXSTR_SECLABEL_REFUSED", "You may not set this security label. The document was not changed.")
+#define RID_SVXSTR_SECLABEL_NOT_CHECKED       NC_("RID_SVXSTR_SECLABEL_NOT_CHECKED", "The security label could not be checked, so the document was not changed. Try again later.")
+#define RID_SVXSTR_SECLABEL_READONLY          NC_("RID_SVXSTR_SECLABEL_READONLY", "You can no longer edit this document, so its security label was not changed.")
 
 #endif
 

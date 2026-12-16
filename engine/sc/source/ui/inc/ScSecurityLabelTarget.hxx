@@ -29,6 +29,7 @@ public:
     }
 
     cpo::uno::Reference<css::frame::XModel> getModel() const override;
+    SfxViewShell* getView() const override;
     void applyMarking(const svx::seclabel::LabelPlacement& rPlacement) override;
     void clearMarkings() override;
     void notify(const svx::seclabel::LabelChange& rChange) override;

@@ -37,6 +37,25 @@ void putLabel(tools::JsonWriter& rJson, std::string_view aName, const OUString& 
             rJson.putSimpleValue(rValue);
     }
 }
+
+OString makeMessage(const LabelChange& rChange, std::string_view aCommandName)
+{
+    tools::JsonWriter aJson;
+    aJson.put("commandName", aCommandName);
+    {
+        auto aState = aJson.startNode("state");
+        aJson.put("action", rChange.aAction);
+        aJson.put("marking", rChange.aMarking);
+        aJson.put("classification", rChange.aClassification);
+        putLabel(aJson, "label", rChange.aClassification, rChange.aCategories);
+        aJson.put("oldMarking", rChange.aOldMarking);
+        aJson.put("oldClassification", rChange.aOldClassification);
+        putLabel(aJson, "oldLabel", rChange.aOldClassification, rChange.aOldCategories);
+        if (rChange.nRequestId)
+            aJson.put("requestId", rChange.nRequestId);
+    }
+    return aJson.finishAndGetAsOString();
+}
 }
 
 SecurityLabelTarget::~SecurityLabelTarget() {}
@@ -65,19 +84,13 @@ OString makeLabelChangeMessage(const LabelChange& rChange)
     // state.marking (empty => hide) and fires a Security_Label_Changed postMessage from
     // state.action + old/new. wsd broadcasts this to every session. label and oldLabel hold the
     // whole label, for readers that need more than its marking.
-    tools::JsonWriter aJson;
-    aJson.put("commandName", ".uno:SecurityLabel");
-    {
-        auto aState = aJson.startNode("state");
-        aJson.put("action", rChange.aAction);
-        aJson.put("marking", rChange.aMarking);
-        aJson.put("classification", rChange.aClassification);
-        putLabel(aJson, "label", rChange.aClassification, rChange.aCategories);
-        aJson.put("oldMarking", rChange.aOldMarking);
-        aJson.put("oldClassification", rChange.aOldClassification);
-        putLabel(aJson, "oldLabel", rChange.aOldClassification, rChange.aOldCategories);
-    }
-    return aJson.finishAndGetAsOString();
+    return makeMessage(rChange, ".uno:SecurityLabel");
+}
+
+OString makeLabelRequestMessage(const LabelChange& rChange)
+{
+    // The same fields, so the embedder reads a request as it reads a change.
+    return makeMessage(rChange, ".uno:SecurityLabelRequest");
 }
 
 void notifyLabelChange(SfxViewShell& rView, const LabelChange& rChange)
@@ -86,6 +99,14 @@ void notifyLabelChange(SfxViewShell& rView, const LabelChange& rChange)
         return;
 
     rView.viewCallback(COKitCallbackType::STATE_CHANGED, makeLabelChangeMessage(rChange));
+}
+
+void requestLabelChange(SfxViewShell& rView, const LabelChange& rChange)
+{
+    if (!comphelper::COKit::isActive())
+        return;
+
+    rView.viewCallback(COKitCallbackType::STATE_CHANGED, makeLabelRequestMessage(rChange));
 }
 }
 
