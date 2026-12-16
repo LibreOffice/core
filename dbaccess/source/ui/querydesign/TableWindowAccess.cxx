@@ -21,10 +21,13 @@
 #include <TableWindow.hxx>
 #include <TableWindowListBox.hxx>
 #include <JoinTableView.hxx>
+
+#include <comphelper/sequence.hxx>
+#include <vcl/vclevent.hxx>
+
 #include <com/sun/star/accessibility/AccessibleRole.hpp>
 #include <com/sun/star/accessibility/AccessibleRelationType.hpp>
 #include <com/sun/star/lang/IndexOutOfBoundsException.hpp>
-#include <vcl/vclevent.hxx>
 
 namespace dbaui
 {
@@ -198,8 +201,8 @@ namespace dbaui
                 aRelations.push_back(xAccessible);
             }
 
-            Sequence<Reference<css::accessibility::XAccessible>> aSeq(aRelations.data(), aRelations.size());
-            return AccessibleRelation(AccessibleRelationType_CONTROLLER_FOR, aSeq);
+            return AccessibleRelation(AccessibleRelationType_CONTROLLER_FOR,
+                                      comphelper::containerToSequence(aRelations));
         }
         return AccessibleRelation();
     }
