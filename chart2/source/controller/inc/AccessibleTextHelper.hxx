@@ -30,15 +30,8 @@ namespace chart
 
 class DrawViewWrapper;
 
-namespace impl
-{
-typedef comphelper::WeakComponentImplHelper<
-        css::accessibility::XAccessibleContext >
-    AccessibleTextHelper_Base;
-}
-
-class AccessibleTextHelper final :
-        public impl::AccessibleTextHelper_Base
+class AccessibleTextHelper final
+    : public comphelper::WeakComponentImplHelper<css::accessibility::XAccessibleContext>
 {
 public:
     explicit AccessibleTextHelper( DrawViewWrapper * pDrawViewWrapper );
