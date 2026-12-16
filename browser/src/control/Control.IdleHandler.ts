@@ -68,7 +68,7 @@ class IdleHandler {
 	_activate() {
 		window.app.console.debug('IdleHandler: _activate()');
 
-		if (this._serverRecycling || this._documentIdle) {
+		if (this._serverRecycling || this._documentIdle || this.map._fatal) {
 			return false;
 		}
 

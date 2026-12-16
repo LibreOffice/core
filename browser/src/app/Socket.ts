@@ -721,12 +721,7 @@ class Socket {
 		// "close: idle" from the server.
 		// Without the timeout, we'd immediately reconnect (because the
 		// "close: idle" was not processed yet).
-		setTimeout(() => {
-			if (!this._reconnecting) {
-				this._reconnecting = true;
-				this._scheduleReconnect();
-			}
-		}, 1 /* ms */);
+		setTimeout(() => this._reconnectAfterClose(), 1 /* ms */);
 
 		if (this._map.isEditMode()) {
 			this._map.setPermission('view');
@@ -769,6 +764,20 @@ class Socket {
 					}, 0);
 				};
 			}
+		}
+	}
+
+	// Connects again once the messages that arrived before the close are handled, unless
+	// one of them was a fatal error, which ends the session.
+	private _reconnectAfterClose(): void {
+		if (this._slurpQueue.length > 0) {
+			setTimeout(() => this._reconnectAfterClose(), 1 /* ms */);
+			return;
+		}
+		if (this._map._fatal) return;
+		if (!this._reconnecting) {
+			this._reconnecting = true;
+			this._scheduleReconnect();
 		}
 	}
 
@@ -2759,8 +2768,9 @@ class Socket {
 			}, 3000);
 		}
 
-		// Close any open dialogs first.
-		this._map.uiManager.closeAll();
+		// Close any open dialogs first. The reason for a fatal error stays.
+		if (this._map._fatal) this._map.fire('closealldialogs');
+		else this._map.uiManager.closeAll();
 
 		if (textMsg === 'idle' || textMsg === 'oom') {
 			app.idleHandler._dim();
