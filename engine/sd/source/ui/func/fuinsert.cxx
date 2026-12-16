@@ -53,6 +53,7 @@
 #include <vcl/transfer.hxx>
 #include <svl/urlbmk.hxx>
 #include <svx/svdobj.hxx>
+#include <svx/svdomedia.hxx>
 #include <svx/svdograf.hxx>
 #include <svx/svdoole2.hxx>
 #include <sot/formats.hxx>
@@ -778,7 +779,11 @@ void FuInsertAVMedia::DoExecute( SfxRequest& rReq )
         aPrefSize = ::avmedia::MediaWindow::readVideoSize(aURL);
     }
 
-    InsertMediaURL(aURL, aPrefSize, bLink);
+    // The result of the command is the id of the new media object, as the presentation info
+    // gives it.
+    if (SdrMediaObj* pMediaObj = InsertMediaURL(aURL, aPrefSize, bLink))
+        rReq.SetReturnValue(
+            SfxStringItem(rReq.GetSlot(), OUString::number(pMediaObj->GetUniqueID())));
 
 #else
     (void)rReq;
@@ -786,7 +791,8 @@ void FuInsertAVMedia::DoExecute( SfxRequest& rReq )
 }
 
 #if HAVE_FEATURE_AVMEDIA
-void FuInsertAVMedia::InsertMediaURL(const OUString& rURL, const Size& rPrefSize, bool bLink)
+SdrMediaObj* FuInsertAVMedia::InsertMediaURL(const OUString& rURL, const Size& rPrefSize,
+                                             bool bLink)
 {
     if( mpWindow )
         mpWindow->EnterWait();
@@ -829,10 +835,11 @@ void FuInsertAVMedia::InsertMediaURL(const OUString& rURL, const Size& rPrefSize
         aPos.AdjustY( -(aSize.Height() >> 1) );
     }
 
-    mpView->InsertMediaURL(rURL, nAction, aPos, aSize, bLink);
+    SdrMediaObj* pMediaObj = mpView->InsertMediaURL(rURL, nAction, aPos, aSize, bLink);
 
     if( mpWindow )
         mpWindow->LeaveWait();
+    return pMediaObj;
 }
 #endif
 

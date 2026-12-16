@@ -313,7 +313,7 @@ SdrGrafObj* View::InsertGraphic( const Graphic& rGraphic, sal_Int8& rAction,
     return pNewGrafObj.get();
 }
 
-void View::InsertMediaURL( const OUString& rMediaURL, sal_Int8& rAction,
+SdrMediaObj* View::InsertMediaURL( const OUString& rMediaURL, sal_Int8& rAction,
                                    const Point& rPos, const Size& rSize,
                                    bool const bLink )
 {
@@ -328,9 +328,9 @@ void View::InsertMediaURL( const OUString& rMediaURL, sal_Int8& rAction,
                 GetDoc().GetObjectShell()->GetModel());
 #if HAVE_FEATURE_AVMEDIA
         bool const bRet = ::avmedia::EmbedMedia(xModel, rMediaURL, realURL);
-        if (!bRet) { return; }
+        if (!bRet) { return nullptr; }
 #else
-        return;
+        return nullptr;
 #endif
     }
 
@@ -339,6 +339,7 @@ void View::InsertMediaURL( const OUString& rMediaURL, sal_Int8& rAction,
     // The user picked this media file, so its external reference is allowed without asking again.
     if (bLink && pMediaObj)
         pMediaObj->setLinkAllowed(true);
+    return pMediaObj;
 }
 
 SdrMediaObj* View::InsertMediaObj( const OUString& rMediaURL, sal_Int8& rAction,

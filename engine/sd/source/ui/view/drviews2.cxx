@@ -661,12 +661,13 @@ void removeVideoBackground(SdDrawDocument& rDoc, SdPage& rMasterPage)
 }
 
 #if HAVE_FEATURE_AVMEDIA
-// The video covers the whole page under everything else on it, and plays muted in a loop.
-void insertVideoBackground(SdDrawDocument& rDoc, SdPage& rMasterPage, const OUString& rURL)
+// The video covers the whole page under everything else on it, and plays muted in a loop. The
+// result is the new video, or nullptr when the file could not be embedded.
+SdrMediaObj* insertVideoBackground(SdDrawDocument& rDoc, SdPage& rMasterPage, const OUString& rURL)
 {
     OUString aEmbeddedURL;
     if (!avmedia::EmbedMedia(rDoc.GetDocSh()->GetModel(), rURL, aEmbeddedURL))
-        return;
+        return nullptr;
 
     rtl::Reference<SdrMediaObj> xVideo
         = new SdrMediaObj(rDoc, ::tools::Rectangle(Point(), rMasterPage.GetSize()));
@@ -678,6 +679,7 @@ void insertVideoBackground(SdDrawDocument& rDoc, SdPage& rMasterPage, const OUSt
     Reference<beans::XPropertySet> xProperties(xVideo->getUnoShape(), UNO_QUERY_THROW);
     xProperties->setPropertyValue(u"Loop"_ustr, Any(true));
     xProperties->setPropertyValue(u"Mute"_ustr, Any(true));
+    return xVideo.get();
 }
 
 // The video shape with this unique id on any slide or slide master of the document, or nullptr.
@@ -4216,7 +4218,11 @@ void DrawViewShell::FuTemporary(SfxRequest& rReq)
                 SdPage& rMasterPage = masterPageOf(*pPage);
                 rDoc.BegUndo(SdResId(STR_UNDO_INSERT_VIDEO_BACKGROUND));
                 removeVideoBackground(rDoc, rMasterPage);
-                insertVideoBackground(rDoc, rMasterPage, aURL);
+                // The result of the command is the id of the new video, as the presentation
+                // info gives it.
+                if (SdrMediaObj* pVideo = insertVideoBackground(rDoc, rMasterPage, aURL))
+                    rReq.SetReturnValue(SfxStringItem(SID_INSERT_VIDEO_BACKGROUND,
+                                                      OUString::number(pVideo->GetUniqueID())));
                 rDoc.EndUndo();
                 rDoc.SetChanged();
                 GetViewFrame()->GetBindings().Invalidate(SID_REMOVE_VIDEO_BACKGROUND);

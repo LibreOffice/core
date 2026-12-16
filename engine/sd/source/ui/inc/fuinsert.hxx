@@ -22,6 +22,8 @@
 #include <config_features.h>
 #include "fupoor.hxx"
 
+class SdrMediaObj;
+
 namespace sd {
 
 class FuInsertGraphic final
@@ -104,7 +106,8 @@ private:
         SfxRequest& rReq);
 
 #if HAVE_FEATURE_AVMEDIA
-    void InsertMediaURL(const OUString& rURL, const Size& rPrefSize, bool bLink);
+    /// The media object that shows the media, or nullptr when it could not be inserted.
+    SdrMediaObj* InsertMediaURL(const OUString& rURL, const Size& rPrefSize, bool bLink);
 #endif
 };
 } // end of namespace sd

@@ -183,7 +183,8 @@ public:
     SD_DLLPUBLIC SdrGrafObj* InsertGraphic( const Graphic& rGraphic,
                                            sal_Int8& rAction, const Point& rPos,
                                            SdrObject* pSelectedObj, ImageMap const * pImageMap );
-    void                    InsertMediaURL( const OUString& rMediaURL, sal_Int8& rAction,
+    /// The media object that shows the media, or nullptr when it could not be inserted.
+    SdrMediaObj*            InsertMediaURL( const OUString& rMediaURL, sal_Int8& rAction,
                                             const Point& rPos, const Size& rSize,
                                             bool const bLink );
     SdrMediaObj*            InsertMediaObj(const OUString& rURL, sal_Int8& rAction,

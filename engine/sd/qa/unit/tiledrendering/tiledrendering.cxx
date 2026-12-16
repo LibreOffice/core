@@ -87,6 +87,7 @@
 #include <com/sun/star/animations/XAnimateMotion.hpp>
 #include <com/sun/star/animations/XAnimationNode.hpp>
 #include <com/sun/star/animations/XAnimationNodeSupplier.hpp>
+#include <com/sun/star/awt/Size.hpp>
 #include <com/sun/star/awt/XLayoutConstrains.hpp>
 #include <com/sun/star/container/XEnumerationAccess.hpp>
 #include <com/sun/star/drawing/XMasterPagesSupplier.hpp>
@@ -10963,15 +10964,17 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testVectorMotionPaths)
 
 namespace
 {
-/// Keeps the state a dispatched command finished with.
+/// Keeps the state and the result a dispatched command finished with.
 class DispatchResultCatcher : public cppu::WeakImplHelper<css::frame::XDispatchResultListener>
 {
 public:
     sal_Int16 mnState = -1;
+    cpo::uno::Any maResult;
 
     virtual void dispatchFinished(const css::frame::DispatchResultEvent& rEvent) override
     {
         mnState = rEvent.State;
+        maResult = rEvent.Result;
     }
 
     virtual void disposing(const css::lang::EventObject&) override {}
@@ -11006,6 +11009,46 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testDeleteReportsWhetherItDeleted)
     comphelper::dispatchCommand(u".uno:Delete"_ustr, {}, xNothing);
     Scheduler::ProcessEventsToIdle();
     CPPUNIT_ASSERT(sal_Int16(css::frame::DispatchResultState::SUCCESS) != xNothing->mnState);
+}
+
+// A client that inserts a video or a background video is told the id the new video has in the
+// presentation info.
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testMediaInsertGivesVideoId)
+{
+    SdXImpressDocument* pXImpressDocument = createDoc("2slides.odp");
+    const OUString aVideoURL = m_directories.getURLFromSrc(u"/sd/qa/unit/data/video-320x240.webm");
+
+    rtl::Reference<DispatchResultCatcher> xVideo(new DispatchResultCatcher);
+    comphelper::dispatchCommand(
+        u".uno:InsertAVMedia"_ustr,
+        { comphelper::makePropertyValue(u"URL"_ustr, aVideoURL),
+          comphelper::makePropertyValue(u"IsLink"_ustr, false),
+          comphelper::makePropertyValue(u"Size"_ustr, css::awt::Size(320, 240)) },
+        xVideo);
+    Scheduler::ProcessEventsToIdle();
+
+    boost::property_tree::ptree aInfo;
+    readJSON(aInfo, pXImpressDocument->getPresentationInfo());
+    const boost::property_tree::ptree& rSlide = child_at(aInfo, "slides", 0);
+    CPPUNIT_ASSERT_EQUAL(size_t(1), rSlide.get_child("videos").size());
+    CPPUNIT_ASSERT_EQUAL(sal_Int16(css::frame::DispatchResultState::SUCCESS), xVideo->mnState);
+    CPPUNIT_ASSERT_EQUAL(
+        OUString::fromUtf8(child_at(rSlide, "videos", 0).get<std::string>("id")),
+        xVideo->maResult.get<OUString>());
+
+    rtl::Reference<DispatchResultCatcher> xBackground(new DispatchResultCatcher);
+    comphelper::dispatchCommand(u".uno:InsertVideoBackground"_ustr,
+                                { comphelper::makePropertyValue(u"FileName"_ustr, aVideoURL) },
+                                xBackground);
+    Scheduler::ProcessEventsToIdle();
+
+    readJSON(aInfo, pXImpressDocument->getPresentationInfo());
+    const boost::property_tree::ptree& rMasterVideos
+        = child_at(aInfo, "slides", 0).get_child("masterVideos");
+    CPPUNIT_ASSERT_EQUAL(size_t(1), rMasterVideos.size());
+    CPPUNIT_ASSERT_EQUAL(
+        OUString::fromUtf8(rMasterVideos.begin()->second.get<std::string>("id")),
+        xBackground->maResult.get<OUString>());
 }
 
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testCreateTextInRectangle)
