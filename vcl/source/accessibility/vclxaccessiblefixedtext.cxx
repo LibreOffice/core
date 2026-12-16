@@ -19,7 +19,6 @@
 
 #include <accessibility/vclxaccessiblefixedtext.hxx>
 
-#include <comphelper/accessiblecontexthelper.hxx>
 #include <vcl/window.hxx>
 #include <com/sun/star/accessibility/AccessibleStateType.hpp>
 

@@ -19,7 +19,6 @@
 
 #include <accessibility/vclxaccessibledropdowncombobox.hxx>
 
-#include <comphelper/sequence.hxx>
 #include <vcl/vclevent.hxx>
 
 

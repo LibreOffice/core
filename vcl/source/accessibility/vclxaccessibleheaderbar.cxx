@@ -20,7 +20,6 @@
 #include <accessibility/vclxaccessibleheaderbar.hxx>
 #include <accessibility/vclxaccessibleheaderbaritem.hxx>
 
-#include <comphelper/accessiblecontexthelper.hxx>
 #include <o3tl/safeint.hxx>
 #include <vcl/headbar.hxx>
 #include <com/sun/star/lang/IndexOutOfBoundsException.hpp>

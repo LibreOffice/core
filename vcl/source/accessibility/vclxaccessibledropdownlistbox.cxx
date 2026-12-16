@@ -18,7 +18,6 @@
  */
 
 #include <accessibility/vclxaccessibledropdownlistbox.hxx>
-#include <comphelper/sequence.hxx>
 
 using namespace ::com::sun::star;
 using namespace ::com::sun::star::uno;

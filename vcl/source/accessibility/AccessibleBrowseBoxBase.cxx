@@ -19,7 +19,6 @@
 
 #include <utility>
 #include <vcl/accessibletableprovider.hxx>
-#include <cppuhelper/supportsservice.hxx>
 
 #include <com/sun/star/accessibility/AccessibleEventId.hpp>
 #include <com/sun/star/accessibility/AccessibleRole.hpp>

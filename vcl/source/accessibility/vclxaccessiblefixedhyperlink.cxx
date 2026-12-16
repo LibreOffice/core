@@ -19,8 +19,6 @@
 
 #include <accessibility/vclxaccessiblefixedhyperlink.hxx>
 
-#include <comphelper/accessiblecontexthelper.hxx>
-
 using namespace ::com::sun::star;
 
 VCLXAccessibleFixedHyperlink::VCLXAccessibleFixedHyperlink(vcl::Window* pWindow)

@@ -19,7 +19,6 @@
 
 #include <SvHeaderTabListBox.hxx>
 #include <accessibility/accessibletablistboxtable.hxx>
-#include <svtabbx.hxx>
 
 #include <com/sun/star/accessibility/AccessibleEventId.hpp>
 #include <com/sun/star/accessibility/AccessibleStateType.hpp>

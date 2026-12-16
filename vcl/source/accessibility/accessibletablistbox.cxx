@@ -21,7 +21,6 @@
 #include <accessibility/accessibletablistbox.hxx>
 #include <accessibility/accessibletablistboxtable.hxx>
 
-#include <svtabbx.hxx>
 
 #include <com/sun/star/lang/IndexOutOfBoundsException.hpp>
 

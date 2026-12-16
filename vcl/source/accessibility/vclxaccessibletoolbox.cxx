@@ -16,8 +16,6 @@
  *   except in compliance with the License. You may obtain a copy of
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
-#include <string.h>
-
 #include <accessibility/vclxaccessibletoolbox.hxx>
 #include <accessibility/vclxaccessibletoolboxitem.hxx>
 
@@ -29,7 +27,6 @@
 #include <vcl/unohelp.hxx>
 #include <vcl/vclevent.hxx>
 #include <comphelper/accessiblecontexthelper.hxx>
-#include <comphelper/sequence.hxx>
 
 using namespace ::comphelper;
 using namespace ::com::sun::star;

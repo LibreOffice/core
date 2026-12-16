@@ -30,7 +30,6 @@
 #include <vcl/tabpage.hxx>
 #include <vcl/vclevent.hxx>
 
-#include <vector>
 
 using namespace ::com::sun::star;
 using namespace ::com::sun::star::uno;
