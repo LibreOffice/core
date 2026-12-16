@@ -653,8 +653,8 @@ RHINO_TARBALL := rhino-1.7.15.1.zip
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
-SKIA_SHA256SUM := d8ae87d86ac1cd665777ac83fdcd5d162712806511bad475182261f92fbe1ce9
-SKIA_TARBALL := skia-m150-31238c6efe24011a423df82c2816876f700cf58b.tar.xz
+SKIA_SHA256SUM := 6ff6069c2670c5b381c6ab54cfdc4af7893b8e8ad573eb1f23c55ec1e0c75016
+SKIA_TARBALL := skia-m150-9c25413882d800f8c621c1528fafdee94cbcc233.tar.xz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
