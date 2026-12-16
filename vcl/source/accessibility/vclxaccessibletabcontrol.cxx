@@ -307,7 +307,7 @@ Reference< XAccessible > VCLXAccessibleTabControl::getAccessibleChild( sal_Int64
     return implGetAccessibleChild( i );
 }
 
-Reference< XAccessible > VCLXAccessibleTabControl::implGetAccessibleChild( sal_Int64 i )
+rtl::Reference<VCLXAccessibleTabPage> VCLXAccessibleTabControl::implGetAccessibleChild(sal_Int64 i)
 {
     rtl::Reference< VCLXAccessibleTabPage > xChild = m_aAccessibleChildren[i];
     if ( !xChild.is() )

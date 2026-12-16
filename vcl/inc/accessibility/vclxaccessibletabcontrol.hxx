@@ -41,7 +41,7 @@ private:
     AccessibleChildren      m_aAccessibleChildren;
     VclPtr<TabControl>      m_pTabControl;
 
-    css::uno::Reference< css::accessibility::XAccessible > implGetAccessibleChild( sal_Int64 i );
+    rtl::Reference<VCLXAccessibleTabPage> implGetAccessibleChild(sal_Int64 i);
     bool implIsAccessibleChildSelected( sal_Int32 nChildIndex );
 
 
