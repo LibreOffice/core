@@ -1169,7 +1169,8 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 						obj.list,
 						obj.table,
 						obj.area,
-						parseInt(obj.contextOnly) > 0);
+						parseInt(obj.contextOnly) > 0,
+						obj.paragraphId);
 				}
 			}
 			else if (textMsg.startsWith('a11ycaretchanged:')) {
@@ -1210,7 +1211,7 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 					obj.content, parseInt(obj.position), parseInt(obj.start), parseInt(obj.end),
 					obj.before, obj.after, obj.beforeRects, obj.afterRects, obj.headingLevel,
 					obj.beforeLevels, obj.afterLevels, cool.inlineElements(obj), obj.list, obj.table,
-					obj.area, parseInt(obj.listPrefixLength) || 0);
+					obj.area, obj.paragraphId);
 			}
 			else if (textMsg.startsWith('a11ycaretposition:')) {
 				var pos = textMsg.substring('a11ycaretposition:'.length + 1);

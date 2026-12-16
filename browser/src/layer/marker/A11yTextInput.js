@@ -46,8 +46,10 @@ class A11yTextInput extends window.L.TextInput {
 		this._lastSelectionStart = 0;
 		this._lastSelectionEnd = 0;
 		this._listPrefixLength = 0;
-		// the previous message's text, whole and past the numbering
-		this._headingTexts = [];
+		// the previous message's paragraph, see _setParagraphId
+		this._paragraphId = null;
+		this._sameParagraph = false;
+		this._anotherParagraph = false;
 		this._isLeftRightArrow = 0;
 		// inputs no report includes yet, while a caret key is among them: {sequence, step, shift}
 		this._inputsAhead = [];
@@ -651,9 +653,23 @@ class A11yTextInput extends window.L.TextInput {
 			return;
 		}
 
-		const current = this.getPlainTextContent();
 		this._pendingFocusedParagraph = null;
-		const another = current !== '' && content !== '' && content !== current;
+		// NVDA reads the line itself
+		if (window.L.Browser.win && this._lineNavigation && !this._movingToCell
+			&& this._isShown(content, elements)) {
+			this._refreshingParagraph = true;
+			try {
+				this._fillFocusedParagraph(content, pos, start, end, elements);
+			} finally {
+				this._refreshingParagraph = false;
+			}
+			return;
+		}
+		const current = this.getPlainTextContent();
+		// a move to an equal paragraph too, which keeps the elements holding the caret as
+		// any other line or cell move does
+		const another = current !== '' && content !== ''
+			&& (content !== current || this._anotherParagraph);
 		const moved = this._lineNavigation || this._movingToCell;
 		// on Windows the emptied elements hold a zero-width space, which takes the caret in
 		// an empty paragraph
@@ -691,6 +707,12 @@ class A11yTextInput extends window.L.TextInput {
 			if (this._pendingFocusedParagraph === pending)
 				this._flushFocusedParagraph();
 		}));
+	}
+
+	// whether the editable shows the paragraph's markup as it is
+	_isShown(content, elements) {
+		return this._wrapContent(content, elements) === this._filledSource
+			&& this._textArea.innerHTML === this._filledHTML;
 	}
 
 	// whether _setSelectionRange puts the caret at pos in an element with an accessible object
@@ -864,21 +886,23 @@ class A11yTextInput extends window.L.TextInput {
 		super._onFocusBlur(ev);
 	}
 
+	// paragraphId: new for each paragraph the caret goes to, also one equal to the previous
+	// one; absent, as from a test, it sets neither flag
+	_setParagraphId(paragraphId) {
+		const known = paragraphId !== undefined;
+		this._sameParagraph = known && paragraphId === this._paragraphId;
+		this._anotherParagraph = known && paragraphId !== this._paragraphId;
+		this._paragraphId = paragraphId;
+	}
+
 	// for the paragraph's markup, see _wrapReadableContent
-	// content, prefixLength: the paragraph's text and the length of its numbering, to detect a
-	// heading style applied to the paragraph of the previous message
-	_setHeadingLevel(level, content, prefixLength) {
+	_setHeadingLevel(level) {
 		const parsed = parseInt(level) || 0;
-		// the numbering changes with the level; an unnumbered heading reports its first run
-		const texts = [content];
-		if (prefixLength < content.length)
-			texts.push(content.slice(prefixLength));
-		const same = texts.some((text) => this._headingTexts.includes(text));
-		// the caret doesn't move, so no reader announces the new level
-		if (parsed && parsed !== this._headingLevel && content && same)
+		// a heading style applied to the paragraph of the previous message: the caret
+		// doesn't move, so no reader announces the new level
+		if (parsed && parsed !== this._headingLevel && this._sameParagraph)
 			this._announce(_('Heading level {0}').replace('{0}', parsed));
 		this._headingLevel = parsed;
-		this._headingTexts = texts;
 	}
 
 	// Orca rereads the line on the caret move of the new paragraph and cuts a description sent before it.
@@ -960,7 +984,7 @@ class A11yTextInput extends window.L.TextInput {
 	// contextOnly: the paragraph and the caret are as last sent, so the editable keeps its content
 	onAccessibilityFocusChanged(content, pos, start, end, listPrefixLength, force, before, after,
 		beforeRects, afterRects, headingLevel, beforeLevels, afterLevels, elements, list, table, area,
-		contextOnly) {
+		contextOnly, paragraphId) {
 		if (contextOnly) {
 			this._keepCommentDetails(elements, list, table);
 			this._setContextParagraphs(before, after, beforeRects, afterRects, beforeLevels,
@@ -971,7 +995,8 @@ class A11yTextInput extends window.L.TextInput {
 			return;
 		}
 		this._listPrefixLength = listPrefixLength;
-		this._setHeadingLevel(headingLevel, content, listPrefixLength);
+		this._setParagraphId(paragraphId);
+		this._setHeadingLevel(headingLevel);
 		// after the focus returns from a context region, which describes the caret again
 		this._endContextJump();
 		this._updateArea(area);
@@ -998,9 +1023,10 @@ class A11yTextInput extends window.L.TextInput {
 
 	// elements: cool.ParagraphInlineElements
 	setA11yFocusedParagraph(content, pos, start, end, before, after, beforeRects, afterRects, headingLevel,
-		beforeLevels, afterLevels, elements, list, table, area, listPrefixLength) {
+		beforeLevels, afterLevels, elements, list, table, area, paragraphId) {
 		this._contextPending = Math.max(0, (this._contextPending || 0) - 1);
-		this._setHeadingLevel(headingLevel, content, listPrefixLength);
+		this._setParagraphId(paragraphId);
+		this._setHeadingLevel(headingLevel);
 		this._updateArea(area);
 		this._keepCommentDetails(elements, list, table);
 		if (this._isComposing) {
@@ -2287,8 +2313,8 @@ class A11yTextInput extends window.L.TextInput {
 			paragraph.beforeLevels, paragraph.afterLevels, elements);
 		this._setContextList(paragraph.list);
 		this._setContextTable(paragraph.table);
-		this._setHeadingLevel(paragraph.headingLevel, paragraph.content,
-			parseInt(paragraph.listPrefixLength) || 0);
+		this._setParagraphId(paragraph.paragraphId);
+		this._setHeadingLevel(paragraph.headingLevel);
 		// as on Up or Down, Orca reads nothing of the cell when its caret's object goes
 		this._movingToCell = true;
 		try {

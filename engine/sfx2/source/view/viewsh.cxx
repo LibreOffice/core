@@ -2535,6 +2535,8 @@ class KitDocumentFocusListener :
     // the paragraphs around the caret stop before a paragraph that is not laid out yet
     mutable bool m_bWindowEndsBeforeNotLaidOut = false;
     uno::Reference<accessibility::XAccessibleText> m_xFocusedText;
+    // a new number for each paragraph the caret goes to, see updateParagraphInfo
+    sal_Int32 m_nParagraphId = 0;
     uno::Reference<accessibility::XAccessibleTable> m_xLastTable;
     OUString m_sSelectedText;
     bool m_bIsEditingCell;
@@ -2674,6 +2676,7 @@ void KitDocumentFocusListener::paragraphPropertiesToTree(boost::property_tree::p
 {
     bool bLeftToRight = m_nCaretPosition == m_nSelectionEnd;
     aPayloadTree.put("content", m_sFocusedParagraph.toUtf8().getStr());
+    aPayloadTree.put("paragraphId", m_nParagraphId);
     aPayloadTree.put("position", m_nCaretPosition);
     aPayloadTree.put("start", bLeftToRight ? m_nSelectionStart : m_nSelectionEnd);
     aPayloadTree.put("end", bLeftToRight ? m_nSelectionEnd : m_nSelectionStart);
@@ -3347,6 +3350,11 @@ bool KitDocumentFocusListener::updateParagraphInfo(const uno::Reference<css::acc
                 m_nSelectionStart = m_nSelectionEnd = -1;
         }
 
+        // a move to an empty heading and a heading style applied to an empty paragraph are
+        // otherwise alike
+        const bool bAnotherParagraph = m_xFocusedText != xAccText;
+        if (bAnotherParagraph)
+            ++m_nParagraphId;
         // the caret's paragraph, even when it equals the previous one
         m_xFocusedText = xAccText;
 
@@ -3362,8 +3370,8 @@ bool KitDocumentFocusListener::updateParagraphInfo(const uno::Reference<css::acc
             = m_pViewShell ? m_pViewShell->getKitParagraphContentControls(xAccText)
                            : std::vector<SfxParagraphContentControl>();
         std::vector<ParagraphError> aErrors = collectErrors(xAccText);
-        if (m_sFocusedParagraph != sText || m_nHeadingLevel != nHeadingLevel || m_eArea != eArea
-            || m_aFocusedLinks != aLinks || m_aFocusedImages != aImages
+        if (bAnotherParagraph || m_sFocusedParagraph != sText || m_nHeadingLevel != nHeadingLevel
+            || m_eArea != eArea || m_aFocusedLinks != aLinks || m_aFocusedImages != aImages
             || m_aFocusedComments != aComments || m_aFocusedContentControls != aContentControls
             || m_aFocusedFormats != aFormats || m_aFocusedChanges != aChanges
             || m_aFocusedErrors != aErrors)

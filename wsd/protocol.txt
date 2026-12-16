@@ -2383,10 +2383,11 @@ a11yfocuschanged: <payload>
 
     Sent while screen reader support is on:
     - when the view starts with screen reader support on;
-    - when the accessibility focus goes to another paragraph, or the
-      paragraph that has it changes, and its text, headingLevel, area,
-      links, formats, changes, images, comments or contentControls differ
-      from what was last sent;
+    - when the accessibility focus goes to another paragraph, even one
+      equal to the last one sent;
+    - when the paragraph that has it changes, and its text, headingLevel,
+      area, links, formats, changes, images, comments or contentControls
+      differ from what was last sent;
     - when editing the text of a selected shape or a spreadsheet cell
       starts, and when editing a cell ends;
     - when text is selected in a formula being edited, such as a cell
@@ -2402,12 +2403,15 @@ a11yfocuschanged: <payload>
     of the accessible text of a paragraph. The payload is a paragraph
     object:
 
-        {"content": "<text>", "position": "<offset>", "start": "<offset>",
+        {"content": "<text>", "paragraphId": "<number>",
+         "position": "<offset>", "start": "<offset>",
          "end": "<offset>", ...}
 
-    content is the accessible text of the paragraph, position the caret,
-    start and end the selection as for a11ytextselectionchanged. These
-    members follow only where they have a value:
+    content is the accessible text of the paragraph, paragraphId a number
+    that changes whenever the accessibility focus goes to another
+    paragraph, and may change for the same one, position the caret, start
+    and end the selection as for a11ytextselectionchanged. These members
+    follow only where they have a value:
 
     listPrefixLength: the length of the bullet or number at the start of
         content.

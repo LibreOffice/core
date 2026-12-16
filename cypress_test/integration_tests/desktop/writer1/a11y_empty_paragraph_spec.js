@@ -1,10 +1,17 @@
-/* global describe expect it cy before require */
+/* global describe expect it cy before afterEach require */
 
 const helper = require('../../common/helper');
 const a11yHelper = require('../../common/a11y_helper');
 
 describe(['tagdesktop'], 'Empty paragraphs for the reader', { testIsolation: false }, function () {
 	let win;
+	let wasWindows;
+
+	afterEach(function () {
+		if (wasWindows !== undefined)
+			win.L.Browser.win = wasWindows;
+		wasWindows = undefined;
+	});
 
 	function press(keys) {
 		helper.typeIntoDocument(keys);
@@ -155,7 +162,7 @@ describe(['tagdesktop'], 'Empty paragraphs for the reader', { testIsolation: fal
 		});
 	});
 
-	it('a heading style applied to an empty paragraph makes its element a heading', function () {
+	it('a heading style on an empty paragraph: announced, its element a heading', function () {
 		function applyStyle(style) {
 			cy.then(function () {
 				win.app.map.sendUnoCommand('.uno:StyleApply', {
@@ -170,10 +177,11 @@ describe(['tagdesktop'], 'Empty paragraphs for the reader', { testIsolation: fal
 		cy.then(function () {
 			paragraph = getParagraphElement();
 		});
-		applyStyle('Heading 2');
+		// the caret doesn't move, so the level is announced
+		expectAnnounced(function () { applyStyle('Heading 2'); }, ['Heading level 2']);
 		expectHeading('2');
 		expectEmptyLine('heading', 'in the new heading');
-		applyStyle('Standard');
+		expectAnnounced(function () { applyStyle('Standard'); }, []);
 		cy.cGet('#readable-content > [role="heading"]').should('not.exist');
 		expectEmptyLine('paragraph', 'back in a paragraph');
 		cy.then(function () {
@@ -249,6 +257,85 @@ describe(['tagdesktop'], 'Empty paragraphs for the reader', { testIsolation: fal
 		cy.cGet('#readable-content').then(function ($paragraph) {
 			expect($paragraph.find('[data-anchored]'), 'the image').to.have.length(1);
 			expect($paragraph.find('br'), 'a line').to.have.length(0);
+		});
+	});
+
+	it('a move to a heading with the text of the line left announces nothing', function () {
+		press('{ctrl}{end}');
+		expectEditing('Peach');
+		press('{uparrow}');
+		press('{uparrow}');
+		press('{uparrow}');
+		expectEditing('Twin');
+		cy.cGet('#readable-content > [role="heading"]').should('not.exist');
+		// the reader itself reads the level of a heading the caret moves to
+		expectAnnounced(function () { press('{downarrow}'); }, []);
+		expectHeading('2');
+	});
+
+	it('a move to a line equal to the one left keeps the link with the caret', function () {
+		press('{downarrow}');
+		expectEditing('Peach');
+		cy.cGet('#a11y-context-after').should('contain.text', 'Peach');
+		press('{end}');
+		let paragraph;
+		let link;
+		let atFill = null;
+		let observer;
+		cy.then(function () {
+			paragraph = getParagraphElement();
+			link = paragraph.querySelector('a');
+			expect(link.contains(win.getSelection().focusNode), 'the caret in the link')
+				.to.equal(true);
+			observer = new win.MutationObserver(function () {
+				if (atFill === null && paragraph.firstChild !== link) {
+					atFill = { kept: link.isConnected, text: link.textContent,
+						last: paragraph.lastChild === link };
+				}
+			});
+			observer.observe(paragraph, { childList: true, subtree: true, characterData: true });
+		});
+		press('{downarrow}');
+		cy.then(function () {
+			observer.disconnect();
+			// Orca reads no line when the object holding its caret goes before it handles the move
+			expect(atFill, 'the link left, emptied, after the next line as it came')
+				.to.deep.equal({ kept: true, text: '', last: true });
+		});
+		// the context follows the move: no line comes after the last one
+		cy.cGet('#a11y-context-after').should('not.contain.text', 'Peach');
+	});
+
+	it('on Windows a move to a line shown as it is leaves the line alone', function () {
+		// once the link left in the move before has gone
+		cy.cGet('#readable-content > a').should('have.length', 1);
+		cy.then(function () {
+			wasWindows = win.L.Browser.win;
+			win.L.Browser.win = true;
+		});
+		press('{uparrow}');
+		press('{uparrow}');
+		expectHeading('2');
+		// the heading left stays, emptied, to the next key
+		press('{downarrow}');
+		cy.cGet('#readable-content [role="none"]').should('exist');
+		let paragraph;
+		let link;
+		cy.then(function () {
+			paragraph = getParagraphElement();
+			link = paragraph.querySelector('a');
+		});
+		// a move that empties the element holding NVDA's caret can make it read "blank" in Firefox
+		collectRemoved(function () { return [link]; }, function () {
+			press('{downarrow}');
+			cy.cGet('#a11y-context-after').should('not.contain.text', 'Peach');
+		}).then(function (removed) {
+			expect(removed, 'the link taken out of the editable').to.be.empty;
+			expect(win.document.activeElement, 'the editable focused')
+				.to.equal(win.document.getElementById('clipboard-area'));
+			expect(paragraph.querySelector('a'), 'the same link').to.equal(link);
+			expect(link.contains(win.getSelection().focusNode), 'the caret in it').to.equal(true);
+			expect(paragraph.childNodes.length, 'nothing left beside it').to.equal(1);
 		});
 	});
 });

@@ -4949,6 +4949,50 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yFocusedParagraphBlockQuote)
         aView.m_aA11yFocusedParagraph.get_child("after").begin()->second.get_value<std::string>());
 }
 
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yFocusedParagraphId)
+{
+    // Given three empty paragraphs, the cursor in the first:
+    createDoc();
+    SwTestViewCallback aView;
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->SplitNode();
+    pWrtShell->SplitNode();
+    pWrtShell->GetSfxViewShell()->SetKitAccessibilityState(true);
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    Scheduler::ProcessEventsToIdle();
+
+    // When the cursor moves down to the second one:
+    aView.m_aA11yFocusedParagraph.clear();
+    pWrtShell->Down(/*bSelect=*/false);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then it is reported, although it equals the first one:
+    // Without the fix, no paragraph was reported.
+    const std::string aSecond = aView.m_aA11yFocusedParagraph.get<std::string>("paragraphId", "");
+    CPPUNIT_ASSERT(!aSecond.empty());
+
+    // And when the cursor moves down to the third one:
+    aView.m_aA11yFocusedParagraph.clear();
+    pWrtShell->Down(/*bSelect=*/false);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then that one is reported with another paragraphId:
+    const std::string aThird = aView.m_aA11yFocusedParagraph.get<std::string>("paragraphId", "");
+    CPPUNIT_ASSERT(!aThird.empty());
+    CPPUNIT_ASSERT(aThird != aSecond);
+
+    // And when a heading style is applied to the third one:
+    aView.m_aA11yFocusedParagraph.clear();
+    dispatchCommand(mxComponent, u".uno:StyleApply"_ustr,
+                    { comphelper::makePropertyValue(u"Style"_ustr, u"Heading 2"_ustr),
+                      comphelper::makePropertyValue(u"FamilyName"_ustr, u"ParagraphStyles"_ustr) });
+    Scheduler::ProcessEventsToIdle();
+
+    // Then it is reported as a heading, with the same paragraphId:
+    CPPUNIT_ASSERT_EQUAL(2, aView.m_aA11yFocusedParagraph.get<int>("headingLevel", 0));
+    CPPUNIT_ASSERT_EQUAL(aThird, aView.m_aA11yFocusedParagraph.get<std::string>("paragraphId", ""));
+}
+
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testPasteShapeFromPresentationAtCaret)
 {
     // A shape copied in a presentation and pasted into a text document lands at the caret, on
