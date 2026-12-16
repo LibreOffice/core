@@ -10216,6 +10216,12 @@ static void askToSaveLocally(int tabId, bool hasUploadPending)
         return;
     }
 
+    if (data->fakeClientFd == -1)
+    {
+        LOG_DBG("The editor frame went away after its document was closed");
+        return;
+    }
+
     const std::wstring title = translate("QObject", "Changes not saved");
     const std::wstring text = translate("QObject",
         "The document closed before your latest changes could reach the server. They are still "
@@ -10344,6 +10350,13 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
             // in the part of the window the web view has, and stop once the overlay is up.
             if (WindowState* window = findWindow(data.hWnd))
                 showDropOverlay(*window);
+        }
+        else if (s == L"BYE" && data.mode == DocumentMode::CLOUD_ACCOUNT)
+        {
+            // The editor closed its document, and the account window stays, as on the Mac.
+            LOG_INF("The editor frame closed appDocId " << data.appDocId);
+            endLocalSession(data);
+            data.isModified = false;
         }
         else if (s == L"BYE" || s == L"CLOSE_WINDOW")
         {
