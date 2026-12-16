@@ -104,7 +104,7 @@ SvxGraphCtrlAccessibleContext::getAccessible(const SdrObject* pObj)
             // create a new one and remember in our internal map
             Reference< XShape > xShape( Reference< XShape >::query( const_cast<SdrObject*>(pObj)->getUnoShape() ) );
 
-            AccessibleShapeInfo aShapeInfo(xShape, getAccessibleParentImpl());
+            AccessibleShapeInfo aShapeInfo(xShape, GetAccessibleParent());
             ::accessibility::AccessibleShapeTreeInfo aTreeInfo;
             aTreeInfo.SetSdrView(mpView);
             aTreeInfo.SetWindow(mpControl->GetDrawingArea()->get_ref_device().GetOwnerWindow());
@@ -203,8 +203,7 @@ SvxGraphCtrlAccessibleContext::GetAccessibleChild(sal_Int64 nIndex)
     return getAccessible( getSdrObject( nIndex ) );
 }
 
-rtl::Reference<comphelper::OAccessible>
-SvxGraphCtrlAccessibleContext::getAccessibleParentImpl() const
+rtl::Reference<comphelper::OAccessible> SvxGraphCtrlAccessibleContext::GetAccessibleParent()
 {
     SolarMutexGuard aGuard;
 
@@ -212,11 +211,6 @@ SvxGraphCtrlAccessibleContext::getAccessibleParentImpl() const
         throw DisposedException();
 
     return mpControl->GetDrawingArea()->get_accessible_parent();
-}
-
-rtl::Reference<comphelper::OAccessible> SvxGraphCtrlAccessibleContext::GetAccessibleParent()
-{
-    return getAccessibleParentImpl();
 }
 
 sal_Int16 SAL_CALL SvxGraphCtrlAccessibleContext::getAccessibleRole()
@@ -276,7 +270,7 @@ lang::Locale SAL_CALL SvxGraphCtrlAccessibleContext::getLocale()
 {
     ::SolarMutexGuard aGuard;
 
-    rtl::Reference<comphelper::OAccessible> pParent = getAccessibleParentImpl();
+    rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
     if (pParent.is())
         return pParent->getLocale();
 
