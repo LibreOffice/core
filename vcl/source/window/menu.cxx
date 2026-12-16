@@ -1317,15 +1317,7 @@ rtl::Reference<comphelper::OAccessible> Menu::GetAccessible()
             {
                 rtl::Reference<comphelper::OAccessible> pParent = m_pStartedFrom->GetAccessible();
                 if (pParent.is())
-                {
-                    css::uno::Reference<css::accessibility::XAccessible> xAcc = pParent->getAccessibleChild(i);
-                    if (!xAcc)
-                        return {};
-
-                    rtl::Reference<comphelper::OAccessible> pAccessible = dynamic_cast<comphelper::OAccessible*>(xAcc.get());
-                    assert(pAccessible.is() && "Accessible is not an OAccessible");
-                    return pAccessible;
-                }
+                    return pParent->GetAccessibleChild(i);
             }
         }
     }
