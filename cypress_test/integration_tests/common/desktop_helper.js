@@ -342,7 +342,7 @@ function openQrCodeEditDialog() {
 	helper.getShapeSVGCenter().then(function(center) {
 		cy.cGet('#document-canvas').rightclick(center.x, center.y);
 	});
-	helper.getContextMenuItem('Edit Barcode...').click();
+	helper.getContextMenuItem('Edit QR Code...').click();
 	cy.cGet('.ui-dialog[role="dialog"]:not(.snackbar) textarea').should('be.visible');
 
 	cy.log('<< openQrCodeEditDialog - end');

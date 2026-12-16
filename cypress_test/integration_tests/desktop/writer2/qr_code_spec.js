@@ -29,13 +29,17 @@ describe(['tagdesktop'], 'Edit a QR code', function() {
 		};
 	}
 
-	function openEditDialog(win) {
+	function selectCode(win) {
 		cy.then(function() {
 			var place = middleOfCode(win);
 			cy.cGet('#document-canvas').click(place.x, place.y);
 		});
 		cy.cGet('#test-div-shapeHandlesSection').should('exist');
 		helper.processToIdle(win);
+	}
+
+	function openEditDialog(win) {
+		selectCode(win);
 		desktopHelper.openQrCodeEditDialog();
 	}
 
@@ -57,5 +61,24 @@ describe(['tagdesktop'], 'Edit a QR code', function() {
 		openEditDialog(this.win);
 		cy.cGet('.ui-dialog[role="dialog"]:not(.snackbar) textarea')
 			.should('have.value', 'https://www.collaboraonline.com/office/');
+	});
+
+	it('The context menu names a barcode as a barcode', function() {
+		openEditDialog(this.win);
+		cy.cGet('#choose_type-input').select('Barcode');
+		helper.processToIdle(this.win);
+		cy.cGet('.ui-dialog[role="dialog"]:not(.snackbar) #ok').click();
+		cy.cGet('.ui-dialog[role="dialog"]:not(.snackbar)').should('not.exist');
+		helper.processToIdle(this.win);
+
+		helper.typeIntoDocument('{esc}');
+		cy.cGet('#test-div-shapeHandlesSection').should('not.exist');
+
+		selectCode(this.win);
+		helper.getShapeSVGCenter().then(function(center) {
+			cy.cGet('#document-canvas').rightclick(center.x, center.y);
+		});
+		helper.getContextMenuItem('Edit Barcode...').should('be.visible');
+		helper.getContextMenuItemList().should('not.contain.text', 'QR Code');
 	});
 });

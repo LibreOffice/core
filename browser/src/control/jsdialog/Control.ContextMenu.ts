@@ -824,7 +824,8 @@ class ContextMenuControl extends JSControl {
 					commandName == 'PasteSpecial' ||
 					commandName === 'UpdateCurIndex' ||
 					commandName === 'RemoveTableOf' ||
-					commandName === 'EditCurIndex'
+					commandName === 'EditCurIndex' ||
+					commandName === 'EditQrCode'
 				) {
 					Util.ensureValue(item.text);
 					// These commands have a custom item.text, don't overwrite
