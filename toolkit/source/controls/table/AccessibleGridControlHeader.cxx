@@ -176,8 +176,8 @@ AbsoluteScreenPixelRectangle AccessibleGridControlHeader::implGetBoundingBoxOnSc
 }
 
 // internal helper methods ----------------------------------------------------
-Reference< XAccessible > AccessibleGridControlHeader::implGetChild(
-        sal_Int32 nRow, sal_uInt32 nColumnPos )
+rtl::Reference<comphelper::OAccessible>
+AccessibleGridControlHeader::implGetChild(sal_Int32 nRow, sal_uInt32 nColumnPos)
 {
     if (m_eObjType == AccessibleTableControlObjType::COLUMNHEADERBAR)
     {
