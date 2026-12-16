@@ -550,6 +550,23 @@ CPPUNIT_TEST_FIXTURE(Test, testOleObjectShapeTypeId)
     assertXPath(pXmlDoc, "//w:tbl//mc:Choice//w:object/v:shape", "type", u"_x0000_t75");
 }
 
+CPPUNIT_TEST_FIXTURE(Test, testOleObjectShapeIdUniqueInDocument)
+{
+    // Each OLE object saved to DOCX has its own shape id in the whole document, even when the objects
+    // are in different parts.
+    createSwDoc("2129393649.docx");
+
+    save(TestFilter::DOCX);
+    xmlDocUniquePtr pHeader2 = parseExport(u"word/header2.xml"_ustr);
+    xmlDocUniquePtr pHeader3 = parseExport(u"word/header3.xml"_ustr);
+    const OUString sShapeId2 = getXPath(pHeader2, "//o:OLEObject", "ShapeID");
+    const OUString sShapeId3 = getXPath(pHeader3, "//o:OLEObject", "ShapeID");
+    assertXPath(pHeader2, "//w:object/v:shape", "id", sShapeId2);
+    assertXPath(pHeader3, "//w:object/v:shape", "id", sShapeId3);
+    // Without the fix in place, both objects had the same shape id.
+    CPPUNIT_ASSERT(sShapeId2 != sShapeId3);
+}
+
 } // end of anonymous namespace
 CPPUNIT_PLUGIN_IMPLEMENT();
 
