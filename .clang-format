@@ -32,7 +32,7 @@ PointerBindsToType: true
 ReflowComments: false
 SpacesBeforeTrailingComments: 1
 Cpp11BracedListStyle: false
-Standard:        Cpp11
+Standard:        c++23
 IndentWidth:     4
 TabWidth:        8
 UseTab:          Never
