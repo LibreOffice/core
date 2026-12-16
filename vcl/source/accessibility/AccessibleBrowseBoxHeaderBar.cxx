@@ -288,8 +288,8 @@ sal_Int32 AccessibleBrowseBoxHeaderBar::implGetColumnCount() const
 
 // internal helper methods ----------------------------------------------------
 
-Reference< XAccessible > AccessibleBrowseBoxHeaderBar::implGetChild(
-        sal_Int32 nRow, sal_uInt16 nColumnPos )
+rtl::Reference<comphelper::OAccessible>
+AccessibleBrowseBoxHeaderBar::implGetChild(sal_Int32 nRow, sal_uInt16 nColumnPos)
 {
     return isRowBar() ?
         mpBrowseBox->CreateAccessibleRowHeader( nRow ) :

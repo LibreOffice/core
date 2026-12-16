@@ -154,9 +154,8 @@ private:
     /** Returns the specified row or column. Uses one of the parameters,
         depending on object type.
         @attention  This method requires locked mutex's and a living object.
-        @return  The XAccessible interface of the specified column/row. */
-    css::uno::Reference< css::accessibility::XAccessible >
-    implGetChild( sal_Int32 nRow, sal_uInt16 nColumnPos );
+        @return  The accessible object of the specified column/row. */
+    rtl::Reference<comphelper::OAccessible> implGetChild(sal_Int32 nRow, sal_uInt16 nColumnPos);
 
     /** @attention  This method requires locked mutex's and a living object.
         @return  The absolute child index from the index of selected children.
