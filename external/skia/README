@@ -2,6 +2,7 @@ External package containing skia.
 
 https://skia.org/
 
+You can check the schedule and the LTS versions in https://chromiumdash.appspot.com/schedule
 
 How to update the tarball:
 ==========================
