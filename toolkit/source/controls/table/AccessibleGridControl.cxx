@@ -93,7 +93,6 @@ AccessibleGridControl::getAccessibleChild( sal_Int64 nChildIndex )
     if (!isAlive())
         return {};
 
-    css::uno::Reference< css::accessibility::XAccessible > xChild;
     if (nChildIndex == 0 && m_rTable.HasColumnHeader())
     {
         if (!m_xColumnHeaderBar.is())
@@ -101,26 +100,22 @@ AccessibleGridControl::getAccessibleChild( sal_Int64 nChildIndex )
             m_xColumnHeaderBar = new AccessibleGridControlHeader(
                 this, m_rTable, AccessibleTableControlObjType::COLUMNHEADERBAR);
         }
-        xChild = m_xColumnHeaderBar.get();
+        return m_xColumnHeaderBar;
     }
-    else if (m_rTable.HasRowHeader() && (nChildIndex == 1 || nChildIndex == 0))
+
+    if (m_rTable.HasRowHeader() && (nChildIndex == 1 || nChildIndex == 0))
     {
         if (!m_xRowHeaderBar.is())
         {
             m_xRowHeaderBar = new AccessibleGridControlHeader(
                 this, m_rTable, AccessibleTableControlObjType::ROWHEADERBAR);
         }
-        xChild = m_xRowHeaderBar.get();
+        return m_xRowHeaderBar;
     }
-    else
-    {
-        if (!m_xTable.is())
-        {
-            m_xTable = new AccessibleGridControlTable(this, m_rTable);
-        }
-        xChild = m_xTable.get();
-    }
-    return xChild;
+
+    if (!m_xTable.is())
+        m_xTable = new AccessibleGridControlTable(this, m_rTable);
+    return m_xTable;
 }
 
 
