@@ -151,7 +151,7 @@ public:
     void    SetHashMarkForType(bool bUseHashMarkForType) { m_bUseHashMarkForType = bUseHashMarkForType; }
     void    OverrideShapeIDGen(bool bOverrideShapeIdGeneration,
                             const OString& sShapeIDPrefix = OString());
-    static OString GetVMLShapeTypeDefinition(std::string_view sShapeID, const bool bIsPictureFrame);
+    static OString GetVMLShapeTypeDefinition(sal_Int32 nSptId, bool bIsPictureFrame);
 
 protected:
     /// Add an attribute to the generated <v:shape/> element.

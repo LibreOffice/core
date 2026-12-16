@@ -1032,6 +1032,23 @@ CPPUNIT_TEST_FIXTURE(Test, testDiagramReferenceInMainNamespace)
     assertXPath(pData, "//a:t[.='One']", 1);
 }
 
+CPPUNIT_TEST_FIXTURE(Test, testOleObjectShapeTypeId)
+{
+    // An OLE object is saved to DOCX with the picture frame shape type, and its id has the
+    // "_x0000_t<number>" form. A file with a different kind of id becomes invalid when the
+    // object is in a text box in a table cell.
+    createSwDoc("ole-in-text-box-in-table.doc");
+
+    save(TestFilter::DOCX);
+    xmlDocUniquePtr pXmlDoc = parseExport(u"word/document.xml"_ustr);
+    // Without the fix in place, this test would have failed with
+    // - Expected: _x0000_t75
+    // - Actual  : _x0000_tole_rId2
+    assertXPath(pXmlDoc, "//w:tbl//mc:Choice//w:object/v:shapetype", "id", u"_x0000_t75");
+    assertXPath(pXmlDoc, "//w:tbl//mc:Choice//w:object/v:shapetype", "spt", u"75");
+    assertXPath(pXmlDoc, "//w:tbl//mc:Choice//w:object/v:shape", "type", u"_x0000_t75");
+}
+
 } // end of anonymous namespace
 CPPUNIT_PLUGIN_IMPLEMENT();
 
