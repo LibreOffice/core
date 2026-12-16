@@ -580,6 +580,7 @@ class Menubar extends window.L.Control {
 				{name: _('Smart Picker'), id: 'remotelink', type: 'action'},
 				{name: _('AI Assistant'), id: 'remoteaicontent', type: 'action'},
 				{type: 'separator'},
+				{uno: '.uno:InsertQrCode'},
 				{uno: '.uno:InsertSymbol'},
 				{type: 'separator'},
 				{uno: '.uno:HeaderAndFooter'},
@@ -775,6 +776,7 @@ class Menubar extends window.L.Control {
 				{name: _('Smart Picker'), id: 'remotelink', type: 'action'},
 				{name: _('AI Assistant'), id: 'remoteaicontent', type: 'action'},
 				{type: 'separator'},
+				{uno: '.uno:InsertQrCode'},
 				{uno: '.uno:InsertSymbol'},
 				{type: 'separator'},
 				{name: _UNO('.uno:InsertField', 'text'), id: 'insertfield', type: 'menu', menu: [
@@ -985,6 +987,7 @@ class Menubar extends window.L.Control {
 				{name: _UNO('.uno:HyperlinkDialog'), uno: '.uno:HyperlinkDialog'},
 				{name: _('Smart Picker'), id: 'remotelink', type: 'action'},
 				{name: _('AI Assistant'), id: 'remoteaicontent', type: 'action'},
+				{uno: '.uno:InsertQrCode'},
 				{uno: '.uno:InsertSymbol'},
 				{type: 'separator'},
 				{name: _UNO('.uno:InsertField', 'text'), type: 'menu', menu: [

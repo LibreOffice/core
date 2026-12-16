@@ -2044,6 +2044,14 @@ window.L.Control.NotebookbarImpress = window.L.Control.NotebookbarWriter.extend(
 				],
 				'vertical': 'true'
 			},
+			{ type: 'separator', id: 'insert-qrcode-break', orientation: 'vertical' },
+			{
+				'id': 'insert-QrCode',
+				'type': 'bigtoolitem',
+				'text': _UNO('.uno:InsertQrCode', 'presentation'),
+				'command': '.uno:InsertQrCode',
+				'accessibility': { focusBack: false, combination: 'IQ', de: null }
+			}
 		];
 
 		return this.getTabPage('Insert', content);
