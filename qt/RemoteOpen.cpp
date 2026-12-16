@@ -181,6 +181,9 @@ location.href === 'about:blank'
     && document.documentElement.innerHTML === '<head></head><body></body>'
 )JS";
 
+/// The origin of a new window's document once a page commits there, or '' before that.
+const char* COMMITTED_ORIGIN_SCRIPT = "location.protocol === 'about:' ? '' : self.origin";
+
 const char* SETTINGS_BRIDGE_SCRIPT = R"JS(
 (() => {
     window.ThisIsTheQtApp = true;
@@ -1469,8 +1472,9 @@ void CloudAccountPage::openNewWindow(QWebEngineNewWindowRequest& request)
     // stays hidden until the page reports its origin, in a world its scripts cannot change.
     const QPointer<CloudAccountWindow> pending(window);
     const std::shared_ptr<const bool> isClosing = window->isClosing();
+    const auto isChecked = std::make_shared<bool>(false);
     const QUrl editorOrigin = _frame.origin;
-    const auto showIfOpenedBySite = [pending, isClosing, isEmpty, editorOrigin, sayNotOpened](
+    const auto showIfOpenedBySite = [pending, isClosing, isEmpty, editorOrigin, sayNotOpened, isChecked](
                                         const QVariant& origin) {
         // Qt answers with no value while it destroys the page of a closed window.
         if (*isClosing || !pending)
@@ -1478,6 +1482,10 @@ void CloudAccountPage::openNewWindow(QWebEngineNewWindowRequest& request)
             LOG_DBG("account window: the new window closed before its origin was known");
             return;
         }
+
+        // Only the first answer counts, at the commit or at the end of the load.
+        if (std::exchange(*isChecked, true))
+            return;
 
         // A window that only downloads shows its cover for the account's origin. A window that a
         // link opened has no opener and the origin "null", so no other frame can write into it.
@@ -1539,15 +1547,37 @@ void CloudAccountPage::openNewWindow(QWebEngineNewWindowRequest& request)
     };
 
     const QString originScript = QStringLiteral("self.origin");
-    const auto checkOrigin = [pending, originScript, showIfOpenedBySite]() {
+    const auto checkOrigin = [pending, isClosing, isChecked, originScript, showIfOpenedBySite]() {
+        if (*isChecked || *isClosing || !pending)
+            return;
+
         pending->page()->runJavaScript(
             originScript, QWebEngineScript::ApplicationWorld, showIfOpenedBySite);
     };
 
+    // The load ends only after every iframe, so the window shows once its document commits.
+    const QString committedScript = QString::fromUtf8(COMMITTED_ORIGIN_SCRIPT);
+    const auto showIfCommitted = [showIfOpenedBySite](const QVariant& origin) {
+        if (!origin.toString().isEmpty())
+            showIfOpenedBySite(origin);
+    };
+
+    const auto progress = std::make_shared<QMetaObject::Connection>();
+    const auto checkCommitted = [pending, isClosing, isChecked, progress, committedScript, showIfCommitted]() {
+        if (*isChecked || *isClosing || !pending)
+        {
+            QObject::disconnect(*progress);
+            return;
+        }
+
+        pending->page()->runJavaScript(committedScript, QWebEngineScript::ApplicationWorld, showIfCommitted);
+    };
+
     // An address can answer 204 and leave the empty document, with the opener's origin, in the
-    // window, so the check waits for the first load to end.
+    // window, so the last check waits for the first load to end.
     if (!isEmpty)
     {
+        *progress = connect(window->page(), &QWebEnginePage::loadProgress, window, checkCommitted);
         connect(window->page(), &QWebEnginePage::loadFinished, window, checkOrigin,
                 Qt::SingleShotConnection);
         return;
