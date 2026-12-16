@@ -166,8 +166,7 @@ protected:
         @throws css::lang::IndexOutOfBoundsException
         @throws css::uno::RuntimeException
      */
-    virtual css::uno::Reference< css::accessibility::XAccessible >
-        ImplGetAccessibleChildById( sal_Int64 i ) const;
+    virtual rtl::Reference<comphelper::OAccessible> ImplGetAccessibleChildById(sal_Int64 i) const;
 
     /** Is called from getAccessibleChildCount(). Before this method is called,
         an update of children is done if necessary.

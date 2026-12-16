@@ -408,7 +408,8 @@ Reference< XAccessible > SAL_CALL AccessibleBase::getAccessibleChild( sal_Int64 
     return ImplGetAccessibleChildById(i);
 }
 
-Reference< XAccessible > AccessibleBase::ImplGetAccessibleChildById( sal_Int64 i ) const
+rtl::Reference<comphelper::OAccessible>
+AccessibleBase::ImplGetAccessibleChildById(sal_Int64 i) const
 {
     MutexGuard aGuard( m_aMutex);
     if( ! m_bMayHaveChildren ||
