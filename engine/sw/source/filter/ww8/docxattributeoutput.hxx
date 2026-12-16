@@ -944,6 +944,9 @@ private:
     /// [MS-DOCX] section 2.6.2.3
     sal_Int32 m_nNextParaId = 1; // MUST be greater than 0
 
+    /// Counter for OLE shape id, unique over the whole document
+    sal_Int32 m_nNextOleShapeId = 1;
+
     OUString m_sRawText;
 
     /// The first frame (anchored to the main text) is 0.

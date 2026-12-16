@@ -6604,7 +6604,7 @@ void DocxAttributeOutput::WriteOLE( SwOLENode& rNode, const Size& rSize, const S
         m_pSerializer->startElementNS(XML_w, XML_object);
     }
 
-    OString sShapeId = "ole_" + sId;
+    const OString sShapeId = "ole_" + OString::number(m_nNextOleShapeId++);
 
     //OLE Shape definition
     WriteOLEShape(*pFlyFrameFormat, rSize, sShapeId, sImageId);
