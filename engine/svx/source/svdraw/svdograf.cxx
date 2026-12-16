@@ -768,8 +768,8 @@ void SdrGrafObj::TakeObjInfo(SdrObjTransformInfoRec& rInfo) const
     rInfo.bMirror90Allowed = !m_bEmptyPresObj;
     rInfo.bTransparenceAllowed = false;
 
-    // #i118485# Shear allowed and possible now
-    rInfo.bShearAllowed = true;
+    // #i118485# Shear allowed and possible now. A slanted QR code cannot be read.
+    rInfo.bShearAllowed = !hasFixedAspectRatio();
 
     rInfo.bEdgeRadiusAllowed=false;
     rInfo.bCanConvToPath = !IsEPS();

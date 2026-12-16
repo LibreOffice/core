@@ -695,11 +695,11 @@ void SvxSlantTabPage::ActivatePage( const SfxItemSet& rSet )
 {
     if(SfxBoolItem const * bPosProtect = rSet.GetItemIfSet( SID_ATTR_TRANSFORM_PROTECT_POS, false ))
     {
-        m_xFlAngle->set_sensitive(!bPosProtect->GetValue());
+        m_xFlAngle->set_sensitive(pView->IsShearAllowed() && !bPosProtect->GetValue());
     }
     if(SfxBoolItem const * bSizeProtect = rSet.GetItemIfSet( SID_ATTR_TRANSFORM_PROTECT_SIZE, false ))
     {
-        m_xFlAngle->set_sensitive(!bSizeProtect->GetValue());
+        m_xFlAngle->set_sensitive(pView->IsShearAllowed() && !bSizeProtect->GetValue());
     }
 
 }

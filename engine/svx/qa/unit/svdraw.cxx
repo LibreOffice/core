@@ -1800,6 +1800,8 @@ CPPUNIT_TEST_FIXTURE(SvdrawTest, testQrCodeKeepsItsAspectRatioWhenResized)
     aView.ShowSdrPage(pPage.get());
     aView.MarkObj(pImage.get(), aView.GetSdrPageView());
     CPPUNIT_ASSERT(aView.IsAspectRatioFixed());
+    // A slanted QR code is not square either.
+    CPPUNIT_ASSERT(!aView.IsShearAllowed());
 
     // Drag the lower right corner to a place that would make the code wider than it is high.
     const SdrHdlList& rHandles = aView.GetHdlList();
@@ -1818,6 +1820,7 @@ CPPUNIT_TEST_FIXTURE(SvdrawTest, testQrCodeKeepsItsAspectRatioWhenResized)
     aView.UnmarkAll();
     aView.MarkObj(pImage.get(), aView.GetSdrPageView());
     CPPUNIT_ASSERT(!aView.IsAspectRatioFixed());
+    CPPUNIT_ASSERT(aView.IsShearAllowed());
     pCorner = rHandles.GetHdl(SdrHdlKind::LowerRight);
     CPPUNIT_ASSERT(pCorner);
     aView.MoveShapeHandle(rHandles.GetHdlNum(pCorner), Point(9000, 6000));
