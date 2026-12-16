@@ -28,6 +28,17 @@ describe(['tagdesktop'], 'Writer images for the reader', { testIsolation: false 
 		});
 	}
 
+	// after Escape on a selected image, Ctrl+Home moves the caret only once the core is idle
+	function goToDocumentStart() {
+		cy.then(function () {
+			return helper.processToIdle(win);
+		});
+		helper.typeIntoDocument('{ctrl}{home}');
+		cy.then(function () {
+			return helper.processToIdle(win);
+		});
+	}
+
 	before(function () {
 		helper.setupAndLoadDocument('writer/a11y_image.fodt', false, false, undefined, 'vector=false');
 
@@ -104,10 +115,7 @@ describe(['tagdesktop'], 'Writer images for the reader', { testIsolation: false 
 	});
 
 	it('Shift+F4 selects an image after the caret on its line before one below', function () {
-		helper.typeIntoDocument('{ctrl}{home}');
-		cy.then(function () {
-			return helper.processToIdle(win);
-		});
+		goToDocumentStart();
 		cy.realPress(['Shift', 'F4']);
 		cy.cGet('#a11y-jump-status').should('have.text', NAME + ' selected. ');
 		cy.realPress('Escape');
@@ -117,10 +125,7 @@ describe(['tagdesktop'], 'Writer images for the reader', { testIsolation: false 
 	});
 
 	it('the next image selected is announced in a status, not in a description', function () {
-		helper.typeIntoDocument('{ctrl}{home}');
-		cy.then(function () {
-			return helper.processToIdle(win);
-		});
+		goToDocumentStart();
 		cy.realPress(['Shift', 'F4']);
 		cy.cGet('#a11y-jump-status').should('have.text', NAME + ' selected. ');
 		cy.realPress('Tab');
@@ -133,10 +138,7 @@ describe(['tagdesktop'], 'Writer images for the reader', { testIsolation: false 
 	});
 
 	it('the focus back from the context menu of a selected image is on that image', function () {
-		helper.typeIntoDocument('{ctrl}{home}');
-		cy.then(function () {
-			return helper.processToIdle(win);
-		});
+		goToDocumentStart();
 		cy.realPress(['Shift', 'F4']);
 		cy.cGet('#a11y-jump-status').should('have.text', NAME + ' selected. ');
 		// a name given to the focused editable would be read after the status
@@ -160,10 +162,7 @@ describe(['tagdesktop'], 'Writer images for the reader', { testIsolation: false 
 	});
 
 	it('Right opens a submenu of the context menu, and Left goes back to its entry', function () {
-		helper.typeIntoDocument('{ctrl}{home}');
-		cy.then(function () {
-			return helper.processToIdle(win);
-		});
+		goToDocumentStart();
 		cy.realPress(['Shift', 'F4']);
 		cy.cGet('#a11y-jump-status').should('have.text', NAME + ' selected. ');
 		cy.realPress(['Shift', 'F10']);
