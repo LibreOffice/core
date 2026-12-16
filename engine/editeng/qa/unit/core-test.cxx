@@ -241,6 +241,7 @@ public:
     void testOutlinerLastParagraphIsChild();
     void testOutlinerUndoParaFlag();
     void testOutlinerReadDepth();
+    void testNumberStringJoinsCountingLevels();
 
     // Fills rOutliner with two bulleted paragraphs whose label runs from 300 to 1200
     // twips, where the second paragraph keeps 500 twips of space above itself.
@@ -336,6 +337,7 @@ public:
     CPPUNIT_TEST(testOutlinerLastParagraphIsChild);
     CPPUNIT_TEST(testOutlinerUndoParaFlag);
     CPPUNIT_TEST(testOutlinerReadDepth);
+    CPPUNIT_TEST(testNumberStringJoinsCountingLevels);
     CPPUNIT_TEST(testExtTextInputOverSelectionIsOneUndoStep);
     CPPUNIT_TEST(testKeyInDeletedParagraph);
     CPPUNIT_TEST(testOutlinerKeyInDeletedParagraph);
@@ -3856,6 +3858,32 @@ void Test::testOutlinerRemoveTrailingParagraphs()
     aOutliner.Remove(1, 2);
     CPPUNIT_ASSERT_EQUAL(sal_Int32(1), aOutliner.GetParagraphCount());
     CPPUNIT_ASSERT_EQUAL(u"a"_ustr, aOutliner.GetText(0));
+}
+
+void Test::testNumberStringJoinsCountingLevels()
+{
+    SvxNumRule aRule(SvxNumRuleFlags::NONE, 3, false);
+
+    SvxNumberFormat aNumber(SVX_NUM_ARABIC);
+    aNumber.SetIncludeUpperLevels(3);
+    for (sal_uInt16 nLevel = 0; nLevel < 3; ++nLevel)
+        aRule.SetLevel(nLevel, aNumber);
+
+    SvxNodeNum aNum;
+    aNum.SetLevel(2);
+    aNum.GetLevelVal()[0] = 1;
+    aNum.GetLevelVal()[1] = 2;
+    aNum.GetLevelVal()[2] = 3;
+
+    // A level that shows its parents reads as the whole chain of numbers.
+    CPPUNIT_ASSERT_EQUAL(u"1.2.3"_ustr, aRule.MakeNumString(aNum));
+
+    SvxNumberFormat aBullet(SVX_NUM_CHAR_SPECIAL);
+    aBullet.SetBulletChar(0x2022);
+    aRule.SetLevel(0, aBullet);
+
+    // The outermost level draws a bullet, so the chain starts at the first level that counts.
+    CPPUNIT_ASSERT_EQUAL(u"2.3"_ustr, aRule.MakeNumString(aNum));
 }
 
 void Test::testOutlinerAddTextNumbering()

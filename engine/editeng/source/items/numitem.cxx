@@ -1069,6 +1069,7 @@ OUString SvxNumRule::MakeNumString( const SvxNodeNum& rNum ) const
                 }
             }
 
+            bool bHasNumber = false;
             for( ; i <= rNum.GetLevel(); ++i )
             {
                 const SvxNumberFormat& rNFmt = GetLevel( i );
@@ -1077,21 +1078,27 @@ OUString SvxNumRule::MakeNumString( const SvxNodeNum& rNum ) const
                     continue;
                 }
 
-                bool bDot = true;
+                OUString aLevelStr;
                 if( rNum.GetLevelVal()[ i ] )
                 {
                     if(SVX_NUM_BITMAP != rNFmt.GetNumberingType())
                     {
                         const LanguageTag& rLang = Application::GetSettings().GetLanguageTag();
-                        aStr.append(rNFmt.GetNumStr( rNum.GetLevelVal()[ i ], rLang.getLocale(), rMyNFmt.GetIsLegal() ));
+                        aLevelStr = rNFmt.GetNumStr( rNum.GetLevelVal()[ i ], rLang.getLocale(), rMyNFmt.GetIsLegal() );
                     }
-                    else
-                        bDot = false;
                 }
                 else
-                    aStr.append("0");       // all 0-levels are a 0
-                if( i != rNum.GetLevel() && bDot)
+                    aLevelStr = u"0"_ustr;  // all 0-levels are a 0
+
+                // An image or a character bullet gives an empty string here.
+                // The separator sits between two numbers that are both there.
+                if( aLevelStr.isEmpty() )
+                    continue;
+
+                if( bHasNumber )
                     aStr.append(".");
+                aStr.append(aLevelStr);
+                bHasNumber = true;
             }
         }
 
