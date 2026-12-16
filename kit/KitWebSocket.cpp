@@ -159,6 +159,11 @@ void KitWebSocketHandler::handleMessage(const std::vector<char>& data)
             SigUtil::setTerminationFlag();
 #endif
             _document.reset();
+#if DOCS_SHARE_PROCESS
+            // The connection to wsd closes here, as it does when a kit process exits, so wsd sees
+            // the kit gone at once.
+            shutdownAfterWriting();
+#endif
         }
     }
     else if (tokens.equals(0, "tile") || tokens.equals(0, "tilecombine") ||
