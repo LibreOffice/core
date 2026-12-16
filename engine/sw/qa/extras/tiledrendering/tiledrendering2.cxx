@@ -8499,6 +8499,66 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testTdf174835HideLastSection)
     CPPUNIT_ASSERT_EQUAL(tools::Rectangle(), aUninvalidated.GetBoundRect());
 }
 
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testTableSelectedChangeBars)
+{
+    // Given a document with a table of two rows and two columns, where the second cell of the
+    // first row has a tracked insertion:
+    createDoc();
+    SwTestViewCallback aView;
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->InsertTable(SwInsertTableOptions(SwInsertTableFlags::DefaultBorder, 0), /*nRows=*/2,
+                           /*nCols=*/2);
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->GoNextCell();
+    dispatchCommand(mxComponent, u".uno:TrackChanges"_ustr, {});
+    pWrtShell->Insert(u"Inserted"_ustr);
+    const SwFrame* pChangedFrame = pWrtShell->GetCurrFrame();
+    const SwRect aTableArea = pChangedFrame->FindTabFrame()->getFrameArea();
+
+    // When moving the cursor to the second row:
+    pWrtShell->GoNextCell();
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the table data has the change bar of the line with the change, left of the table:
+    // Without the fix in place, this test would have failed with:
+    // No such node (changeBars)
+    const boost::property_tree::ptree& rChangeBars = aView.m_aTableSelected.get_child("changeBars");
+    CPPUNIT_ASSERT_EQUAL(size_t(1), rChangeBars.size());
+    const boost::property_tree::ptree& rBar = rChangeBars.begin()->second;
+    // The change bar of a table is a quarter of a centimetre left of the table.
+    constexpr SwTwips CHANGE_BAR_DISTANCE = 567 / 4;
+    const SwTwips nChangeBarX = aTableArea.Left() - CHANGE_BAR_DISTANCE;
+    CPPUNIT_ASSERT_LESS(nChangeBarX, rBar.get<SwTwips>("left"));
+    CPPUNIT_ASSERT_GREATER(nChangeBarX, rBar.get<SwTwips>("right"));
+    const SwTwips nChangedLineMiddle = pChangedFrame->getFrameArea().Center().Y();
+    CPPUNIT_ASSERT_LESS(nChangedLineMiddle, rBar.get<SwTwips>("top"));
+    CPPUNIT_ASSERT_GREATER(nChangedLineMiddle, rBar.get<SwTwips>("bottom"));
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testTableSelectedChangeBarsOfOneRow)
+{
+    // Given a document with a table of one row and two columns, where both cells have a tracked
+    // insertion, so their change bars stand at the same place left of the table:
+    createDoc();
+    SwTestViewCallback aView;
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->InsertTable(SwInsertTableOptions(SwInsertTableFlags::DefaultBorder, 0), /*nRows=*/1,
+                           /*nCols=*/2);
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    dispatchCommand(mxComponent, u".uno:TrackChanges"_ustr, {});
+    pWrtShell->Insert(u"First"_ustr);
+    pWrtShell->GoNextCell();
+
+    // When typing into the second cell:
+    pWrtShell->Insert(u"Second"_ustr);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the table data has one change bar for the row:
+    // Without the fix in place, this test would have failed with:
+    // No such node (changeBars)
+    CPPUNIT_ASSERT_EQUAL(size_t(1), aView.m_aTableSelected.get_child("changeBars").size());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

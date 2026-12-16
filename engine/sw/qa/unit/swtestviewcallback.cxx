@@ -201,6 +201,13 @@ void SwTestViewCallback::callbackImpl(COKitCallbackType eType, const char* pPayl
             m_aRedlineTableModified = m_aRedlineTableModified.get_child("redline");
         }
         break;
+        case COKitCallbackType::TABLE_SELECTED:
+        {
+            m_aTableSelected.clear();
+            std::stringstream aStream(pPayload);
+            boost::property_tree::read_json(aStream, m_aTableSelected);
+        }
+        break;
         case COKitCallbackType::COMMENT:
         {
             ++m_nCommentCallbackCount;

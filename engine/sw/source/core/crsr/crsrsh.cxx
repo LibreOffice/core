@@ -82,6 +82,12 @@
 #include <hints.hxx>
 #include <tools/json_writer.hxx>
 #include <redline.hxx>
+#include <IDocumentRedlineAccess.hxx>
+#include <calbck.hxx>
+#include <o3tl/sorted_vector.hxx>
+
+#include <algorithm>
+#include <utility>
 
 using namespace com::sun::star;
 using namespace ::cpo;
@@ -2598,6 +2604,68 @@ void SwCursorShell::UpdateCursor( sal_uInt16 eFlags, bool bIdleEnd, ScrollSizeMo
     getIDocumentMarkAccess()->NotifyCursorUpdate(*this);
 }
 
+namespace
+{
+/// The areas of the change bars of the lines of rTable that have one, in document twips. Lines of
+/// a table nested in a cell are left out, because their change bars stand beside the nested table.
+std::vector<SwRect> lcl_GetTableChangeBars(const SwDoc& rDoc, const SwRootFrame& rLayout,
+                                           const SwTable& rTable)
+{
+    std::vector<SwRect> aBars;
+    const IDocumentRedlineAccess& rIDRA = rDoc.getIDocumentRedlineAccess();
+    const SwRedlineTable& rRedlines = rIDRA.GetRedlineTable();
+    const SwTableNode* pTableNode = rTable.GetTableNode();
+    if (rRedlines.empty() || !pTableNode)
+        return aBars;
+
+    const SwNodeOffset nTableStart = pTableNode->GetIndex();
+    const SwNodeOffset nTableEnd = pTableNode->EndOfSectionIndex();
+    SwRedlineTable::size_type n = 0;
+    rIDRA.GetRedline(SwPosition(*pTableNode), &n);
+    o3tl::sorted_vector<const SwTextFrame*> aDone;
+    for (; n < rRedlines.size(); ++n)
+    {
+        auto [pStart, pEnd] = rRedlines[n]->StartEnd();
+        if (pStart->GetNodeIndex() > nTableEnd)
+            break;
+
+        const SwNodeOffset nLast = std::min(pEnd->GetNodeIndex(), nTableEnd);
+        for (SwNodeOffset i = std::max(pStart->GetNodeIndex(), nTableStart); i <= nLast; ++i)
+        {
+            const SwTextNode* pTextNode = rDoc.GetNodes()[i]->GetTextNode();
+            if (!pTextNode)
+                continue;
+
+            SwIterator<SwTextFrame, SwTextNode, sw::IteratorMode::UnwrapMulti> aIter(*pTextNode);
+            for (const SwTextFrame* pFrame = aIter.First(); pFrame; pFrame = aIter.Next())
+            {
+                if (pFrame->getRootFrame() != &rLayout || !pFrame->IsInTab()
+                    || pFrame->FindTabFrame()->GetTable() != &rTable)
+                    continue;
+                if (aDone.insert(pFrame).second)
+                    pFrame->GetChangeBars(SwCursorShell::CHANGE_BAR_HIT_TOLERANCE, aBars);
+            }
+        }
+    }
+
+    // The cells of a row and the lines of a paragraph put their change bars at the same x, so
+    // bars at the same x that overlap or touch are joined into one area.
+    std::sort(aBars.begin(), aBars.end(), [](const SwRect& rA, const SwRect& rB) {
+        return std::make_pair(rA.Left(), rA.Top()) < std::make_pair(rB.Left(), rB.Top());
+    });
+    std::vector<SwRect> aJoined;
+    for (const SwRect& rBar : aBars)
+    {
+        if (!aJoined.empty() && aJoined.back().Left() == rBar.Left()
+            && aJoined.back().Width() == rBar.Width() && rBar.Top() <= aJoined.back().Bottom() + 1)
+            aJoined.back().Union(rBar);
+        else
+            aJoined.push_back(rBar);
+    }
+    return aJoined;
+}
+}
+
 void SwCursorShell::sendKitCursorUpdates()
 {
     SfxViewShell* pNotifySh = GetSfxViewShell();
@@ -2666,6 +2734,21 @@ void SwCursorShell::sendKitCursorUpdates()
                     aJsonWriter.put("max", rEntry.nMax);
                     aJsonWriter.put("hidden", rEntry.bHidden);
                 }
+            }
+        }
+
+        const std::vector<SwRect> aChangeBars = lcl_GetTableChangeBars(
+            *GetDoc(), *GetLayout(), *pCurrentFrame->FindTabFrame()->GetTable());
+        if (!aChangeBars.empty())
+        {
+            auto changeBarsNode = aJsonWriter.startArray("changeBars");
+            for (const SwRect& rBar : aChangeBars)
+            {
+                auto barNode = aJsonWriter.startStruct();
+                aJsonWriter.put("left", static_cast<sal_Int64>(rBar.Left()));
+                aJsonWriter.put("top", static_cast<sal_Int64>(rBar.Top()));
+                aJsonWriter.put("right", static_cast<sal_Int64>(rBar.Right()));
+                aJsonWriter.put("bottom", static_cast<sal_Int64>(rBar.Bottom()));
             }
         }
     }

@@ -935,7 +935,10 @@ enum class COKitCallbackType
      * document, this sends the table's column and row border positions
      * to the client. If the payload is empty (empty JSON object), then
      * no table is currently selected or the cursor is not inside a table
-     * cell.
+     * cell. In Writer, changeBars lists the areas around the change bars of
+     * the lines of the table, as left, top, right and bottom in twips. The
+     * bars of lines next to each other share one area. There is no
+     * changeBars when no line has a change bar.
      */
     TABLE_SELECTED = 44,
 

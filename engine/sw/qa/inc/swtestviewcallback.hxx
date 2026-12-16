@@ -64,6 +64,8 @@ public:
     boost::property_tree::ptree m_aRedlineTableChanged;
     /// Redline table modified payload
     boost::property_tree::ptree m_aRedlineTableModified;
+    /// Table selected payload.
+    boost::property_tree::ptree m_aTableSelected;
     /// Post-it / annotation payload.
     boost::property_tree::ptree m_aComment;
     int m_nCommentCallbackCount = 0;

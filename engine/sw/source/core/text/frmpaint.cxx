@@ -95,6 +95,26 @@ bool lcl_AreChangeBarsHidden(const SwTextFrame& rFrame)
     return !IDocumentRedlineAccess::IsShowChanges(rIDRA.GetRedlineFlags())
            || rFrame.getRootFrame()->IsHideRedlines();
 }
+
+/// Whether the current line of rLine gets its line number and its change bar painted. Lines
+/// of only fly portions are dummy lines, and they get none, except an empty last line.
+bool lcl_IsPaintedLine(const SwTextIter& rLine)
+{
+    // A comment from SwTextFormatter::CalcRealHeight:
+    // The dummy flag is set on lines that only contain flyportions. Unfortunately an empty
+    // line can be at the end of a paragraph (empty paragraphs or behind a Shift-Return).
+    return !rLine.GetCurr()->IsDummy()
+           || (!rLine.GetCurr()->GetNext()
+               && rLine.GetStart() >= TextFrameIndex(rLine.GetTextFrame()->GetText().getLength()));
+}
+
+/// Whether the first node of rFrame, which is a frame without lines, has a tracked change.
+bool lcl_HasRedlineWithoutLines(const SwTextFrame& rFrame)
+{
+    return SwRedlineTable::npos
+           != rFrame.GetDoc().getIDocumentRedlineAccess().GetRedlinePos(
+               *rFrame.GetTextNodeFirst(), RedlineType::Any);
+}
 }
 
 static bool bInitFont = true;
@@ -399,7 +419,6 @@ SwTextFrame::CreateExtraDataPrimitives(const Point& rOrigin,
 void SwTextFrame::DrawExtraData( const SwRect &rRect, sw::vector::TextSink* pSink ) const
 {
     SwDoc const& rDoc(GetDoc());
-    const IDocumentRedlineAccess& rIDRA = rDoc.getIDocumentRedlineAccess();
     const SwLineNumberInfo &rLineInf = rDoc.GetLineNumberInfo();
     const SwFormatLineNumber &rLineNum = GetAttrSet()->GetLineNumber();
     bool bLineNum = !IsInTab() && rLineInf.IsPaintLineNumbers() &&
@@ -492,13 +511,7 @@ void SwTextFrame::DrawExtraData( const SwRect &rRect, sw::vector::TextSink* pSin
         const bool bIsShowChangesInMargin = rOptions.IsShowChangesInMargin();
         do
         {
-            // A comment from SwTextFormatter::CalcRealHeight:
-            // The dummy flag is set on lines that only contain flyportions. Unfortunately an empty
-            // line can be at the end of a paragraph (empty paragraphs or behind a Shift-Return).
-            if (!aLine.GetCurr()->IsDummy()
-                || (!aLine.GetCurr()->GetNext()
-                    && aLine.GetStart()
-                           >= TextFrameIndex(aLine.GetTextFrame()->GetText().getLength())))
+            if (lcl_IsPaintedLine(aLine))
             {
                 SwTwips nExtraSpaceSize = aLine.GetCurr()->GetFirstPortion()->ExtraSpaceSize();
                 if ( nExtraSpaceSize && bWordSpacingIndicator )
@@ -539,7 +552,7 @@ void SwTextFrame::DrawExtraData( const SwRect &rRect, sw::vector::TextSink* pSin
     }
     else
     {
-        if (SwRedlineTable::npos == rIDRA.GetRedlinePos(*GetTextNodeFirst(), RedlineType::Any))
+        if (!lcl_HasRedlineWithoutLines(*this))
         {
             bRedLine = false;
         }
@@ -569,17 +582,37 @@ bool SwTextFrame::IsCutByUpper() const
            || aRectFnSet.XDiff(aRectFnSet.GetRight(aReach), aRectFnSet.GetRight(aPaintArea)) > 0;
 }
 
+namespace
+{
+/// The mark position of the change bars of rFrame, which is formatted for them, or NONE when the
+/// frame shows no change bars.
+sal_Int16 lcl_FormatForChangeBars(const SwTextFrame& rFrame)
+{
+    const sal_Int16 eHor = static_cast<sal_Int16>(SwModule::get()->GetRedlineMarkPos());
+    if (eHor == text::HoriOrientation::NONE || lcl_AreChangeBarsHidden(rFrame))
+        return text::HoriOrientation::NONE;
+
+    if (rFrame.IsLocked() || rFrame.IsHiddenNow() || !rFrame.getFramePrintArea().Height())
+        return text::HoriOrientation::NONE;
+
+    const_cast<SwTextFrame&>(rFrame).GetFormatted();
+    return eHor;
+}
+
+/// The top of the print area of rFrame in document twips, where its first line starts. A frame
+/// without lines has one change bar from there over the height of its print area.
+SwTwips lcl_GetPrintAreaTop(const SwTextFrame& rFrame)
+{
+    return rFrame.getFrameArea().Top() + rFrame.getFramePrintArea().Top();
+}
+}
+
 bool SwTextFrame::GetChangeBarLine(const Point& rPoint, SwTwips nTolerance, SwPosition& rStart,
                                    SwPosition& rEnd) const
 {
-    const sal_Int16 eHor = static_cast<sal_Int16>(SwModule::get()->GetRedlineMarkPos());
-    if (eHor == text::HoriOrientation::NONE || lcl_AreChangeBarsHidden(*this))
+    const sal_Int16 eHor = lcl_FormatForChangeBars(*this);
+    if (eHor == text::HoriOrientation::NONE)
         return false;
-
-    if (IsLocked() || IsHiddenNow() || !getFramePrintArea().Height())
-        return false;
-
-    const_cast<SwTextFrame*>(this)->GetFormatted();
 
     SwSwapIfNotSwapped swap(const_cast<SwTextFrame*>(this));
     Point aPoint(rPoint);
@@ -591,8 +624,7 @@ bool SwTextFrame::GetChangeBarLine(const Point& rPoint, SwTwips nTolerance, SwPo
 
     if (!HasPara())
     {
-        // A frame without lines has one bar over its whole print area.
-        const SwTwips nTop = getFrameArea().Top() + getFramePrintArea().Top();
+        const SwTwips nTop = lcl_GetPrintAreaTop(*this);
         if (aPoint.Y() < nTop || aPoint.Y() > nTop + getFramePrintArea().Height())
             return false;
         rStart = MapViewToModelPos(TextFrameIndex(0));
@@ -610,6 +642,34 @@ bool SwTextFrame::GetChangeBarLine(const Point& rPoint, SwTwips nTolerance, SwPo
     rStart = MapViewToModelPos(aLine.GetStart());
     rEnd = MapViewToModelPos(aLine.GetEnd());
     return true;
+}
+
+void SwTextFrame::GetChangeBars(SwTwips nTolerance, std::vector<SwRect>& rBars) const
+{
+    if (IsVertical())
+        return;
+
+    const sal_Int16 eHor = lcl_FormatForChangeBars(*this);
+    if (eHor == text::HoriOrientation::NONE)
+        return;
+
+    const SwTwips nLeft = lcl_GetChangeBarX(*this, eHor, std::nullopt) - nTolerance;
+    const SwTwips nWidth = 2 * nTolerance;
+    if (!HasPara())
+    {
+        if (lcl_HasRedlineWithoutLines(*this))
+            rBars.emplace_back(nLeft, lcl_GetPrintAreaTop(*this), nWidth,
+                               getFramePrintArea().Height());
+        return;
+    }
+
+    SwTextSizeInfo aInf(const_cast<SwTextFrame*>(this));
+    SwTextIter aLine(const_cast<SwTextFrame*>(this), &aInf);
+    do
+    {
+        if (lcl_IsPaintedLine(aLine) && aLine.GetCurr()->HasRedline())
+            rBars.emplace_back(nLeft, aLine.Y(), nWidth, aLine.GetLineHeight());
+    } while (aLine.Next());
 }
 
 SwRect SwTextFrame::GetPaintSwRect()

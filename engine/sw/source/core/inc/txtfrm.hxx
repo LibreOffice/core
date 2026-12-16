@@ -454,6 +454,11 @@ public:
      */
     bool GetChangeBarLine(const Point& rPoint, SwTwips nTolerance, SwPosition& rStart,
                           SwPosition& rEnd) const;
+    /**
+     * Adds the area within nTolerance of the change bar of each line of the frame that has one to
+     * rBars. Frames of vertical text add nothing.
+     */
+    void GetChangeBars(SwTwips nTolerance, std::vector<SwRect>& rBars) const;
     SwRect GetPaintSwRect();
     virtual void PaintSwFrame( vcl::RenderContext& rRenderContext, SwRect const&, PaintFrameMode mode = PAINT_ALL ) const override;
     virtual void CreatePrimitives( sw::vector::Collector& rCollector ) const override;

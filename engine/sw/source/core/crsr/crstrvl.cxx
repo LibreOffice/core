@@ -2869,12 +2869,10 @@ const SwRangeRedline* lcl_GetRedlineOnChangeBarLine(const SwTextFrame& rFrame, c
                                                     const IDocumentRedlineAccess& rIDRA,
                                                     SwRedlineTable::size_type& rPos)
 {
-    // About 7 pixels at 100% zoom, and less than the gap between the bar and the text.
-    constexpr SwTwips CHANGE_BAR_HIT_TOLERANCE = 100;
-
     SwPosition aLineStart(*rFrame.GetTextNodeFirst());
     SwPosition aLineEnd(aLineStart);
-    if (!rFrame.GetChangeBarLine(rDocPos, CHANGE_BAR_HIT_TOLERANCE, aLineStart, aLineEnd))
+    if (!rFrame.GetChangeBarLine(rDocPos, SwCursorShell::CHANGE_BAR_HIT_TOLERANCE, aLineStart,
+                                 aLineEnd))
         return nullptr;
 
     const SwRedlineTable& rTable = rIDRA.GetRedlineTable();

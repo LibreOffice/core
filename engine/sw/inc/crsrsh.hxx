@@ -906,6 +906,9 @@ public:
      */
     const SwRangeRedline* GetRedlineAtChangeBar(const Point& rDocPos,
                                                 SwRedlineTable::size_type& rPos) const;
+    /// How far from a change bar, in twips, a point is still on it. About 7 pixels at 100% zoom,
+    /// and less than the gap between the bar and the text.
+    static constexpr SwTwips CHANGE_BAR_HIT_TOLERANCE = 100;
 
     bool GotoFootnoteAnchor(const SwTextFootnote& rTextFootnote);
 
