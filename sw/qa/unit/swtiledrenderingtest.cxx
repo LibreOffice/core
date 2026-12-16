@@ -112,6 +112,7 @@ void SwTiledRenderingTest::callbackImpl(int nType, const char* pPayload)
                 m_aInvalidation = aInvalidation;
             }
             m_aInvalidations.Union(aInvalidation);
+            m_aInvalidationList.push_back(aInvalidation);
             ++m_nInvalidations;
         }
         break;

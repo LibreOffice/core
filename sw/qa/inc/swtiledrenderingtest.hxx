@@ -32,6 +32,8 @@ protected:
     tools::Rectangle m_aInvalidation;
     /// Union of all invalidations.
     tools::Rectangle m_aInvalidations;
+    /// Every invalidation, in the order of arrival.
+    std::vector<tools::Rectangle> m_aInvalidationList;
     Size m_aDocumentSize;
     OString m_aTextSelection;
     bool m_bFound;
