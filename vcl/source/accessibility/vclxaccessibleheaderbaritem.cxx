@@ -104,13 +104,10 @@ Reference< XAccessible > VCLXAccessibleHeaderBarItem::getAccessibleParent()
 {
     OExternalLockGuard aGuard( this );
 
-    Reference< XAccessible > xParent;
     if ( m_pHeadBar )
-    {
-        xParent = m_pHeadBar->GetAccessible();
-    }
+        return m_pHeadBar->GetAccessible();
 
-    return xParent;
+    return {};
 }
 
 
