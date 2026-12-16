@@ -65,7 +65,7 @@ public:
 
     /// @throws IndexOutOfBoundsException
     /// @throws RuntimeException
-    Reference< XAccessible > getAccessibleChild(sal_Int64 i);
+    rtl::Reference<AccessibleCell> getAccessibleChild(sal_Int64 i);
     /// @throws IndexOutOfBoundsException
     void getColumnAndRow( sal_Int64 nChildIndex, sal_Int32& rnColumn, sal_Int32& rnRow );
 
@@ -161,8 +161,7 @@ rtl::Reference< AccessibleCell > AccessibleTableShapeImpl::getAccessibleCell (sa
     return xChild;
 }
 
-
-Reference< XAccessible > AccessibleTableShapeImpl::getAccessibleChild(sal_Int64 nChildIndex)
+rtl::Reference<AccessibleCell> AccessibleTableShapeImpl::getAccessibleChild(sal_Int64 nChildIndex)
 {
     sal_Int32 nColumn = 0, nRow = 0;
     getColumnAndRow( nChildIndex, nColumn, nRow );
