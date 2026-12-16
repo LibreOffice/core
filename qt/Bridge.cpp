@@ -24,6 +24,7 @@
 #include <wsd/DocumentBroker.hpp>
 #include <net/FakeSocket.hpp>
 #include <common/FailurePage.hpp>
+#include <common/FileExtensions.hpp>
 #include <common/FileUtil.hpp>
 #include <common/HyperlinkPolicy.hpp>
 #include <common/Log.hpp>
@@ -676,13 +677,18 @@ QString Bridge::remoteCopyPathPrefix()
 QString Bridge::writeRemoteDocFile(const QString& filename,
                                    const QString& base64Bytes)
 {
-    // Extension drives core's filter detection; keep whatever the
-    // integrator gave us via /cool/collab/fetch's filename field.
+    // The extension of the filename from /cool/collab/fetch drives the engine's filter detection.
     const std::string extension = FileUtil::extractFileExtension(filename.toStdString());
     if (!FileUtil::isPlainExtension(extension))
     {
         LOG_WRN("writeRemoteDocFile: extension \"" << extension
                                                     << "\" is not only letters and digits");
+        return {};
+    }
+
+    if (!FileExtensions::isDocumentExtension(extension))
+    {
+        LOG_WRN("writeRemoteDocFile: extension \"" << extension << "\" not supported");
         return {};
     }
 
