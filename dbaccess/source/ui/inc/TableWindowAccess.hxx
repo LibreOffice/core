@@ -37,7 +37,8 @@ namespace dbaui
     {
         VclPtr<OTableWindow>   m_pTable; // the window which I should give accessibility to
 
-        css::uno::Reference< css::accessibility::XAccessible > getParentChild(sal_Int64 _nIndex);
+        rtl::Reference<comphelper::OAccessible> getParentChild(sal_Int64 _nIndex);
+
     protected:
         /** this function is called upon disposing the component
         */

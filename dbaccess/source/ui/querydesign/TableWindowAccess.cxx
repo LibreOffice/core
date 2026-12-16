@@ -141,19 +141,13 @@ namespace dbaui
         }
         return pRet;
     }
-    Reference< XAccessible > OTableWindowAccess::getParentChild(sal_Int64 _nIndex)
+    rtl::Reference<comphelper::OAccessible> OTableWindowAccess::getParentChild(sal_Int64 _nIndex)
     {
-        Reference< XAccessible > xReturn;
-        Reference< XAccessible > xParent = getAccessibleParent();
-        if ( xParent.is() )
-        {
-            Reference< XAccessibleContext > xParentContext = xParent->getAccessibleContext();
-            if ( xParentContext.is() )
-            {
-                xReturn = xParentContext->getAccessibleChild(_nIndex);
-            }
-        }
-        return xReturn;
+        rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
+        if (pParent.is())
+            return pParent->GetAccessibleChild(_nIndex);
+
+        return {};
     }
 
     sal_Int32 SAL_CALL OTableWindowAccess::getRelationCount(  )
