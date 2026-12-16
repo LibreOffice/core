@@ -580,8 +580,8 @@ POCO_TARBALL := poco-1.15.4-all.tar.bz2
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
-PDFIUM_SHA256SUM := 6119ad004b199dc0abdc95757b5fb592cffa7b02aac590b561f892fa239bf430
-PDFIUM_TARBALL := pdfium-8138.tar.bz2
+PDFIUM_SHA256SUM := ffc750fec302e67428591bfba7631a7809ab885a1b7fc626a956782c49171111
+PDFIUM_TARBALL := pdfium-8220-ea9bb71128e7302ba1c74a867c80a3817d27e18d.tar.bz2
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts

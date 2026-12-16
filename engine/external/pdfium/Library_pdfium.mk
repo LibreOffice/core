@@ -315,6 +315,7 @@ $(eval $(call gb_Library_add_generated_exception_objects,pdfium,\
     UnpackedTarball/pdfium/core/fpdfapi/page/cpdf_indexedcs \
     UnpackedTarball/pdfium/core/fpdfapi/parser/object_tree_traversal_util \
     UnpackedTarball/pdfium/core/fpdfapi/font/cpdf_facebasedsimplefont \
+    UnpackedTarball/pdfium/core/fpdfapi/parser/tree_traversal_util \
 ))
 
 # fpdfdoc
@@ -530,6 +531,7 @@ $(eval $(call gb_Library_add_generated_exception_objects,pdfium,\
     UnpackedTarball/pdfium/core/fxge/cfx_cttnametable \
     UnpackedTarball/pdfium/core/fxge/cfx_standardfont \
     UnpackedTarball/pdfium/core/fxge/display_list_device_driver \
+    UnpackedTarball/pdfium/core/fxge/dib/cfx_dibitmap_hwy \
 ))
 
 # javascript, build with pdf_enable_v8 disabled.
