@@ -1956,6 +1956,11 @@ window.L.TextInput = window.L.Layer.extend({
 		return children.length === 2 && this._hasPreSpace() && this._hasPostSpace();
 	},
 
+	// the line break that an empty paragraph's element holds, see A11yTextInput
+	_getEmptyParagraphLine: function() {
+		return null;
+	},
+
 	// The text node after the pre-space starts with the caret marker.
 	_hasCaretMarker: function() {
 		const first = this._textArea.childNodes[1];
@@ -2163,8 +2168,13 @@ window.L.TextInput = window.L.Layer.extend({
 			range.setStart(...getPositionOutsideUnit(lastNode, lastNode.textContent.length));
 		if (!endContainer && lastNode)
 			range.setEnd(...getPositionOutsideUnit(lastNode, lastNode.textContent.length));
-		// no text node: after the pre-space, as at the start
-		if (!startContainer && !lastNode) {
+		// no text node: before an empty paragraph's line break, else after the pre-space
+		// as at the start
+		const line = !startContainer && !lastNode ? this._getEmptyParagraphLine() : null;
+		if (line) {
+			range.setStartBefore(line);
+			range.setEndBefore(line);
+		} else if (!startContainer && !lastNode) {
 			const offset = Math.min(1, this._textArea.childNodes.length);
 			range.setStart(this._textArea, offset);
 			range.setEnd(this._textArea, offset);

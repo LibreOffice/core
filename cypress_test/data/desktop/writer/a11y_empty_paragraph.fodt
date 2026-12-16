@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.text">
+ <office:body>
+  <office:text>
+   <text:p><draw:frame draw:name="Image1" text:anchor-type="paragraph" svg:x="5in" svg:y="0in" svg:width="0.2in" svg:height="0.2in"><draw:image draw:mime-type="image/png"><office:binary-data>iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGElEQVR42mNkWMBAEmBiYBjVMKphuGoAABzuAMDCiMROAAAAAElFTkSuQmCC</office:binary-data></draw:image><svg:title>A green square</svg:title></draw:frame></text:p>
+   <text:p>Apple before.</text:p>
+   <text:h text:outline-level="2"/>
+   <text:p>Pear after.</text:p>
+   <text:p/>
+   <text:h text:outline-level="3"/>
+   <text:p>Plum last.</text:p>
+   <table:table table:name="T1">
+    <table:table-column table:number-columns-repeated="2"/>
+    <table:table-row>
+     <table:table-cell><text:p/></table:table-cell>
+     <table:table-cell><text:p>Cherry</text:p></table:table-cell>
+    </table:table-row>
+   </table:table>
+   <text:p>Grape tail.</text:p>
+  </office:text>
+ </office:body>
+</office:document>

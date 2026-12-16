@@ -261,6 +261,55 @@ class A11yTextInput extends window.L.TextInput {
 		return '<span id="readable-content" role="paragraph">' + content + '</span>';
 	}
 
+	// in Writer an empty paragraph keeps its element, with a line break to hold the caret
+	_wrapContent(content, elements) {
+		const images = (elements && elements.images) || [];
+		if (content.length || !this._keepsParagraphElement()
+			|| images.some(this._isAnchoredImage))
+			return super._wrapContent(content, elements);
+		return this._preSpaceChar + this._wrapReadableContent('<br>') + this._postSpaceChar;
+	}
+
+	// the line break of an empty paragraph, see _wrapContent
+	_getEmptyParagraphLine() {
+		const paragraph = this._textArea.querySelector('#readable-content');
+		if (!paragraph || this.getPlainTextContent() !== '')
+			return null;
+		const first = paragraph.firstChild;
+		const line = this._isHeading(first) ? first.firstChild : first;
+		return line && line.nodeName === 'BR' ? line : null;
+	}
+
+	// edits go before the emptied element, as into the plain spacers
+	_clearEmptyParagraph() {
+		const paragraph = this._textArea.querySelector('#readable-content');
+		const heading = this._isHeading(paragraph.firstChild) ? paragraph.firstChild : null;
+		// one by one, as Firefox gives a reinserted element a new accessible object
+		for (const child of [...paragraph.childNodes]) {
+			if (child !== heading)
+				child.remove();
+		}
+		if (heading)
+			heading.replaceChildren();
+	}
+
+	// the line break of a paragraph left empty after an edit, see _clearEmptyParagraph
+	_restoreEmptyParagraphLine() {
+		if (!this._keepsParagraphElement() || this.getPlainTextContent() !== ''
+			|| this._getEmptyParagraphLine())
+			return;
+		const paragraph = this._textArea.querySelector('#readable-content');
+		// Chrome deletes the emptied element with a spacer
+		if (!paragraph && !this._isInitialContent())
+			return;
+		// no line beside an anchored image, see _wrapContent
+		if (paragraph && paragraph.querySelector('[data-anchored]'))
+			return;
+		// the emptied elements a line move leaves go too
+		this._fillEditable(this._wrapContent(''));
+		this._setCursorPosition(0);
+	}
+
 	// elements: cool.InlineElements of content
 	// kept: elements of the old content, from the paragraph down, left empty (a zero-width space
 	// on Windows) after the new one until the editable is rebuilt or the next key
@@ -273,7 +322,8 @@ class A11yTextInput extends window.L.TextInput {
 		if (!kept) {
 			// Orca keeps focus mode on a line, as the content under its caret goes away
 			const lineBreak = content.length === 0 && this._lineNavigation
-				&& !window.L.Browser.win && this._textArea.childNodes.length > 2
+				&& !window.L.Browser.win && !this._keepsParagraphElement()
+				&& this._textArea.childNodes.length > 2
 				&& !(elements && (elements.images || []).some(this._isAnchoredImage));
 			const html = lineBreak ? this._preSpaceChar + '<br>' + this._postSpaceChar
 				: this._wrapContent(content, elements);
@@ -403,7 +453,8 @@ class A11yTextInput extends window.L.TextInput {
 			// the emptied elements go once Orca has handled the move, some 200 ms, and
 			// before a list of headings shows them
 			setTimeout(() => {
-				if (!kept[0].isConnected)
+				// unless a fill has reused it as the paragraph's heading
+				if (!kept[0].isConnected || kept[0] === paragraph.firstChild)
 					return;
 				const filled = this._textArea.innerHTML === this._filledHTML;
 				kept[0].remove();
@@ -452,11 +503,13 @@ class A11yTextInput extends window.L.TextInput {
 	_prependSpace() {
 		// eslint-disable-next-line no-restricted-syntax -- spacer markup around escaped text
 		this._textArea.innerHTML = this._preSpaceChar + this._textArea.innerHTML;
+		this._restoreEmptyParagraphLine();
 	}
 
 	_appendSpace() {
 		// eslint-disable-next-line no-restricted-syntax -- spacer markup around escaped text
 		this._textArea.innerHTML = this._textArea.innerHTML + this._postSpaceChar;
+		this._restoreEmptyParagraphLine();
 	}
 
 	_getLastCursorPosition() {
@@ -602,7 +655,10 @@ class A11yTextInput extends window.L.TextInput {
 		this._pendingFocusedParagraph = null;
 		const another = current !== '' && content !== '' && content !== current;
 		const moved = this._lineNavigation || this._movingToCell;
-		if (another && moved && this._keepsParagraphElement()
+		// on Windows the emptied elements hold a zero-width space, which takes the caret in
+		// an empty paragraph
+		const empty = content === '' ? !window.L.Browser.win : current === '';
+		if ((another || empty) && moved && this._keepsParagraphElement()
 			&& this._textArea.querySelector('#readable-content')) {
 			this._fillFocusedParagraph(content, pos, start, end, elements, null, true);
 			return;
@@ -2342,9 +2398,14 @@ class A11yTextInput extends window.L.TextInput {
 		this._ignoreNextBackspace = false;
 		// text that comes with no key, as from dictation, goes to the document, not to the stop
 		this.leaveCaretStop();
-		// edits go to the plain spacers, as in any empty paragraph
+		// edits go to the plain spacers, or before an empty paragraph's element; a
+		// composition keeps its selection
 		if (this._hasLineBreakOnly()) {
 			this._textArea.childNodes[1].remove();
+			this._setCursorPosition(0);
+		} else if (this._getEmptyParagraphLine() && !this._isGeckoDeleteAtEnd()
+			&& !this._isComposing && ev.inputType !== 'insertCompositionText') {
+			this._clearEmptyParagraph();
 			this._setCursorPosition(0);
 		}
 		if (!this._isSelectionValid()) {
@@ -2366,9 +2427,7 @@ class A11yTextInput extends window.L.TextInput {
 
 		// Firefox is not able to delete the <img> post space. Since no 'input' event is generated,
 		// we need to handle a <delete> at the end of the paragraph, here.
-		if (window.L.Browser.gecko && (!this._hasSelection || this._isLastSelectionEmpty()) &&
-			this._getLastCursorPosition() === this.getPlainTextContent().length &&
-			this._deleteHint === 'delete') {
+		if (this._isGeckoDeleteAtEnd()) {
 			if (this._map._debug.logKeyboardEvents) {
 				window.app.console.log('Sending delete');
 			}
@@ -2376,6 +2435,13 @@ class A11yTextInput extends window.L.TextInput {
 			this._removeTextContent(0, 1);
 		}
 		this._statusLog('_onBeforeInput ]');
+	}
+
+	_isGeckoDeleteAtEnd() {
+		return window.L.Browser.gecko
+			&& (!this._hasSelection || this._isLastSelectionEmpty())
+			&& this._getLastCursorPosition() === this.getPlainTextContent().length
+			&& this._deleteHint === 'delete';
 	}
 
 	updateLastContent() {
@@ -2522,9 +2588,11 @@ class A11yTextInput extends window.L.TextInput {
 				'\told "' + this.codePointsToString(lastContent) + '" (' + lastContent.length + ')');
 		}
 
-		// no new content
-		if (matchTo === content.length && matchTo === lastContent.length)
+		// no new content; Firefox's Delete at the end takes an empty paragraph's line break
+		if (matchTo === content.length && matchTo === lastContent.length) {
+			this._restoreEmptyParagraphLine();
 			return;
+		}
 
 		// matchTo <= lastCursorPosition <= lastContent.length
 		matchTo = Math.min(matchTo, lastCursorPosition);

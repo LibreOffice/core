@@ -205,14 +205,33 @@ describe(['tagdesktop'], 'Tracked changes for the reader', { testIsolation: fals
 		cy.cGet('#clipboard-area ins').should('have.text', 'Another verse');
 
 		// Orca, with no line in the editable, leaves focus mode as the insertion goes away
+		let atFill = null;
+		let observer;
+		cy.cGet('#clipboard-area ins').then(function ($insertion) {
+			const paragraph = win.document.getElementById('readable-content');
+			observer = new win.MutationObserver(function () {
+				if (atFill === null && paragraph.querySelector(':scope > br')) {
+					atFill = { kept: $insertion[0].isConnected,
+						text: $insertion[0].textContent,
+						last: paragraph.lastChild.contains($insertion[0]) };
+				}
+			});
+			observer.observe(paragraph, { childList: true, subtree: true });
+		});
 		helper.typeIntoDocument('{downarrow}');
 		cy.cGet('#clipboard-area').should(function ($area) {
 			expect($area.text(), 'the empty paragraph').to.equal('');
-			// Without the fix, there were only the two spacers.
-			expect($area.children('br'), 'the line').to.have.length(1);
+			const line = $area.find('#readable-content > br');
+			expect(line, 'the line in the paragraph\'s element').to.have.length(1);
 			const selection = win.getSelection();
-			expect(selection.focusNode, 'the caret in the editable').to.equal($area[0]);
-			expect(selection.focusOffset, 'before the line').to.equal(1);
+			expect(selection.focusNode, 'the caret in the paragraph\'s element')
+				.to.equal(line[0].parentNode);
+			expect(selection.focusOffset, 'before the line').to.equal(0);
+		});
+		cy.then(function () {
+			observer.disconnect();
+			expect(atFill, 'the insertion left, emptied, after the line as it came')
+				.to.deep.equal({ kept: true, text: '', last: true });
 		});
 
 		// And Delete joins the next paragraph, as in any empty paragraph
