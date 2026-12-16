@@ -73,6 +73,7 @@
 #include <array>
 #include <cstddef>
 #include <deque>
+#include <functional>
 #include <map>
 #include <memory>
 #include <set>
@@ -2063,8 +2064,44 @@ void CompareData::CheckRanges( CompareData& rData )
     }
 }
 
+namespace
+{
+// When tables are not compared, a table is never tracked as inserted or deleted. Then the lines
+// from nStart to nEnd are shown by calling rShow for each run of lines between the tables, and the
+// return value is true. Otherwise nothing is shown and the return value is false.
+bool ShowAroundTables( const CompareData& rData, sal_uLong nStart, sal_uLong nEnd,
+                       const std::function<void(sal_uLong, sal_uLong)>& rShow )
+{
+    auto IsTable
+        = [&rData](sal_uLong nLine) { return rData.GetLine(nLine).GetNode().IsTableNode(); };
+    if( CmpOptions.bCompareTables )
+        return false;
+    bool bHasTable = false;
+    for( sal_uLong n = nStart; n < nEnd && !bHasTable; ++n )
+        bHasTable = IsTable(n);
+    if( !bHasTable )
+        return false;
+
+    sal_uLong nRunStart = nStart;
+    for( sal_uLong n = nStart; n <= nEnd; ++n )
+    {
+        if( n < nEnd && !IsTable(n) )
+            continue;
+        if( nRunStart < n )
+            rShow( nRunStart, n );
+        nRunStart = n + 1;
+    }
+    return true;
+}
+}
+
 void CompareData::ShowInsert( sal_uLong nStt, sal_uLong nEnd )
 {
+    if( ShowAroundTables( *this, nStt, nEnd,
+                          [this](sal_uLong nRunStart, sal_uLong nRunEnd)
+                          { ShowInsert( nRunStart, nRunEnd ); } ) )
+        return;
+
     SwPaM* pTmp = new SwPaM( GetLine( nStt ).GetNode(), 0,
                              GetLine( nEnd-1 ).GetEndNode(), 0,
                              m_pInsertRing.get() );
@@ -2145,6 +2182,11 @@ void CompareData::ShowDelete(
     sal_uLong nEnd,
     sal_uLong nInsPos )
 {
+    if( ShowAroundTables( rData, nStt, nEnd,
+                          [this, &rData, nInsPos](sal_uLong nRunStart, sal_uLong nRunEnd)
+                          { ShowDelete( rData, nRunStart, nRunEnd, nInsPos ); } ) )
+        return;
+
     SwNodeRange aRg(
         rData.GetLine( nStt ).GetNode(), SwNodeOffset(0),
         rData.GetLine( nEnd-1 ).GetEndNode(), SwNodeOffset(1) );

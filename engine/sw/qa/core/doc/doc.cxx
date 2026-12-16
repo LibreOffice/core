@@ -5277,6 +5277,50 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsMovedTextUndoOldChange)
     CPPUNIT_ASSERT(!pAliceInsertion->IsMoved());
 }
 
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsTablesOffMovedTable)
+{
+    // Given the setting to compare tables turned off:
+    ScopedConfigValue<officecfg::Office::Writer::Comparison::CompareTables> aCompareTables(false);
+    // And a document where the table after the first paragraph was deleted, and another table was
+    // inserted two paragraphs further down:
+    createSwDoc("compare-table-moved-new.fodt");
+
+    // When comparing with the old version:
+    compareWith(u"compare-table-moved-old.fodt");
+
+    // Then nothing is shown as changed:
+    // Without the fix in place, this test would have failed, because the old table was shown as
+    // deleted and the new table as inserted.
+    CPPUNIT_ASSERT(getSwDoc()->getIDocumentRedlineAccess().GetRedlineTable().empty());
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsTablesOffDeletedAroundTable)
+{
+    // Given the setting to compare tables turned off:
+    ScopedConfigValue<officecfg::Office::Writer::Comparison::CompareTables> aCompareTables(false);
+    // And a document where a table and a paragraph above and below it were deleted:
+    createSwDoc("compare-table-deleted-between-new.fodt");
+
+    // When comparing with the old version:
+    compareWith(u"compare-table-deleted-between-old.fodt");
+
+    // Then the two paragraphs are shown in their order, and the table is not:
+    SwDoc* pDoc = getSwDoc();
+    // Without the fix in place, this test would have failed with:
+    // - Expected: 0
+    // - Actual  : 1
+    // i.e. the old table was copied into the document and shown as deleted.
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(0), pDoc->GetTableFrameFormatCount(/*bUsed=*/true));
+    CPPUNIT_ASSERT_EQUAL(u"Before"_ustr, getParagraph(1)->getString());
+    CPPUNIT_ASSERT_EQUAL(u"Deleted above the table"_ustr, getParagraph(2)->getString());
+    CPPUNIT_ASSERT_EQUAL(u"Deleted below the table"_ustr, getParagraph(3)->getString());
+    CPPUNIT_ASSERT_EQUAL(u"After"_ustr, getParagraph(4)->getString());
+
+    // And accepting all changes removes both of them, because they are tracked as deleted:
+    pDoc->getIDocumentRedlineAccess().AcceptAllRedline(/*bAccept=*/true);
+    CPPUNIT_ASSERT_EQUAL(2, getParagraphs());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
