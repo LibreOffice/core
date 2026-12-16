@@ -32,7 +32,7 @@ inline const Util::UnorderedStringMap<std::string>& typeOfIconExtension()
         { "hwp", "writer" }, { "wri", "writer" }, { "abw", "writer" }, { "pages", "writer" },
         // Calc
         { "ods", "calc" }, { "fods", "calc" }, { "xls", "calc" }, { "xlsx", "calc" },
-        { "xlsm", "calc" }, { "xlsb", "calc" }, { "xla", "calc" }, { "xltx", "calc" },
+        { "xlsm", "calc" }, { "xlsb", "calc" }, { "xltx", "calc" },
         { "xltm", "calc" }, { "csv", "calc" }, { "tsv", "calc" }, { "sxc", "calc" },
         { "stc", "calc" }, { "ots", "calc" }, { "dbf", "calc" }, { "numbers", "calc" },
         // Impress
