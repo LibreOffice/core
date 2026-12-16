@@ -550,7 +550,8 @@ bool LinkManager::GetGraphicFromAny(std::u16string_view rMimeType,
         if (!SvtSecurityOptions::isUntrustedReferer(sReferer) &&
             !INetURLObject(sURL).IsExoticProtocol())
         {
-            rGraphic = vcl::graphic::loadFromURL(sURL, pParentWin);
+            // tdf#149508 - avoid decoding every linked graphic while loading the document
+            rGraphic = vcl::graphic::loadUnloadedFromURL(sURL, pParentWin);
         }
         if (rGraphic.IsNone())
             rGraphic.SetDefaultType();

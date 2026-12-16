@@ -50,6 +50,30 @@ Graphic loadFromURL(OUString const& rURL, weld::Window* pParentWin)
 
     return aGraphic;
 }
+
+Graphic loadUnloadedFromURL(OUString const& rURL, weld::Window* pParentWin)
+{
+    // Internal schemes are not followed
+    if (INetURLObject(rURL).IsExoticProtocol())
+    {
+        SAL_WARN("vcl", "Ignore exotic protocol: " << rURL);
+        return Graphic();
+    }
+
+    std::unique_ptr<SvStream> pInputStream = utl::UcbStreamHelper::CreateStream(
+        rURL, StreamMode::READ, pParentWin ? pParentWin->GetXWindow() : nullptr);
+
+    if (pInputStream)
+    {
+        // tdf#149508 - avoid decoding the graphic until it is actually needed
+        Graphic aGraphic = GraphicFilter::GetGraphicFilter().ImportUnloadedGraphic(*pInputStream);
+        if (!aGraphic.IsNone())
+            return aGraphic;
+    }
+
+    // Fall back to the regular import if the graphic could not be imported as unloaded
+    return loadFromURL(rURL, pParentWin);
+}
 } // end vcl::graphic
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
