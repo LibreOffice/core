@@ -90,35 +90,35 @@ AccessibleGridControl::getAccessibleChild( sal_Int64 nChildIndex )
     if (nChildIndex<0 || nChildIndex>=implGetAccessibleChildCount())
         throw IndexOutOfBoundsException();
 
+    if (!isAlive())
+        return {};
+
     css::uno::Reference< css::accessibility::XAccessible > xChild;
-    if (isAlive())
+    if (nChildIndex == 0 && m_rTable.HasColumnHeader())
     {
-        if (nChildIndex == 0 && m_rTable.HasColumnHeader())
+        if (!m_xColumnHeaderBar.is())
         {
-            if(!m_xColumnHeaderBar.is())
-            {
-                m_xColumnHeaderBar = new AccessibleGridControlHeader(
-                    this, m_rTable, AccessibleTableControlObjType::COLUMNHEADERBAR);
-            }
-            xChild = m_xColumnHeaderBar.get();
+            m_xColumnHeaderBar = new AccessibleGridControlHeader(
+                this, m_rTable, AccessibleTableControlObjType::COLUMNHEADERBAR);
         }
-        else if (m_rTable.HasRowHeader() && (nChildIndex == 1 || nChildIndex == 0))
+        xChild = m_xColumnHeaderBar.get();
+    }
+    else if (m_rTable.HasRowHeader() && (nChildIndex == 1 || nChildIndex == 0))
+    {
+        if (!m_xRowHeaderBar.is())
         {
-            if(!m_xRowHeaderBar.is())
-            {
-                m_xRowHeaderBar = new AccessibleGridControlHeader(
-                    this, m_rTable, AccessibleTableControlObjType::ROWHEADERBAR);
-            }
-            xChild = m_xRowHeaderBar.get();
+            m_xRowHeaderBar = new AccessibleGridControlHeader(
+                this, m_rTable, AccessibleTableControlObjType::ROWHEADERBAR);
         }
-        else
+        xChild = m_xRowHeaderBar.get();
+    }
+    else
+    {
+        if (!m_xTable.is())
         {
-            if(!m_xTable.is())
-            {
-                m_xTable = new AccessibleGridControlTable(this, m_rTable);
-            }
-            xChild = m_xTable.get();
+            m_xTable = new AccessibleGridControlTable(this, m_rTable);
         }
+        xChild = m_xTable.get();
     }
     return xChild;
 }
