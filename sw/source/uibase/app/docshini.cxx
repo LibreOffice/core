@@ -18,6 +18,7 @@
  */
 
 #include <hintids.hxx>
+#include <strings.hrc>
 
 #include <osl/diagnose.h>
 #include <sal/log.hxx>
@@ -28,6 +29,7 @@
 #include <unotools/fontdefs.hxx>
 #include <unotools/lingucfg.hxx>
 #include <sfx2/docfile.hxx>
+#include <sfx2/infobar.hxx>
 #include <sfx2/sfxmodelfactory.hxx>
 #include <sfx2/printer.hxx>
 #include <svl/asiancfg.hxx>
@@ -78,6 +80,11 @@
 #include <swerror.h>
 #include <unochart.hxx>
 #include <drawdoc.hxx>
+
+#include <AccessibilityCheck.hxx>
+#include <ndtxt.hxx>
+#include <svtools/colorcfg.hxx>
+#include <unoparagraph.hxx>
 
 #include <svx/CommonStyleManager.hxx>
 
@@ -457,6 +464,40 @@ void SwDocShell::ReactivateModel()
     xDoc->Reactivate(this);
 }
 
+bool SwDocShell::HasLowContrast()
+{
+    sfx::AccessibilityIssueCollection rIssues; // dummy, issues are ignored here
+
+    auto const& pNodes = GetDoc()->GetNodes();
+    for (SwNodeOffset n(0); n < pNodes.Count(); ++n)
+    {
+        SwNode* pNode = pNodes[n];
+        if (!pNode)
+            continue;
+        SwTextNode* pTextNode = pNode->GetTextNode();
+        if (!pTextNode)
+            continue;
+        rtl::Reference<SwXParagraph> xParagraph
+            = SwXParagraph::CreateXParagraph(pTextNode->GetDoc(), pTextNode, nullptr);
+        if (!xParagraph.is())
+            continue;
+        uno::Reference<container::XEnumeration> xRunEnum = xParagraph->createEnumeration();
+        sal_Int32 nStart = 0; // dummy, issue position is ignored here
+        while (xRunEnum->hasMoreElements())
+        {
+            uno::Reference<text::XTextRange> xRun(xRunEnum->nextElement(), uno::UNO_QUERY);
+            if (xRun.is())
+            {
+                Color aDocColor = svtools::ColorConfig().GetColorValue(svtools::DOCCOLOR).nColor;
+                if (sw::AccessibilityCheck::hasLowTextContrast(xRun, xParagraph, pTextNode, nStart,
+                                                               rIssues, aDocColor))
+                    return true;
+            }
+        }
+    }
+    return false;
+}
+
 // Load, Default-Format
 bool  SwDocShell::Load( SfxMedium& rMedium )
 {
@@ -572,6 +613,16 @@ bool  SwDocShell::Load( SfxMedium& rMedium )
 
         // suppress SfxProgress, when we are Embedded
         mod->SetEmbeddedLoadSave( false );
+
+        // if not "[x] Use automatic font color for screen display"
+        if (!officecfg::Office::Common::Accessibility::IsAutomaticFontColor::get())
+        {
+            // check whether font color against appearance doccolor has low contrast
+            // resp. black font color on black canvas or vice versa
+            if (HasLowContrast())
+                AppendInfoBarWhenReady(u"lowcontrast"_ustr, SwResId(STR_LOAD_LOWCONTRAST), "",
+                                       InfobarType::WARNING);
+        }
 
         if (pDrawModel)
             pDrawModel->decImportExport();

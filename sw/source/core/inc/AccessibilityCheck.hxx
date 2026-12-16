@@ -47,6 +47,11 @@ public:
         : m_pDoc(pDoc)
     {
     }
+    static bool hasLowTextContrast(uno::Reference<text::XTextRange> const& xTextRange,
+                                   uno::Reference<text::XTextContent> const& xParagraph,
+                                   SwTextNode* pTextNode, sal_Int32 nTextStart,
+                                   sfx::AccessibilityIssueCollection& m_rIssueCollection,
+                                   Color rBackgroundColor);
 
     void check() override;
     void checkObject(SwNode* pNode, SwFrameFormat const&);

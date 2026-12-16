@@ -786,120 +786,8 @@ private:
                         uno::Reference<text::XTextContent> const& xParagraph, SwTextNode* pTextNode,
                         sal_Int32 nTextStart)
     {
-        if (xTextRange->getString().isEmpty())
-            return;
-
-        Color nParaBackColor(COL_AUTO);
-        uno::Reference<beans::XPropertySet> xParagraphProperties(xParagraph, uno::UNO_QUERY);
-        if (!(xParagraphProperties->getPropertyValue(u"ParaBackColor"_ustr) >>= nParaBackColor))
-        {
-            SAL_WARN("sw.a11y", "ParaBackColor void");
-            return;
-        }
-
-        uno::Reference<beans::XPropertySet> xProperties(xTextRange, uno::UNO_QUERY);
-        if (!xProperties.is())
-            return;
-
-        // Foreground color
-        sal_Int32 nCharColor = {}; // spurious -Werror=maybe-uninitialized
-        if (!(xProperties->getPropertyValue(u"CharColor"_ustr) >>= nCharColor))
-        { // not sure this is impossible, can the default be void?
-            SAL_WARN("sw.a11y", "CharColor void");
-            return;
-        }
-
-        const SwPageDesc* pPageDescription = pTextNode->FindPageDesc();
-        if (!pPageDescription)
-            return;
-        const SwFrameFormat& rPageFormat = pPageDescription->GetMaster();
-        const SwAttrSet& rPageSet = rPageFormat.GetAttrSet();
-
-        const XFillStyleItem* pXFillStyleItem(
-            rPageSet.GetItem<XFillStyleItem>(XATTR_FILLSTYLE, false));
-        Color aPageBackground(COL_AUTO);
-
-        if (pXFillStyleItem && pXFillStyleItem->GetValue() == css::drawing::FillStyle_SOLID)
-        {
-            const XFillColorItem* rXFillColorItem
-                = rPageSet.GetItem<XFillColorItem>(XATTR_FILLCOLOR, false);
-            aPageBackground = rXFillColorItem->GetColorValue();
-        }
-
-        Color nCharBackColor(COL_AUTO);
-
-        if (!(xProperties->getPropertyValue(u"CharBackColor"_ustr) >>= nCharBackColor))
-        {
-            SAL_WARN("sw.a11y", "CharBackColor void");
-            return;
-        }
-        // Determine the background color
-        // Try Character background (Character highlighting color)
-        Color aBackgroundColor(nCharBackColor);
-
-        // If not character background color, try paragraph background color
-        if (aBackgroundColor == COL_AUTO)
-            aBackgroundColor = nParaBackColor;
-        else
-        {
-            SwDocShell* pDocShell = pTextNode->GetDoc().GetDocShell();
-            if (!pDocShell)
-                return;
-
-            OUString sCharStyleName;
-            Color nCharStyleBackColor(COL_AUTO);
-            if (xProperties->getPropertyValue(u"CharStyleName"_ustr) >>= sCharStyleName)
-            {
-                try
-                {
-                    uno::Reference<style::XStyleFamiliesSupplier> xStyleFamiliesSupplier(
-                        pDocShell->GetModel(), uno::UNO_QUERY);
-                    uno::Reference<container::XNameAccess> xCont
-                        = xStyleFamiliesSupplier->getStyleFamilies();
-                    uno::Reference<container::XNameAccess> xStyleFamily(
-                        xCont->getByName(u"CharacterStyles"_ustr), uno::UNO_QUERY);
-                    uno::Reference<beans::XPropertySet> xInfo(
-                        xStyleFamily->getByName(sCharStyleName), uno::UNO_QUERY);
-                    xInfo->getPropertyValue(u"CharBackColor"_ustr) >>= nCharStyleBackColor;
-                }
-                catch (const uno::Exception&)
-                {
-                }
-            }
-            else
-            {
-                SAL_WARN("sw.a11y", "CharStyleName void");
-            }
-
-            if (aBackgroundColor != nCharStyleBackColor)
-            {
-                auto pIssue
-                    = lclAddIssue(m_rIssueCollection, SwResId(STR_TEXT_FORMATTING_CONVEYS_MEANING),
-                                  sfx::AccessibilityIssueID::DIRECT_FORMATTING,
-                                  sfx::AccessibilityIssueLevel::WARNLEV);
-                pIssue->setIssueObject(IssueObject::TEXT);
-                pIssue->setNode(pTextNode);
-                SwDoc& rDocument = pTextNode->GetDoc();
-                pIssue->setDoc(rDocument);
-                pIssue->setStart(nTextStart);
-                pIssue->setEnd(nTextStart + xTextRange->getString().getLength());
-            }
-        }
-
-        Color aForegroundColor(ColorTransparency, nCharColor);
-        if (aForegroundColor == COL_AUTO)
-            return;
-
-        // If not paragraph background color, try page color
-        if (aBackgroundColor == COL_AUTO)
-            aBackgroundColor = aPageBackground;
-
-        // If not page color, assume white background color
-        if (aBackgroundColor == COL_AUTO)
-            aBackgroundColor = COL_WHITE;
-
-        double fContrastRatio = aForegroundColor.GetWCAGContrast(aBackgroundColor);
-        if (fContrastRatio < minimumContrastRatio(xProperties))
+        if (AccessibilityCheck::hasLowTextContrast(xTextRange, xParagraph, pTextNode, nTextStart,
+                                                   m_rIssueCollection, COL_WHITE))
         {
             auto pIssue = lclAddIssue(m_rIssueCollection, SwResId(STR_TEXT_CONTRAST),
                                       sfx::AccessibilityIssueID::TEXT_CONTRAST,
@@ -2644,6 +2532,128 @@ public:
 };
 
 } // end anonymous namespace
+
+bool AccessibilityCheck::hasLowTextContrast(uno::Reference<text::XTextRange> const& xTextRange,
+                                            uno::Reference<text::XTextContent> const& xParagraph,
+                                            SwTextNode* pTextNode, sal_Int32 nTextStart,
+                                            sfx::AccessibilityIssueCollection& m_rIssueCollection,
+                                            Color rBackgroundColor)
+{
+    if (xTextRange->getString().isEmpty())
+        return false;
+
+    Color nParaBackColor(COL_AUTO);
+    uno::Reference<beans::XPropertySet> xParagraphProperties(xParagraph, uno::UNO_QUERY);
+    if (!(xParagraphProperties->getPropertyValue(u"ParaBackColor"_ustr) >>= nParaBackColor))
+    {
+        SAL_WARN("sw.a11y", "ParaBackColor void");
+        return false;
+    }
+
+    uno::Reference<beans::XPropertySet> xProperties(xTextRange, uno::UNO_QUERY);
+    if (!xProperties.is())
+        return false;
+
+    // Foreground color
+    sal_Int32 nCharColor = {}; // spurious -Werror=maybe-uninitialized
+    if (!(xProperties->getPropertyValue(u"CharColor"_ustr) >>= nCharColor))
+    { // not sure this is impossible, can the default be void?
+        SAL_WARN("sw.a11y", "CharColor void");
+        return false;
+    }
+
+    const SwPageDesc* pPageDescription = pTextNode->FindPageDesc();
+    if (!pPageDescription)
+        return false;
+    const SwFrameFormat& rPageFormat = pPageDescription->GetMaster();
+    const SwAttrSet& rPageSet = rPageFormat.GetAttrSet();
+
+    const XFillStyleItem* pXFillStyleItem(rPageSet.GetItem<XFillStyleItem>(XATTR_FILLSTYLE, false));
+    Color aPageBackground(COL_AUTO);
+
+    if (pXFillStyleItem && pXFillStyleItem->GetValue() == css::drawing::FillStyle_SOLID)
+    {
+        const XFillColorItem* rXFillColorItem
+            = rPageSet.GetItem<XFillColorItem>(XATTR_FILLCOLOR, false);
+        aPageBackground = rXFillColorItem->GetColorValue();
+    }
+
+    Color nCharBackColor(COL_AUTO);
+
+    if (!(xProperties->getPropertyValue(u"CharBackColor"_ustr) >>= nCharBackColor))
+    {
+        SAL_WARN("sw.a11y", "CharBackColor void");
+        return false;
+    }
+    // Determine the background color
+    // Try Character background (Character highlighting color)
+    Color aBackgroundColor(nCharBackColor);
+
+    // If not character background color, try paragraph background color
+    if (aBackgroundColor == COL_AUTO)
+        aBackgroundColor = nParaBackColor;
+    else
+    {
+        SwDocShell* pDocShell = pTextNode->GetDoc().GetDocShell();
+        if (!pDocShell)
+            return false;
+
+        OUString sCharStyleName;
+        Color nCharStyleBackColor(COL_AUTO);
+        if (xProperties->getPropertyValue(u"CharStyleName"_ustr) >>= sCharStyleName)
+        {
+            try
+            {
+                uno::Reference<style::XStyleFamiliesSupplier> xStyleFamiliesSupplier(
+                    pDocShell->GetModel(), uno::UNO_QUERY);
+                uno::Reference<container::XNameAccess> xCont
+                    = xStyleFamiliesSupplier->getStyleFamilies();
+                uno::Reference<container::XNameAccess> xStyleFamily(
+                    xCont->getByName(u"CharacterStyles"_ustr), uno::UNO_QUERY);
+                uno::Reference<beans::XPropertySet> xInfo(xStyleFamily->getByName(sCharStyleName),
+                                                          uno::UNO_QUERY);
+                xInfo->getPropertyValue(u"CharBackColor"_ustr) >>= nCharStyleBackColor;
+            }
+            catch (const uno::Exception&)
+            {
+            }
+        }
+        else
+        {
+            SAL_WARN("sw.a11y", "CharStyleName void");
+        }
+
+        if (aBackgroundColor != nCharStyleBackColor)
+        {
+            auto pIssue
+                = lclAddIssue(m_rIssueCollection, SwResId(STR_TEXT_FORMATTING_CONVEYS_MEANING),
+                              sfx::AccessibilityIssueID::DIRECT_FORMATTING,
+                              sfx::AccessibilityIssueLevel::WARNLEV);
+            pIssue->setIssueObject(IssueObject::TEXT);
+            pIssue->setNode(pTextNode);
+            SwDoc& rDocument = pTextNode->GetDoc();
+            pIssue->setDoc(rDocument);
+            pIssue->setStart(nTextStart);
+            pIssue->setEnd(nTextStart + xTextRange->getString().getLength());
+        }
+    }
+
+    Color aForegroundColor(ColorTransparency, nCharColor);
+    if (aForegroundColor == COL_AUTO)
+        return false;
+
+    // If not paragraph background color, try page color
+    if (aBackgroundColor == COL_AUTO)
+        aBackgroundColor = aPageBackground;
+
+    // If not page color, assume white background color
+    if (aBackgroundColor == COL_AUTO)
+        aBackgroundColor = rBackgroundColor; // COL_WHITE for paper, DOCCOLOR for screen
+
+    double fContrastRatio = aForegroundColor.GetWCAGContrast(aBackgroundColor);
+
+    return (fContrastRatio < minimumContrastRatio(xProperties));
+}
 
 // Check Shapes, TextBox
 void AccessibilityCheck::checkObject(SwNode* pCurrent, SwFrameFormat const& rFrameFormat)

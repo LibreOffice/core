@@ -179,6 +179,7 @@ public:
 private:
     /// SfxInterface initializer.
     static void InitInterface_Impl();
+    bool HasLowContrast();
 
 public:
     static const OUString & GetEventName( sal_Int32 nId );

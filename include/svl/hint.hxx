@@ -237,6 +237,7 @@ enum class SfxHintId {
     SwAttrSetChange,
     SwObjectDying,
     SwUpdateAttr,
+    SwForceAutoColor,
 
     ThisIsAnSdrHint,
     ThisIsAnSfxEventHint

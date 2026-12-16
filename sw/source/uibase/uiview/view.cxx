@@ -1776,6 +1776,12 @@ void SwView::Notify( SfxBroadcaster& rBC, const SfxHint& rHint )
     SfxHintId nId = rHint.GetId();
     switch ( nId )
     {
+        case SfxHintId::SwForceAutoColor:
+        {
+            SwViewShell* pVwSh = GetWrtShellPtr();
+            pVwSh->SetAlwaysAutoColor(true);
+            break;
+        }
         case SfxHintId::FmDesignModeChanged:
         {
             auto pChangedHint = static_cast<const FmDesignModeChangedHint*>(&rHint);

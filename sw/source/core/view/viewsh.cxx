@@ -2837,6 +2837,11 @@ void SwViewShell::ApplyAccessibilityOptions()
         mpOpt->SetSelectionInReadonly(officecfg::Office::Common::Accessibility::IsSelectionInReadonly::get());
     }
 }
+
+void SwViewShell::SetAlwaysAutoColor(const bool bSet)
+{
+    mpAccOptions->SetAlwaysAutoColor(bSet);
+}
 #endif // ENABLE_WASM_STRIP_ACCESSIBILITY
 
 ShellResource* SwViewShell::GetShellRes()

@@ -566,6 +566,7 @@ public:
 
     // Apply Accessibility options.
     void ApplyAccessibilityOptions();
+    void SetAlwaysAutoColor(const bool bSet);
 
     /** invalidate CONTENT_FLOWS_FROM/_TO relation for paragraphs
 

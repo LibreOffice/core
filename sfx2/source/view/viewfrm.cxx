@@ -1653,6 +1653,20 @@ void SfxViewFrame::Notify( SfxBroadcaster& /*rBC*/, const SfxHint& rHint )
                         }
                     }
 
+                    if (aInfobarData.msId == "lowcontrast")
+                    {
+                        auto pInfoBar = AppendInfoBar(aInfobarData.msId, aInfobarData.msPrimaryMessage,
+                                  aInfobarData.msSecondaryMessage, aInfobarData.maInfobarType,
+                                  aInfobarData.mbShowCloseButton);
+                        if (!pInfoBar)
+                            return;
+
+                        weld::Button& rLowContrastButton = pInfoBar->addButton();
+                        rLowContrastButton.set_label(SfxResId(STR_LOWCONTRAST_OPTION));
+                        rLowContrastButton.connect_clicked(LINK(this, SfxViewFrame, LowContrastHdl));
+                        bIsInfobarShown = true;
+                    }
+
                     // Track Changes infobar: add a button to show/hide Track Changes functions
                     // Hyphenation infobar: add a button to get more information
                     // tdf#148913 limit VclPtr usage for these
@@ -2087,6 +2101,12 @@ IMPL_LINK_NOARG(SfxViewFrame, ChangeOptionsHdl, weld::Button&, void)
     pDlg.disposeAndClear();
 
     RemoveInfoBar(u"autocorr_leadtrail");
+}
+
+IMPL_LINK_NOARG(SfxViewFrame, LowContrastHdl, weld::Button&, void)
+{
+    GetObjectShell()->Broadcast(SfxHint(SfxHintId::SwForceAutoColor));
+    RemoveInfoBar(u"lowcontrast");
 }
 
 void SfxViewFrame::Construct_Impl( SfxObjectShell *pObjSh )

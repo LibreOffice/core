@@ -433,6 +433,7 @@
 #define STR_TOC_CREATEFROM_USER                 NC_("STR_TOC_CREATEFROM", "Create User-Defined Index From")
 #define STR_TOC_CREATEFROM_TABLES               NC_("STR_TOC_CREATEFROM", "Create Index of Tables From")
 #define STR_TOC_CREATEFROM_OBJECTS              NC_("STR_TOC_CREATEFROM", "Create Table of Objects From")
+#define STR_LOAD_LOWCONTRAST                    NC_("STR_LOAD_LOWCONTRAST", "The document contains text with low contrast against the background.")
 
 // Undo
 #define STR_CANT_UNDO                           NC_("STR_CANT_UNDO", "not possible")
