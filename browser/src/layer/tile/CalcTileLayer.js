@@ -22,7 +22,6 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 		// TODO: sync these automatically from SAL_LOK_OPTIONS
 		sheetGeometryDataEnabled: true,
 		printTwipsMsgsEnabled: true,
-		syncSplits: true, // if false, the splits/freezes are not synced with other users viewing the same sheet.
 	},
 
 	twipsToHMM: function (twips) {
@@ -69,7 +68,6 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 		map._addZoomLimit(this);
 		map.on('zoomend', this._onZoomRowColumns, this);
 		map.on('updateparts', this._onUpdateParts, this);
-		map.on('splitposchanged', this.setSplitCellFromPos, this);
 		map.on('commandstatechanged', this._onCommandStateChanged, this);
 		map.uiManager.initializeSpecializedUI('spreadsheet');
 		window.keyboard.applyOnscreenKeyboardMode();
@@ -753,9 +751,7 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 				RenderManager.tileSize);
 		}
 		this._restrictDocumentSize();
-		this.dontSendSplitPosToCore = true;
 		this.setSplitPosFromCell();
-		this.dontSendSplitPosToCore = false;
 		this._map.fire('zoomchanged');
 		this.refreshViewData();
 		this._replayPrintTwipsMsgs(false);
@@ -1544,9 +1540,7 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 		this._updateHeadersGridLines(undefined, true /* updateCols */,
 			true /* updateRows */);
 
-		this.dontSendSplitPosToCore = true;
 		this.setSplitPosFromCell();
-		this.dontSendSplitPosToCore = false;
 
 		app.sectionContainer.reNewAllSections(true);
 		this._syncTileContainerSize();
@@ -1561,16 +1555,6 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 		}
 
 		this._splitPanesContext.setSplitPosFromCell(forceSplittersUpdate);
-	},
-
-	// Calculates the split-cell from the split position in (core-pixels).
-	setSplitCellFromPos: function () {
-
-		if (!this.sheetGeometry || !this._splitPanesContext) {
-			return;
-		}
-
-		this._splitPanesContext.setSplitCellFromPos();
 	},
 
 	_switchSplitPanesContext: function () {
@@ -1713,10 +1697,6 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 			return;
 		}
 
-		if (!this._splitCellState) {
-			this._splitCellState = new cool.Point(-1, -1);
-		}
-
 		if (!e.state || e.state.length === 0) {
 			window.app.console.warn('Empty argument for ' + e.commandName);
 			return;
@@ -1726,55 +1706,11 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 		var newSplitIndex = Math.floor(parseInt(values[0]));
 		window.app.console.assert(!isNaN(newSplitIndex) && newSplitIndex >= 0, 'invalid argument for ' + e.commandName);
 
-		// This stores the current split-cell state of core, so this should not be modified.
-		this._splitCellState[isSplitCol ? 'x' : 'y'] = newSplitIndex;
-
-		if (!this.options.syncSplits) {
-			return;
-		}
-
 		var changed = isSplitCol ? this._splitPanesContext.setSplitCol(newSplitIndex) :
 			this._splitPanesContext.setSplitRow(newSplitIndex);
 
-		if (changed) {
-			// newSplitIndex just came from core, so it is already authoritative. Converting
-			// it to a pixel position and back to an index (as setSplitPosFromCell() does) can
-			// round to a different index at an exact span boundary (e.g. right after a run of
-			// hidden columns), and re-sending that rounded index would overwrite the correct
-			// one core just told us about.
-			this.dontSendSplitPosToCore = true;
+		if (changed)
 			this.setSplitPosFromCell();
-			this.dontSendSplitPosToCore = false;
-		}
-	},
-
-	sendSplitIndex: function (newSplitIndex, isSplitCol) {
-
-		if (!this._map.isEditMode() || !this._splitCellState || !this.options.syncSplits) {
-			return false;
-		}
-
-		var splitColState = this._splitCellState.x;
-		var splitRowState = this._splitCellState.y;
-		if (splitColState === -1 || splitRowState === -1) {
-			// Did not get the 'first' FreezePanesColumn/FreezePanesRow messages from core yet.
-			return false;
-		}
-
-		var currentState = isSplitCol ? splitColState : splitRowState;
-		if (currentState === newSplitIndex) {
-			return false;
-		}
-
-		var unoName = isSplitCol ? 'FreezePanesColumn' : 'FreezePanesRow';
-		var command = {};
-		command['Index'] = {
-			type: 'int32',
-			value: newSplitIndex
-		};
-
-		this._map.sendUnoCommand('.uno:' + unoName, command);
-		return true;
 	},
 
 	_onCommandValuesMsg: function (textMsg) {
