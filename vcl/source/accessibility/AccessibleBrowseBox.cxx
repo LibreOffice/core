@@ -93,20 +93,20 @@ AccessibleBrowseBox::getAccessibleChild( sal_Int64 nChildIndex )
     if (nChildIndex < 0 || nChildIndex >= getAccessibleChildCount())
         throw lang::IndexOutOfBoundsException();
 
-    css::uno::Reference< css::accessibility::XAccessible > xRet;
+    rtl::Reference<comphelper::OAccessible> pRet;
     if (nChildIndex < vcl::BBINDEX_FIRSTCONTROL)
-        xRet = implGetFixedChild(nChildIndex);
+        pRet = implGetFixedChild(nChildIndex);
     else
     {
         // additional controls
         nChildIndex -= vcl::BBINDEX_FIRSTCONTROL;
         if (nChildIndex < mpBrowseBox->GetAccessibleControlCount())
-            xRet = mpBrowseBox->CreateAccessibleControl(nChildIndex);
+            pRet = mpBrowseBox->CreateAccessibleControl(nChildIndex);
     }
 
-    if( !xRet.is() )
+    if (!pRet.is())
         throw lang::IndexOutOfBoundsException();
-    return xRet;
+    return pRet;
 }
 
 // css::accessibility::XAccessibleComponent
