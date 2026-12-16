@@ -1,4 +1,4 @@
-/* global describe it cy beforeEach require */
+/* global describe it cy beforeEach require expect */
 
 var helper = require('../../common/helper');
 var desktopHelper = require('../../common/desktop_helper');
@@ -8,6 +8,8 @@ describe(['tagdesktop'], 'Edit a QR code', function() {
 	beforeEach(function() {
 		helper.setupAndLoadDocument('writer/qr_code.fodt');
 		desktopHelper.switchUIToNotebookbar();
+		// The sidebar shows only in a window this large.
+		cy.viewport(1920, 1080);
 		cy.getFrameWindow().then((win) => {
 			this.win = win;
 			return helper.processToIdle(win);
@@ -80,5 +82,77 @@ describe(['tagdesktop'], 'Edit a QR code', function() {
 		});
 		helper.getContextMenuItem('Edit Barcode...').should('be.visible');
 		helper.getContextMenuItemList().should('not.contain.text', 'QR Code');
+	});
+
+	// The size of the selection in twips, as the engine reports it.
+	function selectionSize(win) {
+		var rectangle = win.eval('GraphicSelection.rectangle');
+		return { width: rectangle.width, height: rectangle.height };
+	}
+
+	function expectSquare(size) {
+		expect(Math.abs(size.width - size.height), 'width minus height').to.be.at.most(1);
+	}
+
+	it('The sidebar keeps a QR code square', function() {
+		selectCode(this.win);
+		cy.cGet('#ratio input').should('be.checked').and('be.disabled');
+
+		// The panel starts closed for a drawing object.
+		cy.cGet('.ui-expander-label').contains('Position and Size')
+			.scrollIntoView().should('be.visible').click();
+		cy.cGet('#selectwidth input').should('be.visible');
+		helper.processToIdle(this.win);
+
+		var before;
+		cy.then(() => { before = selectionSize(this.win); });
+		cy.cGet('#selectwidth input').type('{selectAll}{backspace}6{enter}');
+		helper.processToIdle(this.win);
+
+		cy.wrap(null).should(() => {
+			var after = selectionSize(this.win);
+			expect(after.width, 'width').to.be.greaterThan(before.width);
+			expectSquare(after);
+		});
+	});
+
+	it('The Position and Size dialog neither stretches nor slants a QR code', function() {
+		selectCode(this.win);
+		helper.getShapeSVGCenter().then(function(center) {
+			cy.cGet('#document-canvas').rightclick(center.x, center.y);
+		});
+		helper.getContextMenuItem('Position and Size...').click();
+		cy.cGet('.ui-dialog[role="dialog"]:not(.snackbar) #ratio-input')
+			.should('be.checked').and('be.disabled');
+
+		cy.cGet('.ui-dialog[role="dialog"]:not(.snackbar)')
+			.contains('[role="tab"]', 'Slant').click();
+		cy.cGet('.ui-dialog[role="dialog"]:not(.snackbar) #MTR_FLD_ANGLE-input')
+			.should('be.disabled');
+	});
+
+	it('Dragging a side of a QR code keeps it square', function() {
+		selectCode(this.win);
+
+		var before;
+		cy.then(() => { before = selectionSize(this.win); });
+		// The handles count from 0 at the upper left corner, so 4 is in the middle of the right
+		// side.
+		cy.cGet('#test-div-shape-handle-4').then(($handle) => {
+			var rect = $handle[0].getBoundingClientRect();
+			var startX = rect.left + rect.width / 2;
+			var startY = rect.top + rect.height / 2;
+
+			cy.cGet('body').realMouseDown({ x: startX, y: startY });
+			cy.cGet('body').realMouseMove(startX + 100, startY);
+			cy.cGet('body').realMouseUp({ x: startX + 100, y: startY });
+		});
+		helper.processToIdle(this.win);
+
+		cy.wrap(null).should(() => {
+			var after = selectionSize(this.win);
+			expect(after.width, 'width').to.be.greaterThan(before.width);
+			expectSquare(after);
+		});
 	});
 });
