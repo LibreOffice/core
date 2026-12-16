@@ -17,6 +17,7 @@
 #include <common/EditorFrameForm.hpp>
 #include <common/EditorFrameMessages.hpp>
 #include <common/EditorFrameScripts.hpp>
+#include <common/FailurePage.hpp>
 #include <common/Log.hpp>
 #include <common/MobileApp.hpp>
 #include <common/SettingsPageMessages.hpp>
@@ -336,6 +337,7 @@ public:
     const QString& accountId() const { return _accountId; }
     bool showsDocument();
     void keepServerEditorUrl(const QUrl& url) { _serverEditorUrl = url; }
+    bool isSecondServerFrame(const QWebEngineUrlRequestInfo& info);
 
 protected:
     bool acceptNavigationRequest(const QUrl& url, NavigationType type, bool isMainFrame) override;
@@ -588,6 +590,23 @@ std::optional<QWebEngineFrame> findFrame(const QWebEngineFrame& frame, const QUr
     return std::nullopt;
 }
 
+/// Whether a frame under frame is on origin. The frame at skipUrl and its children do not count.
+bool hasOtherFrameOn(const QWebEngineFrame& frame, const QUrl& origin, const QUrl& skipUrl)
+{
+    if (frame.url() == skipUrl)
+        return false;
+
+    if (originOf(frame.url()) == origin)
+        return true;
+
+    const auto isOn = [&origin, &skipUrl](const QWebEngineFrame& child) {
+        return hasOtherFrameOn(child, origin, skipUrl);
+    };
+
+    const QList<QWebEngineFrame> children = frame.children();
+    return std::any_of(children.begin(), children.end(), isOn);
+}
+
 EditorFormInterceptor::EditorFormInterceptor(CloudAccountPage& page)
     : QWebEngineUrlRequestInterceptor(&page)
     , _page(page)
@@ -599,6 +618,16 @@ void EditorFormInterceptor::interceptRequest(QWebEngineUrlRequestInfo& info)
     const bool isIFrame = info.resourceType() == QWebEngineUrlRequestInfo::ResourceTypeSubFrame;
     const bool isPost = info.requestMethod() == "POST";
     const bool isEditorPage = info.requestUrl().path().endsWith("/cool.html");
+    const bool isInIntegratorWindow = originOf(info.firstPartyUrl()) == _page.integratorOrigin();
+    const bool isPostedByIntegrator = originOf(info.initiator()) == _page.integratorOrigin();
+    const bool isIntegratorForm = isPost && isEditorPage && isPostedByIntegrator;
+    if (isIFrame && !isIntegratorForm && _page.isSecondServerFrame(info))
+    {
+        LOG_WRN("account window: refused: a second frame on the editor frame's origin");
+        info.block(true);
+        return;
+    }
+
     if (!isIFrame || !isPost || !isEditorPage)
         return;
 
@@ -610,8 +639,6 @@ void EditorFormInterceptor::interceptRequest(QWebEngineUrlRequestInfo& info)
         return;
     }
 
-    const bool isInIntegratorWindow = originOf(info.firstPartyUrl()) == _page.integratorOrigin();
-    const bool isPostedByIntegrator = originOf(info.initiator()) == _page.integratorOrigin();
     if (!isInIntegratorWindow || !isPostedByIntegrator)
     {
         LOG_WRN("account window: refused: a form for an editor frame came from another page "
@@ -1794,6 +1821,21 @@ void CloudAccountPage::closeWindowLater()
     QTimer::singleShot(0, window, &QWidget::close);
 }
 
+/// Returns true for a load of a second frame on the origin of CODA's open editor frame. Loads that
+/// the editor frame starts do not count, and neither does a server on the integrator's origin.
+bool CloudAccountPage::isSecondServerFrame(const QWebEngineUrlRequestInfo& info)
+{
+    const QUrl url = info.requestUrl();
+    const bool isOnIntegratorOrigin = _frame.origin == _integratorOrigin;
+    const bool isOnEditorOrigin = originOf(url) == _frame.origin;
+    const bool isFromEditorFrame = originOf(info.initiator()) == _frame.origin;
+    const bool isEditorFrame = url == _keptForm.url;
+    if (isOnIntegratorOrigin || !isOnEditorOrigin || isFromEditorFrame || isEditorFrame)
+        return false;
+
+    return hasOpenDocument();
+}
+
 bool CloudAccountPage::opensInServerEditor(QUrl const & origin) const {
     return _serverEditorReasons.find(origin.toString()) != _serverEditorReasons.end();
 }
@@ -1808,8 +1850,16 @@ void CloudAccountPage::keepForm(const QUrl& url, const QByteArray& form)
 void CloudAccountPage::findEditorFrame()
 {
     std::optional<QWebEngineFrame> frame = findFrame(mainFrame(), _keptForm.url);
+    const QUrl editorOrigin = originOf(_keptForm.url);
+    const bool isOnIntegratorOrigin = editorOrigin == _integratorOrigin;
+    const bool hasOtherFrame = hasOtherFrameOn(mainFrame(), editorOrigin, _keptForm.url);
+    // A COOL server on the integrator's origin shares it with the integrator's frames.
+    // They can script the editor frame anyway, so they are not counted as second frames.
+    const bool hasSecondFrame = !isOnIntegratorOrigin && hasOtherFrame;
+    const bool isNotReady = !frame || hasSecondFrame; // The integrator can add the new iframe before it removes the old one.
     _editorChecksLeft--;
-    const bool keepLooking = !frame && _editorChecksLeft > 0;
+    const bool hasChecksLeft = _editorChecksLeft > 0;
+    const bool keepLooking = isNotReady && hasChecksLeft;
     if (keepLooking)
         return;
 
@@ -1817,6 +1867,22 @@ void CloudAccountPage::findEditorFrame()
     if (!frame)
     {
         LOG_WRN("account window: refused: no editor frame opened for the kept form");
+        return;
+    }
+
+    if (hasSecondFrame)
+    {
+        LOG_WRN("account window: refused: CODA's page did not go in, as a second frame is on the "
+                "editor frame's origin");
+
+        const std::string title = QObject::tr("Document not opened").toStdString();
+        const std::vector<std::string> paragraphs{
+            QObject::tr("The page shows a second frame from the document's server, so the "
+                        "document was not opened.").toStdString(),
+        };
+
+        const QString script = QString::fromStdString(FailurePage::script(title, paragraphs));
+        frame->runJavaScript(script, QWebEngineScript::MainWorld);
         return;
     }
 
