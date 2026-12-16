@@ -36,7 +36,8 @@ describe('The /cool/collab protocol number of a page', function () {
 			'https://host',
 		);
 		page.window.WebSocket = pageWebSocket;
-		nodeassert.match(socket.url, /&protocol=1$/);
+		const params = new URL(socket.url).searchParams;
+		nodeassert.strictEqual(params.get('protocol'), '1');
 		socket.onmessage({
 			data: JSON.stringify({
 				type: 'authenticated',
