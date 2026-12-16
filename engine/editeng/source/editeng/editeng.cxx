@@ -791,6 +791,11 @@ void EditEngine::SetInMergedPaste(bool bInMergedPaste)
     getImpl().mbInMergedPaste = bInMergedPaste;
 }
 
+void EditEngine::SetMergedPasteDestParaAttrs(std::shared_ptr<SfxItemSet> pAttrs)
+{
+    getImpl().SetMergedPasteDestParaAttrs(std::move(pAttrs));
+}
+
 bool EditEngine::PostKeyEvent( const KeyEvent& rKeyEvent, EditView* pEditView, vcl::Window const * pFrameWin )
 {
     return getImpl().PostKeyEvent(rKeyEvent, pEditView, pFrameWin);

@@ -154,6 +154,40 @@ CPPUNIT_TEST_FIXTURE(RtfTest, testMergedPasteParaProps)
     CPPUNIT_ASSERT(!rParaAttribs.GetItemIfSet(EE_PARA_JUST));
 }
 
+CPPUNIT_TEST_FIXTURE(RtfTest, testMergedPasteParaBullet)
+{
+    // Given an editeng document whose destination paragraph is at bullet
+    // depth 0, switched to merged-paste mode with that paragraph's attribs
+    // captured as the paste-position snapshot:
+    EditEngine aEditEngine(mpItemPool.get());
+    auto pDestAttrs = std::make_shared<SfxItemSet>(aEditEngine.GetEmptyItemSet());
+    pDestAttrs->Put(SfxInt16Item(EE_PARA_OUTLLEVEL, 0));
+    aEditEngine.SetParaAttribs(0, *pDestAttrs);
+    aEditEngine.SetInMergedPaste(true);
+    aEditEngine.SetMergedPasteDestParaAttrs(pDestAttrs);
+
+    // When importing an RTF with three plain paragraphs, each introduced by a
+    // \pard that would carry the source's "no outline level" over:
+    SvFileStream aStream(
+        m_directories.getURLFromSrc(u"/editeng/qa/rtf/data/merged-paste-para-bullet.rtf"),
+        StreamMode::READ);
+    aEditEngine.Read(aStream, u""_ustr, EETextFormat::Rtf);
+
+    // Then make sure every resulting paragraph has the destination's bullet
+    // depth, not the source's lack of one.
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(3), aEditEngine.GetParagraphCount());
+    CPPUNIT_ASSERT_EQUAL(sal_Int16(0),
+                         aEditEngine.GetParaAttribs(0).Get(EE_PARA_OUTLLEVEL).GetValue());
+    // Without the accompanying fix in place, this test would have failed with:
+    // - Expected: 0
+    // - Actual  : -1
+    // i.e. the second paragraph wasn't a bullet.
+    CPPUNIT_ASSERT_EQUAL(sal_Int16(0),
+                         aEditEngine.GetParaAttribs(1).Get(EE_PARA_OUTLLEVEL).GetValue());
+    CPPUNIT_ASSERT_EQUAL(sal_Int16(0),
+                         aEditEngine.GetParaAttribs(2).Get(EE_PARA_OUTLLEVEL).GetValue());
+}
+
 CPPUNIT_TEST_FIXTURE(RtfTest, testMergedPasteHyperlink)
 {
     // Given an empty editeng document in merged-paste mode:

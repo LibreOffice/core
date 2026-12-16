@@ -33,6 +33,7 @@
 #include <comphelper/propertyvalue.hxx>
 #include <comphelper/scopeguard.hxx>
 #include <editeng/editeng.hxx>
+#include <editeng/editview.hxx>
 #include <editeng/editstat.hxx>
 #include <editeng/outliner.hxx>
 #include <editeng/outlobj.hxx>
@@ -1828,7 +1829,14 @@ void DrawViewShell::FuSupport(SfxRequest& rReq)
             {
                 if (OutlinerView* pOLV = mpDrawView->GetTextEditOutlinerView())
                 {
-                    pOLV->GetOutliner().GetEditEngine().SetInMergedPaste(true);
+                    EditEngine& rEE = pOLV->GetOutliner().GetEditEngine();
+                    rEE.SetInMergedPaste(true);
+                    // Remember the paste position paragraph attributes, to merge with source later.
+                    const ESelection aSel = pOLV->GetEditView().GetSelection();
+                    // Take the selection start: range selection collapses to its start on delete.
+                    sal_Int32 nCursorPara = std::min(aSel.start.nPara, aSel.end.nPara);
+                    rEE.SetMergedPasteDestParaAttrs(
+                        std::make_shared<SfxItemSet>(rEE.GetParaAttribs(nCursorPara)));
                     bSetMergedPaste = true;
                 }
             }
@@ -1843,7 +1851,9 @@ void DrawViewShell::FuSupport(SfxRequest& rReq)
 
                     if (OutlinerView* pOLV = mpDrawView->GetTextEditOutlinerView())
                     {
-                        pOLV->GetOutliner().GetEditEngine().SetInMergedPaste(false);
+                        EditEngine& rEE = pOLV->GetOutliner().GetEditEngine();
+                        rEE.SetInMergedPaste(false);
+                        rEE.SetMergedPasteDestParaAttrs(nullptr);
                     }
                 });
 

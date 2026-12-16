@@ -17,6 +17,7 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
+#include <algorithm>
 #include <memory>
 #include <optional>
 #include "impedit.hxx"
@@ -27,6 +28,8 @@
 #include <sal/log.hxx>
 #include <svl/eitem.hxx>
 #include <svl/hint.hxx>
+#include <svl/intitem.hxx>
+#include <editeng/numdef.hxx>
 #include <sfx2/app.hxx>
 #include <vcl/help.hxx>
 #include <vcl/svapp.hxx>
@@ -532,7 +535,8 @@ void ImpEditEngine::FilterMergedPasteCharItems(SfxItemSet& rSet) const
     }
 }
 
-void ImpEditEngine::FilterMergedPasteParaItems(SfxItemSet& rSet) const
+void ImpEditEngine::FilterMergedPasteParaItems(SfxItemSet& rSet,
+                                               const SfxItemSet* pCurrentHard) const
 {
     if (!mbInMergedPaste)
     {
@@ -544,12 +548,44 @@ void ImpEditEngine::FilterMergedPasteParaItems(SfxItemSet& rSet) const
     {
         switch (nWhich)
         {
-            // Bullet / numbering rule, outline level and legacy bullet
+            // Bullet / numbering rule and legacy bullet
             case EE_PARA_NUMBULLET:
             case EE_PARA_BULLETSTATE:
-            case EE_PARA_OUTLLEVEL:
             case EE_PARA_BULLET:
                 continue;
+            case EE_PARA_OUTLLEVEL:
+            {
+                // Place the pasted paragraph in the destination's bullet list.
+                if (!mpMergedPasteDestParaAttrs)
+                {
+                    continue;
+                }
+
+                // If the paragraph already carries a direct outline level, leave it alone to make
+                // sure we don't shift multiple times.
+                if (pCurrentHard
+                    && pCurrentHard->GetItemState(EE_PARA_OUTLLEVEL, false)
+                           == SfxItemState::SET)
+                {
+                    continue;
+                }
+
+                const SfxInt16Item* pDestLevel
+                    = mpMergedPasteDestParaAttrs->GetItem<SfxInt16Item>(EE_PARA_OUTLLEVEL);
+                if (!pDestLevel || pDestLevel->GetValue() < 0)
+                {
+                    continue;
+                }
+
+                const SfxInt16Item* pSrcLevel
+                    = rSet.GetItem<SfxInt16Item>(EE_PARA_OUTLLEVEL, false);
+                sal_Int16 nSrc = pSrcLevel ? pSrcLevel->GetValue() : sal_Int16(-1);
+                sal_Int16 nSrcLevel = std::max<sal_Int16>(nSrc, 0);
+                sal_Int16 nShifted
+                    = std::min<sal_Int16>(nSrcLevel + pDestLevel->GetValue(), SVX_MAX_NUM - 1);
+                rSet.Put(SfxInt16Item(EE_PARA_OUTLLEVEL, nShifted));
+                continue;
+            }
             default:
                 rSet.ClearItem(nWhich);
                 break;
@@ -791,7 +827,7 @@ void ImpEditEngine::SetParaAttribs( sal_Int32 nPara, const SfxItemSet& rUnfilter
         oFilteredSet.emplace(rNode.GetContentAttribs().GetItems());
         SfxItemSet aFiltered(rUnfiltered);
         FilterMergedPasteCharItems(aFiltered);
-        FilterMergedPasteParaItems(aFiltered);
+        FilterMergedPasteParaItems(aFiltered, &rNode.GetContentAttribs().GetItems());
         oFilteredSet->Put(aFiltered);
     }
     const SfxItemSet& rSet = oFilteredSet ? *oFilteredSet : rUnfiltered;

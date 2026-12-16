@@ -377,6 +377,8 @@ public:
     /// Is in the process of a merged paste, that loses most source formatting.
     bool            IsInMergedPaste() const;
     void            SetInMergedPaste(bool bInMergedPaste);
+    /// Remember the paste position's paragraph attributes.
+    void            SetMergedPasteDestParaAttrs(std::shared_ptr<SfxItemSet> pAttrs);
 
     void StripPortions(StripPortionsHelper& rStripPortionsHelper);
     // Strip the portions clipped to rClipRect, in document coordinates with

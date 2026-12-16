@@ -701,6 +701,9 @@ private:
     bool mbIgnoreBreakAfterMultilineField : 1;
     bool mbNbspRunNext;  // can't be a bitfield as it is passed as bool&
 
+    /// Paragraph attribs captured at the paste position for merged paste.
+    std::shared_ptr<SfxItemSet> mpMergedPasteDestParaAttrs;
+
     // Methods...
 
 
@@ -1200,11 +1203,17 @@ public:
 
     bool IsInMergedPaste() const { return mbInMergedPaste; }
 
+    void SetMergedPasteDestParaAttrs(std::shared_ptr<SfxItemSet> pAttrs)
+    {
+        mpMergedPasteDestParaAttrs = std::move(pAttrs);
+    }
+
     /// In merged paste, clear most character-range items from rSet.
     void FilterMergedPasteCharItems(SfxItemSet& rSet) const;
 
     /// In merged paste, clear most paragraph-range items from rSet.
-    void FilterMergedPasteParaItems(SfxItemSet& rSet) const;
+    void FilterMergedPasteParaItems(SfxItemSet& rSet,
+                                    const SfxItemSet* pCurrentHard = nullptr) const;
 
 //  For Undo/Redo
     void            Undo( EditView* pView );
