@@ -30,9 +30,10 @@ namespace FilePlugin
 {
 bool isEnabled();
 
+/// ReadOnly: the user may read the document, but not change it.
 /// Refused: the user may not open the document, or may not save it.
 /// Failed: the plugin could not answer.
-STATE_ENUM(Access, Allowed, Refused, Failed);
+STATE_ENUM(Access, Allowed, ReadOnly, Refused, Failed);
 
 /// A change of the security label inside a document, as the kit reports it.
 struct SecurityLabelChange

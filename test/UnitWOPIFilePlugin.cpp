@@ -896,7 +896,7 @@ public:
 
 /// A second user joins a document that the first user has open, through
 /// test/data/file-plugin-access, which decides by the second user's token: the second user gets
-/// a view or no view.
+/// a view, a view that cannot change the document, or no view.
 class UnitWOPIFilePluginJoin : public WopiTestServer
 {
     STATE_ENUM(Phase, LoadUser1, WaitUser1Loaded, LoadUser2, WaitUser2, Done) _phase;
@@ -937,6 +937,8 @@ public:
 
         LOK_ASSERT_STATE(_phase, Phase::WaitUser2);
         LOK_ASSERT_MESSAGE("Expected the second user to be refused", _allowed);
+        LOK_ASSERT_EQUAL_MESSAGE("Expected only a reader to be unable to change the document",
+                                 _token != "reader", session->canChangeDocument());
 
         TRANSITION_STATE(_phase, Phase::Done);
         passTest("The second user joined as the file plugin answered");
@@ -1330,6 +1332,7 @@ UnitBase** unit_create_wsd_multi(void)
         new UnitWOPIFilePluginOutOriginal(),
         new UnitWOPIFilePluginOutFailsOnce(),
         new UnitWOPIFilePluginJoin("editor2", true),
+        new UnitWOPIFilePluginJoin("reader", true),
         new UnitWOPIFilePluginJoin("refused", false),
         new UnitWOPIFilePluginSignInDocumentEnds(),
         new UnitWOPIFilePluginSignInAgain(),

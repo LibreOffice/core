@@ -403,6 +403,9 @@ void UnitFilePlugin::testJoin()
               "join) [ -f \"$2\" ] || exit 3\n"
               "    case \"$WOPI_ACCESS_TOKEN\" in\n"
               "    bob) exit 77 ;;\n"
+              "    carol) echo readonly=true ;;\n"
+              "    dave) echo readonly=false ;;\n"
+              "    erin) echo readonly=yes ;;\n"
               "    failing) exit 1 ;;\n"
               "    hang) sleep 600 & wait ;;\n"
               "    esac ;;");
@@ -412,6 +415,9 @@ void UnitFilePlugin::testJoin()
     const std::string source = writeFile("join-source", "Hello\n");
     for (const auto& [token, access] : { std::pair("alice", FilePlugin::Access::Allowed),
                                          std::pair("bob", FilePlugin::Access::Refused),
+                                         std::pair("carol", FilePlugin::Access::ReadOnly),
+                                         std::pair("dave", FilePlugin::Access::Allowed),
+                                         std::pair("erin", FilePlugin::Access::Failed),
                                          std::pair("failing", FilePlugin::Access::Failed),
                                          std::pair("hang", FilePlugin::Access::Failed) })
     {

@@ -1555,7 +1555,8 @@ bool DocumentBroker::download(
             if (answer == FilePlugin::Access::Failed)
                 throw FilePluginException("The file plugin could not answer whether session [" +
                                           sessionId + "] may join");
-            else if (answer != FilePlugin::Access::Allowed)
+            else if (answer != FilePlugin::Access::Allowed &&
+                     answer != FilePlugin::Access::ReadOnly)
             {
                 // Refused, or a user who came another way and was not asked about.
                 LOG_WRN("Refusing session [" << sessionId << "] to join [" << _docKey
@@ -2236,6 +2237,12 @@ DocumentBroker::updateSessionWithWopiInfo(const std::shared_ptr<ClientSession>& 
     {
         LOG_DBG("Setting session [" << sessionId << "] to readonly for a view-only PDF");
         session->setWritable(false);
+    }
+
+    if (session->getFilePluginJoinAnswer() == FilePlugin::Access::ReadOnly)
+    {
+        LOG_DBG("Setting session [" << sessionId << "] to readonly for the file plugin");
+        session->setWritePermission(false);
     }
 
     // Mark the session as 'Document owner' if WOPI hosts supports it

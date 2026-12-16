@@ -58,6 +58,10 @@ join SOURCE
     Run before a user joins a document that another user opened. "in" decides for the user who
     opens it.
     SOURCE: the document as storage has it.
+    Prints:
+        [readonly=true|false]
+    readonly: with true, the user may read the document and not change it. Any other value than
+    true or false is a failure.
 
 name NAME
 

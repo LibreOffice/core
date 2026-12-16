@@ -96,6 +96,7 @@ constexpr std::string_view FilenameKey = "filename";
 constexpr std::string_view UrlKey = "url";
 constexpr std::string_view PendingKey = "pending";
 constexpr std::string_view CredentialKey = "credential";
+constexpr std::string_view ReadOnlyKey = "readonly";
 
 /// The line signin=again, printed with a refusal, says that the user's credential no longer works.
 /// The line signin=none from "signin start" says that the document needs no sign-in.
@@ -1000,8 +1001,27 @@ std::unique_ptr<Question> checkAccess(const Authorization& auth, const std::stri
 {
     const std::string what =
         std::string(Join) + " [" + Anonymizer::anonymizeUrl(fileFromWopi) + ']';
-    return askAndTakeCredential({ std::string(Join), fileFromWopi }, what, auth, poll,
-                                std::move(onAnswer));
+    return askProgram(
+        { std::string(Join), fileFromWopi }, what, environmentOf(auth), poll, Printed::Kept,
+        [auth, what, onAnswer = std::move(onAnswer)](Access access, const std::string& output)
+        {
+            access = takeCredential(auth, access, output, what);
+            if (access == Access::Allowed)
+            {
+                const std::optional<std::string> readOnly =
+                    printedValue(output, ReadOnlyKey, what);
+                if (readOnly == "true")
+                    access = Access::ReadOnly;
+                else if (!readOnly || (!readOnly->empty() && *readOnly != "false"))
+                {
+                    LOG_ERR("File plugin " << what << " printed a " << ReadOnlyKey
+                                           << "= that is neither true nor false");
+                    access = Access::Failed;
+                }
+            }
+
+            onAnswer(access);
+        });
 }
 
 Access openFile(const Authorization& auth, const std::string& fileFromWopi,

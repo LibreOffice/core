@@ -1,7 +1,7 @@
 #!/bin/sh
 # A file plugin that passes documents through unchanged and decides by the access token:
-# "refused" may not have the document, and any other token may. "join" takes a second, so that a
-# client's messages arrive while it runs.
+# "refused" may not have the document, "reader" may only read it when joining, and any other
+# token may have it. "join" takes a second, so that a client's messages arrive while it runs.
 # Usage: file-plugin-access version | file-plugin-access join SOURCE |
 #        file-plugin-access in SOURCE TARGET | file-plugin-access out SOURCE TARGET NAME
 
@@ -14,6 +14,7 @@ join)
     [ -s "$2" ] || exit 2
     sleep 1
     if [ "$WOPI_ACCESS_TOKEN" = refused ]; then exit 77; fi
+    if [ "$WOPI_ACCESS_TOKEN" = reader ]; then echo readonly=true; fi
     ;;
 in)
     [ "$WOPI_ACCESS_TOKEN" = refused ] && exit 77
