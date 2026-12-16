@@ -30,6 +30,12 @@ public:
     virtual std::pair<double, double> getMinimumAndMaximumYInRange(
             double fMinimumX, double fMaximumX, sal_Int32 nAxisIndex) override;
 
+protected:
+    virtual void createRegressionCurvesShapes( VDataSeries const & rVDataSeries,
+                            const rtl::Reference<SvxShapeGroupAnyD>& xTarget,
+                            const rtl::Reference<SvxShapeGroupAnyD>& xEquationTarget,
+                            bool bMaySkipPoints ) override;
+
 private:
     std::vector<double> m_aCumulativeSum;
 

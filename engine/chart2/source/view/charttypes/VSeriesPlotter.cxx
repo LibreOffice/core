@@ -1303,6 +1303,15 @@ void VSeriesPlotter::createRegressionCurvesShapes( VDataSeries const & rVDataSer
                             const rtl::Reference<SvxShapeGroupAnyD>& xEquationTarget,
                             bool bMaySkipPoints )
 {
+    createRegressionCurvesShapesImpl(rVDataSeries, xTarget, xEquationTarget,
+            bMaySkipPoints, false);
+}
+
+void VSeriesPlotter::createRegressionCurvesShapesImpl( VDataSeries const & rVDataSeries,
+                            const rtl::Reference<SvxShapeGroupAnyD>& xTarget,
+                            const rtl::Reference<SvxShapeGroupAnyD>& xEquationTarget,
+                            bool bMaySkipPoints, bool bAccumulate )
+{
     if(m_nDimension!=2)
         return;
     const rtl::Reference< DataSeries >& xContainer( rVDataSeries.getModel() );
@@ -1364,7 +1373,24 @@ void VSeriesPlotter::createRegressionCurvesShapes( VDataSeries const & rVDataSer
 
         xCalculator->setRegressionProperties(aDegree, bForceIntercept, aInterceptValue, aPeriod,
                                              aMovingAverageType);
-        xCalculator->recalculateRegression(rVDataSeries.getAllX(), rVDataSeries.getAllY());
+
+        const cpo::uno::Sequence< double >& aYValues = rVDataSeries.getAllY();
+
+        if (bAccumulate) {
+            cpo::uno::Sequence<double> aYValsSummed(aYValues.getLength());
+            double fSum = 0;
+
+            for (sal_Int32 i = 0; i < aYValues.getLength(); ++i) {
+                if (!std::isnan(aYValues[i])) {
+                    fSum += aYValues[i];
+                }
+                aYValsSummed.getArray()[i] = fSum;
+            }
+            xCalculator->recalculateRegression(rVDataSeries.getAllX(), aYValsSummed);
+        } else {
+            xCalculator->recalculateRegression(rVDataSeries.getAllX(), aYValues);
+        }
+
         sal_Int32 nPointCount = 100 * fPointScale;
 
         if ( nPointCount < 2 )

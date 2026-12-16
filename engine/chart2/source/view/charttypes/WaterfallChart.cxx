@@ -153,6 +153,15 @@ double WaterfallChart::getBarShift(BarPositionHelper* pPosHelper, sal_Int32 nSer
     return fCumulativeValue;
 }
 
+void WaterfallChart::createRegressionCurvesShapes( VDataSeries const & rVDataSeries,
+                            const rtl::Reference<SvxShapeGroupAnyD>& xTarget,
+                            const rtl::Reference<SvxShapeGroupAnyD>& xEquationTarget,
+                            bool bMaySkipPoints )
+{
+    VSeriesPlotter::createRegressionCurvesShapesImpl(rVDataSeries, xTarget,
+            xEquationTarget, bMaySkipPoints, true);
+}
+
 
 } // namespace chart
 

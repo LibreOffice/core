@@ -9,6 +9,7 @@
 
 #include <config_vclplug.h>
 
+#include <numeric>
 #include <set>
 
 #include "charttest.hxx"
@@ -23,6 +24,8 @@
 #include <com/sun/star/chart2/RelativePosition.hpp>
 #include <com/sun/star/chart2/XChartDocument.hpp>
 #include <com/sun/star/chart2/XChartTypeTemplate.hpp>
+#include <com/sun/star/chart2/XRegressionCurveContainer.hpp>
+#include <com/sun/star/drawing/PointSequenceSequence.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/chart/XChartDocument.hpp>
 #include <com/sun/star/chart2/XInternalDataProvider.hpp>
@@ -755,6 +758,79 @@ CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testWaterfallBarPlacement)
                                              fZeroY - std::max(fSum, fTotal) * fUnit, fStart, 3);
         CPPUNIT_ASSERT_DOUBLES_EQUAL_MESSAGE(sMessage.getStr(),
                                              fZeroY - std::min(fSum, fTotal) * fUnit, fEnd, 3);
+    }
+}
+
+CPPUNIT_TEST_FIXTURE(Chart2ImportTest2, testWaterfallTrendLine)
+{
+    // Trend lines for waterfall should (I decree) be based on cumulative data,
+    // not the raw data
+    loadFromURL(u"private:factory/scalc"_ustr);
+    insertChart(mxComponent, aChartValues, u"waterfall"_ustr);
+    Reference<chart2::XChartDocument> xChartDoc = getChartDocFromSheet(0);
+    CPPUNIT_ASSERT(xChartDoc.is());
+    changeToWaterfall(xChartDoc, u"com.sun.star.chart2.template.Waterfall"_ustr);
+
+    Reference<chart2::XRegressionCurveContainer> xCurveContainer(
+        getDataSeriesFromDoc(xChartDoc, 0), UNO_QUERY_THROW);
+    Reference<chart2::XRegressionCurve> xCurve(
+        m_xSFactory->createInstance(u"com.sun.star.chart2.LinearRegressionCurve"_ustr),
+        UNO_QUERY_THROW);
+    xCurveContainer->addRegressionCurve(xCurve);
+
+    // Find least-squares fit line
+    const sal_Int32 nBars = std::size(aChartValues);
+    std::vector<double> aTotals;
+    double fTotal = 0;
+    for (double fValue : aChartValues)
+    {
+        fTotal += fValue;
+        aTotals.push_back(fTotal);
+    }
+    const double fMeanX = (nBars + 1) / 2.0;
+    const double fMeanY = std::accumulate(aTotals.begin(), aTotals.end(), 0.0) / nBars;
+    double fSumXY = 0;
+    double fSumXX = 0;
+    for (sal_Int32 i = 0; i < nBars; ++i)
+    {
+        fSumXY += (i + 1 - fMeanX) * (aTotals[i] - fMeanY);
+        fSumXX += (i + 1 - fMeanX) * (i + 1 - fMeanX);
+    }
+    const double fSlope = fSumXY / fSumXX;
+    const double fIntercept = fMeanY - fSlope * fMeanX;
+
+    Reference<drawing::XShapes> xShapes = getUpdatedChartShapes(xChartDoc);
+    Reference<container::XIndexAccess> xBars(
+        getShapeByName(xShapes, u"CID/D=0:CS=0:CT=0:Series=0"_ustr), UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(nBars, xBars->getCount());
+    Reference<drawing::XShapes> xCurveGroup(
+        getShapeByName(xShapes, u"CID/D=0:CS=0:CT=0:Series=0:Curve=0"_ustr), UNO_QUERY_THROW);
+    Reference<beans::XPropertySet> xCurveLine(getShapeByName(xCurveGroup, u"MarkHandles"_ustr),
+                                              UNO_QUERY_THROW);
+    drawing::PointSequenceSequence aCurvePoints;
+    CPPUNIT_ASSERT(xCurveLine->getPropertyValue(u"PolyPolygon"_ustr) >>= aCurvePoints);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), aCurvePoints.getLength());
+    const Sequence<awt::Point>& rLine = aCurvePoints[0];
+    CPPUNIT_ASSERT(rLine.getLength() >= 2);
+    const awt::Point aLineStart = rLine[0];
+    const awt::Point aLineEnd = rLine[rLine.getLength() - 1];
+    CPPUNIT_ASSERT(aLineEnd.X > aLineStart.X);
+
+    // Figure out the origin and scale
+    CPPUNIT_ASSERT_EQUAL(4.0, aChartValues[0]);
+    Reference<drawing::XShape> xFirstBar(xBars->getByIndex(0), UNO_QUERY_THROW);
+    const double fUnit = xFirstBar->getSize().Height / 4.0;
+    CPPUNIT_ASSERT(fUnit > 0);
+    const double fZeroY = xFirstBar->getPosition().Y + 4 * fUnit;
+
+    for (sal_Int32 i = 0; i < nBars; ++i)
+    {
+        Reference<drawing::XShape> xBar(xBars->getByIndex(i), UNO_QUERY_THROW);
+        const double fBarCenterX = xBar->getPosition().X + xBar->getSize().Width / 2.0;
+        const double fLineSlope = static_cast<double>(aLineEnd.Y - aLineStart.Y) / (aLineEnd.X - aLineStart.X);
+        const double fLineY = aLineStart.Y + fLineSlope * (fBarCenterX - aLineStart.X);
+        CPPUNIT_ASSERT_DOUBLES_EQUAL_MESSAGE(OString("bar " + OString::number(i)).getStr(),
+                fZeroY - (fSlope * (i + 1) + fIntercept) * fUnit, fLineY, 5);
     }
 }
 

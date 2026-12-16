@@ -392,10 +392,16 @@ protected:
         , const rtl::Reference<SvxShapeGroupAnyD>& xTarget
         , double const * pfScaledLogicX );
 
-    void createRegressionCurvesShapes( VDataSeries const & rVDataSeries
+    virtual void createRegressionCurvesShapes( VDataSeries const & rVDataSeries
         , const rtl::Reference<SvxShapeGroupAnyD>& xTarget
         , const rtl::Reference<SvxShapeGroupAnyD>& xEquationTarget
-        , bool bMaySkipPointsInRegressionCalculation );
+        , bool bMaySkipPointsInRegressionCalculation);
+
+    void createRegressionCurvesShapesImpl( VDataSeries const & rVDataSeries
+        , const rtl::Reference<SvxShapeGroupAnyD>& xTarget
+        , const rtl::Reference<SvxShapeGroupAnyD>& xEquationTarget
+        , bool bMaySkipPointsInRegressionCalculation
+        , bool bAccumulate);
 
     void createRegressionCurveEquationShapes( const OUString & rEquationCID
         , const cpo::uno::Reference< css::beans::XPropertySet > & xEquationProperties
