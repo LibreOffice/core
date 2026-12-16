@@ -89,14 +89,14 @@ sal_Int64 AccessibleTextHelper::getAccessibleChildCount()
     return 0;
 }
 
-Reference<XAccessible> AccessibleTextHelper::getAccessibleChild(sal_Int64 i)
+rtl::Reference<comphelper::OAccessible> AccessibleTextHelper::getAccessibleChild(sal_Int64 i)
 {
     if( m_oTextHelper )
     {
         SolarMutexGuard aSolarGuard;
         return m_oTextHelper->GetChild( i );
     }
-    return Reference< XAccessible >();
+    return {};
 }
 
 } //  namespace chart

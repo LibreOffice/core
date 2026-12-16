@@ -42,7 +42,7 @@ public:
             the corresponding drawing object that contains the text that should
             be handled by this helper class.
 1
-        mandatory parameter 1: type XAccessible.  Is used as EventSource for the
+        mandatory parameter 1: type OAccessible.  Is used as EventSource for the
             ::accessibility::AccessibleTextHelper (svx)
 
         mandatory parameter 2: type vcl::Window.  The Window that shows the
@@ -53,7 +53,7 @@ public:
                     vcl::Window* pWindow);
 
     sal_Int64 getAccessibleChildCount();
-    css::uno::Reference<css::accessibility::XAccessible> getAccessibleChild(sal_Int64 i);
+    rtl::Reference<comphelper::OAccessible> getAccessibleChild(sal_Int64 i);
 
 private:
     std::optional<::accessibility::AccessibleTextHelper>   m_oTextHelper;
