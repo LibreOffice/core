@@ -336,6 +336,7 @@ div#autoFillPreviewTooltip .lokdialog.ui-dialog-content.ui-widget-content {
 
 .jsdialog-window.modalpopup .jsdialog-container {
 	position: relative;
+	margin-bottom: 0;
 }
 
 .jsdialog-container .ui-dialog-titlebar {
