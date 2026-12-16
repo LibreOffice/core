@@ -228,8 +228,6 @@ void SvxSecurityLabelDialog::PopulateClassifications()
         if (!rClass.bObsolete)
             m_xClassification->append_text(rClass.aName);
     }
-    if (m_xClassification->get_count())
-        m_xClassification->set_active(0);
 }
 
 void SvxSecurityLabelDialog::PopulateCategories()
@@ -256,7 +254,7 @@ void SvxSecurityLabelDialog::PopulateCategories()
     m_aGroups.clear();
     m_aCheckGroup.clear();
     m_xOverflow->set_visible(false);
-    if (!m_pPolicy)
+    if (!m_pPolicy || m_xClassification->get_active() == -1)
         return;
 
     // What the pool cannot show: the tags past the last group slot, and one line per tag
@@ -466,6 +464,16 @@ void SvxSecurityLabelDialog::UpdatePreview()
     if (m_bForeignPolicy || !m_pPolicy)
         return; // the foreign/no-policy view owns the preview and notice
 
+    // No marking until a classification is chosen.
+    const bool bClassified = m_xClassification->get_active() != -1;
+    m_xOkBtn->set_sensitive(bClassified);
+    if (!bClassified)
+    {
+        setPreview(OUString());
+        m_xWarning->set_visible(false);
+        return;
+    }
+
     const OUString sClassification = m_xClassification->get_active_text();
     const std::vector<bool> aSelected = collectSelection();
 
@@ -568,8 +576,8 @@ IMPL_LINK_NOARG(SvxSecurityLabelDialog, PolicyHdl, weld::ComboBox&, void)
 
 IMPL_LINK_NOARG(SvxSecurityLabelDialog, OkHdl, weld::Button&, void)
 {
-    if (m_bForeignPolicy || !m_pPolicy)
-        return; // read-only foreign/no-policy view; nothing to apply
+    if (m_bForeignPolicy || !m_pPolicy || m_xClassification->get_active() == -1)
+        return; // read-only foreign/no-policy view, or no classification; nothing to apply
     const OUString sClassification = m_xClassification->get_active_text();
     const std::vector<bool> aSelected = collectSelection();
     if (!m_pPolicy->validate(sClassification, aSelected).empty())

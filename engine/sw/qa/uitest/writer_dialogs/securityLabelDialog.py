@@ -39,14 +39,15 @@ class securityLabelDialog(UITestCase):
 
     def open_dialog_and_read_error(self, policy, name):
         """Opens the dialog on an OOXML document with only the given policy provisioned, checks
-        that the policy with the given name is the active one, and returns whether the error
-        about what the dialog cannot show is visible, and its text."""
+        that the policy with the given name is the active one, chooses its classification, and
+        returns whether the error about what the dialog cannot show is visible, and its text."""
         with provisioned_policy(self.xContext, policy):
             with self.ui_test.load_file(get_url_for_data_file("date_picker.docx")):
                 with self.ui_test.execute_dialog_through_command(
                         ".uno:SecurityLabel", close_button="cancel") as xDialog:
                     self.assertEqual(
                         name, get_state_as_dict(xDialog.getChild("policy"))["SelectEntryText"])
+                    select_by_text(xDialog.getChild("classification"), "OFFICIAL")
                     state = get_state_as_dict(xDialog.getChild("seclabeloverflow"))
                     return state["Visible"] == "true", state["Text"]
 
@@ -79,6 +80,7 @@ class securityLabelDialog(UITestCase):
             with self.ui_test.load_file(get_url_for_data_file("date_picker.docx")):
                 with self.ui_test.execute_dialog_through_command(
                         ".uno:SecurityLabel", close_button="cancel") as xDialog:
+                    select_by_text(xDialog.getChild("classification"), "OFFICIAL")
                     xTicked = xDialog.getChild("g0c0")
                     xUnticked = xDialog.getChild("g0c1")
                     xTicked.executeAction("CLICK", tuple())
@@ -102,6 +104,7 @@ class securityLabelDialog(UITestCase):
             with self.ui_test.load_file(get_url_for_data_file("date_picker.docx")):
                 with self.ui_test.execute_dialog_through_command(
                         ".uno:SecurityLabel", close_button="ok") as xDialog:
+                    select_by_text(xDialog.getChild("classification"), "OFFICIAL")
                     xDialog.getChild("g0c0").executeAction("CLICK", tuple())
                 with self.ui_test.execute_dialog_through_command(
                         ".uno:SecurityLabel", close_button="cancel") as xDialog:
