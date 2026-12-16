@@ -762,21 +762,21 @@ void ScAccessibleCsvGrid::disposing()
 
 Reference< XAccessible > SAL_CALL ScAccessibleCsvGrid::getAccessibleAtPoint( const css::awt::Point& rPoint )
 {
-    Reference< XAccessible > xRet;
-    if( containsPoint( rPoint ) )
-    {
-        SolarMutexGuard aGuard;
-        ensureAlive();
+    if (!containsPoint(rPoint))
+        return {};
 
-        const ScCsvGrid& rGrid = implGetGrid();
-        // #102679#; use <= instead of <, because the offset is the size and not the point
-        sal_Int32 nColumn = ((rGrid.GetFirstX() <= rPoint.X) && (rPoint.X <= rGrid.GetLastX())) ?
-            lcl_GetApiColumn( rGrid.GetColumnFromX( rPoint.X ) ) : 0;
-        sal_Int32 nRow = (rPoint.Y >= rGrid.GetHdrHeight()) ?
-            (rGrid.GetLineFromY( rPoint.Y ) - rGrid.GetFirstVisLine() + 1) : 0;
-        xRet = getAccessibleCell(nRow, nColumn);
-    }
-    return xRet;
+    SolarMutexGuard aGuard;
+    ensureAlive();
+
+    const ScCsvGrid& rGrid = implGetGrid();
+    // #102679#; use <= instead of <, because the offset is the size and not the point
+    sal_Int32 nColumn = ((rGrid.GetFirstX() <= rPoint.X) && (rPoint.X <= rGrid.GetLastX()))
+                            ? lcl_GetApiColumn(rGrid.GetColumnFromX(rPoint.X))
+                            : 0;
+    sal_Int32 nRow = (rPoint.Y >= rGrid.GetHdrHeight())
+                         ? (rGrid.GetLineFromY(rPoint.Y) - rGrid.GetFirstVisLine() + 1)
+                         : 0;
+    return getAccessibleCell(nRow, nColumn);
 }
 
 sal_Int32 SAL_CALL ScAccessibleCsvGrid::getForeground(  )
