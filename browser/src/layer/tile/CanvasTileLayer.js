@@ -314,8 +314,6 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 		this._selectedTextContent = '';
 
 		this._canonicalIdInitialized = false;
-		// The first tiles of the view wait for a layout task that has not run yet.
-		this._firstTilesPending = false;
 
 		// The type of the document is known from here on, and the vector switch starts out
 		// at the default for it.
@@ -1070,17 +1068,8 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 				);
 			}
 			if (!this._canonicalIdInitialized) {
-				// The panes that open with the document are shown in layout tasks. The first tiles
-				// are asked for after those tasks, at the zoom that fits the space the panes leave.
-				if (!this._firstTilesPending) {
-					this._firstTilesPending = true;
-					app.layoutingService.appendLayoutingTask(() => {
-						this._firstTilesPending = false;
-						this._canonicalIdInitialized = true;
-						this._syncTileContainerSize();
-						RenderManager.update();
-					});
-				}
+				this._canonicalIdInitialized = true;
+				RenderManager.update();
 			} else {
 				this._requestNewTiles();
 				this._invalidateAllPreviews();
