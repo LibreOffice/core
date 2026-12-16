@@ -1116,8 +1116,14 @@ void View::OnBeginPasteOrDrop( PasteOrDropInfos* pInfo )
         }
         else
         {
+            // SetCharAttribs() could filter the cell's own char attributes before copying to the
+            // empty paragraph. Turn off merged paste to prevent this.
+            EditEngine& rEE = pOutliner->GetEditEngine();
+            bool bWasInMergedPaste = rEE.IsInMergedPaste();
+            rEE.SetInMergedPaste(false);
             SfxItemSet aSet(pOutliner->GetParaAttribs(pInfo->nStartPara));
             pOutliner->SetCharAttribs(pInfo->nStartPara, aSet);
+            rEE.SetInMergedPaste(bWasInMergedPaste);
         }
     }
 }
