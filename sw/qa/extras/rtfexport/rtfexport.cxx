@@ -1126,6 +1126,26 @@ CPPUNIT_TEST_FIXTURE(Test, testFdo32613)
                          getProperty<text::TextContentAnchorType>(getShape(1), u"AnchorType"_ustr));
 }
 
+CPPUNIT_TEST_FIXTURE(Test, testTdf174905)
+{
+    auto verify = [this]()
+    {
+        CPPUNIT_ASSERT_EQUAL(u"Trema's: \u00e4 \u00eb \u00ef \u00f6 \u00fc"_ustr,
+                             getParagraph(1)->getString());
+        CPPUNIT_ASSERT_EQUAL(u"Accenten: \u00e9 \u00e8 \u00ea"_ustr, getParagraph(2)->getString());
+        CPPUNIT_ASSERT_EQUAL(u"Tolerantie: \u00b1 5 mm"_ustr, getParagraph(3)->getString());
+        CPPUNIT_ASSERT_EQUAL(u"Temperatuur: 20 \u00b0C"_ustr, getParagraph(4)->getString());
+        CPPUNIT_ASSERT_EQUAL(u"Afmetingen: 1200 \u00d7 800 mm"_ustr, getParagraph(5)->getString());
+        CPPUNIT_ASSERT_EQUAL(u"Diameter: \u00d8 50 mm"_ustr, getParagraph(6)->getString());
+    };
+
+    createSwDoc("tdf174905.rtf");
+    verify();
+
+    saveAndReload(TestFilter::RTF);
+    verify();
+}
+
 } // end of anonymous namespace
 CPPUNIT_PLUGIN_IMPLEMENT();
 
