@@ -28,9 +28,12 @@
 #include <basegfx/matrix/b2dhommatrix.hxx>
 #include <sdr/attribute/sdrtextattribute.hxx>
 #include <svx/sdr/primitive2d/svx_primitivetypes2d.hxx>
+#include <editeng/lineitem.hxx>
 #include <editeng/borderline.hxx>
 #include <drawinglayer/attribute/sdrlineattribute.hxx>
 #include <drawinglayer/attribute/sdrshadowattribute.hxx>
+#include <svx/sdr/primitive2d/sdrframeborderprimitive2d.hxx>
+#include <svx/svddef.hxx>
 #include <drawinglayer/primitive2d/sdrdecompositiontools2d.hxx>
 #include <drawinglayer/primitive2d/structuretagprimitive2d.hxx>
 #include <drawinglayer/primitive2d/transformprimitive2d.hxx>
@@ -224,7 +227,7 @@ namespace sdr::contact
                     // which is capable of creating the needed visualization. Fill it during the
                     // anyways needed run over the table.
                     svx::frame::Array aArray;
-
+                    drawinglayer::primitive2d::SdrFrameBorderDataVector aDiagonalData;
                     // initialize CellBorderArray for primitive creation
                     aArray.Initialize(nColCount, nRowCount);
 
@@ -300,6 +303,39 @@ namespace sdr::contact
 
                                     // handle cell fillings and text
                                     const SfxItemSet& rCellItemSet = xCurrentCell->GetItemSet();
+                                    // Collect diagonal borders independently from the other borders.
+                                    constexpr double fTwipsToMM(
+                                        o3tl::convert(1.0, o3tl::Length::twip,
+                                                      o3tl::Length::mm100));
+
+                                    const auto addDiagonal =
+                                        [&aDiagonalData, &aCellArea](
+                                            const SvxLineItem& rLineItem,
+                                            bool bTLBR)
+                                    {
+                                        const SvxBorderLine* pLine = rLineItem.GetLine();
+                                        if (!pLine || pLine->isEmpty())
+                                            return;
+
+                                        const svx::frame::Style aStyle(pLine, fTwipsToMM);
+                                        if (!aStyle.IsUsed())
+                                            return;
+
+                                        const basegfx::B2DPoint aStart(
+                                            aCellArea.getMinX(),
+                                            bTLBR ? aCellArea.getMinY() : aCellArea.getMaxY());
+                                        const basegfx::B2DPoint aEnd(
+                                            aCellArea.getMaxX(),
+                                            bTLBR ? aCellArea.getMaxY() : aCellArea.getMinY());
+
+                                        const basegfx::B2DVector aVector(aEnd - aStart);
+                                        if (!aVector.equalZero())
+                                            aDiagonalData.emplace_back(aStart, aVector, aStyle, nullptr);
+                                    };
+
+                                    addDiagonal(rCellItemSet.Get(SDRATTR_TABLE_BORDER_TLBR), true);
+                                    addDiagonal(rCellItemSet.Get(SDRATTR_TABLE_BORDER_BLTR), false);
+
                                     const sal_uInt32 nTextIndex(nColCount * aCellPos.mnRow + aCellPos.mnCol);
                                     const SdrText* pSdrText = rTableObj.getText(nTextIndex);
                                     drawinglayer::attribute::SdrFillTextAttribute aAttribute;
@@ -398,6 +434,14 @@ namespace sdr::contact
 
                     // now create all CellBorderPrimitives
                     drawinglayer::primitive2d::Primitive2DContainer aCellBorderPrimitives(aArray.CreateB2DPrimitiveArray());
+
+                    // Add diagonal borders using the same primitive as Writer.
+                    if (!aDiagonalData.empty())
+                    {
+                        aCellBorderPrimitives.append(
+                            new drawinglayer::primitive2d::SdrFrameBorderPrimitive2D(
+                                std::move(aDiagonalData), true));
+                    }
 
                     if(!aCellBorderPrimitives.empty())
                     {
