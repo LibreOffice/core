@@ -802,7 +802,8 @@ sal_Int64 SAL_CALL ScAccessibleCsvGrid::getAccessibleChildCount()
     return implGetCellCount();
 }
 
-Reference<XAccessible> ScAccessibleCsvGrid::getAccessibleCell(sal_Int32 nRow, sal_Int32 nColumn)
+rtl::Reference<ScAccessibleCsvCell> ScAccessibleCsvGrid::getAccessibleCell(sal_Int32 nRow,
+                                                                           sal_Int32 nColumn)
 {
     sal_Int64 nIndex = implGetIndex(nRow, nColumn);
 
