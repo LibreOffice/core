@@ -56,7 +56,9 @@ out SOURCE TARGET NAME [ORIGINAL]
 join SOURCE
 
     Run before a user joins a document that another user opened. "in" decides for the user who
-    opens it.
+    opens it. Run again for every user of the document after a change of its security label is
+    stored: a refused user loses their view, one who may only read can no longer write, and a run
+    that fails closes the view.
     SOURCE: the document as storage has it.
     Prints:
         [readonly=true|false]

@@ -1260,6 +1260,18 @@ private:
     /// saving its edits as any close does.
     void accessUndecided(const std::shared_ptr<ClientSession>& session);
 
+    /// Asks the file plugin about the user of each view again, after the document that it judges
+    /// by was stored with another security label.
+    void recheckUsersWithFilePlugin();
+
+    /// Withdraws the rechecks that the file plugin has not answered yet. The question about a
+    /// user who is joining stays.
+    void withdrawFilePluginRechecks();
+
+    /// Takes the file plugin's answer about the user of a view that is already open: a refused
+    /// user loses their view, and one who may only read can no longer write.
+    void handleFilePluginRecheckAnswer(const std::string& sessionId, FilePlugin::Access access);
+
     /// When the next access check is due, or the epoch when none is waiting.
     std::chrono::steady_clock::time_point nextAccessCheck() const;
 

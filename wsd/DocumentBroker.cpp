@@ -4749,13 +4749,17 @@ void DocumentBroker::handleUploadToStorageSuccessful(const StorageBase::UploadRe
             if (_labelGenerationUploading == _labelGenerationRemoved)
             {
                 // The host stores the document without a label now, which takes no access away.
-                // The checks still running for an earlier label are dropped.
-                LOG_INF("Uploaded the removal of the security label of docKey ["
-                        << _docKey << "]. Access stays as it was");
+                LOG_INF("Uploaded the removal of the security label of docKey [" << _docKey << ']');
                 _accessChecks.clear();
             }
             else
                 startAccessChecks();
+
+            // The plugin judges the document as stored now, which keeps the protection of an
+            // earlier label after a removal. Answers about the document stored before are dropped.
+            withdrawFilePluginRechecks();
+            // On the next pass of the poll loop, where removing a session is safe.
+            _poll->addCallback([this]() { recheckUsersWithFilePlugin(); });
         }
 #endif
 
@@ -10197,7 +10201,7 @@ void DocumentBroker::accessUndecided(const std::shared_ptr<ClientSession>& sessi
 {
     // The view closes as when its user closes it: it keeps its token, so its edits are saved
     // and uploaded with it. Opening the document again asks the host anew.
-    LOG_WRN("The host gave no decision on the access of session ["
+    LOG_WRN("No decision on the access of session ["
             << session->getId() << "] to docKey [" << _docKey
             << "] with the security label change. Closing the view");
     session->closeWithError("accessunverified");
@@ -10248,6 +10252,88 @@ void DocumentBroker::askFilePluginAboutJoin(const std::shared_ptr<ClientSession>
     }
 
     _joinQuestions[sessionId] = std::move(question);
+}
+
+void DocumentBroker::recheckUsersWithFilePlugin()
+{
+    ASSERT_CORRECT_THREAD();
+
+    if (!mustAskFilePluginAboutJoin())
+        return;
+
+    // A copy, as an answer can remove its session.
+    std::vector<std::shared_ptr<ClientSession>> sessions;
+    for (const auto& it : _sessions)
+    {
+        if (!it.second->isCloseFrame() && !it.second->inWaitDisconnected())
+            sessions.push_back(it.second);
+    }
+
+    for (const std::shared_ptr<ClientSession>& session : sessions)
+    {
+        askFilePluginAboutJoin(session, [this, sessionId = session->getId()](
+                                            FilePlugin::Access access)
+                               { handleFilePluginRecheckAnswer(sessionId, access); });
+    }
+}
+
+void DocumentBroker::withdrawFilePluginRechecks()
+{
+    ASSERT_CORRECT_THREAD();
+
+    // A view that is open has a session. A user who is still joining has none yet.
+    std::erase_if(_joinQuestions, [this](const auto& question)
+                  { return _sessions.contains(question.first); });
+}
+
+void DocumentBroker::handleFilePluginRecheckAnswer(const std::string& sessionId,
+                                              FilePlugin::Access access)
+{
+    ASSERT_CORRECT_THREAD();
+
+    const auto it = _sessions.find(sessionId);
+    if (it == _sessions.end())
+        return;
+
+    // A copy, as losing access removes the session from _sessions.
+    const std::shared_ptr<ClientSession> session = it->second;
+    if (session->isCloseFrame() || session->inWaitDisconnected())
+        return;
+
+    switch (access)
+    {
+        case FilePlugin::Access::Allowed:
+            break;
+        case FilePlugin::Access::ReadOnly:
+        {
+            const bool wasWritable = session->isWritable();
+            if (wasWritable)
+            {
+                LOG_INF("The user of session [" << sessionId << "] can no longer write docKey ["
+                                                << _docKey << "] with the security label change");
+                // The browser offers a switch to editing while it holds the host's word that
+                // the user can write. It loses that before it hears of the read-only view.
+                session->sendTextFrame(R"(wopi: {"UserCanWrite":false})");
+            }
+            // Sends the browser "perm: readonly", and tells the kit.
+            session->setWritePermission(false);
+            if (wasWritable)
+                session->sendFileMode(session->isReadOnly(), session->isAllowChangeComments(),
+                                      session->isAllowManageRedlines());
+            break;
+        }
+        case FilePlugin::Access::Refused:
+            // The plugin cannot judge a user who has to sign in again. Their page loads again,
+            // which signs them in and asks about them anew.
+            if (session->getAuthorization().getFilePluginCredential()->withdrawn)
+                accessUndecided(session);
+            else
+                revokeAccess(session, "accessrevoked");
+            break;
+        case FilePlugin::Access::Failed:
+            accessUndecided(session);
+            break;
+    }
 }
 
 void DocumentBroker::tellFilePluginLabelChanged(const std::shared_ptr<ClientSession>& session,

@@ -1668,6 +1668,63 @@ public:
     }
 };
 
+/// A security label change reaches storage while five users have the document open. coolwsd
+/// then asks the file plugin about each of them again, on the document as it is stored now:
+/// test/data/file-plugin-label-join refuses "leaver", lets "reader" only read, and fails for
+/// "unknown". The refused user and the one without an answer lose their views, the reader stays
+/// and can no longer write, and the others are left alone.
+class UnitWOPIFilePluginLabelJoin : public SecurityLabelTest
+{
+public:
+    UnitWOPIFilePluginLabelJoin()
+        : SecurityLabelTest("UnitWOPIFilePluginLabelJoin",
+                            { "editor", "keeper", "reader", "leaver", "unknown" })
+    {
+    }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        SecurityLabelTest::configure(config);
+
+        useFilePlugin(config, TDOC "/file-plugin-label-join");
+        config.setUInt("storage.wopi.file_plugin.timeout_secs", 30);
+    }
+
+    bool onFilterSendWebSocketMessage(const std::string_view message, const WSOpCode /*code*/,
+                                      const bool /*flush*/, int& /*unitReturn*/) override
+    {
+        if (message == R"(wopi: {"UserCanWrite":false})")
+            ++_toldCannotWrite;
+
+        return false;
+    }
+
+    bool isSettled() override
+    {
+        return getRemoved() == "leaver,unknown" && getErrorCount("accessrevoked") >= 1 &&
+               getErrorCount("accessunverified") >= 1 && _toldCannotWrite >= 1;
+    }
+
+    void verify() override
+    {
+        LOK_ASSERT_EQUAL_STR("leaver,unknown", getRemoved());
+        LOK_ASSERT_EQUAL(std::size_t(1), getErrorCount("accessrevoked"));
+        LOK_ASSERT_EQUAL(std::size_t(1), getErrorCount("accessunverified"));
+        LOK_ASSERT_MESSAGE("Expected the reader to be unable to change the document",
+                           !getSession("reader")->canChangeDocument());
+        LOK_ASSERT_EQUAL_MESSAGE("Expected only the reader's browser to be told it cannot write",
+                                 1, _toldCannotWrite.load());
+        LOK_ASSERT_MESSAGE("Expected the editor to keep the right to change the document",
+                           getSession("editor")->canChangeDocument());
+        LOK_ASSERT_MESSAGE("Expected the keeper to keep the right to change the document",
+                           getSession("keeper")->canChangeDocument());
+    }
+
+private:
+    /// How many views were sent that their user cannot write.
+    std::atomic<int> _toldCannotWrite{ 0 };
+};
+
 UnitBase** unit_create_wsd_multi(void)
 {
     return new UnitBase* []{
@@ -1697,6 +1754,7 @@ UnitBase** unit_create_wsd_multi(void)
         new UnitWOPIFilePluginLabelRequest("Refused", "label-refused", "refused"),
         new UnitWOPIFilePluginLabelRequest("Failed", "label-failed", "failed"),
         new UnitWOPIFilePluginLabelRequest("Replaced", "editor", "replaced"),
+        new UnitWOPIFilePluginLabelJoin(),
         nullptr,
     };
 }
