@@ -26,6 +26,10 @@ namespace coda
 void receiveEditorFrameMessage(QWebEngineUrlRequestJob* job, const QString& session,
                                const QString& kind, const QByteArray& message);
 
+/// Closes the windows of the cloud account, with their sign-in windows. Returns false, and closes
+/// none, when one shows a document or holds edits that are not saved.
+bool closeAccountWindows(const QString& accountId);
+
 /// Opens the integrator at serverUrl in a window on pickerProfile. A document opened there loads
 /// the COOL server's editor in the integrator's frame, as in a browser. accountId is the id of the
 /// cloud account, or empty for a window that belongs to no account.

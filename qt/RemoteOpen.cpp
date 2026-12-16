@@ -329,6 +329,10 @@ public:
     std::optional<QByteArray> receiveMessage(const QUrl& origin, const QString& kind,
                                              const QByteArray& message);
     bool readyToClose();
+    bool hasUnsavedWork() const;
+    const QString& accountId() const { return _accountId; }
+    bool showsDocument();
+    void keepServerEditorUrl(const QUrl& url) { _serverEditorUrl = url; }
 
 protected:
     bool acceptNavigationRequest(const QUrl& url, NavigationType type, bool isMainFrame) override;
@@ -382,6 +386,7 @@ private:
     /// or while a new window waits for its download.
     QPointer<QWidget> _cover;
     EditorForm _keptForm;
+    QUrl _serverEditorUrl; ///< Where the last form for the server's editor went.
     QTimer _editorCheck;
     int _editorChecksLeft = 0;
     EditorFrame _frame;
@@ -619,6 +624,7 @@ void EditorFormInterceptor::interceptRequest(QWebEngineUrlRequestInfo& info)
             "server's own editor");
         QUrl frameUrl = info.requestUrl();
         frameUrl.setFragment(QString::fromStdString(EditorFrameScripts::serverEditorFragment));
+        _page.keepServerEditorUrl(frameUrl);
         info.redirect(frameUrl);
         return;
     }
@@ -940,6 +946,12 @@ void CloudAccountPage::releaseParkedClose() {
     _closeWaitsForSave = false;
     _bridge->onSaveComplete(nullptr);
     QApplication::restoreOverrideCursor();
+}
+
+/// The engine holds edits or a save for the last document, also after its editor frame is gone.
+bool CloudAccountPage::hasUnsavedWork() const
+{
+    return _bridge && (_bridge->isModified() || _bridge->isSaveInFlight());
 }
 
 /// The editor frame went away. Its unsaved edits, or a save the server does not have yet, are only
@@ -1301,6 +1313,16 @@ bool CloudAccountPage::hasOpenDocument()
 {
     const bool hasEditorFrame = findFrame(mainFrame(), _keptForm.url).has_value();
     return !_frame.id.isEmpty() && hasEditorFrame;
+}
+
+/// The editor frame shows CODA's editor or the server's editor.
+bool CloudAccountPage::showsDocument()
+{
+    const auto isShown = [this](const QUrl& url) {
+        return !url.isEmpty() && findFrame(mainFrame(), url).has_value();
+    };
+
+    return isShown(_keptForm.url) || isShown(_serverEditorUrl);
 }
 
 void CloudAccountPage::cancelSignIn()
@@ -2050,6 +2072,9 @@ void CloudAccountPage::useServerEditor(QString const & reason) {
         LOG_WRN("account window: the editor frame for the server's own editor is gone");
         return;
     }
+
+    _serverEditorUrl = _keptForm.url;
+    _serverEditorUrl.setFragment(QString::fromStdString(EditorFrameScripts::serverEditorFragment));
     const QString url = _keptForm.url.toString(QUrl::FullyEncoded);
     const QString origin = originOf(_keptForm.url).toString(QUrl::FullyEncoded);
     const QString body = QString::fromLatin1(_keptForm.body);
@@ -2266,6 +2291,33 @@ void receiveEditorFrameMessage(QWebEngineUrlRequestJob* job, const QString& sess
     const std::optional<QByteArray> reply =
         page->second->receiveMessage(job->initiator(), kind, message);
     answer(job, reply.value_or(QByteArray()));
+}
+
+bool closeAccountWindows(const QString& accountId)
+{
+    std::vector<CloudAccountWindow*> windows;
+    for (QWidget* widget : QApplication::topLevelWidgets())
+    {
+        auto* window = dynamic_cast<CloudAccountWindow*>(widget);
+        if (!window || !window->page())
+            continue;
+
+        if (window->page()->accountId() == accountId)
+            windows.push_back(window);
+    }
+
+    const auto isBusy = [](CloudAccountWindow* window) {
+        CloudAccountPage* page = window->page();
+        return page->showsDocument() || page->hasUnsavedWork();
+    };
+
+    if (std::any_of(windows.begin(), windows.end(), isBusy))
+        return false;
+
+    for (CloudAccountWindow* window : windows)
+        window->close();
+
+    return true;
 }
 
 void openRemoteFile(const QString& serverUrl, QWidget* /*parent*/, QWebEngineProfile* /*profile*/,

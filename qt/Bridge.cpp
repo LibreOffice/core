@@ -1675,7 +1675,7 @@ QVariant Bridge::cool(const QString& messageStr)
         const QString account = QString::fromStdString(accountId);
 
         // Documents opened from this account use its profile to stay signed in.
-        if (Application::countAccountProfileViews(account) > 0)
+        if (!coda::closeAccountWindows(account))
         {
             LOG_WRN("removecloudaccount: refused, the account still has open documents");
             return QStringLiteral("refused");
