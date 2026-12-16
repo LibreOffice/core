@@ -33,7 +33,8 @@ class TableSelectMarkerSection extends HTMLObjectSection {
 
 	// Only a square around the icon in the middle of the marker takes the pointer. The rest of
 	// the marker lies over the document, often over the line above the table, and a press there
-	// reaches the text.
+	// reaches the text. The icon of a row marker stands over the change bar of the row, and
+	// the pointer on a change bar reaches the document as well.
 	isHit(point: number[]): boolean {
 		if (!super.isHit(point)) return false;
 
@@ -43,7 +44,13 @@ class TableSelectMarkerSection extends HTMLObjectSection {
 		}
 
 		const middle = this.myTopLeft[1] + this.size[1] * 0.5;
-		return Math.abs(point[1] - middle) <= this.size[0] * 0.5;
+		if (Math.abs(point[1] - middle) > this.size[0] * 0.5) return false;
+
+		const documentPoint = cool.SimplePoint.fromCorePixels([
+			this.position[0] + point[0] - this.myTopLeft[0],
+			this.position[1] + point[1] - this.myTopLeft[1],
+		]);
+		return !app.activeDocument?.tableMiddleware.isOnChangeBar(documentPoint);
 	}
 
 	public onMouseEnter(point: cool.SimplePoint, e: MouseEvent): void {

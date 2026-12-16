@@ -9,6 +9,14 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+// The area around the change bar of a line of the table, in twips.
+interface TableChangeBar {
+	left: number;
+	top: number;
+	right: number;
+	bottom: number;
+}
+
 class TableMiddleware {
 	static markerid = 0;
 
@@ -568,6 +576,19 @@ class TableMiddleware {
 					this.currentTableData.rows.right) *
 					app.twipsToPixels,
 			);
+	}
+
+	// Whether the point, in twips, is on the change bar of a line of the table.
+	public isOnChangeBar(point: cool.SimplePoint): boolean {
+		const changeBars = this.currentTableData?.changeBars;
+		if (!Array.isArray(changeBars)) return false;
+		return changeBars.some(
+			(bar: TableChangeBar) =>
+				bar.left <= point.x &&
+				point.x <= bar.right &&
+				bar.top <= point.y &&
+				point.y <= bar.bottom,
+		);
 	}
 
 	public getTableLeftX(): number {

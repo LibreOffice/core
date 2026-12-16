@@ -3,6 +3,14 @@
 var helper = require('../../common/helper');
 var desktopHelper = require('../../common/desktop_helper');
 
+function expectChangeInPanel() {
+	cy.cGet('#sidebar-dock-wrapper #writerchanges').should('be.visible');
+	cy.cGet('#sidebar-dock-wrapper #writerchanges [aria-selected="true"]')
+		.should('have.length', 1);
+	helper.textSelectionShouldExist();
+	cy.cGet('#AcceptRejectChangesDialog').should('not.exist');
+}
+
 describe(['tagdesktop'], 'Change bar click', function () {
 
 	beforeEach(function () {
@@ -41,14 +49,6 @@ describe(['tagdesktop'], 'Change bar click', function () {
 		helper.processToIdle(win);
 	}
 
-	function expectChangeInPanel() {
-		cy.cGet('#sidebar-dock-wrapper #writerchanges').should('be.visible');
-		cy.cGet('#sidebar-dock-wrapper #writerchanges [aria-selected="true"]')
-			.should('have.length', 1);
-		helper.textSelectionShouldExist();
-		cy.cGet('#AcceptRejectChangesDialog').should('not.exist');
-	}
-
 	it('Clicking a change bar shows the change in the Manage Changes panel', function () {
 		// Given a paragraph with a change bar, and the cursor at the start of that paragraph:
 		typeTrackedParagraph(this.win);
@@ -75,7 +75,7 @@ describe(['tagdesktop'], 'Change bar click', function () {
 	});
 });
 
-describe(['tagdesktop'], 'Change bar click above a table', function () {
+describe(['tagdesktop'], 'Change bar click near a table', function () {
 
 	beforeEach(function () {
 		cy.viewport(1600, 900);
@@ -114,5 +114,34 @@ describe(['tagdesktop'], 'Change bar click above a table', function () {
 		// the resize markers away:
 		helper.textSelectionShouldExist();
 		cy.cGet('.table-column-resize-marker').should('not.exist');
+	});
+
+	it('The change bar of a table row takes a click while the cursor is in the table', function () {
+		// Given the cursor in the table of four rows, so the row selection marker of the third row,
+		// which has a change, stands over the change bar of that row, and the sidebar closed:
+		desktopHelper.ensureSidebarHidden();
+		helper.typeIntoDocument('{ctrl}{end}{uparrow}');
+		helper.processToIdle(this.win);
+		cy.cGet('.table-select-marker--row').should('exist');
+
+		// When clicking the change bar of the third row:
+		cy.getFrameWindow().then(function (win) {
+			const CHANGE_BAR_DISTANCE_TWIPS = 567 / 4;
+			const tableMiddleware = win.app.activeDocument.tableMiddleware;
+			// The entries are the borders between rows, so the third row lies between the second and
+			// the third entry.
+			const columns = tableMiddleware.currentTableData.columns;
+			const rows = tableMiddleware.currentTableData.rows;
+			const changeBar = new win.cool.SimplePoint(
+				columns.tableOffset + columns.left - CHANGE_BAR_DISTANCE_TWIPS,
+				rows.tableOffset + (rows.entries[1].position + rows.entries[2].position) / 2);
+			const layout = win.app.activeDocument.activeLayout;
+			cy.cGet('#document-canvas').click(layout.documentToViewX(changeBar) / win.app.dpiScale,
+				layout.documentToViewY(changeBar) / win.app.dpiScale);
+		});
+		helper.processToIdle(this.win);
+
+		// Then the sidebar opens with the Manage Changes panel, which selects the change:
+		expectChangeInPanel();
 	});
 });
