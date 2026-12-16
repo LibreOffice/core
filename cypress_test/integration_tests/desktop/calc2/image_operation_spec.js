@@ -2,6 +2,7 @@
 
 var helper = require('../../common/helper');
 var desktopHelper = require('../../common/desktop_helper');
+var calcHelper = require('../../common/calc_helper');
 
 describe(['tagdesktop'], 'Image Operation Tests', function() {
 
@@ -67,5 +68,20 @@ describe(['tagdesktop'], 'Image Operation Tests', function() {
 		cy.cGet('#selectheight input').type('{selectAll}{backspace}5{enter}');
 
 		helper.assertImageSize(347, 232);
+	});
+
+	it('A QR code inserted from the Insert tab can be edited from its context menu', function() {
+		cy.getFrameWindow().then(function(win) {
+			desktopHelper.insertQrCode(win, 'https://www.collaboraonline.com/');
+
+			// The code goes on top of the cell cursor, A1, so a click into A1 selects it.
+			calcHelper.clickAtOffset(20, 20);
+			cy.cGet('#test-div-shapeHandlesSection').should('exist');
+			helper.processToIdle(win);
+
+			desktopHelper.openQrCodeEditDialog();
+			cy.cGet('.ui-dialog[role="dialog"]:not(.snackbar) textarea')
+				.should('have.value', 'https://www.collaboraonline.com/');
+		});
 	});
 });

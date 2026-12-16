@@ -314,6 +314,40 @@ function insertImage() {
 	cy.log('<< insertImage - end');
 }
 
+// Insert a QR code that holds the given text, with the button on the Insert tab of the
+// notebookbar.
+function insertQrCode(win, text) {
+	cy.log('>> insertQrCode - start');
+
+	selectNotebookbarTab('Insert');
+	getNbItem('InsertQrCode', 'Insert').should('not.have.attr', 'disabled');
+	getNbIcon('InsertQrCode', 'Insert').click();
+
+	cy.cGet('.ui-dialog[role="dialog"]:not(.snackbar) textarea').should('be.visible');
+	helper.processToIdle(win);
+	cy.cGet('.ui-dialog[role="dialog"]:not(.snackbar) textarea').type('{selectall}{backspace}' + text);
+	helper.processToIdle(win);
+	cy.cGet('.ui-dialog[role="dialog"]:not(.snackbar) #ok').click();
+	cy.cGet('.ui-dialog[role="dialog"]:not(.snackbar)').should('not.exist');
+	helper.processToIdle(win);
+
+	cy.log('<< insertQrCode - end');
+}
+
+// Open the context menu on the selected shape, and the dialog that edits the QR code from
+// there.
+function openQrCodeEditDialog() {
+	cy.log('>> openQrCodeEditDialog - start');
+
+	helper.getShapeSVGCenter().then(function(center) {
+		cy.cGet('#document-canvas').rightclick(center.x, center.y);
+	});
+	helper.getContextMenuItem('Edit Barcode...').click();
+	cy.cGet('.ui-dialog[role="dialog"]:not(.snackbar) textarea').should('be.visible');
+
+	cy.log('<< openQrCodeEditDialog - end');
+}
+
 function insertVideo() {
 	cy.log('>> insertVideo - start');
 
@@ -1061,6 +1095,8 @@ module.exports.selectZoomLevel = selectZoomLevel;
 module.exports.resetZoomLevel = resetZoomLevel;
 module.exports.fitWidthZoom = fitWidthZoom;
 module.exports.insertImage = insertImage;
+module.exports.insertQrCode = insertQrCode;
+module.exports.openQrCodeEditDialog = openQrCodeEditDialog;
 module.exports.insertVideo = insertVideo;
 module.exports.deleteImage = deleteImage;
 module.exports.insertComment = insertComment;

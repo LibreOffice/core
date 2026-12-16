@@ -1,0 +1,448 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<office:document xmlns:grddl="http://www.w3.org/2003/g/data-view#" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xforms="http://www.w3.org/2002/xforms" xmlns:dom="http://www.w3.org/2001/xml-events" xmlns:script="urn:oasis:names:tc:opendocument:xmlns:script:1.0" xmlns:form="urn:oasis:names:tc:opendocument:xmlns:form:1.0" xmlns:math="http://www.w3.org/1998/Math/MathML" xmlns:field="urn:openoffice:names:experimental:ooo-ms-interop:xmlns:field:1.0" xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:ooo="http://openoffice.org/2004/office" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:config="urn:oasis:names:tc:opendocument:xmlns:config:1.0" xmlns:ooow="http://openoffice.org/2004/writer" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:drawooo="http://openoffice.org/2010/draw" xmlns:oooc="http://openoffice.org/2004/calc" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:calcext="urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:of="urn:oasis:names:tc:opendocument:xmlns:of:1.2" xmlns:tableooo="http://openoffice.org/2009/table" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:dr3d="urn:oasis:names:tc:opendocument:xmlns:dr3d:1.0" xmlns:rpt="http://openoffice.org/2005/report" xmlns:css3t="http://www.w3.org/TR/css3-text/" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:formx="urn:openoffice:names:experimental:ooxml-odf-interop:xmlns:form:1.0" xmlns:chart="urn:oasis:names:tc:opendocument:xmlns:chart:1.0" xmlns:officeooo="http://openoffice.org/2009/office" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:coext="urn:com:collaboraoffice:names:experimental:office:xmlns:coext:1.0" xmlns:number="urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0" xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0" xmlns:loext="urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0" office:version="1.4" office:mimetype="application/vnd.oasis.opendocument.text">
+ <office:meta><meta:creation-date>2021-09-18T15:02:10.267523987</meta:creation-date><dc:date>2021-09-18T15:03:34.965207635</dc:date><meta:editing-duration>PT1M27S</meta:editing-duration><meta:editing-cycles>1</meta:editing-cycles><meta:document-statistic meta:table-count="0" meta:image-count="0" meta:object-count="0" meta:page-count="1" meta:paragraph-count="0" meta:word-count="0" meta:character-count="0" meta:non-whitespace-character-count="0"/><meta:generator>Collabora_Office/26.04.7.1$Linux_AARCH64 LibreOffice_project/65e2eb80285e6d84a59c1c200dfa48d23f000c06</meta:generator></office:meta>
+ <office:settings>
+  <config:config-item-set config:name="ooo:view-settings">
+   <config:config-item config:name="ViewAreaTop" config:type="long">2328</config:config-item>
+   <config:config-item config:name="ViewAreaLeft" config:type="long">5532</config:config-item>
+   <config:config-item config:name="ViewAreaWidth" config:type="long">1383</config:config-item>
+   <config:config-item config:name="ViewAreaHeight" config:type="long">942</config:config-item>
+   <config:config-item config:name="ShowRedlineChanges" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="InBrowseMode" config:type="boolean">false</config:config-item>
+   <config:config-item-map-indexed config:name="Views">
+    <config:config-item-map-entry>
+     <config:config-item config:name="ViewId" config:type="string">view2</config:config-item>
+     <config:config-item config:name="ViewLeft" config:type="int">6503</config:config-item>
+     <config:config-item config:name="ViewTop" config:type="int">2501</config:config-item>
+     <config:config-item config:name="VisibleLeft" config:type="long">5532</config:config-item>
+     <config:config-item config:name="VisibleTop" config:type="long">2328</config:config-item>
+     <config:config-item config:name="VisibleRight" config:type="long">6913</config:config-item>
+     <config:config-item config:name="VisibleBottom" config:type="long">3268</config:config-item>
+     <config:config-item config:name="ZoomType" config:type="short">0</config:config-item>
+     <config:config-item config:name="ViewLayoutColumns" config:type="short">1</config:config-item>
+     <config:config-item config:name="ViewLayoutBookMode" config:type="boolean">false</config:config-item>
+     <config:config-item config:name="ZoomFactor" config:type="short">100</config:config-item>
+     <config:config-item config:name="IsSelectedFrame" config:type="boolean">false</config:config-item>
+     <config:config-item config:name="KeepRatio" config:type="boolean">false</config:config-item>
+     <config:config-item config:name="WindowState" config:type="string">0,0,800,600;1;,,,;</config:config-item>
+     <config:config-item config:name="AnchoredTextOverflowLegacy" config:type="boolean">false</config:config-item>
+     <config:config-item config:name="LegacySingleLineFontwork" config:type="boolean">true</config:config-item>
+     <config:config-item config:name="ConnectorUseSnapRect" config:type="boolean">false</config:config-item>
+     <config:config-item config:name="IgnoreBreakAfterMultilineField" config:type="boolean">false</config:config-item>
+     <config:config-item config:name="UseTrailingEmptyLinesInLayout" config:type="boolean">false</config:config-item>
+     <config:config-item config:name="LineSpacingBelowBaselineLegacy" config:type="boolean">true</config:config-item>
+     <config:config-item config:name="TextFittingLegacy" config:type="boolean">true</config:config-item>
+     <config:config-item config:name="LegacyHyperlinksWraps" config:type="boolean">true</config:config-item>
+    </config:config-item-map-entry>
+   </config:config-item-map-indexed>
+  </config:config-item-set>
+  <config:config-item-set config:name="ooo:configuration-settings">
+   <config:config-item config:name="PrintRightPages" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="PrintProspectRTL" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="PrintPageBackground" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="PrintHiddenText" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="PrintDrawings" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="ProtectForm" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="Rsid" config:type="int">1410316</config:config-item>
+   <config:config-item config:name="UseOldPrinterMetrics" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="DropCapPunctuation" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="ClipAsCharacterAnchoredWriterFlyFrames" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="IgnoreHiddenCharsForLineCalculation" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="MathBaselineAlignment" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="ClippedPictures" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="HiddenParagraphMarkPerLineProperties" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="DoNotResetParaAttrsForNumFont" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="EmptyDbFieldHidesPara" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="LegacySingleLineFontwork" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="NoGapAfterNoteNumber" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="IgnoreFirstLineIndentInNumbering" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="ConsiderTextWrapOnObjPos" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="UseFormerTextWrapping" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="UnxForceZeroExtLeading" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="UseFormerObjectPositioning" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="ProtectFields" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="ConnectorUseSnapRect" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="InvertBorderSpacing" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="EmbedOnlyUsedFonts" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="PrinterSetup" config:type="base64Binary"/>
+   <config:config-item config:name="UpdateFromTemplate" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="EmbedLatinScriptFonts" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="IsLabelDocument" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="CharacterCompressionType" config:type="short">0</config:config-item>
+   <config:config-item config:name="DoNotJustifyLinesWithManualBreak" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="IsKernAsianPunctuation" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="PrintControls" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="PrinterName" config:type="string"/>
+   <config:config-item config:name="MsWordCompMinLineHeightByFly" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="UseFormerLineSpacing" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="SaveVersionOnClose" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="HeaderSpacingBelowLastPara" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="DoNotCaptureDrawObjsOnPage" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="TabAtLeftIndentForParagraphsInList" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="PropLineSpacingShrinksFirstLine" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="AddParaSpacingToTableCells" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="UseOldNumbering" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="ForceTopAlignmentInCellWithFloatingAnchor" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="ChartAutoUpdate" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="CurrentDatabaseCommandType" config:type="int">0</config:config-item>
+   <config:config-item config:name="PrinterPaperFromSetup" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="AddParaTableSpacing" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="IgnoreTabsAndBlanksForLineCalculation" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="PrintLeftPages" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="LinkUpdateMode" config:type="short">1</config:config-item>
+   <config:config-item config:name="PrintTables" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="StylesNoDefault" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="MsWordCompTrailingBlanks" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="OutlineLevelYieldsNumbering" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="SaveGlobalDocumentLinks" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="EmbeddedDatabaseName" config:type="string"/>
+   <config:config-item config:name="SaveThumbnail" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="TextFittingLegacy" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="CurrentDatabaseDataSource" config:type="string"/>
+   <config:config-item config:name="PrintPaperFromSetup" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="AddParaLineSpacingToTableCells" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="RsidRoot" config:type="int">1209657</config:config-item>
+   <config:config-item config:name="JustifyLinesWithShrinking" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="AddExternalLeading" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="PrinterIndependentLayout" config:type="string">high-resolution</config:config-item>
+   <config:config-item config:name="TableRowKeep" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="ProtectBookmarks" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="PrintBlackFonts" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="AssignConsecutiveLeftRightPages" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="AddVerticalFrameOffsets" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="UseTrailingEmptyLinesInLayout" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="AlignTabStopPosition" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="AllowPrintJobCancel" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="TabsRelativeToIndent" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="SmallCapsPercentage66" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="TabOverflow" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="LegacyHyperlinksWraps" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="BackgroundParaOverDrawings" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="DisableOffPagePositioning" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="AddParaTableSpacingAtStart" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="MsWordCompMinTextWrapGap" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="NoClippingWithWrapPolygon" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="EmbedFonts" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="EmbedSystemFonts" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="ApplyTextAttrToEmptyLineAtEndOfParagraph" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="PrintTextPlaceholder" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="CurrentDatabaseCommand" config:type="string"/>
+   <config:config-item config:name="EmbedComplexScriptFonts" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="EmbedAsianScriptFonts" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="TabOverMargin" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="UseVariableWidthNBSP" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="AutoFirstLineIndentDisregardLineSpace" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="UnbreakableNumberings" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="TabOverSpacing" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="TreatSingleColumnBreakAsPageBreak" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="PrintGraphics" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="LoadReadonly" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="SurroundTextWrapSmall" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="SubtractFlysAnchoredAtFlys" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="AddFrameOffsets" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="FrameAutowidthWithMorePara" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="ApplyParagraphMarkFormatToNumbering" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="MsWordUlTrailSpace" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="GutterAtTop" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="RedlineProtectionKey" config:type="base64Binary"/>
+   <config:config-item config:name="FootnoteInColumnToPageEnd" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="ApplyUserData" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="FieldAutoUpdate" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="ImagePreferredDPI" config:type="int">0</config:config-item>
+   <config:config-item config:name="HyphenateURLs" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="MinRowHeightInclBorder" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="NoNumberingShowFollowBy" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="ApplyParagraphMarkFormatToEmptyLineAtEndOfParagraph" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="PrintProspect" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="CollapseEmptyCellPara" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="PaintHellOverHeaderFooter" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="MsWordCompGridMetrics" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="LineSpacingAsGapBelow" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="BalanceSpacesAndIdeographicSpaces" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="AdjustTableLineHeightsToGridHeight" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="AnchoredTextOverflowLegacy" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="IgnoreBreakAfterMultilineField" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="ContinuousEndnotes" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="LineSpacingBelowBaselineLegacy" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="PrintAnnotationMode" config:type="short">0</config:config-item>
+   <config:config-item config:name="PrintEmptyPages" config:type="boolean">true</config:config-item>
+   <config:config-item config:name="PrintReversed" config:type="boolean">false</config:config-item>
+   <config:config-item config:name="PrintFaxName" config:type="string"/>
+  </config:config-item-set>
+ </office:settings>
+ <office:scripts>
+  <office:script script:language="ooo:Basic">
+   <ooo:libraries xmlns:ooo="http://openoffice.org/2004/office" xmlns:xlink="http://www.w3.org/1999/xlink"/>
+  </office:script>
+ </office:scripts>
+ <office:font-face-decls>
+  <style:font-face style:name="Liberation Sans" svg:font-family="&apos;Liberation Sans&apos;" style:font-family-generic="swiss" style:font-pitch="variable"/>
+  <style:font-face style:name="Liberation Serif" svg:font-family="&apos;Liberation Serif&apos;" style:font-family-generic="roman" style:font-pitch="variable"/>
+  <style:font-face style:name="Lohit Devanagari" svg:font-family="&apos;Lohit Devanagari&apos;"/>
+  <style:font-face style:name="Lohit Devanagari1" svg:font-family="&apos;Lohit Devanagari&apos;" style:font-family-generic="system" style:font-pitch="variable"/>
+  <style:font-face style:name="Noto Sans CJK SC" svg:font-family="&apos;Noto Sans CJK SC&apos;" style:font-family-generic="system" style:font-pitch="variable"/>
+  <style:font-face style:name="Noto Serif CJK SC" svg:font-family="&apos;Noto Serif CJK SC&apos;" style:font-family-generic="system" style:font-pitch="variable"/>
+ </office:font-face-decls>
+ <office:styles>
+  <style:default-style style:family="graphic">
+   <style:graphic-properties svg:stroke-color="#3465a4" draw:fill-color="#729fcf" fo:wrap-option="no-wrap" draw:shadow-offset-x="0.1181in" draw:shadow-offset-y="0.1181in" draw:start-line-spacing-horizontal="0.1114in" draw:start-line-spacing-vertical="0.1114in" draw:end-line-spacing-horizontal="0.1114in" draw:end-line-spacing-vertical="0.1114in" style:writing-mode="lr-tb" style:flow-with-text="false"/>
+   <style:paragraph-properties style:text-autospace="ideograph-alpha" style:line-break="strict" loext:tab-stop-distance="0in" style:font-independent-line-spacing="false">
+    <style:tab-stops/>
+   </style:paragraph-properties>
+   <style:text-properties style:use-window-font-color="true" loext:opacity="0%" style:font-name="Liberation Serif" fo:font-size="12pt" fo:language="en" fo:country="IN" style:letter-kerning="true" style:font-name-asian="Noto Serif CJK SC" style:font-size-asian="10.5pt" style:language-asian="zh" style:country-asian="CN" style:font-name-complex="Lohit Devanagari1" style:font-size-complex="12pt" style:language-complex="hi" style:country-complex="IN" loext:font-optical-sizing="auto"/>
+  </style:default-style>
+  <style:default-style style:family="paragraph">
+   <style:paragraph-properties fo:orphans="2" fo:widows="2" fo:hyphenation-ladder-count="no-limit" fo:hyphenation-keep="auto" loext:hyphenation-keep-type="column" loext:hyphenation-keep-line="false" style:text-autospace="ideograph-alpha" style:punctuation-wrap="hanging" style:line-break="strict" style:tab-stop-distance="0.4925in" style:writing-mode="page"/>
+   <style:text-properties style:use-window-font-color="true" loext:opacity="0%" style:font-name="Liberation Serif" fo:font-size="12pt" fo:language="en" fo:country="IN" style:letter-kerning="true" style:font-name-asian="Noto Serif CJK SC" style:font-size-asian="10.5pt" style:language-asian="zh" style:country-asian="CN" style:font-name-complex="Lohit Devanagari1" style:font-size-complex="12pt" style:language-complex="hi" style:country-complex="IN" loext:font-optical-sizing="auto" fo:hyphenate="false" fo:hyphenation-remain-char-count="2" fo:hyphenation-push-char-count="2" loext:hyphenation-no-caps="false" loext:hyphenation-no-last-word="false" loext:hyphenation-word-char-count="no-limit" loext:hyphenation-zone="no-limit"/>
+  </style:default-style>
+  <style:default-style style:family="table">
+   <style:table-properties table:border-model="collapsing"/>
+  </style:default-style>
+  <style:default-style style:family="table-row">
+   <style:table-row-properties fo:keep-together="auto"/>
+  </style:default-style>
+  <style:style style:name="Standard" style:family="paragraph" style:class="text"/>
+  <style:style style:name="Heading" style:family="paragraph" style:parent-style-name="Standard" style:next-style-name="Text_20_body" style:class="chapter">
+   <style:paragraph-properties fo:margin-top="0.1665in" fo:margin-bottom="0.0835in" style:contextual-spacing="false" fo:keep-with-next="always"/>
+   <style:text-properties style:font-name="Liberation Sans" fo:font-family="&apos;Liberation Sans&apos;" style:font-family-generic="swiss" style:font-pitch="variable" fo:font-size="14pt" style:font-name-asian="Noto Sans CJK SC" style:font-family-asian="&apos;Noto Sans CJK SC&apos;" style:font-family-generic-asian="system" style:font-pitch-asian="variable" style:font-size-asian="14pt" style:font-name-complex="Lohit Devanagari1" style:font-family-complex="&apos;Lohit Devanagari&apos;" style:font-family-generic-complex="system" style:font-pitch-complex="variable" style:font-size-complex="14pt"/>
+  </style:style>
+  <style:style style:name="Text_20_body" style:display-name="Text body" style:family="paragraph" style:parent-style-name="Standard" style:class="text">
+   <style:paragraph-properties fo:margin-top="0in" fo:margin-bottom="0.0972in" style:contextual-spacing="false" fo:line-height="115%"/>
+  </style:style>
+  <style:style style:name="List" style:family="paragraph" style:parent-style-name="Text_20_body" style:class="list">
+   <style:text-properties style:font-size-asian="12pt" style:font-name-complex="Lohit Devanagari" style:font-family-complex="&apos;Lohit Devanagari&apos;"/>
+  </style:style>
+  <style:style style:name="Caption" style:family="paragraph" style:parent-style-name="Standard" style:class="extra">
+   <style:paragraph-properties fo:margin-top="0.0835in" fo:margin-bottom="0.0835in" style:contextual-spacing="false" text:number-lines="false" text:line-number="0"/>
+   <style:text-properties fo:font-size="12pt" fo:font-style="italic" style:font-size-asian="12pt" style:font-style-asian="italic" style:font-name-complex="Lohit Devanagari" style:font-family-complex="&apos;Lohit Devanagari&apos;" style:font-size-complex="12pt" style:font-style-complex="italic"/>
+  </style:style>
+  <style:style style:name="Index" style:family="paragraph" style:parent-style-name="Standard" style:class="index">
+   <style:paragraph-properties text:number-lines="false" text:line-number="0"/>
+   <style:text-properties fo:language="zxx" fo:country="none" style:font-size-asian="12pt" style:language-asian="zxx" style:country-asian="none" style:font-name-complex="Lohit Devanagari" style:font-family-complex="&apos;Lohit Devanagari&apos;" style:language-complex="zxx" style:country-complex="none"/>
+  </style:style>
+  <text:outline-style style:name="Outline">
+   <text:outline-level-style text:level="1" loext:num-list-format="%1%" style:num-format="">
+    <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">
+     <style:list-level-label-alignment text:label-followed-by="listtab"/>
+    </style:list-level-properties>
+   </text:outline-level-style>
+   <text:outline-level-style text:level="2" loext:num-list-format="%2%" style:num-format="">
+    <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">
+     <style:list-level-label-alignment text:label-followed-by="listtab"/>
+    </style:list-level-properties>
+   </text:outline-level-style>
+   <text:outline-level-style text:level="3" loext:num-list-format="%3%" style:num-format="">
+    <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">
+     <style:list-level-label-alignment text:label-followed-by="listtab"/>
+    </style:list-level-properties>
+   </text:outline-level-style>
+   <text:outline-level-style text:level="4" loext:num-list-format="%4%" style:num-format="">
+    <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">
+     <style:list-level-label-alignment text:label-followed-by="listtab"/>
+    </style:list-level-properties>
+   </text:outline-level-style>
+   <text:outline-level-style text:level="5" loext:num-list-format="%5%" style:num-format="">
+    <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">
+     <style:list-level-label-alignment text:label-followed-by="listtab"/>
+    </style:list-level-properties>
+   </text:outline-level-style>
+   <text:outline-level-style text:level="6" loext:num-list-format="%6%" style:num-format="">
+    <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">
+     <style:list-level-label-alignment text:label-followed-by="listtab"/>
+    </style:list-level-properties>
+   </text:outline-level-style>
+   <text:outline-level-style text:level="7" loext:num-list-format="%7%" style:num-format="">
+    <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">
+     <style:list-level-label-alignment text:label-followed-by="listtab"/>
+    </style:list-level-properties>
+   </text:outline-level-style>
+   <text:outline-level-style text:level="8" loext:num-list-format="%8%" style:num-format="">
+    <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">
+     <style:list-level-label-alignment text:label-followed-by="listtab"/>
+    </style:list-level-properties>
+   </text:outline-level-style>
+   <text:outline-level-style text:level="9" loext:num-list-format="%9%" style:num-format="">
+    <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">
+     <style:list-level-label-alignment text:label-followed-by="listtab"/>
+    </style:list-level-properties>
+   </text:outline-level-style>
+   <text:outline-level-style text:level="10" loext:num-list-format="%10%" style:num-format="">
+    <style:list-level-properties text:list-level-position-and-space-mode="label-alignment">
+     <style:list-level-label-alignment text:label-followed-by="listtab"/>
+    </style:list-level-properties>
+   </text:outline-level-style>
+  </text:outline-style>
+  <text:notes-configuration text:note-class="footnote" style:num-format="1" text:start-value="0" text:footnotes-position="page" text:start-numbering-at="document"/>
+  <text:notes-configuration text:note-class="endnote" style:num-format="i" text:start-value="0"/>
+  <text:linenumbering-configuration text:number-lines="false" text:offset="0.1965in" style:num-format="1" text:number-position="left" text:increment="5"/>
+  <loext:theme loext:name="Office">
+   <loext:theme-colors loext:name="Classic">
+    <loext:color loext:name="dark1" loext:color="#000000"/>
+    <loext:color loext:name="light1" loext:color="#ffffff"/>
+    <loext:color loext:name="dark2" loext:color="#2e2706"/>
+    <loext:color loext:name="light2" loext:color="#eeeeee"/>
+    <loext:color loext:name="accent1" loext:color="#3465a4"/>
+    <loext:color loext:name="accent2" loext:color="#168253"/>
+    <loext:color loext:name="accent3" loext:color="#d62e4e"/>
+    <loext:color loext:name="accent4" loext:color="#729fcf"/>
+    <loext:color loext:name="accent5" loext:color="#5eb91e"/>
+    <loext:color loext:name="accent6" loext:color="#ea7500"/>
+    <loext:color loext:name="hyperlink" loext:color="#0060ff"/>
+    <loext:color loext:name="followed-hyperlink" loext:color="#8020d9"/>
+   </loext:theme-colors>
+  </loext:theme>
+ </office:styles>
+ <office:automatic-styles>
+  <style:style style:name="P1" style:family="paragraph">
+   <loext:graphic-properties draw:fill="none"/>
+   <style:paragraph-properties fo:text-align="center"/>
+  </style:style>
+  <style:style style:name="gr1" style:family="graphic">
+   <style:graphic-properties draw:stroke="none" draw:fill="none" draw:textarea-horizontal-align="center" draw:textarea-vertical-align="middle" draw:color-mode="standard" draw:luminance="0%" draw:contrast="0%" draw:gamma="100%" draw:red="0%" draw:green="0%" draw:blue="0%" fo:clip="rect(0in, 0in, 0in, 0in)" draw:image-opacity="100%" style:mirror="none" draw:decorative="false" loext:decorative="false" style:run-through="background" style:vertical-pos="from-top" style:vertical-rel="paragraph" style:horizontal-pos="from-left" style:horizontal-rel="paragraph" draw:wrap-influence-on-position="once-concurrent" loext:allow-overlap="true" style:flow-with-text="false"/>
+  </style:style>
+  <style:page-layout style:name="pm1">
+   <style:page-layout-properties fo:page-width="8.2681in" fo:page-height="11.6929in" style:num-format="1" style:print-orientation="portrait" fo:margin-top="0.7874in" fo:margin-bottom="0.7874in" fo:margin-left="0.7874in" fo:margin-right="0.7874in" style:writing-mode="lr-tb" style:layout-grid-color="#c0c0c0" style:layout-grid-lines="20" style:layout-grid-base-height="0.278in" style:layout-grid-ruby-height="0.139in" style:layout-grid-mode="none" style:layout-grid-ruby-below="false" style:layout-grid-print="false" style:layout-grid-display="false" style:footnote-max-height="0in" loext:margin-gutter="0in">
+    <style:footnote-sep style:width="0.0071in" style:distance-before-sep="0.0398in" style:distance-after-sep="0.0398in" style:line-style="solid" style:adjustment="left" style:rel-width="25%" style:color="#000000"/>
+   </style:page-layout-properties>
+   <style:header-style/>
+   <style:footer-style/>
+  </style:page-layout>
+  <style:style style:name="dp1" style:family="drawing-page">
+   <style:drawing-page-properties draw:background-size="full"/>
+  </style:style>
+ </office:automatic-styles>
+ <office:master-styles>
+  <style:master-page style:name="Standard" style:page-layout-name="pm1" draw:style-name="dp1" coext:is-first-page-header-enabled="true" coext:is-first-page-footer-enabled="true"/>
+ </office:master-styles>
+ <office:body>
+  <office:text>
+   <text:sequence-decls>
+    <text:sequence-decl text:display-outline-level="0" text:name="Illustration"/>
+    <text:sequence-decl text:display-outline-level="0" text:name="Table"/>
+    <text:sequence-decl text:display-outline-level="0" text:name="Text"/>
+    <text:sequence-decl text:display-outline-level="0" text:name="Drawing"/>
+    <text:sequence-decl text:display-outline-level="0" text:name="Figure"/>
+   </text:sequence-decls>
+   <text:p text:style-name="Standard"><draw:frame text:anchor-type="paragraph" draw:z-index="0" draw:name="Shape1" draw:style-name="gr1" draw:text-style-name="P1" svg:width="1.5752in" svg:height="1.5752in" svg:x="0in" svg:y="0in">
+     <draw:image draw:mime-type="image/svg+xml">
+      <office:binary-data>PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0
+       cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZlcnNpb249IjEuMSIgdmlld0JveD0iMCAwIDM5
+       IDM5IiBzdHJva2U9Im5vbmUiPgo8cGF0aCBkPSJNNSw1aDF2MWgtMXpNNiw1aDF2MWgtMXpN
+       Nyw1aDF2MWgtMXpNOCw1aDF2MWgtMXpNOSw1aDF2MWgtMXpNMTAsNWgxdjFoLTF6TTExLDVo
+       MXYxaC0xek0xNiw1aDF2MWgtMXpNMTcsNWgxdjFoLTF6TTIwLDVoMXYxaC0xek0yMSw1aDF2
+       MWgtMXpNMjIsNWgxdjFoLTF6TTI0LDVoMXYxaC0xek0yNSw1aDF2MWgtMXpNMjcsNWgxdjFo
+       LTF6TTI4LDVoMXYxaC0xek0yOSw1aDF2MWgtMXpNMzAsNWgxdjFoLTF6TTMxLDVoMXYxaC0x
+       ek0zMiw1aDF2MWgtMXpNMzMsNWgxdjFoLTF6TTUsNmgxdjFoLTF6TTExLDZoMXYxaC0xek0x
+       NCw2aDF2MWgtMXpNMTUsNmgxdjFoLTF6TTE4LDZoMXYxaC0xek0xOSw2aDF2MWgtMXpNMjEs
+       NmgxdjFoLTF6TTIyLDZoMXYxaC0xek0yNyw2aDF2MWgtMXpNMzMsNmgxdjFoLTF6TTUsN2gx
+       djFoLTF6TTcsN2gxdjFoLTF6TTgsN2gxdjFoLTF6TTksN2gxdjFoLTF6TTExLDdoMXYxaC0x
+       ek0xNyw3aDF2MWgtMXpNMTgsN2gxdjFoLTF6TTIwLDdoMXYxaC0xek0yMiw3aDF2MWgtMXpN
+       MjMsN2gxdjFoLTF6TTI0LDdoMXYxaC0xek0yNSw3aDF2MWgtMXpNMjcsN2gxdjFoLTF6TTI5
+       LDdoMXYxaC0xek0zMCw3aDF2MWgtMXpNMzEsN2gxdjFoLTF6TTMzLDdoMXYxaC0xek01LDho
+       MXYxaC0xek03LDhoMXYxaC0xek04LDhoMXYxaC0xek05LDhoMXYxaC0xek0xMSw4aDF2MWgt
+       MXpNMTMsOGgxdjFoLTF6TTE3LDhoMXYxaC0xek0yMSw4aDF2MWgtMXpNMjIsOGgxdjFoLTF6
+       TTI1LDhoMXYxaC0xek0yNyw4aDF2MWgtMXpNMjksOGgxdjFoLTF6TTMwLDhoMXYxaC0xek0z
+       MSw4aDF2MWgtMXpNMzMsOGgxdjFoLTF6TTUsOWgxdjFoLTF6TTcsOWgxdjFoLTF6TTgsOWgx
+       djFoLTF6TTksOWgxdjFoLTF6TTExLDloMXYxaC0xek0xMyw5aDF2MWgtMXpNMTQsOWgxdjFo
+       LTF6TTIwLDloMXYxaC0xek0yMSw5aDF2MWgtMXpNMjQsOWgxdjFoLTF6TTI3LDloMXYxaC0x
+       ek0yOSw5aDF2MWgtMXpNMzAsOWgxdjFoLTF6TTMxLDloMXYxaC0xek0zMyw5aDF2MWgtMXpN
+       NSwxMGgxdjFoLTF6TTExLDEwaDF2MWgtMXpNMTYsMTBoMXYxaC0xek0xNywxMGgxdjFoLTF6
+       TTIwLDEwaDF2MWgtMXpNMjIsMTBoMXYxaC0xek0yNSwxMGgxdjFoLTF6TTI3LDEwaDF2MWgt
+       MXpNMzMsMTBoMXYxaC0xek01LDExaDF2MWgtMXpNNiwxMWgxdjFoLTF6TTcsMTFoMXYxaC0x
+       ek04LDExaDF2MWgtMXpNOSwxMWgxdjFoLTF6TTEwLDExaDF2MWgtMXpNMTEsMTFoMXYxaC0x
+       ek0xMywxMWgxdjFoLTF6TTE1LDExaDF2MWgtMXpNMTcsMTFoMXYxaC0xek0xOSwxMWgxdjFo
+       LTF6TTIxLDExaDF2MWgtMXpNMjMsMTFoMXYxaC0xek0yNSwxMWgxdjFoLTF6TTI3LDExaDF2
+       MWgtMXpNMjgsMTFoMXYxaC0xek0yOSwxMWgxdjFoLTF6TTMwLDExaDF2MWgtMXpNMzEsMTFo
+       MXYxaC0xek0zMiwxMWgxdjFoLTF6TTMzLDExaDF2MWgtMXpNMTUsMTJoMXYxaC0xek0xNiwx
+       MmgxdjFoLTF6TTE5LDEyaDF2MWgtMXpNMjAsMTJoMXYxaC0xek0yMSwxMmgxdjFoLTF6TTIy
+       LDEyaDF2MWgtMXpNMjMsMTJoMXYxaC0xek0yNCwxMmgxdjFoLTF6TTI1LDEyaDF2MWgtMXpN
+       NSwxM2gxdjFoLTF6TTYsMTNoMXYxaC0xek0xMCwxM2gxdjFoLTF6TTExLDEzaDF2MWgtMXpN
+       MTIsMTNoMXYxaC0xek0xNCwxM2gxdjFoLTF6TTE2LDEzaDF2MWgtMXpNMjIsMTNoMXYxaC0x
+       ek0yNSwxM2gxdjFoLTF6TTI5LDEzaDF2MWgtMXpNMzAsMTNoMXYxaC0xek01LDE0aDF2MWgt
+       MXpNNiwxNGgxdjFoLTF6TTcsMTRoMXYxaC0xek05LDE0aDF2MWgtMXpNMTQsMTRoMXYxaC0x
+       ek0xNywxNGgxdjFoLTF6TTE4LDE0aDF2MWgtMXpNMjEsMTRoMXYxaC0xek0yMywxNGgxdjFo
+       LTF6TTI0LDE0aDF2MWgtMXpNMjYsMTRoMXYxaC0xek0yOCwxNGgxdjFoLTF6TTI5LDE0aDF2
+       MWgtMXpNMzAsMTRoMXYxaC0xek0zMSwxNGgxdjFoLTF6TTMzLDE0aDF2MWgtMXpNNSwxNWgx
+       djFoLTF6TTYsMTVoMXYxaC0xek0xMSwxNWgxdjFoLTF6TTEyLDE1aDF2MWgtMXpNMTUsMTVo
+       MXYxaC0xek0xOCwxNWgxdjFoLTF6TTE5LDE1aDF2MWgtMXpNMjAsMTVoMXYxaC0xek0yMiwx
+       NWgxdjFoLTF6TTI0LDE1aDF2MWgtMXpNMjYsMTVoMXYxaC0xek0yOCwxNWgxdjFoLTF6TTMw
+       LDE1aDF2MWgtMXpNMzEsMTVoMXYxaC0xek01LDE2aDF2MWgtMXpNNiwxNmgxdjFoLTF6TTEw
+       LDE2aDF2MWgtMXpNMTMsMTZoMXYxaC0xek0xNCwxNmgxdjFoLTF6TTE3LDE2aDF2MWgtMXpN
+       MTgsMTZoMXYxaC0xek0yMiwxNmgxdjFoLTF6TTIzLDE2aDF2MWgtMXpNMjQsMTZoMXYxaC0x
+       ek0yNSwxNmgxdjFoLTF6TTI3LDE2aDF2MWgtMXpNMjgsMTZoMXYxaC0xek0yOSwxNmgxdjFo
+       LTF6TTMwLDE2aDF2MWgtMXpNMzIsMTZoMXYxaC0xek0zMywxNmgxdjFoLTF6TTUsMTdoMXYx
+       aC0xek0xMCwxN2gxdjFoLTF6TTExLDE3aDF2MWgtMXpNMTQsMTdoMXYxaC0xek0xNiwxN2gx
+       djFoLTF6TTE3LDE3aDF2MWgtMXpNMTgsMTdoMXYxaC0xek0yMCwxN2gxdjFoLTF6TTIyLDE3
+       aDF2MWgtMXpNMjQsMTdoMXYxaC0xek0yNSwxN2gxdjFoLTF6TTMwLDE3aDF2MWgtMXpNMzEs
+       MTdoMXYxaC0xek0zMywxN2gxdjFoLTF6TTUsMThoMXYxaC0xek05LDE4aDF2MWgtMXpNMTAs
+       MThoMXYxaC0xek0xMywxOGgxdjFoLTF6TTE0LDE4aDF2MWgtMXpNMjAsMThoMXYxaC0xek0y
+       MSwxOGgxdjFoLTF6TTIzLDE4aDF2MWgtMXpNMjQsMThoMXYxaC0xek0yNywxOGgxdjFoLTF6
+       TTI4LDE4aDF2MWgtMXpNMjksMThoMXYxaC0xek0zMCwxOGgxdjFoLTF6TTgsMTloMXYxaC0x
+       ek0xMCwxOWgxdjFoLTF6TTExLDE5aDF2MWgtMXpNMTIsMTloMXYxaC0xek0xNiwxOWgxdjFo
+       LTF6TTE3LDE5aDF2MWgtMXpNMjIsMTloMXYxaC0xek0yOCwxOWgxdjFoLTF6TTMwLDE5aDF2
+       MWgtMXpNMzEsMTloMXYxaC0xek0zMiwxOWgxdjFoLTF6TTMzLDE5aDF2MWgtMXpNNSwyMGgx
+       djFoLTF6TTcsMjBoMXYxaC0xek04LDIwaDF2MWgtMXpNMTIsMjBoMXYxaC0xek0xMywyMGgx
+       djFoLTF6TTE2LDIwaDF2MWgtMXpNMjAsMjBoMXYxaC0xek0yMSwyMGgxdjFoLTF6TTIyLDIw
+       aDF2MWgtMXpNMjMsMjBoMXYxaC0xek0yNCwyMGgxdjFoLTF6TTI4LDIwaDF2MWgtMXpNMjks
+       MjBoMXYxaC0xek0zMSwyMGgxdjFoLTF6TTUsMjFoMXYxaC0xek02LDIxaDF2MWgtMXpNNywy
+       MWgxdjFoLTF6TTksMjFoMXYxaC0xek0xMCwyMWgxdjFoLTF6TTExLDIxaDF2MWgtMXpNMTQs
+       MjFoMXYxaC0xek0xNiwyMWgxdjFoLTF6TTIwLDIxaDF2MWgtMXpNMjEsMjFoMXYxaC0xek0y
+       MywyMWgxdjFoLTF6TTI1LDIxaDF2MWgtMXpNMjYsMjFoMXYxaC0xek0yOCwyMWgxdjFoLTF6
+       TTUsMjJoMXYxaC0xek02LDIyaDF2MWgtMXpNOCwyMmgxdjFoLTF6TTEyLDIyaDF2MWgtMXpN
+       MTQsMjJoMXYxaC0xek0xNywyMmgxdjFoLTF6TTE4LDIyaDF2MWgtMXpNMTksMjJoMXYxaC0x
+       ek0yMSwyMmgxdjFoLTF6TTI2LDIyaDF2MWgtMXpNMjcsMjJoMXYxaC0xek0yOCwyMmgxdjFo
+       LTF6TTI5LDIyaDF2MWgtMXpNMzAsMjJoMXYxaC0xek01LDIzaDF2MWgtMXpNNiwyM2gxdjFo
+       LTF6TTgsMjNoMXYxaC0xek0xMCwyM2gxdjFoLTF6TTExLDIzaDF2MWgtMXpNMTIsMjNoMXYx
+       aC0xek0xNCwyM2gxdjFoLTF6TTE2LDIzaDF2MWgtMXpNMjEsMjNoMXYxaC0xek0yNCwyM2gx
+       djFoLTF6TTI1LDIzaDF2MWgtMXpNMjcsMjNoMXYxaC0xek0zMiwyM2gxdjFoLTF6TTMzLDIz
+       aDF2MWgtMXpNNSwyNGgxdjFoLTF6TTEyLDI0aDF2MWgtMXpNMTMsMjRoMXYxaC0xek0xNywy
+       NGgxdjFoLTF6TTE4LDI0aDF2MWgtMXpNMjAsMjRoMXYxaC0xek0yMSwyNGgxdjFoLTF6TTIy
+       LDI0aDF2MWgtMXpNMjMsMjRoMXYxaC0xek0yNCwyNGgxdjFoLTF6TTI1LDI0aDF2MWgtMXpN
+       MjcsMjRoMXYxaC0xek0yOCwyNGgxdjFoLTF6TTI5LDI0aDF2MWgtMXpNMzMsMjRoMXYxaC0x
+       ek01LDI1aDF2MWgtMXpNNywyNWgxdjFoLTF6TTgsMjVoMXYxaC0xek05LDI1aDF2MWgtMXpN
+       MTAsMjVoMXYxaC0xek0xMSwyNWgxdjFoLTF6TTEzLDI1aDF2MWgtMXpNMTQsMjVoMXYxaC0x
+       ek0xNSwyNWgxdjFoLTF6TTE3LDI1aDF2MWgtMXpNMTksMjVoMXYxaC0xek0yMCwyNWgxdjFo
+       LTF6TTIxLDI1aDF2MWgtMXpNMjIsMjVoMXYxaC0xek0yNSwyNWgxdjFoLTF6TTI2LDI1aDF2
+       MWgtMXpNMjcsMjVoMXYxaC0xek0yOCwyNWgxdjFoLTF6TTI5LDI1aDF2MWgtMXpNMzAsMjVo
+       MXYxaC0xek0zMSwyNWgxdjFoLTF6TTMyLDI1aDF2MWgtMXpNMTMsMjZoMXYxaC0xek0xNCwy
+       NmgxdjFoLTF6TTE5LDI2aDF2MWgtMXpNMjAsMjZoMXYxaC0xek0yMywyNmgxdjFoLTF6TTI1
+       LDI2aDF2MWgtMXpNMjksMjZoMXYxaC0xek0zMSwyNmgxdjFoLTF6TTMzLDI2aDF2MWgtMXpN
+       NSwyN2gxdjFoLTF6TTYsMjdoMXYxaC0xek03LDI3aDF2MWgtMXpNOCwyN2gxdjFoLTF6TTks
+       MjdoMXYxaC0xek0xMCwyN2gxdjFoLTF6TTExLDI3aDF2MWgtMXpNMTMsMjdoMXYxaC0xek0x
+       NiwyN2gxdjFoLTF6TTE3LDI3aDF2MWgtMXpNMjIsMjdoMXYxaC0xek0yNSwyN2gxdjFoLTF6
+       TTI3LDI3aDF2MWgtMXpNMjksMjdoMXYxaC0xek0zMCwyN2gxdjFoLTF6TTMxLDI3aDF2MWgt
+       MXpNNSwyOGgxdjFoLTF6TTExLDI4aDF2MWgtMXpNMTMsMjhoMXYxaC0xek0xNSwyOGgxdjFo
+       LTF6TTE2LDI4aDF2MWgtMXpNMTksMjhoMXYxaC0xek0yMCwyOGgxdjFoLTF6TTIxLDI4aDF2
+       MWgtMXpNMjMsMjhoMXYxaC0xek0yNCwyOGgxdjFoLTF6TTI1LDI4aDF2MWgtMXpNMjksMjho
+       MXYxaC0xek0zMSwyOGgxdjFoLTF6TTMzLDI4aDF2MWgtMXpNNSwyOWgxdjFoLTF6TTcsMjlo
+       MXYxaC0xek04LDI5aDF2MWgtMXpNOSwyOWgxdjFoLTF6TTExLDI5aDF2MWgtMXpNMTQsMjlo
+       MXYxaC0xek0xOCwyOWgxdjFoLTF6TTE5LDI5aDF2MWgtMXpNMjAsMjloMXYxaC0xek0yMiwy
+       OWgxdjFoLTF6TTI1LDI5aDF2MWgtMXpNMjYsMjloMXYxaC0xek0yNywyOWgxdjFoLTF6TTI4
+       LDI5aDF2MWgtMXpNMjksMjloMXYxaC0xek0zMCwyOWgxdjFoLTF6TTMyLDI5aDF2MWgtMXpN
+       NSwzMGgxdjFoLTF6TTcsMzBoMXYxaC0xek04LDMwaDF2MWgtMXpNOSwzMGgxdjFoLTF6TTEx
+       LDMwaDF2MWgtMXpNMTQsMzBoMXYxaC0xek0xNywzMGgxdjFoLTF6TTE4LDMwaDF2MWgtMXpN
+       MTksMzBoMXYxaC0xek0yMCwzMGgxdjFoLTF6TTI1LDMwaDF2MWgtMXpNMjYsMzBoMXYxaC0x
+       ek0yNywzMGgxdjFoLTF6TTI4LDMwaDF2MWgtMXpNMzIsMzBoMXYxaC0xek01LDMxaDF2MWgt
+       MXpNNywzMWgxdjFoLTF6TTgsMzFoMXYxaC0xek05LDMxaDF2MWgtMXpNMTEsMzFoMXYxaC0x
+       ek0xNSwzMWgxdjFoLTF6TTE4LDMxaDF2MWgtMXpNMTksMzFoMXYxaC0xek0yMCwzMWgxdjFo
+       LTF6TTIyLDMxaDF2MWgtMXpNMjMsMzFoMXYxaC0xek0yNCwzMWgxdjFoLTF6TTI3LDMxaDF2
+       MWgtMXpNMjgsMzFoMXYxaC0xek0zMSwzMWgxdjFoLTF6TTMyLDMxaDF2MWgtMXpNNSwzMmgx
+       djFoLTF6TTExLDMyaDF2MWgtMXpNMTMsMzJoMXYxaC0xek0xNywzMmgxdjFoLTF6TTE4LDMy
+       aDF2MWgtMXpNMTksMzJoMXYxaC0xek0yMCwzMmgxdjFoLTF6TTIyLDMyaDF2MWgtMXpNMjMs
+       MzJoMXYxaC0xek0yNSwzMmgxdjFoLTF6TTI2LDMyaDF2MWgtMXpNMjcsMzJoMXYxaC0xek0z
+       MCwzMmgxdjFoLTF6TTMyLDMyaDF2MWgtMXpNNSwzM2gxdjFoLTF6TTYsMzNoMXYxaC0xek03
+       LDMzaDF2MWgtMXpNOCwzM2gxdjFoLTF6TTksMzNoMXYxaC0xek0xMCwzM2gxdjFoLTF6TTEx
+       LDMzaDF2MWgtMXpNMTMsMzNoMXYxaC0xek0xNCwzM2gxdjFoLTF6TTE1LDMzaDF2MWgtMXpN
+       MTcsMzNoMXYxaC0xek0xOSwzM2gxdjFoLTF6TTIwLDMzaDF2MWgtMXpNMjIsMzNoMXYxaC0x
+       ek0yNCwzM2gxdjFoLTF6TTI1LDMzaDF2MWgtMXpNMjYsMzNoMXYxaC0xek0yNywzM2gxdjFo
+       LTF6TTI5LDMzaDF2MWgtMXpNMzAsMzNoMXYxaC0xek0zMSwzM2gxdjFoLTF6Ii8+Cjwvc3Zn
+       Pg==
+      </office:binary-data>
+      <text:p/>
+     </draw:image>
+     <loext:qrcode office:string-value="https://www.collaboraonline.com/" loext:qrcode-errorcorrection="low" loext:qrcode-border="5" loext:qrcode-type="0"/>
+    </draw:frame></text:p>
+  </office:text>
+ </office:body>
+</office:document>

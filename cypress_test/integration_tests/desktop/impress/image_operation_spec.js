@@ -446,4 +446,18 @@ describe(['tagdesktop'], 'Image Operation Tests', function() {
 
 		helper.assertImageSize(402, 161);
 	});
+
+	it('A QR code inserted from the Insert tab can be edited from its context menu', function() {
+		desktopHelper.insertQrCode(this.win, 'https://www.collaboraonline.com/');
+
+		// Shift+Tab selects the last object of the slide, which is the new code.
+		helper.typeIntoDocument('{esc}');
+		cy.realPress(['Shift', 'Tab']);
+		cy.cGet('#test-div-shapeHandlesSection').should('exist');
+		helper.processToIdle(this.win);
+
+		desktopHelper.openQrCodeEditDialog();
+		cy.cGet('.ui-dialog[role="dialog"]:not(.snackbar) textarea')
+			.should('have.value', 'https://www.collaboraonline.com/');
+	});
 });
