@@ -118,6 +118,7 @@ void SwTiledRenderingTest::callbackImpl(COKitCallbackType eType, const char* pPa
                 m_aInvalidation = aInvalidation;
             }
             m_aInvalidations.Union(aInvalidation);
+            m_aInvalidationList.push_back(aInvalidation);
             ++m_nInvalidations;
         }
         break;
