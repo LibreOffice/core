@@ -1172,14 +1172,14 @@ Document::retrieveParagraphRelationSet( Paragraph const * pParagraph )
 
     if (nPara > m_nVisibleBegin && nPara < m_nVisibleEnd)
     {
-        css::uno::Sequence<css::uno::Reference<css::accessibility::XAccessible>> aSequence { getAccessibleChild(getIter(nPara - 1)) };
+        css::uno::Sequence<css::uno::Reference<css::accessibility::XAccessible>> aSequence { GetAccessibleChild(getIter(nPara - 1)) };
         css::accessibility::AccessibleRelation aRelation(css::accessibility::AccessibleRelationType_CONTENT_FLOWS_FROM, aSequence);
         pRelationSetHelper->AddRelation( aRelation );
     }
 
     if (nPara >= m_nVisibleBegin && m_nVisibleEnd > 1 && nPara < m_nVisibleEnd - 1)
     {
-        css::uno::Sequence<css::uno::Reference<css::accessibility::XAccessible>> aSequence { getAccessibleChild(getIter(nPara + 1)) };
+        css::uno::Sequence<css::uno::Reference<css::accessibility::XAccessible>> aSequence { GetAccessibleChild(getIter(nPara + 1)) };
         css::accessibility::AccessibleRelation aRelation( css::accessibility::AccessibleRelationType_CONTENT_FLOWS_TO, aSequence );
         pRelationSetHelper->AddRelation( aRelation );
     }
@@ -1204,7 +1204,7 @@ Document::getAccessibleChild(sal_Int64 i)
             u"textwindowaccessibility.cxx:"
             " Document::getAccessibleChild"_ustr,
             getXWeak());
-    return getAccessibleChild(getIter(m_nVisibleBegin + i));
+    return GetAccessibleChild(getIter(m_nVisibleBegin + i));
 }
 
 // virtual
@@ -1228,7 +1228,7 @@ Document::getAccessibleAtPoint(css::awt::Point const & rPoint)
         {
             nPos += aIt->getHeight(); // XXX  numeric overflow
             if (nOffset < nPos)
-                return getAccessibleChild(aIt);
+                return GetAccessibleChild(aIt);
         }
     }
     return nullptr;
@@ -1443,8 +1443,7 @@ Document::getParagraph(Paragraphs::iterator const & rIt)
     return rIt->getParagraph().get();
 }
 
-css::uno::Reference< css::accessibility::XAccessible >
-Document::getAccessibleChild(Paragraphs::iterator const & rIt)
+rtl::Reference<Paragraph> Document::GetAccessibleChild(Paragraphs::iterator const& rIt)
 {
     rtl::Reference< Paragraph > xParagraph(rIt->getParagraph());
     if (!xParagraph.is())
@@ -1505,9 +1504,9 @@ void Document::notifyVisibleRangeChanges(
     {
         if (aIt != rInserted && (aIt < aVisibleBegin || aIt >= aVisibleEnd))
             NotifyAccessibleEvent(
-                css::accessibility::AccessibleEventId::
-                CHILD,
-                css::uno::Any(getAccessibleChild(aIt)),
+                css::accessibility::AccessibleEventId::CHILD,
+                css::uno::Any(
+                    css::uno::Reference<css::accessibility::XAccessible>(GetAccessibleChild(aIt))),
                 css::uno::Any());
     }
     for (Paragraphs::iterator aIt(aVisibleBegin); aIt != aVisibleEnd; ++aIt)
@@ -1515,10 +1514,9 @@ void Document::notifyVisibleRangeChanges(
         if (aIt == rInserted
             || aIt < rOldVisibleBegin || aIt >= rOldVisibleEnd)
             NotifyAccessibleEvent(
-                css::accessibility::AccessibleEventId::
-                CHILD,
-                css::uno::Any(),
-                css::uno::Any(getAccessibleChild(aIt)));
+                css::accessibility::AccessibleEventId::CHILD, css::uno::Any(),
+                css::uno::Any(
+                    css::uno::Reference<css::accessibility::XAccessible>(GetAccessibleChild(aIt))));
     }
 }
 
@@ -1611,9 +1609,9 @@ void Document::handleParagraphNotifications()
                          aIt != aEnd; ++aIt)
                     {
                         NotifyAccessibleEvent(
-                            css::accessibility::AccessibleEventId::
-                            CHILD,
-                            css::uno::Any(getAccessibleChild(aIt)),
+                            css::accessibility::AccessibleEventId::CHILD,
+                            css::uno::Any(css::uno::Reference<css::accessibility::XAccessible>(
+                                GetAccessibleChild(aIt))),
                             css::uno::Any());
                     }
                     disposeParagraphs();
@@ -1674,7 +1672,7 @@ void Document::handleParagraphNotifications()
                     css::uno::Reference< css::accessibility::XAccessible >
                           xStrong;
                     if (bWasVisible)
-                        xStrong = getAccessibleChild(aIt);
+                        xStrong = GetAccessibleChild(aIt);
                     unotools::WeakReference<Paragraph> xWeak(
                               aIt->getParagraph());
                     aIt = m_aParagraphs.erase(aIt);

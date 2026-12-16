@@ -441,8 +441,7 @@ private:
     // Must be called with both the external (Solar) and internal mutex
     // locked:
     // Throws css::uno::RuntimeException.
-    css::uno::Reference< css::accessibility::XAccessible >
-    getAccessibleChild(Paragraphs::iterator const & rIt);
+    rtl::Reference<Paragraph> GetAccessibleChild(Paragraphs::iterator const& rIt);
 
     // Must be called with both the external (Solar) and internal mutex
     // locked:
