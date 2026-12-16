@@ -409,6 +409,33 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSidebarSizeOfShapeLargerThanWorkA
                          pShape->GetSnapRect());
 }
 
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSidebarSizeTakesTheTypedDecimals)
+{
+    // Given a selected shape with the sidebar open:
+    SdXImpressDocument* pXImpressDocument = createDoc("dummy.odp");
+    SdTestViewCallback aView;
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    SdrView* pView = pViewShell->GetView();
+    sfx2::sidebar::Sidebar::Setup(u"");
+    Scheduler::ProcessEventsToIdle();
+    dispatchCommand(mxComponent, u".uno:BasicShapes.quadrat"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    SdrObject* pShape = pView->GetMarkedObjectList().GetMark(0)->GetMarkedSdrObj();
+    const OUString sSidebarId
+        = OUString::number(reinterpret_cast<sal_uInt64>(SfxViewShell::Current())) + "sidebar";
+
+    // When a width of 4.1 inches is typed into the sidebar:
+    StringMap aValue{ { u"type"_ustr, u"spinfield"_ustr },
+                      { u"cmd"_ustr, u"value"_ustr },
+                      { u"data"_ustr, u"4.1"_ustr } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sSidebarId, u"selectwidth"_ustr, aValue));
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the shape is 4.1 inches wide. Without the fix in place, it was 4.09 inches wide
+    // (10389 instead of 10414).
+    CPPUNIT_ASSERT_EQUAL(tools::Long(10414), pShape->GetLogicRect().getOpenWidth());
+}
+
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSidebarLayoutsContextMenuUsesClickedLayout)
 {
     // The context menu of the Layouts panel acts on the layout that was right-clicked. The first

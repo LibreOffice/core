@@ -8,6 +8,7 @@
  */
 
 #include <boost/property_tree/json_parser.hpp>
+#include <cmath>
 #include <frozen/bits/defines.h>
 #include <frozen/bits/elsa_std.h>
 #include <frozen/unordered_map.h>
@@ -543,9 +544,12 @@ bool ExecuteAction(const OUString& nWindowId, const OUString& rWidget, const Str
                     // maybe we could send a message with: sAction == "grab_focus"
                     pWidget->grab_focus();
 
+                    // The field holds its value as an integer, scaled by its number of decimals.
+                    // Scaling a decimal value such as 4.1 gives 409.99999999999994, so the
+                    // product is rounded to the nearest integer.
                     double nValue = o3tl::toDouble(rData.at(u"data"_ustr));
-                    pSpinField->set_value(nValue
-                                          * weld::SpinButton::Power10(pSpinField->get_digits()));
+                    pSpinField->set_value(std::llround(
+                        nValue * weld::SpinButton::Power10(pSpinField->get_digits())));
                     KitTrigger::trigger_value_changed(*pSpinField);
                     return true;
                 }
