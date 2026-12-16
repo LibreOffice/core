@@ -8962,6 +8962,11 @@ static void finishAccountNavigation(int accountTabId,
         account->isFirstPageLoaded = true;
 }
 
+// True while a window from window.open('') still has its empty about:blank document.
+static const wchar_t* BLANK_DOCUMENT_SCRIPT =
+    L"location.href === 'about:blank'"
+    L"    && document.documentElement.innerHTML === '<head></head><body></body>'";
+
 // WebView2 saves a download that is a new window's first load, as Qt does.
 static void handOverDownload(int accountTabId, ICoreWebView2DownloadStartingEventArgs* args)
 {
@@ -8972,8 +8977,7 @@ static void handOverDownload(int accountTabId, ICoreWebView2DownloadStartingEven
         return;
     }
 
-    // A window from window.open('') has no load of its own when the page writes into it.
-    if (!account->isOpenedByPage || account->isFirstPageLoaded || account->isOpenedEmpty)
+    if (!account->isOpenedByPage || account->isFirstPageLoaded)
         return;
 
     wil::com_ptr<ICoreWebView2DownloadOperation> download;
@@ -8983,8 +8987,30 @@ static void handOverDownload(int accountTabId, ICoreWebView2DownloadStartingEven
         return;
     }
 
-    // Closing the window would cancel the download, so the window closes once it ends.
-    const auto closeWhenDone = [accountTabId](ICoreWebView2DownloadOperation* sender, IUnknown*) {
+    const auto closeIfBlank = [accountTabId](HRESULT errorCode, LPCWSTR result) -> HRESULT {
+        if (FAILED(errorCode))
+        {
+            LOG_WRN("A new window stays after its download: " << Util::hresultName(errorCode));
+            return S_OK;
+        }
+
+        const bool isBlank = result && std::wstring_view(result) == L"true";
+        if (!isBlank)
+        {
+            LOG_DBG("A new window stays after its download: the page wrote into it");
+            return S_OK;
+        }
+
+        if (DocumentTab* opened = findTab(accountTabId))
+            PostMessageW(opened->hWnd, WM_CLOSE, 0, 0);
+
+        return S_OK;
+    };
+
+    // Closing the window would cancel the download, so it closes once the download
+    // ends. A window from window.open('') stays when the page wrote into it.
+    const auto closeWhenDone = [accountTabId, closeIfBlank](ICoreWebView2DownloadOperation* sender,
+                                                            IUnknown*) {
         COREWEBVIEW2_DOWNLOAD_STATE state = COREWEBVIEW2_DOWNLOAD_STATE_IN_PROGRESS;
         sender->get_State(&state);
         if (state == COREWEBVIEW2_DOWNLOAD_STATE_IN_PROGRESS)
@@ -8993,9 +9019,19 @@ static void handOverDownload(int accountTabId, ICoreWebView2DownloadStartingEven
         if (state == COREWEBVIEW2_DOWNLOAD_STATE_INTERRUPTED)
             LOG_WRN("A new window's download was interrupted");
 
-        if (DocumentTab* opened = findTab(accountTabId))
-            PostMessageW(opened->hWnd, WM_CLOSE, 0, 0);
+        DocumentTab* opened = findTab(accountTabId);
+        if (!opened)
+            return S_OK;
 
+        if (!opened->isOpenedEmpty)
+        {
+            PostMessageW(opened->hWnd, WM_CLOSE, 0, 0);
+            return S_OK;
+        }
+
+        const auto blankHandler =
+            Microsoft::WRL::Callback<ICoreWebView2ExecuteScriptCompletedHandler>(closeIfBlank);
+        opened->webView->ExecuteScript(BLANK_DOCUMENT_SCRIPT, blankHandler.Get());
         return S_OK;
     };
 
