@@ -10108,7 +10108,7 @@ static void writeRemoteDocFile(DocumentTab& data, int id, const std::string& arg
         return;
     }
 
-    if (FileExtensions::docTypeFromFilename(name) == "other")
+    if (!FileExtensions::isDocumentExtension(extension))
     {
         LOG_WRN("A remote document was not written: ." << extension << " is not a document type");
         postReplyToCall(data.hWnd, data.tabId, id, std::string());
