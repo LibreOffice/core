@@ -1781,8 +1781,9 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 			controls['label'] = span;
 		}
 
+		const opensSameDropdown = !!(options && options.opensSameDropdown) || JSDialog.IsDropdownButton(id, data.command);
 		const isDialogButton = JSDialog.IsDialogButton(id, data.command);
-		const hasPopUp = hasPopupRole || isDialogButton || JSDialog.IsDropdownButton(id, data.command);
+		const hasPopUp = hasPopupRole || isDialogButton || opensSameDropdown;
 
 		if (hasPopUp) {
 			if (isDialogButton) {
@@ -1811,7 +1812,7 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 				return _('Toggle dropdown');
 			else if (JSDialog.IsDialogButton(id, command))
 				return _('Dialog dropdown');
-			else if (JSDialog.IsDropdownButton(id, data.command))
+			else if (opensSameDropdown)
 				return _('Dropdown');
 
 			return _('Apply action dropdown');
@@ -1834,7 +1835,7 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 			// shouldHaveArrowbackground is true when we have dropdown arrow or dropdown button
 			// if main button and arrowbackground opens same dropdown then only arrowbackground should be div.
 			// otherwise, it should be button always.
-			const shouldArrowbackgroundButton = isSplitButton || !JSDialog.IsDropdownButton(id, data.command);
+			const shouldArrowbackgroundButton = isSplitButton || !opensSameDropdown;
 			if (shouldArrowbackgroundButton) {
 				// Arrow should be a real button (user can interact with it)
 				arrowbackground = window.L.DomUtil.create('button', 'arrowbackground', div);
@@ -1890,7 +1891,7 @@ window.L.Control.JSDialogBuilder = window.L.Control.extend({
 		// for decorative button we need to manage it via click function and closeDropdown
 		div._onDropDown = function(open) {
 			// A menu of one entry gets no arrow, so the button itself owns the popup.
-			if (JSDialog.IsDropdownButton(id, data.command) || !arrowbackground)
+			if (opensSameDropdown || !arrowbackground)
 				button.setAttribute('aria-expanded', open);
 			else
 				arrowbackground.setAttribute('aria-expanded', open);

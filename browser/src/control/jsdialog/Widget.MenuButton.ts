@@ -70,8 +70,10 @@ function _menubuttonControl(
 		if (!data.command) data.command = menuId as string;
 
 		const isSplitButton = !!data.applyCallback;
+		const hasDropdownArrow = menuEntries.length > 1 || isSplitButton;
 		const options = {
-			hasDropdownArrow: menuEntries.length > 1 || isSplitButton,
+			hasDropdownArrow: hasDropdownArrow,
+			opensSameDropdown: hasDropdownArrow && !isSplitButton,
 		};
 		const control = builder._unoToolButton(
 			parentContainer,

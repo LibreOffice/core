@@ -137,6 +137,7 @@ type UnoToolButtonControl = {
 
 type UnoToolButtonOptions = {
 	hasDropdownArrow?: boolean; // show an arrow which indicates that a menu can be opened
+	opensSameDropdown?: boolean;
 };
 
 type UnoToolButtonHandler = (
