@@ -3,9 +3,11 @@
 var helper = require('../../common/helper');
 var desktopHelper = require('../../common/desktop_helper');
 
-describe(['tagdesktop'], 'Preview images for the videos of a file', function() {
+describe(['tagdesktop'], 'Preview images of videos', function() {
 
 	beforeEach(function() {
+		// The Media button of the Insert tab is in view at this width.
+		cy.viewport(1920, 1080);
 		helper.setupAndLoadDocument('impress/video_without_poster.odp');
 		desktopHelper.switchUIToNotebookbar();
 		cy.getFrameWindow().then(function(win) {
@@ -13,8 +15,28 @@ describe(['tagdesktop'], 'Preview images for the videos of a file', function() {
 		}.bind(this));
 	});
 
+	function videosOf(win) {
+		return win.app.map._docLayer._videoPosterManager._presentationInfo.slides[0].videos;
+	}
+
 	function videoOf(win) {
-		return win.app.map._docLayer._videoPosterManager._presentationInfo.slides[0].videos[0];
+		return videosOf(win)[0];
+	}
+
+	// The fixture videos hold no frame a browser can decode, so a drawn image stands in for the
+	// captured frame.
+	function drawFrameInsteadOfCapture(win) {
+		win.app.map._docLayer._videoPosterManager.captureFrame = function() {
+			var canvas = win.document.createElement('canvas');
+			canvas.width = 32;
+			canvas.height = 32;
+			var context = canvas.getContext('2d');
+			context.fillStyle = '#3366cc';
+			context.fillRect(0, 0, 32, 32);
+			return new Promise(function(resolve) {
+				canvas.toBlob(resolve, 'image/jpeg', 0.85);
+			});
+		};
 	}
 
 	// Converts a place on the page in twips to CSS pixels on the document canvas.
@@ -45,19 +67,7 @@ describe(['tagdesktop'], 'Preview images for the videos of a file', function() {
 		helper.waitForMapState('.uno:ModifiedStatus', 'false');
 
 		cy.then(function() {
-			// The fixture video holds no frame a browser can decode, so a drawn image stands in
-			// for the captured frame.
-			win.app.map._docLayer._videoPosterManager.captureFrame = function() {
-				var canvas = win.document.createElement('canvas');
-				canvas.width = 32;
-				canvas.height = 32;
-				var context = canvas.getContext('2d');
-				context.fillStyle = '#3366cc';
-				context.fillRect(0, 0, 32, 32);
-				return new Promise(function(resolve) {
-					canvas.toBlob(resolve, 'image/jpeg', 0.85);
-				});
-			};
+			drawFrameInsteadOfCapture(win);
 			openVideoContextMenu(win);
 		});
 		helper.getContextMenuItem('Generate Preview Image').click();
@@ -74,5 +84,36 @@ describe(['tagdesktop'], 'Preview images for the videos of a file', function() {
 			openVideoContextMenu(win);
 		});
 		helper.getContextMenuItemList().should('not.contain.text', 'Generate Preview Image');
+	});
+
+	it('A video inserted in this view gets its preview image', function() {
+		var win = this.win;
+		var fileVideoId;
+
+		// The video of the file is listed without an image before the insert.
+		cy.wrap(null).should(function() {
+			expect(videoOf(win).hasPoster).to.eq(false);
+		});
+		cy.then(function() {
+			fileVideoId = videoOf(win).id;
+			drawFrameInsteadOfCapture(win);
+		});
+
+		desktopHelper.insertVideo();
+
+		cy.wrap(null).should(function() {
+			var inserted = videosOf(win).filter(function(video) {
+				return video.id !== fileVideoId;
+			});
+			expect(inserted).to.have.length(1);
+			expect(inserted[0].hasPoster).to.eq(true);
+		});
+		// The video that came with the file keeps its placeholder.
+		cy.wrap(null).should(function() {
+			var fileVideo = videosOf(win).find(function(video) {
+				return video.id === fileVideoId;
+			});
+			expect(fileVideo.hasPoster).to.eq(false);
+		});
 	});
 });

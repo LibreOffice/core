@@ -325,7 +325,9 @@ function insertVideo() {
 	cy.cGet('#insertmultimedia[type=file]').attachFile(
 		'/desktop/impress/video_to_insert.mp4'
 	);
-	cy.cGet('#document-container svg foreignObject video').should('exist');
+	// The inserted video is selected and gets its player: inside an SVG when the slides are
+	// drawn from tiles, in a media player section when they are drawn from vectors.
+	cy.cGet('#document-container video').should('exist');
 
 	cy.log('<< insertVideo - end');
 }

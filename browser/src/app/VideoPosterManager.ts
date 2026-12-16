@@ -11,13 +11,21 @@
  */
 
 /*
- * VideoPosterManager gives a video of a presentation a preview image when the user asks for it
- * in the context menu of the video. The engine cannot play a video, so a video without an image
- * shows a placeholder in the tiles, the slide previews and the saved file. This view plays the
- * video for a moment, takes the frame at one second, or at the middle of a shorter video, since
- * the first frame of many videos is black, and sends it to the engine, which keeps the first
- * image it is given for a video. The image changes the document, so it is made only on request.
+ * VideoPosterManager gives a video of a presentation a preview image. The engine cannot play a
+ * video, so a video without an image shows a placeholder in the tiles, the slide previews and the
+ * saved file. This view plays the video for a moment, takes the frame at one second, or at the
+ * middle of a shorter video, since the first frame of many videos is black, and sends it to the
+ * engine, which keeps the first image it is given for a video. The image changes the document, so
+ * it is made for a video this view has just inserted, and for a video the user asks for in its
+ * context menu. A video already in the file when it is opened keeps what it has.
  */
+
+// A video waiting for its image, and whether a frame that cannot be taken is reported to the
+// user.
+interface PosterRequest {
+	video: VideoInfo;
+	reportsFailure: boolean;
+}
 
 class VideoPosterManager {
 	// The longer side of the image sent, in pixels. A frame of a large video
@@ -25,17 +33,25 @@ class VideoPosterManager {
 	public static readonly maxPosterSide = 1280;
 	// How long one capture may take before it is given up.
 	public static readonly captureTimeoutMs = 15000;
+	// The commands that insert a video. Their result is the id of the new video.
+	public static readonly insertCommands = [
+		'.uno:InsertAVMedia',
+		'.uno:InsertVideoBackground',
+	];
 
 	private _map: any;
 	private _presentationInfo: any = null;
+	// The ids of the videos this view inserted that the presentation info does not list yet.
+	private _insertedIds: Set<number> = new Set();
 	// The videos waiting for their turn, oldest first.
-	private _queue: VideoInfo[] = [];
+	private _queue: PosterRequest[] = [];
 	// The video being captured, or null.
-	private _capturing: VideoInfo | null = null;
+	private _capturing: PosterRequest | null = null;
 
 	constructor(map: any) {
 		this._map = map;
 		map.on('presentationinfo', this._onPresentationInfo, this);
+		map.on('commandresult', this._onCommandResult, this);
 	}
 
 	// Where in the video the frame is taken, in seconds: one second in, or
@@ -57,8 +73,30 @@ class VideoPosterManager {
 		return this._map.isEditMode();
 	}
 
+	// The engine answers an insert of this view with the id of the new video, as a string. The
+	// presentation info that lists the video can come before or after the answer.
+	private _onCommandResult(e: any) {
+		if (!VideoPosterManager.insertCommands.includes(e.commandName)) return;
+		if (e.result?.type !== 'string') return;
+		const id = Number(e.result.value);
+		if (!Number.isInteger(id)) return;
+		this._insertedIds.add(id);
+		this._takeInsertedVideos();
+	}
+
 	private _onPresentationInfo(info: any) {
 		this._presentationInfo = info;
+		this._takeInsertedVideos();
+	}
+
+	// Makes the image of each video this view inserted that the presentation info lists. The
+	// inserted media can be a sound, which gives no frame, so a failure is not reported.
+	private _takeInsertedVideos() {
+		for (const id of this._insertedIds) {
+			if (!this._videoOf(id)) continue;
+			this._insertedIds.delete(id);
+			this._request(id, false);
+		}
 	}
 
 	// All the videos the presentation info lists, slide and master videos,
@@ -93,15 +131,21 @@ class VideoPosterManager {
 		return !video.mimeType || VideoPosterManager.canPlay(video.mimeType);
 	}
 
-	// Makes the image of the video with this id and sends it to the engine.
-	// A video already waiting or being captured is taken once.
+	// Makes the image of the video with this id and sends it to the engine, as the user asked
+	// for it. A frame that cannot be taken is reported.
 	public generate(id: number) {
+		this._request(id, true);
+	}
+
+	// Queues the image of the video with this id. A video already waiting or being captured is
+	// taken once.
+	private _request(id: number, reportsFailure: boolean) {
 		if (!this.canGenerate(id)) return;
-		if (this._capturing?.id === id) return;
-		if (this._queue.some((video) => video.id === id)) return;
+		if (this._capturing?.video.id === id) return;
+		if (this._queue.some((request) => request.video.id === id)) return;
 		const video = this._videoOf(id);
 		if (!video) return;
-		this._queue.push(video);
+		this._queue.push({ video: video, reportsFailure: reportsFailure });
 		this._next();
 	}
 
@@ -114,29 +158,31 @@ class VideoPosterManager {
 
 	private _next() {
 		if (this._capturing) return;
-		const video = this._queue.shift();
-		if (!video) return;
-		this._capturing = video;
+		const request = this._queue.shift();
+		if (!request) return;
+		this._capturing = request;
+		const video = request.video;
 		this.captureFrame(video.url, { width: video.width, height: video.height })
 			.catch(() => null)
 			.then((blob: Blob | null) => {
 				this._capturing = null;
-				this._send(video.id, blob);
+				this._send(request, blob);
 				this._next();
 			});
 	}
 
 	// Sends the image, unless another view gave the video one meanwhile, or
-	// this view may no longer change the document. The user asked for the
-	// image, so a frame that could not be taken is reported.
-	private _send(id: number, blob: Blob | null) {
+	// this view may no longer change the document.
+	private _send(request: PosterRequest, blob: Blob | null) {
 		if (!this._mayCapture()) return;
+		const id = request.video.id;
 		const current = this._videoOf(id);
 		if (!current || current.hasPoster) return;
 		if (!blob) {
-			this._map.uiManager.showSnackbar(
-				_('The preview image could not be made from this video.'),
-			);
+			if (request.reportsFailure)
+				this._map.uiManager.showSnackbar(
+					_('The preview image could not be made from this video.'),
+				);
 			return;
 		}
 		const file = new File([blob], 'poster-' + String(id) + '.jpg', {

@@ -172,12 +172,85 @@ describe('VideoPosterManager', function () {
 		nodeassert.deepStrictEqual(boxes, [{ width: 3000, height: 1000 }]);
 	});
 
-	it('gives no video an image on its own', async function () {
+	// The answer the engine gives the view that inserted a video.
+	function inserted(id: number, command: string = '.uno:InsertAVMedia'): any {
+		return {
+			commandName: command,
+			success: true,
+			result: { type: 'string', value: String(id) },
+		};
+	}
+
+	it('gives the videos of the opened file no image on its own', async function () {
 		deliver('presentationinfo', info([video(1, false)], [video(2, false)]));
-		deliver('presentationinfo', info([video(1, false), video(3, false)]));
+		deliver('presentationinfo', info([video(1, false)], [video(2, false)]));
 		await settled();
 		nodeassert.deepStrictEqual(captured, []);
 		nodeassert.deepStrictEqual(posted, []);
+	});
+
+	it('gives no image to a video another view inserted', async function () {
+		deliver('presentationinfo', info([video(1, false)]));
+		deliver('presentationinfo', info([video(1, false), video(3, false)]));
+		await settled();
+		nodeassert.deepStrictEqual(captured, []);
+	});
+
+	it('gives the video this view inserted its image, listed before the answer', async function () {
+		deliver('presentationinfo', info([video(1, false), video(3, false)]));
+		deliver('commandresult', inserted(3));
+		await settled();
+		nodeassert.deepStrictEqual(captured, ['media/3']);
+		nodeassert.deepStrictEqual(posted, [3]);
+	});
+
+	it('gives the video this view inserted its image, listed after the answer', async function () {
+		deliver('presentationinfo', info([video(1, false)]));
+		deliver('commandresult', inserted(3));
+		await settled();
+		nodeassert.deepStrictEqual(captured, []);
+		deliver('presentationinfo', info([video(1, false), video(3, false)]));
+		await settled();
+		nodeassert.deepStrictEqual(captured, ['media/3']);
+		nodeassert.deepStrictEqual(posted, [3]);
+	});
+
+	it('gives the background video this view inserted its image', async function () {
+		deliver('presentationinfo', info([video(1, false)]));
+		deliver('commandresult', inserted(4, '.uno:InsertVideoBackground'));
+		deliver('presentationinfo', info([video(1, false)], [video(4, false)]));
+		await settled();
+		nodeassert.deepStrictEqual(captured, ['media/4']);
+		nodeassert.deepStrictEqual(posted, [4]);
+	});
+
+	it('takes an inserted video once, whatever the presentation info sent later', async function () {
+		deliver('commandresult', inserted(5));
+		deliver('presentationinfo', info([video(5, false)]));
+		await settled();
+		deliver('presentationinfo', info([video(5, false)]));
+		await settled();
+		nodeassert.deepStrictEqual(captured, ['media/5']);
+	});
+
+	it('gives no image for the answer of another command or an insert that failed', async function () {
+		deliver('presentationinfo', info([video(1, false)]));
+		deliver('commandresult', inserted(1, '.uno:InsertGraphic'));
+		deliver('commandresult', {
+			commandName: '.uno:InsertAVMedia',
+			success: false,
+		});
+		await settled();
+		nodeassert.deepStrictEqual(captured, []);
+	});
+
+	it('says nothing when the inserted media gives no frame', async function () {
+		manager.captureFrame = () => Promise.resolve(null);
+		deliver('presentationinfo', info([video(8, false)]));
+		deliver('commandresult', inserted(8));
+		await settled();
+		nodeassert.deepStrictEqual(posted, []);
+		nodeassert.deepStrictEqual(snackbars, []);
 	});
 
 	it('gives the video the user asks for its image, slide and master videos alike', async function () {

@@ -3495,9 +3495,11 @@ void ChildSession::postInsertCommand(const std::string& type, const std::string&
     if (!Util::isMobileApp() && UnitKit::get().filterInsertCommand(command, arguments))
         return;
 
-    // Inserting a remote multimedia URL downloads the file here and can
-    // block for a while, so ask to be told when the command finishes.
-    const bool notifyWhenFinished = (type == "multimediaurl");
+    // Inserting a remote multimedia URL downloads the file here and can block for a while, so ask
+    // to be told when the command finishes. The result of a media insert carries the id of the new
+    // video, and it goes to this view only.
+    const bool notifyWhenFinished =
+        (type == "multimedia" || type == "multimediaurl" || type == "videobackground");
     getLOKitDocument()->postUnoCommand(command.c_str(), arguments.c_str(), notifyWhenFinished);
 }
 
