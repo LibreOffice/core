@@ -4929,6 +4929,50 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareSplitParagraph)
                          getParagraph(1)->getString());
 }
 
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareSplitParagraphFormatting)
+{
+    // Given a document where a paragraph of the old version was split in two, and the second
+    // part was made bold:
+    createSwDoc("compare-split-paragraph-bold-new.fodt");
+
+    // When comparing it with the older version and rejecting all the changes:
+    compareWith(u"compare-split-paragraph-old.fodt");
+    getSwDoc()->getIDocumentRedlineAccess().AcceptAllRedline(/*bAccept=*/false);
+
+    // Then the text of the second part is not bold anymore:
+    uno::Reference<text::XTextRange> xParagraph = getParagraph(1);
+    uno::Reference<text::XTextCursor> xCursor
+        = xParagraph->getText()->createTextCursorByRange(xParagraph->getEnd());
+    xCursor->goLeft(1, /*bExpand=*/true);
+    uno::Reference<beans::XPropertySet> xEnd(xCursor, uno::UNO_QUERY);
+    // Without the fix in place, this test would have failed with:
+    // - Expected: 100
+    // - Actual  : 150
+    // i.e. the second part stayed bold.
+    CPPUNIT_ASSERT_EQUAL(awt::FontWeight::NORMAL, getProperty<float>(xEnd, u"CharWeight"_ustr));
+}
+
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareSplitParagraphPageBreak)
+{
+    // Given a document where a paragraph with a page break before it, keep with next paragraph and
+    // do not split paragraph was split in two, so that only the first part has them, which is what
+    // splitting a paragraph does:
+    createSwDoc("compare-split-paragraph-page-break-new.fodt");
+
+    // When comparing it with the older version:
+    compareWith(u"compare-split-paragraph-page-break-old.fodt");
+
+    // Then only the paragraph break is shown as inserted, and no formatting change:
+    // Without the fix in place, this test would have failed with:
+    // - Expected: 1
+    // - Actual  : 2
+    // i.e. the break settings were compared on the second part, which got a paragraph formatting
+    // change too.
+    const SwRedlineTable& rRedlines = getSwDoc()->getIDocumentRedlineAccess().GetRedlineTable();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(1), rRedlines.size());
+    CPPUNIT_ASSERT_EQUAL(RedlineType::Insert, rRedlines[0]->GetType());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

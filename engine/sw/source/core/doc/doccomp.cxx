@@ -143,9 +143,18 @@ private:
     // inside one cell.
     vector<std::unique_ptr<CompareData>> m_aCellComparisons;
 
-    /// Pairs of a paragraph of this document and a paragraph of the other document that have
-    /// the same text.
-    vector<std::pair<const SwTextNode*, const SwTextNode*>> m_aSameTextNodes;
+    /// A paragraph of this document whose text appears in a paragraph of the other document,
+    /// starting at m_nSrcStart. For a paragraph with the same text, and for the first part of a
+    /// paragraph that was split in two, m_nSrcStart is 0. For the second part it is the length of
+    /// the first part, and m_bSecondPartOfSplit is true.
+    struct SameText
+    {
+        const SwTextNode* m_pDst;
+        const SwTextNode* m_pSrc;
+        sal_Int32 m_nSrcStart;
+        bool m_bSecondPartOfSplit;
+    };
+    vector<SameText> m_aSameTextNodes;
 
     /// A range of this document whose formatting differs from the other document, with the
     /// formatting of the other document.
@@ -158,10 +167,12 @@ private:
     vector<FormatChange> m_aFormatChanges;
 
     void AddSameText( const SwNode& rDstNd, const SwNode& rSrcNd );
-    void CompareParaFormatting( const SwTextNode& rDstNd, const SwTextNode& rSrcNd );
-    void CompareCharFormatting( const SwTextNode& rDstNd, const SwTextNode& rSrcNd );
+    void CompareParaFormatting( const SwTextNode& rDstNd, const SwTextNode& rSrcNd,
+                                bool bSecondPartOfSplit );
+    void CompareCharFormatting( const SwTextNode& rDstNd, const SwTextNode& rSrcNd,
+                                sal_Int32 nSrcStart );
     void AddCharFormatChange( const SwTextNode& rDstNd, const SwTextNode& rSrcNd,
-                              sal_Int32 nStart, sal_Int32 nEnd );
+                              sal_Int32 nSrcStart, sal_Int32 nStart, sal_Int32 nEnd );
     void AppendFormatRedlines( std::size_t nAuthor, const DateTime& rTimeStamp );
 
     // A row that is in only one of two compared tables. pSrcLine is null for a row of the new
@@ -208,6 +219,11 @@ public:
     void ShowInsert( sal_uLong nStt, sal_uLong nEnd );
     /// Records the paragraph break between line nLine and the line after it as inserted.
     void ShowInsertedParagraphBreak( sal_uLong nLine );
+    /// If line nLine and the line after it are the two parts of line nWholeLine of rData, as when
+    /// that paragraph is split in two, records the paragraph break between the parts as inserted,
+    /// pairs the text of each part with the same text of the whole paragraph to compare their
+    /// formatting, and returns true.
+    bool ShowIfSplitParagraph( const CompareData& rData, sal_uLong nLine, sal_uLong nWholeLine );
     /// Records all the text of the section as inserted, for a section that the other document
     /// lacks. Returns false when the section has no text.
     bool ShowAllInserted();
@@ -2203,6 +2219,26 @@ bool IsSplitParagraph( const SwNode& rFirst, const SwNode& rSecond, const SwNode
 }
 }
 
+bool CompareData::ShowIfSplitParagraph( const CompareData& rData, sal_uLong nLine,
+                                        sal_uLong nWholeLine )
+{
+    const SwNode& rFirst = GetLine( nLine ).GetNode();
+    const SwNode& rSecond = GetLine( nLine + 1 ).GetNode();
+    const SwNode& rWhole = rData.GetLine( nWholeLine ).GetNode();
+    if( !IsSplitParagraph( rFirst, rSecond, rWhole ) )
+        return false;
+
+    ShowInsertedParagraphBreak( nLine );
+    if( CmpOptions.bCompareFormatting )
+    {
+        const SwTextNode* pFirst = rFirst.GetTextNode();
+        const SwTextNode* pWhole = rWhole.GetTextNode();
+        m_aSameTextNodes.push_back( { pFirst, pWhole, 0, false } );
+        m_aSameTextNodes.push_back( { rSecond.GetTextNode(), pWhole, pFirst->Len(), true } );
+    }
+    return true;
+}
+
 void CompareData::CheckForChangesInLine( const CompareData& rData,
                                     sal_uLong nStt, sal_uLong nEnd,
                                     sal_uLong nThisStt, sal_uLong nThisEnd )
@@ -2238,10 +2274,8 @@ void CompareData::CheckForChangesInLine( const CompareData& rData,
             const SwCompareLine aSrcLn = rData.GetLine( nStt + nSrcFrom - 1 );
 
             if( nDstFrom < nDstTo
-                && IsSplitParagraph( aDstLn.GetNode(), GetLine( nThisStt + nDstFrom ).GetNode(),
-                                     aSrcLn.GetNode() ) )
+                && ShowIfSplitParagraph( rData, nThisStt + nDstFrom - 1, nStt + nSrcFrom - 1 ) )
             {
-                ShowInsertedParagraphBreak( nThisStt + nDstFrom - 1 );
                 ++nDstFrom;
             }
             else
@@ -2265,14 +2299,9 @@ void CompareData::CheckForChangesInLine( const CompareData& rData,
         }
 
         bSecondPartOfSplit = i < nLcsLen && nDstFrom < nDstTo
-                             && IsSplitParagraph( GetLine( nThisStt + nDstTo - 1 ).GetNode(),
-                                                  GetLine( nThisStt + nDstTo ).GetNode(),
-                                                  rData.GetLine( nStt + nSrcTo ).GetNode() );
+                             && ShowIfSplitParagraph( rData, nThisStt + nDstTo - 1, nStt + nSrcTo );
         if( bSecondPartOfSplit )
-        {
-            ShowInsertedParagraphBreak( nThisStt + nDstTo - 1 );
             --nDstTo;
-        }
 
         // The deleted lines are copied after the inserted lines. At the end of a section no
         // paragraph follows them, so the last inserted paragraph and the first deleted one are
@@ -2451,8 +2480,10 @@ namespace
         }
     };
 
-    /// Adds the start and the end of each text attribute of rNd that has an end.
-    void lcl_AddAttributeBoundaries(const SwTextNode& rNd, o3tl::sorted_vector<sal_Int32>& rBoundaries)
+    /// Adds the start and the end of each text attribute of rNd that has an end and that falls
+    /// between nStart and nEnd, counted from nStart.
+    void lcl_AddAttributeBoundaries(const SwTextNode& rNd, sal_Int32 nStart, sal_Int32 nEnd,
+                                    o3tl::sorted_vector<sal_Int32>& rBoundaries)
     {
         const SwpHints* pHints = rNd.GetpSwpHints();
         if (!pHints)
@@ -2462,8 +2493,11 @@ namespace
             const SwTextAttr* pHint = pHints->Get(i);
             if (const sal_Int32* pEnd = pHint->End())
             {
-                rBoundaries.insert(pHint->GetStart());
-                rBoundaries.insert(*pEnd);
+                for (sal_Int32 nBoundary : { pHint->GetStart(), *pEnd })
+                {
+                    if (nStart <= nBoundary && nBoundary <= nEnd)
+                        rBoundaries.insert(nBoundary - nStart);
+                }
             }
         }
     }
@@ -2498,7 +2532,7 @@ void CompareData::AddSameText( const SwNode& rDstNd, const SwNode& rSrcNd )
 {
     if( rDstNd.IsTextNode() && rSrcNd.IsTextNode() )
     {
-        m_aSameTextNodes.emplace_back( rDstNd.GetTextNode(), rSrcNd.GetTextNode() );
+        m_aSameTextNodes.push_back( { rDstNd.GetTextNode(), rSrcNd.GetTextNode(), 0, false } );
         return;
     }
 
@@ -2519,28 +2553,38 @@ void CompareData::AddSameText( const SwNode& rDstNd, const SwNode& rSrcNd )
         const SwTextNode* pDstText = rDstNodes[ nDstIdx ]->GetTextNode();
         const SwTextNode* pSrcText = rSrcNodes[ nSrcIdx ]->GetTextNode();
         if( pDstText && pSrcText && pDstText->GetText() == pSrcText->GetText() )
-            m_aSameTextNodes.emplace_back( pDstText, pSrcText );
+            m_aSameTextNodes.push_back( { pDstText, pSrcText, 0, false } );
     }
 }
 
 sal_uLong CompareData::CompareFormatting()
 {
-    for( const auto& [ pDstNd, pSrcNd ] : m_aSameTextNodes )
+    for( const SameText& rSame : m_aSameTextNodes )
     {
-        CompareParaFormatting( *pDstNd, *pSrcNd );
-        CompareCharFormatting( *pDstNd, *pSrcNd );
+        CompareParaFormatting( *rSame.m_pDst, *rSame.m_pSrc, rSame.m_bSecondPartOfSplit );
+        CompareCharFormatting( *rSame.m_pDst, *rSame.m_pSrc, rSame.m_nSrcStart );
     }
     m_aSameTextNodes.clear();
     return m_aFormatChanges.size();
 }
 
-void CompareData::CompareParaFormatting( const SwTextNode& rDstNd, const SwTextNode& rSrcNd )
+void CompareData::CompareParaFormatting( const SwTextNode& rDstNd, const SwTextNode& rSrcNd,
+                                         bool bSecondPartOfSplit )
 {
     // A paragraph format redline needs some text to cover.
     if( rDstNd.GetText().isEmpty() )
         return;
     ParaFormatting aDst( m_rDoc, rDstNd );
     ParaFormatting aSrc( m_rDoc, rSrcNd );
+    // Splitting a paragraph leaves the break, the keep with next paragraph and the do not split
+    // paragraph setting on the first part only, so the second part is compared with the old
+    // paragraph without them.
+    if( bSecondPartOfSplit )
+    {
+        aSrc.m_aSet.ClearItem( RES_BREAK );
+        aSrc.m_aSet.ClearItem( RES_KEEP );
+        aSrc.m_aSet.ClearItem( RES_PARATR_SPLIT );
+    }
     if( aDst == aSrc )
         return;
 
@@ -2579,14 +2623,15 @@ void CompareData::CompareParaFormatting( const SwTextNode& rDstNd, const SwTextN
                                       SwPoolFormatId::UNKNOWN, pOldSet ) } );
 }
 
-void CompareData::CompareCharFormatting( const SwTextNode& rDstNd, const SwTextNode& rSrcNd )
+void CompareData::CompareCharFormatting( const SwTextNode& rDstNd, const SwTextNode& rSrcNd,
+                                         sal_Int32 nSrcStart )
 {
     const sal_Int32 nLen = rDstNd.GetText().getLength();
     o3tl::sorted_vector<sal_Int32> aBoundaries;
     aBoundaries.insert( 0 );
     aBoundaries.insert( nLen );
-    lcl_AddAttributeBoundaries( rDstNd, aBoundaries );
-    lcl_AddAttributeBoundaries( rSrcNd, aBoundaries );
+    lcl_AddAttributeBoundaries( rDstNd, 0, nLen, aBoundaries );
+    lcl_AddAttributeBoundaries( rSrcNd, nSrcStart, nSrcStart + nLen, aBoundaries );
 
     // Between two boundaries, each attribute covers all of the text or none of it. A change
     // goes on as long as the formatting differs and the old formatting stays the same, because
@@ -2598,11 +2643,11 @@ void CompareData::CompareCharFormatting( const SwTextNode& rDstNd, const SwTextN
         const sal_Int32 nStart = aBoundaries[ i - 1 ];
         const sal_Int32 nEnd = aBoundaries[ i ];
         CharFormatting aDst( m_rDoc, rDstNd, nStart, nEnd );
-        CharFormatting aSrc( m_rDoc, rSrcNd, nStart, nEnd );
+        CharFormatting aSrc( m_rDoc, rSrcNd, nSrcStart + nStart, nSrcStart + nEnd );
         const bool bDiffers = !( aDst == aSrc );
         if( oChangeSrc && ( !bDiffers || !( *oChangeSrc == aSrc ) ) )
         {
-            AddCharFormatChange( rDstNd, rSrcNd, nChangeStart, nStart );
+            AddCharFormatChange( rDstNd, rSrcNd, nSrcStart, nChangeStart, nStart );
             oChangeSrc.reset();
         }
         if( bDiffers && !oChangeSrc )
@@ -2612,16 +2657,17 @@ void CompareData::CompareCharFormatting( const SwTextNode& rDstNd, const SwTextN
         }
     }
     if( oChangeSrc )
-        AddCharFormatChange( rDstNd, rSrcNd, nChangeStart, nLen );
+        AddCharFormatChange( rDstNd, rSrcNd, nSrcStart, nChangeStart, nLen );
 }
 
 void CompareData::AddCharFormatChange( const SwTextNode& rDstNd, const SwTextNode& rSrcNd,
-                                       sal_Int32 nStart, sal_Int32 nEnd )
+                                       sal_Int32 nSrcStart, sal_Int32 nStart, sal_Int32 nEnd )
 {
     // The old formatting as rejecting the change sets it again: the character style itself,
     // and the other items as direct formatting.
     SfxItemSet aOldSet( lcl_MakeCharFormattingSet( m_rDoc ) );
-    lcl_GetCharFormatting( rSrcNd, nStart, nEnd, /*bExpandCharFormat=*/false, aOldSet );
+    lcl_GetCharFormatting( rSrcNd, nSrcStart + nStart, nSrcStart + nEnd,
+                           /*bExpandCharFormat=*/false, aOldSet );
     if( const SwFormatCharFormat* pItem = aOldSet.GetItemIfSet( RES_TXTATR_CHARFMT, false ) )
     {
         SwCharFormat* pDstFormat = nullptr;
