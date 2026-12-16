@@ -62,10 +62,10 @@ Reference< XAccessible > AccFrameSelector::getAccessibleChild( sal_Int64 i )
     if (i < 0 || i >= getAccessibleChildCount())
         throw IndexOutOfBoundsException();
 
-    Reference< XAccessible > xRet = mpFrameSel->GetChildAccessible( i );
-    if( !xRet.is() )
+    rtl::Reference<comphelper::OAccessible> pRet = mpFrameSel->GetChildAccessible(i);
+    if (!pRet.is())
         throw RuntimeException();
-    return xRet;
+    return pRet;
 }
 
 Reference< XAccessible > AccFrameSelector::getAccessibleParent(  )
