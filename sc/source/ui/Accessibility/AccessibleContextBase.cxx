@@ -139,8 +139,7 @@ sal_Int32 SAL_CALL ScAccessibleContextBase::getBackground(  )
 
 //=====  XAccessibleContext  ==================================================
 
-uno::Reference<XAccessible> SAL_CALL
-       ScAccessibleContextBase::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> ScAccessibleContextBase::GetAccessibleParent()
 {
     return mpParent;
 }

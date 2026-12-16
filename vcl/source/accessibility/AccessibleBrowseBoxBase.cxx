@@ -93,9 +93,7 @@ css::awt::Rectangle AccessibleBrowseBoxBase::implGetBounds()
     return vcl::unohelper::ConvertToAWTRect(implGetBoundingBox());
 }
 
-// css::accessibility::XAccessibleContext
-
-Reference< css::accessibility::XAccessible > SAL_CALL AccessibleBrowseBoxBase::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> AccessibleBrowseBoxBase::GetAccessibleParent()
 {
     ::osl::MutexGuard aGuard( getMutex() );
     ensureIsAlive();

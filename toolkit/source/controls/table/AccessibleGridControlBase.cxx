@@ -66,7 +66,7 @@ void SAL_CALL AccessibleGridControlBase::disposing()
 
 // css::accessibility::XAccessibleContext
 
-css::uno::Reference< css::accessibility::XAccessible > SAL_CALL AccessibleGridControlBase::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> AccessibleGridControlBase::GetAccessibleParent()
 {
     SolarMutexGuard g;
 

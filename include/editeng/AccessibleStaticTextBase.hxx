@@ -198,7 +198,7 @@ public:
     virtual sal_Int64 SAL_CALL getAccessibleChildCount();
     /// @throws css::lang::IndexOutOfBoundsException
     /// @throws css::uno::RuntimeException
-    virtual css::uno::Reference< css::accessibility::XAccessible > SAL_CALL getAccessibleChild( sal_Int64 i );
+    virtual rtl::Reference<comphelper::OAccessible> GetAccessibleChild(sal_Int64 i);
 
     // child-related methods from XAccessibleComponent
     /// @throws css::uno::RuntimeException

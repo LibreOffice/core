@@ -175,8 +175,7 @@ sal_Int64 VCLXAccessibleEdit::getAccessibleChildCount()
     return 0;
 }
 
-
-Reference< XAccessible > VCLXAccessibleEdit::getAccessibleChild( sal_Int64 )
+rtl::Reference<comphelper::OAccessible> VCLXAccessibleEdit::GetAccessibleChild(sal_Int64)
 {
     throw IndexOutOfBoundsException();
 }

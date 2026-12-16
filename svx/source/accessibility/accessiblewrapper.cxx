@@ -340,14 +340,14 @@ sal_Int64 SAL_CALL OAccessibleWrapper::getAccessibleChildCount()
     return m_pInnerAccessible->getAccessibleChildCount();
 }
 
-Reference<XAccessible> SAL_CALL OAccessibleWrapper::getAccessibleChild(sal_Int64 i)
+rtl::Reference<comphelper::OAccessible> OAccessibleWrapper::GetAccessibleChild(sal_Int64 i)
 {
     // get the child of the wrapped component
     Reference<XAccessible> xInnerChild = m_pInnerAccessible->getAccessibleChild(i);
     return m_xChildMapper->getAccessibleWrapperFor(xInnerChild);
 }
 
-Reference<XAccessible> SAL_CALL OAccessibleWrapper::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> OAccessibleWrapper::GetAccessibleParent()
 {
     return m_pParentAccessible;
 }

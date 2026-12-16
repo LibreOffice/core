@@ -130,7 +130,8 @@ sal_Int64 SAL_CALL SvxRectCtlAccessibleContext::getAccessibleChildCount()
     return SvxRectCtl::NO_CHILDREN;
 }
 
-Reference< XAccessible > SAL_CALL SvxRectCtlAccessibleContext::getAccessibleChild( sal_Int64 nIndex )
+rtl::Reference<comphelper::OAccessible>
+SvxRectCtlAccessibleContext::GetAccessibleChild(sal_Int64 nIndex)
 {
     checkChildIndex( nIndex );
 
@@ -163,12 +164,12 @@ Reference< XAccessible > SAL_CALL SvxRectCtlAccessibleContext::getAccessibleChil
     return xChild;
 }
 
-Reference< XAccessible > SAL_CALL SvxRectCtlAccessibleContext::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> SvxRectCtlAccessibleContext::GetAccessibleParent()
 {
     ::osl::MutexGuard aGuard( m_aMutex );
     if (mpRepr)
         return mpRepr->getAccessibleParent();
-    return uno::Reference<css::accessibility::XAccessible>();
+    return {};
 }
 
 sal_Int16 SAL_CALL SvxRectCtlAccessibleContext::getAccessibleRole()
@@ -439,12 +440,13 @@ sal_Int64 SAL_CALL SvxRectCtlChildAccessibleContext::getAccessibleChildCount()
     return 0;
 }
 
-Reference< XAccessible > SAL_CALL SvxRectCtlChildAccessibleContext::getAccessibleChild( sal_Int64 /*nIndex*/ )
+rtl::Reference<comphelper::OAccessible>
+SvxRectCtlChildAccessibleContext::GetAccessibleChild(sal_Int64 /*nIndex*/)
 {
     throw lang::IndexOutOfBoundsException();
 }
 
-Reference< XAccessible > SAL_CALL SvxRectCtlChildAccessibleContext::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> SvxRectCtlChildAccessibleContext::GetAccessibleParent()
 {
     return mpParent;
 }

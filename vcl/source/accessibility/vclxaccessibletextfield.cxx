@@ -53,8 +53,7 @@ sal_Int64 SAL_CALL VCLXAccessibleTextField::getAccessibleChildCount()
     return 0;
 }
 
-
-Reference<XAccessible> SAL_CALL VCLXAccessibleTextField::getAccessibleChild (sal_Int64)
+rtl::Reference<comphelper::OAccessible> VCLXAccessibleTextField::GetAccessibleChild(sal_Int64)
 {
     throw IndexOutOfBoundsException();
 }
@@ -65,7 +64,7 @@ sal_Int16 SAL_CALL VCLXAccessibleTextField::getAccessibleRole()
     return AccessibleRole::TEXT;
 }
 
-Reference< XAccessible > SAL_CALL VCLXAccessibleTextField::getAccessibleParent(  )
+rtl::Reference<comphelper::OAccessible> VCLXAccessibleTextField::GetAccessibleParent()
 {
     ::osl::Guard< ::osl::Mutex > aGuard( GetMutex() );
 

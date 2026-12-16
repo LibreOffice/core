@@ -49,9 +49,9 @@ namespace dbaui
     {
         return 0;
     }
-    Reference< XAccessible > SAL_CALL OConnectionLineAccess::getAccessibleChild( sal_Int64 /*i*/ )
+    rtl::Reference<comphelper::OAccessible> OConnectionLineAccess::GetAccessibleChild(sal_Int64)
     {
-        return Reference< XAccessible >();
+        return {};
     }
     sal_Int64 SAL_CALL OConnectionLineAccess::getAccessibleIndexInParent(  )
     {

@@ -256,7 +256,7 @@ sal_Int64 SAL_CALL AccessibleListBox::getAccessibleChildCount(  )
     return nCount;
 }
 
-Reference< XAccessible > SAL_CALL AccessibleListBox::getAccessibleChild( sal_Int64 i )
+rtl::Reference<comphelper::OAccessible> AccessibleListBox::GetAccessibleChild(sal_Int64 i)
 {
     ::comphelper::OExternalLockGuard aGuard( this );
 
@@ -267,7 +267,7 @@ Reference< XAccessible > SAL_CALL AccessibleListBox::getAccessibleChild( sal_Int
     return implGetAccessible(*pEntry);
 }
 
-Reference< XAccessible > SAL_CALL AccessibleListBox::getAccessibleParent(  )
+rtl::Reference<comphelper::OAccessible> AccessibleListBox::GetAccessibleParent()
 {
     ::osl::MutexGuard aGuard( m_aMutex );
 

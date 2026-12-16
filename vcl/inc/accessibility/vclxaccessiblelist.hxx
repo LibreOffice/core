@@ -69,10 +69,8 @@ public:
 
     // XAccessibleContext
     virtual sal_Int64 SAL_CALL getAccessibleChildCount() override final;
-    css::uno::Reference< css::accessibility::XAccessible> SAL_CALL
-        getAccessibleChild (sal_Int64 i) override;
-    virtual css::uno::Reference< css::accessibility::XAccessible > SAL_CALL
-        getAccessibleParent(  ) override;
+    rtl::Reference<comphelper::OAccessible> GetAccessibleChild(sal_Int64 i) override;
+    virtual rtl::Reference<comphelper::OAccessible> GetAccessibleParent() override;
 
     /** The index returned as index in parent is always the one set with the
         SetIndexInParent() method.

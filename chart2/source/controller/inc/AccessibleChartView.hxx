@@ -71,7 +71,7 @@ public:
 
     // ________ XAccessibleContext ________
     virtual OUString SAL_CALL getAccessibleDescription() override;
-    virtual css::uno::Reference< css::accessibility::XAccessible > SAL_CALL getAccessibleParent() override;
+    virtual rtl::Reference<comphelper::OAccessible> GetAccessibleParent() override;
     virtual sal_Int64 SAL_CALL getAccessibleIndexInParent() override;
     virtual OUString SAL_CALL getAccessibleName() override;
     virtual sal_Int16 SAL_CALL getAccessibleRole() override;

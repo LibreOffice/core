@@ -1574,15 +1574,15 @@ sal_Int64 SAL_CALL SwAccessibleTableColHeaders::getAccessibleChildCount()
     return nCount;
 }
 
-uno::Reference< XAccessible> SAL_CALL
-        SwAccessibleTableColHeaders::getAccessibleChild (sal_Int64 nIndex)
+rtl::Reference<comphelper::OAccessible>
+SwAccessibleTableColHeaders::GetAccessibleChild(sal_Int64 nIndex)
 {
     if ( nIndex < 0 || nIndex >= getAccessibleChildCount() )
     {
         throw lang::IndexOutOfBoundsException();
     }
 
-    return SwAccessibleTable::getAccessibleChild( nIndex );
+    return SwAccessibleTable::GetAccessibleChild(nIndex);
 }
 
 // XAccessibleTable

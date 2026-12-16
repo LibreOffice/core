@@ -143,13 +143,9 @@ public:
     virtual sal_Int64 SAL_CALL
         getAccessibleChildCount() override;
 
-    /// Return the specified child or throw exception.
-    virtual css::uno::Reference< css::accessibility::XAccessible> SAL_CALL
-        getAccessibleChild (sal_Int64 nIndex) override;
+    virtual rtl::Reference<comphelper::OAccessible> GetAccessibleChild(sal_Int64 nIndex) override;
 
-    /// Return a reference to the parent.
-    virtual css::uno::Reference<css::accessibility::XAccessible>
-        SAL_CALL getAccessibleParent() override final;
+    virtual rtl::Reference<comphelper::OAccessible> GetAccessibleParent() override final;
 
     /// Return this object's role.
     virtual sal_Int16 SAL_CALL

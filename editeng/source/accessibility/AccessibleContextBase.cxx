@@ -161,8 +161,7 @@ sal_Int64 SAL_CALL
 /** Forward the request to the shape.  Return the requested shape or throw
     an exception for a wrong index.
 */
-uno::Reference<XAccessible> SAL_CALL
-    AccessibleContextBase::getAccessibleChild (sal_Int64 nIndex)
+rtl::Reference<comphelper::OAccessible> AccessibleContextBase::GetAccessibleChild(sal_Int64 nIndex)
 {
     ensureAlive();
     throw lang::IndexOutOfBoundsException (
@@ -176,8 +175,7 @@ rtl::Reference<comphelper::OAccessible> AccessibleContextBase::implGetAccessible
     return mpParent;
 }
 
-uno::Reference<XAccessible> SAL_CALL
-       AccessibleContextBase::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> AccessibleContextBase::GetAccessibleParent()
 {
     return implGetAccessibleParent();
 }

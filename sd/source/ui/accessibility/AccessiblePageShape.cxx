@@ -61,8 +61,7 @@ sal_Int64 SAL_CALL
 /** Forward the request to the shape.  Return the requested shape or throw
     an exception for a wrong index.
 */
-uno::Reference<XAccessible> SAL_CALL
-    AccessiblePageShape::getAccessibleChild( sal_Int64 )
+rtl::Reference<comphelper::OAccessible> AccessiblePageShape::GetAccessibleChild(sal_Int64)
 {
     throw lang::IndexOutOfBoundsException (u"page shape has no children"_ustr,
         static_cast<uno::XWeak*>(this));

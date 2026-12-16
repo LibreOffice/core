@@ -98,8 +98,8 @@ public:
 
     // XAccessibleContext
     virtual sal_Int64 SAL_CALL getAccessibleChildCount(  ) override final;
-    virtual css::uno::Reference< css::accessibility::XAccessible > SAL_CALL getAccessibleChild( sal_Int64 i ) override final;
-    virtual css::uno::Reference< css::accessibility::XAccessible > SAL_CALL getAccessibleParent(  ) override final;
+    virtual rtl::Reference<comphelper::OAccessible> GetAccessibleChild(sal_Int64 i) override final;
+    virtual rtl::Reference<comphelper::OAccessible> GetAccessibleParent() override final;
     virtual sal_Int64 SAL_CALL getAccessibleIndexInParent(  ) override;
     virtual sal_Int16 SAL_CALL getAccessibleRole(  ) override final;
     virtual OUString SAL_CALL getAccessibleDescription(  ) override final;

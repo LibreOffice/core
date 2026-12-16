@@ -47,8 +47,8 @@ AccessibleGridControlHeader::AccessibleGridControlHeader(
 
 // XAccessibleContext ---------------------------------------------------------
 
-Reference< XAccessible > SAL_CALL
-AccessibleGridControlHeader::getAccessibleChild( sal_Int64 nChildIndex )
+rtl::Reference<comphelper::OAccessible>
+AccessibleGridControlHeader::GetAccessibleChild(sal_Int64 nChildIndex)
 {
     SolarMutexGuard aSolarGuard;
 

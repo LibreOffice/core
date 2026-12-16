@@ -83,9 +83,8 @@ sal_Int64 SAL_CALL AccessibleBrowseBox::getAccessibleChildCount()
     return vcl::BBINDEX_FIRSTCONTROL + mpBrowseBox->GetAccessibleControlCount();
 }
 
-
-css::uno::Reference< css::accessibility::XAccessible > SAL_CALL
-AccessibleBrowseBox::getAccessibleChild( sal_Int64 nChildIndex )
+rtl::Reference<comphelper::OAccessible>
+AccessibleBrowseBox::GetAccessibleChild(sal_Int64 nChildIndex)
 {
     SolarMethodGuard aGuard(getMutex());
     ensureIsAlive();

@@ -494,9 +494,9 @@ sal_Int64 SAL_CALL AccessibleControlShape::getAccessibleChildCount( )
     }
 }
 
-Reference< XAccessible > SAL_CALL AccessibleControlShape::getAccessibleChild( sal_Int64 i )
+rtl::Reference<comphelper::OAccessible> AccessibleControlShape::GetAccessibleChild(sal_Int64 i)
 {
-    Reference< XAccessible > xChild;
+    rtl::Reference<comphelper::OAccessible> pChild;
     if ( !m_xUnoControl.is() )
     {
         throw IndexOutOfBoundsException();
@@ -504,7 +504,7 @@ Reference< XAccessible > SAL_CALL AccessibleControlShape::getAccessibleChild( sa
     if (!isControlInAliveMode())
     {
         // no special action required when in design mode - let the base class handle this
-        xChild = AccessibleShape::getAccessibleChild( i );
+        pChild = AccessibleShape::GetAccessibleChild(i);
     }
     else
     {
@@ -522,22 +522,19 @@ Reference< XAccessible > SAL_CALL AccessibleControlShape::getAccessibleChild( sa
             if ( xInnerChild.is() )
             {
                 // we need to wrap this inner child into an own implementation
-                xChild = m_pChildManager->getAccessibleWrapperFor( xInnerChild );
+                pChild = m_pChildManager->getAccessibleWrapperFor(xInnerChild);
             }
         }
     }
 
 #if OSL_DEBUG_LEVEL > 0
     sal_Int64 nChildIndex = -1;
-    Reference< XAccessibleContext > xContext;
-    if ( xChild.is() )
-        xContext = xChild->getAccessibleContext( );
-    if ( xContext.is() )
-        nChildIndex = xContext->getAccessibleIndexInParent( );
+    if (pChild.is())
+        nChildIndex = pChild->getAccessibleIndexInParent();
     SAL_WARN_IF( nChildIndex != i, "svx", "AccessibleControlShape::getAccessibleChild: index mismatch,"
             " nChildIndex=" << nChildIndex << " vs i=" << i );
 #endif
-    return xChild;
+    return pChild;
 }
 
 Reference< XAccessibleRelationSet > SAL_CALL AccessibleControlShape::getAccessibleRelationSet(  )

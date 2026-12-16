@@ -101,7 +101,7 @@ OUString SAL_CALL AccessibleChartView::getAccessibleDescription()
     return getAccessibleName();
 }
 
-Reference< XAccessible > SAL_CALL AccessibleChartView::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> AccessibleChartView::GetAccessibleParent()
 {
     return m_pParent.get();
 }

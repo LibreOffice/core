@@ -70,8 +70,7 @@ sal_Int64 VCLXAccessibleMenu::getAccessibleChildCount(  )
     return GetChildCount();
 }
 
-
-Reference< XAccessible > VCLXAccessibleMenu::getAccessibleChild( sal_Int64 i )
+rtl::Reference<comphelper::OAccessible> VCLXAccessibleMenu::GetAccessibleChild(sal_Int64 i)
 {
     OExternalLockGuard aGuard( this );
 

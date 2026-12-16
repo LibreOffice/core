@@ -195,8 +195,8 @@ sal_Int64 SAL_CALL
     return nChildCount;
 }
 
-uno::Reference<XAccessible> SAL_CALL
-    AccessibleDrawDocumentView::getAccessibleChild (sal_Int64 nIndex)
+rtl::Reference<comphelper::OAccessible>
+AccessibleDrawDocumentView::GetAccessibleChild(sal_Int64 nIndex)
 {
     ensureAlive();
 
@@ -207,7 +207,7 @@ uno::Reference<XAccessible> SAL_CALL
     if (nCount > 0)
     {
         if (nIndex < nCount)
-            return AccessibleDocumentViewBase::getAccessibleChild(nIndex);
+            return AccessibleDocumentViewBase::GetAccessibleChild(nIndex);
         else
             nIndex -= nCount;
     }

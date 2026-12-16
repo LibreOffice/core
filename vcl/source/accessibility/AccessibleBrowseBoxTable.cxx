@@ -49,8 +49,8 @@ AccessibleBrowseBoxTable::~AccessibleBrowseBoxTable()
 
 // XAccessibleContext ---------------------------------------------------------
 
-Reference< XAccessible > SAL_CALL
-AccessibleBrowseBoxTable::getAccessibleChild( sal_Int64 nChildIndex )
+rtl::Reference<comphelper::OAccessible>
+AccessibleBrowseBoxTable::GetAccessibleChild(sal_Int64 nChildIndex)
 {
     SolarMethodGuard aGuard(getMutex());
     ensureIsAlive();

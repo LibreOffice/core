@@ -32,8 +32,7 @@ EditBrowseBoxTableCell::EditBrowseBoxTableCell(svt::ControlBase* pControl)
 {
 }
 
-css::uno::Reference<css::accessibility::XAccessible>
-    SAL_CALL EditBrowseBoxTableCell::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> EditBrowseBoxTableCell::GetAccessibleParent()
 {
     OExternalLockGuard aGuard(this);
 

@@ -199,16 +199,14 @@ sal_Int64 AccessibleTabBarPage::getAccessibleChildCount()
     return 0;
 }
 
-
-Reference< XAccessible > AccessibleTabBarPage::getAccessibleChild( sal_Int64 )
+rtl::Reference<comphelper::OAccessible> AccessibleTabBarPage::GetAccessibleChild(sal_Int64)
 {
     OExternalLockGuard aGuard( this );
 
     throw IndexOutOfBoundsException();
 }
 
-
-Reference< XAccessible > AccessibleTabBarPage::getAccessibleParent(  )
+rtl::Reference<comphelper::OAccessible> AccessibleTabBarPage::GetAccessibleParent()
 {
     OExternalLockGuard aGuard( this );
 

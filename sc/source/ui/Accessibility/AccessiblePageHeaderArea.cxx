@@ -121,8 +121,8 @@ sal_Int64 SAL_CALL
     return mpTextHelper->GetChildCount();
 }
 
-uno::Reference< XAccessible > SAL_CALL
-    ScAccessiblePageHeaderArea::getAccessibleChild(sal_Int64 nIndex)
+rtl::Reference<comphelper::OAccessible>
+ScAccessiblePageHeaderArea::GetAccessibleChild(sal_Int64 nIndex)
 {
     SolarMutexGuard aGuard;
     ensureAlive();

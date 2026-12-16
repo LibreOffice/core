@@ -225,8 +225,8 @@ sal_Int64 SAL_CALL
         return 0;
 }
 
-Reference<XAccessible> SAL_CALL
-    AccessibleDocumentViewBase::getAccessibleChild (sal_Int64 nIndex)
+rtl::Reference<comphelper::OAccessible>
+AccessibleDocumentViewBase::GetAccessibleChild(sal_Int64 nIndex)
 {
     ensureAlive();
 

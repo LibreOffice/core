@@ -88,19 +88,17 @@ sal_Int64 VCLXAccessibleHeaderBarItem::getAccessibleChildCount()
     return 0;
 }
 
-
-Reference< XAccessible > VCLXAccessibleHeaderBarItem::getAccessibleChild( sal_Int64 i )
+rtl::Reference<comphelper::OAccessible> VCLXAccessibleHeaderBarItem::GetAccessibleChild(sal_Int64 i)
 {
     OExternalLockGuard aGuard( this );
 
     if ( i < 0 || i >= getAccessibleChildCount() )
         throw IndexOutOfBoundsException();
 
-    return Reference< XAccessible >();
+    return {};
 }
 
-
-Reference< XAccessible > VCLXAccessibleHeaderBarItem::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> VCLXAccessibleHeaderBarItem::GetAccessibleParent()
 {
     OExternalLockGuard aGuard( this );
 

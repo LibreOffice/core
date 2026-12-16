@@ -126,9 +126,8 @@ sal_Int32 SAL_CALL AccessibleGridControlTableCell::getIndexAtPoint(const css::aw
 /** @return  The count of visible children. */
 sal_Int64 SAL_CALL AccessibleGridControlTableCell::getAccessibleChildCount() { return 0; }
 
-/** @return  The css::accessibility::XAccessible interface of the specified child. */
-css::uno::Reference<css::accessibility::XAccessible>
-    SAL_CALL AccessibleGridControlTableCell::getAccessibleChild(sal_Int64)
+rtl::Reference<comphelper::OAccessible>
+AccessibleGridControlTableCell::GetAccessibleChild(sal_Int64)
 {
     throw css::lang::IndexOutOfBoundsException();
 }

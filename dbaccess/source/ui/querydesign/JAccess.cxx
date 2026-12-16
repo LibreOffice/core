@@ -53,7 +53,7 @@ namespace dbaui
             nChildCount = m_pTableView->GetTabWinCount() + m_pTableView->getTableConnections().size();
         return nChildCount;
     }
-    Reference< XAccessible > SAL_CALL OJoinDesignViewAccess::getAccessibleChild( sal_Int64 i )
+    rtl::Reference<comphelper::OAccessible> OJoinDesignViewAccess::GetAccessibleChild(sal_Int64 i)
     {
         rtl::Reference<comphelper::OAccessible> pRet;
         ::osl::MutexGuard aGuard( m_aMutex  );

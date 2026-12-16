@@ -71,11 +71,9 @@ public:
         getAccessibleChildCount() override;
 
     /// Return the specified child or throw exception.
-    virtual css::uno::Reference< css::accessibility::XAccessible> SAL_CALL
-        getAccessibleChild (sal_Int64 nIndex) override;
+    virtual rtl::Reference<comphelper::OAccessible> GetAccessibleChild(sal_Int64 nIndex) override;
 
-    virtual css::uno::Reference< css::accessibility::XAccessible> SAL_CALL
-        getAccessibleParent() override;
+    virtual rtl::Reference<comphelper::OAccessible> GetAccessibleParent() override;
 
     virtual sal_Int64 SAL_CALL
         getAccessibleIndexInParent() override;

@@ -201,10 +201,9 @@ sal_Int64 SAL_CALL
     return AccessibleStaticTextBase::getAccessibleChildCount();
 }
 
-uno::Reference< XAccessible > SAL_CALL
-    ScAccessibleCell::getAccessibleChild(sal_Int64 nIndex)
+rtl::Reference<comphelper::OAccessible> ScAccessibleCell::GetAccessibleChild(sal_Int64 nIndex)
 {
-    return AccessibleStaticTextBase::getAccessibleChild(nIndex);
+    return AccessibleStaticTextBase::GetAccessibleChild(nIndex);
 }
 
 sal_Int64 SAL_CALL

@@ -281,7 +281,8 @@ sal_Int64 SAL_CALL ScAccessibleCsvRuler::getAccessibleChildCount()
     return 0;
 }
 
-Reference< XAccessible > SAL_CALL ScAccessibleCsvRuler::getAccessibleChild( sal_Int64 /* nIndex */ )
+rtl::Reference<comphelper::OAccessible>
+ScAccessibleCsvRuler::GetAccessibleChild(sal_Int64 /* nIndex */)
 {
     ensureAlive();
     throw IndexOutOfBoundsException();
@@ -720,7 +721,7 @@ sal_Int32 ScAccessibleCsvRuler::implGetLastEqualFormatted( sal_Int32 nApiPos )
     return nApiPos;
 }
 
-css::uno::Reference<css::accessibility::XAccessible> SAL_CALL ScAccessibleCsvRuler::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> ScAccessibleCsvRuler::GetAccessibleParent()
 {
     return implGetControl().GetDrawingArea()->get_accessible_parent();
 }
@@ -819,7 +820,7 @@ rtl::Reference<ScAccessibleCsvCell> ScAccessibleCsvGrid::getAccessibleCell(sal_I
     return xNew;
 }
 
-Reference< XAccessible > SAL_CALL ScAccessibleCsvGrid::getAccessibleChild( sal_Int64 nIndex )
+rtl::Reference<comphelper::OAccessible> ScAccessibleCsvGrid::GetAccessibleChild(sal_Int64 nIndex)
 {
     SolarMutexGuard aGuard;
     ensureAlive();
@@ -1224,7 +1225,7 @@ rtl::Reference<ScAccessibleCsvCell> ScAccessibleCsvGrid::implCreateCellObj( sal_
     return new ScAccessibleCsvCell(implGetGrid(), implGetCellText(nRow, nColumn), nRow, nColumn);
 }
 
-css::uno::Reference<css::accessibility::XAccessible> SAL_CALL ScAccessibleCsvGrid::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> ScAccessibleCsvGrid::GetAccessibleParent()
 {
     return implGetControl().GetDrawingArea()->get_accessible_parent();
 }
@@ -1285,9 +1286,9 @@ sal_Int64 SAL_CALL ScAccessibleCsvCell::getAccessibleChildCount()
     return AccessibleStaticTextBase::getAccessibleChildCount();
 }
 
-Reference< XAccessible > SAL_CALL ScAccessibleCsvCell::getAccessibleChild( sal_Int64 nIndex )
+rtl::Reference<comphelper::OAccessible> ScAccessibleCsvCell::GetAccessibleChild(sal_Int64 nIndex)
 {
-    return AccessibleStaticTextBase::getAccessibleChild( nIndex );
+    return AccessibleStaticTextBase::GetAccessibleChild(nIndex);
 }
 
 sal_Int64 SAL_CALL ScAccessibleCsvCell::getAccessibleIndexInParent()
@@ -1398,7 +1399,7 @@ css::awt::Rectangle ScAccessibleCsvCell::implGetBounds()
     return pEditSource;
 }
 
-css::uno::Reference<css::accessibility::XAccessible> SAL_CALL ScAccessibleCsvCell::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> ScAccessibleCsvCell::GetAccessibleParent()
 {
     ScCsvGrid& rGrid = implGetGrid();
     return rGrid.GetAccessible();

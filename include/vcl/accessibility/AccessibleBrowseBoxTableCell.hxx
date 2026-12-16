@@ -56,11 +56,8 @@ public:
     */
     virtual sal_Int64 SAL_CALL getAccessibleChildCount() override;
 
-    /** @return
-            The XAccessible interface of the specified child.
-    */
-    virtual css::uno::Reference< css::accessibility::XAccessible > SAL_CALL
-        getAccessibleChild( sal_Int64 nChildIndex ) override;
+    virtual rtl::Reference<comphelper::OAccessible>
+    GetAccessibleChild(sal_Int64 nChildIndex) override;
 
     /** Return a bitset of states of the current object.
     */

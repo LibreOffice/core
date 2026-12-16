@@ -526,7 +526,7 @@ sal_Int64 SAL_CALL VCLXAccessibleToolBox::getAccessibleChildCount(  )
     return nCount;
 }
 
-Reference< XAccessible > SAL_CALL VCLXAccessibleToolBox::getAccessibleChild( sal_Int64 i )
+rtl::Reference<comphelper::OAccessible> VCLXAccessibleToolBox::GetAccessibleChild(sal_Int64 i)
 {
     return GetItemAccessible(i);
 }

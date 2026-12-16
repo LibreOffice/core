@@ -66,13 +66,13 @@ sal_Int64 SAL_CALL  AccessibleImageBullet::getAccessibleChildCount()
     return 0;
 }
 
-uno::Reference< XAccessible > SAL_CALL  AccessibleImageBullet::getAccessibleChild( sal_Int64 )
+rtl::Reference<comphelper::OAccessible> AccessibleImageBullet::GetAccessibleChild(sal_Int64)
 {
     throw lang::IndexOutOfBoundsException(u"No children available"_ustr,
                                           getXWeak() );
 }
 
-uno::Reference< XAccessible > SAL_CALL  AccessibleImageBullet::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> AccessibleImageBullet::GetAccessibleParent()
 {
     return mpParent;
 }

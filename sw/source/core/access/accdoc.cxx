@@ -135,8 +135,8 @@ sal_Int64 SAL_CALL SwAccessibleDocumentBase::getAccessibleChildCount()
     return nChildren;
 }
 
-uno::Reference< XAccessible> SAL_CALL
-    SwAccessibleDocumentBase::getAccessibleChild( sal_Int64 nIndex )
+rtl::Reference<comphelper::OAccessible>
+SwAccessibleDocumentBase::GetAccessibleChild(sal_Int64 nIndex)
 {
     SolarMutexGuard aGuard;
 
@@ -150,10 +150,10 @@ uno::Reference< XAccessible> SAL_CALL
         }
     }
 
-    return SwAccessibleContext::getAccessibleChild( nIndex );
+    return SwAccessibleContext::GetAccessibleChild(nIndex);
 }
 
-uno::Reference< XAccessible> SAL_CALL SwAccessibleDocumentBase::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> SwAccessibleDocumentBase::GetAccessibleParent()
 {
     return mpParent;
 }

@@ -509,8 +509,7 @@ sal_Int64 AccessibleDialogWindow::getAccessibleChildCount()
     return m_aAccessibleChildren.size();
 }
 
-
-Reference< XAccessible > AccessibleDialogWindow::getAccessibleChild( sal_Int64 i )
+rtl::Reference<comphelper::OAccessible> AccessibleDialogWindow::GetAccessibleChild(sal_Int64 i)
 {
     OExternalLockGuard aGuard( this );
 
@@ -536,8 +535,7 @@ Reference< XAccessible > AccessibleDialogWindow::getAccessibleChild( sal_Int64 i
     return xChild;
 }
 
-
-Reference< XAccessible > AccessibleDialogWindow::getAccessibleParent(  )
+rtl::Reference<comphelper::OAccessible> AccessibleDialogWindow::GetAccessibleParent()
 {
     OExternalLockGuard aGuard( this );
 

@@ -27,6 +27,7 @@
 #include <cppuhelper/basemutex.hxx>
 #include <cppuhelper/compbase.hxx>
 #include <comphelper/comphelperdllapi.h>
+#include <rtl/ref.hxx>
 
 #include <unordered_map>
 
@@ -62,6 +63,15 @@ public:
     // XAccessible
     virtual css::uno::Reference<com::sun::star::accessibility::XAccessibleContext>
         SAL_CALL getAccessibleContext() override final;
+
+    // getter for parent and children returning OAccessible
+    virtual rtl::Reference<comphelper::OAccessible> GetAccessibleParent() = 0;
+    virtual rtl::Reference<comphelper::OAccessible> GetAccessibleChild(sal_Int64 nIndex) = 0;
+    // XAccessibleContext methods to get parent and children, implemented using the above getters
+    virtual css::uno::Reference<css::accessibility::XAccessible>
+        SAL_CALL getAccessibleChild(sal_Int64 i) override final;
+    virtual css::uno::Reference<css::accessibility::XAccessible>
+        SAL_CALL getAccessibleParent() override final;
 
     // XAccessibleEventBroadcaster
     virtual void SAL_CALL addAccessibleEventListener( const css::uno::Reference< css::accessibility::XAccessibleEventListener >& xListener ) override;

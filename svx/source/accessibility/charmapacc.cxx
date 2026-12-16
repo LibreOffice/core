@@ -139,7 +139,7 @@ sal_Int64 SAL_CALL SvxShowCharSetAcc::getAccessibleChildCount()
     return m_pParent->getMaxCharCount();
 }
 
-uno::Reference< css::accessibility::XAccessible > SAL_CALL SvxShowCharSetAcc::getAccessibleChild( sal_Int64 i )
+rtl::Reference<comphelper::OAccessible> SvxShowCharSetAcc::GetAccessibleChild(sal_Int64 i)
 {
     OExternalLockGuard aGuard( this );
 
@@ -156,13 +156,13 @@ uno::Reference< css::accessibility::XAccessible > SAL_CALL SvxShowCharSetAcc::ge
     return xRet;
 }
 
-uno::Reference< css::accessibility::XAccessible > SAL_CALL SvxShowCharSetAcc::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> SvxShowCharSetAcc::GetAccessibleParent()
 {
     OExternalLockGuard aGuard( this );
 
     if (m_pParent)
         return m_pParent->getAccessibleParent();
-    return uno::Reference<css::accessibility::XAccessible>();
+    return {};
 }
 
 sal_Int16 SAL_CALL SvxShowCharSetAcc::getAccessibleRole()
@@ -379,14 +379,12 @@ sal_Int64 SAL_CALL SvxShowCharSetItemAcc::getAccessibleChildCount()
     return 0;
 }
 
-
-uno::Reference< css::accessibility::XAccessible > SAL_CALL SvxShowCharSetItemAcc::getAccessibleChild( sal_Int64 /*i*/ )
+rtl::Reference<comphelper::OAccessible> SvxShowCharSetItemAcc::GetAccessibleChild(sal_Int64 /*i*/)
 {
     throw lang::IndexOutOfBoundsException();
 }
 
-
-uno::Reference< css::accessibility::XAccessible > SAL_CALL SvxShowCharSetItemAcc::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> SvxShowCharSetItemAcc::GetAccessibleParent()
 {
     OExternalLockGuard aGuard( this );
 

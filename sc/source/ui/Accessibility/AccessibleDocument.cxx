@@ -1619,9 +1619,7 @@ sal_Int64 SAL_CALL
     return nCount;
 }
 
-    /// Return the specified child or NULL if index is invalid.
-uno::Reference<XAccessible> SAL_CALL
-    ScAccessibleDocument::getAccessibleChild(sal_Int64 nIndex)
+rtl::Reference<comphelper::OAccessible> ScAccessibleDocument::GetAccessibleChild(sal_Int64 nIndex)
 {
     SolarMutexGuard aGuard;
     ensureAlive();

@@ -392,7 +392,7 @@ sal_Int64 AccessibleBase::ImplGetAccessibleChildCount() const
     return m_aChildList.size();
 }
 
-Reference< XAccessible > SAL_CALL AccessibleBase::getAccessibleChild( sal_Int64 i )
+rtl::Reference<comphelper::OAccessible> AccessibleBase::GetAccessibleChild(sal_Int64 i)
 {
     ensureAlive();
 
@@ -428,7 +428,7 @@ AccessibleBase::ImplGetAccessibleChildById(sal_Int64 i) const
     return m_aChildList[i];
 }
 
-Reference< XAccessible > SAL_CALL AccessibleBase::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> AccessibleBase::GetAccessibleParent()
 {
     ensureAlive();
     return m_aAccInfo.m_pParent;

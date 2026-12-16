@@ -64,12 +64,12 @@ sal_Int64 SAL_CALL SvtRulerAccessible::getAccessibleChildCount()
     return 0;
 }
 
-uno::Reference< XAccessible > SAL_CALL SvtRulerAccessible::getAccessibleChild( sal_Int64 )
+rtl::Reference<comphelper::OAccessible> SvtRulerAccessible::GetAccessibleChild(sal_Int64)
 {
-    return uno::Reference< XAccessible >();
+    return {};
 }
 
-uno::Reference< XAccessible > SAL_CALL SvtRulerAccessible::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> SvtRulerAccessible::GetAccessibleParent()
 {
     SolarMutexGuard aSolarGuard;
     return mpParent;

@@ -81,14 +81,12 @@ sal_Int64 SAL_CALL ValueItemAcc::getAccessibleChildCount()
     return 0;
 }
 
-
-uno::Reference< accessibility::XAccessible > SAL_CALL ValueItemAcc::getAccessibleChild( sal_Int64 )
+rtl::Reference<comphelper::OAccessible> ValueItemAcc::GetAccessibleChild(sal_Int64)
 {
     throw lang::IndexOutOfBoundsException();
 }
 
-
-uno::Reference< accessibility::XAccessible > SAL_CALL ValueItemAcc::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> ValueItemAcc::GetAccessibleParent()
 {
     const SolarMutexGuard aSolarGuard;
 
@@ -321,8 +319,7 @@ sal_Int64 SAL_CALL ValueSetAcc::getAccessibleChildCount()
     return mpValueSet->ImplGetVisibleItemCount();
 }
 
-
-uno::Reference< accessibility::XAccessible > SAL_CALL ValueSetAcc::getAccessibleChild( sal_Int64 i )
+rtl::Reference<comphelper::OAccessible> ValueSetAcc::GetAccessibleChild(sal_Int64 i)
 {
     ThrowIfDisposed();
     const SolarMutexGuard aSolarGuard;
@@ -339,7 +336,7 @@ uno::Reference< accessibility::XAccessible > SAL_CALL ValueSetAcc::getAccessible
     return xRet;
 }
 
-uno::Reference< accessibility::XAccessible > SAL_CALL ValueSetAcc::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> ValueSetAcc::GetAccessibleParent()
 {
     ThrowIfDisposed();
     const SolarMutexGuard aSolarGuard;

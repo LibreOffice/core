@@ -99,8 +99,7 @@ sal_Int64 SAL_CALL
     return maTextHelper.GetChildCount();
 }
 
-uno::Reference<XAccessible> SAL_CALL
-    AccessibleOutlineView::getAccessibleChild (sal_Int64 nIndex)
+rtl::Reference<comphelper::OAccessible> AccessibleOutlineView::GetAccessibleChild(sal_Int64 nIndex)
 {
     ensureAlive();
     // Forward request to children manager.

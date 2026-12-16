@@ -493,7 +493,7 @@ sal_Int64 VCLXAccessibleComponent::getAccessibleChildCount()
     return nChildren;
 }
 
-uno::Reference< accessibility::XAccessible > VCLXAccessibleComponent::getAccessibleChild( sal_Int64 i )
+rtl::Reference<comphelper::OAccessible> VCLXAccessibleComponent::GetAccessibleChild(sal_Int64 i)
 {
     OExternalLockGuard aGuard( this );
 
@@ -510,7 +510,7 @@ uno::Reference< accessibility::XAccessible > VCLXAccessibleComponent::getAccessi
     return {};
 }
 
-uno::Reference< accessibility::XAccessible > VCLXAccessibleComponent::getAccessibleParent(  )
+rtl::Reference<comphelper::OAccessible> VCLXAccessibleComponent::GetAccessibleParent()
 {
     OExternalLockGuard aGuard( this );
 

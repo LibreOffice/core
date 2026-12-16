@@ -67,7 +67,7 @@ namespace dbaui
         }
         return nCount;
     }
-    Reference< XAccessible > SAL_CALL OTableWindowAccess::getAccessibleChild( sal_Int64 i )
+    rtl::Reference<comphelper::OAccessible> OTableWindowAccess::GetAccessibleChild(sal_Int64 i)
     {
         ::osl::MutexGuard aGuard( m_aMutex );
         rtl::Reference<comphelper::OAccessible> pRet;

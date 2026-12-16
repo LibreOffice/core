@@ -125,8 +125,7 @@ sal_Int64 OAccessibleMenuComponent::getAccessibleChildCount()
     return GetChildCount();
 }
 
-
-Reference< XAccessible > OAccessibleMenuComponent::getAccessibleChild( sal_Int64 i )
+rtl::Reference<comphelper::OAccessible> OAccessibleMenuComponent::GetAccessibleChild(sal_Int64 i)
 {
     OExternalLockGuard aGuard( this );
 
@@ -136,8 +135,7 @@ Reference< XAccessible > OAccessibleMenuComponent::getAccessibleChild( sal_Int64
     return GetChild( i );
 }
 
-
-Reference< XAccessible > OAccessibleMenuComponent::getAccessibleParent(  )
+rtl::Reference<comphelper::OAccessible> OAccessibleMenuComponent::GetAccessibleParent()
 {
     OExternalLockGuard aGuard( this );
 

@@ -100,7 +100,7 @@ sal_Int64 SAL_CALL AccessibleIconChoiceCtrl::getAccessibleChildCount(  )
     return getCtrl()->GetEntryCount();
 }
 
-Reference< XAccessible > SAL_CALL AccessibleIconChoiceCtrl::getAccessibleChild( sal_Int64 i )
+rtl::Reference<comphelper::OAccessible> AccessibleIconChoiceCtrl::GetAccessibleChild(sal_Int64 i)
 {
     ::comphelper::OExternalLockGuard aGuard( this );
 

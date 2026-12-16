@@ -51,8 +51,7 @@ sal_Int64 SAL_CALL VCLXAccessibleHeaderBar::getAccessibleChildCount()
 
     return nCount;
 }
-css::uno::Reference<css::accessibility::XAccessible>
-    SAL_CALL VCLXAccessibleHeaderBar::getAccessibleChild(sal_Int64 i)
+rtl::Reference<comphelper::OAccessible> VCLXAccessibleHeaderBar::GetAccessibleChild(sal_Int64 i)
 {
     SolarMutexGuard g;
 

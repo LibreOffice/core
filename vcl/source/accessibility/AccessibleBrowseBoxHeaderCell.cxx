@@ -75,11 +75,7 @@ sal_Int64 SAL_CALL AccessibleBrowseBoxHeaderCell::getAccessibleChildCount()
     return 0;
 }
 
-
-/** @return
-        The XAccessible interface of the specified child.
-*/
-Reference<XAccessible > SAL_CALL AccessibleBrowseBoxHeaderCell::getAccessibleChild( sal_Int64 )
+rtl::Reference<comphelper::OAccessible> AccessibleBrowseBoxHeaderCell::GetAccessibleChild(sal_Int64)
 {
     throw IndexOutOfBoundsException();
 }

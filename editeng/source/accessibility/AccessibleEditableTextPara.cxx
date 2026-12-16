@@ -537,7 +537,7 @@ sal_Int64 SAL_CALL AccessibleEditableTextPara::getAccessibleChildCount()
     return HaveChildren() ? 1 : 0;
 }
 
-uno::Reference< XAccessible > SAL_CALL AccessibleEditableTextPara::getAccessibleChild( sal_Int64 i )
+rtl::Reference<comphelper::OAccessible> AccessibleEditableTextPara::GetAccessibleChild(sal_Int64 i)
 {
     SolarMutexGuard aGuard;
 
@@ -565,7 +565,7 @@ uno::Reference< XAccessible > SAL_CALL AccessibleEditableTextPara::getAccessible
     return aChild;
 }
 
-uno::Reference< XAccessible > SAL_CALL AccessibleEditableTextPara::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> AccessibleEditableTextPara::GetAccessibleParent()
 {
     SAL_WARN_IF(!mpParent.is(), "editeng", "AccessibleEditableTextPara::getAccessibleParent: no frontend set, did somebody forgot to call AccessibleTextHelper::SetEventSource()?");
 

@@ -59,8 +59,7 @@ public:
         VCLXAccessibleTextField, for combo boxes it is an
         editable VCLXAccessibleEdit.
     */
-    css::uno::Reference< css::accessibility::XAccessible> SAL_CALL
-        getAccessibleChild (sal_Int64 i) override;
+    rtl::Reference<comphelper::OAccessible> GetAccessibleChild(sal_Int64 i) override;
 
     sal_Int16 SAL_CALL getAccessibleRole() override;
 

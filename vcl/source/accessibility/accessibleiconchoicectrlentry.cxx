@@ -182,12 +182,12 @@ sal_Int64 SAL_CALL AccessibleIconChoiceCtrlEntry::getAccessibleChildCount(  )
     return 0; // no children
 }
 
-Reference< XAccessible > SAL_CALL AccessibleIconChoiceCtrlEntry::getAccessibleChild( sal_Int64 )
+rtl::Reference<comphelper::OAccessible> AccessibleIconChoiceCtrlEntry::GetAccessibleChild(sal_Int64)
 {
     throw IndexOutOfBoundsException();
 }
 
-Reference< XAccessible > SAL_CALL AccessibleIconChoiceCtrlEntry::getAccessibleParent(  )
+rtl::Reference<comphelper::OAccessible> AccessibleIconChoiceCtrlEntry::GetAccessibleParent()
 {
     ::osl::MutexGuard aGuard( m_aMutex );
 

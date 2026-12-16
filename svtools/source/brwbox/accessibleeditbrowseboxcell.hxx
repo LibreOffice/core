@@ -28,8 +28,7 @@ public:
     EditBrowseBoxTableCell(svt::ControlBase* pControl);
 
     // XAccessibleContext
-    virtual css::uno::Reference<css::accessibility::XAccessible>
-        SAL_CALL getAccessibleParent() override;
+    virtual rtl::Reference<comphelper::OAccessible> GetAccessibleParent() override;
 
     EditBrowseBoxTableCell(const EditBrowseBoxTableCell&) = delete;
     EditBrowseBoxTableCell& operator=(const EditBrowseBoxTableCell&) = delete;

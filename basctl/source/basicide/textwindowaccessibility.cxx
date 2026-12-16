@@ -130,8 +130,7 @@ sal_Int64 SAL_CALL Paragraph::getAccessibleChildCount()
 }
 
 // virtual
-css::uno::Reference< css::accessibility::XAccessible > SAL_CALL
-Paragraph::getAccessibleChild(sal_Int64)
+rtl::Reference<comphelper::OAccessible> Paragraph::GetAccessibleChild(sal_Int64)
 {
     ensureAlive();
     throw css::lang::IndexOutOfBoundsException(
@@ -141,8 +140,7 @@ Paragraph::getAccessibleChild(sal_Int64)
 }
 
 // virtual
-css::uno::Reference< css::accessibility::XAccessible > SAL_CALL
-Paragraph::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> Paragraph::GetAccessibleParent()
 {
     ensureAlive();
     return m_xDocument;
@@ -1195,8 +1193,7 @@ sal_Int64 SAL_CALL Document::getAccessibleChildCount()
 }
 
 // virtual
-css::uno::Reference< css::accessibility::XAccessible > SAL_CALL
-Document::getAccessibleChild(sal_Int64 i)
+rtl::Reference<comphelper::OAccessible> Document::GetAccessibleChild(sal_Int64 i)
 {
     ::comphelper::OExternalLockGuard aGuard(this);
     if (i < 0 || o3tl::make_unsigned(i) >= m_nVisibleEnd - m_nVisibleBegin)

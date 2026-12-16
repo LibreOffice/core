@@ -139,7 +139,7 @@ sal_Int64 SAL_CALL AccessibleCell::getAccessibleChildCount()
 /** Forward the request to the shape.  Return the requested shape or throw
     an exception for a wrong index.
 */
-Reference<XAccessible> SAL_CALL AccessibleCell::getAccessibleChild (sal_Int64 nIndex)
+rtl::Reference<comphelper::OAccessible> AccessibleCell::GetAccessibleChild(sal_Int64 nIndex)
 {
     SolarMutexGuard aSolarGuard;
     ensureAlive();

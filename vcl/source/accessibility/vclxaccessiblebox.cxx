@@ -271,7 +271,7 @@ sal_Int64 VCLXAccessibleBox::implGetAccessibleChildCount()
     return nCount;
 }
 
-Reference<XAccessible> SAL_CALL VCLXAccessibleBox::getAccessibleChild (sal_Int64 i)
+rtl::Reference<comphelper::OAccessible> VCLXAccessibleBox::GetAccessibleChild(sal_Int64 i)
 {
     SolarMutexGuard aSolarGuard;
 

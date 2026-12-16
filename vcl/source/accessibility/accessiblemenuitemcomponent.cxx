@@ -293,19 +293,18 @@ sal_Int64 OAccessibleMenuItemComponent::getAccessibleChildCount()
     return 0;
 }
 
-
-Reference< XAccessible > OAccessibleMenuItemComponent::getAccessibleChild( sal_Int64 i )
+rtl::Reference<comphelper::OAccessible>
+OAccessibleMenuItemComponent::GetAccessibleChild(sal_Int64 i)
 {
     OExternalLockGuard aGuard( this );
 
     if ( i < 0 || i >= getAccessibleChildCount() )
         throw IndexOutOfBoundsException();
 
-    return Reference< XAccessible >();
+    return {};
 }
 
-
-Reference< XAccessible > OAccessibleMenuItemComponent::getAccessibleParent(  )
+rtl::Reference<comphelper::OAccessible> OAccessibleMenuItemComponent::GetAccessibleParent()
 {
     OExternalLockGuard aGuard( this );
 

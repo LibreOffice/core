@@ -164,8 +164,8 @@ sal_Int64 SAL_CALL AccessibleSlideSorterView::getAccessibleChildCount()
     return mpImpl->GetVisibleChildCount();
 }
 
-Reference<XAccessible > SAL_CALL
-    AccessibleSlideSorterView::getAccessibleChild (sal_Int64 nIndex)
+rtl::Reference<comphelper::OAccessible>
+AccessibleSlideSorterView::GetAccessibleChild(sal_Int64 nIndex)
 {
     ThrowIfDisposed();
     ::osl::MutexGuard aGuard (m_aMutex);
@@ -176,7 +176,7 @@ Reference<XAccessible > SAL_CALL
     return  mpImpl->GetVisibleChild(nIndex);
 }
 
-Reference<XAccessible > SAL_CALL AccessibleSlideSorterView::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> AccessibleSlideSorterView::GetAccessibleParent()
 {
     ThrowIfDisposed();
     const SolarMutexGuard aSolarGuard;

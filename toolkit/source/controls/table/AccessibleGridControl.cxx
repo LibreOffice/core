@@ -81,9 +81,8 @@ sal_Int64 SAL_CALL AccessibleGridControl::getAccessibleChildCount()
     return implGetAccessibleChildCount();
 }
 
-
-css::uno::Reference< css::accessibility::XAccessible > SAL_CALL
-AccessibleGridControl::getAccessibleChild( sal_Int64 nChildIndex )
+rtl::Reference<comphelper::OAccessible>
+AccessibleGridControl::GetAccessibleChild(sal_Int64 nChildIndex)
 {
     SolarMutexGuard aSolarGuard;
 

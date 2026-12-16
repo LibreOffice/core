@@ -195,7 +195,8 @@ SdrObject* SvxGraphCtrlAccessibleContext::getSdrObject( sal_Int64 nIndex )
     return mpPage->GetObj( nIndex );
 }
 
-Reference< XAccessible > SAL_CALL SvxGraphCtrlAccessibleContext::getAccessibleChild( sal_Int64 nIndex )
+rtl::Reference<comphelper::OAccessible>
+SvxGraphCtrlAccessibleContext::GetAccessibleChild(sal_Int64 nIndex)
 {
     ::SolarMutexGuard aGuard;
 
@@ -213,7 +214,7 @@ SvxGraphCtrlAccessibleContext::getAccessibleParentImpl() const
     return mpControl->GetDrawingArea()->get_accessible_parent();
 }
 
-Reference<XAccessible> SAL_CALL SvxGraphCtrlAccessibleContext::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> SvxGraphCtrlAccessibleContext::GetAccessibleParent()
 {
     return getAccessibleParentImpl();
 }

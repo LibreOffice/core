@@ -253,8 +253,7 @@ sal_Int64 VCLXAccessibleStatusBar::getAccessibleChildCount()
     return m_aAccessibleChildren.size();
 }
 
-
-Reference< XAccessible > VCLXAccessibleStatusBar::getAccessibleChild( sal_Int64 i )
+rtl::Reference<comphelper::OAccessible> VCLXAccessibleStatusBar::GetAccessibleChild(sal_Int64 i)
 {
     OExternalLockGuard aGuard( this );
 

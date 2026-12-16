@@ -155,12 +155,12 @@ sal_Int64 SAL_CALL VCLXAccessibleListItem::getAccessibleChildCount(  )
     return 0;
 }
 
-Reference< XAccessible > SAL_CALL VCLXAccessibleListItem::getAccessibleChild( sal_Int64 )
+rtl::Reference<comphelper::OAccessible> VCLXAccessibleListItem::GetAccessibleChild(sal_Int64)
 {
-    return Reference< XAccessible >();
+    return {};
 }
 
-Reference< XAccessible > SAL_CALL VCLXAccessibleListItem::getAccessibleParent(  )
+rtl::Reference<comphelper::OAccessible> VCLXAccessibleListItem::GetAccessibleParent()
 {
     SolarMutexGuard aSolarGuard;
 

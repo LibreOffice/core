@@ -54,7 +54,7 @@ sal_Int64 AccFrameSelector::getAccessibleChildCount(  )
     return mpFrameSel->GetEnabledBorderCount();
 }
 
-Reference< XAccessible > AccFrameSelector::getAccessibleChild( sal_Int64 i )
+rtl::Reference<comphelper::OAccessible> AccFrameSelector::GetAccessibleChild(sal_Int64 i)
 {
     SolarMutexGuard aGuard;
     IsValid();
@@ -68,7 +68,7 @@ Reference< XAccessible > AccFrameSelector::getAccessibleChild( sal_Int64 i )
     return pRet;
 }
 
-Reference< XAccessible > AccFrameSelector::getAccessibleParent(  )
+rtl::Reference<comphelper::OAccessible> AccFrameSelector::GetAccessibleParent()
 {
     SolarMutexGuard aGuard;
     IsValid();
@@ -232,12 +232,12 @@ sal_Int64 AccFrameSelectorChild::getAccessibleChildCount(  )
     return 0;
 }
 
-Reference< XAccessible > AccFrameSelectorChild::getAccessibleChild( sal_Int64 )
+rtl::Reference<comphelper::OAccessible> AccFrameSelectorChild::GetAccessibleChild(sal_Int64)
 {
     throw RuntimeException();
 }
 
-Reference< XAccessible > AccFrameSelectorChild::getAccessibleParent(  )
+rtl::Reference<comphelper::OAccessible> AccFrameSelectorChild::GetAccessibleParent()
 {
     SolarMutexGuard aGuard;
     IsValid();

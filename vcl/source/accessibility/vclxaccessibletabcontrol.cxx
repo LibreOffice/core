@@ -296,8 +296,7 @@ sal_Int64 VCLXAccessibleTabControl::getAccessibleChildCount()
     return m_aAccessibleChildren.size();
 }
 
-
-Reference< XAccessible > VCLXAccessibleTabControl::getAccessibleChild( sal_Int64 i )
+rtl::Reference<comphelper::OAccessible> VCLXAccessibleTabControl::GetAccessibleChild(sal_Int64 i)
 {
     OExternalLockGuard aGuard( this );
 

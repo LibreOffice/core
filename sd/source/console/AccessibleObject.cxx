@@ -89,8 +89,7 @@ sal_Int64 SAL_CALL AccessibleObject::getAccessibleChildCount()
     return maChildren.size();
 }
 
-Reference<XAccessible> SAL_CALL
-    AccessibleObject::getAccessibleChild (sal_Int64 nIndex)
+rtl::Reference<comphelper::OAccessible> AccessibleObject::GetAccessibleChild(sal_Int64 nIndex)
 {
     ensureAlive();
 
@@ -100,8 +99,7 @@ Reference<XAccessible> SAL_CALL
     return maChildren[nIndex];
 }
 
-Reference<XAccessible> SAL_CALL
-    AccessibleObject::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> AccessibleObject::GetAccessibleParent()
 {
     ensureAlive();
 

@@ -440,7 +440,8 @@ sal_Int64 SAL_CALL ScAccessiblePreviewTable::getAccessibleChildCount()
     return nRet;
 }
 
-uno::Reference< XAccessible > SAL_CALL ScAccessiblePreviewTable::getAccessibleChild( sal_Int64 nIndex )
+rtl::Reference<comphelper::OAccessible>
+ScAccessiblePreviewTable::GetAccessibleChild(sal_Int64 nIndex)
 {
     SolarMutexGuard aGuard;
     ensureAlive();
@@ -464,7 +465,11 @@ uno::Reference< XAccessible > SAL_CALL ScAccessiblePreviewTable::getAccessibleCh
     if ( !xRet.is() )
         throw lang::IndexOutOfBoundsException();
 
-    return xRet;
+    assert(dynamic_cast<comphelper::OAccessible*>(xRet.get())
+           && "Accessible is not an OAccessible");
+    return rtl::Reference<comphelper::OAccessible>(
+        static_cast<comphelper::OAccessible*>(xRet.get()));
+    ;
 }
 
 sal_Int64 SAL_CALL ScAccessiblePreviewTable::getAccessibleIndexInParent()

@@ -150,13 +150,12 @@ sal_Int64 SAL_CALL SmGraphicAccessible::getAccessibleChildCount()
     return 0;
 }
 
-Reference< XAccessible > SAL_CALL SmGraphicAccessible::getAccessibleChild(
-        sal_Int64 /*i*/ )
+rtl::Reference<comphelper::OAccessible> SmGraphicAccessible::GetAccessibleChild(sal_Int64 /*i*/)
 {
     throw IndexOutOfBoundsException();  // there is no child...
 }
 
-Reference< XAccessible > SAL_CALL SmGraphicAccessible::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> SmGraphicAccessible::GetAccessibleParent()
 {
     SolarMutexGuard aGuard;
     if (!pWin)

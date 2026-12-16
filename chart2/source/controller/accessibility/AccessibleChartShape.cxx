@@ -81,10 +81,10 @@ sal_Int64 AccessibleChartShape::getAccessibleChildCount()
     return nCount;
 }
 
-Reference< XAccessible > AccessibleChartShape::getAccessibleChild( sal_Int64 i )
+rtl::Reference<comphelper::OAccessible> AccessibleChartShape::GetAccessibleChild(sal_Int64 i)
 {
     if ( m_pAccShape.is() )
-        return m_pAccShape->getAccessibleChild(i);
+        return m_pAccShape->GetAccessibleChild(i);
 
     return {};
 }

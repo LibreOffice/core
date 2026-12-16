@@ -173,8 +173,7 @@ sal_Int64 AccessibleTabBar::getAccessibleChildCount()
     return m_aAccessibleChildren.size();
 }
 
-
-Reference< XAccessible > AccessibleTabBar::getAccessibleChild( sal_Int64 i )
+rtl::Reference<comphelper::OAccessible> AccessibleTabBar::GetAccessibleChild(sal_Int64 i)
 {
     OExternalLockGuard aGuard( this );
 
@@ -208,8 +207,7 @@ Reference< XAccessible > AccessibleTabBar::getAccessibleChild( sal_Int64 i )
     return pChild;
 }
 
-
-Reference< XAccessible > AccessibleTabBar::getAccessibleParent(  )
+rtl::Reference<comphelper::OAccessible> AccessibleTabBar::GetAccessibleParent()
 {
     OExternalLockGuard aGuard( this );
 

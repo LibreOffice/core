@@ -67,6 +67,17 @@ OAccessible::getAccessibleContext()
     return this;
 }
 
+css::uno::Reference<css::accessibility::XAccessible>
+    SAL_CALL OAccessible::getAccessibleChild(sal_Int64 i)
+{
+    return GetAccessibleChild(i);
+}
+
+css::uno::Reference<css::accessibility::XAccessible> SAL_CALL OAccessible::getAccessibleParent()
+{
+    return GetAccessibleParent();
+}
+
 void SAL_CALL
 OAccessible::addAccessibleEventListener(const Reference<XAccessibleEventListener>& _rxListener)
 {

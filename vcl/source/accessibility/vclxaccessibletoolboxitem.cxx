@@ -262,7 +262,7 @@ sal_Int64 SAL_CALL VCLXAccessibleToolBoxItem::getAccessibleChildCount(  )
     return m_pChild.is() ? 1 : 0;
 }
 
-Reference< XAccessible > SAL_CALL VCLXAccessibleToolBoxItem::getAccessibleChild( sal_Int64 i )
+rtl::Reference<comphelper::OAccessible> VCLXAccessibleToolBoxItem::GetAccessibleChild(sal_Int64 i)
 {
     OContextEntryGuard aGuard( this );
 
@@ -273,7 +273,7 @@ Reference< XAccessible > SAL_CALL VCLXAccessibleToolBoxItem::getAccessibleChild(
     return m_pChild;
 }
 
-Reference< XAccessible > SAL_CALL VCLXAccessibleToolBoxItem::getAccessibleParent(  )
+rtl::Reference<comphelper::OAccessible> VCLXAccessibleToolBoxItem::GetAccessibleParent()
 {
     OContextEntryGuard aGuard( this );
 

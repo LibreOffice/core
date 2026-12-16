@@ -360,8 +360,7 @@ sal_Int64 SAL_CALL AccessibleTableShape::getAccessibleChildCount( )
     return mxImpl->mxTable.is() ? static_cast<sal_Int64>(mxImpl->mxTable->getRowCount()) * static_cast<sal_Int64>(mxImpl->mxTable->getColumnCount()) : 0;
 }
 
-
-Reference< XAccessible > SAL_CALL AccessibleTableShape::getAccessibleChild( sal_Int64 i )
+rtl::Reference<comphelper::OAccessible> AccessibleTableShape::GetAccessibleChild(sal_Int64 i)
 {
     SolarMutexGuard aSolarGuard;
     ensureAlive();
@@ -958,12 +957,12 @@ sal_Int64 SAL_CALL AccessibleTableHeaderShape::getAccessibleChildCount( )
     return static_cast<sal_Int64>(getAccessibleRowCount()) * static_cast<sal_Int64>(getAccessibleColumnCount());
 }
 
-Reference< XAccessible > SAL_CALL AccessibleTableHeaderShape::getAccessibleChild( sal_Int64 i )
+rtl::Reference<comphelper::OAccessible> AccessibleTableHeaderShape::GetAccessibleChild(sal_Int64 i)
 {
-    return mpTable->getAccessibleChild( i );
+    return mpTable->GetAccessibleChild(i);
 }
 
-Reference< XAccessible > SAL_CALL AccessibleTableHeaderShape::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> AccessibleTableHeaderShape::GetAccessibleParent()
 {
     return {};
 }

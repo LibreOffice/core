@@ -530,8 +530,7 @@ sal_Int64 SAL_CALL SwAccessibleContext::getAccessibleChildCount()
     return m_isDisposing ? 0 : GetChildCount( *(GetMap()) );
 }
 
-uno::Reference< XAccessible> SAL_CALL
-    SwAccessibleContext::getAccessibleChild( sal_Int64 nIndex )
+rtl::Reference<comphelper::OAccessible> SwAccessibleContext::GetAccessibleChild(sal_Int64 nIndex)
 {
     SolarMutexGuard aGuard;
 
@@ -640,7 +639,7 @@ rtl::Reference< SwAccessibleContext> SwAccessibleContext::getAccessibleParentImp
     return xAcc;
 }
 
-uno::Reference< XAccessible> SAL_CALL SwAccessibleContext::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> SwAccessibleContext::GetAccessibleParent()
 {
     SolarMutexGuard aGuard;
 

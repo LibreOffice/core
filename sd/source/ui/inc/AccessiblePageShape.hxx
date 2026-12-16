@@ -67,8 +67,7 @@ public:
         @throws IndexOutOfBoundsException
             Throws always an exception because there are no children.
     */
-    virtual css::uno::Reference<css::accessibility::XAccessible> SAL_CALL
-        getAccessibleChild (sal_Int64 nIndex) override;
+    virtual rtl::Reference<comphelper::OAccessible> GetAccessibleChild(sal_Int64 nIndex) override;
 
     // OAccessible
     virtual css::awt::Rectangle implGetBounds() override;

@@ -44,7 +44,7 @@ public:
     VCLXAccessibleTabPageWindow(vcl::Window* pWindow);
 
     // XAccessibleContext
-    virtual css::uno::Reference< css::accessibility::XAccessible > SAL_CALL getAccessibleParent(  ) override;
+    virtual rtl::Reference<comphelper::OAccessible> GetAccessibleParent() override;
     virtual sal_Int64 SAL_CALL getAccessibleIndexInParent(  ) override;
 };
 

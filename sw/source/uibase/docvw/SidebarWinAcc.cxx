@@ -47,7 +47,7 @@ void SidebarWinAccessible::ChangeSidebarItem(const SwAnnotationItem& rSidebarIte
     mpAnchorFrame = rSidebarItem.maLayoutInfo.mpAnchorFrame;
 }
 
-css::uno::Reference<css::accessibility::XAccessible> SidebarWinAccessible::getAccessibleParent()
+rtl::Reference<comphelper::OAccessible> SidebarWinAccessible::GetAccessibleParent()
 {
     SolarMutexGuard aGuard;
 

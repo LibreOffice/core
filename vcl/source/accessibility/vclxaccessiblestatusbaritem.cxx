@@ -195,14 +195,12 @@ sal_Int64 VCLXAccessibleStatusBarItem::getAccessibleChildCount()
     return 0;
 }
 
-
-Reference< XAccessible > VCLXAccessibleStatusBarItem::getAccessibleChild( sal_Int64 )
+rtl::Reference<comphelper::OAccessible> VCLXAccessibleStatusBarItem::GetAccessibleChild(sal_Int64)
 {
     throw IndexOutOfBoundsException();
 }
 
-
-Reference< XAccessible > VCLXAccessibleStatusBarItem::getAccessibleParent(  )
+rtl::Reference<comphelper::OAccessible> VCLXAccessibleStatusBarItem::GetAccessibleParent()
 {
     OExternalLockGuard aGuard( this );
 
