@@ -516,13 +516,14 @@ rtl::Reference<comphelper::OAccessible> AccessibleControlShape::GetAccessibleChi
                    "accessible already dead! How this!");
         if (isAlive() && m_pControlAccessible.is())
         {
-            Reference<XAccessible> xInnerChild(m_pControlAccessible->getAccessibleChild(i));
-            OSL_ENSURE(xInnerChild.is(), "AccessibleControlShape::getAccessibleChild: control "
+            rtl::Reference<comphelper::OAccessible> pInnerChild(
+                m_pControlAccessible->GetAccessibleChild(i));
+            OSL_ENSURE(pInnerChild.is(), "AccessibleControlShape::GetAccessibleChild: control "
                                          "accessible returned nonsense!");
-            if ( xInnerChild.is() )
+            if (pInnerChild.is())
             {
                 // we need to wrap this inner child into an own implementation
-                pChild = m_pChildManager->getAccessibleWrapperFor(xInnerChild);
+                pChild = m_pChildManager->getAccessibleWrapperFor(pInnerChild);
             }
         }
     }
