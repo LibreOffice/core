@@ -31,6 +31,7 @@
 #include <sfx2/dispatch.hxx>
 #include <sfx2/docfile.hxx>
 #include <tools/json_writer.hxx>
+#include <vcl/region.hxx>
 #include <vcl/virdev.hxx>
 #include <unotxdoc.hxx>
 
@@ -1157,6 +1158,43 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testSilentPrintOfMasterDocWaitsForLin
         sections->getTextSections()->getByName(u"Present"_ustr), uno::UNO_QUERY_THROW);
     CPPUNIT_ASSERT_EQUAL(u"Cached text of the present chapter"_ustr,
                          section->getAnchor()->getString());
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testTdf174835HideLastSection)
+{
+    // Create a document whose last two paragraphs are in a section:
+    createDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    setupLibreOfficeKitViewCallback(pWrtShell->GetSfxViewShell());
+    pWrtShell->Insert(u"a"_ustr);
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"b"_ustr);
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"c"_ustr);
+    pWrtShell->Left(SwCursorSkipMode::Chars, /*bSelect=*/true, 3, /*bBasicCall=*/false);
+    SwSectionData aNewSection(SectionType::Content, UIName(u"Section"_ustr));
+    const SwSection* pSection = pWrtShell->InsertSection(aNewSection);
+    Scheduler::ProcessEventsToIdle();
+    auto pPage = static_cast<SwPageFrame*>(pWrtShell->GetLayout()->GetLower());
+    const SwFrame* pSectionFrame = pPage->FindBodyCont()->Lower()->GetNext();
+    CPPUNIT_ASSERT(pSectionFrame->IsSctFrame());
+    CPPUNIT_ASSERT_GREATER(SwTwips(0), pSectionFrame->getFrameArea().Height());
+    vcl::Region aUninvalidated(pSectionFrame->getFrameArea().SVRect());
+    m_aInvalidationList.clear();
+
+    // When hiding the section:
+    SwSectionData aData(*pSection);
+    aData.SetHidden(true);
+    pWrtShell->UpdateSection(pWrtShell->GetSectionFormatPos(*pSection->GetFormat()), aData);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the area it took is repainted:
+    for (const tools::Rectangle& rInvalidation : m_aInvalidationList)
+        aUninvalidated.Exclude(rInvalidation);
+    // Without the fix, this failed with
+    // - Expected: EMPTY
+    // - Actual  : 9972x552@(1418,1694)
+    CPPUNIT_ASSERT_EQUAL(tools::Rectangle(), aUninvalidated.GetBoundRect());
 }
 
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testRemoteDocumentUpdatesNoLinks)

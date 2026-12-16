@@ -1751,6 +1751,8 @@ void SwFrame::MakeValidZeroHeight()
         aRectFnSet.SetHeight(area, 0);
         if (GetUpper())
             GetUpper()->InvalidateSize();
+        if (!GetNext() && IsRetoucheFrame())
+            SetRetouche(); // repaint the vacated area
     }
     setFrameAreaSizeValid(true);
     setFramePrintAreaValid(true);
