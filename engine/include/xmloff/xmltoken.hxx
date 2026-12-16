@@ -3662,6 +3662,7 @@ namespace xmloff::token {
         XML_MORPH_BY_WORD,
         XML_MORPH_BY_CHARACTER,
         XML_DRAPE,
+        XML_CURTAINS,
 
         XML_TOKEN_END
     };

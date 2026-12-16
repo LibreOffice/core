@@ -340,6 +340,7 @@ const SvXMLEnumMapEntry<sal_Int16> aAnimations_EnumMap_TransitionSubTypeExt[] =
     { XML_MORPH_BY_WORD,        TransitionSubType::MORPHBYWORD },
     { XML_MORPH_BY_CHARACTER,   TransitionSubType::MORPHBYCHARACTER },
     { XML_DRAPE,                TransitionSubType::DRAPE },
+    { XML_CURTAINS,             TransitionSubType::CURTAINS },
 
     { XML_TOKEN_INVALID, 0 }
 };
@@ -359,6 +360,10 @@ sal_Int16 getTransitionSubTypeFallback(sal_Int16 nSubtype)
         case TransitionSubType::DRAPE:
             // Turn down: the new slide comes down from the top, over the old one.
             return TransitionSubType::TOPRIGHT;
+        case TransitionSubType::CURTAINS:
+            // Vertical venetian blinds: the old slide turns away in vertical strips, similar to the
+            // folds of the curtains.
+            return TransitionSubType::BOTTOMLEFT;
     }
     return nSubtype;
 }

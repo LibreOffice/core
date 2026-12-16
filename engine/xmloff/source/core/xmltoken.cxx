@@ -3664,6 +3664,7 @@ namespace xmloff::token {
         TOKEN( "morphByWord",                     XML_MORPH_BY_WORD ),
         TOKEN( "morphByCharacter",                XML_MORPH_BY_CHARACTER ),
         TOKEN( "drape",                           XML_DRAPE ),
+        TOKEN( "curtains",                        XML_CURTAINS ),
 
 #if OSL_DEBUG_LEVEL > 0
         { 0, nullptr, std::nullopt,               XML_TOKEN_END }
