@@ -1139,7 +1139,10 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         // A page on the account's site starts the first load of a window it opened.
         let isOpenerOnSite = isNewWindow && !hasShownPage && sourceOrigin != nil && sourceOrigin == integratorOrigin
         let isLoadOfThisWindow = isMainFrameLoad || isOpenerOnSite
-        let isSignInRedirect = isSignIn && !isWithinSite && isLoadingProvisionally && isLoadOfThisWindow
+        // A script or a meta refresh of the shown page that moves it on counts as a redirect too:
+        let isPageRedirect = type == .other && isMainFrameLoad
+        let isRedirect = isLoadingProvisionally || isPageRedirect
+        let isSignInRedirect = isSignIn && !isWithinSite && isRedirect && isLoadOfThisWindow
         let isProvider = signInProvider != nil && targetOrigin == signInProvider
         if isSignInRedirect || isProvider {
             decisionHandler(.cancel)
