@@ -10,6 +10,7 @@
 $(eval $(call gb_CppunitTest_CppunitTest,svx_seclabel))
 
 $(eval $(call gb_CppunitTest_add_exception_objects,svx_seclabel, \
+    svx/qa/unit/LabelChangeTest \
     svx/qa/unit/SpifPolicyTest \
     svx/qa/unit/StanagLabelTest \
 ))

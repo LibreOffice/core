@@ -288,6 +288,7 @@ LabelSummary readLabelSummary(const uno::Reference<frame::XModel>& xModel)
     if (readLabel(xModel, aLabel))
     {
         aSummary.aClassification = aLabel.aClassification;
+        aSummary.aCategories = aLabel.aCategories;
         aSummary.aMarking = markingOf(aLabel);
     }
     return aSummary;

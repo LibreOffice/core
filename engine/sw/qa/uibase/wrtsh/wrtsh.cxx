@@ -1526,8 +1526,10 @@ private:
     uno::Reference<frame::XModel> m_xModel;
 };
 
-/// Applies the label rClassification, with the marking rClassification, as the dialog does.
-void applyLabel(LabelTarget& rTarget, const OUString& rClassification)
+/// Applies the label rClassification, with the marking rClassification and the countries
+/// rReleasableTo, as the dialog does.
+void applyLabel(LabelTarget& rTarget, const OUString& rClassification,
+                const std::vector<OUString>& rReleasableTo = {})
 {
     svx::seclabel::StanagLabel aLabel;
     aLabel.aPolicyName = u"Test Policy"_ustr;
@@ -1536,6 +1538,14 @@ void applyLabel(LabelTarget& rTarget, const OUString& rClassification)
     aLabel.aCreationDateTime = u"2026-12-12T10:00:00Z"_ustr;
     aLabel.aReviewDateTime = u"2027-12-12T10:00:00Z"_ustr;
     aLabel.aMarking = rClassification;
+    if (!rReleasableTo.empty())
+    {
+        svx::seclabel::StanagCategory aCategory;
+        aCategory.aTagName = u"Releasable To"_ustr;
+        aCategory.aType = u"PERMISSIVE"_ustr;
+        aCategory.aValues = rReleasableTo;
+        aLabel.aCategories.push_back(aCategory);
+    }
     const uno::Reference<frame::XModel> xModel = rTarget.getModel();
     svx::seclabel::editInUndoStep(rTarget, xModel, [&] {
         svx::seclabel::storeLabelPart(
@@ -1546,6 +1556,24 @@ void applyLabel(LabelTarget& rTarget, const OUString& rClassification)
         aPlacement.aMarking = rClassification;
         rTarget.applyMarking(aPlacement);
     });
+}
+
+/// The countries of the Releasable To category of the label of xModel, space-joined.
+OUString releasableTo(const uno::Reference<frame::XModel>& xModel)
+{
+    OUString aCountries;
+    for (const auto& rCategory : svx::seclabel::readLabelSummary(xModel).aCategories)
+    {
+        if (rCategory.aTagName != "Releasable To")
+            continue;
+        for (const auto& rValue : rCategory.aValues)
+        {
+            if (!aCountries.isEmpty())
+                aCountries += " ";
+            aCountries += rValue;
+        }
+    }
+    return aCountries;
 }
 }
 
@@ -1562,9 +1590,10 @@ CPPUNIT_TEST_FIXTURE(Test, testSecurityLabelUndoRestoresLabel)
     applyLabel(aTarget, u"OFFICIAL"_ustr);
     const svx::seclabel::LabelPart aOfficialPart = svx::seclabel::readLabelPart(xModel);
 
-    // When the label is changed to SECRET:
-    applyLabel(aTarget, u"SECRET"_ustr);
+    // When the label is changed to SECRET, releasable to GBR:
+    applyLabel(aTarget, u"SECRET"_ustr, { u"GBR"_ustr });
     CPPUNIT_ASSERT_EQUAL(u"SECRET"_ustr, svx::seclabel::readLabelSummary(xModel).aClassification);
+    CPPUNIT_ASSERT_EQUAL(u"GBR"_ustr, releasableTo(xModel));
     CPPUNIT_ASSERT_EQUAL(u"SECRET"_ustr, getHeaderString());
 
     // Then one undo puts back the stored label part of OFFICIAL and its marking:
@@ -1572,11 +1601,13 @@ CPPUNIT_TEST_FIXTURE(Test, testSecurityLabelUndoRestoresLabel)
     const svx::seclabel::LabelPart aPart = svx::seclabel::readLabelPart(xModel);
     CPPUNIT_ASSERT_EQUAL(aOfficialPart.xBinding, aPart.xBinding);
     CPPUNIT_ASSERT_EQUAL(aOfficialPart.nIndex, aPart.nIndex);
+    CPPUNIT_ASSERT_EQUAL(OUString(), releasableTo(xModel));
     CPPUNIT_ASSERT_EQUAL(u"OFFICIAL"_ustr, getHeaderString());
 
     // And redo puts back SECRET:
     dispatchCommand(mxComponent, u".uno:Redo"_ustr, {});
     CPPUNIT_ASSERT_EQUAL(u"SECRET"_ustr, svx::seclabel::readLabelSummary(xModel).aClassification);
+    CPPUNIT_ASSERT_EQUAL(u"GBR"_ustr, releasableTo(xModel));
     CPPUNIT_ASSERT_EQUAL(u"SECRET"_ustr, getHeaderString());
 
     // And undoing both changes leaves no label:

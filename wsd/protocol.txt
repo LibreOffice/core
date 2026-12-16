@@ -2045,7 +2045,14 @@ statechanged: <key>=<value>
             "classification":<new classification, empty on removed>,
             "marking":<new visual marking, empty on removed>,
             "oldClassification":<prior classification, empty on applied>,
-            "oldMarking":<prior visual marking, empty on applied>}}
+            "oldMarking":<prior visual marking, empty on applied>,
+            "label":<new label, {} on removed>,
+            "oldLabel":<prior label, {} on applied>}}
+
+    A label is a JSON object with its classification and its categories, each with its name
+    and values, for example:
+
+        {"classification":"SECRET","categories":[{"tagName":"Releasable To","values":["GBR"]}]}
 
     The client updates its banner from "marking" and, for an action-bearing change,
     posts a Security_Label_Changed message to the host integration (see the SDK

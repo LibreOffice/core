@@ -44,8 +44,10 @@ struct LabelChange
     /// "applied" (no prior label), "changed" (prior label replaced), or "removed".
     OUString aAction;
     OUString aClassification; ///< the new classification (empty on removed)
+    std::vector<StanagCategory> aCategories; ///< the new categories (empty on removed)
     OUString aMarking; ///< the new visual marking (empty on removed)
     OUString aOldClassification; ///< the prior classification (empty on applied)
+    std::vector<StanagCategory> aOldCategories; ///< the prior categories (empty on applied)
     OUString aOldMarking; ///< the prior visual marking (empty on applied)
 };
 
@@ -57,6 +59,9 @@ struct LabelChange
 /// removed when rAfter is no label, changed otherwise.
 SVXCORE_DLLPUBLIC LabelChange makeLabelChange(const LabelSummary& rBefore,
                                               const LabelSummary& rAfter);
+
+/// The .uno:SecurityLabel state message for rChange, as notifyLabelChange sends it.
+SVXCORE_DLLPUBLIC OString makeLabelChangeMessage(const LabelChange& rChange);
 
 /// Sends rChange to the clients of the document of rView as the state of .uno:SecurityLabel. The
 /// banner of every client and the Security_Label_Changed postMessage follow it. Nothing is sent

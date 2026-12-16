@@ -16,6 +16,29 @@
 
 namespace svx::seclabel
 {
+namespace
+{
+// The label as an object, which has no keys when there is no label.
+void putLabel(tools::JsonWriter& rJson, std::string_view aName, const OUString& rClassification,
+              const std::vector<StanagCategory>& rCategories)
+{
+    auto aLabel = rJson.startNode(aName);
+    if (rClassification.isEmpty())
+        return;
+
+    rJson.put("classification", rClassification);
+    auto aArray = rJson.startArray("categories");
+    for (const auto& rCategory : rCategories)
+    {
+        auto aCategory = rJson.startStruct();
+        rJson.put("tagName", rCategory.aTagName);
+        auto aValues = rJson.startArray("values");
+        for (const auto& rValue : rCategory.aValues)
+            rJson.putSimpleValue(rValue);
+    }
+}
+}
+
 SecurityLabelTarget::~SecurityLabelTarget() {}
 
 LabelChange makeLabelChange(const LabelSummary& rBefore, const LabelSummary& rAfter)
@@ -28,20 +51,20 @@ LabelChange makeLabelChange(const LabelSummary& rBefore, const LabelSummary& rAf
     else
         aChange.aAction = u"changed"_ustr;
     aChange.aClassification = rAfter.aClassification;
+    aChange.aCategories = rAfter.aCategories;
     aChange.aMarking = rAfter.aMarking;
     aChange.aOldClassification = rBefore.aClassification;
+    aChange.aOldCategories = rBefore.aCategories;
     aChange.aOldMarking = rBefore.aMarking;
     return aChange;
 }
 
-void notifyLabelChange(SfxViewShell& rView, const LabelChange& rChange)
+OString makeLabelChangeMessage(const LabelChange& rChange)
 {
-    if (!comphelper::COKit::isActive())
-        return;
-
     // The enriched .uno:SecurityLabel statechanged payload: the browser banner reads
     // state.marking (empty => hide) and fires a Security_Label_Changed postMessage from
-    // state.action + old/new. wsd broadcasts this to every session.
+    // state.action + old/new. wsd broadcasts this to every session. label and oldLabel hold the
+    // whole label, for readers that need more than its marking.
     tools::JsonWriter aJson;
     aJson.put("commandName", ".uno:SecurityLabel");
     {
@@ -49,10 +72,20 @@ void notifyLabelChange(SfxViewShell& rView, const LabelChange& rChange)
         aJson.put("action", rChange.aAction);
         aJson.put("marking", rChange.aMarking);
         aJson.put("classification", rChange.aClassification);
+        putLabel(aJson, "label", rChange.aClassification, rChange.aCategories);
         aJson.put("oldMarking", rChange.aOldMarking);
         aJson.put("oldClassification", rChange.aOldClassification);
+        putLabel(aJson, "oldLabel", rChange.aOldClassification, rChange.aOldCategories);
     }
-    rView.viewCallback(COKitCallbackType::STATE_CHANGED, aJson.finishAndGetAsOString());
+    return aJson.finishAndGetAsOString();
+}
+
+void notifyLabelChange(SfxViewShell& rView, const LabelChange& rChange)
+{
+    if (!comphelper::COKit::isActive())
+        return;
+
+    rView.viewCallback(COKitCallbackType::STATE_CHANGED, makeLabelChangeMessage(rChange));
 }
 }
 

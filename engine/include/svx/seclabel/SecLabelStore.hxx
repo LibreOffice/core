@@ -80,15 +80,16 @@ SVXCORE_DLLPUBLIC bool readLabel(const cpo::uno::Reference<css::frame::XModel>& 
 /// source of the on-load banner marking, so it matches the dialog's live preview.
 SVXCORE_DLLPUBLIC OUString readMarking(const cpo::uno::Reference<css::frame::XModel>& xModel);
 
-/// The classification and the visual marking of the label of a document, both empty when the
-/// document has no label.
+/// The classification, the categories and the visual marking of the label of a document, all
+/// empty when the document has no label.
 struct LabelSummary
 {
     OUString aClassification;
+    std::vector<StanagCategory> aCategories;
     OUString aMarking; ///< as readMarking gives it
 };
 
-/// The classification and the visual marking of the label of xModel's document.
+/// The classification, the categories and the visual marking of the label of xModel's document.
 SVXCORE_DLLPUBLIC LabelSummary
 readLabelSummary(const cpo::uno::Reference<css::frame::XModel>& xModel);
 
