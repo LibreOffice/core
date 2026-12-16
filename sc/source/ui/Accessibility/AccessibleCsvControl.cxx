@@ -806,7 +806,7 @@ Reference<XAccessible> ScAccessibleCsvGrid::getAccessibleCell(sal_Int32 nRow, sa
 {
     sal_Int64 nIndex = implGetIndex(nRow, nColumn);
 
-    XAccessibleSet::iterator aI = maAccessibleChildren.lower_bound(nIndex);
+    auto aI = maAccessibleChildren.lower_bound(nIndex);
     if (aI != maAccessibleChildren.end() && !(maAccessibleChildren.key_comp()(nIndex, aI->first)))
     {
         // key already exists
@@ -814,7 +814,7 @@ Reference<XAccessible> ScAccessibleCsvGrid::getAccessibleCell(sal_Int32 nRow, sa
     }
     // key does not exist
     rtl::Reference<ScAccessibleCsvCell> xNew = implCreateCellObj(nRow, nColumn);
-    maAccessibleChildren.insert(aI, XAccessibleSet::value_type(nIndex, xNew));
+    maAccessibleChildren.insert(aI, {nIndex, xNew});
     return xNew;
 }
 

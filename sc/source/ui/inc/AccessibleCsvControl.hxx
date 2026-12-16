@@ -213,11 +213,8 @@ class ScAccessibleCsvGrid final
                                          css::accessibility::XAccessibleTable,
                                          css::accessibility::XAccessibleSelection>
 {
-protected:
-    typedef std::map< sal_Int64, rtl::Reference<ScAccessibleCsvCell> > XAccessibleSet;
-
 private:
-    XAccessibleSet maAccessibleChildren;
+    std::map<sal_Int64, rtl::Reference<ScAccessibleCsvCell>> maAccessibleChildren;
 
 public:
     explicit                    ScAccessibleCsvGrid( ScCsvGrid& rGrid );
