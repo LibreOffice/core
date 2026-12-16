@@ -94,14 +94,10 @@ void AccessibleChartElement::InitTextEdit()
 // ________ AccessibleBase::XAccessibleContext ________
 Reference< XAccessible > AccessibleChartElement::ImplGetAccessibleChildById( sal_Int64 i ) const
 {
-    Reference< XAccessible > xResult;
-
     if( m_bHasText )
-        xResult.set( m_xTextHelper->getAccessibleChild( i ));
-    else
-        xResult.set( AccessibleBase::ImplGetAccessibleChildById( i ));
+        return m_xTextHelper->getAccessibleChild(i);
 
-    return xResult;
+    return AccessibleBase::ImplGetAccessibleChildById(i);
 }
 
 sal_Int64 AccessibleChartElement::ImplGetAccessibleChildCount() const
