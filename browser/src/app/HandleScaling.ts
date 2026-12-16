@@ -24,13 +24,16 @@ class HandleScaling {
 	/*
 		Whether the drag keeps the ratio between width and height. Control and Shift together
 		ask for it, and for an image or a video they ask for the opposite, because keeping the
-		ratio is what those do on their own.
+		ratio is what those do on their own. A selection with a fixed aspect ratio, such as a QR
+		code, keeps it whatever the keys say.
 	*/
 	public static keepsRatio(
 		event: MouseEvent | undefined,
 		cropMode: boolean,
 	): boolean {
 		if (cropMode) return false;
+
+		if (GraphicSelection.extraInfo?.isAspectRatioFixed === true) return true;
 
 		/*
 			Where the client draws the drag itself, Shift is the key, as it is in the office: a

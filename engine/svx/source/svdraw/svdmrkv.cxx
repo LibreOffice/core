@@ -1212,6 +1212,11 @@ void SdrMarkView::SetMarkHandlesForKit(tools::Rectangle const & rRect, const Sfx
                     }
                 }
                 aExtraInfo.append(", \"isResizable\": " + OString::boolean(!bResizeProtect));
+
+                // Every resize of the selection keeps its aspect ratio when a marked object
+                // has a fixed one.
+                aExtraInfo.append(", \"isAspectRatioFixed\": "
+                                  + OString::boolean(IsAspectRatioFixed()));
             }
 
             if (bIsChart)
