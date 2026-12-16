@@ -167,7 +167,8 @@ describe(['tagdesktop'], 'Writer images for the reader', { testIsolation: false 
 		cy.realPress(['Shift', 'F4']);
 		cy.cGet('#a11y-jump-status').should('have.text', NAME + ' selected. ');
 		cy.realPress(['Shift', 'F10']);
-		cy.cGet('[id^="jsd-context-menu-entry-"]').should('be.visible');
+		// the arrow keys count from the first entry, which takes the focus when the menu opens
+		cy.cGet('[id^="jsd-context-menu-entry-"][role="option"]').first().should('have.focus');
 		// the entry with a submenu, by its position among the entries
 		cy.cGet('[id^="jsd-context-menu-entry-"][aria-haspopup="true"]').first()
 			.invoke('attr', 'id').then(function (id) {
