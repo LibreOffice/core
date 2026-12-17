@@ -99,10 +99,6 @@ public:
     virtual sal_Int32 SAL_CALL getHyperLinkIndex( sal_Int32 nCharIndex ) override;
 
     SwAccessibleMap *GetAccessibleMap(){ return GetMap();}
-
-public:
-    virtual css::uno::Reference< css::accessibility::XAccessibleRelationSet> SAL_CALL
-        getAccessibleRelationSet() override;
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

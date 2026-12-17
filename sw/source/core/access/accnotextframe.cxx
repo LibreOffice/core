@@ -258,9 +258,4 @@ sal_Int32 SAL_CALL SwAccessibleNoTextFrame::getHyperLinkIndex( sal_Int32 )
     return 0;
 }
 
-uno::Reference<XAccessibleRelationSet> SAL_CALL SwAccessibleNoTextFrame::getAccessibleRelationSet( )
-{
-    return new AccessibleRelationSetHelper();
-}
-
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
