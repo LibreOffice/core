@@ -368,7 +368,14 @@ void NumberingToolBoxControl::initialize( const cpo::uno::Sequence< cpo::uno::An
     ToolBoxItemId nId;
     if (getToolboxId(nId, &pToolBox))
     {
-        ToolBoxItemBits nBits = mePageType == NumberingPageType::OUTLINE
+        // A presentation or a drawing numbers one text object at a time, so the outline button
+        // both applies the first preset and opens the gallery, as the bullet and the number
+        // buttons do. Elsewhere it opens the gallery alone, because an outline there joins the
+        // list around it and a plain click would change the levels of that whole list.
+        const bool bOneTextObject
+            = m_sModuleName == "com.sun.star.presentation.PresentationDocument"
+              || m_sModuleName == "com.sun.star.drawing.DrawingDocument";
+        ToolBoxItemBits nBits = mePageType == NumberingPageType::OUTLINE && !bOneTextObject
                                     ? ToolBoxItemBits::DROPDOWNONLY
                                     : ToolBoxItemBits::DROPDOWN;
         pToolBox->SetItemBits( nId, pToolBox->GetItemBits( nId ) | nBits );
