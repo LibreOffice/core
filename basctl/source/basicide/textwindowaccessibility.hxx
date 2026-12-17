@@ -403,8 +403,8 @@ public:
 
     sal_Int32 retrieveParagraphLineWithCursor( Paragraph const * pParagraph );
 
-    css::uno::Reference< css::accessibility::XAccessibleRelationSet >
-    retrieveParagraphRelationSet( Paragraph const * pParagraph );
+    rtl::Reference<utl::AccessibleRelationSetHelper>
+    retrieveParagraphRelationSet(Paragraph const* pParagraph);
 
 private:
     virtual sal_Int64 SAL_CALL getAccessibleChildCount() override;

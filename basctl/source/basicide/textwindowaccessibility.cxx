@@ -1158,9 +1158,8 @@ sal_Int32 Document::retrieveParagraphLineWithCursor( Paragraph const * pParagrap
         ? m_rView.GetLineNumberOfCursorInSelection() : -1;
 }
 
-
-css::uno::Reference< css::accessibility::XAccessibleRelationSet >
-Document::retrieveParagraphRelationSet( Paragraph const * pParagraph )
+rtl::Reference<utl::AccessibleRelationSetHelper>
+Document::retrieveParagraphRelationSet(Paragraph const* pParagraph)
 {
     ::osl::MutexGuard aInternalGuard( GetMutex() );
 
