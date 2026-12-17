@@ -2648,7 +2648,6 @@ dbaccess/source/ui/inc/TableGrantCtrl.hxx
 dbaccess/source/ui/inc/TableRow.hxx
 dbaccess/source/ui/inc/TableRowExchange.hxx
 dbaccess/source/ui/inc/TableWindow.hxx
-dbaccess/source/ui/inc/TableWindowAccess.hxx
 dbaccess/source/ui/inc/TableWindowData.hxx
 dbaccess/source/ui/inc/TableWindowListBox.hxx
 dbaccess/source/ui/inc/TableWindowTitle.hxx
@@ -2776,7 +2775,6 @@ dbaccess/source/ui/querydesign/TableConnectionData.cxx
 dbaccess/source/ui/querydesign/TableFieldDescription.cxx
 dbaccess/source/ui/querydesign/TableFieldInfo.hxx
 dbaccess/source/ui/querydesign/TableWindow.cxx
-dbaccess/source/ui/querydesign/TableWindowAccess.cxx
 dbaccess/source/ui/querydesign/TableWindowData.cxx
 dbaccess/source/ui/querydesign/TableWindowTitle.cxx
 dbaccess/source/ui/querydesign/limitboxcontroller.cxx

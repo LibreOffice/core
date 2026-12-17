@@ -31,193 +31,204 @@
 
 namespace dbaui
 {
-    using namespace ::com::sun::star::accessibility;
-    using namespace ::com::sun::star::uno;
-    using namespace ::com::sun::star::lang;
-    using namespace ::com::sun::star;
+using namespace ::com::sun::star::accessibility;
+using namespace ::com::sun::star::uno;
+using namespace ::com::sun::star::lang;
+using namespace ::com::sun::star;
 
-    OTableWindowAccess::OTableWindowAccess(OTableWindow* _pTable)
-        :ImplInheritanceHelper(_pTable)
-        ,m_pTable(_pTable)
+OTableWindowAccess::OTableWindowAccess(OTableWindow* _pTable)
+    : ImplInheritanceHelper(_pTable)
+    , m_pTable(_pTable)
+{
+}
+
+void SAL_CALL OTableWindowAccess::disposing()
+{
+    m_pTable = nullptr;
+    VCLXAccessibleComponent::disposing();
+}
+
+void OTableWindowAccess::ProcessWindowEvent(const VclWindowEvent& rVclWindowEvent)
+{
+    if (rVclWindowEvent.GetId() == VclEventId::ObjectDying)
     {
-    }
-    void SAL_CALL OTableWindowAccess::disposing()
-    {
+        ::osl::MutexGuard aGuard(m_aMutex);
         m_pTable = nullptr;
-        VCLXAccessibleComponent::disposing();
-    }
-    void OTableWindowAccess::ProcessWindowEvent( const VclWindowEvent& rVclWindowEvent )
-    {
-        if ( rVclWindowEvent.GetId() == VclEventId::ObjectDying )
-        {
-            ::osl::MutexGuard aGuard( m_aMutex );
-            m_pTable = nullptr;
-        }
-
-        VCLXAccessibleComponent::ProcessWindowEvent( rVclWindowEvent );
     }
 
-    // XAccessibleContext
-    sal_Int64 SAL_CALL OTableWindowAccess::getAccessibleChildCount(  )
+    VCLXAccessibleComponent::ProcessWindowEvent(rVclWindowEvent);
+}
+
+// XAccessibleContext
+sal_Int64 SAL_CALL OTableWindowAccess::getAccessibleChildCount()
+{
+    ::osl::MutexGuard aGuard(m_aMutex);
+    sal_Int64 nCount = 0;
+    if (m_pTable)
     {
-        ::osl::MutexGuard aGuard( m_aMutex );
-        sal_Int64 nCount = 0;
-        if(m_pTable)
-        {
+        ++nCount;
+        if (m_pTable->GetListBox())
             ++nCount;
-            if(m_pTable->GetListBox())
-                ++nCount;
-        }
-        return nCount;
     }
-    rtl::Reference<comphelper::OAccessible> OTableWindowAccess::GetAccessibleChild(sal_Int64 i)
+    return nCount;
+}
+
+rtl::Reference<comphelper::OAccessible> OTableWindowAccess::GetAccessibleChild(sal_Int64 i)
+{
+    ::osl::MutexGuard aGuard(m_aMutex);
+    rtl::Reference<comphelper::OAccessible> pRet;
+    if (m_pTable && !m_pTable->isDisposed())
     {
-        ::osl::MutexGuard aGuard( m_aMutex );
-        rtl::Reference<comphelper::OAccessible> pRet;
-        if (m_pTable && !m_pTable->isDisposed())
+        switch (i)
         {
-            switch(i)
+            case 0:
             {
-                case 0:
-                {
-                    VclPtr<OTableWindowTitle> xCtrl(m_pTable->GetTitleCtrl());
-                    if (xCtrl)
-                        pRet = xCtrl->GetAccessible();
-                    break;
-                }
-                case 1:
-                {
-                    VclPtr<OTableWindowListBox> xCtrl(m_pTable->GetListBox());
-                    if (xCtrl)
-                        pRet = xCtrl->GetAccessible();
-                    break;
-                }
-                default:
-                    throw IndexOutOfBoundsException();
+                VclPtr<OTableWindowTitle> xCtrl(m_pTable->GetTitleCtrl());
+                if (xCtrl)
+                    pRet = xCtrl->GetAccessible();
+                break;
             }
-        }
-        return pRet;
-    }
-    sal_Int64 SAL_CALL OTableWindowAccess::getAccessibleIndexInParent(  )
-    {
-        ::osl::MutexGuard aGuard( m_aMutex  );
-        sal_Int64 nIndex = -1;
-        if( m_pTable )
-        {
-            // search the position of our table window in the table window map
-            bool bFoundElem = false;
-            for (auto const& tabWin : m_pTable->getTableView()->GetTabWinMap())
+            case 1:
             {
-                if (tabWin.second == m_pTable)
-                {
-                    bFoundElem = true;
-                    break;
-                }
-                ++nIndex;
+                VclPtr<OTableWindowListBox> xCtrl(m_pTable->GetListBox());
+                if (xCtrl)
+                    pRet = xCtrl->GetAccessible();
+                break;
             }
-            nIndex = bFoundElem? nIndex : -1;
+            default:
+                throw IndexOutOfBoundsException();
         }
-        return nIndex;
     }
-    sal_Int16 SAL_CALL OTableWindowAccess::getAccessibleRole(  )
+    return pRet;
+}
+
+sal_Int64 SAL_CALL OTableWindowAccess::getAccessibleIndexInParent()
+{
+    ::osl::MutexGuard aGuard(m_aMutex);
+    sal_Int64 nIndex = -1;
+    if (m_pTable)
     {
-        return AccessibleRole::PANEL; // ? or may be an AccessibleRole::WINDOW
-    }
-    Reference< XAccessibleRelationSet > SAL_CALL OTableWindowAccess::getAccessibleRelationSet(  )
-    {
-        ::osl::MutexGuard aGuard( m_aMutex  );
-        return this;
-    }
-    // XAccessibleComponent
-    Reference< XAccessible > SAL_CALL OTableWindowAccess::getAccessibleAtPoint( const awt::Point& _aPoint )
-    {
-        ::osl::MutexGuard aGuard( m_aMutex  );
-        rtl::Reference<comphelper::OAccessible> pRet;
-        if(m_pTable && !m_pTable->isDisposed())
+        // search the position of our table window in the table window map
+        bool bFoundElem = false;
+        for (auto const& tabWin : m_pTable->getTableView()->GetTabWinMap())
         {
-            AbsoluteScreenPixelPoint aPoint(_aPoint.X,_aPoint.Y);
-            AbsoluteScreenPixelRectangle aRect(m_pTable->GetDesktopRectPixel());
-            if( aRect.Contains(aPoint) )
-                pRet = this;
-            else if( m_pTable->GetListBox()->GetDesktopRectPixel().Contains(aPoint))
-                pRet = m_pTable->GetListBox()->GetAccessible();
-        }
-        return pRet;
-    }
-    rtl::Reference<comphelper::OAccessible> OTableWindowAccess::getParentChild(sal_Int64 _nIndex)
-    {
-        rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
-        if (pParent.is())
-            return pParent->GetAccessibleChild(_nIndex);
-
-        return {};
-    }
-
-    sal_Int32 SAL_CALL OTableWindowAccess::getRelationCount(  )
-    {
-        ::osl::MutexGuard aGuard( m_aMutex  );
-        return m_pTable ? m_pTable->getTableView()->getConnectionCount(m_pTable) : sal_Int32(0);
-    }
-    AccessibleRelation SAL_CALL OTableWindowAccess::getRelation( sal_Int32 nIndex )
-    {
-        ::osl::MutexGuard aGuard( m_aMutex  );
-        if( nIndex < 0 || nIndex >= getRelationCount() )
-            throw IndexOutOfBoundsException();
-
-        AccessibleRelation aRet;
-        if( m_pTable )
-        {
-            OJoinTableView* pView = m_pTable->getTableView();
-            auto aIter = pView->getTableConnections(m_pTable) + nIndex;
-            aRet.TargetSet = { getParentChild(aIter - pView->getTableConnections().begin()) };
-            aRet.RelationType = AccessibleRelationType_CONTROLLER_FOR;
-        }
-        return aRet;
-    }
-    sal_Bool SAL_CALL OTableWindowAccess::containsRelation(AccessibleRelationType eRelationType)
-    {
-        ::osl::MutexGuard aGuard( m_aMutex  );
-        return AccessibleRelationType_CONTROLLER_FOR == eRelationType
-                &&  m_pTable && m_pTable->getTableView()->ExistsAConn(m_pTable);
-    }
-    AccessibleRelation SAL_CALL OTableWindowAccess::getRelationByType(AccessibleRelationType eRelationType)
-    {
-        ::osl::MutexGuard aGuard( m_aMutex  );
-        if (AccessibleRelationType_CONTROLLER_FOR == eRelationType && m_pTable)
-        {
-            OJoinTableView* pView = m_pTable->getTableView();
-            const auto& rConnectionList = pView->getTableConnections();
-
-            auto aIter = pView->getTableConnections(m_pTable);
-            auto aEnd = rConnectionList.end();
-            std::vector< Reference<css::accessibility::XAccessible> > aRelations;
-            aRelations.reserve(5); // just guessing
-            // TODO JNA aIter comes from pView->getTableConnections(m_pTable)
-            // and aEnd comes from pView->getTableConnections().end()
-            for (; aIter != aEnd ; ++aIter )
+            if (tabWin.second == m_pTable)
             {
-                uno::Reference<css::accessibility::XAccessible> xAccessible(
-                    getParentChild(aIter - rConnectionList.begin()));
-                aRelations.push_back(xAccessible);
+                bFoundElem = true;
+                break;
             }
-
-            return AccessibleRelation(AccessibleRelationType_CONTROLLER_FOR,
-                                      comphelper::containerToSequence(aRelations));
+            ++nIndex;
         }
-        return AccessibleRelation();
+        nIndex = bFoundElem ? nIndex : -1;
     }
-    OUString SAL_CALL OTableWindowAccess::getTitledBorderText(  )
+    return nIndex;
+}
+
+sal_Int16 SAL_CALL OTableWindowAccess::getAccessibleRole()
+{
+    return AccessibleRole::PANEL; // ? or may be an AccessibleRole::WINDOW
+}
+
+Reference<XAccessibleRelationSet> SAL_CALL OTableWindowAccess::getAccessibleRelationSet()
+{
+    ::osl::MutexGuard aGuard(m_aMutex);
+    return this;
+}
+
+// XAccessibleComponent
+Reference<XAccessible> SAL_CALL OTableWindowAccess::getAccessibleAtPoint(const awt::Point& _aPoint)
+{
+    ::osl::MutexGuard aGuard(m_aMutex);
+    rtl::Reference<comphelper::OAccessible> pRet;
+    if (m_pTable && !m_pTable->isDisposed())
     {
-        return getAccessibleName(  );
+        AbsoluteScreenPixelPoint aPoint(_aPoint.X, _aPoint.Y);
+        AbsoluteScreenPixelRectangle aRect(m_pTable->GetDesktopRectPixel());
+        if (aRect.Contains(aPoint))
+            pRet = this;
+        else if (m_pTable->GetListBox()->GetDesktopRectPixel().Contains(aPoint))
+            pRet = m_pTable->GetListBox()->GetAccessible();
     }
-    OUString SAL_CALL OTableWindowAccess::getAccessibleName(  )
+    return pRet;
+}
+
+rtl::Reference<comphelper::OAccessible> OTableWindowAccess::getParentChild(sal_Int64 _nIndex)
+{
+    rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
+    if (pParent.is())
+        return pParent->GetAccessibleChild(_nIndex);
+
+    return {};
+}
+
+sal_Int32 SAL_CALL OTableWindowAccess::getRelationCount()
+{
+    ::osl::MutexGuard aGuard(m_aMutex);
+    return m_pTable ? m_pTable->getTableView()->getConnectionCount(m_pTable) : sal_Int32(0);
+}
+
+AccessibleRelation SAL_CALL OTableWindowAccess::getRelation(sal_Int32 nIndex)
+{
+    ::osl::MutexGuard aGuard(m_aMutex);
+    if (nIndex < 0 || nIndex >= getRelationCount())
+        throw IndexOutOfBoundsException();
+
+    AccessibleRelation aRet;
+    if (m_pTable)
     {
-        ::osl::MutexGuard aGuard( m_aMutex  );
-        OUString sAccessibleName;
-        if ( m_pTable )
-            sAccessibleName = m_pTable->getTitle();
-        return sAccessibleName;
+        OJoinTableView* pView = m_pTable->getTableView();
+        auto aIter = pView->getTableConnections(m_pTable) + nIndex;
+        aRet.TargetSet = { getParentChild(aIter - pView->getTableConnections().begin()) };
+        aRet.RelationType = AccessibleRelationType_CONTROLLER_FOR;
     }
+    return aRet;
+}
+
+sal_Bool SAL_CALL OTableWindowAccess::containsRelation(AccessibleRelationType eRelationType)
+{
+    ::osl::MutexGuard aGuard(m_aMutex);
+    return AccessibleRelationType_CONTROLLER_FOR == eRelationType && m_pTable
+           && m_pTable->getTableView()->ExistsAConn(m_pTable);
+}
+
+AccessibleRelation SAL_CALL
+OTableWindowAccess::getRelationByType(AccessibleRelationType eRelationType)
+{
+    ::osl::MutexGuard aGuard(m_aMutex);
+    if (AccessibleRelationType_CONTROLLER_FOR == eRelationType && m_pTable)
+    {
+        OJoinTableView* pView = m_pTable->getTableView();
+        const auto& rConnectionList = pView->getTableConnections();
+
+        auto aIter = pView->getTableConnections(m_pTable);
+        auto aEnd = rConnectionList.end();
+        std::vector<Reference<css::accessibility::XAccessible>> aRelations;
+        aRelations.reserve(5); // just guessing
+        // TODO JNA aIter comes from pView->getTableConnections(m_pTable)
+        // and aEnd comes from pView->getTableConnections().end()
+        for (; aIter != aEnd; ++aIter)
+        {
+            uno::Reference<css::accessibility::XAccessible> xAccessible(
+                getParentChild(aIter - rConnectionList.begin()));
+            aRelations.push_back(xAccessible);
+        }
+
+        return AccessibleRelation(AccessibleRelationType_CONTROLLER_FOR,
+                                  comphelper::containerToSequence(aRelations));
+    }
+    return AccessibleRelation();
+}
+
+OUString SAL_CALL OTableWindowAccess::getTitledBorderText() { return getAccessibleName(); }
+
+OUString SAL_CALL OTableWindowAccess::getAccessibleName()
+{
+    ::osl::MutexGuard aGuard(m_aMutex);
+    OUString sAccessibleName;
+    if (m_pTable)
+        sAccessibleName = m_pTable->getTitle();
+    return sAccessibleName;
+}
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
