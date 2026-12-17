@@ -61,13 +61,6 @@ AccessibleRelationSetHelper::~AccessibleRelationSetHelper()
 {
 }
 
-//=====  XAccessibleRelationSet  ==============================================
-
-    /** Returns the number of relations in this relation set.
-
-        @return
-            Returns the number of relations or zero if there are none.
-    */
 sal_Int32 SAL_CALL
     AccessibleRelationSetHelper::getRelationCount(  )
 {
@@ -76,19 +69,6 @@ sal_Int32 SAL_CALL
     return maRelations.size();
 }
 
-    /** Returns the relation of this relation set that is specified by
-        the given index.
-
-        @param nIndex
-            This index specifies the relation to return.
-
-        @return
-            For a valid index, i.e. inside the range 0 to the number of
-            relations minus one, the returned value is the requested
-            relation.  If the index is invalid then the returned relation
-            has the type INVALID.
-
-    */
  AccessibleRelation SAL_CALL
         AccessibleRelationSetHelper::getRelation( sal_Int32 nIndex )
 {
@@ -100,18 +80,6 @@ sal_Int32 SAL_CALL
     return maRelations[nIndex];
 }
 
-    /** Tests whether the relation set contains a relation matching the
-        specified key.
-
-        @param eRelationType
-            The type of relation to look for in this set of relations.  This
-            has to be one of the constants of
-            <type>AccessibleRelationType</type>.
-
-        @return
-            Returns <TRUE/> if there is a (at least one) relation of the
-            given type and <FALSE/> if there is no such relation in the set.
-    */
 sal_Bool SAL_CALL
     AccessibleRelationSetHelper::containsRelation(AccessibleRelationType eRelationType)
 {
@@ -122,16 +90,6 @@ sal_Bool SAL_CALL
     return relationByType.RelationType != defaultRelation.RelationType;
 }
 
-    /** Retrieve and return the relation with the given relation type.
-
-        @param eRelationType
-            The type of the relation to return.
-
-        @return
-            If a relation with the given type could be found, then (a copy
-            of) this relation is returned.  Otherwise a relation with the
-            type INVALID is returned.
-    */
 AccessibleRelation SAL_CALL
         AccessibleRelationSetHelper::getRelationByType(AccessibleRelationType eRelationType)
 {
