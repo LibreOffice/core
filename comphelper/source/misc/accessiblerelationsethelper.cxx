@@ -26,21 +26,6 @@
 
 using namespace ::com::sun::star;
 
-namespace
-{
-css::accessibility::AccessibleRelation
-lcl_getRelationByType(std::vector<css::accessibility::AccessibleRelation>& raRelations,
-                      AccessibleRelationType eRelationType)
-{
-    for (const auto& aRelation : raRelations)
-    {
-        if (aRelation.RelationType == eRelationType)
-            return aRelation;
-    }
-    return css::accessibility::AccessibleRelation();
-}
-}
-
 AccessibleRelationSetHelper::AccessibleRelationSetHelper ()
 {
 }
@@ -95,7 +80,12 @@ AccessibleRelationSetHelper::getRelationByType(AccessibleRelationType eRelationT
 {
     std::scoped_lock aGuard (maMutex);
 
-    return lcl_getRelationByType(maRelations, eRelationType);
+    for (const auto& rRelation : maRelations)
+    {
+        if (rRelation.RelationType == eRelationType)
+            return rRelation;
+    }
+    return css::accessibility::AccessibleRelation();
 }
 
 void AccessibleRelationSetHelper::AddRelation(
