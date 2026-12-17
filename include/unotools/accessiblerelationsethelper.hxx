@@ -62,12 +62,6 @@ public:
     /// @throws uno::RuntimeException
     void AddRelation(const css::accessibility::AccessibleRelation& rRelation);
 
-    //=====  XTypeProvider  ===================================================
-
-    /** Returns a sequence of all supported interfaces.
-    */
-    virtual css::uno::Sequence<css::uno::Type> SAL_CALL getTypes() override;
-
 private:
     /// Mutex guarding this object.
     mutable std::mutex maMutex;

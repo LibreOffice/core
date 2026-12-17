@@ -155,15 +155,4 @@ void AccessibleRelationSetHelper::AddRelation(const AccessibleRelation& rRelatio
     maRelations.push_back(rRelation);
 }
 
-//=====  XTypeProvider  =======================================================
-
-uno::Sequence< css::uno::Type> AccessibleRelationSetHelper::getTypes()
-{
-    static const uno::Sequence< css::uno::Type> aTypes {
-        cppu::UnoType<XAccessibleRelationSet>::get(),
-        cppu::UnoType<lang::XTypeProvider>::get()
-    };
-    return aTypes;
-}
-
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
