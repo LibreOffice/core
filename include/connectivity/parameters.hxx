@@ -81,6 +81,10 @@ namespace dbtools
         {
             /// the type of the parameter
             ParameterClassification     eType;
+
+            /// the original detail column name for column-based links
+            OUString sDetailColumnName;
+
             /// the column object for this parameter, as returned by the query composer
             css::uno::Reference< css::beans::XPropertySet >
                                         xComposerColumn;
