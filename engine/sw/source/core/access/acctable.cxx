@@ -78,7 +78,7 @@ class SwAccessibleTableData_Impl
     Int32Set_Impl   maRows;
     Int32Set_Impl   maColumns;
     Point   maTabFramePos;
-    const SwTabFrame *mpTabFrame;
+    const SwTableFrame *mpTabFrame;
     bool mbIsInPagePreview;
     bool mbOnlyTableColumnHeader;
 
@@ -100,7 +100,7 @@ class SwAccessibleTableData_Impl
 public:
     // #i77106# - add third optional parameter <bOnlyTableColumnHeader>, default value <false>
     SwAccessibleTableData_Impl( SwAccessibleMap& rAccMap,
-                                const SwTabFrame *pTabFrame,
+                                const SwTableFrame *pTabFrame,
                                 bool bIsInPagePreview,
                                 bool bOnlyTableColumnHeader = false );
 
@@ -330,7 +330,7 @@ bool SwAccessibleTableData_Impl::CompareExtents(
 }
 
 SwAccessibleTableData_Impl::SwAccessibleTableData_Impl( SwAccessibleMap& rAccMap,
-                                                        const SwTabFrame *pTabFrame,
+                                                        const SwTableFrame *pTabFrame,
                                                         bool bIsInPagePreview,
                                                         bool bOnlyTableColumnHeader )
     : mrAccMap( rAccMap )
@@ -572,14 +572,14 @@ void SwAccessibleTable::GetStates( sal_Int64& rStateSet )
 
 SwAccessibleTable::SwAccessibleTable(
         std::shared_ptr<SwAccessibleMap> const& pInitMap,
-        const SwTabFrame* pTabFrame  ) :
+        const SwTableFrame* pTabFrame  ) :
     SwAccessibleTable_BASE( pInitMap, AccessibleRole::TABLE, pTabFrame )
 {
     const SwFrameFormat* pFrameFormat = pTabFrame->GetFormat();
     StartListening(const_cast<SwFrameFormat*>(pFrameFormat)->GetNotifier());
     SetName( pFrameFormat->GetName().toString() + "-" + OUString::number( pTabFrame->GetPhyPageNum() ) );
 
-    const OUString sArg1( static_cast< const SwTabFrame * >( GetFrame() )->GetFormat()->GetName().toString() );
+    const OUString sArg1( static_cast< const SwTableFrame * >( GetFrame() )->GetFormat()->GetName().toString() );
     const OUString sArg2( GetFormattedPageNumber() );
 
     m_sDesc = GetResource( STR_ACCESS_TABLE_DESC, &sArg1, &sArg2 );
@@ -595,7 +595,7 @@ SwAccessibleTable::~SwAccessibleTable()
 
 void SwAccessibleTable::Notify(const SfxHint& rHint)
 {
-    const SwTabFrame* pTabFrame = static_cast<const SwTabFrame*>(GetFrame());
+    const SwTableFrame* pTabFrame = static_cast<const SwTableFrame*>(GetFrame());
     if(rHint.GetId() == SfxHintId::Dying)
     {
         EndListeningAll();
@@ -629,7 +629,7 @@ void SwAccessibleTable::Notify(const SfxHint& rHint)
 // #i77106#
 std::unique_ptr<SwAccessibleTableData_Impl> SwAccessibleTable::CreateNewTableData()
 {
-    const SwTabFrame* pTabFrame = static_cast<const SwTabFrame*>( GetFrame() );
+    const SwTableFrame* pTabFrame = static_cast<const SwTableFrame*>( GetFrame() );
     return std::unique_ptr<SwAccessibleTableData_Impl>(new SwAccessibleTableData_Impl( *GetMap(), pTabFrame, IsInPagePreview() ));
 }
 
@@ -813,7 +813,7 @@ uno::Reference< XAccessibleTable >
     // if no column header exists.
     rtl::Reference<SwAccessibleTableColHeaders> pTableColHeaders =
         new SwAccessibleTableColHeaders(GetMap()->shared_from_this(),
-                    static_cast<const SwTabFrame *>(GetFrame()));
+                    static_cast<const SwTableFrame *>(GetFrame()));
     if ( pTableColHeaders->getAccessibleChildCount() <= 0 )
     {
         return uno::Reference< XAccessibleTable >();
@@ -954,7 +954,7 @@ OUString SwAccessibleTable::getExtendedAttributes()
     // Writer gives each page's piece of a split table its own accessible, and
     // counts among its rows the heading rows it repeats and the rest of a row
     // split across the page break.
-    const SwTabFrame* pTabFrame = static_cast<const SwTabFrame*>(GetFrame());
+    const SwTableFrame* pTabFrame = static_cast<const SwTableFrame*>(GetFrame());
     if (!pTabFrame || !pTabFrame->IsFollow())
         return OUString();
 
@@ -965,7 +965,7 @@ OUString SwAccessibleTable::getExtendedAttributes()
          pLower = pLower->GetNext())
         ++nRepeated;
 
-    const SwTabFrame* pMaster = pTabFrame->FindMaster();
+    const SwTableFrame* pMaster = pTabFrame->FindMaster();
     return "continued-from-previous-page:true;repeated-heading-rows:" + OUString::number(nRepeated)
            + ";"
            + (pMaster && pMaster->HasFollowFlowLine() ? u"continued-row:true;"_ustr : OUString());
@@ -1534,7 +1534,7 @@ bool SwAccessibleTable::unselectColumn( sal_Int32 column )
 // #i77106# - implementation of class <SwAccessibleTableColHeaders>
 SwAccessibleTableColHeaders::SwAccessibleTableColHeaders(
         std::shared_ptr<SwAccessibleMap> const& pMap,
-        const SwTabFrame *const pTabFrame)
+        const SwTableFrame *const pTabFrame)
     : SwAccessibleTable(pMap, pTabFrame)
 {
     SolarMutexGuard aGuard;
@@ -1554,7 +1554,7 @@ SwAccessibleTableColHeaders::SwAccessibleTableColHeaders(
 
 std::unique_ptr<SwAccessibleTableData_Impl> SwAccessibleTableColHeaders::CreateNewTableData()
 {
-    const SwTabFrame* pTabFrame = static_cast<const SwTabFrame*>( GetFrame() );
+    const SwTableFrame* pTabFrame = static_cast<const SwTableFrame*>( GetFrame() );
     return std::unique_ptr<SwAccessibleTableData_Impl>(new SwAccessibleTableData_Impl( *(GetMap()), pTabFrame, IsInPagePreview(), true ));
 }
 
@@ -1571,7 +1571,7 @@ sal_Int64 SwAccessibleTableColHeaders::getAccessibleChildCount()
 
     sal_Int32 nCount = 0;
 
-    const SwTabFrame* pTabFrame = static_cast<const SwTabFrame*>( GetFrame() );
+    const SwTableFrame* pTabFrame = static_cast<const SwTableFrame*>( GetFrame() );
     const SwAccessibleChildSList aVisList( GetVisArea(), *pTabFrame, *(GetMap()) );
     SwAccessibleChildSList::const_iterator aIter( aVisList.begin() );
     while( aIter != aVisList.end() )

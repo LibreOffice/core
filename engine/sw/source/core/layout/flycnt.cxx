@@ -1607,7 +1607,7 @@ SwLayoutFrame *SwFrame::GetNextFlyLeaf( MakePageType eMakePage )
         // The anchor is in a section.
         if (pFlyAnchor)
         {
-            SwTabFrame* pFlyAnchorTab = pFlyAnchor->FindTabFrame();
+            SwTableFrame* pFlyAnchorTab = pFlyAnchor->FindTabFrame();
             if (pFlyAnchorTab)
             {
                 // The anchor is in table as well.
@@ -1629,7 +1629,7 @@ SwLayoutFrame *SwFrame::GetNextFlyLeaf( MakePageType eMakePage )
     else if (IsTabFrame())
     {
         // If we're in a table, try to find the next frame of the table's last content.
-        SwFrame* pContent = static_cast<SwTabFrame*>(this)->FindLastContentOrTable();
+        SwFrame* pContent = static_cast<SwTableFrame*>(this)->FindLastContentOrTable();
         pLayLeaf = pContent ? pContent->GetUpper() : nullptr;
     }
     else
@@ -1695,7 +1695,7 @@ SwLayoutFrame *SwFrame::GetNextFlyLeaf( MakePageType eMakePage )
                 {
                     // We found a next leaf in a next body frame, which is in an inline table. Make
                     // sure we won't insert the follow anchor inside the table, but before it.
-                    SwTabFrame* pTabFrame = pLayLeaf->FindTabFrame();
+                    SwTableFrame* pTabFrame = pLayLeaf->FindTabFrame();
                     pLayLeaf = pTabFrame->GetUpper();
                 }
 

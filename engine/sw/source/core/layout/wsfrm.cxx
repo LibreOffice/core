@@ -474,7 +474,7 @@ void SwFlyFrame::CheckDirection( bool bVert )
         SwFrame::CheckDirection( bVert );
 }
 
-void SwTabFrame::CheckDirection( bool bVert )
+void SwTableFrame::CheckDirection( bool bVert )
 {
     const SwFrameFormat* pFormat = GetFormat();
     if( pFormat )
@@ -622,7 +622,7 @@ void SwFrame::UpdateAttrFrame( const SfxPoolItem *pOld, const SfxPoolItem *pNew,
                 bool bInFollowFlowRow = nullptr != IsInFollowFlowRow();
                 if ( bInFollowFlowRow || nullptr != IsInSplitTableRow() )
                 {
-                    SwTabFrame* pTab = FindTabFrame();
+                    SwTableFrame* pTab = FindTabFrame();
                     if ( bInFollowFlowRow )
                         pTab = pTab->FindMaster();
                     pTab->SetRemoveFollowFlowLinePending( true );
@@ -1228,7 +1228,7 @@ void SwContentFrame::Cut()
         }
     }
 
-    SwTabFrame* pMasterTab(nullptr);
+    SwTableFrame* pMasterTab(nullptr);
     pFrame = GetIndNext();
     if( pFrame )
     {
@@ -1310,7 +1310,7 @@ void SwContentFrame::Cut()
             // of removing the follow flow line.
             if ( IsInTab() )
             {
-                SwTabFrame* pThisTab = FindTabFrame();
+                SwTableFrame* pThisTab = FindTabFrame();
                 if (pThisTab && pThisTab->IsFollow())
                 {
                     pMasterTab = pThisTab->FindMaster();
@@ -1583,7 +1583,7 @@ SwTwips SwFrame::Grow(SwTwips nDist, SwResizeLimitReason& reason, bool bTst, boo
     if (IsCellFrame())
     {
         const SwCellFrame* pThisCell = static_cast<const SwCellFrame*>(this);
-        const SwTabFrame* pTab = FindTabFrame();
+        const SwTableFrame* pTab = FindTabFrame();
 
         // NEW TABLES
         if ( pTab->IsVertical() != IsVertical() ||
@@ -1628,7 +1628,7 @@ SwTwips SwFrame::Shrink( SwTwips nDist, bool bTst, bool bInfo )
             if (IsCellFrame())
             {
                 const SwCellFrame* pThisCell = static_cast<const SwCellFrame*>(this);
-                const SwTabFrame* pTab = FindTabFrame();
+                const SwTableFrame* pTab = FindTabFrame();
 
                 // NEW TABLES
                 if ( (pTab && pTab->IsVertical() != IsVertical()) ||
@@ -2236,7 +2236,7 @@ SwTwips SwContentFrame::GrowFrame(SwTwips nDist, SwResizeLimitReason& reason, bo
             }
         }
 
-        SwTabFrame *pTab = (nOld && IsInTab()) ? FindTabFrame() : nullptr;
+        SwTableFrame *pTab = (nOld && IsInTab()) ? FindTabFrame() : nullptr;
         if (pTab)
         {
             SwDocShell* pShell = pTab->GetFormat()->GetDoc().GetDocShell();
@@ -2336,7 +2336,7 @@ SwTwips SwContentFrame::ShrinkFrame( SwTwips nDist, bool bTst, bool bInfo )
         }
 
         nDist = nRstHeight;
-        SwTabFrame *pTab = IsInTab() ? FindTabFrame() : nullptr;
+        SwTableFrame *pTab = IsInTab() ? FindTabFrame() : nullptr;
         if (pTab)
         {
             SwDocShell* pShell = pTab->GetFormat()->GetDoc().GetDocShell();
@@ -3076,7 +3076,7 @@ SwTwips SwLayoutFrame::ShrinkFrame( SwTwips nDist, bool bTst, bool bInfo )
         // section: prevent shrinking the section smaller than the contained
         // table.
         if (IsTabFrame()
-            && static_cast<SwTabFrame*>(this)->IsRebuildLastLine()
+            && static_cast<SwTableFrame*>(this)->IsRebuildLastLine()
             && pToShrink == GetUpper()
             && pToShrink->IsSectionFrame()) // not required for page body, unsure about others
         {
@@ -3125,14 +3125,14 @@ SwTwips SwLayoutFrame::ShrinkFrame( SwTwips nDist, bool bTst, bool bInfo )
             if ( GetNext()->IsContentFrame() )
                 GetNext()->InvalidatePage( pPage );
             if ( IsTabFrame() )
-                static_cast<SwTabFrame*>(this)->SetComplete();
+                static_cast<SwTableFrame*>(this)->SetComplete();
         }
         else
         {   if ( IsRetoucheFrame() )
                 SetRetouche();
             if ( IsTabFrame() )
             {
-                static_cast<SwTabFrame*>(this)->SetComplete();
+                static_cast<SwTableFrame*>(this)->SetComplete();
                 if ( Lower() )  // Can also be in the Join and be empty!
                     InvalidateNextPos();
             }
@@ -4296,7 +4296,7 @@ static SwContentFrame* lcl_InvalidateSection( SwFrame *pCnt, SwInvalidateFlags n
     return pRet;
 }
 
-static SwContentFrame* lcl_InvalidateTable( SwTabFrame *pTable, SwInvalidateFlags nInv )
+static SwContentFrame* lcl_InvalidateTable( SwTableFrame *pTable, SwInvalidateFlags nInv )
 {
     if( ( nInv & SwInvalidateFlags::Section ) && pTable->IsInSct() )
         lcl_InvalidateSection( pTable, nInv );

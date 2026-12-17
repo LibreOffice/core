@@ -199,7 +199,7 @@ void SwAccessibleCell::InvalidateCursorPos_()
 
     const SwFrame *pParent = GetParent( SwAccessibleChild(GetFrame()), IsInPagePreview() );
     assert(pParent->IsTabFrame());
-    const SwTabFrame *pTabFrame = static_cast< const SwTabFrame * >( pParent );
+    const SwTableFrame *pTabFrame = static_cast< const SwTableFrame * >( pParent );
     if( pTabFrame->IsFollow() )
         pTabFrame = pTabFrame->FindMaster();
 

@@ -1083,8 +1083,8 @@ CPPUNIT_TEST_FIXTURE(SwCoreLayoutTest, testPageRemoveFlyTable)
     SwCursor* pCursor = pWrtShell->GetCursor();
     SwTextNode* pTextNode = pCursor->GetPoint()->GetNode().GetTextNode();
     SwFrame* pTextFrame = pTextNode->getLayoutFrame(nullptr);
-    SwTabFrame* pInnerTable = pTextFrame->FindTabFrame();
-    SwTabFrame* pOuterTable = pInnerTable->GetUpper()->FindTabFrame();
+    SwTableFrame* pInnerTable = pTextFrame->FindTabFrame();
+    SwTableFrame* pOuterTable = pInnerTable->GetUpper()->FindTabFrame();
     tools::Long nActual = pOuterTable->getFramePrintArea().Top();
     // Without the accompanying fix in place, this test would have failed with:
     // - Expected: 0

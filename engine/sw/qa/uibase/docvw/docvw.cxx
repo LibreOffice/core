@@ -509,7 +509,7 @@ CPPUNIT_TEST_FIXTURE(Test, testClickBesideTableRowWithChangeBarFollowsPointer)
     pWrtShell->SetRedlineFlagsAndCheckInsMode(RedlineFlags::On | RedlineFlags::ShowMask);
     pWrtShell->Insert(u"Inserted"_ustr);
     const SwFrame* pCellText = pWrtShell->GetCurrFrame();
-    const SwTabFrame* pTable = pCellText->FindTabFrame();
+    const SwTableFrame* pTable = pCellText->FindTabFrame();
     const SwTwips nTableLeft = pTable->getFrameArea().Left();
 
     // When clicking 1 to 20 pixels left of the table:

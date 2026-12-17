@@ -2924,7 +2924,7 @@ const SwRangeRedline* SwCursorShell::GetRedlineAtChangeBar(const Point& rDocPos,
 
     // The change bars of a table are beside the whole table, so the change can be in any cell of
     // the row.
-    const SwTabFrame* pTable = pFrame->FindTabFrame();
+    const SwTableFrame* pTable = pFrame->FindTabFrame();
     if (!pTable)
         return nullptr;
 

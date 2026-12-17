@@ -30,7 +30,7 @@ class SwAttrSetChg;
 /// What is left to try for a first table row that a footnote left too little space for
 enum class SwFootnoteRescue;
 
-enum class SwTabFrameInvFlags : sal_uInt8
+enum class SwTableFrameInvFlags : sal_uInt8
 {
     NONE = 0x00,
     InvalidatePrt = 0x02,
@@ -43,11 +43,11 @@ enum class SwTabFrameInvFlags : sal_uInt8
 };
 
 namespace o3tl {
-    template<> struct typed_flags<SwTabFrameInvFlags> : is_typed_flags<SwTabFrameInvFlags, 0xfe> {};
+    template<> struct typed_flags<SwTableFrameInvFlags> : is_typed_flags<SwTableFrameInvFlags, 0xfe> {};
 }
 
-/// SwTabFrame is one table in the document layout, containing rows (which contain cells).
-class SW_DLLPUBLIC SwTabFrame final: public SwLayoutFrame, public SwFlowFrame
+/// SwTableFrame is one table in the document layout, containing rows (which contain cells).
+class SW_DLLPUBLIC SwTableFrame final: public SwLayoutFrame, public SwFlowFrame
 {
     friend void CalcContent( SwLayoutFrame *pLay, bool bNoColl );
 
@@ -82,7 +82,7 @@ class SW_DLLPUBLIC SwTabFrame final: public SwLayoutFrame, public SwFlowFrame
                                 //  want any notification to the master table
 
     bool m_bRestrictTableGrowth :1;     // Usually, the table may grow infinitely,
-                                        // as the table can be split in SwTabFrame::MakeAll
+                                        // as the table can be split in SwTableFrame::MakeAll
                                         // In MakeAll, this flag is set to indicate that
                                         // the table may only grow inside its upper. This
                                         // is necessary, in order to let the text flow into
@@ -116,36 +116,36 @@ class SW_DLLPUBLIC SwTabFrame final: public SwLayoutFrame, public SwFlowFrame
 
     void UpdateAttr_(
         const SfxPoolItem*,
-        const SfxPoolItem*, SwTabFrameInvFlags &,
+        const SfxPoolItem*, SwTableFrameInvFlags &,
         SwAttrSetChg *pa = nullptr,
         SwAttrSetChg *pb = nullptr );
-    void Invalidate(SwTabFrameInvFlags);
+    void Invalidate(SwTableFrameInvFlags);
     void HandleTableHeadlineChange();
 
     virtual bool ShouldBwdMoved( SwLayoutFrame *pNewUpper, bool &rReformat ) override;
 
     virtual void DestroyImpl() override;
-    virtual ~SwTabFrame() override;
+    virtual ~SwTableFrame() override;
 
     virtual void MakeAll(vcl::RenderContext* pRenderContext) override;
     virtual void Format( vcl::RenderContext* pRenderContext, const SwBorderAttrs *pAttrs = nullptr ) override;
     virtual void SwClientNotify(const SwModify&, const SfxHint&) override;
     // only changes the Framesize, not the PrtArea size
     virtual SwTwips GrowFrame(SwTwips, SwResizeLimitReason&, bool bTst, bool bInfo) override;
-    virtual const SwTabFrame* DynCastTabFrame() const override { return this; }
+    virtual const SwTableFrame* DynCastTabFrame() const override { return this; }
 
 public:
-    SwTabFrame( SwTable &, SwFrame* );  // calling RegistFlys always after creation _and_pasting!
-    SwTabFrame( SwTabFrame & ); // _only_ for the creation of follows
+    SwTableFrame( SwTable &, SwFrame* );  // calling RegistFlys always after creation _and_pasting!
+    SwTableFrame( SwTableFrame & ); // _only_ for the creation of follows
 
     void JoinAndDelFollows();   // for DelFrames of the TableNodes!
 
     // calls thr RegistFlys of the rows
     void RegistFlys();
 
-    inline const SwTabFrame *GetFollow() const;
-    inline       SwTabFrame *GetFollow();
-    SwTabFrame* FindMaster( bool bFirstMaster = false ) const;
+    inline const SwTableFrame *GetFollow() const;
+    inline       SwTableFrame *GetFollow();
+    SwTableFrame* FindMaster( bool bFirstMaster = false ) const;
 
     virtual void PaintSwFrame( vcl::RenderContext& rRenderContext, SwRect const&, PaintFrameMode mode = PAINT_ALL ) const override;
     /// The lines of collapsing borders between and around the cells, relative to rOrigin
@@ -252,23 +252,23 @@ public:
     void dumpAsXml(xmlTextWriterPtr writer = nullptr) const override;
 };
 
-inline const SwFrame *SwTabFrame::FindLastContentOrTable() const
+inline const SwFrame *SwTableFrame::FindLastContentOrTable() const
 {
-    return const_cast<SwTabFrame*>(this)->FindLastContentOrTable();
+    return const_cast<SwTableFrame*>(this)->FindLastContentOrTable();
 }
 
-inline const SwContentFrame *SwTabFrame::FindLastContent() const
+inline const SwContentFrame *SwTableFrame::FindLastContent() const
 {
-    return const_cast<SwTabFrame*>(this)->FindLastContent();
+    return const_cast<SwTableFrame*>(this)->FindLastContent();
 }
 
-inline const SwTabFrame *SwTabFrame::GetFollow() const
+inline const SwTableFrame *SwTableFrame::GetFollow() const
 {
-    return static_cast<const SwTabFrame*>(SwFlowFrame::GetFollow());
+    return static_cast<const SwTableFrame*>(SwFlowFrame::GetFollow());
 }
-inline SwTabFrame *SwTabFrame::GetFollow()
+inline SwTableFrame *SwTableFrame::GetFollow()
 {
-    return static_cast<SwTabFrame*>(SwFlowFrame::GetFollow());
+    return static_cast<SwTableFrame*>(SwFlowFrame::GetFollow());
 }
 
 #endif // INCLUDED_SW_SOURCE_CORE_INC_TABFRM_HXX

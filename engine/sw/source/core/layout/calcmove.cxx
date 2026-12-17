@@ -306,9 +306,9 @@ void SwFrame::PrepareMake(vcl::RenderContext* pRenderContext)
 
         if ( bTab )
         {
-            pThis = static_cast<SwTabFrame*>(this);
-            bOldTabLock = static_cast<SwTabFrame*>(this)->IsJoinLocked();
-            ::PrepareLock( static_cast<SwTabFrame*>(this) );
+            pThis = static_cast<SwTableFrame*>(this);
+            bOldTabLock = static_cast<SwTableFrame*>(this)->IsJoinLocked();
+            ::PrepareLock( static_cast<SwTableFrame*>(this) );
             bFoll = pThis->IsFollow();
         }
         else if( IsSectionFrame() )
@@ -421,7 +421,7 @@ void SwFrame::PrepareMake(vcl::RenderContext* pRenderContext)
         }
 
         if ( bTab && !bOldTabLock )
-            ::PrepareUnlock( static_cast<SwTabFrame*>(this) );
+            ::PrepareUnlock( static_cast<SwTableFrame*>(this) );
     }
     MakeAll(pRenderContext);
 }
@@ -466,8 +466,8 @@ void SwFrame::PrepareCursor()
 
         if ( bTab )
         {
-            tabGuard.emplace(static_cast<SwTabFrame*>(this)); // tdf#125741
-            pThis = static_cast<SwTabFrame*>(this);
+            tabGuard.emplace(static_cast<SwTableFrame*>(this)); // tdf#125741
+            pThis = static_cast<SwTableFrame*>(this);
         }
         else if (IsRowFrame())
         {

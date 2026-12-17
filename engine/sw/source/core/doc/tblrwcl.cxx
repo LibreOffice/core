@@ -527,7 +527,7 @@ bool SwTable::InsertRow_( SwDoc& rDoc, const SwSelBoxes& rBoxes,
 
     // Find Lines for the layout update
     const bool bLayout = !IsNewModel() &&
-        nullptr != SwIterator<SwTabFrame,SwFormat>( *GetFrameFormat() ).First();
+        nullptr != SwIterator<SwTableFrame,SwFormat>( *GetFrameFormat() ).First();
 
     if ( bLayout )
     {
@@ -2757,7 +2757,7 @@ bool SwTable::SetColWidth( SwTableBox& rCurrentBox, TableChgWidthHeightType eTyp
                     if( GetFrameFormat()->getIDocumentSettingAccess().get(DocumentSettingId::BROWSE_MODE) &&
                         !rSz.GetWidthPercent() )
                     {
-                        SwTabFrame* pTabFrame = SwIterator<SwTabFrame,SwFormat>( *GetFrameFormat() ).First();
+                        SwTableFrame* pTabFrame = SwIterator<SwTableFrame,SwFormat>( *GetFrameFormat() ).First();
                         if( pTabFrame &&
                             pTabFrame->getFramePrintArea().Width() != rSz.GetWidth() )
                         {

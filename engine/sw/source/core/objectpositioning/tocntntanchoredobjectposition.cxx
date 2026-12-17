@@ -929,7 +929,7 @@ void SwToContentAnchoredObjectPosition::CalcPosition()
                      !pOrientFrame->GetFollow() &&
                      !pOrientFrame->GetIndPrev() )
                 {
-                    const_cast<SwTabFrame*>(pOrientFrame->FindTabFrame())
+                    const_cast<SwTableFrame*>(pOrientFrame->FindTabFrame())
                                                     ->SetDoesObjsFit( false );
                 }
                 else
@@ -980,7 +980,7 @@ void SwToContentAnchoredObjectPosition::CalcPosition()
                          ( pUpperOfOrientFrame->isFrameAreaDefinitionValid() ||
                            pOrientFrame->FindTabFrame()->IsRebuildLastLine() ) )
                     {
-                        const_cast<SwTabFrame*>(pOrientFrame->FindTabFrame())
+                        const_cast<SwTableFrame*>(pOrientFrame->FindTabFrame())
                                                         ->SetDoesObjsFit( false );
                     }
                 }
@@ -1106,7 +1106,7 @@ void SwToContentAnchoredObjectPosition::CalcPosition()
                  pOrientFrame == &rAnchorTextFrame &&
                  !pOrientFrame->GetFollow() )
             {
-                const_cast<SwTabFrame*>(pOrientFrame->FindTabFrame())
+                const_cast<SwTableFrame*>(pOrientFrame->FindTabFrame())
                                                 ->SetDoesObjsFit( false );
             }
         }

@@ -1684,7 +1684,7 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest6, testTdf160842)
     CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), rPageObjs.size());
     auto pPageFly = dynamic_cast<SwFlyAtContentFrame*>(rPageObjs[0]);
     CPPUNIT_ASSERT(pPageFly);
-    auto pTable = dynamic_cast<SwTabFrame*>(pPageFly->GetLower());
+    auto pTable = dynamic_cast<SwTableFrame*>(pPageFly->GetLower());
     CPPUNIT_ASSERT(pTable);
     auto pRow2 = pTable->GetLower()->GetNext();
     CPPUNIT_ASSERT(pRow2->IsRowFrame());
@@ -1719,7 +1719,7 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest6, testTdf160836)
     CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), rPageObjs.size());
     auto pPageFly = dynamic_cast<SwFlyAtContentFrame*>(rPageObjs[0]);
     CPPUNIT_ASSERT(pPageFly);
-    auto pTable = dynamic_cast<SwTabFrame*>(pPageFly->GetLower());
+    auto pTable = dynamic_cast<SwTableFrame*>(pPageFly->GetLower());
     CPPUNIT_ASSERT(pTable);
     auto pRow1 = pTable->GetLower();
     CPPUNIT_ASSERT(pRow1->IsRowFrame());
@@ -1769,7 +1769,7 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest6, testTdf161261)
     CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), rPageObjs.size());
     auto pPageFly = dynamic_cast<SwFlyAtContentFrame*>(rPageObjs[0]);
     CPPUNIT_ASSERT(pPageFly);
-    auto pTable = dynamic_cast<SwTabFrame*>(pPageFly->GetLower());
+    auto pTable = dynamic_cast<SwTableFrame*>(pPageFly->GetLower());
     CPPUNIT_ASSERT(pTable);
     auto pRow1 = pTable->GetLower();
     CPPUNIT_ASSERT(pRow1->IsRowFrame());
@@ -1830,7 +1830,7 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest6, testTdf161332)
     CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), rPageObjs.size());
     auto pPageFly = dynamic_cast<SwFlyAtContentFrame*>(rPageObjs[0]);
     CPPUNIT_ASSERT(pPageFly);
-    auto pTable = dynamic_cast<SwTabFrame*>(pPageFly->GetLower());
+    auto pTable = dynamic_cast<SwTableFrame*>(pPageFly->GetLower());
     CPPUNIT_ASSERT(pTable);
     auto pRow1 = pTable->GetLower();
     CPPUNIT_ASSERT(pRow1->IsRowFrame());
@@ -1890,7 +1890,7 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest6, testTdf161426)
     CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), rPageObjs.size());
     auto pPageFly = dynamic_cast<SwFlyAtContentFrame*>(rPageObjs[0]);
     CPPUNIT_ASSERT(pPageFly);
-    auto pTable = dynamic_cast<SwTabFrame*>(pPageFly->GetLower());
+    auto pTable = dynamic_cast<SwTableFrame*>(pPageFly->GetLower());
     CPPUNIT_ASSERT(pTable);
     auto pRow1 = pTable->GetLower();
     CPPUNIT_ASSERT(pRow1->IsRowFrame());
@@ -1951,7 +1951,7 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest6, testTdf161426_content)
     CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), rPageObjs.size());
     auto pPageFly = dynamic_cast<SwFlyAtContentFrame*>(rPageObjs[0]);
     CPPUNIT_ASSERT(pPageFly);
-    auto pTable = dynamic_cast<SwTabFrame*>(pPageFly->GetLower());
+    auto pTable = dynamic_cast<SwTableFrame*>(pPageFly->GetLower());
     CPPUNIT_ASSERT(pTable);
     auto pRow1 = pTable->GetLower();
     CPPUNIT_ASSERT(pRow1->IsRowFrame());
@@ -2043,7 +2043,7 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest6, testTdf161360)
     CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), rPageObjs.size());
     auto pPageFly = dynamic_cast<SwFlyAtContentFrame*>(rPageObjs[0]);
     CPPUNIT_ASSERT(pPageFly);
-    auto pTable = dynamic_cast<SwTabFrame*>(pPageFly->GetLower());
+    auto pTable = dynamic_cast<SwTableFrame*>(pPageFly->GetLower());
     CPPUNIT_ASSERT(pTable);
     auto pRow1 = pTable->GetLower();
     CPPUNIT_ASSERT(pRow1->IsRowFrame());

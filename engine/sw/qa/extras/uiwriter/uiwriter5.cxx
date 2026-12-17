@@ -2155,7 +2155,7 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest5, testTdf150976)
     SwFrame* pTable = pBody->GetLower();
     CPPUNIT_ASSERT(pTable->IsTabFrame());
 
-    SwTabFrame* pTabFrame = static_cast<SwTabFrame*>(pTable);
+    SwTableFrame* pTabFrame = static_cast<SwTableFrame*>(pTable);
 
     // This was false (not deleted row)
     CPPUNIT_ASSERT(pTabFrame->GetTable()->HasDeletedRowOrCell());
@@ -2207,7 +2207,7 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest5, testTdf151657)
     SwFrame* pTable = pBody->GetLower();
     CPPUNIT_ASSERT(pTable->IsTabFrame());
 
-    SwTabFrame* pTabFrame = static_cast<SwTabFrame*>(pTable);
+    SwTableFrame* pTabFrame = static_cast<SwTableFrame*>(pTable);
 
     // This was false (not deleted row)
     CPPUNIT_ASSERT(pTabFrame->GetTable()->HasDeletedRowOrCell());

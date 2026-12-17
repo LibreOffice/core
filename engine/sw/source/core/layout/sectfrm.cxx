@@ -374,7 +374,7 @@ void SwSectionFrame::Paste( SwFrame* pParent, SwFrame* pSibling )
     // Assure that parent is not inside a table frame, which is inside the found section frame.
     if ( pSect )
     {
-        SwTabFrame* pTableFrame = pParent->FindTabFrame();
+        SwTableFrame* pTableFrame = pParent->FindTabFrame();
         if ( pTableFrame &&
              pSect->IsAnLower( pTableFrame ) )
         {
@@ -717,7 +717,7 @@ void SwSectionFrame::MoveContentAndDelete( SwSectionFrame* pDel, bool bSave )
     SwSectionFormat* pParent = static_cast<SwSectionFormat*>(pDel->GetFormat())->GetParent();
     if( pDel->IsInTab() && pParent )
     {
-        SwTabFrame *pTab = pDel->FindTabFrame();
+        SwTableFrame *pTab = pDel->FindTabFrame();
         // If we are within a table, we can only have broken up sections that
         // are inside as well, but not a section that contains the whole table.
         if( pTab->IsInSct() && pParent == pTab->FindSctFrame()->GetFormat() )
@@ -1781,7 +1781,7 @@ SwLayoutFrame *SwFrame::GetNextSctLeaf( MakePageType eMakePage )
         {
             return nullptr; // table in section in table: split disabled for now
         }
-        // We are *in* a table (not an outermost SwTabFrame), see if there
+        // We are *in* a table (not an outermost SwTableFrame), see if there
         // is a follow cell frame created already.
         pCellLeaf = GetNextCellLeaf();
         if (!pCellLeaf)
@@ -1796,7 +1796,7 @@ SwLayoutFrame *SwFrame::GetNextSctLeaf( MakePageType eMakePage )
         pLayLeaf = nullptr;
     else if( IsTabFrame() )
     {
-        SwFrame *const pTmpCnt = static_cast<SwTabFrame*>(this)->FindLastContentOrTable();
+        SwFrame *const pTmpCnt = static_cast<SwTableFrame*>(this)->FindLastContentOrTable();
         pLayLeaf = pTmpCnt ? pTmpCnt->GetUpper() : nullptr;
     }
     else if (pCellLeaf && CanContainSplitSection(this))
@@ -2014,7 +2014,7 @@ SwLayoutFrame *SwFrame::GetNextSctLeaf( MakePageType eMakePage )
                     else
                     {
                         assert(pTmp->IsTabFrame());
-                        pNxt = static_cast<SwTabFrame*>(pTmp);
+                        pNxt = static_cast<SwTableFrame*>(pTmp);
                     }
                     while( !pNxtContent && nullptr != ( pTmp = pTmp->GetNext() ) )
                     {

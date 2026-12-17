@@ -939,8 +939,8 @@ void SaveTable::RestoreAttr( SwTable& rTable )
     bool bHiddenTable = true;
 
     // for safety, invalidate all TableFrames
-    SwIterator<SwTabFrame,SwFormat> aIter( *pFormat );
-    for( SwTabFrame* pLast = aIter.First(); pLast; pLast = aIter.Next() )
+    SwIterator<SwTableFrame,SwFormat> aIter( *pFormat );
+    for( SwTableFrame* pLast = aIter.First(); pLast; pLast = aIter.Next() )
     {
         if( pLast->GetTable() == &rTable )
         {
@@ -1648,7 +1648,7 @@ void SwUndoTableNdsChg::UndoImpl(::sw::UndoRedoContext & rContext)
         }
     }
 
-    // fdo#57197: before deleting the SwTableBoxes, delete the SwTabFrames
+    // fdo#57197: before deleting the SwTableBoxes, delete the SwTableFrames
     aTmpBox.SetTableLines(aDelBoxes, pTableNd->GetTable());
     aTmpBox.DelFrames(pTableNd->GetTable());
 

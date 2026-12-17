@@ -634,7 +634,7 @@ SwFootnoteBossFrame* SwFrame::FindFootnoteBossFrame( bool bFootnotes )
     return static_cast<SwFootnoteBossFrame*>(pRet);
 }
 
-SwTabFrame* SwFrame::ImplFindTabFrame()
+SwTableFrame* SwFrame::ImplFindTabFrame()
 {
     SwFrame *pRet = this;
     if (pRet->IsInDtor())
@@ -647,7 +647,7 @@ SwTabFrame* SwFrame::ImplFindTabFrame()
         if (pRet->IsInDtor())
             return nullptr;
     }
-    return static_cast<SwTabFrame*>(pRet);
+    return static_cast<SwTableFrame*>(pRet);
 }
 
 SwSectionFrame* SwFrame::ImplFindSctFrame()
@@ -969,10 +969,10 @@ SwFrame *SwFrame::FindNext_()
         //The last Content of the table gets picked up and his follower is
         //returned. To be able to deactivate the special case for tables
         //(see below) bIgnoreTab will be set.
-        if ( static_cast<SwTabFrame*>(this)->GetFollow() )
-            return static_cast<SwTabFrame*>(this)->GetFollow();
+        if ( static_cast<SwTableFrame*>(this)->GetFollow() )
+            return static_cast<SwTableFrame*>(this)->GetFollow();
 
-        pThis = static_cast<SwTabFrame*>(this)->FindLastContentOrTable();
+        pThis = static_cast<SwTableFrame*>(this)->FindLastContentOrTable();
         if ( !pThis )
             pThis = this;
         bIgnoreTab = true;
@@ -995,8 +995,8 @@ SwFrame *SwFrame::FindNext_()
     else if ( IsRowFrame() )
     {
         SwFrame* pMyUpper = GetUpper();
-        if ( pMyUpper->IsTabFrame() && static_cast<SwTabFrame*>(pMyUpper)->GetFollow() )
-            return static_cast<SwTabFrame*>(pMyUpper)->GetFollow()->GetLower();
+        if ( pMyUpper->IsTabFrame() && static_cast<SwTableFrame*>(pMyUpper)->GetFollow() )
+            return static_cast<SwTableFrame*>(pMyUpper)->GetFollow()->GetLower();
         else return nullptr;
     }
     else
@@ -1106,13 +1106,13 @@ SwContentFrame *SwFrame::FindNextCnt_( const bool _bInSameFootnote )
 
     if ( IsTabFrame() )
     {
-        if ( static_cast<SwTabFrame*>(this)->GetFollow() )
+        if ( static_cast<SwTableFrame*>(this)->GetFollow() )
         {
-            pThis = static_cast<SwTabFrame*>(this)->GetFollow()->ContainsContent();
+            pThis = static_cast<SwTableFrame*>(this)->GetFollow()->ContainsContent();
             if( pThis )
                 return static_cast<SwContentFrame*>(pThis);
         }
-        pThis = static_cast<SwTabFrame*>(this)->FindLastContentOrTable();
+        pThis = static_cast<SwTableFrame*>(this)->FindLastContentOrTable();
         if ( !pThis )
             return nullptr;
     }
@@ -1233,7 +1233,7 @@ SwContentFrame* SwFrame::FindPrevCnt_()
     }
     else if ( IsTabFrame() )
     {
-        SwTabFrame* pTabFrame( static_cast<SwTabFrame*>(this) );
+        SwTableFrame* pTabFrame( static_cast<SwTableFrame*>(this) );
         if ( pTabFrame->IsFollow() )
         {
             // previous content frame is the last content of its master table frame
@@ -1358,10 +1358,10 @@ SwFrame *SwFrame::FindPrev_()
         //The first Content of the table gets picked up and his predecessor is
         //returned. To be able to deactivate the special case for tables
         //(see below) bIgnoreTab will be set.
-        if ( static_cast<SwTabFrame*>(this)->IsFollow() )
-            return static_cast<SwTabFrame*>(this)->FindMaster();
+        if ( static_cast<SwTableFrame*>(this)->IsFollow() )
+            return static_cast<SwTableFrame*>(this)->FindMaster();
         else
-            pThis = static_cast<SwTabFrame*>(this)->ContainsContent();
+            pThis = static_cast<SwTableFrame*>(this)->ContainsContent();
         bIgnoreTab = true;
     }
 
@@ -1547,7 +1547,7 @@ bool SwFrame::IsInSplitButNotYetMovedFollow() const
     const SwFrame* pFrame = this;
     while (pFrame && pFrame->IsInTab() && pFrame->IsInFly())
     {
-        const SwTabFrame* pTabFrame = pFrame->FindTabFrame();
+        const SwTableFrame* pTabFrame = pFrame->FindTabFrame();
         assert(pTabFrame);
         if (pTabFrame->IsSplitButNotYetMovedFloatingFollow())
             return true;
@@ -1567,7 +1567,7 @@ bool SwFrame::IsInSplitButNotYetMovedFollow() const
 bool SwFrame::IsMoveable( const SwLayoutFrame* _pLayoutFrame ) const
 {
     if (IsTabFrame())
-        if (static_cast<const SwTabFrame*>(this)->IsSplitButNotYetMovedFloatingFollow())
+        if (static_cast<const SwTableFrame*>(this)->IsSplitButNotYetMovedFloatingFollow())
            return false;
 
     bool bRetVal = false;
@@ -1824,7 +1824,7 @@ SwCellFrame* SwCellFrame::GetFollowCell() const
     if (!pRow)
         return nullptr;
 
-    const SwTabFrame* pTabFrame = static_cast<const SwTabFrame*>(pRow->GetUpper());
+    const SwTableFrame* pTabFrame = static_cast<const SwTableFrame*>(pRow->GetUpper());
     if (!pTabFrame || !pTabFrame->GetFollow() || !pTabFrame->HasFollowFlowLine())
         return nullptr;
 
@@ -1871,7 +1871,7 @@ SwCellFrame* SwCellFrame::GetPreviousCell() const
 
     OSL_ENSURE( pRow->GetUpper() && pRow->GetUpper()->IsTabFrame(), "GetPreviousCell without Table" );
 
-    const SwTabFrame* pTab = static_cast<const SwTabFrame*>(pRow->GetUpper());
+    const SwTableFrame* pTab = static_cast<const SwTableFrame*>(pRow->GetUpper());
 
     if ( pTab && pTab->IsFollow() )
     {
@@ -1880,7 +1880,7 @@ SwCellFrame* SwCellFrame::GetPreviousCell() const
 
         if ( bIsInFirstLine )
         {
-            SwTabFrame *pMaster = pTab->FindMaster();
+            SwTableFrame *pMaster = pTab->FindMaster();
             if ( pMaster && pMaster->HasFollowFlowLine() )
             {
                 SwRowFrame* pMasterRow = static_cast<SwRowFrame*>(pMaster->GetLastLower());
@@ -1898,7 +1898,7 @@ SwCellFrame* SwCellFrame::GetPreviousCell() const
 // --> NEW TABLES
 const SwCellFrame& SwCellFrame::FindStartEndOfRowSpanCell( bool bStart ) const
 {
-    const SwTabFrame* pTableFrame = dynamic_cast<const SwTabFrame*>(GetUpper()->GetUpper());
+    const SwTableFrame* pTableFrame = dynamic_cast<const SwTableFrame*>(GetUpper()->GetUpper());
 
     if ( !bStart && pTableFrame && pTableFrame->IsFollow() && pTableFrame->IsInHeadline( *this ) )
         return *this;
@@ -1950,7 +1950,7 @@ const SwCellFrame& SwCellFrame::FindStartEndOfRowSpanCell( bool bStart ) const
         {
             if ( pMasterCell->GetTabBox() == &rMasterBox )
             {
-                const SwTabFrame* pMasterTable = static_cast<const SwTabFrame*>(pMasterCell->GetUpper()->GetUpper());
+                const SwTableFrame* pMasterTable = static_cast<const SwTableFrame*>(pMasterCell->GetUpper()->GetUpper());
 
                 if ( pMasterTable == pTableFrame )
                 {
@@ -1981,7 +1981,7 @@ const SwRowFrame* SwFrame::IsInSplitTableRow() const
 
     OSL_ENSURE( pRow->GetUpper()->IsTabFrame(), "Confusion in table layout" );
 
-    const SwTabFrame* pTab = static_cast<const SwTabFrame*>(pRow->GetUpper());
+    const SwTableFrame* pTab = static_cast<const SwTableFrame*>(pRow->GetUpper());
 
     // If most upper row frame is a headline row, the current frame
     // can't be in a split table row. Thus, add corresponding condition.
@@ -2013,9 +2013,9 @@ const SwRowFrame* SwFrame::IsInFollowFlowRow() const
 
     OSL_ENSURE( pRow->GetUpper()->IsTabFrame(), "Confusion in table layout" );
 
-    const SwTabFrame* pTab = static_cast<const SwTabFrame*>(pRow->GetUpper());
+    const SwTableFrame* pTab = static_cast<const SwTableFrame*>(pRow->GetUpper());
 
-    const SwTabFrame* pMaster = pTab->IsFollow() ? pTab->FindMaster() : nullptr;
+    const SwTableFrame* pMaster = pTab->IsFollow() ? pTab->FindMaster() : nullptr;
 
     if ( !pMaster || !pMaster->HasFollowFlowLine() )
         return nullptr;

@@ -89,13 +89,13 @@ public:
 };
 
 class SwTable;
-class SwTabFrame;
+class SwTableFrame;
 class SwFrame;
 
 struct SwColCache {
     std::unique_ptr<SwTabCols> pLastCols;
     SwTable const* pLastTable  = nullptr;
-    SwTabFrame const* pLastTabFrame = nullptr;
+    SwTableFrame const* pLastTabFrame = nullptr;
     SwFrame const* pLastCellFrame = nullptr;
 };
 

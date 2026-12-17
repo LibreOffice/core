@@ -1014,8 +1014,8 @@ void SwTableFormula::GetBoxes( const SwTableBox& rSttBox,
         if( pTable->IsHeadline( *pLine ) )
             break;      // headline in this area!
 
-        const SwTabFrame *pStartTable = pStart->FindTabFrame();
-        const SwTabFrame *pEndTable = pEnd->FindTabFrame();
+        const SwTableFrame *pStartTable = pStart->FindTabFrame();
+        const SwTableFrame *pEndTable = pEnd->FindTabFrame();
 
         if (pStartTable == pEndTable) // no split table
             break;

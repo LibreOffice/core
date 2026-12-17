@@ -773,7 +773,7 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf114217)
     CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), rPage1Objs.size());
     auto pPage1Fly = dynamic_cast<SwFlyAtContentFrame*>(rPage1Objs[0]);
     CPPUNIT_ASSERT(pPage1Fly);
-    auto pTab1 = dynamic_cast<SwTabFrame*>(pPage1Fly->GetLower());
+    auto pTab1 = dynamic_cast<SwTableFrame*>(pPage1Fly->GetLower());
     CPPUNIT_ASSERT(pTab1);
     CPPUNIT_ASSERT(pTab1->HasFollow());
 }

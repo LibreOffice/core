@@ -2391,9 +2391,9 @@ SwTableNode::~SwTableNode()
     suppress_fun_call_w_exception(ImplDestroy());
 }
 
-SwTabFrame *SwTableNode::MakeFrame( SwFrame* pSib )
+SwTableFrame *SwTableNode::MakeFrame( SwFrame* pSib )
 {
-    return new SwTabFrame( *m_pTable, pSib );
+    return new SwTableFrame( *m_pTable, pSib );
 }
 
 /**
@@ -2460,7 +2460,7 @@ void SwTableNode::MakeOwnFrames(SwPosition* pIdxBehind)
         {
             continue;
         }
-        SwTabFrame* pNew = MakeFrame( pUpper );
+        SwTableFrame* pNew = MakeFrame( pUpper );
         pNew->Paste( pUpper, pFrame );
         // #i27138#
         // notify accessibility paragraphs objects about changed
@@ -2491,8 +2491,8 @@ void SwTableNode::DelFrames(SwRootFrame const*const pLayout)
        The TabFrames are attached to the FrameFormat of the SwTable.
        We need to delete them in a more cumbersome way, for the Master to also delete the Follows. */
 
-    SwIterator<SwTabFrame,SwFormat> aIter( *(m_pTable->GetFrameFormat()) );
-    SwTabFrame *pFrame = aIter.First();
+    SwIterator<SwTableFrame,SwFormat> aIter( *(m_pTable->GetFrameFormat()) );
+    SwTableFrame *pFrame = aIter.First();
     while ( pFrame )
     {
         bool bAgain = false;
@@ -2569,7 +2569,7 @@ void SwDoc::GetTabCols( SwTabCols &rFill, const SwCellFrame* pBoxFrame )
     if( !pBoxFrame )
         return;
 
-    SwTabFrame *pTab = const_cast<SwFrame*>(static_cast<SwFrame const *>(pBoxFrame))->ImplFindTabFrame();
+    SwTableFrame *pTab = const_cast<SwFrame*>(static_cast<SwFrame const *>(pBoxFrame))->ImplFindTabFrame();
     const SwTableBox* pBox = pBoxFrame->GetTabBox();
 
     // Set fixed points, LeftMin in Document coordinates, all others relative
@@ -2647,7 +2647,7 @@ void SwDoc::GetTabRows( SwTabCols &rFill, const SwCellFrame* pBoxFrame )
     }
 
     // Make code robust:
-    const SwTabFrame* pTab = pBoxFrame->FindTabFrame();
+    const SwTableFrame* pTab = pBoxFrame->FindTabFrame();
     OSL_ENSURE( pTab, "GetTabRows called without a table" );
     if ( !pTab )
         return;
@@ -2756,7 +2756,7 @@ void SwDoc::SetTabCols( const SwTabCols &rNew, bool bCurRowOnly,
                         const SwCellFrame* pBoxFrame )
 {
     const SwTableBox* pBox = nullptr;
-    SwTabFrame *pTab = nullptr;
+    SwTableFrame *pTab = nullptr;
 
     if( pBoxFrame )
     {
@@ -2811,7 +2811,7 @@ void SwDoc::SetTabCols( const SwTabCols &rNew, bool bCurRowOnly,
 void SwDoc::SetTabRows( const SwTabCols &rNew, bool bCurColOnly,
                         const SwCellFrame* pBoxFrame )
 {
-    SwTabFrame *pTab = nullptr;
+    SwTableFrame *pTab = nullptr;
 
     if( pBoxFrame )
     {

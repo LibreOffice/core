@@ -99,13 +99,13 @@ IMPL_LINK_NOARG(UnfloatTableButton, ClickHdl, weld::Button&, void)
     SwFlyFrame* pFlyFrame = const_cast<SwFlyFrame*>(static_cast<const SwFlyFrame*>(GetFrame()));
 
     // Find the table inside the text frame
-    SwTabFrame* pTableFrame = nullptr;
+    SwTableFrame* pTableFrame = nullptr;
     SwFrame* pLower = pFlyFrame->GetLower();
     while (pLower)
     {
         if (pLower->IsTabFrame())
         {
-            pTableFrame = static_cast<SwTabFrame*>(pLower);
+            pTableFrame = static_cast<SwTableFrame*>(pLower);
             break;
         }
         pLower = pLower->GetNext();

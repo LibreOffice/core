@@ -131,8 +131,8 @@ bool SwCursorShell::SelTableRowOrCol( bool bRow, bool bRowSimple )
     if( !pFrame || !pFrame->IsInTab() )
         return false;
 
-    const SwTabFrame* pTabFrame = pFrame->FindTabFrame();
-    const SwTabFrame* pMasterTabFrame = pTabFrame->IsFollow() ? pTabFrame->FindMaster( true ) : pTabFrame;
+    const SwTableFrame* pTabFrame = pFrame->FindTabFrame();
+    const SwTableFrame* pMasterTabFrame = pTabFrame->IsFollow() ? pTabFrame->FindMaster( true ) : pTabFrame;
     const SwTable* pTable = pTabFrame->GetTable();
 
     CurrShell aCurr( this );
@@ -257,8 +257,8 @@ bool SwCursorShell::SelTable()
     if( !pFrame->IsInTab() )
         return false;
 
-    const SwTabFrame *pTableFrame = pFrame->ImplFindTabFrame();
-    const SwTabFrame* pMasterTabFrame = pTableFrame->IsFollow() ? pTableFrame->FindMaster( true ) : pTableFrame;
+    const SwTableFrame *pTableFrame = pFrame->ImplFindTabFrame();
+    const SwTableFrame* pMasterTabFrame = pTableFrame->IsFollow() ? pTableFrame->FindMaster( true ) : pTableFrame;
     const SwTableNode* pTableNd = pTableFrame->GetTable()->GetTableNode();
 
     CurrShell aCurr( this );

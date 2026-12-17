@@ -600,11 +600,11 @@ static bool lcl_FormatTable(SwFrameFormat const * pTableFormat)
     for(SwFrame* pFrame = aIter.First(); pFrame; pFrame = aIter.Next())
     {
         vcl::RenderContext* pRenderContext = pFrame->getRootFrame()->GetCurrShell()->GetOut();
-        // mba: no TYPEINFO for SwTabFrame
+        // mba: no TYPEINFO for SwTableFrame
         if(!pFrame->IsTabFrame())
             continue;
         DisableCallbackAction a(*pFrame->getRootFrame());
-        SwTabFrame* pTabFrame = static_cast<SwTabFrame*>(pFrame);
+        SwTableFrame* pTabFrame = static_cast<SwTableFrame*>(pFrame);
         if(pTabFrame->isFrameAreaDefinitionValid())
             pTabFrame->InvalidatePos();
         pTabFrame->SetONECalcLowers();

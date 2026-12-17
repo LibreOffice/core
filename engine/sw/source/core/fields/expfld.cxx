@@ -223,7 +223,7 @@ const SwTextNode* GetBodyTextNode( const SwDoc& rDoc, SwPosition& rPos,
             const SwPageFrame* pPgFrame = pLayout->FindPageFrame();
             if( pLayout->IsHeaderFrame() )
             {
-                const SwTabFrame *pTab;
+                const SwTableFrame *pTab;
                 if( nullptr != ( pContentFrame = pPgFrame->FindFirstBodyContent()) &&
                     nullptr != (pTab = pContentFrame->FindTabFrame()) && pTab->IsFollow() &&
                     pTab->GetTable()->GetRowsToRepeat() > 0 &&

@@ -169,17 +169,17 @@ class SwLineRect : public SwRect
 {
     Color m_aColor;
     SvxBorderLineStyle m_nStyle;
-    const SwTabFrame* m_pTabFrame;
+    const SwTableFrame* m_pTabFrame;
     SubColFlags m_nSubColor; //colorize subsidiary lines
     bool m_bPainted; //already painted?
     sal_uInt8 m_nLock; //To distinguish the line and the hell layer.
 public:
     SwLineRect( const SwRect &rRect, const Color *pCol, const SvxBorderLineStyle nStyle,
-                const SwTabFrame *pT , const SubColFlags nSCol );
+                const SwTableFrame *pT , const SubColFlags nSCol );
 
     const Color& GetColor() const { return m_aColor; }
     SvxBorderLineStyle GetStyle() const { return m_nStyle; }
-    const SwTabFrame* GetTab() const { return m_pTabFrame; }
+    const SwTableFrame* GetTab() const { return m_pTabFrame; }
     void SetPainted() { m_bPainted = true; }
     void Lock(bool bLock)
     {
@@ -229,7 +229,7 @@ public:
 #endif
     }
     void AddLineRect( const SwRect& rRect,  const Color *pColor, const SvxBorderLineStyle nStyle,
-                      const SwTabFrame *pTab, const SubColFlags nSCol, SwPaintProperties const &properties );
+                      const SwTableFrame *pTab, const SubColFlags nSCol, SwPaintProperties const &properties );
     void ConnectEdges( OutputDevice const *pOut, SwPaintProperties const &properties );
     void PaintLines  ( OutputDevice *pOut, SwPaintProperties const &properties );
     void LockLines( bool bLock );
@@ -497,7 +497,7 @@ void BorderLines::AddBorderLines(drawinglayer::primitive2d::Primitive2DContainer
 }
 
 SwLineRect::SwLineRect(const SwRect& rRect, const Color* pCol, const SvxBorderLineStyle nStyl,
-                       const SwTabFrame* pT, const SubColFlags nSCol)
+                       const SwTableFrame* pT, const SubColFlags nSCol)
     : SwRect(rRect)
     , m_nStyle(nStyl)
     , m_pTabFrame(pT)
@@ -547,7 +547,7 @@ bool SwLineRect::MakeUnion( const SwRect &rRect, SwPaintProperties const & prope
 }
 
 void SwLineRects::AddLineRect( const SwRect &rRect, const Color *pCol, const SvxBorderLineStyle nStyle,
-                               const SwTabFrame *pTab, const SubColFlags nSCol, SwPaintProperties const & properties )
+                               const SwTableFrame *pTab, const SubColFlags nSCol, SwPaintProperties const & properties )
 {
     // Loop backwards because lines which can be combined, can usually be painted
     // in the same context
@@ -1286,11 +1286,11 @@ static void lcl_CalcBorderRectUnaligned( SwRect &rRect, const SwFrame *pFrame,
             SwTwips nDiff = 0;
             // #i29550#
             if ( pFrame->IsTabFrame() &&
-                 static_cast<const SwTabFrame*>(pFrame)->IsCollapsingBorders() )
+                 static_cast<const SwTableFrame*>(pFrame)->IsCollapsingBorders() )
             {
                 // For collapsing borders, we have to add the height of
                 // the height of the last line
-                nDiff = static_cast<const SwTabFrame*>(pFrame)->GetBottomLineSize();
+                nDiff = static_cast<const SwTableFrame*>(pFrame)->GetBottomLineSize();
             }
             else
             {
@@ -2368,11 +2368,11 @@ typedef std::map< SwTwips, SwLineEntrySet > SwLineEntryMap;
 
 namespace {
 
-class SwTabFramePainter
+class SwTableFramePainter
 {
     SwLineEntryMap maVertLines;
     SwLineEntryMap maHoriLines;
-    const SwTabFrame& mrTabFrame;
+    const SwTableFrame& mrTabFrame;
 
     void Insert( SwLineEntry&, bool bHori );
     void Insert(const SwFrame& rFrame, const SvxBoxItem& rBoxItem, const SwRect &rPaintArea);
@@ -2393,7 +2393,7 @@ class SwTabFramePainter
                             bool bOuter ) const;
 
 public:
-    explicit SwTabFramePainter( const SwTabFrame& rTabFrame );
+    explicit SwTableFramePainter( const SwTableFrame& rTabFrame );
 
     void PaintLines( OutputDevice& rDev, const SwRect& rRect ) const;
 
@@ -2407,14 +2407,14 @@ public:
 
 }
 
-SwTabFramePainter::SwTabFramePainter( const SwTabFrame& rTabFrame )
+SwTableFramePainter::SwTableFramePainter( const SwTableFrame& rTabFrame )
     : mrTabFrame( rTabFrame )
 {
     SwRect aPaintArea = rTabFrame.GetUpper()->GetPaintArea();
     HandleFrame(rTabFrame, aPaintArea);
 }
 
-void SwTabFramePainter::HandleFrame(const SwLayoutFrame& rLayoutFrame, const SwRect& rPaintArea)
+void SwTableFramePainter::HandleFrame(const SwLayoutFrame& rLayoutFrame, const SwRect& rPaintArea)
 {
     // Add border lines of cell frames. Skip covered cells. Skip cells
     // in special row span row, which do not have a negative row span:
@@ -2445,7 +2445,7 @@ void SwTabFramePainter::HandleFrame(const SwLayoutFrame& rLayoutFrame, const SwR
     }
 }
 
-void SwTabFramePainter::PaintLines(OutputDevice& rDev, const SwRect& rRect) const
+void SwTableFramePainter::PaintLines(OutputDevice& rDev, const SwRect& rRect) const
 {
     // #i16816# tagged pdf support
     SwTaggedPDFHelper aTaggedPDFHelper( nullptr, nullptr, nullptr, rDev );
@@ -2469,7 +2469,7 @@ void SwTabFramePainter::PaintLines(OutputDevice& rDev, const SwRect& rRect) cons
 }
 
 drawinglayer::primitive2d::Primitive2DContainer
-SwTabFramePainter::CreateLinePrimitives( OutputDevice* pDev, const SwRect& rRect,
+SwTableFramePainter::CreateLinePrimitives( OutputDevice* pDev, const SwRect& rRect,
                                          const Point& rOrigin ) const
 {
     SwLineEntryMap::const_iterator aIter = maHoriLines.begin();
@@ -2727,7 +2727,7 @@ SwTabFramePainter::CreateLinePrimitives( OutputDevice* pDev, const SwRect& rRect
  * StartPoint or Endpoint. The styles of these lines are required for DR's magic
  * line painting functions
  */
-void SwTabFramePainter::FindStylesForLine( Point& rStartPoint,
+void SwTableFramePainter::FindStylesForLine( Point& rStartPoint,
                                          Point& rEndPoint,
                                          svx::frame::Style* pStyles,
                                          bool bHori, bool bOuter ) const
@@ -2850,7 +2850,7 @@ void SwTabFramePainter::FindStylesForLine( Point& rStartPoint,
  * first visible line of a table with preceding hidden deleted rows
  */
 static bool lcl_IsFirstRowInFollowTableWithoutRepeatedHeadlines(
-        SwTabFrame const& rTabFrame, SwFrame const& rFrame, SvxBoxItem const& rBoxItem)
+        SwTableFrame const& rTabFrame, SwFrame const& rFrame, SvxBoxItem const& rBoxItem)
 {
     SwRowFrame const*const pThisRowFrame =
         dynamic_cast<const SwRowFrame*>(rFrame.GetUpper());
@@ -2892,7 +2892,7 @@ static bool lcl_IsLastVisibleCellBeforeHiddenCellAtTheEndOfRow(
         && pThisRowFrame->GetTabLine()->GetTabBoxes().back() != pThisCell->GetTabBox();
 }
 
-void SwTabFramePainter::InsertFollowTopBorder(const SwFrame& rFrame, const SvxBoxItem& rBoxItem,
+void SwTableFramePainter::InsertFollowTopBorder(const SwFrame& rFrame, const SvxBoxItem& rBoxItem,
                                               bool bWordTableCell, SwTwips nTop, SwTwips nLeft,
                                               SwTwips nRight, bool bTopIsOuter)
 {
@@ -2966,7 +2966,7 @@ void SwTabFramePainter::InsertFollowTopBorder(const SwFrame& rFrame, const SvxBo
     Insert(aFollowTop, true);
 }
 
-void SwTabFramePainter::InsertMasterBottomBorder(const SwFrame& rFrame, const SvxBoxItem& rBoxItem,
+void SwTableFramePainter::InsertMasterBottomBorder(const SwFrame& rFrame, const SvxBoxItem& rBoxItem,
                                               bool bWordTableCell, SwTwips nBottom, SwTwips nLeft,
                                               SwTwips nRight, bool bBottomIsOuter)
 {
@@ -3041,7 +3041,7 @@ void SwTabFramePainter::InsertMasterBottomBorder(const SwFrame& rFrame, const Sv
     Insert(aMasterBottom, true);
 }
 
-void SwTabFramePainter::Insert(const SwFrame& rFrame, const SvxBoxItem& rBoxItem, const SwRect& rPaintArea)
+void SwTableFramePainter::Insert(const SwFrame& rFrame, const SvxBoxItem& rBoxItem, const SwRect& rPaintArea)
 {
     // build 4 line entries for the 4 borders:
     SwRect aBorderRect = rFrame.getFrameArea();
@@ -3136,7 +3136,7 @@ void SwTabFramePainter::Insert(const SwFrame& rFrame, const SvxBoxItem& rBoxItem
     InsertFollowTopBorder(rFrame, rBoxItem, bWordTableCell, nTop, nLeft, nRight, bTopIsOuter);
 }
 
-void SwTabFramePainter::Insert( SwLineEntry& rNew, bool bHori )
+void SwTableFramePainter::Insert( SwLineEntry& rNew, bool bHori )
 {
     // get all lines from structure, that have key entry of pLE
     SwLineEntryMap* pLine2 = bHori ? &maHoriLines : &maVertLines;
@@ -3926,7 +3926,7 @@ void SwPageFrame::PaintBreak( ) const
         // Test if the first node is a table
         const SwFrame* pFirstFrame = pLayBody->Lower();
         if ( pFirstFrame && pFirstFrame->IsTabFrame() )
-            pFlowFrame = static_cast< const SwTabFrame* >( pFirstFrame );
+            pFlowFrame = static_cast< const SwTableFrame* >( pFirstFrame );
 
         SwWrtShell* pWrtSh = dynamic_cast< SwWrtShell* >( gProp.pSGlobalShell );
         if ( pWrtSh )
@@ -4750,7 +4750,7 @@ void SwTextFrame::PaintOutlineContentVisibilityButton() const
         UpdateOutlineContentVisibilityButton(pWrtSh);
 }
 
-void SwTabFrame::PaintSwFrame(vcl::RenderContext& rRenderContext, SwRect const& rRect, PaintFrameMode) const
+void SwTableFrame::PaintSwFrame(vcl::RenderContext& rRenderContext, SwRect const& rRect, PaintFrameMode) const
 {
     if (!getFramePrintArea().HasArea())
     {
@@ -4776,7 +4776,7 @@ void SwTabFrame::PaintSwFrame(vcl::RenderContext& rRenderContext, SwRect const& 
                 PaintShadow( rRect, aRect, rAttrs );
             }
 
-            SwTabFramePainter aHelper(*this);
+            SwTableFramePainter aHelper(*this);
             aHelper.PaintLines(rRenderContext, rRect);
         }
     }
@@ -4790,7 +4790,7 @@ void SwTabFrame::PaintSwFrame(vcl::RenderContext& rRenderContext, SwRect const& 
         aTabOutRect.Intersection( aTabRect );
         SwViewOption::DrawRect( &rRenderContext, aTabOutRect, COL_LIGHTGRAY );
     }
-    const_cast<SwTabFrame*>(this)->ResetComplete();
+    const_cast<SwTableFrame*>(this)->ResetComplete();
 }
 
 /**
@@ -5129,7 +5129,7 @@ void SwFrame::PaintBorderLine( const SwRect& rRect,
     SwRect aOut( rOutRect );
     aOut.Intersection_( rRect );
 
-    const SwTabFrame *pTab = IsCellFrame() ? FindTabFrame() : nullptr;
+    const SwTableFrame *pTab = IsCellFrame() ? FindTabFrame() : nullptr;
     SubColFlags nSubCol = ( IsCellFrame() || IsRowFrame() )
                           ? SubColFlags::Tab
                           : ( IsInSct()
@@ -5633,8 +5633,8 @@ static const SwFrame* lcl_GetCellFrameForBorderAttrs( const SwFrame*         _pC
     OSL_ENSURE( pTmpFrame && pTmpFrame->IsRowFrame(), "No RowFrame available" );
 
     const SwLayoutFrame* pParentRowFrame = static_cast<const SwLayoutFrame*>(pTmpFrame);
-    const SwTabFrame* pParentTabFrame =
-            static_cast<const SwTabFrame*>(pParentRowFrame->GetUpper());
+    const SwTableFrame* pParentTabFrame =
+            static_cast<const SwTableFrame*>(pParentRowFrame->GetUpper());
 
     const bool bCellNeedsAttribute = bCellAtBorder &&
                                      ( _bTop ?
@@ -5685,7 +5685,7 @@ static const SwFrame* lcl_GetCellFrameForBorderAttrs( const SwFrame*         _pC
                 // it is at the top border of a table frame, which is a follow.
                 // Thus, use border attributes of cell frame in first row of complete table.
                 // First, determine first table frame of complete table.
-                SwTabFrame* pMasterTabFrame = pParentTabFrame->FindMaster( true );
+                SwTableFrame* pMasterTabFrame = pParentTabFrame->FindMaster( true );
                 // determine first row of complete table.
                 const SwFrame* pFirstRow = pMasterTabFrame->GetLower();
                 // return first cell in first row
@@ -5706,7 +5706,7 @@ static const SwFrame* lcl_GetCellFrameForBorderAttrs( const SwFrame*         _pC
                 // but it is at the bottom border of a table frame, which has a follow.
                 // Thus, use border attributes of cell frame in last row of complete table.
                 // First, determine last table frame of complete table.
-                SwTabFrame* pLastTabFrame = const_cast<SwTabFrame*>(pParentTabFrame->GetFollow());
+                SwTableFrame* pLastTabFrame = const_cast<SwTableFrame*>(pParentTabFrame->GetFollow());
                 while ( pLastTabFrame->GetFollow() )
                 {
                     pLastTabFrame = pLastTabFrame->GetFollow();
@@ -5774,7 +5774,7 @@ static bool lcl_HasOwnShadowAndBorder( const SwFrame& rFrame )
     // #i29550#
     if ( rFrame.IsTabFrame() || rFrame.IsCellFrame() || rFrame.IsRowFrame() )
     {
-        const SwTabFrame* pTabFrame = rFrame.FindTabFrame();
+        const SwTableFrame* pTabFrame = rFrame.FindTabFrame();
         if ( pTabFrame->IsCollapsingBorders() )
             return false;
 
@@ -8026,7 +8026,7 @@ void SwLayoutFrame::PaintSubsidiaryLines( const SwPageFrame *pPage,
     // #i29550#
     if ( IsTabFrame() || IsCellFrame() || IsRowFrame() )
     {
-        const SwTabFrame* pTabFrame = FindTabFrame();
+        const SwTableFrame* pTabFrame = FindTabFrame();
         if ( pTabFrame->IsCollapsingBorders() )
             return;
 
@@ -8971,7 +8971,7 @@ SwFrame::CreateShadowAndBorderPrimitives(const Point& rOrigin,
 }
 
 drawinglayer::primitive2d::Primitive2DContainer
-SwTabFrame::CreateCollapsedBorderPrimitives(const Point& rOrigin) const
+SwTableFrame::CreateCollapsedBorderPrimitives(const Point& rOrigin) const
 {
     drawinglayer::primitive2d::Primitive2DContainer aPrimitives;
     if (!IsCollapsingBorders())
@@ -8995,7 +8995,7 @@ SwTabFrame::CreateCollapsedBorderPrimitives(const Point& rOrigin) const
     if (const SwPageFrame* pPage = FindPageFrame())
         aArea.Union(pPage->getFrameArea());
 
-    const SwTabFramePainter aPainter(*this);
+    const SwTableFramePainter aPainter(*this);
     aPrimitives.append(aPainter.CreateLinePrimitives(nullptr, aArea, rOrigin));
     return aPrimitives;
 }

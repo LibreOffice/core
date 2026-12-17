@@ -125,7 +125,7 @@ CPPUNIT_TEST_FIXTURE(Test, testSplitFlyWithTable)
     CPPUNIT_ASSERT(pPage1Fly);
     CPPUNIT_ASSERT(!pPage1Fly->GetPrecede());
     CPPUNIT_ASSERT(pPage1Fly->GetFollow());
-    auto pPage1Table = dynamic_cast<SwTabFrame*>(pPage1Fly->GetLower());
+    auto pPage1Table = dynamic_cast<SwTableFrame*>(pPage1Fly->GetLower());
     CPPUNIT_ASSERT(pPage1Table);
     CPPUNIT_ASSERT(!pPage1Table->GetPrecede());
     CPPUNIT_ASSERT(pPage1Table->GetFollow());
@@ -138,7 +138,7 @@ CPPUNIT_TEST_FIXTURE(Test, testSplitFlyWithTable)
     CPPUNIT_ASSERT(pPage2Fly);
     CPPUNIT_ASSERT(pPage2Fly->GetPrecede());
     CPPUNIT_ASSERT(!pPage2Fly->GetFollow());
-    auto pPage2Table = dynamic_cast<SwTabFrame*>(pPage2Fly->GetLower());
+    auto pPage2Table = dynamic_cast<SwTableFrame*>(pPage2Fly->GetLower());
     CPPUNIT_ASSERT(pPage2Table);
     CPPUNIT_ASSERT(pPage2Table->GetPrecede());
     CPPUNIT_ASSERT(!pPage2Table->GetFollow());
@@ -782,7 +782,7 @@ CPPUNIT_TEST_FIXTURE(Test, testSplitFlyInTextSection)
     CPPUNIT_ASSERT_EQUAL(size_t(1), pPage2->GetSortedObjs()->size());
     auto pPage2Fly = dynamic_cast<SwFlyAtContentFrame*>((*pPage2->GetSortedObjs())[0]);
     CPPUNIT_ASSERT(pPage2Fly);
-    auto pTab1 = dynamic_cast<SwTabFrame*>(pPage2Fly->GetLower());
+    auto pTab1 = dynamic_cast<SwTableFrame*>(pPage2Fly->GetLower());
     CPPUNIT_ASSERT(pTab1);
     // The table has exactly one row on this page.
     SwFrame* pRow1 = pTab1->GetLower();
@@ -802,7 +802,7 @@ CPPUNIT_TEST_FIXTURE(Test, testSplitFlyInTextSection)
     CPPUNIT_ASSERT(pPage3Fly);
     // The fly on page 3 is the follow of the fly on page 2.
     CPPUNIT_ASSERT_EQUAL(pPage2Fly->GetFollow(), pPage3Fly);
-    auto pTab2 = dynamic_cast<SwTabFrame*>(pPage3Fly->GetLower());
+    auto pTab2 = dynamic_cast<SwTableFrame*>(pPage3Fly->GetLower());
     CPPUNIT_ASSERT(pTab2);
     // The table has exactly one row on this page.
     SwFrame* pRow2 = pTab2->GetLower();

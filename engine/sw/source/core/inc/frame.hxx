@@ -48,7 +48,7 @@ class SwFlyFrame;
 class SwSectionFrame;
 class SwFootnoteFrame;
 class SwFootnoteBossFrame;
-class SwTabFrame;
+class SwTableFrame;
 class SwRowFrame;
 class SwContentFrame;
 class SwAttrSet;
@@ -475,7 +475,7 @@ protected:
     // Format next frame of table frame to assure keeping attributes.
     // In case of nested tables method <SwFrame::MakeAll()> is called to
     // avoid formatting of superior table frame.
-    friend SwFrame* sw_FormatNextContentForKeep( SwTabFrame* pTabFrame );
+    friend SwFrame* sw_FormatNextContentForKeep( SwTableFrame* pTabFrame );
 
     virtual void MakeAll(vcl::RenderContext* pRenderContext) = 0;
     // adjust frames of a page
@@ -746,7 +746,7 @@ public:
     SwFrame               *FindColFrame();
     SwRowFrame            *FindRowFrame();
     SwFootnoteBossFrame   *FindFootnoteBossFrame( bool bFootnotes = false );
-    SW_DLLPUBLIC SwTabFrame *ImplFindTabFrame();
+    SW_DLLPUBLIC SwTableFrame *ImplFindTabFrame();
     SwFootnoteFrame       *ImplFindFootnoteFrame();
     SwFlyFrame            *ImplFindFlyFrame();
     SwSectionFrame        *ImplFindSctFrame();
@@ -757,7 +757,7 @@ public:
     const SwFrame         *GetPrev()  const { return mpPrev; }
     const SwLayoutFrame   *GetUpper() const { return mpUpper; }
     const SwRootFrame     *getRootFrame()   const { return mpRoot; }
-    inline SwTabFrame     *FindTabFrame();
+    inline SwTableFrame     *FindTabFrame();
     inline SwFootnoteFrame     *FindFootnoteFrame();
     inline SwFlyFrame     *FindFlyFrame();
     inline SwSectionFrame *FindSctFrame();
@@ -769,7 +769,7 @@ public:
     inline const SwFootnoteBossFrame *FindFootnoteBossFrame( bool bFootnote = false ) const;
     inline const SwFrame     *FindColFrame() const;
     inline const SwFrame     *FindFooterOrHeader() const;
-    inline const SwTabFrame  *FindTabFrame() const;
+    inline const SwTableFrame  *FindTabFrame() const;
     inline const SwFootnoteFrame  *FindFootnoteFrame() const;
     inline const SwFlyFrame  *FindFlyFrame() const;
     inline const SwSectionFrame *FindSctFrame() const;
@@ -1189,7 +1189,7 @@ inline const SwFrame *SwFrame::FindFooterOrHeader() const
 {
     return const_cast<SwFrame*>(this)->FindFooterOrHeader();
 }
-inline SwTabFrame *SwFrame::FindTabFrame()
+inline SwTableFrame *SwFrame::FindTabFrame()
 {
     return IsInTab() ? ImplFindTabFrame() : nullptr;
 }
@@ -1215,7 +1215,7 @@ inline const SwBodyFrame *SwFrame::FindBodyFrame() const
     return IsInDocBody() ? ImplFindBodyFrame() : nullptr;
 }
 
-inline const SwTabFrame *SwFrame::FindTabFrame() const
+inline const SwTableFrame *SwFrame::FindTabFrame() const
 {
     return IsInTab() ? const_cast<SwFrame*>(this)->ImplFindTabFrame() : nullptr;
 }

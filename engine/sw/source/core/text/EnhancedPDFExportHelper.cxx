@@ -284,9 +284,9 @@ bool lcl_IsCaptionFrame(const SwFrame& rFrame)
     return sParentStyleName == aCaption;
 }
 
-const SwTabFrame* lcl_FindTableForCaption(const SwFrame& rFrame)
+const SwTableFrame* lcl_FindTableForCaption(const SwFrame& rFrame)
 {
-    const SwTabFrame* pTabFrame = nullptr;
+    const SwTableFrame* pTabFrame = nullptr;
     bool bPrevFrame = false;
 
     // It is possible to add multiple captions to a table,
@@ -305,7 +305,7 @@ const SwTabFrame* lcl_FindTableForCaption(const SwFrame& rFrame)
     {
         if (pRetFrame->IsTabFrame())
         {
-            pTabFrame = static_cast<const SwTabFrame*>(pRetFrame);
+            pTabFrame = static_cast<const SwTableFrame*>(pRetFrame);
             break;
         }
 
@@ -351,7 +351,7 @@ bool lcl_IsInNonStructEnv( const SwFrame& rFrame )
         // rFrame that is itself a table, start from its parent: IsInHeadline()
         // wants an ancestor table.
         const SwFrame* pStart = rFrame.IsTabFrame() ? rFrame.GetUpper() : &rFrame;
-        for ( const SwTabFrame* pTabFrame = pStart->FindTabFrame();
+        for ( const SwTableFrame* pTabFrame = pStart->FindTabFrame();
               pTabFrame && !bRet;
               pTabFrame = pTabFrame->GetUpper()->FindTabFrame() )
         {
@@ -376,12 +376,12 @@ void const* lcl_GetKeyFromFrame( const SwFrame& rFrame )
     else if ( rFrame.IsSectionFrame() )
         pKey = static_cast<void const *>(static_cast<const SwSectionFrame&>(rFrame).GetSection());
     else if ( rFrame.IsTabFrame() )
-        pKey = static_cast<void const *>(static_cast<const SwTabFrame&>(rFrame).GetTable());
+        pKey = static_cast<void const *>(static_cast<const SwTableFrame&>(rFrame).GetTable());
     else if ( rFrame.IsRowFrame() )
         pKey = static_cast<void const *>(static_cast<const SwRowFrame&>(rFrame).GetTabLine());
     else if ( rFrame.IsCellFrame() )
     {
-        const SwTabFrame* pTabFrame = rFrame.FindTabFrame();
+        const SwTableFrame* pTabFrame = rFrame.FindTabFrame();
         const SwTable* pTable = pTabFrame->GetTable();
         pKey = static_cast<void const *>(& static_cast<const SwCellFrame&>(rFrame).GetTabBox()->FindStartOfRowSpan(*pTable));
     }
@@ -1302,8 +1302,8 @@ void SwTaggedPDFHelper::SetAttributes(vcl::pdf::StructElement eType)
             // BBox only for non-split tables:
             if (vcl::pdf::StructElement::Table != eType ||
                  ( pFrame->IsTabFrame() &&
-                   !static_cast<const SwTabFrame*>(pFrame)->IsFollow() &&
-                   !static_cast<const SwTabFrame*>(pFrame)->HasFollow() ))
+                   !static_cast<const SwTableFrame*>(pFrame)->IsFollow() &&
+                   !static_cast<const SwTableFrame*>(pFrame)->HasFollow() ))
             {
                 mpPDFExtOutDevData->SetStructureBoundingBox(pFrame->getFrameArea().SVRect());
             }
@@ -1319,7 +1319,7 @@ void SwTaggedPDFHelper::SetAttributes(vcl::pdf::StructElement eType)
                     mpPDFExtOutDevData->SetStructureAttributeNumerical( vcl::pdf::PDFWriter::RowSpan, nVal );
 
                 // calculate colspan:
-                const SwTabFrame* pTabFrame = pThisCell->FindTabFrame();
+                const SwTableFrame* pTabFrame = pThisCell->FindTabFrame();
                 const SwTable* pTable = pTabFrame->GetTable();
 
                 SwRectFnSet fnRectX(*pTabFrame);
@@ -1922,7 +1922,7 @@ void SwTaggedPDFHelper::BeginBlockStructureElements()
                         TableCaptionsMap& rTableCaptionsMap(
                             mpPDFExtOutDevData->GetSwPDFState()->m_TableCaptionsMap);
 
-                        const SwTabFrame* pTabFrame = lcl_FindTableForCaption(*pFrame);
+                        const SwTableFrame* pTabFrame = lcl_FindTableForCaption(*pFrame);
                         if (pTabFrame)
                         {
                             const SwTable* pTable = pTabFrame->GetTable();
@@ -2050,7 +2050,7 @@ void SwTaggedPDFHelper::BeginBlockStructureElements()
 
             {
                 // set up table column data:
-                const SwTabFrame* pTabFrame = static_cast<const SwTabFrame*>(pFrame);
+                const SwTableFrame* pTabFrame = static_cast<const SwTableFrame*>(pFrame);
                 const SwTable* pTable = pTabFrame->GetTable();
 
                 TableColumnsMap& rTableColumnsMap(mpPDFExtOutDevData->GetSwPDFState()->m_TableColumnsMap);
@@ -2061,7 +2061,7 @@ void SwTaggedPDFHelper::BeginBlockStructureElements()
                     SwRectFnSet aRectFnSet(*pTabFrame);
                     TableColumnsMapEntry& rCols = rTableColumnsMap[ pTable ];
 
-                    const SwTabFrame* pMasterFrame = pTabFrame->IsFollow() ? pTabFrame->FindMaster( true ) : pTabFrame;
+                    const SwTableFrame* pMasterFrame = pTabFrame->IsFollow() ? pTabFrame->FindMaster( true ) : pTabFrame;
 
                     while ( pMasterFrame )
                     {
@@ -2113,7 +2113,7 @@ void SwTaggedPDFHelper::BeginBlockStructureElements()
             // CellFrame: TH, TD
 
             {
-                const SwTabFrame* pTable = static_cast<const SwCellFrame*>(pFrame)->FindTabFrame();
+                const SwTableFrame* pTable = static_cast<const SwCellFrame*>(pFrame)->FindTabFrame();
                 if ( pTable->IsInHeadline( *pFrame ) || lcl_IsHeadlineCell( *static_cast<const SwCellFrame*>(pFrame) ) )
                 {
                     nPDFType = sal_uInt16(vcl::pdf::StructElement::TableHeader);

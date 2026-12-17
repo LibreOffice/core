@@ -336,7 +336,7 @@ bool SwFlowFrame::IsKeep(SvxFormatKeepItem const& rKeep,
                 {
                     SvxFormatBreakItem const* pBreak;
                     SwFormatPageDesc const* pPageDesc;
-                    SwTabFrame* pTab = pNxt->IsInTab() ? pNxt->FindTabFrame() : nullptr;
+                    SwTableFrame* pTab = pNxt->IsInTab() ? pNxt->FindTabFrame() : nullptr;
                     if (pTab && (!m_rThis.IsInTab() || m_rThis.FindTabFrame() != pTab))
                     {
                         const SwAttrSet *const pSet = &pTab->GetFormat()->GetAttrSet();
@@ -477,7 +477,7 @@ sal_uInt8 SwFlowFrame::BwdMoveNecessary( const SwPageFrame *pPage, const SwRect 
                             {
                                 assert(!m_rThis.IsContentFrame());
                                 OSL_ENSURE( m_rThis.IsTabFrame(), "new FowFrame?" );
-                                pNode = static_cast<SwTabFrame&>(m_rThis).GetTable()->
+                                pNode = static_cast<SwTableFrame&>(m_rThis).GetTable()->
                                     GetTabSortBoxes()[0]->GetSttNd()->FindTableNode();
                             }
                             nIndex = pNode->GetIndex();
@@ -846,12 +846,12 @@ SwSectionFrame* SwSectionFrame::FindMaster() const
     return nullptr;
 }
 
-SwTabFrame* SwTabFrame::FindMaster( bool bFirstMaster ) const
+SwTableFrame* SwTableFrame::FindMaster( bool bFirstMaster ) const
 {
-    OSL_ENSURE( IsFollow(), "SwTabFrame::FindMaster(): !IsFollow" );
+    OSL_ENSURE( IsFollow(), "SwTableFrame::FindMaster(): !IsFollow" );
 
-    SwIterator<SwTabFrame,SwFormat> aIter( *GetTable()->GetFrameFormat() );
-    SwTabFrame* pTab = aIter.First();
+    SwIterator<SwTableFrame,SwFormat> aIter( *GetTable()->GetFrameFormat() );
+    SwTableFrame* pTab = aIter.First();
     while ( pTab )
     {
             if ( bFirstMaster )
@@ -862,7 +862,7 @@ SwTabFrame* SwTabFrame::FindMaster( bool bFirstMaster ) const
 
                 if ( !pTab->IsFollow() )
                 {
-                    SwTabFrame* pNxt = pTab;
+                    SwTableFrame* pNxt = pTab;
                     while ( pNxt )
                     {
                         if ( pNxt->GetFollow() == this )
@@ -1081,7 +1081,7 @@ SwLayoutFrame *SwFrame::GetNextLeaf( MakePageType eMakePage )
     SwLayoutFrame *pLayLeaf = nullptr;
     if ( IsTabFrame() )
     {
-        SwFrame *const pTmp = static_cast<SwTabFrame*>(this)->FindLastContentOrTable();
+        SwFrame *const pTmp = static_cast<SwTableFrame*>(this)->FindLastContentOrTable();
         if ( pTmp )
             pLayLeaf = pTmp->GetUpper();
     }
@@ -1476,7 +1476,7 @@ static const SwFrame* skipHiddenFrames_(const SwFrame* pFrame)
         // by checking, if section isn't inside a table
         if (pFrame && pFrame->IsInTab())
         {
-            const SwTabFrame* pTableFrame = pFrame->FindTabFrame();
+            const SwTableFrame* pTableFrame = pFrame->FindTabFrame();
             if (pSectFrame->IsAnLower(pTableFrame))
                 return pTableFrame;
         }
@@ -1977,7 +1977,7 @@ SwTwips SwFlowFrame::CalcAddLowerSpaceAsLastInTableCell(
             pFrame = pSectFrame->FindLastContent();
             if ( pFrame && pFrame->IsInTab() )
             {
-                const SwTabFrame* pTableFrame = pFrame->FindTabFrame();
+                const SwTableFrame* pTableFrame = pFrame->FindTabFrame();
                 if ( pSectFrame->IsAnLower( pTableFrame ) )
                 {
                     pFrame = pTableFrame;
@@ -2245,7 +2245,7 @@ bool SwFlowFrame::MoveFwd( bool bMakePage, bool bPageBreak, bool bMoveAlways )
                 aRectFnSet.GetBottom(pOldBoss->getFrameArea()) );
             SwContentFrame* pStart = m_rThis.IsContentFrame() ?
                 static_cast<SwContentFrame*>(&m_rThis) : static_cast<SwLayoutFrame&>(m_rThis).ContainsContent();
-            OSL_ENSURE( pStart || ( m_rThis.IsTabFrame() && !static_cast<SwTabFrame&>(m_rThis).Lower() ),
+            OSL_ENSURE( pStart || ( m_rThis.IsTabFrame() && !static_cast<SwTableFrame&>(m_rThis).Lower() ),
                     "MoveFwd: Missing Content" );
             SwLayoutFrame* pBody = pStart ? ( pStart->IsTextFrame() ?
                 const_cast<SwBodyFrame *>(static_cast<SwTextFrame*>(pStart)->FindBodyFrame()) : nullptr ) : nullptr;
@@ -2749,7 +2749,7 @@ bool SwFlowFrame::MoveBwd( bool &rbReformat )
             pIndNext = pIndNext->GetIndNext();
         }
         OSL_ENSURE(!pIndNext || dynamic_cast<const SwTextFrame*>(pIndNext)
-                       || dynamic_cast<const SwTabFrame*>(pIndNext),
+                       || dynamic_cast<const SwTableFrame*>(pIndNext),
                 "<SwFlowFrame::MovedBwd(..)> - incorrect next found." );
         if ( pIndNext && pIndNext->IsFlowFrame() &&
              SwFlowFrame::CastFlowFrame(pIndNext)->IsJoinLocked() )
@@ -2846,9 +2846,9 @@ bool SwFlowFrame::MoveBwd( bool &rbReformat )
             if (m_rThis.GetUpper()->IsCellFrame())
             {
                 // note: IsFollowFlowRow() is never set for new-style tables
-                SwTabFrame const*const pTabFrame(m_rThis.FindTabFrame());
+                SwTableFrame const*const pTabFrame(m_rThis.FindTabFrame());
                 if (   pTabFrame->IsFollow()
-                    && static_cast<SwTabFrame const*>(pTabFrame->GetPrecede())->HasFollowFlowLine()
+                    && static_cast<SwTableFrame const*>(pTabFrame->GetPrecede())->HasFollowFlowLine()
                     && pTabFrame->GetFirstNonHeadlineRow() == m_rThis.GetUpper()->GetUpper())
                 {
                     // lock follow-flow-row (similar to sections above)
@@ -2923,7 +2923,7 @@ SwFlowFrame *SwFlowFrame::CastFlowFrame( SwFrame *pFrame )
     if ( pFrame->IsContentFrame() )
         return static_cast<SwContentFrame*>(pFrame);
     if ( pFrame->IsTabFrame() )
-        return static_cast<SwTabFrame*>(pFrame);
+        return static_cast<SwTableFrame*>(pFrame);
     if ( pFrame->IsSectionFrame() )
         return static_cast<SwSectionFrame*>(pFrame);
     return nullptr;
@@ -2934,7 +2934,7 @@ const SwFlowFrame *SwFlowFrame::CastFlowFrame( const SwFrame *pFrame )
     if ( pFrame->IsContentFrame() )
         return static_cast<const SwContentFrame*>(pFrame);
     if ( pFrame->IsTabFrame() )
-        return static_cast<const SwTabFrame*>(pFrame);
+        return static_cast<const SwTableFrame*>(pFrame);
     if ( pFrame->IsSectionFrame() )
         return static_cast<const SwSectionFrame*>(pFrame);
     return nullptr;

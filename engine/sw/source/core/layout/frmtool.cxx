@@ -166,7 +166,7 @@ void SwFrameNotify::ImplDestroy()
                         // 2. pPre is a table and the last row wants to keep with me:
                         if ( !bInvalidPrePos && pPre->IsTabFrame() )
                         {
-                            SwTabFrame* pPreTab = static_cast<SwTabFrame*>(pPre);
+                            SwTableFrame* pPreTab = static_cast<SwTableFrame*>(pPre);
                             if ( pPreTab->GetFormat()->GetDoc().GetDocumentSettingManager().get(DocumentSettingId::TABLE_ROW_KEEP) )
                             {
                                 SwRowFrame* pLastRow = static_cast<SwRowFrame*>(pPreTab->GetLastLower());
@@ -225,7 +225,7 @@ void SwFrameNotify::ImplDestroy()
             // it is already formatted:
             if ( mbHadFollow || !mpFrame->IsContentFrame() || !static_cast<SwContentFrame*>(mpFrame)->GetFollow() )
             {
-                if ( !mpFrame->IsTabFrame() || !static_cast<SwTabFrame*>(mpFrame)->GetFollow() )
+                if ( !mpFrame->IsTabFrame() || !static_cast<SwTableFrame*>(mpFrame)->GetFollow() )
                     mpFrame->InvalidateNextPos();
             }
         }
@@ -576,7 +576,7 @@ void SwLayNotify::ImplDestroy()
         }
         if ( pLay->IsTabFrame() )
             //So that _only_ the shadow is drawn while resizing.
-            static_cast<SwTabFrame*>(pLay)->SetComplete();
+            static_cast<SwTableFrame*>(pLay)->SetComplete();
         else
         {
             const SwViewShell *pSh = pLay->getRootFrame()->GetCurrShell();
@@ -636,7 +636,7 @@ void SwLayNotify::ImplDestroy()
         bool bUnlockPosOfObjs( bPos );
         if ( bUnlockPosOfObjs && pLay->IsCellFrame() )
         {
-            SwTabFrame* pTabFrame( pLay->FindTabFrame() );
+            SwTableFrame* pTabFrame( pLay->FindTabFrame() );
             if ( pTabFrame &&
                  ( pTabFrame->IsJoinLocked() ||
                    ( pTabFrame->IsFollow() &&
@@ -1736,7 +1736,7 @@ void InsertCnt_( SwLayoutFrame *pLay, SwDoc& rDoc,
             pFrame->InvalidateInfFlags();
 
             // skip tables deleted with track changes
-            if ( !static_cast<SwTabFrame*>(pFrame)->Lower() )
+            if ( !static_cast<SwTableFrame*>(pFrame)->Lower() )
             {
                 nIndex = pTableNode->EndOfSectionIndex();
                 continue; // skip it
@@ -1779,7 +1779,7 @@ void InsertCnt_( SwLayoutFrame *pLay, SwDoc& rDoc,
             }
 #endif
             if ( bObjsDirect && !pTable->empty() )
-                static_cast<SwTabFrame*>(pFrame)->RegistFlys();
+                static_cast<SwTableFrame*>(pFrame)->RegistFlys();
             // OD 12.08.2003 #i17969# - consider horizontal/vertical layout
             // for setting position at newly inserted frame
             lcl_SetPos( *pFrame, *pLay );
@@ -1788,7 +1788,7 @@ void InsertCnt_( SwLayoutFrame *pLay, SwDoc& rDoc,
             //Set the index to the endnode of the table section.
             nIndex = pTableNode->EndOfSectionIndex();
 
-            SwTabFrame* pTmpFrame = static_cast<SwTabFrame*>(pFrame);
+            SwTableFrame* pTmpFrame = static_cast<SwTableFrame*>(pFrame);
             while ( pTmpFrame )
             {
                 pTmpFrame->CheckDirChange();
@@ -2196,7 +2196,7 @@ void MakeFrames(SwDoc& rDoc, const SwNode& rSttIdx, const SwNode& rEndIdx, const
                         if ( pMove->IsContentFrame() )
                             pTmp = static_cast<SwContentFrame*>(pMove);
                         else if ( pMove->IsTabFrame() )
-                            pTmp = static_cast<SwTabFrame*>(pMove);
+                            pTmp = static_cast<SwTableFrame*>(pMove);
                         else if ( pMove->IsSectionFrame() )
                         {
                             pMove = static_cast<SwSectionFrame*>(pMove)->ContainsAny();
@@ -3516,7 +3516,7 @@ void Notify_Background( const SdrObject* pObj,
         ::lcl_NotifyContent( pObj, pCnt, rRect, eHint );
         if ( pCnt->IsInTab() )
         {
-            SwTabFrame *pTab = pCnt->FindTabFrame();
+            SwTableFrame *pTab = pCnt->FindTabFrame();
             if ( pTab != pLastTab )
             {
                 pLastTab = pTab;
@@ -4103,11 +4103,11 @@ void GetSpacingValuesOfFrame( const SwFrame& rFrame,
 const SwContentFrame* GetCellContent( const SwLayoutFrame& rCell )
 {
     const SwContentFrame* pContent = rCell.ContainsContent();
-    const SwTabFrame* pTab = rCell.FindTabFrame();
+    const SwTableFrame* pTab = rCell.FindTabFrame();
 
     while ( pContent && rCell.IsAnLower( pContent ) )
     {
-        const SwTabFrame* pTmpTab = pContent->FindTabFrame();
+        const SwTableFrame* pTmpTab = pContent->FindTabFrame();
         if ( pTmpTab != pTab )
         {
             SwFrame const*const pTmp = pTmpTab->FindLastContentOrTable();

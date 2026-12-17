@@ -724,7 +724,7 @@ void SwFEShell::SplitTab( bool bVert, sal_uInt16 nCnt, bool bSameHeight )
 
 void SwFEShell::GetTabCols_(SwTabCols &rToFill, const SwFrame *pBox) const
 {
-    const SwTabFrame *pTab = pBox->FindTabFrame();
+    const SwTableFrame *pTab = pBox->FindTabFrame();
     if (m_pColumnCache)
     {
         bool bDel = true;
@@ -789,7 +789,7 @@ void SwFEShell::GetTabCols_(SwTabCols &rToFill, const SwFrame *pBox) const
 
 void SwFEShell::GetTabRows_(SwTabCols &rToFill, const SwFrame *pBox) const
 {
-    const SwTabFrame *pTab = pBox->FindTabFrame();
+    const SwTableFrame *pTab = pBox->FindTabFrame();
     if (m_pRowCache)
     {
         bool bDel = true;
@@ -1212,7 +1212,7 @@ bool SwFEShell::CanUnProtectCells() const
 sal_uInt16 SwFEShell::GetRowsToRepeat() const
 {
     const SwFrame *pFrame = GetCurrFrame();
-    const SwTabFrame *pTab = pFrame ? pFrame->FindTabFrame() : nullptr;
+    const SwTableFrame *pTab = pFrame ? pFrame->FindTabFrame() : nullptr;
     if( pTab )
         return pTab->GetTable()->GetRowsToRepeat();
     return 0;
@@ -1221,7 +1221,7 @@ sal_uInt16 SwFEShell::GetRowsToRepeat() const
 void SwFEShell::SetRowsToRepeat( sal_uInt16 nSet )
 {
     SwFrame    *pFrame = GetCurrFrame();
-    SwTabFrame *pTab = pFrame ? pFrame->FindTabFrame() : nullptr;
+    SwTableFrame *pTab = pFrame ? pFrame->FindTabFrame() : nullptr;
     if( pTab && pTab->GetTable()->GetRowsToRepeat() != nSet )
     {
         SwWait aWait( *GetDoc()->GetDocShell(), true );
@@ -1254,7 +1254,7 @@ static sal_uInt16 lcl_GetRowNumber( const SwPosition& rPos )
     if (!pRow)
         return USHRT_MAX;
 
-    const SwTabFrame* pTabFrame = static_cast<const SwTabFrame*>(pRow->GetUpper());
+    const SwTableFrame* pTabFrame = static_cast<const SwTableFrame*>(pRow->GetUpper());
     const SwTableLine* pTabLine = static_cast<const SwRowFrame*>(pRow)->GetTabLine();
     sal_uInt16 nRet = USHRT_MAX;
     sal_uInt16 nI = 0;
@@ -1310,7 +1310,7 @@ bool SwFEShell::CheckHeadline( bool bRepeat ) const
     if ( !IsTableMode() )
     {
         SwFrame *pFrame = GetCurrFrame();  // DONE MULTIIHEADER
-        SwTabFrame* pTab = (pFrame && pFrame->IsInTab()) ? pFrame->FindTabFrame() : nullptr;
+        SwTableFrame* pTab = (pFrame && pFrame->IsInTab()) ? pFrame->FindTabFrame() : nullptr;
         if (pTab)
         {
             if ( bRepeat )
@@ -1820,7 +1820,7 @@ static const SwCellFrame *lcl_FindFrame( SwDoc & rDoc, const SwLayoutFrame *pLay
                 else
                 {
                     // used for mouse move of columns/rows
-                    const SwTabFrame* pTabFrame = pFrame->FindTabFrame();
+                    const SwTableFrame* pTabFrame = pFrame->FindTabFrame();
                     SwRect aTabRect = pTabFrame->getFramePrintArea();
                     aTabRect += pTabFrame->getFrameArea().Pos();
 
@@ -1942,10 +1942,10 @@ static double lcl_DistancePoint2Segment( const Point& rA, const Point& rB, const
 }
 
 /* Helper function*/
-static Point lcl_ProjectOntoClosestTableFrame( const SwTabFrame& rTab, const Point& rPoint, bool bRowDrag )
+static Point lcl_ProjectOntoClosestTableFrame( const SwTableFrame& rTab, const Point& rPoint, bool bRowDrag )
 {
     Point aRet( rPoint );
-    const SwTabFrame* pCurrentTab = &rTab;
+    const SwTableFrame* pCurrentTab = &rTab;
     const bool bVert = pCurrentTab->IsVertical();
     const bool bRTL = pCurrentTab->IsRightToLeft();
 
@@ -2088,7 +2088,7 @@ bool SwFEShell::SelTableRowCol( const Point& rPt, const Point* pEnd, bool bRowDr
             break;
 
         // find 'closest' table frame to pEnd:
-        const SwTabFrame* pCurrentTab = pFrame->FindTabFrame();
+        const SwTableFrame* pCurrentTab = pFrame->FindTabFrame();
         if ( pCurrentTab->IsFollow() )
             pCurrentTab = pCurrentTab->FindMaster( true );
 
@@ -2199,7 +2199,7 @@ SwTab SwFEShell::WhichMouseTabCol( const Point &rPt ) const
         }
         else
         {
-            const SwTabFrame* pTabFrame = pFrame->FindTabFrame();
+            const SwTableFrame* pTabFrame = pFrame->FindTabFrame();
             if ( pTabFrame->IsVertical() )
             {
                 if ( bRow && bCol )
@@ -2354,7 +2354,7 @@ size_t SwFEShell::GetCurMouseTabColNum( const Point &rPt ) const
     return nRet;
 }
 
-void ClearFEShellTabCols(SwDoc & rDoc, SwTabFrame const*const pFrame)
+void ClearFEShellTabCols(SwDoc & rDoc, SwTableFrame const*const pFrame)
 {
     auto const pShell(rDoc.getIDocumentLayoutAccess().GetCurrentViewShell());
     if (pShell)
@@ -2369,7 +2369,7 @@ void ClearFEShellTabCols(SwDoc & rDoc, SwTabFrame const*const pFrame)
     }
 }
 
-void SwFEShell::ClearColumnRowCache(SwTabFrame const*const pFrame)
+void SwFEShell::ClearColumnRowCache(SwTableFrame const*const pFrame)
 {
     if (m_pColumnCache)
     {
@@ -2401,7 +2401,7 @@ void SwFEShell::SetTableAttr( const SfxItemSet &rNew )
     {
         CurrShell aCurr( this );
         StartAllAction();
-        SwTabFrame *pTab = pFrame->FindTabFrame();
+        SwTableFrame *pTab = pFrame->FindTabFrame();
         pTab->GetTable()->SetHTMLTableLayout(std::shared_ptr<SwHTMLTableLayout>());
         GetDoc()->SetAttr( rNew, *pTab->GetFormat() );
         GetDoc()->getIDocumentState().SetModified();
@@ -2423,7 +2423,7 @@ void SwFEShell::SetColRowWidthHeight( TableChgWidthHeightType eType, sal_uInt16 
         pFrame = pFrame->GetUpper();
     } while( !pFrame->IsCellFrame() );
 
-    SwTabFrame *pTab = pFrame->ImplFindTabFrame();
+    SwTableFrame *pTab = pFrame->ImplFindTabFrame();
 
     // if the table is in relative values (USHRT_MAX)
     // then it should be recalculated to absolute values now
@@ -2475,7 +2475,7 @@ static bool lcl_IsFormulaSelBoxes( const SwTable& rTable, const SwTableBoxFormul
 void SwFEShell::GetAutoSum( OUString& rFormula ) const
 {
     SwFrame *pFrame = GetCurrFrame();
-    SwTabFrame *pTab = pFrame ? pFrame->ImplFindTabFrame() : nullptr;
+    SwTableFrame *pTab = pFrame ? pFrame->ImplFindTabFrame() : nullptr;
     if( !pTab )
         return;
 
@@ -2571,7 +2571,7 @@ void SwFEShell::GetAutoSum( OUString& rFormula ) const
 bool SwFEShell::IsTableRightToLeft() const
 {
     SwFrame *pFrame = GetCurrFrame();
-    SwTabFrame *pTab = (pFrame && pFrame->IsInTab()) ? pFrame->ImplFindTabFrame() : nullptr;
+    SwTableFrame *pTab = (pFrame && pFrame->IsInTab()) ? pFrame->ImplFindTabFrame() : nullptr;
     if (!pTab)
         return false;
     return pTab->IsRightToLeft();
@@ -2580,7 +2580,7 @@ bool SwFEShell::IsTableRightToLeft() const
 bool SwFEShell::IsMouseTableRightToLeft(const Point &rPt) const
 {
     SwFrame *pFrame = const_cast<SwFrame *>(GetBox( rPt ));
-    const SwTabFrame*  pTabFrame = pFrame ? pFrame->ImplFindTabFrame() : nullptr;
+    const SwTableFrame*  pTabFrame = pFrame ? pFrame->ImplFindTabFrame() : nullptr;
     OSL_ENSURE( pTabFrame, "Table not found" );
     return pTabFrame && pTabFrame->IsRightToLeft();
 }
@@ -2588,7 +2588,7 @@ bool SwFEShell::IsMouseTableRightToLeft(const Point &rPt) const
 bool SwFEShell::IsTableVertical() const
 {
     SwFrame *pFrame = GetCurrFrame();
-    SwTabFrame *pTab = (pFrame && pFrame->IsInTab()) ? pFrame->ImplFindTabFrame() : nullptr;
+    SwTableFrame *pTab = (pFrame && pFrame->IsInTab()) ? pFrame->ImplFindTabFrame() : nullptr;
     if (!pTab)
         return false;
     return pTab->IsVertical();

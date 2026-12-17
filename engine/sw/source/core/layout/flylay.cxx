@@ -1053,7 +1053,7 @@ void SwPageFrame::MoveFly( SwFlyFrame *pToMove, SwPageFrame *pDest )
             {
                 if (!pFrame->IsTabFrame())
                 {
-                    // This is meant to match SwTabFrame::CalcFlyOffsets(), so not relevant for
+                    // This is meant to match SwTableFrame::CalcFlyOffsets(), so not relevant for
                     // other frame types.
                     continue;
                 }
@@ -1300,7 +1300,7 @@ bool CalcClipRect( const SdrObject *pSdrObj, SwRect &rRect, bool bMove )
                 // Thus, enlarge the clip rectangle, if such a case occurred
                 if ( pFly->GetAnchorFrame()->IsInTab() )
                 {
-                    const SwTabFrame* pTabFrame = const_cast<SwFlyFrame*>(pFly)
+                    const SwTableFrame* pTabFrame = const_cast<SwFlyFrame*>(pFly)
                                 ->GetAnchorFrameContainingAnchPos()->FindTabFrame();
                     SwRect aTmp( pTabFrame->getFramePrintArea() );
                     aTmp += pTabFrame->getFrameArea().Pos();

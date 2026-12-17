@@ -508,7 +508,7 @@ bool SwCellFrame::GetModelPositionForViewPoint( SwPosition *pPos, Point &rPoint,
 
     if ( pCMS && pCMS->m_eState == CursorMoveState::TableSel )
     {
-        const SwTabFrame *pTab = FindTabFrame();
+        const SwTableFrame *pTab = FindTabFrame();
         if ( pTab->IsFollow() && pTab->IsInHeadline( *this ) )
         {
             pCMS->m_bStop = true;
@@ -665,9 +665,9 @@ typedef const SwContentFrame *(*GetNxtPrvCnt)( const SwContentFrame* );
 
 /// Frame in repeated headline?
 static bool lcl_IsInRepeatedHeadline( const SwFrame *pFrame,
-                                    const SwTabFrame** ppTFrame = nullptr )
+                                    const SwTableFrame** ppTFrame = nullptr )
 {
-    const SwTabFrame *pTab = pFrame->FindTabFrame();
+    const SwTableFrame *pTab = pFrame->FindTabFrame();
     if( ppTFrame )
         *ppTFrame = pTab;
     return pTab && pTab->IsFollow() && pTab->IsInHeadline( *pFrame );
@@ -754,8 +754,8 @@ static bool lcl_UpDown( SwPaM *pPam, const SwContentFrame *pStart,
     pCnt = (*fnNxtPrv)( pCnt ? pCnt : pStart );
     pCnt = ::lcl_MissProtectedFrames( pCnt, fnNxtPrv, true, bInReadOnly, bTableSel );
 
-    const SwTabFrame *pStTab = pStart->FindTabFrame();
-    const SwTabFrame *pTable = nullptr;
+    const SwTableFrame *pStTab = pStart->FindTabFrame();
+    const SwTableFrame *pTable = nullptr;
     const bool bTab = pStTab || (pCnt && pCnt->IsInTab());
     bool bEnd = !bTab;
 
@@ -882,7 +882,7 @@ static bool lcl_UpDown( SwPaM *pPam, const SwContentFrame *pStart,
                 bEnd = true;
             else
             {
-                const SwTabFrame *pTab = pCnt->FindTabFrame();
+                const SwTableFrame *pTab = pCnt->FindTabFrame();
                 if( !pTab )
                     bEnd = true;
                 else
@@ -1126,7 +1126,7 @@ bool GetFrameInPage( const SwContentFrame *pCnt, SwWhichPage fnWhichPage,
         // repeated headlines in tables
         if ( pCnt->IsInTab() && fnPosPage == GetFirstSub )
         {
-            const SwTabFrame* pTab = pCnt->FindTabFrame();
+            const SwTableFrame* pTab = pCnt->FindTabFrame();
             if ( pTab->IsFollow() )
             {
                 if ( pTab->IsInHeadline( *pCnt ) )
@@ -1359,7 +1359,7 @@ const SwContentFrame *SwLayoutFrame::GetContentPos( Point& rPoint,
     //Special case for selecting tables not in repeated TableHeadlines.
     if ( pActual->IsInTab() && pCMS && pCMS->m_eState == CursorMoveState::TableSel )
     {
-        const SwTabFrame *pTab = pActual->FindTabFrame();
+        const SwTableFrame *pTab = pActual->FindTabFrame();
         if ( pTab->IsFollow() && pTab->IsInHeadline( *pActual ) )
         {
             pCMS->m_bStop = true;
@@ -1582,7 +1582,7 @@ Point SwRootFrame::GetNextPrevContentPos( const Point& rPoint, bool bNext ) cons
 
         //If the next ContentFrame lies behind the point then it is the one we
         //searched.
-        const SwTabFrame* pTFrame;
+        const SwTableFrame* pTFrame;
         pNxt->Calc(pRenderContext);
         if( pNxt->getFrameArea().Top() > rPoint.Y() &&
             !lcl_IsInRepeatedHeadline( pCnt, &pTFrame ) &&
@@ -2018,7 +2018,7 @@ bool SwRootFrame::MakeTableCursors( SwTableCursor& rTableCursor )
 
         for (SwSelUnion & rUnion : aUnions)
         {
-            const SwTabFrame *pTable = rUnion.GetTable();
+            const SwTableFrame *pTable = rUnion.GetTable();
 
             // Skip any repeated headlines in the follow:
             const SwLayoutFrame* pRow = pTable->IsFollow() ?
@@ -2212,11 +2212,11 @@ void SwRootFrame::CalcFrameRects(SwShellCursor const& rCursor, SwRects& rRects,
         case SwFrameType::Tab:
             // On different pages? Then check for table-headline
             {
-                const SwTabFrame* pTabFrame = static_cast<const SwTabFrame*>(pSttLFrame);
+                const SwTableFrame* pTabFrame = static_cast<const SwTableFrame*>(pSttLFrame);
                 if( ( pTabFrame->GetFollow() ||
-                    static_cast<const SwTabFrame*>(pEndLFrame)->GetFollow() ) &&
+                    static_cast<const SwTableFrame*>(pEndLFrame)->GetFollow() ) &&
                     pTabFrame->GetTable()->GetRowsToRepeat() > 0 &&
-                    pTabFrame->GetLower() != static_cast<const SwTabFrame*>(pEndLFrame)->GetLower() &&
+                    pTabFrame->GetLower() != static_cast<const SwTableFrame*>(pEndLFrame)->GetLower() &&
                     ( lcl_IsInRepeatedHeadline( pStartFrame ) ||
                     lcl_IsInRepeatedHeadline( pEndFrame ) ) )
                 {

@@ -431,7 +431,7 @@ void SwNode2LayImpl::RestoreUpperFrames( SwNodes& rNds, SwNodeOffset nStt, SwNod
                 pNew = static_cast<SwTableNode*>(pNd)->MakeFrame( pUp );
                 assert(pNew->IsTabFrame());
                 pNew->Paste( pUp, pNxt );
-                static_cast<SwTabFrame*>(pNew)->RegistFlys();
+                static_cast<SwTableFrame*>(pNew)->RegistFlys();
                 mvUpperFrames[x-2] = pNew;
             }
         else if( pNd->IsSectionNode() )

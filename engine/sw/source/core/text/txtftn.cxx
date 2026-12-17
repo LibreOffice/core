@@ -205,7 +205,7 @@ static SwTwips lcl_GetFootnoteLower( const SwTextFrame* pFrame, SwTwips nLower )
         const SwFrame* pRow = pFrame;
         while( !pRow->IsRowFrame() || !pRow->GetUpper()->IsTabFrame() )
             pRow = pRow->GetUpper();
-        const SwTabFrame* pTabFrame = static_cast<const SwTabFrame*>(pRow->GetUpper());
+        const SwTableFrame* pTabFrame = static_cast<const SwTableFrame*>(pRow->GetUpper());
 
         OSL_ENSURE( pTabFrame && pRow &&
                 pRow->GetUpper()->IsTabFrame(), "Upper of row should be tab" );

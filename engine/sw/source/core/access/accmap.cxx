@@ -835,14 +835,14 @@ static bool AreInSameTable( const rtl::Reference< SwAccessibleContext >& rAcc,
         // searching the first one.
         if( rAcc->GetFrame()->IsCellFrame() )
         {
-            const SwTabFrame *pTabFrame1 = rAcc->GetFrame()->FindTabFrame();
+            const SwTableFrame *pTabFrame1 = rAcc->GetFrame()->FindTabFrame();
             if (pTabFrame1)
             {
                 while (pTabFrame1->GetFollow())
                     pTabFrame1 = pTabFrame1->GetFollow();
             }
 
-            const SwTabFrame *pTabFrame2 = pFrame->FindTabFrame();
+            const SwTableFrame *pTabFrame2 = pFrame->FindTabFrame();
             if (pTabFrame2)
             {
                 while (pTabFrame2->GetFollow())
@@ -1729,7 +1729,7 @@ rtl::Reference<SwAccessibleContext> SwAccessibleMap::GetContextImpl(const SwFram
         break;
     case SwFrameType::Tab:
         xAcc = new SwAccessibleTable(shared_from_this(),
-                        static_cast< const SwTabFrame *>( pFrame ) );
+                        static_cast< const SwTableFrame *>( pFrame ) );
         break;
     case SwFrameType::Page:
         OSL_ENSURE(GetShell().IsPreview(),
@@ -2350,7 +2350,7 @@ SwAccessibleMap::GetOrCreateContext(const SwFrame* pContextFrame)
         return (*aIter).second;
 
     SwRect rcEmpty;
-    const SwTabFrame* pTabFrame = pContextFrame->FindTabFrame();
+    const SwTableFrame* pTabFrame = pContextFrame->FindTabFrame();
     if (pTabFrame)
     {
         InvalidatePosOrSize(pTabFrame, nullptr, nullptr, rcEmpty);
@@ -2493,7 +2493,7 @@ void SwAccessibleMap::InvalidateCursorPosition( const SwFrame *pFrame )
                         ::rtl::Reference< SwAccessibleContext > xParentAccImpl = GetContextImpl(pParent,false);
                         if (!xParentAccImpl.is())
                         {
-                            const SwTabFrame* pTabFrame = pParent->FindTabFrame();
+                            const SwTableFrame* pTabFrame = pParent->FindTabFrame();
                             if (pTabFrame)
                             {
                                 //The Table should not add in acc.because the "pParent" is not add to acc .

@@ -462,7 +462,7 @@ void SwFEShell::InsertLabel( const SwLabelType eType, const OUString &rText, con
         if( pCnt->IsInTab() )
         {
             // pass down index to the TableNode for tables
-            SwTabFrame* pTabFrame = pCnt->FindTabFrame();
+            SwTableFrame* pTabFrame = pCnt->FindTabFrame();
             const SwTable& rTable = *pTabFrame->GetTable();
             nIdx = rTable.GetTabSortBoxes()[ 0 ]
                         ->GetSttNd()->FindTableNode()->GetIndex();

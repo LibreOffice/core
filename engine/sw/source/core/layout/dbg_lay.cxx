@@ -516,7 +516,7 @@ static void lcl_FrameRect(OStringBuffer& rOut, const char* hint, const SwRect& r
     rOut.append("] ");
 }
 
-static OString lcl_TableInfo(const SwTabFrame* pTabFrame)
+static OString lcl_TableInfo(const SwTableFrame* pTabFrame)
 {
     const SwTable* pTable = pTabFrame->GetTable();
     const SwFormat* pFormat = static_cast<const SwFormat*>(pTable->GetRegisteredIn());
@@ -593,7 +593,7 @@ static void lcl_FrameType( OStringBuffer& rOut, const SwFrame* pFrame )
         else if( pFrame->IsCellFrame() )
             rOut.append("SwCellFrame ");
         else if( pFrame->IsTabFrame() )
-            rOut.append("SwTabFrame ");
+            rOut.append("SwTableFrame ");
         else if( pFrame->IsRowFrame() )
             rOut.append("SwRowFrame ");
         else if( pFrame->IsSectionFrame() )
@@ -798,7 +798,7 @@ void SwImplProtocol::Record_( const SwFrame* pFrame, PROT nFunction, DbgAction n
     }
     else if (pFrame->IsTabFrame())
     {
-        const SwTabFrame* pTabFrame = static_cast<const SwTabFrame*>(pFrame);
+        const SwTableFrame* pTabFrame = static_cast<const SwTableFrame*>(pFrame);
         aOut.append(lcl_TableInfo(pTabFrame));
     }
     else if (pFrame->IsRowFrame())

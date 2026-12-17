@@ -332,7 +332,7 @@ void SwFrame::DestroyImpl()
         && (GetDep() || IsTextFrame())) // sw_redlinehide: text frame may not have Dep!
     {
         assert(!IsTextFrame() || GetDep() || static_cast<SwTextFrame*>(this)->GetMergedPara());
-        const bool bInDocDtor = IsTabFrame() && static_cast<SwTabFrame*>(this)->GetFormat()->GetDoc().IsInDtor();
+        const bool bInDocDtor = IsTabFrame() && static_cast<SwTableFrame*>(this)->GetFormat()->GetDoc().IsInDtor();
         SwRootFrame *pRootFrame = getRootFrame();
         if( !bInDocDtor && pRootFrame && pRootFrame->IsAnyShellAccessible() )
         {

@@ -39,7 +39,7 @@ class SwLayoutFrame;
 class SwPageFrame;
 class SwFlyFrame;
 class SwContentFrame;
-class SwTabFrame;
+class SwTableFrame;
 class SwViewShellImp;
 class SwContentNode;
 class SwWait;
@@ -66,7 +66,7 @@ class SwLayAction
     // The first TabFrame that paints itself (per page) adds itself to the pointer.
     // The ContentFrames beneath the page do not need to deregister at the Shell for
     // painting.
-    const SwTabFrame *m_pOptTab;
+    const SwTableFrame *m_pOptTab;
 
     std::unique_ptr<SwWait> m_pWait;
 
@@ -112,7 +112,7 @@ class SwLayAction
                              const SwRect & );
 
     bool FormatLayout( OutputDevice* pRenderContext, SwLayoutFrame *, bool bAddRect = true );
-    bool FormatLayoutTab( SwTabFrame *, bool bAddRect );
+    bool FormatLayoutTab( SwTableFrame *, bool bAddRect );
     bool FormatContent(SwPageFrame * pPage);
     void FormatContent_( const SwContentFrame* pContent,
                        const SwPageFrame* pPage );

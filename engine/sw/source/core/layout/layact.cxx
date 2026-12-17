@@ -1218,7 +1218,7 @@ bool SwLayAction::IsShortCut( SwPageFrame *&prPage )
 
                 if ( !bPageChg && pContent->IsInTab() )
                 {
-                    const SwTabFrame *pTab = const_cast<SwFrame*>(static_cast<SwFrame const *>(pContent))->ImplFindTabFrame();
+                    const SwTableFrame *pTab = const_cast<SwFrame*>(static_cast<SwFrame const *>(pContent))->ImplFindTabFrame();
                     if ( !pTab->isFrameAreaDefinitionValid() )
                     {
                         pTab->Calc(pRenderContext);
@@ -1384,7 +1384,7 @@ bool SwLayAction::FormatLayout( OutputDevice *pRenderContext, SwLayoutFrame *pLa
                 const SwTwips nBorderThicknessUnderArea = bLastRow ? pRowFrame->GetBottomLineSize() : 0;
                 if (nBorderThicknessUnderArea)
                 {
-                    const SwTabFrame* pTabFrame = pRowFrame->FindTabFrame();
+                    const SwTableFrame* pTabFrame = pRowFrame->FindTabFrame();
                     if (pTabFrame && pTabFrame->IsCollapsingBorders())
                         aPaint.AddBottom(nBorderThicknessUnderArea);
                 }
@@ -1525,16 +1525,16 @@ bool SwLayAction::FormatLayout( OutputDevice *pRenderContext, SwLayoutFrame *pLa
 
                 if (pNext && pNext->IsTabFrame())
                 {
-                    auto pTab = static_cast<SwTabFrame*>(pNext);
+                    auto pTab = static_cast<SwTableFrame*>(pNext);
                     if (pTab->IsFollow())
                     {
-                        // The next frame is a follow of the previous frame, SwTabFrame::Join() will
+                        // The next frame is a follow of the previous frame, SwTableFrame::Join() will
                         // delete this one as part of formatting, so forget about it.
                         pNext = nullptr;
                     }
                 }
 
-                bTabChanged |= FormatLayoutTab( static_cast<SwTabFrame*>(pLow), bAddRect );
+                bTabChanged |= FormatLayoutTab( static_cast<SwTableFrame*>(pLow), bAddRect );
             }
             // Skip the ones already registered for deletion
             else if( !pLow->IsSectionFrame() || static_cast<SwSectionFrame*>(pLow)->GetSection() )
@@ -1608,7 +1608,7 @@ void SwLayAction::FormatLayoutFly( SwFlyFrame* pFly )
         if ( pLow->IsLayoutFrame() )
         {
             if ( pLow->IsTabFrame() )
-                FormatLayoutTab( static_cast<SwTabFrame*>(pLow), bAddRect );
+                FormatLayoutTab( static_cast<SwTableFrame*>(pLow), bAddRect );
             else
                 FormatLayout( m_pImp->GetShell().GetOut(), static_cast<SwLayoutFrame*>(pLow), bAddRect );
         }
@@ -1617,7 +1617,7 @@ void SwLayAction::FormatLayoutFly( SwFlyFrame* pFly )
 }
 
 // Implement vertical layout support
-bool SwLayAction::FormatLayoutTab( SwTabFrame *pTab, bool bAddRect )
+bool SwLayAction::FormatLayoutTab( SwTableFrame *pTab, bool bAddRect )
 {
     OSL_ENSURE( !IsAgain(), "8-) Attention to the invalid page." );
     if ( IsAgain() || !pTab->Lower() )
@@ -1877,7 +1877,7 @@ bool SwLayAction::FormatContent(SwPageFrame *const pPage)
                 oPrevDeleteListener.emplace(*pContentPrev);
 
             const SwLayoutFrame*pOldUpper  = pContent->GetUpper();
-            const SwTabFrame *pTab = pContent->FindTabFrame();
+            const SwTableFrame *pTab = pContent->FindTabFrame();
             const bool bInValid = !pContent->isFrameAreaDefinitionValid() || pContent->IsCompletePaint();
             const bool bOldPaint = IsPaint();
             m_bPaint = bOldPaint && !(pTab && pTab == m_pOptTab);

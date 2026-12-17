@@ -961,7 +961,7 @@ bool SwFrame::IsFootnoteAllowed() const
     if ( IsInTab() )
     {
         // no footnotes in repeated headlines
-        const SwTabFrame *pTab = const_cast<SwFrame*>(this)->ImplFindTabFrame();
+        const SwTableFrame *pTab = const_cast<SwFrame*>(this)->ImplFindTabFrame();
         assert(pTab);
         if ( pTab->IsFollow() )
             return !pTab->IsInHeadline( *this );
@@ -2991,7 +2991,7 @@ bool SwContentFrame::MoveFootnoteCntFwd( bool bMakePage, SwFootnoteBossFrame *pO
                         else
                         {
                             OSL_ENSURE( pTmp->IsTabFrame(), "GetNextSctLeaf: Wrong Type" );
-                            pTmpNxt = static_cast<SwTabFrame*>(pTmp);
+                            pTmpNxt = static_cast<SwTableFrame*>(pTmp);
                         }
                         // we will dereference pNewUp in the following MoveSubTree call
                         // so it certainly should not be deleted before that
@@ -3089,7 +3089,7 @@ SwContentFrame* SwFootnoteFrame::FindLastContent()
     // determine last content frame depending on type of found last lower.
     if ( pLastLowerOfFootnote && pLastLowerOfFootnote->IsTabFrame() )
     {
-        pLastContentFrame = static_cast<SwTabFrame*>(pLastLowerOfFootnote)->FindLastContent();
+        pLastContentFrame = static_cast<SwTableFrame*>(pLastLowerOfFootnote)->FindLastContent();
     }
     else if ( pLastLowerOfFootnote && pLastLowerOfFootnote->IsSectionFrame() )
     {

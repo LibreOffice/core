@@ -30,7 +30,7 @@
 
 #include "acccontext.hxx"
 
-class SwTabFrame;
+class SwTableFrame;
 class SwAccessibleTableData_Impl;
 class SwTableBox;
 class SwSelBoxes;
@@ -92,7 +92,7 @@ protected:
 
 public:
     SwAccessibleTable(std::shared_ptr<SwAccessibleMap> const& pInitMap,
-                      const SwTabFrame* pTableFrame);
+                      const SwTableFrame* pTableFrame);
 
     // XAccessibleContext
 
@@ -208,7 +208,7 @@ protected:
 
 public:
     SwAccessibleTableColHeaders(std::shared_ptr<SwAccessibleMap> const& pMap,
-                                const SwTabFrame *pTabFrame);
+                                const SwTableFrame *pTabFrame);
 
     // XAccessibleContext
 

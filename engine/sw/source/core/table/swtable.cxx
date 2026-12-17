@@ -1635,13 +1635,13 @@ gfx::Length SwTableLine::GetTableLineHeight(bool& bLayoutAvailable) const
     SwIterator<SwRowFrame,SwFormat> aIter( *GetFrameFormat() );
     // A row could appear several times in headers/footers so only one chain of master/follow tables
     // will be accepted...
-    const SwTabFrame* pChain = nullptr; // My chain
+    const SwTableFrame* pChain = nullptr; // My chain
     for( SwRowFrame* pLast = aIter.First(); pLast; pLast = aIter.Next() )
     {
         if (pLast->GetTabLine() != this)
             continue;
 
-        const SwTabFrame* pTab = pLast->FindTabFrame();
+        const SwTableFrame* pTab = pLast->FindTabFrame();
         if (!pTab)
             continue;
 
@@ -3264,7 +3264,7 @@ struct SwTableCellInfo::Impl
 {
     const SwTable * m_pTable;
     const SwCellFrame * m_pCellFrame;
-    const SwTabFrame * m_pTabFrame;
+    const SwTableFrame * m_pTabFrame;
     typedef o3tl::sorted_vector<const SwTableBox *> TableBoxes_t;
     TableBoxes_t m_HandledTableBoxes;
 
@@ -3278,7 +3278,7 @@ public:
     {
         m_pTable = pTable;
         SwFrameFormat * pFrameFormat = m_pTable->GetFrameFormat();
-        m_pTabFrame = SwIterator<SwTabFrame,SwFormat>(*pFrameFormat).First();
+        m_pTabFrame = SwIterator<SwTableFrame,SwFormat>(*pFrameFormat).First();
         if (m_pTabFrame && m_pTabFrame->IsFollow())
             m_pTabFrame = m_pTabFrame->FindMaster(true);
     }
@@ -3307,7 +3307,7 @@ const SwFrame * SwTableCellInfo::Impl::getNextFrameInTable(const SwFrame * pFram
 
             if (pFrame->IsTabFrame())
             {
-                m_pTabFrame = static_cast<const SwTabFrame *>(pFrame)->GetFollow();
+                m_pTabFrame = static_cast<const SwTableFrame *>(pFrame)->GetFollow();
                 pResult = m_pTabFrame;
                 break;
             }
@@ -3419,7 +3419,7 @@ bool SwTable::HasLayout() const
 {
     const SwFrameFormat* pFrameFormat = GetFrameFormat();
     //a table in a clipboard document doesn't have any layout information
-    return pFrameFormat && SwIterator<SwTabFrame,SwFormat>(*pFrameFormat).First();
+    return pFrameFormat && SwIterator<SwTableFrame,SwFormat>(*pFrameFormat).First();
 }
 
 void SwTableBox::RegisterToFormat( SwFormat& rFormat )

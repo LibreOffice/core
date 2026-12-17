@@ -34,7 +34,7 @@ class SwBorderAttrs;
 class SwFormatFrameSize;
 class SwCellFrame;
 
-/// A layout frame is a frame that contains other frames (m_pLower), e.g. SwPageFrame or SwTabFrame.
+/// A layout frame is a frame that contains other frames (m_pLower), e.g. SwPageFrame or SwTableFrame.
 class UNLESS_MERGELIBS(SAL_DLLPUBLIC_RTTI) SwLayoutFrame: public SwFrame
 {
     // The SwFrame in disguise

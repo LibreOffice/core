@@ -51,7 +51,7 @@ class SwSectionFormat;
 class SwTOXBase;
 class SwSectionNode;
 class SwStartNode;
-class SwTabFrame;
+class SwTableFrame;
 class SwRootFrame;
 class SwTable;
 class SwTableNode;
@@ -569,7 +569,7 @@ public:
 
     const SwTable& GetTable() const { return *m_pTable; }
     SwTable& GetTable() { return *m_pTable; }
-    SwTabFrame *MakeFrame( SwFrame* );
+    SwTableFrame *MakeFrame( SwFrame* );
 
     /// Creates the frms for the table node (i.e. the TabFrames).
     /// pIdxBehind is optional parameter.

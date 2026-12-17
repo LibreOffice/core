@@ -73,7 +73,7 @@
 
 using namespace ::com::sun::star;
 
-SwTabFrame::SwTabFrame( SwTable &rTab, SwFrame* pSib )
+SwTableFrame::SwTableFrame( SwTable &rTab, SwFrame* pSib )
     : SwLayoutFrame( rTab.GetFrameFormat(), pSib )
     , SwFlowFrame( static_cast<SwFrame&>(*this) )
     , m_pTable( &rTab )
@@ -118,10 +118,10 @@ SwTabFrame::SwTabFrame( SwTable &rTab, SwFrame* pSib )
     }
     SwFrame* pLower = Lower();
     OSL_ENSURE( !pLower || pLower->IsRowFrame(),
-                "SwTabFrame::SwTabFrame: first lower isn't a row." );
+                "SwTableFrame::SwTableFrame: first lower isn't a row." );
 }
 
-SwTabFrame::SwTabFrame( SwTabFrame &rTab )
+SwTableFrame::SwTableFrame( SwTableFrame &rTab )
     : SwLayoutFrame( rTab.GetFormat(), &rTab )
     , SwFlowFrame( static_cast<SwFrame&>(*this) )
     , m_pTable( rTab.GetTable() )
@@ -147,22 +147,22 @@ SwTabFrame::SwTabFrame( SwTabFrame &rTab )
     rTab.SetFollow( this );
 }
 
-void SwTabFrame::DestroyImpl()
+void SwTableFrame::DestroyImpl()
 {
     // There is some terrible code in fetab.cxx, that
-    // caches pointers to SwTabFrames.
+    // caches pointers to SwTableFrames.
     ::ClearFEShellTabCols(GetFormat()->GetDoc(), this);
 
     SwLayoutFrame::DestroyImpl();
 }
 
-SwTabFrame::~SwTabFrame()
+SwTableFrame::~SwTableFrame()
 {
 }
 
-void SwTabFrame::JoinAndDelFollows()
+void SwTableFrame::JoinAndDelFollows()
 {
-    SwTabFrame *pFoll = GetFollow();
+    SwTableFrame *pFoll = GetFollow();
     if ( pFoll->HasFollow() )
         pFoll->JoinAndDelFollows();
     pFoll->Cut();
@@ -170,7 +170,7 @@ void SwTabFrame::JoinAndDelFollows()
     SwFrame::DestroyFrame(pFoll);
 }
 
-void SwTabFrame::RegistFlys()
+void SwTableFrame::RegistFlys()
 {
     SwFrame* pLower = Lower();
     // All rows may be hidden by tracked deletions.
@@ -231,7 +231,7 @@ static SwTwips lcl_CalcTopAndBottomMargin( const SwLayoutFrame&, const SwBorderA
 static SwTwips lcl_calcHeightOfRowBeforeThisFrame(const SwRowFrame& rRow);
 
 /// The height a single row of rTab can ever get: a page body with nothing else on it
-static SwTwips lcl_GetMaxRowHeight(const SwTabFrame& rTab)
+static SwTwips lcl_GetMaxRowHeight(const SwTableFrame& rTab)
 {
     const SwPageFrame* pPage = rTab.FindPageFrame();
     SwRectFnSet aRectFnSet(*pPage);
@@ -282,7 +282,7 @@ static SwTwips lcl_GetHeightOfRows( const SwFrame* pStart, tools::Long nCount )
 }
 
 // Local helper function to insert a new follow flow line
-static SwRowFrame* lcl_InsertNewFollowFlowLine( SwTabFrame& rTab, const SwFrame& rTmpRow, bool bRowSpanLine )
+static SwRowFrame* lcl_InsertNewFollowFlowLine( SwTableFrame& rTab, const SwFrame& rTmpRow, bool bRowSpanLine )
 {
     OSL_ENSURE( rTmpRow.IsRowFrame(), "No row frame to copy for FollowFlowLine" );
     const SwRowFrame& rRow = static_cast<const SwRowFrame&>(rTmpRow);
@@ -413,7 +413,7 @@ static void lcl_ShrinkCellsAndAllContent( SwRowFrame& rRow )
                 // the frames have to be shrunk
                 if ( pTmp->IsTabFrame() )
                 {
-                    SwRowFrame* pTmpRow = static_cast<SwRowFrame*>(static_cast<SwTabFrame*>(pTmp)->Lower());
+                    SwRowFrame* pTmpRow = static_cast<SwRowFrame*>(static_cast<SwTableFrame*>(pTmp)->Lower());
                     bool bAllRowsCollapsed = true;
 
                     while ( pTmpRow )
@@ -559,7 +559,7 @@ static void lcl_MoveRowContent( SwRowFrame& rSourceLine, SwRowFrame& rDestLine )
 
 // Local helper function to move all footnotes in rRowFrame from
 // the footnote boss of rSource to the footnote boss of rDest.
-static void lcl_MoveFootnotes( SwTabFrame& rSource, SwTabFrame& rDest, SwLayoutFrame& rRowFrame )
+static void lcl_MoveFootnotes( SwTableFrame& rSource, SwTableFrame& rDest, SwLayoutFrame& rRowFrame )
 {
     if ( !rSource.GetFormat()->GetDoc().GetFootnoteIdxs().empty() )
     {
@@ -570,7 +570,7 @@ static void lcl_MoveFootnotes( SwTabFrame& rSource, SwTabFrame& rDest, SwLayoutF
 }
 
 // Local helper function to handle nested table cells before the split process
-static void lcl_PreprocessRowsInCells( SwTabFrame& rTab, SwRowFrame& rLastLine,
+static void lcl_PreprocessRowsInCells( SwTableFrame& rTab, SwRowFrame& rLastLine,
                                 SwRowFrame& rFollowFlowLine, SwTwips nRemain )
 {
     SwCellFrame* pCurrLastLineCell = static_cast<SwCellFrame*>(rLastLine.Lower());
@@ -677,7 +677,7 @@ static void lcl_PreprocessRowsInCells( SwTabFrame& rTab, SwRowFrame& rLastLine,
 }
 
 // Local helper function to handle nested table cells after the split process
-static void lcl_PostprocessRowsInCells( SwTabFrame& rTab, SwRowFrame& rLastLine )
+static void lcl_PostprocessRowsInCells( SwTableFrame& rTab, SwRowFrame& rLastLine )
 {
     SwCellFrame* pCurrMasterCell = static_cast<SwCellFrame*>(rLastLine.Lower());
     while ( pCurrMasterCell )
@@ -719,7 +719,7 @@ static bool lcl_RecalcSplitLine( SwRowFrame& rLastLine, SwRowFrame& rFollowLine,
     bool bRet = true;
 
     vcl::RenderContext* pRenderContext = rLastLine.getRootFrame()->GetCurrShell()->GetOut();
-    SwTabFrame& rTab = static_cast<SwTabFrame&>(*rLastLine.GetUpper());
+    SwTableFrame& rTab = static_cast<SwTableFrame&>(*rLastLine.GetUpper());
     SwRectFnSet aRectFnSet(*rTab.GetUpper());
     SwTwips nCurLastLineHeight = aRectFnSet.GetHeight(rLastLine.getFrameArea());
 
@@ -733,7 +733,7 @@ static bool lcl_RecalcSplitLine( SwRowFrame& rLastLine, SwRowFrame& rFollowLine,
                  pFootnote = static_cast<SwFootnoteFrame const*>(pFootnote->GetNext()))
             {
                 SwContentFrame const*const pAnchor = pFootnote->GetRef();
-                SwTabFrame const* pTab = pAnchor->FindTabFrame();
+                SwTableFrame const* pTab = pAnchor->FindTabFrame();
                 if (pTab)
                 {
                     while (pTab->GetUpper()->IsInTab())
@@ -776,14 +776,14 @@ static bool lcl_RecalcSplitLine( SwRowFrame& rLastLine, SwRowFrame& rFollowLine,
     ::SwInvalidateAll( &rLastLine, LONG_MAX );
 
     // Shrink the table to account for the shrunk last row, as well as lower rows
-    // that had been moved to follow table in SwTabFrame::Split.
+    // that had been moved to follow table in SwTableFrame::Split.
     // It will grow later when last line will recalc its height.
     rTab.Shrink(nAlreadyFree + nCurLastLineHeight - nRemainingSpaceForLastRow + 1);
 
     // Lock this tab frame and its follow
     bool bUnlockMaster = false;
     SwFlowFrame * pFollow = nullptr;
-    SwTabFrame* pMaster = rTab.IsFollow() ? rTab.FindMaster() : nullptr;
+    SwTableFrame* pMaster = rTab.IsFollow() ? rTab.FindMaster() : nullptr;
     if ( pMaster && !pMaster->IsJoinLocked() )
     {
         bUnlockMaster = true;
@@ -845,7 +845,7 @@ static bool lcl_RecalcSplitLine( SwRowFrame& rLastLine, SwRowFrame& rFollowLine,
                  pFootnote = static_cast<SwFootnoteFrame const*>(pFootnote->GetNext()))
             {
                 SwContentFrame const*const pAnchor = pFootnote->GetRef();
-                SwTabFrame const* pTab = pAnchor->FindTabFrame();
+                SwTableFrame const* pTab = pAnchor->FindTabFrame();
                 if (pTab)
                 {
                     while (pTab->GetUpper()->IsInTab())
@@ -878,7 +878,7 @@ static bool lcl_RecalcSplitLine( SwRowFrame& rLastLine, SwRowFrame& rFollowLine,
         && nDistanceToFootnoteBodyPrtBottom + nFollowFootnotes < 0)
     {
         assert(rTab.GetUpper() != rTab.FindFootnoteBossFrame()->FindBodyCont());
-        SAL_INFO("sw.layout", "SwTabFrame Split failed because of footnote growth");
+        SAL_INFO("sw.layout", "SwTableFrame Split failed because of footnote growth");
         bRet = false; // tdf#160897
     }
 
@@ -1001,10 +1001,10 @@ static tools::Long lcl_GetMaximumLayoutRowSpan( const SwRowFrame& rRow )
 // Function to remove the FollowFlowLine of rTab.
 // The content of the FollowFlowLine is moved to the associated line in the
 // master table.
-bool SwTabFrame::RemoveFollowFlowLine()
+bool SwTableFrame::RemoveFollowFlowLine()
 {
     // find FollowFlowLine
-    SwTabFrame *pFoll = GetFollow();
+    SwTableFrame *pFoll = GetFollow();
     SwRowFrame* pFollowFlowLine = pFoll ? pFoll->GetFirstNonHeadlineRow() : nullptr;
 
     // find last row in master
@@ -1169,7 +1169,7 @@ static SwFootnoteRescue lcl_GetFootnoteRescue(const SwRowFrame& rRow)
     return bOfRow ? SwFootnoteRescue::MoveOwnFootnote : SwFootnoteRescue::None;
 }
 
-bool SwTabFrame::Split(const SwTwips nCutPos, bool bTryToSplit, bool bTableRowKeep,
+bool SwTableFrame::Split(const SwTwips nCutPos, bool bTryToSplit, bool bTableRowKeep,
                        bool& rIsFootnoteGrowth, SwFootnoteRescue& rRescue)
 {
     bool bRet = true;
@@ -1292,7 +1292,7 @@ bool SwTabFrame::Split(const SwTwips nCutPos, bool bTryToSplit, bool bTableRowKe
         {
             // This would mean the layout modifies the doc model, so RowsToRepeat drops to 0 while
             // there are existing row frames with RepeatedHeadline == true. Avoid this at least
-            // inside split flys, it would lead to a crash in SwTabFrame::MakeAll().
+            // inside split flys, it would lead to a crash in SwTableFrame::MakeAll().
             if (!pFly || !pFly->IsFlySplitAllowed())
             {
                 m_pTable->SetRowsToRepeat(0);
@@ -1437,7 +1437,7 @@ bool SwTabFrame::Split(const SwTwips nCutPos, bool bTryToSplit, bool bTableRowKe
 
     // Build follow table if not already done:
     bool bNewFollow;
-    SwTabFrame *pFoll;
+    SwTableFrame *pFoll;
     if ( GetFollow() )
     {
         pFoll = GetFollow();
@@ -1456,7 +1456,7 @@ bool SwTabFrame::Split(const SwTwips nCutPos, bool bTryToSplit, bool bTableRowKe
     else
     {
         bNewFollow = true;
-        pFoll = new SwTabFrame( *this );
+        pFoll = new SwTableFrame( *this );
 
         // We give the follow table an initial width.
         {
@@ -1613,7 +1613,7 @@ bool SwTabFrame::Split(const SwTwips nCutPos, bool bTryToSplit, bool bTableRowKe
     return bRet;
 }
 
-bool SwTabFrame::IsSplitButNotYetMovedFloatingFollow() const
+bool SwTableFrame::IsSplitButNotYetMovedFloatingFollow() const
 {
     if (IsFollow() && GetUpper() && GetUpper()->IsFlyFrame())
     {
@@ -1627,7 +1627,7 @@ bool SwTabFrame::IsSplitButNotYetMovedFloatingFollow() const
 
 namespace
 {
-    bool CanDeleteFollow(const SwTabFrame *pFoll)
+    bool CanDeleteFollow(const SwTableFrame *pFoll)
     {
         if (pFoll->IsJoinLocked())
             return false;
@@ -1674,9 +1674,9 @@ namespace
         return true;
     }
 
-    auto IsAllHiddenRow(SwRowFrame const& rRow, SwTabFrame const& rTab) -> bool;
+    auto IsAllHiddenRow(SwRowFrame const& rRow, SwTableFrame const& rTab) -> bool;
 
-    auto IsAllHiddenCell(SwCellFrame const& rCell, SwRowFrame const& rRow, SwTabFrame const& rTab) -> bool
+    auto IsAllHiddenCell(SwCellFrame const& rCell, SwRowFrame const& rRow, SwTableFrame const& rTab) -> bool
     {
         for (SwFrame const* pFrame = rCell.Lower(); pFrame; pFrame = pFrame->GetNext())
         {
@@ -1727,7 +1727,7 @@ namespace
         return true;
     }
 
-    auto IsAllHiddenRow(SwRowFrame const& rRow, SwTabFrame const& rTab) -> bool
+    auto IsAllHiddenRow(SwRowFrame const& rRow, SwTableFrame const& rTab) -> bool
     {
         for (SwFrame const* pCell = rRow.Lower(); pCell; pCell = pCell->GetNext())
         {
@@ -1741,11 +1741,11 @@ namespace
 
 } // namespace
 
-void SwTabFrame::Join()
+void SwTableFrame::Join()
 {
     OSL_ENSURE( !HasFollowFlowLine(), "Joining follow flow line" );
 
-    SwTabFrame *pFoll = GetFollow();
+    SwTableFrame *pFoll = GetFollow();
 
     if (!pFoll || !CanDeleteFollow(pFoll))
         return;
@@ -2021,7 +2021,7 @@ static bool lcl_InnerCalcLayout( SwFrame *pFrame,
             // #130744# An invalid locked table frame will
             // not be calculated => It will not become valid =>
             // Loop in lcl_RecalcRow(). Therefore we do not consider them for bRet.
-            bRet |= !pFrame->isFrameAreaDefinitionValid() && ( !pFrame->IsTabFrame() || !static_cast<SwTabFrame*>(pFrame)->IsJoinLocked() );
+            bRet |= !pFrame->isFrameAreaDefinitionValid() && ( !pFrame->IsTabFrame() || !static_cast<SwTableFrame*>(pFrame)->IsJoinLocked() );
             pFrame->Calc(pRenderContext);
             if( static_cast<SwLayoutFrame*>(pFrame)->Lower() )
                 bRet |= lcl_InnerCalcLayout( static_cast<SwLayoutFrame*>(pFrame)->Lower(), nBottom);
@@ -2130,7 +2130,7 @@ static void lcl_RecalcRow(SwRowFrame & rRow, tools::Long const nBottom)
     } while( true );
 }
 
-static void lcl_RecalcTable( SwTabFrame& rTab,
+static void lcl_RecalcTable( SwTableFrame& rTab,
                                   SwLayoutFrame *pFirstRow,
                                   SwLayNotify &rNotify )
 {
@@ -2205,7 +2205,7 @@ static bool lcl_NoPrev( const SwFrame& rFrame )
 // a table frame and format it to assure keep attribute.
 // method return true, if a next content frame is formatted.
 // Precondition: The given table frame hasn't a follow and isn't a follow.
-SwFrame* sw_FormatNextContentForKeep( SwTabFrame* pTabFrame )
+SwFrame* sw_FormatNextContentForKeep( SwTableFrame* pTabFrame )
 {
     vcl::RenderContext* pRenderContext = pTabFrame->getRootFrame()->GetCurrShell()->GetOut();
     // find next content, table or section
@@ -2317,7 +2317,7 @@ bool PosSizeOscillationControl::OscillationDetected(const SwFrameAreaDefinition&
 // extern because static can't be friend
 void FriendHackInvalidateRowFrame(SwFrameAreaDefinition & rRowFrame)
 {
-    // hilariously static_cast<SwTabFrame*>(GetLower()) would not require friend declaration, but it's UB...
+    // hilariously static_cast<SwTableFrame*>(GetLower()) would not require friend declaration, but it's UB...
     rRowFrame.setFrameAreaPositionValid(false);
 }
 
@@ -2337,7 +2337,7 @@ static void InvalidateFramePositions(SwFrame * pFrame)
     }
 }
 
-static bool IsFirstNonHeadlineRowDeleteForbidden(const SwTabFrame& rFoll)
+static bool IsFirstNonHeadlineRowDeleteForbidden(const SwTableFrame& rFoll)
 {
     const SwFrame* pFirstRow = rFoll.GetFirstNonHeadlineRow();
     return pFirstRow && pFirstRow->IsDeleteForbidden();
@@ -2352,7 +2352,7 @@ struct SplitRowInfo
     bool bHasRowspan;
 };
 
-SplitRowInfo lcl_FindSplitRowWithRowspan(const SwTabFrame& rTable, SwRectFnSet& rRectFnSet,
+SplitRowInfo lcl_FindSplitRowWithRowspan(const SwTableFrame& rTable, SwRectFnSet& rRectFnSet,
                                          SwTwips nDeadLine)
 {
     SwTwips nRemaining = rRectFnSet.YDiff(nDeadLine, rRectFnSet.GetTop(rTable.getFrameArea()));
@@ -2385,16 +2385,16 @@ SplitRowInfo lcl_FindSplitRowWithRowspan(const SwTabFrame& rTable, SwRectFnSet& 
 }
 }
 
-void SwTabFrame::MakeAll(vcl::RenderContext* pRenderContext)
+void SwTableFrame::MakeAll(vcl::RenderContext* pRenderContext)
 {
     if ( IsJoinLocked() || StackHack::IsLocked() || StackHack::Count() > 50 )
         return;
 
     if ( HasFollow() )
     {
-        SwTabFrame* pFollowFrame = GetFollow();
+        SwTableFrame* pFollowFrame = GetFollow();
         OSL_ENSURE( !pFollowFrame->IsJoinLocked() || !pFollowFrame->IsRebuildLastLine(),
-                "SwTabFrame::MakeAll for master while follow is in RebuildLastLine()" );
+                "SwTableFrame::MakeAll for master while follow is in RebuildLastLine()" );
         if ( pFollowFrame->IsJoinLocked() && pFollowFrame->IsRebuildLastLine() )
             return;
     }
@@ -2576,7 +2576,7 @@ void SwTabFrame::MakeAll(vcl::RenderContext* pRenderContext)
     if ( !getFrameArea().Top() && IsFollow() )
     {
         SwFrame *pPre = GetPrev();
-        if ( pPre && pPre->IsTabFrame() && static_cast<SwTabFrame*>(pPre)->GetFollow() == this)
+        if ( pPre && pPre->IsTabFrame() && static_cast<SwTableFrame*>(pPre)->GetFollow() == this)
         {
             // don't make the effort to move fwd if its known
             // conditions that are known not to work
@@ -2696,7 +2696,7 @@ void SwTabFrame::MakeAll(vcl::RenderContext* pRenderContext)
                 SwFrame *pFrame = GetFirstNonHeadlineRow();
                 if( pFrame && n1StLineHeight >aRectFnSet.GetHeight(pFrame->getFrameArea()) )
                 {
-                    SwTabFrame *pMaster = FindMaster();
+                    SwTableFrame *pMaster = FindMaster();
                     bool bDummy;
                     if ( ShouldBwdMoved( pMaster->GetUpper(), bDummy ) )
                         pMaster->InvalidatePos();
@@ -2805,7 +2805,7 @@ void SwTabFrame::MakeAll(vcl::RenderContext* pRenderContext)
                 {
                     // We have space to join at least one follow tab frame.
                     SwTwips nRequest = 0;
-                    for (SwTabFrame* pFollow = GetFollow(); pFollow; pFollow = pFollow->GetFollow())
+                    for (SwTableFrame* pFollow = GetFollow(); pFollow; pFollow = pFollow->GetFollow())
                     {
                         nRequest += aRectFnSet.GetHeight(pFollow->getFrameArea());
                     }
@@ -3505,7 +3505,7 @@ void SwTabFrame::MakeAll(vcl::RenderContext* pRenderContext)
         if ( IsFollow() )
         {
             // To avoid oscillations, master should not remain invalid
-            SwTabFrame *pTab = FindMaster();
+            SwTableFrame *pTab = FindMaster();
             if ( pTab->GetUpper() )
                 pTab->GetUpper()->Calc(pRenderContext);
             pTab->Calc(pRenderContext);
@@ -3571,7 +3571,7 @@ void SwTabFrame::MakeAll(vcl::RenderContext* pRenderContext)
 #if OSL_DEBUG_LEVEL > 0
             else
             {
-                OSL_FAIL( "debug assertion: <SwTabFrame::MakeAll()> - format of table lowers suppressed by fix i44910" );
+                OSL_FAIL( "debug assertion: <SwTableFrame::MakeAll()> - format of table lowers suppressed by fix i44910" );
             }
 #endif
         }
@@ -3583,7 +3583,7 @@ void SwTabFrame::MakeAll(vcl::RenderContext* pRenderContext)
     if ( IsFollow() )
     {
         SwFrame *pPre = GetPrev();
-        if ( pPre && pPre->IsTabFrame() && static_cast<SwTabFrame*>(pPre)->GetFollow() == this)
+        if ( pPre && pPre->IsTabFrame() && static_cast<SwTableFrame*>(pPre)->GetFollow() == this)
             pPre->InvalidatePos();
     }
 
@@ -3595,7 +3595,7 @@ void SwTabFrame::MakeAll(vcl::RenderContext* pRenderContext)
 }
 
 static bool IsNextOnSamePage(SwPageFrame const& rPage,
-        SwTabFrame const& rTabFrame, SwTextFrame const& rAnchorFrame)
+        SwTableFrame const& rTabFrame, SwTextFrame const& rAnchorFrame)
 {
     for (SwContentFrame const* pContentFrame = rTabFrame.FindNextCnt();
         pContentFrame && pContentFrame->FindPageFrame() == &rPage;
@@ -3610,7 +3610,7 @@ static bool IsNextOnSamePage(SwPageFrame const& rPage,
 }
 
 /// Calculate the offsets arising because of FlyFrames
-bool SwTabFrame::CalcFlyOffsets( SwTwips& rUpper,
+bool SwTableFrame::CalcFlyOffsets( SwTwips& rUpper,
                                tools::Long& rLeftOffset,
                                tools::Long& rRightOffset,
                                SwTwips *const pSpaceBelowBottom) const
@@ -3660,13 +3660,13 @@ bool SwTabFrame::CalcFlyOffsets( SwTwips& rUpper,
     bool bAddVerticalFlyOffsets = rIDSA.get(DocumentSettingId::ADD_VERTICAL_FLY_OFFSETS);
 
     // A fly inside a split-table can cause the table to shift down because of
-    // IsAnLower(). A split-table contains a master SwTabFrame and its follows,
+    // IsAnLower(). A split-table contains a master SwTableFrame and its follows,
     // IsAnLower() only walks GetUpper() chains, which skips checking follows
     // of split-table.
     auto isLowerOfTable = [this](const SwFrame* pFrame) -> bool
     {
-        const SwTabFrame* pThisMaster = IsFollow() ? FindMaster() : this;
-        for (const SwTabFrame* pTab = pThisMaster; pTab; pTab = pTab->GetFollow())
+        const SwTableFrame* pThisMaster = IsFollow() ? FindMaster() : this;
+        for (const SwTableFrame* pTab = pThisMaster; pTab; pTab = pTab->GetFollow())
         {
             if (pTab->IsAnLower(pFrame))
                 return true;
@@ -3904,7 +3904,7 @@ bool SwTabFrame::CalcFlyOffsets( SwTwips& rUpper,
 
 /// "Formats" the frame; Frame and PrtArea.
 /// The fixed size is not adjusted here.
-void SwTabFrame::Format( vcl::RenderContext* /*pRenderContext*/, const SwBorderAttrs *pAttrs )
+void SwTableFrame::Format( vcl::RenderContext* /*pRenderContext*/, const SwBorderAttrs *pAttrs )
 {
     OSL_ENSURE( pAttrs, "TabFrame::Format, pAttrs is 0." );
 
@@ -4186,7 +4186,7 @@ void SwTabFrame::Format( vcl::RenderContext* /*pRenderContext*/, const SwBorderA
         Grow( -nDiff );
 }
 
-SwTwips SwTabFrame::GrowFrame(SwTwips nDist, SwResizeLimitReason& reason, bool bTst, bool bInfo)
+SwTwips SwTableFrame::GrowFrame(SwTwips nDist, SwResizeLimitReason& reason, bool bTst, bool bInfo)
 {
     SwRectFnSet aRectFnSet(*this);
     SwTwips nHeight = aRectFnSet.GetHeight(getFrameArea());
@@ -4268,44 +4268,44 @@ SwTwips SwTabFrame::GrowFrame(SwTwips nDist, SwResizeLimitReason& reason, bool b
     return nDist;
 }
 
-void SwTabFrame::Invalidate(SwTabFrameInvFlags eInvFlags)
+void SwTableFrame::Invalidate(SwTableFrameInvFlags eInvFlags)
 {
-    if(eInvFlags == SwTabFrameInvFlags::NONE)
+    if(eInvFlags == SwTableFrameInvFlags::NONE)
         return;
     SwPageFrame* pPage = FindPageFrame();
     InvalidatePage(pPage);
-    if(eInvFlags & SwTabFrameInvFlags::InvalidatePrt)
+    if(eInvFlags & SwTableFrameInvFlags::InvalidatePrt)
         InvalidatePrt_();
-    if(eInvFlags & SwTabFrameInvFlags::InvalidatePos)
+    if(eInvFlags & SwTableFrameInvFlags::InvalidatePos)
         InvalidatePos_();
     SwFrame* pTmp = GetIndNext();
     if(nullptr != pTmp)
     {
-        if(eInvFlags & SwTabFrameInvFlags::InvalidateIndNextPrt)
+        if(eInvFlags & SwTableFrameInvFlags::InvalidateIndNextPrt)
         {
             pTmp->InvalidatePrt_();
             if(pTmp->IsContentFrame())
                 pTmp->InvalidatePage(pPage);
         }
-        if(eInvFlags & SwTabFrameInvFlags::SetIndNextCompletePaint)
+        if(eInvFlags & SwTableFrameInvFlags::SetIndNextCompletePaint)
             pTmp->SetCompletePaint();
     }
-    if(eInvFlags & SwTabFrameInvFlags::InvalidatePrevPrt && nullptr != (pTmp = GetPrev()))
+    if(eInvFlags & SwTableFrameInvFlags::InvalidatePrevPrt && nullptr != (pTmp = GetPrev()))
     {
         pTmp->InvalidatePrt_();
         if(pTmp->IsContentFrame())
             pTmp->InvalidatePage(pPage);
     }
-    if(eInvFlags & SwTabFrameInvFlags::InvalidateBrowseWidth)
+    if(eInvFlags & SwTableFrameInvFlags::InvalidateBrowseWidth)
     {
         if(pPage && pPage->GetUpper() && !IsFollow())
             static_cast<SwRootFrame*>(pPage->GetUpper())->InvalidateBrowseWidth();
     }
-    if(eInvFlags & SwTabFrameInvFlags::InvalidateNextPos)
+    if(eInvFlags & SwTableFrameInvFlags::InvalidateNextPos)
         InvalidateNextPos();
 }
 
-void SwTabFrame::SwClientNotify(const SwModify& rMod, const SfxHint& rHint)
+void SwTableFrame::SwClientNotify(const SwModify& rMod, const SfxHint& rHint)
 {
     if(rHint.GetId() == SfxHintId::SwTableHeadingChange)
     {
@@ -4322,7 +4322,7 @@ void SwTabFrame::SwClientNotify(const SwModify& rMod, const SfxHint& rHint)
     else if (rHint.GetId() == SfxHintId::SwAttrSetChange)
     {
         auto pChangeHint = static_cast<const sw::AttrSetChangeHint*>(&rHint);
-        SwTabFrameInvFlags eInvFlags = SwTabFrameInvFlags::NONE;
+        SwTableFrameInvFlags eInvFlags = SwTableFrameInvFlags::NONE;
         if(pChangeHint->m_pNew)
         {
             const SwAttrSetChg& rOldSetChg = *pChangeHint->m_pOld;
@@ -4347,13 +4347,13 @@ void SwTabFrame::SwClientNotify(const SwModify& rMod, const SfxHint& rHint)
     else if (rHint.GetId() == SfxHintId::SwLegacyModify)
     {
         auto pLegacy = static_cast<const sw::LegacyModifyHint*>(&rHint);
-        SwTabFrameInvFlags eInvFlags = SwTabFrameInvFlags::NONE;
+        SwTableFrameInvFlags eInvFlags = SwTableFrameInvFlags::NONE;
         UpdateAttr_(pLegacy->m_pOld, pLegacy->m_pNew, eInvFlags);
         Invalidate(eInvFlags);
     }
 }
 
-void SwTabFrame::HandleTableHeadlineChange()
+void SwTableFrame::HandleTableHeadlineChange()
 {
     if(!IsFollow())
         return;
@@ -4377,11 +4377,11 @@ void SwTabFrame::HandleTableHeadlineChange()
         }
         pHeadline->Paste(this, pLowerRow);
     }
-    Invalidate(SwTabFrameInvFlags::InvalidatePrt);
+    Invalidate(SwTableFrameInvFlags::InvalidatePrt);
 }
 
-void SwTabFrame::UpdateAttr_( const SfxPoolItem *pOld, const SfxPoolItem *pNew,
-                            SwTabFrameInvFlags &rInvFlags,
+void SwTableFrame::UpdateAttr_( const SfxPoolItem *pOld, const SfxPoolItem *pNew,
+                            SwTableFrameInvFlags &rInvFlags,
                             SwAttrSetChg *pOldSet, SwAttrSetChg *pNewSet )
 {
     bool bClear = true;
@@ -4390,13 +4390,13 @@ void SwTabFrame::UpdateAttr_( const SfxPoolItem *pOld, const SfxPoolItem *pNew,
     {
         case RES_FRM_SIZE:
         case RES_HORI_ORIENT:
-            rInvFlags |= SwTabFrameInvFlags::InvalidatePrt | SwTabFrameInvFlags::InvalidateBrowseWidth;
+            rInvFlags |= SwTableFrameInvFlags::InvalidatePrt | SwTableFrameInvFlags::InvalidateBrowseWidth;
             break;
 
         case RES_PAGEDESC:                      //Attribute changes (on/off)
             if ( IsInDocBody() )
             {
-                rInvFlags |= SwTabFrameInvFlags::InvalidatePos;
+                rInvFlags |= SwTableFrameInvFlags::InvalidatePos;
                 SwPageFrame *pPage = FindPageFrame();
                 if (pPage)
                 {
@@ -4410,23 +4410,23 @@ void SwTabFrame::UpdateAttr_( const SfxPoolItem *pOld, const SfxPoolItem *pNew,
             break;
 
         case RES_BREAK:
-            rInvFlags |= SwTabFrameInvFlags::InvalidatePos | SwTabFrameInvFlags::InvalidateNextPos;
+            rInvFlags |= SwTableFrameInvFlags::InvalidatePos | SwTableFrameInvFlags::InvalidateNextPos;
             break;
 
         case RES_LAYOUT_SPLIT:
             if ( !IsFollow() )
-                rInvFlags |= SwTabFrameInvFlags::InvalidatePos;
+                rInvFlags |= SwTableFrameInvFlags::InvalidatePos;
             break;
         case RES_FRAMEDIR :
             SetDerivedR2L( false );
             CheckDirChange();
             break;
         case RES_COLLAPSING_BORDERS :
-            rInvFlags |= SwTabFrameInvFlags::InvalidatePrt;
+            rInvFlags |= SwTableFrameInvFlags::InvalidatePrt;
             lcl_InvalidateAllLowersPrt( this );
             break;
         case RES_UL_SPACE:
-            rInvFlags |= SwTabFrameInvFlags::InvalidateIndNextPrt | SwTabFrameInvFlags::InvalidatePrevPrt | SwTabFrameInvFlags::SetIndNextCompletePaint;
+            rInvFlags |= SwTableFrameInvFlags::InvalidateIndNextPrt | SwTableFrameInvFlags::InvalidatePrevPrt | SwTableFrameInvFlags::SetIndNextCompletePaint;
             [[fallthrough]];
 
         default:
@@ -4449,7 +4449,7 @@ void SwTabFrame::UpdateAttr_( const SfxPoolItem *pOld, const SfxPoolItem *pNew,
     }
 }
 
-SwFrame *SwTabFrame::FindLastContentOrTable()
+SwFrame *SwTableFrame::FindLastContentOrTable()
 {
     SwFrame *pRet = m_pLower;
 
@@ -4486,7 +4486,7 @@ SwFrame *SwTabFrame::FindLastContentOrTable()
             // pRet may be a cell frame without a lower (cell has been split).
             // We have to find the last content the hard way:
 
-            OSL_ENSURE( pRet->IsCellFrame(), "SwTabFrame::FindLastContent failed" );
+            OSL_ENSURE( pRet->IsCellFrame(), "SwTableFrame::FindLastContent failed" );
             SwFrame* pRow = pRet->GetUpper();
             while ( pRow && !pRow->GetUpper()->IsTabFrame() )
                 pRow = pRow->GetUpper();
@@ -4515,11 +4515,11 @@ SwFrame *SwTabFrame::FindLastContentOrTable()
             pRet = static_cast<SwSectionFrame*>(pRet)->FindLastContent();
     }
 
-    assert(pRet == nullptr || dynamic_cast<SwContentFrame*>(pRet) || dynamic_cast<SwTabFrame*>(pRet));
+    assert(pRet == nullptr || dynamic_cast<SwContentFrame*>(pRet) || dynamic_cast<SwTableFrame*>(pRet));
     return pRet;
 }
 
-SwContentFrame *SwTabFrame::FindLastContent()
+SwContentFrame *SwTableFrame::FindLastContent()
 {
     SwFrame * pRet(FindLastContentOrTable());
 
@@ -4533,7 +4533,7 @@ SwContentFrame *SwTabFrame::FindLastContent()
 }
 
 /// Return value defines if the frm needs to be relocated
-bool SwTabFrame::ShouldBwdMoved( SwLayoutFrame *pNewUpper, bool &rReformat )
+bool SwTableFrame::ShouldBwdMoved( SwLayoutFrame *pNewUpper, bool &rReformat )
 {
     rReformat = false;
     if ( SwFlowFrame::IsMoveBwdJump() || !IsPrevObjMove() )
@@ -4598,7 +4598,7 @@ bool SwTabFrame::ShouldBwdMoved( SwLayoutFrame *pNewUpper, bool &rReformat )
                         SwTwips nUpperDummy(0);
                         tools::Long nLeftOffsetDummy(0), nRightOffsetDummy(0);
                         // tdf#116501 check for no-wrap fly overlap
-                        static_cast<const SwTabFrame*>(GetPrecede())->CalcFlyOffsets(
+                        static_cast<const SwTableFrame*>(GetPrecede())->CalcFlyOffsets(
                             nUpperDummy, nLeftOffsetDummy, nRightOffsetDummy, &nSpace);
                     }
                 }
@@ -4663,7 +4663,7 @@ bool SwTabFrame::ShouldBwdMoved( SwLayoutFrame *pNewUpper, bool &rReformat )
     return false;
 }
 
-void SwTabFrame::Cut()
+void SwTableFrame::Cut()
 {
     OSL_ENSURE( GetUpper(), "Cut without Upper()." );
 
@@ -4787,7 +4787,7 @@ void SwTabFrame::Cut()
         static_cast<SwRootFrame*>(pPage->GetUpper())->InvalidateBrowseWidth();
 }
 
-void SwTabFrame::Paste( SwFrame* pParent, SwFrame* pSibling )
+void SwTableFrame::Paste( SwFrame* pParent, SwFrame* pSibling )
 {
     OSL_ENSURE( pParent, "No parent for pasting." );
     OSL_ENSURE( pParent->IsLayoutFrame(), "Parent is ContentFrame." );
@@ -4848,7 +4848,7 @@ void SwTabFrame::Paste( SwFrame* pParent, SwFrame* pSibling )
     }
 }
 
-bool SwTabFrame::Prepare( const PrepareHint eHint, const void *, bool )
+bool SwTableFrame::Prepare( const PrepareHint eHint, const void *, bool )
 {
     if( PrepareHint::BossChanged == eHint )
         CheckDirChange();
@@ -4915,7 +4915,7 @@ void SwRowFrame::RegistFlys( SwPageFrame *pPage )
 
 void SwRowFrame::OnFrameSize(const SfxPoolItem& rSize)
 {
-    SwTabFrame* pTab = FindTabFrame();
+    SwTableFrame* pTab = FindTabFrame();
     if(pTab)
     {
         const bool bInFirstNonHeadlineRow = pTab->IsFollow() && this == pTab->GetFirstNonHeadlineRow();
@@ -4945,7 +4945,7 @@ void SwRowFrame::SwClientNotify(const SwModify& rModify, const SfxHint& rHint)
 
         // #i35063#
         // consider 'split row allowed' attribute
-        SwTabFrame* pTab = FindTabFrame();
+        SwTableFrame* pTab = FindTabFrame();
         bool bInFollowFlowRow = false;
         const bool bInFirstNonHeadlineRow = pTab->IsFollow() && this == pTab->GetFirstNonHeadlineRow();
         if(bInFirstNonHeadlineRow ||
@@ -5184,7 +5184,7 @@ tools::Long CalcHeightWithFlys( const SwFrame *pFrame )
 
 static SwTwips lcl_CalcTopAndBottomMargin( const SwLayoutFrame& rCell, const SwBorderAttrs& rAttrs )
 {
-    const SwTabFrame* pTab = rCell.FindTabFrame();
+    const SwTableFrame* pTab = rCell.FindTabFrame();
     SwTwips nTopSpace = 0;
     SwTwips nBottomSpace = 0;
 
@@ -5491,7 +5491,7 @@ static SwTwips lcl_calcHeightOfRowBeforeThisFrame(const SwRowFrame& rRow)
         return 0;
     SwRectFnSet aRectFnSet(rRow);
     const SwTableLine* pLine = rRow.GetTabLine();
-    const SwTabFrame* pTab = rRow.FindTabFrame();
+    const SwTableFrame* pTab = rRow.FindTabFrame();
     if (!pLine || !pTab || !pTab->IsFollow())
         return 0;
     SwTwips nResult = 0;
@@ -5501,7 +5501,7 @@ static SwTwips lcl_calcHeightOfRowBeforeThisFrame(const SwRowFrame& rRow)
         if (pCurRow != &rRow && pCurRow->GetTabLine() == pLine)
         {
             // We've found another row frame that is part of the same table row
-            const SwTabFrame* pCurTab = pCurRow->FindTabFrame();
+            const SwTableFrame* pCurTab = pCurRow->FindTabFrame();
             // A row frame may not belong to a table frame, when it is being cut, e.g., in
             // lcl_PostprocessRowsInCells().
             // Its SwRowFrame::Cut() has been called; it in turn called SwLayoutFrame::Cut(),
@@ -5526,7 +5526,7 @@ void SwRowFrame::Format( vcl::RenderContext* /*pRenderContext*/, const SwBorderA
     OSL_ENSURE( pAttrs, "SwRowFrame::Format without Attrs." );
 
     const bool bFix = mbFixSize;
-    SwTabFrame* pTabFrame = FindTabFrame();
+    SwTableFrame* pTabFrame = FindTabFrame();
 
     if ( !isFramePrintAreaValid() )
     {
@@ -5682,7 +5682,7 @@ void SwRowFrame::Format( vcl::RenderContext* /*pRenderContext*/, const SwBorderA
     }
     if (nDiff > 0 && pTabFrame->IsCollapsingBorders())
     {
-        // In SwTabFrame::Format, this value will be added to the table's bottom margin
+        // In SwTableFrame::Format, this value will be added to the table's bottom margin
         nDiff -= GetBottomLineSize();
     }
     if ( nDiff > 0 )
@@ -5803,7 +5803,7 @@ void SwRowFrame::AdjustCells( const SwTwips nHeight, const bool bHeight )
 
 void SwRowFrame::Cut()
 {
-    SwTabFrame *pTab = FindTabFrame();
+    SwTableFrame *pTab = FindTabFrame();
     if ( pTab && pTab->IsFollow() && this == pTab->GetFirstNonHeadlineRow() )
     {
         pTab->FindMaster()->InvalidatePos();
@@ -5817,7 +5817,7 @@ SwTwips SwRowFrame::GrowFrame(SwTwips nDist, SwResizeLimitReason& reason, bool b
     const auto nOrigDist = nDist;
     SwTwips nReal = 0;
 
-    SwTabFrame* pTab = FindTabFrame();
+    SwTableFrame* pTab = FindTabFrame();
     SwRectFnSet aRectFnSet(*pTab);
 
     bool bRestrictTableGrowth;
@@ -5969,13 +5969,13 @@ SwTwips SwRowFrame::ShrinkFrame( SwTwips nDist, bool bTst, bool bInfo )
             InvalidateAll_();
             SetCompletePaint();
 
-            SwTabFrame *pTab = FindTabFrame();
+            SwTableFrame *pTab = FindTabFrame();
             if ( !pTab->IsRebuildLastLine()
                  && pTab->IsFollow()
                  && this == pTab->GetFirstNonHeadlineRow()
                  && !pTab->IsInRecalcLowerRow() )
             {
-                SwTabFrame* pMasterTab = pTab->FindMaster();
+                SwTableFrame* pMasterTab = pTab->FindMaster();
                 pMasterTab->InvalidatePos();
             }
         }
@@ -5994,7 +5994,7 @@ bool SwRowFrame::IsRowSplitAllowed() const
     }
 
     // Repeated headlines are never allowed to split:
-    const SwTabFrame* pTabFrame = FindTabFrame();
+    const SwTableFrame* pTabFrame = FindTabFrame();
     if ( pTabFrame->GetTable()->GetRowsToRepeat() > 0 &&
          pTabFrame->IsInHeadline( *this ) )
         return false;
@@ -6186,7 +6186,7 @@ static bool lcl_ArrangeLowers( SwLayoutFrame *pLay, tools::Long lYStart, bool bI
                         // page frame of anchor frame, if table frame isn't
                         // a follow table and table frame isn't in its
                         // rebuild of last line.
-                        const SwTabFrame* pTabFrame = pLay->FindTabFrame();
+                        const SwTableFrame* pTabFrame = pLay->FindTabFrame();
                         // - save: check, if table frame is found.
                         if ( pTabFrame &&
                              !( pTabFrame->IsFollow() &&
@@ -6221,7 +6221,7 @@ static bool lcl_ArrangeLowers( SwLayoutFrame *pLay, tools::Long lYStart, bool bI
                     else if ( dynamic_cast< const SwAnchoredDrawObject *>( pAnchoredObj ) !=  nullptr )
                     {
                         // #i26945#
-                        const SwTabFrame* pTabFrame = pLay->FindTabFrame();
+                        const SwTableFrame* pTabFrame = pLay->FindTabFrame();
                         if ( pTabFrame &&
                              !( pTabFrame->IsFollow() &&
                                 pTabFrame->FindMaster()->IsRebuildLastLine() ) &&
@@ -6301,7 +6301,7 @@ static bool lcl_ArrangeLowers( SwLayoutFrame *pLay, tools::Long lYStart, bool bI
 void SwCellFrame::Format( vcl::RenderContext* /*pRenderContext*/, const SwBorderAttrs *pAttrs )
 {
     OSL_ENSURE( pAttrs, "CellFrame::Format, pAttrs is 0." );
-    const SwTabFrame* pTab = FindTabFrame();
+    const SwTableFrame* pTab = FindTabFrame();
     SwRectFnSet aRectFnSet(*pTab);
     SwFrame* pLower = Lower();
 
@@ -6613,7 +6613,7 @@ void SwCellFrame::SwClientNotify(const SwModify& rMod, const SfxHint& rHint)
         // make sure that the row will be formatted, in order
         // to have the correct Get(Top|Bottom)MarginForLowers values
         // set at the row.
-        const SwTabFrame* pTab = FindTabFrame();
+        const SwTableFrame* pTab = FindTabFrame();
         if(pTab && pTab->IsCollapsingBorders())
         {
             SwFrame* pRow = GetUpper();
@@ -6716,7 +6716,7 @@ void SwCellFrame::SwClientNotify(const SwModify& rMod, const SfxHint& rHint)
             while(pTmpUpper->GetUpper() && !pTmpUpper->GetUpper()->IsTabFrame())
                 pTmpUpper = pTmpUpper->GetUpper();
 
-            SwTabFrame* pTabFrame = static_cast<SwTabFrame*>(pTmpUpper->GetUpper());
+            SwTableFrame* pTabFrame = static_cast<SwTableFrame*>(pTmpUpper->GetUpper());
             if(pTabFrame->IsCollapsingBorders())
             {
                 // Invalidate lowers of this and next row:
@@ -6739,7 +6739,7 @@ tools::Long SwCellFrame::GetLayoutRowSpan() const
     if ( nRet < 1 )
     {
         const SwFrame* pRow = GetUpper();
-        const SwTabFrame* pTab = pRow ? static_cast<const SwTabFrame*>(pRow->GetUpper()) : nullptr;
+        const SwTableFrame* pTab = pRow ? static_cast<const SwTableFrame*>(pRow->GetUpper()) : nullptr;
 
         if ( pTab && pTab->IsFollow() && pRow == pTab->GetFirstNonHeadlineRow() )
             nRet = -nRet;
@@ -6878,10 +6878,10 @@ void SwCellFrame::Cut()
 
 // Helper functions for repeated headlines:
 
-bool SwTabFrame::IsInHeadline( const SwFrame& rFrame ) const
+bool SwTableFrame::IsInHeadline( const SwFrame& rFrame ) const
 {
     OSL_ENSURE( IsAnLower( &rFrame ) && rFrame.IsInTab(),
-             "SwTabFrame::IsInHeadline called for frame not lower of table" );
+             "SwTableFrame::IsInHeadline called for frame not lower of table" );
 
     const SwFrame* pTmp = &rFrame;
     while ( !pTmp->GetUpper()->IsTabFrame() )
@@ -6897,7 +6897,7 @@ bool SwTabFrame::IsInHeadline( const SwFrame& rFrame ) const
  * layout, e.g., during deletion of rows, which makes it necessary to find
  * the first non-headline row by evaluating the headline flag at the row frame.
  */
-SwRowFrame* SwTabFrame::GetFirstNonHeadlineRow() const
+SwRowFrame* SwTableFrame::GetFirstNonHeadlineRow() const
 {
     SwRowFrame* pRet = const_cast<SwRowFrame*>(static_cast<const SwRowFrame*>(Lower()));
     if ( pRet )
@@ -6921,13 +6921,13 @@ SwRowFrame* SwTabFrame::GetFirstNonHeadlineRow() const
     return pRet;
 }
 
-bool SwTabFrame::RowFitsUnderHeadline(const SwRowFrame& rRow) const
+bool SwTableFrame::RowFitsUnderHeadline(const SwRowFrame& rRow) const
 {
     const sal_uInt16 nRepeat = GetTable()->GetRowsToRepeat();
     if (!nRepeat || rRow.IsRowSplitAllowed())
         return true;
     // the headlines are the table's first rows, and the master always carries them
-    const SwTabFrame* pMaster = IsFollow() ? FindMaster(true) : this;
+    const SwTableFrame* pMaster = IsFollow() ? FindMaster(true) : this;
     if (!pMaster)
         return true;
     return rRow.getFrameArea().Height()
@@ -6943,14 +6943,14 @@ bool SwTable::IsHeadline( const SwTableLine& rLine ) const
     return false;
 }
 
-bool SwTabFrame::IsLayoutSplitAllowed() const
+bool SwTableFrame::IsLayoutSplitAllowed() const
 {
     return GetFormat()->GetLayoutSplit().GetValue();
 }
 
 // #i29550#
 
-sal_uInt16 SwTabFrame::GetBottomLineSize() const
+sal_uInt16 SwTableFrame::GetBottomLineSize() const
 {
     OSL_ENSURE( IsCollapsingBorders(),
             "BottomLineSize only required for collapsing borders" );
@@ -6965,12 +6965,12 @@ sal_uInt16 SwTabFrame::GetBottomLineSize() const
     return static_cast<const SwRowFrame*>(pTmp)->GetBottomLineSize();
 }
 
-bool SwTabFrame::IsCollapsingBorders() const
+bool SwTableFrame::IsCollapsingBorders() const
 {
     return GetFormat()->GetAttrSet().Get( RES_COLLAPSING_BORDERS ).GetValue();
 }
 
-void SwTabFrame::dumpAsXml(xmlTextWriterPtr writer) const
+void SwTableFrame::dumpAsXml(xmlTextWriterPtr writer) const
 {
     (void)xmlTextWriterStartElement(writer, reinterpret_cast<const xmlChar*>("tab"));
     SwFrame::dumpAsXmlAttributes( writer );
@@ -6982,7 +6982,7 @@ void SwTabFrame::dumpAsXml(xmlTextWriterPtr writer) const
         (void)xmlTextWriterWriteFormatAttribute( writer, BAD_CAST( "follow" ), "%" SAL_PRIuUINT32, GetFollow()->GetFrameId() );
 
     if (m_pPrecede != nullptr)
-        (void)xmlTextWriterWriteFormatAttribute( writer, BAD_CAST( "precede" ), "%" SAL_PRIuUINT32, static_cast<SwTabFrame*>( m_pPrecede )->GetFrameId() );
+        (void)xmlTextWriterWriteFormatAttribute( writer, BAD_CAST( "precede" ), "%" SAL_PRIuUINT32, static_cast<SwTableFrame*>( m_pPrecede )->GetFrameId() );
 
     (void)xmlTextWriterStartElement(writer, BAD_CAST("infos"));
     dumpInfosAsXml(writer);
@@ -6996,7 +6996,7 @@ void SwTabFrame::dumpAsXml(xmlTextWriterPtr writer) const
 static SwTwips lcl_CalcHeightOfFirstContentLine( const SwRowFrame& rSourceLine )
 {
     // Find corresponding split line in master table
-    const SwTabFrame* pTab = rSourceLine.FindTabFrame();
+    const SwTableFrame* pTab = rSourceLine.FindTabFrame();
     SwRectFnSet aRectFnSet(*pTab);
     const SwCellFrame* pCurrSourceCell = static_cast<const SwCellFrame*>(rSourceLine.Lower());
 
@@ -7033,9 +7033,9 @@ static SwTwips lcl_CalcHeightOfFirstContentLine( const SwRowFrame& rSourceLine )
             }
             else if (pTmp->IsTabFrame() || (pTmp->IsSectionFrame() && pTmp->GetLower() && pTmp->GetLower()->IsTabFrame()))
             {
-                SwTabFrame const*const pTabFrame(pTmp->IsTabFrame()
-                        ? static_cast<SwTabFrame const*>(pTmp)
-                        : static_cast<SwTabFrame const*>(pTmp->GetLower()));
+                SwTableFrame const*const pTabFrame(pTmp->IsTabFrame()
+                        ? static_cast<SwTableFrame const*>(pTmp)
+                        : static_cast<SwTableFrame const*>(pTmp->GetLower()));
                 nTmpHeight = pTabFrame->CalcHeightOfFirstContentLine();
             }
             else if (pTmp->IsTextFrame() || (pTmp->IsSectionFrame() && pTmp->GetLower() && pTmp->GetLower()->IsTextFrame()))
@@ -7147,7 +7147,7 @@ static SwTwips lcl_CalcHeightOfFirstContentLine( const SwRowFrame& rSourceLine )
 }
 
 /// Function to calculate height of first text row
-SwTwips SwTabFrame::CalcHeightOfFirstContentLine() const
+SwTwips SwTableFrame::CalcHeightOfFirstContentLine() const
 {
     SwRectFnSet aRectFnSet(*this);
 
@@ -7243,7 +7243,7 @@ SwTwips SwTabFrame::CalcHeightOfFirstContentLine() const
         else if ( 0 != nFirstLineHeight )
         {
             const bool bOldJoinLock = IsJoinLocked();
-            const_cast<SwTabFrame*>(this)->LockJoin();
+            const_cast<SwTableFrame*>(this)->LockJoin();
             const SwTwips nHeightOfFirstContentLine = lcl_CalcHeightOfFirstContentLine( *pFirstRow );
 
             // Consider minimum row height:
@@ -7259,7 +7259,7 @@ SwTwips SwTabFrame::CalcHeightOfFirstContentLine() const
             nTmpHeight += std::max( nHeightOfFirstContentLine, nMinRowHeight );
 
             if ( !bOldJoinLock )
-                const_cast<SwTabFrame*>(this)->UnlockJoin();
+                const_cast<SwTableFrame*>(this)->UnlockJoin();
         }
     }
 
@@ -7303,7 +7303,7 @@ bool SwFrame::IsInCoveredCell() const
     return bRet;
 }
 
-void SwTabFrame::CreatePrimitives(sw::vector::Collector& rCollector) const
+void SwTableFrame::CreatePrimitives(sw::vector::Collector& rCollector) const
 {
     if (!getFramePrintArea().HasArea() || !rCollector.wants(GetPaintArea()))
         return;
@@ -7315,7 +7315,7 @@ void SwTabFrame::CreatePrimitives(sw::vector::Collector& rCollector) const
     rCollector.add(CreateShadowAndBorderPrimitives(rCollector.origin(), aBorders));
     rCollector.deferBorders(*this, std::move(aBorders));
     // The table is kept alive over the walk of its rows, which ends at a row that left the table.
-    SwFrameDeleteGuard aDeleteGuard(const_cast<SwTabFrame*>(this));
+    SwFrameDeleteGuard aDeleteGuard(const_cast<SwTableFrame*>(this));
     for (const SwFrame* pLower = Lower(); pLower && IsAnLower(pLower); pLower = pLower->GetNext())
         pLower->CreatePrimitives(rCollector);
 

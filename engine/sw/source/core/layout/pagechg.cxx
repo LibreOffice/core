@@ -1922,7 +1922,7 @@ void SwRootFrame::ImplCalcBrowseWidth()
                  text::HoriOrientation::FULL != rHori.GetHoriOrient() )
             {
                 const SwHTMLTableLayout *pLayoutInfo =
-                    static_cast<const SwTabFrame *>(pFrame)->GetTable()
+                    static_cast<const SwTableFrame *>(pFrame)->GetTable()
                                             ->GetHTMLTableLayout();
                 if ( pLayoutInfo )
                     nWidth = std::min( nWidth, pLayoutInfo->GetBrowseWidthMin() );

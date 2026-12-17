@@ -663,7 +663,7 @@ static void InsertCell( std::vector<SwCellFrame*>& rCellArr, SwCellFrame* pCellF
 }
 
 static void lcl_CollectCells( std::vector<SwCellFrame*> &rArr, const SwRect &rUnion,
-                          SwTabFrame *pTab )
+                          SwTableFrame *pTab )
 {
     SwLayoutFrame *pCell = pTab->FirstCell();
     do
@@ -758,7 +758,7 @@ void SwDoc::SetTabBorders( const SwCursor& rCursor, const SfxItemSet& rSet )
     for ( SwSelUnions::size_type i = 0; i < aUnions.size(); ++i )
     {
         SwSelUnion *pUnion = &aUnions[i];
-        SwTabFrame *pTab = pUnion->GetTable();
+        SwTableFrame *pTab = pUnion->GetTable();
         const SwRect &rUnion = pUnion->GetUnion();
         const bool bLast  = (i == aUnions.size() - 1);
 
@@ -938,7 +938,7 @@ void SwDoc::SetTabBorders( const SwCursor& rCursor, const SfxItemSet& rSet )
     if( pTableLayout )
     {
         SwContentFrame* pFrame = rCursor.GetPointContentNode()->getLayoutFrame( rCursor.GetPointContentNode()->GetDoc().getIDocumentLayoutAccess().GetCurrentLayout() );
-        SwTabFrame* pTabFrame = pFrame->ImplFindTabFrame();
+        SwTableFrame* pTabFrame = pFrame->ImplFindTabFrame();
 
         pTableLayout->BordersChanged(
             pTableLayout->GetBrowseWidthByTabFrame( *pTabFrame ) );
@@ -997,7 +997,7 @@ void SwDoc::SetTabLineStyle( const SwCursor& rCursor,
     for( auto &rU : aUnions )
     {
         SwSelUnion *pUnion = &rU;
-        SwTabFrame *pTab = pUnion->GetTable();
+        SwTableFrame *pTab = pUnion->GetTable();
         std::vector<SwCellFrame*> aCellArr;
         aCellArr.reserve( 255 );
         ::lcl_CollectCells( aCellArr, pUnion->GetUnion(), pTab );
@@ -1047,7 +1047,7 @@ void SwDoc::SetTabLineStyle( const SwCursor& rCursor,
     if( pTableLayout )
     {
         SwContentFrame* pFrame = rCursor.GetPointContentNode()->getLayoutFrame( rCursor.GetPointContentNode()->GetDoc().getIDocumentLayoutAccess().GetCurrentLayout() );
-        SwTabFrame* pTabFrame = pFrame->ImplFindTabFrame();
+        SwTableFrame* pTabFrame = pFrame->ImplFindTabFrame();
 
         pTableLayout->BordersChanged(
             pTableLayout->GetBrowseWidthByTabFrame( *pTabFrame ) );
@@ -1089,14 +1089,14 @@ void SwDoc::GetTabBorders( const SwCursor& rCursor, SfxItemSet& rSet )
     for ( SwSelUnions::size_type i = 0; i < aUnions.size(); ++i )
     {
         SwSelUnion *pUnion = &aUnions[i];
-        const SwTabFrame *pTab = pUnion->GetTable();
+        const SwTableFrame *pTab = pUnion->GetTable();
         const SwRect &rUnion = pUnion->GetUnion();
         const bool bFirst = i == 0;
         const bool bLast  = (i == aUnions.size() - 1);
 
         std::vector<SwCellFrame*> aCellArr;
         aCellArr.reserve(255);
-        ::lcl_CollectCells( aCellArr, rUnion, const_cast<SwTabFrame*>(pTab) );
+        ::lcl_CollectCells( aCellArr, rUnion, const_cast<SwTableFrame*>(pTab) );
 
         for ( auto pCell : aCellArr )
         {
@@ -1308,7 +1308,7 @@ void SwDoc::SetBoxAttr( const SwCursor& rCursor, const SfxPoolItem &rNew )
     if( pTableLayout )
     {
         SwContentFrame* pFrame = rCursor.GetPointContentNode()->getLayoutFrame( rCursor.GetPointContentNode()->GetDoc().getIDocumentLayoutAccess().GetCurrentLayout() );
-        SwTabFrame* pTabFrame = pFrame->ImplFindTabFrame();
+        SwTableFrame* pTabFrame = pFrame->ImplFindTabFrame();
 
         pTableLayout->Resize(
             pTableLayout->GetBrowseWidthByTabFrame( *pTabFrame ), true );
@@ -1527,7 +1527,7 @@ static void lcl_CalcColValues( std::vector<sal_uInt16> &rToFill, const SwTabCols
     for ( auto &rU : aUnions )
     {
         SwSelUnion *pSelUnion = &rU;
-        const SwTabFrame *pTab = pSelUnion->GetTable();
+        const SwTableFrame *pTab = pSelUnion->GetTable();
         const SwRect &rUnion = pSelUnion->GetUnion();
 
         SwRectFnSet aRectFnSet(*pTab);
@@ -1634,7 +1634,7 @@ void SwDoc::AdjustCellWidth( const SwCursor& rCursor,
     ::lcl_CalcColValues( aWish, aTabCols, pStart, pEnd, /*bWishValues=*/true );
 
     // It's more robust if we calculate the minimum values for the whole Table
-    const SwTabFrame *pTab = pStart->ImplFindTabFrame();
+    const SwTableFrame *pTab = pStart->ImplFindTabFrame();
     pStart = const_cast<SwLayoutFrame*>(static_cast<SwLayoutFrame const *>(pTab->FirstCell()));
     pEnd   = const_cast<SwLayoutFrame*>(pTab->FindLastContentOrTable()->GetUpper());
     while( !pEnd->IsCellFrame() )

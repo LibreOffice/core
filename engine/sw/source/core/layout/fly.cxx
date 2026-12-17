@@ -1807,14 +1807,14 @@ void CalcContent( SwLayoutFrame *pLay, bool bNoColl )
 
             if ( pFrame->IsTabFrame() )
             {
-                static_cast<SwTabFrame*>(pFrame)->m_bCalcLowers = true;
+                static_cast<SwTableFrame*>(pFrame)->m_bCalcLowers = true;
                 // #i18103# - lock move backward of follow table,
                 // if no section content is formatted or follow table belongs
                 // to the section, which content is formatted.
-                if ( static_cast<SwTabFrame*>(pFrame)->IsFollow() &&
+                if ( static_cast<SwTableFrame*>(pFrame)->IsFollow() &&
                      ( !pSect || pSect == pFrame->FindSctFrame() ) )
                 {
-                    static_cast<SwTabFrame*>(pFrame)->m_bLockBackMove = true;
+                    static_cast<SwTableFrame*>(pFrame)->m_bLockBackMove = true;
                 }
             }
 
@@ -2033,14 +2033,14 @@ void CalcContent( SwLayoutFrame *pLay, bool bNoColl )
             }
             if ( pFrame->IsTabFrame() )
             {
-                if (static_cast<SwTabFrame*>(pFrame)->m_bLockBackMove)
+                if (static_cast<SwTableFrame*>(pFrame)->m_bLockBackMove)
                 {
-                    assert(static_cast<SwTabFrame*>(pFrame)->IsFollow());
-                    static_cast<SwTabFrame*>(pFrame)->m_bLockBackMove = false;
+                    assert(static_cast<SwTableFrame*>(pFrame)->IsFollow());
+                    static_cast<SwTableFrame*>(pFrame)->m_bLockBackMove = false;
                     // tdf#150606 encourage it to move back in FormatLayout()
-                    if (static_cast<SwTabFrame*>(pFrame)->m_bWantBackMove)
+                    if (static_cast<SwTableFrame*>(pFrame)->m_bWantBackMove)
                     {
-                        static_cast<SwTabFrame*>(pFrame)->m_bWantBackMove = false;
+                        static_cast<SwTableFrame*>(pFrame)->m_bWantBackMove = false;
                         pFrame->InvalidatePos();
                     }
                 }
@@ -2279,12 +2279,12 @@ bool SwFlyFrame::IsShowUnfloatButton(SwWrtShell* pWrtSh) const
     // A frame is a floating table if there is only one table (and maybe some whitespaces) inside it
     int nTableCount = 0;
     const SwFrame* pLower = GetLower();
-    const SwTabFrame* pTable = nullptr;
+    const SwTableFrame* pTable = nullptr;
     while (pLower)
     {
         if (pLower->IsTabFrame())
         {
-            pTable = static_cast<const SwTabFrame*>(pLower);
+            pTable = static_cast<const SwTableFrame*>(pLower);
             ++nTableCount;
             if (nTableCount > 1)
                 return false;
@@ -3413,7 +3413,7 @@ static SwTwips lcl_CalcAutoWidth( const SwLayoutFrame& rFrame, SwTwips nBorderAn
         }
         else if ( pFrame->IsTabFrame() )
         {
-            const SwTabFrame* pTabFrame = static_cast<const SwTabFrame*>(pFrame);
+            const SwTableFrame* pTabFrame = static_cast<const SwTableFrame*>(pFrame);
             const SwFormatFrameSize& rTableFormatSz = pTabFrame->GetTable()->GetFrameFormat()->GetFrameSize();
             if ( USHRT_MAX == rTableFormatSz.GetSize().Width() )
             {

@@ -246,7 +246,7 @@ void GetTableSel( const SwLayoutFrame* pStart, const SwLayoutFrame* pEnd,
                 SwSelBoxes& rBoxes, SwCellFrames* pCells,
                 const SwTableSearchType eSearchType )
 {
-    const SwTabFrame* pStartTab = pStart->FindTabFrame();
+    const SwTableFrame* pStartTab = pStart->FindTabFrame();
     if ( !pStartTab )
     {
         OSL_FAIL( "GetTableSel without start table" );
@@ -278,7 +278,7 @@ void GetTableSel( const SwLayoutFrame* pStart, const SwLayoutFrame* pEnd,
         for (size_t i = 0; i < aUnions.size() && bTableIsValid; ++i)
         {
             SwSelUnion *pUnion = &aUnions[i];
-            const SwTabFrame *pTable = pUnion->GetTable();
+            const SwTableFrame *pTable = pUnion->GetTable();
 
             if( !pTable->isFrameAreaDefinitionValid() && nLoopMax )
             {
@@ -392,7 +392,7 @@ void GetTableSel( const SwLayoutFrame* pStart, const SwLayoutFrame* pEnd,
         SwDeletionChecker aDelCheck( pStart );
 
         // otherwise quickly "calculate" the table layout and start over
-        SwTabFrame *pTable = aUnions.front().GetTable();
+        SwTableFrame *pTable = aUnions.front().GetTable();
         while( pTable )
         {
             if( pTable->isFrameAreaDefinitionValid() )
@@ -488,7 +488,7 @@ bool ChkChartSel( const SwNode& rSttNd, const SwNode& rEndNd )
                 break;
 
             SwSelUnion *pUnion = &rSelUnion;
-            const SwTabFrame *pTable = pUnion->GetTable();
+            const SwTableFrame *pTable = pUnion->GetTable();
 
             SwRectFnSet aRectFnSet(*pTable);
             bool bRTL = pTable->IsRightToLeft();
@@ -641,7 +641,7 @@ bool ChkChartSel( const SwNode& rSttNd, const SwNode& rEndNd )
             break;
 
         // otherwise quickly "calculate" table layout and start over
-        SwTabFrame *pTable = aUnions.front().GetTable();
+        SwTableFrame *pTable = aUnions.front().GetTable();
 
         for( SwSelUnions::size_type i = 0; i < aUnions.size(); ++i )
         {
@@ -718,7 +718,7 @@ bool GetAutoSumSel( const SwCursorShell& rShell, SwCellFrames& rBoxes )
     for( SwSelUnions::size_type i = 0; i < aUnions.size(); ++i )
     {
         SwSelUnion *pUnion = &aUnions[i];
-        const SwTabFrame *pTable = pUnion->GetTable();
+        const SwTableFrame *pTable = pUnion->GetTable();
 
         // Skip any repeated headlines in the follow:
         const SwLayoutFrame* pRow = pTable->IsFollow() ?
@@ -789,7 +789,7 @@ bool GetAutoSumSel( const SwCursorShell& rShell, SwCellFrames& rBoxes )
         for( SwSelUnions::size_type i = 0; i < aUnions.size(); ++i )
         {
             SwSelUnion *pUnion = &aUnions[i];
-            const SwTabFrame *pTable = pUnion->GetTable();
+            const SwTableFrame *pTable = pUnion->GetTable();
 
             // Skip any repeated headlines in the follow:
             const SwLayoutFrame* pRow = pTable->IsFollow() ?
@@ -968,7 +968,7 @@ void GetMergeSel( const SwPaM& rPam, SwSelBoxes& rBoxes,
 
     for ( auto & rSelUnion : aUnions )
     {
-        const SwTabFrame *pTabFrame = rSelUnion.GetTable();
+        const SwTableFrame *pTabFrame = rSelUnion.GetTable();
 
         SwRect &rUnion = rSelUnion.GetUnion();
 
@@ -1619,8 +1619,8 @@ static void lcl_FindStartEndCol( const SwLayoutFrame *&rpStart,
     // In order to start we need the mother-tableFrame
     if( !rpStart )
         return;
-    const SwTabFrame *pOrg = rpStart->FindTabFrame();
-    const SwTabFrame *pTab = pOrg;
+    const SwTableFrame *pOrg = rpStart->FindTabFrame();
+    const SwTableFrame *pTab = pOrg;
 
     SwRectFnSet aRectFnSet(*pTab);
 
@@ -1632,7 +1632,7 @@ static void lcl_FindStartEndCol( const SwLayoutFrame *&rpStart,
     {
         const SwFrame *pTmp = pTab->FindPrev();
         OSL_ENSURE( pTmp->IsTabFrame(), "Predecessor of Follow is not Master." );
-        pTab = static_cast<const SwTabFrame*>(pTmp);
+        pTab = static_cast<const SwTableFrame*>(pTmp);
     }
 
     SwTwips nSX  = 0;
@@ -1665,7 +1665,7 @@ static void lcl_FindStartEndCol( const SwLayoutFrame *&rpStart,
 
     pTab = pOrg;
 
-    const SwTabFrame* pLastValidTab = pTab;
+    const SwTableFrame* pLastValidTab = pTab;
     while ( pTab->GetFollow() )
     {
 
@@ -1728,7 +1728,7 @@ static void lcl_FindStartEndCol( const SwLayoutFrame *&rpStart,
         while ( pTmpLeaf && aRectFnSet.GetLeft(pTmpLeaf->getFrameArea()) < nSX &&
                             aRectFnSet.GetRight(pTmpLeaf->getFrameArea())< nSX2 )
             pTmpLeaf = pTmpLeaf->GetNextLayoutLeaf();
-        const SwTabFrame *pTmpTab = rpStart->FindTabFrame();
+        const SwTableFrame *pTmpTab = rpStart->FindTabFrame();
         if ( !pTmpTab->IsAnLower( pTmpLeaf ) )
         {
             pTmpTab = pTmpTab->GetFollow();
@@ -1748,10 +1748,10 @@ static void lcl_FindStartEndCol( const SwLayoutFrame *&rpStart,
             pTmpLeaf = pTmpLeaf->GetPrevLayoutLeaf();
         while ( pTmpLeaf && aRectFnSet.GetLeft(pTmpLeaf->getFrameArea()) > nEX )
             pTmpLeaf = pTmpLeaf->GetPrevLayoutLeaf();
-        const SwTabFrame *pTmpTab = rpEnd->FindTabFrame();
+        const SwTableFrame *pTmpTab = rpEnd->FindTabFrame();
         if ( !pTmpTab->IsAnLower( pTmpLeaf ) )
         {
-            pTmpTab = static_cast<const SwTabFrame*>(pTmpTab->FindPrev());
+            pTmpTab = static_cast<const SwTableFrame*>(pTmpTab->FindPrev());
             OSL_ENSURE( pTmpTab->IsTabFrame(), "Predecessor of Follow not Master.");
             rpEnd = pTmpTab->FindLastContentOrTable()->GetUpper();
             while( !rpEnd->IsCellFrame() )
@@ -1778,8 +1778,8 @@ void MakeSelUnions( SwSelUnions& rUnions, const SwLayoutFrame *pStart,
         return;
     }
 
-    const SwTabFrame *pTable = pStart->FindTabFrame();
-    const SwTabFrame *pEndTable = pEnd->FindTabFrame();
+    const SwTableFrame *pTable = pStart->FindTabFrame();
+    const SwTableFrame *pEndTable = pEnd->FindTabFrame();
     if( !pTable || !pEndTable )
         return;
     bool bExchange = false;
@@ -1949,7 +1949,7 @@ void MakeSelUnions( SwSelUnions& rUnions, const SwLayoutFrame *pStart,
 
         if( aRectFnSet.GetWidth(aUnion) )
         {
-            rUnions.emplace_back(aUnion, const_cast<SwTabFrame*>(pTable));
+            rUnions.emplace_back(aUnion, const_cast<SwTableFrame*>(pTable));
         }
 
         pTable = pTable->GetFollow();
@@ -2005,7 +2005,7 @@ bool CheckSplitCells( const SwCursor& rCursor, sal_uInt16 nDiv,
     // now search boxes for each entry and emit
     for ( const auto& rSelUnion : aUnions )
     {
-        const SwTabFrame *pTable = rSelUnion.GetTable();
+        const SwTableFrame *pTable = rSelUnion.GetTable();
 
         // Skip any repeated headlines in the follow:
         const SwLayoutFrame* pRow = pTable->IsFollow() ?
@@ -2051,9 +2051,9 @@ bool CheckSplitCells( const SwCursor& rCursor, sal_uInt16 nDiv,
 static void lcl_InsertRow( SwTableLine const &rLine, SwLayoutFrame *pUpper, SwFrame *pSibling )
 {
     SwRowFrame *pRow = new SwRowFrame( rLine, pUpper );
-    if ( pUpper->IsTabFrame() && static_cast<SwTabFrame*>(pUpper)->IsFollow() )
+    if ( pUpper->IsTabFrame() && static_cast<SwTableFrame*>(pUpper)->IsFollow() )
     {
-        SwTabFrame* pTabFrame = static_cast<SwTabFrame*>(pUpper);
+        SwTableFrame* pTabFrame = static_cast<SwTableFrame*>(pUpper);
         pTabFrame->FindMaster()->InvalidatePos(); //can absorb the line
 
         if ( pSibling && pTabFrame->IsInHeadline( *pSibling ) )
@@ -2204,36 +2204,36 @@ void FndBox_::DelFrames( SwTable &rTable )
                 if ( pFrame->GetTabLine() == rTable.GetTabLines()[i] )
                 {
                     bool bDel = true;
-                    SwTabFrame *pUp = !pFrame->GetPrev() && !pFrame->GetNext() ?
-                                            static_cast<SwTabFrame*>(pFrame->GetUpper()) : nullptr;
+                    SwTableFrame *pUp = !pFrame->GetPrev() && !pFrame->GetNext() ?
+                                            static_cast<SwTableFrame*>(pFrame->GetUpper()) : nullptr;
                     if ( !pUp )
                     {
                         const sal_uInt16 nRepeat =
-                                static_cast<SwTabFrame*>(pFrame->GetUpper())->GetTable()->GetRowsToRepeat();
+                                static_cast<SwTableFrame*>(pFrame->GetUpper())->GetTable()->GetRowsToRepeat();
                         if ( nRepeat > 0 &&
-                             static_cast<SwTabFrame*>(pFrame->GetUpper())->IsFollow() )
+                             static_cast<SwTableFrame*>(pFrame->GetUpper())->IsFollow() )
                         {
                             if ( !pFrame->GetNext() )
                             {
                                 SwRowFrame* pFirstNonHeadline =
-                                    static_cast<SwTabFrame*>(pFrame->GetUpper())->GetFirstNonHeadlineRow();
+                                    static_cast<SwTableFrame*>(pFrame->GetUpper())->GetFirstNonHeadlineRow();
                                 if ( pFirstNonHeadline == pFrame )
                                 {
-                                    pUp = static_cast<SwTabFrame*>(pFrame->GetUpper());
+                                    pUp = static_cast<SwTableFrame*>(pFrame->GetUpper());
                                 }
                             }
                         }
                     }
                     if ( pUp )
                     {
-                        SwTabFrame *pFollow = pUp->GetFollow();
-                        SwTabFrame *pPrev   = pUp->IsFollow() ? pUp : nullptr;
+                        SwTableFrame *pFollow = pUp->GetFollow();
+                        SwTableFrame *pPrev   = pUp->IsFollow() ? pUp : nullptr;
                         if ( pPrev )
                         {
                             SwFrame *pTmp = pPrev->FindPrev();
                             OSL_ENSURE( pTmp->IsTabFrame(),
                                     "Predecessor of Follow is no Master.");
-                            pPrev = static_cast<SwTabFrame*>(pTmp);
+                            pPrev = static_cast<SwTableFrame*>(pTmp);
                         }
                         if ( pPrev )
                         {
@@ -2275,12 +2275,12 @@ void FndBox_::DelFrames( SwTable &rTable )
                         SwFrame* pTabFrame = pFrame->GetUpper();
                         if ( pTabFrame->IsTabFrame() &&
                             !pFrame->GetNext() &&
-                             static_cast<SwTabFrame*>(pTabFrame)->GetFollow() )
+                             static_cast<SwTableFrame*>(pTabFrame)->GetFollow() )
                         {
                             // We do not delete the follow flow line,
                             // this will be done automatically in the
                             // next turn.
-                            static_cast<SwTabFrame*>(pTabFrame)->SetFollowFlowLine( false );
+                            static_cast<SwTableFrame*>(pTabFrame)->SetFollowFlowLine( false );
                         }
                         pFrame->Cut();
                         SwFrame::DestroyFrame(pFrame);
@@ -2290,15 +2290,15 @@ void FndBox_::DelFrames( SwTable &rTable )
     }
 }
 
-static bool lcl_IsLineOfTableFrame( const SwTabFrame& rTable, const SwFrame& rChk )
+static bool lcl_IsLineOfTableFrame( const SwTableFrame& rTable, const SwFrame& rChk )
 {
-    const SwTabFrame* pTableFrame = rChk.FindTabFrame();
+    const SwTableFrame* pTableFrame = rChk.FindTabFrame();
     if( pTableFrame->IsFollow() )
         pTableFrame = pTableFrame->FindMaster( true );
     return &rTable == pTableFrame;
 }
 
-static void lcl_UpdateRepeatedHeadlines( SwTabFrame& rTabFrame, bool bCalcLowers )
+static void lcl_UpdateRepeatedHeadlines( SwTableFrame& rTabFrame, bool bCalcLowers )
 {
     OSL_ENSURE( rTabFrame.IsFollow(), "lcl_UpdateRepeatedHeadlines called for non-follow tab" );
 
@@ -2353,8 +2353,8 @@ void FndBox_::MakeFrames( SwTable &rTable )
         --nEndPos;
     }
     // now big insert operation for all tables.
-    SwIterator<SwTabFrame,SwFormat> aTabIter( *rTable.GetFrameFormat() );
-    for ( SwTabFrame *pTable = aTabIter.First(); pTable; pTable = aTabIter.Next() )
+    SwIterator<SwTableFrame,SwFormat> aTabIter( *rTable.GetFrameFormat() );
+    for ( SwTableFrame *pTable = aTabIter.First(); pTable; pTable = aTabIter.Next() )
     {
         if ( !pTable->IsFollow() )
         {
@@ -2401,7 +2401,7 @@ void FndBox_::MakeFrames( SwTable &rTable )
                                 static_cast<SwLayoutFrame*>(pUpperFrame), pSibling );
             }
             if ( pUpperFrame->IsTabFrame() )
-                static_cast<SwTabFrame*>(pUpperFrame)->SetCalcLowers();
+                static_cast<SwTableFrame*>(pUpperFrame)->SetCalcLowers();
         }
         else if ( rTable.GetRowsToRepeat() > 0 )
         {
@@ -2432,8 +2432,8 @@ void FndBox_::MakeNewFrames( SwTable &rTable, const sal_uInt16 nNumber,
          (nBfPos != USHRT_MAX ? nBfPos + 1 : 0)) / (nNumber + 1);
 
     // search the Master-TabFrame
-    SwIterator<SwTabFrame,SwFormat> aTabIter( *rTable.GetFrameFormat() );
-    SwTabFrame *pTable;
+    SwIterator<SwTableFrame,SwFormat> aTabIter( *rTable.GetFrameFormat() );
+    SwTableFrame *pTable;
     for ( pTable = aTabIter.First(); pTable; pTable = aTabIter.Next() )
     {
         if( !pTable->IsFollow() )
@@ -2475,7 +2475,7 @@ void FndBox_::MakeNewFrames( SwTable &rTable, const sal_uInt16 nNumber,
                 for ( ; i < nMax; ++i )
                     ::lcl_InsertRow( *rTable.GetTabLines()[i], pUpperFrame, pSibling );
                 if ( pUpperFrame->IsTabFrame() )
-                    static_cast<SwTabFrame*>(pUpperFrame)->SetCalcLowers();
+                    static_cast<SwTableFrame*>(pUpperFrame)->SetCalcLowers();
             }
             else // insert before
             {
@@ -2523,7 +2523,7 @@ void FndBox_::MakeNewFrames( SwTable &rTable, const sal_uInt16 nNumber,
                     ::lcl_InsertRow( *rTable.GetTabLines()[i],
                                 pUpperFrame, pSibling );
                 if ( pUpperFrame->IsTabFrame() )
-                    static_cast<SwTabFrame*>(pUpperFrame)->SetCalcLowers();
+                    static_cast<SwTableFrame*>(pUpperFrame)->SetCalcLowers();
             }
         }
     }
@@ -2580,8 +2580,8 @@ bool FndBox_::AreLinesToRestore( const SwTable &rTable ) const
     if ( rTable.GetRowsToRepeat() > 0 )
     {
         // oops: should the repeated headline have been deleted??
-        SwIterator<SwTabFrame,SwFormat> aIter( *rTable.GetFrameFormat() );
-        for( SwTabFrame* pTable = aIter.First(); pTable; pTable = aIter.Next() )
+        SwIterator<SwTableFrame,SwFormat> aIter( *rTable.GetFrameFormat() );
+        for( SwTableFrame* pTable = aIter.First(); pTable; pTable = aIter.Next() )
         {
             if( pTable->IsFollow() )
             {

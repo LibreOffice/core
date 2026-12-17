@@ -1621,8 +1621,8 @@ CPPUNIT_TEST_FIXTURE(SwLayoutWriter6, testCool16066_addRowsUnderOmittedHeading)
             if (pBody->IsBodyFrame())
                 for (const SwFrame* pFr = static_cast<const SwLayoutFrame*>(pBody)->Lower(); pFr;
                      pFr = pFr->GetNext())
-                    if (pFr->IsTabFrame() && static_cast<const SwTabFrame*>(pFr)->IsFollow()
-                        && !static_cast<const SwTabFrame*>(pFr)->GetFirstNonHeadlineRow())
+                    if (pFr->IsTabFrame() && static_cast<const SwTableFrame*>(pFr)->IsFollow()
+                        && !static_cast<const SwTableFrame*>(pFr)->GetFirstNonHeadlineRow())
                         ++nLoneHeadings;
     CPPUNIT_ASSERT_EQUAL(0, nLoneHeadings);
 }

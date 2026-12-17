@@ -213,7 +213,7 @@ void SwLayoutCache::Write( SvStream &rStream, const SwDoc& rDoc )
                 }
                 else if( pTmp->IsTabFrame() )
                 {
-                    SwTabFrame* pTab = static_cast<SwTabFrame*>(pTmp);
+                    SwTableFrame* pTab = static_cast<SwTableFrame*>(pTmp);
                     assert(pTab);
                     sal_uLong nOfst = COMPLETE_STRING;
                     if( pTab->IsFollow() )
@@ -372,7 +372,7 @@ bool SwLayoutCache::CompareLayout( const SwDoc& rDoc ) const
                 }
                 else if( pTmp->IsTabFrame() )
                 {
-                    const SwTabFrame* pTab = static_cast<const SwTabFrame*>(pTmp);
+                    const SwTableFrame* pTab = static_cast<const SwTableFrame*>(pTmp);
                     sal_Int32 nOfst = COMPLETE_STRING;
                     if( pTab->IsFollow() )
                     {
@@ -705,7 +705,7 @@ bool SwLayHelper::CheckInsert( SwNodeOffset nNodeIndex )
     sal_uInt16 nRows( 0 );
     if( mrpFrame->IsTabFrame() )
     {
-        SwFrame *pLow = static_cast<SwTabFrame*>(mrpFrame)->Lower();
+        SwFrame *pLow = static_cast<SwTableFrame*>(mrpFrame)->Lower();
         nRows = 0;
         do
         {
@@ -750,7 +750,7 @@ bool SwLayHelper::CheckInsert( SwNodeOffset nNodeIndex )
                     else if( mrpFrame->IsTabFrame() && nRowCount < nOfst &&
                              ( SW_LAYCACHE_IO_REC_TABLE == nType ) )
                     {
-                        nRepeat = static_cast<SwTabFrame*>(mrpFrame)->
+                        nRepeat = static_cast<SwTableFrame*>(mrpFrame)->
                                   GetTable()->GetRowsToRepeat();
                         bSplit = nOfst < nRows && nRowCount + nRepeat < nOfst;
                     }
@@ -767,11 +767,11 @@ bool SwLayHelper::CheckInsert( SwNodeOffset nNodeIndex )
                         mrpPrv = mrpFrame;
                         if( mrpFrame->IsTabFrame() )
                         {
-                            SwTabFrame* pTab = static_cast<SwTabFrame*>(mrpFrame);
+                            SwTableFrame* pTab = static_cast<SwTableFrame*>(mrpFrame);
                             // #i33629#, #i29955#
                             ::RegistFlys( pTab->FindPageFrame(), pTab );
                             SwFrame *pRow = pTab->Lower();
-                            SwTabFrame *pFoll = new SwTabFrame( *pTab );
+                            SwTableFrame *pFoll = new SwTableFrame( *pTab );
 
                             SwFrame *pPrv;
                             if( nRepeat > 0 )

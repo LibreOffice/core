@@ -1574,9 +1574,9 @@ void SwTableShell::GetState(SfxItemSet &rSet)
                 {
                     // Inherited from superordinate object (page or frame).
                     // If the table spans multiple pages, direction is set by the first page.
-                    SwIterator<SwTabFrame, SwFrameFormat> aIterT(*pFormat);
-                    for (SwTabFrame* pFrame = aIterT.First(); pFrame;
-                        pFrame = static_cast<SwTabFrame*>(pFrame->GetPrecede()))
+                    SwIterator<SwTableFrame, SwFrameFormat> aIterT(*pFormat);
+                    for (SwTableFrame* pFrame = aIterT.First(); pFrame;
+                        pFrame = static_cast<SwTableFrame*>(pFrame->GetPrecede()))
                         aImageItem.SetMirrored(pFrame->IsRightToLeft());
                 }
                 else

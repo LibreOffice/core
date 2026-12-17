@@ -33,7 +33,7 @@ class SwCursorShell;
 class SwCursor;
 class SwTableCursor;
 class SwFrame;
-class SwTabFrame;
+class SwTableFrame;
 class SwLayoutFrame;
 class SwPaM;
 class SwNode;
@@ -121,16 +121,16 @@ bool CheckSplitCells( const SwCursor& rCursor, sal_uInt16 nDiv,
 class SwSelUnion
 {
     SwRect   m_aUnion;        // The rectangle enclosing the selection.
-    SwTabFrame *m_pTable;       // The (Follow-)Table for the Union.
+    SwTableFrame *m_pTable;       // The (Follow-)Table for the Union.
 
 public:
-    SwSelUnion( const SwRect &rRect, SwTabFrame *pTab ) :
+    SwSelUnion( const SwRect &rRect, SwTableFrame *pTab ) :
         m_aUnion( rRect ), m_pTable( pTab ) {}
 
     const SwRect&   GetUnion() const { return m_aUnion; }
           SwRect&   GetUnion()       { return m_aUnion; }
-    const SwTabFrame *GetTable() const { return m_pTable; }
-          SwTabFrame *GetTable()       { return m_pTable; }
+    const SwTableFrame *GetTable() const { return m_pTable; }
+          SwTableFrame *GetTable()       { return m_pTable; }
 };
 
 // Determines tables affected by a table selection and union rectangles

@@ -2049,7 +2049,7 @@ void SwCursorShell::UpdateCursor( sal_uInt16 eFlags, bool bIdleEnd, ScrollSizeMo
 
         // --> Make code robust. The table cursor may point
         // to a table in a currently inactive header.
-        SwTabFrame *pTab = pTableFrame ? pTableFrame->FindTabFrame() : nullptr;
+        SwTableFrame *pTab = pTableFrame ? pTableFrame->FindTabFrame() : nullptr;
 
         if ( pTab && pTab->GetTable()->GetRowsToRepeat() > 0 )
         {
@@ -2066,7 +2066,7 @@ void SwCursorShell::UpdateCursor( sal_uInt16 eFlags, bool bIdleEnd, ScrollSizeMo
 
                 if ( pMarkTableFrame )
                 {
-                    SwTabFrame* pMarkTab = pMarkTableFrame->FindTabFrame();
+                    SwTableFrame* pMarkTab = pMarkTableFrame->FindTabFrame();
                     OSL_ENSURE( pMarkTab, "Table Cursor not in Content ??" );
 
                     // Make code robust:

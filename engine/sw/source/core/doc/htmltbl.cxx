@@ -341,7 +341,7 @@ sal_uInt16 SwHTMLTableLayout::GetBrowseWidth( const SwDoc& rDoc )
 }
 
 sal_uInt16 SwHTMLTableLayout::GetBrowseWidthByTabFrame(
-    const SwTabFrame& rTabFrame ) const
+    const SwTableFrame& rTabFrame ) const
 {
     SwTwips nWidth = 0;
 
@@ -375,7 +375,7 @@ sal_uInt16 SwHTMLTableLayout::GetBrowseWidthByTabFrame(
 sal_uInt16 SwHTMLTableLayout::GetBrowseWidthByTable( const SwDoc& rDoc ) const
 {
     sal_uInt16 nBrowseWidth = 0;
-    SwTabFrame* pFrame = SwIterator<SwTabFrame,SwFormat>( *m_pSwTable->GetFrameFormat() ).First();
+    SwTableFrame* pFrame = SwIterator<SwTableFrame,SwFormat>( *m_pSwTable->GetFrameFormat() ).First();
     if( pFrame )
     {
         nBrowseWidth = GetBrowseWidthByTabFrame( *pFrame );

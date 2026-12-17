@@ -869,10 +869,10 @@ public:
     SW_DLLPUBLIC void ToggleHeaderFooterEdit();
     static void SetLineEnds(SfxItemSet& rAttr, SdrObject const & rObj, sal_uInt16 nSlotId);
 
-    void ClearColumnRowCache(SwTabFrame const*);
+    void ClearColumnRowCache(SwTableFrame const*);
 };
 
-void ClearFEShellTabCols(SwDoc & rDoc, SwTabFrame const*const pFrame);
+void ClearFEShellTabCols(SwDoc & rDoc, SwTableFrame const*const pFrame);
 
 #endif
 

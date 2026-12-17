@@ -55,7 +55,7 @@ void SwTextNode::fillSoftPageBreakList( SwSoftPageBreakList& rBreak ) const
                 while( !pRow->IsRowFrame() || !pRow->GetUpper()->IsTabFrame() ||
                     pRow->GetUpper()->GetUpper()->IsInTab() )
                     pRow = pRow->GetUpper();
-                const SwTabFrame *pTab = pRow->FindTabFrame();
+                const SwTableFrame *pTab = pRow->FindTabFrame();
                 // For master tables the soft page break will exported at the table row,
                 // not at the content frame.
                 // If the first content is outside my table frame, no soft page break.
@@ -115,7 +115,7 @@ bool SwTableLine::hasSoftPageBreak() const
     {
         if( pLast->GetTabLine() == this )
         {
-            const SwTabFrame* pTab = pLast->FindTabFrame();
+            const SwTableFrame* pTab = pLast->FindTabFrame();
             // No soft page break for
             //   tables with prevs, i.e. if the frame is not the first in its layout frame
             //   tables in footer or header
