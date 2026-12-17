@@ -23,6 +23,7 @@
 #include <JoinTableView.hxx>
 
 #include <comphelper/sequence.hxx>
+#include <unotools/accessiblerelationsethelper.hxx>
 #include <vcl/vclevent.hxx>
 
 #include <com/sun/star/accessibility/AccessibleRole.hpp>
@@ -37,7 +38,7 @@ using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star;
 
 OTableWindowAccess::OTableWindowAccess(OTableWindow* _pTable)
-    : ImplInheritanceHelper(_pTable)
+    : VCLXAccessibleComponent(_pTable)
     , m_pTable(_pTable)
 {
 }
@@ -132,7 +133,27 @@ sal_Int16 SAL_CALL OTableWindowAccess::getAccessibleRole()
 Reference<XAccessibleRelationSet> SAL_CALL OTableWindowAccess::getAccessibleRelationSet()
 {
     ::osl::MutexGuard aGuard(m_aMutex);
-    return this;
+
+    if (!m_pTable)
+        return {};
+
+    OJoinTableView* pView = m_pTable->getTableView();
+    const sal_Int32 nConnectionCount = pView->getConnectionCount(m_pTable);
+    if (nConnectionCount == 0)
+        return {};
+
+    std::vector<Reference<css::accessibility::XAccessible>> aRelationTargets;
+    for (sal_Int32 i = 0; i < nConnectionCount; ++i)
+    {
+        auto aIter = pView->getTableConnections(m_pTable) + i;
+        aRelationTargets.push_back(getParentChild(aIter - pView->getTableConnections().begin()));
+    }
+
+    rtl::Reference<utl::AccessibleRelationSetHelper> pRelationSet(
+        new utl::AccessibleRelationSetHelper);
+    pRelationSet->AddRelation(AccessibleRelation(
+        AccessibleRelationType_CONTROLLER_FOR, comphelper::containerToSequence(aRelationTargets)));
+    return pRelationSet;
 }
 
 // XAccessibleComponent
@@ -159,64 +180,6 @@ rtl::Reference<comphelper::OAccessible> OTableWindowAccess::getParentChild(sal_I
         return pParent->GetAccessibleChild(_nIndex);
 
     return {};
-}
-
-sal_Int32 SAL_CALL OTableWindowAccess::getRelationCount()
-{
-    ::osl::MutexGuard aGuard(m_aMutex);
-    return m_pTable ? m_pTable->getTableView()->getConnectionCount(m_pTable) : sal_Int32(0);
-}
-
-AccessibleRelation SAL_CALL OTableWindowAccess::getRelation(sal_Int32 nIndex)
-{
-    ::osl::MutexGuard aGuard(m_aMutex);
-    if (nIndex < 0 || nIndex >= getRelationCount())
-        throw IndexOutOfBoundsException();
-
-    AccessibleRelation aRet;
-    if (m_pTable)
-    {
-        OJoinTableView* pView = m_pTable->getTableView();
-        auto aIter = pView->getTableConnections(m_pTable) + nIndex;
-        aRet.TargetSet = { getParentChild(aIter - pView->getTableConnections().begin()) };
-        aRet.RelationType = AccessibleRelationType_CONTROLLER_FOR;
-    }
-    return aRet;
-}
-
-sal_Bool SAL_CALL OTableWindowAccess::containsRelation(AccessibleRelationType eRelationType)
-{
-    ::osl::MutexGuard aGuard(m_aMutex);
-    return AccessibleRelationType_CONTROLLER_FOR == eRelationType && m_pTable
-           && m_pTable->getTableView()->ExistsAConn(m_pTable);
-}
-
-AccessibleRelation SAL_CALL
-OTableWindowAccess::getRelationByType(AccessibleRelationType eRelationType)
-{
-    ::osl::MutexGuard aGuard(m_aMutex);
-    if (AccessibleRelationType_CONTROLLER_FOR == eRelationType && m_pTable)
-    {
-        OJoinTableView* pView = m_pTable->getTableView();
-        const auto& rConnectionList = pView->getTableConnections();
-
-        auto aIter = pView->getTableConnections(m_pTable);
-        auto aEnd = rConnectionList.end();
-        std::vector<Reference<css::accessibility::XAccessible>> aRelations;
-        aRelations.reserve(5); // just guessing
-        // TODO JNA aIter comes from pView->getTableConnections(m_pTable)
-        // and aEnd comes from pView->getTableConnections().end()
-        for (; aIter != aEnd; ++aIter)
-        {
-            uno::Reference<css::accessibility::XAccessible> xAccessible(
-                getParentChild(aIter - rConnectionList.begin()));
-            aRelations.push_back(xAccessible);
-        }
-
-        return AccessibleRelation(AccessibleRelationType_CONTROLLER_FOR,
-                                  comphelper::containerToSequence(aRelations));
-    }
-    return AccessibleRelation();
 }
 
 OUString SAL_CALL OTableWindowAccess::getTitledBorderText() { return getAccessibleName(); }

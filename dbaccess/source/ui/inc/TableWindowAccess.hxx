@@ -19,7 +19,6 @@
 #pragma once
 
 #include "TableWindow.hxx"
-#include <com/sun/star/accessibility/XAccessibleRelationSet.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <vcl/accessibility/vclxaccessiblecomponent.hxx>
 #include <vcl/vclptr.hxx>
@@ -31,9 +30,7 @@ namespace dbaui
 /** the class OTableWindowAccess represents the accessible object for table windows
     like they are used in the QueryDesign and the RelationDesign
 */
-class OTableWindowAccess
-    : public cppu::ImplInheritanceHelper<VCLXAccessibleComponent,
-                                         css::accessibility::XAccessibleRelationSet>
+class OTableWindowAccess : public VCLXAccessibleComponent
 {
     VclPtr<OTableWindow> m_pTable; // the window which I should give accessibility to
 
@@ -64,13 +61,6 @@ public:
 
     // XAccessibleExtendedComponent
     virtual OUString SAL_CALL getTitledBorderText() override;
-
-    // XAccessibleRelationSet
-    virtual sal_Int32 SAL_CALL getRelationCount() override;
-    virtual css::accessibility::AccessibleRelation SAL_CALL getRelation(sal_Int32 nIndex) override;
-    virtual sal_Bool SAL_CALL containsRelation(AccessibleRelationType eRelationType) override;
-    virtual css::accessibility::AccessibleRelation SAL_CALL
-    getRelationByType(AccessibleRelationType eRelationType) override;
 };
 }
 
