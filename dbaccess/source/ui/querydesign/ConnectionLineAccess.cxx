@@ -26,6 +26,8 @@
 #include <TableConnection.hxx>
 #include <TableWindow.hxx>
 
+#include <unotools/accessiblerelationsethelper.hxx>
+
 namespace dbaui
 {
 using namespace ::com::sun::star::accessibility;
@@ -34,7 +36,7 @@ using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star;
 
 OConnectionLineAccess::OConnectionLineAccess(OTableConnection* _pLine)
-    : ImplInheritanceHelper(_pLine)
+    : VCLXAccessibleComponent(_pLine)
     , m_pLine(_pLine)
 {
 }
@@ -87,7 +89,15 @@ OUString SAL_CALL OConnectionLineAccess::getAccessibleDescription() { return u"R
 Reference<XAccessibleRelationSet> SAL_CALL OConnectionLineAccess::getAccessibleRelationSet()
 {
     ::osl::MutexGuard aGuard(m_aMutex);
-    return this;
+
+    rtl::Reference<utl::AccessibleRelationSetHelper> pRelationSet(
+        new utl::AccessibleRelationSetHelper);
+    Sequence<Reference<XAccessible>> aSeq;
+    if (m_pLine)
+        aSeq = { m_pLine->GetSourceWin()->GetAccessible(), m_pLine->GetDestWin()->GetAccessible() };
+    pRelationSet->AddRelation(AccessibleRelation(AccessibleRelationType_CONTROLLED_BY, aSeq));
+
+    return pRelationSet;
 }
 
 // XAccessibleComponent
@@ -101,37 +111,6 @@ awt::Rectangle OConnectionLineAccess::implGetBounds()
 {
     tools::Rectangle aRect(m_pLine ? m_pLine->GetBoundingRect() : tools::Rectangle());
     return awt::Rectangle(aRect.Left(), aRect.Top(), aRect.getOpenWidth(), aRect.getOpenHeight());
-}
-
-// XAccessibleRelationSet
-sal_Int32 SAL_CALL OConnectionLineAccess::getRelationCount() { return 1; }
-
-AccessibleRelation SAL_CALL OConnectionLineAccess::getRelation(sal_Int32 nIndex)
-{
-    ::osl::MutexGuard aGuard(m_aMutex);
-    if (nIndex < 0 || nIndex >= getRelationCount())
-        throw IndexOutOfBoundsException();
-
-    Sequence<Reference<XAccessible>> aSeq;
-    if (m_pLine)
-    {
-        aSeq = { m_pLine->GetSourceWin()->GetAccessible(), m_pLine->GetDestWin()->GetAccessible() };
-    }
-
-    return AccessibleRelation(AccessibleRelationType_CONTROLLED_BY, aSeq);
-}
-
-sal_Bool SAL_CALL OConnectionLineAccess::containsRelation(AccessibleRelationType eRelationType)
-{
-    return AccessibleRelationType_CONTROLLED_BY == eRelationType;
-}
-
-AccessibleRelation SAL_CALL
-OConnectionLineAccess::getRelationByType(AccessibleRelationType eRelationType)
-{
-    if (AccessibleRelationType_CONTROLLED_BY == eRelationType)
-        return getRelation(0);
-    return AccessibleRelation();
 }
 
 rtl::Reference<comphelper::OAccessible> OTableConnection::CreateAccessible()
