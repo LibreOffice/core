@@ -603,15 +603,6 @@ OUString AccessibleDialogWindow::getAccessibleName(  )
     return sName;
 }
 
-
-Reference< XAccessibleRelationSet > AccessibleDialogWindow::getAccessibleRelationSet(  )
-{
-    OExternalLockGuard aGuard( this );
-
-    return new utl::AccessibleRelationSetHelper;
-}
-
-
 sal_Int64 AccessibleDialogWindow::getAccessibleStateSet(  )
 {
     OExternalLockGuard aGuard( this );

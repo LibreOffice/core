@@ -91,15 +91,6 @@ OUString SAL_CALL SvtRulerAccessible::getAccessibleName()
     return msName;
 }
 
-/** Return empty uno::Reference to indicate that the relation set is not
-    supported.
-*/
-uno::Reference< XAccessibleRelationSet > SAL_CALL SvtRulerAccessible::getAccessibleRelationSet()
-{
-    return uno::Reference< XAccessibleRelationSet >();
-}
-
-
 sal_Int64 SAL_CALL SvtRulerAccessible::getAccessibleStateSet()
 {
     SolarMutexGuard aSolarGuard;

@@ -114,15 +114,6 @@ OUString SAL_CALL AccessibleBrowseBoxBase::getAccessibleName()
     return maName;
 }
 
-Reference< css::accessibility::XAccessibleRelationSet > SAL_CALL
-AccessibleBrowseBoxBase::getAccessibleRelationSet()
-{
-    ::osl::MutexGuard aGuard( getMutex() );
-    ensureIsAlive();
-    // BrowseBox does not have relations.
-    return new utl::AccessibleRelationSetHelper;
-}
-
 sal_Int64 SAL_CALL
 AccessibleBrowseBoxBase::getAccessibleStateSet()
 {

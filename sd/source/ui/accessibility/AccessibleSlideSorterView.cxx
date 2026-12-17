@@ -232,12 +232,6 @@ OUString SAL_CALL AccessibleSlideSorterView::getAccessibleName()
     return SdResId(SID_SD_A11Y_I_SLIDEVIEW_N);
 }
 
-Reference<XAccessibleRelationSet> SAL_CALL
-    AccessibleSlideSorterView::getAccessibleRelationSet()
-{
-    return Reference<XAccessibleRelationSet>();
-}
-
 sal_Int64 SAL_CALL AccessibleSlideSorterView::getAccessibleStateSet()
 {
     ThrowIfDisposed();

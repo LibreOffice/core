@@ -448,12 +448,6 @@ sal_Int16 SAL_CALL AccessibleBase::getAccessibleRole()
     return AccessibleRole::SHAPE;
 }
 
-Reference< XAccessibleRelationSet > SAL_CALL AccessibleBase::getAccessibleRelationSet()
-{
-    Reference< XAccessibleRelationSet > aResult;
-    return aResult;
-}
-
 sal_Int64 SAL_CALL AccessibleBase::getAccessibleStateSet()
 {
     if( ! m_bStateSetInitialized )

@@ -191,6 +191,13 @@ sal_Int64 SAL_CALL OAccessible::getAccessibleIndexInParent()
     return -1;
 }
 
+css::uno::Reference<css::accessibility::XAccessibleRelationSet>
+    SAL_CALL OAccessible::getAccessibleRelationSet()
+{
+    OExternalLockGuard aGuard(this);
+    return {};
+}
+
 Locale SAL_CALL OAccessible::getLocale()
 {
     // simply ask the parent

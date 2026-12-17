@@ -184,13 +184,6 @@ OUString SAL_CALL SvxShowCharSetAcc::getAccessibleName()
     return SvxResId( RID_SVXSTR_CHAR_SEL_DESC );
 }
 
-
-uno::Reference< css::accessibility::XAccessibleRelationSet > SAL_CALL SvxShowCharSetAcc::getAccessibleRelationSet()
-{
-    return uno::Reference< css::accessibility::XAccessibleRelationSet >();
-}
-
-
 sal_Int64 SAL_CALL SvxShowCharSetAcc::getAccessibleStateSet()
 {
     OExternalLockGuard aGuard( this );
@@ -442,13 +435,6 @@ OUString SAL_CALL SvxShowCharSetItemAcc::getAccessibleName()
 
     return aRet;
 }
-
-
-uno::Reference< css::accessibility::XAccessibleRelationSet > SAL_CALL SvxShowCharSetItemAcc::getAccessibleRelationSet()
-{
-    return uno::Reference< css::accessibility::XAccessibleRelationSet >();
-}
-
 
 sal_Int64 SAL_CALL SvxShowCharSetItemAcc::getAccessibleStateSet()
 {

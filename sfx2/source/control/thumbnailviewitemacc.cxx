@@ -135,11 +135,6 @@ OUString SAL_CALL ThumbnailViewItemAcc::getAccessibleName()
     return aRet;
 }
 
-uno::Reference< accessibility::XAccessibleRelationSet > SAL_CALL ThumbnailViewItemAcc::getAccessibleRelationSet()
-{
-    return uno::Reference< accessibility::XAccessibleRelationSet >();
-}
-
 sal_Int64 SAL_CALL ThumbnailViewItemAcc::getAccessibleStateSet()
 {
     const SolarMutexGuard aSolarGuard;

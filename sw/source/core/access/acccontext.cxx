@@ -680,14 +680,6 @@ OUString SAL_CALL SwAccessibleContext::getAccessibleName()
     return m_sName;
 }
 
-uno::Reference< XAccessibleRelationSet> SAL_CALL
-    SwAccessibleContext::getAccessibleRelationSet()
-{
-    // by default there are no relations
-    uno::Reference< XAccessibleRelationSet> xRet( new utl::AccessibleRelationSetHelper() );
-    return xRet;
-}
-
 sal_Int64 SAL_CALL SwAccessibleContext::getAccessibleStateSet()
 {
     SolarMutexGuard aGuard;

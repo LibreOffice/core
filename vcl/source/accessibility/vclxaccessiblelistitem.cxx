@@ -192,11 +192,6 @@ OUString SAL_CALL VCLXAccessibleListItem::getAccessibleName(  )
     return m_sEntryText;
 }
 
-Reference< XAccessibleRelationSet > SAL_CALL VCLXAccessibleListItem::getAccessibleRelationSet(  )
-{
-    return new utl::AccessibleRelationSetHelper;
-}
-
 sal_Int64 SAL_CALL VCLXAccessibleListItem::getAccessibleStateSet(  )
 {
     SolarMutexGuard aSolarGuard;

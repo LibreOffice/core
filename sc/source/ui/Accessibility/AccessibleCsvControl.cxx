@@ -1298,13 +1298,6 @@ sal_Int64 SAL_CALL ScAccessibleCsvCell::getAccessibleIndexInParent()
     return mnIndex;
 }
 
-Reference< XAccessibleRelationSet > SAL_CALL ScAccessibleCsvCell::getAccessibleRelationSet()
-{
-    SolarMutexGuard aGuard;
-    ensureAlive();
-    return new AccessibleRelationSetHelper();
-}
-
 sal_Int64 SAL_CALL ScAccessibleCsvCell::getAccessibleStateSet()
 {
     SolarMutexGuard aGuard;

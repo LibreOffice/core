@@ -434,9 +434,6 @@ public:
     /** Returns the index of this cell in the table. */
     virtual sal_Int64 SAL_CALL getAccessibleIndexInParent() override;
 
-    /** Returns the relation to the ruler control. */
-    virtual css::uno::Reference< css::accessibility::XAccessibleRelationSet > SAL_CALL getAccessibleRelationSet() override;
-
     /** Returns the current set of states. */
     virtual sal_Int64 SAL_CALL getAccessibleStateSet() override;
 

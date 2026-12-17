@@ -182,11 +182,6 @@ OUString SAL_CALL SmGraphicAccessible::getAccessibleName()
     return aAccName;
 }
 
-Reference< XAccessibleRelationSet > SAL_CALL SmGraphicAccessible::getAccessibleRelationSet()
-{
-    return new utl::AccessibleRelationSetHelper(); // empty relation set
-}
-
 sal_Int64 SAL_CALL SmGraphicAccessible::getAccessibleStateSet()
 {
     SolarMutexGuard aGuard;

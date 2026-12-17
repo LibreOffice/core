@@ -219,11 +219,6 @@ OUString SAL_CALL AccessibleIconChoiceCtrlEntry::getAccessibleName(  )
     return implGetText();
 }
 
-Reference< XAccessibleRelationSet > SAL_CALL AccessibleIconChoiceCtrlEntry::getAccessibleRelationSet(  )
-{
-    return new utl::AccessibleRelationSetHelper;
-}
-
 sal_Int64 SAL_CALL AccessibleIconChoiceCtrlEntry::getAccessibleStateSet(  )
 {
     SolarMutexGuard aSolarGuard;

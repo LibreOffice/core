@@ -105,12 +105,6 @@ OUString SAL_CALL ThumbnailViewAcc::getAccessibleName()
     return aRet;
 }
 
-uno::Reference< accessibility::XAccessibleRelationSet > SAL_CALL ThumbnailViewAcc::getAccessibleRelationSet()
-{
-    ThrowIfDisposed();
-    return uno::Reference< accessibility::XAccessibleRelationSet >();
-}
-
 sal_Int64 SAL_CALL ThumbnailViewAcc::getAccessibleStateSet()
 {
     ThrowIfDisposed();

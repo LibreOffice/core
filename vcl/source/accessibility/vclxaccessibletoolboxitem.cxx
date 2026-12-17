@@ -338,13 +338,6 @@ OUString SAL_CALL VCLXAccessibleToolBoxItem::getAccessibleName(  )
     return implGetAccessibleName();
 }
 
-Reference< XAccessibleRelationSet > SAL_CALL VCLXAccessibleToolBoxItem::getAccessibleRelationSet(  )
-{
-    OContextEntryGuard aGuard( this );
-
-    return new utl::AccessibleRelationSetHelper;
-}
-
 sal_Int64 SAL_CALL VCLXAccessibleToolBoxItem::getAccessibleStateSet(  )
 {
     OExternalLockGuard aGuard( this );

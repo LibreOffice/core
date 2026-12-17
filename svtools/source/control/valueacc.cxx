@@ -161,13 +161,6 @@ OUString SAL_CALL ValueItemAcc::getAccessibleName()
     return OUString();
 }
 
-
-uno::Reference< accessibility::XAccessibleRelationSet > SAL_CALL ValueItemAcc::getAccessibleRelationSet()
-{
-    return uno::Reference< accessibility::XAccessibleRelationSet >();
-}
-
-
 sal_Int64 SAL_CALL ValueItemAcc::getAccessibleStateSet()
 {
     const SolarMutexGuard aSolarGuard;

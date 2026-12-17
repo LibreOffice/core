@@ -247,13 +247,6 @@ OUString AccessibleTabBarPage::getAccessibleName(  )
     return m_sPageText;
 }
 
-Reference< XAccessibleRelationSet > AccessibleTabBarPage::getAccessibleRelationSet(  )
-{
-    OExternalLockGuard aGuard( this );
-
-    return new utl::AccessibleRelationSetHelper;
-}
-
 sal_Int64 AccessibleTabBarPage::getAccessibleStateSet(  )
 {
     OExternalLockGuard aGuard( this );

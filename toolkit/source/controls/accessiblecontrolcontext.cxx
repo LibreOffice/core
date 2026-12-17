@@ -123,11 +123,6 @@ OUString SAL_CALL OAccessibleControlContext::getAccessibleName()
     return getModelStringProperty(u"Name"_ustr);
 }
 
-Reference<XAccessibleRelationSet> SAL_CALL OAccessibleControlContext::getAccessibleRelationSet()
-{
-    return nullptr;
-}
-
 sal_Int64 SAL_CALL OAccessibleControlContext::getAccessibleStateSet()
 {
     ::osl::MutexGuard aGuard(GetMutex());

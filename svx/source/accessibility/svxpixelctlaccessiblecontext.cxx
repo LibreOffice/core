@@ -365,14 +365,6 @@ OUString SAL_CALL SvxPixelCtlAccessibleChild::getAccessibleName()
     return  GetName();
 }
 
-/** Return empty uno::Reference to indicate that the relation set is not
-    supported.
-*/
-uno::Reference<XAccessibleRelationSet> SAL_CALL SvxPixelCtlAccessibleChild::getAccessibleRelationSet()
-{
-    return uno::Reference< XAccessibleRelationSet >();
-}
-
 sal_Int64 SAL_CALL SvxPixelCtlAccessibleChild::getAccessibleStateSet()
 {
     ::osl::MutexGuard                       aGuard( m_aMutex );

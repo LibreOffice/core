@@ -347,15 +347,6 @@ OUString OAccessibleMenuItemComponent::getAccessibleName(  )
     return m_sAccessibleName;
 }
 
-
-Reference< XAccessibleRelationSet > OAccessibleMenuItemComponent::getAccessibleRelationSet(  )
-{
-    OExternalLockGuard aGuard( this );
-
-    return new utl::AccessibleRelationSetHelper;
-}
-
-
 Locale OAccessibleMenuItemComponent::getLocale(  )
 {
     OExternalLockGuard aGuard( this );

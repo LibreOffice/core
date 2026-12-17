@@ -192,12 +192,6 @@ OUString SAL_CALL
     return msName;
 }
 
-uno::Reference<XAccessibleRelationSet> SAL_CALL
-       ScAccessibleContextBase::getAccessibleRelationSet()
-{
-    return new utl::AccessibleRelationSetHelper();
-}
-
 sal_Int64 SAL_CALL ScAccessibleContextBase::getAccessibleStateSet()
 {
     return 0;

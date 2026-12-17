@@ -99,12 +99,6 @@ OUString SAL_CALL  AccessibleImageBullet::getAccessibleName()
     return EditResId(RID_SVXSTR_A11Y_IMAGEBULLET_NAME);
 }
 
-uno::Reference< XAccessibleRelationSet > SAL_CALL AccessibleImageBullet::getAccessibleRelationSet()
-{
-    // no relations, therefore empty
-    return uno::Reference< XAccessibleRelationSet >();
-}
-
 sal_Int64 SAL_CALL AccessibleImageBullet::getAccessibleStateSet()
 {
     SolarMutexGuard aGuard;

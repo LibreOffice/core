@@ -90,16 +90,6 @@ OUString SAL_CALL AccessibleGridControlBase::getAccessibleName()
     return m_rTable.GetAccessibleObjectName(m_eObjType, 0, 0);
 }
 
-css::uno::Reference< css::accessibility::XAccessibleRelationSet > SAL_CALL
-AccessibleGridControlBase::getAccessibleRelationSet()
-{
-   SolarMutexGuard g;
-
-   ensureAlive();
-   // GridControl does not have relations.
-   return new utl::AccessibleRelationSetHelper;
-}
-
 sal_Int64 SAL_CALL
 AccessibleGridControlBase::getAccessibleStateSet()
 {

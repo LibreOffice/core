@@ -84,9 +84,6 @@ public:
     virtual OUString SAL_CALL
         getAccessibleName() override;
 
-    virtual css::uno::Reference< css::accessibility::XAccessibleRelationSet> SAL_CALL
-        getAccessibleRelationSet() override;
-
     virtual sal_Int64 SAL_CALL
         getAccessibleStateSet() override;
 

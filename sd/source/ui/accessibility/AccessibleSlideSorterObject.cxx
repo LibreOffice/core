@@ -135,13 +135,6 @@ OUString SAL_CALL AccessibleSlideSorterObject::getAccessibleName()
         return OUString();
 }
 
-Reference<XAccessibleRelationSet> SAL_CALL
-    AccessibleSlideSorterObject::getAccessibleRelationSet()
-{
-    ensureAlive();
-    return Reference<XAccessibleRelationSet>();
-}
-
 sal_Int64 SAL_CALL
     AccessibleSlideSorterObject::getAccessibleStateSet()
 {

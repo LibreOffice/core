@@ -149,14 +149,6 @@ OUString SAL_CALL
     return msName;
 }
 
-Reference<XAccessibleRelationSet> SAL_CALL
-    AccessibleObject::getAccessibleRelationSet()
-{
-    ensureAlive();
-
-    return nullptr;
-}
-
 sal_Int64 SAL_CALL
     AccessibleObject::getAccessibleStateSet()
 {

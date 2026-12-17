@@ -232,16 +232,6 @@ OUString SAL_CALL SvxGraphCtrlAccessibleContext::getAccessibleName()
     return msName;
 }
 
-
-/** Return empty reference to indicate that the relation set is not
-    supported.
-*/
-Reference< XAccessibleRelationSet > SAL_CALL SvxGraphCtrlAccessibleContext::getAccessibleRelationSet()
-{
-    return Reference< XAccessibleRelationSet >();
-}
-
-
 sal_Int64 SAL_CALL SvxGraphCtrlAccessibleContext::getAccessibleStateSet()
 {
     ::SolarMutexGuard aGuard;

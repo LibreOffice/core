@@ -87,6 +87,10 @@ public:
             a reference to this OAccessible object.</p>
     */
     virtual sal_Int64 SAL_CALL getAccessibleIndexInParent(  ) override;
+
+    virtual css::uno::Reference<css::accessibility::XAccessibleRelationSet>
+        SAL_CALL getAccessibleRelationSet() override;
+
     /** default implementation for retrieving the locale
         <p>This basic implementation returns the locale of the parent context,
         as retrieved via getAccessibleParent()->getAccessibleContext.</p>

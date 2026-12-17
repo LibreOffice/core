@@ -96,11 +96,6 @@ public:
     */
     virtual OUString SAL_CALL getAccessibleName() override;
 
-    /** @return
-            The relation set (the BrowseBox does not have one).
-    */
-    virtual css::uno::Reference< css::accessibility::XAccessibleRelationSet > SAL_CALL getAccessibleRelationSet() override;
-
     /** @return  The set of current states. */
     virtual sal_Int64 SAL_CALL getAccessibleStateSet() override;
 

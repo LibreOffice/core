@@ -87,11 +87,6 @@ public:
     virtual OUString SAL_CALL
         getAccessibleName() override;
 
-    /// Return NULL to indicate that an empty relation set.
-    virtual css::uno::Reference<
-            css::accessibility::XAccessibleRelationSet> SAL_CALL
-        getAccessibleRelationSet() override;
-
     virtual sal_Int64 SAL_CALL getAccessibleStateSet() override;
 
     /** Return the parents locale or throw exception if this object has no

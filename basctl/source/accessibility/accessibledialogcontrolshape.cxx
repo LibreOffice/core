@@ -323,15 +323,6 @@ OUString AccessibleDialogControlShape::getAccessibleName(  )
     return GetModelStringProperty( u"Name"_ustr );
 }
 
-
-Reference< XAccessibleRelationSet > AccessibleDialogControlShape::getAccessibleRelationSet(  )
-{
-    OExternalLockGuard aGuard( this );
-
-    return new utl::AccessibleRelationSetHelper;
-}
-
-
 sal_Int64 AccessibleDialogControlShape::getAccessibleStateSet(  )
 {
     OExternalLockGuard aGuard( this );
