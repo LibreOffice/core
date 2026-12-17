@@ -39,9 +39,6 @@ const errorMessages: ErrorMessages = {
 	accessrevoked: _(
 		'You no longer have access to this document. Its security label was changed.',
 	),
-	accessdowngraded: _(
-		'You can no longer edit this document. Its security label was changed. Please open it again to view it.',
-	),
 	storageunavailable: _(
 		'The document storage is not responding. Please try again later and report to your administrator if the issue persists.',
 	),

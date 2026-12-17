@@ -445,7 +445,6 @@ interface ErrorMessages {
 	accessdenied: string;
 	signinfailed: string;
 	accessrevoked: string;
-	accessdowngraded: string;
 	verificationerror: string;
 	wrongwopisrc: string;
 	sessionexpiry: string;

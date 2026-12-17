@@ -1690,19 +1690,10 @@ public:
         config.setUInt("storage.wopi.file_plugin.timeout_secs", 30);
     }
 
-    bool onFilterSendWebSocketMessage(const std::string_view message, const WSOpCode /*code*/,
-                                      const bool /*flush*/, int& /*unitReturn*/) override
-    {
-        if (message == R"(wopi: {"UserCanWrite":false})")
-            ++_toldCannotWrite;
-
-        return false;
-    }
-
     bool isSettled() override
     {
         return getRemoved() == "leaver,unknown" && getErrorCount("accessrevoked") >= 1 &&
-               getErrorCount("accessunverified") >= 1 && _toldCannotWrite >= 1;
+               getErrorCount("accessunverified") >= 1 && getMadeReadOnlyCount() >= 1;
     }
 
     void verify() override
@@ -1713,16 +1704,12 @@ public:
         LOK_ASSERT_MESSAGE("Expected the reader to be unable to change the document",
                            !getSession("reader")->canChangeDocument());
         LOK_ASSERT_EQUAL_MESSAGE("Expected only the reader's browser to be told it cannot write",
-                                 1, _toldCannotWrite.load());
+                                 std::size_t(1), getMadeReadOnlyCount());
         LOK_ASSERT_MESSAGE("Expected the editor to keep the right to change the document",
                            getSession("editor")->canChangeDocument());
         LOK_ASSERT_MESSAGE("Expected the keeper to keep the right to change the document",
                            getSession("keeper")->canChangeDocument());
     }
-
-private:
-    /// How many views were sent that their user cannot write.
-    std::atomic<int> _toldCannotWrite{ 0 };
 };
 
 UnitBase** unit_create_wsd_multi(void)

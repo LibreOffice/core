@@ -1251,10 +1251,12 @@ private:
     /// check later.
     bool handleAccessCheck(const std::shared_ptr<ClientSession>& session, CheckFileInfo& check);
 
-    /// Disconnects a view, without saving for it, whose user lost access to the document
-    /// ("accessrevoked") or can no longer write it ("accessdowngraded"). kind is the error kind
-    /// the client is sent.
-    void revokeAccess(const std::shared_ptr<ClientSession>& session, const std::string& kind);
+    /// Disconnects a view, without saving for it, whose user lost access to the document.
+    void revokeAccess(const std::shared_ptr<ClientSession>& session);
+
+    /// Makes the view of a user who can no longer write the document read-only. The view stays
+    /// open.
+    void downgradeToReadOnly(const std::shared_ptr<ClientSession>& session);
 
     /// Closes a view whose access the host gave no decision on after a security-label change,
     /// saving its edits as any close does.

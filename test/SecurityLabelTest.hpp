@@ -63,6 +63,7 @@ protected:
         , _labelChanged(false)
         , _uploads(0)
         , _uploaded(0)
+        , _madeReadOnly(0)
         , _uploadResults(0)
     {
         useOwnWopiHost();
@@ -288,6 +289,9 @@ protected:
     std::size_t getUploadCount() const { return _uploads; }
     std::size_t getUploadedCount() const { return _uploaded; }
 
+    /// The number of views that were made read-only while they stayed open.
+    std::size_t getMadeReadOnlyCount() const { return _madeReadOnly; }
+
 private:
     template <typename T> static std::string join(const T& items)
     {
@@ -424,6 +428,15 @@ private:
         }
     }
 
+    bool onFilterSendWebSocketMessage(const std::string_view message, const WSOpCode /*code*/,
+                                      const bool /*flush*/, int& /*unitReturn*/) override
+    {
+        if (message == R"(wopi: {"UserCanWrite":false})")
+            ++_madeReadOnly;
+
+        return false;
+    }
+
     bool onDocumentError(const std::string& message) override
     {
         TST_LOG("onDocumentError: [" << message << ']');
@@ -533,6 +546,7 @@ private:
     std::atomic_bool _labelChanged;
     std::atomic<std::size_t> _uploads;
     std::atomic<std::size_t> _uploaded;
+    std::atomic<std::size_t> _madeReadOnly;
     std::atomic<std::size_t> _uploadResults;
     bool _started = false;
     bool _done = false;

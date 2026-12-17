@@ -28,10 +28,10 @@ using namespace std::literals;
 /// Five users edit a document: the one changing its security label, one the host makes a reader
 /// with the new label, one it denies, one it gives no decision on, and one who may only comment,
 /// before and after. The label change is uploaded as an autosave, and the host is then asked
-/// about each of them: the denied view is disconnected, as is the reader's (after a transient
-/// failure is retried), the undecided view is closed, and the editor's and the commenter's are
-/// left alone. The editor's token is refreshed before the label change, and the host is asked
-/// with the new one.
+/// about each of them: the denied view is disconnected, the reader's is made read-only (after a
+/// transient failure is retried), the undecided view is closed, and the editor's and the
+/// commenter's are left alone. The editor's token is refreshed before the label change, and the
+/// host is asked with the new one.
 class UnitWOPIAccessRecheck : public SecurityLabelTest
 {
     /// The editor's token after the refresh. The host receives its "%41" as it is, decoded once
@@ -104,19 +104,21 @@ public:
 
     bool isSettled() override
     {
-        return getRemoved() == "denied,reader,undecided" && getErrorCount("accessrevoked") >= 1 &&
-               getErrorCount("accessdowngraded") >= 1 && getErrorCount("accessunverified") >= 1;
+        return getRemoved() == "denied,undecided" && getErrorCount("accessrevoked") >= 1 &&
+               getMadeReadOnlyCount() >= 1 && getErrorCount("accessunverified") >= 1;
     }
 
     void verify() override
     {
         LOK_ASSERT_EQUAL_MESSAGE("Expected one view to lose its access", std::size_t(1),
                                  getErrorCount("accessrevoked"));
-        LOK_ASSERT_EQUAL_MESSAGE("Expected one view to be disconnected as a reader",
-                                 std::size_t(1), getErrorCount("accessdowngraded"));
+        LOK_ASSERT_EQUAL_MESSAGE("Expected one view to be made read-only", std::size_t(1),
+                                 getMadeReadOnlyCount());
+        LOK_ASSERT_MESSAGE("Expected the reader to be unable to change the document",
+                           !getSession("reader")->canChangeDocument());
         LOK_ASSERT_EQUAL_MESSAGE("Expected one view to be closed for want of a decision",
                                  std::size_t(1), getErrorCount("accessunverified"));
-        LOK_ASSERT_EQUAL_STR("denied,reader,undecided", getRemoved());
+        LOK_ASSERT_EQUAL_STR("denied,undecided", getRemoved());
 
         LOK_ASSERT_EQUAL_MESSAGE("Expected the reader to be checked again after the transient "
                                  "failure",
@@ -205,7 +207,7 @@ public:
     {
         LOK_ASSERT_EQUAL(std::size_t(2), getErrorCount("accessrevoked"));
         LOK_ASSERT_EQUAL(std::size_t(1), getErrorCount("accessunverified"));
-        LOK_ASSERT_EQUAL(std::size_t(0), getErrorCount("accessdowngraded"));
+        LOK_ASSERT_EQUAL(std::size_t(0), getMadeReadOnlyCount());
         LOK_ASSERT_EQUAL_STR("forbidden,notfound,unreadable", getRemoved());
 
         for (const char* token : { "editor", "forbidden", "notfound", "unreadable" })
@@ -412,7 +414,7 @@ public:
                 break;
         }
 
-        return getRemoved() == "reader";
+        return getMadeReadOnlyCount() >= 1;
     }
 
     void verify() override
@@ -427,21 +429,23 @@ public:
                 LOK_ASSERT_EQUAL_STR("Secret,TopSecret", getChecks("other"));
                 LOK_ASSERT_EQUAL_STR("other", getRemoved());
                 LOK_ASSERT_EQUAL(std::size_t(1), getErrorCount("accessrevoked"));
-                LOK_ASSERT_EQUAL(std::size_t(0), getErrorCount("accessdowngraded"));
+                LOK_ASSERT_EQUAL(std::size_t(0), getMadeReadOnlyCount());
                 break;
             case Then::Remove:
                 // Nobody is asked again, and the slow answers count for nothing.
                 LOK_ASSERT_EQUAL_STR("Secret", getChecks("reader"));
                 LOK_ASSERT_EQUAL(std::size_t(3), getCheckCount());
                 LOK_ASSERT_EQUAL_STR("", getRemoved());
-                LOK_ASSERT_EQUAL(std::size_t(0), getErrorCount("accessdowngraded"));
+                LOK_ASSERT_EQUAL(std::size_t(0), getMadeReadOnlyCount());
                 break;
             case Then::RemoveRefused:
             case Then::Save:
-                // Nobody is asked again, and the reader is disconnected once the host answers.
+                // Nobody is asked again, and the reader's view is made read-only once the host
+                // answers.
                 LOK_ASSERT_EQUAL(std::size_t(3), getCheckCount());
-                LOK_ASSERT_EQUAL_STR("reader", getRemoved());
-                LOK_ASSERT_EQUAL(std::size_t(1), getErrorCount("accessdowngraded"));
+                LOK_ASSERT_EQUAL_STR("", getRemoved());
+                LOK_ASSERT_EQUAL(std::size_t(1), getMadeReadOnlyCount());
+                LOK_ASSERT(!getSession("reader")->canChangeDocument());
                 break;
         }
     }

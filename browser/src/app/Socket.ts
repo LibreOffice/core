@@ -3000,14 +3000,6 @@ class Socket {
 					msgId: 'Session_Closed',
 					args: { Reason: 'AccessRevoked' },
 				});
-			} else if (command.errorKind === 'accessdowngraded') {
-				// The host lets this user only read the document after a security
-				// label change. Opening it again gives them a read-only view.
-				this._map.fire('error', { msg: errorMessages.accessdowngraded });
-				this._map.fire('postMessage', {
-					msgId: 'Session_Closed',
-					args: { Reason: 'AccessDowngraded' },
-				});
 			} else if (command.errorKind === 'accessunverified') {
 				// The host gave no decision on this user's access after a security
 				// label change, and the server closed the view. Loading the page

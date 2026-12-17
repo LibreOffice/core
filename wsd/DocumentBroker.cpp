@@ -10137,9 +10137,7 @@ bool DocumentBroker::handleAccessCheck(const std::shared_ptr<ClientSession>& ses
             if ((viewEdits && !canEdit) || (viewComments && !canComment) ||
                 (viewManagesRedlines && !canManageRedlines))
             {
-                LOG_INF("The user of session [" << sessionId << "] can no longer write docKey ["
-                                                << _docKey << "] with the security label change");
-                revokeAccess(session, "accessdowngraded");
+                downgradeToReadOnly(session);
             }
             else
             {
@@ -10162,7 +10160,7 @@ bool DocumentBroker::handleAccessCheck(const std::shared_ptr<ClientSession>& ses
 
             LOG_INF("The user of session [" << sessionId << "] lost access to docKey [" << _docKey
                                             << "] with the security label change");
-            revokeAccess(session, "accessrevoked");
+            revokeAccess(session);
             return false;
 
         case CheckFileInfo::State::NoAnswer:
@@ -10183,18 +10181,33 @@ bool DocumentBroker::handleAccessCheck(const std::shared_ptr<ClientSession>& ses
     return false;
 }
 
-void DocumentBroker::revokeAccess(const std::shared_ptr<ClientSession>& session,
-                                  const std::string& kind)
+void DocumentBroker::revokeAccess(const std::shared_ptr<ClientSession>& session)
 {
     LOG_WRN("Disconnecting session [" << session->getId() << "] of docKey [" << _docKey
-                                      << "] after the security label change: " << kind);
+                                      << "] after the security label change");
 
     // Nothing is saved or uploaded on behalf of this view any more.
     session->setWritable(false);
     session->invalidateAuthorizationToken();
 
-    session->closeWithError(kind);
+    session->closeWithError("accessrevoked");
     removeSession(session);
+}
+
+void DocumentBroker::downgradeToReadOnly(const std::shared_ptr<ClientSession>& session)
+{
+    if (!session->isWritable())
+        return;
+
+    LOG_INF("The user of session [" << session->getId() << "] can no longer write docKey ["
+                                    << _docKey << "] with the security label change");
+    // The browser offers a switch to editing while it holds the host's word that the user can
+    // write. It loses that before it hears of the read-only view.
+    session->sendTextFrame(R"(wopi: {"UserCanWrite":false})");
+    // Sends the browser "perm: readonly", and tells the kit.
+    session->setWritePermission(false);
+    session->sendFileMode(session->isReadOnly(), session->isAllowChangeComments(),
+                          session->isAllowManageRedlines());
 }
 
 void DocumentBroker::accessUndecided(const std::shared_ptr<ClientSession>& session)
@@ -10305,30 +10318,15 @@ void DocumentBroker::handleFilePluginRecheckAnswer(const std::string& sessionId,
         case FilePlugin::Access::Allowed:
             break;
         case FilePlugin::Access::ReadOnly:
-        {
-            const bool wasWritable = session->isWritable();
-            if (wasWritable)
-            {
-                LOG_INF("The user of session [" << sessionId << "] can no longer write docKey ["
-                                                << _docKey << "] with the security label change");
-                // The browser offers a switch to editing while it holds the host's word that
-                // the user can write. It loses that before it hears of the read-only view.
-                session->sendTextFrame(R"(wopi: {"UserCanWrite":false})");
-            }
-            // Sends the browser "perm: readonly", and tells the kit.
-            session->setWritePermission(false);
-            if (wasWritable)
-                session->sendFileMode(session->isReadOnly(), session->isAllowChangeComments(),
-                                      session->isAllowManageRedlines());
+            downgradeToReadOnly(session);
             break;
-        }
         case FilePlugin::Access::Refused:
             // The plugin cannot judge a user who has to sign in again. Their page loads again,
             // which signs them in and asks about them anew.
             if (session->getAuthorization().getFilePluginCredential()->withdrawn)
                 accessUndecided(session);
             else
-                revokeAccess(session, "accessrevoked");
+                revokeAccess(session);
             break;
         case FilePlugin::Access::Failed:
             accessUndecided(session);
