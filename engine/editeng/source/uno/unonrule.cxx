@@ -37,12 +37,14 @@
 
 #include <editeng/brushitem.hxx>
 #include <editeng/unoprnms.hxx>
+#include <editeng/numdef.hxx>
 #include <editeng/numitem.hxx>
 #include <editeng/unofdesc.hxx>
 #include <editeng/unonrule.hxx>
 #include <editeng/editids.hrc>
 #include <o3tl/enumarray.hxx>
 #include <o3tl/temporary.hxx>
+#include <algorithm>
 #include <memory>
 
 using ::com::sun::star::util::XCloneable;
@@ -176,7 +178,7 @@ Sequence<beans::PropertyValue> SvxUnoNumberingRules::getNumberingRuleByIndex(sal
     const SvxNumberFormat& rFmt = maRule.GetLevel(static_cast<sal_uInt16>(nIndex));
     sal_uInt16 nIdx = 0;
 
-    const int nProps = 15;
+    const int nProps = 16;
     std::unique_ptr<beans::PropertyValue[]> pArray(new beans::PropertyValue[nProps]);
 
     Any aVal;
@@ -240,6 +242,9 @@ Sequence<beans::PropertyValue> SvxUnoNumberingRules::getNumberingRuleByIndex(sal
 
     aVal <<= static_cast<sal_Int16>(rFmt.GetStart());
     pArray[nIdx++] = beans::PropertyValue(UNO_NAME_NRULE_START_WITH, -1, aVal, beans::PropertyState_DIRECT_VALUE);
+
+    aVal <<= static_cast<sal_Int16>(rFmt.GetIncludeUpperLevels());
+    pArray[nIdx++] = beans::PropertyValue(u"ParentNumbering"_ustr, -1, aVal, beans::PropertyState_DIRECT_VALUE);
 
     aVal <<= rFmt.GetAbsLSpace();
     pArray[nIdx++] = beans::PropertyValue(UNO_NAME_NRULE_LEFT_MARGIN, -1, aVal, beans::PropertyState_DIRECT_VALUE);
@@ -388,6 +393,21 @@ void SvxUnoNumberingRules::setNumberingRuleByIndex(const Sequence<beans::Propert
             if( aVal >>= nStart )
             {
                 aFmt.SetStart( nStart );
+                continue;
+            }
+        }
+        else if ( rPropName == "ParentNumbering" )
+        {
+            sal_Int16 nParentNumbering = sal_Int16();
+            if( aVal >>= nParentNumbering )
+            {
+                // The value counts levels, this one and the ones above it, so it runs from
+                // zero up to the number of levels a rule holds.
+                aFmt.SetIncludeUpperLevels(
+                    static_cast<sal_uInt8>( std::clamp<sal_Int16>( nParentNumbering, 0, SVX_MAX_NUM ) ) );
+                // The list format string names the levels one by one, so it is built again
+                // from the prefix and the suffix that are already there.
+                aFmt.SetListFormat( aFmt.GetPrefix(), aFmt.GetSuffix(), static_cast<int>(nIndex) );
                 continue;
             }
         }

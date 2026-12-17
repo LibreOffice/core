@@ -45,6 +45,7 @@
 #include <com/sun/star/table/BorderLine2.hpp>
 #include <com/sun/star/text/WritingMode2.hpp>
 #include <com/sun/star/text/XTextColumns.hpp>
+#include <com/sun/star/style/NumberingType.hpp>
 
 #include <svx/svdotable.hxx>
 #include <vcl/filter/PDFiumLibrary.hxx>
@@ -623,6 +624,92 @@ CPPUNIT_TEST_FIXTURE(SdExportTest3, testTdf126761)
     sal_uInt32 nCharUnderline;
     xPropSet->getPropertyValue(u"CharUnderline"_ustr) >>= nCharUnderline;
     CPPUNIT_ASSERT_EQUAL(sal_uInt32(1), nCharUnderline);
+}
+
+CPPUNIT_TEST_FIXTURE(SdExportTest3, testNumberingFallsBackToOneLevelOverPptx)
+{
+    // PPTX has no way to say that a level shows the levels above it, so a level saved there
+    // comes back showing its own number alone, which still reads as a list.
+    createSdImpressDoc();
+    uno::Reference<container::XNameAccess> xStyles(
+        mxComponent.queryThrow<style::XStyleFamiliesSupplier>()
+            ->getStyleFamilies()
+            ->getByName(u"Default"_ustr),
+        uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xOutline1(xStyles->getByName(u"outline1"_ustr),
+                                                  uno::UNO_QUERY_THROW);
+    uno::Reference<container::XIndexReplace> xRules(
+        xOutline1->getPropertyValue(u"NumberingRules"_ustr), uno::UNO_QUERY_THROW);
+    uno::Sequence<beans::PropertyValue> aLevel;
+    xRules->getByIndex(1) >>= aLevel;
+    for (auto& rProp : asNonConstRange(aLevel))
+    {
+        if (rProp.Name == "NumberingType")
+            rProp.Value <<= sal_Int16(style::NumberingType::ARABIC);
+        else if (rProp.Name == "ParentNumbering")
+            rProp.Value <<= sal_Int16(2);
+    }
+    xRules->replaceByIndex(1, uno::Any(aLevel));
+    xOutline1->setPropertyValue(u"NumberingRules"_ustr, uno::Any(xRules));
+
+    saveAndReload(TestFilter::PPTX);
+
+    uno::Reference<container::XNameAccess> xReloadedStyles(
+        mxComponent.queryThrow<style::XStyleFamiliesSupplier>()
+            ->getStyleFamilies()
+            ->getByName(u"Default"_ustr),
+        uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xReloadedOutline1(
+        xReloadedStyles->getByName(u"outline1"_ustr), uno::UNO_QUERY_THROW);
+    uno::Reference<container::XIndexAccess> xReloadedRules(
+        xReloadedOutline1->getPropertyValue(u"NumberingRules"_ustr), uno::UNO_QUERY_THROW);
+    comphelper::SequenceAsHashMap aReloadedLevel(xReloadedRules->getByIndex(1));
+    CPPUNIT_ASSERT_EQUAL(sal_Int16(1), aReloadedLevel.getUnpackedValueOrDefault(
+                                           u"ParentNumbering"_ustr, sal_Int16(0)));
+}
+
+// A level that shows the levels above it keeps that setting over a save and a reload.
+CPPUNIT_TEST_FIXTURE(SdExportTest3, testNumberingShowsUpperLevels)
+{
+    // Given a presentation whose second outline level reads as 1.1:
+    createSdImpressDoc();
+
+    uno::Reference<container::XNameAccess> xStyles(
+        mxComponent.queryThrow<style::XStyleFamiliesSupplier>()
+            ->getStyleFamilies()
+            ->getByName(u"Default"_ustr),
+        uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xOutline1(xStyles->getByName(u"outline1"_ustr),
+                                                  uno::UNO_QUERY_THROW);
+    uno::Reference<container::XIndexReplace> xRules(
+        xOutline1->getPropertyValue(u"NumberingRules"_ustr), uno::UNO_QUERY_THROW);
+    uno::Sequence<beans::PropertyValue> aLevel;
+    xRules->getByIndex(1) >>= aLevel;
+    for (auto& rProp : asNonConstRange(aLevel))
+    {
+        if (rProp.Name == "NumberingType")
+            rProp.Value <<= sal_Int16(style::NumberingType::ARABIC);
+        else if (rProp.Name == "ParentNumbering")
+            rProp.Value <<= sal_Int16(2);
+    }
+    xRules->replaceByIndex(1, uno::Any(aLevel));
+    xOutline1->setPropertyValue(u"NumberingRules"_ustr, uno::Any(xRules));
+
+    saveAndReload(TestFilter::ODP);
+
+    // The reloaded level still shows the level above it.
+    uno::Reference<container::XNameAccess> xReloadedStyles(
+        mxComponent.queryThrow<style::XStyleFamiliesSupplier>()
+            ->getStyleFamilies()
+            ->getByName(u"Default"_ustr),
+        uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xReloadedOutline1(
+        xReloadedStyles->getByName(u"outline1"_ustr), uno::UNO_QUERY_THROW);
+    uno::Reference<container::XIndexAccess> xReloadedRules(
+        xReloadedOutline1->getPropertyValue(u"NumberingRules"_ustr), uno::UNO_QUERY_THROW);
+    comphelper::SequenceAsHashMap aReloadedLevel(xReloadedRules->getByIndex(1));
+    CPPUNIT_ASSERT_EQUAL(sal_Int16(2), aReloadedLevel.getUnpackedValueOrDefault(
+                                           u"ParentNumbering"_ustr, sal_Int16(0)));
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
