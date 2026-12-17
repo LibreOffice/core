@@ -1898,8 +1898,8 @@ void SdXMLExport::exportSlideLinks()
                                          true);
 
         // One element per link: the unit it holds a copy of, the page or the section here, the
-        // source document, the unit in it, the name and the time it had when last read, and the
-        // slides the link spans here, in order.
+        // source document, the unit in it, the name and the time it had when last read, whether
+        // the slide was edited here since, and the slides the link spans here, in order.
         for (const auto& rLink : aLinkList)
         {
             cpo::uno::Sequence<beans::PropertyValue> aLinkProperties;
@@ -1912,6 +1912,7 @@ void SdXMLExport::exportSlideLinks()
             OUString sName;
             OUString sLastModifiedTime;
             OUString sSourceHash;
+            bool bEdited = false;
             cpo::uno::Sequence<OUString> aSlides;
             for (const auto& rProperty : aLinkProperties)
             {
@@ -1931,6 +1932,8 @@ void SdXMLExport::exportSlideLinks()
                     rProperty.Value >>= sSourceHash;
                 else if (rProperty.Name == "Slides")
                     rProperty.Value >>= aSlides;
+                else if (rProperty.Name == "Edited")
+                    rProperty.Value >>= bEdited;
             }
 
             AddAttribute(XML_NAMESPACE_CO_EXT, XML_UNIT, sUnit);
@@ -1944,6 +1947,8 @@ void SdXMLExport::exportSlideLinks()
                 AddAttribute(XML_NAMESPACE_CO_EXT, XML_SOURCE_MODIFIED_TIME, sLastModifiedTime);
             if (!sSourceHash.isEmpty())
                 AddAttribute(XML_NAMESPACE_CO_EXT, XML_SOURCE_CONTENT_HASH, sSourceHash);
+            if (bEdited)
+                AddAttribute(XML_NAMESPACE_CO_EXT, XML_EDITED, XML_TRUE);
             SvXMLElementExport aLinkElem(*this, XML_NAMESPACE_CO_EXT, XML_SLIDE_LINK, true, true);
 
             for (const OUString& rSlide : aSlides)

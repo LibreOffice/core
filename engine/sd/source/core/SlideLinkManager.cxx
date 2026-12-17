@@ -419,7 +419,8 @@ private:
 /// The key the announced list keeps for one link.
 OUString makeKey(const SlideLinkRecord& rRecord)
 {
-    return GetSlideLinkKindName(rRecord.meKind) + ":" + rRecord.maId;
+    return GetSlideLinkKindName(rRecord.meKind) + ":" + rRecord.maId
+           + (rRecord.mbEdited ? u":edited"_ustr : OUString());
 }
 
 /// The key the announced list keeps for one kept source.
@@ -506,7 +507,8 @@ cpo::uno::Sequence<beans::PropertyValue> SlideLinkManager::GetLinksAsPropertyVal
             comphelper::makePropertyValue(u"LastModifiedTime"_ustr, rRecord.maLastModifiedTime),
             comphelper::makePropertyValue(u"SourceHash"_ustr, rRecord.maSourceHash),
             comphelper::makePropertyValue(u"Slides"_ustr,
-                                          comphelper::containerToSequence(rRecord.maSlides))
+                                          comphelper::containerToSequence(rRecord.maSlides)),
+            comphelper::makePropertyValue(u"Edited"_ustr, rRecord.mbEdited)
         };
         aList.push_back(
             comphelper::makePropertyValue(u"Link"_ustr + OUString::number(nLink),
@@ -615,6 +617,8 @@ void SlideLinkManager::SetLinksFromPropertyValues(
                 rProp.Value >>= aRecord.maSourceHash;
             else if (rProp.Name == "Slides")
                 rProp.Value >>= aSlides;
+            else if (rProp.Name == "Edited")
+                rProp.Value >>= aRecord.mbEdited;
         }
         aRecord.maSlides = comphelper::sequenceToContainer<std::vector<OUString>>(aSlides);
 
@@ -837,6 +841,10 @@ std::optional<SlideLinkRecord> SlideLinkManager::Validate(const SlideLinkRecord&
     if (!Holds(aRecord))
         return std::nullopt;
 
+    // Only a slide carries the edited mark.
+    if (aRecord.meKind != SlideLinkKind::Slide)
+        aRecord.mbEdited = false;
+
     return aRecord;
 }
 
@@ -930,6 +938,7 @@ void SlideLinkManager::WriteLinks(tools::JsonWriter& rJsonWriter) const
             rJsonWriter.put("name", rRecord.maName);
             rJsonWriter.put("lastModifiedTime", rRecord.maLastModifiedTime);
             rJsonWriter.put("sourceHash", rRecord.maSourceHash);
+            rJsonWriter.put("edited", rRecord.mbEdited);
             if (rRecord.meKind == SlideLinkKind::Slide)
             {
                 if (const SdrPage* pMaster = getMasterOfSlide(mrDoc, aPageIndices, rRecord.maId))
@@ -1579,8 +1588,9 @@ sal_Int32 SlideLinkManager::RefreshSlides(const std::vector<SlideLinkRecord>& rR
         // A resolution puts the slide it read in place of the page at its position, and a page
         // read from a file holds an identifier of its own, so the identifier a position holds now
         // says whether that page was refreshed. The record takes the page read, the slide it names
-        // now and the time its source was last modified, and the section and the presentation
-        // above take the page in place of the old one.
+        // now and the time its source was last modified, and loses the edited mark, because the
+        // page holds what the source holds. The section and the presentation above take the page
+        // in place of the old one.
         for (size_t nPosition = nFirst; nPosition < nPast; ++nPosition)
         {
             const Target& rTarget = aTargets[nPosition];
@@ -1602,6 +1612,7 @@ sal_Int32 SlideLinkManager::RefreshSlides(const std::vector<SlideLinkRecord>& rR
                     rLink.maName = rTarget.maRecordedName;
                     rLink.maLastModifiedTime = rLastModifiedTime;
                     rLink.maSourceHash = rTarget.maSourceHash;
+                    rLink.mbEdited = false;
                 }
                 else if (rLink.meKind != SlideLinkKind::Slide)
                     std::replace(rLink.maSlides.begin(), rLink.maSlides.end(), rTarget.maId,
@@ -2051,6 +2062,28 @@ sal_Int32 SlideLinkManager::RefreshPresentation(const SlideLinkRecord& rRecord,
     mrDoc.SetChanged();
     NotifyLinksIfChanged();
     return nInsertedCount;
+}
+
+bool SlideLinkManager::MarkEdited(std::u16string_view rSlideId)
+{
+    const SlideLinkRecord* pRecord = Find(SlideLinkKind::Slide, rSlideId);
+    if (!pRecord)
+        return false;
+    if (pRecord->mbEdited)
+        return true;
+
+    const OUString aId = pRecord->maId;
+    std::vector<SlideLinkRecord> aOldLinks = maLinks;
+    for (SlideLinkRecord& rLink : maLinks)
+    {
+        if (rLink.meKind == SlideLinkKind::Slide && rLink.maId == aId)
+            rLink.mbEdited = true;
+    }
+
+    AddUndo(std::move(aOldLinks), SdResId(STR_UNDO_EDIT_LINKED_SLIDE));
+    mrDoc.SetChanged();
+    NotifyLinksIfChanged();
+    return true;
 }
 
 bool SlideLinkManager::Break(SlideLinkKind eKind, std::u16string_view rId, bool bDeep)

@@ -169,9 +169,9 @@ bool isEdit(const SdDrawDocument& rDoc)
 }
 }
 
-void SlideLink::BreakOnEdit(SdDrawDocument& rDoc, sal_Int32 nIndex)
+void SlideLink::MarkEdited(SdDrawDocument& rDoc, sal_Int32 nIndex)
 {
-    // The link comes off as part of the edit that changed the page, in its undo step.
+    // The link is marked as part of the edit that changed the page, in its undo step.
     if (!isEdit(rDoc))
         return;
 
@@ -182,8 +182,7 @@ void SlideLink::BreakOnEdit(SdDrawDocument& rDoc, sal_Int32 nIndex)
     if (!pPage)
         return;
 
-    rDoc.GetSlideLinkManager().Break(SlideLinkKind::Slide, pPage->GetGuid().getOUString(),
-                                     /*bDeep=*/false);
+    rDoc.GetSlideLinkManager().MarkEdited(pPage->GetGuid().getOUString());
 }
 
 void SlideLink::MarkOwnDesignOnEdit(SdDrawDocument& rDoc, const SdPage& rMaster)

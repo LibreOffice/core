@@ -1038,10 +1038,13 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshLeavesEditedMasterPage)
     CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), rLinks.GetOwnDesigns().size());
 
     // The slides on the master page follow it, which is no edit of theirs, so they keep their
-    // links.
+    // links with no edited mark.
     for (size_t nSlide = 1; nSlide < aIds.size(); ++nSlide)
-        CPPUNIT_ASSERT_MESSAGE("slide " + std::to_string(nSlide),
-                               rLinks.Find(sd::SlideLinkKind::Slide, aIds[nSlide]));
+    {
+        const sd::SlideLinkRecord* pLink = rLinks.Find(sd::SlideLinkKind::Slide, aIds[nSlide]);
+        CPPUNIT_ASSERT_MESSAGE("slide " + std::to_string(nSlide), pLink);
+        CPPUNIT_ASSERT_MESSAGE("slide " + std::to_string(nSlide), !pLink->mbEdited);
+    }
 
     // The first linked slide stays as it is. The third one is read again and takes the master
     // page here as well, so no slide shows the new background and no master page comes in.
@@ -1274,7 +1277,7 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testMasterStyleEditMarksOwnDesign)
 }
 
 // The slides on a master page follow a moved object of that master page, which is no edit of
-// theirs, so they keep their links
+// theirs, so they keep their links with no edited mark
 CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testMasterObjectMoveKeepsSlideLinks)
 {
     createDeck();
@@ -1286,9 +1289,12 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testMasterObjectMoveKeepsSlideLinks)
 
     const std::vector<OUString> aIds = getSlideIds();
     for (size_t nSlide = 1; nSlide < aIds.size(); ++nSlide)
-        CPPUNIT_ASSERT_MESSAGE(
-            "slide " + std::to_string(nSlide),
-            pDoc->GetSlideLinkManager().Find(sd::SlideLinkKind::Slide, aIds[nSlide]));
+    {
+        const sd::SlideLinkRecord* pLink
+            = pDoc->GetSlideLinkManager().Find(sd::SlideLinkKind::Slide, aIds[nSlide]);
+        CPPUNIT_ASSERT_MESSAGE("slide " + std::to_string(nSlide), pLink);
+        CPPUNIT_ASSERT_MESSAGE("slide " + std::to_string(nSlide), !pLink->mbEdited);
+    }
 }
 
 // A master page that comes in from another file brings the styles of its own layout, and leaves

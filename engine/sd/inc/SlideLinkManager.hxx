@@ -86,6 +86,9 @@ struct SlideLinkRecord
     /// not saved with the link: a presentation read from the file spans the sections that hold
     /// the slides it lists.
     std::vector<OUString> maSections;
+    /// Whether somebody edited the slide here after its source slide was last read. Only the link
+    /// of a slide holds the mark.
+    bool mbEdited = false;
 
     bool operator==(const SlideLinkRecord&) const = default;
 };
@@ -140,7 +143,7 @@ struct SlideLinkOwnDesign
 
     The links are saved with the document as the SlideLinks property of the model, a sequence of
     one property value sequence per link that holds, with the fields of SlideLinkRecord under
-    the names Unit, Id, Source, SourceId, Name, LastModifiedTime, SourceHash and Slides.
+    the names Unit, Id, Source, SourceId, Name, LastModifiedTime, SourceHash, Slides and Edited.
 
     The manager also keeps a list of source documents, each recorded once by its persistent
     link with the name it had then. A kept source stands on its own: it needs no link that
@@ -198,14 +201,15 @@ public:
         {"links":[{"unit":"<slide|section|presentation>","id":"<id>","parent":"<id>",
                    "source":"<source>","sourceId":"<id>","name":"<name>",
                    "lastModifiedTime":"<time>","sourceHash":"<hash>","master":"<id>",
-                   "slides":["<part>",...]},...],
+                   "edited":<true|false>,"slides":["<part>",...]},...],
          "sources":[{"source":"<source>","name":"<name>"},...]}
 
         The links are one flat array in document order, a presentation before its sections and
         a section before its slides. A part is the identifier the page holds now, and the parent
         is the innermost link that spans the unit, or empty. The master is the identifier of the
-        master page a linked slide uses, and a section and a presentation have none. The sources
-        are the kept sources, in the order they were recorded.
+        master page a linked slide uses, and a section and a presentation have none. Edited is
+        true for a slide that somebody edited here after its source slide was last read. The
+        sources are the kept sources, in the order they were recorded.
     */
     void WriteLinks(tools::JsonWriter& rJsonWriter) const;
 
@@ -289,7 +293,8 @@ public:
         had, a presentation records rName as the name of the source document and gives it to the
         section of the pages outside any section the same way, and rLastModifiedTime is recorded
         either way. A unit the file holds nothing for, or whose slides could not be read, keeps
-        the slides it holds. One undo step.
+        the slides it holds. A slide read again holds what its source slide holds, so its link
+        loses the edited mark, and a slide that stays keeps it. One undo step.
 
         With bKeepUnits a section and a presentation keep the slides and the sections they
         hold, and each slide link to rSourceName they span is read as a slide link is. The file
@@ -318,6 +323,14 @@ public:
     sal_Int32 RefreshSource(const OUString& rSourceName, const OUString& rFileUrl,
                             const OUString& rLastModifiedTime,
                             std::vector<OString>* pNotUpdated = nullptr, bool bKeepUnits = false);
+
+    /** Marks the link of the slide rSlideId as edited. The link still names its source slide.
+        One undo action, and undoing it takes the mark off. A link that is marked already
+        records no undo action.
+
+        @return true when the slide has a link that holds, and the link is marked now.
+    */
+    bool MarkEdited(std::u16string_view rSlideId);
 
     /** Takes the link of kind eKind to the unit rId off. The unit keeps its slides and its
         sections and becomes the document's own. With bDeep, every link beneath comes off as
@@ -446,9 +459,9 @@ private:
     /// Whether a link to the whole of the source document rSource holds.
     bool IsLinkedAsWhole(std::u16string_view rSource) const;
 
-    /// The kind and identifier of every link that holds, with the master page its slide uses for
-    /// a slide link, in document order, followed by the persistent link and the name of every
-    /// kept source.
+    /// The kind, the identifier and the edited mark of every link that holds, with the master page
+    /// its slide uses for a slide link, in document order, followed by the persistent link and the
+    /// name of every kept source.
     std::vector<OUString> GetHoldingKeys() const;
 
     /// The records of the slides nFirstSlide on, each linked to the slide of rSource it was read

@@ -3642,6 +3642,7 @@ namespace xmloff::token {
         XML_SOURCE_IDENTIFIER,
         XML_SLIDE_LINK_LIST,
         XML_SLIDE_LINK,
+        XML_EDITED,
 
         XML_SHEET_VIEWS,
         XML_SHEET_VIEW,

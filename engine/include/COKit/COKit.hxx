@@ -1260,16 +1260,17 @@ struct COKitDocument
      *
      * @return JSON of the form {"links":[{"unit":"<slide|section|presentation>","id":"<id>",
      *         "parent":"<id>","source":"<source>","sourceId":"<id>","name":"<name>",
-     *         "lastModifiedTime":"<time>","slides":["<part>",...]},...]}: one flat array in
-     *         document order, a presentation before the sections it spans and a section before
-     *         the slides it spans. The unit says what the link holds a copy of, the id is the
-     *         identifier of the page or the section here, or the presentation's own, the parent
-     *         the innermost link that spans the unit or empty, the source the source document
-     *         as the user knows it, the sourceId the slide or section in the source and empty
-     *         for a presentation, the name the name that unit had in the source at the last
-     *         read, and the slides the parts the link spans. A document that links to nothing
-     *         reports an empty array. Empty for a document that holds no pages, which is
-     *         anything but a presentation or a drawing.
+     *         "lastModifiedTime":"<time>","edited":<true|false>,"slides":["<part>",...]},...]}:
+     *         one flat array in document order, a presentation before the sections it spans and
+     *         a section before the slides it spans. The unit says what the link holds a copy of,
+     *         the id is the identifier of the page or the section here, or the presentation's
+     *         own, the parent the innermost link that spans the unit or empty, the source the
+     *         source document as the user knows it, the sourceId the slide or section in the
+     *         source and empty for a presentation, the name the name that unit had in the source
+     *         at the last read, edited whether somebody edited the slide here after its source
+     *         slide was last read, and the slides the parts the link spans. A document that links
+     *         to nothing reports an empty array. Empty for a document that holds no pages, which
+     *         is anything but a presentation or a drawing.
      */
     virtual std::string getSlideLinks() = 0;
 

@@ -115,23 +115,24 @@ public:
                                  const InsertBookmarkOptions& rOptions,
                                  sal_uInt16 nInsertPosition);
 
-    /** Takes the link off the page at nIndex in the standard page list of rDoc, which somebody
-        just changed.
+    /** Marks the link of the page at nIndex in the standard page list of rDoc as edited, because
+        somebody just changed the page.
 
-        A page holds the content its source gave it until somebody edits it, and an edited page is
-        the document's own. The undo action goes with the edit being recorded, so one undo gives the
-        page both its old content and its link back. A change with no undo step in hand is the
-        engine's own work on the page rather than an edit, and leaves the link alone, as does any
-        change while the document is reading pages or moving them about.
+        A page holds the content its source gave it until somebody edits it. An edited page keeps
+        its link, which is marked as edited and still names the source slide. The undo action goes
+        with the edit being recorded, so one undo gives the page both its old content and the link
+        with no mark back. A change with no undo step in hand is the engine's own work on the page
+        rather than an edit, and leaves the link alone, as does any change while the document is
+        reading pages or moving them about.
     */
-    static void BreakOnEdit(SdDrawDocument& rDoc, sal_Int32 nIndex);
+    static void MarkEdited(SdDrawDocument& rDoc, sal_Int32 nIndex);
 
     /** Marks the master page rMaster of rDoc, which somebody just changed, as the document's own
         design. A changed notes master page marks the master page of the same layout.
 
         A master page brought in with linked slides follows the master page of its source until
         somebody edits it, and an edited master page is the document's own, which an update
-        leaves as it is. The undo action goes with the edit being recorded, as for BreakOnEdit,
+        leaves as it is. The undo action goes with the edit being recorded, as for MarkEdited,
         and the same changes are no edit.
     */
     static void MarkOwnDesignOnEdit(SdDrawDocument& rDoc, const SdPage& rMaster);

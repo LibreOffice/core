@@ -3103,7 +3103,9 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkBreak)
     CPPUNIT_ASSERT_EQUAL(u"SourceA"_ustr, pRestored->maName);
 }
 
-CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkBreakOnEdit)
+// An edit of a slide linked on its own leaves the slide linked and marks its link as edited, in
+// the undo step of the edit.
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkEditMarksSlideLinkedOnItsOwn)
 {
     loadFromURL(m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-target.odp"));
     SdXImpressDocument* pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
@@ -3142,29 +3144,29 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkBreakOnEdit)
     pView->MarkObj(pObject, pView->GetSdrPageView());
     pView->MoveMarkedObj(Size(500, 500));
 
-    // The slide became this document's own, and a refresh of the source it came from has no page
-    // left to read.
-    CPPUNIT_ASSERT(!findSlideLink(*pDoc, 1));
-    CPPUNIT_ASSERT(readLinks(*pXImpressDocument).get_child("links").empty());
-    CPPUNIT_ASSERT_EQUAL(
-        static_cast<sal_Int32>(-1),
-        pXImpressDocument->refreshSlideLinks(
-            u"Q3 deck.odp"_ustr,
-            m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-link-source-changed.odp"),
-            OUString()));
+    // The slide is still linked to its source slide, and its link says that it was edited here.
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 1));
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 1)->mbEdited);
+    CPPUNIT_ASSERT_EQUAL(u"SourceA"_ustr, findSlideLink(*pDoc, 1)->maName);
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1),
+                         readLinks(*pXImpressDocument).get_child("links").size());
+    CPPUNIT_ASSERT(
+        readLinks(*pXImpressDocument).get_child("links").front().second.get<bool>("edited"));
 
-    // The edit and the source it took off are one undo step, so one undo puts the shape back where
-    // it was and the slide back with its source.
+    // The edit and the mark are one undo step, so one undo puts the shape back where it was and
+    // takes the mark off, and a redo sets both again.
     CPPUNIT_ASSERT_EQUAL(nUndoActions + 1, pUndoManager->GetUndoActionCount());
     pUndoManager->Undo();
     CPPUNIT_ASSERT_EQUAL(nUndoActions, pUndoManager->GetUndoActionCount());
     CPPUNIT_ASSERT_EQUAL(aStart, pObject->GetSnapRect().TopLeft());
     const sd::SlideLinkRecord* pRestored = findSlideLink(*pDoc, 1);
     CPPUNIT_ASSERT(pRestored);
+    CPPUNIT_ASSERT(!pRestored->mbEdited);
     CPPUNIT_ASSERT_EQUAL(u"Q3 deck.odp"_ustr, pRestored->maSource);
-    CPPUNIT_ASSERT_EQUAL(u"SourceA"_ustr, pRestored->maName);
-    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1),
-                         readLinks(*pXImpressDocument).get_child("links").size());
+    CPPUNIT_ASSERT(
+        !readLinks(*pXImpressDocument).get_child("links").front().second.get<bool>("edited"));
+    pUndoManager->Redo();
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 1)->mbEdited);
 
     // A page linked to a file by its path belongs to the older linked-page feature, which no
     // refresh of a source document reaches, so an edit of it leaves what it records alone.
@@ -3178,6 +3180,316 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkBreakOnEdit)
     pView->MoveMarkedObj(Size(500, 500));
     CPPUNIT_ASSERT_EQUAL(u"file:///decks/q3.odp"_ustr, pPathLinked->GetFileName());
     CPPUNIT_ASSERT_EQUAL(u"Slide 1"_ustr, pPathLinked->GetBookmarkName());
+}
+
+namespace
+{
+/// Moves the first shape of the slide at nIndex of rXImpressDocument, as somebody editing the
+/// slide does.
+void editSlide(SdXImpressDocument& rXImpressDocument, sal_uInt16 nIndex)
+{
+    SdDrawDocument* pDoc = rXImpressDocument.GetDoc();
+    sd::ViewShell* pViewShell = pDoc->GetDocSh()->GetViewShell();
+    CPPUNIT_ASSERT(pViewShell);
+    sd::View* pView = pViewShell->GetView();
+    SdPage* pPage = pDoc->GetSdPage(nIndex, PageKind::Standard);
+    CPPUNIT_ASSERT(pPage);
+    CPPUNIT_ASSERT(pPage->GetObjCount() > 0);
+    rXImpressDocument.setPart(nIndex);
+    pView->UnmarkAllObj();
+    pView->MarkObj(pPage->GetObj(0), pView->GetSdrPageView());
+    pView->MoveMarkedObj(Size(500, 500));
+}
+
+/// Whether the link list of rDocument reports the slide rSlideId as edited.
+bool isListedAsEdited(SdXImpressDocument& rDocument, std::u16string_view rSlideId)
+{
+    const std::string aSlideId(OUStringToOString(rSlideId, RTL_TEXTENCODING_ASCII_US));
+    for (const boost::property_tree::ptree& rLink : readLinkList(rDocument))
+    {
+        if (rLink.get<std::string>("unit") == "slide" && rLink.get<std::string>("id") == aSlideId)
+            return rLink.get<bool>("edited");
+    }
+    CPPUNIT_FAIL("the link list does not hold the slide");
+    return false;
+}
+}
+
+// An edited slide of a linked section stays linked to its source slide and is reported as edited,
+// and undoing the edit makes it unedited again
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkEditMarksSlideUnderSection)
+{
+    utl::TempFileNamed aSectionDeck(u"", true, u".odp");
+    aSectionDeck.EnableKillingFile();
+    loadFromURL(
+        m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-unnamed-source.fodp"));
+    exportSlides(mxComponent, { 0, 1 }, aSectionDeck.GetURL());
+
+    loadFromURL(m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-target.odp"));
+    SdXImpressDocument* pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    pXImpressDocument->initializeForTiledRendering({});
+    SdDrawDocument* pDoc = pXImpressDocument->GetDoc();
+    const OUString aSectionId = insertLinkedSection(*pXImpressDocument, aSectionDeck.GetURL());
+    const OUString aEditedId = getSlideId(*pDoc, 3);
+    const OUString aSourceId = findSlideLink(*pDoc, 3)->maSourceId;
+    CPPUNIT_ASSERT(!isListedAsEdited(*pXImpressDocument, aEditedId));
+
+    SdTestViewCallback aView;
+    aView.m_nSlideLinksChanged = 0;
+    SfxUndoManager* pUndoManager = pDoc->GetDocSh()->GetUndoManager();
+    const size_t nUndoActions = pUndoManager->GetUndoActionCount();
+    SdrObject* pShape = pDoc->GetSdPage(3, PageKind::Standard)->GetObj(0);
+    const Point aStart = pShape->GetSnapRect().TopLeft();
+
+    editSlide(*pXImpressDocument, 3);
+
+    // The slide is the same page under the same section, still linked to the same source slide,
+    // and every view learns that the list changed.
+    const sd::SlideLinkRecord* pEdited = findSlideLink(*pDoc, 3);
+    CPPUNIT_ASSERT(pEdited);
+    CPPUNIT_ASSERT(pEdited->mbEdited);
+    CPPUNIT_ASSERT_EQUAL(aEditedId, pEdited->maId);
+    CPPUNIT_ASSERT_EQUAL(aSourceId, pEdited->maSourceId);
+    CPPUNIT_ASSERT_EQUAL(aSectionId, pDoc->GetSlideLinkManager().GetParent(*pEdited));
+    CPPUNIT_ASSERT(isListedAsEdited(*pXImpressDocument, aEditedId));
+    CPPUNIT_ASSERT_EQUAL(1, aView.m_nSlideLinksChanged);
+
+    // The section and the slide nobody edited are as they were.
+    CPPUNIT_ASSERT(findSectionLink(*pDoc, 0));
+    CPPUNIT_ASSERT(!findSectionLink(*pDoc, 0)->mbEdited);
+    CPPUNIT_ASSERT(!findSlideLink(*pDoc, 2)->mbEdited);
+    CPPUNIT_ASSERT(!isListedAsEdited(*pXImpressDocument, getSlideId(*pDoc, 2)));
+
+    // A second edit of the slide is a second undo step, and undoing it leaves the slide edited,
+    // because the first edit still stands.
+    CPPUNIT_ASSERT_EQUAL(nUndoActions + 1, pUndoManager->GetUndoActionCount());
+    editSlide(*pXImpressDocument, 3);
+    CPPUNIT_ASSERT_EQUAL(nUndoActions + 2, pUndoManager->GetUndoActionCount());
+    CPPUNIT_ASSERT_EQUAL(1, aView.m_nSlideLinksChanged);
+    pUndoManager->Undo();
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 3)->mbEdited);
+
+    // Undoing the first edit puts the shape back and the slide is unedited again.
+    pUndoManager->Undo();
+    CPPUNIT_ASSERT_EQUAL(nUndoActions, pUndoManager->GetUndoActionCount());
+    CPPUNIT_ASSERT_EQUAL(aStart, pShape->GetSnapRect().TopLeft());
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 3));
+    CPPUNIT_ASSERT(!findSlideLink(*pDoc, 3)->mbEdited);
+    CPPUNIT_ASSERT(!isListedAsEdited(*pXImpressDocument, aEditedId));
+    CPPUNIT_ASSERT_EQUAL(2, aView.m_nSlideLinksChanged);
+
+    // Redo edits the slide again.
+    pUndoManager->Redo();
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 3)->mbEdited);
+    CPPUNIT_ASSERT(isListedAsEdited(*pXImpressDocument, aEditedId));
+}
+
+// A document saved with an edited slide under a linked section still reports that slide as edited
+// after it is loaded again, and the slide nobody edited as unedited
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkEditedRoundtripODP)
+{
+    utl::TempFileNamed aSectionDeck(u"", true, u".odp");
+    aSectionDeck.EnableKillingFile();
+    loadFromURL(
+        m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-unnamed-source.fodp"));
+    exportSlides(mxComponent, { 0, 1 }, aSectionDeck.GetURL());
+
+    loadFromURL(m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-target.odp"));
+    SdXImpressDocument* pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    pXImpressDocument->initializeForTiledRendering({});
+    insertLinkedSection(*pXImpressDocument, aSectionDeck.GetURL());
+    editSlide(*pXImpressDocument, 3);
+    const OUString aEditedId = getSlideId(*pXImpressDocument->GetDoc(), 3);
+    const OUString aSourceId = findSlideLink(*pXImpressDocument->GetDoc(), 3)->maSourceId;
+
+    saveAndReload(TestFilter::ODP);
+    pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    pXImpressDocument->initializeForTiledRendering({});
+    SdDrawDocument* pDoc = pXImpressDocument->GetDoc();
+
+    CPPUNIT_ASSERT(findSectionLink(*pDoc, 0));
+    const sd::SlideLinkRecord* pEdited = findSlideLink(*pDoc, 3);
+    CPPUNIT_ASSERT(pEdited);
+    CPPUNIT_ASSERT(pEdited->mbEdited);
+    CPPUNIT_ASSERT_EQUAL(aEditedId, pEdited->maId);
+    CPPUNIT_ASSERT_EQUAL(aSourceId, pEdited->maSourceId);
+    CPPUNIT_ASSERT(isListedAsEdited(*pXImpressDocument, aEditedId));
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 2));
+    CPPUNIT_ASSERT(!findSlideLink(*pDoc, 2)->mbEdited);
+    CPPUNIT_ASSERT(!isListedAsEdited(*pXImpressDocument, getSlideId(*pDoc, 2)));
+}
+
+// An update that reads an edited slide again leaves it unedited, whether the slide is updated alone
+// or with its section, and undoing the update makes it edited again
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkUpdateMakesEditedSlideUnedited)
+{
+    // The source section holds the first two slides of the source deck, and later the second
+    // slide revised, a new slide, and the first slide moved to the end.
+    utl::TempFileNamed aSectionDeck(u"", true, u".odp");
+    aSectionDeck.EnableKillingFile();
+    loadFromURL(
+        m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-unnamed-source.fodp"));
+    exportSlides(mxComponent, { 0, 1 }, aSectionDeck.GetURL());
+    utl::TempFileNamed aUpdatedDeck(u"", true, u".odp");
+    aUpdatedDeck.EnableKillingFile();
+    loadFromURL(
+        m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-section-update-source.fodp"));
+    exportSlides(mxComponent, {}, aUpdatedDeck.GetURL());
+
+    loadFromURL(m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-target.odp"));
+    SdXImpressDocument* pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    pXImpressDocument->initializeForTiledRendering({});
+    SdDrawDocument* pDoc = pXImpressDocument->GetDoc();
+    const OUString aSectionId = insertLinkedSection(*pXImpressDocument, aSectionDeck.GetURL());
+    SfxUndoManager* pUndoManager = pDoc->GetDocSh()->GetUndoManager();
+
+    // The slide alone is read again from its source slide, which was revised.
+    editSlide(*pXImpressDocument, 3);
+    const OUString aEditedId = getSlideId(*pDoc, 3);
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 3)->mbEdited);
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(1),
+                         pXImpressDocument->refreshSlideLink(
+                             u"slide"_ustr, aEditedId, u"Q3 deck.odp"_ustr, aUpdatedDeck.GetURL(),
+                             u"2026-10-22T10:00:00Z"_ustr, OUString()));
+    CPPUNIT_ASSERT(aEditedId != getSlideId(*pDoc, 3));
+    CPPUNIT_ASSERT_EQUAL(u"Source two, revised"_ustr, getSlideText(*pDoc, 3));
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 3));
+    CPPUNIT_ASSERT(!findSlideLink(*pDoc, 3)->mbEdited);
+    CPPUNIT_ASSERT(!isListedAsEdited(*pXImpressDocument, getSlideId(*pDoc, 3)));
+
+    // Undoing the update gives the edited slide back, edited.
+    pUndoManager->Undo();
+    CPPUNIT_ASSERT_EQUAL(aEditedId, getSlideId(*pDoc, 3));
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 3)->mbEdited);
+
+    // The whole section is read again from its source, which holds three slides now.
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(3),
+                         pXImpressDocument->refreshSlideLink(
+                             u"section"_ustr, aSectionId, u"Q3 deck.odp"_ustr,
+                             aUpdatedDeck.GetURL(), u"2026-10-22T10:00:00Z"_ustr, OUString()));
+    for (sal_uInt16 nSlide = 2; nSlide < 5; ++nSlide)
+    {
+        CPPUNIT_ASSERT(findSlideLink(*pDoc, nSlide));
+        CPPUNIT_ASSERT(!findSlideLink(*pDoc, nSlide)->mbEdited);
+        CPPUNIT_ASSERT(!isListedAsEdited(*pXImpressDocument, getSlideId(*pDoc, nSlide)));
+    }
+
+    pUndoManager->Undo();
+    CPPUNIT_ASSERT_EQUAL(aEditedId, getSlideId(*pDoc, 3));
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 3)->mbEdited);
+    CPPUNIT_ASSERT(!findSlideLink(*pDoc, 2)->mbEdited);
+}
+
+// An update leaves an edited slide whose source slide did not change as it is, edited, whether the
+// slide is updated alone or with its section
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkUpdateLeavesEditedSlideOfUnchangedSource)
+{
+    // The source section holds three slides, and its first two are linked here as the section.
+    utl::TempFileNamed aSourceDeck(u"", true, u".odp");
+    aSourceDeck.EnableKillingFile();
+    loadFromURL(
+        m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-section-update-source.fodp"));
+    exportSlides(mxComponent, {}, aSourceDeck.GetURL());
+
+    loadFromURL(m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-target.odp"));
+    SdXImpressDocument* pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    pXImpressDocument->initializeForTiledRendering({});
+    SdDrawDocument* pDoc = pXImpressDocument->GetDoc();
+    const OUString aSectionId = insertLinkedSection(*pXImpressDocument, aSourceDeck.GetURL());
+    editSlide(*pXImpressDocument, 3);
+    const OUString aEditedId = getSlideId(*pDoc, 3);
+
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(0),
+                         pXImpressDocument->refreshSlideLink(
+                             u"slide"_ustr, aEditedId, u"Q3 deck.odp"_ustr, aSourceDeck.GetURL(),
+                             u"2026-10-22T10:00:00Z"_ustr, OUString()));
+    CPPUNIT_ASSERT_EQUAL(aEditedId, getSlideId(*pDoc, 3));
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 3)->mbEdited);
+
+    // The section takes the third slide of its source section, and the edited slide stays.
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(1),
+                         pXImpressDocument->refreshSlideLink(
+                             u"section"_ustr, aSectionId, u"Q3 deck.odp"_ustr,
+                             aSourceDeck.GetURL(), u"2026-10-23T10:00:00Z"_ustr, OUString()));
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(5), pDoc->GetSdPageCount(PageKind::Standard));
+    CPPUNIT_ASSERT_EQUAL(aEditedId, getSlideId(*pDoc, 3));
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 3)->mbEdited);
+    CPPUNIT_ASSERT(isListedAsEdited(*pXImpressDocument, aEditedId));
+    CPPUNIT_ASSERT_EQUAL(u"2026-10-23T10:00:00Z"_ustr,
+                         findSlideLink(*pDoc, 3)->maLastModifiedTime);
+}
+
+// Unlinking a section leaves each of its slides linked on its own, the edited one still marked.
+// Undo gives the section its link back.
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkBreakSectionKeepsEditedSlideLinked)
+{
+    utl::TempFileNamed aSectionDeck(u"", true, u".odp");
+    aSectionDeck.EnableKillingFile();
+    loadFromURL(
+        m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-unnamed-source.fodp"));
+    exportSlides(mxComponent, { 0, 1 }, aSectionDeck.GetURL());
+
+    loadFromURL(m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-target.odp"));
+    SdXImpressDocument* pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    pXImpressDocument->initializeForTiledRendering({});
+    SdDrawDocument* pDoc = pXImpressDocument->GetDoc();
+    const OUString aSectionId = insertLinkedSection(*pXImpressDocument, aSectionDeck.GetURL());
+    editSlide(*pXImpressDocument, 3);
+
+    CPPUNIT_ASSERT(pXImpressDocument->breakSlideLink(u"section"_ustr, aSectionId, /*bDeep=*/false));
+    CPPUNIT_ASSERT(!findSectionLink(*pDoc, 0));
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 3));
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 3)->mbEdited);
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 2));
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(2), readLinkList(*pXImpressDocument).size());
+
+    SfxUndoManager* pUndoManager = pDoc->GetDocSh()->GetUndoManager();
+    pUndoManager->Undo();
+    CPPUNIT_ASSERT(findSectionLink(*pDoc, 0));
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 3)->mbEdited);
+
+    pUndoManager->Redo();
+    CPPUNIT_ASSERT(!findSectionLink(*pDoc, 0));
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 3)->mbEdited);
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 2));
+}
+
+// An edited slide of a linked section stays linked on its own, still marked as edited, once the
+// link of its section ends, and so does the slide nobody edited
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkEditedSlideStaysLinkedWhenSectionLinkEnds)
+{
+    utl::TempFileNamed aSectionDeck(u"", true, u".odp");
+    aSectionDeck.EnableKillingFile();
+    loadFromURL(
+        m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-unnamed-source.fodp"));
+    exportSlides(mxComponent, { 0, 1 }, aSectionDeck.GetURL());
+
+    loadFromURL(m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-target.odp"));
+    SdXImpressDocument* pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    pXImpressDocument->initializeForTiledRendering({});
+    SdDrawDocument* pDoc = pXImpressDocument->GetDoc();
+    insertLinkedSection(*pXImpressDocument, aSectionDeck.GetURL());
+    editSlide(*pXImpressDocument, 3);
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 3));
+
+    // A new slide at the end of the deck joins the linked section, which ends its link.
+    uno::Reference<drawing::XDrawPagesSupplier> xPagesSupplier(mxComponent, uno::UNO_QUERY_THROW);
+    xPagesSupplier->getDrawPages()->insertNewByIndex(3);
+    CPPUNIT_ASSERT(!findSectionLink(*pDoc, 0));
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 3));
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 3)->mbEdited);
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 2));
+    const std::vector<boost::property_tree::ptree> aLinks = readLinkList(*pXImpressDocument);
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(2), aLinks.size());
+    CPPUNIT_ASSERT(!aLinks[0].get<bool>("edited"));
+    CPPUNIT_ASSERT(aLinks[1].get<bool>("edited"));
 }
 
 // A written presentation carries the sections of the pages it holds, under the identifiers and
@@ -5106,6 +5418,42 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkPresentationRoundtripODP
     const std::vector<boost::property_tree::ptree> aLinks = readLinkList(*pXImpressDocument);
     CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(8), aLinks.size());
     CPPUNIT_ASSERT_EQUAL(std::string("presentation"), aLinks[0].get<std::string>("unit"));
+}
+
+// An edited slide of a linked presentation stays linked to its source slide and is reported as
+// edited. It stays so when the presentation is unlinked.
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkEditMarksSlideUnderPresentation)
+{
+    loadFromURL(m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-target.odp"));
+    SdXImpressDocument* pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    pXImpressDocument->initializeForTiledRendering({});
+    SdDrawDocument* pDoc = pXImpressDocument->GetDoc();
+    sd::SlideLinkManager& rLinks = pDoc->GetSlideLinkManager();
+    const OUString aPresentationId = insertLinkedPresentation(
+        *pXImpressDocument,
+        m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-presentation.odp"));
+    const OUString aEditedId = getSlideId(*pDoc, 3);
+    const OUString aSourceId = findSlideLink(*pDoc, 3)->maSourceId;
+    const size_t nLinks = readLinkList(*pXImpressDocument).size();
+
+    editSlide(*pXImpressDocument, 3);
+
+    const sd::SlideLinkRecord* pEdited = findSlideLink(*pDoc, 3);
+    CPPUNIT_ASSERT(pEdited);
+    CPPUNIT_ASSERT(pEdited->mbEdited);
+    CPPUNIT_ASSERT_EQUAL(aSourceId, pEdited->maSourceId);
+    CPPUNIT_ASSERT(isListedAsEdited(*pXImpressDocument, aEditedId));
+    CPPUNIT_ASSERT(rLinks.Find(sd::SlideLinkKind::Presentation, aPresentationId));
+    CPPUNIT_ASSERT_EQUAL(nLinks, readLinkList(*pXImpressDocument).size());
+
+    // The sections of the presentation keep their own links, and the edited slide keeps its own.
+    CPPUNIT_ASSERT(
+        pXImpressDocument->breakSlideLink(u"presentation"_ustr, aPresentationId, /*bDeep=*/false));
+    CPPUNIT_ASSERT(!rLinks.Find(sd::SlideLinkKind::Presentation, aPresentationId));
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 3));
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 3)->mbEdited);
+    CPPUNIT_ASSERT(isListedAsEdited(*pXImpressDocument, aEditedId));
 }
 
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testClickBesideTextOfRotatedVerticalTextBox)

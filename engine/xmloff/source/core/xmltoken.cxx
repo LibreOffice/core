@@ -3644,6 +3644,7 @@ namespace xmloff::token {
         TOKEN( "source-identifier",               XML_SOURCE_IDENTIFIER ),
         TOKEN( "slide-link-list",                 XML_SLIDE_LINK_LIST ),
         TOKEN( "slide-link",                      XML_SLIDE_LINK ),
+        TOKEN( "edited",                          XML_EDITED ),
 
         TOKEN( "sheet-views",                     XML_SHEET_VIEWS ),
         TOKEN( "sheet-view",                      XML_SHEET_VIEW ),

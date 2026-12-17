@@ -3215,9 +3215,9 @@ void SdXImpressDocument::Notify( SfxBroadcaster& rBC, const SfxHint& rHint )
                     else if (const auto oPart = partAndModeOfPage(pPage))
                     {
                         // A page keeps the content its source gave it until an edit, and
-                        // this change is one, so the slide becomes the document's own.
+                        // this change is one, so the link of the slide is marked as edited.
                         if (oPart->mnMode == constVectorModeSlides)
-                            sd::SlideLink::BreakOnEdit(*mpDoc, oPart->mnPart);
+                            sd::SlideLink::MarkEdited(*mpDoc, oPart->mnPart);
 
                         if (VectorPartState* pState = servedPartOf(maVectorParts, *pPage))
                         {
