@@ -664,8 +664,10 @@ std::vector<std::unique_ptr<SwRangeRedline>> GetAllValidRanges(std::unique_ptr<S
                     aNewStt.Adjust(SwNodeOffset(1));
                 } while( aNewStt.GetNodeIndex() < pEnd->GetNodeIndex() );
 
+            // The end can be on a start node, such as a nested section or a table that begins
+            // there, so aNewStt takes the whole end position.
             if( aNewStt.GetNode() == pEnd->GetNode() )
-                aNewStt.SetContent(pEnd->GetContentIndex());
+                aNewStt = *pEnd;
             else if( pC )
             {
                 aNewStt.Assign(*pC, pC->Len() );

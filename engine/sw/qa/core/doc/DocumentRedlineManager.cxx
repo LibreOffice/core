@@ -1056,6 +1056,56 @@ CPPUNIT_TEST_FIXTURE(Test, testInsertSectionSplitsInsertionEndingAtNextParagraph
         CPPUNIT_ASSERT_EQUAL(pRedline->Start()->GetNode().StartOfSectionIndex(),
                              pRedline->End()->GetNode().StartOfSectionIndex());
 }
+
+CPPUNIT_TEST_FIXTURE(Test, testInsertionEndingAtNestedSectionKeepsValidRanges)
+{
+    // Given a document with the paragraphs "before", "outer", "inner" and "after", where "outer"
+    // and "inner" are in a section, and "inner" is in a second section inside the first one:
+    createSwDoc();
+    SwDoc* pDoc = getSwDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->Insert(u"before"_ustr);
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"outer"_ustr);
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"inner"_ustr);
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"after"_ustr);
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->Down(/*bSelect=*/false);
+    pWrtShell->Down(/*bSelect=*/true);
+    pWrtShell->EndPara(/*bSelect=*/true);
+    SwSectionData aOuterSection(SectionType::Content, UIName(u"Outer"_ustr));
+    pWrtShell->InsertSection(aOuterSection);
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->Down(/*bSelect=*/false, 2);
+    pWrtShell->EndPara(/*bSelect=*/true);
+    SwSectionData aInnerSection(SectionType::Content, UIName(u"Inner"_ustr));
+    pWrtShell->InsertSection(aInnerSection);
+    SwTextNode* pInnerNode = pWrtShell->GetCursor()->GetPointNode().GetTextNode();
+    CPPUNIT_ASSERT_EQUAL(u"inner"_ustr, pInnerNode->GetText());
+    SwSectionNode* pInnerSectionNode = pInnerNode->FindSectionNode();
+    SwNodeOffset nOuterNode = pInnerSectionNode->GetIndex() - 1;
+    CPPUNIT_ASSERT_EQUAL(u"outer"_ustr, pDoc->GetNodes()[nOuterNode]->GetTextNode()->GetText());
+    CPPUNIT_ASSERT(pInnerSectionNode->StartOfSectionNode()->IsSectionNode());
+
+    // When recording an insertion from the start of "before" to the start of the inner section:
+    IDocumentRedlineAccess& rIDRA = pDoc->getIDocumentRedlineAccess();
+    rIDRA.SetRedlineFlags(RedlineFlags::On | RedlineFlags::ShowInsert | RedlineFlags::ShowDelete);
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    SwPaM aPaM(*pWrtShell->GetCursor()->GetPoint());
+    aPaM.SetMark();
+    aPaM.GetPoint()->Assign(*pInnerSectionNode);
+    rIDRA.AppendRedline(new SwRangeRedline(RedlineType::Insert, aPaM), true);
+
+    // Then the insertion is split at the start of the outer section: one part covers "before",
+    // the other part covers "outer" and ends at the start of the inner section.
+    const SwRedlineTable& rRedlines = rIDRA.GetRedlineTable();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(2), rRedlines.size());
+    CPPUNIT_ASSERT_EQUAL(u"before"_ustr, rRedlines[0]->Start()->GetNode().GetTextNode()->GetText());
+    CPPUNIT_ASSERT_EQUAL(nOuterNode, rRedlines[1]->Start()->GetNodeIndex());
+    CPPUNIT_ASSERT_EQUAL(pInnerSectionNode->GetIndex(), rRedlines[1]->End()->GetNodeIndex());
+}
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
