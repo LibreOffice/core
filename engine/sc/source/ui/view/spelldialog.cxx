@@ -148,7 +148,9 @@ void ScSpellDialogChildWindow::Reset()
         }
 
         mpViewData->SetSpellingView( nullptr );
-        mpViewShell->KillEditView( true );
+        // A cell edit typed while the spelling engine held the edit view has its edit shell on
+        // the spelling view. The edit shell stops with the edit views, and the cell edit goes on.
+        mpViewShell->StopEditShellAndKillEditView(true);
         mpDocShell->PostPaintGridAll();
         mpViewShell->UpdateInputHandler();
         mpDoc->EnableIdle(mbOldIdleEnabled);
@@ -157,7 +159,7 @@ void ScSpellDialogChildWindow::Reset()
     {
         // Kill the edit view, because it holds a raw pointer into mxEngine.
         mpViewData->SetSpellingView(nullptr);
-        mpViewShell->KillEditView(true);
+        mpViewShell->StopEditShellAndKillEditView(true);
     }
     mxEngine.reset();
     mxUndoDoc.reset();

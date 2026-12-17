@@ -426,7 +426,7 @@ void ScViewFunc::DoThesaurus()
         }
     }
 
-    KillEditView(true);
+    GetViewData().GetViewShell()->StopEditShellAndKillEditView(true);
     pDocSh->PostPaintGridAll();
 }
 
@@ -566,7 +566,7 @@ void ScViewFunc::DoSheetConversion( const ScConversionParam& rConvParam )
     // *** final cleanup *** --------------------------------------------------
 
     rViewData.SetSpellingView( nullptr );
-    KillEditView(true);
+    rViewData.GetViewShell()->StopEditShellAndKillEditView(true);
     pEngine.reset();
     pDocSh->PostPaintGridAll();
     rViewData.GetViewShell()->UpdateInputHandler();

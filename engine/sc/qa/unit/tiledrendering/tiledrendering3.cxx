@@ -5395,6 +5395,54 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellEditGoesOnWhileSpellingHoldsE
     pView->KillEditView(true);
 }
 
+// A cell edit typed while the spelling dialog is open goes on after the dialog is closed, the state
+// of Undo comes from the document again, and Enter ends the cell edit.
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCellEditGoesOnAfterSpellingDialogCloses)
+{
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScTestViewCallback aView;
+    ScTabViewShell* pView = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
+    CPPUNIT_ASSERT(pView);
+    ScViewData& rViewData = pView->GetViewData();
+    SfxViewFrame& rFrame = pView->GetViewFrame();
+    // The empty sheet finishes spelling at once, with a message box nobody answers.
+    const ViewShellDocId nDocId = pView->GetDocId();
+    comphelper::COKit::setDialogsSuppressed(nDocId);
+    comphelper::ScopeGuard aGuard([nDocId] { comphelper::COKit::clearDialogsSuppressed(nDocId); });
+
+    // Given the spelling dialog, whose spelling engine holds the edit view of the view,
+    dispatchCommand(mxComponent, u".uno:SpellDialog"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(rFrame.GetChildWindow(SID_SPELL_DIALOG));
+    CPPUNIT_ASSERT(rViewData.GetSpellingView());
+
+    // and a character typed into A1,
+    pModelObj->postKeyEvent(COKitKeyEventType::DOWN, 'x', 0);
+    pModelObj->postKeyEvent(COKitKeyEventType::UP, 'x', 0);
+    Scheduler::ProcessEventsToIdle();
+    ScInputHandler* pInputHandler = pView->GetInputHandler();
+    CPPUNIT_ASSERT(pInputHandler);
+    CPPUNIT_ASSERT(pInputHandler->IsInputMode());
+
+    // when the spelling dialog is closed,
+    rFrame.SetChildWindow(SID_SPELL_DIALOG, false);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(!rFrame.GetChildWindow(SID_SPELL_DIALOG));
+
+    // then the top shell of the view, whose undo manager gives the state of Undo, has the undo
+    // manager of the document.
+    SfxShell* pTopShell = rFrame.GetDispatcher()->GetShell(0);
+    CPPUNIT_ASSERT(pTopShell);
+    CPPUNIT_ASSERT_EQUAL(rViewData.GetDocShell()->GetUndoManager(), pTopShell->GetUndoManager());
+
+    // The cell edit goes on, and Enter ends it.
+    CPPUNIT_ASSERT(pInputHandler->IsInputMode());
+    pModelObj->postKeyEvent(COKitKeyEventType::DOWN, 0, awt::Key::RETURN);
+    pModelObj->postKeyEvent(COKitKeyEventType::UP, 0, awt::Key::RETURN);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(!pInputHandler->IsInputMode());
+}
+
 // The theme can be switched while a chart is in edit mode.
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testThemeChangeInChartEditMode)
 {
