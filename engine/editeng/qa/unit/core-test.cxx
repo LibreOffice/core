@@ -242,6 +242,14 @@ public:
     void testOutlinerUndoParaFlag();
     void testOutlinerReadDepth();
     void testNumberStringJoinsCountingLevels();
+    void testOutlinerLabelShowsUpperLevels();
+    void testNewParagraphRenumbersTheSublevelsBelowIt();
+    void testSiblingsOfOneLevelCountUpUnderTheirParent();
+    void testASublevelWithNoParentStartsAtOne();
+    void testRemovingAnItemRenumbersTheOnesAfterIt();
+    void testMovingAnItemToAnotherLevelRenumbersIt();
+    // Numbers the paragraphs of rOutliner so that each level shows the levels above it.
+    static void prepareChainedNumbering(Outliner& rOutliner, const std::vector<sal_Int16>& rDepths);
 
     // Fills rOutliner with two bulleted paragraphs whose label runs from 300 to 1200
     // twips, where the second paragraph keeps 500 twips of space above itself.
@@ -338,6 +346,12 @@ public:
     CPPUNIT_TEST(testOutlinerUndoParaFlag);
     CPPUNIT_TEST(testOutlinerReadDepth);
     CPPUNIT_TEST(testNumberStringJoinsCountingLevels);
+    CPPUNIT_TEST(testOutlinerLabelShowsUpperLevels);
+    CPPUNIT_TEST(testNewParagraphRenumbersTheSublevelsBelowIt);
+    CPPUNIT_TEST(testSiblingsOfOneLevelCountUpUnderTheirParent);
+    CPPUNIT_TEST(testASublevelWithNoParentStartsAtOne);
+    CPPUNIT_TEST(testRemovingAnItemRenumbersTheOnesAfterIt);
+    CPPUNIT_TEST(testMovingAnItemToAnotherLevelRenumbersIt);
     CPPUNIT_TEST(testExtTextInputOverSelectionIsOneUndoStep);
     CPPUNIT_TEST(testKeyInDeletedParagraph);
     CPPUNIT_TEST(testOutlinerKeyInDeletedParagraph);
@@ -3884,6 +3898,151 @@ void Test::testNumberStringJoinsCountingLevels()
 
     // The outermost level draws a bullet, so the chain starts at the first level that counts.
     CPPUNIT_ASSERT_EQUAL(u"2.3"_ustr, aRule.MakeNumString(aNum));
+}
+
+void Test::prepareChainedNumbering(Outliner& rOutliner, const std::vector<sal_Int16>& rDepths)
+{
+    rOutliner.SetPaperSize(Size(10000, 5000));
+
+    SvxNumRule aNumRule(SvxNumRuleFlags::NONE, 3, false);
+    SvxNumberFormat aFormat(SVX_NUM_ARABIC);
+    for (sal_uInt16 nLevel = 0; nLevel < 3; ++nLevel)
+    {
+        aFormat.SetIncludeUpperLevels(nLevel + 1);
+        aNumRule.SetLevel(nLevel, aFormat);
+    }
+
+    SfxItemSet aAttribs(rOutliner.GetEmptyItemSet());
+    aAttribs.Put(SvxNumBulletItem(std::move(aNumRule), EE_PARA_NUMBULLET));
+
+    for (size_t nPara = 0; nPara < rDepths.size(); ++nPara)
+    {
+        rOutliner.SetDepth(nPara, rDepths[nPara]);
+        rOutliner.SetParaAttribs(nPara, aAttribs);
+    }
+}
+
+void Test::testOutlinerLabelShowsUpperLevels()
+{
+    Outliner aOutliner(mpItemPool.get(), OutlinerMode::OutlineObject);
+    aOutliner.SetText(u"One\nOne one\nOne one one\nTwo\nTwo one"_ustr, 0);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(5), aOutliner.GetParagraphCount());
+    prepareChainedNumbering(aOutliner, { 0, 1, 2, 0, 1 });
+
+    // A level that shows the levels above it reads as the whole chain of numbers, and the
+    // chain starts again under the next paragraph of the outermost level.
+    const EditEngine& rEditEngine = aOutliner.GetEditEngine();
+    CPPUNIT_ASSERT_EQUAL(u"1"_ustr, rEditEngine.GetBulletText(0));
+    CPPUNIT_ASSERT_EQUAL(u"1.1"_ustr, rEditEngine.GetBulletText(1));
+    CPPUNIT_ASSERT_EQUAL(u"1.1.1"_ustr, rEditEngine.GetBulletText(2));
+    CPPUNIT_ASSERT_EQUAL(u"2"_ustr, rEditEngine.GetBulletText(3));
+    CPPUNIT_ASSERT_EQUAL(u"2.1"_ustr, rEditEngine.GetBulletText(4));
+}
+
+void Test::testSiblingsOfOneLevelCountUpUnderTheirParent()
+{
+    Outliner aOutliner(mpItemPool.get(), OutlinerMode::OutlineObject);
+    aOutliner.SetText(u"One\nOne one\nOne two\nOne three\nTwo\nTwo one"_ustr, 0);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(6), aOutliner.GetParagraphCount());
+    prepareChainedNumbering(aOutliner, { 0, 1, 1, 1, 0, 1 });
+
+    // Paragraphs of one level that share a parent count up, and each one keeps the number of
+    // the parent in front of its own.
+    const EditEngine& rEditEngine = aOutliner.GetEditEngine();
+    CPPUNIT_ASSERT_EQUAL(u"1"_ustr, rEditEngine.GetBulletText(0));
+    CPPUNIT_ASSERT_EQUAL(u"1.1"_ustr, rEditEngine.GetBulletText(1));
+    CPPUNIT_ASSERT_EQUAL(u"1.2"_ustr, rEditEngine.GetBulletText(2));
+    CPPUNIT_ASSERT_EQUAL(u"1.3"_ustr, rEditEngine.GetBulletText(3));
+    CPPUNIT_ASSERT_EQUAL(u"2"_ustr, rEditEngine.GetBulletText(4));
+    CPPUNIT_ASSERT_EQUAL(u"2.1"_ustr, rEditEngine.GetBulletText(5));
+}
+
+void Test::testASublevelWithNoParentStartsAtOne()
+{
+    Outliner aOutliner(mpItemPool.get(), OutlinerMode::OutlineObject);
+    aOutliner.SetText(u"One one\nOne two"_ustr, 0);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(2), aOutliner.GetParagraphCount());
+    prepareChainedNumbering(aOutliner, { 1, 1 });
+
+    // No paragraph of the level above stands in front of these two, and the level they show
+    // there reads as the first item of that level.
+    const EditEngine& rEditEngine = aOutliner.GetEditEngine();
+    CPPUNIT_ASSERT_EQUAL(u"1.1"_ustr, rEditEngine.GetBulletText(0));
+    CPPUNIT_ASSERT_EQUAL(u"1.2"_ustr, rEditEngine.GetBulletText(1));
+}
+
+void Test::testNewParagraphRenumbersTheSublevelsBelowIt()
+{
+    Outliner aOutliner(mpItemPool.get(), OutlinerMode::OutlineObject);
+    ScopedVclPtrInstance<WorkWindow> xWindow(nullptr, WB_APP | WB_STDWORK);
+    OutlinerView aView(aOutliner, xWindow.get());
+    aOutliner.InsertView(&aView);
+    comphelper::ScopeGuard aGuard([&aOutliner, &aView] { aOutliner.RemoveView(&aView); });
+    aView.SetOutputArea(tools::Rectangle(Point(0, 0), Size(2000, 2000)));
+
+    aOutliner.SetText(u"One\nOne one"_ustr, 0);
+    prepareChainedNumbering(aOutliner, { 0, 1 });
+
+    const EditEngine& rEditEngine = aOutliner.GetEditEngine();
+    CPPUNIT_ASSERT_EQUAL(u"1.1"_ustr, rEditEngine.GetBulletText(1));
+
+    // A second paragraph of the outermost level starts a chain of its own, and the paragraph
+    // below it reads as part of that chain.
+    aView.GetEditView().SetSelection(ESelection(0, 3));
+    aView.PostKeyEvent(KeyEvent(0, vcl::KeyCode(KEY_RETURN)));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(3), aOutliner.GetParagraphCount());
+    CPPUNIT_ASSERT_EQUAL(u"1"_ustr, rEditEngine.GetBulletText(0));
+    CPPUNIT_ASSERT_EQUAL(u"2"_ustr, rEditEngine.GetBulletText(1));
+    CPPUNIT_ASSERT_EQUAL(u"2.1"_ustr, rEditEngine.GetBulletText(2));
+}
+
+void Test::testRemovingAnItemRenumbersTheOnesAfterIt()
+{
+    Outliner aOutliner(mpItemPool.get(), OutlinerMode::OutlineObject);
+    ScopedVclPtrInstance<WorkWindow> xWindow(nullptr, WB_APP | WB_STDWORK);
+    OutlinerView aView(aOutliner, xWindow.get());
+    aOutliner.InsertView(&aView);
+    comphelper::ScopeGuard aGuard([&aOutliner, &aView] { aOutliner.RemoveView(&aView); });
+    aView.SetOutputArea(tools::Rectangle(Point(0, 0), Size(2000, 2000)));
+
+    aOutliner.SetText(u"One\nOne one\nOne two"_ustr, 0);
+    prepareChainedNumbering(aOutliner, { 0, 1, 1 });
+
+    const EditEngine& rEditEngine = aOutliner.GetEditEngine();
+    CPPUNIT_ASSERT_EQUAL(u"1.2"_ustr, rEditEngine.GetBulletText(2));
+
+    // Taking the first child away moves the one below it up into its number.
+    aOutliner.Remove(1, 1);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(2), aOutliner.GetParagraphCount());
+    CPPUNIT_ASSERT_EQUAL(u"1"_ustr, rEditEngine.GetBulletText(0));
+    CPPUNIT_ASSERT_EQUAL(u"1.1"_ustr, rEditEngine.GetBulletText(1));
+}
+
+void Test::testMovingAnItemToAnotherLevelRenumbersIt()
+{
+    Outliner aOutliner(mpItemPool.get(), OutlinerMode::OutlineObject);
+    ScopedVclPtrInstance<WorkWindow> xWindow(nullptr, WB_APP | WB_STDWORK);
+    OutlinerView aView(aOutliner, xWindow.get());
+    aOutliner.InsertView(&aView);
+    comphelper::ScopeGuard aGuard([&aOutliner, &aView] { aOutliner.RemoveView(&aView); });
+    aView.SetOutputArea(tools::Rectangle(Point(0, 0), Size(2000, 2000)));
+
+    aOutliner.SetText(u"One\nOne one\nTwo"_ustr, 0);
+    prepareChainedNumbering(aOutliner, { 0, 1, 0 });
+
+    const EditEngine& rEditEngine = aOutliner.GetEditEngine();
+    CPPUNIT_ASSERT_EQUAL(u"2"_ustr, rEditEngine.GetBulletText(2));
+
+    // Pushing the last paragraph in one level makes it the second child of the first one.
+    aView.GetEditView().SetSelection(ESelection(2, 0));
+    aView.Indent(1);
+    CPPUNIT_ASSERT_EQUAL(u"1"_ustr, rEditEngine.GetBulletText(0));
+    CPPUNIT_ASSERT_EQUAL(u"1.1"_ustr, rEditEngine.GetBulletText(1));
+    CPPUNIT_ASSERT_EQUAL(u"1.2"_ustr, rEditEngine.GetBulletText(2));
+
+    // Pulling it back out makes it the second paragraph of the outermost level again.
+    aView.Indent(-1);
+    CPPUNIT_ASSERT_EQUAL(u"2"_ustr, rEditEngine.GetBulletText(2));
 }
 
 void Test::testOutlinerAddTextNumbering()

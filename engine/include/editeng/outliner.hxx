@@ -65,6 +65,7 @@ class SfxStyleSheet;
 class SfxItemPool;
 class SfxItemSet;
 class SvxNumberFormat;
+class SvxNodeNum;
 class EditEngine;
 class SvKeyValueIterator;
 class SvxForbiddenCharactersTable;
@@ -502,6 +503,7 @@ private:
     SAL_DLLPRIVATE bool                ImplHasNumberFormat( sal_Int32 nPara ) const;
     SAL_DLLPRIVATE Size                ImplGetBulletSize( sal_Int32 nPara );
     SAL_DLLPRIVATE sal_uInt16          ImplGetNumbering( sal_Int32 nPara, const SvxNumberFormat* pParaFmt );
+    SAL_DLLPRIVATE void                ImplFillNodeNum( sal_Int32 nPara, SvxNodeNum& rNum );
     SAL_DLLPRIVATE void                ImplCalcBulletText( sal_Int32 nPara, bool bRecalcLevel, bool bRecalcChildren );
     SAL_DLLPRIVATE OUString            ImplGetBulletText( sal_Int32 nPara );
     SAL_DLLPRIVATE void                ImplCheckNumBulletItem( sal_Int32 nPara );

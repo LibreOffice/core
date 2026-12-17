@@ -1698,25 +1698,85 @@ sal_uInt16 Outliner::ImplGetNumbering( sal_Int32 nPara, const SvxNumberFormat* p
     return nNumber;
 }
 
+// Tells whether any level of the rule puts the numbers of the levels above it in front of its
+// own number. Such a rule ties the paragraphs together, so one changed paragraph renumbers the
+// paragraphs that follow it whatever their depth.
+static bool lcl_ShowsUpperLevels( const SvxNumRule& rNumRule )
+{
+    for( sal_uInt16 nLevel = 0; nLevel < rNumRule.GetLevelCount(); ++nLevel )
+    {
+        if( rNumRule.GetLevel( nLevel ).GetIncludeUpperLevels() > 1 )
+            return true;
+    }
+    return false;
+}
+
+void Outliner::ImplFillNodeNum( sal_Int32 nPara, SvxNodeNum& rNum )
+{
+    const sal_Int16 nParaDepth = m_pEditEngine->GetNumberingDepth( nPara );
+    if( nParaDepth < 0 )
+        return;
+
+    rNum.SetLevel( static_cast<sal_uInt8>(nParaDepth) );
+
+    // A level with no paragraph of its own above this one still counts as the first item of
+    // that level, so the label reads 1.1 rather than 0.1, as it does in a text document.
+    for( sal_Int16 nLevel = 0; nLevel <= nParaDepth && nLevel < SVX_MAX_NUM; ++nLevel )
+        rNum.GetLevelVal()[ nLevel ] = 1;
+
+    // A label like 1.2.3 holds one number per level. Going backwards from this paragraph, the
+    // first paragraph with a smaller indent is its parent, and so on up to the top level. A
+    // level with no parent stays at zero.
+    sal_Int16 nWantedDepth = nParaDepth;
+    for( sal_Int32 n = nPara; n >= 0 && nWantedDepth >= 0; --n )
+    {
+        const sal_Int16 nDepth = m_pEditEngine->GetNumberingDepth( n );
+        if( nDepth < 0 || nDepth > nWantedDepth )
+            continue;
+
+        nWantedDepth = nDepth;
+        const SvxNumberFormat* pFmt = GetNumberFormat( n );
+        if( pFmt )
+            rNum.GetLevelVal()[ nWantedDepth ] = ImplGetNumbering( n, pFmt );
+        --nWantedDepth;
+    }
+}
+
 void Outliner::ImplCalcBulletText( sal_Int32 nPara, bool bRecalcLevel, bool bRecalcChildren )
 {
     while ( nPara < m_pEditEngine->GetParagraphCount() )
     {
         OUString aBulletText;
+        const SvxNumRule& rNumRule
+            = m_pEditEngine->GetParaAttrib( nPara, EE_PARA_NUMBULLET ).GetNumRule();
         const SvxNumberFormat* pFmt = GetNumberFormat( nPara );
         if( pFmt && ( pFmt->GetNumberingType() != SVX_NUM_BITMAP ) )
         {
-            aBulletText += pFmt->GetPrefix();
-            if( pFmt->GetNumberingType() == SVX_NUM_CHAR_SPECIAL )
+            const bool bChained = pFmt->GetIncludeUpperLevels() > 1
+                                  && pFmt->GetNumberingType() != SVX_NUM_NUMBER_NONE
+                                  && pFmt->GetNumberingType() != SVX_NUM_CHAR_SPECIAL;
+            if( bChained )
             {
-                sal_UCS4 cChar = pFmt->GetBulletChar();
-                aBulletText += OUString(&cChar, 1);
+                // The label reads 1.1.1, so it needs the number of this paragraph and of the
+                // paragraph that opens each level above it.
+                SvxNodeNum aNodeNum;
+                ImplFillNodeNum( nPara, aNodeNum );
+                aBulletText = rNumRule.MakeNumString( aNodeNum );
             }
-            else if( pFmt->GetNumberingType() != SVX_NUM_NUMBER_NONE )
+            else
             {
-                aBulletText += pFmt->GetNumStr( ImplGetNumbering( nPara, pFmt ) );
+                aBulletText += pFmt->GetPrefix();
+                if( pFmt->GetNumberingType() == SVX_NUM_CHAR_SPECIAL )
+                {
+                    sal_UCS4 cChar = pFmt->GetBulletChar();
+                    aBulletText += OUString(&cChar, 1);
+                }
+                else if( pFmt->GetNumberingType() != SVX_NUM_NUMBER_NONE )
+                {
+                    aBulletText += pFmt->GetNumStr( ImplGetNumbering( nPara, pFmt ) );
+                }
+                aBulletText += pFmt->GetSuffix();
             }
-            aBulletText += pFmt->GetSuffix();
         }
 
         if (m_pEditEngine->GetBulletText(nPara) != aBulletText)
@@ -1724,15 +1784,16 @@ void Outliner::ImplCalcBulletText( sal_Int32 nPara, bool bRecalcLevel, bool bRec
 
         if ( bRecalcLevel )
         {
+            const bool bChainedRule = lcl_ShowsUpperLevels( rNumRule );
             sal_Int16 nDepth = m_pEditEngine->GetNumberingDepth(nPara);
             ++nPara;
-            if ( !bRecalcChildren )
+            if ( !bRecalcChildren && !bChainedRule )
             {
                 while ( nPara < m_pEditEngine->GetParagraphCount() && ( m_pEditEngine->GetNumberingDepth(nPara) > nDepth ) )
                     ++nPara;
             }
 
-            if ( nPara < m_pEditEngine->GetParagraphCount() && ( m_pEditEngine->GetNumberingDepth(nPara) < nDepth ) )
+            if ( !bChainedRule && nPara < m_pEditEngine->GetParagraphCount() && ( m_pEditEngine->GetNumberingDepth(nPara) < nDepth ) )
                 nPara = m_pEditEngine->GetParagraphCount();
         }
         else
