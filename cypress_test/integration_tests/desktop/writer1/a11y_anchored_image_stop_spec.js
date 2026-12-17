@@ -51,6 +51,32 @@ const helper = require('../../common/helper');
 			});
 		}
 
+		// with caret stops, a move by line goes past the images, outside any stop
+		function expectCaretAtLineStart() {
+			expectCaret(0, stops ? 1 : 0);
+			if (!stops) {
+				expectCaretBefore('A green square');
+				return;
+			}
+			cy.cGet('#clipboard-area').should(function () {
+				const caret = win.getSelection().getRangeAt(0);
+				const node = caret.startContainer;
+				const element = node.nodeType === win.Node.TEXT_NODE ? node.parentElement : node;
+				expect(element.closest('.caret-stop'), 'the stop around the caret').to.equal(null);
+			});
+			expectNoExtraCharacter();
+		}
+
+		// with caret stops, Left from the line's text start steps into the stop before its image
+		function stepIntoTheStop() {
+			if (!stops)
+				return;
+			cy.realPress('ArrowLeft');
+			processToIdle();
+			expectCaret(0, 0);
+			expectCaretBefore('A green square');
+		}
+
 		function expectText(text) {
 			cy.cGet('#clipboard-area').should(function () {
 				expect(win.app.map._textInput.getPlainTextContent(), 'the editable text')
@@ -87,8 +113,38 @@ const helper = require('../../common/helper');
 			processToIdle();
 		});
 
-		it('a line starting with an image puts the caret before it', function () {
+		// a stop's character would be read on its own, before the line
+		it('a line starting with an image puts the caret at its start', function () {
 			expectText('Beside a square.');
+			expectCaretAtLineStart();
+		});
+
+		// a reader reads the image after the caret, not the line
+		it('Home on that line puts the caret before the image', function () {
+			helper.typeIntoDocument('{end}');
+			processToIdle();
+			helper.typeIntoDocument('{home}');
+			processToIdle();
+			expectCaret(0, 0);
+			expectCaretBefore('A green square');
+		});
+
+		it('Up onto that line puts the caret at its start', function () {
+			helper.typeIntoDocument('{downarrow}');
+			processToIdle();
+			expectText('See this here.');
+			helper.typeIntoDocument('{uparrow}');
+			processToIdle();
+			expectText('Beside a square.');
+			expectCaretAtLineStart();
+		});
+
+		it('a word move to the start of that line puts the caret before the image', function () {
+			helper.typeIntoDocument('{ctrl}{rightarrow}');
+			processToIdle();
+			expectCaret(7, 0);
+			helper.typeIntoDocument('{ctrl}{leftarrow}');
+			processToIdle();
 			expectCaret(0, 0);
 			expectCaretBefore('A green square');
 		});
@@ -112,6 +168,19 @@ const helper = require('../../common/helper');
 			expectText('First paragraph');
 			expectCaret(15, 0);
 			expectNoExtraCharacter();
+		});
+
+		it('Right from there puts the caret before the image', function () {
+			cy.realPress('ArrowRight');
+			processToIdle();
+			expectText('Beside a square.');
+			expectCaret(0, 0);
+			expectCaretBefore('A green square');
+
+			cy.realPress('ArrowLeft');
+			processToIdle();
+			expectText('First paragraph');
+			expectCaret(15, 0);
 		});
 
 		it('after formatted text the caret is at the end of that text', function () {
@@ -182,7 +251,8 @@ const helper = require('../../common/helper');
 			helper.typeIntoDocument('{ctrl}{home}');
 			helper.typeIntoDocument('{downarrow}');
 			processToIdle();
-			expectCaretBefore('A green square');
+			expectCaretAtLineStart();
+			stepIntoTheStop();
 			processToIdle();
 
 			// a reader reads the line at each caret move; no move may come before the next line
@@ -211,7 +281,8 @@ const helper = require('../../common/helper');
 			helper.typeIntoDocument('{ctrl}{home}');
 			helper.typeIntoDocument('{downarrow}');
 			processToIdle();
-			expectCaretBefore('A green square');
+			expectCaretAtLineStart();
+			stepIntoTheStop();
 
 			helper.typeIntoDocument('x');
 			processToIdle();

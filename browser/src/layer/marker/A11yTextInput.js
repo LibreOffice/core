@@ -59,6 +59,7 @@ class A11yTextInput extends window.L.TextInput {
 		this._lastArrow = null;
 		this._pendingFocusedParagraph = null;
 		this._lineNavigation = false;
+		this._caretLeapt = false; // by line or page, a click or a jump
 
 		// pending macOS live region update
 		this._a11yLiveRegionUpdate = 0;
@@ -70,6 +71,7 @@ class A11yTextInput extends window.L.TextInput {
 		this._onStrayKeyDownBound = this._onStrayKeyDown.bind(this);
 		// a click places the caret, not a step among anchored images
 		this._forgetAnchoredImageStopBound = (ev) => {
+			this._caretLeapt = true;
 			const canvas = document.getElementById('document-canvas');
 			if (ev.button === 0 && (ev.target === canvas || this._textArea.contains(ev.target)))
 				this._anchoredImageStop = null;
@@ -797,6 +799,8 @@ class A11yTextInput extends window.L.TextInput {
 			'NumLock'].includes(ev.key);
 		this._lineNavigation = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown'].includes(ev.key)
 			|| ((ev.key === 'Home' || ev.key === 'End') && ev.ctrlKey);
+		if (!modifier)
+			this._caretLeapt = this._lineNavigation;
 		// off Windows, a line move, or a bare modifier that may start one, leaves the kept
 		// elements to the rebuild or the next key: removed alone by a key of a line move,
 		// right before the rebuild, they make Orca cache the editable's old relations
@@ -1274,6 +1278,7 @@ class A11yTextInput extends window.L.TextInput {
 	// Headings without numbering share their target, so the index tells them apart.
 	_jumpToHeading(index, target) {
 		this._anchoredImageStop = null;
+		this._caretLeapt = true;
 		this._lineNavigation = false;
 		app.map.sendUnoCommand('.uno:GotoOutlineIndex', {
 			Index: { type: 'unsigned long', value: index },
@@ -1284,6 +1289,8 @@ class A11yTextInput extends window.L.TextInput {
 	}
 
 	_jumpToComment(id) {
+		this._anchoredImageStop = null;
+		this._caretLeapt = true;
 		this._lineNavigation = false;
 		app.map.sendUnoCommand('.uno:GotoComment', { Id: { type: 'string', value: id } });
 		clearTimeout(this._headingJump);
@@ -1877,6 +1884,8 @@ class A11yTextInput extends window.L.TextInput {
 
 	// A click near a cell's edge would select its row or column instead.
 	_jumpToCell(cell, end) {
+		this._anchoredImageStop = null;
+		this._caretLeapt = true;
 		this._lineNavigation = false;
 		this._contextJump = setTimeout(this._endContextJump.bind(this), 1000);
 		const row = parseInt(cell.parentNode.getAttribute('aria-rowindex')) - 1;
@@ -1888,6 +1897,8 @@ class A11yTextInput extends window.L.TextInput {
 		if (!this._map._docLayer)
 			return;
 
+		this._anchoredImageStop = null;
+		this._caretLeapt = true;
 		this._lineNavigation = false;
 		this._contextJump = setTimeout(this._endContextJump.bind(this), 1000);
 		const rect = twips.split(',').map(Number);

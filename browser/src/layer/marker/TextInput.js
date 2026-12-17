@@ -2233,7 +2233,7 @@ window.L.TextInput = window.L.Layer.extend({
 	},
 
 	// one document position for the images at pos and the text: the caret goes before them,
-	// after them when it came from the right, or to the stop it stepped to
+	// after them when it came from the right or leapt, or to the stop it stepped to
 	_placeBesideAnchoredImages: function(range, pos) {
 		const images = this._getAnchoredImagesAt(pos);
 		if (!images.length) {
@@ -2250,7 +2250,13 @@ window.L.TextInput = window.L.Layer.extend({
 		const stop = this._anchoredImageStop;
 		if (stop && stop.pos === pos)
 			return Math.min(stop.index, images.length);
-		return stop && stop.fromRight ? images.length : 0;
+		if (stop && stop.fromRight)
+			return images.length;
+		if (!this._caretLeapt || !this._usesCaretStops())
+			return 0;
+		// a reader reads a stop's character apart from the line
+		const after = this._getTextStartingAfter(images[images.length - 1]);
+		return after && !this._getTextEndingBefore(images[0]) ? images.length : 0;
 	},
 
 	// of the images anchored at pos
@@ -2329,6 +2335,15 @@ window.L.TextInput = window.L.Layer.extend({
 			&& !this._isCaretStop(last))
 			last = last.lastChild;
 		return last && last.nodeType === Node.TEXT_NODE && last.length ? last : null;
+	},
+
+	// the text node starting right after node, in plain formatting only
+	_getTextStartingAfter: function(node) {
+		let first = node.nextSibling;
+		while (first && first.nodeType === Node.ELEMENT_NODE
+			&& this._isPlainFormattingSpan(first))
+			first = first.firstChild;
+		return first && first.nodeType === Node.TEXT_NODE && first.length ? first : null;
 	},
 
 	// a span with no accessible object of its own
