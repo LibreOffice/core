@@ -3872,7 +3872,8 @@ bool ChildSession::insertFile(const StringVector& tokens)
             macaron::Base64::Decode(data, binaryData);
 
             std::string decodedName;
-            if (type == "graphic")
+            // Both names arrive URL-encoded.
+            if (type == "graphic" || type == "videobackground")
             {
                 URI::decode(name, decodedName);
             }

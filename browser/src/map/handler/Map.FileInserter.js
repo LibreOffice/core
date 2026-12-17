@@ -360,6 +360,11 @@ window.L.Map.FileInserter = window.L.Handler.extend({
 		this._toInsertBackground = {};
 
 		if (window.ThisIsAnApp) {
+			// Send a background video under its own name, so core reports a name the
+			// dialog can match to a sample. Names the engine rejects use the key.
+			const isPlainFileName = !!file.name && !/[\\/]/.test(file.name) &&
+				file.name !== '.' && file.name !== '..';
+			const appName = type === 'videobackground' && isPlainFileName ? file.name : name;
 			// Pass the file contents as a base64-encoded parameter in an insertfile message
 			var reader = new FileReader();
 			reader.onload = function(e) {
@@ -383,7 +388,7 @@ window.L.Map.FileInserter = window.L.Handler.extend({
 										       ' id=' + filePickerRequestId);
 					fileInserter._forgetFilePicker(filePickerRequestId);
 				} else {
-					window.postMobileMessage('insertfile name=' + encodeURIComponent(name) + ' type=' + type +
+					window.postMobileMessage('insertfile name=' + encodeURIComponent(appName) + ' type=' + type +
 										       ' data=' + window.btoa(strBytes));
 				}
 			};
