@@ -420,7 +420,7 @@ html[data-theme='dark'] .savemodified.unotoolbutton:not(.notebookbar) .unobutton
 }
 
 .unotoolbutton.notebookbar .unolabel {
-	font-size: var(--header-font-size);
+	font-size: var(--default-font-size);
 	font-family: var(--cool-font);
 	color: var(--color-main-text);
 	padding: 0px 5px !important;
@@ -435,25 +435,13 @@ html[data-theme='dark'] .savemodified.unotoolbutton:not(.notebookbar) .unobutton
 
 label.notebookbar.ui-checkbox-label {
 	font-family: var(--cool-font);
-	font-size: var(--header-font-size);
+	font-size: var(--default-font-size);
 	white-space: nowrap;
 	padding-left: 0;
 }
 
 .notebookbar input[type='checkbox'][disabled] ~ label {
 	color: var(--color-text-light);
-}
-
-/* The labels in the bar get smaller with the window, so fewer groups fold. A popup opened from
-   the bar has room and keeps the full size. */
-.notebookbar-scroll-wrapper .unotoolbutton.notebookbar .unolabel,
-.notebookbar-scroll-wrapper label.notebookbar.ui-checkbox-label {
-	font-size: var(--notebookbar-label-font-size);
-}
-
-.notebookbar-scroll-wrapper .jsdialog-window .unotoolbutton.notebookbar .unolabel,
-.notebookbar-scroll-wrapper .jsdialog-window label.notebookbar.ui-checkbox-label {
-	font-size: var(--header-font-size);
 }
 
 /* The Start Slide Show group is wider than its buttons, because of its name, so the buttons sit in
