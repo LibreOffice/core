@@ -1160,8 +1160,11 @@ void FirebirdTest::testTdf168012_GetColumns()
         "\"FIELD_B\" INTEGER, "
         "\"FIELD_C\" INTEGER)"_ustr);
 
-    // Leave a gap in RDB$FIELD_POSITION.
-    xStatement->execute(u"ALTER TABLE \"TDF168012\" DROP \"FIELD_B\""_ustr);
+    // Move FIELD_C before FIELD_A and FIELD_B
+    xStatement->execute(u"ALTER TABLE \"TDF168012\" ALTER \"FIELD_C\" POSITION 1"_ustr);
+
+    // Leave a gap in RDB$FIELD_POSITION by dropping ID
+    xStatement->execute(u"ALTER TABLE \"TDF168012\" DROP \"ID\""_ustr);
 
     uno::Reference<XDatabaseMetaData> xMetaData = xConnection->getMetaData();
 
@@ -1172,9 +1175,9 @@ void FirebirdTest::testTdf168012_GetColumns()
     uno::Reference<XRow> xRow(xColumns, UNO_QUERY_THROW);
 
     const OUString aExpectedNames[] = {
-        u"ID"_ustr,
+        u"FIELD_C"_ustr,
         u"FIELD_A"_ustr,
-        u"FIELD_C"_ustr
+        u"FIELD_B"_ustr
     };
 
     for (sal_Int32 i = 0; i < 3; ++i)
@@ -1190,15 +1193,15 @@ void FirebirdTest::testTdf168012_GetColumns()
 
     // A filtered getColumns() must preserve the original ordinal.
     uno::Reference<XResultSet> xFilteredColumns =
-        xMetaData->getColumns(Any(), OUString(), u"TDF168012"_ustr, u"FIELD_C"_ustr);
+        xMetaData->getColumns(Any(), OUString(), u"TDF168012"_ustr, u"FIELD_B"_ustr);
 
-    uno::Reference<XRow> xFilteredRow( xFilteredColumns, UNO_QUERY_THROW);
+    uno::Reference<XRow> xFilteredRow(xFilteredColumns, UNO_QUERY_THROW);
 
     CPPUNIT_ASSERT(xFilteredColumns->next());
 
-    CPPUNIT_ASSERT_EQUAL(u"FIELD_C"_ustr, xFilteredRow->getString(4));
+    CPPUNIT_ASSERT_EQUAL(u"FIELD_B"_ustr, xFilteredRow->getString(4));
 
-    CPPUNIT_ASSERT_EQUAL( sal_Int32(3), xFilteredRow->getInt(17));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(3), xFilteredRow->getInt(17));
 
     CPPUNIT_ASSERT(!xFilteredColumns->next());
 }
