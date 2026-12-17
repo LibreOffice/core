@@ -408,11 +408,14 @@ define start_coolwsd_instance
 # up whatever credentials a developer put in their generated coolwsd.xml.
 # The documents load from the file system, so the kit may fetch from this server, for example an
 # image in pasted HTML, only when lok_allow names localhost.
+# Remote links are on, so a spec can give a document a second test document as the source of its
+# linked slides.
 	ulimit -n 1024; ../coolwsd --o:sys_template_path="@SYSTEMPLATE_PATH@" \
 			--o:child_root_path="@JAILS_PATH@" \
 			--o:cache_files.path="@CACHE_PATH@" \
 			--o:storage.filesystem[@allow]=true \
 			--o:net.lok_allow.host=localhost \
+			--o:remote_links.enable=true \
 			--disable-ssl --forcecaching \
 			--o:ssl.cert_file_path="$(abs_top_srcdir)/etc/cert.pem" \
 			--o:ssl.key_file_path="$(abs_top_srcdir)/etc/key.pem" \
