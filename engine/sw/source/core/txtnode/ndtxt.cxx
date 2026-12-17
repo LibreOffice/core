@@ -1543,7 +1543,7 @@ void SwTextNode::Update(
     SwContentNodeTmp aTmpIdxReg;
     if (!(eMode & UpdateMode::Negative) && !(eMode & UpdateMode::Delete))
     {
-        o3tl::sorted_vector<SwRangeRedline*> vMyRedlines;
+        std::unordered_set<SwRangeRedline*> vMyRedlines;
         // walk the list of SwContentIndex attached to me and see if any of them are redlines
         const SwContentIndex* pContentNodeIndex = GetFirstIndex();
         while (pContentNodeIndex)
@@ -1593,7 +1593,7 @@ void SwTextNode::Update(
             bool bAtLeastOneBookmarkMoved = false;
             bool bAtLeastOneExpandedBookmarkAtInsertionPosition = false;
             // A text node already knows its marks via its SwContentIndexes.
-            o3tl::sorted_vector<const sw::mark::MarkBase*> aSeenMarks;
+            std::unordered_set<const sw::mark::MarkBase*> aSeenMarks;
             const SwContentIndex* next;
             for (const SwContentIndex* pIndex = GetFirstIndex(); pIndex; pIndex = next )
             {
