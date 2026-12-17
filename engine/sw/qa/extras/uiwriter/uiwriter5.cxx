@@ -24,11 +24,18 @@
 #include <comphelper/propertysequence.hxx>
 #include <comphelper/propertyvalue.hxx>
 #include <comphelper/processfactory.hxx>
+#include <expfld.hxx>
+#include <frmmgr.hxx>
+#include <itabenum.hxx>
+#include <vcl/event.hxx>
 #include <vcl/scheduler.hxx>
 #include <vcl/settings.hxx>
+#include <edtwin.hxx>
 #include <ndtxt.hxx>
+#include <swtable.hxx>
 #include <wrtsh.hxx>
 #include <IDocumentRedlineAccess.hxx>
+#include <IDocumentFieldsAccess.hxx>
 #include <flyfrm.hxx>
 #include <fmtanchr.hxx>
 #include <UndoManager.hxx>
@@ -2114,6 +2121,92 @@ CPPUNIT_TEST_FIXTURE(SwUiWriterTest5, testTdf169578UndoDeleteAfterHideChanges)
     CPPUNIT_ASSERT(getSwDocShell()->GetView()->GetWrtShell().GetLayout()->IsHideRedlines());
     dispatchCommand(mxComponent, u".uno:Undo"_ustr, {});
     CPPUNIT_ASSERT(pDoc->GetIDocumentUndoRedo().GetUndoActionCount() < nUndoActionsAfterRangeDelete);
+}
+
+CPPUNIT_TEST_FIXTURE(SwUiWriterTest5, testTdf139814PasteAfterUndo)
+{
+    createSwDoc("tdf139814.odt");
+
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    auto xModel = mxComponent.queryThrow<frame::XModel>();
+    auto xSelection = xModel->getCurrentController().queryThrow<view::XSelectionSupplier>();
+    auto xShape = getShapeByName(u"Frame164");
+    CPPUNIT_ASSERT(xShape.is());
+    CPPUNIT_ASSERT(xSelection->select(uno::Any(xShape)));
+    SelectionType eSelectedType = pWrtShell->GetSelectionType();
+    CPPUNIT_ASSERT(eSelectedType == SelectionType::Frame
+                   || eSelectedType == SelectionType::DrawObject);
+
+    dispatchCommand(mxComponent, u".uno:Copy"_ustr, {});
+    const size_t nUndoActionsBeforeDown
+        = pWrtShell->GetDoc()->GetIDocumentUndoRedo().GetUndoActionCount();
+    KeyEvent aDownKey(0, KEY_DOWN);
+    getSwDocShell()->GetView()->GetEditWin().KeyInput(aDownKey);
+    CPPUNIT_ASSERT_EQUAL(eSelectedType, pWrtShell->GetSelectionType());
+    CPPUNIT_ASSERT(pWrtShell->GetDoc()->GetIDocumentUndoRedo().GetUndoActionCount()
+                   > nUndoActionsBeforeDown);
+    dispatchCommand(mxComponent, u".uno:Undo"_ustr, {});
+    const size_t nUndoActionsBeforePaste
+        = pWrtShell->GetDoc()->GetIDocumentUndoRedo().GetUndoActionCount();
+    dispatchCommand(mxComponent, u".uno:Paste"_ustr, {});
+    CPPUNIT_ASSERT(pWrtShell->GetDoc()->GetIDocumentUndoRedo().GetUndoActionCount()
+                   > nUndoActionsBeforePaste);
+}
+
+CPPUNIT_TEST_FIXTURE(SwUiWriterTest5, testTdf139814BodyTextNodeWithTableAnchor)
+{
+    createSwDoc();
+    SwDoc* pDoc = getSwDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+
+    SwInsertTableOptions aTableOptions(SwInsertTableFlags::DefaultBorder, 0);
+    SwNodeIndex aTableIndex(pDoc->GetNodes().GetEndOfContent(), -1);
+    SwPosition aTablePos(aTableIndex);
+    const SwTable* pAnchorTable = pDoc->InsertTable(aTableOptions, aTablePos, 1, 1, 0);
+    CPPUNIT_ASSERT(pAnchorTable);
+    aTableIndex.Assign(pDoc->GetNodes().GetEndOfContent(), -1);
+    aTablePos.Assign(aTableIndex.GetNode(), 0);
+    const SwTable* pContentTable = pDoc->InsertTable(aTableOptions, aTablePos, 1, 1, 0);
+    CPPUNIT_ASSERT(pContentTable);
+
+    CPPUNIT_ASSERT(pWrtShell->GotoTable(pContentTable->GetFrameFormat()->GetName()));
+    SwTextNode* pTextNode = pWrtShell->GetCursor()->GetPointNode().GetTextNode();
+    CPPUNIT_ASSERT(pTextNode);
+    CPPUNIT_ASSERT_EQUAL(pContentTable->GetTableNode(), pTextNode->FindTableNode());
+    pWrtShell->Insert(u"Figure "_ustr);
+    SwSetExpFieldType* pSeqType = static_cast<SwSetExpFieldType*>(
+        pWrtShell->GetFieldType(SwFieldIds::SetExp, u"Illustration"_ustr));
+    CPPUNIT_ASSERT(pSeqType);
+    SwSetExpField aSetField(pSeqType, u""_ustr, SVX_NUM_ARABIC);
+    pWrtShell->InsertField2(aSetField);
+
+    // Wrap the selected table in a fly frame, then emulate the transient anchor state during
+    // paste, before the layout frame has been reattached.
+    CPPUNIT_ASSERT(pWrtShell->SelTable());
+    SwFlyFrameAttrMgr aMgr(true, pWrtShell, Frmmgr_Type::TEXT, nullptr);
+    pWrtShell->StartAllAction();
+    aMgr.InsertFlyFrame(RndStdIds::FLY_AT_PARA, aMgr.GetPos(), aMgr.GetSize());
+    pWrtShell->EndAllAction();
+
+    const auto& rFlyFormats = *pDoc->GetSpzFrameFormats();
+    CPPUNIT_ASSERT_EQUAL(size_t(1), rFlyFormats.size());
+    auto* pFlyFormat = const_cast<sw::SpzFrameFormat*>(rFlyFormats[0]);
+    SwFormatAnchor aAnchor(RndStdIds::FLY_AT_PARA);
+    SwPosition aAnchorPos(*pAnchorTable->GetTableNode());
+    aAnchor.SetAnchor(&aAnchorPos);
+    pFlyFormat->LockModify();
+    pFlyFormat->SetFormatAttr(aAnchor);
+    pFlyFormat->UnlockModify();
+
+    const SwFormatAnchor& rAnchor = pFlyFormat->GetAnchor();
+    CPPUNIT_ASSERT_EQUAL(RndStdIds::FLY_AT_PARA, rAnchor.GetAnchorId());
+    CPPUNIT_ASSERT(rAnchor.GetContentAnchor());
+    CPPUNIT_ASSERT_EQUAL(pAnchorTable->GetTableNode(),
+                         rAnchor.GetContentAnchor()->GetNode().GetTableNode());
+
+    // This valid paragraph anchor points at a table node, which has no SwTextNode.
+    // Updating the sequence field inside the frame must handle that anchor safely.
+    pDoc->getIDocumentFieldsAccess().UpdateExpFields(nullptr, false);
 }
 
 CPPUNIT_TEST_FIXTURE(SwUiWriterTest5, testTdf150976)
