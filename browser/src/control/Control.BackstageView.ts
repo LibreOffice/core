@@ -82,6 +82,9 @@ class BackstageView extends window.L.Class {
 		if (this.hasAccountStore()) this.loadProviderFiles();
 	}
 
+	private onBack = (event: Event): void =>
+		this.hide() && event.stopImmediatePropagation();
+
 	private onCommandStateChanged(e: any): void {
 		if (e.commandName === '.uno:ModifiedStatus') {
 			this.updateSaveButtonState();
@@ -1893,6 +1896,7 @@ class BackstageView extends window.L.Class {
 			this.updateSaveButtonState();
 			this.fireMapEvent('backstageshow');
 			if (this.hasAccountStore()) this.loadProviderFiles();
+			this.map?.prepend('back', this.onBack);
 		}
 
 		if (this.isInEditorFrame()) {
@@ -1934,9 +1938,9 @@ class BackstageView extends window.L.Class {
 		return !!card;
 	}
 
-	public hide(): void {
+	public hide(): boolean {
 		if (!this.isVisible) {
-			return;
+			return false;
 		}
 
 		this.isVisible = false;
@@ -1945,6 +1949,10 @@ class BackstageView extends window.L.Class {
 		this.showDocumentContainer();
 		this.focusMap();
 		this.fireMapEvent('backstagehide');
+
+		this.map?.off('back', this.onBack);
+
+		return true;
 	}
 
 	public toggle(): void {
