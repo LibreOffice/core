@@ -27,6 +27,8 @@
 #include <frameformats.hxx>
 #include <fmtcntnt.hxx>
 #include <fmtanchr.hxx>
+#include <section.hxx>
+#include <itabenum.hxx>
 
 using namespace css;
 using namespace ::cpo::uno;
@@ -971,6 +973,88 @@ CPPUNIT_TEST_FIXTURE(Test, testFormatChangesOfOneAuthorNextToEachOtherJoin)
     pWrtShell->Right(SwCursorSkipMode::Chars, /*bSelect=*/false, 2, /*bBasicCall=*/false);
     pWrtShell->GetCurAttr(aSet);
     CPPUNIT_ASSERT_EQUAL(ITALIC_NONE, aSet.Get(RES_CHRATR_POSTURE).GetValue());
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testInsertSectionSplitsInsertionLeavingSection)
+{
+    // Given a document with the paragraphs "abc" and "def", both typed by Alice while recording
+    // changes, so one insertion runs from "abc" to "def":
+    createSwDoc();
+    SwDoc* pDoc = getSwDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    IDocumentRedlineAccess& rIDRA = pDoc->getIDocumentRedlineAccess();
+    rIDRA.SetRedlineFlags(RedlineFlags::On | RedlineFlags::ShowInsert | RedlineFlags::ShowDelete);
+    SwModule* pModule = SwModule::get();
+    pModule->SetRedlineAuthor(u"Alice"_ustr);
+    comphelper::ScopeGuard g([pModule]
+                             { pModule->SetRedlineAuthor(SwResId(STR_REDLINE_UNKNOWN_AUTHOR)); });
+    pWrtShell->Insert(u"abc"_ustr);
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"def"_ustr);
+    const SwRedlineTable& rRedlines = rIDRA.GetRedlineTable();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(1), rRedlines.size());
+
+    // When Bob puts "abc" into a section:
+    pModule->SetRedlineAuthor(u"Bob"_ustr);
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->EndPara(/*bSelect=*/true);
+    SwSectionData aSection(SectionType::Content, UIName(u"Section"_ustr));
+    pWrtShell->InsertSection(aSection);
+
+    // Then no tracked change crosses the start or the end of the section:
+    for (const SwRangeRedline* pRedline : rRedlines)
+        CPPUNIT_ASSERT_EQUAL(pRedline->Start()->GetNode().StartOfSectionIndex(),
+                             pRedline->End()->GetNode().StartOfSectionIndex());
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testInsertSectionSplitsInsertionEndingAtNextParagraph)
+{
+    // Given the paragraph "ghi", and Alice typing "abc", Enter, "def", Enter at its start while
+    // recording changes, so one insertion runs from "abc" to the start of "ghi":
+    createSwDoc();
+    SwDoc* pDoc = getSwDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->Insert(u"ghi"_ustr);
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    IDocumentRedlineAccess& rIDRA = pDoc->getIDocumentRedlineAccess();
+    rIDRA.SetRedlineFlags(RedlineFlags::On | RedlineFlags::ShowInsert | RedlineFlags::ShowDelete);
+    SwModule* pModule = SwModule::get();
+    pModule->SetRedlineAuthor(u"Alice"_ustr);
+    comphelper::ScopeGuard g([pModule]
+                             { pModule->SetRedlineAuthor(SwResId(STR_REDLINE_UNKNOWN_AUTHOR)); });
+    pWrtShell->Insert(u"abc"_ustr);
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"def"_ustr);
+    pWrtShell->SplitNode();
+    const SwRedlineTable& rRedlines = rIDRA.GetRedlineTable();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(1), rRedlines.size());
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(0), rRedlines[0]->End()->GetContentIndex());
+
+    // When Bob puts "abc" and "def" into a section:
+    pModule->SetRedlineAuthor(u"Bob"_ustr);
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->Down(/*bSelect=*/true);
+    pWrtShell->EndPara(/*bSelect=*/true);
+    SwSectionData aSection(SectionType::Content, UIName(u"Section"_ustr));
+    pWrtShell->InsertSection(aSection);
+
+    // Then no tracked change crosses the start or the end of the section:
+    for (const SwRangeRedline* pRedline : rRedlines)
+        CPPUNIT_ASSERT_EQUAL(pRedline->Start()->GetNode().StartOfSectionIndex(),
+                             pRedline->End()->GetNode().StartOfSectionIndex());
+
+    // And when "abc" and "def" are converted to a table and Bob types in it:
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->Down(/*bSelect=*/true);
+    pWrtShell->EndPara(/*bSelect=*/true);
+    SwInsertTableOptions aTableOptions(SwInsertTableFlags::DefaultBorder, 0);
+    CPPUNIT_ASSERT(pWrtShell->TextToTable(aTableOptions, ' ', nullptr));
+    pWrtShell->Insert(u"x"_ustr);
+
+    // Then each tracked change still stays inside one section:
+    for (const SwRangeRedline* pRedline : rRedlines)
+        CPPUNIT_ASSERT_EQUAL(pRedline->Start()->GetNode().StartOfSectionIndex(),
+                             pRedline->End()->GetNode().StartOfSectionIndex());
 }
 }
 

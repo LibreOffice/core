@@ -143,6 +143,42 @@ static void lcl_CheckEmptyLayFrame( SwSectionData& rSectionData,
     }
 }
 
+/// A redline that runs from text inside rSectionNode to text outside it crosses the start node or
+/// the end node of the section. Each such redline is inserted into the redline table again, which
+/// splits it into ranges that each stay inside one section.
+static void lcl_SplitRedlinesAtSectionBoundaries(SwDoc& rDoc, const SwSectionNode& rSectionNode)
+{
+    SwRedlineTable& rTable = rDoc.getIDocumentRedlineAccess().GetRedlineTable();
+    const SwNodeOffset nSectionNode = rSectionNode.GetIndex();
+    const SwNodeOffset nEndNode = rSectionNode.EndOfSectionIndex();
+    const SectionType eType = rSectionNode.GetSection().GetType();
+    const bool bIndex = eType == SectionType::ToxContent || eType == SectionType::ToxHeader;
+    std::vector<SwRangeRedline*> aCrossingRedlines;
+    for (SwRangeRedline* pRedline : rTable)
+    {
+        const SwPosition* pStart = pRedline->Start();
+        const SwPosition* pEnd = pRedline->End();
+        if (pStart->GetNodeIndex() > nEndNode)
+            break;
+        if (pEnd->GetNodeIndex() < nSectionNode || pRedline->HasValidRange())
+            continue;
+        // In an index, a redline that crosses a boundary only by the paragraph end before it ends
+        // at the start of the first paragraph of the section, or at the start of the paragraph
+        // after the section. It keeps that form, which document import creates for a table of
+        // contents.
+        if (bIndex && pEnd->GetContentIndex() == 0
+            && ((pStart->GetNodeIndex() < nSectionNode && pEnd->GetNodeIndex() == nSectionNode + 1)
+                || (pStart->GetNodeIndex() > nSectionNode && pEnd->GetNodeIndex() == nEndNode + 1)))
+            continue;
+        aCrossingRedlines.push_back(pRedline);
+    }
+    for (SwRangeRedline* pRedline : aCrossingRedlines)
+    {
+        rTable.Remove(pRedline);
+        rTable.Insert(pRedline);
+    }
+}
+
 SwSection *
 SwDoc::InsertSwSection(SwPaM const& rRange, SwSectionData & rNewData,
        std::tuple<SwTOXBase const*, sw::RedlineMode, sw::FieldmarkMode, sw::ParagraphBreakMode> const*const pTOXBaseAndMode,
@@ -313,6 +349,8 @@ SwDoc::InsertSwSection(SwPaM const& rRange, SwSectionData & rNewData,
     pNewSectNode->CheckSectionCondColl();
 
     getIDocumentRedlineAccess().SetRedlineFlags_intern( eOld );
+
+    lcl_SplitRedlinesAtSectionBoundaries(*this, *pNewSectNode);
 
     // To-Do - add 'SwExtraRedlineTable' also ?
     if( getIDocumentRedlineAccess().IsRedlineOn() || (!getIDocumentRedlineAccess().IsIgnoreRedline() && !getIDocumentRedlineAccess().GetRedlineTable().empty() ))
