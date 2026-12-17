@@ -19,95 +19,13 @@
 
 #include "AccessibleParagraph.hxx"
 
+#include <unotools/accessiblerelationsethelper.hxx>
+
 #include <com/sun/star/lang/IndexOutOfBoundsException.hpp>
 
 using namespace ::com::sun::star;
 using namespace ::com::sun::star::accessibility;
 using namespace ::com::sun::star::uno;
-
-
-namespace {
-
-//===== AccessibleRelationSet =================================================
-
-typedef ::cppu::WeakComponentImplHelper <
-    css::accessibility::XAccessibleRelationSet
-    > AccessibleRelationSetInterfaceBase;
-
-class AccessibleRelationSet
-    : public ::cppu::BaseMutex,
-      public AccessibleRelationSetInterfaceBase
-{
-public:
-    AccessibleRelationSet();
-
-    void AddRelation (
-        const AccessibleRelationType eRelationType,
-        const Reference<XAccessible>& rxObject);
-
-    //----- XAccessibleRelationSet --------------------------------------------
-
-    virtual sal_Int32 SAL_CALL getRelationCount() override;
-
-    virtual AccessibleRelation SAL_CALL getRelation (sal_Int32 nIndex) override;
-
-    virtual sal_Bool SAL_CALL containsRelation(css::accessibility::AccessibleRelationType eRelationType) override;
-
-    virtual AccessibleRelation SAL_CALL getRelationByType(AccessibleRelationType eRelationType) override;
-
-private:
-    ::std::vector<AccessibleRelation> maRelations;
-};
-
-
-//===== AccessibleRelationSet =================================================
-
-AccessibleRelationSet::AccessibleRelationSet()
-    : AccessibleRelationSetInterfaceBase(m_aMutex)
-{
-}
-
-void AccessibleRelationSet::AddRelation (
-    const AccessibleRelationType eRelationType,
-    const Reference<XAccessible>& rxObject)
-{
-    maRelations.emplace_back();
-    maRelations.back().RelationType = eRelationType;
-    maRelations.back().TargetSet = { rxObject };
-}
-
-//----- XAccessibleRelationSet ------------------------------------------------
-
-sal_Int32 SAL_CALL AccessibleRelationSet::getRelationCount()
-{
-    return maRelations.size();
-}
-
-AccessibleRelation SAL_CALL AccessibleRelationSet::getRelation (sal_Int32 nIndex)
-{
-    if (nIndex<0 && o3tl::make_unsigned(nIndex)>=maRelations.size())
-        return AccessibleRelation();
-    else
-        return maRelations[nIndex];
-}
-
-sal_Bool SAL_CALL AccessibleRelationSet::containsRelation(AccessibleRelationType eRelationType)
-{
-    return std::any_of(maRelations.begin(), maRelations.end(),
-                       [eRelationType](const AccessibleRelation& rRelation) { return rRelation.RelationType == eRelationType; });
-}
-
-AccessibleRelation SAL_CALL AccessibleRelationSet::getRelationByType(AccessibleRelationType eRelationType)
-{
-    auto iRelation = std::find_if(maRelations.begin(), maRelations.end(),
-                                  [eRelationType](const AccessibleRelation& rRelation) { return rRelation.RelationType == eRelationType; });
-    if (iRelation != maRelations.end())
-        return *iRelation;
-    return AccessibleRelation();
-}
-
-}
-
 
 AccessibleParagraph::AccessibleParagraph(
     SharedPresenterTextParagraph xParagraph,
@@ -125,17 +43,19 @@ Reference<XAccessibleRelationSet> SAL_CALL
 {
     ensureAlive();
 
-    rtl::Reference<AccessibleRelationSet> pSet (new AccessibleRelationSet);
+    rtl::Reference<utl::AccessibleRelationSetHelper> pSet(new utl::AccessibleRelationSetHelper);
 
     if (mpParentAccessible.is())
     {
         if (mnParagraphIndex > 0)
-            pSet->AddRelation(AccessibleRelationType_CONTENT_FLOWS_FROM,
-                              mpParentAccessible->getAccessibleChild(mnParagraphIndex - 1));
+            pSet->AddRelation(AccessibleRelation(
+                AccessibleRelationType_CONTENT_FLOWS_FROM,
+                { mpParentAccessible->getAccessibleChild(mnParagraphIndex - 1) }));
 
         if (mnParagraphIndex < mpParentAccessible->getAccessibleChildCount() - 1)
-            pSet->AddRelation(AccessibleRelationType_CONTENT_FLOWS_TO,
-                              mpParentAccessible->getAccessibleChild(mnParagraphIndex + 1));
+            pSet->AddRelation(AccessibleRelation(
+                AccessibleRelationType_CONTENT_FLOWS_TO,
+                { mpParentAccessible->getAccessibleChild(mnParagraphIndex + 1) }));
     }
 
     return pSet;
