@@ -203,6 +203,7 @@ const features = {
 
 interface Window {
 	Platform: typeof Platform;
+	refreshPlatform: () => void;
 	platform: Platform;
 	features: Record<keyof typeof features, Platform>;
 	detect: (features: Platform, detectionPlatform?: Platform | null) => boolean;
@@ -210,22 +211,31 @@ interface Window {
 
 window.Platform = Platform;
 
-window.platform =
-	window.mode.isChromebook() ? Platform.APP_CHROMEOS
-	: window.ThisIsTheAndroidApp ?
-		Platform.APP_ANDROID // Cannot come before window.mode.isChromebook() as all Chromebook app users are necessarily also Android app users
-	: window.ThisIsTheiOSApp ? Platform.APP_IOS
-	: window.ThisIsTheWindowsApp ? Platform.APP_WINDOWS
-	: window.ThisIsTheMacOSApp ? Platform.APP_MAC
-	: window.ThisIsTheQtApp ? Platform.APP_LINUX
-	: window.ThisIsTheEmscriptenApp && window.L.Browser.mac ?
-		Platform.EMSCRIPTEN_APPLE
-	: window.ThisIsTheEmscriptenApp && window.L.Browser.win ?
-		Platform.EMSCRIPTEN_WINDOWS
-	: window.ThisIsTheEmscriptenApp ? Platform.EMSCRIPTEN_LINUX
-	: window.L.Browser.mac ? Platform.ONLINE_APPLE
-	: window.L.Browser.win ? Platform.ONLINE_WINDOWS
-	: Platform.ONLINE_LINUX;
+/**
+ * Refresh the detected platform, updating `window.platform`
+ *
+ * This is used initially to detect the platform, as well as when hot-swapping platforms (e.g. by attaching to a collab session, etc.)
+ */
+window.refreshPlatform = () => {
+	window.platform =
+		window.mode.isChromebook() ? Platform.APP_CHROMEOS
+		: window.ThisIsTheAndroidApp ?
+			Platform.APP_ANDROID // Cannot come before window.mode.isChromebook() as all Chromebook app users are necessarily also Android app users
+		: window.ThisIsTheiOSApp ? Platform.APP_IOS
+		: window.ThisIsTheWindowsApp ? Platform.APP_WINDOWS
+		: window.ThisIsTheMacOSApp ? Platform.APP_MAC
+		: window.ThisIsTheQtApp ? Platform.APP_LINUX
+		: window.ThisIsTheEmscriptenApp && window.L.Browser.mac ?
+			Platform.EMSCRIPTEN_APPLE
+		: window.ThisIsTheEmscriptenApp && window.L.Browser.win ?
+			Platform.EMSCRIPTEN_WINDOWS
+		: window.ThisIsTheEmscriptenApp ? Platform.EMSCRIPTEN_LINUX
+		: window.L.Browser.mac ? Platform.ONLINE_APPLE
+		: window.L.Browser.win ? Platform.ONLINE_WINDOWS
+		: Platform.ONLINE_LINUX;
+};
+
+window.refreshPlatform();
 
 window.features = features;
 

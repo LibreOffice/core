@@ -2479,6 +2479,7 @@ function showWelcomeSVG() {
 		window.ThisIsAnApp = false;
 		window.ThisIsTheEmscriptenApp = false;
 		window.ThisIsTheQtApp = false;
+		window.refreshPlatform(); // TODO: This won't allow detaching from the windows, mac, etc. apps, since as their app properties remain set and detectable
 	}
 
 	function dropFakeSocket() {
