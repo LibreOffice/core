@@ -197,8 +197,6 @@ window.L.Control.MobileWizardWindow = window.L.Control.extend({
 		// the toolbar stays while the keyboard closes
 		if (!this._keyboardWaitListener)
 			$('#toolbar-down').hide();
-		if (window.ThisIsTheAndroidApp)
-			window.postMobileMessage('MOBILEWIZARD show');
 		if (window.mobileMenuWizard)
 			this.map.showSidebar = false;
 

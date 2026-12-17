@@ -66,18 +66,38 @@ class Evented extends BaseClass {
 		fn: CEventListener | any,
 		context?: any,
 	): Evented {
+		return this._onImpl(types, fn, context, false);
+	}
+
+	public prepend(
+		types: Map<string, CEventListener> | string | EventMapObject,
+		fn?: CEventListener,
+	): Evented {
+		if (typeof types !== 'string' && fn !== undefined)
+			throw new Error(
+				'prepending event to map: It is not possible to prepend an event with context',
+			);
+		return this._onImpl(types, fn, undefined, true);
+	}
+
+	private _onImpl(
+		types: Map<string, CEventListener> | string | EventMapObject,
+		fn: CEventListener | any,
+		context: any,
+		prepend: boolean,
+	): Evented {
 		if (typeof types === 'string') {
 			// types can be a list of event names strings delimited by spaces.
 			const parts: string[] = Util.splitWords(types);
 
 			for (var i = 0, len = parts.length; i < len; i++) {
-				this._addEventHandlerImpl(parts[i], fn, context);
+				this._addEventHandlerImpl(parts[i], fn, context, prepend);
 			}
 		}
 		// types can be a map of types/handlers
 		else if (types instanceof Map) {
 			for (const [type, listener] of types) {
-				this._addEventHandlerImpl(type, listener, fn);
+				this._addEventHandlerImpl(type, listener, fn, prepend);
 			}
 		}
 		// types can also be a generic object with type-name as properties and
@@ -87,7 +107,7 @@ class Evented extends BaseClass {
 			for (let i = 0, len = typeNames.length; i < len; ++i) {
 				const typeName = typeNames[i];
 				const listener = types[typeName];
-				this._addEventHandlerImpl(typeName, listener, fn);
+				this._addEventHandlerImpl(typeName, listener, fn, prepend);
 			}
 		}
 		return this;
@@ -153,6 +173,7 @@ class Evented extends BaseClass {
 		type: string,
 		fn: CEventListener,
 		context: any,
+		prepend: boolean = false,
 	): void {
 		let foreignCtxtId = 0;
 		// After killing window.L.Evented, the following check should change to
@@ -170,6 +191,8 @@ class Evented extends BaseClass {
 			// eslint-disable-next-line no-lonely-if
 			if (!this._eventsAuto.has(type)) {
 				this._eventsAuto.set(type, [{ fn: fn }]);
+			} else if (prepend) {
+				this._eventsAuto.get(type).unshift({ fn: fn });
 			} else {
 				this._eventsAuto.get(type).push({ fn: fn });
 			}
@@ -258,7 +281,19 @@ class Evented extends BaseClass {
 			return this;
 		}
 
-		const event = { ...data, type: type, target: this._outerObject };
+		let runMoreListeners = true;
+
+		const event = {
+			...data,
+			type: type,
+			target: this._outerObject,
+			stopImmediatePropagation: () => {
+				runMoreListeners = false;
+			},
+			stopPropagation: () => {
+				propagate = false;
+			},
+		};
 
 		if (this._eventsExt.size || this._eventsAuto.size) {
 			const typeIndex = this._eventsExt.get(type);
@@ -271,18 +306,26 @@ class Evented extends BaseClass {
 
 				for (let i = 0, len = listeners.length; i < len; i++) {
 					listeners[i].fn.call(this._outerObject, event);
+
+					if (!runMoreListeners) {
+						break;
+					}
 				}
 			}
 
-			if (typeIndex) {
+			if (typeIndex && runMoreListeners) {
 				// fire event using foreign context handlers as well.
 				for (const [_, value] of typeIndex) {
 					value.fn.call(value.ctx, event);
+
+					if (!runMoreListeners) {
+						break;
+					}
 				}
 			}
 		}
 
-		if (propagate) {
+		if (propagate && runMoreListeners) {
 			// Call fire() on this instance's parents.
 			this._propagateEvent(event);
 		}

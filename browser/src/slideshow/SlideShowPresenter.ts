@@ -145,8 +145,6 @@ class SlideShowPresenter {
 	_slideCompositor: SlideCompositor = null;
 	_fullscreen: Element = null;
 	_fullscreenResizeObserver: ResizeObserver = null;
-	// True while the Android shell has been told that a slide show is on screen.
-	private _androidSlideShowReported: boolean = false;
 	_presenterContainer: HTMLDivElement = null;
 	_slideShowCanvas: HTMLCanvasElement = null;
 	// Set while the show has its own document, which map.tooltip cannot draw in.
@@ -223,7 +221,6 @@ class SlideShowPresenter {
 		this._map.on('presentationinfo', this.onSlideShowInfo, this);
 		this._map.on('newfullscreen', this._onStart, this);
 		this._map.on('newpresentinwindow', this._onStartInWindow, this);
-		this._map.on('slideshowback', this._onAndroidBack, this);
 		window.L.DomEvent.on(
 			document,
 			'fullscreenchange',
@@ -256,7 +253,6 @@ class SlideShowPresenter {
 		this._map.off('presentationinfo', this.onSlideShowInfo, this);
 		this._map.off('newfullscreen', this._onStart, this);
 		this._map.off('newpresentinwindow', this._onStartInWindow, this);
-		this._map.off('slideshowback', this._onAndroidBack, this);
 		window.L.DomEvent.off(
 			document,
 			'fullscreenchange',
@@ -595,27 +591,14 @@ class SlideShowPresenter {
 		}
 	}
 
-	// Tells the Android shell whether a slide show is on screen.
-	private _postAndroidSlideShow(active: boolean) {
-		this._androidSlideShowReported = active;
-		window.postMobileMessage('SLIDESHOW ' + (active ? 'on' : 'off'));
-	}
-
-	// Tells the Android shell whether a slide show is on screen, once per change.
-	private _reportAndroidSlideShow(active: boolean) {
-		if (!window.ThisIsTheAndroidApp) return;
-		if (active === this._androidSlideShowReported) return;
-		this._postAndroidSlideShow(active);
-	}
-
 	// The hardware back button on Android ends the slide show, like Escape.
-	private _onAndroidBack() {
+	private onBack = (event: EventBaseType) => {
 		if (!this._slideShowCanvas) {
-			this._postAndroidSlideShow(false);
 			return;
 		}
 		this._slideShowNavigator.quit();
-	}
+		event.stopImmediatePropagation();
+	};
 
 	private _stopWatchingFullscreenSize() {
 		if (!this._fullscreenResizeObserver) return;
@@ -624,7 +607,7 @@ class SlideShowPresenter {
 	}
 
 	_stopFullScreen() {
-		this._reportAndroidSlideShow(false);
+		this._map.off('back', this.onBack);
 		if (!this._slideShowCanvas) return;
 
 		this._stopWatchingFullscreenSize();
@@ -741,7 +724,7 @@ class SlideShowPresenter {
 			height,
 			showSwitchMonitors,
 		);
-		this._reportAndroidSlideShow(true);
+		this._map.prepend('back', this.onBack);
 		this.schedulePresentingSnackbarUpdate();
 
 		// Inside a dialog the welcome slideshow has no close button of its own.
@@ -1512,7 +1495,7 @@ class SlideShowPresenter {
 	slideshowWindowCleanUp = () => {
 		this._disposeSlideTooltip();
 		app.timerRegistry.clearInterval(this._windowCloseInterval);
-		this._reportAndroidSlideShow(false);
+		this._map.off('back', this.onBack);
 		this._slideShowNavigator.quit();
 		this._map.uiManager.closeSnackbarWithLabel(
 			this.presentingInAnotherWindowLabel(),

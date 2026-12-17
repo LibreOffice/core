@@ -16,6 +16,11 @@ window.L.Evented = window.L.Class.extend({
 		return this;
 	},
 
+	prepend: function (types, fn) {
+		this._evented.prepend(types, fn);
+		return this;
+	},
+
 	off: function (types, fn, context) {
 		this._evented.off(types, fn, context);
 		return this;

@@ -161,12 +161,6 @@ public class LOActivity extends AppCompatActivity {
 
     private ProgressDialog mProgressDialog = null;
 
-    /** In case the mobile-wizard is visible, we have to intercept the Android's Back button. */
-    private boolean mMobileWizardVisible = false;
-    private boolean mIsEditModeActive = false;
-    /// True while a slide show is on screen in the WebView.
-    private volatile boolean mSlideShowActive = false;
-
     /// True while a physical keyboard is attached and can be typed on. Written on the main thread
     /// and read on the thread that serves the JavaScript bridge, so it is volatile.
     private volatile boolean mHardwareKeyboardAttached = false;
@@ -395,19 +389,9 @@ public class LOActivity extends AppCompatActivity {
                 if (mCurrentFullScreenView != null) {
                     hideFullScreenView();
                     return;
-                } else if (mSlideShowActive) {
-                    callFakeWebsocketOnMessage("mobile: slideshowback");
-                    return;
-                } else if (mMobileWizardVisible) {
-                    // just return one level up in the mobile-wizard (or close it)
-                    callFakeWebsocketOnMessage("mobile: mobilewizardback");
-                    return;
-                } else if (mIsEditModeActive) {
-                    callFakeWebsocketOnMessage("mobile: readonlymode");
-                    return;
                 }
 
-                closeDocumentAndFinish();
+                callFakeWebsocketOnMessage("mobile: back");
             }
         });
 
@@ -2030,17 +2014,6 @@ public class LOActivity extends AppCompatActivity {
                 });
                 return false;
             }
-            case "MOBILEWIZARD": {
-                switch (messageAndParam[1]) {
-                    case "show":
-                        mMobileWizardVisible = true;
-                        break;
-                    case "hide":
-                        mMobileWizardVisible = false;
-                        break;
-                }
-                return false;
-            }
             case "GRANTLINKEDFILES": {
                 grantLinkedFiles(messageAndParam.length > 1 ? messageAndParam[1] : "");
                 return false;
@@ -2060,26 +2033,9 @@ public class LOActivity extends AppCompatActivity {
                 return false;
             }
             case "EDITMODE": {
-                switch (messageAndParam[1]) {
-                    case "on":
-                        mIsEditModeActive = true;
-                        // prompt for file conversion
-                        requestForOdf();
-                        break;
-                    case "off":
-                        mIsEditModeActive = false;
-                        break;
-                }
-                return false;
-            }
-            case "SLIDESHOW": {
-                switch (messageAndParam[1]) {
-                    case "on":
-                        mSlideShowActive = true;
-                        break;
-                    case "off":
-                        mSlideShowActive = false;
-                        break;
+                if (messageAndParam[1].equals("on")) {
+                    // prompt for file conversion
+                    requestForOdf();
                 }
                 return false;
             }

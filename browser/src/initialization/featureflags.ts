@@ -267,6 +267,11 @@ const features = {
 	 * The file dialog then opens with one filter and a name in that format
 	 */
 	saveAsFormatChooser: Platform.APP_LINUX,
+
+	/**
+	 * Environments where quitting the document by pressing 'back' enough sends a quit message to the native part
+	 */
+	nativeQuit: Platform.APP_ANDROID | Platform.APP_CHROMEOS,
 } as const;
 
 interface Window {

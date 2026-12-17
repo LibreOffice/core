@@ -18,6 +18,7 @@ window.L.Control.MobileWizard = window.L.Control.extend({
 
 	initialize: function (options) {
 		window.L.setOptions(this, options);
+		this.onBack = this.onBack.bind(this);
 	},
 
 	onAdd: function (map) {
@@ -34,7 +35,6 @@ window.L.Control.MobileWizard = window.L.Control.extend({
 		map.on('mobilewizard', this._onMobileWizard, this);
 		map.on('closemobilewizard', this._closeWizard, this);
 		map.on('showwizardsidebar', this._showWizardSidebar, this);
-		map.on('mobilewizardback', this.goLevelUp, this);
 		// Orientation is a device/window signal, not a map one.
 		this._boundOnResize = this._onResize.bind(this);
 		window.addEventListener('resize', this._boundOnResize);
@@ -48,11 +48,15 @@ window.L.Control.MobileWizard = window.L.Control.extend({
 		this.map.off('mobilewizard', this._onMobileWizard, this);
 		this.map.off('closemobilewizard', this._closeWizard, this);
 		this.map.off('showwizardsidebar', this._showWizardSidebar, this);
-		this.map.off('mobilewizardback', this.goLevelUp, this);
+		this.map.off('back', this.onBack);
 		this.map.off('jsdialogupdate', this.onJSUpdate, this);
 		this.map.off('jsdialogaction', this.onJSAction, this);
 		if (this._boundOnResize)
 			window.removeEventListener('resize', this._boundOnResize);
+	},
+
+	onBack: function(event) {
+		this.goLevelUp() && event.stopImmediatePropagation()
 	},
 
 	_setupBackButton: function() {
@@ -115,8 +119,6 @@ window.L.Control.MobileWizard = window.L.Control.extend({
 			const toolbarDown = document.getElementById('toolbar-down');
 			if (toolbarDown) toolbarDown.style.display = 'block';
 		}
-		if (window.ThisIsTheAndroidApp)
-			window.postMobileMessage('MOBILEWIZARD hide');
 
 		this.map.showSidebar = false;
 		this._isActive = false;
@@ -173,8 +175,11 @@ window.L.Control.MobileWizard = window.L.Control.extend({
 	},
 
 	goLevelUp: function() {
-		if (this.contents.length)
-			this.contents[this.contents.length - 1].goLevelUp();
+		if (!this.contents.length)
+			return false;
+
+		this.contents[this.contents.length - 1].goLevelUp();
+		return true;
 	},
 
 	_onResize: function() {
@@ -214,6 +219,8 @@ window.L.Control.MobileWizard = window.L.Control.extend({
 				this._switchingWizard = false;
 				for (var i in this.contents)
 					this.contents[i].hideWindow();
+				this.map.off('back', this.onBack);
+				this.map.prepend('back', this.onBack);
 				this.contents.push(newWindow);
 				this.map.addControl(newWindow);
 				newWindow._onMobileWizard(data, callback);
@@ -242,6 +249,8 @@ window.L.Control.MobileWizard = window.L.Control.extend({
 				parentWindow.showWindow();
 				if (wasPopup)
 					parentWindow.goLevelUp();
+			} else {
+				this.map.off('back', this.onBack);
 			}
 			this._hideWizard();
 		}

@@ -1440,7 +1440,7 @@ export class Comment extends CanvasSectionObject {
 					callback: () => {
 						this.handleMenuAction(entry.id);
 						if (entry.id !== 'reply' && entry.id !== 'modify')
-							app.map.fire('mobilewizardback');
+							app.map.uiManager.mobileWizard?.goLevelUp();
 					},
 				});
 			});

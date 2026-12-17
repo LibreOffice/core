@@ -138,6 +138,13 @@ window.L.Map = window.L.Evented.extend({
 			this._modIndicatorInitialized = true;
 		});
 
+		this.on('back', function(event) {
+			if (window.detect(window.features.nativeQuit)) {
+				window.postMobileMessage('BYE');
+				event.stopImmediatePropagation();
+			}
+		});
+
 		// When all these conditions are met, fire statusindicator:initializationcomplete
 		this.initConditions = {
 			'doclayerinit': false,
@@ -201,9 +208,6 @@ window.L.Map = window.L.Evented.extend({
 				this._updateMissingFontMark(this._getCurrentFontName());
 		});
 		if (window.ThisIsTheAndroidApp) {
-			this.on('readonlymode', function() {
-				this.setPermission('readonly');
-			});
 			this.on('editmode', function() {
 				app.setPermission('edit');
 				this._switchToEditMode();

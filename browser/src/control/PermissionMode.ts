@@ -201,6 +201,7 @@ class PermissionViewMode extends JSDialogComponent {
 		this.setupContainer();
 		if (this.viewModeContainer) {
 			app.events.on('updatepermission', this.onUpdatePermission.bind(this));
+			this.map.prepend('back', this.onBack);
 			this.map.on('commandstatechanged', this.onCommandStateChanged, this);
 
 			this.documentWasLoaded = this.map._docLoaded;
@@ -489,6 +490,13 @@ class PermissionViewMode extends JSDialogComponent {
 				break;
 		}
 	}
+
+	private onBack = (event: EventBaseType): void => {
+		if (this.map.isEditMode()) {
+			this.map.setPermission('readonly');
+			event.stopImmediatePropagation();
+		}
+	};
 
 	onDocumentLoaded(e: { status: boolean }): void {
 		if (e.status && !this.documentWasLoaded) this.updateReadonlyIndicator();

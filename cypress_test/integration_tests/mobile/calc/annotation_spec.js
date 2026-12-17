@@ -74,11 +74,12 @@ describe(['tagmobile', 'tagnextcloud', 'tagproxy'], 'Annotation Tests',function(
 
 		// The device back button goes one level up in the wizard, which closes the editor.
 		cy.getFrameWindow().then(function(win) {
-			win.app.map.fire('mobilewizardback');
+			win.app.map.fire('back');
 		});
 		cy.cGet('#input-modal-input').should('not.exist');
 		cy.getFrameWindow().then(function(win) {
 			helper.processToIdle(win);
+			expect(win.app.map.isEditMode()).to.be.true;
 		});
 
 		// No note is left behind.
