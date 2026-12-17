@@ -90,7 +90,7 @@ html[data-theme=dark] .sidebar.unotoolbutton.selected {
 #clearFormatting:hover,
 #FormatPaintbrush:hover {
 	border-radius: base.get-cssvar(border-radius) !important;
-	background-color: var(--color-background-dark) !important;
+	background-color: var(--color-btn-hover-bg) !important;
 	border-color: transparent !important;
 }
 
