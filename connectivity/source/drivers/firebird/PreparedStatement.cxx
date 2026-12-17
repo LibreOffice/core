@@ -479,6 +479,13 @@ void OPreparedStatement::setValue(sal_Int32 nIndex, const T& nValue, ISC_SHORT n
 
     XSQLVAR* pVar = m_pInSqlda->sqlvar + (nIndex - 1);
 
+    if (ColumnTypeInfo(*pVar).getSdbcType() == DataType::SQLNULL)
+    {
+        // See setString(): Firebird can describe a parameter used in an IS NULL expression as SQL_NULL
+        pVar->sqldata = nullptr;
+        return;
+    }
+
     if ((pVar->sqltype & ~1) != nType)
     {
        ::dbtools::throwSQLException(
