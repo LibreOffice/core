@@ -94,6 +94,8 @@ public:
     OString m_aRefreshLinkedFiles;
     /// Number of LINKED_FILES_CHANGED callbacks.
     int m_nLinkedFilesChanged = 0;
+    /// Number of RULER_UPDATE callbacks.
+    int m_nRulerUpdates = 0;
     /// The payload of the last error report.
     OString m_aErrorReport;
     bool m_bCursorVisible = false;

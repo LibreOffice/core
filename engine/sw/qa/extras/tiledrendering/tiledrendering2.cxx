@@ -151,6 +151,7 @@
 #include <drawdoc.hxx>
 #include <svx/svdpage.hxx>
 #include <svx/svdobj.hxx>
+#include <svx/ruler.hxx>
 #include <vcl/window.hxx>
 #include <com/sun/star/drawing/XDrawPagesSupplier.hpp>
 #include <com/sun/star/frame/XModel.hpp>
@@ -8620,6 +8621,30 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testViewClosesWithSpellingDialogOpen)
     // Then the first view stays, with the text unchanged:
     CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(1), KitHelper::getViewsCount(0));
     CPPUNIT_ASSERT_EQUAL(u"Helo wrld.||||"_ustr, lcl_documentText(mxComponent));
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testRulerUpdateGoesToItsOwnView)
+{
+    // Given a document open in two views, with the first view active:
+    SwXTextDocument* pXTextDocument = createDoc();
+    int nView1 = KitHelper::getCurrentView();
+    SwTestViewCallback aView1;
+    KitHelper::createView();
+    pXTextDocument->initializeForTiledRendering(cpo::uno::Sequence<beans::PropertyValue>());
+    SwView* pView2 = dynamic_cast<SwView*>(SfxViewShell::Current());
+    CPPUNIT_ASSERT(pView2);
+    SwTestViewCallback aView2;
+    KitHelper::setView(nView1);
+    CPPUNIT_ASSERT_EQUAL(nView1, KitHelper::getCurrentView());
+    aView1.m_nRulerUpdates = 0;
+    aView2.m_nRulerUpdates = 0;
+
+    // When the ruler of the second view is updated:
+    pView2->GetHRuler().ForceUpdate();
+
+    // Then only the second view gets the ruler values:
+    CPPUNIT_ASSERT_EQUAL(0, aView1.m_nRulerUpdates);
+    CPPUNIT_ASSERT_EQUAL(1, aView2.m_nRulerUpdates);
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

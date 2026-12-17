@@ -1159,6 +1159,12 @@ void SvxRuler::SetNullOffsetLogic(tools::Long lVal) // Setting of the logic Null
     Update();
 }
 
+SfxViewFrame* SvxRuler::GetViewFrame() const
+{
+    SfxDispatcher* pDispatcher = m_pBindings->GetDispatcher();
+    return pDispatcher ? pDispatcher->GetFrame() : nullptr;
+}
+
 void SvxRuler::CreateJsonNotification(tools::JsonWriter& rJsonWriter)
 {
     tools::Long nMargin1 = 0;
@@ -1171,8 +1177,7 @@ void SvxRuler::CreateJsonNotification(tools::JsonWriter& rJsonWriter)
 
     // Determine if we are a Ruler for Writer or not, from the document of the ruler's own frame.
     // The view frame keeps its document until the frame is closed.
-    SfxDispatcher* pDispatcher = m_pBindings->GetDispatcher();
-    SfxViewFrame* pFrame = pDispatcher ? pDispatcher->GetFrame() : nullptr;
+    SfxViewFrame* pFrame = GetViewFrame();
     if (SfxObjectShell* pObjectShell = pFrame ? pFrame->GetObjectShell() : nullptr)
     {
         uno::Reference<lang::XServiceInfo> xSI(pObjectShell->GetModel(), uno::UNO_QUERY);
@@ -1242,7 +1247,9 @@ void SvxRuler::CreateJsonNotification(tools::JsonWriter& rJsonWriter)
 
 void SvxRuler::NotifyKit()
 {
-    SfxViewShell* pViewShell = SfxViewShell::Current();
+    // The ruler belongs to one view, and only that view shows its values.
+    SfxViewFrame* pFrame = GetViewFrame();
+    SfxViewShell* pViewShell = pFrame ? pFrame->GetViewShell() : nullptr;
     if (!pViewShell)
         return;
 

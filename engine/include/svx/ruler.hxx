@@ -29,6 +29,7 @@
 class SvxProtectItem;
 class SvxRulerItem;
 class SfxBindings;
+class SfxViewFrame;
 class SvxLongLRSpaceItem;
 class SvxLongULSpaceItem;
 class SvxTabStopItem;
@@ -161,6 +162,8 @@ class SVX_DLLPUBLIC SvxRuler: public Ruler, public SfxListener
     void UpdateColumns();
     void UpdateObject();
 
+    // The view frame of the bindings of the ruler, or null when the bindings have no dispatcher.
+    SfxViewFrame* GetViewFrame() const;
     void NotifyKit();
 
     // Convert position to stick to ruler ticks
