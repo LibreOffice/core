@@ -50,7 +50,7 @@
 #include <tools/json_writer.hxx>
 #include <tools/UnitConversion.hxx>
 #include "rlrcitem.hxx"
-#include <com/sun/star/frame/XFrame.hpp>
+#include <sfx2/objsh.hxx>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <sfx2/viewfrm.hxx>
 #include <memory>
@@ -1169,12 +1169,13 @@ void SvxRuler::CreateJsonNotification(tools::JsonWriter& rJsonWriter)
 
     bool bWriter = false;
 
-    // Determine if we are a Ruler for Writer or not
-    if (SfxViewFrame* pFrame = SfxViewFrame::Current())
+    // Determine if we are a Ruler for Writer or not, from the document of the ruler's own frame.
+    // The view frame keeps its document until the frame is closed.
+    SfxDispatcher* pDispatcher = m_pBindings->GetDispatcher();
+    SfxViewFrame* pFrame = pDispatcher ? pDispatcher->GetFrame() : nullptr;
+    if (SfxObjectShell* pObjectShell = pFrame ? pFrame->GetObjectShell() : nullptr)
     {
-        uno::Reference<frame::XFrame> xFrame = pFrame->GetFrame().GetFrameInterface();
-        uno::Reference<frame::XModel> xModel = xFrame->getController()->getModel();
-        uno::Reference<lang::XServiceInfo> xSI(xModel, uno::UNO_QUERY);
+        uno::Reference<lang::XServiceInfo> xSI(pObjectShell->GetModel(), uno::UNO_QUERY);
         if (xSI.is())
         {
             bWriter = xSI->supportsService(u"com.sun.star.text.TextDocument"_ustr)

@@ -8589,6 +8589,39 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testUndoWaitsUntilTheOpenUndoGroupClo
     CPPUNIT_ASSERT_EQUAL(OUString(), rTextNode.GetText());
 }
 
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testViewClosesWithSpellingDialogOpen)
+{
+    // Given a 4-page document open in two views, the second one with the Spelling dialog open and
+    // scrolled to the last page:
+    SwXTextDocument* pXTextDocument = createDoc();
+    SwWrtShell* pWrtShellA = getSwDocShell()->GetWrtShell();
+    pWrtShellA->Insert(u"Helo wrld."_ustr);
+    for (int i = 0; i < 3; ++i)
+        pWrtShellA->InsertPageBreak();
+    pWrtShellA->SttEndDoc(/*bStt=*/true);
+    int nViewB = lcl_addView(pXTextDocument);
+    SwView* pViewB = dynamic_cast<SwView*>(SfxViewShell::Current());
+    CPPUNIT_ASSERT(pViewB);
+    // Message boxes of the spelling run are answered automatically.
+    const ViewShellDocId nDocId = pViewB->GetDocId();
+    comphelper::COKit::setDialogsSuppressed(nDocId);
+    comphelper::ScopeGuard aGuard([nDocId] { comphelper::COKit::clearDialogsSuppressed(nDocId); });
+    comphelper::dispatchCommand(u".uno:SpellingAndGrammarDialog"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(pViewB->GetViewFrame().GetChildWindow(FN_SPELL_GRAMMAR_DIALOG));
+    const SwFrame* pLastPage = pWrtShellA->GetLayout()->GetLastPage();
+    pViewB->SetVisArea(pLastPage->getFrameArea().Pos());
+
+    // When the second view is closed, as happens when its user leaves, and the end of spelling
+    // brings its cursor back into view:
+    KitHelper::destroyView(nViewB);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the first view stays, with the text unchanged:
+    CPPUNIT_ASSERT_EQUAL(static_cast<std::size_t>(1), KitHelper::getViewsCount(0));
+    CPPUNIT_ASSERT_EQUAL(u"Helo wrld.||||"_ustr, lcl_documentText(mxComponent));
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
