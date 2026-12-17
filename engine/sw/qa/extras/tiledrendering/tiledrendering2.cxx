@@ -112,6 +112,7 @@
 #include <svx/xdef.hxx>
 #include <charfmt.hxx>
 #include <chosenlinkfiles.hxx>
+#include <formatcontentcontrol.hxx>
 #include <ndole.hxx>
 #include <ndtxt.hxx>
 #include <numrule.hxx>
@@ -8645,6 +8646,42 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testRulerUpdateGoesToItsOwnView)
     // Then only the second view gets the ruler values:
     CPPUNIT_ASSERT_EQUAL(0, aView1.m_nRulerUpdates);
     CPPUNIT_ASSERT_EQUAL(1, aView2.m_nRulerUpdates);
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testTabInContentControlAfterDeletingAnother)
+{
+    // Given a document with a dropdown content control in each of the first two paragraphs:
+    SwXTextDocument* pXTextDocument = createDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->InsertContentControl(SwContentControlType::DROP_DOWN_LIST);
+    pWrtShell->SttEndDoc(/*bStt=*/false);
+    pWrtShell->SplitNode();
+    pWrtShell->InsertContentControl(SwContentControlType::DROP_DOWN_LIST);
+    pWrtShell->SttEndDoc(/*bStt=*/false);
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"x"_ustr);
+
+    // When the second paragraph is deleted, and Tab is pressed in the remaining content control:
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    SwTextNode& rFirstNode = *pWrtShell->GetCursor()->GetPoint()->GetNode().GetTextNode();
+    SwTextNode& rThirdNode = *rFirstNode.GetNodes()[rFirstNode.GetIndex() + 2]->GetTextNode();
+    SwPaM* pCursor = pWrtShell->GetCursor();
+    pCursor->GetPoint()->Assign(rFirstNode, rFirstNode.Len());
+    pCursor->SetMark();
+    pCursor->GetPoint()->Assign(rThirdNode, 0);
+    pWrtShell->DelRight();
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->Right(SwCursorSkipMode::Chars, /*bSelect=*/false, 1, /*bBasicCall=*/false);
+    CPPUNIT_ASSERT(pWrtShell->CursorInsideContentControl());
+    pXTextDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, KEY_TAB);
+    pXTextDocument->postKeyEvent(COKitKeyEventType::UP, 0, KEY_TAB);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the cursor stays in the only content control of the document, in the first paragraph.
+    // Without the fix, the deleted content control was a candidate for the next one, and the
+    // positions of the two controls were compared although they were in different node arrays.
+    CPPUNIT_ASSERT(pWrtShell->CursorInsideContentControl());
+    CPPUNIT_ASSERT_EQUAL(rFirstNode.GetIndex(), pWrtShell->GetCursor()->GetPoint()->GetNodeIndex());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

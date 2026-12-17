@@ -921,7 +921,9 @@ void SwCursorShell::GotoFormControl(bool bNext)
     for (size_t  i = 0; i < rManager.GetCount(); ++i)
     {
         SwTextContentControl* pTCC = rManager.UnsortedGet(i);
-        if (!pTCC || !pTCC->GetTextNode())
+        // The manager also lists deleted content controls whose paragraph is kept for undo. Only
+        // the controls in the document's nodes array are targets.
+        if (!pTCC || !pTCC->GetTextNode() || !pTCC->GetTextNode()->GetNodes().IsDocNodes())
             continue;
         auto pCC = pTCC->GetContentControl().GetContentControl();
 
