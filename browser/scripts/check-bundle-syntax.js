@@ -68,7 +68,7 @@ for (const file of files) {
 		});
 	} catch (e) {
 		console.error(
-			`${file}: parse failed at line ${e.loc.line}, column ${e.loc.column}: ${e.message}`,
+			`${file}: parse failed at line ${e.loc?.line}, column ${e.loc?.column}: ${e.message}`,
 		);
 		console.error(
 			`A dep or hand-written JS uses syntax newer than ES${ECMA_VERSION}, which the minifier cannot parse. Check recent package.json updates.`,
