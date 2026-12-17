@@ -1269,6 +1269,7 @@ const std::map<std::u16string_view, KitUnoCommand>& GetKitUnoCommandList()
         { u"RedlineRenderMode", { PayloadType::IsActivePayload, true } },
         { u"DefaultBullet", { PayloadType::IsActivePayload, true } },
         { u"DefaultNumbering", { PayloadType::IsActivePayload, true } },
+        { u"SetOutline", { PayloadType::IsActivePayload, true } },
         { u"Italic", { PayloadType::IsActivePayload, true } },
         { u"JustifyPara", { PayloadType::IsActivePayload, true } },
         { u"LeftPara", { PayloadType::IsActivePayload, true } },

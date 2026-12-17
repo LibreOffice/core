@@ -50,6 +50,7 @@ function getToggleButtons() {
 		'.uno:ParaLeftToRight',
 		'.uno:ParaRightToLeft',
 		'.uno:RightPara',
+		'.uno:SetOutline',
 		'.uno:Shadowed',
 		'.uno:showannotations',
 		'.uno:ShowResolvedAnnotations',
@@ -132,7 +133,6 @@ function getDialogButtons() {
 		'.uno:SearchDialog', // The one in Impress and Calc, which is a dialog
 		'.uno:SearchDialog?InitialFocusReplace:bool=true',
 		'.uno:SetDocumentProperties',
-		'.uno:SetOutline',
 		'.uno:Settings',
 		'.uno:Signature',
 		'.uno:Spacing',

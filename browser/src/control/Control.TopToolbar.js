@@ -262,6 +262,7 @@ class TopToolbar extends JSDialog.Toolbar {
 			{type: 'toolbox', id: 'WeldedToolbar', children: [
 				{type: 'toolitem',  id: 'defaultnumbering-presentation', visible: false, dropdown: true, text: _UNO('.uno:DefaultNumbering', '', true), command: '.uno:DefaultNumbering', icon: 'compact_defaultnumbering.svg', accessibility: { focusBack: true, combination: 'OL' }},
 				{type: 'toolitem',  id: 'defaultbullet-presentation', visible: false, dropdown: true, text: _UNO('.uno:DefaultBullet', '', true), command: '.uno:DefaultBullet', icon: 'compact_defaultbullet.svg', accessibility: { focusBack: true, combination: 'UL' }},
+				{type: 'toolitem',  id: 'setoutline-presentation', visible: false, dropdown: true, text: _UNO('.uno:SetOutline', '', true), command: '.uno:SetOutline', accessibility: { focusBack: true, combination: 'OF' }},
 			]},
 			{type: 'separator', orientation: 'vertical', id: 'breakbullet', visible: false},
 			{type: 'toolitem',  id: 'incrementindent', text: _UNO('.uno:IncrementIndent', '', true), command: '.uno:IncrementIndent', visible: false, icon: 'compact_leftindent.svg', accessibility: { focusBack: true, combination: 'II' }},
@@ -500,7 +501,7 @@ class TopToolbar extends JSDialog.Toolbar {
 				['resetimpress', 'breaksidebar', 'modifypage',
 					'leftpara', 'centerpara', 'rightpara', 'justifypara', 'breakpara', 'linespacing',
 					'gridvisible', 'griduse','changelayout',
-					'breakspacing', 'defaultbullet-presentation', 'defaultnumbering-presentation', 'breakbullet', 'inserttextbox', 'inserttable',  'insertannotation', 'backcolor',
+					'breakspacing', 'defaultbullet-presentation', 'defaultnumbering-presentation', 'setoutline-presentation', 'breakbullet', 'inserttextbox', 'inserttable',  'insertannotation', 'backcolor',
 					'breaksidebar', 'modifypage', 'slidechangewindow', 'customanimation', 'masterslidespanel', 'navigator',
 					'insertlines', 'insertcurves'
 				].forEach((id) => {

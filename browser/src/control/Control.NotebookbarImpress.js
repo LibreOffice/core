@@ -1241,6 +1241,14 @@ window.L.Control.NotebookbarImpress = window.L.Control.NotebookbarWriter.extend(
 												'text': _UNO('.uno:DefaultNumbering'),
 												'command': '.uno:DefaultNumbering',
 												'accessibility': { focusBack: true, combination: 'DN', de: null }
+											},
+											{
+												'id': 'home-set-outline',
+												'type': 'toolitem',
+												'dropdown': true,
+												'text': _UNO('.uno:SetOutline'),
+												'command': '.uno:SetOutline',
+												'accessibility': { focusBack: true, combination: 'DO', de: null }
 											}
 										]
 									},
