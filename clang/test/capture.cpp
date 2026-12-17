@@ -112,6 +112,37 @@ void storedByStdRangesView(std::vector<int> const & v) {
     };
 }
 
+void suppressed(std::function<void()> & f) {
+    auto l1 = [&f](int id) {
+        // good [-coplugin:capture]
+        f = [&id]() { (void)id; };
+    };
+}
+
+void suppressedOnSameLine(std::function<void()> & f) {
+    auto l1 = [&f](int id) {
+        // good
+        f = /* [-coplugin:capture] */ [&id]() { (void)id; };
+    };
+}
+
+void suppressedBySeveralLines(std::function<void()> & f) {
+    auto l1 = [&f](int id) {
+        /* good [-coplugin:capture]
+           (in a comment that spans several lines)
+         */
+        f = [&id]() { (void)id; };
+    };
+}
+
+void suppressedTooEarly(std::function<void()> & f) {
+    auto l1 = [&f](int id) {
+        // [-coplugin:capture]
+        // expected-error@+1 {{function parameter captured by reference, capture by value instead [coplugin:capture]}}
+        f = [&id]() { (void)id; };
+    };
+}
+
 int main() { C c(0); }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

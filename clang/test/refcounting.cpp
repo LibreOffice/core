@@ -32,6 +32,11 @@ int main() {
         // good
         auto d = std::make_shared<D>();
     }
+
+    {
+        // good [-coplugin:refcounting]
+        CheckFileInfo checkFileInfo;
+    }
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

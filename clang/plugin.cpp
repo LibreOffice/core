@@ -17,6 +17,7 @@
 #include <clang/ASTMatchers/ASTMatchers.h>
 #include <clang/Frontend/CompilerInstance.h>
 #include <clang/Frontend/FrontendPluginRegistry.h>
+#include <clang/Lex/Lexer.h>
 
 using namespace clang;
 
@@ -33,6 +34,47 @@ clang::DiagnosticBuilder report(clang::ASTContext* context, const std::string& s
         level = clang::DiagnosticIDs::Level::Error;
     std::string formatString = string + " [coplugin:" + category + "]";
     return engine.Report(location, engine.getDiagnosticIDs()->getCustomDiagID(level, formatString));
+}
+
+// Whether a comment that contains "[-coplugin:<category>]" ends on the line of the location, before
+// it, or on the line before that (same as the [-loplugin:<name>] comments of the engine's
+// loplugin):
+bool isSuppressed(
+    clang::ASTContext & context, clang::SourceLocation location, std::string const & category)
+{
+    auto const & sourceManager = context.getSourceManager();
+    auto const [file, offset] = sourceManager.getDecomposedLoc(
+        sourceManager.getSpellingLoc(location));
+    bool invalid = false;
+    auto const line = sourceManager.getLineNumber(file, offset, &invalid);
+    if (invalid) {
+        return false;
+    }
+    auto const buffer = sourceManager.getBufferData(file, &invalid);
+    if (invalid) {
+        return false;
+    }
+    auto const begin = sourceManager.getFileOffset(
+        sourceManager.translateLineCol(file, line == 1 ? 1 : line - 1, 1));
+    // Lex from the start of the file (as a comment that spans several lines can start earlier):
+    clang::Lexer lexer(
+        sourceManager.getLocForStartOfFile(file), context.getLangOpts(), buffer.begin(),
+        buffer.begin(), buffer.end());
+    lexer.SetCommentRetentionState(true);
+    auto const label = "[-coplugin:" + category + "]";
+    for (;;) {
+        clang::Token token;
+        lexer.LexFromRawLexer(token);
+        auto const tokenOffset = sourceManager.getFileOffset(token.getLocation());
+        if (token.is(clang::tok::eof) || tokenOffset >= offset) {
+            return false;
+        }
+        if (token.is(clang::tok::comment) && tokenOffset + token.getLength() > begin
+            && buffer.substr(tokenOffset, token.getLength()).contains(label))
+        {
+            return true;
+        }
+    }
 }
 
 /// Finds uses of lambda captures where the variable is captured by reference, but the variable is a
@@ -253,6 +295,10 @@ public:
                 continue;
             }
 
+            if (isSuppressed(*result.Context, capture.getLocation(), "capture")) {
+                continue;
+            }
+
             if (!onlyCalled) {
                 onlyCalled = isOnlyCalled(*result.Context, lambdaExpr, lambdaExpr->getType(), true);
             }
@@ -293,6 +339,9 @@ public:
         {
             return;
         }
+        if (isSuppressed(*result.Context, varDecl->getLocation(), "refcounting")) {
+            return;
+        }
 
         clang::SourceRange range(varDecl->getLocation());
         clang::SourceLocation location(range.getBegin());
@@ -324,6 +373,9 @@ public:
         clang::SourceManager& sourceManager = result.Context->getSourceManager();
         if (sourceManager.isInSystemHeader(fieldDecl->getLocation()))
         {
+            return;
+        }
+        if (isSuppressed(*result.Context, fieldDecl->getLocation(), "socketPoll")) {
             return;
         }
         auto recordDecl = fieldDecl->getParent();

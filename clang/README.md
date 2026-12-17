@@ -12,6 +12,13 @@ make -C clang
 
 and only then build the actual code.
 
+## Suppressing a warning
+
+When a check reports code that is fine, a comment that contains `[-coplugin:<name>]` (e.g.
+`[-coplugin:capture]`) suppresses that warning, when it ends on the reported line before the
+reported code, or on the line before that, same as the `[-loplugin:<name>]` comments of the engine's
+loplugin.  The comment should also say why the code is fine.
+
 ## Testing
 
 To run the automated tests:

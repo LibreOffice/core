@@ -1735,8 +1735,10 @@ QVariant Bridge::cool(const QString& messageStr)
                                      coda::hostDisplayUriForPath(filePath));
 
                              openInPlaceOfStarter(_owner,
-                                                  [&, filePaths]()
+                                                  [&]()
                                                   {
+                                                      // openInPlaceOfStarter calls this only before
+                                                      // it returns [-coplugin:capture]:
                                                       coda::openFiles(filePaths, displayUris);
                                                       return true;
                                                   });
