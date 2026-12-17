@@ -17,8 +17,7 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-#ifndef INCLUDED_UNOTOOLS_ACCESSIBLERELATIONSETHELPER_HXX
-#define INCLUDED_UNOTOOLS_ACCESSIBLERELATIONSETHELPER_HXX
+#pragma once
 
 #include <unotools/unotoolsdllapi.h>
 
@@ -68,8 +67,6 @@ private:
     /// The implementation of this helper interface.
     std::vector<css::accessibility::AccessibleRelation> maRelations;
 };
-}
-//... namespace utl .......................................................
-#endif
+} // namespace utl
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
