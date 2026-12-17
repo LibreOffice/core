@@ -982,7 +982,8 @@ public class LOActivity extends AppCompatActivity {
             public void run() {
                 InputStream inputStream = null;
                 OutputStream outputStream = null;
-                // CSV files need a .csv suffix to be opened in Calc.
+                // The temporary copy keeps the extension of the document. A CSV file needs its .csv
+                // suffix to open in Calc, and a damaged package gets its type from the extension.
                 String suffix = null;
                 @Nullable String intentType = mActivity.getIntent().getType();
                 if (mActivity.getIntent().getType() == null) {
@@ -997,6 +998,8 @@ public class LOActivity extends AppCompatActivity {
                     suffix = ".xls";
                 else if ("application/vnd.ms-powerpoint".equals(intentType))
                     suffix = ".ppt";
+                else
+                    suffix = getFileNameSuffix();
                 try {
                     try {
                         Uri uri = mActivity.getIntent().getData();
@@ -2159,6 +2162,23 @@ public class LOActivity extends AppCompatActivity {
                 filename = filename.substring(0, dot);
         }
         return filename;
+    }
+
+    /**
+     * Returns the extension of the document's display name with its leading dot, such as ".odp",
+     * or null when the name has no extension made of letters and digits only.
+     */
+    private @Nullable String getFileNameSuffix() {
+        String filename = getFileName(true);
+        if (filename == null)
+            return null;
+        int dot = filename.lastIndexOf('.');
+        if (dot <= 0)
+            return null;
+        String suffix = filename.substring(dot);
+        if (!suffix.matches("\\.[A-Za-z0-9]{1,16}"))
+            return null;
+        return suffix;
     }
 
     /**
