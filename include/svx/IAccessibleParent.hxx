@@ -24,7 +24,7 @@
 #include <tools/long.hxx>
 
 namespace accessibility { class AccessibleControlShape; }
-namespace com::sun::star::accessibility { class XAccessible; }
+namespace comphelper { class OAccessible; }
 namespace com::sun::star::beans { class XPropertySet; }
 namespace com::sun::star::drawing { class XShape; }
 
@@ -91,9 +91,11 @@ public:
 
     //Return a raw pointer here rather than a reference, so that subclasses can override and return a subtype pointer.
     /// @throws css::uno::RuntimeException
-    virtual css::accessibility::XAccessible*
-        GetAccessibleCaption (const css::uno::Reference<
-            css::drawing::XShape>&){return nullptr;};
+    virtual comphelper::OAccessible*
+    GetAccessibleCaption(const css::uno::Reference<css::drawing::XShape>&)
+    {
+        return nullptr;
+    };
 
     virtual bool IsDocumentSelAll(){ return false; }
 };

@@ -2840,8 +2840,8 @@ bool SwAccessibleMap::ReplaceChild (
     return nullptr;
 }
 
-XAccessible*
-    SwAccessibleMap::GetAccessibleCaption (const css::uno::Reference< css::drawing::XShape >&)
+comphelper::OAccessible*
+SwAccessibleMap::GetAccessibleCaption(const css::uno::Reference<css::drawing::XShape>&)
 {
     return nullptr;
 }
