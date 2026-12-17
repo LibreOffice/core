@@ -29,7 +29,10 @@
 #include <comphelper/processfactory.hxx>
 #include <comphelper/diagnose_ex.hxx>
 #include <unotools/streamwrap.hxx>
+#include <xmloff/namespacemap.hxx>
 #include <xmloff/xmlexp.hxx>
+#include <xmloff/xmlnamespace.hxx>
+#include <xmloff/xmltoken.hxx>
 #include <editeng/unoedsrc.hxx>
 #include <editeng/unofored.hxx>
 #include <editeng/unotext.hxx>
@@ -262,6 +265,11 @@ SvxXMLTextExportComponent::SvxXMLTextExportComponent(
 :   SvXMLExport( xContext, u""_ustr, /*rFileName*/u""_ustr, xHandler, static_cast<frame::XModel*>(new SvxSimpleUnoModel()), FieldUnit::CM,
     SvXMLExportFlags::OASIS  |  SvXMLExportFlags::AUTOSTYLES  |  SvXMLExportFlags::CONTENT  |  SvXMLExportFlags::EMBEDDED )
 {
+    // The header, footer and date and time fields of Impress are written as presentation elements.
+    GetNamespaceMap_().Add(xmloff::token::GetXMLToken(xmloff::token::XML_NP_PRESENTATION),
+                           xmloff::token::GetXMLToken(xmloff::token::XML_N_PRESENTATION),
+                           XML_NAMESPACE_PRESENTATION);
+
     SvxEditEngineSource aEditSource( pEditEngine );
 
     static const SfxItemPropertyMapEntry SvxXMLTextExportComponentPropertyMap[] =

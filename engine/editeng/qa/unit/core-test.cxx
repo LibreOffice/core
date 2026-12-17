@@ -161,6 +161,9 @@ public:
     /// Test Copy/Paste using Legacy Format
     void testCopyPaste();
 
+    /// Copied text keeps the header, footer and date and time placeholder fields of Impress.
+    void testCopyKeepsPresentationFields();
+
     /// Test that copied list paragraphs keep their bullets and numbers as plain text
     void testCopyListAsPlainText();
 
@@ -290,6 +293,7 @@ public:
     CPPUNIT_TEST(testHyperlinkSpanJustifiedLikeText);
     CPPUNIT_TEST(testHyperlinkSpanLegacyRigidInJustifiedText);
     CPPUNIT_TEST(testCopyPaste);
+    CPPUNIT_TEST(testCopyKeepsPresentationFields);
     CPPUNIT_TEST(testCopyListAsPlainText);
     CPPUNIT_TEST(testHTMLPaste);
     CPPUNIT_TEST(testHTMLFragmentPaste);
@@ -1330,6 +1334,37 @@ void Test::testCopyPaste()
     // Assert changes
     CPPUNIT_ASSERT_EQUAL(aTextLen + aTextLen, rDoc.GetTextLen());
     CPPUNIT_ASSERT_EQUAL(OUString(aText + aText), rDoc.GetParaAsString(sal_Int32(0)));
+}
+
+void Test::testCopyKeepsPresentationFields()
+{
+    // Given a paragraph with a header, a footer and a date and time field:
+    EditEngine aEditEngine(mpItemPool.get());
+    aEditEngine.SetText(u"x"_ustr);
+    aEditEngine.QuickInsertField(SvxFieldItem(SvxHeaderField(), EE_FEATURE_FIELD),
+                                 ESelection(0, 1, 0, 1));
+    aEditEngine.QuickInsertField(SvxFieldItem(SvxFooterField(), EE_FEATURE_FIELD),
+                                 ESelection(0, 2, 0, 2));
+    aEditEngine.QuickInsertField(SvxFieldItem(SvxDateTimeField(), EE_FEATURE_FIELD),
+                                 ESelection(0, 3, 0, 3));
+    CPPUNIT_ASSERT_EQUAL(size_t(3), aEditEngine.GetFieldInfo(0).size());
+
+    // When the whole paragraph is copied:
+    EditDoc& rDoc = aEditEngine.GetEditDoc();
+    uno::Reference<datatransfer::XTransferable> xData
+        = aEditEngine.CreateTransferable(ESelection(0, 0, 0, rDoc.GetObject(0).Len()));
+
+    // Then the ODF text of the copy has the three fields as elements of the presentation
+    // namespace:
+    datatransfer::DataFlavor aFlavor;
+    SotExchange::GetFormatDataFlavor(SotClipboardFormatId::EDITENGINE_ODF_TEXT_FLAT, aFlavor);
+    CPPUNIT_ASSERT(xData->isDataFlavorSupported(aFlavor));
+    uno::Sequence<sal_Int8> aBytes;
+    xData->getTransferData(aFlavor) >>= aBytes;
+    OString aXml(reinterpret_cast<const char*>(aBytes.getConstArray()), aBytes.getLength());
+    CPPUNIT_ASSERT_MESSAGE(aXml.getStr(), aXml.indexOf("<presentation:header") >= 0);
+    CPPUNIT_ASSERT_MESSAGE(aXml.getStr(), aXml.indexOf("<presentation:footer") >= 0);
+    CPPUNIT_ASSERT_MESSAGE(aXml.getStr(), aXml.indexOf("<presentation:date-time") >= 0);
 }
 
 void Test::testCopyListAsPlainText()
