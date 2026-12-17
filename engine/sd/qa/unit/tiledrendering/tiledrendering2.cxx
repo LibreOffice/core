@@ -2589,17 +2589,18 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkUpdateSection)
     SdDrawDocument* pDoc = pXImpressDocument->GetDoc();
     const OUString aSectionId = insertLinkedSection(*pXImpressDocument, aSectionDeck.GetURL());
 
-    // The second slide is edited here, and the update replaces it all the same.
+    // The second slide is renamed here with no undo step, which is no edit, so the update replaces
+    // it with its revised source slide.
     pDoc->GetSdPage(3, PageKind::Standard)->SetName(u"Edited here"_ustr);
 
     SfxUndoManager* pUndoManager = pDoc->GetDocSh()->GetUndoManager();
     const size_t nUndoActions = pUndoManager->GetUndoActionCount();
 
-    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(3),
-                         pXImpressDocument->refreshSlideLink(
-                             u"section"_ustr, aSectionId, u"Q3 deck.odp"_ustr,
-                             aUpdatedDeck.GetURL(), u"2026-10-22T10:00:00Z"_ustr,
-                             u"Opening, revised"_ustr));
+    CPPUNIT_ASSERT_EQUAL(
+        static_cast<sal_Int32>(2),
+        pXImpressDocument->refreshSlideLink(u"section"_ustr, aSectionId, u"Q3 deck.odp"_ustr,
+                                            aUpdatedDeck.GetURL(), u"2026-10-22T10:00:00Z"_ustr,
+                                            u"Opening, revised"_ustr));
 
     CPPUNIT_ASSERT_EQUAL(sal_uInt16(5), pDoc->GetSdPageCount(PageKind::Standard));
     CPPUNIT_ASSERT_EQUAL(u"TargetOne"_ustr, pDoc->GetSdPage(0, PageKind::Standard)->GetName());
@@ -2680,10 +2681,10 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkUpdateSectionInMiddle)
         = insertLinkedSection(*pXImpressDocument, aSectionDeck.GetURL(), /*nAt=*/1);
     sd::SlideSectionManager& rSections = pDoc->GetSectionManager();
 
-    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(3),
-                         pXImpressDocument->refreshSlideLink(
-                             u"section"_ustr, aSectionId, u"Q3 deck.odp"_ustr,
-                             aUpdatedDeck.GetURL(), OUString(), OUString()));
+    CPPUNIT_ASSERT_EQUAL(
+        static_cast<sal_Int32>(2),
+        pXImpressDocument->refreshSlideLink(u"section"_ustr, aSectionId, u"Q3 deck.odp"_ustr,
+                                            aUpdatedDeck.GetURL(), OUString(), OUString()));
     CPPUNIT_ASSERT_EQUAL(sal_uInt16(5), pDoc->GetSdPageCount(PageKind::Standard));
     CPPUNIT_ASSERT_EQUAL(u"TargetOne"_ustr, pDoc->GetSdPage(0, PageKind::Standard)->GetName());
     CPPUNIT_ASSERT_EQUAL(u"Source two, revised"_ustr, getSlideText(*pDoc, 1));
@@ -2737,7 +2738,7 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkUpdateSectionKeepsLocalN
     sd::SlideSectionManager& rSections = pXImpressDocument->GetDoc()->GetSectionManager();
     rSections.RenameSection(0, u"Our opening"_ustr);
 
-    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(3),
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(2),
                          pXImpressDocument->refreshSlideLink(
                              u"section"_ustr, aSectionId, u"Q3 deck.odp"_ustr,
                              aUpdatedDeck.GetURL(), OUString(), u"Opening, revised"_ustr));
@@ -3366,8 +3367,9 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkUpdateMakesEditedSlideUn
     CPPUNIT_ASSERT_EQUAL(aEditedId, getSlideId(*pDoc, 3));
     CPPUNIT_ASSERT(findSlideLink(*pDoc, 3)->mbEdited);
 
-    // The whole section is read again from its source, which holds three slides now.
-    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(3),
+    // The section takes the slides its source section holds now: the revised slide and a new one
+    // are read, and the first slide, which only moved to the end, stays.
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(2),
                          pXImpressDocument->refreshSlideLink(
                              u"section"_ustr, aSectionId, u"Q3 deck.odp"_ustr,
                              aUpdatedDeck.GetURL(), u"2026-10-22T10:00:00Z"_ustr, OUString()));
@@ -3414,14 +3416,13 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkUpdateLeavesEditedSlideO
     // The section takes the third slide of its source section, and the edited slide stays.
     CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(1),
                          pXImpressDocument->refreshSlideLink(
-                             u"section"_ustr, aSectionId, u"Q3 deck.odp"_ustr,
-                             aSourceDeck.GetURL(), u"2026-10-23T10:00:00Z"_ustr, OUString()));
+                             u"section"_ustr, aSectionId, u"Q3 deck.odp"_ustr, aSourceDeck.GetURL(),
+                             u"2026-10-23T10:00:00Z"_ustr, OUString()));
     CPPUNIT_ASSERT_EQUAL(sal_uInt16(5), pDoc->GetSdPageCount(PageKind::Standard));
     CPPUNIT_ASSERT_EQUAL(aEditedId, getSlideId(*pDoc, 3));
     CPPUNIT_ASSERT(findSlideLink(*pDoc, 3)->mbEdited);
     CPPUNIT_ASSERT(isListedAsEdited(*pXImpressDocument, aEditedId));
-    CPPUNIT_ASSERT_EQUAL(u"2026-10-23T10:00:00Z"_ustr,
-                         findSlideLink(*pDoc, 3)->maLastModifiedTime);
+    CPPUNIT_ASSERT_EQUAL(u"2026-10-23T10:00:00Z"_ustr, findSlideLink(*pDoc, 3)->maLastModifiedTime);
 }
 
 // Unlinking a section leaves each of its slides linked on its own, the edited one still marked.
@@ -5454,6 +5455,439 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkEditMarksSlideUnderPrese
     CPPUNIT_ASSERT(findSlideLink(*pDoc, 3));
     CPPUNIT_ASSERT(findSlideLink(*pDoc, 3)->mbEdited);
     CPPUNIT_ASSERT(isListedAsEdited(*pXImpressDocument, aEditedId));
+}
+
+// An update of a section that keeps an edited slide leaves that slide as it is, still edited, in
+// the place its source slide has in the source now, and replaces the other slides. The section and
+// the kept slide are up to date afterwards. Undo gives the old slides, links and marks back.
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkUpdateSectionKeepsEditedSlide)
+{
+    // The source section holds the first two slides of the source deck, and later the second
+    // slide revised, a new slide, and the first slide moved to the end.
+    utl::TempFileNamed aSectionDeck(u"", true, u".odp");
+    aSectionDeck.EnableKillingFile();
+    loadFromURL(
+        m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-unnamed-source.fodp"));
+    exportSlides(mxComponent, { 0, 1 }, aSectionDeck.GetURL());
+    utl::TempFileNamed aUpdatedDeck(u"", true, u".odp");
+    aUpdatedDeck.EnableKillingFile();
+    loadFromURL(
+        m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-section-update-source.fodp"));
+    exportSlides(mxComponent, {}, aUpdatedDeck.GetURL());
+
+    loadFromURL(m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-target.odp"));
+    SdXImpressDocument* pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    pXImpressDocument->initializeForTiledRendering({});
+    SdDrawDocument* pDoc = pXImpressDocument->GetDoc();
+    const OUString aSectionId = insertLinkedSection(*pXImpressDocument, aSectionDeck.GetURL());
+    sd::SlideSectionManager& rSections = pDoc->GetSectionManager();
+
+    // The second slide of the section is edited here.
+    editSlide(*pXImpressDocument, 3);
+    const OUString aKeptId = getSlideId(*pDoc, 3);
+    const OUString aFirstId = getSlideId(*pDoc, 2);
+    SfxUndoManager* pUndoManager = pDoc->GetDocSh()->GetUndoManager();
+    const size_t nUndoActions = pUndoManager->GetUndoActionCount();
+
+    // The new slide of the source section is read, the first slide, which only moved to the end,
+    // stays, and none is left out.
+    std::vector<OString> aNotUpdated;
+    CPPUNIT_ASSERT_EQUAL(
+        static_cast<sal_Int32>(1),
+        pXImpressDocument->refreshSlideLink(u"section"_ustr, aSectionId, u"Q3 deck.odp"_ustr,
+                                            aUpdatedDeck.GetURL(), u"2026-10-22T10:00:00Z"_ustr,
+                                            OUString(), &aNotUpdated, false, { aKeptId }));
+    CPPUNIT_ASSERT(aNotUpdated.empty());
+
+    // The kept slide stands first, where the source has its source slide now, with the content
+    // it had here.
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(5), pDoc->GetSdPageCount(PageKind::Standard));
+    CPPUNIT_ASSERT_EQUAL(aKeptId, getSlideId(*pDoc, 2));
+    CPPUNIT_ASSERT_EQUAL(u"Source two"_ustr, getSlideText(*pDoc, 2));
+    CPPUNIT_ASSERT_EQUAL(u"Source four"_ustr, getSlideText(*pDoc, 3));
+    CPPUNIT_ASSERT_EQUAL(u"Source one"_ustr, getSlideText(*pDoc, 4));
+    CPPUNIT_ASSERT_EQUAL(aFirstId, getSlideId(*pDoc, 4));
+
+    // The kept slide is still edited and still follows its source slide, and the two fresh
+    // slides are not edited. All three are as up to date as the section.
+    const sd::SlideLinkRecord* pKept = findSlideLink(*pDoc, 2);
+    CPPUNIT_ASSERT(pKept);
+    CPPUNIT_ASSERT(pKept->mbEdited);
+    CPPUNIT_ASSERT(isListedAsEdited(*pXImpressDocument, aKeptId));
+    CPPUNIT_ASSERT_EQUAL(u"{22222222-2222-2222-2222-222222222222}"_ustr, pKept->maSourceId);
+    for (sal_uInt16 nSlide = 2; nSlide < 5; ++nSlide)
+    {
+        const sd::SlideLinkRecord* pSlide = findSlideLink(*pDoc, nSlide);
+        CPPUNIT_ASSERT(pSlide);
+        CPPUNIT_ASSERT_EQUAL(nSlide == 2, pSlide->mbEdited);
+        CPPUNIT_ASSERT_EQUAL(u"2026-10-22T10:00:00Z"_ustr, pSlide->maLastModifiedTime);
+        CPPUNIT_ASSERT_EQUAL(aSectionId, pDoc->GetSlideLinkManager().GetParent(*pSlide));
+    }
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1), rSections.GetSectionCount());
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(2), rSections.GetSection(0).mnStartIndex);
+    const sd::SlideLinkRecord* pSection = findSectionLink(*pDoc, 0);
+    CPPUNIT_ASSERT(pSection);
+    CPPUNIT_ASSERT_EQUAL(u"2026-10-22T10:00:00Z"_ustr, pSection->maLastModifiedTime);
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(3), pSection->maSlides.size());
+    CPPUNIT_ASSERT(bool(rSections.GetSectionPageGuids(0) == pSection->maSlides));
+
+    // One undo brings the old slides back in their old order, the kept slide edited as before
+    // and its link as old as the section.
+    CPPUNIT_ASSERT_EQUAL(nUndoActions + 1, pUndoManager->GetUndoActionCount());
+    pUndoManager->Undo();
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(4), pDoc->GetSdPageCount(PageKind::Standard));
+    CPPUNIT_ASSERT_EQUAL(aFirstId, getSlideId(*pDoc, 2));
+    CPPUNIT_ASSERT_EQUAL(aKeptId, getSlideId(*pDoc, 3));
+    CPPUNIT_ASSERT(!findSlideLink(*pDoc, 2)->mbEdited);
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 3)->mbEdited);
+    CPPUNIT_ASSERT_EQUAL(u"2026-10-20T09:15:00Z"_ustr, findSlideLink(*pDoc, 3)->maLastModifiedTime);
+    CPPUNIT_ASSERT_EQUAL(u"2026-10-20T09:15:00Z"_ustr,
+                         findSectionLink(*pDoc, 0)->maLastModifiedTime);
+
+    // Redo keeps the slide again.
+    pUndoManager->Redo();
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(5), pDoc->GetSdPageCount(PageKind::Standard));
+    CPPUNIT_ASSERT_EQUAL(aKeptId, getSlideId(*pDoc, 2));
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 2)->mbEdited);
+    CPPUNIT_ASSERT_EQUAL(u"Source four"_ustr, getSlideText(*pDoc, 3));
+    CPPUNIT_ASSERT(!findSlideLink(*pDoc, 3)->mbEdited);
+    CPPUNIT_ASSERT(findSectionLink(*pDoc, 0));
+}
+
+// A kept slide whose source slide the source section no longer holds stays in the section,
+// directly after the slide that takes the place of the slide that stood before it.
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkUpdateSectionKeepsSlideWithNoSourceSlide)
+{
+    // The source section holds the second and the third slide of the source deck, and later the
+    // second slide revised, a new slide and the first slide, and the third slide no more.
+    utl::TempFileNamed aSectionDeck(u"", true, u".odp");
+    aSectionDeck.EnableKillingFile();
+    loadFromURL(
+        m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-unnamed-source.fodp"));
+    exportSlides(mxComponent, { 1, 2 }, aSectionDeck.GetURL());
+    utl::TempFileNamed aUpdatedDeck(u"", true, u".odp");
+    aUpdatedDeck.EnableKillingFile();
+    loadFromURL(
+        m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-section-update-source.fodp"));
+    exportSlides(mxComponent, {}, aUpdatedDeck.GetURL());
+
+    loadFromURL(m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-target.odp"));
+    SdXImpressDocument* pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    pXImpressDocument->initializeForTiledRendering({});
+    SdDrawDocument* pDoc = pXImpressDocument->GetDoc();
+    const OUString aSectionId = insertLinkedSection(*pXImpressDocument, aSectionDeck.GetURL());
+    CPPUNIT_ASSERT_EQUAL(u"Source three"_ustr, getSlideText(*pDoc, 3));
+
+    editSlide(*pXImpressDocument, 3);
+    const OUString aKeptId = getSlideId(*pDoc, 3);
+
+    std::vector<OString> aNotUpdated;
+    CPPUNIT_ASSERT_EQUAL(
+        static_cast<sal_Int32>(3),
+        pXImpressDocument->refreshSlideLink(u"section"_ustr, aSectionId, u"Q3 deck.odp"_ustr,
+                                            aUpdatedDeck.GetURL(), u"2026-10-22T10:00:00Z"_ustr,
+                                            OUString(), &aNotUpdated, false, { aKeptId }));
+    CPPUNIT_ASSERT(aNotUpdated.empty());
+
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(6), pDoc->GetSdPageCount(PageKind::Standard));
+    CPPUNIT_ASSERT_EQUAL(u"Source two, revised"_ustr, getSlideText(*pDoc, 2));
+    CPPUNIT_ASSERT_EQUAL(aKeptId, getSlideId(*pDoc, 3));
+    CPPUNIT_ASSERT_EQUAL(u"Source three"_ustr, getSlideText(*pDoc, 3));
+    CPPUNIT_ASSERT_EQUAL(u"Source four"_ustr, getSlideText(*pDoc, 4));
+    CPPUNIT_ASSERT_EQUAL(u"Source one"_ustr, getSlideText(*pDoc, 5));
+
+    // The kept slide is still linked to the slide the source no longer holds in the section,
+    // edited, under the section, which spans all four slides.
+    const sd::SlideLinkRecord* pKept = findSlideLink(*pDoc, 3);
+    CPPUNIT_ASSERT(pKept);
+    CPPUNIT_ASSERT(pKept->mbEdited);
+    CPPUNIT_ASSERT_EQUAL(u"{33333333-3333-3333-3333-333333333333}"_ustr, pKept->maSourceId);
+    CPPUNIT_ASSERT_EQUAL(aSectionId, pDoc->GetSlideLinkManager().GetParent(*pKept));
+    const sd::SlideLinkRecord* pSection = findSectionLink(*pDoc, 0);
+    CPPUNIT_ASSERT(pSection);
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(4), pSection->maSlides.size());
+    CPPUNIT_ASSERT_EQUAL(u"2026-10-22T10:00:00Z"_ustr, pSection->maLastModifiedTime);
+
+    pDoc->GetDocSh()->GetUndoManager()->Undo();
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(4), pDoc->GetSdPageCount(PageKind::Standard));
+    CPPUNIT_ASSERT_EQUAL(u"Source two"_ustr, getSlideText(*pDoc, 2));
+    CPPUNIT_ASSERT_EQUAL(aKeptId, getSlideId(*pDoc, 3));
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 3)->mbEdited);
+}
+
+// An update that names a slide to keep which is not an edited slide under the link is refused,
+// and the document stays as it is.
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkUpdateKeepNeedsEditedSlideUnderLink)
+{
+    utl::TempFileNamed aSectionDeck(u"", true, u".odp");
+    aSectionDeck.EnableKillingFile();
+    loadFromURL(
+        m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-unnamed-source.fodp"));
+    exportSlides(mxComponent, { 0, 1 }, aSectionDeck.GetURL());
+    utl::TempFileNamed aUpdatedDeck(u"", true, u".odp");
+    aUpdatedDeck.EnableKillingFile();
+    loadFromURL(
+        m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-section-update-source.fodp"));
+    exportSlides(mxComponent, {}, aUpdatedDeck.GetURL());
+
+    loadFromURL(m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-target.odp"));
+    SdXImpressDocument* pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    pXImpressDocument->initializeForTiledRendering({});
+    SdDrawDocument* pDoc = pXImpressDocument->GetDoc();
+    const OUString aSectionId = insertLinkedSection(*pXImpressDocument, aSectionDeck.GetURL());
+    editSlide(*pXImpressDocument, 3);
+    const OUString aUneditedId = getSlideId(*pDoc, 2);
+    const OUString aEditedId = getSlideId(*pDoc, 3);
+    SfxUndoManager* pUndoManager = pDoc->GetDocSh()->GetUndoManager();
+    const size_t nUndoActions = pUndoManager->GetUndoActionCount();
+
+    const auto aUpdate
+        = [&](const OUString& rUnit, const OUString& rId, const std::vector<OUString>& rKeepSlides)
+    {
+        return pXImpressDocument->refreshSlideLink(
+            rUnit, rId, u"Q3 deck.odp"_ustr, aUpdatedDeck.GetURL(), u"2026-10-22T10:00:00Z"_ustr,
+            OUString(), nullptr, false, rKeepSlides);
+    };
+    // A slide of the section that nobody edited, alone and next to the edited one.
+    CPPUNIT_ASSERT_EQUAL(sd::SlideLinkManager::KeepRefused,
+                         aUpdate(u"section"_ustr, aSectionId, { aUneditedId }));
+    CPPUNIT_ASSERT_EQUAL(sd::SlideLinkManager::KeepRefused,
+                         aUpdate(u"section"_ustr, aSectionId, { aEditedId, aUneditedId }));
+    // A slide outside the section, and a name that is no identifier.
+    CPPUNIT_ASSERT_EQUAL(sd::SlideLinkManager::KeepRefused,
+                         aUpdate(u"section"_ustr, aSectionId, { getSlideId(*pDoc, 0) }));
+    CPPUNIT_ASSERT_EQUAL(sd::SlideLinkManager::KeepRefused,
+                         aUpdate(u"section"_ustr, aSectionId, { u"slide 4"_ustr }));
+    // The update of the other slide alone does not reach the edited slide.
+    CPPUNIT_ASSERT_EQUAL(sd::SlideLinkManager::KeepRefused,
+                         aUpdate(u"slide"_ustr, aUneditedId, { aEditedId }));
+    // The update of the whole source refuses the same way.
+    CPPUNIT_ASSERT_EQUAL(sd::SlideLinkManager::KeepRefused,
+                         pXImpressDocument->refreshSlideLinks(
+                             u"Q3 deck.odp"_ustr, aUpdatedDeck.GetURL(),
+                             u"2026-10-22T10:00:00Z"_ustr, nullptr, false, { aUneditedId }));
+
+    CPPUNIT_ASSERT_EQUAL(nUndoActions, pUndoManager->GetUndoActionCount());
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(4), pDoc->GetSdPageCount(PageKind::Standard));
+    CPPUNIT_ASSERT_EQUAL(aUneditedId, getSlideId(*pDoc, 2));
+    CPPUNIT_ASSERT_EQUAL(aEditedId, getSlideId(*pDoc, 3));
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 3)->mbEdited);
+    CPPUNIT_ASSERT_EQUAL(u"2026-10-20T09:15:00Z"_ustr,
+                         findSectionLink(*pDoc, 0)->maLastModifiedTime);
+
+    // The update of the whole source keeps the edited slide of the section.
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(1),
+                         pXImpressDocument->refreshSlideLinks(
+                             u"Q3 deck.odp"_ustr, aUpdatedDeck.GetURL(),
+                             u"2026-10-22T10:00:00Z"_ustr, nullptr, false, { aEditedId }));
+    CPPUNIT_ASSERT_EQUAL(aEditedId, getSlideId(*pDoc, 2));
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 2)->mbEdited);
+    CPPUNIT_ASSERT_EQUAL(nUndoActions + 1, pUndoManager->GetUndoActionCount());
+}
+
+// An update that keeps an edited slide linked on its own replaces nothing. The slide stays
+// edited, and its link is as up to date as the source.
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkUpdateKeepsEditedSlideLinkedOnItsOwn)
+{
+    loadFromURL(m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-target.odp"));
+    SdXImpressDocument* pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    pXImpressDocument->initializeForTiledRendering({});
+    SdDrawDocument* pDoc = pXImpressDocument->GetDoc();
+
+    // One slide of the source deck is inserted as a link, and somebody edits it here.
+    const OUString aSourceUrl
+        = m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-source.odp");
+    CPPUNIT_ASSERT(pXImpressDocument->insertPagesFromFile(
+        aSourceUrl, "{\"slides\":[0],\"at\":1,\"link\":true,\"source\":\"Q3 deck.odp\"}"_ostr));
+    editSlide(*pXImpressDocument, 1);
+    const OUString aEditedId = getSlideId(*pDoc, 1);
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 1)->mbEdited);
+
+    CPPUNIT_ASSERT_EQUAL(
+        static_cast<sal_Int32>(0),
+        pXImpressDocument->refreshSlideLinks(
+            u"Q3 deck.odp"_ustr,
+            m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-link-source-changed.odp"),
+            u"2026-11-04T10:00:00Z"_ustr, nullptr, false, { aEditedId }));
+    CPPUNIT_ASSERT_EQUAL(aEditedId, getSlideId(*pDoc, 1));
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 1)->mbEdited);
+    CPPUNIT_ASSERT_EQUAL(u"2026-11-04T10:00:00Z"_ustr, findSlideLink(*pDoc, 1)->maLastModifiedTime);
+}
+
+// An update of a whole presentation that keeps edited slides puts a kept slide into the section
+// the source has its source slide in now, and a kept slide the source no longer holds after the
+// slide that stood before it. Undo gives the old slides and sections back, and redo the updated
+// ones.
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkUpdatePresentationKeepsEditedSlides)
+{
+    loadFromURL(m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-target.odp"));
+    SdXImpressDocument* pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    pXImpressDocument->initializeForTiledRendering({});
+    SdDrawDocument* pDoc = pXImpressDocument->GetDoc();
+    sd::SlideSectionManager& rSections = pDoc->GetSectionManager();
+    sd::SlideLinkManager& rLinks = pDoc->GetSlideLinkManager();
+
+    // The presentation holds one slide outside any section, Opening with two slides and Closing
+    // with one.
+    const OUString aPresentationId = insertLinkedPresentation(
+        *pXImpressDocument,
+        m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-presentation.odp"));
+    const OUString aOpeningId = rSections.GetSection(1).maId;
+    const OUString aChangedUrl = m_directories.getURLFromSrc(
+        gSlideImportDataDir, u"slide-import-presentation-changed.odp");
+
+    // The first slide of Opening and the slide of Closing are edited here.
+    editSlide(*pXImpressDocument, 3);
+    editSlide(*pXImpressDocument, 5);
+    const OUString aOpeningSlideId = getSlideId(*pDoc, 3);
+    const OUString aClosingSlideId = getSlideId(*pDoc, 5);
+    SfxUndoManager* pUndoManager = pDoc->GetDocSh()->GetUndoManager();
+    const size_t nUndoActions = pUndoManager->GetUndoActionCount();
+
+    // The changed file holds the loose slide and Opening with its first slide, both revised,
+    // Opening renamed Kickoff, no Closing, and a new section Wrap-up with two slides. Three of
+    // its four slides are read.
+    std::vector<OString> aNotUpdated;
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(3),
+                         pXImpressDocument->refreshSlideLink(
+                             u"presentation"_ustr, aPresentationId, u"Q3 deck.odp"_ustr,
+                             aChangedUrl, u"2026-11-04T10:00:00Z"_ustr, OUString(), &aNotUpdated,
+                             false, { aOpeningSlideId, aClosingSlideId }));
+    CPPUNIT_ASSERT(aNotUpdated.empty());
+
+    // The kept slide of Opening is in Kickoff with the content it had here, and the slide of
+    // Closing follows it there, because the slide that stood between them is gone.
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(7), pDoc->GetSdPageCount(PageKind::Standard));
+    CPPUNIT_ASSERT_EQUAL(u"Intro text, revised"_ustr, getSlideText(*pDoc, 2));
+    CPPUNIT_ASSERT_EQUAL(aOpeningSlideId, getSlideId(*pDoc, 3));
+    CPPUNIT_ASSERT_EQUAL(u"Opening one"_ustr, getSlideText(*pDoc, 3));
+    CPPUNIT_ASSERT_EQUAL(aClosingSlideId, getSlideId(*pDoc, 4));
+    CPPUNIT_ASSERT_EQUAL(u"Closing one"_ustr, getSlideText(*pDoc, 4));
+    CPPUNIT_ASSERT_EQUAL(u"Wrap one"_ustr, getSlideText(*pDoc, 5));
+    CPPUNIT_ASSERT_EQUAL(u"Wrap two"_ustr, getSlideText(*pDoc, 6));
+
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(3), rSections.GetSectionCount());
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(2), rSections.GetSection(0).mnStartIndex);
+    CPPUNIT_ASSERT_EQUAL(u"Kickoff"_ustr, sectionStartingAt(*pDoc, 3));
+    CPPUNIT_ASSERT_EQUAL(aOpeningId, rSections.GetSection(1).maId);
+    CPPUNIT_ASSERT_EQUAL(u"Wrap-up"_ustr, sectionStartingAt(*pDoc, 5));
+
+    // The presentation and its sections hold, up to date, and the kept slides are edited and
+    // as up to date.
+    const sd::SlideLinkRecord* pLink
+        = rLinks.Find(sd::SlideLinkKind::Presentation, aPresentationId);
+    CPPUNIT_ASSERT(pLink);
+    CPPUNIT_ASSERT_EQUAL(u"2026-11-04T10:00:00Z"_ustr, pLink->maLastModifiedTime);
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(5), pLink->maSlides.size());
+    const sd::SlideLinkRecord* pKickoff = findSectionLink(*pDoc, 1);
+    CPPUNIT_ASSERT(pKickoff);
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(2), pKickoff->maSlides.size());
+    for (sal_uInt16 nSlide = 2; nSlide < 7; ++nSlide)
+    {
+        const sd::SlideLinkRecord* pSlide = findSlideLink(*pDoc, nSlide);
+        CPPUNIT_ASSERT(pSlide);
+        CPPUNIT_ASSERT_EQUAL(nSlide == 3 || nSlide == 4, pSlide->mbEdited);
+        CPPUNIT_ASSERT_EQUAL(u"2026-11-04T10:00:00Z"_ustr, pSlide->maLastModifiedTime);
+    }
+
+    // One undo brings the old slides and sections back, the two slides edited as before.
+    CPPUNIT_ASSERT_EQUAL(nUndoActions + 1, pUndoManager->GetUndoActionCount());
+    pUndoManager->Undo();
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(6), pDoc->GetSdPageCount(PageKind::Standard));
+    CPPUNIT_ASSERT_EQUAL(u"Intro text"_ustr, getSlideText(*pDoc, 2));
+    CPPUNIT_ASSERT_EQUAL(aOpeningSlideId, getSlideId(*pDoc, 3));
+    CPPUNIT_ASSERT_EQUAL(u"Opening two"_ustr, getSlideText(*pDoc, 4));
+    CPPUNIT_ASSERT_EQUAL(aClosingSlideId, getSlideId(*pDoc, 5));
+    CPPUNIT_ASSERT_EQUAL(u"Opening"_ustr, sectionStartingAt(*pDoc, 3));
+    CPPUNIT_ASSERT_EQUAL(u"Closing"_ustr, sectionStartingAt(*pDoc, 5));
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 3)->mbEdited);
+    CPPUNIT_ASSERT(!findSlideLink(*pDoc, 4)->mbEdited);
+    CPPUNIT_ASSERT(findSlideLink(*pDoc, 5)->mbEdited);
+    pLink = rLinks.Find(sd::SlideLinkKind::Presentation, aPresentationId);
+    CPPUNIT_ASSERT(pLink);
+    CPPUNIT_ASSERT_EQUAL(u"2026-10-20T09:15:00Z"_ustr, pLink->maLastModifiedTime);
+
+    // A redo gives the updated slides again, with the two kept slides in their places, edited
+    // and up to date.
+    pUndoManager->Redo();
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(7), pDoc->GetSdPageCount(PageKind::Standard));
+    CPPUNIT_ASSERT_EQUAL(u"Intro text, revised"_ustr, getSlideText(*pDoc, 2));
+    CPPUNIT_ASSERT_EQUAL(aOpeningSlideId, getSlideId(*pDoc, 3));
+    CPPUNIT_ASSERT_EQUAL(u"Opening one"_ustr, getSlideText(*pDoc, 3));
+    CPPUNIT_ASSERT_EQUAL(aClosingSlideId, getSlideId(*pDoc, 4));
+    CPPUNIT_ASSERT_EQUAL(u"Closing one"_ustr, getSlideText(*pDoc, 4));
+    CPPUNIT_ASSERT_EQUAL(u"Wrap one"_ustr, getSlideText(*pDoc, 5));
+    CPPUNIT_ASSERT_EQUAL(u"Wrap two"_ustr, getSlideText(*pDoc, 6));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(3), rSections.GetSectionCount());
+    CPPUNIT_ASSERT_EQUAL(u"Kickoff"_ustr, sectionStartingAt(*pDoc, 3));
+    CPPUNIT_ASSERT_EQUAL(u"Wrap-up"_ustr, sectionStartingAt(*pDoc, 5));
+    for (sal_uInt16 nSlide = 2; nSlide < 7; ++nSlide)
+    {
+        const sd::SlideLinkRecord* pSlide = findSlideLink(*pDoc, nSlide);
+        CPPUNIT_ASSERT(pSlide);
+        CPPUNIT_ASSERT_EQUAL(nSlide == 3 || nSlide == 4, pSlide->mbEdited);
+        CPPUNIT_ASSERT_EQUAL(u"2026-11-04T10:00:00Z"_ustr, pSlide->maLastModifiedTime);
+    }
+    pLink = rLinks.Find(sd::SlideLinkKind::Presentation, aPresentationId);
+    CPPUNIT_ASSERT(pLink);
+    CPPUNIT_ASSERT_EQUAL(u"2026-11-04T10:00:00Z"_ustr, pLink->maLastModifiedTime);
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(5), pLink->maSlides.size());
+}
+
+// An update that keeps every slide of a presentation reads no slide and still leaves the
+// presentation up to date, with every slide in place and edited.
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testSlideLinkUpdateWithEverySlideKept)
+{
+    loadFromURL(m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-target.odp"));
+    SdXImpressDocument* pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    pXImpressDocument->initializeForTiledRendering({});
+    SdDrawDocument* pDoc = pXImpressDocument->GetDoc();
+    const OUString aSourceUrl
+        = m_directories.getURLFromSrc(gSlideImportDataDir, u"slide-import-presentation.odp");
+    const OUString aPresentationId = insertLinkedPresentation(*pXImpressDocument, aSourceUrl);
+
+    std::vector<OUString> aSlideIds;
+    for (sal_uInt16 nSlide = 2; nSlide < 6; ++nSlide)
+    {
+        editSlide(*pXImpressDocument, nSlide);
+        aSlideIds.push_back(getSlideId(*pDoc, nSlide));
+    }
+
+    SdTestViewCallback aView;
+    std::vector<OString> aNotUpdated;
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(0),
+                         pXImpressDocument->refreshSlideLink(
+                             u"presentation"_ustr, aPresentationId, u"Q3 deck.odp"_ustr, aSourceUrl,
+                             u"2026-11-04T10:00:00Z"_ustr, OUString(), &aNotUpdated, false,
+                             aSlideIds));
+    CPPUNIT_ASSERT(aNotUpdated.empty());
+
+    CPPUNIT_ASSERT_EQUAL(sal_uInt16(6), pDoc->GetSdPageCount(PageKind::Standard));
+    for (sal_uInt16 nSlide = 2; nSlide < 6; ++nSlide)
+    {
+        CPPUNIT_ASSERT_EQUAL(aSlideIds[nSlide - 2], getSlideId(*pDoc, nSlide));
+        CPPUNIT_ASSERT(findSlideLink(*pDoc, nSlide)->mbEdited);
+    }
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(3), pDoc->GetSectionManager().GetSectionCount());
+    const sd::SlideLinkRecord* pLink
+        = pDoc->GetSlideLinkManager().Find(sd::SlideLinkKind::Presentation, aPresentationId);
+    CPPUNIT_ASSERT(pLink);
+    CPPUNIT_ASSERT_EQUAL(u"2026-11-04T10:00:00Z"_ustr, pLink->maLastModifiedTime);
+
+    // Undo makes the links as old as before, and the views are told, although no slide and no
+    // mark changed.
+    aView.m_nSlideLinksChanged = 0;
+    pDoc->GetDocSh()->GetUndoManager()->Undo();
+    pLink = pDoc->GetSlideLinkManager().Find(sd::SlideLinkKind::Presentation, aPresentationId);
+    CPPUNIT_ASSERT(pLink);
+    CPPUNIT_ASSERT_EQUAL(u"2026-10-20T09:15:00Z"_ustr, pLink->maLastModifiedTime);
+    CPPUNIT_ASSERT(aView.m_nSlideLinksChanged > 0);
 }
 
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testClickBesideTextOfRotatedVerticalTextBox)

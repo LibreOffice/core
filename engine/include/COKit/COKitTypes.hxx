@@ -254,6 +254,12 @@ struct COKitSelection
 };
 
 /** Result of COKit::translateDocument(). */
+/** The value COKitDocument::refreshSlideLink() and COKitDocument::refreshSlideLinks() return when
+ *  a slide they are asked to keep is not an edited slide under the links they update. No slide is
+ *  replaced and no link changes then.
+ */
+constexpr int COKIT_SLIDE_LINK_KEEP_REFUSED = -2;
+
 enum class COKitTranslateResult
 {
     FAILED,

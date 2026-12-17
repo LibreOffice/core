@@ -964,6 +964,152 @@ CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshTakesDesignForSlideLeftOut
     CPPUNIT_ASSERT(std::ranges::find(aNotUpdated, aIds[2].toUtf8()) != aNotUpdated.end());
 }
 
+// A kept slide stays as it is when the source changed its own content and its master page. When no
+// other slide brings the new design, the master page here keeps the old one, and the link of the
+// kept slide still records the old design, so a later update takes the new design with the master
+// page and the slide keeps its edits
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshLeavesDesignChangeOfKeptSlideForLater)
+{
+    // The file holds the first slide of the source alone. The source changes the background of
+    // the master page of that slide and the text of the slide.
+    createDeck();
+    setMasterBackground(0, 0x112233);
+    const OUString aFirstUrl = exportSlides({ 0 });
+    const std::vector<OUString> aFirstHashes = getHashes();
+    setMasterBackground(0, 0x445566);
+    setBoxText(getPage(getSlides(), 0), u"Slide 1, revised"_ustr);
+    const OUString aChangedUrl = exportSlides({ 0 });
+    const std::vector<OUString> aChangedHashes = getHashes();
+
+    linkSlides(aFirstUrl);
+    const std::vector<OUString> aIds = getSlideIds();
+    sd::SlideLinkManager& rLinks = getDocument().GetDoc()->GetSlideLinkManager();
+    CPPUNIT_ASSERT(rLinks.MarkEdited(aIds[1]));
+
+    // The edited slide is kept. It stays the page it is, and its master page keeps the old
+    // design.
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0),
+                         getDocument().refreshSlideLinks(u"Source.odp"_ustr, aChangedUrl,
+                                                         u"2026-11-02T09:00:00Z"_ustr, nullptr,
+                                                         /*bKeepUnits=*/false, { aIds[1] }));
+    CPPUNIT_ASSERT(std::ranges::equal(aIds, getSlideIds()));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x112233), getBackground(1));
+
+    // The link records the new content of the source slide with the old design.
+    const sd::SlideLinkRecord* pLink = rLinks.Find(sd::SlideLinkKind::Slide, aIds[1]);
+    CPPUNIT_ASSERT(pLink);
+    CPPUNIT_ASSERT(pLink->mbEdited);
+    CPPUNIT_ASSERT_EQUAL(OUString(OUString::Concat(sd::GetOwnContentHash(aChangedHashes[0]))
+                                  + sd::GetDesignHash(aFirstHashes[0])),
+                         pLink->maSourceHash);
+
+    // An update that keeps no slide gives the master page here the new design. The slide stays the
+    // page it is, still edited, and its link is up to date.
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1),
+                         getDocument().refreshSlideLinks(u"Source.odp"_ustr, aChangedUrl,
+                                                         u"2026-11-03T09:00:00Z"_ustr));
+    CPPUNIT_ASSERT(std::ranges::equal(aIds, getSlideIds()));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x445566), getBackground(1));
+    pLink = rLinks.Find(sd::SlideLinkKind::Slide, aIds[1]);
+    CPPUNIT_ASSERT(pLink);
+    CPPUNIT_ASSERT(pLink->mbEdited);
+    CPPUNIT_ASSERT_EQUAL(aChangedHashes[0], pLink->maSourceHash);
+}
+
+// A kept slide on a master page that another slide brings the new design to shows that design, and
+// its link records it, so a later update finds every slide up to date. Only the other slide counts
+// as updated
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshKeptSlideRecordsDesignBroughtByOtherSlide)
+{
+    // The source changes the background of its first master page, which its first and third
+    // slide use, and the text of its first slide.
+    createDeck();
+    setMasterBackground(0, 0x112233);
+    const OUString aFirstUrl = exportSlides();
+    setMasterBackground(0, 0x445566);
+    setBoxText(getPage(getSlides(), 0), u"Slide 1, revised"_ustr);
+    const OUString aChangedUrl = exportSlides();
+    const std::vector<OUString> aChangedHashes = getHashes();
+
+    linkSlides(aFirstUrl);
+    const std::vector<OUString> aIds = getSlideIds();
+    sd::SlideLinkManager& rLinks = getDocument().GetDoc()->GetSlideLinkManager();
+    CPPUNIT_ASSERT(rLinks.MarkEdited(aIds[1]));
+
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1),
+                         getDocument().refreshSlideLinks(u"Source.odp"_ustr, aChangedUrl,
+                                                         u"2026-11-02T09:00:00Z"_ustr, nullptr,
+                                                         /*bKeepUnits=*/false, { aIds[1] }));
+    CPPUNIT_ASSERT(std::ranges::equal(aIds, getSlideIds()));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x445566), getBackground(1));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x445566), getBackground(3));
+    const sd::SlideLinkRecord* pLink = rLinks.Find(sd::SlideLinkKind::Slide, aIds[1]);
+    CPPUNIT_ASSERT(pLink);
+    CPPUNIT_ASSERT(pLink->mbEdited);
+    CPPUNIT_ASSERT_EQUAL(aChangedHashes[0], pLink->maSourceHash);
+
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0),
+                         getDocument().refreshSlideLinks(u"Source.odp"_ustr, aChangedUrl,
+                                                         u"2026-11-03T09:00:00Z"_ustr));
+    CPPUNIT_ASSERT(std::ranges::equal(aIds, getSlideIds()));
+}
+
+// An update of a linked presentation that keeps a slide leaves a changed design of that slide for
+// a later update, the same way an update of the slide links does
+CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testRefreshPresentationLeavesDesignChangeOfKeptSlide)
+{
+    createDeck();
+    setMasterBackground(0, 0x112233);
+    const OUString aFirstUrl = exportSlides({ 0 });
+    const std::vector<OUString> aFirstHashes = getHashes();
+    setMasterBackground(0, 0x445566);
+    setBoxText(getPage(getSlides(), 0), u"Slide 1, revised"_ustr);
+    const OUString aChangedUrl = exportSlides({ 0 });
+    const std::vector<OUString> aChangedHashes = getHashes();
+
+    newPresentation();
+    CPPUNIT_ASSERT(getDocument().insertPagesFromFile(
+        aFirstUrl, "{\"link\":true,\"as\":\"presentation\",\"keepDesign\":true,"
+                   "\"source\":\"Source.odp\",\"sourceName\":\"Source.odp\","
+                   "\"lastModifiedTime\":\"2026-11-01T09:00:00Z\"}"_ostr));
+    const std::vector<OUString> aIds = getSlideIds();
+    sd::SlideLinkManager& rLinks = getDocument().GetDoc()->GetSlideLinkManager();
+    OUString aPresentationId;
+    for (const sd::SlideLinkRecord& rLink : rLinks.GetLinks())
+    {
+        if (rLink.meKind == sd::SlideLinkKind::Presentation)
+            aPresentationId = rLink.maId;
+    }
+    CPPUNIT_ASSERT(!aPresentationId.isEmpty());
+    const OUString aKeptId = aIds.back();
+    CPPUNIT_ASSERT(rLinks.MarkEdited(aKeptId));
+
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0), getDocument().refreshSlideLink(
+                                           u"presentation"_ustr, aPresentationId,
+                                           u"Source.odp"_ustr, aChangedUrl,
+                                           u"2026-11-02T09:00:00Z"_ustr, OUString(), nullptr,
+                                           /*bKeepUnits=*/false, { aKeptId }));
+    CPPUNIT_ASSERT(std::ranges::equal(aIds, getSlideIds()));
+    const sal_Int32 nKept = static_cast<sal_Int32>(aIds.size()) - 1;
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x112233), getBackground(nKept));
+    const sd::SlideLinkRecord* pLink = rLinks.Find(sd::SlideLinkKind::Slide, aKeptId);
+    CPPUNIT_ASSERT(pLink);
+    CPPUNIT_ASSERT_EQUAL(OUString(OUString::Concat(sd::GetOwnContentHash(aChangedHashes[0]))
+                                  + sd::GetDesignHash(aFirstHashes[0])),
+                         pLink->maSourceHash);
+
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(1),
+                         getDocument().refreshSlideLink(u"presentation"_ustr, aPresentationId,
+                                                        u"Source.odp"_ustr, aChangedUrl,
+                                                        u"2026-11-03T09:00:00Z"_ustr, OUString()));
+    CPPUNIT_ASSERT(std::ranges::equal(aIds, getSlideIds()));
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(0x445566), getBackground(nKept));
+    pLink = rLinks.Find(sd::SlideLinkKind::Slide, aKeptId);
+    CPPUNIT_ASSERT(pLink);
+    CPPUNIT_ASSERT(pLink->mbEdited);
+    CPPUNIT_ASSERT_EQUAL(aChangedHashes[0], pLink->maSourceHash);
+}
+
 // Each slide reports the master page it uses with its hash, and each slide link the master page
 // its slide uses here, which is the one of the source slide while the master page here follows it
 CPPUNIT_TEST_FIXTURE(SlideContentHashTest, testListsMasterPageOfEachSlide)

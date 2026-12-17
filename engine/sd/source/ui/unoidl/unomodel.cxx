@@ -8923,31 +8923,31 @@ bool SdXImpressDocument::getSlideLinks(tools::JsonWriter& rJsonWriter)
     return true;
 }
 
-sal_Int32 SdXImpressDocument::refreshSlideLink(const OUString& rUnit, const OUString& rId,
-                                               const OUString& rSourceName,
-                                               const OUString& rFileUrl,
-                                               const OUString& rLastModifiedTime,
-                                               const OUString& rName,
-                                               std::vector<OString>* pNotUpdated, bool bKeepUnits)
+sal_Int32 SdXImpressDocument::refreshSlideLink(
+    const OUString& rUnit, const OUString& rId, const OUString& rSourceName,
+    const OUString& rFileUrl, const OUString& rLastModifiedTime, const OUString& rName,
+    std::vector<OString>* pNotUpdated, bool bKeepUnits, const std::vector<OUString>& rKeepSlides)
 {
     const std::optional<sd::SlideLinkKind> oKind = sd::ParseSlideLinkKind(rUnit);
     if (!mpDoc || !oKind)
         return -1;
 
     return mpDoc->GetSlideLinkManager().Refresh(*oKind, rId, rSourceName, rFileUrl,
-                                                rLastModifiedTime, rName, pNotUpdated, bKeepUnits);
+                                                rLastModifiedTime, rName, pNotUpdated, bKeepUnits,
+                                                rKeepSlides);
 }
 
 sal_Int32 SdXImpressDocument::refreshSlideLinks(const OUString& rSourceName,
                                                 const OUString& rFileUrl,
                                                 const OUString& rLastModifiedTime,
-                                                std::vector<OString>* pNotUpdated, bool bKeepUnits)
+                                                std::vector<OString>* pNotUpdated, bool bKeepUnits,
+                                                const std::vector<OUString>& rKeepSlides)
 {
     if (!mpDoc)
         return -1;
 
     return mpDoc->GetSlideLinkManager().RefreshSource(rSourceName, rFileUrl, rLastModifiedTime,
-                                                      pNotUpdated, bKeepUnits);
+                                                      pNotUpdated, bKeepUnits, rKeepSlides);
 }
 
 bool SdXImpressDocument::breakSlideLink(const OUString& rUnit, const OUString& rId, bool bDeep)

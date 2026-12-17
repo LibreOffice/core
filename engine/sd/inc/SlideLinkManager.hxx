@@ -301,28 +301,45 @@ public:
         then holds the source slides that changed in what they hold of their own, and one slide
         on each master page that changed.
 
+        rKeep names, by their identifiers, the slides that stay as they are: each one a slide
+        linked to rSourceName and marked as edited, which the link spans. A kept slide keeps its
+        page, its identifier and its mark, and is never reported as not updated. Its link
+        records the content hash the file holds for its source slide and rLastModifiedTime, so a
+        later update reads it only when its source slide changes again. In a section or a
+        presentation it stands in the place of its source slide among the slides of the file,
+        and one whose source slide the file does not hold stands directly after the slide that
+        stood before it, or first in the unit.
+
         @param pNotUpdated takes the identifier of every slide the file held nothing for or
                could not read, and that took no new design either.
         @return the number of slides replaced, and of linked slides that stayed and whose
-                master page was replaced, or -1 for a link that does not hold or is not linked
-                to rSourceName, a file that is no local file, a name or time that is not
-                readable, or a file that could not be read.
+                master page was replaced, which leaves the kept slides out. KeepRefused when a
+                slide of rKeep is not one the update can keep. -1 for a link that does not hold
+                or is not linked to rSourceName, a file that is no local file, a name or time
+                that is not readable, or a file that could not be read.
     */
     sal_Int32 Refresh(SlideLinkKind eKind, std::u16string_view rId, const OUString& rSourceName,
                       const OUString& rFileUrl, const OUString& rLastModifiedTime,
                       const OUString& rName, std::vector<OString>* pNotUpdated = nullptr,
-                      bool bKeepUnits = false);
+                      bool bKeepUnits = false, const std::vector<OUString>& rKeep = {});
 
     /** Refresh for every link of rSourceName that is under no other link, from one file, in one
         undo step. With bKeepUnits it is Refresh for every slide link of rSourceName, under
-        another link or not, and every section and presentation stays as it is.
+        another link or not, and every section and presentation stays as it is. rKeep is as for
+        Refresh, for the slides those links span.
 
-        @return the number of slides replaced, or -1 when no link of the source holds, when the
-                file is no local file, or when it could not be read.
+        @return the number of slides replaced, KeepRefused when a slide of rKeep is not one the
+                update can keep, or -1 when no link of the source holds, when the file is no
+                local file, or when it could not be read.
     */
     sal_Int32 RefreshSource(const OUString& rSourceName, const OUString& rFileUrl,
                             const OUString& rLastModifiedTime,
-                            std::vector<OString>* pNotUpdated = nullptr, bool bKeepUnits = false);
+                            std::vector<OString>* pNotUpdated = nullptr, bool bKeepUnits = false,
+                            const std::vector<OUString>& rKeep = {});
+
+    /// What Refresh and RefreshSource answer when a slide they are asked to keep is not one the
+    /// update can keep. Nothing changes then.
+    static constexpr sal_Int32 KeepRefused = -2;
 
     /** Marks the link of the slide rSlideId as edited. The link still names its source slide.
         One undo action, and undoing it takes the mark off. A link that is marked already
@@ -482,12 +499,20 @@ private:
     /// Records an undo action that puts aOldLinks back, when undo is on.
     void AddUndo(std::vector<SlideLinkRecord> aOldLinks, const OUString& rComment);
 
+    /** The slides of rKeep in braced form, when every one is a slide an update of rSourceName can
+        keep: a slide linked to rSourceName on its own, marked as edited, and among the slides
+        rReached the update reads. Nothing otherwise.
+    */
+    std::optional<std::vector<OUString>> GetSlidesToKeep(const std::vector<OUString>& rKeep,
+                                                         const std::vector<OUString>& rReached,
+                                                         std::u16string_view rSourceName) const;
+
     /** Refresh for the slide links rSlides, the section links rSections and the presentation
         links rPresentations from the file at rFileUrl, in one undo step named pUndoName. rName
         is the name the one unit refreshed has in the source, or empty for the name the file
         lists for a section and the name a presentation recorded. A unit the file holds nothing
         for, or whose slides could not be read, keeps its slides and has them reported in
-        pNotUpdated.
+        pNotUpdated. The slides rKeep stay as Refresh describes.
 
         @return the number of slides replaced, or -1 when the file is no local file, when the
                 time is not readable, or when the file could not be read.
@@ -497,44 +522,54 @@ private:
                              const std::vector<SlideLinkRecord>& rPresentations,
                              const OUString& rFileUrl, const OUString& rLastModifiedTime,
                              const OUString& rName, TranslateId pUndoName,
-                             std::vector<OString>* pNotUpdated);
+                             std::vector<OString>* pNotUpdated, const std::vector<OUString>& rKeep);
 
     /// Reads the source slide of each slide link of rRecords from rSource, in runs of consecutive
-    /// pages, and replaces the master pages here whose source master page changed. Returns how
-    /// many slides were replaced, and how many stayed and had their master page replaced.
+    /// pages, and replaces the master pages here whose source master page changed. The slides
+    /// rKeep stay as they are. Returns how many slides were replaced, and how many stayed and had
+    /// their master page replaced.
     sal_Int32 RefreshSlides(const std::vector<SlideLinkRecord>& rRecords, SdDrawDocument& rSource,
-                            const OUString& rLastModifiedTime, std::vector<OString>* pNotUpdated);
+                            const OUString& rLastModifiedTime, std::vector<OString>* pNotUpdated,
+                            const std::vector<OUString>& rKeep);
 
     /** Makes the slides from nStart up to nEnd hold what the slides rReadNames of rSource hold,
         in that order. A slide that is linked to one of those source slides under the content
-        hash the file records for it stays the page it is, when it stands in the same order
-        among the slides that stay. Every other source slide is read into a new page, linked to
-        rSourceName in rSlideRecords, and every other slide goes. When no slide can stay, or a
-        new page would come before the first slide, every source slide is read and every slide
-        goes. A slide whose source slide changed in its master page alone stays as well, and the
-        master page here is replaced first, as Refresh describes.
+        hash the file records for it stays the page it is, and so does a slide of rKeep whatever
+        its source slide holds. Every other source slide is read into a new page, linked to
+        rSourceName in rSlideRecords, and every other slide goes, except a slide of rKeep whose
+        source slide the file does not hold. The slides then stand in the order of rReadNames,
+        and a slide of rKeep that holds no source slide stands directly after the slide that
+        stood before it, or first. A slide whose source slide changed in its master page alone
+        stays as well, and the master page here is replaced first, as Refresh describes.
 
-        @param rSlideCount takes the number of slides the run holds afterwards.
+        @param rReadIndices takes, for each slide the run holds afterwards, in order, the index
+               in rReadNames of the source slide it holds, or -1 for a slide of rKeep that holds
+               none.
         @return the number of slides read, and of slides that stayed and whose master page was
                 replaced, or -1 when the slides could not be read.
     */
     sal_Int32 ReadUnitSlides(sal_Int32 nStart, sal_Int32 nEnd, SdDrawDocument& rSource,
                              const std::vector<OUString>& rReadNames, const OUString& rSourceName,
-                             const OUString& rLastModifiedTime,
-                             std::vector<SlideLinkRecord>& rSlideRecords, sal_Int32& rSlideCount);
+                             const OUString& rLastModifiedTime, const std::vector<OUString>& rKeep,
+                             std::vector<SlideLinkRecord>& rSlideRecords,
+                             std::vector<sal_Int32>& rReadIndices);
 
     /// Gives the section of rRecord the slides rReadNames of rSource, and the name rName, or the
-    /// name rSource lists for the section when rName is empty. Returns how many slides were
-    /// read, or -1 when the slides could not be read.
+    /// name rSource lists for the section when rName is empty. The slides rKeep stay as they are.
+    /// Returns how many slides were read, or -1 when the slides could not be read.
     sal_Int32 RefreshSection(const SlideLinkRecord& rRecord, SdDrawDocument& rSource,
                              const std::vector<OUString>& rReadNames,
-                             const OUString& rLastModifiedTime, const OUString& rName);
+                             const OUString& rLastModifiedTime, const OUString& rName,
+                             const std::vector<OUString>& rKeep);
 
     /// Gives the presentation of rRecord every page and every section of rSource, and the name
-    /// rName, or the name it recorded when rName is empty. Returns how many slides were read, or
-    /// -1 when the pages could not be read.
+    /// rName, or the name it recorded when rName is empty. The slides rKeep stay as they are,
+    /// each in the section of its source slide, or of the slide before it when the file holds no
+    /// source slide for it. Returns how many slides were read, or -1 when the pages could not be
+    /// read.
     sal_Int32 RefreshPresentation(const SlideLinkRecord& rRecord, SdDrawDocument& rSource,
-                                  const OUString& rLastModifiedTime, const OUString& rName);
+                                  const OUString& rLastModifiedTime, const OUString& rName,
+                                  const std::vector<OUString>& rKeep);
 
     /// The pages of rSource the section link rRecord reads: the pages of the section the file
     /// lists under the source section identifier, or the pages before the first section for a

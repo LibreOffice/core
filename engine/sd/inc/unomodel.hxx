@@ -615,18 +615,19 @@ public:
     SD_DLLPUBLIC bool getSlideLinks(tools::JsonWriter& rJsonWriter) override;
     /// @see vcl::ITiledRenderable::refreshSlideLink().
     SD_DLLPUBLIC sal_Int32 refreshSlideLink(const OUString& rUnit, const OUString& rId,
-                                            const OUString& rSourceName,
-                                            const OUString& rFileUrl,
+                                            const OUString& rSourceName, const OUString& rFileUrl,
                                             const OUString& rLastModifiedTime,
                                             const OUString& rName,
                                             std::vector<OString>* pNotUpdated = nullptr,
-                                            bool bKeepUnits = false) override;
+                                            bool bKeepUnits = false,
+                                            const std::vector<OUString>& rKeepSlides = {}) override;
     /// @see vcl::ITiledRenderable::refreshSlideLinks().
-    SD_DLLPUBLIC sal_Int32 refreshSlideLinks(const OUString& rSourceName,
-                                             const OUString& rFileUrl,
+    SD_DLLPUBLIC sal_Int32 refreshSlideLinks(const OUString& rSourceName, const OUString& rFileUrl,
                                              const OUString& rLastModifiedTime,
                                              std::vector<OString>* pNotUpdated = nullptr,
-                                             bool bKeepUnits = false) override;
+                                             bool bKeepUnits = false,
+                                             const std::vector<OUString>& rKeepSlides
+                                             = {}) override;
     /// @see vcl::ITiledRenderable::addSlideLinkSource().
     SD_DLLPUBLIC bool addSlideLinkSource(const OUString& rSourceName,
                                          const OUString& rName) override;

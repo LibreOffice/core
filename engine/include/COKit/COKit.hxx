@@ -1285,7 +1285,8 @@ struct COKitDocument
      *        out. A slide link reads the slide it follows from it. A section link reads the
      *        slides the file lists under the identifier of the source section, in order; the
      *        section then holds those slides and no other slide, so a slide edited in this
-     *        document is replaced as well. A presentation link reads every page and every
+     *        document whose source slide changed is replaced as well, unless pKeepSlides names
+     *        it. A presentation link reads every page and every
      *        section of the file: a section linked under the presentation already keeps its
      *        identifier here, a section new to the file comes in, and one the file no longer
      *        lists goes. A slide of a section or a presentation whose source slide has in the
@@ -1304,15 +1305,24 @@ struct COKitDocument
      * @param bKeepUnits a section and a presentation keep the slides and the sections they hold,
      *        and each slide link they span is read from the file as a slide link is. The file
      *        then holds the source slides that changed and no other slide.
-     * @return the number of slides replaced, or -1 when no such link holds or it is not linked to
-     *         that source document, when the URL is not a file on this machine, when the time or
-     *         the name is longer than 128 characters or holds a control character, when the view
-     *         cannot edit, or when the file could not be read.
+     * @param pKeepSlides the slides under the link that stay as they are, by the identifier of
+     *        each one, separated by commas: {...},{...}. Null keeps no slide. Each one is a slide
+     *        getSlideLinks reports as edited. A kept slide keeps its page, its identifier and its
+     *        mark, and stands where the copy of its source slide would stand, or directly after
+     *        the slide that stood before it when the file holds no source slide for it. Its link
+     *        records its source slide as read, so it is up to date until that slide changes.
+     * @return the number of slides replaced, which leaves the kept slides out.
+     *         COKIT_SLIDE_LINK_KEEP_REFUSED when pKeepSlides names a slide that is not an edited
+     *         slide under the link. -1 when no such link holds or it is not linked to that source
+     *         document, when the URL is not a file on this machine, when the time or the name is
+     *         longer than 128 characters or holds a control character, when the view cannot
+     *         edit, or when the file could not be read. Nothing changes in either case.
      */
     virtual int refreshSlideLink(const char* pUnit, const char* pId, const char* pSourceName,
-                                 const char* pUrl, const char* pLastModifiedTime,
-                                 const char* pName, std::string* pNotUpdated,
-                                 bool bKeepUnits = false) = 0;
+                                 const char* pUrl, const char* pLastModifiedTime, const char* pName,
+                                 std::string* pNotUpdated, bool bKeepUnits = false,
+                                 const char* pKeepSlides = nullptr)
+        = 0;
 
     /**
      * Refresh every link to one source document that is under no other link, from one file.
@@ -1324,13 +1334,16 @@ struct COKitDocument
      * @param pNotUpdated as for refreshSlideLink.
      * @param bKeepUnits every slide link to the source is read, under another link or not, and
      *        every section and presentation stays as it is.
-     * @return the number of slides replaced, or -1 when no link to that source document holds,
-     *         when the URL is not a file on this machine, when the view cannot edit, or when the
-     *         file could not be read.
+     * @param pKeepSlides as for refreshSlideLink, for the slides under any of those links.
+     * @return the number of slides replaced. COKIT_SLIDE_LINK_KEEP_REFUSED when pKeepSlides
+     *         names a slide that is not an edited slide under one of those links. -1 when no link
+     *         to that source document holds, when the URL is not a file on this machine, when
+     *         the view cannot edit, or when the file could not be read.
      */
     virtual int refreshSlideLinks(const char* pSourceName, const char* pUrl,
                                   const char* pLastModifiedTime, std::string* pNotUpdated,
-                                  bool bKeepUnits = false) = 0;
+                                  bool bKeepUnits = false, const char* pKeepSlides = nullptr)
+        = 0;
 
     /**
      * Take one link off.

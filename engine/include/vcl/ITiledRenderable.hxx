@@ -584,32 +584,36 @@ public:
         records as the name of the source document. pNotUpdated,
         when it is given, takes the identifier of every slide the file held nothing for. With
         bKeepUnits a section and a presentation keep the slides they hold, and each slide link
-        they span is read from the file as a slide link is. One undo
-        step. Returns the number of slides replaced; -1 when no such link holds or it is not
-        linked to that source, when rFileUrl is not a file on this machine, when the time or the
-        name is longer than 128 characters or holds a control character, or when the file could
-        not be read (Impress only function) */
-    virtual sal_Int32 refreshSlideLink(const OUString& /*rUnit*/, const OUString& /*rId*/,
-                                       const OUString& /*rSourceName*/,
-                                       const OUString& /*rFileUrl*/,
-                                       const OUString& /*rLastModifiedTime*/,
-                                       const OUString& /*rName*/,
-                                       std::vector<OString>* /*pNotUpdated*/ = nullptr,
-                                       bool /*bKeepUnits*/ = false)
+        they span is read from the file as a slide link is. rKeepSlides names, by identifier,
+        slides marked as edited under the link that stay as they are, each in the place of its
+        source slide, and records their source slides as read. One undo step. Returns the number
+        of slides replaced, which leaves the kept slides out; -2 when a slide of rKeepSlides is
+        not one the update can keep; -1 when no such link holds or it is not linked to that
+        source, when rFileUrl is not a file on this machine, when the time or the name is longer
+        than 128 characters or holds a control character, or when the file could not be read.
+        Nothing changes in either case (Impress only function) */
+    virtual sal_Int32
+    refreshSlideLink(const OUString& /*rUnit*/, const OUString& /*rId*/,
+                     const OUString& /*rSourceName*/, const OUString& /*rFileUrl*/,
+                     const OUString& /*rLastModifiedTime*/, const OUString& /*rName*/,
+                     std::vector<OString>* /*pNotUpdated*/ = nullptr, bool /*bKeepUnits*/ = false,
+                     const std::vector<OUString>& /*rKeepSlides*/ = {})
     {
         return -1;
     }
 
     /** refreshSlideLink for every link to one source document that is under no other link, from
         one local file, in one undo step. With bKeepUnits it is refreshSlideLink for every slide
-        link to that source, under another link or not. Returns the number of slides replaced; -1 when no link to
-        that source holds, when rFileUrl is not a file on this machine, or when the file could not
-        be read (Impress only function) */
+        link to that source, under another link or not. rKeepSlides is as for refreshSlideLink.
+        Returns the number of slides replaced; -2 when a slide of rKeepSlides is not one the
+        update can keep; -1 when no link to that source holds, when rFileUrl is not a file on
+        this machine, or when the file could not be read (Impress only function) */
     virtual sal_Int32 refreshSlideLinks(const OUString& /*rSourceName*/,
                                         const OUString& /*rFileUrl*/,
                                         const OUString& /*rLastModifiedTime*/,
                                         std::vector<OString>* /*pNotUpdated*/ = nullptr,
-                                        bool /*bKeepUnits*/ = false)
+                                        bool /*bKeepUnits*/ = false,
+                                        const std::vector<OUString>& /*rKeepSlides*/ = {})
     {
         return -1;
     }

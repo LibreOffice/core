@@ -23,8 +23,10 @@
 #include <comphelper/propertyvalue.hxx>
 #include <comphelper/scopeguard.hxx>
 #include <comphelper/sequence.hxx>
+#include <o3tl/safeint.hxx>
 #include <sal/log.hxx>
 #include <svl/undo.hxx>
+#include <svx/svdundo.hxx>
 #include <tools/Guid.hxx>
 #include <tools/json_writer.hxx>
 #include <tools/urlobj.hxx>
@@ -68,6 +70,15 @@ OUString getRecordableName(const OUString& rName)
 bool contains(const std::vector<OUString>& rUnits, const OUString& rId)
 {
     return std::find(rUnits.begin(), rUnits.end(), rId) != rUnits.end();
+}
+
+/// The record in rLinks of the slide link of the slide rId, whether it holds or not, or none.
+SlideLinkRecord* findSlideRecord(std::vector<SlideLinkRecord>& rLinks, std::u16string_view rId)
+{
+    const auto it
+        = std::find_if(rLinks.begin(), rLinks.end(), [rId](const SlideLinkRecord& rLink)
+                       { return rLink.meKind == SlideLinkKind::Slide && rLink.maId == rId; });
+    return it == rLinks.end() ? nullptr : &*it;
 }
 
 /// Where a link of kind eKind sorts among the links that start on the same slide: the one that
@@ -204,6 +215,62 @@ bool isSameOwnContent(std::u16string_view rRecordedHash, std::u16string_view rSo
            && GetOwnContentHash(rRecordedHash) == GetOwnContentHash(rSourceHash);
 }
 
+/// The master page of slides in the document of rSlide that follows the master page of the source
+/// slide rSourceSlide, because it carries its identifier, whichever master page rSlide uses. None
+/// when the document holds no such master page or either slide has no master page.
+SdPage* findFollowingMaster(const SdPage& rSlide, const SdPage& rSourceSlide)
+{
+    if (!rSlide.TRG_HasMasterPage() || !rSourceSlide.TRG_HasMasterPage())
+        return nullptr;
+
+    const SdPage& rSourceMaster = static_cast<SdPage&>(rSourceSlide.TRG_GetMasterPage());
+    SdPage* pMaster = static_cast<SdDrawDocument&>(rSlide.getSdrModelFromSdrPage())
+                          .GetPageByGuid(rSourceMaster.GetGuid());
+    if (!pMaster || !pMaster->IsMasterPage() || pMaster->GetPageKind() != PageKind::Standard)
+        return nullptr;
+    return pMaster;
+}
+
+/** The content hash the link of the kept slide rSlide records for its source slide rSourceSlide,
+    whose hash in the file is rSourceHash, when the link recorded rRecordedHash.
+
+    The link takes the part of rSourceHash for what the slide holds of its own. When rSlide uses
+    the master page here that follows the master page of rSourceSlide, the link keeps the part of
+    rRecordedHash for the master page. That master page still holds the design that part tells,
+    so a later update takes the changed design with it. Otherwise the link takes rSourceHash as it
+    is, and an empty rSourceHash leaves rRecordedHash.
+*/
+OUString getKeptHash(const SdPage& rSlide, const SdPage& rSourceSlide,
+                     const OUString& rRecordedHash, const OUString& rSourceHash)
+{
+    if (rSourceHash.isEmpty())
+        return rRecordedHash;
+    if (!isDesignChanged(rRecordedHash, rSourceHash))
+        return rSourceHash;
+
+    const SdPage* pMaster = findFollowingMaster(rSlide, rSourceSlide);
+    if (!pMaster || &rSlide.TRG_GetMasterPage() != pMaster)
+        return rSourceHash;
+    return OUString::Concat(GetOwnContentHash(rSourceHash)) + GetDesignHash(rRecordedHash);
+}
+
+/** Records on rLink, the link of the kept slide rSlide, that its source slide was read at
+    rLastModifiedTime: pSourcePage of the file, or none when the file holds no source slide for
+    it. See getKeptHash.
+
+    @return whether the link changed.
+*/
+bool recordKeptSlide(SlideLinkRecord& rLink, const SdPage& rSlide, const SdPage* pSourcePage,
+                     const OUString& rLastModifiedTime)
+{
+    const SlideLinkRecord aBefore = rLink;
+    rLink.maLastModifiedTime = rLastModifiedTime;
+    if (pSourcePage)
+        rLink.maSourceHash
+            = getKeptHash(rSlide, *pSourcePage, rLink.maSourceHash, getSourceHash(*pSourcePage));
+    return rLink != aBefore;
+}
+
 /// Gives every page of rDoc that uses the master page rMaster the master page rSourceMaster of the
 /// file rSource in its place, with the notes master page that goes with it, in the undo step in
 /// hand. The new master page takes the name of rMaster and keeps the identifier of rSourceMaster,
@@ -304,19 +371,15 @@ public:
     bool add(const SdPage& rSlide, const SdPage& rSourceSlide, const SlideLinkRecord& rRecord,
              std::u16string_view rSourceHash)
     {
-        if (!isDesignChanged(rRecord.maSourceHash, rSourceHash) || !rSlide.TRG_HasMasterPage()
-            || !rSourceSlide.TRG_HasMasterPage())
+        if (!isDesignChanged(rRecord.maSourceHash, rSourceHash))
+            return false;
+        SdPage* pMaster = findFollowingMaster(rSlide, rSourceSlide);
+        if (!pMaster)
             return false;
 
-        // The master page here that follows the source master page carries its identifier,
-        // whichever master page the slide uses here. The part of the recorded hash for the master
-        // page tells the design the source master page had when the slide was read.
+        // The part of the recorded hash for the master page tells the design the source master
+        // page had when the slide was read.
         SdPage& rSourceMaster = static_cast<SdPage&>(rSourceSlide.TRG_GetMasterPage());
-        SdPage* pMaster = static_cast<SdDrawDocument&>(rSlide.getSdrModelFromSdrPage())
-                              .GetPageByGuid(rSourceMaster.GetGuid());
-        if (!pMaster || !pMaster->IsMasterPage() || pMaster->GetPageKind() != PageKind::Standard)
-            return false;
-
         const OUString aRecordedDesign(GetDesignHash(rRecord.maSourceHash));
         if (std::none_of(maChanges.begin(), maChanges.end(),
                          [&](const Change& rChange)
@@ -335,14 +398,18 @@ public:
         master page the new part for the master page and the time rLastModifiedTime. A link
         follows a changed master page when it is a slide link to the same source, its slide uses
         that master page here, and it recorded the design the master page held. The slides
-        rExcluded are read again or go, so their links stay as they are.
+        rExcluded are read again or go, so their links stay as they are. The slides rKept stay as
+        they are, and their links follow a changed master page like the others, but count for
+        no update.
 
-        @param rUpdated takes the slide of every link that took the new design.
+        @param rUpdated takes the slide of every link that took the new design, apart from the
+                        slides rKept.
         @return the number of those links whose master page was replaced.
     */
     sal_Int32 apply(SdDrawDocument& rDoc, SdDrawDocument& rSource,
                     std::vector<SlideLinkRecord>& rLinks, const std::vector<OUString>& rExcluded,
-                    const OUString& rLastModifiedTime, std::vector<OUString>& rUpdated)
+                    const std::vector<OUString>& rKept, const OUString& rLastModifiedTime,
+                    std::vector<OUString>& rUpdated)
     {
         if (maChanges.empty())
             return 0;
@@ -392,6 +459,8 @@ public:
                 rLink.maSourceHash
                     = GetOwnContentHash(rLink.maSourceHash) + maChanges[nChange].maSourceDesign;
                 rLink.maLastModifiedTime = rLastModifiedTime;
+                if (contains(rKept, rLink.maId))
+                    continue;
                 rUpdated.push_back(rLink.maId);
                 if (aReplaced[nChange])
                     ++nReplaced;
@@ -415,6 +484,25 @@ private:
     const std::vector<SlideLinkOwnDesign>& mrOwnDesigns;
     std::vector<Change> maChanges;
 };
+
+/// Moves the slide at the index nFrom of rDoc, with its notes page, to the index nTo before it,
+/// in the undo step in hand. The sections keep their start indices.
+void moveSlideBack(SdDrawDocument& rDoc, sal_uInt16 nFrom, sal_uInt16 nTo)
+{
+    // The handout page comes first, and each slide is followed by its notes page.
+    const sal_uInt16 nFromPage = 2 * nFrom + 1;
+    const sal_uInt16 nToPage = 2 * nTo + 1;
+    for (sal_uInt16 nOffset = 0; nOffset < 2; ++nOffset)
+    {
+        SdrPage* pPage = rDoc.GetPage(nFromPage + nOffset);
+        if (!pPage)
+            return;
+        if (rDoc.IsUndoEnabled())
+            rDoc.AddUndo(SdrUndoFactory::CreateUndoSetPageNum(*pPage, nFromPage + nOffset,
+                                                              nToPage + nOffset));
+        rDoc.MovePage(nFromPage + nOffset, nToPage + nOffset);
+    }
+}
 
 /// The key the announced list keeps for one link.
 OUString makeKey(const SlideLinkRecord& rRecord)
@@ -1328,7 +1416,8 @@ SlideLinkManager::GetSectionReadNames(const SlideLinkRecord& rRecord, SdDrawDocu
 sal_Int32 SlideLinkManager::Refresh(SlideLinkKind eKind, std::u16string_view rId,
                                     const OUString& rSourceName, const OUString& rFileUrl,
                                     const OUString& rLastModifiedTime, const OUString& rName,
-                                    std::vector<OString>* pNotUpdated, bool bKeepUnits)
+                                    std::vector<OString>* pNotUpdated, bool bKeepUnits,
+                                    const std::vector<OUString>& rKeep)
 {
     const SlideLinkRecord* pRecord = Find(eKind, rId);
     if (!pRecord || pRecord->maSource != rSourceName)
@@ -1336,6 +1425,12 @@ sal_Int32 SlideLinkManager::Refresh(SlideLinkKind eKind, std::u16string_view rId
 
     if (!SlideLink::IsReadableSourceString(rName))
         return -1;
+
+    // The update reads the slides its link spans, and keeps only slides among them.
+    const std::optional<std::vector<OUString>> oKeep
+        = GetSlidesToKeep(rKeep, pRecord->maSlides, rSourceName);
+    if (!oKeep)
+        return KeepRefused;
 
     // The list changes in the refresh, and the record says what the link was made with.
     std::vector<SlideLinkRecord> aSlides;
@@ -1369,12 +1464,13 @@ sal_Int32 SlideLinkManager::Refresh(SlideLinkKind eKind, std::u16string_view rId
         }
     }
     return RefreshRecords(aSlides, aSections, aPresentations, rFileUrl, rLastModifiedTime, rName,
-                          pUndoName, pNotUpdated);
+                          pUndoName, pNotUpdated, *oKeep);
 }
 
 sal_Int32 SlideLinkManager::RefreshSource(const OUString& rSourceName, const OUString& rFileUrl,
                                           const OUString& rLastModifiedTime,
-                                          std::vector<OString>* pNotUpdated, bool bKeepUnits)
+                                          std::vector<OString>* pNotUpdated, bool bKeepUnits,
+                                          const std::vector<OUString>& rKeep)
 {
     // The links under no other link: every presentation, every section outside a linked
     // presentation, and every slide outside a linked section or presentation. A link brings the
@@ -1406,8 +1502,40 @@ sal_Int32 SlideLinkManager::RefreshSource(const OUString& rSourceName, const OUS
     if (aSlides.empty() && aSections.empty() && aPresentations.empty())
         return -1;
 
+    // The update reads the slides of every link it refreshes, and keeps only slides among them.
+    std::vector<OUString> aReached;
+    for (const std::vector<SlideLinkRecord>* pRecords : { &aSlides, &aSections, &aPresentations })
+    {
+        for (const SlideLinkRecord& rRecord : *pRecords)
+            aReached.insert(aReached.end(), rRecord.maSlides.begin(), rRecord.maSlides.end());
+    }
+    const std::optional<std::vector<OUString>> oKeep
+        = GetSlidesToKeep(rKeep, aReached, rSourceName);
+    if (!oKeep)
+        return KeepRefused;
+
     return RefreshRecords(aSlides, aSections, aPresentations, rFileUrl, rLastModifiedTime,
-                          OUString(), STR_UNDO_UPDATE_LINKED_SLIDES, pNotUpdated);
+                          OUString(), STR_UNDO_UPDATE_LINKED_SLIDES, pNotUpdated, *oKeep);
+}
+
+std::optional<std::vector<OUString>>
+SlideLinkManager::GetSlidesToKeep(const std::vector<OUString>& rKeep,
+                                  const std::vector<OUString>& rReached,
+                                  std::u16string_view rSourceName) const
+{
+    std::vector<OUString> aKeep;
+    for (const OUString& rId : rKeep)
+    {
+        const SlideLinkRecord* pRecord = Find(SlideLinkKind::Slide, rId);
+        if (!pRecord || !pRecord->mbEdited || pRecord->maSource != rSourceName
+            || !contains(rReached, pRecord->maId))
+        {
+            SAL_WARN("sd", "slide link refresh: cannot keep the slide " << rId);
+            return std::nullopt;
+        }
+        aKeep.push_back(pRecord->maId);
+    }
+    return aKeep;
 }
 
 sal_Int32 SlideLinkManager::RefreshRecords(const std::vector<SlideLinkRecord>& rSlides,
@@ -1415,7 +1543,8 @@ sal_Int32 SlideLinkManager::RefreshRecords(const std::vector<SlideLinkRecord>& r
                                            const std::vector<SlideLinkRecord>& rPresentations,
                                            const OUString& rFileUrl,
                                            const OUString& rLastModifiedTime, const OUString& rName,
-                                           TranslateId pUndoName, std::vector<OString>* pNotUpdated)
+                                           TranslateId pUndoName, std::vector<OString>* pNotUpdated,
+                                           const std::vector<OUString>& rKeep)
 {
     if (!SlideLink::IsReadableSourceString(rLastModifiedTime))
         return -1;
@@ -1443,7 +1572,7 @@ sal_Int32 SlideLinkManager::RefreshRecords(const std::vector<SlideLinkRecord>& r
     comphelper::ScopeGuard aLeaveUndo([this, pUndoManager]
                                       { mrDoc.endUndoAction(/*bUndo=*/false, pUndoManager); });
 
-    sal_Int32 nRefreshed = RefreshSlides(rSlides, *pSource, rLastModifiedTime, pNotUpdated);
+    sal_Int32 nRefreshed = RefreshSlides(rSlides, *pSource, rLastModifiedTime, pNotUpdated, rKeep);
     for (const SlideLinkRecord& rSection : rSections)
     {
         // A section the file holds nothing for keeps the slides it holds, like a slide the file
@@ -1451,7 +1580,8 @@ sal_Int32 SlideLinkManager::RefreshRecords(const std::vector<SlideLinkRecord>& r
         // reported with the slides.
         const std::optional<std::vector<OUString>> oNames = GetSectionReadNames(rSection, *pSource);
         const sal_Int32 nCount
-            = oNames ? RefreshSection(rSection, *pSource, *oNames, rLastModifiedTime, rName) : -1;
+            = oNames ? RefreshSection(rSection, *pSource, *oNames, rLastModifiedTime, rName, rKeep)
+                     : -1;
         if (nCount >= 0)
             nRefreshed += nCount;
         else
@@ -1461,7 +1591,7 @@ sal_Int32 SlideLinkManager::RefreshRecords(const std::vector<SlideLinkRecord>& r
     {
         // A presentation whose pages could not be read keeps its slides, reported the same way.
         const sal_Int32 nCount
-            = RefreshPresentation(rPresentation, *pSource, rLastModifiedTime, rName);
+            = RefreshPresentation(rPresentation, *pSource, rLastModifiedTime, rName, rKeep);
         if (nCount >= 0)
             nRefreshed += nCount;
         else
@@ -1473,7 +1603,8 @@ sal_Int32 SlideLinkManager::RefreshRecords(const std::vector<SlideLinkRecord>& r
 sal_Int32 SlideLinkManager::RefreshSlides(const std::vector<SlideLinkRecord>& rRecords,
                                           SdDrawDocument& rSource,
                                           const OUString& rLastModifiedTime,
-                                          std::vector<OString>* pNotUpdated)
+                                          std::vector<OString>* pNotUpdated,
+                                          const std::vector<OUString>& rKeep)
 {
     /// One page to read again: where it stands, what it holds and what it reads.
     struct Target
@@ -1487,6 +1618,8 @@ sal_Int32 SlideLinkManager::RefreshSlides(const std::vector<SlideLinkRecord>& rR
     std::vector<Target> aTargets;
     // The slides whose source slide holds what it held when they were last read.
     std::vector<OUString> aUnchanged;
+    // The slides to keep, each with its source slide in the file, or none.
+    std::vector<std::pair<const SdPage*, const SdPage*>> aKept;
     // The links whose source slide the file does not hold.
     std::vector<const SlideLinkRecord*> aMissing;
     DesignUpdates aDesigns(maOwnDesigns);
@@ -1496,7 +1629,17 @@ sal_Int32 SlideLinkManager::RefreshSlides(const std::vector<SlideLinkRecord>& rR
         if (nIndex < 0)
             continue;
 
+        // A slide to keep stays the page it is, with its edits, whether or not the file holds its
+        // source slide.
+        const SdPage& rSlide
+            = *mrDoc.GetSdPage(static_cast<sal_uInt16>(nIndex), PageKind::Standard);
         const SdPage* pSourcePage = findSourcePage(rSource, rRecord);
+        if (contains(rKeep, rRecord.maId))
+        {
+            aKept.emplace_back(&rSlide, pSourcePage);
+            continue;
+        }
+
         if (!pSourcePage)
         {
             aMissing.push_back(&rRecord);
@@ -1517,8 +1660,6 @@ sal_Int32 SlideLinkManager::RefreshSlides(const std::vector<SlideLinkRecord>& rR
         // holds of its own already. When its master page here follows the master page of its
         // source slide, the slide takes the new design with that master page and stays the page it
         // is. A slide whose source slide uses another master page now is read again.
-        const SdPage& rSlide
-            = *mrDoc.GetSdPage(static_cast<sal_uInt16>(nIndex), PageKind::Standard);
         if (aDesigns.add(rSlide, *pSourcePage, rRecord, aSourceHash)
             && isSameOwnContent(rRecord.maSourceHash, aSourceHash))
             continue;
@@ -1533,26 +1674,40 @@ sal_Int32 SlideLinkManager::RefreshSlides(const std::vector<SlideLinkRecord>& rR
     sal_Int32 nRefreshed = 0;
 
     bool bTimeRecorded = false;
-    for (SlideLinkRecord& rLink : maLinks)
+    for (const OUString& rId : aUnchanged)
     {
-        if (rLink.meKind == SlideLinkKind::Slide && contains(aUnchanged, rLink.maId)
-            && rLink.maLastModifiedTime != rLastModifiedTime)
+        SlideLinkRecord* pLink = findSlideRecord(maLinks, rId);
+        if (pLink && pLink->maLastModifiedTime != rLastModifiedTime)
         {
-            rLink.maLastModifiedTime = rLastModifiedTime;
+            pLink->maLastModifiedTime = rLastModifiedTime;
             bTimeRecorded = true;
         }
+    }
+
+    // The link of a slide to keep records its source slide as read, so a later update finds what
+    // the slide holds of its own up to date until the source slide changes again. That is part of
+    // the undo step, so an undo makes the slide one to decide about again.
+    std::vector<OUString> aExcluded;
+    for (const Target& rTarget : aTargets)
+        aExcluded.push_back(rTarget.maId);
+    std::vector<OUString> aKeptIds;
+    bool bKeptRecorded = false;
+    for (const auto& [pSlide, pSourcePage] : aKept)
+    {
+        aKeptIds.push_back(pSlide->GetGuid().getOUString());
+        SlideLinkRecord* pLink = findSlideRecord(maLinks, aKeptIds.back());
+        if (pLink && recordKeptSlide(*pLink, *pSlide, pSourcePage, rLastModifiedTime))
+            bKeptRecorded = true;
     }
 
     // The master pages are replaced before any slide is read, so a slide read afterwards takes
     // its master page as it is. A slide that takes the new design with its master page counts as
     // refreshed when that master page was replaced, whether the file holds its source slide or
-    // not.
-    std::vector<OUString> aTargetIds;
-    for (const Target& rTarget : aTargets)
-        aTargetIds.push_back(rTarget.maId);
+    // not. The link of a slide to keep records the new design when another slide on its master
+    // page brings it, and the slide counts for no update.
     std::vector<OUString> aFollowing;
-    const sal_Int32 nFollowed
-        = aDesigns.apply(mrDoc, rSource, maLinks, aTargetIds, rLastModifiedTime, aFollowing);
+    const sal_Int32 nFollowed = aDesigns.apply(mrDoc, rSource, maLinks, aExcluded, aKeptIds,
+                                               rLastModifiedTime, aFollowing);
     nRefreshed += nFollowed;
     for (const SlideLinkRecord* pMissing : aMissing)
     {
@@ -1625,8 +1780,8 @@ sal_Int32 SlideLinkManager::RefreshSlides(const std::vector<SlideLinkRecord>& rR
     }
 
     // The links that took a new design are part of the undo step, whether or not their master
-    // page was replaced.
-    if (nRefreshed > 0 || !aFollowing.empty())
+    // page was replaced, and so are the links of the slides kept.
+    if (nRefreshed > 0 || !aFollowing.empty() || bKeptRecorded)
     {
         AddUndo(std::move(aOldLinks), SdResId(STR_UNDO_UPDATE_LINKED_SLIDES));
         mrDoc.SetChanged();
@@ -1641,13 +1796,11 @@ sal_Int32 SlideLinkManager::RefreshSlides(const std::vector<SlideLinkRecord>& rR
     return nRefreshed;
 }
 
-sal_Int32 SlideLinkManager::ReadUnitSlides(sal_Int32 nStart, sal_Int32 nEnd,
-                                           SdDrawDocument& rSource,
-                                           const std::vector<OUString>& rReadNames,
-                                           const OUString& rSourceName,
-                                           const OUString& rLastModifiedTime,
-                                           std::vector<SlideLinkRecord>& rSlideRecords,
-                                           sal_Int32& rSlideCount)
+sal_Int32 SlideLinkManager::ReadUnitSlides(
+    sal_Int32 nStart, sal_Int32 nEnd, SdDrawDocument& rSource,
+    const std::vector<OUString>& rReadNames, const OUString& rSourceName,
+    const OUString& rLastModifiedTime, const std::vector<OUString>& rKeep,
+    std::vector<SlideLinkRecord>& rSlideRecords, std::vector<sal_Int32>& rReadIndices)
 {
     rtl::Reference<SdXImpressDocument> xModel(mrDoc.getUnoModel());
     if (!xModel.is())
@@ -1678,29 +1831,39 @@ sal_Int32 SlideLinkManager::ReadUnitSlides(sal_Int32 nStart, sal_Int32 nEnd,
         xPages->remove(xPage);
     };
 
-    // The slide that holds each source slide already, by the identifier of the source slide: a
-    // slide linked to it under a content hash.
+    // The slides of the run now, the link each one has to the source, and the slide that holds
+    // each source slide already, by the identifier of the source slide: a slide linked to it under
+    // a content hash, or a slide to keep.
     const sal_Int32 nOldCount = nEnd - nStart;
-    std::map<OUString, std::pair<sal_Int32, SlideLinkRecord>> aHeld;
+    std::vector<OUString> aOldIds(nOldCount);
+    std::vector<std::optional<SlideLinkRecord>> aOldLinks(nOldCount);
+    std::map<OUString, sal_Int32> aHeld;
+    bool bAnyToKeep = false;
     for (sal_Int32 nOld = 0; nOld < nOldCount; ++nOld)
     {
         const SdPage* pPage
             = mrDoc.GetSdPage(static_cast<sal_uInt16>(nStart + nOld), PageKind::Standard);
-        const SlideLinkRecord* pLink
-            = pPage ? Find(SlideLinkKind::Slide, pPage->GetGuid().getOUString()) : nullptr;
-        if (pLink && pLink->maSource == rSourceName && !pLink->maSourceHash.isEmpty())
-            aHeld[pLink->maSourceId] = { nOld, *pLink };
+        if (!pPage)
+            return -1;
+        aOldIds[nOld] = pPage->GetGuid().getOUString();
+        const bool bToKeep = contains(rKeep, aOldIds[nOld]);
+        bAnyToKeep = bAnyToKeep || bToKeep;
+        const SlideLinkRecord* pLink = Find(SlideLinkKind::Slide, aOldIds[nOld]);
+        if (!pLink || pLink->maSource != rSourceName)
+            continue;
+        aOldLinks[nOld] = *pLink;
+        if (!pLink->maSourceHash.isEmpty() || bToKeep)
+            aHeld.emplace(pLink->maSourceId, nOld);
     }
 
-    // For each source slide, the slide that stays for it, or -1 for a slide to read. The slides
-    // that stay are in the order they stand in now.
-    std::vector<sal_Int32> aKept(rReadNames.size(), -1);
+    // For each source slide, the slide that stays for it, or -1 for a slide to read.
+    std::vector<sal_Int32> aMatch(rReadNames.size(), -1);
     std::vector<bool> aStays(nOldCount, false);
-    // The hash each source slide has in the file.
+    // Each source slide in the file, with its identifier and its hash.
+    std::vector<const SdPage*> aSourcePages(rReadNames.size(), nullptr);
+    std::vector<OUString> aSourceIds(rReadNames.size());
     std::vector<OUString> aSourceHashes(rReadNames.size());
     DesignUpdates aDesigns(maOwnDesigns);
-    sal_Int32 nNextOld = 0;
-    bool bAnyKept = false;
     bool bAllFound = true;
     for (size_t nRead = 0; nRead < rReadNames.size(); ++nRead)
     {
@@ -1715,119 +1878,192 @@ sal_Int32 SlideLinkManager::ReadUnitSlides(sal_Int32 nStart, sal_Int32 nEnd,
             break;
         }
 
-        const OUString aGuid = pPage->GetGuid().getOUString();
-        const OUString aSourceHash = getSourceHash(*pPage);
-        aSourceHashes[nRead] = aSourceHash;
-        const auto itHeld = aHeld.find(aGuid);
-        if (itHeld == aHeld.end())
+        aSourcePages[nRead] = pPage;
+        aSourceIds[nRead] = pPage->GetGuid().getOUString();
+        aSourceHashes[nRead] = getSourceHash(*pPage);
+        const auto itHeld = aHeld.find(aSourceIds[nRead]);
+        if (itHeld == aHeld.end() || aStays[itHeld->second])
             continue;
 
-        // A slide whose source slide holds what it held of its own stays when it holds the design
-        // of its source slide as well, or takes the new one with its master page here.
-        const SlideLinkRecord& rHeld = itHeld->second.second;
-        const bool bDesignFollows
-            = aDesigns.add(*mrDoc.GetSdPage(static_cast<sal_uInt16>(nStart + itHeld->second.first),
-                                            PageKind::Standard),
-                           *pPage, rHeld, aSourceHash);
-        if (itHeld->second.first >= nNextOld && isSameOwnContent(rHeld.maSourceHash, aSourceHash)
-            && (bDesignFollows || !isDesignChanged(rHeld.maSourceHash, aSourceHash)))
+        // A slide to keep stays whatever its source slide holds now. Any other slide stays when
+        // its source slide holds what it held of its own, and it holds the design of its source
+        // slide as well or takes the new one with its master page here.
+        const sal_Int32 nOld = itHeld->second;
+        const SlideLinkRecord& rHeld = *aOldLinks[nOld];
+        bool bStays = contains(rKeep, aOldIds[nOld]);
+        if (!bStays)
         {
-            aKept[nRead] = itHeld->second.first;
-            aStays[itHeld->second.first] = true;
-            nNextOld = itHeld->second.first + 1;
-            bAnyKept = true;
+            const bool bDesignFollows = aDesigns.add(
+                *mrDoc.GetSdPage(static_cast<sal_uInt16>(nStart + nOld), PageKind::Standard),
+                *pPage, rHeld, aSourceHashes[nRead]);
+            bStays
+                = isSameOwnContent(rHeld.maSourceHash, aSourceHashes[nRead])
+                  && (bDesignFollows || !isDesignChanged(rHeld.maSourceHash, aSourceHashes[nRead]));
+        }
+        if (bStays)
+        {
+            aMatch[nRead] = nOld;
+            aStays[nOld] = true;
         }
     }
 
-    // The slides stay only when every source slide was found, so that no read fails once the
-    // first one is done. The slides that do not stay go.
-    const bool bAllRead = !bAllFound || !bAnyKept || (aKept.front() < 0 && aStays.front());
-    std::vector<OUString> aGone;
+    // Every source slide is found before any is read, so that no read fails once the first one is
+    // done. A slide to keep is never replaced, so then nothing is read.
+    if (!bAllFound)
+    {
+        if (bAnyToKeep)
+        {
+            SAL_WARN("sd", "slide link refresh: the file lacks a slide it lists");
+            return -1;
+        }
+        std::fill(aMatch.begin(), aMatch.end(), -1);
+        std::fill(aStays.begin(), aStays.end(), false);
+    }
+
+    // A slide to keep stays, whether or not the file holds its source slide, and its link records
+    // its source slide as read. Every other slide that does not stay goes.
+    std::vector<OUString> aExcluded;
+    std::vector<OUString> aKeptIds;
     for (sal_Int32 nOld = 0; nOld < nOldCount; ++nOld)
     {
-        if (bAllRead || !aStays[nOld])
-            aGone.push_back(
-                mrDoc.GetSdPage(static_cast<sal_uInt16>(nStart + nOld), PageKind::Standard)
-                    ->GetGuid()
-                    .getOUString());
+        if (contains(rKeep, aOldIds[nOld]))
+        {
+            aStays[nOld] = true;
+            aKeptIds.push_back(aOldIds[nOld]);
+            const auto itMatch = std::find(aMatch.begin(), aMatch.end(), nOld);
+            if (SlideLinkRecord* pLink = findSlideRecord(maLinks, aOldIds[nOld]))
+                recordKeptSlide(
+                    *pLink,
+                    *mrDoc.GetSdPage(static_cast<sal_uInt16>(nStart + nOld), PageKind::Standard),
+                    itMatch == aMatch.end() ? nullptr : aSourcePages[itMatch - aMatch.begin()],
+                    rLastModifiedTime);
+        }
+        else if (!aStays[nOld])
+            aExcluded.push_back(aOldIds[nOld]);
     }
 
     // The master pages are replaced before any slide is read, so a slide read afterwards takes
     // its master page as it is. A slide that takes the new design with its master page counts as
-    // refreshed when that master page was replaced.
+    // refreshed when that master page was replaced. The link of a slide to keep records the new
+    // design when another slide on its master page brings it, and the slide counts for no update.
     std::vector<OUString> aFollowing;
-    const sal_Int32 nFollowed
-        = aDesigns.apply(mrDoc, rSource, maLinks, aGone, rLastModifiedTime, aFollowing);
+    const sal_Int32 nFollowed = aDesigns.apply(mrDoc, rSource, maLinks, aExcluded, aKeptIds,
+                                               rLastModifiedTime, aFollowing);
 
-    if (bAllRead)
+    rReadIndices.clear();
+    if (std::find(aStays.begin(), aStays.end(), true) == aStays.end())
     {
         // The fresh slides go in after the old ones, so they join the section the old ones are
         // in and the run always holds slides. Then the old slides go.
-        rSlideCount = aReadAfter(rReadNames, nEnd - 1);
+        const sal_Int32 nCount = aReadAfter(rReadNames, nEnd - 1);
         // A read that brought no slide in replaces nothing.
-        if (rSlideCount <= 0)
+        if (nCount <= 0)
             return -1;
 
         for (sal_Int32 nSlide = nEnd - 1; nSlide >= nStart; --nSlide)
             aRemove(nSlide);
-        return rSlideCount + nFollowed;
+        for (sal_Int32 nRead = 0; nRead < nCount; ++nRead)
+            rReadIndices.push_back(nRead);
+        return nCount + nFollowed;
     }
 
-    // Each run of source slides to read goes in before the slide that stays after it, or after
-    // the last slide when none does. The runs are read from the last one back, so the slides
-    // before a run stand where they stood.
-    sal_Int32 nReadCount = 0;
-    sal_Int32 nBefore = nOldCount;
-    for (size_t nPast = rReadNames.size(); nPast > 0;)
+    // The source slides no slide stays for are read in one go after the last slide of the run,
+    // so they join the section the old slides are in. Then the slides that do not stay go.
+    std::vector<OUString> aReadNames;
+    for (size_t nRead = 0; nRead < rReadNames.size(); ++nRead)
     {
-        if (aKept[nPast - 1] >= 0)
-        {
-            nBefore = aKept[nPast - 1];
-            --nPast;
+        if (aMatch[nRead] < 0)
+            aReadNames.push_back(rReadNames[nRead]);
+    }
+    const sal_Int32 nReadCount = static_cast<sal_Int32>(aReadNames.size());
+    if (nReadCount > 0 && aReadAfter(aReadNames, nEnd - 1) != nReadCount)
+    {
+        SAL_WARN("sd", "slide link refresh: a slide of the file could not be read");
+        return -1;
+    }
+
+    // The slide that stands for each source slide afterwards: the slide that stays for it, or the
+    // slide read for it, which come in the order of the file.
+    std::vector<OUString> aStandIns;
+    for (size_t nRead = 0, nNextRead = 0; nRead < rReadNames.size(); ++nRead)
+    {
+        aStandIns.push_back(
+            aMatch[nRead] >= 0
+                ? aOldIds[aMatch[nRead]]
+                : mrDoc.GetSdPage(static_cast<sal_uInt16>(nEnd + nNextRead++), PageKind::Standard)
+                      ->GetGuid()
+                      .getOUString());
+    }
+    for (sal_Int32 nOld = nOldCount - 1; nOld >= 0; --nOld)
+    {
+        if (!aStays[nOld])
+            aRemove(nStart + nOld);
+    }
+
+    // The slides stand in the order of the file. A slide to keep that holds no source slide
+    // stands directly after the slide that stands for the slide before it, or first.
+    std::vector<OUString> aOrder = aStandIns;
+    for (sal_Int32 nOld = 0; nOld < nOldCount; ++nOld)
+    {
+        if (!aStays[nOld] || contains(aOrder, aOldIds[nOld]))
             continue;
-        }
 
-        size_t nFirst = nPast - 1;
-        while (nFirst > 0 && aKept[nFirst - 1] < 0)
-            --nFirst;
-        const std::vector<OUString> aNames(rReadNames.begin() + nFirst, rReadNames.begin() + nPast);
-        if (aReadAfter(aNames, nStart + nBefore - 1) != static_cast<sal_Int32>(aNames.size()))
+        size_t nPosition = 0;
+        for (sal_Int32 nBefore = nOld - 1; nBefore >= 0 && nPosition == 0; --nBefore)
         {
-            SAL_WARN("sd", "slide link refresh: a slide of the file could not be read");
-            return -1;
-        }
-        nReadCount += static_cast<sal_Int32>(aNames.size());
-        nPast = nFirst;
-    }
-
-    for (sal_Int32 nSlide = nStart + nOldCount + nReadCount - 1; nSlide >= nStart; --nSlide)
-    {
-        const SdPage* pPage = mrDoc.GetSdPage(static_cast<sal_uInt16>(nSlide), PageKind::Standard);
-        if (pPage && contains(aGone, pPage->GetGuid().getOUString()))
-            aRemove(nSlide);
-    }
-
-    // The slides that stayed hold what their source slides hold, as of this read.
-    rSlideCount = static_cast<sal_Int32>(rReadNames.size());
-    for (sal_Int32 nSlide = nStart; nSlide < nStart + rSlideCount; ++nSlide)
-    {
-        const SdPage* pPage = mrDoc.GetSdPage(static_cast<sal_uInt16>(nSlide), PageKind::Standard);
-        for (SlideLinkRecord& rLink : maLinks)
-        {
-            if (pPage && rLink.meKind == SlideLinkKind::Slide
-                && rLink.maId == pPage->GetGuid().getOUString())
+            OUString aStandIn = aOldIds[nBefore];
+            if (!aStays[nBefore] && aOldLinks[nBefore])
             {
-                rLink.maLastModifiedTime = rLastModifiedTime;
-                rLink.maSourceHash = aSourceHashes[nSlide - nStart];
+                const auto itSource = std::find(aSourceIds.begin(), aSourceIds.end(),
+                                                aOldLinks[nBefore]->maSourceId);
+                if (itSource != aSourceIds.end())
+                    aStandIn = aStandIns[itSource - aSourceIds.begin()];
             }
+            const auto it = std::find(aOrder.begin(), aOrder.end(), aStandIn);
+            if (it != aOrder.end())
+                nPosition = it - aOrder.begin() + 1;
         }
+        aOrder.insert(aOrder.begin() + nPosition, aOldIds[nOld]);
+    }
+
+    // Each slide goes to its place, from the first one on, so the slides before it stand in their
+    // places already. A move is no edit of the slide.
+    {
+        const SdDrawDocument::KeepPageLinks aKeepLinks(mrDoc);
+        for (size_t nPosition = 0; nPosition < aOrder.size(); ++nPosition)
+        {
+            const sal_Int32 nTarget = nStart + static_cast<sal_Int32>(nPosition);
+            const sal_Int32 nCurrent = SlideLink::GetPageIndex(mrDoc, aOrder[nPosition]);
+            if (nCurrent > nTarget)
+                moveSlideBack(mrDoc, static_cast<sal_uInt16>(nCurrent),
+                              static_cast<sal_uInt16>(nTarget));
+        }
+    }
+
+    // Each slide holds the source slide it stands for, or none. The other slides that stayed hold
+    // what their source slides hold, as of this read.
+    for (const OUString& rId : aOrder)
+    {
+        const auto it = std::find(aStandIns.begin(), aStandIns.end(), rId);
+        const sal_Int32 nRead
+            = it == aStandIns.end() ? -1 : static_cast<sal_Int32>(it - aStandIns.begin());
+        rReadIndices.push_back(nRead);
+        SlideLinkRecord* pLink = nRead >= 0 && aMatch[nRead] >= 0 && !contains(aKeptIds, rId)
+                                     ? findSlideRecord(maLinks, rId)
+                                     : nullptr;
+        if (!pLink)
+            continue;
+        pLink->maLastModifiedTime = rLastModifiedTime;
+        if (!aSourceHashes[nRead].isEmpty())
+            pLink->maSourceHash = aSourceHashes[nRead];
     }
     return nReadCount + nFollowed;
 }
 
 sal_Int32 SlideLinkManager::RefreshSection(const SlideLinkRecord& rRecord, SdDrawDocument& rSource,
                                            const std::vector<OUString>& rReadNames,
-                                           const OUString& rLastModifiedTime, const OUString& rName)
+                                           const OUString& rLastModifiedTime, const OUString& rName,
+                                           const std::vector<OUString>& rKeep)
 {
     SlideSectionManager& rSections = mrDoc.GetSectionManager();
     const sal_Int32 nSection = rSections.GetSectionIndexForId(rRecord.maId);
@@ -1841,10 +2077,10 @@ sal_Int32 SlideLinkManager::RefreshSection(const SlideLinkRecord& rRecord, SdDra
     const sal_Int32 nStart = rSections.GetSection(nSection).mnStartIndex;
     const sal_Int32 nEnd = nStart + rSections.GetSectionSlideCount(nSection);
     std::vector<SlideLinkRecord> aSlideRecords;
-    sal_Int32 nSlideCount = 0;
+    std::vector<sal_Int32> aReadIndices;
     const sal_Int32 nInsertedCount
         = ReadUnitSlides(nStart, nEnd, rSource, rReadNames, rRecord.maSource, rLastModifiedTime,
-                         aSlideRecords, nSlideCount);
+                         rKeep, aSlideRecords, aReadIndices);
     if (nInsertedCount < 0)
     {
         // A master page replaced before the read failed gave the slides that follow it the new
@@ -1913,7 +2149,8 @@ sal_Int32 SlideLinkManager::RefreshSection(const SlideLinkRecord& rRecord, SdDra
 sal_Int32 SlideLinkManager::RefreshPresentation(const SlideLinkRecord& rRecord,
                                                 SdDrawDocument& rSource,
                                                 const OUString& rLastModifiedTime,
-                                                const OUString& rName)
+                                                const OUString& rName,
+                                                const std::vector<OUString>& rKeep)
 {
     SlideSectionManager& rSections = mrDoc.GetSectionManager();
     rtl::Reference<SdXImpressDocument> xModel(mrDoc.getUnoModel());
@@ -1946,10 +2183,11 @@ sal_Int32 SlideLinkManager::RefreshPresentation(const SlideLinkRecord& rRecord,
     const sal_Int32 nStart = rSections.GetSection(nFirstSection).mnStartIndex;
     const sal_Int32 nEnd = nStart + static_cast<sal_Int32>(rRecord.maSlides.size());
     std::vector<SlideLinkRecord> aSlideRecords;
-    sal_Int32 nSlideCount = 0;
+    std::vector<sal_Int32> aReadIndices;
     const sal_Int32 nInsertedCount
         = ReadUnitSlides(nStart, nEnd, rSource, aReadNames, rRecord.maSource, rLastModifiedTime,
-                         aSlideRecords, nSlideCount);
+                         rKeep, aSlideRecords, aReadIndices);
+    const sal_Int32 nSlideCount = static_cast<sal_Int32>(aReadIndices.size());
     if (nInsertedCount < 0)
     {
         // A master page replaced before the read failed gave the slides that follow it the new
@@ -1995,15 +2233,33 @@ sal_Int32 SlideLinkManager::RefreshPresentation(const SlideLinkRecord& rRecord,
             aNewSections.push_back(rSection);
     }
 
+    // Each slide stands in the run of its source slide, and a kept slide that holds no source
+    // slide in the run of the slide before it, or in the first run.
+    std::vector<size_t> aRunOfRead;
+    for (size_t nRun = 0; nRun < aRuns.size(); ++nRun)
+        aRunOfRead.insert(aRunOfRead.end(),
+                          static_cast<size_t>(std::max<sal_Int32>(aRuns[nRun].mnSlideCount, 0)),
+                          nRun);
+    std::vector<sal_Int32> aRunCounts(aRuns.size(), 0);
+    size_t nRunOfSlide = 0;
+    for (const sal_Int32 nRead : aReadIndices)
+    {
+        if (nRead >= 0)
+            nRunOfSlide = o3tl::make_unsigned(nRead) < aRunOfRead.size() ? aRunOfRead[nRead]
+                                                                          : aRuns.size() - 1;
+        ++aRunCounts[nRunOfSlide];
+    }
+
     std::vector<OUString> aPresentationSections;
     std::vector<SlideLinkRecord> aSectionRecords;
     sal_Int32 nRunStart = nStart;
-    for (const SlideSectionRun& rRun : aRuns)
+    for (size_t nRun = 0; nRun < aRuns.size(); ++nRun)
     {
+        const SlideSectionRun& rRun = aRuns[nRun];
         SlideSection aSection;
         aSection.mnStartIndex = nRunStart;
         aSection.maName = rRun.maName;
-        nRunStart += rRun.mnSlideCount;
+        nRunStart += aRunCounts[nRun];
 
         const OUString aSourceId = SlideLink::NormaliseGuid(rRun.maId);
         const SlideLinkRecord* pOldLink = aFindOldLink(rRun);
@@ -2072,13 +2328,8 @@ bool SlideLinkManager::MarkEdited(std::u16string_view rSlideId)
     if (pRecord->mbEdited)
         return true;
 
-    const OUString aId = pRecord->maId;
     std::vector<SlideLinkRecord> aOldLinks = maLinks;
-    for (SlideLinkRecord& rLink : maLinks)
-    {
-        if (rLink.meKind == SlideLinkKind::Slide && rLink.maId == aId)
-            rLink.mbEdited = true;
-    }
+    findSlideRecord(maLinks, pRecord->maId)->mbEdited = true;
 
     AddUndo(std::move(aOldLinks), SdResId(STR_UNDO_EDIT_LINKED_SLIDE));
     mrDoc.SetChanged();
@@ -2187,16 +2438,19 @@ void SlideLinkManager::RestoreOwnDesigns(std::vector<SlideLinkOwnDesign> aOwnDes
 std::vector<OUString> SlideLinkManager::GetHoldingKeys() const
 {
     // The list names the master page of each linked slide, so a slide that takes another master
-    // page changes the list.
+    // page changes the list. The slides are looked up only in a document that holds links.
     std::vector<OUString> aKeys;
-    const std::map<OUString, sal_Int32> aPageIndices = getPageIndices(mrDoc);
-    for (const SlideLinkRecord& rRecord : GetLinks())
+    if (!maLinks.empty())
     {
-        const SdrPage* pMaster = rRecord.meKind == SlideLinkKind::Slide
-                                     ? getMasterOfSlide(mrDoc, aPageIndices, rRecord.maId)
-                                     : nullptr;
-        aKeys.push_back(pMaster ? makeKey(rRecord) + ":" + pMaster->GetGuid().getOUString()
-                                : makeKey(rRecord));
+        const std::map<OUString, sal_Int32> aPageIndices = getPageIndices(mrDoc);
+        for (const SlideLinkRecord& rRecord : GetLinks())
+        {
+            const SdrPage* pMaster = rRecord.meKind == SlideLinkKind::Slide
+                                         ? getMasterOfSlide(mrDoc, aPageIndices, rRecord.maId)
+                                         : nullptr;
+            aKeys.push_back(pMaster ? makeKey(rRecord) + ":" + pMaster->GetGuid().getOUString()
+                                    : makeKey(rRecord));
+        }
     }
     for (const SlideLinkSource& rSource : maSources)
         aKeys.push_back(makeKey(rSource));

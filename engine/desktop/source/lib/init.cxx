@@ -8734,10 +8734,10 @@ std::string makeNotUpdatedList(const std::vector<OString>& rNotUpdated)
 }
 }
 
-int COKitDocumentImpl::refreshSlideLink(const char* pUnit, const char* pId,
-                                        const char* pSourceName, const char* pUrl,
-                                        const char* pLastModifiedTime, const char* pName,
-                                        std::string* pNotUpdated, bool bKeepUnits)
+int COKitDocumentImpl::refreshSlideLink(const char* pUnit, const char* pId, const char* pSourceName,
+                                        const char* pUrl, const char* pLastModifiedTime,
+                                        const char* pName, std::string* pNotUpdated,
+                                        bool bKeepUnits, const char* pKeepSlides)
 {
     SolarMutexGuard aGuard;
     auto const scope = createRemoteDocumentScope();
@@ -8763,7 +8763,8 @@ int COKitDocumentImpl::refreshSlideLink(const char* pUnit, const char* pId,
     std::vector<OString> aNotUpdated;
     const sal_Int32 nRefreshed = pDoc->refreshSlideLink(
         getUString(pUnit), getUString(pId), getUString(pSourceName), getUString(pUrl),
-        getUString(pLastModifiedTime), getUString(pName), &aNotUpdated, bKeepUnits);
+        getUString(pLastModifiedTime), getUString(pName), &aNotUpdated, bKeepUnits,
+        comphelper::string::split(getUString(pKeepSlides), ','));
     if (nRefreshed >= 0 && pNotUpdated)
         *pNotUpdated = makeNotUpdatedList(aNotUpdated);
     return nRefreshed;
@@ -8771,7 +8772,7 @@ int COKitDocumentImpl::refreshSlideLink(const char* pUnit, const char* pId,
 
 int COKitDocumentImpl::refreshSlideLinks(const char* pSourceName, const char* pUrl,
                                          const char* pLastModifiedTime, std::string* pNotUpdated,
-                                         bool bKeepUnits)
+                                         bool bKeepUnits, const char* pKeepSlides)
 {
     SolarMutexGuard aGuard;
     auto const scope = createRemoteDocumentScope();
@@ -8796,7 +8797,7 @@ int COKitDocumentImpl::refreshSlideLinks(const char* pSourceName, const char* pU
     std::vector<OString> aNotUpdated;
     const sal_Int32 nRefreshed = pDoc->refreshSlideLinks(
         getUString(pSourceName), getUString(pUrl), getUString(pLastModifiedTime), &aNotUpdated,
-        bKeepUnits);
+        bKeepUnits, comphelper::string::split(getUString(pKeepSlides), ','));
     if (nRefreshed >= 0 && pNotUpdated)
         *pNotUpdated = makeNotUpdatedList(aNotUpdated);
     return nRefreshed;
