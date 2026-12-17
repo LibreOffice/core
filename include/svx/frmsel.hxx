@@ -25,6 +25,7 @@
 #include <editeng/borderline.hxx>
 #include <svx/framebordertype.hxx>
 #include <svx/svxdllapi.h>
+#include <unotools/accessiblerelationsethelper.hxx>
 #include <o3tl/typed_flags_set.hxx>
 #include <vcl/weld/customweld.hxx>
 
@@ -164,7 +165,10 @@ public:
     }
 
     virtual rtl::Reference<comphelper::OAccessible> CreateAccessible() override;
-    a11yrelationset get_accessible_relation_set() const { return GetDrawingArea()->get_accessible_relation_set(); }
+    rtl::Reference<utl::AccessibleRelationSetHelper> get_accessible_relation_set() const
+    {
+        return GetDrawingArea()->get_accessible_relation_set();
+    }
 
     /** Returns the accessibility child object of the specified frame border (if enabled). */
     rtl::Reference< a11y::AccFrameSelectorChild >

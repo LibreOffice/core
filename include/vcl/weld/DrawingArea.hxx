@@ -18,8 +18,6 @@ class InputContext;
 class OutputDevice;
 enum class PointerStyle;
 
-using a11yrelationset = css::uno::Reference<css::accessibility::XAccessibleRelationSet>;
-
 namespace comphelper
 {
 class OAccessible;
@@ -28,6 +26,11 @@ class OAccessible;
 namespace rtl
 {
 template <class reference_type> class Reference;
+}
+
+namespace utl
+{
+class AccessibleRelationSetHelper;
 }
 
 namespace vcl
@@ -107,7 +110,7 @@ public:
     virtual OutputDevice& get_ref_device() = 0;
 
     virtual rtl::Reference<comphelper::OAccessible> get_accessible_parent() = 0;
-    virtual a11yrelationset get_accessible_relation_set() = 0;
+    virtual rtl::Reference<utl::AccessibleRelationSetHelper> get_accessible_relation_set() = 0;
     virtual AbsoluteScreenPixelPoint get_accessible_location_on_screen() = 0;
 };
 }

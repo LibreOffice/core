@@ -13,6 +13,7 @@
 #include <QtInstanceDrawingArea.hxx>
 #include <QtInstanceDrawingArea.moc>
 
+#include <unotools/accessiblerelationsethelper.hxx>
 #include <vcl/qt/QtUtils.hxx>
 
 #include <QtGui/QHelpEvent>
@@ -88,10 +89,11 @@ rtl::Reference<comphelper::OAccessible> QtInstanceDrawingArea::get_accessible_pa
     return {};
 }
 
-a11yrelationset QtInstanceDrawingArea::get_accessible_relation_set()
+rtl::Reference<utl::AccessibleRelationSetHelper>
+QtInstanceDrawingArea::get_accessible_relation_set()
 {
     // relations are handled natively in Qt
-    return nullptr;
+    return {};
 }
 
 AbsoluteScreenPixelPoint QtInstanceDrawingArea::get_accessible_location_on_screen()

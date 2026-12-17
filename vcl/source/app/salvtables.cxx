@@ -5700,7 +5700,8 @@ rtl::Reference<comphelper::OAccessible> SalInstanceDrawingArea::get_accessible_p
     return {};
 }
 
-a11yrelationset SalInstanceDrawingArea::get_accessible_relation_set()
+rtl::Reference<utl::AccessibleRelationSetHelper>
+SalInstanceDrawingArea::get_accessible_relation_set()
 {
     rtl::Reference<utl::AccessibleRelationSetHelper> pRelationSetHelper
         = new utl::AccessibleRelationSetHelper;

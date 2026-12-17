@@ -23,6 +23,7 @@
 #include <sfx2/tabdlg.hxx>
 #include <svx/svxdllapi.h>
 #include <svx/rectenum.hxx>
+#include <unotools/accessiblerelationsethelper.hxx>
 #include <vcl/weld/ComboBox.hxx>
 #include <vcl/weld/DialogController.hxx>
 #include <vcl/weld/DrawingArea.hxx>
@@ -139,7 +140,10 @@ public:
     }
 
     virtual rtl::Reference<comphelper::OAccessible> CreateAccessible() override;
-    a11yrelationset get_accessible_relation_set() const { return GetDrawingArea()->get_accessible_relation_set(); }
+    rtl::Reference<utl::AccessibleRelationSetHelper> get_accessible_relation_set() const
+    {
+        return GetDrawingArea()->get_accessible_relation_set();
+    }
 
     RectPoint          GetApproxRPFromPixPt( const css::awt::Point& rPixelPoint ) const;
 
@@ -206,7 +210,10 @@ public:
     }
 
     SAL_DLLPRIVATE virtual rtl::Reference<comphelper::OAccessible> CreateAccessible() override;
-    a11yrelationset get_accessible_relation_set() const { return GetDrawingArea()->get_accessible_relation_set(); }
+    rtl::Reference<utl::AccessibleRelationSetHelper> get_accessible_relation_set() const
+    {
+        return GetDrawingArea()->get_accessible_relation_set();
+    }
 
     static tools::Long GetSquares() { return nSquares ; }
     tools::Long GetWidth() const { return m_aRectSize.getWidth() ; }

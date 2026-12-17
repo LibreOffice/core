@@ -44,6 +44,7 @@
 #include <svtools/optionsdrawinglayer.hxx>
 #include <svx/AccessibleTextHelper.hxx>
 #include <svx/weldeditview.hxx>
+#include <unotools/accessiblerelationsethelper.hxx>
 #include <comphelper/diagnose_ex.hxx>
 #include <vcl/canvastools.hxx>
 #include <vcl/cursor.hxx>

@@ -32,6 +32,7 @@
 #include <headless/svpvd.hxx>
 #include <headless/svpbmp.hxx>
 #include <utility>
+#include <unotools/accessiblerelationsethelper.hxx>
 #include <unotools/localedatawrapper.hxx>
 #include <vcl/builder.hxx>
 #include <vcl/inputtypes.hxx>
@@ -18215,12 +18216,12 @@ public:
         return {};
     }
 
-    virtual a11yrelationset get_accessible_relation_set() override
+    virtual rtl::Reference<utl::AccessibleRelationSetHelper> get_accessible_relation_set() override
     {
         //get_accessible_relation_set should only be needed for the vcl implementation,
         //in the gtk impl the native equivalent should negate the need.
         assert(false && "get_accessible_relation_set should only be called on a vcl impl");
-        return uno::Reference<css::accessibility::XAccessibleRelationSet>();
+        return {};
     }
 
     virtual AbsoluteScreenPixelPoint get_accessible_location_on_screen() override

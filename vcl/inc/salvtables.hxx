@@ -1321,7 +1321,7 @@ public:
 
     virtual rtl::Reference<comphelper::OAccessible> get_accessible_parent() override;
 
-    virtual a11yrelationset get_accessible_relation_set() override;
+    virtual rtl::Reference<utl::AccessibleRelationSetHelper> get_accessible_relation_set() override;
 
     virtual AbsoluteScreenPixelPoint get_accessible_location_on_screen() override;
 
