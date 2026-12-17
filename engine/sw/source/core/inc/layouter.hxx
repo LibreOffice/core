@@ -53,69 +53,39 @@ class SwLayouter
 
 public:
     // --> #i65250#
-    // - data structure to collect moving backward layout information
-    struct tMoveBwdLayoutInfoKey
+    // - data structure to collect layout loop information
+    struct tLayoutLoopInfoKey
     {
-        // frame ID of flow frame
+        // ID of layout frame
         sal_uInt32 mnFrameId;
-        // position of new upper frame
-        SwTwips mnNewUpperPosX;
-        SwTwips mnNewUpperPosY;
-        // size of new upper frame
-        SwTwips mnNewUpperWidth;
-        SwTwips mnNewUpperHeight;
-        // free space in new upper frame
-        SwTwips mnFreeSpaceInNewUpper;
-
+        // position in frame rectangle
+        SwTwips mnPosX;
+        SwTwips mnPosY;
+        // size of frame rectangle
+        SwTwips mnWidth;
+        SwTwips mnHeight;
+        // free space associated with the layout attempt
+        SwTwips mnFreeSpace;
     };
 private:
-    struct fMoveBwdLayoutInfoKeyHash
+    struct fLayoutLoopInfoKeyHash
     {
-        size_t operator()( const tMoveBwdLayoutInfoKey& p_key ) const
+        size_t operator()(const tLayoutLoopInfoKey& p_key) const { return p_key.mnFrameId; }
+    };
+    struct fLayoutLoopInfoKeyEq
+    {
+        bool operator()(const tLayoutLoopInfoKey& p_key1, const tLayoutLoopInfoKey& p_key2) const
         {
-            return p_key.mnFrameId;
+            return p_key1.mnFrameId == p_key2.mnFrameId && p_key1.mnPosX == p_key2.mnPosX
+                   && p_key1.mnPosY == p_key2.mnPosY && p_key1.mnWidth == p_key2.mnWidth
+                   && p_key1.mnHeight == p_key2.mnHeight
+                   && p_key1.mnFreeSpace == p_key2.mnFreeSpace;
         }
     };
-    struct fMoveBwdLayoutInfoKeyEq
-    {
-        bool operator()( const tMoveBwdLayoutInfoKey& p_key1,
-                         const tMoveBwdLayoutInfoKey& p_key2 ) const
-        {
-            return p_key1.mnFrameId == p_key2.mnFrameId &&
-                   p_key1.mnNewUpperPosX == p_key2.mnNewUpperPosX &&
-                   p_key1.mnNewUpperPosY == p_key2.mnNewUpperPosY &&
-                   p_key1.mnNewUpperWidth == p_key2.mnNewUpperWidth &&
-                   p_key1.mnNewUpperHeight == p_key2.mnNewUpperHeight &&
-                   p_key1.mnFreeSpaceInNewUpper == p_key2.mnFreeSpaceInNewUpper;
-        }
-    };
-    std::unordered_map< tMoveBwdLayoutInfoKey, sal_uInt16,
-                   fMoveBwdLayoutInfoKeyHash,
-                   fMoveBwdLayoutInfoKeyEq > maMoveBwdLayoutInfo;
+    std::unordered_map<tLayoutLoopInfoKey, sal_uInt16, fLayoutLoopInfoKeyHash, fLayoutLoopInfoKeyEq>
+        maMoveBwdLayoutInfo;
 
-    struct tRowSplitLayoutInfoKey
-    {
-        sal_uInt32 mnRowFrameId;
-        SwTwips mnRowTop;
-        SwTwips mnRowHeight;
-        SwTwips mnRemainingSpace;
-    };
-    struct fRowSplitLayoutInfoKeyHash
-    {
-        size_t operator()(const tRowSplitLayoutInfoKey& p_key) const { return p_key.mnRowFrameId; }
-    };
-    struct fRowSplitLayoutInfoKeyEq
-    {
-        bool operator()(const tRowSplitLayoutInfoKey& p_key1,
-                        const tRowSplitLayoutInfoKey& p_key2) const
-        {
-            return p_key1.mnRowFrameId == p_key2.mnRowFrameId && p_key1.mnRowTop == p_key2.mnRowTop
-                   && p_key1.mnRowHeight == p_key2.mnRowHeight
-                   && p_key1.mnRemainingSpace == p_key2.mnRemainingSpace;
-        }
-    };
-    std::unordered_map<tRowSplitLayoutInfoKey, sal_uInt16, fRowSplitLayoutInfoKeyHash,
-                       fRowSplitLayoutInfoKeyEq>
+    std::unordered_map<tLayoutLoopInfoKey, sal_uInt16, fLayoutLoopInfoKeyHash, fLayoutLoopInfoKeyEq>
         maRowSplitLayoutInfo;
 
 public:
@@ -165,8 +135,9 @@ public:
                                    const SwFlowFrame& p_rFlowFrame,
                                    const SwLayoutFrame& p_rNewUpperFrame );
     static void ClearMoveBwdLayoutInfo( const SwDoc& p_rDoc );
-    static bool RowSplitSuppressed(const SwDoc& rDoc, sal_uInt32 nRowFrameId, SwTwips nRowTop,
-                                   SwTwips nRowHeight, SwTwips nRemainingSpace);
+    static bool RowSplitSuppressed(const SwDoc& rDoc, sal_uInt32 nRowFrameId, SwTwips nRowPosX,
+                                   SwTwips nRowPosY, SwTwips nRowWidth, SwTwips nRowHeight,
+                                   SwTwips nRemainingSpace);
     static void ClearRowSplitLayoutInfo(const SwDoc& rDoc);
 };
 

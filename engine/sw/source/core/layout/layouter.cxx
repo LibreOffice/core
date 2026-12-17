@@ -477,22 +477,22 @@ bool SwLayouter::MoveBwdSuppressed( const SwDoc& p_rDoc,
     }
 
     // create hash map key
-    tMoveBwdLayoutInfoKey aMoveBwdLayoutInfo;
+    tLayoutLoopInfoKey aMoveBwdLayoutInfo;
     aMoveBwdLayoutInfo.mnFrameId = p_rFlowFrame.GetFrame().GetFrameId();
-    aMoveBwdLayoutInfo.mnNewUpperPosX = p_rNewUpperFrame.getFrameArea().Pos().X();
-    aMoveBwdLayoutInfo.mnNewUpperPosY = p_rNewUpperFrame.getFrameArea().Pos().Y();
-    aMoveBwdLayoutInfo.mnNewUpperWidth = p_rNewUpperFrame.getFrameArea().Width();
-    aMoveBwdLayoutInfo.mnNewUpperHeight =  p_rNewUpperFrame.getFrameArea().Height();
+    aMoveBwdLayoutInfo.mnPosX = p_rNewUpperFrame.getFrameArea().Pos().X();
+    aMoveBwdLayoutInfo.mnPosY = p_rNewUpperFrame.getFrameArea().Pos().Y();
+    aMoveBwdLayoutInfo.mnWidth = p_rNewUpperFrame.getFrameArea().Width();
+    aMoveBwdLayoutInfo.mnHeight = p_rNewUpperFrame.getFrameArea().Height();
     SwRectFnSet aRectFnSet(p_rNewUpperFrame);
     const SwFrame* pLastLower( p_rNewUpperFrame.Lower() );
     while ( pLastLower && pLastLower->GetNext() )
     {
         pLastLower = pLastLower->GetNext();
     }
-    aMoveBwdLayoutInfo.mnFreeSpaceInNewUpper =
-            pLastLower
-            ? aRectFnSet.BottomDist( pLastLower->getFrameArea(), aRectFnSet.GetPrtBottom(p_rNewUpperFrame) )
-            : aRectFnSet.GetHeight(p_rNewUpperFrame.getFrameArea());
+    aMoveBwdLayoutInfo.mnFreeSpace
+        = pLastLower ? aRectFnSet.BottomDist(pLastLower->getFrameArea(),
+                                             aRectFnSet.GetPrtBottom(p_rNewUpperFrame))
+                     : aRectFnSet.GetHeight(p_rNewUpperFrame.getFrameArea());
 
     // check for moving backward suppress threshold
     const sal_uInt16 cMoveBwdCountSuppressThreshold = 20;
@@ -511,24 +511,31 @@ void SwLayouter::ClearMoveBwdLayoutInfo( const SwDoc& _rDoc )
         const_cast<SwDoc&>(_rDoc).getIDocumentLayoutAccess().GetLayouter()->maMoveBwdLayoutInfo.clear();
 }
 
-bool SwLayouter::RowSplitSuppressed(const SwDoc& rDoc, sal_uInt32 nRowFrameId, SwTwips nRowTop,
-                                    SwTwips nRowHeight, SwTwips nRemainingSpace)
+bool SwLayouter::RowSplitSuppressed(const SwDoc& rDoc, sal_uInt32 nRowFrameId, SwTwips nRowPosX,
+                                    SwTwips nRowPosY, SwTwips nRowWidth, SwTwips nRowHeight,
+                                    SwTwips nRemainingSpace)
 {
     if (!rDoc.getIDocumentLayoutAccess().GetLayouter())
     {
         const_cast<SwDoc&>(rDoc).getIDocumentLayoutAccess().SetLayouter(new SwLayouter());
     }
 
-    tRowSplitLayoutInfoKey aRowSplitLayoutInfo;
-    aRowSplitLayoutInfo.mnRowFrameId = nRowFrameId;
-    aRowSplitLayoutInfo.mnRowTop = nRowTop;
-    aRowSplitLayoutInfo.mnRowHeight = nRowHeight;
-    aRowSplitLayoutInfo.mnRemainingSpace = nRemainingSpace;
+    tLayoutLoopInfoKey aRowSplitLayoutInfo;
+    aRowSplitLayoutInfo.mnFrameId = nRowFrameId;
+    aRowSplitLayoutInfo.mnPosX = nRowPosX;
+    aRowSplitLayoutInfo.mnPosY = nRowPosY;
+    aRowSplitLayoutInfo.mnWidth = nRowWidth;
+    aRowSplitLayoutInfo.mnHeight = nRowHeight;
+    aRowSplitLayoutInfo.mnFreeSpace = nRemainingSpace;
 
     // Allow a few layout retries, but stop before each failed retry creates another follow.
     constexpr sal_uInt16 cRowSplitCountSuppressThreshold = 3;
     SwLayouter* pLayouter = const_cast<SwDoc&>(rDoc).getIDocumentLayoutAccess().GetLayouter();
-    return ++pLayouter->maRowSplitLayoutInfo[aRowSplitLayoutInfo] > cRowSplitCountSuppressThreshold;
+    sal_uInt16& rCount = pLayouter->maRowSplitLayoutInfo[aRowSplitLayoutInfo];
+    if (rCount >= cRowSplitCountSuppressThreshold)
+        return true;
+    ++rCount;
+    return false;
 }
 
 void SwLayouter::ClearRowSplitLayoutInfo(const SwDoc& rDoc)

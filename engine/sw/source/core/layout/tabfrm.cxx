@@ -3177,14 +3177,16 @@ void SwTabFrame::MakeAll(vcl::RenderContext* pRenderContext)
                 {
                     const SplitRowInfo aSplitRow
                         = lcl_FindSplitRowWithRowspan(*this, aRectFnSet, nDeadLine);
-                    if (aSplitRow.bHasRowspan && aSplitRow.pRow
-                        && SwLayouter::RowSplitSuppressed(
-                               GetFormat()->GetDoc(), aSplitRow.pRow->GetFrameId(),
-                               aRectFnSet.GetTop(aSplitRow.pRow->getFrameArea()),
-                               aRectFnSet.GetHeight(aSplitRow.pRow->getFrameArea()),
-                               aSplitRow.nRemaining))
+                    if (aSplitRow.bHasRowspan && aSplitRow.pRow)
                     {
-                        bTryToSplit = false;
+                        const SwRect& rRowArea = aSplitRow.pRow->getFrameArea();
+                        if (SwLayouter::RowSplitSuppressed(
+                                GetFormat()->GetDoc(), aSplitRow.pRow->GetFrameId(),
+                                rRowArea.Pos().X(), rRowArea.Pos().Y(), rRowArea.Width(),
+                                rRowArea.Height(), aSplitRow.nRemaining))
+                        {
+                            bTryToSplit = false;
+                        }
                     }
                 }
 
