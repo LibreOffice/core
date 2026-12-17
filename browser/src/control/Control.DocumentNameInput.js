@@ -194,7 +194,7 @@ window.L.Control.DocumentNameInput = window.L.Control.extend({
 	},
 
 	onWopiProps: function (e) {
-		if (e.BaseFileName !== null) {
+		if (e.BaseFileName !== null && e.BaseFileName !== undefined) {
 			// set the document name into the name field
 			var input = this.nameInput;
 			input.value =
