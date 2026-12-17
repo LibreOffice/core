@@ -329,6 +329,7 @@ ScColorScaleEntry* ConvertToModel( const ColorScaleRuleModelEntry& rEntry, ScDoc
         {
             pEntry->SetType(COLORSCALE_FORMULA);
             pEntry->SetFormula(rEntry.maFormula, rDoc, rAddr, formula::FormulaGrammar::GRAM_ENGLISH_XL_A1);
+            rDoc.CheckLinkFormulaNeedingCheck(*pEntry->GetFormula());
         }
 
         pEntry->SetMode(rEntry.meMode);

@@ -856,6 +856,7 @@ void setColorEntryType(std::u16string_view rType, ScColorScaleEntry* pEntry, con
         pEntry->SetType(COLORSCALE_FORMULA);
         //position does not matter, only table is important
         pEntry->SetFormula(rFormula, *rImport.GetDocument(), ScAddress(0,0,rImport.GetTables().GetCurrentSheet()), formula::FormulaGrammar::GRAM_ODFF);
+        rImport.GetDocument()->CheckLinkFormulaNeedingCheck(*pEntry->GetFormula());
     }
     else if(rType == u"auto-minimum")
         pEntry->SetType(COLORSCALE_AUTO);
