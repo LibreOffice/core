@@ -73,7 +73,8 @@ public:
     virtual OUString SAL_CALL
         getAccessibleDescription() override;
 
-    // XAccessibleContext::getAccessibleRelationSet
+    virtual css::uno::Reference<css::accessibility::XAccessibleRelationSet>
+        SAL_CALL getAccessibleRelationSet() override;
 
     // text frame may have accessible relations to their
     // predecessor/successor frames
@@ -84,9 +85,6 @@ private:
 
     css::accessibility::AccessibleRelation makeRelation(
         css::accessibility::AccessibleRelationType eType, const SwFlyFrame* pFrame);
-
-public:
-    virtual css::uno::Reference< css::accessibility::XAccessibleRelationSet> SAL_CALL getAccessibleRelationSet() override;
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
