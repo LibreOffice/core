@@ -23,6 +23,8 @@
 
 #include <com/sun/star/accessibility/XAccessibleRelationSet.hpp>
 #include <cppuhelper/implbase.hxx>
+#include <rtl/ref.hxx>
+
 #include <mutex>
 #include <vector>
 
@@ -40,7 +42,7 @@ class UNOTOOLS_DLLPUBLIC AccessibleRelationSetHelper final
 public:
     AccessibleRelationSetHelper();
 
-    css::uno::Reference<css::accessibility::XAccessibleRelationSet> Clone() const;
+    rtl::Reference<AccessibleRelationSetHelper> Clone() const;
 
 private:
     AccessibleRelationSetHelper(const AccessibleRelationSetHelper& rHelper);
