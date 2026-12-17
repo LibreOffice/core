@@ -17,8 +17,18 @@ describe('SlideLinks', function () {
 	let sent: string[];
 	let told: string[];
 	let posted: any[];
+	// The messages the class took off the screen, by their text.
+	let untold: string[];
 	// The questions the class put to the user before it went on.
 	let confirmed: string[];
+	// The warnings the class put to the user, each with its text, its
+	// buttons and the button that holds the focus.
+	let warned: { message: string; buttons: any[]; focus: string }[];
+	// The button the user presses in every warning.
+	let warningAnswer: string;
+	// Whether the page runs on a desktop, where the slides can be compared.
+	let desktop: boolean;
+	let savedMode: any;
 	// What the class told the menubar and the notebookbar about the update
 	// command. hidden starts true and itemShown starts empty, so a test
 	// that reads them shown proves the show was really called.
@@ -285,11 +295,17 @@ describe('SlideLinks', function () {
 		listeners = new Map();
 		sent = [];
 		told = [];
+		untold = [];
 		posted = [];
 		confirmed = [];
+		warned = [];
+		warningAnswer = 'response-ok';
 		hidden = true;
 		itemShown = new Map();
 		editable = true;
+		desktop = true;
+		savedMode = window.mode;
+		(window as any).mode = { isDesktop: () => desktop };
 
 		map = {
 			on: function (name: string, callback: any, context: any) {
@@ -302,6 +318,7 @@ describe('SlideLinks', function () {
 			isPresentationOrDrawing: () => true,
 			uiManager: {
 				showSnackbar: (message: string) => told.push(message),
+				closeSnackbarWithLabel: (label: string) => untold.push(label),
 				// The user agrees to every question.
 				showConfirmModal: (
 					id: string,
@@ -312,6 +329,21 @@ describe('SlideLinks', function () {
 				) => {
 					confirmed.push(message);
 					callback();
+				},
+				showModalWithCustomButtons: (
+					id: string,
+					title: string,
+					message: string,
+					cancellable: boolean,
+					buttons: any[],
+					callbacks: any[],
+					errorDetail: string | undefined,
+					focus: string,
+				) => {
+					warned.push({ message: message, buttons: buttons, focus: focus });
+					callbacks
+						.find((callback: any) => callback.id === warningAnswer)
+						.func_();
 				},
 				notebookbar: {
 					showItem: (id: string) => {
@@ -355,6 +387,7 @@ describe('SlideLinks', function () {
 	});
 
 	afterEach(function () {
+		(window as any).mode = savedMode;
 		(app as any).socket = savedSocket;
 		(app as any).events = savedEvents;
 		(app as any).remoteLinks = savedRemoteLinks;
@@ -397,6 +430,7 @@ describe('SlideLinks', function () {
 			sourceHash: '',
 			master: '',
 			slides: [outlookPart],
+			edited: false,
 		});
 		nodeassert.equal(links.getLink(ticketsPart).source, 'Support deck.odp');
 		// A page that is linked to nothing.
@@ -1968,5 +2002,416 @@ describe('SlideLinks', function () {
 		// The next list replaces the kept sources.
 		deliver('slidelinks', { message: list });
 		nodeassert.equal(links.isKept('Library.odp'), false);
+	});
+	// The section "Opening" of the sales deck once more, its two slides each
+	// linked to a source slide by its identifier under the content hash it
+	// recorded. The slides given are marked as edited.
+	const firstSourceSlide = '{7B2D42C1-0011-4D6C-8F88-3A4E5B6C7D8E}';
+	const secondSourceSlide = '{7B2D42C1-0012-4D6C-8F88-3A4E5B6C7D8E}';
+	const checking =
+		'Checking Sales deck.odp for changes made in this presentation.';
+
+	// A content hash: 32 digits for what a slide holds of its own, then 32
+	// for its master page.
+	function hashOf(own: string, design: string = 'd'): string {
+		return own.repeat(32) + design.repeat(32);
+	}
+
+	function hashedSection(edited: string[]): any[] {
+		return [
+			sectionLink(openingSection, [openingFirst, openingSecond]),
+			{
+				...slideLink(
+					openingFirst,
+					'Sales deck.odp',
+					firstSourceSlide,
+					'',
+					openingSection,
+				),
+				sourceHash: hashOf('1'),
+				edited: edited.indexOf(openingFirst) >= 0,
+			},
+			{
+				...slideLink(
+					openingSecond,
+					'Sales deck.odp',
+					secondSourceSlide,
+					'',
+					openingSection,
+				),
+				sourceHash: hashOf('2'),
+				edited: edited.indexOf(openingSecond) >= 0,
+			},
+		];
+	}
+
+	// The document holds the given links, and its slides are the two slides
+	// of the section, then the tickets slide.
+	function documentHoldsEdited(entries: any[]): void {
+		(app as any).impress = {
+			partList: [openingFirst, openingSecond, ticketsPart].map((part) => ({
+				part: part,
+			})),
+			getIndexFromPart: (part: string) =>
+				[openingFirst, openingSecond, ticketsPart].indexOf(part),
+		};
+		deliver('slidelinks', { message: { links: entries } });
+		sent = [];
+		told = [];
+	}
+
+	// The sales deck answers the content hash of each slide of "Opening". A
+	// slide whose hash is null is one the deck no longer holds.
+	function salesSlidesHash(first: string | null, second: string | null): void {
+		const slides: any[] = [];
+		if (first !== null)
+			slides.push({
+				guid: firstSourceSlide,
+				hash: first,
+				section: sourceOpening,
+			});
+		if (second !== null)
+			slides.push({
+				guid: secondSourceSlide,
+				hash: second,
+				section: sourceOpening,
+			});
+		deliver('remotedoccommandresult', {
+			source: 'Sales deck.odp',
+			textMsg: 'slidecontenthashes: ' + JSON.stringify({ slides: slides }),
+		});
+	}
+
+	it('knows which slides were edited here', function () {
+		documentHoldsEdited(hashedSection([openingSecond]));
+		nodeassert.equal(links.getLink(openingSecond).edited, true);
+		nodeassert.equal(links.getLink(openingFirst).edited, false);
+		nodeassert.equal(links.getLink(openingSection).edited, false);
+	});
+
+	it('asks a plain question and checks nothing when no slide of a section was edited', function () {
+		documentHoldsEdited(hashedSection([]));
+
+		links.update(openingSection);
+		nodeassert.deepEqual(confirmed, [
+			'The section will hold the slides that its section in Sales deck.odp holds now.',
+		]);
+		nodeassert.deepEqual(warned, []);
+		nodeassert.deepEqual(told, []);
+		// The update itself asks the source for its hashes, as every update does.
+		nodeassert.deepEqual(sent, [hashesOf('Sales deck.odp')]);
+	});
+
+	it('updates after a plain question when the edited slide did not change in the source', function () {
+		documentHoldsEdited(hashedSection([openingSecond]));
+
+		// The source is asked for its hashes first, and the user is asked
+		// nothing until they are in.
+		links.update(openingSection);
+		nodeassert.deepEqual(confirmed, []);
+		nodeassert.deepEqual(told, [checking]);
+		nodeassert.deepEqual(sent, [hashesOf('Sales deck.odp')]);
+
+		// The first slide changed in the source and the edited one did not, so
+		// nothing made here is lost and the update leaves the edited slide.
+		salesSlidesHash(hashOf('3'), hashOf('2'));
+		nodeassert.deepEqual(untold, [checking]);
+		nodeassert.deepEqual(confirmed, [
+			'The section will hold the slides that its section in Sales deck.odp holds now.',
+		]);
+		nodeassert.deepEqual(warned, []);
+
+		// The update asks for the hashes once more, and then for the changed
+		// slide alone.
+		nodeassert.deepEqual(sent.slice(1), [hashesOf('Sales deck.odp')]);
+		salesSlidesHash(hashOf('3'), hashOf('2'));
+		nodeassert.deepEqual(sent.slice(2), [
+			exportOf('Sales deck.odp', [firstSourceSlide]),
+		]);
+		pagesStaged('update.odp');
+		nodeassert.equal(
+			sent[3],
+			updateOf('Sales deck.odp', 'update.odp', 'section', openingSection),
+		);
+	});
+
+	it('warns of an edited slide whose source slide changed, and updates when the user agrees', function () {
+		documentHoldsEdited(hashedSection([openingSecond]));
+
+		links.update(openingSection);
+		salesSlidesHash(hashOf('1'), hashOf('4'));
+
+		// The warning names the slide by its number, and Enter leaves the
+		// slide as it is: Cancel holds the focus.
+		nodeassert.deepEqual(confirmed, []);
+		nodeassert.equal(warned.length, 1);
+		nodeassert.equal(
+			warned[0].message,
+			'Slide 2 was changed in this presentation and differs from Sales deck.odp. The update replaces it, and the change made here will be lost.',
+		);
+		nodeassert.equal(warned[0].focus, 'response-cancel');
+		nodeassert.deepEqual(
+			warned[0].buttons.map((button: any) => button.text),
+			['Cancel', 'Compare', 'Update'],
+		);
+
+		// The user agreed, so the update reads the changed slide.
+		salesSlidesHash(hashOf('1'), hashOf('4'));
+		nodeassert.deepEqual(sent.slice(2), [
+			exportOf('Sales deck.odp', [secondSourceSlide]),
+		]);
+		pagesStaged('update.odp');
+		nodeassert.equal(
+			sent[3],
+			updateOf('Sales deck.odp', 'update.odp', 'section', openingSection),
+		);
+	});
+
+	it('warns of an edited slide whose source slide changed its master page while the one here does not follow it', function () {
+		const entries = hashedSection([openingSecond]);
+		entries[2] = { ...entries[2], master: 'master-here' };
+		documentHoldsEdited(entries);
+
+		links.update(openingSection);
+		salesSlidesHash(hashOf('1'), hashOf('2', 'e'));
+		nodeassert.equal(warned.length, 1);
+	});
+
+	it('warns that the update removes an edited slide whose source slide left the section', function () {
+		documentHoldsEdited(hashedSection([openingSecond]));
+
+		links.update(openingSection);
+		salesSlidesHash(hashOf('1'), null);
+		nodeassert.equal(
+			warned[0].message,
+			'Slide 2 was changed in this presentation and Sales deck.odp no longer holds it. The update removes it.',
+		);
+
+		// The section holds other slides than its source section now, so the
+		// source writes out its whole deck.
+		salesSlidesHash(hashOf('1'), null);
+		nodeassert.deepEqual(sent.slice(2), [exportOf('Sales deck.odp')]);
+		pagesStaged('update.odp');
+		nodeassert.equal(
+			sent[3],
+			updateOf('Sales deck.odp', 'update.odp', 'section', openingSection, true),
+		);
+	});
+
+	it('leaves the slides as they are when the user cancels the warning', function () {
+		warningAnswer = 'response-cancel';
+		documentHoldsEdited(hashedSection([openingSecond]));
+
+		links.update(openingSection);
+		salesSlidesHash(hashOf('1'), hashOf('4'));
+		nodeassert.equal(warned.length, 1);
+		nodeassert.deepEqual(sent, [hashesOf('Sales deck.odp')]);
+	});
+
+	it('offers no comparison on a tablet or a phone', function () {
+		desktop = false;
+		documentHoldsEdited(hashedSection([openingSecond]));
+
+		links.update(openingSection);
+		salesSlidesHash(hashOf('1'), hashOf('4'));
+		nodeassert.deepEqual(
+			warned[0].buttons.map((button: any) => button.text),
+			['Cancel', 'Update'],
+		);
+	});
+
+	// The tickets slide linked on its own to the support deck under a content
+	// hash, and edited here.
+	function editedAlone(): any[] {
+		return [
+			{
+				...slideLink(ticketsPart, 'Support deck.odp', ticketsGuid, 'Tickets'),
+				sourceHash: hashOf('t'),
+				edited: true,
+			},
+		];
+	}
+
+	function supportSlideHash(hash: string): void {
+		deliver('remotedoccommandresult', {
+			source: 'Support deck.odp',
+			textMsg:
+				'slidecontenthashes: ' +
+				JSON.stringify({
+					slides: [{ guid: ticketsGuid, hash: hash, section: '' }],
+				}),
+		});
+	}
+
+	it('warns before it replaces an edited slide linked on its own', function () {
+		documentHoldsEdited(editedAlone());
+
+		links.update(ticketsPart);
+		nodeassert.deepEqual(sent, [hashesOf('Support deck.odp')]);
+		supportSlideHash(hashOf('u'));
+		nodeassert.equal(
+			warned[0].message,
+			'Slide 3 was changed in this presentation and differs from Support deck.odp. The update replaces it, and the change made here will be lost.',
+		);
+		// A slide link updated on its own is read whatever its hash.
+		nodeassert.deepEqual(sent.slice(1), [
+			exportOf('Support deck.odp', [ticketsGuid]),
+		]);
+	});
+
+	it('updates an edited slide linked on its own with no question when its source slide did not change', function () {
+		documentHoldsEdited(editedAlone());
+
+		links.update(ticketsPart);
+		supportSlideHash(hashOf('t'));
+		nodeassert.deepEqual(warned, []);
+		nodeassert.deepEqual(confirmed, []);
+		nodeassert.deepEqual(sent.slice(1), [
+			exportOf('Support deck.odp', [ticketsGuid]),
+		]);
+	});
+
+	// The reports of applied decisions, by their text.
+	let reported: string[];
+
+	// A mode that records what it is told. It shows every list of conflicts
+	// that holds one, until shows is set to false.
+	function fakeMode(): any {
+		reported = [];
+		map.uiManager.showInfoModal = (id: string, title: string, text: string) =>
+			reported.push(text);
+		const mode: any = {
+			opened: [],
+			busy: [],
+			shown: [],
+			closed: 0,
+			shows: true,
+			open: (conflicts: any[], left: () => void, apply: any) => {
+				mode.opened.push(conflicts);
+				mode.left = left;
+				mode.apply = apply;
+				return true;
+			},
+			// The mode takes a wait it is in already as no change.
+			setBusy: (text: string) => {
+				if (text !== mode.busy[mode.busy.length - 1]) mode.busy.push(text);
+			},
+			changedWhileBusy: false,
+			updateChangedWhileBusy: () => mode.changedWhileBusy,
+			setConflicts: (conflicts: any[], said: string) => {
+				mode.shown.push({
+					parts: conflicts.map((one) => one.part),
+					said: said,
+				});
+				return mode.shows && conflicts.length > 0;
+			},
+			close: () => mode.closed++,
+			afterClose: (callback: () => void) => callback(),
+		};
+		(links as any).compare = mode;
+		return mode;
+	}
+
+	// The user asks for an update of the section with both slides edited, and
+	// both changed in the source, and compares them.
+	function comparingBoth(): any {
+		warningAnswer = 'response-compare';
+		documentHoldsEdited(hashedSection([openingFirst, openingSecond]));
+		const mode = fakeMode();
+		links.update(openingSection);
+		salesSlidesHash(hashOf('3'), hashOf('4'));
+		sent = [];
+		told = [];
+		return mode;
+	}
+
+	it('compares the slides whose source slides changed', function () {
+		const mode = comparingBoth();
+		nodeassert.equal(mode.opened.length, 1);
+		nodeassert.deepEqual(
+			mode.opened[0].map((conflict: any) => [conflict.part, conflict.state]),
+			[
+				[openingFirst, 'changed'],
+				[openingSecond, 'changed'],
+			],
+		);
+		nodeassert.equal(mode.opened[0][1].sourceId, secondSourceSlide);
+		nodeassert.deepEqual(sent, []);
+	});
+
+	it('applies the decisions as one update that keeps the slides to keep', function () {
+		const mode = comparingBoth();
+
+		mode.apply(
+			new Map([
+				[openingFirst, 'update'],
+				[openingSecond, 'keep'],
+			]),
+		);
+		nodeassert.deepEqual(mode.busy, [
+			'Updating the slides of Sales deck.odp...',
+		]);
+		nodeassert.deepEqual(sent, [hashesOf('Sales deck.odp')]);
+		salesSlidesHash(hashOf('3'), hashOf('4'));
+		// The kept slide is written out as well, so its link records the hash
+		// of its source slide.
+		nodeassert.deepEqual(sent.slice(1), [
+			exportOf('Sales deck.odp', [firstSourceSlide, secondSourceSlide]),
+		]);
+		pagesStaged('apply.odp');
+		nodeassert.equal(
+			sent[2],
+			updateOf('Sales deck.odp', 'apply.odp', 'section', openingSection) +
+				' keepslides=' +
+				encodeURIComponent(openingSecond),
+		);
+		nodeassert.equal(mode.closed, 0);
+
+		refreshEnded('Sales deck.odp', 1, 'section', openingSection);
+		nodeassert.equal(mode.closed, 1);
+		nodeassert.deepEqual(reported, [
+			'1 slide updated from Sales deck.odp. Slide 2 was kept as it is here.',
+		]);
+		nodeassert.deepEqual(told, []);
+	});
+
+	it('reads the conflicts again when the document refuses a slide to keep, and applies nothing', function () {
+		const mode = comparingBoth();
+		mode.apply(
+			new Map([
+				[openingFirst, 'keep'],
+				[openingSecond, 'keep'],
+			]),
+		);
+		salesSlidesHash(hashOf('3'), hashOf('4'));
+		pagesStaged('apply.odp');
+		sent = [];
+
+		deliver('slidelinkerror', {
+			kind: 'keep',
+			source: 'Sales deck.odp',
+			unit: 'section',
+			id: openingSection,
+		});
+		nodeassert.deepEqual(told, [checking]);
+		nodeassert.deepEqual(sent, [hashesOf('Sales deck.odp')]);
+
+		// The first slide no longer differs, and the second one still does.
+		salesSlidesHash(hashOf('1'), hashOf('4'));
+		nodeassert.deepEqual(mode.shown.slice(-1), [
+			{
+				parts: [openingSecond],
+				said: 'The slides changed while you compared. Check the decisions and apply again.',
+			},
+		]);
+		nodeassert.equal(sent.length, 1);
+		nodeassert.equal(mode.closed, 0);
+	});
+
+	it('leaves the slides as they are when the user leaves the comparison', function () {
+		const mode = comparingBoth();
+		mode.left();
+		nodeassert.deepEqual(sent, []);
+		nodeassert.deepEqual(reported, []);
 	});
 });

@@ -1302,8 +1302,11 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 		app.socket.sendMessage('setclientpart part=' + part);
 	},
 
-	_onInvalidateTilesMsg: function (textMsg) {
+	// allParts says that the message is about every part although it names one.
+	_onInvalidateTilesMsg: function (textMsg, allParts) {
 		const command = app.socket.parseServerCmd(textMsg);
+		// A message that names no part, or the wildcard, is about every part.
+		const everyPart = allParts === true || command.part === undefined || command.part === '-1';
 		if (command.x === undefined || command.y === undefined || command.part === undefined) {
 			var strTwips = textMsg.match(/\d+/g);
 			command.x = parseInt(strTwips[0]);
@@ -1344,6 +1347,11 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 
 			const preview = this._map._docPreviews && partIndex >= 0 ? this._map._docPreviews[partIndex] : null;
 			if (preview) { preview.invalid = true; }
+
+			// The part whose content changed is announced by its identifier, and a change of
+			// every part with an empty one.
+			if (this._map.listens('invalidatepart'))
+				this._map.fire('invalidatepart', {part: everyPart ? '' : command.part});
 
 			// A vector-rendered view has no tiles. A change inside a
 			// rectangle is delivered to this view as a pushed delta, so
@@ -1402,11 +1410,15 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 					console.error('unsupported invalidatetile token: ' + tokens[i]);
 			}
 
+			// A message for every part is passed on with the selected part in place of the
+			// wildcard, and is still about every part.
+			let allParts = false;
 			if (this.isWriter()) {
 				msg += 'part=0 ';
 			} else {
 
 				var part = commaargs.length > 0 ? commaargs[0].trim() : '';
+				allParts = !part || part === '-1';
 				var mode = parseInt(commaargs.length > 1 ? commaargs[1] : '');
 
 				mode = (isNaN(mode) ? app.activeDocument.activeModes[0] : mode);
@@ -1419,7 +1431,7 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 			msg += 'height=' + Number.MAX_SAFE_INTEGER;
 			if (wireIdToken !== undefined)
 				msg += ' ' + wireIdToken;
-			this._onInvalidateTilesMsg(msg);
+			this._onInvalidateTilesMsg(msg, allParts);
 		}
 	},
 

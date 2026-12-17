@@ -223,7 +223,7 @@ window.L.Map.include({
 			if (!tile)
 				break;
 			var isVisible = this._docLayer._preview._isPreviewVisible(tile[0]);
-			if (isVisible != true && tile[1].indexOf('slideshow') < 0) {
+			if (isVisible != true && !tile[3] && tile[1].indexOf('slideshow') < 0) {
 				// A preview out of view is asked for once scrolling brings it into view.
 				this._docLayer._preview._markPreviewUnfetched(tile[0]);
 				continue;
@@ -250,15 +250,18 @@ window.L.Map.include({
 		this._processPreviewQueue();
 	},
 
-	_addPreviewToQueue: function(part, id, tileMsg) {
+	// always is true for a preview that is shown outside the slide sorter, so it is asked for
+	// whether or not the sorter has the slide in view.
+	_addPreviewToQueue: function(part, id, tileMsg, always) {
 		for (var tile in this._previewQueue)
 			if (this._previewQueue[tile][0] === part && this._previewQueue[tile][2] === id) {
 				// One queued request per preview; the newest one carries the
 				// freshest view of which slide sits at this index, so it wins.
 				this._previewQueue[tile][1] = tileMsg;
+				this._previewQueue[tile][3] = !!always;
 				return;
 			}
-		this._previewQueue.push([part, tileMsg, id]);
+		this._previewQueue.push([part, tileMsg, id, !!always]);
 	},
 
 	getPreview: function (id, part, maxWidth, maxHeight, options) {
@@ -268,6 +271,7 @@ window.L.Map.include({
 		const autoUpdate = options ? !!options.autoUpdate : false;
 		const fetchThumbnail = options && options.fetchThumbnail !== undefined ? options.fetchThumbnail : true;
 		const isSlideshow = options && options.slideshow !== undefined ? options.slideshow : false;
+		const always = options ? !!options.always : false;
 
 		this._docPreviews[id] = {id: id, index: part, maxWidth: maxWidth, maxHeight: maxHeight, autoUpdate: autoUpdate, invalid: false};
 
@@ -317,7 +321,7 @@ window.L.Map.include({
 								'tilewidth=' + String(tileWidth) + ' ' +
 								'tileheight=' + String(tileHeight) + ' ' +
 								'id=' + String(id) +
-								(isSlideshow ? ' slideshow=1' : ''));
+								(isSlideshow ? ' slideshow=1' : ''), always);
 				this._processPreviewQueue();
 			}
 		}

@@ -941,6 +941,7 @@ COOL_JS_LST =\
 	src/control/LinkSourceRow.tsx \
 	src/control/Control.SlideImportPane.tsx \
 	src/control/Control.SlideLinkToolbar.tsx \
+	src/control/Control.SlideLinkCompare.tsx \
 	src/control/LinkedChapters.tsx \
 	src/control/Control.PaneExpander.ts \
 	src/control/Control.SecurityLabelBanner.ts \
@@ -2153,6 +2154,7 @@ pot:
 		src/control/Control.SaveState.tsx \
 		src/control/Control.SlideImportPane.tsx \
 		src/control/Control.SlideLinkToolbar.tsx \
+		src/control/Control.SlideLinkCompare.tsx \
 		src/control/LinkedChapters.tsx \
 		src/control/LinkSourceRow.tsx \
 		src/control/SlideDragGhost.tsx \

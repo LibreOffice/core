@@ -13,7 +13,7 @@
  */
 
 /* global _ _n app $ Hammer _UNO cool JSDialog buildSlideSectionHeader buildSlideDragGhost LinkUpdate
-   buildSlideLinkPanel buildSlidePresentationsRow DPIChangeListener */
+   buildSlideLinkPanel buildSlidePresentationsRow DPIChangeListener SlideLinkCompare */
 
 // Drag data type that marks a drag as carrying slides to import from another
 // presentation, with a payload of {slides:[...]} source slide indices. A drag
@@ -2977,6 +2977,10 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 			if (!this._previewInitialized)
 				return;
 			if (e.part === undefined)
+				return;
+			// A thumbnail is asked for with the index of its slide as the identifier. An
+			// identifier from SlideLinkCompare.firstPictureId up names a picture of another size.
+			if (parseInt(e.id) >= SlideLinkCompare.firstPictureId)
 				return;
 			// The response names the part it rendered, so the image lands on
 			// that slide wherever it now sits, even if the parts were

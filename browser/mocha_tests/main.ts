@@ -161,6 +161,7 @@
 /// <reference path="./SlideLinks.test.ts" />
 /// <reference path="./VideoPosterManager.test.ts" />
 /// <reference path="./SlideLinkToolbar.test.ts" />
+/// <reference path="./SlideLinkCompare.test.ts" />
 /// <reference path="./LinkStatus.test.ts" />
 /// <reference path="./SlideImportPane.test.ts" />
 /// <reference path="./UserList.test.ts" />

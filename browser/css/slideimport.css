@@ -1219,3 +1219,264 @@
 [data-theme='dark'] #slide-link-toolbar .slide-link-toolbar-action.update-presentation::before {
 	background-image: url('images/dark/lc_updateall.svg');
 }
+
+/* The warning before an update that replaces slides changed here says one
+ * thing per line: the slides of each source, then what else is lost. The
+ * report of the applied decisions has one line for each source. */
+#modal-dialog-slidelink-conflict #info-modal-label1,
+#modal-dialog-slidelink-applied #info-modal-label1 {
+	white-space: pre-line;
+}
+
+/* The mode that compares the slides changed here with their source slides.
+ * It lies over the whole document area, which keeps its layout under it. */
+#slide-link-compare {
+	position: absolute;
+	inset: 0;
+	z-index: 1000;
+	display: flex;
+	background: var(--color-background-dark);
+	color: var(--color-main-text);
+	font-family: var(--cool-font);
+	font-size: var(--default-font-size);
+}
+
+/* The bars around the document area stay in sight and take no input while
+ * the slides are compared. */
+.slide-link-comparing .main-nav,
+.slide-link-comparing #toolbar-wrapper,
+.slide-link-comparing #toolbar-down {
+	opacity: 0.5;
+}
+
+/* The rail: every slide of the presentation by number. */
+.slide-link-compare-rail {
+	flex: none;
+	width: 40px;
+	overflow-y: auto;
+	background: var(--color-background-lighter);
+	border-inline-end: 1px solid var(--color-border);
+}
+
+.slide-link-compare-rail ol {
+	margin: 0;
+	padding: 8px 0;
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+}
+
+.slide-link-compare-rail-slide,
+#slide-link-compare .slide-link-compare-rail-conflict {
+	display: block;
+	box-sizing: border-box;
+	min-width: 28px;
+	height: 24px;
+	line-height: 20px;
+	padding: 0 4px;
+	text-align: center;
+	color: var(--color-text-light);
+	font-size: var(--default-font-size);
+}
+
+/* A slide with a conflict. One that waits for a decision has a heavy border
+ * in the warning colour and bold text. One that is decided has a thin border,
+ * with a bar under it when it is updated and a dashed border when it is
+ * kept. */
+#slide-link-compare .slide-link-compare-rail-conflict {
+	margin: 0;
+	border: 2px solid var(--color-status-warning);
+	border-radius: var(--border-radius);
+	background: transparent;
+	color: var(--color-main-text);
+	font-weight: bold;
+	line-height: 18px;
+	cursor: pointer;
+}
+
+#slide-link-compare .slide-link-compare-rail-conflict[data-decision='update'] {
+	border: 1px solid var(--color-border-dark);
+	border-bottom: 3px solid var(--color-primary);
+	font-weight: normal;
+}
+
+#slide-link-compare .slide-link-compare-rail-conflict[data-decision='keep'] {
+	border: 1px dashed var(--color-border-dark);
+	font-weight: normal;
+}
+
+#slide-link-compare .slide-link-compare-rail-conflict[aria-current] {
+	background: var(--color-background-darker);
+	box-shadow: 0 0 0 2px var(--color-primary);
+}
+
+#slide-link-compare .slide-link-compare-rail-conflict:focus-visible {
+	outline: 2px solid var(--color-main-text);
+	outline-offset: 3px;
+}
+
+.slide-link-compare-content {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+.slide-link-compare-header,
+.slide-link-compare-bar {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 8px 16px;
+	background: var(--color-background-lighter);
+}
+
+.slide-link-compare-header {
+	border-bottom: 1px solid var(--color-border);
+}
+
+.slide-link-compare-header h2 {
+	margin: 0;
+	font-size: var(--header-font-size);
+	font-weight: bold;
+}
+
+.slide-link-compare-source {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* The count of changes takes the room that is left, which puts Apply and
+ * Exit at the end of the header. */
+.slide-link-compare-position {
+	flex: 1;
+	white-space: nowrap;
+	color: var(--color-text-light);
+}
+
+#slide-link-compare .slide-link-compare-apply[aria-disabled='true'] {
+	opacity: 0.5;
+	cursor: default;
+}
+
+/* The two slides, side by side and equally wide. */
+.slide-link-compare-slides {
+	flex: 1;
+	min-height: 0;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 16px;
+	padding: 16px;
+}
+
+.slide-link-compare-slide {
+	margin: 0;
+	min-width: 0;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.slide-link-compare-frame {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+}
+
+.slide-link-compare-frame img {
+	max-width: 100%;
+	max-height: 100%;
+	border: 1px solid var(--color-border-dark);
+}
+
+/* The slide of the source has a border in the warning colour, as it is the
+ * one that would come in. */
+.slide-link-compare-slide.source img {
+	border: 2px solid var(--color-status-warning);
+}
+
+.slide-link-compare-note {
+	margin: 0;
+	padding: 32px 16px;
+	align-self: stretch;
+	flex: 1;
+	box-sizing: border-box;
+	border: 1px dashed var(--color-border-dark);
+	border-radius: var(--border-radius);
+	text-align: center;
+}
+
+.slide-link-compare-frame [hidden] {
+	display: none;
+}
+
+.slide-link-compare-bar {
+	border-top: 1px solid var(--color-border);
+}
+
+.slide-link-compare-decisions,
+.slide-link-compare-steps {
+	display: flex;
+	gap: 8px;
+}
+
+/* The steps take the room that is left, which puts Update all at the end
+ * of the bar. */
+.slide-link-compare-steps {
+	flex: 1;
+}
+
+/* The decision that is staged for the slide on show. */
+#slide-link-compare .slide-link-compare-decisions button[aria-pressed='true'] {
+	border-color: var(--color-primary);
+	box-shadow: inset 0 0 0 1px var(--color-primary);
+	font-weight: bold;
+}
+
+.slide-link-compare-status {
+	flex: none;
+	margin: 0;
+	padding: 4px 16px;
+	border-top: 1px solid var(--color-border);
+	background: var(--color-background-lighter);
+	color: var(--color-text-light);
+}
+
+/* How long ago the source was changed, after the name of the source. */
+.slide-link-compare-changed {
+	margin-inline-start: 8px;
+	color: var(--color-text-light);
+}
+
+.slide-link-compare-changed[hidden] {
+	display: none;
+}
+
+/* While the mode waits for the document, the two slides are dimmed like the
+ * bars around the document area. */
+.slide-link-compare-slides[aria-busy='true'] {
+	opacity: 0.5;
+}
+
+/* The name of the state, on the dimmed bar above the document area, at its
+ * end. */
+.slide-link-compare-badge {
+	position: absolute;
+	inset-block-end: 100%;
+	inset-inline-end: 16px;
+	margin-block-end: 8px;
+	padding: 2px 8px;
+	border-radius: var(--border-radius);
+	background: var(--color-main-text);
+	color: var(--color-background-lighter);
+	white-space: nowrap;
+	pointer-events: none;
+}

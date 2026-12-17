@@ -445,6 +445,7 @@
 /// <reference path="../src/control/MediaCapture.tsx" />
 /// <reference path="../src/control/Control.SlideImportPane.tsx" />
 /// <reference path="../src/control/Control.SlideLinkToolbar.tsx" />
+/// <reference path="../src/control/Control.SlideLinkCompare.tsx" />
 /// <reference path="../src/control/LinkedChapters.tsx" />
 /// <reference path="../src/control/AccessibilityNotice.tsx" />
 /// <reference path="../src/control/onboarding/OnboardingStep.ts" />
