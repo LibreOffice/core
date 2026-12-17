@@ -254,6 +254,7 @@ class WW8TabDesc
     void SetPamInCell(short nWwCol, bool bPam);
     void InsertCells( short nIns );
     void AdjustNewBand();
+    void MinimizeFillCells();
 
     WW8SelBoxInfo* FindMergeGroup(short nX1, short nWidth, bool bExact);
 

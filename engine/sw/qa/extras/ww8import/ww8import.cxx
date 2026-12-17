@@ -20,8 +20,11 @@
 #include <editeng/boxitem.hxx>
 #include <editeng/lrspitem.hxx>
 #include <editeng/ulspitem.hxx>
+#include <o3tl/string_view.hxx>
 #include <sfx2/docfile.hxx>
 #include <sfx2/docfilt.hxx>
+#include <svtools/DocumentToGraphicRenderer.hxx>
+#include <vcl/gdimtf.hxx>
 
 #include <editsh.hxx>
 #include <ndgrf.hxx>
@@ -336,10 +339,58 @@ CPPUNIT_TEST_FIXTURE(Test, testTWidthAfter)
                                                     uno::UNO_QUERY);
     CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(1), xTables->getCount());
     uno::Reference<text::XTextTable> xTable(xTables->getByIndex(0), uno::UNO_QUERY);
-    uno::Reference<text::XTextRange> xCell(xTable->getCellByName(u"B32"_ustr), uno::UNO_QUERY);
-    uno::Reference<beans::XPropertySet> const xParaA1(getParagraphOrTable(1, xCell->getText()), uno::UNO_QUERY_THROW);
-    double nFontHeight = getProperty<double>(xParaA1, u"CharHeight"_ustr);
-    CPPUNIT_ASSERT_LESSEQUAL(1.0, nFontHeight);
+    auto getCellFontHeight = [&xTable, this](const OUString& rCellName) {
+        uno::Reference<text::XTextRange> xCell(xTable->getCellByName(rCellName), uno::UNO_QUERY_THROW);
+        return getProperty<double>(getParagraphOrTable(1, xCell->getText()), u"CharHeight"_ustr);
+    };
+    CPPUNIT_ASSERT_EQUAL(1.0, getCellFontHeight(u"B32"_ustr));
+    // followed by a row without fill cell; was 8
+    CPPUNIT_ASSERT_EQUAL(1.0, getCellFontHeight(u"D14"_ustr));
+    // last row of the table; was 10, which moved the row to a new page
+    CPPUNIT_ASSERT_EQUAL(1.0, getCellFontHeight(u"B64"_ustr));
+    // regular cell, must keep its own font height; was 10
+    CPPUNIT_ASSERT_EQUAL(8.0, getCellFontHeight(u"A62"_ustr));
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testTableBorderAndFillCells)
+{
+    // Given a document with a table on two pages, where the rows have a fill cell at their end and
+    // the last rows have a bottom border:
+    createSwDoc("table_border_and_fill_cells.doc");
+
+    // When rendering the second page:
+    xmlDocUniquePtr pLayout = parseLayoutDump();
+    const sal_Int32 nRowBottom
+        = getXPath(pLayout, "/root/page[2]/body/tab/row[1]/infos/bounds", "bottom").toInt32();
+    DocumentToGraphicRenderer aRenderer(mxComponent, /*bSelectionOnly=*/false);
+    const Size aSize = aRenderer.getDocumentSizeInPixels(2);
+    Graphic aGraphic
+        = aRenderer.renderToGraphic(2, aSize, aSize, COL_WHITE, /*bExtOutDevData=*/false);
+
+    // Then make sure that the table doesn't start with a border there, as its first row has none:
+    MetafileXmlDump aDumper;
+    xmlDocUniquePtr pXmlDoc = dumpAndParse(aDumper, aGraphic.GetGDIMetaFile());
+    xmlXPathObjectPtr pXmlObj = getXPathNode(pXmlDoc, "//polyline[@style='solid']/point");
+    xmlNodeSetPtr pXmlNodes = pXmlObj->nodesetval;
+    int nBordersInFirstRow = 0;
+    for (int i = 0; i + 1 < xmlXPathNodeSetGetLength(pXmlNodes); i += 2)
+    {
+        const sal_Int32 nStartY = o3tl::toInt32(reinterpret_cast<const char*>(
+            xmlGetProp(pXmlNodes->nodeTab[i], BAD_CAST("y"))));
+        const sal_Int32 nEndY = o3tl::toInt32(reinterpret_cast<const char*>(
+            xmlGetProp(pXmlNodes->nodeTab[i + 1], BAD_CAST("y"))));
+        // Count the horizontal borders above the end of the first row.
+        if (nStartY == nEndY && nStartY < nRowBottom)
+            ++nBordersInFirstRow;
+    }
+    xmlXPathFreeObject(pXmlObj);
+    // Without the accompanying fix in place, this test would have failed with:
+    // - Expected: 0
+    // - Actual  : 1
+    // i.e. the fill cell of the last row was too high, which moved the row to a third page, and the
+    // bottom border of the row before it was also painted at the top of the second page.
+    CPPUNIT_ASSERT_EQUAL(0, nBordersInFirstRow);
+    CPPUNIT_ASSERT_EQUAL(2, getPages());
 }
 
 // tests should only be added to ww8IMPORT *if* they fail round-tripping in ww8EXPORT

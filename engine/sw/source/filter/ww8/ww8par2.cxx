@@ -2298,8 +2298,6 @@ void WW8TabDesc::CalcDefaults()
         pR->nTransCell[i++] = static_cast<sal_Int8>(j++);  // Can exceed by 2 among other
         pR->nTransCell[i] = static_cast<sal_Int8>(j);        // things because of bREmptyCol
 
-        if (nAddCols == 0)
-            pR->bHasWidthAfter = false;
         pR->nSwCols = pR->nSwCols + nAddCols;
         if( pR->nSwCols < nMinCols )
             nMinCols = pR->nSwCols;
@@ -2551,6 +2549,38 @@ void WW8TabDesc::UseSwTable()
     m_pIo->m_bWasTabCellEnd = false;
 }
 
+// Rows that are shorter than the table get an empty fill cell at their end. Set its font height to
+// 1pt, so that it can't increase the height of the row. This is done when the table is complete,
+// because entering a cell during the import resets the attributes of its paragraph, and because
+// using the control stack for this would end character attributes that are still open.
+void WW8TabDesc::MinimizeFillCells()
+{
+    size_t nRow = 0;
+    for (const WW8TabBandDesc* pBand = m_pFirstBand; pBand; pBand = pBand->pNextBand)
+    {
+        for (short i = 0; i < pBand->nRows; ++i, ++nRow)
+        {
+            if (nRow >= m_pTabLines->size())
+                return;
+            if (!pBand->bHasWidthAfter || !pBand->bREmptyCol)
+                continue;
+
+            const SwTableBoxes& rBoxes = (*m_pTabLines)[nRow]->GetTabBoxes();
+            if (rBoxes.empty() || !rBoxes.back()->GetSttNd())
+                continue;
+
+            SwTextNode* pTextNode
+                = m_pIo->m_rDoc.GetNodes()[rBoxes.back()->GetSttIdx() + 1]->GetTextNode();
+            if (!pTextNode || !pTextNode->GetText().isEmpty())
+                continue;
+
+            for (sal_uInt16 nWhich :
+                 { RES_CHRATR_FONTSIZE, RES_CHRATR_CJK_FONTSIZE, RES_CHRATR_CTL_FONTSIZE })
+                pTextNode->SetAttr(SvxFontHeightItem(20, 100, nWhich));
+        }
+    }
+}
+
 void WW8TabDesc::MergeCells()
 {
     short nRow;
@@ -2755,6 +2785,10 @@ void WW8TabDesc::FinishSwTable()
     MoveOutsideTable();
     m_xTmpPos.reset();
 
+    // All attributes are closed now: apply the ones still pending for the last row, so that they
+    // can't overwrite what MinimizeFillCells() sets.
+    m_pIo->m_xCtrlStck->SetAttr(*m_pIo->m_pPaM->GetPoint(), RES_CHRATR_FONTSIZE);
+
     aDup.Insert(*m_pIo->m_pPaM->GetPoint());
 
     m_pIo->m_bWasTabRowEnd = false;
@@ -2766,6 +2800,7 @@ void WW8TabDesc::FinishSwTable()
     if (pTableNode && (!pWeakTableNode || lcl_TableNodeSpan(pTableNode) < nNodesBefore))
         throw std::runtime_error("table unexpectedly destroyed by applying redlines");
 
+    MinimizeFillCells();
     MergeCells();
 
     // if needed group cells together that should be merged
@@ -3237,15 +3272,6 @@ void WW8TabDesc::AdjustNewBand()
         {
             m_pActBand->nWidth[j] = m_pActBand->nCenter[j+1] - m_pActBand->nCenter[j];
             j++;
-        }
-        if (m_pActBand->bHasWidthAfter && i + 1 == m_pActBand->nSwCols)
-        {
-            //set font heigt to 1pt
-            SwPaM aPam( *pBox->GetSttNd(), 0 );
-            aPam.GetPoint()->Adjust(SwNodeOffset(1));
-            SvxFontHeightItem aSz(20, 100, RES_CHRATR_FONTSIZE);
-            m_pIo->NewAttr(aSz);
-            m_pIo->m_xCtrlStck->SetAttr(*aPam.GetPoint(), RES_CHRATR_FONTSIZE);
         }
     }
 }
