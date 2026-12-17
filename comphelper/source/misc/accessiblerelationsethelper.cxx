@@ -21,10 +21,25 @@
 
 #include <com/sun/star/lang/IndexOutOfBoundsException.hpp>
 #include <o3tl/safeint.hxx>
+#include <comphelper/OAccessible.hxx>
 #include <comphelper/accessiblerelationsethelper.hxx>
 #include <comphelper/sequence.hxx>
 
 using namespace ::com::sun::star;
+
+namespace
+{
+
+css::accessibility::AccessibleRelation lcl_toUnoRelation(const comphelper::AccessibleRelation& rRelation)
+{
+    uno::Sequence<uno::Reference<css::accessibility::XAccessible>> aTargetSet(rRelation.aTargets.size());
+    auto pArray = aTargetSet.getArray();
+    for (size_t i = 0; i < rRelation.aTargets.size(); ++i)
+        pArray[i] = rRelation.aTargets.at(i);
+
+    return css::accessibility::AccessibleRelation(rRelation.eRelationType, aTargetSet);
+}
+}
 
 AccessibleRelationSetHelper::AccessibleRelationSetHelper ()
 {
@@ -62,7 +77,7 @@ AccessibleRelationSetHelper::getRelation(sal_Int32 nIndex)
     if ((nIndex < 0) || (o3tl::make_unsigned(nIndex) >= maRelations.size()))
         throw lang::IndexOutOfBoundsException();
 
-    return maRelations[nIndex];
+    return lcl_toUnoRelation(maRelations.at(nIndex));
 }
 
 sal_Bool SAL_CALL
@@ -71,8 +86,8 @@ sal_Bool SAL_CALL
     std::scoped_lock aGuard (maMutex);
 
     return std::ranges::any_of(
-        maRelations, [eRelationType](const css::accessibility::AccessibleRelation& rRelation)
-        { return rRelation.RelationType == eRelationType; });
+        maRelations, [eRelationType](const comphelper::AccessibleRelation& rRelation)
+        { return rRelation.eRelationType == eRelationType; });
 }
 
 css::accessibility::AccessibleRelation SAL_CALL
@@ -82,27 +97,27 @@ AccessibleRelationSetHelper::getRelationByType(AccessibleRelationType eRelationT
 
     for (const auto& rRelation : maRelations)
     {
-        if (rRelation.RelationType == eRelationType)
-            return rRelation;
+        if (rRelation.eRelationType == eRelationType)
+            return lcl_toUnoRelation(rRelation);
     }
     return css::accessibility::AccessibleRelation();
 }
 
 void AccessibleRelationSetHelper::AddRelation(
     const css::accessibility::AccessibleRelationType eRelationType,
-    const css::uno::Sequence<css::uno::Reference<css::accessibility::XAccessible>>& rTargetSet)
+    const std::vector<rtl::Reference<comphelper::OAccessible>>& rTargets)
 {
     std::scoped_lock aGuard (maMutex);
 
     for (auto& aRelation: maRelations)
     {
-        if (aRelation.RelationType == eRelationType)
+        if (aRelation.eRelationType == eRelationType)
         {
-            aRelation.TargetSet = comphelper::concatSequences(aRelation.TargetSet, rTargetSet);
+            aRelation.aTargets.insert(aRelation.aTargets.end(), rTargets.begin(), rTargets.end());
             return;
         }
     }
-    maRelations.push_back(css::accessibility::AccessibleRelation(eRelationType, rTargetSet));
+    maRelations.push_back(comphelper::AccessibleRelation(eRelationType, rTargets));
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

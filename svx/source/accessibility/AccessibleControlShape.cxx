@@ -545,14 +545,14 @@ rtl::Reference<AccessibleRelationSetHelper> AccessibleControlShape::GetAccessibl
     AccessibleControlShape* pCtlAccShape = GetLabeledByControlShape();
     if(pCtlAccShape)
     {
-        css::uno::Sequence<css::uno::Reference<XAccessible>> aSequence { pCtlAccShape };
+        std::vector<rtl::Reference<comphelper::OAccessible>> aTargets { pCtlAccShape };
         if( getAccessibleRole() == AccessibleRole::RADIO_BUTTON )
         {
-            pRelationSetHelper->AddRelation(AccessibleRelationType_MEMBER_OF, aSequence);
+            pRelationSetHelper->AddRelation(AccessibleRelationType_MEMBER_OF, aTargets);
         }
         else
         {
-            pRelationSetHelper->AddRelation(AccessibleRelationType_LABELED_BY, aSequence);
+            pRelationSetHelper->AddRelation(AccessibleRelationType_LABELED_BY, aTargets);
         }
     }
     return pRelationSetHelper;

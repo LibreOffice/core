@@ -142,7 +142,7 @@ rtl::Reference<AccessibleRelationSetHelper> OTableWindowAccess::GetAccessibleRel
     if (nConnectionCount == 0)
         return {};
 
-    std::vector<Reference<css::accessibility::XAccessible>> aRelationTargets;
+    std::vector<rtl::Reference<comphelper::OAccessible>> aRelationTargets;
     for (sal_Int32 i = 0; i < nConnectionCount; ++i)
     {
         auto aIter = pView->getTableConnections(m_pTable) + i;
@@ -150,8 +150,7 @@ rtl::Reference<AccessibleRelationSetHelper> OTableWindowAccess::GetAccessibleRel
     }
 
     rtl::Reference<AccessibleRelationSetHelper> pRelationSet(new AccessibleRelationSetHelper);
-    pRelationSet->AddRelation(AccessibleRelationType_CONTROLLER_FOR,
-                              comphelper::containerToSequence(aRelationTargets));
+    pRelationSet->AddRelation(AccessibleRelationType_CONTROLLER_FOR, aRelationTargets);
     return pRelationSet;
 }
 

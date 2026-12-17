@@ -78,12 +78,11 @@ void VCLXAccessibleRadioButton::FillAccessibleRelationSet( AccessibleRelationSet
     std::vector< VclPtr<RadioButton> > aGroup(pRadioButton->GetRadioButtonGroup());
     if (!aGroup.empty())
     {
-        std::vector<Reference<css::accessibility::XAccessible>> aVec;
+        std::vector<rtl::Reference<comphelper::OAccessible>> aVec;
         aVec.reserve(aGroup.size());
         std::transform(aGroup.begin(), aGroup.end(), std::back_inserter(aVec),
             [](const VclPtr<RadioButton>& rxItem) { return rxItem->GetAccessible(); });
-        rRelationSet.AddRelation(AccessibleRelationType_MEMBER_OF,
-                                 comphelper::containerToSequence(aVec));
+        rRelationSet.AddRelation(AccessibleRelationType_MEMBER_OF, aVec);
     }
 }
 

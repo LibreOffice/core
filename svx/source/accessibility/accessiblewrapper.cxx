@@ -19,6 +19,8 @@
 
 #include "accessiblewrapper.hxx"
 
+#include <comphelper/accessiblerelationsethelper.hxx>
+
 #include <com/sun/star/accessibility/AccessibleEventId.hpp>
 #include <com/sun/star/accessibility/AccessibleStateType.hpp>
 

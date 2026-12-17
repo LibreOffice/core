@@ -22,6 +22,7 @@
 #include <osl/diagnose.h>
 #include <com/sun/star/accessibility/IllegalAccessibleComponentStateException.hpp>
 #include <comphelper/accessibleeventnotifier.hxx>
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <comphelper/solarmutex.hxx>
 
 

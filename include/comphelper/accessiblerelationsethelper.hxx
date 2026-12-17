@@ -19,6 +19,7 @@
 
 #pragma once
 
+#include <comphelper/OAccessible.hxx>
 #include <comphelper/comphelperdllapi.h>
 #include <cppuhelper/implbase.hxx>
 #include <rtl/ref.hxx>
@@ -29,6 +30,22 @@
 #include <vector>
 
 using css::accessibility::AccessibleRelationType;
+
+namespace comphelper
+{
+struct AccessibleRelation
+{
+    css::accessibility::AccessibleRelationType eRelationType;
+    std::vector<rtl::Reference<comphelper::OAccessible>> aTargets;
+
+    AccessibleRelation(css::accessibility::AccessibleRelationType eType,
+                       const std::vector<rtl::Reference<comphelper::OAccessible>>& rTargets)
+        : eRelationType(eType)
+        , aTargets(rTargets)
+    {
+    }
+};
+}
 
 /** @descr
         This base class provides an implementation of the
@@ -55,15 +72,14 @@ public:
     virtual css::accessibility::AccessibleRelation SAL_CALL
     getRelationByType(AccessibleRelationType eRelationType) override;
 
-    void AddRelation(
-        const css::accessibility::AccessibleRelationType eRelationType,
-        const css::uno::Sequence<css::uno::Reference<css::accessibility::XAccessible>>& rTargetSet);
+    void AddRelation(const css::accessibility::AccessibleRelationType eRelationType,
+                     const std::vector<rtl::Reference<comphelper::OAccessible>>& rTargets);
 
 private:
     /// Mutex guarding this object.
     mutable std::mutex maMutex;
     /// The implementation of this helper interface.
-    std::vector<css::accessibility::AccessibleRelation> maRelations;
+    std::vector<comphelper::AccessibleRelation> maRelations;
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -357,10 +357,10 @@ rtl::Reference<AccessibleRelationSetHelper> AccessibleShape::GetAccessibleRelati
     rtl::Reference<AccessibleRelationSetHelper> pRelationSet = new AccessibleRelationSetHelper;
 
     //this mxshape is the captioned shape
-    uno::Sequence<uno::Reference<css::accessibility::XAccessible>> aSequence { mpParent->GetAccessibleCaption(mxShape) };
-    if(aSequence[0])
+    std::vector<rtl::Reference<comphelper::OAccessible>> aTargets { mpParent->GetAccessibleCaption(mxShape) };
+    if (aTargets.at(0).is())
     {
-        pRelationSet->AddRelation(AccessibleRelationType_DESCRIBED_BY, aSequence);
+        pRelationSet->AddRelation(AccessibleRelationType_DESCRIBED_BY, aTargets);
     }
     return pRelationSet;
 }

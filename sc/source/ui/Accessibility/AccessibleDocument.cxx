@@ -1109,16 +1109,20 @@ rtl::Reference<AccessibleRelationSetHelper> ScChildrenShapes::GetRelationSet(con
     {
         // should be the current table
         rtl::Reference<ScAccessibleSpreadsheet> pSpreadsheet = mpAccessibleDocument->GetAccessibleSpreadsheet();
-        uno::Reference<XAccessible> xAccessible = pSpreadsheet;
+        rtl::Reference<comphelper::OAccessible> pAccessible = pSpreadsheet;
         if (pData->xRelationCell && pSpreadsheet.is())
         {
             sal_Int32 nRow = pData->xRelationCell->Row();
             sal_Int32 nColumn = pData->xRelationCell->Col();
             bool bPositionUnset = nRow == -1 && nColumn == -1;
             if (!bPositionUnset)
-                xAccessible = pSpreadsheet->getAccessibleCellAt(nRow, nColumn);
+            {
+                uno::Reference<css::accessibility::XAccessible> xCell = pSpreadsheet->getAccessibleCellAt(nRow, nColumn);
+                assert(!xCell.is() || dynamic_cast<comphelper::OAccessible*>(xCell.get()) && "Cell not an OAccessible");
+                pAccessible = static_cast<comphelper::OAccessible*>(xCell.get());
+            }
         }
-        pRelationSet->AddRelation(AccessibleRelationType_CONTROLLED_BY, { xAccessible });
+        pRelationSet->AddRelation(AccessibleRelationType_CONTROLLED_BY, { pAccessible });
     }
 
     return pRelationSet;

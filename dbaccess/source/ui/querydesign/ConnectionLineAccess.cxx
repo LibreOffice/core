@@ -91,10 +91,10 @@ rtl::Reference<AccessibleRelationSetHelper> OConnectionLineAccess::GetAccessible
     ::osl::MutexGuard aGuard(m_aMutex);
 
     rtl::Reference<AccessibleRelationSetHelper> pRelationSet(new AccessibleRelationSetHelper);
-    Sequence<Reference<XAccessible>> aSeq;
+    std::vector<rtl::Reference<comphelper::OAccessible>> aVec;
     if (m_pLine)
-        aSeq = { m_pLine->GetSourceWin()->GetAccessible(), m_pLine->GetDestWin()->GetAccessible() };
-    pRelationSet->AddRelation(AccessibleRelationType_CONTROLLED_BY, aSeq);
+        aVec = { m_pLine->GetSourceWin()->GetAccessible(), m_pLine->GetDestWin()->GetAccessible() };
+    pRelationSet->AddRelation(AccessibleRelationType_CONTROLLED_BY, aVec);
 
     return pRelationSet;
 }

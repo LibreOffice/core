@@ -429,19 +429,17 @@ void ScAccessibleCell::AddRelation(const ScRange& rRange,
         return;
     }
 
-    uno::Sequence<uno::Reference<css::accessibility::XAccessible>> aTargetSet(nCount);
-    uno::Reference <css::accessibility::XAccessible>* pTargetSet = aTargetSet.getArray();
-    sal_uInt32 nPos(0);
+    std::vector<rtl::Reference<comphelper::OAccessible>> aTargets;
     for (sal_uInt32 nRow = rRange.aStart.Row(); nRow <= sal::static_int_cast<sal_uInt32>(rRange.aEnd.Row()); ++nRow)
     {
         for (sal_uInt32 nCol = rRange.aStart.Col(); nCol <= sal::static_int_cast<sal_uInt32>(rRange.aEnd.Col()); ++nCol)
         {
-            pTargetSet[nPos] = xTable->getAccessibleCellAt(nRow, nCol);
-            ++nPos;
+            uno::Reference<css::accessibility::XAccessible> xCell = xTable->getAccessibleCellAt(nRow, nCol);
+            assert(!xCell.is() || dynamic_cast<comphelper::OAccessible*>(xCell.get()) && "Cell not an OAccessible");
+            aTargets.push_back(rtl::Reference<OAccessible>(static_cast<comphelper::OAccessible*>(xCell.get())));
         }
     }
-    OSL_ENSURE(nCount == nPos, "something went wrong");
-    pRelationSet->AddRelation(eRelationType, aTargetSet);
+    pRelationSet->AddRelation(eRelationType, aTargets);
 }
 
 static OUString ReplaceFourChar(const OUString& oldOUString)

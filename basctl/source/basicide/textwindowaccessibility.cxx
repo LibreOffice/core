@@ -1238,7 +1238,7 @@ void    Document::FillAccessibleRelationSet( AccessibleRelationSetHelper& rRelat
     if( getAccessibleParent()->getAccessibleContext()->getAccessibleRole() == css::accessibility::AccessibleRole::SCROLL_PANE )
     {
         rRelationSet.AddRelation(css::accessibility::AccessibleRelationType_MEMBER_OF,
-                                 { getAccessibleParent() });
+                                 { GetAccessibleParent() });
     }
     else
     {
