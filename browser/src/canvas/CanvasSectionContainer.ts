@@ -530,6 +530,19 @@ class CanvasSectionContainer {
 		return this.draggingSomething;
 	}
 
+	// A drag reaches the sections bound to the one it started on, and each of them may be showing
+	// something of it, so each of them is told that it is off.
+	private notifyDragCancel (section: CanvasSectionObject): void {
+		if (!section)
+			return;
+
+		section.onDragCancel();
+		for (let i = 0; i < section.boundsList.length; i++) {
+			if (section.boundsList[i] !== section)
+				section.boundsList[i].onDragCancel();
+		}
+	}
+
 	/*
 		Ends a drag that is under way without waiting for the button to come up, as Escape does.
 		The section that started it is told, so what it shows of the drag goes with it.
@@ -540,17 +553,7 @@ class CanvasSectionContainer {
 
 		const section = this.getSectionWithName(this.sectionOnMouseDown);
 		this.clearMousePositions();
-
-		if (section) {
-			// A drag reaches the sections bound to the one it started on, and each of them may be
-			// showing something of it, so each of them is told that it is off.
-			section.onDragCancel();
-			for (let i = 0; i < section.boundsList.length; i++) {
-				if (section.boundsList[i] !== section)
-					section.boundsList[i].onDragCancel();
-			}
-		}
-
+		this.notifyDragCancel(section);
 		this.requestReDraw();
 	}
 
@@ -1680,6 +1683,16 @@ class CanvasSectionContainer {
 		}
 		else if (!this.multiTouch) {
 			this.stopLongPress();
+
+			// Only the drag state is reset: the press keeps its section and its start, because
+			// the touch of two fingers is passed on to that section.
+			if (this.draggingSomething) {
+				this.draggingSomething = false;
+				this.dragDistance = null;
+				this.notifyDragCancel(this.getSectionWithName(this.sectionOnMouseDown));
+				this.requestReDraw();
+			}
+
 			this.multiTouch = true;
 			var section: CanvasSectionObject = this.getSectionWithName(this.sectionOnMouseDown);
 			if (section)
@@ -1752,7 +1765,13 @@ class CanvasSectionContainer {
 	}
 
 	public onTouchCancel (e: TouchEvent) {
-		this.clearMousePositions();
+		if (this.multiTouch) {
+			this.multiTouch = false;
+			const section: CanvasSectionObject = this.getSectionWithName(this.sectionOnMouseDown);
+			if (section)
+				this.propagateOnMultiTouchEnd(section, e);
+		}
+		this.cancelPress();
 		this.stopLongPress();
 	}
 
