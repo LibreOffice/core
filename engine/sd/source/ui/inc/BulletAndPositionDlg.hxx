@@ -87,6 +87,8 @@ class SvxBulletAndPositionDlg final : public weld::GenericDialogController
     std::unique_ptr<weld::MetricSpinButton> m_xBulRelSizeMF;
     std::unique_ptr<weld::Label> m_xStartFT;
     std::unique_ptr<weld::SpinButton> m_xStartED;
+    std::unique_ptr<weld::Label> m_xAllLevelFT;
+    std::unique_ptr<weld::SpinButton> m_xAllLevelNF;
     std::unique_ptr<weld::Label> m_xBulletFT;
     std::unique_ptr<weld::Button> m_xBulletPB;
     std::unique_ptr<weld::MenuButton> m_xBitmapMB;
@@ -131,6 +133,7 @@ class SvxBulletAndPositionDlg final : public weld::GenericDialogController
     DECL_LINK(RatioHdl_Impl, weld::Toggleable&, void);
     DECL_LINK(EditModifyHdl_Impl, weld::Entry&, void);
     DECL_LINK(SpinModifyHdl_Impl, weld::SpinButton&, void);
+    DECL_LINK(AllLevelHdl_Impl, weld::SpinButton&, void);
     DECL_LINK(BulColorHdl_Impl, ColorListBox&, void);
     DECL_LINK(BulRelSizeHdl_Impl, weld::MetricSpinButton&, void);
     DECL_LINK(PreviewInvalidateHdl_Impl, Timer*, void);

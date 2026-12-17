@@ -111,6 +111,8 @@ SvxBulletAndPositionDlg::SvxBulletAndPositionDlg(weld::Window* pWindow, const Sf
     , m_xBulRelSizeMF(m_xBuilder->weld_metric_spin_button(u"relsize"_ustr, FieldUnit::PERCENT))
     , m_xStartFT(m_xBuilder->weld_label(u"startatft"_ustr))
     , m_xStartED(m_xBuilder->weld_spin_button(u"startat"_ustr))
+    , m_xAllLevelFT(m_xBuilder->weld_label(u"sublevelsft"_ustr))
+    , m_xAllLevelNF(m_xBuilder->weld_spin_button(u"sublevels"_ustr))
     , m_xBulletFT(m_xBuilder->weld_label(u"bulletft"_ustr))
     , m_xBulletPB(m_xBuilder->weld_button(u"bullet"_ustr))
     , m_xBitmapMB(m_xBuilder->weld_menu_button(u"bitmap"_ustr))
@@ -149,6 +151,7 @@ SvxBulletAndPositionDlg::SvxBulletAndPositionDlg(weld::Window* pWindow, const Sf
     m_xHeightMF->connect_value_changed(LINK(this, SvxBulletAndPositionDlg, SizeHdl_Impl));
     m_xRatioCB->connect_toggled(LINK(this, SvxBulletAndPositionDlg, RatioHdl_Impl));
     m_xStartED->connect_value_changed(LINK(this, SvxBulletAndPositionDlg, SpinModifyHdl_Impl));
+    m_xAllLevelNF->connect_value_changed(LINK(this, SvxBulletAndPositionDlg, AllLevelHdl_Impl));
     m_xPrefixED->connect_changed(LINK(this, SvxBulletAndPositionDlg, EditModifyHdl_Impl));
     m_xSuffixED->connect_changed(LINK(this, SvxBulletAndPositionDlg, EditModifyHdl_Impl));
     m_xBulRelSizeMF->connect_value_changed(LINK(this, SvxBulletAndPositionDlg, BulRelSizeHdl_Impl));
@@ -443,6 +446,7 @@ void SvxBulletAndPositionDlg::InitControls()
     bool bShowBitmap = true;
     bool bSameType = true;
     bool bSameStart = true;
+    bool bSameAllLevel = true;
     bool bSamePrefix = true;
     bool bSameSuffix = true;
     bool bSameSize = true;
@@ -457,6 +461,7 @@ void SvxBulletAndPositionDlg::InitControls()
     Size aFirstSize(0, 0);
     sal_uInt16 nMask = 1;
     sal_uInt16 nLvl = SAL_MAX_UINT16;
+    sal_uInt16 nHighestLevel = 0;
 
     bool bBullColor = pActNum->IsFeatureSupported(SvxNumRuleFlags::BULLET_COLOR);
     bool bBullRelSize = pActNum->IsFeatureSupported(SvxNumRuleFlags::BULLET_REL_SIZE);
@@ -469,6 +474,7 @@ void SvxBulletAndPositionDlg::InitControls()
             bShowBullet &= aNumFmtArr[i]->GetNumberingType() == SVX_NUM_CHAR_SPECIAL;
             bShowBitmap &= (aNumFmtArr[i]->GetNumberingType() & (~LINK_TOKEN)) == SVX_NUM_BITMAP;
             eFirstAdjust = aNumFmtArr[i]->GetNumAdjust();
+            nHighestLevel = i;
             if (SAL_MAX_UINT16 == nLvl)
             {
                 nLvl = i;
@@ -480,6 +486,8 @@ void SvxBulletAndPositionDlg::InitControls()
                 bSameType
                     &= aNumFmtArr[i]->GetNumberingType() == aNumFmtArr[nLvl]->GetNumberingType();
                 bSameStart = aNumFmtArr[i]->GetStart() == aNumFmtArr[nLvl]->GetStart();
+                bSameAllLevel &= aNumFmtArr[i]->GetIncludeUpperLevels()
+                                 == aNumFmtArr[nLvl]->GetIncludeUpperLevels();
 
                 bSamePrefix = aNumFmtArr[i]->GetPrefix() == aNumFmtArr[nLvl]->GetPrefix();
                 bSameSuffix = aNumFmtArr[i]->GetSuffix() == aNumFmtArr[nLvl]->GetSuffix();
@@ -511,6 +519,7 @@ void SvxBulletAndPositionDlg::InitControls()
         bSameBulRelSize = false;
         bSameBulColor = false;
         bSameStart = false;
+        bSameAllLevel = false;
         bSamePrefix = false;
         bSameSuffix = false;
     }
@@ -538,6 +547,16 @@ void SvxBulletAndPositionDlg::InitControls()
     }
     else
         m_xFmtLB->set_active(-1);
+
+    // The outermost level has no level above it to show, and a level can show at most itself and
+    // every level above it.
+    m_xAllLevelFT->set_sensitive(nHighestLevel > 0);
+    m_xAllLevelNF->set_sensitive(nHighestLevel > 0);
+    m_xAllLevelNF->set_max(nHighestLevel + 1);
+    if (bSameAllLevel)
+        m_xAllLevelNF->set_value(aNumFmtArr[nLvl]->GetIncludeUpperLevels());
+    else
+        m_xAllLevelNF->set_text(u""_ustr);
 
     if (bBullRelSize)
     {
@@ -653,6 +672,9 @@ void SvxBulletAndPositionDlg::SwitchNumberType(sal_uInt8 nType)
 
     m_xStartFT->set_visible(!(bBullet || bBitmap));
     m_xStartED->set_visible(!(bBullet || bBitmap));
+
+    m_xAllLevelFT->set_visible(bNumeric);
+    m_xAllLevelNF->set_visible(bNumeric);
 
     m_xBulletFT->set_visible(bBullet);
     m_xBulletPB->set_visible(bBullet);
@@ -1202,6 +1224,26 @@ IMPL_LINK(SvxBulletAndPositionDlg, EditModifyHdl_Impl, weld::Entry&, rEdit, void
 IMPL_LINK(SvxBulletAndPositionDlg, SpinModifyHdl_Impl, weld::SpinButton&, rSpinButton, void)
 {
     EditModifyHdl_Impl(&rSpinButton);
+}
+
+IMPL_LINK(SvxBulletAndPositionDlg, AllLevelHdl_Impl, weld::SpinButton&, rBox, void)
+{
+    sal_uInt16 nMask = 1;
+    for (sal_uInt16 i = 0; i < pActNum->GetLevelCount(); i++)
+    {
+        if (nActNumLvl & nMask)
+        {
+            SvxNumberFormat aNumFmt(pActNum->GetLevel(i));
+            aNumFmt.SetIncludeUpperLevels(
+                static_cast<sal_uInt8>(std::min(rBox.get_value(), sal_Int64(i + 1))));
+            // The list format string spells out the levels one by one, so it is built again from
+            // the prefix and the suffix that are already there.
+            aNumFmt.SetListFormat(aNumFmt.GetPrefix(), aNumFmt.GetSuffix(), i);
+            pActNum->SetLevel(i, aNumFmt);
+        }
+        nMask <<= 1;
+    }
+    SetModified();
 }
 
 IMPL_LINK(SvxBulletAndPositionDlg, DistanceHdl_Impl, weld::MetricSpinButton&, rFld, void)
