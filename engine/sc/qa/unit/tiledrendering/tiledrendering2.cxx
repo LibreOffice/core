@@ -24,6 +24,7 @@
 #include <comphelper/servicehelper.hxx>
 #include <sfx2/kit/helper.hxx>
 #include <sfx2/kit/ParsedCommand.hxx>
+#include <sfx2/kit/unocommandlist.hxx>
 #include <tools/json_writer.hxx>
 #include <vcl/ITiledRenderable.hxx>
 #include <boost/property_tree/json_parser.hpp>
@@ -2586,6 +2587,38 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testMultiSelectionOfEmptyColumnsOnPro
     std::unique_ptr<SfxPoolItem> pState;
     CPPUNIT_ASSERT_EQUAL(SfxItemState::DISABLED, pView->GetViewFrame().GetBindings().QueryState(
                                                      SID_CELL_FORMAT_RESET, pState));
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testConditionalFormatMenuDisabledForShape)
+{
+    // Conditional formats apply to cells, so the view is told that the Conditional menu is
+    // disabled while a shape is selected, and enabled again once the cells are selected.
+    ScModelObj* pModelObj = createDoc("shape-paste-position.fods");
+    ScTestViewCallback aView;
+    ScTabViewShell* pView = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
+    CPPUNIT_ASSERT(pView);
+    // The kit listens to the commands of the client when it loads the document.
+    InitializeKitStatusUpdates(pView->GetViewFrame());
+    SdrPage* pPage = pModelObj->GetDocument()->GetDrawLayer()->GetPage(0);
+    CPPUNIT_ASSERT_EQUAL(size_t(1), pPage->GetObjCount());
+    const auto menuState = [&aView]() -> std::string {
+        auto aState = aView.m_aStateChanges.find(".uno:ConditionalFormatMenu");
+        return aState == aView.m_aStateChanges.end() ? std::string()
+                                                     : aState->second.get<std::string>("state");
+    };
+
+    ScDrawView* pDrawView = pView->GetScDrawView();
+    CPPUNIT_ASSERT(pDrawView);
+    pDrawView->MarkObj(pPage->GetObj(0), pDrawView->GetSdrPageView());
+    Scheduler::ProcessEventsToIdle();
+    pView->GetViewFrame().GetBindings().Update();
+    CPPUNIT_ASSERT_EQUAL(std::string("disabled"), menuState());
+
+    pModelObj->postKeyEvent(COKitKeyEventType::DOWN, 0, awt::Key::ESCAPE);
+    pModelObj->postKeyEvent(COKitKeyEventType::UP, 0, awt::Key::ESCAPE);
+    Scheduler::ProcessEventsToIdle();
+    pView->GetViewFrame().GetBindings().Update();
+    CPPUNIT_ASSERT_EQUAL(std::string("enabled"), menuState());
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

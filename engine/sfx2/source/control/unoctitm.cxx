@@ -1471,6 +1471,7 @@ const std::map<std::u16string_view, KitUnoCommand>& GetKitUnoCommandList()
         { u"GroupSparklines", { PayloadType::EnabledPayload, true } },
         { u"UngroupSparklines", { PayloadType::EnabledPayload, true } },
         { u"FormatSparklineMenu", { PayloadType::EnabledPayload, true } },
+        { u"ConditionalFormatMenu", { PayloadType::EnabledPayload, true } },
         { u"DataDataPilotRun", { PayloadType::EnabledPayload, true } },
         { u"CalculatedFieldRun", { PayloadType::EnabledPayload, true } },
         { u"RecalcPivotTable", { PayloadType::EnabledPayload, true } },
