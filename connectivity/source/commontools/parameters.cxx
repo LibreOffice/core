@@ -302,6 +302,7 @@ namespace dbtools
                         );
                     OSL_ENSURE( aInsertionPos.second, "ParameterManager::classifyLinks: there already was a parameter with this name!" );
                     aInsertionPos.first->second.eType = ParameterClassification::LinkedByColumnName;
+                    aInsertionPos.first->second.sDetailColumnName = *pDetailFields;
 
                     // remember the filter component
                     if (isAggregateColumn(xDetailField))
@@ -919,12 +920,18 @@ namespace dbtools
                     if ( !xInnerParameter.is() )
                         continue;
 
-                    OUString sParamColumnRealName;
-                    xInnerParameter->getPropertyValue( OMetaConnection::getPropMap().getNameByIndex(PROPERTY_ID_REALNAME) ) >>= sParamColumnRealName;
-                    if ( xColumns->hasByName( sParamColumnRealName ) )
+                    OUString sParamColumnName = aParamInfo->second.sDetailColumnName;
+
+                    if (sParamColumnName.isEmpty())
+                    {
+                        xInnerParameter->getPropertyValue(
+                            OMetaConnection::getPropMap().getNameByIndex(PROPERTY_ID_REALNAME)
+                        ) >>= sParamColumnName;
+                    }
+                    if ( xColumns->hasByName( sParamColumnName ) )
                     {   // our own columns have a column which's name equals the real name of the param column
                         // -> transfer the value property
-                        xColumns->getByName( sParamColumnRealName ) >>= xDetailField;
+                        xColumns->getByName( sParamColumnName ) >>= xDetailField;
                         if ( xDetailField.is() )
                             xDetailField->setPropertyValue( OMetaConnection::getPropMap().getNameByIndex(PROPERTY_ID_VALUE), xMasterField->getPropertyValue( OMetaConnection::getPropMap().getNameByIndex(PROPERTY_ID_VALUE) ) );
                     }
