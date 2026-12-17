@@ -21,6 +21,7 @@
 #include <comphelper/kit.hxx>
 #include <rtl/ustrbuf.hxx>
 #include <rtl/uuid.h>
+#include <sax/tools/converter.hxx>
 #include <sfx2/request.hxx>
 #include <sfx2/sfxsids.hrc>
 #include <sfx2/viewsh.hxx>
@@ -28,7 +29,6 @@
 #include <svl/intitem.hxx>
 #include <svl/stritem.hxx>
 #include <tools/datetime.hxx>
-#include <unotools/datetime.hxx>
 #include <vcl/abstdlgimpl.hxx>
 
 #include <set>
@@ -133,6 +133,17 @@ OUString makeGuid()
     }
     aBuf.append(u"}");
     return aBuf.makeStringAndClear();
+}
+
+// A label date as the XML Schema date and time that STANAG 4774 uses, such as
+// 2026-12-17T10:20:30Z for a time in UTC.
+OUString labelDateTime(const DateTime& rUtc)
+{
+    util::DateTime aDateTime = rUtc.GetUNODateTime();
+    aDateTime.IsUTC = true;
+    OUStringBuffer aBuffer;
+    sax::Converter::convertDateTime(aBuffer, aDateTime, nullptr, /*bAddTimeIf0AM=*/true);
+    return aBuffer.makeStringAndClear();
 }
 }
 
@@ -561,13 +572,13 @@ SvxSecurityLabelDialog::PreparedLabel
 SvxSecurityLabelDialog::prepareLabel(const OUString& rClassification,
                                      const std::vector<bool>& rSelected) const
 {
-    const DateTime aNow(DateTime::SYSTEM);
+    DateTime aNow = DateTime::CreateSystemUTC();
+    aNow.SetNanoSec(0);
     DateTime aReview(aNow);
     aReview.AddYears(1);
 
-    svx::seclabel::StanagLabel aLabel
-        = m_pPolicy->buildLabel(rClassification, rSelected, utl::toISO8601(aNow.GetUNODateTime()),
-                                utl::toISO8601(aReview.GetUNODateTime()));
+    svx::seclabel::StanagLabel aLabel = m_pPolicy->buildLabel(
+        rClassification, rSelected, labelDateTime(aNow), labelDateTime(aReview));
     // Cache the derived marking in the 4778 binding so the banner is correct even when
     // this policy is not provisioned on a later open (the label stays authoritative).
     const OUString sMarking = m_pPolicy->deriveMarking(aLabel);

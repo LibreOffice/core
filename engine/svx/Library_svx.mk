@@ -56,6 +56,7 @@ $(eval $(call gb_Library_use_libraries,svx,\
     i18nutil \
     sal \
     salhelper \
+    sax \
     sfx \
     sot \
     svl \

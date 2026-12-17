@@ -8437,6 +8437,31 @@ CPPUNIT_TEST_FIXTURE(SwSecurityLabelApprovalTest, testSecurityLabelAnswerInReadO
     clickButton(sDialogId, u"cancel"_ustr, RET_CANCEL);
 }
 
+CPPUNIT_TEST_FIXTURE(SwSecurityLabelApprovalTest, testSecurityLabelDatesInUtc)
+{
+    // Given an OOXML document whose embedder decides whether a new security label may be applied:
+    createDocAskingForLabels();
+    SwTestViewCallback aView;
+
+    // When a label is chosen in the dialog and allowed:
+    clickOk(openLabelDialog());
+    answer(lastRequestId(aView), u"allowed"_ustr);
+
+    // Then its dates are in UTC and to the second, such as 2026-12-17T10:20:30Z, as STANAG 4774
+    // has them, and the review is a year after the creation. Without the fix, they were in local
+    // time with a fraction after a comma, such as 2026-12-17T10:20:30,123456700.
+    svx::seclabel::StanagLabel aLabel;
+    CPPUNIT_ASSERT(svx::seclabel::readLabel(
+        uno::Reference<frame::XModel>(mxComponent, uno::UNO_QUERY), aLabel));
+    for (const OUString& rDate : { aLabel.aCreationDateTime, aLabel.aReviewDateTime })
+    {
+        CPPUNIT_ASSERT_EQUAL_MESSAGE(rDate.toUtf8().getStr(), sal_Int32(20), rDate.getLength());
+        CPPUNIT_ASSERT_MESSAGE(rDate.toUtf8().getStr(), rDate.endsWith("Z"));
+    }
+    CPPUNIT_ASSERT_EQUAL(o3tl::toInt32(aLabel.aCreationDateTime.subView(0, 4)) + 1,
+                         o3tl::toInt32(aLabel.aReviewDateTime.subView(0, 4)));
+}
+
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testTdf174835HideLastSection)
 {
     // Create a document whose last two paragraphs are in a section:
