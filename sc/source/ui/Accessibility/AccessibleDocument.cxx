@@ -886,11 +886,8 @@ rtl::Reference<AccessibleRelationSetHelper> ScChildrenShapes::GetRelationSet(con
             if (!pRelationSet)
                 pRelationSet = new AccessibleRelationSetHelper();
 
-            AccessibleRelation aRelation;
-            aRelation.TargetSet = { Get(pAccShapeData) };
-            aRelation.RelationType = AccessibleRelationType_CONTROLLER_FOR;
-
-            pRelationSet->AddRelation(aRelation);
+            pRelationSet->AddRelation(AccessibleRelationType_CONTROLLER_FOR,
+                                      { Get(pAccShapeData) });
         }
     }
     return pRelationSet;
@@ -1121,10 +1118,7 @@ rtl::Reference<AccessibleRelationSetHelper> ScChildrenShapes::GetRelationSet(con
             if (!bPositionUnset)
                 xAccessible = pSpreadsheet->getAccessibleCellAt(nRow, nColumn);
         }
-        AccessibleRelation aRelation;
-        aRelation.TargetSet = { xAccessible };
-        aRelation.RelationType = AccessibleRelationType_CONTROLLED_BY;
-        pRelationSet->AddRelation(aRelation);
+        pRelationSet->AddRelation(AccessibleRelationType_CONTROLLED_BY, { xAccessible });
     }
 
     return pRelationSet;

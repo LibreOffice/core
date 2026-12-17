@@ -299,10 +299,7 @@ rtl::Reference<AccessibleRelationSetHelper> ScAccessibleCsvRuler::GetAccessibleR
 
     rtl::Reference<ScAccessibleCsvControl> pAccObj = rGrid.GetAccessible();
     if (pAccObj.is())
-    {
-        Sequence<Reference<css::accessibility::XAccessible>> aSeq{ pAccObj };
-        pRelationSet->AddRelation( AccessibleRelation( AccessibleRelationType_CONTROLLER_FOR, aSeq ) );
-    }
+        pRelationSet->AddRelation(AccessibleRelationType_CONTROLLER_FOR, { pAccObj });
 
     return pRelationSet;
 }
@@ -842,10 +839,7 @@ rtl::Reference<AccessibleRelationSetHelper> ScAccessibleCsvGrid::GetAccessibleRe
     {
         rtl::Reference<ScAccessibleCsvControl> pAccObj = rRuler.GetAccessible();
         if (pAccObj.is())
-        {
-            Sequence<Reference<css::accessibility::XAccessible>> aSeq{ pAccObj };
-            pRelationSet->AddRelation( AccessibleRelation( AccessibleRelationType_CONTROLLED_BY, aSeq ) );
-        }
+            pRelationSet->AddRelation(AccessibleRelationType_CONTROLLED_BY, { pAccObj });
     }
 
     return pRelationSet;

@@ -56,7 +56,9 @@ public:
     getRelationByType(AccessibleRelationType eRelationType) override;
 
     /// @throws uno::RuntimeException
-    void AddRelation(const css::accessibility::AccessibleRelation& rRelation);
+    void AddRelation(
+        const css::accessibility::AccessibleRelationType eRelationType,
+        const css::uno::Sequence<css::uno::Reference<css::accessibility::XAccessible>>& rTargetSet);
 
 private:
     /// Mutex guarding this object.

@@ -36,8 +36,8 @@ void FloatingWindowAccessible::FillAccessibleRelationSet(AccessibleRelationSetHe
         vcl::Window* pParentWindow = pWindow->GetParent();
         if( pParentWindow )
         {
-            uno::Sequence<uno::Reference<css::accessibility::XAccessible>> aSequence { pParentWindow->GetAccessible() };
-            rRelationSet.AddRelation(AccessibleRelation(AccessibleRelationType_SUB_WINDOW_OF, aSequence));
+            rRelationSet.AddRelation(AccessibleRelationType_SUB_WINDOW_OF,
+                                     { pParentWindow->GetAccessible() });
         }
     }
 }

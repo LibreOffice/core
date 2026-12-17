@@ -150,8 +150,8 @@ rtl::Reference<AccessibleRelationSetHelper> OTableWindowAccess::GetAccessibleRel
     }
 
     rtl::Reference<AccessibleRelationSetHelper> pRelationSet(new AccessibleRelationSetHelper);
-    pRelationSet->AddRelation(AccessibleRelation(
-        AccessibleRelationType_CONTROLLER_FOR, comphelper::containerToSequence(aRelationTargets)));
+    pRelationSet->AddRelation(AccessibleRelationType_CONTROLLER_FOR,
+                              comphelper::containerToSequence(aRelationTargets));
     return pRelationSet;
 }
 

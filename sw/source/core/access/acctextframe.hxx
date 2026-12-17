@@ -79,11 +79,8 @@ public:
     // predecessor/successor frames
 
 private:
-    // helper methods for getAccessibleRelationSet:
+    // helper method for GetAccessibleRelationSet:
     SwFlyFrame* getFlyFrame() const;
-
-    css::accessibility::AccessibleRelation makeRelation(
-        css::accessibility::AccessibleRelationType eType, const SwFlyFrame* pFrame);
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

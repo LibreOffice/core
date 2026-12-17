@@ -441,10 +441,7 @@ void ScAccessibleCell::AddRelation(const ScRange& rRange,
         }
     }
     OSL_ENSURE(nCount == nPos, "something went wrong");
-    AccessibleRelation aRelation;
-    aRelation.RelationType = eRelationType;
-    aRelation.TargetSet = std::move(aTargetSet);
-    pRelationSet->AddRelation(aRelation);
+    pRelationSet->AddRelation(eRelationType, aTargetSet);
 }
 
 static OUString ReplaceFourChar(const OUString& oldOUString)

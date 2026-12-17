@@ -363,9 +363,7 @@ rtl::Reference<AccessibleRelationSetHelper> AccessibleListBoxEntry::GetAccessibl
         return nullptr;
 
     rtl::Reference<AccessibleRelationSetHelper> pRelationSetHelper = new AccessibleRelationSetHelper;
-    Sequence<Reference<XAccessible>> aSequence{ pParent };
-    pRelationSetHelper->AddRelation(
-        AccessibleRelation( AccessibleRelationType_NODE_CHILD_OF, aSequence ) );
+    pRelationSetHelper->AddRelation(AccessibleRelationType_NODE_CHILD_OF, { pParent });
     return pRelationSetHelper;
 }
 

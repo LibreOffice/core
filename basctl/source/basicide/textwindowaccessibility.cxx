@@ -1167,16 +1167,15 @@ Document::retrieveParagraphRelationSet(Paragraph const* pParagraph)
 
     if (nPara > m_nVisibleBegin && nPara < m_nVisibleEnd)
     {
-        css::uno::Sequence<css::uno::Reference<css::accessibility::XAccessible>> aSequence { GetAccessibleChild(getIter(nPara - 1)) };
-        css::accessibility::AccessibleRelation aRelation(css::accessibility::AccessibleRelationType_CONTENT_FLOWS_FROM, aSequence);
-        pRelationSetHelper->AddRelation( aRelation );
+        pRelationSetHelper->AddRelation(
+            css::accessibility::AccessibleRelationType_CONTENT_FLOWS_FROM,
+            { GetAccessibleChild(getIter(nPara - 1)) });
     }
 
     if (nPara >= m_nVisibleBegin && m_nVisibleEnd > 1 && nPara < m_nVisibleEnd - 1)
     {
-        css::uno::Sequence<css::uno::Reference<css::accessibility::XAccessible>> aSequence { GetAccessibleChild(getIter(nPara + 1)) };
-        css::accessibility::AccessibleRelation aRelation( css::accessibility::AccessibleRelationType_CONTENT_FLOWS_TO, aSequence );
-        pRelationSetHelper->AddRelation( aRelation );
+        pRelationSetHelper->AddRelation(css::accessibility::AccessibleRelationType_CONTENT_FLOWS_TO,
+                                        { GetAccessibleChild(getIter(nPara + 1)) });
     }
 
     return pRelationSetHelper;
@@ -1238,8 +1237,8 @@ void    Document::FillAccessibleRelationSet( AccessibleRelationSetHelper& rRelat
 {
     if( getAccessibleParent()->getAccessibleContext()->getAccessibleRole() == css::accessibility::AccessibleRole::SCROLL_PANE )
     {
-        css::uno::Sequence<css::uno::Reference<css::accessibility::XAccessible>> aSequence {  getAccessibleParent() };
-        rRelationSet.AddRelation( css::accessibility::AccessibleRelation( css::accessibility::AccessibleRelationType_MEMBER_OF, aSequence ) );
+        rRelationSet.AddRelation(css::accessibility::AccessibleRelationType_MEMBER_OF,
+                                 { getAccessibleParent() });
     }
     else
     {

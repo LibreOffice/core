@@ -548,11 +548,11 @@ rtl::Reference<AccessibleRelationSetHelper> AccessibleControlShape::GetAccessibl
         css::uno::Sequence<css::uno::Reference<XAccessible>> aSequence { pCtlAccShape };
         if( getAccessibleRole() == AccessibleRole::RADIO_BUTTON )
         {
-            pRelationSetHelper->AddRelation( AccessibleRelation( AccessibleRelationType_MEMBER_OF, aSequence ) );
+            pRelationSetHelper->AddRelation(AccessibleRelationType_MEMBER_OF, aSequence);
         }
         else
         {
-            pRelationSetHelper->AddRelation( AccessibleRelation( AccessibleRelationType_LABELED_BY, aSequence ) );
+            pRelationSetHelper->AddRelation(AccessibleRelationType_LABELED_BY, aSequence);
         }
     }
     return pRelationSetHelper;

@@ -473,8 +473,8 @@ SvxRectCtlChildAccessibleContext::GetAccessibleRelationSet()
     rtl::Reference<AccessibleRelationSetHelper> pRelationSetHelper = new AccessibleRelationSetHelper;
     if (mpParent.is())
     {
-        uno::Sequence<uno::Reference<css::accessibility::XAccessible>> aSequence{ mpParent };
-        pRelationSetHelper->AddRelation(css::accessibility::AccessibleRelation(css::accessibility::AccessibleRelationType_MEMBER_OF, aSequence));
+        pRelationSetHelper->AddRelation(css::accessibility::AccessibleRelationType_MEMBER_OF,
+                                        { mpParent });
     }
 
     return pRelationSetHelper;

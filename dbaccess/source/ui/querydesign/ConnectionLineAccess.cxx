@@ -94,7 +94,7 @@ rtl::Reference<AccessibleRelationSetHelper> OConnectionLineAccess::GetAccessible
     Sequence<Reference<XAccessible>> aSeq;
     if (m_pLine)
         aSeq = { m_pLine->GetSourceWin()->GetAccessible(), m_pLine->GetDestWin()->GetAccessible() };
-    pRelationSet->AddRelation(AccessibleRelation(AccessibleRelationType_CONTROLLED_BY, aSeq));
+    pRelationSet->AddRelation(AccessibleRelationType_CONTROLLED_BY, aSeq);
 
     return pRelationSet;
 }

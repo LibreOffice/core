@@ -97,19 +97,21 @@ AccessibleRelation SAL_CALL
     return lcl_getRelationByType(maRelations, eRelationType);
 }
 
-void AccessibleRelationSetHelper::AddRelation(const AccessibleRelation& rRelation)
+void AccessibleRelationSetHelper::AddRelation(
+    const css::accessibility::AccessibleRelationType eRelationType,
+    const css::uno::Sequence<css::uno::Reference<css::accessibility::XAccessible>>& rTargetSet)
 {
     std::scoped_lock aGuard (maMutex);
 
     for (auto& aRelation: maRelations)
     {
-        if (aRelation.RelationType == rRelation.RelationType)
+        if (aRelation.RelationType == eRelationType)
         {
-            aRelation.TargetSet = comphelper::concatSequences(aRelation.TargetSet, rRelation.TargetSet);
+            aRelation.TargetSet = comphelper::concatSequences(aRelation.TargetSet, rTargetSet);
             return;
         }
     }
-    maRelations.push_back(rRelation);
+    maRelations.push_back(css::accessibility::AccessibleRelation(eRelationType, rTargetSet));
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

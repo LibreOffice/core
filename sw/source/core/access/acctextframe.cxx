@@ -241,12 +241,6 @@ SwFlyFrame* SwAccessibleTextFrame::getFlyFrame() const
     return pFlyFrame;
 }
 
-AccessibleRelation SwAccessibleTextFrame::makeRelation(AccessibleRelationType eType, const SwFlyFrame* pFrame )
-{
-    uno::Sequence<uno::Reference<XAccessible>> aSequence { GetMap()->GetContext(pFrame) };
-    return AccessibleRelation(eType, aSequence);
-}
-
 rtl::Reference<AccessibleRelationSetHelper> SwAccessibleTextFrame::GetAccessibleRelationSet()
 {
     SolarMutexGuard aGuard;
@@ -262,13 +256,13 @@ rtl::Reference<AccessibleRelationSetHelper> SwAccessibleTextFrame::GetAccessible
 
     const SwFlyFrame* pPrevFrame = pFlyFrame->GetPrevLink();
     if( pPrevFrame != nullptr )
-        pHelper->AddRelation( makeRelation(
-            AccessibleRelationType_CONTENT_FLOWS_FROM, pPrevFrame ) );
+        pHelper->AddRelation(AccessibleRelationType_CONTENT_FLOWS_FROM,
+                             { GetMap()->GetContext(pPrevFrame) });
 
     const SwFlyFrame* pNextFrame = pFlyFrame->GetNextLink();
     if( pNextFrame != nullptr )
-        pHelper->AddRelation( makeRelation(
-            AccessibleRelationType_CONTENT_FLOWS_TO, pNextFrame ) );
+        pHelper->AddRelation(AccessibleRelationType_CONTENT_FLOWS_TO,
+                             { GetMap()->GetContext(pNextFrame) });
 
     return pHelper;
 }

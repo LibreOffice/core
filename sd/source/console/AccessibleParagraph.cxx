@@ -45,14 +45,12 @@ rtl::Reference<AccessibleRelationSetHelper> AccessibleParagraph::GetAccessibleRe
     if (mpParentAccessible.is())
     {
         if (mnParagraphIndex > 0)
-            pSet->AddRelation(AccessibleRelation(
-                AccessibleRelationType_CONTENT_FLOWS_FROM,
-                { mpParentAccessible->getAccessibleChild(mnParagraphIndex - 1) }));
+            pSet->AddRelation(AccessibleRelationType_CONTENT_FLOWS_FROM,
+                              { mpParentAccessible->getAccessibleChild(mnParagraphIndex - 1) });
 
         if (mnParagraphIndex < mpParentAccessible->getAccessibleChildCount() - 1)
-            pSet->AddRelation(AccessibleRelation(
-                AccessibleRelationType_CONTENT_FLOWS_TO,
-                { mpParentAccessible->getAccessibleChild(mnParagraphIndex + 1) }));
+            pSet->AddRelation(AccessibleRelationType_CONTENT_FLOWS_TO,
+                              { mpParentAccessible->getAccessibleChild(mnParagraphIndex + 1) });
     }
 
     return pSet;

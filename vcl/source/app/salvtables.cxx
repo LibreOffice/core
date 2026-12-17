@@ -5710,20 +5710,14 @@ rtl::Reference<AccessibleRelationSetHelper> SalInstanceDrawingArea::get_accessib
         vcl::Window* pLabeledBy = pWindow->GetAccessibleRelationLabeledBy();
         if (pLabeledBy && pLabeledBy != pWindow)
         {
-            css::uno::Sequence<css::uno::Reference<css::accessibility::XAccessible>> aSequence{
-                pLabeledBy->GetAccessible()
-            };
-            pRelationSetHelper->AddRelation(css::accessibility::AccessibleRelation(
-                css::accessibility::AccessibleRelationType_LABELED_BY, aSequence));
+            pRelationSetHelper->AddRelation(css::accessibility::AccessibleRelationType_LABELED_BY,
+                                            { pLabeledBy->GetAccessible() });
         }
         vcl::Window* pMemberOf = pWindow->GetAccessibleRelationMemberOf();
         if (pMemberOf && pMemberOf != pWindow)
         {
-            css::uno::Sequence<css::uno::Reference<css::accessibility::XAccessible>> aSequence{
-                pMemberOf->GetAccessible()
-            };
-            pRelationSetHelper->AddRelation(css::accessibility::AccessibleRelation(
-                css::accessibility::AccessibleRelationType_MEMBER_OF, aSequence));
+            pRelationSetHelper->AddRelation(css::accessibility::AccessibleRelationType_MEMBER_OF,
+                                            { pMemberOf->GetAccessible() });
         }
     }
     return pRelationSetHelper;

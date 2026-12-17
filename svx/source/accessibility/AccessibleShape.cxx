@@ -360,8 +360,7 @@ rtl::Reference<AccessibleRelationSetHelper> AccessibleShape::GetAccessibleRelati
     uno::Sequence<uno::Reference<css::accessibility::XAccessible>> aSequence { mpParent->GetAccessibleCaption(mxShape) };
     if(aSequence[0])
     {
-        pRelationSet->AddRelation(
-                                  AccessibleRelation(AccessibleRelationType_DESCRIBED_BY, aSequence));
+        pRelationSet->AddRelation(AccessibleRelationType_DESCRIBED_BY, aSequence);
     }
     return pRelationSet;
 }

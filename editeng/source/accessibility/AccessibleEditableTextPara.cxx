@@ -607,22 +607,18 @@ AccessibleEditableTextPara::GetAccessibleRelationSet()
         if ( nMyParaIndex > 0 &&
              mpParaManager->IsReferencable( nMyParaIndex - 1 ) )
         {
-            uno::Sequence<uno::Reference<XAccessible>> aSequence
-                { mpParaManager->GetChild( nMyParaIndex - 1 ).first.get() };
-            AccessibleRelation aAccRel(AccessibleRelationType_CONTENT_FLOWS_FROM,
-                                       aSequence );
-            pAccRelSetHelper->AddRelation( aAccRel );
+            pAccRelSetHelper->AddRelation(
+                AccessibleRelationType_CONTENT_FLOWS_FROM,
+                { mpParaManager->GetChild(nMyParaIndex - 1).first.get() });
         }
 
         // relation CONTENT_FLOWS_TO
         if ( (nMyParaIndex + 1) < mpParaManager->GetNum() &&
              mpParaManager->IsReferencable( nMyParaIndex + 1 ) )
         {
-            uno::Sequence<uno::Reference<XAccessible>> aSequence
-                { mpParaManager->GetChild( nMyParaIndex + 1 ).first.get() };
-            AccessibleRelation aAccRel(AccessibleRelationType_CONTENT_FLOWS_TO,
-                                       aSequence );
-            pAccRelSetHelper->AddRelation( aAccRel );
+            pAccRelSetHelper->AddRelation(
+                AccessibleRelationType_CONTENT_FLOWS_TO,
+                { mpParaManager->GetChild(nMyParaIndex + 1).first.get() });
         }
 
         return pAccRelSetHelper;

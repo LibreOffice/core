@@ -82,8 +82,8 @@ void VCLXAccessibleRadioButton::FillAccessibleRelationSet( AccessibleRelationSet
         aVec.reserve(aGroup.size());
         std::transform(aGroup.begin(), aGroup.end(), std::back_inserter(aVec),
             [](const VclPtr<RadioButton>& rxItem) { return rxItem->GetAccessible(); });
-        rRelationSet.AddRelation(AccessibleRelation(AccessibleRelationType_MEMBER_OF,
-                                                    comphelper::containerToSequence(aVec)));
+        rRelationSet.AddRelation(AccessibleRelationType_MEMBER_OF,
+                                 comphelper::containerToSequence(aVec));
     }
 }
 
