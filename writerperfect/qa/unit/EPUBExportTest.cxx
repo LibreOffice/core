@@ -938,6 +938,11 @@ CPPUNIT_TEST_FIXTURE(EPUBExportTest, testTdf128955CrossReferences)
                        u"Set reference ref: Reference target.");
     assertXPathContent(mpXmlDoc, "//xhtml:p[contains(., 'Figure caption ref:')]",
                        u"Figure caption ref: Figure 1.");
+    assertXPathContent(mpXmlDoc, "//xhtml:p[contains(., 'Footnote reference visible:')]",
+                       u"Footnote reference visible: 1.");
+    xmlDocUniquePtr mpXmlDoc2 = parseExport(u"OEBPS/sections/section0002.xhtml"_ustr);
+    assertXPathContent(mpXmlDoc2, "//xhtml:p[contains(., 'Style reference visible:')]",
+                       u"Style reference visible: Style target heading alpha.");
 }
 
 CPPUNIT_TEST_FIXTURE(EPUBExportTest, testAbi11105)
