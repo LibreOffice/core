@@ -33,6 +33,7 @@
 #include <com/sun/star/packages/NoEncryptionException.hpp>
 #include <com/sun/star/packages/NoRawFormatException.hpp>
 #include <com/sun/star/packages/WrongPasswordException.hpp>
+#include <com/sun/star/packages/zip/ZipIOException.hpp>
 #include <com/sun/star/io/TempFile.hpp>
 #include <com/sun/star/ucb/SimpleFileAccess.hpp>
 #include <com/sun/star/container/XHierarchicalNameAccess.hpp>
@@ -4367,6 +4368,18 @@ cpo::uno::Any OStorage::getPropertyValue( const OUString& aPropertyName )
         {
             TOOLS_INFO_EXCEPTION("package.xstor", "Rethrow:");
             throw;
+        }
+        catch ( const packages::zip::ZipIOException& rZipException )
+        {
+            // cppu::getCaughtException() gives an empty Any on Android, so the error of a damaged
+            // package is wrapped from the caught object itself. The wrapped exception then has the
+            // type ZipIOException on every platform.
+            SAL_INFO("package.xstor", "Rethrow: " << rZipException.Message);
+
+            throw lang::WrappedTargetException(
+                                        u"Can't read contents!"_ustr,
+                                        getXWeak(),
+                                        cpo::uno::Any( rZipException ) );
         }
         catch ( const cpo::uno::Exception& )
         {
