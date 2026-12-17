@@ -31,7 +31,7 @@ RENDERER_SRCS = $(wildcard $(srcdir)/renderer/*.ts) \
 
 # The type declarations of the initialization code, which the browser build writes to its build
 # folder.
-RENDERER_DECLARATIONS = $(wildcard $(abs_top_builddir)/browser/declarations/initialization/*.d.ts)
+RENDERER_DECLARATIONS = $(wildcard $(abs_top_builddir)/browser/dist/src/initialization/*.d.ts)
 
 # The port coolwsd listens on. Pass another one when a server already listens on the default.
 COOLWSD_BIN = $(abs_top_builddir)/coolwsd
