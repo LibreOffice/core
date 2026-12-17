@@ -150,6 +150,10 @@ def download(host, port, url, download_id, target):
         with open(target, 'wb') as f:
             f.write(response.read())
         return True
+    except http.client.HTTPException:
+        if os.path.exists(target):
+            os.remove(target)
+        return False
     finally:
         conn.close()
 
