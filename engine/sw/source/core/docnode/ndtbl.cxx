@@ -653,7 +653,11 @@ const SwTable* SwDoc::TextToTable( const SwInsertTableOptions& rInsTableOpts,
     // tdf#153115 first, remove all redlines; splitting them at cell boundaries
     // would be tricky to implement, and it's unclear what the value of
     // existing redlines is once it's been converted to a table
-    getIDocumentRedlineAccess().AcceptRedline(rRange, true);
+
+    // The paragraph format changes of the range are accepted first, then the other changes. When
+    // the range holds a paragraph format change, the first AcceptRedline call accepts only those.
+    if (getIDocumentRedlineAccess().AcceptRedline(rRange, true))
+        getIDocumentRedlineAccess().AcceptRedline(rRange, true);
 
     // Save first node in the selection if it is a context node
     SwContentNode * pSttContentNd = pStart->GetNode().GetContentNode();

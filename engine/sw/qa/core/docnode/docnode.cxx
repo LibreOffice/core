@@ -30,6 +30,7 @@
 #include <IDocumentLinksAdministration.hxx>
 #include <IDocumentRedlineAccess.hxx>
 #include <IDocumentState.hxx>
+#include <IDocumentStylePoolAccess.hxx>
 #include <IDocumentUndoRedo.hxx>
 #include <redline.hxx>
 #include <doc.hxx>
@@ -37,6 +38,9 @@
 #include <node.hxx>
 #include <swtable.hxx>
 #include <section.hxx>
+#include <itabenum.hxx>
+#include <poolfmt.hxx>
+#include <wrtsh.hxx>
 
 /// Covers sw/source/core/docnode/ fixes.
 class Test : public SwModelTestBase
@@ -457,6 +461,68 @@ CPPUNIT_TEST_FIXTURE(Test, testTableKeepsCellInsideDeletion)
     auto [nBoxes, nCellSections] = CountTableBoxesAndCellSections(*getSwDoc());
     CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(25), nBoxes);
     CPPUNIT_ASSERT_EQUAL(25, nCellSections);
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testTextToTableAcceptsAllTrackedChangesOfTheRange)
+{
+    // Given the paragraphs "a b c" and "d", where "z" is typed at the end of "a b c" while
+    // recording changes, and "a b cz" is then set to the Heading 1 style, so the paragraph holds a
+    // tracked insertion and a tracked paragraph format change:
+    createSwDoc();
+    SwDoc* pDoc = getSwDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->Insert(u"a b c"_ustr);
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"d"_ustr);
+    IDocumentRedlineAccess& rIDRA = pDoc->getIDocumentRedlineAccess();
+    rIDRA.SetRedlineFlags(RedlineFlags::On | RedlineFlags::ShowInsert | RedlineFlags::ShowDelete);
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->EndPara(/*bSelect=*/false);
+    pWrtShell->Insert(u"z"_ustr);
+    pWrtShell->SetTextFormatColl(
+        pDoc->getIDocumentStylePoolAccess().GetTextCollFromPool(SwPoolFormatId::COLL_HEADLINE1));
+    const SwRedlineTable& rRedlines = rIDRA.GetRedlineTable();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(2), rRedlines.size());
+
+    // When converting "a b cz" to a table with one cell for each word:
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->EndPara(/*bSelect=*/true);
+    SwInsertTableOptions aTableOptions(SwInsertTableFlags::DefaultBorder, 0);
+    CPPUNIT_ASSERT(pWrtShell->TextToTable(aTableOptions, ' ', nullptr));
+
+    // Then no tracked change is left in the converted range:
+    CPPUNIT_ASSERT(rRedlines.empty());
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testTextToTableInsideTrackedDeletionFinishes)
+{
+    // Given the paragraphs "a b c d e f" and "g", where "a b c d e f" is deleted while recording
+    // changes:
+    createSwDoc();
+    SwDoc* pDoc = getSwDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->Insert(u"a b c d e f"_ustr);
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"g"_ustr);
+    IDocumentRedlineAccess& rIDRA = pDoc->getIDocumentRedlineAccess();
+    rIDRA.SetRedlineFlags(RedlineFlags::On | RedlineFlags::ShowInsert | RedlineFlags::ShowDelete);
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->EndPara(/*bSelect=*/true);
+    pWrtShell->Delete();
+    const SwRedlineTable& rRedlines = rIDRA.GetRedlineTable();
+    CPPUNIT_ASSERT_EQUAL(static_cast<SwRedlineTable::size_type>(1), rRedlines.size());
+
+    // When converting "b c d", a part of the deleted text, to a table:
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->Right(SwCursorSkipMode::Chars, /*bSelect=*/false, 2, /*bBasicCall=*/false);
+    pWrtShell->Right(SwCursorSkipMode::Chars, /*bSelect=*/true, 5, /*bBasicCall=*/false);
+    SwInsertTableOptions aTableOptions(SwInsertTableFlags::DefaultBorder, 0);
+    pWrtShell->TextToTable(aTableOptions, ' ', nullptr);
+
+    // Then the conversion finishes, and the rest of the deleted text is still a tracked deletion:
+    CPPUNIT_ASSERT(std::any_of(rRedlines.begin(), rRedlines.end(),
+                               [](const SwRangeRedline* pRedline)
+                               { return pRedline->GetType() == RedlineType::Delete; }));
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
