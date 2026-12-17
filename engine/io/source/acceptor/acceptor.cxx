@@ -22,9 +22,9 @@
 #include <cppuhelper/unourl.hxx>
 #include <rtl/malformeduriexception.hxx>
 
-#include <com/sun/star/connection/AlreadyAcceptingException.hpp>
-#include <com/sun/star/connection/ConnectionSetupException.hpp>
-#include <com/sun/star/connection/XAcceptor.hpp>
+#include <cpo/connection/AlreadyAcceptingException.hpp>
+#include <cpo/connection/ConnectionSetupException.hpp>
+#include <cpo/connection/XAcceptor.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <cpo/uno/XComponentContext.hpp>
@@ -39,7 +39,7 @@ using namespace ::cppu;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace ::com::sun::star::lang;
-using namespace ::com::sun::star::connection;
+using namespace ::cpo::connection;
 
 namespace {
 
@@ -177,7 +177,7 @@ Reference< XConnection > OAcceptor::accept( const OUString &sConnectionDescripti
             }
             else
             {
-                OUString delegatee = "com.sun.star.connection.Acceptor." + aDesc.getName();
+                OUString delegatee = "cpo.connection.Acceptor." + aDesc.getName();
                 _xAcceptor.set(_xSMgr->createInstanceWithContext(delegatee, _xCtx), UNO_QUERY);
 
                 if(!_xAcceptor.is())
@@ -241,7 +241,7 @@ bool OAcceptor::supportsService(const OUString& ServiceName)
 
 Sequence< OUString > OAcceptor::getSupportedServiceNames()
 {
-    return { u"com.sun.star.connection.Acceptor"_ustr };
+    return { u"cpo.connection.Acceptor"_ustr };
 }
 
 extern "C" SAL_DLLPUBLIC_EXPORT cpo::uno::XInterface*

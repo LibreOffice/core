@@ -54,7 +54,7 @@ published interface XBridgeFactory: cpo::uno::XInterface
     XBridge createBridge(
         [in] string sName,
         [in] string sProtocol ,
-        [in] com::sun::star::connection::XConnection aConnection ,
+        [in] cpo::connection::XConnection aConnection ,
         [in] XInstanceProvider anInstanceProvider )
         raises ( BridgeExistsException , com::sun::star::lang::IllegalArgumentException );
 

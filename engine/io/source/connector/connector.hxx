@@ -21,8 +21,8 @@
 
 #include <cppuhelper/implbase.hxx>
 
-#include <com/sun/star/connection/XConnection.hpp>
-#include <com/sun/star/connection/XConnectionBroadcaster.hpp>
+#include <cpo/connection/XConnection.hpp>
+#include <cpo/connection/XConnectionBroadcaster.hpp>
 
 #include <unordered_set>
 #include <osl/socket.hxx>
@@ -35,7 +35,7 @@ namespace stoc_connector
             XStreamListener_hash_set;
 
     class PipeConnection :
-        public ::cppu::WeakImplHelper< css::connection::XConnection >
+        public ::cppu::WeakImplHelper< cpo::connection::XConnection >
 
     {
     public:
@@ -55,7 +55,7 @@ namespace stoc_connector
     };
 
     class SocketConnection :
-        public ::cppu::WeakImplHelper< css::connection::XConnection, css::connection::XConnectionBroadcaster >
+        public ::cppu::WeakImplHelper< cpo::connection::XConnection, cpo::connection::XConnectionBroadcaster >
 
     {
     public:

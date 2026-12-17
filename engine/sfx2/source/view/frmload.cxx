@@ -49,7 +49,7 @@
 #include <com/sun/star/util/XCloseable.hpp>
 #if ENABLE_YRS
 #include <com/sun/star/io/SequenceInputStream.hpp>
-#include <com/sun/star/connection/Connector.hpp>
+#include <cpo/connection/Connector.hpp>
 #endif
 
 #include <comphelper/getexpandeduri.hxx>
@@ -652,7 +652,7 @@ bool SfxFrameLoader_Impl::load( const Sequence< PropertyValue >& rArgs,
 
         // must read this SYNC
         auto const conn = u"pipe,name=ytest"_ustr;
-        auto const xConnector = css::connection::Connector::create(m_aContext);
+        auto const xConnector = cpo::connection::Connector::create(m_aContext);
         xConnection = xConnector->connect(conn);
         cpo::uno::Sequence<sal_Int8> buf;
         if (xConnection->read(buf, 4) != 4)

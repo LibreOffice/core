@@ -51,8 +51,8 @@
 #include <comphelper/diagnose_ex.hxx>
 #include <comphelper/processfactory.hxx>
 
-#include <com/sun/star/connection/Acceptor.hpp>
-#include <com/sun/star/connection/Connector.hpp>
+#include <cpo/connection/Acceptor.hpp>
+#include <cpo/connection/Connector.hpp>
 #include <com/sun/star/io/IOException.hpp>
 #include <com/sun/star/io/XSeekable.hpp>
 
@@ -1621,7 +1621,7 @@ void DocumentStateManager::YrsInitAcceptor()
         auto const conn = u"pipe,name=ytest"_ustr;
         auto const xContext{comphelper::getProcessComponentContext()};
         SAL_INFO("sw.yrs", "YRS accept");
-        m_xAcceptor = css::connection::Acceptor::create(xContext);
+        m_xAcceptor = cpo::connection::Acceptor::create(xContext);
         // TODO move to thread?
         uno::Reference<connection::XConnection> xConnection = m_xAcceptor->accept(conn);
         cpo::uno::Sequence<sal_Int8> buf(4);

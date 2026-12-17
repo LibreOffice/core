@@ -11,7 +11,7 @@ excludelist:
     # Needed for UnoType
     - cpo/security/RuntimePermission.hpp
     - com/sun/star/io/FilePermission.hpp
-    - com/sun/star/connection/SocketPermission.hpp
+    - cpo/connection/SocketPermission.hpp
     cppuhelper/source/bootstrap.cxx:
     # Needed on win32
     - o3tl/char16_t2wchar_t.hxx

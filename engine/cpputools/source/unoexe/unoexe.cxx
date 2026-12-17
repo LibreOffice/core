@@ -41,8 +41,8 @@
 #include <com/sun/star/lang/XEventListener.hpp>
 #include <cpo/loader/XImplementationLoader.hpp>
 #include <cpo/registry/XRegistryKey.hpp>
-#include <com/sun/star/connection/Acceptor.hpp>
-#include <com/sun/star/connection/XConnection.hpp>
+#include <cpo/connection/Acceptor.hpp>
+#include <cpo/connection/XConnection.hpp>
 #include <cpo/bridge/XBridgeFactory.hpp>
 #include <cpo/bridge/XBridge.hpp>
 #include <utility>
@@ -54,7 +54,7 @@ using namespace cpo::uno;
 using namespace com::sun::star::lang;
 using namespace ::cpo::loader;
 using namespace ::cpo::registry;
-using namespace com::sun::star::connection;
+using namespace ::cpo::connection;
 using namespace ::cpo::bridge;
 using namespace com::sun::star::container;
 

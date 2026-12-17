@@ -23,8 +23,8 @@
 
 #if ENABLE_YRS
 #include <rtl/ref.hxx>
-#include <com/sun/star/connection/XAcceptor.hpp>
-#include <com/sun/star/connection/XConnector.hpp>
+#include <cpo/connection/XAcceptor.hpp>
+#include <cpo/connection/XConnector.hpp>
 struct SwPosition;
 #endif
 
@@ -72,7 +72,7 @@ private:
 #if ENABLE_YRS
     friend class YrsThread;
     ::rtl::Reference<YrsThread> m_pYrsReader;
-    cpo::uno::Reference<css::connection::XAcceptor> m_xAcceptor;
+    cpo::uno::Reference<cpo::connection::XAcceptor> m_xAcceptor;
     ::std::unique_ptr<YrsTransactionSupplier> m_pYrsSupplier;
 
 public:

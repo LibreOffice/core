@@ -21,8 +21,8 @@
 
 #include "acceptor.hxx"
 #include <cpo/bridge/BridgeFactory.hpp>
-#include <com/sun/star/connection/Acceptor.hpp>
-#include <com/sun/star/connection/ConnectionSetupException.hpp>
+#include <cpo/connection/Acceptor.hpp>
+#include <cpo/connection/ConnectionSetupException.hpp>
 #include <cpo/uno/XNamingService.hpp>
 #include <officecfg/Office/Security.hxx>
 #include <cppuhelper/supportsservice.hxx>
@@ -31,7 +31,7 @@
 #include <o3tl/string_view.hxx>
 
 using namespace cpo::bridge;
-using namespace css::connection;
+using namespace cpo::connection;
 using namespace css::lang;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
@@ -56,7 +56,7 @@ Acceptor::Acceptor( const Reference< XComponentContext >& rxContext )
     , m_bInit(false)
     , m_bDying(false)
 {
-    m_rAcceptor = css::connection::Acceptor::create(m_rContext);
+    m_rAcceptor = cpo::connection::Acceptor::create(m_rContext);
     m_rBridgeFactory = BridgeFactory::create(m_rContext);
 }
 

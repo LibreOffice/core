@@ -20,8 +20,8 @@
 import cpo.bridge.UnoUrlResolver;
 import cpo.bridge.XUnoUrlResolver;
 import com.sun.star.comp.helper.Bootstrap;
-import com.sun.star.connection.XConnection;
-import com.sun.star.connection.XConnector;
+import cpo.connection.XConnection;
+import cpo.connection.XConnector;
 import com.sun.star.container.XSet;
 import com.sun.star.lang.XMultiServiceFactory;
 import com.sun.star.lang.XSingleServiceFactory;
@@ -78,7 +78,7 @@ public class TestPGP {
 
               XUnoUrlResolver resolver = UnoUrlResolver.create(Bootstrap.createInitialComponentContext(null));
 
-              XConnector  xConnector  = UnoRuntime.queryInterface(XConnector.class, resolver.resolve("com.sun.star.connection.Connector"));
+              XConnector  xConnector  = UnoRuntime.queryInterface(XConnector.class, resolver.resolve("cpo.connection.Connector"));
               XConnection xConnection = xConnector.connect(argv[0]);
 
             String rootOid = "classic_uno";

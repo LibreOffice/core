@@ -19,7 +19,7 @@
 
 #include <cpo/bridge/UnoUrlResolver.hpp>
 #include <cpo/bridge/XUnoUrlResolver.hpp>
-#include <com/sun/star/connection/NoConnectException.hpp>
+#include <cpo/connection/NoConnectException.hpp>
 #include <com/sun/star/frame/Desktop.hpp>
 #include <com/sun/star/lang/DisposedException.hpp>
 #include <cpo/uno/Reference.hxx>
@@ -95,7 +95,7 @@ void OfficeConnection::setUp() {
                         "uno:" + desc + ";urp;StarOffice.ComponentContext"),
                     cpo::uno::UNO_QUERY_THROW);
             break;
-        } catch (css::connection::NoConnectException &) {}
+        } catch (cpo::connection::NoConnectException &) {}
         if (process_ != nullptr) {
             TimeValue delay = { 1, 0 }; // 1 sec
             CPPUNIT_ASSERT_EQUAL(

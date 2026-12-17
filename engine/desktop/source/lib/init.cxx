@@ -166,7 +166,7 @@
 #include <comphelper/sequenceashashmap.hxx>
 #include <comphelper/xmlencode.hxx>
 
-#include <com/sun/star/connection/XConnection.hpp>
+#include <cpo/connection/XConnection.hpp>
 #include <com/sun/star/document/MacroExecMode.hpp>
 #include <com/sun/star/beans/NamedValue.hpp>
 #include <com/sun/star/beans/XPropertyAccess.hpp>
@@ -2334,7 +2334,7 @@ Reference<XInterface> FunctionBasedURPInstanceProvider::getInstance(const OUStri
     return rInstance;
 }
 
-class FunctionBasedURPConnection : public cppu::WeakImplHelper<css::connection::XConnection>
+class FunctionBasedURPConnection : public cppu::WeakImplHelper<cpo::connection::XConnection>
 {
 public:
     explicit FunctionBasedURPConnection(void*, int (*)(void* pContext, const signed char* pBuffer, int nLen),

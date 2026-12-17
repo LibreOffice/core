@@ -70,7 +70,7 @@ bool isBootstrapType(OUString const & name)
         "com.sun.star.beans.XVetoableChangeListener",
         "cpo.bridge.UnoUrlResolver",
         "cpo.bridge.XUnoUrlResolver",
-        "com.sun.star.connection.SocketPermission",
+        "cpo.connection.SocketPermission",
         "com.sun.star.container.XElementAccess",
         "com.sun.star.container.XEnumeration",
         "com.sun.star.container.XEnumerationAccess",

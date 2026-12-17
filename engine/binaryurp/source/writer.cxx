@@ -26,7 +26,7 @@
 #include <utility>
 #include <vector>
 
-#include <com/sun/star/connection/XConnection.hpp>
+#include <cpo/connection/XConnection.hpp>
 #include <com/sun/star/io/IOException.hpp>
 #include <com/sun/star/lang/WrappedTargetRuntimeException.hpp>
 #include <cpo/uno/XCurrentContext.hpp>

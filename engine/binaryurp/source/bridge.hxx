@@ -48,8 +48,8 @@ namespace binaryurp {
     class Proxy;
     class Reader;
 }
+namespace cpo::connection { class XConnection; }
 namespace com::sun::star {
-    namespace connection { class XConnection; }
     namespace lang { class XEventListener; }
 }
 namespace cpo::bridge { class XInstanceProvider; }
@@ -68,7 +68,7 @@ public:
     Bridge(
         rtl::Reference< BridgeFactory > const & factory,
         OUString name,
-        cpo::uno::Reference< css::connection::XConnection > const & connection,
+        cpo::uno::Reference< cpo::connection::XConnection > const & connection,
         cpo::uno::Reference< cpo::bridge::XInstanceProvider > provider);
 
     void start();
@@ -80,7 +80,7 @@ public:
     // thread:
     void terminate(bool final);
 
-    const cpo::uno::Reference< css::connection::XConnection >&
+    const cpo::uno::Reference< cpo::connection::XConnection >&
     getConnection() const { return connection_;}
 
     const cpo::uno::Reference< cpo::bridge::XInstanceProvider >&
@@ -232,7 +232,7 @@ private:
 
     rtl::Reference< BridgeFactory > factory_;
     OUString name_;
-    cpo::uno::Reference< css::connection::XConnection >
+    cpo::uno::Reference< cpo::connection::XConnection >
         connection_;
     cpo::uno::Reference< cpo::bridge::XInstanceProvider >
         provider_;

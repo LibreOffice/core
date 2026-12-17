@@ -18,7 +18,7 @@
  */
 
 
-module com {  module sun {  module star {  module connection {
+module cpo { module connection {
 
 /**
    allows to actively establish an interprocess connection.
@@ -50,6 +50,6 @@ published interface XConnector: cpo::uno::XInterface
 };
 
 
-};};};};
+};};
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

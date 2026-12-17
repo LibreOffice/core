@@ -118,8 +118,8 @@ class OfficeConnection:
             try:
                 xContext = xUnoResolver.resolve(url)
                 return xContext
-#            except com.sun.star.connection.NoConnectException
-            except pyuno.getClass("com.sun.star.connection.NoConnectException"):
+#            except cpo.connection.NoConnectException
+            except pyuno.getClass("cpo.connection.NoConnectException"):
                 log("NoConnectException: sleeping...")
                 time.sleep(1)
 

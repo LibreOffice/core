@@ -18,34 +18,20 @@
  */
 
 
- module com {  module sun {  module star {  module connection {
+module cpo { module connection {
+
+published interface XConnector;
 
 
-
-
-/** allows to add listeners to a connection.
-    <p> Maybe supported by connections returned from XAcceptor::accept()
-    or XConnector::connect().
+/** allows to establish a connection to another process.
+    <p>
+    Connector is a delegating service. You can add further connectors by giving
+    them a service name cpo.connection.Connector.xxx, where xxx is the
+    connection type used in the connection string during accept()/connect() call.
  */
-published interface XConnectionBroadcaster: cpo::uno::XInterface
-{
-
-    /** registers an object to receive events from this connection.
-
-       <p>It is suggested to allow multiple registration of the same listener,
-        thus for each time a listener is added, it has to be removed.
-     */
-    void addStreamListener( [in] com::sun::star::io::XStreamListener aListener );
+published service Connector: XConnector;
 
 
-    /** unregisters an object to receive events from this connection.
-
-       <p>It is suggested to allow multiple registration of the same listener,
-        thus for each time a listener is added, it has to be removed.
-     */
-    void removeStreamListener( [in] com::sun::star::io::XStreamListener aListener );
-};
-
-};};};};
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

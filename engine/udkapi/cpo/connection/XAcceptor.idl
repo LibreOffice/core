@@ -18,7 +18,7 @@
  */
 
 
-module com {  module sun {  module star {  module connection {
+module cpo { module connection {
 
 /** allows to passively accept connection attempts from other processes.
 
@@ -61,6 +61,6 @@ published interface XAcceptor: cpo::uno::XInterface
     void stopAccepting();
 };
 
-};};};};
+};};
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

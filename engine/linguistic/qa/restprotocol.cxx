@@ -17,8 +17,8 @@
 #include <officecfg/Office/Linguistic.hxx>
 
 #include <com/sun/star/beans/PropertyValue.hpp>
-#include <com/sun/star/connection/XAcceptor.hpp>
-#include <com/sun/star/connection/XConnector.hpp>
+#include <cpo/connection/XAcceptor.hpp>
+#include <cpo/connection/XConnector.hpp>
 #include <com/sun/star/linguistic2/XProofreader.hpp>
 #include <com/sun/star/linguistic2/ProofreadingResult.hpp>
 

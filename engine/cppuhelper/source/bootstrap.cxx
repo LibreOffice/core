@@ -43,7 +43,7 @@
 
 using namespace ::osl;
 using namespace ::com::sun::star;
-using namespace ::cpo::uno;
+using namespace ::cpo;
 using namespace ::cpo::uno;
 
 using rtl::Bootstrap;

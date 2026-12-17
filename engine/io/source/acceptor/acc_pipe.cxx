@@ -19,8 +19,8 @@
 
 #include <osl/security.hxx>
 #include "acceptor.hxx"
-#include <com/sun/star/connection/XConnection.hpp>
-#include <com/sun/star/connection/ConnectionSetupException.hpp>
+#include <cpo/connection/XConnection.hpp>
+#include <cpo/connection/ConnectionSetupException.hpp>
 #include <com/sun/star/io/IOException.hpp>
 
 #include <osl/diagnose.h>
@@ -32,7 +32,7 @@ using namespace ::osl;
 using namespace ::cppu;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::lang;
-using namespace ::com::sun::star::connection;
+using namespace ::cpo::connection;
 using namespace ::com::sun::star::io;
 using namespace ::cpo::uno;
 

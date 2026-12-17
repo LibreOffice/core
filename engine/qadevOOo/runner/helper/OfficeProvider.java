@@ -304,13 +304,13 @@ public class OfficeProvider implements AppProvider
      * @return
      * @throws cpo.uno.Exception
      * @throws cpo.uno.RuntimeException
-     * @throws com.sun.star.connection.NoConnectException
+     * @throws cpo.connection.NoConnectException
      * @throws Exception
      */
     private XMultiServiceFactory connect(String connectStr)
             throws cpo.uno.Exception,
             cpo.uno.RuntimeException,
-            com.sun.star.connection.NoConnectException,
+            cpo.connection.NoConnectException,
             Exception
     {
 

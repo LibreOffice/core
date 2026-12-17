@@ -30,7 +30,7 @@
 #include <cpo/bridge/InvalidProtocolChangeException.hpp>
 #include <cpo/bridge/XInstanceProvider.hpp>
 #include <cpo/bridge/XProtocolProperties.hpp>
-#include <com/sun/star/connection/XConnection.hpp>
+#include <cpo/connection/XConnection.hpp>
 #include <com/sun/star/io/IOException.hpp>
 #include <com/sun/star/lang/DisposedException.hpp>
 #include <com/sun/star/lang/EventObject.hpp>
@@ -169,7 +169,7 @@ struct Bridge::SubStub {
 
 Bridge::Bridge(
     rtl::Reference< BridgeFactory > const & factory, OUString name,
-    cpo::uno::Reference< css::connection::XConnection > const & connection,
+    cpo::uno::Reference< cpo::connection::XConnection > const & connection,
     cpo::uno::Reference< cpo::bridge::XInstanceProvider > provider):
     factory_(factory), name_(std::move(name)), connection_(connection),
     provider_(std::move(provider)),

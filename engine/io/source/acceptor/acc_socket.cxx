@@ -23,9 +23,9 @@
 
 #include <mutex>
 #include <rtl/ref.hxx>
-#include <com/sun/star/connection/XConnection.hpp>
-#include <com/sun/star/connection/XConnectionBroadcaster.hpp>
-#include <com/sun/star/connection/ConnectionSetupException.hpp>
+#include <cpo/connection/XConnection.hpp>
+#include <cpo/connection/XConnectionBroadcaster.hpp>
+#include <cpo/connection/ConnectionSetupException.hpp>
 #include <com/sun/star/io/IOException.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <utility>
@@ -35,7 +35,7 @@ using namespace ::cppu;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace ::com::sun::star::io;
-using namespace ::com::sun::star::connection;
+using namespace ::cpo::connection;
 
 
 namespace io_acceptor {
@@ -46,8 +46,8 @@ namespace io_acceptor {
     namespace {
 
     class SocketConnection : public ::cppu::WeakImplHelper<
-        css::connection::XConnection,
-        css::connection::XConnectionBroadcaster>
+        cpo::connection::XConnection,
+        cpo::connection::XConnectionBroadcaster>
 
     {
     public:

@@ -21,8 +21,8 @@ package complex.storages;
 
 import com.sun.star.lang.XMultiServiceFactory;
 import com.sun.star.lang.XMultiComponentFactory;
-import com.sun.star.connection.XConnector;
-import com.sun.star.connection.XConnection;
+import cpo.connection.XConnector;
+import cpo.connection.XConnection;
 
 import cpo.bridge.XUnoUrlResolver;
 import com.sun.star.uno.UnoRuntime;

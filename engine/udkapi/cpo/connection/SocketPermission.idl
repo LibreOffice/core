@@ -18,7 +18,7 @@
  */
 
 
-module com {  module sun {  module star {  module connection {
+module cpo { module connection {
 
 
 /** This permission represents access to a network via sockets.
@@ -84,6 +84,6 @@ published struct SocketPermission
 };
 
 
-}; }; }; };
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

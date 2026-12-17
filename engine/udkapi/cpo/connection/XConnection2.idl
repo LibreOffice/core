@@ -18,20 +18,31 @@
  */
 
 
- module com {  module sun {  module star {  module connection {
-
-published interface XConnector;
+module cpo { module connection {
 
 
-/** allows to establish a connection to another process.
-    <p>
-    Connector is a delegating service. You can add further connectors by giving
-    them a service name com.sun.star.connection.Connector.xxx, where xxx is the
-    connection type used in the connection string during accept()/connect() call.
- */
-published service Connector: XConnector;
 
 
-}; }; }; };
+/**
+   XConnection2 extends the <code>XConnection</code> interface
+   with <code>available</code> and <code>readSomeBytes</code>
+*/
+published interface XConnection2: cpo::connection::XConnection
+{
+
+    /** Gives the number of bytes available via <code>read</code>
+        without blocking.
+     */
+    long available() raises(com::sun::star::io::IOException);
+
+    /** Blocks if no data is available otherwise reads at
+        max <var>nMaxBytesToRead</var> but at least 1 byte.
+        </p>
+     */
+    long readSomeBytes([out] sequence<byte> aData, [in] long nMaxBytesToRead)
+        raises(com::sun::star::io::IOException);
+};
+
+};};
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

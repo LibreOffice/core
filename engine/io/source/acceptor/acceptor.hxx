@@ -25,7 +25,7 @@
 
 #include <cpo/uno/Reference.hxx>
 
-namespace com::sun::star::connection { class XConnection; }
+namespace cpo::connection { class XConnection; }
 
 namespace io_acceptor {
 
@@ -35,7 +35,7 @@ namespace io_acceptor {
         PipeAcceptor( OUString sPipeName, OUString sConnectionDescription );
 
         void init();
-        cpo::uno::Reference < css::connection::XConnection >  accept(  );
+        cpo::uno::Reference < cpo::connection::XConnection >  accept(  );
 
         void stopAccepting();
 
@@ -56,7 +56,7 @@ namespace io_acceptor {
                         OUString sConnectionDescription );
 
         void init();
-        cpo::uno::Reference < css::connection::XConnection > accept();
+        cpo::uno::Reference < cpo::connection::XConnection > accept();
 
         void stopAccepting();
 

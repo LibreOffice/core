@@ -499,21 +499,13 @@ module cpo {
     };
     published interface XInstanceProvider;
    };
-};
-module com {
- module sun {
-  module star {
    module connection {
     published interface XConnection;
    };
-  };
- };
-};
-module cpo {
    module bridge {
     published interface XBridgeFactory {
      interface ::cpo::uno::XInterface;
-     ::cpo::bridge::XBridge createBridge([in] string sName, [in] string sProtocol, [in] ::com::sun::star::connection::XConnection aConnection, [in] ::cpo::bridge::XInstanceProvider anInstanceProvider) raises (::cpo::bridge::BridgeExistsException, ::com::sun::star::lang::IllegalArgumentException);
+     ::cpo::bridge::XBridge createBridge([in] string sName, [in] string sProtocol, [in] ::cpo::connection::XConnection aConnection, [in] ::cpo::bridge::XInstanceProvider anInstanceProvider) raises (::cpo::bridge::BridgeExistsException, ::com::sun::star::lang::IllegalArgumentException);
      ::cpo::bridge::XBridge getBridge([in] string sName);
      sequence< ::cpo::bridge::XBridge > getExistingBridges();
     };
@@ -578,24 +570,16 @@ module cpo {
      interface ::com::sun::star::lang::XMultiServiceFactory;
     };
    };
-};
-module com {
- module sun {
-  module star {
    module connection {
     published exception ConnectionSetupException: ::cpo::uno::Exception {
     };
     published exception NoConnectException: ::cpo::uno::Exception {
     };
    };
-  };
- };
-};
-module cpo {
    module bridge {
     published interface XUnoUrlResolver {
      interface ::cpo::uno::XInterface;
-     ::cpo::uno::XInterface resolve([in] string sUnoUrl) raises (::com::sun::star::connection::NoConnectException, ::com::sun::star::connection::ConnectionSetupException, ::com::sun::star::lang::IllegalArgumentException);
+     ::cpo::uno::XInterface resolve([in] string sUnoUrl) raises (::cpo::connection::NoConnectException, ::cpo::connection::ConnectionSetupException, ::com::sun::star::lang::IllegalArgumentException);
     };
     published service UnoUrlResolver: ::cpo::bridge::XUnoUrlResolver;
     published service UrpBridge {
@@ -614,33 +598,37 @@ module cpo {
      void commitChange([in] sequence< ::cpo::bridge::ProtocolProperty > newValues) raises (::cpo::bridge::InvalidProtocolChangeException);
     };
    };
-};
-module com {
- module sun {
-  module star {
    module connection {
     published exception AlreadyAcceptingException: ::cpo::uno::Exception {
     };
     published interface XAcceptor {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::connection::XConnection accept([in] string sConnectionDescription) raises (::com::sun::star::connection::AlreadyAcceptingException, ::com::sun::star::connection::ConnectionSetupException, ::com::sun::star::lang::IllegalArgumentException);
+     ::cpo::connection::XConnection accept([in] string sConnectionDescription) raises (::cpo::connection::AlreadyAcceptingException, ::cpo::connection::ConnectionSetupException, ::com::sun::star::lang::IllegalArgumentException);
      void stopAccepting();
     };
-    published service Acceptor: ::com::sun::star::connection::XAcceptor;
+    published service Acceptor: ::cpo::connection::XAcceptor;
     published interface XConnector {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::connection::XConnection connect([in] string sConnectionDescription) raises (::com::sun::star::connection::NoConnectException, ::com::sun::star::connection::ConnectionSetupException);
+     ::cpo::connection::XConnection connect([in] string sConnectionDescription) raises (::cpo::connection::NoConnectException, ::cpo::connection::ConnectionSetupException);
     };
-    published service Connector: ::com::sun::star::connection::XConnector;
+    published service Connector: ::cpo::connection::XConnector;
     published struct SocketPermission {
      string Host;
      string Actions;
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module io {
     published exception IOException: ::cpo::uno::Exception {
     };
    };
+  };
+ };
+};
+module cpo {
    module connection {
     published interface XConnection {
      interface ::cpo::uno::XInterface;
@@ -651,14 +639,22 @@ module com {
      string getDescription();
     };
     published interface XConnection2 {
-     interface ::com::sun::star::connection::XConnection;
+     interface ::cpo::connection::XConnection;
      long available() raises (::com::sun::star::io::IOException);
      long readSomeBytes([out] sequence< byte > aData, [in] long nMaxBytesToRead) raises (::com::sun::star::io::IOException);
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module io {
     published interface XStreamListener;
    };
+  };
+ };
+};
+module cpo {
    module connection {
     published interface XConnectionBroadcaster {
      interface ::cpo::uno::XInterface;
@@ -666,6 +662,10 @@ module com {
      void removeStreamListener([in] ::com::sun::star::io::XStreamListener aListener);
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module container {
     published struct ContainerEvent: ::com::sun::star::lang::EventObject {
      any Accessor;

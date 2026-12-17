@@ -23,8 +23,8 @@
   Changed accumulation-based services to single-interface--based ones
   (types_doc.rdb only):
     cpo.bridge.UnoUrlResolver
-    com.sun.star.connection.Acceptor
-    com.sun.star.connection.Connector
+    cpo.connection.Acceptor
+    cpo.connection.Connector
 
 07/08/2004 (SB): BugID=i29741
   Changed accumulation-based services to single-interface--based ones

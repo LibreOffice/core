@@ -18,31 +18,34 @@
  */
 
 
-module com {  module sun {  module star {  module connection {
+ module cpo { module connection {
 
 
 
 
-/**
-   XConnection2 extends the <code>XConnection</code> interface
-   with <code>available</code> and <code>readSomeBytes</code>
-*/
-published interface XConnection2: com::sun::star::connection::XConnection
+/** allows to add listeners to a connection.
+    <p> Maybe supported by connections returned from XAcceptor::accept()
+    or XConnector::connect().
+ */
+published interface XConnectionBroadcaster: cpo::uno::XInterface
 {
 
-    /** Gives the number of bytes available via <code>read</code>
-        without blocking.
-     */
-    long available() raises(com::sun::star::io::IOException);
+    /** registers an object to receive events from this connection.
 
-    /** Blocks if no data is available otherwise reads at
-        max <var>nMaxBytesToRead</var> but at least 1 byte.
-        </p>
+       <p>It is suggested to allow multiple registration of the same listener,
+        thus for each time a listener is added, it has to be removed.
      */
-    long readSomeBytes([out] sequence<byte> aData, [in] long nMaxBytesToRead)
-        raises(com::sun::star::io::IOException);
+    void addStreamListener( [in] com::sun::star::io::XStreamListener aListener );
+
+
+    /** unregisters an object to receive events from this connection.
+
+       <p>It is suggested to allow multiple registration of the same listener,
+        thus for each time a listener is added, it has to be removed.
+     */
+    void removeStreamListener( [in] com::sun::star::io::XStreamListener aListener );
 };
 
-};};};};
+};};
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

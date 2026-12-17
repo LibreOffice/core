@@ -18,7 +18,7 @@
  */
 
 
-module com {  module sun {  module star {  module connection {
+module cpo { module connection {
 
 /** A bidirectional bytestream.
 
@@ -81,6 +81,6 @@ published interface XConnection: cpo::uno::XInterface
     string getDescription();
 };
 
-};};};};
+};};
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

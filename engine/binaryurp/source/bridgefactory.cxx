@@ -22,7 +22,7 @@
 #include <cassert>
 
 #include <cpo/bridge/BridgeExistsException.hpp>
-#include <com/sun/star/connection/XConnection.hpp>
+#include <cpo/connection/XConnection.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <cpo/uno/Exception.hpp>
 #include <cpo/uno/Reference.hxx>
@@ -82,7 +82,7 @@ cpo::uno::Sequence< OUString > BridgeFactory::getSupportedServiceNames()
 
 cpo::uno::Reference< cpo::bridge::XBridge > BridgeFactory::createBridge(
     OUString const & sName, OUString const & sProtocol,
-    cpo::uno::Reference< css::connection::XConnection > const & aConnection,
+    cpo::uno::Reference< cpo::connection::XConnection > const & aConnection,
     cpo::uno::Reference< cpo::bridge::XInstanceProvider > const &
         anInstanceProvider)
 {

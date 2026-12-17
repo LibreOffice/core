@@ -29,9 +29,9 @@ import com.sun.star.lang.XMultiComponentFactory;
 import com.sun.star.lang.XMultiServiceFactory;
 import com.sun.star.container.XSet;
 
-import com.sun.star.connection.Acceptor;
-import com.sun.star.connection.XAcceptor;
-import com.sun.star.connection.XConnection;
+import cpo.connection.Acceptor;
+import cpo.connection.XAcceptor;
+import cpo.connection.XConnection;
 
 import com.sun.star.uno.UnoRuntime;
 

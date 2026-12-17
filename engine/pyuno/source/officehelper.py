@@ -60,7 +60,7 @@ import itertools
 import time
 
 import uno
-from com.sun.star.connection import NoConnectException
+from cpo.connection import NoConnectException
 from cpo.uno import Exception as UnoException
 
 

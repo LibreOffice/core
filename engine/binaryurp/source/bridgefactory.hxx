@@ -70,7 +70,7 @@ private:
     virtual cpo::uno::Reference< cpo::bridge::XBridge >
     createBridge(
         OUString const & sName, OUString const & sProtocol,
-        cpo::uno::Reference< css::connection::XConnection > const & aConnection,
+        cpo::uno::Reference< cpo::connection::XConnection > const & aConnection,
         cpo::uno::Reference< cpo::bridge::XInstanceProvider > const &
                 anInstanceProvider) override;
 

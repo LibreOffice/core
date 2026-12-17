@@ -202,7 +202,7 @@ Reference<XComponentContext> raise_uno_process(
                             xUnoUrlResolver->resolve(connectStr),
                         UNO_QUERY_THROW );
             }
-            catch (const css::connection::NoConnectException &) {
+            catch (const cpo::connection::NoConnectException &) {
                 if (i < 40) {
                     std::this_thread::sleep_for( std::chrono::milliseconds(500) );
                 }

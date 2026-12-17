@@ -49,17 +49,17 @@ class ImporterTestCase(unittest.TestCase):
       def testDynamicComponentRegistration( self ):
           ctx = uno.getComponentContext()
           self.assertTrue(
-              "com.sun.star.connection.Acceptor" not in ctx.ServiceManager.getAvailableServiceNames(),
+              "cpo.connection.Acceptor" not in ctx.ServiceManager.getAvailableServiceNames(),
               "precondition for dynamic component registration test is not fulfilled" )
           self.assertTrue(
-              "com.sun.star.connection.Connector" not in ctx.ServiceManager.getAvailableServiceNames(),
+              "cpo.connection.Connector" not in ctx.ServiceManager.getAvailableServiceNames(),
               "precondition for dynamic component registration test is not fulfilled" )
           unohelper.addComponentsToContext(
               ctx , ctx, ("acceptor.uno","connector.uno"), "cpo.loader.SharedLibrary" )
           self.assertTrue(
-                ("com.sun.star.connection.Acceptor" in ctx.ServiceManager.getAvailableServiceNames()) )
+                ("cpo.connection.Acceptor" in ctx.ServiceManager.getAvailableServiceNames()) )
           self.assertTrue(
-                ("com.sun.star.connection.Connector" in ctx.ServiceManager.getAvailableServiceNames()))
+                ("cpo.connection.Connector" in ctx.ServiceManager.getAvailableServiceNames()))
 
 def suite( ctx ):
     suite = unittest.TestSuite()

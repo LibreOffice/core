@@ -53,11 +53,11 @@
   </implementation>
   <implementation name="com.sun.star.comp.io.Acceptor"
     constructor="io_OAcceptor_get_implementation">
-    <service name="com.sun.star.connection.Acceptor"/>
+    <service name="cpo.connection.Acceptor"/>
   </implementation>
   <implementation name="com.sun.star.comp.io.Connector"
     constructor="io_OConnector_get_implementation">
-    <service name="com.sun.star.connection.Connector"/>
+    <service name="cpo.connection.Connector"/>
   </implementation>
   <implementation name="com.sun.star.comp.io.TextInputStream"
     constructor="io_OTextInputStream_get_implementation">

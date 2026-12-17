@@ -40,8 +40,8 @@ UNOUCRRDB=$(SOLARBINDIR)$/udkapi.rdb
 # output directory (one dir for each project)
 UNOUCROUT=$(OUT)$/inc
 
-UNOTYPES =	com.sun.star.connection.XConnector \
-        com.sun.star.connection.XAcceptor  \
+UNOTYPES =	cpo.connection.XConnector \
+        cpo.connection.XAcceptor  \
         cpo.registry.XImplementationRegistration \
         com.sun.star.lang.XComponent \
         com.sun.star.lang.XSingleServiceFactory \

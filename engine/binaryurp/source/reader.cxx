@@ -24,7 +24,7 @@
 #include <memory>
 #include <vector>
 
-#include <com/sun/star/connection/XConnection.hpp>
+#include <cpo/connection/XConnection.hpp>
 #include <com/sun/star/io/IOException.hpp>
 #include <cpo/uno/Any.hxx>
 #include <cpo/uno/Exception.hpp>
@@ -58,7 +58,7 @@ namespace binaryurp {
 namespace {
 
 cpo::uno::Sequence< sal_Int8 > read(
-    cpo::uno::Reference< css::connection::XConnection > const & connection,
+    cpo::uno::Reference< cpo::connection::XConnection > const & connection,
     sal_uInt32 size, bool eofOk)
 {
     assert(connection.is());
@@ -99,7 +99,7 @@ Reader::~Reader() {}
 void Reader::execute() {
     try {
         bridge_->sendRequestChangeRequest();
-        cpo::uno::Reference< css::connection::XConnection > con(
+        cpo::uno::Reference< cpo::connection::XConnection > con(
             bridge_->getConnection());
         for (;;) {
             cpo::uno::Sequence< sal_Int8 > s(read(con, 8, true));

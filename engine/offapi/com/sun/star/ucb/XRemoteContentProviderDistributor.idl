@@ -47,8 +47,8 @@ published interface XRemoteContentProviderDistributor: cpo::uno::XInterface
     */
     boolean connectToRemoteAcceptor([in] string Url,
                                     [in] string Identifier)
-        raises (com::sun::star::connection::NoConnectException,
-                com::sun::star::connection::ConnectionSetupException,
+        raises (cpo::connection::NoConnectException,
+                cpo::connection::ConnectionSetupException,
                 com::sun::star::lang::IllegalArgumentException);
 
     /** Undo the offering of the local content broker to a specific remote

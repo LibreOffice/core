@@ -17,15 +17,15 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-module com {  module sun {  module star {  module connection {
+module cpo { module connection {
 
-/** Is thrown in case no one is accepting on the specified resource.
+/** Is thrown, when there is another thread already accepting on this instance.
  */
-published exception NoConnectException: cpo::uno::Exception
+published exception AlreadyAcceptingException: cpo::uno::Exception
 {
 };
 
 
-};};};};
+};};
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

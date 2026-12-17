@@ -23,7 +23,7 @@
 #include <cppuhelper/implbase.hxx>
 #include "NConnection.hxx"
 #include <rtl/ref.hxx>
-#include <com/sun/star/connection/XConnection.hpp>
+#include <cpo/connection/XConnection.hpp>
 
 namespace connectivity::evoab
 {

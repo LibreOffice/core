@@ -24,7 +24,7 @@
 #include <cpo/bridge/BridgeFactory.hpp>
 #include <cpo/bridge/XBridgeFactory.hpp>
 #include <cpo/bridge/XUnoUrlResolver.hpp>
-#include <com/sun/star/connection/XConnector.hpp>
+#include <cpo/connection/XConnector.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <cppuhelper/supportsservice.hxx>
 #include <cppuhelper/unourl.hxx>
@@ -33,7 +33,7 @@ using namespace cppu;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace com::sun::star::lang;
-using namespace com::sun::star::connection;
+using namespace ::cpo::connection;
 using namespace ::cpo::bridge;
 
 namespace unourl_resolver
@@ -100,7 +100,7 @@ Reference< XInterface > ResolverImpl::resolve( const OUString & rUnoUrl )
     }
 
     Reference< XConnector > xConnector(
-        _xSMgr->createInstanceWithContext( u"com.sun.star.connection.Connector"_ustr, _xCtx ),
+        _xSMgr->createInstanceWithContext( u"cpo.connection.Connector"_ustr, _xCtx ),
         UNO_QUERY_THROW );
     Reference< XConnection > xConnection( xConnector->connect( aConnectDescr ) );
 

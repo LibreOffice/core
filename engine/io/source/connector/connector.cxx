@@ -28,9 +28,9 @@
 #include <o3tl/string_view.hxx>
 
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/connection/ConnectionSetupException.hpp>
-#include <com/sun/star/connection/NoConnectException.hpp>
-#include <com/sun/star/connection/XConnector.hpp>
+#include <cpo/connection/ConnectionSetupException.hpp>
+#include <cpo/connection/NoConnectException.hpp>
+#include <cpo/connection/XConnector.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 
 #include "connector.hxx"
@@ -40,7 +40,7 @@ using namespace ::cppu;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace ::com::sun::star::lang;
-using namespace ::com::sun::star::connection;
+using namespace ::cpo::connection;
 
 namespace {
 
@@ -131,7 +131,7 @@ Reference< XConnection > OConnector::connect( const OUString& sConnectionDescrip
         }
         else
         {
-            OUString delegatee= "com.sun.star.connection.Connector." + aDesc.getName();
+            OUString delegatee= "cpo.connection.Connector." + aDesc.getName();
 
             Reference<XConnector> xConnector(
                 _xSMgr->createInstanceWithContext(delegatee, _xCtx), UNO_QUERY );
@@ -163,7 +163,7 @@ bool OConnector::supportsService(const OUString& ServiceName)
 
 Sequence< OUString > OConnector::getSupportedServiceNames()
 {
-    return { u"com.sun.star.connection.Connector"_ustr };
+    return { u"cpo.connection.Connector"_ustr };
 }
 
 extern "C" SAL_DLLPUBLIC_EXPORT cpo::uno::XInterface*

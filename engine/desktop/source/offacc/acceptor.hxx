@@ -23,7 +23,7 @@
 
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <cpo/uno/Reference.h>
-#include <com/sun/star/connection/XAcceptor.hpp>
+#include <cpo/connection/XAcceptor.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <cpo/bridge/XInstanceProvider.hpp>
 #include <cpo/bridge/XBridgeFactory2.hpp>
@@ -51,7 +51,7 @@ private:
     ::osl::Condition m_cEnable;
 
     cpo::uno::Reference< cpo::uno::XComponentContext >     m_rContext;
-    cpo::uno::Reference< css::connection::XAcceptor >      m_rAcceptor;
+    cpo::uno::Reference< cpo::connection::XAcceptor >      m_rAcceptor;
     cpo::uno::Reference< cpo::bridge::XBridgeFactory2 >    m_rBridgeFactory;
 
     OUString m_aAcceptString;

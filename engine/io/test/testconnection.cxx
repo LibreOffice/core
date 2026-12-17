@@ -29,10 +29,10 @@
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 
-#include <com/sun/star/connection/AlreadyAcceptingException.hpp>
-#include <com/sun/star/connection/ConnectionSetupException.hpp>
-#include <com/sun/star/connection/XConnector.hpp>
-#include <com/sun/star/connection/XAcceptor.hpp>
+#include <cpo/connection/AlreadyAcceptingException.hpp>
+#include <cpo/connection/ConnectionSetupException.hpp>
+#include <cpo/connection/XConnector.hpp>
+#include <cpo/connection/XAcceptor.hpp>
 
 #include <cppuhelper/bootstrap.hxx>
 
@@ -41,7 +41,7 @@ using namespace ::cppu;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::io;
 using namespace ::com::sun::star::lang;
-using namespace ::com::sun::star::connection;
+using namespace ::cpo::connection;
 
 
 namespace {
@@ -173,13 +173,13 @@ int main()
         defaultBootstrap_InitialComponentContext()->getServiceManager(), UNO_QUERY );
 
     Reference < XAcceptor >  rAcceptor(
-        xMgr->createInstance( "com.sun.star.connection.Acceptor" ) , UNO_QUERY );
+        xMgr->createInstance( "cpo.connection.Acceptor" ) , UNO_QUERY );
 
     Reference < XAcceptor >  rAcceptorPipe(
-        xMgr->createInstance( "com.sun.star.connection.Acceptor" ) , UNO_QUERY );
+        xMgr->createInstance( "cpo.connection.Acceptor" ) , UNO_QUERY );
 
     Reference < XConnector >  rConnector(
-        xMgr->createInstance("com.sun.star.connection.Connector") , UNO_QUERY );
+        xMgr->createInstance("cpo.connection.Connector") , UNO_QUERY );
 
 
     printf( "Testing sockets" );
@@ -194,7 +194,7 @@ int main()
 
     // check, if erroneous strings make any problem
     rAcceptor.set(
-        xMgr->createInstance("com.sun.star.connection.Acceptor"),
+        xMgr->createInstance("cpo.connection.Acceptor"),
         UNO_QUERY );
 
     try

@@ -17,22 +17,15 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
+module cpo { module connection {
 
- module com {  module sun {  module star {  module connection {
-
-published interface XAcceptor;
-
-
-/** allows to accept connection attempts from another process.
-    <p>
-    Acceptor is a delegating service. You can add further acceptors by giving
-    them a service name com.sun.star.connection.Acceptor.xxx, where xxx is the
-    connection type used in the connection string during accept()/connect() call.
-
+/** Is thrown, when it is not possible to accept on a local resource.
  */
-published service Acceptor: XAcceptor;
+published exception ConnectionSetupException: cpo::uno::Exception
+{
+};
 
 
-}; }; }; };
+};};
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

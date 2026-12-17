@@ -28,7 +28,7 @@ module org.libreoffice.uno
     exports com.sun.star.comp.servicemanager;
     exports com.sun.star.configuration;
     exports com.sun.star.configuration.backend;
-    exports com.sun.star.connection;
+    exports cpo.connection;
     exports com.sun.star.container;
     exports com.sun.star.cui;
     exports com.sun.star.datatransfer;

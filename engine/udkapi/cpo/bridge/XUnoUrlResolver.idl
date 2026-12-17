@@ -34,8 +34,8 @@ published interface XUnoUrlResolver: cpo::uno::XInterface
                  You can use it the same way as you use local references.
      */
     cpo::uno::XInterface resolve( [in] string sUnoUrl )
-        raises (com::sun::star::connection::NoConnectException,
-                com::sun::star::connection::ConnectionSetupException,
+        raises (cpo::connection::NoConnectException,
+                cpo::connection::ConnectionSetupException,
                 com::sun::star::lang::IllegalArgumentException);
 };
 

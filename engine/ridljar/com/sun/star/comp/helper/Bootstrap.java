@@ -353,7 +353,7 @@ public class Bootstrap {
                     if ( xContext == null )
                         throw new BootstrapException( "no component context!" );
                     break;
-                } catch ( com.sun.star.connection.NoConnectException ex ) {
+                } catch ( cpo.connection.NoConnectException ex ) {
                     // Wait 500 ms, then try to connect again, but do not wait
                     // longer than 5 min (= 600 * 500 ms) total:
                     if (i == 600) {

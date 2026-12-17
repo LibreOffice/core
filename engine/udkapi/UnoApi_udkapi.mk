@@ -78,7 +78,7 @@ $(eval $(call gb_UnoApi_add_idlfiles_nohdl,udkapi,cpo/bridge,\
 	BridgeFactory \
 	UnoUrlResolver \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles_nohdl,udkapi,com/sun/star/connection,\
+$(eval $(call gb_UnoApi_add_idlfiles_nohdl,udkapi,cpo/connection,\
 	Acceptor \
 	Connector \
 ))
@@ -202,7 +202,7 @@ $(eval $(call gb_UnoApi_add_idlfiles,udkapi,cpo/bridge/oleautomation,\
 	SCode \
 	XAutomationObject \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles,udkapi,com/sun/star/connection,\
+$(eval $(call gb_UnoApi_add_idlfiles,udkapi,cpo/connection,\
 	AlreadyAcceptingException \
 	ConnectionSetupException \
 	NoConnectException \
