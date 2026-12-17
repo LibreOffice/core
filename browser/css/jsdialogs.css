@@ -1179,7 +1179,6 @@ body button:not(.ui-corner-all):not(.button):not(.button-primary):not(.unobutton
 	min-width: 150px;
 	min-height: 100px;
 	padding: 1px;
-	padding-inline-end: 3px;
 	color: var(--color-main-text);
 	font-size: var(--default-font-size);
 	line-height: var(--default-height);
