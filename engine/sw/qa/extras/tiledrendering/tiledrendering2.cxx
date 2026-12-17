@@ -8559,6 +8559,36 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testTableSelectedChangeBarsOfOneRow)
     CPPUNIT_ASSERT_EQUAL(size_t(1), aView.m_aTableSelected.get_child("changeBars").size());
 }
 
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testUndoWaitsUntilTheOpenUndoGroupCloses)
+{
+    // Given a document with an open undo group, as while the Hyphenation dialog runs, and a
+    // character typed into the document meanwhile:
+    SwXTextDocument* pXTextDocument = createDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->StartUndo(SwUndoId::INSATTR);
+    pXTextDocument->postKeyEvent(COKitKeyEventType::DOWN, 'x', 0);
+    pXTextDocument->postKeyEvent(COKitKeyEventType::UP, 'x', 0);
+    Scheduler::ProcessEventsToIdle();
+    SwTextNode& rTextNode = *pWrtShell->GetCursor()->GetPointNode().GetTextNode();
+    CPPUNIT_ASSERT_EQUAL(u"x"_ustr, rTextNode.GetText());
+
+    // When the user presses Ctrl+Z and asks for Redo while the group is open:
+    pXTextDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, KEY_MOD1 | KEY_Z);
+    pXTextDocument->postKeyEvent(COKitKeyEventType::UP, 0, KEY_MOD1 | KEY_Z);
+    Scheduler::ProcessEventsToIdle();
+    dispatchCommand(mxComponent, u".uno:Redo"_ustr, {});
+
+    // Then the document stays as it is, because Undo and Redo work on closed groups only:
+    CPPUNIT_ASSERT_EQUAL(u"x"_ustr, rTextNode.GetText());
+
+    // And once the group is closed, Ctrl+Z takes back everything done in the group:
+    pWrtShell->EndUndo(SwUndoId::INSATTR);
+    pXTextDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, KEY_MOD1 | KEY_Z);
+    pXTextDocument->postKeyEvent(COKitKeyEventType::UP, 0, KEY_MOD1 | KEY_Z);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(OUString(), rTextNode.GetText());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -665,6 +665,14 @@ void SwBaseShell::StateClpbrd(SfxItemSet &rSet)
     }
 }
 
+// An undo group can stay open while a dialog runs, for example during the interactive
+// hyphenation, and the edits made meanwhile go into that group. Undo and Redo work on closed
+// groups only, so they become available again when the group is closed.
+static bool lcl_IsUndoGroupOpen(SwWrtShell& rSh)
+{
+    return rSh.GetDoc()->GetUndoManager().IsInListAction();
+}
+
 // Perform undo
 
 void SwBaseShell::ExecUndo(SfxRequest &rReq)
@@ -701,7 +709,8 @@ void SwBaseShell::ExecUndo(SfxRequest &rReq)
     switch( nId )
     {
         case SID_UNDO:
-            if (rUndoRedo.GetLastUndoInfo(nullptr, &nUndoId, &rWrtShell.GetView()))
+            if (!lcl_IsUndoGroupOpen(rWrtShell)
+                && rUndoRedo.GetLastUndoInfo(nullptr, &nUndoId, &rWrtShell.GetView()))
             {
                 for (SwViewShell& rShell : rWrtShell.GetRingContainer())
                     rShell.LockPaint(LockPaintReason::Undo);
@@ -731,7 +740,8 @@ void SwBaseShell::ExecUndo(SfxRequest &rReq)
             break;
 
         case SID_REDO:
-            if (rUndoRedo.GetFirstRedoInfo(nullptr, &nUndoId, &rWrtShell.GetView()))
+            if (!lcl_IsUndoGroupOpen(rWrtShell)
+                && rUndoRedo.GetFirstRedoInfo(nullptr, &nUndoId, &rWrtShell.GetView()))
             {
                 for (SwViewShell& rShell : rWrtShell.GetRingContainer())
                     rShell.LockPaint(LockPaintReason::Redo);
@@ -770,7 +780,8 @@ void SwBaseShell::StateUndo(SfxItemSet &rSet)
         {
             case SID_UNDO:
             {
-                if (rSh.GetLastUndoInfo(nullptr, &nUndoId, &rSh.GetView()))
+                if (!lcl_IsUndoGroupOpen(rSh)
+                    && rSh.GetLastUndoInfo(nullptr, &nUndoId, &rSh.GetView()))
                 {
                     rSet.Put( SfxStringItem(nWhich,
                         rSh.GetDoString(SwWrtShell::UNDO)));
@@ -786,7 +797,8 @@ void SwBaseShell::StateUndo(SfxItemSet &rSet)
             }
             case SID_REDO:
             {
-                if (rSh.GetFirstRedoInfo(nullptr, &nUndoId, &rSh.GetView()))
+                if (!lcl_IsUndoGroupOpen(rSh)
+                    && rSh.GetFirstRedoInfo(nullptr, &nUndoId, &rSh.GetView()))
                 {
                     rSet.Put(SfxStringItem(nWhich,
                         rSh.GetDoString(SwWrtShell::REDO)));
