@@ -85,10 +85,9 @@ sal_Bool SAL_CALL
 {
     std::scoped_lock aGuard (maMutex);
 
-    css::accessibility::AccessibleRelation defaultRelation; // default is INVALID
-    css::accessibility::AccessibleRelation relationByType
-        = lcl_getRelationByType(maRelations, eRelationType);
-    return relationByType.RelationType != defaultRelation.RelationType;
+    return std::ranges::any_of(
+        maRelations, [eRelationType](const css::accessibility::AccessibleRelation& rRelation)
+        { return rRelation.RelationType == eRelationType; });
 }
 
 css::accessibility::AccessibleRelation SAL_CALL
