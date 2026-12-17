@@ -1066,7 +1066,8 @@ class A11yTextInput extends window.L.TextInput {
 		rows.forEach((row) => {
 			const tr = document.createElement('tr');
 			tr.setAttribute('aria-rowindex', parseInt(row.row) + 1);
-			row.cells.forEach((cell) => {
+			// cells is "" for a row in which no cell starts
+			(Array.isArray(row.cells) ? row.cells : []).forEach((cell) => {
 				const td = document.createElement('td');
 				td.setAttribute('aria-colindex', parseInt(cell.col) + 1);
 				if (cell.rowSpan !== undefined)
@@ -1715,7 +1716,9 @@ class A11yTextInput extends window.L.TextInput {
 			const paragraphs = Array.from(this._contextBefore.children).concat(
 				Array.from(this._contextList.querySelectorAll('li')), Array.from(this._contextAfter.children));
 			const next = paragraphs[paragraphs.indexOf(paragraph) + (down ? 1 : -1)];
-			const rows = this._contextTable.querySelectorAll('tr');
+			// the rows a cell starts in
+			const rows = Array.from(this._contextTable.querySelectorAll('tr'))
+				.filter((row) => row.firstElementChild);
 			const entry = rows.length ? (down ? rows[0] : rows[rows.length - 1]).firstElementChild : null;
 			// in a table the caret's paragraph is one of its cells
 			if (entry && (paragraph.parentNode === this._contextBefore) === down

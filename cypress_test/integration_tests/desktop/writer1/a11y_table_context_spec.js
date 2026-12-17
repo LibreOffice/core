@@ -320,3 +320,62 @@ describe(['tagdesktop'], 'Writer table given to the reader', { testIsolation: fa
 		cy.cGet('#a11y-context-before').should('be.empty');
 	});
 });
+
+describe(['tagdesktop'], 'Writer table with a covered row', { testIsolation: false }, function () {
+	let win;
+
+	function move(keys) {
+		helper.typeIntoDocument(keys);
+		cy.then(function () {
+			return a11yHelper.processToIdleWithA11yContext(win);
+		});
+	}
+
+	before(function () {
+		helper.setupAndLoadDocument('writer/table_covered_row.fodt', false, false, undefined,
+			'vector=false');
+
+		cy.getFrameWindow().then(function (frameWindow) {
+			win = frameWindow;
+		});
+
+		cy.then(function () {
+			win.app.map.setAccessibilityState(true);
+			return a11yHelper.processToIdleWithA11yContext(win);
+		});
+
+		move('{ctrl}{home}');
+		cy.cGet('#readable-content').should('contain.text', 'Map above.');
+	});
+
+	it('a row in which no cell starts is an empty table row', function () {
+		move('{downarrow}');
+		cy.cGet('#readable-content').should('contain.text', 'North');
+		cy.cGet('div.clipboard').should('have.attr', 'aria-description',
+			'Table with 4 rows and 2 columns. Row 1 through 2. Column 1. ');
+		cy.cGet('#a11y-context-table table').should('have.attr', 'aria-rowcount', '4');
+		cy.cGet('#a11y-context-table tr').should('have.length', 4);
+		cy.cGet('#a11y-context-table tr').eq(1).find('td').should('have.length', 0);
+		cy.cGet('#a11y-context-table tr').eq(3).find('td').should('have.length', 0);
+		cy.cGet('#a11y-context-table td').contains('North').should('have.prop', 'rowSpan', 2);
+		cy.cGet('#a11y-context-table td').contains('West').should('have.prop', 'rowSpan', 2);
+	});
+
+	it('Up from below a last row without cells moves the caret into the table', function () {
+		move('{ctrl}{home}');
+		move('{downarrow}');
+		cy.cGet('#readable-content').should('contain.text', 'North');
+		cy.then(function () {
+			const below = win.document.querySelector('#a11y-context-after > span');
+			expect(below.textContent, 'the paragraph below').to.equal('Map below.');
+			win.document.activeElement.blur();
+			win.getSelection().collapse(below.firstChild, 1);
+			win.document.body.dispatchEvent(new win.KeyboardEvent('keydown',
+				{ key: 'ArrowUp', code: 'ArrowUp', keyCode: 38, bubbles: true, cancelable: true }));
+		});
+		cy.then(function () {
+			return a11yHelper.processToIdleWithA11yContext(win);
+		});
+		cy.cGet('#readable-content').should('contain.text', 'South');
+	});
+});
