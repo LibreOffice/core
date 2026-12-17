@@ -286,14 +286,14 @@ void SwSectionFrame::Cut_( bool bRemove )
     InvalidatePage( pPage );
     SwFrame *pFrame = GetNext();
     SwFrame* pPrepFrame = nullptr;
-    while( pFrame && pFrame->IsSctFrame() && !static_cast<SwSectionFrame*>(pFrame)->GetSection() )
+    while( pFrame && pFrame->IsSectionFrame() && !static_cast<SwSectionFrame*>(pFrame)->GetSection() )
         pFrame = pFrame->GetNext();
     if( pFrame )
     {   // The former successor might have calculated a gap to the predecessor
         // which is now obsolete since he becomes the first
         pFrame->InvalidatePrt_();
         pFrame->InvalidatePos_();
-        if( pFrame->IsSctFrame() )
+        if( pFrame->IsSectionFrame() )
             pFrame = static_cast<SwSectionFrame*>(pFrame)->ContainsAny();
         if ( pFrame && pFrame->IsContentFrame() )
         {
@@ -466,7 +466,7 @@ void SwSectionFrame::Paste( SwFrame* pParent, SwFrame* pSibling )
 |*/
 bool SwSectionFrame::HasToBreak( const SwFrame* pFrame ) const
 {
-    if( !pFrame->IsSctFrame() )
+    if( !pFrame->IsSectionFrame() )
         return false;
 
     const SwSectionFormat *pTmp = static_cast<const SwSectionFormat*>(GetFormat());
@@ -566,7 +566,7 @@ SwSectionFrame* SwSectionFrame::SplitSect( SwFrame* pFrameStartAfter, SwFrame* p
     pNew->InsertBehind( pFramePutAfter->GetUpper(), pFramePutAfter );
     pNew->Init();
     SwRectFnSet aRectFnSet(*this);
-    assert(!pFramePutAfter->IsSctFrame() || static_cast<SwSectionFrame*>(pFramePutAfter)->GetSection()); // it's not dead
+    assert(!pFramePutAfter->IsSectionFrame() || static_cast<SwSectionFrame*>(pFramePutAfter)->GetSection()); // it's not dead
     aRectFnSet.MakePos( *pNew, nullptr, pFramePutAfter, true );
     // OD 25.03.2003 #108339# - restore content:
     // determine layout frame for restoring content after the initialization
@@ -694,7 +694,7 @@ namespace
         {
             // Don't try to split if the frame itself is a section frame with
             // multiple columns.
-            if (pFrame->IsSctFrame())
+            if (pFrame->IsSectionFrame())
             {
                 const SwFrame* pLower = pFrame->GetLower();
                 if (pLower && pLower->IsColumnFrame())
@@ -1015,10 +1015,10 @@ SwContentFrame *SwSectionFrame::FindLastContent( SwFindMode nMode )
             while( pSect->HasFollow() )
                 pSect = pSect->GetFollow();
             SwFrame* pTmp = pSect->FindNext();
-            while( pTmp && pTmp->IsSctFrame() &&
+            while( pTmp && pTmp->IsSectionFrame() &&
                    !static_cast<SwSectionFrame*>(pTmp)->GetSection() )
                 pTmp = pTmp->FindNext();
-            if( pTmp && pTmp->IsSctFrame() &&
+            if( pTmp && pTmp->IsSectionFrame() &&
                 static_cast<SwSectionFrame*>(pTmp)->IsDescendantFrom( pFormat ) )
                 pSect = static_cast<SwSectionFrame*>(pTmp);
             else
@@ -1897,9 +1897,9 @@ SwLayoutFrame *SwFrame::GetNextSctLeaf( MakePageType eMakePage )
         // This can be omitted if existing Follows were cut short
         SwFrame* pFirst = pLayLeaf->Lower();
         // Here SectionFrames that are to be deleted must be ignored
-        while( pFirst && pFirst->IsSctFrame() && !static_cast<SwSectionFrame*>(pFirst)->GetSection() )
+        while( pFirst && pFirst->IsSectionFrame() && !static_cast<SwSectionFrame*>(pFirst)->GetSection() )
             pFirst = pFirst->GetNext();
-        if( pFirst && pFirst->IsSctFrame() && pSect->GetFollow() == pFirst )
+        if( pFirst && pFirst->IsSectionFrame() && pSect->GetFollow() == pFirst )
             pNew = pSect->GetFollow();
         else if( MAKEPAGE_NOSECTION == eMakePage )
             return pLayLeaf;
@@ -1918,8 +1918,8 @@ SwLayoutFrame *SwFrame::GetNextSctLeaf( MakePageType eMakePage )
                 if (parents.size() >= 2 &&
                     parents[0]->IsBodyFrame() && parents[1]->IsColumnFrame())
                 {   // this only inserts section frame - remove column
-                    assert(parents[2]->IsSctFrame() || IsSctFrame());
-                    if (parents[2]->IsSctFrame())
+                    assert(parents[2]->IsSectionFrame() || IsSectionFrame());
+                    if (parents[2]->IsSectionFrame())
                         std::advance(iter, +2);
                     else
                         pTmp = pTmp->GetUpper();
@@ -1927,10 +1927,10 @@ SwLayoutFrame *SwFrame::GetNextSctLeaf( MakePageType eMakePage )
                 else if (IsBodyFrame() && parents.size() >= 1
                          && parents[0]->IsColumnFrame())
                 {   // same as above, special case: "this" is the body frame
-                    assert(parents[1]->IsSctFrame());
+                    assert(parents[1]->IsSectionFrame());
                     std::advance(iter, +1);
                 }
-                else  if (IsSctFrame()) // special case: "this" is the section
+                else  if (IsSectionFrame()) // special case: "this" is the section
                 {
                     pTmp = pTmp->GetUpper();
                 }
@@ -2009,7 +2009,7 @@ SwLayoutFrame *SwFrame::GetNextSctLeaf( MakePageType eMakePage )
                 else
                 {
                     pNxtContent = static_cast<SwLayoutFrame*>(pTmp)->ContainsContent();
-                    if( pTmp->IsSctFrame() )
+                    if( pTmp->IsSectionFrame() )
                         pNxt = static_cast<SwSectionFrame*>(pTmp);
                     else
                     {
@@ -2128,7 +2128,7 @@ SwLayoutFrame *SwFrame::GetPrevSctLeaf()
         if (SwFrame *pPrv = pSect->GetIndPrev())
         {
             // Mooching, half dead SectionFrames shouldn't confuse us
-            while( pPrv && pPrv->IsSctFrame() && !static_cast<SwSectionFrame*>(pPrv)->GetSection() )
+            while( pPrv && pPrv->IsSectionFrame() && !static_cast<SwSectionFrame*>(pPrv)->GetSection() )
                 pPrv = pPrv->GetPrev();
             if( pPrv )
                 return pCol;
@@ -2156,7 +2156,7 @@ SwLayoutFrame *SwFrame::GetPrevSctLeaf()
             // OD 11.04.2003 #108824# - consider, that the zombie section frame
             // can have frame below it in the found layout leaf.
             // Thus, skipping zombie section frame, if possible.
-            while ( pTmp && pTmp->IsSctFrame() &&
+            while ( pTmp && pTmp->IsSectionFrame() &&
                     !( static_cast<const SwSectionFrame*>(pTmp)->GetSection() ) &&
                     pTmp->GetNext()
                   )
@@ -2164,7 +2164,7 @@ SwLayoutFrame *SwFrame::GetPrevSctLeaf()
                 pTmp = pTmp->GetNext();
             }
             if ( pTmp &&
-                 ( !pTmp->IsSctFrame() ||
+                 ( !pTmp->IsSectionFrame() ||
                    ( static_cast<const SwSectionFrame*>(pTmp)->GetSection() )
                  )
                )
@@ -2195,11 +2195,11 @@ SwLayoutFrame *SwFrame::GetPrevSctLeaf()
     {
         while( pTmp->GetNext() )
             pTmp = pTmp->GetNext();
-        if( pTmp->IsSctFrame() )
+        if( pTmp->IsSectionFrame() )
         {
             // Half dead ones only interfere here
             while( !static_cast<SwSectionFrame*>(pTmp)->GetSection() && pTmp->GetPrev() &&
-                    pTmp->GetPrev()->IsSctFrame() )
+                    pTmp->GetPrev()->IsSectionFrame() )
                 pTmp = pTmp->GetPrev();
             if( static_cast<SwSectionFrame*>(pTmp)->GetFollow() == pSect )
                 pNew = static_cast<SwSectionFrame*>(pTmp);
@@ -2252,10 +2252,10 @@ static SwTwips lcl_DeadLine( const SwFrame* pFrame )
     const SwLayoutFrame* pUp = pFrame->GetUpper();
     while( pUp && pUp->IsInSct() )
     {
-        if( pUp->IsSctFrame() )
+        if( pUp->IsSectionFrame() )
             pUp = pUp->GetUpper();
         // Columns now with BodyFrame
-        else if( pUp->IsColBodyFrame() && pUp->GetUpper()->GetUpper()->IsSctFrame() )
+        else if( pUp->IsColBodyFrame() && pUp->GetUpper()->GetUpper()->IsSectionFrame() )
             pUp = pUp->GetUpper()->GetUpper();
         else
             break;
@@ -2400,7 +2400,7 @@ SwTwips SwSectionFrame::Grow_(SwTwips nDist, SwResizeLimitReason& reason, bool b
             // Own height changed, need to invalidate the position of
             // next frames.
             SwFrame *pFrame = GetNext();
-            while( pFrame && pFrame->IsSctFrame() && !static_cast<SwSectionFrame*>(pFrame)->GetSection() )
+            while( pFrame && pFrame->IsSectionFrame() && !static_cast<SwSectionFrame*>(pFrame)->GetSection() )
             {
                 // Invalidate all in-between frames, otherwise position
                 // calculation (which only looks back to one relative
@@ -2501,7 +2501,7 @@ SwTwips SwSectionFrame::Shrink_( SwTwips nDist, bool bTst )
                 if( GetNext() )
                 {
                     SwFrame* pFrame = GetNext();
-                    while( pFrame && pFrame->IsSctFrame() && !static_cast<SwSectionFrame*>(pFrame)->GetSection() )
+                    while( pFrame && pFrame->IsSectionFrame() && !static_cast<SwSectionFrame*>(pFrame)->GetSection() )
                         pFrame = pFrame->GetNext();
                     if( pFrame )
                         pFrame->InvalidatePos();
@@ -2602,9 +2602,9 @@ SwFrame* SwFrame::GetIndPrev_() const
     const SwFrame* pSct = GetUpper();
     if( !pSct )
         return nullptr;
-    if( pSct->IsSctFrame() )
+    if( pSct->IsSectionFrame() )
         pRet = pSct->GetIndPrev();
-    else if( pSct->IsColBodyFrame() && (pSct = pSct->GetUpper()->GetUpper())->IsSctFrame() )
+    else if( pSct->IsColBodyFrame() && (pSct = pSct->GetUpper()->GetUpper())->IsSectionFrame() )
     {
         // Do not return the previous frame of the outer section, if in one
         // of the previous columns is content.
@@ -2622,7 +2622,7 @@ SwFrame* SwFrame::GetIndPrev_() const
     }
 
     // skip empty section frames
-    while( pRet && pRet->IsSctFrame() && !static_cast<SwSectionFrame*>(pRet)->GetSection() )
+    while( pRet && pRet->IsSectionFrame() && !static_cast<SwSectionFrame*>(pRet)->GetSection() )
         pRet = pRet->GetIndPrev();
     return pRet;
 }
@@ -2633,9 +2633,9 @@ SwFrame* SwFrame::GetIndNext_()
     SwFrame* pSct = GetUpper();
     if( !pSct )
         return nullptr;
-    if( pSct->IsSctFrame() )
+    if( pSct->IsSectionFrame() )
         return pSct->GetIndNext();
-    if( pSct->IsColBodyFrame() && (pSct = pSct->GetUpper()->GetUpper())->IsSctFrame() )
+    if( pSct->IsColBodyFrame() && (pSct = pSct->GetUpper()->GetUpper())->IsSectionFrame() )
     {   // We can only return the successor of the SectionFrames if there is no
         // content in the successive columns
         SwFrame* pCol = GetUpper()->GetUpper()->GetNext();
@@ -3114,7 +3114,7 @@ void SwSectionFrame::CalcFootnoteContent()
         if( pFootnote )
             pFootnote->Calc(pRenderContext);
         pFrame->Calc(pRenderContext);
-        if( pFrame->IsSctFrame() )
+        if( pFrame->IsSectionFrame() )
         {
             SwFrame *pTmp = static_cast<SwSectionFrame*>(pFrame)->ContainsAny();
             if( pTmp )

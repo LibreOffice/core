@@ -1097,7 +1097,7 @@ static bool lcl_FindSectionsInRow( const SwRowFrame& rRow )
             else
             {
                 // #i26945# - search only for sections
-                if (pTmpFrame->IsSctFrame())
+                if (pTmpFrame->IsSectionFrame())
                 {
                     bRet = true;
 
@@ -1651,7 +1651,7 @@ namespace
             {
                 return false; // adds some padding
             }
-            else if (pFrame->IsSctFrame())
+            else if (pFrame->IsSectionFrame())
             {
                 assert(false); // these aren't nested?
                 if (!IsAllHiddenSection(*static_cast<SwSectionFrame const*>(pFrame)))
@@ -1687,7 +1687,7 @@ namespace
                     return false;
                 }
             }
-            else if (pFrame->IsSctFrame())
+            else if (pFrame->IsSectionFrame())
             {
                 if (!IsAllHiddenSection(*static_cast<SwSectionFrame const*>(pFrame)))
                 {
@@ -2160,7 +2160,7 @@ static bool lcl_NoPrev( const SwFrame& rFrame )
     {
         const SwFrame* pPrev( rFrame.GetPrev() );
         while ( pPrev &&
-                pPrev->IsSctFrame() &&
+                pPrev->IsSectionFrame() &&
                 !dynamic_cast<const SwSectionFrame&>(*pPrev).GetSection() )
         {
             pPrev = pPrev->GetPrev();
@@ -2186,7 +2186,7 @@ static bool lcl_NoPrev( const SwFrame& rFrame )
     {
         const SwFrame* pSct = rFrame.GetUpper();
         if ( pSct && pSct->IsColBodyFrame() &&
-             pSct->GetUpper()->GetUpper()->IsSctFrame() )
+             pSct->GetUpper()->GetUpper()->IsSectionFrame() )
         {
             const SwFrame* pPrevCol = rFrame.GetUpper()->GetUpper()->GetPrev();
             if ( pPrevCol )
@@ -2212,14 +2212,14 @@ SwFrame* sw_FormatNextContentForKeep( SwTabFrame* pTabFrame )
     SwFrame* pNxt = pTabFrame->FindNext();
 
     // skip empty sections
-    while ( pNxt && pNxt->IsSctFrame() &&
+    while ( pNxt && pNxt->IsSectionFrame() &&
             !static_cast<SwSectionFrame*>(pNxt)->GetSection() )
     {
         pNxt = pNxt->FindNext();
     }
 
     // if found next frame is a section, get its first content.
-    if ( pNxt && pNxt->IsSctFrame() )
+    if ( pNxt && pNxt->IsSectionFrame() )
     {
         pNxt = static_cast<SwSectionFrame*>(pNxt)->ContainsAny();
     }
@@ -3162,7 +3162,7 @@ void SwTabFrame::MakeAll(vcl::RenderContext* pRenderContext)
                     auto const nGrow{GetUpper()->Grow(LONG_MAX, true)};
                     if (nGrow != 0)
                     {
-                        if (GetUpper()->IsSctFrame()) // what about table cell?
+                        if (GetUpper()->IsSectionFrame()) // what about table cell?
                         {
                             GetUpper()->InvalidateSize_();
                         }
@@ -3422,7 +3422,7 @@ void SwTabFrame::MakeAll(vcl::RenderContext* pRenderContext)
                                     // 'ColLocked' section, the follow table is
                                     // in.
                                     bool bCalcNxt = true;
-                                    if ( GetFollow()->IsInSct() && pNxt->IsSctFrame() )
+                                    if ( GetFollow()->IsInSct() && pNxt->IsSectionFrame() )
                                     {
                                         SwSectionFrame* pSct = GetFollow()->FindSctFrame();
                                         if ( pSct->IsColLocked() &&
@@ -3459,7 +3459,7 @@ void SwTabFrame::MakeAll(vcl::RenderContext* pRenderContext)
         bLastRowHasToMoveToFollow = false;
 
         if( IsInSct() && bMovedFwd && bMakePage && GetUpper()->IsColBodyFrame() &&
-            GetUpper()->GetUpper()->GetUpper()->IsSctFrame() &&
+            GetUpper()->GetUpper()->GetUpper()->IsSectionFrame() &&
             ( GetUpper()->GetUpper()->GetPrev() || GetIndPrev() ) &&
             static_cast<SwSectionFrame*>(GetUpper()->GetUpper()->GetUpper())->MoveAllowed(this) )
         {
@@ -4461,7 +4461,7 @@ SwFrame *SwTabFrame::FindLastContentOrTable()
         while ( pRet->GetNext() )
         {
             pRet = pRet->GetNext();
-            if( !pRet->IsSctFrame() || static_cast<SwSectionFrame*>(pRet)->GetSection() )
+            if( !pRet->IsSectionFrame() || static_cast<SwSectionFrame*>(pRet)->GetSection() )
                 pTmp = pRet;
         }
         pRet = pTmp;
@@ -4511,7 +4511,7 @@ SwFrame *SwTabFrame::FindLastContentOrTable()
         while ( pRet->GetNext() )
             pRet = pRet->GetNext();
 
-        if (pRet->IsSctFrame())
+        if (pRet->IsSectionFrame())
             pRet = static_cast<SwSectionFrame*>(pRet)->FindLastContent();
     }
 
@@ -5163,7 +5163,7 @@ static tools::Long CalcHeightWithFlys_Impl(const SwFrame* pTmp, const SwFrame* p
 tools::Long CalcHeightWithFlys( const SwFrame *pFrame )
 {
     SwRectFnSet aRectFnSet(*pFrame);
-    if (pFrame->IsSctFrame())
+    if (pFrame->IsSectionFrame())
     {
         if (pFrame->IsHiddenNow())
             return 0;
@@ -6481,7 +6481,7 @@ void SwCellFrame::Format( vcl::RenderContext* /*pRenderContext*/, const SwBorder
          !IsCoveredCell() &&
          (pPg = FindPageFrame())!=nullptr )
     {
-        if ( !pLower->IsContentFrame() && !pLower->IsSctFrame() && !pLower->IsTabFrame() )
+        if ( !pLower->IsContentFrame() && !pLower->IsSectionFrame() && !pLower->IsTabFrame() )
         {
             // OSL_ENSURE(for HTML-import!
             OSL_ENSURE( false, "VAlign to cell without content" );
@@ -7031,14 +7031,14 @@ static SwTwips lcl_CalcHeightOfFirstContentLine( const SwRowFrame& rSourceLine )
                 const SwRowFrame* pTmpSourceRow = static_cast<const SwRowFrame*>(pCurrSourceCell->Lower());
                 nTmpHeight = lcl_CalcHeightOfFirstContentLine( *pTmpSourceRow );
             }
-            else if (pTmp->IsTabFrame() || (pTmp->IsSctFrame() && pTmp->GetLower() && pTmp->GetLower()->IsTabFrame()))
+            else if (pTmp->IsTabFrame() || (pTmp->IsSectionFrame() && pTmp->GetLower() && pTmp->GetLower()->IsTabFrame()))
             {
                 SwTabFrame const*const pTabFrame(pTmp->IsTabFrame()
                         ? static_cast<SwTabFrame const*>(pTmp)
                         : static_cast<SwTabFrame const*>(pTmp->GetLower()));
                 nTmpHeight = pTabFrame->CalcHeightOfFirstContentLine();
             }
-            else if (pTmp->IsTextFrame() || (pTmp->IsSctFrame() && pTmp->GetLower() && pTmp->GetLower()->IsTextFrame()))
+            else if (pTmp->IsTextFrame() || (pTmp->IsSectionFrame() && pTmp->GetLower() && pTmp->GetLower()->IsTextFrame()))
             {
                 // Section frames don't influence the size/position of text
                 // frames, so 'text frame' and 'text frame in section frame' is

@@ -167,19 +167,19 @@ CPPUNIT_TEST_FIXTURE(Test, testInlineEndnoteSectionDelete)
     auto pPage = pLayout->Lower()->DynCastPageFrame();
     CPPUNIT_ASSERT(pPage->GetLower()->IsBodyFrame());
     auto pBodyFrame = static_cast<SwBodyFrame*>(pPage->GetLower());
-    CPPUNIT_ASSERT(!pBodyFrame->GetLastLower()->IsSctFrame());
+    CPPUNIT_ASSERT(!pBodyFrame->GetLastLower()->IsSectionFrame());
     // Second page: ends with endnotes:
     pPage = pPage->GetNext()->DynCastPageFrame();
     CPPUNIT_ASSERT(pPage->GetLower()->IsBodyFrame());
     pBodyFrame = static_cast<SwBodyFrame*>(pPage->GetLower());
-    CPPUNIT_ASSERT(pBodyFrame->GetLastLower()->IsSctFrame());
+    CPPUNIT_ASSERT(pBodyFrame->GetLastLower()->IsSectionFrame());
     auto pSection = static_cast<SwSectionFrame*>(pBodyFrame->GetLastLower());
     CPPUNIT_ASSERT(pSection->IsEndNoteSection());
     // Third page: just endnotes:
     pPage = pPage->GetNext()->DynCastPageFrame();
     CPPUNIT_ASSERT(pPage->GetLower()->IsBodyFrame());
     pBodyFrame = static_cast<SwBodyFrame*>(pPage->GetLower());
-    CPPUNIT_ASSERT(pBodyFrame->GetLower()->IsSctFrame());
+    CPPUNIT_ASSERT(pBodyFrame->GetLower()->IsSectionFrame());
     pSection = static_cast<SwSectionFrame*>(pBodyFrame->GetLower());
     CPPUNIT_ASSERT(pSection->IsEndNoteSection());
 }

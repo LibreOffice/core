@@ -115,7 +115,7 @@ SwSectionFrame* SwPageFrame::GetEndNoteSection()
     }
 
     SwFrame* pLast = pUpper->GetLastLower();
-    if (!pLast || !pLast->IsSctFrame())
+    if (!pLast || !pLast->IsSectionFrame())
     {
         return nullptr;
     }
@@ -145,14 +145,14 @@ const SwContentFrame *SwLayoutFrame::ContainsContent() const
     do
     {
         const SwFrame* pLower = pLayLeaf->Lower();
-        while ( (!pLayLeaf->IsSctFrame() || pLayLeaf == this ) &&
+        while ( (!pLayLeaf->IsSectionFrame() || pLayLeaf == this ) &&
                 pLower && pLower->IsLayoutFrame() )
         {
             pLayLeaf = static_cast<const SwLayoutFrame*>(pLower);
             pLower = pLayLeaf->Lower();
         }
 
-        if( pLayLeaf->IsSctFrame() && pLayLeaf != this )
+        if( pLayLeaf->IsSectionFrame() && pLayLeaf != this )
         {
             const SwContentFrame *pCnt = pLayLeaf->ContainsContent();
             if( pCnt )
@@ -203,11 +203,11 @@ const SwFrame *SwLayoutFrame::ContainsAny( const bool _bInvestigateFootnoteForSe
     //a SectionFrame or a TabFrame.
 
     const SwLayoutFrame *pLayLeaf = this;
-    const bool bNoFootnote = IsSctFrame() && !_bInvestigateFootnoteForSections;
+    const bool bNoFootnote = IsSectionFrame() && !_bInvestigateFootnoteForSections;
     do
     {
         const SwFrame* pLower = pLayLeaf->Lower();
-        while ( ( (!pLayLeaf->IsSctFrame() && !pLayLeaf->IsTabFrame())
+        while ( ( (!pLayLeaf->IsSectionFrame() && !pLayLeaf->IsTabFrame())
                  || pLayLeaf == this ) &&
                 pLower && pLower->IsLayoutFrame() )
         {
@@ -215,7 +215,7 @@ const SwFrame *SwLayoutFrame::ContainsAny( const bool _bInvestigateFootnoteForSe
             pLower = pLayLeaf->Lower();
         }
 
-        if( ( pLayLeaf->IsTabFrame() || pLayLeaf->IsSctFrame() )
+        if( ( pLayLeaf->IsTabFrame() || pLayLeaf->IsSectionFrame() )
             && pLayLeaf != this )
         {
             // Now we also return "deleted" SectionFrames so they can be
@@ -655,7 +655,7 @@ SwSectionFrame* SwFrame::ImplFindSctFrame()
     SwFrame *pRet = this;
     if (pRet->IsInDtor())
         return nullptr;
-    while ( !pRet->IsSctFrame() )
+    while ( !pRet->IsSectionFrame() )
     {
         pRet = pRet->GetUpper();
         if ( !pRet )
@@ -955,7 +955,7 @@ static SwFrame* lcl_NextFrame( SwFrame* pFrame )
         bGoingUp = !(bGoingFwd || bGoingDown);
         pFrame = p;
     } while ( nullptr == (pRet = ( ( pFrame->IsContentFrame() || ( !bGoingUp &&
-            ( pFrame->IsTabFrame() || pFrame->IsSctFrame() ) ) )? pFrame : nullptr ) ) );
+            ( pFrame->IsTabFrame() || pFrame->IsSectionFrame() ) ) )? pFrame : nullptr ) ) );
     return pRet;
 }
 
@@ -977,7 +977,7 @@ SwFrame *SwFrame::FindNext_()
             pThis = this;
         bIgnoreTab = true;
     }
-    else if ( IsSctFrame() )
+    else if ( IsSectionFrame() )
     {
         //The last Content of the section gets picked and his follower is returned.
         if ( static_cast<SwSectionFrame*>(this)->GetFollow() )
@@ -1035,7 +1035,7 @@ SwFrame *SwFrame::FindNext_()
                     // OD 02.04.2003 #108446# - check for endnote, only if found
                     // next content isn't contained in a section, that collect its
                     // endnotes at its end.
-                    bool bEndn = IsInSct() && !IsSctFrame() &&
+                    bool bEndn = IsInSct() && !IsSectionFrame() &&
                                  ( !pNxtCnt->IsInSct() ||
                                    !pNxtCnt->FindSctFrame()->IsEndnAtEnd()
                                  );
@@ -1116,7 +1116,7 @@ SwContentFrame *SwFrame::FindNextCnt_( const bool _bInSameFootnote )
         if ( !pThis )
             return nullptr;
     }
-    else if ( IsSctFrame() )
+    else if ( IsSectionFrame() )
     {
         if ( static_cast<SwSectionFrame*>(this)->GetFollow() )
         {
@@ -1246,7 +1246,7 @@ SwContentFrame* SwFrame::FindPrevCnt_()
             pCurrContentFrame = pTabFrame->ContainsContent();
         }
     }
-    else if ( IsSctFrame() )
+    else if ( IsSectionFrame() )
     {
         SwSectionFrame* pSectFrame( static_cast<SwSectionFrame*>(this) );
         if ( pSectFrame->IsFollow() )
@@ -1431,9 +1431,9 @@ void SwFrame::ImplInvalidateNextPos( bool bNoFootnote )
     if ( nullptr == pFrame )
         return;
 
-    if( pFrame->IsSctFrame() )
+    if( pFrame->IsSectionFrame() )
     {
-        while( pFrame && pFrame->IsSctFrame() )
+        while( pFrame && pFrame->IsSectionFrame() )
         {
             if( static_cast<SwSectionFrame*>(pFrame)->GetSection() )
             {
@@ -1450,7 +1450,7 @@ void SwFrame::ImplInvalidateNextPos( bool bNoFootnote )
         }
         if( pFrame )
         {
-            if ( pFrame->IsSctFrame())
+            if ( pFrame->IsSectionFrame())
             {
                 // We need to invalidate the section's content so it gets
                 // the chance to flow to a different page.
@@ -1490,7 +1490,7 @@ void SwFrame::InvalidateNextPrtArea()
     if ( !pNextFrame )
         return;
 
-    if ( pNextFrame->IsSctFrame() )
+    if ( pNextFrame->IsSectionFrame() )
     {
         // Invalidate printing area of found section frame, if
         // (1) this text frame isn't in a section OR
@@ -1525,7 +1525,7 @@ static bool lcl_IsInSectionDirectly( const SwFrame *pUp )
     {
         if( pUp->IsColumnFrame() )
             bSeenColumn = true;
-        else if( pUp->IsSctFrame() )
+        else if( pUp->IsSectionFrame() )
         {
             auto pSection = static_cast<const SwSectionFrame*>(pUp);
             const SwFrame* pHeaderFooter = pSection->FindFooterOrHeader();
@@ -1659,7 +1659,7 @@ void SwFrame::SetInfFlags()
         }
         else if ( pFrame->IsFlyFrame() )
             mbInfFly = true;
-        else if ( pFrame->IsSctFrame() )
+        else if ( pFrame->IsSectionFrame() )
             mbInfSct = true;
         else if ( pFrame->IsFootnoteFrame() )
             mbInfFootnote = true;

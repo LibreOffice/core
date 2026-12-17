@@ -7852,7 +7852,7 @@ void SwContentTree::BringTypesWithFlowFramesToAttention(const std::vector<const 
                         aRanges.emplace_back(rFrameRect.Left(), rFrameRect.Top(),
                                              rFrameRect.Right(), rFrameRect.Bottom());
                     }
-                    if (pFrame->IsSctFrame())
+                    if (pFrame->IsSectionFrame())
                     {
                         const SwSectionFrame* pSectionFrame
                                 = static_cast<const SwSectionFrame*>(pFrame);

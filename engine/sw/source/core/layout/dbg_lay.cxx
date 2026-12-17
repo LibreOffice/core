@@ -596,7 +596,7 @@ static void lcl_FrameType( OStringBuffer& rOut, const SwFrame* pFrame )
             rOut.append("SwTabFrame ");
         else if( pFrame->IsRowFrame() )
             rOut.append("SwRowFrame ");
-        else if( pFrame->IsSctFrame() )
+        else if( pFrame->IsSectionFrame() )
             rOut.append("SwSectionFrame ");
         else if( pFrame->IsHeaderFrame() )
             rOut.append("SwHeaderFrame ");

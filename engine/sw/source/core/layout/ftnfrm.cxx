@@ -573,7 +573,7 @@ void SwFootnoteFrame::InvalidateNxtFootnoteCnts( SwPageFrame const *pPage )
     pCnt->InvalidatePrt_();
     do
     {   pCnt->InvalidatePos_();
-        if( pCnt->IsSctFrame() )
+        if( pCnt->IsSectionFrame() )
         {
             SwFrame* pTmp = static_cast<SwSectionFrame*>(pCnt)->ContainsAny();
             if( pTmp )
@@ -742,7 +742,7 @@ SwLayoutFrame *SwFrame::GetNextFootnoteLeaf( MakePageType eMakePage )
         pPage = nullptr;
     else
     {
-        if( pOldBoss->GetUpper()->IsSctFrame() )
+        if( pOldBoss->GetUpper()->IsSectionFrame() )
         {   // this can only be in a column area
             SwLayoutFrame* pNxt = pOldBoss->GetNextSctLeaf( eMakePage );
             if( pNxt )
@@ -858,7 +858,7 @@ SwLayoutFrame *SwFrame::GetPrevFootnoteLeaf( MakePageType eMakeFootnote )
         const bool bEndNote = pOldPage->IsEndNotePage();
         const bool bFootnoteEndDoc = pOldPage->IsFootnotePage();
         SwFootnoteBossFrame* pNxtBoss = pOldBoss;
-        SwSectionFrame *pSect = pNxtBoss->GetUpper()->IsSctFrame() ?
+        SwSectionFrame *pSect = pNxtBoss->GetUpper()->IsSectionFrame() ?
                               static_cast<SwSectionFrame*>(pNxtBoss->GetUpper()) : nullptr;
 
         do
@@ -1033,7 +1033,7 @@ void sw_RemoveFootnotes( SwFootnoteBossFrame* pBoss, bool bPageOnly, bool bEndNo
                 SwFrame* pLow = pBody->Lower();
                 while (pLow)
                 {
-                    if( pLow->IsSctFrame() && ( !pLow->GetNext() ||
+                    if( pLow->IsSectionFrame() && ( !pLow->GetNext() ||
                         static_cast<SwSectionFrame*>(pLow)->IsAnyNoteAtEnd() ) )
                     {
                         SwFrame* pLowerLower = static_cast<SwSectionFrame*>(pLow)->Lower();
@@ -1629,7 +1629,7 @@ void SwFootnoteBossFrame::AppendFootnote( SwContentFrame *pRef, SwTextFootnote *
     if (bEnd)
     {
         const IDocumentSettingAccess& rSettings = *pAttr->GetTextNode().getIDocumentSettingAccess();
-        if( GetUpper()->IsSctFrame() &&
+        if( GetUpper()->IsSectionFrame() &&
             static_cast<SwSectionFrame*>(GetUpper())->IsEndnAtEnd() )
         {
             // Endnotes at the end of the section.
@@ -1690,7 +1690,7 @@ void SwFootnoteBossFrame::AppendFootnote( SwContentFrame *pRef, SwTextFootnote *
         }
     }
     else if( FTNPOS_CHAPTER == rDoc.GetFootnoteInfo().m_ePos && ( !GetUpper()->
-             IsSctFrame() || !static_cast<SwSectionFrame*>(GetUpper())->IsFootnoteAtEnd() ) )
+             IsSectionFrame() || !static_cast<SwSectionFrame*>(GetUpper())->IsFootnoteAtEnd() ) )
     {
         while ( pPage->GetNext() && !pPage->IsFootnotePage() &&
                 !static_cast<SwPageFrame*>(pPage->GetNext())->IsEndNotePage() )
@@ -2184,7 +2184,7 @@ void SwFootnoteBossFrame::MoveFootnotes_( SwFootnoteFrames &rFootnoteArr, bool b
                             continue;
                         }
                     }
-                    if( pCnt->IsSctFrame() )
+                    if( pCnt->IsSectionFrame() )
                     {
                         // If the area is not empty, iterate also over the content
                         SwFrame* pTmp = static_cast<SwSectionFrame*>(pCnt)->ContainsAny();
@@ -2267,7 +2267,7 @@ void SwFootnoteBossFrame::MoveFootnotes_( SwFootnoteFrames &rFootnoteArr, bool b
                 continue;
             }
         }
-        if( pCnt->IsSctFrame() )
+        if( pCnt->IsSectionFrame() )
         {
             // If the area is not empty, iterate also over the content
             SwFrame* pTmp = static_cast<SwSectionFrame*>(pCnt)->ContainsAny();
@@ -2294,7 +2294,7 @@ void SwFootnoteBossFrame::MoveFootnotes( const SwContentFrame *pSrc, SwContentFr
                              SwTextFootnote const *pAttr )
 {
     if( ( GetFormat()->GetDoc().GetFootnoteInfo().m_ePos == FTNPOS_CHAPTER &&
-        (!GetUpper()->IsSctFrame() || !static_cast<SwSectionFrame*>(GetUpper())->IsFootnoteAtEnd()))
+        (!GetUpper()->IsSectionFrame() || !static_cast<SwSectionFrame*>(GetUpper())->IsFootnoteAtEnd()))
         || pAttr->GetFootnote().IsEndNote() )
         return;
 
@@ -2480,7 +2480,7 @@ void SwFootnoteBossFrame::RearrangeFootnotes( const SwTwips nDeadLine, const boo
             }
         }
         SwSectionFrame *pDel = nullptr;
-        if( pCnt->IsSctFrame() )
+        if( pCnt->IsSectionFrame() )
         {
             SwFrame* pTmp = static_cast<SwSectionFrame*>(pCnt)->ContainsAny();
             if( pTmp )
@@ -2565,7 +2565,7 @@ void SwPageFrame::UpdateFootnoteNum()
         if( static_cast<SwTextFrame*>(pContent)->HasFootnote() )
         {
             SwFootnoteBossFrame* pBoss = pContent->FindFootnoteBossFrame( true );
-            if( pBoss->GetUpper()->IsSctFrame() &&
+            if( pBoss->GetUpper()->IsSectionFrame() &&
                 static_cast<SwSectionFrame*>(pBoss->GetUpper())->IsOwnFootnoteNum() )
                 pContent = static_cast<SwSectionFrame*>(pBoss->GetUpper())->FindLastContent();
             else
@@ -2754,7 +2754,7 @@ SwNeighbourAdjust SwFootnoteBossFrame::NeighbourhoodAdjustment_() const
             nRet = SwNeighbourAdjust::GrowShrink;
         else
         {
-            OSL_ENSURE( GetUpper()->IsSctFrame(), "NeighbourhoodAdjustment: Unexpected Upper" );
+            OSL_ENSURE( GetUpper()->IsSectionFrame(), "NeighbourhoodAdjustment: Unexpected Upper" );
             if( !GetNext() && !GetPrev() )
                 nRet = SwNeighbourAdjust::GrowAdjust; // section with a single column (FootnoteAtEnd)
             else
@@ -2963,7 +2963,7 @@ bool SwContentFrame::MoveFootnoteCntFwd( bool bMakePage, SwFootnoteBossFrame *pO
             if( pSect->IsInFootnote() )
             {
                 SwFrame* pLower = pTmpFootnote->Lower();
-                if( pLower && pLower->IsSctFrame() &&
+                if( pLower && pLower->IsSectionFrame() &&
                     pSect->GetFollow() == static_cast<SwSectionFrame*>(pLower) )
                     pNewUp = static_cast<SwSectionFrame*>(pLower);
                 else
@@ -2986,7 +2986,7 @@ bool SwContentFrame::MoveFootnoteCntFwd( bool bMakePage, SwFootnoteBossFrame *pO
                         SwFlowFrame* pTmpNxt;
                         if( pTmp->IsContentFrame() )
                             pTmpNxt = static_cast<SwContentFrame*>(pTmp);
-                        else if( pTmp->IsSctFrame() )
+                        else if( pTmp->IsSectionFrame() )
                             pTmpNxt = static_cast<SwSectionFrame*>(pTmp);
                         else
                         {
@@ -3091,7 +3091,7 @@ SwContentFrame* SwFootnoteFrame::FindLastContent()
     {
         pLastContentFrame = static_cast<SwTabFrame*>(pLastLowerOfFootnote)->FindLastContent();
     }
-    else if ( pLastLowerOfFootnote && pLastLowerOfFootnote->IsSctFrame() )
+    else if ( pLastLowerOfFootnote && pLastLowerOfFootnote->IsSectionFrame() )
     {
         pLastContentFrame = static_cast<SwSectionFrame*>(pLastLowerOfFootnote)->FindLastContent();
     }

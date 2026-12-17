@@ -95,7 +95,7 @@ void SwEndnoter::CollectEndnote( SwFootnoteFrame* pFootnote )
             {
 #ifdef DBG_UTIL
                 SwFrame* pLower = pNxt->Lower();
-                OSL_ENSURE( pLower && pLower->IsSctFrame(),
+                OSL_ENSURE( pLower && pLower->IsSectionFrame(),
                         "Endnote without content?" );
 #endif
                 pNxt->Cut();

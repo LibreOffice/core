@@ -373,7 +373,7 @@ void const* lcl_GetKeyFromFrame( const SwFrame& rFrame )
         pKey = static_cast<void const *>(&(static_cast<const SwPageFrame&>(rFrame).GetFormat()->getIDocumentSettingAccess()));
     else if ( rFrame.IsTextFrame() )
         pKey = static_cast<void const *>(static_cast<const SwTextFrame&>(rFrame).GetTextNodeFirst());
-    else if ( rFrame.IsSctFrame() )
+    else if ( rFrame.IsSectionFrame() )
         pKey = static_cast<void const *>(static_cast<const SwSectionFrame&>(rFrame).GetSection());
     else if ( rFrame.IsTabFrame() )
         pKey = static_cast<void const *>(static_cast<const SwTabFrame&>(rFrame).GetTable());
@@ -850,7 +850,7 @@ void SwTaggedPDFHelper::BeginTag(vcl::pdf::StructElement eType, const OUString& 
 
         if ( ( rFrame.IsPageFrame() && !static_cast<const SwPageFrame&>(rFrame).GetPrev() ) ||
              ( rFrame.IsFlowFrame() && !SwFlowFrame::CastFlowFrame(&rFrame)->IsFollow() && SwFlowFrame::CastFlowFrame(&rFrame)->HasFollow() ) ||
-             rFrame.IsSctFrame() || // all of them, so that opening parent sections works
+             rFrame.IsSectionFrame() || // all of them, so that opening parent sections works
              ( rFrame.IsTextFrame() && rFrame.GetDrawObjs() ) ||
              (rFrame.IsFootnoteFrame() && static_cast<SwFootnoteFrame const&>(rFrame).GetFollow()) ||
              ( rFrame.IsRowFrame() && rFrame.IsInSplitTableRow() ) ||
@@ -1091,7 +1091,7 @@ void SwTaggedPDFHelper::SetAttributes(vcl::pdf::StructElement eType)
             case vcl::pdf::StructElement::H4:
             case vcl::pdf::StructElement::H5:
             case vcl::pdf::StructElement::H6:
-                if (pFrame->IsSctFrame())
+                if (pFrame->IsSectionFrame())
                 {
                     break;
                 }

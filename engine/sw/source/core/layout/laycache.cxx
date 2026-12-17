@@ -185,7 +185,7 @@ void SwLayoutCache::Write( SvStream &rStream, const SwDoc& rDoc )
             SwFrame* pTmp = pLay ? pLay->ContainsAny() : nullptr;
             // We are only interested in paragraph or table frames,
             // a section frames contains paragraphs/tables.
-            if( pTmp && pTmp->IsSctFrame() )
+            if( pTmp && pTmp->IsSectionFrame() )
                 pTmp = static_cast<SwSectionFrame*>(pTmp)->ContainsAny();
 
             if( pTmp ) // any content
@@ -344,7 +344,7 @@ bool SwLayoutCache::CompareLayout( const SwDoc& rDoc ) const
 
             const SwLayoutFrame* pLay = pPage->FindBodyCont();
             const SwFrame* pTmp = pLay ? pLay->ContainsAny() : nullptr;
-            if( pTmp && pTmp->IsSctFrame() )
+            if( pTmp && pTmp->IsSectionFrame() )
                 pTmp = static_cast<const SwSectionFrame*>(pTmp)->ContainsAny();
             if( pTmp )
             {

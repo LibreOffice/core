@@ -380,7 +380,7 @@ bool SwAccessibleFrame::IsOpaque(const SwViewShell& rViewShell) const
           )
             return true;
 
-        if( pFrame->IsSctFrame() )
+        if( pFrame->IsSectionFrame() )
         {
             const SwSection* pSection = static_cast<const SwSectionFrame*>(pFrame)->GetSection();
             if( pSection && ( SectionType::ToxHeader == pSection->GetType() ||

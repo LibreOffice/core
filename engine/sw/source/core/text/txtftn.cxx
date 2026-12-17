@@ -144,7 +144,7 @@ bool SwTextFrame::CalcPrepFootnoteAdjust()
     SwFootnoteBossFrame *pBoss = FindFootnoteBossFrame( true );
     const SwFootnoteFrame *pFootnote = pBoss->FindFirstFootnote( this );
     if (pFootnote && FTNPOS_CHAPTER != GetDoc().GetFootnoteInfo().m_ePos &&
-        ( !pBoss->GetUpper()->IsSctFrame() ||
+        ( !pBoss->GetUpper()->IsSectionFrame() ||
         !static_cast<SwSectionFrame*>(pBoss->GetUpper())->IsFootnoteAtEnd() ) )
     {
         const SwFootnoteContFrame *pCont = pBoss->FindFootnoteCont();
@@ -466,7 +466,7 @@ void SwTextFrame::RemoveFootnote(TextFrameIndex const nStart, TextFrameIndex con
                 if (!pFootnoteBoss)
                 {
                     pFootnoteBoss = pSource->FindFootnoteBossFrame( true );
-                    if( pFootnoteBoss->GetUpper()->IsSctFrame() )
+                    if( pFootnoteBoss->GetUpper()->IsSectionFrame() )
                     {
                         SwSectionFrame* pSect = static_cast<SwSectionFrame*>(
                                               pFootnoteBoss->GetUpper());

@@ -655,7 +655,7 @@ static const SwFrame * lcl_CalcDownDist( SwDistance &rRet,
     {
         const SwLayoutFrame *pUp = pCnt->IsInTab() ? pCnt->FindTabFrame()->GetUpper() : pCnt->GetUpper();
         // single column sections need to interconnect to their upper
-        while( pUp->IsSctFrame() )
+        while( pUp->IsSectionFrame() )
             pUp = pUp->GetUpper();
         const bool bVert = pUp->IsVertical();
 

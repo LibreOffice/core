@@ -1057,7 +1057,7 @@ void SwSectionNode::MakeFramesForAdjacentContentNode(const SwNodeIndex & rIdx)
         SwFrame *pFrame;
         while( nullptr != (pFrame = aNode2Layout.NextFrame()) )
         {
-            OSL_ENSURE( pFrame->IsSctFrame(), "Depend of Section not a Section." );
+            OSL_ENSURE( pFrame->IsSectionFrame(), "Depend of Section not a Section." );
             if (pFrame->getRootFrame()->HasMergedParas()
                 && !rIdx.GetNode().IsCreateFrameWhenHidingRedlines())
             {

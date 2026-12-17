@@ -322,7 +322,7 @@ void SwNode2LayImpl::SaveUpperFrames()
                 static_cast<SwFootnoteFrame*>(pFrame)->ColLock();
             else if( pFrame->IsInSct() )
                 pFrame->FindSctFrame()->ColLock();
-            if( pPrv && pPrv->IsSctFrame() )
+            if( pPrv && pPrv->IsSectionFrame() )
                 static_cast<SwSectionFrame*>(pPrv)->LockJoin();
             mvUpperFrames.push_back( pPrv );
             mvUpperFrames.push_back( pFrame );
@@ -338,13 +338,13 @@ SwLayoutFrame* SwNode2LayImpl::UpperFrame( SwFrame* &rpFrame, const SwNode &rNod
     if( !rpFrame )
         return nullptr;
     SwLayoutFrame* pUpper = rpFrame->GetUpper();
-    if( rpFrame->IsSctFrame() )
+    if( rpFrame->IsSectionFrame() )
     {
         const SwNode* pNode = rNode.StartOfSectionNode();
         if( pNode->IsSectionNode() )
         {
             SwFrame* pFrame = mbMaster ? rpFrame->FindPrev() : rpFrame->FindNext();
-            if( pFrame && pFrame->IsSctFrame() )
+            if( pFrame && pFrame->IsSectionFrame() )
             {
                 // pFrame could be a "dummy"-section
                 if( static_cast<SwSectionFrame*>(pFrame)->GetSection() &&
@@ -406,7 +406,7 @@ void SwNode2LayImpl::RestoreUpperFrames( SwNodes& rNds, SwNodeOffset nStt, SwNod
             for( std::vector<SwFrame*>::size_type n = 0; n < mvUpperFrames.size(); )
             {
                 pNxt = mvUpperFrames[n++];
-                if( bFirst && pNxt && pNxt->IsSctFrame() )
+                if( bFirst && pNxt && pNxt->IsSectionFrame() )
                     static_cast<SwSectionFrame*>(pNxt)->UnlockJoin();
                 pUp = static_cast<SwLayoutFrame*>(mvUpperFrames[n++]);
                 if( pNxt )
@@ -421,7 +421,7 @@ void SwNode2LayImpl::RestoreUpperFrames( SwNodes& rNds, SwNodeOffset nStt, SwNod
             for( std::vector<SwFrame*>::size_type x = 0; x < mvUpperFrames.size(); )
             {
                 pNxt = mvUpperFrames[x++];
-                if( bFirst && pNxt && pNxt->IsSctFrame() )
+                if( bFirst && pNxt && pNxt->IsSectionFrame() )
                     static_cast<SwSectionFrame*>(pNxt)->UnlockJoin();
                 pUp = static_cast<SwLayoutFrame*>(mvUpperFrames[x++]);
                 if( pNxt )
@@ -440,7 +440,7 @@ void SwNode2LayImpl::RestoreUpperFrames( SwNodes& rNds, SwNodeOffset nStt, SwNod
             for( std::vector<SwFrame*>::size_type x = 0; x < mvUpperFrames.size(); )
             {
                 pNxt = mvUpperFrames[x++];
-                if( bFirst && pNxt && pNxt->IsSctFrame() )
+                if( bFirst && pNxt && pNxt->IsSectionFrame() )
                     static_cast<SwSectionFrame*>(pNxt)->UnlockJoin();
                 pUp = static_cast<SwLayoutFrame*>(mvUpperFrames[x++]);
                 OSL_ENSURE( pUp->GetUpper() || pUp->IsFlyFrame(), "Lost Upper" );

@@ -113,7 +113,7 @@ EntryKind kindOf(const SwFrame& rFrame)
         return EntryKind::Footer;
     if (rFrame.IsColumnFrame())
         return EntryKind::Column;
-    if (rFrame.IsSctFrame())
+    if (rFrame.IsSectionFrame())
         return EntryKind::Section;
     if (rFrame.IsFootnoteContFrame())
         return EntryKind::FootnoteContainer;

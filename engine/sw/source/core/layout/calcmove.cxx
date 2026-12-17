@@ -151,7 +151,7 @@ bool SwContentFrame::ShouldBwdMoved( SwLayoutFrame *pNewUpper, bool & )
                     {
                         const SwFrame* pLastFrame = pPrevFrame;
                         // if last frame is a section, take its last content
-                        if ( pPrevFrame->IsSctFrame() )
+                        if ( pPrevFrame->IsSectionFrame() )
                         {
                             pLastFrame = static_cast<const SwSectionFrame*>(pPrevFrame)->FindLastContent();
                             if ( pLastFrame &&
@@ -186,7 +186,7 @@ bool SwContentFrame::ShouldBwdMoved( SwLayoutFrame *pNewUpper, bool & )
             if ( IsInFootnote() ||
                  (pSh && pSh->GetViewOptions()->getBrowseMode()) ||
                  pNewUpper->IsCellFrame() ||
-                 ( pNewUpper->IsInSct() && ( pNewUpper->IsSctFrame() ||
+                 ( pNewUpper->IsInSct() && ( pNewUpper->IsSectionFrame() ||
                    ( pNewUpper->IsColBodyFrame() &&
                      !pNewUpper->GetUpper()->GetPrev() &&
                      !pNewUpper->GetUpper()->GetNext() ) ) ) )
@@ -261,7 +261,7 @@ inline void PrepareUnlock( SwFlowFrame *pTab )
 // hopefully, one day this function simply will return 'false'
 static bool lcl_IsCalcUpperAllowed( const SwFrame& rFrame )
 {
-    return !rFrame.GetUpper()->IsSctFrame() &&
+    return !rFrame.GetUpper()->IsSectionFrame() &&
            !rFrame.GetUpper()->IsFooterFrame() &&
            // No format of upper Writer fly frame
            !rFrame.GetUpper()->IsFlyFrame() &&
@@ -311,7 +311,7 @@ void SwFrame::PrepareMake(vcl::RenderContext* pRenderContext)
             ::PrepareLock( static_cast<SwTabFrame*>(this) );
             bFoll = pThis->IsFollow();
         }
-        else if( IsSctFrame() )
+        else if( IsSectionFrame() )
         {
             pThis = static_cast<SwSectionFrame*>(this);
             bFoll = pThis->IsFollow();
@@ -370,13 +370,13 @@ void SwFrame::PrepareMake(vcl::RenderContext* pRenderContext)
                     // that's why FindNext() is used below
                     // assert(pFrame->GetUpper() == GetUpper());
                     pFrame->MakeAll(pRenderContext);
-                    if( IsSctFrame() && !static_cast<SwSectionFrame*>(this)->GetSection() )
+                    if( IsSectionFrame() && !static_cast<SwSectionFrame*>(this)->GetSection() )
                         break;
                     if (isLast && pFrame->GetUpper() != GetUpper())
                     {
                         assert(GetUpper()->Lower() == this
                             // empty section frames are created all the time...
-                            || GetUpper()->Lower()->IsSctFrame()
+                            || GetUpper()->Lower()->IsSectionFrame()
                             // tab frame/section frame may split multiple times
                             || (   SwFlowFrame::CastFlowFrame(pFrame)
                                 && SwFlowFrame::CastFlowFrame(GetUpper()->Lower())
@@ -388,7 +388,7 @@ void SwFrame::PrepareMake(vcl::RenderContext* pRenderContext)
                                             == SwFlowFrame::CastFlowFrame(GetUpper()->Lower()->GetNext())
                                         && GetUpper()->Lower()->GetNext()->GetNext() == this)
                                     // pre-existing empty section frames may end up between them...
-                                    || GetUpper()->Lower()->GetNext()->IsSctFrame())));
+                                    || GetUpper()->Lower()->GetNext()->IsSectionFrame())));
                         break; // tdf#119109 frame was moved backward, prevent
                                // FindNext() returning a frame inside this if
                     }          // this is a table!
@@ -403,7 +403,7 @@ void SwFrame::PrepareMake(vcl::RenderContext* pRenderContext)
                 // we landed in a Section Follow via the MakeAll calls.
                 // FindNext only gives us the SectionFrame, not it's content - we
                 // won't find ourselves anymore!
-                if( bNoSect && pFrame && pFrame->IsSctFrame() )
+                if( bNoSect && pFrame && pFrame->IsSectionFrame() )
                 {
                     SwFrame* pCnt = static_cast<SwSectionFrame*>(pFrame)->ContainsAny();
                     if( pCnt )
@@ -454,7 +454,7 @@ void SwFrame::OptPrepareMake()
 void SwFrame::PrepareCursor()
 {
     StackHack aHack;
-    if( GetUpper() && !GetUpper()->IsSctFrame() )
+    if( GetUpper() && !GetUpper()->IsSectionFrame() )
     {
         const bool bCnt = IsContentFrame();
         const bool bTab = IsTabFrame();
@@ -473,7 +473,7 @@ void SwFrame::PrepareCursor()
         {
             rowGuard.emplace(this); // tdf#125741 keep this alive
         }
-        else if( IsSctFrame() )
+        else if( IsSectionFrame() )
         {
             pThis = static_cast<SwSectionFrame*>(this);
             bNoSect = false;
@@ -511,7 +511,7 @@ void SwFrame::PrepareCursor()
                 {
                     assert(GetUpper()->Lower() == this
                         // empty section frames are created all the time...
-                        || GetUpper()->Lower()->IsSctFrame()
+                        || GetUpper()->Lower()->IsSectionFrame()
                         // tab frame/section frame may split multiple times
                         || (   SwFlowFrame::CastFlowFrame(pFrame)
                             && SwFlowFrame::CastFlowFrame(GetUpper()->Lower())
@@ -523,7 +523,7 @@ void SwFrame::PrepareCursor()
                                         == SwFlowFrame::CastFlowFrame(GetUpper()->Lower()->GetNext())
                                     && GetUpper()->Lower()->GetNext()->GetNext() == this)
                                 // pre-existing empty section frames may end up between them...
-                                || GetUpper()->Lower()->GetNext()->IsSctFrame())));
+                                || GetUpper()->Lower()->GetNext()->IsSectionFrame())));
                     break; // tdf#119109 frame was moved backward, prevent
                            // FindNext() returning a frame inside this if
                 }          // this is a table!
@@ -533,7 +533,7 @@ void SwFrame::PrepareCursor()
             // complicated way. However, I'll HAVE to get back to myself
             // sometime again.
             pFrame = pFrame->FindNext();
-            if( bNoSect && pFrame && pFrame->IsSctFrame() )
+            if( bNoSect && pFrame && pFrame->IsSectionFrame() )
             {
                 SwFrame* pCnt = static_cast<SwSectionFrame*>(pFrame)->ContainsAny();
                 if( pCnt )
@@ -557,10 +557,10 @@ namespace sw {
 SwFrame* PrevSkipDead(SwFrame *const pFrame, bool const bSectPrv)
 {
     SwFrame* pRet = pFrame->GetPrev();
-    if( !pRet && pFrame->GetUpper() && pFrame->GetUpper()->IsSctFrame() &&
+    if( !pRet && pFrame->GetUpper() && pFrame->GetUpper()->IsSectionFrame() &&
         bSectPrv && !pFrame->IsColumnFrame() )
         pRet = pFrame->GetUpper()->GetPrev();
-    while( pRet && pRet->IsSctFrame() &&
+    while( pRet && pRet->IsSectionFrame() &&
            !static_cast<SwSectionFrame*>(pRet)->GetSection() )
         pRet = pRet->GetPrev();
     return pRet;
@@ -592,8 +592,8 @@ void SwFrame::MakePos()
        )
     {
         if ( !StackHack::IsLocked() &&
-             ( !IsInSct() || IsSctFrame() ) &&
-             !pPrv->IsSctFrame() &&
+             ( !IsInSct() || IsSectionFrame() ) &&
+             !pPrv->IsSectionFrame() &&
              !pPrv->GetAttrSet()->GetKeep().GetValue()
            )
         {
@@ -663,7 +663,7 @@ void SwFrame::MakePos()
         //   at-paragraph or at-character.
         if ( !GetUpper()->IsTabFrame() &&
              !( IsTabFrame() && GetUpper()->IsInTab() ) &&
-             !GetUpper()->IsSctFrame() &&
+             !GetUpper()->IsSectionFrame() &&
              !dynamic_cast<SwFlyAtContentFrame*>(GetUpper()) &&
              !( GetUpper()->IsFooterFrame() &&
                 GetUpper()->IsColLocked() )
@@ -803,7 +803,7 @@ size_t SwPageFrame::GetContentHeight(const tools::Long nTop, const tools::Long n
                 nTmp += static_cast<const SwTextFrame*>(pCnt)->GetParHeight()
                       - pCnt->getFramePrintArea().Height();
             }
-            else if (pCnt->IsSctFrame())
+            else if (pCnt->IsSectionFrame())
             {
                 // Grow if undersized, but don't shrink if oversized.
                 const auto delta = static_cast<const SwSectionFrame*>(pCnt)->CalcUndersize();
@@ -1428,7 +1428,7 @@ void SwContentFrame::MakeAll(vcl::RenderContext* /*pRenderContext*/)
         }
     }
 
-    if ( GetUpper()->IsSctFrame() &&
+    if ( GetUpper()->IsSectionFrame() &&
          HasFollow() && !GetFollow()->IsDeleteForbidden() &&
          &GetFollow()->GetFrame() == GetNext() )
     {
@@ -1450,7 +1450,7 @@ void SwContentFrame::MakeAll(vcl::RenderContext* /*pRenderContext*/)
              FindPageFrame()->GetPhyPageNum() < nToPageNum &&
              ( ::sw::PrevSkipDead(this, true) ||
                GetUpper()->IsCellFrame() ||
-               ( GetUpper()->IsSctFrame() &&
+               ( GetUpper()->IsSectionFrame() &&
                  GetUpper()->GetUpper()->IsCellFrame() ) ) &&
              IsMoveable() )
         {
@@ -1526,7 +1526,7 @@ void SwContentFrame::MakeAll(vcl::RenderContext* /*pRenderContext*/)
                     GetUpper()->ResetCompletePaint();
                     // The predecessor was invalidated, so this is obsolete as well now.
                     assert(pPre);
-                    if ((pPre == pMoveBwdPre && isMoveBwdPreValid) && !pPre->IsSctFrame())
+                    if ((pPre == pMoveBwdPre && isMoveBwdPreValid) && !pPre->IsSectionFrame())
                         ::ValidateSz( pPre );
                 }
                 bMoveable = IsMoveable();
@@ -1734,7 +1734,7 @@ void SwContentFrame::MakeAll(vcl::RenderContext* /*pRenderContext*/)
                     }
                 }
                 SwFrame *pNxt = HasFollow() ? nullptr : FindNext();
-                while( pNxt && pNxt->IsSctFrame() )
+                while( pNxt && pNxt->IsSectionFrame() )
                 {   // Leave empty sections out, go into the other ones.
                     if( static_cast<SwSectionFrame*>(pNxt)->GetSection() )
                     {
@@ -1838,7 +1838,7 @@ void SwContentFrame::MakeAll(vcl::RenderContext* /*pRenderContext*/)
                 SwFrame *pNxt = HasFollow() ? nullptr : FindNext();
                 // For sections we prefer the content, because it can change
                 // the page if required.
-                while( pNxt && pNxt->IsSctFrame() )
+                while( pNxt && pNxt->IsSectionFrame() )
                 {
                     if( static_cast<SwSectionFrame*>(pNxt)->GetSection() )
                     {
@@ -1954,7 +1954,7 @@ void SwContentFrame::MakeAll(vcl::RenderContext* /*pRenderContext*/)
  *                 a section-follow there.
  */
         if( IsInSct() && bMovedFwd && bMakePage && pOldUp->IsColBodyFrame() &&
-            pOldUp->GetUpper()->GetUpper()->IsSctFrame() &&
+            pOldUp->GetUpper()->GetUpper()->IsSectionFrame() &&
             ( pPre || pOldUp->GetUpper()->GetPrev() ) &&
             static_cast<SwSectionFrame*>(pOldUp->GetUpper()->GetUpper())->MoveAllowed(this) )
         {
@@ -2017,7 +2017,7 @@ void SwContentFrame::MakeAll(vcl::RenderContext* /*pRenderContext*/)
         if ( bMovedBwd && GetUpper() )
         {   // Retire invalidations that have become useless.
             GetUpper()->ResetCompletePaint();
-            if( pPre && !pPre->IsSctFrame() )
+            if( pPre && !pPre->IsSectionFrame() )
                 ::ValidateSz( pPre );
         }
 

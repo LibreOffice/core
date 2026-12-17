@@ -1255,7 +1255,7 @@ static void lcl_CalcBorderRectUnaligned( SwRect &rRect, const SwFrame *pFrame,
     // Notes: Borders of cell frames in R2L text direction will switch its side
     //        - left border is painted on the right; right border on the left.
     //        See <lcl_PaintLeftLine> and <lcl_PaintRightLine>.
-    if( pFrame->IsSctFrame() )
+    if( pFrame->IsSectionFrame() )
     {
         rRect = pFrame->getFramePrintArea();
         rRect += pFrame->getFrameArea().Pos();
@@ -7393,7 +7393,7 @@ void SwFrame::PaintSwFrameBackground( const SwRect &rRect, const SwPageFrame *pP
     }
 
     SwRect aPaintRect( getFrameArea() );
-    if( IsTextFrame() || IsSctFrame() )
+    if( IsTextFrame() || IsSectionFrame() )
         aPaintRect = UnionFrame( true );
 
     // bOnlyTextBackground means background that's on top of background shapes,
@@ -7928,7 +7928,7 @@ void SwColumnFrame::PaintSubsidiaryLines( const SwPageFrame *,
 
     // #i3662# - enlarge top of column body frame's printing area
     // in sections to top of section frame.
-    const bool bColInSection =  GetUpper()->IsSctFrame();
+    const bool bColInSection =  GetUpper()->IsSectionFrame();
     if ( bColInSection )
     {
         if ( IsVertical() )
@@ -8044,7 +8044,7 @@ void SwLayoutFrame::PaintSubsidiaryLines( const SwPageFrame *pPage,
 
     const bool bCell = IsCellFrame();
 
-    if ( (IsSctFrame() || IsFlyFrame()) &&
+    if ( (IsSectionFrame() || IsFlyFrame()) &&
          !gProp.pSGlobalShell->GetViewOptions()->IsSectionBoundaries() )
         return;
     if ( IsTextFrame() &&
@@ -8052,7 +8052,7 @@ void SwLayoutFrame::PaintSubsidiaryLines( const SwPageFrame *pPage,
         return;
 
     //  #i3662# - use frame area for cells for section use also frame area
-    const bool bUseFrameArea = bCell || IsSctFrame();
+    const bool bUseFrameArea = bCell || IsSectionFrame();
     SwRect aOriginal( bUseFrameArea ? getFrameArea() : getFramePrintArea() );
     if ( !bUseFrameArea )
         aOriginal += getFrameArea().Pos();
@@ -8081,7 +8081,7 @@ void SwLayoutFrame::PaintSubsidiaryLines( const SwPageFrame *pPage,
     // collect body, header, footer, footnote and section
     // sub-lines in <pSpecSubsLine> array.
     const bool bSpecialSublines = IsBodyFrame() || IsHeaderFrame() || IsFooterFrame() ||
-                                  IsFootnoteFrame() || IsSctFrame();
+                                  IsFootnoteFrame() || IsSectionFrame();
     SwLineRects *const pUsedSubsLines = bSpecialSublines
             ? gProp.pSSpecSubsLines.get() : gProp.pSSubsLines.get();
 
@@ -8466,7 +8466,7 @@ bool SwFrame::GetBackgroundBrush(
         }
         const SvxBrushItem &rBack = pFrame->GetAttrSet()->GetBackground();
 
-        if( pFrame->IsSctFrame() )
+        if( pFrame->IsSectionFrame() )
         {
             const SwSection* pSection = static_cast<const SwSectionFrame*>(pFrame)->GetSection();
             //     Note: If frame <pFrame> is a section of the index and

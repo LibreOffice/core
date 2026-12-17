@@ -129,7 +129,7 @@ static void ValidateBodyFrame_( SwFrame *pFrame )
 
     if( !pFrame->IsBodyFrame() && pFrame->GetUpper() )
         ValidateBodyFrame_( pFrame->GetUpper() );
-    if( !pFrame->IsSctFrame() )
+    if( !pFrame->IsSectionFrame() )
         pFrame->Calc(pRenderContext);
     else
     {

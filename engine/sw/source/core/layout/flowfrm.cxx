@@ -167,7 +167,7 @@ void SwFlowFrame::CheckKeep()
     {
         return;
     }
-    if( pPre->IsSctFrame() )
+    if( pPre->IsSectionFrame() )
     {
         SwFrame *pLast = static_cast<SwSectionFrame*>(pPre)->FindLastContent();
         while (pLast && pLast->IsHiddenNow())
@@ -188,7 +188,7 @@ void SwFlowFrame::CheckKeep()
         {
             continue;
         }
-        if( pTmp->IsSctFrame() )
+        if( pTmp->IsSectionFrame() )
         {
             SwFrame *pLast = static_cast<SwSectionFrame*>(pTmp)->FindLastContent();
             while (pLast && pLast->IsHiddenNow())
@@ -470,7 +470,7 @@ sal_uInt8 SwFlowFrame::BwdMoveNecessary( const SwPageFrame *pPage, const SwRect 
                                 pNode = static_cast<SwTextFrame&>(m_rThis).GetTextNodeFirst();
                             else if (m_rThis.IsNoTextFrame())
                                 pNode = static_cast<SwNoTextFrame&>(m_rThis).GetNode();
-                            else if( m_rThis.IsSctFrame() )
+                            else if( m_rThis.IsSectionFrame() )
                                 pNode = static_cast<SwSectionFormat*>(static_cast<SwSectionFrame&>(m_rThis).
                                         GetFormat())->GetSectionNode();
                             else
@@ -630,7 +630,7 @@ bool SwFlowFrame::PasteTree( SwFrame *pStart, SwLayoutFrame *pParent, SwFrame *p
 
 
         // i#27145
-        if ( pParent->IsSctFrame() )
+        if ( pParent->IsSectionFrame() )
         {
             // We have no sibling because pParent is a section frame and
             // has just been created to contain some content. The printing
@@ -676,7 +676,7 @@ bool SwFlowFrame::PasteTree( SwFrame *pStart, SwLayoutFrame *pParent, SwFrame *p
         pSibling->mpPrev = pLst;
         if( pSibling->IsInFootnote() )
         {
-            if( pSibling->IsSctFrame() )
+            if( pSibling->IsSectionFrame() )
                 pSibling = static_cast<SwSectionFrame*>(pSibling)->ContainsAny();
             if( pSibling )
                 pSibling->Prepare( PrepareHint::ErgoSum );
@@ -769,7 +769,7 @@ void SwFlowFrame::MoveSubTree( SwLayoutFrame* pParent, SwFrame* pSibling )
     if( !m_rThis.IsInSct() &&
         ( !m_rThis.IsInTab() || ( m_rThis.IsTabFrame() && !m_rThis.GetUpper()->IsInTab() ) ) )
         m_rThis.GetUpper()->Calc(m_rThis.getRootFrame()->GetCurrShell()->GetOut());
-    else if( m_rThis.GetUpper()->IsSctFrame() )
+    else if( m_rThis.GetUpper()->IsSectionFrame() )
     {
         SwSectionFrame* pTmpSct = static_cast<SwSectionFrame*>(m_rThis.GetUpper());
         bool bOld = pTmpSct->IsContentLocked();
@@ -936,7 +936,7 @@ SwLayoutFrame *SwFrame::GetLeaf( MakePageType eMakePage, bool bFwd )
                 bInSct = false;
                 break;
             }
-            else if ( pUpperFrame->IsSctFrame() )
+            else if ( pUpperFrame->IsSectionFrame() )
             {
                 // the section is the first.
                 bInTab = false;
@@ -1263,10 +1263,10 @@ bool SwFlowFrame::IsPrevObjMove() const
         // Upper of the SectionFrame.
         if( pPreUp->IsInSct() )
         {
-            if( pPreUp->IsSctFrame() )
+            if( pPreUp->IsSectionFrame() )
                 pPreUp = pPreUp->GetUpper();
             else if( pPreUp->IsColBodyFrame() &&
-                     pPreUp->GetUpper()->GetUpper()->IsSctFrame() )
+                     pPreUp->GetUpper()->GetUpper()->IsSectionFrame() )
                 pPreUp = pPreUp->GetUpper()->GetUpper()->GetUpper();
         }
         // i#26945 - re-factoring
@@ -1436,7 +1436,7 @@ bool SwFlowFrame::HasParaSpaceAtPages( bool bSct ) const
                 return !pTmp->GetPrev() || IsPageBreak(true);
             if( pTmp->IsColumnFrame() && pTmp->GetPrev() )
                 return IsColBreak( true );
-            if (pTmp->IsSctFrame() && (!bSct || skipHiddenSiblingFrames_(pTmp->GetPrev())))
+            if (pTmp->IsSectionFrame() && (!bSct || skipHiddenSiblingFrames_(pTmp->GetPrev())))
                 return false;
             pTmp = pTmp->GetUpper();
         }
@@ -1464,7 +1464,7 @@ static const SwFrame* skipHiddenFrames_(const SwFrame* pFrame)
     do
     {
         pFrame = skipHiddenSiblingFrames_(pFrame);
-        if (!pFrame || !pFrame->IsSctFrame())
+        if (!pFrame || !pFrame->IsSectionFrame())
             return pFrame;
         // Special case: found previous frame is a section
         // Search for the last content in the section
@@ -1493,7 +1493,7 @@ const SwFrame* SwFlowFrame::GetPrevFrameForUpperSpaceCalc_( const SwFrame* _pPro
     const SwFrame* pPrevFrame
         = skipHiddenFrames_(_pProposedPrevFrame ? _pProposedPrevFrame : m_rThis.GetPrev());
     if (pPrevFrame || !m_rThis.IsInFootnote()
-        || !(m_rThis.IsSctFrame() || !m_rThis.IsInSct() || !m_rThis.FindSctFrame()->IsInFootnote()))
+        || !(m_rThis.IsSectionFrame() || !m_rThis.IsInSct() || !m_rThis.FindSctFrame()->IsInFootnote()))
         return pPrevFrame;
 
     // Special case: no direct previous frame is found but frame is in footnote
@@ -1601,7 +1601,7 @@ SwTwips SwFlowFrame::CalcUpperSpace( const SwBorderAttrs *pAttrs,
     SwFrame* pOwn;
     if( !pAttrs )
     {
-        if( m_rThis.IsSctFrame() )
+        if( m_rThis.IsSectionFrame() )
         {
             SwSectionFrame* pFoll = &static_cast<SwSectionFrame&>(m_rThis);
             do
@@ -1752,7 +1752,7 @@ SwTwips SwFlowFrame::CalcUpperSpace( const SwBorderAttrs *pAttrs,
             }
         }
         else if ( rIDSA.get(DocumentSettingId::PARA_SPACE_MAX_AT_PAGES) &&
-                  CastFlowFrame( pOwn )->HasParaSpaceAtPages( m_rThis.IsSctFrame() ) )
+                  CastFlowFrame( pOwn )->HasParaSpaceAtPages( m_rThis.IsSectionFrame() ) )
         {
             nUpper = pAttrs->GetULSpace().GetUpper();
 
@@ -1971,7 +1971,7 @@ SwTwips SwFlowFrame::CalcAddLowerSpaceAsLastInTableCell(
     if (rIDSA.get(DocumentSettingId::ADD_PARA_SPACING_TO_TABLE_CELLS))
     {
         const SwFrame* pFrame = &m_rThis;
-        if ( pFrame->IsSctFrame() )
+        if ( pFrame->IsSectionFrame() )
         {
             const SwSectionFrame* pSectFrame = static_cast<const SwSectionFrame*>(pFrame);
             pFrame = pSectFrame->FindLastContent();
@@ -2038,10 +2038,10 @@ bool SwFlowFrame::CheckMoveFwd( bool& rbMakePage, bool bKeep, bool bIgnoreMyOwnK
          isIgnoredIndNext(m_rThis.GetIndNext()) &&
          ( nullptr != (pNxt = m_rThis.FindNext()) ) && IsKeepFwdMoveAllowed(bIgnoreMyOwnKeepValue) )
     {
-        if( pNxt->IsSctFrame() )
+        if( pNxt->IsSectionFrame() )
         {   // Don't get fooled by empty SectionFrames
             const SwFrame* pTmp = nullptr;
-            while( pNxt && pNxt->IsSctFrame() &&
+            while( pNxt && pNxt->IsSectionFrame() &&
                    ( !static_cast<const SwSectionFrame*>(pNxt)->GetSection() ||
                      nullptr == ( pTmp = static_cast<const SwSectionFrame*>(pNxt)->ContainsAny() ) ) )
             {
@@ -2261,7 +2261,7 @@ bool SwFlowFrame::MoveFwd( bool bMakePage, bool bPageBreak, bool bMoveAlways )
         {
             // i#27145
             SwSectionFrame* pOldSct = nullptr;
-            if ( m_rThis.GetUpper()->IsSctFrame() )
+            if ( m_rThis.GetUpper()->IsSectionFrame() )
             {
                 pOldSct = static_cast<SwSectionFrame*>(m_rThis.GetUpper());
             }
@@ -2356,7 +2356,7 @@ bool SwFlowFrame::MoveBwd( bool &rbReformat )
             }
             // If the text frame is a follow-section-in-table, that can move
             // backward as well.
-            bool bIsFollowSection = pUpperFrame->IsSctFrame() && static_cast<const SwSectionFrame*>(pUpperFrame)->GetPrecede();
+            bool bIsFollowSection = pUpperFrame->IsSectionFrame() && static_cast<const SwSectionFrame*>(pUpperFrame)->GetPrecede();
 
             // If the text frame is a follow-in-table, that can move
             // backward as well.
@@ -2674,7 +2674,7 @@ bool SwFlowFrame::MoveBwd( bool &rbReformat )
             const SwFrame* pLower( pNewUpper->Lower() );
             while ( pLower )
             {
-                if ( pLower->IsSctFrame() &&
+                if ( pLower->IsSectionFrame() &&
                      !dynamic_cast<const SwSectionFrame&>(*pLower).GetSection() )
                 {
                     pLower = pLower->GetNext();
@@ -2735,7 +2735,7 @@ bool SwFlowFrame::MoveBwd( bool &rbReformat )
     {
         SwFrame* pIndNext = m_rThis.GetIndNext();
         // get first content of section, while empty sections are skipped
-        while ( pIndNext && pIndNext->IsSctFrame() )
+        while ( pIndNext && pIndNext->IsSectionFrame() )
         {
             if( static_cast<SwSectionFrame*>(pIndNext)->GetSection() )
             {
@@ -2767,7 +2767,7 @@ bool SwFlowFrame::MoveBwd( bool &rbReformat )
                                         *this, *pNewUpper ) )
     {
         SwLayoutFrame* pNextNewUpper = pNewUpper->GetLeaf(
-                                    ( !m_rThis.IsSctFrame() && m_rThis.IsInSct() )
+                                    ( !m_rThis.IsSectionFrame() && m_rThis.IsInSct() )
                                     ? MAKEPAGE_NOSECTION
                                     : MAKEPAGE_NONE,
                                     true );
@@ -2812,7 +2812,7 @@ bool SwFlowFrame::MoveBwd( bool &rbReformat )
                 {
                     while( pTmp->GetNext() )
                         pTmp = pTmp->GetNext();
-                    if( !pTmp->IsSctFrame() ||
+                    if( !pTmp->IsSectionFrame() ||
                         static_cast<SwSectionFrame*>(pTmp)->GetFollow() != pSct )
                         pTmp = nullptr;
                 }
@@ -2924,7 +2924,7 @@ SwFlowFrame *SwFlowFrame::CastFlowFrame( SwFrame *pFrame )
         return static_cast<SwContentFrame*>(pFrame);
     if ( pFrame->IsTabFrame() )
         return static_cast<SwTabFrame*>(pFrame);
-    if ( pFrame->IsSctFrame() )
+    if ( pFrame->IsSectionFrame() )
         return static_cast<SwSectionFrame*>(pFrame);
     return nullptr;
 }
@@ -2935,7 +2935,7 @@ const SwFlowFrame *SwFlowFrame::CastFlowFrame( const SwFrame *pFrame )
         return static_cast<const SwContentFrame*>(pFrame);
     if ( pFrame->IsTabFrame() )
         return static_cast<const SwTabFrame*>(pFrame);
-    if ( pFrame->IsSctFrame() )
+    if ( pFrame->IsSectionFrame() )
         return static_cast<const SwSectionFrame*>(pFrame);
     return nullptr;
 }

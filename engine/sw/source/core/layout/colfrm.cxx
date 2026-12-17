@@ -226,7 +226,7 @@ void SwLayoutFrame::ChgColumns( const SwFormatCol &rOld, const SwFormatCol &rNew
     if( !nNewNum )
         ++nNewNum;
     bool bAtEnd;
-    if( IsSctFrame() )
+    if( IsSectionFrame() )
         bAtEnd = static_cast<SwSectionFrame*>(this)->IsAnyNoteAtEnd();
     else
         bAtEnd = false;

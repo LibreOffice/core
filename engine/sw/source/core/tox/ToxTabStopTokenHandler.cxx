@@ -80,7 +80,7 @@ auto DefaultToxTabStopTokenHandler::CalcEndStop(SwTextNode const& rNode,
         SwRect rect = pFrame->getFramePrintArea();
         if (fnRect.GetWidth(rect) == 0) // typically it's newly created
         {
-            if (pFrame->GetUpper()->IsSctFrame())
+            if (pFrame->GetUpper()->IsSectionFrame())
             {   // this is set in SwSectionFrame::Init()
                 rect = pFrame->GetUpper()->GetUpper()->getFramePrintArea();
                 assert(fnRect.GetWidth(rect) != 0);

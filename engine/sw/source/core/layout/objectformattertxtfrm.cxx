@@ -721,7 +721,7 @@ void SwObjectFormatterTextFrame::FormatAnchorFrameAndItsPrevs( SwTextFrame& _rAn
                     "sw.layout", "tdf#122894 skipping column for footnote in column");
                 break; // stop: prevent crash in case footnotes are being moved
             }
-            if (pUpper->IsSctFrame())
+            if (pUpper->IsSectionFrame())
             {
                 pColFrameOfAnchor = nullptr;
                 pSectFrame = pUpper;
@@ -742,7 +742,7 @@ void SwObjectFormatterTextFrame::FormatAnchorFrameAndItsPrevs( SwTextFrame& _rAn
         // Note: It's a very simple format without formatting objects.
         if (pSectFrame)
         {
-            assert(pSectFrame->IsSctFrame());
+            assert(pSectFrame->IsSectionFrame());
             {
                 SwFrameDeleteGuard aDeleteGuard(&_rAnchorTextFrame);
                 // #i44049#

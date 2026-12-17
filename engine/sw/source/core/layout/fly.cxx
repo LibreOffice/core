@@ -1738,7 +1738,7 @@ void CalcContent( SwLayoutFrame *pLay, bool bNoColl )
     vcl::RenderContext* pRenderContext = rShell.GetOut();
     SwSectionFrame* pSect;
     bool bCollect = false;
-    if( pLay->IsSctFrame() )
+    if( pLay->IsSectionFrame() )
     {
         pSect = static_cast<SwSectionFrame*>(pLay);
         if( pSect->IsEndnAtEnd() && !bNoColl )
@@ -2047,15 +2047,15 @@ void CalcContent( SwLayoutFrame *pLay, bool bNoColl )
             }
 
             pFrame = bPrevInvalid ? pTmpPrev : pFrame->FindNext();
-            if( !bPrevInvalid && pFrame && pFrame->IsSctFrame() && pSect )
+            if( !bPrevInvalid && pFrame && pFrame->IsSectionFrame() && pSect )
             {
                 // Empty SectionFrames could be present here
-                while( pFrame && pFrame->IsSctFrame() && !static_cast<SwSectionFrame*>(pFrame)->GetSection() )
+                while( pFrame && pFrame->IsSectionFrame() && !static_cast<SwSectionFrame*>(pFrame)->GetSection() )
                     pFrame = pFrame->FindNext();
 
                 // If FindNext returns the Follow of the original Area, we want to
                 // continue with this content as long as it flows back.
-                if( pFrame && pFrame->IsSctFrame() && ( pFrame == pSect->GetFollow() ||
+                if( pFrame && pFrame->IsSectionFrame() && ( pFrame == pSect->GetFollow() ||
                     static_cast<SwSectionFrame*>(pFrame)->IsAnFollow( pSect ) ) )
                 {
                     pFrame = static_cast<SwSectionFrame*>(pFrame)->ContainsAny();
@@ -3393,7 +3393,7 @@ static SwTwips lcl_CalcAutoWidth( const SwLayoutFrame& rFrame, SwTwips nBorderAn
     int nParagraphCount = 0;
     while ( pFrame )
     {
-        if ( pFrame->IsSctFrame() )
+        if ( pFrame->IsSectionFrame() )
         {
             nMin = lcl_CalcAutoWidth( *static_cast<const SwSectionFrame*>(pFrame), 0 );
         }
@@ -3793,7 +3793,7 @@ SwTwips SwFlyFrame::CalcContentHeight(const SwBorderAttrs *pAttrs, const SwTwips
                 // This TextFrame would like to be a bit larger
                     nHeight += static_cast<SwTextFrame*>(pFrame)->GetParHeight()
                             - aRectFnSet.GetHeight(pFrame->getFramePrintArea());
-                else if( pFrame->IsSctFrame() && static_cast<SwSectionFrame*>(pFrame)->IsUndersized() )
+                else if( pFrame->IsSectionFrame() && static_cast<SwSectionFrame*>(pFrame)->IsUndersized() )
                     nHeight += static_cast<SwSectionFrame*>(pFrame)->Undersize();
                 pFrame = pFrame->GetNext();
             }

@@ -231,7 +231,7 @@ bool SwFEShell::GetPageNumber( tools::Long nYPos, bool bAtCursorPos, sal_uInt16&
 bool SwFEShell::IsDirectlyInSection() const
 {
     SwFrame* pFrame = GetCurrFrame( false );
-    return pFrame && pFrame->GetUpper() && pFrame->GetUpper()->IsSctFrame();
+    return pFrame && pFrame->GetUpper() && pFrame->GetUpper()->IsSectionFrame();
 }
 
 FrameTypeFlags SwFEShell::GetFrameType( const Point *pPt, bool bStopAtFly ) const
@@ -254,7 +254,7 @@ FrameTypeFlags SwFEShell::GetFrameType( const Point *pPt, bool bStopAtFly ) cons
         switch ( pFrame->GetType() )
         {
             case SwFrameType::Column:
-                if( pFrame->GetUpper()->IsSctFrame() )
+                if( pFrame->GetUpper()->IsSectionFrame() )
                 {
                     // Check, if isn't not only a single column
                     // from a section with footnotes at the end.

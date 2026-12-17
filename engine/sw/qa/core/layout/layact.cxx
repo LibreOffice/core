@@ -106,7 +106,7 @@ void lclInsertRepeatedJOneCharacterAtATime(SwWrtShell& rWrtShell, SwTextNode& rT
 SwSectionFrame* lclFindSectionFrame(SwFrame& rFrame)
 {
     SwFrame* pFrame = &rFrame;
-    while (pFrame && !pFrame->IsSctFrame())
+    while (pFrame && !pFrame->IsSectionFrame())
         pFrame = pFrame->GetUpper();
     return pFrame ? static_cast<SwSectionFrame*>(pFrame) : nullptr;
 }

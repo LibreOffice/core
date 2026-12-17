@@ -197,7 +197,7 @@ void SwFrameNotify::ImplDestroy()
         SwFrame* pNxt = mpFrame->GetIndNext();
         // #121888# - skip empty section frames
         while ( pNxt &&
-                pNxt->IsSctFrame() && !static_cast<SwSectionFrame*>(pNxt)->GetSection() )
+                pNxt->IsSectionFrame() && !static_cast<SwSectionFrame*>(pNxt)->GetSection() )
         {
             pNxt = pNxt->GetIndNext();
         }
@@ -531,7 +531,7 @@ void SwLayNotify::ImplDestroy()
                     else
                         bLow = false;
                 }
-                else if( pLay->IsSctFrame() )
+                else if( pLay->IsSectionFrame() )
                 {
                     if ( pLay->Lower() )
                     {
@@ -616,7 +616,7 @@ void SwLayNotify::ImplDestroy()
             else
                 pLay->GetNext()->InvalidatePos();
         }
-        else if( pLay->IsSctFrame() )
+        else if( pLay->IsSectionFrame() )
             pLay->InvalidateNextPos();
     }
 
@@ -652,7 +652,7 @@ void SwLayNotify::ImplDestroy()
             bUnlockPosOfObjs = static_cast<SwFootnoteFrame*>(pLay)->IsUnlockPosOfLowerObjs();
         }
         // #i51303# - no unlock of object positions for sections
-        else if ( bUnlockPosOfObjs && pLay->IsSctFrame() )
+        else if ( bUnlockPosOfObjs && pLay->IsSectionFrame() )
         {
             bUnlockPosOfObjs = false;
         }
@@ -734,7 +734,7 @@ void SwFlyNotify::ImplDestroy()
             while (pNxt)
             {
                 pNxt->InvalidatePos();
-                if (!pNxt->IsSctFrame())
+                if (!pNxt->IsSectionFrame())
                 {
                     break;
                 }
@@ -859,7 +859,7 @@ void SwContentNotify::ImplDestroy()
         // Invalidate printing area of found previous frame
         if ( pPrevFrame )
         {
-            if ( pPrevFrame->IsSctFrame() )
+            if ( pPrevFrame->IsSectionFrame() )
             {
                 if ( pCnt->IsInSct() )
                 {
@@ -1574,7 +1574,7 @@ void InsertCnt_( SwLayoutFrame *pLay, SwDoc& rDoc,
     }
 
     if( pLay->IsInSct() &&
-        ( pLay->IsSctFrame() || pLay->GetUpper() ) ) // Hereby will newbies
+        ( pLay->IsSectionFrame() || pLay->GetUpper() ) ) // Hereby will newbies
             // be intercepted, of which flags could not determined yet,
             // for e.g. while inserting a table
     {
@@ -1834,7 +1834,7 @@ void InsertCnt_( SwLayoutFrame *pLay, SwDoc& rDoc,
                     // frame, but the cell frame does not have an upper yet.
                     if( pPrv && nullptr != pPrv->ImplFindFootnoteFrame() )
                     {
-                        if( pPrv->IsSctFrame() )
+                        if( pPrv->IsSectionFrame() )
                             pPrv = static_cast<SwSectionFrame*>(pPrv)->ContainsContent();
                         if( pPrv && pPrv->IsTextFrame() )
                             static_cast<SwTextFrame*>(pPrv)->Prepare( PrepareHint::QuoVadis, nullptr, false );
@@ -1851,7 +1851,7 @@ void InsertCnt_( SwLayoutFrame *pLay, SwDoc& rDoc,
                         // if there's a parent section, it has been split
                         // into 2 SwSectionFrame already :(
                         (   pFrame->GetNext()
-                         && pFrame->GetNext()->IsSctFrame()
+                         && pFrame->GetNext()->IsSectionFrame()
                          && pActualSection->GetUpper()
                          && pActualSection->GetUpper()->GetSectionNode() ==
                              static_cast<SwSectionFrame const*>(pFrame->GetNext())->GetSection()->GetFormat()->GetSectionNode())
@@ -1861,7 +1861,7 @@ void InsertCnt_( SwLayoutFrame *pLay, SwDoc& rDoc,
                         && pNext->IsTextFrame()
                         && static_cast<SwTextFrame*>(pNext)->GetTextNodeFirst() == rDoc.GetNodes()[nEndIndex]
                         && (pNext->GetUpper() == pFrame->GetUpper()
-                            || pFrame->GetNext()->IsSctFrame())) // checked above
+                            || pFrame->GetNext()->IsSectionFrame())) // checked above
                     {
                         pNext->Cut();
                         pNext->InvalidateInfFlags(); // mbInfSct changed
@@ -2186,7 +2186,7 @@ void MakeFrames(SwDoc& rDoc, const SwNode& rSttIdx, const SwNode& rEndIdx, const
                                 pCol = nullptr;
                         }
                         // skip invalid SectionFrames
-                        while( pMove && pMove->IsSctFrame() &&
+                        while( pMove && pMove->IsSectionFrame() &&
                                !static_cast<SwSectionFrame*>(pMove)->GetSection() )
                             pMove = pMove->GetNext();
                     } while( !pMove && pCol );
@@ -2197,7 +2197,7 @@ void MakeFrames(SwDoc& rDoc, const SwNode& rSttIdx, const SwNode& rEndIdx, const
                             pTmp = static_cast<SwContentFrame*>(pMove);
                         else if ( pMove->IsTabFrame() )
                             pTmp = static_cast<SwTabFrame*>(pMove);
-                        else if ( pMove->IsSctFrame() )
+                        else if ( pMove->IsSectionFrame() )
                         {
                             pMove = static_cast<SwSectionFrame*>(pMove)->ContainsAny();
                             if( pMove )
@@ -2213,12 +2213,12 @@ void MakeFrames(SwDoc& rDoc, const SwNode& rSttIdx, const SwNode& rEndIdx, const
                 {
                     assert(!pTmp->IsFollow() && "next node's frame is not master");
                     // move the _content_ of a section frame
-                    if( pMove->IsSctFrame() )
+                    if( pMove->IsSectionFrame() )
                     {
-                        while( pMove && pMove->IsSctFrame() &&
+                        while( pMove && pMove->IsSectionFrame() &&
                                !static_cast<SwSectionFrame*>(pMove)->GetSection() )
                             pMove = pMove->GetNext();
-                        if( pMove && pMove->IsSctFrame() )
+                        if( pMove && pMove->IsSectionFrame() )
                             pMove = static_cast<SwSectionFrame*>(pMove)->ContainsAny();
                         if( pMove )
                             pTmp = SwFlowFrame::CastFlowFrame( pMove );
@@ -2920,7 +2920,7 @@ static void lcl_RemoveObjsFromPage( SwFrame* _pFrame )
 
 SwFrame *SaveContent( SwLayoutFrame *pLay, SwFrame *pStart )
 {
-    if( pLay->IsSctFrame() && pLay->Lower() && pLay->Lower()->IsColumnFrame() )
+    if( pLay->IsSectionFrame() && pLay->Lower() && pLay->Lower()->IsColumnFrame() )
         sw_RemoveFootnotes( static_cast<SwColumnFrame*>(pLay->Lower()), true, true );
 
     SwFrame *pSav = pLay->ContainsAny();
@@ -2938,7 +2938,7 @@ SwFrame *SaveContent( SwLayoutFrame *pLay, SwFrame *pStart )
 
     // Tables should be saved as a whole, exception:
     // The contents of a section or a cell inside a table should be saved
-    if ( pSav->IsInTab() && !( ( pLay->IsSctFrame() || pLay->IsCellFrame() ) && pLay->IsInTab() ) )
+    if ( pSav->IsInTab() && !( ( pLay->IsSectionFrame() || pLay->IsCellFrame() ) && pLay->IsInTab() ) )
         while ( !pSav->IsTabFrame() )
             pSav = pSav->GetUpper();
 
@@ -2972,7 +2972,7 @@ SwFrame *SaveContent( SwLayoutFrame *pLay, SwFrame *pStart )
                     if ( pFloat->GetDrawObjs() )
                         ::lcl_RemoveObjsFromPage( static_cast<SwContentFrame*>(pFloat) );
                 }
-                else if ( pFloat->IsTabFrame() || pFloat->IsSctFrame() )
+                else if ( pFloat->IsTabFrame() || pFloat->IsSectionFrame() )
                 {
                     SwContentFrame *pCnt = static_cast<SwLayoutFrame*>(pFloat)->ContainsContent();
                     if( pCnt )
@@ -3751,7 +3751,7 @@ bool IsFrameInSameContext( const SwFrame *pInnerFrame, const SwFrame *pFrame )
 static SwTwips lcl_CalcCellRstHeight( SwLayoutFrame *pCell )
 {
     SwFrame *pLow = pCell->Lower();
-    if ( pLow && (pLow->IsContentFrame() || pLow->IsSctFrame()) )
+    if ( pLow && (pLow->IsContentFrame() || pLow->IsSectionFrame()) )
     {
         tools::Long nHeight = 0, nFlyAdd = 0;
         do
@@ -3759,7 +3759,7 @@ static SwTwips lcl_CalcCellRstHeight( SwLayoutFrame *pCell )
             tools::Long nLow = pLow->getFrameArea().Height();
             if( pLow->IsTextFrame() && static_cast<SwTextFrame*>(pLow)->IsUndersized() )
                 nLow += static_cast<SwTextFrame*>(pLow)->GetParHeight()-pLow->getFramePrintArea().Height();
-            else if( pLow->IsSctFrame() && static_cast<SwSectionFrame*>(pLow)->IsUndersized() )
+            else if( pLow->IsSectionFrame() && static_cast<SwSectionFrame*>(pLow)->IsUndersized() )
                 nLow += static_cast<SwSectionFrame*>(pLow)->Undersize();
             nFlyAdd = std::max( tools::Long(0), nFlyAdd - nLow );
             nFlyAdd = std::max( nFlyAdd, ::CalcHeightWithFlys( pLow ) );

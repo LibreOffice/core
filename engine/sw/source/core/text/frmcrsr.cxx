@@ -1712,10 +1712,10 @@ void SwTextFrame::FillCursorPos( SwFillData& rFill ) const
             const SwFrame* pUp = GetUpper();
             if( pUp->IsInSct() )
             {
-                if( pUp->IsSctFrame() )
+                if( pUp->IsSectionFrame() )
                     pUp = pUp->GetUpper();
                 else if( pUp->IsColBodyFrame() &&
-                         pUp->GetUpper()->GetUpper()->IsSctFrame() )
+                         pUp->GetUpper()->GetUpper()->IsSectionFrame() )
                     pUp = pUp->GetUpper()->GetUpper()->GetUpper();
             }
             SwRectFnSet aRectFnSet(*this);

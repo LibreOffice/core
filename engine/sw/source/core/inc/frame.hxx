@@ -929,7 +929,7 @@ public:
     inline bool IsColBodyFrame() const;  // implemented in layfrm.hxx, BodyFrame above ColumnFrame
     inline bool IsPageBodyFrame() const; // implemented in layfrm.hxx, BodyFrame above PageFrame
     inline bool IsFlyFrame() const;
-    inline bool IsSctFrame() const;
+    inline bool IsSectionFrame() const;
     inline bool IsTabFrame() const;
     inline bool IsRowFrame() const;
     inline bool IsCellFrame() const;
@@ -1164,7 +1164,7 @@ inline void SwFrame::InvalidateAll()
 }
 inline void SwFrame::InvalidateNextPos( bool bNoFootnote )
 {
-    if ( mpNext && !mpNext->IsSctFrame() )
+    if ( mpNext && !mpNext->IsSectionFrame() )
         mpNext->InvalidatePos();
     else
         ImplInvalidateNextPos( bNoFootnote );
@@ -1247,14 +1247,14 @@ inline const SwFrame *SwFrame::FindNext() const
 }
 inline SwFrame *SwFrame::FindPrev()
 {
-    if ( mpPrev && !mpPrev->IsSctFrame() )
+    if ( mpPrev && !mpPrev->IsSectionFrame() )
         return mpPrev;
     else
         return FindPrev_();
 }
 inline const SwFrame *SwFrame::FindPrev() const
 {
-    if ( mpPrev && !mpPrev->IsSctFrame() )
+    if ( mpPrev && !mpPrev->IsSectionFrame() )
         return mpPrev;
     else
         return const_cast<SwFrame*>(this)->FindPrev_();
@@ -1304,7 +1304,7 @@ inline bool SwFrame::IsFlyFrame() const
 {
     return mnFrameType == SwFrameType::Fly;
 }
-inline bool SwFrame::IsSctFrame() const
+inline bool SwFrame::IsSectionFrame() const
 {
     return mnFrameType == SwFrameType::Section;
 }

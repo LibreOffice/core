@@ -964,7 +964,7 @@ bool SwFrame::InsertGroupBefore( SwFrame* pParent, SwFrame* pBehind, SwFrame* pS
 {
     OSL_ENSURE( pParent, "No parent for insert." );
     OSL_ENSURE( (!pBehind || ( (pBehind && (pParent == pBehind->GetUpper()))
-            || ((pParent->IsSctFrame() && pBehind->GetUpper()->IsColBodyFrame())) ) ),
+            || ((pParent->IsSectionFrame() && pBehind->GetUpper()->IsColBodyFrame())) ) ),
             "Frame tree inconsistent." );
     if( pSct )
     {
@@ -1022,7 +1022,7 @@ bool SwFrame::InsertGroupBefore( SwFrame* pParent, SwFrame* pBehind, SwFrame* pS
         }
         else
         {
-            OSL_ENSURE( pSct->IsSctFrame(), "InsertGroup: For SectionFrames only" );
+            OSL_ENSURE( pSct->IsSectionFrame(), "InsertGroup: For SectionFrames only" );
             SwFrame::DestroyFrame(pSct);
             return false;
         }
@@ -1115,7 +1115,7 @@ void SwContentFrame::Paste( SwFrame* pParent, SwFrame* pSibling)
         pNxt->InvalidatePrt_();
         pNxt->InvalidatePos_();
         pNxt->InvalidatePage( pPage );
-        if( pNxt->IsSctFrame() )
+        if( pNxt->IsSectionFrame() )
             pNxt = static_cast<SwSectionFrame*>(pNxt)->ContainsContent();
         if( pNxt && pNxt->IsTextFrame() && pNxt->IsInFootnote() )
             pNxt->Prepare( PrepareHint::FootnoteInvalidation, nullptr, false );
@@ -1143,7 +1143,7 @@ void SwContentFrame::Paste( SwFrame* pParent, SwFrame* pSibling)
             // OD 18.02.2003 #104989# - force complete paint of previous frame,
             // if frame is inserted at the end of a section frame, in order to
             // get subsidiary lines repainted for the section.
-            if ( pParent->IsSctFrame() && !GetNext() )
+            if ( pParent->IsSectionFrame() && !GetNext() )
             {
                 // force complete paint of previous frame, if new inserted frame
                 // in the section is the last one.
@@ -1155,7 +1155,7 @@ void SwContentFrame::Paste( SwFrame* pParent, SwFrame* pSibling)
     if ( IsInFootnote() )
     {
         SwFrame* pFrame = GetIndPrev();
-        if( pFrame && pFrame->IsSctFrame() )
+        if( pFrame && pFrame->IsSectionFrame() )
             pFrame = static_cast<SwSectionFrame*>(pFrame)->ContainsAny();
         if( pFrame )
             pFrame->Prepare( PrepareHint::QuoVadis, nullptr, false );
@@ -1195,7 +1195,7 @@ void SwContentFrame::Cut()
     SwFrame *pFrame = GetIndPrev();
     if( pFrame )
     {
-        if( pFrame->IsSctFrame() )
+        if( pFrame->IsSectionFrame() )
             pFrame = static_cast<SwSectionFrame*>(pFrame)->ContainsAny();
         if ( pFrame && pFrame->IsContentFrame() )
         {
@@ -1237,7 +1237,7 @@ void SwContentFrame::Cut()
         pFrame->InvalidatePrt_();
         pFrame->InvalidatePos_();
         pFrame->InvalidatePage( pPage );
-        if( pFrame->IsSctFrame() )
+        if( pFrame->IsSectionFrame() )
         {
             pFrame = static_cast<SwSectionFrame*>(pFrame)->ContainsAny();
             if( pFrame )
@@ -1458,7 +1458,7 @@ void SwLayoutFrame::Paste( SwFrame* pParent, SwFrame* pSibling)
             pFrame->InvalidatePos_();
             if( IsInFootnote() )
             {
-                if( pFrame->IsSctFrame() )
+                if( pFrame->IsSectionFrame() )
                     pFrame = static_cast<SwSectionFrame*>(pFrame)->ContainsAny();
                 if( pFrame )
                     pFrame->Prepare( PrepareHint::ErgoSum, nullptr, false );
@@ -1466,7 +1466,7 @@ void SwLayoutFrame::Paste( SwFrame* pParent, SwFrame* pSibling)
         }
         if ( IsInFootnote() && nullptr != ( pFrame = GetIndPrev() ) )
         {
-            if( pFrame->IsSctFrame() )
+            if( pFrame->IsSectionFrame() )
                 pFrame = static_cast<SwSectionFrame*>(pFrame)->ContainsAny();
             if( pFrame )
                 pFrame->Prepare( PrepareHint::QuoVadis, nullptr, false );
@@ -1578,7 +1578,7 @@ SwTwips SwFrame::Grow(SwTwips nDist, SwResizeLimitReason& reason, bool bTst, boo
     }
     if ( IsFlyFrame() )
         return static_cast<SwFlyFrame*>(this)->Grow_(nDist, reason, bTst);
-    if ( IsSctFrame() )
+    if ( IsSectionFrame() )
         return static_cast<SwSectionFrame*>(this)->Grow_(nDist, reason, bTst);
     if (IsCellFrame())
     {
@@ -1621,7 +1621,7 @@ SwTwips SwFrame::Shrink( SwTwips nDist, bool bTst, bool bInfo )
     {
         if ( IsFlyFrame() )
             return static_cast<SwFlyFrame*>(this)->Shrink_( nDist, bTst );
-        else if( IsSctFrame() )
+        else if( IsSectionFrame() )
             return static_cast<SwSectionFrame*>(this)->Shrink_( nDist, bTst );
         else
         {
@@ -1964,7 +1964,7 @@ SwTwips SwFrame::AdjustNeighbourhood( SwTwips nDiff, bool bTst )
         if( nReal < 0 && pFrame->IsInSct() )
         {
             SwLayoutFrame* pUp = pFrame->GetUpper();
-            if( pUp && nullptr != ( pUp = pUp->GetUpper() ) && pUp->IsSctFrame() &&
+            if( pUp && nullptr != ( pUp = pUp->GetUpper() ) && pUp->IsSectionFrame() &&
                 !pUp->IsColLocked() )
                 pUp->InvalidateSize();
         }
@@ -2308,7 +2308,7 @@ SwTwips SwContentFrame::ShrinkFrame( SwTwips nDist, bool bTst, bool bInfo )
             SwTwips nNextHeight = 0;
             // i#94666 if WIDOW_MAGIC was set as height, nDist is wrong, need
             // to take into account all the frames in the section.
-            if (GetUpper()->IsSctFrame()
+            if (GetUpper()->IsSectionFrame()
                 && sw::WIDOW_MAGIC - 20000 - getFrameArea().Top() < nDist)
             {
                 SwFrame *pNxt = GetNext();
@@ -2536,7 +2536,7 @@ void SwContentFrame::UpdateAttr_( const SfxPoolItem* pOld, const SfxPoolItem* pN
                         SwPageFrame* pPg = pNxt->FindPageFrame();
                         pNxt->InvalidatePage( pPg );
                         pNxt->InvalidatePrt_();
-                        if( pNxt->IsSctFrame() )
+                        if( pNxt->IsSectionFrame() )
                         {
                             SwFrame* pCnt = static_cast<SwSectionFrame*>(pNxt)->ContainsAny();
                             if( pCnt )
@@ -2586,7 +2586,7 @@ void SwContentFrame::UpdateAttr_( const SfxPoolItem* pOld, const SfxPoolItem* pN
                         SwPageFrame* pPg = pNxt->FindPageFrame();
                         pNxt->InvalidatePage( pPg );
                         pNxt->InvalidatePrt_();
-                        if( pNxt->IsSctFrame() )
+                        if( pNxt->IsSectionFrame() )
                         {
                             SwFrame* pCnt = static_cast<SwSectionFrame*>(pNxt)->ContainsAny();
                             if( pCnt )
@@ -3078,7 +3078,7 @@ SwTwips SwLayoutFrame::ShrinkFrame( SwTwips nDist, bool bTst, bool bInfo )
         if (IsTabFrame()
             && static_cast<SwTabFrame*>(this)->IsRebuildLastLine()
             && pToShrink == GetUpper()
-            && pToShrink->IsSctFrame()) // not required for page body, unsure about others
+            && pToShrink->IsSectionFrame()) // not required for page body, unsure about others
         {
             SwTwips nUpperMin{0};
             for (SwFrame const* pFrame = pToShrink->GetLower();
@@ -3219,7 +3219,7 @@ void SwLayoutFrame::ChgLowersProp( const Size& rOldSize )
            ( ( IsBodyFrame() && IsInDocBody() && ( !IsInSct() || !FindSctFrame()->IsColLocked() ) ) ||
                 // #i10826# Section frames without columns should not
                 // invalidate all lowers!
-               IsSctFrame() ) )
+               IsSectionFrame() ) )
     {
         // Determine page frame the body frame resp. the section frame belongs to.
         SwPageFrame *pPage = FindPageFrame();
@@ -3229,7 +3229,7 @@ void SwLayoutFrame::ChgLowersProp( const Size& rOldSize )
         // corresponding flags at the page.
         do
         {
-            if( pLowerFrame->IsSctFrame() && static_cast<SwSectionFrame*>(pLowerFrame)->ToMaximize_() )
+            if( pLowerFrame->IsSectionFrame() && static_cast<SwSectionFrame*>(pLowerFrame)->ToMaximize_() )
             {
                 pLowerFrame->InvalidateSize_();
                 pLowerFrame->InvalidatePage( pPage );
@@ -3242,14 +3242,14 @@ void SwLayoutFrame::ChgLowersProp( const Size& rOldSize )
         // If found last lower is a section frame containing no section
         // (section frame isn't valid and will be deleted in the future),
         // travel backwards.
-        while( pLowerFrame->IsSctFrame() && !static_cast<SwSectionFrame*>(pLowerFrame)->GetSection() &&
+        while( pLowerFrame->IsSectionFrame() && !static_cast<SwSectionFrame*>(pLowerFrame)->GetSection() &&
                pLowerFrame->GetPrev() )
             pLowerFrame = pLowerFrame->GetPrev();
         // If found last lower is a section frame, set <pLowerFrame> to its last
         // content, if the section frame is valid and is not sized to maximum.
         // Otherwise set <pLowerFrame> to NULL - In this case body frame only
         //      contains invalid section frames.
-        if( pLowerFrame->IsSctFrame() )
+        if( pLowerFrame->IsSectionFrame() )
             pLowerFrame = static_cast<SwSectionFrame*>(pLowerFrame)->GetSection() &&
                    !static_cast<SwSectionFrame*>(pLowerFrame)->ToMaximize( false ) ?
                    static_cast<SwSectionFrame*>(pLowerFrame)->FindLastContent() : nullptr;
@@ -3605,7 +3605,7 @@ void SwLayoutFrame::ChgLowersProp( const Size& rOldSize )
     }
     else
     {
-        OSL_ENSURE( IsFlyFrame() || IsSctFrame(), "Columns not in fly or section" );
+        OSL_ENSURE( IsFlyFrame() || IsSectionFrame(), "Columns not in fly or section" );
         pColAttr = &GetFormat()->GetCol();
     }
 
@@ -3695,7 +3695,7 @@ void SwLayoutFrame::Format( vcl::RenderContext* /*pRenderContext*/, const SwBord
                 // This TextFrame would like to be a bit bigger
                     nRemaining += static_cast<SwTextFrame*>(pFrame)->GetParHeight()
                                   - fnRect.GetHeight(pFrame->getFramePrintArea());
-                else if( pFrame->IsSctFrame() && static_cast<SwSectionFrame*>(pFrame)->IsUndersized() )
+                else if( pFrame->IsSectionFrame() && static_cast<SwSectionFrame*>(pFrame)->IsUndersized() )
                     nRemaining += static_cast<SwSectionFrame*>(pFrame)->Undersize();
                 pFrame = pFrame->GetNext();
             }
@@ -3957,7 +3957,7 @@ void SwLayoutFrame::FormatWidthCols( const SwBorderAttrs &rAttrs,
         tools::Long nMaximum;
         bool bNoBalance = false;
         SwRectFnSet aRectFnSet(*this);
-        if( IsSctFrame() )
+        if( IsSectionFrame() )
         {
             nMaximum = aRectFnSet.GetHeight(getFrameArea()) - nBorder +
                        aRectFnSet.BottomDist(getFrameArea(), aRectFnSet.GetPrtBottom(*GetUpper()));
@@ -4105,7 +4105,7 @@ void SwLayoutFrame::FormatWidthCols( const SwBorderAttrs &rAttrs,
                 pCol = static_cast<SwLayoutFrame*>(pCol->GetNext());
             }
 
-            if ( bFoundLower || ( IsSctFrame() && static_cast<SwSectionFrame*>(this)->HasFollow() ) )
+            if ( bFoundLower || ( IsSectionFrame() && static_cast<SwSectionFrame*>(this)->HasFollow() ) )
             {
                 SwTwips nMinDiff = ::lcl_CalcMinColDiff( this );
                 // Here we decide if growing is needed - this is the case, if
@@ -4113,7 +4113,7 @@ void SwLayoutFrame::FormatWidthCols( const SwBorderAttrs &rAttrs,
                 // In sections with columns we take into account to set the size
                 // when having a non-empty Follow.
                 if ( nDiff || ::lcl_IsFlyHeightClipped( this ) ||
-                     ( IsSctFrame() && static_cast<SwSectionFrame*>(this)->CalcMinDiff( nMinDiff ) ) )
+                     ( IsSectionFrame() && static_cast<SwSectionFrame*>(this)->CalcMinDiff( nMinDiff ) ) )
                 {
                     tools::Long nPrtHeight = aRectFnSet.GetHeight(getFramePrintArea());
                     // The minimum must not be smaller than our PrtHeight as
@@ -4230,7 +4230,7 @@ void SwLayoutFrame::FormatWidthCols( const SwBorderAttrs &rAttrs,
                             pLow->InvalidatePos_();
                         pCol = static_cast<SwLayoutFrame*>(pCol->GetNext());
                     }
-                    if( IsSctFrame() && static_cast<SwSectionFrame*>(this)->HasFollow() )
+                    if( IsSectionFrame() && static_cast<SwSectionFrame*>(this)->HasFollow() )
                     {
                         // If we created a Follow, we need to give its content
                         // the opportunity to flow back inside the CalcContent
@@ -4251,7 +4251,7 @@ void SwLayoutFrame::FormatWidthCols( const SwBorderAttrs &rAttrs,
     // OD 01.04.2003 #108446# - Don't collect endnotes for sections. Thus, set
     // 2nd parameter to <true>.
     ::CalcContent( this, true );
-    if( IsSctFrame() )
+    if( IsSectionFrame() )
     {
         // OD 14.03.2003 #i11760# - adjust 2nd parameter - true --> true
         setFrameAreaSizeValid(true);

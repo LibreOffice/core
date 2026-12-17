@@ -521,7 +521,7 @@ void SwToContentAnchoredObjectPosition::CalcPosition()
         if ( pUpperOfOrientFrame->IsInSct() )
         {
             const SwSectionFrame* pSctFrame = pUpperOfOrientFrame->FindSctFrame();
-            const bool bIgnoreSection = pUpperOfOrientFrame->IsSctFrame() ||
+            const bool bIgnoreSection = pUpperOfOrientFrame->IsSectionFrame() ||
                                         ( pSctFrame->Lower()->IsColumnFrame() &&
                                           !pSctFrame->Lower()->GetNext() );
             if ( bIgnoreSection )
@@ -861,7 +861,7 @@ void SwToContentAnchoredObjectPosition::CalcPosition()
         if ( pUpperOfOrientFrame->IsInSct() )
         {
             const SwSectionFrame* pSctFrame = pUpperOfOrientFrame->FindSctFrame();
-            const bool bIgnoreSection = pUpperOfOrientFrame->IsSctFrame() ||
+            const bool bIgnoreSection = pUpperOfOrientFrame->IsSectionFrame() ||
                                         ( pSctFrame->Lower()->IsColumnFrame() &&
                                           !pSctFrame->Lower()->GetNext() );
             if ( bIgnoreSection )

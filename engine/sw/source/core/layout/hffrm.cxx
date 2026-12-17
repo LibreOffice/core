@@ -72,7 +72,7 @@ static SwTwips lcl_CalcContentHeight(SwLayoutFrame & frm)
             // This TextFrame would like to be a bit bigger
             nRemaining += nTmp;
         }
-        else if( pFrame->IsSctFrame() && static_cast<SwSectionFrame*>(pFrame)->IsUndersized() )
+        else if( pFrame->IsSectionFrame() && static_cast<SwSectionFrame*>(pFrame)->IsUndersized() )
         {
             nTmp = static_cast<SwSectionFrame*>(pFrame)->Undersize();
             nRemaining += nTmp;
@@ -297,7 +297,7 @@ void SwHeadFootFrame::FormatSize(SwTwips nUL, const SwBorderAttrs * pAttrs)
                         // This TextFrame would like to be a bit bigger
                         nRemaining += static_cast<SwTextFrame*>(pFrame)->GetParHeight()
                             - pFrame->getFramePrintArea().Height();
-                    else if( pFrame->IsSctFrame() &&
+                    else if( pFrame->IsSectionFrame() &&
                              static_cast<SwSectionFrame*>(pFrame)->IsUndersized() )
                         nRemaining += static_cast<SwSectionFrame*>(pFrame)->Undersize();
                     pFrame = pFrame->GetNext();
@@ -349,7 +349,7 @@ void SwHeadFootFrame::FormatSize(SwTwips nUL, const SwBorderAttrs * pAttrs)
                                 }
                                 /* #i3568# Undersized sections need to be
                                    invalidated too. */
-                                else if (pFrame->IsSctFrame())
+                                else if (pFrame->IsSectionFrame())
                                 {
                                     SwSectionFrame * pTmpFrame =
                                         static_cast<SwSectionFrame*>(pFrame);
