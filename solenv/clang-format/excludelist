@@ -2606,7 +2606,6 @@ dbaccess/source/ui/inc/AppElementType.hxx
 dbaccess/source/ui/inc/CollectionView.hxx
 dbaccess/source/ui/inc/ColumnControlWindow.hxx
 dbaccess/source/ui/inc/ConnectionLine.hxx
-dbaccess/source/ui/inc/ConnectionLineAccess.hxx
 dbaccess/source/ui/inc/ConnectionLineData.hxx
 dbaccess/source/ui/inc/DExport.hxx
 dbaccess/source/ui/inc/FieldControls.hxx
@@ -2744,7 +2743,6 @@ dbaccess/source/ui/misc/linkeddocuments.cxx
 dbaccess/source/ui/misc/propertystorage.cxx
 dbaccess/source/ui/misc/singledoccontroller.cxx
 dbaccess/source/ui/querydesign/ConnectionLine.cxx
-dbaccess/source/ui/querydesign/ConnectionLineAccess.cxx
 dbaccess/source/ui/querydesign/ConnectionLineData.cxx
 dbaccess/source/ui/querydesign/JAccess.cxx
 dbaccess/source/ui/querydesign/JoinController.cxx

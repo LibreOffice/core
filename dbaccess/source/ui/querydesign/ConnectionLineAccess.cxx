@@ -28,125 +28,125 @@
 
 namespace dbaui
 {
-    using namespace ::com::sun::star::accessibility;
-    using namespace ::com::sun::star::uno;
-    using namespace ::com::sun::star::lang;
-    using namespace ::com::sun::star;
+using namespace ::com::sun::star::accessibility;
+using namespace ::com::sun::star::uno;
+using namespace ::com::sun::star::lang;
+using namespace ::com::sun::star;
 
-    OConnectionLineAccess::OConnectionLineAccess(OTableConnection* _pLine)
-        : ImplInheritanceHelper(_pLine)
-        ,m_pLine(_pLine)
-    {
-    }
-    void SAL_CALL OConnectionLineAccess::disposing()
-    {
-        m_pLine = nullptr;
-        VCLXAccessibleComponent::disposing();
-    }
+OConnectionLineAccess::OConnectionLineAccess(OTableConnection* _pLine)
+    : ImplInheritanceHelper(_pLine)
+    , m_pLine(_pLine)
+{
+}
 
-    // XAccessibleContext
-    sal_Int64 SAL_CALL OConnectionLineAccess::getAccessibleChildCount(  )
+void SAL_CALL OConnectionLineAccess::disposing()
+{
+    m_pLine = nullptr;
+    VCLXAccessibleComponent::disposing();
+}
+
+// XAccessibleContext
+sal_Int64 SAL_CALL OConnectionLineAccess::getAccessibleChildCount() { return 0; }
+
+rtl::Reference<comphelper::OAccessible> OConnectionLineAccess::GetAccessibleChild(sal_Int64)
+{
+    return {};
+}
+
+sal_Int64 SAL_CALL OConnectionLineAccess::getAccessibleIndexInParent()
+{
+    ::osl::MutexGuard aGuard(m_aMutex);
+    sal_Int64 nIndex = -1;
+    if (m_pLine)
     {
-        return 0;
-    }
-    rtl::Reference<comphelper::OAccessible> OConnectionLineAccess::GetAccessibleChild(sal_Int64)
-    {
-        return {};
-    }
-    sal_Int64 SAL_CALL OConnectionLineAccess::getAccessibleIndexInParent(  )
-    {
-        ::osl::MutexGuard aGuard( m_aMutex  );
-        sal_Int64 nIndex = -1;
-        if( m_pLine )
+        // search the position of our table window in the table window map
+        // TODO JNA Shouldn't nIndex begin at 0?
+        nIndex = m_pLine->GetParent()->GetTabWinMap().size();
+        const auto& rVec = m_pLine->GetParent()->getTableConnections();
+        bool bFound = false;
+        for (auto const& elem : rVec)
         {
-            // search the position of our table window in the table window map
-            // TODO JNA Shouldn't nIndex begin at 0?
-            nIndex = m_pLine->GetParent()->GetTabWinMap().size();
-            const auto& rVec = m_pLine->GetParent()->getTableConnections();
-            bool bFound = false;
-            for (auto const& elem : rVec)
+            if (elem.get() == m_pLine)
             {
-                if (elem.get() == m_pLine)
-                {
-                    bFound = true;
-                    break;
-                }
-                ++nIndex;
+                bFound = true;
+                break;
             }
-            nIndex = bFound ? nIndex : -1;
+            ++nIndex;
         }
-        return nIndex;
+        nIndex = bFound ? nIndex : -1;
     }
-    sal_Int16 SAL_CALL OConnectionLineAccess::getAccessibleRole(  )
+    return nIndex;
+}
+sal_Int16 SAL_CALL OConnectionLineAccess::getAccessibleRole()
+{
+    return AccessibleRole::UNKNOWN; // ? or may be an AccessibleRole::WINDOW
+}
+
+OUString SAL_CALL OConnectionLineAccess::getAccessibleDescription() { return u"Relation"_ustr; }
+
+Reference<XAccessibleRelationSet> SAL_CALL OConnectionLineAccess::getAccessibleRelationSet()
+{
+    ::osl::MutexGuard aGuard(m_aMutex);
+    return this;
+}
+
+// XAccessibleComponent
+Reference<XAccessible>
+    SAL_CALL OConnectionLineAccess::getAccessibleAtPoint(const awt::Point& /*_aPoint*/)
+{
+    return Reference<XAccessible>();
+}
+
+awt::Rectangle OConnectionLineAccess::implGetBounds()
+{
+    tools::Rectangle aRect(m_pLine ? m_pLine->GetBoundingRect() : tools::Rectangle());
+    return awt::Rectangle(aRect.Left(), aRect.Top(), aRect.getOpenWidth(), aRect.getOpenHeight());
+}
+
+// XAccessibleRelationSet
+sal_Int32 SAL_CALL OConnectionLineAccess::getRelationCount() { return 1; }
+
+AccessibleRelation SAL_CALL OConnectionLineAccess::getRelation(sal_Int32 nIndex)
+{
+    ::osl::MutexGuard aGuard(m_aMutex);
+    if (nIndex < 0 || nIndex >= getRelationCount())
+        throw IndexOutOfBoundsException();
+
+    Sequence<Reference<XAccessible>> aSeq;
+    if (m_pLine)
     {
-        return AccessibleRole::UNKNOWN; // ? or may be an AccessibleRole::WINDOW
-    }
-    OUString SAL_CALL OConnectionLineAccess::getAccessibleDescription(  )
-    {
-        return u"Relation"_ustr;
-    }
-    Reference< XAccessibleRelationSet > SAL_CALL OConnectionLineAccess::getAccessibleRelationSet(  )
-    {
-        ::osl::MutexGuard aGuard( m_aMutex  );
-        return this;
-    }
-    // XAccessibleComponent
-    Reference< XAccessible > SAL_CALL OConnectionLineAccess::getAccessibleAtPoint( const awt::Point& /*_aPoint*/ )
-    {
-        return Reference< XAccessible >();
+        aSeq = { m_pLine->GetSourceWin()->GetAccessible(), m_pLine->GetDestWin()->GetAccessible() };
     }
 
-    awt::Rectangle OConnectionLineAccess::implGetBounds()
-    {
-        tools::Rectangle aRect(m_pLine ? m_pLine->GetBoundingRect() : tools::Rectangle());
-        return awt::Rectangle(aRect.Left(),aRect.Top(),aRect.getOpenWidth(),aRect.getOpenHeight());
-    }
+    return AccessibleRelation(AccessibleRelationType_CONTROLLED_BY, aSeq);
+}
 
-    // XAccessibleRelationSet
-    sal_Int32 SAL_CALL OConnectionLineAccess::getRelationCount(  )
-    {
-        return 1;
-    }
-    AccessibleRelation SAL_CALL OConnectionLineAccess::getRelation( sal_Int32 nIndex )
-    {
-        ::osl::MutexGuard aGuard( m_aMutex  );
-        if( nIndex < 0 || nIndex >= getRelationCount() )
-            throw IndexOutOfBoundsException();
+sal_Bool SAL_CALL OConnectionLineAccess::containsRelation(AccessibleRelationType eRelationType)
+{
+    return AccessibleRelationType_CONTROLLED_BY == eRelationType;
+}
 
-        Sequence<Reference<XAccessible>> aSeq;
-        if( m_pLine )
-        {
-            aSeq = { m_pLine->GetSourceWin()->GetAccessible(),
-                     m_pLine->GetDestWin()->GetAccessible() };
-        }
+AccessibleRelation SAL_CALL
+OConnectionLineAccess::getRelationByType(AccessibleRelationType eRelationType)
+{
+    if (AccessibleRelationType_CONTROLLED_BY == eRelationType)
+        return getRelation(0);
+    return AccessibleRelation();
+}
 
-        return AccessibleRelation(AccessibleRelationType_CONTROLLED_BY,aSeq);
-    }
-    sal_Bool SAL_CALL OConnectionLineAccess::containsRelation(AccessibleRelationType eRelationType)
-    {
-        return AccessibleRelationType_CONTROLLED_BY == eRelationType;
-    }
-    AccessibleRelation SAL_CALL OConnectionLineAccess::getRelationByType(AccessibleRelationType eRelationType)
-    {
-        if (AccessibleRelationType_CONTROLLED_BY == eRelationType)
-            return getRelation(0);
-        return AccessibleRelation();
-    }
-    rtl::Reference<comphelper::OAccessible> OTableConnection::CreateAccessible()
-    {
-        return new OConnectionLineAccess(this);
-    }
-    OTableConnection::~OTableConnection()
-    {
-        disposeOnce();
-    }
-    void OTableConnection::dispose()
-    {
-        // clear vector
-        clearLineData();
-        m_pParent.reset();
-        vcl::Window::dispose();
-    }
+rtl::Reference<comphelper::OAccessible> OTableConnection::CreateAccessible()
+{
+    return new OConnectionLineAccess(this);
+}
+OTableConnection::~OTableConnection() { disposeOnce(); }
+
+void OTableConnection::dispose()
+{
+    // clear vector
+    clearLineData();
+    m_pParent.reset();
+    vcl::Window::dispose();
+}
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
