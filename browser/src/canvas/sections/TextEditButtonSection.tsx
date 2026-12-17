@@ -95,7 +95,7 @@ class TextEditButtonSection extends HTMLObjectSection {
     and nobody edits its text. A group, a 3D scene and a chart are of none of those kinds.
   */
   private static isWanted(): boolean {
-    if ((window as any).mode.isDesktop()) return false;
+    if (!window.touch.currentlyUsingTouchscreen()) return false;
     if (!RenderManager.drawsFromObjects()) return false;
     const docType = app.map._docLayer?._docType;
     if (
