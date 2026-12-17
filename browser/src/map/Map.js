@@ -663,7 +663,6 @@ window.L.Map = window.L.Evented.extend({
 			}
 		}
 		this.setLastModDateValue(dateValue);
-		this._modTimeout = setTimeout(window.L.bind(this.updateModificationIndicator, this, -1), timeout);
 	},
 
 	setLastModDateValue: function(dateValue) {
