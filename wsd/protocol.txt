@@ -575,7 +575,7 @@ slidelink list
 slidelink break unit=<slide|section|presentation> id=<id> [deep=<0|1>]
 slidelink update source=<source name> file=<staged name> [time=<source time>]
                  [unit=<slide|section|presentation> id=<id>] [name=<unit name>]
-                 [keep=<0|1>]
+                 [keep=<0|1>] [keepslides=<id>,<id>,...]
 
     Reads the links the document holds to the slides, the sections and the
     whole decks of other documents, refreshes them from a source, and takes a
@@ -610,7 +610,8 @@ slidelink update source=<source name> file=<staged name> [time=<source time>]
                                "parent":"<id>","source":"<source document>",
                                "sourceId":"<id>","name":"<name>",
                                "lastModifiedTime":"<time>","sourceHash":"<hash>",
-                               "master":"<master id>","slides":["<part>",...]},...],
+                               "master":"<master id>","edited":<true|false>,
+                               "slides":["<part>",...]},...],
                      "sources":[{"source":"<source document>","name":"<name>"},...]}
     The links are one flat array in document order: a presentation, then the
     sections it spans, each followed by the slides it spans. The unit says
@@ -640,7 +641,10 @@ slidelink update source=<source name> file=<staged name> [time=<source time>]
     presentation. While it equals the master that slidecontenthashes: reports
     for the source slide, a change of that master page alone reaches the
     slide through its master page, and the update needs no copy of the slide
-    itself. slides lists
+    itself. edited is true for a slide edited in this document after its
+    source slide was last read: an edit keeps the link and marks it, in the
+    undo step of the edit, and an update that reads the slide again takes the
+    mark off. It is false for a section and a presentation. slides lists
     the parts the link spans, in slide order. A page linked to a file by its
     path is no link of this list, since a refresh has no way to reach it. A
     document that links to nothing reports an empty array.
@@ -663,13 +667,13 @@ slidelink update source=<source name> file=<staged name> [time=<source time>]
     slide inserted into a section, removed from it or moved within it ends the
     link of the section, and the section is then left out; undoing the change
     puts it back. A section added to a presentation, taken out of it or moved
-    within it ends the link of the presentation the same way. A slide that an
-    edit took its own link off stays among the slides of its section, and a
+    within it ends the link of the presentation the same way. A slide whose
+    own link was taken off stays among the slides of its section, and a
     section that lost its link stays among the sections of its presentation.
     The kit sends the list on its own, to
     every view of the document, whenever the links listed there change: when a
-    link is made or taken off, when an edit of a linked page or of the slides
-    of a section ends a link, and when an undo or a redo brings it back. A
+    link is made or taken off, when an edit marks a linked page as edited or
+    ends the link of a section, and when an undo or a redo brings it back. A
     client therefore learns of a link that went or came back without asking
     for the list again, and so does every other view of the document,
     whichever view made the change.
@@ -707,9 +711,10 @@ slidelink update source=<source name> file=<staged name> [time=<source time>]
     of its source section, which the file lists among the sections of its
     pages, and holds the slides of that section and no other slide, in that
     order, so slides added to the source section come in, slides taken out of
-    it go, and a slide edited in this document is replaced as well; a client
-    asks the user before it sends this. A slide of a section or a presentation
-    that is left as a slide link is, by its content hash, keeps its part, and
+    it go, and a slide edited in this document whose source slide changed is
+    replaced as well; a client asks the user before it sends this. A slide of
+    a section or a presentation that is left as a slide link is, by its
+    content hash, keeps its part, and
     count is the number of slides that were read. A presentation is read
     whole, every page and every section of the file: a section the file still
     lists is read again in place and keeps its identifier here, a section new
@@ -719,6 +724,12 @@ slidelink update source=<source name> file=<staged name> [time=<source time>]
     a section and a presentation keep the slides and the sections they hold,
     and each slide link they span is read as a slide link is. A client sends
     it when the unit holds the slides its source unit holds now, in that order.
+    keepslides= names, by the parts the link list reports, edited slides of
+    <source name> under the links the update reads, which stay as they are.
+    A kept slide keeps its part and its mark, and its link records its source
+    slide as read. It stands in the place of its source slide, or after the
+    slide before it when the file holds none. count leaves it out. A list
+    that names any other slide is answered kind=keep, and nothing changes.
     The slides keep the design of the source, as a refreshed page does. <unit
     name> is the name the unit has in the source now, percent-encoded, and
     goes with a unit; for a presentation it is the name of the source
@@ -739,12 +750,13 @@ slidelink update source=<source name> file=<staged name> [time=<source time>]
     parts of the slides the file held nothing for.
 
     Errors are reported as
-        error: cmd=slidelink kind=<syntax|notlinked|failed>
+        error: cmd=slidelink kind=<syntax|notlinked|keep|failed>
                [source=<source name>] [unit=<slide|section|presentation> id=<id>]
     where notlinked means no link of the document is to that source, that the
     unit an update names is not linked to it, or that the unit a break names
-    is linked to nothing, and failed means the staged file could not be read,
-    or the view cannot edit. An answer of an update names the source it was
+    is linked to nothing, keep means a slide of keepslides= is not one the
+    update can keep, and failed means the staged file could not be read, or
+    the view cannot edit. An answer of an update names the source it was
     sent for, and an answer of a break or of an update that carries both unit=
     and id= names them as the command spelled them, so that a reader of these
     messages tells the answers of one command of the family from those of

@@ -823,6 +823,16 @@ UnitBase::TestResult UnitSlideLink::testSlideLinkRefresh()
         LOK_ASSERT_EQUAL(std::string("slide"), oneObject->getValue<std::string>("unit"));
         LOK_ASSERT_EQUAL(insertedParts[1], oneObject->getValue<std::string>("id"));
 
+        // A slide nobody edited here is no slide to keep, so an update that names it is refused
+        // as a whole, and the staged file goes with the answer.
+        stageSource(socket, "kept.odp");
+        assertErrorAsWsd(socket,
+                         std::string("slidelink update source=") + EncodedSourceName +
+                             " file=kept.odp keepslides=" + encodeId(parts[0]),
+                         "keep", std::string(" source=") + EncodedSourceName);
+        LOK_ASSERT_MESSAGE("a refused update reads no slide",
+                           parts == getParts(getLinks(socket), 2));
+
         // A slide that is not linked to the source is refreshed from nothing, and
         // the staged file goes with the answer.
         stageSource(socket, "none.odp");
@@ -1132,6 +1142,18 @@ UnitBase::TestResult UnitSlideLink::testSlideLinkErrors()
                          update + " unit=slide id=" + EncodedUnknownId
                              + " id=%7B2F7A9C41-0000-4000-8000-000000000001%7D",
                          "syntax", namedSource + " unit=slide id=" + EncodedUnknownId);
+
+        // keepslides= names the slides to keep by their GUIDs, at least one, and a break keeps
+        // no slide.
+        assertErrorAsWsd(socket, update + " keepslides=", "syntax", namedSource);
+        assertErrorAsWsd(socket, update + " keepslides=slide1", "syntax", namedSource);
+        assertErrorAsWsd(socket, update + " keepslides=" + EncodedUnknownId + ",slide1", "syntax",
+                         namedSource);
+        helpers::assertErrorReply(socket,
+                                  std::string("slidelink break unit=slide id=") + EncodedUnknownId +
+                                      " keepslides=" + EncodedUnknownId,
+                                  "slidelink", "syntax", testname,
+                                  std::string(" unit=slide id=") + EncodedUnknownId);
 
         // None of the failures changed the document, which still holds one
         // slide and no link at all.

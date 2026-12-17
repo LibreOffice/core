@@ -4537,12 +4537,16 @@ struct SlideLinkOptions
     /// as they came.
     std::string encodedTime;
     std::string encodedName;
+    /// The slides an update leaves as they are, a comma separated list of identifiers, as it
+    /// came.
+    std::string encodedKeepSlides;
     bool haveUnit = false;
     bool haveId = false;
     bool haveTime = false;
     bool haveName = false;
     bool haveDeep = false;
     bool haveKeep = false;
+    bool haveKeepSlides = false;
     /// Whether every link beneath the unit comes off with it.
     bool deep = false;
     /// Whether the sections and the presentations keep the slides they hold in an update.
@@ -4592,6 +4596,12 @@ bool readSlideLinkOptions(const StringVector& tokens, std::size_t first,
             if (std::exchange(options.haveName, true))
                 return false;
             options.encodedName = std::move(value);
+        }
+        else if (getTokenString(tokens[i], "keepslides", value))
+        {
+            if (std::exchange(options.haveKeepSlides, true))
+                return false;
+            options.encodedKeepSlides = std::move(value);
         }
         else if (getTokenInteger(tokens[i], "deep", number) && (number == 0 || number == 1))
         {
@@ -4732,13 +4742,13 @@ bool ChildSession::slideLinkUpdate(const StringVector& tokens)
     // refresh, where no unit refreshes every link of the source that is under no other link,
     // and name= the name that unit has in the source now. keep=1 says the file holds single
     // slides, so a section and a presentation keep the slides they hold and the slide links
-    // they span are read.
+    // they span are read. keepslides= names the edited slides that stay as they are.
     SlideLinkOptions options;
     const bool wellFormed = readSlideLinkOptions(tokens, 4, options);
     named += options.named();
 
     // A unit is named by both of its tokens, a name goes with a unit, and deep is a matter of
-    // a break alone, as keep is a matter of an update alone.
+    // a break alone, as keep and keepslides are a matter of an update alone.
     std::string unit;
     std::string id;
     if (!wellFormed || options.haveDeep || options.haveUnit != options.haveId ||
@@ -4752,11 +4762,13 @@ bool ChildSession::slideLinkUpdate(const StringVector& tokens)
     std::string source;
     std::string lastModifiedTime;
     std::string name;
+    std::string keepSlides;
     try
     {
         URI::decode(encodedSource, source);
         URI::decode(options.encodedTime, lastModifiedTime);
         URI::decode(options.encodedName, name);
+        URI::decode(options.encodedKeepSlides, keepSlides);
     }
     catch (const Poco::Exception& exc)
     {
@@ -4774,8 +4786,10 @@ bool ChildSession::slideLinkUpdate(const StringVector& tokens)
     }
 
     // The refreshed links record the time, and a section the name of its source section, and
-    // write them out.
-    if (!isRecordableSourceString(lastModifiedTime) || !isRecordableSourceName(name))
+    // write them out. The slides to keep are named by their GUIDs, at least one.
+    std::vector<std::string> keepGuids;
+    if (!isRecordableSourceString(lastModifiedTime) || !isRecordableSourceName(name) ||
+        (options.haveKeepSlides && !parseSlideGuidList(keepSlides, keepGuids)))
     {
         sendTextFrameAndLogError("error: cmd=slidelink kind=syntax" + named);
         return false;
@@ -4811,19 +4825,24 @@ bool ChildSession::slideLinkUpdate(const StringVector& tokens)
         unit.empty()
             ? getLOKitDocument()->refreshSlideLinks(source.c_str(), url.c_str(),
                                                     lastModifiedTime.c_str(), &notUpdated,
-                                                    options.keep)
-            : getLOKitDocument()->refreshSlideLink(unit.c_str(), id.c_str(), source.c_str(),
-                                                   url.c_str(), lastModifiedTime.c_str(),
-                                                   name.c_str(), &notUpdated, options.keep);
+                                                    options.keep, keepSlides.c_str())
+            : getLOKitDocument()->refreshSlideLink(
+                  unit.c_str(), id.c_str(), source.c_str(), url.c_str(), lastModifiedTime.c_str(),
+                  name.c_str(), &notUpdated, options.keep, keepSlides.c_str());
 
     if (count < 0)
     {
-        // The document reports only that it refreshed nothing. A source no link of the document
-        // is to, or a unit that is not linked to it, is a different matter from a file whose
-        // pages could not be read, and a caller can act on the second one.
-        const bool linked = linksToSource(getSlideLinksJson(), source, unit, id);
-        sendTextFrameAndLogError(std::string("error: cmd=slidelink kind=") +
-                                 (linked ? "failed" : "notlinked") + named);
+        // The document answers COKIT_SLIDE_LINK_KEEP_REFUSED when a slide to keep is not an edited
+        // slide under a link the update reaches: keep. Otherwise it reports only that it refreshed
+        // nothing. A source no link of the document is to, or a unit that is not linked to it, is
+        // a different matter from a file whose pages could not be read, and a caller can act on
+        // the second one.
+        const char* kind = "failed";
+        if (count == COKIT_SLIDE_LINK_KEEP_REFUSED)
+            kind = "keep";
+        else if (!linksToSource(getSlideLinksJson(), source, unit, id))
+            kind = "notlinked";
+        sendTextFrameAndLogError(std::string("error: cmd=slidelink kind=") + kind + named);
         return false;
     }
 
@@ -5117,7 +5136,7 @@ bool ChildSession::slideLinkBreak(const StringVector& tokens)
     std::string unit;
     std::string id;
     if (!wellFormed || options.haveTime || options.haveName || options.haveKeep ||
-        !decodeSlideLinkUnit(options, unit, id))
+        options.haveKeepSlides || !decodeSlideLinkUnit(options, unit, id))
     {
         sendTextFrameAndLogError("error: cmd=slidelink kind=syntax" + named);
         return false;

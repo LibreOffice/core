@@ -3048,10 +3048,10 @@ bool ClientSession::_handleInput(const char *buffer, std::size_t length)
         // A break names its unit by unit= and id=, and may carry deep= as well.
         const bool breaksLink =
             (tokens.size() == 4 || tokens.size() == 5) && tokens.equals(1, "break");
-        // An update may carry optional time=, unit=, id=, name= and keep= tokens besides source=
-        // and file=.
+        // An update may carry optional time=, unit=, id=, name=, keep= and keepslides= tokens
+        // besides source= and file=.
         const bool updatesLinks =
-            tokens.size() >= 4 && tokens.size() <= 9 && tokens.equals(1, "update");
+            tokens.size() >= 4 && tokens.size() <= 10 && tokens.equals(1, "update");
         if (!readsLinks && !breaksLink && !updatesLinks)
         {
             LOG_ERR("Bad syntax for: " << firstLine);
