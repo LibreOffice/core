@@ -55,7 +55,6 @@ public:
     virtual css::accessibility::AccessibleRelation SAL_CALL
     getRelationByType(AccessibleRelationType eRelationType) override;
 
-    /// @throws uno::RuntimeException
     void AddRelation(
         const css::accessibility::AccessibleRelationType eRelationType,
         const css::uno::Sequence<css::uno::Reference<css::accessibility::XAccessible>>& rTargetSet);
