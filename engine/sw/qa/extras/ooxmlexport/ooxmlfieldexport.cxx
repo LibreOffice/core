@@ -9,6 +9,8 @@
 
 #include <swmodeltestbase.hxx>
 
+#include <com/sun/star/text/ControlCharacter.hpp>
+#include <com/sun/star/text/XChapterNumberingSupplier.hpp>
 #include <com/sun/star/text/XDocumentIndex.hpp>
 #include <com/sun/star/text/XTextFieldsSupplier.hpp>
 #include <com/sun/star/text/XTextField.hpp>
@@ -206,6 +208,93 @@ CPPUNIT_TEST_FIXTURE(Test, testTOCFlag_u)
     // FIXME "p[2]" will have to be "p[1]", once the TOC import code is fixed
     // not to insert an empty paragraph before TOC.
     assertXPathContent(pXmlDoc, "/w:document/w:body/w:sdt/w:sdtContent/w:p/w:r[2]/w:instrText", u" TOC \\z \\o \"1-9\" \\u \\h");
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testTOCOutlineLevelCustomStyle)
+{
+    // Given a document with a TOC on outline levels 1-3, where the list of a custom heading
+    // style with outline level 1 becomes the outline numbering, and Heading 1 keeps outline
+    // level 1 from its style:
+    createSwDoc("toc-outline-custom-style.docx");
+    uno::Reference<beans::XPropertySet> xAppendix(
+        getStyles(u"ParagraphStyles"_ustr)->getByName(u"Appendix Heading"_ustr), uno::UNO_QUERY);
+    CPPUNIT_ASSERT_EQUAL(u"Outline"_ustr,
+                         getProperty<OUString>(xAppendix, u"NumberingStyleName"_ustr));
+    saveAndReload(TestFilter::DOCX);
+
+    // Then the TOC field takes all outline levels 1-3, so the field covers the Heading 1
+    // paragraphs too:
+    xmlDocUniquePtr pXmlDoc = parseExport(u"word/document.xml"_ustr);
+    assertXPathContent(pXmlDoc, "/w:document/w:body/w:sdt/w:sdtContent/w:p/w:r[2]/w:instrText",
+                       u" TOC \\o \"1-3\" \\u \\h");
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testTOCOutlineLevelHeadingReplaced)
+{
+    // Given a document where the heading numbering puts a custom style on level 1, so Heading 1
+    // has no outline level and the index leaves its paragraph out, and a TOC on outline
+    // levels 1-3:
+    createSwDoc();
+    uno::Reference<lang::XMultiServiceFactory> xFactory(mxComponent, uno::UNO_QUERY);
+    uno::Reference<style::XStyle> xChapterStyle(
+        xFactory->createInstance(u"com.sun.star.style.ParagraphStyle"_ustr), uno::UNO_QUERY);
+    getStyles(u"ParagraphStyles"_ustr)->insertByName(u"MyChapter"_ustr, uno::Any(xChapterStyle));
+
+    uno::Reference<text::XTextDocument> xTextDocument(mxComponent, uno::UNO_QUERY);
+    uno::Reference<text::XText> xText = xTextDocument->getText();
+    uno::Reference<text::XTextCursor> xCursor = xText->createTextCursor();
+    xText->insertString(xCursor, u"Chapter"_ustr, false);
+    xText->insertControlCharacter(xCursor, text::ControlCharacter::PARAGRAPH_BREAK, false);
+    xText->insertString(xCursor, u"Plain heading"_ustr, false);
+    xText->insertControlCharacter(xCursor, text::ControlCharacter::PARAGRAPH_BREAK, false);
+    xText->insertString(xCursor, u"Section"_ustr, false);
+    uno::Reference<beans::XPropertySet>(getParagraph(1), uno::UNO_QUERY_THROW)
+        ->setPropertyValue(u"ParaStyleName"_ustr, uno::Any(u"MyChapter"_ustr));
+    uno::Reference<beans::XPropertySet>(getParagraph(2), uno::UNO_QUERY_THROW)
+        ->setPropertyValue(u"ParaStyleName"_ustr, uno::Any(u"Heading 1"_ustr));
+    uno::Reference<beans::XPropertySet>(getParagraph(3), uno::UNO_QUERY_THROW)
+        ->setPropertyValue(u"ParaStyleName"_ustr, uno::Any(u"Heading 2"_ustr));
+
+    uno::Reference<text::XChapterNumberingSupplier> xSupplier(mxComponent, uno::UNO_QUERY);
+    uno::Reference<container::XIndexReplace> xOutline = xSupplier->getChapterNumberingRules();
+    uno::Sequence<beans::PropertyValue> aLevelProperties;
+    xOutline->getByIndex(0) >>= aLevelProperties;
+    for (beans::PropertyValue& rProperty : asNonConstRange(aLevelProperties))
+    {
+        if (rProperty.Name == "HeadingStyleName")
+            rProperty.Value <<= u"MyChapter"_ustr;
+    }
+    xOutline->replaceByIndex(0, uno::Any(aLevelProperties));
+    // The Heading Numbering dialog also removes the outline numbering from Heading 1.
+    uno::Reference<beans::XPropertySet> xHeading1(
+        getStyles(u"ParagraphStyles"_ustr)->getByName(u"Heading 1"_ustr), uno::UNO_QUERY);
+    xHeading1->setPropertyValue(u"NumberingStyleName"_ustr, uno::Any(OUString()));
+
+    uno::Reference<text::XDocumentIndex> xIndex(
+        xFactory->createInstance(u"com.sun.star.text.ContentIndex"_ustr), uno::UNO_QUERY);
+    uno::Reference<beans::XPropertySet> xIndexProperties(xIndex, uno::UNO_QUERY_THROW);
+    xIndexProperties->setPropertyValue(u"CreateFromOutline"_ustr, uno::Any(true));
+    xIndexProperties->setPropertyValue(u"Level"_ustr, uno::Any(sal_Int16(3)));
+    xCursor->gotoStart(false);
+    xText->insertTextContent(xCursor, xIndex, false);
+    calcLayout();
+    xIndex->update();
+    OUString aIndexText = xIndex->getAnchor()->getString();
+    CPPUNIT_ASSERT(aIndexText.indexOf("Chapter") != -1);
+    CPPUNIT_ASSERT(aIndexText.indexOf("Section") != -1);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(-1), aIndexText.indexOf("Plain heading"));
+
+    save(TestFilter::DOCX);
+
+    // Then the TOC field has no \o switch, because \o takes Heading 1 whatever its outline
+    // level is. The \t switch lists the styles of the index instead:
+    xmlDocUniquePtr pXmlDoc = parseExport(u"word/document.xml"_ustr);
+    OUString aInstruction = getXPathContent(pXmlDoc, "//w:instrText[starts-with(., ' TOC ')]");
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(-1), aInstruction.indexOf("\\o"));
+    CPPUNIT_ASSERT(aInstruction.indexOf("\\t") != -1);
+    CPPUNIT_ASSERT(aInstruction.indexOf("MyChapter") != -1);
+    CPPUNIT_ASSERT(aInstruction.indexOf("Heading 2") != -1);
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(-1), aInstruction.indexOf("Heading 1"));
 }
 
 CPPUNIT_TEST_FIXTURE(Test, testfdo73596_RunInStyle)

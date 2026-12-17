@@ -2340,6 +2340,15 @@ void AttributeOutputBase::GenerateBookmarksForSequenceField(const SwTextNode& rN
     }
 }
 
+/// Returns k for the built-in paragraph style Heading k, from 1 to 9, and 0 for any other style.
+static sal_uInt16 lcl_GetHeadingNumber(const SwTextFormatColl& rColl)
+{
+    const SwPoolFormatId nPoolId = rColl.GetPoolFormatId();
+    if (nPoolId < SwPoolFormatId::COLL_HEADLINE1 || nPoolId > SwPoolFormatId::COLL_HEADLINE9)
+        return 0;
+    return sal_uInt16(nPoolId - (SwPoolFormatId::COLL_HEADLINE1 - 1));
+}
+
 static auto GetSeparatorForLocale() -> OUString
 {
     switch (sal_uInt16(MsLangId::getSystemLanguage()))
@@ -2521,75 +2530,42 @@ void AttributeOutputBase::StartTOX( const SwSection& rSect )
 
                     if( SwTOXElement::OutlineLevel & pTOX->GetCreateType() )
                     {
-                        // Take the TOC value of the max level to evaluate to as
-                        // the starting point for the \o flag, but reduce it to the
-                        // value of the highest outline level filled by a *standard*
-                        // Heading 1 - 9 style because \o "Builds a table of
-                        // contents from paragraphs formatted with built-in heading
-                        // styles". And afterward fill in any outline styles left
-                        // uncovered by that range to the \t flag
-
-                        // i.e. for
-                        // Heading 1
-                        // Heading 2
-                        // custom-style
-                        // Heading 4
-                        // output
-                        // \o 1-2 \tcustom-style,3,Heading 3,4
-
-                        // Search over all the outline styles used and figure out
-                        // what is the minimum outline level (if any) filled by a
-                        // non-standard style for that level, i.e. ignore headline
-                        // styles 1-9 and find the lowest valid outline level
-                        sal_uInt8 nPosOfLowestNonStandardLvl = MAXLEVEL;
+                        // \o takes each built-in Heading k style at level k, whatever its
+                        // outline level is, and every other style that has an outline level in
+                        // the range. So the range of \o ends below the first Heading k style
+                        // whose outline level is not k. The \t option lists the styles with
+                        // an outline level that the index takes and \o does not.
                         const SwTextFormatColls& rColls = *GetExport().m_rDoc.GetTextFormatColls();
+                        sal_uInt16 nOutlineRange
+                            = std::min<sal_uInt16>(nTOXLvl, WW8ListManager::nMaxLevel);
                         for( n = rColls.size(); n; )
                         {
                             const SwTextFormatColl* pColl = rColls[ --n ];
-                            SwPoolFormatId nPoolId = pColl->GetPoolFormatId();
-                            if (
-                                //Is a Non-Standard Outline Style
-                                (SwPoolFormatId::COLL_HEADLINE1 > nPoolId || SwPoolFormatId::COLL_HEADLINE9 < nPoolId) &&
-                                //Has a valid outline level
-                                (pColl->IsAssignedToListLevelOfOutlineStyle()) &&
-                                // Is less than the lowest known non-standard level
-                                (pColl->GetAssignedOutlineStyleLevel() < nPosOfLowestNonStandardLvl)
-                                )
+                            const sal_uInt16 nHeadingNumber = lcl_GetHeadingNumber(*pColl);
+                            if (nHeadingNumber && nHeadingNumber <= nOutlineRange
+                                && pColl->GetAttrOutlineLevel() != nHeadingNumber)
                             {
-                                nPosOfLowestNonStandardLvl = ::sal::static_int_cast<sal_uInt8>(pColl->GetAssignedOutlineStyleLevel());
+                                nOutlineRange = nHeadingNumber - 1;
                             }
                         }
 
-                        sal_uInt8 nMaxMSAutoEvaluate = nPosOfLowestNonStandardLvl < nTOXLvl ? nPosOfLowestNonStandardLvl : static_cast<sal_uInt8>(nTOXLvl);
+                        if (nOutlineRange)
+                            sStr += "\\o \"1-" + OUString::number(nOutlineRange) + sEntryEnd;
 
-                        //output \o 1-X where X is the highest normal outline style to be included in the toc
-                        if ( nMaxMSAutoEvaluate )
+                        // The outline level attribute is 1-based, and 0 means body text.
+                        for (n = rColls.size(); n; )
                         {
-                            if (nMaxMSAutoEvaluate > WW8ListManager::nMaxLevel)
-                                nMaxMSAutoEvaluate = WW8ListManager::nMaxLevel;
-
-                            sStr += "\\o \"1-" + OUString::number(nMaxMSAutoEvaluate) + sEntryEnd;
-                        }
-
-                        //collect up any other styles in the writer TOC which will
-                        //not already appear in the MS TOC and place then into the
-                        //\t option
-                        if( nMaxMSAutoEvaluate < nTOXLvl )
-                        {
-                            // collect this templates into the \t option
-                            for( n = rColls.size(); n;)
-                            {
-                                const SwTextFormatColl* pColl = rColls[ --n ];
-                                if (!pColl->IsAssignedToListLevelOfOutlineStyle())
-                                    continue;
-                                sal_uInt8 nTestLvl =  ::sal::static_int_cast<sal_uInt8>(pColl->GetAssignedOutlineStyleLevel());
-                                if (nTestLvl < nTOXLvl && nTestLvl >= nMaxMSAutoEvaluate)
-                                {
-                                    if (!sTOption.isEmpty())
-                                        sTOption += tsep;
-                                    sTOption += pColl->GetName().toString() + tsep + OUString::number(nTestLvl + 1);
-                                }
-                            }
+                            const SwTextFormatColl* pColl = rColls[ --n ];
+                            const int nLevel = pColl->GetAttrOutlineLevel();
+                            if (nLevel <= 0 || nLevel > nTOXLvl)
+                                continue;
+                            const sal_uInt16 nHeadingNumber = lcl_GetHeadingNumber(*pColl);
+                            if ((nHeadingNumber ? nHeadingNumber : nLevel) <= nOutlineRange)
+                                continue;
+                            if (!sTOption.isEmpty())
+                                sTOption += tsep;
+                            sTOption += pColl->GetName().toString() + tsep
+                                        + OUString::number(nLevel);
                         }
                     }
 
