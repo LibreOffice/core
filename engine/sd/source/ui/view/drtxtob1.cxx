@@ -455,6 +455,7 @@ void TextObjectBar::Execute(SfxRequest& rReq)
                 SfxBindings& rBindings = mrViewShell.GetViewFrame()->GetBindings();
                 rBindings.Invalidate( FN_NUM_BULLET_ON );
                 rBindings.Invalidate( FN_NUM_NUMBERING_ON );
+                rBindings.Invalidate( FN_SVX_SET_OUTLINE );
             }
             break;
         }

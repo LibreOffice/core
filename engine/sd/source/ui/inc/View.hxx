@@ -21,6 +21,7 @@
 
 #include <config_features.h>
 
+#include <functional>
 #include <memory>
 #include <pres.hxx>
 #include <tools/gen.hxx>
@@ -235,9 +236,19 @@ public:
     virtual bool MarkPoints(const ::tools::Rectangle* pRect, bool bUnmark) override;
     using SdrMarkView::MarkPoints;
 
+    /** Hands the text of every marked object that is not being edited to the function, a
+        table cell at a time. The walk stops as soon as the function returns false. */
+    void ForEachMarkedText(const std::function<bool(::Outliner&)>& rFunction);
+
     bool ShouldToggleOn(
         const bool bBulletOnOffMode,
         const bool bNormalBullet);
+
+    /** Tells whether the text a list command acts on carries bullets or numbering now: the
+        paragraphs of the selection while text is being edited, and the paragraphs of the
+        marked objects otherwise. A paragraph that was switched off keeps its numbering rule,
+        so the rule on its own does not answer this. */
+    bool HasBulletsOrNumbering();
 
     /** change the bullets/numbering of the marked objects
 
@@ -250,11 +261,15 @@ public:
 
         @param pNumRule
         numbering rule which needs to be applied. can be 0.
+
+        @param bSwitchOff
+        true: take the bullets or the numbering away, whatever the paragraphs carry now
     */
     void ChangeMarkedObjectsBulletsNumbering(
         const bool bToggle,
         const bool bHandleBullets,
-        const SvxNumRule* pNumRule);
+        const SvxNumRule* pNumRule,
+        const bool bSwitchOff = false);
 
     void SetPossibilitiesDirty() { m_bPossibilitiesDirty = true; }
     void SetMoveAllowed( bool bSet ) { m_bMoveAllowed = bSet; }

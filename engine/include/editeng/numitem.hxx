@@ -293,6 +293,10 @@ public:
     void                    SetLevel(sal_uInt16 nLevel, const SvxNumberFormat& rFmt, bool bIsValid = true);
     void                    SetLevel(sal_uInt16 nLevel, const SvxNumberFormat* pFmt);
 
+    // Tells whether the rule draws a bullet on one level and a number on another. Such a rule
+    // is an outline rather than a plain list that is all bullets or all numbers.
+    bool                    IsMixed() const;
+
     bool                    IsContinuousNumbering()const
                                             {return bContinuousNumbering;}
     void                    SetContinuousNumbering(bool bSet)

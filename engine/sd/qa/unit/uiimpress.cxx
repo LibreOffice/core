@@ -52,6 +52,7 @@
 #include <com/sun/star/drawing/XMasterPageTarget.hpp>
 #include <com/sun/star/style/ParagraphAdjust.hpp>
 #include <com/sun/star/style/XStyleFamiliesSupplier.hpp>
+#include <com/sun/star/style/NumberingType.hpp>
 #include <com/sun/star/table/XColumnRowRange.hpp>
 #include <com/sun/star/table/XMergeableCell.hpp>
 #include <com/sun/star/text/GraphicCrop.hpp>
@@ -90,6 +91,8 @@
 #include <svx/f3dchild.hxx>
 #include <svx/hlnkitem.hxx>
 #include <svx/svxids.hrc>
+#include <vcl/filter/PDFiumLibrary.hxx>
+#include <editeng/editeng.hxx>
 #include <svx/documentbullets.hxx>
 #include <svx/svdoashp.hxx>
 #include <svx/scene3d.hxx>
@@ -10372,6 +10375,364 @@ CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testGrowFontSizeUndoInOneStep)
     const std::vector<sal_uInt32> aUndoneHeights = getFontHeights();
     for (size_t i = 0; i < aPortions.size(); ++i)
         CPPUNIT_ASSERT_EQUAL(aOriginalHeights[i], aUndoneHeights[i]);
+}
+
+namespace
+{
+// The pressed state the toolbar draws for one of the list buttons.
+bool lcl_IsButtonPressed(SfxBindings& rBindings, sal_uInt16 nSlot)
+{
+    std::unique_ptr<SfxPoolItem> pState;
+    rBindings.Invalidate(nSlot);
+    rBindings.Update(nSlot);
+    rBindings.QueryState(nSlot, pState);
+    CPPUNIT_ASSERT(pState);
+    return static_cast<SfxBoolItem*>(pState.get())->GetValue();
+}
+}
+
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testOutlineFormatPresetReachesTheText)
+{
+    // A preset picked from the outline format gallery is applied to the text being edited.
+    createSdImpressDoc();
+    auto pDoc = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    sd::ViewShell* pViewShell = pDoc->GetDocShell()->GetViewShell();
+    pViewShell->GetActualPage()->SetAutoLayout(AUTOLAYOUT_TITLE_CONTENT, true);
+    SdrView* pView = pViewShell->GetView();
+
+    insertStringToObject(1, u"Item", /*bUseEscape*/ false);
+    OutlinerView* pOlView = pView->GetTextEditOutlinerView();
+    CPPUNIT_ASSERT(pOlView);
+
+    // The seventh preset of the gallery numbers every level and puts the numbers of the levels
+    // above a level in front of its own.
+    dispatchCommand(mxComponent, u".uno:SetOutline"_ustr,
+                    { comphelper::makePropertyValue(u"SetOutline"_ustr, sal_Int32(7)) });
+
+    const SvxNumRule& rNumRule
+        = pOlView->GetOutliner().GetParaAttribs(0).Get(EE_PARA_NUMBULLET).GetNumRule();
+    CPPUNIT_ASSERT_EQUAL(sal_uInt8(1), rNumRule.GetLevel(0).GetIncludeUpperLevels());
+    CPPUNIT_ASSERT(rNumRule.GetLevel(1).GetIncludeUpperLevels() > 1);
+}
+
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testOutlineButtonAppliesAndRemovesTheDefaultPreset)
+{
+    // The outline button names no preset, so it applies the default one, and a second press
+    // takes the numbering away again.
+    createSdImpressDoc();
+    auto pDoc = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    sd::ViewShell* pViewShell = pDoc->GetDocShell()->GetViewShell();
+    pViewShell->GetActualPage()->SetAutoLayout(AUTOLAYOUT_TITLE_CONTENT, true);
+    SdrView* pView = pViewShell->GetView();
+
+    insertStringToObject(1, u"Item", /*bUseEscape*/ false);
+    OutlinerView* pOlView = pView->GetTextEditOutlinerView();
+    CPPUNIT_ASSERT(pOlView);
+    Outliner& rOutliner = pOlView->GetOutliner();
+
+    // The outermost level of a presentation starts out drawing a bullet.
+    CPPUNIT_ASSERT_EQUAL(SVX_NUM_CHAR_SPECIAL,
+                         rOutliner.GetParaAttribs(0)
+                             .Get(EE_PARA_NUMBULLET)
+                             .GetNumRule()
+                             .GetLevel(0)
+                             .GetNumberingType());
+
+    dispatchCommand(mxComponent, u".uno:SetOutline"_ustr, {});
+    CPPUNIT_ASSERT(SVX_NUM_CHAR_SPECIAL
+                   != rOutliner.GetParaAttribs(0)
+                          .Get(EE_PARA_NUMBULLET)
+                          .GetNumRule()
+                          .GetLevel(0)
+                          .GetNumberingType());
+
+    dispatchCommand(mxComponent, u".uno:SetOutline"_ustr, {});
+    CPPUNIT_ASSERT_EQUAL(sal_Int16(-1), rOutliner.GetDepth(0));
+}
+
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testOutlineButtonStaysPressedWhileThePresetIsOn)
+{
+    // The outline button is pressed while the text carries an outline preset, in the same way
+    // as the bullet and the number buttons beside it.
+    createSdImpressDoc();
+    auto pDoc = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    sd::ViewShell* pViewShell = pDoc->GetDocShell()->GetViewShell();
+    pViewShell->GetActualPage()->SetAutoLayout(AUTOLAYOUT_TITLE_CONTENT, true);
+
+    insertStringToObject(1, u"Item", /*bUseEscape*/ false);
+    SfxBindings& rBindings = pViewShell->GetViewFrame()->GetBindings();
+
+    // Plain bullet text carries no preset, so the button is not pressed.
+    CPPUNIT_ASSERT(!lcl_IsButtonPressed(rBindings, FN_SVX_SET_OUTLINE));
+
+    dispatchCommand(mxComponent, u".uno:SetOutline"_ustr,
+                    { comphelper::makePropertyValue(u"SetOutline"_ustr, sal_Int32(7)) });
+
+    CPPUNIT_ASSERT(lcl_IsButtonPressed(rBindings, FN_SVX_SET_OUTLINE));
+}
+
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testTheOutlineAndNumberButtonsAreBothPressed)
+{
+    // The first preset draws a number on its upper levels and a bullet on its lowest one. The
+    // number button reports the number the paragraph at the cursor carries, and the outline
+    // button is pressed beside it, because the rule as a whole is an outline.
+    createSdImpressDoc();
+    auto pDoc = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    sd::ViewShell* pViewShell = pDoc->GetDocShell()->GetViewShell();
+    pViewShell->GetActualPage()->SetAutoLayout(AUTOLAYOUT_TITLE_CONTENT, true);
+
+    insertStringToObject(1, u"Item", /*bUseEscape*/ false);
+    SfxBindings& rBindings = pViewShell->GetViewFrame()->GetBindings();
+
+    dispatchCommand(mxComponent, u".uno:SetOutline"_ustr,
+                    { comphelper::makePropertyValue(u"SetOutline"_ustr, sal_Int32(1)) });
+
+    CPPUNIT_ASSERT(lcl_IsButtonPressed(rBindings, FN_SVX_SET_OUTLINE));
+    CPPUNIT_ASSERT(lcl_IsButtonPressed(rBindings, FN_NUM_NUMBERING_ON));
+    CPPUNIT_ASSERT(!lcl_IsButtonPressed(rBindings, FN_NUM_BULLET_ON));
+}
+
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testTheOutlineButtonIsPressedForAMixedRuleWithNoPreset)
+{
+    // A rule that numbers one level and draws bullets on the rest is an outline, even when it
+    // matches none of the presets, which is what a presentation from another program brings in.
+    createSdImpressDoc();
+    auto pDoc = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    sd::ViewShell* pViewShell = pDoc->GetDocShell()->GetViewShell();
+    pViewShell->GetActualPage()->SetAutoLayout(AUTOLAYOUT_TITLE_CONTENT, true);
+
+    uno::Reference<style::XStyleFamiliesSupplier> xSupplier(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<container::XNameAccess> xFamilies(xSupplier->getStyleFamilies());
+    uno::Reference<container::XNameAccess> xDefault(xFamilies->getByName(u"Default"_ustr),
+                                                    uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xOutline1(xDefault->getByName(u"outline1"_ustr),
+                                                  uno::UNO_QUERY_THROW);
+    uno::Reference<container::XIndexReplace> xRules(
+        xOutline1->getPropertyValue(u"NumberingRules"_ustr), uno::UNO_QUERY_THROW);
+
+    uno::Sequence<beans::PropertyValue> aLevel;
+    xRules->getByIndex(0) >>= aLevel;
+    comphelper::SequenceAsHashMap aMap(aLevel);
+    aMap[u"NumberingType"_ustr] <<= sal_Int16(style::NumberingType::ARABIC);
+    xRules->replaceByIndex(0, uno::Any(aMap.getAsConstPropertyValueList()));
+    xOutline1->setPropertyValue(u"NumberingRules"_ustr, uno::Any(xRules));
+
+    insertStringToObject(1, u"Item", /*bUseEscape*/ false);
+    SfxBindings& rBindings = pViewShell->GetViewFrame()->GetBindings();
+
+    CPPUNIT_ASSERT(lcl_IsButtonPressed(rBindings, FN_SVX_SET_OUTLINE));
+    CPPUNIT_ASSERT(lcl_IsButtonPressed(rBindings, FN_NUM_NUMBERING_ON));
+    CPPUNIT_ASSERT(!lcl_IsButtonPressed(rBindings, FN_NUM_BULLET_ON));
+}
+
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testOutlineComesOffFromALevelThatDrawsABullet)
+{
+    // The first preset draws a bullet on its lowest level. A second press takes the numbering
+    // away from there too, not only from a level that shows a number.
+    createSdImpressDoc();
+    auto pDoc = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    sd::ViewShell* pViewShell = pDoc->GetDocShell()->GetViewShell();
+    pViewShell->GetActualPage()->SetAutoLayout(AUTOLAYOUT_TITLE_CONTENT, true);
+    SdrView* pView = pViewShell->GetView();
+
+    insertStringToObject(1, u"Item", /*bUseEscape*/ false);
+    dispatchCommand(mxComponent, u".uno:SetOutline"_ustr, {});
+
+    OutlinerView* pOlView = pView->GetTextEditOutlinerView();
+    CPPUNIT_ASSERT(pOlView);
+    Outliner& rOutliner = pOlView->GetOutliner();
+
+    // Walk in until the cursor sits on a level the preset draws a bullet on.
+    const SvxNumRule& rRule = rOutliner.GetParaAttribs(0).Get(EE_PARA_NUMBULLET).GetNumRule();
+    sal_Int16 nBulletLevel = -1;
+    for (sal_uInt16 nLevel = 0; nLevel < rRule.GetLevelCount(); ++nLevel)
+    {
+        if (rRule.GetLevel(nLevel).GetNumberingType() == SVX_NUM_CHAR_SPECIAL)
+        {
+            nBulletLevel = nLevel;
+            break;
+        }
+    }
+    CPPUNIT_ASSERT_MESSAGE("the first preset should draw a bullet somewhere", nBulletLevel > 0);
+
+    // A fresh paragraph, because Tab moves a paragraph in only from its start.
+    typeKey(pDoc, KEY_RETURN);
+    for (sal_Int16 nStep = 0; nStep < nBulletLevel; ++nStep)
+        typeKey(pDoc, KEY_TAB);
+    typeString(pDoc, u"Deep");
+    CPPUNIT_ASSERT_EQUAL(nBulletLevel, rOutliner.GetDepth(1));
+
+    dispatchCommand(mxComponent, u".uno:SetOutline"_ustr, {});
+    CPPUNIT_ASSERT_EQUAL(sal_Int16(-1), rOutliner.GetDepth(1));
+}
+
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testOutlineGoesBackOnAfterItWasTakenOff)
+{
+    // Taking the outline off leaves an outline rule behind, here the master's own, so the
+    // press after that has to put the outline back on rather than take it away again.
+    createSdImpressDoc();
+    auto pDoc = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    sd::ViewShell* pViewShell = pDoc->GetDocShell()->GetViewShell();
+    pViewShell->GetActualPage()->SetAutoLayout(AUTOLAYOUT_TITLE_CONTENT, true);
+    SdrView* pView = pViewShell->GetView();
+
+    // The outermost level of the master counts, and the levels below it draw bullets, which
+    // makes the master's own rule an outline.
+    uno::Reference<style::XStyleFamiliesSupplier> xSupplier(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<container::XNameAccess> xFamilies(xSupplier->getStyleFamilies());
+    uno::Reference<container::XNameAccess> xDefault(xFamilies->getByName(u"Default"_ustr),
+                                                    uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xOutline1(xDefault->getByName(u"outline1"_ustr),
+                                                  uno::UNO_QUERY_THROW);
+    uno::Reference<container::XIndexReplace> xRules(
+        xOutline1->getPropertyValue(u"NumberingRules"_ustr), uno::UNO_QUERY_THROW);
+    uno::Sequence<beans::PropertyValue> aLevel;
+    xRules->getByIndex(0) >>= aLevel;
+    comphelper::SequenceAsHashMap aMap(aLevel);
+    aMap[u"NumberingType"_ustr] <<= sal_Int16(style::NumberingType::ARABIC);
+    xRules->replaceByIndex(0, uno::Any(aMap.getAsConstPropertyValueList()));
+    xOutline1->setPropertyValue(u"NumberingRules"_ustr, uno::Any(xRules));
+
+    insertStringToObject(1, u"Item", /*bUseEscape*/ false);
+    OutlinerView* pOlView = pView->GetTextEditOutlinerView();
+    CPPUNIT_ASSERT(pOlView);
+    Outliner& rOutliner = pOlView->GetOutliner();
+    SfxBindings& rBindings = pViewShell->GetViewFrame()->GetBindings();
+
+    // The text shows the master's outline from the start, so the button is pressed and the
+    // first press is the one that takes the outline away.
+    CPPUNIT_ASSERT(lcl_IsButtonPressed(rBindings, FN_SVX_SET_OUTLINE));
+
+    dispatchCommand(mxComponent, u".uno:SetOutline"_ustr, {});
+    CPPUNIT_ASSERT_EQUAL(sal_Int16(-1), rOutliner.GetDepth(0));
+    // The rule the paragraph falls back on is still an outline, and the button is not
+    // pressed all the same.
+    CPPUNIT_ASSERT(!lcl_IsButtonPressed(rBindings, FN_SVX_SET_OUTLINE));
+
+    dispatchCommand(mxComponent, u".uno:SetOutline"_ustr, {});
+    CPPUNIT_ASSERT_EQUAL(sal_Int16(0), rOutliner.GetDepth(0));
+    CPPUNIT_ASSERT(lcl_IsButtonPressed(rBindings, FN_SVX_SET_OUTLINE));
+}
+
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testTheNumberButtonTakesTheListOffAnOutline)
+{
+    // The number button reports the paragraph at the cursor even where the rule is an outline,
+    // so a press there takes the list off that paragraph, as it does on a plain numbered list.
+    createSdImpressDoc();
+    auto pDoc = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    sd::ViewShell* pViewShell = pDoc->GetDocShell()->GetViewShell();
+    pViewShell->GetActualPage()->SetAutoLayout(AUTOLAYOUT_TITLE_CONTENT, true);
+    SdrView* pView = pViewShell->GetView();
+
+    insertStringToObject(1, u"Item", /*bUseEscape*/ false);
+    OutlinerView* pOlView = pView->GetTextEditOutlinerView();
+    CPPUNIT_ASSERT(pOlView);
+    Outliner& rOutliner = pOlView->GetOutliner();
+    SfxBindings& rBindings = pViewShell->GetViewFrame()->GetBindings();
+
+    // The first preset numbers the upper levels and draws a bullet on the lowest one.
+    dispatchCommand(mxComponent, u".uno:SetOutline"_ustr,
+                    { comphelper::makePropertyValue(u"SetOutline"_ustr, sal_Int32(1)) });
+    CPPUNIT_ASSERT(lcl_IsButtonPressed(rBindings, FN_SVX_SET_OUTLINE));
+    CPPUNIT_ASSERT(lcl_IsButtonPressed(rBindings, FN_NUM_NUMBERING_ON));
+
+    dispatchCommand(mxComponent, u".uno:DefaultNumbering"_ustr, {});
+
+    // The paragraph carries no list any more, so neither button is pressed.
+    CPPUNIT_ASSERT_EQUAL(sal_Int16(-1), rOutliner.GetDepth(0));
+    CPPUNIT_ASSERT(!lcl_IsButtonPressed(rBindings, FN_NUM_NUMBERING_ON));
+    CPPUNIT_ASSERT(!lcl_IsButtonPressed(rBindings, FN_SVX_SET_OUTLINE));
+}
+
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testSublevelNumberReachesThePdf)
+{
+    // The number a reader sees on paper is the one the slide shows, sublevels and all.
+    std::shared_ptr<vcl::pdf::PDFium> pPDFium = vcl::pdf::PDFiumLibrary::get();
+    if (!pPDFium)
+        return;
+
+    createSdImpressDoc();
+    auto pDoc = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    sd::ViewShell* pViewShell = pDoc->GetDocShell()->GetViewShell();
+    pViewShell->GetActualPage()->SetAutoLayout(AUTOLAYOUT_TITLE_CONTENT, true);
+
+    insertStringToObject(1, u"One", /*bUseEscape*/ false);
+    // The seventh preset numbers every level and puts the levels above a level in front of it.
+    dispatchCommand(mxComponent, u".uno:SetOutline"_ustr,
+                    { comphelper::makePropertyValue(u"SetOutline"_ustr, sal_Int32(7)) });
+
+    // A second item one level in, so the slide shows a number that carries its parent.
+    typeKey(pDoc, KEY_RETURN);
+    typeKey(pDoc, KEY_TAB);
+    typeString(pDoc, u"Two");
+    typeKey(pDoc, KEY_ESCAPE);
+    typeKey(pDoc, KEY_ESCAPE);
+
+    uno::Reference<frame::XStorable> xStorable(mxComponent, uno::UNO_QUERY_THROW);
+    xStorable->storeToURL(maTempFile.GetURL(),
+                          comphelper::InitPropertySequence(
+                              { { u"FilterName"_ustr, uno::Any(u"impress_pdf_Export"_ustr) } }));
+
+    std::unique_ptr<vcl::pdf::PDFiumDocument> pPdfDocument = parsePDFExport();
+    CPPUNIT_ASSERT(pPdfDocument);
+    CPPUNIT_ASSERT_EQUAL(1, pPdfDocument->getPageCount());
+    std::unique_ptr<vcl::pdf::PDFiumPage> pPdfPage = pPdfDocument->openPage(/*nIndex=*/0);
+    CPPUNIT_ASSERT(pPdfPage);
+    std::unique_ptr<vcl::pdf::PDFiumTextPage> pPdfTextPage = pPdfPage->getTextPage();
+    CPPUNIT_ASSERT(pPdfTextPage);
+
+    OUString aAllText;
+    for (int i = 0; i < pPdfPage->getObjectCount(); ++i)
+        aAllText += pPdfPage->getObject(i)->getText(pPdfTextPage);
+
+    CPPUNIT_ASSERT_MESSAGE(OUStringToOString(aAllText, RTL_TEXTENCODING_UTF8).getStr(),
+                           aAllText.indexOf(u"1.1") >= 0);
+}
+
+CPPUNIT_TEST_FIXTURE(SdUiImpressTest, testMasterOutlineStyleNumbersTheSlideText)
+{
+    // The numbering is set up once in the master's outline style, and the text already on the
+    // slide picks it up.
+    createSdImpressDoc();
+    auto pDoc = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    sd::ViewShell* pViewShell = pDoc->GetDocShell()->GetViewShell();
+    pViewShell->GetActualPage()->SetAutoLayout(AUTOLAYOUT_TITLE_CONTENT, true);
+
+    insertStringToObject(1, u"One", /*bUseEscape*/ false);
+    typeKey(pDoc, KEY_RETURN);
+    typeKey(pDoc, KEY_TAB);
+    typeString(pDoc, u"Two");
+
+    uno::Reference<container::XNameAccess> xStyles(
+        mxComponent.queryThrow<style::XStyleFamiliesSupplier>()
+            ->getStyleFamilies()
+            ->getByName(u"Default"_ustr),
+        uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xOutline1(xStyles->getByName(u"outline1"_ustr),
+                                                  uno::UNO_QUERY_THROW);
+    uno::Reference<container::XIndexReplace> xRules(
+        xOutline1->getPropertyValue(u"NumberingRules"_ustr), uno::UNO_QUERY_THROW);
+    for (sal_Int32 nLevel = 0; nLevel < 2; ++nLevel)
+    {
+        uno::Sequence<beans::PropertyValue> aLevel;
+        xRules->getByIndex(nLevel) >>= aLevel;
+        for (auto& rProp : asNonConstRange(aLevel))
+        {
+            if (rProp.Name == "NumberingType")
+                rProp.Value <<= sal_Int16(style::NumberingType::ARABIC);
+            else if (rProp.Name == "ParentNumbering")
+                rProp.Value <<= sal_Int16(nLevel + 1);
+        }
+        xRules->replaceByIndex(nLevel, uno::Any(aLevel));
+    }
+    xOutline1->setPropertyValue(u"NumberingRules"_ustr, uno::Any(xRules));
+    Scheduler::ProcessEventsToIdle();
+
+    OutlinerView* pOlView = pViewShell->GetView()->GetTextEditOutlinerView();
+    CPPUNIT_ASSERT(pOlView);
+    const EditEngine& rEditEngine = pOlView->GetOutliner().GetEditEngine();
+    CPPUNIT_ASSERT_EQUAL(u"1"_ustr, rEditEngine.GetBulletText(0));
+    CPPUNIT_ASSERT_EQUAL(u"1.1"_ustr, rEditEngine.GetBulletText(1));
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();

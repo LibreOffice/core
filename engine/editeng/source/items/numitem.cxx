@@ -1045,6 +1045,21 @@ void SvxNumRule::SetLevel(sal_uInt16 nLevel, const SvxNumberFormat* pFmt)
     }
 }
 
+bool SvxNumRule::IsMixed() const
+{
+    bool bHasNumber = false;
+    bool bHasBullet = false;
+    for (sal_uInt16 nLevel = 0; nLevel < nLevelCount; ++nLevel)
+    {
+        const SvxNumType eType = GetLevel(nLevel).GetNumberingType();
+        if (eType == SVX_NUM_CHAR_SPECIAL || eType == SVX_NUM_BITMAP)
+            bHasBullet = true;
+        else if (eType != SVX_NUM_NUMBER_NONE)
+            bHasNumber = true;
+    }
+    return bHasNumber && bHasBullet;
+}
+
 OUString SvxNumRule::MakeNumString( const SvxNodeNum& rNum ) const
 {
     OUStringBuffer aStr;

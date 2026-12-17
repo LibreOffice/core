@@ -93,7 +93,7 @@ rtl::Reference<FuPoor> FuBulletAndPosition::Create( ViewShell& rViewSh, ::sd::Wi
 void FuBulletAndPosition::DoExecute( SfxRequest& rReq )
 {
     const sal_uInt16 nSId = rReq.GetSlot();
-    if ( nSId == FN_SVX_SET_BULLET || nSId == FN_SVX_SET_NUMBER )
+    if (nSId == FN_SVX_SET_BULLET || nSId == FN_SVX_SET_NUMBER || nSId == FN_SVX_SET_OUTLINE)
     {
         SetCurrentBulletsNumbering(rReq);
         return;
@@ -154,7 +154,7 @@ void FuBulletAndPosition::SetCurrentBulletsNumbering(SfxRequest& rReq)
         return;
 
     const sal_uInt16 nSId = rReq.GetSlot();
-    if ( nSId != FN_SVX_SET_BULLET && nSId != FN_SVX_SET_NUMBER )
+    if (nSId != FN_SVX_SET_BULLET && nSId != FN_SVX_SET_NUMBER && nSId != FN_SVX_SET_OUTLINE)
     {
         // unexpected SfxRequest
         return;
@@ -174,7 +174,11 @@ void FuBulletAndPosition::SetCurrentBulletsNumbering(SfxRequest& rReq)
                                     && !pCharacterItem->GetValue().isEmpty();
     const bool bDocumentGraphic = nSId == FN_SVX_SET_BULLET && pGraphicItem;
 
-    if (!pIndexItem && !bDocumentCharacter && !bDocumentGraphic)
+    // A click on the outline button itself names no preset. It applies the first one, and
+    // takes the numbering away again when the text already carries it.
+    const bool bOutlineDefault = nSId == FN_SVX_SET_OUTLINE && !pIndexItem;
+
+    if (!pIndexItem && !bDocumentCharacter && !bDocumentGraphic && !bOutlineDefault)
     {
         rReq.Done();
         return;
@@ -211,7 +215,7 @@ void FuBulletAndPosition::SetCurrentBulletsNumbering(SfxRequest& rReq)
     }
 
     sal_uInt16 nIdx = 0;
-    bool bToggle = false;
+    bool bToggle = bOutlineDefault;
     if (pIndexItem)
     {
         nIdx = pIndexItem->GetValue();
@@ -227,15 +231,28 @@ void FuBulletAndPosition::SetCurrentBulletsNumbering(SfxRequest& rReq)
     TypedWhichId<SvxNumBulletItem> nNumItemId = SID_ATTR_NUMBERING_RULE;
     const SfxPoolItem* pTmpItem = GetNumBulletItem( aNewAttr, nNumItemId );
     std::unique_ptr<SvxNumRule> pNumRule;
+    bool bSwitchOff = false;
     if ( pTmpItem )
     {
         pNumRule.reset(new SvxNumRule(static_cast<const SvxNumBulletItem*>(pTmpItem)->GetNumRule()));
 
+        // An outline draws a number on one level and a bullet on another. Switching one off
+        // leaves its rule on the paragraphs, so the text shows an outline only while its
+        // paragraphs carry a list as well.
+        const bool bOutlineOn = pNumRule->IsMixed() && mpView->HasBulletsOrNumbering();
+
+        // A plain click on the outline button takes the outline away at whatever level the
+        // cursor sits on.
+        bSwitchOff = bOutlineDefault && bOutlineOn;
+
         // get numbering rule corresponding to <nIdx> and apply the needed number formats to <pNumRule>
-        NBOTypeMgrBase* pNumRuleMgr =
-            NBOutlineTypeMgrFact::CreateInstance(
-                nSId == FN_SVX_SET_BULLET ? NBOType::Bullets : NBOType::Numbering );
-        if ( pNumRuleMgr )
+        NBOType eNBOType = NBOType::Numbering;
+        if (nSId == FN_SVX_SET_BULLET)
+            eNBOType = NBOType::Bullets;
+        else if (nSId == FN_SVX_SET_OUTLINE)
+            eNBOType = NBOType::Outline;
+        NBOTypeMgrBase* pNumRuleMgr = NBOutlineTypeMgrFact::CreateInstance(eNBOType);
+        if ( pNumRuleMgr && !bSwitchOff )
         {
             sal_uInt16 nActNumLvl = sal_uInt16(0xFFFF);
             if(const SfxUInt16Item* pNumLevelItem = aNewAttr.GetItemIfSet(SID_PARAM_CUR_NUM_LEVEL, false))
@@ -266,9 +283,10 @@ void FuBulletAndPosition::SetCurrentBulletsNumbering(SfxRequest& rReq)
                     break;
                 }
             }
-            else if (nSId == FN_SVX_SET_BULLET && bToggle && nIdx == 0)
+            else if (bToggle && nIdx == 0 && (nSId == FN_SVX_SET_BULLET || bOutlineDefault))
             {
-                // for toggling bullets get default numbering rule
+                // A button that toggles carries no preset of its own, so it takes the one the
+                // user has as a default.
                 pNumRuleMgr->ApplyNumRule( aTmpRule, nIdx, nActNumLvl, true );
             }
             else
@@ -319,14 +337,20 @@ void FuBulletAndPosition::SetCurrentBulletsNumbering(SfxRequest& rReq)
 
     if ( pOLV )
     {
-        pOLV->ToggleBulletsNumbering( bToggle, nSId == FN_SVX_SET_BULLET, bInMasterView ? nullptr : pNumRule.get() );
+        if ( bSwitchOff )
+            pOLV->SwitchOffBulletsNumbering( true );
+        else
+            pOLV->ToggleBulletsNumbering( bToggle, nSId == FN_SVX_SET_BULLET,
+                                          bInMasterView ? nullptr : pNumRule.get() );
     }
     else
     {
-        mpView->ChangeMarkedObjectsBulletsNumbering( bToggle, nSId == FN_SVX_SET_BULLET, bInMasterView ? nullptr : pNumRule.get() );
+        mpView->ChangeMarkedObjectsBulletsNumbering( bToggle, nSId == FN_SVX_SET_BULLET,
+                                                     bInMasterView ? nullptr : pNumRule.get(),
+                                                     bSwitchOff );
     }
 
-    if (bInMasterView && pNumRule)
+    if (bInMasterView && pNumRule && !bSwitchOff)
     {
         SfxItemSetFixed<EE_ITEMS_START, EE_ITEMS_END> aSetAttr( mrViewShell.GetPool() );
         aSetAttr.Put(SvxNumBulletItem( *pNumRule, nNumItemId ));

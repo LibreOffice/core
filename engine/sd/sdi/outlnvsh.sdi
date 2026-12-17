@@ -189,6 +189,10 @@ interface OutlineView
     [
         ExecMethod = FuTemporaryModify ;
     ]
+    FN_SVX_SET_OUTLINE
+    [
+        ExecMethod = FuTemporaryModify ;
+    ]
     FN_BUL_GET_DOC_BULLETS
     [
         StateMethod = GetAttrState;

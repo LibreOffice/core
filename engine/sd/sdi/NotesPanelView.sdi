@@ -159,6 +159,10 @@ interface NotesPanelView
     [
         ExecMethod = FuTemporaryModify ;
     ]
+    FN_SVX_SET_OUTLINE
+    [
+        ExecMethod = FuTemporaryModify ;
+    ]
     FN_NUM_BULLET_ON
     [
         ExecMethod = FuTemporaryModify;

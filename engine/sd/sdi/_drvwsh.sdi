@@ -868,6 +868,11 @@ interface DrawView
     [
         ExecMethod = FuTemporary ;
     ]
+    FN_SVX_SET_OUTLINE
+    [
+        ExecMethod = FuTemporary ;
+        StateMethod = GetAttrState ;
+    ]
     FN_BUL_NUM_RULE_INDEX
     [
         ExecMethod = FuTemporary;
@@ -879,6 +884,12 @@ interface DrawView
         ExecMethod = FuTemporary;
         StateMethod = GetAttrState;
         Asynchron  , AutoUpdate ;
+    ]
+    FN_OUTLINE_RULE_INDEX
+    [
+        ExecMethod = FuTemporary;
+        StateMethod = GetAttrState;
+        Asynchron , AutoUpdate ;
     ]
     FN_BUL_GET_DOC_BULLETS
     [

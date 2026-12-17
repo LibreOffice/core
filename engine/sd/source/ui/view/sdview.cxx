@@ -1157,29 +1157,19 @@ void View::OnEndPasteOrDrop( PasteOrDropInfos* pInfo )
     }
 }
 
-bool View::ShouldToggleOn(
-    const bool bBulletOnOffMode,
-    const bool bNormalBullet)
+void View::ForEachMarkedText(const std::function<bool(::Outliner&)>& rFunction)
 {
-    // If setting bullets/numbering by the dialog, always should toggle on.
-    if (!bBulletOnOffMode)
-        return true;
-    SdrModel& rSdrModel = GetModel();
-
-    bool bToggleOn = false;
-    std::unique_ptr<SdrOutliner> pOutliner(SdrMakeOutliner(OutlinerMode::TextObject, rSdrModel));
+    std::unique_ptr<SdrOutliner> pOutliner(SdrMakeOutliner(OutlinerMode::TextObject, GetModel()));
     const SdrMarkList& rMarkList = GetMarkedObjectList();
     const size_t nMarkCount = rMarkList.GetMarkCount();
-    for (size_t nIndex = 0; nIndex < nMarkCount && !bToggleOn; ++nIndex)
+    bool bGoOn = true;
+    for (size_t nIndex = 0; nIndex < nMarkCount && bGoOn; ++nIndex)
     {
         SdrTextObj* pTextObj = DynCastSdrTextObj(rMarkList.GetMark(nIndex)->GetMarkedSdrObj());
         if (!pTextObj || pTextObj->IsTextEditActive())
             continue;
-        if( dynamic_cast< const SdrTableObj *>( pTextObj ) !=  nullptr)
+        if (SdrTableObj* pTableObj = dynamic_cast<SdrTableObj*>(pTextObj))
         {
-            SdrTableObj* pTableObj = dynamic_cast< SdrTableObj* >(pTextObj);
-            if (!pTableObj)
-                continue;
             CellPos aStart, aEnd;
             SvxTableController* pTableController = dynamic_cast< SvxTableController* >(getSelectionController().get());
             if (pTableController)
@@ -1192,17 +1182,16 @@ bool View::ShouldToggleOn(
                 aEnd = pTableObj->getLastCell();
             }
             sal_Int32 nColCount = pTableObj->getColumnCount();
-            for (sal_Int32 nRow = aStart.mnRow; nRow <= aEnd.mnRow && !bToggleOn; nRow++)
+            for (sal_Int32 nRow = aStart.mnRow; nRow <= aEnd.mnRow && bGoOn; nRow++)
             {
-                for (sal_Int32 nCol = aStart.mnCol; nCol <= aEnd.mnCol && !bToggleOn; nCol++)
+                for (sal_Int32 nCol = aStart.mnCol; nCol <= aEnd.mnCol && bGoOn; nCol++)
                 {
                     sal_Int32 nCellIndex = nRow * nColCount + nCol;
                     SdrText* pText = pTableObj->getText(nCellIndex);
                     if (!pText || !pText->GetOutlinerParaObject())
                         continue;
                     pOutliner->SetText(*(pText->GetOutlinerParaObject()));
-                    sal_Int16 nStatus = pOutliner->GetBulletsNumberingStatus();
-                    bToggleOn = (bNormalBullet && nStatus != 0) || (!bNormalBullet && nStatus != 1);
+                    bGoOn = rFunction(*pOutliner);
                     pOutliner->Clear();
                 }
             }
@@ -1213,18 +1202,49 @@ bool View::ShouldToggleOn(
             if (!pParaObj)
                 continue;
             pOutliner->SetText(*pParaObj);
-            sal_Int16 nStatus = pOutliner->GetBulletsNumberingStatus();
-            bToggleOn = (bNormalBullet && nStatus != 0) || (!bNormalBullet && nStatus != 1);
+            bGoOn = rFunction(*pOutliner);
             pOutliner->Clear();
         }
     }
+}
+
+bool View::ShouldToggleOn(
+    const bool bBulletOnOffMode,
+    const bool bNormalBullet)
+{
+    // If setting bullets/numbering by the dialog, always should toggle on.
+    if (!bBulletOnOffMode)
+        return true;
+
+    bool bToggleOn = false;
+    ForEachMarkedText([&bToggleOn, bNormalBullet](::Outliner& rOutliner) {
+        const sal_Int16 nStatus = rOutliner.GetBulletsNumberingStatus();
+        bToggleOn = (bNormalBullet && nStatus != 0) || (!bNormalBullet && nStatus != 1);
+        return !bToggleOn;
+    });
     return bToggleOn;
+}
+
+bool View::HasBulletsOrNumbering()
+{
+    if (IsTextEdit())
+        return GetSelectionLevel() != 0xFFFF;
+
+    bool bHasAny = false;
+    ForEachMarkedText([&bHasAny](::Outliner& rOutliner) {
+        const sal_Int32 nParaCount = rOutliner.GetParagraphCount();
+        for (sal_Int32 nPara = 0; nPara < nParaCount && !bHasAny; ++nPara)
+            bHasAny = rOutliner.GetDepth(nPara) >= 0;
+        return !bHasAny;
+    });
+    return bHasAny;
 }
 
 void View::ChangeMarkedObjectsBulletsNumbering(
     const bool bToggle,
     const bool bHandleBullets,
-    const SvxNumRule* pNumRule )
+    const SvxNumRule* pNumRule,
+    const bool bSwitchOff )
 {
     SdrModel& rSdrModel = GetModel();
     OutputDevice* pOut = GetFirstOutputDevice();
@@ -1235,7 +1255,7 @@ void View::ChangeMarkedObjectsBulletsNumbering(
     const bool bUndoEnabled = rSdrModel.IsUndoEnabled();
     std::unique_ptr<SdrUndoGroup> pUndoGroup(bUndoEnabled ? new SdrUndoGroup(rSdrModel) : nullptr);
 
-    const bool bToggleOn = ShouldToggleOn( bToggle, bHandleBullets );
+    const bool bToggleOn = !bSwitchOff && ShouldToggleOn( bToggle, bHandleBullets );
 
     std::unique_ptr<SdrOutliner> pOutliner(SdrMakeOutliner(OutlinerMode::TextObject, rSdrModel));
     OutlinerView aOutlinerView(*pOutliner, pWindow);

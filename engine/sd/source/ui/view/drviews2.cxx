@@ -4034,12 +4034,14 @@ void DrawViewShell::FuTemporary(SfxRequest& rReq)
         case SID_OUTLINE_BULLET:
         case FN_SVX_SET_BULLET:
         case FN_SVX_SET_NUMBER:
+        case FN_SVX_SET_OUTLINE:
         {
             SetCurrentFunction( FuBulletAndPosition::Create( *this, GetActiveWindow(), mpDrawView.get(), *GetDoc(), rReq ) );
             Cancel();
             SfxBindings& rBindings = GetViewFrame()->GetBindings();
             rBindings.Invalidate( FN_NUM_BULLET_ON );
             rBindings.Invalidate( FN_NUM_NUMBERING_ON );
+            rBindings.Invalidate( FN_SVX_SET_OUTLINE );
         }
         break;
 

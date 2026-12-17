@@ -271,6 +271,28 @@ void DrawViewShell::GetCtrlState(SfxItemSet &rSet)
     }
 }
 
+namespace
+{
+// The numbering rule that applies to the text the cursor is in. It is empty when that text
+// carries no rule.
+std::unique_ptr<SvxNumRule> GetCurrentNumRule(ViewShell& rShell, SdrView& rDrawView,
+                                              SfxItemPool& rDocPool, SfxItemPool& rViewPool)
+{
+    SfxItemSet aEditAttr(rDocPool);
+    rDrawView.GetAttributes(aEditAttr);
+
+    SfxItemSetFixed<EE_ITEMS_START, EE_ITEMS_END> aNewAttr(rViewPool);
+    aNewAttr.Put(aEditAttr, false);
+
+    TypedWhichId<SvxNumBulletItem> nNumItemId = SID_ATTR_NUMBERING_RULE;
+    const SvxNumBulletItem* pItem = rShell.GetNumBulletItem(aNewAttr, nNumItemId);
+    if (!pItem)
+        return nullptr;
+
+    return std::make_unique<SvxNumRule>(pItem->GetNumRule());
+}
+}
+
 void DrawViewShell::GetAttrState( SfxItemSet& rSet )
 {
     SfxWhichIter    aIter( rSet );
@@ -706,21 +728,11 @@ void DrawViewShell::GetAttrState( SfxItemSet& rSet )
             break;
             case FN_BUL_NUM_RULE_INDEX:
             case FN_NUM_NUM_RULE_INDEX:
+            case FN_OUTLINE_RULE_INDEX:
             {
-                SfxItemSet aEditAttr( GetDoc()->GetPool() );
-                mpDrawView->GetAttributes( aEditAttr );
-
-                SfxItemSetFixed<EE_ITEMS_START, EE_ITEMS_END> aNewAttr( GetPool() );
-                aNewAttr.Put( aEditAttr, false );
-
-                std::unique_ptr<SvxNumRule> pNumRule;
-                const SfxPoolItem* pTmpItem=nullptr;
-                TypedWhichId<SvxNumBulletItem> nNumItemId = SID_ATTR_NUMBERING_RULE;
                 sal_uInt16 nActNumLvl = mpDrawView->GetSelectionLevel();
-                pTmpItem=GetNumBulletItem(aNewAttr, nNumItemId);
-
-                if (pTmpItem)
-                    pNumRule.reset(new SvxNumRule(static_cast<const SvxNumBulletItem*>(pTmpItem)->GetNumRule()));
+                std::unique_ptr<SvxNumRule> pNumRule
+                    = GetCurrentNumRule(*this, *mpDrawView, GetDoc()->GetPool(), GetPool());
 
                 if ( pNumRule )
                 {
@@ -772,6 +784,19 @@ void DrawViewShell::GetAttrState( SfxItemSet& rSet )
                                     rSet.Put(SfxUInt16Item(FN_NUM_NUM_RULE_INDEX,nBulIndex));
                                 }
                             }
+
+                            // An outline preset covers every level at once, so it is reported
+                            // whether the level under the cursor draws a bullet or a number.
+                            if ( nWhich == FN_OUTLINE_RULE_INDEX )
+                            {
+                                rSet.Put(SfxUInt16Item(FN_OUTLINE_RULE_INDEX,sal_uInt16(0xFFFF)));
+                                NBOTypeMgrBase* pOutline = NBOutlineTypeMgrFact::CreateInstance(NBOType::Outline);
+                                if ( pOutline )
+                                {
+                                    sal_uInt16 nOutlineIndex = pOutline->GetNBOIndexForNumRule(*pNumRule,nActNumLvl);
+                                    rSet.Put(SfxUInt16Item(FN_OUTLINE_RULE_INDEX,nOutlineIndex));
+                                }
+                            }
                         }
                     }
                 }
@@ -783,6 +808,7 @@ void DrawViewShell::GetAttrState( SfxItemSet& rSet )
                 break;
             case FN_NUM_BULLET_ON:
             case FN_NUM_NUMBERING_ON:
+            case FN_SVX_SET_OUTLINE:
             {
                 bool bEnable = false;
                 const size_t nMarkCount = rMarkList.GetMarkCount();
@@ -813,15 +839,52 @@ void DrawViewShell::GetAttrState( SfxItemSet& rSet )
 
                 if (bEnable)
                 {
-                    bool bIsBullet = false;
-                    bool bIsNumbering = false;
-                    OutlinerView* pOlView = mpDrawView->GetTextEditOutlinerView();
-                    if (pOlView)
+                    std::unique_ptr<SvxNumRule> pNumRule
+                        = GetCurrentNumRule(*this, *mpDrawView, GetDoc()->GetPool(), GetPool());
+                    // A rule that draws a bullet on one level and a number on another is an
+                    // outline, whether or not it matches one of the presets.
+                    const bool bMixed = pNumRule && pNumRule->IsMixed();
+
+                    if (nWhich == FN_SVX_SET_OUTLINE)
                     {
-                        pOlView->IsBulletOrNumbering(bIsBullet, bIsNumbering);
+                        // The outline button stays pressed while the text carries one of the
+                        // outline presets.
+                        bool bIsOutline = bMixed;
+                        if (!bIsOutline && pNumRule)
+                        {
+                            NBOTypeMgrBase* pOutline
+                                = NBOutlineTypeMgrFact::CreateInstance(NBOType::Outline);
+                            if (pOutline)
+                            {
+                                const sal_uInt16 nOutlineIndex = pOutline->GetNBOIndexForNumRule(
+                                    *pNumRule, mpDrawView->GetSelectionLevel());
+                                bIsOutline = nOutlineIndex < USHRT_MAX;
+                            }
+                        }
+                        // A paragraph that was switched off keeps its numbering rule, so the
+                        // text shows an outline only while its paragraphs carry a list.
+                        if (bIsOutline)
+                            bIsOutline = mpDrawView->HasBulletsOrNumbering();
+                        rSet.Put(SfxBoolItem(FN_SVX_SET_OUTLINE, bIsOutline));
                     }
-                    rSet.Put(SfxBoolItem(FN_NUM_BULLET_ON, bIsBullet));
-                    rSet.Put(SfxBoolItem(FN_NUM_NUMBERING_ON, bIsNumbering));
+                    else
+                    {
+                        bool bIsBullet = false;
+                        bool bIsNumbering = false;
+                        OutlinerView* pOlView = mpDrawView->GetTextEditOutlinerView();
+                        if (pOlView)
+                        {
+                            pOlView->IsBulletOrNumbering(bIsBullet, bIsNumbering);
+                        }
+                        // The bullet and the number button report the list the paragraph at
+                        // the cursor carries, and the outline button is pressed beside them.
+                        rSet.Put(SfxBoolItem(FN_NUM_BULLET_ON, bIsBullet));
+                        rSet.Put(SfxBoolItem(FN_NUM_NUMBERING_ON, bIsNumbering));
+                    }
+                }
+                else if (nWhich == FN_SVX_SET_OUTLINE)
+                {
+                    rSet.DisableItem(FN_SVX_SET_OUTLINE);
                 }
                 else
                 {
