@@ -58,10 +58,9 @@ namespace {
 class ProposalList
 {
     std::vector< OUString > aVec;
-    sal_Unicode m_cSingleEndQuote = u'\''; // ASCII apostrophe
 
 public:
-    ProposalList(const std::u16string_view& rEndQuote);
+    ProposalList() {}
     ProposalList(const ProposalList&) = delete;
     ProposalList& operator=(const ProposalList&) = delete;
 
@@ -75,12 +74,6 @@ public:
 
 }
 
-ProposalList::ProposalList(const std::u16string_view& rEndQuote)
-{
-    if (!rEndQuote.empty())
-        m_cSingleEndQuote = rEndQuote[0];
-}
-
 void ProposalList::Prepend( const OUString &rText )
 {
     Append( rText, /*bPrepend=*/true );
@@ -89,7 +82,7 @@ void ProposalList::Prepend( const OUString &rText )
 void ProposalList::Append( const OUString &rOrig, bool bPrepend )
 {
     // convert ASCII apostrophe to the typographic one
-    const OUString aText(rOrig.replace('\'', m_cSingleEndQuote));
+    const OUString aText(rOrig.replace('\'', u'’'));
     if (std::find(aVec.begin(), aVec.end(), aText) == aVec.end())
     {
         if ( bPrepend )
@@ -624,7 +617,7 @@ Reference< XSpellAlternatives > SpellCheckerDispatcher::spell_Impl(
 
     // list of proposals found (to be checked against entries of
     // negative dictionaries)
-    ProposalList aProposalList(aSingleQuote);
+    ProposalList aProposalList;
     sal_Int16 eFailureType = -1;    // no failure
     if (xRes.is())
     {
