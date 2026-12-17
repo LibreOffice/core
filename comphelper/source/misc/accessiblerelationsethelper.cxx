@@ -25,19 +25,20 @@
 #include <comphelper/sequence.hxx>
 
 using namespace ::com::sun::star;
-using namespace ::com::sun::star::accessibility;
 
 namespace
 {
-    AccessibleRelation lcl_getRelationByType( std::vector<AccessibleRelation>& raRelations, AccessibleRelationType eRelationType)
+css::accessibility::AccessibleRelation
+lcl_getRelationByType(std::vector<css::accessibility::AccessibleRelation>& raRelations,
+                      AccessibleRelationType eRelationType)
+{
+    for (const auto& aRelation : raRelations)
     {
-        for (const auto& aRelation: raRelations)
-        {
-            if (aRelation.RelationType == eRelationType)
-                return aRelation;
-        }
-        return AccessibleRelation();
+        if (aRelation.RelationType == eRelationType)
+            return aRelation;
     }
+    return css::accessibility::AccessibleRelation();
+}
 }
 
 AccessibleRelationSetHelper::AccessibleRelationSetHelper ()
@@ -68,8 +69,8 @@ sal_Int32 SAL_CALL
     return maRelations.size();
 }
 
- AccessibleRelation SAL_CALL
-        AccessibleRelationSetHelper::getRelation( sal_Int32 nIndex )
+css::accessibility::AccessibleRelation SAL_CALL
+AccessibleRelationSetHelper::getRelation(sal_Int32 nIndex)
 {
     std::scoped_lock aGuard (maMutex);
 
@@ -84,13 +85,14 @@ sal_Bool SAL_CALL
 {
     std::scoped_lock aGuard (maMutex);
 
-    AccessibleRelation defaultRelation; // default is INVALID
-    AccessibleRelation relationByType = lcl_getRelationByType(maRelations, eRelationType);
+    css::accessibility::AccessibleRelation defaultRelation; // default is INVALID
+    css::accessibility::AccessibleRelation relationByType
+        = lcl_getRelationByType(maRelations, eRelationType);
     return relationByType.RelationType != defaultRelation.RelationType;
 }
 
-AccessibleRelation SAL_CALL
-        AccessibleRelationSetHelper::getRelationByType(AccessibleRelationType eRelationType)
+css::accessibility::AccessibleRelation SAL_CALL
+AccessibleRelationSetHelper::getRelationByType(AccessibleRelationType eRelationType)
 {
     std::scoped_lock aGuard (maMutex);
 
