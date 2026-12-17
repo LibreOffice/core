@@ -782,7 +782,8 @@ void SwPageFrame::UpdateAttrForFormatChange( SwFormat* pOldFormat, SwFormat* pNe
 
         if ( GetUpper() )
         {
-            static_cast<SwRootFrame*>(GetUpper())->CheckViewLayout( nullptr, nullptr );
+            if (!static_cast<SwFrameFormat*>(pNewFormat)->IsEquivalentLayout(*static_cast<SwFrameFormat*>(pOldFormat)))
+                static_cast<SwRootFrame*>(GetUpper())->CheckViewLayout( nullptr, nullptr );
         }
     }
     // cleanup Window

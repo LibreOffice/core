@@ -3787,6 +3787,19 @@ bool SwFrameFormat::IsVisible() const
     return SwIterator<SwFrame, SwFrameFormat>(*this).First();
 };
 
+bool SwFrameFormat::IsEquivalentLayout(const SwFrameFormat& rOther) const
+{
+    // if this is a subclass, then we have not implemented such checking.
+    if (typeid(*this) != typeid(SwFrameFormat))
+        return false;
+    if (typeid(rOther) != typeid(SwFrameFormat))
+        return false;
+    if (!SwFormat::IsEquivalentLayout(rOther))
+        return false;
+    return m_ffList == rOther.m_ffList
+        && m_pOtherTextBoxFormats == rOther.m_pOtherTextBoxFormats;
+};
+
 namespace sw {
 
 bool IsFlyFrameFormatInHeader(const SwFrameFormat& rFormat)

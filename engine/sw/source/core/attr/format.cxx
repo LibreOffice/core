@@ -779,6 +779,19 @@ void SwFormat::ParseFavourites()
     SetSemiHidden(rItems.find(u"semiHidden"_ustr) != rItems.end());
 }
 
+bool SwFormat::IsEquivalentLayout(const SwFormat& rOther) const
+{
+    return m_aFormatName == rOther.m_aFormatName
+        && m_aSet == rOther.m_aSet
+        && m_nWhichId == rOther.m_nWhichId
+        && m_nPoolFormatId == rOther.m_nPoolFormatId
+        && m_bAutoFormat == rOther.m_bAutoFormat
+        && m_bAutoUpdateOnDirectFormat == rOther.m_bAutoUpdateOnDirectFormat
+        && m_bHidden == rOther.m_bHidden
+        && m_bSemiHidden == rOther.m_bSemiHidden
+        && m_pGrabBagItem == rOther.m_pGrabBagItem;
+}
+
 std::unique_ptr<SvxBrushItem> SwFormat::makeBackgroundBrushItem(bool bInP) const
 {
     if (supportsFullDrawingLayerFillAttributeSet())

@@ -81,6 +81,9 @@ protected:
     virtual void SwClientNotify(const SwModify&, const SfxHint&) override;
     void Destr();
     void ParseFavourites();
+    // Are the internals of these two formats going to result in the same layout decisions?
+    // Used to short-circuit relayout when nothing important has changed.
+    bool IsEquivalentLayout(const SwFormat& rOther) const;
 
 public:
 

@@ -180,6 +180,10 @@ public:
     virtual void SetFormatName( const UIName& rNewName, bool bBroadcast=false ) override;
     void MoveTableBox(SwTableBox& rTableBox, const SwFrameFormat* pOldFormat);
     virtual bool IsVisible() const;
+
+    // Are the internals of these two formats going to result in the same layout decisions?
+    // Used to short-circuit relayout when nothing important has changed.
+    bool IsEquivalentLayout(const SwFrameFormat& rOther) const;
 };
 
 namespace sw
