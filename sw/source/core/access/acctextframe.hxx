@@ -73,8 +73,7 @@ public:
     virtual OUString SAL_CALL
         getAccessibleDescription() override;
 
-    virtual css::uno::Reference<css::accessibility::XAccessibleRelationSet>
-        SAL_CALL getAccessibleRelationSet() override;
+    virtual rtl::Reference<AccessibleRelationSetHelper> GetAccessibleRelationSet() override;
 
     // text frame may have accessible relations to their
     // predecessor/successor frames

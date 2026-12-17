@@ -99,9 +99,7 @@ public:
     virtual sal_Int64 SAL_CALL
         getAccessibleStateSet() override;
 
-    virtual css::uno::Reference<
-        css::accessibility::XAccessibleRelationSet> SAL_CALL
-           getAccessibleRelationSet() override;
+    virtual rtl::Reference<AccessibleRelationSetHelper> GetAccessibleRelationSet() override;
 
     // Override this method to handle cell's ParaIndent attribute specially.
     virtual css::uno::Sequence< css::beans::PropertyValue > SAL_CALL getCharacterAttributes( sal_Int32 nIndex, const css::uno::Sequence< OUString >& aRequestedAttributes ) override;

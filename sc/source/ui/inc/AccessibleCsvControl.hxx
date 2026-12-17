@@ -112,7 +112,7 @@ public:
     virtual sal_Int16 SAL_CALL getAccessibleRole(  ) override { return css::accessibility::AccessibleRole::TEXT; }
 
     /** Returns the relation to the grid control. */
-    virtual css::uno::Reference< css::accessibility::XAccessibleRelationSet > SAL_CALL getAccessibleRelationSet() override;
+    virtual rtl::Reference<AccessibleRelationSetHelper> GetAccessibleRelationSet() override;
 
     /** Returns the current set of states. */
     virtual sal_Int64  SAL_CALL getAccessibleStateSet() override;
@@ -244,7 +244,7 @@ public:
     rtl::Reference<comphelper::OAccessible> GetAccessibleChild(sal_Int64 nIndex) override;
 
     /** Returns the relation to the ruler control. */
-    virtual css::uno::Reference< css::accessibility::XAccessibleRelationSet > SAL_CALL getAccessibleRelationSet() override;
+    virtual rtl::Reference<AccessibleRelationSetHelper> GetAccessibleRelationSet() override;
 
     /** Returns the current set of states. */
     virtual sal_Int64 SAL_CALL getAccessibleStateSet() override;

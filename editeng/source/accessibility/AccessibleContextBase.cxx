@@ -216,8 +216,7 @@ OUString SAL_CALL
 
 /** Return a copy of the relation set.
 */
-uno::Reference<XAccessibleRelationSet> SAL_CALL
-       AccessibleContextBase::getAccessibleRelationSet()
+rtl::Reference<AccessibleRelationSetHelper> AccessibleContextBase::GetAccessibleRelationSet()
 {
     ensureAlive();
 
@@ -227,7 +226,7 @@ uno::Reference<XAccessibleRelationSet> SAL_CALL
         return mxRelationSet->Clone();
     }
     else
-        return uno::Reference<XAccessibleRelationSet>(nullptr);
+        return {};
 }
 
 

@@ -354,7 +354,7 @@ OUString SAL_CALL AccessibleListBoxEntry::getAccessibleName(  )
     return implGetText();
 }
 
-Reference< XAccessibleRelationSet > SAL_CALL AccessibleListBoxEntry::getAccessibleRelationSet(  )
+rtl::Reference<AccessibleRelationSetHelper> AccessibleListBoxEntry::GetAccessibleRelationSet()
 {
     rtl::Reference<comphelper::OAccessible> pParent;
     if ( m_aEntryPath.size() > 1 ) // not a root entry

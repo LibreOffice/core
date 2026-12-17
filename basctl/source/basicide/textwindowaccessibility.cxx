@@ -174,9 +174,7 @@ OUString SAL_CALL Paragraph::getAccessibleName()
     return OUString();
 }
 
-// virtual
-css::uno::Reference< css::accessibility::XAccessibleRelationSet >
-SAL_CALL Paragraph::getAccessibleRelationSet()
+rtl::Reference<AccessibleRelationSetHelper> Paragraph::GetAccessibleRelationSet()
 {
     ensureAlive();
     return m_xDocument->retrieveParagraphRelationSet( this );

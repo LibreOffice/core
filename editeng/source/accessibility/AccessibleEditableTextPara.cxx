@@ -593,7 +593,8 @@ OUString SAL_CALL AccessibleEditableTextPara::getAccessibleName()
     return OUString();
 }
 
-uno::Reference< XAccessibleRelationSet > SAL_CALL AccessibleEditableTextPara::getAccessibleRelationSet()
+rtl::Reference<AccessibleRelationSetHelper>
+AccessibleEditableTextPara::GetAccessibleRelationSet()
 {
     // #i27138# - provide relations CONTENT_FLOWS_FROM
     // and CONTENT_FLOWS_TO
@@ -629,7 +630,7 @@ uno::Reference< XAccessibleRelationSet > SAL_CALL AccessibleEditableTextPara::ge
     else
     {
         // no relations, therefore empty
-        return uno::Reference< XAccessibleRelationSet >();
+        return {};
     }
 }
 

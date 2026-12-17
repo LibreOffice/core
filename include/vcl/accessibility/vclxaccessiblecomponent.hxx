@@ -71,7 +71,7 @@ public:
     OUString SAL_CALL getAccessibleDescription(  ) override;
     OUString SAL_CALL getAccessibleName(  ) override;
     OUString SAL_CALL getAccessibleId(  ) override;
-    css::uno::Reference< css::accessibility::XAccessibleRelationSet > SAL_CALL getAccessibleRelationSet(  ) override;
+    rtl::Reference<AccessibleRelationSetHelper> GetAccessibleRelationSet() override;
     sal_Int64 SAL_CALL getAccessibleStateSet(  ) override;
     css::lang::Locale SAL_CALL getLocale(  ) override;
 

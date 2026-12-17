@@ -146,7 +146,7 @@ public:
     virtual OUString SAL_CALL getAccessibleDescription(  ) override;
     virtual OUString SAL_CALL getAccessibleName(  ) override;
     virtual sal_Int64 SAL_CALL getAccessibleStateSet(  ) override;
-    virtual css::uno::Reference< css::accessibility::XAccessibleRelationSet > SAL_CALL getAccessibleRelationSet(  ) override;
+    virtual rtl::Reference<AccessibleRelationSetHelper> GetAccessibleRelationSet() override;
     virtual css::lang::Locale SAL_CALL getLocale(  ) override;
 
     //XAccessibleComponent

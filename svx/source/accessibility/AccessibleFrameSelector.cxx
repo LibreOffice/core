@@ -94,7 +94,7 @@ OUString AccFrameSelector::getAccessibleName(  )
     return SvxResId(RID_SVXSTR_FRMSEL_TEXTS[0].first);
 }
 
-Reference< XAccessibleRelationSet > AccFrameSelector::getAccessibleRelationSet(  )
+rtl::Reference<AccessibleRelationSetHelper> AccFrameSelector::GetAccessibleRelationSet()
 {
     SolarMutexGuard aGuard;
     IsValid();

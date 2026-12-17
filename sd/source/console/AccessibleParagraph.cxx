@@ -36,10 +36,7 @@ AccessibleParagraph::AccessibleParagraph(
 {
 }
 
-//----- XAccessibleContext ----------------------------------------------------
-
-Reference<XAccessibleRelationSet> SAL_CALL
-    AccessibleParagraph::getAccessibleRelationSet()
+rtl::Reference<AccessibleRelationSetHelper> AccessibleParagraph::GetAccessibleRelationSet()
 {
     ensureAlive();
 

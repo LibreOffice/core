@@ -130,7 +130,7 @@ sal_Int16 SAL_CALL OTableWindowAccess::getAccessibleRole()
     return AccessibleRole::PANEL; // ? or may be an AccessibleRole::WINDOW
 }
 
-Reference<XAccessibleRelationSet> SAL_CALL OTableWindowAccess::getAccessibleRelationSet()
+rtl::Reference<AccessibleRelationSetHelper> OTableWindowAccess::GetAccessibleRelationSet()
 {
     ::osl::MutexGuard aGuard(m_aMutex);
 

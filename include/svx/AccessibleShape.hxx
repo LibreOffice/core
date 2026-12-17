@@ -104,8 +104,8 @@ public:
      //Solution: Overwrite the object's current name.
     virtual OUString SAL_CALL    getAccessibleName() override;
     virtual OUString SAL_CALL    getAccessibleDescription() override;
-    virtual css::uno::Reference< css::accessibility::XAccessibleRelationSet> SAL_CALL getAccessibleRelationSet() override;
-//=====  XAccessibleSelection  ============================================
+    virtual rtl::Reference<AccessibleRelationSetHelper> GetAccessibleRelationSet() override;
+    //=====  XAccessibleSelection  ============================================
 
     virtual void SAL_CALL selectAccessibleChild(
         sal_Int64 nChildIndex ) override;

@@ -738,8 +738,7 @@ public:
         return aRet;
     }
 
-    virtual css::uno::Reference<css::accessibility::XAccessibleRelationSet>
-        SAL_CALL getAccessibleRelationSet() override
+    virtual rtl::Reference<AccessibleRelationSetHelper> GetAccessibleRelationSet() override
     {
         SolarMutexGuard aGuard;
         if (!m_pController)

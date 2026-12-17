@@ -453,7 +453,7 @@ void SAL_CALL ScAccessibleEditObject::deselectAccessibleChild(sal_Int64)
 {
 }
 
-uno::Reference< XAccessibleRelationSet > ScAccessibleEditObject::getAccessibleRelationSet(  )
+rtl::Reference<AccessibleRelationSetHelper> ScAccessibleEditObject::GetAccessibleRelationSet()
 {
     SolarMutexGuard aGuard;
     vcl::Window* pWindow = mpWindow;
@@ -474,7 +474,7 @@ uno::Reference< XAccessibleRelationSet > ScAccessibleEditObject::getAccessibleRe
         }
         return rRelationSet;
     }
-    return uno::Reference< XAccessibleRelationSet >();
+    return {};
 }
 
 AbsoluteScreenPixelRectangle ScAccessibleEditControlObject::GetBoundingBoxOnScreen()
@@ -518,11 +518,12 @@ void SAL_CALL ScAccessibleEditControlObject::disposing()
     m_pController = nullptr;
 }
 
-uno::Reference< XAccessibleRelationSet > ScAccessibleEditControlObject::getAccessibleRelationSet()
+rtl::Reference<AccessibleRelationSetHelper>
+ScAccessibleEditControlObject::GetAccessibleRelationSet()
 {
     SolarMutexGuard aGuard;
     if (!m_pController || !m_pController->GetDrawingArea())
-        return uno::Reference< XAccessibleRelationSet >();
+        return {};
     return m_pController->GetDrawingArea()->get_accessible_relation_set();
 }
 

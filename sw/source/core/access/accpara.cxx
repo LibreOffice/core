@@ -675,7 +675,7 @@ lang::Locale SAL_CALL SwAccessibleParagraph::getLocale()
 }
 
 // #i27138# - paragraphs are in relation CONTENT_FLOWS_FROM and/or CONTENT_FLOWS_TO
-uno::Reference<XAccessibleRelationSet> SAL_CALL SwAccessibleParagraph::getAccessibleRelationSet()
+rtl::Reference<AccessibleRelationSetHelper> SwAccessibleParagraph::GetAccessibleRelationSet()
 {
     SolarMutexGuard aGuard;
 

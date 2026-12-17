@@ -992,9 +992,10 @@ sal_Int64 SAL_CALL AccessibleTableHeaderShape::getAccessibleStateSet()
     return mpTable->getAccessibleStateSet();
 }
 
-Reference< XAccessibleRelationSet > SAL_CALL AccessibleTableHeaderShape::getAccessibleRelationSet()
+rtl::Reference<AccessibleRelationSetHelper>
+AccessibleTableHeaderShape::GetAccessibleRelationSet()
 {
-    return mpTable->getAccessibleRelationSet();
+    return mpTable->GetAccessibleRelationSet();
 }
 
 Locale SAL_CALL AccessibleTableHeaderShape::getLocale()

@@ -348,12 +348,11 @@ rtl::Reference<comphelper::OAccessible> AccessibleShape::GetAccessibleChild(sal_
     return pChild;
 }
 
-uno::Reference<XAccessibleRelationSet> SAL_CALL
-    AccessibleShape::getAccessibleRelationSet()
+rtl::Reference<AccessibleRelationSetHelper> AccessibleShape::GetAccessibleRelationSet()
 {
     ::osl::MutexGuard aGuard (m_aMutex);
     if (mpParent == nullptr)
-        return uno::Reference<XAccessibleRelationSet>();
+        return {};
 
     rtl::Reference<AccessibleRelationSetHelper> pRelationSet = new AccessibleRelationSetHelper;
 

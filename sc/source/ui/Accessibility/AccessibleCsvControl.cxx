@@ -287,7 +287,7 @@ ScAccessibleCsvRuler::GetAccessibleChild(sal_Int64 /* nIndex */)
     throw IndexOutOfBoundsException();
 }
 
-Reference< XAccessibleRelationSet > SAL_CALL ScAccessibleCsvRuler::getAccessibleRelationSet()
+rtl::Reference<AccessibleRelationSetHelper> ScAccessibleCsvRuler::GetAccessibleRelationSet()
 {
     SolarMutexGuard aGuard;
     ensureAlive();
@@ -828,7 +828,7 @@ rtl::Reference<comphelper::OAccessible> ScAccessibleCsvGrid::GetAccessibleChild(
     return getAccessibleCell(implGetRow(nIndex), implGetColumn(nIndex));
 }
 
-Reference< XAccessibleRelationSet > SAL_CALL ScAccessibleCsvGrid::getAccessibleRelationSet()
+rtl::Reference<AccessibleRelationSetHelper> ScAccessibleCsvGrid::GetAccessibleRelationSet()
 {
     SolarMutexGuard aGuard;
     ensureAlive();

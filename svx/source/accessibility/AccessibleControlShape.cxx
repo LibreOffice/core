@@ -538,7 +538,7 @@ rtl::Reference<comphelper::OAccessible> AccessibleControlShape::GetAccessibleChi
     return pChild;
 }
 
-Reference< XAccessibleRelationSet > SAL_CALL AccessibleControlShape::getAccessibleRelationSet(  )
+rtl::Reference<AccessibleRelationSetHelper> AccessibleControlShape::GetAccessibleRelationSet()
 {
     rtl::Reference<AccessibleRelationSetHelper> pRelationSetHelper = new AccessibleRelationSetHelper;
     ensureControlModelAccess();

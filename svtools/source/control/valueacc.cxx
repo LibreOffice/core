@@ -409,7 +409,7 @@ OUString SAL_CALL ValueSetAcc::getAccessibleName()
     return aRet;
 }
 
-uno::Reference< accessibility::XAccessibleRelationSet > SAL_CALL ValueSetAcc::getAccessibleRelationSet()
+rtl::Reference<AccessibleRelationSetHelper> ValueSetAcc::GetAccessibleRelationSet()
 {
     ThrowIfDisposed();
     SolarMutexGuard g;

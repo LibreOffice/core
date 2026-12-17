@@ -120,7 +120,7 @@ public:
             sal_Int64 nSelectedChildIndex ) override;
         virtual void SAL_CALL deselectAccessibleChild(
             sal_Int64 nSelectedChildIndex ) override;
-    virtual css::uno::Reference< css::accessibility::XAccessibleRelationSet > SAL_CALL getAccessibleRelationSet(  ) override;
+    virtual rtl::Reference<AccessibleRelationSetHelper> GetAccessibleRelationSet(  ) override;
 protected:
     /// Return this object's description.
     virtual OUString
@@ -188,7 +188,7 @@ public:
     {
     }
 
-    virtual css::uno::Reference< css::accessibility::XAccessibleRelationSet > SAL_CALL getAccessibleRelationSet(  ) override;
+    virtual rtl::Reference<AccessibleRelationSetHelper> GetAccessibleRelationSet() override;
 
     // for mapping positions/sizes within the TextView to a11y
     virtual OutputDevice* GetOutputDeviceForView() override;

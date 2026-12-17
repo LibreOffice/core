@@ -372,9 +372,9 @@ OUString SAL_CALL OAccessibleWrapper::getAccessibleName()
     return m_pInnerAccessible->getAccessibleName();
 }
 
-Reference<XAccessibleRelationSet> SAL_CALL OAccessibleWrapper::getAccessibleRelationSet()
+rtl::Reference<AccessibleRelationSetHelper> OAccessibleWrapper::GetAccessibleRelationSet()
 {
-    return m_pInnerAccessible->getAccessibleRelationSet();
+    return m_pInnerAccessible->GetAccessibleRelationSet();
         // TODO: if this relation set would contain relations to siblings, we would normally need
         // to wrap them, too...
 }

@@ -91,11 +91,11 @@ OUString SvxPixelCtlAccessible::getAccessibleName(  )
     return mpPixelCtl ? mpPixelCtl->GetAccessibleName() : u""_ustr;
 }
 
-Reference< XAccessibleRelationSet > SAL_CALL SvxPixelCtlAccessible::getAccessibleRelationSet()
+rtl::Reference<AccessibleRelationSetHelper> SvxPixelCtlAccessible::GetAccessibleRelationSet()
 {
     if (mpPixelCtl)
         return mpPixelCtl->get_accessible_relation_set();
-    return uno::Reference<css::accessibility::XAccessibleRelationSet>();
+    return {};
 }
 
 sal_Int64 SvxPixelCtlAccessible::getAccessibleStateSet(  )

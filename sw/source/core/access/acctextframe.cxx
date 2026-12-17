@@ -247,7 +247,7 @@ AccessibleRelation SwAccessibleTextFrame::makeRelation(AccessibleRelationType eT
     return AccessibleRelation(eType, aSequence);
 }
 
-uno::Reference<XAccessibleRelationSet> SAL_CALL SwAccessibleTextFrame::getAccessibleRelationSet( )
+rtl::Reference<AccessibleRelationSetHelper> SwAccessibleTextFrame::GetAccessibleRelationSet()
 {
     SolarMutexGuard aGuard;
 

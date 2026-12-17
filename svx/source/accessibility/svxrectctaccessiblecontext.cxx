@@ -189,12 +189,13 @@ OUString SAL_CALL SvxRectCtlAccessibleContext::getAccessibleName()
     return msName;
 }
 
-Reference< XAccessibleRelationSet > SAL_CALL SvxRectCtlAccessibleContext::getAccessibleRelationSet()
+rtl::Reference<AccessibleRelationSetHelper>
+SvxRectCtlAccessibleContext::GetAccessibleRelationSet()
 {
     ::osl::MutexGuard   aGuard( m_aMutex );
     if (mpRepr)
         return mpRepr->get_accessible_relation_set();
-    return uno::Reference<css::accessibility::XAccessibleRelationSet>();
+    return {};
 }
 
 sal_Int64 SAL_CALL SvxRectCtlAccessibleContext::getAccessibleStateSet()
@@ -466,7 +467,8 @@ OUString SAL_CALL SvxRectCtlChildAccessibleContext::getAccessibleName()
     return msName;
 }
 
-Reference<XAccessibleRelationSet> SAL_CALL SvxRectCtlChildAccessibleContext::getAccessibleRelationSet()
+rtl::Reference<AccessibleRelationSetHelper>
+SvxRectCtlChildAccessibleContext::GetAccessibleRelationSet()
 {
     rtl::Reference<AccessibleRelationSetHelper> pRelationSetHelper = new AccessibleRelationSetHelper;
     if (mpParent.is())

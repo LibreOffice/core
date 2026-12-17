@@ -253,9 +253,7 @@ public:
         getLocale() override;
 
     // #i27138# - paragraphs are in relation CONTENT_FLOWS_FROM and/or CONTENT_FLOWS_TO
-    virtual css::uno::Reference<
-            css::accessibility::XAccessibleRelationSet> SAL_CALL
-        getAccessibleRelationSet() override;
+    virtual rtl::Reference<AccessibleRelationSetHelper> GetAccessibleRelationSet() override;
 
     // XAccessibleComponent
 

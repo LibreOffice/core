@@ -264,8 +264,7 @@ sal_Int64 SAL_CALL
     return nStateSet;
 }
 
-uno::Reference<XAccessibleRelationSet> SAL_CALL
-       ScAccessibleCell::getAccessibleRelationSet()
+rtl::Reference<AccessibleRelationSetHelper> ScAccessibleCell::GetAccessibleRelationSet()
 {
     SolarMutexGuard aGuard;
     ensureAlive();

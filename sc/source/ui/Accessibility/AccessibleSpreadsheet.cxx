@@ -1039,7 +1039,7 @@ sal_Int32 SAL_CALL ScAccessibleSpreadsheet::getBackground(  )
 
     //=====  XAccessibleContext  ==============================================
 
-uno::Reference<XAccessibleRelationSet> SAL_CALL ScAccessibleSpreadsheet::getAccessibleRelationSet()
+rtl::Reference<AccessibleRelationSetHelper> ScAccessibleSpreadsheet::GetAccessibleRelationSet()
 {
     rtl::Reference<AccessibleRelationSetHelper> pRelationSet;
     if(mpAccDoc)

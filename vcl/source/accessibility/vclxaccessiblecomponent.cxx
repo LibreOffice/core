@@ -576,7 +576,7 @@ OUString VCLXAccessibleComponent::getAccessibleId(  )
     return aId;
 }
 
-uno::Reference< accessibility::XAccessibleRelationSet > VCLXAccessibleComponent::getAccessibleRelationSet(  )
+rtl::Reference<AccessibleRelationSetHelper> VCLXAccessibleComponent::GetAccessibleRelationSet()
 {
     OExternalLockGuard aGuard( this );
 

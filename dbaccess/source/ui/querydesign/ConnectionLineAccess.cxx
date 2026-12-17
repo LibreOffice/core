@@ -86,7 +86,7 @@ sal_Int16 SAL_CALL OConnectionLineAccess::getAccessibleRole()
 
 OUString SAL_CALL OConnectionLineAccess::getAccessibleDescription() { return u"Relation"_ustr; }
 
-Reference<XAccessibleRelationSet> SAL_CALL OConnectionLineAccess::getAccessibleRelationSet()
+rtl::Reference<AccessibleRelationSetHelper> OConnectionLineAccess::GetAccessibleRelationSet()
 {
     ::osl::MutexGuard aGuard(m_aMutex);
 
