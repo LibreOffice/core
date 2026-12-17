@@ -8,6 +8,11 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+#include <optional>
+#include <set>
+#include <string_view>
+
+#include <clang/AST/ParentMapContext.h>
 #include <clang/ASTMatchers/ASTMatchFinder.h>
 #include <clang/ASTMatchers/ASTMatchers.h>
 #include <clang/Frontend/CompilerInstance.h>
@@ -31,11 +36,158 @@ clang::DiagnosticBuilder report(clang::ASTContext* context, const std::string& s
 }
 
 /// Finds uses of lambda captures where the variable is captured by reference, but the variable is a
-/// parameter of a function, so the capture should be by value, assuming the lambda will be
-/// long-living.
+/// parameter of a function, so the capture should be by value, unless the lambda is only called
+/// before the function returns.
 class CaptureCheck : public clang::ast_matchers::MatchFinder::MatchCallback
 {
 public:
+    static clang::DeclContext const * skipInlineNamespaces(clang::DeclContext const * context) {
+        while (context->isInlineNamespace()) {
+            context = context->getParent();
+        }
+        return context;
+    }
+
+    static bool isStdOrStdRanges(clang::DeclContext const * context) {
+        context = skipInlineNamespaces(context);
+        if (context->isStdNamespace()) {
+            return true;
+        }
+        auto const namespaceDecl = llvm::dyn_cast<clang::NamespaceDecl>(context);
+        return namespaceDecl != nullptr && namespaceDecl->getIdentifier() != nullptr
+            && namespaceDecl->getName() == "ranges"
+            && skipInlineNamespaces(namespaceDecl->getParent())->isStdNamespace();
+    }
+
+    // Whether the declaration, as name lookup found it (possibly through a using-declaration), is
+    // one of the functions (or the function objects in std::ranges) that only call a callable
+    // argument before they return (std::for_each and std::for_each_n are missing, as they return
+    // it, and so are std::ranges::views, as they keep it):
+    static bool isCallingStdFunction(clang::NamedDecl const * found) {
+        static std::set<std::string_view> const names{
+            "accumulate", "adjacent_difference", "adjacent_find", "all_of", "any_of", "apply",
+            "binary_search", "call_once", "clamp", "contains", "contains_subrange", "copy_if",
+            "count", "count_if", "ends_with", "equal", "equal_range", "erase_if",
+            "exclusive_scan", "find", "find_end", "find_first_of", "find_if", "find_if_not",
+            "find_last", "find_last_if", "find_last_if_not", "fold_left", "fold_left_first",
+            "fold_left_first_with_iter", "fold_left_with_iter", "fold_right", "fold_right_last",
+            "generate", "generate_n", "includes", "inclusive_scan", "inner_product",
+            "inplace_merge", "invoke", "invoke_r", "is_heap", "is_heap_until", "is_partitioned",
+            "is_permutation", "is_sorted", "is_sorted_until", "lexicographical_compare",
+            "lower_bound", "make_heap", "max", "max_element", "merge", "min", "min_element",
+            "minmax", "minmax_element", "mismatch", "next_permutation", "none_of", "nth_element",
+            "partial_sort", "partial_sort_copy", "partial_sum", "partition", "partition_copy",
+            "partition_point", "pop_heap", "prev_permutation", "push_heap", "reduce",
+            "remove_copy_if", "remove_if", "replace_copy_if", "replace_if", "search", "search_n",
+            "set_difference", "set_intersection", "set_symmetric_difference", "set_union",
+            "sort", "sort_heap", "stable_partition", "stable_sort", "starts_with", "transform",
+            "transform_exclusive_scan", "transform_inclusive_scan", "transform_reduce", "unique",
+            "unique_copy", "upper_bound", "visit"};
+        if (found->getIdentifier() == nullptr || !isStdOrStdRanges(found->getDeclContext())
+            || names.count(found->getName()) == 0)
+        {
+            return false;
+        }
+        auto decl = found->getUnderlyingDecl();
+        if (auto const functionTemplate = llvm::dyn_cast<clang::FunctionTemplateDecl>(decl)) {
+            decl = functionTemplate->getTemplatedDecl();
+        }
+        return !llvm::isa<clang::CXXMethodDecl>(decl);
+    }
+
+    static bool isCallingStdFunctionCall(clang::CallExpr const * call) {
+        auto const callee = call->getCallee()->IgnoreImplicit();
+        if (auto const ref = llvm::dyn_cast<clang::DeclRefExpr>(callee)) {
+            return isCallingStdFunction(ref->getFoundDecl());
+        }
+        // In a template, the callee can still be an unresolved set of overloads:
+        auto const lookup = llvm::dyn_cast<clang::UnresolvedLookupExpr>(callee);
+        if (lookup == nullptr || lookup->getNumDecls() == 0) {
+            return false;
+        }
+        for (auto const decl: lookup->decls()) {
+            if (!isCallingStdFunction(decl)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Whether the closure object that the expression yields is only called, either right there or
+    // by one of the std functions above (or, if variableAllowed, through a local variable that it
+    // initializes and that is only called that way):
+    static bool isOnlyCalled(
+        clang::ASTContext & context, clang::Expr const * expression, clang::QualType closureType,
+        bool variableAllowed)
+    {
+        for (;;) {
+            auto const parents = context.getParents(*expression);
+            if (parents.size() != 1) {
+                return false;
+            }
+            if (auto const var = parents[0].get<clang::VarDecl>()) {
+                return variableAllowed && isOnlyCalledVariable(context, var, closureType);
+            }
+            auto const parent = parents[0].get<clang::Expr>();
+            if (parent == nullptr) {
+                return false;
+            }
+            if (auto const call = llvm::dyn_cast<clang::CXXOperatorCallExpr>(parent)) {
+                if (call->getOperator() != clang::OO_Call) {
+                    return false;
+                }
+                if (call->getArg(0) == expression) {
+                    return true;
+                }
+                auto const object = llvm::dyn_cast<clang::DeclRefExpr>(
+                    call->getArg(0)->IgnoreImplicit());
+                return object != nullptr && isCallingStdFunction(object->getFoundDecl());
+            }
+            if (auto const call = llvm::dyn_cast<clang::CallExpr>(parent)) {
+                return isCallingStdFunctionCall(call);
+            }
+            auto const construct = llvm::dyn_cast<clang::CXXConstructExpr>(parent);
+            if (!(llvm::isa<
+                      clang::FullExpr, clang::ImplicitCastExpr, clang::MaterializeTemporaryExpr,
+                      clang::CXXBindTemporaryExpr, clang::ParenExpr>(parent)
+                  || (construct != nullptr
+                      && context.hasSameUnqualifiedType(construct->getType(), closureType))))
+            {
+                return false;
+            }
+            expression = parent;
+        }
+    }
+
+    static bool isOnlyCalledVariable(
+        clang::ASTContext & context, clang::VarDecl const * var, clang::QualType closureType)
+    {
+        using namespace clang::ast_matchers;
+        if (!var->isLocalVarDecl() || var->isStaticLocal()
+            || !context.hasSameUnqualifiedType(var->getType().getNonReferenceType(), closureType))
+        {
+            return false;
+        }
+        auto const function = llvm::dyn_cast_or_null<clang::FunctionDecl>(
+            var->getParentFunctionOrMethod());
+        if (function == nullptr || function->getBody() == nullptr) {
+            return false;
+        }
+        for (auto const & node:
+             match(findAll(declRefExpr(to(varDecl(equalsNode(var)))).bind("ref")),
+                   *function->getBody(), context))
+        {
+            auto const ref = node.getNodeAs<clang::DeclRefExpr>("ref");
+            // A use within another lambda can be called for as long as that lambda lives:
+            if (ref->refersToEnclosingVariableOrCapture()
+                || !isOnlyCalled(context, ref, closureType, false))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
     bool ignoreCapture(const clang::LambdaCapture& capture,
                        const std::set<const clang::ParmVarDecl*>& functionParams)
     {
@@ -85,6 +237,7 @@ public:
             return;
         }
 
+        std::optional<bool> onlyCalled;
         for (auto captureIt = lambdaExpr->capture_begin(); captureIt != lambdaExpr->capture_end();
              ++captureIt)
         {
@@ -98,6 +251,13 @@ public:
             if (sourceManager.isInSystemHeader(capture.getLocation()))
             {
                 continue;
+            }
+
+            if (!onlyCalled) {
+                onlyCalled = isOnlyCalled(*result.Context, lambdaExpr, lambdaExpr->getType(), true);
+            }
+            if (*onlyCalled) {
+                return;
             }
 
             clang::SourceRange range(capture.getLocation());

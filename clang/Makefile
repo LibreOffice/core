@@ -22,10 +22,10 @@ plugin.o: plugin.cpp Makefile
 	$(CXX) -O2 -g $(CLANG_CXXFLAGS) -Wall -Werror plugin.cpp -fPIC -c -o plugin.o
 
 run: | plugin.so
-	$(CXX) $(DARWIN_SYSROOT_FLAG) -Werror -Xclang -load -Xclang ./plugin.so -Xclang -add-plugin -Xclang coplugin -c -o test/capture.o test/capture.cpp
+	$(CXX) $(DARWIN_SYSROOT_FLAG) -Werror -Xclang -load -Xclang ./plugin.so -Xclang -add-plugin -Xclang coplugin -std=c++20 -c -o test/capture.o test/capture.cpp
 
 check: | plugin.so
-	$(CXX) $(DARWIN_SYSROOT_FLAG) -Werror -Xclang -verify -Xclang -load -Xclang ./plugin.so -Xclang -add-plugin -Xclang coplugin -c test/capture.cpp
+	$(CXX) $(DARWIN_SYSROOT_FLAG) -Werror -Xclang -verify -Xclang -load -Xclang ./plugin.so -Xclang -add-plugin -Xclang coplugin -std=c++20 -c test/capture.cpp
 	$(CXX) $(DARWIN_SYSROOT_FLAG) -Werror -Xclang -verify -Xclang -load -Xclang ./plugin.so -Xclang -add-plugin -Xclang coplugin -c test/refcounting.cpp
 
 clean:
