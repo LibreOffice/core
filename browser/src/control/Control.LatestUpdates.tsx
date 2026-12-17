@@ -418,7 +418,7 @@ namespace cool {
           image: 'welcome/slide1.png',
           imageDark: 'welcome/slide1-dark.png',
           // TRANSLATORS: {0} is the name of the product, such as Collabora Online
-          title: _('Explore The New {0}').replace('{0}', product),
+          title: _('Meet {0}').replace('{0}', product),
           subtitle: product,
           subtitleLink: null,
           text: _(
@@ -454,7 +454,7 @@ namespace cool {
           image: 'welcome/slide1.png',
           imageDark: 'welcome/slide1-dark.png',
           // TRANSLATORS: {0} is the name of the product, such as Collabora Office
-          title: _('Explore The New {0}').replace('{0}', product),
+          title: _('Meet {0}').replace('{0}', product),
           subtitle: _('Same look. Same code. Your files, your device.'),
           subtitleLink: null,
           text: _(
