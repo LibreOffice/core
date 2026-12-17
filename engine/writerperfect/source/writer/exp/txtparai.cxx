@@ -613,7 +613,7 @@ CreateParagraphOrSpanChildContext(XMLImport& rImport, const OUString& rName,
     if (rName == "draw:frame")
         return new XMLTextFrameContext(rImport);
     if (rName == "text:sequence" || rName == "text:bookmark-ref" || rName == "text:reference-ref"
-        || rName == "text:sequence-ref")
+        || rName == "text:sequence-ref" || rName == "text:note-ref" || rName == "loext:style-ref")
         return new XMLTextFieldContext(rImport, rTextPropertyList);
     if (rName == "text:note")
         return new XMLFootnoteImportContext(rImport);
