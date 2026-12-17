@@ -4696,11 +4696,11 @@ xmlns:coext="urn:com:collaboraoffice:names:experimental:office:xmlns:coext:1.0"
        Each one names the unit it holds a copy of, the page or section of this document that
        holds it or an identifier of its own for a whole deck, the source document as a
        persistent link, the unit in that document, the name and the modification time it had
-       when last read, and the slides it spans here, by identifier and in order. A whole deck
-       spans the sections that hold those slides. A link of the unit "design" spans no slides:
-       it names a master page of this document that was edited here, by the identifier it
-       shares with the master page of the source document it came from, and that master page
-       no longer follows the source. -->
+       when last read, the content hash a linked slide had then, and the slides it spans here,
+       by identifier and in order. A whole deck spans the sections that hold those slides. A link
+       of the unit "design" spans no slides: it names a master page of this document that was
+       edited here, by the identifier it shares with the master page of the source document it
+       came from, and that master page no longer follows the source. -->
   <rng:define name="coext-slide-link-list">
     <rng:element name="coext:slide-link-list">
       <rng:zeroOrMore>
@@ -4731,6 +4731,11 @@ xmlns:coext="urn:com:collaboraoffice:names:experimental:office:xmlns:coext:1.0"
           </rng:optional>
           <rng:optional>
             <rng:attribute name="coext:source-modified-time">
+              <rng:ref name="string"/>
+            </rng:attribute>
+          </rng:optional>
+          <rng:optional>
+            <rng:attribute name="coext:source-content-hash">
               <rng:ref name="string"/>
             </rng:attribute>
           </rng:optional>
