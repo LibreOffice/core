@@ -28,14 +28,11 @@
 
 using css::accessibility::AccessibleRelationType;
 
-//= XAccessibleRelationSet helper classes
-
-//... namespace utl .......................................................
 namespace utl
 {
 /** @descr
         This base class provides an implementation of the
-        <code>AccessibleRelationSet</code> service.
+        <code>XAccessibleRelationSet</code> UNO interface.
 */
 class UNOTOOLS_DLLPUBLIC AccessibleRelationSetHelper final
     : public cppu::WeakImplHelper<css::accessibility::XAccessibleRelationSet>
