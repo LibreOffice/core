@@ -31,6 +31,8 @@ class Socket {
 	private IndirectSocketReconnectCount: number = 0;
 	// Runs while the document is being handed to another server. See beginMigration.
 	private _migrationTimer: TimeoutHdl | undefined;
+	// Runs from the loss of the connection until the user is told of it, or null.
+	private _connectionLostTimer: TimeoutHdl | null = null;
 	private _initialConnectRetries: number = 0;
 	// Once the compact /cool/ws URL has failed to connect and we have dropped
 	// back to the legacy /cool/<doc>/ws URL, stay on the legacy URL for the
@@ -732,11 +734,38 @@ class Socket {
 			app.sectionContainer &&
 			!app.sectionContainer.testing
 		)
-			this._map.uiManager.showSnackbar(
-				window.mode.isCODesktop() ?
-					_('The connection to the document has been lost.')
-				:	_('The server has been disconnected.'),
-			);
+			this._tellConnectionLost();
+	}
+
+	// Tells the user that the connection is gone. A connection often comes back at once, and the
+	// snackbar would only flash then, so it waits two seconds.
+	private _tellConnectionLost(): void {
+		if (this._connectionLostTimer !== null) return;
+		this._connectionLostTimer = app.timerRegistry.setTimeout(
+			'connection-lost',
+			() => {
+				this._connectionLostTimer = null;
+				if (!this.connected())
+					this._map.uiManager.showSnackbar(this._connectionLostText());
+			},
+			2000,
+		);
+	}
+
+	// Takes back what the user was told, or is about to be told, of a lost connection.
+	private _clearConnectionLost(): void {
+		if (this._connectionLostTimer !== null) {
+			app.timerRegistry.clearTimeout(this._connectionLostTimer);
+			this._connectionLostTimer = null;
+		}
+		this._map.uiManager.closeSnackbarWithLabel(this._connectionLostText());
+	}
+
+	// The text of the snackbar that tells the user the connection to the server is gone.
+	private _connectionLostText(): string {
+		return window.mode.isCODesktop() ?
+				_('The connection to the document has been lost.')
+			:	_('The server has been disconnected.');
 	}
 
 	// Simulate error conditions for testing via the
@@ -1229,6 +1258,7 @@ class Socket {
 			this._map._docLayer._forgetToolbarCommandsRequests();
 			RenderManager.revalidateCachedParts();
 			this._map.fire('statusindicator', { statusType: 'reconnected' });
+			this._clearConnectionLost();
 
 			// A reattached view keeps its mode, notebookbar, sidebar and dialogs
 			// in the kit, so only a new view needs them set up again.

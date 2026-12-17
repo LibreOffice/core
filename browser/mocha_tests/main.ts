@@ -81,6 +81,7 @@
 /// <reference path="./SocketRenameFile.test.ts" />
 /// <reference path="./AccessibilityNotice.test.ts" />
 /// <reference path="./SocketSaveFailed.test.ts" />
+/// <reference path="./SocketConnectionLost.test.ts" />
 /// <reference path="./DomUtil.test.ts" />
 /// <reference path="./Shortcuts.test.ts" />
 /// <reference path="./VectorPrimitiveRenderer.test.ts" />
