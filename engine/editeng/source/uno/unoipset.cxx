@@ -310,7 +310,7 @@ SvxItemPropertySetUsrAnys::~SvxItemPropertySetUsrAnys()
 
 cpo::uno::Any* SvxItemPropertySetUsrAnys::GetUsrAnyForID(SfxItemPropertyMapEntry const & entry) const
 {
-    for (auto const & rActual : aCombineList)
+    for (auto const & rActual : m_aCombineList)
     {
         if( rActual.nWID == entry.nWID && rActual.memberId == entry.nMemberId )
             return const_cast<cpo::uno::Any*>(&rActual.aAny);
@@ -325,12 +325,12 @@ void SvxItemPropertySetUsrAnys::AddUsrAnyForID(
     aNew.nWID = entry.nWID;
     aNew.memberId = entry.nMemberId;
     aNew.aAny = rAny;
-    aCombineList.push_back( std::move(aNew) );
+    m_aCombineList.push_back( std::move(aNew) );
 }
 
 void SvxItemPropertySetUsrAnys::ClearAllUsrAny()
 {
-    aCombineList.clear();
+    m_aCombineList.clear();
 }
 
 namespace

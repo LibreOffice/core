@@ -65,12 +65,12 @@ struct SvxIDPropertyCombine
 
 class EDITENG_DLLPUBLIC SvxItemPropertySetUsrAnys
 {
-    ::std::vector< SvxIDPropertyCombine > aCombineList;
+    ::std::vector< SvxIDPropertyCombine > m_aCombineList;
 
 public:
     SvxItemPropertySetUsrAnys();
     ~SvxItemPropertySetUsrAnys();
-    bool AreThereOwnUsrAnys() const { return ! aCombineList.empty(); }
+    bool AreThereOwnUsrAnys() const { return ! m_aCombineList.empty(); }
     cpo::uno::Any* GetUsrAnyForID(SfxItemPropertyMapEntry const & entry) const;
     void AddUsrAnyForID(const cpo::uno::Any& rAny, SfxItemPropertyMapEntry const & entry);
     void ClearAllUsrAny();
