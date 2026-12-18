@@ -122,7 +122,7 @@ bool ParseMathMLAttributeLengthValue(std::u16string_view rStr, MathMLAttributeLe
     {
         rV.eUnit = MathMLLengthUnit::Pc;
     }
-    if (sRest[0] == u'%')
+    if (o3tl::starts_with(sRest, u"%"))
     {
         rV.eUnit = MathMLLengthUnit::Percent;
     }

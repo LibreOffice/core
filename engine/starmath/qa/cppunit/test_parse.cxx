@@ -13,11 +13,13 @@
 #include <sfx2/sfxmodelfactory.hxx>
 
 #include <document.hxx>
+#include <mathml/mathmlattr.hxx>
 #include <smdll.hxx>
 #include <node.hxx>
 #include <parse5.hxx>
 
 #include <memory>
+#include <string_view>
 
 namespace {
 
@@ -32,10 +34,12 @@ public:
 private:
     void testMinus();
     void testNospace();
+    void testMathMLLengthValue();
 
     CPPUNIT_TEST_SUITE(ParseTest);
     CPPUNIT_TEST(testMinus);
     CPPUNIT_TEST(testNospace);
+    CPPUNIT_TEST(testMathMLLengthValue);
     CPPUNIT_TEST_SUITE_END();
 
     SmDocShellRef mxDocShell;
@@ -117,6 +121,24 @@ void ParseTest::testNospace()
     CPPUNIT_ASSERT_EQUAL(SmNodeType::Expression, pNode001->GetType());
     CPPUNIT_ASSERT(static_cast<const SmExpressionNode *>(pNode001)->IsUseExtraSpaces());
     CPPUNIT_ASSERT_EQUAL(size_t(2), pNode00->GetNumSubNodes());
+}
+
+// Parsing a unitless MathML length should not read past the end of the string view.
+void ParseTest::testMathMLLengthValue()
+{
+    MathMLAttributeLengthValue aLV;
+    CPPUNIT_ASSERT(ParseMathMLAttributeLengthValue(u"50%", aLV));
+    CPPUNIT_ASSERT_EQUAL(50.0, aLV.fNumber);
+    CPPUNIT_ASSERT_EQUAL(MathMLLengthUnit::Percent, aLV.eUnit);
+
+    CPPUNIT_ASSERT(ParseMathMLAttributeLengthValue(u"2", aLV));
+    CPPUNIT_ASSERT_EQUAL(2.0, aLV.fNumber);
+    CPPUNIT_ASSERT_EQUAL(MathMLLengthUnit::None, aLV.eUnit);
+
+    // A non-NUL-terminated view followed by '%' should still parse as unitless.
+    CPPUNIT_ASSERT(ParseMathMLAttributeLengthValue(std::u16string_view(u"2%", 1), aLV));
+    CPPUNIT_ASSERT_EQUAL(2.0, aLV.fNumber);
+    CPPUNIT_ASSERT_EQUAL(MathMLLengthUnit::None, aLV.eUnit);
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(ParseTest);

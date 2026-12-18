@@ -1809,6 +1809,7 @@ public:
     {
     }
 
+    void endFastElement(sal_Int32 nElement) override;
     virtual uno::Reference<xml::sax::XFastContextHandler> createFastChildContext(
         sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
 };
@@ -2404,8 +2405,12 @@ void SmXMLTableContext_Impl::endFastElement(sal_Int32)
     for (auto& elem : aReverseStack)
     {
         std::unique_ptr<SmStructureNode> xArray(static_cast<SmStructureNode*>(elem.release()));
-        for (size_t i = 0; i < xArray->GetNumSubNodes(); ++i)
-            aExpressionArray[j++] = xArray->GetSubNode(i);
+        for (size_t i = 0; i < nCols; ++i)
+        {
+            // Pad missing cells with empty groups to keep later rows aligned.
+            SmNode* pCell = i < xArray->GetNumSubNodes() ? xArray->GetSubNode(i) : nullptr;
+            aExpressionArray[j++] = pCell ? pCell : new SmExpressionNode(SmToken());
+        }
         xArray->ClearSubNodes();
     }
     aReverseStack.clear();
@@ -2417,6 +2422,18 @@ void SmXMLTableContext_Impl::endFastElement(sal_Int32)
     pSNode->SetSubNodes(std::move(aExpressionArray));
     pSNode->SetRowCol(nRows, nCols);
     rNodeStack.push_front(std::move(pSNode));
+}
+
+void SmXMLTableRowContext_Impl::endFastElement(sal_Int32 nElement)
+{
+    SmNodeStack& rNodeStack = GetSmImport().GetNodeStack();
+    if (rNodeStack.size() <= nElementCount)
+    {
+        // Push an empty group instead of the row fallback's two brace nodes.
+        rNodeStack.push_front(std::make_unique<SmExpressionNode>(SmToken()));
+        return;
+    }
+    SmXMLRowContext_Impl::endFastElement(nElement);
 }
 
 uno::Reference<xml::sax::XFastContextHandler> SmXMLTableRowContext_Impl::createFastChildContext(
