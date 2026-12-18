@@ -4180,6 +4180,41 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yContextWithoutElements)
     CPPUNIT_ASSERT(rParagraph.get_child_optional("afterFormats"));
 }
 
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yLogToClientFollowsLogSelector)
+{
+    // Given the caret in a heading with paragraphs before and after it, and the log selector
+    // a release coolwsd sets by default, which enables no engine log:
+    createDoc("a11y-formatting.fodt");
+    SwTestViewCallback aView;
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->GetSfxViewShell()->SetKitAccessibilityState(true);
+    pWrtShell->Down(/*bSelect=*/false, 2);
+    Scheduler::ProcessEventsToIdle();
+    sal_detail_set_log_selector("-INFO-WARN");
+    comphelper::ScopeGuard aSelectorGuard([] { sal_detail_set_log_selector(nullptr); });
+
+    // When typing there:
+    aView.m_nCoreLogCount = 0;
+    pWrtShell->Insert(u"X"_ustr);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the paragraphs around it are given again, and no log message goes to the client:
+    const boost::property_tree::ptree& rParagraph = aView.m_aA11yFocusedParagraph;
+    CPPUNIT_ASSERT_EQUAL(std::string("XA heading"), rParagraph.get<std::string>("content", ""));
+    CPPUNIT_ASSERT(rParagraph.get_child_optional("before"));
+    CPPUNIT_ASSERT(rParagraph.get_child_optional("after"));
+    // Without the fix, attaching to each of those paragraphs sent two log messages
+    CPPUNIT_ASSERT_EQUAL(0, aView.m_nCoreLogCount);
+
+    // And when the selector enables them, as a sallogoverride message can, and typing again:
+    sal_detail_set_log_selector("+INFO.kit.a11y");
+    pWrtShell->Insert(u"Y"_ustr);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then they go to the client:
+    CPPUNIT_ASSERT_GREATER(0, aView.m_nCoreLogCount);
+}
+
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yParagraphSplitOverPages)
 {
     // Given a paragraph that continues on the second page, with screen reader support on:

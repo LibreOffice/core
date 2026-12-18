@@ -98,6 +98,8 @@ public:
     int m_nRulerUpdates = 0;
     /// The payload of the last error report.
     OString m_aErrorReport;
+    /// Number of engine log messages sent to this view.
+    int m_nCoreLogCount = 0;
     bool m_bCursorVisible = false;
 
     SwTestViewCallback(SfxViewShell* pViewShell = nullptr,

@@ -27,6 +27,7 @@
 #include <functional>
 #include <rtl/strbuf.hxx>
 #include <rtl/string.hxx>
+#include <sal/log.hxx>
 #include <list>
 #include <optional>
 #include <string_view>
@@ -37,23 +38,25 @@
 
 #define KIT_NOTIFY_LOG_TO_CLIENT 1
 
-#define KIT_LOG_STREAM(level, area, stream) \
-    do { \
-            ::std::ostringstream kit_detail_stream; \
-            kit_detail_stream << level << ':'; \
-            if (std::strcmp(level, "debug") != 0) \
-                kit_detail_stream << area << ':'; \
-            const char* const where = SAL_WHERE; \
-            kit_detail_stream << where << stream; \
-            KitHelper::notifyLog(kit_detail_stream); \
-        } while (false)
+// A message goes to the client only if the log selector enables it
+#define KIT_LOG_STREAM(level, salLevel, area, stream)                                              \
+    do                                                                                             \
+    {                                                                                              \
+        if (sal_detail_log_report(salLevel, area) == SAL_DETAIL_LOG_ACTION_IGNORE)                 \
+            break;                                                                                 \
+        ::std::ostringstream kit_detail_stream;                                                    \
+        kit_detail_stream << level << ':';                                                         \
+        if (std::strcmp(level, "debug") != 0)                                                      \
+            kit_detail_stream << area << ':';                                                      \
+        const char* const where = SAL_WHERE;                                                       \
+        kit_detail_stream << where << stream;                                                      \
+        KitHelper::notifyLog(kit_detail_stream);                                                   \
+    } while (false)
 
 #if KIT_NOTIFY_LOG_TO_CLIENT > 0
-#define KIT_INFO(area, stream) \
-    KIT_LOG_STREAM("info", area, stream) \
+#define KIT_INFO(area, stream) KIT_LOG_STREAM("info", SAL_DETAIL_LOG_LEVEL_INFO, area, stream)
 
-#define KIT_WARN(area, stream) \
-    KIT_LOG_STREAM("warn", area, stream)
+#define KIT_WARN(area, stream) KIT_LOG_STREAM("warn", SAL_DETAIL_LOG_LEVEL_WARN, area, stream)
 
 #else
 #define KIT_INFO(area, stream) \

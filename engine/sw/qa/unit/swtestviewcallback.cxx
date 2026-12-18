@@ -253,6 +253,11 @@ void SwTestViewCallback::callbackImpl(COKitCallbackType eType, const char* pPayl
             m_aErrorReport = aPayload;
             break;
         }
+        case COKitCallbackType::CORE_LOG:
+        {
+            ++m_nCoreLogCount;
+            break;
+        }
         case COKitCallbackType::CURSOR_VISIBLE:
         {
             m_bCursorVisible = aPayload == "true";
