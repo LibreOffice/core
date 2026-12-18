@@ -17,15 +17,8 @@ $(eval $(call gb_UnpackedTarball_set_patchlevel,librevenge,0))
 
 $(eval $(call gb_UnpackedTarball_add_patches,librevenge, \
     external/librevenge/rpath.patch \
+    $(if $(filter x86 ARM_EABI,$(RTL_ARCH)),external/librevenge/0001-fix-build-on-i686.patch) \
+    $(if $(filter-out MACOSX WNT,$(OS)),external/librevenge/librevenge-bundled-soname.patch.0) \
 ))
-
-ifneq ($(OS),MACOSX)
-ifneq ($(OS),WNT)
-$(eval $(call gb_UnpackedTarball_add_patches,librevenge, \
-    external/librevenge/librevenge-bundled-soname.patch.0 \
-    external/librevenge/0001-fix-build-on-i686.patch \
-))
-endif
-endif
 
 # vim: set noet sw=4 ts=4:
