@@ -5,6 +5,7 @@
   <object class="GtkDialog" id="FloatingSync">
     <property name="can_focus">False</property>
     <property name="title" translatable="yes" context="floatingsync|FloatingSync">Synchronize</property>
+    <property name="resizable">False</property>
     <property name="default_width">0</property>
     <property name="default_height">0</property>
     <property name="destroy_with_parent">True</property>
