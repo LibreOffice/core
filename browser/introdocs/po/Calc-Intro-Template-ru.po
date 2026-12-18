@@ -3,8 +3,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Calc-Intro-Template.ods\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-11-21 19:16+0000\n"
-"Last-Translator: Valdemar <valdemar1st@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-12 20:06+0000\n"
+"Last-Translator: Valdemar Ischeryakov "
+"<valdemar1st@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/collabora-online/"
 "desktop-apps/calc-intro-template/ru/>\n"
 "Language: ru\n"
@@ -13,7 +14,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.12.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #. content.xml (validation title)
 msgid "Try formatting"
@@ -205,7 +206,7 @@ msgid ""
 "SUM function allows you to quickly add numbers together."
 msgstr ""
 "В этом примере нужно подсчитать общее количество товаров на складе. Функция "
-"SUM позволяет быстро складывать числа."
+"СУММ позволяет быстро складывать числа."
 
 #. content.xml (sheet '✚ Formulas & Functions')
 msgid "Writing formula into cell"
@@ -235,7 +236,7 @@ msgstr "Ноутбук"
 
 #. content.xml (sheet '✚ Formulas & Functions')
 msgid "<1>2. Type the formula </1><2>=SUM(E9:E11)</2>"
-msgstr "<1>2. Введите формулу </1><2>=SUM(E9:E11)</2>"
+msgstr "<1>2. Введите формулу </1><2>=СУММ(E9:E11)</2>"
 
 #. content.xml (sheet '✚ Formulas & Functions'); content.xml (sheet '📋
 #. Tables'); content.xml (sheet '🎨 Conditional Formatting'); content.xml
@@ -273,7 +274,7 @@ msgid ""
 "<1>4. Choose SUM from the list of functions, </1><2>=SUM ( )</2><3> should "
 "appear</3>"
 msgstr ""
-"<1>4. Выберите SUM из списка функций, </1><2>=SUM ( )</2><3> должна "
+"<1>4. Выберите СУММ из списка функций, </1><2>=СУММ ( )</2><3> должна "
 "появиться</3>"
 
 #. content.xml (sheet '✚ Formulas & Functions')
@@ -304,7 +305,7 @@ msgid ""
 "contain the cells that the formula will use for its calculation.</7>"
 msgstr ""
 "<1>Формулы в Calc всегда начинаются со знака равенства </1><2>=</2><3>. "
-"Затем следует имя функции (например, </3><4>sum</4><5>), которое определяет "
+"Затем следует имя функции (например, </3><4>сумм</4><5>), которое определяет "
 "тип вычисления. В </5><6>скобках</6><7> указываются ячейки, которые формула "
 "использует для вычисления.</7>"
 
@@ -421,7 +422,7 @@ msgstr "Канцтовары"
 
 #. content.xml (sheet '📋 Tables'); content.xml (sheet '🔍 Data & filtering')
 msgid "Staples"
-msgstr "Скобы"
+msgstr "Staples"
 
 #. content.xml (sheet '📋 Tables')
 msgid "<1>4. Click </1><2>OK</2>"

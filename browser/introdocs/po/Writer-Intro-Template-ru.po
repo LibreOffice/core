@@ -1,0 +1,680 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Writer-Intro-Template.odt\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-12 15:26+0000\n"
+"Last-Translator: Valdemar Ischeryakov "
+"<valdemar1st@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Russian <https://hosted.weblate.org/projects/collabora-online/"
+"desktop-apps/writer-intro-template/ru/>\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
+
+#. content.xml
+msgid "Collabora Office Text Document"
+msgstr "Collabora Office. Текстовый документ"
+
+#. content.xml
+msgid "Introduction template — get to know the product in 8 short chapters"
+msgstr "Шаблон-знакомство: изучите продукт за 8 коротких глав"
+
+#. content.xml
+msgid "01 👋 INTRODUCTION"
+msgstr "01 👋 ЗНАКОМСТВО"
+
+#. content.xml
+msgid "Get to know the product"
+msgstr "Познакомьтесь с продуктом"
+
+#. content.xml
+msgid ""
+"<1>Collabora Office text document</1> is a tool that lets you create, edit, "
+"and share text documents in a simple and straightforward way. You can work "
+"alone on a document, or collaboratively as part of a team."
+msgstr ""
+"<1>Collabora Office. Текстовый документ</1> — это инструмент, который "
+"позволяет создавать, редактировать текстовые документы и обмениваться ими "
+"просто и понятно. Вы можете работать над документом в одиночку или совместно "
+"в составе команды."
+
+#. content.xml
+msgid ""
+"<1>This introduction template will help you get started and explore some of "
+"the main features of the product, including </1><2>text and formatting</2>, "
+"<3>page layout</3>, <4>tables and images</4>, <5>navigation</5>, <6>track "
+"changes, the AI assistant</6>, and <7>collaboration</7>."
+msgstr ""
+"<1>Этот шаблон-знакомство поможет вам начать работу и изучить основные "
+"возможности продукта, включая </1><2>текст и форматирование</2>, <3>разметку "
+"страницы</3>, <4>таблицы и изображения</4>, <5>навигацию</5>, <6>запись "
+"изменений, ИИ-ассистент</6> и <7>совместную работу</7>."
+
+#. content.xml (sheet 'Table1'); content.xml (sheet 'Table2'); content.xml
+#. (sheet 'Table3'); content.xml (sheet 'Table4'); content.xml (sheet
+#. 'Table5'); content.xml (sheet 'Table6'); content.xml (sheet 'Table7');
+#. content.xml (sheet 'Table8')
+msgid "TRY IT"
+msgstr "ПОПРОБУЙТЕ"
+
+#. content.xml (sheet 'Table1')
+msgid "<1>R</1>ead through each chapter in order to take the full tour."
+msgstr "<1>П</1>рочитайте главы по порядку, чтобы пройти полное знакомство."
+
+#. content.xml (sheet 'Table1')
+msgid "Or jump to a specific chapter using the Navigation panel on the left."
+msgstr "Или перейдите к нужной главе с помощью панели Навигатор слева."
+
+#. content.xml (sheet 'Table1')
+msgid ""
+"<1>T</1>ry out each <2>“Try it”</2> exercise as you go — it’s the fastest "
+"way to learn."
+msgstr ""
+"<1>В</1>ыполняйте каждое упражнение <2>«Попробуйте»</2> по ходу чтения — это "
+"самый быстрый способ учиться."
+
+#. content.xml (sheet 'Table1'); content.xml (sheet 'Table2'); content.xml
+#. (sheet 'Table3'); content.xml (sheet 'Table4'); content.xml (sheet
+#. 'Table5'); content.xml (sheet 'Table6'); content.xml (sheet 'Table7');
+#. content.xml (sheet 'Table8')
+msgid "USEFUL TIP"
+msgstr "ПОЛЕЗНЫЙ СОВЕТ"
+
+#. content.xml (sheet 'Table1')
+msgid ""
+"Each chapter has the same shape: a short description, a Try it exercise, and"
+" a useful tip."
+msgstr ""
+"Каждая глава устроена одинаково: краткое описание, упражнение «Попробуйте» и "
+"полезный совет."
+
+#. content.xml (sheet 'Table1')
+msgid "There’s no right order — read what you need, when you need it."
+msgstr "Правильного порядка нет — читайте то, что нужно, когда нужно."
+
+#. content.xml
+msgid "→ Next Chapter: <1>🖋</1> Text & Formatting"
+msgstr "→ Следующая глава: <1>🖋</1> Текст и форматирование"
+
+#. content.xml
+msgid "02 🖋 TEXT & FORMATTING"
+msgstr "02 🖋 ТЕКСТ И ФОРМАТИРОВАНИЕ"
+
+#. content.xml
+msgid "Format your text using direct formatting or styles"
+msgstr "Форматируйте текст с помощью прямого форматирования или стилей"
+
+#. content.xml
+msgid ""
+"Format your text to make your document clear, structured, and easy to read. "
+"You can format text in two ways: <1>direct formatting</1> — select text and "
+"apply changes like bold or colour — or <2>paragraph styles</2>, which apply "
+"a consistent set of properties (font, size, colour, spacing) to many "
+"paragraphs at once."
+msgstr ""
+"Форматируйте текст, чтобы документ был понятным, структурированным и легко "
+"читался. Форматировать можно двумя способами: <1>прямое форматирование</1> — "
+"выделите текст и примените изменения, например жирное начертание или цвет, — "
+"или <2>стили абзацев</2>, которые применяют согласованный набор свойств "
+"(шрифт, размер, цвет, интервалы) сразу ко многим абзацам."
+
+#. content.xml
+msgid ""
+"Styles are the fastest way to keep a long document consistent: when you "
+"change a style, every paragraph using it updates automatically. The same "
+"logic powers how master slides work in presentations."
+msgstr ""
+"Стили — самый быстрый способ сохранить единообразие длинного документа: при "
+"изменении стиля каждый абзац, использующий его, обновляется автоматически. "
+"По тому же принципу работают образцы слайдов в презентациях."
+
+#. content.xml (sheet 'Table2')
+msgid ""
+"Type a heading, then apply a Heading style from the <1>Style</1> dropdown in"
+" the Notebook bar."
+msgstr ""
+"Напечатайте заголовок, затем примените к нему стиль заголовка из "
+"раскрывающегося списка <1>Стиль</1> на панели вкладок."
+
+#. content.xml (sheet 'Table2')
+msgid ""
+"Select a paragraph and change its font, size, or weight using the <1>Format "
+"tab</1>."
+msgstr ""
+"Выделите абзац и измените его шрифт, размер или начертание на <1>вкладке «"
+"Формат»</1>."
+
+#. content.xml (sheet 'Table2')
+msgid ""
+"In the <1>Format tab</1>, click <2>Style list</2> to open the list of all "
+"styles. <3>Select the style</3> you want to edit, <4>right-click</4> it, and"
+" choose <5>Edit Style</5> — every paragraph using that style updates at "
+"once. Style list is also available in the Home tab and in the sidebar."
+msgstr ""
+"На <1>вкладке «Формат»</1> нажмите <2>Список стилей</2>, чтобы открыть "
+"список всех стилей. <3>Выделите стиль</3>, который хотите изменить, щёлкните "
+"по нему <4>правой кнопкой мыши</4> и выберите <5>Изменить стиль</5> — все "
+"абзацы с этим стилем обновятся сразу. Список стилей также доступен на "
+"вкладке «Главная» и в боковой панели."
+
+#. content.xml (sheet 'Table2')
+msgid ""
+"Use paragraph styles for anything that repeats — headings, body text, "
+"captions, quotes."
+msgstr ""
+"Используйте стили абзацев для всего, что повторяется: заголовков, основного "
+"текста, подписей, цитат."
+
+#. content.xml (sheet 'Table2')
+msgid ""
+"Direct formatting is fine for a one-off bold word, but for anything that "
+"appears more than twice, a style saves you time and keeps your document "
+"consistent."
+msgstr ""
+"Прямое форматирование подходит для единичного жирного слова, но если элемент "
+"встречается больше двух раз, стиль сэкономит время и сохранит единообразие "
+"документа."
+
+#. content.xml (sheet 'Table2'); content.xml (sheet 'Table3'); content.xml
+#. (sheet 'Table4'); content.xml (sheet 'Table5'); content.xml (sheet
+#. 'Table6'); content.xml (sheet 'Table7')
+msgid "Want to see it in action? Watch the short video <1>tutorial</1>"
+msgstr "Хотите увидеть это в действии? Посмотрите короткий <1>видеоурок</1>"
+
+#. content.xml
+msgid "→ Next Chapter: <1>📐</1> Page Layout"
+msgstr "→ Следующая глава: <1>📐</1> Разметка страницы"
+
+#. content.xml
+msgid "03 📐 PAGE LAYOUT"
+msgstr "03 📐 РАЗМЕТКА СТРАНИЦЫ"
+
+#. content.xml
+msgid "Margins, orientation, headers, and page styles"
+msgstr "Поля, ориентация, колонтитулы и стили страниц"
+
+#. content.xml
+msgid ""
+"Page layout controls how your document looks on the page — <1>margins</1>, "
+"<2>orientation</2>, <3>headers</3>, <4>footers</4>, and <5>page numbers</5>."
+" Set it once and your whole document follows."
+msgstr ""
+"Разметка страницы определяет, как документ выглядит на листе: <1>поля</1>, "
+"<2>ориентация</2>, <3>верхние колонтитулы</3>, <4>нижние колонтитулы</4> и "
+"<5>номера страниц</5>. Настройте один раз — и весь документ будет следовать "
+"этим параметрам."
+
+#. content.xml
+msgid ""
+"For longer documents, add a<1> table of contents</1>. Built from your "
+"heading styles, it lists every section and lets you jump straight to any "
+"part of the document, so it stays easy to find your way around."
+msgstr ""
+"Для длинных документов добавьте<1> оглавление</1>. Оно строится на основе "
+"стилей заголовков, перечисляет все разделы и позволяет сразу перейти к любой "
+"части документа — так легко ориентироваться."
+
+#. content.xml (sheet 'Table3')
+msgid ""
+"Open the <1>Format tab</1> and set your <2>Margins</2>, <3>Orientation</3>, "
+"and page <4>Size</4>."
+msgstr ""
+"Откройте <1>вкладку «Формат»</1> и задайте <2>Поля</2>, <3>Ориентацию</3> и "
+"<4>Размер</4> страницы."
+
+#. content.xml (sheet 'Table3')
+msgid ""
+"<1>In the </1><2>Insert tab</2><3>, choose </3><4>Header</4><5> and "
+"</5><6>Footer</6><7> to add a header or footer to all pages.</7>"
+msgstr ""
+"<1>На </1><2>вкладке «Вставка»</2><3> выберите </3><4>Верхний колонтитул</4>"
+"<5> и </5><6>Нижний колонтитул</6><7>, чтобы добавить колонтитул на все "
+"страницы.</7>"
+
+#. content.xml (sheet 'Table3')
+msgid ""
+"<1>In the </1><2>References tab</2><3>, click </3><4>Table of Contents and "
+"Index</4><5> to insert an automatic contents list built from your heading "
+"styles. When your document changes, right-click the table and choose Update "
+"Table of Contents to refresh it.</5>"
+msgstr ""
+"<1>На </1><2>вкладке «Ссылки»</2><3> нажмите </3><4>Оглавление и предметный "
+"указатель</4><5>, чтобы вставить автоматическое оглавление, построенное по "
+"стилям заголовков. Когда документ изменится, щёлкните по таблице правой "
+"кнопкой мыши и выберите «Обновить оглавление».</5>"
+
+#. content.xml (sheet 'Table3')
+msgid ""
+"Use the ruler at the top of the document to drag margins quickly without "
+"opening any dialog."
+msgstr ""
+"Используйте линейку в верхней части документа, чтобы быстро менять поля "
+"перетаскиванием, не открывая диалоги."
+
+#. content.xml (sheet 'Table3')
+msgid ""
+"Headers and footers can hold more than just text. Insert fields like page "
+"number or document title, and they update on their own as your document "
+"grows."
+msgstr ""
+"Колонтитулы могут содержать не только текст. Вставьте поля, например номер "
+"страницы или название документа, — и они будут обновляться сами по мере "
+"роста документа."
+
+#. content.xml
+msgid "→ Next Chapter:<1> 🖼️</1> Tables & Images"
+msgstr "→ Следующая глава:<1> 🖼️</1> Таблицы и изображения"
+
+#. content.xml
+msgid "04 🖼️ TABLES & IMAGES"
+msgstr "04 🖼️ ТАБЛИЦЫ И ИЗОБРАЖЕНИЯ"
+
+#. content.xml
+msgid "Add structure and visual support to your document"
+msgstr "Добавьте структуру и визуальную поддержку в документ"
+
+#. content.xml
+msgid ""
+"Add visual structure and supporting evidence to your document with "
+"<1>tables</1>, <2>images</2>, <3>shapes</3> and <4>charts</4>. Tables "
+"organise data side by side. Images, charts and shapes give your story a "
+"visual anchor."
+msgstr ""
+"Добавьте в документ визуальную структуру и наглядные материалы с помощью <1>"
+"таблиц</1>, <2>изображений</2>, <3>фигур</3> и <4>диаграмм</4>. Таблицы "
+"располагают данные рядом. Изображения, диаграммы и фигуры дают повествованию "
+"визуальную опору."
+
+#. content.xml
+msgid ""
+"All objects can be resized, repositioned, and have text wrapped around them "
+"— giving you full control over how content flows around your visuals. Anchor"
+" an image to a paragraph so it moves with the text, or to the page so it "
+"stays put."
+msgstr ""
+"Все объекты можно изменять в размере, перемещать и настраивать обтекание "
+"текстом — так вы полностью управляете тем, как содержимое обходит визуальные "
+"элементы. Привяжите изображение к абзацу, чтобы оно двигалось вместе с "
+"текстом, или к странице, чтобы оно оставалось на месте."
+
+#. content.xml (sheet 'Table4')
+msgid ""
+"Click the <1>Insert tab</1> in the toolbar and insert <2>Table</2>, "
+"<3>Image</3>, <4>Shape</4> or <5>Chart</5>."
+msgstr ""
+"Нажмите <1>вкладку «Вставка»</1> на панели инструментов и вставьте <2>"
+"Таблицу</2>, <3>Изображение</3>, <4>Фигуру</4> или <5>Диаграмму</5>."
+
+#. content.xml (sheet 'Table4')
+msgid ""
+"When you <1>select</1> a table, image, shape or chart, a matching "
+"<2>contextual tab appears in the notebook bar</2> with options for that "
+"element."
+msgstr ""
+"Когда вы <1>выделяете</1> таблицу, изображение, фигуру или диаграмму, "
+"появляется соответствующая <2>контекстная вкладка на панели вкладок</2> с "
+"параметрами для этого элемента."
+
+#. content.xml (sheet 'Table4')
+msgid ""
+"Tables are meant for data first, but they are also a clever way to control "
+"layout. Turn off the borders and use the cells as an invisible grid to place"
+" elements exactly where you want them. And if you do not need a complex "
+"layout, columns are a simpler way to arrange text side by side."
+msgstr ""
+"Таблицы предназначены прежде всего для данных, но это также удобный способ "
+"управлять разметкой: отключите границы и используйте ячейки как невидимую "
+"сетку, чтобы размещать элементы точно там, где нужно. А если сложная "
+"разметка не нужна, колонки — более простой способ расположить текст рядом."
+
+#. content.xml (sheet 'Table4')
+msgid ""
+"Got your data ready in spreadsheets? Copy the chart and paste it directly "
+"into your document."
+msgstr ""
+"Данные уже готовы в электронных таблицах? Скопируйте диаграмму и вставьте её "
+"прямо в документ."
+
+#. content.xml (sheet 'Table4')
+msgid ""
+"Use <1>wrap </1><2>feature</2> so your text flows around the image instead "
+"of sitting above or below it."
+msgstr ""
+"Используйте <1>функцию </1><2>обтекания</2>, чтобы текст обтекал "
+"изображение, а не располагался над ним или под ним."
+
+#. content.xml
+msgid "→ Next Chapter:<1> 🔗 </1><2>Navigation</2>"
+msgstr "→ Следующая глава:<1> 🔗 </1><2>Навигация</2>"
+
+#. content.xml
+msgid "05 🔗 NAVIGATION"
+msgstr "05 🔗 НАВИГАЦИЯ"
+
+#. content.xml
+msgid "Move through long documents using the Navigation panel"
+msgstr "Перемещайтесь по длинным документам с помощью панели Навигатор"
+
+#. content.xml
+msgid ""
+"Long documents are easier to manage when you can see their structure. The "
+"left <1>Navigation panel</1> shows all the parts of your document — "
+"<2>headings</2>, <3>tables</3>, <4>images</4>, <5>bookmarks</5>, "
+"<6>hyperlinks</6>, <7>comments</7>, and <8>fields</8> — in a single sidebar."
+msgstr ""
+"Длинными документами проще управлять, когда видна их структура. Левая <1>"
+"панель Навигатор</1> показывает все части документа — <2>заголовки</2>, <3>"
+"таблицы</3>, <4>изображения</4>, <5>закладки</5>, <6>гиперссылки</6>, <7>"
+"примечания</7> и <8>поля</8> — в одной боковой панели."
+
+#. content.xml
+msgid ""
+"Click any item in the Navigation panel to jump straight to it in the "
+"document. No more scrolling through 50 pages to find a specific section."
+msgstr ""
+"Щёлкните по любому элементу на панели Навигатор, чтобы сразу перейти к нему "
+"в документе. Больше не нужно прокручивать 50 страниц в поисках нужного "
+"раздела."
+
+#. content.xml (sheet 'Table5')
+msgid ""
+"Open the <1>Navigation</1> panel from the <2>View tab</2> and click "
+"Navigator, or use the<3> floating icon</3> on the left side of the canvas."
+msgstr ""
+"Откройте <1>панель Навигатор</1> на <2>вкладке «Вид»</2> и нажмите «Навигатор"
+"» или используйте<3> плавающую кнопку</3> слева от рабочей области."
+
+#. content.xml (sheet 'Table5')
+msgid ""
+"<1>C</1>lick any item in the panel to jump straight to it in your document. "
+"Expand a group to see everything of that type."
+msgstr ""
+"<1>Щ</1>ёлкните по любому элементу панели, чтобы сразу перейти к нему в "
+"документе. Разверните группу, чтобы увидеть все элементы этого типа."
+
+#. content.xml (sheet 'Table5')
+msgid ""
+"The Navigation panel works best when your heading styles are consistent. Use"
+" Heading 1 for section titles, Heading 2 for sub-sections, and so on."
+msgstr ""
+"Панель Навигатор работает лучше всего, когда стили заголовков применяются "
+"последовательно: «Заголовок 1» для названий разделов, «Заголовок 2» для "
+"подразделов и так далее."
+
+#. content.xml (sheet 'Table5')
+msgid ""
+"When your document gets really long, use the <1>search input</1> in the "
+"Navigation panel to find any item by name instead of scrolling."
+msgstr ""
+"Когда документ становится совсем длинным, используйте <1>поле поиска</1> на "
+"панели Навигатор, чтобы находить элементы по имени вместо прокрутки."
+
+#. content.xml
+msgid "→ Next Chapter: <1>🔁 </1>Track Changes & Review"
+msgstr "→ Следующая глава: <1>🔁 </1>Запись изменений и рецензирование"
+
+#. content.xml
+msgid "06 🔁 TRACK CHANGES & REVIEW"
+msgstr "06 🔁 ЗАПИСЬ ИЗМЕНЕНИЙ И РЕЦЕНЗИРОВАНИЕ"
+
+#. content.xml
+msgid "Review edits with track changes and comments"
+msgstr "Рецензируйте правки с помощью записи изменений и примечаний"
+
+#. content.xml
+msgid ""
+"When multiple people review a document, <1>Track Changes</1> records every "
+"edit — insertions, deletions, and formatting changes — along with who made "
+"each change and when. Hover over any change to see the author and timestamp "
+"in a tooltip."
+msgstr ""
+"Когда документ рецензируют несколько человек, <1>запись изменений</1> "
+"фиксирует каждую правку — вставки, удаления и изменения форматирования — "
+"вместе с тем, кто и когда её внёс. Наведите курсор на любое изменение, чтобы "
+"увидеть автора и время во всплывающей подсказке."
+
+#. content.xml
+msgid ""
+"Each user's changes appear in their own colour, so you can tell contributors"
+" apart. <1>Accept</1> or <2>reject</2> changes one by one, or <3>handle</3> "
+"them all at once, <4>filtering</4> by author, <5>date</5>, or action. For "
+"feedback that doesn't change the text itself, add a comment — comments sit "
+"alongside the text and can be replied to or resolved."
+msgstr ""
+"Изменения каждого пользователя отображаются своим цветом, поэтому участников "
+"легко различать. <1>Принимайте</1> или <2>отклоняйте</2> изменения по одному "
+"либо <3>обрабатывайте</3> их все сразу, <4>фильтруя</4> по автору, <5>дате</"
+"5> или действию. Для обратной связи, которая не меняет сам текст, добавляйте "
+"примечание — примечания располагаются рядом с текстом, на них можно отвечать "
+"или отмечать их решёнными."
+
+#. content.xml (sheet 'Table6')
+msgid ""
+"Turn on tracking in the <1>Review tab.</1> Click <2>Record</2> to start "
+"tracking changes."
+msgstr ""
+"Включите отслеживание на <1>вкладке «Рецензирование».</1> Нажмите <2>Запись</"
+"2>, чтобы начать запись изменений."
+
+#. content.xml (sheet 'Table6')
+msgid ""
+"Make a few edits. Additions appear as coloured underlines and deletions as "
+"strikethroughs, each tagged with the author's name."
+msgstr ""
+"Внесите несколько правок. Добавления отображаются цветным подчёркиванием, "
+"удаления — зачёркиванием, каждое с именем автора."
+
+#. content.xml (sheet 'Table6')
+msgid ""
+"<1>Right-click a change</1> or use the <2>Review tab</2> to <3>Accept</3> or"
+" <4>Reject</4> it."
+msgstr ""
+"<1>Щёлкните по изменению правой кнопкой мыши</1> или используйте <2>вкладку «"
+"Рецензирование»</2>, чтобы <3>принять</3> или <4>отклонить</4> его."
+
+#. content.xml (sheet 'Table6')
+msgid ""
+"View tracked changes <1>inline</1> or<2> hide them</2> with Show in the "
+"Review tab. To compare against an earlier version instead, use version "
+"history, where differences can be shown side-by-side."
+msgstr ""
+"Просматривайте записанные изменения <1>в тексте</1> или<2> скрывайте их</2> "
+"с помощью «Показать» на вкладке «Рецензирование». Чтобы вместо этого "
+"сравнить с более ранней версией, используйте историю версий — там различия "
+"можно показать рядом."
+
+#. content.xml (sheet 'Table6')
+msgid ""
+"Use comments for things that need discussion and track changes for edits "
+"that need approval. Together they keep the full picture — comments answer "
+"\"why\", changes show \"what\"."
+msgstr ""
+"Используйте примечания для того, что требует обсуждения, а запись изменений "
+"— для правок, требующих согласования. Вместе они дают полную картину: "
+"примечания отвечают на вопрос «почему», изменения показывают «что»."
+
+#. content.xml (sheet 'Table6')
+msgid ""
+"When a document has a lot of changes, open <1>Manage</1> for a complete "
+"overview. It lists every edit in one place, with author, date, and action, "
+"so you can review everything from a single panel instead of hunting through "
+"the document."
+msgstr ""
+"Когда в документе много изменений, откройте <1>Управление</1> для полного "
+"обзора. Там все правки собраны в одном месте с указанием автора, даты и "
+"действия — так можно отрецензировать всё с одной панели, не выискивая правки "
+"по документу."
+
+#. content.xml
+msgid "→ Next Chapter: <1>✨</1> AI Assistant"
+msgstr "→ Следующая глава: <1>✨</1> ИИ-ассистент"
+
+#. content.xml
+msgid "07 ✨ AI ASSISTANT"
+msgstr "07 ✨ ИИ-АССИСТЕНТ"
+
+#. content.xml
+msgid "Bring your own model. Keep your data. Know the ethics."
+msgstr "Подключите свою модель. Сохраните свои данные. Знайте об этике."
+
+#. content.xml
+msgid ""
+"The <1>AI assistant</1> helps you write, edit, and refine your document "
+"faster — but it needs to be <2>configured before first use</2>. It’s off by "
+"default, so you or your admin will need to enable it and connect it to an AI"
+" model. You can use <3>any model you want</3>, from any provider."
+msgstr ""
+"<1>ИИ-ассистент</1> помогает быстрее писать, редактировать и дорабатывать "
+"документ, но его нужно <2>настроить перед первым использованием</2>. По "
+"умолчанию он отключён, поэтому вам или вашему администратору потребуется "
+"включить его и подключить к модели ИИ. Можно использовать <3>любую модель</"
+"3> от любого провайдера."
+
+#. content.xml
+msgid ""
+"When AI is enabled, each model shows an<1> ethical rating</1> so you can see"
+" at a glance how open and transparent it is."
+msgstr ""
+"Когда ИИ включён, каждая модель показывает<1> этическую оценку</1>, чтобы вы "
+"сразу видели, насколько она открыта и прозрачна."
+
+#. content.xml (sheet 'Table7')
+msgid ""
+"The AI assistant is off by default — you need to <1>enable it</1> first."
+msgstr "ИИ-ассистент по умолчанию отключён — сначала нужно <1>включить его</1>."
+
+#. content.xml (sheet 'Table7')
+msgid ""
+"<1>Choose an AI model</1> to connect to Collabora — any provider works."
+msgstr ""
+"<1>Выберите модель ИИ</1> для подключения к Collabora — подходит любой "
+"провайдер."
+
+#. content.xml (sheet 'Table7')
+msgid "Once configured, open a document and select some text."
+msgstr "После настройки откройте документ и выделите какой-нибудь текст."
+
+#. content.xml (sheet 'Table7')
+msgid "Open the <1>AI assistant</1> from the<2> View tab</2>."
+msgstr "Откройте <1>ИИ-ассистент</1> на<2> вкладке «Вид»</2>."
+
+#. content.xml (sheet 'Table7')
+msgid ""
+"Pick a quick action (Summarise, Rephrase, Fix grammar) or type your own "
+"prompt in “Ask AI”."
+msgstr ""
+"Выберите быстрое действие («Резюмировать», «Перефразировать», «Исправить "
+"грамматику») или введите свой запрос в поле «Спросить ИИ»."
+
+#. content.xml (sheet 'Table7')
+msgid ""
+"The AI assistant does not just write text — it can also generate images from"
+" a prompt, so you can create a quick illustration without leaving your "
+"document."
+msgstr ""
+"ИИ-ассистент не только пишет текст — он может создавать изображения по "
+"описанию, чтобы вы могли быстро сделать иллюстрацию, не выходя из документа."
+
+#. content.xml (sheet 'Table7')
+msgid ""
+"Every AI model shows an Ethical AI Rating: green for open, freely licensed "
+"models with transparent training data, down to red for closed ones, and grey"
+" when unrated."
+msgstr ""
+"Каждая модель ИИ показывает этическую оценку ИИ: зелёная — для открытых, "
+"свободно лицензируемых моделей с прозрачными обучающими данными, вплоть до "
+"красной для закрытых, и серая, если оценки нет."
+
+#. content.xml (sheet 'Table7')
+msgid ""
+"Content is only shared when you actively choose, and Collabora Office for "
+"Web runs in stateless containers — we never store any session information. "
+"We don’t want your data."
+msgstr ""
+"Содержимое передаётся только тогда, когда вы сами этого выбираете, а "
+"Collabora Office for Web работает в контейнерах без сохранения состояния — "
+"мы никогда не храним информацию о сеансах. Ваши данные нам не нужны."
+
+#. content.xml
+msgid "→ Last Chapter: <1>🤝</1> Productivity & Collaboration"
+msgstr "→ Последняя глава: <1>🤝</1> Продуктивность и совместная работа"
+
+#. content.xml
+msgid "08 🤝 PRODUCTIVITY & COLLABORATION"
+msgstr "08 🤝 ПРОДУКТИВНОСТЬ И СОВМЕСТНАЯ РАБОТА"
+
+#. content.xml
+msgid "Work together in real time"
+msgstr "Работайте вместе в реальном времени"
+
+#. content.xml
+msgid ""
+"Work together in real time. <1>Multiple people can edit</1> the same "
+"document at once, each with their own <2>cursor colour and avatar</2> so you"
+" can see who’s working where. <3>Comments</3> let you discuss specific parts"
+" of the text without changing the content itself."
+msgstr ""
+"Работайте вместе в реальном времени. <1>Несколько человек могут "
+"редактировать</1> один документ одновременно, каждый со своим <2>цветом "
+"курсора и аватаром</2>, чтобы было видно, кто где работает. <3>Примечания</"
+"3> позволяют обсуждать конкретные части текста, не меняя само содержимое."
+
+#. content.xml
+msgid ""
+"<1>Share your document</1> via a link and control who can view or edit. "
+"Speed things up with <2>keyboard shortcuts</2> for the actions you use most."
+msgstr ""
+"<1>Поделитесь документом</1> по ссылке и управляйте тем, кто может "
+"просматривать или редактировать. Ускорьте работу с помощью <2>сочетаний "
+"клавиш</2> для самых частых действий."
+
+#. content.xml (sheet 'Table8')
+msgid ""
+"Click the <1>Share button</1> at the top right and share your document with "
+"your colleagues."
+msgstr ""
+"Нажмите <1>кнопку «Поделиться»</1> в правом верхнем углу и поделитесь "
+"документом с коллегами."
+
+#. content.xml (sheet 'Table8')
+msgid ""
+"Add a comment by selecting text and choosing <1>Comment</1> in <2>Insert "
+"tab</2>."
+msgstr ""
+"Добавьте примечание, выделив текст и выбрав <1>Комментарий</1> на <2>вкладке "
+"«Вставка»</2>."
+
+#. content.xml (sheet 'Table8')
+msgid "View selection of <1>Keyboard shortcuts</1> in <2>Help tab</2>."
+msgstr ""
+"Посмотрите подборку <1>сочетаний клавиш</1> на <2>вкладке «Справка»</2>."
+
+#. content.xml (sheet 'Table8')
+msgid ""
+"Learning even 3–4 keyboard shortcuts will save you a lot of time across a "
+"working day."
+msgstr ""
+"Если выучить хотя бы 3–4 сочетания клавиш, это сэкономит немало времени за "
+"рабочий день."
+
+#. content.xml (sheet 'Table8')
+msgid ""
+"Use comments instead of editing someone else’s text directly — it keeps a "
+"clear trail of feedback and avoids misunderstandings."
+msgstr ""
+"Используйте примечания вместо прямого редактирования чужого текста — так "
+"сохраняется ясная история обратной связи и это помогает избежать "
+"недопонимания."
+
+#. content.xml (sheet 'Table8')
+msgid ""
+"Want more tips and tricks? Watch the full <1>video playlist</1> for short "
+"tutorials on many more features."
+msgstr ""
+"Хотите больше советов и приёмов? Посмотрите полный <1>видеоплейлист</1> с "
+"короткими уроками по многим другим возможностям."

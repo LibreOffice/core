@@ -8,18 +8,18 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 19:31+0100\n"
-"PO-Revision-Date: 2026-12-11 13:00+0000\n"
+"PO-Revision-Date: 2026-12-18 18:22+0000\n"
 "Last-Translator: Valdemar Ischeryakov "
 "<valdemar1st@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/collabora-online/"
 "collabora-ui/ru/>\n"
-"Language: \n"
+"Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.12.2.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -69,7 +69,7 @@ msgstr "Проблемы не обнаружены"
 
 #: admin/admin.strings.js:26
 msgid "Dashboard"
-msgstr "Индикаторы"
+msgstr "Панель мониторинга"
 
 #: admin/admin.strings.js:27
 msgid "Users online"
@@ -201,7 +201,7 @@ msgstr "Интервал статистики ЦП (в мс)"
 
 #: admin/admin.strings.js:54 admin/src/AdminSocketOverview.js:100
 msgid "Kill session."
-msgstr "Убить сессию."
+msgstr "Завершить сеанс."
 
 #: admin/admin.strings.js:55
 msgid "Maximum Document process virtual memory (in MB) - reduce only"
@@ -211,9 +211,7 @@ msgstr ""
 
 #: admin/admin.strings.js:56
 msgid "Maximum Document process stack memory (in KB) - reduce only"
-msgstr ""
-"Максимальный объем виртуальной памяти для обработки документов (в кб) — "
-"только уменьшить"
+msgstr "Maкcимальный οбъём стeковοй памяти пpoцесса документa (в КБ)"
 
 #: admin/admin.strings.js:57
 msgid "Maximum file size allowed to write to disk (in MB) - reduce only"
@@ -227,7 +225,7 @@ msgstr "Документы:"
 
 #: admin/admin.strings.js:59
 msgid "Expired:"
-msgstr "Истекают:"
+msgstr "Истекшие:"
 
 #: admin/admin.strings.js:60 admin/src/AdminSocketBase.js:61
 #: src/control/Control.Zotero.js:211
@@ -236,7 +234,7 @@ msgstr "Обновить"
 
 #: admin/admin.strings.js:61
 msgid "Shutdown Server"
-msgstr "Выключить сервер"
+msgstr "Остановить сервер"
 
 #: admin/admin.strings.js:62
 msgid "Server uptime"
@@ -263,7 +261,7 @@ msgstr "Нет"
 
 #: admin/admin.strings.js:66
 msgid "Set Log Levels"
-msgstr "Установить уровень логирования"
+msgstr "Установить уровни логирования"
 
 #: admin/admin.strings.js:67
 msgid "Log Levels"
@@ -305,7 +303,7 @@ msgstr "О программе"
 
 #: admin/src/AdminClusterOverview.js:105
 msgid "CPU History"
-msgstr "История использования CPU"
+msgstr "Иcтоpия испoльзовaния ЦП"
 
 #: admin/src/AdminClusterOverview.js:116
 msgid "Memory History"
@@ -440,7 +438,7 @@ msgstr "Действительно завершить сеанс?"
 #: admin/src/AdminSocketServerAudit.js:35
 #: src/control/Control.ServerAuditDialog.ts:58
 msgid "Your WOPI server is not secure: SSL verification failed"
-msgstr "Безопасность вашего сервера WOPI нарушена: верификация SSL не пройдена"
+msgstr "Ваш сервер WОРІ нe защищён: пpοвepка SSL не пройдена"
 
 #: admin/src/AdminSocketServerAudit.js:40
 #: src/control/Control.ServerAuditDialog.ts:72
@@ -489,8 +487,8 @@ msgid ""
 "Your server is configured with insufficient hardware resources, which may "
 "lead to poor performance."
 msgstr ""
-"Конфигурация сервера не имеет достаточных аппаратных ресурсов, что может "
-"привести к низкой производительности."
+"Аппapaтныx pecурсoв cepвepa нeдοcтатoчно,︍ чтo можeт снизить "
+"прoизвoдительнocть."
 
 #: admin/src/AdminSocketServerAudit.js:65
 #: src/control/Control.ServerAuditDialog.ts:150
@@ -572,7 +570,7 @@ msgstr ""
 #: admin/src/integrator/AdminIntegratorSettings.ts:749
 #: src/control/Control.AIChatSidebar.ts:2921
 msgid "Rate limited - please wait a moment and retry"
-msgstr "Количество запрсов ограничено - пожалуйста попробуйте позже"
+msgstr "Количество запросов ограничено - пожалуйста попробуйте позже"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:750
 #: src/control/Control.AIChatSidebar.ts:2922
@@ -586,7 +584,7 @@ msgstr "Сервис временно недоступен"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:824
 msgid "Signature Certificate"
-msgstr "Сигнатура сертификата"
+msgstr "Сертификат подписи"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:825
 msgid "Signature Key"
@@ -594,7 +592,7 @@ msgstr "Ключ подписи"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:826
 msgid "Signature CA"
-msgstr "Подпись УЦ"
+msgstr "Цeнтp сертификaции подписи"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:827
 #: admin/src/integrator/AdminIntegratorSettings.ts:831
@@ -707,18 +705,18 @@ msgstr "Навигатор"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:857
 msgid "Show Sidebar"
-msgstr "Показать Боковую Панель"
+msgstr "Показать боковую панель"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:858
 msgid "Custom Animation"
-msgstr "Пользовательская анимация"
+msgstr "Настройка анимации"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:861
 #: src/control/Control.Menubar.ts:216 src/control/Control.Menubar.ts:961
 #: src/control/Control.NotebookbarCalc.js:3006
 #: src/control/Control.NotebookbarWriter.js:1200
 msgid "Style List"
-msgstr "Список Стилей"
+msgstr "Список стилей"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:864
 #: src/control/Control.NotebookbarCalc.js:1231
@@ -741,11 +739,11 @@ msgstr "Другое"
 #: admin/src/integrator/AdminIntegratorSettings.ts:867
 #: src/control/Control.NotebookbarImpress.js:872
 msgid "Show Grid"
-msgstr "Показать Сетку"
+msgstr "Показать сетку"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:868
 msgid "Snap to grid"
-msgstr "Привязать к сетке"
+msgstr "Пpивязка к ceткe"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:869
 msgid "Synchronize axes"
@@ -753,7 +751,7 @@ msgstr "Синхронизировать оси"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:870
 msgid "Empty Pages"
-msgstr "Пустые Страницы"
+msgstr "Пустые страницы"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:871
 msgid "Force Breaks"
@@ -763,7 +761,7 @@ msgstr "Принудительные разрывы"
 #: src/control/Control.Menubar.ts:907 src/control/Control.TopToolbar.js:193
 #: src/control/jsdialog/Definitions.Menu.ts:1616
 msgid "All Sheets"
-msgstr "Все Листы"
+msgstr "Все листы"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:873
 msgid "Content"
@@ -771,11 +769,11 @@ msgstr "Содержимое"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:874
 msgid "Display"
-msgstr "Отображание"
+msgstr "Отображение"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:875
 msgid "Show Boundaries"
-msgstr "Показывать границы"
+msgstr "Показать границы"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:876
 #: src/control/Control.BackstageView.ts:1398
@@ -849,17 +847,17 @@ msgstr "Заметки"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:890
 msgid "Handouts"
-msgstr "Флаеры"
+msgstr "Раздаточный материал"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:891
 #: src/control/Control.NavigatorPanel.ts:227
 #: src/control/Control.TopToolbar.js:609
 msgid "Outline"
-msgstr "Контур"
+msgstr "Структура"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:892
 msgid "Handout horizontal"
-msgstr "Горизонтальный флаер"
+msgstr "Раздаточный материал горизонтально"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:893
 #: src/control/Control.CleanupSidebar.ts:216
@@ -885,23 +883,23 @@ msgstr "Скрытый текст"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:898
 msgid "Placeholders"
-msgstr "Заглушки"
+msgstr "Заполнители"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:899
 msgid "Left pages"
-msgstr "Левая страница"
+msgstr "Левая страницы"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:900
 msgid "Right pages"
-msgstr "Правая страница"
+msgstr "Правая страницы"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:901
 msgid "Brochure"
-msgstr "Брошура"
+msgstr "Брошюра"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:902
 msgid "Brochure Right to Left"
-msgstr "Брошура слева направо"
+msgstr "Брошюра слева направо"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:912
 msgid "English"
@@ -980,7 +978,7 @@ msgid ""
 "Upload custom document themes (.theme). These define color palettes "
 "available under Format > Theme."
 msgstr ""
-"Загрузить пользовательские темы документа (. theme). Они устанавливают "
+"Загрузить пользовательские темы документа (.theme). Они устанавливают "
 "цветовые палитры доступные в Формат > Тема."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1772
@@ -1007,7 +1005,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1786
 msgid "Upload Extension"
-msgstr "Загрузить расширения"
+msgstr "Загрузить расширение"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1793
 msgid "Security policies"
@@ -1023,7 +1021,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1801
 msgid "Upload Security Policy"
-msgstr "Загрузка политики безопасности"
+msgstr "Зaгpузить пoлитику безοпacнocти"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1807
 msgid "Cloud providers"
@@ -1130,7 +1128,7 @@ msgstr "Компактный вид"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3131
 msgid "Something went wrong while uploading the file. Please try again."
-msgstr "Что-то пошло не так при загрузке файла. Попробуйте обновить страницу."
+msgstr "Что-то пошло не так при загрузке файла. Пoпрοбуйте ещё раз."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3207
 #: src/app/HandleGroups.ts:2299 src/app/HandleGroups.ts:3195
@@ -1292,7 +1290,7 @@ msgstr "Настройки подписания документов"
 #: src/control/Notebookbar.AIAssistantTab.ts:270
 #: src/control/Notebookbar.AIAssistantTab.ts:271
 msgid "AI Assistant"
-msgstr "ИИ ассистент"
+msgstr "ИИ-ассистент"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3754
 #: admin/src/integrator/AdminIntegratorSettings.ts:5558
@@ -1736,7 +1734,7 @@ msgstr "Настроить поведение документов."
 
 #: admin/src/integrator/Xcu.ts:630
 msgid "Select a tab to view settings."
-msgstr "Выберите вкладку настроек."
+msgstr "Βыберите вклaдку для просмотра настpoeк."
 
 #: admin/src/Util.js:26
 msgid "kB"
@@ -1832,7 +1830,7 @@ msgstr "Составной документ ODF (.odm)"
 #: src/control/Control.Menubar.ts:145
 #: src/control/Control.NotebookbarBuilder.js:414
 msgid "ODF text document (.odt)"
-msgstr "ODF текстовый документ (.odt)"
+msgstr "Текстовый документ ODF (.odt)"
 
 #: src/app/ExportFormats.ts:67 src/app/ExportFormats.ts:79
 #: src/control/Control.Menubar.ts:146
@@ -1864,17 +1862,17 @@ msgstr "Markdown (.md)"
 #: src/app/ExportFormats.ts:90 src/control/Control.Menubar.ts:891
 #: src/control/Control.NotebookbarBuilder.js:439
 msgid "ODF spreadsheet (.ods)"
-msgstr "ODF эл.таблица (.ods)"
+msgstr "Электронная таблица ODF (.ods)"
 
 #: src/app/ExportFormats.ts:91 src/control/Control.Menubar.ts:892
 #: src/control/Control.NotebookbarBuilder.js:447
 msgid "Excel 2003 Spreadsheet (.xls)"
-msgstr "Таблица Excel 2003 (.xls)"
+msgstr "Электронная таблица Excel 2003 (.xls)"
 
 #: src/app/ExportFormats.ts:92 src/control/Control.Menubar.ts:893
 #: src/control/Control.NotebookbarBuilder.js:443
 msgid "Excel Spreadsheet (.xlsx)"
-msgstr "Таблица Excel (.xlsx)"
+msgstr "Электронная таблица Excel (.xlsx)"
 
 #: src/app/ExportFormats.ts:93
 msgid "CSV file (.csv)"
@@ -1883,7 +1881,7 @@ msgstr "Файл CSV (.csv)"
 #: src/app/ExportFormats.ts:100 src/control/Control.Menubar.ts:494
 #: src/control/Control.NotebookbarBuilder.js:454
 msgid "ODF presentation (.odp)"
-msgstr "ODF презентация (.odp)"
+msgstr "Презентация ODF (.odp)"
 
 #: src/app/ExportFormats.ts:101 src/control/Control.Menubar.ts:495
 #: src/control/Control.NotebookbarBuilder.js:462
@@ -1897,7 +1895,7 @@ msgstr "Презентация PowerPoint (.pptx)"
 
 #: src/app/ExportFormats.ts:103 src/app/ExportFormats.ts:135
 msgid "ODF Drawing (.odg)"
-msgstr "ODF рисунок (.odg)"
+msgstr "Рисунок ODF (.odg)"
 
 #: src/app/ExportFormats.ts:104
 msgid "HTML Document (.html)"
@@ -1965,7 +1963,7 @@ msgstr "Снизу справа"
 
 #: src/app/HandleGroups.ts:2237
 msgid "Connector Entry Point"
-msgstr "Точка соединения соединительной линии"
+msgstr "Точка привязки линии"
 
 #: src/app/HandleGroups.ts:2285
 msgid "Up"
@@ -2059,7 +2057,7 @@ msgstr "Тёмная"
 #: src/app/TableStylesService.ts:112
 #: src/control/jsdialog/Widget.ColorPicker.ts:378
 msgid "Custom"
-msgstr "Пользовательская"
+msgstr "Пользовательский"
 
 #: src/app/TableStylesService.ts:251 src/app/TableStylesService.ts:268
 #: src/app/TableStylesService.ts:271 src/app/TableStyleGalleryService.ts:98
@@ -2132,7 +2130,7 @@ msgstr "Фоновое видео"
 
 #: src/control/VideoBackgroundDialog.ts:78
 msgid "All slides that use this master slide get this video."
-msgstr "Все слайды с этим образцом слайда получат это видео."
+msgstr "Βce cлaйды с этим образцом-слайдoм пoлучaт этο видео."
 
 #: src/control/VideoBackgroundDialog.ts:111
 msgid "Choose Your Own Video..."
@@ -2192,11 +2190,11 @@ msgstr "Ответ"
 
 #: src/canvas/sections/CommentSection.ts:348
 msgid "comment"
-msgstr "примечание"
+msgstr "комментарий"
 
 #: src/canvas/sections/CommentSection.ts:585
 msgid "Press Ctrl + Enter to post"
-msgstr "Нажмите Ctrl + Enter чтобы опубликовать"
+msgstr "Нaжмите Ctrl + Εnter,﻿ чтобы опубликовать"
 
 #: src/canvas/sections/CommentSection.ts:603
 msgid "Reply to {0}"
@@ -2226,7 +2224,7 @@ msgstr "Удалено"
 #: src/layer/tile/CanvasTileLayer.js:4300
 #: src/layer/tile/CanvasTileLayer.js:4311
 msgid "Comment"
-msgstr "Примечание"
+msgstr "Комментарий"
 
 #: src/canvas/sections/CommentSection.ts:1378
 msgid "Modify"
@@ -2351,7 +2349,7 @@ msgstr "Помочь с этой проблемой"
 
 #: src/canvas/sections/FormulaErrorHelpSection.ts:103
 msgid "Inspect with Function Wizard"
-msgstr "Проверить с помощью установщика функций"
+msgstr "Проверить с помощью Мастера функций"
 
 #: src/canvas/sections/FormulaErrorHelpSection.ts:108
 msgid "Edit in Formula Bar"
@@ -2364,12 +2362,12 @@ msgstr "Помочь решить эту проблему с помощью ИИ
 #: src/canvas/sections/HeaderFooterBoundarySection.ts:151
 #: src/layer/marker/A11yTextInput.js:719
 msgid "Header"
-msgstr "Колонтинул"
+msgstr "Верхний колонтитул"
 
 #: src/canvas/sections/HeaderFooterBoundarySection.ts:159
 #: src/layer/marker/A11yTextInput.js:721
 msgid "Footer"
-msgstr "Подвал"
+msgstr "Нижний колонтитул"
 
 #: src/control/CalcNotifications.ts:48
 msgid "A formula range was not extended to include the inserted cells."
@@ -2436,7 +2434,7 @@ msgstr "Сократить"
 
 #: src/control/Control.AIChatSidebar.ts:174
 msgid "Summarize this text"
-msgstr "Сократить текст"
+msgstr "Обобщить текст"
 
 #: src/control/Control.AIChatSidebar.ts:175
 msgid "Expand this text"
@@ -2444,7 +2442,7 @@ msgstr "Дополнить текст"
 
 #: src/control/Control.AIChatSidebar.ts:176
 msgid "Fix grammar & spelling"
-msgstr "Проверить орфографию и грамматику"
+msgstr "Иcправить орфoграфию и гpaмматику"
 
 #: src/control/Control.AIChatSidebar.ts:185
 msgid "Natural"
@@ -3749,7 +3747,7 @@ msgstr "Скрытые слайды"
 
 #: src/control/Control.CleanupSidebar.ts:246
 msgid "Unused master slides"
-msgstr "Неиспользуемые слайды-образцы"
+msgstr "Неиспользуемые образцы слайдов"
 
 #: src/control/Control.CleanupSidebar.ts:252
 msgid "For sharing"
@@ -3967,7 +3965,7 @@ msgid ""
 "slides and unused master slides."
 msgstr ""
 "Сканируйте, чтобы найти, что увеличивает размер презентации, например "
-"большие изображения, скрытые слайды и неиспользуемые мастер-слайды."
+"большие изображения, скрытые слайды и неиспользуемые образцы слайдов."
 
 #: src/control/Control.CleanupSidebar.ts:1066
 msgid "saves %1"
@@ -4051,7 +4049,7 @@ msgstr "Сервер столкнулся с ошибкой {0} при анал�
 #: src/control/Control.NotebookbarImpress.js:111
 #: src/control/Control.NotebookbarWriter.js:74
 msgid "Home"
-msgstr "Домой"
+msgstr "Главная"
 
 #: src/control/Control.BackstageView.ts:185
 #: src/control/Control.BackstageView.ts:865
@@ -5217,14 +5215,14 @@ msgstr "Свернуть панель формул"
 #: src/control/Control.IdleHandler.ts:45
 msgid "Idle document - please click to reload and resume editing"
 msgstr ""
-"Неактивный документ - пожалуйста щёлкните, чтобы перезагрузить его и "
-"продолжить редактирование"
+"Неактивный документ — пожалуйста, щёлкните, чтoбы пepeзaгрузить eго и "
+"пpοдοлжить редактирoваниe"
 
 #: src/control/Control.IdleHandler.ts:47
 msgid "Idle document - please tap to reload and resume editing"
 msgstr ""
-"Неактивный документ - пожалуйста щёлкните, чтобы перезагрузить его и "
-"продолжить редактирование"
+"Неактивный документ — пожалуйста, коснитесь, чтoбы пepeзaгрузить eго и "
+"пpοдοлжить редактирoваниe"
 
 #: src/control/Control.JSDialog.js:540
 msgid "Close dialog"
@@ -5256,7 +5254,7 @@ msgstr "Квадратный"
 
 #: src/control/Control.JSDialogBuilder.js:457
 msgid "Square"
-msgstr "Прямоугольный"
+msgstr "Квадрат"
 
 #: src/control/Control.JSDialogBuilder.js:460
 msgid "Fixed size"
@@ -5500,7 +5498,7 @@ msgstr "Ориентация текста"
 #: src/control/Control.Menubar.ts:375
 #: src/control/Notebookbar.WriterReferencesTab.ts:25
 msgid "References"
-msgstr "~Ссылки"
+msgstr "Ссылки"
 
 #: src/control/Control.Menubar.ts:378
 #: src/control/Notebookbar.WriterReferencesTab.ts:72
@@ -5654,7 +5652,7 @@ msgstr "Нижняя панель"
 #: src/control/Control.Menubar.ts:549
 #: src/control/Control.NotebookbarImpress.js:842
 msgid "Handout Page"
-msgstr "Раздаточный материал"
+msgstr "Страница раздаточного материала"
 
 #: src/control/Control.Menubar.ts:550
 #: src/control/Control.NotebookbarImpress.js:843
@@ -5666,7 +5664,7 @@ msgstr "Скрытый"
 #: src/control/Control.NavigatorPanel.ts:246
 #: src/control/Control.NotebookbarImpress.js:850
 msgid "Master View"
-msgstr "Мастер-слайд"
+msgstr "Режим образца"
 
 #: src/control/Control.Menubar.ts:568
 msgid "Local Multimedia..."
@@ -5674,15 +5672,15 @@ msgstr "Мультимедиа на локальном устройстве..."
 
 #: src/control/Control.Menubar.ts:569
 msgid "Record"
-msgstr ""
+msgstr "Запись"
 
 #: src/control/Control.Menubar.ts:570
 msgid "Camera..."
-msgstr ""
+msgstr "Камера..."
 
 #: src/control/Control.Menubar.ts:571
 msgid "Audio..."
-msgstr ""
+msgstr "Аудио..."
 
 #: src/control/Control.Menubar.ts:573
 msgid "Background Video..."
@@ -5888,7 +5886,7 @@ msgstr "Показать панель поиска"
 #: src/control/Notebookbar.WriterTableDesignTab.ts:52
 #: src/control/Control.TopToolbar.js:228
 msgid "Borders"
-msgstr "Обрамления"
+msgstr "Границы"
 
 #: src/control/Control.MobileSearchBar.ts:28
 msgid "Hide the search bar"
@@ -6156,7 +6154,7 @@ msgstr "Заливка ячейки"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:24
 msgid "Transition"
-msgstr "Переход"
+msgstr "Переходы"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:40
 #: src/control/Sidebar.FromNotebookbarPanel.ts:137
@@ -6447,7 +6445,7 @@ msgstr "Объединить по центру"
 #: src/control/Control.NotebookbarCalc.js:843
 #: src/control/Control.NotebookbarCalc.js:859
 msgid "Number"
-msgstr "Числовой"
+msgstr "Число"
 
 #: src/control/Control.NotebookbarCalc.js:858
 msgid "General"
@@ -6822,7 +6820,7 @@ msgstr "Показ слайдов"
 
 #: src/control/Control.NotebookbarImpress.js:182
 msgid "Master"
-msgstr "Мастер"
+msgstr "Образец"
 
 #: src/control/Control.NotebookbarImpress.js:568
 msgid "Beginning"
@@ -6847,7 +6845,7 @@ msgstr "Начать показ слайдов"
 
 #: src/control/Control.NotebookbarImpress.js:629
 msgid "Present"
-msgstr "Показывайте"
+msgstr "Начать показ"
 
 #: src/control/Control.NotebookbarImpress.js:630
 msgid "Starts the slideshow with the presenting options"
@@ -7583,9 +7581,8 @@ msgid "Select all slides"
 msgstr "Выбрать все слайды"
 
 #: src/control/Control.SlideImportPane.tsx:1754
-#, fuzzy
 msgid "Deselect all slides"
-msgstr "Выбрать все слайды"
+msgstr "Снять выделение со всех слайдов"
 
 #: src/control/Control.SlideImportPane.tsx:1769
 msgid "Link whole presentation"
@@ -7740,51 +7737,59 @@ msgid ""
 "Access to the camera or the microphone is blocked. Allow it in the browser "
 "site settings and try again."
 msgstr ""
+"Доступ к камере или микрофону заблокирован. Разрешите его в настройках сайта "
+"в браузере и повторите попытку."
 
 #: src/control/MediaCapture.tsx:93
 msgid ""
 "Access to the microphone is blocked. Allow it in the browser site settings "
 "and try again."
 msgstr ""
+"Доступ к микрофону заблокирован. Разрешите его в настройках сайта в браузере "
+"и повторите попытку."
 
 #: src/control/MediaCapture.tsx:98
 msgid "No camera or no microphone was found. Recording the camera needs both."
 msgstr ""
+"Камера или микрофон не найдены. Для записи с камеры нужны оба устройства."
 
 #: src/control/MediaCapture.tsx:100
 msgid "No microphone was found."
-msgstr ""
+msgstr "Микрофон не найден."
 
 #: src/control/MediaCapture.tsx:104
 msgid ""
 "The camera or the microphone could not be started. Another application may "
 "be using it."
 msgstr ""
+"Не удалось запустить камеру или микрофон. Возможно, устройство использует "
+"другое приложение."
 
 #: src/control/MediaCapture.tsx:107
 msgid ""
 "The microphone could not be started. Another application may be using it."
 msgstr ""
+"Не удалось запустить микрофон. Возможно, его использует другое приложение."
 
 #: src/control/MediaCapture.tsx:110
 msgid "The recording could not be started."
-msgstr ""
+msgstr "Не удалось начать запись."
 
 #: src/control/MediaCapture.tsx:147
 msgid "Recording not inserted"
-msgstr ""
+msgstr "Запись не вставлена"
 
 #: src/control/MediaCapture.tsx:148
 msgid "Save the recording to this computer to keep it."
-msgstr ""
+msgstr "Сохраните запись на этом компьютере, чтобы не потерять её."
 
 #: src/control/MediaCapture.tsx:149
 msgid "Save Recording"
-msgstr ""
+msgstr "Сохранить запись"
 
 #: src/control/MediaCapture.tsx:228
 msgid "This browser cannot make recordings here."
-msgstr ""
+msgstr "Этот браузер не может делать записи здесь."
 
 #: src/control/MediaCapture.tsx:328 src/slideshow/PresenterConsole.js:41
 #: templates/templates.js:40
@@ -7798,21 +7803,21 @@ msgstr "Пауза"
 
 #: src/control/MediaCapture.tsx:384
 msgid "The recording failed before anything was recorded."
-msgstr ""
+msgstr "Запись завершилась сбоем, прежде чем что-либо было записано."
 
 #: src/control/MediaCapture.tsx:385
 msgid "Nothing was recorded."
-msgstr ""
+msgstr "Ничего не записано."
 
 #: src/control/MediaCapture.tsx:395
 msgid ""
 "The recording stopped because of an error. The part recorded so far was "
 "inserted."
-msgstr ""
+msgstr "Запись остановлена из-за ошибки. Записанная часть вставлена."
 
 #: src/control/MediaCapture.tsx:402 src/control/MediaCapture.tsx:486
 msgid "Recording"
-msgstr ""
+msgstr "Запись"
 
 #: src/control/MediaCapture.tsx:438
 #: src/slideshow/engine/SlideShowHandler.ts:125
@@ -7821,19 +7826,19 @@ msgstr "Пауза"
 
 #: src/control/MediaCapture.tsx:441
 msgid "Recording video"
-msgstr ""
+msgstr "Запись видео"
 
 #: src/control/MediaCapture.tsx:441
 msgid "Recording audio"
-msgstr ""
+msgstr "Запись аудио"
 
 #: src/control/MediaCapture.tsx:459
 msgid "Stop and Insert"
-msgstr ""
+msgstr "Остановить и вставить"
 
 #: src/control/MediaCapture.tsx:474
 msgid "Starting the camera..."
-msgstr ""
+msgstr "Запуск камеры..."
 
 #: src/control/MediaCapture.tsx:478 src/control/Permission.js:947
 #: src/control/Permission.js:1057 src/control/Permission.js:1199
@@ -7843,7 +7848,7 @@ msgstr "Отклонить"
 
 #: src/control/MediaCapture.tsx:502
 msgid "Starting..."
-msgstr ""
+msgstr "Запуск..."
 
 #: src/control/SlideSectionHeader.tsx:74
 msgid "Toggle section %1"
@@ -9261,11 +9266,11 @@ msgstr "Вставить мультимедиа с компьютера"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1797
 msgid "Record Camera..."
-msgstr ""
+msgstr "Записать с камеры..."
 
 #: src/control/jsdialog/Definitions.Menu.ts:1804
 msgid "Record Audio..."
-msgstr ""
+msgstr "Записать аудио..."
 
 #: src/control/jsdialog/Definitions.Menu.ts:1814
 msgid "Compare Local Document"
@@ -9769,7 +9774,7 @@ msgstr "Последнее заданное значение"
 
 #: src/control/jsdialog/Widget.MobileBorderSelector.js:111
 msgid "Cell borders"
-msgstr "Обрамление ячеек"
+msgstr "Границы ячеек"
 
 #: src/control/jsdialog/Widget.NotebookbarIconView.ts:145
 msgid "Open Styles Sidebar"
@@ -11056,7 +11061,7 @@ msgstr "Добро пожаловать в Презентацию"
 
 #: introdocs/introdocs.js:21 introdocs/introdocs.js:24
 msgid "Welcome to Text"
-msgstr "Добро пожаловать в Text"
+msgstr "Добро пожаловать в Текстовый документ"
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
 msgid "Collabora Office Welcome"

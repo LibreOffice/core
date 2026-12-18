@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 19:31+0200\n"
-"PO-Revision-Date: 2026-12-11 12:59+0000\n"
+"PO-Revision-Date: 2026-12-12 20:06+0000\n"
 "Last-Translator: Valdemar Ischeryakov "
 "<valdemar1st@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/collabora-online/"
@@ -14,7 +14,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: html/cool-help.html%2Bdiv.h1:10-5
 msgid "Keyboard Shortcuts"
@@ -519,7 +519,7 @@ msgstr "Перейти к началу строки"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:84-88
 msgid "Home"
-msgstr "Домой"
+msgstr "Главная"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:85-38
 msgid "Go and select to the beginning of a line"
@@ -938,7 +938,7 @@ msgstr "Вставить неразрывный пробел"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:134-38
 msgid "Insert line break"
-msgstr "Разрыв строки"
+msgstr "Вставить разрыв строки"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:134-82
 msgid ""
@@ -950,7 +950,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:135-70
 msgid "Manual page break"
-msgstr "Разрыв страницы"
+msgstr "Ручной разрыв страницы"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:136-72
 msgid "Column break (in multicolumnar text)"
@@ -1520,11 +1520,11 @@ msgstr "Расширенные функции"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:350-13
 msgid "<span class=\"productname\">{productname}</span> spreadsheets"
-msgstr "Таблицы <span class=\"productname\">{productname}</span>"
+msgstr "Электронные таблицы <span class=\"productname\">{productname}</span>"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:351-13
 msgid "Editing spreadsheets"
-msgstr "Редактирование таблиц"
+msgstr "Редактирование электронных таблиц"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:352-13
 msgid "Formulas"
@@ -1532,11 +1532,11 @@ msgstr "Формула"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:353-13
 msgid "Formatting spreadsheets"
-msgstr "Форматирование таблиц"
+msgstr "Форматирование электронных таблиц"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:355-13
 msgid "Spreadsheets"
-msgstr "Таблицы"
+msgstr "Электронные таблицы"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:357-13
 msgid "<span class=\"productname\">{productname}</span> text documents"
@@ -2119,7 +2119,8 @@ msgid ""
 "Column chart with grouped bars showing data for four rows across three "
 "columns"
 msgstr ""
-"Гистограмма с группировкой, отображающая данные четырёх строк и трёх столбцов"
+"Столбчатая диаграмма с группировкой, отображающая данные четырёх строк и "
+"трёх столбцов"
 
 #: html/cool-help.html%2Bdiv.div.div.p:528-28
 msgid ""

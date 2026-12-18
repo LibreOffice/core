@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: welcome-slideshow.odp\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-11 13:00+0000\n"
+"PO-Revision-Date: 2026-12-13 19:24+0000\n"
 "Last-Translator: Valdemar Ischeryakov "
 "<valdemar1st@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/collabora-online/"
@@ -14,7 +14,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.12.2.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #. content.xml (slide 'Writer')
 msgid "Write"
@@ -37,7 +37,7 @@ msgstr "Электронные таблицы с формулами, диагр�
 
 #. content.xml (slide 'Impress')
 msgid "Present"
-msgstr "Показывайте"
+msgstr "Начать показ"
 
 #. content.xml (slide 'Impress')
 msgid "Slides with transitions, animations and a presenter console."

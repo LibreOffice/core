@@ -81,7 +81,7 @@
     <string name="close_document_locations">Закрыть расположение документов</string>
     <string name="document_locations">Расположение документов</string>
     <string name="filter_presentations">Презентации</string>
-    <string name="filter_spreadsheets">Таблицы</string>
+    <string name="filter_spreadsheets">Электронные таблицы</string>
     <string name="filter_documents">Документы</string>
     <string name="filter_everything">Все</string>
     <string name="share_via">Поделиться через</string>
