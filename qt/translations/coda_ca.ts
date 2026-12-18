@@ -4,50 +4,6 @@
 <context>
     <name>QObject</name>
     <message>
-        <source>ODF text document (.odt)</source>
-        <translation>Document de text ODF (.odt)</translation>
-    </message>
-    <message>
-        <source>Rich Text (.rtf)</source>
-        <translation>Text enriquit (.rtf)</translation>
-    </message>
-    <message>
-        <source>Word Document (.docx)</source>
-        <translation>Document del Word (.docx)</translation>
-    </message>
-    <message>
-        <source>Word 2003 Document (.doc)</source>
-        <translation>Document del Word 2003 (.doc)</translation>
-    </message>
-    <message>
-        <source>ODF spreadsheet (.ods)</source>
-        <translation>Full de càlcul ODF (.ods)</translation>
-    </message>
-    <message>
-        <source>Excel Spreadsheet (.xlsx)</source>
-        <translation>Full de càlcul de l&apos;Excel (.xlsx)</translation>
-    </message>
-    <message>
-        <source>Excel 2003 Spreadsheet (.xls)</source>
-        <translation>Full de càlcul de l&apos;Excel 2003 (.xls)</translation>
-    </message>
-    <message>
-        <source>ODF presentation (.odp)</source>
-        <translation>Presentació ODF (.odp)</translation>
-    </message>
-    <message>
-        <source>PowerPoint Presentation (.pptx)</source>
-        <translation>Presentació del PowerPoint (.pptx)</translation>
-    </message>
-    <message>
-        <source>PowerPoint 2003 Presentation (.ppt)</source>
-        <translation>Presentació del PowerPoint 2003 (.ppt)</translation>
-    </message>
-    <message>
-        <source>ODF drawing (.odg)</source>
-        <translation>Dibuix ODF (.odg)</translation>
-    </message>
-    <message>
         <source>Print Document</source>
         <translation>Imprimeix el document</translation>
     </message>
@@ -136,6 +92,22 @@
         <translation>el servidor Collabora Office for Web</translation>
     </message>
     <message>
+        <source>Save As</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The document is open under this name. To save it as %1, choose another name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The document is open under this name. Choose another name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The name ends in .%1, but the document is saved as %2. Choose a name ending in .%3.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Add Template</source>
         <translation type="unfinished"></translation>
     </message>
@@ -182,6 +154,19 @@
     <message>
         <source>Could not create a new document from this template.</source>
         <translation>No s&apos;ha pogut crear un document nou a partir d&apos;aquesta plantilla.</translation>
+    </message>
+    <message>
+        <source>The file %1 does not exist.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>These files do not exist:
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>File Not Found</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>New Document Error</source>
@@ -281,6 +266,10 @@
     </message>
     <message>
         <source>Document not opened</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The page shows a second frame from the document&apos;s server, so the document was not opened.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

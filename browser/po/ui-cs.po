@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 19:31+0100\n"
+"POT-Creation-Date: 2026-12-18 19:34+0100\n"
 "PO-Revision-Date: 2026-11-23 01:10+0000\n"
 "Last-Translator: Michal Várady <majkl82@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/collabora-online/"
@@ -58,7 +58,7 @@ msgstr "Protokol"
 msgid "Server audit"
 msgstr "Audit serveru"
 
-#: admin/admin.strings.js:23 src/control/Control.ServerAuditDialog.ts:373
+#: admin/admin.strings.js:23 src/control/Control.ServerAuditDialog.ts:380
 msgid "Status"
 msgstr "Stav"
 
@@ -66,7 +66,7 @@ msgstr "Stav"
 msgid "Details"
 msgstr "Podrobnosti"
 
-#: admin/admin.strings.js:25 src/control/Control.ServerAuditDialog.ts:383
+#: admin/admin.strings.js:25 src/control/Control.ServerAuditDialog.ts:390
 msgid "No issues found"
 msgstr "Nenalezeny žádné problémy"
 
@@ -117,7 +117,7 @@ msgid "PID"
 msgstr "PID"
 
 #: admin/admin.strings.js:37 admin/src/AdminClusterOverview.js:352
-#: src/control/Control.BackstageView.ts:1402
+#: src/control/Control.BackstageView.ts:1502
 msgid "Document"
 msgstr "Dokument"
 
@@ -170,19 +170,19 @@ msgstr "Graf sítě"
 #: admin/src/integrator/AdminIntegratorSettings.ts:2480
 #: admin/src/integrator/AdminIntegratorSettings.ts:6477
 #: admin/src/integrator/WordBook.ts:394 admin/src/integrator/Xcu.ts:681
-#: src/canvas/sections/CommentListSection.ts:980
-#: src/canvas/sections/CommentSection.ts:210
-#: src/canvas/sections/CommentSection.ts:780
-#: src/canvas/sections/CommentSection.ts:1956
-#: src/control/Control.BackstageView.ts:224
+#: src/canvas/sections/CommentListSection.ts:983
+#: src/canvas/sections/CommentSection.ts:213
+#: src/canvas/sections/CommentSection.ts:783
+#: src/canvas/sections/CommentSection.ts:1959
+#: src/control/Control.BackstageView.ts:233
 #: src/control/Control.Notebookbar.js:889
-#: src/control/Control.NotebookbarBuilder.js:206
-#: src/control/Control.NotebookbarBuilder.js:616
+#: src/control/Control.NotebookbarBuilder.js:207
+#: src/control/Control.NotebookbarBuilder.js:575
 #: src/control/Control.NotebookbarDraw.js:29
 #: src/control/Control.NotebookbarDraw.js:196
-#: src/control/Control.NotebookbarImpress.js:30 src/control/Permission.js:999
-#: src/control/Permission.js:1058 src/control/Permission.js:1200
-#: src/map/handler/Map.Settings.ts:255
+#: src/control/Control.NotebookbarImpress.js:30 src/control/Permission.js:1000
+#: src/control/Permission.js:1062 src/control/Permission.js:1214
+#: src/map/handler/Map.Settings.ts:256
 msgid "Save"
 msgstr "Uložit"
 
@@ -251,7 +251,7 @@ msgstr "Filtr kanálu:"
 #: admin/admin.strings.js:65
 #: admin/src/integrator/AdminIntegratorSettings.ts:5160
 #: admin/src/integrator/AdminIntegratorSettings.ts:5191
-#: src/app/HandleGroups.ts:2247 src/app/TableStylesService.ts:286
+#: src/app/HandleGroups.ts:2224 src/app/TableStylesService.ts:286
 #: src/app/TableStylesService.ts:519 src/control/VideoBackgroundDialog.ts:87
 #: src/control/Control.CleanupSidebar.ts:1158
 #: src/control/Control.JSDialogBuilder.js:435
@@ -267,16 +267,19 @@ msgstr "Nastavit úroveň podrobností protokolu"
 msgid "Log Levels"
 msgstr "Úrovně podrobností protokolu"
 
-#: admin/admin.strings.js:68 src/control/Control.AIChatSidebar.ts:794
+#: admin/admin.strings.js:68
+#: src/canvas/sections/CompareChangesLabelSection.ts:130
+#: src/canvas/sections/CompareChangesLabelSection.ts:131
+#: src/control/Control.AIChatSidebar.ts:794
 #: src/control/Control.AlertDialog.js:44
 #: src/control/Control.AlertDialog.js:115
 #: src/control/backstage/CloudDialogs.tsx:318
 #: src/control/Control.VersionHistory.js:88
 #: src/control/Control.MobileWizardWindow.js:280
-#: src/control/Control.UIManager.ts:3742 src/control/Control.Zotero.js:191
-#: src/control/jsdialog/Widget.SidebarContainers.tsx:71 src/app/Socket.ts:1049
-#: src/app/Socket.ts:2735 src/app/Socket.ts:3155 src/app/Socket.ts:3166
-#: welcome/welcome.html%2Bhtml.body.div.div.div.div.div.button:48-8
+#: src/control/Control.UIManager.ts:3751 src/control/Control.Zotero.js:191
+#: src/control/jsdialog/Widget.SidebarContainers.tsx:71 src/app/Socket.ts:1087
+#: src/app/Socket.ts:2808 src/app/Socket.ts:3233 src/app/Socket.ts:3244
+#: welcome/welcome.html%2Bhtml.body.button:53-3
 msgid "Close"
 msgstr "Zavřít"
 
@@ -292,11 +295,11 @@ msgstr "Informace o verzi"
 msgid "License"
 msgstr "Licence"
 
-#: admin/admin.strings.js:72 src/control/Control.BackstageView.ts:302
-#: src/control/Control.Menubar.ts:485 src/control/Control.Menubar.ts:709
-#: src/control/Control.Menubar.ts:882 src/control/Control.Menubar.ts:1212
-#: src/control/Control.Menubar.ts:1269 src/control/Control.Menubar.ts:1326
-#: src/control/Control.Menubar.ts:1376 src/control/Control.Menubar.ts:1453
+#: admin/admin.strings.js:72 src/control/Control.BackstageView.ts:325
+#: src/control/Control.Menubar.ts:496 src/control/Control.Menubar.ts:717
+#: src/control/Control.Menubar.ts:891 src/control/Control.Menubar.ts:1218
+#: src/control/Control.Menubar.ts:1276 src/control/Control.Menubar.ts:1334
+#: src/control/Control.Menubar.ts:1385 src/control/Control.Menubar.ts:1463
 #: src/control/Control.NotebookbarWriter.js:679
 msgid "About"
 msgstr "O aplikaci"
@@ -327,15 +330,15 @@ msgid "Failed to authenticate this session over protocol {0}"
 msgstr "Tuto relaci se nepodařilo autentizovat přes protokol {0}"
 
 #: admin/src/AdminClusterOverview.js:558 admin/src/AdminSocketOverview.js:432
-#: admin/src/AdminSocketServerAudit.js:105
+#: admin/src/AdminSocketServerAudit.js:109
 msgid "Warning"
 msgstr "Upozornění"
 
 #: admin/src/AdminClusterOverview.js:560 admin/src/AdminSocketBase.js:63
 #: admin/src/AdminSocketBase.js:74 admin/src/AdminSocketOverview.js:108
 #: admin/src/AdminSocketOverview.js:434 admin/src/AdminSocketSettings.js:47
-#: admin/src/integrator/AdminIntegratorSettings.ts:6620 src/app/Debug.ts:2272
-#: src/canvas/sections/CommentListSection.ts:2335
+#: admin/src/integrator/AdminIntegratorSettings.ts:6620 src/app/Debug.ts:2338
+#: src/canvas/sections/CommentListSection.ts:2338
 #: src/control/Control.AboutDialog.ts:262
 #: src/control/Control.AlertDialog.js:68
 #: src/control/backstage/CloudDialogs.tsx:404
@@ -347,24 +350,24 @@ msgstr "Upozornění"
 #: src/control/Control.LanguageDialog.js:120
 #: src/control/Control.PartsPreview.js:2380
 #: src/control/Control.PartsPreview.js:2534
-#: src/control/Control.ServerAuditDialog.ts:397
+#: src/control/Control.ServerAuditDialog.ts:404
 #: src/control/Control.TableStylesDialog.ts:83 src/control/Control.Tabs.js:724
 #: src/control/Control.Tabs.js:733 src/control/Control.Tabs.js:772
 #: src/control/Control.Tabs.js:776 src/control/Control.Zotero.js:365
-#: src/control/Control.Zotero.js:411 src/control/Parts.js:711
+#: src/control/Control.Zotero.js:411 src/control/Parts.js:713
 #: src/control/Permission.js:145 src/control/Permission.js:155
 #: src/control/Permission.js:419 src/control/Toolbar.js:340
-#: src/control/Toolbar.js:878 src/app/Socket.ts:1115 src/app/Socket.ts:2123
-#: src/app/Socket.ts:2306 src/app/Socket.ts:3054 src/app/Socket.ts:3069
-#: src/app/Socket.ts:3207 src/main.js:149 src/main.js:152 src/main.js:775
+#: src/control/Toolbar.js:880 src/app/Socket.ts:1153 src/app/Socket.ts:2187
+#: src/app/Socket.ts:2372 src/app/Socket.ts:3132 src/app/Socket.ts:3147
+#: src/app/Socket.ts:3285 src/main.js:149 src/main.js:152 src/main.js:775
 #: src/map/Clipboard.js:1714 src/map/handler/Map.Feedback.js:103
 #: src/map/handler/Map.SlideShow.js:60 src/map/handler/Map.SlideShow.js:177
 #: src/map/handler/Map.SlideShow.js:305 src/map/handler/Map.SlideShow.js:316
 #: src/map/handler/Map.WOPI.js:971 src/map/handler/Map.WOPI.js:1088
-#: src/slideshow/SlideShowPresenter.ts:1608
-#: src/slideshow/SlideShowPresenter.ts:1623
-#: src/slideshow/SlideShowPresenter.ts:1638
-#: src/slideshow/SlideShowPresenter.ts:1664
+#: src/slideshow/SlideShowPresenter.ts:1650
+#: src/slideshow/SlideShowPresenter.ts:1665
+#: src/slideshow/SlideShowPresenter.ts:1680
+#: src/slideshow/SlideShowPresenter.ts:1706
 #: src/control/Control.Extension.ts:1961
 msgid "OK"
 msgstr "OK"
@@ -374,11 +377,11 @@ msgstr "OK"
 #: admin/src/integrator/AdminIntegratorSettings.ts:1420
 #: admin/src/integrator/WordBook.ts:386
 #: src/control/VideoBackgroundDialog.ts:113
-#: src/canvas/sections/CommentListSection.ts:975
-#: src/canvas/sections/CommentSection.ts:209
+#: src/canvas/sections/CommentListSection.ts:978
 #: src/canvas/sections/CommentSection.ts:212
-#: src/canvas/sections/CommentSection.ts:1957
-#: src/canvas/sections/CommentSection.ts:1962
+#: src/canvas/sections/CommentSection.ts:215
+#: src/canvas/sections/CommentSection.ts:1960
+#: src/canvas/sections/CommentSection.ts:1965
 #: src/control/Control.AIChatSidebar.ts:1442
 #: src/control/Control.AIChatSidebar.ts:1444
 #: src/control/Control.AIChatSidebar.ts:1536
@@ -397,13 +400,13 @@ msgstr "OK"
 #: src/control/Control.LanguageDialog.js:114
 #: src/control/Control.MobileTopBar.ts:43
 #: src/control/Control.TableStylesDialog.ts:78
-#: src/control/Control.UIManager.ts:3168 src/control/Control.UIManager.ts:3263
-#: src/control/Control.UIManager.ts:3429 src/control/Control.UIManager.ts:3521
-#: src/control/Control.UIManager.ts:3706 src/control/Control.Zotero.js:360
-#: src/control/Parts.js:706 src/control/Permission.js:946
-#: src/control/Permission.js:1056 src/control/Permission.js:1127
-#: src/control/Permission.js:1198 src/app/Socket.ts:2054
-#: src/map/handler/Map.Settings.ts:250 src/control/Control.Extension.ts:1962
+#: src/control/Control.UIManager.ts:3177 src/control/Control.UIManager.ts:3272
+#: src/control/Control.UIManager.ts:3438 src/control/Control.UIManager.ts:3530
+#: src/control/Control.UIManager.ts:3715 src/control/Control.Zotero.js:360
+#: src/control/Parts.js:708 src/control/Permission.js:947
+#: src/control/Permission.js:1060 src/control/Permission.js:1131
+#: src/control/Permission.js:1212 src/app/Socket.ts:2118
+#: src/map/handler/Map.Settings.ts:251 src/control/Control.Extension.ts:1962
 msgid "Cancel"
 msgstr "Zrušit"
 
@@ -481,8 +484,15 @@ msgid ""
 "\"groups\""
 msgstr ""
 
-#: admin/src/AdminSocketServerAudit.js:61
-#: src/control/Control.ServerAuditDialog.ts:136
+#: admin/src/AdminSocketServerAudit.js:59
+#: src/control/Control.ServerAuditDialog.ts:127
+msgid ""
+"coolwsd.xml has no alias_groups element, so a document opened through two "
+"names of one WOPI host is opened twice"
+msgstr ""
+
+#: admin/src/AdminSocketServerAudit.js:64
+#: src/control/Control.ServerAuditDialog.ts:143
 msgid ""
 "Your server is configured with insufficient hardware resources, which may "
 "lead to poor performance."
@@ -490,18 +500,18 @@ msgstr ""
 "Server je nakonfigurován s nedostatečnými hardwarovými zdroji, což může "
 "způsobovat pomalý běh."
 
-#: admin/src/AdminSocketServerAudit.js:65
-#: src/control/Control.ServerAuditDialog.ts:150
+#: admin/src/AdminSocketServerAudit.js:68
+#: src/control/Control.ServerAuditDialog.ts:157
 msgid "Slow Kit jail setup with copying, cannot bind-mount."
 msgstr ""
 "Slow kit jail je nastavený s kopírováním, není možné provést bind-mount."
 
-#: admin/src/AdminSocketServerAudit.js:66
-#: src/control/Control.ServerAuditDialog.ts:165
+#: admin/src/AdminSocketServerAudit.js:69
+#: src/control/Control.ServerAuditDialog.ts:172
 msgid "Fast kit jail bind mounting not configured"
 msgstr "Fast kit jail bind připojování (mount) není nakonfigurováno"
 
-#: admin/src/AdminSocketServerAudit.js:70
+#: admin/src/AdminSocketServerAudit.js:73
 msgid ""
 "Some clients connected with the old WebSocket URL form, which is planned "
 "for removal. Check that your proxy passes the compact form through."
@@ -509,13 +519,13 @@ msgstr ""
 "Někteří klienti se připojili pomocí starého formátu URL WebSocketu, jehož "
 "podpora bude ukončena. Zkontrolujte, zda proxy předává kompaktní formát."
 
-#: admin/src/AdminSocketServerAudit.js:105
+#: admin/src/AdminSocketServerAudit.js:109
 #: admin/src/integrator/AdminIntegratorSettings.ts:6608
 #: src/control/Control.AIChatSidebar.ts:4697 src/map/handler/Map.WOPI.js:971
 msgid "Error"
 msgstr "Chyba"
 
-#: admin/src/AdminSocketServerAudit.js:121
+#: admin/src/AdminSocketServerAudit.js:125
 msgid "Learn more"
 msgstr "Zjistit více"
 
@@ -635,10 +645,10 @@ msgid "In-document Screen Reader"
 msgstr "Čtečka obrazovky v dokumentu"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:844
-#: src/control/Control.Menubar.ts:213 src/control/Control.Menubar.ts:553
-#: src/control/Control.Menubar.ts:761 src/control/Control.Menubar.ts:957
-#: src/control/Control.Menubar.ts:1253 src/control/Control.Menubar.ts:1297
-#: src/control/Control.Menubar.ts:1353 src/control/Control.Menubar.ts:1406
+#: src/control/Control.Menubar.ts:224 src/control/Control.Menubar.ts:560
+#: src/control/Control.Menubar.ts:769 src/control/Control.Menubar.ts:962
+#: src/control/Control.Menubar.ts:1260 src/control/Control.Menubar.ts:1305
+#: src/control/Control.Menubar.ts:1362 src/control/Control.Menubar.ts:1416
 #: src/control/Control.NotebookbarCalc.js:1740
 #: src/control/Control.NotebookbarDraw.js:601
 #: src/control/Control.NotebookbarImpress.js:902
@@ -675,7 +685,7 @@ msgid "Show status bar"
 msgstr "Zobrazit stavový řádek"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:852
-#: src/control/Control.Menubar.ts:210 src/control/Control.Menubar.ts:545
+#: src/control/Control.Menubar.ts:221 src/control/Control.Menubar.ts:552
 msgid "Show Ruler"
 msgstr "Zobrazit pravítko"
 
@@ -709,8 +719,8 @@ msgid "Custom Animation"
 msgstr "Vlastní animace"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:861
-#: src/control/Control.Menubar.ts:216 src/control/Control.Menubar.ts:961
-#: src/control/Control.NotebookbarCalc.js:3006
+#: src/control/Control.Menubar.ts:227 src/control/Control.Menubar.ts:966
+#: src/control/Control.NotebookbarCalc.js:3014
 #: src/control/Control.NotebookbarWriter.js:1200
 msgid "Style List"
 msgstr "Seznam stylů"
@@ -723,7 +733,7 @@ msgid "Grid"
 msgstr "Mřížka"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:865
-#: src/control/Control.BackstageView.ts:240
+#: src/control/Control.BackstageView.ts:259
 msgid "Print"
 msgstr "Tisk"
 
@@ -755,7 +765,7 @@ msgid "Force Breaks"
 msgstr "Vynutit zalomení"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:872
-#: src/control/Control.Menubar.ts:907 src/control/Control.TopToolbar.js:193
+#: src/control/Control.Menubar.ts:912 src/control/Control.TopToolbar.js:193
 #: src/control/jsdialog/Definitions.Menu.ts:1616
 msgid "All Sheets"
 msgstr "Všechny listy"
@@ -773,7 +783,7 @@ msgid "Show Boundaries"
 msgstr "Zobrazit hranice"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:876
-#: src/control/Control.BackstageView.ts:1398
+#: src/control/Control.BackstageView.ts:1498
 #: src/control/backstage/TemplatesView.tsx:183
 msgid "Drawing"
 msgstr "Kreslení"
@@ -813,7 +823,7 @@ msgstr "Název stránky"
 #: src/control/Control.NotebookbarCalc.js:862
 #: src/control/Control.NotebookbarWriter.js:1737
 #: src/control/Control.Zotero.js:1154 src/control/Control.Zotero.js:1616
-#: src/layer/marker/TextInput.js:656
+#: src/layer/marker/TextInput.js:668
 msgid "Date"
 msgstr "Datum"
 
@@ -831,7 +841,7 @@ msgid "From printer setup"
 msgstr "Z nastavení tiskárny"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:888
-#: src/control/Control.BackstageView.ts:1397
+#: src/control/Control.BackstageView.ts:1497
 #: src/control/backstage/TemplatesView.tsx:182
 msgid "Presentation"
 msgstr "Prezentace"
@@ -984,8 +994,8 @@ msgid "Upload Theme"
 msgstr "Nahrát motiv"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1778
-#: src/control/Control.Menubar.ts:471 src/control/Control.Menubar.ts:695
-#: src/control/Control.Menubar.ts:868 src/control/Control.Menubar.ts:1198
+#: src/control/Control.Menubar.ts:482 src/control/Control.Menubar.ts:703
+#: src/control/Control.Menubar.ts:877 src/control/Control.Menubar.ts:1204
 #: src/control/Control.NotebookbarCalc.js:115
 #: src/control/Control.NotebookbarDraw.js:135
 #: src/control/Control.NotebookbarImpress.js:197
@@ -1125,17 +1135,17 @@ msgid "Something went wrong while uploading the file. Please try again."
 msgstr "Při nahrávání souboru se něco pokazilo. Zkuste to znovu."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3207
-#: src/app/HandleGroups.ts:2299 src/app/HandleGroups.ts:3195
-#: src/canvas/sections/CommentSection.ts:1868
-#: src/canvas/sections/CommentSection.ts:1873
+#: src/app/HandleGroups.ts:2276 src/app/HandleGroups.ts:3172
+#: src/canvas/sections/CommentSection.ts:1871
+#: src/canvas/sections/CommentSection.ts:1876
 #: src/control/Control.AIChatSidebar.ts:1543
 #: src/control/Control.AIChatSidebar.ts:2248
 #: src/control/backstage/CloudDialogs.tsx:273
 #: src/control/Control.VersionHistory.js:254
 #: src/control/Control.PartsPreview.js:2377
-#: src/control/jsdialog/Control.ContextMenu.ts:518
+#: src/control/jsdialog/Control.ContextMenu.ts:549
 #: src/control/jsdialog/Definitions.DialogModification.ts:185
-#: src/docdispatcher.ts:1161
+#: src/docdispatcher.ts:1163
 msgid "Delete"
 msgstr "Smazat"
 
@@ -1146,7 +1156,7 @@ msgid ""
 msgstr "Při mazání souboru se něco pokazilo. Zkuste stránku obnovit."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3233
-#: src/control/Control.BackstageView.ts:1414 src/control/Permission.js:329
+#: src/control/Control.BackstageView.ts:1514 src/control/Permission.js:329
 msgid "Edit"
 msgstr "Upravit"
 
@@ -1198,7 +1208,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3506
 #: admin/src/integrator/AdminIntegratorSettings.ts:6099
-#: src/control/Control.BackstageView.ts:256
+#: src/control/Control.BackstageView.ts:275
 #: src/control/Control.VersionHistory.js:29
 #: src/control/Control.VersionHistory.js:30
 msgid "Version History"
@@ -1273,9 +1283,9 @@ msgstr "Nastavení podepisování dokumentů"
 #: admin/src/integrator/AdminIntegratorSettings.ts:3745
 #: admin/src/integrator/AdminIntegratorSettings.ts:3777
 #: admin/src/integrator/AdminIntegratorSettings.ts:5970
-#: src/control/Control.AIChatSidebar.ts:779 src/control/Control.Menubar.ts:263
-#: src/control/Control.Menubar.ts:583 src/control/Control.Menubar.ts:778
-#: src/control/Control.Menubar.ts:989
+#: src/control/Control.AIChatSidebar.ts:779 src/control/Control.Menubar.ts:274
+#: src/control/Control.Menubar.ts:590 src/control/Control.Menubar.ts:786
+#: src/control/Control.Menubar.ts:994
 #: src/control/Notebookbar.AIAssistantTab.ts:40
 #: src/control/Notebookbar.AIAssistantTab.ts:270
 #: src/control/Notebookbar.AIAssistantTab.ts:271
@@ -1338,7 +1348,7 @@ msgstr "Generování textu"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4028
 #: src/control/Control.NotebookbarCalc.js:1048
-#: src/control/jsdialog/Definitions.Menu.ts:2468
+#: src/control/jsdialog/Definitions.Menu.ts:2475
 msgid "Default"
 msgstr "Výchozí"
 
@@ -1775,7 +1785,7 @@ msgstr " min"
 msgid " s"
 msgstr " s"
 
-#: js/global.js:2171
+#: js/global.js:1394
 msgid ""
 "The system is currently adjusting resources. Please wait a moment while we "
 "retry your request..."
@@ -1783,11 +1793,11 @@ msgstr ""
 "Systém aktuálně nastavuje zdroje. Počkejte chvíli, než se požadavek "
 "zopakuje..."
 
-#: js/global.js:2173
+#: js/global.js:1396
 msgid "The document is being migrated to a new server. Retrying shortly..."
 msgstr "Dokument se migruje na nový server. Za chvíli se vyzkouší znovu..."
 
-#: js/global.js:2175
+#: js/global.js:1398
 msgid "Failed to get RouteToken from controller"
 msgstr "Z controlleru se nepodařilo získat RouteToken"
 
@@ -1799,7 +1809,7 @@ msgstr "Nástroje pro ladění"
 msgid "Ctrl+Shift+Alt+D to exit"
 msgstr "Ctrl+Shift+Alt+D pro ukončení"
 
-#: src/app/Debug.ts:2265
+#: src/app/Debug.ts:2331
 msgid "Event handling has been delayed for an unexpectedly long time: {0}ms"
 msgstr "Zpracování událostí se nečekaně dlouho odkládalo: {0}ms"
 
@@ -1811,32 +1821,23 @@ msgstr "Dokument PDF (.pdf)"
 msgid "EPUB (.epub)"
 msgstr "EPUB (.epub)"
 
-#: src/app/ExportFormats.ts:65 src/control/Control.Menubar.ts:144
-#: src/control/Control.NotebookbarBuilder.js:433
+#: src/app/ExportFormats.ts:65 src/control/Control.Menubar.ts:155
 msgid "ODF master document (.odm)"
 msgstr "Hlavní dokument ODF (.odm)"
 
 #: src/app/ExportFormats.ts:66 src/app/ExportFormats.ts:78
-#: src/control/Control.Menubar.ts:145
-#: src/control/Control.NotebookbarBuilder.js:414
 msgid "ODF text document (.odt)"
 msgstr "Textový dokument ODF (.odt)"
 
 #: src/app/ExportFormats.ts:67 src/app/ExportFormats.ts:79
-#: src/control/Control.Menubar.ts:146
-#: src/control/Control.NotebookbarBuilder.js:426
 msgid "Word 2003 Document (.doc)"
 msgstr "Dokument Word 2003 (.doc)"
 
 #: src/app/ExportFormats.ts:68 src/app/ExportFormats.ts:80
-#: src/control/Control.Menubar.ts:147
-#: src/control/Control.NotebookbarBuilder.js:422
 msgid "Word Document (.docx)"
 msgstr "Dokument Word (.docx)"
 
 #: src/app/ExportFormats.ts:69 src/app/ExportFormats.ts:81
-#: src/control/Control.Menubar.ts:148
-#: src/control/Control.NotebookbarBuilder.js:418
 msgid "Rich Text (.rtf)"
 msgstr "Rich Text (.rtf)"
 
@@ -1849,18 +1850,15 @@ msgstr "HTML soubor (.html)"
 msgid "Markdown (.md)"
 msgstr "Markdown (.md)"
 
-#: src/app/ExportFormats.ts:90 src/control/Control.Menubar.ts:891
-#: src/control/Control.NotebookbarBuilder.js:439
+#: src/app/ExportFormats.ts:90
 msgid "ODF spreadsheet (.ods)"
 msgstr "Sešit ODF (.ods)"
 
-#: src/app/ExportFormats.ts:91 src/control/Control.Menubar.ts:892
-#: src/control/Control.NotebookbarBuilder.js:447
+#: src/app/ExportFormats.ts:91
 msgid "Excel 2003 Spreadsheet (.xls)"
 msgstr "Sešit Excel 2003 (.xls)"
 
-#: src/app/ExportFormats.ts:92 src/control/Control.Menubar.ts:893
-#: src/control/Control.NotebookbarBuilder.js:443
+#: src/app/ExportFormats.ts:92
 msgid "Excel Spreadsheet (.xlsx)"
 msgstr "Sešit Excel (.xlsx)"
 
@@ -1868,18 +1866,15 @@ msgstr "Sešit Excel (.xlsx)"
 msgid "CSV file (.csv)"
 msgstr "Soubor CSV (.csv)"
 
-#: src/app/ExportFormats.ts:100 src/control/Control.Menubar.ts:494
-#: src/control/Control.NotebookbarBuilder.js:454
+#: src/app/ExportFormats.ts:100
 msgid "ODF presentation (.odp)"
 msgstr "Prezentace ODF (.odp)"
 
-#: src/app/ExportFormats.ts:101 src/control/Control.Menubar.ts:495
-#: src/control/Control.NotebookbarBuilder.js:462
+#: src/app/ExportFormats.ts:101
 msgid "PowerPoint 2003 Presentation (.ppt)"
 msgstr "Prezentace PowerPoint 2003 (.ppt)"
 
-#: src/app/ExportFormats.ts:102 src/control/Control.Menubar.ts:496
-#: src/control/Control.NotebookbarBuilder.js:458
+#: src/app/ExportFormats.ts:102
 msgid "PowerPoint Presentation (.pptx)"
 msgstr "Prezentace PowerPoint (.pptx)"
 
@@ -1915,120 +1910,120 @@ msgstr "Aktuální snímek jako Tag Image File Format (.tiff)"
 msgid "Image (.png)"
 msgstr "Obrázek (.png)"
 
-#: src/app/HandleGroups.ts:2138
+#: src/app/HandleGroups.ts:2115
 msgid "Top Left"
 msgstr "Vlevo nahoře"
 
-#: src/app/HandleGroups.ts:2139
+#: src/app/HandleGroups.ts:2116
 msgid "Top"
 msgstr "Nahoře"
 
-#: src/app/HandleGroups.ts:2140
+#: src/app/HandleGroups.ts:2117
 msgid "Top Right"
 msgstr "Vpravo nahoře"
 
-#: src/app/HandleGroups.ts:2141 src/app/HandleGroups.ts:2283
+#: src/app/HandleGroups.ts:2118 src/app/HandleGroups.ts:2260
 msgid "Left"
 msgstr "Vlevo"
 
-#: src/app/HandleGroups.ts:2142
+#: src/app/HandleGroups.ts:2119
 msgid "Center"
 msgstr "Uprostřed"
 
-#: src/app/HandleGroups.ts:2143 src/app/HandleGroups.ts:2284
+#: src/app/HandleGroups.ts:2120 src/app/HandleGroups.ts:2261
 msgid "Right"
 msgstr "Vpravo"
 
-#: src/app/HandleGroups.ts:2144
+#: src/app/HandleGroups.ts:2121
 msgid "Bottom Left"
 msgstr "Vlevo dole"
 
-#: src/app/HandleGroups.ts:2145
+#: src/app/HandleGroups.ts:2122
 msgid "Bottom"
 msgstr "Dole"
 
-#: src/app/HandleGroups.ts:2146
+#: src/app/HandleGroups.ts:2123
 msgid "Bottom Right"
 msgstr "Vpravo dole"
 
-#: src/app/HandleGroups.ts:2237
+#: src/app/HandleGroups.ts:2214
 msgid "Connector Entry Point"
 msgstr ""
 
-#: src/app/HandleGroups.ts:2285
+#: src/app/HandleGroups.ts:2262
 msgid "Up"
 msgstr "Nahoru"
 
-#: src/app/HandleGroups.ts:2286
+#: src/app/HandleGroups.ts:2263
 msgid "Down"
 msgstr "Dolů"
 
-#: src/app/HandleGroups.ts:2291
+#: src/app/HandleGroups.ts:2268
 msgid "Anchor"
 msgstr "Ukotvení"
 
-#: src/app/HandleGroups.ts:2332
+#: src/app/HandleGroups.ts:2309
 msgid "Default connector entry points cannot be edited."
 msgstr ""
 
-#: src/app/HandleGroups.ts:2621 src/app/HandleGroups.ts:3848
-#: src/control/jsdialog/Definitions.Menu.ts:2532
+#: src/app/HandleGroups.ts:2598 src/app/HandleGroups.ts:3825
+#: src/control/jsdialog/Definitions.Menu.ts:2539
 msgid "Add Point"
 msgstr "Přidat bod"
 
-#: src/app/HandleGroups.ts:3191
+#: src/app/HandleGroups.ts:3168
 msgid "Point"
 msgstr "Bod"
 
-#: src/app/HandleGroups.ts:3203
+#: src/app/HandleGroups.ts:3180
 msgid "To Line"
 msgstr "Na čáru"
 
-#: src/app/HandleGroups.ts:3203
+#: src/app/HandleGroups.ts:3180
 msgid "To Curve"
 msgstr "Na křivku"
 
-#: src/app/HandleGroups.ts:3210
+#: src/app/HandleGroups.ts:3187
 msgid "Corner Point"
 msgstr "Rohový bod"
 
-#: src/app/HandleGroups.ts:3217
+#: src/app/HandleGroups.ts:3194
 msgid "Smooth Transition"
 msgstr "Hladký přechod"
 
-#: src/app/HandleGroups.ts:3224
+#: src/app/HandleGroups.ts:3201
 msgid "Symmetric Transition"
 msgstr "Symetrický přechod"
 
-#: src/app/HandleGroups.ts:3233
+#: src/app/HandleGroups.ts:3210
 msgid "Split Path"
 msgstr "Rozdělit cestu"
 
-#: src/app/HandleGroups.ts:3847
+#: src/app/HandleGroups.ts:3824
 msgid "Motion Path"
 msgstr "Dráha pohybu"
 
-#: src/app/HandleGroups.ts:3853
+#: src/app/HandleGroups.ts:3830
 msgid "Open Path"
 msgstr "Otevřít cestu"
 
-#: src/app/HandleGroups.ts:3853 src/control/jsdialog/Definitions.Menu.ts:2545
+#: src/app/HandleGroups.ts:3830 src/control/jsdialog/Definitions.Menu.ts:2552
 msgid "Close Path"
 msgstr "Uzavřít cestu"
 
-#: src/app/HandleGroups.ts:3860 src/control/jsdialog/Definitions.Menu.ts:2554
+#: src/app/HandleGroups.ts:3837 src/control/jsdialog/Definitions.Menu.ts:2561
 msgid "Simplify Curves"
 msgstr "Zjednodušit křivky"
 
-#: src/app/HandleGroups.ts:3866 src/control/jsdialog/Definitions.Menu.ts:2559
+#: src/app/HandleGroups.ts:3843 src/control/jsdialog/Definitions.Menu.ts:2566
 msgid "Simplify All"
 msgstr "Zjednodušit vše"
 
-#: src/app/LOUtil.ts:1827
+#: src/app/LOUtil.ts:1847
 msgid "{0} website, opens in new tab"
 msgstr "Webové stránky {0}, otevřou se na nové kartě"
 
-#: src/app/LOUtil.ts:1830
+#: src/app/LOUtil.ts:1850
 msgid "file type icon"
 msgstr "ikona typu souboru"
 
@@ -2118,7 +2113,7 @@ msgstr "Bokeh"
 
 #: src/control/VideoBackgroundDialog.ts:72
 #: src/control/VideoBackgroundDialog.ts:83
-#: src/control/Control.NotebookbarImpress.js:2177
+#: src/control/Control.NotebookbarImpress.js:2185
 msgid "Background Video"
 msgstr "Video na pozadí"
 
@@ -2134,29 +2129,29 @@ msgstr "Vybrat vlastní video..."
 msgid "Apply"
 msgstr ""
 
-#: src/canvas/sections/CommentListSection.ts:2333
-#: src/canvas/sections/CommentListSection.ts:2346
+#: src/canvas/sections/CommentListSection.ts:2336
+#: src/canvas/sections/CommentListSection.ts:2349
 msgid "Comments Updated"
 msgstr "Komentáře aktualizovány"
 
-#: src/canvas/sections/CommentListSection.ts:2334
+#: src/canvas/sections/CommentListSection.ts:2337
 msgid "Another user has removed this comment."
 msgstr "Tento komentář byl odstraněn jiným uživatelem."
 
-#: src/canvas/sections/CommentListSection.ts:2347
+#: src/canvas/sections/CommentListSection.ts:2350
 msgid ""
 "Another user has updated the comment. Would you like to overwrite those "
 "changes?"
 msgstr ""
 "Komentář byl aktualizován jiným uživatelem. Přejete si jeho změny přepsat?"
 
-#: src/canvas/sections/CommentListSection.ts:2348
-#: src/control/Permission.js:948 src/control/Styles.js:39
-#: src/app/Socket.ts:2058
+#: src/canvas/sections/CommentListSection.ts:2351
+#: src/control/Permission.js:949 src/control/Styles.js:39
+#: src/app/Socket.ts:2122
 msgid "Overwrite"
 msgstr "Přepsat"
 
-#: src/canvas/sections/CommentListSection.ts:2349
+#: src/canvas/sections/CommentListSection.ts:2352
 #: src/control/Control.SlideLinkToolbar.tsx:176
 #: src/control/LinkedChapters.tsx:148 src/slideimport/SlideLinks.ts:550
 msgid "Update"
@@ -2174,56 +2169,56 @@ msgstr "Odpovědět na komentář"
 msgid "Open menu"
 msgstr "Otevřít nabídku"
 
-#: src/canvas/sections/CommentSection.ts:213
-#: src/canvas/sections/CommentSection.ts:784
-#: src/canvas/sections/CommentSection.ts:1381
-#: src/canvas/sections/CommentSection.ts:1961
+#: src/canvas/sections/CommentSection.ts:216
+#: src/canvas/sections/CommentSection.ts:787
+#: src/canvas/sections/CommentSection.ts:1384
+#: src/canvas/sections/CommentSection.ts:1964
 msgid "Reply"
 msgstr "Odpovědět"
 
-#: src/canvas/sections/CommentSection.ts:348
+#: src/canvas/sections/CommentSection.ts:351
 msgid "comment"
 msgstr "Komentář"
 
-#: src/canvas/sections/CommentSection.ts:585
+#: src/canvas/sections/CommentSection.ts:588
 msgid "Press Ctrl + Enter to post"
 msgstr "Stiskněte Ctrl + Enter pro odeslání"
 
-#: src/canvas/sections/CommentSection.ts:603
+#: src/canvas/sections/CommentSection.ts:606
 msgid "Reply to {0}"
 msgstr "Odpověď uživateli: {0}"
 
-#: src/canvas/sections/CommentSection.ts:673
-#: src/canvas/sections/CommentSection.ts:674
+#: src/canvas/sections/CommentSection.ts:676
+#: src/canvas/sections/CommentSection.ts:677
 msgid "Accept change"
 msgstr "Přijmout změnu"
 
-#: src/canvas/sections/CommentSection.ts:680
-#: src/canvas/sections/CommentSection.ts:681
+#: src/canvas/sections/CommentSection.ts:683
+#: src/canvas/sections/CommentSection.ts:684
 msgid "Reject change"
 msgstr "Odmítnout změnu"
 
-#: src/canvas/sections/CommentSection.ts:705
+#: src/canvas/sections/CommentSection.ts:708
 msgid "Resolved"
 msgstr "Vyřešit"
 
-#: src/canvas/sections/CommentSection.ts:715
+#: src/canvas/sections/CommentSection.ts:718
 msgid "Removed"
 msgstr "Odstraněno"
 
-#: src/canvas/sections/CommentSection.ts:1368
+#: src/canvas/sections/CommentSection.ts:1371
 #: src/control/jsdialog/Widget.Comment.ts:177
-#: src/layer/marker/TextInput.js:601 src/layer/marker/TextInput.js:617
-#: src/layer/tile/CanvasTileLayer.js:4300
-#: src/layer/tile/CanvasTileLayer.js:4311
+#: src/layer/marker/TextInput.js:613 src/layer/marker/TextInput.js:629
+#: src/layer/tile/CanvasTileLayer.js:4320
+#: src/layer/tile/CanvasTileLayer.js:4331
 msgid "Comment"
 msgstr "Komentář"
 
-#: src/canvas/sections/CommentSection.ts:1378
+#: src/canvas/sections/CommentSection.ts:1381
 msgid "Modify"
 msgstr "Změnit"
 
-#: src/canvas/sections/CommentSection.ts:1384
+#: src/canvas/sections/CommentSection.ts:1387
 #: src/control/Control.CleanupSidebar.ts:389
 #: src/control/backstage/MyTemplatesView.tsx:267
 #: src/control/backstage/CloudDialogs.tsx:82
@@ -2231,71 +2226,85 @@ msgstr "Změnit"
 msgid "Remove"
 msgstr "Odstranit"
 
-#: src/canvas/sections/CommentSection.ts:1388
+#: src/canvas/sections/CommentSection.ts:1391
 msgid "Remove Thread"
 msgstr "Odstranit vlákno"
 
-#: src/canvas/sections/CommentSection.ts:1395
+#: src/canvas/sections/CommentSection.ts:1398
 msgid "Resolve"
 msgstr "Vyřešit"
 
-#: src/canvas/sections/CommentSection.ts:1395
+#: src/canvas/sections/CommentSection.ts:1398
 msgid "Unresolve"
 msgstr "Zrušit vyřešení"
 
-#: src/canvas/sections/CommentSection.ts:1402
+#: src/canvas/sections/CommentSection.ts:1405
 msgid "Unresolve Thread"
 msgstr "Zrušit vyřešení vlákna"
 
-#: src/canvas/sections/CommentSection.ts:1402
+#: src/canvas/sections/CommentSection.ts:1405
 msgid "Resolve Thread"
 msgstr "Vyřešit vlákno"
 
-#: src/canvas/sections/CommentSection.ts:1408
+#: src/canvas/sections/CommentSection.ts:1411
 msgid "Promote to top comment"
 msgstr "Komentář na základní úroveň"
 
-#: src/canvas/sections/CommentSection.ts:1413
+#: src/canvas/sections/CommentSection.ts:1416
 msgid "Show on the side"
 msgstr "Zobrazit po straně"
 
-#: src/canvas/sections/CommentSection.ts:1413
+#: src/canvas/sections/CommentSection.ts:1416
 msgid "Open in full view"
 msgstr "Otevřít v plném zobrazení"
 
-#: src/canvas/sections/CommentSection.ts:1420
+#: src/canvas/sections/CommentSection.ts:1423
 msgid "Show in navigator"
 msgstr "Zobrazit v Navigátoru"
 
-#: src/canvas/sections/CommentSection.ts:1838
+#: src/canvas/sections/CommentSection.ts:1841
 msgid "Press Ctrl + Enter to post, or %1 to discard"
 msgstr "Pro odeslání stiskněte Ctrl + Enter, pro zahození stiskněte %1"
 
-#: src/canvas/sections/CommentSection.ts:1867
-#: src/canvas/sections/CommentSection.ts:1872
+#: src/canvas/sections/CommentSection.ts:1870
+#: src/canvas/sections/CommentSection.ts:1875
 #: src/control/Control.SaveState.tsx:160
 msgid "Saved"
 msgstr "Uloženo"
 
-#: src/canvas/sections/CompareChangesLabelSection.ts:118
-msgid "Last edited by %1 on %2"
-msgstr "Poslední úprava od %1 na %2"
-
-#: src/canvas/sections/CompareChangesLabelSection.ts:199
-msgid "%1: Initial Version"
-msgstr "%1: Počáteční verze"
-
-#: src/canvas/sections/CompareChangesLabelSection.ts:203
-msgid "%1: Current Version"
-msgstr "%1: Aktuální verze"
-
-#: src/canvas/sections/CompareChangesLabelSection.ts:210
+#: src/canvas/sections/CompareChangesLabelSection.ts:166
 msgid "Initial Version"
 msgstr "Počáteční verze"
 
-#: src/canvas/sections/CompareChangesLabelSection.ts:214
+#: src/canvas/sections/CompareChangesLabelSection.ts:168
 msgid "Current Version"
 msgstr "Aktuální verze"
+
+#. TRANSLATORS: Label above the side of the compare view that shows the
+#. document with
+#. every tracked change marked.
+#: src/canvas/sections/CompareChangesLabelSection.ts:172
+msgid "Changes"
+msgstr ""
+
+#: src/canvas/sections/CompareChangesLabelSection.ts:185
+msgid "%1: Initial Version"
+msgstr "%1: Počáteční verze"
+
+#: src/canvas/sections/CompareChangesLabelSection.ts:187
+msgid "%1: Current Version"
+msgstr "%1: Aktuální verze"
+
+#. TRANSLATORS: Label above the side of the compare view that shows the
+#. document with
+#. every tracked change marked. %1 is the file name.
+#: src/canvas/sections/CompareChangesLabelSection.ts:191
+msgid "%1: Changes"
+msgstr ""
+
+#: src/canvas/sections/CompareChangesLabelSection.ts:218
+msgid "Last edited by %1 on %2"
+msgstr "Poslední úprava od %1 na %2"
 
 #: src/canvas/sections/OtherViewCellCursorSection.ts:185
 msgid "%n more"
@@ -2305,13 +2314,25 @@ msgstr "%n dalších"
 msgid "Document contains unsupported media"
 msgstr "Dokument obsahuje nepodporovaná multimédia"
 
-#: src/canvas/sections/SelectionSection.ts:2465
+#: src/canvas/sections/SelectionSection.ts:452
+msgid "Turn"
+msgstr ""
+
+#: src/canvas/sections/SelectionSection.ts:460
+msgid "Shear"
+msgstr ""
+
+#: src/canvas/sections/SelectionSection.ts:2435
 msgid "Waiting for redo..."
 msgstr "Čeká se na opakování..."
 
-#: src/canvas/sections/SelectionSection.ts:2466
+#: src/canvas/sections/SelectionSection.ts:2436
 msgid "Waiting for undo..."
 msgstr "Čeká se na vrácení zpět..."
+
+#: src/canvas/sections/Turn3DInteraction.ts:1043
+msgid "Turn about %1 and %2"
+msgstr ""
 
 #: src/canvas/sections/URLPopUpSection.ts:89
 #: src/control/Control.HyperlinkWizard.ts:41
@@ -2328,7 +2349,7 @@ msgstr "Upravit odkaz"
 msgid "Remove link"
 msgstr "Odstranit odkaz"
 
-#: src/canvas/sections/GroupButtonSection.ts:67
+#: src/canvas/sections/GroupButtonSection.ts:69
 msgid "Edit Diagram"
 msgstr "Upravit diagram"
 
@@ -2353,12 +2374,12 @@ msgid "Help fix this error with AI"
 msgstr "Požádat AI o pomoc s opravou této chyby"
 
 #: src/canvas/sections/HeaderFooterBoundarySection.ts:151
-#: src/layer/marker/A11yTextInput.js:719
+#: src/layer/marker/A11yTextInput.js:850
 msgid "Header"
 msgstr "Záhlaví"
 
 #: src/canvas/sections/HeaderFooterBoundarySection.ts:159
-#: src/layer/marker/A11yTextInput.js:721
+#: src/layer/marker/A11yTextInput.js:852
 msgid "Footer"
 msgstr "Zápatí"
 
@@ -2385,7 +2406,8 @@ msgid "Automatic color"
 msgstr "Automatická barva"
 
 #: src/control/Control.AboutDialog.ts:87 src/control/backstage/Sidebar.tsx:130
-#: src/control/jsdialog/Widget.TreeView.ts:998
+#: src/control/Control.LatestUpdates.tsx:594
+#: src/control/jsdialog/Widget.TreeView.ts:1023
 msgid "(opens in new tab)"
 msgstr "(otevře se na nové kartě)"
 
@@ -2585,7 +2607,7 @@ msgstr "Zkusit znovu"
 #: src/control/Control.NotebookbarDraw.js:76
 #: src/control/Control.NotebookbarDraw.js:1192
 #: src/control/Control.NotebookbarImpress.js:118
-#: src/control/Control.NotebookbarImpress.js:2386
+#: src/control/Control.NotebookbarImpress.js:2394
 #: src/control/Control.NotebookbarWriter.js:81
 #: src/control/Control.NotebookbarWriter.js:1077 src/control/Styles.js:38
 msgid "Insert"
@@ -2679,7 +2701,7 @@ msgstr "Zapnuto"
 
 #: src/control/Control.AIChatSidebar.ts:1291
 #: src/control/Control.StatusBar.js:191
-#: src/control/jsdialog/Definitions.Menu.ts:1897
+#: src/control/jsdialog/Definitions.Menu.ts:1904
 msgid "Off"
 msgstr "Vypnuto"
 
@@ -2755,7 +2777,7 @@ msgstr "Uložit zadání"
 #: src/control/backstage/MyTemplatesView.tsx:219
 #: src/control/backstage/MyTemplatesView.tsx:354
 #: src/control/backstage/MyTemplatesView.tsx:435
-#: src/control/jsdialog/Widget.TreeView.ts:497
+#: src/control/jsdialog/Widget.TreeView.ts:519
 msgid "Name"
 msgstr "Název"
 
@@ -3451,7 +3473,7 @@ msgstr "Buňka {0} (list: {1}) obsahuje:"
 #: src/control/Control.FormulaBarJSDialog.js:116
 #: src/control/Control.NotebookbarWriter.js:155
 #: src/control/Control.NotebookbarWriter.js:1677
-#: src/layer/marker/TextInput.js:669
+#: src/layer/marker/TextInput.js:681
 msgid "Formula"
 msgstr "Vzorec"
 
@@ -3733,7 +3755,7 @@ msgid "Cropped images"
 msgstr "Oříznuté obrázky"
 
 #: src/control/Control.CleanupSidebar.ts:236
-#: src/control/Control.BackstageView.ts:1397
+#: src/control/Control.BackstageView.ts:1497
 #: src/control/Control.NavigatorPanel.ts:206
 #: src/control/Control.NotebookbarImpress.js:1649
 #: src/control/Control.PartsPreview.js:188
@@ -3912,15 +3934,15 @@ msgstr[2] "%1 položky k vyčištění"
 msgstr[3] "%1 položek k vyčištění"
 
 #: src/control/Control.CleanupSidebar.ts:772
-#: src/control/Control.BackstageView.ts:291 src/control/Control.Menubar.ts:159
-#: src/control/Control.Menubar.ts:507 src/control/Control.Menubar.ts:727
-#: src/control/Control.Menubar.ts:903
+#: src/control/Control.BackstageView.ts:313 src/control/Control.Menubar.ts:166
+#: src/control/Control.Menubar.ts:514 src/control/Control.Menubar.ts:735
+#: src/control/Control.Menubar.ts:908
 #: src/control/Control.NotebookbarCalc.js:443
 #: src/control/Control.NotebookbarDraw.js:439
 #: src/control/Control.NotebookbarImpress.js:534
 #: src/control/Control.NotebookbarWriter.js:502
-#: src/control/Control.SlideImportPane.tsx:1979 src/control/IFrameDialog.js:39
-#: src/map/handler/Map.Settings.ts:246
+#: src/control/Control.SlideImportPane.tsx:1964 src/control/IFrameDialog.js:41
+#: src/map/handler/Map.Settings.ts:247
 msgid "Options"
 msgstr "Možnosti"
 
@@ -3978,9 +4000,9 @@ msgid "Not checked"
 msgstr "Nezkontrolováno"
 
 #: src/control/Control.CleanupSidebar.ts:1262
-#: src/control/Control.Menubar.ts:689
-#: src/control/Control.NotebookbarImpress.js:2306
-#: src/control/Control.NotebookbarImpress.js:2307
+#: src/control/Control.Menubar.ts:697
+#: src/control/Control.NotebookbarImpress.js:2314
+#: src/control/Control.NotebookbarImpress.js:2315
 msgid "Clean Up"
 msgstr "Vyčistit"
 
@@ -3992,7 +4014,7 @@ msgstr "Vyčištění nevrátilo odpověď. Zkuste to znovu."
 msgid "External link"
 msgstr "Externí odkaz"
 
-#: src/control/Control.AlertDialog.js:68 src/slideshow/PresenterConsole.js:853
+#: src/control/Control.AlertDialog.js:68 src/slideshow/PresenterConsole.js:854
 msgid "Open link"
 msgstr "Otevřít hypertextový odkaz"
 
@@ -4041,8 +4063,8 @@ msgstr "Při zpracování příkazu {1} došlo k chybě typu {0}."
 msgid "The server encountered a {0} error while parsing the {1} command."
 msgstr "Server zaznamenal během zpracovávání příkazu {1} chybu {0}."
 
-#: src/control/Control.BackstageView.ts:177
-#: src/control/Control.BackstageView.ts:361
+#: src/control/Control.BackstageView.ts:178
+#: src/control/Control.BackstageView.ts:385
 #: src/control/Control.NotebookbarCalc.js:35
 #: src/control/Control.NotebookbarDraw.js:69
 #: src/control/Control.NotebookbarImpress.js:111
@@ -4050,19 +4072,19 @@ msgstr "Server zaznamenal během zpracovávání příkazu {1} chybu {0}."
 msgid "Home"
 msgstr "Domů"
 
-#: src/control/Control.BackstageView.ts:185
-#: src/control/Control.BackstageView.ts:865
+#: src/control/Control.BackstageView.ts:188
+#: src/control/Control.BackstageView.ts:889
 #: src/control/Control.NotebookbarImpress.js:1039
 #: src/control/Control.NotebookbarImpress.js:1656
 msgid "New"
 msgstr "Nový"
 
-#: src/control/Control.BackstageView.ts:193
+#: src/control/Control.BackstageView.ts:198
 #: src/control/backstage/OpenView.tsx:44
 msgid "Open"
 msgstr "Otevřít"
 
-#: src/control/Control.BackstageView.ts:208
+#: src/control/Control.BackstageView.ts:217
 #: src/control/Control.Notebookbar.js:1302
 #: src/control/Control.NotebookbarCalc.js:230
 #: src/control/Control.NotebookbarCalc.js:264
@@ -4073,112 +4095,118 @@ msgstr "Otevřít"
 #: src/control/Control.NotebookbarImpress.js:353
 #: src/control/Control.NotebookbarWriter.js:272
 #: src/control/Control.NotebookbarWriter.js:305
-#: src/control/PermissionMode.ts:324
+#: src/control/PermissionMode.ts:325
 msgid "Share"
 msgstr "Sdílet"
 
-#: src/control/Control.BackstageView.ts:216
+#: src/control/Control.BackstageView.ts:225
 msgid "Info"
 msgstr "Info"
 
-#: src/control/Control.BackstageView.ts:232
+#: src/control/Control.BackstageView.ts:241
+#: src/control/Control.BackstageView.ts:1418
 #: src/control/Control.NotebookbarCalc.js:193
 #: src/control/Control.NotebookbarCalc.js:334
 #: src/control/Control.NotebookbarImpress.js:280
 #: src/control/Control.NotebookbarImpress.js:425
 #: src/control/Control.NotebookbarWriter.js:233
-#: src/control/Control.NotebookbarWriter.js:378 src/control/Permission.js:1138
+#: src/control/Control.NotebookbarWriter.js:378 src/control/Permission.js:1142
 msgid "Save As"
 msgstr "Uložit jako"
 
-#: src/control/Control.BackstageView.ts:248
+#: src/control/Control.BackstageView.ts:267
 msgid "Export"
 msgstr "Export"
 
-#: src/control/Control.BackstageView.ts:264
+#: src/control/Control.BackstageView.ts:283
 msgid "Sign"
 msgstr "Podepsat"
 
-#: src/control/Control.BackstageView.ts:284
+#: src/control/Control.BackstageView.ts:306
 msgid "Quit"
 msgstr "Ukončit"
 
-#: src/control/Control.BackstageView.ts:297
+#: src/control/Control.BackstageView.ts:319
 msgid "Open Options from the File tab of a document"
 msgstr ""
 
-#: src/control/Control.BackstageView.ts:362
+#: src/control/Control.BackstageView.ts:386
 msgid "Start something new, or continue where you left off."
 msgstr "Začněte něco nového nebo pokračujte tam, kde jste skončili."
 
-#: src/control/Control.BackstageView.ts:395
+#: src/control/Control.BackstageView.ts:419
 #: src/control/jsdialog/Widget.ColorPicker.ts:485
 msgid "Recent"
 msgstr "Poslední"
 
-#: src/control/Control.BackstageView.ts:779
+#: src/control/Control.BackstageView.ts:803
 #, fuzzy
 msgid ""
 "Close the windows and documents of this account before you change its "
 "address."
 msgstr "Před odebráním účtu zavřete jeho okna a dokumenty."
 
-#: src/control/Control.BackstageView.ts:826
+#: src/control/Control.BackstageView.ts:850
 msgid "Close the windows and documents of this account before you remove it."
 msgstr "Před odebráním účtu zavřete jeho okna a dokumenty."
 
-#: src/control/Control.BackstageView.ts:980
+#: src/control/Control.BackstageView.ts:1004
 msgid "Template removed from favorites"
 msgstr "Šablona byla odebrána z oblíbených"
 
-#: src/control/Control.BackstageView.ts:981
+#: src/control/Control.BackstageView.ts:1005
 msgid "Template added to favorites"
 msgstr "Šablona byla přidána do oblíbených"
 
-#: src/control/Control.BackstageView.ts:1324
+#: src/control/Control.BackstageView.ts:1360
 msgid "Document Info"
 msgstr "Info o dokumentu"
 
-#: src/control/Control.BackstageView.ts:1325
+#: src/control/Control.BackstageView.ts:1361
 msgid "View document properties and information"
 msgstr "Zobrazit vlastnosti a informace dokumentu"
 
-#: src/control/Control.BackstageView.ts:1355
+#: src/control/Control.BackstageView.ts:1391
 msgid "Master document, a document per chapter"
 msgstr "Hlavní dokument, samostatný dokument pro každou kapitolu"
 
-#: src/control/Control.BackstageView.ts:1362
+#: src/control/Control.BackstageView.ts:1398
 msgid "Export Document"
 msgstr "Exportovat dokument"
 
-#: src/control/Control.BackstageView.ts:1363
+#: src/control/Control.BackstageView.ts:1399
 msgid "export your documents in different formats"
 msgstr "exportujte své dokumenty v různých formátech"
 
-#: src/control/Control.BackstageView.ts:1395
+#: src/control/Control.BackstageView.ts:1419
+#, fuzzy
+msgid "save your document in a different format"
+msgstr "exportujte své dokumenty v různých formátech"
+
+#: src/control/Control.BackstageView.ts:1495
 msgid "Text Document"
 msgstr "Textový dokument"
 
-#: src/control/Control.BackstageView.ts:1395
-#: src/control/Control.BackstageView.ts:1398
+#: src/control/Control.BackstageView.ts:1495
+#: src/control/Control.BackstageView.ts:1498
 #: src/control/Control.PartsPreview.js:188
 msgid "Pages"
 msgstr "Strany"
 
-#: src/control/Control.BackstageView.ts:1396
+#: src/control/Control.BackstageView.ts:1496
 #: src/control/backstage/TemplatesView.tsx:181
 msgid "Spreadsheet"
 msgstr "Tabulkový procesor"
 
-#: src/control/Control.BackstageView.ts:1396 src/control/Control.Tabs.js:218
+#: src/control/Control.BackstageView.ts:1496 src/control/Control.Tabs.js:218
 msgid "Sheets"
 msgstr "Listy"
 
-#: src/control/Control.BackstageView.ts:1403
+#: src/control/Control.BackstageView.ts:1503
 msgid "Parts"
 msgstr "Součásti"
 
-#: src/control/Control.BackstageView.ts:1407
+#: src/control/Control.BackstageView.ts:1507
 #: src/control/backstage/TemplatesView.tsx:211
 #: src/control/backstage/MyTemplatesView.tsx:220
 #: src/control/backstage/CloudDialogs.tsx:168
@@ -4186,35 +4214,35 @@ msgstr "Součásti"
 msgid "Type"
 msgstr "Typ"
 
-#: src/control/Control.BackstageView.ts:1413
+#: src/control/Control.BackstageView.ts:1513
 msgid "Mode"
 msgstr "Režim"
 
-#: src/control/Control.BackstageView.ts:1414
+#: src/control/Control.BackstageView.ts:1514
 msgid "View Only"
 msgstr "Jen k prohlížení"
 
-#: src/control/Control.BackstageView.ts:1421
+#: src/control/Control.BackstageView.ts:1521
 msgid "File Name"
 msgstr "Název souboru"
 
-#: src/control/Control.BackstageView.ts:1529
+#: src/control/Control.BackstageView.ts:1629
 msgid "Blank Spreadsheet"
 msgstr "Prázdná tabulka"
 
-#: src/control/Control.BackstageView.ts:1533
+#: src/control/Control.BackstageView.ts:1633
 msgid "Blank Presentation"
 msgstr "Prázdná prezentace"
 
-#: src/control/Control.BackstageView.ts:1537
+#: src/control/Control.BackstageView.ts:1637
 msgid "Blank Drawing"
 msgstr "Prázdná kresba"
 
-#: src/control/Control.BackstageView.ts:1542
+#: src/control/Control.BackstageView.ts:1642
 msgid "Blank Document"
 msgstr "Prázdný dokument"
 
-#: src/control/Control.BackstageView.ts:1720
+#: src/control/Control.BackstageView.ts:1822
 msgid "Untitled"
 msgstr "Bez názvu"
 
@@ -4261,7 +4289,7 @@ msgstr "Hledat šablony"
 #: src/control/backstage/TemplatesView.tsx:180
 #: src/control/Control.NotebookbarCalc.js:867
 #: src/control/Control.NotebookbarCalc.js:2075
-#: src/control/Control.NotebookbarCalc.js:2242
+#: src/control/Control.NotebookbarCalc.js:2250
 #: src/control/Control.NotebookbarDraw.js:1810
 #: src/control/Control.NotebookbarImpress.js:1971
 #: src/control/Control.NotebookbarWriter.js:1606
@@ -4269,8 +4297,8 @@ msgid "Text"
 msgstr "Text"
 
 #: src/control/backstage/TemplatesView.tsx:193
-#: src/control/Control.Menubar.ts:250 src/control/Control.Menubar.ts:252
-#: src/control/Control.Menubar.ts:1476 src/control/Control.Menubar.ts:1478
+#: src/control/Control.Menubar.ts:261 src/control/Control.Menubar.ts:263
+#: src/control/Control.Menubar.ts:1486 src/control/Control.Menubar.ts:1488
 msgid "All"
 msgstr "Vše"
 
@@ -4325,6 +4353,8 @@ msgstr "Přidat šablonu"
 #: src/control/backstage/MyTemplatesView.tsx:155
 #: src/control/backstage/MyTemplatesView.tsx:156
 #: src/control/onboarding/Control.OnboardingTour.ts:312
+#: src/control/Control.LatestUpdates.tsx:312
+#: welcome/welcome.html%2Bhtml.body.div.div.div.button:47-6
 msgid "Back"
 msgstr "Zpět"
 
@@ -4365,7 +4395,7 @@ msgstr "Akce"
 #: src/control/Control.NotebookbarDraw.js:420
 #: src/control/Control.NotebookbarImpress.js:516
 #: src/control/Control.NotebookbarWriter.js:469
-#: src/control/Control.UIManager.ts:694
+#: src/control/Control.UIManager.ts:695
 msgid "Rename"
 msgstr "Přejmenovat"
 
@@ -4413,8 +4443,8 @@ msgstr "Odebrat tuto šablonu?"
 msgid "\"%1\" will be removed from My templates."
 msgstr "„%1“ bude odebrána z mých šablon."
 
-#: src/control/backstage/InfoView.tsx:31 src/control/Control.Menubar.ts:435
-#: src/control/Control.Menubar.ts:1503
+#: src/control/backstage/InfoView.tsx:31 src/control/Control.Menubar.ts:446
+#: src/control/Control.Menubar.ts:1513
 #: src/control/Notebookbar.CalcTableTab.ts:62
 #: src/control/Notebookbar.ImpressFormTab.ts:119
 #: src/control/Control.NotebookbarCalc.js:370
@@ -4587,6 +4617,52 @@ msgstr "Prohlášení o přístupnosti"
 msgid "Dismiss"
 msgstr "Odmítnout"
 
+#: src/control/SignInPage.tsx:43
+msgid "Signing in opens a new window."
+msgstr ""
+
+#: src/control/SignInPage.tsx:52
+msgid "Sign in"
+msgstr ""
+
+#: src/control/SignInPage.tsx:72
+msgid "Your sign-in has expired"
+msgstr ""
+
+#: src/control/SignInPage.tsx:73
+msgid "This document is protected"
+msgstr ""
+
+#: src/control/SignInPage.tsx:77
+msgid "Sign in again to save the document."
+msgstr ""
+
+#: src/control/SignInPage.tsx:78
+msgid "Sign in to open it."
+msgstr ""
+
+#: src/control/SignInPage.tsx:82
+msgid "The sign-in did not succeed. Try again."
+msgstr ""
+
+#: src/control/SignInPage.tsx:153
+msgid ""
+"The browser blocked the sign-in window. Allow pop-ups for this page and try "
+"again."
+msgstr ""
+
+#: src/control/SignInPage.tsx:158
+msgid "Complete the sign-in in the new window."
+msgstr ""
+
+#: src/control/SignInPage.tsx:159
+msgid "Open the sign-in window again"
+msgstr ""
+
+#: src/control/SignInPage.tsx:175
+msgid "Signing in..."
+msgstr ""
+
 #: src/control/onboarding/OnboardingSteps.ts:25
 msgid "Welcome to {productname}"
 msgstr ""
@@ -4706,22 +4782,152 @@ msgid "You can walk through this tour again from the Help menu."
 msgstr "Tohoto průvodce můžete znovu spustit z nabídky Nápověda."
 
 #: src/control/onboarding/Control.OnboardingTour.ts:306
-#: src/slideshow/engine/SlideShowHandler.ts:117
+#: src/slideshow/engine/SlideShowHandler.ts:118
 msgid "Skip"
 msgstr "Přeskočit"
 
 #: src/control/onboarding/Control.OnboardingTour.ts:319
+#: src/control/Control.LatestUpdates.tsx:358
+#: welcome/welcome.html%2Bhtml.body.div.div.div.button:49-6
 msgid "Done"
 msgstr "Hotovo"
 
 #: src/control/onboarding/Control.OnboardingTour.ts:319
-#: src/control/Control.Zotero.js:270 src/control/Control.Zotero.js:469
-#: src/slideshow/engine/SlideShowHandler.ts:116
+#: src/control/Control.LatestUpdates.tsx:358 src/control/Control.Zotero.js:270
+#: src/control/Control.Zotero.js:469
+#: src/slideshow/engine/SlideShowHandler.ts:117
 #: src/slideshow/PresenterConsole.js:34
-#: src/slideshow/SlideShowPresenter.ts:1006
-#: src/slideshow/SlideShowPresenter.ts:1059
+#: src/slideshow/SlideShowPresenter.ts:1025
+#: src/slideshow/SlideShowPresenter.ts:1078
+#: welcome/welcome.html%2Bhtml.body.div.div.div.button:48-6
 msgid "Next"
 msgstr "Další"
+
+#: src/control/Control.LatestUpdates.tsx:58 src/control/Control.Menubar.ts:491
+#: src/control/Control.Menubar.ts:712 src/control/Control.Menubar.ts:886
+#: src/control/Control.Menubar.ts:1213 src/control/Control.Menubar.ts:1274
+#: src/control/Control.Menubar.ts:1332 src/control/Control.Menubar.ts:1383
+#: src/control/Control.Menubar.ts:1461
+#: src/control/Control.NotebookbarWriter.js:594
+msgid "Latest Updates"
+msgstr "Nejnovější aktualizace"
+
+#: src/control/Control.LatestUpdates.tsx:397
+#: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:34-7
+msgid "Get Involved"
+msgstr "Zapojte se"
+
+#. TRANSLATORS: The words in square brackets are links. Keep the brackets
+#. around
+#. the translated words, in the same order. {0} is the name of the product,
+#. such
+#. as Collabora Office.
+#: src/control/Control.LatestUpdates.tsx:404
+msgid ""
+"Are you interested in contributing but don't know where to start? Head over "
+"to the [step-by-step instructions] and build {0}. You can also help out "
+"with [translations] or by [filing a bug report]."
+msgstr ""
+
+#. TRANSLATORS: {0} is the name of the product, such as Collabora Online
+#. TRANSLATORS: {0} is the name of the product, such as Collabora Office
+#: src/control/Control.LatestUpdates.tsx:421
+#: src/control/Control.LatestUpdates.tsx:457
+msgid "Meet {0}"
+msgstr ""
+
+#. TRANSLATORS: The word in square brackets is a link. Keep the brackets
+#. around
+#. the translated word.
+#: src/control/Control.LatestUpdates.tsx:427
+msgid ""
+"Enjoy the latest developments in online productivity, free for you to use, "
+"to explore and to use with others in the browser. Various [apps] are also "
+"available for mobile."
+msgstr ""
+
+#: src/control/Control.LatestUpdates.tsx:435
+#: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:28-7
+msgid "Discover All The Changes"
+msgstr "Prohlédněte si všechny změny"
+
+#. TRANSLATORS: The words in square brackets are a link. Keep the brackets
+#. around
+#. the translated words. {0} is the name of the product, such as Collabora
+#. Online.
+#: src/control/Control.LatestUpdates.tsx:441
+msgid ""
+"Check the [release notes] and learn all about the latest {0}, aimed at home "
+"users and small teams."
+msgstr ""
+
+#: src/control/Control.LatestUpdates.tsx:458
+msgid "Same look. Same code. Your files, your device."
+msgstr ""
+
+#. TRANSLATORS: The words in square brackets are a link. Keep the brackets
+#. around
+#. the translated words. {0} is the name of the product, such as Collabora
+#. Office.
+#: src/control/Control.LatestUpdates.tsx:463
+msgid ""
+"The familiar, powerful Collabora Online experience, now running locally on "
+"Windows, macOS and Linux. ODF or DOCX, quick edits or deep dives: a clean, "
+"beautiful interface that helps you get work done without getting in the "
+"way. Check the [release notes] and learn all about the latest {0}."
+msgstr ""
+
+#: src/control/Control.LatestUpdates.tsx:470
+msgid "Presentations That Move"
+msgstr ""
+
+#: src/control/Control.LatestUpdates.tsx:471
+msgid "3D transitions and animations"
+msgstr ""
+
+#: src/control/Control.LatestUpdates.tsx:474
+msgid ""
+"Bring your slides to life with 3D transitions and object animations. "
+"Everything renders locally on your graphics card, so it stays smooth even "
+"without an internet connection."
+msgstr ""
+
+#: src/control/Control.LatestUpdates.tsx:480
+msgid "Open Source And Community"
+msgstr ""
+
+#: src/control/Control.LatestUpdates.tsx:481
+msgid "Your files, your device"
+msgstr ""
+
+#. TRANSLATORS: The words in square brackets are links. Keep the brackets, in
+#. the
+#. same order. {0} is the name of the product, such as Collabora Office.
+#: src/control/Control.LatestUpdates.tsx:486
+msgid ""
+"{0} is fully open source: no hidden executables, no spyware. Your documents "
+"never leave your device, unless you say so. Want to get involved? Head over "
+"to the [step-by-step instructions], help out with [translations] or [file a "
+"bug report]."
+msgstr ""
+
+#: src/control/Control.LatestUpdates.tsx:505
+msgid "Learn By Doing"
+msgstr ""
+
+#: src/control/Control.LatestUpdates.tsx:509
+msgid ""
+"A ready-made document walks you through the features step by step. You try "
+"them as you go."
+msgstr ""
+
+#: src/control/Control.LatestUpdates.tsx:637
+msgid "Explore Introduction Template"
+msgstr ""
+
+#: src/control/Control.LatestUpdates.tsx:640
+msgid "A detailed walkthrough of what you can do"
+msgstr ""
 
 #: src/control/Control.Command.js:73
 msgid "Unlock"
@@ -4735,7 +4941,7 @@ msgstr "Název dokumentu"
 msgid "A document name cannot contain a slash or a backslash."
 msgstr "Název dokumentu nesmí obsahovat lomítko ani zpětné lomítko."
 
-#: src/control/Control.DocumentNameInput.js:52 src/app/Socket.ts:2890
+#: src/control/Control.DocumentNameInput.js:52 src/app/Socket.ts:2976
 msgid "Please enter a valid document name."
 msgstr "Zadejte platný název dokumentu."
 
@@ -4805,7 +5011,7 @@ msgstr "Stahování obsahu schránky"
 #: src/control/Control.DownloadProgress.js:112
 #: src/control/Control.PartsPreview.js:773
 #: src/control/Control.PartsPreview.js:1171
-#: src/control/jsdialog/Widget.FormulabarEdit.js:461 src/map/Clipboard.js:1768
+#: src/control/jsdialog/Widget.FormulabarEdit.js:508 src/map/Clipboard.js:1768
 msgid "Copy"
 msgstr "Kopírovat"
 
@@ -4845,7 +5051,7 @@ msgid "When"
 msgstr "Kdy?"
 
 #: src/control/Control.VersionHistory.js:162
-#: src/control/Control.Menubar.ts:1444
+#: src/control/Control.Menubar.ts:1454
 #: src/control/Notebookbar.WriterTableTab.ts:209
 #: src/control/Control.NotebookbarCalc.js:1199
 #: src/control/Control.NotebookbarWriter.js:1971
@@ -5219,7 +5425,7 @@ msgstr ""
 "Neaktivní dokument – klepnutím ho znovu načtete a budete moci pokračovat v "
 "úpravách"
 
-#: src/control/Control.JSDialog.js:540
+#: src/control/Control.JSDialog.js:566
 msgid "Close dialog"
 msgstr "Zavřít dialogové okno"
 
@@ -5278,55 +5484,55 @@ msgstr "Velikost písma"
 
 #: src/control/Control.JSDialogBuilder.js:1316
 #: src/control/Control.NotebookbarCalc.js:1027
-#: src/control/Control.NotebookbarCalc.js:2979
-#: src/control/Control.NotebookbarDraw.js:1907
+#: src/control/Control.NotebookbarCalc.js:2987
+#: src/control/Control.NotebookbarDraw.js:1915
 #: src/control/Control.NotebookbarImpress.js:1550
 #: src/control/Control.NotebookbarWriter.js:1173
 msgid "Style"
 msgstr "Styl"
 
-#: src/control/Control.JSDialogBuilder.js:1811
+#: src/control/Control.JSDialogBuilder.js:1812
 msgid "Toggle dropdown"
 msgstr "Přepnout rozbalovací pole"
 
-#: src/control/Control.JSDialogBuilder.js:1813
+#: src/control/Control.JSDialogBuilder.js:1814
 msgid "Dialog dropdown"
 msgstr "Rozbalovací dialogové okno"
 
-#: src/control/Control.JSDialogBuilder.js:1815
+#: src/control/Control.JSDialogBuilder.js:1816
 #: src/control/Control.NotebookbarWriter.js:1721
 msgid "Dropdown"
 msgstr "Rozbalovací pole"
 
-#: src/control/Control.JSDialogBuilder.js:1817
+#: src/control/Control.JSDialogBuilder.js:1818
 msgid "Apply action dropdown"
 msgstr "Použít akci rozbalovacího pole"
 
 #. TRANSLATORS: keep {name} as it is, untranslated: it is replaced with the
 #. name of the control
-#: src/control/Control.JSDialogBuilder.js:1844
+#: src/control/Control.JSDialogBuilder.js:1845
 #: src/control/jsdialog/Widget.Combobox.js:315
 msgid "Open {name}"
 msgstr "Otevřít {name}"
 
-#: src/control/Control.JSDialogBuilder.js:2157
-#: src/control/Control.Menubar.ts:1090
+#: src/control/Control.JSDialogBuilder.js:2158
+#: src/control/Control.Menubar.ts:1096
 msgid "Rows"
 msgstr "Řádky"
 
-#: src/control/Control.JSDialogBuilder.js:2158
-#: src/control/Control.Menubar.ts:1093
+#: src/control/Control.JSDialogBuilder.js:2159
+#: src/control/Control.Menubar.ts:1099
 msgid "Columns"
 msgstr "Sloupce"
 
-#: src/control/Control.JSDialogBuilder.js:2178
+#: src/control/Control.JSDialogBuilder.js:2179
 msgid "Insert Table"
 msgstr "Vložit tabulku"
 
-#: src/control/Control.LanguageDialog.js:64 src/control/Control.Menubar.ts:447
-#: src/control/Control.Menubar.ts:449 src/control/Control.Menubar.ts:451
-#: src/control/Control.Menubar.ts:687 src/control/Control.Menubar.ts:864
-#: src/control/Control.Menubar.ts:1191 src/control/Control.StatusBar.js:867
+#: src/control/Control.LanguageDialog.js:64 src/control/Control.Menubar.ts:458
+#: src/control/Control.Menubar.ts:460 src/control/Control.Menubar.ts:462
+#: src/control/Control.Menubar.ts:695 src/control/Control.Menubar.ts:873
+#: src/control/Control.Menubar.ts:1197 src/control/Control.StatusBar.js:867
 msgid "None (Do not check spelling)"
 msgstr "Žádný (bez kontroly pravopisu)"
 
@@ -5339,69 +5545,69 @@ msgstr "Vyberte jazyk"
 msgid "Language"
 msgstr "Jazyk"
 
-#: src/control/Control.Mention.ts:193
+#: src/control/Control.Mention.ts:189
 msgid "No search results found"
 msgstr "Nenalezeny žádné výsledky vyhledávání"
 
-#: src/control/Control.Menubar.ts:57
+#: src/control/Control.Menubar.ts:76
 msgid "PDF Document (.pdf) as..."
 msgstr "Dokument PDF (.pdf) jako..."
 
-#: src/control/Control.Menubar.ts:150 src/control/Control.Menubar.ts:155
-#: src/control/Control.Menubar.ts:498 src/control/Control.Menubar.ts:503
-#: src/control/Control.Menubar.ts:718 src/control/Control.Menubar.ts:724
-#: src/control/Control.Menubar.ts:895 src/control/Control.Menubar.ts:899
-#: src/control/Control.Menubar.ts:1222 src/control/Control.Menubar.ts:1228
-#: src/control/Control.Menubar.ts:1277 src/control/Control.Menubar.ts:1283
-#: src/control/Control.Menubar.ts:1334 src/control/Control.Menubar.ts:1339
-#: src/control/Control.Menubar.ts:1384 src/control/Control.Menubar.ts:1392
+#: src/control/Control.Menubar.ts:157 src/control/Control.Menubar.ts:162
+#: src/control/Control.Menubar.ts:505 src/control/Control.Menubar.ts:510
+#: src/control/Control.Menubar.ts:726 src/control/Control.Menubar.ts:732
+#: src/control/Control.Menubar.ts:900 src/control/Control.Menubar.ts:904
+#: src/control/Control.Menubar.ts:1229 src/control/Control.Menubar.ts:1235
+#: src/control/Control.Menubar.ts:1285 src/control/Control.Menubar.ts:1291
+#: src/control/Control.Menubar.ts:1343 src/control/Control.Menubar.ts:1348
+#: src/control/Control.Menubar.ts:1394 src/control/Control.Menubar.ts:1402
 #: src/control/Control.NotebookbarCalc.js:333
 #: src/control/Control.NotebookbarImpress.js:424
 #: src/control/Control.NotebookbarWriter.js:377
 msgid "Export as"
 msgstr "Exportovat jako"
 
-#: src/control/Control.Menubar.ts:151
+#: src/control/Control.Menubar.ts:158
 msgid "Create Master Document..."
 msgstr "Vytvořit hlavní dokument..."
 
-#: src/control/Control.Menubar.ts:152 src/control/Control.Menubar.ts:499
-#: src/control/Control.Menubar.ts:719 src/control/Control.Menubar.ts:896
-#: src/control/Control.UIManager.ts:694
+#: src/control/Control.Menubar.ts:159 src/control/Control.Menubar.ts:506
+#: src/control/Control.Menubar.ts:727 src/control/Control.Menubar.ts:901
+#: src/control/Control.UIManager.ts:695
 msgid "Rename Document"
 msgstr "Přejmenovat dokument"
 
-#: src/control/Control.Menubar.ts:153 src/control/Control.Menubar.ts:501
-#: src/control/Control.Menubar.ts:721 src/control/Control.Menubar.ts:897
-#: src/control/Control.Menubar.ts:1223 src/control/Control.Menubar.ts:1278
-#: src/control/Control.Menubar.ts:1335 src/control/Control.Menubar.ts:1385
+#: src/control/Control.Menubar.ts:160 src/control/Control.Menubar.ts:508
+#: src/control/Control.Menubar.ts:729 src/control/Control.Menubar.ts:902
+#: src/control/Control.Menubar.ts:1230 src/control/Control.Menubar.ts:1286
+#: src/control/Control.Menubar.ts:1344 src/control/Control.Menubar.ts:1395
 msgid "Share..."
 msgstr "Sdílet…"
 
-#: src/control/Control.Menubar.ts:154 src/control/Control.Menubar.ts:502
-#: src/control/Control.Menubar.ts:723 src/control/Control.Menubar.ts:898
-#: src/control/Control.Menubar.ts:1224 src/control/Control.Menubar.ts:1279
-#: src/control/Control.Menubar.ts:1337 src/control/Control.Menubar.ts:1386
+#: src/control/Control.Menubar.ts:161 src/control/Control.Menubar.ts:509
+#: src/control/Control.Menubar.ts:731 src/control/Control.Menubar.ts:903
+#: src/control/Control.Menubar.ts:1231 src/control/Control.Menubar.ts:1287
+#: src/control/Control.Menubar.ts:1346 src/control/Control.Menubar.ts:1396
 msgid "See Revision History"
 msgstr "Zobrazit historii revizí"
 
-#: src/control/Control.Menubar.ts:155 src/control/Control.Menubar.ts:503
-#: src/control/Control.Menubar.ts:724 src/control/Control.Menubar.ts:899
-#: src/control/Control.Menubar.ts:1228 src/control/Control.Menubar.ts:1283
-#: src/control/Control.Menubar.ts:1339 src/control/Control.Menubar.ts:1392
+#: src/control/Control.Menubar.ts:162 src/control/Control.Menubar.ts:510
+#: src/control/Control.Menubar.ts:732 src/control/Control.Menubar.ts:904
+#: src/control/Control.Menubar.ts:1235 src/control/Control.Menubar.ts:1291
+#: src/control/Control.Menubar.ts:1348 src/control/Control.Menubar.ts:1402
 msgid "Download as"
 msgstr "Stáhnout jako"
 
-#: src/control/Control.Menubar.ts:162 src/control/Control.Menubar.ts:513
-#: src/control/Control.Menubar.ts:729 src/control/Control.Menubar.ts:909
-#: src/control/Control.Toolbar.js:1347
+#: src/control/Control.Menubar.ts:169 src/control/Control.Menubar.ts:520
+#: src/control/Control.Menubar.ts:737 src/control/Control.Menubar.ts:914
+#: src/control/Control.Toolbar.js:1366
 msgid "Close Document"
 msgstr "Zavřít dokument"
 
-#: src/control/Control.Menubar.ts:167 src/control/Control.Menubar.ts:518
-#: src/control/Control.Menubar.ts:734 src/control/Control.Menubar.ts:914
-#: src/control/Control.Menubar.ts:1232 src/control/Control.Menubar.ts:1287
-#: src/control/Control.Menubar.ts:1343 src/control/Control.Menubar.ts:1396
+#: src/control/Control.Menubar.ts:174 src/control/Control.Menubar.ts:525
+#: src/control/Control.Menubar.ts:742 src/control/Control.Menubar.ts:919
+#: src/control/Control.Menubar.ts:1239 src/control/Control.Menubar.ts:1295
+#: src/control/Control.Menubar.ts:1352 src/control/Control.Menubar.ts:1406
 #: src/control/Control.NotebookbarCalc.js:349
 #: src/control/Control.NotebookbarDraw.js:375
 #: src/control/Control.NotebookbarImpress.js:440
@@ -5409,19 +5615,41 @@ msgstr "Zavřít dokument"
 msgid "Repair"
 msgstr "Opravit"
 
-#: src/control/Control.Menubar.ts:176 src/control/Control.Menubar.ts:528
-#: src/control/Control.Menubar.ts:744 src/control/Control.Menubar.ts:923
+#: src/control/Control.Menubar.ts:183 src/control/Control.Menubar.ts:535
+#: src/control/Control.Menubar.ts:752 src/control/Control.Menubar.ts:928
 msgid "Find"
 msgstr "Najít"
 
-#: src/control/Control.Menubar.ts:180
-msgid "Compare Changes"
-msgstr "Porovnat změny"
+#: src/control/Control.Menubar.ts:187
+#: src/control/Control.NotebookbarWriter.js:2564
+msgid "View Changes"
+msgstr "Zobrazit změny"
 
-#: src/control/Control.Menubar.ts:199 src/control/Control.Menubar.ts:532
-#: src/control/Control.Menubar.ts:538 src/control/Control.Menubar.ts:748
-#: src/control/Control.Menubar.ts:754 src/control/Control.Menubar.ts:945
-#: src/control/Control.Menubar.ts:951
+#: src/control/Control.Menubar.ts:188
+#: src/control/jsdialog/Definitions.Menu.ts:1875
+msgid "Inline"
+msgstr "Vložené"
+
+#: src/control/Control.Menubar.ts:189
+#: src/control/jsdialog/Definitions.Menu.ts:1882
+msgid "Side by Side"
+msgstr "Vedle sebe"
+
+#: src/control/Control.Menubar.ts:190
+#: src/control/jsdialog/Definitions.Menu.ts:1889
+msgid "Changes and Original"
+msgstr ""
+
+#: src/control/Control.Menubar.ts:191 src/control/Control.Menubar.ts:557
+#: src/control/Control.NotebookbarImpress.js:843
+#: src/control/jsdialog/Definitions.Menu.ts:1895
+msgid "Hidden"
+msgstr "Skryté"
+
+#: src/control/Control.Menubar.ts:210 src/control/Control.Menubar.ts:539
+#: src/control/Control.Menubar.ts:545 src/control/Control.Menubar.ts:756
+#: src/control/Control.Menubar.ts:762 src/control/Control.Menubar.ts:950
+#: src/control/Control.Menubar.ts:956
 #: src/control/Control.NotebookbarCalc.js:1659
 #: src/control/Control.NotebookbarDraw.js:474
 #: src/control/Control.NotebookbarImpress.js:746
@@ -5429,35 +5657,35 @@ msgstr "Porovnat změny"
 msgid "Reset Zoom"
 msgstr "Obnovit přiblížení"
 
-#: src/control/Control.Menubar.ts:205
+#: src/control/Control.Menubar.ts:216
 msgid "Fit to Screen"
 msgstr "Přizpůsobit obrazovce"
 
-#: src/control/Control.Menubar.ts:208 src/control/Control.Menubar.ts:544
-#: src/control/Control.Menubar.ts:760 src/control/Control.Menubar.ts:954
+#: src/control/Control.Menubar.ts:219 src/control/Control.Menubar.ts:551
+#: src/control/Control.Menubar.ts:768 src/control/Control.Menubar.ts:959
 msgid "Toggle UI Mode"
 msgstr "Přepnout režim uživatelského rozhraní"
 
-#: src/control/Control.Menubar.ts:209
+#: src/control/Control.Menubar.ts:220
 #: src/control/Control.NotebookbarWriter.js:1869
 #: src/control/Control.StatusBar.js:308 src/control/Control.StatusBar.js:309
 msgid "Multi Page View"
 msgstr "Zobrazení více stránek"
 
-#: src/control/Control.Menubar.ts:211 src/control/Control.Menubar.ts:546
-#: src/control/Control.Menubar.ts:765 src/control/Control.Menubar.ts:955
+#: src/control/Control.Menubar.ts:222 src/control/Control.Menubar.ts:553
+#: src/control/Control.Menubar.ts:773 src/control/Control.Menubar.ts:960
 msgid "Show Status Bar"
 msgstr "Zobrazit stavový řádek"
 
-#: src/control/Control.Menubar.ts:212 src/control/Control.Menubar.ts:552
-#: src/control/Control.Menubar.ts:766 src/control/Control.Menubar.ts:956
+#: src/control/Control.Menubar.ts:223 src/control/Control.Menubar.ts:559
+#: src/control/Control.Menubar.ts:774 src/control/Control.Menubar.ts:961
 msgid "Hide Menu Bar"
 msgstr "Skrýt hlavní nabídku"
 
-#: src/control/Control.Menubar.ts:214 src/control/Control.Menubar.ts:554
-#: src/control/Control.Menubar.ts:762 src/control/Control.Menubar.ts:958
-#: src/control/Control.Menubar.ts:1254 src/control/Control.Menubar.ts:1298
-#: src/control/Control.Menubar.ts:1354 src/control/Control.Menubar.ts:1407
+#: src/control/Control.Menubar.ts:225 src/control/Control.Menubar.ts:561
+#: src/control/Control.Menubar.ts:770 src/control/Control.Menubar.ts:963
+#: src/control/Control.Menubar.ts:1261 src/control/Control.Menubar.ts:1306
+#: src/control/Control.Menubar.ts:1363 src/control/Control.Menubar.ts:1417
 #: src/control/Control.NotebookbarCalc.js:1748
 #: src/control/Control.NotebookbarDraw.js:609
 #: src/control/Control.NotebookbarImpress.js:910
@@ -5465,20 +5693,20 @@ msgstr "Skrýt hlavní nabídku"
 msgid "Invert Background"
 msgstr "Invertovat pozadí"
 
-#: src/control/Control.Menubar.ts:225 src/control/Control.Menubar.ts:566
-#: src/control/Control.Menubar.ts:769 src/control/Control.Menubar.ts:973
-#: src/control/Control.Menubar.ts:1459 src/control/Control.Menubar.ts:1509
-#: src/control/Control.Menubar.ts:1524 src/control/Control.Menubar.ts:1547
+#: src/control/Control.Menubar.ts:236 src/control/Control.Menubar.ts:573
+#: src/control/Control.Menubar.ts:777 src/control/Control.Menubar.ts:978
+#: src/control/Control.Menubar.ts:1469 src/control/Control.Menubar.ts:1519
+#: src/control/Control.Menubar.ts:1534 src/control/Control.Menubar.ts:1557
 msgid "Local Image..."
 msgstr "Místní obrázek…"
 
-#: src/control/Control.Menubar.ts:229 src/control/Control.Menubar.ts:576
-#: src/control/Control.Menubar.ts:774 src/control/Control.Menubar.ts:981
+#: src/control/Control.Menubar.ts:240 src/control/Control.Menubar.ts:583
+#: src/control/Control.Menubar.ts:782 src/control/Control.Menubar.ts:986
 msgid "Shapes ..."
 msgstr "Tvary…"
 
-#: src/control/Control.Menubar.ts:262 src/control/Control.Menubar.ts:582
-#: src/control/Control.Menubar.ts:777 src/control/Control.Menubar.ts:988
+#: src/control/Control.Menubar.ts:273 src/control/Control.Menubar.ts:589
+#: src/control/Control.Menubar.ts:785 src/control/Control.Menubar.ts:993
 #: src/control/Control.NotebookbarCalc.js:1996
 #: src/control/Control.NotebookbarDraw.js:1727
 #: src/control/Control.NotebookbarImpress.js:1861
@@ -5486,325 +5714,311 @@ msgstr "Tvary…"
 msgid "Smart Picker"
 msgstr "Chytrý výběr"
 
-#: src/control/Control.Menubar.ts:304
+#: src/control/Control.Menubar.ts:315
 msgid "Text Orientation"
 msgstr "Orientace textu"
 
-#: src/control/Control.Menubar.ts:375
+#: src/control/Control.Menubar.ts:386
 #: src/control/Notebookbar.WriterReferencesTab.ts:25
 msgid "References"
 msgstr "Odkazy"
 
-#: src/control/Control.Menubar.ts:378
+#: src/control/Control.Menubar.ts:389
 #: src/control/Notebookbar.WriterReferencesTab.ts:72
 msgid "Update Index"
 msgstr "Aktualizovat rejstřík"
 
-#: src/control/Control.Menubar.ts:387
+#: src/control/Control.Menubar.ts:398
 #: src/control/Notebookbar.WriterReferencesTab.ts:220
 msgid "Add Citation"
 msgstr "Přidat citaci"
 
-#: src/control/Control.Menubar.ts:388
+#: src/control/Control.Menubar.ts:399
 #: src/control/Notebookbar.WriterReferencesTab.ts:237
 msgid "Add Citation Note"
 msgstr "Přidat citační poznámku"
 
-#: src/control/Control.Menubar.ts:389
+#: src/control/Control.Menubar.ts:400
 #: src/control/Notebookbar.WriterReferencesTab.ts:203
 msgid "Add Bibliography"
 msgstr "Přidat seznam použité literatury"
 
-#: src/control/Control.Menubar.ts:391
+#: src/control/Control.Menubar.ts:402
 #: src/control/Notebookbar.WriterReferencesTab.ts:262
 msgid "Refresh Citations"
 msgstr "Obnovit citace"
 
-#: src/control/Control.Menubar.ts:392
+#: src/control/Control.Menubar.ts:403
 #: src/control/Notebookbar.WriterReferencesTab.ts:279
 #: src/control/Control.Zotero.js:1542
 msgid "Unlink Citations"
 msgstr "Zrušit odkazy na citace"
 
-#: src/control/Control.Menubar.ts:393
+#: src/control/Control.Menubar.ts:404
 #: src/control/Notebookbar.WriterReferencesTab.ts:296
 msgid "Citation Preferences"
 msgstr "Předvolby citací"
 
-#: src/control/Control.Menubar.ts:426 src/control/Control.Menubar.ts:657
-#: src/control/Control.Menubar.ts:1146
+#: src/control/Control.Menubar.ts:437 src/control/Control.Menubar.ts:665
+#: src/control/Control.Menubar.ts:1152
 #, fuzzy
 msgid "Table Styles..."
 msgstr "Styly tabulky"
 
-#: src/control/Control.Menubar.ts:430 src/control/Control.Menubar.ts:1498
+#: src/control/Control.Menubar.ts:441 src/control/Control.Menubar.ts:1508
 msgid "Insert Rich Text"
 msgstr "Vložit formátovaný text"
 
-#: src/control/Control.Menubar.ts:431 src/control/Control.Menubar.ts:1499
+#: src/control/Control.Menubar.ts:442 src/control/Control.Menubar.ts:1509
 msgid "Insert Checkbox"
 msgstr "Vložit zaškrtávací pole"
 
-#: src/control/Control.Menubar.ts:432 src/control/Control.Menubar.ts:1500
+#: src/control/Control.Menubar.ts:443 src/control/Control.Menubar.ts:1510
 msgid "Insert Dropdown"
 msgstr "Vložit rozbalovací seznam"
 
-#: src/control/Control.Menubar.ts:433 src/control/Control.Menubar.ts:1501
+#: src/control/Control.Menubar.ts:444 src/control/Control.Menubar.ts:1511
 msgid "Insert Picture"
 msgstr "Vložit obrázek"
 
-#: src/control/Control.Menubar.ts:434 src/control/Control.Menubar.ts:1502
+#: src/control/Control.Menubar.ts:445 src/control/Control.Menubar.ts:1512
 msgid "Insert Date"
 msgstr "Vložit datum"
 
-#: src/control/Control.Menubar.ts:455 src/control/Control.Menubar.ts:1258
+#: src/control/Control.Menubar.ts:466 src/control/Control.Menubar.ts:1265
 #: src/control/Control.NotebookbarWriter.js:638
 msgid "Screen Reading"
 msgstr "Čtení obrazovky"
 
-#: src/control/Control.Menubar.ts:473 src/control/Control.Menubar.ts:697
-#: src/control/Control.Menubar.ts:870 src/control/Control.Menubar.ts:1200
+#: src/control/Control.Menubar.ts:484 src/control/Control.Menubar.ts:705
+#: src/control/Control.Menubar.ts:879 src/control/Control.Menubar.ts:1206
 #: src/control/Control.NotebookbarWriter.js:543
 msgid "User Manual"
 msgstr ""
 
-#: src/control/Control.Menubar.ts:474 src/control/Control.Menubar.ts:698
-#: src/control/Control.Menubar.ts:871 src/control/Control.Menubar.ts:1201
+#: src/control/Control.Menubar.ts:485 src/control/Control.Menubar.ts:706
+#: src/control/Control.Menubar.ts:880 src/control/Control.Menubar.ts:1207
 #: src/control/Control.NotebookbarWriter.js:530
 msgid "Show Tour"
 msgstr "Zobrazit průvodce"
 
-#: src/control/Control.Menubar.ts:476 src/control/Control.Menubar.ts:700
-#: src/control/Control.Menubar.ts:873 src/control/Control.Menubar.ts:1203
+#: src/control/Control.Menubar.ts:487 src/control/Control.Menubar.ts:708
+#: src/control/Control.Menubar.ts:882 src/control/Control.Menubar.ts:1209
 #: src/control/Control.NotebookbarWriter.js:556
 msgid "Keyboard Shortcuts"
 msgstr "Klávesové zkratky"
 
-#: src/control/Control.Menubar.ts:478 src/control/Control.Menubar.ts:702
-#: src/control/Control.Menubar.ts:875 src/control/Control.Menubar.ts:1205
+#: src/control/Control.Menubar.ts:489 src/control/Control.Menubar.ts:710
+#: src/control/Control.Menubar.ts:884 src/control/Control.Menubar.ts:1211
 #: src/control/Control.NotebookbarWriter.js:569
 msgid "Forum"
 msgstr "Fórum"
 
-#: src/control/Control.Menubar.ts:479 src/control/Control.Menubar.ts:703
-#: src/control/Control.Menubar.ts:876 src/control/Control.Menubar.ts:1206
+#: src/control/Control.Menubar.ts:490 src/control/Control.Menubar.ts:711
+#: src/control/Control.Menubar.ts:885 src/control/Control.Menubar.ts:1212
 #: src/control/Control.NotebookbarWriter.js:581
 msgid "Report an Issue"
 msgstr "Nahlásit chybu"
 
-#: src/control/Control.Menubar.ts:480 src/control/Control.Menubar.ts:704
-#: src/control/Control.Menubar.ts:877 src/control/Control.Menubar.ts:1207
-#: src/control/Control.Menubar.ts:1267 src/control/Control.Menubar.ts:1324
-#: src/control/Control.Menubar.ts:1374 src/control/Control.Menubar.ts:1451
-#: src/control/Control.NotebookbarWriter.js:594
-msgid "Latest Updates"
-msgstr "Nejnovější aktualizace"
-
-#: src/control/Control.Menubar.ts:481 src/control/Control.Menubar.ts:705
-#: src/control/Control.Menubar.ts:878 src/control/Control.Menubar.ts:1208
-#: src/control/Control.Menubar.ts:1268 src/control/Control.Menubar.ts:1325
-#: src/control/Control.Menubar.ts:1375 src/control/Control.Menubar.ts:1452
+#: src/control/Control.Menubar.ts:492 src/control/Control.Menubar.ts:713
+#: src/control/Control.Menubar.ts:887 src/control/Control.Menubar.ts:1214
+#: src/control/Control.Menubar.ts:1275 src/control/Control.Menubar.ts:1333
+#: src/control/Control.Menubar.ts:1384 src/control/Control.Menubar.ts:1462
 #: src/control/Control.NotebookbarWriter.js:608
 msgid "Send Feedback"
 msgstr "Odeslat zpětnou vazbu"
 
-#: src/control/Control.Menubar.ts:483 src/control/Control.Menubar.ts:707
-#: src/control/Control.Menubar.ts:880 src/control/Control.Menubar.ts:1210
+#: src/control/Control.Menubar.ts:494 src/control/Control.Menubar.ts:715
+#: src/control/Control.Menubar.ts:889 src/control/Control.Menubar.ts:1216
 #: src/control/Control.NotebookbarWriter.js:624
-#: src/control/Control.ServerAuditDialog.ts:354
-#: src/control/Control.ServerAuditDialog.ts:355
+#: src/control/Control.ServerAuditDialog.ts:361
+#: src/control/Control.ServerAuditDialog.ts:362
 msgid "Server Audit"
 msgstr "Audit serveru"
 
-#: src/control/Control.Menubar.ts:487 src/control/Control.Menubar.ts:711
-#: src/control/Control.Menubar.ts:884 src/control/Control.Menubar.ts:1214
+#: src/control/Control.Menubar.ts:498 src/control/Control.Menubar.ts:719
+#: src/control/Control.Menubar.ts:893 src/control/Control.Menubar.ts:1220
 msgid "Last Modification"
 msgstr "Poslední změna"
 
-#: src/control/Control.Menubar.ts:500 src/control/Control.Menubar.ts:720
+#: src/control/Control.Menubar.ts:507 src/control/Control.Menubar.ts:728
 msgid "Save Comments"
 msgstr "Uložit komentáře"
 
-#: src/control/Control.Menubar.ts:510
-#: src/control/Control.NotebookbarBuilder.js:499
+#: src/control/Control.Menubar.ts:517
+#: src/control/Control.NotebookbarBuilder.js:443
 msgid "Full Page Slides"
 msgstr "Celostránkové snímky"
 
-#: src/control/Control.Menubar.ts:511
-#: src/control/Control.NotebookbarBuilder.js:503
+#: src/control/Control.Menubar.ts:518
+#: src/control/Control.NotebookbarBuilder.js:447
 msgid "Notes Pages"
 msgstr "Stránky poznámek"
 
-#: src/control/Control.Menubar.ts:547
+#: src/control/Control.Menubar.ts:554
 #: src/control/Control.NotebookbarImpress.js:839
 msgid "View Notes"
 msgstr "Zobrazit poznámky"
 
-#: src/control/Control.Menubar.ts:548
+#: src/control/Control.Menubar.ts:555
 #: src/control/Control.NotebookbarImpress.js:841
 msgid "Bottom Panel"
 msgstr "Dolní panel"
 
-#: src/control/Control.Menubar.ts:549
+#: src/control/Control.Menubar.ts:556
 #: src/control/Control.NotebookbarImpress.js:842
 msgid "Handout Page"
 msgstr "Stránka s podklady"
 
-#: src/control/Control.Menubar.ts:550
-#: src/control/Control.NotebookbarImpress.js:843
-#: src/control/jsdialog/Definitions.Menu.ts:1888
-msgid "Hidden"
-msgstr "Skryté"
-
-#: src/control/Control.Menubar.ts:555
+#: src/control/Control.Menubar.ts:562
 #: src/control/Control.NavigatorPanel.ts:246
 #: src/control/Control.NotebookbarImpress.js:850
 msgid "Master View"
 msgstr "Zobrazení předlohy"
 
-#: src/control/Control.Menubar.ts:568
+#: src/control/Control.Menubar.ts:575
 msgid "Local Multimedia..."
 msgstr "Lokální multimédia..."
 
-#: src/control/Control.Menubar.ts:569
+#: src/control/Control.Menubar.ts:576
 msgid "Record"
 msgstr ""
 
-#: src/control/Control.Menubar.ts:570
+#: src/control/Control.Menubar.ts:577
 msgid "Camera..."
 msgstr ""
 
-#: src/control/Control.Menubar.ts:571
+#: src/control/Control.Menubar.ts:578
 msgid "Audio..."
 msgstr ""
 
-#: src/control/Control.Menubar.ts:573
+#: src/control/Control.Menubar.ts:580
 msgid "Background Video..."
 msgstr "Video na pozadí..."
 
-#: src/control/Control.Menubar.ts:614 src/control/Control.Menubar.ts:808
+#: src/control/Control.Menubar.ts:622 src/control/Control.Menubar.ts:817
 #: src/control/Control.NotebookbarDraw.js:1425
-#: src/control/Control.NotebookbarImpress.js:2453
-#: src/control/Control.NotebookbarImpress.js:2859
-#: src/control/Control.NotebookbarImpress.js:3262
+#: src/control/Control.NotebookbarImpress.js:2461
+#: src/control/Control.NotebookbarImpress.js:2867
+#: src/control/Control.NotebookbarImpress.js:3270
 msgid "Distribute"
 msgstr "Rozmístit"
 
-#: src/control/Control.Menubar.ts:665
+#: src/control/Control.Menubar.ts:673
 msgid "Insert Slides from File..."
 msgstr "Vložit snímky ze souboru…"
 
-#: src/control/Control.Menubar.ts:667
+#: src/control/Control.Menubar.ts:675
 msgid "Update Linked Slides..."
 msgstr "Aktualizovat propojené snímky…"
 
-#: src/control/Control.Menubar.ts:674 src/control/Control.Menubar.ts:1323
+#: src/control/Control.Menubar.ts:682 src/control/Control.Menubar.ts:1331
 #: src/control/Control.PresentationBar.js:144
 msgid "Fullscreen Presentation"
 msgstr "Prezentace na celou obrazovku"
 
-#: src/control/Control.Menubar.ts:675
+#: src/control/Control.Menubar.ts:683
 msgid "Present Current Slide"
 msgstr "Prezentovat aktuální snímek"
 
-#: src/control/Control.Menubar.ts:677
+#: src/control/Control.Menubar.ts:685
 #: src/control/Control.NotebookbarImpress.js:683
 #: src/slideshow/PresenterConsole.js:297
 msgid "Presenter View"
 msgstr "Zobrazení přednášejícího"
 
-#: src/control/Control.Menubar.ts:680
+#: src/control/Control.Menubar.ts:688
 msgid "Present in Window"
 msgstr "Prezentovat v okně"
 
-#: src/control/Control.Menubar.ts:906 src/control/Control.TopToolbar.js:192
+#: src/control/Control.Menubar.ts:911 src/control/Control.TopToolbar.js:192
 #: src/control/jsdialog/Definitions.Menu.ts:1615
 msgid "Active Sheet"
 msgstr "Aktivní list"
 
-#: src/control/Control.Menubar.ts:965
+#: src/control/Control.Menubar.ts:970
 #: src/control/Control.NotebookbarCalc.js:1613
 msgid "Focus Cell"
 msgstr "Zaměřit buňku"
 
-#: src/control/Control.Menubar.ts:1062
+#: src/control/Control.Menubar.ts:1068
 msgid "Highlight cells with..."
 msgstr "Zvýraznit buňky..."
 
-#: src/control/Control.Menubar.ts:1063
-#: src/control/jsdialog/Definitions.Menu.ts:1961
+#: src/control/Control.Menubar.ts:1069
+#: src/control/jsdialog/Definitions.Menu.ts:1968
 msgid "Values greater than..."
 msgstr "Hodnoty větší než..."
 
-#: src/control/Control.Menubar.ts:1064
-#: src/control/jsdialog/Definitions.Menu.ts:1965
+#: src/control/Control.Menubar.ts:1070
+#: src/control/jsdialog/Definitions.Menu.ts:1972
 msgid "Values less than..."
 msgstr "Hodnoty menší než..."
 
-#: src/control/Control.Menubar.ts:1065
-#: src/control/jsdialog/Definitions.Menu.ts:1969
+#: src/control/Control.Menubar.ts:1071
+#: src/control/jsdialog/Definitions.Menu.ts:1976
 msgid "Values equal to..."
 msgstr "Hodnoty rovné..."
 
-#: src/control/Control.Menubar.ts:1066
-#: src/control/jsdialog/Definitions.Menu.ts:1973
+#: src/control/Control.Menubar.ts:1072
+#: src/control/jsdialog/Definitions.Menu.ts:1980
 msgid "Values between..."
 msgstr "Hodnoty mezi..."
 
-#: src/control/Control.Menubar.ts:1067
-#: src/control/jsdialog/Definitions.Menu.ts:1977
+#: src/control/Control.Menubar.ts:1073
+#: src/control/jsdialog/Definitions.Menu.ts:1984
 msgid "Values duplicate..."
 msgstr "Duplikované hodnoty..."
 
-#: src/control/Control.Menubar.ts:1068
-#: src/control/jsdialog/Definitions.Menu.ts:1981
+#: src/control/Control.Menubar.ts:1074
+#: src/control/jsdialog/Definitions.Menu.ts:1988
 msgid "Containing text..."
 msgstr "Obsahující text..."
 
-#: src/control/Control.Menubar.ts:1070 src/control/Control.Menubar.ts:1080
-#: src/control/jsdialog/Definitions.Menu.ts:1985
-#: src/control/jsdialog/Definitions.Menu.ts:2016
+#: src/control/Control.Menubar.ts:1076 src/control/Control.Menubar.ts:1086
+#: src/control/jsdialog/Definitions.Menu.ts:1992
+#: src/control/jsdialog/Definitions.Menu.ts:2023
 msgid "More highlights..."
 msgstr "Další zvýrazňování..."
 
-#: src/control/Control.Menubar.ts:1072
+#: src/control/Control.Menubar.ts:1078
 msgid "Top/Bottom Rules..."
 msgstr "Pravidla horní/dolní..."
 
-#: src/control/Control.Menubar.ts:1073
-#: src/control/jsdialog/Definitions.Menu.ts:1992
+#: src/control/Control.Menubar.ts:1079
+#: src/control/jsdialog/Definitions.Menu.ts:1999
 msgid "Top N elements..."
 msgstr "Horních N prvků..."
 
-#: src/control/Control.Menubar.ts:1074
-#: src/control/jsdialog/Definitions.Menu.ts:1996
+#: src/control/Control.Menubar.ts:1080
+#: src/control/jsdialog/Definitions.Menu.ts:2003
 msgid "Top N percent..."
 msgstr "Horních N procent..."
 
-#: src/control/Control.Menubar.ts:1075
-#: src/control/jsdialog/Definitions.Menu.ts:2000
+#: src/control/Control.Menubar.ts:1081
+#: src/control/jsdialog/Definitions.Menu.ts:2007
 msgid "Bottom N elements..."
 msgstr "Dolních N prvků..."
 
-#: src/control/Control.Menubar.ts:1076
-#: src/control/jsdialog/Definitions.Menu.ts:2004
+#: src/control/Control.Menubar.ts:1082
+#: src/control/jsdialog/Definitions.Menu.ts:2011
 msgid "Bottom N percent..."
 msgstr "Dolních N procent..."
 
-#: src/control/Control.Menubar.ts:1077
-#: src/control/jsdialog/Definitions.Menu.ts:2008
+#: src/control/Control.Menubar.ts:1083
+#: src/control/jsdialog/Definitions.Menu.ts:2015
 msgid "Above Average..."
 msgstr "Nad průměrem..."
 
-#: src/control/Control.Menubar.ts:1078
-#: src/control/jsdialog/Definitions.Menu.ts:2012
+#: src/control/Control.Menubar.ts:1084
+#: src/control/jsdialog/Definitions.Menu.ts:2019
 msgid "Below Average..."
 msgstr "Pod průměrem..."
 
-#: src/control/Control.Menubar.ts:1218 src/control/Control.Menubar.ts:1273
-#: src/control/Control.Menubar.ts:1330 src/control/Control.Menubar.ts:1380
+#: src/control/Control.Menubar.ts:1225 src/control/Control.Menubar.ts:1281
+#: src/control/Control.Menubar.ts:1339 src/control/Control.Menubar.ts:1390
 #: src/control/Control.MobileSearchBar.ts:30
-#: src/control/Control.NavigatorPanel.ts:699
+#: src/control/Control.NavigatorPanel.ts:705
 #: src/control/Control.NotebookbarCalc.js:1117
 #: src/control/Control.NotebookbarDraw.js:1231
 #: src/control/Control.NotebookbarDraw.js:1244
@@ -5812,63 +6026,63 @@ msgstr "Pod průměrem..."
 #: src/control/Control.NotebookbarImpress.js:1518
 #: src/control/Control.NotebookbarWriter.js:1128
 #: src/control/Control.NotebookbarWriter.js:1141
-#: src/control/Control.Zotero.js:220 src/control/Toolbar.js:655
-#: src/control/Toolbar.js:656 src/control/Toolbar.js:701
+#: src/control/Control.Zotero.js:220 src/control/Toolbar.js:657
+#: src/control/Toolbar.js:658 src/control/Toolbar.js:703
 msgid "Search"
 msgstr "Hledat"
 
-#: src/control/Control.Menubar.ts:1260 src/control/Control.Menubar.ts:1440
+#: src/control/Control.Menubar.ts:1267 src/control/Control.Menubar.ts:1450
 #: src/control/Control.NotebookbarCalc.js:1182
 #: src/control/Control.NotebookbarWriter.js:1954
 msgid "Page Setup"
 msgstr "Nastavení stránky"
 
-#: src/control/Control.Menubar.ts:1389
+#: src/control/Control.Menubar.ts:1399
 msgid "Define Print Area"
 msgstr "Definovat oblast tisku"
 
-#: src/control/Control.Menubar.ts:1390
+#: src/control/Control.Menubar.ts:1400
 msgid "Remove Print Area"
 msgstr "Odstranit oblast tisku"
 
-#: src/control/Control.Menubar.ts:1447
+#: src/control/Control.Menubar.ts:1457
 #: src/control/Control.NotebookbarCalc.js:1192
 #: src/control/Control.NotebookbarWriter.js:1964
 msgid "Margin"
 msgstr "Okraj"
 
-#: src/control/Control.Menubar.ts:1766 src/control/Control.StatusBar.js:866
+#: src/control/Control.Menubar.ts:1780 src/control/Control.StatusBar.js:866
 msgid "Reset to Default Language"
 msgstr "Obnovit výchozí jazyk"
 
-#: src/control/Control.Menubar.ts:1797 src/control/Control.Menubar.ts:1798
-#: src/control/Control.Menubar.ts:1799 src/control/Control.Toolbar.js:257
-#: src/control/jsdialog/Definitions.Menu.ts:2245
+#: src/control/Control.Menubar.ts:1811 src/control/Control.Menubar.ts:1812
+#: src/control/Control.Menubar.ts:1813 src/control/Control.Toolbar.js:257
+#: src/control/jsdialog/Definitions.Menu.ts:2252
 msgid "More..."
 msgstr "Více…"
 
-#: src/control/Control.Menubar.ts:2139
+#: src/control/Control.Menubar.ts:2153
 msgid "Menu"
 msgstr "Nabídka"
 
-#: src/control/Control.Menubar.ts:2367
+#: src/control/Control.Menubar.ts:2381
 msgid "Use Compact View"
 msgstr "Použít kompaktní zobrazení"
 
-#: src/control/Control.Menubar.ts:2369
+#: src/control/Control.Menubar.ts:2383
 msgid "Use Tabbed View"
 msgstr "Použít zobrazení karet"
 
-#: src/control/Control.Menubar.ts:2664
+#: src/control/Control.Menubar.ts:2687
 msgid "Insert Shape"
 msgstr "Vložit tvar"
 
-#: src/control/Control.Menubar.ts:2757
+#: src/control/Control.Menubar.ts:2783
 msgid "The signature line can now be moved or resized as needed."
 msgstr ""
 "Řádek podpisu lze nyní podle potřeby přesunout nebo změnit jeho velikost."
 
-#: src/control/Control.Menubar.ts:2762
+#: src/control/Control.Menubar.ts:2788
 msgid "Finish electronic signing"
 msgstr "Dokončit elektronický podpis"
 
@@ -5917,13 +6131,13 @@ msgstr "Zavřít navigaci"
 msgid "Results"
 msgstr "Výsledky"
 
-#: src/control/Control.NavigatorPanel.ts:676
+#: src/control/Control.NavigatorPanel.ts:682
 msgid "Find and Replace"
 msgstr "Najít a nahradit"
 
-#: src/control/Control.NavigatorPanel.ts:685
+#: src/control/Control.NavigatorPanel.ts:691
 #: src/control/jsdialog/Widget.Combobox.js:532
-#: src/control/jsdialog/Widget.TreeView.ts:2797
+#: src/control/jsdialog/Widget.TreeView.ts:2856
 msgid "Search..."
 msgstr "Hledat..."
 
@@ -6098,7 +6312,7 @@ msgid "Filter Buttons"
 msgstr "Tlačítka filtru"
 
 #: src/control/Notebookbar.ImpressAnimationTab.ts:24
-#: src/slideshow/engine/SlideShowHandler.ts:409
+#: src/slideshow/engine/SlideShowHandler.ts:410
 msgid "Animation"
 msgstr "Animace"
 
@@ -6166,15 +6380,23 @@ msgid "Duration"
 msgstr "Doba trvání"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:117
+msgid "Sound"
+msgstr ""
+
+#: src/control/Notebookbar.ImpressTransitionTab.ts:134
+msgid "Loop Until Next Sound"
+msgstr ""
+
+#: src/control/Notebookbar.ImpressTransitionTab.ts:156
 msgid "On Mouse Click"
 msgstr "Při kliknutí myší"
 
-#: src/control/Notebookbar.ImpressTransitionTab.ts:125
+#: src/control/Notebookbar.ImpressTransitionTab.ts:164
 #: src/control/HRuler.ts:338
 msgid "After"
 msgstr "Po"
 
-#: src/control/Notebookbar.ImpressTransitionTab.ts:146
+#: src/control/Notebookbar.ImpressTransitionTab.ts:185
 msgid "Apply to All Slides"
 msgstr "Použít na všechny obrazovky"
 
@@ -6203,19 +6425,19 @@ msgid "Table"
 msgstr "Tabulka"
 
 #: src/control/Notebookbar.WriterTableTab.ts:39
-#: src/control/Control.NotebookbarImpress.js:2326
+#: src/control/Control.NotebookbarImpress.js:2334
 msgid "Select"
 msgstr "Vybrat"
 
 #: src/control/Notebookbar.WriterTableTab.ts:307
-#: src/control/Control.NotebookbarImpress.js:2492
+#: src/control/Control.NotebookbarImpress.js:2500
 msgid "Merge & Split"
 msgstr "Sloučit a rozdělit"
 
 #: src/control/Notebookbar.WriterTableTab.ts:365
 #: src/control/Control.NotebookbarCalc.js:689
 #: src/control/Control.NotebookbarDraw.js:871
-#: src/control/Control.NotebookbarImpress.js:2531
+#: src/control/Control.NotebookbarImpress.js:2539
 msgid "Alignment"
 msgstr "Zarovnání"
 
@@ -6228,7 +6450,7 @@ msgid "Format"
 msgstr "Formát"
 
 #: src/control/Notebookbar.WriterTableTab.ts:530
-#: src/control/Control.NotebookbarCalc.js:2445
+#: src/control/Control.NotebookbarCalc.js:2453
 msgid "Sort"
 msgstr "Řadit"
 
@@ -6237,8 +6459,8 @@ msgid "Protect"
 msgstr "Zamknout"
 
 #: src/control/Notebookbar.WriterTableTab.ts:602
-#: src/control/Control.NotebookbarWriter.js:3073
-#: src/control/Control.NotebookbarWriter.js:3452
+#: src/control/Control.NotebookbarWriter.js:3074
+#: src/control/Control.NotebookbarWriter.js:3453
 msgid "Caption"
 msgstr "Popisek"
 
@@ -6247,7 +6469,7 @@ msgid "Animations"
 msgstr "Animace"
 
 #: src/control/Control.Notebookbar.js:668
-#: src/control/Control.NotebookbarWriter.js:3147
+#: src/control/Control.NotebookbarWriter.js:3148
 msgid "Fill Color (Transparent Pictures Only)"
 msgstr "Barva výplně (pouze průhledné obrázky)"
 
@@ -6271,33 +6493,33 @@ msgstr "Průhlednost:"
 msgid "Thickness:"
 msgstr "Tloušťka:"
 
-#: src/control/Control.NotebookbarBuilder.js:197
-#: src/control/Control.NotebookbarBuilder.js:616
+#: src/control/Control.NotebookbarBuilder.js:198
+#: src/control/Control.NotebookbarBuilder.js:575
 msgid "Unsaved changes. Save"
 msgstr "Neuložené změny. Uložit"
 
-#: src/control/Control.NotebookbarBuilder.js:245
+#: src/control/Control.NotebookbarBuilder.js:246
 msgid "Click to expand"
 msgstr "Kliknutím rozbalíte"
 
-#: src/control/Control.NotebookbarBuilder.js:245
+#: src/control/Control.NotebookbarBuilder.js:246
 msgid "Tap to expand"
 msgstr "Klepnutím rozbalíte"
 
-#: src/control/Control.NotebookbarBuilder.js:246
+#: src/control/Control.NotebookbarBuilder.js:247
 msgid "Click to collapse"
 msgstr "Kliknutím sbalíte"
 
-#: src/control/Control.NotebookbarBuilder.js:246
-#: src/control/Control.NotebookbarBuilder.js:341
+#: src/control/Control.NotebookbarBuilder.js:247
+#: src/control/Control.NotebookbarBuilder.js:342
 msgid "Tap to collapse"
 msgstr "Klepnutím sbalíte"
 
-#: src/control/Control.NotebookbarBuilder.js:395
+#: src/control/Control.NotebookbarBuilder.js:396
 msgid "PDF Document (.pdf) with options"
 msgstr "Dokument PDF (.pdf) s možnostmi"
 
-#: src/control/Control.NotebookbarBuilder.js:613
+#: src/control/Control.NotebookbarBuilder.js:572
 msgid "Unsaved changes."
 msgstr "Neuložené změny."
 
@@ -6332,7 +6554,7 @@ msgstr "Revize"
 #: src/control/Control.NotebookbarDraw.js:108
 #: src/control/Control.NotebookbarImpress.js:161
 #: src/control/Control.NotebookbarWriter.js:114
-#: src/layer/marker/TextInput.js:667
+#: src/layer/marker/TextInput.js:679
 msgid "Shape"
 msgstr "Tvar"
 
@@ -6341,7 +6563,7 @@ msgstr "Tvar"
 #: src/control/Control.NotebookbarImpress.js:168
 #: src/control/Control.NotebookbarWriter.js:121
 #: src/control/Control.NotebookbarWriter.js:1729
-#: src/layer/marker/TextInput.js:658
+#: src/layer/marker/TextInput.js:670
 msgid "Picture"
 msgstr "Obrázek"
 
@@ -6349,7 +6571,7 @@ msgstr "Obrázek"
 #: src/control/Control.NotebookbarDraw.js:122
 #: src/control/Control.NotebookbarImpress.js:175
 #: src/control/Control.NotebookbarWriter.js:128
-#: src/layer/marker/TextInput.js:671
+#: src/layer/marker/TextInput.js:683
 msgid "Chart"
 msgstr "Graf"
 
@@ -6362,7 +6584,7 @@ msgstr "Zobrazit"
 
 #: src/control/Control.NotebookbarCalc.js:107
 #: src/control/Control.NotebookbarCalc.js:1909
-#: src/control/Control.NotebookbarCalc.js:3067
+#: src/control/Control.NotebookbarCalc.js:3075
 msgid "Sparkline"
 msgstr "Minigraf"
 
@@ -6370,7 +6592,7 @@ msgstr "Minigraf"
 #: src/control/Control.NotebookbarDraw.js:141
 #: src/control/Control.NotebookbarImpress.js:203
 #: src/control/Control.NotebookbarWriter.js:149
-#: src/control/Control.ServerAuditDialog.ts:374
+#: src/control/Control.ServerAuditDialog.ts:381
 msgid "Help"
 msgstr "Nápověda"
 
@@ -6492,7 +6714,7 @@ msgid "Bad"
 msgstr "Špatné"
 
 #: src/control/Control.NotebookbarCalc.js:1104
-#: src/control/PermissionMode.ts:507
+#: src/control/PermissionMode.ts:513
 msgid "Editing"
 msgstr "Úpravy"
 
@@ -6529,28 +6751,28 @@ msgid "Delete Columns"
 msgstr "Smazat sloupce"
 
 #: src/control/Control.NotebookbarCalc.js:1362
-#: src/control/Control.NotebookbarCalc.js:3219
-#: src/control/Control.NotebookbarCalc.js:3556
+#: src/control/Control.NotebookbarCalc.js:3227
+#: src/control/Control.NotebookbarCalc.js:3564
 #: src/control/Control.NotebookbarDraw.js:1358
-#: src/control/Control.NotebookbarImpress.js:2618
-#: src/control/Control.NotebookbarImpress.js:2792
-#: src/control/Control.NotebookbarImpress.js:3195
+#: src/control/Control.NotebookbarImpress.js:2626
+#: src/control/Control.NotebookbarImpress.js:2800
+#: src/control/Control.NotebookbarImpress.js:3203
 #: src/control/Control.NotebookbarWriter.js:2195
-#: src/control/Control.NotebookbarWriter.js:2890
-#: src/control/Control.NotebookbarWriter.js:3260
+#: src/control/Control.NotebookbarWriter.js:2891
+#: src/control/Control.NotebookbarWriter.js:3261
 msgid "Align"
 msgstr "Zarovnat"
 
 #: src/control/Control.NotebookbarCalc.js:1432
-#: src/control/Control.NotebookbarCalc.js:3286
-#: src/control/Control.NotebookbarCalc.js:3623
+#: src/control/Control.NotebookbarCalc.js:3294
+#: src/control/Control.NotebookbarCalc.js:3631
 #: src/control/Control.NotebookbarDraw.js:1506
-#: src/control/Control.NotebookbarImpress.js:2685
-#: src/control/Control.NotebookbarImpress.js:2940
-#: src/control/Control.NotebookbarImpress.js:3343
+#: src/control/Control.NotebookbarImpress.js:2693
+#: src/control/Control.NotebookbarImpress.js:2948
+#: src/control/Control.NotebookbarImpress.js:3351
 #: src/control/Control.NotebookbarWriter.js:2266
-#: src/control/Control.NotebookbarWriter.js:2961
-#: src/control/Control.NotebookbarWriter.js:3331
+#: src/control/Control.NotebookbarWriter.js:2962
+#: src/control/Control.NotebookbarWriter.js:3332
 msgid "Arrange"
 msgstr "Uspořádat"
 
@@ -6612,13 +6834,13 @@ msgid "Status Bar"
 msgstr "Stavový řádek"
 
 #: src/control/Control.NotebookbarCalc.js:1789
-#: src/control/Control.NotebookbarCalc.js:2572
-#: src/control/Control.NotebookbarCalc.js:3339
-#: src/control/Control.NotebookbarCalc.js:3676
-#: src/control/Control.NotebookbarImpress.js:2993
-#: src/control/Control.NotebookbarImpress.js:3396
-#: src/control/Control.NotebookbarWriter.js:3018
-#: src/control/Control.NotebookbarWriter.js:3388
+#: src/control/Control.NotebookbarCalc.js:2580
+#: src/control/Control.NotebookbarCalc.js:3347
+#: src/control/Control.NotebookbarCalc.js:3684
+#: src/control/Control.NotebookbarImpress.js:3001
+#: src/control/Control.NotebookbarImpress.js:3404
+#: src/control/Control.NotebookbarWriter.js:3019
+#: src/control/Control.NotebookbarWriter.js:3389
 msgid "Group"
 msgstr "Seskupit"
 
@@ -6668,103 +6890,103 @@ msgstr "Tvary"
 msgid "Assistant"
 msgstr "Asistent"
 
-#: src/control/Control.NotebookbarCalc.js:2177
+#: src/control/Control.NotebookbarCalc.js:2185
 msgid "Insert Function"
 msgstr "Vložit funkci"
 
-#: src/control/Control.NotebookbarCalc.js:2185
+#: src/control/Control.NotebookbarCalc.js:2193
 msgid "Function Library"
 msgstr "Knihovna funkcí"
 
-#: src/control/Control.NotebookbarCalc.js:2199
+#: src/control/Control.NotebookbarCalc.js:2207
 msgid "AutoSum"
 msgstr "Automatický součet"
 
-#: src/control/Control.NotebookbarCalc.js:2212
+#: src/control/Control.NotebookbarCalc.js:2220
 msgid "Financial"
 msgstr "Finanční"
 
-#: src/control/Control.NotebookbarCalc.js:2230
+#: src/control/Control.NotebookbarCalc.js:2238
 msgid "Logical"
 msgstr "Logické"
 
-#: src/control/Control.NotebookbarCalc.js:2260
+#: src/control/Control.NotebookbarCalc.js:2268
 msgid "Date & Time"
 msgstr "Datum a čas"
 
-#: src/control/Control.NotebookbarCalc.js:2272
+#: src/control/Control.NotebookbarCalc.js:2280
 msgid "Lookup & Reference"
 msgstr "Vyhledávání a odkazy"
 
-#: src/control/Control.NotebookbarCalc.js:2290
+#: src/control/Control.NotebookbarCalc.js:2298
 msgid "Math & Trig"
 msgstr "Matematické a goniometrické"
 
-#: src/control/Control.NotebookbarCalc.js:2302
+#: src/control/Control.NotebookbarCalc.js:2310
 msgid "More Functions"
 msgstr "Další funkce"
 
-#: src/control/Control.NotebookbarCalc.js:2316
+#: src/control/Control.NotebookbarCalc.js:2324
 msgid "Define Names"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:2355
+#: src/control/Control.NotebookbarCalc.js:2363
 msgid "Define Range"
 msgstr ""
 
-#: src/control/Control.NotebookbarCalc.js:2496
+#: src/control/Control.NotebookbarCalc.js:2504
 msgid "Filter"
 msgstr "Filtr"
 
-#: src/control/Control.NotebookbarCalc.js:2733
+#: src/control/Control.NotebookbarCalc.js:2741
 msgid "Proofing"
 msgstr "Kontrola pravopisu"
 
-#: src/control/Control.NotebookbarCalc.js:2761
-#: src/control/Control.NotebookbarImpress.js:2249
+#: src/control/Control.NotebookbarCalc.js:2769
+#: src/control/Control.NotebookbarImpress.js:2257
 #: src/control/Control.NotebookbarWriter.js:2402
 msgid "Auto Spell Check"
 msgstr "Automatická kontrola pravopisu"
 
-#: src/control/Control.NotebookbarCalc.js:2796
-#: src/control/Control.NotebookbarImpress.js:2282
+#: src/control/Control.NotebookbarCalc.js:2804
+#: src/control/Control.NotebookbarImpress.js:2290
 #: src/control/jsdialog/Widget.HTMLContent.ts:52
 msgid "Comments"
 msgstr "Komentáře"
 
-#: src/control/Control.NotebookbarCalc.js:2846
+#: src/control/Control.NotebookbarCalc.js:2854
 #: src/control/Control.NotebookbarWriter.js:2550
 msgid "Tracking"
 msgstr "Sledování"
 
-#: src/control/Control.NotebookbarCalc.js:2935
+#: src/control/Control.NotebookbarCalc.js:2943
 msgid "Comment on Change"
 msgstr "Komentář ke změně"
 
-#: src/control/Control.NotebookbarCalc.js:2946
+#: src/control/Control.NotebookbarCalc.js:2954
 msgid "Protection"
 msgstr "Ochrana"
 
-#: src/control/Control.NotebookbarCalc.js:3016
+#: src/control/Control.NotebookbarCalc.js:3024
 msgid "Format Cells"
 msgstr "Formát buněk"
 
-#: src/control/Control.NotebookbarCalc.js:3076
-#: src/control/Control.NotebookbarImpress.js:2091
+#: src/control/Control.NotebookbarCalc.js:3084
+#: src/control/Control.NotebookbarImpress.js:2099
 msgid "Themes"
 msgstr "Motivy vzhledu"
 
-#: src/control/Control.NotebookbarCalc.js:3152
-#: src/control/Control.NotebookbarCalc.js:3489
+#: src/control/Control.NotebookbarCalc.js:3160
+#: src/control/Control.NotebookbarCalc.js:3497
 #: src/control/Control.NotebookbarWriter.js:2097
-#: src/control/Control.NotebookbarWriter.js:2823
-#: src/control/Control.NotebookbarWriter.js:3193
+#: src/control/Control.NotebookbarWriter.js:2824
+#: src/control/Control.NotebookbarWriter.js:3194
 msgid "Wrap"
 msgstr "Obtékání textu"
 
-#: src/control/Control.NotebookbarCalc.js:3400
-#: src/control/Control.NotebookbarImpress.js:3098
-#: src/control/Control.NotebookbarWriter.js:3095
+#: src/control/Control.NotebookbarCalc.js:3408
+#: src/control/Control.NotebookbarImpress.js:3106
+#: src/control/Control.NotebookbarWriter.js:3096
 msgid "Image Controls"
 msgstr "Ovládací pole obrázku"
 
@@ -6811,7 +7033,7 @@ msgid "Curves"
 msgstr "Křivky"
 
 #: src/control/Control.NotebookbarImpress.js:132
-#: src/slideshow/SlideShowPresenter.ts:1351
+#: src/slideshow/SlideShowPresenter.ts:1393
 msgid "Slide Show"
 msgstr "Prezentace"
 
@@ -6849,7 +7071,7 @@ msgid "Starts the slideshow with the presenting options"
 msgstr ""
 
 #: src/control/Control.NotebookbarImpress.js:639
-#: src/slideshow/SlideShowPresenter.ts:326
+#: src/slideshow/SlideShowPresenter.ts:341
 msgid "Follow Presentation"
 msgstr "Sledovat prezentaci"
 
@@ -6895,18 +7117,18 @@ msgid "Shapes Sidebar"
 msgstr "Postranní lišta tvarů"
 
 #: src/control/Control.NotebookbarImpress.js:1028
-#: src/control/Control.NotebookbarImpress.js:2118
+#: src/control/Control.NotebookbarImpress.js:2126
 msgid "Slide Layout"
 msgstr "Rozvržení snímku"
 
 #: src/control/Control.NotebookbarImpress.js:1050
-#: src/control/Control.NotebookbarImpress.js:2128
+#: src/control/Control.NotebookbarImpress.js:2136
 #: src/control/Control.TopToolbar.js:321
 msgid "Change Layout"
 msgstr "Změnit rozvržení"
 
 #: src/control/Control.NotebookbarImpress.js:1058
-#: src/control/Control.NotebookbarImpress.js:2135
+#: src/control/Control.NotebookbarImpress.js:2143
 msgid "Reset Layout"
 msgstr "Obnovit rozvržení"
 
@@ -6926,36 +7148,36 @@ msgstr "Importovat snímky"
 msgid "Update Links"
 msgstr "Aktualizovat odkazy"
 
-#: src/control/Control.NotebookbarImpress.js:2057
+#: src/control/Control.NotebookbarImpress.js:2065
 msgid "Master Slide Templates"
 msgstr "Šablony předloh snímku"
 
-#: src/control/Control.NotebookbarImpress.js:2068
+#: src/control/Control.NotebookbarImpress.js:2076
 msgid "This Presentation"
 msgstr "Tato prezentace"
 
-#: src/control/Control.NotebookbarImpress.js:2077
+#: src/control/Control.NotebookbarImpress.js:2085
 msgid "Presentation Templates"
 msgstr "Šablony prezentace"
 
-#: src/control/Control.NotebookbarImpress.js:2147
+#: src/control/Control.NotebookbarImpress.js:2155
 msgid "Slide Size"
 msgstr "Velikost snímku"
 
-#: src/control/Control.NotebookbarImpress.js:2170
+#: src/control/Control.NotebookbarImpress.js:2178
 msgid "Background Image"
 msgstr "Obrázek pozadí"
 
-#: src/control/Control.NotebookbarImpress.js:3072
-#: src/control/jsdialog/Control.ContextMenu.ts:563
+#: src/control/Control.NotebookbarImpress.js:3080
+#: src/control/jsdialog/Control.ContextMenu.ts:594
 msgid "Edit Points"
 msgstr "Upravit body"
 
-#: src/control/Control.NotebookbarImpress.js:3082
+#: src/control/Control.NotebookbarImpress.js:3090
 msgid "Connector Entry Points"
 msgstr ""
 
-#: src/control/Control.NotebookbarImpress.js:3132
+#: src/control/Control.NotebookbarImpress.js:3140
 msgid "Effects"
 msgstr "Efekty"
 
@@ -7021,15 +7243,11 @@ msgstr "Kontrola pravopisu"
 msgid "Spelling Options"
 msgstr "Možnosti kontroly pravopisu"
 
-#: src/control/Control.NotebookbarWriter.js:2564
-msgid "View Changes"
-msgstr "Zobrazit změny"
-
-#: src/control/Control.NotebookbarWriter.js:2726
+#: src/control/Control.NotebookbarWriter.js:2727
 msgid "Element Categories"
 msgstr "Kategorie prvků"
 
-#: src/control/Control.ContextToolbar.ts:219
+#: src/control/Control.ContextToolbar.ts:220
 msgid "Switch to Editing"
 msgstr "Přepnout na úpravy"
 
@@ -7044,7 +7262,7 @@ msgstr "Zobrazit všechny na tomto snímku"
 #: src/control/Control.PartsPreview.js:703
 #: src/control/Control.PartsPreview.js:782
 #: src/control/Control.PartsPreview.js:1182
-#: src/control/jsdialog/Widget.FormulabarEdit.js:462 src/map/Clipboard.js:1768
+#: src/control/jsdialog/Widget.FormulabarEdit.js:509 src/map/Clipboard.js:1768
 msgid "Paste"
 msgstr "Vložit"
 
@@ -7265,7 +7483,7 @@ msgstr "Sbalit všechny sekce"
 msgid "Expand All Sections"
 msgstr "Rozbalit všechny sekce"
 
-#: src/control/Control.PartsPreview.js:2371 src/docdispatcher.ts:1142
+#: src/control/Control.PartsPreview.js:2371 src/docdispatcher.ts:1144
 msgid "Delete section \"%1\" and its %n slide?"
 msgid_plural "Delete section \"%1\" and its %n slides?"
 msgstr[0] "Odstranit sekci „%1“ včetně %n snímku?"
@@ -7334,7 +7552,7 @@ msgid "Linked"
 msgstr "Propojeno"
 
 #: src/control/Control.SlideImportPane.tsx:939
-#: src/control/Control.SlideImportPane.tsx:1901
+#: src/control/Control.SlideImportPane.tsx:1899
 msgid "Not linked"
 msgstr "Nepropojeno"
 
@@ -7479,7 +7697,7 @@ msgid "{0} of {1}"
 msgstr "{0} z {1}"
 
 #: src/control/Control.SlideImportPane.tsx:1310
-#: src/control/Control.SlideImportPane.tsx:2156
+#: src/control/Control.SlideImportPane.tsx:2141
 msgid "{0} slides"
 msgstr "Počet snímků: {0}"
 
@@ -7602,40 +7820,32 @@ msgid "Slides in {0}"
 msgstr "Snímky v {0}"
 
 #: src/control/Control.SlideImportPane.tsx:1900
-msgid "Original design"
-msgstr "Původní vzhled"
-
-#: src/control/Control.SlideImportPane.tsx:1903
 msgid "Linked, follows the slide number"
 msgstr "Propojeno, sleduje číslo snímku"
 
-#: src/control/Control.SlideImportPane.tsx:1904
+#: src/control/Control.SlideImportPane.tsx:1901
 msgid "Linked, follows the slide"
 msgstr "Propojeno, sleduje snímek"
 
-#: src/control/Control.SlideImportPane.tsx:1941
-msgid "Keep original design"
-msgstr "Zachovat původní vzhled"
-
-#: src/control/Control.SlideImportPane.tsx:1947
+#: src/control/Control.SlideImportPane.tsx:1932
 msgid "Not supported in PPTX, please save as ODP to use links"
 msgstr ""
 "Formát PPTX propojení nepodporuje. Chcete-li je použít, uložte soubor jako "
 "ODP."
 
-#: src/control/Control.SlideImportPane.tsx:1963
+#: src/control/Control.SlideImportPane.tsx:1948
 msgid "Stay linked to the source file"
 msgstr "Zachovat propojení se zdrojovým souborem"
 
-#: src/control/Control.SlideImportPane.tsx:2001
+#: src/control/Control.SlideImportPane.tsx:1986
 msgid "Follow the slide, wherever it moves"
 msgstr "Sledovat snímek bez ohledu na jeho přesuny"
 
-#: src/control/Control.SlideImportPane.tsx:2003
+#: src/control/Control.SlideImportPane.tsx:1988
 msgid "Follow the slide number"
 msgstr "Sledovat číslo snímku"
 
-#: src/control/Control.SlideImportPane.tsx:2162
+#: src/control/Control.SlideImportPane.tsx:2147
 msgid "Select the slides of {0}"
 msgstr "Vybrat snímky z {0}"
 
@@ -7736,113 +7946,126 @@ msgstr ""
 msgid "Link to new place"
 msgstr ""
 
-#: src/control/MediaCapture.tsx:90
+#: src/control/MediaCapture.tsx:100
+msgid ""
+"The camera or the microphone cannot be used here. Allow them for this site "
+"in the browser. If they are already allowed, ask your administrator to "
+"enable recording."
+msgstr ""
+
+#: src/control/MediaCapture.tsx:103
+msgid ""
+"The microphone cannot be used here. Allow it for this site in the browser. "
+"If it is already allowed, ask your administrator to enable recording."
+msgstr ""
+
+#: src/control/MediaCapture.tsx:107
 msgid ""
 "Access to the camera or the microphone is blocked. Allow it in the browser "
 "site settings and try again."
 msgstr ""
 
-#: src/control/MediaCapture.tsx:93
+#: src/control/MediaCapture.tsx:110
 msgid ""
 "Access to the microphone is blocked. Allow it in the browser site settings "
 "and try again."
 msgstr ""
 
-#: src/control/MediaCapture.tsx:98
+#: src/control/MediaCapture.tsx:115
 msgid "No camera or no microphone was found. Recording the camera needs both."
 msgstr ""
 
-#: src/control/MediaCapture.tsx:100
+#: src/control/MediaCapture.tsx:117
 msgid "No microphone was found."
 msgstr ""
 
-#: src/control/MediaCapture.tsx:104
+#: src/control/MediaCapture.tsx:121
 msgid ""
 "The camera or the microphone could not be started. Another application may "
 "be using it."
 msgstr ""
 
-#: src/control/MediaCapture.tsx:107
+#: src/control/MediaCapture.tsx:124
 msgid ""
 "The microphone could not be started. Another application may be using it."
 msgstr ""
 
-#: src/control/MediaCapture.tsx:110
+#: src/control/MediaCapture.tsx:127
 msgid "The recording could not be started."
 msgstr ""
 
-#: src/control/MediaCapture.tsx:147
+#: src/control/MediaCapture.tsx:164
 msgid "Recording not inserted"
 msgstr ""
 
-#: src/control/MediaCapture.tsx:148
+#: src/control/MediaCapture.tsx:165
 msgid "Save the recording to this computer to keep it."
 msgstr ""
 
-#: src/control/MediaCapture.tsx:149
+#: src/control/MediaCapture.tsx:166
 msgid "Save Recording"
 msgstr ""
 
-#: src/control/MediaCapture.tsx:228
+#: src/control/MediaCapture.tsx:245
 msgid "This browser cannot make recordings here."
 msgstr ""
 
-#: src/control/MediaCapture.tsx:328 src/slideshow/PresenterConsole.js:41
+#: src/control/MediaCapture.tsx:345 src/slideshow/PresenterConsole.js:41
 #: templates/templates.js:40
 msgid "Resume"
 msgstr "Pokračovat"
 
-#: src/control/MediaCapture.tsx:334 src/control/MediaCapture.tsx:455
+#: src/control/MediaCapture.tsx:351 src/control/MediaCapture.tsx:472
 #: src/slideshow/PresenterConsole.js:39
 msgid "Pause"
 msgstr "Pozastavit"
 
-#: src/control/MediaCapture.tsx:384
+#: src/control/MediaCapture.tsx:401
 msgid "The recording failed before anything was recorded."
 msgstr ""
 
-#: src/control/MediaCapture.tsx:385
+#: src/control/MediaCapture.tsx:402
 msgid "Nothing was recorded."
 msgstr ""
 
-#: src/control/MediaCapture.tsx:395
+#: src/control/MediaCapture.tsx:412
 msgid ""
 "The recording stopped because of an error. The part recorded so far was "
 "inserted."
 msgstr ""
 
-#: src/control/MediaCapture.tsx:402 src/control/MediaCapture.tsx:486
+#: src/control/MediaCapture.tsx:419 src/control/MediaCapture.tsx:503
 msgid "Recording"
 msgstr ""
 
-#: src/control/MediaCapture.tsx:438
-#: src/slideshow/engine/SlideShowHandler.ts:125
+#: src/control/MediaCapture.tsx:455
+#: src/slideshow/engine/SlideShowHandler.ts:126
 msgid "Paused"
 msgstr "Pozastaveno"
 
-#: src/control/MediaCapture.tsx:441
+#: src/control/MediaCapture.tsx:458
 msgid "Recording video"
 msgstr ""
 
-#: src/control/MediaCapture.tsx:441
+#: src/control/MediaCapture.tsx:458
 msgid "Recording audio"
 msgstr ""
 
-#: src/control/MediaCapture.tsx:459
+#: src/control/MediaCapture.tsx:476
 msgid "Stop and Insert"
 msgstr ""
 
-#: src/control/MediaCapture.tsx:474
+#: src/control/MediaCapture.tsx:491
 msgid "Starting the camera..."
 msgstr ""
 
-#: src/control/MediaCapture.tsx:478 src/control/Permission.js:947
-#: src/control/Permission.js:1057 src/control/Permission.js:1199
-#: src/app/Socket.ts:2057
+#: src/control/MediaCapture.tsx:495 src/control/Permission.js:948
+#: src/control/Permission.js:1061 src/control/Permission.js:1213
+#: src/app/Socket.ts:2121
 msgid "Discard"
 msgstr "Zahodit"
 
-#: src/control/MediaCapture.tsx:502
+#: src/control/MediaCapture.tsx:519
 msgid "Starting..."
 msgstr ""
 
@@ -7874,16 +8097,16 @@ msgstr "Rozbalit všechny propojené prezentace"
 msgid "Collapse all linked presentations"
 msgstr "Sbalit všechny propojené prezentace"
 
-#: src/slideimport/SlideImportSession.ts:377
+#: src/slideimport/SlideImportSession.ts:369
 msgid "The slides of the source could not be read."
 msgstr "Snímky ze zdroje se nepodařilo načíst."
 
-#: src/slideimport/SlideImportSession.ts:431
-#: src/slideimport/SlideImportSession.ts:438
+#: src/slideimport/SlideImportSession.ts:423
+#: src/slideimport/SlideImportSession.ts:430
 msgid "Inserting the slides failed."
 msgstr "Vložení snímků se nezdařilo."
 
-#: src/slideimport/SlideImportSession.ts:447
+#: src/slideimport/SlideImportSession.ts:439
 msgid "Importing slides failed."
 msgstr "Import snímků se nezdařil."
 
@@ -8086,33 +8309,33 @@ msgstr "Každý dokument je bezpečně izolován (capabilities a chroot)"
 msgid "System call security filtering enabled"
 msgstr "Bezpečnostní filtrování systémových volání je zapnuté"
 
-#: src/control/Control.ServerAuditDialog.ts:126
+#: src/control/Control.ServerAuditDialog.ts:133
 msgid "The trusted WOPI hosts are configured"
 msgstr "Důvěryhodní hostitelé WOPI jsou nastaveni"
 
-#: src/control/Control.ServerAuditDialog.ts:142
+#: src/control/Control.ServerAuditDialog.ts:149
 msgid "Hardware resources are sufficient for optimal performance"
 msgstr "Hardwarové zdroje nejsou dostatečné pro optimální běh"
 
-#: src/control/Control.ServerAuditDialog.ts:155
+#: src/control/Control.ServerAuditDialog.ts:162
 msgid "Fast kit jail bind mounting enabled"
 msgstr "Fast kit jail bind připojování (mount) je zapnuté"
 
-#: src/control/Control.ServerAuditDialog.ts:160
+#: src/control/Control.ServerAuditDialog.ts:167
 msgid "Fast kit jail setup with landlock, nothing to copy or mount"
 msgstr ""
 "Rychlé nastavení izolovaného prostředí procesu kit pomocí Landlocku, bez "
 "kopírování a připojování"
 
-#: src/control/Control.ServerAuditDialog.ts:173
+#: src/control/Control.ServerAuditDialog.ts:180
 msgid "Poorly performing proxying of all network requests."
 msgstr "Pomalé obsluhování všech síťových požadavků přes proxy."
 
-#: src/control/Control.ServerAuditDialog.ts:177
+#: src/control/Control.ServerAuditDialog.ts:184
 msgid "Direct network connection"
 msgstr "Přímé síťové připojení"
 
-#: src/control/Control.ServerAuditDialog.ts:183
+#: src/control/Control.ServerAuditDialog.ts:190
 msgid ""
 "Connected with the old WebSocket URL form, which is planned for removal. "
 "Check that your proxy passes the compact form through."
@@ -8120,15 +8343,15 @@ msgstr ""
 "Připojeno pomocí starého formátu URL WebSocketu, jehož podpora bude "
 "ukončena. Zkontrolujte, zda proxy předává kompaktní formát."
 
-#: src/control/Control.ServerAuditDialog.ts:189
+#: src/control/Control.ServerAuditDialog.ts:196
 msgid "Connected with the compact WebSocket URL form"
 msgstr "Připojeno pomocí kompaktního formátu URL WebSocketu"
 
-#: src/control/Control.ServerAuditDialog.ts:198
+#: src/control/Control.ServerAuditDialog.ts:205
 msgid "The IsAdminUser property is not set by integration"
 msgstr "Integračním softwarem není nastavena vlastnost IsAdminUser"
 
-#: src/control/Control.ServerAuditDialog.ts:204
+#: src/control/Control.ServerAuditDialog.ts:211
 msgid ""
 "Used deprecated is_admin field, integration should use IsAdminUser property "
 "instead"
@@ -8136,31 +8359,31 @@ msgstr ""
 "Používá se zastaralé pole is_admin, integrační software by místo něj měl "
 "použít vlastnost IsAdminUser"
 
-#: src/control/Control.ServerAuditDialog.ts:210
+#: src/control/Control.ServerAuditDialog.ts:217
 msgid "The IsAdminUser user property is set by integration"
 msgstr "Integračním softwarem je nastavena uživatelská vlastnost IsAdminUser"
 
-#: src/control/Control.ServerAuditDialog.ts:218
+#: src/control/Control.ServerAuditDialog.ts:225
 msgid "PostMessage API is initialized"
 msgstr "PostMessage API je inicializované"
 
-#: src/control/Control.ServerAuditDialog.ts:223
+#: src/control/Control.ServerAuditDialog.ts:230
 msgid "Integrator is not ready for PostMessage calls"
 msgstr "Integrátor není připraven na volání PostMessage"
 
-#: src/control/Control.ServerAuditDialog.ts:303
+#: src/control/Control.ServerAuditDialog.ts:310
 msgid "Document container started in {1} ms"
 msgstr "Kontejner dokumentů spuštěn za {1} ms"
 
-#: src/control/Control.ServerAuditDialog.ts:388
+#: src/control/Control.ServerAuditDialog.ts:395
 msgid "Alerts:"
 msgstr "Upozornění:"
 
-#: src/control/Control.ServerAuditDialog.ts:456
+#: src/control/Control.ServerAuditDialog.ts:464
 msgid "Check warnings of your server"
 msgstr "Zkontrolujte upozornění serveru"
 
-#: src/control/Control.ServerAuditDialog.ts:457
+#: src/control/Control.ServerAuditDialog.ts:465
 msgid "OPEN"
 msgstr "OTEVŘÍT"
 
@@ -8339,7 +8562,7 @@ msgstr "Odemknout list"
 msgid "Enter the password to unprotect the sheet"
 msgstr "Zadejte heslo pro odemknutí listu"
 
-#: src/control/Control.Toolbar.js:1132
+#: src/control/Control.Toolbar.js:1151
 msgid ""
 "Conflict Undo/Redo with multiple users. Please use document repair to "
 "resolve"
@@ -8347,11 +8570,11 @@ msgstr ""
 "Konflikt použití Zpět/Znovu s více uživateli. Pro vyřešení prosím použijte "
 "opravu dokumentu"
 
-#: src/control/Control.Toolbar.js:1167
+#: src/control/Control.Toolbar.js:1186
 msgid "Sheet recalculated in %1 ms"
 msgstr "List přepočítán za %1 ms"
 
-#: src/control/Control.Toolbar.js:1168
+#: src/control/Control.Toolbar.js:1187
 msgid "Document recalculated in %1 ms"
 msgstr "Dokument přepočítán za %1 ms"
 
@@ -8380,31 +8603,31 @@ msgstr "Vložit spojnice"
 msgid "Main"
 msgstr "Hlavní"
 
-#: src/control/Control.UIManager.ts:284
+#: src/control/Control.UIManager.ts:285
 msgid "You are currently in View mode, press {0} to edit"
 msgstr "Nyní jste v režimu prohlížení, pro úpravy stiskněte {0}"
 
-#: src/control/Control.UIManager.ts:694
+#: src/control/Control.UIManager.ts:695
 msgid "Enter new name"
 msgstr "Zadejte nový název"
 
-#: src/control/Control.UIManager.ts:1564
+#: src/control/Control.UIManager.ts:1570
 msgid "The AI Assistant is turned off."
 msgstr ""
 
-#: src/control/Control.UIManager.ts:1566
+#: src/control/Control.UIManager.ts:1572
 msgid "You can turn it on again in the AI Assistant tab."
 msgstr ""
 
-#: src/control/Control.UIManager.ts:2291
+#: src/control/Control.UIManager.ts:2297
 msgid "Hide Menu"
 msgstr "Skrýt nabídku"
 
-#: src/control/Control.UIManager.ts:2324
+#: src/control/Control.UIManager.ts:2330
 msgid "Show Menu"
 msgstr "Zobrazit nabídku"
 
-#: src/control/Control.UIManager.ts:2966
+#: src/control/Control.UIManager.ts:2975
 msgid ""
 "An embedded script uses the legacy com.sun.star UNO API, which may be "
 "removed in future releases."
@@ -8412,31 +8635,31 @@ msgstr ""
 "Vložený skript používá zastaralé API com.sun.star UNO, které může být v "
 "budoucích verzích odstraněno."
 
-#: src/control/Control.UIManager.ts:3496
+#: src/control/Control.UIManager.ts:3505
 msgid "Confirm password"
 msgstr "Potvrdit heslo"
 
-#: src/control/Control.UIManager.ts:3542
+#: src/control/Control.UIManager.ts:3551
 msgid "The confirmation does not match the password"
 msgstr "Potvrzení neodpovídá heslu"
 
-#: src/control/Control.UIManager.ts:3764
+#: src/control/Control.UIManager.ts:3773
 msgid "Copy error details"
 msgstr "Kopírovat podrobnosti chyby"
 
-#: src/control/Control.UIManager.ts:3811
+#: src/control/Control.UIManager.ts:3820
 msgid "Show technical details"
 msgstr "Zobrazit technické podrobnosti"
 
-#: src/control/Control.UIManager.ts:3825
+#: src/control/Control.UIManager.ts:3834
 msgid "Technical Details:"
 msgstr "Technické podrobnosti:"
 
-#: src/control/Control.UIManager.ts:3829
+#: src/control/Control.UIManager.ts:3838
 msgid "Error details copied to clipboard"
 msgstr "Podrobnosti chyby byly zkopírovány do schránky"
 
-#: src/control/Control.UIManager.ts:3839
+#: src/control/Control.UIManager.ts:3848
 msgid "Failed to copy error details"
 msgstr "Podrobnosti chyby se nepodařilo zkopírovat"
 
@@ -8497,15 +8720,15 @@ msgstr ""
 "webového API dostupné. To může při úpravách citací nebo seznamu použité "
 "literatury způsobovat problémy."
 
-#: src/control/Control.Zotero.js:246 src/app/Socket.ts:3418
+#: src/control/Control.Zotero.js:246 src/app/Socket.ts:3496
 msgid "Loading..."
 msgstr "Načítání…"
 
 #: src/control/Control.Zotero.js:257 src/control/Control.Zotero.js:454
-#: src/slideshow/engine/SlideShowHandler.ts:115
+#: src/slideshow/engine/SlideShowHandler.ts:116
 #: src/slideshow/PresenterConsole.js:33
-#: src/slideshow/SlideShowPresenter.ts:1000
-#: src/slideshow/SlideShowPresenter.ts:1048
+#: src/slideshow/SlideShowPresenter.ts:1019
+#: src/slideshow/SlideShowPresenter.ts:1067
 msgid "Previous"
 msgstr "Předchozí"
 
@@ -8663,7 +8886,7 @@ msgstr "Smazat tabulátor"
 msgid "%1 - linked presentation"
 msgstr "%1 – propojená prezentace"
 
-#: src/control/Parts.js:684 src/control/Parts.js:688
+#: src/control/Parts.js:686 src/control/Parts.js:690
 msgid "Show sheets"
 msgstr "Zobrazit listy"
 
@@ -8724,7 +8947,7 @@ msgstr ""
 msgid "Nobody edits a local copy any more"
 msgstr ""
 
-#: src/control/Permission.js:397 src/app/Socket.ts:2969
+#: src/control/Permission.js:397 src/app/Socket.ts:3047
 msgid "Wrong password provided. Please try again."
 msgstr "Chybné heslo. Zkuste ho zadat znovu."
 
@@ -8756,15 +8979,15 @@ msgstr "Pokračovat se svou verzí"
 msgid "Waiting for changes to be saved..."
 msgstr "Čeká se na uložení změn…"
 
-#: src/control/Permission.js:949 src/app/Socket.ts:2075
+#: src/control/Permission.js:950 src/app/Socket.ts:2139
 msgid "Save to new file"
 msgstr "Uložit do nového souboru"
 
-#: src/control/Permission.js:974 src/app/Socket.ts:2088
+#: src/control/Permission.js:975 src/app/Socket.ts:2152
 msgid "Document has been changed"
 msgstr "Dokument byl změněn"
 
-#: src/control/Permission.js:975 src/app/Socket.ts:2090
+#: src/control/Permission.js:976 src/app/Socket.ts:2154
 msgid ""
 "Document has been changed in storage. What would you like to do with your "
 "unsaved changes?"
@@ -8772,26 +8995,26 @@ msgstr ""
 "Dokument byl v úložišti změněn. Co si přejete provést se svými neuloženými "
 "změnami?"
 
-#: src/control/Permission.js:984
+#: src/control/Permission.js:985
 msgid "Document recovered after a crash. Save to keep the recovered changes."
 msgstr ""
 
-#: src/control/Permission.js:1084
+#: src/control/Permission.js:1088
 #, fuzzy
 msgid "Document has been recovered"
 msgstr "Dokument byl změněn"
 
-#: src/control/Permission.js:1085
+#: src/control/Permission.js:1089
 msgid ""
 "Document was recovered after a crash. What would you like to do with the "
 "recovered changes?"
 msgstr ""
 
-#: src/control/Permission.js:1135
+#: src/control/Permission.js:1139
 msgid "Close without saving"
 msgstr "Zavřít bez uložení"
 
-#: src/control/Permission.js:1141
+#: src/control/Permission.js:1145
 msgid ""
 "\"%FILENAME\" could not be written. The file may be read-only or in use by "
 "another program. You can save your changes to a different file."
@@ -8799,87 +9022,87 @@ msgstr ""
 "Do souboru „%FILENAME“ se nepodařilo zapisovat. Soubor může být pouze pro "
 "čtení nebo jej používá jiný program. Změny můžete uložit do jiného souboru."
 
-#: src/control/Permission.js:1146
+#: src/control/Permission.js:1150
 msgid ""
 "\"%FILENAME\" could not be saved to the server. Your changes are kept on "
 "this computer, and you can save them to a different file."
 msgstr ""
 
-#: src/control/Permission.js:1154
+#: src/control/Permission.js:1158
 msgid "Cannot Save Document"
 msgstr "Dokument nelze uložit"
 
-#: src/control/Permission.js:1193
+#: src/control/Permission.js:1207
 #, fuzzy
 msgid "Save Changes?"
 msgstr "Uložit změny"
 
-#: src/control/Permission.js:1194
+#: src/control/Permission.js:1208
 msgid ""
 "Save changes to \"%1\" before closing? If you don't save, your changes will "
 "be permanently lost."
 msgstr ""
 
-#: src/control/Permission.js:1223
+#: src/control/Permission.js:1240
 msgid "{0} wants to edit together"
 msgstr "{0} chce upravovat dokument společně"
 
-#: src/control/Permission.js:1224 src/control/Permission.js:1259
-#: src/control/Permission.js:1275
+#: src/control/Permission.js:1241 src/control/Permission.js:1276
+#: src/control/Permission.js:1292
 msgid "Choose how you'd like to continue:"
 msgstr "Vyberte, jak chcete pokračovat:"
 
-#: src/control/Permission.js:1235 src/control/Permission.js:1307
+#: src/control/Permission.js:1252 src/control/Permission.js:1324
 msgid "How would you like to edit?"
 msgstr "Jak chcete dokument upravovat?"
 
-#: src/control/Permission.js:1236
+#: src/control/Permission.js:1253
 msgid ""
 "Other users are editing this document. Choose how you'd like to continue:"
 msgstr "Tento dokument upravují další uživatelé. Zvolte, jak chcete pokračovat:"
 
-#: src/control/Permission.js:1257
+#: src/control/Permission.js:1274
 msgid "opened this document"
 msgstr "otevřel(a) tento dokument"
 
-#: src/control/Permission.js:1258
+#: src/control/Permission.js:1275
 msgid "{0} opened this document"
 msgstr "{0} otevřel(a) tento dokument"
 
-#: src/control/Permission.js:1269
+#: src/control/Permission.js:1286
 msgid "started editing"
 msgstr "nyní upravuje dokument"
 
-#: src/control/Permission.js:1270
+#: src/control/Permission.js:1287
 msgid "{0} started editing"
 msgstr "{0} nyní upravuje dokument"
 
-#: src/control/Permission.js:1280
+#: src/control/Permission.js:1297
 msgid ""
 "Someone else is now editing this document. Choose how you'd like to "
 "continue:"
 msgstr ""
 "Tento dokument nyní upravuje někdo další. Zvolte, jak chcete pokračovat:"
 
-#: src/control/Permission.js:1308
+#: src/control/Permission.js:1325
 msgid ""
 "Other users are viewing this document. Choose how you'd like to continue:"
 msgstr ""
 "Tento dokument si prohlížejí další uživatelé. Zvolte, jak chcete pokračovat:"
 
-#: src/control/Permission.js:1326
+#: src/control/Permission.js:1343
 msgid "Save as ODF format"
 msgstr "Uložit jako formát ODF"
 
-#: src/control/Permission.js:1327
+#: src/control/Permission.js:1344
 msgid "Continue editing"
 msgstr "Pokračovat v úpravách"
 
-#: src/control/Permission.js:1327
+#: src/control/Permission.js:1344
 msgid "Continue read only"
 msgstr "Pokračovat v režimu jen pro čtení"
 
-#: src/control/Permission.js:1340
+#: src/control/Permission.js:1357
 msgid ""
 "This document may contain formatting or content that cannot be saved in the "
 "current file format."
@@ -8915,67 +9138,67 @@ msgstr ""
 "Podpis je v pořádku, ale certifikát nelze ověřit a dokument je podepsán "
 "pouze částečně."
 
-#: src/control/Styles.js:19 src/control/jsdialog/Definitions.Menu.ts:2317
+#: src/control/Styles.js:19 src/control/jsdialog/Definitions.Menu.ts:2324
 msgid "Title Slide"
 msgstr "Snímek s nadpisem"
 
-#: src/control/Styles.js:20 src/control/jsdialog/Definitions.Menu.ts:2318
+#: src/control/Styles.js:20 src/control/jsdialog/Definitions.Menu.ts:2325
 msgid "Title, Content"
 msgstr "Nadpis a obsah"
 
-#: src/control/Styles.js:21 src/control/jsdialog/Definitions.Menu.ts:2319
+#: src/control/Styles.js:21 src/control/jsdialog/Definitions.Menu.ts:2326
 msgid "Title and 2 Content"
 msgstr "Nadpis a 2 obsahy"
 
-#: src/control/Styles.js:22 src/control/jsdialog/Definitions.Menu.ts:2320
+#: src/control/Styles.js:22 src/control/jsdialog/Definitions.Menu.ts:2327
 msgid "Title Only"
 msgstr "Pouze nadpis"
 
-#: src/control/Styles.js:23 src/control/jsdialog/Definitions.Menu.ts:2316
+#: src/control/Styles.js:23 src/control/jsdialog/Definitions.Menu.ts:2323
 msgid "Blank Slide"
 msgstr "Prázdný snímek"
 
-#: src/control/Styles.js:24 src/control/jsdialog/Definitions.Menu.ts:2321
+#: src/control/Styles.js:24 src/control/jsdialog/Definitions.Menu.ts:2328
 msgid "Centered Text"
 msgstr "Text zarovnaný na střed"
 
-#: src/control/Styles.js:25 src/control/jsdialog/Definitions.Menu.ts:2323
+#: src/control/Styles.js:25 src/control/jsdialog/Definitions.Menu.ts:2330
 msgid "Title, Content and 2 Content"
 msgstr "Nadpis, obsah a 2 malé obsahy"
 
-#: src/control/Styles.js:26 src/control/jsdialog/Definitions.Menu.ts:2322
+#: src/control/Styles.js:26 src/control/jsdialog/Definitions.Menu.ts:2329
 msgid "Title, 2 Content and Content"
 msgstr "Nadpis, 2 malé obsahy a obsah"
 
-#: src/control/Styles.js:27 src/control/jsdialog/Definitions.Menu.ts:2324
+#: src/control/Styles.js:27 src/control/jsdialog/Definitions.Menu.ts:2331
 msgid "Title, 2 Content over Content"
 msgstr "Nadpis, 2 malé obsahy nad obsahem"
 
-#: src/control/Styles.js:28 src/control/jsdialog/Definitions.Menu.ts:2325
+#: src/control/Styles.js:28 src/control/jsdialog/Definitions.Menu.ts:2332
 msgid "Title, Content over Content"
 msgstr "Nadpis, obsah nad obsahem"
 
-#: src/control/Styles.js:29 src/control/jsdialog/Definitions.Menu.ts:2326
+#: src/control/Styles.js:29 src/control/jsdialog/Definitions.Menu.ts:2333
 msgid "Title, 4 Content"
 msgstr "Nadpis a 4 malé obsahy"
 
-#: src/control/Styles.js:30 src/control/jsdialog/Definitions.Menu.ts:2327
+#: src/control/Styles.js:30 src/control/jsdialog/Definitions.Menu.ts:2334
 msgid "Title, 6 Content"
 msgstr "Nadpis a 6 malých obsahů"
 
-#: src/control/Styles.js:31 src/control/jsdialog/Definitions.Menu.ts:2328
+#: src/control/Styles.js:31 src/control/jsdialog/Definitions.Menu.ts:2335
 msgid "Vertical Title, Text, Chart"
 msgstr "Svislý nadpis, text a graf"
 
-#: src/control/Styles.js:32 src/control/jsdialog/Definitions.Menu.ts:2329
+#: src/control/Styles.js:32 src/control/jsdialog/Definitions.Menu.ts:2336
 msgid "Vertical Title, Vertical Text"
 msgstr "Svislý nadpis a svislý text"
 
-#: src/control/Styles.js:33 src/control/jsdialog/Definitions.Menu.ts:2330
+#: src/control/Styles.js:33 src/control/jsdialog/Definitions.Menu.ts:2337
 msgid "Title, Vertical Text"
 msgstr "Nadpis a svislý text"
 
-#: src/control/Styles.js:34 src/control/jsdialog/Definitions.Menu.ts:2331
+#: src/control/Styles.js:34 src/control/jsdialog/Definitions.Menu.ts:2338
 msgid "Title, Vertical Text, Clipart"
 msgstr "Nadpis, svislý text a obrázek"
 
@@ -9003,7 +9226,7 @@ msgstr "Aktuální písmo není dostupné a bude nahrazeno."
 msgid "Downloading..."
 msgstr "Stahování…"
 
-#: src/control/Toolbar.js:238 src/control/jsdialog/Widget.HTMLContent.ts:257
+#: src/control/Toolbar.js:238 src/control/jsdialog/Widget.HTMLContent.ts:265
 #: src/main.js:308
 msgid "Saving..."
 msgstr "Ukládání…"
@@ -9016,7 +9239,7 @@ msgstr "Přejmenovávání…"
 msgid "Document signing is disabled for remote documents."
 msgstr ""
 
-#: src/control/Toolbar.js:976
+#: src/control/Toolbar.js:978
 msgid "Unable to share"
 msgstr "Sdílení se nezdařilo"
 
@@ -9028,60 +9251,60 @@ msgstr "Horní okraj"
 msgid "Bottom Margin"
 msgstr "Dolní okraj"
 
-#: src/control/PermissionMode.ts:242
+#: src/control/PermissionMode.ts:243
 #: src/control/jsdialog/Widget.HTMLContent.ts:92
 msgid "Permission Mode"
 msgstr "Režim oprávnění"
 
-#: src/control/PermissionMode.ts:249
+#: src/control/PermissionMode.ts:250
 #: src/control/jsdialog/Widget.HTMLContent.ts:121
 msgid "Read-only"
 msgstr "Jen pro čtení"
 
-#: src/control/PermissionMode.ts:292
+#: src/control/PermissionMode.ts:293
 msgid "Viewing Mode"
 msgstr "Režim prohlížení"
 
-#: src/control/PermissionMode.ts:293
+#: src/control/PermissionMode.ts:294
 msgid "Editing Mode"
 msgstr "Režim úprav"
 
-#: src/control/PermissionMode.ts:295
+#: src/control/PermissionMode.ts:296
 msgid "Review Mode"
 msgstr "Režim revizí"
 
-#: src/control/PermissionMode.ts:310 src/control/PermissionMode.ts:510
-#: src/control/PermissionMode.ts:516 src/control/PermissionMode.ts:522
+#: src/control/PermissionMode.ts:311 src/control/PermissionMode.ts:516
+#: src/control/PermissionMode.ts:522 src/control/PermissionMode.ts:528
 msgid "Viewing"
 msgstr "Prohlížení"
 
-#: src/control/PermissionMode.ts:507
+#: src/control/PermissionMode.ts:513
 msgid "Reviewing"
 msgstr "Revize"
 
 #. TRANSLATORS: the submenu lists the objects at the caret, an entry selects
 #. one
-#: src/control/jsdialog/Control.ContextMenu.ts:462
+#: src/control/jsdialog/Control.ContextMenu.ts:473
 msgid "Select Object"
 msgstr ""
 
-#: src/control/jsdialog/Control.ContextMenu.ts:537
+#: src/control/jsdialog/Control.ContextMenu.ts:568
 msgid "Save Image to Server"
 msgstr "Uložit obrázek na server"
 
-#: src/control/jsdialog/Control.ContextMenu.ts:584
+#: src/control/jsdialog/Control.ContextMenu.ts:615
 msgid "Fit slide to view"
 msgstr "Přizpůsobit snímek zobrazení"
 
-#: src/control/jsdialog/Control.ContextMenu.ts:692
+#: src/control/jsdialog/Control.ContextMenu.ts:723
 msgid "Paste Special"
 msgstr "Vložit jinak"
 
-#: src/control/jsdialog/Control.ContextMenu.ts:703
+#: src/control/jsdialog/Control.ContextMenu.ts:734
 msgid "Copy Cells"
 msgstr "Kopírovat buňky"
 
-#: src/control/jsdialog/Control.ContextMenu.ts:712
+#: src/control/jsdialog/Control.ContextMenu.ts:743
 msgid "Fill Series"
 msgstr "Vyplnit posloupnost"
 
@@ -9290,198 +9513,190 @@ msgstr "Kopírovat Markdown"
 msgid "Merge Formatting"
 msgstr "Sloučit formátování"
 
-#: src/control/jsdialog/Definitions.Menu.ts:1875
-msgid "Inline"
-msgstr "Vložené"
-
-#: src/control/jsdialog/Definitions.Menu.ts:1882
-msgid "Side by Side"
-msgstr "Vedle sebe"
-
-#: src/control/jsdialog/Definitions.Menu.ts:1902
+#: src/control/jsdialog/Definitions.Menu.ts:1909
 msgid "This user"
 msgstr "Tento uživatel"
 
-#: src/control/jsdialog/Definitions.Menu.ts:1910
+#: src/control/jsdialog/Definitions.Menu.ts:1917
 msgid "All users"
 msgstr "Všichni uživatelé"
 
-#: src/control/jsdialog/Definitions.Menu.ts:1958
+#: src/control/jsdialog/Definitions.Menu.ts:1965
 msgid "Highlight cells with"
 msgstr "Zvýraznit buňky podle"
 
-#: src/control/jsdialog/Definitions.Menu.ts:1989
+#: src/control/jsdialog/Definitions.Menu.ts:1996
 msgid "Top/Bottom Rules"
 msgstr "Pravidla pro nejvyšší či nejnižší hodnoty"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2025
+#: src/control/jsdialog/Definitions.Menu.ts:2032
 msgid "Color Scale"
 msgstr "Barevná škála"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2030
+#: src/control/jsdialog/Definitions.Menu.ts:2037
 msgid "Data Bar"
 msgstr "Datový pruh"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2035
+#: src/control/jsdialog/Definitions.Menu.ts:2042
 msgid "Icon Set"
 msgstr "Sada ikon"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2052
+#: src/control/jsdialog/Definitions.Menu.ts:2059
 msgid "No Borders"
 msgstr "Bez ohraničení"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2058
+#: src/control/jsdialog/Definitions.Menu.ts:2065
 msgid "Left Border"
 msgstr "Ohraničení vlevo"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2064
+#: src/control/jsdialog/Definitions.Menu.ts:2071
 msgid "Right Border"
 msgstr "Ohraničení vpravo"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2070
+#: src/control/jsdialog/Definitions.Menu.ts:2077
 msgid "Left And Right Borders"
 msgstr "Ohraničení vlevo a vpravo"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2076
+#: src/control/jsdialog/Definitions.Menu.ts:2083
 msgid "Top Border"
 msgstr "Ohraničení nahoře"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2082
+#: src/control/jsdialog/Definitions.Menu.ts:2089
 msgid "Bottom Border"
 msgstr "Ohraničení dole"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2088
+#: src/control/jsdialog/Definitions.Menu.ts:2095
 msgid "Top And Bottom Border"
 msgstr "Ohraničení nahoře a dole"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2094
+#: src/control/jsdialog/Definitions.Menu.ts:2101
 msgid "Outer Border"
 msgstr "Vnější ohraničení"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2100
+#: src/control/jsdialog/Definitions.Menu.ts:2107
 msgid "All Horizontal Lines"
 msgstr "Všechny vodorovné čáry"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2106
+#: src/control/jsdialog/Definitions.Menu.ts:2113
 msgid "Outer Border And Horizontal Lines"
 msgstr "Vnější ohraničení a vodorovné čáry"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2112
+#: src/control/jsdialog/Definitions.Menu.ts:2119
 msgid "Outer Border and Vertical Lines"
 msgstr "Vnější ohraničení a svislé čáry"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2118
+#: src/control/jsdialog/Definitions.Menu.ts:2125
 msgid "Outer Borders And All Inner lines"
 msgstr "Vnější ohraničení a všechny vnitřní čáry"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2124
+#: src/control/jsdialog/Definitions.Menu.ts:2131
 msgid "Line color"
 msgstr "Barva čáry"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2137
+#: src/control/jsdialog/Definitions.Menu.ts:2144
 msgid "Line style"
 msgstr "Styl čáry"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2141
+#: src/control/jsdialog/Definitions.Menu.ts:2148
 msgid "Hairline (0.05 pt)"
 msgstr "Vlasová (0,05 pt)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2150
+#: src/control/jsdialog/Definitions.Menu.ts:2157
 msgid "Very thin (0.50 pt)"
 msgstr "Velmi tenká (0,50 pt)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2159
+#: src/control/jsdialog/Definitions.Menu.ts:2166
 msgid "Thin (0.75 pt)"
 msgstr "Tenká (0,75 pt)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2168
+#: src/control/jsdialog/Definitions.Menu.ts:2175
 msgid "Medium (1.50 pt)"
 msgstr "Střední (1,50 pt)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2177
+#: src/control/jsdialog/Definitions.Menu.ts:2184
 msgid "Thick (2.25 pt)"
 msgstr "Tlustá (2,25 pt)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2186
+#: src/control/jsdialog/Definitions.Menu.ts:2193
 msgid "Extra thick (4.50 pt)"
 msgstr "Velmi tlustá (4,50 pt)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2195
+#: src/control/jsdialog/Definitions.Menu.ts:2202
 msgid "Double Hairline (1.10 pt)"
 msgstr "Dvojitá vlasová (1,10 pt)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2204
+#: src/control/jsdialog/Definitions.Menu.ts:2211
 msgid "Double Hairline (2.35 pt)"
 msgstr "Dvojitá vlasová (2,35 pt)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2213
+#: src/control/jsdialog/Definitions.Menu.ts:2220
 msgid "Thin/Medium (3.00 pt)"
 msgstr "Tenká/střední (3,00 pt)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2222
+#: src/control/jsdialog/Definitions.Menu.ts:2229
 msgid "Medium/Hairline (3.05 pt)"
 msgstr "Střední/vlasová (3,05 pt)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2231
+#: src/control/jsdialog/Definitions.Menu.ts:2238
 msgid "Medium/Medium (4.50 pt)"
 msgstr "Střední/střední (4,50 pt)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2301
+#: src/control/jsdialog/Definitions.Menu.ts:2308
 msgid "Standard (4:3)"
 msgstr "Standardní (4:3)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2306
+#: src/control/jsdialog/Definitions.Menu.ts:2313
 msgid "Widescreen (16:9)"
 msgstr "Širokoúhlý (16:9)"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2473
+#: src/control/jsdialog/Definitions.Menu.ts:2480
 msgid "Grayscale"
 msgstr "Stupně šedi"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2478
+#: src/control/jsdialog/Definitions.Menu.ts:2485
 msgid "Black/White"
 msgstr "Černobílá"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2483
+#: src/control/jsdialog/Definitions.Menu.ts:2490
 msgid "Watermark"
 msgstr "Vodoznak"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2497
+#: src/control/jsdialog/Definitions.Menu.ts:2504
 msgid "To Only Curves"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2503
+#: src/control/jsdialog/Definitions.Menu.ts:2510
 msgid "To Areas"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2509
+#: src/control/jsdialog/Definitions.Menu.ts:2516
 msgid "To Only Lines"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2521
+#: src/control/jsdialog/Definitions.Menu.ts:2528
 msgid "To Lines and Curves"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2538
+#: src/control/jsdialog/Definitions.Menu.ts:2545
 msgid "Eliminate Points"
 msgstr ""
 
-#: src/control/jsdialog/Definitions.Menu.ts:2569
+#: src/control/jsdialog/Definitions.Menu.ts:2576
 msgid "Insert comment"
 msgstr "Vložte komentář"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2573
-#: src/control/jsdialog/Definitions.Menu.ts:2588
+#: src/control/jsdialog/Definitions.Menu.ts:2580
+#: src/control/jsdialog/Definitions.Menu.ts:2595
 msgid "Comments list"
 msgstr "Seznam komentářů"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2580
+#: src/control/jsdialog/Definitions.Menu.ts:2587
 #: src/control/jsdialog/Widget.Comment.ts:58
-#: src/layer/tile/CanvasTileLayer.js:4303
+#: src/layer/tile/CanvasTileLayer.js:4323
 msgid "Insert Comment"
 msgstr "Vložit komentář"
 
-#: src/control/jsdialog/Definitions.Menu.ts:2584
+#: src/control/jsdialog/Definitions.Menu.ts:2591
 msgid "Insert Note"
 msgstr "Vložit poznámku"
 
@@ -9606,11 +9821,11 @@ msgstr "Upravuje: %1"
 msgid "Another user is editing"
 msgstr "Upravuje jiný uživatel"
 
-#: src/control/jsdialog/Widget.FormulabarEdit.js:460 src/map/Clipboard.js:1768
+#: src/control/jsdialog/Widget.FormulabarEdit.js:507 src/map/Clipboard.js:1768
 msgid "Cut"
 msgstr "Vyjmout"
 
-#: src/control/jsdialog/Widget.FormulabarEdit.js:519
+#: src/control/jsdialog/Widget.FormulabarEdit.js:566
 msgid "Formula bar"
 msgstr "Lišta vzorců"
 
@@ -9756,6 +9971,10 @@ msgstr "Změny byly uloženy"
 msgid "Edit mode"
 msgstr "Režim úprav"
 
+#: src/control/jsdialog/Widget.HTMLContent.ts:238
+msgid "Go to Slide"
+msgstr ""
+
 #: src/control/jsdialog/Widget.LineWidthCustom.ts:77
 msgid "Last Custom Value"
 msgstr "Poslední vlastní hodnota"
@@ -9810,99 +10029,99 @@ msgstr "Zvětšit hodnotu"
 msgid "Decrement value"
 msgstr "Zmenšit hodnotu"
 
-#: src/control/jsdialog/Widget.TreeView.ts:1924
+#: src/control/jsdialog/Widget.TreeView.ts:1951
 msgid "Cell value"
 msgstr "Hodnota buňky"
 
-#: src/control/jsdialog/Widget.TreeView.ts:1928
+#: src/control/jsdialog/Widget.TreeView.ts:1955
 msgid "row %1"
 msgstr "řádek %1"
 
-#: src/control/jsdialog/Widget.TreeView.ts:1937
+#: src/control/jsdialog/Widget.TreeView.ts:1964
 msgid "%1, %2"
 msgstr "%1, %2"
 
-#: src/control/jsdialog/Widget.TreeView.ts:2738
+#: src/control/jsdialog/Widget.TreeView.ts:2795
 msgid "Headings and objects that you add to the document will appear here"
 msgstr "Na tomto místě se zobrazí nadpisy a objekty přidané do dokumentu"
 
-#: src/control/jsdialog/Widget.TreeView.ts:2795
+#: src/control/jsdialog/Widget.TreeView.ts:2854
 msgid "Search items"
 msgstr "Vyhledat položky"
 
-#: src/app/Socket.ts:370
+#: src/app/Socket.ts:380
 msgid "Oops, there is a problem connecting to {productname}: "
 msgstr "Při připojování k {productname} došlo k problému: "
 
-#: src/app/Socket.ts:686
+#: src/app/Socket.ts:707
 msgid ""
 "Well, this is embarrassing, we cannot connect to your document. Please try "
 "again."
 msgstr ""
 "Toto je nepříjemné, nepodařilo se připojit k dokumentu. Zkuste to znovu."
 
-#: src/app/Socket.ts:721
+#: src/app/Socket.ts:737
 msgid "The connection to the document has been lost."
 msgstr "Připojení k dokumentu bylo přerušeno."
 
-#: src/app/Socket.ts:722
+#: src/app/Socket.ts:738
 msgid "The server has been disconnected."
 msgstr "Server byl odpojen."
 
-#: src/app/Socket.ts:757
+#: src/app/Socket.ts:787
 msgid "Reconnecting..."
 msgstr "Opětovné připojování…"
 
-#: src/app/Socket.ts:1112
+#: src/app/Socket.ts:1150
 msgid "Exported to storage"
 msgstr "Exportováno do úložiště"
 
-#: src/app/Socket.ts:1113
+#: src/app/Socket.ts:1151
 msgid "Successfully exported: "
 msgstr "Úspěšně exportováno: "
 
-#: src/app/Socket.ts:1280
+#: src/app/Socket.ts:1318
 msgid "This document has links to external content."
 msgstr "Tento dokument obsahuje odkazy na externí obsah."
 
-#: src/app/Socket.ts:1281
+#: src/app/Socket.ts:1319
 msgid "Allow"
 msgstr "Povolit"
 
-#: src/app/Socket.ts:2156
+#: src/app/Socket.ts:2220
 msgid ""
 "A copy was saved as {filename}. This window still shows the remote document."
 msgstr ""
 
-#: src/app/Socket.ts:2266
+#: src/app/Socket.ts:2332
 msgid "Server is now reachable. We have to refresh the page now."
 msgstr "Server je nyní dostupný. Stránku je nutné znovu načíst."
 
-#: src/app/Socket.ts:2269
+#: src/app/Socket.ts:2335
 msgid "Server is now reachable..."
 msgstr "Server je nyní dostupný…"
 
-#: src/app/Socket.ts:2277
+#: src/app/Socket.ts:2343
 msgid "RELOAD"
 msgstr "Znovu načíst"
 
-#: src/app/Socket.ts:2303
+#: src/app/Socket.ts:2369
 msgid "Cluster configuration warning"
 msgstr "Upozornění konfigurace clusteru"
 
-#: src/app/Socket.ts:2312
+#: src/app/Socket.ts:2378
 msgid "Wrong server, reconnecting..."
 msgstr "Nesprávný server, opětovné připojování..."
 
-#: src/app/Socket.ts:2330
+#: src/app/Socket.ts:2396
 msgid "Unsupported version."
 msgstr "Nepodporovaná verze."
 
-#: src/app/Socket.ts:2331
+#: src/app/Socket.ts:2397
 msgid "Unsupported server version."
 msgstr "Nepodporovaná verze serveru."
 
-#: src/app/Socket.ts:2430
+#: src/app/Socket.ts:2496
 msgid ""
 "This file cannot be written, so the document opened read-only. Use Save As "
 "to keep your changes in a new file."
@@ -9910,17 +10129,17 @@ msgstr ""
 "Do tohoto souboru nelze zapisovat, proto byl dokument otevřen pouze pro "
 "čtení. Chcete-li změny zachovat v novém souboru, použijte Uložit jako."
 
-#: src/app/Socket.ts:2578
+#: src/app/Socket.ts:2650
 msgid "Document is getting migrated"
 msgstr "Dokument se převádí"
 
-#: src/app/Socket.ts:2608
+#: src/app/Socket.ts:2680
 msgid ""
 "Document has been changed in storage, so it was reloaded with the new "
 "version."
 msgstr ""
 
-#: src/app/Socket.ts:2732
+#: src/app/Socket.ts:2805
 msgid ""
 "Waiting for %USERS to decide which version of this document to keep. The "
 "document opens here once they decide."
@@ -9928,57 +10147,57 @@ msgstr ""
 "Čeká se na rozhodnutí o zachované verzi tohoto dokumentu od uživatelů: "
 "%USERS. Po rozhodnutí se zde dokument otevře."
 
-#: src/app/Socket.ts:2961
+#: src/app/Socket.ts:3039
 msgid "Document requires password to view."
 msgstr "Pro prohlížení dokumentu je vyžadováno heslo."
 
-#: src/app/Socket.ts:2963
+#: src/app/Socket.ts:3041
 msgid "Document requires password to modify."
 msgstr "Pro úpravy dokumentu je vyžadováno heslo."
 
-#: src/app/Socket.ts:2965
+#: src/app/Socket.ts:3043
 msgid "Hit Cancel to open in view-only mode."
 msgstr "Stisknutím Zrušit dokument otevřete v režimu jen pro čtení."
 
-#: src/app/Socket.ts:3053
+#: src/app/Socket.ts:3131
 msgid "Only the document owner can change the password."
 msgstr "Heslo může změnit pouze vlastník dokumentu."
 
-#: src/app/Socket.ts:3067
+#: src/app/Socket.ts:3145
 msgid "You do not have permission to edit this document."
 msgstr "Nemáte oprávnění upravovat tento dokument."
 
-#: src/app/Socket.ts:3068
+#: src/app/Socket.ts:3146
 msgid "The document could not be made editable."
 msgstr "Dokument se nepodařilo zpřístupnit pro úpravy."
 
-#: src/app/Socket.ts:3152 src/app/Socket.ts:3163
+#: src/app/Socket.ts:3230 src/app/Socket.ts:3241
 msgid "Missing Fonts"
 msgstr "Chybějící písma"
 
-#: src/app/Socket.ts:3196
+#: src/app/Socket.ts:3274
 msgid "Someone"
 msgstr "Někdo"
 
-#: src/app/Socket.ts:3198
+#: src/app/Socket.ts:3276
 msgid "{username} saved this document as {filename}. Do you want to join?"
 msgstr ""
 "Tento dokument byl uložen uživatelem {username} jako {filename}. Chcete se "
 "přidat?"
 
-#: src/app/Socket.ts:3221
+#: src/app/Socket.ts:3299
 msgid "The document is being renamed and will reload shortly"
 msgstr "Dokument se právě přejmenovává a brzy se znovu načte"
 
-#: src/app/Socket.ts:3224
+#: src/app/Socket.ts:3302
 msgid "The document is switching to Offline mode and will reload shortly"
 msgstr "Dokument se přepíná do režimu offline a za chvíli bude znovu načten"
 
-#: src/app/Socket.ts:3418
+#: src/app/Socket.ts:3496
 msgid "Connecting..."
 msgstr "Připojování…"
 
-#: src/app/Socket.ts:3434
+#: src/app/Socket.ts:3512
 msgid "Server is shutting down"
 msgstr "Server se vypíná"
 
@@ -9986,15 +10205,15 @@ msgstr "Server se vypíná"
 msgid "AI is not configured, contact your administrator"
 msgstr "AI není nakonfigurována, obraťte se na správce"
 
-#: src/docdispatcher.ts:1140
+#: src/docdispatcher.ts:1142
 msgid "Delete section"
 msgstr "Odstranit sekci"
 
-#: src/docdispatcher.ts:1147
+#: src/docdispatcher.ts:1149
 msgid "Delete slides"
 msgstr "Odstranit snímky"
 
-#: src/docdispatcher.ts:1148
+#: src/docdispatcher.ts:1150
 msgid "Delete %n slide?"
 msgid_plural "Delete %n slides?"
 msgstr[0] "Odstranit %n snímek?"
@@ -10002,11 +10221,11 @@ msgstr[1] "Odstranit %n snímky?"
 msgstr[2] "Odstranit %n snímku?"
 msgstr[3] "Odstranit %n snímků?"
 
-#: src/docdispatcher.ts:1152
+#: src/docdispatcher.ts:1154
 msgid "Delete pages"
 msgstr "Odstranit stránky"
 
-#: src/docdispatcher.ts:1153
+#: src/docdispatcher.ts:1155
 msgid "Delete %n page?"
 msgid_plural "Delete %n pages?"
 msgstr[0] "Odstranit %n stránku?"
@@ -10014,19 +10233,19 @@ msgstr[1] "Odstranit %n stránky?"
 msgstr[2] "Odstranit %n stránky?"
 msgstr[3] "Odstranit %n stránek?"
 
-#: src/docstate.ts:184 src/layer/tile/CanvasTileLayer.js:685
+#: src/docstate.ts:184 src/layer/tile/CanvasTileLayer.js:686
 msgid "Standard"
 msgstr "Standardní"
 
-#: src/docstate.ts:185 src/layer/tile/CanvasTileLayer.js:703
+#: src/docstate.ts:185 src/layer/tile/CanvasTileLayer.js:704
 msgid "Theme colors"
 msgstr "Barvy motivu vzhledu"
 
-#: src/docstate.ts:186 src/layer/tile/CanvasTileLayer.js:704
+#: src/docstate.ts:186 src/layer/tile/CanvasTileLayer.js:705
 msgid "Document colors"
 msgstr "Barvy dokumentu"
 
-#: src/docstatefunctions.js:259
+#: src/docstatefunctions.js:272
 msgid ", cluster configuration error: mis-matching serverid"
 msgstr ", chyba konfigurace clusteru: neodpovídající identifikátor serveru"
 
@@ -10095,18 +10314,14 @@ msgid "You do not have access to this document."
 msgstr ""
 
 #: src/errormessages.ts:37
+msgid "The sign-in did not complete. Refresh the page to sign in again."
+msgstr ""
+
+#: src/errormessages.ts:40
 msgid ""
 "You no longer have access to this document. Its security label was changed."
 msgstr ""
 "K tomuto dokumentu již nemáte přístup. Jeho bezpečnostní štítek byl změněn."
-
-#: src/errormessages.ts:40
-msgid ""
-"You can no longer edit this document. Its security label was changed. "
-"Please open it again to view it."
-msgstr ""
-"Tento dokument již nemůžete upravovat. Jeho bezpečnostní štítek byl změněn. "
-"Chcete-li jej zobrazit, znovu jej otevřete."
 
 #: src/errormessages.ts:43
 msgid ""
@@ -10114,19 +10329,25 @@ msgid ""
 "to your administrator if the issue persists."
 msgstr ""
 
-#: src/errormessages.ts:45
+#: src/errormessages.ts:46
+msgid ""
+"The settings for this document could not be loaded. Please try again later "
+"and report to your administrator if the issue persists."
+msgstr ""
+
+#: src/errormessages.ts:48
 msgid "Authorization error was: '{errormessage}'."
 msgstr "Chyba autorizace: '{errormessage}'."
 
-#: src/errormessages.ts:47
+#: src/errormessages.ts:50
 msgid "Wrong or missing WOPISrc parameter, please contact support."
 msgstr "Chybný nebo chybějící parametr WOPISrc – obraťte se na podporu."
 
-#: src/errormessages.ts:50
+#: src/errormessages.ts:53
 msgid "Your session will end in {time}. Refresh the page to continue."
 msgstr "Vaše relace skončí za {time}. Chcete-li pokračovat, obnovte stránku."
 
-#: src/errormessages.ts:53
+#: src/errormessages.ts:56
 msgid ""
 "Your session has ended. Further changes to the document might not be saved. "
 "Refresh the page to continue."
@@ -10134,7 +10355,7 @@ msgstr ""
 "Vaše relace skončila. Další změny dokumentu se nemusí uložit. Chcete-li "
 "pokračovat, obnovte stránku."
 
-#: src/errormessages.ts:56
+#: src/errormessages.ts:59
 msgid ""
 "Failed to load the document. Please ensure the file type is supported and "
 "not corrupted, and try again."
@@ -10142,18 +10363,18 @@ msgstr ""
 "Dokument se nepodařilo načíst. Ověřte, že je tento typ souboru podporován a "
 "soubor není poškozen, a zkuste to znovu."
 
-#: src/errormessages.ts:58
+#: src/errormessages.ts:61
 msgid "Invalid link: '{url}'"
 msgstr "Neplatný odkaz: „{url}“"
 
-#: src/errormessages.ts:60
+#: src/errormessages.ts:63
 msgid ""
 "You are leaving the document. The following web page will open in a new "
 "tab: "
 msgstr ""
 "Opouštíte dokument. Následující webová stránka se otevře na nové kartě: "
 
-#: src/errormessages.ts:63
+#: src/errormessages.ts:66
 msgid ""
 "Failed to load the document. This document is either malformed or is taking "
 "more resources than allowed. Please contact the administrator."
@@ -10161,17 +10382,17 @@ msgstr ""
 "Dokument se nepodařilo načíst. Je buď poškozený, nebo vyžaduje více zdrojů, "
 "než je povoleno. Obraťte se na správce."
 
-#: src/errormessages.ts:65
+#: src/errormessages.ts:68
 msgid "Cleaning up the document from the last session."
 msgstr "Čistí se dokument z poslední relace."
 
-#: src/errormessages.ts:67
+#: src/errormessages.ts:70
 msgid ""
 "We are in the process of cleaning up this document from the last session, "
 "please try again later."
 msgstr "Probíhá čištění dokumentu z poslední relace, zkuste to později."
 
-#: src/errormessages.ts:70
+#: src/errormessages.ts:73
 msgid ""
 "Your {productname} cluster appear to be mis-configured or scaling rapidly - "
 "please contact your system administrator. Continuing with editing may "
@@ -10185,7 +10406,7 @@ msgstr ""
 "dokumentů či problémy s kopírováním a vkládáním. Očekáváno serverId {0} pro "
 "routeToken {1}, avšak připojeno k serverId {2}"
 
-#: src/errormessages.ts:73
+#: src/errormessages.ts:76
 msgid ""
 "Failed to establish socket connection or socket connection closed "
 "unexpectedly. The reverse proxy might be misconfigured, please contact the "
@@ -10198,7 +10419,7 @@ msgstr ""
 "naleznete na https://sdk.collaboraonline.com/docs/installation/"
 "Proxy_settings.html"
 
-#: src/errormessages.ts:76
+#: src/errormessages.ts:79
 msgid ""
 "Failed to establish socket connection or socket connection closed "
 "unexpectedly."
@@ -10206,25 +10427,25 @@ msgstr ""
 "Nepodařilo se navázat spojení pomocí socketů nebo toto spojení bylo nečekaně "
 "ukončeno."
 
-#: src/errormessages.ts:79
+#: src/errormessages.ts:82
 msgid "Uploading file to server failed, file not found."
 msgstr "Nepodařilo se nahrát soubor na server, soubor nebyl nalezen."
 
-#: src/errormessages.ts:80
+#: src/errormessages.ts:83
 msgid "Uploading file to server failed, the file is too large."
 msgstr "Nepodařilo se nahrát soubor na server, soubor je příliš velký."
 
-#: src/errormessages.ts:85
+#: src/errormessages.ts:88
 msgid "Failed to load document."
 msgstr "Nepodařilo se načíst dokument."
 
-#: src/errormessages.ts:87
+#: src/errormessages.ts:90
 msgid "Save failed due to no disk space left. Document will now be read-only."
 msgstr ""
 "Kvůli nedostatku místa na disku se dokument nepodařilo uložit. Dokument se "
 "zobrazí pouze pro čtení."
 
-#: src/errormessages.ts:90
+#: src/errormessages.ts:93
 msgid ""
 "The document is too large or no disk space left to save. Document will now "
 "be read-only."
@@ -10232,7 +10453,7 @@ msgstr ""
 "Dokument je příliš velký nebo na disku nezbývá dostatek místa pro jeho "
 "uložení. Dokument je nyní pouze pro čtení."
 
-#: src/errormessages.ts:93
+#: src/errormessages.ts:96
 msgid ""
 "Document cannot be saved due to expired session, please reopen the document "
 "to continue."
@@ -10240,24 +10461,24 @@ msgstr ""
 "Dokument nelze uložit kvůli tomu, že vypršela relace. Chcete-li pokračovat, "
 "dokument znovu otevřete."
 
-#: src/errormessages.ts:95
+#: src/errormessages.ts:98
 msgid "Document cannot be saved."
 msgstr "Dokument nelze uložit."
 
-#: src/errormessages.ts:96 src/errormessages.ts:115
+#: src/errormessages.ts:99 src/errormessages.ts:118
 msgid "The storage refused to save the document."
 msgstr "Úložiště odmítlo dokument uložit."
 
-#: src/errormessages.ts:97
+#: src/errormessages.ts:100
 msgid "Document cannot be renamed."
 msgstr "Dokument nelze přejmenovat."
 
-#: src/errormessages.ts:101
+#: src/errormessages.ts:104
 msgid ""
 "Failed to read document from storage, please try to load the document again."
 msgstr "Nepodařilo se načíst dokument z úložiště, zkuste to znovu."
 
-#: src/errormessages.ts:104
+#: src/errormessages.ts:107
 msgid ""
 "Save failed due to no storage space left. The document will now be read-"
 "only. Please make sure enough disk space is available and try to save again."
@@ -10266,7 +10487,7 @@ msgstr ""
 "pouze pro čtení. Ujistěte se, že je na disku dostatek místa, a zkuste jej "
 "uložit znovu."
 
-#: src/errormessages.ts:107
+#: src/errormessages.ts:110
 msgid ""
 "Save failed because the document is too large or exceeds the remaining "
 "storage space. The document will now be read-only but you may still "
@@ -10276,7 +10497,7 @@ msgstr ""
 "převyšuje zbývající prostor v úložišti. Dokument bude nyní pouze pro čtení, "
 "ale stále jej může stáhnout, pokud chcete uchovat jeho kopii lokálně."
 
-#: src/errormessages.ts:110
+#: src/errormessages.ts:113
 msgid ""
 "Document cannot be saved due to expired session, please reload the page to "
 "continue."
@@ -10284,71 +10505,71 @@ msgstr ""
 "Dokument nelze uložit kvůli tomu, že vypršela relace. Chcete-li pokračovat, "
 "načtěte stránku znovu."
 
-#: src/errormessages.ts:113
+#: src/errormessages.ts:116
 msgid "Document cannot be saved, please check your permissions."
 msgstr "Dokument nelze uložit, zkontrolujte, zda máte dostatečná oprávnění."
 
-#: src/errormessages.ts:117
+#: src/errormessages.ts:120
 msgid "Document cannot be renamed, please check your permissions."
 msgstr "Dokument nelze přejmenovat, zkontrolujte, zda máte potřebná oprávnění."
 
-#: src/errormessages.ts:119
+#: src/errormessages.ts:122
 msgid "Document cannot be exported. Please try again."
 msgstr "Dokument se nepodařilo vyexportovat, zkuste to znovu."
 
-#: src/layer/marker/A11yTextInput.js:129
+#: src/layer/marker/A11yTextInput.js:135
 msgid "Slide"
 msgstr "Snímek"
 
-#: src/layer/marker/A11yTextInput.js:153
-#: src/layer/marker/A11yTextInput.js:2139
+#: src/layer/marker/A11yTextInput.js:159
+#: src/layer/marker/A11yTextInput.js:2278
 msgid "{0} selected"
 msgstr "vybráno {0}"
 
-#: src/layer/marker/A11yTextInput.js:389
-#: src/layer/marker/A11yTextInput.js:1103
+#: src/layer/marker/A11yTextInput.js:511
+#: src/layer/marker/A11yTextInput.js:1233
 msgid "Comment by {0}: {1}"
 msgstr "Komentář od {0}: {1}"
 
 #. TRANSLATORS: {0} is the type, the author and the time of a tracked change,
 #. {1} its text
-#: src/layer/marker/A11yTextInput.js:418
+#: src/layer/marker/A11yTextInput.js:540
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
-#: src/layer/marker/A11yTextInput.js:663
+#: src/layer/marker/A11yTextInput.js:822
 msgid "Heading level {0}"
 msgstr "Nadpis úrovně {0}"
 
-#: src/layer/marker/A11yTextInput.js:723
+#: src/layer/marker/A11yTextInput.js:854
 msgid "Footnote"
 msgstr "Poznámka pod čarou"
 
-#: src/layer/marker/A11yTextInput.js:725
+#: src/layer/marker/A11yTextInput.js:856
 msgid "Endnote"
 msgstr "Vysvětlivka"
 
-#: src/layer/marker/A11yTextInput.js:733
+#: src/layer/marker/A11yTextInput.js:864
 msgid "Out of header"
 msgstr "Opuštění záhlaví"
 
-#: src/layer/marker/A11yTextInput.js:735
+#: src/layer/marker/A11yTextInput.js:866
 msgid "Out of footer"
 msgstr "Opuštění zápatí"
 
-#: src/layer/marker/A11yTextInput.js:737
+#: src/layer/marker/A11yTextInput.js:868
 msgid "Out of footnote"
 msgstr "Opuštění poznámky pod čarou"
 
-#: src/layer/marker/A11yTextInput.js:739
+#: src/layer/marker/A11yTextInput.js:870
 msgid "Out of endnote"
 msgstr "Opuštění vysvětlivky"
 
-#: src/layer/marker/A11yTextInput.js:2037
+#: src/layer/marker/A11yTextInput.js:2168
 msgid "Out of table"
 msgstr "Mimo tabulku"
 
-#: src/layer/marker/A11yTextInput.js:2044
+#: src/layer/marker/A11yTextInput.js:2175
 msgid "%n row"
 msgid_plural "%n rows"
 msgstr[0] "%n řádek"
@@ -10356,7 +10577,7 @@ msgstr[1] "%n řádky"
 msgstr[2] "%n řádku"
 msgstr[3] "%n řádků"
 
-#: src/layer/marker/A11yTextInput.js:2045
+#: src/layer/marker/A11yTextInput.js:2176
 msgid "%n column"
 msgid_plural "%n columns"
 msgstr[0] "%n sloupec"
@@ -10366,140 +10587,140 @@ msgstr[3] "%n sloupců"
 
 #. TRANSLATORS: {0} is a row count, {1} a column count, both already
 #. TRANSLATORS: in their plural form, e.g. "3 rows" and "1 column"
-#: src/layer/marker/A11yTextInput.js:2048
+#: src/layer/marker/A11yTextInput.js:2179
 msgid "Table with {0} and {1}"
 msgstr "Tabulka: {0} a {1}"
 
-#: src/layer/marker/A11yTextInput.js:2053
+#: src/layer/marker/A11yTextInput.js:2184
 msgid "Row {0} through {1}"
 msgstr "Řádky {0} až {1}"
 
-#: src/layer/marker/A11yTextInput.js:2056
+#: src/layer/marker/A11yTextInput.js:2187
 msgid "Row {0}"
 msgstr "Řádek {0}"
 
-#: src/layer/marker/A11yTextInput.js:2064
+#: src/layer/marker/A11yTextInput.js:2195
 msgid "Column {0} through {1}"
 msgstr "Sloupce {0} až {1}"
 
-#: src/layer/marker/A11yTextInput.js:2067
+#: src/layer/marker/A11yTextInput.js:2198
 msgid "Column {0}"
 msgstr "Sloupec {0}"
 
-#: src/layer/marker/A11yTextInput.js:2107
+#: src/layer/marker/A11yTextInput.js:2246
 msgid "Editing activated. "
 msgstr "Úpravy zapnuty. "
 
-#: src/layer/marker/A11yTextInput.js:2141
+#: src/layer/marker/A11yTextInput.js:2280
 msgid "Has text: "
 msgstr "Má text: "
 
-#: src/layer/marker/A11yTextInput.js:2147
+#: src/layer/marker/A11yTextInput.js:2286
 msgid "{0} unselected"
 msgstr "nevybráno {0}"
 
-#: src/layer/marker/A11yTextInput.js:2152
+#: src/layer/marker/A11yTextInput.js:2291
 msgid "{0} deleted"
 msgstr "smazáno {0}"
 
-#: src/layer/marker/TextInput.js:561 src/layer/marker/TextInput.js:571
+#: src/layer/marker/TextInput.js:573 src/layer/marker/TextInput.js:583
 msgid "Formatting changed"
 msgstr "Formátování změněno"
 
-#: src/layer/marker/TextInput.js:570
+#: src/layer/marker/TextInput.js:582
 msgid "Insertion"
 msgstr "Vložení"
 
-#: src/layer/marker/TextInput.js:571
+#: src/layer/marker/TextInput.js:583
 msgid "Deletion"
 msgstr "Odstranění"
 
-#: src/layer/marker/TextInput.js:644
+#: src/layer/marker/TextInput.js:656
 msgid "Placeholder"
 msgstr "Zástupný text"
 
-#: src/layer/marker/TextInput.js:652
+#: src/layer/marker/TextInput.js:664
 msgid "Drop-down list"
 msgstr "Rozevírací seznam"
 
-#: src/layer/marker/TextInput.js:654
+#: src/layer/marker/TextInput.js:666
 msgid "Combo box"
 msgstr "Pole se seznamem"
 
-#: src/layer/marker/TextInput.js:660
+#: src/layer/marker/TextInput.js:672
 msgid "Content control"
 msgstr "Ovládací prvek obsahu"
 
-#: src/layer/marker/TextInput.js:673
+#: src/layer/marker/TextInput.js:685
 msgid "Object"
 msgstr "Objekt"
 
-#: src/layer/marker/TextInput.js:675
+#: src/layer/marker/TextInput.js:687
 msgid "Frame"
 msgstr "Rámec"
 
-#: src/layer/marker/TextInput.js:902
+#: src/layer/marker/TextInput.js:932
 msgid "Screen reader support for text content is disabled. "
 msgstr "Podpora čtečky obrazovky pro textový obsah je zakázána. "
 
-#: src/layer/marker/TextInput.js:903
+#: src/layer/marker/TextInput.js:933
 msgid "You need to enable it both at server level and in the UI. "
 msgstr ""
 "Je nutné ji povolit jak na úrovni serveru, tak v uživatelském rozhraní. "
 
-#: src/layer/marker/TextInput.js:904
+#: src/layer/marker/TextInput.js:934
 msgid "Look for the accessibility section in coolwsd.xml for server setting. "
 msgstr ""
 "Nastavení pro server naleznete v souboru coolwsd.xml v části pro "
 "zpřístupnění. "
 
-#: src/layer/marker/TextInput.js:905
+#: src/layer/marker/TextInput.js:935
 msgid "Also check the voice over toggle under {parentControl}."
 msgstr "Zkontrolujte také přepnutí hlasu v {parentControl}."
 
-#: src/layer/marker/TextInput.js:907
+#: src/layer/marker/TextInput.js:937
 msgid "the Help tab"
 msgstr "karta Nápověda"
 
-#: src/layer/marker/TextInput.js:907
+#: src/layer/marker/TextInput.js:937
 msgid "the View menu"
 msgstr "nabídka Zobrazit"
 
-#: src/layer/tile/CanvasTileLayer.js:352
+#: src/layer/tile/CanvasTileLayer.js:353
 msgid "Online Editor"
 msgstr "Online editor"
 
-#: src/layer/tile/CanvasTileLayer.js:1559
+#: src/layer/tile/CanvasTileLayer.js:1551
 msgid "This document links to files in a folder the app may not read."
 msgstr ""
 "Tento dokument je propojen se soubory ve složce, ke které aplikace nemusí "
 "mít přístup."
 
-#: src/layer/tile/CanvasTileLayer.js:1560
+#: src/layer/tile/CanvasTileLayer.js:1552
 msgid "Allow access"
 msgstr "Povolit přístup"
 
-#: src/layer/tile/CanvasTileLayer.js:1586
+#: src/layer/tile/CanvasTileLayer.js:1578
 msgid "%1 started recording changes for all users."
 msgstr "Uživatel %1 zapnul zaznamenávání změn pro všechny uživatele."
 
-#: src/layer/tile/CanvasTileLayer.js:1587
+#: src/layer/tile/CanvasTileLayer.js:1579
 msgid "Recording changes was started for all users."
 msgstr "Bylo zapnuto zaznamenávání změn pro všechny uživatele."
 
-#: src/layer/tile/CanvasTileLayer.js:1589
+#: src/layer/tile/CanvasTileLayer.js:1581
 msgid "Your changes are tracked now."
 msgstr "Vaše změny se nyní sledují."
 
-#: src/layer/tile/CanvasTileLayer.js:1675
+#: src/layer/tile/CanvasTileLayer.js:1667
 msgid "Functions"
 msgstr "Funkce"
 
-#: src/layer/tile/CanvasTileLayer.js:2063
+#: src/layer/tile/CanvasTileLayer.js:2065
 msgid "Named Range"
 msgstr "Pojmenovaná oblast"
 
-#: src/layer/tile/CanvasTileLayer.js:4328
+#: src/layer/tile/CanvasTileLayer.js:4348
 msgid "No Comments"
 msgstr "Bez komentářů"
 
@@ -10599,15 +10820,15 @@ msgstr "Následující kombinací zobrazíte další možnosti:"
 msgid "Close popup to ignore paste special"
 msgstr "Zavřením okna operaci „vložit jinak“ ignorujete"
 
-#: src/map/Map.js:227
+#: src/map/Map.js:228
 msgid "Initializing..."
 msgstr "Inicializace…"
 
-#: src/map/Map.js:627 src/map/Map.js:630 src/map/Map.js:633 src/map/Map.js:636
+#: src/map/Map.js:645 src/map/Map.js:648 src/map/Map.js:651 src/map/Map.js:654
 msgid "Last saved:"
 msgstr "Naposledy uloženo:"
 
-#: src/map/Map.js:1176
+#: src/map/Map.js:1200
 msgid "Please wait..."
 msgstr "Počkejte..."
 
@@ -10639,16 +10860,16 @@ msgid ""
 msgstr ""
 "Soubor typu: {0} nelze nahrát na server, protože tento soubor je prázdný"
 
-#: src/map/handler/Map.FileInserter.js:400
-#: src/map/handler/Map.FileInserter.js:497
+#: src/map/handler/Map.FileInserter.js:405
+#: src/map/handler/Map.FileInserter.js:499
 msgid "Uploading..."
 msgstr "Nahrávání…"
 
-#: src/map/handler/Map.FileInserter.js:436
+#: src/map/handler/Map.FileInserter.js:438
 msgid "Uploading file to server failed with status: {0}"
 msgstr "Nahrávání souboru na server se nepodařilo se stavem: {0}"
 
-#: src/map/handler/Map.FileInserter.js:468
+#: src/map/handler/Map.FileInserter.js:470
 msgid "Failed to read the selected file."
 msgstr "Nepodařilo se načíst vybraný soubor."
 
@@ -10657,22 +10878,22 @@ msgid "Print dialog"
 msgstr "Dialogové okno Tisk"
 
 #: src/map/handler/Map.SlideShow.js:59
-#: src/slideshow/SlideShowPresenter.ts:1605
+#: src/slideshow/SlideShowPresenter.ts:1647
 msgid "Empty Slide Show"
 msgstr "Prázdná prezentace"
 
 #: src/map/handler/Map.SlideShow.js:60
-#: src/slideshow/SlideShowPresenter.ts:1606
+#: src/slideshow/SlideShowPresenter.ts:1648
 msgid "All slides are hidden."
 msgstr "Všechny snímky jsou skryté."
 
 #: src/map/handler/Map.SlideShow.js:175
-#: src/slideshow/SlideShowPresenter.ts:1633
+#: src/slideshow/SlideShowPresenter.ts:1675
 msgid "Windowed Presentation Blocked"
 msgstr "Prezentace v okně zablokována"
 
 #: src/map/handler/Map.SlideShow.js:176
-#: src/slideshow/SlideShowPresenter.ts:1635
+#: src/slideshow/SlideShowPresenter.ts:1677
 msgid ""
 "Presentation was blocked. Please allow pop-ups in your browser. This lets "
 "slide shows to be displayed in separated windows, allowing for easy screen "
@@ -10687,12 +10908,12 @@ msgid "Windowed Presentation: "
 msgstr "Prezentace v okně: "
 
 #: src/map/handler/Map.SlideShow.js:210
-#: src/slideshow/SlideShowPresenter.ts:1254
+#: src/slideshow/SlideShowPresenter.ts:1296
 msgid "Presenting in another window"
 msgstr "Prezentace probíhá v jiném okně"
 
 #: src/map/handler/Map.SlideShow.js:211
-#: src/slideshow/SlideShowPresenter.ts:1437
+#: src/slideshow/SlideShowPresenter.ts:1479
 msgid "Close Presentation"
 msgstr "Zavřít prezentaci"
 
@@ -10705,22 +10926,22 @@ msgid "End Presentation"
 msgstr "Ukončit prezentaci"
 
 #: src/map/handler/Map.SlideShow.js:303
-#: src/slideshow/SlideShowPresenter.ts:1620
+#: src/slideshow/SlideShowPresenter.ts:1662
 msgid "Already presenting"
 msgstr "Už se prezentuje"
 
 #: src/map/handler/Map.SlideShow.js:304
-#: src/slideshow/SlideShowPresenter.ts:1621
+#: src/slideshow/SlideShowPresenter.ts:1663
 msgid "You are already presenting this document"
 msgstr "Tento dokument se už prezentuje"
 
 #: src/map/handler/Map.SlideShow.js:314
-#: src/slideshow/SlideShowPresenter.ts:1661
+#: src/slideshow/SlideShowPresenter.ts:1703
 msgid "Presentation disabled"
 msgstr "Prezentace zakázána"
 
 #: src/map/handler/Map.SlideShow.js:315
-#: src/slideshow/SlideShowPresenter.ts:1662
+#: src/slideshow/SlideShowPresenter.ts:1704
 msgid "Presentation mode has been disabled for this document"
 msgstr "Režim prezentace byl pro tento dokument zakázán"
 
@@ -10753,61 +10974,61 @@ msgstr "Zadejte název souboru"
 msgid "Creating copy..."
 msgstr "Vytváření kopie…"
 
-#: src/map/handler/Map.Welcome.js:140
+#: src/map/handler/Map.Welcome.js:157
 msgid "Welcome Dialog"
 msgstr "Dialogové okno Vítejte"
 
-#: src/map/handler/Map.Settings.ts:422 src/map/handler/Map.Settings.ts:441
+#: src/map/handler/Map.Settings.ts:423 src/map/handler/Map.Settings.ts:442
 msgid "Settings saved. Add an API key to use the AI assistant."
 msgstr "Nastavení uloženo. Chcete-li používat asistenta AI, přidejte klíč API."
 
-#: src/map/handler/Map.Settings.ts:427 src/map/handler/Map.Settings.ts:446
+#: src/map/handler/Map.Settings.ts:428 src/map/handler/Map.Settings.ts:447
 msgid "Settings saved"
 msgstr "Nastavení uloženo"
 
-#: src/slideshow/engine/SlideShowHandler.ts:118
+#: src/slideshow/engine/SlideShowHandler.ts:119
 msgid "First"
 msgstr "První"
 
-#: src/slideshow/engine/SlideShowHandler.ts:119
+#: src/slideshow/engine/SlideShowHandler.ts:120
 msgid "Skip All"
 msgstr "Přeskočit vše"
 
-#: src/slideshow/engine/SlideShowHandler.ts:120
+#: src/slideshow/engine/SlideShowHandler.ts:121
 msgid "First Slide"
 msgstr "První snímek"
 
-#: src/slideshow/engine/SlideShowHandler.ts:121
+#: src/slideshow/engine/SlideShowHandler.ts:122
 #: src/slideshow/PresenterConsole.js:32
 msgid "Next Slide"
 msgstr "Následující snímek"
 
-#: src/slideshow/engine/SlideShowHandler.ts:122
+#: src/slideshow/engine/SlideShowHandler.ts:123
 msgid "Previous Slide"
 msgstr "Předchozí snímek"
 
-#: src/slideshow/engine/SlideShowHandler.ts:123
+#: src/slideshow/engine/SlideShowHandler.ts:124
 msgid "Last Slide"
 msgstr "Poslední snímek"
 
-#: src/slideshow/engine/SlideShowHandler.ts:124
-#: src/slideshow/SlideShowPresenter.ts:1038
+#: src/slideshow/engine/SlideShowHandler.ts:125
+#: src/slideshow/SlideShowPresenter.ts:1057
 msgid "End Show"
 msgstr "Ukončit prezentaci"
 
-#: src/slideshow/engine/SlideShowHandler.ts:126
+#: src/slideshow/engine/SlideShowHandler.ts:127
 msgid "Resumed"
 msgstr "Obnoveno"
 
-#: src/slideshow/engine/SlideShowHandler.ts:401
+#: src/slideshow/engine/SlideShowHandler.ts:402
 msgid "Animation: {0}, {1}"
 msgstr "Animace: {0}, {1}"
 
-#: src/slideshow/engine/SlideShowHandler.ts:405
+#: src/slideshow/engine/SlideShowHandler.ts:406
 msgid "Animation: {0}"
 msgstr "Animace: {0}"
 
-#: src/slideshow/engine/SlideShowHandler.ts:558
+#: src/slideshow/engine/SlideShowHandler.ts:559
 msgid "Transition: {0}"
 msgstr "Přechod: {0}"
 
@@ -10815,14 +11036,14 @@ msgstr "Přechod: {0}"
 msgid "Pause... ( %SECONDS% )"
 msgstr "Pozastaveno… (%SECONDS%)"
 
-#: src/slideshow/PresenterConsole.js:35 src/slideshow/PresenterConsole.js:1229
-#: src/slideshow/SlideShowPresenter.ts:1074
-#: src/slideshow/SlideShowPresenter.ts:1088
+#: src/slideshow/PresenterConsole.js:35 src/slideshow/PresenterConsole.js:1230
+#: src/slideshow/SlideShowPresenter.ts:1093
+#: src/slideshow/SlideShowPresenter.ts:1107
 msgid "Disable Animations"
 msgstr "Zakázat animace"
 
 #: src/slideshow/PresenterConsole.js:38
-#: src/slideshow/SlideShowPresenter.ts:1104
+#: src/slideshow/SlideShowPresenter.ts:1123
 msgid "Exchange"
 msgstr "Zaměnit"
 
@@ -10862,28 +11083,28 @@ msgstr "Náhled následujícího snímku"
 msgid "Preview Slide {1}"
 msgstr "Náhled snímku {1}"
 
-#: src/slideshow/PresenterConsole.js:847
+#: src/slideshow/PresenterConsole.js:848
 msgid "You are leaving the presentation."
 msgstr "Opouštíte prezentaci."
 
-#: src/slideshow/PresenterConsole.js:848
+#: src/slideshow/PresenterConsole.js:849
 msgid "The link is not valid."
 msgstr "Odkaz není platný."
 
-#: src/slideshow/PresenterConsole.js:1228
-#: src/slideshow/SlideShowPresenter.ts:1087
+#: src/slideshow/PresenterConsole.js:1229
+#: src/slideshow/SlideShowPresenter.ts:1106
 msgid "Enable Animations"
 msgstr "Povolit animace"
 
-#: src/slideshow/PresenterConsole.js:1640
+#: src/slideshow/PresenterConsole.js:1641
 msgid "Slide {0} of {1}"
 msgstr "Snímek {0} z {1}"
 
-#: src/slideshow/PresenterConsole.js:1711
+#: src/slideshow/PresenterConsole.js:1712
 msgid "No Notes"
 msgstr "Bez poznámek"
 
-#: src/slideshow/PresenterConsole.js:1823
+#: src/slideshow/PresenterConsole.js:1824
 msgid "Repeat in %n second"
 msgid_plural "Repeat in %n seconds"
 msgstr[0] "Opakovat za %n sekundu"
@@ -10891,28 +11112,28 @@ msgstr[1] "Opakovat za %n sekundy"
 msgstr[2] "Opakovat za %n sekundy"
 msgstr[3] "Opakovat za %n sekund"
 
-#: src/slideshow/PresenterConsole.js:1830
-#: src/slideshow/SlideShowPresenter.ts:828
+#: src/slideshow/PresenterConsole.js:1831
+#: src/slideshow/SlideShowPresenter.ts:847
 msgid "Click to exit presentation..."
 msgstr "Prezentaci ukončíte kliknutím…"
 
-#: src/slideshow/SlideShowPresenter.ts:307
+#: src/slideshow/SlideShowPresenter.ts:322
 msgid "%1 is presenting"
 msgstr ""
 
-#: src/slideshow/SlideShowPresenter.ts:1000
+#: src/slideshow/SlideShowPresenter.ts:1019
 msgid "You are on the first slide"
 msgstr "Nacházíte se na prvním snímku"
 
-#: src/slideshow/SlideShowPresenter.ts:1008
+#: src/slideshow/SlideShowPresenter.ts:1027
 msgid "Waiting for presenter to advance"
 msgstr "Čeká se na změnu od přednášejícího"
 
-#: src/slideshow/SlideShowPresenter.ts:1862
+#: src/slideshow/SlideShowPresenter.ts:1904
 msgid "Stop Following"
 msgstr "Ukončit sledování"
 
-#: src/slideshow/SlideShowPresenter.ts:1867
+#: src/slideshow/SlideShowPresenter.ts:1909
 msgid "Follow Presenter"
 msgstr "Sledovat přednášejícího"
 
@@ -11061,12 +11282,12 @@ msgid "Collabora Office Welcome"
 msgstr "Vítejte v aplikaci Collabora Office"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
-msgid "Explore The New {coolversion}"
-msgstr "Seznamte se s novou verzí {coolversion}"
+msgid "Explore The New {productname}"
+msgstr ""
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
-msgid "Collabora Office Development Edition"
-msgstr "Collabora Office Development Edition"
+msgid "{productname}"
+msgstr ""
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 msgid ""
@@ -11082,41 +11303,34 @@ msgstr ""
 "href=\"https://www.collaboraoffice.com/solutions/collabora-office-android-"
 "ios/\">aplikace</a> jsou také k dispozici pro mobilní platformy."
 
-#: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:33-7
-msgid "Discover All The Changes"
-msgstr "Prohlédněte si všechny změny"
-
-#: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:35-7
+#: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:30-7
+#, fuzzy
 msgid ""
 "Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">release notes</a> and "
-"learn all about: The latest Collabora Office Development Edition, aimed at "
-"home users and small teams."
+"learn all about the latest {productname}, aimed at home users and small "
+"teams."
 msgstr ""
 "Přečtěte si <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">poznámky k vydání</a>, "
 "kde se dozvíte vše o nejnovějším vydání aplikace Collabora Office "
 "Development Edition, určené domácím uživatelům a malým kolektivům."
 
-#: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:44-7
-msgid "Get Involved"
-msgstr "Zapojte se"
+#: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:35-7
+msgid "www.collaboraoffice.org"
+msgstr ""
 
-#: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:45-7
-msgid "https://www.collaboraoffice.org/"
-msgstr "https://www.collaboraoffice.org/"
-
-#: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:46-7
+#: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:36-7
+#, fuzzy
 msgid ""
-"Are you interested in contributing but don’t know where to start? Head over "
+"Are you interested in contributing but don't know where to start? Head over "
 "to the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.org/post/build-code/\">step-by-step instructions</a> "
-"and build CODE from scratch. You can also help out with <a "
-"target=\"_blank\" rel=\"noopener\" href=\"https://www.collaboraoffice.org/"
-"post/translate/\">translations</a> or by <a target=\"_blank\" "
-"rel=\"noopener\" href=\"https://www.collaboraoffice.org/post/filebugs/"
-"\">filing a bug report</a> with all the essential steps on how to reproduce "
-"it."
+"and build {productname}. You can also help out with <a target=\"_blank\" "
+"rel=\"noopener\" href=\"https://www.collaboraoffice.org/post/translate/"
+"\">translations</a> or by <a target=\"_blank\" rel=\"noopener\" "
+"href=\"https://www.collaboraoffice.org/post/filebugs/\">filing a bug "
+"report</a>."
 msgstr ""
 "Chcete se zapojit, ale nevíte, kde začít? Podle <a target=\"_blank\" "
 "rel=\"noopener\" href=\"https://www.collaboraoffice.org/post/build-code/\">"
@@ -11126,7 +11340,7 @@ msgstr ""
 "href=\"https://www.collaboraoffice.org/post/filebugs/\">nahlášením chyby</a> "
 "včetně všech podstatných kroků k jejímu zopakování."
 
-#: welcome/welcome.html%2Bhtml.body.div.div:51-5
+#: welcome/welcome.html%2Bhtml.body.div.div.div:41-5
 msgid ""
 "<a id=\"slide-1-indicator\" class=\"active\" href=\"#slide-1\" data-"
 "translate=\"true\">1</a> <a id=\"slide-2-indicator\" href=\"#slide-2\" data-"
@@ -11137,3 +11351,28 @@ msgstr ""
 "translate=\"true\">1</a> <a id=\"slide-2-indicator\" href=\"#slide-2\" data-"
 "translate=\"true\">2</a> <a id=\"slide-3-indicator\" href=\"#slide-3\" data-"
 "translate=\"true\">3</a>"
+
+#~ msgid "Compare Changes"
+#~ msgstr "Porovnat změny"
+
+#~ msgid "Original design"
+#~ msgstr "Původní vzhled"
+
+#~ msgid "Keep original design"
+#~ msgstr "Zachovat původní vzhled"
+
+#~ msgid ""
+#~ "You can no longer edit this document. Its security label was changed. "
+#~ "Please open it again to view it."
+#~ msgstr ""
+#~ "Tento dokument již nemůžete upravovat. Jeho bezpečnostní štítek byl změněn. "
+#~ "Chcete-li jej zobrazit, znovu jej otevřete."
+
+#~ msgid "Explore The New {coolversion}"
+#~ msgstr "Seznamte se s novou verzí {coolversion}"
+
+#~ msgid "Collabora Office Development Edition"
+#~ msgstr "Collabora Office Development Edition"
+
+#~ msgid "https://www.collaboraoffice.org/"
+#~ msgstr "https://www.collaboraoffice.org/"

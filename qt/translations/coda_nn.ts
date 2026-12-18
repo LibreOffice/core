@@ -20,8 +20,24 @@
         <translation>Lagra dokument</translation>
     </message>
     <message>
+        <source>Save As</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>This folder holds the drafts and is cleaned up automatically. Choose another location.</source>
         <translation>Denne mappa inneheld kladdane og vert rydda automatisk. Vel ein annan stad.</translation>
+    </message>
+    <message>
+        <source>The document is open under this name. To save it as %1, choose another name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The document is open under this name. Choose another name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The name ends in .%1, but the document is saved as %2. Choose a name ending in .%3.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Cannot open remote document</source>
@@ -64,56 +80,25 @@
         <translation>Klarte ikkje oppretta eit nytt dokument frå denne malen.</translation>
     </message>
     <message>
+        <source>The file %1 does not exist.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>These files do not exist:
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>File Not Found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>New Document Error</source>
         <translation>Feil ved nytt dokument</translation>
     </message>
     <message>
         <source>Could not create a new document.</source>
         <translation>Klarte ikkje oppretta eit nytt dokument.</translation>
-    </message>
-    <message>
-        <source>ODF text document (.odt)</source>
-        <translation>ODF-tekstdokument (.odt)</translation>
-    </message>
-    <message>
-        <source>Rich Text (.rtf)</source>
-        <translation>Rik tekst (.rtf)</translation>
-    </message>
-    <message>
-        <source>Word Document (.docx)</source>
-        <translation>Word-dokument (.docx)</translation>
-    </message>
-    <message>
-        <source>Word 2003 Document (.doc)</source>
-        <translation>Word 2003-dokument (.doc)</translation>
-    </message>
-    <message>
-        <source>ODF spreadsheet (.ods)</source>
-        <translation>ODF-rekneark (.ods)</translation>
-    </message>
-    <message>
-        <source>Excel Spreadsheet (.xlsx)</source>
-        <translation>Excel-rekneark (.xlsx)</translation>
-    </message>
-    <message>
-        <source>Excel 2003 Spreadsheet (.xls)</source>
-        <translation>Excel 2003-rekneark (.xls)</translation>
-    </message>
-    <message>
-        <source>ODF presentation (.odp)</source>
-        <translation>ODF-presentasjon (.odp)</translation>
-    </message>
-    <message>
-        <source>PowerPoint Presentation (.pptx)</source>
-        <translation>PowerPoint-presentasjon (.pptx)</translation>
-    </message>
-    <message>
-        <source>PowerPoint 2003 Presentation (.ppt)</source>
-        <translation>PowerPoint 2003-presentasjon (.ppt)</translation>
-    </message>
-    <message>
-        <source>ODF drawing (.odg)</source>
-        <translation>ODF-teikning (.odg)</translation>
     </message>
     <message>
         <source>Print Document</source>
@@ -282,6 +267,10 @@
     <message>
         <source>Document not opened</source>
         <translation>Dokumentet vart ikkje opna</translation>
+    </message>
+    <message>
+        <source>The page shows a second frame from the document&apos;s server, so the document was not opened.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>The editor frame went to another site before the server&apos;s editor could start.</source>

@@ -4,50 +4,6 @@
 <context>
     <name>QObject</name>
     <message>
-        <source>ODF text document (.odt)</source>
-        <translation>Dokumen teks ODF (.odt)</translation>
-    </message>
-    <message>
-        <source>Rich Text (.rtf)</source>
-        <translation>Teks Kaya (.rtf)</translation>
-    </message>
-    <message>
-        <source>Word Document (.docx)</source>
-        <translation>Dokumen Word (.docx)</translation>
-    </message>
-    <message>
-        <source>Word 2003 Document (.doc)</source>
-        <translation>Dokumen Word 2003 (.doc)</translation>
-    </message>
-    <message>
-        <source>ODF spreadsheet (.ods)</source>
-        <translation>Lembar kerja ODF (.ods)</translation>
-    </message>
-    <message>
-        <source>Excel Spreadsheet (.xlsx)</source>
-        <translation>Lembar Kerja Excel (.xlsx)</translation>
-    </message>
-    <message>
-        <source>Excel 2003 Spreadsheet (.xls)</source>
-        <translation>Lembar Kerja Excel 2003 (.xls)</translation>
-    </message>
-    <message>
-        <source>ODF presentation (.odp)</source>
-        <translation>Presentasi ODF (.odp)</translation>
-    </message>
-    <message>
-        <source>PowerPoint Presentation (.pptx)</source>
-        <translation>Presentasi PowerPoint (.pptx)</translation>
-    </message>
-    <message>
-        <source>PowerPoint 2003 Presentation (.ppt)</source>
-        <translation>Presentasi PowerPoint 2003 (.ppt)</translation>
-    </message>
-    <message>
-        <source>ODF drawing (.odg)</source>
-        <translation>Gambar ODF (.odg)</translation>
-    </message>
-    <message>
         <source>Print Document</source>
         <translation>Cetak Dokumen</translation>
     </message>
@@ -136,6 +92,22 @@
         <translation>server Collabora Office for Web</translation>
     </message>
     <message>
+        <source>Save As</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The document is open under this name. To save it as %1, choose another name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The document is open under this name. Choose another name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The name ends in .%1, but the document is saved as %2. Choose a name ending in .%3.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Add Template</source>
         <translation type="unfinished"></translation>
     </message>
@@ -182,6 +154,19 @@
     <message>
         <source>Could not create a new document from this template.</source>
         <translation>Tidak dapat membuat dokumen baru dari templat ini.</translation>
+    </message>
+    <message>
+        <source>The file %1 does not exist.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>These files do not exist:
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>File Not Found</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>New Document Error</source>
@@ -281,6 +266,10 @@
     </message>
     <message>
         <source>Document not opened</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The page shows a second frame from the document&apos;s server, so the document was not opened.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

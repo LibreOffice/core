@@ -4,50 +4,6 @@
 <context>
     <name>QObject</name>
     <message>
-        <source>ODF text document (.odt)</source>
-        <translation>ODF 文本文档 (.odt)</translation>
-    </message>
-    <message>
-        <source>Rich Text (.rtf)</source>
-        <translation>富文本格式 (.rtf)</translation>
-    </message>
-    <message>
-        <source>Word Document (.docx)</source>
-        <translation>Word 文档 (.docx)</translation>
-    </message>
-    <message>
-        <source>Word 2003 Document (.doc)</source>
-        <translation>Word 2003 文档 (.doc)</translation>
-    </message>
-    <message>
-        <source>ODF spreadsheet (.ods)</source>
-        <translation>ODF 电子表格 (.ods)</translation>
-    </message>
-    <message>
-        <source>Excel Spreadsheet (.xlsx)</source>
-        <translation>Excel 电子表格 (.xlsx)</translation>
-    </message>
-    <message>
-        <source>Excel 2003 Spreadsheet (.xls)</source>
-        <translation>Excel 2003 电子表格 (.xls)</translation>
-    </message>
-    <message>
-        <source>ODF presentation (.odp)</source>
-        <translation>ODF 演示文稿 (.odp)</translation>
-    </message>
-    <message>
-        <source>PowerPoint Presentation (.pptx)</source>
-        <translation>PowerPoint 演示文稿 (.pptx)</translation>
-    </message>
-    <message>
-        <source>PowerPoint 2003 Presentation (.ppt)</source>
-        <translation>PowerPoint 2003 演示文稿 (.ppt)</translation>
-    </message>
-    <message>
-        <source>ODF drawing (.odg)</source>
-        <translation>ODF 绘图 (.odg)</translation>
-    </message>
-    <message>
         <source>Print Document</source>
         <translation>打印文档</translation>
     </message>
@@ -136,6 +92,22 @@
         <translation>Collabora Office for Web 服务器</translation>
     </message>
     <message>
+        <source>Save As</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The document is open under this name. To save it as %1, choose another name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The document is open under this name. Choose another name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The name ends in .%1, but the document is saved as %2. Choose a name ending in .%3.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Add Template</source>
         <translation type="unfinished"></translation>
     </message>
@@ -182,6 +154,19 @@
     <message>
         <source>Could not create a new document from this template.</source>
         <translation>无法使用此模板新建文档</translation>
+    </message>
+    <message>
+        <source>The file %1 does not exist.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>These files do not exist:
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>File Not Found</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>New Document Error</source>
@@ -281,6 +266,10 @@
     </message>
     <message>
         <source>Document not opened</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The page shows a second frame from the document&apos;s server, so the document was not opened.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
