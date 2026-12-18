@@ -228,13 +228,6 @@ static void lcl_handleTextField( const uno::Reference< beans::XPropertySet >& rx
     }
 }
 
-static StyleSheetEntryPtr lcl_getParent(StyleSheetEntryPtr pEntry, StyleSheetTablePtr pStyleSheet)
-{
-    if (!pEntry->m_sBaseStyleIdentifier.isEmpty())
-        return pStyleSheet->FindStyleSheetByISTD(pEntry->m_sBaseStyleIdentifier);
-    return nullptr;
-}
-
 /**
  Very similar to DomainMapper_Impl::GetPropertyFromStyleSheet
  It is focused on paragraph properties search in current & parent stylesheet entries.
@@ -259,13 +252,7 @@ static cpo::uno::Any lcl_GetPropertyFromParaStyleSheetNoNum(PropertyIds eId, Sty
             }
         }
         //search until the property is set or no parent is available
-        StyleSheetEntryPtr pNewEntry = lcl_getParent(pEntry, rStyleSheet);
-        SAL_WARN_IF(pEntry == pNewEntry, "writerfilter.dmapper", "circular loop in style hierarchy?");
-
-        if (pEntry == pNewEntry) //fdo#49587
-            break;
-
-        pEntry = std::move(pNewEntry);
+        pEntry = rStyleSheet->FindBaseStyle(pEntry);
     }
     return cpo::uno::Any();
 }
@@ -1686,14 +1673,7 @@ cpo::uno::Any DomainMapper_Impl::GetPropertyFromStyleSheet(PropertyIds eId, cons
             }
         }
         //search until the property is set or no parent is available
-        StyleSheetEntryPtr pNewEntry = lcl_getParent(pEntry, GetStyleSheetTable());
-
-        SAL_WARN_IF( pEntry == pNewEntry, "writerfilter.dmapper", "circular loop in style hierarchy?");
-
-        if (pEntry == pNewEntry) //fdo#49587
-            break;
-
-        pEntry = std::move(pNewEntry);
+        pEntry = GetStyleSheetTable()->FindBaseStyle(pEntry);
     }
     // not found in style, try the document's DocDefault properties
     if ( bDocDefaults && bPara )
@@ -2020,16 +2000,13 @@ DomainMapper_Impl::MakeFrameProperties(const ParagraphProperties& rProps)
         // A paragraph's properties come from direct formatting or somewhere in the style hierarchy
         std::vector<const ParagraphProperties*> vProps;
         vProps.emplace_back(&rProps);
-        sal_Int8 nSafetyLimit = 16;
         StyleSheetEntryPtr pStyle
             = GetStyleSheetTable()->FindStyleSheetByConvertedStyleName(rProps.GetParaStyleName());
-        while (nSafetyLimit-- && pStyle && pStyle->m_pProperties)
+        while (pStyle && pStyle->m_pProperties)
         {
             vProps.emplace_back(&pStyle->m_pProperties->props());
-            assert(pStyle->m_sBaseStyleIdentifier != pStyle->m_sStyleName);
-            pStyle = lcl_getParent(pStyle, GetStyleSheetTable());
+            pStyle = GetStyleSheetTable()->FindBaseStyle(pStyle);
         }
-        SAL_WARN_IF(!nSafetyLimit, "writerfilter.dmapper", "Inheritance loop likely: early exit");
 
 
         sal_Int32 nWidth = -1;
@@ -2285,9 +2262,8 @@ static sal_Int32 lcl_getListId(const StyleSheetEntryPtr& rEntry, const StyleShee
     if (nListId >= 0)
         return nListId;
 
-    const StyleSheetEntryPtr pParent = lcl_getParent(rEntry, rStyleTable);
-    // No such parent style or loop in the style hierarchy.
-    if (!pParent || pParent == rEntry)
+    const StyleSheetEntryPtr pParent = rStyleTable->FindBaseStyle(rEntry);
+    if (!pParent)
         return -1;
 
     return lcl_getListId(pParent, rStyleTable);
@@ -2324,9 +2300,8 @@ sal_Int16 DomainMapper_Impl::GetListLevel(const StyleSheetEntryPtr& pEntry,
     if (nListLevel >= 0)
         return nListLevel;
 
-    const StyleSheetEntryPtr pParent = lcl_getParent(pEntry, GetStyleSheetTable());
-    // No such parent style or loop in the style hierarchy.
-    if (!pParent || pParent == pEntry)
+    const StyleSheetEntryPtr pParent = GetStyleSheetTable()->FindBaseStyle(pEntry);
+    if (!pParent)
         return -1;
 
     return GetListLevel(pParent);
@@ -2489,7 +2464,7 @@ void DomainMapper_Impl::finishParagraph( const ParagraphPropertyMapPtr& pParaCon
                 = [&pEntry, pStyleSheetTable = GetStyleSheetTable()](PropertyIds id)
             {
                 auto p = pEntry->m_pProperties->getProperty(id);
-                auto parent = lcl_getParent(pEntry, pStyleSheetTable);
+                auto parent = pStyleSheetTable->FindBaseStyle(pEntry);
                 // Stop on the para style that defines the listId. It is the last one with priority.
                 bool bCheckParent = pEntry->m_pProperties->props().GetListId() == -1;
                 while (!p && bCheckParent && parent && parent->m_pProperties)
@@ -2497,10 +2472,9 @@ void DomainMapper_Impl::finishParagraph( const ParagraphPropertyMapPtr& pParaCon
                     p = parent->m_pProperties->getProperty(id);
                     if (!p)
                     {
-                        // guaranteed not to loop infinitely since isNumberingViaStyle
                         bCheckParent = parent->m_pProperties->props().GetListId() == -1;
                         if (bCheckParent)
-                            parent = lcl_getParent(parent, pStyleSheetTable);
+                            parent = pStyleSheetTable->FindBaseStyle(parent);
                     }
                 }
                 return p;
