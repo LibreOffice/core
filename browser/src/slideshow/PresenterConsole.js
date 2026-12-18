@@ -698,6 +698,7 @@ class PresenterConsole {
 		elem.style.fontWeight = '600';
 		elem.style.whiteSpace = 'nowrap';
 		elem.style.marginLeft = 'auto';
+		elem.style.paddingLeft = '0.5em';
 		elem.style.color = window
 			.getComputedStyle(document.documentElement)
 			.getPropertyValue('--color-text-light');
