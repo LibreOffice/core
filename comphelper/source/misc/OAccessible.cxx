@@ -206,15 +206,11 @@ css::uno::Reference<css::accessibility::XAccessibleRelationSet>
 Locale SAL_CALL OAccessible::getLocale()
 {
     // simply ask the parent
-    Reference< XAccessible > xParent = getAccessibleParent();
-    Reference< XAccessibleContext > xParentContext;
-    if ( xParent.is() )
-        xParentContext = xParent->getAccessibleContext();
-
-    if ( !xParentContext.is() )
+    rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
+    if (!pParent.is())
         throw IllegalAccessibleComponentStateException( OUString(), *this );
 
-    return xParentContext->getLocale();
+    return pParent->getLocale();
 }
 
 std::unordered_map<OUString, OUString> OAccessible::implGetExtendedAttributes() { return {}; }
