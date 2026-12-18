@@ -3014,6 +3014,7 @@ img.ui-combobox-value-preview {
 	flex: 1 1 auto;
 	max-height: 150px;
 	min-height: 0;
+	min-width: 0;
 	/* Count the padding into the stretched width, so the list ends
 	   at its container's edge and its vertical scrollbar stays fully visible. */
 	box-sizing: border-box;
