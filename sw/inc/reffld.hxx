@@ -154,6 +154,10 @@ public:
 
     void                SetExpand( const OUString& rStr );
 
+    SW_DLLPUBLIC bool GetCategoryTextRange(const SwTextNode& rTextNd, sal_Int32 nNumStart,
+                                           SwRootFrame const* pLayout, sal_Int32& rCatStart,
+                                           sal_Int32& rCatEnd) const;
+
     /// Get/set sub type.
     SW_DLLPUBLIC ReferencesSubtype GetSubType() const;
     SW_DLLPUBLIC void SetSubType( ReferencesSubtype n );

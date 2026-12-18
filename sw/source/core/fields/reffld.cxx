@@ -19,6 +19,7 @@
 
 #include <com/sun/star/text/ReferenceFieldPart.hpp>
 #include <com/sun/star/text/ReferenceFieldSource.hpp>
+#include <o3tl/string_view.hxx>
 #include <o3tl/unreachable.hxx>
 #include <unotools/localedatawrapper.hxx>
 #include <unotools/charclass.hxx>
@@ -488,6 +489,73 @@ static void FilterText(OUString & rText, LanguageType const eLang,
     }
 }
 
+bool SwGetRefField::GetCategoryTextRange(const SwTextNode& rTextNd, sal_Int32 nNumStart,
+                                         SwRootFrame const* pLayout, sal_Int32& rCatStart,
+                                         sal_Int32& rCatEnd) const
+{
+    const OUString aText = rTextNd.GetText();
+    const OUString aCategory = m_sSetRefName.toString();
+    rCatStart = aText.indexOf(aCategory);
+    if (rCatStart >= 0)
+    {
+        rCatEnd = rCatStart + aCategory.getLength();
+        return true;
+    }
+
+    rCatStart = -1;
+    rCatEnd = -1;
+
+    // The model uses the current UI name for the field type; only the file has the programmatic
+    // name. Keep the translated caption label when the document was written under another UI.
+    // lcl_InsertLabel assigns the category name as the caption paragraph style.
+    // UNO also permits CategoryAndNumber on non-sequence references.
+    // FindAnchor() may leave nNumStart at -1; keep the inferred range length nonnegative.
+    if (m_nSubType != ReferencesSubtype::SequenceField || nNumStart <= 0
+        || rTextNd.GetTextColl()->GetName() != UIName(aCategory))
+        return false;
+
+    rCatStart = aText.lastIndexOf(CH_TXTATR_NEWLINE, nNumStart) + 1;
+    rCatEnd = nNumStart;
+
+    // Skip leading characters that expand to nothing or whitespace, such as inline anchors.
+    while (rCatStart < rCatEnd)
+    {
+        const OUString aLeadingCharacter = rTextNd.GetExpandText(
+            pLayout, rCatStart, 1, false, false, false, ExpandMode::HideDeletions);
+        if (!o3tl::trim(aLeadingCharacter).empty())
+            break;
+        ++rCatStart;
+    }
+
+    if (rCatStart == rCatEnd)
+    {
+        rCatStart = -1;
+        rCatEnd = -1;
+        return false;
+    }
+
+    const OUString aVisibleCaption = rTextNd.GetExpandText(
+        pLayout, rCatStart, rCatEnd - rCatStart, false, false, false, ExpandMode::HideDeletions);
+    CharClass aCharClass(LanguageTag(rTextNd.GetLang(rCatStart)));
+    bool bHasLetter = false;
+    for (sal_Int32 nPos = 0; nPos < aVisibleCaption.getLength();)
+    {
+        if (aCharClass.isLetter(aVisibleCaption, nPos))
+        {
+            bHasLetter = true;
+            break;
+        }
+        aVisibleCaption.iterateCodePoints(&nPos);
+    }
+    if (!bHasLetter)
+    {
+        rCatStart = -1;
+        rCatEnd = -1;
+        return false;
+    }
+    return true;
+}
+
 // #i81002# - parameter <pFieldTextAttr> added
 void SwGetRefField::UpdateField( const SwTextField* pFieldTextAttr, SwFrame* pFrame )
 {
@@ -528,11 +596,10 @@ void SwGetRefField::UpdateField(const SwTextField* pFieldTextAttr, SwFrame* pFra
         return;
     }
 
-    // where is the category name (e.g. "Illustration")?
-    const OUString aText = pTextNd->GetText();
-    const sal_Int32 nCatStart = aText.indexOf(m_sSetRefName.toString());
-    const bool bHasCat = nCatStart>=0;
-    const sal_Int32 nCatEnd = bHasCat ? nCatStart + m_sSetRefName.toString().getLength() : -1;
+    const OUString& aText = pTextNd->GetText();
+    sal_Int32 nCatStart = -1;
+    sal_Int32 nCatEnd = -1;
+    const bool bHasCat = GetCategoryTextRange(*pTextNd, nNumStart, pLayout, nCatStart, nCatEnd);
 
     // length of the referenced text
     const sal_Int32 nLen = aText.getLength();

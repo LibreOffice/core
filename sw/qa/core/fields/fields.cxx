@@ -9,6 +9,7 @@
 
 #include <com/sun/star/text/XParagraphCursor.hpp>
 #include <reffld.hxx>
+#include <IDocumentFieldsAccess.hxx>
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/container/XIndexAccess.hpp>
@@ -35,12 +36,21 @@
 #include <sal/types.h>
 #include <swmodeltestbase.hxx>
 
+#include <com/sun/star/lang/XMultiServiceFactory.hpp>
+#include <com/sun/star/text/TextContentAnchorType.hpp>
+#include <com/sun/star/text/XTextContent.hpp>
 #include <com/sun/star/text/XTextDocument.hpp>
 #include <com/sun/star/text/XTextFieldsSupplier.hpp>
 #include <comphelper/propertyvalue.hxx>
 
 #include <authfld.hxx>
+#include <chpfld.hxx>
+#include <docufld.hxx>
+#include <expfld.hxx>
+#include <hintids.hxx>
+#include <ndtxt.hxx>
 #include <docsh.hxx>
+#include <numrule.hxx>
 #include <rootfrm.hxx>
 #include <wrtsh.hxx>
 
@@ -54,7 +64,79 @@ public:
         : SwModelTestBase(u"/sw/qa/core/fields/data/"_ustr)
     {
     }
+
+    void setParagraphStyle(sal_Int32 nParagraph, const OUString& rStyle)
+    {
+        uno::Reference<beans::XPropertySet> xParagraph(getParagraph(nParagraph),
+                                                       uno::UNO_QUERY_THROW);
+        xParagraph->setPropertyValue(u"ParaStyleName"_ustr, uno::Any(rStyle));
+    }
 };
+
+bool InsertSequenceField(SwWrtShell& rWrtShell, const OUString& rCategory)
+{
+    auto* pSeqType
+        = static_cast<SwSetExpFieldType*>(rWrtShell.GetFieldType(SwFieldIds::SetExp, rCategory));
+    if (!pSeqType)
+        return false;
+
+    SwSetExpField aSeqField(pSeqType, u""_ustr, SVX_NUM_ARABIC);
+    return rWrtShell.InsertField2(aSeqField);
+}
+
+bool InsertCategoryAndNumberReference(SwWrtShell& rWrtShell, const OUString& rCategory,
+                                      sal_uInt16 nSequence = 0,
+                                      RefFieldFormat eFormat = RefFieldFormat::CategoryAndNumber)
+{
+    auto* pRefType = static_cast<SwGetRefFieldType*>(rWrtShell.GetFieldType(0, SwFieldIds::GetRef));
+    if (!pRefType)
+        return false;
+
+    SwGetRefField aRefField(pRefType, SwMarkName(rCategory), u""_ustr,
+                            ReferencesSubtype::SequenceField, nSequence, sal_uInt16(0), eFormat);
+    return rWrtShell.InsertField2(aRefField);
+}
+
+void UpdateFields(SwDoc& rDoc)
+{
+    rDoc.getIDocumentFieldsAccess().UpdateExpFields(nullptr, true);
+    rDoc.getIDocumentFieldsAccess().UpdateRefFields();
+}
+
+SwGetRefField* GetCurrentReference(SwWrtShell& rWrtShell)
+{
+    rWrtShell.Left(SwCursorSkipMode::Chars, /*bSelect=*/false, 1, /*bBasicCall=*/false);
+    auto* pReference = dynamic_cast<SwGetRefField*>(
+        SwCursorShell::GetFieldAtCursor(rWrtShell.GetCursor(), /*bIncludeInputFieldAtStart=*/true));
+    rWrtShell.Right(SwCursorSkipMode::Chars, /*bSelect=*/false, 1, /*bBasicCall=*/false);
+    return pReference;
+}
+
+void InsertAndAssertCategoryAndNumberReference(SwWrtShell& rWrtShell, SwDoc& rDoc,
+                                               const OUString& rCategory, const OUString& rExpected,
+                                               sal_uInt16 nSequence = 0,
+                                               RefFieldFormat eFormat
+                                               = RefFieldFormat::CategoryAndNumber)
+{
+    rWrtShell.SplitNode();
+    CPPUNIT_ASSERT(InsertCategoryAndNumberReference(rWrtShell, rCategory, nSequence, eFormat));
+    UpdateFields(rDoc);
+
+    auto* pReference = GetCurrentReference(rWrtShell);
+    CPPUNIT_ASSERT(pReference);
+    CPPUNIT_ASSERT_EQUAL(rExpected, pReference->GetPar2());
+}
+
+void SetFirstOutlineLevelToArabic(SwDoc& rDoc)
+{
+    SwNumRule* pOutlineRule = rDoc.GetOutlineNumRule();
+    CPPUNIT_ASSERT(pOutlineRule);
+
+    SwNumFormat aFormat(pOutlineRule->Get(0));
+    aFormat.SetNumberingType(SVX_NUM_ARABIC);
+    aFormat.SetStart(1);
+    pOutlineRule->Set(0, aFormat);
+}
 
 CPPUNIT_TEST_FIXTURE(Test, testAuthorityTooltip)
 {
@@ -114,6 +196,220 @@ CPPUNIT_TEST_FIXTURE(Test, testURL)
         CPPUNIT_ASSERT(e.Message.indexOf("HyperLinkURL") != -1);
         CPPUNIT_ASSERT_EQUAL(sal_Int16(1), e.ArgumentPosition);
     }
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testTdf44451LocalizedCategoryAndNumber)
+{
+    // The loaded model field type has the English UI name; only the file keeps the
+    // programmatic name, while the caption retains its Spanish UI label.
+    createSwDoc("tdf44451-comment-40.odt");
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    CPPUNIT_ASSERT(pWrtShell);
+    pWrtShell->SttEndDoc(false);
+    pWrtShell->SplitNode();
+    CPPUNIT_ASSERT(InsertCategoryAndNumberReference(*pWrtShell, u"Illustration"_ustr));
+    UpdateFields(*getSwDoc());
+
+    auto* pReference = GetCurrentReference(*pWrtShell);
+    CPPUNIT_ASSERT(pReference);
+    CPPUNIT_ASSERT_EQUAL(u"Ilustración 1"_ustr, pReference->GetPar2());
+
+    saveAndReload(TestFilter::ODT);
+    pWrtShell = getSwDocShell()->GetWrtShell();
+    CPPUNIT_ASSERT(pWrtShell);
+    pWrtShell->SttEndDoc(false);
+    pReference = GetCurrentReference(*pWrtShell);
+    CPPUNIT_ASSERT(pReference);
+    CPPUNIT_ASSERT_EQUAL(u"Ilustración 1"_ustr, pReference->GetPar2());
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testTdf44451LocalizedCategoryAndNumberEdges)
+{
+    createSwDoc();
+    SwDoc* pDoc = getSwDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    CPPUNIT_ASSERT(pDoc);
+    CPPUNIT_ASSERT(pWrtShell);
+
+    // Number first after an inline image and a line break: the scan must stop at the break.
+    uno::Reference<lang::XMultiServiceFactory> xFactory(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<text::XTextDocument> xTextDocument(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<text::XText> xText = xTextDocument->getText();
+    uno::Reference<text::XTextCursor> xTextCursor = xText->createTextCursor();
+    uno::Reference<text::XTextContent> xImage(
+        xFactory->createInstance(u"com.sun.star.text.TextGraphicObject"_ustr),
+        uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xImageProperties(xImage, uno::UNO_QUERY_THROW);
+    xImageProperties->setPropertyValue(u"AnchorType"_ustr,
+                                       uno::Any(text::TextContentAnchorType_AS_CHARACTER));
+    xText->insertTextContent(xTextCursor, xImage, false);
+    xTextCursor->gotoEnd(false);
+    xText->insertControlCharacter(xTextCursor, text::ControlCharacter::LINE_BREAK, false);
+    pWrtShell->SttEndDoc(false);
+    CPPUNIT_ASSERT(InsertSequenceField(*pWrtShell, u"Illustration"_ustr));
+    pWrtShell->Insert(u": test"_ustr);
+    SwTextNode* pCaption = pWrtShell->GetCursor()->GetPointNode().GetTextNode();
+    CPPUNIT_ASSERT(pCaption);
+    CPPUNIT_ASSERT(pCaption->GetTextAttrForCharAt(0, RES_TXTATR_FLYCNT));
+    CPPUNIT_ASSERT(pCaption->GetText().indexOf(CH_TXTATR_NEWLINE) >= 0);
+    setParagraphStyle(1, u"Illustration"_ustr);
+    CPPUNIT_ASSERT_EQUAL(u"Illustration"_ustr, pCaption->GetTextColl()->GetName().toString());
+    InsertAndAssertCategoryAndNumberReference(*pWrtShell, *pDoc, u"Illustration"_ustr, u"1"_ustr);
+
+    // The formula AutoText case "(<seq Text>)" outside a caption stays number only.
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"("_ustr);
+    CPPUNIT_ASSERT(InsertSequenceField(*pWrtShell, u"Text"_ustr));
+    pWrtShell->Insert(u")"_ustr);
+    SwTextNode* pFormula = pWrtShell->GetCursor()->GetPointNode().GetTextNode();
+    CPPUNIT_ASSERT(pFormula);
+    CPPUNIT_ASSERT(pFormula->GetTextColl()->GetName().toString() != u"Text"_ustr);
+    InsertAndAssertCategoryAndNumberReference(*pWrtShell, *pDoc, u"Text"_ustr, u"1"_ustr);
+
+    // A field in the label is part of the translated caption: “Tabla 1-1”.
+    SetFirstOutlineLevelToArabic(*pDoc);
+    pWrtShell->SplitNode();
+    setParagraphStyle(5, u"Heading 1"_ustr);
+    pWrtShell->Insert(u"Chapter"_ustr);
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"Tabla "_ustr);
+    auto* pChapterType = static_cast<SwChapterFieldType*>(
+        pDoc->getIDocumentFieldsAccess().GetSysFieldType(SwFieldIds::Chapter));
+    CPPUNIT_ASSERT(pChapterType);
+    SwChapterField aChapterField(pChapterType);
+    CPPUNIT_ASSERT(pWrtShell->InsertField2(aChapterField));
+    pWrtShell->Insert(u"-"_ustr);
+    CPPUNIT_ASSERT(InsertSequenceField(*pWrtShell, u"Table"_ustr));
+    pWrtShell->Insert(u" details"_ustr);
+    setParagraphStyle(6, u"Table"_ustr);
+    SwTextNode* pTableCaption = pWrtShell->GetCursor()->GetPointNode().GetTextNode();
+    CPPUNIT_ASSERT(pTableCaption);
+    CPPUNIT_ASSERT_EQUAL(u"Table"_ustr, pTableCaption->GetTextColl()->GetName().toString());
+    InsertAndAssertCategoryAndNumberReference(*pWrtShell, *pDoc, u"Table"_ustr, u"Tabla 1-1"_ustr);
+    // Other reference formats still return their own portion of that caption.
+    InsertAndAssertCategoryAndNumberReference(*pWrtShell, *pDoc, u"Table"_ustr, u"details"_ustr, 0,
+                                              RefFieldFormat::CaptionText);
+
+    // Comment anchors inside the label are removed when the range is expanded.
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"Dib"_ustr);
+    auto* pPostItType = static_cast<SwPostItFieldType*>(
+        pDoc->getIDocumentFieldsAccess().GetSysFieldType(SwFieldIds::Postit));
+    CPPUNIT_ASSERT(pPostItType);
+    DateTime aDate(DateTime::SYSTEM);
+    SwPostItField aComment(pPostItType, u"Author"_ustr, u"Comment"_ustr, u"AB"_ustr,
+                           SwMarkName(u"Comment"_ustr), aDate);
+    CPPUNIT_ASSERT(pWrtShell->InsertField2(aComment));
+    pWrtShell->Insert(u"ujo "_ustr);
+    CPPUNIT_ASSERT(InsertSequenceField(*pWrtShell, u"Drawing"_ustr));
+    setParagraphStyle(9, u"Drawing"_ustr);
+    InsertAndAssertCategoryAndNumberReference(*pWrtShell, *pDoc, u"Drawing"_ustr, u"Dibujo 1"_ustr);
+
+    // Existing category text is taken from its actual position, not paragraph start.
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"prefix Figure "_ustr);
+    CPPUNIT_ASSERT(InsertSequenceField(*pWrtShell, u"Figure"_ustr));
+    setParagraphStyle(11, u"Figure"_ustr);
+    InsertAndAssertCategoryAndNumberReference(*pWrtShell, *pDoc, u"Figure"_ustr, u"Figure 1"_ustr);
+
+    // Text on the previous line must not become a label for a number-first caption.
+    pWrtShell->SplitNode();
+    uno::Reference<text::XTextCursor> xBoundaryCursor = xText->createTextCursor();
+    xBoundaryCursor->gotoEnd(false);
+    xText->insertString(xBoundaryCursor, u"Earlier line "_ustr, false);
+    uno::Reference<text::XTextContent> xSecondImage(
+        xFactory->createInstance(u"com.sun.star.text.TextGraphicObject"_ustr),
+        uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xSecondImageProperties(xSecondImage, uno::UNO_QUERY_THROW);
+    xSecondImageProperties->setPropertyValue(u"AnchorType"_ustr,
+                                             uno::Any(text::TextContentAnchorType_AS_CHARACTER));
+    xText->insertTextContent(xBoundaryCursor, xSecondImage, false);
+    xBoundaryCursor->gotoEnd(false);
+    xText->insertControlCharacter(xBoundaryCursor, text::ControlCharacter::LINE_BREAK, false);
+    pWrtShell->SttEndDoc(false);
+    CPPUNIT_ASSERT(InsertSequenceField(*pWrtShell, u"Illustration"_ustr));
+    pWrtShell->Insert(u": test"_ustr);
+    setParagraphStyle(13, u"Illustration"_ustr);
+    InsertAndAssertCategoryAndNumberReference(*pWrtShell, *pDoc, u"Illustration"_ustr, u"2"_ustr,
+                                              1);
+
+    // A comment anchor and spaces alone do not form a visible caption label.
+    pWrtShell->SplitNode();
+    SwPostItField aCommentOnly(pPostItType, u"Author"_ustr, u"Comment"_ustr, u"AB"_ustr,
+                               SwMarkName(u"CommentOnly"_ustr), aDate);
+    CPPUNIT_ASSERT(pWrtShell->InsertField2(aCommentOnly));
+    pWrtShell->Insert(u" "_ustr);
+    CPPUNIT_ASSERT(InsertSequenceField(*pWrtShell, u"Drawing"_ustr));
+    setParagraphStyle(15, u"Drawing"_ustr);
+    InsertAndAssertCategoryAndNumberReference(*pWrtShell, *pDoc, u"Drawing"_ustr, u"2"_ustr, 1);
+
+    // A number at position zero stays number-only in a caption-style paragraph.
+    pWrtShell->SplitNode();
+    CPPUNIT_ASSERT(InsertSequenceField(*pWrtShell, u"Illustration"_ustr));
+    pWrtShell->Insert(u": test"_ustr);
+    SwTextNode* pZeroStartCaption = pWrtShell->GetCursor()->GetPointNode().GetTextNode();
+    CPPUNIT_ASSERT(pZeroStartCaption);
+    CPPUNIT_ASSERT(pZeroStartCaption->GetTextAttrForCharAt(0, RES_TXTATR_FIELD));
+    setParagraphStyle(17, u"Illustration"_ustr);
+    InsertAndAssertCategoryAndNumberReference(*pWrtShell, *pDoc, u"Illustration"_ustr, u"3"_ustr,
+                                              2);
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testTdf44451PunctuationOnlyLabel)
+{
+    createSwDoc();
+    SwDoc* pDoc = getSwDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    CPPUNIT_ASSERT(pDoc);
+    CPPUNIT_ASSERT(pWrtShell);
+
+    pWrtShell->Insert(u"("_ustr);
+    CPPUNIT_ASSERT(InsertSequenceField(*pWrtShell, u"Text"_ustr));
+    pWrtShell->Insert(u")"_ustr);
+
+    SwTextNode* pCaption = pWrtShell->GetCursor()->GetPointNode().GetTextNode();
+    CPPUNIT_ASSERT(pCaption);
+    setParagraphStyle(1, u"Text"_ustr);
+    CPPUNIT_ASSERT_EQUAL(u"Text"_ustr, pCaption->GetTextColl()->GetName().toString());
+
+    // A matching caption style does not make punctuation-only text a label.
+    InsertAndAssertCategoryAndNumberReference(*pWrtShell, *pDoc, u"Text"_ustr, u"1"_ustr);
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testTdf44451LeadingBlankBeforeTranslatedLabel)
+{
+    createSwDoc();
+    SwDoc* pDoc = getSwDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    CPPUNIT_ASSERT(pDoc);
+    CPPUNIT_ASSERT(pWrtShell);
+
+    uno::Reference<lang::XMultiServiceFactory> xFactory(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<text::XTextDocument> xTextDocument(mxComponent, uno::UNO_QUERY_THROW);
+    uno::Reference<text::XText> xText = xTextDocument->getText();
+    uno::Reference<text::XTextCursor> xTextCursor = xText->createTextCursor();
+    uno::Reference<text::XTextContent> xImage(
+        xFactory->createInstance(u"com.sun.star.text.TextGraphicObject"_ustr),
+        uno::UNO_QUERY_THROW);
+    uno::Reference<beans::XPropertySet> xImageProperties(xImage, uno::UNO_QUERY_THROW);
+    xImageProperties->setPropertyValue(u"AnchorType"_ustr,
+                                       uno::Any(text::TextContentAnchorType_AS_CHARACTER));
+    xText->insertTextContent(xTextCursor, xImage, false);
+    xTextCursor->gotoEnd(false);
+    xText->insertString(xTextCursor, u" Ilustración "_ustr, false);
+
+    pWrtShell->SttEndDoc(false);
+    CPPUNIT_ASSERT(InsertSequenceField(*pWrtShell, u"Illustration"_ustr));
+    pWrtShell->Insert(u": test"_ustr);
+
+    SwTextNode* pCaption = pWrtShell->GetCursor()->GetPointNode().GetTextNode();
+    CPPUNIT_ASSERT(pCaption);
+    CPPUNIT_ASSERT(pCaption->GetTextAttrForCharAt(0, RES_TXTATR_FLYCNT));
+    setParagraphStyle(1, u"Illustration"_ustr);
+    CPPUNIT_ASSERT_EQUAL(u"Illustration"_ustr, pCaption->GetTextColl()->GetName().toString());
+
+    InsertAndAssertCategoryAndNumberReference(*pWrtShell, *pDoc, u"Illustration"_ustr,
+                                              u"Ilustración 1"_ustr);
 }
 
 CPPUNIT_TEST_FIXTURE(Test, testTdf143424)
