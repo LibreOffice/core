@@ -403,7 +403,7 @@ bool ScViewFunc::CopyToClipSingleRange( ScDocument* pClipDoc, const ScRangeList&
     // and lose the 'if' above
     aClipParam.setSourceDocID( rDoc.GetDocumentID() );
 
-    if (ScDocShell* pObjectShell = rDoc.GetDocumentShell())
+    if (ScDocShell* pObjectShell = GetViewData().GetDocShell())
     {
         // Copy document properties from pObjectShell to pClipDoc (to its clip options, as it has no object shell).
         uno::Reference<util::XCloneable> xCloneable(pObjectShell->getDocProperties(), uno::UNO_QUERY_THROW);
@@ -439,7 +439,7 @@ bool ScViewFunc::CopyToClipSingleRange( ScDocument* pClipDoc, const ScRangeList&
     if ( pSysClipDoc )
     {
         ScDrawLayer::SetGlobalDrawPersist(nullptr);
-        ScGlobal::SetClipDocName( rDoc.GetDocumentShell()->GetTitle( SFX_TITLE_FULLNAME ) );
+        ScGlobal::SetClipDocName( GetViewData().GetDocShell()->GetTitle( SFX_TITLE_FULLNAME ) );
     }
     pClipDoc->ExtendMerge( aCopyRange, true );
 

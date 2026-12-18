@@ -1542,7 +1542,7 @@ CPPUNIT_TEST_FIXTURE(ScUiCalcTest, testTdf157897_duplicated_print_ranges)
 
     // Reload all links and check if the print range was not duplicated
     const auto initialPrintRange = pDoc->GetPrintRange(nFirstTab, nPos);
-    pDoc->GetDocumentShell()->ReloadAllLinks();
+    getScDocShell()->ReloadAllLinks();
 
     // Without the fix in place, the print range in the linked tab will be duplicated
     CPPUNIT_ASSERT_EQUAL(initialPrintRange, pDoc->GetPrintRange(nFirstTab, nPos));

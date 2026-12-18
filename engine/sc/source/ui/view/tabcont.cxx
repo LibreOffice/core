@@ -347,9 +347,8 @@ void ScTabControl::Select()
 
 void ScTabControl::UpdateInputContext()
 {
-    ScDocument& rDoc = rViewData.GetDocument();
     WinBits nStyle = GetStyle();
-    if (rDoc.GetDocumentShell()->IsReadOnly())
+    if (rViewData.GetDocShell()->IsReadOnly())
         // no insert sheet tab for readonly doc.
         SetStyle(nStyle & ~WB_INSERTTAB);
     else

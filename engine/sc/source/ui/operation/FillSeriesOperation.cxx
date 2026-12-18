@@ -176,7 +176,7 @@ bool FillSeriesOperation::runImplementation()
             else
                 nProgCount = aSourceArea.aEnd.Row() - aSourceArea.aStart.Row() + 1;
             nProgCount *= nCount;
-            ScProgress aProgress(rDoc.GetDocumentShell(), ScResId(STR_FILL_SERIES_PROGRESS),
+            ScProgress aProgress(&mrDocShell, ScResId(STR_FILL_SERIES_PROGRESS),
                                  nProgCount, true);
 
             rDoc.Fill(aSourceArea.aStart.Col(), aSourceArea.aStart.Row(), aSourceArea.aEnd.Col(),

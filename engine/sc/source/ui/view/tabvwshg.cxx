@@ -79,7 +79,7 @@ void ScTabViewShell::InsertURLButton( const OUString& rName, const OUString& rUR
 
     xPropSet->setPropertyValue(u"Label"_ustr, cpo::uno::Any(rName) );
 
-    OUString aTmp = INetURLObject::GetAbsURL( rDoc.GetDocumentShell()->GetMedium()->GetBaseURL(), rURL );
+    OUString aTmp = INetURLObject::GetAbsURL( rViewData.GetDocShell()->GetMedium()->GetBaseURL(), rURL );
     xPropSet->setPropertyValue(u"TargetURL"_ustr, cpo::uno::Any(aTmp) );
 
     if( !rTarget.isEmpty() )

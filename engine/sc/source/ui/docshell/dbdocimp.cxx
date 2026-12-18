@@ -544,7 +544,7 @@ bool ScDBDocFunc::DoImport( SCTAB nTab, const ScImportParam& rParam,
 
             sal_uLong nProgCount = nFormulaCols;
             nProgCount *= nEndRow-rParam.nRow1-1;
-            ScProgress aProgress( rDoc.GetDocumentShell(),
+            ScProgress aProgress( &rDocShell,
                     ScResId(STR_FILL_SERIES_PROGRESS), nProgCount, true );
 
             rDoc.Fill( nEndCol+1, rParam.nRow1+1, nEndCol+nFormulaCols, rParam.nRow1+1,
@@ -565,7 +565,7 @@ bool ScDBDocFunc::DoImport( SCTAB nTab, const ScImportParam& rParam,
 
 
         // tdf#117436 - adjust row height to accommodate potential multiline cells
-        rDoc.GetDocumentShell()->AdjustRowHeight(rParam.nRow1, nEndRow, nTab);
+        rDocShell.AdjustRowHeight(rParam.nRow1, nEndRow, nTab);
 
         // update database range
         pDBData->SetImportParam( rParam );

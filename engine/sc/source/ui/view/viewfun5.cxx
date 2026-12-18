@@ -458,7 +458,7 @@ bool ScViewFunc::PasteLink( const uno::Reference<datatransfer::XTransferable>& r
         // uses Calc A1 syntax even when another formula syntax is specified
         // in the UI.
         EnterMatrix("='"
-            + ScGlobal::GetAbsDocName(sTopic, GetViewData().GetDocument().GetDocumentShell())
+            + ScGlobal::GetAbsDocName(sTopic, GetViewData().GetDocShell())
             + "'#" + sItem
                 , ::formula::FormulaGrammar::GRAM_NATIVE);
         return true;

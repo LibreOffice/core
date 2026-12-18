@@ -659,7 +659,7 @@ bool ScXMLImportWrapper::ExportToComponent(const uno::Reference<cpo::uno::XCompo
             // old stream is still in this file's storage - open read-only
 
             // #i106854# use the document's storage directly, without a temporary SfxMedium
-            uno::Reference<embed::XStorage> xTmpStorage = rDoc.GetDocumentShell()->GetStorage();
+            uno::Reference<embed::XStorage> xTmpStorage = mrDocShell.GetStorage();
             uno::Reference<io::XStream> xSrcStream;
             uno::Reference<io::XInputStream> xSrcInput;
 
@@ -734,7 +734,7 @@ bool ScXMLImportWrapper::Export(bool bStylesOnly)
     OUString sFileName;
     if (pMedium)
         sFileName = pMedium->GetName();
-    ScDocShell* pObjSh = rDoc.GetDocumentShell();
+    ScDocShell* pObjSh = &mrDocShell;
     cpo::uno::Sequence<beans::PropertyValue> aDescriptor( comphelper::InitPropertySequence({
             { u"FileName"_ustr, cpo::uno::Any(sFileName) }
         }));

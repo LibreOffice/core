@@ -264,7 +264,7 @@ bool QueryOperation::runImplementation()
 
                 sal_uLong nProgCount = nFormulaCols;
                 nProgCount *= aLocalParam.nRow2 - nFStartY;
-                ScProgress aProgress(rDoc.GetDocumentShell(), ScResId(STR_FILL_SERIES_PROGRESS),
+                ScProgress aProgress(&mrDocShell, ScResId(STR_FILL_SERIES_PROGRESS),
                                      nProgCount, true);
 
                 rDoc.Fill(aLocalParam.nCol2 + 1, nFStartY, aLocalParam.nCol2 + nFormulaCols,

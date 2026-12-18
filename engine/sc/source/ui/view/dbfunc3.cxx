@@ -2076,7 +2076,7 @@ void ScDBFunc::SetDataPilotDetails(bool bShow, const OUString* pNewDimensionName
 void ScDBFunc::ShowDataPilotSourceData( ScDPObject& rDPObj, const Sequence<sheet::DataPilotFieldFilter>& rFilters )
 {
     ScDocument& rDoc = GetViewData().GetDocument();
-    if (rDoc.GetDocumentShell()->IsReadOnly())
+    if (GetViewData().GetDocShell()->IsReadOnly())
     {
         ErrorMessage(STR_READONLYERR);
         return;

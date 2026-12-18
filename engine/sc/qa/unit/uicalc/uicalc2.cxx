@@ -1992,7 +1992,7 @@ CPPUNIT_TEST_FIXTURE(ScUiCalcTest2, testcommand_SetOptimalColumnWidth)
     auto nWidthD = pDoc->GetColWidth(3, 0);
     auto nWidthE = pDoc->GetColWidth(4, 0);
 
-    auto pViewShell = pDoc->GetDocumentShell()->GetBestViewShell();
+    auto pViewShell = getScDocShell()->GetBestViewShell();
 
     // Select C1:E2:
     pViewShell->GetViewData().GetMarkData().SetMarkArea(ScRange(2, 0, 0, 4, 1, 0));

@@ -4234,7 +4234,7 @@ bool ScInputHandler::IsModalMode( const SfxObjectShell& rDocSh )
 {
     // References to unnamed document; that doesn't work
     return bFormulaMode && pRefViewSh
-            && pRefViewSh->GetViewData().GetDocument().GetDocumentShell() != &rDocSh
+            && pRefViewSh->GetViewData().GetDocShell() != &rDocSh
             && !rDocSh.HasName();
 }
 

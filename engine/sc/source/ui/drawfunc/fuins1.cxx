@@ -255,7 +255,7 @@ static void lcl_InsertMedia( const OUString& rMediaURL, bool bApi,
     else
     {
         uno::Reference<frame::XModel> const xModel(
-                rData.GetDocument().GetDocumentShell()->GetModel());
+                rData.GetDocShell()->GetModel());
         bool const bRet = ::avmedia::EmbedMedia(xModel, rMediaURL, realURL);
         if (!bRet) { return; }
     }

@@ -612,7 +612,7 @@ void ScUndoAutoFill::Redo()
     else
         nProgCount = aSource.aEnd.Row() - aSource.aStart.Row() + 1;
     nProgCount *= nCount;
-    ScProgress aProgress( rDoc.GetDocumentShell(),
+    ScProgress aProgress( &rDocShell,
             ScResId(STR_FILL_SERIES_PROGRESS), nProgCount, true );
 
     rDoc.Fill( aSource.aStart.Col(), aSource.aStart.Row(),
