@@ -197,47 +197,47 @@
     </message>
     <message>
         <source>Signing in to %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>Aanmelden op %1…</translation>
     </message>
     <message>
         <source>%1 asks for a user name and password.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 vraagt om een gebruikersnaam en wachtwoord.</translation>
     </message>
     <message>
         <source>Not secure: the connection is not encrypted.</source>
-        <translation type="unfinished"></translation>
+        <translation>Niet beveiligd: de verbinding is niet versleuteld.</translation>
     </message>
     <message>
         <source>Sign in - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Aanmelden - %1</translation>
     </message>
     <message>
         <source>User name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Gebruikersnaam:</translation>
     </message>
     <message>
         <source>Password:</source>
-        <translation type="unfinished"></translation>
+        <translation>Wachtwoord:</translation>
     </message>
     <message>
         <source>Changes not saved</source>
-        <translation type="unfinished"></translation>
+        <translation>Wijzigingen niet opgeslagen</translation>
     </message>
     <message>
         <source>The document closed before your latest changes could reach the server. They are still here. Save them on this computer, then upload the file to the server.</source>
-        <translation type="unfinished"></translation>
+        <translation>Het document is gesloten voordat uw laatste wijzigingen het server konden bereiken. Ze zijn nog steeds hier. Sla ze op deze computer op en upload vervolgens het bestand naar de server.</translation>
     </message>
     <message>
         <source>Save Locally...</source>
-        <translation type="unfinished"></translation>
+        <translation>Lokaal opslaan…</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished">Sluiten</translation>
+        <translation>Sluiten</translation>
     </message>
     <message>
         <source>Don&apos;t show again</source>
-        <translation type="unfinished"></translation>
+        <translation>Niet meer tonen</translation>
     </message>
     <message>
         <source>Account not opened</source>
@@ -245,131 +245,131 @@
     </message>
     <message>
         <source>%1 redirected to %2, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 werd doorgestuurd naar %2, dus het account is niet geopend.</translation>
     </message>
     <message>
         <source>The sign-in to %1 was cancelled, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>De aanmelding bij %1 is geannuleerd, dus het account is niet geopend.</translation>
     </message>
     <message>
         <source>Window not opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Venster niet geopend</translation>
     </message>
     <message>
         <source>A page asked to open a window, but the request could not be confirmed as coming from %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Een pagina vroeg om een venster te openen, maar het verzoek kon niet worden bevestigd als afkomstig van %1.</translation>
     </message>
     <message>
         <source>Content from another site, shown on %1, asked to open a window.</source>
-        <translation type="unfinished"></translation>
+        <translation>Inhoud van een andere site, weergegeven op %1, heeft gevraagd om een venster te openen.</translation>
     </message>
     <message>
         <source>The editor asked to open a window, which a document from %1 cannot open yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>De editor vroeg om een venster te openen, dat een document van %1 nog niet kan openen.</translation>
     </message>
     <message>
         <source>Downloading %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>Downloaden %1…</translation>
     </message>
     <message>
         <source>Download failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Download mislukt</translation>
     </message>
     <message>
         <source>%1 could not be downloaded.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 kon niet worden gedownload.</translation>
     </message>
     <message>
         <source>Document not opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Document niet geopend</translation>
     </message>
     <message>
         <source>The editor frame went to another site before the server&apos;s editor could start.</source>
-        <translation type="unfinished"></translation>
+        <translation>Het bewerkerscherm ging naar een andere site voordat de server&apos;s editor kon starten.</translation>
     </message>
     <message>
         <source>The document from %1 was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Het document van %1 werd niet geopend.</translation>
     </message>
     <message>
         <source>%1 does not allow editing in %2, so the document is open in the server&apos;s own editor. To edit documents from %1 in %2, ask the server&apos;s administrator to allow that (client_document_loading.enable in coolwsd.xml).</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 staat bewerken in %2 niet toe, dus het document is geopend in de eigen editor van de server. Om documenten van %1 in %2 te bewerken, vraag de beheerder van de server om dat toe te staan (client_document_loading.enable in coolwsd.xml).</translation>
     </message>
     <message>
         <source>This version of %2 is too old to edit documents from %1, so the document is open in the server&apos;s own editor. To edit documents from %1 in %2, update your copy of %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Deze versie van %2 is te oud om documenten van %1 te bewerken, dus het document wordt geopend in de eigen editor van de server. Om documenten van %1 in %2 te bewerken, niet u uw kopie van %2 bijwerken.</translation>
     </message>
     <message>
         <source>%1 runs a version of Collabora Office for Web that does not support editing in %2, so the document is open in the server&apos;s own editor.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 draait een versie van Collabora Office voor het web die bewerken in %2 niet ondersteunt, dus het document is geopend in de eigen editor van de server.</translation>
     </message>
     <message>
         <source>Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Opties</translation>
     </message>
     <message>
         <source>%1 Document Recovery</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 Documentherstel</translation>
     </message>
     <message>
         <source>%1 could not finish recovering the documents you were working on. Click &apos;Recover Selected&apos; to recover the selected documents and discard the others, or click &apos;Discard All&apos; to discard all of them.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 kon het herstellen van de documenten waaraan u werkte niet voltooien. Klik op &apos;Geselecteerd herstellen&apos; om de geselecteerde documenten te herstellen en de overige te verwijderen, of klik op &apos;Alles verwijderen&apos; om ze allemaal te verwijderen.</translation>
     </message>
     <message>
         <source>Recover Selected</source>
-        <translation type="unfinished"></translation>
+        <translation>Gefeliciteerd herstellen</translation>
     </message>
     <message>
         <source>Discard All</source>
-        <translation type="unfinished"></translation>
+        <translation>Alles verwijderen</translation>
     </message>
     <message>
         <source>Are you sure you want to discard all the documents?</source>
-        <translation type="unfinished"></translation>
+        <translation>Weet u zeker dat u alle documenten wilt weggooien?</translation>
     </message>
     <message>
         <source>Are you sure you want to discard the documents that are not selected?</source>
-        <translation type="unfinished"></translation>
+        <translation>Weet u zeker dat u de documenten die niet zijn geselecteerd wilt verwijderen?</translation>
     </message>
     <message>
         <source>Document Recovery</source>
-        <translation type="unfinished"></translation>
+        <translation>Documentherstel</translation>
     </message>
     <message>
         <source>Saving documents</source>
-        <translation type="unfinished"></translation>
+        <translation>Documenten opslaan</translation>
     </message>
     <message>
         <source>The editor frame loaded a page from another site.</source>
-        <translation type="unfinished"></translation>
+        <translation>Het bewerkingsvenster heeft een pagina van een andere site geladen.</translation>
     </message>
     <message>
         <source>Address not opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Adres niet geopend</translation>
     </message>
     <message>
         <source>Only web addresses open in the browser. This one starts with &quot;%1:&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Alleen webadressen worden in de browser geopend. Deze begint met &quot;%1:&quot;.</translation>
     </message>
     <message>
         <source>%1 asks for a user name and password, and it is not the account&apos;s site. Sign in anyway?</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 vraagt om een gebruikersnaam en wachtwoord, en het is niet de site van het account. Toch aanmelden?</translation>
     </message>
     <message>
         <source>The sign-in was cancelled, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>De aanmelding werd geannuleerd, dus het account is niet geopend.</translation>
     </message>
     <message>
         <source>The sign-in failed, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>De aanmelding is mislukt, dus het account is niet geopend.</translation>
     </message>
     <message>
         <source>The web view for %1 could not be started, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>De webweergave voor %1 kon niet worden gestart, dus het account is niet geopend.</translation>
     </message>
     <message>
         <source>The WebView2 runtime is too old to open %1, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>De WebView2-runtime is te oud om %1 te openen, dus het account is niet geopend.</translation>
     </message>
 </context>
 <context>
@@ -387,7 +387,7 @@
     <message>
         <source>The Start page is already open</source>
         <extracomment>Tooltip of the + button at the end of the tab strip while the Start page is the active tab</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>De startpagina is al open</translation>
     </message>
     <message>
         <source>(untitled)</source>
@@ -402,17 +402,17 @@
     <message>
         <source>Minimize</source>
         <extracomment>Tooltip of the button that minimizes the window</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Minimaliseren</translation>
     </message>
     <message>
         <source>Maximize</source>
         <extracomment>Tooltip of the button that maximizes the window</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Maximaliseren</translation>
     </message>
     <message>
         <source>Restore</source>
         <extracomment>Tooltip of the button that brings a maximized window back to its size</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Herstellen</translation>
     </message>
     <message>
         <source>Close</source>

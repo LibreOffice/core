@@ -8,17 +8,17 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 19:31+0100\n"
-"PO-Revision-Date: 2026-12-11 13:00+0000\n"
+"PO-Revision-Date: 2026-12-12 15:26+0000\n"
 "Last-Translator: Stephan Paternotte <stephan-"
 "p@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/collabora-online/"
 "collabora-ui/nl/>\n"
-"Language: \n"
+"Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.2.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -733,7 +733,7 @@ msgstr "Afdrukken"
 #: src/control/backstage/CloudProviderKinds.ts:65
 #: src/control/backstage/CloudProviderKinds.ts:160
 msgid "Other"
-msgstr "Overig"
+msgstr "Andere"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:867
 #: src/control/Control.NotebookbarImpress.js:872
@@ -5702,15 +5702,15 @@ msgstr "Lokale multimedia..."
 
 #: src/control/Control.Menubar.ts:569
 msgid "Record"
-msgstr ""
+msgstr "Opnemen"
 
 #: src/control/Control.Menubar.ts:570
 msgid "Camera..."
-msgstr ""
+msgstr "Camera…"
 
 #: src/control/Control.Menubar.ts:571
 msgid "Audio..."
-msgstr ""
+msgstr "Audio…"
 
 #: src/control/Control.Menubar.ts:573
 msgid "Background Video..."
@@ -7615,9 +7615,8 @@ msgid "Select all slides"
 msgstr "Alle dia's selecteren"
 
 #: src/control/Control.SlideImportPane.tsx:1754
-#, fuzzy
 msgid "Deselect all slides"
-msgstr "Alle dia's selecteren"
+msgstr "Alle dia's deselecteren"
 
 #: src/control/Control.SlideImportPane.tsx:1769
 msgid "Link whole presentation"
@@ -7772,51 +7771,61 @@ msgid ""
 "Access to the camera or the microphone is blocked. Allow it in the browser "
 "site settings and try again."
 msgstr ""
+"Toegang tot de camera of microfoon is geblokkeerd. Sta dit toe in de "
+"instellingen van de browser voor deze site en probeer het opnieuw."
 
 #: src/control/MediaCapture.tsx:93
 msgid ""
 "Access to the microphone is blocked. Allow it in the browser site settings "
 "and try again."
 msgstr ""
+"Toegang tot de camera of microfoon is geblokkeerd. Sta dit toe in de "
+"browserinstellingen voor deze site en probeer het opnieuw."
 
 #: src/control/MediaCapture.tsx:98
 msgid "No camera or no microphone was found. Recording the camera needs both."
 msgstr ""
+"Geen camera of geen microfoon gevonden. Om de camera op te nemen zijn beide "
+"nodig."
 
 #: src/control/MediaCapture.tsx:100
 msgid "No microphone was found."
-msgstr ""
+msgstr "Green microfoon gevonden."
 
 #: src/control/MediaCapture.tsx:104
 msgid ""
 "The camera or the microphone could not be started. Another application may "
 "be using it."
 msgstr ""
+"De camera of de microfoon kon niet gestart worden. Misschien gebruikt een "
+"andere app het."
 
 #: src/control/MediaCapture.tsx:107
 msgid ""
 "The microphone could not be started. Another application may be using it."
 msgstr ""
+"De microfoon kon niet worden gestart. Misschien gebruikt een andere "
+"toepassing hem."
 
 #: src/control/MediaCapture.tsx:110
 msgid "The recording could not be started."
-msgstr ""
+msgstr "De opname kan niet worden gestart."
 
 #: src/control/MediaCapture.tsx:147
 msgid "Recording not inserted"
-msgstr ""
+msgstr "Opname niet ingevoegd"
 
 #: src/control/MediaCapture.tsx:148
 msgid "Save the recording to this computer to keep it."
-msgstr ""
+msgstr "Sla de opname op deze computer op om hem te bewaren."
 
 #: src/control/MediaCapture.tsx:149
 msgid "Save Recording"
-msgstr ""
+msgstr "Opname opslaan"
 
 #: src/control/MediaCapture.tsx:228
 msgid "This browser cannot make recordings here."
-msgstr ""
+msgstr "Deze browser kan hier geen opnames maken."
 
 #: src/control/MediaCapture.tsx:328 src/slideshow/PresenterConsole.js:41
 #: templates/templates.js:40
@@ -7830,21 +7839,23 @@ msgstr "Pauze"
 
 #: src/control/MediaCapture.tsx:384
 msgid "The recording failed before anything was recorded."
-msgstr ""
+msgstr "De opname is mislukt voordat er iets opgenomen werd."
 
 #: src/control/MediaCapture.tsx:385
 msgid "Nothing was recorded."
-msgstr ""
+msgstr "Er is niets opgenomen."
 
 #: src/control/MediaCapture.tsx:395
 msgid ""
 "The recording stopped because of an error. The part recorded so far was "
 "inserted."
 msgstr ""
+"De opname is gestopt vanwege een fout. Het deel dat tot nu toe opgenomen "
+"was, is ingevoegd."
 
 #: src/control/MediaCapture.tsx:402 src/control/MediaCapture.tsx:486
 msgid "Recording"
-msgstr ""
+msgstr "Opnemen"
 
 #: src/control/MediaCapture.tsx:438
 #: src/slideshow/engine/SlideShowHandler.ts:125
@@ -7853,19 +7864,19 @@ msgstr "Gepauzeerd"
 
 #: src/control/MediaCapture.tsx:441
 msgid "Recording video"
-msgstr ""
+msgstr "Video opnemen"
 
 #: src/control/MediaCapture.tsx:441
 msgid "Recording audio"
-msgstr ""
+msgstr "Audio opnemen"
 
 #: src/control/MediaCapture.tsx:459
 msgid "Stop and Insert"
-msgstr ""
+msgstr "Stoppen en invoegen"
 
 #: src/control/MediaCapture.tsx:474
 msgid "Starting the camera..."
-msgstr ""
+msgstr "Camera starten…"
 
 #: src/control/MediaCapture.tsx:478 src/control/Permission.js:947
 #: src/control/Permission.js:1057 src/control/Permission.js:1199
@@ -7875,7 +7886,7 @@ msgstr "Verwerpen"
 
 #: src/control/MediaCapture.tsx:502
 msgid "Starting..."
-msgstr ""
+msgstr "Starten…"
 
 #: src/control/SlideSectionHeader.tsx:74
 msgid "Toggle section %1"
@@ -9289,11 +9300,11 @@ msgstr "Lokale multimedia invoegen"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1797
 msgid "Record Camera..."
-msgstr ""
+msgstr "Camera opnemen…"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1804
 msgid "Record Audio..."
-msgstr ""
+msgstr "Audio opnemen…"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1814
 msgid "Compare Local Document"

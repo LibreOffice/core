@@ -2,13 +2,15 @@
 # Weblate <noreply@weblate.org>, 2020.
 # Andras Timar <andras.timar@collabora.com>, 2021.
 # Sebastiaan Veld <sebastiaan.veld@gmail.com>, 2024.
+# Stephan Paternotte <stephan-p@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 19:31+0200\n"
-"PO-Revision-Date: 2024-10-09 02:15+0000\n"
-"Last-Translator: Sebastiaan Veld <sebastiaan.veld@gmail.com>\n"
+"PO-Revision-Date: 2026-12-12 15:26+0000\n"
+"Last-Translator: Stephan Paternotte <stephan-"
+"p@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/collabora-online/"
 "app-store-descriptions/nl/>\n"
 "Language: nl\n"
@@ -16,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #. App name - 50 chars limit
 #: descriptions/google-play.html%2Bhtml.body.h3:5-1
@@ -103,6 +105,9 @@ msgid ""
 "interface as Collabora Office for Web and Collabora Office for Desktop, so "
 "it reads and saves documents the same way."
 msgstr ""
+"Collabora Office voor Android is gebouwd op dezelfde engine en "
+"gebruikersinterface als Collabora Office voor Web en Collabora Office voor "
+"Desktop, waardoor het documenten op dezelfde manier kan lezen en opslaan."
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:48-1
