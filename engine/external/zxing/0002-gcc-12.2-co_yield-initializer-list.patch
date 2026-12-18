@@ -1,0 +1,14 @@
+gcc 12.2 fails with 'array used as initializer' on the initializer_list temporary in the co_yield
+
+--- a/core/src/qrcode/QRDetector.cpp
++++ b/core/src/qrcode/QRDetector.cpp
+@@ -989,7 +989,8 @@
+ 	if (tr && br)
+ 		mod2Pix = PerspectiveTransform(Rectangle(dim.x, dim.y, 0.5), {*apP(0, 0), *tr, *br, *apP(0, 1)});
+ 
+-	co_yield SampleGrid(image, dim.x, dim.y, mod2Pix, std::move(apP), apM, std::vector{0, dim.y - 1});
++	auto apRows = std::vector{0, dim.y - 1};
++	co_yield SampleGrid(image, dim.x, dim.y, mod2Pix, std::move(apP), apM, apRows);
+ }
+ 
+ } // namespace ZXing::QRCode

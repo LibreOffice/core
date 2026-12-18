@@ -11,12 +11,9 @@ $(eval $(call gb_UnpackedTarball_UnpackedTarball,zxing))
 
 $(eval $(call gb_UnpackedTarball_set_tarball,zxing,$(ZXING_TARBALL)))
 
-# external/zxing/0001-const-up-some-symbols.patch
-# upstream effort at: https://github.com/zxing-cpp/zxing-cpp/pull/979
-
 ifneq ($(MSYSTEM),)
-# the 2.3.0 tarball contains dangling symlinks (to a submodule component/experimental backend)
-# git-bash/msys tar fails when extracting since MSYS defaults to not create those; the
+# the tarball lists the symlinks under wrappers/ before their targets, so each one dangles when
+# it is extracted. git-bash/msys tar fails on those since MSYS defaults to not create them; the
 # nativestrict flavor cannot create them either (a native symlink to a missing target is
 # refused, at least by some msys runtime versions). Force the shortcut-style mode for this
 # one unpack: it never needs the target, and nothing in the build follows these links.
@@ -25,7 +22,7 @@ endif
 
 $(eval $(call gb_UnpackedTarball_add_patches,zxing, \
 	external/zxing/0001-add-ZXVersion-h.patch \
-	external/zxing/0001-const-up-some-symbols.patch \
+	external/zxing/0002-gcc-12.2-co_yield-initializer-list.patch \
 ))
 
 # vim: set noet sw=4 ts=4:
