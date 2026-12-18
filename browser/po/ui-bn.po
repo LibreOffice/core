@@ -8,16 +8,16 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 19:31+0100\n"
-"PO-Revision-Date: 2023-10-17 18:07+0000\n"
-"Last-Translator: Rysertio <hortoki51@gmail.com>\n"
+"PO-Revision-Date: 2026-12-13 09:15+0000\n"
+"Last-Translator: Kom nake <kominak@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Bengali <https://hosted.weblate.org/projects/collabora-online/"
-"ui/bn/>\n"
-"Language: \n"
+"collabora-ui/bn/>\n"
+"Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 5.1\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -55,15 +55,15 @@ msgstr ""
 
 #: admin/admin.strings.js:23 src/control/Control.ServerAuditDialog.ts:373
 msgid "Status"
-msgstr ""
+msgstr "বর্তমান অবস্থা"
 
 #: admin/admin.strings.js:24
 msgid "Details"
-msgstr ""
+msgstr "বিস্তারিত"
 
 #: admin/admin.strings.js:25 src/control/Control.ServerAuditDialog.ts:383
 msgid "No issues found"
-msgstr ""
+msgstr "কোন সমস্যা পাওয়া যায়নি"
 
 #: admin/admin.strings.js:26
 msgid "Dashboard"
@@ -220,7 +220,7 @@ msgstr "ডকমেন্ট"
 
 #: admin/admin.strings.js:59
 msgid "Expired:"
-msgstr ""
+msgstr "মেয়াদোত্তীর্ণ:"
 
 #: admin/admin.strings.js:60 admin/src/AdminSocketBase.js:61
 #: src/control/Control.Zotero.js:211
@@ -229,7 +229,7 @@ msgstr ""
 
 #: admin/admin.strings.js:61
 msgid "Shutdown Server"
-msgstr ""
+msgstr "সার্ভার বন্ধ করো"
 
 #: admin/admin.strings.js:62
 msgid "Server uptime"
