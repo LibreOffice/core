@@ -950,7 +950,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1758
 msgid "Upload Wordbook"
-msgstr ""
+msgstr "ლექსიკონის ჩატვირთვა"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1764
 msgid "Document themes"
@@ -1448,7 +1448,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5175
 msgid "Duden recommendation"
-msgstr ""
+msgstr "Duden-ის რეკომენდაცია"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5176
 msgid "Conservative"
@@ -5626,13 +5626,13 @@ msgstr ""
 #: src/control/Control.Menubar.ts:880 src/control/Control.Menubar.ts:1207
 #: src/control/Control.NotebookbarWriter.js:530
 msgid "Show Tour"
-msgstr ""
+msgstr "ტურის ჩვენება"
 
 #: src/control/Control.Menubar.ts:487 src/control/Control.Menubar.ts:708
 #: src/control/Control.Menubar.ts:882 src/control/Control.Menubar.ts:1209
 #: src/control/Control.NotebookbarWriter.js:556
 msgid "Keyboard Shortcuts"
-msgstr ""
+msgstr "კლავიატურის მალსახმობები"
 
 #: src/control/Control.Menubar.ts:489 src/control/Control.Menubar.ts:710
 #: src/control/Control.Menubar.ts:884 src/control/Control.Menubar.ts:1211
@@ -6860,7 +6860,7 @@ msgstr "მრუდები"
 #: src/control/Control.NotebookbarImpress.js:132
 #: src/slideshow/SlideShowPresenter.ts:1393
 msgid "Slide Show"
-msgstr ""
+msgstr "სლაიდშოუ"
 
 #: src/control/Control.NotebookbarImpress.js:182
 msgid "Master"
@@ -7462,7 +7462,7 @@ msgstr ""
 
 #: src/control/Control.SlideImportPane.tsx:1161
 msgid "Slide {0}"
-msgstr ""
+msgstr "სლაიდი {0}"
 
 #: src/control/Control.SlideImportPane.tsx:1166
 #, fuzzy
@@ -7528,7 +7528,7 @@ msgstr ""
 
 #: src/control/Control.SlideImportPane.tsx:1408
 msgid "Import slides"
-msgstr ""
+msgstr "სლაიდების შემოტანა"
 
 #: src/control/Control.SlideImportPane.tsx:1414
 #: src/control/Control.SlideImportPane.tsx:1415
@@ -7724,11 +7724,11 @@ msgstr ""
 
 #: src/control/LinkedChapters.tsx:100
 msgid "Look again"
-msgstr ""
+msgstr "კიდევ ერთხელ შეხედვა"
 
 #: src/control/LinkedChapters.tsx:107
 msgid "Update all"
-msgstr ""
+msgstr "ყველას განახლება"
 
 #: src/control/LinkedChapters.tsx:129
 msgid "Now: {0}"
@@ -8541,7 +8541,7 @@ msgstr ""
 
 #: src/control/Control.Zotero.js:790
 msgid "Loading references"
-msgstr ""
+msgstr "მიმართვების ჩატვირთვა"
 
 #: src/control/Control.Zotero.js:824
 msgid "Citation Style"
@@ -9314,7 +9314,7 @@ msgstr ""
 
 #: src/control/jsdialog/Definitions.Menu.ts:2071
 msgid "Right Border"
-msgstr ""
+msgstr "მარჯვენა საზღვარი"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2077
 msgid "Left And Right Borders"
@@ -9406,7 +9406,7 @@ msgstr ""
 
 #: src/control/jsdialog/Definitions.Menu.ts:2308
 msgid "Standard (4:3)"
-msgstr ""
+msgstr "სტანდარტული (4:3)"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2313
 msgid "Widescreen (16:9)"
@@ -9442,7 +9442,7 @@ msgstr ""
 
 #: src/control/jsdialog/Definitions.Menu.ts:2545
 msgid "Eliminate Points"
-msgstr ""
+msgstr "წერტილების მოცილება"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2576
 msgid "Insert comment"
@@ -10714,7 +10714,7 @@ msgstr ""
 
 #: src/slideshow/engine/SlideShowHandler.ts:559
 msgid "Transition: {0}"
-msgstr ""
+msgstr "გადასვლა:{0}"
 
 #: src/slideshow/PauseTimer.ts:141
 msgid "Pause... ( %SECONDS% )"
