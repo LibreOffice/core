@@ -21,6 +21,9 @@
 into one string, xml parser hands them to us line by line rather than all in
 one go*/
 
+#include <optional>
+#include <string_view>
+
 #include <com/sun/star/xml/sax/InputSource.hpp>
 #include <com/sun/star/xml/sax/FastParser.hpp>
 #include <com/sun/star/xml/sax/Parser.hpp>
@@ -65,6 +68,7 @@ one go*/
 #include <xparsmlbase.hxx>
 #include <mathmlimport.hxx>
 #include <document.hxx>
+#include <parse5.hxx>
 #include <smdll.hxx>
 #include <unomodel.hxx>
 #include <utility.hxx>
@@ -199,7 +203,7 @@ ErrCode SmXMLImportWrapper::Import(SfxMedium& rMedium)
 
                 nError = ReadThroughComponent(
                     rMedium.GetStorage(), m_xModel, "content.xml", xContext, xInfoSet,
-                    "com.sun.star.comp.Math.XMLImporter", m_bUseHTMLMLEntities);
+                    "com.sun.star.comp.Math.XMLImporter", m_bUseHTMLMLEntities, m_bRejectLossy);
             }
             else
                 nError = ERRCODE_IO_BROKENPACKAGE;
@@ -217,7 +221,7 @@ ErrCode SmXMLImportWrapper::Import(SfxMedium& rMedium)
 
         nError = ReadThroughComponent(xInputStream, m_xModel, xContext, xInfoSet,
                                       "com.sun.star.comp.Math.XMLImporter", false,
-                                      m_bUseHTMLMLEntities);
+                                      m_bUseHTMLMLEntities, m_bRejectLossy);
     }
 
     if (xStatusIndicator.is())
@@ -231,7 +235,7 @@ ErrCode SmXMLImportWrapper::ReadThroughComponent(const Reference<io::XInputStrea
                                                  Reference<cpo::uno::XComponentContext> const& rxContext,
                                                  Reference<beans::XPropertySet> const& rPropSet,
                                                  const char* pFilterName, bool bEncrypted,
-                                                 bool bUseHTMLMLEntities)
+                                                 bool bUseHTMLMLEntities, bool bRejectLossy)
 {
     ErrCode nError = ERRCODE_SFX_DOLOADFAILED;
     OSL_ENSURE(xInputStream.is(), "input stream missing");
@@ -256,6 +260,9 @@ ErrCode SmXMLImportWrapper::ReadThroughComponent(const Reference<io::XInputStrea
     // connect model and filter
     Reference<XImporter> xImporter(xFilter, UNO_QUERY);
     xImporter->setTargetDocument(xModelComponent);
+    auto pFilter = dynamic_cast<SmXMLImport*>(xFilter.get());
+    if (pFilter)
+        pFilter->SetRejectLossy(bRejectLossy);
 
     // finally, parser the stream
     try
@@ -286,7 +293,6 @@ ErrCode SmXMLImportWrapper::ReadThroughComponent(const Reference<io::XInputStrea
             xParser->parseStream(aParserInput);
         }
 
-        auto pFilter = dynamic_cast<SmXMLImport*>(xFilter.get());
         if (pFilter && pFilter->GetSuccess())
             nError = ERRCODE_NONE;
     }
@@ -341,7 +347,8 @@ ErrCode SmXMLImportWrapper::ReadThroughComponent(const uno::Reference<embed::XSt
                                                  const char* pStreamName,
                                                  Reference<cpo::uno::XComponentContext> const& rxContext,
                                                  Reference<beans::XPropertySet> const& rPropSet,
-                                                 const char* pFilterName, bool bUseHTMLMLEntities)
+                                                 const char* pFilterName, bool bUseHTMLMLEntities,
+                                                 bool bRejectLossy)
 {
     OSL_ENSURE(xStorage.is(), "Need storage!");
     OSL_ENSURE(nullptr != pStreamName, "Please, please, give me a name!");
@@ -370,7 +377,7 @@ ErrCode SmXMLImportWrapper::ReadThroughComponent(const uno::Reference<embed::XSt
 
         Reference<io::XInputStream> xStream = xEventsStream->getInputStream();
         return ReadThroughComponent(xStream, xModelComponent, rxContext, rPropSet, pFilterName,
-                                    bEncrypted, bUseHTMLMLEntities);
+                                    bEncrypted, bUseHTMLMLEntities, bRejectLossy);
     }
     catch (packages::WrongPasswordException&)
     {
@@ -393,6 +400,9 @@ SmXMLImport::SmXMLImport(const cpo::uno::Reference<cpo::uno::XComponentContext>&
     , bSuccess(false)
     , nParseDepth(0)
     , mnSmSyntaxVersion(SmModule::get()->GetConfig()->GetDefaultSmSyntaxVersion())
+    , m_bLossy(false)
+    , m_bAnnotationLossy(false)
+    , m_bRejectLossy(false)
 {
 }
 
@@ -420,24 +430,31 @@ Math_XMLOasisSettingsImporter_get_implementation(cpo::uno::XComponentContext* pC
         pCtx, u"com.sun.star.comp.Math.XMLOasisSettingsImporter"_ustr, SvXMLImportFlags::SETTINGS));
 }
 
+SmParser5& SmXMLImport::GetStrictParser()
+{
+    if (!m_pStrictParser)
+        m_pStrictParser = std::make_unique<SmParser5>();
+    return *m_pStrictParser;
+}
+
 void SmXMLImport::endDocument()
 {
     //Set the resulted tree into the SmDocShell where it belongs
     std::unique_ptr<SmNode> pTree = popOrZero(aNodeStack);
     if (pTree && pTree->GetType() == SmNodeType::Table)
     {
+        bool bReject = m_bRejectLossy && m_bLossy;
+
         uno::Reference<frame::XModel> xModel = GetModel();
         SmModel* pModel = dynamic_cast<SmModel*>(xModel.get());
 
-        if (pModel)
+        if (pModel && !bReject)
         {
             SmDocShell* pDocShell = static_cast<SmDocShell*>(pModel->GetObjectShell());
-            auto pTreeTmp = pTree.get();
-            pDocShell->SetFormulaTree(static_cast<SmTableNode*>(pTree.release()));
             if (aText.isEmpty()) //If we picked up no annotation text
             {
                 // Get text from imported formula
-                SmNodeToTextVisitor tmpvisitor(pTreeTmp, aText);
+                SmNodeToTextVisitor tmpvisitor(pTree.get(), aText, m_bRejectLossy);
             }
 
             // Convert symbol names
@@ -445,16 +462,24 @@ void SmXMLImport::endDocument()
             bool bVal = rParser->IsImportSymbolNames();
             rParser->SetImportSymbolNames(true);
             auto pTmpTree = rParser->Parse(aText);
+            // The formula is kept as this text, and each parse error shows as an error mark.
+            const bool bParseError = rParser->GetError() != nullptr;
             aText = rParser->GetText();
             pTmpTree.reset();
             rParser->SetImportSymbolNames(bVal);
 
-            pDocShell->SetText(aText);
-            pDocShell->SetSmSyntaxVersion(mnSmSyntaxVersion);
+            bReject = m_bRejectLossy && bParseError;
+            if (!bReject)
+            {
+                // Throws for an unsupported version, before the document changes.
+                pDocShell->SetSmSyntaxVersion(mnSmSyntaxVersion);
+                pDocShell->SetFormulaTree(static_cast<SmTableNode*>(pTree.release()));
+                pDocShell->SetText(aText);
+            }
         }
         OSL_ENSURE(pModel, "So there *was* a UNO problem after all");
 
-        bSuccess = true;
+        bSuccess = !bReject;
     }
 
     SvXMLImport::endDocument();
@@ -484,10 +509,137 @@ public:
         if (GetSmImport().TooDeep())
             throw std::range_error("too deep");
     }
+    // Children and text that no derived context takes are dropped.
+    uno::Reference<xml::sax::XFastContextHandler>
+    createFastChildContext(sal_Int32 /*nElement*/,
+                           const uno::Reference<xml::sax::XFastAttributeList>&) override
+    {
+        GetSmImport().SetLossy();
+        return nullptr;
+    }
+    uno::Reference<xml::sax::XFastContextHandler>
+    createUnknownChildContext(const OUString& /*rNamespace*/, const OUString& /*rName*/,
+                              const uno::Reference<xml::sax::XFastAttributeList>&) override
+    {
+        GetSmImport().SetLossy();
+        return nullptr;
+    }
 };
+
+// Walk a re-parsed token tree and collect leaf text, rejecting non-text nodes, kind changes,
+// or italic and font-wrapper drift.
+void collectTokenLeaves(const SmNode* pNode, bool bNumber, bool bExpectItalic,
+                        int nExpectOtherAttrs, std::optional<bool> oCurItalic, int nCurOtherAttrs,
+                        OUStringBuffer& rOut, bool& rbValid)
+{
+    if (!rbValid || !pNode)
+    {
+        rbValid = false;
+        return;
+    }
+    switch (pNode->GetType())
+    {
+        case SmNodeType::Line:
+        case SmNodeType::Expression:
+            for (size_t i = 0; i < pNode->GetNumSubNodes(); ++i)
+            {
+                collectTokenLeaves(pNode->GetSubNode(i), bNumber, bExpectItalic, nExpectOtherAttrs,
+                                   oCurItalic, nCurOtherAttrs, rOut, rbValid);
+                if (!rbValid)
+                    return;
+            }
+            break;
+        case SmNodeType::Font:
+        {
+            if (pNode->GetNumSubNodes() < 2)
+            {
+                rbValid = false;
+                return;
+            }
+            const SmTokenType eType = pNode->GetToken().eType;
+            if (eType == TITALIC)
+                oCurItalic = true;
+            else if (eType == TNITALIC)
+                oCurItalic = false;
+            else
+                ++nCurOtherAttrs;
+            collectTokenLeaves(pNode->GetSubNode(1), bNumber, bExpectItalic, nExpectOtherAttrs,
+                               oCurItalic, nCurOtherAttrs, rOut, rbValid);
+            break;
+        }
+        case SmNodeType::Text:
+        {
+            const SmToken& rTok = pNode->GetToken();
+            const SmTokenType eType = rTok.eType;
+            const bool bKindOk = bNumber
+                                     ? (eType == TNUMBER)
+                                     : (eType == TIDENT || eType == TNUMBER || eType == TCHARACTER
+                                        || (rTok.nGroup == TG::Function && eType != TFUNC));
+            const bool bDefaultItalic = (eType == TIDENT || eType == TCHARACTER);
+            const bool bLeafItalic = oCurItalic.value_or(bDefaultItalic);
+            if (!bKindOk || bLeafItalic != bExpectItalic || nCurOtherAttrs != nExpectOtherAttrs)
+            {
+                rbValid = false;
+                return;
+            }
+            rOut.append(rTok.aText);
+            break;
+        }
+        default:
+            rbValid = false;
+            break;
+    }
 }
 
-void SmXMLImportContext::TCharacters(const OUString& /*rChars*/) {}
+// Test whether pBuiltNode serializes and re-parses as equivalent text without operators,
+// keywords, case folding, or italic/font drift.
+bool tokenRoundTrips(SmXMLImport& rImport, SmNode* pBuiltNode, std::u16string_view sExpectedText,
+                     bool bNumber)
+{
+    if (sExpectedText.empty())
+        return true;
+    if (!pBuiltNode)
+        return false;
+
+    std::optional<bool> oExpectItalic;
+    int nExpectOtherAttrs = 0;
+    for (const SmNode* pCur = pBuiltNode; pCur && pCur->GetType() == SmNodeType::Font;
+         pCur = pCur->GetNumSubNodes() >= 2 ? pCur->GetSubNode(1) : nullptr)
+    {
+        const SmTokenType eType = pCur->GetToken().eType;
+        if (eType == TITALIC)
+            oExpectItalic = true;
+        else if (eType == TNITALIC)
+            oExpectItalic = false;
+        else
+            ++nExpectOtherAttrs;
+    }
+    // Without an italic wrapper, the leaf renders italic only when it is a variable.
+    bool bLeafItalic = !bNumber;
+    const SmNode* pLeaf = pBuiltNode;
+    while (pLeaf && pLeaf->GetType() == SmNodeType::Font)
+        pLeaf = pLeaf->GetNumSubNodes() >= 2 ? pLeaf->GetSubNode(1) : nullptr;
+    if (pLeaf && pLeaf->GetType() == SmNodeType::Text)
+        bLeafItalic = static_cast<const SmTextNode*>(pLeaf)->GetFontDesc() == FNT_VARIABLE;
+    const bool bExpectItalic = oExpectItalic.value_or(bLeafItalic);
+
+    OUString sEmitted;
+    SmNodeToTextVisitor(pBuiltNode, sEmitted);
+
+    SmParser5& rParser = rImport.GetStrictParser();
+    std::unique_ptr<SmTableNode> pTree = rParser.Parse(sEmitted);
+    if (rParser.GetError() || !pTree || pTree->GetNumSubNodes() != 1)
+        return false;
+
+    OUStringBuffer aParsedText;
+    bool bValid = true;
+    collectTokenLeaves(pTree->GetSubNode(0), bNumber, bExpectItalic, nExpectOtherAttrs,
+                       std::nullopt, 0, aParsedText, bValid);
+    return bValid && std::u16string_view(aParsedText) == sExpectedText;
+}
+}
+
+void SmXMLImportContext::TCharacters(const OUString& /*rChars*/) { GetSmImport().SetLossy(); }
 
 void SmXMLImportContext::characters(const OUString& rChars)
 {
@@ -512,6 +664,10 @@ struct SmXMLContext_Helper
     double nFontSize;
     OUString sFontFamily;
     OUString sColor;
+    // RetrieveAttrs records mathvariant here but ApplyAttrs never applies it.
+    bool bMvFound = false;
+    bool bMvNormal = false;
+    bool bFontstyleNormal = false;
 
     SmXMLImportContext& rContext;
 
@@ -538,7 +694,6 @@ bool SmXMLContext_Helper::IsFontNodeNeeded() const
 void SmXMLContext_Helper::RetrieveAttrs(
     const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
 {
-    bool bMvFound = false;
     for (auto& aIter : sax_fastparser::castToFastAttributeList(xAttrList))
     {
         // sometimes they have namespace, sometimes not?
@@ -549,6 +704,7 @@ void SmXMLContext_Helper::RetrieveAttrs(
                 break;
             case XML_FONTSTYLE:
                 nIsItalic = sal_Int8(IsXMLToken(aIter, XML_ITALIC));
+                bFontstyleNormal = IsXMLToken(aIter, XML_NORMAL);
                 break;
             case XML_FONTSIZE:
             case XML_MATHSIZE:
@@ -577,8 +733,13 @@ void SmXMLContext_Helper::RetrieveAttrs(
                 sColor = aIter.toString();
                 break;
             case XML_MATHVARIANT:
+            {
                 bMvFound = true;
+                MathMLMathvariantValue eMv;
+                bMvNormal = GetMathMLMathvariantValue(aIter.toString(), eMv)
+                            && eMv == MathMLMathvariantValue::Normal;
                 break;
+            }
             default:
                 XMLOFF_WARN_UNKNOWN("starmath", aIter);
                 break;
@@ -593,6 +754,7 @@ void SmXMLContext_Helper::RetrieveAttrs(
         sFontFamily.clear();
         nIsBold = -1;
         nIsItalic = -1;
+        bFontstyleNormal = false;
     }
 }
 
@@ -660,7 +822,8 @@ void SmXMLContext_Helper::ApplyAttrs()
             pFontNode->SetSubNodes(nullptr, popOrZero(rNodeStack));
             rNodeStack.push_front(std::move(pFontNode));
         }
-        // If not known, not implemented yet. Giving up.
+        else // If not known, not implemented yet. Giving up.
+            rContext.GetSmImport().SetLossy();
     }
     if (sFontFamily.isEmpty())
         return;
@@ -671,9 +834,12 @@ void SmXMLContext_Helper::ApplyAttrs()
         aToken.eType = TSANS;
     else if (sFontFamily.equalsIgnoreAsciiCase("serif"))
         aToken.eType = TSERIF;
-    else //Just give up, we need to extend our font mechanism to be
-        //more general
+    else
+    {
+        // Just give up, we need to extend our font mechanism to be more general.
+        rContext.GetSmImport().SetLossy();
         return;
+    }
 
     aToken.aText = sFontFamily;
     std::unique_ptr<SmFontNode> pFontNode(new SmFontNode(aToken));
@@ -683,6 +849,23 @@ void SmXMLContext_Helper::ApplyAttrs()
 
 namespace
 {
+// Record a loss for font, color, and mathvariant attributes on <mn> or <mtext>, which never
+// apply them. Both render upright, matching mathvariant="normal". A dropped size is accepted.
+void checkUnappliedAttrs(SmXMLImportContext& rContext,
+                         const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+{
+    // An enclosing <mstyle> reads the shared measure unit at its end tag.
+    SvXMLUnitConverter& rConverter = rContext.GetSmImport().GetMM100UnitConverter();
+    const sal_Int16 nOldUnit = rConverter.GetXMLMeasureUnit();
+    SmXMLContext_Helper aStyleHelper(rContext);
+    aStyleHelper.RetrieveAttrs(xAttrList);
+    rConverter.SetXMLMeasureUnit(nOldUnit);
+    aStyleHelper.nFontSize = 0.0;
+
+    if (aStyleHelper.IsFontNodeNeeded() || (aStyleHelper.bMvFound && !aStyleHelper.bMvNormal))
+        rContext.GetSmImport().SetLossy();
+}
+
 class SmXMLTokenAttrHelper
 {
     SmXMLImportContext& mrContext;
@@ -699,6 +882,8 @@ public:
 
     void RetrieveAttrs(const uno::Reference<xml::sax::XFastAttributeList>& xAttrList);
     void ApplyAttrs(MathMLMathvariantValue eDefaultMv);
+    // True for mathvariant values that MathML renders upright but ApplyAttrs leaves italic.
+    bool IsUprightVariant() const;
 };
 }
 
@@ -712,13 +897,32 @@ void SmXMLTokenAttrHelper::RetrieveAttrs(
         {
             case XML_MATHVARIANT:
                 if (!GetMathMLMathvariantValue(sValue, meMv))
+                {
                     SAL_WARN("starmath", "failed to recognize mathvariant: " << sValue);
+                    mrContext.GetSmImport().SetLossy();
+                }
                 mbMvFound = true;
                 break;
             default:
                 XMLOFF_WARN_UNKNOWN("starmath", aIter);
                 break;
         }
+    }
+}
+
+bool SmXMLTokenAttrHelper::IsUprightVariant() const
+{
+    if (!mbMvFound)
+        return false;
+    switch (meMv)
+    {
+        case MathMLMathvariantValue::Bold:
+        case MathMLMathvariantValue::SansSerif:
+        case MathMLMathvariantValue::BoldSansSerif:
+        case MathMLMathvariantValue::Monospace:
+            return true;
+        default:
+            return false;
     }
 }
 
@@ -735,10 +939,13 @@ void SmXMLTokenAttrHelper::ApplyAttrs(MathMLMathvariantValue eDefaultMv)
             vVariant.push_back(TNITALIC);
             break;
         case MathMLMathvariantValue::Bold:
+            vVariant.push_back(TBOLD);
+            break;
         case MathMLMathvariantValue::BoldFraktur:
             // TODO: Fraktur
         case MathMLMathvariantValue::BoldScript:
             // TODO: Script
+            mrContext.GetSmImport().SetLossy();
             vVariant.push_back(TBOLD);
             break;
         case MathMLMathvariantValue::Italic:
@@ -750,12 +957,11 @@ void SmXMLTokenAttrHelper::ApplyAttrs(MathMLMathvariantValue eDefaultMv)
             break;
         case MathMLMathvariantValue::DoubleStruck:
             // TODO
-            break;
         case MathMLMathvariantValue::Script:
             // TODO
-            break;
         case MathMLMathvariantValue::Fraktur:
             // TODO
+            mrContext.GetSmImport().SetLossy();
             break;
         case MathMLMathvariantValue::SansSerif:
             vVariant.push_back(TSANS);
@@ -781,6 +987,7 @@ void SmXMLTokenAttrHelper::ApplyAttrs(MathMLMathvariantValue eDefaultMv)
         case MathMLMathvariantValue::Looped:
         case MathMLMathvariantValue::Stretched:
             // TODO
+            mrContext.GetSmImport().SetLossy();
             break;
     }
     if (vVariant.empty())
@@ -802,9 +1009,12 @@ namespace
 {
 class SmXMLDocContext_Impl : public SmXMLImportContext
 {
+    bool mbIsRoot;
+
 public:
-    SmXMLDocContext_Impl(SmXMLImport& rImport)
+    SmXMLDocContext_Impl(SmXMLImport& rImport, bool bIsRoot = true)
         : SmXMLImportContext(rImport)
+        , mbIsRoot(bIsRoot)
     {
     }
 
@@ -822,7 +1032,7 @@ protected:
 
 public:
     SmXMLRowContext_Impl(SmXMLImport& rImport)
-        : SmXMLDocContext_Impl(rImport)
+        : SmXMLDocContext_Impl(rImport, false)
         , nElementCount(GetSmImport().GetNodeStack().size())
     {
     }
@@ -833,6 +1043,31 @@ public:
     uno::Reference<xml::sax::XFastContextHandler> StrictCreateChildContext(sal_Int32 nElement);
 
     virtual void endFastElement(sal_Int32 nElement) override;
+};
+
+class SmXMLSemanticsContext_Impl : public SmXMLRowContext_Impl
+{
+    bool mbTopLevel;
+    bool mbLossyBefore;
+    bool mbHasStarMathAnnotation;
+
+public:
+    SmXMLSemanticsContext_Impl(SmXMLImport& rImport, bool bTopLevel)
+        : SmXMLRowContext_Impl(rImport)
+        , mbTopLevel(bTopLevel)
+        , mbLossyBefore(false)
+        , mbHasStarMathAnnotation(false)
+    {
+    }
+
+    void startFastElement(
+        sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
+    void endFastElement(sal_Int32 nElement) override;
+    uno::Reference<xml::sax::XFastContextHandler> createFastChildContext(
+        sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
+    uno::Reference<xml::sax::XFastContextHandler> createUnknownChildContext(
+        const OUString& rNamespace, const OUString& rName,
+        const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
 };
 
 class SmXMLEncloseContext_Impl : public SmXMLRowContext_Impl
@@ -856,6 +1091,7 @@ void SmXMLEncloseContext_Impl::endFastElement(sal_Int32 nElement)
     contents are treated as a single "inferred <mrow>" containing its
     arguments
     */
+    GetSmImport().SetLossy();
     if (GetSmImport().GetNodeStack().size() - nElementCount != 1)
         SmXMLRowContext_Impl::endFastElement(nElement);
 }
@@ -871,6 +1107,8 @@ public:
     {
     }
 
+    void startFastElement(
+        sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
     void endFastElement(sal_Int32 nElement) override;
 };
 
@@ -919,6 +1157,9 @@ void SmXMLStyleContext_Impl::startFastElement(
     sal_Int32 /*nElement*/, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
 {
     aStyleHelper.RetrieveAttrs(xAttrList);
+    // <mstyle> applies no mathvariant value to its children.
+    if (aStyleHelper.bMvFound)
+        GetSmImport().SetLossy();
 }
 
 void SmXMLStyleContext_Impl::endFastElement(sal_Int32 nElement)
@@ -1053,19 +1294,39 @@ void SmXMLFencedContext_Impl::endFastElement(sal_Int32 /*nElement*/)
     aToken.nLevel = 5;
 
     std::unique_ptr<SmStructureNode> pSNode(new SmBraceNode(aToken));
-    if (bIsStretchy)
-        aToken = starmathdatabase::Identify_PrefixPostfix_SmXMLOperatorContext_Impl(cBegin);
+    if (cBegin.isEmpty())
+        aToken = SmToken(TNONE, MS_NONE, u"none"_ustr, TG::LBrace | TG::RBrace, 5);
     else
-        aToken = starmathdatabase::Identify_Prefix_SmXMLOperatorContext_Impl(cBegin);
-    if (aToken.eType == TERROR)
-        aToken = SmToken(TLPARENT, MS_LPARENT, u"("_ustr, TG::LBrace, 5);
+    {
+        if (bIsStretchy)
+            aToken = starmathdatabase::Identify_PrefixPostfix_SmXMLOperatorContext_Impl(cBegin);
+        else
+            aToken = starmathdatabase::Identify_Prefix_SmXMLOperatorContext_Impl(cBegin);
+        if (aToken.eType == TERROR)
+        {
+            GetSmImport().SetLossy();
+            aToken = SmToken(TLPARENT, MS_LPARENT, u"("_ustr, TG::LBrace, 5);
+        }
+        else if (cBegin.getLength() > (rtl::isHighSurrogate(cBegin[0]) ? 2 : 1))
+            GetSmImport().SetLossy();
+    }
     std::unique_ptr<SmNode> pLeft(new SmMathSymbolNode(aToken));
-    if (bIsStretchy)
-        aToken = starmathdatabase::Identify_PrefixPostfix_SmXMLOperatorContext_Impl(cEnd);
+    if (cEnd.isEmpty())
+        aToken = SmToken(TNONE, MS_NONE, u"none"_ustr, TG::LBrace | TG::RBrace, 5);
     else
-        aToken = starmathdatabase::Identify_Postfix_SmXMLOperatorContext_Impl(cEnd);
-    if (aToken.eType == TERROR)
-        aToken = SmToken(TRPARENT, MS_RPARENT, u")"_ustr, TG::LBrace, 5);
+    {
+        if (bIsStretchy)
+            aToken = starmathdatabase::Identify_PrefixPostfix_SmXMLOperatorContext_Impl(cEnd);
+        else
+            aToken = starmathdatabase::Identify_Postfix_SmXMLOperatorContext_Impl(cEnd);
+        if (aToken.eType == TERROR)
+        {
+            GetSmImport().SetLossy();
+            aToken = SmToken(TRPARENT, MS_RPARENT, u")"_ustr, TG::LBrace, 5);
+        }
+        else if (cEnd.getLength() > (rtl::isHighSurrogate(cEnd[0]) ? 2 : 1))
+            GetSmImport().SetLossy();
+    }
     std::unique_ptr<SmNode> pRight(new SmMathSymbolNode(aToken));
 
     SmNodeArray aRelationArray;
@@ -1075,7 +1336,10 @@ void SmXMLFencedContext_Impl::endFastElement(sal_Int32 /*nElement*/)
 
     auto i = rNodeStack.size() - nElementCount;
     if (rNodeStack.size() - nElementCount > 1)
+    {
+        GetSmImport().SetLossy();
         i += rNodeStack.size() - 1 - nElementCount;
+    }
     aRelationArray.resize(i);
     while (rNodeStack.size() > nElementCount)
     {
@@ -1120,6 +1384,7 @@ void SmXMLErrorContext_Impl::endFastElement(sal_Int32 /*nElement*/)
      the markup inside the merror with a big red colour
      of something. For now just throw them all away.
      */
+    GetSmImport().SetLossy();
     SmNodeStack& rNodeStack = GetSmImport().GetNodeStack();
     while (rNodeStack.size() > nElementCount)
     {
@@ -1145,8 +1410,16 @@ public:
 
     virtual void TCharacters(const OUString& rChars) override;
 
+    void startFastElement(sal_Int32 nElement,
+                          const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
     void endFastElement(sal_Int32 nElement) override;
 };
+}
+
+void SmXMLNumberContext_Impl::startFastElement(
+    sal_Int32 /*nElement*/, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+{
+    checkUnappliedAttrs(*this, xAttrList);
 }
 
 void SmXMLNumberContext_Impl::TCharacters(const OUString& rChars) { aToken.aText = rChars; }
@@ -1154,6 +1427,13 @@ void SmXMLNumberContext_Impl::TCharacters(const OUString& rChars) { aToken.aText
 void SmXMLNumberContext_Impl::endFastElement(sal_Int32)
 {
     GetSmImport().GetNodeStack().push_front(std::make_unique<SmTextNode>(aToken, FNT_NUMBER));
+    // SmParser5 reads exponent notation such as 1e-3 as one number token, but StarMath has no
+    // exponent notation, so strict mode rejects it.
+    if (GetSmImport().IsRejectLossy()
+        && (aToken.aText.indexOf('e') >= 0 || aToken.aText.indexOf('E') >= 0
+            || !tokenRoundTrips(GetSmImport(), GetSmImport().GetNodeStack().front().get(),
+                                aToken.aText, true)))
+        GetSmImport().SetLossy();
 }
 
 namespace
@@ -1161,11 +1441,18 @@ namespace
 class SmXMLAnnotationContext_Impl : public SmXMLImportContext
 {
     sal_uInt8 mnStarMathVersion;
+    // Null unless the annotation belongs to a root <semantics>.
+    bool* mpCaptured;
+    bool mbTextWasEmpty;
+    bool mbLossyBefore;
 
 public:
-    SmXMLAnnotationContext_Impl(SmXMLImport& rImport)
+    SmXMLAnnotationContext_Impl(SmXMLImport& rImport, bool* pCaptured = nullptr)
         : SmXMLImportContext(rImport)
         , mnStarMathVersion(0)
+        , mpCaptured(pCaptured)
+        , mbTextWasEmpty(true)
+        , mbLossyBefore(false)
     {
     }
 
@@ -1173,12 +1460,14 @@ public:
 
     void startFastElement(
         sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
+    void endFastElement(sal_Int32 nElement) override;
 };
 }
 
 void SmXMLAnnotationContext_Impl::startFastElement(
     sal_Int32 /*nElement*/, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
 {
+    mbTextWasEmpty = GetSmImport().GetText().isEmpty();
     for (auto& aIter : sax_fastparser::castToFastAttributeList(xAttrList))
     {
         // sometimes they have namespace, sometimes not?
@@ -1193,14 +1482,36 @@ void SmXMLAnnotationContext_Impl::startFastElement(
                 break;
         }
     }
+    // Clear the flag to tell loss inside this annotation from earlier loss.
+    mbLossyBefore = GetSmImport().IsLossy();
+    GetSmImport().RestoreLossy(false);
+}
+
+void SmXMLAnnotationContext_Impl::endFastElement(sal_Int32)
+{
+    if (mnStarMathVersion && GetSmImport().IsLossy())
+        GetSmImport().SetAnnotationLossy();
+    if (mbLossyBefore)
+        GetSmImport().SetLossy();
 }
 
 void SmXMLAnnotationContext_Impl::characters(const OUString& rChars)
 {
-    if (mnStarMathVersion)
+    if (mnStarMathVersion && !rChars.isEmpty())
     {
         GetSmImport().SetText(GetSmImport().GetText() + rChars);
         GetSmImport().SetSmSyntaxVersion(mnStarMathVersion);
+        // A whitespace-only annotation replaces the formula with nothing, so it is not captured.
+        if (mpCaptured)
+        {
+            // Earlier annotation text would be prepended to this one, changing the formula.
+            if (!mbTextWasEmpty)
+                GetSmImport().SetLossy();
+            else if (!o3tl::trim(GetSmImport().GetText()).empty())
+                *mpCaptured = true;
+        }
+        else
+            GetSmImport().SetLossy();
     }
 }
 
@@ -1222,14 +1533,25 @@ public:
 
     virtual void TCharacters(const OUString& rChars) override;
 
+    void startFastElement(sal_Int32 nElement,
+                          const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
     void endFastElement(sal_Int32 nElement) override;
 };
+}
+
+void SmXMLTextContext_Impl::startFastElement(
+    sal_Int32 /*nElement*/, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+{
+    checkUnappliedAttrs(*this, xAttrList);
 }
 
 void SmXMLTextContext_Impl::TCharacters(const OUString& rChars) { aToken.aText = rChars; }
 
 void SmXMLTextContext_Impl::endFastElement(sal_Int32)
 {
+    // Reject quotes and backslashes because the emitter writes bare double quotes around TTEXT.
+    if (aToken.aText.indexOf('"') >= 0 || aToken.aText.indexOf('\\') >= 0)
+        GetSmImport().SetLossy();
     GetSmImport().GetNodeStack().push_front(std::make_unique<SmTextNode>(aToken, FNT_TEXT));
 }
 
@@ -1272,6 +1594,9 @@ void SmXMLStringContext_Impl::TCharacters(const OUString& rChars)
 
 void SmXMLStringContext_Impl::endFastElement(sal_Int32)
 {
+    // TCharacters wraps <ms> in quotes and Visit(SmTextNode*) wraps TTEXT again.
+    // Re-parse reads the doubled quotes as empty strings around bare words.
+    GetSmImport().SetLossy();
     GetSmImport().GetNodeStack().push_front(std::make_unique<SmTextNode>(aToken, FNT_FIXED));
 }
 
@@ -1282,6 +1607,7 @@ class SmXMLIdentifierContext_Impl : public SmXMLImportContext
     SmXMLTokenAttrHelper maTokenAttrHelper;
     SmXMLContext_Helper aStyleHelper;
     SmToken aToken;
+    bool mbFontstyleItalic = false;
 
 public:
     SmXMLIdentifierContext_Impl(SmXMLImport& rImport)
@@ -1301,6 +1627,7 @@ public:
     {
         maTokenAttrHelper.RetrieveAttrs(xAttrList);
         aStyleHelper.RetrieveAttrs(xAttrList);
+        mbFontstyleItalic = aStyleHelper.nIsItalic == 1;
     };
     void endFastElement(sal_Int32 nElement) override;
 };
@@ -1333,6 +1660,18 @@ void SmXMLIdentifierContext_Impl::endFastElement(sal_Int32)
 
     maTokenAttrHelper.ApplyAttrs((aToken.aText.getLength() == 1) ? MathMLMathvariantValue::Italic
                                                                  : MathMLMathvariantValue::Normal);
+    // A single-character <mi> is italic by default, so an upright bold, sans-serif, or monospace
+    // variant, or fontstyle="normal", renders italic and the re-parse cannot see the difference.
+    if (GetSmImport().IsRejectLossy() && aToken.aText.getLength() == 1
+        && (maTokenAttrHelper.IsUprightVariant() || aStyleHelper.bFontstyleNormal))
+        GetSmImport().SetLossy();
+    if (GetSmImport().IsRejectLossy()
+        && !tokenRoundTrips(GetSmImport(), GetSmImport().GetNodeStack().front().get(), aToken.aText,
+                            false))
+        GetSmImport().SetLossy();
+    // A multi-character <mi> gets nitalic by default, which cancels fontstyle="italic" on the leaf.
+    if (GetSmImport().IsRejectLossy() && mbFontstyleItalic && aToken.aText.getLength() > 1)
+        GetSmImport().SetLossy();
 }
 
 void SmXMLIdentifierContext_Impl::TCharacters(const OUString& rChars) { aToken.aText = rChars; }
@@ -1389,8 +1728,25 @@ void SmXMLOperatorContext_Impl::TCharacters(const OUString& rChars)
     else
         bToken
             = starmathdatabase::Identify_SmXMLOperatorContext_Impl(aToken.cMathChar, bIsStretchy);
+    // Only the first code unit is kept unless the whole operator was identified.
+    if (rChars.getLength() > (rtl::isHighSurrogate(rChars[0]) && bToken.eType != TERROR ? 2 : 1))
+        GetSmImport().SetLossy();
     if (bToken.eType != TERROR)
+    {
+        // Some characters are identified as a different symbol. The angle brackets and U+E083 are
+        // only other code points for the same one.
+        static constexpr std::u16string_view aGlyphAliases = u"\u2329\u232A\uE083";
+        if (rChars != bToken.cMathChar && aGlyphAliases.find(rChars) == std::u16string_view::npos)
+            GetSmImport().SetLossy();
         aToken = std::move(bToken);
+    }
+    else if (rChars.getLength() == 1)
+    {
+        // Reject unidentified operators whose bare character acts as StarMath syntax.
+        static constexpr std::u16string_view aSpecialChars = u"^_`\"#&%~{}\\";
+        if (aSpecialChars.find(rChars[0]) != std::u16string_view::npos)
+            GetSmImport().SetLossy();
+    }
 }
 
 void SmXMLOperatorContext_Impl::endFastElement(sal_Int32)
@@ -1431,6 +1787,18 @@ void SmXMLOperatorContext_Impl::startFastElement(
             default:
                 XMLOFF_WARN_UNKNOWN("starmath", aIter);
                 break;
+        }
+    }
+    // Reject explicit line breaks on <mo>, as on <mspace>.
+    // xmloff has no XML_LINEBREAK token, keeping the attribute in getUnknownAttributes().
+    const uno::Sequence<xml::Attribute> aUnknownAttrs = xAttrList->getUnknownAttributes();
+    for (const xml::Attribute& rAttr : aUnknownAttrs)
+    {
+        if (rAttr.NamespaceURL.isEmpty() && rAttr.Name == "linebreak")
+        {
+            const std::u16string_view sVal = o3tl::trim(rAttr.Value);
+            if (sVal == u"newline" || sVal == u"indentingnewline")
+                GetSmImport().SetLossy();
         }
     }
 }
@@ -1499,6 +1867,18 @@ void SmXMLSpaceContext_Impl::startFastElement(
                 break;
         }
     }
+    // Reject explicit line breaks because mspace imports as inline blanks.
+    // xmloff has no XML_LINEBREAK token, keeping the attribute in getUnknownAttributes().
+    const uno::Sequence<xml::Attribute> aUnknownAttrs = xAttrList->getUnknownAttributes();
+    for (const xml::Attribute& rAttr : aUnknownAttrs)
+    {
+        if (rAttr.NamespaceURL.isEmpty() && rAttr.Name == "linebreak")
+        {
+            const std::u16string_view sVal = o3tl::trim(rAttr.Value);
+            if (sVal == u"newline" || sVal == u"indentingnewline")
+                GetSmImport().SetLossy();
+        }
+    }
     SmToken aToken;
     aToken.eType = TBLANK;
     aToken.cMathChar = u""_ustr;
@@ -1538,7 +1918,10 @@ void SmXMLSubContext_Impl::GenericEndElement(SmTokenType eType, SmSubSup eSubSup
     const bool bNodeCheck = GetSmImport().GetNodeStack().size() - nElementCount == 2;
     OSL_ENSURE(bNodeCheck, "Sub has not two arguments");
     if (!bNodeCheck)
+    {
+        GetSmImport().SetLossy();
         return;
+    }
 
     SmToken aToken;
     aToken.cMathChar = u""_ustr;
@@ -1592,7 +1975,10 @@ void SmXMLSubSupContext_Impl::GenericEndElement(SmTokenType eType, SmSubSup aSub
     const bool bNodeCheck = GetSmImport().GetNodeStack().size() - nElementCount == 3;
     OSL_ENSURE(bNodeCheck, "SubSup has not three arguments");
     if (!bNodeCheck)
+    {
+        GetSmImport().SetLossy();
         return;
+    }
 
     SmToken aToken;
     aToken.cMathChar = u""_ustr;
@@ -1644,6 +2030,7 @@ void SmXMLUnderContext_Impl::startFastElement(
 
 void SmXMLUnderContext_Impl::HandleAccent()
 {
+    GetSmImport().SetLossy(); // SmNodeToTextVisitor writes no accent
     const bool bNodeCheck = GetSmImport().GetNodeStack().size() - nElementCount == 2;
     OSL_ENSURE(bNodeCheck, "Sub has not two arguments");
     if (!bNodeCheck)
@@ -1718,6 +2105,7 @@ void SmXMLOverContext_Impl::endFastElement(sal_Int32)
 
 void SmXMLOverContext_Impl::HandleAccent()
 {
+    GetSmImport().SetLossy(); // SmNodeToTextVisitor writes no accent
     const bool bNodeCheck = GetSmImport().GetNodeStack().size() - nElementCount == 2;
     OSL_ENSURE(bNodeCheck, "Sub has not two arguments");
     if (!bNodeCheck)
@@ -1834,6 +2222,9 @@ public:
         : SmXMLRowContext_Impl(rImport)
     {
     }
+
+    void startFastElement(
+        sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList) override;
 };
 
 class SmXMLAlignGroupContext_Impl : public SmXMLRowContext_Impl
@@ -1932,6 +2323,47 @@ uno::Reference<xml::sax::XFastContextHandler>
     }
 }
 
+void SmXMLSemanticsContext_Impl::startFastElement(
+    sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+{
+    SmXMLRowContext_Impl::startFastElement(nElement, xAttrList);
+    mbLossyBefore = GetSmImport().IsLossy();
+}
+
+void SmXMLSemanticsContext_Impl::endFastElement(sal_Int32 nElement)
+{
+    SmXMLRowContext_Impl::endFastElement(nElement);
+    // Ignore presentation-tree loss inside a root <semantics> covered by a StarMath annotation,
+    // but keep loss from any StarMath annotation, including a nested one.
+    if (mbTopLevel && mbHasStarMathAnnotation)
+        GetSmImport().RestoreLossy(mbLossyBefore || GetSmImport().IsAnnotationLossy());
+    // A whitespace-only root StarMath annotation discards the presentation tree.
+    else if (mbTopLevel && !GetSmImport().GetText().isEmpty()
+             && o3tl::trim(GetSmImport().GetText()).empty())
+        GetSmImport().SetLossy();
+}
+
+uno::Reference<xml::sax::XFastContextHandler> SmXMLSemanticsContext_Impl::createFastChildContext(
+    sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+{
+    if (mbTopLevel && nElement == XML_ELEMENT(MATH, XML_ANNOTATION))
+        return new SmXMLAnnotationContext_Impl(GetSmImport(), &mbHasStarMathAnnotation);
+    return SmXMLRowContext_Impl::createFastChildContext(nElement, xAttrList);
+}
+
+uno::Reference<xml::sax::XFastContextHandler>
+SmXMLSemanticsContext_Impl::createUnknownChildContext(
+    const OUString& rNamespace, const OUString& rName,
+    const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+{
+    const sal_Int32 nColon = rName.indexOf(':');
+    const std::u16string_view sLocal
+        = nColon >= 0 ? rName.subView(nColon + 1) : std::u16string_view(rName);
+    if (sLocal == u"annotation-xml" && rNamespace == GetXMLToken(XML_N_MATH))
+        return new SvXMLImportContext(GetSmImport());
+    return SmXMLRowContext_Impl::createUnknownChildContext(rNamespace, rName, xAttrList);
+}
+
 uno::Reference<xml::sax::XFastContextHandler> SmXMLDocContext_Impl::createFastChildContext(
     sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& /*xAttrList*/)
 {
@@ -1941,6 +2373,8 @@ uno::Reference<xml::sax::XFastContextHandler> SmXMLDocContext_Impl::createFastCh
     {
         //Consider semantics a dummy except for any starmath annotations
         case XML_ELEMENT(MATH, XML_SEMANTICS):
+            xContext = new SmXMLSemanticsContext_Impl(GetSmImport(), mbIsRoot);
+            break;
         /*General Layout Schemata*/
         case XML_ELEMENT(MATH, XML_MROW):
             xContext = new SmXMLRowContext_Impl(GetSmImport());
@@ -2008,6 +2442,8 @@ uno::Reference<xml::sax::XFastContextHandler> SmXMLDocContext_Impl::createFastCh
                 new SmXMLRowContext_Impl(GetSmImport()));
 
             xContext = aTempContext->StrictCreateChildContext(nElement);
+            if (!xContext)
+                GetSmImport().SetLossy();
             break;
     }
     return xContext;
@@ -2016,6 +2452,9 @@ uno::Reference<xml::sax::XFastContextHandler> SmXMLDocContext_Impl::createFastCh
 void SmXMLDocContext_Impl::endFastElement(sal_Int32)
 {
     SmNodeStack& rNodeStack = GetSmImport().GetNodeStack();
+    // Each child of the root after the first becomes a line of its own.
+    if (rNodeStack.size() > 1)
+        GetSmImport().SetLossy();
 
     std::unique_ptr<SmNode> pContextNode = popOrZero(rNodeStack);
 
@@ -2038,13 +2477,32 @@ void SmXMLDocContext_Impl::endFastElement(sal_Int32)
     rNodeStack.push_front(std::move(pSNode2));
 }
 
+void SmXMLFracContext_Impl::startFastElement(
+    sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+{
+    SmXMLRowContext_Impl::startFastElement(nElement, xAttrList);
+    const uno::Sequence<xml::Attribute> aUnknownAttrs = xAttrList->getUnknownAttributes();
+    for (const xml::Attribute& rAttr : aUnknownAttrs)
+    {
+        // Reject zero-thickness fractions because a fraction line would be drawn.
+        // xmloff has no XML_LINETHICKNESS token, keeping the attribute in getUnknownAttributes().
+        MathMLAttributeLengthValue aLV;
+        if (rAttr.NamespaceURL.isEmpty() && rAttr.Name == "linethickness"
+            && ParseMathMLAttributeLengthValue(o3tl::trim(rAttr.Value), aLV) && aLV.fNumber == 0)
+            GetSmImport().SetLossy();
+    }
+}
+
 void SmXMLFracContext_Impl::endFastElement(sal_Int32)
 {
     SmNodeStack& rNodeStack = GetSmImport().GetNodeStack();
     const bool bNodeCheck = rNodeStack.size() - nElementCount == 2;
     OSL_ENSURE(bNodeCheck, "Fraction (mfrac) tag is missing component");
     if (!bNodeCheck)
+    {
+        GetSmImport().SetLossy();
         return;
+    }
 
     SmToken aToken;
     aToken.cMathChar = u""_ustr;
@@ -2063,7 +2521,10 @@ void SmXMLRootContext_Impl::endFastElement(sal_Int32)
     const bool bNodeCheck = GetSmImport().GetNodeStack().size() - nElementCount == 2;
     OSL_ENSURE(bNodeCheck, "Root tag is missing component");
     if (!bNodeCheck)
+    {
+        GetSmImport().SetLossy();
         return;
+    }
 
     SmToken aToken;
     aToken.setChar(MS_SQRT); //Temporary: alert, based on StarSymbol font
@@ -2149,6 +2610,9 @@ void SmXMLRowContext_Impl::endFastElement(sal_Int32)
             }
             else
                 aToken.cMathChar = u""_ustr;
+
+            if (nLeft != nRight || nSize < 2)
+                GetSmImport().SetLossy(); // one operator would be used for both sides
 
             aToken.eType = TRPARENT;
             std::unique_ptr<SmNode> pRight(new SmMathSymbolNode(aToken));
@@ -2276,6 +2740,8 @@ uno::Reference<xml::sax::XFastContextHandler> SmXMLMultiScriptsContext_Impl::cre
     switch (nElement)
     {
         case XML_ELEMENT(MATH, XML_MPRESCRIPTS):
+            if (bHasPrescripts)
+                GetSmImport().SetLossy();
             bHasPrescripts = true;
             ProcessSubSupPairs(false);
             xContext = new SmXMLPrescriptsContext_Impl(GetSmImport());
@@ -2295,7 +2761,10 @@ void SmXMLMultiScriptsContext_Impl::ProcessSubSupPairs(bool bIsPrescript)
     SmNodeStack& rNodeStack = GetSmImport().GetNodeStack();
 
     if (rNodeStack.size() <= nElementCount)
+    {
+        GetSmImport().SetLossy();
         return;
+    }
 
     auto nCount = rNodeStack.size() - nElementCount - 1;
     if (nCount == 0)
@@ -2353,6 +2822,7 @@ void SmXMLMultiScriptsContext_Impl::ProcessSubSupPairs(bool bIsPrescript)
     else
     {
         // Ignore odd number of elements.
+        GetSmImport().SetLossy();
         for (size_t i = 0; i < nCount; i++)
         {
             rNodeStack.pop_front();
@@ -2400,6 +2870,10 @@ void SmXMLTableContext_Impl::endFastElement(sal_Int32)
         throw std::range_error("column limit");
     if (nRows > SAL_MAX_UINT16)
         throw std::range_error("row limit");
+    // Bound the full padded grid before resizing aExpressionArray.
+    constexpr size_t nMaxStrictTableCells = 10000;
+    if (GetSmImport().IsRejectLossy() && nCols * nRows > nMaxStrictTableCells)
+        throw std::range_error("cell limit");
     aExpressionArray.resize(nCols * nRows);
     size_t j = 0;
     for (auto& elem : aReverseStack)
@@ -2422,6 +2896,22 @@ void SmXMLTableContext_Impl::endFastElement(sal_Int32)
     pSNode->SetSubNodes(std::move(aExpressionArray));
     pSNode->SetRowCol(nRows, nCols);
     rNodeStack.push_front(std::move(pSNode));
+}
+
+void SmXMLTableCellContext_Impl::startFastElement(
+    sal_Int32 nElement, const uno::Reference<xml::sax::XFastAttributeList>& xAttrList)
+{
+    SmXMLRowContext_Impl::startFastElement(nElement, xAttrList);
+    // Reject cell spans because StarMath matrices have uniform grids.
+    // xmloff has no rowspan or columnspan tokens, keeping both in getUnknownAttributes().
+    const uno::Sequence<xml::Attribute> aUnknownAttrs = xAttrList->getUnknownAttributes();
+    for (const xml::Attribute& rAttr : aUnknownAttrs)
+    {
+        if (rAttr.NamespaceURL.isEmpty()
+            && (rAttr.Name == "rowspan" || rAttr.Name == "columnspan")
+            && o3tl::trim(rAttr.Value) != u"1")
+            GetSmImport().SetLossy();
+    }
 }
 
 void SmXMLTableRowContext_Impl::endFastElement(sal_Int32 nElement)
@@ -2464,6 +2954,9 @@ uno::Reference<xml::sax::XFastContextHandler> SmXMLTableContext_Impl::createFast
             xContext = new SmXMLTableRowContext_Impl(GetSmImport());
             break;
         default:
+            // Any other child is taken apart into the cells of a row.
+            if (nElement != XML_ELEMENT(MATH, XML_ANNOTATION))
+                GetSmImport().SetLossy();
             xContext = SmXMLTableRowContext_Impl::createFastChildContext(nElement, xAttrList);
             break;
     }
@@ -2487,6 +2980,8 @@ void SmXMLActionContext_Impl::startFastElement(
                 sal_Int32 n = aIter.toInt32();
                 if (n > 0)
                     mnSelection = static_cast<size_t>(n);
+                else
+                    GetSmImport().SetLossy();
             }
             break;
             default:
@@ -2503,6 +2998,7 @@ void SmXMLActionContext_Impl::endFastElement(sal_Int32)
     if (nSize <= nElementCount)
     {
         // not compliant to maction's specification, e.g., no subexpressions
+        GetSmImport().SetLossy();
         return;
     }
     assert(mnSelection > 0);
@@ -2510,6 +3006,7 @@ void SmXMLActionContext_Impl::endFastElement(sal_Int32)
     {
         // No selected subexpression exists, which is a MathML error;
         // fallback to selecting the first
+        GetSmImport().SetLossy();
         mnSelection = 1;
     }
     assert(nSize >= nElementCount + mnSelection);
@@ -2549,7 +3046,11 @@ SmXMLImport::CreateFastContext(sal_Int32 nElement,
             if (IsTokenInNamespace(nElement, XML_NAMESPACE_OFFICE))
                 pContext = new SmXMLOfficeContext_Impl(*this);
             else
+            {
+                if (nElement != XML_ELEMENT(MATH, XML_MATH))
+                    SetLossy();
                 pContext = new SmXMLDocContext_Impl(*this);
+            }
     }
     return pContext;
 }

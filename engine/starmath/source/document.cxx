@@ -25,6 +25,7 @@
 #include <comphelper/fileformat.h>
 #include <comphelper/accessibletexthelper.hxx>
 #include <comphelper/string.hxx>
+#include <o3tl/string_view.hxx>
 #include <rtl/ustrbuf.hxx>
 #include <rtl/ustring.hxx>
 #include <sal/log.hxx>
@@ -39,6 +40,7 @@
 #include <sfx2/objface.hxx>
 #include <sfx2/printer.hxx>
 #include <sfx2/request.hxx>
+#include <sfx2/sfxsids.hrc>
 #include <sfx2/viewfrm.hxx>
 #include <comphelper/classids.hxx>
 #include <sot/formats.hxx>
@@ -635,6 +637,22 @@ bool SmDocShell::ConvertFrom(SfxMedium &rMedium)
         rtl::Reference<SmModel> xModel(dynamic_cast<SmModel*>(GetModel().get()));
         SmXMLImportWrapper aEquation(xModel);
         aEquation.useHTMLMLEntities(true);
+        // Fail instead of returning a changed formula when the caller has its own fallback.
+        bool bRejectLossy = false;
+        if (const SfxStringItem* pOptions
+            = rMedium.GetItemSet().GetItemIfSet(SID_FILE_FILTEROPTIONS, false))
+        {
+            const std::u16string_view sOptions = pOptions->GetValue();
+            for (std::size_t nPos = 0; nPos != std::u16string_view::npos;)
+            {
+                if (o3tl::trim(o3tl::getToken(sOptions, u',', nPos)) == u"RejectLossy")
+                {
+                    bRejectLossy = true;
+                    break;
+                }
+            }
+        }
+        aEquation.rejectLossy(bRejectLossy);
         bSuccess = ( ERRCODE_NONE == aEquation.Import(rMedium) );
     }
     else

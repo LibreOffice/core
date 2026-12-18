@@ -1850,11 +1850,86 @@ void SmSelectionRectanglesVisitor::Visit( SmTextNode* pNode )
 
 // SmNodeToTextVisitor
 
-SmNodeToTextVisitor::SmNodeToTextVisitor( SmNode* pNode, OUString &rText )
+SmNodeToTextVisitor::SmNodeToTextVisitor( SmNode* pNode, OUString &rText, bool bKeepGroups )
+    : mbKeepGroups( bKeepGroups )
 {
     pNode->Accept( this );
     maCmdText.stripEnd(' ');
     rText = maCmdText.makeStringAndClear();
+}
+
+void SmNodeToTextVisitor::OperandToText( SmNode* pNode, Operand eOperand )
+{
+    if( !mbKeepGroups || !pNode )
+    {
+        LineToText( pNode );
+        return;
+    }
+
+    // A group with one child may write no braces, so its child decides.
+    while( pNode->GetType() == SmNodeType::Expression && pNode->GetNumSubNodes() == 1
+           && pNode->GetSubNode( 0 ) )
+        pNode = pNode->GetSubNode( 0 );
+
+    bool bBraces = true;
+    switch( pNode->GetType() )
+    {
+        case SmNodeType::Expression:
+        case SmNodeType::BinVer:
+        case SmNodeType::Brace:
+        case SmNodeType::Matrix:
+            bBraces = false; // writes its own delimiters
+            break;
+        case SmNodeType::Text:
+        {
+            // Unquoted text can be empty, or read back as several tokens as 1.2.3 does.
+            const SmToken& rToken = pNode->GetToken();
+            if( rToken.eType == TTEXT )
+                bBraces = false;
+            else if( eOperand == Operand::FontBody && rToken.eType == TIDENT )
+                bBraces = rToken.aText.isEmpty();
+            else
+                bBraces = rToken.aText.getLength() != 1;
+            break;
+        }
+        case SmNodeType::Math:
+            // An operator takes scripts directly, and does not parse alone in braces.
+            bBraces = eOperand != Operand::ScriptBase;
+            break;
+        case SmNodeType::SubSup:
+        {
+            if( eOperand != Operand::ScriptBase )
+                break;
+            const SmNode* pBase = pNode;
+            while( pBase && ( pBase->GetType() == SmNodeType::SubSup
+                              || ( pBase->GetType() == SmNodeType::Expression
+                                   && pBase->GetNumSubNodes() == 1 ) ) )
+                pBase = pBase->GetSubNode( 0 );
+            if( !pBase || pBase->GetType() != SmNodeType::Math )
+                break;
+            // An operator or a closing bracket does not parse alone in braces with its scripts
+            // either, so all the scripts follow it. An arrow or a factorial sign does, and keeps
+            // the braces.
+            const SmToken& rToken = pBase->GetToken();
+            bBraces = rToken.eType == TTOWARD || rToken.eType == TFACT
+                      || !( rToken.nGroup & ( TG::Oper | TG::Relation | TG::Sum | TG::Product
+                                              | TG::UnOper | TG::RBrace ) );
+            break;
+        }
+        case SmNodeType::Font:
+            bBraces = eOperand != Operand::FontBody;
+            break;
+        default:
+            break;
+    }
+
+    Separate( );
+    if( bBraces )
+        Append(u"{ ");
+    pNode->Accept( this );
+    Separate( );
+    if( bBraces )
+        Append(u"} ");
 }
 
 void SmNodeToTextVisitor::Visit( SmTableNode* pNode )
@@ -2133,7 +2208,7 @@ void SmNodeToTextVisitor::Visit( SmFontNode* pNode )
         default:
             break;
     }
-    LineToText( pNode->GetSubNode( 1 ) );
+    OperandToText( pNode->GetSubNode( 1 ), Operand::FontBody );
 }
 
 void SmNodeToTextVisitor::Visit( SmUnHorNode* pNode )
@@ -2239,30 +2314,30 @@ void SmNodeToTextVisitor::Visit( SmSubSupNode* pNode )
     }
     else
     {
-        LineToText( pNode->GetBody( ) );
+        OperandToText( pNode->GetBody( ), Operand::ScriptBase );
         SmNode *pChild = pNode->GetSubSup( LSUP );
         if( pChild ) {
             Separate( );
             Append(u"lsup ");
-            LineToText( pChild );
+            OperandToText( pChild, Operand::Term );
         }
         pChild = pNode->GetSubSup( LSUB );
         if( pChild ) {
             Separate( );
             Append(u"lsub ");
-            LineToText( pChild );
+            OperandToText( pChild, Operand::Term );
         }
         pChild = pNode->GetSubSup( RSUP );
         if( pChild ) {
             Separate( );
             Append(u"^ ");
-            LineToText( pChild );
+            OperandToText( pChild, Operand::Term );
         }
         pChild = pNode->GetSubSup( RSUB );
         if( pChild ) {
             Separate( );
             Append(u"_ ");
-            LineToText( pChild );
+            OperandToText( pChild, Operand::Term );
         }
         pChild = pNode->GetSubSup( CSUP );
         if( pChild ) {
@@ -2271,7 +2346,7 @@ void SmNodeToTextVisitor::Visit( SmSubSupNode* pNode )
                 Append(u"to ");
             else
                 Append(u"csup ");
-            LineToText( pChild );
+            OperandToText( pChild, Operand::Term );
         }
         pChild = pNode->GetSubSup( CSUB );
         if( pChild ) {
@@ -2280,7 +2355,7 @@ void SmNodeToTextVisitor::Visit( SmSubSupNode* pNode )
                 Append(u"from ");
             else
                 Append(u"csub ");
-            LineToText( pChild );
+            OperandToText( pChild, Operand::Term );
         }
     }
 }
@@ -2606,10 +2681,10 @@ void SmNodeToTextVisitor::Visit( SmRootNode* pNode )
            *pBody    = pNode->GetSubNode( 2 );
     if( pExtra ) {
         Append(u"nroot");
-        LineToText( pExtra );
+        OperandToText( pExtra, Operand::Term );
     } else
         Append(u"sqrt");
-    LineToText( pBody );
+    OperandToText( pBody, Operand::Term );
 }
 
 void SmNodeToTextVisitor::Visit( SmRootSymbolNode* )

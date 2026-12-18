@@ -24,8 +24,10 @@
 #include <comphelper/errcode.hxx>
 
 #include <deque>
+#include <memory>
 
 class SmNode;
+class SmParser5;
 class SfxMedium;
 namespace com::sun::star
 {
@@ -45,23 +47,28 @@ class SmXMLImportWrapper
 private:
     // Use customized entities
     bool m_bUseHTMLMLEntities;
+    /// Enabled by the "RejectLossy" FilterOptions token. Fails on content loss or >10000 cells.
+    bool m_bRejectLossy;
 
 public:
     explicit SmXMLImportWrapper(rtl::Reference<SmModel> xRef)
         : m_xModel(std::move(xRef))
         , m_bUseHTMLMLEntities(false)
+        , m_bRejectLossy(false)
     {
     }
 
     ErrCode Import(SfxMedium& rMedium);
     void useHTMLMLEntities(bool bUseHTMLMLEntities) { m_bUseHTMLMLEntities = bUseHTMLMLEntities; }
+    void rejectLossy(bool bRejectLossy) { m_bRejectLossy = bRejectLossy; }
 
     static ErrCode
     ReadThroughComponent(const cpo::uno::Reference<css::io::XInputStream>& xInputStream,
                          const cpo::uno::Reference<css::lang::XComponent>& xModelComponent,
                          cpo::uno::Reference<cpo::uno::XComponentContext> const& rxContext,
                          cpo::uno::Reference<css::beans::XPropertySet> const& rPropSet,
-                         const char* pFilterName, bool bEncrypted, bool bUseHTMLMLEntities);
+                         const char* pFilterName, bool bEncrypted, bool bUseHTMLMLEntities,
+                         bool bRejectLossy = false);
 
     static ErrCode
     ReadThroughComponent(const cpo::uno::Reference<css::embed::XStorage>& xStorage,
@@ -69,7 +76,8 @@ public:
                          const char* pStreamName,
                          cpo::uno::Reference<cpo::uno::XComponentContext> const& rxContext,
                          cpo::uno::Reference<css::beans::XPropertySet> const& rPropSet,
-                         const char* pFilterName, bool bUseHTMLMLEntities);
+                         const char* pFilterName, bool bUseHTMLMLEntities,
+                         bool bRejectLossy = false);
 };
 
 class SmXMLImport final : public SvXMLImport
@@ -79,6 +87,15 @@ class SmXMLImport final : public SvXMLImport
     int nParseDepth;
     OUString aText;
     sal_Int16 mnSmSyntaxVersion;
+    bool m_bLossy;
+    /// Set when any StarMath annotation, root or nested, ends with a loss. Never cleared.
+    bool m_bAnnotationLossy;
+    /// Rejects changes to content or meaning, parse errors, and tables over 10000 cells.
+    /// Accepts spacing and sizing differences (mpadded, mspace widths, mathsize, bevelled).
+    /// Misses color and font attributes on operators and layout elements, background colors on
+    /// tokens and <mstyle>, and table lines.
+    bool m_bRejectLossy;
+    std::unique_ptr<SmParser5> m_pStrictParser;
 
 public:
     SmXMLImport(const cpo::uno::Reference<cpo::uno::XComponentContext>& rContext,
@@ -94,6 +111,14 @@ public:
     SmNodeStack& GetNodeStack() { return aNodeStack; }
 
     bool GetSuccess() const { return bSuccess; }
+    void SetLossy() { m_bLossy = true; }
+    bool IsLossy() const { return m_bLossy; }
+    void RestoreLossy(bool bLossy) { m_bLossy = bLossy; }
+    void SetAnnotationLossy() { m_bAnnotationLossy = true; }
+    bool IsAnnotationLossy() const { return m_bAnnotationLossy; }
+    void SetRejectLossy(bool bRejectLossy) { m_bRejectLossy = bRejectLossy; }
+    bool IsRejectLossy() const { return m_bRejectLossy; }
+    SmParser5& GetStrictParser();
     [[nodiscard]] const OUString& GetText() const { return aText; }
     void SetText(const OUString& rStr) { aText = rStr; }
 

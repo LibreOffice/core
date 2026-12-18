@@ -465,7 +465,8 @@ public:
 class SmNodeToTextVisitor final : public SmVisitor
 {
 public:
-    SmNodeToTextVisitor( SmNode* pNode, OUString &rText );
+    /** bKeepGroups adds the braces that a re-parse needs to rebuild the grouping of pNode. */
+    SmNodeToTextVisitor( SmNode* pNode, OUString &rText, bool bKeepGroups = false );
 
     void Visit( SmTableNode* pNode ) override;
     void Visit( SmBraceNode* pNode ) override;
@@ -507,6 +508,16 @@ private:
         Separate( );
     }
 
+    enum class Operand
+    {
+        ScriptBase,
+        Term, // a script, a root body, or a root index
+        FontBody
+    };
+
+    /** Like LineToText, but with bKeepGroups put braces around an operand that needs them. */
+    void OperandToText( SmNode* pNode, Operand eOperand );
+
     /**
       * Appends rText to the OUStringBuffer ( maCmdText ).
       * @param rText
@@ -528,6 +539,7 @@ private:
 
     /** Output text generated from the pNodes */
     OUStringBuffer maCmdText;
+    const bool mbKeepGroups;
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
