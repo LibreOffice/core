@@ -263,6 +263,17 @@ class Tooltip {
 		} while (index < 8 && !app.LOUtil.containsDOMRect(rectView, rectTooltip));
 		// containsDOMRect() checks if the tooltip box(rectTooltip) is inside the boundaries of the window(rectView)
 
+		if (!app.LOUtil.containsDOMRect(rectView, rectTooltip)) {
+			rectTooltip = this.position(rectElem, rectCont, 0);
+			if (rectTooltip.bottom > rectView.bottom)
+				rectTooltip = this.position(rectElem, rectCont, 2);
+			rectTooltip.x = Math.max(
+				0,
+				Math.min(rectTooltip.x, rectView.width - rectTooltip.width),
+			);
+			rectTooltip.y = Math.max(0, rectTooltip.y);
+		}
+
 		this._container.style.left = rectTooltip.left + 'px';
 		this._container.style.top = rectTooltip.top + 'px';
 		this._container.style.visibility = 'visible';
