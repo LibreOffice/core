@@ -1,12 +1,13 @@
 # Matthaiks <kitynska@gmail.com>, 2020, 2021, 2024, 2025.
 # Andras Timar <andras.timar@collabora.com>, 2021.
+# Matthaiks <kityn@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 19:31+0200\n"
-"PO-Revision-Date: 2025-11-05 14:58+0000\n"
-"Last-Translator: Matthaiks <kitynska@gmail.com>\n"
+"PO-Revision-Date: 2026-12-12 08:37+0000\n"
+"Last-Translator: Matthaiks <kityn@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Polish <https://hosted.weblate.org/projects/collabora-online/"
 "app-store-descriptions/pl/>\n"
 "Language: pl\n"
@@ -15,7 +16,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 "
 "|| n%100>=20) ? 1 : 2);\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #. App name - 50 chars limit
 #: descriptions/google-play.html%2Bhtml.body.h3:5-1
@@ -102,6 +103,10 @@ msgid ""
 "interface as Collabora Office for Web and Collabora Office for Desktop, so "
 "it reads and saves documents the same way."
 msgstr ""
+"Pakiet Collabora Office na system Android bazuje na tym samym silniku i "
+"interfejsie użytkownika, co wersje dla przeglądarek internetowych oraz "
+"komputerów stacjonarnych, dzięki czemu odczytuje i zapisuje dokumenty w "
+"identyczny sposób."
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:48-1

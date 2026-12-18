@@ -197,31 +197,31 @@
     </message>
     <message>
         <source>Signing in to %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>Logowanie do %1...</translation>
     </message>
     <message>
         <source>%1 asks for a user name and password.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 prosi o nazwę użytkownika i hasło.</translation>
     </message>
     <message>
         <source>Not secure: the connection is not encrypted.</source>
-        <translation type="unfinished"></translation>
+        <translation>Niezabezpieczone: połączenie nie jest szyfrowane.</translation>
     </message>
     <message>
         <source>Sign in - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Zaloguj się - %1</translation>
     </message>
     <message>
         <source>User name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nazwa użytkownika:</translation>
     </message>
     <message>
         <source>Password:</source>
-        <translation type="unfinished"></translation>
+        <translation>Hasło:</translation>
     </message>
     <message>
         <source>Changes not saved</source>
-        <translation type="unfinished"></translation>
+        <translation>Zmiany nie zostały zapisane</translation>
     </message>
     <message>
         <source>The document closed before your latest changes could reach the server. They are still here. Save them on this computer, then upload the file to the server.</source>
