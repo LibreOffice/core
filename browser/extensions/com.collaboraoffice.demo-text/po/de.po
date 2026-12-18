@@ -4,9 +4,8 @@ msgstr ""
 "Project-Id-Version: com.collaboraoffice.demo-text\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 18:31+0000\n"
-"PO-Revision-Date: 2026-12-11 13:00+0000\n"
-"Last-Translator: Ettore Atalan <atalanttore@users.noreply.hosted.weblate.org>"
-"\n"
+"PO-Revision-Date: 2026-12-15 12:52+0000\n"
+"Last-Translator: timseiband <timseiband@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/collabora-online/"
 "extensions/demo-text/de/>\n"
 "Language: de\n"
@@ -14,7 +13,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.2.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: index.html:73
 msgid "%1 (%2) applied"
@@ -34,7 +33,7 @@ msgstr "Begrüßung:"
 
 #: index.html:35
 msgid "Paragraph number (1-based):"
-msgstr ""
+msgstr "Absatznummer (ab 1 gezählt):"
 
 #: index.html:55
 msgid "Pick a color"
@@ -42,15 +41,15 @@ msgstr "Farbe auswählen"
 
 #: index.html:42
 msgid "Pick paragraph color..."
-msgstr ""
+msgstr "Absatzfarbe auswählen..."
 
 #: index.html:37
 msgid "Read Nth paragraph"
-msgstr ""
+msgstr "N-ten Absatz lesen"
 
 #: manifest.json:name
 msgid "Text demo"
-msgstr ""
+msgstr "Text-Demo"
 
 #: index.html:70
 msgid "applying %1 (%2)..."

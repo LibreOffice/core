@@ -129,7 +129,7 @@
     </message>
     <message>
         <source>Cannot open remote document</source>
-        <translation>Das entfernte Dokument kann nicht geöffnet werden</translation>
+        <translation>Das Remote-Dokument kann nicht geöffnet werden</translation>
     </message>
     <message>
         <source>the Collabora Office for Web server</source>
@@ -197,47 +197,47 @@
     </message>
     <message>
         <source>Signing in to %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>Anmeldung bei %1...</translation>
     </message>
     <message>
         <source>%1 asks for a user name and password.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 fragt nach einem Benutzernamen und einem Passwort.</translation>
     </message>
     <message>
         <source>Not secure: the connection is not encrypted.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nicht sicher: Die Verbindung ist nicht verschlüsselt.</translation>
     </message>
     <message>
         <source>Sign in - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Anmelden - %1</translation>
     </message>
     <message>
         <source>User name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Benutzername:</translation>
     </message>
     <message>
         <source>Password:</source>
-        <translation type="unfinished"></translation>
+        <translation>Passwort:</translation>
     </message>
     <message>
         <source>Changes not saved</source>
-        <translation type="unfinished"></translation>
+        <translation>Änderungen nicht gespeichert</translation>
     </message>
     <message>
         <source>The document closed before your latest changes could reach the server. They are still here. Save them on this computer, then upload the file to the server.</source>
-        <translation type="unfinished"></translation>
+        <translation>Das Dokument wurde geschlossen, bevor Ihre letzten Änderungen den Server erreichen konnten. Die Änderungen sind noch vorhanden. Speichern Sie sie auf diesem Computer und laden Sie die Datei dann auf den Server hoch.</translation>
     </message>
     <message>
         <source>Save Locally...</source>
-        <translation type="unfinished"></translation>
+        <translation>Lokal speichern...</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished">Schließen</translation>
+        <translation>Schließen</translation>
     </message>
     <message>
         <source>Don&apos;t show again</source>
-        <translation type="unfinished"></translation>
+        <translation>Nicht erneut anzeigen</translation>
     </message>
     <message>
         <source>Account not opened</source>
@@ -245,131 +245,131 @@
     </message>
     <message>
         <source>%1 redirected to %2, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 hat auf %2 weitergeleitet. Das Konto wurde nicht geöffnet.</translation>
     </message>
     <message>
         <source>The sign-in to %1 was cancelled, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Anmeldung bei %1 wurde abgebrochen. Das Konto wurde nicht geöffnet.</translation>
     </message>
     <message>
         <source>Window not opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Fenster nicht geöffnet</translation>
     </message>
     <message>
         <source>A page asked to open a window, but the request could not be confirmed as coming from %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Eine Seite wollte ein Fenster öffnen, aber es konnte nicht bestätigt werden, dass die Anfrage von %1 stammt.</translation>
     </message>
     <message>
         <source>Content from another site, shown on %1, asked to open a window.</source>
-        <translation type="unfinished"></translation>
+        <translation>Inhalt einer anderen Website, der auf %1 angezeigt wird, wollte ein Fenster öffnen.</translation>
     </message>
     <message>
         <source>The editor asked to open a window, which a document from %1 cannot open yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Editor wollte ein Fenster öffnen, das ein Dokument von %1 noch nicht öffnen kann.</translation>
     </message>
     <message>
         <source>Downloading %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 wird heruntergeladen...</translation>
     </message>
     <message>
         <source>Download failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Herunterladen fehlgeschlagen</translation>
     </message>
     <message>
         <source>%1 could not be downloaded.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 konnte nicht heruntergeladen werden.</translation>
     </message>
     <message>
         <source>Document not opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Dokument nicht geöffnet</translation>
     </message>
     <message>
         <source>The editor frame went to another site before the server&apos;s editor could start.</source>
-        <translation type="unfinished"></translation>
+        <translation>Das Editor-Frame hat zu einer anderen Website gewechselt, bevor der Editor des Servers starten konnte.</translation>
     </message>
     <message>
         <source>The document from %1 was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Das Dokument von %1 wurde nicht geöffnet.</translation>
     </message>
     <message>
         <source>%1 does not allow editing in %2, so the document is open in the server&apos;s own editor. To edit documents from %1 in %2, ask the server&apos;s administrator to allow that (client_document_loading.enable in coolwsd.xml).</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 erlaubt das Bearbeiten in %2 nicht. Daher ist das Dokument im eigenen Editor des Servers geöffnet. Um Dokumente von %1 in %2 zu bearbeiten, bitten Sie den Administrator des Servers, dies zu erlauben (client_document_loading.enable in coolwsd.xml).</translation>
     </message>
     <message>
         <source>This version of %2 is too old to edit documents from %1, so the document is open in the server&apos;s own editor. To edit documents from %1 in %2, update your copy of %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Diese Version von %2 ist zu alt, um Dokumente von %1 zu bearbeiten. Daher ist das Dokument im eigenen Editor des Servers geöffnet. Um Dokumente von %1 in %2 zu bearbeiten, aktualisieren Sie Ihre Kopie von %2.</translation>
     </message>
     <message>
         <source>%1 runs a version of Collabora Office for Web that does not support editing in %2, so the document is open in the server&apos;s own editor.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 verwendet eine Version von Collabora Office for Web, die das Bearbeiten in %2 nicht unterstützt. Daher ist das Dokument im eigenen Editor des Servers geöffnet.</translation>
     </message>
     <message>
         <source>Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Optionen</translation>
     </message>
     <message>
         <source>%1 Document Recovery</source>
-        <translation type="unfinished"></translation>
+        <translation>%1-Dokumentwiederherstellung</translation>
     </message>
     <message>
         <source>%1 could not finish recovering the documents you were working on. Click &apos;Recover Selected&apos; to recover the selected documents and discard the others, or click &apos;Discard All&apos; to discard all of them.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 konnte die Wiederherstellung der Dokumente, an denen Sie gearbeitet haben, nicht abschließen. Klicken Sie auf „Ausgewählte wiederherstellen“, um die ausgewählten Dokumente wiederherzustellen und die übrigen zu verwerfen, oder auf „Alle verwerfen“, um alle zu verwerfen.</translation>
     </message>
     <message>
         <source>Recover Selected</source>
-        <translation type="unfinished"></translation>
+        <translation>Ausgewählte wiederherstellen</translation>
     </message>
     <message>
         <source>Discard All</source>
-        <translation type="unfinished"></translation>
+        <translation>Alle verwerfen</translation>
     </message>
     <message>
         <source>Are you sure you want to discard all the documents?</source>
-        <translation type="unfinished"></translation>
+        <translation>Möchten Sie wirklich alle Dokumente verwerfen?</translation>
     </message>
     <message>
         <source>Are you sure you want to discard the documents that are not selected?</source>
-        <translation type="unfinished"></translation>
+        <translation>Möchten Sie die nicht ausgewählten Dokumente wirklich verwerfen?</translation>
     </message>
     <message>
         <source>Document Recovery</source>
-        <translation type="unfinished"></translation>
+        <translation>Dokumentwiederherstellung</translation>
     </message>
     <message>
         <source>Saving documents</source>
-        <translation type="unfinished"></translation>
+        <translation>Dokumente werden gespeichert</translation>
     </message>
     <message>
         <source>The editor frame loaded a page from another site.</source>
-        <translation type="unfinished"></translation>
+        <translation>Das Editor-Frame hat eine Seite von einer anderen Website geladen.</translation>
     </message>
     <message>
         <source>Address not opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Adresse nicht geöffnet</translation>
     </message>
     <message>
         <source>Only web addresses open in the browser. This one starts with &quot;%1:&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nur Webadressen werden im Browser geöffnet. Diese beginnt mit „%1:“.</translation>
     </message>
     <message>
         <source>%1 asks for a user name and password, and it is not the account&apos;s site. Sign in anyway?</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 fragt nach einem Benutzernamen und einem Passwort, ist aber nicht die Website des Kontos. Trotzdem anmelden?</translation>
     </message>
     <message>
         <source>The sign-in was cancelled, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Anmeldung wurde abgebrochen. Das Konto wurde nicht geöffnet.</translation>
     </message>
     <message>
         <source>The sign-in failed, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Anmeldung ist fehlgeschlagen. Das Konto wurde nicht geöffnet.</translation>
     </message>
     <message>
         <source>The web view for %1 could not be started, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Webansicht für %1 konnte nicht gestartet werden. Das Konto wurde nicht geöffnet.</translation>
     </message>
     <message>
         <source>The WebView2 runtime is too old to open %1, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die WebView2-Laufzeitumgebung ist zu alt, um %1 zu öffnen. Das Konto wurde nicht geöffnet.</translation>
     </message>
 </context>
 <context>
@@ -387,7 +387,7 @@
     <message>
         <source>The Start page is already open</source>
         <extracomment>Tooltip of the + button at the end of the tab strip while the Start page is the active tab</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Die Startseite ist bereits geöffnet</translation>
     </message>
     <message>
         <source>(untitled)</source>
@@ -402,17 +402,17 @@
     <message>
         <source>Minimize</source>
         <extracomment>Tooltip of the button that minimizes the window</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Minimieren</translation>
     </message>
     <message>
         <source>Maximize</source>
         <extracomment>Tooltip of the button that maximizes the window</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Maximieren</translation>
     </message>
     <message>
         <source>Restore</source>
         <extracomment>Tooltip of the button that brings a maximized window back to its size</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Wiederherstellen</translation>
     </message>
     <message>
         <source>Close</source>

@@ -27,4 +27,8 @@
     <string name="do_not_ask_again">Nicht erneut nachfragen</string>
     <string name="failed_to_save_file">Die Änderungen konnten nicht in der Datei gespeichert werden</string>
     <string name="all_files_access_message">Die App, die diese Datei geteilt hat, hat es nicht zugelassen, Änderungen wieder in der Datei zu speichern.\n\nGewähren Sie die Berechtigung „Zugriff auf alle Dateien“, damit diese App in die Datei schreiben kann, in der sie gespeichert ist, und Sie sie dort bearbeiten können.</string>
+    <string name="webview_too_old_title">WebView-Aktualisierung erforderlich</string>
+    <string name="webview_too_old_message">%1$s zeigt Dokumente mit der WebView-Komponente dieses Geräts an, deren Version jedoch zu alt ist.\n\nInstalliert: %2$s, Version %3$d\nErforderlich: Version %4$d oder neuer\n\nPrüfen Sie, ob eine Aktualisierung dafür verfügbar ist. Falls nicht, kann dieses Gerät mit %1$s keine Dokumente öffnen.</string>
+    <string name="webview_update">Auf Aktualisierung prüfen</string>
+    <string name="webview_too_old_close">Schließen</string>
 </resources>

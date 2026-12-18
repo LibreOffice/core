@@ -3,9 +3,8 @@ msgstr ""
 "Project-Id-Version: coolwsd 25.04.7.3\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-08 15:27+0200\n"
-"PO-Revision-Date: 2026-12-11 13:00+0000\n"
-"Last-Translator: Ettore Atalan <atalanttore@users.noreply.hosted.weblate.org>"
-"\n"
+"PO-Revision-Date: 2026-12-15 12:52+0000\n"
+"Last-Translator: timseiband <timseiband@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/collabora-online/"
 "desktop-apps/collabora-office-macos-app/de/>\n"
 "Language: de\n"
@@ -13,7 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.2.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 msgctxt "1UK-8n-QPP.title"
 msgid "Customize Toolbar…"
@@ -266,7 +265,7 @@ msgstr "Abbrechen"
 
 #. Title of the page shown instead of a document that could not be opened from a server
 msgid "Cannot open remote document"
-msgstr "Das entfernte Dokument kann nicht geöffnet werden"
+msgstr "Das Remote-Dokument kann nicht geöffnet werden"
 
 #. Title of the alert when the editor closed before its changes reached the server
 msgid "Changes not saved"
@@ -280,6 +279,8 @@ msgstr "Schließen"
 #, objc-format
 msgid "Content from another site, shown on %@, asked to open a window."
 msgstr ""
+"Inhalt einer anderen Website, der auf %@ angezeigt wird, wollte ein Fenster "
+"öffnen."
 
 #. %@ is the server's address
 #, objc-format
@@ -305,7 +306,7 @@ msgstr "Herunterladen fehlgeschlagen"
 
 #. Title of the alert when a cloud account window refuses a download from another site
 msgid "Download not saved"
-msgstr ""
+msgstr "Download nicht gespeichert"
 
 #. Shown over a new cloud account window that only downloads a file; %@ is the file name
 #, objc-format
@@ -318,11 +319,11 @@ msgstr "Forum"
 
 #. Help menu
 msgid "Keyboard Shortcuts"
-msgstr ""
+msgstr "Tastenkombinationen"
 
 #. Help menu
 msgid "Latest Updates"
-msgstr ""
+msgstr "Neuigkeiten"
 
 #. About panel
 msgid "License Information"
@@ -350,11 +351,13 @@ msgid ""
 "Only downloads from %@ and its COOL server are saved. This one came from "
 "another site."
 msgstr ""
+"Nur Downloads von %@ und dessen COOL-Server werden gespeichert. Dieser "
+"stammt von einer anderen Website."
 
 #. Alert when a cloud account window does not open an address; %@ is its scheme, such as mailto
 #, objc-format
 msgid "Only web addresses open in the browser. This one starts with \"%@:\"."
-msgstr ""
+msgstr "Nur Webadressen werden im Browser geöffnet. Diese beginnt mit „%@:“."
 
 #. Field in the dialog that asks for a login
 msgid "Password"
@@ -367,7 +370,7 @@ msgstr "Vorschau von %@"
 
 #. Help menu
 msgid "Report an Issue"
-msgstr ""
+msgstr "Ein Problem melden"
 
 #. Button that saves the document on this computer
 msgid "Save Locally..."
@@ -385,7 +388,7 @@ msgstr "Anmelden - %@"
 #. Shown over a cloud account window while it waits for a login; %@ is the server's host name
 #, objc-format
 msgid "Signing in to %@..."
-msgstr ""
+msgstr "Anmeldung bei %@..."
 
 #. Error when the template of a new document is missing from the app
 msgid "Template not found."
@@ -401,30 +404,39 @@ msgid ""
 "are still here. Save them on this computer, then upload the file to the "
 "server."
 msgstr ""
+"Das Dokument wurde geschlossen, bevor Ihre letzten Änderungen den Server "
+"erreichen konnten. Die Änderungen sind noch vorhanden. Speichern Sie sie auf "
+"diesem Computer und laden Sie die Datei dann auf den Server hoch."
 
 #. Alert when a cloud account window does not open a document; %@ is the account's address
 #, objc-format
 msgid "The document from %@ was not opened."
-msgstr ""
+msgstr "Das Dokument von %@ wurde nicht geöffnet."
 
 #. Alert when CODA's editor in a cloud account window asks for a new window; %@ is the account's address
 #, objc-format
 msgid ""
 "The editor asked to open a window, which a document from %@ cannot open yet."
 msgstr ""
+"Der Editor wollte ein Fenster öffnen, das ein Dokument von %@ noch nicht "
+"öffnen kann."
 
 #. Reason in the alert that a document was not opened in a cloud account window
 msgid "The editor frame loaded a page from another site."
-msgstr ""
+msgstr "Das Editor-Frame hat eine Seite von einer anderen Website geladen."
 
 #. Reason in the alert that a document was not opened in a cloud account window
 msgid "The editor frame went to another site before CODA's editor could start."
 msgstr ""
+"Das Editor-Frame hat zu einer anderen Website gewechselt, bevor der Editor "
+"von CODA starten konnte."
 
 #. Reason in the alert that a document was not opened in a cloud account window
 msgid ""
 "The editor frame went to another site before the server's editor could start."
 msgstr ""
+"Das Editor-Frame hat zu einer anderen Website gewechselt, bevor der Editor "
+"des Servers starten konnte."
 
 #. Stands in for the name of a server that has no host name, in the notices that say why the server's own editor is shown
 msgid "The server"
@@ -433,12 +445,12 @@ msgstr "Der Server"
 #. Alert when the user cancels a sign-in before the cloud account opens; %@ is the account's address
 #, objc-format
 msgid "The sign-in to %@ was cancelled, so the account was not opened."
-msgstr ""
+msgstr "Die Anmeldung bei %@ wurde abgebrochen. Das Konto wurde nicht geöffnet."
 
 #. Alert when the user closes a sign-in window after the cloud account opened; %@ is the account's address
 #, objc-format
 msgid "The sign-in to %@ was cancelled."
-msgstr ""
+msgstr "Die Anmeldung bei %@ wurde abgebrochen."
 
 #. Folder access panel for the files a document links to
 #, objc-format
@@ -470,7 +482,7 @@ msgstr "Unbenannt"
 
 #. Help menu
 msgid "User Manual"
-msgstr ""
+msgstr "Benutzerhandbuch"
 
 #. Field in the dialog that asks for a login
 msgid "User name"

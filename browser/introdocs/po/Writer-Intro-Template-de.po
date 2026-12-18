@@ -3,9 +3,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Writer-Intro-Template.odt\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-11 13:01+0000\n"
-"Last-Translator: Ettore Atalan "
-"<atalanttore@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-16 15:21+0000\n"
+"Last-Translator: timseiband <timseiband@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/collabora-online/"
 "desktop-apps/writer-intro-template/de/>\n"
 "Language: de\n"
@@ -13,23 +12,23 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.2.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #. content.xml
 msgid "Collabora Office Text Document"
-msgstr ""
+msgstr "Collabora Office Textdokument"
 
 #. content.xml
 msgid "Introduction template — get to know the product in 8 short chapters"
-msgstr ""
+msgstr "Einführungsvorlage – lernen Sie das Produkt in 8 kurzen Kapiteln kennen"
 
 #. content.xml
 msgid "01 👋 INTRODUCTION"
-msgstr ""
+msgstr "01 👋 EINFÜHRUNG"
 
 #. content.xml
 msgid "Get to know the product"
-msgstr ""
+msgstr "Lernen Sie das Produkt kennen"
 
 #. content.xml
 msgid ""
@@ -37,6 +36,9 @@ msgid ""
 "and share text documents in a simple and straightforward way. You can work "
 "alone on a document, or collaboratively as part of a team."
 msgstr ""
+"<1>Collabora Office Textdokument</1> ist eine Anwendung, mit der Sie "
+"Textdokumente einfach und unkompliziert erstellen, bearbeiten und teilen "
+"können. Sie können allein an einem Dokument arbeiten oder gemeinsam im Team."
 
 #. content.xml
 msgid ""
@@ -45,27 +47,38 @@ msgid ""
 "<3>page layout</3>, <4>tables and images</4>, <5>navigation</5>, <6>track "
 "changes, the AI assistant</6>, and <7>collaboration</7>."
 msgstr ""
+"<1>Diese Einführungsvorlage hilft Ihnen beim Einstieg und stellt einige der "
+"wichtigsten Funktionen des Produkts vor, darunter </1><2>Text und "
+"Formatierung</2>, <3>Seitenlayout</3>, <4>Tabellen und Bilder</4>, <5>"
+"Navigation</5>, <6>Änderungsverfolgung, den KI-Assistenten</6> und <7>"
+"Zusammenarbeit</7>."
 
 #. content.xml (sheet 'Table1'); content.xml (sheet 'Table2'); content.xml
 #. (sheet 'Table3'); content.xml (sheet 'Table4'); content.xml (sheet
 #. 'Table5'); content.xml (sheet 'Table6'); content.xml (sheet 'Table7');
 #. content.xml (sheet 'Table8')
 msgid "TRY IT"
-msgstr ""
+msgstr "SELBST AUSPROBIEREN"
 
 #. content.xml (sheet 'Table1')
 msgid "<1>R</1>ead through each chapter in order to take the full tour."
 msgstr ""
+"<1>L</1>esen Sie die Kapitel der Reihe nach, um einen vollständigen "
+"Überblick zu bekommen."
 
 #. content.xml (sheet 'Table1')
 msgid "Or jump to a specific chapter using the Navigation panel on the left."
 msgstr ""
+"Oder springen Sie über den Navigationsbereich links direkt zu einem "
+"bestimmten Kapitel."
 
 #. content.xml (sheet 'Table1')
 msgid ""
 "<1>T</1>ry out each <2>“Try it”</2> exercise as you go — it’s the fastest "
 "way to learn."
 msgstr ""
+"<1>F</1>ühren Sie die Übungen unter <2>„Selbst ausprobieren“</2> gleich beim "
+"Lesen durch – so machen Sie sich am besten mit den Funktionen vertraut."
 
 #. content.xml (sheet 'Table1'); content.xml (sheet 'Table2'); content.xml
 #. (sheet 'Table3'); content.xml (sheet 'Table4'); content.xml (sheet
@@ -79,10 +92,14 @@ msgid ""
 "Each chapter has the same shape: a short description, a Try it exercise, and "
 "a useful tip."
 msgstr ""
+"Jedes Kapitel ist gleich aufgebaut: eine kurze Beschreibung, eine Übung zum "
+"Ausprobieren und ein nützlicher Tipp."
 
 #. content.xml (sheet 'Table1')
 msgid "There’s no right order — read what you need, when you need it."
 msgstr ""
+"Es gibt keine feste Reihenfolge – lesen Sie, was Sie brauchen, wenn Sie es "
+"brauchen."
 
 #. content.xml
 msgid "→ Next Chapter: <1>🖋</1> Text & Formatting"
@@ -94,7 +111,7 @@ msgstr "02 🖋 TEXT & FORMATIERUNG"
 
 #. content.xml
 msgid "Format your text using direct formatting or styles"
-msgstr ""
+msgstr "Formatieren Sie Ihren Text mit direkter Formatierung oder mit Vorlagen"
 
 #. content.xml
 msgid ""
@@ -104,6 +121,12 @@ msgid ""
 "a consistent set of properties (font, size, colour, spacing) to many "
 "paragraphs at once."
 msgstr ""
+"Formatieren Sie Ihren Text, damit Ihr Dokument klar, strukturiert und gut "
+"lesbar ist. Sie können Text auf zwei Arten formatieren: mit <1>direkter "
+"Formatierung</1> – Text auswählen und Änderungen wie Fett oder eine Farbe "
+"anwenden – oder mit <2>Absatzvorlagen</2>, die einen einheitlichen Satz von "
+"Eigenschaften (Schriftart, Größe, Farbe, Abstand) auf viele Absätze "
+"gleichzeitig anwenden."
 
 #. content.xml
 msgid ""
@@ -111,18 +134,26 @@ msgid ""
 "change a style, every paragraph using it updates automatically. The same "
 "logic powers how master slides work in presentations."
 msgstr ""
+"Vorlagen sind der schnellste Weg, ein langes Dokument einheitlich zu halten: "
+"Wenn Sie eine Vorlage ändern, wird jeder Absatz, der sie verwendet, "
+"automatisch aktualisiert. Nach demselben Prinzip funktionieren Masterfolien "
+"in Präsentationen."
 
 #. content.xml (sheet 'Table2')
 msgid ""
 "Type a heading, then apply a Heading style from the <1>Style</1> dropdown in "
 "the Notebook bar."
 msgstr ""
+"Geben Sie eine Überschrift ein und wenden Sie dann über die Auswahlliste <1>"
+"Vorlage</1> in der Symbolleiste eine Überschriftenvorlage an."
 
 #. content.xml (sheet 'Table2')
 msgid ""
 "Select a paragraph and change its font, size, or weight using the <1>Format "
 "tab</1>."
 msgstr ""
+"Wählen Sie einen Absatz aus und ändern Sie Schriftart, Größe oder "
+"Schriftstärke auf der <1>Registerkarte „Format“</1>."
 
 #. content.xml (sheet 'Table2')
 msgid ""
@@ -131,12 +162,21 @@ msgid ""
 "choose <5>Edit Style</5> — every paragraph using that style updates at once. "
 "Style list is also available in the Home tab and in the sidebar."
 msgstr ""
+"Klicken Sie auf der <1>Registerkarte „Format“</1> auf <2>Liste mit "
+"Formatvorlagen</2>, um die Liste aller Vorlagen zu öffnen. <3>Wählen Sie die "
+"Vorlage aus</3>, die Sie bearbeiten möchten, <4>klicken Sie mit der rechten "
+"Maustaste</4> darauf und wählen Sie <5>Vorlage bearbeiten</5> – jeder "
+"Absatz, der diese Vorlage verwendet, wird sofort aktualisiert. Die Liste mit "
+"Formatvorlagen ist auch auf der Registerkarte „Start“ und in der "
+"Seitenleiste verfügbar."
 
 #. content.xml (sheet 'Table2')
 msgid ""
 "Use paragraph styles for anything that repeats — headings, body text, "
 "captions, quotes."
 msgstr ""
+"Verwenden Sie Absatzvorlagen für alles, was sich wiederholt – Überschriften, "
+"Fließtext, Beschriftungen, Zitate."
 
 #. content.xml (sheet 'Table2')
 msgid ""
@@ -144,24 +184,27 @@ msgid ""
 "appears more than twice, a style saves you time and keeps your document "
 "consistent."
 msgstr ""
+"Direkte Formatierung eignet sich gut für ein einzelnes fettes Wort. Für "
+"alles, was mehr als zweimal vorkommt, spart Ihnen eine Vorlage jedoch Zeit "
+"und hält Ihr Dokument einheitlich."
 
 #. content.xml (sheet 'Table2'); content.xml (sheet 'Table3'); content.xml
 #. (sheet 'Table4'); content.xml (sheet 'Table5'); content.xml (sheet
 #. 'Table6'); content.xml (sheet 'Table7')
 msgid "Want to see it in action? Watch the short video <1>tutorial</1>"
-msgstr ""
+msgstr "Lieber als Video? Sehen Sie sich das kurze <1>Video-Tutorial</1> an"
 
 #. content.xml
 msgid "→ Next Chapter: <1>📐</1> Page Layout"
-msgstr ""
+msgstr "→ Nächstes Kapitel: <1>📐</1> Seitenlayout"
 
 #. content.xml
 msgid "03 📐 PAGE LAYOUT"
-msgstr ""
+msgstr "03 📐 SEITENLAYOUT"
 
 #. content.xml
 msgid "Margins, orientation, headers, and page styles"
-msgstr ""
+msgstr "Ränder, Ausrichtung, Kopfzeilen und Seitenvorlagen"
 
 #. content.xml
 msgid ""
@@ -169,6 +212,9 @@ msgid ""
 "<2>orientation</2>, <3>headers</3>, <4>footers</4>, and <5>page numbers</5>. "
 "Set it once and your whole document follows."
 msgstr ""
+"Das Seitenlayout bestimmt, wie Ihr Dokument auf der Seite aussieht – <1>"
+"Ränder</1>, <2>Ausrichtung</2>, <3>Kopfzeilen</3>, <4>Fußzeilen</4> und <5>"
+"Seitenzahlen</5>. Legen Sie es einmal fest, und Ihr ganzes Dokument folgt."
 
 #. content.xml
 msgid ""
@@ -176,18 +222,27 @@ msgid ""
 "heading styles, it lists every section and lets you jump straight to any "
 "part of the document, so it stays easy to find your way around."
 msgstr ""
+"Fügen Sie längeren Dokumenten ein<1> Inhaltsverzeichnis</1> hinzu. Es wird "
+"aus Ihren Überschriftenvorlagen erstellt, listet jeden Abschnitt auf und "
+"lässt Sie direkt zu jedem Teil des Dokuments springen, sodass Sie sich "
+"leicht zurechtfinden."
 
 #. content.xml (sheet 'Table3')
 msgid ""
 "Open the <1>Format tab</1> and set your <2>Margins</2>, <3>Orientation</3>, "
 "and page <4>Size</4>."
 msgstr ""
+"Öffnen Sie die <1>Registerkarte „Format“</1> und legen Sie <2>Ränder</2>, <3>"
+"Ausrichtung</3> und <4>Größe</4> der Seite fest."
 
 #. content.xml (sheet 'Table3')
 msgid ""
 "<1>In the </1><2>Insert tab</2><3>, choose </3><4>Header</4><5> and </"
 "5><6>Footer</6><7> to add a header or footer to all pages.</7>"
 msgstr ""
+"<1>Wählen Sie auf der </1><2>Registerkarte „Einfügen“</2><3> </3><4>"
+"Kopfzeile</4><5> und </5><6>Fußzeile</6><7>, um allen Seiten eine Kopf- oder "
+"Fußzeile hinzuzufügen.</7>"
 
 #. content.xml (sheet 'Table3')
 msgid ""
@@ -196,12 +251,20 @@ msgid ""
 "styles. When your document changes, right-click the table and choose Update "
 "Table of Contents to refresh it.</5>"
 msgstr ""
+"<1>Klicken Sie auf der </1><2>Registerkarte „Zitate“</2><3> auf </3><4>"
+"Inhaltsverzeichnis</4><5>, um ein automatisches Inhaltsverzeichnis "
+"einzufügen, das aus Ihren Überschriftenvorlagen erstellt wird. Wenn sich Ihr "
+"Dokument ändert, klicken Sie mit der rechten Maustaste auf das Verzeichnis "
+"und wählen Sie „Verzeichnis aktualisieren“, um es auf den neuesten Stand zu "
+"bringen.</5>"
 
 #. content.xml (sheet 'Table3')
 msgid ""
 "Use the ruler at the top of the document to drag margins quickly without "
 "opening any dialog."
 msgstr ""
+"Verwenden Sie das Lineal oben im Dokument, um die Ränder schnell zu "
+"verschieben, ohne einen Dialog zu öffnen."
 
 #. content.xml (sheet 'Table3')
 msgid ""
@@ -209,6 +272,9 @@ msgid ""
 "number or document title, and they update on their own as your document "
 "grows."
 msgstr ""
+"Kopf- und Fußzeilen können mehr als nur Text enthalten. Fügen Sie Felder wie "
+"die Seitenzahl oder den Dokumenttitel ein. Sie werden automatisch "
+"aktualisiert, während Ihr Dokument wächst."
 
 #. content.xml
 msgid "→ Next Chapter:<1> 🖼️</1> Tables & Images"
@@ -220,7 +286,7 @@ msgstr "04 🖼️ TABELLEN & BILDER"
 
 #. content.xml
 msgid "Add structure and visual support to your document"
-msgstr ""
+msgstr "Strukturieren und veranschaulichen Sie Ihr Dokument"
 
 #. content.xml
 msgid ""
@@ -229,6 +295,10 @@ msgid ""
 "organise data side by side. Images, charts and shapes give your story a "
 "visual anchor."
 msgstr ""
+"Strukturieren und veranschaulichen Sie Ihr Dokument mit <1>Tabellen</1>, <2>"
+"Bildern</2>, <3>Formen</3> und <4>Diagrammen</4>. Tabellen ordnen Daten "
+"übersichtlich nebeneinander an. Bilder, Diagramme und Formen machen Ihre "
+"Inhalte anschaulich."
 
 #. content.xml
 msgid ""
@@ -237,12 +307,19 @@ msgid ""
 "an image to a paragraph so it moves with the text, or to the page so it "
 "stays put."
 msgstr ""
+"Die Größe und Position aller Objekte lässt sich ändern, und Text kann um sie "
+"herum fließen. So haben Sie volle Kontrolle darüber, wie der Inhalt um Ihre "
+"Grafiken herum verläuft. Verankern Sie ein Bild an einem Absatz, damit es "
+"sich mit dem Text bewegt, oder an der Seite, damit es an seinem Platz bleibt."
 
 #. content.xml (sheet 'Table4')
 msgid ""
 "Click the <1>Insert tab</1> in the toolbar and insert <2>Table</2>, "
 "<3>Image</3>, <4>Shape</4> or <5>Chart</5>."
 msgstr ""
+"Klicken Sie in der Symbolleiste auf die <1>Registerkarte „Einfügen“</1> und "
+"fügen Sie eine <2>Tabelle</2>, ein <3>Bild</3>, eine <4>Form</4> oder ein <5>"
+"Diagramm</5> ein."
 
 #. content.xml (sheet 'Table4')
 msgid ""
@@ -250,6 +327,9 @@ msgid ""
 "<2>contextual tab appears in the notebook bar</2> with options for that "
 "element."
 msgstr ""
+"Wenn Sie eine Tabelle, ein Bild, eine Form oder ein Diagramm <1>auswählen</1>"
+", <2>erscheint in der Symbolleiste eine passende kontextabhängige "
+"Registerkarte</2> mit Optionen für dieses Element."
 
 #. content.xml (sheet 'Table4')
 msgid ""
@@ -258,18 +338,27 @@ msgid ""
 "elements exactly where you want them. And if you do not need a complex "
 "layout, columns are a simpler way to arrange text side by side."
 msgstr ""
+"Tabellen sind in erster Linie für Daten gedacht, aber sie sind auch ein "
+"geschickter Weg, das Layout zu steuern. Schalten Sie die Umrandung aus und "
+"verwenden Sie die Zellen als unsichtbares Raster, um Elemente genau dort zu "
+"platzieren, wo Sie sie haben möchten. Wenn Sie kein komplexes Layout "
+"brauchen, sind Spalten ein einfacherer Weg, Text nebeneinander anzuordnen."
 
 #. content.xml (sheet 'Table4')
 msgid ""
 "Got your data ready in spreadsheets? Copy the chart and paste it directly "
 "into your document."
 msgstr ""
+"Haben Sie Ihre Daten schon in einer Tabellenkalkulation? Kopieren Sie das "
+"Diagramm und fügen Sie es direkt in Ihr Dokument ein."
 
 #. content.xml (sheet 'Table4')
 msgid ""
 "Use <1>wrap </1><2>feature</2> so your text flows around the image instead "
 "of sitting above or below it."
 msgstr ""
+"Verwenden Sie die <1>Funktion </1><2>Umlauf</2>, damit Ihr Text um das Bild "
+"herum fließt, statt darüber oder darunter zu stehen."
 
 #. content.xml
 msgid "→ Next Chapter:<1> 🔗 </1><2>Navigation</2>"
@@ -281,7 +370,7 @@ msgstr "05 🔗 NAVIGATION"
 
 #. content.xml
 msgid "Move through long documents using the Navigation panel"
-msgstr ""
+msgstr "Bewegen Sie sich mit dem Navigationsbereich durch lange Dokumente"
 
 #. content.xml
 msgid ""
@@ -290,48 +379,68 @@ msgid ""
 "<2>headings</2>, <3>tables</3>, <4>images</4>, <5>bookmarks</5>, "
 "<6>hyperlinks</6>, <7>comments</7>, and <8>fields</8> — in a single sidebar."
 msgstr ""
+"Lange Dokumente lassen sich leichter bearbeiten, wenn Sie ihre Struktur "
+"sehen. Der <1>Navigationsbereich</1> links zeigt alle Teile Ihres Dokuments "
+"– <2>Überschriften</2>, <3>Tabellen</3>, <4>Bilder</4>, <5>Lesezeichen</5>, "
+"<6>Hyperlinks</6>, <7>Kommentare</7> und <8>Felder</8> – in einer einzigen "
+"Seitenleiste."
 
 #. content.xml
 msgid ""
 "Click any item in the Navigation panel to jump straight to it in the "
 "document. No more scrolling through 50 pages to find a specific section."
 msgstr ""
+"Klicken Sie auf einen Eintrag im Navigationsbereich, um direkt zur "
+"entsprechenden Stelle im Dokument zu springen. Sie müssen nicht mehr durch "
+"50 Seiten scrollen, um einen bestimmten Abschnitt zu finden."
 
 #. content.xml (sheet 'Table5')
 msgid ""
 "Open the <1>Navigation</1> panel from the <2>View tab</2> and click "
 "Navigator, or use the<3> floating icon</3> on the left side of the canvas."
 msgstr ""
+"Öffnen Sie den Bereich <1>Navigation</1> über die <2>Registerkarte „Ansicht"
+"“</2> und klicken Sie auf „Navigator“, oder verwenden Sie das<3> schwebende "
+"Symbol</3> links neben dem Dokument."
 
 #. content.xml (sheet 'Table5')
 msgid ""
 "<1>C</1>lick any item in the panel to jump straight to it in your document. "
 "Expand a group to see everything of that type."
 msgstr ""
+"<1>K</1>licken Sie auf einen Eintrag im Bereich, um direkt zur "
+"entsprechenden Stelle im Dokument zu springen. Klappen Sie eine Gruppe auf, "
+"um alle Einträge dieser Art zu sehen."
 
 #. content.xml (sheet 'Table5')
 msgid ""
 "The Navigation panel works best when your heading styles are consistent. Use "
 "Heading 1 for section titles, Heading 2 for sub-sections, and so on."
 msgstr ""
+"Der Navigationsbereich funktioniert am besten, wenn Ihre "
+"Überschriftenvorlagen einheitlich sind. Verwenden Sie „Überschrift 1“ für "
+"Abschnittstitel, „Überschrift 2“ für Unterabschnitte und so weiter."
 
 #. content.xml (sheet 'Table5')
 msgid ""
 "When your document gets really long, use the <1>search input</1> in the "
 "Navigation panel to find any item by name instead of scrolling."
 msgstr ""
+"Wenn Ihr Dokument sehr lang wird, verwenden Sie das <1>Suchfeld</1> im "
+"Navigationsbereich, um einen Eintrag nach seinem Namen zu finden, statt zu "
+"scrollen."
 
 #. content.xml
 msgid "→ Next Chapter: <1>🔁 </1>Track Changes & Review"
-msgstr ""
+msgstr "→ Nächstes Kapitel: <1>🔁 </1>Änderungen verfolgen & Überprüfen"
 
 #. content.xml
 msgid "06 🔁 TRACK CHANGES & REVIEW"
-msgstr ""
+msgstr "06 🔁 ÄNDERUNGEN VERFOLGEN & ÜBERPRÜFEN"
 
 #. content.xml
 msgid "Review edits with track changes and comments"
-msgstr ""
+msgstr "Überprüfen Sie Änderungen mit Änderungsverfolgung und Kommentaren"
 
 #. content.xml
 msgid ""
@@ -340,6 +449,11 @@ msgid ""
 "each change and when. Hover over any change to see the author and timestamp "
 "in a tooltip."
 msgstr ""
+"Wenn mehrere Personen ein Dokument überprüfen, zeichnet <1>Änderungen "
+"verfolgen</1> jede Änderung auf – Einfügen, Löschen und "
+"Formatierungsänderungen – zusammen mit der Person und dem Zeitpunkt, an dem "
+"die Änderung vorgenommen wurde. Zeigen Sie mit der Maus auf eine Änderung, "
+"um Autor und Zeitstempel in einem Tooltip zu sehen."
 
 #. content.xml
 msgid ""
@@ -349,24 +463,39 @@ msgid ""
 "feedback that doesn't change the text itself, add a comment — comments sit "
 "alongside the text and can be replied to or resolved."
 msgstr ""
+"Die Änderungen jeder Person erscheinen in einer eigenen Farbe, um diese "
+"unterscheiden zu können. Sie können Änderungen einzeln <1>annehmen</1> oder "
+"<2>verwerfen</2> oder alle auf einmal <3>bearbeiten</3>, <4>gefiltert</4> "
+"nach Autor, <5>Datum</5> oder Aktion. Für Rückmeldungen, die den Text selbst "
+"nicht ändern, fügen Sie einen Kommentar hinzu – Kommentare stehen neben dem "
+"Text, und Sie können darauf antworten oder sie als gelöst markieren."
 
 #. content.xml (sheet 'Table6')
 msgid ""
 "Turn on tracking in the <1>Review tab.</1> Click <2>Record</2> to start "
 "tracking changes."
 msgstr ""
+"Schalten Sie die Verfolgung auf der <1>Registerkarte „Überprüfen“</1> ein. "
+"Klicken Sie auf <2>Aufzeichnen</2>, um mit dem Verfolgen von Änderungen zu "
+"beginnen."
 
 #. content.xml (sheet 'Table6')
 msgid ""
 "Make a few edits. Additions appear as coloured underlines and deletions as "
 "strikethroughs, each tagged with the author's name."
 msgstr ""
+"Nehmen Sie ein paar Änderungen vor. Neuer Text erscheint farbig "
+"unterstrichen und gelöschter Text durchgestrichen, jeweils mit dem Namen des "
+"Autors gekennzeichnet."
 
 #. content.xml (sheet 'Table6')
 msgid ""
 "<1>Right-click a change</1> or use the <2>Review tab</2> to <3>Accept</3> or "
 "<4>Reject</4> it."
 msgstr ""
+"<1>Klicken Sie mit der rechten Maustaste auf eine Änderung</1> oder "
+"verwenden Sie die <2>Registerkarte „Überprüfen“</2>, um sie <3>anzunehmen</"
+"3> oder <4>abzulehnen</4>."
 
 #. content.xml (sheet 'Table6')
 msgid ""
@@ -374,6 +503,10 @@ msgid ""
 "Review tab. To compare against an earlier version instead, use version "
 "history, where differences can be shown side-by-side."
 msgstr ""
+"Zeigen Sie verfolgte Änderungen <1>integriert</1> an oder<2> blenden Sie sie "
+"aus</2>, über „Änderungen ansehen“ auf der Registerkarte „Überprüfen“. Um "
+"stattdessen mit einer früheren Version zu vergleichen, verwenden Sie den "
+"Versionsverlauf, in dem Unterschiede nebeneinander angezeigt werden können."
 
 #. content.xml (sheet 'Table6')
 msgid ""
@@ -381,6 +514,10 @@ msgid ""
 "that need approval. Together they keep the full picture — comments answer "
 "\"why\", changes show \"what\"."
 msgstr ""
+"Verwenden Sie Kommentare für Dinge, die besprochen werden müssen, und die "
+"Änderungsverfolgung für Änderungen, die genehmigt werden müssen. Zusammen "
+"ergeben sie das vollständige Bild – Kommentare beantworten das „Warum“, "
+"Änderungen zeigen, „was“ geändert wurde."
 
 #. content.xml (sheet 'Table6')
 msgid ""
@@ -389,18 +526,24 @@ msgid ""
 "so you can review everything from a single panel instead of hunting through "
 "the document."
 msgstr ""
+"Wenn ein Dokument viele Änderungen enthält, öffnen Sie <1>Verwalten</1> für "
+"einen vollständigen Überblick. Dort wird jede Änderung mit Autor, Datum und "
+"Aktion an einem Ort aufgelistet, sodass Sie alles in einem einzigen Bereich "
+"überprüfen können, statt das Dokument zu durchsuchen."
 
 #. content.xml
 msgid "→ Next Chapter: <1>✨</1> AI Assistant"
-msgstr ""
+msgstr "→ Nächstes Kapitel: <1>✨</1> KI-Assistent"
 
 #. content.xml
 msgid "07 ✨ AI ASSISTANT"
-msgstr ""
+msgstr "07 ✨ KI-ASSISTENT"
 
 #. content.xml
 msgid "Bring your own model. Keep your data. Know the ethics."
 msgstr ""
+"Nutzen Sie Ihr eigenes Modell. Behalten Sie die Kontrolle über Ihre Daten. "
+"Setzen Sie auf ethische KI."
 
 #. content.xml
 msgid ""
@@ -409,35 +552,50 @@ msgid ""
 "default, so you or your admin will need to enable it and connect it to an AI "
 "model. You can use <3>any model you want</3>, from any provider."
 msgstr ""
+"Der <1>KI-Assistent</1> hilft Ihnen, Ihr Dokument schneller zu schreiben, zu "
+"bearbeiten und zu verfeinern – er muss aber <2>vor der ersten Verwendung "
+"eingerichtet werden</2>. Er ist standardmäßig ausgeschaltet, daher müssen "
+"Sie oder Ihr Administrator ihn aktivieren und mit einem KI-Modell verbinden. "
+"Sie können <3>jedes beliebige Modell</3> von jedem Anbieter verwenden."
 
 #. content.xml
 msgid ""
 "When AI is enabled, each model shows an<1> ethical rating</1> so you can see "
 "at a glance how open and transparent it is."
 msgstr ""
+"Wenn KI aktiviert ist, zeigt jedes Modell eine<1> ethische Bewertung</1>, "
+"sodass Sie auf einen Blick sehen, wie offen und transparent es ist."
 
 #. content.xml (sheet 'Table7')
 msgid ""
 "The AI assistant is off by default — you need to <1>enable it</1> first."
 msgstr ""
+"Der KI-Assistent ist standardmäßig ausgeschaltet – Sie müssen ihn zuerst <1>"
+"aktivieren</1>."
 
 #. content.xml (sheet 'Table7')
 msgid "<1>Choose an AI model</1> to connect to Collabora — any provider works."
 msgstr ""
+"<1>Wählen Sie ein KI-Modell</1>, das mit Collabora verbunden werden soll – "
+"jeder Anbieter funktioniert."
 
 #. content.xml (sheet 'Table7')
 msgid "Once configured, open a document and select some text."
 msgstr ""
+"Öffnen Sie nach der Einrichtung ein Dokument und wählen Sie etwas Text aus."
 
 #. content.xml (sheet 'Table7')
 msgid "Open the <1>AI assistant</1> from the<2> View tab</2>."
 msgstr ""
+"Öffnen Sie den <1>KI-Assistenten</1> über die<2> Registerkarte „Ansicht“</2>."
 
 #. content.xml (sheet 'Table7')
 msgid ""
 "Pick a quick action (Summarise, Rephrase, Fix grammar) or type your own "
 "prompt in “Ask AI”."
 msgstr ""
+"Wählen Sie eine Schnellaktion („Zusammenfassen“, „Umformulieren“, „Grammatik "
+"korrigieren“) oder geben Sie unter „KI fragen“ Ihren eigenen Prompt ein."
 
 #. content.xml (sheet 'Table7')
 msgid ""
@@ -445,6 +603,9 @@ msgid ""
 "a prompt, so you can create a quick illustration without leaving your "
 "document."
 msgstr ""
+"Der KI-Assistent schreibt nicht nur Text – er kann auch Bilder aus einem "
+"Prompt erzeugen, sodass Sie eine schnelle Illustration erstellen können, "
+"ohne Ihr Dokument zu verlassen."
 
 #. content.xml (sheet 'Table7')
 msgid ""
@@ -452,6 +613,9 @@ msgid ""
 "models with transparent training data, down to red for closed ones, and grey "
 "when unrated."
 msgstr ""
+"Jedes KI-Modell zeigt eine ethische KI-Bewertung: grün für offene, frei "
+"lizenzierte Modelle mit transparenten Trainingsdaten, bis hin zu rot für "
+"geschlossene Modelle, und grau, wenn keine Bewertung vorliegt."
 
 #. content.xml (sheet 'Table7')
 msgid ""
@@ -459,18 +623,21 @@ msgid ""
 "Web runs in stateless containers — we never store any session information. "
 "We don’t want your data."
 msgstr ""
+"Inhalte werden nur geteilt, wenn Sie sich aktiv dafür entscheiden, und "
+"Collabora Office for Web läuft in Stateless-Containern – wir speichern "
+"keinerlei Sitzungsinformationen. Ihre Daten bleiben Ihre Daten."
 
 #. content.xml
 msgid "→ Last Chapter: <1>🤝</1> Productivity & Collaboration"
-msgstr ""
+msgstr "→ Letztes Kapitel: <1>🤝</1> Produktivität & Zusammenarbeit"
 
 #. content.xml
 msgid "08 🤝 PRODUCTIVITY & COLLABORATION"
-msgstr ""
+msgstr "08 🤝 PRODUKTIVITÄT & ZUSAMMENARBEIT"
 
 #. content.xml
 msgid "Work together in real time"
-msgstr ""
+msgstr "Arbeiten Sie in Echtzeit zusammen"
 
 #. content.xml
 msgid ""
@@ -479,43 +646,63 @@ msgid ""
 "can see who’s working where. <3>Comments</3> let you discuss specific parts "
 "of the text without changing the content itself."
 msgstr ""
+"Arbeiten Sie in Echtzeit zusammen. <1>Mehrere Personen können dasselbe "
+"Dokument</1> gleichzeitig bearbeiten, jede mit eigener <2>Cursorfarbe und "
+"eigenem Avatar</2>, sodass Sie sehen, wer wo arbeitet. Mit <3>Kommentaren</"
+"3> können Sie bestimmte Textstellen besprechen, ohne den Inhalt selbst zu "
+"ändern."
 
 #. content.xml
 msgid ""
 "<1>Share your document</1> via a link and control who can view or edit. "
 "Speed things up with <2>keyboard shortcuts</2> for the actions you use most."
 msgstr ""
+"<1>Teilen Sie Ihr Dokument</1> über einen Link und legen Sie fest, wer es "
+"ansehen oder bearbeiten darf. Arbeiten Sie schneller mit <2>"
+"Tastenkombinationen</2> für die Aktionen, die Sie am häufigsten verwenden."
 
 #. content.xml (sheet 'Table8')
 msgid ""
 "Click the <1>Share button</1> at the top right and share your document with "
 "your colleagues."
 msgstr ""
+"Klicken Sie oben rechts auf die <1>Schaltfläche „Teilen“</1> und teilen Sie "
+"Ihr Dokument mit Ihren Kolleginnen und Kollegen."
 
 #. content.xml (sheet 'Table8')
 msgid ""
 "Add a comment by selecting text and choosing <1>Comment</1> in <2>Insert "
 "tab</2>."
 msgstr ""
+"Fügen Sie einen Kommentar hinzu, indem Sie Text auswählen und <1>Kommentar</"
+"1> auf der <2>Registerkarte „Einfügen“</2> wählen."
 
 #. content.xml (sheet 'Table8')
 msgid "View selection of <1>Keyboard shortcuts</1> in <2>Help tab</2>."
 msgstr ""
+"Eine Auswahl von <1>Tastenkombinationen</1> finden Sie auf der <2>"
+"Registerkarte „Hilfe“</2>."
 
 #. content.xml (sheet 'Table8')
 msgid ""
 "Learning even 3–4 keyboard shortcuts will save you a lot of time across a "
 "working day."
 msgstr ""
+"Wenn Sie schon 3–4 Tastenkombinationen lernen, sparen Sie im Laufe eines "
+"Arbeitstages viel Zeit."
 
 #. content.xml (sheet 'Table8')
 msgid ""
 "Use comments instead of editing someone else’s text directly — it keeps a "
 "clear trail of feedback and avoids misunderstandings."
 msgstr ""
+"Verwenden Sie Kommentare, statt den Text anderer direkt zu bearbeiten – so "
+"bleibt das Feedback nachvollziehbar, und Missverständnisse werden vermieden."
 
 #. content.xml (sheet 'Table8')
 msgid ""
 "Want more tips and tricks? Watch the full <1>video playlist</1> for short "
 "tutorials on many more features."
 msgstr ""
+"Möchten Sie weitere Tipps und Tricks? Sehen Sie sich die vollständige <1>"
+"Video-Playlist</1> mit kurzen Tutorials zu vielen weiteren Funktionen an."
