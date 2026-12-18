@@ -1,13 +1,15 @@
 # Luna Jernberg <droidbittin@gmail.com>, 2021.
 # Leif-Jöran Olsson <info@friprogramvarusyndikatet.se>, 2021, 2026.
 # bittin1ddc447d824349b2 <bittin@reimu.nl>, 2024.
+# bittin1ddc447d824349b2 <bittin1ddc447d824349b2@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 19:31+0200\n"
-"PO-Revision-Date: 2026-03-05 08:10+0000\n"
-"Last-Translator: Leif-Jöran Olsson <info@friprogramvarusyndikatet.se>\n"
+"PO-Revision-Date: 2026-12-12 08:37+0000\n"
+"Last-Translator: bittin1ddc447d824349b2 "
+"<bittin1ddc447d824349b2@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Swedish <https://hosted.weblate.org/projects/collabora-online/"
 "app-store-descriptions/sv/>\n"
 "Language: sv\n"
@@ -15,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #. App name - 50 chars limit
 #: descriptions/google-play.html%2Bhtml.body.h3:5-1
@@ -99,6 +101,9 @@ msgid ""
 "interface as Collabora Office for Web and Collabora Office for Desktop, so "
 "it reads and saves documents the same way."
 msgstr ""
+"Collabora Office för Android är byggt med samma motor och användargränssnitt "
+"som Collabora Office för webben och Collabora Office för datorn, vilket "
+"innebär att det läser och sparar dokument på samma sätt."
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:48-1
