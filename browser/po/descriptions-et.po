@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 19:31+0200\n"
-"PO-Revision-Date: 2026-01-06 12:01+0000\n"
+"PO-Revision-Date: 2026-12-13 19:24+0000\n"
 "Last-Translator: Priit Jõerüüt <jrthwlate@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Estonian <https://hosted.weblate.org/projects/collabora-"
 "online/app-store-descriptions/et/>\n"
@@ -13,7 +13,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #. App name - 50 chars limit
 #: descriptions/google-play.html%2Bhtml.body.h3:5-1
@@ -99,6 +99,10 @@ msgid ""
 "interface as Collabora Office for Web and Collabora Office for Desktop, so "
 "it reads and saves documents the same way."
 msgstr ""
+"Collabora Office Androidi jaoks on loodud sama süsteemi tuuma ja "
+"kasutajaliidese alusel, nagu veebipõhine Collabora Office ja töölauale "
+"mõeldud Collabora Office ja seega ta loeb ning salvestab dokumente samal "
+"viisil."
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:48-1
