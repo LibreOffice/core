@@ -10295,8 +10295,13 @@ void DocumentBroker::withdrawFilePluginRechecks()
     ASSERT_CORRECT_THREAD();
 
     // A view that is open has a session. A user who is still joining has none yet.
-    std::erase_if(_joinQuestions, [this](const auto& question)
-                  { return _sessions.contains(question.first); });
+    for (auto it = _joinQuestions.begin(); it != _joinQuestions.end();)
+    {
+        if (_sessions.contains(it->first))
+            it = _joinQuestions.erase(it);
+        else
+            ++it;
+    }
 }
 
 void DocumentBroker::handleFilePluginRecheckAnswer(const std::string& sessionId,
