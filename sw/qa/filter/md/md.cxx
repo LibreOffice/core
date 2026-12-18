@@ -11,6 +11,8 @@
 
 #include <swmodeltestbase.hxx>
 
+#include <config_md4c.h>
+
 #include <com/sun/star/style/ParagraphAdjust.hpp>
 
 #include <comphelper/propertyvalue.hxx>
@@ -131,6 +133,7 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf169884_import_crash)
     CPPUNIT_ASSERT_EQUAL(2, getParagraphs());
 }
 
+#if MD4C_MAJOR > 0 || (MD4C_MAJOR == 0 && MD4C_MINOR > 6)
 CPPUNIT_TEST_FIXTURE(Test, testTdf169429)
 {
     setImportFilterName(TestFilter::MD);
@@ -362,6 +365,7 @@ CPPUNIT_TEST_FIXTURE(Test, testAutolinkPorts)
     CPPUNIT_ASSERT_EQUAL(u"mailto:user@example.org"_ustr,
                          getProperty<OUString>(xEmail, u"HyperLinkURL"_ustr));
 }
+#endif
 
 CPPUNIT_TEST_FIXTURE(Test, testHeading)
 {
