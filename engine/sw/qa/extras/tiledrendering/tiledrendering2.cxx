@@ -86,7 +86,9 @@
 #include <com/sun/star/container/XEnumerationAccess.hpp>
 #include <com/sun/star/text/XDependentTextField.hpp>
 #include <com/sun/star/text/XTextContent.hpp>
+#include <com/sun/star/text/TextContentAnchorType.hpp>
 #include <com/sun/star/text/XTextDocument.hpp>
+#include <com/sun/star/text/XTextFrame.hpp>
 #include <com/sun/star/text/XTextViewCursorSupplier.hpp>
 #include <com/sun/star/container/XNameContainer.hpp>
 #include <com/sun/star/container/XNamed.hpp>
@@ -7298,6 +7300,41 @@ OUString findWidgetId(const boost::property_tree::ptree& rWidget, std::string_vi
     }
     return OUString();
 }
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testInsertFrameMovesSelectedWholeParagraph)
+{
+    // Given a document with two paragraphs, where the whole first paragraph is selected:
+    SwXTextDocument* pXTextDocument = createDoc();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->Insert(u"first"_ustr);
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"second"_ustr);
+    pXTextDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, KEY_MOD1 | KEY_HOME);
+    pXTextDocument->postKeyEvent(COKitKeyEventType::UP, 0, KEY_MOD1 | KEY_HOME);
+    pXTextDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, KEY_SHIFT | KEY_DOWN);
+    pXTextDocument->postKeyEvent(COKitKeyEventType::UP, 0, KEY_SHIFT | KEY_DOWN);
+    Scheduler::ProcessEventsToIdle();
+
+    // When a frame anchored to a character is inserted around the selection:
+    uno::Sequence<beans::PropertyValue> aArgs(comphelper::InitPropertySequence({
+        { "AnchorType",
+          uno::Any(static_cast<sal_uInt16>(text::TextContentAnchorType_AT_CHARACTER)) },
+    }));
+    dispatchCommand(mxComponent, u".uno:InsertFrame"_ustr, aArgs);
+
+    // Then the first paragraph moves into the frame and the second one stays in the body text:
+    uno::Reference<container::XIndexAccess> xFrames(
+        mxComponent.queryThrow<text::XTextFramesSupplier>()->getTextFrames(), uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(static_cast<sal_Int32>(1), xFrames->getCount());
+    uno::Reference<text::XTextFrame> xFrame(xFrames->getByIndex(0), uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT(xFrame->getText()->getString().startsWith("first"));
+    CPPUNIT_ASSERT_EQUAL(u"second|"_ustr, lcl_documentText(mxComponent));
+    // And the frame stays anchored to a character:
+    uno::Reference<beans::XPropertySet> xFrameProperties(xFrame, uno::UNO_QUERY_THROW);
+    CPPUNIT_ASSERT_EQUAL(
+        text::TextContentAnchorType_AT_CHARACTER,
+        xFrameProperties->getPropertyValue(u"AnchorType"_ustr).get<text::TextContentAnchorType>());
 }
 
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testHyperlinkDocumentTabTargetsCurrentDocument)

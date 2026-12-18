@@ -834,7 +834,9 @@ const SwFrameFormat *SwFEShell::NewFlyFrame( const SfxItemSet& rSet, bool bAnchV
             // everything was shifted. Then the position is valid!
             // JP 13.05.98: if necessary also convert the horizontal/vertical
             //              orientation, to prevent correction during re-anchoring
-            pOldAnchor.reset(new SwFormatAnchor( rAnch ));
+            // The saved anchor keeps the anchor type only. Its position is set below, once the
+            // selected content is in the frame.
+            pOldAnchor.reset(new SwFormatAnchor(rAnch.GetAnchorId(), rAnch.GetPageNum()));
             const_cast<SfxItemSet&>(rSet).Put( SwFormatAnchor( RndStdIds::FLY_AT_PAGE, 1 ) );
 
             const SwFormatHoriOrient* pHoriOrientItem;
