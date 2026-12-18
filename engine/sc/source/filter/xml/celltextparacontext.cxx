@@ -318,6 +318,11 @@ void ScXMLCellFieldSContext::startFastElement( sal_Int32 /*nElement*/,
                 mnCount = aIter.toInt32();
                 if (mnCount <= 0)
                     mnCount = 1;     // worth a warning?
+                else if (mnCount > SAL_MAX_UINT16)
+                {
+                    SAL_WARN("sc", "text:s count " << mnCount << " clamped to " << SAL_MAX_UINT16);
+                    mnCount = SAL_MAX_UINT16;
+                }
             break;
             default:
                 ;
