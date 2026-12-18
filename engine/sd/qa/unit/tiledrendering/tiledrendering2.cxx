@@ -4121,6 +4121,45 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testA11yReplacedParagraphsReleased)
     CPPUNIT_ASSERT_EQUAL(std::ptrdiff_t(0), countAlive());
 }
 
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testA11yEditTextShortenedMeanwhile)
+{
+    // Given a text box of ten paragraphs that was edited with screen reader support on:
+    loadFromURL(m_directories.getURLFromSrc(u"/sd/qa/unit/a11y/data/bulleted-runs.fodp"));
+    auto pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    pXImpressDocument->initializeForTiledRendering({});
+    SdTestViewCallback aView;
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    pViewShell->GetViewShell()->SetKitAccessibilityState(true);
+    SdrView* pView = pViewShell->GetView();
+    SdrObject* pShape = pViewShell->GetActualPage()->GetObj(0);
+    const auto xText = pShape->getUnoShape().queryThrow<text::XText>();
+    xText->setString(u"1\n2\n3\n4\n5\n6\n7\n8\n9\n10"_ustr);
+    auto pressKey = [pXImpressDocument](int nKeyCode) {
+        pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, nKeyCode);
+        pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 0, nKeyCode);
+        Scheduler::ProcessEventsToIdle();
+    };
+    auto startEditing = [&] {
+        pView->MarkObj(pShape, pView->GetSdrPageView());
+        pressKey(KEY_RETURN);
+        CPPUNIT_ASSERT(pView->IsTextEdit());
+    };
+    startEditing();
+    pressKey(KEY_ESCAPE);
+
+    // When its text is replaced with two paragraphs through the API while nobody edits it, and the
+    // user edits it again:
+    xText->setString(u"one\ntwo"_ustr);
+    Scheduler::ProcessEventsToIdle();
+    startEditing();
+
+    // Then the paragraph with the caret is reported.
+    // Without the fix, reading the text of a removed paragraph's object aborted a debug build.
+    CPPUNIT_ASSERT_EQUAL(std::string("two"),
+                         aView.m_aA11yFocusedParagraph.get<std::string>("content", ""));
+}
+
 // A view that shows the slide of another view's text edit keeps the cursor of its window. The
 // outliner view that follows that text edit in this view goes away with the text edit, so a text
 // edit of this view must not find the cursor of that outliner view on the window and restore it at

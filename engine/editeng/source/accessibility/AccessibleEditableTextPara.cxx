@@ -603,6 +603,8 @@ OUString AccessibleEditableTextPara::getAccessibleName()
 
 uno::Reference< XAccessibleRelationSet > AccessibleEditableTextPara::getAccessibleRelationSet()
 {
+    SolarMutexGuard aGuard;
+
     // #i27138# - provide relations CONTENT_FLOWS_FROM
     // and CONTENT_FLOWS_TO
     if ( mpParaManager )
@@ -610,9 +612,14 @@ uno::Reference< XAccessibleRelationSet > AccessibleEditableTextPara::getAccessib
         rtl::Reference<utl::AccessibleRelationSetHelper> pAccRelSetHelper =
                                     new utl::AccessibleRelationSetHelper();
         sal_Int32 nMyParaIndex( GetParagraphIndex() );
+        sal_Int32 nParaCount = mpParaManager->GetNum(); // may include removed paragraphs
+        if (SvxAccessibleTextAdapter* pTextForwarder
+            = mpEditSource ? mpEditSource->GetTextForwarderAdapter() : nullptr;
+            pTextForwarder && pTextForwarder->IsValid())
+            nParaCount = std::min(nParaCount, pTextForwarder->GetParagraphCount());
         // relation CONTENT_FLOWS_FROM
-        if ( nMyParaIndex > 0 &&
-             mpParaManager->IsReferencable( nMyParaIndex - 1 ) )
+        if (nMyParaIndex > 0 && nMyParaIndex - 1 < nParaCount
+            && mpParaManager->IsReferencable(nMyParaIndex - 1))
         {
             cpo::uno::Sequence<uno::Reference<XAccessible>> aSequence
                 { mpParaManager->GetChild( nMyParaIndex - 1 ).first.get() };
@@ -622,8 +629,7 @@ uno::Reference< XAccessibleRelationSet > AccessibleEditableTextPara::getAccessib
         }
 
         // relation CONTENT_FLOWS_TO
-        if ( (nMyParaIndex + 1) < mpParaManager->GetNum() &&
-             mpParaManager->IsReferencable( nMyParaIndex + 1 ) )
+        if ((nMyParaIndex + 1) < nParaCount && mpParaManager->IsReferencable(nMyParaIndex + 1))
         {
             cpo::uno::Sequence<uno::Reference<XAccessible>> aSequence
                 { mpParaManager->GetChild( nMyParaIndex + 1 ).first.get() };
