@@ -141,6 +141,7 @@ $(eval $(call gb_Library_add_exception_objects,svt,\
     svtools/source/misc/svtresid \
     svtools/source/misc/templatefoldercache \
     svtools/source/misc/unitconv \
+    svtools/source/svhtml/htmlentities \
     svtools/source/svhtml/htmlkywd \
     svtools/source/svhtml/htmlout \
     svtools/source/svhtml/htmlsupp \

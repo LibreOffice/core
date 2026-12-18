@@ -24,18 +24,6 @@
 namespace starmathdatabase
 {
 /**
-  * w3 documentation has been used for this.
-  * See: https://www.w3.org/2003/entities/2007/htmlmathml-f.ent
-  * Copyright 1998 - 2011 W3C.
-  * We allow the import of HTML5 entities because are compatible with mathml
-  * and ill formatted are expected.
-  * On export only mathml entities are allowed.
-  * Some documentation: https://www.w3.org/TR/MathML3/chapter7.html
-  */
-
-constexpr sal_Int32 STARMATH_MATHMLHTML_ENTITY_NUMBER = 2125;
-
-/**
   * Entity names for mathml. Example: &infin -> \u221E;
   * These ones are to be used on import.
   */

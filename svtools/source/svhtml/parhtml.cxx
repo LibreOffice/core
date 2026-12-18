@@ -39,6 +39,7 @@
 #include <svtools/parhtml.hxx>
 #include <svtools/htmltokn.h>
 #include <svtools/htmlkywd.hxx>
+#include "htmlentitylookup.hxx"
 
 #include <utility>
 
@@ -47,7 +48,7 @@ using namespace ::com::sun::star;
 
 const sal_Int32 MAX_LEN( 1024 );
 
-const sal_Int32 MAX_ENTITY_LEN( 8 );
+constexpr sal_Int32 MAX_ENTITY_LEN = svtools::MAX_HTML5_ENTITY_LEN;
 
 
 // Tables to convert option values into strings
@@ -401,9 +402,11 @@ HtmlTokenId HTMLParser::ScanText(const sal_Unicode cBreak)
             else
             {
                 sal_uInt64 nStreamPos = rInput.Tell();
+                sal_uInt32 nLineNr = GetLineNr();
                 sal_uInt32 nLinePos = GetLinePos();
 
                 sal_uInt32 cChar = 0U;
+                std::u16string_view sReplacement;
                 if( '#' == (nNextCh = GetNextChar()) )
                 {
                     nNextCh = GetNextChar();
@@ -479,69 +482,65 @@ HtmlTokenId HTMLParser::ScanText(const sal_Unicode cBreak)
                     while( nPos < MAX_ENTITY_LEN && rtl::isAsciiAlphanumeric( nNextCh ) &&
                            !rInput.eof() );
 
-                    if( IsParserWorking() && !rInput.eof() )
+                    if( IsParserWorking() )
                     {
                         std::u16string_view sEntity(sEntityBuffer.subView(0, nPos));
-                        cChar = GetHTMLCharName( sEntity );
-
-                        // not found ( == 0 ): plain text
-                        // or a character which is inserted as attribute
-                        if( 0U == cChar && ';' != nNextCh )
+                        if( ';' == nNextCh )
                         {
-                            DBG_ASSERT( rInput.Tell() - nStreamPos ==
-                                        static_cast<sal_uInt64>(nPos+1)*GetCharSize(),
-                                        "UTF-8 is failing here" );
-                            for( sal_Int32 i = nPos-1; i>1; i-- )
+                            sReplacement = svtools::lookupHTML5Entity( sEntity );
+                        }
+                        else if( '>' == cBreak )
+                        {
+                            // Decode only an exact legacy name not followed by '=' or an ASCII
+                            // alphanumeric inside tags.
+                            if( '=' != nNextCh && !rtl::isAsciiAlphanumeric( nNextCh ) )
+                                sReplacement = svtools::lookupLegacyHTMLEntity( sEntity );
+                        }
+
+                        if( sReplacement.empty() && '>' != cBreak )
+                        {
+                            // Fall back to the longest legacy prefix in text, even when ';'
+                            // followed an unknown name.
+                            svtools::LegacyEntityMatch aMatch
+                                = svtools::matchLegacyPrefix( sEntity );
+                            if( !aMatch.sReplacement.empty() )
                             {
-                                nNextCh = sEntityBuffer[i];
-                                sEntityBuffer.setLength( i );
-                                sEntity = sEntityBuffer.subView(0, i);
-                                cChar = GetHTMLCharName( sEntity );
-                                if( cChar )
+                                sReplacement = aMatch.sReplacement;
+                                if( aMatch.nLength < nPos )
                                 {
-                                    rInput.SeekRel( -static_cast<sal_Int64>
-                                            (nPos-i)*GetCharSize() );
-                                    nlLinePos -= sal_uInt32(nPos-i);
-                                    nPos = i;
+                                    nNextCh = sEntityBuffer[aMatch.nLength];
+                                    rInput.Seek( nStreamPos
+                                                 + static_cast<sal_uInt64>(aMatch.nLength + 1)
+                                                       * GetCharSize() );
+                                    nlLinePos
+                                        = nLinePos + static_cast<sal_uInt32>(aMatch.nLength + 1);
+                                    SetLineNr( nLineNr );
                                     ClearTxtConvContext();
-                                    break;
                                 }
                             }
                         }
 
-                        if( !cChar )        // unknown character?
+                        if( sReplacement.empty() )        // unknown character?
                         {
                             // back in stream, insert '&'
                             // and restart with next character
                             sTmpBuffer.append( '&' );
 
-                            DBG_ASSERT( rInput.Tell()-nStreamPos ==
-                                        static_cast<sal_uInt64>(nPos+1)*GetCharSize(),
-                                        "Wrong stream position" );
-                            DBG_ASSERT( nlLinePos-nLinePos ==
-                                        static_cast<sal_uInt32>(nPos+1),
-                                        "Wrong line position" );
                             rInput.Seek( nStreamPos );
                             nlLinePos = nLinePos;
+                            SetLineNr( nLineNr );
                             ClearTxtConvContext();
                             break;
                         }
 
-                        assert(cChar != 0);
-
-                        // 1 == Non Breaking Space
-                        // 2 == SoftHyphen
-
-                        if (cChar == 1 || cChar == 2)
+                        if( sReplacement == u"\u00A0" || sReplacement == u"\u00AD" )
                         {
+                            const bool bNbsp = sReplacement == u"\u00A0";
                             if( '>' == cBreak )
                             {
                                 // When reading the content of a tag we have
                                 // to change it to ' ' or '-'
-                                if( 1U == cChar )
-                                    cChar = ' ';
-                                else //2U
-                                    cChar = '-';
+                                sReplacement = bNbsp ? u" " : u"-";
                             }
                             else
                             {
@@ -553,14 +552,9 @@ HtmlTokenId HTMLParser::ScanText(const sal_Unicode cBreak)
                                 {
                                     // restart with character
                                     nNextCh = '&';
-                                    DBG_ASSERT( rInput.Tell()-nStreamPos ==
-                                                static_cast<sal_uInt64>(nPos+1)*GetCharSize(),
-                                                "Wrong stream position" );
-                                    DBG_ASSERT( nlLinePos-nLinePos ==
-                                                static_cast<sal_uInt32>(nPos+1),
-                                                "Wrong line position" );
                                     rInput.Seek( nStreamPos );
                                     nlLinePos = nLinePos;
+                                    SetLineNr( nLineNr );
                                     ClearTxtConvContext();
                                     return HtmlTokenId::TEXTTOKEN;
                                 }
@@ -569,10 +563,7 @@ HtmlTokenId HTMLParser::ScanText(const sal_Unicode cBreak)
                                 // next character
                                 if( ';' != nNextCh )
                                     aToken.append( " " );
-                                if( 1U == cChar )
-                                    return HtmlTokenId::NONBREAKSPACE;
-                                else //2U
-                                    return HtmlTokenId::SOFTHYPH;
+                                return bNbsp ? HtmlTokenId::NONBREAKSPACE : HtmlTokenId::SOFTHYPH;
                             }
                         }
                     }
@@ -588,20 +579,31 @@ HtmlTokenId HTMLParser::ScanText(const sal_Unicode cBreak)
                 }
 
                 bNextCh = (';' == nNextCh);
-                if( cBreak=='>' && (cChar=='\\' || cChar=='\'' ||
-                                    cChar=='\"' || cChar==' ') )
-                {
-                    // ' and " have to be escaped within tags to separate
-                    // them from ' and " enclosing options.
-                    // \ has to be escaped as well.
-                    // Space is protected because it's not a delimiter between
-                    // options.
-                    sTmpBuffer.append( '\\' );
-                }
                 if( IsParserWorking() )
                 {
-                    if( cChar )
+                    if( !sReplacement.empty() )
+                    {
+                        for( sal_Unicode c : sReplacement )
+                        {
+                            if( cBreak == '>' && (c == '\\' || c == '\'' ||
+                                                  c == '\"' || c == ' ') )
+                            {
+                                // Escape quotes, backslash, and space inside tags to protect them
+                                // from option parsing.
+                                sTmpBuffer.append( '\\' );
+                            }
+                            sTmpBuffer.append( c );
+                        }
+                    }
+                    else if( cChar )
+                    {
+                        if( cBreak == '>' && (cChar == '\\' || cChar == '\'' ||
+                                              cChar == '\"' || cChar == ' ') )
+                        {
+                            sTmpBuffer.append( '\\' );
+                        }
                         sTmpBuffer.appendUtf32( cChar );
+                    }
                 }
                 else if( SvParserState::Pending==eState && '>'!=cBreak )
                 {
