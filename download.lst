@@ -375,8 +375,8 @@ JFREEREPORT_SAC_TARBALL := 39bb3fcea1514f1369fcfc87542390fd-sacjava-1.3.zip
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
-LIBJPEG_TURBO_SHA256SUM := c27ad72a68da151177929aa969ae773a2da5ac2af9ce946079314fdac8cece7f
-LIBJPEG_TURBO_TARBALL := libjpeg-turbo-3.2.1.tar.gz
+LIBJPEG_TURBO_SHA256SUM := 6d47c2b56790451c118a7a5d6a905c7a0f0ca51ba7adeaf5321f576d95ed385a
+LIBJPEG_TURBO_TARBALL := libjpeg-turbo-3.2.2.tar.gz
 # three static lines
 # so that git cherry-pick
 # will not run into conflicts
