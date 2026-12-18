@@ -1599,7 +1599,7 @@ void SwXTextDocument::pushVectorPrimitivesDelta(tools::JsonWriter& rJsonWriter,
     comphelper::COKit::setVectorRendering(true);
     comphelper::ScopeGuard aVectorRenderingGuard(
         [] { comphelper::COKit::setVectorRendering(false); });
-    pParts->write(rJsonWriter, *pLayout, rPartId, /*nSinceVersion=*/-1, /*bPush=*/true);
+    pParts->write(rJsonWriter, *pLayout, rPartId, svx::vector::Version::Whole, /*bPush=*/true);
 }
 
 bool SwXTextDocument::setKitTextCursor(SfxViewShell& rViewShell, sal_uInt64 nObject,

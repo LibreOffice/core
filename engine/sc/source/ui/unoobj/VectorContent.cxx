@@ -89,6 +89,7 @@
 #include <vector>
 
 using namespace drawinglayer;
+using svx::vector::Version;
 
 namespace
 {
@@ -106,6 +107,9 @@ sal_uInt64 rowBits(SCROW nFirst, SCROW nLast)
 }
 
 bool isBuiltRow(sal_uInt64 nRows, size_t nIndex) { return (nRows >> nIndex) & 1; }
+
+/** Count the version of the sheet up and return the new version. */
+Version nextVersion(svx::vector::PartVersions& rVersions) { return Version(rVersions.countUp()); }
 
 std::string_view horizontalName(SvxCellHorJustify eHorizontal)
 {
@@ -764,9 +768,12 @@ void VectorContent::writeRequestedSheet(tools::JsonWriter& rWriter,
             if (nBlockRow < 0 || nBlockColumn < 0 || nBlockRow > rDocument.MaxRow() / constBlockRows
                 || nBlockColumn > rDocument.MaxCol() / constBlockColumns)
                 continue;
-            BlockRequest aRequest{ { nBlockRow, nBlockColumn }, std::nullopt };
+            BlockRequest aRequest{ { nBlockRow, nBlockColumn }, Version::Whole };
             if (nPart >= 0)
-                aRequest.moHeldVersion = OUString(o3tl::getToken(aBlock, 0, ':', nPart)).toUInt64();
+            {
+                const OUString aVersion(o3tl::getToken(aBlock, 0, ':', nPart));
+                aRequest.mnClientVersion = Version(aVersion.toUInt64());
+            }
             aBlocks.push_back(aRequest);
         } while (nIndex >= 0);
     }
@@ -776,11 +783,11 @@ void VectorContent::writeRequestedSheet(tools::JsonWriter& rWriter,
     SheetState& rState = sheetState(*oTab);
     for (BlockRequest& rBlock : aBlocks)
     {
-        if (rBlock.moHeldVersion
+        if (rBlock.mnClientVersion != Version::Whole
             && (!rRequest.mbSameEpoch
-                || rState.maVersions.stepFrom(sal_Int64(*rBlock.moHeldVersion), /*bPush*/ false)
-                       < 0))
-            rBlock.moHeldVersion.reset();
+                || rState.maVersions.stepFrom(rBlock.mnClientVersion, /*bPush*/ false)
+                       == Version::Whole))
+            rBlock.mnClientVersion = Version::Whole;
     }
 
     // A client can name its request, and the answer names it back.
@@ -800,7 +807,7 @@ void VectorContent::pushDelta(tools::JsonWriter& rWriter, std::string_view rPart
         return;
 
     pState->mnTab = *oTab;
-    writeVectorPrimitives(rWriter, *pState, nMode, {}, /*nSinceVersion*/ -1, /*bPush*/ true);
+    writeVectorPrimitives(rWriter, *pState, nMode, {}, Version::Whole, /*bPush*/ true);
 }
 
 VectorContent::SheetState& VectorContent::sheetState(SCTAB nTab)
@@ -815,9 +822,8 @@ VectorContent::SheetState& VectorContent::sheetState(SCTAB nTab)
 }
 
 void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState& rState,
-                                          sal_Int32 nMode,
-                                          const std::vector<BlockRequest>& rBlocks,
-                                          sal_Int64 nSinceVersion, bool bPush,
+                                          sal_Int32 nMode, const std::vector<BlockRequest>& rBlocks,
+                                          Version nSinceVersion, bool bPush,
                                           std::optional<sal_Int64> oRequestId)
 {
     // Drawing object text keeps automatic colors, and a running text edit ignores the measurement
@@ -870,9 +876,8 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
     std::set<BlockKey> aPartlyBuilt;
 
     svx::vector::PartCallbacks aCallbacks;
-    aCallbacks.maResolve = [&](sal_Int64 nFrom)
+    aCallbacks.maResolve = [&](Version nSince)
     {
-        const bool bDelta = nFrom >= 0;
         // Hints only mark what may differ. Comparing the rewritten content decides on a new
         // version.
         resolveDirtyBlocks(rState, bPush);
@@ -907,7 +912,7 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
         }
         // A whole answer compares every object and tracked change again, so a change that came
         // without a hint shows too.
-        if (!bDelta && !bPush)
+        if (nSince == Version::Whole && !bPush)
         {
             rState.mbObjectsDirty = true;
             rState.maTrackedChanges.markDirty();
@@ -923,7 +928,6 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
         // built by a request in between may have dropped since.
         if (bPush)
         {
-            const sal_uInt64 nSince = bDelta ? sal_uInt64(nFrom) : 0;
             for (auto& [rKey, rBlock] : rState.maBlocks)
             {
                 if (isPushed(rBlock, nSince) && rBlock.maPacked.empty())
@@ -961,11 +965,9 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
     };
     // The order of the drawing objects follows the blocks, and a whole answer carries it too, so
     // it is written with the entries.
-    aCallbacks.maWriteEntries = [&](sal_Int64 nFrom)
+    aCallbacks.maWriteEntries = [&](Version nSince)
     {
-        const bool bDelta = nFrom >= 0;
-        const sal_uInt64 nSince = bDelta ? sal_uInt64(nFrom) : 0;
-        auto isNew = [&](sal_uInt64 nVersion) { return !bDelta || nVersion > nSince; };
+        auto isNew = [&](Version nVersion) { return nVersion > nSince; };
 
         rWriter.put("blockRows", sal_Int32(constBlockRows));
         rWriter.put("blockColumns", sal_Int32(constBlockColumns));
@@ -998,11 +1000,10 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
                     auto aIterator = rState.maBlocks.find(rRequest.maKey);
                     if (aIterator == rState.maBlocks.end())
                         continue;
-                    if (rRequest.moHeldVersion
-                        && *rRequest.moHeldVersion >= aIterator->second.mnVersion)
+                    if (rRequest.mnClientVersion >= aIterator->second.mnVersion)
                         continue;
                     writeBlockEntry(rWriter, rState, rRequest.maKey, aIterator->second,
-                                    rRequest.moHeldVersion.value_or(0), aTextStyles);
+                                    rRequest.mnClientVersion, aTextStyles);
                 }
             }
         }
@@ -1067,7 +1068,7 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
         if (isNew(rState.maTrackedChanges.blocksVersion()))
             rState.maTrackedChanges.writeSheet(rWriter);
 
-        if (isNew(rState.maVersions.getOrderVersion()))
+        if (isNew(Version(rState.maVersions.getOrderVersion())))
         {
             auto aOrder = rWriter.startArray("drawOrder");
             for (const sal_uInt64 nId : rState.maObjectOrder)
@@ -1090,8 +1091,8 @@ void VectorContent::writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState
 }
 
 void VectorContent::writeBlockEntry(tools::JsonWriter& rWriter, const SheetState& rState,
-                                    const BlockKey& rKey, const BlockState& rBlock,
-                                    sal_uInt64 nFrom, std::set<sal_Int32>& rTextStyles)
+                                    const BlockKey& rKey, const BlockState& rBlock, Version nFrom,
+                                    std::set<sal_Int32>& rTextStyles)
 {
     const sal_Int32 nStartRow = rKey.first * constBlockRows;
     auto aEntry = rWriter.startStruct();
@@ -1102,14 +1103,15 @@ void VectorContent::writeBlockEntry(tools::JsonWriter& rWriter, const SheetState
     rWriter.put("startColumn", sal_Int32(rKey.second * constBlockColumns));
     rWriter.put("endRow", sal_Int32((rKey.first + 1) * constBlockRows - 1));
     rWriter.put("endColumn", sal_Int32((rKey.second + 1) * constBlockColumns - 1));
-    rWriter.put("version", sal_Int64(rBlock.mnVersion));
-    rWriter.put("from", sal_Int64(nFrom));
+    rWriter.put("version", sal_Int64(rBlock.mnVersion.get()));
+    rWriter.put("from", sal_Int64(nFrom.get()));
     rWriter.putRaw(Concat2View("\"bounds\": " + rBlock.maBounds));
 
-    // Parts changed after nFrom are written. An emptied part is written empty, except at nFrom 0,
-    // which names no earlier content of the block.
-    auto isWritten = [nFrom](const EntryState& rPart)
-    { return rPart.mnVersion > nFrom && (nFrom > 0 || rPart.mnHash != 0); };
+    // Parts changed after nFrom are written. An emptied part is written empty, except when nFrom
+    // is Whole, which names no earlier content of the block.
+    const bool bWhole = nFrom == Version::Whole;
+    auto isWritten = [nFrom, bWhole](const EntryState& rPart)
+    { return rPart.mnVersion > nFrom && (!bWhole || rPart.mnHash != 0); };
     // The held JSON comes out of its compression once, for the first part written.
     std::optional<std::vector<OString>> oParts;
     auto writePart = [&rWriter, &rTextStyles, &rBlock, &oParts](const EntryState& rPart,
@@ -1119,7 +1121,7 @@ void VectorContent::writeBlockEntry(tools::JsonWriter& rWriter, const SheetState
             oParts = rBlock.maPacked.unpack();
         const OString aContent = nPart < oParts->size() ? (*oParts)[nPart] : OString();
         rTextStyles.insert(rPart.maTextStyles.begin(), rPart.maTextStyles.end());
-        rWriter.put("version", sal_Int64(rPart.mnVersion));
+        rWriter.put("version", sal_Int64(rPart.mnVersion.get()));
         rWriter.putRaw(
             Concat2View("\"content\": " + (aContent.isEmpty() ? "{}"_ostr : aContent)));
     };
@@ -1143,7 +1145,7 @@ void VectorContent::writeBlockEntry(tools::JsonWriter& rWriter, const SheetState
     }
 
     // The objects anchored in the block that changed after nFrom, in the draw order, and the
-    // objects that left the block after it. From 0 nothing was held, so nothing has left.
+    // objects that left the block after it. From Whole nothing was held, so nothing has left.
     {
         auto aObjects = rWriter.startArray("objects");
         for (const sal_uInt64 nId : rState.maObjectOrder)
@@ -1157,7 +1159,7 @@ void VectorContent::writeBlockEntry(tools::JsonWriter& rWriter, const SheetState
             vector::writeEntry(rWriter, nId, aIterator->second.maEntry);
         }
     }
-    if (nFrom > 0)
+    if (!bWhole)
         vector::writeIds(rWriter, "removed",
                          vector::removedEntries(rState.maRemovedObjects, rKey, nFrom));
 
@@ -1359,18 +1361,18 @@ bool VectorContent::isShifted(const SheetState& rState, const BlockKey& rKey)
     return false;
 }
 
-bool VectorContent::isPushed(const BlockState& rBlock, sal_uInt64 nSince)
+bool VectorContent::isPushed(const BlockState& rBlock, Version nSince)
 {
     return rBlock.mnVersion > pushedFrom(rBlock, nSince);
 }
 
-sal_uInt64 VectorContent::pushedFrom(const BlockState& rBlock, sal_uInt64 nSince)
+Version VectorContent::pushedFrom(const BlockState& rBlock, Version nSince)
 {
     return std::max({ nSince, rBlock.mnCreatedVersion, rBlock.mnAskedVersion });
 }
 
 void VectorContent::writeStaleBlocks(tools::JsonWriter& rWriter, const SheetState& rState,
-                                     sal_uInt64 nSince)
+                                     Version nSince)
 {
     auto aStale = rWriter.startArray("stale");
     for (const auto& [rKey, rBlock] : rState.maBlocks)
@@ -1501,13 +1503,13 @@ void VectorContent::resolveBlock(SheetState& rState, const BlockKey& rKey, sal_u
     // content was dropped is built whole, to hold it again.
     BlockState& rBlock = rState.maBlocks[rKey];
     sal_uInt64 nBuiltRows = constAllRows;
-    if (rBlock.mnVersion != 0 && !rBlock.maPacked.empty())
+    if (rBlock.mnVersion != Version::NotSet && !rBlock.maPacked.empty())
     {
         nBuiltRows = rBlock.mnDirtyRows & nRows;
         if (nBuiltRows == 0)
             return;
     }
-    else if (rBlock.mnVersion == 0)
+    else if (rBlock.mnVersion == Version::NotSet)
     {
         nBuiltRows = nRows;
         rBlock.mnDirtyRows = constAllRows;
@@ -1568,12 +1570,12 @@ void VectorContent::resolveBlock(SheetState& rState, const BlockKey& rKey, sal_u
     rBlock.mnLastUse = ++mnUseCount;
 
     // Changed parts take the next version. A new empty block takes it too, so a client can hold it.
-    if (rBlock.mnVersion != 0 && aChangedRows.empty() && !bBordersChanged
+    if (rBlock.mnVersion != Version::NotSet && aChangedRows.empty() && !bBordersChanged
         && rBlock.maBounds == aContent.maBounds)
         return;
 
-    const sal_uInt64 nVersion = rState.maVersions.countUp();
-    if (rBlock.mnVersion == 0)
+    const Version nVersion = nextVersion(rState.maVersions);
+    if (rBlock.mnVersion == Version::NotSet)
         rBlock.mnCreatedVersion = nVersion;
     for (size_t nIndex : aChangedRows)
         rBlock.maRows[nIndex].mnVersion = nVersion;
@@ -1981,7 +1983,7 @@ void VectorContent::resolveObjects(SheetState& rState)
 
 vector::BumpBlock VectorContent::bumpBlockOf(SheetState& rState)
 {
-    return [&rState](const BlockKey& rKey, sal_uInt64 nVersion)
+    return [&rState](const BlockKey& rKey, Version nVersion)
     {
         auto aIterator = rState.maBlocks.find(rKey);
         if (aIterator != rState.maBlocks.end())
@@ -2052,10 +2054,10 @@ void VectorContent::resolveSheet(SheetState& rState)
         aWriter.put("tabColor", vector::colorToHex(aTabColor));
     OString aContent = aWriter.finishAndGetAsOString();
 
-    if (rState.maSheet.mnVersion != 0 && rState.maSheet.maContent == aContent)
+    if (rState.maSheet.mnVersion != Version::NotSet && rState.maSheet.maContent == aContent)
         return;
     rState.maSheet.maContent = std::move(aContent);
-    rState.maSheet.mnVersion = rState.maVersions.countUp();
+    rState.maSheet.mnVersion = nextVersion(rState.maVersions);
 }
 
 const SdrObject* VectorContent::shapeTextEditOn(ScTabViewShell& rViewShell, SCTAB nTab)

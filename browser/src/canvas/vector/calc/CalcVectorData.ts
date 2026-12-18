@@ -72,7 +72,8 @@ namespace cool {
 		content: CalcBlockPartContent<Rect>;
 	}
 
-	/// The parts that changed after version from. From 0 sends the whole block.
+	/// The parts that changed after version from. A from of calcVersionWhole sends the whole
+	/// block.
 	export interface CalcBlockUpdate {
 		kind: 'cells';
 		blockRow: number;
@@ -100,7 +101,7 @@ namespace cool {
 
 	/// The tracked changes that an update of a block carries.
 	export interface CalcBlockTrackedChanges {
-		/// True when changed lists every tracked change of the block. An update from version 0
+		/// True when changed lists every tracked change of the block. A snapshot of the block
 		/// lists every change too.
 		allChanges: boolean;
 		/// The tracked changes that were added or changed, in the order they were made.
@@ -386,15 +387,28 @@ namespace cool {
 		};
 	}
 
-	/// The held block with the update applied. Undefined if its base is not held.
+	/// The reserved versions, to be in sync with svx::vector::Version on the
+	/// kit side. A version of a block, part, etc. is higher than both.
+	export const calcVersionNotSet = 0;
+	export const calcVersionWhole = 1;
+
+	/// Check whether an update with this from value is a snapshot of the
+	/// block, not a delta.
+	export function calcIsSnapshot(from: number): boolean {
+		return from <= calcVersionWhole;
+	}
+
+	/// The stored block with the update applied. Undefined if the update is a
+	/// delta and the client does not have its base.
 	export function calcUpdatedBlock(
-		held: CalcBlockEntry<CalcCellRect> | undefined,
+		stored: CalcBlockEntry<CalcCellRect> | undefined,
 		update: CalcBlockUpdate,
 		current: number,
 	): CalcBlockEntry<CalcCellRect> | undefined {
-		if (update.from > 0 && (!held || held.current < update.from))
+		const snapshot = calcIsSnapshot(update.from);
+		if (!snapshot && (!stored || stored.current < update.from))
 			return undefined;
-		const base = update.from > 0 ? held : undefined;
+		const base = snapshot ? undefined : stored;
 
 		// A whole block names all of its changes, and so does an update with allChanges.
 		const trackedChanges = update.trackedChanges;

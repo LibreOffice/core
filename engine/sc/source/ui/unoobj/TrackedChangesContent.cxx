@@ -180,29 +180,31 @@ void TrackedChangesContent::dropRemovedChanges(
         }
         // Once the records outnumber the changes of the block, a client that holds the block from
         // before them gets all its changes, which is less to send.
-        sal_uInt64 nNewest = 0;
+        vector::Version nNewest = vector::Version::NotSet;
         for (auto aIterator = aRecord; aIterator != aEnd; ++aIterator)
             nNewest = std::max(nNewest, aIterator->second);
-        sal_uInt64& rFrom = maRemovedChangesFrom[aKey];
+        vector::Version& rFrom = maRemovedChangesFrom[aKey];
         rFrom = std::max(rFrom, nNewest);
         aRecord = maRemovedChanges.erase(aRecord, aEnd);
     }
 }
 
 void TrackedChangesContent::writeBlock(tools::JsonWriter& rWriter, const vector::BlockKey& rKey,
-                                       sal_uInt64 nFrom) const
+                                       vector::Version nFrom) const
 {
     // The tracked changes whose marks start in the block: the ones added or changed after nFrom,
     // in the order they were made, and the ones that left the block after nFrom. A client that
     // holds the block from before the dropped records gets all the changes of the block instead.
     // A block with none of these has no node.
     const auto aRemovedFrom = maRemovedChangesFrom.find(rKey);
-    const bool bAllChanges
-        = nFrom > 0 && aRemovedFrom != maRemovedChangesFrom.end() && nFrom < aRemovedFrom->second;
-    const sal_uInt64 nChangesFrom = bAllChanges ? 0 : nFrom;
+    const bool bAllChanges = nFrom != vector::Version::Whole
+                             && aRemovedFrom != maRemovedChangesFrom.end()
+                             && nFrom < aRemovedFrom->second;
+    const vector::Version nChangesFrom = bAllChanges ? vector::Version::Whole : nFrom;
     const std::vector<sal_uInt64> aRemovedChanges
-        = nChangesFrom > 0 ? vector::removedEntries(maRemovedChanges, rKey, nChangesFrom)
-                           : std::vector<sal_uInt64>();
+        = nChangesFrom != vector::Version::Whole
+              ? vector::removedEntries(maRemovedChanges, rKey, nChangesFrom)
+              : std::vector<sal_uInt64>();
     std::vector<sal_uInt64> aChangedChanges;
     for (auto aIterator = std::lower_bound(maChangesByBlock.begin(), maChangesByBlock.end(),
                                            std::pair<vector::BlockKey, sal_uInt64>(rKey, 0));

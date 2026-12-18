@@ -34,10 +34,11 @@ namespace sc::vector
 {
 /// A block of cells, by block row and block column.
 using BlockKey = std::pair<sal_Int32, sal_Int32>;
+using Version = svx::vector::Version;
 
 struct EntryState
 {
-    sal_uInt64 mnVersion = 0;
+    Version mnVersion = Version::NotSet;
     /// The JSON of the content, which is compared to see whether the entry changed. Empty for a
     /// block whose content was dropped.
     OString maContent;
@@ -49,10 +50,10 @@ struct EntryState
 };
 
 /// The version at which an entry left a block, by block and the id of the entry.
-using RemovedEntries = std::map<std::pair<BlockKey, sal_uInt64>, sal_uInt64>;
+using RemovedEntries = std::map<std::pair<BlockKey, sal_uInt64>, Version>;
 
 /// Give the block a version, when the sheet holds the block and the version is newer than its own.
-using BumpBlock = std::function<void(const BlockKey& rKey, sal_uInt64 nVersion)>;
+using BumpBlock = std::function<void(const BlockKey& rKey, Version nVersion)>;
 
 /// The color as #rrggbb.
 OString colorToHex(const Color& rColor);
@@ -65,7 +66,7 @@ OString blockCellsJson(const std::map<BlockKey, ScRange>& rBlockCells);
 void writeEntry(tools::JsonWriter& rWriter, sal_uInt64 nId, const EntryState& rEntry);
 /// The ids of the entries that left the block after nFrom.
 std::vector<sal_uInt64> removedEntries(const RemovedEntries& rRemoved, const BlockKey& rKey,
-                                       sal_uInt64 nFrom);
+                                       Version nFrom);
 /// Write the array aName of the ids.
 void writeIds(tools::JsonWriter& rWriter, std::string_view aName,
               const std::vector<sal_uInt64>& rIds);
@@ -94,7 +95,7 @@ std::map<BlockKey, ScRange> takeWritten(Entries& rHeld, Entries& rWritten, Remov
             aIterator->second = std::move(rEntry);
             continue;
         }
-        const sal_uInt64 nVersion = rVersions.countUp();
+        const Version nVersion(rVersions.countUp());
         if (aIterator != rHeld.end() && aIterator->second.maBlock != rEntry.maBlock)
         {
             // The entry moved to another block, and left the one it was in.
@@ -110,7 +111,7 @@ std::map<BlockKey, ScRange> takeWritten(Entries& rHeld, Entries& rWritten, Remov
     {
         if (rWritten.find(aIterator->first) == rWritten.end())
         {
-            const sal_uInt64 nVersion = rVersions.countUp();
+            const Version nVersion(rVersions.countUp());
             rRemoved[{ aIterator->second.maBlock, aIterator->first }] = nVersion;
             rBumpBlock(aIterator->second.maBlock, nVersion);
             aIterator = rHeld.erase(aIterator);
@@ -128,10 +129,10 @@ std::map<BlockKey, ScRange> takeWritten(Entries& rHeld, Entries& rWritten, Remov
             aIterator->second.ExtendTo(rEntry.maCells);
     }
     OString aBlocks = blockCellsJson(aBlockCells);
-    if (rBlocks.mnVersion == 0 || rBlocks.maContent != aBlocks)
+    if (rBlocks.mnVersion == Version::NotSet || rBlocks.maContent != aBlocks)
     {
         rBlocks.maContent = std::move(aBlocks);
-        rBlocks.mnVersion = rVersions.countUp();
+        rBlocks.mnVersion = Version(rVersions.countUp());
     }
     return aBlockCells;
 }

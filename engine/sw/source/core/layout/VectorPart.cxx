@@ -377,7 +377,7 @@ void PartStore::writeEntry(tools::JsonWriter& rWriter, const RecordedEntry& rRec
 }
 
 void PartStore::write(tools::JsonWriter& rWriter, const SwRootFrame& rLayout,
-                      std::string_view rPartId, sal_Int64 nSinceVersion, bool bPush)
+                      std::string_view rPartId, svx::vector::Version nSinceVersion, bool bPush)
 {
     // A push goes out only for a part that a client holds.
     if (bPush && !isServed(rPartId))
@@ -415,7 +415,7 @@ void PartStore::write(tools::JsonWriter& rWriter, const SwRootFrame& rLayout,
     PartState& rState = maParts.get(aPartId);
 
     svx::vector::PartCallbacks aCallbacks;
-    aCallbacks.maResolve = [&](sal_Int64 nFrom) {
+    aCallbacks.maResolve = [&](svx::vector::Version nFrom) {
         // An entry of the page that another page holds by now left the page, even when no change
         // marked the page yet.
         const bool bEntryLeft
@@ -425,7 +425,7 @@ void PartStore::write(tools::JsonWriter& rWriter, const SwRootFrame& rLayout,
               });
 
         // A full answer compares the page with its record, and so does a delta for a dirty page.
-        if (rState.mbDirty || bEntryLeft || nFrom < 0)
+        if (rState.mbDirty || bEntryLeft || nFrom == svx::vector::Version::Whole)
             refresh(rState, *pPage);
     };
     aCallbacks.maWriteHeader = aWriteCommonHeader;
@@ -434,7 +434,7 @@ void PartStore::write(tools::JsonWriter& rWriter, const SwRootFrame& rLayout,
         for (const sal_uInt64 nId : rState.maOrder)
             rWriter.putSimpleValue(nId);
     };
-    aCallbacks.maWriteEntries = [&](sal_Int64 nFrom) {
+    aCallbacks.maWriteEntries = [&](svx::vector::Version nFrom) {
         drawinglayer::Primitive2dJsonProcessor aProcessor(rWriter);
         maResources.attachTo(aProcessor);
 
@@ -447,9 +447,9 @@ void PartStore::write(tools::JsonWriter& rWriter, const SwRootFrame& rLayout,
                 continue;
             const RecordedEntry& rRecord = aIterator->second;
 
-            if (nFrom < 0 || rRecord.mnDrawnVersion > o3tl::make_unsigned(nFrom))
+            if (nFrom == svx::vector::Version::Whole || rRecord.mnDrawnVersion > nFrom.get())
                 writeEntry(rWriter, rRecord, /*bDrawing=*/true, aProcessor);
-            else if (rRecord.mnPlacedVersion > o3tl::make_unsigned(nFrom))
+            else if (rRecord.mnPlacedVersion > nFrom.get())
                 writeEntry(rWriter, rRecord, /*bDrawing=*/false, aProcessor);
         }
     };

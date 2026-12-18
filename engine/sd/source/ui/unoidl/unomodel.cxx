@@ -3382,11 +3382,11 @@ public:
     {
     }
 
-    /// A non-negative since-version asks for a delta against that version rather than the full
-    /// page. Set before writing.
-    void setSinceVersion(sal_Int64 nSinceVersion) { mnSinceVersion = nSinceVersion; }
+    /// A since-version other than Version::Whole asks for a delta against that version rather
+    /// than the full page. Set before writing.
+    void setSinceVersion(svx::vector::Version nSinceVersion) { mnSinceVersion = nSinceVersion; }
 
-    bool isDelta() const { return mnSinceVersion >= 0; }
+    bool isDelta() const { return mnSinceVersion != svx::vector::Version::Whole; }
 
     /// The page is written as a thumbnail, as a slide show shows it, with images of nDpi pixels
     /// to the inch.
@@ -3427,7 +3427,7 @@ public:
         // fill and the master page content, and the objects on the page follow it. A delta
         // carries the page entry whenever that content changed after the client's version.
         auto aObjectsArray = rWriter.startArray("objects");
-        if (!isDelta() || mpModel->isVectorMasterChangedSince(*pPage, sal_uInt64(mnSinceVersion)))
+        if (!isDelta() || mpModel->isVectorMasterChangedSince(*pPage, mnSinceVersion.get()))
             writePageEntry(rWriter, pPage);
         writePageObjects(rWriter, pPage);
 
@@ -4229,7 +4229,7 @@ private:
             // change that follows a pause in the typing adds nothing to it.
             if (isDelta()
                 && !mpModel->isVectorObjectChangedSince(*pPage, textEditEntryKey(rView.mnViewId),
-                                                        sal_uInt64(mnSinceVersion)))
+                                                        mnSinceVersion.get()))
             {
                 continue;
             }
@@ -4307,7 +4307,7 @@ private:
             // the content compared, so beginning and ending an edit carries it.
             if (isDelta()
                 && !mpModel->isVectorObjectChangedSince(*pPage, svx::vector::idOf(*pObject),
-                                                        sal_uInt64(mnSinceVersion)))
+                                                        mnSinceVersion.get()))
             {
                 continue;
             }
@@ -4415,7 +4415,7 @@ private:
     SdXImpressDocument* mpModel;
     OString maPartId;
     sal_Int32 mnMode;
-    sal_Int64 mnSinceVersion = -1;
+    svx::vector::Version mnSinceVersion = svx::vector::Version::Whole;
     bool mbThumbnail = false;
     sal_Int32 mnThumbnailDpi = 0;
     bool mbResolved = false;
@@ -5146,13 +5146,13 @@ void SdXImpressDocument::getCommandValues(::tools::JsonWriter& rJsonWriter,
 void SdXImpressDocument::pushVectorPrimitivesDelta(::tools::JsonWriter& rJsonWriter,
                                                    std::string_view rPartId, int nMode)
 {
-    writeVectorPrimitives(rJsonWriter, OString(rPartId), nMode, /*nSinceVersion*/ -1,
+    writeVectorPrimitives(rJsonWriter, OString(rPartId), nMode, svx::vector::Version::Whole,
                           /*bPush*/ true);
 }
 
 void SdXImpressDocument::writeVectorPrimitives(::tools::JsonWriter& rJsonWriter,
                                                const OString& rPartId, sal_Int32 nMode,
-                                               sal_Int64 nSinceVersion, bool bPush)
+                                               svx::vector::Version nSinceVersion, bool bPush)
 {
     if (!mpDoc)
         return;
@@ -5186,7 +5186,7 @@ void SdXImpressDocument::writeVectorPrimitives(::tools::JsonWriter& rJsonWriter,
         return;
 
     svx::vector::PartCallbacks aCallbacks;
-    aCallbacks.maResolve = [&](sal_Int64 nFrom)
+    aCallbacks.maResolve = [&](svx::vector::Version nFrom)
     {
         aContentWriter.setSinceVersion(nFrom);
         aContentWriter.resolve(rJsonWriter, pPage);
@@ -5195,7 +5195,7 @@ void SdXImpressDocument::writeVectorPrimitives(::tools::JsonWriter& rJsonWriter,
         = [&](bool /*bDelta*/) { aContentWriter.writeHeader(rJsonWriter, pPage); };
     aCallbacks.maWriteOrder = [&]() { aContentWriter.writeObjectOrder(rJsonWriter, pPage); };
     aCallbacks.maWriteEntries
-        = [&](sal_Int64 /*nFrom*/) { aContentWriter.writeEntries(rJsonWriter, pPage); };
+        = [&](svx::vector::Version /*nFrom*/) { aContentWriter.writeEntries(rJsonWriter, pPage); };
 
     svx::vector::writePart(rJsonWriter, pState->maVersions, nSinceVersion, bPush, aCallbacks);
 }

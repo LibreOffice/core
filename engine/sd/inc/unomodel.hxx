@@ -244,11 +244,8 @@ public:
     /// compares it against maObjectContent. A memory trim empties maObjectContent and
     /// moPageContent while the versions stay, so until the next write records an object again
     /// it has nothing to be compared against and counts as changed.
-    struct VectorPartState
+    struct VectorPartState : svx::vector::PartState
     {
-        /// The version of the part, the version its readers stand at, and the version at which
-        /// the set of objects on the part, or the order they paint in, last changed.
-        svx::vector::PartVersions maVersions;
         /// The version at which the page entry last changed: the page's own properties, its
         /// background, the master it names or the master content it carries inline.
         sal_uInt64 mnMasterChangeVersion = 0;
@@ -299,13 +296,14 @@ private:
     /// dropped, and a part made later starts above the versions of every dropped part.
     svx::vector::PartTable<tools::Guid, VectorPartState> maVectorParts;
 
-    /// Writes the primitives of the page rPartId names in the page list nMode. A non-negative
-    /// nSinceVersion asks for the delta against that version instead of the whole page. A push
+    /// Writes the primitives of the page rPartId names in the page list nMode. An nSinceVersion
+    /// other than Version::Whole asks for the delta against that version instead of the whole
+    /// page. A push
     /// steps from the version the part was last pushed at and moves that mark afterwards. A
     /// pull leaves the mark alone unless nothing has served the part yet. A part that is not
     /// served is pulled whole, and a push writes nothing for it.
     void writeVectorPrimitives(tools::JsonWriter& rJsonWriter, const OString& rPartId,
-                               sal_Int32 nMode, sal_Int64 nSinceVersion, bool bPush);
+                               sal_Int32 nMode, svx::vector::Version nSinceVersion, bool bPush);
 
     /// Answers .uno:ReserveObjectIds: reserves that many object ids for the current view.
     void writeReservedObjectIds(tools::JsonWriter& rJsonWriter, sal_Int32 nCount);

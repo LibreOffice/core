@@ -12,12 +12,14 @@
 #pragma once
 
 #include <o3tl/safeint.hxx>
+#include <o3tl/strong_int.hxx>
 #include <rtl/string.hxx>
 #include <rtl/ustring.hxx>
 #include <sal/types.h>
 #include <svx/svxdllapi.h>
 
 #include <algorithm>
+#include <concepts>
 #include <cstddef>
 #include <functional>
 #include <map>
@@ -43,11 +45,33 @@ namespace svx::vector
 class PartVersions;
 struct PartCallbacks;
 
+/**
+ * Version number. NotSet and Whole are special values, and a normal
+ * version starts at First and becomes higher.
+ *
+ * @note Versions are compared, and the code relies on NotSet < Whole < First.
+ */
+struct Version : o3tl::strong_int<sal_uInt64, struct VersionTag>
+{
+    using strong_int::strong_int;
+
+    /** No specific version is set - same as uninitialized. */
+    static const Version NotSet;
+    /** Entire snapshot, as opposed to the version of a delta. */
+    static const Version Whole;
+    /** First value the version of a delta starts at. */
+    static const Version First;
+};
+
+inline constexpr Version Version::NotSet(0);
+inline constexpr Version Version::Whole(1);
+inline constexpr Version Version::First(2);
+
 /** Writes one answer about a part, or nothing, and returns true when it wrote one.
 
-    A pull is the answer to a request, and nSinceVersion is the version the request names, -1 when
-    it names none. A push is the delta sent to every client that holds the part. The steps run in
-    this order:
+    A pull is the answer to a request, and nSinceVersion is the version the request names,
+    Version::Whole when it names none. A push is the delta sent to every client that holds the
+    part. The steps run in this order:
 
     - A push of a part that is not served writes nothing.
     - The version the answer steps from is PartVersions::stepFrom.
@@ -61,7 +85,7 @@ struct PartCallbacks;
     - The mark of the readers moves, and a pull makes the part served.
  */
 SVXCORE_DLLPUBLIC bool writePart(tools::JsonWriter& rWriter, PartVersions& rVersions,
-                                 sal_Int64 nSinceVersion, bool bPush,
+                                 Version nSinceVersion, bool bPush,
                                  const PartCallbacks& rCallbacks);
 
 /** The versions of one part, as the clients that draw vector primitives hold it.
@@ -117,25 +141,27 @@ public:
     /// say whether anyone holds the part.
     bool isServed() const { return mbServed; }
 
-    /** The version an answer steps from, or -1 for an answer that carries the whole part. A push
-        steps from the version the part was last pushed at, and a pull from nSinceVersion, the
-        version the client holds. No client holds a part that is not served, so a pull of such a
-        part carries it whole. A version above the part's own comes from content the part never
-        served, and a version below the one the part started at comes from content the part does
-        not know, so in both cases the part is sent whole.
+    /**
+     * Get the base version of the next message about the part, or
+     * Version::Whole when the message has to be a snapshot.
+     *
+     * When bPush is true, the base is the version of the last push.
+     * Otherwise it is nSinceVersion, the version the client named.
+     *
+     * A message is the JSON that writePart() writes for the part.
      */
-    sal_Int64 stepFrom(sal_Int64 nSinceVersion, bool bPush) const;
+    Version stepFrom(Version nSinceVersion, bool bPush) const;
 
     /// True when an answer that steps from nFrom carries a change. The whole part always does,
     /// and a delta does when the version moved after nFrom.
-    bool isChangedSince(sal_Int64 nFrom) const
+    bool isChangedSince(Version nFrom) const
     {
-        return nFrom < 0 || mnVersion > o3tl::make_unsigned(nFrom);
+        return nFrom == Version::Whole || mnVersion > nFrom.get();
     }
 
 private:
     friend SVXCORE_DLLPUBLIC bool writePart(tools::JsonWriter& rWriter, PartVersions& rVersions,
-                                            sal_Int64 nSinceVersion, bool bPush,
+                                            Version nSinceVersion, bool bPush,
                                             const PartCallbacks& rCallbacks);
 
     /** Moves the mark once an answer wrote the version. A push moves it to the version the push
@@ -156,14 +182,14 @@ private:
 };
 
 /** The steps an application supplies to write one answer about a part. maResolve, maWriteHeader
-    and maWriteEntries are always set. nFrom is the version the answer steps from, -1 for the
-    whole part.
+    and maWriteEntries are always set. nFrom is the version the answer steps from,
+    Version::Whole for the whole part.
  */
 struct PartCallbacks
 {
     /// Compares the part with what was written for it last, and counts the versions of the part
     /// up for what differs.
-    std::function<void(sal_Int64 nFrom)> maResolve;
+    std::function<void(Version nFrom)> maResolve;
     /// True when a push has something to carry while the version of the part did not change. An
     /// unset function counts as false.
     std::function<bool()> maIsPushDue;
@@ -175,19 +201,31 @@ struct PartCallbacks
     std::function<void()> maWriteOrder;
     /// Writes the entries that changed after nFrom, or every entry for the whole part, and what
     /// else follows the versions.
-    std::function<void(sal_Int64 nFrom)> maWriteEntries;
+    std::function<void(Version nFrom)> maWriteEntries;
 };
 
-/** The parts a document serves, by the key the application names a part with. State is what the
-    application keeps for one part, and it holds the versions of the part in a member maVersions.
+/** Base of the state an application keeps for one part. */
+struct PartState
+{
+    /** Version counter of the part. */
+    PartVersions maVersions;
+};
 
-    The table keeps a floor for its versions: the lowest version a new part starts at. The floor
-    is zero until a part is dropped, and dropping a part raises it above every version that part
-    reached. So a part made later, under the same key or another one, starts above every version
-    a client can still name from a dropped part, and a request that names such a version is
-    answered with the whole part.
+/**
+ * Container of the per-part states of one document, looked up by key.
+ *
+ * Each application decides what a part and its key are. The application also
+ * decides what state it stores by deriving the type of its state from
+ * PartState and passing it as the State template argument.
+ *
+ * Each state is versioned. Version numbers only increase over time within one
+ * epoch, so they are never reused, even after a part is removed.
+ *
+ * @note clear() ends the current epoch and starts a new one: it removes all
+ * parts and restarts the version numbers. The caller must still renew the
+ * epoch of its resource cache.
  */
-template <typename Key, typename State, typename Map = std::unordered_map<Key, State>>
+template <typename Key, std::derived_from<PartState> State>
 class PartTable
 {
 public:
@@ -256,7 +294,7 @@ public:
     void clear()
     {
         maParts.clear();
-        mnFloor = 0;
+        mnFloor = Version::First.get();
     }
 
     /// The lowest version a part made now starts at.
@@ -264,14 +302,14 @@ public:
 
     bool empty() const { return maParts.empty(); }
     size_t size() const { return maParts.size(); }
-    typename Map::iterator begin() { return maParts.begin(); }
-    typename Map::iterator end() { return maParts.end(); }
-    typename Map::const_iterator begin() const { return maParts.begin(); }
-    typename Map::const_iterator end() const { return maParts.end(); }
+    auto begin() { return maParts.begin(); }
+    auto end() { return maParts.end(); }
+    auto begin() const { return maParts.begin(); }
+    auto end() const { return maParts.end(); }
 
 private:
-    Map maParts;
-    sal_uInt64 mnFloor = 0;
+    std::unordered_map<Key, State> maParts;
+    sal_uInt64 mnFloor = Version::First.get();
 };
 
 /** Writes the fields that every answer about a part opens with: the type, which is
@@ -282,9 +320,9 @@ private:
 SVXCORE_DLLPUBLIC void writeAnswerHeader(tools::JsonWriter& rWriter, bool bDelta, sal_Int32 nMode,
                                          std::string_view rPartId, sal_Int32 nEpoch);
 
-/// Writes the version a delta steps from as "from", left out for an nFrom of -1, and the version
-/// the answer brings the part to as "version".
-SVXCORE_DLLPUBLIC void writeAnswerVersions(tools::JsonWriter& rWriter, sal_Int64 nFrom,
+/// Writes the version a delta steps from as "from", left out for an nFrom of Version::Whole, and
+/// the version the answer brings the part to as "version".
+SVXCORE_DLLPUBLIC void writeAnswerVersions(tools::JsonWriter& rWriter, Version nFrom,
                                            sal_uInt64 nVersion);
 
 /// What a request of a client that draws vector primitives names.
@@ -294,9 +332,9 @@ struct PartRequest
     OString maPartId;
     /// The page list the part sits in. Nothing when the request names none.
     std::optional<sal_Int32> moMode;
-    /// The version the client holds. -1 when it holds none, or when the version counts in
-    /// another epoch than the one of the document, or in no named epoch.
-    sal_Int64 mnSinceVersion = -1;
+    /// The version the client holds. Version::Whole when it holds none, or when the version
+    /// counts in another epoch than the one of the document, or in no named epoch.
+    Version mnSinceVersion = Version::Whole;
     /// True when the request names the epoch the document counts in.
     bool mbSameEpoch = false;
     /// The number the client gave the request, which the answer names back.

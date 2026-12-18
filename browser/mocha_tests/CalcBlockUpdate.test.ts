@@ -10,6 +10,9 @@
  */
 
 describe('calcUpdatedBlock', function () {
+	// The base version of an update that carries the whole block.
+	const whole = cool.calcVersionWhole;
+
 	// A primitive that names the part it comes from.
 	function marker(name: string): cool.Primitive {
 		return { type: 'group', name } as cool.Primitive;
@@ -64,7 +67,7 @@ describe('calcUpdatedBlock', function () {
 		// The part draws nothing of its own and only names the far blocks.
 		const held = cool.calcUpdatedBlock(
 			undefined,
-			update(0, 5, [rowPart(0, 5, 'zero')], {
+			update(whole, 5, [rowPart(0, 5, 'zero')], {
 				version: 5,
 				content: { reachingBlocks: [[0, 0]] },
 			}),
@@ -84,7 +87,7 @@ describe('calcUpdatedBlock', function () {
 	it('draws the borders first and then the rows in their order', function () {
 		const block = cool.calcUpdatedBlock(
 			undefined,
-			update(0, 5, [rowPart(2, 5, 'two'), rowPart(0, 4, 'zero')], {
+			update(whole, 5, [rowPart(2, 5, 'two'), rowPart(0, 4, 'zero')], {
 				version: 3,
 				content: { layers: { borders: [marker('borders')] } },
 			}),
@@ -103,7 +106,7 @@ describe('calcUpdatedBlock', function () {
 	it('paints into the ranges of all its rows', function () {
 		const block = cool.calcUpdatedBlock(
 			undefined,
-			update(0, 5, [rowPart(0, 5, 'zero'), rowPart(2, 5, 'two')]),
+			update(whole, 5, [rowPart(0, 5, 'zero'), rowPart(2, 5, 'two')]),
 			5,
 		);
 
@@ -124,7 +127,7 @@ describe('calcUpdatedBlock', function () {
 		});
 		const block = cool.calcUpdatedBlock(
 			undefined,
-			update(0, 5, [
+			update(whole, 5, [
 				part(8, { x: [1, 0], y: [8, 0], right: [2, 50], bottom: [8, 250] }),
 				part(9, {
 					x: [0, 900],
@@ -147,7 +150,7 @@ describe('calcUpdatedBlock', function () {
 	it('keeps the rows that an update leaves out', function () {
 		const held = cool.calcUpdatedBlock(
 			undefined,
-			update(0, 5, [rowPart(0, 5, 'zero'), rowPart(1, 5, 'one')]),
+			update(whole, 5, [rowPart(0, 5, 'zero'), rowPart(1, 5, 'one')]),
 			5,
 		);
 		const block = cool.calcUpdatedBlock(
@@ -167,7 +170,7 @@ describe('calcUpdatedBlock', function () {
 	it('drops a row that the update sends without layers', function () {
 		const held = cool.calcUpdatedBlock(
 			undefined,
-			update(0, 5, [rowPart(0, 5, 'zero'), rowPart(1, 5, 'one')]),
+			update(whole, 5, [rowPart(0, 5, 'zero'), rowPart(1, 5, 'one')]),
 			5,
 		);
 		const block = cool.calcUpdatedBlock(
@@ -205,14 +208,14 @@ describe('calcUpdatedBlock', function () {
 		const held = cool.calcUpdatedBlock(
 			undefined,
 			{
-				...update(0, 5, []),
+				...update(whole, 5, []),
 				trackedChanges: tracked([change(1, 5, 0), change(2, 5, 1)]),
 			},
 			5,
 		);
 		const block = cool.calcUpdatedBlock(
 			held,
-			{ ...update(0, 7, []), trackedChanges: tracked([change(3, 7, 2)]) },
+			{ ...update(whole, 7, []), trackedChanges: tracked([change(3, 7, 2)]) },
 			7,
 		);
 
@@ -224,7 +227,7 @@ describe('calcUpdatedBlock', function () {
 		const held = cool.calcUpdatedBlock(
 			undefined,
 			{
-				...update(0, 5, []),
+				...update(whole, 5, []),
 				trackedChanges: tracked([change(1, 5, 0), change(2, 5, 1)]),
 			},
 			5,
@@ -247,7 +250,7 @@ describe('calcUpdatedBlock', function () {
 		const held = cool.calcUpdatedBlock(
 			undefined,
 			{
-				...update(0, 5, []),
+				...update(whole, 5, []),
 				trackedChanges: tracked([change(1, 5, 0), change(2, 5, 1)]),
 			},
 			5,
@@ -267,7 +270,7 @@ describe('calcUpdatedBlock', function () {
 	it('leaves the block held as it was', function () {
 		const held = cool.calcUpdatedBlock(
 			undefined,
-			update(0, 5, [rowPart(0, 5, 'zero')]),
+			update(whole, 5, [rowPart(0, 5, 'zero')]),
 			5,
 		);
 		cool.calcUpdatedBlock(held, update(5, 7, [rowPart(0, 7, 'changed')]), 7);
@@ -278,7 +281,7 @@ describe('calcUpdatedBlock', function () {
 	it('takes no update that builds on a newer version than the one held', function () {
 		const held = cool.calcUpdatedBlock(
 			undefined,
-			update(0, 5, [rowPart(0, 5, 'zero')]),
+			update(whole, 5, [rowPart(0, 5, 'zero')]),
 			5,
 		);
 
@@ -298,7 +301,7 @@ describe('calcUpdatedBlock', function () {
 	it('is current up to the sheet version of the answer', function () {
 		const block = cool.calcUpdatedBlock(
 			undefined,
-			update(0, 5, [rowPart(0, 5, 'zero')]),
+			update(whole, 5, [rowPart(0, 5, 'zero')]),
 			9,
 		);
 

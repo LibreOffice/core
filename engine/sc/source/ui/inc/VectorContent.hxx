@@ -106,7 +106,8 @@ drawinglayer::primitive2d::Primitive2DContainer inPlaceContentOf(ScDocShell& rDo
     client asks for, so a client gets its answers and pushes in the mode it asked in.
 
     Every block part and drawing object carries the version of its last change, and a block the
-    newest version of its parts. Versions count up from zero per sheet in the document epoch. A
+    newest version of its parts. Versions count up from svx::vector::Version::First per sheet in
+    the document epoch. A
     change that leaves the JSON as it was keeps the version, so a client gets only changed parts.
  */
 class SAL_DLLPUBLIC_RTTI VectorContent final : public SfxListener
@@ -177,6 +178,7 @@ private:
     using BlockKey = vector::BlockKey;
     using EntryState = vector::EntryState;
     using RemovedEntries = vector::RemovedEntries;
+    using Version = svx::vector::Version;
 
     /// Every row of a block, as one bit for each row.
     static constexpr sal_uInt64 constAllRows = ~sal_uInt64(0);
@@ -225,14 +227,14 @@ private:
     struct BlockState
     {
         /// The newest version of the parts of the block, its objects included.
-        sal_uInt64 mnVersion = 0;
+        Version mnVersion = Version::NotSet;
         /// The version the block was first written at. No earlier version of the block exists.
-        sal_uInt64 mnCreatedVersion = 0;
+        Version mnCreatedVersion = Version::NotSet;
         /// The version a client asked for the block at, after it was named stale: by a push to
         /// every client, or by the answer that first wrote it to the one client that holds it.
         /// Each client asks for it again before it draws from it, so the pushes leave out the
         /// parts up to this version.
-        sal_uInt64 mnAskedVersion = 0;
+        Version mnAskedVersion = Version::NotSet;
         /// The rows that may have changed, one bit for each row from the first row of the block.
         /// The borders of the whole block are looked at again either way.
         sal_uInt64 mnDirtyRows = 0;
@@ -309,16 +311,13 @@ private:
         tools::Rectangle maPaintedPlace;
     };
 
-    struct SheetState
+    struct SheetState : svx::vector::PartState
     {
         /// The id of the part: the GUID of the sheet in the form the document writes it.
         OString maPartId;
         /// The index of the sheet in the answer or push being written. Each one looks the index
         /// up from the GUID before it writes, so the index follows the sheet when it moves.
         SCTAB mnTab = 0;
-        /// The last version handed out on the sheet, the version the sheet was last pushed at,
-        /// and the version at which the drawing objects or their order changed last.
-        svx::vector::PartVersions maVersions;
 
         std::map<BlockKey, BlockState> maBlocks;
 
@@ -350,18 +349,18 @@ private:
         std::vector<Shift> maShifts;
     };
 
-    /// A block asked for, with the version the client holds when it holds one.
+    /** A block asked for, with the version of it that the asking client has. */
     struct BlockRequest
     {
         BlockKey maKey;
-        std::optional<sal_uInt64> moHeldVersion;
+        Version mnClientVersion = Version::Whole;
     };
 
     /// Answer a request for the primitives of a sheet.
     void writeRequestedSheet(tools::JsonWriter& rWriter, const svx::vector::PartRequest& rRequest);
     /// Write the answer or the push for the sheet. nMode is only named back in the header.
     void writeVectorPrimitives(tools::JsonWriter& rWriter, SheetState& rState, sal_Int32 nMode,
-                               const std::vector<BlockRequest>& rBlocks, sal_Int64 nSinceVersion,
+                               const std::vector<BlockRequest>& rBlocks, Version nSinceVersion,
                                bool bPush, std::optional<sal_Int64> oRequestId = std::nullopt);
 
     void listenToDrawLayer();
@@ -461,14 +460,14 @@ private:
     static OverflowSources overflowSources(ScDocument& rDocument, SCTAB nTab,
                                            const BlockKey& rKey, bool bFromRight);
     /// Whether a push since nSince writes the entry of the block.
-    static bool isPushed(const BlockState& rBlock, sal_uInt64 nSince);
+    static bool isPushed(const BlockState& rBlock, Version nSince);
     /// The version after which a push since nSince writes the parts of the block.
-    static sal_uInt64 pushedFrom(const BlockState& rBlock, sal_uInt64 nSince);
+    static Version pushedFrom(const BlockState& rBlock, Version nSince);
     /// Name the held blocks of a push since nSince that may have changed and were not built
     /// again: those not named in a push before, and those whose entry the push writes, which a
     /// client would take as up to date.
     static void writeStaleBlocks(tools::JsonWriter& rWriter, const SheetState& rState,
-                                 sal_uInt64 nSince);
+                                 Version nSince);
     /// Build the block again where it may have changed, or whole where its content was dropped,
     /// and give the changed parts a new version. Of a held block and of a new one only the rows
     /// in nRows are built, and the other changed rows stay marked.
@@ -499,7 +498,7 @@ private:
     /// a client holding the block at nFrom or later lacks. Add the text styles those parts name to
     /// rTextStyles.
     static void writeBlockEntry(tools::JsonWriter& rWriter, const SheetState& rState,
-                                const BlockKey& rKey, const BlockState& rBlock, sal_uInt64 nFrom,
+                                const BlockKey& rKey, const BlockState& rBlock, Version nFrom,
                                 std::set<sal_Int32>& rTextStyles);
 
     ScDocShell& mrDocShell;

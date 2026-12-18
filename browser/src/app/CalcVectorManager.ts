@@ -1143,7 +1143,7 @@ class CalcVectorManager extends VectorManagerBase {
 			if (
 				pushed &&
 				held &&
-				entry.from > 0 &&
+				!cool.calcIsSnapshot(entry.from) &&
 				stale.has(key) &&
 				!entry.borders &&
 				!entry.rows?.length
@@ -1162,7 +1162,7 @@ class CalcVectorManager extends VectorManagerBase {
 
 			// The objects travel with the block holding their anchor cell. A whole block names all
 			// of its objects, so a held one it leaves out has left.
-			if (entry.from === 0) {
+			if (cool.calcIsSnapshot(entry.from)) {
 				const named = new Set((entry.objects ?? []).map((object) => object.id));
 				for (const id of Array.from(block.objects))
 					if (!named.has(id)) this._leaveBlock(block, id);

@@ -26,14 +26,15 @@
 
 namespace svx::vector
 {
-sal_Int64 PartVersions::stepFrom(sal_Int64 nSinceVersion, bool bPush) const
+Version PartVersions::stepFrom(Version nSinceVersion, bool bPush) const
 {
     if (bPush)
-        nSinceVersion = sal_Int64(mnLastSentVersion);
+        nSinceVersion = Version(mnLastSentVersion);
     else if (!mbServed)
-        return -1;
-    if (nSinceVersion > sal_Int64(mnVersion) || nSinceVersion < sal_Int64(mnFirstVersion))
-        return -1;
+        return Version::Whole;
+    const sal_uInt64 nSince = nSinceVersion.get();
+    if (nSince > mnVersion || nSince < mnFirstVersion)
+        return Version::Whole;
     return nSinceVersion;
 }
 
@@ -48,15 +49,15 @@ void PartVersions::noteWritten(bool bPush)
     }
 }
 
-bool writePart(tools::JsonWriter& rWriter, PartVersions& rVersions, sal_Int64 nSinceVersion,
+bool writePart(tools::JsonWriter& rWriter, PartVersions& rVersions, Version nSinceVersion,
                bool bPush, const PartCallbacks& rCallbacks)
 {
     // A push goes to the clients that hold the part.
     if (bPush && !rVersions.isServed())
         return false;
 
-    const sal_Int64 nFrom = rVersions.stepFrom(nSinceVersion, bPush);
-    const bool bDelta = nFrom >= 0;
+    const Version nFrom = rVersions.stepFrom(nSinceVersion, bPush);
+    const bool bDelta = nFrom != Version::Whole;
 
     // A change only marked what may differ. The comparison decides whether the version moves, so
     // it runs before the version is looked at and written.
@@ -71,8 +72,7 @@ bool writePart(tools::JsonWriter& rWriter, PartVersions& rVersions, sal_Int64 nS
 
     // The order names every entry of the part, so a delta carries it only when it changed after
     // the version the delta steps from.
-    if (bDelta && rCallbacks.maWriteOrder
-        && rVersions.getOrderVersion() > o3tl::make_unsigned(nFrom))
+    if (bDelta && rCallbacks.maWriteOrder && rVersions.getOrderVersion() > nFrom.get())
         rCallbacks.maWriteOrder();
 
     rCallbacks.maWriteEntries(nFrom);
@@ -106,10 +106,10 @@ void writeAnswerHeader(tools::JsonWriter& rWriter, bool bDelta, sal_Int32 nMode,
     }
 }
 
-void writeAnswerVersions(tools::JsonWriter& rWriter, sal_Int64 nFrom, sal_uInt64 nVersion)
+void writeAnswerVersions(tools::JsonWriter& rWriter, Version nFrom, sal_uInt64 nVersion)
 {
-    if (nFrom >= 0)
-        rWriter.put("from", nFrom);
+    if (nFrom != Version::Whole)
+        rWriter.put("from", sal_Int64(nFrom.get()));
     rWriter.put("version", sal_Int64(nVersion));
 }
 
@@ -147,7 +147,12 @@ PartRequest readPartRequest(std::string_view rCommand, sal_Int32 nEpoch)
     if (auto it = rParameters.find(u"mode"_ustr); it != rParameters.end())
         aRequest.moMode = it->second.toInt32();
     if (auto it = rParameters.find(u"since"_ustr); it != rParameters.end())
-        aRequest.mnSinceVersion = it->second.toInt64();
+    {
+        // A value below the first version names no version, so it stays Version::Whole.
+        const sal_Int64 nSince = it->second.toInt64();
+        if (nSince >= sal_Int64(Version::First.get()))
+            aRequest.mnSinceVersion = Version(nSince);
+    }
     if (auto it = rParameters.find(u"requestid"_ustr); it != rParameters.end())
         aRequest.moRequestId = it->second.toInt64();
 
@@ -156,7 +161,7 @@ PartRequest readPartRequest(std::string_view rCommand, sal_Int32 nEpoch)
     auto itEpoch = rParameters.find(u"epoch"_ustr);
     aRequest.mbSameEpoch = itEpoch != rParameters.end() && itEpoch->second.toInt32() == nEpoch;
     if (!aRequest.mbSameEpoch)
-        aRequest.mnSinceVersion = -1;
+        aRequest.mnSinceVersion = Version::Whole;
     return aRequest;
 }
 

@@ -48,12 +48,12 @@ OString blockCellsJson(const std::map<BlockKey, ScRange>& rBlockCells)
 void writeEntry(tools::JsonWriter& rWriter, sal_uInt64 nId, const EntryState& rEntry)
 {
     rWriter.put("id", sal_Int64(nId));
-    rWriter.put("version", sal_Int64(rEntry.mnVersion));
+    rWriter.put("version", sal_Int64(rEntry.mnVersion.get()));
     rWriter.putRaw(Concat2View("\"content\": " + rEntry.maContent));
 }
 
 std::vector<sal_uInt64> removedEntries(const RemovedEntries& rRemoved, const BlockKey& rKey,
-                                       sal_uInt64 nFrom)
+                                       Version nFrom)
 {
     std::vector<sal_uInt64> aIds;
     for (auto aIterator = rRemoved.lower_bound({ rKey, 0 });

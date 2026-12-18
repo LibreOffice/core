@@ -60,10 +60,10 @@ public:
     /// Write the trackedChanges node of the block with the changes that changed after nFrom, or
     /// nothing when no change of the block did.
     void writeBlock(tools::JsonWriter& rWriter, const vector::BlockKey& rKey,
-                    sal_uInt64 nFrom) const;
+                    vector::Version nFrom) const;
     /// The version at which the blocks that hold changes, or the cells their marks reach, last
     /// changed.
-    sal_uInt64 blocksVersion() const { return maReachJson.mnVersion; }
+    vector::Version blocksVersion() const { return maReachJson.mnVersion; }
     /// Write the trackedChanges node of the sheet, with the blocks that hold changes.
     void writeSheet(tools::JsonWriter& rWriter) const;
 
@@ -116,7 +116,7 @@ private:
     vector::RemovedEntries maRemovedChanges;
     /// The version after which the records of the changes that left a block are complete, by
     /// block. The records up to it were dropped. A block that is not here has all its records.
-    std::map<vector::BlockKey, sal_uInt64> maRemovedChangesFrom;
+    std::map<vector::BlockKey, vector::Version> maRemovedChangesFrom;
     /// The blocks that hold changes, each with the cells the marks of its changes reach.
     std::map<vector::BlockKey, ScRange> maReach;
     /// The JSON of maReach, with the version at which it last changed.

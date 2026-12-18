@@ -89,8 +89,8 @@ describe('CalcVectorManager requests', function () {
 			startColumn: blockColumn * 16,
 			endRow: (blockRow + 1) * 64 - 1,
 			endColumn: (blockColumn + 1) * 16 - 1,
-			version: 1,
-			from: 0,
+			version: 3,
+			from: cool.calcVersionWhole,
 			bounds: { x: [0, 0], y: [0, 0], right: [16, 0], bottom: [64, 0] },
 			rows: [],
 		};
@@ -109,7 +109,7 @@ describe('CalcVectorManager requests', function () {
 			partId: calcSheetId(part),
 			epoch: 7,
 			requestId,
-			version: 1,
+			version: 3,
 			blockRows: 64,
 			blockColumns: 16,
 			objects: blocks,
@@ -168,19 +168,19 @@ describe('CalcVectorManager requests', function () {
 		manager.partIdsChanged();
 
 		const changed = wholeBlock(0, 0);
-		changed.version = 2;
+		changed.version = 4;
 		manager.handleVectorPrimitives({
 			type: 'vectorprimitivesdelta',
 			docType: 'spreadsheet',
 			mode: 0,
 			partId: calcSheetId(0),
 			epoch: 7,
-			from: 1,
-			version: 2,
+			from: 3,
+			version: 4,
 			objects: [changed],
 		});
 
-		nodeassert.strictEqual(manager.getSheet(1)?.blocks.get('0:0')?.version, 2);
+		nodeassert.strictEqual(manager.getSheet(1)?.blocks.get('0:0')?.version, 4);
 	});
 
 	it('drops the blocks of a sheet that is gone from the status', function () {
@@ -305,21 +305,21 @@ describe('CalcVectorManager requests', function () {
 			answer(0, ids[0], [{ ...wholeBlock(0, 0), objects: [] }]),
 		);
 		manager.handleVectorPrimitives(
-			answer(0, ids[1], [{ ...wholeBlock(0, 1), objects: [object(1)] }]),
+			answer(0, ids[1], [{ ...wholeBlock(0, 1), objects: [object(3)] }]),
 		);
 
 		// The push names the block the object joined before the one it left.
 		const push = answer(0, undefined as unknown as number, [
-			{ ...wholeBlock(0, 0), version: 2, from: 1, objects: [object(2)] },
-			{ ...wholeBlock(0, 1), version: 2, from: 1, removed: [42] },
+			{ ...wholeBlock(0, 0), version: 4, from: 3, objects: [object(4)] },
+			{ ...wholeBlock(0, 1), version: 4, from: 3, removed: [42] },
 		]);
-		push.version = 2;
-		push.from = 1;
+		push.version = 4;
+		push.from = 3;
 		delete (push as any).requestId;
 		manager.handleVectorPrimitives(push);
 
 		const sheet = manager.getSheet(0);
-		nodeassert.strictEqual(sheet?.objects.get(42)?.version, 2);
+		nodeassert.strictEqual(sheet?.objects.get(42)?.version, 4);
 		nodeassert.strictEqual(sheet?.blocks.get('0:0')?.objects.has(42), true);
 		nodeassert.strictEqual(sheet?.blocks.get('0:1')?.objects.has(42), false);
 	});
@@ -341,31 +341,31 @@ describe('CalcVectorManager requests', function () {
 			endRow: 4,
 		});
 		const first = answer(0, requestIds()[0], [
-			{ ...wholeBlock(0, 0), objects: [object(1)] },
+			{ ...wholeBlock(0, 0), objects: [object(3)] },
 		]);
 		first.objectBlocks = [extent(0)];
 		manager.handleVectorPrimitives(first);
 
 		// The push names only the block left: the engine has not built the other.
 		const push = answer(0, 0, [
-			{ ...wholeBlock(0, 0), version: 2, from: 1, removed: [42] },
+			{ ...wholeBlock(0, 0), version: 4, from: 3, removed: [42] },
 		]);
-		push.version = 2;
-		push.from = 1;
+		push.version = 4;
+		push.from = 3;
 		push.objectBlocks = [extent(1)];
 		delete (push as any).requestId;
 		manager.handleVectorPrimitives(push);
 
 		const sheet = manager.getSheet(0);
-		nodeassert.strictEqual(sheet?.objects.get(42)?.version, 1);
+		nodeassert.strictEqual(sheet?.objects.get(42)?.version, 3);
 		nodeassert.deepStrictEqual(blocksAsked(), ['0:0', '0:1']);
 
 		manager.handleVectorPrimitives(
 			answer(0, requestIds()[1], [
-				{ ...wholeBlock(0, 1), version: 2, objects: [object(2)] },
+				{ ...wholeBlock(0, 1), version: 4, objects: [object(4)] },
 			]),
 		);
-		nodeassert.strictEqual(sheet?.objects.get(42)?.version, 2);
+		nodeassert.strictEqual(sheet?.objects.get(42)?.version, 4);
 		nodeassert.strictEqual(sheet?.blocks.get('0:1')?.objects.has(42), true);
 	});
 
@@ -434,7 +434,7 @@ describe('CalcVectorManager requests', function () {
 
 		nodeassert.strictEqual(manager.getSheet(0)?.staleBlocks.has('0:0'), true);
 		manager.requestBlocks(0, [[0, 0]]);
-		nodeassert.deepStrictEqual(blocksAsked(), ['0:0', '0:0:1', '0:0:1']);
+		nodeassert.deepStrictEqual(blocksAsked(), ['0:0', '0:0:3', '0:0:3']);
 
 		// The answer to the request sent after the change brings the block up to date.
 		const current = answer(0, requestIds()[2], []);
@@ -450,14 +450,14 @@ describe('CalcVectorManager requests', function () {
 		);
 		manager.markPartStale(0);
 
-		const push = answer(0, 0, [{ ...wholeBlock(0, 0), version: 2, from: 1 }]);
+		const push = answer(0, 0, [{ ...wholeBlock(0, 0), version: 4, from: 3 }]);
 		push.type = 'vectorprimitivesdelta';
-		push.version = 2;
-		push.from = 1;
+		push.version = 4;
+		push.from = 3;
 		delete (push as any).requestId;
 		manager.handleVectorPrimitives(push);
 
-		nodeassert.strictEqual(manager.getSheet(0)?.blocks.get('0:0')?.version, 2);
+		nodeassert.strictEqual(manager.getSheet(0)?.blocks.get('0:0')?.version, 4);
 	});
 
 	it('asks again for a block that a push names stale', function () {
@@ -469,8 +469,8 @@ describe('CalcVectorManager requests', function () {
 
 		const push = answer(0, 0, []);
 		push.type = 'vectorprimitivesdelta';
-		push.version = 2;
-		push.from = 1;
+		push.version = 4;
+		push.from = 3;
 		push.stale = ['0:0'];
 		delete (push as any).requestId;
 		manager.handleVectorPrimitives(push);
@@ -478,9 +478,9 @@ describe('CalcVectorManager requests', function () {
 		const sheet = manager.getSheet(0);
 		nodeassert.strictEqual(sheet?.staleBlocks.has('0:0'), true);
 		// The block is still drawn as held, and is not taken as current up to the push.
-		nodeassert.strictEqual(sheet?.blocks.get('0:0')?.current, 1);
+		nodeassert.strictEqual(sheet?.blocks.get('0:0')?.current, 3);
 		manager.requestBlocks(0, [[0, 0]]);
-		nodeassert.deepStrictEqual(blocksAsked(), ['0:0', '0:0:1']);
+		nodeassert.deepStrictEqual(blocksAsked(), ['0:0', '0:0:3']);
 	});
 
 	it('refreshes the stale blocks near the view once the view has all it needs', function () {
@@ -494,15 +494,15 @@ describe('CalcVectorManager requests', function () {
 		}
 		const push = answer(0, 0, []);
 		push.type = 'vectorprimitivesdelta';
-		push.version = 2;
-		push.from = 1;
+		push.version = 4;
+		push.from = 3;
 		push.stale = ['2:0', '9:0'];
 		delete (push as any).requestId;
 		manager.handleVectorPrimitives(push);
 
 		// The view shows block 0:0, which is current. Block 2:0 is near it, 9:0 is not.
 		manager.requestBlocks(0, [[0, 0]]);
-		nodeassert.deepStrictEqual(blocksAsked(), ['0:0', '2:0', '9:0', '2:0:1']);
+		nodeassert.deepStrictEqual(blocksAsked(), ['0:0', '2:0', '9:0', '2:0:3']);
 	});
 
 	it('refreshes the stale blocks around the view, not those towards a block held for a mark', function () {
@@ -516,8 +516,8 @@ describe('CalcVectorManager requests', function () {
 		}
 		const push = answer(0, 0, []);
 		push.type = 'vectorprimitivesdelta';
-		push.version = 2;
-		push.from = 1;
+		push.version = 4;
+		push.from = 3;
 		push.stale = ['4:0', '10:0'];
 		delete (push as any).requestId;
 		manager.handleVectorPrimitives(push);
@@ -534,7 +534,7 @@ describe('CalcVectorManager requests', function () {
 			undefined,
 			[[9, 0]],
 		);
-		nodeassert.deepStrictEqual(blocksAsked().slice(4), ['10:0:1']);
+		nodeassert.deepStrictEqual(blocksAsked().slice(4), ['10:0:3']);
 	});
 
 	it('refreshes the stale blocks the view scrolls towards first, and further', function () {
@@ -548,8 +548,8 @@ describe('CalcVectorManager requests', function () {
 		}
 		const push = answer(0, 0, []);
 		push.type = 'vectorprimitivesdelta';
-		push.version = 2;
-		push.from = 1;
+		push.version = 4;
+		push.from = 3;
 		push.stale = ['3:0', '7:0', '10:0'];
 		delete (push as any).requestId;
 		manager.handleVectorPrimitives(push);
@@ -557,7 +557,7 @@ describe('CalcVectorManager requests', function () {
 		// Scrolling down, 7:0 and then 10:0 below come before 3:0 above, and 10:0 is within the
 		// longer reach. Held blocks travel together in one request.
 		manager.requestBlocks(0, [[5, 0]], [0, 1]);
-		nodeassert.deepStrictEqual(blocksAsked().slice(4), ['7:0:1,10:0:1,3:0:1']);
+		nodeassert.deepStrictEqual(blocksAsked().slice(4), ['7:0:3,10:0:3,3:0:3']);
 	});
 
 	it('leaves a request free for the view while it refreshes the stale blocks around it', function () {
@@ -571,8 +571,8 @@ describe('CalcVectorManager requests', function () {
 		}
 		const push = answer(0, 0, []);
 		push.type = 'vectorprimitivesdelta';
-		push.version = 2;
-		push.from = 1;
+		push.version = 4;
+		push.from = 3;
 		push.stale = ['2:0'];
 		delete (push as any).requestId;
 		manager.handleVectorPrimitives(push);
@@ -599,7 +599,7 @@ describe('CalcVectorManager requests', function () {
 			[0, 0],
 			[1, 0],
 		]);
-		nodeassert.deepStrictEqual(blocksAsked().slice(2), ['1:0', '3:0', '2:0:1']);
+		nodeassert.deepStrictEqual(blocksAsked().slice(2), ['1:0', '3:0', '2:0:3']);
 	});
 
 	it('keeps the shift of a push for the stale blocks older than it', function () {
@@ -613,8 +613,8 @@ describe('CalcVectorManager requests', function () {
 		}
 		const push = answer(0, 0, []);
 		push.type = 'vectorprimitivesdelta';
-		push.version = 2;
-		push.from = 1;
+		push.version = 4;
+		push.from = 3;
 		push.stale = ['2:0'];
 		push.shifts = [{ axis: 'rows', at: 100, by: 3, across: [0, 16383] }];
 		delete (push as any).requestId;
@@ -635,9 +635,9 @@ describe('CalcVectorManager requests', function () {
 		manager.requestBlocks(0, [[2, 0]]);
 		const ids = requestIds();
 		const built = answer(0, ids[ids.length - 1], [
-			{ ...wholeBlock(2, 0), version: 3 },
+			{ ...wholeBlock(2, 0), version: 5 },
 		]);
-		built.version = 3;
+		built.version = 5;
 		manager.handleVectorPrimitives(built);
 		nodeassert.strictEqual(
 			manager.blockShifts(sheet, sheet.blocks.get('2:0')!).length,
@@ -660,7 +660,7 @@ describe('CalcVectorManager requests', function () {
 				{
 					...wholeBlock(2, 0),
 					trackedChanges: calcTrackedChanges([
-						calcTrackedChange(1, 1, 'content', cellAt(150)),
+						calcTrackedChange(1, 3, 'content', cellAt(150)),
 					]),
 				},
 			]),
@@ -671,16 +671,16 @@ describe('CalcVectorManager requests', function () {
 		const push = answer(0, 0, [
 			{
 				...wholeBlock(2, 0),
-				version: 2,
-				from: 1,
+				version: 4,
+				from: 3,
 				trackedChanges: calcTrackedChanges([
-					calcTrackedChange(1, 2, 'content', cellAt(153)),
+					calcTrackedChange(1, 4, 'content', cellAt(153)),
 				]),
 			},
 		]);
 		push.type = 'vectorprimitivesdelta';
-		push.version = 2;
-		push.from = 1;
+		push.version = 4;
+		push.from = 3;
 		push.stale = ['2:0'];
 		push.shifts = [{ axis: 'rows', at: 100, by: 3, across: [0, 16383] }];
 		delete (push as any).requestId;
@@ -695,7 +695,7 @@ describe('CalcVectorManager requests', function () {
 
 		// The block is asked for from the version its cells were built at.
 		manager.requestBlocks(0, [[2, 0]]);
-		nodeassert.deepStrictEqual(blocksAsked(), ['2:0', '2:0:1']);
+		nodeassert.deepStrictEqual(blocksAsked(), ['2:0', '2:0:3']);
 	});
 
 	it('places the rows a stale block brings rebuilt where the engine has them', function () {
@@ -709,14 +709,14 @@ describe('CalcVectorManager requests', function () {
 		const push = answer(0, 0, [
 			{
 				...wholeBlock(2, 0),
-				version: 2,
-				from: 1,
-				rows: [{ row: 153, version: 2, content: { layers: { text: [] } } }],
+				version: 4,
+				from: 3,
+				rows: [{ row: 153, version: 4, content: { layers: { text: [] } } }],
 			},
 		]);
 		push.type = 'vectorprimitivesdelta';
-		push.version = 2;
-		push.from = 1;
+		push.version = 4;
+		push.from = 3;
 		push.stale = ['2:0'];
 		push.shifts = [{ axis: 'rows', at: 100, by: 3, across: [0, 16383] }];
 		delete (push as any).requestId;
@@ -750,8 +750,8 @@ describe('CalcVectorManager requests', function () {
 			{
 				...wholeBlock(0, 0),
 				trackedChanges: calcTrackedChanges([
-					calcTrackedChange(1, 1, 'content', cellA1),
-					calcTrackedChange(2, 1, 'insertColumns', columnC),
+					calcTrackedChange(1, 3, 'content', cellA1),
+					calcTrackedChange(2, 3, 'insertColumns', columnC),
 				]),
 			},
 		]);
@@ -769,8 +769,8 @@ describe('CalcVectorManager requests', function () {
 		// A push names the block stale. No view shows it, so it is not asked for again.
 		const stale = answer(0, 0, []);
 		stale.type = 'vectorprimitivesdelta';
-		stale.version = 2;
-		stale.from = 1;
+		stale.version = 4;
+		stale.from = 3;
 		stale.stale = ['0:0'];
 		delete (stale as any).requestId;
 		manager.handleVectorPrimitives(stale);
@@ -780,14 +780,14 @@ describe('CalcVectorManager requests', function () {
 		const accepted = answer(0, 0, [
 			{
 				...wholeBlock(0, 0),
-				version: 3,
-				from: 2,
+				version: 5,
+				from: 4,
 				trackedChanges: calcTrackedChanges([], [2]),
 			},
 		]);
 		accepted.type = 'vectorprimitivesdelta';
-		accepted.version = 3;
-		accepted.from = 2;
+		accepted.version = 5;
+		accepted.from = 4;
 		accepted.trackedChanges = { blocks: [marks(cellA1)] };
 		delete (accepted as any).requestId;
 		manager.handleVectorPrimitives(accepted);
@@ -824,8 +824,8 @@ describe('CalcVectorManager requests', function () {
 		}
 		const push = answer(0, 0, []);
 		push.type = 'vectorprimitivesdelta';
-		push.version = 2;
-		push.from = 1;
+		push.version = 4;
+		push.from = 3;
 		push.stale = ['7:0'];
 		delete (push as any).requestId;
 		manager.handleVectorPrimitives(push);
@@ -835,7 +835,7 @@ describe('CalcVectorManager requests', function () {
 		manager.requestBlocks(0, [[0, 0]], [0, 0], { rows: 1, columns: 1 });
 		nodeassert.deepStrictEqual(blocksAsked().slice(2), []);
 		manager.requestBlocks(0, [[0, 0]], [0, 0], { rows: 4, columns: 1 });
-		nodeassert.deepStrictEqual(blocksAsked().slice(2), ['7:0:1']);
+		nodeassert.deepStrictEqual(blocksAsked().slice(2), ['7:0:3']);
 	});
 
 	it('asks for a few held blocks in each request', function () {
@@ -854,8 +854,8 @@ describe('CalcVectorManager requests', function () {
 			held.map((blockRow) => [blockRow, 0]),
 		);
 		nodeassert.deepStrictEqual(blocksAsked().slice(held.length), [
-			'0:0:1,1:0:1,2:0:1,3:0:1',
-			'4:0:1,5:0:1',
+			'0:0:3,1:0:3,2:0:3,3:0:3',
+			'4:0:3,5:0:3',
 		]);
 	});
 
@@ -866,8 +866,8 @@ describe('CalcVectorManager requests', function () {
 		);
 		const push = answer(0, 0, []);
 		push.type = 'vectorprimitivesdelta';
-		push.version = 2;
-		push.from = 1;
+		push.version = 4;
+		push.from = 3;
 		push.stale = ['2:0'];
 		delete (push as any).requestId;
 		manager.handleVectorPrimitives(push);
@@ -916,7 +916,7 @@ describe('CalcVectorManager eviction', function () {
 			partId: calcSheetId(part),
 			epoch: 7,
 			requestId,
-			version: 1,
+			version: 3,
 			objects: [
 				{
 					kind: 'cells',
@@ -926,8 +926,8 @@ describe('CalcVectorManager eviction', function () {
 					startColumn: 0,
 					endRow: 63,
 					endColumn: 15,
-					version: 1,
-					from: 0,
+					version: 3,
+					from: cool.calcVersionWhole,
 					bounds: { x: [0, 0], y: [0, 0], right: [16, 0], bottom: [64, 0] },
 					rows: [],
 				},

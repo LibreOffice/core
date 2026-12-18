@@ -66,17 +66,17 @@ SW_DLLPUBLIC OString pageListOf(const SwRootFrame& rLayout);
 class SW_DLLPUBLIC PartStore
 {
 public:
-    /** Writes the page that rPartId names. A non-negative nSinceVersion asks for a delta against
-        that version. A push writes the delta since the version last pushed, and writes nothing
-        when nothing changed after it, or when no client holds the part. For a page the layout
-        does not hold, a pull and a push of a part that was served write the header alone, and
-        the part is dropped.
+    /** Writes the page that rPartId names. An nSinceVersion other than Version::Whole asks for a
+        delta against that version. A push writes the delta since the version last pushed, and
+        writes nothing when nothing changed after it, or when no client holds the part. For a
+        page the layout does not hold, a pull and a push of a part that was served write the
+        header alone, and the part is dropped.
 
         While a view of the document runs an action, formats the layout, paints or has its paint
         locked, nothing is written. A push of a served part is then kept as a deferred push.
      */
     void write(tools::JsonWriter& rWriter, const SwRootFrame& rLayout, std::string_view rPartId,
-               sal_Int64 nSinceVersion, bool bPush);
+               svx::vector::Version nSinceVersion, bool bPush);
 
     /// Marks the served pages that overlap one of rAreas as changed, and returns their part ids.
     /// A served page that is gone is returned too, and the state of a gone page that no client
@@ -119,11 +119,8 @@ private:
     };
 
     /// The state of one part.
-    struct PartState
+    struct PartState : svx::vector::PartState
     {
-        /// The version of the part, the version it was last pushed at, and the version at which
-        /// the set of entries or their paint order changed last.
-        svx::vector::PartVersions maVersions;
         /// True while the page may differ from what was compared last.
         bool mbDirty = true;
         /// The ids of the entries in paint order, the page entry first.
