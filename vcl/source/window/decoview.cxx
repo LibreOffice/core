@@ -571,7 +571,8 @@ void ImplDrawFrame( OutputDevice *const pDev, tools::Rectangle& rRect,
          bFlatBorders )
         nFlags |= DrawFrameFlags::Mono;
 
-    if( nStyle != DrawFrameStyle::NWF &&
+    if( !(nFlags & DrawFrameFlags::Mono) &&
+        nStyle != DrawFrameStyle::NWF &&
         pWin && pWin->IsNativeControlSupported(ControlType::Frame, ControlPart::Border) )
     {
         tools::Long nControlFlags = static_cast<tools::Long>(nStyle);
