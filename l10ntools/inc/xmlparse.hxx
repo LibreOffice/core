@@ -32,6 +32,8 @@
 
 #include <rtl/string.hxx>
 #include <rtl/strbuf.hxx>
+
+#include <fstream>
 #include <unordered_map>
 
 class XMLParentNode;
