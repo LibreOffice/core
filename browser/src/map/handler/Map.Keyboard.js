@@ -538,7 +538,7 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 			ev.preventDefault();
 			return;
 		}
-		const copies = (ev.ctrlKey || ev.metaKey) && !ev.altKey && this.keyCodes.C.includes(ev.keyCode);
+		const copies = (ev.ctrlKey || ev.metaKey) && !ev.altKey && this._letterKeyCode(ev) === this.keyCodes.C[0];
 		if (ev.keyCode !== this.keyCodes.TAB && !copies)
 			ev.preventDefault();
 	},
@@ -697,7 +697,7 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 			app.map.setPart(0);
 		else if (ev.ctrlKey && !ev.altKey && ev.keyCode === this.keyCodes.END)
 			app.map.setPart(app.map._docLayer._parts - 1);
-		else if (ev.ctrlKey && !ev.altKey && this.keyCodes.C.includes(ev.keyCode)) {
+		else if (ev.ctrlKey && !ev.altKey && this._letterKeyCode(ev) === this.keyCodes.C[0]) {
 			app.map._clip.clearSelection();
 			app.map._clip.setTextSelectionType('slide');
 		}
@@ -1373,12 +1373,26 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 				.includes(element.type);
 	},
 
+	// The key code of a key event, for the key that it is on keydown and keyup. Safari gives a
+	// keypress of c, v, or x the code of the lowercase character, which is the code that keydown
+	// gives numpad 3, F7, or F9. Such a keypress gets the code of the letter key here.
+	_letterKeyCode: function (e) {
+		if (e.type === 'keypress') {
+			for (const codes of [this.keyCodes.C, this.keyCodes.V, this.keyCodes.X]) {
+				if (e.keyCode === codes[1])
+					return codes[0];
+			}
+		}
+		return e.keyCode;
+	},
+
 	// Given a DOM keyboard event that happened while the Control key was depressed,
 	// triggers the appropriate action or coolwsd message.
 	_handleCtrlCommand: function (e) {
 
 		var DEFAULT =0;
 		var MAC=1;
+		var keyCode = this._letterKeyCode(e);
 		if (this._map.uiManager.isUIBlocked())
 			return;
 
@@ -1386,8 +1400,7 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 		if (e.keyCode == this.keyCodes.CTRL)
 			return true;
 
-		if (e.type !== 'keydown' && e.keyCode !== this.keyCodes.C[DEFAULT] && e.keyCode !== this.keyCodes.V[DEFAULT] && e.keyCode !== this.keyCodes.X[DEFAULT] &&
-		/* Safari */ e.keyCode !== this.keyCodes.C[MAC] && e.keyCode !== this.keyCodes.V[MAC] && e.keyCode !== this.keyCodes.X[MAC]) {
+		if (e.type !== 'keydown' && keyCode !== this.keyCodes.C[DEFAULT] && keyCode !== this.keyCodes.V[DEFAULT] && keyCode !== this.keyCodes.X[DEFAULT]) {
 			e.preventDefault();
 			return true;
 		}
@@ -1397,8 +1410,7 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 			return true;
 		}
 
-		if (e.keyCode !== this.keyCodes.C[DEFAULT] && e.keyCode !== this.keyCodes.V[DEFAULT] && e.keyCode !== this.keyCodes.X[DEFAULT] &&
-		/* Safari */ e.keyCode !== this.keyCodes.C[MAC] && e.keyCode !== this.keyCodes.V[MAC] && e.keyCode !== this.keyCodes.X[MAC]) {
+		if (keyCode !== this.keyCodes.C[DEFAULT] && keyCode !== this.keyCodes.V[DEFAULT] && keyCode !== this.keyCodes.X[DEFAULT]) {
 			// not copy or paste
 			e.preventDefault();
 		}
@@ -1439,7 +1451,7 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 		}
 
 		// Handles unformatted paste
-		if (this._isCtrlKey(e) && e.shiftKey && this.keyCodes.V.includes(e.keyCode)) {
+		if (this._isCtrlKey(e) && e.shiftKey && keyCode === this.keyCodes.V[DEFAULT]) {
 			return true;
 		}
 
@@ -1467,14 +1479,14 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 
 			// need to handle Ctrl + Alt + C separately for Firefox
 			// Adding also CTRL + Alt + R combination for Safari users. R_MOD1_MOD2 combination is empty on the core side. So this should be safe.
-			if ((this.keyCodes.C.includes(e.keyCode) || e.keyCode === this.keyCodes.R) && e.altKey) {
+			if ((keyCode === this.keyCodes.C[DEFAULT] || e.keyCode === this.keyCodes.R) && e.altKey) {
 				this._map.insertComment();
 				return true;
 			}
 
 			// Ctrl + Alt
 			if (!e.shiftKey) {
-				switch (e.keyCode) {
+				switch (keyCode) {
 				case this.keyCodes.C[DEFAULT]: // c
 				case this.keyCodes.M: // m
 					this._map.insertComment();
@@ -1519,15 +1531,15 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 			// prevented here and the command is sent once.
 			if (window.ThisIsTheAndroidApp)
 				e.preventDefault();
-			if (this.keyCodes.C.includes(e.keyCode)) {
+			if (keyCode === this.keyCodes.C[DEFAULT]) {
 				app.socket.sendMessage('uno .uno:Copy');
 				return true;
 			}
-			else if (this.keyCodes.V.includes(e.keyCode)) {
+			else if (keyCode === this.keyCodes.V[DEFAULT]) {
 				app.socket.sendMessage('uno .uno:Paste');
 				return true;
 			}
-			else if (this.keyCodes.X.includes(e.keyCode)) {
+			else if (keyCode === this.keyCodes.X[DEFAULT]) {
 				app.socket.sendMessage('uno .uno:Cut');
 				return true;
 			}
@@ -1538,7 +1550,7 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 		if (e.key === '`')
 			return false;
 
-		switch (e.keyCode) {
+		switch (keyCode) {
 		case this.keyCodes.NUM3[DEFAULT]: // 3
 			if (this._map.getDocType() === 'spreadsheet') {
 				app.socket.sendMessage('uno .uno:SetOptimalColumnWidthDirect');
@@ -1554,8 +1566,6 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 			return false;
 		case this.keyCodes.C[DEFAULT]: // 'C'
 		case this.keyCodes.X[DEFAULT]: // 'X'
-		case this.keyCodes.C[MAC]: // 'c' Since keydown+c as different value in mac so i had to update the mapping in keyCodes
-		case this.keyCodes.X[MAC]: // 'x' same reason as above
 		case this.keyCodes.LEFTWINDOWKEY[MAC]: // Left Cmd (Safari)
 		case this.keyCodes.RIGHTWINDOWKEY[MAC]: // Right Cmd (Safari)
 			// we prepare for a copy or cut event
@@ -1569,7 +1579,6 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 			// this._map._textInput.select();
 			return true;
 		case this.keyCodes.V[DEFAULT]: // v
-		case this.keyCodes.V[MAC]: // v (Safari) needs a separate mapping in keyCodes
 			return true;
 		case this.keyCodes.F1: // f1
 			app.socket.sendMessage('uno .uno:NoteVisible');
@@ -1582,7 +1591,7 @@ window.L.Map.Keyboard = window.L.Handler.extend({
 			return true;
 		}
 		if (e.type === 'keypress' && (e.ctrlKey || e.metaKey) &&
-			(this.keyCodes.C.includes(e.keyCode) ||this.keyCodes.V.includes(e.keyCode) || this.keyCodes.X.includes(e.keyCode))) {
+			(keyCode === this.keyCodes.C[DEFAULT] ||keyCode === this.keyCodes.V[DEFAULT] || keyCode === this.keyCodes.X[DEFAULT])) {
 			// need to handle this separately for Firefox
 			return true;
 		}
