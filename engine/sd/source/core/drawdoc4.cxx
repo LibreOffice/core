@@ -1129,8 +1129,8 @@ void SdDrawDocument::RenameLayoutTemplate(const OUString& rOldLayoutName, const 
 
         if (aTemp == aOldLayoutName)
         {
+            pPage->SetName(rNewName, /*bUpdatePageRelativeURLs=*/false);
             pPage->SetLayoutName(aPageLayoutName);
-            pPage->SetName(rNewName);
 
             for (const rtl::Reference<SdrObject>& pObj : *pPage)
             {
