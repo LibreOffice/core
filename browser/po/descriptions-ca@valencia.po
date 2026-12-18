@@ -1,12 +1,13 @@
 # TransGecko <sigekos824@mongrec.com>, 2025.
 # Ecron <ecron_89@hotmail.com>, 2026.
+# Joan Montané <jmontane@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 19:31+0200\n"
-"PO-Revision-Date: 2026-07-21 07:01+0000\n"
-"Last-Translator: Ecron <ecron_89@hotmail.com>\n"
+"PO-Revision-Date: 2026-12-16 19:07+0000\n"
+"Last-Translator: Joan Montané <jmontane@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Valencian <https://hosted.weblate.org/projects/collabora-"
 "online/app-store-descriptions/ca@valencia/>\n"
 "Language: ca@valencia\n"
@@ -14,7 +15,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #. App name - 50 chars limit
 #: descriptions/google-play.html%2Bhtml.body.h3:5-1
@@ -84,7 +85,7 @@ msgid ""
 "href=\"https://col.la/android\"> https://col.la/android</a>. Please note "
 "that anything you enter in the bugtracker will be public."
 msgstr ""
-"Useu el gestor d'errors i adjunteu qualsevol fitxer que haja causat "
+"Utilitzeu el gestor d'errors i adjunteu qualsevol fitxer que haja causat "
 "problemes a través de <a href=\"https://col.la/android\"> https://col.la/"
 "android</a>. Tingueu en compte que qualsevol cosa que envieu al gestor "
 "d'errors serà pública."
@@ -92,7 +93,7 @@ msgstr ""
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:40-1
 msgid "About the app:"
-msgstr "Sobre l'aplicació:"
+msgstr "Quant a l'aplicació:"
 
 #. Long description
 #: descriptions/google-play.html%2Bhtml.body.p:44-1

@@ -7,16 +7,16 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 19:31+0100\n"
-"PO-Revision-Date: 2025-05-09 19:55+0000\n"
-"Last-Translator: Dream X <nodem49316@daupload.com>\n"
+"PO-Revision-Date: 2026-12-16 19:07+0000\n"
+"Last-Translator: Joan Montané <jmontane@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Valencian <https://hosted.weblate.org/projects/collabora-"
-"online/ui/ca@valencia/>\n"
-"Language: \n"
+"online/collabora-ui/ca@valencia/>\n"
+"Language: ca-valencia\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.12-dev\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 "X-POOTLE-MTIME: 1463059003.000000\n"
 
 #: admin/admin.strings.js:15
@@ -25,13 +25,13 @@ msgstr "Consola d'administració"
 
 #: admin/admin.strings.js:16
 msgid "Settings"
-msgstr "Configuració"
+msgstr "Paràmetres"
 
 #: admin/admin.strings.js:17 src/control/Control.StatusBar.js:314
 #: src/control/Control.StatusBar.js:315
 #: src/control/jsdialog/Widget.NewSlideLayoutEntry.ts:47
 msgid "Overview"
-msgstr "Resum"
+msgstr "Visió general"
 
 #: admin/admin.strings.js:18
 msgid "(current)"
@@ -51,20 +51,19 @@ msgstr "Registre"
 
 #: admin/admin.strings.js:22
 msgid "Server audit"
-msgstr ""
+msgstr "Auditoria del servidors"
 
 #: admin/admin.strings.js:23 src/control/Control.ServerAuditDialog.ts:373
-#, fuzzy
 msgid "Status"
-msgstr "Estat:"
+msgstr "Estat"
 
 #: admin/admin.strings.js:24
 msgid "Details"
-msgstr ""
+msgstr "Detalls"
 
 #: admin/admin.strings.js:25 src/control/Control.ServerAuditDialog.ts:383
 msgid "No issues found"
-msgstr ""
+msgstr "No s'ha trobat cap problema"
 
 #: admin/admin.strings.js:26
 msgid "Dashboard"
@@ -84,15 +83,13 @@ msgstr "Documents oberts"
 
 #: admin/admin.strings.js:30 admin/src/AdminSocketOverview.js:82
 #: admin/src/AdminSocketOverview.js:131 admin/src/AdminSocketOverview.js:360
-#, fuzzy
 msgid " user(s)."
-msgstr "0 usuaris"
+msgstr " usuaris."
 
 #: admin/admin.strings.js:31 admin/src/AdminSocketOverview.js:216
 #: admin/src/AdminSocketOverview.js:377
-#, fuzzy
 msgid " document(s) open."
-msgstr "Documents oberts"
+msgstr " documents oberts."
 
 #: admin/admin.strings.js:32
 msgid "Number of Documents"
@@ -121,7 +118,7 @@ msgstr "Document"
 
 #: admin/admin.strings.js:38
 msgid "Views"
-msgstr ""
+msgstr "Visualitzacions"
 
 #: admin/admin.strings.js:39
 msgid "Elapsed time"
@@ -137,11 +134,11 @@ msgstr "Modificat"
 
 #: admin/admin.strings.js:42
 msgid "Uploaded"
-msgstr ""
+msgstr "Carregat"
 
 #: admin/admin.strings.js:43
 msgid "WOPI host"
-msgstr ""
+msgstr "Amfitrió WOPI"
 
 #: admin/admin.strings.js:44
 msgid "Kill"
@@ -202,7 +199,7 @@ msgstr "Interval de temps de les estadístiques de CPU (en ms)"
 
 #: admin/admin.strings.js:54 admin/src/AdminSocketOverview.js:100
 msgid "Kill session."
-msgstr ""
+msgstr "Finalitza la sessió."
 
 #: admin/admin.strings.js:55
 msgid "Maximum Document process virtual memory (in MB) - reduce only"
@@ -235,7 +232,7 @@ msgstr "Actualitza"
 
 #: admin/admin.strings.js:61
 msgid "Shutdown Server"
-msgstr "Atura el servidor"
+msgstr "Para el servidor"
 
 #: admin/admin.strings.js:62
 msgid "Server uptime"
@@ -247,7 +244,7 @@ msgstr "Actualitza el registre"
 
 #: admin/admin.strings.js:64
 msgid "Channel Filter:"
-msgstr ""
+msgstr "Filtre de canal:"
 
 #: admin/admin.strings.js:65
 #: admin/src/integrator/AdminIntegratorSettings.ts:5160
@@ -287,11 +284,11 @@ msgstr "Actualitza els nivells de registre"
 
 #: admin/admin.strings.js:70
 msgid "Version Information"
-msgstr ""
+msgstr "Informació quant a la versió"
 
 #: admin/admin.strings.js:71
 msgid "License"
-msgstr ""
+msgstr "Llicència"
 
 #: admin/admin.strings.js:72 src/control/Control.BackstageView.ts:302
 #: src/control/Control.Menubar.ts:485 src/control/Control.Menubar.ts:709
@@ -304,19 +301,19 @@ msgstr "Quant a"
 
 #: admin/src/AdminClusterOverview.js:105
 msgid "CPU History"
-msgstr ""
+msgstr "Historial de la CPU"
 
 #: admin/src/AdminClusterOverview.js:116
 msgid "Memory History"
-msgstr ""
+msgstr "Historial de la memòria"
 
 #: admin/src/AdminClusterOverview.js:356
 msgid "Memory"
-msgstr ""
+msgstr "Memòria"
 
 #: admin/src/AdminClusterOverview.js:540
 msgid "Please wait kubernetes cluster is scaling..."
-msgstr ""
+msgstr "Per favor, espera: el clúster de Kubernetes s’està escalant…"
 
 #: admin/src/AdminClusterOverview.js:550 admin/src/AdminSocketOverview.js:423
 msgid "Failed to set jwt authentication cookie over insecure connection"
@@ -326,12 +323,12 @@ msgstr ""
 
 #: admin/src/AdminClusterOverview.js:553 admin/src/AdminSocketOverview.js:427
 msgid "Failed to authenticate this session over protocol {0}"
-msgstr "No s'ha pogut autenticar aquesta sessió amb el protocol {0}"
+msgstr "No s'ha pogut autenticar esta sessió amb el protocol {0}"
 
 #: admin/src/AdminClusterOverview.js:558 admin/src/AdminSocketOverview.js:432
 #: admin/src/AdminSocketServerAudit.js:105
 msgid "Warning"
-msgstr ""
+msgstr "Atenció"
 
 #: admin/src/AdminClusterOverview.js:560 admin/src/AdminSocketBase.js:63
 #: admin/src/AdminSocketBase.js:74 admin/src/AdminSocketOverview.js:108
@@ -419,11 +416,11 @@ msgstr "Enviats"
 
 #: admin/src/AdminSocketAnalytics.js:274
 msgid "Connections"
-msgstr ""
+msgstr "Connexions"
 
 #: admin/src/AdminSocketBase.js:62
 msgid "Server has been shut down; please reload the page."
-msgstr ""
+msgstr "El servidor s'ha parat. Torneu a carregar la pàgina."
 
 #: admin/src/AdminSocketBase.js:72 admin/src/AdminSocketBase.js:73
 msgid "Connection error"
@@ -435,12 +432,12 @@ msgstr "Confirmació"
 
 #: admin/src/AdminSocketOverview.js:107
 msgid "Are you sure you want to terminate this session?"
-msgstr "Esteu segur que voleu finalitzar aquesta sessió?"
+msgstr "Segur que voleu finalitzar esta sessió?"
 
 #: admin/src/AdminSocketServerAudit.js:35
 #: src/control/Control.ServerAuditDialog.ts:58
 msgid "Your WOPI server is not secure: SSL verification failed"
-msgstr ""
+msgstr "El vostre servidor WOPI no és segur: ha fallat la verificació SSL"
 
 #: admin/src/AdminSocketServerAudit.js:40
 #: src/control/Control.ServerAuditDialog.ts:72
@@ -455,6 +452,8 @@ msgid ""
 "BPF filtering of potentially risky system calls (seccomp) is not enabled; a "
 "security hazard."
 msgstr ""
+"El filtratge BPF de les crides al sistema potencialment arriscades (seccomp) "
+"no està activat; això és un risc de seguretat."
 
 #: admin/src/AdminSocketServerAudit.js:50
 #: src/control/Control.ServerAuditDialog.ts:107
@@ -481,6 +480,8 @@ msgid ""
 "Your server is configured with insufficient hardware resources, which may "
 "lead to poor performance."
 msgstr ""
+"El teu servidor ha estat configurat amb recursos de maquinari insuficients, "
+"la qual cosa pot conduir a un rendiment pobre."
 
 #: admin/src/AdminSocketServerAudit.js:65
 #: src/control/Control.ServerAuditDialog.ts:150
@@ -502,15 +503,15 @@ msgstr ""
 #: admin/src/integrator/AdminIntegratorSettings.ts:6608
 #: src/control/Control.AIChatSidebar.ts:4697 src/map/handler/Map.WOPI.js:971
 msgid "Error"
-msgstr ""
+msgstr "Error"
 
 #: admin/src/AdminSocketServerAudit.js:121
 msgid "Learn more"
-msgstr ""
+msgstr "Més informació"
 
 #: admin/src/AdminSocketSettings.js:46
 msgid "Are you sure you want to shut down the server?"
-msgstr "Esteu segur que voleu aturar el servidor?"
+msgstr "Segur que voleu parar el servidor?"
 
 #: admin/src/AdminSocketSettings.js:112
 msgid "Warning: the installed packages don't match"
@@ -518,37 +519,41 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:497
 msgid "Shared Config URL is missing in initial variables."
-msgstr ""
+msgstr "Falta l'URL de configuració compartida a les variables inicials."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:501
 msgid "Access token is missing in initial variables."
-msgstr ""
+msgstr "Falta el testimoni d'accés en les variables inicials."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:594
 msgid ""
 "Something went wrong while fetching setting file. Please try to refresh the "
 "page."
 msgstr ""
+"S'ha produït un error en recuperar el fitxer de paràmetres. Proveu "
+"d'actualitzar la pàgina."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:742
 msgid "Invalid request"
-msgstr ""
+msgstr "Petició no vàlida"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:743
 #: src/control/Control.AIChatSidebar.ts:2916
 msgid "Invalid API key"
-msgstr ""
+msgstr "Clau API no vàlida"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:744
 #: src/control/Control.AIChatSidebar.ts:2917
 msgid "API key lacks permissions"
-msgstr ""
+msgstr "La clau API no té els permisos necessaris"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:747
 msgid ""
 "This AI host is not in the server's allowed AI host list "
 "(ai.allowed_hosts). Ask your administrator to permit it."
 msgstr ""
+"L'amfitrió IA no es troba a la llista d'amfitrions permesa al servidor "
+"(ai.allowed_hosts). Demana els permisos al teu administrador per permetre'l."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:749
 #: src/control/Control.AIChatSidebar.ts:2921
@@ -563,25 +568,25 @@ msgstr ""
 #: admin/src/integrator/AdminIntegratorSettings.ts:751
 #: src/control/Control.AIChatSidebar.ts:2923
 msgid "Service temporarily unavailable"
-msgstr ""
+msgstr "Servei no disponible temporalment"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:824
 msgid "Signature Certificate"
-msgstr ""
+msgstr "Certificat de la signatura"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:825
 msgid "Signature Key"
-msgstr ""
+msgstr "Clau de signatura"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:826
 msgid "Signature CA"
-msgstr ""
+msgstr "CA de signatura"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:827
 #: admin/src/integrator/AdminIntegratorSettings.ts:831
 #: admin/src/integrator/AdminIntegratorSettings.ts:5389
 msgid "Provider"
-msgstr ""
+msgstr "Proveïdor"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:828
 #: admin/src/integrator/AdminIntegratorSettings.ts:832
@@ -593,12 +598,12 @@ msgstr ""
 #: admin/src/integrator/AdminIntegratorSettings.ts:829
 #: admin/src/integrator/AdminIntegratorSettings.ts:834
 msgid "Model"
-msgstr ""
+msgstr "Model"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:830
 #: admin/src/integrator/AdminIntegratorSettings.ts:833
 msgid "Base URL"
-msgstr ""
+msgstr "URL de base"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:835
 msgid "Image size"
@@ -606,7 +611,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:836
 msgid "Request timeout"
-msgstr ""
+msgstr "Temps de petició exhaurit"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:839
 msgid "Client ID"
@@ -618,7 +623,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:843
 msgid "In-document Screen Reader"
-msgstr ""
+msgstr "Lector de pantalla dins del document"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:844
 #: src/control/Control.Menubar.ts:213 src/control/Control.Menubar.ts:553
@@ -630,11 +635,11 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:902
 #: src/control/Control.NotebookbarWriter.js:1933
 msgid "Dark Mode"
-msgstr ""
+msgstr "Mode nocturn"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:845
 msgid "Automatic Spell Checking"
-msgstr ""
+msgstr "Comprovació ortogràfica automàtica"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:846
 msgid "Use this server's zoom settings"
@@ -642,11 +647,11 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:847
 msgid "Smart Zoom"
-msgstr ""
+msgstr "Escala intel·ligent"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:848
 msgid "Default Zoom"
-msgstr ""
+msgstr "Escala per defecte"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:849
 msgid "Smooth scrolling"
@@ -654,11 +659,11 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:850
 msgid "Compact layout"
-msgstr ""
+msgstr "Disposició compacta"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:851
 msgid "Show status bar"
-msgstr ""
+msgstr "Mostra la barra d'estat"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:852
 #: src/control/Control.Menubar.ts:210 src/control/Control.Menubar.ts:545
@@ -667,89 +672,88 @@ msgstr "Mostra el regle"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:853
 msgid "Show Formatting Marks"
-msgstr ""
+msgstr "Mostra les marques de format"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:854
 #: src/control/Control.NotebookbarWriter.js:2479
 #: src/control/Control.NotebookbarWriter.js:2495
 #: src/control/jsdialog/Widget.HTMLContent.ts:52
-#, fuzzy
 msgid "Show Comments"
-msgstr "Cap comentari"
+msgstr "Mostra els comentaris"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:855
 msgid "Accessibility Checker"
-msgstr ""
+msgstr "Comprovació d'accessibilitat"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:856
 #: src/control/Control.NavigatorPanel.ts:49
 #: src/control/Control.NavigatorPanel.ts:350
 msgid "Navigator"
-msgstr ""
+msgstr "Navegador"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:857
 msgid "Show Sidebar"
-msgstr ""
+msgstr "Mostra la barra lateral"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:858
 msgid "Custom Animation"
-msgstr ""
+msgstr "Animació personalitzada"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:861
 #: src/control/Control.Menubar.ts:216 src/control/Control.Menubar.ts:961
 #: src/control/Control.NotebookbarCalc.js:3006
 #: src/control/Control.NotebookbarWriter.js:1200
 msgid "Style List"
-msgstr ""
+msgstr "Llista d'estils"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:864
 #: src/control/Control.NotebookbarCalc.js:1231
 #: src/control/Control.NotebookbarDraw.js:560
 #: src/control/Control.NotebookbarImpress.js:860
 msgid "Grid"
-msgstr ""
+msgstr "Graella"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:865
 #: src/control/Control.BackstageView.ts:240
 msgid "Print"
-msgstr ""
+msgstr "Imprimeix"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:866
 #: src/control/backstage/CloudProviderKinds.ts:65
 #: src/control/backstage/CloudProviderKinds.ts:160
 msgid "Other"
-msgstr ""
+msgstr "Altres"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:867
 #: src/control/Control.NotebookbarImpress.js:872
 msgid "Show Grid"
-msgstr ""
+msgstr "Mostra la graella"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:868
 msgid "Snap to grid"
-msgstr ""
+msgstr "Ajusta a la graella"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:869
 msgid "Synchronize axes"
-msgstr ""
+msgstr "Sincronitza els eixos"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:870
 msgid "Empty Pages"
-msgstr ""
+msgstr "Pàgines buides"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:871
 msgid "Force Breaks"
-msgstr ""
+msgstr "Salts forçats"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:872
 #: src/control/Control.Menubar.ts:907 src/control/Control.TopToolbar.js:193
 #: src/control/jsdialog/Definitions.Menu.ts:1616
 msgid "All Sheets"
-msgstr ""
+msgstr "Tots els fulls"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:873
 msgid "Content"
-msgstr ""
+msgstr "Contingut"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:874
 msgid "Display"
@@ -763,38 +767,38 @@ msgstr ""
 #: src/control/Control.BackstageView.ts:1398
 #: src/control/backstage/TemplatesView.tsx:183
 msgid "Drawing"
-msgstr ""
+msgstr "Dibuix"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:877
 #: src/control/Control.NotebookbarDraw.js:1284
 #: src/control/Control.NotebookbarDraw.js:1565
 #: src/control/Control.NotebookbarWriter.js:1334
 msgid "Page"
-msgstr ""
+msgstr "Pàgina"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:878
 msgid "Fit to page"
-msgstr ""
+msgstr "Ajusta a la pàgina"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:879
 msgid "Tile pages"
-msgstr ""
+msgstr "Pàgines en mosaic"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:880
 msgid "Booklet"
-msgstr ""
+msgstr "Fullet"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:881
 msgid "Booklet front"
-msgstr ""
+msgstr "Portada del fullet"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:882
 msgid "Booklet back"
-msgstr ""
+msgstr "Contraportada del fullet"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:883
 msgid "Page name"
-msgstr ""
+msgstr "Nom de la pàgina"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:884
 #: src/control/Control.NotebookbarCalc.js:862
@@ -802,85 +806,84 @@ msgstr ""
 #: src/control/Control.Zotero.js:1154 src/control/Control.Zotero.js:1616
 #: src/layer/marker/TextInput.js:656
 msgid "Date"
-msgstr ""
+msgstr "Data"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:885
 #: src/control/Control.NotebookbarCalc.js:863
 msgid "Time"
-msgstr ""
+msgstr "Hora"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:886
 msgid "Hidden pages"
-msgstr ""
+msgstr "Pàgines amagades"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:887
 msgid "From printer setup"
-msgstr ""
+msgstr "Des de la configuració de la impressora"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:888
 #: src/control/Control.BackstageView.ts:1397
 #: src/control/backstage/TemplatesView.tsx:182
-#, fuzzy
 msgid "Presentation"
-msgstr "Inicia la presentació"
+msgstr "Presentació"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:889
 #: src/control/Control.StatusBar.js:317 src/control/Control.StatusBar.js:318
 #: src/control/Control.Zotero.js:1342 src/slideshow/PresenterConsole.js:36
 msgid "Notes"
-msgstr ""
+msgstr "Notes"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:890
 msgid "Handouts"
-msgstr ""
+msgstr "Fullets"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:891
 #: src/control/Control.NavigatorPanel.ts:227
 #: src/control/Control.TopToolbar.js:609
 msgid "Outline"
-msgstr ""
+msgstr "Esquema"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:892
 msgid "Handout horizontal"
-msgstr ""
+msgstr "Fullet horitzontal"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:893
 #: src/control/Control.CleanupSidebar.ts:216
 msgid "Images"
-msgstr ""
+msgstr "Imatges"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:894
 #: src/control/Notebookbar.ImpressFormTab.ts:155
 msgid "Controls"
-msgstr ""
+msgstr "Controls"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:895
 msgid "Background"
-msgstr ""
+msgstr "Fons"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:896
 msgid "Print Black"
-msgstr ""
+msgstr "Imprimeix en negre"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:897
 msgid "Hidden text"
-msgstr ""
+msgstr "Text amagat"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:898
 msgid "Placeholders"
-msgstr ""
+msgstr "Espais reservats"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:899
 msgid "Left pages"
-msgstr ""
+msgstr "Pàgines esquerres"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:900
 msgid "Right pages"
-msgstr ""
+msgstr "Pàgines dretes"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:901
 msgid "Brochure"
-msgstr ""
+msgstr "Fullet"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:902
 msgid "Brochure Right to Left"
@@ -904,11 +907,11 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1697
 msgid "Invalid JSON file"
-msgstr ""
+msgstr "El fitxer JSON no és vàlid"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1701
 msgid "Error reading file"
-msgstr ""
+msgstr "S'ha produït un error en llegir el fitxer"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1710
 msgid "The file is not a JSON file. Please choose a .json file."
@@ -924,21 +927,24 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1736
 msgid "Autotext"
-msgstr ""
+msgstr "Text automàtic"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1738
 msgid ""
 "Upload reusable text snippets (.bau). To insert the text in your document, "
 "type the shortcut for an AutoText entry and press F3."
 msgstr ""
+"Pugeu fragments de text reutilitzables (.bau). Per a inserir el text en el "
+"document, escriviu la drecera per a una entrada de text automàtic i premeu "
+"F3."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1744
 msgid "Upload Autotext"
-msgstr ""
+msgstr "Carrega text automàtic"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1750
 msgid "Custom dictionaries"
-msgstr ""
+msgstr "Diccionaris personalitzats"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1752
 msgid ""
@@ -952,7 +958,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1764
 msgid "Document themes"
-msgstr ""
+msgstr "Temes del document"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1766
 msgid ""
@@ -972,7 +978,7 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:197
 #: src/control/Control.NotebookbarWriter.js:143
 msgid "Extensions"
-msgstr ""
+msgstr "Extensions"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1780
 msgid ""
@@ -982,7 +988,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1786
 msgid "Upload Extension"
-msgstr ""
+msgstr "Puja l'extensió"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1793
 msgid "Security policies"
@@ -1018,22 +1024,24 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1921
 msgid "Something went wrong. Please try to refresh the page."
-msgstr ""
+msgstr "Alguna cosa ha anat malament. Proveu d'actualitzar la pàgina."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:2110
 msgid ""
 "Something went wrong while fetching wordbook. Please try to refresh the "
 "page."
 msgstr ""
+"S'ha produït un error en recuperar el vocabulari. Proveu d'actualitzar la "
+"pàgina."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:2124
 #: admin/src/integrator/AdminIntegratorSettings.ts:5829
 msgid "Interface Settings"
-msgstr ""
+msgstr "Paràmetres de la interfície"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:2126
 msgid "Set default interface preferences."
-msgstr ""
+msgstr "Definiu les preferències de la interfície per defecte."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:2202
 #: admin/src/integrator/AdminIntegratorSettings.ts:5834
@@ -1059,7 +1067,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:2442
 msgid "Select a tab to browser settings."
-msgstr ""
+msgstr "Seleccioneu una pestanya per a veure la configuració del navegador."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:2459
 #: admin/src/integrator/Xcu.ts:643
@@ -1069,12 +1077,12 @@ msgstr ""
 #: admin/src/integrator/AdminIntegratorSettings.ts:2463
 #: admin/src/integrator/Xcu.ts:658
 msgid "Are you sure you want to reset Document settings?"
-msgstr ""
+msgstr "Segur que voleu reinicialitzar els paràmetres del document?"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:2481
 #: admin/src/integrator/Xcu.ts:673
 msgid "Save Document settings"
-msgstr ""
+msgstr "Guarda els paràmetres del document"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:2767
 msgid "(Warning: Server accessibility must be enabled to toggle)"
@@ -1082,7 +1090,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3009
 msgid "Notebookbar View"
-msgstr ""
+msgstr "Visualització de barra de fitxes"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3016
 #: src/control/Control.NotebookbarCalc.js:1699
@@ -1090,11 +1098,12 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:786
 #: src/control/Control.NotebookbarWriter.js:1862
 msgid "Compact View"
-msgstr ""
+msgstr "Visualització compacta"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3131
 msgid "Something went wrong while uploading the file. Please try again."
 msgstr ""
+"S'ha produït un error en pujar el fitxer. Proveu d'actualitzar la pàgina."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3207
 #: src/app/HandleGroups.ts:2299 src/app/HandleGroups.ts:3195
@@ -1116,6 +1125,7 @@ msgid ""
 "Something went wrong while deleting the file. Please try refreshing the "
 "page."
 msgstr ""
+"S'ha produït un error en suprimir el fitxer. Proveu d'actualitzar la pàgina."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3233
 #: src/control/Control.BackstageView.ts:1414 src/control/Permission.js:329
@@ -1125,7 +1135,7 @@ msgstr "Edita"
 #: admin/src/integrator/AdminIntegratorSettings.ts:3266
 #: admin/src/integrator/AdminIntegratorSettings.ts:5814
 msgid "Accessibility"
-msgstr ""
+msgstr "Accessibilitat"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3273
 msgid "User interface zoom"
@@ -1151,7 +1161,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3353
 msgid "Zotero Settings"
-msgstr ""
+msgstr "Configuració del Zotero"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3422
 #: admin/src/integrator/AdminIntegratorSettings.ts:3450
@@ -1224,7 +1234,7 @@ msgstr ""
 #: admin/src/integrator/AdminIntegratorSettings.ts:3678
 #: admin/src/integrator/AdminIntegratorSettings.ts:6079
 msgid "Document Signing"
-msgstr ""
+msgstr "Signatura de documents"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3682
 msgid ""
@@ -1246,13 +1256,13 @@ msgstr ""
 #: src/control/Notebookbar.AIAssistantTab.ts:270
 #: src/control/Notebookbar.AIAssistantTab.ts:271
 msgid "AI Assistant"
-msgstr ""
+msgstr "Assistent d'IA"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3754
 #: admin/src/integrator/AdminIntegratorSettings.ts:5558
 #: admin/src/integrator/AdminIntegratorSettings.ts:6453
 msgid "Reset"
-msgstr ""
+msgstr "Reinicialitza"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3758
 msgid "Use the AI provider set on the server"
@@ -1302,12 +1312,12 @@ msgstr ""
 #: src/control/Control.NotebookbarCalc.js:1048
 #: src/control/jsdialog/Definitions.Menu.ts:2468
 msgid "Default"
-msgstr ""
+msgstr "Per defecte"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4055
 #: admin/src/integrator/AdminIntegratorSettings.ts:4154
 msgid "e.g."
-msgstr ""
+msgstr "p. ex."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4066
 #: admin/src/integrator/AdminIntegratorSettings.ts:4252
@@ -1341,14 +1351,14 @@ msgstr ""
 #: admin/src/integrator/AdminIntegratorSettings.ts:4574
 #: admin/src/integrator/AdminIntegratorSettings.ts:4696
 msgid "Fetching models..."
-msgstr ""
+msgstr "S'estan recuperant els models..."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4621
 #: admin/src/integrator/AdminIntegratorSettings.ts:4636
 #: admin/src/integrator/AdminIntegratorSettings.ts:4738
 #: admin/src/integrator/AdminIntegratorSettings.ts:4752
 msgid "No models found"
-msgstr ""
+msgstr "No s'ha trobat cap model"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4645
 #: admin/src/integrator/AdminIntegratorSettings.ts:4763
@@ -1366,7 +1376,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4804
 msgid "None (disable image generation)"
-msgstr ""
+msgstr "Cap (desactiva la generació d'imatges)"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4821
 msgid "Fetch models to select"
@@ -1408,7 +1418,7 @@ msgstr ""
 #: admin/src/integrator/AdminIntegratorSettings.ts:5476
 #: src/control/backstage/CloudDialogs.tsx:173
 msgid "Server URL"
-msgstr ""
+msgstr "URL del servidor"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5113
 #, fuzzy
@@ -1471,7 +1481,7 @@ msgstr ""
 #: admin/src/integrator/AdminIntegratorSettings.ts:5192
 #: src/control/Control.AIChatSidebar.ts:187
 msgid "Short"
-msgstr ""
+msgstr "Breu"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5193
 #, fuzzy
@@ -1596,11 +1606,11 @@ msgstr ""
 #: admin/src/integrator/AdminIntegratorSettings.ts:5869
 #: admin/src/integrator/Xcu.ts:577
 msgid "Document Settings"
-msgstr ""
+msgstr "Paràmetres dels documents"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:6148
 msgid "Upload Xcu"
-msgstr ""
+msgstr "Carrega un XCU"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:6391
 msgid "Delete {0}"
@@ -1616,37 +1626,39 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:6478
 msgid "Save {0}"
-msgstr ""
+msgstr "Guarda {0}"
 
 #: admin/src/integrator/WordBook.ts:117
 msgid "Standard dictionary"
-msgstr ""
+msgstr "Diccionari estàndard"
 
 #: admin/src/integrator/WordBook.ts:118
 msgid "Words are ignored by the spell checker"
-msgstr ""
+msgstr "Les paraules són ignorades pel corrector ortogràfic"
 
 #: admin/src/integrator/WordBook.ts:122
 msgid "Dictionary of exceptions"
-msgstr ""
+msgstr "Diccionari d'excepcions"
 
 #: admin/src/integrator/WordBook.ts:123
 msgid "Exception words are underlined while checking spelling"
 msgstr ""
+"Les paraules que són excepcions apareixen subratllades quan es comprova "
+"l'ortografia"
 
 #: admin/src/integrator/WordBook.ts:132
 msgid "Loading Wordbook..."
-msgstr ""
+msgstr "Carregant el diccionari de paraules..."
 
 #: admin/src/integrator/WordBook.ts:333
 msgid "Type to add a word"
-msgstr ""
+msgstr "Escriviu un mot per a afegir-lo"
 
 #: admin/src/integrator/WordBook.ts:338
 #: src/control/backstage/MyTemplatesView.tsx:377
 #: src/control/Notebookbar.ImpressAnimationTab.ts:67
 msgid "Add"
-msgstr ""
+msgstr "Afig"
 
 #: admin/src/integrator/WordBook.ts:462
 msgid ""
@@ -1656,23 +1668,23 @@ msgstr ""
 
 #: admin/src/integrator/WordBook.ts:471
 msgid "Invalid dictionary format. Please check the file."
-msgstr ""
+msgstr "El format del diccionari no és vàlid. Comproveu el fitxer."
 
 #: admin/src/integrator/WordBook.ts:488
 msgid "Something went wrong while uploading dictionary file"
-msgstr ""
+msgstr "Hi ha hagut un error en pujar el fitxer del diccionari"
 
 #: admin/src/integrator/Xcu.ts:347 admin/src/integrator/Xcu.ts:359
 msgid "Something went wrong while loading Document settings."
-msgstr ""
+msgstr "Hi ha hagut un error a l'hora de carregar la configuració del document."
 
 #: admin/src/integrator/Xcu.ts:581
 msgid "Adjust how office documents behave."
-msgstr ""
+msgstr "Ajusteu com es comporten els documents d'oficina."
 
 #: admin/src/integrator/Xcu.ts:630
 msgid "Select a tab to view settings."
-msgstr ""
+msgstr "Seleccioneu una pestanya per a veure'n paràmetres."
 
 #: admin/src/Util.js:26
 msgid "kB"
@@ -1727,26 +1739,28 @@ msgid ""
 "The system is currently adjusting resources. Please wait a moment while we "
 "retry your request..."
 msgstr ""
+"El sistema està ajustant els recursos en este moment. Per favor, espera "
+"mentre es reintenta la sol·licitud..."
 
 #: js/global.js:2173
 msgid "The document is being migrated to a new server. Retrying shortly..."
-msgstr ""
+msgstr "El document s'està migrant a un servidor nou. Es reintentarà en breu..."
 
 #: js/global.js:2175
 msgid "Failed to get RouteToken from controller"
-msgstr ""
+msgstr "No s'ha pogut obtindre el RouteToken del controlador"
 
 #: src/app/Debug.ts:283
 msgid "Debug Tools"
-msgstr ""
+msgstr "Eines de depuració"
 
 #: src/app/Debug.ts:288
 msgid "Ctrl+Shift+Alt+D to exit"
-msgstr ""
+msgstr "Ctrl+Maj+Alt+D per a eixir"
 
 #: src/app/Debug.ts:2265
 msgid "Event handling has been delayed for an unexpectedly long time: {0}ms"
-msgstr ""
+msgstr "El tractament de l'esdeveniment s'ha retardat durant massa temps: {0}ms"
 
 #: src/app/ExportFormats.ts:50 src/control/Control.NotebookbarDraw.js:345
 msgid "PDF Document (.pdf)"
@@ -1789,11 +1803,11 @@ msgstr "Text enriquit (.rtf)"
 #: src/app/ExportFormats.ts:71 src/app/ExportFormats.ts:83
 #: src/app/ExportFormats.ts:94
 msgid "HTML file (.html)"
-msgstr ""
+msgstr "Fitxer HTML (.html)"
 
 #: src/app/ExportFormats.ts:72 src/app/ExportFormats.ts:84
 msgid "Markdown (.md)"
-msgstr ""
+msgstr "Markdown (.md)"
 
 #: src/app/ExportFormats.ts:90 src/control/Control.Menubar.ts:891
 #: src/control/Control.NotebookbarBuilder.js:439
@@ -1812,7 +1826,7 @@ msgstr "Full de càlcul de l'Excel (.xlsx)"
 
 #: src/app/ExportFormats.ts:93
 msgid "CSV file (.csv)"
-msgstr ""
+msgstr "Fitxer CSV (.csv)"
 
 #: src/app/ExportFormats.ts:100 src/control/Control.Menubar.ts:494
 #: src/control/Control.NotebookbarBuilder.js:454
@@ -1835,31 +1849,31 @@ msgstr "Dibuix ODF (.odg)"
 
 #: src/app/ExportFormats.ts:104
 msgid "HTML Document (.html)"
-msgstr ""
+msgstr "Document HTML (.html)"
 
 #: src/app/ExportFormats.ts:109
 msgid "Scalable Vector Graphics (.svg)"
-msgstr ""
+msgstr "Gràfics Vectorials Escalables (.svg)"
 
 #: src/app/ExportFormats.ts:110
 msgid "Current slide as Bitmap (.bmp)"
-msgstr ""
+msgstr "Diapositiva actual com a Bitmap (.bmp)"
 
 #: src/app/ExportFormats.ts:113
 msgid "Current slide as Graphics Interchange Format (.gif)"
-msgstr ""
+msgstr "Diapositiva actual com a Graphics Interchange Format (.gif)"
 
 #: src/app/ExportFormats.ts:117
 msgid "Current slide as Portable Network Graphics (.png)"
-msgstr ""
+msgstr "Diapositiva actual com a Portable Network Graphics (.png)"
 
 #: src/app/ExportFormats.ts:121
 msgid "Current slide as Tag Image File Format (.tiff)"
-msgstr ""
+msgstr "Diapositiva actual com a Tag Image File Format (.tiff)"
 
 #: src/app/ExportFormats.ts:136
 msgid "Image (.png)"
-msgstr ""
+msgstr "Imatge (.png)"
 
 #: src/app/HandleGroups.ts:2138
 msgid "Top Left"
@@ -1972,28 +1986,28 @@ msgstr ""
 
 #: src/app/LOUtil.ts:1827
 msgid "{0} website, opens in new tab"
-msgstr ""
+msgstr "Lloc web {0}, s'obri en una pestanya nova"
 
 #: src/app/LOUtil.ts:1830
 msgid "file type icon"
-msgstr ""
+msgstr "icona del tipus de fitxer"
 
 #: src/app/TableStylesService.ts:106
 msgid "Light"
-msgstr ""
+msgstr "Clar"
 
 #: src/app/TableStylesService.ts:108
 msgid "Medium"
-msgstr ""
+msgstr "Mitjà"
 
 #: src/app/TableStylesService.ts:110
 msgid "Dark"
-msgstr ""
+msgstr "Fosc"
 
 #: src/app/TableStylesService.ts:112
 #: src/control/jsdialog/Widget.ColorPicker.ts:378
 msgid "Custom"
-msgstr ""
+msgstr "Personalitzat"
 
 #: src/app/TableStylesService.ts:251 src/app/TableStylesService.ts:268
 #: src/app/TableStylesService.ts:271 src/app/TableStyleGalleryService.ts:98
@@ -2004,7 +2018,7 @@ msgstr ""
 #: src/control/Control.TableStylesDialog.ts:93
 #: src/control/Control.TableStylesDialog.ts:94
 msgid "Table Styles"
-msgstr ""
+msgstr "Estils de taula"
 
 #: src/app/TableStylesService.ts:356
 msgid "Set as Default"
@@ -2075,17 +2089,19 @@ msgstr ""
 #: src/canvas/sections/CommentListSection.ts:2333
 #: src/canvas/sections/CommentListSection.ts:2346
 msgid "Comments Updated"
-msgstr ""
+msgstr "Comentaris actualitzats"
 
 #: src/canvas/sections/CommentListSection.ts:2334
 msgid "Another user has removed this comment."
-msgstr ""
+msgstr "Un altre usuari ha eliminat este comentari."
 
 #: src/canvas/sections/CommentListSection.ts:2347
 msgid ""
 "Another user has updated the comment. Would you like to overwrite those "
 "changes?"
 msgstr ""
+"Un altre usuari ha actualitzat el comentari. Voleu sobreescriure estos "
+"canvis?"
 
 #: src/canvas/sections/CommentListSection.ts:2348
 #: src/control/Permission.js:948 src/control/Styles.js:39
@@ -2097,15 +2113,15 @@ msgstr "Sobreescriu-los"
 #: src/control/Control.SlideLinkToolbar.tsx:176
 #: src/control/LinkedChapters.tsx:148 src/slideimport/SlideLinks.ts:550
 msgid "Update"
-msgstr ""
+msgstr "Actualitza"
 
 #: src/canvas/sections/CommentSection.ts:45
 msgid "Edit comment"
-msgstr ""
+msgstr "Edita el comentari"
 
 #: src/canvas/sections/CommentSection.ts:46
 msgid "Reply comment"
-msgstr ""
+msgstr "Respon al comentari"
 
 #: src/canvas/sections/CommentSection.ts:47
 msgid "Open menu"
@@ -2125,7 +2141,7 @@ msgstr "Comentari"
 
 #: src/canvas/sections/CommentSection.ts:585
 msgid "Press Ctrl + Enter to post"
-msgstr ""
+msgstr "Premeu Ctrl + Retorn per a enviar"
 
 #: src/canvas/sections/CommentSection.ts:603
 msgid "Reply to {0}"
@@ -2172,7 +2188,7 @@ msgstr "Suprimeix"
 
 #: src/canvas/sections/CommentSection.ts:1388
 msgid "Remove Thread"
-msgstr ""
+msgstr "Suprimeix el fil"
 
 #: src/canvas/sections/CommentSection.ts:1395
 msgid "Resolve"
@@ -2180,31 +2196,31 @@ msgstr "Resolució"
 
 #: src/canvas/sections/CommentSection.ts:1395
 msgid "Unresolve"
-msgstr ""
+msgstr "Marca com a no resolt"
 
 #: src/canvas/sections/CommentSection.ts:1402
 msgid "Unresolve Thread"
-msgstr ""
+msgstr "Marca el fil com a no resolt"
 
 #: src/canvas/sections/CommentSection.ts:1402
 msgid "Resolve Thread"
-msgstr ""
+msgstr "Resol el fil"
 
 #: src/canvas/sections/CommentSection.ts:1408
 msgid "Promote to top comment"
-msgstr ""
+msgstr "Promociona a comentari principal"
 
 #: src/canvas/sections/CommentSection.ts:1413
 msgid "Show on the side"
-msgstr ""
+msgstr "Mostra al costat"
 
 #: src/canvas/sections/CommentSection.ts:1413
 msgid "Open in full view"
-msgstr ""
+msgstr "Obri en vista completa"
 
 #: src/canvas/sections/CommentSection.ts:1420
 msgid "Show in navigator"
-msgstr ""
+msgstr "Mostra al navegador"
 
 #: src/canvas/sections/CommentSection.ts:1838
 msgid "Press Ctrl + Enter to post, or %1 to discard"
@@ -2213,9 +2229,8 @@ msgstr ""
 #: src/canvas/sections/CommentSection.ts:1867
 #: src/canvas/sections/CommentSection.ts:1872
 #: src/control/Control.SaveState.tsx:160
-#, fuzzy
 msgid "Saved"
-msgstr "Guarda"
+msgstr "Guardat"
 
 #: src/canvas/sections/CompareChangesLabelSection.ts:118
 msgid "Last edited by %1 on %2"
@@ -2223,27 +2238,27 @@ msgstr ""
 
 #: src/canvas/sections/CompareChangesLabelSection.ts:199
 msgid "%1: Initial Version"
-msgstr ""
+msgstr "%1: versió inicial"
 
 #: src/canvas/sections/CompareChangesLabelSection.ts:203
 msgid "%1: Current Version"
-msgstr ""
+msgstr "%1: versió actual"
 
 #: src/canvas/sections/CompareChangesLabelSection.ts:210
 msgid "Initial Version"
-msgstr ""
+msgstr "Versió inicial"
 
 #: src/canvas/sections/CompareChangesLabelSection.ts:214
 msgid "Current Version"
-msgstr ""
+msgstr "Versió actual"
 
 #: src/canvas/sections/OtherViewCellCursorSection.ts:185
 msgid "%n more"
-msgstr ""
+msgstr "%n més"
 
 #: src/canvas/sections/ShapeHandlesSection.ts:628
 msgid "Document contains unsupported media"
-msgstr ""
+msgstr "El document conté multimèdia no compatible"
 
 #: src/canvas/sections/SelectionSection.ts:2465
 msgid "Waiting for redo..."
@@ -2256,17 +2271,17 @@ msgstr ""
 #: src/canvas/sections/URLPopUpSection.ts:89
 #: src/control/Control.HyperlinkWizard.ts:41
 msgid "Copy link location"
-msgstr ""
+msgstr "Copia la ubicació de l'enllaç"
 
 #: src/canvas/sections/URLPopUpSection.ts:103
 #: src/control/Control.HyperlinkWizard.ts:51
 msgid "Edit link"
-msgstr ""
+msgstr "Edita l'enllaç"
 
 #: src/canvas/sections/URLPopUpSection.ts:118
 #: src/control/Control.HyperlinkWizard.ts:57
 msgid "Remove link"
-msgstr ""
+msgstr "Suprimeix l'enllaç"
 
 #: src/canvas/sections/GroupButtonSection.ts:67
 msgid "Edit Diagram"
@@ -2278,7 +2293,7 @@ msgstr ""
 
 #: src/canvas/sections/FormulaErrorHelpSection.ts:80
 msgid "Help on this error"
-msgstr ""
+msgstr "Ajuda sobre este error"
 
 #: src/canvas/sections/FormulaErrorHelpSection.ts:103
 msgid "Inspect with Function Wizard"
@@ -2295,12 +2310,12 @@ msgstr ""
 #: src/canvas/sections/HeaderFooterBoundarySection.ts:151
 #: src/layer/marker/A11yTextInput.js:719
 msgid "Header"
-msgstr ""
+msgstr "Capçalera"
 
 #: src/canvas/sections/HeaderFooterBoundarySection.ts:159
 #: src/layer/marker/A11yTextInput.js:721
 msgid "Footer"
-msgstr ""
+msgstr "Peu"
 
 #: src/control/CalcNotifications.ts:48
 msgid "A formula range was not extended to include the inserted cells."
@@ -2328,13 +2343,12 @@ msgid "(opens in new tab)"
 msgstr ""
 
 #: src/control/Control.AboutDialog.ts:157
-#, fuzzy
 msgid "Served by: "
-msgstr "Servit per:"
+msgstr "Servit per: "
 
 #: src/control/Control.AboutDialog.ts:180
 msgid "View widgets"
-msgstr ""
+msgstr "Mostra els ginys"
 
 #: src/control/Control.AboutDialog.ts:233
 msgid "\"Slow Proxy\""
@@ -2342,19 +2356,19 @@ msgstr "«Servidor intermediari lent»"
 
 #: src/control/Control.AboutDialog.ts:314
 msgid "Copy all version information in English"
-msgstr ""
+msgstr "Copia tota la informació de la versió en anglés"
 
 #: src/control/Control.AboutDialog.ts:435
 msgid "Version information has been copied"
-msgstr ""
+msgstr "S'ha copiat la informació sobre la versió"
 
 #: src/control/Control.AboutDialog.ts:479
 msgid "Version:"
-msgstr ""
+msgstr "Versió:"
 
 #: src/control/Control.AddressInputField.ts:67
 msgid "cell address"
-msgstr ""
+msgstr "adreça de la cel·la"
 
 #: src/control/Control.AddressInputField.ts:72
 #: src/control/Control.AddressInputField.ts:124
@@ -2367,11 +2381,11 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:174
 msgid "Summarize this text"
-msgstr ""
+msgstr "Resumeix este text"
 
 #: src/control/Control.AIChatSidebar.ts:175
 msgid "Expand this text"
-msgstr ""
+msgstr "Expandeix este text"
 
 #: src/control/Control.AIChatSidebar.ts:176
 msgid "Fix grammar & spelling"
@@ -2379,11 +2393,11 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:185
 msgid "Natural"
-msgstr ""
+msgstr "Natural"
 
 #: src/control/Control.AIChatSidebar.ts:186
 msgid "Formal"
-msgstr ""
+msgstr "Formal"
 
 #: src/control/Control.AIChatSidebar.ts:188
 msgid "Friendly"
@@ -2391,11 +2405,11 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:189
 msgid "Professional"
-msgstr ""
+msgstr "Professional"
 
 #: src/control/Control.AIChatSidebar.ts:190
 msgid "Casual"
-msgstr ""
+msgstr "Informal"
 
 #. TRANSLATORS: {0} is the name of a tone of voice, either a preset
 #. TRANSLATORS: such as "Formal" or a name that the user typed
@@ -2410,15 +2424,15 @@ msgstr ""
 #: src/control/Control.AIChatSidebar.ts:470
 #: src/control/Control.NotebookbarCalc.js:1075
 msgid "Good"
-msgstr ""
+msgstr "Bo"
 
 #: src/control/Control.AIChatSidebar.ts:472
 msgid "Poor"
-msgstr ""
+msgstr "Fluix"
 
 #: src/control/Control.AIChatSidebar.ts:474
 msgid "Unknown"
-msgstr ""
+msgstr "Desconegut"
 
 #: src/control/Control.AIChatSidebar.ts:495
 msgid ""
@@ -2428,7 +2442,7 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:586
 msgid "Your message"
-msgstr ""
+msgstr "El vostre missatge"
 
 #: src/control/Control.AIChatSidebar.ts:587
 msgid "Action requiring approval"
@@ -2436,11 +2450,11 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:588
 msgid "Error message"
-msgstr ""
+msgstr "Missatge d'error"
 
 #: src/control/Control.AIChatSidebar.ts:589
 msgid "AI response"
-msgstr ""
+msgstr "Resposta de la IA"
 
 #: src/control/Control.AIChatSidebar.ts:699
 msgid ""
@@ -2453,7 +2467,7 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:787
 msgid "New conversation"
-msgstr ""
+msgstr "Conversa nova"
 
 #: src/control/Control.AIChatSidebar.ts:803
 msgid "What would you like to do with this spreadsheet?"
@@ -2502,16 +2516,16 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:924
 msgid "Chat messages"
-msgstr ""
+msgstr "Missatges del xat"
 
 #: src/control/Control.AIChatSidebar.ts:954
 msgid "AI generated image"
-msgstr ""
+msgstr "Imatge generada per IA"
 
 #: src/control/Control.AIChatSidebar.ts:993
 #: src/control/Control.SlideImportPane.tsx:1572
 msgid "Retry"
-msgstr ""
+msgstr "Torna a provar"
 
 #: src/control/Control.AIChatSidebar.ts:1017
 #: src/control/Control.AIChatSidebar.ts:1050
@@ -2524,19 +2538,18 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:2386
 #: src/control/Control.NotebookbarWriter.js:81
 #: src/control/Control.NotebookbarWriter.js:1077 src/control/Styles.js:38
-#, fuzzy
 msgid "Insert"
-msgstr "I~nsereix"
+msgstr "Insereix"
 
 #: src/control/Control.AIChatSidebar.ts:1018
 #: src/control/Control.AIChatSidebar.ts:1052
 msgid "Insert at cursor"
-msgstr ""
+msgstr "Insereix al cursor"
 
 #: src/control/Control.AIChatSidebar.ts:1027
 #: src/control/Control.AIChatSidebar.ts:1059
 msgid "Copy to clipboard"
-msgstr ""
+msgstr "Copia al porta-retalls"
 
 #: src/control/Control.AIChatSidebar.ts:1079
 msgid "Using selected text as context"
@@ -2552,7 +2565,7 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:1114
 msgid "Stop generating"
-msgstr ""
+msgstr "Deixa de generar"
 
 #: src/control/Control.AIChatSidebar.ts:1115
 msgid "Send message"
@@ -2565,37 +2578,37 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:1153
 msgid "Set tone of voice"
-msgstr ""
+msgstr "Defineix el to de veu"
 
 #: src/control/Control.AIChatSidebar.ts:1154
 msgid "Tone of voice: {0}{1}"
-msgstr ""
+msgstr "To de veu: {0}{1}"
 
 #: src/control/Control.AIChatSidebar.ts:1156
 msgid "with emoji"
-msgstr ""
+msgstr "amb emoji"
 
 #: src/control/Control.AIChatSidebar.ts:1212
 #: src/control/Control.AIChatSidebar.ts:2089
 msgid "Tone of voice"
-msgstr ""
+msgstr "To de veu"
 
 #: src/control/Control.AIChatSidebar.ts:1218
 msgid "Reset voice"
-msgstr ""
+msgstr "Reinicialitza la veu"
 
 #: src/control/Control.AIChatSidebar.ts:1221
 msgid "Reset tone of voice"
-msgstr ""
+msgstr "Reinicialitza el to de veu"
 
 #: src/control/Control.AIChatSidebar.ts:1237
 msgid "Your tones"
-msgstr ""
+msgstr "Els vostres tons"
 
 #: src/control/Control.AIChatSidebar.ts:1254
 #: src/control/Control.AIChatSidebar.ts:1255
 msgid "Edit tone"
-msgstr ""
+msgstr "Edita el to"
 
 #: src/control/Control.AIChatSidebar.ts:1272
 msgid "+ Add my own voice"
@@ -2603,22 +2616,22 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:1274
 msgid "Add a custom tone of voice"
-msgstr ""
+msgstr "Afig un to de veu personalitzat"
 
 #: src/control/Control.AIChatSidebar.ts:1285
 msgid "Emojify"
-msgstr ""
+msgstr "Emojifica"
 
 #: src/control/Control.AIChatSidebar.ts:1291
 #: src/control/Control.StatusBar.js:189
 msgid "On"
-msgstr ""
+msgstr "Activat"
 
 #: src/control/Control.AIChatSidebar.ts:1291
 #: src/control/Control.StatusBar.js:191
 #: src/control/jsdialog/Definitions.Menu.ts:1897
 msgid "Off"
-msgstr ""
+msgstr "Desactivat"
 
 #: src/control/Control.AIChatSidebar.ts:1294
 msgid "Toggle emojify"
@@ -2692,7 +2705,7 @@ msgstr ""
 #: src/control/backstage/MyTemplatesView.tsx:435
 #: src/control/jsdialog/Widget.TreeView.ts:497
 msgid "Name"
-msgstr ""
+msgstr "Nom"
 
 #: src/control/Control.AIChatSidebar.ts:1476
 msgid "e.g. Meeting minutes"
@@ -2727,7 +2740,7 @@ msgstr ""
 #: src/control/Control.AIChatSidebar.ts:1538
 #: src/control/Control.AIChatSidebar.ts:2243
 msgid "Cancel delete"
-msgstr ""
+msgstr "Cancel·la la supressió"
 
 #: src/control/Control.AIChatSidebar.ts:1634
 msgid "You have reached the maximum of {0} saved prompts."
@@ -2743,7 +2756,7 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:2060
 msgid "Use icon"
-msgstr ""
+msgstr "Usa la icona"
 
 #: src/control/Control.AIChatSidebar.ts:2070
 msgid "Pick another emoji"
@@ -2751,17 +2764,17 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:2084
 msgid "Back to tones"
-msgstr ""
+msgstr "Torna als tons"
 
 #: src/control/Control.AIChatSidebar.ts:2099
 #: src/control/Control.AIChatSidebar.ts:2208
 #: src/control/Control.AIChatSidebar.ts:2250
 msgid "Delete tone"
-msgstr ""
+msgstr "Suprimeix el to"
 
 #: src/control/Control.AIChatSidebar.ts:2108
 msgid "Icon"
-msgstr ""
+msgstr "Icona"
 
 #: src/control/Control.AIChatSidebar.ts:2120
 msgid "Name your tone"
@@ -2773,7 +2786,7 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:2129
 msgid "Tone name"
-msgstr ""
+msgstr "Nom del to"
 
 #: src/control/Control.AIChatSidebar.ts:2134
 msgid "Describe how AI should write"
@@ -2786,29 +2799,29 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:2146
 msgid "Tone description"
-msgstr ""
+msgstr "Descripció del to"
 
 #: src/control/Control.AIChatSidebar.ts:2161
 msgid "Save voice"
-msgstr ""
+msgstr "Guarda la veu"
 
 #: src/control/Control.AIChatSidebar.ts:2163
 msgid "Save tone of voice"
-msgstr ""
+msgstr "Guarda el to de veu"
 
 #: src/control/Control.AIChatSidebar.ts:2178
 #: src/control/jsdialog/Widget.EmojiPicker.ts:410
 msgid "Search emojis"
-msgstr ""
+msgstr "Cerca emojis"
 
 #: src/control/Control.AIChatSidebar.ts:2179
 #: src/control/jsdialog/Widget.EmojiPicker.ts:401
 msgid "Choose an emoji"
-msgstr ""
+msgstr "Trieu un emoji"
 
 #: src/control/Control.AIChatSidebar.ts:2203
 msgid "Delete tone confirmation"
-msgstr ""
+msgstr "Confirmeu la supressió del to"
 
 #: src/control/Control.AIChatSidebar.ts:2214
 msgid "This tone of voice will be deleted"
@@ -2817,7 +2830,7 @@ msgstr ""
 #: src/control/Control.AIChatSidebar.ts:2270
 #: src/control/Control.AIChatSidebar.ts:2331
 msgid "You have reached the maximum of {0} custom tones."
-msgstr ""
+msgstr "Heu assolit el màxim de {0} tons personalitzats."
 
 #: src/control/Control.AIChatSidebar.ts:2510
 msgid "Diagnose formula error"
@@ -2829,19 +2842,19 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:2524
 msgid "Create a formula"
-msgstr ""
+msgstr "Crea una fórmula"
 
 #: src/control/Control.AIChatSidebar.ts:2532
 msgid "Create slides"
-msgstr ""
+msgstr "Crea diapositives"
 
 #: src/control/Control.AIChatSidebar.ts:2564
 msgid "See less"
-msgstr ""
+msgstr "Mostra'n menys"
 
 #: src/control/Control.AIChatSidebar.ts:2564
 msgid "See more"
-msgstr ""
+msgstr "Mostra'n més"
 
 #: src/control/Control.AIChatSidebar.ts:2708
 msgid "Image inserted at cursor"
@@ -3049,6 +3062,8 @@ msgid ""
 "The selection contains images or other non-text content that cannot be sent "
 "as context."
 msgstr ""
+"La selecció conté imatges o altres continguts no textuals que no es poden "
+"enviar com a context."
 
 #: src/control/Control.AIChatSidebar.ts:3213
 msgid "Message is too long. Please shorten it and try again."
@@ -3056,11 +3071,11 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:3273
 msgid "Error: "
-msgstr ""
+msgstr "Error: "
 
 #: src/control/Control.AIChatSidebar.ts:3303
 msgid "Generated image"
-msgstr ""
+msgstr "Imatge generada"
 
 #: src/control/Control.AIChatSidebar.ts:3315
 msgid "AI request failed"
@@ -3068,37 +3083,37 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:3332
 msgid "The AI assistant"
-msgstr ""
+msgstr "L'assistent d'IA"
 
 #: src/control/Control.AIChatSidebar.ts:3371
-#, fuzzy
 msgid "insert %n slide"
 msgid_plural "insert %n slides"
-msgstr[0] "Insereix formes"
+msgstr[0] "insereix %n diapositiva"
+msgstr[1] "insereix %n diapositives"
 
 #: src/control/Control.AIChatSidebar.ts:3374
 msgid "delete %n slide"
 msgid_plural "delete %n slides"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "suprimeix %n diapositiva"
+msgstr[1] "suprimeix %n diapositives"
 
 #: src/control/Control.AIChatSidebar.ts:3379
 msgid "duplicate %n slide"
 msgid_plural "duplicate %n slides"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "duplica %n diapositiva"
+msgstr[1] "duplica %n diapositives"
 
 #: src/control/Control.AIChatSidebar.ts:3385
 msgid "move %n slide"
 msgid_plural "move %n slides"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "mou %n diapositiva"
+msgstr[1] "mou %n diapositives"
 
 #: src/control/Control.AIChatSidebar.ts:3388
 msgid "rename %n slide"
 msgid_plural "rename %n slides"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Canvia el nom d'%n diapositiva"
+msgstr[1] "Canvia el nom de %n diapositives"
 
 #: src/control/Control.AIChatSidebar.ts:3393
 msgid "change %n layout"
@@ -3121,8 +3136,8 @@ msgstr[1] ""
 #: src/control/Control.AIChatSidebar.ts:3413
 msgid "generate %n image"
 msgid_plural "generate %n images"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "genera %n imatge"
+msgstr[1] "genera %n imatges"
 
 #: src/control/Control.AIChatSidebar.ts:3421
 msgid "run %n document command"
@@ -3138,7 +3153,7 @@ msgstr[1] ""
 
 #: src/control/Control.AIChatSidebar.ts:3460
 msgid "apply the design template '%1'"
-msgstr ""
+msgstr "aplica la plantilla de disseny «%1»"
 
 #: src/control/Control.AIChatSidebar.ts:3463
 msgid "This will: %1."
@@ -3146,24 +3161,24 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:3477
 msgid "Do you want to proceed?"
-msgstr ""
+msgstr "Voleu continuar?"
 
 #: src/control/Control.AIChatSidebar.ts:3480
 msgid "%1 wants to inspect your document. Do you want to proceed?"
-msgstr ""
+msgstr "%1 vol inspeccionar el document. Voleu continuar?"
 
 #: src/control/Control.AIChatSidebar.ts:3484
 msgid "Modify document structure"
-msgstr ""
+msgstr "Modifica l'estructura del document"
 
 #: src/control/Control.AIChatSidebar.ts:3490
 msgid "%1 wants to modify your document:"
-msgstr ""
+msgstr "%1 vol modificar el vostre document:"
 
 #: src/control/Control.AIChatSidebar.ts:3495
 #: src/control/Control.AIChatSidebar.ts:3506
 msgid "Do you want to apply this change?"
-msgstr ""
+msgstr "Voleu aplicar este canvi?"
 
 #: src/control/Control.AIChatSidebar.ts:3497
 msgid "Set cell formula"
@@ -3180,20 +3195,20 @@ msgstr ""
 #: src/control/Control.AIChatSidebar.ts:3539
 #: src/control/Control.AIChatSidebar.ts:4312
 msgid "Approve"
-msgstr ""
+msgstr "Aprova"
 
 #: src/control/Control.AIChatSidebar.ts:3541
 msgid "Approve action"
-msgstr ""
+msgstr "Aprova l'acció"
 
 #: src/control/Control.AIChatSidebar.ts:3545
 #: src/control/Control.AIChatSidebar.ts:4315
 msgid "Reject"
-msgstr ""
+msgstr "Rebutja"
 
 #: src/control/Control.AIChatSidebar.ts:3547
 msgid "Reject action"
-msgstr ""
+msgstr "Rebutja l'acció"
 
 #: src/control/Control.AIChatSidebar.ts:3563
 #: src/control/CrashReportPrompt.ts:98
@@ -3215,11 +3230,11 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:3611
 msgid "Applying changes..."
-msgstr ""
+msgstr "S'estan aplicant els canvis…"
 
 #: src/control/Control.AIChatSidebar.ts:3614
 msgid "Change rejected"
-msgstr ""
+msgstr "Canvi rebutjat"
 
 #: src/control/Control.AIChatSidebar.ts:3721
 msgid "Use section: "
@@ -3235,15 +3250,15 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:4171
 msgid "Design (optional):"
-msgstr ""
+msgstr "Disseny (opcional):"
 
 #: src/control/Control.AIChatSidebar.ts:4188
 msgid "No design"
-msgstr ""
+msgstr "Sense disseny"
 
 #: src/control/Control.AIChatSidebar.ts:4189
 msgid "Continue without a design template"
-msgstr ""
+msgstr "Continua sense una plantilla de disseny"
 
 #: src/control/Control.AIChatSidebar.ts:4255
 msgid ""
@@ -3261,11 +3276,11 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:4350
 msgid "Slide %1 title"
-msgstr ""
+msgstr "Títol de la diapositiva %1"
 
 #: src/control/Control.AIChatSidebar.ts:4356
 msgid "Slide %1 description"
-msgstr ""
+msgstr "Descripció de la diapositiva %1"
 
 #: src/control/Control.AIChatSidebar.ts:4362
 msgid "Remove slide %1"
@@ -3309,15 +3324,15 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:4611
 msgid "Failed to analyze formula."
-msgstr ""
+msgstr "No s'ha pogut analitzar la fórmula."
 
 #: src/control/Control.AIChatSidebar.ts:4621
 msgid "The selected cell does not contain a formula."
-msgstr ""
+msgstr "La cel·la seleccionada no conté una fórmula."
 
 #: src/control/Control.AIChatSidebar.ts:4623
 msgid "The selected cell does not have a formula error."
-msgstr ""
+msgstr "La cel·la seleccionada no conté un error de fórmula."
 
 #: src/control/Control.AIChatSidebar.ts:4632
 msgid "Diagnose formula error in"
@@ -3347,11 +3362,11 @@ msgstr ""
 #: src/control/Control.NotebookbarWriter.js:1677
 #: src/layer/marker/TextInput.js:669
 msgid "Formula"
-msgstr ""
+msgstr "Fórmula"
 
 #: src/control/Control.AIChatSidebar.ts:4700
 msgid "Referenced cells"
-msgstr ""
+msgstr "Cel·les referenciades"
 
 #. TRANSLATORS: Sent to the AI model. {0} is a Calc error code such
 #. TRANSLATORS: as #DIV/0!
@@ -3379,28 +3394,27 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:4769
 msgid "formula"
-msgstr ""
+msgstr "fórmula"
 
 #: src/control/Control.AIChatSidebar.ts:4771
 msgid "ERROR"
-msgstr ""
+msgstr "ERROR"
 
 #: src/control/Control.AIChatSidebar.ts:4785
 msgid "value"
-msgstr ""
+msgstr "valor"
 
 #: src/control/Control.AIChatSidebar.ts:4795
-#, fuzzy
 msgid "text"
-msgstr "Text"
+msgstr "text"
 
 #: src/control/Control.AIChatSidebar.ts:4800
 msgid "empty"
-msgstr ""
+msgstr "buit"
 
 #: src/control/Control.AIChatSidebar.ts:4802
 msgid "range"
-msgstr ""
+msgstr "interval"
 
 #: src/control/Control.AIChatSidebar.ts:4804
 msgid "errors in"
@@ -3435,6 +3449,9 @@ msgid ""
 "Describe the slides you want to create. For example: \"A 5-slide overview "
 "of renewable energy\" or \"An introduction to our team\"."
 msgstr ""
+"Descriviu les diapositives que voleu crear. Per exemple: «Una visió general "
+"de cinc diapositives sobre energies renovables» o «Una introducció al nostre "
+"equip»."
 
 #: src/control/Control.AIChatSidebar.ts:4928
 msgid ""
@@ -3451,6 +3468,8 @@ msgid ""
 "Describe what formula you need. For example: \"Calculate the average of "
 "column B\" or \"Sum all values where column A is greater than 100\"."
 msgstr ""
+"Descriviu quina fórmula necessiteu. Per exemple: «Calcula la mitjana de la "
+"columna B» o «Suma tots els valors on la columna A siga superior a 100»."
 
 #: src/control/Control.AIChatSidebar.ts:4978
 msgid ""
@@ -3607,7 +3626,7 @@ msgstr ""
 #: src/control/Control.PartsPreview.js:188
 #: src/slideshow/PresenterConsole.js:37
 msgid "Slides"
-msgstr ""
+msgstr "Diapositives"
 
 #: src/control/Control.CleanupSidebar.ts:241
 msgid "Hidden slides"
@@ -3686,7 +3705,7 @@ msgstr ""
 #: src/control/Control.CleanupSidebar.ts:562
 #: src/control/Control.PartsPreview.js:1074 src/slideimport/SlideLinks.ts:1265
 msgid "Slide %1"
-msgstr ""
+msgstr "Diapositiva %1"
 
 #: src/control/Control.CleanupSidebar.ts:563
 msgid "Slide %1, image %2"
@@ -3723,11 +3742,11 @@ msgstr ""
 #: src/control/Control.CleanupSidebar.ts:599
 #, javascript-format
 msgid "%1% cropped away"
-msgstr ""
+msgstr "%1% escapçat"
 
 #: src/control/Control.CleanupSidebar.ts:601
 msgid "%1, %2% cropped away"
-msgstr ""
+msgstr "%1, %2% escapçat"
 
 #: src/control/Control.CleanupSidebar.ts:668
 msgid "Leave images alone"
@@ -3735,19 +3754,19 @@ msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:669
 msgid "96 DPI"
-msgstr ""
+msgstr "96 PPP"
 
 #: src/control/Control.CleanupSidebar.ts:670
 msgid "150 DPI"
-msgstr ""
+msgstr "150 PPP"
 
 #: src/control/Control.CleanupSidebar.ts:671
 msgid "220 DPI"
-msgstr ""
+msgstr "220 DPI"
 
 #: src/control/Control.CleanupSidebar.ts:672
 msgid "300 DPI"
-msgstr ""
+msgstr "300 PPP"
 
 #: src/control/Control.CleanupSidebar.ts:696
 msgid "Scanning..."
@@ -3759,11 +3778,11 @@ msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:700
 msgid "Preparing cleanup..."
-msgstr ""
+msgstr "S'està preparant la neteja..."
 
 #: src/control/Control.CleanupSidebar.ts:702
 msgid "Cleaning up..."
-msgstr ""
+msgstr "S'està netejant..."
 
 #: src/control/Control.CleanupSidebar.ts:742
 msgid "Saved %1"
@@ -3786,11 +3805,11 @@ msgstr[1] ""
 #: src/control/Control.SlideImportPane.tsx:1979 src/control/IFrameDialog.js:39
 #: src/map/handler/Map.Settings.ts:246
 msgid "Options"
-msgstr ""
+msgstr "Opcions"
 
 #: src/control/Control.CleanupSidebar.ts:796
 msgid "Image resolution"
-msgstr ""
+msgstr "Resolució de la imatge"
 
 #: src/control/Control.CleanupSidebar.ts:818
 msgid "JPEG quality"
@@ -3802,11 +3821,11 @@ msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:871
 msgid "%1 of %2"
-msgstr ""
+msgstr "%1 de %2"
 
 #: src/control/Control.CleanupSidebar.ts:885
 msgid "Cleanup progress"
-msgstr ""
+msgstr "Progrés de neteja"
 
 #: src/control/Control.CleanupSidebar.ts:918
 msgid "Stop Cleanup"
@@ -3838,14 +3857,14 @@ msgstr ""
 #: src/control/Control.SlideImportPane.tsx:938
 #: src/control/LinkedChapters.tsx:56
 msgid "Not checked"
-msgstr ""
+msgstr "No s'ha comprovat"
 
 #: src/control/Control.CleanupSidebar.ts:1262
 #: src/control/Control.Menubar.ts:689
 #: src/control/Control.NotebookbarImpress.js:2306
 #: src/control/Control.NotebookbarImpress.js:2307
 msgid "Clean Up"
-msgstr ""
+msgstr "Neteja"
 
 #: src/control/Control.CleanupSidebar.ts:2439
 msgid "The cleanup did not answer. Please try again."
@@ -3853,7 +3872,7 @@ msgstr ""
 
 #: src/control/Control.AlertDialog.js:67
 msgid "External link"
-msgstr ""
+msgstr "Enllaç extern"
 
 #: src/control/Control.AlertDialog.js:68 src/slideshow/PresenterConsole.js:853
 msgid "Open link"
@@ -3861,11 +3880,11 @@ msgstr "Obri l'enllaç"
 
 #: src/control/Control.AlertDialog.js:80
 msgid "Copied external sources are not allowed"
-msgstr ""
+msgstr "No es permeten les fonts externes copiades"
 
 #: src/control/Control.AlertDialog.js:81
 msgid "It seems you have copied a selection that includes external images."
-msgstr ""
+msgstr "Sembla que heu copiat una selecció que inclou imatges externes."
 
 #: src/control/Control.AlertDialog.js:82
 msgid ""
@@ -3873,24 +3892,29 @@ msgid ""
 "possible. Please right click in the image, choose \"Copy Image\" and paste "
 "it into the document instead."
 msgstr ""
+"Descarregar recursos externs està prohibit, però sí que pots enganxar "
+"imatges. Fes clic en la imatge, elegeix \"Copia la imatge\" i enganxa-la al "
+"document."
 
 #: src/control/Control.AlertDialog.js:86
 msgid "External data source not allowed"
-msgstr ""
+msgstr "No es permeten fonts de dades externes"
 
 #: src/control/Control.AlertDialog.js:87
 msgid "It seems you have tried to insert external data."
-msgstr ""
+msgstr "Sembla que has provat a inserir dades externes."
 
 #: src/control/Control.AlertDialog.js:88
 msgid ""
 "Selected external data source is forbidden. Please contact the system "
 "administrator."
 msgstr ""
+"No es permet seleccionar fonts de dades externes. Contacta amb "
+"l'administrador de sistemes."
 
 #: src/control/Control.AlertDialog.js:100 src/map/Clipboard.js:1715
 msgid "Don’t show this again"
-msgstr ""
+msgstr "No ho mostres més"
 
 #: src/control/Control.AlertDialog.js:120
 msgid "A {0} error occurred while processing the {1} command."
@@ -3898,7 +3922,7 @@ msgstr ""
 
 #: src/control/Control.AlertDialog.js:121
 msgid "The server encountered a {0} error while parsing the {1} command."
-msgstr "Aquest servidor ha trobat un error {0} en processar l'ordre {1}."
+msgstr "Este servidor ha trobat un error {0} en processar l'ordre {1}."
 
 #: src/control/Control.BackstageView.ts:177
 #: src/control/Control.BackstageView.ts:361
@@ -3906,21 +3930,20 @@ msgstr "Aquest servidor ha trobat un error {0} en processar l'ordre {1}."
 #: src/control/Control.NotebookbarDraw.js:69
 #: src/control/Control.NotebookbarImpress.js:111
 #: src/control/Control.NotebookbarWriter.js:74
-#, fuzzy
 msgid "Home"
-msgstr "~Inici"
+msgstr "Inici"
 
 #: src/control/Control.BackstageView.ts:185
 #: src/control/Control.BackstageView.ts:865
 #: src/control/Control.NotebookbarImpress.js:1039
 #: src/control/Control.NotebookbarImpress.js:1656
 msgid "New"
-msgstr ""
+msgstr "Nou"
 
 #: src/control/Control.BackstageView.ts:193
 #: src/control/backstage/OpenView.tsx:44
 msgid "Open"
-msgstr ""
+msgstr "Obri"
 
 #: src/control/Control.BackstageView.ts:208
 #: src/control/Control.Notebookbar.js:1302
@@ -3935,11 +3958,11 @@ msgstr ""
 #: src/control/Control.NotebookbarWriter.js:305
 #: src/control/PermissionMode.ts:324
 msgid "Share"
-msgstr ""
+msgstr "Comparteix"
 
 #: src/control/Control.BackstageView.ts:216
 msgid "Info"
-msgstr ""
+msgstr "Informació"
 
 #: src/control/Control.BackstageView.ts:232
 #: src/control/Control.NotebookbarCalc.js:193
@@ -3949,11 +3972,11 @@ msgstr ""
 #: src/control/Control.NotebookbarWriter.js:233
 #: src/control/Control.NotebookbarWriter.js:378 src/control/Permission.js:1138
 msgid "Save As"
-msgstr ""
+msgstr "Anomena i guarda"
 
 #: src/control/Control.BackstageView.ts:248
 msgid "Export"
-msgstr ""
+msgstr "Exporta"
 
 #: src/control/Control.BackstageView.ts:264
 msgid "Sign"
@@ -3974,7 +3997,7 @@ msgstr ""
 #: src/control/Control.BackstageView.ts:395
 #: src/control/jsdialog/Widget.ColorPicker.ts:485
 msgid "Recent"
-msgstr ""
+msgstr "Recents"
 
 #: src/control/Control.BackstageView.ts:779
 msgid ""
@@ -3996,7 +4019,7 @@ msgstr ""
 
 #: src/control/Control.BackstageView.ts:1324
 msgid "Document Info"
-msgstr ""
+msgstr "Informació sobre el document"
 
 #: src/control/Control.BackstageView.ts:1325
 msgid "View document properties and information"
@@ -4008,7 +4031,7 @@ msgstr ""
 
 #: src/control/Control.BackstageView.ts:1362
 msgid "Export Document"
-msgstr ""
+msgstr "Exporta el document"
 
 #: src/control/Control.BackstageView.ts:1363
 msgid "export your documents in different formats"
@@ -4016,26 +4039,26 @@ msgstr ""
 
 #: src/control/Control.BackstageView.ts:1395
 msgid "Text Document"
-msgstr ""
+msgstr "Document de text"
 
 #: src/control/Control.BackstageView.ts:1395
 #: src/control/Control.BackstageView.ts:1398
 #: src/control/Control.PartsPreview.js:188
 msgid "Pages"
-msgstr ""
+msgstr "Pàgines"
 
 #: src/control/Control.BackstageView.ts:1396
 #: src/control/backstage/TemplatesView.tsx:181
 msgid "Spreadsheet"
-msgstr ""
+msgstr "Full de càlcul"
 
 #: src/control/Control.BackstageView.ts:1396 src/control/Control.Tabs.js:218
 msgid "Sheets"
-msgstr ""
+msgstr "Fulls"
 
 #: src/control/Control.BackstageView.ts:1403
 msgid "Parts"
-msgstr ""
+msgstr "Parts"
 
 #: src/control/Control.BackstageView.ts:1407
 #: src/control/backstage/TemplatesView.tsx:211
@@ -4047,44 +4070,43 @@ msgstr "Tipus"
 
 #: src/control/Control.BackstageView.ts:1413
 msgid "Mode"
-msgstr ""
+msgstr "Mode"
 
 #: src/control/Control.BackstageView.ts:1414
 msgid "View Only"
-msgstr ""
+msgstr "Només vista"
 
 #: src/control/Control.BackstageView.ts:1421
 msgid "File Name"
-msgstr ""
+msgstr "Nom del fitxer"
 
 #: src/control/Control.BackstageView.ts:1529
 msgid "Blank Spreadsheet"
-msgstr ""
+msgstr "Full de càlcul buit"
 
 #: src/control/Control.BackstageView.ts:1533
-#, fuzzy
 msgid "Blank Presentation"
-msgstr "Inicia la presentació"
+msgstr "Presentació buida"
 
 #: src/control/Control.BackstageView.ts:1537
 msgid "Blank Drawing"
-msgstr ""
+msgstr "Dibuix en blanc"
 
 #: src/control/Control.BackstageView.ts:1542
 msgid "Blank Document"
-msgstr ""
+msgstr "Document buit"
 
 #: src/control/Control.BackstageView.ts:1720
 msgid "Untitled"
-msgstr ""
+msgstr "Sense títol"
 
 #: src/control/backstage/Common.tsx:48
 msgid "Loading templates…"
-msgstr ""
+msgstr "S'estan carregant les plantilles…"
 
 #: src/control/backstage/Common.tsx:74
 msgid "Recently opened documents will appear here"
-msgstr ""
+msgstr "Els documents oberts recentment apareixeran ací"
 
 #: src/control/backstage/Sidebar.tsx:90 src/control/backstage/Sidebar.tsx:91
 msgid "Close backstage"
@@ -4092,7 +4114,7 @@ msgstr ""
 
 #: src/control/backstage/Sidebar.tsx:141 src/control/backstage/Sidebar.tsx:142
 msgid "Back to document"
-msgstr ""
+msgstr "Torna al document"
 
 #: src/control/backstage/HomeView.tsx:57 src/control/backstage/HomeView.tsx:60
 msgid "More templates"
@@ -4100,7 +4122,7 @@ msgstr ""
 
 #: src/control/backstage/HomeView.tsx:77
 msgid "Modified Date"
-msgstr ""
+msgstr "Data de modificació"
 
 #: src/control/backstage/TemplatesView.tsx:108
 msgid "Remove from favorites"
@@ -4116,7 +4138,7 @@ msgstr ""
 
 #: src/control/backstage/TemplatesView.tsx:143
 msgid "Search templates"
-msgstr ""
+msgstr "Cerca plantilles"
 
 #: src/control/backstage/TemplatesView.tsx:180
 #: src/control/Control.NotebookbarCalc.js:867
@@ -4226,7 +4248,7 @@ msgstr ""
 #: src/control/Control.NotebookbarWriter.js:469
 #: src/control/Control.UIManager.ts:694
 msgid "Rename"
-msgstr ""
+msgstr "Canvia el nom"
 
 #: src/control/backstage/MyTemplatesView.tsx:301
 msgid "This type of file cannot be added as a template."
@@ -4254,7 +4276,7 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:1529
 #: src/control/Control.NotebookbarWriter.js:1152
 msgid "Replace"
-msgstr ""
+msgstr "Reemplaça"
 
 #: src/control/backstage/MyTemplatesView.tsx:418
 msgid "The template could not be renamed."
@@ -4285,11 +4307,11 @@ msgstr ""
 #: src/control/Control.NotebookbarWriter.js:440
 #: src/control/Control.NotebookbarWriter.js:1745
 msgid "Properties"
-msgstr ""
+msgstr "Propietats"
 
 #: src/control/backstage/InfoView.tsx:37
 msgid "More Property Info"
-msgstr ""
+msgstr "Més informació de propietat"
 
 #: src/control/backstage/OpenView.tsx:45
 msgid "Open a document from your computer or a cloud location."
@@ -4307,7 +4329,7 @@ msgstr ""
 #: src/control/backstage/OpenView.tsx:141
 #: src/control/backstage/CloudDialogs.tsx:159
 msgid "Edit account"
-msgstr ""
+msgstr "Edita el compte"
 
 #: src/control/backstage/CloudDialogs.tsx:142
 msgid "Enter a web address, such as %1."
@@ -4315,11 +4337,11 @@ msgstr ""
 
 #: src/control/backstage/CloudDialogs.tsx:159
 msgid "Add new account"
-msgstr ""
+msgstr "Afig un compte nou"
 
 #: src/control/backstage/CloudDialogs.tsx:178
 msgid "Enter server URL"
-msgstr ""
+msgstr "Introduïu l'URL del servidor"
 
 #: src/control/backstage/CloudDialogs.tsx:193
 msgid "Display name"
@@ -4335,7 +4357,7 @@ msgstr ""
 
 #: src/control/backstage/CloudDialogs.tsx:223
 msgid "Save changes"
-msgstr ""
+msgstr "Guarda els canvis"
 
 #: src/control/backstage/CloudDialogs.tsx:223
 msgid "Add Account"
@@ -4343,15 +4365,15 @@ msgstr ""
 
 #: src/control/backstage/CloudDialogs.tsx:263
 msgid "Remove account"
-msgstr ""
+msgstr "Elimina el compte"
 
 #: src/control/backstage/CloudDialogs.tsx:265
 msgid "Disconnects this cloud"
-msgstr ""
+msgstr "Desconnecta este núvol"
 
 #: src/control/backstage/CloudDialogs.tsx:293
 msgid "New account successfully added"
-msgstr ""
+msgstr "El compte nou s'ha afegit correctament"
 
 #: src/control/backstage/CloudDialogs.tsx:298
 msgid "You can now access your files from this cloud."
@@ -4363,7 +4385,7 @@ msgstr ""
 
 #: src/control/backstage/CloudDialogs.tsx:354
 msgid "Remove this account?"
-msgstr ""
+msgstr "Voleu suprimir este compte?"
 
 #: src/control/backstage/CloudDialogs.tsx:359
 msgid "You'll be disconnected from this cloud account."
@@ -4438,13 +4460,13 @@ msgstr ""
 
 #: src/control/AccessibilityNotice.tsx:43
 msgid "Accessibility statement"
-msgstr ""
+msgstr "Declaració d'accessibilitat"
 
 #: src/control/AccessibilityNotice.tsx:50
 #: src/control/jsdialog/Util.SnackbarController.ts:192
 #: src/control/jsdialog/Util.SnackbarController.ts:197
 msgid "Dismiss"
-msgstr ""
+msgstr "Descarta"
 
 #: src/control/onboarding/OnboardingSteps.ts:25
 msgid "Welcome to {productname}"
@@ -4556,7 +4578,7 @@ msgstr ""
 #: src/control/onboarding/Control.OnboardingTour.ts:306
 #: src/slideshow/engine/SlideShowHandler.ts:117
 msgid "Skip"
-msgstr ""
+msgstr "Omet"
 
 #: src/control/onboarding/Control.OnboardingTour.ts:319
 #, fuzzy
@@ -4569,29 +4591,29 @@ msgstr "Cap"
 #: src/slideshow/PresenterConsole.js:34
 #: src/slideshow/SlideShowPresenter.ts:1006
 #: src/slideshow/SlideShowPresenter.ts:1059
-#, fuzzy
 msgid "Next"
-msgstr "Text"
+msgstr "Següent"
 
 #: src/control/Control.Command.js:73
 msgid "Unlock"
-msgstr ""
+msgstr "Desbloca"
 
 #: src/control/Control.DocumentNameInput.js:37
 msgid "Document name"
-msgstr ""
+msgstr "Nom del document"
 
 #: src/control/Control.DocumentNameInput.js:49
 msgid "A document name cannot contain a slash or a backslash."
 msgstr ""
+"Un nom de document no pot contindre una barra inclinada o una barra inversa."
 
 #: src/control/Control.DocumentNameInput.js:52 src/app/Socket.ts:2890
 msgid "Please enter a valid document name."
-msgstr ""
+msgstr "Introduïu un nom de document vàlid."
 
 #: src/control/Control.DocumentNameInput.js:65
 msgid "Invalid document name"
-msgstr ""
+msgstr "El nom del document no és vàlid"
 
 #: src/control/Control.DocumentRepair.js:27
 #: src/control/Control.DocumentRepair.js:28
@@ -4605,19 +4627,19 @@ msgstr "Vós"
 
 #: src/control/Control.DocumentRepair.js:140
 msgid "What?"
-msgstr ""
+msgstr "Què?"
 
 #: src/control/Control.DocumentRepair.js:140
 msgid "Who?"
-msgstr ""
+msgstr "Qui?"
 
 #: src/control/Control.DocumentRepair.js:140
 msgid "When?"
-msgstr ""
+msgstr "Quan?"
 
 #: src/control/Control.DocumentRepair.js:160
 msgid "You have not done anything to rollback yet..."
-msgstr ""
+msgstr "Encara no heu fet res que es puga revertir…"
 
 #: src/control/Control.DocumentRepair.js:170
 msgid "Redo"
@@ -4629,13 +4651,15 @@ msgstr "Desfés"
 
 #: src/control/Control.DownloadProgress.js:43
 msgid "Download Selection"
-msgstr ""
+msgstr "Baixa la selecció"
 
 #: src/control/Control.DownloadProgress.js:48
 msgid ""
 "If you want to share large elements outside of {productname} it's necessary "
 "to first download them."
 msgstr ""
+"Si vols compartir elements grans fora de {productname}, primer de tot has de "
+"baixar-los."
 
 #: src/control/Control.DownloadProgress.js:61
 #: src/control/Control.NotebookbarCalc.js:332
@@ -4643,11 +4667,11 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:423
 #: src/control/Control.NotebookbarWriter.js:376
 msgid "Download"
-msgstr ""
+msgstr "Baixa"
 
 #: src/control/Control.DownloadProgress.js:80
 msgid "Downloading clipboard content"
-msgstr ""
+msgstr "S'està baixant el contingut del porta-retalls"
 
 #: src/control/Control.DownloadProgress.js:87
 #: src/control/Control.DownloadProgress.js:112
@@ -4655,24 +4679,27 @@ msgstr ""
 #: src/control/Control.PartsPreview.js:1171
 #: src/control/jsdialog/Widget.FormulabarEdit.js:461 src/map/Clipboard.js:1768
 msgid "Copy"
-msgstr ""
+msgstr "Copia"
 
 #: src/control/Control.DownloadProgress.js:110
 msgid "Download completed and ready to be copied to clipboard."
 msgstr ""
+"S'ha completat la baixada i ja està llesta per a copiar-se al porta-retalls."
 
 #: src/control/Control.DownloadProgress.js:111
 msgid ""
 "From now on clipboard notifications will discreetly appear at the bottom."
 msgstr ""
+"A partir d'ara, les notificacions del porta-retalls apareixeran a la part "
+"inferior."
 
 #: src/control/Control.DownloadProgress.js:272
 msgid "Content copied to clipboard"
-msgstr ""
+msgstr "S'ha copiat el contingut al porta-retalls"
 
 #: src/control/Control.DownloadProgress.js:302
 msgid "Download failed"
-msgstr ""
+msgstr "La baixada ha fallat"
 
 #: src/control/Control.VersionHistory.js:82
 #: src/control/Control.VersionHistory.js:252
@@ -4694,7 +4721,7 @@ msgstr ""
 #: src/control/Control.NotebookbarWriter.js:1971
 #: src/control/jsdialog/Widget.HTMLContent.ts:77
 msgid "Size"
-msgstr ""
+msgstr "Mida"
 
 #: src/control/Control.VersionHistory.js:173
 msgid "No versions of this document have been kept yet."
@@ -4714,324 +4741,324 @@ msgstr ""
 
 #: src/control/Control.ESignature.ts:127
 msgid "Andorra"
-msgstr ""
+msgstr "Andorra"
 
 #: src/control/Control.ESignature.ts:128
 msgid "United Arab Emirates"
-msgstr ""
+msgstr "Emirats Àrabs Units"
 
 #: src/control/Control.ESignature.ts:129
 msgid "Albania"
-msgstr ""
+msgstr "Albània"
 
 #: src/control/Control.ESignature.ts:130
 msgid "Armenia"
-msgstr ""
+msgstr "Armènia"
 
 #: src/control/Control.ESignature.ts:131
 msgid "Argentina"
-msgstr ""
+msgstr "Argentina"
 
 #: src/control/Control.ESignature.ts:132
 msgid "Austria"
-msgstr ""
+msgstr "Àustria"
 
 #: src/control/Control.ESignature.ts:133
 msgid "Australia"
-msgstr ""
+msgstr "Austràlia"
 
 #: src/control/Control.ESignature.ts:134
 msgid "Åland Islands"
-msgstr ""
+msgstr "Illes Åland"
 
 #: src/control/Control.ESignature.ts:135
 msgid "Azerbaijan"
-msgstr ""
+msgstr "Azerbaidjan"
 
 #: src/control/Control.ESignature.ts:136
 msgid "Bosnia and Herzegovina"
-msgstr ""
+msgstr "Bòsnia i Hercegovina"
 
 #: src/control/Control.ESignature.ts:137
 msgid "Belgium"
-msgstr ""
+msgstr "Bèlgica"
 
 #: src/control/Control.ESignature.ts:138
 msgid "Bulgaria"
-msgstr ""
+msgstr "Bulgària"
 
 #: src/control/Control.ESignature.ts:139
 msgid "Brazil"
-msgstr ""
+msgstr "Brasil"
 
 #: src/control/Control.ESignature.ts:140
 msgid "Belarus"
-msgstr ""
+msgstr "Belarús"
 
 #: src/control/Control.ESignature.ts:141
 msgid "Canada"
-msgstr ""
+msgstr "Canadà"
 
 #: src/control/Control.ESignature.ts:142
 msgid "Switzerland"
-msgstr ""
+msgstr "Suïssa"
 
 #: src/control/Control.ESignature.ts:143
 msgid "Chile"
-msgstr ""
+msgstr "Xile"
 
 #: src/control/Control.ESignature.ts:144
 msgid "China"
-msgstr ""
+msgstr "Xina"
 
 #: src/control/Control.ESignature.ts:145
 msgid "Cyprus"
-msgstr ""
+msgstr "Xipre"
 
 #: src/control/Control.ESignature.ts:146
 msgid "Czech Republic"
-msgstr ""
+msgstr "Txèquia"
 
 #: src/control/Control.ESignature.ts:147
 msgid "Germany"
-msgstr ""
+msgstr "Alemanya"
 
 #: src/control/Control.ESignature.ts:148
 msgid "Denmark"
-msgstr ""
+msgstr "Dinamarca"
 
 #: src/control/Control.ESignature.ts:149
 msgid "Estonia"
-msgstr ""
+msgstr "Estònia"
 
 #: src/control/Control.ESignature.ts:150
 msgid "Spain"
-msgstr ""
+msgstr "Espanya"
 
 #: src/control/Control.ESignature.ts:151
 msgid "Finland"
-msgstr ""
+msgstr "Finlàndia"
 
 #: src/control/Control.ESignature.ts:152
 msgid "France"
-msgstr ""
+msgstr "França"
 
 #: src/control/Control.ESignature.ts:153
 msgid "United Kingdom"
-msgstr ""
+msgstr "Regne Unit"
 
 #: src/control/Control.ESignature.ts:154
 msgid "Georgia"
-msgstr ""
+msgstr "Geòrgia"
 
 #: src/control/Control.ESignature.ts:155
 msgid "Guernsey"
-msgstr ""
+msgstr "Guernsey"
 
 #: src/control/Control.ESignature.ts:156
 msgid "Greece"
-msgstr ""
+msgstr "Grècia"
 
 #: src/control/Control.ESignature.ts:157
 msgid "Croatia"
-msgstr ""
+msgstr "Croàcia"
 
 #: src/control/Control.ESignature.ts:158
 msgid "Hungary"
-msgstr ""
+msgstr "Hongria"
 
 #: src/control/Control.ESignature.ts:159
 msgid "Indonesia"
-msgstr ""
+msgstr "Indonèsia"
 
 #: src/control/Control.ESignature.ts:160
 msgid "Ireland"
-msgstr ""
+msgstr "Irlanda"
 
 #: src/control/Control.ESignature.ts:161
 msgid "Israel"
-msgstr ""
+msgstr "Israel"
 
 #: src/control/Control.ESignature.ts:162
 msgid "India"
-msgstr ""
+msgstr "Índia"
 
 #: src/control/Control.ESignature.ts:163
 msgid "Iceland"
-msgstr ""
+msgstr "Islàndia"
 
 #: src/control/Control.ESignature.ts:164
 msgid "Italy"
-msgstr ""
+msgstr "Itàlia"
 
 #: src/control/Control.ESignature.ts:165
 msgid "Japan"
-msgstr ""
+msgstr "Japó"
 
 #: src/control/Control.ESignature.ts:166
 msgid "Kenya"
-msgstr ""
+msgstr "Kenya"
 
 #: src/control/Control.ESignature.ts:167
 msgid "South Korea"
-msgstr ""
+msgstr "Corea del Sud"
 
 #: src/control/Control.ESignature.ts:168
 msgid "Kazakhstan"
-msgstr ""
+msgstr "Kazakhstan"
 
 #: src/control/Control.ESignature.ts:169
 msgid "Liechtenstein"
-msgstr ""
+msgstr "Liechtenstein"
 
 #: src/control/Control.ESignature.ts:170
 msgid "Lithuania"
-msgstr ""
+msgstr "Lituània"
 
 #: src/control/Control.ESignature.ts:171
 msgid "Luxembourg"
-msgstr ""
+msgstr "Luxemburg"
 
 #: src/control/Control.ESignature.ts:172
 msgid "Latvia"
-msgstr ""
+msgstr "Letònia"
 
 #: src/control/Control.ESignature.ts:173
 msgid "Monaco"
-msgstr ""
+msgstr "Mònaco"
 
 #: src/control/Control.ESignature.ts:174
 msgid "Moldova, Republic of"
-msgstr ""
+msgstr "Moldàvia"
 
 #: src/control/Control.ESignature.ts:175
 msgid "Montenegro"
-msgstr ""
+msgstr "Montenegro"
 
 #: src/control/Control.ESignature.ts:176
 msgid "North Macedonia, Republic of"
-msgstr ""
+msgstr "Macedònia del Nord"
 
 #: src/control/Control.ESignature.ts:177
 msgid "Malta"
-msgstr ""
+msgstr "Malta"
 
 #: src/control/Control.ESignature.ts:178
 msgid "Mexico"
-msgstr ""
+msgstr "Mèxic"
 
 #: src/control/Control.ESignature.ts:179
 msgid "Netherlands"
-msgstr ""
+msgstr "Països Baixos"
 
 #: src/control/Control.ESignature.ts:180
 msgid "Norway"
-msgstr ""
+msgstr "Noruega"
 
 #: src/control/Control.ESignature.ts:181
 msgid "New Zealand"
-msgstr ""
+msgstr "Nova Zelanda"
 
 #: src/control/Control.ESignature.ts:182
 msgid "Philippines"
-msgstr ""
+msgstr "Filipines"
 
 #: src/control/Control.ESignature.ts:183
 msgid "Poland"
-msgstr ""
+msgstr "Polònia"
 
 #: src/control/Control.ESignature.ts:184
 msgid "Portugal"
-msgstr ""
+msgstr "Portugal"
 
 #: src/control/Control.ESignature.ts:185
 msgid "Qatar"
-msgstr ""
+msgstr "Qatar"
 
 #: src/control/Control.ESignature.ts:186
 msgid "Romania"
-msgstr ""
+msgstr "Romania"
 
 #: src/control/Control.ESignature.ts:187
 msgid "Serbia"
-msgstr ""
+msgstr "Sèrbia"
 
 #: src/control/Control.ESignature.ts:188
 msgid "Russian Federation"
-msgstr ""
+msgstr "Rússia"
 
 #: src/control/Control.ESignature.ts:189
 msgid "Saudi Arabia"
-msgstr ""
+msgstr "Aràbia Saudita"
 
 #: src/control/Control.ESignature.ts:190
 msgid "Sweden"
-msgstr ""
+msgstr "Suècia"
 
 #: src/control/Control.ESignature.ts:191
 msgid "Singapore"
-msgstr ""
+msgstr "Singapur"
 
 #: src/control/Control.ESignature.ts:192
 msgid "Slovenia"
-msgstr ""
+msgstr "Eslovènia"
 
 #: src/control/Control.ESignature.ts:193
 msgid "Slovakia"
-msgstr ""
+msgstr "Eslovàquia"
 
 #: src/control/Control.ESignature.ts:194
 msgid "San Marino"
-msgstr ""
+msgstr "San Marino"
 
 #: src/control/Control.ESignature.ts:195
 msgid "Turkey"
-msgstr ""
+msgstr "Turquia"
 
 #: src/control/Control.ESignature.ts:196
 msgid "Taiwan, Province of China"
-msgstr ""
+msgstr "Taiwan, província de la Xina"
 
 #: src/control/Control.ESignature.ts:197
 msgid "Ukraine"
-msgstr ""
+msgstr "Ucraïna"
 
 #: src/control/Control.ESignature.ts:198
 msgid "United States of America"
-msgstr ""
+msgstr "Estats Units d'Amèrica"
 
 #: src/control/Control.ESignature.ts:199
 msgid "Holy See (Vatican City State)"
-msgstr ""
+msgstr "Santa Seu (Ciutat del Vaticà)"
 
 #: src/control/Control.ESignature.ts:200
 msgid "Kosovo"
-msgstr ""
+msgstr "Kosovo"
 
 #: src/control/Control.ESignature.ts:201
 msgid "South Africa"
-msgstr ""
+msgstr "Sud-àfrica"
 
 #: src/control/Control.ESignature.ts:335
 msgid "The document is being signed and will be availably shortly"
-msgstr ""
+msgstr "El document s'està signant i en breu estarà disponible"
 
 #: src/control/Control.ESignatureDialog.ts:91
 msgid "Country:"
-msgstr ""
+msgstr "País:"
 
 #: src/control/Control.ESignatureDialog.ts:120
 msgid "Provider:"
-msgstr ""
+msgstr "Proveïdor:"
 
 #: src/control/Control.ESignatureDialog.ts:175
 #: src/control/Control.ESignatureDialog.ts:176
 msgid "Insert Electronic Signature"
-msgstr ""
+msgstr "Insereix la signatura electrònica"
 
 #: src/control/Control.FormulaBarJSDialog.js:18
 msgid "Expand Formula Bar"
-msgstr ""
+msgstr "Expandeix la barra de fórmules"
 
 #: src/control/Control.FormulaBarJSDialog.js:19
 msgid "Function Wizard"
@@ -5039,7 +5066,7 @@ msgstr "Auxiliar de funcions"
 
 #: src/control/Control.FormulaBarJSDialog.js:108
 msgid "Select Function"
-msgstr ""
+msgstr "Seleccioneu una funció"
 
 #: src/control/Control.FormulaBarJSDialog.js:122
 #: src/control/Control.MobileTopBar.ts:42
@@ -5048,22 +5075,21 @@ msgstr "Accepta"
 
 #: src/control/Control.FormulaBarJSDialog.js:211
 msgid "Collapse Formula Bar"
-msgstr ""
+msgstr "Redueix la barra de fórmules"
 
 #: src/control/Control.IdleHandler.ts:45
 msgid "Idle document - please click to reload and resume editing"
 msgstr ""
-"Document inactiu, feu clic per a tornar a carregar-lo i continuar-ne l'edició"
+"Document inactiu; feu clic per a tornar a carregar-lo i continuar-ne l'edició"
 
 #: src/control/Control.IdleHandler.ts:47
-#, fuzzy
 msgid "Idle document - please tap to reload and resume editing"
 msgstr ""
-"Document inactiu, feu clic per a tornar a carregar-lo i continuar-ne l'edició"
+"Document inactiu; toqueu per a tornar a carregar-lo i continuar-ne l'edició"
 
 #: src/control/Control.JSDialog.js:540
 msgid "Close dialog"
-msgstr ""
+msgstr "Tanca el diàleg"
 
 #: src/control/Control.JSDialogBuilder.js:438
 msgid "Solid"
@@ -5108,11 +5134,11 @@ msgstr "A"
 #: src/control/Control.JSDialogBuilder.js:1270
 #: src/control/jsdialog/Widget.ColorPicker.ts:265
 msgid "Color"
-msgstr ""
+msgstr "Color"
 
 #: src/control/Control.JSDialogBuilder.js:1312
 msgid "Font Name"
-msgstr "Tipus de lletra"
+msgstr "Lletra tipogràfica"
 
 #: src/control/Control.JSDialogBuilder.js:1314
 msgid "Font Size"
@@ -5129,7 +5155,7 @@ msgstr "Estil"
 
 #: src/control/Control.JSDialogBuilder.js:1811
 msgid "Toggle dropdown"
-msgstr ""
+msgstr "Commuta el desplegable"
 
 #: src/control/Control.JSDialogBuilder.js:1813
 msgid "Dialog dropdown"
@@ -5138,18 +5164,18 @@ msgstr ""
 #: src/control/Control.JSDialogBuilder.js:1815
 #: src/control/Control.NotebookbarWriter.js:1721
 msgid "Dropdown"
-msgstr ""
+msgstr "Desplegable"
 
 #: src/control/Control.JSDialogBuilder.js:1817
 msgid "Apply action dropdown"
-msgstr ""
+msgstr "Aplica el desplegable d'accions"
 
 #. TRANSLATORS: keep {name} as it is, untranslated: it is replaced with the
 #. name of the control
 #: src/control/Control.JSDialogBuilder.js:1844
 #: src/control/jsdialog/Widget.Combobox.js:315
 msgid "Open {name}"
-msgstr ""
+msgstr "Obri {name}"
 
 #: src/control/Control.JSDialogBuilder.js:2157
 #: src/control/Control.Menubar.ts:1090
@@ -5162,7 +5188,6 @@ msgid "Columns"
 msgstr "Columnes"
 
 #: src/control/Control.JSDialogBuilder.js:2178
-#, fuzzy
 msgid "Insert Table"
 msgstr "Insereix una taula"
 
@@ -5171,25 +5196,24 @@ msgstr "Insereix una taula"
 #: src/control/Control.Menubar.ts:687 src/control/Control.Menubar.ts:864
 #: src/control/Control.Menubar.ts:1191 src/control/Control.StatusBar.js:867
 msgid "None (Do not check spelling)"
-msgstr "Cap (no verifiquis l'ortografia)"
+msgstr "Cap (no verifiques l'ortografia)"
 
 #: src/control/Control.LanguageDialog.js:82
 msgid "Select language"
-msgstr ""
+msgstr "Trieu una llengua"
 
 #: src/control/Control.LanguageDialog.js:103
 #: src/control/Control.StatusBar.js:295
 msgid "Language"
-msgstr ""
+msgstr "Llengua"
 
 #: src/control/Control.Mention.ts:193
 msgid "No search results found"
 msgstr ""
 
 #: src/control/Control.Menubar.ts:57
-#, fuzzy
 msgid "PDF Document (.pdf) as..."
-msgstr "Document PDF (.pdf)"
+msgstr "Document PDF (.pdf) com a..."
 
 #: src/control/Control.Menubar.ts:150 src/control/Control.Menubar.ts:155
 #: src/control/Control.Menubar.ts:498 src/control/Control.Menubar.ts:503
@@ -5212,9 +5236,8 @@ msgstr ""
 #: src/control/Control.Menubar.ts:152 src/control/Control.Menubar.ts:499
 #: src/control/Control.Menubar.ts:719 src/control/Control.Menubar.ts:896
 #: src/control/Control.UIManager.ts:694
-#, fuzzy
 msgid "Rename Document"
-msgstr "Repara el document"
+msgstr "Canvia el nom del document"
 
 #: src/control/Control.Menubar.ts:153 src/control/Control.Menubar.ts:501
 #: src/control/Control.Menubar.ts:721 src/control/Control.Menubar.ts:897
@@ -5228,7 +5251,7 @@ msgstr "Comparteix..."
 #: src/control/Control.Menubar.ts:1224 src/control/Control.Menubar.ts:1279
 #: src/control/Control.Menubar.ts:1337 src/control/Control.Menubar.ts:1386
 msgid "See Revision History"
-msgstr "Mostra l'historial de revisions"
+msgstr "Mostra l'historial de versions"
 
 #: src/control/Control.Menubar.ts:155 src/control/Control.Menubar.ts:503
 #: src/control/Control.Menubar.ts:724 src/control/Control.Menubar.ts:899
@@ -5257,11 +5280,11 @@ msgstr "Repara"
 #: src/control/Control.Menubar.ts:176 src/control/Control.Menubar.ts:528
 #: src/control/Control.Menubar.ts:744 src/control/Control.Menubar.ts:923
 msgid "Find"
-msgstr ""
+msgstr "Cerca"
 
 #: src/control/Control.Menubar.ts:180
 msgid "Compare Changes"
-msgstr ""
+msgstr "Compara els canvis"
 
 #: src/control/Control.Menubar.ts:199 src/control/Control.Menubar.ts:532
 #: src/control/Control.Menubar.ts:538 src/control/Control.Menubar.ts:748
@@ -5272,32 +5295,32 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:746
 #: src/control/Control.StatusBar.js:323
 msgid "Reset Zoom"
-msgstr "Reinicia el zoom"
+msgstr "Reinicialitza l'escala"
 
 #: src/control/Control.Menubar.ts:205
 msgid "Fit to Screen"
-msgstr ""
+msgstr "Ajusta a la pantalla"
 
 #: src/control/Control.Menubar.ts:208 src/control/Control.Menubar.ts:544
 #: src/control/Control.Menubar.ts:760 src/control/Control.Menubar.ts:954
 msgid "Toggle UI Mode"
-msgstr ""
+msgstr "Commuta el mode de la interfície"
 
 #: src/control/Control.Menubar.ts:209
 #: src/control/Control.NotebookbarWriter.js:1869
 #: src/control/Control.StatusBar.js:308 src/control/Control.StatusBar.js:309
 msgid "Multi Page View"
-msgstr ""
+msgstr "Visualització de múltiples pàgines"
 
 #: src/control/Control.Menubar.ts:211 src/control/Control.Menubar.ts:546
 #: src/control/Control.Menubar.ts:765 src/control/Control.Menubar.ts:955
 msgid "Show Status Bar"
-msgstr ""
+msgstr "Mostra la barra d'estat"
 
 #: src/control/Control.Menubar.ts:212 src/control/Control.Menubar.ts:552
 #: src/control/Control.Menubar.ts:766 src/control/Control.Menubar.ts:956
 msgid "Hide Menu Bar"
-msgstr ""
+msgstr "Amaga la barra de menús"
 
 #: src/control/Control.Menubar.ts:214 src/control/Control.Menubar.ts:554
 #: src/control/Control.Menubar.ts:762 src/control/Control.Menubar.ts:958
@@ -5308,7 +5331,7 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:910
 #: src/control/Control.NotebookbarWriter.js:1941
 msgid "Invert Background"
-msgstr ""
+msgstr "Inverteix el fons"
 
 #: src/control/Control.Menubar.ts:225 src/control/Control.Menubar.ts:566
 #: src/control/Control.Menubar.ts:769 src/control/Control.Menubar.ts:973
@@ -5320,7 +5343,7 @@ msgstr "Imatge local..."
 #: src/control/Control.Menubar.ts:229 src/control/Control.Menubar.ts:576
 #: src/control/Control.Menubar.ts:774 src/control/Control.Menubar.ts:981
 msgid "Shapes ..."
-msgstr ""
+msgstr "Formes..."
 
 #: src/control/Control.Menubar.ts:262 src/control/Control.Menubar.ts:582
 #: src/control/Control.Menubar.ts:777 src/control/Control.Menubar.ts:988
@@ -5329,7 +5352,7 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:1861
 #: src/control/Control.NotebookbarWriter.js:1457
 msgid "Smart Picker"
-msgstr ""
+msgstr "Selector intel·ligent"
 
 #: src/control/Control.Menubar.ts:304
 msgid "Text Orientation"
@@ -5337,45 +5360,44 @@ msgstr "Orientació del text"
 
 #: src/control/Control.Menubar.ts:375
 #: src/control/Notebookbar.WriterReferencesTab.ts:25
-#, fuzzy
 msgid "References"
-msgstr "Referèncie~s"
+msgstr "Referències"
 
 #: src/control/Control.Menubar.ts:378
 #: src/control/Notebookbar.WriterReferencesTab.ts:72
 msgid "Update Index"
-msgstr ""
+msgstr "Actualitza l'índex"
 
 #: src/control/Control.Menubar.ts:387
 #: src/control/Notebookbar.WriterReferencesTab.ts:220
 msgid "Add Citation"
-msgstr ""
+msgstr "Afig una citació"
 
 #: src/control/Control.Menubar.ts:388
 #: src/control/Notebookbar.WriterReferencesTab.ts:237
 msgid "Add Citation Note"
-msgstr ""
+msgstr "Afig una nota de citació"
 
 #: src/control/Control.Menubar.ts:389
 #: src/control/Notebookbar.WriterReferencesTab.ts:203
 msgid "Add Bibliography"
-msgstr ""
+msgstr "Afig una bibliografia"
 
 #: src/control/Control.Menubar.ts:391
 #: src/control/Notebookbar.WriterReferencesTab.ts:262
 msgid "Refresh Citations"
-msgstr ""
+msgstr "Actualitza les citacions"
 
 #: src/control/Control.Menubar.ts:392
 #: src/control/Notebookbar.WriterReferencesTab.ts:279
 #: src/control/Control.Zotero.js:1542
 msgid "Unlink Citations"
-msgstr ""
+msgstr "Desenllaça les citacions"
 
 #: src/control/Control.Menubar.ts:393
 #: src/control/Notebookbar.WriterReferencesTab.ts:296
 msgid "Citation Preferences"
-msgstr ""
+msgstr "Preferències de les citacions"
 
 #: src/control/Control.Menubar.ts:426 src/control/Control.Menubar.ts:657
 #: src/control/Control.Menubar.ts:1146
@@ -5384,29 +5406,28 @@ msgstr ""
 
 #: src/control/Control.Menubar.ts:430 src/control/Control.Menubar.ts:1498
 msgid "Insert Rich Text"
-msgstr ""
+msgstr "Insereix text enriquit"
 
 #: src/control/Control.Menubar.ts:431 src/control/Control.Menubar.ts:1499
 msgid "Insert Checkbox"
-msgstr ""
+msgstr "Insereix una casella de selecció"
 
 #: src/control/Control.Menubar.ts:432 src/control/Control.Menubar.ts:1500
 msgid "Insert Dropdown"
-msgstr ""
+msgstr "Insereix un desplegable"
 
 #: src/control/Control.Menubar.ts:433 src/control/Control.Menubar.ts:1501
 msgid "Insert Picture"
-msgstr ""
+msgstr "Insereix una imatge"
 
 #: src/control/Control.Menubar.ts:434 src/control/Control.Menubar.ts:1502
-#, fuzzy
 msgid "Insert Date"
-msgstr "Insereix una taula"
+msgstr "Insereix una data"
 
 #: src/control/Control.Menubar.ts:455 src/control/Control.Menubar.ts:1258
 #: src/control/Control.NotebookbarWriter.js:638
 msgid "Screen Reading"
-msgstr ""
+msgstr "Lectura de pantalla"
 
 #: src/control/Control.Menubar.ts:473 src/control/Control.Menubar.ts:697
 #: src/control/Control.Menubar.ts:870 src/control/Control.Menubar.ts:1200
@@ -5430,7 +5451,7 @@ msgstr "Dreceres de teclat"
 #: src/control/Control.Menubar.ts:875 src/control/Control.Menubar.ts:1205
 #: src/control/Control.NotebookbarWriter.js:569
 msgid "Forum"
-msgstr ""
+msgstr "Fòrum"
 
 #: src/control/Control.Menubar.ts:479 src/control/Control.Menubar.ts:703
 #: src/control/Control.Menubar.ts:876 src/control/Control.Menubar.ts:1206
@@ -5452,7 +5473,7 @@ msgstr "Darreres actualitzacions"
 #: src/control/Control.Menubar.ts:1375 src/control/Control.Menubar.ts:1452
 #: src/control/Control.NotebookbarWriter.js:608
 msgid "Send Feedback"
-msgstr ""
+msgstr "Envia comentaris"
 
 #: src/control/Control.Menubar.ts:483 src/control/Control.Menubar.ts:707
 #: src/control/Control.Menubar.ts:880 src/control/Control.Menubar.ts:1210
@@ -5460,7 +5481,7 @@ msgstr ""
 #: src/control/Control.ServerAuditDialog.ts:354
 #: src/control/Control.ServerAuditDialog.ts:355
 msgid "Server Audit"
-msgstr ""
+msgstr "Auditoria del servidors"
 
 #: src/control/Control.Menubar.ts:487 src/control/Control.Menubar.ts:711
 #: src/control/Control.Menubar.ts:884 src/control/Control.Menubar.ts:1214
@@ -5468,24 +5489,23 @@ msgid "Last Modification"
 msgstr "Darrera modificació"
 
 #: src/control/Control.Menubar.ts:500 src/control/Control.Menubar.ts:720
-#, fuzzy
 msgid "Save Comments"
-msgstr "Comentari"
+msgstr "Guarda els comentaris"
 
 #: src/control/Control.Menubar.ts:510
 #: src/control/Control.NotebookbarBuilder.js:499
 msgid "Full Page Slides"
-msgstr ""
+msgstr "Diapositives a tota pàgina"
 
 #: src/control/Control.Menubar.ts:511
 #: src/control/Control.NotebookbarBuilder.js:503
 msgid "Notes Pages"
-msgstr ""
+msgstr "Pàgines de notes"
 
 #: src/control/Control.Menubar.ts:547
 #: src/control/Control.NotebookbarImpress.js:839
 msgid "View Notes"
-msgstr ""
+msgstr "Mostra les notes"
 
 #: src/control/Control.Menubar.ts:548
 #: src/control/Control.NotebookbarImpress.js:841
@@ -5501,17 +5521,17 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:843
 #: src/control/jsdialog/Definitions.Menu.ts:1888
 msgid "Hidden"
-msgstr ""
+msgstr "Ocult"
 
 #: src/control/Control.Menubar.ts:555
 #: src/control/Control.NavigatorPanel.ts:246
 #: src/control/Control.NotebookbarImpress.js:850
 msgid "Master View"
-msgstr ""
+msgstr "Visualització mestra"
 
 #: src/control/Control.Menubar.ts:568
 msgid "Local Multimedia..."
-msgstr ""
+msgstr "Arxiu multimèdia local..."
 
 #: src/control/Control.Menubar.ts:569
 msgid "Record"
@@ -5535,7 +5555,7 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:2859
 #: src/control/Control.NotebookbarImpress.js:3262
 msgid "Distribute"
-msgstr ""
+msgstr "Distribueix"
 
 #: src/control/Control.Menubar.ts:665
 msgid "Insert Slides from File..."
@@ -5552,7 +5572,7 @@ msgstr "Presentació a pantalla completa"
 
 #: src/control/Control.Menubar.ts:675
 msgid "Present Current Slide"
-msgstr ""
+msgstr "Presenta la diapositiva actual"
 
 #: src/control/Control.Menubar.ts:677
 #: src/control/Control.NotebookbarImpress.js:683
@@ -5562,12 +5582,12 @@ msgstr ""
 
 #: src/control/Control.Menubar.ts:680
 msgid "Present in Window"
-msgstr ""
+msgstr "Presenta en finestra"
 
 #: src/control/Control.Menubar.ts:906 src/control/Control.TopToolbar.js:192
 #: src/control/jsdialog/Definitions.Menu.ts:1615
 msgid "Active Sheet"
-msgstr ""
+msgstr "Full actiu"
 
 #: src/control/Control.Menubar.ts:965
 #: src/control/Control.NotebookbarCalc.js:1613
@@ -5576,77 +5596,77 @@ msgstr ""
 
 #: src/control/Control.Menubar.ts:1062
 msgid "Highlight cells with..."
-msgstr ""
+msgstr "Destaca cel·les amb..."
 
 #: src/control/Control.Menubar.ts:1063
 #: src/control/jsdialog/Definitions.Menu.ts:1961
 msgid "Values greater than..."
-msgstr ""
+msgstr "Valors superiors a..."
 
 #: src/control/Control.Menubar.ts:1064
 #: src/control/jsdialog/Definitions.Menu.ts:1965
 msgid "Values less than..."
-msgstr ""
+msgstr "Valors menors que..."
 
 #: src/control/Control.Menubar.ts:1065
 #: src/control/jsdialog/Definitions.Menu.ts:1969
 msgid "Values equal to..."
-msgstr ""
+msgstr "Valors iguals que..."
 
 #: src/control/Control.Menubar.ts:1066
 #: src/control/jsdialog/Definitions.Menu.ts:1973
 msgid "Values between..."
-msgstr ""
+msgstr "Valors entre..."
 
 #: src/control/Control.Menubar.ts:1067
 #: src/control/jsdialog/Definitions.Menu.ts:1977
 msgid "Values duplicate..."
-msgstr ""
+msgstr "Valors el doble que..."
 
 #: src/control/Control.Menubar.ts:1068
 #: src/control/jsdialog/Definitions.Menu.ts:1981
 msgid "Containing text..."
-msgstr ""
+msgstr "Conté text..."
 
 #: src/control/Control.Menubar.ts:1070 src/control/Control.Menubar.ts:1080
 #: src/control/jsdialog/Definitions.Menu.ts:1985
 #: src/control/jsdialog/Definitions.Menu.ts:2016
 msgid "More highlights..."
-msgstr ""
+msgstr "Més destacats..."
 
 #: src/control/Control.Menubar.ts:1072
 msgid "Top/Bottom Rules..."
-msgstr ""
+msgstr "Regles superior/inferior..."
 
 #: src/control/Control.Menubar.ts:1073
 #: src/control/jsdialog/Definitions.Menu.ts:1992
 msgid "Top N elements..."
-msgstr ""
+msgstr "N elements superiors..."
 
 #: src/control/Control.Menubar.ts:1074
 #: src/control/jsdialog/Definitions.Menu.ts:1996
 msgid "Top N percent..."
-msgstr ""
+msgstr "N per cent superior..."
 
 #: src/control/Control.Menubar.ts:1075
 #: src/control/jsdialog/Definitions.Menu.ts:2000
 msgid "Bottom N elements..."
-msgstr ""
+msgstr "N elements inferiors..."
 
 #: src/control/Control.Menubar.ts:1076
 #: src/control/jsdialog/Definitions.Menu.ts:2004
 msgid "Bottom N percent..."
-msgstr ""
+msgstr "N per cent inferior..."
 
 #: src/control/Control.Menubar.ts:1077
 #: src/control/jsdialog/Definitions.Menu.ts:2008
 msgid "Above Average..."
-msgstr ""
+msgstr "Per damunt de la mitjana..."
 
 #: src/control/Control.Menubar.ts:1078
 #: src/control/jsdialog/Definitions.Menu.ts:2012
 msgid "Below Average..."
-msgstr ""
+msgstr "Per davall de la mitjana..."
 
 #: src/control/Control.Menubar.ts:1218 src/control/Control.Menubar.ts:1273
 #: src/control/Control.Menubar.ts:1330 src/control/Control.Menubar.ts:1380
@@ -5672,21 +5692,21 @@ msgstr "Configuració de la pàgina"
 
 #: src/control/Control.Menubar.ts:1389
 msgid "Define Print Area"
-msgstr ""
+msgstr "Defineix l'àrea d'impressió"
 
 #: src/control/Control.Menubar.ts:1390
 msgid "Remove Print Area"
-msgstr ""
+msgstr "Suprimeix l'àrea d'impressió"
 
 #: src/control/Control.Menubar.ts:1447
 #: src/control/Control.NotebookbarCalc.js:1192
 #: src/control/Control.NotebookbarWriter.js:1964
 msgid "Margin"
-msgstr ""
+msgstr "Marge"
 
 #: src/control/Control.Menubar.ts:1766 src/control/Control.StatusBar.js:866
 msgid "Reset to Default Language"
-msgstr "Reinicialitza a la llengua predeterminada"
+msgstr "Reinicialitza a la llengua per defecte"
 
 #: src/control/Control.Menubar.ts:1797 src/control/Control.Menubar.ts:1798
 #: src/control/Control.Menubar.ts:1799 src/control/Control.Toolbar.js:257
@@ -5696,15 +5716,15 @@ msgstr "Més..."
 
 #: src/control/Control.Menubar.ts:2139
 msgid "Menu"
-msgstr ""
+msgstr "Menú"
 
 #: src/control/Control.Menubar.ts:2367
 msgid "Use Compact View"
-msgstr ""
+msgstr "Utilitza la visualització compacta"
 
 #: src/control/Control.Menubar.ts:2369
 msgid "Use Tabbed View"
-msgstr ""
+msgstr "Utilitza la visualització en pestanyes"
 
 #: src/control/Control.Menubar.ts:2664
 msgid "Insert Shape"
@@ -5712,11 +5732,11 @@ msgstr "Insereix una forma"
 
 #: src/control/Control.Menubar.ts:2757
 msgid "The signature line can now be moved or resized as needed."
-msgstr ""
+msgstr "La línia de signatura ara es pot moure o redimensionar segons calga."
 
 #: src/control/Control.Menubar.ts:2762
 msgid "Finish electronic signing"
-msgstr ""
+msgstr "Finalitza la signatura electrònica"
 
 #: src/control/Control.MobileBottomBar.js:28
 #: src/control/Control.MobileBottomBar.js:130
@@ -5753,29 +5773,30 @@ msgstr "Fi del degradat"
 
 #: src/control/Control.NavigatorPanel.ts:125
 msgid "Navigation"
-msgstr ""
+msgstr "Navegació"
 
 #: src/control/Control.NavigatorPanel.ts:153
 msgid "Close Navigation"
-msgstr ""
+msgstr "Tanca la navegació"
 
 #: src/control/Control.NavigatorPanel.ts:263
 msgid "Results"
-msgstr ""
+msgstr "Resultats"
 
 #: src/control/Control.NavigatorPanel.ts:676
 msgid "Find and Replace"
-msgstr ""
+msgstr "Cerca i reemplaça"
 
 #: src/control/Control.NavigatorPanel.ts:685
 #: src/control/jsdialog/Widget.Combobox.js:532
 #: src/control/jsdialog/Widget.TreeView.ts:2797
 msgid "Search..."
-msgstr ""
+msgstr "Cerca…"
 
 #: src/control/Control.QuickFindPanel.ts:122
 msgid "Type in the search box to find anything in your document"
 msgstr ""
+"Escriviu en el quadre de cerca per a trobar qualsevol cosa en el document"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:79
 #: src/control/Notebookbar.AIAssistantTab.ts:122
@@ -5898,7 +5919,7 @@ msgstr ""
 #: src/control/Notebookbar.CalcTableTab.ts:45
 #: src/control/Notebookbar.TableDesignTabBase.ts:54
 msgid "Table Design"
-msgstr ""
+msgstr "Disseny de la taula"
 
 #: src/control/Notebookbar.CalcTableTab.ts:105
 msgid "Tools"
@@ -5907,17 +5928,17 @@ msgstr ""
 #: src/control/Notebookbar.CalcTableTab.ts:190
 #: src/control/Notebookbar.TableDesignTabBase.ts:91
 msgid "Table Options"
-msgstr ""
+msgstr "Opcions de la taula"
 
 #: src/control/Notebookbar.CalcTableTab.ts:204
 #: src/control/Notebookbar.TableDesignTabBase.ts:106
 msgid "Header Row"
-msgstr ""
+msgstr "Fila de capçalera"
 
 #: src/control/Notebookbar.CalcTableTab.ts:219
 #: src/control/Notebookbar.TableDesignTabBase.ts:123
 msgid "Total Row"
-msgstr ""
+msgstr "Fila de totals"
 
 #: src/control/Notebookbar.CalcTableTab.ts:241
 #: src/control/Notebookbar.TableDesignTabBase.ts:146
@@ -5932,12 +5953,12 @@ msgstr ""
 #: src/control/Notebookbar.CalcTableTab.ts:279
 #: src/control/Notebookbar.TableDesignTabBase.ts:186
 msgid "First Column"
-msgstr ""
+msgstr "Primera columna"
 
 #: src/control/Notebookbar.CalcTableTab.ts:295
 #: src/control/Notebookbar.TableDesignTabBase.ts:203
 msgid "Last Column"
-msgstr ""
+msgstr "Última columna"
 
 #: src/control/Notebookbar.CalcTableTab.ts:317
 msgid "Filter Buttons"
@@ -5946,97 +5967,97 @@ msgstr ""
 #: src/control/Notebookbar.ImpressAnimationTab.ts:24
 #: src/slideshow/engine/SlideShowHandler.ts:409
 msgid "Animation"
-msgstr ""
+msgstr "Animació"
 
 #: src/control/Notebookbar.ImpressAnimationTab.ts:41
 msgid "Applied Animations"
-msgstr ""
+msgstr "Animacions aplicades"
 
 #: src/control/Notebookbar.ImpressAnimationTab.ts:59
 msgid "Move Up"
-msgstr ""
+msgstr "Apuja"
 
 #: src/control/Notebookbar.ImpressAnimationTab.ts:75
 msgid "Move Down"
-msgstr ""
+msgstr "Abaixa"
 
 #: src/control/Notebookbar.ImpressAnimationTab.ts:105
 msgid "Category"
-msgstr ""
+msgstr "Categoria"
 
 #: src/control/Notebookbar.ImpressAnimationTab.ts:120
 msgid "Start"
-msgstr ""
+msgstr "Inici"
 
 #: src/control/Notebookbar.ImpressAnimationTab.ts:140
 msgid "Effect"
-msgstr ""
+msgstr "Efecte"
 
 #: src/control/Notebookbar.ImpressFormTab.ts:47
 #: src/control/Control.NotebookbarWriter.js:106
 msgid "Form"
-msgstr ""
+msgstr "Formulari"
 
 #: src/control/Notebookbar.ImpressFormTab.ts:86
 #: src/control/Notebookbar.ImpressTableDesignTab.ts:25
 #: src/control/Notebookbar.WriterTableDesignTab.ts:27
 #: src/control/Control.NotebookbarImpress.js:124
 msgid "Design"
-msgstr ""
+msgstr "Disseny"
 
 #: src/control/Notebookbar.ImpressFormTab.ts:229
 #: src/control/Control.Zotero.js:313 src/control/Control.Zotero.js:436
 msgid "Fields"
-msgstr ""
+msgstr "Camps"
 
 #: src/control/Notebookbar.ImpressTableDesignTab.ts:65
 #: src/control/Notebookbar.WriterTableDesignTab.ts:69
 msgid "Cell Background"
-msgstr ""
+msgstr "Fons de la cel·la"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:24
 msgid "Transition"
-msgstr ""
+msgstr "Transició"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:40
 #: src/control/Sidebar.FromNotebookbarPanel.ts:137
 msgid "Transitions"
-msgstr ""
+msgstr "Transicions"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:73
 msgid "Variant"
-msgstr ""
+msgstr "Variant"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:89
 msgid "Duration"
-msgstr ""
+msgstr "Durada"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:117
 msgid "On Mouse Click"
-msgstr ""
+msgstr "En fer clic amb el ratolí"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:125
 #: src/control/HRuler.ts:338
 msgid "After"
-msgstr ""
+msgstr "Després"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:146
 msgid "Apply to All Slides"
-msgstr ""
+msgstr "Aplica a totes les diapositives"
 
 #: src/control/Notebookbar.WriterReferencesTab.ts:41
 msgid "Table of Contents"
-msgstr ""
+msgstr "Sumari"
 
 #: src/control/Notebookbar.WriterReferencesTab.ts:95
 msgid "Footnote/Endnote"
-msgstr ""
+msgstr "Nota al peu/final"
 
 #: src/control/Notebookbar.WriterReferencesTab.ts:313
 #: src/control/Control.NotebookbarDraw.js:1720
 #: src/control/Control.NotebookbarImpress.js:1897
 msgid "Field"
-msgstr ""
+msgstr "Camp"
 
 #: src/control/Notebookbar.WriterTableTab.ts:24
 #: src/control/Control.NotebookbarCalc.js:1874
@@ -6045,26 +6066,25 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:154
 #: src/control/Control.NotebookbarImpress.js:1761
 #: src/control/Control.NotebookbarWriter.js:1357
-#, fuzzy
 msgid "Table"
-msgstr "~Taula"
+msgstr "Taula"
 
 #: src/control/Notebookbar.WriterTableTab.ts:39
 #: src/control/Control.NotebookbarImpress.js:2326
 msgid "Select"
-msgstr ""
+msgstr "Selecciona"
 
 #: src/control/Notebookbar.WriterTableTab.ts:307
 #: src/control/Control.NotebookbarImpress.js:2492
 msgid "Merge & Split"
-msgstr ""
+msgstr "Fusiona i divideix"
 
 #: src/control/Notebookbar.WriterTableTab.ts:365
 #: src/control/Control.NotebookbarCalc.js:689
 #: src/control/Control.NotebookbarDraw.js:871
 #: src/control/Control.NotebookbarImpress.js:2531
 msgid "Alignment"
-msgstr ""
+msgstr "Alineació"
 
 #: src/control/Notebookbar.WriterTableTab.ts:472
 #: src/control/Control.NotebookbarCalc.js:72
@@ -6072,16 +6092,16 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:144
 #: src/control/Control.NotebookbarWriter.js:100
 msgid "Format"
-msgstr ""
+msgstr "Format"
 
 #: src/control/Notebookbar.WriterTableTab.ts:530
 #: src/control/Control.NotebookbarCalc.js:2445
 msgid "Sort"
-msgstr ""
+msgstr "Ordena"
 
 #: src/control/Notebookbar.WriterTableTab.ts:550
 msgid "Protect"
-msgstr ""
+msgstr "Protegeix"
 
 #: src/control/Notebookbar.WriterTableTab.ts:602
 #: src/control/Control.NotebookbarWriter.js:3073
@@ -6091,7 +6111,7 @@ msgstr ""
 
 #: src/control/Sidebar.FromNotebookbarPanel.ts:154
 msgid "Animations"
-msgstr ""
+msgstr "Animacions"
 
 #: src/control/Control.Notebookbar.js:668
 #: src/control/Control.NotebookbarWriter.js:3147
@@ -6130,7 +6150,7 @@ msgstr ""
 
 #: src/control/Control.NotebookbarBuilder.js:245
 msgid "Tap to expand"
-msgstr ""
+msgstr "Toqueu per a ampliar"
 
 #: src/control/Control.NotebookbarBuilder.js:246
 msgid "Click to collapse"
@@ -6139,11 +6159,11 @@ msgstr ""
 #: src/control/Control.NotebookbarBuilder.js:246
 #: src/control/Control.NotebookbarBuilder.js:341
 msgid "Tap to collapse"
-msgstr ""
+msgstr "Toqueu per a reduir"
 
 #: src/control/Control.NotebookbarBuilder.js:395
 msgid "PDF Document (.pdf) with options"
-msgstr ""
+msgstr "Document PDF (.pdf) amb opcions"
 
 #: src/control/Control.NotebookbarBuilder.js:613
 msgid "Unsaved changes."
@@ -6154,28 +6174,27 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:105
 #: src/control/Control.NotebookbarWriter.js:68
 msgid "File"
-msgstr ""
+msgstr "Fitxer"
 
 #: src/control/Control.NotebookbarCalc.js:48
 #: src/control/Control.NotebookbarDraw.js:1342
 msgid "Page Layout"
-msgstr ""
+msgstr "Compaginació"
 
 #: src/control/Control.NotebookbarCalc.js:54
 msgid "Formulas"
-msgstr ""
+msgstr "Fórmules"
 
 #: src/control/Control.NotebookbarCalc.js:60
 msgid "Data"
-msgstr ""
+msgstr "Dades"
 
 #: src/control/Control.NotebookbarCalc.js:66
 #: src/control/Control.NotebookbarDraw.js:88
 #: src/control/Control.NotebookbarImpress.js:138
 #: src/control/Control.NotebookbarWriter.js:94
-#, fuzzy
 msgid "Review"
-msgstr "~Revisió"
+msgstr "Revisió"
 
 #: src/control/Control.NotebookbarCalc.js:78
 #: src/control/Control.NotebookbarDraw.js:108
@@ -6183,7 +6202,7 @@ msgstr "~Revisió"
 #: src/control/Control.NotebookbarWriter.js:114
 #: src/layer/marker/TextInput.js:667
 msgid "Shape"
-msgstr ""
+msgstr "Forma"
 
 #: src/control/Control.NotebookbarCalc.js:85
 #: src/control/Control.NotebookbarDraw.js:115
@@ -6192,7 +6211,7 @@ msgstr ""
 #: src/control/Control.NotebookbarWriter.js:1729
 #: src/layer/marker/TextInput.js:658
 msgid "Picture"
-msgstr ""
+msgstr "Imatge"
 
 #: src/control/Control.NotebookbarCalc.js:92
 #: src/control/Control.NotebookbarDraw.js:122
@@ -6200,20 +6219,20 @@ msgstr ""
 #: src/control/Control.NotebookbarWriter.js:128
 #: src/layer/marker/TextInput.js:671
 msgid "Chart"
-msgstr ""
+msgstr "Diagrama"
 
 #: src/control/Control.NotebookbarCalc.js:101
 #: src/control/Control.NotebookbarDraw.js:129
 #: src/control/Control.NotebookbarImpress.js:191
 #: src/control/Control.NotebookbarWriter.js:137
 msgid "View"
-msgstr ""
+msgstr "Visualització"
 
 #: src/control/Control.NotebookbarCalc.js:107
 #: src/control/Control.NotebookbarCalc.js:1909
 #: src/control/Control.NotebookbarCalc.js:3067
 msgid "Sparkline"
-msgstr ""
+msgstr "Minidiagrama"
 
 #: src/control/Control.NotebookbarCalc.js:121
 #: src/control/Control.NotebookbarDraw.js:141
@@ -6221,13 +6240,12 @@ msgstr ""
 #: src/control/Control.NotebookbarWriter.js:149
 #: src/control/Control.ServerAuditDialog.ts:374
 msgid "Help"
-msgstr ""
+msgstr "Ajuda"
 
 #: src/control/Control.NotebookbarCalc.js:212
 #: src/control/Control.NotebookbarDraw.js:223
 #: src/control/Control.NotebookbarImpress.js:300
 #: src/control/Control.NotebookbarWriter.js:253
-#, fuzzy
 msgid "Export As"
 msgstr "Exporta com a"
 
@@ -6240,7 +6258,7 @@ msgstr "Exporta com a"
 #: src/control/Control.NotebookbarWriter.js:280
 #: src/control/Control.NotebookbarWriter.js:329
 msgid "See History"
-msgstr ""
+msgstr "Mostra l'historial"
 
 #: src/control/Control.NotebookbarCalc.js:382
 #: src/control/Control.NotebookbarImpress.js:473
@@ -6253,14 +6271,14 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:500
 #: src/control/Control.NotebookbarWriter.js:453
 msgid "Signature"
-msgstr ""
+msgstr "Signatura"
 
 #: src/control/Control.NotebookbarCalc.js:479
 #: src/control/Control.NotebookbarDraw.js:666
 #: src/control/Control.NotebookbarImpress.js:963
 #: src/control/Control.NotebookbarWriter.js:717
 msgid "Clipboard"
-msgstr ""
+msgstr "Porta-retalls"
 
 #: src/control/Control.NotebookbarCalc.js:507
 #: src/control/Control.NotebookbarDraw.js:693
@@ -6280,108 +6298,101 @@ msgstr ""
 #: src/control/Control.NotebookbarDraw.js:730
 #: src/control/Control.NotebookbarWriter.js:782
 msgid "Font"
-msgstr "Tipus de lletra"
+msgstr "Lletra tipogràfica"
 
 #: src/control/Control.NotebookbarCalc.js:828
 msgid "Merge & Center"
-msgstr ""
+msgstr "Fusiona i centra"
 
 #: src/control/Control.NotebookbarCalc.js:843
 #: src/control/Control.NotebookbarCalc.js:859
 msgid "Number"
-msgstr ""
+msgstr "Nombre"
 
 #: src/control/Control.NotebookbarCalc.js:858
 msgid "General"
-msgstr ""
+msgstr "General"
 
 #: src/control/Control.NotebookbarCalc.js:860
 msgid "Percent"
-msgstr ""
+msgstr "Percentatge"
 
 #: src/control/Control.NotebookbarCalc.js:861
-#, fuzzy
 msgid "Currency"
-msgstr "Actual"
+msgstr "Moneda"
 
 #: src/control/Control.NotebookbarCalc.js:864
 msgid "Scientific"
-msgstr ""
+msgstr "Científic"
 
 #: src/control/Control.NotebookbarCalc.js:865
 msgid "Fraction"
-msgstr ""
+msgstr "Fracció"
 
 #: src/control/Control.NotebookbarCalc.js:866
 msgid "Boolean Value"
-msgstr ""
+msgstr "Valor booleà"
 
 #: src/control/Control.NotebookbarCalc.js:873
 msgid "Number Format"
-msgstr ""
+msgstr "Format numèric"
 
 #: src/control/Control.NotebookbarCalc.js:946
 msgid "Cells"
-msgstr ""
+msgstr "Cel·les"
 
 #: src/control/Control.NotebookbarCalc.js:1055
 msgid "Heading 1"
-msgstr ""
+msgstr "Encapçalament 1"
 
 #: src/control/Control.NotebookbarCalc.js:1062
 msgid "Heading 2"
-msgstr ""
+msgstr "Encapçalament 2"
 
 #: src/control/Control.NotebookbarCalc.js:1082
 msgid "Neutral"
-msgstr ""
+msgstr "Neutre"
 
 #: src/control/Control.NotebookbarCalc.js:1089
 msgid "Bad"
-msgstr ""
+msgstr "Dolent"
 
 #: src/control/Control.NotebookbarCalc.js:1104
 #: src/control/PermissionMode.ts:507
 msgid "Editing"
-msgstr ""
+msgstr "Edició"
 
 #: src/control/Control.NotebookbarCalc.js:1271
 msgid "Row Height"
-msgstr ""
+msgstr "Alçària de la fila"
 
 #: src/control/Control.NotebookbarCalc.js:1279
 msgid "Column Width"
-msgstr ""
+msgstr "Amplària de la columna"
 
 #: src/control/Control.NotebookbarCalc.js:1299
-#, fuzzy
 msgid "Insert Rows Above"
-msgstr "Insereix una taula"
+msgstr "Insereix files a dalt"
 
 #: src/control/Control.NotebookbarCalc.js:1306
-#, fuzzy
 msgid "Insert Rows Below"
-msgstr "Insereix un full"
+msgstr "Insereix files a sota"
 
 #: src/control/Control.NotebookbarCalc.js:1313
-#, fuzzy
 msgid "Delete Rows"
-msgstr "Suprimeix"
+msgstr "Suprimeix les files"
 
 #: src/control/Control.NotebookbarCalc.js:1325
-#, fuzzy
 msgid "Insert Columns Before"
-msgstr "Insereix el full abans d'aquest"
+msgstr "Insereix columnes abans"
 
 #: src/control/Control.NotebookbarCalc.js:1332
-#, fuzzy
 msgid "Insert Columns After"
-msgstr "Insereix el full després d'aquest"
+msgstr "Insereix columnes després"
 
 #: src/control/Control.NotebookbarCalc.js:1339
-#, fuzzy
 msgid "Delete Columns"
-msgstr "Columnes"
+msgstr "Suprimeix les columnes"
 
 #: src/control/Control.NotebookbarCalc.js:1362
 #: src/control/Control.NotebookbarCalc.js:3219
@@ -6394,7 +6405,7 @@ msgstr "Columnes"
 #: src/control/Control.NotebookbarWriter.js:2890
 #: src/control/Control.NotebookbarWriter.js:3260
 msgid "Align"
-msgstr ""
+msgstr "Alinea"
 
 #: src/control/Control.NotebookbarCalc.js:1432
 #: src/control/Control.NotebookbarCalc.js:3286
@@ -6407,35 +6418,35 @@ msgstr ""
 #: src/control/Control.NotebookbarWriter.js:2961
 #: src/control/Control.NotebookbarWriter.js:3331
 msgid "Arrange"
-msgstr ""
+msgstr "Organitza"
 
 #: src/control/Control.NotebookbarCalc.js:1494
 msgid "Sheet View"
-msgstr ""
+msgstr "Visualització del full"
 
 #: src/control/Control.NotebookbarCalc.js:1508
 msgid "Default View"
-msgstr ""
+msgstr "Visualització per defecte"
 
 #: src/control/Control.NotebookbarCalc.js:1525
 msgid "Open Views List"
-msgstr ""
+msgstr "Obri la llista de vistes"
 
 #: src/control/Control.NotebookbarCalc.js:1532
 msgid "New Sheet View"
-msgstr ""
+msgstr "Visualització del full nova"
 
 #: src/control/Control.NotebookbarCalc.js:1539
 msgid "Remove Sheet View"
-msgstr ""
+msgstr "Elimina la visualització del full"
 
 #: src/control/Control.NotebookbarCalc.js:1546
 msgid "Exit Sheet View"
-msgstr ""
+msgstr "Ix de la visualització del full"
 
 #: src/control/Control.NotebookbarCalc.js:1561
 msgid "Freeze"
-msgstr ""
+msgstr "Congela"
 
 #: src/control/Control.NotebookbarCalc.js:1638
 #: src/control/Control.NotebookbarDraw.js:453
@@ -6443,28 +6454,28 @@ msgstr ""
 #: src/control/Control.NotebookbarWriter.js:1760
 #: src/control/Control.StatusBar.js:161
 msgid "Zoom"
-msgstr ""
+msgstr "Escala"
 
 #: src/control/Control.NotebookbarCalc.js:1645
 #: src/control/Control.NotebookbarDraw.js:460
 #: src/control/Control.NotebookbarImpress.js:618
 #: src/control/Control.NotebookbarWriter.js:1822
 msgid "Read Mode"
-msgstr ""
+msgstr "Mode lectura"
 
 #: src/control/Control.NotebookbarCalc.js:1712
 #: src/control/Control.NotebookbarDraw.js:553
 #: src/control/Control.NotebookbarImpress.js:825
 #: src/control/Control.NotebookbarWriter.js:1876
 msgid "Collapse Tabs"
-msgstr ""
+msgstr "Contraure pestanyes"
 
 #: src/control/Control.NotebookbarCalc.js:1725
 #: src/control/Control.NotebookbarDraw.js:541
 #: src/control/Control.NotebookbarImpress.js:813
 #: src/control/Control.NotebookbarWriter.js:1911
 msgid "Status Bar"
-msgstr ""
+msgstr "Barra d'estat"
 
 #: src/control/Control.NotebookbarCalc.js:1789
 #: src/control/Control.NotebookbarCalc.js:2572
@@ -6475,24 +6486,24 @@ msgstr ""
 #: src/control/Control.NotebookbarWriter.js:3018
 #: src/control/Control.NotebookbarWriter.js:3388
 msgid "Group"
-msgstr ""
+msgstr "Agrupa"
 
 #: src/control/Control.NotebookbarCalc.js:1796
 msgid "Ungroup"
-msgstr ""
+msgstr "Desagrupa"
 
 #: src/control/Control.NotebookbarCalc.js:1818
 msgid "Pivot Table"
-msgstr ""
+msgstr "Taula dinàmica"
 
 #: src/control/Control.NotebookbarCalc.js:1883
 #: src/control/Control.NotebookbarCalc.js:1886
 msgid "Table styles are only available in .xlsx files"
-msgstr ""
+msgstr "Els estils de taula només estan disponibles en fitxers .xlsx"
 
 #: src/control/Control.NotebookbarCalc.js:1884
 msgid "Insert a styled table"
-msgstr ""
+msgstr "Insereix una taula amb estil"
 
 #: src/control/Control.NotebookbarCalc.js:1887
 msgid "Select an editable cell range to insert a styled table"
@@ -6505,7 +6516,7 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:1714
 #: src/control/Control.NotebookbarWriter.js:1365
 msgid "Illustrations"
-msgstr ""
+msgstr "Il·lustracions"
 
 #: src/control/Control.NotebookbarCalc.js:1959
 #: src/control/Control.NotebookbarDraw.js:1086
@@ -6514,51 +6525,50 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:1792
 #: src/control/Control.NotebookbarWriter.js:1410
 msgid "Shapes"
-msgstr ""
+msgstr "Formes"
 
 #: src/control/Control.NotebookbarCalc.js:2004
 #: src/control/Control.NotebookbarDraw.js:1735
 #: src/control/Control.NotebookbarImpress.js:1882
 #: src/control/Control.NotebookbarWriter.js:1478
 msgid "Assistant"
-msgstr ""
+msgstr "Assistent"
 
 #: src/control/Control.NotebookbarCalc.js:2177
 msgid "Insert Function"
-msgstr ""
+msgstr "Insereix una funció"
 
 #: src/control/Control.NotebookbarCalc.js:2185
-#, fuzzy
 msgid "Function Library"
-msgstr "Auxiliar de funcions"
+msgstr "Biblioteca de funcions"
 
 #: src/control/Control.NotebookbarCalc.js:2199
 msgid "AutoSum"
-msgstr ""
+msgstr "Suma automàtica"
 
 #: src/control/Control.NotebookbarCalc.js:2212
 msgid "Financial"
-msgstr ""
+msgstr "Financer"
 
 #: src/control/Control.NotebookbarCalc.js:2230
 msgid "Logical"
-msgstr ""
+msgstr "Lògic"
 
 #: src/control/Control.NotebookbarCalc.js:2260
 msgid "Date & Time"
-msgstr ""
+msgstr "Data i hora"
 
 #: src/control/Control.NotebookbarCalc.js:2272
 msgid "Lookup & Reference"
-msgstr ""
+msgstr "Cerca i referència"
 
 #: src/control/Control.NotebookbarCalc.js:2290
 msgid "Math & Trig"
-msgstr ""
+msgstr "Matemàtica i trigonometria"
 
 #: src/control/Control.NotebookbarCalc.js:2302
 msgid "More Functions"
-msgstr ""
+msgstr "Més funcions"
 
 #: src/control/Control.NotebookbarCalc.js:2316
 msgid "Define Names"
@@ -6570,7 +6580,7 @@ msgstr ""
 
 #: src/control/Control.NotebookbarCalc.js:2496
 msgid "Filter"
-msgstr ""
+msgstr "Filtra"
 
 #: src/control/Control.NotebookbarCalc.js:2733
 msgid "Proofing"
@@ -6580,19 +6590,18 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:2249
 #: src/control/Control.NotebookbarWriter.js:2402
 msgid "Auto Spell Check"
-msgstr ""
+msgstr "Verificació ortogràfica automàtica"
 
 #: src/control/Control.NotebookbarCalc.js:2796
 #: src/control/Control.NotebookbarImpress.js:2282
 #: src/control/jsdialog/Widget.HTMLContent.ts:52
-#, fuzzy
 msgid "Comments"
-msgstr "Comentari"
+msgstr "Comentaris"
 
 #: src/control/Control.NotebookbarCalc.js:2846
 #: src/control/Control.NotebookbarWriter.js:2550
 msgid "Tracking"
-msgstr ""
+msgstr "Seguiment"
 
 #: src/control/Control.NotebookbarCalc.js:2935
 msgid "Comment on Change"
@@ -6600,16 +6609,16 @@ msgstr ""
 
 #: src/control/Control.NotebookbarCalc.js:2946
 msgid "Protection"
-msgstr ""
+msgstr "Protecció"
 
 #: src/control/Control.NotebookbarCalc.js:3016
 msgid "Format Cells"
-msgstr ""
+msgstr "Format de cel·les"
 
 #: src/control/Control.NotebookbarCalc.js:3076
 #: src/control/Control.NotebookbarImpress.js:2091
 msgid "Themes"
-msgstr ""
+msgstr "Temes"
 
 #: src/control/Control.NotebookbarCalc.js:3152
 #: src/control/Control.NotebookbarCalc.js:3489
@@ -6617,30 +6626,29 @@ msgstr ""
 #: src/control/Control.NotebookbarWriter.js:2823
 #: src/control/Control.NotebookbarWriter.js:3193
 msgid "Wrap"
-msgstr ""
+msgstr "Ajusta"
 
 #: src/control/Control.NotebookbarCalc.js:3400
 #: src/control/Control.NotebookbarImpress.js:3098
 #: src/control/Control.NotebookbarWriter.js:3095
 msgid "Image Controls"
-msgstr ""
+msgstr "Controls de la imatge"
 
 #: src/control/Control.NotebookbarDraw.js:82
 #: src/control/Control.NotebookbarWriter.js:87
 #: src/control/Control.PartsPreview.js:837
-#, fuzzy
 msgid "Layout"
-msgstr "~Disposició"
+msgstr "Disposició"
 
 #: src/control/Control.NotebookbarDraw.js:354
 msgid "PDF Document (.pdf) - Expert"
-msgstr ""
+msgstr "Document PDF (.pdf) - Avançat"
 
 #: src/control/Control.NotebookbarDraw.js:528
 #: src/control/Control.NotebookbarImpress.js:800
 #: src/control/Control.NotebookbarWriter.js:1898
 msgid "Ruler"
-msgstr ""
+msgstr "Regle"
 
 #: src/control/Control.NotebookbarDraw.js:694
 #: src/control/Control.NotebookbarImpress.js:991
@@ -6653,7 +6661,7 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:1222
 #: src/control/Control.NotebookbarWriter.js:927
 msgid "Paragraph"
-msgstr ""
+msgstr "Paràgraf"
 
 #: src/control/Control.NotebookbarDraw.js:1675
 #: src/control/Control.NotebookbarImpress.js:1805
@@ -6671,11 +6679,11 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:132
 #: src/slideshow/SlideShowPresenter.ts:1351
 msgid "Slide Show"
-msgstr ""
+msgstr "Presentació de diapositives"
 
 #: src/control/Control.NotebookbarImpress.js:182
 msgid "Master"
-msgstr ""
+msgstr "Mestre"
 
 #: src/control/Control.NotebookbarImpress.js:568
 msgid "Beginning"
@@ -6684,7 +6692,7 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:569
 #: src/slideshow/PresenterConsole.js:31
 msgid "Current Slide"
-msgstr ""
+msgstr "Diapositiva actual"
 
 #: src/control/Control.NotebookbarImpress.js:579
 msgid "Full Screen"
@@ -6708,9 +6716,8 @@ msgstr ""
 
 #: src/control/Control.NotebookbarImpress.js:639
 #: src/slideshow/SlideShowPresenter.ts:326
-#, fuzzy
 msgid "Follow Presentation"
-msgstr "Inicia la presentació"
+msgstr "Segueix la presentació"
 
 #: src/control/Control.NotebookbarImpress.js:640
 msgid "View slides as the presenter advances them"
@@ -6730,7 +6737,7 @@ msgstr ""
 
 #: src/control/Control.NotebookbarImpress.js:684
 msgid "Shows your notes, next slide, and a timer"
-msgstr ""
+msgstr "Mostra les notes, la diapositiva següent i un temporitzador"
 
 #: src/control/Control.NotebookbarImpress.js:699
 msgid "Present to All"
@@ -6746,7 +6753,7 @@ msgstr ""
 
 #: src/control/Control.NotebookbarImpress.js:884
 msgid "Snap to Grid"
-msgstr ""
+msgstr "Ajusta a la graella"
 
 #: src/control/Control.NotebookbarImpress.js:927
 msgid "Shapes Sidebar"
@@ -6755,26 +6762,26 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:1028
 #: src/control/Control.NotebookbarImpress.js:2118
 msgid "Slide Layout"
-msgstr ""
+msgstr "Disposició de diapositives"
 
 #: src/control/Control.NotebookbarImpress.js:1050
 #: src/control/Control.NotebookbarImpress.js:2128
 #: src/control/Control.TopToolbar.js:321
 msgid "Change Layout"
-msgstr ""
+msgstr "Canvia la disposició"
 
 #: src/control/Control.NotebookbarImpress.js:1058
 #: src/control/Control.NotebookbarImpress.js:2135
 msgid "Reset Layout"
-msgstr ""
+msgstr "Reinicialitza la disposició"
 
 #: src/control/Control.NotebookbarImpress.js:1072
 msgid "Character"
-msgstr ""
+msgstr "Caràcter"
 
 #: src/control/Control.NotebookbarImpress.js:1346
 msgid "Spacing & Color"
-msgstr ""
+msgstr "Espaiat i color"
 
 #: src/control/Control.NotebookbarImpress.js:1694
 #, fuzzy
@@ -6787,24 +6794,23 @@ msgstr ""
 
 #: src/control/Control.NotebookbarImpress.js:2057
 msgid "Master Slide Templates"
-msgstr ""
+msgstr "Plantilles de diapositives mestres"
 
 #: src/control/Control.NotebookbarImpress.js:2068
-#, fuzzy
 msgid "This Presentation"
-msgstr "Inicia la presentació"
+msgstr "Esta presentació"
 
 #: src/control/Control.NotebookbarImpress.js:2077
 msgid "Presentation Templates"
-msgstr ""
+msgstr "Plantilles de presentació"
 
 #: src/control/Control.NotebookbarImpress.js:2147
 msgid "Slide Size"
-msgstr ""
+msgstr "Mida de la diapositiva"
 
 #: src/control/Control.NotebookbarImpress.js:2170
 msgid "Background Image"
-msgstr ""
+msgstr "Imatge de fons"
 
 #: src/control/Control.NotebookbarImpress.js:3072
 #: src/control/jsdialog/Control.ContextMenu.ts:563
@@ -6817,15 +6823,15 @@ msgstr ""
 
 #: src/control/Control.NotebookbarImpress.js:3132
 msgid "Effects"
-msgstr ""
+msgstr "Efectes"
 
 #: src/control/Control.NotebookbarWriter.js:485
 msgid "Go Online"
-msgstr ""
+msgstr "Connecta't"
 
 #: src/control/Control.NotebookbarWriter.js:485
 msgid "Go Offline"
-msgstr ""
+msgstr "Desconnecta't"
 
 #: src/control/Control.NotebookbarWriter.js:518
 msgid "Lets a screen reader follow the cursor and read the document"
@@ -6833,58 +6839,57 @@ msgstr ""
 
 #: src/control/Control.NotebookbarWriter.js:655
 msgid "Validate Sidebar"
-msgstr ""
+msgstr "Valida la barra lateral"
 
 #: src/control/Control.NotebookbarWriter.js:662
 msgid "Validate Dialog"
-msgstr ""
+msgstr "Valida el diàleg"
 
 #: src/control/Control.NotebookbarWriter.js:1056
 #: src/control/Control.Zotero.js:829
-#, fuzzy
 msgid "Styles"
-msgstr "Estil"
+msgstr "Estils"
 
 #: src/control/Control.NotebookbarWriter.js:1210
 msgid "Lists/Bullets"
-msgstr ""
+msgstr "Llistes/pics"
 
 #: src/control/Control.NotebookbarWriter.js:1498
 msgid "Header & Footer"
-msgstr ""
+msgstr "Capçalera i peu"
 
 #: src/control/Control.NotebookbarWriter.js:1567
 msgid "Section"
-msgstr ""
+msgstr "Secció"
 
 #: src/control/Control.NotebookbarWriter.js:1652
 #: src/control/jsdialog/Widget.EmojiPicker.ts:182
 msgid "Symbols"
-msgstr ""
+msgstr "Símbols"
 
 #: src/control/Control.NotebookbarWriter.js:1705
 msgid "Rich Text"
-msgstr ""
+msgstr "Text enriquit"
 
 #: src/control/Control.NotebookbarWriter.js:1713
 msgid "Checkbox"
-msgstr ""
+msgstr "Casella de selecció"
 
 #: src/control/Control.NotebookbarWriter.js:1774
 msgid "Page Width"
-msgstr ""
+msgstr "Amplària de la pàgina"
 
 #: src/control/Control.NotebookbarWriter.js:2377
 msgid "Spellcheck"
-msgstr ""
+msgstr "Verificació ortogràfica"
 
 #: src/control/Control.NotebookbarWriter.js:2390
 msgid "Spelling Options"
-msgstr ""
+msgstr "Opcions d'ortografia"
 
 #: src/control/Control.NotebookbarWriter.js:2564
 msgid "View Changes"
-msgstr ""
+msgstr "Visualitza els canvis"
 
 #: src/control/Control.NotebookbarWriter.js:2726
 msgid "Element Categories"
@@ -6908,7 +6913,7 @@ msgstr ""
 #: src/control/Control.PartsPreview.js:1182
 #: src/control/jsdialog/Widget.FormulabarEdit.js:462 src/map/Clipboard.js:1768
 msgid "Paste"
-msgstr ""
+msgstr "Enganxa"
 
 #: src/control/Control.PartsPreview.js:869
 msgid "Unlink Slide"
@@ -6916,7 +6921,7 @@ msgstr ""
 
 #: src/control/Control.PartsPreview.js:891
 msgid "Add Section"
-msgstr ""
+msgstr "Afig una secció"
 
 #: src/control/Control.PartsPreview.js:902
 msgid "Start Slideshow from This Slide"
@@ -6925,22 +6930,22 @@ msgstr ""
 #: src/control/Control.PartsPreview.js:1035
 msgid "with 1 other"
 msgid_plural "with %n others"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "amb 1 altre"
+msgstr[1] "amb %n altres"
 
 #: src/control/Control.PartsPreview.js:1045
 msgid "with %1"
-msgstr ""
+msgstr "amb %1"
 
 #: src/control/Control.PartsPreview.js:1046
 msgid "with %1 and 1 other"
 msgid_plural "with %1 and %n others"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "amb %1 i 1 més"
+msgstr[1] "amb %1 i %n altres"
 
 #: src/control/Control.PartsPreview.js:1091
 msgid "preview of page %1"
-msgstr ""
+msgstr "previsualització de la pàgina %1"
 
 #: src/control/Control.PartsPreview.js:1110
 msgid "preview of page %1, %3 is missing"
@@ -7083,11 +7088,11 @@ msgstr ""
 #: src/control/Control.PartsPreview.js:2264
 #: src/control/Control.PartsPreview.js:2531
 msgid "Rename Section"
-msgstr ""
+msgstr "Canvia el nom de la secció"
 
 #: src/control/Control.PartsPreview.js:2271
 msgid "Remove Section"
-msgstr ""
+msgstr "Elimina la secció"
 
 #: src/control/Control.PartsPreview.js:2279
 msgid "Remove Section & Slides"
@@ -7095,11 +7100,11 @@ msgstr ""
 
 #: src/control/Control.PartsPreview.js:2288
 msgid "Move Section Up"
-msgstr ""
+msgstr "Apuja la secció"
 
 #: src/control/Control.PartsPreview.js:2297
 msgid "Move Section Down"
-msgstr ""
+msgstr "Abaixa la secció"
 
 #: src/control/Control.PartsPreview.js:2308
 msgid "Update Section"
@@ -7160,7 +7165,7 @@ msgstr ""
 
 #: src/control/Control.PartsPreview.js:2532
 msgid "Enter new section name:"
-msgstr ""
+msgstr "Introduïu el nom de la secció nova:"
 
 #: src/control/Control.PresentationBar.js:99
 #: src/control/jsdialog/Widget.NewSlideLayoutEntry.ts:57
@@ -7169,7 +7174,7 @@ msgstr ""
 
 #: src/control/Control.SlideImportPane.tsx:923
 msgid "Checking..."
-msgstr ""
+msgstr "S'està comprovant..."
 
 #: src/control/Control.SlideImportPane.tsx:926
 #, fuzzy
@@ -7178,7 +7183,7 @@ msgstr "Tanca"
 
 #: src/control/Control.SlideImportPane.tsx:932
 msgid "{0} changed"
-msgstr ""
+msgstr "{0} ha canviat"
 
 #: src/control/Control.SlideImportPane.tsx:935
 msgid "Disconnected"
@@ -7326,7 +7331,7 @@ msgstr ""
 
 #: src/control/Control.SlideImportPane.tsx:1307
 msgid "{0} of {1}"
-msgstr ""
+msgstr "{0} de {1}"
 
 #: src/control/Control.SlideImportPane.tsx:1310
 #: src/control/Control.SlideImportPane.tsx:2156
@@ -7375,11 +7380,11 @@ msgstr ""
 
 #: src/control/Control.SlideImportPane.tsx:1482
 msgid "Hide all slides"
-msgstr ""
+msgstr "Amaga totes les diapositives"
 
 #: src/control/Control.SlideImportPane.tsx:1482
 msgid "Show all slides"
-msgstr ""
+msgstr "Mostra totes les diapositives"
 
 #: src/control/Control.SlideImportPane.tsx:1514
 #: src/control/Control.SlideImportPane.tsx:1515
@@ -7452,7 +7457,7 @@ msgstr ""
 
 #: src/control/Control.SlideImportPane.tsx:1900
 msgid "Original design"
-msgstr ""
+msgstr "Disseny original"
 
 #: src/control/Control.SlideImportPane.tsx:1903
 msgid "Linked, follows the slide number"
@@ -7636,12 +7641,12 @@ msgstr ""
 #: src/control/MediaCapture.tsx:328 src/slideshow/PresenterConsole.js:41
 #: templates/templates.js:40
 msgid "Resume"
-msgstr ""
+msgstr "Reprén"
 
 #: src/control/MediaCapture.tsx:334 src/control/MediaCapture.tsx:455
 #: src/slideshow/PresenterConsole.js:39
 msgid "Pause"
-msgstr ""
+msgstr "Pausa"
 
 #: src/control/MediaCapture.tsx:384
 msgid "The recording failed before anything was recorded."
@@ -7735,7 +7740,7 @@ msgstr ""
 
 #: src/slideimport/LinkStatus.ts:108
 msgid "Could not open"
-msgstr ""
+msgstr "No s'ha pogut obrir"
 
 #: src/slideimport/SlideLinks.ts:465
 msgid "No slide of this presentation is linked to another file."
@@ -7870,7 +7875,7 @@ msgstr ""
 #: src/control/Control.PaneExpander.ts:111
 #: src/control/Control.PaneExpander.ts:115
 msgid "Maximize to grid"
-msgstr ""
+msgstr "Maximitza a la quadrícula"
 
 #: src/control/Control.PaneExpander.ts:115
 msgid "Exit grid"
@@ -7930,7 +7935,7 @@ msgstr ""
 
 #: src/control/Control.ServerAuditDialog.ts:177
 msgid "Direct network connection"
-msgstr ""
+msgstr "connexió de xarxa directa"
 
 #: src/control/Control.ServerAuditDialog.ts:183
 msgid ""
@@ -7970,7 +7975,7 @@ msgstr ""
 
 #: src/control/Control.ServerAuditDialog.ts:388
 msgid "Alerts:"
-msgstr ""
+msgstr "Alertes:"
 
 #: src/control/Control.ServerAuditDialog.ts:456
 msgid "Check warnings of your server"
@@ -7978,25 +7983,25 @@ msgstr ""
 
 #: src/control/Control.ServerAuditDialog.ts:457
 msgid "OPEN"
-msgstr ""
+msgstr "OBRI"
 
 #: src/control/Control.SheetsBar.js:60
 msgid "Scroll to the first sheet"
-msgstr ""
+msgstr "Ves al primer full"
 
 #: src/control/Control.SheetsBar.js:67
 #: src/control/jsdialog/Widget.NotebookbarIconView.ts:265
 msgid "Scroll Left"
-msgstr ""
+msgstr "Ves cap a l'esquerra"
 
 #: src/control/Control.SheetsBar.js:75
 #: src/control/jsdialog/Widget.NotebookbarIconView.ts:275
 msgid "Scroll Right"
-msgstr ""
+msgstr "Ves cap a la dreta"
 
 #: src/control/Control.SheetsBar.js:83
 msgid "Scroll to the last sheet"
-msgstr ""
+msgstr "Ves a l'últim full"
 
 #: src/control/Control.SheetsBar.js:90
 msgid "Insert sheet"
@@ -8064,26 +8069,28 @@ msgid ""
 "To prevent accidental changes, the author has set this file to open as view-"
 "only"
 msgstr ""
+"Per a evitar canvis accidentals, l'autor del document només permet "
+"visualitzar-lo"
 
 #: src/control/Control.StatusBar.js:781
 msgid "Select multiple cells"
-msgstr ""
+msgstr "Selecciona diverses cel·les"
 
 #: src/control/Control.StatusBar.js:798
 msgid "Selection mode: inactive"
-msgstr ""
+msgstr "Mode de selecció: inactiu"
 
 #: src/control/Control.StatusBar.js:883
 msgid "Set Language for All text"
-msgstr ""
+msgstr "Defineix la llengua de tot el text"
 
 #: src/control/Control.StatusBar.js:886
 msgid "Set Language for Paragraph"
-msgstr ""
+msgstr "Defineix la llengua del paràgraf"
 
 #: src/control/Control.StatusBar.js:887
 msgid "Set Language for Selection"
-msgstr ""
+msgstr "Defineix la llengua de la selecció"
 
 #: src/control/Control.TableStylesDialog.ts:65
 #: src/control/jsdialog/Widget.NotebookbarIconView.ts:107
@@ -8097,11 +8104,11 @@ msgstr ""
 
 #: src/control/Control.Tabs.js:54 src/control/Control.Tabs.js:57
 msgid "Insert sheet before this"
-msgstr "Insereix el full abans d'aquest"
+msgstr "Insereix el full abans d'este"
 
 #: src/control/Control.Tabs.js:61 src/control/Control.Tabs.js:64
 msgid "Insert sheet after this"
-msgstr "Insereix el full després d'aquest"
+msgstr "Insereix el full després d'este"
 
 #: src/control/Control.Tabs.js:109 src/control/Control.Tabs.js:116
 msgid "Reset Tab Color"
@@ -8109,28 +8116,27 @@ msgstr ""
 
 #: src/control/Control.Tabs.js:136 src/control/Control.Tabs.js:140
 msgid "Move Sheet Left"
-msgstr ""
+msgstr "Mou el full cap a l'esquerra"
 
 #: src/control/Control.Tabs.js:144 src/control/Control.Tabs.js:148
 msgid "Move Sheet Right"
-msgstr ""
+msgstr "Mou el full cap a la dreta"
 
 #: src/control/Control.Tabs.js:159 src/control/Control.Tabs.js:165
 msgid "Copy Sheet..."
-msgstr ""
+msgstr "Copia el full..."
 
 #: src/control/Control.Tabs.js:377
 msgid "{0}, protected"
-msgstr ""
+msgstr "{0}, protegit"
 
 #: src/control/Control.Tabs.js:722
-#, fuzzy
 msgid "Are you sure you want to delete sheet, {sheet}?"
-msgstr "Esteu segur que voleu suprimir el full «{sheet}»?"
+msgstr "Segur que voleu suprimir el full «{sheet}»?"
 
 #: src/control/Control.Tabs.js:733
 msgid "Rename sheet"
-msgstr ""
+msgstr "Canvia el nom del full"
 
 #: src/control/Control.Tabs.js:733
 msgid "Enter new sheet name"
@@ -8187,7 +8193,7 @@ msgstr "Insereix formes"
 
 #: src/control/Control.TopToolbar.js:288
 msgid "Insert connectors"
-msgstr ""
+msgstr "Insereix connectors"
 
 #: src/control/Control.UIManager.ts:152
 msgid "Main"
@@ -8199,7 +8205,7 @@ msgstr ""
 
 #: src/control/Control.UIManager.ts:694
 msgid "Enter new name"
-msgstr ""
+msgstr "Introduïu el nom nou"
 
 #: src/control/Control.UIManager.ts:1564
 msgid "The AI Assistant is turned off."
@@ -8211,11 +8217,11 @@ msgstr ""
 
 #: src/control/Control.UIManager.ts:2291
 msgid "Hide Menu"
-msgstr ""
+msgstr "Amaga el menú"
 
 #: src/control/Control.UIManager.ts:2324
 msgid "Show Menu"
-msgstr ""
+msgstr "Mostra el menú"
 
 #: src/control/Control.UIManager.ts:2966
 msgid ""
@@ -8269,7 +8275,7 @@ msgstr ""
 
 #: src/control/Control.UserList.ts:76
 msgid "Stop following"
-msgstr ""
+msgstr "Deixa de seguir"
 
 #: src/control/Control.UserList.ts:77
 msgid "Avatar for {user}"
@@ -8281,7 +8287,7 @@ msgstr ""
 
 #: src/control/Control.UserList.ts:741
 msgid "Following"
-msgstr ""
+msgstr "Seguint"
 
 #: src/control/Control.UserList.ts:810 src/control/Control.UserList.ts:845
 msgid "Always follow the editor"
@@ -8289,21 +8295,23 @@ msgstr "Segueix sempre l'editor"
 
 #: src/control/Control.Zotero.js:143
 msgid "Zotero API key is not configured"
-msgstr ""
+msgstr "No s'ha configurat la clau d'API del Zotero"
 
 #: src/control/Control.Zotero.js:162
 msgid "Zotero API key is incorrect"
-msgstr ""
+msgstr "La clau API de Zotero no és correcta"
 
 #: src/control/Control.Zotero.js:189
 msgid "Zotero Warning"
-msgstr ""
+msgstr "Avís de Zotero"
 
 #: src/control/Control.Zotero.js:190
 msgid ""
 "The document contains some citations which may be unreachable through web "
 "API. It may cause some problems while editing citations or bibliography."
 msgstr ""
+"El document conté algunes cites que poden no ser accessibles a través de "
+"l'API web. Això pot causar alguns problemes en editar cites o bibliografia."
 
 #: src/control/Control.Zotero.js:246 src/app/Socket.ts:3418
 msgid "Loading..."
@@ -8315,113 +8323,115 @@ msgstr "S'està carregant..."
 #: src/slideshow/SlideShowPresenter.ts:1000
 #: src/slideshow/SlideShowPresenter.ts:1048
 msgid "Previous"
-msgstr ""
+msgstr "Anterior"
 
 #: src/control/Control.Zotero.js:292
 msgid "Language:"
-msgstr ""
+msgstr "Llengua:"
 
 #: src/control/Control.Zotero.js:307
 msgid "Store as:"
-msgstr ""
+msgstr "Emmagatzema com a:"
 
 #: src/control/Control.Zotero.js:314 src/control/Control.Zotero.js:436
 msgid "Bookmarks"
-msgstr ""
+msgstr "Marcadors"
 
 #: src/control/Control.Zotero.js:434
 msgid "Footnotes"
-msgstr ""
+msgstr "Notes al peu"
 
 #: src/control/Control.Zotero.js:434
 msgid "Endnotes"
-msgstr ""
+msgstr "Notes finals"
 
 #: src/control/Control.Zotero.js:522
 msgid "My Publications"
-msgstr ""
+msgstr "Les meues publicacions"
 
 #: src/control/Control.Zotero.js:528 src/control/Control.Zotero.js:748
 msgid "My Library"
-msgstr ""
+msgstr "La meua biblioteca"
 
 #: src/control/Control.Zotero.js:529
 msgid "Group Libraries"
-msgstr ""
+msgstr "Biblioteques grupals"
 
 #: src/control/Control.Zotero.js:764
 msgid "Failed to load groups"
-msgstr ""
+msgstr "No s'han pogut carregar els grups"
 
 #: src/control/Control.Zotero.js:782 src/control/Control.Zotero.js:1126
 msgid "Failed to load collections"
-msgstr ""
+msgstr "No s'han pogut carregar les col·leccions"
 
 #: src/control/Control.Zotero.js:790
 msgid "Loading references"
-msgstr ""
+msgstr "S'estan carregant les referències"
 
 #: src/control/Control.Zotero.js:824
 msgid "Citation Style"
-msgstr ""
+msgstr "Estil de citació"
 
 #: src/control/Control.Zotero.js:829
 msgid "An error occurred while fetching style list"
-msgstr ""
+msgstr "S'ha produït un error en recuperar la llista d'estils"
 
 #: src/control/Control.Zotero.js:837
 msgid "Failed to load styles"
-msgstr ""
+msgstr "No s'han pogut carregar els estils"
 
 #: src/control/Control.Zotero.js:1154 src/control/Control.Zotero.js:1616
 msgid "Title"
-msgstr ""
+msgstr "Títol"
 
 #: src/control/Control.Zotero.js:1154 src/control/Control.Zotero.js:1616
 msgid "Creator(s)"
-msgstr ""
+msgstr "Creador(s)"
 
 #: src/control/Control.Zotero.js:1154 src/control/Control.Zotero.js:1616
 msgid "Your library is empty"
-msgstr ""
+msgstr "La vostra biblioteca és buida"
 
 #: src/control/Control.Zotero.js:1166
 msgid "Failed to load items"
-msgstr ""
+msgstr "No s'han pogut carregar els elements"
 
 #: src/control/Control.Zotero.js:1218
 msgid "Citation warning"
-msgstr ""
+msgstr "Avís de cita"
 
 #: src/control/Control.Zotero.js:1219
 msgid ""
 "Once citations are entered their storage and display type can not be "
 "changed."
 msgstr ""
+"Un colp s'introdueixen les cites, no se'n pot canviar el tipus "
+"d'emmagatzematge i de visualització."
 
 #: src/control/Control.Zotero.js:1220 src/control/Control.Zotero.js:1545
 msgid "Confirm"
-msgstr ""
+msgstr "Confirmació"
 
 #: src/control/Control.Zotero.js:1339
 msgid "Add Note"
-msgstr ""
+msgstr "Afig una nota"
 
 #: src/control/Control.Zotero.js:1342
 msgid "An error occurred while fetching notes"
-msgstr ""
+msgstr "S'ha produït un error en recuperar les notes"
 
 #: src/control/Control.Zotero.js:1482
 msgid "Updated citations"
-msgstr ""
+msgstr "S'han actualitzat les citacions"
 
 #: src/control/Control.Zotero.js:1484
 msgid "Citations update failed"
-msgstr ""
+msgstr "Ha fallat l'actualització de les citacions"
 
 #: src/control/Control.Zotero.js:1488
 msgid "Updating citations"
-msgstr ""
+msgstr "S'estan actualitzant les citacions"
 
 #: src/control/Control.Zotero.js:1538
 msgid "Unlinked citations"
@@ -8432,6 +8442,8 @@ msgid ""
 "Unlinking citations will prevent {productname} from updating citations and "
 "bibliography in this document."
 msgstr ""
+"Desvincular les cites evitarà que el {productname} actualitze les cites i la "
+"bibliografia en este document."
 
 #: src/control/HRuler.ts:326
 msgid "First line"
@@ -8439,11 +8451,13 @@ msgstr ""
 
 #: src/control/HRuler.ts:332
 msgid "Before"
-msgstr ""
+msgstr "Abans"
 
 #: src/control/HRuler.ts:404
 msgid "Double-click to insert a tab stop. Right-click for more options."
 msgstr ""
+"Feu doble clic per inserir una tabulació. Feu clic amb el botó dret per a "
+"més opcions."
 
 #: src/control/HRuler.ts:788 src/control/HRuler.ts:953
 msgid "Left Margin"
@@ -8469,19 +8483,20 @@ msgstr ""
 
 #: src/control/Parts.js:684 src/control/Parts.js:688
 msgid "Show sheets"
-msgstr ""
+msgstr "Mostra els fulls"
 
 #: src/control/Permission.js:27 src/control/Permission.js:28
 msgid "Edit document"
-msgstr ""
+msgstr "Edita el document"
 
 #: src/control/Permission.js:141
 msgid "The document could not be locked, and is opened in read-only mode."
 msgstr ""
+"No s'ha pogut blocar el document i s'ha obert en el mode només de lectura."
 
 #: src/control/Permission.js:143 src/control/Permission.js:153
 msgid "Server returned this reason:"
-msgstr ""
+msgstr "El servidor ha retornat la raó següent:"
 
 #: src/control/Permission.js:151
 msgid "The document could not be locked."
@@ -8539,7 +8554,7 @@ msgstr "Cal introduir la contrasenya per a visualitzar el document."
 
 #: src/control/Permission.js:651
 msgid "Edit locally"
-msgstr ""
+msgstr "Edita localment"
 
 #: src/control/Permission.js:652
 msgid "Changes sync when you save"
@@ -8547,7 +8562,7 @@ msgstr ""
 
 #: src/control/Permission.js:658
 msgid "Collaborative editing"
-msgstr ""
+msgstr "Edició col·laborativa"
 
 #: src/control/Permission.js:682
 msgid "Keep viewing local copy"
@@ -8567,7 +8582,7 @@ msgstr "Guarda'ls en un fitxer nou"
 
 #: src/control/Permission.js:974 src/app/Socket.ts:2088
 msgid "Document has been changed"
-msgstr ""
+msgstr "S'ha modificat el document"
 
 #: src/control/Permission.js:975 src/app/Socket.ts:2090
 msgid ""
@@ -8632,7 +8647,7 @@ msgstr ""
 
 #: src/control/Permission.js:1235 src/control/Permission.js:1307
 msgid "How would you like to edit?"
-msgstr ""
+msgstr "Com voleu editar?"
 
 #: src/control/Permission.js:1236
 msgid ""
@@ -8665,35 +8680,37 @@ msgstr ""
 msgid ""
 "Other users are viewing this document. Choose how you'd like to continue:"
 msgstr ""
+"Altres usuaris estan visualitzant este document. Trieu com voleu continuar:"
 
 #: src/control/Permission.js:1326
 msgid "Save as ODF format"
-msgstr ""
+msgstr "Guarda en format ODF"
 
 #: src/control/Permission.js:1327
 msgid "Continue editing"
-msgstr ""
+msgstr "Continua l'edició"
 
 #: src/control/Permission.js:1327
 msgid "Continue read only"
-msgstr ""
+msgstr "Continua en mode només de lectura"
 
 #: src/control/Permission.js:1340
 msgid ""
 "This document may contain formatting or content that cannot be saved in the "
 "current file format."
 msgstr ""
+"Este document pot contindre formatació o continguts que no es poden guardar "
+"el format de document actual."
 
 #: src/control/Signing.js:27
 msgid "This document is digitally signed and the signature is valid."
-msgstr "Aquest document és signat digitalment i la signatura és vàlida."
+msgstr "Este document és signat digitalment i la signatura és vàlida."
 
 #: src/control/Signing.js:31
 msgid "This document has an invalid signature."
-msgstr "Aquest document té una signatura no vàlida."
+msgstr "Este document té una signatura no vàlida."
 
 #: src/control/Signing.js:35
-#, fuzzy
 msgid "The signature was valid, but the document has been modified."
 msgstr "La signatura era vàlida, però el document s'ha modificat."
 
@@ -8702,7 +8719,6 @@ msgid "The signature is OK, but the certificate could not be validated."
 msgstr "La signatura és correcta, però no s'ha pogut validar el certificat."
 
 #: src/control/Signing.js:43
-#, fuzzy
 msgid "The signature is OK, but the document is only partially signed."
 msgstr ""
 "La signatura és correcta, però el document només s'ha signat parcialment."
@@ -8712,34 +8728,36 @@ msgid ""
 "The signature is OK, but the certificate could not be validated and the "
 "document is only partially signed."
 msgstr ""
+"La signatura és correcta, però no s'ha pogut validar el certificat i el "
+"document només s'ha signat parcialment."
 
 #: src/control/Styles.js:19 src/control/jsdialog/Definitions.Menu.ts:2317
 msgid "Title Slide"
-msgstr ""
+msgstr "Diapositiva de títol"
 
 #: src/control/Styles.js:20 src/control/jsdialog/Definitions.Menu.ts:2318
 msgid "Title, Content"
-msgstr ""
+msgstr "Títol, contingut"
 
 #: src/control/Styles.js:21 src/control/jsdialog/Definitions.Menu.ts:2319
 msgid "Title and 2 Content"
-msgstr ""
+msgstr "Títol i contingut 2"
 
 #: src/control/Styles.js:22 src/control/jsdialog/Definitions.Menu.ts:2320
 msgid "Title Only"
-msgstr ""
+msgstr "Només el títol"
 
 #: src/control/Styles.js:23 src/control/jsdialog/Definitions.Menu.ts:2316
 msgid "Blank Slide"
-msgstr ""
+msgstr "Diapositiva buida"
 
 #: src/control/Styles.js:24 src/control/jsdialog/Definitions.Menu.ts:2321
 msgid "Centered Text"
-msgstr ""
+msgstr "Text centrat"
 
 #: src/control/Styles.js:25 src/control/jsdialog/Definitions.Menu.ts:2323
 msgid "Title, Content and 2 Content"
-msgstr ""
+msgstr "Títol, contingut i 2 continguts"
 
 #: src/control/Styles.js:26 src/control/jsdialog/Definitions.Menu.ts:2322
 msgid "Title, 2 Content and Content"
@@ -8791,7 +8809,7 @@ msgstr ""
 
 #: src/control/Styles.js:46
 msgid "Block selection"
-msgstr ""
+msgstr "Bloca la selecció"
 
 #: src/control/Toolbar.js:70
 msgid "The current font is not available and will be substituted."
@@ -8804,7 +8822,7 @@ msgstr "S'està baixant..."
 #: src/control/Toolbar.js:238 src/control/jsdialog/Widget.HTMLContent.ts:257
 #: src/main.js:308
 msgid "Saving..."
-msgstr "S'està desant..."
+msgstr "S'està guardant..."
 
 #: src/control/Toolbar.js:257
 msgid "Renaming..."
@@ -8816,34 +8834,33 @@ msgstr ""
 
 #: src/control/Toolbar.js:976
 msgid "Unable to share"
-msgstr ""
+msgstr "No es pot compartir"
 
 #: src/control/VRuler.ts:198 src/control/VRuler.ts:425
 msgid "Top Margin"
-msgstr ""
+msgstr "Marge superior"
 
 #: src/control/VRuler.ts:204 src/control/VRuler.ts:430
 msgid "Bottom Margin"
-msgstr ""
+msgstr "Marge inferior"
 
 #: src/control/PermissionMode.ts:242
 #: src/control/jsdialog/Widget.HTMLContent.ts:92
 msgid "Permission Mode"
-msgstr ""
+msgstr "Mode de permisos"
 
 #: src/control/PermissionMode.ts:249
 #: src/control/jsdialog/Widget.HTMLContent.ts:121
-#, fuzzy
 msgid "Read-only"
 msgstr "Només de lectura"
 
 #: src/control/PermissionMode.ts:292
 msgid "Viewing Mode"
-msgstr ""
+msgstr "Mode de visualització"
 
 #: src/control/PermissionMode.ts:293
 msgid "Editing Mode"
-msgstr ""
+msgstr "Mode d'edició"
 
 #: src/control/PermissionMode.ts:295
 msgid "Review Mode"
@@ -8878,7 +8895,7 @@ msgstr "Enganxament especial"
 
 #: src/control/jsdialog/Control.ContextMenu.ts:703
 msgid "Copy Cells"
-msgstr ""
+msgstr "Copia les cel·les"
 
 #: src/control/jsdialog/Control.ContextMenu.ts:712
 msgid "Fill Series"
@@ -8887,23 +8904,23 @@ msgstr ""
 #: src/control/jsdialog/Definitions.Menu.ts:111
 #: src/control/jsdialog/Definitions.Menu.ts:1824
 msgid "Normal"
-msgstr ""
+msgstr "Normal"
 
 #: src/control/jsdialog/Definitions.Menu.ts:116
 msgid "Wide"
-msgstr ""
+msgstr "Ample"
 
 #: src/control/jsdialog/Definitions.Menu.ts:121
 msgid "Narrow"
-msgstr ""
+msgstr "Estret"
 
 #: src/control/jsdialog/Definitions.Menu.ts:191
 msgid "Min"
-msgstr ""
+msgstr "Mínim"
 
 #: src/control/jsdialog/Definitions.Menu.ts:192
 msgid "Max"
-msgstr ""
+msgstr "Màxim"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1474
 msgid "Edit Single Sparkline"
@@ -8915,131 +8932,131 @@ msgstr ""
 
 #: src/control/jsdialog/Definitions.Menu.ts:1523
 msgid "Portrait"
-msgstr ""
+msgstr "Vertical"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1531
 msgid "Landscape"
-msgstr ""
+msgstr "Horitzontal"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1539
 msgid "A6"
-msgstr ""
+msgstr "A6"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1540
 msgid "A5"
-msgstr ""
+msgstr "A5"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1541
 msgid "A4"
-msgstr ""
+msgstr "A4"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1542
 msgid "A3"
-msgstr ""
+msgstr "A3"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1543
 msgid "B6 (ISO)"
-msgstr ""
+msgstr "B6 (ISO)"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1544
 msgid "B5 (ISO)"
-msgstr ""
+msgstr "B5 (ISO)"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1545
 msgid "B4 (ISO)"
-msgstr ""
+msgstr "B4 (ISO)"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1546
 msgid "Letter"
-msgstr ""
+msgstr "Carta"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1547
 msgid "Legal"
-msgstr ""
+msgstr "Legal"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1548
 msgid "Long Bond"
-msgstr ""
+msgstr "Foli"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1549
 msgid "Tabloid"
-msgstr ""
+msgstr "Tabloide"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1550
 msgid "B6 (JIS)"
-msgstr ""
+msgstr "B6 (JIS)"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1551
 msgid "B5 (JIS)"
-msgstr ""
+msgstr "B5 (JIS)"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1552
 msgid "B4 (JIS)"
-msgstr ""
+msgstr "B4 (JIS)"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1553
 msgid "16 Kai"
-msgstr ""
+msgstr "16 Kai"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1554
 msgid "32 Kai"
-msgstr ""
+msgstr "32 Kai"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1555
 msgid "Big 32 Kai"
-msgstr ""
+msgstr "Big 32 Kai"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1556
 msgid "User"
-msgstr ""
+msgstr "Usuari"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1557
 msgid "DL Envelope"
-msgstr ""
+msgstr "Sobre DL"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1558
 msgid "C6 Envelope"
-msgstr ""
+msgstr "Sobre C6"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1559
 msgid "C6/5 Envelope"
-msgstr ""
+msgstr "Sobre C6/5"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1560
 msgid "C5 Envelope"
-msgstr ""
+msgstr "Sobre C5"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1561
 msgid "C4 Envelope"
-msgstr ""
+msgstr "Sobre C4"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1564
 msgid "#6¾ Envelope"
-msgstr ""
+msgstr "Sobre  6344"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1569
 msgid "#7¾ (Monarch) Envelope"
-msgstr ""
+msgstr "Sobre 7373)4 (març)"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1572
 msgid "#9 Envelope"
-msgstr ""
+msgstr "Sobre  9"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1573
 msgid "#10 Envelope"
-msgstr ""
+msgstr "Sobre  10"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1574
 msgid "#11 Envelope"
-msgstr ""
+msgstr "Sobre  11"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1575
 msgid "#12 Envelope"
-msgstr ""
+msgstr "Sobre  12"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1578
 msgid "Japanese Postcard"
-msgstr ""
+msgstr "Postal japonesa"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1782
 msgid "Insert Local Image"
@@ -9047,7 +9064,7 @@ msgstr "Insereix una imatge local"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1788
 msgid "Insert Local Multimedia"
-msgstr ""
+msgstr "Insereix multimèdia local"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1797
 msgid "Record Camera..."
@@ -9059,7 +9076,7 @@ msgstr ""
 
 #: src/control/jsdialog/Definitions.Menu.ts:1814
 msgid "Compare Local Document"
-msgstr ""
+msgstr "Compara el document local"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1818
 msgid "Comparison Options..."
@@ -9067,23 +9084,23 @@ msgstr ""
 
 #: src/control/jsdialog/Definitions.Menu.ts:1822
 msgid "Very Tight"
-msgstr ""
+msgstr "Molt estret"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1823
 msgid "Tight"
-msgstr ""
+msgstr "Estret"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1825
 msgid "Loose"
-msgstr ""
+msgstr "Ample"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1826
 msgid "Very Loose"
-msgstr ""
+msgstr "Molt ample"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1839
 msgid "Copy Markdown"
-msgstr ""
+msgstr "Copia el Markdown"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1862
 msgid "Merge Formatting"
@@ -9091,7 +9108,7 @@ msgstr ""
 
 #: src/control/jsdialog/Definitions.Menu.ts:1875
 msgid "Inline"
-msgstr ""
+msgstr "En línia"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1882
 msgid "Side by Side"
@@ -9099,15 +9116,15 @@ msgstr ""
 
 #: src/control/jsdialog/Definitions.Menu.ts:1902
 msgid "This user"
-msgstr ""
+msgstr "Este usuari"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1910
 msgid "All users"
-msgstr ""
+msgstr "Tots els usuaris"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1958
 msgid "Highlight cells with"
-msgstr ""
+msgstr "Ressalta les cel·les amb"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1989
 msgid "Top/Bottom Rules"
@@ -9115,136 +9132,135 @@ msgstr ""
 
 #: src/control/jsdialog/Definitions.Menu.ts:2025
 msgid "Color Scale"
-msgstr ""
+msgstr "Escala de color"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2030
 msgid "Data Bar"
-msgstr ""
+msgstr "Barra de dades"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2035
 msgid "Icon Set"
-msgstr ""
+msgstr "Paquet d'icones"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2052
 msgid "No Borders"
-msgstr ""
+msgstr "Cap vora"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2058
 msgid "Left Border"
-msgstr ""
+msgstr "Vora esquerra"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2064
 msgid "Right Border"
-msgstr ""
+msgstr "Vora dreta"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2070
 msgid "Left And Right Borders"
-msgstr ""
+msgstr "Vores esquerra i dreta"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2076
 msgid "Top Border"
-msgstr ""
+msgstr "Vora superior"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2082
 msgid "Bottom Border"
-msgstr ""
+msgstr "Vora inferior"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2088
 msgid "Top And Bottom Border"
-msgstr ""
+msgstr "Vores superior i inferior"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2094
 msgid "Outer Border"
-msgstr ""
+msgstr "Vora exterior"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2100
 msgid "All Horizontal Lines"
-msgstr ""
+msgstr "Totes les línies horitzontals"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2106
 msgid "Outer Border And Horizontal Lines"
-msgstr ""
+msgstr "Vora exterior i línies horitzontals"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2112
 msgid "Outer Border and Vertical Lines"
-msgstr ""
+msgstr "Vora exterior i línies verticals"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2118
 msgid "Outer Borders And All Inner lines"
-msgstr ""
+msgstr "Vores exteriors i totes les línies internes"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2124
 msgid "Line color"
-msgstr ""
+msgstr "Color de la línia"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2137
-#, fuzzy
 msgid "Line style"
-msgstr "Estil de línia:"
+msgstr "Estil de la línia"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2141
 msgid "Hairline (0.05 pt)"
-msgstr ""
+msgstr "Finíssim (0,05 pt)"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2150
 msgid "Very thin (0.50 pt)"
-msgstr ""
+msgstr "Molt fi (0,50 pt)"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2159
 msgid "Thin (0.75 pt)"
-msgstr ""
+msgstr "Fi (0,75 pt)"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2168
 msgid "Medium (1.50 pt)"
-msgstr ""
+msgstr "Mitjà (1,50 pt)"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2177
 msgid "Thick (2.25 pt)"
-msgstr ""
+msgstr "Gruixut (2,25 pt)"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2186
 msgid "Extra thick (4.50 pt)"
-msgstr ""
+msgstr "Molt gruixut (4,50 pt)"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2195
 msgid "Double Hairline (1.10 pt)"
-msgstr ""
+msgstr "Finíssim doble (1,10 pt)"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2204
 msgid "Double Hairline (2.35 pt)"
-msgstr ""
+msgstr "Finíssim doble (2,35 pt)"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2213
 msgid "Thin/Medium (3.00 pt)"
-msgstr ""
+msgstr "Fi/mitjà (3,00 pt)"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2222
 msgid "Medium/Hairline (3.05 pt)"
-msgstr ""
+msgstr "Mitjà/finíssim (3,05 pt)"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2231
 msgid "Medium/Medium (4.50 pt)"
-msgstr ""
+msgstr "Mitjà/mitjà (4,50 pt)"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2301
 msgid "Standard (4:3)"
-msgstr ""
+msgstr "Estàndard (4:3)"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2306
 msgid "Widescreen (16:9)"
-msgstr ""
+msgstr "Pantalla ampla (16:9)"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2473
 msgid "Grayscale"
-msgstr ""
+msgstr "Escala de grisos"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2478
 msgid "Black/White"
-msgstr ""
+msgstr "Blanc i negre"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2483
 msgid "Watermark"
-msgstr ""
+msgstr "Marca d'aigua"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2497
 msgid "To Only Curves"
@@ -9268,23 +9284,22 @@ msgstr ""
 
 #: src/control/jsdialog/Definitions.Menu.ts:2569
 msgid "Insert comment"
-msgstr ""
+msgstr "Insereix un comentari"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2573
 #: src/control/jsdialog/Definitions.Menu.ts:2588
 msgid "Comments list"
-msgstr ""
+msgstr "Llista de comentaris"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2580
 #: src/control/jsdialog/Widget.Comment.ts:58
 #: src/layer/tile/CanvasTileLayer.js:4303
 msgid "Insert Comment"
-msgstr ""
+msgstr "Insereix un comentari"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2584
-#, fuzzy
 msgid "Insert Note"
-msgstr "Insereix una taula"
+msgstr "Insereix una nota"
 
 #: src/control/jsdialog/Widget.ColorPicker.ts:36
 msgid "Dark 1"
@@ -9336,7 +9351,7 @@ msgstr ""
 
 #: src/control/jsdialog/Widget.ColorPicker.ts:56
 msgid "%1, %2% Lighter"
-msgstr ""
+msgstr "%1, %2% més clar"
 
 #: src/control/jsdialog/Widget.ColorPicker.ts:60
 msgid "%1, %2% Darker"
@@ -9345,32 +9360,31 @@ msgstr ""
 #: src/control/jsdialog/Widget.ColorPicker.ts:79
 #: src/control/jsdialog/Widget.ColorPicker.ts:192
 msgid "Unknown color"
-msgstr ""
+msgstr "Color desconegut"
 
 #: src/control/jsdialog/Widget.ColorPicker.ts:272
 msgid "No fill"
-msgstr ""
+msgstr "Cap emplenament"
 
 #: src/control/jsdialog/Widget.ColorPicker.ts:272
 msgid "Automatic"
-msgstr ""
+msgstr "Automàtic"
 
 #: src/control/jsdialog/Widget.ColorPicker.ts:294
 msgid "Palette"
-msgstr ""
+msgstr "Paleta"
 
 #: src/control/jsdialog/Widget.ColorPicker.ts:309
 msgid "Color palette"
-msgstr ""
+msgstr "Paleta de colors"
 
 #: src/control/jsdialog/Widget.Combobox.js:316
-#, fuzzy
 msgid "Open list"
-msgstr "Obri l'enllaç"
+msgstr "Obri la llista"
 
 #: src/control/jsdialog/Widget.Combobox.js:533
 msgid "Filter entries"
-msgstr ""
+msgstr "Filtra les entrades"
 
 #: src/control/jsdialog/Widget.CsvGrid.ts:64
 msgid "Position {n}, split set"
@@ -9392,11 +9406,11 @@ msgstr ""
 
 #: src/control/jsdialog/Widget.CsvGrid.ts:436
 msgid "Line number"
-msgstr ""
+msgstr "Número de línia"
 
 #: src/control/jsdialog/Widget.CsvGrid.ts:450
 msgid "Column {index}"
-msgstr ""
+msgstr "Columna {index}"
 
 #: src/control/jsdialog/Widget.EditEngine.ts:696
 msgid "%1 is editing"
@@ -9408,7 +9422,7 @@ msgstr ""
 
 #: src/control/jsdialog/Widget.FormulabarEdit.js:460 src/map/Clipboard.js:1768
 msgid "Cut"
-msgstr ""
+msgstr "Retalla"
 
 #: src/control/jsdialog/Widget.FormulabarEdit.js:519
 msgid "Formula bar"
@@ -9420,19 +9434,19 @@ msgstr ""
 
 #: src/control/jsdialog/Widget.EmojiPicker.ts:100
 msgid "People & gestures"
-msgstr ""
+msgstr "Persones i gestos"
 
 #: src/control/jsdialog/Widget.EmojiPicker.ts:136
 msgid "Objects"
-msgstr ""
+msgstr "Objectes"
 
 #: src/control/jsdialog/Widget.EmojiPicker.ts:218
 msgid "Nature & food"
-msgstr ""
+msgstr "Natura i menjar"
 
 #: src/control/jsdialog/Widget.EmojiPicker.ts:363
 msgid "Recently used"
-msgstr ""
+msgstr "Usats recentment"
 
 #: src/control/jsdialog/Widget.EmojiPicker.ts:384
 msgid "No emojis match \"{0}\""
@@ -9444,7 +9458,7 @@ msgstr ""
 
 #: src/control/jsdialog/Widget.PageMarginEntry.ts:190
 msgid "Left: {left}"
-msgstr ""
+msgstr "Esquerre: {left}"
 
 #: src/control/jsdialog/Widget.PageMarginEntry.ts:200
 msgid "Bottom: {bottom}"
@@ -9452,19 +9466,20 @@ msgstr ""
 
 #: src/control/jsdialog/Widget.PageMarginEntry.ts:205
 msgid "Right: {right}"
-msgstr ""
+msgstr "Dret: {right}"
 
 #: src/control/jsdialog/Widget.PageMarginEntry.ts:229
 msgid "Custom Margins…"
-msgstr ""
+msgstr "Marges personalitzats…"
 
 #: src/control/jsdialog/Widget.PageSizeEntry.ts:103
 msgid "More Paper Sizes..."
-msgstr ""
+msgstr "Més mides de paper..."
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:31
 msgid "Number of Pages. Click to open the Go to Page dialog box."
 msgstr ""
+"Nombre de pàgines. Feu clic per a obrir el quadre de diàleg Ves a la pàgina."
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:32
 #: src/control/jsdialog/Widget.HTMLContent.ts:62
@@ -9494,9 +9509,8 @@ msgid "Entering text mode"
 msgstr "Entrada en mode de text"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:49
-#, fuzzy
 msgid "Insert Mode"
-msgstr "Insereix una taula"
+msgstr "Mode d'inserció"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:54
 msgid "Selection Mode"
@@ -9537,23 +9551,23 @@ msgstr ""
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:86
 msgid "Sheet Navigation"
-msgstr ""
+msgstr "Navegació per fulls"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:87
 msgid "Slide Navigation"
-msgstr ""
+msgstr "Navegació per diapositives"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:88
 msgid "Page Navigation"
-msgstr ""
+msgstr "Navegació per pàgines"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:94
 msgid "Your changes have been saved"
-msgstr ""
+msgstr "S'han guardat els vostres canvis"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:129
 msgid "Edit mode"
-msgstr ""
+msgstr "Mode d'edició"
 
 #: src/control/jsdialog/Widget.LineWidthCustom.ts:77
 msgid "Last Custom Value"
@@ -9577,13 +9591,13 @@ msgstr ""
 
 #: src/control/jsdialog/Widget.NotebookbarIconView.ts:285
 msgid "More Options"
-msgstr ""
+msgstr "Més opcions"
 
 #: src/control/jsdialog/Widget.OverflowGroup.ts:63
 #: src/control/jsdialog/Widget.SidebarContainers.tsx:145
 #: src/control/jsdialog/Widget.SidebarContainers.tsx:205
 msgid "More Options for {1}"
-msgstr ""
+msgstr "Més opcions per a {1}"
 
 #: src/control/jsdialog/Widget.PushButton.ts:19
 msgid "Select range"
@@ -9594,17 +9608,16 @@ msgid "Step %1 of %2"
 msgstr ""
 
 #: src/control/jsdialog/Widget.Comment.ts:151
-#, fuzzy
 msgid "reply"
-msgstr "Respon"
+msgstr "resposta"
 
 #: src/control/jsdialog/Widget.Comment.ts:152
 msgid "replies"
-msgstr ""
+msgstr "respostes"
 
 #: src/control/jsdialog/Widget.SpinField.ts:279
 msgid "Increment value"
-msgstr ""
+msgstr "Incrementa el valor"
 
 #: src/control/jsdialog/Widget.SpinField.ts:288
 msgid "Decrement value"
@@ -9612,28 +9625,27 @@ msgstr ""
 
 #: src/control/jsdialog/Widget.TreeView.ts:1924
 msgid "Cell value"
-msgstr ""
+msgstr "Valor de la cel·la"
 
 #: src/control/jsdialog/Widget.TreeView.ts:1928
 msgid "row %1"
-msgstr ""
+msgstr "fila %1"
 
 #: src/control/jsdialog/Widget.TreeView.ts:1937
 msgid "%1, %2"
-msgstr ""
+msgstr "%1, %2"
 
 #: src/control/jsdialog/Widget.TreeView.ts:2738
 msgid "Headings and objects that you add to the document will appear here"
-msgstr ""
+msgstr "Els encapçalaments i objectes que afegiu al document apareixeran ací"
 
 #: src/control/jsdialog/Widget.TreeView.ts:2795
 msgid "Search items"
 msgstr ""
 
 #: src/app/Socket.ts:370
-#, fuzzy
 msgid "Oops, there is a problem connecting to {productname}: "
-msgstr "Ep, hi ha un problema en connectar a {productname}"
+msgstr "Hi ha un problema en connectar al {productname}: "
 
 #: src/app/Socket.ts:686
 msgid ""
@@ -9649,20 +9661,19 @@ msgstr ""
 
 #: src/app/Socket.ts:722
 msgid "The server has been disconnected."
-msgstr ""
+msgstr "S'ha desconnectat el servidor."
 
 #: src/app/Socket.ts:757
-#, fuzzy
 msgid "Reconnecting..."
-msgstr "S'està connectant…"
+msgstr "S'està tornant a connectar…"
 
 #: src/app/Socket.ts:1112
 msgid "Exported to storage"
-msgstr ""
+msgstr "Exportat a l'emmagatzematge"
 
 #: src/app/Socket.ts:1113
 msgid "Successfully exported: "
-msgstr ""
+msgstr "S'ha exportat correctament: "
 
 #: src/app/Socket.ts:1280
 msgid "This document has links to external content."
@@ -9679,15 +9690,15 @@ msgstr ""
 
 #: src/app/Socket.ts:2266
 msgid "Server is now reachable. We have to refresh the page now."
-msgstr ""
+msgstr "El servidor ara és accessible. Cal actualitzar la pàgina ara."
 
 #: src/app/Socket.ts:2269
 msgid "Server is now reachable..."
-msgstr ""
+msgstr "El servidor ara és accessible..."
 
 #: src/app/Socket.ts:2277
 msgid "RELOAD"
-msgstr ""
+msgstr "TORNA A CARREGAR"
 
 #: src/app/Socket.ts:2303
 msgid "Cluster configuration warning"
@@ -9695,11 +9706,11 @@ msgstr ""
 
 #: src/app/Socket.ts:2312
 msgid "Wrong server, reconnecting..."
-msgstr ""
+msgstr "El servidor és incorrecte; s'està tornant a connectar..."
 
 #: src/app/Socket.ts:2330
 msgid "Unsupported version."
-msgstr ""
+msgstr "Versió no admesa."
 
 #: src/app/Socket.ts:2331
 msgid "Unsupported server version."
@@ -9713,7 +9724,7 @@ msgstr ""
 
 #: src/app/Socket.ts:2578
 msgid "Document is getting migrated"
-msgstr ""
+msgstr "S’està migrant el document"
 
 #: src/app/Socket.ts:2608
 msgid ""
@@ -9737,11 +9748,11 @@ msgstr "Cal introduir la contrasenya per a modificar el document."
 
 #: src/app/Socket.ts:2965
 msgid "Hit Cancel to open in view-only mode."
-msgstr "Premeu Cancel·la per a obrir-lo en el mode de només lectura."
+msgstr "Premeu Cancel·la per a obrir-lo en el mode només de lectura."
 
 #: src/app/Socket.ts:3053
 msgid "Only the document owner can change the password."
-msgstr ""
+msgstr "Només el propietari del document pot canviar-ne la contrasenya."
 
 #: src/app/Socket.ts:3067
 msgid "You do not have permission to edit this document."
@@ -9753,19 +9764,20 @@ msgstr ""
 
 #: src/app/Socket.ts:3152 src/app/Socket.ts:3163
 msgid "Missing Fonts"
-msgstr ""
+msgstr "Lletres tipogràfiques mancants"
 
 #: src/app/Socket.ts:3196
 msgid "Someone"
-msgstr ""
+msgstr "Algú"
 
 #: src/app/Socket.ts:3198
 msgid "{username} saved this document as {filename}. Do you want to join?"
 msgstr ""
+"{username} ha guardat este document com a {filename}. Voleu unir-vos-hi?"
 
 #: src/app/Socket.ts:3221
 msgid "The document is being renamed and will reload shortly"
-msgstr ""
+msgstr "S'està canviant de nom el document i es recarregarà de seguida"
 
 #: src/app/Socket.ts:3224
 msgid "The document is switching to Offline mode and will reload shortly"
@@ -9777,7 +9789,7 @@ msgstr "S'està connectant…"
 
 #: src/app/Socket.ts:3434
 msgid "Server is shutting down"
-msgstr ""
+msgstr "El servidor s'està parant"
 
 #: src/docdispatcher.ts:752
 msgid "AI is not configured, contact your administrator"
@@ -9809,15 +9821,15 @@ msgstr[1] ""
 
 #: src/docstate.ts:184 src/layer/tile/CanvasTileLayer.js:685
 msgid "Standard"
-msgstr ""
+msgstr "Estàndard"
 
 #: src/docstate.ts:185 src/layer/tile/CanvasTileLayer.js:703
 msgid "Theme colors"
-msgstr ""
+msgstr "Colors del tema"
 
 #: src/docstate.ts:186 src/layer/tile/CanvasTileLayer.js:704
 msgid "Document colors"
-msgstr ""
+msgstr "Colors del document"
 
 #: src/docstatefunctions.js:259
 msgid ", cluster configuration error: mis-matching serverid"
@@ -9829,11 +9841,11 @@ msgstr ""
 
 #: src/errormessages.ts:17
 msgid "No disk space left."
-msgstr ""
+msgstr "No queda espai al disc."
 
 #: src/errormessages.ts:18
 msgid "No disk space left on server."
-msgstr ""
+msgstr "No queda espai en el servidor."
 
 #: src/errormessages.ts:20
 msgid ""
@@ -9844,16 +9856,15 @@ msgstr ""
 "configurat. Contacteu amb l'administrador."
 
 #: src/errormessages.ts:23
-#, fuzzy
 msgid ""
 "This is an unsupported version of {productname}. To avoid the impression "
 "that it is suitable for deployment in enterprises, this message appears "
 "when more than {docs} documents or {connections} connections are in use "
 "concurrently."
 msgstr ""
-"Aquesta és una versió del {productname} sense assistència. Per a evitar la "
-"impressió que és adequada per a entorns empresarials, aquest missatge "
-"apareix si hi ha més de {docs} documents o {connections} connexions en ús "
+"Esta és una versió del {productname} sense servei tècnic. Per a evitar la "
+"impressió que és adequada per a entorns empresarials, este missatge apareix "
+"si hi ha més de {docs} documents o {connections} connexions en ús "
 "simultàniament."
 
 #: src/errormessages.ts:25
@@ -9865,8 +9876,8 @@ msgid ""
 "This service is limited to {0} documents, and {1} connections total by the "
 "admin. This limit has been reached. Please try again later."
 msgstr ""
-"Aquest servei és limitat a {0} documents i {1} connexions totals per "
-"l'administrador. Heu assolit aquest límit. Torneu a intentar-ho més tard."
+"Este servei és limitat a {0} documents i {1} connexions totals per "
+"l'administrador. Heu assolit este límit. Torneu a intentar-ho més tard."
 
 #: src/errormessages.ts:30
 msgid ""
@@ -9907,7 +9918,7 @@ msgstr ""
 
 #: src/errormessages.ts:45
 msgid "Authorization error was: '{errormessage}'."
-msgstr ""
+msgstr "L'error d'autorització és: «{errormessage}»."
 
 #: src/errormessages.ts:47
 msgid "Wrong or missing WOPISrc parameter, please contact support."
@@ -9931,7 +9942,7 @@ msgid ""
 "not corrupted, and try again."
 msgstr ""
 "No s'ha pogut carregar el document. Assegureu-vos que el tipus de fitxer és "
-"suportat i no estiga malmés, i torneu a intentar-ho més tard."
+"compatible i no estiga malmés, i torneu a intentar-ho més tard."
 
 #: src/errormessages.ts:58
 msgid "Invalid link: '{url}'"
@@ -9942,6 +9953,8 @@ msgid ""
 "You are leaving the document. The following web page will open in a new "
 "tab: "
 msgstr ""
+"Esteu eixint del document. La pàgina web següent s'obrirà en una pestanya "
+"nova: "
 
 #: src/errormessages.ts:63
 msgid ""
@@ -9953,13 +9966,14 @@ msgstr ""
 
 #: src/errormessages.ts:65
 msgid "Cleaning up the document from the last session."
-msgstr ""
+msgstr "S'està netejant el document de l'última sessió."
 
 #: src/errormessages.ts:67
 msgid ""
 "We are in the process of cleaning up this document from the last session, "
 "please try again later."
 msgstr ""
+"Estem netejant el document de l'última sessió, torneu-ho a intentar més tard."
 
 #: src/errormessages.ts:70
 msgid ""
@@ -10008,6 +10022,8 @@ msgid ""
 "The document is too large or no disk space left to save. Document will now "
 "be read-only."
 msgstr ""
+"El document és massa gran o ja no queda espai en el disc per a guardar-lo. "
+"El document ara és només de lectura."
 
 #: src/errormessages.ts:93
 msgid ""
@@ -10031,12 +10047,17 @@ msgstr "No s'ha pogut canviar de nom el document."
 msgid ""
 "Failed to read document from storage, please try to load the document again."
 msgstr ""
+"No s'ha pogut llegir el document des de l'emmagatzemament, proveu de tornar "
+"a carregar-lo."
 
 #: src/errormessages.ts:104
 msgid ""
 "Save failed due to no storage space left. The document will now be read-"
 "only. Please make sure enough disk space is available and try to save again."
 msgstr ""
+"El desament ha fallat perquè no queda espai. El document ara serà de només "
+"lectura. Assegureu-vos que hi ha disponible prou espai de disc lliure i "
+"torneu a guardar-lo."
 
 #: src/errormessages.ts:107
 msgid ""
@@ -10044,6 +10065,9 @@ msgid ""
 "storage space. The document will now be read-only but you may still "
 "download it now to preserve a copy locally."
 msgstr ""
+"El desament ha fallat perquè el document és massa gran o excedeix l'espai "
+"lliure disponible. Este document ara serà de només lectura, però encara "
+"podeu baixar-lo per a conservar una còpia en local."
 
 #: src/errormessages.ts:110
 msgid ""
@@ -10053,15 +10077,16 @@ msgstr ""
 
 #: src/errormessages.ts:113
 msgid "Document cannot be saved, please check your permissions."
-msgstr ""
+msgstr "No s'ha pogut guardar el document, verifiqueu els vostres permisos."
 
 #: src/errormessages.ts:117
 msgid "Document cannot be renamed, please check your permissions."
 msgstr ""
+"No s'ha pogut canviar de nom el document, verifiqueu els vostres permisos."
 
 #: src/errormessages.ts:119
 msgid "Document cannot be exported. Please try again."
-msgstr ""
+msgstr "No s'ha pogut exportar el document. Torneu-ho a intentar."
 
 #: src/layer/marker/A11yTextInput.js:129
 msgid "Slide"
@@ -10070,7 +10095,7 @@ msgstr ""
 #: src/layer/marker/A11yTextInput.js:153
 #: src/layer/marker/A11yTextInput.js:2139
 msgid "{0} selected"
-msgstr ""
+msgstr "{0} seleccionats"
 
 #: src/layer/marker/A11yTextInput.js:389
 #: src/layer/marker/A11yTextInput.js:1103
@@ -10113,57 +10138,57 @@ msgstr ""
 
 #: src/layer/marker/A11yTextInput.js:2037
 msgid "Out of table"
-msgstr ""
+msgstr "Fora de la taula"
 
 #: src/layer/marker/A11yTextInput.js:2044
 msgid "%n row"
 msgid_plural "%n rows"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%n fila"
+msgstr[1] "%n files"
 
 #: src/layer/marker/A11yTextInput.js:2045
 msgid "%n column"
 msgid_plural "%n columns"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%n columna"
+msgstr[1] "%n columnes"
 
 #. TRANSLATORS: {0} is a row count, {1} a column count, both already
 #. TRANSLATORS: in their plural form, e.g. "3 rows" and "1 column"
 #: src/layer/marker/A11yTextInput.js:2048
 msgid "Table with {0} and {1}"
-msgstr ""
+msgstr "Taula amb {0} i {1}"
 
 #: src/layer/marker/A11yTextInput.js:2053
 msgid "Row {0} through {1}"
-msgstr ""
+msgstr "Fila {0} a través de {1}"
 
 #: src/layer/marker/A11yTextInput.js:2056
 msgid "Row {0}"
-msgstr ""
+msgstr "Fila {0}"
 
 #: src/layer/marker/A11yTextInput.js:2064
 msgid "Column {0} through {1}"
-msgstr ""
+msgstr "Columna {0} a través de {1}"
 
 #: src/layer/marker/A11yTextInput.js:2067
 msgid "Column {0}"
-msgstr ""
+msgstr "Columna {0}"
 
 #: src/layer/marker/A11yTextInput.js:2107
 msgid "Editing activated. "
-msgstr ""
+msgstr "Edició activada. "
 
 #: src/layer/marker/A11yTextInput.js:2141
 msgid "Has text: "
-msgstr ""
+msgstr "Té el text: "
 
 #: src/layer/marker/A11yTextInput.js:2147
 msgid "{0} unselected"
-msgstr ""
+msgstr "{0} no seleccionat"
 
 #: src/layer/marker/A11yTextInput.js:2152
 msgid "{0} deleted"
-msgstr ""
+msgstr "{0} suprimit"
 
 #: src/layer/marker/TextInput.js:561 src/layer/marker/TextInput.js:571
 msgid "Formatting changed"
@@ -10204,10 +10229,13 @@ msgstr ""
 #: src/layer/marker/TextInput.js:902
 msgid "Screen reader support for text content is disabled. "
 msgstr ""
+"La compatibilitat amb el lector de pantalla per al contingut de text està "
+"desactivada. "
 
 #: src/layer/marker/TextInput.js:903
 msgid "You need to enable it both at server level and in the UI. "
 msgstr ""
+"Heu d'habilitar-lo tant a nivell de servidor com a la interfície d'usuari. "
 
 #: src/layer/marker/TextInput.js:904
 msgid "Look for the accessibility section in coolwsd.xml for server setting. "
@@ -10219,15 +10247,15 @@ msgstr ""
 
 #: src/layer/marker/TextInput.js:907
 msgid "the Help tab"
-msgstr ""
+msgstr "la pestanya Ajuda"
 
 #: src/layer/marker/TextInput.js:907
 msgid "the View menu"
-msgstr ""
+msgstr "el menú Visualitza"
 
 #: src/layer/tile/CanvasTileLayer.js:352
 msgid "Online Editor"
-msgstr ""
+msgstr "Editor en línia"
 
 #: src/layer/tile/CanvasTileLayer.js:1559
 msgid "This document links to files in a folder the app may not read."
@@ -10255,7 +10283,7 @@ msgstr "Funcions"
 
 #: src/layer/tile/CanvasTileLayer.js:2063
 msgid "Named Range"
-msgstr ""
+msgstr "Interval amb nom"
 
 #: src/layer/tile/CanvasTileLayer.js:4328
 msgid "No Comments"
@@ -10271,7 +10299,7 @@ msgstr ""
 
 #: src/main.js:774
 msgid "Warning! The browser you are using is not supported."
-msgstr ""
+msgstr "Advertiment! El navegador que utilitzeu no és compatible."
 
 #: src/map/Clipboard.js:216
 msgid ""
@@ -10317,24 +10345,25 @@ msgid ""
 "Your browser has very limited access to the clipboard, so use these "
 "keyboard shortcuts:"
 msgstr ""
+"El vostre navegador té un accés molt limitat al porta-retalls, així que "
+"utilitzeu estes combinacions de tecles:"
 
 #: src/map/Clipboard.js:1783
-#, fuzzy
 msgid ""
 "A download due to a large copy/paste operation has already started. Please, "
 "wait for the current download or cancel it before starting a new one"
 msgstr ""
-"<p>Ja s'ha iniciat una baixada per una operació de copiat o enganxat gran. "
+"Ja s'ha iniciat una baixada per una operació de còpia o enganxament gran. "
 "Espereu que la baixada actual finalitze o cancel·leu-la abans de començar-ne "
-"una altra</p>"
+"una altra"
 
 #: src/map/Clipboard.js:1811
 msgid "Paste from this document"
-msgstr ""
+msgstr "Enganxa des d'este document"
 
 #: src/map/Clipboard.js:1811
 msgid "Cancel paste special"
-msgstr ""
+msgstr "Cancel·la l'enganxament especial"
 
 #: src/map/Clipboard.js:1834
 msgid "In a cloud document, paste with the keyboard"
@@ -10342,11 +10371,11 @@ msgstr ""
 
 #: src/map/Clipboard.js:1835
 msgid "Your browser has very limited access to the clipboard"
-msgstr ""
+msgstr "El vostre navegador té accés molt limitat al porta-retalls"
 
 #: src/map/Clipboard.js:1840
 msgid "Please use following combination to see more options:"
-msgstr ""
+msgstr "Feu servir la combinació següent per a veure més opcions:"
 
 #: src/map/Clipboard.js:1849
 msgid "Close popup to ignore paste special"
@@ -10358,7 +10387,7 @@ msgstr "S'està iniciant..."
 
 #: src/map/Map.js:627 src/map/Map.js:630 src/map/Map.js:633 src/map/Map.js:636
 msgid "Last saved:"
-msgstr ""
+msgstr "Guardat per darrer colp:"
 
 #: src/map/Map.js:1176
 msgid "Please wait..."
@@ -10366,7 +10395,7 @@ msgstr ""
 
 #: src/map/handler/Map.Feedback.js:102
 msgid "Please send us your feedback"
-msgstr ""
+msgstr "Envieu-nos comentaris"
 
 #: src/map/handler/Map.FileInserter.js:348
 #, fuzzy
@@ -10408,12 +10437,12 @@ msgstr ""
 
 #: src/map/handler/Map.Print.js:44
 msgid "Print dialog"
-msgstr ""
+msgstr "Diàleg Imprimeix"
 
 #: src/map/handler/Map.SlideShow.js:59
 #: src/slideshow/SlideShowPresenter.ts:1605
 msgid "Empty Slide Show"
-msgstr ""
+msgstr "Presentació de diapositives buida"
 
 #: src/map/handler/Map.SlideShow.js:60
 #: src/slideshow/SlideShowPresenter.ts:1606
@@ -10432,6 +10461,9 @@ msgid ""
 "slide shows to be displayed in separated windows, allowing for easy screen "
 "sharing."
 msgstr ""
+"La presentació ha quedat blocada. Permeteu les finestres emergents al vostre "
+"navegador. Això permet que les presentacions de diapositives es mostren en "
+"finestres separades, facilitant la compartició de la pantalla."
 
 #: src/map/handler/Map.SlideShow.js:180
 msgid "Windowed Presentation: "
@@ -10444,18 +10476,16 @@ msgstr ""
 
 #: src/map/handler/Map.SlideShow.js:211
 #: src/slideshow/SlideShowPresenter.ts:1437
-#, fuzzy
 msgid "Close Presentation"
-msgstr "Inicia la presentació"
+msgstr "Tanca la presentació"
 
 #: src/map/handler/Map.SlideShow.js:238
 msgid "Presenting in fullscreen"
 msgstr ""
 
 #: src/map/handler/Map.SlideShow.js:239
-#, fuzzy
 msgid "End Presentation"
-msgstr "Inicia la presentació"
+msgstr "Finalitza la presentació"
 
 #: src/map/handler/Map.SlideShow.js:303
 #: src/slideshow/SlideShowPresenter.ts:1620
@@ -10495,11 +10525,11 @@ msgstr ""
 
 #: src/map/handler/Map.WOPI.js:971
 msgid "File name should contain an extension."
-msgstr ""
+msgstr "El nom de fitxer ha de contindre una extensió."
 
 #: src/map/handler/Map.WOPI.js:1088
 msgid "Enter a file name"
-msgstr ""
+msgstr "Introduïu un nom de fitxer"
 
 #: src/map/handler/Map.WOPI.js:1108
 msgid "Creating copy..."
@@ -10507,7 +10537,7 @@ msgstr "S'està creant una còpia..."
 
 #: src/map/handler/Map.Welcome.js:140
 msgid "Welcome Dialog"
-msgstr ""
+msgstr "Diàleg de benvinguda"
 
 #: src/map/handler/Map.Settings.ts:422 src/map/handler/Map.Settings.ts:441
 msgid "Settings saved. Add an API key to use the AI assistant."
@@ -10519,7 +10549,7 @@ msgstr ""
 
 #: src/slideshow/engine/SlideShowHandler.ts:118
 msgid "First"
-msgstr ""
+msgstr "Primer"
 
 #: src/slideshow/engine/SlideShowHandler.ts:119
 msgid "Skip All"
@@ -10527,27 +10557,25 @@ msgstr ""
 
 #: src/slideshow/engine/SlideShowHandler.ts:120
 msgid "First Slide"
-msgstr ""
+msgstr "Primera diapositiva"
 
 #: src/slideshow/engine/SlideShowHandler.ts:121
 #: src/slideshow/PresenterConsole.js:32
-#, fuzzy
 msgid "Next Slide"
 msgstr "Diapositiva següent"
 
 #: src/slideshow/engine/SlideShowHandler.ts:122
-#, fuzzy
 msgid "Previous Slide"
 msgstr "Diapositiva anterior"
 
 #: src/slideshow/engine/SlideShowHandler.ts:123
 msgid "Last Slide"
-msgstr ""
+msgstr "Última diapositiva"
 
 #: src/slideshow/engine/SlideShowHandler.ts:124
 #: src/slideshow/SlideShowPresenter.ts:1038
 msgid "End Show"
-msgstr ""
+msgstr "Finalitza la presentació"
 
 #: src/slideshow/engine/SlideShowHandler.ts:126
 msgid "Resumed"
@@ -10573,7 +10601,7 @@ msgstr ""
 #: src/slideshow/SlideShowPresenter.ts:1074
 #: src/slideshow/SlideShowPresenter.ts:1088
 msgid "Disable Animations"
-msgstr ""
+msgstr "Desactiva les animacions"
 
 #: src/slideshow/PresenterConsole.js:38
 #: src/slideshow/SlideShowPresenter.ts:1104
@@ -10582,7 +10610,7 @@ msgstr ""
 
 #: src/slideshow/PresenterConsole.js:40
 msgid "Restart"
-msgstr ""
+msgstr "Reinicia"
 
 #: src/slideshow/PresenterConsole.js:42
 msgid "Present to all"
@@ -10595,15 +10623,15 @@ msgstr "Edita"
 
 #: src/slideshow/PresenterConsole.js:44
 msgid "Go Back"
-msgstr ""
+msgstr "Torna arrere"
 
 #: src/slideshow/PresenterConsole.js:45
 msgid "Zoom In"
-msgstr ""
+msgstr "Apropa"
 
 #: src/slideshow/PresenterConsole.js:46
 msgid "Zoom Out"
-msgstr ""
+msgstr "Allunya"
 
 #: src/slideshow/PresenterConsole.js:47
 msgid "Preview of the current slide"
@@ -10628,7 +10656,7 @@ msgstr ""
 #: src/slideshow/PresenterConsole.js:1228
 #: src/slideshow/SlideShowPresenter.ts:1087
 msgid "Enable Animations"
-msgstr ""
+msgstr "Activa les animacions"
 
 #: src/slideshow/PresenterConsole.js:1640
 msgid "Slide {0} of {1}"
@@ -10647,7 +10675,7 @@ msgstr[1] ""
 #: src/slideshow/PresenterConsole.js:1830
 #: src/slideshow/SlideShowPresenter.ts:828
 msgid "Click to exit presentation..."
-msgstr ""
+msgstr "Feu clic per a eixir de la presentació..."
 
 #: src/slideshow/SlideShowPresenter.ts:307
 msgid "%1 is presenting"
@@ -10663,7 +10691,7 @@ msgstr ""
 
 #: src/slideshow/SlideShowPresenter.ts:1862
 msgid "Stop Following"
-msgstr ""
+msgstr "Deixa de seguir"
 
 #: src/slideshow/SlideShowPresenter.ts:1867
 msgid "Follow Presenter"
@@ -10691,7 +10719,7 @@ msgstr ""
 
 #: templates/templates.js:26 templates/templates.js:30
 msgid "CV"
-msgstr ""
+msgstr "CV"
 
 #: templates/templates.js:36
 msgid "Resume (one-page)"
@@ -10699,11 +10727,11 @@ msgstr ""
 
 #: templates/templates.js:56 templates/templates.js:60
 msgid "Modern Style"
-msgstr ""
+msgstr "Estil modern"
 
 #: templates/templates.js:66 templates/templates.js:70
 msgid "Simple Style"
-msgstr ""
+msgstr "Estil simple"
 
 #: templates/templates.js:76 templates/templates.js:80
 msgid "Beehive"
@@ -10747,11 +10775,11 @@ msgstr ""
 
 #: templates/templates.js:176 templates/templates.js:180
 msgid "Inspiration"
-msgstr ""
+msgstr "Inspiració"
 
 #: templates/templates.js:186 templates/templates.js:190
 msgid "Lights"
-msgstr ""
+msgstr "Llums"
 
 #: templates/templates.js:196 templates/templates.js:200
 msgid "Metropolis"
@@ -10771,7 +10799,7 @@ msgstr ""
 
 #: templates/templates.js:236 templates/templates.js:240
 msgid "Piano"
-msgstr ""
+msgstr "Piano"
 
 #: templates/templates.js:246 templates/templates.js:250
 msgid "Portfolio"
@@ -10779,7 +10807,7 @@ msgstr ""
 
 #: templates/templates.js:256 templates/templates.js:260
 msgid "Progress"
-msgstr ""
+msgstr "Progrés"
 
 #: templates/templates.js:266 templates/templates.js:270
 msgid "Sunset"
@@ -10795,15 +10823,15 @@ msgstr ""
 
 #: templates/templates.js:296 templates/templates.js:300
 msgid "Yellow Idea"
-msgstr ""
+msgstr "Idea groga"
 
 #: introdocs/introdocs.js:5 introdocs/introdocs.js:8
 msgid "Welcome to Spreadsheet"
-msgstr ""
+msgstr "Vos donem la benvinguda al full de càlcul"
 
 #: introdocs/introdocs.js:13 introdocs/introdocs.js:16
 msgid "Welcome to Presentation"
-msgstr ""
+msgstr "Vos donem la benvinguda a la presentació"
 
 #: introdocs/introdocs.js:21 introdocs/introdocs.js:24
 msgid "Welcome to Text"
@@ -10815,11 +10843,11 @@ msgstr ""
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {coolversion}"
-msgstr ""
+msgstr "Doneu un colp d'ull a la nova {coolversion}"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
 msgid "Collabora Office Development Edition"
-msgstr ""
+msgstr "Collabora Office, edició de desenvolupament"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 msgid ""
@@ -10832,7 +10860,7 @@ msgstr ""
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:33-7
 msgid "Discover All The Changes"
-msgstr ""
+msgstr "Descobriu-ne tots els canvis"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:35-7
 msgid ""
@@ -10841,14 +10869,18 @@ msgid ""
 "learn all about: The latest Collabora Office Development Edition, aimed at "
 "home users and small teams."
 msgstr ""
+"Llegiu les <a target=\"_blank\" rel=\"noopener\" href=\"https://"
+"www.collaboraoffice.com/code-26-04-release-notes/\">notes de llançament</a> "
+"i apreneu-ho tot sobre la darrera versió del Collabora Office, edició de "
+"desenvolupament, dirigida als usuaris domèstics i als equips petits."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:44-7
 msgid "Get Involved"
-msgstr ""
+msgstr "Impliqueu-vos-hi"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:45-7
 msgid "https://www.collaboraoffice.org/"
-msgstr ""
+msgstr "https://www.collaboraoffice.org/"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:46-7
 msgid ""
@@ -10870,3 +10902,7 @@ msgid ""
 "translate=\"true\">2</a> <a id=\"slide-3-indicator\" href=\"#slide-3\" data-"
 "translate=\"true\">3</a>"
 msgstr ""
+"<a id=\"slide-1-indicator\" class=\"active\" href=\"#slide-1\" data-"
+"translate=\"true\">1</a> <a id=\"slide-2-indicator\" href=\"#slide-2\" data-"
+"translate=\"true\">2</a> <a id=\"slide-3-indicator\" href=\"#slide-3\" data-"
+"translate=\"true\">3</a>"

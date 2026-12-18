@@ -3,16 +3,16 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 19:31+0200\n"
-"PO-Revision-Date: 2020-10-12 07:13+0000\n"
-"Last-Translator: Andras Timar <andras.timar@collabora.com>\n"
-"Language-Team: Catalan <https://hosted.weblate.org/projects/collabora-online/"
-"help/ca_VALENCIA/>\n"
+"PO-Revision-Date: 2026-12-16 19:07+0000\n"
+"Last-Translator: Joan Montané <jmontane@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Valencian <https://hosted.weblate.org/projects/collabora-"
+"online/help/ca@valencia/>\n"
 "Language: ca-valencia\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 "X-POOTLE-MTIME: 1463059002.000000\n"
 
 #: html/cool-help.html%2Bdiv.h1:10-5
@@ -33,11 +33,11 @@ msgstr "Dreceres de teclat generals"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:15-59
 msgid "Undo"
-msgstr "Desfà l'última acció"
+msgstr "Desfés"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:16-59
 msgid "Redo"
-msgstr "Refà l'última acció desfeta"
+msgstr "Refés"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:17-58
 msgid "Cut"
@@ -45,31 +45,30 @@ msgstr "Retalla"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:18-38
 msgid "Copy"
-msgstr ""
+msgstr "Copia"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:18-69
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>C</kbd>,<br /><kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-"
 "hidden=\"true\">+</span><kbd>Insert</kbd>"
 msgstr ""
-"Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Maj</kbd><span class=\"kbd--"
-"plus\">+</span><kbd>Retorn"
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"C</kbd>,<br /><kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">"
+"+</span><kbd>Inserir</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:19-38
 msgid "Paste as unformatted text"
 msgstr "Enganxa com a text sense format"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:19-90
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>V</kbd>"
 msgstr ""
-"Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Maj</kbd><span class=\"kbd--"
-"plus\">+</span><kbd>Fletxa amunt"
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>V</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:20-38
 msgid "Paste special"
@@ -82,17 +81,21 @@ msgid ""
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>V</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Maj</"
+"kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>V</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:21-48
 msgid "Open"
-msgstr ""
+msgstr "Obri"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:21-79
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>O</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>0"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"O</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:22-72
 msgid "Print (Download as PDF)"
@@ -100,15 +103,15 @@ msgstr "Imprimeix (baixa com a PDF)"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:23-70
 msgid "Print"
-msgstr ""
+msgstr "Imprimeix"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:24-54
 msgid "Find"
-msgstr ""
+msgstr "Cerca"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:25-67
 msgid "Find and Replace"
-msgstr ""
+msgstr "Cerca i reemplaça"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:26-72
 msgid "Display the Keyboard shortcuts help"
@@ -116,68 +119,72 @@ msgstr "Mostra l'ajuda de les dreceres de teclat"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:27-38
 msgid "Focus to notebookbar menu"
-msgstr ""
+msgstr "Posa el focus en el menú del menú de la barra de fitxes"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:27-90
-#, fuzzy
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>F1</kbd>"
 msgstr ""
-"Alt</kbd><span class=\"kbd--plus\">+</span><kbd>Maj</kbd><span class=\"kbd--"
-"plus\">+</span><kbd>Fletxes de direcció"
+"<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>F1</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:28-38
 msgid "Focus to document from menu"
-msgstr ""
+msgstr "Posa el focus en el document des del menú"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:28-92
 msgid "ESC"
-msgstr ""
+msgstr "Esc"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:29-38
 msgid "Focus to selected comment's menu"
-msgstr ""
+msgstr "Posa el focus en el menú del comentari seleccionat"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:29-97
-#, fuzzy
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>C</kbd>"
-msgstr "Alt</kbd><span class=\"kbd--plus\">+</span><kbd>Supr"
+msgstr ""
+"<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>C</"
+"kbd>"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:30-38
 msgid "Open the context menu at the cursor or the selected cell"
-msgstr ""
+msgstr "Obri el menú contextual al cursor o a la cel·la seleccionada"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:30-121
-#, fuzzy
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>F10</kbd>"
-msgstr "Maj</kbd><span class=\"kbd--plus\">+</span><kbd>Finalització"
+msgstr ""
+"<kbd>Majúscules</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span>"
+"<kbd>F10</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:31-38
 msgid ""
 "Move focus to the next area of the application (menu bar, formula bar, "
 "document, sidebar, sheet tabs, status bar)"
 msgstr ""
+"Mou el focus a l'àrea següent de l'aplicació (barra de menús, barra de "
+"fórmules, document, barra lateral, pestanyes de full, barra d'estat)"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:31-178
 msgid "F6"
-msgstr ""
+msgstr "F6"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:32-38
 msgid "Move focus to the previous area of the application"
-msgstr ""
+msgstr "Mou el focus a l'àrea anterior de l'aplicació"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:32-115
-#, fuzzy
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>F6</kbd>"
-msgstr "Maj</kbd><span class=\"kbd--plus\">+</span><kbd>Finalització"
+msgstr ""
+"<kbd>Majúscules</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span>"
+"<kbd>F6</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.h2:37-9
 msgid "Text formatting"
@@ -237,69 +244,75 @@ msgstr "Justifica"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:56-38
 msgid "Apply Default paragraph style"
-msgstr "Aplica l'estil de paràgraf predeterminat"
+msgstr "Aplica l'estil de paràgraf per defecte"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:56-94
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>0</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>0"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"0</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:57-38
 msgid "Apply Heading 1 paragraph style"
 msgstr "Aplica l'estil de paràgraf d'encapçalament 1"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:57-96
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>1</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>1"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"1</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:58-38
 msgid "Apply Heading 2 paragraph style"
 msgstr "Aplica l'estil de paràgraf d'encapçalament 2"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:58-96
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>2</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>2"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"2</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:59-38
 msgid "Apply Heading 3 paragraph style"
 msgstr "Aplica l'estil de paràgraf d'encapçalament 3"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:59-96
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>3</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>3"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"3</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:60-38
 msgid "Apply Heading 4 paragraph style"
 msgstr "Aplica l'estil de paràgraf d'encapçalament 4"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:60-96
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>4</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>4"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"4</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:61-38
 msgid "Apply Heading 5 paragraph style"
 msgstr "Aplica l'estil de paràgraf d'encapçalament 5"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:61-96
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>5</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>5"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"5</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.h2:65-9
 msgid "Text selection and navigation in document"
@@ -322,36 +335,38 @@ msgid "Move cursor with selection to the left"
 msgstr "Mou el cursor amb la selecció cap a l'esquerra"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:69-103
-#, fuzzy
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Left</kbd>"
-msgstr "Maj</kbd><span class=\"kbd--plus\">+</span><kbd>Fletxa esquerra"
+msgstr ""
+"<kbd>Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Fletxa esquerra</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:70-38
 msgid "Go to beginning of a word"
 msgstr "Va al començament d'una paraula"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:70-90
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Left</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Fletxa esquerra"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Fletxa esquerra</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:71-38
 msgid "Select to the left word by word"
 msgstr "Selecciona cap a l'esquerra paraula per paraula"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:71-96
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Left</kbd>"
 msgstr ""
-"Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Maj</kbd><span class=\"kbd--"
-"plus\">+</span><kbd>Fletxa esquerra"
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Fletxa "
+"esquerra</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:72-38
 msgid "Move cursor to the right"
@@ -366,36 +381,38 @@ msgid "Move cursor with selection to the right"
 msgstr "Mou el cursor amb la selecció cap a la dreta"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:73-104
-#, fuzzy
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Right</kbd>"
-msgstr "Maj</kbd><span class=\"kbd--plus\">+</span><kbd>Fletxa dreta"
+msgstr ""
+"<kbd>Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Fletxa dreta</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:74-38
 msgid "Go to start of the next word"
 msgstr "Va al començament de la paraula següent"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:74-93
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Right</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Fletxa dreta"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Fletxa dreta</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:75-38
 msgid "Select to the right word by word"
 msgstr "Selecciona cap a la dreta paraula per paraula"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:75-97
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Right</kbd>"
 msgstr ""
-"Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Maj</kbd><span class=\"kbd--"
-"plus\">+</span><kbd>Fletxa dreta"
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Fletxa "
+"dreta</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:76-38
 msgid "Move cursor up one line"
@@ -410,36 +427,38 @@ msgid "Select lines in upwards direction"
 msgstr "Selecciona línies en direcció ascendent"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:77-98
-#, fuzzy
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Up</kbd>"
-msgstr "Maj</kbd><span class=\"kbd--plus\">+</span><kbd>Fletxa amunt"
+msgstr ""
+"<kbd>Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Fletxa amunt</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:78-38
 msgid "Move cursor to beginning of the previous paragraph"
 msgstr "Mou el cursor al principi del paràgraf anterior"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:78-115
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Up</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Fletxa amunt"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Fletxa amunt</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:79-38
 msgid "Select to beginning of paragraph"
 msgstr "Selecciona cap al principi del paràgraf"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:79-97
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Up</kbd>"
 msgstr ""
-"Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Maj</kbd><span class=\"kbd--"
-"plus\">+</span><kbd>Fletxa amunt"
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Fletxa "
+"amunt</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:80-38
 msgid "Move cursor down one line"
@@ -454,36 +473,38 @@ msgid "Select lines in downwards direction"
 msgstr "Selecciona línies en direcció descendent"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:81-100
-#, fuzzy
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Down</kbd>"
-msgstr "Maj</kbd><span class=\"kbd--plus\">+</span><kbd>Fletxa avall"
+msgstr ""
+"<kbd>Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Fletxa avall</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:82-38
 msgid "Move cursor to beginning of the next paragraph"
 msgstr "Mou el cursor al principi del paràgraf següent"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:82-111
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Down</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Fletxa avall"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Fletxa avall</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:83-38
 msgid "Select to end of paragraph"
 msgstr "Selecciona cap el final del paràgraf"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:83-91
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Down</kbd>"
 msgstr ""
-"Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Maj</kbd><span class=\"kbd--"
-"plus\">+</span><kbd>Fletxa avall"
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Fletxa "
+"avall</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:84-38
 msgid "Go to beginning of line"
@@ -498,36 +519,38 @@ msgid "Go and select to the beginning of a line"
 msgstr "Va i selecciona fins al començament d'una línia"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:85-105
-#, fuzzy
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Home</kbd>"
-msgstr "Maj</kbd><span class=\"kbd--plus\">+</span><kbd>Inici"
+msgstr ""
+"<kbd>Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Inici</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:86-38
 msgid "Go to start of document"
 msgstr "Va al començament del document"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:86-88
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Home</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Inici"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Inici</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:87-38
 msgid "Go and select text to start of document"
 msgstr "Va i selecciona el text fins al començament del document"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:87-104
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Home</kbd>"
 msgstr ""
-"Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Maj</kbd><span class=\"kbd--"
-"plus\">+</span><kbd>Fletxa amunt"
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Inici</"
+"kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:88-38
 msgid "Go to end of line"
@@ -542,36 +565,38 @@ msgid "Go and select to the end of a line"
 msgstr "Va i selecciona fins al final de la línia"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:89-99
-#, fuzzy
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>End</kbd>"
-msgstr "Maj</kbd><span class=\"kbd--plus\">+</span><kbd>Finalització"
+msgstr ""
+"<kbd>Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Finalització</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:90-38
 msgid "Go to end of document"
 msgstr "Va al final del document"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:90-86
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>End</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Finalització"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Finalització</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:91-38
 msgid "Go and select text to end of document"
 msgstr "Va i selecciona el text fins al final del document"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:91-102
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>End</kbd>"
 msgstr ""
-"Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Maj</kbd><span class=\"kbd--"
-"plus\">+</span><kbd>Fletxa amunt"
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Finalització</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:92-38
 msgid "Move the view up one page"
@@ -586,22 +611,24 @@ msgid "Switch cursor between text and header"
 msgstr "Canvia el cursor entre el text i la capçalera"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:93-102
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>PageUp</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>RePàg"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"RePàg</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:94-38
 msgid "Extend the selection up one page"
 msgstr "Amplia la selecció una pàgina cap amunt"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:94-97
-#, fuzzy
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>PageUp</kbd>"
-msgstr "Maj</kbd><span class=\"kbd--plus\">+</span><kbd>RePàg"
+msgstr ""
+"<kbd>Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"RePàg</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:95-38
 msgid "Move the view down one page"
@@ -616,83 +643,88 @@ msgid "Switch cursor between text and footer"
 msgstr "Canvia el cursor entre el text i el peu"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:96-102
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>PageDown</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>AvPàg"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"AvPàg</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:97-38
 msgid "Extend the selection down one page"
 msgstr "Amplia la selecció una pàgina cap avall"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:97-99
-#, fuzzy
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>PageDown</kbd>"
-msgstr "Maj</kbd><span class=\"kbd--plus\">+</span><kbd>AvPàg"
+msgstr ""
+"<kbd>Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"AvPàg</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:98-38
 msgid "Delete to beginning of word"
 msgstr "Suprimeix fins al començament de la paraula"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:98-92
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Backspace</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Retrocés"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Retrocés</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:99-38
 msgid "Delete to end of word"
 msgstr "Suprimeix fins a la fi de la paraula"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:99-86
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Del</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Supr"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Supr</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:100-38
 msgid "Delete to beginning of sentence"
 msgstr "Suprimeix fins al principi de la frase"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:100-96
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Backspace</kbd>"
 msgstr ""
-"Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Maj</kbd><span class=\"kbd--"
-"plus\">+</span><kbd>Retrocés"
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Retrocés</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:101-38
 msgid "Delete to end of sentence"
 msgstr "Suprimeix fins a la fi de la frase"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:101-90
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Del</kbd>"
 msgstr ""
-"Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Maj</kbd><span class=\"kbd--"
-"plus\">+</span><kbd>Fletxa amunt"
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Supr</"
+"kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.h2:105-9
 msgid "Shortcut Keys for Tables"
 msgstr "Tecles de drecera per a les taules"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:107-38
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>A</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>A"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"A</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:107-144
 msgid ""
@@ -725,62 +757,63 @@ msgstr ""
 "final de la taula actual, amb la tercera premuda va al final del document."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:110-38
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Tab</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Tab"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Tab</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:110-146
-#, fuzzy
 msgid ""
 "Inserts a tab stop (only in tables). Depending on the Window Manager in "
 "use, <kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Tab</kbd> may be used instead."
 msgstr ""
 "Insereix una tabulació (només en les taules). En funció del gestor de "
-"finestres usat, podeu usar Alt</kbd><span class=\"kbd--plus\">+</span><kbd>"
-"Tab com a alternativa."
+"finestres usat, podeu usar <kbd>Alt</kbd><span class=\"kbd--plus\" aria-"
+"hidden=\"true\">+</span><kbd>Tab</kbd> com a alternativa."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:111-38
-#, fuzzy
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Keys</kbd>"
-msgstr "Alt</kbd><span class=\"kbd--plus\">+</span><kbd>Fletxes de direcció"
+msgstr ""
+"<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Fletxes de direcció</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:111-152
 msgid ""
 "Increases/decreases the size of the column/row on the right/bottom cell edge"
 msgstr ""
-"Augmenta/disminueix la mida de la columna/fila a la vora dreta/inferior de "
-"la cel·la."
+"Augmenta o disminueix la mida de la columna o fila a la vora dreta o "
+"inferior de la cel·la"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:112-38
-#, fuzzy
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Keys</kbd>"
 msgstr ""
-"Alt</kbd><span class=\"kbd--plus\">+</span><kbd>Maj</kbd><span class=\"kbd--"
-"plus\">+</span><kbd>Fletxes de direcció"
+"<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Fletxes "
+"de direcció</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:112-219
 msgid "Increase/decrease the size of the column/row on the left/top cell edge"
 msgstr ""
-"Augmenta/disminueix la mida de la columna/fila a la vora esquerra/superior "
-"de la cel·la."
+"Augmenta o disminueix la mida de la columna o fila a la vora esquerra o "
+"superior de la cel·la"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:113-38
-#, fuzzy
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Keys</kbd>"
 msgstr ""
-"Alt</kbd><span class=\"kbd--plus\">+</span><kbd>Ctrl</kbd><span class=\"kbd--"
-"plus\">+</span><kbd>Fletxes de direcció"
+"<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Fletxes de direcció</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:113-218
 msgid "Like Alt, but only the active cell is modified"
@@ -793,50 +826,56 @@ msgid ""
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow Keys</kbd>"
 msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Maj</"
+"kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Fletxes de "
+"direcció</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:115-38
-#, fuzzy
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Insert</kbd>"
-msgstr "Alt</kbd><span class=\"kbd--plus\">+</span><kbd>Ins"
+msgstr ""
+"<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Inserir</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:115-148
-#, fuzzy
 msgid ""
 "3 seconds in Insert mode, Arrow Key inserts row/column, <kbd>Ctrl</"
 "kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Arrow Key</"
 "kbd> inserts cell"
 msgstr ""
 "3 segons en mode d'inserció, Fletxa de direcció insereix una columna o fila, "
-"Ctrl+Fletxa de direcció insereix una cel·la"
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Fletxa</kbd> de direcció insereix una cel·la"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:116-38
-#, fuzzy
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Del</kbd>"
-msgstr "Alt</kbd><span class=\"kbd--plus\">+</span><kbd>Supr"
+msgstr ""
+"<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Supr</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:116-145
-#, fuzzy
 msgid ""
 "3 seconds in Delete mode, Arrow key deletes row/column, <kbd>Ctrl</"
 "kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Arrow key</"
 "kbd> merges cell with neighboring cell"
 msgstr ""
 "3 segons en mode de supressió, Fletxa de direcció insereix una columna o "
-"fila, Ctrl+Fletxa de direcció insereix una cel·la"
+"fila, <kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span>"
+"<kbd>Fletxa</kbd> de direcció insereix una cel·la"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:117-38
-#, fuzzy
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Del</kbd>"
 msgstr ""
-"Maj</kbd><span class=\"kbd--plus\">+</span><kbd>Ctrl</kbd><span class=\"kbd--"
-"plus\">+</span><kbd>Supr"
+"<kbd>Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Supr</"
+"kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td.p:117-235
 msgid ""
@@ -902,11 +941,12 @@ msgid "Insert line break"
 msgstr "Insereix un salt de línia"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:134-82
-#, fuzzy
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Enter</kbd>"
-msgstr "Maj</kbd><span class=\"kbd--plus\">+</span><kbd>Retorn"
+msgstr ""
+"<kbd>Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Retorn</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:135-70
 msgid "Manual page break"
@@ -924,11 +964,12 @@ msgstr ""
 "d'una taula"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:137-139
-#, fuzzy
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Enter</kbd>"
-msgstr "Alt</kbd><span class=\"kbd--plus\">+</span><kbd>Retorn"
+msgstr ""
+"<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Retorn</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:138-38
 msgid ""
@@ -940,59 +981,69 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.h2:144-9
 msgid "Navigating in Spreadsheets"
-msgstr ""
+msgstr "Navegació pels fulls de càlcul"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:146-38
 msgid "Moves the cursor to the first cell in the sheet (A1)."
-msgstr ""
+msgstr "Mou el cursor a la primera cel·la del full (A1)."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:147-38
 msgid "Moves the cursor to the last cell on the sheet that contains data."
-msgstr ""
+msgstr "Mou el cursor a la darrera cel·la del full que conté dades."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:148-38
 msgid "Moves the cursor to the first cell of the current row."
-msgstr ""
+msgstr "Mou el cursor a la primera cel·la de la fila actual."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:149-38
 msgid "Moves the cursor to the last cell of the current row."
-msgstr ""
+msgstr "Mou el cursor a la darrera cel·la de la fila actual."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:150-38
 msgid ""
 "Selects cells from the current cell to the first cell of the current row."
 msgstr ""
+"Selecciona les cel·les des de la cel·la actual a la primera cel·la de la "
+"fila actual."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:151-38
 msgid ""
 "Selects cells from the current cell to the last cell of the current row."
 msgstr ""
+"Selecciona les cel·les des de la cel·la actual fins a l'última cel·la de la "
+"fila actual."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:152-38
 msgid ""
 "Selects cells from the current cell up to one page in the current column or "
 "extends the existing selection one page up."
 msgstr ""
+"Selecciona les cel·les una pàgina cap amunt des de la cel·la actual en la "
+"columna actual o amplia la selecció actual una pàgina cap amunt."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:152-184
-#, fuzzy
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Page Up</kbd>"
-msgstr "Maj</kbd><span class=\"kbd--plus\">+</span><kbd>RePàg"
+msgstr ""
+"<kbd>Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"RePàg</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:153-38
 msgid ""
 "Selects cells from the current cell down to one page in the current column "
 "or extends the existing selection one page down."
 msgstr ""
+"Selecciona les cel·les una pàgina cap avall des de la cel·la actual en la "
+"columna actual o amplia la selecció actual una pàgina cap avall."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:153-188
-#, fuzzy
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Page Down</kbd>"
-msgstr "Maj</kbd><span class=\"kbd--plus\">+</span><kbd>AvPàg"
+msgstr ""
+"<kbd>Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"AvPàg</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:154-38
 msgid ""
@@ -1000,13 +1051,17 @@ msgid ""
 "to the left of the cell that contains the cursor is empty, the cursor moves "
 "to the next column to the left that contains data"
 msgstr ""
+"Mou el cursor a l'extrem esquerre de l'interval de dades actual. Si la "
+"columna de l'esquerra de la cel·la que conté el cursor és buida, el cursor "
+"es mou a la columna de l'esquerra següent que continga dades"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:154-265
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Left Arrow</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Retorn"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Fletxa esquerra</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:155-38
 msgid ""
@@ -1014,13 +1069,17 @@ msgid ""
 "to the right of the cell that contains the cursor is empty, the cursor "
 "moves to the next column to the right that contains data."
 msgstr ""
+"Mou el cursor a l'extrem dret de l'interval de dades actual. Si la columna "
+"de la dreta de la cel·la que conté el cursor és buida, el cursor es mou a la "
+"columna de la dreta següent que continga dades."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:155-269
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Right Arrow</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Retorn"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Fletxa dreta</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:156-38
 msgid ""
@@ -1028,13 +1087,17 @@ msgid ""
 "above the cell that contains the cursor is empty, the cursor moves up to "
 "the next row that contains data."
 msgstr ""
+"Mou el cursor a l'extrem superior de l'interval de dades actual. Si la fila "
+"superior de la cel·la que conté el cursor és buida, el cursor es mou amunt a "
+"la fila següent que continga dades."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:156-241
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Up Arrow</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Fletxa amunt"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Fletxa cap amunt</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:157-38
 msgid ""
@@ -1042,41 +1105,44 @@ msgid ""
 "below the cell that contains the cursor is empty, the cursor moves down to "
 "the next row that contains data."
 msgstr ""
+"Mou el cursor a l'extrem inferior de l'interval de dades actual. Si la fila "
+"inferior de la cel·la que conté el cursor és buida, el cursor es mou avall a "
+"la fila següent que continga dades."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:157-246
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Down Arrow</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Retorn"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Fletxa cap avall</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:158-38
 msgid "Go to next sheet."
-msgstr ""
+msgstr "Ves al full següent."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:158-82
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Page Down</kbd>"
 msgstr ""
-"Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Maj</kbd><span class=\"kbd--"
-"plus\">+</span><kbd>Fletxa avall"
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>D</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:159-38
 msgid "Go to previous sheet."
-msgstr ""
+msgstr "Ves al full anterior."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:159-86
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Page Up</kbd>"
 msgstr ""
-"Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Maj</kbd><span class=\"kbd--"
-"plus\">+</span><kbd>Fletxa amunt"
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Re "
+"Pàg.</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:160-38
 msgid ""
@@ -1085,38 +1151,44 @@ msgid ""
 "used to select rows and columns together, a rectangular cell range is "
 "selected."
 msgstr ""
+"Selecciona totes les cel·les amb dades, des de la cel·la actual fins a "
+"l'última de l'interval continu de cel·les amb dades, en la direcció de la "
+"fletxa premuda. Si s'usa per a seleccionar files i columnes, se selecciona "
+"un interval de cel·les rectangular."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:160-292
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Arrow</kbd>"
 msgstr ""
-"Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Maj</kbd><span class=\"kbd--"
-"plus\">+</span><kbd>Fletxa amunt"
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Fletxa</"
+"kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:161-38
 msgid "Moves one sheet to the left."
-msgstr ""
+msgstr "Mou un full cap a l'esquerra."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:161-93
-#, fuzzy
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Page Up</kbd>"
-msgstr "Maj</kbd><span class=\"kbd--plus\">+</span><kbd>RePàg"
+msgstr ""
+"<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"RePàg</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:162-38
 msgid "Moves one screen page to the right."
-msgstr ""
+msgstr "Mou una pàgina en pantalla cap a la dreta."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:162-100
-#, fuzzy
 msgid ""
 "<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Page Down</kbd>"
-msgstr "Maj</kbd><span class=\"kbd--plus\">+</span><kbd>AvPàg"
+msgstr ""
+"<kbd>Alt</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"AvPàg</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:163-38
 msgid ""
@@ -1124,16 +1196,19 @@ msgid ""
 "sheets in a spreadsheet are selected, this shortcut key combination only "
 "selects the previous sheet. Makes the previous sheet the current sheet."
 msgstr ""
+"Afig el full anterior a la selecció de fulls actual. Si estan seleccionats "
+"tots els fulls d'un full de càlcul, esta combinació de tecles selecciona "
+"només el full anterior. Fa que el full anterior siga el full actual."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:163-280
-#, fuzzy
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Page Up</kbd>"
 msgstr ""
-"Maj</kbd><span class=\"kbd--plus\">+</span><kbd>Ctrl</kbd><span class=\"kbd--"
-"plus\">+</span><kbd>Supr"
+"<kbd>Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>RePàg</"
+"kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:164-38
 msgid ""
@@ -1141,44 +1216,51 @@ msgid ""
 "in a spreadsheet are selected, this shortcut key combination only selects "
 "the next sheet. Makes the next sheet the current sheet."
 msgstr ""
+"Afig el full següent a la selecció de fulls actual. Si estan seleccionats "
+"tots els fulls d'un full de càlcul, esta combinació de tecles selecciona "
+"només el full següent. Fa que el full següent siga el full actual."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:164-268
-#, fuzzy
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Page Down</kbd>"
 msgstr ""
-"Maj</kbd><span class=\"kbd--plus\">+</span><kbd>Ctrl</kbd><span class=\"kbd--"
-"plus\">+</span><kbd>Supr"
+"<kbd>Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>AvPàg</"
+"kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:165-38
 msgid "Selects the entire column of the current cell."
-msgstr ""
+msgstr "Selecciona tota la columna de la cel·la actual."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:165-111
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Space</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Tab"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Espai</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:166-38
 msgid "Selects the entire row of the current cell."
-msgstr ""
+msgstr "Selecciona tota la fila de la cel·la actual."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:166-108
-#, fuzzy
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Space</kbd>"
-msgstr "Maj</kbd><span class=\"kbd--plus\">+</span><kbd>Tabulació"
+msgstr ""
+"<kbd>Majúscula</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span>"
+"<kbd>Espai</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:167-38
 msgid ""
 "Opens the context menu of the focused sheet tab (insert, rename, delete, "
 "hide, move, and more)."
 msgstr ""
+"Obri el menú contextual de la pestanya del full amb focus (insereix, canvia "
+"el nom, suprimeix, amaga, mou i molt més)."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:168-38
 msgid "Renames the focused sheet tab, the same as double-clicking it."
@@ -1186,7 +1268,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:168-127
 msgid "F2"
-msgstr ""
+msgstr "F2"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:169-38
 msgid ""
@@ -1200,48 +1282,57 @@ msgid ""
 "data range that contains the cursor. A range is a contiguous cell range "
 "that contains data and is bounded by empty row and columns."
 msgstr ""
+"on «*» és el signe de multiplicació del teclat numèric. Selecciona "
+"l'interval de dades que conté el cursor. Un interval és una zona de cel·les "
+"contigües amb dades que té al voltant files i columnes buides."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:170-269
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>*</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Z"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"*</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:171-38
 msgid ""
 "where (/) is the division sign on the numeric key pad. Selects the matrix "
 "formula range that contains the cursor."
 msgstr ""
+"on «/» és el signe de divisió del teclat numèric. Selecciona l'interval de "
+"la fórmula matricial que conté el cursor."
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:171-178
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>/"
 "</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Z"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>/"
+"</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:172-38
 msgid "Insert cells (as in menu Insert - Cells)"
-msgstr ""
+msgstr "Insereix cel·les (com el menú Insereix ▸ Cel·les)"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:172-105
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Plus key</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>P"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Tecla Més</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:173-38
 msgid "Delete cells (as in menu Edit - Delete Cells)"
-msgstr ""
+msgstr "Suprimeix cel·les (com el menú Edita ▸ Suprimeix cel·les)"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:173-110
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Minus key</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Retorn"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Tecla Menys</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.h2:177-9
 msgid "Cell formatting"
@@ -1252,22 +1343,24 @@ msgid "Display comment"
 msgstr "Mostra un comentari"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:185-80
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>F1</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>F1"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"F1</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:186-38
 msgid "Fill Down"
-msgstr "Omple cap a avall"
+msgstr "Ompli cap a avall"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:186-74
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>D</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>D"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"D</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:192-38
 msgid "Set Optimal Column Width"
@@ -1299,18 +1392,19 @@ msgstr "Format estàndard"
 
 #: html/cool-help.html%2Bdiv.div.div.h2:202-9
 msgid "Insert"
-msgstr ""
+msgstr "Insereix"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:204-38
 msgid "Insert date"
-msgstr ""
+msgstr "Insereix una data"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:204-76
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>;"
 "</kbd> or <kbd>,</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Fletxa amunt"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+";</kbd> o <kbd>,</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:228-38
 msgid "Demote list item (list item has to be selected)"
@@ -1325,11 +1419,12 @@ msgid "Promote list item (list item has to be selected)"
 msgstr "Mou amunt un element de llista (cal que l'element estiga seleccionat)"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:229-113
-#, fuzzy
 msgid ""
 "<kbd>Shift</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Tab</kbd>"
-msgstr "Maj</kbd><span class=\"kbd--plus\">+</span><kbd>Tabulació"
+msgstr ""
+"<kbd>Maj</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Tabulació</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.h2:233-9
 msgid "Text selection and navigation in a textbox"
@@ -1345,7 +1440,7 @@ msgstr "Va i selecciona el text fins al final del quadre de text"
 
 #: html/cool-help.html%2Bdiv.div.div.h2:263-9
 msgid "Slide keyboard shortcuts"
-msgstr ""
+msgstr "Dreceres de teclat en diapositives"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:265-38
 msgid ""
@@ -1368,35 +1463,32 @@ msgid "Select objects in the reverse order in which they were created"
 msgstr "Selecciona els objectes en l'ordre invers en el qual han estat creats"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:268-38
-#, fuzzy
 msgid "Move to next text object on slide"
-msgstr "Va al següent objecte de text de la diapositiva o pàgina de dibuix"
+msgstr "Es mou a l'objecte de text següent a la diapositiva"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:268-98
-#, fuzzy
 msgid ""
 "<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</"
 "span><kbd>Enter</kbd>"
-msgstr "Ctrl</kbd><span class=\"kbd--plus\">+</span><kbd>Retorn"
+msgstr ""
+"<kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>"
+"Retorn</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:269-38
 msgid "Select all in slide"
-msgstr ""
+msgstr "Ho selecciona tot a la diapositiva"
 
 #: html/cool-help.html%2Bdiv.div.div.h2:328-9
-#, fuzzy
 msgid "Draw page keyboard shortcuts"
-msgstr "Dreceres de teclat en diapositives i pàgines de dibuix"
+msgstr "Dreceres de teclat en pàgines del Draw"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:333-38
-#, fuzzy
 msgid "Move to next text object on drawing page"
-msgstr "Va al següent objecte de text de la diapositiva o pàgina de dibuix"
+msgstr "Es mou a l'objecte de text següent a la pàgina de dibuix"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:334-38
-#, fuzzy
 msgid "Select all in drawing page"
-msgstr "Ho selecciona tot en la diapositiva o pàgina de dibuix"
+msgstr "Ho selecciona tot a la pàgina de dibuix"
 
 #: html/cool-help.html%2Bdiv.h2:340-5
 msgid "<span class=\"productname\">{productname}</span> Help"
@@ -1417,7 +1509,7 @@ msgstr "Obertura, tancament, desament, impressió i baixada de documents"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:346-13
 msgid "Opening, closing, saving and printing documents"
-msgstr ""
+msgstr "Obertura, tancament, desament i impressió de documents"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:347-13
 msgid "Editing documents"
@@ -1500,6 +1592,12 @@ msgid ""
 "class=\"webBasedCOOLOnly\">You can work alone on a document, or "
 "collaboratively as part of a team.</span>"
 msgstr ""
+"<span class=\"productname\">{productname}</span> vos permet crear i editar "
+"documents típics d'oficina, és a dir, documents de text, fulls de càlcul i "
+"presentacions, <span class=\"webBasedCOOLOnly\">directament al navegador,</"
+"span> d'una manera senzilla i directa. <span class=\"webBasedCOOLOnly\">"
+"Podeu treballar sols en un document, o col·laborativament com a part d'un "
+"equip.</span>"
 
 #: html/cool-help.html%2Bdiv.div.div.ul.li:388-7
 msgid ""
@@ -1508,8 +1606,8 @@ msgid ""
 "cursor, although others will see you with a different color."
 msgstr ""
 "A cada usuari s'atribueix un color. El cursor de cada usuari es mostra en "
-"aquest color assignat. Nota: el vostre cursor sempre es mostra de color "
-"negre i intermitent per a vós; els altres usuaris el veuran d'un altre color."
+"este color assignat. Nota: el vostre cursor sempre es mostra de color negre "
+"i intermitent per a vós; els altres usuaris el veuran d'un altre color."
 
 #: html/cool-help.html%2Bdiv.div.div.ul.li:389-7
 msgid ""
@@ -1528,16 +1626,17 @@ msgstr ""
 "petita notificació en la part inferior si entra un nou usuari o en ix."
 
 #: html/cool-help.html%2Bdiv.div.div.p:397-7
-#, fuzzy
 msgid ""
 "<span class=\"webBasedCOOLOnly\"> <span class=\"productname\">{productname}"
 "</span> uses modern browser resources to adapt the user interface to the "
 "size of the viewing area, including small screens found in mobile devices.</"
 "span> The interface is composed of:"
 msgstr ""
-"El <span class=\"productname\">{productname}</span> utilitza tecnologies "
-"modernes del navegador per a adaptar la interfície d'usuari a la mida de "
-"l'àrea de visualització, dispositius mòbils inclosos. La interfície comprèn:"
+"El <span class=\"webBasedCOOLOnly\"> <span class=\"productname\">"
+"{productname}</span> utilitza recursos moderns del navegador per adaptar la "
+"interfície d'usuari a la mida de l'àrea de visualització, incloses petites "
+"pantalles que es troben als dispositius mòbils.</span> La interfície es "
+"compon de:"
 
 #: html/cool-help.html%2Bdiv.div.div.p:404-5
 msgid ""
@@ -1565,14 +1664,14 @@ msgid ""
 msgstr ""
 "<span class=\"def\">Menús contextuals:</span> en fer clic amb el botó dret "
 "del ratolí a un objecte, es mostra un menú que inclou ordres associades amb "
-"aquest objecte."
+"este objecte."
 
 #: html/cool-help.html%2Bdiv.div.div.p:413-5
 msgid ""
 "<span class=\"def\">The status bar:</span> The status bar is shown in the "
 "bottom, and contains several useful options and features."
 msgstr ""
-"<span class=\"def\">La barra d'estat:</span> aquesta barra és a sota de la "
+"<span class=\"def\">La barra d'estat:</span> esta barra és a sota de la "
 "finestra i conté diverses opcions i funcionalitats útils."
 
 #: html/cool-help.html%2Bdiv.div.div.div.img[alt]:414-49
@@ -1598,7 +1697,6 @@ msgid "On a phone, the search bar has buttons next to the search box:"
 msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.ul.li:420-7
-#, fuzzy
 msgid "Search backwards"
 msgstr "Cerca cap arrere"
 
@@ -1611,18 +1709,16 @@ msgid "Cancel the search (appears only when a text has been searched)"
 msgstr "Cancel·la la cerca (apareix només quan s'ha cercat algun text)"
 
 #: html/cool-help.html%2Bdiv.div.div.p:426-5
-#, fuzzy
 msgid ""
 "<span class=\"def\">The zoom bar:</span> The zoom bar includes buttons to "
 "reset zoom to 100%, zoom out and zoom in. The zoom applies to the document "
 "area, the user interface is not affected. The current level of zoom is "
 "shown in this area."
 msgstr ""
-"<span class=\"def\">La barra de zoom:</span> a la dreta de la barra d'estat, "
-"hi ha un conjunt de botons que vos permeten per zoom al 100%, apropar-vos i "
-"allunyar-vos. L'escala s'aplica a l'àrea del document, la interfície "
-"d'usuari no queda afectada. El nivell actual d'escala es mostra en aquesta "
-"àrea."
+"<span class=\"def\">La barra d'escala:</span> Inclou botons que vos permeten "
+"per a restablir l'escala al 100 %, apropar i allunyar. L'escala s'aplica a "
+"l'àrea del document, la interfície d'usuari no queda afectada. El nivell "
+"actual d'escala es mostra en esta àrea."
 
 #: html/cool-help.html%2Bdiv.div.div.p:427-5
 msgid ""
@@ -1676,7 +1772,7 @@ msgid ""
 "class=\"ui\">File</span> menu’s <span class=\"ui\">Save</span> entry."
 msgstr ""
 "Els documents en el <span class=\"productname\">{productname}</span> es "
-"guarden automàticament, però si vos voleu que un document se sincronitzi tan "
+"guarden automàticament, però si vos voleu que un document se sincronitze tan "
 "ràpidament com siga possible, podeu forçar el desament fent servir l'entrada "
 "<span class=\"ui\">Guarda</span> del menú <span class=\"ui\">Fitxer</span>."
 
@@ -1688,7 +1784,7 @@ msgid ""
 msgstr ""
 "Depenent de les característiques del vostre navegador, apareixerà la "
 "finestra d'impressió o es mostrarà la finestra emergent «Voleu baixar "
-"l'exportació PDF?». Podeu imprimir aquest PDF amb el vostre visor de fitxer "
+"l'exportació PDF?». Podeu imprimir este PDF amb el vostre visor de fitxer "
 "PDF preferit."
 
 #: html/cool-help.html%2Bdiv.div.div.p:438-30
@@ -1794,7 +1890,7 @@ msgid ""
 "document to a previous state."
 msgstr ""
 "Quan diverses persones editen el mateix document simultàniament, és possible "
-"que llurs modificacions entrin en conflicte i provoquin confusió. La funció "
+"que llurs modificacions entren en conflicte i provoquen confusió. La funció "
 "Reparació del document permet als usuaris desfer les modificacions fetes per "
 "altres usuaris i restablir el document a un estat anterior."
 
@@ -1819,6 +1915,8 @@ msgid ""
 "Repair Document dialog listing past document states with columns for action "
 "type, author, and timestamp"
 msgstr ""
+"Diàleg de reparació del document que llista els estats anteriors del "
+"document, amb columnes per al tipus d'acció, autor i marca de temps"
 
 #: html/cool-help.html%2Bdiv.div.div.p:496-5
 msgid ""
@@ -1828,8 +1926,9 @@ msgid ""
 "destroying it – while you were concurrently editing."
 msgstr ""
 "Això és particularment útil si, per exemple, un col·laborador selecciona tot "
-"el text del document amb <kbd>Ctrl</kbd>+<kbd>A</kbd> i tot seguit escriu i "
-"esborra tot el contingut mentre l'esteu editant."
+"el text del document amb <kbd>Ctrl</kbd><span class=\"kbd--plus\" aria-"
+"hidden=\"true\">+</span><kbd>A</kbd> i tot seguit escriu i esborra tot el "
+"contingut mentre l'esteu editant."
 
 #: html/cool-help.html%2Bdiv.div.div.h4:499-5
 msgid "Idle document"
@@ -1854,6 +1953,8 @@ msgid ""
 "Idle document overlay with the message: Idle document - please click to "
 "reload and resume editing"
 msgstr ""
+"Superposició del document inactiu amb el missatge: Document inactiu: feu "
+"clic per a recarregar-lo i continuar l'edició"
 
 #: html/cool-help.html%2Bdiv.div.div.p:502-5
 msgid ""
@@ -1888,7 +1989,8 @@ msgid ""
 "kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>V</kbd>"
 msgstr ""
 "Podeu enganxar com a text sense format amb la drecera de teclat: <kbd>Ctrl</"
-"kbd>+<kbd>Maj</kbd>+<kbd>V</kbd>"
+"kbd><span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>Maj</kbd>"
+"<span class=\"kbd--plus\" aria-hidden=\"true\">+</span><kbd>V</kbd>"
 
 #: html/cool-help.html%2Bdiv.div.div.p:508-5
 msgid ""
@@ -1897,17 +1999,16 @@ msgid ""
 "document you are working in."
 msgstr ""
 "En enganxar text des de dins el document, la formatació es manté. També "
-"podeu enganxar imatges i objectes similars si aquests es copien des de dins "
-"el document en què treballeu."
+"podeu enganxar imatges i objectes similars si estos es copien des de dins el "
+"document en què treballeu."
 
 #: html/cool-help.html%2Bdiv.div.div.p:509-5
-#, fuzzy
 msgid ""
 "When you paste text from outside of the document (another browser window or "
 "a desktop application), it will be pasted as rich text."
 msgstr ""
 "Si enganxeu text fora del document (en una altra finestra del navegador o en "
-"una aplicació d'escriptori), s'enganxarà com a text enriquit."
+"una aplicació d'escriptori), s'enganxarà com a text enriquit (Rich Text)."
 
 #: html/cool-help.html%2Bdiv.div.div.p:510-5
 msgid ""
@@ -1951,6 +2052,8 @@ msgid ""
 "Chart Wizard dialog with chart type list on the left, chart style previews, "
 "3D and shape options"
 msgstr ""
+"Diàleg de l'assistent de gràfics amb la llista dels tipus de gràfics a "
+"l'esquerra, les previsualitzacions dels estils, opcions del 3D i les formes"
 
 #: html/cool-help.html%2Bdiv.div.div.ol.li:524-7
 msgid "If no table or range was selected, a prototype chart is displayed."
@@ -1963,6 +2066,8 @@ msgid ""
 "Column chart with grouped bars showing data for four rows across three "
 "columns"
 msgstr ""
+"Gràfic de columnes amb barres agrupades que mostren les dades per a quatre "
+"files en tres columnes"
 
 #: html/cool-help.html%2Bdiv.div.div.p:528-28
 msgid ""
@@ -2032,8 +2137,8 @@ msgid ""
 "to resize the image with the mouse."
 msgstr ""
 "És possible redimensionar, girar i ancorar imatges. El text pot ajustar-se "
-"al voltant d'aquestes. Seleccioneu una imatge i obriu el menú contextual. "
-"Feu servir les anses per a canviar la mida de la imatge amb el ratolí."
+"al voltant d'estes. Seleccioneu una imatge i obriu el menú contextual. Feu "
+"servir les anses per a canviar la mida de la imatge amb el ratolí."
 
 #: html/cool-help.html%2Bdiv.div.div.h4:539-5
 msgid "Comments in documents"
@@ -2046,7 +2151,7 @@ msgid ""
 "right and carry the name and date of the issuer."
 msgstr ""
 "Inseriu comentaris del <span class=\"productname\">{productname}</span> als "
-"llocs que necessitin atenció especial del lector. Els comentaris són al "
+"llocs que necessiten atenció especial del lector. Els comentaris són al "
 "costat dret i inclouen la data i el nom de l'emissor."
 
 #: html/cool-help.html%2Bdiv.div.div.div.img[alt]:541-51
@@ -2054,12 +2159,16 @@ msgid ""
 "Comment box showing author name, date, and the comment text, displayed "
 "beside the document"
 msgstr ""
+"Caixa de comentaris que mostra el nom de l'autor, la data i el text del "
+"comentari, mostrat al costat del document"
 
 #: html/cool-help.html%2Bdiv.div.div.p:542-5
 msgid ""
 "Click on the submenu (<span class=\"cool-annotation-menu icon-size\"></"
 "span>) icon to reply, move and delete comments."
 msgstr ""
+"Feu clic a la icona de submenú (<span class=\"cool-annotation-menu icon-"
+"size\"></span>) per a respondre, moure o eliminar els comentaris."
 
 #: html/cool-help.html%2Bdiv.div.div.h4:545-5
 msgid "Spellchecking"
@@ -2080,7 +2189,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.div.img[alt]:547-54
 msgid "Text with a red wavy underline beneath a misspelled word"
-msgstr ""
+msgstr "Text amb un subratllat ondulat roig sota una paraula incorrecta"
 
 #: html/cool-help.html%2Bdiv.div.div.p:548-5
 #, fuzzy
@@ -2140,9 +2249,10 @@ msgid ""
 "Formula bar showing cell reference B1, function wizard icon, and the "
 "formula =SIN(PI()*A1/10)"
 msgstr ""
+"Barra de fórmules que mostra la cel·la de referència B1, la icona de "
+"l'assistent de funcions, i la fórmula =SIN(PI()*A1/10)"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:566-5
-#, fuzzy
 msgid ""
 "The formula language should be extremely familiar to any spreadsheet user, "
 "and is specified in great detail in the <a href=\"https://www.oasis-"
@@ -2151,9 +2261,10 @@ msgid ""
 "specification</a>."
 msgstr ""
 "El llenguatge de les fórmules hauria de ser molt familiar per a qualsevol "
-"usuari de full de càlcul, i s'explica en detall en  l'<a href=\"https://"
+"usuari de full de càlcul, i s'explica en detall en l'<a href=\"https://"
 "www.oasis-open.org/committees/download.php/16826/openformula-spec-"
-"20060221.html\">especificació OASIS OpenFormula</a>."
+"20060221.html\" target=\"_blank\" rel=\"noopener noreferrer\">especificació "
+"OASIS OpenFormula</a>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:572-5
 msgid ""
@@ -2178,6 +2289,8 @@ msgid ""
 "Format Cells dialog on the Numbers tab with category list, format options, "
 "decimal places, and format code"
 msgstr ""
+"Diàleg del format de cel·les en la pestanya de Nombres amb la llista de "
+"categories, opcions de format, posicions dels decimals i el codi de format"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:578-30
 msgid ""
@@ -2219,6 +2332,9 @@ msgid ""
 "AutoFilter dropdown menu on a spreadsheet column with sort, filter by "
 "color, filter by condition, and checkboxes for individual values"
 msgstr ""
+"Menú desplegable AutoFilter en una columna d'un fill de càlcul amb ordre, "
+"filtre per color, filtre per condició i caixes de verificació per a valors "
+"individuals"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:585-7
 msgid ""
@@ -2258,6 +2374,8 @@ msgid ""
 "Spreadsheet with row and column grouping controls showing outline level "
 "buttons and collapse/expand toggles"
 msgstr ""
+"Full de càlcul amb controls agrupats en files i columnes que mostren el "
+"nivell de línia exterior dels botons i els commutadors de col·lapsar/expandir"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:594-5
 msgid ""
@@ -2291,7 +2409,7 @@ msgid ""
 "data."
 msgstr ""
 "Seleccioneu els criteris de validació en la llista <span class=\"ui\">"
-"Permet</span>. Depenent dels criteris, poden aparèixer més opcions. Ompliu "
+"Permet</span>. Depenent dels criteris, poden aparéixer més opcions. Ompliu "
 "les dades sol·licitades."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:601-7
@@ -2310,6 +2428,8 @@ msgid ""
 "Cell dropdown list showing validated entries such as Apple, Pear, Banana, "
 "Kiwi, and Lemon"
 msgstr ""
+"Llista desplegable de la cel·la que mostra les entrades validades, com ara "
+"Poma, Pera, Banana, Kiwi i Llimona"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:605-7
 msgid ""
@@ -2339,6 +2459,8 @@ msgid ""
 "Spreadsheet cell with a comment popup showing the author, date, comment "
 "text, and Save/Cancel buttons"
 msgstr ""
+"Cel·la del full de càlcul amb una finestra emergent per a comentaris, que "
+"mostra l'autor, la data, el text del comentari i els botons Guarda/Cancel·la"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:613-5
 #, fuzzy
@@ -2360,6 +2482,9 @@ msgid ""
 "Conditional formatting icon set picker showing arrows, circles, traffic "
 "lights, stars, smiley faces, and bar chart symbol sets"
 msgstr ""
+"Selector de conjunts d'icones de format condicional, que mostra fletxes, "
+"cercles, semàfors, estrelles, emoticones i conjunt de símbols de gràfics de "
+"barres"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:623-5
 msgid ""
@@ -2417,9 +2542,9 @@ msgid ""
 msgstr ""
 "El <span class=\"productname\">{productname}</span> admet tècniques modernes "
 "per a formatar paràgrafs mitjançant estils. Un estil és un conjunt de "
-"propietats del text (tipus de lletra, color, fons i molt més) etiquetat amb "
-"un nom, el nom de l'estil. Utilitzeu l'estil per a aplicar el mateix conjunt "
-"de propietats a molts paràgrafs del document i aconseguir un aspecte "
+"propietats del text (lletra tipogràfica, color, fons i molt més) etiquetat "
+"amb un nom, el nom de l'estil. Utilitzeu l'estil per a aplicar el mateix "
+"conjunt de propietats a molts paràgrafs del document i aconseguir un aspecte "
 "uniforme i professional. A més, si canvieu una de les propietats de "
 "formatació de l'estil, també es canviarà la formatació de tots els paràgrafs "
 "amb el mateix estil, de manera que l'esforç de formatar molts paràgrafs "
@@ -2467,6 +2592,9 @@ msgid ""
 "Paragraph dialog on the Indents and Spacing tab with settings for indent, "
 "spacing, and line spacing, and a preview on the right"
 msgstr ""
+"Diàleg de paràgraf en la pestanya de Sagnats i Espaiat, amb configuració per "
+"al sagnat, espaiat, i espaiat de la línia, a més de la previsualització a la "
+"part dreta"
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:646-5
 msgid "Handling Tables"
@@ -2492,6 +2620,8 @@ msgid ""
 "Insert Table picker showing a grid to select the number of rows and "
 "columns, currently showing 5 by 3"
 msgstr ""
+"Selector d'inserció de taules que mostra una graella per a seleccionar el "
+"nombre de files i columnes, i que actualment mostra 5 per 3"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:651-5
 #, fuzzy
@@ -2517,7 +2647,7 @@ msgid ""
 msgstr ""
 "Quan activeu el seguiment de canvis, el <span class=\"productname\">"
 "{productname}</span> marca els canvis nous fets al document. Torneu a "
-"seleccionar aquesta opció per a desactivar-la."
+"seleccionar esta opció per a desactivar-la."
 
 #: html/cool-help.html%2Bdiv.div.div.div.div.img[alt]:656-61
 msgid ""
@@ -2545,6 +2675,8 @@ msgid ""
 "Tracked change shown as a comment box beside the document with author name, "
 "date, and change description"
 msgstr ""
+"Canvi registrat mostrat com a una caixa de comentari al costat del document, "
+"amb el nom de l'autor, la data i la descripció del canvi"
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:662-5
 msgid "Other advanced features"
@@ -2654,7 +2786,7 @@ msgid ""
 "Click on any slide thumbnail in the pane to switch to this slide to view or "
 "edit it."
 msgstr ""
-"Feu clic a qualsevol miniatura de diapositiva per a canviar a aquesta i "
+"Feu clic a qualsevol miniatura de diapositiva per a canviar a esta i "
 "visualitzar-la o editar-la."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:692-5
@@ -2673,7 +2805,7 @@ msgid ""
 "slide layout. Select the desired slide layout in the drop-down layout list."
 msgstr ""
 "<span class=\"def\">Disposició de les diapositives:</span> el <span "
-"class=\"productname\">{productname}</span>Impress permet canviar la "
+"class=\"productname\">{productname}</span> Impress permet canviar la "
 "disposició de les diapositives. Seleccioneu la disposició que vulgueu a la "
 "llista desplegable de disposicions."
 
@@ -2682,6 +2814,9 @@ msgid ""
 "Slide properties panel showing format, orientation, background, and master "
 "slide settings, with a layout gallery of thumbnail options below"
 msgstr ""
+"Panell de propietats de dispositives que mostra el format, l'orientació, el "
+"fons i la configuració de la dispositiva mestra, amb una galeria d'opcions "
+"de miniatures a sota"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:701-30
 msgid ""
@@ -2754,8 +2889,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.ul.li:715-7
 msgid "Presentations: Microsoft formats PPT, PPTX, OpenDocument Format ODP"
-msgstr ""
-"Presentacions.— Formats de Microsoft PPT i PPTX. Format OpenDocument ODP."
+msgstr "Presentacions: formats de Microsoft PPT i PPTX, format OpenDocument ODP"
 
 #: html/cool-help.html%2Bdiv.div.div.h4:719-5
 msgid "How do I save a document with another name?"
@@ -2819,12 +2953,12 @@ msgid ""
 "“Enter password” prompt at load time."
 msgstr ""
 "Sí. El <span class=\"productname\">{productname}</span> pot obrir documents "
-"protegits amb contrasenya, però abans cal introduir aquesta en el diàleg que "
+"protegits amb contrasenya, però abans cal introduir esta en el diàleg que "
 "s'obri en carregar el document."
 
 #: html/cool-help.html%2Bdiv.div.div.h4:736-5
 msgid "How can I check spelling in my language?"
-msgstr "Com verifico l'ortografia en la meua llengua?"
+msgstr "Com verifique l'ortografia en la meua llengua?"
 
 #: html/cool-help.html%2Bdiv.div.div.p:737-5
 #, fuzzy
@@ -2840,7 +2974,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.h4:740-5
 msgid "How can I remove the red wavy lines in my document?"
-msgstr "Com puc llevar les línies vermelles ondulades del document?"
+msgstr "Com puc llevar les línies roges ondulades del document?"
 
 #: html/cool-help.html%2Bdiv.div.div.p:741-5
 msgid ""
@@ -2860,15 +2994,14 @@ msgid ""
 "suggestions to correct the grammar error and the offending grammar rules. "
 "Select the right suggestion to change the text."
 msgstr ""
-"Els problemes gramaticals del text s'assenyalen amb aquest subratllat blau. "
+"Els problemes gramaticals del text s'assenyalen amb este subratllat blau. "
 "Feu clic dret al text subratllat per a obrir un menú amb suggeriments per a "
-"corregir l'error gramatical i conèixer la regla infringida. Seleccioneu el "
+"corregir l'error gramatical i conéixer la regla infringida. Seleccioneu el "
 "suggeriment més adient per a canviar el text."
 
 #: html/cool-help.html%2Bdiv.div.div.h4:748-5
-#, fuzzy
 msgid "Is there a thesaurus?"
-msgstr "Hi ha un tesaurus?"
+msgstr "Hi ha un diccionari de sinònims?"
 
 #: html/cool-help.html%2Bdiv.div.div.p:749-5
 #, fuzzy
@@ -2886,6 +3019,9 @@ msgid ""
 "Thesaurus dialog for the word company, listing alternatives such as "
 "institution, establishment, and troupe, with a Replace with field"
 msgstr ""
+"Diàleg del diccionari per a la paraula «empresa», amb una llista "
+"d'alternatives com ara «organització», «institució» i «grup», amb un camp de "
+"substitució"
 
 #: html/cool-help.html%2Bdiv.div.div.h4:753-5
 msgid ""
@@ -2929,6 +3065,8 @@ msgid ""
 "Word Count dialog showing word and character counts for the current "
 "selection and for the whole document"
 msgstr ""
+"Diàleg de recompte de paraules que mostra recomptes de paraules i caràcters "
+"per a la selecció actual i per al document complet"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:764-5
 msgid ""
@@ -2944,7 +3082,7 @@ msgstr ""
 msgid ""
 "How can I insert a currency, copyright or trademark symbol in the document?"
 msgstr ""
-"Com insereixo un símbol de moneda, de drets d'autor o de marca registrada en "
+"Com inserisc un símbol de moneda, de drets d'autor o de marca registrada en "
 "el document?"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:768-5
@@ -2952,7 +3090,7 @@ msgid ""
 "You can insert these special characters in the document using the <span "
 "class=\"ui\">Special Character</span> dialog."
 msgstr ""
-"Podeu inserir aquests símbols fent servir el diàleg <span class=\"ui\">"
+"Podeu inserir estos símbols fent servir el diàleg <span class=\"ui\">"
 "Caràcter especial</span>."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:770-7
@@ -2971,6 +3109,9 @@ msgid ""
 "hexadecimal and decimal code inputs, and recent and favorite characters at "
 "the bottom"
 msgstr ""
+"Diàleg de caràcters especials amb una quadrícula de caràcters, camps de "
+"cerca i tipus de lletra, entrades de codi hexadecimal i decimal, i caràcters "
+"recents i preferits a la part inferior"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:775-7
 msgid ""
@@ -2993,9 +3134,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:780-5
 msgid "Why can't I delete text? It just gets a strike-through?"
-msgstr ""
-"Per què no puc suprimir text? Tot el que obtinc és una ratlla per sobre les "
-"paraules."
+msgstr "Per què no puc suprimir el text? Per què es marca com a ratllat?"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:781-5
 #, fuzzy
@@ -3044,7 +3183,7 @@ msgid ""
 "The color assigned to the changes depends on the user that changes the "
 "document."
 msgstr ""
-"El color assignat als canvis depèn de l'usuari que ha canviat el document."
+"El color assignat als canvis depén de l'usuari que ha canviat el document."
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:791-5
 #, fuzzy
@@ -3080,6 +3219,9 @@ msgid ""
 "author, date, and comment columns, and Accept, Reject, Accept All, Reject "
 "All buttons"
 msgstr ""
+"Gestiona el diàleg de canvis amb una llista de canvis seguits que mostren "
+"les columnes d'acció, autor, data i comentari, i els botons Accepta, "
+"Rebutja, Accepta-ho tot, Rebutja-ho tot"
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:796-5
 msgid "How do I set the margins of the document?"
@@ -3118,7 +3260,8 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:806-5
 msgid "How do I change the page orientation to landscape inside my document?"
-msgstr "Com puc canviar en el document l'orientació de la pàgina a apaïsat?"
+msgstr ""
+"Com puc canviar en el document l'orientació de la pàgina i posar-lo apaïsat?"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:808-7
 msgid ""
@@ -3133,7 +3276,7 @@ msgid ""
 "Choose <span class=\"ui\">Format</span> → <span class=\"ui\">Paragraph</"
 "span>, <span class=\"ui\">Text Flow </span> tab"
 msgstr ""
-"Trieu <span class=\"ui\">Format</span> ▸ <span class=\"ui\">Paràgraf</span>, "
+"Trieu <span class=\"ui\">Format</span> → <span class=\"ui\">Paràgraf</span>, "
 "pestanya <span class=\"ui\">Flux de text</span>"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:810-7
@@ -3146,7 +3289,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:811-7
 msgid "Select Landscape in “With Page Style”"
-msgstr "Seleccioneu horitzontal a  «Amb estil de pàgina»"
+msgstr "Seleccioneu Horitzontal a «Amb estil de pàgina»"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:812-7
 msgid "Select if you want to change page numbering."
@@ -3191,7 +3334,7 @@ msgstr "Mitjançant un estil de paràgraf:"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:828-7
 msgid "Place the cursor at the paragraph to be formatted"
-msgstr "Situeu el cursor al paràgraf que voleu aplicar el format."
+msgstr "Situeu el cursor al paràgraf que voleu aplicar el format"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:829-7
 msgid ""
@@ -3205,7 +3348,7 @@ msgstr ""
 msgid ""
 "Why did the text I just typed change automatically? How can I revert it?"
 msgstr ""
-"El text que acabo d'escriure ha canviat automàticament. Per què? Com puc "
+"El text que acabe d'escriure ha canviat automàticament. Per què? Com puc "
 "desfer-ho?"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:834-5
@@ -3259,6 +3402,9 @@ msgid ""
 "Text Import dialog with character set, locale, separator options, and a "
 "preview of the imported CSV data"
 msgstr ""
+"Diàleg d'importació de text amb el joc de caràcters, la configuració "
+"regional, les opcions del separador i una vista prèvia de les dades CSV "
+"importades"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:854-7
 msgid ""
@@ -3273,7 +3419,7 @@ msgid ""
 "to these settings."
 msgstr ""
 "Les dades CSV es carreguen en la cel·la seleccionada on les heu enganxat, "
-"segons aquests paràmetres."
+"segons estos paràmetres."
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:859-5
 msgid "How can I copy the formatting of existing cells to new ones?"
@@ -3288,7 +3434,8 @@ msgstr ""
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:862-7
 msgid "Format the source cell with the font, color background and more."
 msgstr ""
-"Formateu la cel·la font amb un tipus de lletra, un color de fons, etcètera."
+"Formateu la cel·la font amb una lletra tipogràfica, un color de fons, "
+"etcètera."
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:864-7
 msgid "Select the cells you want to format. Release the mouse button."
@@ -3331,7 +3478,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:881-5
 msgid "How can I run my slide show?"
-msgstr "Com inicio la projecció de la meua presentació?"
+msgstr "Com inicie la projecció de la meua presentació?"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:883-7
 msgid ""
@@ -3347,9 +3494,8 @@ msgid ""
 msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li.img[alt]:884-187
-#, fuzzy
 msgid "slide show"
-msgstr "Presentació de diapositives"
+msgstr "presentació de diapositives"
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:888-5
 msgid "How can I change the line, area and position of a shape in my slides?"
@@ -3376,6 +3522,9 @@ msgid ""
 "Area dialog on the Color tab with a color palette, active and new color "
 "previews, RGB value fields, and a custom palette section"
 msgstr ""
+"Diàleg d'àrea a la pestanya Color amb una paleta de colors, "
+"previsualitzacions de color actives i noves, camps de valors RGB i una "
+"secció de paleta personalitzada"
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li:895-7
 msgid "Set the properties of the element of the object."
