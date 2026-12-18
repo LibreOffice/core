@@ -1925,7 +1925,7 @@ msgstr "კუთხის წერტილი"
 
 #: src/app/HandleGroups.ts:3194
 msgid "Smooth Transition"
-msgstr ""
+msgstr "გლუვი გადასვლა"
 
 #: src/app/HandleGroups.ts:3201
 msgid "Symmetric Transition"
@@ -4352,7 +4352,7 @@ msgstr ""
 
 #: src/control/backstage/CloudDialogs.tsx:223
 msgid "Save changes"
-msgstr ""
+msgstr "ცვლილებების შენახვა"
 
 #: src/control/backstage/CloudDialogs.tsx:223
 msgid "Add Account"
@@ -5566,7 +5566,7 @@ msgstr ""
 #: src/control/Control.Menubar.ts:400
 #: src/control/Notebookbar.WriterReferencesTab.ts:203
 msgid "Add Bibliography"
-msgstr ""
+msgstr "ბიბლიოგრაფიის დამატება"
 
 #: src/control/Control.Menubar.ts:402
 #: src/control/Notebookbar.WriterReferencesTab.ts:262
@@ -5586,9 +5586,8 @@ msgstr ""
 
 #: src/control/Control.Menubar.ts:437 src/control/Control.Menubar.ts:665
 #: src/control/Control.Menubar.ts:1152
-#, fuzzy
 msgid "Table Styles..."
-msgstr "ცხრილის სტილები"
+msgstr "ცხრილის სტილები..."
 
 #: src/control/Control.Menubar.ts:441 src/control/Control.Menubar.ts:1508
 msgid "Insert Rich Text"
@@ -5620,7 +5619,7 @@ msgstr "ეკრანის წაკითხვა"
 #: src/control/Control.Menubar.ts:879 src/control/Control.Menubar.ts:1206
 #: src/control/Control.NotebookbarWriter.js:543
 msgid "User Manual"
-msgstr ""
+msgstr "მომხმარებლის სახელმძღვანელო"
 
 #: src/control/Control.Menubar.ts:485 src/control/Control.Menubar.ts:706
 #: src/control/Control.Menubar.ts:880 src/control/Control.Menubar.ts:1207
@@ -5665,7 +5664,7 @@ msgstr ""
 #: src/control/Control.Menubar.ts:498 src/control/Control.Menubar.ts:719
 #: src/control/Control.Menubar.ts:893 src/control/Control.Menubar.ts:1220
 msgid "Last Modification"
-msgstr ""
+msgstr "ბოლო ცვლილება"
 
 #: src/control/Control.Menubar.ts:507 src/control/Control.Menubar.ts:728
 msgid "Save Comments"
@@ -6546,7 +6545,7 @@ msgstr "რედაქტირება"
 
 #: src/control/Control.NotebookbarCalc.js:1271
 msgid "Row Height"
-msgstr ""
+msgstr "მწკრივის სიმაღლე"
 
 #: src/control/Control.NotebookbarCalc.js:1279
 msgid "Column Width"
@@ -6906,7 +6905,7 @@ msgstr ""
 
 #: src/control/Control.NotebookbarImpress.js:650
 msgid "Presenting Options"
-msgstr ""
+msgstr "წარდგენის მორგება"
 
 #: src/control/Control.NotebookbarImpress.js:659
 msgid "Present From:"
@@ -6954,7 +6953,7 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:1058
 #: src/control/Control.NotebookbarImpress.js:2143
 msgid "Reset Layout"
-msgstr ""
+msgstr "განლაგების ჩამოყრა"
 
 #: src/control/Control.NotebookbarImpress.js:1072
 msgid "Character"
@@ -9151,7 +9150,7 @@ msgstr "B6 (ISO)"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1551
 msgid "B5 (JIS)"
-msgstr ""
+msgstr "B5 (JIS)"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1552
 #, fuzzy
