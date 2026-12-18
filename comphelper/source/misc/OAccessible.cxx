@@ -171,16 +171,15 @@ sal_Int64 SAL_CALL OAccessible::getAccessibleIndexInParent()
 
     try
     {
-        Reference< XAccessibleContext > xParentContext( implGetParentContext() );
-        if (!xParentContext.is())
+        rtl::Reference<OAccessible> pParent = GetAccessibleParent();
+        if (!pParent.is())
             return -1;
 
         //  iterate over parent's children and search for this object
-        sal_Int64 nChildCount = xParentContext->getAccessibleChildCount();
+        sal_Int64 nChildCount = pParent->getAccessibleChildCount();
         for (sal_Int64 nChild = 0; nChild < nChildCount; ++nChild)
         {
-            Reference< XAccessible > xChild( xParentContext->getAccessibleChild( nChild ) );
-            if (xChild.is() && xChild->getAccessibleContext().get() == this)
+            if (pParent->GetAccessibleChild(nChild) == this)
                 return nChild;
         }
     }
