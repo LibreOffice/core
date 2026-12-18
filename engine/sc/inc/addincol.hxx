@@ -40,7 +40,6 @@ namespace cpo::reflection { class XIdlMethod; }
 namespace com::sun::star::sheet { class XVolatileResult; }
 namespace cpo::uno { class XInterface; }
 
-class SfxObjectShell;
 class ScUnoAddInFuncData;
 class ScFuncDesc;
 class LanguageTag;
@@ -198,7 +197,6 @@ private:
     const ScUnoAddInFuncData*   pFuncData;
     cpo::uno::Sequence<cpo::uno::Any>         aArgs;
     cpo::uno::Sequence<cpo::uno::Any>         aVarArg;
-    cpo::uno::Reference<cpo::uno::XInterface> xCaller;
     ScDocument&                 mrDoc;
     bool                        bValidCount;
     // result:
@@ -216,10 +214,6 @@ public:
                     ScUnoAddInCall( ScDocument& rDoc, ScUnoAddInCollection& rColl, const OUString& rName,
                                     sal_Int32 nParamCount );
                     ~ScUnoAddInCall();
-
-    bool                NeedsCaller() const;
-    void                SetCaller( const cpo::uno::Reference<cpo::uno::XInterface>& rInterface );
-    void                SetCallerFromObjectShell( const SfxObjectShell* pSh );
 
     bool                ValidParamCount() { return bValidCount;}
     ScAddInArgumentType GetArgType( sal_Int32 nPos );

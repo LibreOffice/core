@@ -430,7 +430,6 @@ ScModelObj::ScModelObj( ScDocShell* pDocSh ) :
     pDocShell( pDocSh ),
     maChangesListeners( m_aMutex )
 {
-    // pDocShell may be NULL if this is the base of a ScDocOptionsObj
     if ( pDocShell )
     {
         pDocShell->GetDocument().AddUnoObject(*this);      // SfxModel is derived from SfxListener
@@ -466,7 +465,6 @@ ScModelObj::~ScModelObj()
 
 uno::Reference< cpo::uno::XAggregation> const & ScModelObj::GetFormatter()
 {
-    // pDocShell may be NULL if this is the base of a ScDocOptionsObj
     if ( !xNumberAgg.is() && pDocShell )
     {
         // setDelegator changes RefCount, so we'd better hold the reference ourselves

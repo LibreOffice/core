@@ -25,8 +25,31 @@
 #include <optuno.hxx>
 #include <miscuno.hxx>
 #include <docoptio.hxx>
+#include <unonames.hxx>
 
 using namespace com::sun::star;
+
+std::span<const SfxItemPropertyMapEntry> ScDocOptionsHelper::getPropertyMapEntries()
+{
+    static const SfxItemPropertyMapEntry aMap[] =
+    {
+        { SC_UNO_CALCASSHOWN,  PROP_UNO_CALCASSHOWN ,  cppu::UnoType<bool>::get(),          0, 0},
+        { SC_UNO_DEFTABSTOP,   PROP_UNO_DEFTABSTOP  ,  cppu::UnoType<sal_Int16>::get(),    0, 0},
+        { SC_UNO_IGNORECASE,   PROP_UNO_IGNORECASE  ,  cppu::UnoType<bool>::get(),          0, 0},
+        { SC_UNO_ITERENABLED,  PROP_UNO_ITERENABLED ,  cppu::UnoType<bool>::get(),          0, 0},
+        { SC_UNO_ITERCOUNT,    PROP_UNO_ITERCOUNT   ,  cppu::UnoType<sal_Int32>::get(),    0, 0},
+        { SC_UNO_ITEREPSILON,  PROP_UNO_ITEREPSILON ,  cppu::UnoType<double>::get(),       0, 0},
+        { SC_UNO_LOOKUPLABELS, PROP_UNO_LOOKUPLABELS,  cppu::UnoType<bool>::get(),          0, 0},
+        { SC_UNO_MATCHWHOLE,   PROP_UNO_MATCHWHOLE  ,  cppu::UnoType<bool>::get(),          0, 0},
+        { SC_UNO_NULLDATE,     PROP_UNO_NULLDATE    ,  cppu::UnoType<util::Date>::get(),   0, 0},
+        // SpreadsheetDocumentSettings supports "SpellOnline" so we must claim to support this here too
+        { SC_UNO_SPELLONLINE,  0 ,                     cppu::UnoType<bool>::get(),          0, 0},
+        { SC_UNO_STANDARDDEC,  PROP_UNO_STANDARDDEC ,  cppu::UnoType<sal_Int16>::get(),    0, 0},
+        { SC_UNO_REGEXENABLED, PROP_UNO_REGEXENABLED,  cppu::UnoType<bool>::get(),          0, 0},
+        { SC_UNO_WILDCARDSENABLED, PROP_UNO_WILDCARDSENABLED, cppu::UnoType<bool>::get(),  0, 0},
+    };
+    return aMap;
+}
 
 bool ScDocOptionsHelper::setPropertyValue( ScDocOptions& rOptions,
                 const SfxItemPropertyMap& rPropMap,
@@ -155,38 +178,6 @@ cpo::uno::Any ScDocOptionsHelper::getPropertyValue(
         break;
         default:;
     }
-    return aRet;
-}
-
-ScDocOptionsObj::ScDocOptionsObj( const ScDocOptions& rOpt ) :
-    ScModelObj( nullptr ),
-    aOptions( rOpt )
-{
-}
-
-ScDocOptionsObj::~ScDocOptionsObj()
-{
-}
-
-void ScDocOptionsObj::setPropertyValue(
-                        const OUString& aPropertyName, const cpo::uno::Any& aValue )
-{
-    SolarMutexGuard aGuard;
-
-    bool bDone = ScDocOptionsHelper::setPropertyValue( aOptions, GetPropertySet().getPropertyMap(), aPropertyName, aValue );
-
-    if (!bDone)
-        ScModelObj::setPropertyValue( aPropertyName, aValue );
-}
-
-cpo::uno::Any ScDocOptionsObj::getPropertyValue( const OUString& aPropertyName )
-{
-    SolarMutexGuard aGuard;
-
-    cpo::uno::Any aRet(ScDocOptionsHelper::getPropertyValue( aOptions, GetPropertySet().getPropertyMap(), aPropertyName ));
-    if ( !aRet.hasValue() )
-        aRet =  ScModelObj::getPropertyValue( aPropertyName );
-
     return aRet;
 }
 

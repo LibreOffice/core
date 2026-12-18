@@ -18,11 +18,13 @@
  */
 
 #include <comphelper/processfactory.hxx>
+#include <cppuhelper/implbase1.hxx>
 #include <i18nlangtag/languagetag.hxx>
 #include <utility>
 #include <vcl/svapp.hxx>
 #include <vcl/settings.hxx>
-#include <sfx2/objsh.hxx>
+#include <svl/itemprop.hxx>
+#include <svl/numuno.hxx>
 #include <unotools/charclass.hxx>
 #include <sal/log.hxx>
 #include <o3tl/string_view.hxx>
@@ -53,6 +55,7 @@
 #include <scmatrix.hxx>
 #include <formula/errorcodes.hxx>
 #include <formula/funcvarargs.h>
+#include <optuno.hxx>
 #include <optutil.hxx>
 #include <addincfg.hxx>
 #include <scmod.hxx>
@@ -62,6 +65,7 @@
 #include <formulaopt.hxx>
 #include <compiler.hxx>
 #include <document.hxx>
+#include <docoptio.hxx>
 #include <memory>
 
 using namespace com::sun::star;
@@ -1414,25 +1418,6 @@ ScAddInArgumentType ScUnoAddInCall::GetArgType( sal_Int32 nPos )
     return SC_ADDINARG_VALUE_OR_ARRAY;      //TODO: error code !!!!
 }
 
-bool ScUnoAddInCall::NeedsCaller() const
-{
-    return pFuncData && pFuncData->GetCallerPos() != SC_CALLERPOS_NONE;
-}
-
-void ScUnoAddInCall::SetCaller( const uno::Reference<cpo::uno::XInterface>& rInterface )
-{
-    xCaller = rInterface;
-}
-
-void ScUnoAddInCall::SetCallerFromObjectShell( const SfxObjectShell* pObjSh )
-{
-    if (pObjSh)
-    {
-        uno::Reference<cpo::uno::XInterface> xInt( pObjSh->GetBaseModel(), uno::UNO_QUERY );
-        SetCaller( xInt );
-    }
-}
-
 void ScUnoAddInCall::SetParam( sal_Int32 nPos, const cpo::uno::Any& rValue )
 {
     if ( !pFuncData )
@@ -1458,6 +1443,74 @@ void ScUnoAddInCall::SetParam( sal_Int32 nPos, const cpo::uno::Any& rValue )
     }
 }
 
+namespace
+{
+const SfxItemPropertyMap& getDocOptionsPropertyMap()
+{
+    static const SfxItemPropertyMap aMap(ScDocOptionsHelper::getPropertyMapEntries());
+    return aMap;
+}
+
+/** Give an add-in function the settings and the number formats of its document. */
+class AddInCaller final
+    : public cppu::AggImplInheritanceHelper1<SvNumberFormatsSupplierObj, beans::XPropertySet>
+{
+    ScDocOptions maOptions;
+
+public:
+    explicit AddInCaller(const ScDocument& rDoc)
+        : AggImplInheritanceHelper1(rDoc.GetFormatTable())
+        , maOptions(rDoc.GetDocOptions())
+    {
+    }
+
+    // XPropertySet
+    virtual uno::Reference<beans::XPropertySetInfo> getPropertySetInfo() override
+    {
+        return new SfxItemPropertySetInfo(getDocOptionsPropertyMap());
+    }
+
+    virtual void setPropertyValue(const OUString& rName, const uno::Any& rValue) override
+    {
+        const SfxItemPropertyMap& rMap = getDocOptionsPropertyMap();
+        if (!rMap.hasPropertyByName(rName))
+            throw beans::UnknownPropertyException(rName);
+
+        // Change the copy only, as the document is not to be changed from here.
+        ScDocOptionsHelper::setPropertyValue(maOptions, rMap, rName, rValue);
+    }
+
+    virtual uno::Any getPropertyValue(const OUString& rName) override
+    {
+        const SfxItemPropertyMap& rMap = getDocOptionsPropertyMap();
+        if (!rMap.hasPropertyByName(rName))
+            throw beans::UnknownPropertyException(rName);
+
+        return ScDocOptionsHelper::getPropertyValue(maOptions, rMap, rName);
+    }
+
+    virtual void addPropertyChangeListener(
+        const OUString&, const uno::Reference<beans::XPropertyChangeListener>&) override
+    {
+    }
+
+    virtual void removePropertyChangeListener(
+        const OUString&, const uno::Reference<beans::XPropertyChangeListener>&) override
+    {
+    }
+
+    virtual void addVetoableChangeListener(
+        const OUString&, const uno::Reference<beans::XVetoableChangeListener>&) override
+    {
+    }
+
+    virtual void removeVetoableChangeListener(
+        const OUString&, const uno::Reference<beans::XVetoableChangeListener>&) override
+    {
+    }
+};
+}
+
 void ScUnoAddInCall::ExecuteCall()
 {
     if ( !pFuncData )
@@ -1476,8 +1529,9 @@ void ScUnoAddInCall::ExecuteCall()
 
     if ( pFuncData->GetCallerPos() != SC_CALLERPOS_NONE )
     {
+        rtl::Reference<AddInCaller> xCaller = new AddInCaller(mrDoc);
         cpo::uno::Any aCallerAny;
-        aCallerAny <<= xCaller;
+        aCallerAny <<= uno::Reference<beans::XPropertySet>(xCaller);
 
         sal_Int32 nUserLen = aArgs.getLength();
         sal_Int32 nCallPos = pFuncData->GetCallerPos();
@@ -1496,6 +1550,9 @@ void ScUnoAddInCall::ExecuteCall()
         std::copy(std::next(std::cbegin(aArgs), nCallPos), std::cend(aArgs), std::next(pDest));
 
         ExecuteCallWithArgs( aRealArgs );
+
+        // Detach the formatter of the document, as the add-in may keep the caller.
+        xCaller->SetNumberFormatter(nullptr);
     }
     else
         ExecuteCallWithArgs( aArgs );

@@ -52,12 +52,10 @@
 #include <addincol.hxx>
 #include <document.hxx>
 #include <dociter.hxx>
-#include <docsh.hxx>
 #include <docoptio.hxx>
 #include <scmatrix.hxx>
 #include <adiasync.hxx>
 #include <cellsuno.hxx>
-#include <optuno.hxx>
 #include <rangeseq.hxx>
 #include <addinlis.hxx>
 #include <jumpmatrix.hxx>
@@ -3152,19 +3150,6 @@ void ScInterpreter::ScExternal()
 
         if ( !aCall.ValidParamCount() )
             SetError( FormulaError::IllegalParameter );
-
-        if ( aCall.NeedsCaller() && GetError() == FormulaError::NONE )
-        {
-            ScDocShell* pShell = mrDoc.GetDocumentShell();
-            if (pShell)
-                aCall.SetCallerFromObjectShell( pShell );
-            else
-            {
-                // use temporary model object (without document) to supply options
-                aCall.SetCaller( static_cast<beans::XPropertySet*>(
-                                    new ScDocOptionsObj( mrDoc.GetDocOptions() ) ) );
-            }
-        }
 
         short nPar = nParamCount;
         while ( nPar > 0 && GetError() == FormulaError::NONE )

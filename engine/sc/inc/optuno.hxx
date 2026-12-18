@@ -19,8 +19,13 @@
 
 #pragma once
 
-#include "docuno.hxx"
-#include "docoptio.hxx"
+#include <span>
+#include <string_view>
+
+#include <cpo/uno/Any.h>
+#include <svl/itemprop.hxx>
+
+class ScDocOptions;
 
 #define PROP_UNO_CALCASSHOWN    1
 #define PROP_UNO_DEFTABSTOP     2
@@ -38,6 +43,8 @@
 class ScDocOptionsHelper
 {
 public:
+    static std::span<const SfxItemPropertyMapEntry> getPropertyMapEntries();
+
     static bool setPropertyValue( ScDocOptions& rOptions,
                                     const SfxItemPropertyMap& rPropMap,
                                     std::u16string_view aPropertyName,
@@ -46,25 +53,6 @@ public:
                                     const ScDocOptions& rOptions,
                                     const SfxItemPropertyMap& rPropMap,
                                     std::u16string_view PropertyName );
-};
-
-//  empty doc object to supply only doc options
-
-class ScDocOptionsObj final : public ScModelObj
-{
-private:
-    ScDocOptions    aOptions;
-
-public:
-                            ScDocOptionsObj( const ScDocOptions& rOpt );
-    virtual                 ~ScDocOptionsObj() override;
-
-    // get/setPropertyValue override to used stored options instead of document
-
-    virtual void   setPropertyValue( const OUString& aPropertyName,
-                                    const cpo::uno::Any& aValue ) override;
-    virtual cpo::uno::Any getPropertyValue(
-                                    const OUString& PropertyName ) override;
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
