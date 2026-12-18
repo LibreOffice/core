@@ -1556,6 +1556,12 @@ fi
 AC_SUBST(WARNING_CXXFLAGS)
 CXXFLAGS="$CXXFLAGS $WARNING_CXXFLAGS"
 
+# Clang 20 and older ignore a pragma that turns on the thread safety analysis, so the warning has
+# to be on in the command line.
+if test "$cxx_clang" = true; then
+    CXXFLAGS="$CXXFLAGS -Wthread-safety-analysis"
+fi
+
 CFLAGS="$CFLAGS -Wall -Wextra"
 
 AC_MSG_CHECKING([whether to use extra compiler hardening flags])
