@@ -188,6 +188,69 @@ CPPUNIT_TEST_FIXTURE(RtfTest, testMergedPasteParaBullet)
                          aEditEngine.GetParaAttribs(2).Get(EE_PARA_OUTLLEVEL).GetValue());
 }
 
+CPPUNIT_TEST_FIXTURE(RtfTest, testMergedPasteParaNestedBullet)
+{
+    // Given an editeng document whose destination paragraph is at bullet
+    // depth 0, switched to merged-paste mode:
+    EditEngine aEditEngine(mpItemPool.get());
+    auto pDestAttrs = std::make_shared<SfxItemSet>(aEditEngine.GetEmptyItemSet());
+    pDestAttrs->Put(SfxInt16Item(EE_PARA_OUTLLEVEL, 0));
+    aEditEngine.SetParaAttribs(0, *pDestAttrs);
+    aEditEngine.SetInMergedPaste(true);
+    aEditEngine.SetMergedPasteDestParaAttrs(pDestAttrs);
+
+    // When importing an RTF with three paragraphs at outline levels 0, 1 and 2:
+    SvFileStream aStream(
+        m_directories.getURLFromSrc(u"/editeng/qa/rtf/data/merged-paste-para-nested-bullet.rtf"),
+        StreamMode::READ);
+    aEditEngine.Read(aStream, u""_ustr, EETextFormat::Rtf);
+
+    // Then make sure the levels reach the destination shifted by the paste
+    // position's level 0, i.e. unchanged:
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(3), aEditEngine.GetParagraphCount());
+    CPPUNIT_ASSERT_EQUAL(sal_Int16(0),
+                         aEditEngine.GetParaAttribs(0).Get(EE_PARA_OUTLLEVEL).GetValue());
+    // Without the accompanying fix in place, this test would have failed with:
+    // - Expected: 1
+    // - Actual  : 0
+    // i.e. the middle paragraph's level was the same as the first paragraph's level.
+    CPPUNIT_ASSERT_EQUAL(sal_Int16(1),
+                         aEditEngine.GetParaAttribs(1).Get(EE_PARA_OUTLLEVEL).GetValue());
+    CPPUNIT_ASSERT_EQUAL(sal_Int16(2),
+                         aEditEngine.GetParaAttribs(2).Get(EE_PARA_OUTLLEVEL).GetValue());
+}
+
+CPPUNIT_TEST_FIXTURE(RtfTest, testMergedPasteParaReshiftDestLevel1)
+{
+    // Given an editeng document whose destination paragraph is at outline
+    // level 1, switched to merged-paste mode:
+    EditEngine aEditEngine(mpItemPool.get());
+    auto pDestAttrs = std::make_shared<SfxItemSet>(aEditEngine.GetEmptyItemSet());
+    pDestAttrs->Put(SfxInt16Item(EE_PARA_OUTLLEVEL, 1));
+    aEditEngine.SetParaAttribs(0, *pDestAttrs);
+    aEditEngine.SetInMergedPaste(true);
+    aEditEngine.SetMergedPasteDestParaAttrs(pDestAttrs);
+
+    // When the HTML/markdown parser does its ImpSetAttribs-style round-trip
+    // twice over the destination paragraph (each call merges the node's
+    // current attribs with new items and hands the merged set back to
+    // SetParaAttribs):
+    for (int i = 0; i < 2; ++i)
+    {
+        SfxItemSet aItems(aEditEngine.GetParaAttribs(0));
+        aEditEngine.SetParaAttribs(0, aItems);
+    }
+
+    // Then the outline level must not drift past the destination's level.
+    // Without the accompanying fix in place, this test would have failed with:
+    // - Expected: 1
+    // - Actual  : 3
+    // i.e. each round-trip reshifted the already-shifted value, so the level
+    // climbed by 1 on every pass.
+    CPPUNIT_ASSERT_EQUAL(sal_Int16(1),
+                         aEditEngine.GetParaAttribs(0).Get(EE_PARA_OUTLLEVEL).GetValue());
+}
+
 CPPUNIT_TEST_FIXTURE(RtfTest, testMergedPasteHyperlink)
 {
     // Given an empty editeng document in merged-paste mode:

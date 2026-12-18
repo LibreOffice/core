@@ -561,11 +561,10 @@ void ImpEditEngine::FilterMergedPasteParaItems(SfxItemSet& rSet,
                     continue;
                 }
 
-                // If the paragraph already carries a direct outline level, leave it alone to make
-                // sure we don't shift multiple times.
-                if (pCurrentHard
-                    && pCurrentHard->GetItemState(EE_PARA_OUTLLEVEL, false)
-                           == SfxItemState::SET)
+                // If no destination and no source outline level exists, we're done.
+                const SfxInt16Item* pSrcLevel
+                    = rSet.GetItem<SfxInt16Item>(EE_PARA_OUTLLEVEL, false);
+                if (!pCurrentHard && !pSrcLevel)
                 {
                     continue;
                 }
@@ -577,9 +576,18 @@ void ImpEditEngine::FilterMergedPasteParaItems(SfxItemSet& rSet,
                     continue;
                 }
 
-                const SfxInt16Item* pSrcLevel
-                    = rSet.GetItem<SfxInt16Item>(EE_PARA_OUTLLEVEL, false);
-                sal_Int16 nSrc = pSrcLevel ? pSrcLevel->GetValue() : sal_Int16(-1);
+                // If the source level matches the paragraph's current level, this paragraph has
+                // already been shifted: keep what the paragraph already has.
+                const SfxInt16Item* pCurrentLevel = pCurrentHard ?
+                    pCurrentHard->GetItem<SfxInt16Item>(EE_PARA_OUTLLEVEL, false) : nullptr;
+                if (pSrcLevel && pCurrentLevel && pSrcLevel->GetValue() ==
+                        pCurrentLevel->GetValue())
+                {
+                    continue;
+                }
+
+                // Shift the source level by the destination level.
+                sal_Int16 nSrc = pSrcLevel ? pSrcLevel->GetValue() : sal_Int16(0);
                 sal_Int16 nSrcLevel = std::max<sal_Int16>(nSrc, 0);
                 sal_Int16 nShifted
                     = std::min<sal_Int16>(nSrcLevel + pDestLevel->GetValue(), SVX_MAX_NUM - 1);
