@@ -129,10 +129,14 @@
               <object class="GtkPaned" id="paned1">
                 <property name="visible">True</property>
                 <property name="can-focus">True</property>
+                <property name="margin-top">6</property>
+                <property name="wide-handle">True</property>
                 <child>
                   <object class="GtkNotebook" id="tabcontrol">
                     <property name="visible">True</property>
                     <property name="can-focus">True</property>
+                    <property name="margin-start">6</property>
+                    <property name="margin-end">6</property>
                     <property name="hexpand">True</property>
                     <property name="vexpand">True</property>
                     <property name="enable-popup">True</property>
@@ -190,6 +194,9 @@
                   <object class="GtkBox" id="box3">
                     <property name="visible">True</property>
                     <property name="can-focus">False</property>
+                    <property name="margin-start">6</property>
+                    <property name="margin-end">6</property>
+                    <property name="hexpand">True</property>
                     <property name="vexpand">True</property>
                     <property name="orientation">vertical</property>
                     <property name="spacing">6</property>
@@ -331,8 +338,6 @@
                             </child>
                           </object>
                           <packing>
-                            <property name="expand">False</property>
-                            <property name="fill">True</property>
                             <property name="left-attach">0</property>
                             <property name="top-attach">0</property>
                           </packing>
@@ -475,7 +480,7 @@
                   </object>
                   <packing>
                     <property name="resize">True</property>
-                    <property name="shrink">True</property>
+                    <property name="shrink">False</property>
                   </packing>
                 </child>
               </object>
