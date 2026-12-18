@@ -3,8 +3,8 @@ msgstr ""
 "Project-Id-Version: coolwsd 25.04.7.3\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-08 15:27+0200\n"
-"PO-Revision-Date: 2026-12-03 11:02+0000\n"
-"Last-Translator: Rob Pearson <rob.dunedin@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-15 12:52+0000\n"
+"Last-Translator: Stuart Swales <skswales@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United Kingdom) <https://hosted.weblate.org/projects/"
 "collabora-online/desktop-apps/collabora-office-macos-app/en_GB/>\n"
 "Language: en-GB\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.1.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 msgctxt "1UK-8n-QPP.title"
 msgid "Customize Toolbar…"
@@ -225,14 +225,9 @@ msgstr ""
 "administrator to allow that (client_document_loading.enable in coolwsd.xml)."
 
 #. Alert when a cloud account's address redirects elsewhere; %1$@ is the account's address, %2$@ the address it redirected to
-#, fuzzy, objc-format
-#| msgid ""
-#| "%1$@ redirected to %2$@, so the account was not opened. Only a redirect "
-#| "within the same site is followed."
+#, objc-format
 msgid "%1$@ redirected to %2$@, so the account was not opened."
-msgstr ""
-"%1$@ redirected to %2$@, so the account was not opened. Only a redirect "
-"within the same site is followed."
+msgstr "%1$@ redirected to %2$@, so the account was not opened."
 
 #. Notice above the server's own editor; %1$@ is the server's host name, %2$@ the name of this app
 #, objc-format
@@ -253,10 +248,8 @@ msgid "Account not opened"
 msgstr "Account not opened"
 
 #. Title of the alert when a cloud account window does not open an address in the browser
-#, fuzzy
-#| msgid "Account not opened"
 msgid "Address not opened"
-msgstr "Account not opened"
+msgstr "Address not opened"
 
 #. Folder access panel button
 msgid "Allow Access"
@@ -294,10 +287,8 @@ msgid "Details: %@"
 msgstr "Details: %@"
 
 #. Title of the alert when a cloud account window does not open a document in its editor frame
-#, fuzzy
-#| msgid "Account not opened"
 msgid "Document not opened"
-msgstr "Account not opened"
+msgstr "Document not opened"
 
 #. Button under the notice that says why the server's own editor is shown
 msgid "Don't show again"
@@ -318,7 +309,7 @@ msgstr ""
 
 #. Help menu
 msgid "Forum"
-msgstr ""
+msgstr "Forum"
 
 #. Help menu
 msgid "Keyboard Shortcuts"
@@ -378,11 +369,8 @@ msgid "Save Locally..."
 msgstr ""
 
 #. Help menu
-#, fuzzy
-#| msgctxt "snW-S8-Cw5.title"
-#| msgid "Show Toolbar"
 msgid "Show Tour"
-msgstr "Show Toolbar"
+msgstr "Show Tour"
 
 #. Title of the window for a sign-in at another site; %@ is the site's host name
 #, objc-format
@@ -488,10 +476,8 @@ msgid "View source revision"
 msgstr "View source revision"
 
 #. Title of the alert when a cloud account window refuses a new window
-#, fuzzy
-#| msgid "Account not opened"
 msgid "Window not opened"
-msgstr "Account not opened"
+msgstr "Window not opened"
 
 #. Name offered in the save panel for a file an extension made, when it has no name
 msgid "file"

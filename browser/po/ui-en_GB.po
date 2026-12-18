@@ -8,9 +8,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 19:31+0100\n"
-"PO-Revision-Date: 2026-12-13 19:24+0000\n"
-"Last-Translator: Cameron Bissell "
-"<camerondbissell@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-15 12:52+0000\n"
+"Last-Translator: Stuart Swales <skswales@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United Kingdom) <https://hosted.weblate.org/projects/"
 "collabora-online/collabora-ui/en_GB/>\n"
 "Language: en_GB\n"
@@ -8715,9 +8714,8 @@ msgid "Document recovered after a crash. Save to keep the recovered changes."
 msgstr ""
 
 #: src/control/Permission.js:1084
-#, fuzzy
 msgid "Document has been recovered"
-msgstr "Document has been changed"
+msgstr "Document has been recovered"
 
 #: src/control/Permission.js:1085
 msgid ""
