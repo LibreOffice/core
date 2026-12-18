@@ -8,8 +8,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 19:31+0100\n"
-"PO-Revision-Date: 2026-12-15 12:52+0000\n"
-"Last-Translator: Oliver Galvin <odg@riseup.net>\n"
+"PO-Revision-Date: 2026-12-16 15:21+0000\n"
+"Last-Translator: Andi Chandler <andibing@users.noreply.hosted.weblate.org>\n"
 "Language-Team: English (United Kingdom) <https://hosted.weblate.org/projects/"
 "collabora-online/collabora-ui/en_GB/>\n"
 "Language: en_GB\n"
@@ -8712,7 +8712,7 @@ msgstr ""
 
 #: src/control/Permission.js:984
 msgid "Document recovered after a crash. Save to keep the recovered changes."
-msgstr ""
+msgstr "Document recovered after a crash. Save to keep the recovered changes."
 
 #: src/control/Permission.js:1084
 msgid "Document has been recovered"
@@ -8723,6 +8723,8 @@ msgid ""
 "Document was recovered after a crash. What would you like to do with the "
 "recovered changes?"
 msgstr ""
+"Document was recovered after a crash. What would you like to do with the "
+"recovered changes?"
 
 #: src/control/Permission.js:1135
 msgid "Close without saving"
@@ -8955,7 +8957,7 @@ msgstr "Renaming..."
 
 #: src/control/Toolbar.js:339
 msgid "Document signing is disabled for remote documents."
-msgstr ""
+msgstr "Document signing is disabled for remote documents."
 
 #: src/control/Toolbar.js:976
 msgid "Unable to share"
@@ -9004,7 +9006,7 @@ msgstr "Reviewing"
 #. one
 #: src/control/jsdialog/Control.ContextMenu.ts:462
 msgid "Select Object"
-msgstr ""
+msgstr "Select Object"
 
 #: src/control/jsdialog/Control.ContextMenu.ts:537
 msgid "Save Image to Server"
@@ -9193,11 +9195,11 @@ msgstr "Insert Local Multimedia"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1797
 msgid "Record Camera..."
-msgstr ""
+msgstr "Record Camera..."
 
 #: src/control/jsdialog/Definitions.Menu.ts:1804
 msgid "Record Audio..."
-msgstr ""
+msgstr "Record Audio..."
 
 #: src/control/jsdialog/Definitions.Menu.ts:1814
 msgid "Compare Local Document"
@@ -9205,7 +9207,7 @@ msgstr "Compare Local Document"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1818
 msgid "Comparison Options..."
-msgstr ""
+msgstr "Comparison Options..."
 
 #: src/control/jsdialog/Definitions.Menu.ts:1822
 msgid "Very Tight"
@@ -9389,19 +9391,19 @@ msgstr "Watermark"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2497
 msgid "To Only Curves"
-msgstr ""
+msgstr "To Only Curves"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2503
 msgid "To Areas"
-msgstr ""
+msgstr "To Areas"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2509
 msgid "To Only Lines"
-msgstr ""
+msgstr "To Only Lines"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2521
 msgid "To Lines and Curves"
-msgstr ""
+msgstr "To Lines and Curves"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2538
 msgid "Eliminate Points"
@@ -9813,6 +9815,7 @@ msgstr "Allow"
 msgid ""
 "A copy was saved as {filename}. This window still shows the remote document."
 msgstr ""
+"A copy was saved as {filename}. This window still shows the remote document."
 
 #: src/app/Socket.ts:2266
 msgid "Server is now reachable. We have to refresh the page now."
@@ -9859,6 +9862,8 @@ msgid ""
 "Document has been changed in storage, so it was reloaded with the new "
 "version."
 msgstr ""
+"Document has been changed in storage, so it was reloaded with the new "
+"version."
 
 #: src/app/Socket.ts:2732
 msgid ""
@@ -10026,7 +10031,7 @@ msgstr ""
 
 #: src/errormessages.ts:35
 msgid "You do not have access to this document."
-msgstr ""
+msgstr "You do not have access to this document."
 
 #: src/errormessages.ts:37
 msgid ""
@@ -10431,11 +10436,11 @@ msgstr "No Comments"
 
 #: src/main.js:347
 msgid "Not connected. Your changes are kept on this computer."
-msgstr ""
+msgstr "Not connected. Your changes are kept on this computer."
 
 #: src/main.js:368
 msgid "Reconnect"
-msgstr ""
+msgstr "Reconnect"
 
 #: src/main.js:774
 msgid "Warning! The browser you are using is not supported."
@@ -10481,7 +10486,7 @@ msgstr ""
 
 #: src/map/Clipboard.js:1743
 msgid "In a cloud document, paste with these keyboard shortcuts:"
-msgstr ""
+msgstr "In a cloud document, paste with these keyboard shortcuts:"
 
 #: src/map/Clipboard.js:1744
 msgid ""
@@ -10509,7 +10514,7 @@ msgstr "Cancel paste special"
 
 #: src/map/Clipboard.js:1834
 msgid "In a cloud document, paste with the keyboard"
-msgstr ""
+msgstr "In a cloud document, paste with the keyboard"
 
 #: src/map/Clipboard.js:1835
 msgid "Your browser has very limited access to the clipboard"
@@ -10818,7 +10823,7 @@ msgstr "Click to exit presentation..."
 
 #: src/slideshow/SlideShowPresenter.ts:307
 msgid "%1 is presenting"
-msgstr ""
+msgstr "%1 is presenting"
 
 #: src/slideshow/SlideShowPresenter.ts:1000
 msgid "You are on the first slide"
@@ -10974,7 +10979,7 @@ msgstr "Welcome to Presentation"
 
 #: introdocs/introdocs.js:21 introdocs/introdocs.js:24
 msgid "Welcome to Text"
-msgstr ""
+msgstr "Welcome to Text"
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
 msgid "Collabora Office Welcome"
