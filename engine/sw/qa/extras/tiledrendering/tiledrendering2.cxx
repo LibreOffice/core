@@ -8454,7 +8454,7 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testTdf174835HideLastSection)
     Scheduler::ProcessEventsToIdle();
     auto pPage = static_cast<SwPageFrame*>(pWrtShell->GetLayout()->GetLower());
     const SwFrame* pSectionFrame = pPage->FindBodyCont()->Lower()->GetNext();
-    CPPUNIT_ASSERT(pSectionFrame->IsSctFrame());
+    CPPUNIT_ASSERT(pSectionFrame->IsSectionFrame());
     CPPUNIT_ASSERT_GREATER(SwTwips(0), pSectionFrame->getFrameArea().Height());
     vcl::Region aUninvalidated(pSectionFrame->getFrameArea().SVRect());
     m_aInvalidationList.clear();
