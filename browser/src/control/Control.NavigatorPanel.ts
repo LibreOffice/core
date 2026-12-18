@@ -33,6 +33,8 @@ class NavigatorPanel extends SidebarBase {
 	// Enter on the search field re-runs the search instead of stepping through
 	// possibly stale results.
 	searchResultsStale: boolean = false;
+	// The tab that the panel selects when the navigator opens next, or null for the usual tab.
+	tabOnNavigatorOpen: string | null = null;
 
 	constructor(map: any) {
 		super(map, SidebarType.Navigator);
@@ -404,6 +406,7 @@ class NavigatorPanel extends SidebarBase {
 		this.container.replaceChildren();
 
 		if (navigatorData.action === 'close') {
+			this.tabOnNavigatorOpen = null;
 			this.closeSidebar();
 			// The keyboard focus in the navigator goes back to the document, so typing and the
 			// shortcuts work again once the navigator is gone.
@@ -427,7 +430,10 @@ class NavigatorPanel extends SidebarBase {
 			this.showNavigationPanel(false);
 			this.navigatorDockWrapper.style.display = '';
 			app.showNavigator = true;
-			if (
+			if (this.tabOnNavigatorOpen) {
+				this.switchNavigationTab(this.tabOnNavigatorOpen);
+				this.tabOnNavigatorOpen = null;
+			} else if (
 				app.map.isPresentationOrDrawing() &&
 				!this.isNavigationPanelVisible()
 			) {
@@ -629,6 +635,40 @@ class NavigatorPanel extends SidebarBase {
 
 	isNavigationPanelVisible(): boolean {
 		return this.navigationPanel.classList.contains('visible');
+	}
+
+	// The navigator shortcut hides the panel as its close button does, and shows it again on the
+	// tab that it showed then, as that tab stays selected meanwhile. The panel takes the focus when
+	// it shows, and the document gets it back when the panel hides with the focus in it.
+	toggleFromShortcut() {
+		if (this.isNavigationPanelVisible()) {
+			const focusInPanel = this.navigationPanel.contains(
+				document.activeElement,
+			);
+			this.closePanel();
+			if (focusInPanel) app.map.focus();
+			return;
+		}
+
+		const selected = this.navigationPanel.querySelector(
+			'.navigation-tabs .tab.selected',
+		);
+		const tab = selected ? selected.id : 'tab-navigator';
+		if (tab === 'tab-slide-sorter') {
+			this.showSlideSorter(false);
+		} else if (
+			(tab === 'tab-navigator' || tab === 'tab-master') &&
+			!app.showNavigator
+		) {
+			// The navigator takes the focus when the engine has opened it.
+			this.tabOnNavigatorOpen = tab;
+			app.map.sendUnoCommand('.uno:Navigator?Navigator:bool=true');
+			return;
+		} else {
+			this.showNavigationPanel(false);
+			this.switchNavigationTab(tab);
+		}
+		this.focusNavigatorOnShow();
 	}
 
 	// Opens the panel on the slide list of a presentation or drawing. The panel

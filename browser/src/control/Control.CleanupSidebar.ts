@@ -1435,6 +1435,11 @@ class CleanupSidebar extends SidebarBase {
 		) as HTMLDivElement;
 	}
 
+	/// Whether the deck fills the dock.
+	public isShown(): boolean {
+		return this.shown;
+	}
+
 	/// Turns the deck on or off. Once the dock holds the deck, the panel asks the kit
 	/// for the state of the run.
 	public toggle(): void {

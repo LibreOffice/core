@@ -24,6 +24,12 @@ function isMacCtrlKey (e: KeyboardEvent) {
         return false;
 }
 
+// True if the engine gives the UNO command this shortcut in the document type and UI language at
+// hand. The shortcut is written the way the engine writes it, as in 'Ctrl+Shift+F5'.
+function isEngineShortcut(command: string, shortcut: string): boolean {
+    return JSDialog.ShortcutsUtil.getEngineShortcut(command) === shortcut;
+}
+
 enum Mod {
     NONE    = 0,
     CTRL    = 1,
@@ -470,6 +476,17 @@ keyboardShortcuts.definitions.set('default', new Array<ShortcutDescriptor>(
 
     new ShortcutDescriptor({ eventType: 'keydown', modifier: Mod.CTRL | Mod.SHIFT, key: 'E', dispatchAction: 'switchtoedit', viewType: ViewType.ReadOnly, showViewModeAttention: false }),
 
+    // The navigator and the sidebar take the focus when they open. Their shortcuts work wherever
+    // the focus is, so that the same shortcut pressed again brings the panel back as it was. Each
+    // shortcut applies where the engine gives the command that key, which depends on the
+    // document type and on the language. The navigator is for reading too.
+    new ShortcutDescriptor({ eventType: 'keydown', key: 'F5', dispatchAction: 'togglenavigator',
+        condition: () => isEngineShortcut('.uno:Navigator', 'F5') }),
+    new ShortcutDescriptor({ eventType: 'keydown', modifier: Mod.CTRL | Mod.SHIFT, key: 'F5', dispatchAction: 'togglenavigator',
+        condition: () => isEngineShortcut('.uno:Navigator', 'Ctrl+Shift+F5') }),
+    new ShortcutDescriptor({ eventType: 'keydown', modifier: Mod.CTRL, key: 'F5', dispatchAction: 'togglesidebar', viewType: ViewType.Edit,
+        condition: () => isEngineShortcut('.uno:Sidebar', 'Ctrl+F5') }),
+
     /*
         Disable multi-sheet selection shortcuts in Calc.
         Disable F2 in Writer, formula bar is unsupported, and messes with further input.
@@ -528,10 +545,6 @@ keyboardShortcuts.definitions.set('default', new Array<ShortcutDescriptor>(
         unoAction: '.uno:GraphicDialog' }),
     new ShortcutDescriptor({ docType: 'text', eventType: 'keydown', modifier: Mod.SHIFT, key: 'F4',
         unoAction: '.uno:JumpToNextFrame' }),
-    // F5 shows and hides the navigator wherever the focus is, also in the navigator, which takes
-    // the focus when it opens. The navigator is for reading too.
-    new ShortcutDescriptor({ docType: 'text', eventType: 'keydown', key: 'F5',
-        unoAction: '.uno:Navigator', showViewModeAttention: false }),
 
     // Impress.
     new ShortcutDescriptor({ docType: 'presentation', eventType: 'keydown', key: 'F5', dispatchAction: 'presentation' }),

@@ -22,6 +22,9 @@ declare var JSDialog: any;
 
 class Dispatcher {
 	private actionsMap: any = {};
+	// The action that shows again the deck that the sidebar shortcut hid, or null.
+	private deckToShowAgain: string | null = null;
+	private forgetsDeckToShowAgain = false;
 
 	// The document's dispatcher, or a global one before the document has loaded.
 	public static current(): Dispatcher {
@@ -441,6 +444,34 @@ class Dispatcher {
 			app.map.uiManager.toggleRuler();
 		};
 
+		this.actionsMap['togglenavigator'] = () => {
+			app.map.navigator?.toggleFromShortcut();
+		};
+
+		// The sidebar shortcut hides the deck that fills the dock, and shows it again. A deck of the
+		// engine shows again on the deck that the engine showed last. The Transitions, Animations,
+		// and Cleanup decks are built here, and each of them opens and closes with its own action,
+		// which shows it again until another deck fills the dock.
+		this.actionsMap['togglesidebar'] = () => {
+			const sidebar = app.map.sidebar;
+			if (!sidebar) return;
+			const clientDeck = this.clientDeckInDock();
+			if (sidebar.isVisible()) {
+				this.deckToShowAgain = null;
+				app.socket.sendMessage('uno .uno:SidebarHide');
+			} else if (clientDeck) {
+				this.dispatch(clientDeck);
+				this.rememberDeckToShowAgain(clientDeck);
+			} else if (this.deckToShowAgain) {
+				const deck = this.deckToShowAgain;
+				this.deckToShowAgain = null;
+				this.dispatch(deck);
+			} else {
+				sidebar.noteShowRequest();
+				app.socket.sendMessage('uno .uno:SidebarShow');
+			}
+		};
+
 		this.actionsMap['showstylelistdeck'] = () => {
 			app.map.uiManager.showStyleListDeck();
 		};
@@ -486,6 +517,27 @@ class Dispatcher {
 	// Move keyboard focus into the the notebookbar (or the menubar when
 	// the classic interface is in use). Returns false when there is
 	// nothing to focus.
+	// The action of the deck built in the client that fills the sidebar dock, or null.
+	private clientDeckInDock(): string | null {
+		const panels = app.map.sidebarFromNotebookbar;
+		if (panels?.isShowingDeck(NotebookbarBasedSidebarId.Transitions))
+			return 'transitiondeck';
+		if (panels?.isShowingDeck(NotebookbarBasedSidebarId.Animations))
+			return 'animationdeck';
+		if (app.map.cleanupSidebar?.isShown()) return 'cleanupdeck';
+		return null;
+	}
+
+	// Notes the action that shows a deck again, which holds until another deck fills the dock.
+	private rememberDeckToShowAgain(deck: string) {
+		this.deckToShowAgain = deck;
+		if (this.forgetsDeckToShowAgain) return;
+		this.forgetsDeckToShowAgain = true;
+		app.map.on('dockcontent', (e: { jsontype: string | null }) => {
+			if (e.jsontype) this.deckToShowAgain = null;
+		});
+	}
+
 	private focusTopBar(): boolean {
 		if (app.map.uiManager.getCurrentMode() === 'notebookbar') {
 			this.actionsMap['focustonotebookbar']();

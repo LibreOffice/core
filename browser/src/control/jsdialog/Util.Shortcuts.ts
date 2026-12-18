@@ -110,6 +110,15 @@ class ShortcutsUtil {
 	}
 
 	/**
+	 * The shortcut of a UNO command in the document type and UI language at
+	 * hand, as the engine writes it, such as 'Ctrl+Shift+F5'. Undefined if the
+	 * command has none there.
+	 */
+	public getEngineShortcut(command: string): string | undefined {
+		return this.map().get(command) || undefined;
+	}
+
+	/**
 	 * Returns the text with appended shortcut for a given text and UNO Command.
 	 * @param {string} text - The text to localize.
 	 * @param {string} shortcut - The shortcut to localize.

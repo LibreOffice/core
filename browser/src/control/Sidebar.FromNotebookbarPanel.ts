@@ -98,7 +98,7 @@ class SidebarFromNotebookbarPanel extends Sidebar {
 	}
 
 	/// tells whether the given panel deck currently fills the sidebar dock
-	private isShowingDeck(id: NotebookbarBasedSidebarId): boolean {
+	public isShowingDeck(id: NotebookbarBasedSidebarId): boolean {
 		return (
 			this.wrapper.classList.contains('visible') &&
 			!this.wrapper.classList.contains('coreBased') &&
