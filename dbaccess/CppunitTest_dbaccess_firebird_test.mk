@@ -53,7 +53,9 @@ $(eval $(call gb_CppunitTest_use_components,dbaccess_firebird_test,\
     dbaccess/util/dba \
     dbaccess/source/filter/xml/dbaxml \
     dbaccess/util/dbu \
+    dbaccess/util/sdbt \
     filter/source/config/cache/filterconfig1 \
+    forms/util/frm \
     framework/util/fwk \
     i18npool/util/i18npool \
     linguistic/source/lng \
