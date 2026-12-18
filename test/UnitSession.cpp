@@ -623,7 +623,14 @@ UnitBase::TestResult UnitSession::testGetMetrics()
                                               "document_all_views_all_count_min",
                                               "document_all_views_all_count_max",
                                               "save_errors_bgsave",
-                                              "save_errors_upload{result=\"failed\"}" };
+                                              "save_errors_upload{result=\"failed\"}",
+                                              "global_memory_cleanup_threshold_bytes",
+                                              "memory_cleanup_pass_count",
+                                              "memory_cleanup_close_count",
+                                              "memory_cleanup_save_count",
+                                              "memory_cleanup_too_few_documents_count",
+                                              "document_modified_count",
+                                              "document_idle_count{over_seconds=\"60\"}" };
 
     TST_LOG("Test: " << testname);
     try

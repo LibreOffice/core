@@ -33,6 +33,7 @@
 #include <Poco/JSON/Array.h>
 #include <Poco/JSON/Object.h>
 
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <csignal>
@@ -1125,6 +1126,9 @@ private:
 
 struct DocumentAggregateStats final
 {
+    /// The idle times, in seconds, that the open documents are counted against.
+    static constexpr std::array<std::time_t, 3> IdleThresholds{ 60, 600, 3600 };
+
     DocumentAggregateStats()
     : _resConsCount(0), _resConsAbortCount(0), _resConsAbortPendingCount(0)
     {}
@@ -1144,6 +1148,19 @@ struct DocumentAggregateStats final
         //View load duration
         for (const auto& v : d.getViews())
             _viewLoadDuration.Update(v.second.getLoadDuration().count(), active);
+
+        if (active)
+        {
+            if (d.getModifiedStatus())
+                ++_modifiedCount;
+
+            const std::time_t idleTime = d.getIdleTime();
+            for (std::size_t i = 0; i < IdleThresholds.size(); ++i)
+            {
+                if (idleTime > IdleThresholds[i])
+                    ++_idleCounts[i];
+            }
+        }
 
         if (d.getBadBehaviorDetectionTime())
         {
@@ -1173,6 +1190,11 @@ struct DocumentAggregateStats final
     int _resConsCount;
     int _resConsAbortCount;
     int _resConsAbortPendingCount;
+
+    /// The open documents with unsaved changes.
+    int _modifiedCount = 0;
+    /// The open documents idle for longer than each of IdleThresholds.
+    std::array<int, IdleThresholds.size()> _idleCounts{};
 };
 
 namespace {
@@ -1354,6 +1376,14 @@ void AdminModel::getMetrics(std::ostream& oss) const
     oss << "document_resource_consuming_count " << docStats._resConsCount << '\n';
     oss << "document_resource_consuming_abort_started_count " << docStats._resConsAbortPendingCount << '\n';
     oss << "document_resource_consuming_aborted_count " << docStats._resConsAbortCount << '\n';
+    oss << '\n';
+
+    oss << "document_modified_count " << docStats._modifiedCount << '\n';
+    for (std::size_t i = 0; i < DocumentAggregateStats::IdleThresholds.size(); ++i)
+    {
+        oss << "document_idle_count{over_seconds=\"" << DocumentAggregateStats::IdleThresholds[i]
+            << "\"} " << docStats._idleCounts[i] << '\n';
+    }
     oss << '\n';
 
     PrintDocActExpMetrics(oss, "views_all_count", "", docStats._viewsCount);

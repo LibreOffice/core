@@ -1121,6 +1121,12 @@ template <typename T> T clamp(const T& n, const T& lower, const T& upper)
 }
 } // namespace
 
+size_t Admin::getMemoryCleanupThresholdKb() const
+{
+    static const double memLimit = ConfigUtil::getConfigValue<double>("memproportion", 80.0);
+    return memLimit == 0.0 ? 0 : _totalAvailMemKb;
+}
+
 void Admin::triggerMemoryCleanup(const size_t totalMem)
 {
     // Trigger mem cleanup when we are consuming too much memory (as configured by sysadmin)
@@ -1149,6 +1155,8 @@ void Admin::triggerMemoryCleanup(const size_t totalMem)
         return;
     }
 
+    ++_memoryCleanupPassCount;
+
     // prepare document list sorted by most idle times
     const std::vector<DocBasicInfo> docList = _model.getDocumentsSortedByIdle();
 
@@ -1168,6 +1176,7 @@ void Admin::triggerMemoryCleanup(const size_t totalMem)
                     << doc.getDocKey() << "], Idletime: [" << doc.getIdleTime() << "] using "
                     << doc.getMem() << " KB - vs. memToFree " << memToFreeKb << " KB");
             COOLWSD::closeDocument(doc.getDocKey(), "oom");
+            ++_memoryCleanupCloseCount;
 
             memToFreeKb -= doc.getMem();
         }
@@ -1176,6 +1185,7 @@ void Admin::triggerMemoryCleanup(const size_t totalMem)
             // Save unsaved documents.
             LOG_DBG("Saving document: DocKey [" << doc.getDocKey() << ']');
             COOLWSD::autoSave(doc.getDocKey());
+            ++_memoryCleanupSaveCount;
 
             // Account for things that are saving in the same way
             // We don't want to allocate a lot of memory saving
@@ -1188,6 +1198,7 @@ void Admin::triggerMemoryCleanup(const size_t totalMem)
     }
     if (memToFreeKb > MinMemToFreeKB)
     {
+        ++_memoryCleanupTooFewDocsCount;
         LOG_WRN("OOM: failed to identify enough inactive documents to cleanup");
         // FIXME: perhaps we should then target the largest documents ...
     }
@@ -1401,6 +1412,15 @@ void Admin::getMetrics(std::ostream& metrics) const
     // headroom, so the free memory stops at 0.
     const size_t memFree = memUsed < memAvail ? memAvail - memUsed : 0;
     metrics << "global_memory_free_bytes " << memFree * 1024 << '\n';
+    metrics << "global_memory_cleanup_threshold_bytes " << getMemoryCleanupThresholdKb() * 1024
+            << '\n';
+    metrics << '\n';
+
+    metrics << "memory_cleanup_pass_count " << _memoryCleanupPassCount << '\n';
+    metrics << "memory_cleanup_close_count " << _memoryCleanupCloseCount << '\n';
+    metrics << "memory_cleanup_save_count " << _memoryCleanupSaveCount << '\n';
+    metrics << "memory_cleanup_too_few_documents_count " << _memoryCleanupTooFewDocsCount
+            << '\n';
     metrics << '\n';
 
     _model.getMetrics(metrics);

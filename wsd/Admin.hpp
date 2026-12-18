@@ -140,6 +140,10 @@ public:
     /// Takes into account the 'memproportion' property in config file to find the amount of memory
     /// available to us.
     size_t getTotalAvailableMemory() const { return _totalAvailMemKb; }
+
+    /// The memory use that starts the memory cleanup in KB, the available memory. Zero when the
+    /// cleanup is off.
+    size_t getMemoryCleanupThresholdKb() const;
     size_t getTotalCpuUsage() const;
     std::time_t getLastActivityTime() const;
 
@@ -277,6 +281,13 @@ private:
     size_t _totalAvailMemKb;
 
     std::atomic<size_t> _lastTotalMemory;
+
+    /// Counts since the start: the passes of the memory cleanup, the documents that it closed and
+    /// saved, and the passes that found too few documents.
+    uint64_t _memoryCleanupPassCount = 0;
+    uint64_t _memoryCleanupCloseCount = 0;
+    uint64_t _memoryCleanupSaveCount = 0;
+    uint64_t _memoryCleanupTooFewDocsCount = 0;
     mutable size_t _lastJiffies;
     uint64_t _lastSentCount;
     uint64_t _lastRecvCount;
