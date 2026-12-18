@@ -8,16 +8,16 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 19:31+0100\n"
-"PO-Revision-Date: 2026-12-11 13:00+0000\n"
+"PO-Revision-Date: 2026-12-12 16:52+0000\n"
 "Last-Translator: Besnik Bleta <besnik_b@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Albanian <https://hosted.weblate.org/projects/collabora-"
 "online/collabora-ui/sq/>\n"
-"Language: \n"
+"Language: sq\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.2.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -59,7 +59,7 @@ msgstr "Gjendje"
 
 #: admin/admin.strings.js:24
 msgid "Details"
-msgstr ""
+msgstr "Hollësi"
 
 #: admin/admin.strings.js:25 src/control/Control.ServerAuditDialog.ts:383
 msgid "No issues found"
@@ -507,7 +507,7 @@ msgstr "Gabim"
 
 #: admin/src/AdminSocketServerAudit.js:121
 msgid "Learn more"
-msgstr ""
+msgstr "Mësoni më tepër"
 
 #: admin/src/AdminSocketSettings.js:46
 msgid "Are you sure you want to shut down the server?"
@@ -535,17 +535,17 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:742
 msgid "Invalid request"
-msgstr ""
+msgstr "Kërkesë e pavlefshme"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:743
 #: src/control/Control.AIChatSidebar.ts:2916
 msgid "Invalid API key"
-msgstr ""
+msgstr "Kyçi API i pavlefshëm"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:744
 #: src/control/Control.AIChatSidebar.ts:2917
 msgid "API key lacks permissions"
-msgstr ""
+msgstr "Kyçit API i mungojnë leje"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:747
 msgid ""
@@ -561,12 +561,12 @@ msgstr ""
 #: admin/src/integrator/AdminIntegratorSettings.ts:750
 #: src/control/Control.AIChatSidebar.ts:2922
 msgid "API server error - try again later"
-msgstr ""
+msgstr "Gabim shërbyesi API - riprovoni më vonë"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:751
 #: src/control/Control.AIChatSidebar.ts:2923
 msgid "Service temporarily unavailable"
-msgstr ""
+msgstr "Shërbim përkohësisht jashtë funksionimi"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:824
 msgid "Signature Certificate"
@@ -613,11 +613,11 @@ msgstr "Mbarim kohe kërkese"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:839
 msgid "Client ID"
-msgstr ""
+msgstr "ID klienti"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:840
 msgid "Secret"
-msgstr ""
+msgstr "E fshehtë"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:843
 msgid "In-document Screen Reader"
@@ -637,7 +637,7 @@ msgstr "Mënyra e Errët"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:845
 msgid "Automatic Spell Checking"
-msgstr ""
+msgstr "Kontroll i Automatizuar Drejtshkrimi"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:846
 msgid "Use this server's zoom settings"
@@ -653,7 +653,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:849
 msgid "Smooth scrolling"
-msgstr ""
+msgstr "Rrëshqitje e butë"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:850
 msgid "Compact layout"
@@ -670,7 +670,7 @@ msgstr "Shfaq Vizore"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:853
 msgid "Show Formatting Marks"
-msgstr ""
+msgstr "Shfaq Shenja Formatimi"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:854
 #: src/control/Control.NotebookbarWriter.js:2479
@@ -760,7 +760,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:875
 msgid "Show Boundaries"
-msgstr ""
+msgstr "Shfaq Kufij"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:876
 #: src/control/Control.BackstageView.ts:1398
@@ -890,19 +890,19 @@ msgstr "Broshurë Nga e Majta në të Djathtë"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:912
 msgid "English"
-msgstr ""
+msgstr "Anglisht"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:913
 msgid "Hungarian"
-msgstr ""
+msgstr "Hungarisht"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:914
 msgid "Portuguese (Brazil)"
-msgstr ""
+msgstr "Portugalisht (Brazil)"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:915
 msgid "Russian"
-msgstr ""
+msgstr "Rusisht"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1697
 msgid "Invalid JSON file"
@@ -918,11 +918,11 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1714
 msgid "The file is larger than 512 KB."
-msgstr ""
+msgstr "Kartela është më e madhe se 512 KB."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1726
 msgid "The file is not a cloud provider list."
-msgstr ""
+msgstr "Kartela s’është listë shërbimesh në re."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1736
 msgid "Autotext"
@@ -982,7 +982,7 @@ msgstr "Ngarkoni Temë"
 #: src/control/Control.NotebookbarImpress.js:197
 #: src/control/Control.NotebookbarWriter.js:143
 msgid "Extensions"
-msgstr ""
+msgstr "Zgjerime"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1780
 msgid ""
@@ -996,7 +996,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1793
 msgid "Security policies"
-msgstr ""
+msgstr "Rregulla sigurie"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1795
 msgid ""
@@ -1010,7 +1010,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1807
 msgid "Cloud providers"
-msgstr ""
+msgstr "Shërbime re"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1809
 msgid ""
@@ -1180,6 +1180,8 @@ msgid ""
 "Credentials for the electronic signature service. They are shared by "
 "everyone on this server."
 msgstr ""
+"Kredenciale për shërbimin e nënshkrimit elektronik. Janë të dukshme për "
+"gjithkënd në këtë shërbyes."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3506
 #: admin/src/integrator/AdminIntegratorSettings.ts:6099
@@ -1187,7 +1189,7 @@ msgstr ""
 #: src/control/Control.VersionHistory.js:29
 #: src/control/Control.VersionHistory.js:30
 msgid "Version History"
-msgstr ""
+msgstr "Historik Versioni"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3510
 msgid ""
@@ -1197,11 +1199,11 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3520
 msgid "Keep versions of my documents"
-msgstr ""
+msgstr "Mbaj versione të dokumenteve të mi"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3548
 msgid "Maximum versions per document"
-msgstr ""
+msgstr "Maksimum versionesh për dokument"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3551
 msgid "Minutes between kept versions"
@@ -1218,11 +1220,11 @@ msgstr ""
 #: admin/src/integrator/AdminIntegratorSettings.ts:3575
 #: src/control/Control.VersionHistory.js:199
 msgid "in use for all documents."
-msgstr ""
+msgstr "në përdorim për krejt dokumentet."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3583
 msgid "Delete all versions"
-msgstr ""
+msgstr "Fshiji krejt versionet"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3584
 msgid "Delete all kept versions of all documents from this computer"
@@ -1253,7 +1255,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3703
 msgid "Document Signing Settings"
-msgstr ""
+msgstr "Rregullime Nënshkrimesh Dokumentesh"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3745
 #: admin/src/integrator/AdminIntegratorSettings.ts:3777
@@ -1275,7 +1277,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3758
 msgid "Use the AI provider set on the server"
-msgstr ""
+msgstr "Përdor shërbim IA të ujdisur te shërbyesi"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3808
 msgid "Providers"
@@ -1283,11 +1285,11 @@ msgstr "Shërbime"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3811
 msgid "Managed by your admin"
-msgstr ""
+msgstr "Administruar nga përgjegjësi juaj"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3817
 msgid "No providers added yet"
-msgstr ""
+msgstr "S’janë shtuar ende furnizues shërbimi"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3823
 msgid ""
@@ -1297,7 +1299,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3831
 msgid "Add provider..."
-msgstr ""
+msgstr "Shtoni furnizues shërbimi…"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3852
 msgid "Choose the AI provider to use for text and image generation."
@@ -1311,7 +1313,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4009
 msgid "seconds"
-msgstr ""
+msgstr "sekonda"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4018
 msgid "Text generation"
@@ -1332,7 +1334,7 @@ msgstr "p.sh."
 #: admin/src/integrator/AdminIntegratorSettings.ts:4252
 #: admin/src/integrator/AdminIntegratorSettings.ts:4468
 msgid "Leave empty if your server does not require one"
-msgstr ""
+msgstr "Lëreni të zbrazët, nëse shërbyesi juaj s’kërkon doemos një të tillë"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4087
 msgid ""
@@ -1351,7 +1353,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4467
 msgid "Required for this provider"
-msgstr ""
+msgstr "E domosdoshme për këtë furnizues shërbimi"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:4558
 msgid "Enter an API key for this provider to list its models."
@@ -1428,7 +1430,7 @@ msgstr ""
 #: admin/src/integrator/AdminIntegratorSettings.ts:5476
 #: src/control/backstage/CloudDialogs.tsx:173
 msgid "Server URL"
-msgstr ""
+msgstr "URL shërbyesi"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5113
 msgid "Username"
@@ -1437,39 +1439,39 @@ msgstr "Emër përdoruesi"
 #: admin/src/integrator/AdminIntegratorSettings.ts:5135
 #: admin/src/integrator/AdminIntegratorSettings.ts:5495
 msgid "Verify the server certificate"
-msgstr ""
+msgstr "Verifikoni dëshminë e shërbyesit"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5143
 msgid "Enabled on this server for: {0}"
-msgstr ""
+msgstr "E aktivizuar në këtë shërbyes për: {0}"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5158
 msgid "Checking level"
-msgstr ""
+msgstr "Shkallë kontrolli"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5161
 msgid "Single words"
-msgstr ""
+msgstr "Fjalë njëshe"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5162
 msgid "Spelling"
-msgstr ""
+msgstr "Drejtshkrim"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5163
 msgid "Spelling and grammar"
-msgstr ""
+msgstr "Drejtshkrim dhe gramatikë"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5173
 msgid "German spelling"
-msgstr ""
+msgstr "Drejtshkrim gjermanisht"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5175
 msgid "Duden recommendation"
-msgstr ""
+msgstr "Rekomandim Duden"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5176
 msgid "Conservative"
-msgstr ""
+msgstr "Konservativ"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5177
 msgid "Progressive"
@@ -1481,11 +1483,11 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5179
 msgid "Press agencies"
-msgstr ""
+msgstr "Agjenci shtypi"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5189
 msgid "Explanations"
-msgstr ""
+msgstr "Shpjegime"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5192
 #: src/control/Control.AIChatSidebar.ts:187
@@ -1503,23 +1505,23 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5204
 msgid "Correction profiles"
-msgstr ""
+msgstr "Profile ndreqjeje"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5214
 msgid "Dictionaries"
-msgstr ""
+msgstr "Fjalorë"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5221
 msgid "Foreign words with a German equivalent"
-msgstr ""
+msgstr "Fjalë të huaja me një të barasvlershëm gjermanisht"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5222
 msgid "Archaic words"
-msgstr ""
+msgstr "Fjalë arkaike"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5223
 msgid "Regional words"
-msgstr ""
+msgstr "Fjalë rajonale"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5224
 msgid "Colloquial and vulgar words"
@@ -1531,7 +1533,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5226
 msgid "Offensive wording"
-msgstr ""
+msgstr "E folur fyese"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5227
 msgid "Gender-inclusive wording"
@@ -1539,11 +1541,11 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5228
 msgid "Complex sentences"
-msgstr ""
+msgstr "Togfjalësh të ndërlikuar"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5250
 msgid "Style checks (German only)"
-msgstr ""
+msgstr "Kontrolle stili (vetëm për gjermanishten)"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5374
 msgid "Translation"
@@ -1557,39 +1559,39 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5391
 msgid "The first one that is set up"
-msgstr ""
+msgstr "Të parin që është ujdisur"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5413
 msgid "Translating with {0}."
-msgstr ""
+msgstr "Përkthim me {0}"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5414
 msgid "No provider is set up: the Translate command is not offered."
-msgstr ""
+msgstr "S’është ujdisur ndonjë shërbim; urdhri Përktheje nuk ofrohet."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5454
 msgid "API URL"
-msgstr ""
+msgstr "URL API"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5463
 msgid "Authentication key"
-msgstr ""
+msgstr "Kyç mirëfilltësimi"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5505
 msgid "Set up on this server."
-msgstr ""
+msgstr "Ujdiseni në këtë shërbyes."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5506
 msgid "Enabled on this server, but not set up."
-msgstr ""
+msgstr "E aktivizuar, por e paujdisur në këtë shërbyes."
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5564
 msgid "Use the default settings"
-msgstr ""
+msgstr "Përdor rregullimet parazgjedhje"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5565
 msgid "Use the settings set on the server"
-msgstr ""
+msgstr "Përdor rregullime të ujdisura te shërbyesi"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5573
 msgid "Your own settings are dropped when you save."
@@ -1598,7 +1600,7 @@ msgstr ""
 #: admin/src/integrator/AdminIntegratorSettings.ts:5627
 #: admin/src/integrator/AdminIntegratorSettings.ts:6323
 msgid "Enter {0}"
-msgstr ""
+msgstr "Jepni {0}"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5755
 msgid ""
@@ -1623,19 +1625,19 @@ msgstr "Ngarko Xcu"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:6391
 msgid "Delete {0}"
-msgstr ""
+msgstr "Fshije {0}"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:6454
 msgid "Reset to default {0}"
-msgstr ""
+msgstr "Riktheje {0} te parazgjedhjet"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:6458
 msgid "Are you sure you want to reset {0}?"
-msgstr ""
+msgstr "Jeni i sigurt se doni të rikthehet {0} te parazgjedhjet?"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:6478
 msgid "Save {0}"
-msgstr ""
+msgstr "Ruaje {0}"
 
 #: admin/src/integrator/WordBook.ts:117
 msgid "Standard dictionary"
@@ -1813,7 +1815,7 @@ msgstr "Kartelë HTML (.html)"
 
 #: src/app/ExportFormats.ts:72 src/app/ExportFormats.ts:84
 msgid "Markdown (.md)"
-msgstr ""
+msgstr "Markdown (.md)"
 
 #: src/app/ExportFormats.ts:90 src/control/Control.Menubar.ts:891
 #: src/control/Control.NotebookbarBuilder.js:439
@@ -1883,40 +1885,39 @@ msgstr "Figurë (.png)"
 
 #: src/app/HandleGroups.ts:2138
 msgid "Top Left"
-msgstr ""
+msgstr "Majtas Sipër"
 
 #: src/app/HandleGroups.ts:2139
 msgid "Top"
-msgstr ""
+msgstr "Sipër"
 
 #: src/app/HandleGroups.ts:2140
 msgid "Top Right"
-msgstr ""
+msgstr "Djathtas Sipër"
 
 #: src/app/HandleGroups.ts:2141 src/app/HandleGroups.ts:2283
 msgid "Left"
-msgstr ""
+msgstr "Majtas"
 
 #: src/app/HandleGroups.ts:2142
 msgid "Center"
-msgstr ""
+msgstr "Në Qendër"
 
 #: src/app/HandleGroups.ts:2143 src/app/HandleGroups.ts:2284
-#, fuzzy
 msgid "Right"
-msgstr "E çelët"
+msgstr "Djathtas"
 
 #: src/app/HandleGroups.ts:2144
 msgid "Bottom Left"
-msgstr ""
+msgstr "Majtas Poshtë"
 
 #: src/app/HandleGroups.ts:2145
 msgid "Bottom"
-msgstr ""
+msgstr "Në Fund"
 
 #: src/app/HandleGroups.ts:2146
 msgid "Bottom Right"
-msgstr ""
+msgstr "Djathtas Poshtë"
 
 #: src/app/HandleGroups.ts:2237
 msgid "Connector Entry Point"
@@ -1932,7 +1933,7 @@ msgstr ""
 
 #: src/app/HandleGroups.ts:2291
 msgid "Anchor"
-msgstr ""
+msgstr "Spirancë"
 
 #: src/app/HandleGroups.ts:2332
 msgid "Default connector entry points cannot be edited."
@@ -1962,11 +1963,11 @@ msgstr ""
 
 #: src/app/HandleGroups.ts:3217
 msgid "Smooth Transition"
-msgstr ""
+msgstr "Tranzicion i Butë"
 
 #: src/app/HandleGroups.ts:3224
 msgid "Symmetric Transition"
-msgstr ""
+msgstr "Tranzicion Simetrik"
 
 #: src/app/HandleGroups.ts:3233
 msgid "Split Path"
@@ -1986,11 +1987,11 @@ msgstr ""
 
 #: src/app/HandleGroups.ts:3860 src/control/jsdialog/Definitions.Menu.ts:2554
 msgid "Simplify Curves"
-msgstr ""
+msgstr "Thjeshtoji Lakoret"
 
 #: src/app/HandleGroups.ts:3866 src/control/jsdialog/Definitions.Menu.ts:2559
 msgid "Simplify All"
-msgstr ""
+msgstr "Thjeshtoji Krejt"
 
 #: src/app/LOUtil.ts:1827
 msgid "{0} website, opens in new tab"
@@ -2030,7 +2031,7 @@ msgstr "Stile Tabelash"
 
 #: src/app/TableStylesService.ts:356
 msgid "Set as Default"
-msgstr ""
+msgstr "Vëre si Parazgjedhje"
 
 #: src/app/TableStylesService.ts:362
 msgid "Duplicate Style"
@@ -2039,34 +2040,34 @@ msgstr ""
 #: src/app/Util.ts:328
 msgid "%n year"
 msgid_plural "%n years"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%n vit"
+msgstr[1] "%n vjet"
 
 #: src/app/Util.ts:330
 msgid "%n day"
 msgid_plural "%n days"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%n ditë"
+msgstr[1] "%n ditë"
 
 #: src/app/Util.ts:331
 msgid "%n hour"
 msgid_plural "%n hours"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%n orë"
+msgstr[1] "%n orë"
 
 #: src/app/Util.ts:334
 msgid "%n minute"
 msgid_plural "%n minutes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%n minutë"
+msgstr[1] "%n minuta"
 
 #: src/app/Util.ts:348
 msgid "less than a minute"
-msgstr ""
+msgstr "më pak se një minutë"
 
 #: src/control/VideoBackgroundDialog.ts:24
 msgid "Clouds"
-msgstr ""
+msgstr "Re"
 
 #: src/control/VideoBackgroundDialog.ts:25
 msgid "Clouds at dusk"
@@ -2088,11 +2089,11 @@ msgstr ""
 
 #: src/control/VideoBackgroundDialog.ts:111
 msgid "Choose Your Own Video..."
-msgstr ""
+msgstr "Zgjidhni Videon Tuaj…"
 
 #: src/control/VideoBackgroundDialog.ts:117
 msgid "Apply"
-msgstr ""
+msgstr "Aplikoje"
 
 #: src/canvas/sections/CommentListSection.ts:2333
 #: src/canvas/sections/CommentListSection.ts:2346
@@ -2152,7 +2153,7 @@ msgstr "Që të postohet, shtypni tastet Ctrl + Enter"
 
 #: src/canvas/sections/CommentSection.ts:603
 msgid "Reply to {0}"
-msgstr ""
+msgstr "Përgjigjuni {0}"
 
 #: src/canvas/sections/CommentSection.ts:673
 #: src/canvas/sections/CommentSection.ts:674
@@ -2230,7 +2231,7 @@ msgstr "Shfaqe te menu lëvizjesh"
 
 #: src/canvas/sections/CommentSection.ts:1838
 msgid "Press Ctrl + Enter to post, or %1 to discard"
-msgstr ""
+msgstr "Që të postohet, shtypni tastet Ctrl + Enter, ose %1 për ta hedhur tej"
 
 #: src/canvas/sections/CommentSection.ts:1867
 #: src/canvas/sections/CommentSection.ts:1872
@@ -2260,7 +2261,7 @@ msgstr "Versioni i Tanishëm"
 
 #: src/canvas/sections/OtherViewCellCursorSection.ts:185
 msgid "%n more"
-msgstr ""
+msgstr "%n më tepër"
 
 #: src/canvas/sections/ShapeHandlesSection.ts:628
 msgid "Document contains unsupported media"
@@ -2268,11 +2269,11 @@ msgstr "Dokumenti përmban media që s’mbulohet"
 
 #: src/canvas/sections/SelectionSection.ts:2465
 msgid "Waiting for redo..."
-msgstr ""
+msgstr "Po pritet për ribërje…"
 
 #: src/canvas/sections/SelectionSection.ts:2466
 msgid "Waiting for undo..."
-msgstr ""
+msgstr "Po pritet për zhbërje…"
 
 #: src/canvas/sections/URLPopUpSection.ts:89
 #: src/control/Control.HyperlinkWizard.ts:41
@@ -2291,7 +2292,7 @@ msgstr "Hiqe lidhjen"
 
 #: src/canvas/sections/GroupButtonSection.ts:67
 msgid "Edit Diagram"
-msgstr ""
+msgstr "Përpunoni Diagram"
 
 #: src/canvas/sections/FormFieldButton.ts:106
 msgid "Unfold"
@@ -2384,19 +2385,19 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:173
 msgid "Make it more concise"
-msgstr ""
+msgstr "Bëje më konciz"
 
 #: src/control/Control.AIChatSidebar.ts:174
 msgid "Summarize this text"
-msgstr ""
+msgstr "Përmblidhe këtë tekst"
 
 #: src/control/Control.AIChatSidebar.ts:175
 msgid "Expand this text"
-msgstr ""
+msgstr "Zgjeroje këtë tekst"
 
 #: src/control/Control.AIChatSidebar.ts:176
 msgid "Fix grammar & spelling"
-msgstr ""
+msgstr "Ndreqi gramatikën & drejtshkrimin"
 
 #: src/control/Control.AIChatSidebar.ts:185
 msgid "Natural"
@@ -2422,7 +2423,7 @@ msgstr "I rëndomtë"
 #. TRANSLATORS: such as "Formal" or a name that the user typed
 #: src/control/Control.AIChatSidebar.ts:352
 msgid "{0} tone"
-msgstr ""
+msgstr "Ton {0}"
 
 #: src/control/Control.AIChatSidebar.ts:468
 msgid "Best"
@@ -2459,7 +2460,7 @@ msgstr "Veprim që lyp miratim"
 
 #: src/control/Control.AIChatSidebar.ts:588
 msgid "Error message"
-msgstr "mesazh gabimi"
+msgstr "Mesazh gabimi"
 
 #: src/control/Control.AIChatSidebar.ts:589
 msgid "AI response"
@@ -2484,48 +2485,48 @@ msgstr "Bisedë e re"
 
 #: src/control/Control.AIChatSidebar.ts:803
 msgid "What would you like to do with this spreadsheet?"
-msgstr ""
+msgstr "Ç’do të donit të bëni me këtë fletëllogaritje?"
 
 #: src/control/Control.AIChatSidebar.ts:805
 msgid "What would you like to do with this presentation?"
-msgstr ""
+msgstr "Ç’do të donit të bëni me këtë paraqitje?"
 
 #: src/control/Control.AIChatSidebar.ts:807
 msgid "What would you like to do with this drawing?"
-msgstr ""
+msgstr "Ç’do të donit të bëni me këtë vizatim?"
 
 #: src/control/Control.AIChatSidebar.ts:809
 msgid "What would you like to do with this document?"
-msgstr ""
+msgstr "Ç’do të donit të bëni me këtë dokument?"
 
 #: src/control/Control.AIChatSidebar.ts:836
 msgid "Good morning, {0}"
-msgstr ""
+msgstr "Mirëmëngjes, {0}"
 
 #: src/control/Control.AIChatSidebar.ts:837
 msgid "Good morning"
-msgstr ""
+msgstr "Mirëmëngjes"
 
 #: src/control/Control.AIChatSidebar.ts:839
 msgid "Good afternoon, {0}"
-msgstr ""
+msgstr "Mirëdita, {0}"
 
 #: src/control/Control.AIChatSidebar.ts:840
 msgid "Good afternoon"
-msgstr ""
+msgstr "Mirëdita"
 
 #: src/control/Control.AIChatSidebar.ts:842
 msgid "Good evening, {0}"
-msgstr ""
+msgstr "Mirëmbrëma, {0}"
 
 #: src/control/Control.AIChatSidebar.ts:843
 msgid "Good evening"
-msgstr ""
+msgstr "Mirëmbrëma"
 
 #: src/control/Control.AIChatSidebar.ts:894
 #: src/control/Control.AIChatSidebar.ts:2956
 msgid "Thinking..."
-msgstr ""
+msgstr "Po mendohet…"
 
 #: src/control/Control.AIChatSidebar.ts:924
 msgid "Chat messages"
@@ -2890,50 +2891,55 @@ msgid ""
 "The request timed out. You can increase the request timeout in the AI "
 "section of the settings."
 msgstr ""
+"Kërkesës i mbaroi koha. Mbarimin e kohës së kërkesës mund ta shtoni te pjesa "
+"IA e rregullimeve."
 
 #: src/control/Control.AIChatSidebar.ts:2873
 msgid "Request too large"
-msgstr ""
+msgstr "Kërkesë shumë e madhe"
 
 #: src/control/Control.AIChatSidebar.ts:2874
 msgid "Invalid request format"
-msgstr ""
+msgstr "Format i pavlefshëm kërkesash"
 
 #: src/control/Control.AIChatSidebar.ts:2875
 msgid "Request superseded by a newer request"
-msgstr ""
+msgstr "Kërkesë e kapërcyer nga një kërkesë më e re"
 
 #: src/control/Control.AIChatSidebar.ts:2876
 msgid "No messages provided"
-msgstr ""
+msgstr "S’u dhanë mesazhe"
 
 #: src/control/Control.AIChatSidebar.ts:2877
 msgid "Message too long"
-msgstr ""
+msgstr "Mesazh shumë i gjatë"
 
 #: src/control/Control.AIChatSidebar.ts:2878
 msgid "AI features are disabled by the administrator"
-msgstr ""
+msgstr "Veçoritë IA janë çaktivizuar nga përgjegjësi"
 
 #: src/control/Control.AIChatSidebar.ts:2879
 msgid "AI is not available for guests"
-msgstr ""
+msgstr "IA-ja s’është e përdorshme nga mysafirë"
 
 #: src/control/Control.AIChatSidebar.ts:2881
 msgid "AI features are disabled for this document"
-msgstr ""
+msgstr "Veçoritë IA janë çaktivizuar për këtë dokument"
 
 #: src/control/Control.AIChatSidebar.ts:2882
 msgid "AI settings not configured"
-msgstr ""
+msgstr "S’janë formësuar rregullime IA-je"
 
 #: src/control/Control.AIChatSidebar.ts:2884
 msgid "The AI provider URL is invalid, check the AI settings"
 msgstr ""
+"URL-ja e shërbimit IA është e pavlefshme, kontrolloni rregullimet për IA-në"
 
 #: src/control/Control.AIChatSidebar.ts:2886
 msgid "The AI image provider URL is invalid, check the AI settings"
 msgstr ""
+"URL-ja e shërbimit IA për figura është e pavlefshme, kontrolloni rregullimet "
+"për IA-në"
 
 #: src/control/Control.AIChatSidebar.ts:2889
 msgid ""
@@ -2942,15 +2948,15 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:2891
 msgid "Network error - please check your connection"
-msgstr ""
+msgstr "Gabim rrjeti - ju lutemi, kontrolloni lidhjen tuaj"
 
 #: src/control/Control.AIChatSidebar.ts:2893
 msgid "Could not connect to the AI provider"
-msgstr ""
+msgstr "S’u lidh dot me shërbimin IA"
 
 #: src/control/Control.AIChatSidebar.ts:2894
 msgid "No response from AI"
-msgstr ""
+msgstr "S’ka përgjigje nga IA-ja"
 
 #: src/control/Control.AIChatSidebar.ts:2895
 msgid "AI used too many tool steps"
@@ -2974,7 +2980,7 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:2905
 msgid "Document not available"
-msgstr ""
+msgstr "Dokument jo i passhëm"
 
 #: src/control/Control.AIChatSidebar.ts:2906
 msgid "The edited outline is not valid: {0}"
@@ -2986,19 +2992,19 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:2909
 msgid "AI image settings not configured"
-msgstr ""
+msgstr "S’janë formësuar rregullime IA-je për figura"
 
 #: src/control/Control.AIChatSidebar.ts:2910
 msgid "Image model not configured"
-msgstr ""
+msgstr "S’është formësuar model figurash"
 
 #: src/control/Control.AIChatSidebar.ts:2911
 msgid "Image generation failed: {0}"
-msgstr ""
+msgstr "Prodhimi i figurës dështoi: {0}"
 
 #: src/control/Control.AIChatSidebar.ts:2912
 msgid "No image generated"
-msgstr ""
+msgstr "S’u prodhua figurë"
 
 #: src/control/Control.AIChatSidebar.ts:2913
 msgid "Failed to parse the AI response"
@@ -3010,7 +3016,7 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:2924
 msgid "API error ({0})"
-msgstr ""
+msgstr "Gabim API ({0})"
 
 #: src/control/Control.AIChatSidebar.ts:2953
 msgid "Extracting link targets..."
@@ -3018,19 +3024,19 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:2954
 msgid "Evaluating formula..."
-msgstr ""
+msgstr "Po vlerësohet formula…"
 
 #: src/control/Control.AIChatSidebar.ts:2955
 msgid "Loading function catalog..."
-msgstr ""
+msgstr "Po ngarkohet katalog funksionesh…"
 
 #: src/control/Control.AIChatSidebar.ts:2957
 msgid "Working..."
-msgstr ""
+msgstr "Po punohet…"
 
 #: src/control/Control.AIChatSidebar.ts:2958
 msgid "Setting formulas..."
-msgstr ""
+msgstr "Po ujdisen formula…"
 
 #: src/control/Control.AIChatSidebar.ts:2959
 msgid "Building slide {0} of {1}..."
@@ -3234,15 +3240,15 @@ msgstr "Dërgoje"
 
 #: src/control/Control.AIChatSidebar.ts:3565
 msgid "Send these cells"
-msgstr ""
+msgstr "Dërgo këto kutiza"
 
 #: src/control/Control.AIChatSidebar.ts:3571
 msgid "Do not send these cells"
-msgstr ""
+msgstr "Mos i dërgo këto kutiza"
 
 #: src/control/Control.AIChatSidebar.ts:3588
 msgid "Nothing was sent."
-msgstr ""
+msgstr "S’u dërgua gjë."
 
 #: src/control/Control.AIChatSidebar.ts:3611
 msgid "Applying changes..."
@@ -3254,7 +3260,7 @@ msgstr "Ndryshimi u hodh poshtë"
 
 #: src/control/Control.AIChatSidebar.ts:3721
 msgid "Use section: "
-msgstr ""
+msgstr "Përdor ndarje: "
 
 #: src/control/Control.AIChatSidebar.ts:3763
 msgid "Selection fetch timeout"
@@ -3262,7 +3268,7 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:3782
 msgid "Failed to parse selection content"
-msgstr ""
+msgstr "S’u arrit të analizohej lëndë përzgjedhjeje"
 
 #: src/control/Control.AIChatSidebar.ts:4171
 msgid "Design (optional):"
@@ -3292,19 +3298,19 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:4350
 msgid "Slide %1 title"
-msgstr ""
+msgstr "Titull diapozitivi %1"
 
 #: src/control/Control.AIChatSidebar.ts:4356
 msgid "Slide %1 description"
-msgstr ""
+msgstr "Përshkrim diapozitivi %1"
 
 #: src/control/Control.AIChatSidebar.ts:4362
 msgid "Remove slide %1"
-msgstr ""
+msgstr "Hiqe diapozitivin %1"
 
 #: src/control/Control.AIChatSidebar.ts:4410
 msgid "Slide title"
-msgstr ""
+msgstr "Titull diapozitivi"
 
 #: src/control/Control.AIChatSidebar.ts:4422
 msgid "What this slide should cover"
@@ -3312,7 +3318,7 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:4447
 msgid "Add slide"
-msgstr ""
+msgstr "Shtoni diapozitiv"
 
 #: src/control/Control.AIChatSidebar.ts:4485
 msgid "Outline approved - building %1 slides."
@@ -3324,7 +3330,7 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:4530
 msgid "Building slides..."
-msgstr ""
+msgstr "Po krijohen diapozitiva…"
 
 #: src/control/Control.AIChatSidebar.ts:4564
 msgid "Formula analysis timeout"
@@ -3340,15 +3346,15 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:4611
 msgid "Failed to analyze formula."
-msgstr ""
+msgstr "S’u arrit të analizohet formulë."
 
 #: src/control/Control.AIChatSidebar.ts:4621
 msgid "The selected cell does not contain a formula."
-msgstr ""
+msgstr "Kutiza e përzgjedhur s’përmban formulë."
 
 #: src/control/Control.AIChatSidebar.ts:4623
 msgid "The selected cell does not have a formula error."
-msgstr ""
+msgstr "Kutiza e përzgjedhur s’përmban gabim formule."
 
 #: src/control/Control.AIChatSidebar.ts:4632
 msgid "Diagnose formula error in"
@@ -3360,7 +3366,7 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:4667
 msgid "Do you want to send them?"
-msgstr ""
+msgstr "Doni të dërgohen?"
 
 #: src/control/Control.AIChatSidebar.ts:4687
 msgid "I have a formula error in my spreadsheet."
@@ -3370,7 +3376,7 @@ msgstr ""
 #. TRANSLATORS: B5, {1} the name of its sheet
 #: src/control/Control.AIChatSidebar.ts:4691
 msgid "Cell {0} (Sheet: {1}) contains:"
-msgstr ""
+msgstr "Kutiza {0} (Fleta {1}) përmban:"
 
 #: src/control/Control.AIChatSidebar.ts:4696
 #: src/control/Control.FormulaBarJSDialog.js:116
@@ -3402,11 +3408,11 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:4732
 msgid "only the cells with errors"
-msgstr ""
+msgstr "vetëm kutiza me gabime"
 
 #: src/control/Control.AIChatSidebar.ts:4739
 msgid "another file, its name only"
-msgstr ""
+msgstr "tjetër kartelë, vetëm emri i saj"
 
 #: src/control/Control.AIChatSidebar.ts:4769
 msgid "formula"
@@ -3414,11 +3420,11 @@ msgstr "formulë"
 
 #: src/control/Control.AIChatSidebar.ts:4771
 msgid "ERROR"
-msgstr ""
+msgstr "GABIM"
 
 #: src/control/Control.AIChatSidebar.ts:4785
 msgid "value"
-msgstr ""
+msgstr "vlerë"
 
 #: src/control/Control.AIChatSidebar.ts:4795
 msgid "text"
@@ -3426,15 +3432,15 @@ msgstr "tekst"
 
 #: src/control/Control.AIChatSidebar.ts:4800
 msgid "empty"
-msgstr ""
+msgstr "e zbrazët"
 
 #: src/control/Control.AIChatSidebar.ts:4802
 msgid "range"
-msgstr "Interval"
+msgstr "interval"
 
 #: src/control/Control.AIChatSidebar.ts:4804
 msgid "errors in"
-msgstr ""
+msgstr "gabime te"
 
 #: src/control/Control.AIChatSidebar.ts:4807
 msgid "only partially scanned"
@@ -3450,15 +3456,15 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:4869
 msgid "Analyzing selected data..."
-msgstr ""
+msgstr "Po analizohen të dhënat e përzgjedhura…"
 
 #: src/control/Control.AIChatSidebar.ts:4882
 msgid "Failed to extract spreadsheet data."
-msgstr ""
+msgstr "S’u arrit të përftohen të dhëna fletëllogaritjeje."
 
 #: src/control/Control.AIChatSidebar.ts:4891
 msgid "No data found in selection."
-msgstr ""
+msgstr "Te përzgjedhja s’u gjetën të dhëna."
 
 #: src/control/Control.AIChatSidebar.ts:4920
 msgid ""
@@ -3518,7 +3524,7 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:5000
 msgid "Please analyze this data for:"
-msgstr ""
+msgstr "Ju lutem, analizoji këto të dhëna për:"
 
 #: src/control/Control.AIChatSidebar.ts:5004
 msgid ""
@@ -3562,7 +3568,7 @@ msgstr ""
 #. Unknown
 #: src/control/Control.AIFirstUseNotice.ts:206
 msgid "Gray ({0}): the model is not known"
-msgstr ""
+msgstr "Gri ({0}): modeli s’njihet"
 
 #. TRANSLATORS: {0} is the name of the AI model, such as llama3.1
 #: src/control/Control.AIFirstUseNotice.ts:216
@@ -3581,7 +3587,7 @@ msgstr ""
 
 #: src/control/Control.AIFirstUseNotice.ts:231
 msgid "The AI Assistant is an AI system, not a person."
-msgstr ""
+msgstr "Asistenti IA është një sistem IA, jo një person."
 
 #: src/control/Control.AIFirstUseNotice.ts:239
 msgid "Its answers can be wrong, so check them before you use them."
@@ -3608,11 +3614,11 @@ msgstr ""
 #: src/control/Notebookbar.AIAssistantTab.ts:320
 #: src/control/Notebookbar.AIAssistantTab.ts:321
 msgid "Turn Off AI Assistant"
-msgstr ""
+msgstr "Çaktivizo Asistent IA"
 
 #: src/control/Control.AIFirstUseNotice.ts:319
 msgid "Continue"
-msgstr ""
+msgstr "Vazhdo"
 
 #: src/control/Control.CleanupSidebar.ts:204
 msgid "Images stored with more detail than a slide can show"
@@ -3624,11 +3630,11 @@ msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:224
 msgid "High-resolution images"
-msgstr ""
+msgstr "Figura në qartësi të lartë"
 
 #: src/control/Control.CleanupSidebar.ts:230
 msgid "Cropped images"
-msgstr ""
+msgstr "Figura të qethura"
 
 #: src/control/Control.CleanupSidebar.ts:236
 #: src/control/Control.BackstageView.ts:1397
@@ -3641,11 +3647,11 @@ msgstr "Diapozitiva"
 
 #: src/control/Control.CleanupSidebar.ts:241
 msgid "Hidden slides"
-msgstr ""
+msgstr "Diapozitiva të fshehur"
 
 #: src/control/Control.CleanupSidebar.ts:246
 msgid "Unused master slides"
-msgstr ""
+msgstr "Diapozitiva të përgjithshëm të papërdorur"
 
 #: src/control/Control.CleanupSidebar.ts:252
 msgid "For sharing"
@@ -3653,11 +3659,11 @@ msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:254
 msgid "Speaker notes"
-msgstr ""
+msgstr "Shënime folësi"
 
 #: src/control/Control.CleanupSidebar.ts:258
 msgid "Embedded objects"
-msgstr ""
+msgstr "Objekte të trupëzuar"
 
 #: src/control/Control.CleanupSidebar.ts:361
 msgid "images left alone"
@@ -3665,11 +3671,11 @@ msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:362
 msgid "%1 DPI, JPEG quality %2"
-msgstr ""
+msgstr "%1 DPI, cilësi JPEG %2 %"
 
 #: src/control/Control.CleanupSidebar.ts:368
 msgid "%1, for sharing"
-msgstr ""
+msgstr "%1, për ndarje me të tjerë"
 
 #: src/control/Control.CleanupSidebar.ts:379
 msgid "%1 can be cleaned up"
@@ -3681,38 +3687,37 @@ msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:389
 msgid "Fix"
-msgstr ""
+msgstr "Ndreqe"
 
 #: src/control/Control.CleanupSidebar.ts:470
 msgid "%1 byte"
 msgid_plural "%1 bytes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%1 bajt"
+msgstr[1] "%1 bajte"
 
 #: src/control/Control.CleanupSidebar.ts:478
 msgid "%1 KB"
-msgstr ""
+msgstr "%1 KB"
 
 #: src/control/Control.CleanupSidebar.ts:486
 msgid "%1 MB"
-msgstr ""
+msgstr "%1 MB"
 
 #: src/control/Control.CleanupSidebar.ts:492
 msgid "Remove %1"
-msgstr ""
+msgstr "Hiqe %1"
 
 #: src/control/Control.CleanupSidebar.ts:494
 msgid "Fix %1"
-msgstr ""
+msgstr "Ndreqe %1"
 
 #: src/control/Control.CleanupSidebar.ts:558
-#, fuzzy
 msgid "Master slide"
-msgstr "Diapozitivi i Fundit"
+msgstr "Gjedhe e përgjithshme"
 
 #: src/control/Control.CleanupSidebar.ts:559
 msgid "Master slide, image %1"
-msgstr ""
+msgstr "Gjedhe e përgjithshme, figurë %1"
 
 #: src/control/Control.CleanupSidebar.ts:562
 #: src/control/Control.PartsPreview.js:1074 src/slideimport/SlideLinks.ts:1265
@@ -3721,7 +3726,7 @@ msgstr "Diapozitivi %1"
 
 #: src/control/Control.CleanupSidebar.ts:563
 msgid "Slide %1, image %2"
-msgstr ""
+msgstr "Diapozitivi %1, figurë %2"
 
 #: src/control/Control.CleanupSidebar.ts:567
 msgid "Slide %1 is hidden and can be removed"
@@ -3729,7 +3734,7 @@ msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:569
 msgid "Master slide '%1' is not used by any slide"
-msgstr ""
+msgstr "Gjedhja e përgjithshme “%1” s’përdoret nga ndonjë diapozitiv"
 
 #: src/control/Control.CleanupSidebar.ts:574
 msgid "Slide %1 has speaker notes"
@@ -3737,7 +3742,7 @@ msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:577
 msgid "Slide %1: embedded object"
-msgstr ""
+msgstr "Diapozitivi %1: objekt i trupëzuar"
 
 #: src/control/Control.CleanupSidebar.ts:578
 msgid "Slide %1: embedded object, no image to replace it with"
@@ -3745,11 +3750,11 @@ msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:592
 msgid "%1 DPI"
-msgstr ""
+msgstr "%1 DPI"
 
 #: src/control/Control.CleanupSidebar.ts:594
 msgid "%1 at %2 DPI"
-msgstr ""
+msgstr "%1 në %2 DPI"
 
 #: src/control/Control.CleanupSidebar.ts:599
 #, javascript-format
@@ -3766,35 +3771,35 @@ msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:669
 msgid "96 DPI"
-msgstr ""
+msgstr "96 DPI"
 
 #: src/control/Control.CleanupSidebar.ts:670
 msgid "150 DPI"
-msgstr ""
+msgstr "150 DPI"
 
 #: src/control/Control.CleanupSidebar.ts:671
 msgid "220 DPI"
-msgstr ""
+msgstr "220 DPI"
 
 #: src/control/Control.CleanupSidebar.ts:672
 msgid "300 DPI"
-msgstr ""
+msgstr "300 DPI"
 
 #: src/control/Control.CleanupSidebar.ts:696
 msgid "Scanning..."
-msgstr ""
+msgstr "Po kontrollohet…"
 
 #: src/control/Control.CleanupSidebar.ts:698
 msgid "Measuring images..."
-msgstr ""
+msgstr "Po maten figura…"
 
 #: src/control/Control.CleanupSidebar.ts:700
 msgid "Preparing cleanup..."
-msgstr ""
+msgstr "Po përgatitet pastrimi…"
 
 #: src/control/Control.CleanupSidebar.ts:702
 msgid "Cleaning up..."
-msgstr ""
+msgstr "Po pastrohet…"
 
 #: src/control/Control.CleanupSidebar.ts:742
 msgid "Saved %1"
@@ -3803,8 +3808,8 @@ msgstr ""
 #: src/control/Control.CleanupSidebar.ts:749
 msgid "%1 thing to clean up"
 msgid_plural "%1 things to clean up"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%1 gjë për t’u pastruar"
+msgstr[1] "%1 gjëra për t’u pastruar"
 
 #: src/control/Control.CleanupSidebar.ts:772
 #: src/control/Control.BackstageView.ts:291 src/control/Control.Menubar.ts:159
@@ -3821,11 +3826,11 @@ msgstr "Mundësi"
 
 #: src/control/Control.CleanupSidebar.ts:796
 msgid "Image resolution"
-msgstr ""
+msgstr "Qartësi figurash"
 
 #: src/control/Control.CleanupSidebar.ts:818
 msgid "JPEG quality"
-msgstr ""
+msgstr "Cilësi JPEG"
 
 #: src/control/Control.CleanupSidebar.ts:843
 msgid "Prepare for sharing"
@@ -3833,7 +3838,7 @@ msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:871
 msgid "%1 of %2"
-msgstr ""
+msgstr "%1 nga %2"
 
 #: src/control/Control.CleanupSidebar.ts:885
 msgid "Cleanup progress"
@@ -3849,7 +3854,7 @@ msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:975
 msgid "Fix all"
-msgstr ""
+msgstr "Ndreqi krejt"
 
 #: src/control/Control.CleanupSidebar.ts:993
 msgid "This document cannot be changed here, so there is nothing to clean up."
@@ -3876,11 +3881,11 @@ msgstr ""
 #: src/control/Control.NotebookbarImpress.js:2306
 #: src/control/Control.NotebookbarImpress.js:2307
 msgid "Clean Up"
-msgstr ""
+msgstr "Pastroje"
 
 #: src/control/Control.CleanupSidebar.ts:2439
 msgid "The cleanup did not answer. Please try again."
-msgstr ""
+msgstr "Pastrimi s’u përgjigj. Ju lutemi, riprovoni."
 
 #: src/control/Control.AlertDialog.js:67
 msgid "External link"
@@ -3996,7 +4001,7 @@ msgstr "Nënshkruajeni"
 
 #: src/control/Control.BackstageView.ts:284
 msgid "Quit"
-msgstr ""
+msgstr "Dil"
 
 #: src/control/Control.BackstageView.ts:297
 msgid "Open Options from the File tab of a document"
@@ -4023,11 +4028,11 @@ msgstr ""
 
 #: src/control/Control.BackstageView.ts:980
 msgid "Template removed from favorites"
-msgstr ""
+msgstr "Gjedhja u hoq nga të parapëlqyerit"
 
 #: src/control/Control.BackstageView.ts:981
 msgid "Template added to favorites"
-msgstr ""
+msgstr "Gjedhja u shtua te të parapëlqyerit"
 
 #: src/control/Control.BackstageView.ts:1324
 msgid "Document Info"
@@ -4039,7 +4044,7 @@ msgstr "Shihni veti dhe hollësi dokumenti"
 
 #: src/control/Control.BackstageView.ts:1355
 msgid "Master document, a document per chapter"
-msgstr ""
+msgstr "Dokument i përgjithshëm, një dokument për kapitull"
 
 #: src/control/Control.BackstageView.ts:1362
 msgid "Export Document"
@@ -4138,15 +4143,15 @@ msgstr "Datë Ndryshimi"
 
 #: src/control/backstage/TemplatesView.tsx:108
 msgid "Remove from favorites"
-msgstr ""
+msgstr "Hiqe nga të parapëlqyerit"
 
 #: src/control/backstage/TemplatesView.tsx:108
 msgid "Add to favorites"
-msgstr ""
+msgstr "Shtoje te të parapëlqyerit"
 
 #: src/control/backstage/TemplatesView.tsx:139
 msgid "Templates"
-msgstr ""
+msgstr "Gjedhe"
 
 #: src/control/backstage/TemplatesView.tsx:143
 msgid "Search templates"
@@ -4170,11 +4175,11 @@ msgstr "Krejt"
 
 #: src/control/backstage/TemplatesView.tsx:247
 msgid "Built-in templates"
-msgstr ""
+msgstr "Gjedhe të brendshme"
 
 #: src/control/backstage/TemplatesView.tsx:271
 msgid "From %1"
-msgstr ""
+msgstr "Nga %1"
 
 #: src/control/backstage/TemplatesView.tsx:314
 #: src/control/backstage/MyTemplatesView.tsx:211
@@ -4184,15 +4189,15 @@ msgstr "S’ka gjedhe me përputhje kundrejt kërkimit tuaj."
 #: src/control/backstage/TemplatesView.tsx:315
 #: src/control/backstage/MyTemplatesView.tsx:212
 msgid "No templates of this type."
-msgstr ""
+msgstr "S’ka gjedhe të këtij lloji."
 
 #: src/control/backstage/MyTemplatesView.tsx:75
 msgid "Document template"
-msgstr ""
+msgstr "Gjedhe dokumentesh"
 
 #: src/control/backstage/MyTemplatesView.tsx:76
 msgid "Spreadsheet template"
-msgstr ""
+msgstr "Gjedhe fletëllogaritjesh"
 
 #: src/control/backstage/MyTemplatesView.tsx:77
 msgid "Presentation template"
@@ -4200,7 +4205,7 @@ msgstr "Gjedhe paraqitjesh"
 
 #: src/control/backstage/MyTemplatesView.tsx:78
 msgid "Drawing template"
-msgstr ""
+msgstr "Gjedhe vizatimesh"
 
 #: src/control/backstage/MyTemplatesView.tsx:103
 msgid "My templates"
@@ -4208,19 +4213,19 @@ msgstr "Gjedhet e mia"
 
 #: src/control/backstage/MyTemplatesView.tsx:109
 msgid "Manage"
-msgstr ""
+msgstr "Administrojini"
 
 #: src/control/backstage/MyTemplatesView.tsx:141
 #: src/control/backstage/MyTemplatesView.tsx:168
 #: src/control/backstage/MyTemplatesView.tsx:329
 msgid "Add template"
-msgstr ""
+msgstr "Shtoni gjedhe"
 
 #: src/control/backstage/MyTemplatesView.tsx:155
 #: src/control/backstage/MyTemplatesView.tsx:156
 #: src/control/onboarding/Control.OnboardingTour.ts:312
 msgid "Back"
-msgstr ""
+msgstr "Mbrasht"
 
 #: src/control/backstage/MyTemplatesView.tsx:161
 msgid "Manage templates"
@@ -4234,7 +4239,7 @@ msgstr ""
 
 #: src/control/backstage/MyTemplatesView.tsx:176
 msgid "Templates you add will appear here and in New."
-msgstr ""
+msgstr "Gjedhet që shtoni do të shfaqen këtu dhe te “Të reja”."
 
 #: src/control/backstage/MyTemplatesView.tsx:183
 msgid "Search my templates"
@@ -4242,7 +4247,7 @@ msgstr "Kërko te gjedhet e mia"
 
 #: src/control/backstage/MyTemplatesView.tsx:192
 msgid "No templates yet"
-msgstr ""
+msgstr "Ende pa gjedhe"
 
 #: src/control/backstage/MyTemplatesView.tsx:195
 msgid "Add a template to start new documents from your own layout."
@@ -4250,7 +4255,7 @@ msgstr ""
 
 #: src/control/backstage/MyTemplatesView.tsx:223
 msgid "Actions"
-msgstr ""
+msgstr "Veprime"
 
 #: src/control/backstage/MyTemplatesView.tsx:256
 #: src/control/backstage/MyTemplatesView.tsx:450
@@ -4264,11 +4269,11 @@ msgstr "Riemërtojeni"
 
 #: src/control/backstage/MyTemplatesView.tsx:301
 msgid "This type of file cannot be added as a template."
-msgstr ""
+msgstr "Ky lloj kartelash s’mund të shtohet si gjedhe."
 
 #: src/control/backstage/MyTemplatesView.tsx:322
 msgid "The template could not be added."
-msgstr ""
+msgstr "Gjedhja s’u shtua dot."
 
 #: src/control/backstage/MyTemplatesView.tsx:340
 msgid "Drop a file here, or"
@@ -4276,11 +4281,11 @@ msgstr ""
 
 #: src/control/backstage/MyTemplatesView.tsx:342
 msgid "Browse"
-msgstr ""
+msgstr "Shfletoni"
 
 #: src/control/backstage/MyTemplatesView.tsx:358
 msgid "Template name"
-msgstr ""
+msgstr "Emër gjedheje"
 
 #: src/control/backstage/MyTemplatesView.tsx:402
 #: src/control/Control.NotebookbarCalc.js:1128
@@ -4292,7 +4297,7 @@ msgstr "Zëvendësoje"
 
 #: src/control/backstage/MyTemplatesView.tsx:418
 msgid "The template could not be renamed."
-msgstr ""
+msgstr "Gjedhja s’u riemërtua dot."
 
 #: src/control/backstage/MyTemplatesView.tsx:423
 msgid "Rename template"
@@ -4300,7 +4305,7 @@ msgstr "Riemërtoni gjedhen"
 
 #: src/control/backstage/MyTemplatesView.tsx:470
 msgid "Remove this template?"
-msgstr ""
+msgstr "Të hiqet kjo gjedhe?"
 
 #: src/control/backstage/MyTemplatesView.tsx:475
 msgid "\"%1\" will be removed from My templates."
@@ -4341,7 +4346,7 @@ msgstr ""
 #: src/control/backstage/OpenView.tsx:141
 #: src/control/backstage/CloudDialogs.tsx:159
 msgid "Edit account"
-msgstr ""
+msgstr "Përpunoni llogarinë"
 
 #: src/control/backstage/CloudDialogs.tsx:142
 msgid "Enter a web address, such as %1."
@@ -4349,19 +4354,19 @@ msgstr ""
 
 #: src/control/backstage/CloudDialogs.tsx:159
 msgid "Add new account"
-msgstr ""
+msgstr "Shtoni llogari të re"
 
 #: src/control/backstage/CloudDialogs.tsx:178
 msgid "Enter server URL"
-msgstr ""
+msgstr "Jepni URL shërbyesi"
 
 #: src/control/backstage/CloudDialogs.tsx:193
 msgid "Display name"
-msgstr ""
+msgstr "Emër në ekran"
 
 #: src/control/backstage/CloudDialogs.tsx:199
 msgid "Enter display name"
-msgstr ""
+msgstr "Jepni emër për në ekran"
 
 #: src/control/backstage/CloudDialogs.tsx:206
 msgid "Name displayed in your cloud list (max. 40 characters)."
@@ -4369,15 +4374,15 @@ msgstr ""
 
 #: src/control/backstage/CloudDialogs.tsx:223
 msgid "Save changes"
-msgstr ""
+msgstr "Ruaji ndryshimet"
 
 #: src/control/backstage/CloudDialogs.tsx:223
 msgid "Add Account"
-msgstr ""
+msgstr "Shtoni Llogari"
 
 #: src/control/backstage/CloudDialogs.tsx:263
 msgid "Remove account"
-msgstr ""
+msgstr "Hiqe llogarinë"
 
 #: src/control/backstage/CloudDialogs.tsx:265
 msgid "Disconnects this cloud"
@@ -4385,7 +4390,7 @@ msgstr ""
 
 #: src/control/backstage/CloudDialogs.tsx:293
 msgid "New account successfully added"
-msgstr ""
+msgstr "U shtua me sukses llogari e re"
 
 #: src/control/backstage/CloudDialogs.tsx:298
 msgid "You can now access your files from this cloud."
@@ -4393,11 +4398,11 @@ msgstr ""
 
 #: src/control/backstage/CloudDialogs.tsx:328
 msgid "Open Files"
-msgstr ""
+msgstr "Hapni Kartela"
 
 #: src/control/backstage/CloudDialogs.tsx:354
 msgid "Remove this account?"
-msgstr ""
+msgstr "Të hiqet kjo llogari?"
 
 #: src/control/backstage/CloudDialogs.tsx:359
 msgid "You'll be disconnected from this cloud account."
@@ -4405,11 +4410,11 @@ msgstr ""
 
 #: src/control/backstage/CloudDialogs.tsx:390
 msgid "Account in use"
-msgstr ""
+msgstr "Llogari në përdorim"
 
 #: src/control/DropFileOverlay.tsx:30
 msgid "Drop file to open"
-msgstr ""
+msgstr "Hidhni kartelë, që të hapet"
 
 #: src/control/CrashReportPrompt.ts:50
 msgid "The app closed unexpectedly on %1."
@@ -4429,19 +4434,19 @@ msgstr ""
 
 #: src/control/CrashReportPrompt.ts:65
 msgid "%1 closed unexpectedly"
-msgstr ""
+msgstr "%1 u mbyll papritmas"
 
 #: src/control/CrashReportPrompt.ts:77
 msgid "Do not ask again"
-msgstr ""
+msgstr "Mos pyet sërish"
 
 #: src/control/CrashReportPrompt.ts:88
 msgid "Don't Send"
-msgstr ""
+msgstr "Mos E Dërgo"
 
 #: src/control/CrashReportPrompt.ts:92
 msgid "Save a Copy..."
-msgstr ""
+msgstr "Ruani një Kopje…"
 
 #: src/control/CrashReportPrompt.ts:129
 msgid "Crash report saved"
@@ -4482,7 +4487,7 @@ msgstr "Hidhe tej"
 
 #: src/control/onboarding/OnboardingSteps.ts:25
 msgid "Welcome to {productname}"
-msgstr ""
+msgstr "Mirë se vini te {productname}"
 
 #: src/control/onboarding/OnboardingSteps.ts:30
 msgid "This short tour points out the parts of the screen you will use most."
@@ -4490,7 +4495,7 @@ msgstr ""
 
 #: src/control/onboarding/OnboardingSteps.ts:35
 msgid "The document name"
-msgstr ""
+msgstr "Emri i dokumentit"
 
 #: src/control/onboarding/OnboardingSteps.ts:37
 msgid ""
@@ -4499,7 +4504,7 @@ msgstr ""
 
 #: src/control/onboarding/OnboardingSteps.ts:44
 msgid "The tabs"
-msgstr ""
+msgstr "Skedat"
 
 #: src/control/onboarding/OnboardingSteps.ts:46
 msgid ""
@@ -4509,7 +4514,7 @@ msgstr ""
 
 #: src/control/onboarding/OnboardingSteps.ts:53
 msgid "The menus"
-msgstr ""
+msgstr "Menutë"
 
 #: src/control/onboarding/OnboardingSteps.ts:54
 msgid "Every command of the editor is in one of these menus."
@@ -4517,7 +4522,7 @@ msgstr ""
 
 #: src/control/onboarding/OnboardingSteps.ts:60
 msgid "The tools"
-msgstr ""
+msgstr "Mjetet"
 
 #: src/control/onboarding/OnboardingSteps.ts:61
 msgid "The buttons of the tab you selected appear along this row."
@@ -4525,7 +4530,7 @@ msgstr ""
 
 #: src/control/onboarding/OnboardingSteps.ts:67
 msgid "The toolbar"
-msgstr ""
+msgstr "Paneli"
 
 #: src/control/onboarding/OnboardingSteps.ts:68
 msgid "The buttons you need most often sit here, under the menus."
@@ -4533,7 +4538,7 @@ msgstr ""
 
 #: src/control/onboarding/OnboardingSteps.ts:74
 msgid "The formula bar"
-msgstr ""
+msgstr "Shtylla e formulave"
 
 #: src/control/onboarding/OnboardingSteps.ts:76
 msgid ""
@@ -4543,7 +4548,7 @@ msgstr ""
 
 #: src/control/onboarding/OnboardingSteps.ts:83
 msgid "The slide panel"
-msgstr ""
+msgstr "Paneli i diapozitivave"
 
 #: src/control/onboarding/OnboardingSteps.ts:85
 msgid ""
@@ -4553,7 +4558,7 @@ msgstr ""
 
 #: src/control/onboarding/OnboardingSteps.ts:93
 msgid "The sidebar"
-msgstr ""
+msgstr "Anështylla"
 
 #: src/control/onboarding/OnboardingSteps.ts:95
 msgid ""
@@ -4563,7 +4568,7 @@ msgstr ""
 
 #: src/control/onboarding/OnboardingSteps.ts:102
 msgid "The people in the document"
-msgstr ""
+msgstr "Personat te dokumenti"
 
 #: src/control/onboarding/OnboardingSteps.ts:103
 msgid "See who else is editing and share the document."
@@ -4581,7 +4586,7 @@ msgstr ""
 
 #: src/control/onboarding/OnboardingSteps.ts:122
 msgid "You are ready to work"
-msgstr ""
+msgstr "Jeni gati për punë"
 
 #: src/control/onboarding/OnboardingSteps.ts:123
 msgid "You can walk through this tour again from the Help menu."
@@ -4590,7 +4595,7 @@ msgstr ""
 #: src/control/onboarding/Control.OnboardingTour.ts:306
 #: src/slideshow/engine/SlideShowHandler.ts:117
 msgid "Skip"
-msgstr ""
+msgstr "Anashkaloje"
 
 #: src/control/onboarding/Control.OnboardingTour.ts:319
 msgid "Done"
@@ -4619,11 +4624,11 @@ msgstr ""
 
 #: src/control/Control.DocumentNameInput.js:52 src/app/Socket.ts:2890
 msgid "Please enter a valid document name."
-msgstr ""
+msgstr "Ju lutemi, jepni një emër dokumenti të vlefshëm."
 
 #: src/control/Control.DocumentNameInput.js:65
 msgid "Invalid document name"
-msgstr ""
+msgstr "Emër dokumenti i pavlefshëm"
 
 #: src/control/Control.DocumentRepair.js:27
 #: src/control/Control.DocumentRepair.js:28
@@ -4717,7 +4722,7 @@ msgstr "Fshije historikun"
 
 #: src/control/Control.VersionHistory.js:94
 msgid "Open a copy"
-msgstr ""
+msgstr "Hap një kopje"
 
 #: src/control/Control.VersionHistory.js:162
 msgid "When"
@@ -4738,11 +4743,11 @@ msgstr ""
 
 #: src/control/Control.VersionHistory.js:192
 msgid "Versions are kept on this computer."
-msgstr ""
+msgstr "Versionet mbahen në këtë kompjuter."
 
 #: src/control/Control.VersionHistory.js:193
 msgid "Versions are not being kept."
-msgstr ""
+msgstr "Versionet nuk mbahen."
 
 #: src/control/Control.VersionHistory.js:253
 msgid "Delete all kept versions of this document from this computer?"
@@ -5242,7 +5247,7 @@ msgstr "Eksportoje si"
 
 #: src/control/Control.Menubar.ts:151
 msgid "Create Master Document..."
-msgstr ""
+msgstr "Krijoni Dokument të Përgjithshëm…"
 
 #: src/control/Control.Menubar.ts:152 src/control/Control.Menubar.ts:499
 #: src/control/Control.Menubar.ts:719 src/control/Control.Menubar.ts:896
@@ -5291,7 +5296,7 @@ msgstr "Riparoje"
 #: src/control/Control.Menubar.ts:176 src/control/Control.Menubar.ts:528
 #: src/control/Control.Menubar.ts:744 src/control/Control.Menubar.ts:923
 msgid "Find"
-msgstr ""
+msgstr "Gjej"
 
 #: src/control/Control.Menubar.ts:180
 msgid "Compare Changes"
@@ -5354,7 +5359,7 @@ msgstr "Figurë Vendore…"
 #: src/control/Control.Menubar.ts:229 src/control/Control.Menubar.ts:576
 #: src/control/Control.Menubar.ts:774 src/control/Control.Menubar.ts:981
 msgid "Shapes ..."
-msgstr ""
+msgstr "Forma …"
 
 #: src/control/Control.Menubar.ts:262 src/control/Control.Menubar.ts:582
 #: src/control/Control.Menubar.ts:777 src/control/Control.Menubar.ts:988
@@ -5444,7 +5449,7 @@ msgstr "Lexim Ekrani"
 #: src/control/Control.Menubar.ts:870 src/control/Control.Menubar.ts:1200
 #: src/control/Control.NotebookbarWriter.js:543
 msgid "User Manual"
-msgstr ""
+msgstr "Doracak Përdoruesi"
 
 #: src/control/Control.Menubar.ts:474 src/control/Control.Menubar.ts:698
 #: src/control/Control.Menubar.ts:871 src/control/Control.Menubar.ts:1201
@@ -5516,12 +5521,12 @@ msgstr "Faqe Shënimesh"
 #: src/control/Control.Menubar.ts:547
 #: src/control/Control.NotebookbarImpress.js:839
 msgid "View Notes"
-msgstr ""
+msgstr "Shihni Shënime"
 
 #: src/control/Control.Menubar.ts:548
 #: src/control/Control.NotebookbarImpress.js:841
 msgid "Bottom Panel"
-msgstr ""
+msgstr "Panel i Poshtëm"
 
 #: src/control/Control.Menubar.ts:549
 #: src/control/Control.NotebookbarImpress.js:842
@@ -5574,7 +5579,7 @@ msgstr ""
 
 #: src/control/Control.Menubar.ts:667
 msgid "Update Linked Slides..."
-msgstr ""
+msgstr "Përditëso Diapozitivat e Lidhur…"
 
 #: src/control/Control.Menubar.ts:674 src/control/Control.Menubar.ts:1323
 #: src/control/Control.PresentationBar.js:144
@@ -5727,7 +5732,7 @@ msgstr "Më tepër…"
 
 #: src/control/Control.Menubar.ts:2139
 msgid "Menu"
-msgstr ""
+msgstr "Menu"
 
 #: src/control/Control.Menubar.ts:2367
 msgid "Use Compact View"
@@ -5796,7 +5801,7 @@ msgstr "Përfundime"
 
 #: src/control/Control.NavigatorPanel.ts:676
 msgid "Find and Replace"
-msgstr ""
+msgstr "Gjeni dhe Zëvendësoni"
 
 #: src/control/Control.NavigatorPanel.ts:685
 #: src/control/jsdialog/Widget.Combobox.js:532
@@ -5812,23 +5817,23 @@ msgstr ""
 #: src/control/Notebookbar.AIAssistantTab.ts:79
 #: src/control/Notebookbar.AIAssistantTab.ts:122
 msgid "Text Tools"
-msgstr ""
+msgstr "Mjete Teksti"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:93
 msgid "Slide Tools"
-msgstr ""
+msgstr "Mjete Diapozitivash"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:106
 msgid "Formula Tools"
-msgstr ""
+msgstr "Mjete Formulash"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:116
 msgid "Data Tools"
-msgstr ""
+msgstr "Mjete të Dhënash"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:143
 msgid "Shorten"
-msgstr ""
+msgstr "Shkurtoje"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:145
 msgid "Rewrite the selected text so it is shorter."
@@ -5852,7 +5857,7 @@ msgstr ""
 
 #: src/control/Notebookbar.AIAssistantTab.ts:164
 msgid "Summarize"
-msgstr ""
+msgstr "Përmblidhe"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:166
 msgid "Summarize the key points of the selected text."
@@ -5860,15 +5865,15 @@ msgstr "Përmblidh pikat kyçe të tekstit të përzgjedhur."
 
 #: src/control/Notebookbar.AIAssistantTab.ts:171
 msgid "Expand"
-msgstr ""
+msgstr "Zgjeroje"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:173
 msgid "Expand the selected text and add more detail."
-msgstr ""
+msgstr "Zgjeroje tekstin e përzgjedhur dhe shto më tepër hollësi."
 
 #: src/control/Notebookbar.AIAssistantTab.ts:178
 msgid "Fix Grammar"
-msgstr ""
+msgstr "Ndreqi Gramatikën"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:181
 msgid "Fix grammar, spelling, and punctuation errors in the selected text."
@@ -5900,15 +5905,15 @@ msgstr "Krijoni Formulë"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:222
 msgid "Explain Formula"
-msgstr ""
+msgstr "Shpjego Formulën"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:224
 msgid "Explain the formula in the selected cell."
-msgstr ""
+msgstr "Shpjego formulën te kutiza e përzgjedhur."
 
 #: src/control/Notebookbar.AIAssistantTab.ts:229
 msgid "Fix Formula Error"
-msgstr ""
+msgstr "Ndreq Gabim Formule"
 
 #: src/control/Notebookbar.AIAssistantTab.ts:236
 msgid "Clean Up Data"
@@ -5934,7 +5939,7 @@ msgstr "Skemë Grafike Tabele"
 
 #: src/control/Notebookbar.CalcTableTab.ts:105
 msgid "Tools"
-msgstr ""
+msgstr "Mjete"
 
 #: src/control/Notebookbar.CalcTableTab.ts:190
 #: src/control/Notebookbar.TableDesignTabBase.ts:91
@@ -6131,29 +6136,28 @@ msgstr ""
 
 #: src/control/Control.Notebookbar.js:678
 msgid "Area"
-msgstr ""
+msgstr "Zonë"
 
 #: src/control/Control.Notebookbar.js:693
-#, fuzzy
 msgid "Line"
-msgstr "Lidhje"
+msgstr "Vijë"
 
 #: src/control/Control.Notebookbar.js:736
 msgid "Line Width"
-msgstr ""
+msgstr "Gjerësi Vije"
 
 #: src/control/Control.Notebookbar.js:769
 msgid "Transparency:"
-msgstr ""
+msgstr "Tejdukshmëri:"
 
 #: src/control/Control.Notebookbar.js:788
 msgid "Thickness:"
-msgstr ""
+msgstr "Trashësi:"
 
 #: src/control/Control.NotebookbarBuilder.js:197
 #: src/control/Control.NotebookbarBuilder.js:616
 msgid "Unsaved changes. Save"
-msgstr ""
+msgstr "Ndryshime të paruajtura.. Ruajini"
 
 #: src/control/Control.NotebookbarBuilder.js:245
 msgid "Click to expand"
@@ -6178,7 +6182,7 @@ msgstr "Dokument PDF (.pdf) me mundësi"
 
 #: src/control/Control.NotebookbarBuilder.js:613
 msgid "Unsaved changes."
-msgstr ""
+msgstr "Ndryshime të paruajtura."
 
 #: src/control/Control.NotebookbarCalc.js:29
 #: src/control/Control.NotebookbarDraw.js:63
@@ -6275,7 +6279,7 @@ msgstr "Shihni historikun"
 #: src/control/Control.NotebookbarImpress.js:473
 #: src/control/Control.NotebookbarWriter.js:426
 msgid "Security Label"
-msgstr ""
+msgstr "Etiketë Sigurie"
 
 #: src/control/Control.NotebookbarCalc.js:409
 #: src/control/Control.NotebookbarDraw.js:403
@@ -7944,7 +7948,7 @@ msgstr ""
 
 #: src/control/Control.ServerAuditDialog.ts:177
 msgid "Direct network connection"
-msgstr "lidhje e drejtpërdrejtë në rrjet"
+msgstr "Lidhje e drejtpërdrejtë në rrjet"
 
 #: src/control/Control.ServerAuditDialog.ts:183
 msgid ""
@@ -9822,8 +9826,8 @@ msgstr ""
 #: src/docdispatcher.ts:1153
 msgid "Delete %n page?"
 msgid_plural "Delete %n pages?"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Të fshihet %n faqe?"
+msgstr[1] "Të fshihen %n faqe?"
 
 #: src/docstate.ts:184 src/layer/tile/CanvasTileLayer.js:685
 msgid "Standard"
@@ -9847,7 +9851,7 @@ msgstr "{0} skedë e përzgjedhur"
 
 #: src/errormessages.ts:17
 msgid "No disk space left."
-msgstr ""
+msgstr "S’ka më hapësirë në disk."
 
 #: src/errormessages.ts:18
 msgid "No disk space left on server."
@@ -9903,7 +9907,7 @@ msgstr ""
 
 #: src/errormessages.ts:35
 msgid "You do not have access to this document."
-msgstr ""
+msgstr "S’keni hyrje në këtë dokument."
 
 #: src/errormessages.ts:37
 msgid ""
@@ -10055,7 +10059,7 @@ msgstr "Dokumenti s’mund të ruhet."
 
 #: src/errormessages.ts:96 src/errormessages.ts:115
 msgid "The storage refused to save the document."
-msgstr ""
+msgstr "Depozia s’pranoi të ruajë dokumentin."
 
 #: src/errormessages.ts:97
 msgid "Document cannot be renamed."
@@ -10120,13 +10124,13 @@ msgstr "{0} u përzgjodh"
 #: src/layer/marker/A11yTextInput.js:389
 #: src/layer/marker/A11yTextInput.js:1103
 msgid "Comment by {0}: {1}"
-msgstr ""
+msgstr "Koment nga {0}: {1}"
 
 #. TRANSLATORS: {0} is the type, the author and the time of a tracked change,
 #. {1} its text
 #: src/layer/marker/A11yTextInput.js:418
 msgid "{0}: {1}"
-msgstr ""
+msgstr "{0}: {1}"
 
 #: src/layer/marker/A11yTextInput.js:663
 msgid "Heading level {0}"
@@ -10163,20 +10167,20 @@ msgstr "Jashtë tabele"
 #: src/layer/marker/A11yTextInput.js:2044
 msgid "%n row"
 msgid_plural "%n rows"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%n rresht"
+msgstr[1] "%n rreshta"
 
 #: src/layer/marker/A11yTextInput.js:2045
 msgid "%n column"
 msgid_plural "%n columns"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%n shtyllë"
+msgstr[1] "%n shtylla"
 
 #. TRANSLATORS: {0} is a row count, {1} a column count, both already
 #. TRANSLATORS: in their plural form, e.g. "3 rows" and "1 column"
 #: src/layer/marker/A11yTextInput.js:2048
 msgid "Table with {0} and {1}"
-msgstr ""
+msgstr "Tabelë me {0} dhe {1}"
 
 #: src/layer/marker/A11yTextInput.js:2053
 msgid "Row {0} through {1}"
@@ -10212,7 +10216,7 @@ msgstr "{0} u fshi"
 
 #: src/layer/marker/TextInput.js:561 src/layer/marker/TextInput.js:571
 msgid "Formatting changed"
-msgstr ""
+msgstr "Formatim ndryshoi"
 
 #: src/layer/marker/TextInput.js:570
 msgid "Insertion"
@@ -10228,7 +10232,7 @@ msgstr "Vendmbajtëse"
 
 #: src/layer/marker/TextInput.js:652
 msgid "Drop-down list"
-msgstr ""
+msgstr "Listë hapmbyll"
 
 #: src/layer/marker/TextInput.js:654
 msgid "Combo box"
@@ -10236,15 +10240,15 @@ msgstr ""
 
 #: src/layer/marker/TextInput.js:660
 msgid "Content control"
-msgstr ""
+msgstr "Kontroll lënde"
 
 #: src/layer/marker/TextInput.js:673
 msgid "Object"
-msgstr ""
+msgstr "Objekt"
 
 #: src/layer/marker/TextInput.js:675
 msgid "Frame"
-msgstr ""
+msgstr "Kornizë"
 
 #: src/layer/marker/TextInput.js:902
 msgid "Screen reader support for text content is disabled. "
@@ -10282,7 +10286,7 @@ msgstr ""
 
 #: src/layer/tile/CanvasTileLayer.js:1560
 msgid "Allow access"
-msgstr ""
+msgstr "Lejo hyrje"
 
 #: src/layer/tile/CanvasTileLayer.js:1586
 msgid "%1 started recording changes for all users."
@@ -10294,7 +10298,7 @@ msgstr ""
 
 #: src/layer/tile/CanvasTileLayer.js:1589
 msgid "Your changes are tracked now."
-msgstr ""
+msgstr "Ndryshimet tuaja ndiqen tani."
 
 #: src/layer/tile/CanvasTileLayer.js:1675
 msgid "Functions"
@@ -10314,7 +10318,7 @@ msgstr ""
 
 #: src/main.js:368
 msgid "Reconnect"
-msgstr ""
+msgstr "Rilidhu"
 
 #: src/main.js:774
 msgid "Warning! The browser you are using is not supported."
@@ -10345,7 +10349,7 @@ msgstr "S’u arrit të shkarkohej ç’ka e papastra, ju lutemi, rikopjojeni"
 
 #: src/map/Clipboard.js:444
 msgid "Failed to upload the clipboard"
-msgstr ""
+msgstr "S’u arrit të ngarkohej e papastra"
 
 #: src/map/Clipboard.js:1167
 msgid "Copying to clipboard"
@@ -10570,7 +10574,7 @@ msgstr ""
 
 #: src/map/handler/Map.Settings.ts:427 src/map/handler/Map.Settings.ts:446
 msgid "Settings saved"
-msgstr ""
+msgstr "Rregullimet u ruajtën"
 
 #: src/slideshow/engine/SlideShowHandler.ts:118
 msgid "First"
@@ -10578,11 +10582,11 @@ msgstr ""
 
 #: src/slideshow/engine/SlideShowHandler.ts:119
 msgid "Skip All"
-msgstr ""
+msgstr "Anashkaloji Krejt"
 
 #: src/slideshow/engine/SlideShowHandler.ts:120
 msgid "First Slide"
-msgstr ""
+msgstr "Diapozitivi i Parë"
 
 #: src/slideshow/engine/SlideShowHandler.ts:121
 #: src/slideshow/PresenterConsole.js:32
@@ -10608,15 +10612,15 @@ msgstr "Rimarrë"
 
 #: src/slideshow/engine/SlideShowHandler.ts:401
 msgid "Animation: {0}, {1}"
-msgstr ""
+msgstr "Animacion: {0}, {1}"
 
 #: src/slideshow/engine/SlideShowHandler.ts:405
 msgid "Animation: {0}"
-msgstr ""
+msgstr "Animacion: {0}"
 
 #: src/slideshow/engine/SlideShowHandler.ts:558
 msgid "Transition: {0}"
-msgstr ""
+msgstr "Tranzicion: {0}"
 
 #: src/slideshow/PauseTimer.ts:141
 msgid "Pause... ( %SECONDS% )"
@@ -10659,11 +10663,11 @@ msgstr "Zvogëloje"
 
 #: src/slideshow/PresenterConsole.js:47
 msgid "Preview of the current slide"
-msgstr ""
+msgstr "Paraparje e diapozitivit të tanishëm"
 
 #: src/slideshow/PresenterConsole.js:48
 msgid "Preview of the next slide"
-msgstr ""
+msgstr "Paraparje e diapozitivit pasues"
 
 #: src/slideshow/PresenterConsole.js:201
 msgid "Preview Slide {1}"
@@ -10671,11 +10675,11 @@ msgstr "Bëni paraparje Diapozitivi {1}"
 
 #: src/slideshow/PresenterConsole.js:847
 msgid "You are leaving the presentation."
-msgstr ""
+msgstr "Po e braktisni paraqitjen."
 
 #: src/slideshow/PresenterConsole.js:848
 msgid "The link is not valid."
-msgstr ""
+msgstr "Lidhja s’është e vlefshme."
 
 #: src/slideshow/PresenterConsole.js:1228
 #: src/slideshow/SlideShowPresenter.ts:1087
@@ -10727,7 +10731,7 @@ msgstr ""
 
 #: src/control/Control.Extension.ts:1963
 msgid "Yes"
-msgstr ""
+msgstr "Po"
 
 #: src/control/Control.Extension.ts:1964
 msgid "No"
@@ -10851,15 +10855,15 @@ msgstr "Ide e Verdhë"
 
 #: introdocs/introdocs.js:5 introdocs/introdocs.js:8
 msgid "Welcome to Spreadsheet"
-msgstr ""
+msgstr "Mirë se vini në Fletëllogaritje"
 
 #: introdocs/introdocs.js:13 introdocs/introdocs.js:16
 msgid "Welcome to Presentation"
-msgstr ""
+msgstr "Mirë se vini në Paraqitje"
 
 #: introdocs/introdocs.js:21 introdocs/introdocs.js:24
 msgid "Welcome to Text"
-msgstr ""
+msgstr "Mirë se vini në Tekst"
 
 #: welcome/welcome.html%2Bhtml.head.title:9-3
 msgid "Collabora Office Welcome"

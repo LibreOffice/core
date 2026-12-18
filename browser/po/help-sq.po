@@ -3,8 +3,8 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 19:31+0200\n"
-"PO-Revision-Date: 2026-05-12 14:12+0000\n"
-"Last-Translator: Besnik Bleta <besnik@programeshqip.org>\n"
+"PO-Revision-Date: 2026-12-12 16:52+0000\n"
+"Last-Translator: Besnik Bleta <besnik_b@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Albanian <https://hosted.weblate.org/projects/collabora-"
 "online/help/sq/>\n"
 "Language: sq\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: html/cool-help.html%2Bdiv.h1:10-5
 msgid "Keyboard Shortcuts"
@@ -103,11 +103,11 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:24-54
 msgid "Find"
-msgstr ""
+msgstr "Gjej"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:25-67
 msgid "Find and Replace"
-msgstr ""
+msgstr "Gjeni dhe Zëvendësoni"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:26-72
 msgid "Display the Keyboard shortcuts help"
