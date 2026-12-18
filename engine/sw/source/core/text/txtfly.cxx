@@ -1251,11 +1251,17 @@ bool SwTextFly::ForEach( const SwRect &rRect, SwRect* pRect, bool bAvoid ) const
 // #i68520#
 SwAnchoredObjList::size_type SwTextFly::GetPos( const SwAnchoredObject* pAnchoredObj ) const
 {
-    SwAnchoredObjList::size_type nCount = GetAnchoredObjList().size();
-    SwAnchoredObjList::size_type nRet = 0;
-    while ( nRet < nCount && pAnchoredObj != (*mpAnchoredObjList)[ nRet ] )
-        ++nRet;
-    return nRet;
+    const bool bR2L = m_pCurrFrame->IsRightToLeft();
+    SwRectFnSet aRectFnSet(*m_pCurrFrame);
+    SwAnchoredObjList::iterator it =
+            std::lower_bound( mpAnchoredObjList->begin(),
+                              mpAnchoredObjList->end(),
+                              pAnchoredObj,
+                              AnchoredObjOrder( bR2L, aRectFnSet.FnRect() ) );
+
+    if (it == mpAnchoredObjList->end() || *it != pAnchoredObj)
+        return mpAnchoredObjList->size();
+    return std::distance(mpAnchoredObjList->begin(), it);
 }
 
 // #i68520#
