@@ -8,16 +8,16 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 19:31+0100\n"
-"PO-Revision-Date: 2026-10-04 12:51+0000\n"
-"Last-Translator: HM <goodlinuxuser@chmail.ir>\n"
+"PO-Revision-Date: 2026-12-12 23:16+0000\n"
+"Last-Translator: HM <goodosuser@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/collabora-online/"
 "collabora-ui/fa/>\n"
-"Language: \n"
+"Language: fa\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.10.1.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -199,7 +199,7 @@ msgstr "فاصله زمانی آمار CPU (بر حسب میلی ثانیه)"
 
 #: admin/admin.strings.js:54 admin/src/AdminSocketOverview.js:100
 msgid "Kill session."
-msgstr "جلسه کشتن"
+msgstr "از بین بردن جلسه کاری."
 
 #: admin/admin.strings.js:55
 msgid "Maximum Document process virtual memory (in MB) - reduce only"
@@ -415,7 +415,7 @@ msgstr "اتصالات"
 
 #: admin/src/AdminSocketBase.js:62
 msgid "Server has been shut down; please reload the page."
-msgstr "سرور بسته شده است. لطفا صفحه را دوباره بارگذاری کنید"
+msgstr "کارگزار خاموش شده است؛ لطفا صفحه را دوباره بار کنید."
 
 #: admin/src/AdminSocketBase.js:72 admin/src/AdminSocketBase.js:73
 msgid "Connection error"
@@ -2330,9 +2330,8 @@ msgid "(opens in new tab)"
 msgstr ""
 
 #: src/control/Control.AboutDialog.ts:157
-#, fuzzy
 msgid "Served by: "
-msgstr "ارائه شده توسط:"
+msgstr "خدمت گرفته توسط: "
 
 #: src/control/Control.AboutDialog.ts:180
 msgid "View widgets"
@@ -3073,10 +3072,10 @@ msgid "The AI assistant"
 msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:3371
-#, fuzzy
 msgid "insert %n slide"
 msgid_plural "insert %n slides"
-msgstr[0] "درج اشکال"
+msgstr[0] "درج %n پرده"
+msgstr[1] "درج %n پردک"
 
 #: src/control/Control.AIChatSidebar.ts:3374
 msgid "delete %n slide"
@@ -4687,9 +4686,8 @@ msgid "Open a copy"
 msgstr ""
 
 #: src/control/Control.VersionHistory.js:162
-#, fuzzy
 msgid "When"
-msgstr "چه زمانی؟"
+msgstr "هنگامی که"
 
 #: src/control/Control.VersionHistory.js:162
 #: src/control/Control.Menubar.ts:1444
@@ -5025,9 +5023,8 @@ msgid "Country:"
 msgstr ""
 
 #: src/control/Control.ESignatureDialog.ts:120
-#, fuzzy
 msgid "Provider:"
-msgstr "فراهم کننده"
+msgstr "فراهم کننده:"
 
 #: src/control/Control.ESignatureDialog.ts:175
 #: src/control/Control.ESignatureDialog.ts:176
@@ -6715,9 +6712,8 @@ msgid "Present From:"
 msgstr ""
 
 #: src/control/Control.NotebookbarImpress.js:668
-#, fuzzy
 msgid "View:"
-msgstr "نما"
+msgstr "نما:"
 
 #: src/control/Control.NotebookbarImpress.js:684
 msgid "Shows your notes, next slide, and a timer"
@@ -7351,9 +7347,8 @@ msgid "Close slide import"
 msgstr ""
 
 #: src/control/Control.SlideImportPane.tsx:1430
-#, fuzzy
 msgid "Add presentation…"
-msgstr "پایان ارائه"
+msgstr "افزودن ارائه…"
 
 #: src/control/Control.SlideImportPane.tsx:1445
 msgid "No presentations yet"
@@ -8340,7 +8335,7 @@ msgstr "کتابخانه من"
 
 #: src/control/Control.Zotero.js:529
 msgid "Group Libraries"
-msgstr "Group Libraries"
+msgstr "کتابخانه های گروهی"
 
 #: src/control/Control.Zotero.js:764
 msgid "Failed to load groups"
@@ -8798,7 +8793,7 @@ msgstr ""
 
 #: src/control/Toolbar.js:205 src/control/Toolbar.js:222
 msgid "Downloading..."
-msgstr "در حال دانلود"
+msgstr "در حال بارگیری..."
 
 #: src/control/Toolbar.js:238 src/control/jsdialog/Widget.HTMLContent.ts:257
 #: src/main.js:308
@@ -8807,7 +8802,7 @@ msgstr "در حال ذخیره..."
 
 #: src/control/Toolbar.js:257
 msgid "Renaming..."
-msgstr "تغییر نام"
+msgstr "در حال تغییر نام..."
 
 #: src/control/Toolbar.js:339
 msgid "Document signing is disabled for remote documents."
@@ -9699,7 +9694,7 @@ msgstr ""
 
 #: src/app/Socket.ts:2331
 msgid "Unsupported server version."
-msgstr "نسخه سرور پشتیبانی نشده"
+msgstr "نسخه کارگزار پشتیبانی نشده."
 
 #: src/app/Socket.ts:2430
 msgid ""
@@ -9733,7 +9728,7 @@ msgstr "سند برای تغییر به رمز عبور نیاز دارد."
 
 #: src/app/Socket.ts:2965
 msgid "Hit Cancel to open in view-only mode."
-msgstr "روی لغو  کلیک کنید تا در حالت فقط مشاهده باز شود."
+msgstr "روی لغو کلیک کنید تا در حالت فقط مشاهده باز شود."
 
 #: src/app/Socket.ts:3053
 msgid "Only the document owner can change the password."
@@ -10488,7 +10483,7 @@ msgstr ""
 
 #: src/map/handler/Map.WOPI.js:251
 msgid "Creating new file from template..."
-msgstr "Creating new file from template..."
+msgstr "ایجاد پرونده جدید با استفاده از الگوها..."
 
 #: src/map/handler/Map.WOPI.js:357
 msgid "Compare Document..."
@@ -10825,7 +10820,6 @@ msgid "Collabora Office Development Edition"
 msgstr "نسخه توسعه آنلاین Collabora"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
-#, fuzzy
 msgid ""
 "Enjoy the latest developments in online productivity, free for you to use, "
 "to explore and to use with others in the browser. Various <a "
@@ -10833,27 +10827,26 @@ msgid ""
 "solutions/collabora-office-android-ios/\">apps</a> are also available for "
 "mobile."
 msgstr ""
-"از آخرین پیشرفت‌ها در بهره‌وری آنلاین لذت ببرید، رایگان برای استفاده، کاوش و "
-"استفاده با دیگران در مرورگر. <a target=\"_blank\" href=\"https://"
-"www.collaboraoffice.com/solutions/collabora-office-android-ios/\">برنامه‌های</"
-"a> مختلف نیز برای تلفن همراه موجود است."
+"از آخرین پیشرفت‌ها در بهره‌وری برخط لذت ببرید، رایگان برای استفاده، اکتشاف و "
+"استفاده با دیگران در مرورگر. انواع <a target=\"_blank\" rel=\"noopener\" "
+"href=\"https://www.collaboraoffice.com/solutions/collabora-office-android-"
+"ios/\">برنامه‌ها</a> نیز برای تلفن همراه در دسترس هستند."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:33-7
 msgid "Discover All The Changes"
 msgstr "تمام تغییرات را کشف کنید"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:35-7
-#, fuzzy
 msgid ""
 "Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">release notes</a> and "
 "learn all about: The latest Collabora Office Development Edition, aimed at "
 "home users and small teams."
 msgstr ""
-"<a target=\"_blank\" href=\"https://www.collaboraoffice.com/code-26-04-"
-"release-notes/\">یادداشت های انتشار</a> را بررسی کنید و همه چیز را در مورد: "
-"جدیدترین توسعه آنلاین Collabora بیاموزید نسخه، با هدف کاربران خانگی و تیم های "
-"کوچک."
+"یادداشت‌های انتشار را <a target=\"_blank\" rel=\"noopener\" href=\"https://"
+"www.collaboraoffice.com/code-26-04-release-notes/\">بررسی کنید</a> و درباره‌ "
+"همه چیز یاد بگیرید در خصوص: آخرین نسخه توسعه‌ Collabora Office، که برای "
+"کاربران خانگی و تیم‌های کوچک طراحی شده است."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:44-7
 msgid "Get Involved"
@@ -10865,7 +10858,6 @@ msgid "https://www.collaboraoffice.org/"
 msgstr "https://www.collaboraonline.org/"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:46-7
-#, fuzzy
 msgid ""
 "Are you interested in contributing but don’t know where to start? Head over "
 "to the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
@@ -10877,13 +10869,14 @@ msgid ""
 "\">filing a bug report</a> with all the essential steps on how to reproduce "
 "it."
 msgstr ""
-"آیا شما علاقه مند به مشارکت هستید اما نمی دانید از کجا شروع کنید؟ به <a "
-"target=\"_blank\" href=\"https://www.collaboraonline.org/post/build-code/\">"
-"دستورالعمل های گام به گام</a> بروید و کد را از ابتدا بسازید. همچنین می‌توانید "
-"با <a target=\"_blank\" href=\"https://www.collaboraonline.org/post/"
-"translate/\">ترجمه‌ها</a> یا با <a target=\"_blank\" href=\"https کمک کنید ://"
-"www.collaboraonline.org/post/filebugs/\">پرونده کردن گزارش اشکال</a> با تمام "
-"مراحل ضروری در مورد نحوه بازتولید آن."
+"آیا علاقه‌مند به مشارکت هستید اما نمی‌دانید از کجا شروع کنید؟ به <a "
+"target=\"_blank\" rel=\"noopener\" href=\"https://www.collaboraoffice.org/"
+"post/build-code/\">دستورالعمل گام به گام</a> مراجعه کنید و CODE را از صفر "
+"بسازید. همچنین می‌توانید با <a target=\"_blank\" rel=\"noopener\" "
+"href=\"https://www.collaboraoffice.org/post/translate/\">ترجمه </a> یا با <a "
+"target=\"_blank\" rel=\"noopener\" href=\"https://www.collaboraoffice.org/"
+"post/filebugs/\">ثبت گزارش خطا</a> و تمام مراحل ضروری برای بازتولید آن کمک "
+"کنید."
 
 #: welcome/welcome.html%2Bhtml.body.div.div:51-5
 msgid ""
