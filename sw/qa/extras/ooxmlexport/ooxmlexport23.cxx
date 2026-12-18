@@ -909,6 +909,28 @@ CPPUNIT_TEST_FIXTURE(Test, testVmlLineShapeMirroredY)
     CPPUNIT_ASSERT(sStyle.indexOf("flip:y") > 0);
 }
 
+CPPUNIT_TEST_FIXTURE(Test, testTdf172205)
+{
+    // Without the fix in place, this test would have hung at import time
+    createSwDoc("tdf172205.docx");
+
+    CPPUNIT_ASSERT_EQUAL(u"①"_ustr,
+                         getProperty<OUString>(getParagraph(1), u"ListLabelString"_ustr));
+    CPPUNIT_ASSERT_EQUAL(u"1条"_ustr,
+                         getProperty<OUString>(getParagraph(2), u"ListLabelString"_ustr));
+    CPPUNIT_ASSERT_EQUAL(u"1．"_ustr,
+                         getProperty<OUString>(getParagraph(3), u"ListLabelString"_ustr));
+
+    saveAndReload(TestFilter::DOCX);
+
+    CPPUNIT_ASSERT_EQUAL(u"①"_ustr,
+                         getProperty<OUString>(getParagraph(1), u"ListLabelString"_ustr));
+    CPPUNIT_ASSERT_EQUAL(u"1条"_ustr,
+                         getProperty<OUString>(getParagraph(2), u"ListLabelString"_ustr));
+    CPPUNIT_ASSERT_EQUAL(u"1．"_ustr,
+                         getProperty<OUString>(getParagraph(3), u"ListLabelString"_ustr));
+}
+
 CPPUNIT_TEST_FIXTURE(Test, testVmlLineShapeRotated)
 {
     createSwDoc("tdf137765_testVmlLineShapeRotated.docx");
