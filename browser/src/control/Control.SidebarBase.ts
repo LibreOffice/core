@@ -103,11 +103,18 @@ abstract class SidebarBase extends JSDialogComponent {
 				wrapper.addClass('coreBased');
 			}
 		} else {
+			// The engine can have the document as its focused window while the keyboard focus
+			// is in the dock, so the dock that hides gives the focus back to the document too.
+			const focusInDock =
+				!!this.wrapper && this.wrapper.contains(document.activeElement);
+
 			wrapper.removeClass('visible');
 			wrapper.removeClass('coreBased');
 
 			if (!this.map.editorHasFocus()) {
 				this.map.fire('editorgotfocus');
+				this.map.focus();
+			} else if (focusInDock) {
 				this.map.focus();
 			}
 		}
