@@ -48,7 +48,7 @@ public:
     virtual OutputDevice& get_ref_device() override;
 
     virtual rtl::Reference<comphelper::OAccessible> get_accessible_parent() override;
-    virtual rtl::Reference<utl::AccessibleRelationSetHelper> get_accessible_relation_set() override;
+    virtual rtl::Reference<AccessibleRelationSetHelper> get_accessible_relation_set() override;
     virtual AbsoluteScreenPixelPoint get_accessible_location_on_screen() override;
 
     virtual bool eventFilter(QObject* pObject, QEvent* pEvent) override;

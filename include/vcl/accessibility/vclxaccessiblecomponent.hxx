@@ -30,11 +30,8 @@
 namespace com::sun::star::accessibility { class XAccessible; }
 
 namespace vcl { class Window; }
-class VclWindowEvent;
-
-namespace utl {
 class AccessibleRelationSetHelper;
-}
+class VclWindowEvent;
 
 class VCL_DLLPUBLIC VCLXAccessibleComponent : public comphelper::OAccessible
 {
@@ -48,7 +45,7 @@ private:
 protected:
     virtual void    ProcessWindowEvent( const VclWindowEvent& rVclWindowEvent );
     virtual void    ProcessWindowChildEvent( const VclWindowEvent& rVclWindowEvent );
-    virtual void    FillAccessibleRelationSet( utl::AccessibleRelationSetHelper& rRelationSet );
+    virtual void    FillAccessibleRelationSet( AccessibleRelationSetHelper& rRelationSet );
     virtual void    FillAccessibleStateSet( sal_Int64& rStateSet );
 
     virtual rtl::Reference<comphelper::OAccessible>

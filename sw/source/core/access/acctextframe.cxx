@@ -30,14 +30,13 @@
 #include <frmfmt.hxx>
 #include <flyfrm.hxx>
 #include <accmap.hxx>
-#include <unotools/accessiblerelationsethelper.hxx>
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <hints.hxx>
 #include "acctextframe.hxx"
 
 using namespace ::com::sun::star;
 using namespace ::com::sun::star::accessibility;
 
-using utl::AccessibleRelationSetHelper;
 using ::com::sun::star::accessibility::XAccessibleContext;
 
 SwAccessibleTextFrame::SwAccessibleTextFrame(

@@ -20,10 +20,10 @@
 #define INCLUDED_SVX_DLGCTRL_HXX
 
 #include <comphelper/OAccessible.hxx>
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <sfx2/tabdlg.hxx>
 #include <svx/svxdllapi.h>
 #include <svx/rectenum.hxx>
-#include <unotools/accessiblerelationsethelper.hxx>
 #include <vcl/weld/ComboBox.hxx>
 #include <vcl/weld/DialogController.hxx>
 #include <vcl/weld/DrawingArea.hxx>
@@ -140,7 +140,7 @@ public:
     }
 
     virtual rtl::Reference<comphelper::OAccessible> CreateAccessible() override;
-    rtl::Reference<utl::AccessibleRelationSetHelper> get_accessible_relation_set() const
+    rtl::Reference<AccessibleRelationSetHelper> get_accessible_relation_set() const
     {
         return GetDrawingArea()->get_accessible_relation_set();
     }
@@ -210,7 +210,7 @@ public:
     }
 
     SAL_DLLPRIVATE virtual rtl::Reference<comphelper::OAccessible> CreateAccessible() override;
-    rtl::Reference<utl::AccessibleRelationSetHelper> get_accessible_relation_set() const
+    rtl::Reference<AccessibleRelationSetHelper> get_accessible_relation_set() const
     {
         return GetDrawingArea()->get_accessible_relation_set();
     }

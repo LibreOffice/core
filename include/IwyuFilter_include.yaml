@@ -312,7 +312,7 @@ excludelist:
     # These are used in virtually all test files, too much work to move them everywhere
     - cppunit/TestAssert.h
     - cppunit/plugin/TestPlugIn.h
-    include/unotools/accessiblerelationsethelper.hxx:
+    include/comphelper/accessiblerelationsethelper.hxx:
     # base class has to be a complete type
     - com/sun/star/accessibility/XAccessibleRelationSet.hpp
     include/unotools/eventcfg.hxx:

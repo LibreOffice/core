@@ -30,7 +30,7 @@
 #include <com/sun/star/accessibility/AccessibleTableModelChange.hpp>
 #include <com/sun/star/accessibility/AccessibleTableModelChangeType.hpp>
 #include <com/sun/star/lang/IndexOutOfBoundsException.hpp>
-#include <unotools/accessiblerelationsethelper.hxx>
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <comphelper/sequence.hxx>
 #include <scitems.hxx>
 #include <editeng/fontitem.hxx>
@@ -50,7 +50,6 @@
 #include <vcl/settings.hxx>
 #include <o3tl/string_view.hxx>
 
-using ::utl::AccessibleRelationSetHelper;
 using ::accessibility::AccessibleStaticTextBase;
 using ::com::sun::star::uno::Any;
 using ::com::sun::star::uno::Reference;

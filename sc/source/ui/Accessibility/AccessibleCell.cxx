@@ -37,10 +37,10 @@
 #include <formulaiter.hxx>
 #include <validat.hxx>
 
-#include <unotools/accessiblerelationsethelper.hxx>
 #include <com/sun/star/accessibility/AccessibleStateType.hpp>
 #include <com/sun/star/accessibility/AccessibleRelationType.hpp>
 #include <com/sun/star/accessibility/XAccessibleTable.hpp>
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <editeng/brushitem.hxx>
 #include <vcl/accessibility/AccessibleAttribute.hxx>
 #include <vcl/svapp.hxx>
@@ -269,11 +269,11 @@ uno::Reference<XAccessibleRelationSet> SAL_CALL
 {
     SolarMutexGuard aGuard;
     ensureAlive();
-    rtl::Reference<utl::AccessibleRelationSetHelper> pRelationSet;
+    rtl::Reference<AccessibleRelationSetHelper> pRelationSet;
     if (mpAccDoc)
         pRelationSet = mpAccDoc->GetRelationSet(&maCellAddress);
     if (!pRelationSet)
-        pRelationSet = new utl::AccessibleRelationSetHelper();
+        pRelationSet = new AccessibleRelationSetHelper();
     FillDependents(pRelationSet.get());
     FillPrecedents(pRelationSet.get());
     return pRelationSet;
@@ -359,7 +359,7 @@ ScDocument* ScAccessibleCell::GetDocument(ScTabViewShell* pViewShell)
     return pEditSource;
 }
 
-void ScAccessibleCell::FillDependents(utl::AccessibleRelationSetHelper* pRelationSet)
+void ScAccessibleCell::FillDependents(AccessibleRelationSetHelper* pRelationSet)
 {
     if (!mpDoc)
         return;
@@ -385,7 +385,7 @@ void ScAccessibleCell::FillDependents(utl::AccessibleRelationSetHelper* pRelatio
     }
 }
 
-void ScAccessibleCell::FillPrecedents(utl::AccessibleRelationSetHelper* pRelationSet)
+void ScAccessibleCell::FillPrecedents(AccessibleRelationSetHelper* pRelationSet)
 {
     if (!mpDoc)
         return;
@@ -405,14 +405,14 @@ void ScAccessibleCell::FillPrecedents(utl::AccessibleRelationSetHelper* pRelatio
 
 void ScAccessibleCell::AddRelation(const ScAddress& rCell,
     const AccessibleRelationType eRelationType,
-    utl::AccessibleRelationSetHelper* pRelationSet)
+    AccessibleRelationSetHelper* pRelationSet)
 {
     AddRelation(ScRange(rCell, rCell), eRelationType, pRelationSet);
 }
 
 void ScAccessibleCell::AddRelation(const ScRange& rRange,
     const AccessibleRelationType eRelationType,
-    utl::AccessibleRelationSetHelper* pRelationSet)
+    AccessibleRelationSetHelper* pRelationSet)
 {
     uno::Reference < XAccessibleTable > xTable ( getAccessibleParent()->getAccessibleContext(), uno::UNO_QUERY );
     if (!xTable.is())

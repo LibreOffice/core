@@ -34,7 +34,7 @@
 #include <svx/dlgctrl.hxx>
 #include <svx/dialmgr.hxx>
 #include <com/sun/star/accessibility/AccessibleRelationType.hpp>
-#include <unotools/accessiblerelationsethelper.hxx>
+#include <comphelper/accessiblerelationsethelper.hxx>
 
 using namespace ::cppu;
 using namespace ::osl;
@@ -468,7 +468,7 @@ OUString SAL_CALL SvxRectCtlChildAccessibleContext::getAccessibleName()
 
 Reference<XAccessibleRelationSet> SAL_CALL SvxRectCtlChildAccessibleContext::getAccessibleRelationSet()
 {
-    rtl::Reference<utl::AccessibleRelationSetHelper> pRelationSetHelper = new utl::AccessibleRelationSetHelper;
+    rtl::Reference<AccessibleRelationSetHelper> pRelationSetHelper = new AccessibleRelationSetHelper;
     if (mpParent.is())
     {
         uno::Sequence<uno::Reference<css::accessibility::XAccessible>> aSequence{ mpParent };

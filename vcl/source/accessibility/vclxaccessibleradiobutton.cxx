@@ -19,7 +19,7 @@
 
 #include <accessibility/vclxaccessibleradiobutton.hxx>
 
-#include <unotools/accessiblerelationsethelper.hxx>
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <comphelper/accessiblecontexthelper.hxx>
 #include <comphelper/accessiblekeybindinghelper.hxx>
 #include <comphelper/sequence.hxx>
@@ -67,7 +67,7 @@ void VCLXAccessibleRadioButton::ProcessWindowEvent( const VclWindowEvent& rVclWi
 }
 
 
-void VCLXAccessibleRadioButton::FillAccessibleRelationSet( utl::AccessibleRelationSetHelper& rRelationSet )
+void VCLXAccessibleRadioButton::FillAccessibleRelationSet( AccessibleRelationSetHelper& rRelationSet )
 {
     VCLXAccessibleTextComponent::FillAccessibleRelationSet( rRelationSet );
 

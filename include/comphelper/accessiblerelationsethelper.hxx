@@ -19,24 +19,22 @@
 
 #pragma once
 
-#include <unotools/unotoolsdllapi.h>
-
-#include <com/sun/star/accessibility/XAccessibleRelationSet.hpp>
+#include <comphelper/comphelperdllapi.h>
 #include <cppuhelper/implbase.hxx>
 #include <rtl/ref.hxx>
+
+#include <com/sun/star/accessibility/XAccessibleRelationSet.hpp>
 
 #include <mutex>
 #include <vector>
 
 using css::accessibility::AccessibleRelationType;
 
-namespace utl
-{
 /** @descr
         This base class provides an implementation of the
         <code>XAccessibleRelationSet</code> UNO interface.
 */
-class UNOTOOLS_DLLPUBLIC AccessibleRelationSetHelper final
+class COMPHELPER_DLLPUBLIC AccessibleRelationSetHelper final
     : public cppu::WeakImplHelper<css::accessibility::XAccessibleRelationSet>
 {
 public:
@@ -66,6 +64,5 @@ private:
     /// The implementation of this helper interface.
     std::vector<css::accessibility::AccessibleRelation> maRelations;
 };
-} // namespace utl
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

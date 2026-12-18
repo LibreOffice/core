@@ -36,7 +36,7 @@
 #include <vcl/unohelp2.hxx>
 #include <vcl/help.hxx>
 #include <vcl/settings.hxx>
-#include <unotools/accessiblerelationsethelper.hxx>
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <sal/log.hxx>
 #include <i18nlangtag/languagetag.hxx>
 

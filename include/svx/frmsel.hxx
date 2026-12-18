@@ -22,10 +22,10 @@
 
 #include <memory>
 #include <comphelper/OAccessible.hxx>
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <editeng/borderline.hxx>
 #include <svx/framebordertype.hxx>
 #include <svx/svxdllapi.h>
-#include <unotools/accessiblerelationsethelper.hxx>
 #include <o3tl/typed_flags_set.hxx>
 #include <vcl/weld/customweld.hxx>
 
@@ -165,7 +165,7 @@ public:
     }
 
     virtual rtl::Reference<comphelper::OAccessible> CreateAccessible() override;
-    rtl::Reference<utl::AccessibleRelationSetHelper> get_accessible_relation_set() const
+    rtl::Reference<AccessibleRelationSetHelper> get_accessible_relation_set() const
     {
         return GetDrawingArea()->get_accessible_relation_set();
     }

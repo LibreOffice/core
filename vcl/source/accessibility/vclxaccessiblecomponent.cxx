@@ -32,7 +32,7 @@
 #include <vcl/settings.hxx>
 #include <vcl/unohelp.hxx>
 #include <tools/debug.hxx>
-#include <unotools/accessiblerelationsethelper.hxx>
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <vcl/svapp.hxx>
 #include <vcl/menu.hxx>
 
@@ -347,7 +347,7 @@ void VCLXAccessibleComponent::disposing()
 
 vcl::Window* VCLXAccessibleComponent::GetWindow() const { return m_xWindow; }
 
-void VCLXAccessibleComponent::FillAccessibleRelationSet( utl::AccessibleRelationSetHelper& rRelationSet )
+void VCLXAccessibleComponent::FillAccessibleRelationSet( AccessibleRelationSetHelper& rRelationSet )
 {
     VclPtr<vcl::Window> pWindow = GetWindow();
     if ( !pWindow )
@@ -580,7 +580,7 @@ uno::Reference< accessibility::XAccessibleRelationSet > VCLXAccessibleComponent:
 {
     OExternalLockGuard aGuard( this );
 
-    rtl::Reference<utl::AccessibleRelationSetHelper> pRelationSetHelper = new utl::AccessibleRelationSetHelper;
+    rtl::Reference<AccessibleRelationSetHelper> pRelationSetHelper = new AccessibleRelationSetHelper;
     FillAccessibleRelationSet( *pRelationSetHelper );
     return pRelationSetHelper;
 }

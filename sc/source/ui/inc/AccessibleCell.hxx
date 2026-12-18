@@ -27,8 +27,7 @@
 #include <editeng/AccessibleStaticTextBase.hxx>
 #include <comphelper/uno3.hxx>
 
-namespace utl { class AccessibleRelationSetHelper; }
-
+class AccessibleRelationSetHelper;
 class ScTabViewShell;
 class ScAccessibleDocument;
 
@@ -122,14 +121,14 @@ private:
 
     ::std::unique_ptr< SvxEditSource > CreateEditSource(ScTabViewShell* pViewShell, ScAddress aCell, ScSplitPos eSplitPos);
 
-    void FillDependents(utl::AccessibleRelationSetHelper* pRelationSet);
-    void FillPrecedents(utl::AccessibleRelationSetHelper* pRelationSet);
+    void FillDependents(AccessibleRelationSetHelper* pRelationSet);
+    void FillPrecedents(AccessibleRelationSetHelper* pRelationSet);
     void AddRelation(const ScAddress& rCell,
         const AccessibleRelationType eRelationType,
-        ::utl::AccessibleRelationSetHelper* pRelationSet);
+        AccessibleRelationSetHelper* pRelationSet);
     void AddRelation(const ScRange& rRange,
         const AccessibleRelationType eRelationType,
-        ::utl::AccessibleRelationSetHelper* pRelationSet);
+        AccessibleRelationSetHelper* pRelationSet);
     bool IsFormulaMode();
     bool IsDropdown() const;
 };

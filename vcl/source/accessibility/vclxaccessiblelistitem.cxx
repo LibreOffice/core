@@ -33,7 +33,7 @@
 #include <vcl/unohelp.hxx>
 #include <vcl/unohelp2.hxx>
 #include <vcl/settings.hxx>
-#include <unotools/accessiblerelationsethelper.hxx>
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <i18nlangtag/languagetag.hxx>
 
 namespace

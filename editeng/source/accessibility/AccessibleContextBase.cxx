@@ -26,7 +26,7 @@
 #include <com/sun/star/accessibility/AccessibleEventId.hpp>
 #include <com/sun/star/accessibility/IllegalAccessibleComponentStateException.hpp>
 
-#include <unotools/accessiblerelationsethelper.hxx>
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <cppuhelper/supportsservice.hxx>
 #include <osl/mutex.hxx>
 #include <rtl/ref.hxx>
@@ -62,7 +62,7 @@ AccessibleContextBase::AccessibleContextBase (
     mnStateSet |= AccessibleStateType::SELECTABLE;
 
     // Create the relation set.
-    mxRelationSet = new ::utl::AccessibleRelationSetHelper ();
+    mxRelationSet = new AccessibleRelationSetHelper ();
 }
 
 AccessibleContextBase::~AccessibleContextBase()
@@ -126,7 +126,7 @@ bool AccessibleContextBase::GetState (sal_Int64 aState)
 
 
 void AccessibleContextBase::SetRelationSet (
-    const rtl::Reference<utl::AccessibleRelationSetHelper>& rxNewRelationSet)
+    const rtl::Reference<AccessibleRelationSetHelper>& rxNewRelationSet)
 {
     // Try to emit some meaningful events indicating differing relations in
     // both sets.

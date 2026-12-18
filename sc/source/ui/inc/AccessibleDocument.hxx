@@ -26,16 +26,12 @@
 #include <cppuhelper/implbase3.hxx>
 #include <svx/IAccessibleViewForwarder.hxx>
 
+class AccessibleRelationSetHelper;
 class ScTabViewShell;
 class ScAccessibleSpreadsheet;
 class ScChildrenShapes;
 class ScAccessibleEditObject;
 class VclWindowEvent;
-
-namespace utl
-{
-    class AccessibleRelationSetHelper;
-}
 
 class ScAccessibleDocument final
     : public cppu::ImplInheritanceHelper<ScAccessibleDocumentBase,
@@ -155,7 +151,7 @@ public:
 
     ///======== internal =====================================================
 
-    rtl::Reference<utl::AccessibleRelationSetHelper> GetRelationSet(const ScAddress* pAddress) const;
+    rtl::Reference<AccessibleRelationSetHelper> GetRelationSet(const ScAddress* pAddress) const;
 
     rtl::Reference<ScAccessibleSpreadsheet> GetAccessibleSpreadsheet();
 

@@ -44,8 +44,8 @@
 
 #include <vcl/svapp.hxx>
 #include <vcl/window.hxx>
-#include <unotools/accessiblerelationsethelper.hxx>
 #include <svx/svdview.hxx>
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <comphelper/diagnose_ex.hxx>
 #include <cppuhelper/queryinterface.hxx>
 #include <comphelper/sequence.hxx>
@@ -355,7 +355,7 @@ uno::Reference<XAccessibleRelationSet> SAL_CALL
     if (mpParent == nullptr)
         return uno::Reference<XAccessibleRelationSet>();
 
-    rtl::Reference<::utl::AccessibleRelationSetHelper> pRelationSet = new utl::AccessibleRelationSetHelper;
+    rtl::Reference<AccessibleRelationSetHelper> pRelationSet = new AccessibleRelationSetHelper;
 
     //this mxshape is the captioned shape
     uno::Sequence<uno::Reference<css::accessibility::XAccessible>> aSequence { mpParent->GetAccessibleCaption(mxShape) };

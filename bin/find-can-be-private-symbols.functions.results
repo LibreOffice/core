@@ -15535,12 +15535,12 @@ updatecuts_BB
 upper_utf(w_char, int)
 userabort
 utf8_to_unicode
-utl::AccessibleRelationSetHelper::getImplementationId()
-utl::AccessibleRelationSetHelper::getRelation(int)
-utl::AccessibleRelationSetHelper::getRelationByType(short)
-utl::AccessibleRelationSetHelper::getRelationCount()
-utl::AccessibleRelationSetHelper::getTypes()
-utl::AccessibleRelationSetHelper::~AccessibleRelationSetHelper()
+AccessibleRelationSetHelper::getImplementationId()
+AccessibleRelationSetHelper::getRelation(int)
+AccessibleRelationSetHelper::getRelationByType(short)
+AccessibleRelationSetHelper::getRelationCount()
+AccessibleRelationSetHelper::getTypes()
+AccessibleRelationSetHelper::~AccessibleRelationSetHelper()
 utl::Bootstrap::data()
 utl::ConfigItem::CallNotify(com::sun::star::uno::Sequence<rtl::OUString> const&)
 utl::ConfigItem::GetTree()

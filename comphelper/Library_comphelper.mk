@@ -84,6 +84,7 @@ $(eval $(call gb_Library_add_exception_objects,comphelper,\
     comphelper/source/misc/OAccessible \
     comphelper/source/misc/accessibleeventnotifier \
     comphelper/source/misc/accessiblekeybindinghelper \
+    comphelper/source/misc/accessiblerelationsethelper \
     comphelper/source/misc/accessibleselectionhelper \
     comphelper/source/misc/accessibletexthelper \
     comphelper/source/misc/AccessibleImplementationHelper \

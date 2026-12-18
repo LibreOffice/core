@@ -403,7 +403,7 @@ public:
 
     sal_Int32 retrieveParagraphLineWithCursor( Paragraph const * pParagraph );
 
-    rtl::Reference<utl::AccessibleRelationSetHelper>
+    rtl::Reference<AccessibleRelationSetHelper>
     retrieveParagraphRelationSet(Paragraph const* pParagraph);
 
 private:
@@ -417,7 +417,7 @@ private:
     SAL_CALL getAccessibleAtPoint(css::awt::Point const & rPoint) override;
 
     virtual void FillAccessibleStateSet( sal_Int64& rStateSet ) override;
-    virtual void FillAccessibleRelationSet( utl::AccessibleRelationSetHelper& rRelationSet ) override;
+    virtual void FillAccessibleRelationSet( AccessibleRelationSetHelper& rRelationSet ) override;
 
     // ??? Will be called with both the external (Solar) and internal mutex
     // locked:

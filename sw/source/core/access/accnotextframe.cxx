@@ -29,12 +29,11 @@
 #include "accnotextframe.hxx"
 #include <fmturl.hxx>
 #include "accnotexthyperlink.hxx"
-#include <unotools/accessiblerelationsethelper.hxx>
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <com/sun/star/accessibility/XAccessibleRelationSet.hpp>
 
 using namespace ::com::sun::star;
 using namespace ::com::sun::star::accessibility;
-using utl::AccessibleRelationSetHelper;
 
 const SwNoTextNode *SwAccessibleNoTextFrame::GetNoTextNode() const
 {

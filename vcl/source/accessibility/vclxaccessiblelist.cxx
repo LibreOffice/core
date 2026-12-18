@@ -21,7 +21,7 @@
 #include <accessibility/vclxaccessiblelist.hxx>
 #include <accessibility/vclxaccessiblelistitem.hxx>
 
-#include <unotools/accessiblerelationsethelper.hxx>
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <com/sun/star/accessibility/AccessibleStateType.hpp>
 #include <com/sun/star/accessibility/AccessibleEventId.hpp>
 #include <com/sun/star/accessibility/AccessibleRelationType.hpp>
@@ -431,7 +431,7 @@ void VCLXAccessibleList::ProcessWindowEvent (const VclWindowEvent& rVclWindowEve
     }
 }
 
- void VCLXAccessibleList::FillAccessibleRelationSet( utl::AccessibleRelationSetHelper& rRelationSet )
+ void VCLXAccessibleList::FillAccessibleRelationSet( AccessibleRelationSetHelper& rRelationSet )
 {
     VclPtr< ListBox > pBox = GetAs< ListBox >();
     if( m_aBoxType == LISTBOX  )

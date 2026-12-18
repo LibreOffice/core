@@ -39,8 +39,8 @@
 #include <com/sun/star/accessibility/AccessibleTextType.hpp>
 #include <com/sun/star/accessibility/AccessibleStateType.hpp>
 #include <com/sun/star/accessibility/AccessibleEventId.hpp>
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <comphelper/sequenceashashmap.hxx>
-#include <unotools/accessiblerelationsethelper.hxx>
 #include <com/sun/star/accessibility/AccessibleRelationType.hpp>
 #include <vcl/settings.hxx>
 #include <i18nlangtag/languagetag.hxx>
@@ -599,8 +599,8 @@ uno::Reference< XAccessibleRelationSet > SAL_CALL AccessibleEditableTextPara::ge
     // and CONTENT_FLOWS_TO
     if ( mpParaManager )
     {
-        rtl::Reference<utl::AccessibleRelationSetHelper> pAccRelSetHelper =
-                                    new utl::AccessibleRelationSetHelper();
+        rtl::Reference<AccessibleRelationSetHelper> pAccRelSetHelper =
+                                    new AccessibleRelationSetHelper();
         sal_Int32 nMyParaIndex( GetParagraphIndex() );
         // relation CONTENT_FLOWS_FROM
         if ( nMyParaIndex > 0 &&

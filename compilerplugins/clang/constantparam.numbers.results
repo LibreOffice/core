@@ -2387,7 +2387,7 @@ sc/source/ui/dbgui/pvfundlg.cxx:72
     int nEmptyPos
     2
 sc/source/ui/inc/AccessibleCell.hxx:157
-    void ScAccessibleCell::AddRelation(const class ScAddress &,const enum com::sun::star::accessibility::AccessibleRelationType,class utl::AccessibleRelationSetHelper *)
+    void ScAccessibleCell::AddRelation(const class ScAddress &,const enum com::sun::star::accessibility::AccessibleRelationType,class AccessibleRelationSetHelper *)
     const enum com::sun::star::accessibility::AccessibleRelationType eRelationType
     4
 sc/source/ui/inc/AccessibleSpreadsheet.hxx:84

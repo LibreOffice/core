@@ -30,7 +30,7 @@
 #include <vcl/settings.hxx>
 #include <vcl/unohelp.hxx>
 #include <vcl/unohelp2.hxx>
-#include <unotools/accessiblerelationsethelper.hxx>
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <i18nlangtag/languagetag.hxx>
 
 constexpr sal_Int32 ACCESSIBLE_ACTION_COUNT = 1;

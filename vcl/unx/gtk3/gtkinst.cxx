@@ -32,7 +32,7 @@
 #include <headless/svpvd.hxx>
 #include <headless/svpbmp.hxx>
 #include <utility>
-#include <unotools/accessiblerelationsethelper.hxx>
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <unotools/localedatawrapper.hxx>
 #include <vcl/builder.hxx>
 #include <vcl/inputtypes.hxx>
@@ -18216,7 +18216,7 @@ public:
         return {};
     }
 
-    virtual rtl::Reference<utl::AccessibleRelationSetHelper> get_accessible_relation_set() override
+    virtual rtl::Reference<AccessibleRelationSetHelper> get_accessible_relation_set() override
     {
         //get_accessible_relation_set should only be needed for the vcl implementation,
         //in the gtk impl the native equivalent should negate the need.

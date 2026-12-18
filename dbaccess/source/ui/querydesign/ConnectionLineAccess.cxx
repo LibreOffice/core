@@ -26,7 +26,7 @@
 #include <TableConnection.hxx>
 #include <TableWindow.hxx>
 
-#include <unotools/accessiblerelationsethelper.hxx>
+#include <comphelper/accessiblerelationsethelper.hxx>
 
 namespace dbaui
 {
@@ -90,8 +90,7 @@ Reference<XAccessibleRelationSet> SAL_CALL OConnectionLineAccess::getAccessibleR
 {
     ::osl::MutexGuard aGuard(m_aMutex);
 
-    rtl::Reference<utl::AccessibleRelationSetHelper> pRelationSet(
-        new utl::AccessibleRelationSetHelper);
+    rtl::Reference<AccessibleRelationSetHelper> pRelationSet(new AccessibleRelationSetHelper);
     Sequence<Reference<XAccessible>> aSeq;
     if (m_pLine)
         aSeq = { m_pLine->GetSourceWin()->GetAccessible(), m_pLine->GetDestWin()->GetAccessible() };

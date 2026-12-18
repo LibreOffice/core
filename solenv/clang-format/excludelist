@@ -1200,6 +1200,7 @@ comphelper/source/misc/SelectionMultiplex.cxx
 comphelper/source/misc/OAccessible.cxx
 comphelper/source/misc/accessibleeventnotifier.cxx
 comphelper/source/misc/accessiblekeybindinghelper.cxx
+comphelper/source/misc/accessiblerelationsethelper.cxx
 comphelper/source/misc/accessibletexthelper.cxx
 comphelper/source/misc/anycompare.cxx
 comphelper/source/misc/anytohash.cxx
@@ -13551,7 +13552,6 @@ unotest/source/cpp/toabsolutefileurl.cxx
 unotest/source/cpp/unobootstrapprotector/unobootstrapprotector.cxx
 unotest/source/cpp/unoexceptionprotector/unoexceptionprotector.cxx
 unotools/qa/unit/testGetEnglishSearchName.cxx
-unotools/source/accessibility/accessiblerelationsethelper.cxx
 unotools/source/config/bootstrap.cxx
 unotools/source/config/cmdoptions.cxx
 unotools/source/config/compatibility.cxx

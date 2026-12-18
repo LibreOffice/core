@@ -22,8 +22,8 @@
 #include <TableWindowListBox.hxx>
 #include <JoinTableView.hxx>
 
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <comphelper/sequence.hxx>
-#include <unotools/accessiblerelationsethelper.hxx>
 #include <vcl/vclevent.hxx>
 
 #include <com/sun/star/accessibility/AccessibleRole.hpp>
@@ -149,8 +149,7 @@ Reference<XAccessibleRelationSet> SAL_CALL OTableWindowAccess::getAccessibleRela
         aRelationTargets.push_back(getParentChild(aIter - pView->getTableConnections().begin()));
     }
 
-    rtl::Reference<utl::AccessibleRelationSetHelper> pRelationSet(
-        new utl::AccessibleRelationSetHelper);
+    rtl::Reference<AccessibleRelationSetHelper> pRelationSet(new AccessibleRelationSetHelper);
     pRelationSet->AddRelation(AccessibleRelation(
         AccessibleRelationType_CONTROLLER_FOR, comphelper::containerToSequence(aRelationTargets)));
     return pRelationSet;

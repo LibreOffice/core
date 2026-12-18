@@ -19,7 +19,7 @@
 
 #include "AccessibleParagraph.hxx"
 
-#include <unotools/accessiblerelationsethelper.hxx>
+#include <comphelper/accessiblerelationsethelper.hxx>
 
 #include <com/sun/star/lang/IndexOutOfBoundsException.hpp>
 
@@ -43,7 +43,7 @@ Reference<XAccessibleRelationSet> SAL_CALL
 {
     ensureAlive();
 
-    rtl::Reference<utl::AccessibleRelationSetHelper> pSet(new utl::AccessibleRelationSetHelper);
+    rtl::Reference<AccessibleRelationSetHelper> pSet(new AccessibleRelationSetHelper);
 
     if (mpParentAccessible.is())
     {

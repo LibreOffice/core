@@ -54,7 +54,7 @@ public:
     /** Process some of the events and delegate the rest to the base classes.
     */
     virtual void ProcessWindowEvent (const VclWindowEvent& rVclWindowEvent) override;
-    virtual void    FillAccessibleRelationSet( utl::AccessibleRelationSetHelper& rRelationSet ) override;
+    virtual void    FillAccessibleRelationSet( AccessibleRelationSetHelper& rRelationSet ) override;
 
     /** Called on reception of selection events this method checks all known
         list items for a possible change in their selection state and

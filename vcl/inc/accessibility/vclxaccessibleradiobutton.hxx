@@ -35,7 +35,7 @@ class VCLXAccessibleRadioButton final
     virtual ~VCLXAccessibleRadioButton() override = default;
 
     virtual void ProcessWindowEvent( const VclWindowEvent& rVclWindowEvent ) override;
-    virtual void FillAccessibleRelationSet( utl::AccessibleRelationSetHelper& rRelationSet ) override;
+    virtual void FillAccessibleRelationSet( AccessibleRelationSetHelper& rRelationSet ) override;
     virtual void FillAccessibleStateSet( sal_Int64& rStateSet ) override;
 
 public:

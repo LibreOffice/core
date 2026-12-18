@@ -27,12 +27,12 @@
 #include <com/sun/star/accessibility/AccessibleStateType.hpp>
 #include <com/sun/star/datatransfer/clipboard/XClipboard.hpp>
 #include <com/sun/star/lang/IndexOutOfBoundsException.hpp>
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <i18nlangtag/languagetag.hxx>
 #include <vcl/svapp.hxx>
 #include <vcl/settings.hxx>
 #include <vcl/unohelp.hxx>
 #include <vcl/unohelp2.hxx>
-#include <unotools/accessiblerelationsethelper.hxx>
 #include <svdata.hxx>
 #include <strings.hrc>
 
@@ -362,7 +362,7 @@ Reference< XAccessibleRelationSet > SAL_CALL AccessibleListBoxEntry::getAccessib
     if (!pParent.is())
         return nullptr;
 
-    rtl::Reference<utl::AccessibleRelationSetHelper> pRelationSetHelper = new utl::AccessibleRelationSetHelper;
+    rtl::Reference<AccessibleRelationSetHelper> pRelationSetHelper = new AccessibleRelationSetHelper;
     Sequence<Reference<XAccessible>> aSequence{ pParent };
     pRelationSetHelper->AddRelation(
         AccessibleRelation( AccessibleRelationType_NODE_CHILD_OF, aSequence ) );

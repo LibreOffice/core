@@ -25,9 +25,9 @@
 #include <tools/color.hxx>
 #include <toolkit/helper/vclunohelper.hxx>
 #include <svl/hint.hxx>
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <comphelper/sequence.hxx>
 #include <cppuhelper/supportsservice.hxx>
-#include <unotools/accessiblerelationsethelper.hxx>
 #include <utility>
 #include <vcl/unohelp.hxx>
 #include <comphelper/accessibleeventnotifier.hxx>

@@ -13,7 +13,7 @@
 #include <QtInstanceDrawingArea.hxx>
 #include <QtInstanceDrawingArea.moc>
 
-#include <unotools/accessiblerelationsethelper.hxx>
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <vcl/qt/QtUtils.hxx>
 
 #include <QtGui/QHelpEvent>
@@ -89,8 +89,7 @@ rtl::Reference<comphelper::OAccessible> QtInstanceDrawingArea::get_accessible_pa
     return {};
 }
 
-rtl::Reference<utl::AccessibleRelationSetHelper>
-QtInstanceDrawingArea::get_accessible_relation_set()
+rtl::Reference<AccessibleRelationSetHelper> QtInstanceDrawingArea::get_accessible_relation_set()
 {
     // relations are handled natively in Qt
     return {};

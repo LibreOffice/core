@@ -48,7 +48,7 @@
 #include <svtabbx.hxx>
 #include <messagedialog.hxx>
 #include <treeglue.hxx>
-#include <unotools/accessiblerelationsethelper.hxx>
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <unotools/configmgr.hxx>
 #include <unotools/fontdefs.hxx>
 #include <utility>
@@ -5700,11 +5700,10 @@ rtl::Reference<comphelper::OAccessible> SalInstanceDrawingArea::get_accessible_p
     return {};
 }
 
-rtl::Reference<utl::AccessibleRelationSetHelper>
-SalInstanceDrawingArea::get_accessible_relation_set()
+rtl::Reference<AccessibleRelationSetHelper> SalInstanceDrawingArea::get_accessible_relation_set()
 {
-    rtl::Reference<utl::AccessibleRelationSetHelper> pRelationSetHelper
-        = new utl::AccessibleRelationSetHelper;
+    rtl::Reference<AccessibleRelationSetHelper> pRelationSetHelper
+        = new AccessibleRelationSetHelper;
     vcl::Window* pWindow = m_xDrawingArea.get();
     if (pWindow)
     {

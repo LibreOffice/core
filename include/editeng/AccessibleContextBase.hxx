@@ -25,7 +25,7 @@
 #include <editeng/editengdllapi.h>
 #include <rtl/ref.hxx>
 
-namespace utl { class AccessibleRelationSetHelper; }
+class AccessibleRelationSetHelper;
 
 namespace accessibility {
 
@@ -135,7 +135,7 @@ public:
         @throws css::uno::RuntimeException
     */
     void SetRelationSet (
-        const rtl::Reference< utl::AccessibleRelationSetHelper>& rxRelationSet);
+        const rtl::Reference< AccessibleRelationSetHelper>& rxRelationSet);
 
     //=====  XAccessibleContext  ==============================================
 
@@ -208,7 +208,7 @@ protected:
     /** The relation set.  Relations can be set or removed by calling the
         <member>AddRelation</member> and <member>RemoveRelation</member> methods.
     */
-    rtl::Reference<utl::AccessibleRelationSetHelper> mxRelationSet;
+    rtl::Reference<AccessibleRelationSetHelper> mxRelationSet;
 
     // This method is called from the component helper base class while disposing.
     virtual void SAL_CALL disposing() override;

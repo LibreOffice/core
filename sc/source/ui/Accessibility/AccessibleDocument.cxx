@@ -42,6 +42,7 @@
 #include <com/sun/star/drawing/XShape.hpp>
 #include <com/sun/star/drawing/XShapes.hpp>
 #include <com/sun/star/lang/IndexOutOfBoundsException.hpp>
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <o3tl/safeint.hxx>
 #include <tools/gen.hxx>
 #include <svx/svdpage.hxx>
@@ -55,7 +56,6 @@
 #include <sfx2/viewfrm.hxx>
 #include <sfx2/docfile.hxx>
 #include <toolkit/helper/vclunohelper.hxx>
-#include <unotools/accessiblerelationsethelper.hxx>
 #include <utility>
 #include <vcl/svapp.hxx>
 #include <vcl/unohelp.hxx>
@@ -246,7 +246,7 @@ public:
 
     SdrPage* GetDrawPage() const;
 
-    rtl::Reference<utl::AccessibleRelationSetHelper> GetRelationSet(const ScAddress* pAddress) const;
+    rtl::Reference<AccessibleRelationSetHelper> GetRelationSet(const ScAddress* pAddress) const;
 
     void VisAreaChanged() const;
 private:
@@ -268,7 +268,7 @@ private:
     bool FindSelectedShapesChanges(const css::uno::Reference<css::drawing::XShapes>& xShapes) const;
 
     std::optional<ScAddress> GetAnchor(const uno::Reference<drawing::XShape>& xShape) const;
-    rtl::Reference<utl::AccessibleRelationSetHelper> GetRelationSet(const ScAccessibleShapeData* pData) const;
+    rtl::Reference<AccessibleRelationSetHelper> GetRelationSet(const ScAccessibleShapeData* pData) const;
     void SetAnchor(const uno::Reference<drawing::XShape>& xShape, ScAccessibleShapeData* pData) const;
     void AddShape(const uno::Reference<drawing::XShape>& xShape, bool bCommitChange) const;
     void RemoveShape(const uno::Reference<drawing::XShape>& xShape) const;
@@ -874,9 +874,9 @@ SdrPage* ScChildrenShapes::GetDrawPage() const
     return pDrawPage;
 }
 
-rtl::Reference<utl::AccessibleRelationSetHelper> ScChildrenShapes::GetRelationSet(const ScAddress* pAddress) const
+rtl::Reference<AccessibleRelationSetHelper> ScChildrenShapes::GetRelationSet(const ScAddress* pAddress) const
 {
-    rtl::Reference<utl::AccessibleRelationSetHelper> pRelationSet;
+    rtl::Reference<AccessibleRelationSetHelper> pRelationSet;
     for (const ScAccessibleShapeData* pAccShapeData : maZOrderedShapes)
     {
         if (pAccShapeData &&
@@ -884,7 +884,7 @@ rtl::Reference<utl::AccessibleRelationSetHelper> ScChildrenShapes::GetRelationSe
             (pAccShapeData->xRelationCell && pAddress && (*(pAccShapeData->xRelationCell) == *pAddress))))
         {
             if (!pRelationSet)
-                pRelationSet = new utl::AccessibleRelationSetHelper();
+                pRelationSet = new AccessibleRelationSetHelper();
 
             AccessibleRelation aRelation;
             aRelation.TargetSet = { Get(pAccShapeData) };
@@ -1104,9 +1104,9 @@ std::optional<ScAddress> ScChildrenShapes::GetAnchor(const uno::Reference<drawin
     return std::optional<ScAddress>();
 }
 
-rtl::Reference<utl::AccessibleRelationSetHelper> ScChildrenShapes::GetRelationSet(const ScAccessibleShapeData* pData) const
+rtl::Reference<AccessibleRelationSetHelper> ScChildrenShapes::GetRelationSet(const ScAccessibleShapeData* pData) const
 {
-    rtl::Reference<utl::AccessibleRelationSetHelper> pRelationSet = new utl::AccessibleRelationSetHelper();
+    rtl::Reference<AccessibleRelationSetHelper> pRelationSet = new AccessibleRelationSetHelper();
 
     if (pData && mpAccessibleDocument)
     {
@@ -1929,9 +1929,9 @@ Size ScAccessibleDocument::LogicToPixel (const Size& rSize) const
     return aSize;
 }
 
-rtl::Reference<utl::AccessibleRelationSetHelper> ScAccessibleDocument::GetRelationSet(const ScAddress* pAddress) const
+rtl::Reference<AccessibleRelationSetHelper> ScAccessibleDocument::GetRelationSet(const ScAddress* pAddress) const
 {
-    rtl::Reference<utl::AccessibleRelationSetHelper> pRelationSet;
+    rtl::Reference<AccessibleRelationSetHelper> pRelationSet;
     if (mpChildrenShapes)
         pRelationSet = mpChildrenShapes->GetRelationSet(pAddress);
     return pRelationSet;

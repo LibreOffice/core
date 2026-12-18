@@ -24,8 +24,8 @@
 #include <tools/debug.hxx>
 #include <comphelper/diagnose_ex.hxx>
 #include <svtools/valueset.hxx>
-#include <unotools/accessiblerelationsethelper.hxx>
 #include "valueimp.hxx"
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <comphelper/servicehelper.hxx>
 #include <com/sun/star/accessibility/AccessibleEventId.hpp>
 #include <com/sun/star/accessibility/AccessibleRole.hpp>

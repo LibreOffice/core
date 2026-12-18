@@ -29,7 +29,7 @@
 #include <vcl/settings.hxx>
 #include <vcl/unohelp.hxx>
 #include <i18nlangtag/languagetag.hxx>
-#include <unotools/accessiblerelationsethelper.hxx>
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <viewsh.hxx>
 #include <crsrsh.hxx>
 #include <fesh.hxx>

@@ -34,8 +34,8 @@
 #include <com/sun/star/i18n/Boundary.hpp>
 #include <cppuhelper/exc_hlp.hxx>
 #include <comphelper/accessiblecontexthelper.hxx>
+#include <comphelper/accessiblerelationsethelper.hxx>
 #include <o3tl/safeint.hxx>
-#include <unotools/accessiblerelationsethelper.hxx>
 #include <utility>
 #include <vcl/svapp.hxx>
 #include <vcl/txtattr.hxx>
@@ -1158,12 +1158,12 @@ sal_Int32 Document::retrieveParagraphLineWithCursor( Paragraph const * pParagrap
         ? m_rView.GetLineNumberOfCursorInSelection() : -1;
 }
 
-rtl::Reference<utl::AccessibleRelationSetHelper>
+rtl::Reference<AccessibleRelationSetHelper>
 Document::retrieveParagraphRelationSet(Paragraph const* pParagraph)
 {
     ::osl::MutexGuard aInternalGuard( GetMutex() );
 
-    rtl::Reference<::utl::AccessibleRelationSetHelper> pRelationSetHelper = new ::utl::AccessibleRelationSetHelper();
+    rtl::Reference<AccessibleRelationSetHelper> pRelationSetHelper = new AccessibleRelationSetHelper();
 
     auto nPara(pParagraph->getNumber());
 
@@ -1236,7 +1236,7 @@ void Document::FillAccessibleStateSet( sal_Int64& rStateSet )
         rStateSet |= css::accessibility::AccessibleStateType::EDITABLE;
 }
 
-void    Document::FillAccessibleRelationSet( utl::AccessibleRelationSetHelper& rRelationSet )
+void    Document::FillAccessibleRelationSet( AccessibleRelationSetHelper& rRelationSet )
 {
     if( getAccessibleParent()->getAccessibleContext()->getAccessibleRole() == css::accessibility::AccessibleRole::SCROLL_PANE )
     {
