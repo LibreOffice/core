@@ -1050,6 +1050,7 @@ HOST_PLATFORM="$host"
 host_cpu_for_clang="$host_cpu"
 
 default_with_system_libxml=no
+default_enable_quickjs=no
 case "$host_os" in
 
 linux-gnu*|k*bsd*-gnu*|linux-musl*)
@@ -1060,6 +1061,8 @@ linux-gnu*|k*bsd*-gnu*|linux-musl*)
     test_split_debug=yes
     if test "$enable_fuzzers" = yes; then
         test_system_freetype=no
+    else
+        default_enable_quickjs=yes
     fi
     _os=Linux
     ;;
@@ -1090,6 +1093,7 @@ cygwin*|wsl*)
     using_x11=no
     test_unix_dlapi=no
     build_skia=yes
+    default_enable_quickjs=yes
     _os=WINNT
 
     DLLPOST=".dll"
@@ -1111,6 +1115,7 @@ darwin*) # macOS
     build_skia=yes
     # macOS ships libxml/libxslt; prefer the system copy unless overridden.
     default_with_system_libxml=yes
+    default_enable_quickjs=yes
     if test -n "$LODE_HOME" ; then
         mac_sanitize_path
         AC_MSG_NOTICE([sanitized the PATH to $PATH])
@@ -1208,6 +1213,7 @@ freebsd*)
         PTHREAD_LIBS="-pthread"
     fi
     AC_MSG_RESULT([$PTHREAD_LIBS])
+    default_enable_quickjs=yes
     _os=FreeBSD
     ;;
 
@@ -2652,7 +2658,9 @@ AC_ARG_ENABLE(rust-uno,
 
 AC_ARG_ENABLE(quickjs,
     AS_HELP_STRING([--enable-quickjs],
-        [Enable QuickJS-based JS UNO support.]))
+        [Enable QuickJS-based JS UNO support. Enabled by default on Linux, FreeBSD, macOS and
+         Windows.]),
+,[enable_quickjs="$default_enable_quickjs"])
 
 dnl ===================================================================
 dnl Branding
