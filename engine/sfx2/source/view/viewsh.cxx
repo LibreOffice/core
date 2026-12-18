@@ -1805,7 +1805,9 @@ bool refreshParagraphsAfter(
 // Writer reports a level only for a paragraph that carries a bullet or a number.
 sal_Int16 getListLevel(const uno::Reference<css::accessibility::XAccessibleText>& xAccText)
 {
-    if (!xAccText.is())
+    // an outline heading is no list item
+    const auto xContext = xAccText.query<accessibility::XAccessibleContext>();
+    if (!xContext.is() || xContext->getAccessibleRole() == accessibility::AccessibleRole::HEADING)
         return -1;
 
     sal_Int16 nLevel = -1;

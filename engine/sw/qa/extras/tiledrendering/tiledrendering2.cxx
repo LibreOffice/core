@@ -4993,6 +4993,76 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yFocusedParagraphId)
     CPPUNIT_ASSERT_EQUAL(aThird, aView.m_aA11yFocusedParagraph.get<std::string>("paragraphId", ""));
 }
 
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yContextHeadingsInOutline)
+{
+    // Create a level 1 heading and a level 2 heading, which the outline numbering gives a numbering
+    // level, followed by a bulleted list of two items:
+    createDoc();
+    SwTestViewCallback aView;
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    auto applyStyle = [this](const OUString& rStyle) {
+        dispatchCommand(
+            mxComponent, u".uno:StyleApply"_ustr,
+            { comphelper::makePropertyValue(u"Style"_ustr, rStyle),
+              comphelper::makePropertyValue(u"FamilyName"_ustr, u"ParagraphStyles"_ustr) });
+    };
+    pWrtShell->Insert(u"First title"_ustr);
+    applyStyle(u"Heading 1"_ustr);
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"Introduction"_ustr);
+    applyStyle(u"Heading 2"_ustr);
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"One"_ustr);
+    dispatchCommand(mxComponent, u".uno:DefaultBullet"_ustr, {});
+    pWrtShell->SplitNode();
+    pWrtShell->Insert(u"Two"_ustr);
+    pWrtShell->GetSfxViewShell()->SetKitAccessibilityState(true);
+
+    // When the cursor is on the first heading:
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the second heading is the paragraph after it, with its level, and no list is given:
+    // Without the fix, the list held both headings and both items, and no paragraph came after the
+    // first heading.
+    CPPUNIT_ASSERT_EQUAL(std::string("First title"),
+                         aView.m_aA11yFocusedParagraph.get<std::string>("content"));
+    CPPUNIT_ASSERT(!aView.m_aA11yFocusedParagraph.get_child_optional("list"));
+    CPPUNIT_ASSERT_EQUAL(
+        std::string("Introduction"),
+        aView.m_aA11yFocusedParagraph.get_child("after").begin()->second.get_value<std::string>());
+    CPPUNIT_ASSERT_EQUAL(
+        2, aView.m_aA11yFocusedParagraph.get_child("afterLevels").begin()->second.get_value<int>());
+
+    // And when the cursor moves down to the second heading:
+    pWrtShell->Down(/*bSelect=*/false);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the first heading is the paragraph before it, with its level:
+    CPPUNIT_ASSERT_EQUAL(std::string("Introduction"),
+                         aView.m_aA11yFocusedParagraph.get<std::string>("content"));
+    CPPUNIT_ASSERT(!aView.m_aA11yFocusedParagraph.get_child_optional("list"));
+    CPPUNIT_ASSERT_EQUAL(
+        std::string("First title"),
+        aView.m_aA11yFocusedParagraph.get_child("before").begin()->second.get_value<std::string>());
+    CPPUNIT_ASSERT_EQUAL(
+        1,
+        aView.m_aA11yFocusedParagraph.get_child("beforeLevels").begin()->second.get_value<int>());
+
+    // And when the cursor moves down into the list:
+    pWrtShell->Down(/*bSelect=*/false);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the list holds its two items only, and starts after the heading above it:
+    CPPUNIT_ASSERT_EQUAL(std::string("• One"), // BULLET
+                         aView.m_aA11yFocusedParagraph.get<std::string>("content"));
+    CPPUNIT_ASSERT_EQUAL(size_t(2), aView.m_aA11yFocusedParagraph.get_child("list.items").size());
+    CPPUNIT_ASSERT_EQUAL(std::string("Introduction"),
+                         aView.m_aA11yFocusedParagraph.get_child("before")
+                             .rbegin()
+                             ->second.get_value<std::string>());
+}
+
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testPasteShapeFromPresentationAtCaret)
 {
     // A shape copied in a presentation and pasted into a text document lands at the caret, on
