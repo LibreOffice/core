@@ -473,7 +473,7 @@ public:
     void            SetCurX( SCCOL nNewCurX )                       { pThisTab->nCurX = nNewCurX; }
     void            SetCurY( SCROW nNewCurY )                       { pThisTab->nCurY = nNewCurY; }
     void            SetCurXForTab( SCCOL nNewCurX, SCTAB nTabIndex );
-    void            SetCurYForTab( SCCOL nNewCurY, SCTAB nTabIndex );
+    void            SetCurYForTab( SCROW nNewCurY, SCTAB nTabIndex );
     void            SetOldCursor( SCCOL nNewX, SCROW nNewY );
     void            ResetOldCursor();
 

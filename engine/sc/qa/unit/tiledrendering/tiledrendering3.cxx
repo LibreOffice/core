@@ -3806,6 +3806,58 @@ Point lcl_getCellTileTwipsPos(const ScViewData& rViewData, SCCOL nCol, SCROW nRo
 }
 }
 
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testCursorOnOtherSheetStaysValidAfterDelete)
+{
+    // A view that shows another sheet while a second view deletes rows or columns of the first
+    // sheet finds its cursor on a valid cell of the first sheet when it switches back.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    CPPUNIT_ASSERT(pModelObj);
+    ScViewData* pViewData1 = ScDocShell::GetViewData();
+    CPPUNIT_ASSERT(pViewData1);
+    pViewData1->GetDocShell()->GetDocFunc().InsertTable(1, u"Second"_ustr, false, true);
+    ScTabViewShell* pViewShell1 = pViewData1->GetViewShell();
+    const int nView1 = KitHelper::getCurrentView();
+    KitHelper::createView();
+    const int nView2 = KitHelper::getCurrentView();
+    CPPUNIT_ASSERT_EQUAL(SCTAB(0), ScDocShell::GetViewData()->GetTabNumber());
+
+    // Deletes the given rows or columns of the first sheet in the second view, while the first
+    // view, with its cursor at rCursor of the first sheet, shows the second sheet.
+    auto deleteWhileOnOtherSheet
+        = [&](const ScAddress& rCursor, const OUString& rRange, const OUString& rCommand)
+    {
+        KitHelper::setView(nView1);
+        pViewShell1->SetCursor(rCursor.Col(), rCursor.Row());
+        pViewShell1->SetTabNo(1);
+        Scheduler::ProcessEventsToIdle();
+
+        KitHelper::setView(nView2);
+        cpo::uno::Sequence<beans::PropertyValue> aArgs
+            = { comphelper::makePropertyValue(u"ToPoint"_ustr, rRange) };
+        dispatchCommand(mxComponent, u".uno:GoToCell"_ustr, aArgs);
+        dispatchCommand(mxComponent, rCommand, {});
+        Scheduler::ProcessEventsToIdle();
+
+        KitHelper::setView(nView1);
+        pViewShell1->SetTabNo(0);
+        Scheduler::ProcessEventsToIdle();
+        return ScAddress(pViewData1->GetCurX(), pViewData1->GetCurY(), 0);
+    };
+
+    // A cursor in the deleted rows or columns goes to the first row or column after them.
+    CPPUNIT_ASSERT_EQUAL(
+        ScAddress(5, 0, 0),
+        deleteWhileOnOtherSheet(ScAddress(5, 5, 0), u"$A$1:$A$10"_ustr, u".uno:DeleteRows"_ustr));
+    CPPUNIT_ASSERT_EQUAL(
+        ScAddress(0, 5, 0),
+        deleteWhileOnOtherSheet(ScAddress(5, 5, 0), u"$A$1:$J$1"_ustr, u".uno:DeleteColumns"_ustr));
+
+    // A cursor past row 32767 moves up by the one row deleted above it.
+    CPPUNIT_ASSERT_EQUAL(
+        ScAddress(0, 39999, 0),
+        deleteWhileOnOtherSheet(ScAddress(0, 40000, 0), u"$A$1"_ustr, u".uno:DeleteRows"_ustr));
+}
+
 // A chart in edit mode stays on its anchor cell when the zoom changes while it is being edited.
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testChartEditModeFollowsZoom)
 {

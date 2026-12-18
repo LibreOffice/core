@@ -1824,10 +1824,16 @@ void ScViewFunc::OnKitInsertDeleteColumn(SCCOL nStartCol, tools::Long nOffset)
                 }
                 else
                 {
-                    SCROW nX = pTabViewShell->GetViewData().GetCurXForTab(nCurrentTabIndex);
+                    ScViewData& rOtherViewData = pTabViewShell->GetViewData();
+                    SCCOL nX = rOtherViewData.GetCurXForTab(nCurrentTabIndex);
                     if (nX > nStartCol || (nX == nStartCol && nOffset > 0))
                     {
-                        pTabViewShell->GetViewData().SetCurXForTab(nX + nOffset, nCurrentTabIndex);
+                        // A cursor in the deleted columns goes to the first column after them,
+                        // and a cursor that inserted columns push past the end stays on the last
+                        // column.
+                        const SCCOL nNewX = static_cast<SCCOL>(std::clamp<tools::Long>(
+                            nX + nOffset, nStartCol, rOtherViewData.GetDocument().MaxCol()));
+                        rOtherViewData.SetCurXForTab(nNewX, nCurrentTabIndex);
                     }
                 }
             }
@@ -1887,10 +1893,15 @@ void ScViewFunc::OnKitInsertDeleteRow(SCROW nStartRow, tools::Long nOffset)
                 }
                 else
                 {
-                    SCROW nY = pTabViewShell->GetViewData().GetCurYForTab(nCurrentTabIndex);
+                    ScViewData& rOtherViewData = pTabViewShell->GetViewData();
+                    SCROW nY = rOtherViewData.GetCurYForTab(nCurrentTabIndex);
                     if (nY > nStartRow || (nY == nStartRow && nOffset > 0))
                     {
-                        pTabViewShell->GetViewData().SetCurYForTab(nY + nOffset, nCurrentTabIndex);
+                        // A cursor in the deleted rows goes to the first row after them, and a
+                        // cursor that inserted rows push past the end stays on the last row.
+                        const SCROW nNewY = static_cast<SCROW>(std::clamp<tools::Long>(
+                            nY + nOffset, nStartRow, rOtherViewData.GetDocument().MaxRow()));
+                        rOtherViewData.SetCurYForTab(nNewY, nCurrentTabIndex);
                     }
                 }
             }

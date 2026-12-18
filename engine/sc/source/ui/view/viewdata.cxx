@@ -1517,7 +1517,7 @@ void ScViewData::SetCurXForTab( SCCOL nNewCurX, SCTAB nTabIndex )
         pTabData->nCurX = nNewCurX;
 }
 
-void ScViewData::SetCurYForTab( SCCOL nNewCurY, SCTAB nTabIndex )
+void ScViewData::SetCurYForTab( SCROW nNewCurY, SCTAB nTabIndex )
 {
     if (ScViewDataTable* pTabData = FetchTableData(nTabIndex))
         pTabData->nCurY = nNewCurY;
