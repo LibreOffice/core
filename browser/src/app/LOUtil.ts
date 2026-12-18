@@ -1005,6 +1005,8 @@ class LOUtil {
 			saveimagetowopi: 'saveasremote',
 			'home-search': 'recsearch',
 			searchdialog3finitialfocusreplace3abool3dtrue: 'searchreplace',
+			autofill3fcopy3abool3dtrue: 'copy',
+			autofill3fcopy3abool3dfalse: 'fillseries',
 			'addmb-menu': 'ok',
 			closetablet: 'view',
 			defineprintarea: 'menuprintranges',

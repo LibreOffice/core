@@ -712,37 +712,32 @@ class ContextMenuControl extends JSControl {
 				continue;
 			}
 
-			// reduce Paste Special submenu
+			// The Paste Special submenu becomes one entry that opens the Paste Special dialog, with
+			// the icon of that command.
 			if (
 				item.type === 'menu' &&
-				item.text &&
-				item.text.replace('~', '') === 'Paste Special' &&
+				item.command === '.uno:PasteSpecialMenu' &&
 				item.menu &&
 				item.menu.length
 			) {
 				item.text = _('Paste Special');
 				item.command = '.uno:PasteSpecial';
+				item.icon = undefined;
 				item.type = item.menu[0].type;
 				item.menu = undefined;
 			}
 
 			if (
 				item.type === 'command' &&
-				item.text &&
-				item.text.replace('~', '') === 'Copy Cells'
-			) {
+				item.command === '.uno:AutoFill?Copy:bool=true'
+			)
 				item.text = _('Copy Cells');
-				item.command = '.uno:AutoFill?Copy:bool=true';
-			}
 
 			if (
 				item.type === 'command' &&
-				item.text &&
-				item.text.replace('~', '') === 'Fill Series'
-			) {
+				item.command === '.uno:AutoFill?Copy:bool=false'
+			)
 				item.text = _('Fill Series');
-				item.command = '.uno:AutoFill?Copy:bool=false';
-			}
 
 			if (item.type === 'separator') {
 				if (isLastItemText) {
