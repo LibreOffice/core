@@ -8,46 +8,48 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-11-14 21:16+0000\n"
-"PO-Revision-Date: 2025-12-09 07:43+0000\n"
-"Last-Translator: Marco Cecchetti <mrcekets@gmail.com>\n"
+"PO-Revision-Date: 2026-12-14 07:19+0000\n"
+"Last-Translator: Momo Cena <momocena918@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Italian <https://hosted.weblate.org/projects/collabora-online/"
-"welcome-presentation/it/>\n"
+"desktop-apps/welcome-presentation/it/>\n"
 "Language: it\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.15-dev\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #. content.xml (slide 'Writer')
 msgid "Write"
-msgstr ""
+msgstr "Scrivi"
 
 #. content.xml (slide 'Writer')
 msgid ""
 "Documents, letters and reports with styles, comments and tracked changes."
-msgstr ""
+msgstr "Documenti, lettere e report con stili, commenti e modifiche tracciate."
 
 #. content.xml (slide 'Calc')
 msgid "Calculate"
-msgstr ""
+msgstr "Calcola"
 
 #. content.xml (slide 'Calc')
 msgid "Spreadsheets with formulas, charts and pivot tables."
-msgstr ""
+msgstr "Fogli di calcolo con formule e grafici."
 
 #. content.xml (slide 'Impress')
 msgid "Present"
-msgstr ""
+msgstr "Presenta"
 
 #. content.xml (slide 'Impress')
 msgid "Slides with transitions, animations and a presenter console."
 msgstr ""
+"Presentazioni con transizioni, animazioni e un centro comandi per il "
+"presentatore."
 
 #. content.xml (slide 'Draw')
 msgid "Draw"
-msgstr ""
+msgstr "Disegno"
 
 #. content.xml (slide 'Draw')
 msgid "Diagrams and sketches with shapes, lines and text."
-msgstr ""
+msgstr "Diagrammi e bozze con forme, linee e testo."
