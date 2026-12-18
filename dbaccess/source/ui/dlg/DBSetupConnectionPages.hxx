@@ -234,6 +234,7 @@ namespace dbaui
         std::unique_ptr<weld::RadioButton> m_xJDBCDatabase;
         std::unique_ptr<weld::RadioButton> m_xNATIVEDatabase;
         Link<OMySQLIntroPageSetup *, void> maClickHdl;
+        bool m_bInitialized = false;
 
         DECL_LINK(OnSetupModeSelected, weld::Toggleable&, void);
     };

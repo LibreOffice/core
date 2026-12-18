@@ -233,22 +233,22 @@ using namespace ::com::sun::star;
 
     void OMySQLIntroPageSetup::implInitControls(const SfxItemSet& _rSet, bool /*_bSaveValue*/)
     {
-        // show the "Connect directly" option only if the driver is installed
-        const DbuTypeCollectionItem* pCollectionItem = dynamic_cast<const DbuTypeCollectionItem*>( _rSet.GetItem(DSID_TYPECOLLECTION) );
-        bool bHasMySQLNative = ( pCollectionItem != nullptr ) && pCollectionItem->getCollection()->hasDriver( u"sdbc:mysql:mysqlc:" );
-        if ( bHasMySQLNative )
+        const DbuTypeCollectionItem* pCollectionItem = dynamic_cast<const DbuTypeCollectionItem*>(_rSet.GetItem(DSID_TYPECOLLECTION));
+
+        const bool bHasMySQLNative = pCollectionItem && pCollectionItem->getCollection()->hasDriver(u"sdbc:mysql:mysqlc:");
+
+        if (bHasMySQLNative)
             m_xNATIVEDatabase->show();
 
-        // tdf#103068: if any of the options is checked, then just update the selected kind:
-        // it could happen that the selection and the wizard path are not in sync
-        if ( m_xODBCDatabase->get_active() || m_xJDBCDatabase->get_active() || m_xNATIVEDatabase->get_active() )
+        if (m_bInitialized)
         {
             maClickHdl.Call(this);
             return;
         }
 
-        // prefer "native" or "JDBC"
-        if ( bHasMySQLNative )
+        m_bInitialized = true;
+
+        if (bHasMySQLNative)
             m_xNATIVEDatabase->set_active(true);
         else
             m_xJDBCDatabase->set_active(true);
