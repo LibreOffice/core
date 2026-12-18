@@ -1915,6 +1915,52 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testInvalidateForSplitPanes)
                            bFoundBottomLeftPane);
 }
 
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testEnterAndTabMoveCursorWhenCtrlClickDeselectsAll)
+{
+    // Ctrl+click on the cursor cell selects it, and a second Ctrl+click on it removes it from
+    // the selection again, so nothing is selected. Enter and Tab then move the cursor as they do
+    // without a selection.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    CPPUNIT_ASSERT(pModelObj);
+    ScTabViewShell* pView = dynamic_cast<ScTabViewShell*>(SfxViewShell::Current());
+    CPPUNIT_ASSERT(pView);
+    ScViewData& rViewData = pView->GetViewData();
+    ScDocument& rDoc = rViewData.GetDocument();
+
+    auto cursorPosition = [&]() { return ScAddress(rViewData.GetCurX(), rViewData.GetCurY(), 0); };
+    auto ctrlClickCursorCell = [&]()
+    {
+        const SCCOL nCol = rViewData.GetCurX();
+        const SCROW nRow = rViewData.GetCurY();
+        tools::Long nX = rDoc.GetColWidth(nCol, SCTAB(0)) / 2;
+        for (SCCOL nLeftCol = 0; nLeftCol < nCol; ++nLeftCol)
+            nX += rDoc.GetColWidth(nLeftCol, SCTAB(0));
+        tools::Long nY = rDoc.GetRowHeight(nRow, SCTAB(0)) / 2;
+        for (SCROW nUpperRow = 0; nUpperRow < nRow; ++nUpperRow)
+            nY += rDoc.GetRowHeight(nUpperRow, SCTAB(0));
+        pModelObj->postMouseEvent(COKitMouseEventType::BUTTONDOWN, nX, nY, 1, MOUSE_LEFT, KEY_MOD1);
+        pModelObj->postMouseEvent(COKitMouseEventType::BUTTONUP, nX, nY, 1, MOUSE_LEFT, KEY_MOD1);
+        Scheduler::ProcessEventsToIdle();
+    };
+    auto pressKey = [&](int nCharCode, int nKeyCode)
+    {
+        pModelObj->postKeyEvent(COKitKeyEventType::DOWN, nCharCode, nKeyCode);
+        pModelObj->postKeyEvent(COKitKeyEventType::UP, 0, nKeyCode);
+        Scheduler::ProcessEventsToIdle();
+    };
+
+    ctrlClickCursorCell();
+    CPPUNIT_ASSERT(rViewData.GetMarkData().IsCellMarked(0, 0));
+    ctrlClickCursorCell();
+    pressKey(KEY_RETURN, KEY_RETURN);
+    CPPUNIT_ASSERT_EQUAL(ScAddress(0, 1, 0), cursorPosition());
+
+    ctrlClickCursorCell();
+    ctrlClickCursorCell();
+    pressKey(KEY_TAB, KEY_TAB);
+    CPPUNIT_ASSERT_EQUAL(ScAddress(1, 1, 0), cursorPosition());
+}
+
 // Saving shouldn't trigger an invalidation
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testNoInvalidateOnSave)
 {

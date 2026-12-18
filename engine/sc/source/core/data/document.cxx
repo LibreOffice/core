@@ -6446,6 +6446,10 @@ void ScDocument::GetNextPos( SCCOL& rCol, SCROW& rRow, SCTAB nTab, SCCOL nMovX, 
     ScMarkData aCopyMark = rMark;
     aCopyMark.SetMarking(false);
     aCopyMark.MarkToMulti();
+    // A deselecting block that covers all selected cells leaves no selection after MarkToMulti,
+    // and then the move is the one without a selection.
+    if (!aCopyMark.IsMarked() && !aCopyMark.IsMultiMarked())
+        bMarked = false;
 
     if (const ScTable* pTable = FetchTable(nTab))
         pTable->GetNextPos(rCol, rRow, nMovX, nMovY, bMarked, bUnprotected, aCopyMark, nTabStartCol);
