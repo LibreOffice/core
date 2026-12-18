@@ -71,6 +71,13 @@ $(call gb_Package_get_clean_target,%) :
 $(call gb_Package_get_preparation_target,%) :
 	mkdir -p $(dir $@) && touch $@
 
+# gb_Package__changed filelist newer-prerequisites files
+gb_Package__changed = $(or $(filter-out $(gb_Helper_PHONY),$(2)),$(if $(wildcard $(1)),,$(true)),\
+	$(filter-out $(file <$(1)),$(3)),$(filter-out $(3),$(file <$(1))))
+
+$(call gb_Package_get_target,%) : \
+	PACKAGE_CHANGED = $(call gb_Package__changed,$@,$?,$(sort $(FILES)))
+
 # NOTE: It is possible that a file has been added to the package more
 # than once, so we must drop the duplicates, or Windows installer will
 # be unhappy.
@@ -78,11 +85,12 @@ $(call gb_Package_get_preparation_target,%) :
 # should be check that it does not happen in "normal" use, i.e., in
 # Package_foo makefiles.
 $(call gb_Package_get_target,%) :
-	$(call gb_Output_announce,$*,$(true),PKG,2)
-	$(call gb_Trace_StartRange,$*,PKG)
 	$(if $(PACKAGE_DEFINED),,$(call gb_Output_error,$(RDEPENDS) depend(s) on package $* which does not exist.))
-	$(file >$@,$(sort $(FILES)))
-	$(call gb_Trace_EndRange,$*,PKG)
+	$(if $(PACKAGE_CHANGED),$(call gb_Output_announce,$*,$(true),PKG,2))
+	$(if $(PACKAGE_CHANGED),$(call gb_Trace_StartRange,$*,PKG))
+	$(if $(PACKAGE_CHANGED),$(call gb_Trace_EndRange,$*,PKG))
+# last: writing the list changes PACKAGE_CHANGED
+	$(if $(PACKAGE_CHANGED),$(file >$@,$(sort $(FILES))))
 
 # for other targets that want to create Packages, does not register at Module
 define gb_Package_Package_internal
@@ -93,6 +101,8 @@ $(call gb_Package_get_target,$(1)) : FILES :=
 $(call gb_Package_get_clean_target,$(1)) : FILES := $(call gb_Package_get_target,$(1)) $(call gb_Package_get_preparation_target,$(1))
 $(call gb_Package_get_target,$(1)) : $(call gb_Package_get_preparation_target,$(1))
 $(call gb_Package_get_target,$(1)) : $(gb_Module_CURRENTMAKEFILE)
+# a newly listed file keeps its older time stamp
+$(call gb_Package_get_target,$(1)) : $(gb_Helper_PHONY)
 $(call gb_Package_get_target,$(1)) :| $(dir $(call gb_Package_get_target,$(1))).dir
 
 endef
