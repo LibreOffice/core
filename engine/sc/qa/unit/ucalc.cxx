@@ -60,6 +60,12 @@
 
 #include <formula/IFunctionDescription.hxx>
 
+#include <com/sun/star/beans/XPropertySet.hpp>
+#include <com/sun/star/container/XNameAccess.hpp>
+#include <com/sun/star/style/XStyle.hpp>
+#include <com/sun/star/style/XStyleFamiliesSupplier.hpp>
+#include <svl/intitem.hxx>
+
 #include <editeng/borderline.hxx>
 #include <editeng/brushitem.hxx>
 #include <editeng/eeitem.hxx>
@@ -122,6 +128,66 @@ CPPUNIT_TEST_FIXTURE(Test, testCollator)
 {
     sal_Int32 nRes = ScGlobal::GetCollator().compareString(u"A"_ustr, u"B"_ustr);
     CPPUNIT_ASSERT_MESSAGE("these strings are supposed to be different!", nRes != 0);
+}
+
+CPPUNIT_TEST_FIXTURE(Test, testTdf163831UnoStyleFormatChange)
+{
+    m_pDoc->InsertTab(0, u"Sheet1"_ustr);
+
+    sal_Int32 nCheckPos = 0;
+    SvNumFormatType eType;
+    sal_uInt32 nCustomFormat = 0;
+    OUString aCustomFormat = u"\"x\"0"_ustr;
+    m_pDoc->GetFormatTable()->PutEntry(aCustomFormat, nCheckPos, eType, nCustomFormat);
+
+    ScStyleSheet& rStyle = static_cast<ScStyleSheet&>(
+        m_pDoc->GetStyleSheetPool()->Make(u"Cache Format"_ustr, SfxStyleFamily::Para));
+    rStyle.GetItemSet().Put(SfxUInt32Item(ATTR_VALUE_FORMAT, nCustomFormat));
+    cpo::uno::Reference<com::sun::star::style::XStyleFamiliesSupplier> xSupplier(
+        m_xDocShell->SfxObjectShell::GetModel(), cpo::uno::UNO_QUERY_THROW);
+    cpo::uno::Reference<com::sun::star::container::XNameAccess> xCellStyles(
+        xSupplier->getStyleFamilies()->getByName(u"CellStyles"_ustr),
+        cpo::uno::UNO_QUERY_THROW);
+
+    ScStyleSheet& rChild = static_cast<ScStyleSheet&>(
+        m_pDoc->GetStyleSheetPool()->Make(u"Cache Child"_ustr, SfxStyleFamily::Para));
+    cpo::uno::Reference<com::sun::star::style::XStyle> xChild(
+        xCellStyles->getByName(rChild.GetName()), cpo::uno::UNO_QUERY_THROW);
+    xChild->setParentStyle(rStyle.GetName());
+
+    ScStyleSheet& rOverride = static_cast<ScStyleSheet&>(
+        m_pDoc->GetStyleSheetPool()->Make(u"Cache Override"_ustr, SfxStyleFamily::Para));
+    cpo::uno::Reference<com::sun::star::style::XStyle> xOverride(
+        xCellStyles->getByName(rOverride.GetName()), cpo::uno::UNO_QUERY_THROW);
+    xOverride->setParentStyle(rStyle.GetName());
+    rOverride.GetItemSet().Put(SfxUInt32Item(ATTR_VALUE_FORMAT, nCustomFormat));
+
+    ScStyleSheet& rUnrelated = static_cast<ScStyleSheet&>(
+        m_pDoc->GetStyleSheetPool()->Make(u"Cache Unrelated"_ustr, SfxStyleFamily::Para));
+    rUnrelated.GetItemSet().Put(SfxUInt32Item(ATTR_VALUE_FORMAT, nCustomFormat));
+
+    m_pDoc->SetValue(0, 0, 0, 44927.0);
+    m_pDoc->SetValue(0, 1, 0, 44927.0);
+    m_pDoc->SetValue(0, 2, 0, 44927.0);
+    m_pDoc->SetValue(0, 3, 0, 44927.0);
+    m_pDoc->ApplyStyleAreaTab(0, 0, 0, 0, 0, rStyle);
+    m_pDoc->ApplyStyleAreaTab(0, 1, 0, 1, 0, rChild);
+    m_pDoc->ApplyStyleAreaTab(0, 2, 0, 2, 0, rOverride);
+    m_pDoc->ApplyStyleAreaTab(0, 3, 0, 3, 0, rUnrelated);
+    CPPUNIT_ASSERT_EQUAL(nCustomFormat, m_pDoc->GetNumberFormat(0, 0, 0));
+    CPPUNIT_ASSERT_EQUAL(nCustomFormat, m_pDoc->GetNumberFormat(0, 1, 0));
+    CPPUNIT_ASSERT_EQUAL(nCustomFormat, m_pDoc->GetNumberFormat(0, 2, 0));
+    CPPUNIT_ASSERT_EQUAL(nCustomFormat, m_pDoc->GetNumberFormat(0, 3, 0));
+
+    // A UNO parent-style edit must refresh inherited effective formats
+    // without changing overrides.
+    cpo::uno::Reference<com::sun::star::beans::XPropertySet> xStyle(
+        xCellStyles->getByName(u"Cache Format"_ustr), cpo::uno::UNO_QUERY_THROW);
+    xStyle->setPropertyValue(u"NumberFormat"_ustr, cpo::uno::Any(sal_Int32(0)));
+    CPPUNIT_ASSERT_EQUAL(sal_uInt32(0), m_pDoc->GetNumberFormat(0, 0, 0));
+    CPPUNIT_ASSERT_EQUAL(sal_uInt32(0), m_pDoc->GetNumberFormat(0, 1, 0));
+    CPPUNIT_ASSERT_EQUAL(nCustomFormat, m_pDoc->GetNumberFormat(0, 2, 0));
+    CPPUNIT_ASSERT_EQUAL(nCustomFormat, m_pDoc->GetNumberFormat(0, 3, 0));
 }
 
 CPPUNIT_TEST_FIXTURE(Test, testUndoBackgroundColorInsertRow)

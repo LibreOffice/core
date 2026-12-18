@@ -5328,6 +5328,8 @@ void ScDocument::StyleSheetChanged( const SfxStyleSheetBase* pStyleSheet, bool b
                                     double nPPTX, double nPPTY,
                                     double fZoomX, double fZoomY )
 {
+    if (pStyleSheet && pStyleSheet->GetFamily() == SfxStyleFamily::Para)
+        getCellAttributeHelper().InvalidateStyleCaches();
     for (const auto& rTab : maTabs)
     {
         if (rTab)

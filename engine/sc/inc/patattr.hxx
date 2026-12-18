@@ -88,6 +88,7 @@ public:
 
     void CellStyleDeleted(const ScStyleSheet& rStyle);
     void CellStyleCreated(const ScDocument& rDoc, const OUString& rName);
+    void InvalidateStyleCaches();
     void RenameCellStyle(ScStyleSheet& rStyle, const OUString& rNewName);
     void UpdateAllStyleSheets(const ScDocument& rDoc);
     void AllStylesToNames();

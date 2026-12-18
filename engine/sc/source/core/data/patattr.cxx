@@ -194,6 +194,16 @@ void CellAttributeHelper::CellStyleDeleted(const ScStyleSheet& rStyle)
         }
 }
 
+void CellAttributeHelper::InvalidateStyleCaches()
+{
+    // A changed parent style can affect patterns registered under a child name.
+    for (const auto& rPair : maRegisteredCellAttributes)
+        for (const ScPatternAttr* pPattern : rPair.second)
+            const_cast<ScPatternAttr*>(pPattern)->InvalidateCaches();
+    if (mpDefaultCellAttribute)
+        mpDefaultCellAttribute->InvalidateCaches();
+}
+
 void CellAttributeHelper::RenameCellStyle(ScStyleSheet& rStyle, const OUString& rNewName)
 {
     std::vector<const ScPatternAttr*> aChanged;
