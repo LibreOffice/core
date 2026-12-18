@@ -58,7 +58,8 @@ OResultSet::OResultSet(Connection* pConnection,
                        ::osl::Mutex& rMutex,
                        const uno::Reference< XInterface >& xStatement,
                        isc_stmt_handle aStatementHandle,
-                       XSQLDA* pSqlda )
+                       XSQLDA* pSqlda,
+                       bool bHasSingletonResult)
     : OResultSet_BASE(rMutex)
     , OPropertyContainer(OResultSet_BASE::rBHelper)
     , m_bIsBookmarkable(false)
@@ -74,6 +75,7 @@ OResultSet::OResultSet(Connection* pConnection,
     , m_bWasNull(false)
     , m_currentRow(0)
     , m_bIsAfterLastRow(false)
+    , m_bHasSingletonResult(bHasSingletonResult)
     , m_fieldCount(pSqlda? pSqlda->sqld : 0)
 {
     SAL_INFO("connectivity.firebird", "OResultSet().");
@@ -125,6 +127,22 @@ sal_Bool SAL_CALL OResultSet::next()
 {
     MutexGuard aGuard(m_rMutex);
     checkDisposed(OResultSet_BASE::rBHelper.bDisposed);
+
+    // if m_bHasSingletonResult is true, we called isc_dsql_execute2 not isc_dsql_execute
+    // with isc_dsql_execute2, we musn't call isc_dsql_fetch since the line is already in m_pSqlda
+    if (m_bHasSingletonResult)
+    {
+        // the first time we call next(), the first line is available
+        // methods getInt, getString, ... may read data in m_pSqlda
+        if (m_currentRow == 0)
+        {
+            m_currentRow = 1;
+            return true;
+        }
+        // at the second call of next, m_currentRow is at 1 and there's nothing more to read
+        m_bIsAfterLastRow = true;
+        return false;
+    }
 
     m_currentRow++;
 

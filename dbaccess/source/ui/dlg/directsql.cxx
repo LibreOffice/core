@@ -295,6 +295,14 @@ namespace dbaui
                     sal_Int32 resultCount = xStatement->executeUpdate(_rStatement);
                     addOutputText(Concat2View(OUString::number(resultCount) + " rows updated\n"));
                 }
+                else if (upperStatement.startsWith("INSERT")
+                         && upperStatement.indexOf("RETURNING") != -1)
+                {
+                    css::uno::Reference< css::sdbc::XResultSet > xRS =
+                        xStatement->executeQuery(_rStatement);
+                    if (m_xShowOutput->get_active())
+                        display(xRS);
+                }
                 else if (upperStatement.startsWith("INSERT"))
                 {
                     sal_Int32 resultCount = xStatement->executeUpdate(_rStatement);

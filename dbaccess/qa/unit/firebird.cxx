@@ -87,6 +87,7 @@ public:
     void testTdf156464_AutoValueWithTableAlias();
     void testTdf168012_GetColumns();
     void testTdf163996_ParameterIsNull();
+    void testTdf105220_InsertReturning();
 
     CPPUNIT_TEST_SUITE(FirebirdTest);
     CPPUNIT_TEST(testEmptyDBConnection);
@@ -113,6 +114,7 @@ public:
     CPPUNIT_TEST(testTdf156464_AutoValueWithTableAlias);
     CPPUNIT_TEST(testTdf168012_GetColumns);
     CPPUNIT_TEST(testTdf163996_ParameterIsNull);
+    CPPUNIT_TEST(testTdf105220_InsertReturning);
     CPPUNIT_TEST_SUITE_END();
 
 private:
@@ -1291,6 +1293,46 @@ void FirebirdTest::testTdf163996_ParameterIsNull()
         CPPUNIT_ASSERT(xResultSet.is());
         CPPUNIT_ASSERT(xResultSet->next());
     }
+}
+
+/**
+ * Regression test for tdf#105220: Firebird INSERT ... RETURNING statements
+ * must expose the returned row through the SDBC result set.
+ */
+void FirebirdTest::testTdf105220_InsertReturning()
+{
+    createTempCopy(u"firebird_empty.odb");
+    uno::Reference<XOfficeDatabaseDocument> xDocument =
+        getDocumentForUrl(maTempFile.GetURL());
+    uno::Reference<XConnection> xConnection = getConnectionForDocument(xDocument);
+    CPPUNIT_ASSERT(xConnection.is());
+
+    uno::Reference<XStatement> xStatement = xConnection->createStatement();
+    CPPUNIT_ASSERT(xStatement.is());
+
+    xStatement->execute(
+        u"CREATE TABLE \"TDF105220\" ("
+        " \"ID\" INTEGER NOT NULL PRIMARY KEY,"
+        " \"Name\" VARCHAR(50),"
+        " \"Town\" VARCHAR(50))"_ustr);
+
+    uno::Reference<XResultSet> xResultSet = xStatement->executeQuery(
+        u"INSERT INTO \"TDF105220\" (\"ID\", \"Name\", \"Town\") "
+        "VALUES (12, 'Mike', 'Alexandria') "
+        "RETURNING \"ID\", \"Name\", \"Town\""_ustr);
+    CPPUNIT_ASSERT(xResultSet.is());
+
+    uno::Reference<XRow> xRow(xResultSet, UNO_QUERY_THROW);
+
+    CPPUNIT_ASSERT_MESSAGE("INSERT RETURNING should return a row", xResultSet->next());
+    CPPUNIT_ASSERT_EQUAL(sal_Int32(12), xRow->getInt(1));
+    CPPUNIT_ASSERT_EQUAL(u"Mike"_ustr, xRow->getString(2));
+    CPPUNIT_ASSERT_EQUAL(u"Alexandria"_ustr, xRow->getString(3));
+
+    CPPUNIT_ASSERT_MESSAGE("INSERT RETURNING should return exactly one row",
+                           !xResultSet->next());
+
+    xConnection->commit();
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(FirebirdTest);

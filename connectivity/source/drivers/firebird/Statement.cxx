@@ -105,19 +105,39 @@ uno::Reference< XResultSet > SAL_CALL OStatement::executeQuery(const OUString& s
     prepareAndDescribeStatement(sql,
                                 m_pSqlda);
 
-    aErr = isc_dsql_execute(m_statusVector,
-                            &m_pConnection->getTransaction(),
-                            &m_aStatementHandle,
-                            1,
-                            nullptr);
+    const short nStatementType = getSqlInfoItem(isc_info_sql_stmt_type);
+    const bool bIsSingleton = m_pSqlda->sqld > 0
+        && (nStatementType == isc_info_sql_stmt_insert
+            || nStatementType == isc_info_sql_stmt_update
+            || nStatementType == isc_info_sql_stmt_delete
+            || nStatementType == isc_info_sql_stmt_exec_procedure);
+
+    if (bIsSingleton)
+    {
+        aErr = isc_dsql_execute2(m_statusVector,
+                                 &m_pConnection->getTransaction(),
+                                 &m_aStatementHandle,
+                                 1,
+                                 nullptr,
+                                 m_pSqlda);
+    }
+    else
+    {
+        aErr = isc_dsql_execute(m_statusVector,
+                                &m_pConnection->getTransaction(),
+                                &m_aStatementHandle,
+                                1,
+                                nullptr);
+    }
     if (aErr)
-        SAL_WARN("connectivity.firebird", "isc_dsql_execute failed");
+        SAL_WARN("connectivity.firebird", "Firebird statement execution failed");
 
     m_xResultSet = new OResultSet(m_pConnection.get(),
                                   m_aMutex,
                                   uno::Reference< XInterface >(*this),
                                   m_aStatementHandle,
-                                  m_pSqlda );
+                                  m_pSqlda,
+                                  bIsSingleton);
 
     // TODO: deal with cleanup
 
