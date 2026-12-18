@@ -9,7 +9,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 19:31+0100\n"
 "PO-Revision-Date: 2026-12-15 12:52+0000\n"
-"Last-Translator: Stuart Swales <skswales@users.noreply.hosted.weblate.org>\n"
+"Last-Translator: Oliver Galvin <odg@riseup.net>\n"
 "Language-Team: English (United Kingdom) <https://hosted.weblate.org/projects/"
 "collabora-online/collabora-ui/en_GB/>\n"
 "Language: en_GB\n"
@@ -7793,7 +7793,7 @@ msgstr "Discard"
 
 #: src/control/MediaCapture.tsx:502
 msgid "Starting..."
-msgstr ""
+msgstr "Starting..."
 
 #: src/control/SlideSectionHeader.tsx:74
 msgid "Toggle section %1"
@@ -7938,6 +7938,7 @@ msgstr "{0} could not be read."
 msgid ""
 "{0} was closed after a time without use. Run the update again to load it."
 msgstr ""
+"{0} was closed after a time without use. Run the update again to load it."
 
 #: src/slideimport/SlideLinks.ts:902
 msgid "You do not have access to {0}, so its slides cannot be updated."
@@ -7945,7 +7946,7 @@ msgstr "You do not have access to {0}, so its slides cannot be updated."
 
 #: src/slideimport/SlideLinks.ts:975
 msgid "The slides of {0} are up to date."
-msgstr ""
+msgstr "The slides of {0} are up to date."
 
 #: src/slideimport/SlideLinks.ts:1149
 msgid "Cannot update the slides of {0}: source lacks the matching slides"
@@ -8329,11 +8330,11 @@ msgstr "Enter new name"
 
 #: src/control/Control.UIManager.ts:1564
 msgid "The AI Assistant is turned off."
-msgstr ""
+msgstr "The AI Assistant is turned off."
 
 #: src/control/Control.UIManager.ts:1566
 msgid "You can turn it on again in the AI Assistant tab."
-msgstr ""
+msgstr "You can turn it on again in the AI Assistant tab."
 
 #: src/control/Control.UIManager.ts:2291
 msgid "Hide Menu"
