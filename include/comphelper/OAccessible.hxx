@@ -140,11 +140,6 @@ protected:
     */
     void        ensureDisposed( );
 
-    /** shortcut for retrieving the context of the parent (returned by getAccessibleParent)
-    */
-    css::uno::Reference< css::accessibility::XAccessibleContext >
-                implGetParentContext();
-
     // access to the base class' broadcast helper/mutex
     ::osl::Mutex&                   GetMutex()                  { return m_aMutex; }
 

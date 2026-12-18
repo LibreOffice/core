@@ -231,15 +231,6 @@ OUString SAL_CALL OAccessible::getExtendedAttributes()
     return sAttrs;
 }
 
-Reference<XAccessibleContext> OAccessible::implGetParentContext()
-{
-    Reference< XAccessible > xParent = getAccessibleParent();
-    Reference< XAccessibleContext > xParentContext;
-    if ( xParent.is() )
-        xParentContext = xParent->getAccessibleContext();
-    return xParentContext;
-}
-
 sal_Bool SAL_CALL OAccessible::containsPoint(const awt::Point& _rPoint)
 {
     OExternalLockGuard aGuard( this );
@@ -263,11 +254,11 @@ awt::Point SAL_CALL OAccessible::getLocationOnScreen()
 
     awt::Point aScreenLoc( 0, 0 );
 
-    Reference< XAccessibleComponent > xParentComponent( implGetParentContext(), UNO_QUERY );
-    OSL_ENSURE(xParentComponent.is(), "OAccessible::getLocationOnScreen: no parent component!");
-    if ( xParentComponent.is() )
+    rtl::Reference<OAccessible> pParent = GetAccessibleParent();
+    OSL_ENSURE(pParent.is(), "OAccessible::getLocationOnScreen: no parent!");
+    if (pParent.is())
     {
-        awt::Point aParentScreenLoc( xParentComponent->getLocationOnScreen() );
+        awt::Point aParentScreenLoc(pParent->getLocationOnScreen());
         awt::Point aOwnRelativeLoc( getLocation() );
         aScreenLoc.X = aParentScreenLoc.X + aOwnRelativeLoc.X;
         aScreenLoc.Y = aParentScreenLoc.Y + aOwnRelativeLoc.Y;
