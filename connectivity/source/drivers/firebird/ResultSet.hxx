@@ -83,6 +83,7 @@ namespace connectivity::firebird
         // Row numbering starts with 0 for "in front of first row"
         sal_Int32                                   m_currentRow;
         bool                                        m_bIsAfterLastRow;
+        bool                                        m_bHasSingletonResult;
 
         const sal_Int32                             m_fieldCount;
         ISC_STATUS_ARRAY                            m_statusVector;
@@ -119,7 +120,8 @@ namespace connectivity::firebird
                    ::osl::Mutex& rMutex,
                    const css::uno::Reference< css::uno::XInterface >& xStatement,
                    isc_stmt_handle aStatementHandle,
-                   XSQLDA* aSqlda
+                   XSQLDA* aSqlda,
+                   bool bIsSingleton = false
                   );
 
         // XInterface
