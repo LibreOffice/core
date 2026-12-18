@@ -155,6 +155,97 @@ CPPUNIT_TEST_FIXTURE(Test, testUndoBackgroundColorInsertRow)
     m_pDoc->DeleteTab(0);
 }
 
+// tdf#174812
+CPPUNIT_TEST_FIXTURE(Test, testUndoRedoUndoInsertedRowsKeepsSheetLocalRangeName)
+{
+    CPPUNIT_ASSERT(m_pDoc->InsertTab(0, u"Sheet1"_ustr));
+
+    for (SCROW nRow = 1; nRow <= 9; ++nRow)
+        m_pDoc->SetValue(0, nRow, 0, nRow);
+
+    std::unique_ptr<ScRangeName> pGlobalNames(new ScRangeName);
+    pGlobalNames->insert(std::unique_ptr<ScRangeData>(
+        new ScRangeData(*m_pDoc, u"GlobalAmounts"_ustr, u"$Sheet1.$A$2:$A$10"_ustr)));
+    m_pDoc->SetRangeName(std::move(pGlobalNames));
+
+    std::unique_ptr<ScRangeName> pLocalNames(new ScRangeName);
+    pLocalNames->insert(std::unique_ptr<ScRangeData>(
+        new ScRangeData(*m_pDoc, u"LocalAmounts"_ustr, u"$Sheet1.$A$2:$A$10"_ustr)));
+    m_pDoc->SetRangeName(0, std::move(pLocalNames));
+
+    m_pDoc->SetString(5, 0, 0, u"=SUM(LocalAmounts)"_ustr);
+    m_pDoc->SetString(5, 1, 0, u"=SUM(GlobalAmounts)"_ustr);
+    m_pDoc->CalcAll();
+
+    const OUString aOriginalRange = u"$Sheet1.$A$2:$A$10"_ustr;
+    const OUString aExpandedRange = u"$Sheet1.$A$2:$A$11"_ustr;
+    auto assertAmounts = [this](const char* pStage, const OUString& rExpectedRange) {
+        const ScRangeData* pLocalName
+            = m_pDoc->GetRangeName(0)->findByUpperName(u"LOCALAMOUNTS"_ustr);
+        CPPUNIT_ASSERT_MESSAGE(pStage, pLocalName);
+        CPPUNIT_ASSERT_EQUAL_MESSAGE(pStage, rExpectedRange, pLocalName->GetSymbol());
+
+        const ScRangeData* pGlobalName
+            = m_pDoc->GetRangeName().findByUpperName(u"GLOBALAMOUNTS"_ustr);
+        CPPUNIT_ASSERT_MESSAGE(pStage, pGlobalName);
+        CPPUNIT_ASSERT_EQUAL_MESSAGE(pStage, rExpectedRange, pGlobalName->GetSymbol());
+
+        CPPUNIT_ASSERT_DOUBLES_EQUAL_MESSAGE(
+            pStage, 45.0, m_pDoc->GetValue(5, 0, 0), 0.0);
+        CPPUNIT_ASSERT_DOUBLES_EQUAL_MESSAGE(
+            pStage, 45.0, m_pDoc->GetValue(5, 1, 0), 0.0);
+    };
+    assertAmounts("before insertion", aOriginalRange);
+
+    ScRange aInsertedRow(0, 4, 0, m_pDoc->MaxCol(), 4, 0);
+    ScMarkData aMark(m_pDoc->GetSheetLimits());
+    aMark.SetMarkArea(aInsertedRow);
+    ScDocFunc& rFunc = m_xDocShell->GetDocFunc();
+    CPPUNIT_ASSERT(rFunc.InsertCells(aInsertedRow, &aMark, INS_INSROWS_BEFORE, true, true));
+
+    assertAmounts("after insertion", aExpandedRange);
+
+    m_pDoc->GetUndoManager()->Undo();
+    assertAmounts("after first undo", aOriginalRange);
+    m_pDoc->GetUndoManager()->Redo();
+    assertAmounts("after redo", aExpandedRange);
+    m_pDoc->GetUndoManager()->Undo();
+    assertAmounts("after second undo", aOriginalRange);
+
+    m_pDoc->DeleteTab(0);
+}
+
+// tdf#174812
+CPPUNIT_TEST_FIXTURE(Test, testTdf174812UndoMoveBlockToEmptySheetNameTable)
+{
+    CPPUNIT_ASSERT(m_pDoc->InsertTab(0, u"Sheet1"_ustr));
+    CPPUNIT_ASSERT(m_pDoc->InsertTab(1, u"Sheet2"_ustr));
+    CPPUNIT_ASSERT(m_pDoc->InsertNewRangeName(0, u"LocalAmounts"_ustr, ScAddress(0, 0, 0),
+                                              u"$Sheet1.$A$2:$A$10"_ustr));
+    for (SCROW nRow = 1; nRow <= 9; ++nRow)
+        m_pDoc->SetValue(0, nRow, 0, nRow);
+    m_pDoc->SetString(5, 0, 0, u"=SUM(LocalAmounts)"_ustr);
+    m_pDoc->CalcAll();
+    CPPUNIT_ASSERT_EQUAL(45.0, m_pDoc->GetValue(5, 0, 0));
+
+    // Keep an empty Sheet2 name table so Undo must restore it to empty.
+    CPPUNIT_ASSERT(m_pDoc->GetRangeName(1));
+    CPPUNIT_ASSERT(m_pDoc->GetRangeName(1)->empty());
+
+    ScDocFunc& rFunc = m_xDocShell->GetDocFunc();
+    CPPUNIT_ASSERT(
+        rFunc.MoveBlock(ScRange(5, 0, 0, 5, 0, 0), ScAddress(5, 0, 1), false, true, false, true));
+    CPPUNIT_ASSERT(!m_pDoc->GetRangeName(1)->empty());
+
+    SfxUndoManager* pUndoMgr = m_pDoc->GetUndoManager();
+    CPPUNIT_ASSERT(pUndoMgr);
+    pUndoMgr->Undo();
+
+    const ScRangeName* pSheet2Names = m_pDoc->GetRangeName(1);
+    CPPUNIT_ASSERT(pSheet2Names);
+    CPPUNIT_ASSERT(pSheet2Names->empty());
+}
+
 CPPUNIT_TEST_FIXTURE(Test, testUndoBackgroundColorInsertColumn)
 {
     m_pDoc->InsertTab(0, u"Table1"_ustr);
