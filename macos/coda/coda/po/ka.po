@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-08 15:27+0200\n"
-"PO-Revision-Date: 2026-12-18 18:29+0000\n"
+"PO-Revision-Date: 2026-12-18 18:43+0000\n"
 "Last-Translator: Temuri Doghonadze "
 "<norwayfun@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Georgian <https://hosted.weblate.org/projects/collabora-"
@@ -31,7 +31,7 @@ msgstr ""
 #. Do not change the placeholder ProductName!
 msgctxt "4sb-4s-VLi.title"
 msgid "Quit ProductName"
-msgstr ""
+msgstr "ProductName-დან გასვლა"
 
 msgctxt "5QF-Oa-p0T.title"
 msgid "Edit"
@@ -40,7 +40,7 @@ msgstr "ჩასწორება"
 #. Do not change the placeholder ProductName!
 msgctxt "5kV-Vb-QxS.title"
 msgid "About ProductName"
-msgstr ""
+msgstr "ProductName-ის შესახებ"
 
 msgctxt "6dh-zS-Vam.title"
 msgid "Redo"
@@ -56,7 +56,7 @@ msgstr "მორგება…"
 
 msgctxt "Bw7-FT-i3A.title"
 msgid "Save As…"
-msgstr ""
+msgstr "შენახვა, როგორც…"
 
 msgctxt "DVo-aG-piG.title"
 msgid "Close"
@@ -101,7 +101,7 @@ msgstr "ჩაკეცვა"
 #. Do not change the placeholder ProductName!
 msgctxt "Olw-nP-bQN.title"
 msgid "Hide ProductName"
-msgstr ""
+msgstr "ProductName-ის დამალვა"
 
 msgctxt "R4o-n2-Eq4.title"
 msgid "Zoom"
@@ -113,7 +113,7 @@ msgstr "ფანჯარა"
 
 msgctxt "Vdr-fp-XzO.title"
 msgid "Hide Others"
-msgstr ""
+msgstr "სხვების დამალვა"
 
 msgctxt "W48-6f-4Dl.title"
 msgid "Edit"
@@ -161,7 +161,7 @@ msgstr ""
 
 msgctxt "oas-Oc-fiZ.title"
 msgid "Open Recent"
-msgstr ""
+msgstr "უახლესის გახსნა"
 
 msgctxt "pxx-59-PXV.title"
 msgid "Save…"
@@ -173,7 +173,7 @@ msgstr ""
 
 msgctxt "snW-S8-Cw5.title"
 msgid "Show Toolbar"
-msgstr ""
+msgstr "ხელსაწყოთა პანელის ჩვენება"
 
 msgctxt "tXI-mr-wws.title"
 msgid "Open Recent"
@@ -244,7 +244,7 @@ msgstr ""
 
 #. Folder access panel button
 msgid "Allow Access"
-msgstr ""
+msgstr "წვდომის დაშვება"
 
 #. Button of the dialog that asks for a login
 msgid "Cancel"
@@ -275,7 +275,7 @@ msgstr ""
 #. %@ is an error message
 #, objc-format
 msgid "Details: %@"
-msgstr ""
+msgstr "დეტალები: %@"
 
 #. Title of the alert when a cloud account window does not open a document in its editor frame
 msgid "Document not opened"
@@ -296,7 +296,7 @@ msgstr ""
 #. Shown over a new cloud account window that only downloads a file; %@ is the file name
 #, objc-format
 msgid "Downloading %@..."
-msgstr ""
+msgstr "%@-ის გადმოწერა..."
 
 #. Help menu
 msgid "Forum"
@@ -304,7 +304,7 @@ msgstr "ფორუმი"
 
 #. Help menu
 msgid "Keyboard Shortcuts"
-msgstr ""
+msgstr "კლავიატურის მალსახმობები"
 
 #. Help menu
 msgid "Latest Updates"
@@ -312,7 +312,7 @@ msgstr "უკანასკნელი განახლებები"
 
 #. About panel
 msgid "License Information"
-msgstr ""
+msgstr "ინფორმაცია ლიცენზიის შესახებ"
 
 #. Toolbar button that opens a new document
 msgid "New"
@@ -355,11 +355,11 @@ msgstr ""
 
 #. Button that saves the document on this computer
 msgid "Save Locally..."
-msgstr ""
+msgstr "ლოკალურად შენახვა..."
 
 #. Help menu
 msgid "Show Tour"
-msgstr ""
+msgstr "ტურის ჩვენება"
 
 #. Title of the window for a sign-in at another site; %@ is the site's host name
 #, objc-format
@@ -439,11 +439,11 @@ msgstr "უსახელო"
 
 #. Help menu
 msgid "User Manual"
-msgstr ""
+msgstr "მომხმარებლის სახელმძღვანელო"
 
 #. Field in the dialog that asks for a login
 msgid "User name"
-msgstr ""
+msgstr "მომხმარებლის სახელი"
 
 #. About panel
 msgid "View source revision"
