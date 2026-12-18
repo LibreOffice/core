@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<math xmlns="http://www.w3.org/1998/Math/MathML">
+  <mtable>
+    <mtr>
+      <mtd><mn>1</mn></mtd>
+      <mtd><mn>2</mn></mtd>
+    </mtr>
+    <mtr />
+  </mtable>
+</math>
