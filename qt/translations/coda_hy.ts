@@ -197,47 +197,47 @@
     </message>
     <message>
         <source>Signing in to %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>Մուտք %1-ում...</translation>
     </message>
     <message>
         <source>%1 asks for a user name and password.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1-ը խնդրում է օգտատիրոջ անուն և գաղտնաբառ։</translation>
     </message>
     <message>
         <source>Not secure: the connection is not encrypted.</source>
-        <translation type="unfinished"></translation>
+        <translation>Անվտանգ չէ. կապը կոդավորված չէ։</translation>
     </message>
     <message>
         <source>Sign in - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Մուտք գործել - %1</translation>
     </message>
     <message>
         <source>User name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Օգտվողի անուն:</translation>
     </message>
     <message>
         <source>Password:</source>
-        <translation type="unfinished"></translation>
+        <translation>Գաղտնաբառ:</translation>
     </message>
     <message>
         <source>Changes not saved</source>
-        <translation type="unfinished"></translation>
+        <translation>Փոփոխությունները չեն պահպանվել</translation>
     </message>
     <message>
         <source>The document closed before your latest changes could reach the server. They are still here. Save them on this computer, then upload the file to the server.</source>
-        <translation type="unfinished"></translation>
+        <translation>Փաստաթուղթը փակվեց նախքան ձեր վերջին փոփոխությունները կհասնեին սերվերին։ Դրանք դեռ այստեղ են։ Պահպանեք դրանք այս համակարգչում, ապա նիշքը վերբեռնեք սերվեր։</translation>
     </message>
     <message>
         <source>Save Locally...</source>
-        <translation type="unfinished"></translation>
+        <translation>Պահպանել տեղային...</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished">Փակել</translation>
+        <translation>Փակել</translation>
     </message>
     <message>
         <source>Don&apos;t show again</source>
-        <translation type="unfinished"></translation>
+        <translation>Այլևս չցուցադրել</translation>
     </message>
     <message>
         <source>Account not opened</source>
@@ -245,131 +245,131 @@
     </message>
     <message>
         <source>%1 redirected to %2, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1-ը վերահղվեց %2-ին, ուստի հաշիվը չի բացվել։</translation>
     </message>
     <message>
         <source>The sign-in to %1 was cancelled, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1-ում մուտք գործելը չեղարկվեց, ուստի հաշիվը չբացվեց։</translation>
     </message>
     <message>
         <source>Window not opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Պատուհանը չի բացվել</translation>
     </message>
     <message>
         <source>A page asked to open a window, but the request could not be confirmed as coming from %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Էջը խնդրում էր բացել պատուհան, սակայն հարցումը չէր կարող հաստատվել որպես %1-ից ստացված։</translation>
     </message>
     <message>
         <source>Content from another site, shown on %1, asked to open a window.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1-ում ցուցադրված մեկ այլ կայքի բովանդակությունը խնդրեց բացել պատուհանը։</translation>
     </message>
     <message>
         <source>The editor asked to open a window, which a document from %1 cannot open yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Խմբագիրը խնդրեց բացել պատուհան, որը փաստաթուղթը %1-ից դեռ չի կարող բացել։</translation>
     </message>
     <message>
         <source>Downloading %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>Ներբեռնում է %1...</translation>
     </message>
     <message>
         <source>Download failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Ներբեռնումը ձախողվեց</translation>
     </message>
     <message>
         <source>%1 could not be downloaded.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1-ը հնարավոր չէ ներբեռնել։</translation>
     </message>
     <message>
         <source>Document not opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Փաստաթուղթը չի բացվել</translation>
     </message>
     <message>
         <source>The editor frame went to another site before the server&apos;s editor could start.</source>
-        <translation type="unfinished"></translation>
+        <translation>Խմբագրիչի շրջանակը տեղափոխվեց մեկ այլ կայք, նախքան սերվերի խմբագրիչը կմեկնարկեր։</translation>
     </message>
     <message>
         <source>The document from %1 was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1-ի փաստաթուղթը չի բացվել։</translation>
     </message>
     <message>
         <source>%1 does not allow editing in %2, so the document is open in the server&apos;s own editor. To edit documents from %1 in %2, ask the server&apos;s administrator to allow that (client_document_loading.enable in coolwsd.xml).</source>
-        <translation type="unfinished"></translation>
+        <translation>%1-ը թույլ չի տալիս խմբագրել %2-ում, ուստի փաստաթուղթը բաց է սերվերի սեփական խմբագրիչում: %1-ից %2-ում փաստաթղթեր խմբագրելու համար խնդրեք սերվերի ադմինիստրատորին թույլատրել դա (client_document_loading.enable -ը coolwsd.xml -ում):</translation>
     </message>
     <message>
         <source>This version of %2 is too old to edit documents from %1, so the document is open in the server&apos;s own editor. To edit documents from %1 in %2, update your copy of %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%2-ի այս տարբերակը չափազանց հին է %1-ից փաստաթղթեր խմբագրելու համար, ուստի փաստաթուղթը բաց է սերվերի սեփական խմբագրիչում: %1-ից %2-ում փաստաթղթեր խմբագրելու համար թարմացրեք %2-ի ձեր օրինակը:</translation>
     </message>
     <message>
         <source>%1 runs a version of Collabora Office for Web that does not support editing in %2, so the document is open in the server&apos;s own editor.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1-ը գործարկում է Collabora Office for Web-ի մի տարբերակ, որը չի աջակցում խմբագրումը %2-ում, ուստի փաստաթուղթը բաց է սերվերի սեփական խմբագրիչում։</translation>
     </message>
     <message>
         <source>Options</source>
-        <translation type="unfinished"></translation>
+        <translation>Ընտրանքներ</translation>
     </message>
     <message>
         <source>%1 Document Recovery</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 Փաստաթղթի վերականգնում</translation>
     </message>
     <message>
         <source>%1 could not finish recovering the documents you were working on. Click &apos;Recover Selected&apos; to recover the selected documents and discard the others, or click &apos;Discard All&apos; to discard all of them.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1-ը չկարողացավ ավարտել ձեր կողմից աշխատած փաստաթղթերի վերականգնումը: Սեղմեք «Վերականգնել ընտրվածները»՝ ընտրված փաստաթղթերը վերականգնելու և մյուսները ջնջելու համար, կամ սեղմեք «Ջնջել բոլորը»՝ դրանք բոլորը ջնջելու համար:</translation>
     </message>
     <message>
         <source>Recover Selected</source>
-        <translation type="unfinished"></translation>
+        <translation>Վերականգնել ընտրվածները</translation>
     </message>
     <message>
         <source>Discard All</source>
-        <translation type="unfinished"></translation>
+        <translation>Հեռացնել բոլորը</translation>
     </message>
     <message>
         <source>Are you sure you want to discard all the documents?</source>
-        <translation type="unfinished"></translation>
+        <translation>Վստա՞հ եք, որ ուզում եք ջնջել բոլոր փաստաթղթերը։</translation>
     </message>
     <message>
         <source>Are you sure you want to discard the documents that are not selected?</source>
-        <translation type="unfinished"></translation>
+        <translation>Վստա՞հ եք, որ ուզում եք մերժել չընտրված փաստաթղթերը։</translation>
     </message>
     <message>
         <source>Document Recovery</source>
-        <translation type="unfinished"></translation>
+        <translation>Փաստաթղթի վերականգնում</translation>
     </message>
     <message>
         <source>Saving documents</source>
-        <translation type="unfinished"></translation>
+        <translation>Փաստաթղթերի պահպանում</translation>
     </message>
     <message>
         <source>The editor frame loaded a page from another site.</source>
-        <translation type="unfinished"></translation>
+        <translation>Խմբագրիչի շրջանակը բեռնեց մեկ այլ կայքից մի էջ։</translation>
     </message>
     <message>
         <source>Address not opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Հասցեն բացված չէ</translation>
     </message>
     <message>
         <source>Only web addresses open in the browser. This one starts with &quot;%1:&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Միայն վեբ հասցեներն են բացվում զննարկիչում։ Սա սկսվում է &quot;%1:&quot;-ով։</translation>
     </message>
     <message>
         <source>%1 asks for a user name and password, and it is not the account&apos;s site. Sign in anyway?</source>
-        <translation type="unfinished"></translation>
+        <translation>%1-ը խնդրում է օգտատիրոջ անուն և գաղտնաբառ, և դա հաշվի կայքը չէ։ Մուտք գործե՞լ այնուամենայնիվ։</translation>
     </message>
     <message>
         <source>The sign-in was cancelled, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Մուտքը չեղարկվեց, ուստի հաշիվը չբացվեց։</translation>
     </message>
     <message>
         <source>The sign-in failed, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>Մուտք գործելը ձախողվեց, ուստի հաշիվը չբացվեց։</translation>
     </message>
     <message>
         <source>The web view for %1 could not be started, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1-ի վեբ տեսքը հնարավոր չէր գործարկել, ուստի հաշիվը չի բացվել։</translation>
     </message>
     <message>
         <source>The WebView2 runtime is too old to open %1, so the account was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>WebView2-ի գործարկման միջավայրը չափազանց հին է %1-ը բացելու համար, ուստի հաշիվը չի բացվել։</translation>
     </message>
 </context>
 <context>
@@ -387,7 +387,7 @@
     <message>
         <source>The Start page is already open</source>
         <extracomment>Tooltip of the + button at the end of the tab strip while the Start page is the active tab</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Սկզբնական էջը արդեն բաց է</translation>
     </message>
     <message>
         <source>(untitled)</source>
@@ -402,17 +402,17 @@
     <message>
         <source>Minimize</source>
         <extracomment>Tooltip of the button that minimizes the window</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Մինիմումի հասցնել</translation>
     </message>
     <message>
         <source>Maximize</source>
         <extracomment>Tooltip of the button that maximizes the window</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Մաքսիմումի հասցնել</translation>
     </message>
     <message>
         <source>Restore</source>
         <extracomment>Tooltip of the button that brings a maximized window back to its size</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Վերականգնել</translation>
     </message>
     <message>
         <source>Close</source>
