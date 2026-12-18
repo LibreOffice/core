@@ -685,23 +685,31 @@ SwUndoCompareMovedIds::SwUndoCompareMovedIds(const SwDoc& rDoc, std::vector<Chan
 {
 }
 
+namespace
+{
+using RedlineStart = std::pair<SwNodeOffset, sal_Int32>;
+
+RedlineStart getStart(const SwRangeRedline* pRedline)
+{
+    const SwPosition* pStart = pRedline->Start();
+    return RedlineStart(pStart->GetNodeIndex(), pStart->GetContentIndex());
+}
+
+bool isBefore(const SwRangeRedline* pRedline, const RedlineStart& rStart)
+{
+    return getStart(pRedline) < rStart;
+}
+}
+
 // The undo actions of a comparison run in reverse order, so undo and redo both find the tracked
 // changes at the ranges that they had at the end of the comparison.
 void SwUndoCompareMovedIds::setMovedIds(SwDoc& rDoc, bool bAfter) const
 {
     const SwRedlineTable& rTable = rDoc.getIDocumentRedlineAccess().GetRedlineTable();
-    using Start = std::pair<SwNodeOffset, sal_Int32>;
-    auto getStart = [](const SwRangeRedline* pRedline) {
-        const SwPosition* pStart = pRedline->Start();
-        return Start(pStart->GetNodeIndex(), pStart->GetContentIndex());
-    };
-    auto isBefore = [&getStart](const SwRangeRedline* pRedline, const Start& rStart) {
-        return getStart(pRedline) < rStart;
-    };
     for (const Change& rChange : m_aChanges)
     {
         // The table is sorted by the start of each change.
-        const Start aStart(rChange.nStartNode, rChange.nStartContent);
+        const RedlineStart aStart(rChange.nStartNode, rChange.nStartContent);
         for (auto it = std::lower_bound(rTable.begin(), rTable.end(), aStart, isBefore);
              it != rTable.end() && getStart(*it) == aStart; ++it)
         {

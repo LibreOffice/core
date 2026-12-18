@@ -202,8 +202,8 @@ private:
 public:
     SwUndoCompareMovedIds(const SwDoc& rDoc, std::vector<Change> aChanges);
 
-    virtual void UndoImpl(::sw::UndoRedoContext&) override;
-    virtual void RedoImpl(::sw::UndoRedoContext&) override;
+    void UndoImpl(::sw::UndoRedoContext&) override;
+    void RedoImpl(::sw::UndoRedoContext&) override;
 };
 
 #endif // INCLUDED_SW_SOURCE_CORE_INC_UNDOREDLINE_HXX
