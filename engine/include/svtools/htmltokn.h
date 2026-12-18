@@ -30,9 +30,6 @@ namespace rtl {
 enum class HtmlOptionId;
 enum class HtmlTokenId : sal_Int16;
 
-// search the char for the CharName
-sal_Unicode GetHTMLCharName( std::u16string_view rName );
-
 // search the TokenID for the token
 SVT_DLLPUBLIC HtmlTokenId GetHTMLToken( std::u16string_view rName );
 
