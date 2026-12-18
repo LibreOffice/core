@@ -1124,20 +1124,23 @@ template <typename T> T clamp(const T& n, const T& lower, const T& upper)
 void Admin::triggerMemoryCleanup(const size_t totalMem)
 {
     // Trigger mem cleanup when we are consuming too much memory (as configured by sysadmin)
+    // A memproportion of 0 turns the cleanup off. Otherwise the proportion is already applied to
+    // _totalAvailMemKb, as the headroom taken off in the constructor.
     static const double memLimit = ConfigUtil::getConfigValue<double>("memproportion", 80.0);
-    if (memLimit == 0.0 || _totalSysMemKb == 0)
+    if (memLimit == 0.0 || _totalAvailMemKb == 0)
     {
         LOGA_TRC(Admin, "Total memory consumed: " << totalMem <<
                 " KB. Not configured to do memory cleanup. Skipping memory cleanup.");
         return;
     }
 
-    LOGA_TRC(Admin, "Total memory consumed: " << totalMem << " KB. Configured COOL memory proportion: " <<
-            memLimit << "% (" << static_cast<size_t>(_totalSysMemKb * memLimit / 100.) << " KB).");
+    LOGA_TRC(Admin, "Total memory consumed: " << totalMem << " KB. Available memory: "
+                                              << _totalAvailMemKb << " KB.");
 
-    const double memToFreePercentage = (totalMem / static_cast<double>(_totalSysMemKb)) - memLimit / 100.;
-    int64_t memToFreeKb =
-        clamp<double>(memToFreePercentage * _totalSysMemKb, 0, std::numeric_limits<int>::max());
+    const double memToFreePercentage =
+        (totalMem / static_cast<double>(_totalAvailMemKb) - 1.) * 100.;
+    int64_t memToFreeKb = clamp<double>(static_cast<double>(totalMem) - _totalAvailMemKb, 0,
+                                        std::numeric_limits<int>::max());
 
     // Don't kill documents to save a MB or two.
     constexpr int64_t MinMemToFreeKB = 1024;
@@ -1149,8 +1152,9 @@ void Admin::triggerMemoryCleanup(const size_t totalMem)
     // prepare document list sorted by most idle times
     const std::vector<DocBasicInfo> docList = _model.getDocumentsSortedByIdle();
 
-    LOG_WRN("OOM: Memory to free: " << memToFreePercentage <<
-            "% (" << memToFreeKb << " KB) from " << docList.size() << " docs");
+    LOG_WRN("OOM: Memory to free: " << memToFreePercentage << "% (" << memToFreeKb
+                                    << " KB) of the available memory of " << _totalAvailMemKb
+                                    << " KB, from " << docList.size() << " docs");
 
     for (const auto& doc : docList)
     {
