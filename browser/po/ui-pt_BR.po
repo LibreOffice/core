@@ -12,16 +12,16 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 19:31+0100\n"
-"PO-Revision-Date: 2026-12-09 12:02+0000\n"
-"Last-Translator: Pedro Silva <pedro.silva@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-16 15:21+0000\n"
+"Last-Translator: H2Oufoe <regularwater@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://hosted.weblate.org/projects/"
 "collabora-online/collabora-ui/pt_BR/>\n"
-"Language: \n"
+"Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.12.2.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -3921,9 +3921,8 @@ msgid "Image resolution"
 msgstr "Resolução de imagem"
 
 #: src/control/Control.CleanupSidebar.ts:818
-#, fuzzy
 msgid "JPEG quality"
-msgstr "Qualidade do JPEG (%)"
+msgstr "Qualidade do JPEG"
 
 #: src/control/Control.CleanupSidebar.ts:843
 msgid "Prepare for sharing"
@@ -5566,7 +5565,7 @@ msgstr ""
 #: src/control/Control.Menubar.ts:871 src/control/Control.Menubar.ts:1201
 #: src/control/Control.NotebookbarWriter.js:530
 msgid "Show Tour"
-msgstr "Mostrar Tour"
+msgstr "Fazer o tour"
 
 #: src/control/Control.Menubar.ts:476 src/control/Control.Menubar.ts:700
 #: src/control/Control.Menubar.ts:873 src/control/Control.Menubar.ts:1203
@@ -6850,9 +6849,8 @@ msgstr ""
 
 #: src/control/Control.NotebookbarImpress.js:639
 #: src/slideshow/SlideShowPresenter.ts:326
-#, fuzzy
 msgid "Follow Presentation"
-msgstr "Ocultar Apresentação"
+msgstr "Seguir Apresentação"
 
 #: src/control/Control.NotebookbarImpress.js:640
 msgid "View slides as the presenter advances them"
@@ -6867,9 +6865,8 @@ msgid "Present From:"
 msgstr ""
 
 #: src/control/Control.NotebookbarImpress.js:668
-#, fuzzy
 msgid "View:"
-msgstr "Ver"
+msgstr "Visualizar:"
 
 #: src/control/Control.NotebookbarImpress.js:684
 msgid "Shows your notes, next slide, and a timer"
@@ -7310,9 +7307,8 @@ msgid "Checking..."
 msgstr "Checando..."
 
 #: src/control/Control.SlideImportPane.tsx:926
-#, fuzzy
 msgid "Closed"
-msgstr "Fechar"
+msgstr "Fechado"
 
 #: src/control/Control.SlideImportPane.tsx:932
 msgid "{0} changed"
@@ -7575,9 +7571,8 @@ msgid "Select all slides"
 msgstr "Selecionar todos os slides"
 
 #: src/control/Control.SlideImportPane.tsx:1754
-#, fuzzy
 msgid "Deselect all slides"
-msgstr "Selecionar todos os slides"
+msgstr "Desmarcar todos os slides"
 
 #: src/control/Control.SlideImportPane.tsx:1769
 msgid "Link whole presentation"
@@ -8768,9 +8763,8 @@ msgid "Document recovered after a crash. Save to keep the recovered changes."
 msgstr ""
 
 #: src/control/Permission.js:1084
-#, fuzzy
 msgid "Document has been recovered"
-msgstr "O documento foi alterado"
+msgstr "O documento foi recuperado"
 
 #: src/control/Permission.js:1085
 msgid ""
