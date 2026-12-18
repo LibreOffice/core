@@ -17,26 +17,36 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-module com { module sun { module star { module java {
 
 
-/** indicates that there is no Java available <p>
-    It is presumed that Java is a vital part of an office installation.
-    That is, if Java does work for some reason, it is not guaranteed that
-    the office is functional. A JavaInitializationException is therefore
-    caused by some misconfiguration of Java which is closer described by
-    other exceptions in this namespace which inherit JavaInitializationException.
-    These are:
-    <p>
-    com::sun::star::java::JavaDisabledException <br>
-    com::sun::star::java::JavaNotConfiguredException <br>
-    com::sun::star::java::MissingJavaRuntimeException <br>
-    com::sun::star::java::JavaVMCreationFailureException <br>
+module cpo { module java {
+
+/** must be implemented by the user of the XJavaThreadRegister_11.
+
+    @note incomplete
+    @deprecated
  */
-published exception JavaInitializationException: cpo::uno::DeploymentException
+published interface XJavaThreadRegister_11: cpo::uno::XInterface
 {
+    /** returns `TRUE` if the current thread is already attached to the VM otherwise `FALSE`.
+     */
+    boolean isThreadAttached();
+
+    /** registers the current thread.
+
+        <p>This method should be called every time a JNI function is called from Java. </p>
+     */
+    void registerThread();
+
+
+    /** revokes the current thread from the list of registered threads.
+
+        <p>This method should be called at the end of every JNI call from Java. </p>
+     */
+    void revokeThread();
 };
 
-}; }; }; };
+
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

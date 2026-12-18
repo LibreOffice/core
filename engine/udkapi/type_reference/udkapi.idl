@@ -1059,14 +1059,18 @@ module com {
      ::com::sun::star::io::XInputStream extract([in] ::com::sun::star::io::XInputStream aStream);
     };
    };
+  };
+ };
+};
+module cpo {
    module java {
     published exception JavaInitializationException: ::cpo::uno::DeploymentException {
     };
-    published exception JavaDisabledException: ::com::sun::star::java::JavaInitializationException {
+    published exception JavaDisabledException: ::cpo::java::JavaInitializationException {
     };
-    published exception JavaNotConfiguredException: ::com::sun::star::java::JavaInitializationException {
+    published exception JavaNotConfiguredException: ::cpo::java::JavaInitializationException {
     };
-    published exception JavaVMCreationFailureException: ::com::sun::star::java::JavaInitializationException {
+    published exception JavaVMCreationFailureException: ::cpo::java::JavaInitializationException {
      long ErrorCode;
     };
     /** @deprecated */ published interface XJavaVM {
@@ -1075,8 +1079,8 @@ module com {
      boolean isVMStarted();
      boolean isVMEnabled();
     };
-    /** @deprecated */ published service JavaVirtualMachine: ::com::sun::star::java::XJavaVM;
-    published exception MissingJavaRuntimeException: ::com::sun::star::java::JavaInitializationException {
+    /** @deprecated */ published service JavaVirtualMachine: ::cpo::java::XJavaVM;
+    published exception MissingJavaRuntimeException: ::cpo::java::JavaInitializationException {
      string URLRuntimeLib;
     };
     published exception WrongJavaVersionException: ::cpo::uno::Exception {
@@ -1091,6 +1095,10 @@ module com {
      void revokeThread();
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module lang {
     published exception ArrayIndexOutOfBoundsException: ::com::sun::star::lang::IndexOutOfBoundsException {
     };

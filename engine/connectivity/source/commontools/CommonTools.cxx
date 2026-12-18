@@ -21,7 +21,7 @@
 
 #include <connectivity/CommonTools.hxx>
 #include <connectivity/dbtools.hxx>
-#include <com/sun/star/java/JavaVirtualMachine.hpp>
+#include <cpo/java/JavaVirtualMachine.hpp>
 #if HAVE_FEATURE_JAVA
 #include <jvmaccess/virtualmachine.hxx>
 #endif
@@ -39,7 +39,7 @@ namespace connectivity
 {
     using namespace ::cpo::uno;
 using namespace cpo::uno;
-    using namespace ::com::sun::star::java;
+    using namespace ::cpo::java;
     using namespace dbtools;
 
     const sal_Unicode CHAR_PLACE = '_';

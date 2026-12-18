@@ -32,22 +32,22 @@
 #include <cpo/registry/XSimpleRegistry.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
 #include <com/sun/star/lang/XMultiComponentFactory.hpp>
-#include <com/sun/star/java/XJavaVM.hpp>
+#include <cpo/java/XJavaVM.hpp>
 #include <cpo/registry/XImplementationRegistration.hpp>
-#include <com/sun/star/java/XJavaThreadRegister_11.hpp>
+#include <cpo/java/XJavaThreadRegister_11.hpp>
 
 using namespace cppu;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace css::lang;
 using namespace cpo::registry;
-using namespace css::java;
+using namespace cpo::java;
 
 
 bool testJavaVM(const Reference< XMultiServiceFactory > & xMgr )
 {
 
-      OUString sVMService("com.sun.star.java.JavaVirtualMachine");
+      OUString sVMService("cpo.java.JavaVirtualMachine");
     Reference<XInterface> xXInt= xMgr->createInstance(sVMService);
     if( ! xXInt.is())
         return false;

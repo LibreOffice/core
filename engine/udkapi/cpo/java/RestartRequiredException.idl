@@ -17,36 +17,15 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
+module cpo { module java {
 
 
-module com {  module sun {  module star {  module java {
-
-/** must be implemented by the user of the XJavaThreadRegister_11.
-
-    @note incomplete
-    @deprecated
+/** indicates that the office must be restarted before a JRE can be used.
  */
-published interface XJavaThreadRegister_11: cpo::uno::XInterface
+exception RestartRequiredException: JavaInitializationException
 {
-    /** returns `TRUE` if the current thread is already attached to the VM otherwise `FALSE`.
-     */
-    boolean isThreadAttached();
-
-    /** registers the current thread.
-
-        <p>This method should be called every time a JNI function is called from Java. </p>
-     */
-    void registerThread();
-
-
-    /** revokes the current thread from the list of registered threads.
-
-        <p>This method should be called at the end of every JNI call from Java. </p>
-     */
-    void revokeThread();
 };
 
-
-}; }; }; };
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

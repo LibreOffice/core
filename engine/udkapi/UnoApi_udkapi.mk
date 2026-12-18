@@ -90,7 +90,7 @@ $(eval $(call gb_UnoApi_add_idlfiles_nohdl,udkapi,com/sun/star/io,\
 	TextInputStream \
 	TextOutputStream \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles_nohdl,udkapi,com/sun/star/java,\
+$(eval $(call gb_UnoApi_add_idlfiles_nohdl,udkapi,cpo/java,\
 	JavaVirtualMachine \
 ))
 $(eval $(call gb_UnoApi_add_idlfiles_nohdl,udkapi,cpo/reflection,\
@@ -296,7 +296,7 @@ $(eval $(call gb_UnoApi_add_idlfiles,udkapi,com/sun/star/io,\
 	XTruncate \
 	XXMLExtractor \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles,udkapi,com/sun/star/java,\
+$(eval $(call gb_UnoApi_add_idlfiles,udkapi,cpo/java,\
 	InvalidJavaSettingsException \
 	JavaDisabledException \
 	JavaInitializationException \

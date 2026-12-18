@@ -17,19 +17,20 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-module com { module sun { module star { module java {
+module cpo { module java {
 
 
-/** indicates the Java settings have been modified.
-
-    <p>The Java framework uses a configuration file, which can be used
-    by distributors to determine what versions are supported. If this
-    file is modified, then the current settings are regarded as invalid.</p>
+/** indicates that the Java runtime library could not be found. <p>
+    This happens when a user moves or deletes a Java installation after
+    the office has been configured to use that Java installation.
  */
-exception InvalidJavaSettingsException: JavaInitializationException
+published exception MissingJavaRuntimeException: JavaInitializationException
 {
+    /** contains the path to the runtime lib as file URL.
+     */
+    string URLRuntimeLib;
 };
 
-}; }; }; };
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

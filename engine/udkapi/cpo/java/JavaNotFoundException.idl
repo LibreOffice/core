@@ -17,19 +17,15 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-module com {  module sun {  module star {  module java {
+module cpo { module java {
 
 
-/** Exports interfaces to handle a Java VM.
-
-    @deprecated
-    A UNO service seems to be at the wrong abstraction level for this
-    functionality.  This should probably be replaced by an appropriate C/C++
-    API.
+/** indicates that no suitable JRE was found.
  */
-published service JavaVirtualMachine : XJavaVM;
+exception JavaNotFoundException: JavaInitializationException
+{
+};
 
-
-}; }; }; };
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

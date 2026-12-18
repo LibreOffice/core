@@ -17,15 +17,26 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-module com { module sun { module star { module java {
+module cpo { module java {
 
 
-/** indicates that the office must be restarted before a JRE can be used.
+/** indicates that there is no Java available <p>
+    It is presumed that Java is a vital part of an office installation.
+    That is, if Java does work for some reason, it is not guaranteed that
+    the office is functional. A JavaInitializationException is therefore
+    caused by some misconfiguration of Java which is closer described by
+    other exceptions in this namespace which inherit JavaInitializationException.
+    These are:
+    <p>
+    cpo::java::JavaDisabledException <br>
+    cpo::java::JavaNotConfiguredException <br>
+    cpo::java::MissingJavaRuntimeException <br>
+    cpo::java::JavaVMCreationFailureException <br>
  */
-exception RestartRequiredException: JavaInitializationException
+published exception JavaInitializationException: cpo::uno::DeploymentException
 {
 };
 
-}; }; }; };
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -53,7 +53,7 @@ module org.libreoffice.uno
     exports com.sun.star.i18n;
     exports com.sun.star.inspection;
     exports com.sun.star.io;
-    exports com.sun.star.java;
+    exports cpo.java;
     exports com.sun.star.lang;
     exports com.sun.star.ldap;
     exports com.sun.star.lib.uno;

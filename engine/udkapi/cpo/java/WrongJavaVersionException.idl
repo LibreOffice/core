@@ -17,17 +17,29 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-module com { module sun { module star { module java {
+module cpo { module java {
 
-
-/** indicates that the user did not configure Java for an Office installation. <p>
-    This exception occurs if there is no java.ini or javarc available. This usually
-    happens if a user cancels the Java configuration which of the office.
+/** indicates that an operation involving Java (probably executing Java code)
+    failed due to a wrong Java version.
  */
-published exception JavaNotConfiguredException: JavaInitializationException
+published exception WrongJavaVersionException: cpo::uno::Exception
 {
+    /** contains the lowest Java version for which the operation would
+        succeed, or is left empty if this is unknown.
+     */
+    string LowestSupportedVersion;
+
+    /** contains the highest Java version for which the operation would
+        succeed, or is left empty if this is unknown.
+     */
+    string HighestSupportedVersion;
+
+    /** contains the Java version that has been detected, or is left empty if
+        this is unknown.
+     */
+    string DetectedVersion;
 };
 
-}; }; }; };
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

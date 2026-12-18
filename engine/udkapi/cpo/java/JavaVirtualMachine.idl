@@ -17,20 +17,19 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-module com { module sun { module star { module java {
+module cpo { module java {
 
 
-/** indicates that the Java runtime library could not be found. <p>
-    This happens when a user moves or deletes a Java installation after
-    the office has been configured to use that Java installation.
+/** Exports interfaces to handle a Java VM.
+
+    @deprecated
+    A UNO service seems to be at the wrong abstraction level for this
+    functionality.  This should probably be replaced by an appropriate C/C++
+    API.
  */
-published exception MissingJavaRuntimeException: JavaInitializationException
-{
-    /** contains the path to the runtime lib as file URL.
-     */
-    string URLRuntimeLib;
-};
+published service JavaVirtualMachine : XJavaVM;
 
-}; }; }; };
+
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -32,7 +32,7 @@
 #undef major
 #endif
 
-#include <com/sun/star/java/XJavaVM.hpp>
+#include <cpo/java/XJavaVM.hpp>
 
 #if defined __clang__
 #pragma clang diagnostic push
@@ -73,7 +73,7 @@
 
 namespace cpo::registry { class XRegistryKey; }
 
-using namespace css::java;
+using namespace cpo::java;
 using namespace css::lang;
 using namespace cpo::loader;
 using namespace ::cpo::uno;
@@ -341,7 +341,7 @@ const cpo::uno::Reference<XImplementationLoader> & JavaComponentLoader::getJavaL
         cpo::uno::Reference<XJavaVM> javaVM_xJavaVM(
             m_xComponentContext->getValueByName(
                              (u"/singletons/"
-                              "com.sun.star.java.theJavaVirtualMachine"_ustr)),
+                              "cpo.java.theJavaVirtualMachine"_ustr)),
             UNO_QUERY_THROW);
 
         // Use the special protocol of XJavaVM.getJavaVM:  If the passed in

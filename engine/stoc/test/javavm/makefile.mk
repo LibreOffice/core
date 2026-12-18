@@ -36,8 +36,8 @@ INCPRE+=	$(OUT)$/inc$
 
 UNOTYPES= com.sun.star.lang.XMultiComponentFactory \
     cpo.uno.XWeak	\
-    com.sun.star.java.XJavaVM	\
-    com.sun.star.java.XJavaThreadRegister_11	\
+    cpo.java.XJavaVM	\
+    cpo.java.XJavaThreadRegister_11	\
     cpo.registry.XSimpleRegistry \
     com.sun.star.lang.XComponent \
     cpo.registry.XImplementationRegistration \

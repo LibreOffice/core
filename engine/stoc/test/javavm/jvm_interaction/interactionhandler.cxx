@@ -32,9 +32,9 @@
 #include <cpo/registry/XSimpleRegistry.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
 #include <com/sun/star/lang/XMultiComponentFactory.hpp>
-#include <com/sun/star/java/XJavaVM.hpp>
+#include <cpo/java/XJavaVM.hpp>
 #include <cpo/registry/XImplementationRegistration.hpp>
-#include <com/sun/star/java/XJavaThreadRegister_11.hpp>
+#include <cpo/java/XJavaThreadRegister_11.hpp>
 
 #include <cpo/uno/XCurrentContext.hpp>
 #include <com/sun/star/task/XInteractionHandler.hpp>
@@ -42,10 +42,10 @@
 #include <com/sun/star/task/XInteractionContinuation.hpp>
 #include <com/sun/star/task/XInteractionAbort.hpp>
 #include <com/sun/star/task/XInteractionRetry.hpp>
-#include <com/sun/star/java/JavaNotConfiguredException.hpp>
-#include <com/sun/star/java/MissingJavaRuntimeException.hpp>
-#include <com/sun/star/java/JavaDisabledException.hpp>
-#include <com/sun/star/java/JavaVMCreationFailureException.hpp>
+#include <cpo/java/JavaNotConfiguredException.hpp>
+#include <cpo/java/MissingJavaRuntimeException.hpp>
+#include <cpo/java/JavaDisabledException.hpp>
+#include <cpo/java/JavaVMCreationFailureException.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <uno/current_context.hxx>
 
@@ -54,7 +54,7 @@ using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace css::lang;
 using namespace cpo::registry;
-using namespace css::java;
+using namespace cpo::java;
 using namespace css::task;
 
 
@@ -121,7 +121,7 @@ bool test1(const Reference< XMultiServiceFactory > & xMgr )
     bool retVal= true;
     setCurrentContext(Reference<XCurrentContext>(new Context());
 
-      OUString sVMService("com.sun.star.java.JavaVirtualMachine");
+      OUString sVMService("cpo.java.JavaVirtualMachine");
     Reference<XInterface> xXInt= xMgr->createInstance(sVMService);
     if( ! xXInt.is())
         return false;

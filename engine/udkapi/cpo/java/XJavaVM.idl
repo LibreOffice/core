@@ -18,7 +18,7 @@
  */
 
 
-module com {  module sun {  module star {  module java {
+module cpo { module java {
 
 /** must be implemented by the user of the XJavaVM.
 
@@ -26,7 +26,7 @@ module com {  module sun {  module star {  module java {
     A UNO interface seems to be at the wrong abstraction level for this
     functionality (also, the C++ classes <code>jvmaccess::VirtualMachine</code>
     and <code>jvmaccess::UnoVirtualMachine</code> used by
-    com::sun::star::java::XJavaVM::getJavaVM() are not
+    cpo::java::XJavaVM::getJavaVM() are not
     part of the public C++ UNO runtime API).  This should probably be replaced
     by an appropriate C/C++ API.
  */
@@ -49,7 +49,7 @@ published interface XJavaVM: cpo::uno::XInterface
         the C++ <code>jvmaccess::VirtualMachine</code> class, always represented
         as a `hyper` integer.  The pointer is guaranteed to be valid
         as long as the reference to this
-        com::sun::star::java::XJavaVM is valid (but the
+        cpo::java::XJavaVM is valid (but the
         pointer should be converted into a reference-counted reference as soon
         as possible).  Again, if the first 16 bytes of the
         <code>processID</code> do not match the current process, or if the VM
@@ -62,7 +62,7 @@ published interface XJavaVM: cpo::uno::XInterface
         the C++ <code>jvmaccess::UnoVirtualMachine</code> class, always
         represented as a `hyper` integer.  The pointer is guaranteed
         to be valid as long as the reference to this
-        com::sun::star::java::XJavaVM is valid.  Again, if
+        cpo::java::XJavaVM is valid.  Again, if
         the first 16 bytes of the <code>processID</code> do not match the
         current process, or if the VM cannot be instantiated for whatever
         reason, a `VOID` `any` is returned.</p>
@@ -105,6 +105,6 @@ published interface XJavaVM: cpo::uno::XInterface
 };
 
 
-}; }; }; };
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

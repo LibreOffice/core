@@ -17,29 +17,19 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
-module com { module sun { module star { module java {
+module cpo { module java {
 
-/** indicates that an operation involving Java (probably executing Java code)
-    failed due to a wrong Java version.
+
+/** indicates the Java settings have been modified.
+
+    <p>The Java framework uses a configuration file, which can be used
+    by distributors to determine what versions are supported. If this
+    file is modified, then the current settings are regarded as invalid.</p>
  */
-published exception WrongJavaVersionException: cpo::uno::Exception
+exception InvalidJavaSettingsException: JavaInitializationException
 {
-    /** contains the lowest Java version for which the operation would
-        succeed, or is left empty if this is unknown.
-     */
-    string LowestSupportedVersion;
-
-    /** contains the highest Java version for which the operation would
-        succeed, or is left empty if this is unknown.
-     */
-    string HighestSupportedVersion;
-
-    /** contains the Java version that has been detected, or is left empty if
-        this is unknown.
-     */
-    string DetectedVersion;
 };
 
-}; }; }; };
+}; };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

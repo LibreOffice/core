@@ -37,12 +37,12 @@ INCPRE+=	$(OUT)$/inc$
 
 UNOTYPES= com.sun.star.lang.XMultiComponentFactory \
     cpo.uno.XWeak	\
-    com.sun.star.java.XJavaVM	\
-    com.sun.star.java.XJavaThreadRegister_11	\
-    com.sun.star.java.JavaNotConfiguredException \
-    com.sun.star.java.MissingJavaRuntimeException \
-    com.sun.star.java.JavaDisabledException \
-    com.sun.star.java.JavaVMCreationFailureException \
+    cpo.java.XJavaVM	\
+    cpo.java.XJavaThreadRegister_11	\
+    cpo.java.JavaNotConfiguredException \
+    cpo.java.MissingJavaRuntimeException \
+    cpo.java.JavaDisabledException \
+    cpo.java.JavaVMCreationFailureException \
     cpo.registry.XSimpleRegistry \
     com.sun.star.lang.XComponent \
     cpo.registry.XImplementationRegistration \

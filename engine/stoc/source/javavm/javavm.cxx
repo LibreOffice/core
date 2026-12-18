@@ -26,11 +26,11 @@
 #include <com/sun/star/beans/NamedValue.hpp>
 #include <com/sun/star/container/XContainer.hpp>
 #include <com/sun/star/container/XNameAccess.hpp>
-#include <com/sun/star/java/JavaNotFoundException.hpp>
-#include <com/sun/star/java/InvalidJavaSettingsException.hpp>
-#include <com/sun/star/java/RestartRequiredException.hpp>
-#include <com/sun/star/java/JavaDisabledException.hpp>
-#include <com/sun/star/java/JavaVMCreationFailureException.hpp>
+#include <cpo/java/JavaNotFoundException.hpp>
+#include <cpo/java/InvalidJavaSettingsException.hpp>
+#include <cpo/java/RestartRequiredException.hpp>
+#include <cpo/java/JavaDisabledException.hpp>
+#include <cpo/java/JavaVMCreationFailureException.hpp>
 #include <com/sun/star/lang/DisposedException.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <com/sun/star/lang/XMultiComponentFactory.hpp>
@@ -87,9 +87,9 @@
 #include <postmac.h>
 #endif
 
-/* Within this implementation of the com.sun.star.java.JavaVirtualMachine
- * service and com.sun.star.java.theJavaVirtualMachine singleton, the method
- * com.sun.star.java.XJavaVM.getJavaVM relies on the following:
+/* Within this implementation of the cpo.java.JavaVirtualMachine
+ * service and cpo.java.theJavaVirtualMachine singleton, the method
+ * cpo.java.XJavaVM.getJavaVM relies on the following:
  * 1  The string "$URE_INTERNAL_JAVA_DIR/" is expanded via the
  * com.sun.star.util.theMacroExpander singleton into an internal (see the
  * com.sun.star.uri.ExternalUriReferenceTranslator service), hierarchical URI
@@ -569,7 +569,7 @@ JavaVirtualMachine::supportsService(OUString const & rServiceName)
 cpo::uno::Sequence< OUString >
 JavaVirtualMachine::getSupportedServiceNames()
 {
-    return { u"com.sun.star.java.JavaVirtualMachine"_ustr };
+    return { u"cpo.java.JavaVirtualMachine"_ustr };
 }
 
 cpo::uno::Any
@@ -641,7 +641,7 @@ JavaVirtualMachine::getJavaVM(cpo::uno::Sequence< sal_Int8 > const & rProcessId)
                 //Warning MessageBox:
                 //%PRODUCTNAME requires a Java runtime environment (JRE) to perform this task.
                 //Please install a JRE and restart %PRODUCTNAME.
-                css::java::JavaNotFoundException exc(
+                cpo::java::JavaNotFoundException exc(
                     u"JavaVirtualMachine::getJavaVM failed because"
                     " No suitable JRE found!"_ustr,
                     getXWeak());
@@ -662,7 +662,7 @@ JavaVirtualMachine::getJavaVM(cpo::uno::Sequence< sal_Int8 > const & rProcessId)
             // The %PRODUCTNAME configuration has been changed. Under Tools
             // - Options - %PRODUCTNAME - Java, select the Java runtime environment
             // you want to have used by %PRODUCTNAME.
-            css::java::InvalidJavaSettingsException exc(
+            cpo::java::InvalidJavaSettingsException exc(
                 u"JavaVirtualMachine::getJavaVM failed because"
                 " Java settings have changed!"_ustr,
                 getXWeak());
@@ -675,7 +675,7 @@ JavaVirtualMachine::getJavaVM(cpo::uno::Sequence< sal_Int8 > const & rProcessId)
             //%PRODUCTNAME requires a Java runtime environment (JRE) to perform
             //this task. However, use of a JRE has been disabled. Do you want to
             //enable the use of a JRE now?
-            css::java::JavaDisabledException exc(
+            cpo::java::JavaDisabledException exc(
                 u"JavaVirtualMachine::getJavaVM failed because Java is disabled!"_ustr,
                 getXWeak());
             if( ! askForRetry(cpo::uno::Any(exc)))
@@ -712,7 +712,7 @@ JavaVirtualMachine::getJavaVM(cpo::uno::Sequence< sal_Int8 > const & rProcessId)
             //runtime environment (JRE) to perform this task. The selected JRE
             //is defective. Please select another version or install a new JRE
             //and select it under Tools - Options - %PRODUCTNAME - Java.
-            css::java::JavaVMCreationFailureException exc(
+            cpo::java::JavaVMCreationFailureException exc(
                 u"JavaVirtualMachine::getJavaVM failed because Java is defective!"_ustr,
                 getXWeak(), 0);
             askForRetry(cpo::uno::Any(exc));
@@ -729,7 +729,7 @@ JavaVirtualMachine::getJavaVM(cpo::uno::Sequence< sal_Int8 > const & rProcessId)
             //Error:
             //For the selected Java runtime environment to work properly,
             //%PRODUCTNAME must be restarted. Please restart %PRODUCTNAME now.
-            css::java::RestartRequiredException exc(
+            cpo::java::RestartRequiredException exc(
                 u"JavaVirtualMachine::getJavaVM failed because "
                 "Office must be restarted before Java can be used!"_ustr,
                 getXWeak());

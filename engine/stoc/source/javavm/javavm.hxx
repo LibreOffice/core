@@ -31,8 +31,8 @@
 
 #include <com/sun/star/container/XContainerListener.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
-#include <com/sun/star/java/XJavaThreadRegister_11.hpp>
-#include <com/sun/star/java/XJavaVM.hpp>
+#include <cpo/java/XJavaThreadRegister_11.hpp>
+#include <cpo/java/XJavaVM.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <cpo/uno/Reference.hxx>
 #include <cppuhelper/basemutex.hxx>
@@ -55,8 +55,8 @@ namespace stoc_javavm {
 class JavaVirtualMachine:
     private cppu::BaseMutex,
     public cppu::WeakComponentImplHelper<
-        css::lang::XInitialization, css::lang::XServiceInfo, css::java::XJavaVM,
-        css::java::XJavaThreadRegister_11, css::container::XContainerListener>
+        css::lang::XInitialization, css::lang::XServiceInfo, cpo::java::XJavaVM,
+        cpo::java::XJavaThreadRegister_11, css::container::XContainerListener>
 {
 public:
     explicit JavaVirtualMachine(

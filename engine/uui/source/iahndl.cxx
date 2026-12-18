@@ -28,7 +28,7 @@
 #include <com/sun/star/document/ExoticFileLoadException.hpp>
 #include <com/sun/star/document/FontsDisallowEditingRequest.hpp>
 #include <com/sun/star/task/DocumentMacroConfirmationRequest.hpp>
-#include <com/sun/star/java/WrongJavaVersionException.hpp>
+#include <cpo/java/WrongJavaVersionException.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/script/ModuleSizeExceededRequest.hpp>
 #include <com/sun/star/task/ErrorCodeIOException.hpp>

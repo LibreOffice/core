@@ -8,8 +8,8 @@ excludelist:
     # Base class needs complete type
     - com/sun/star/container/XContainerListener.hpp
     - com/sun/star/lang/XInitialization.hpp
-    - com/sun/star/java/XJavaThreadRegister_11.hpp
-    - com/sun/star/java/XJavaVM.hpp
+    - cpo/java/XJavaThreadRegister_11.hpp
+    - cpo/java/XJavaVM.hpp
     - com/sun/star/lang/XServiceInfo.hpp
     stoc/source/implementationregistration/mergekeys.cxx:
     # Actually used

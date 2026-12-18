@@ -47,7 +47,7 @@ module com { module sun { module star { module task {
         <LI>com::sun::star::ucb::InteractiveNetworkWriteException*</LI>
         <LI>com::sun::star::ucb::InteractiveWrongMediumException*</LI>
         <LI>com::sun::star::task::PasswordRequest</LI>
-        <LI>com::sun::star::java::WrongJavaVersionException*</LI>
+        <LI>cpo::java::WrongJavaVersionException*</LI>
         <LI>com::sun::star::task::DocumentMacroConfirmationRequest</LI>
     </UL>
     The requests marked with an asterisk are only handled if (a) their

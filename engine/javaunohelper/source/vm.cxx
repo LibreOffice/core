@@ -67,7 +67,7 @@ cpo::uno::Reference< cpo::uno::XInterface > SingletonFactory::createInstanceWith
     sal_Int64 handle = reinterpret_cast< sal_Int64 >( m_vm_access.get() );
     cpo::uno::Any arg( css::beans::NamedValue( u"UnoVirtualMachine"_ustr, cpo::uno::Any( handle ) ) );
     return xContext->getServiceManager()->createInstanceWithArgumentsAndContext(
-        u"com.sun.star.java.JavaVirtualMachine"_ustr,
+        u"cpo.java.JavaVirtualMachine"_ustr,
         cpo::uno::Sequence< cpo::uno::Any >( &arg, 1 ), xContext );
 }
 
@@ -75,7 +75,7 @@ cpo::uno::Reference< cpo::uno::XInterface > SingletonFactory::createInstanceWith
     cpo::uno::Sequence< cpo::uno::Any > const & args, cpo::uno::Reference< cpo::uno::XComponentContext > const & xContext )
 {
     return xContext->getServiceManager()->createInstanceWithArgumentsAndContext(
-        u"com.sun.star.java.JavaVirtualMachine"_ustr,
+        u"cpo.java.JavaVirtualMachine"_ustr,
         args, xContext );
 }
 
@@ -104,7 +104,7 @@ cpo::uno::Reference< cpo::uno::XComponentContext > install_vm_singleton(
 {
     cpo::uno::Reference< css::lang::XSingleComponentFactory > xFac( new SingletonFactory( vm_access ) );
     ::cppu::ContextEntry_Init entry(
-        u"/singletons/com.sun.star.java.theJavaVirtualMachine"_ustr,
+        u"/singletons/cpo.java.theJavaVirtualMachine"_ustr,
         cpo::uno::Any( xFac ), true );
     return ::cppu::createComponentContext( &entry, 1, xContext );
 }
