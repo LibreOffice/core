@@ -223,11 +223,13 @@ void SwFrameNotify::ImplDestroy()
 
             // A fresh follow frame does not have to be invalidated, because
             // it is already formatted:
-            if ( mbHadFollow || !mpFrame->IsContentFrame() || !static_cast<SwContentFrame*>(mpFrame)->GetFollow() )
-            {
-                if ( !mpFrame->IsTabFrame() || !static_cast<SwTableFrame*>(mpFrame)->GetFollow() )
-                    mpFrame->InvalidateNextPos();
-            }
+            bool bNoInvalidate = false;
+            if (mpFrame->IsContentFrame())
+                bNoInvalidate = !mbHadFollow && static_cast<SwContentFrame*>(mpFrame)->HasFollow();
+            else if (mpFrame->IsTabFrame())
+                bNoInvalidate = static_cast<SwTableFrame*>(mpFrame)->HasFollow();
+            if (!bNoInvalidate)
+                mpFrame->InvalidateNextPos();
         }
     }
 
