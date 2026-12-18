@@ -307,12 +307,8 @@ var highlightTableFunction = function(event) {
 	var col = $(event.target).index() + 1;
 	var row = $(event.target).parent().index() + 1;
 	$('.col').removeClass('bright');
-	$('.col').removeAttr('title');
-	var elements = $('.row:nth-child(-n+' + row + ') .col:nth-child(-n+' + col + ')')
+	$('.row:nth-child(-n+' + row + ') .col:nth-child(-n+' + col + ')')
 		.addClass('bright');
-
-	var lastHighlightedCell = elements.last();
-	lastHighlightedCell.attr('title', `${col} x ${row}`);
 };
 
 // Arrow keys move one cell in the grid, and stop at its edges.
@@ -379,9 +375,12 @@ function insertTable(grid = document.getElementsByClassName('inserttable-grid')[
 		grid.appendChild(row);
 
 		for (var c = 0; c < cols; c++) {
+			const sizeLabel = `${1 + c} x ${1 + r}`;
 			const col = document.createElement('button');
 			col.setAttribute('role', 'gridcell');
-			col.setAttribute('aria-label', (1 + r) + 'x' + (1 + c));
+			col.setAttribute('aria-label', sizeLabel);
+			col.setAttribute('data-cooltip', sizeLabel);
+			window.L.control.attachTooltipEventListener(col, map);
 			col.onfocus = highlightTableFunction;
 			col.className = 'col';
 			row.appendChild(col);

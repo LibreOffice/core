@@ -118,13 +118,16 @@ describe(['tagdesktop'], 'Top toolbar tests.', { testIsolation: false }, functio
 
 		// No Tab first: the focus has to start on the first cell.
 		cy.getFrameWindow().should(function(win) {
-			expect(win.document.activeElement.getAttribute('aria-label')).to.equal('1x1');
+			expect(win.document.activeElement.getAttribute('aria-label')).to.equal('1 x 1');
+			expect(win.document.activeElement.hasAttribute('title')).to.equal(false);
 		});
 		cy.realPress('ArrowRight');
 		cy.realPress('ArrowRight');
 		cy.realPress('ArrowDown');
 		cy.getFrameWindow().should(function(win) {
-			expect(win.document.activeElement.getAttribute('aria-label')).to.equal('2x3');
+			expect(win.document.activeElement.getAttribute('aria-label')).to.equal('3 x 2');
+			expect(win.document.activeElement.getAttribute('data-cooltip')).to.equal('3 x 2');
+			expect(win.document.activeElement.hasAttribute('title')).to.equal(false);
 		});
 
 		cy.realPress('Enter');
