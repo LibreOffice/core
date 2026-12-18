@@ -5321,6 +5321,31 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsTablesOffDeletedAroundTa
     CPPUNIT_ASSERT_EQUAL(2, getParagraphs());
 }
 
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testCompareDocumentsTablesOffDeletedAroundTableAtEnd)
+{
+    // Given the setting to compare tables turned off:
+    ScopedConfigValue<officecfg::Office::Writer::Comparison::CompareTables> aCompareTables(false);
+    // And a document where a table and a paragraph above and below it were deleted at the end of
+    // the text:
+    createSwDoc("compare-table-deleted-at-end-new.fodt");
+
+    // When comparing with the old version:
+    compareWith(u"compare-table-deleted-at-end-old.fodt");
+
+    // Then the two deleted paragraphs are shown in their order:
+    CPPUNIT_ASSERT_EQUAL(u"Before"_ustr, getParagraph(1)->getString());
+    CPPUNIT_ASSERT_EQUAL(u"Deleted above the table"_ustr, getParagraph(2)->getString());
+    CPPUNIT_ASSERT_EQUAL(u"Deleted below the table"_ustr, getParagraph(3)->getString());
+
+    // And accepting all changes removes both of them, because they are tracked as deleted:
+    getSwDoc()->getIDocumentRedlineAccess().AcceptAllRedline(/*bAccept=*/true);
+    // Without the fix in place, this test would have failed with:
+    // - Expected: 1
+    // - Actual  : 2
+    // i.e. an empty paragraph was left at the end of the document.
+    CPPUNIT_ASSERT_EQUAL(1, getParagraphs());
+}
+
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

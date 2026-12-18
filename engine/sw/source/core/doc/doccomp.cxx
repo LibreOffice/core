@@ -2922,6 +2922,25 @@ void CompareData::PrepareRedlineRanges()
     SwPaM* pTmp = m_pDelRing.get();
     if( pTmp )
     {
+        // Deleted paragraphs that follow each other, as the runs between tables do, become one
+        // range, so they are expanded as one block at the end of the section too.
+        while( pTmp->GetNext() != m_pDelRing.get() )
+        {
+            SwPaM* pNext = pTmp->GetNext();
+            const SwPosition& rPoint = *pTmp->GetPoint();
+            const SwPosition& rNextMark = *pNext->GetMark();
+            if( pTmp->GetMark()->GetContentIndex() == 0 && rPoint.GetContentIndex() == 0
+                && rNextMark.GetContentIndex() == 0 && pNext->GetPoint()->GetContentIndex() == 0
+                && rPoint.GetNodeIndex() + 1 == rNextMark.GetNodeIndex() )
+            {
+                *pTmp->GetPoint() = *pNext->GetPoint();
+                delete pNext;
+            }
+            else
+                pTmp = pNext;
+        }
+
+        pTmp = m_pDelRing.get();
         do {
             KeepRangeInSection( *pTmp );
         } while( m_pDelRing.get() != ( pTmp = pTmp->GetNext()) );
