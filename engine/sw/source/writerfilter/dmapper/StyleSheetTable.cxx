@@ -801,6 +801,7 @@ void StyleSheetTable::lcl_entry(const writerfilter::Reference<Properties>::Point
                   .first;
         m_aStyleSheetEntries.push_back( m_pCurrentEntry );
         m_aStyleSheetEntriesMap.emplace( m_pCurrentEntry->m_sStyleIdentifierD, m_pCurrentEntry );
+        BreakBaseStyleLoop(m_pCurrentEntry);
     }
     else
     {
@@ -836,6 +837,21 @@ void StyleSheetTable::lcl_entry(const writerfilter::Reference<Properties>::Point
 
     m_pCurrentEntry = StyleSheetEntryPtr();
 }
+
+void StyleSheetTable::BreakBaseStyleLoop(const StyleSheetEntryPtr& pEntry)
+{
+    for (StyleSheetEntryPtr pBase = FindBaseStyle(pEntry); pBase; pBase = FindBaseStyle(pBase))
+    {
+        if (pBase == pEntry)
+        {
+            SAL_WARN("writerfilter.dmapper",
+                     "style " << pEntry->m_sStyleIdentifierD << " is its own ancestor");
+            pEntry->m_sBaseStyleIdentifier.clear();
+            break;
+        }
+    }
+}
+
 /*-------------------------------------------------------------------------
     sorting helper
   -----------------------------------------------------------------------*/
@@ -1615,6 +1631,14 @@ StyleSheetEntryPtr StyleSheetTable::FindStyleSheetByISTD(const OUString& sIndex)
     if (findIt != m_aStyleSheetEntriesMap.end())
         return findIt->second;
     return StyleSheetEntryPtr();
+}
+
+
+StyleSheetEntryPtr StyleSheetTable::FindBaseStyle(const StyleSheetEntryPtr& pEntry)
+{
+    if (pEntry->m_sBaseStyleIdentifier.isEmpty())
+        return StyleSheetEntryPtr();
+    return FindStyleSheetByISTD(pEntry->m_sBaseStyleIdentifier);
 }
 
 

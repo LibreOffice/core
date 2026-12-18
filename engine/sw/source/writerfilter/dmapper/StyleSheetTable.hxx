@@ -109,6 +109,7 @@ public:
     void ApplyNumberingStyleNameToParaStyles();
     void ApplyStyleSheets( const FontTablePtr& rFontTable );
     StyleSheetEntryPtr FindStyleSheetByISTD(const OUString& sIndex);
+    StyleSheetEntryPtr FindBaseStyle(const StyleSheetEntryPtr& pEntry);
     StyleSheetEntryPtr FindStyleSheetByConvertedStyleName(std::u16string_view rIndex);
     StyleSheetEntryPtr FindStyleSheetByStyleName(std::u16string_view rIndex);
     StyleSheetEntryPtr FindDefaultParaStyle();
@@ -141,6 +142,7 @@ private:
     virtual void lcl_entry(const writerfilter::Reference<Properties>::Pointer_t& ref) override;
 
     void applyDefaults(bool bParaProperties);
+    void BreakBaseStyleLoop(const StyleSheetEntryPtr& pEntry);
 
     void ApplyStyleSheetsImpl(const FontTablePtr& rFontTable, std::vector<StyleSheetEntryPtr> const& rEntries);
 
