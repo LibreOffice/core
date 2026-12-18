@@ -34,6 +34,7 @@
 class SwModify;
 class SwFormatChangeHint;
 class SwAttrSet;
+class SwSection;
 class SwCellFrame;
 class SwTableFrame;
 class SwRowFrame;
@@ -135,6 +136,7 @@ namespace sw
             virtual const SwTableFrame* DynCastTabFrame() const { return nullptr; }
             virtual const SwRowFrame* DynCastRowFrame() const { return nullptr; }
             virtual const SwTable* DynCastTable() const { return nullptr; }
+            virtual const SwSection* DynCastSection() const { return nullptr; }
             // get information about attribute
             virtual bool GetInfo( SwFindNearestNode& ) const { return true; }
     };
@@ -375,6 +377,11 @@ namespace sw::detail
     inline const SwRowFrame* internal_dyn_cast(const sw::WriterListener * pSource)
     {
         return pSource->DynCastRowFrame();
+    }
+    template<>
+    inline const SwSection* internal_dyn_cast(const sw::WriterListener * pSource)
+    {
+        return pSource->DynCastSection();
     }
 } // namespace sw::detail
 

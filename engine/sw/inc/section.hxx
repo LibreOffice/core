@@ -178,6 +178,8 @@ public:
                 SwSectionFormat & rFormat);
     virtual ~SwSection() override;
 
+    virtual const SwSection* DynCastSection() const override { return this; }
+
     bool DataEquals(SwSectionData const& rCmp) const;
 
     void SetSectionData(SwSectionData const& rData);
