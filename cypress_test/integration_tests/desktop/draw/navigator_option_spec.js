@@ -56,4 +56,28 @@ describe(['tagdesktop'], 'Navigator option in Draw', function() {
 		helper.reloadDocument(filePath, 'vector=false');
 		assertPanelShown(true);
 	});
+
+	it('the slide panel opens again on the tab that it showed before a reload', function() {
+		assertPanelShown(true);
+
+		cy.cGet('#tab-navigator').click();
+		cy.cGet('#tab-navigator').should('have.class', 'selected');
+		cy.cGet('#navigator-dock-wrapper').should('be.visible');
+
+		helper.reloadDocument(filePath, 'vector=false');
+		assertPanelShown(true);
+		cy.cGet('#tab-navigator').should('have.class', 'selected');
+		cy.cGet('#navigator-dock-wrapper').should('be.visible');
+		cy.getFrameWindow().then(function(win) {
+			helper.waitForTimers(win, 'navigatorstealfocus');
+		});
+		helper.assertFocus('className', 'clipboard');
+
+		cy.cGet('#tab-slide-sorter').click();
+		cy.cGet('#tab-slide-sorter').should('have.class', 'selected');
+
+		helper.reloadDocument(filePath, 'vector=false');
+		assertPanelShown(true);
+		cy.cGet('#tab-slide-sorter').should('have.class', 'selected');
+	});
 });

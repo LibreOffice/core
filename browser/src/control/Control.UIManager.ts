@@ -1277,7 +1277,7 @@ class UIManager extends window.L.Control {
 				// The panel holds the slide list beside the navigator, so the
 				// preference opens and closes the whole panel.
 				if (show !== this.map.navigator.isNavigationPanelVisible()) {
-					if (show) this.map.navigator.showSlideSorter(false);
+					if (show) this.map.navigator.showOnSavedTab();
 					else this.map.navigator.closePanel();
 				}
 			} else if (show !== !!app.showNavigator) {

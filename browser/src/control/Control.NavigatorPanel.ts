@@ -35,6 +35,8 @@ class NavigatorPanel extends SidebarBase {
 	searchResultsStale: boolean = false;
 	// The tab that the panel selects when the navigator opens next, or null for the usual tab.
 	tabOnNavigatorOpen: string | null = null;
+	// Whether the navigator takes the focus when the engine opens it.
+	focusOnNavigatorOpen = true;
 
 	constructor(map: any) {
 		super(map, SidebarType.Navigator);
@@ -85,8 +87,7 @@ class NavigatorPanel extends SidebarBase {
 			!window.mode.phoneView() &&
 			this.map.uiManager.isNavigatorPreferred()
 		) {
-			// Navigator panel should be visible and by default we should open slide sorter in case of impress/draw
-			this.showNavigationPanel(false);
+			this.showOnSavedTab();
 		}
 	}
 
@@ -407,6 +408,7 @@ class NavigatorPanel extends SidebarBase {
 
 		if (navigatorData.action === 'close') {
 			this.tabOnNavigatorOpen = null;
+			this.focusOnNavigatorOpen = true;
 			this.closeSidebar();
 			// The keyboard focus in the navigator goes back to the document, so typing and the
 			// shortcuts work again once the navigator is gone.
@@ -445,9 +447,10 @@ class NavigatorPanel extends SidebarBase {
 				this.switchNavigationTab('tab-quick-find');
 				this.focusSearch();
 				this.focusQuickFind = false;
-			} else if (!wasShown) {
+			} else if (!wasShown && this.focusOnNavigatorOpen) {
 				this.focusNavigatorOnShow();
 			}
+			this.focusOnNavigatorOpen = true;
 		} else {
 			this.closeSidebar();
 		}
@@ -512,6 +515,14 @@ class NavigatorPanel extends SidebarBase {
 			tab.setAttribute('aria-selected', 'true');
 			tab.removeAttribute('tabindex');
 		}
+
+		// A presentation or drawing opens the panel on this tab on the next load.
+		if (
+			this.map.isPresentationOrDrawing() &&
+			['tab-slide-sorter', 'tab-navigator', 'tab-master'].includes(tabId) &&
+			tabId !== this.savedTab()
+		)
+			this.map.uiManager.setDocTypePref('NavigationTab', tabId);
 
 		// Toggle visibility based on tabId
 		if (tabId === 'tab-slide-sorter') {
@@ -681,6 +692,31 @@ class NavigatorPanel extends SidebarBase {
 			app.layoutingService.appendLayoutingTask(() => {
 				this.focusNavigationItem();
 			});
+	}
+
+	// The tab that the panel of a presentation or drawing shows when it opens on a load. The
+	// preference is read without a default, so that a value kept only in this browser counts too.
+	savedTab(): string {
+		return (
+			this.map.uiManager.getDocTypePref('NavigationTab') || 'tab-slide-sorter'
+		);
+	}
+
+	// Opens the panel of a presentation or drawing on the tab that it showed last in this document
+	// type, and leaves the focus where it is.
+	showOnSavedTab() {
+		const tab = this.savedTab();
+		this.showNavigationPanel(false);
+		if (
+			(tab === 'tab-navigator' || tab === 'tab-master') &&
+			!app.showNavigator
+		) {
+			this.tabOnNavigatorOpen = tab;
+			this.focusOnNavigatorOpen = false;
+			app.map.sendUnoCommand('.uno:Navigator?Navigator:bool=true');
+		} else {
+			this.switchNavigationTab(tab);
+		}
 	}
 
 	// Closes the panel with the navigator in it. The panel then stays closed on
