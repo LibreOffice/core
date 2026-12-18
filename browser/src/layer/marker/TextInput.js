@@ -941,6 +941,7 @@ window.L.TextInput = window.L.Layer.extend({
 	},
 
 	_setupStyles: function() {
+		this._textAreaScale = 1; // the styles below drop the transform
 		if (this._isDebugOn) {
 			// Style for debugging
 			this._container.style.opacity = 0.5;
@@ -1017,13 +1018,19 @@ window.L.TextInput = window.L.Layer.extend({
 		this._map.fire('handlerstatus', {hidden: false});
 	},
 
-	// the editable's caret from its top left corner, same height as doc cursor
+	// the editable's caret as high as the document caret; a scale is no text attribute
 	_setCaretHeight: function(height) {
 		const caret = this._getCaretOffset().height;
 		if (height <= 0 || !caret || Math.abs(height - caret) < 0.5)
 			return;
-		const fontSize = parseFloat(window.getComputedStyle(this._textArea).fontSize);
-		this._textArea.style.fontSize = fontSize * height / caret + 'px';
+		this._textAreaScale *= height / caret;
+		this._textArea.style.transformOrigin = '0 0';
+		this._textArea.style.transform = 'scale(' + this._textAreaScale + ')';
+		if (!this._isDebugOn) {
+			const size = 1 / this._textAreaScale + 'px'; // 1px for hit testing
+			this._textArea.style.width = size;
+			this._textArea.style.height = size;
+		}
 	},
 
 	// the bottom of the editable's caret, from the editable's top left corner, and its height

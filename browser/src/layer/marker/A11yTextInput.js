@@ -1983,7 +1983,7 @@ class A11yTextInput extends window.L.TextInput {
 			region.style.top = above + 'px';
 		});
 
-		let below = textArea.offsetTop + textArea.scrollHeight;
+		let below = textArea.offsetTop + textArea.scrollHeight * this._textAreaScale;
 		regions.filter(function (region) { return !isBefore(region); }).forEach(function (region) {
 			below = spread(region, below);
 		});

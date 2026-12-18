@@ -44,6 +44,35 @@ describe(['tagdesktop'], 'Writer editable for the reader', { testIsolation: fals
 		});
 	});
 
+	it('the caret of the editable is as high as the one of the document', function () {
+		cy.cGet('#clipboard-area').should(function ($area) {
+			const area = $area[0];
+			const doc = area.ownerDocument;
+			const caret = doc.querySelector('.cursor-overlay .blinking-cursor')
+				.getBoundingClientRect();
+			const editableCaret = doc.getSelection().getRangeAt(0).getBoundingClientRect();
+			expect(editableCaret.height, 'the editable caret height')
+				.to.be.within(caret.height - 1, caret.height + 1);
+			// a changed font size is a text attribute change, which a reader announces
+			expect(win.getComputedStyle(area).fontSize, 'the editable font size')
+				.to.equal(win.getComputedStyle(area.parentNode).fontSize);
+		});
+	});
+
+	it('the paragraph after the caret starts below the text of the editable', function () {
+		helper.typeIntoDocument('{ctrl}{home}');
+		cy.then(function () {
+			return helper.processToIdle(win);
+		});
+		cy.cGet('#a11y-context-after > span').first().should(function ($span) {
+			const doc = $span[0].ownerDocument;
+			const range = doc.createRange();
+			range.selectNodeContents(doc.getElementById('clipboard-area'));
+			expect($span[0].getBoundingClientRect().top, 'the paragraph top')
+				.to.be.at.least(range.getBoundingClientRect().bottom - 1);
+		});
+	});
+
 	it('a paragraph further down is where the caret goes there', function () {
 		let paragraphTop;
 		helper.typeIntoDocument('{ctrl}{home}');
@@ -98,6 +127,8 @@ describe(['tagdesktop'], 'Writer editable for the reader', { testIsolation: fals
 			const y = box.top + box.height / 2;
 			expect(area.contains(doc.elementFromPoint(x, y)), 'the editable under its pixel')
 				.to.equal(true);
+			expect(box.width, 'the box width on screen').to.be.within(0.9, 1.1);
+			expect(box.height, 'the box height on screen').to.be.within(0.9, 1.1);
 			const range = doc.createRange();
 			range.selectNodeContents(area);
 			const overText = Array.from(range.getClientRects()).some(function (line) {
