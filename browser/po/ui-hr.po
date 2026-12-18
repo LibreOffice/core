@@ -8,17 +8,17 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-11 19:31+0100\n"
-"PO-Revision-Date: 2026-12-10 10:24+0000\n"
+"PO-Revision-Date: 2026-12-15 12:52+0000\n"
 "Last-Translator: Milo Ivir <milotype@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Croatian <https://hosted.weblate.org/projects/collabora-"
 "online/collabora-ui/hr/>\n"
-"Language: \n"
+"Language: hr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.12.2.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: admin/admin.strings.js:15
 msgid "Admin console"
@@ -3957,7 +3957,7 @@ msgstr "Početak"
 #: src/control/Control.NotebookbarImpress.js:1039
 #: src/control/Control.NotebookbarImpress.js:1656
 msgid "New"
-msgstr "Novo"
+msgstr "Novi"
 
 #: src/control/Control.BackstageView.ts:193
 #: src/control/backstage/OpenView.tsx:44
@@ -5465,7 +5465,7 @@ msgstr "Glas pripovjedača"
 #: src/control/Control.Menubar.ts:870 src/control/Control.Menubar.ts:1200
 #: src/control/Control.NotebookbarWriter.js:543
 msgid "User Manual"
-msgstr ""
+msgstr "Korisnički priručnik"
 
 #: src/control/Control.Menubar.ts:474 src/control/Control.Menubar.ts:698
 #: src/control/Control.Menubar.ts:871 src/control/Control.Menubar.ts:1201
@@ -5477,7 +5477,7 @@ msgstr ""
 #: src/control/Control.Menubar.ts:873 src/control/Control.Menubar.ts:1203
 #: src/control/Control.NotebookbarWriter.js:556
 msgid "Keyboard Shortcuts"
-msgstr "Tipkovnički prečaci"
+msgstr "Tipkovni prečaci"
 
 #: src/control/Control.Menubar.ts:478 src/control/Control.Menubar.ts:702
 #: src/control/Control.Menubar.ts:875 src/control/Control.Menubar.ts:1205
@@ -5497,7 +5497,7 @@ msgstr "Prijavi problem"
 #: src/control/Control.Menubar.ts:1374 src/control/Control.Menubar.ts:1451
 #: src/control/Control.NotebookbarWriter.js:594
 msgid "Latest Updates"
-msgstr "Najnovije verzije"
+msgstr "Zadnja aktualiziranja"
 
 #: src/control/Control.Menubar.ts:481 src/control/Control.Menubar.ts:705
 #: src/control/Control.Menubar.ts:878 src/control/Control.Menubar.ts:1208
@@ -6767,9 +6767,8 @@ msgid "Present From:"
 msgstr ""
 
 #: src/control/Control.NotebookbarImpress.js:668
-#, fuzzy
 msgid "View:"
-msgstr "Prikaz"
+msgstr "Prikaz:"
 
 #: src/control/Control.NotebookbarImpress.js:684
 msgid "Shows your notes, next slide, and a timer"
@@ -7215,9 +7214,8 @@ msgid "Checking..."
 msgstr "Provjeravanje …"
 
 #: src/control/Control.SlideImportPane.tsx:926
-#, fuzzy
 msgid "Closed"
-msgstr "Zatvori"
+msgstr "Zatvoreno"
 
 #: src/control/Control.SlideImportPane.tsx:932
 msgid "{0} changed"

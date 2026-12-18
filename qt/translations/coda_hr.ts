@@ -137,11 +137,11 @@
     </message>
     <message>
         <source>Add Template</source>
-        <translation type="unfinished"></translation>
+        <translation>Dodaj predložak</translation>
     </message>
     <message>
         <source>Templates and documents</source>
-        <translation type="unfinished"></translation>
+        <translation>Predlošci i dokumenti</translation>
     </message>
     <message>
         <source>All Files (*);;Text Documents (*.odt *.ott *.doc *.docx *.rtf *.txt);;Spreadsheets (*.ods *.ots *.xls *.xlsx *.csv);;Presentations (*.odp *.otp *.ppt *.pptx);;PDF Documents (*.pdf)</source>
@@ -173,7 +173,7 @@
     </message>
     <message>
         <source>%1 (Draft)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (Skica)</translation>
     </message>
     <message>
         <source>Template Error</source>
@@ -197,7 +197,7 @@
     </message>
     <message>
         <source>Signing in to %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>Prijava na %1&#xa0;…</translation>
     </message>
     <message>
         <source>%1 asks for a user name and password.</source>
@@ -209,19 +209,19 @@
     </message>
     <message>
         <source>Sign in - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Prijavi se – %1</translation>
     </message>
     <message>
         <source>User name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Korisničko ime:</translation>
     </message>
     <message>
         <source>Password:</source>
-        <translation type="unfinished"></translation>
+        <translation>Lozinka:</translation>
     </message>
     <message>
         <source>Changes not saved</source>
-        <translation type="unfinished"></translation>
+        <translation>Promjene nisu spremljene</translation>
     </message>
     <message>
         <source>The document closed before your latest changes could reach the server. They are still here. Save them on this computer, then upload the file to the server.</source>
@@ -229,15 +229,15 @@
     </message>
     <message>
         <source>Save Locally...</source>
-        <translation type="unfinished"></translation>
+        <translation>Spremi lokalno&#xa0;…</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished">Zatvori</translation>
+        <translation>Zatvori</translation>
     </message>
     <message>
         <source>Don&apos;t show again</source>
-        <translation type="unfinished"></translation>
+        <translation>Nemoj više prikazati</translation>
     </message>
     <message>
         <source>Account not opened</source>
@@ -253,7 +253,7 @@
     </message>
     <message>
         <source>Window not opened</source>
-        <translation type="unfinished"></translation>
+        <translation>Prozor nije otvoren</translation>
     </message>
     <message>
         <source>A page asked to open a window, but the request could not be confirmed as coming from %1.</source>
@@ -269,11 +269,11 @@
     </message>
     <message>
         <source>Downloading %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>Preuzima se %1&#xa0;…</translation>
     </message>
     <message>
         <source>Download failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Preuzimanje neuspjelo</translation>
     </message>
     <message>
         <source>%1 could not be downloaded.</source>
@@ -382,7 +382,7 @@
     <message>
         <source>New</source>
         <extracomment>Tooltip of the + button at the end of the tab strip</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>Nova</translation>
     </message>
     <message>
         <source>The Start page is already open</source>
