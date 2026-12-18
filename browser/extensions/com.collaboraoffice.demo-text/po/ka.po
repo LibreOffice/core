@@ -1,0 +1,97 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: com.collaboraoffice.demo-text\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 18:31+0000\n"
+"PO-Revision-Date: 2026-12-18 12:00+0000\n"
+"Last-Translator: Temuri Doghonadze "
+"<norwayfun@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Georgian <https://hosted.weblate.org/projects/collabora-"
+"online/extensions/demo-text/ka/>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ka\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
+
+#: index.html:73
+msgid "%1 (%2) applied"
+msgstr ""
+
+#: index.html:31
+msgid "Apply"
+msgstr "გადატარება"
+
+#: index.html:28
+msgid "Colorize paragraphs"
+msgstr "აბზაცების გაფერადება"
+
+#: index.html:23
+msgid "Greeting:"
+msgstr "შეგებება:"
+
+#: index.html:35
+msgid "Paragraph number (1-based):"
+msgstr ""
+
+#: index.html:55
+msgid "Pick a color"
+msgstr ""
+
+#: index.html:42
+msgid "Pick paragraph color..."
+msgstr ""
+
+#: index.html:37
+msgid "Read Nth paragraph"
+msgstr ""
+
+#: manifest.json:name
+msgid "Text demo"
+msgstr "ტექსტის დემო"
+
+#: index.html:70
+msgid "applying %1 (%2)..."
+msgstr ""
+
+#: picker.html:31
+msgid "black"
+msgstr "შავი"
+
+#: picker.html:28
+msgid "blue"
+msgstr "ლურჯი"
+
+#: index.html:60
+msgid "cancelled"
+msgstr "გაუქმებულია"
+
+#: picker.html:27
+msgid "green"
+msgstr "მწვანე"
+
+#: picker.html:29
+msgid "indigo"
+msgstr "ინდიგო"
+
+#: index.html:43
+msgid "no color picked yet"
+msgstr ""
+
+#: picker.html:25
+msgid "orange"
+msgstr "ნარინჯისფერი"
+
+#: picker.html:24
+msgid "red"
+msgstr "წითელი"
+
+#: picker.html:30
+msgid "violet"
+msgstr "იისფერი"
+
+#: picker.html:26
+msgid "yellow"
+msgstr "ყვითელი"

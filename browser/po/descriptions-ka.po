@@ -1,0 +1,133 @@
+# Temuri Doghonadze <norwayfun@users.noreply.hosted.weblate.org>, 2026.
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 19:31+0200\n"
+"PO-Revision-Date: 2026-12-13 07:43+0000\n"
+"Last-Translator: Temuri Doghonadze "
+"<norwayfun@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Georgian <https://hosted.weblate.org/projects/collabora-"
+"online/app-store-descriptions/ka/>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
+"Language: ka\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#. App name - 50 chars limit
+#: descriptions/google-play.html%2Bhtml.body.h3:5-1
+msgid "Collabora Office: LibreOffice, OpenOffice & more"
+msgstr "Collabora Office: LibreOffice, OpenOffice & სხვა"
+
+#. Short description - 80 chars limit
+#: descriptions/google-play.html%2Bhtml.body.p:9-1
+msgid ""
+"LibreOffice based editor for Microsoft Office, LibreOffice and OpenOffice "
+"docs."
+msgstr ""
+"LibreOffice-ზე დაფუძნებული ms Office/LibreOffice/OpenOffice ფაილების "
+"რედაქტორი."
+
+#. Long description
+#: descriptions/google-play.html%2Bhtml.body.p:13-1
+msgid ""
+"Collabora Office is a text editor, spreadsheet and presentation program "
+"based on LibreOffice, the world's most popular Open Source office suite - "
+"and now it's on Android, enhancing your possibilities to work on mobile and "
+"for collaboration."
+msgstr ""
+"Collabora Office ტექსტური რედაქტორი, ელცხრილისა და პრეზენტაციის პროგრამაა, "
+"რომელიც დაფუძნებულია LibreOffice-ზე, მსოფლიოში ყველაზე პოპულარულ ღია კოდის "
+"მქონე საოფისე პაკეტზე. ახლა ის მუშაობს Android-ზეც, რითიც ზრდის თქვენს "
+"შესაძლებლობებს, იმუშაოთ მობილურზე."
+
+#. Long description
+#: descriptions/google-play.html%2Bhtml.body.p:17-1
+msgid ""
+"This app is in active development, feedback and bug reports are very welcome."
+msgstr ""
+"ამ აპის შემუშავება აქტიურად მიმდინარეობს. უკუკავშირს და ანგარიშებს "
+"შეცდომების შესახებ, მხოლოდ, მივესალმებით."
+
+#. Long description
+#: descriptions/google-play.html%2Bhtml.body.p:21-1
+msgid "Supported files:"
+msgstr "მხარდაჭერილი ფაილები:"
+
+#: descriptions/google-play.html%2Bhtml.body.ul.li:26-5
+msgid "Open Document Format (.odt, .odp, .ods, .ots, .ott, .otp)"
+msgstr "ღია დოკუმენტის ფორმატი (.odt, .odp, .ods, .ots, .ott, .otp)"
+
+#: descriptions/google-play.html%2Bhtml.body.ul.li:27-5
+msgid ""
+"Microsoft Office 2007/2010/2013/2016/2019 (.docx, .pptx, .xlsx, .dotx, "
+".xltx, .ppsx)"
+msgstr ""
+"Microsoft Office 2007/2010/2013/2016/2019 (.docx, .pptx, .xlsx, .dotx, "
+".xltx, .ppsx)"
+
+#: descriptions/google-play.html%2Bhtml.body.ul.li:28-5
+msgid "Microsoft Office 97/2000/XP/2003 (.doc, .ppt, .xls, .dot, .xlt, .pps)"
+msgstr "Microsoft Office 97/2000/XP/2003 (.doc, .ppt, .xls, .dot, .xlt, .pps)"
+
+#. Long description
+#: descriptions/google-play.html%2Bhtml.body.p:31-1
+msgid "Report issues:"
+msgstr "მოგვწერეთ შეცდომებზე:"
+
+#. Long description
+#: descriptions/google-play.html%2Bhtml.body.p:35-1
+msgid ""
+"Use the bugtracker and attach any files that caused problems via <a "
+"href=\"https://col.la/android\"> https://col.la/android</a>. Please note "
+"that anything you enter in the bugtracker will be public."
+msgstr ""
+"გამოიყენეთ ბაგტერკერი და მიამაგრეთ ფაილები, რომლებმა პრობლემები გამოიწვია, "
+"<a href=\"https://col.la/android\">https://col.la/android</a>-დან. "
+"დაიმახსოვრეთ, რომ რასაც ბაგტრეკერზე შეიყვანთ, საჯაროა."
+
+#. Long description
+#: descriptions/google-play.html%2Bhtml.body.p:40-1
+msgid "About the app:"
+msgstr "აპლიკაციის შესახებ:"
+
+#. Long description
+#: descriptions/google-play.html%2Bhtml.body.p:44-1
+msgid ""
+"Collabora Office for Android is built from the same engine and user "
+"interface as Collabora Office for Web and Collabora Office for Desktop, so "
+"it reads and saves documents the same way."
+msgstr ""
+"Collabora Office for Android აგებულია იგივე წყაროთი და მომხმარებლის "
+"ინტერფეისით, რომლითაც Collabora Office for Web და Collabora Office for "
+"Desktop, ასე რომ, ის დოკუმენტებს იგივენაირად კითხულობს და წრეს."
+
+#. Long description
+#: descriptions/google-play.html%2Bhtml.body.p:48-1
+msgid ""
+"Collabora Engineers Tor Lillqvist, Tomaž Vajngerl, Michael Meeks, Miklos "
+"Vajna, Jan Holešovský, Mert Tümer, Rashesh Padia and Skyler Grey have been "
+"developing Android support since 2012, with the help of Google Summer of "
+"Code students Andrzej Hunt, Iain Billet and Kaishu Sahu."
+msgstr ""
+"Collabora-ს ინჟინრები — ტორ ლილკვისტი, ტომაჟ ვაინგერლი, მაიკლ მიქსი, მიკლოშ "
+"ვაინა, იან ჰოლეშოვსკი, მერტ ტიუმერი, რაშეშ პადია და სკაილერ გრეი — 2012 "
+"წლიდან მუშაობენ Android-ის მხარდაჭერაზე. ამ პროცესში მათ ეხმარებოდნენ Google "
+"Summer of Code-ის სტუდენტები: ანჯეი ჰანტი, იენ ბილეტი და კაიშუ საჰუ."
+
+#. Long description
+#: descriptions/google-play.html%2Bhtml.body.p:52-1
+msgid "License:"
+msgstr "ლიცენზია:"
+
+#. Long description
+#: descriptions/google-play.html%2Bhtml.body.p:56-1
+msgid "Open Source - Mozilla Public License v2 and other"
+msgstr "ღია კოდი - Mozilla-ის საჯარო ლიცენზია v2 და სხვები"
+
+#. Long description
+#: descriptions/google-play.html%2Bhtml.body.p:60-1
+msgid "Credits:"
+msgstr "ავტორები:"

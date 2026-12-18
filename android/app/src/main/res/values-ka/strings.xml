@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cancel_label">გაუქმება</string>
+    <string name="negative_cancel">გაუქმება</string>
+    <string name="action_cancel">გაუქმება</string>
+    <string name="confirm_label">დადასტურება</string>
+    <string name="theme">თემა</string>
+    <string name="loading">იტვირთება...</string>
+    <string name="search_label">მიდი</string>
+    <string name="filter_documents">დოკუმენტები</string>
+    <string name="sort_az">A-Z</string>
+    <string name="theme_light">ღია</string>
+    <string name="action_create">შექმნა</string>
+    <string name="action_overwrite">თავზე გადაწერა</string>
+    <string name="open">გახსნა</string>
+    <string name="list_view">სია</string>
+    <string name="app_name_settings">მორგება</string>
+    <string name="grid_view">ბადე</string>
+    <string name="filter_spreadsheets">ელცხრილები</string>
+    <string name="filter_presentations">პრეზენტაციები</string>
+    <string name="action_settings">მორგება</string>
+    <string name="positive_ok">OK</string>
+    <string name="theme_dark">მუქი</string>
+    <string name="password">პაროლი</string>
+    <string name="sort_za">Z-A</string>
+    <string name="action_about">შესახებ</string>
+    <string name="share">გაზიარება</string>
+    <string name="default_document_name">უსახელო</string>
+    <string name="title_activity_show_html">შესახებ</string>
+    <string name="filter_everything">ყველაფერი</string>
+</resources>

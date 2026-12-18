@@ -1,0 +1,51 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: welcome-slideshow.odp\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-12-18 11:24+0000\n"
+"Last-Translator: Temuri Doghonadze "
+"<norwayfun@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Georgian <https://hosted.weblate.org/projects/collabora-"
+"online/desktop-apps/welcome-presentation/ka/>\n"
+"Language: ka\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
+
+#. content.xml (slide 'Writer')
+msgid "Write"
+msgstr "წერა"
+
+#. content.xml (slide 'Writer')
+msgid ""
+"Documents, letters and reports with styles, comments and tracked changes."
+msgstr ""
+"დოკუმენტები, წერილები და ანგარიშები სტილებით, კომენტარებით და "
+"თვალყურმიდევნებული ცვლილებებით."
+
+#. content.xml (slide 'Calc')
+msgid "Calculate"
+msgstr "გამოთვლა"
+
+#. content.xml (slide 'Calc')
+msgid "Spreadsheets with formulas, charts and pivot tables."
+msgstr "ელცხრილები ფორმულებით, გრაფიკებით და კრებსითი ცხრილებით."
+
+#. content.xml (slide 'Impress')
+msgid "Present"
+msgstr "წარდგენა"
+
+#. content.xml (slide 'Impress')
+msgid "Slides with transitions, animations and a presenter console."
+msgstr "სლაიდები გადასვლებით, ანიმაციებით და წარმდგენის კონსოლით."
+
+#. content.xml (slide 'Draw')
+msgid "Draw"
+msgstr "ხატვა"
+
+#. content.xml (slide 'Draw')
+msgid "Diagrams and sketches with shapes, lines and text."
+msgstr "დიაგრამები და ესკიზები მოხაზულობებით, ხაზებით და ტექსტით."

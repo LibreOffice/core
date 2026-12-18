@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="restarting">თავიდან გაშვება...</string>
+    <string name="webview_too_old_close">დახურვა</string>
+    <string name="exiting">გასვლა...</string>
+    <string name="loading">იტვირთება...</string>
+    <string name="later">მოგვიანებით</string>
+    <string name="rate_now">ახლა შეფასება</string>
+    <string name="view_only">მხოლოდ დათვალიერება</string>
+    <string name="all_files_access_grant">წვდომის დაშვება</string>
+</resources>
