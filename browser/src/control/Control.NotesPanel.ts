@@ -73,6 +73,7 @@ class NotesPanel extends JSDialogComponent {
 
 		this.applyStoredHeight();
 		this.refreshState();
+		this.showPlaceholderWhenEditing(this.map.isEditMode());
 	}
 
 	onRemove() {
@@ -82,8 +83,15 @@ class NotesPanel extends JSDialogComponent {
 		this.unregisterMessageHandlers();
 	}
 
+	/// Empty notes show their placeholder only in editing mode, the one mode that can add notes. The
+	/// client chooses the mode before the engine learns it, so the pane follows the client.
+	private showPlaceholderWhenEditing(editing: boolean) {
+		this.container?.classList.toggle('notespanel-editing', editing);
+	}
+
 	/// Leave the notes while the view is still editable, so the engine saves the typing.
 	private onUpdatePermission = (e: CustomEvent): void => {
+		this.showPlaceholderWhenEditing(e.detail.perm === 'edit');
 		if (e.detail.perm !== 'readonly' || !this.container) return;
 		const focused = document.activeElement;
 		if (!(focused instanceof HTMLElement) || !this.container.contains(focused))

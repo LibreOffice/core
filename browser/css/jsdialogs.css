@@ -4998,6 +4998,11 @@ kbd .kbd--plus {
 	color: var(--color-text-placeholder);
 }
 
+/* The notes pane shows the placeholder of empty notes only in editing mode. */
+#notespanel-container:not(.notespanel-editing) .ui-editengine-placeholder > * {
+	visibility: hidden;
+}
+
 .ui-editengine:focus-visible {
 	outline: 2px solid var(--color-primary);
 	outline-offset: -2px;

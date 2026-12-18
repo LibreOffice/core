@@ -1087,6 +1087,41 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testNotesPanelShowsPlaceholderInItsVi
     CPPUNIT_ASSERT_EQUAL(aEnglishPlaceholder, aView1.m_aNotesPanelText);
 }
 
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testNotesPanelShowsNoPlaceholderInReadOnlyView)
+{
+    // Given a slide with empty notes, in a view that is read-only:
+    createDoc("2slides.odp");
+    const int nView = KitHelper::getCurrentView();
+    SdTestViewCallback aView;
+    KitHelper::setViewReadOnly(nView, true);
+    Scheduler::ProcessEventsToIdle();
+
+    // When the notes pane opens:
+    // The pane stays open for the documents that the later tests load, so it closes again when
+    // this test ends.
+    comphelper::ScopeGuard aClosePane(
+        [this]
+        {
+            dispatchCommand(mxComponent, u".uno:BottomPaneImpress"_ustr,
+                            { comphelper::makePropertyValue(u"BottomPaneImpress"_ustr, false) });
+            Scheduler::ProcessEventsToIdle();
+        });
+    aView.m_aNotesPanelText = "no update";
+    dispatchCommand(mxComponent, u".uno:BottomPaneImpress"_ustr,
+                    { comphelper::makePropertyValue(u"BottomPaneImpress"_ustr, true) });
+    waitForNotesPanelText(aView, std::string());
+
+    // Then the pane shows the empty notes with no text. Without the accompanying fix in place, this
+    // test would have failed: the pane asked the user to click to add notes.
+    CPPUNIT_ASSERT_EQUAL(std::string(), aView.m_aNotesPanelText);
+
+    // When the view can be edited again, the pane shows the placeholder.
+    const std::string aPlaceholder("Click to add Notes");
+    KitHelper::setViewReadOnly(nView, false);
+    waitForNotesPanelText(aView, aPlaceholder);
+    CPPUNIT_ASSERT_EQUAL(aPlaceholder, aView.m_aNotesPanelText);
+}
+
 CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testNotesPanelFocusEndsSlideTextEdit)
 {
     // Given the notes pane open, and typing in a table cell on the slide, which puts the table and

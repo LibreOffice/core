@@ -1147,4 +1147,37 @@ describe(['tagdesktop'], 'Impress speaker notes pane in viewing mode', function 
 			cy.cGet(paragraph).should('have.text', before);
 		});
 	});
+
+	it('the placeholder of empty notes shows only in editing mode', function () {
+		var editEngine = '#notespanel-container .ui-editengine';
+		var paragraph = editEngine + ' .ui-editengine-paragraph';
+
+		cy.getFrameWindow().then(function (win) {
+			win.app.dispatcher.dispatch('notespanelbottom');
+		});
+		cy.cGet(editEngine).should('have.class', 'ui-editengine-placeholder');
+		cy.cGet(paragraph).should('have.length.greaterThan', 0).and('be.visible');
+
+		// The placeholder hides as the client enters viewing mode, before the engine has made the
+		// view read-only and sent the notes again. So this reads the paragraph once, at that moment,
+		// and does not retry.
+		cy.getFrameWindow().then(function (win) {
+			win.app.map.setPermission('readonly');
+			var element = win.document.querySelector(paragraph);
+			expect(element, 'placeholder paragraph').to.not.equal(null);
+			expect(win.getComputedStyle(element).visibility).to.equal('hidden');
+			return helper.processToIdle(win);
+		});
+		cy.cGet(editEngine).should('have.attr', 'contenteditable', 'false');
+		cy.cGet(editEngine).should('not.have.class', 'ui-editengine-placeholder');
+
+		// Back in editing mode the placeholder shows again.
+		cy.getFrameWindow().then(function (win) {
+			win.app.map.setPermission('edit');
+			return helper.processToIdle(win);
+		});
+		cy.cGet(editEngine).should('have.attr', 'contenteditable', 'true');
+		cy.cGet(editEngine).should('have.class', 'ui-editengine-placeholder');
+		cy.cGet(paragraph).should('have.length.greaterThan', 0).and('be.visible');
+	});
 });

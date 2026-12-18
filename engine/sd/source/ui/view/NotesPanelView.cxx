@@ -311,11 +311,17 @@ void NotesPanelView::getNotesFromDoc()
     else
     {
         // Empty notes show the placeholder text in the notes style and in the text mode of a notes
-        // object. The text is fetched in the language of this view, so each view shows its own.
-        SfxKitLanguageGuard aLanguageGuard(&mrNotesPanelViewShell.GetViewShellBase());
-        OUString aPlaceholder = pNotesTextObj ? pNotesTextObj->GetCustomPromptText() : OUString();
-        if (aPlaceholder.isEmpty())
-            aPlaceholder = pNotesPage->GetPresObjText(PresObjKind::Notes);
+        // object. The text is fetched in the language of this view, so each view shows its own. A
+        // read-only view cannot add notes, so there empty notes show no text.
+        OUString aPlaceholder;
+        if (!isViewReadOnly())
+        {
+            SfxKitLanguageGuard aLanguageGuard(&mrNotesPanelViewShell.GetViewShellBase());
+            if (pNotesTextObj)
+                aPlaceholder = pNotesTextObj->GetCustomPromptText();
+            if (aPlaceholder.isEmpty())
+                aPlaceholder = pNotesPage->GetPresObjText(PresObjKind::Notes);
+        }
         maOutliner.Init(OutlinerMode::TextObject);
         maOutliner.SetText(aPlaceholder, 0);
         maOutliner.SetStyleSheet(0, pNotesPage->GetStyleSheetForPresObj(PresObjKind::Notes));
@@ -469,7 +475,10 @@ bool NotesPanelView::hasEmptyNotes()
     return getEditedNotesPage() != nullptr;
 }
 
-bool NotesPanelView::isShowingPlaceholder() { return !mbInFocus && hasEmptyNotes(); }
+bool NotesPanelView::isShowingPlaceholder()
+{
+    return !mbInFocus && !isViewReadOnly() && hasEmptyNotes();
+}
 
 void NotesPanelView::clearPlaceholder()
 {
