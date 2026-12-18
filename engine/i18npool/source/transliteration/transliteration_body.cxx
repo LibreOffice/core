@@ -34,6 +34,7 @@
 
 #include <transliteration_body.hxx>
 #include <memory>
+#include <new>
 #include <numeric>
 
 using namespace ::cpo::uno;
@@ -103,6 +104,9 @@ Transliteration_body::transliterateImpl(
     // for single characters the OUStringBuffer::append() method is quite
     // expensive compared to a simple array operation, so it pays here
     // to copy the final result instead.
+
+    if (nCount > SAL_MAX_INT32 / NMAPPINGMAX)
+        throw std::bad_alloc();
 
     // Allocate the max possible buffer. Try to use stack instead of heap,
     // which would have to be reallocated most times anyways.
