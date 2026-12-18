@@ -793,7 +793,8 @@ class TreeViewControl {
 			if (!row || row === rowOf(event.relatedTarget)) return;
 			const cell = row.lastElementChild as HTMLElement;
 			if (!cell || cell.scrollWidth <= cell.clientWidth) return;
-			cell.dataset.cooltip = cell.innerText;
+			const content = this.getTextCellForElement(cell);
+			cell.dataset.cooltip = (content as any)?._text || cell.innerText;
 			map.tooltip.beginShow(cell);
 		});
 		this._container.addEventListener('mouseout', (event: MouseEvent) => {
@@ -897,8 +898,13 @@ class TreeViewControl {
 			if (selectionElement) {
 				cell.setAttribute('for', selectionElement.id);
 			}
-			cell.innerText = text;
-			if (!this._isSimpleList) this.setupCellTooltip(cell, builder.map);
+			if (this._isSimpleList) {
+				cell.innerText = text.replace(/\n/g, ' ');
+				(cell as any)._text = text;
+			} else {
+				cell.innerText = text;
+				this.setupCellTooltip(cell, builder.map);
+			}
 		}
 
 		// in case of non-persistent entries we want to re-render in case of change
