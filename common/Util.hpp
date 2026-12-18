@@ -293,6 +293,10 @@ namespace Util
     /// Returns the cgroup's soft memory limit, or 0 if not available in bytes
     std::size_t getCGroupMemSoftLimit();
 
+    /// Returns the memory in use by this cgroup in bytes, memory.current less inactive_file,
+    /// or 0 where cgroup v2 does not report it
+    std::size_t getCGroupMemUsage();
+
     /// Returns how many processes of this cgroup an OOM killer has killed,
     /// counted by the kernel since boot, or 0 where it is not reported
     std::size_t getCGroupOomKillCount();

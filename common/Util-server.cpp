@@ -407,6 +407,25 @@ std::size_t getCGroupMemSoftLimit()
 #endif
 }
 
+std::size_t getCGroupMemUsage()
+{
+#ifdef __linux__
+    if (!isCGroupV2())
+        return 0;
+
+    const std::size_t current = getFromCGroupV2("memory.current");
+    if (current == 0)
+        return 0;
+
+    // The kernel reclaims inactive file pages first, so they are not memory in use.
+    const std::size_t inactiveFile = getKeyedFromFile(
+        "/sys/fs/cgroup" + getCurrentCGroupPath() + "/memory.stat", "inactive_file");
+    return current - std::min(current, inactiveFile);
+#else
+    return 0;
+#endif
+}
+
 } // namespace Util
 
 namespace ProcUtil

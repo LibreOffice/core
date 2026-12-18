@@ -615,6 +615,11 @@ Admin::Admin()
         _totalAvailMemKb -= minHeadroomKb;
     }
 
+    if (Util::getCGroupMemUsage() > 0)
+        LOG_INF("Memory usage is read from the cgroup: memory.current less inactive_file");
+    else
+        LOG_INF("Memory usage is estimated: coolwsd PSS, forkit RSS and dirty pages of the kits");
+
     const size_t totalUsedMemKb = getTotalMemoryUsage();
     _model.addMemStats(totalUsedMemKb);
 
@@ -911,6 +916,12 @@ std::time_t Admin::getLastActivityTime() const
 
 size_t Admin::getTotalMemoryUsage() const
 {
+    // The cgroup holds coolwsd, the forkit and the kits, and counts their memory as the kernel
+    // does when it applies the cgroup limit.
+    const size_t cgroupUsageKb = Util::getCGroupMemUsage() / 1024;
+    if (cgroupUsageKb > 0)
+        return cgroupUsageKb;
+
     // To simplify and clarify this; since load, link and pre-init all
     // inside the forkit - we should account all of our fixed cost of
     // memory to the forkit; and then count only dirty pages in the clients
