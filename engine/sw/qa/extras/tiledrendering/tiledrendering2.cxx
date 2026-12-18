@@ -80,6 +80,8 @@
 #include <viewopt.hxx>
 #include <edtwin.hxx>
 
+#include <com/sun/star/accessibility/XAccessible.hpp>
+#include <com/sun/star/accessibility/XAccessibleContext.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/container/XEnumerationAccess.hpp>
 #include <com/sun/star/text/XDependentTextField.hpp>
@@ -4213,6 +4215,55 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yLogToClientFollowsLogSelector
 
     // Then they go to the client:
     CPPUNIT_ASSERT_GREATER(0, aView.m_nCoreLogCount);
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yOffSendsNothing)
+{
+    // Given 121 paragraphs, the last one past the 100 children a walk of the tree visits, with
+    // screen reader support on and the caret moved to the last one:
+    createDoc();
+    SwTestViewCallback aView;
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    for (int i = 1; i <= 120; ++i)
+    {
+        pWrtShell->Insert(OUString::number(i));
+        pWrtShell->SplitNode();
+    }
+    pWrtShell->Insert(u"Last"_ustr);
+    SfxViewShell* pViewShell = pWrtShell->GetSfxViewShell();
+    pViewShell->SetKitAccessibilityState(true);
+    pWrtShell->Up(/*bSelect=*/false);
+    pWrtShell->Down(/*bSelect=*/false);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(std::string("Last"),
+                         aView.m_aA11yFocusedParagraph.get<std::string>("content", ""));
+    CPPUNIT_ASSERT_EQUAL(sal_Int64(121), pWrtShell->GetView()
+                                             .GetEditWin()
+                                             .GetAccessible()
+                                             ->getAccessibleContext()
+                                             ->getAccessibleChildCount());
+
+    // When screen reader support is turned off, and the user types:
+    pViewShell->SetKitAccessibilityState(false);
+    aView.m_aA11yFocusedParagraph.clear();
+    aView.m_nA11yCaretPosition = -1;
+    pWrtShell->Insert(u"X"_ustr);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the view gets no callback about that paragraph.
+    // Without the fix, it stayed attached, so its changes were sent.
+    CPPUNIT_ASSERT(aView.m_aA11yFocusedParagraph.empty());
+    CPPUNIT_ASSERT_EQUAL(-1, aView.m_nA11yCaretPosition);
+
+    // And when a request for the paragraph arrives late, and the caret moves up:
+    pViewShell->getA11yFocusedParagraph();
+    pWrtShell->Up(/*bSelect=*/false);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the view gets no callback about the paragraph above either.
+    // Without the fix, answering attached the paragraphs around the caret again.
+    CPPUNIT_ASSERT(aView.m_aA11yFocusedParagraph.empty());
+    CPPUNIT_ASSERT_EQUAL(-1, aView.m_nA11yCaretPosition);
 }
 
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yParagraphSplitOverPages)

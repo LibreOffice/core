@@ -2567,25 +2567,19 @@ public:
 
     /// @throws lang::IndexOutOfBoundsException
     /// @throws uno::RuntimeException
-    void detachRecursive(
-        const uno::Reference< accessibility::XAccessible >& xAccessible,
-        bool bForce = false
-    );
+    void detachRecursive(const uno::Reference<accessibility::XAccessible>& xAccessible);
 
     /// @throws lang::IndexOutOfBoundsException
     /// @throws uno::RuntimeException
-    void detachRecursive(
-        const uno::Reference< accessibility::XAccessibleContext >& xContext,
-        bool bForce = false
-    );
+    void detachRecursive(const uno::Reference<accessibility::XAccessibleContext>& xContext);
 
     /// @throws lang::IndexOutOfBoundsException
     /// @throws uno::RuntimeException
-    void detachRecursive(
-        const uno::Reference< accessibility::XAccessibleContext >& xContext,
-        const sal_Int64 nStateSet,
-        bool bForce = false
-    );
+    void detachRecursive(const uno::Reference<accessibility::XAccessibleContext>& xContext,
+                         const sal_Int64 nStateSet);
+
+    /// also from the objects a walk of the tree misses
+    void detachAll();
 
     bool isAttached(const uno::Reference<accessibility::XAccessible>& xAccessible) const;
 
@@ -4102,21 +4096,17 @@ bool KitDocumentFocusListener::isAttached(
 }
 
 void KitDocumentFocusListener::detachRecursive(
-    const uno::Reference< accessibility::XAccessible >& xAccessible,
-    bool bForce
-)
+    const uno::Reference<accessibility::XAccessible>& xAccessible)
 {
     uno::Reference< accessibility::XAccessibleContext > xContext =
         xAccessible->getAccessibleContext();
 
     if( xContext.is() )
-        detachRecursive(xContext, bForce);
+        detachRecursive(xContext);
 }
 
 void KitDocumentFocusListener::detachRecursive(
-    const uno::Reference< accessibility::XAccessibleContext >& xContext,
-    bool bForce
-)
+    const uno::Reference<accessibility::XAccessibleContext>& xContext)
 {
     aboutView("KitDocumentFocusListener::detachRecursive (2)", this, m_pViewShell);
     sal_Int64 nStateSet = xContext->getAccessibleStateSet();
@@ -4138,14 +4128,11 @@ void KitDocumentFocusListener::detachRecursive(
         }
     }
 
-    detachRecursive(xContext, nStateSet, bForce);
+    detachRecursive(xContext, nStateSet);
 }
 
 void KitDocumentFocusListener::detachRecursive(
-    const uno::Reference< accessibility::XAccessibleContext >& xContext,
-    const sal_Int64 nStateSet,
-    bool bForce
-)
+    const uno::Reference<accessibility::XAccessibleContext>& xContext, const sal_Int64 nStateSet)
 {
     uno::Reference< accessibility::XAccessibleEventBroadcaster > xBroadcaster(xContext, uno::UNO_QUERY);
 
@@ -4160,7 +4147,7 @@ void KitDocumentFocusListener::detachRecursive(
             onShapeSelectionChanged(xAccObj, u"delete"_ustr);
         }
 
-        if (bForce || !(nStateSet & accessibility::AccessibleStateType::MANAGES_DESCENDANTS))
+        if (!(nStateSet & accessibility::AccessibleStateType::MANAGES_DESCENDANTS))
         {
             const sal_Int64 nmax = getAttachableChildCount(xContext);
             for (sal_Int64 n = 0; n < nmax; n++)
@@ -4172,6 +4159,21 @@ void KitDocumentFocusListener::detachRecursive(
             }
         }
     }
+}
+
+void KitDocumentFocusListener::detachAll()
+{
+    for (const auto& xInterface : std::exchange(m_aRefList, {}))
+    {
+        if (const auto xBroadcaster
+            = xInterface.query<accessibility::XAccessibleEventBroadcaster>())
+            xBroadcaster->removeAccessibleEventListener(this);
+    }
+    // nothing reports their end while detached
+    m_bIsEditingInSelection = false;
+    m_bIsEditingCell = false;
+    m_oSelectedFrameName.reset();
+    m_xSelectedFrame.clear();
 }
 
 sal_uInt32 SfxViewShell_Impl::m_nLastViewShellId = 0;
@@ -5086,6 +5088,9 @@ SfxViewShell::~SfxViewShell()
 
 std::string SfxViewShell::getA11yFocusedParagraph()
 {
+    // a request sent before screen reading was turned off must attach nothing
+    if (!GetKitAccessibilityState())
+        return {};
     KitDocumentFocusListener& rDocFocusListener = GetKitDocumentFocusListener();
     return rDocFocusListener.getFocusedParagraph();
 }
@@ -5888,11 +5893,12 @@ void SfxViewShell::SetKitAccessibilityState(bool bEnabled)
     {
         try
         {
-            rDocumentFocusListener.detachRecursive(xAccessible, /*bForce*/ true);
+            rDocumentFocusListener.detachAll();
         }
         catch (const cpo::uno::Exception&)
         {
-            KIT_WARN("SetKitAccessibilityState", "Exception caught processing KitDocumentFocusListener::detachRecursive");
+            KIT_WARN("SetKitAccessibilityState",
+                     "Exception caught processing KitDocumentFocusListener::detachAll");
         }
     }
 }
