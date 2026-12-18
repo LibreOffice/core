@@ -29,6 +29,50 @@
 
 namespace
 {
+// Whether the two expressions denote the same variable, or the same chain of data members of the
+// same variable or of this:
+bool isSameObject(Expr const * expr1, Expr const * expr2) {
+    expr1 = expr1->IgnoreParenImpCasts();
+    expr2 = expr2->IgnoreParenImpCasts();
+    if (auto const ref1 = dyn_cast<DeclRefExpr>(expr1)) {
+        auto const ref2 = dyn_cast<DeclRefExpr>(expr2);
+        return ref2 != nullptr && declaresSameEntity(ref1->getDecl(), ref2->getDecl());
+    }
+    if (auto const member1 = dyn_cast<MemberExpr>(expr1)) {
+        auto const member2 = dyn_cast<MemberExpr>(expr2);
+        return member2 != nullptr
+            && declaresSameEntity(member1->getMemberDecl(), member2->getMemberDecl())
+            && isSameObject(member1->getBase(), member2->getBase());
+    }
+    return isa<CXXThisExpr>(expr1) && isa<CXXThisExpr>(expr2);
+}
+
+// Whether length is a getLength, length, or size call on the same object as the member call in str:
+bool isLengthOf(Expr const * length, Expr const * str) {
+    auto const lengthCall = dyn_cast<CXXMemberCallExpr>(length->IgnoreImplicit());
+    auto const strCall = dyn_cast<CXXMemberCallExpr>(str->IgnoreImplicit());
+    if (lengthCall == nullptr || strCall == nullptr) {
+        return false;
+    }
+    auto const dc = loplugin::DeclCheck(lengthCall->getMethodDecl());
+    if (!(dc.Function("getLength") || dc.Function("length") || dc.Function("size"))) {
+        return false;
+    }
+    return isSameObject(
+        lengthCall->getImplicitObjectArgument(), strCall->getImplicitObjectArgument());
+}
+
+// Whether the arguments, not counting trailing default arguments (as standard libraries differ in
+// whether a basic_string constructor has a defaulted allocator parameter or an overload without
+// it), are a single one, or one followed by the length of the same string:
+bool passesWholeString(CXXConstructExpr const * expr) {
+    auto n = expr->getNumArgs();
+    while (n != 0 && isa<CXXDefaultArgExpr>(expr->getArg(n - 1))) {
+        --n;
+    }
+    return n == 1 || (n == 2 && isLengthOf(expr->getArg(1), expr->getArg(0)));
+}
+
 class UnnecessaryGetStr final : public loplugin::FilteringPlugin<UnnecessaryGetStr>
 {
 public:
@@ -69,7 +113,7 @@ public:
         }
         else if (tc.ClassOrStruct("basic_string").StdNamespace())
         {
-            if (constructExpr->getNumArgs() == 1 || constructExpr->getNumArgs() == 2)
+            if (passesWholeString(constructExpr))
             {
                 if (nodesToIgnore.find(constructExpr) == nodesToIgnore.end())
                     checkForGetStr(constructExpr->getArg(0), "string constructor",
@@ -78,19 +122,19 @@ public:
         }
         else if (tc.ClassOrStruct("basic_string_view").StdNamespace())
         {
-            if (constructExpr->getNumArgs() == 1)
+            if (passesWholeString(constructExpr))
                 checkForGetStr(constructExpr->getArg(0), "string_view constructor",
                                /*isOStringConstructor*/ false);
         }
         else if (tc.Class("OString").Namespace("rtl").GlobalNamespace())
         {
-            if (constructExpr->getNumArgs() == 1 || constructExpr->getNumArgs() == 2)
+            if (passesWholeString(constructExpr))
                 checkForGetStr(constructExpr->getArg(0), "OString constructor",
                                /*isOStringConstructor*/ true);
         }
         else if (tc.Class("OUString").Namespace("rtl").GlobalNamespace())
         {
-            if (constructExpr->getNumArgs() == 2)
+            if (passesWholeString(constructExpr))
                 checkForGetStr(constructExpr->getArg(0), "OUString constructor",
                                /*isOStringConstructor*/ false);
         }

@@ -88,7 +88,7 @@ void Base64Test::testBase64EncodeIntoBuffer()
         comphelper::Base64::encode(aActual.data(), aBytes, nSize);
         CPPUNIT_ASSERT_EQUAL('#', aActual[nEncoded]);
         aActual.resize(nEncoded);
-        CPPUNIT_ASSERT_EQUAL(std::string(aExpected.getStr(), aExpected.getLength()), aActual);
+        CPPUNIT_ASSERT_EQUAL(std::string(aExpected), aActual);
     }
 }
 

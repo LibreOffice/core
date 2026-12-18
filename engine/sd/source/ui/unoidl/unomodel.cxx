@@ -3565,7 +3565,7 @@ private:
     /// nothing.
     SdPage* resolvePageById()
     {
-        const tools::Guid aGuid(std::string_view(maPartId.getStr(), maPartId.getLength()));
+        const tools::Guid aGuid(maPartId);
         // A part id names a page in the one form the document writes it in.
         if (aGuid.isEmpty() || aGuid.getString() != maPartId)
             return nullptr;

@@ -469,7 +469,7 @@ protected:
     std::optional<tools::JsonPath> findTextPortion(const OString& rText) const
     {
         auto oJson = tools::JsonPath::parse(
-            std::string_view(m_aLastVectorJson.getStr(), m_aLastVectorJson.getLength()));
+            m_aLastVectorJson);
         if (!oJson)
             return std::nullopt;
         return findTextPortionUnder(*oJson, rText);
@@ -488,13 +488,13 @@ protected:
     }
 
     /// The raw answer of the document to a .uno:VectorPrimitives command.
-    OString requestVectorPrimitivesRaw(const OString& rCommand)
+    OString requestVectorPrimitivesRaw(std::string_view rCommand)
     {
         SdXImpressDocument* pDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
         CPPUNIT_ASSERT(pDocument);
         tools::JsonWriter aJsonWriter;
-        pDocument->getCommandValues(aJsonWriter, KitParsedCommand::parse(std::string_view(
-                                                     rCommand.getStr(), rCommand.getLength())));
+        pDocument->getCommandValues(aJsonWriter, KitParsedCommand::parse(
+                                                     rCommand));
         return aJsonWriter.finishAndGetAsOString();
     }
 
@@ -508,10 +508,10 @@ protected:
 
     /// The answer of the document to a .uno:VectorPrimitives command, parsed. Nothing when the
     /// answer is no JSON document.
-    std::optional<tools::JsonPath> requestVectorPrimitives(const OString& rCommand)
+    std::optional<tools::JsonPath> requestVectorPrimitives(std::string_view rCommand)
     {
         const OString aResult = requestVectorPrimitivesRaw(rCommand);
-        return tools::JsonPath::parse(std::string_view(aResult.getStr(), aResult.getLength()));
+        return tools::JsonPath::parse(aResult);
     }
 
     /// The delta the document pushes for the first slide, parsed. Nothing when nothing changed
@@ -523,9 +523,9 @@ protected:
         const OString aPartId = firstPartId();
         tools::JsonWriter aJsonWriter;
         pDocument->pushVectorPrimitivesDelta(
-            aJsonWriter, std::string_view(aPartId.getStr(), aPartId.getLength()), 0);
+            aJsonWriter, aPartId, 0);
         const OString aResult = aJsonWriter.finishAndGetAsOString();
-        return tools::JsonPath::parse(std::string_view(aResult.getStr(), aResult.getLength()));
+        return tools::JsonPath::parse(aResult);
     }
 
     /// The id of the first page of the list the mode names: 1 the master pages, 2 the notes
@@ -561,8 +561,8 @@ protected:
         if (nSince >= 0)
             aCommand = aCommand + "&since=" + OString::number(nSince)
                        + "&epoch=" + OString::number(pDoc->getVectorEpoch());
-        pDoc->getCommandValues(aJsonWriter, KitParsedCommand::parse(std::string_view(
-                                                aCommand.getStr(), aCommand.getLength())));
+        pDoc->getCommandValues(aJsonWriter, KitParsedCommand::parse(
+                                                aCommand));
         OString aResult = aJsonWriter.finishAndGetAsOString();
         CPPUNIT_ASSERT(!aResult.isEmpty());
         m_aLastVectorJson = aResult;
@@ -577,7 +577,7 @@ protected:
         CPPUNIT_ASSERT_MESSAGE("write to reference file failed", aOut.good());
 
         auto oJson
-            = tools::JsonPath::parse(std::string_view(aResult.getStr(), aResult.getLength()));
+            = tools::JsonPath::parse(aResult);
         CPPUNIT_ASSERT_MESSAGE("JSON parse error", oJson.has_value());
 
         return *oJson;
@@ -653,7 +653,7 @@ tools::JsonPath firstPrimitiveOfSample(std::string_view sName)
     tools::JsonWriter aJsonWriter;
     CPPUNIT_ASSERT(drawinglayer::writeVectorPrimitiveSample(aJsonWriter, sName));
     const OString aJson = aJsonWriter.finishAndGetAsOString();
-    auto oJson = tools::JsonPath::parse(std::string_view(aJson.getStr(), aJson.getLength()));
+    auto oJson = tools::JsonPath::parse(aJson);
     CPPUNIT_ASSERT(oJson);
     auto oPrimitive = oJson->at("primitives/0");
     CPPUNIT_ASSERT(oPrimitive);
@@ -1788,7 +1788,8 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testPartStateFollowsThePage)
     const OString aPartId = pSecondSlide->GetGuid().getString();
     const OString aRemovedPartId = page(1)->GetGuid().getString();
 
-    auto oFull = requestVectorPrimitives(".uno:VectorPrimitives?partid=" + aPartId + "&mode=0");
+    auto oFull = requestVectorPrimitives(
+        Concat2View(".uno:VectorPrimitives?partid=" + aPartId + "&mode=0"));
     CPPUNIT_ASSERT(oFull.has_value());
     assertJsonPath(*oFull, "/partId", aPartId);
     CPPUNIT_ASSERT_EQUAL(size_t(2), oFull->getSize("/objects").value_or(0));
@@ -1801,21 +1802,23 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testPartStateFollowsThePage)
     xPages->remove(xFirstSlide);
 
     // Named by its id, the page answers with the rectangle still on it.
-    auto oById = requestVectorPrimitives(".uno:VectorPrimitives?partid=" + aPartId + "&mode=0");
+    auto oById = requestVectorPrimitives(
+        Concat2View(".uno:VectorPrimitives?partid=" + aPartId + "&mode=0"));
     CPPUNIT_ASSERT(oById.has_value());
     assertJsonPath(*oById, "/partId", aPartId);
     CPPUNIT_ASSERT_EQUAL(size_t(2), oById->getSize("/objects").value_or(0));
 
     // Nothing on the page changed, so a delta against the version the client holds is empty.
-    auto oDelta = requestVectorPrimitives(".uno:VectorPrimitives?partid=" + aPartId
+    auto oDelta = requestVectorPrimitives(Concat2View(".uno:VectorPrimitives?partid=" + aPartId
                                           + "&mode=0&since=" + OString::number(nVersion)
-                                          + "&epoch=" + OString::number(nEpoch));
+                                          + "&epoch=" + OString::number(nEpoch)));
     CPPUNIT_ASSERT(oDelta.has_value());
     assertNothingMoved(*oDelta, nVersion);
 
     // The id of the removed slide names no page any more.
     auto oGone
-        = requestVectorPrimitives(".uno:VectorPrimitives?partid=" + aRemovedPartId + "&mode=0");
+        = requestVectorPrimitives(
+            Concat2View(".uno:VectorPrimitives?partid=" + aRemovedPartId + "&mode=0"));
     CPPUNIT_ASSERT(oGone.has_value());
     CPPUNIT_ASSERT(!oGone->has("/objects"));
 }
@@ -2841,15 +2844,15 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testEditedTextAppearsInPrimitives)
     CPPUNIT_ASSERT(pDoc);
     tools::JsonWriter aJsonWriter;
     const OString aCommand = ".uno:VectorPrimitives?partid=" + firstPartId();
-    pDoc->getCommandValues(aJsonWriter, KitParsedCommand::parse(std::string_view(
-                                            aCommand.getStr(), aCommand.getLength())));
+    pDoc->getCommandValues(aJsonWriter, KitParsedCommand::parse(
+                                            aCommand));
     const OString aResult = aJsonWriter.finishAndGetAsOString();
 
     pView->SdrEndTextEdit();
 
     CPPUNIT_ASSERT_MESSAGE(aResult.getStr(), aResult.indexOf("Hello") >= 0);
 
-    auto oJson = tools::JsonPath::parse(std::string_view(aResult.getStr(), aResult.getLength()));
+    auto oJson = tools::JsonPath::parse(aResult);
     CPPUNIT_ASSERT(oJson.has_value());
 
     // The running edit is the last entry, named by the object it runs on.
@@ -3015,13 +3018,13 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testRealBoldFaceNeedsNoThickening)
     CPPUNIT_ASSERT(pDocument);
     tools::JsonWriter aJsonWriter;
     const OString aCommand = ".uno:VectorPrimitives?partid=" + firstPartId();
-    pDocument->getCommandValues(aJsonWriter, KitParsedCommand::parse(std::string_view(
-                                                 aCommand.getStr(), aCommand.getLength())));
+    pDocument->getCommandValues(aJsonWriter, KitParsedCommand::parse(
+                                                 aCommand));
     const OString aResult = aJsonWriter.finishAndGetAsOString();
 
     pView->SdrEndTextEdit();
 
-    auto oJson = tools::JsonPath::parse(std::string_view(aResult.getStr(), aResult.getLength()));
+    auto oJson = tools::JsonPath::parse(aResult);
     CPPUNIT_ASSERT(oJson.has_value());
     CPPUNIT_ASSERT_MESSAGE(aResult.getStr(), oJson->findFirst("fontId").has_value());
     CPPUNIT_ASSERT_MESSAGE("a real bold face was marked as needing thickening",
@@ -3665,8 +3668,8 @@ CPPUNIT_TEST_FIXTURE(VectorRenderingTest, testSceneComesWithoutPictureWhereTheVi
         tools::JsonWriter aWriter;
         const OString aCommand(".uno:VectorPrimitives?partid=" + firstPartId(0) + "&mode=0"
                                + rExtra);
-        pDocument->getCommandValues(aWriter, KitParsedCommand::parse(std::string_view(
-                                                 aCommand.getStr(), aCommand.getLength())));
+        pDocument->getCommandValues(aWriter, KitParsedCommand::parse(
+                                                 aCommand));
         const std::optional<tools::JsonPath> oJson
             = tools::JsonPath::parse(aWriter.finishAndGetAsOString());
         CPPUNIT_ASSERT(oJson);

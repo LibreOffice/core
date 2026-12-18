@@ -324,7 +324,7 @@ void httpbin(OUString const & payload) {
     appendJsonString(buf, error);
     buf.append('}');
     jsuno::deliverProxyResult(
-        call.get<std::string>("callId"), std::string_view(buf.getStr(), buf.getLength()));
+        call.get<std::string>("callId"), buf);
 }
 
 // The client side of XClientRuntime.cacheGet, cachePut and cacheRemove, which keeps the entries in
@@ -351,7 +351,7 @@ void cache(OUString const & payload) {
             buf.append('}');
         }
         jsuno::deliverProxyResult(
-            call.get<std::string>("callId"), std::string_view(buf.getStr(), buf.getLength()));
+            call.get<std::string>("callId"), buf);
     } else if (method == "cachePut") {
         for (auto const & [suffix, ttl]:
              {std::pair{"-ttl-default", "600"}, {"-ttl-zero", "600"}, {"-ttl-big", "21600"}})

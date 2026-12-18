@@ -78,7 +78,7 @@ CPPUNIT_TEST_FIXTURE(DisposedDumpTest, testDrawingAreaPictureSizeIsInPixels)
     tools::JsonWriter aJsonWriter;
     xArea->DumpAsPropertyTree(aJsonWriter);
     const OString aJson = aJsonWriter.finishAndGetAsOString();
-    auto oJson = tools::JsonPath::parse(std::string_view(aJson.getStr(), aJson.getLength()));
+    auto oJson = tools::JsonPath::parse(aJson);
     CPPUNIT_ASSERT(oJson);
 
     // the picture goes out in pixels, so its size is told in pixels, not in 1/100 mm
@@ -98,7 +98,7 @@ CPPUNIT_TEST_FIXTURE(DisposedDumpTest, testSliderTellsItIsVertical)
         tools::JsonWriter aJsonWriter;
         xSlider->DumpAsPropertyTree(aJsonWriter);
         const OString aJson = aJsonWriter.finishAndGetAsOString();
-        auto oJson = tools::JsonPath::parse(std::string_view(aJson.getStr(), aJson.getLength()));
+        auto oJson = tools::JsonPath::parse(aJson);
         CPPUNIT_ASSERT(oJson);
         // a horizontal one leaves the field out
         CPPUNIT_ASSERT_EQUAL(bVertical, oJson->getBool("vertical").value_or(false));

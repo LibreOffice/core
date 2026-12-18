@@ -546,7 +546,7 @@ std::string_view asStringView(std::span<const unsigned char> aBytes)
 // The length is carried over, so a string with an embedded \0 survives the copy.
 std::string convertOStringToStdString(const OString &rStr)
 {
-    return std::string(rStr.getStr(), rStr.getLength());
+    return std::string(rStr);
 }
 
 std::string convertOUStringToStdString(std::u16string_view aStr)
@@ -3020,7 +3020,7 @@ std::string COKitDocumentImpl::getPart()
     }
 
     const OString aPartId = currentPartId(pDoc);
-    return std::string(aPartId.getStr(), aPartId.getLength());
+    return std::string(aPartId);
 }
 
 static void doc_setPartIndexImpl(COKitDocument* pThis, int nPartIndex, bool bAllowChangeFocus = true)
@@ -3099,7 +3099,7 @@ std::string COKitDocumentImpl::getPartId(int nPart, int nMode)
     }
 
     const OString aPartId = pDoc->getPartId(nPart, nMode);
-    return std::string(aPartId.getStr(), aPartId.getLength());
+    return std::string(aPartId);
 }
 
 int COKitDocumentImpl::getPartIndex(const char* pPart, int nMode)

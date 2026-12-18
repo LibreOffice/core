@@ -4119,8 +4119,8 @@ static OString vectorPrimitivesOf(SdXImpressDocument* pXImpressDocument, const S
 {
     const OString aCommand = ".uno:VectorPrimitives?partid=" + pPage->GetGuid().getString();
     tools::JsonWriter aJsonWriter;
-    pXImpressDocument->getCommandValues(aJsonWriter, KitParsedCommand::parse(std::string_view(
-                                                         aCommand.getStr(), aCommand.getLength())));
+    pXImpressDocument->getCommandValues(aJsonWriter, KitParsedCommand::parse(
+                                                         aCommand));
     return aJsonWriter.finishAndGetAsOString();
 }
 
@@ -8448,15 +8448,15 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testPaintVectorPrimitives)
     const SdPage* pSlide = pXImpressDocument->GetDoc()->GetSdPage(0, PageKind::Standard);
     const OString aCommand = ".uno:VectorPrimitives?partid=" + pSlide->GetGuid().getString();
     tools::JsonWriter aJsonWriter;
-    pXImpressDocument->getCommandValues(aJsonWriter, KitParsedCommand::parse(std::string_view(
-                                                         aCommand.getStr(), aCommand.getLength())));
+    pXImpressDocument->getCommandValues(aJsonWriter, KitParsedCommand::parse(
+                                                         aCommand));
     OString aResult = aJsonWriter.finishAndGetAsOString();
 
     // Is JSON empty
     CPPUNIT_ASSERT(!aResult.isEmpty());
 
     // Parse and verify JSON structure
-    auto aJson = JsonTestTools::parseJson(std::string_view(aResult.getStr(), aResult.getLength()));
+    auto aJson = JsonTestTools::parseJson(aResult);
 
     // Must have a "vectorprimitives"
     CPPUNIT_ASSERT_EQUAL("vectorprimitives"_ostr, aJson.getString("/type").value_or(OString()));
@@ -8560,12 +8560,12 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testPaintVectorPrimitivesMasterPagePl
     const SdPage* pSlide = pXImpressDocument->GetDoc()->GetSdPage(0, PageKind::Standard);
     const OString aCommand = ".uno:VectorPrimitives?partid=" + pSlide->GetGuid().getString();
     tools::JsonWriter aJsonWriter;
-    pXImpressDocument->getCommandValues(aJsonWriter, KitParsedCommand::parse(std::string_view(
-                                                         aCommand.getStr(), aCommand.getLength())));
+    pXImpressDocument->getCommandValues(aJsonWriter, KitParsedCommand::parse(
+                                                         aCommand));
     OString aResult = aJsonWriter.finishAndGetAsOString();
     CPPUNIT_ASSERT(!aResult.isEmpty());
 
-    auto aJson = JsonTestTools::parseJson(std::string_view(aResult.getStr(), aResult.getLength()));
+    auto aJson = JsonTestTools::parseJson(aResult);
 
     // The master page of the test document has only two presentation
     // placeholders (title + outline) which must be filtered out.
@@ -8668,10 +8668,10 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testOpenEditRaisesTheVectorVersion)
         const OString aCommand = ".uno:VectorPrimitives?partid=" + pSlide->GetGuid().getString();
         pXImpressDocument->getCommandValues(
             aJsonWriter,
-            KitParsedCommand::parse(std::string_view(aCommand.getStr(), aCommand.getLength())));
+            KitParsedCommand::parse(aCommand));
         const OString aResult = aJsonWriter.finishAndGetAsOString();
         auto oJson
-            = tools::JsonPath::parse(std::string_view(aResult.getStr(), aResult.getLength()));
+            = tools::JsonPath::parse(aResult);
         CPPUNIT_ASSERT(oJson.has_value());
         return oJson->getInt("/version").value_or(-1);
     };
@@ -10590,8 +10590,8 @@ boost::property_tree::ptree vectorReplyOf(SdXImpressDocument* pXImpressDocument,
         aCommand += "&since=" + OString::number(nSince)
                     + "&epoch=" + OString::number(pXImpressDocument->getVectorEpoch());
     tools::JsonWriter aJsonWriter;
-    pXImpressDocument->getCommandValues(aJsonWriter, KitParsedCommand::parse(std::string_view(
-                                                         aCommand.getStr(), aCommand.getLength())));
+    pXImpressDocument->getCommandValues(aJsonWriter, KitParsedCommand::parse(
+                                                         aCommand));
     std::stringstream aStream(std::string(aJsonWriter.finishAndGetAsOString()));
     boost::property_tree::ptree aTree;
     boost::property_tree::read_json(aStream, aTree);
@@ -11116,7 +11116,7 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testTextLookIsTheTextMadeAtOnce)
                                         KitParsedCommand::parse(".uno:ShapeGhost?Shape=Text"));
     const OString aLookJson = aLookWriter.finishAndGetAsOString();
     const auto oLook
-        = tools::JsonPath::parse(std::string_view(aLookJson.getStr(), aLookJson.getLength()));
+        = tools::JsonPath::parse(aLookJson);
     CPPUNIT_ASSERT(oLook);
     // the look makes nothing in the document
     CPPUNIT_ASSERT_EQUAL(nObjectCount, pSlide->GetObjCount());
@@ -11149,7 +11149,7 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testTextLookIsTheTextMadeAtOnce)
 
         const OString aJson = vectorPrimitivesOf(pXImpressDocument, pSlide);
         const auto oServed
-            = tools::JsonPath::parse(std::string_view(aJson.getStr(), aJson.getLength()));
+            = tools::JsonPath::parse(aJson);
         CPPUNIT_ASSERT(oServed);
         const auto oServedEdit = findEntryOfKind(*oServed, "texteditoverlay");
         CPPUNIT_ASSERT(oServedEdit);
@@ -11212,7 +11212,7 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testShapeLookCarriesItsEdit)
             aLookWriter, KitParsedCommand::parse(".uno:ShapeGhost?Shape=" + std::string(pShape)));
         const OString aLookJson = aLookWriter.finishAndGetAsOString();
         const auto oLook
-            = tools::JsonPath::parse(std::string_view(aLookJson.getStr(), aLookJson.getLength()));
+            = tools::JsonPath::parse(aLookJson);
         CPPUNIT_ASSERT(oLook);
         const auto oLookEdit = oLook->at("/commandValues/objects/1");
         CPPUNIT_ASSERT(oLookEdit);
@@ -11236,7 +11236,7 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testShapeLookCarriesItsEdit)
 
         const OString aJson = vectorPrimitivesOf(pXImpressDocument, pSlide);
         const auto oServed
-            = tools::JsonPath::parse(std::string_view(aJson.getStr(), aJson.getLength()));
+            = tools::JsonPath::parse(aJson);
         CPPUNIT_ASSERT(oServed);
         const auto oServedEdit = findEntryOfKind(*oServed, "texteditoverlay");
         CPPUNIT_ASSERT(oServedEdit);
@@ -11712,7 +11712,7 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testTwoViewsEditingCarryTheirOwnEntri
     pViewShell2->GetView()->GetTextEditOutlinerView()->GetEditView().InsertText(u"Two"_ustr);
 
     const OString aJson = vectorPrimitivesOf(pXImpressDocument, pSlide);
-    const auto oJson = tools::JsonPath::parse(std::string_view(aJson.getStr(), aJson.getLength()));
+    const auto oJson = tools::JsonPath::parse(aJson);
     CPPUNIT_ASSERT(oJson.has_value());
 
     const std::vector<tools::JsonPath> aEntries = entriesOfKind(*oJson, "texteditoverlay");

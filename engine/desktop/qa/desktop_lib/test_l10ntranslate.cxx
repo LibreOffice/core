@@ -1118,7 +1118,7 @@ void L10nTranslateTest::testEditedFileIsLeftAlone()
         OString aText(reinterpret_cast<const char*>(rEntry.aData.data()),
                       static_cast<sal_Int32>(rEntry.aData.size()));
         aText = aText.replaceAll("Entdecke den Format-Tab"_ostr, "Meine eigene Notiz"_ostr);
-        rEntry.aData = toBytes(std::string_view(aText.getStr(), aText.getLength()));
+        rEntry.aData = toBytes(aText);
     }
     CPPUNIT_ASSERT(zip::writeArchive(aFile, aEntries));
 
@@ -1285,7 +1285,7 @@ void L10nTranslateTest::testLinkFollowsSheetRename()
     std::vector<zip::Entry> aEntries = makeFixtureEntries(true);
     for (zip::Entry& rEntry : aEntries)
         if (rEntry.aName == "content.xml" || rEntry.aName == "l10n_template.xml")
-            rEntry.aData = toBytes(std::string_view(aContent.getStr(), aContent.getLength()));
+            rEntry.aData = toBytes(aContent);
     const OUString aIn = tempFileUrl("link-in.ods");
     const OUString aOut = tempFileUrl("link-out.ods");
     CPPUNIT_ASSERT(zip::writeArchive(aIn, aEntries));

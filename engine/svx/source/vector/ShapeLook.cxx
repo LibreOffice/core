@@ -128,7 +128,7 @@ OString shapeStyleKeyOf(SfxStyleSheet* pStyle, oslGenericFunction pMaker)
     // the key only tells one set of attributes from another, so a plain hash of 64 bits makes it,
     // computed in this process without the security library
     const size_t nHash(
-        std::hash<std::string_view>()(std::string_view(aKeyed.getStr(), aKeyed.getLength())));
+        std::hash<std::string_view>()(aKeyed));
     return OString::number(static_cast<sal_uInt64>(nHash), 16);
 }
 }

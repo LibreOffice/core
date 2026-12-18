@@ -188,7 +188,7 @@ static bool isAllowedHost(const OString& rHost)
         return false;
 
     unsigned char aBytes[16];
-    const int nLength = parseAddress(std::string_view(rHost.getStr(), rHost.getLength()), aBytes);
+    const int nLength = parseAddress(rHost, aBytes);
     if (nLength == 0)
         return false;
 
@@ -215,9 +215,9 @@ static bool isDocumentHost(const OUString& rHost)
     unsigned char aHostBytes[16];
     unsigned char aDocumentHostBytes[16];
     const int nLength
-        = parseAddress(std::string_view(aHost.getStr(), aHost.getLength()), aHostBytes);
+        = parseAddress(aHost, aHostBytes);
     return nLength != 0
-           && parseAddress(std::string_view(aDocumentHost.getStr(), aDocumentHost.getLength()),
+           && parseAddress(aDocumentHost,
                            aDocumentHostBytes)
                   == nLength
            && std::memcmp(aHostBytes, aDocumentHostBytes, nLength) == 0;

@@ -151,7 +151,7 @@ OString partIdOf(ScModelObj* pModelObj, SCTAB nTab)
 std::string sheetPart(ScModelObj* pModelObj, SCTAB nTab)
 {
     const OString aPartId = partIdOf(pModelObj, nTab);
-    return "partid=" + std::string(aPartId.getStr(), aPartId.getLength());
+    return "partid=" + std::string(aPartId);
 }
 
 /// Ask the document for vector primitives, as a client does.
@@ -722,7 +722,7 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorSheetKeepsItsPartWhenASheet
                                          sc::VectorContent::constCellPositionsMode);
     const boost::property_tree::ptree aDelta = parseJson(aPushWriter.finishAndGetAsOString());
     CPPUNIT_ASSERT_EQUAL(std::string("vectorprimitivesdelta"), aDelta.get<std::string>("type"));
-    CPPUNIT_ASSERT_EQUAL(std::string(aPartId.getStr(), aPartId.getLength()),
+    CPPUNIT_ASSERT_EQUAL(std::string(aPartId),
                          aDelta.get<std::string>("partId"));
     CPPUNIT_ASSERT_EQUAL(aEpoch, aDelta.get<std::string>("epoch"));
     CPPUNIT_ASSERT_EQUAL(1, blockCount(aDelta));

@@ -95,6 +95,59 @@ void test(std::string v, OString o)
 }
 }
 
+namespace test6 {
+
+void test(OString o, OStringBuffer b, std::string v) {
+    // expected-error@+1 {{unnecessary call to 'getStr' when passing to string constructor [loplugin:unnecessarygetstr]}}
+    [[maybe_unused]] std::string s1(o.getStr(), o.getLength());
+    // no warning expected:
+    [[maybe_unused]] std::string s2(o.getStr(), 1);
+    // expected-error@+1 {{unnecessary call to 'c_str' when passing to string constructor [loplugin:unnecessarygetstr]}}
+    [[maybe_unused]] std::string s3(v.c_str(), v.size());
+    // expected-error@+1 {{unnecessary call to 'getStr' when passing to string_view constructor [loplugin:unnecessarygetstr]}}
+    [[maybe_unused]] std::string_view s4(o.getStr(), o.getLength());
+    // no warning expected:
+    [[maybe_unused]] std::string_view s5(o.getStr(), o.getLength() + 1);
+    // expected-error@+1 {{unnecessary call to 'getStr' when passing to OString constructor [loplugin:unnecessarygetstr]}}
+    [[maybe_unused]] OString s6(b.getStr());
+    // expected-error@+1 {{unnecessary call to 'getStr' when passing to OString constructor [loplugin:unnecessarygetstr]}}
+    [[maybe_unused]] OString s7(b.getStr(), b.getLength());
+    // no warning expected:
+    [[maybe_unused]] OString s8(b.getStr(), 1);
+}
+
+void test(OUString o, OUStringBuffer b, std::u16string v) {
+    // expected-error@+1 {{unnecessary call to 'getStr' when passing to string constructor [loplugin:unnecessarygetstr]}}
+    [[maybe_unused]] std::u16string s1(o.getStr(), o.getLength());
+    // no warning expected:
+    [[maybe_unused]] std::u16string s2(o.getStr(), 1);
+    // expected-error@+1 {{unnecessary call to 'c_str' when passing to string constructor [loplugin:unnecessarygetstr]}}
+    [[maybe_unused]] std::u16string s3(v.c_str(), v.size());
+    // expected-error@+1 {{unnecessary call to 'getStr' when passing to string_view constructor [loplugin:unnecessarygetstr]}}
+    [[maybe_unused]] std::u16string_view s4(o.getStr(), o.getLength());
+    // no warning expected:
+    [[maybe_unused]] std::u16string_view s5(o.getStr(), o.getLength() + 1);
+    // expected-error@+1 {{unnecessary call to 'getStr' when passing to OUString constructor [loplugin:unnecessarygetstr]}}
+    [[maybe_unused]] OUString s6(b.getStr());
+    // expected-error@+1 {{unnecessary call to 'getStr' when passing to OUString constructor [loplugin:unnecessarygetstr]}}
+    [[maybe_unused]] OUString s7(b.getStr(), b.getLength());
+    // no warning expected:
+    [[maybe_unused]] OUString s8(b.getStr(), 1);
+}
+
+struct S {
+    OString o1;
+    OString o2;
+    void test() const {
+        // expected-error@+1 {{unnecessary call to 'getStr' when passing to string_view constructor [loplugin:unnecessarygetstr]}}
+        [[maybe_unused]] std::string_view s1(o1.getStr(), o1.getLength());
+        // no warning expected
+        [[maybe_unused]] std::string_view s2(o1.getStr(), o2.getLength());
+    }
+};
+
+}
+
 // no warning expected
 namespace test7
 {

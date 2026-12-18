@@ -414,7 +414,7 @@ void CallbackFlushHandler::flushVectorPrimitivesDeltas()
         // the one delta for the change.
         tools::JsonWriter aJsonWriter;
         pVectorParts->pushVectorPrimitivesDelta(
-            aJsonWriter, std::string_view(rPartId.getStr(), rPartId.getLength()), nMode);
+            aJsonWriter, rPartId, nMode);
         const OString aDelta = aJsonWriter.finishAndGetAsOString();
 
         // Nothing is written when the part is unchanged since it was last pushed, or when no
