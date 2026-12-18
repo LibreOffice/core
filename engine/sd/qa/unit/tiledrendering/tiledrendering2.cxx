@@ -22,6 +22,8 @@
 #include <sfx2/dispatch.hxx>
 #include <vcl/jsdialog/executor.hxx>
 #include <vcl/scheduler.hxx>
+#include <com/sun/star/accessibility/XAccessible.hpp>
+#include <com/sun/star/accessibility/XAccessibleContext.hpp>
 #include <com/sun/star/document/UpdateDocMode.hpp>
 #include <com/sun/star/drawing/FillStyle.hpp>
 #include <com/sun/star/drawing/XDrawPages.hpp>
@@ -74,6 +76,7 @@
 #include <com/sun/star/text/textfield/Type.hpp>
 #include <comphelper/scopeguard.hxx>
 #include <comphelper/string.hxx>
+#include <cppuhelper/weakref.hxx>
 #include <boost/property_tree/json_parser.hpp>
 #include <sstream>
 #include <com/sun/star/container/XIndexAccess.hpp>
@@ -4024,6 +4027,63 @@ CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testA11yEditingAfterTextReplaced)
         = callbackPayloads(aView, COKitCallbackType::A11Y_EDITING_IN_SELECTION_STATE);
     CPPUNIT_ASSERT(!aStates.empty());
     CPPUNIT_ASSERT_EQUAL(1, aStates.back().get<int>("enabled", 0));
+}
+
+CPPUNIT_TEST_FIXTURE(SdTiledRenderingTest, testA11yReplacedParagraphsReleased)
+{
+    // Given a text box of ten paragraphs that was edited with screen reader support on:
+    loadFromURL(m_directories.getURLFromSrc(u"/sd/qa/unit/a11y/data/bulleted-runs.fodp"));
+    auto pXImpressDocument = dynamic_cast<SdXImpressDocument*>(mxComponent.get());
+    CPPUNIT_ASSERT(pXImpressDocument);
+    pXImpressDocument->initializeForTiledRendering({});
+    SdTestViewCallback aView;
+    sd::ViewShell* pViewShell = pXImpressDocument->GetDocShell()->GetViewShell();
+    pViewShell->GetViewShell()->SetKitAccessibilityState(true);
+    SdrView* pView = pViewShell->GetView();
+    SdrObject* pShape = pViewShell->GetActualPage()->GetObj(0);
+    const auto xText = pShape->getUnoShape().queryThrow<text::XText>();
+    xText->setString(u"1\n2\n3\n4\n5\n6\n7\n8\n9\n10"_ustr);
+    auto pressKey = [pXImpressDocument](int nKeyCode) {
+        pXImpressDocument->postKeyEvent(COKitKeyEventType::DOWN, 0, nKeyCode);
+        pXImpressDocument->postKeyEvent(COKitKeyEventType::UP, 0, nKeyCode);
+        Scheduler::ProcessEventsToIdle();
+    };
+    auto startEditing = [&] {
+        pView->MarkObj(pShape, pView->GetSdrPageView());
+        pressKey(KEY_RETURN);
+        CPPUNIT_ASSERT(pView->IsTextEdit());
+    };
+    startEditing();
+    pressKey(KEY_ESCAPE);
+    std::vector<uno::WeakReference<css::accessibility::XAccessible>> aParagraphs;
+    {
+        const uno::Reference<css::accessibility::XAccessibleContext> xSlide
+            = pViewShell->GetActiveWindow()->GetAccessible()->getAccessibleContext();
+        for (sal_Int64 i = 0; i < xSlide->getAccessibleChildCount() && aParagraphs.empty(); ++i)
+        {
+            const uno::Reference<css::accessibility::XAccessibleContext> xChild
+                = xSlide->getAccessibleChild(i)->getAccessibleContext();
+            for (sal_Int64 j = 0; j < xChild->getAccessibleChildCount(); ++j)
+                aParagraphs.emplace_back(xChild->getAccessibleChild(j));
+        }
+    }
+    CPPUNIT_ASSERT_EQUAL(size_t(10), aParagraphs.size());
+    auto countAlive = [&aParagraphs] {
+        return std::ranges::count_if(aParagraphs,
+                                     [](const auto& rParagraph) { return rParagraph.get().is(); });
+    };
+    CPPUNIT_ASSERT_EQUAL(std::ptrdiff_t(10), countAlive());
+
+    // When its text is replaced while nobody edits it, and the user edits it again, which replaces
+    // the objects of all its paragraphs:
+    xText->setString(u"1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12"_ustr);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(std::ptrdiff_t(10), countAlive());
+    startEditing();
+
+    // Then none of the old objects is kept.
+    // Without the fix, the screen reader support kept all ten objects.
+    CPPUNIT_ASSERT_EQUAL(std::ptrdiff_t(0), countAlive());
 }
 
 // A view that shows the slide of another view's text edit keeps the cursor of its window. The

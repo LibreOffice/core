@@ -3243,8 +3243,9 @@ void KitDocumentFocusListener::disposing( const lang::EventObject& aEvent )
 {
     // Unref the object here, but do not remove as listener since the object
     // might no longer be in a state that safely allows this.
-    if( aEvent.Source.is() )
-        m_aRefList.erase(aEvent.Source);
+    // m_aRefList holds the broadcaster, at another address than the source.
+    if (const auto xBroadcaster = aEvent.Source.query<accessibility::XAccessibleEventBroadcaster>())
+        m_aRefList.erase(xBroadcaster);
 
 }
 
