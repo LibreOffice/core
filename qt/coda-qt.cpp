@@ -26,6 +26,7 @@
 #include <common/Util.hpp>
 #include <qt/TabManager.hpp>
 #include <qt/TabbedWindow.hpp>
+#include <qt/WebView.hpp>
 #include <qt/bridge.hpp>
 #include <qt/qt.hpp>
 
@@ -44,7 +45,6 @@
 #include <QDir>
 #include <QLabel>
 #include <QListWidget>
-#include <QLocale>
 #include <QLoggingCategory>
 #include <QMessageBox>
 #include <QPushButton>
@@ -295,15 +295,28 @@ int main(int argc, char** argv)
 
     updateBrowserEnvironment();
 
-    QTranslator translator;
-    QString locale = QLocale::system().name();
+    // The catalog name follows the UI language, so ca-valencia (from a locale with the valencia
+    // modifier) looks for coda_ca_valencia. The catalog of the language alone, coda_ca, is
+    // installed first, and Qt searches the last installed catalog first, so a string that
+    // coda_ca_valencia lacks shows in Catalan. QTranslator::load falls back to coda_ca itself when
+    // there is no coda_ca_valencia.
+    QString locale = QString::fromStdString(getUILanguage()).replace('-', '_');
+    QString language = locale.section('_', 0, 0);
     QString appDir = QCoreApplication::applicationDirPath();
     QString dataDir = QDir(appDir + "/../share/coda-qt").absolutePath();
 
-    if (translator.load("coda_" + locale, appDir + "/translations"))
+    QTranslator languageTranslator;
+    QTranslator translator;
+    for (const QString& dir : { appDir + "/translations", dataDir + "/translations" })
+    {
+        if (!translator.load("coda_" + locale, dir))
+            continue;
+        if (languageTranslator.load("coda_" + language, dir)
+            && languageTranslator.filePath() != translator.filePath())
+            app.installTranslator(&languageTranslator);
         app.installTranslator(&translator);
-    else if (translator.load("coda_" + locale, dataDir + "/translations"))
-        app.installTranslator(&translator);
+        break;
+    }
 
     // default application name and version, the latter is what --version prints
     QApplication::setApplicationName(APP_NAME);
