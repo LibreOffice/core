@@ -78,6 +78,10 @@ else
 # unpacked beside nss.
 # On Windows gyp takes the compiler from the Visual Studio install and ignores
 # CC, so the compiler cache goes in as a wrapper around it instead.
+# build.sh runs gyp again only when CC or the gyp options change, and neither
+# names the version of the Visual Studio compiler, so -g runs gyp every time.
+# After a Visual Studio update the ninja files then name the new compiler, and
+# ninja rebuilds only what the new compile command affects.
 
 ifeq ($(CPUNAME),X86_64)
 python_arch_subdir=amd64
@@ -100,7 +104,7 @@ $(call gb_ExternalProject_get_state_target,nss,build): \
 			GYP_MSVS_OVERRIDE_PATH='$(VS_INSTALL_DIR)' \
 			GYP_MSVS_VERSION='$(VS_YEAR)' \
 			$(if $(CCACHE),CC_wrapper="$$(cygpath -m "$$(command -v '$(CCACHE)')")") \
-			bash ./build.sh --msvc $(if $(MSVC_USE_DEBUG_RUNTIME),,-o) -t x64 -Ddisable_dbm=0 -Ddisable_libpkix=0 -Dsign_libs=0 -Ddisable_werror=1 -Ddisable_cmds=1 \
+			bash ./build.sh --msvc -g $(if $(MSVC_USE_DEBUG_RUNTIME),,-o) -t x64 -Ddisable_dbm=0 -Ddisable_libpkix=0 -Dsign_libs=0 -Ddisable_werror=1 -Ddisable_cmds=1 \
 				--disable-tests \
 				--with-nspr="$$(cygpath -m "$$root/dist/out")/include:$$(cygpath -m "$$root/dist/out")/lib" \
 				--python="$$(cygpath -m "$$PYEXE")" \
