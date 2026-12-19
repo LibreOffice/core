@@ -99,7 +99,6 @@ SwpHints::SwpHints(const SwTextNode& rParent)
     , m_bInSplitNode(false)
     , m_bCalcHiddenParaField(false)
     , m_bHiddenByParaField(false)
-    , m_bFootnote(false)
 {
 }
 
@@ -2711,9 +2710,9 @@ void SwTextNode::FormatToTextAttr( SwTextNode* pNd )
     pNd->TryDeleteSwpHints();
 }
 
-void SwpHints::CalcFlags()
+void SwpHints::CalcFlags() const
 {
-    m_bFootnote = false;
+    m_obFootnote = false;
     const size_t nSize = Count();
     for( size_t nPos = 0; nPos < nSize; ++nPos )
     {
@@ -2721,7 +2720,7 @@ void SwpHints::CalcFlags()
         switch( pAttr->Which() )
         {
         case RES_TXTATR_FTN:
-            m_bFootnote = true;
+            m_obFootnote = true;
             return;
         }
     }
@@ -3339,7 +3338,7 @@ bool SwpHints::TryInsertHint(
     {
         Insert( pHint );
         NoteInHistory(pHint, true);
-        CalcFlags();
+        m_obFootnote.reset();
 #ifdef DBG_UTIL
         if( !rNode.GetDoc().IsInReading() )
             CHECK;
@@ -3494,7 +3493,7 @@ void SwpHints::DeleteAtPos( const size_t nPos )
             SwFormatFieldHint(&pTextField->GetFormatField(), SwFormatFieldHintWhich::REMOVED));
     }
 
-    CalcFlags();
+    m_obFootnote.reset();
     CHECK_NOTMERGED; // called from BuildPortions
 }
 
