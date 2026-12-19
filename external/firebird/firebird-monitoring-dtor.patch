@@ -1,0 +1,43 @@
+--- src/jrd/Monitoring.cpp
++++ src/jrd/Monitoring.cpp
+@@ -134,10 +134,10 @@
+ 
+ MonitoringData::~MonitoringData()
+ {
+-	Guard guard(this);
+-
+ 	try
+ 	{
++		Guard guard(this);
++
+ 		if (m_sharedMemory->getHeader() &&
+ 			m_sharedMemory->getHeader()->used == alignOffset(sizeof(Header)))
+ 		{
+@@ -191,12 +191,21 @@
+ 		{
+ 			// Someone is going to delete shared file? Reattach.
+ 			m_sharedMemory->mutexUnlock();
+-			detachSharedFile();
+-
+-			Thread::yield();
+-
+-			attachSharedFile();
+-			m_sharedMemory->mutexLock();
++
++			try
++			{
++				detachSharedFile();
++
++				Thread::yield();
++
++				attachSharedFile();
++				m_sharedMemory->mutexLock();
++			}
++			catch (...)
++			{
++				m_localMutex.leave();
++				throw;
++			}
+ 		}
+ 		else
+ 		{
