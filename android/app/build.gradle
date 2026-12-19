@@ -5,6 +5,38 @@ apply from: 'appSettings.gradle'
 
 layout.buildDirectory.set(rootProject.layout.buildDirectory.dir("app"))
 
+// The qualifiers of the values-<locale> folders of the app and the library whose language is in
+// engine/distro-configs/Langs.conf. A folder ships when Langs.conf lists its locale, or lists the
+// language alone for a folder with a region, as nb does for values-nb-rNO. Without Langs.conf (a
+// dist tarball) the list is empty and every folder ships.
+def shippedLocaleQualifiers() {
+    def langsConf = rootProject.file('../engine/distro-configs/Langs.conf')
+    if (!langsConf.exists())
+        return []
+    def langsLine = langsConf.readLines().find { it.startsWith('--with-lang=') }
+    if (!langsLine)
+        return []
+    def langs = (langsLine - '--with-lang=').trim().split(/\s+/) as Set
+    def qualifiers = [] as SortedSet
+    [file('src/main/res'), rootProject.file('lib/src/main/res')].each { resDir ->
+        resDir.eachDirMatch(~/values-.+/) { dir ->
+            def qualifier = dir.name - 'values-'
+            def plain = qualifier =~ /^([a-z]{2,3})(?:-r([A-Z]{2}))?$/
+            if (plain.matches()) {
+                def language = plain.group(1)
+                def region = plain.group(2)
+                if (langs.contains(region ? "${language}-${region}".toString() : language)
+                    || (region && langs.contains(language)))
+                    qualifiers << qualifier
+            } else if (qualifier.startsWith('b+')) {
+                if (langs.contains(qualifier.substring(2).replace('+', '-')))
+                    qualifiers << qualifier
+            }
+        }
+    }
+    return qualifiers as List
+}
+
 android {
     namespace 'org.libreoffice.androidapp'
     compileSdk {
@@ -62,6 +94,10 @@ android {
 
     lint {
         disable 'MissingTranslation', 'ExtraTranslation'
+    }
+
+    androidResources {
+        localeFilters += shippedLocaleQualifiers()
     }
 
     buildTypes {
