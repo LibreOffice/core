@@ -8,11 +8,11 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 19:34+0100\n"
-"PO-Revision-Date: 2026-12-11 20:41+0000\n"
+"PO-Revision-Date: 2026-12-18 21:12+0000\n"
 "Last-Translator: Andras Timar <andras.timar@collabora.com>\n"
 "Language-Team: Hungarian <https://hosted.weblate.org/projects/collabora-"
 "online/collabora-ui/hu/>\n"
-"Language: \n"
+"Language: hu\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -490,6 +490,8 @@ msgid ""
 "coolwsd.xml has no alias_groups element, so a document opened through two "
 "names of one WOPI host is opened twice"
 msgstr ""
+"A coolwsd.xml fájlban nincs alias_groups elem, ezért ha egy dokumentumot "
+"ugyanazon WOPI host két nevén keresztül nyitnak meg, kétszer nyílik meg"
 
 #: admin/src/AdminSocketServerAudit.js:64
 #: src/control/Control.ServerAuditDialog.ts:143
@@ -2298,9 +2300,8 @@ msgstr "Jelenlegi verzió"
 #. document with
 #. every tracked change marked.
 #: src/canvas/sections/CompareChangesLabelSection.ts:172
-#, fuzzy
 msgid "Changes"
-msgstr "Módosult"
+msgstr "Változások"
 
 #: src/canvas/sections/CompareChangesLabelSection.ts:185
 msgid "%1: Initial Version"
@@ -2315,7 +2316,7 @@ msgstr "%1: Jelenlegi verzió"
 #. every tracked change marked. %1 is the file name.
 #: src/canvas/sections/CompareChangesLabelSection.ts:191
 msgid "%1: Changes"
-msgstr ""
+msgstr "%1: Változások"
 
 #: src/canvas/sections/CompareChangesLabelSection.ts:218
 msgid "Last edited by %1 on %2"
@@ -2331,11 +2332,11 @@ msgstr "A dokumentum nem támogatott médiát tartalmaz"
 
 #: src/canvas/sections/SelectionSection.ts:452
 msgid "Turn"
-msgstr ""
+msgstr "Forgatás"
 
 #: src/canvas/sections/SelectionSection.ts:460
 msgid "Shear"
-msgstr ""
+msgstr "Döntés"
 
 #: src/canvas/sections/SelectionSection.ts:2435
 msgid "Waiting for redo..."
@@ -2347,7 +2348,7 @@ msgstr "Várakozás a visszavonásra..."
 
 #: src/canvas/sections/Turn3DInteraction.ts:1043
 msgid "Turn about %1 and %2"
-msgstr ""
+msgstr "Forgatás a(z) %1 és %2 tengely körül"
 
 #: src/canvas/sections/URLPopUpSection.ts:89
 #: src/control/Control.HyperlinkWizard.ts:41
@@ -4182,9 +4183,8 @@ msgid "export your documents in different formats"
 msgstr "Dokumentumok exportálása különféle formátumokba"
 
 #: src/control/Control.BackstageView.ts:1419
-#, fuzzy
 msgid "save your document in a different format"
-msgstr "Dokumentumok exportálása különféle formátumokba"
+msgstr "a dokumentum mentése más formátumban"
 
 #: src/control/Control.BackstageView.ts:1495
 msgid "Text Document"
@@ -4632,49 +4632,51 @@ msgstr "Bezárás"
 
 #: src/control/SignInPage.tsx:43
 msgid "Signing in opens a new window."
-msgstr ""
+msgstr "A bejelentkezés új ablakban nyílik meg."
 
 #: src/control/SignInPage.tsx:52
 msgid "Sign in"
-msgstr ""
+msgstr "Bejelentkezés"
 
 #: src/control/SignInPage.tsx:72
 msgid "Your sign-in has expired"
-msgstr ""
+msgstr "A bejelentkezése lejárt"
 
 #: src/control/SignInPage.tsx:73
 msgid "This document is protected"
-msgstr ""
+msgstr "Ez a dokumentum védett"
 
 #: src/control/SignInPage.tsx:77
 msgid "Sign in again to save the document."
-msgstr ""
+msgstr "A dokumentum mentéséhez jelentkezzen be újra."
 
 #: src/control/SignInPage.tsx:78
 msgid "Sign in to open it."
-msgstr ""
+msgstr "A megnyitásához jelentkezzen be."
 
 #: src/control/SignInPage.tsx:82
 msgid "The sign-in did not succeed. Try again."
-msgstr ""
+msgstr "A bejelentkezés nem sikerült. Próbálja újra."
 
 #: src/control/SignInPage.tsx:153
 msgid ""
 "The browser blocked the sign-in window. Allow pop-ups for this page and try "
 "again."
 msgstr ""
+"A böngésző letiltotta a bejelentkezési ablakot. Engedélyezze a felugró "
+"ablakokat ehhez az oldalhoz, és próbálja újra."
 
 #: src/control/SignInPage.tsx:158
 msgid "Complete the sign-in in the new window."
-msgstr ""
+msgstr "Fejezze be a bejelentkezést az új ablakban."
 
 #: src/control/SignInPage.tsx:159
 msgid "Open the sign-in window again"
-msgstr ""
+msgstr "A bejelentkezési ablak újbóli megnyitása"
 
 #: src/control/SignInPage.tsx:175
 msgid "Signing in..."
-msgstr ""
+msgstr "Bejelentkezés..."
 
 #: src/control/onboarding/OnboardingSteps.ts:25
 msgid "Welcome to {productname}"
@@ -4842,13 +4844,16 @@ msgid ""
 "to the [step-by-step instructions] and build {0}. You can also help out "
 "with [translations] or by [filing a bug report]."
 msgstr ""
+"Szeretne hozzájárulni, de nem tudja, hol kezdje? Kövesse a [lépésenkénti "
+"útmutatót], és építse fel a(z) {0} programot a forráskódból. Segíthet a "
+"[fordításban] vagy [hibajelentések beküldésével] is."
 
 #. TRANSLATORS: {0} is the name of the product, such as Collabora Online
 #. TRANSLATORS: {0} is the name of the product, such as Collabora Office
 #: src/control/Control.LatestUpdates.tsx:421
 #: src/control/Control.LatestUpdates.tsx:457
 msgid "Meet {0}"
-msgstr ""
+msgstr "Ismerje meg: {0}"
 
 #. TRANSLATORS: The word in square brackets is a link. Keep the brackets
 #. around
@@ -4859,6 +4864,9 @@ msgid ""
 "to explore and to use with others in the browser. Various [apps] are also "
 "available for mobile."
 msgstr ""
+"Élvezze az online irodai munka legújabb fejlesztéseit, amelyeket ingyen "
+"használhat, felfedezhet és másokkal együtt használhat a böngészőben. "
+"Különféle [alkalmazások] mobilra is elérhetők."
 
 #: src/control/Control.LatestUpdates.tsx:435
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:28-7
@@ -4874,10 +4882,13 @@ msgid ""
 "Check the [release notes] and learn all about the latest {0}, aimed at home "
 "users and small teams."
 msgstr ""
+"Olvassa el az [angol „release notes”-ot], ahol részletezzük az otthoni "
+"felhasználók és kis munkacsoportok számára készített legújabb {0} "
+"újdonságait."
 
 #: src/control/Control.LatestUpdates.tsx:458
 msgid "Same look. Same code. Your files, your device."
-msgstr ""
+msgstr "Ugyanaz a megjelenés. Ugyanaz a kód. Az Ön fájljai, az Ön eszközén."
 
 #. TRANSLATORS: The words in square brackets are a link. Keep the brackets
 #. around
@@ -4890,14 +4901,19 @@ msgid ""
 "beautiful interface that helps you get work done without getting in the "
 "way. Check the [release notes] and learn all about the latest {0}."
 msgstr ""
+"A megszokott, hatékony Collabora Online-élmény, most helyben, Windowson, "
+"macOS-en és Linuxon. ODF vagy DOCX, gyors javítások vagy elmélyült munka: "
+"letisztult, szép felület, amely segít elvégezni a munkát, és nem áll az "
+"útjába. Olvassa el az [angol „release notes”-ot], ahol részletezzük a "
+"legújabb {0} újdonságait."
 
 #: src/control/Control.LatestUpdates.tsx:470
 msgid "Presentations That Move"
-msgstr ""
+msgstr "Lendületes bemutatók"
 
 #: src/control/Control.LatestUpdates.tsx:471
 msgid "3D transitions and animations"
-msgstr ""
+msgstr "3D átmenetek és animációk"
 
 #: src/control/Control.LatestUpdates.tsx:474
 msgid ""
@@ -4905,14 +4921,17 @@ msgid ""
 "Everything renders locally on your graphics card, so it stays smooth even "
 "without an internet connection."
 msgstr ""
+"Keltse életre diáit 3D átmenetekkel és objektumanimációkkal. Minden helyben, "
+"a videokártyán jelenik meg, így internetkapcsolat nélkül is gördülékeny "
+"marad."
 
 #: src/control/Control.LatestUpdates.tsx:480
 msgid "Open Source And Community"
-msgstr ""
+msgstr "Nyílt forráskód és közösség"
 
 #: src/control/Control.LatestUpdates.tsx:481
 msgid "Your files, your device"
-msgstr ""
+msgstr "Az Ön fájljai, az Ön eszközén"
 
 #. TRANSLATORS: The words in square brackets are links. Keep the brackets, in
 #. the
@@ -4924,24 +4943,30 @@ msgid ""
 "to the [step-by-step instructions], help out with [translations] or [file a "
 "bug report]."
 msgstr ""
+"A(z) {0} teljesen nyílt forráskódú: nincsenek rejtett futtatható fájlok, "
+"nincs kémprogram. A dokumentumai soha nem hagyják el az eszközét, hacsak Ön "
+"nem így dönt. Szeretne részt venni? Kövesse a [lépésenkénti útmutatót], "
+"segítsen a [fordításban], vagy [jelentsen be egy hibát]."
 
 #: src/control/Control.LatestUpdates.tsx:505
 msgid "Learn By Doing"
-msgstr ""
+msgstr "Tanulás gyakorlással"
 
 #: src/control/Control.LatestUpdates.tsx:509
 msgid ""
 "A ready-made document walks you through the features step by step. You try "
 "them as you go."
 msgstr ""
+"Egy előre elkészített dokumentum lépésről lépésre végigvezeti a funkciókon. "
+"Menet közben ki is próbálhatja őket."
 
 #: src/control/Control.LatestUpdates.tsx:637
 msgid "Explore Introduction Template"
-msgstr ""
+msgstr "A bevezető sablon felfedezése"
 
 #: src/control/Control.LatestUpdates.tsx:640
 msgid "A detailed walkthrough of what you can do"
-msgstr ""
+msgstr "Részletes áttekintés a lehetőségekről"
 
 #: src/control/Control.Command.js:73
 msgid "Unlock"
@@ -5649,7 +5674,7 @@ msgstr "Egymás mellett"
 #: src/control/Control.Menubar.ts:190
 #: src/control/jsdialog/Definitions.Menu.ts:1889
 msgid "Changes and Original"
-msgstr ""
+msgstr "Változások és eredeti"
 
 #: src/control/Control.Menubar.ts:191 src/control/Control.Menubar.ts:557
 #: src/control/Control.NotebookbarImpress.js:843
@@ -6393,11 +6418,11 @@ msgstr "Időtartam"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:117
 msgid "Sound"
-msgstr ""
+msgstr "Hang"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:134
 msgid "Loop Until Next Sound"
-msgstr ""
+msgstr "Ismétlés a következő hangig"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:156
 msgid "On Mouse Click"
@@ -7959,12 +7984,18 @@ msgid ""
 "in the browser. If they are already allowed, ask your administrator to "
 "enable recording."
 msgstr ""
+"A kamera vagy a mikrofon itt nem használható. Engedélyezze őket ehhez a "
+"webhelyhez a böngészőben. Ha már engedélyezve vannak, kérje meg a "
+"rendszergazdát, hogy kapcsolja be a felvételt."
 
 #: src/control/MediaCapture.tsx:103
 msgid ""
 "The microphone cannot be used here. Allow it for this site in the browser. "
 "If it is already allowed, ask your administrator to enable recording."
 msgstr ""
+"A mikrofon itt nem használható. Engedélyezze ehhez a webhelyhez a "
+"böngészőben. Ha már engedélyezve van, kérje meg a rendszergazdát, hogy "
+"kapcsolja be a felvételt."
 
 #: src/control/MediaCapture.tsx:107
 msgid ""
@@ -10004,7 +10035,7 @@ msgstr "Szerkesztőmód"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:238
 msgid "Go to Slide"
-msgstr ""
+msgstr "Ugrás diára"
 
 #: src/control/jsdialog/Widget.LineWidthCustom.ts:77
 msgid "Last Custom Value"
@@ -10350,6 +10381,8 @@ msgstr "Nincs hozzáférése ehhez a dokumentumhoz."
 #: src/errormessages.ts:37
 msgid "The sign-in did not complete. Refresh the page to sign in again."
 msgstr ""
+"A bejelentkezés nem fejeződött be. Az újbóli bejelentkezéshez frissítse az "
+"oldalt."
 
 #: src/errormessages.ts:40
 msgid ""
@@ -10370,6 +10403,8 @@ msgid ""
 "The settings for this document could not be loaded. Please try again later "
 "and report to your administrator if the issue persists."
 msgstr ""
+"A dokumentum beállításait nem sikerült betölteni. Próbálja újra később, és "
+"ha a probléma továbbra is fennáll, jelezze a rendszergazdának."
 
 #: src/errormessages.ts:48
 msgid "Authorization error was: '{errormessage}'."
@@ -11321,11 +11356,11 @@ msgstr "Üdvözli a Collabora Office"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {productname}"
-msgstr ""
+msgstr "Ismerje meg az új {productname} programot"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
 msgid "{productname}"
-msgstr ""
+msgstr "{productname}"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 msgid ""
@@ -11342,7 +11377,6 @@ msgstr ""
 "alkalmazás</a>."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:30-7
-#, fuzzy
 msgid ""
 "Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">release notes</a> and "
@@ -11352,14 +11386,13 @@ msgstr ""
 "Olvassa el az <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">angol „release notes”-"
 "ot</a>, ahol részletezzük az otthoni felhasználók és kis munkacsoportok "
-"számára készített Collabora Office Development Edition újdonságait."
+"számára készített legújabb {productname} újdonságait."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:35-7
 msgid "www.collaboraoffice.org"
-msgstr ""
+msgstr "www.collaboraoffice.org"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:36-7
-#, fuzzy
 msgid ""
 "Are you interested in contributing but don't know where to start? Head over "
 "to the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
@@ -11370,14 +11403,13 @@ msgid ""
 "href=\"https://www.collaboraoffice.org/post/filebugs/\">filing a bug "
 "report</a>."
 msgstr ""
-"Szeretne hozzájárulni, de nem tudja, hol kezdje? Lépésről lépésre leírtuk, "
-"hogyan kell <a target=\"_blank\" rel=\"noopener\" href=\"https://"
-"www.collaboraoffice.org/post/build-code/\">összeépíteni a CODE-ot "
-"forráskódból</a>. Segíthet a <a target=\"_blank\" rel=\"noopener\" "
-"href=\"https://www.collaboraoffice.org/post/translate/\">fordításban</a> "
-"vagy a <a target=\"_blank\" rel=\"noopener\" href=\"https://"
-"collaboraoffice.github.io/post/filebugs/\">hibabejelentésben</a>, ha megadja "
-"a hiba reprodukálásához szükséges lépéseket."
+"Szeretne hozzájárulni, de nem tudja, hol kezdje? Kövesse a <a "
+"target=\"_blank\" rel=\"noopener\" href=\"https://www.collaboraoffice.org/"
+"post/build-code/\">lépésenkénti útmutatót</a>, és építse fel a(z) "
+"{productname} programot a forráskódból. Segíthet a <a target=\"_blank\" "
+"rel=\"noopener\" href=\"https://www.collaboraoffice.org/post/translate/\">"
+"fordításban</a> vagy <a target=\"_blank\" rel=\"noopener\" href=\"https://"
+"www.collaboraoffice.org/post/filebugs/\">hibajelentések beküldésével</a> is."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div:41-5
 msgid ""
