@@ -542,28 +542,10 @@ void load_next_document()
 // text. They come from the coda_*.ts catalogs that CODA-Q uses too, in the Qt Linguist XML format.
 static std::map<std::pair<std::string, std::string>, std::wstring> translations;
 
-// Read the catalog for the user interface language. The catalogs are named with an underscore, as
-// coda_pt_BR.ts, and a region that has no catalog of its own falls back to the one for its
-// language, so de-AT gets coda_de.ts. English is the source language and has no catalog.
-static void loadTranslations()
+// Add the translations of one catalog, in the Qt Linguist XML format, to the translations map. A
+// string that the map has already gets the translation of this catalog.
+static void readCatalog(const std::string& path)
 {
-    // A LANG environment variable can name a character set too, as in de_DE.UTF-8.
-    std::string language = uiLanguage.substr(0, uiLanguage.find('.'));
-    std::replace(language.begin(), language.end(), '-', '_');
-
-    std::string path;
-    for (const std::string& name : { language, language.substr(0, language.find('_')) })
-    {
-        const std::string candidate = app_installation_path + "translations\\coda_" + name + ".ts";
-        if (Poco::File(candidate).exists())
-        {
-            path = candidate;
-            break;
-        }
-    }
-    if (path.empty())
-        return;
-
     try
     {
         // The parser gets the file as a stream, as it would take a path name for a URI.
@@ -606,6 +588,28 @@ static void loadTranslations()
     catch (const Poco::Exception& exception)
     {
         LOG_ERR("Could not read the translations in '" << path << "': " << exception.displayText());
+    }
+}
+
+// Read the catalog for the user interface language. The catalogs are named with an underscore, as
+// coda_pt_BR.ts. The catalog of the language alone is read first and the one for the full name
+// over it, so a string that coda_ca_valencia.ts lacks shows from coda_ca.ts, and de-AT, which has
+// no catalog of its own, gets coda_de.ts. English is the source language and has no catalog.
+static void loadTranslations()
+{
+    // A LANG environment variable can name a character set too, as in de_DE.UTF-8.
+    std::string language = uiLanguage.substr(0, uiLanguage.find('.'));
+    std::replace(language.begin(), language.end(), '-', '_');
+
+    std::vector<std::string> names = { language.substr(0, language.find('_')) };
+    if (language != names.front())
+        names.push_back(language);
+
+    for (const std::string& name : names)
+    {
+        const std::string path = app_installation_path + "translations\\coda_" + name + ".ts";
+        if (Poco::File(path).exists())
+            readCatalog(path);
     }
 }
 
@@ -11418,6 +11422,11 @@ int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int showWindowMode)
     else if (LCIDToLocaleName(MAKELCID(GetUserDefaultUILanguage(), SORT_DEFAULT),
                               bcp47, LOCALE_NAME_MAX_LENGTH, 0))
         uiLanguage = Util::wide_string_to_string(bcp47);
+
+    // Windows names Valencian ca-ES-valencia, and the UI language and the catalogs name it
+    // ca-valencia, so coda_ca_valencia.ts is found and coda_ca.ts is the fallback.
+    if (uiLanguage == "ca-ES-valencia")
+        uiLanguage = "ca-valencia";
 
     // Allow overriding log level in the debugger. Note that logging *always* goes just to
     // OutputDebugString() if running under a debugger. Never to stderr or stdout.
