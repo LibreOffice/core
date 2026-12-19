@@ -4690,16 +4690,37 @@ std::future<COKit*> initKitRunLoopThread()
                 // Put the engine's user profile under our config directory (like
                 // macOS does) instead of letting it default to a separate
                 // ~/.config/collaboraoffice/<ver>.
-                COKit* kit =
 #if defined(QTAPP)
-                    cok_init_2(LO_PATH "/program",
-                               Poco::URI(Desktop::getConfigPath()).toString().c_str());
+                const std::string installPath = LO_PATH "/program";
+                const std::string profileURL = Poco::URI(Desktop::getConfigPath()).toString();
 #elif defined(MACOS)
-                    cok_init_2((getBundlePath() + "/Contents/Frameworks").c_str(), getAppSupportURL().c_str());
+                const std::string installPath = getBundlePath() + "/Contents/Frameworks";
+                const std::string profileURL = getAppSupportURL();
 #elif defined(_WIN32)
-                    cok_init_2(app_installation_path.c_str(),
-                               Poco::URI(Desktop::getConfigPath()).toString().c_str());
+                const std::string installPath = app_installation_path;
+                const std::string profileURL = Poco::URI(Desktop::getConfigPath()).toString();
 #endif
+
+                // The library is loaded here once on its own, so that the log shows the time
+                // the load takes apart from the time the engine takes to initialise.
+                // cok_init_2() then finds the library already loaded.
+                const auto loadStart = std::chrono::steady_clock::now();
+                char* libraryPath = nullptr;
+                void* library = cok_dlopen(installPath.c_str(), &libraryPath);
+                LOG_INF("Loaded " << (libraryPath ? libraryPath : "no engine library") << " in "
+                                  << std::chrono::duration_cast<std::chrono::milliseconds>(
+                                         std::chrono::steady_clock::now() - loadStart));
+                free(libraryPath);
+
+                const auto initStart = std::chrono::steady_clock::now();
+                COKit* kit = cok_init_2(installPath.c_str(), profileURL.c_str());
+                LOG_INF("Initialised the engine in "
+                        << std::chrono::duration_cast<std::chrono::milliseconds>(
+                               std::chrono::steady_clock::now() - initStart));
+
+                // cok_init_2() holds its own reference to the library.
+                if (library)
+                    cok_dlclose(library);
 #endif
                 p.set_value(kit);
 
