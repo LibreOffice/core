@@ -1183,7 +1183,7 @@ cpo::uno::Any SdStyleSheet::getPropertyValue_Impl(const OUString& PropertyName)
             ; // a gradient that carries its own color stops is the richer form of the same thing
         else
         {
-            SAL_WARN_IF(aAny.hasValue(), "sd", "SvxShape::GetAnyForItem() Return value has wrong type, expected "
+            SAL_INFO_IF(aAny.hasValue(), "sd", "SvxShape::GetAnyForItem() Return value has wrong type, expected "
                 << pEntry->aType << " but got " << aAny.getValueType());
         }
     }
