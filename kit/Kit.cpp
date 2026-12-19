@@ -4666,6 +4666,50 @@ static void copyCertificateDatabaseToTmp(Poco::Path const& jailPath)
 
 #if defined(QTAPP) || defined(MACOS) || defined(_WIN32)
 #include <SettingsStorage.hpp> // Desktop::getConfigPath()
+
+/// The directory that holds the engine library.
+static std::string engineInstallPath()
+{
+#if defined(QTAPP)
+    return LO_PATH "/program";
+#elif defined(MACOS)
+    return getBundlePath() + "/Contents/Frameworks";
+#else
+    return app_installation_path;
+#endif
+}
+
+/// Loads the engine library and logs the time that the load takes. When the library is loaded
+/// already, the load returns at once. The returned handle holds one reference to the library.
+static void* loadEngineLibrary()
+{
+    const auto start = std::chrono::steady_clock::now();
+    char* libraryPath = nullptr;
+    void* library = cok_dlopen(engineInstallPath().c_str(), &libraryPath);
+    LOG_INF("Loaded " << (libraryPath ? libraryPath : "no engine library") << " in "
+                      << std::chrono::duration_cast<std::chrono::milliseconds>(
+                             std::chrono::steady_clock::now() - start));
+    free(libraryPath);
+    return library;
+}
+
+void preloadEngineLibrary()
+{
+    static std::once_flag once;
+    std::call_once(once,
+                   []
+                   {
+                       std::thread(
+                           []
+                           {
+                               ProcUtil::setThreadName("engine_preload");
+                               // The handle is kept, so the library stays loaded until the
+                               // process exits.
+                               loadEngineLibrary();
+                           })
+                           .detach();
+                   });
+}
 #endif
 
 // with "unipoll" thread that calls cok_init_2 ends up holding the yield mutex in InitVCL()
@@ -4690,30 +4734,19 @@ std::future<COKit*> initKitRunLoopThread()
                 // Put the engine's user profile under our config directory (like
                 // macOS does) instead of letting it default to a separate
                 // ~/.config/collaboraoffice/<ver>.
-#if defined(QTAPP)
-                const std::string installPath = LO_PATH "/program";
-                const std::string profileURL = Poco::URI(Desktop::getConfigPath()).toString();
-#elif defined(MACOS)
-                const std::string installPath = getBundlePath() + "/Contents/Frameworks";
+#if defined(MACOS)
                 const std::string profileURL = getAppSupportURL();
-#elif defined(_WIN32)
-                const std::string installPath = app_installation_path;
+#else
                 const std::string profileURL = Poco::URI(Desktop::getConfigPath()).toString();
 #endif
 
                 // The library is loaded here once on its own, so that the log shows the time
                 // the load takes apart from the time the engine takes to initialise.
                 // cok_init_2() then finds the library already loaded.
-                const auto loadStart = std::chrono::steady_clock::now();
-                char* libraryPath = nullptr;
-                void* library = cok_dlopen(installPath.c_str(), &libraryPath);
-                LOG_INF("Loaded " << (libraryPath ? libraryPath : "no engine library") << " in "
-                                  << std::chrono::duration_cast<std::chrono::milliseconds>(
-                                         std::chrono::steady_clock::now() - loadStart));
-                free(libraryPath);
+                void* library = loadEngineLibrary();
 
                 const auto initStart = std::chrono::steady_clock::now();
-                COKit* kit = cok_init_2(installPath.c_str(), profileURL.c_str());
+                COKit* kit = cok_init_2(engineInstallPath().c_str(), profileURL.c_str());
                 LOG_INF("Initialised the engine in "
                         << std::chrono::duration_cast<std::chrono::milliseconds>(
                                std::chrono::steady_clock::now() - initStart));

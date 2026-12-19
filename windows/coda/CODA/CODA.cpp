@@ -94,6 +94,7 @@
 #include <common/Uri.hpp>
 #include <common/Util.hpp>
 #include <common/WelcomeWindow.hpp>
+#include <kit/Kit.hpp>
 #include <net/FakeSocket.hpp>
 #include <wsd/Extensions.hpp>
 #include <wsd/COOLWSD.hpp>
@@ -5856,6 +5857,11 @@ static void createTabStrip(WindowState& window)
                                                 stripWindow->stripController->put_IsVisible(
                                                     stripWindow->stripIsVisible);
                                         }
+
+                                        // The window is up and the web view has loaded its own
+                                        // libraries, so the engine library loads now, while the
+                                        // user picks a document.
+                                        preloadEngineLibrary();
                                         return S_OK;
                                     })
                                     .Get(),
