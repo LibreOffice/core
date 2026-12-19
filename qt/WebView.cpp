@@ -1393,7 +1393,10 @@ void WebView::load(const Poco::URI& fileURL, bool isStarterMode, bool asDraft,
         if (!asDraft && !CODAConfig::instance().startsInEditMode())
             urlAndQuery.addQueryParameter("startreadonly", "true");
         if (_isWelcome)
+        {
             urlAndQuery.addQueryParameter("welcome", "true");
+            urlAndQuery.addQueryParameter("vector", "true");
+        }
         if (_isEmbedded)
             urlAndQuery.addQueryParameter("embedded", "true");
     }
