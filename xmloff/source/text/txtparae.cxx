@@ -1071,6 +1071,14 @@ void XMLTextParagraphExport::exportListChange(
             do {
                 GetExport().CheckAttrList();
 
+                // tdf#40929, rhbz#746174: export list restart for every list type
+                if (rNextInfo.IsRestart()
+                    && (nListLevelsToBeOpened != 1 || !rNextInfo.HasStartValue()))
+                {
+                    bRestartNumberingAtContinuedList = true;
+                    nRestartValueForContinuedList = rNextInfo.GetListLevelStartValue();
+                }
+
                 if ( bRootListToBeStarted )
                 {
                     if ( !mpTextListsHelper->IsListProcessed( sListId ) )
@@ -1130,16 +1138,6 @@ void XMLTextParagraphExport::exportListChange(
                                                           sContinueListId );
                             }
                         }
-
-                        if ( rNextInfo.IsRestart() &&
-                             ( nListLevelsToBeOpened != 1 ||
-                               !rNextInfo.HasStartValue() ) )
-                        {
-                            bRestartNumberingAtContinuedList = true;
-                            nRestartValueForContinuedList =
-                                        rNextInfo.GetListLevelStartValue();
-                        }
-
                         mpTextListsHelper->KeepListAsProcessed( sNewListId,
                                                                 sListStyleName,
                                                                 sContinueListId );
@@ -1158,16 +1156,6 @@ void XMLTextParagraphExport::exportListChange(
                             GetExport().EncodeStyleName( sListStyleName ) );
                     bExportListStyle = false;
 
-                }
-                else
-                {
-                    // rhbz#746174: also export list restart for non root list
-                    if (rNextInfo.IsRestart() && !rNextInfo.HasStartValue())
-                    {
-                        bRestartNumberingAtContinuedList = true;
-                        nRestartValueForContinuedList =
-                                        rNextInfo.GetListLevelStartValue();
-                    }
                 }
 
                 if ( bContinueingPreviousSubList )

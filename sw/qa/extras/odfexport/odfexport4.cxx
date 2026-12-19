@@ -1966,6 +1966,25 @@ CPPUNIT_TEST_FIXTURE(Test, testFloatingFrameURLRelative)
     assertXPath(pXmlDoc, "//draw:floating-frame", "href", u"../pages/page%20one.html");
 }
 
+CPPUNIT_TEST_FIXTURE(Test, testTdf40929_RestartNumberingFirstList)
+{
+    // The first list has to keep its restart numbering on export for master documents
+    createSwDoc();
+    uno::Reference<beans::XPropertySet> xPara(getParagraph(1), uno::UNO_QUERY);
+    xPara->setPropertyValue(u"NumberingStyleName"_ustr, uno::Any(u"Numbering 123"_ustr));
+    xPara->setPropertyValue(u"ParaIsNumberingRestart"_ustr, uno::Any(true));
+
+    saveAndReload(TestFilter::ODT);
+
+    xmlDocUniquePtr pXmlDoc = parseExport(u"content.xml"_ustr);
+    // Without the fix in place, this test would have failed with
+    // - Expected: 1
+    // - Actual  : 0
+    // i.e. the restart numbering of the first list was not exported as start-value
+    assertXPath(pXmlDoc, "//office:text/text:list/text:list-item[@text:start-value='1']", 1);
+    CPPUNIT_ASSERT_EQUAL(true, getProperty<bool>(getParagraph(1), u"ParaIsNumberingRestart"_ustr));
+}
+
 } // end of anonymous namespace
 CPPUNIT_PLUGIN_IMPLEMENT();
 
