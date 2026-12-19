@@ -280,6 +280,8 @@ protected:
     bool OnShowWindow_Impl( bool bShow );
     void CreateOleComponent_Impl( rtl::Reference<OleComponent> const & pOleComponent = {} );
     void CreateOleComponentAndLoad_Impl( rtl::Reference<OleComponent> const & pOleComponent = {} );
+    /// Creates the OLE component of a loaded object from its stream. Leaves none if that fails.
+    void LoadOleComponent_Impl( osl::ResettableMutexGuard& rGuard );
     void CreateOleComponentFromClipboard_Impl( OleComponent* pOleComponent = nullptr );
     OUString CreateTempURLEmpty_Impl();
     OUString GetTempURL_Impl();

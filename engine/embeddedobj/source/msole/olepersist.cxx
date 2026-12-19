@@ -701,20 +701,7 @@ uno::Reference< io::XStream > OleEmbeddedObject::TryToRetrieveCachedVisualRepres
                                         m_aTempURL.clear();
                                     }
 
-#ifdef _WIN32
-                                    // retry to create the component after recovering
                                     GetRidOfComponent(&rGuard);
-
-                                    try
-                                    {
-                                        CreateOleComponentAndLoad_Impl();
-                                        m_aClassID = m_pOleComponent->GetCLSID(); // was not set during construction
-                                    }
-                                    catch( const cpo::uno::Exception& )
-                                    {
-                                        GetRidOfComponent(&rGuard);
-                                    }
-#endif
                                 }
 
                                 xResult = TryToRetrieveCachedVisualRepresentation_Impl( xStream, rGuard );
@@ -1003,6 +990,23 @@ void OleEmbeddedObject::CreateOleComponentAndLoad_Impl(
             throw cpo::uno::RuntimeException(); // TODO
 
         m_pOleComponent->LoadEmbeddedObject( m_aTempURL );
+    }
+}
+
+
+void OleEmbeddedObject::LoadOleComponent_Impl( osl::ResettableMutexGuard& rGuard )
+{
+    if ( m_pOleComponent || m_nObjectState != embed::EmbedStates::LOADED || !m_xObjectStream.is() )
+        return;
+
+    try
+    {
+        CreateOleComponentAndLoad_Impl();
+        m_aClassID = m_pOleComponent->GetCLSID(); // was not set during construction
+    }
+    catch( const cpo::uno::Exception& )
+    {
+        GetRidOfComponent(&rGuard);
     }
 }
 
@@ -1386,21 +1390,7 @@ void OleEmbeddedObject::setPersistentEntry(
         }
         else if ( bElExists )
         {
-            // load object from the stream
-            // after the loading the object can appear as a link
-            // will be detected by olecomponent
-            try
-            {
-                CreateOleComponentAndLoad_Impl();
-                m_aClassID = m_pOleComponent->GetCLSID(); // was not set during construction
-            }
-            catch( const cpo::uno::Exception& )
-            {
-                // TODO/LATER: detect classID of the object if possible
-                // means that the object inprocess server could not be successfully instantiated
-                GetRidOfComponent(&aGuard);
-            }
-
+            // TODO/LATER: detect classID of the object
             m_nObjectState = embed::EmbedStates::LOADED;
         }
         else

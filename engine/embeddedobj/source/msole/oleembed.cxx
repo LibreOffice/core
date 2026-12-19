@@ -52,6 +52,7 @@
 #include <comphelper/propertyvalue.hxx>
 #include <sal/log.hxx>
 #include <comphelper/diagnose_ex.hxx>
+#include <comphelper/embeddedobjectcontainer.hxx>
 #include <officecfg/Office/Common.hxx>
 
 #include <targetstatecontrol.hxx>
@@ -469,6 +470,12 @@ void OleEmbeddedObject::changeState( sal_Int32 nNewState )
         return;
 
 #ifdef _WIN32
+    if ( !m_pOleComponent
+         && ExecUnlocked([xParent = m_xParent]
+                         { return comphelper::getDocumentAllowsLinkUpdate(xParent).value_or(false); },
+                         aGuard) )
+        LoadOleComponent_Impl( aGuard );
+
     if ( m_pOleComponent )
     {
         if ( m_nTargetState != -1 )
@@ -513,10 +520,6 @@ void OleEmbeddedObject::changeState( sal_Int32 nNewState )
                 {
                     // if the target object is in loaded state and a different state is specified
                     // as a new one the object first must be switched to running state.
-
-                    // the component can exist already in nonrunning state
-                    // it can be created during loading to detect type of object
-                    CreateOleComponentAndLoad_Impl( m_pOleComponent );
 
                     SwitchComponentToRunningState_Impl(aGuard);
                     m_nObjectState = embed::EmbedStates::RUNNING;
@@ -850,6 +853,11 @@ void OleEmbeddedObject::doVerb( sal_Int32 nVerbID )
                                         static_cast< ::cppu::OWeakObject* >(this) );
 
 #ifdef _WIN32
+    // -9 asks for the view that needs no OLE component
+    if ( nVerbID != -9
+         && !officecfg::Office::Common::Security::Scripting::DisableActiveContent::get() )
+        LoadOleComponent_Impl( aGuard );
+
     if ( m_pOleComponent )
     {
         sal_Int32 nOldState = m_nObjectState;
