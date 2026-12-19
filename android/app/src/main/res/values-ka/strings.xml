@@ -34,4 +34,10 @@
     <string name="no_items">ელემენტების გარეშე</string>
     <string name="share_via">გაზიარება გავლით</string>
     <string name="remote_server">დაშორებული სერვერი</string>
+    <string name="negative_im_sure">დარწმუნებული ვარ</string>
+    <string name="user_name">მომხმარებლის სახელი</string>
+    <string name="sort_smallest">ჯერ ყველაზე პატარა</string>
+    <string name="pref_enable_chrome_debugger">Chrome-ის გამართვა</string>
+    <string name="pref_sort_title">ფაილების მიმდევრობა</string>
+    <string name="new_presentation">ახალი პრეზენტაცია</string>
 </resources>

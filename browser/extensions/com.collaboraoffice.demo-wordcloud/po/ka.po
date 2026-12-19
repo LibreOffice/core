@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: com.collaboraoffice.demo-wordcloud\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 18:34+0000\n"
-"PO-Revision-Date: 2026-12-18 11:24+0000\n"
+"PO-Revision-Date: 2026-12-19 09:55+0000\n"
 "Last-Translator: Temuri Doghonadze "
 "<norwayfun@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Georgian <https://hosted.weblate.org/projects/collabora-"
@@ -26,7 +26,7 @@ msgstr ""
 
 #: index.html:30
 msgid "Maximum words:"
-msgstr ""
+msgstr "მაქს. სიტყვები:"
 
 #: index.html:27
 msgid "Selection"
@@ -38,11 +38,11 @@ msgstr "წყარო:"
 
 #: index.html:26
 msgid "Whole document"
-msgstr ""
+msgstr "მთელი დოკუმენტი"
 
 #: manifest.json:name
 msgid "Word cloud"
-msgstr ""
+msgstr "სიტყვების ღრუბელი"
 
 #: index.html:167
 msgid "document is empty"
@@ -50,7 +50,7 @@ msgstr ""
 
 #: index.html:161
 msgid "gathering text..."
-msgstr ""
+msgstr "ტექსტის მოგროვება..."
 
 #: index.html:197
 msgid "inserted %1 word"

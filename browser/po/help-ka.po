@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 19:34+0200\n"
-"PO-Revision-Date: 2026-12-19 08:38+0000\n"
+"PO-Revision-Date: 2026-12-19 09:57+0000\n"
 "Last-Translator: Temuri Doghonadze "
 "<norwayfun@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Georgian <https://hosted.weblate.org/projects/collabora-"
@@ -67,7 +67,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:20-38
 msgid "Paste special"
-msgstr ""
+msgstr "სპეციალური ჩასმა"
 
 #: html/cool-help.html%2Bdiv.div.table.tr.td:20-78
 msgid ""
@@ -184,7 +184,7 @@ msgstr "ხაზგასმა"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:42-70
 msgid "Double Underline"
-msgstr ""
+msgstr "ორმაგი ხაზგასმა"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:43-64
 msgid "Strikethrough"
@@ -212,11 +212,11 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:53-64
 msgid "Align Left"
-msgstr ""
+msgstr "მარცხნივ სწორება"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:54-65
 msgid "Align Right"
-msgstr ""
+msgstr "მარჯვნივ სწორება"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:55-65
 msgid "Justify"
@@ -335,7 +335,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:72-89
 msgid "Arrow Right"
-msgstr ""
+msgstr "ისარი მარჯვნივ"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:73-38
 msgid "Move cursor with selection to the right"
@@ -374,7 +374,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:76-88
 msgid "Arrow Up"
-msgstr ""
+msgstr "ისარი ზემოთ"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:77-38
 msgid "Select lines in upwards direction"
@@ -413,7 +413,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:80-90
 msgid "Arrow Down"
-msgstr ""
+msgstr "ისარი ქვემოთ"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:81-38
 msgid "Select lines in downwards direction"
@@ -1105,7 +1105,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:185-38
 msgid "Display comment"
-msgstr ""
+msgstr "კომენტარის ჩვენება"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:185-80
 msgid ""
@@ -1157,7 +1157,7 @@ msgstr "ჩასმა"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:204-38
 msgid "Insert date"
-msgstr ""
+msgstr "თარიღის ჩასმა"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:204-76
 msgid ""
@@ -1285,7 +1285,7 @@ msgstr "ფორმულები"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:353-13
 msgid "Formatting spreadsheets"
-msgstr ""
+msgstr "ელცხრილების დაფორმატება"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:355-13
 msgid "Spreadsheets"
@@ -1309,7 +1309,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:361-13
 msgid "Text documents"
-msgstr ""
+msgstr "ტექსტური დოკუმენტები"
 
 #: html/cool-help.html%2Bdiv.nav.ul.li:363-13
 msgid "<span class=\"productname\">{productname}</span> presentations"
@@ -1424,7 +1424,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.ul.li:420-7
 msgid "Search backwards"
-msgstr ""
+msgstr "უკან ძებნა"
 
 #: html/cool-help.html%2Bdiv.div.div.ul.li:421-7
 msgid "Search forward"
@@ -1679,7 +1679,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.h4:516-5
 msgid "Adding charts"
-msgstr ""
+msgstr "დიაგრამების დამატება"
 
 #: html/cool-help.html%2Bdiv.div.div.p:517-5
 msgid ""
@@ -2038,7 +2038,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.h3:632-5
 msgid "Formatting text"
-msgstr ""
+msgstr "მიმდინარეობს ტექსტის დაფორმატება"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:634-5
 msgid ""
@@ -2083,7 +2083,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.div.h4:646-5
 msgid "Handling Tables"
-msgstr ""
+msgstr "ცხრილებთან მუშაობა"
 
 #: html/cool-help.html%2Bdiv.div.div.div.p:647-5
 msgid ""

@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 19:34+0100\n"
-"PO-Revision-Date: 2026-12-19 08:38+0000\n"
+"PO-Revision-Date: 2026-12-19 09:56+0000\n"
 "Last-Translator: Temuri Doghonadze "
 "<norwayfun@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Georgian <https://hosted.weblate.org/projects/collabora-"
@@ -508,7 +508,7 @@ msgstr "შეცდომა"
 
 #: admin/src/AdminSocketServerAudit.js:125
 msgid "Learn more"
-msgstr ""
+msgstr "გაიგეთ მეტი"
 
 #: admin/src/AdminSocketSettings.js:46
 msgid "Are you sure you want to shut down the server?"
@@ -590,7 +590,7 @@ msgstr "მომწოდებელი"
 #: admin/src/integrator/AdminIntegratorSettings.ts:5124
 #: admin/src/integrator/AdminIntegratorSettings.ts:5485
 msgid "API key"
-msgstr ""
+msgstr "API-ის გასაღები"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:829
 #: admin/src/integrator/AdminIntegratorSettings.ts:834
@@ -608,11 +608,11 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:836
 msgid "Request timeout"
-msgstr ""
+msgstr "მოთხოვნის მოლოდინის ვადა ამოიწურა"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:839
 msgid "Client ID"
-msgstr ""
+msgstr "კლიენტის ID"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:840
 msgid "Secret"
@@ -779,7 +779,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:879
 msgid "Tile pages"
-msgstr ""
+msgstr "გვერდების დალაგება მოზაიკურად"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:880
 msgid "Booklet"
@@ -860,7 +860,7 @@ msgstr "ფონი"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:896
 msgid "Print Black"
-msgstr ""
+msgstr "შავის დაბეჭდვა"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:897
 msgid "Hidden text"
@@ -938,7 +938,7 @@ msgstr "ავტოტექსტის ატვირთვა"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1750
 msgid "Custom dictionaries"
-msgstr ""
+msgstr "მომხმარებლის ლექსიკონები"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:1752
 msgid ""
@@ -1038,7 +1038,7 @@ msgstr ""
 #: admin/src/integrator/AdminIntegratorSettings.ts:2202
 #: admin/src/integrator/AdminIntegratorSettings.ts:5834
 msgid "Zoom Behaviour"
-msgstr ""
+msgstr "გადიდების ქცევა"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:2371
 msgid ""
@@ -1170,7 +1170,7 @@ msgstr ""
 #: src/control/Control.VersionHistory.js:29
 #: src/control/Control.VersionHistory.js:30
 msgid "Version History"
-msgstr ""
+msgstr "ვერსიის ისტორია"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:3510
 msgid ""
@@ -1498,7 +1498,7 @@ msgstr "არქაული სიტყვები"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5223
 msgid "Regional words"
-msgstr ""
+msgstr "დიალექტური სიტყვები"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5224
 msgid "Colloquial and vulgar words"
@@ -1506,7 +1506,7 @@ msgstr ""
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5225
 msgid "Filler words"
-msgstr ""
+msgstr "შემვსები სიტყვები"
 
 #: admin/src/integrator/AdminIntegratorSettings.ts:5226
 msgid "Offensive wording"
@@ -1634,7 +1634,7 @@ msgstr ""
 
 #: admin/src/integrator/WordBook.ts:132
 msgid "Loading Wordbook..."
-msgstr ""
+msgstr "სიტყვების წიგნის ჩატვირთვა..."
 
 #: admin/src/integrator/WordBook.ts:333
 msgid "Type to add a word"
@@ -1869,7 +1869,7 @@ msgstr "მარჯვნივ"
 
 #: src/app/HandleGroups.ts:2121
 msgid "Bottom Left"
-msgstr ""
+msgstr "ქვედა მარცხენა"
 
 #: src/app/HandleGroups.ts:2122
 msgid "Bottom"
@@ -1930,7 +1930,7 @@ msgstr ""
 
 #: src/app/HandleGroups.ts:3210
 msgid "Split Path"
-msgstr ""
+msgstr "ბილიკის დაყოფა"
 
 #: src/app/HandleGroups.ts:3824
 msgid "Motion Path"
@@ -1994,7 +1994,7 @@ msgstr ""
 
 #: src/app/TableStylesService.ts:362
 msgid "Duplicate Style"
-msgstr ""
+msgstr "სტილის დუბლირება"
 
 #: src/app/Util.ts:328
 msgid "%n year"
@@ -2087,11 +2087,11 @@ msgstr "კომენტარის ჩასწორება"
 
 #: src/canvas/sections/CommentSection.ts:46
 msgid "Reply comment"
-msgstr ""
+msgstr "გამოხმაურება კომენტარზე"
 
 #: src/canvas/sections/CommentSection.ts:47
 msgid "Open menu"
-msgstr ""
+msgstr "მენიუს გახსნა"
 
 #: src/canvas/sections/CommentSection.ts:216
 #: src/canvas/sections/CommentSection.ts:787
@@ -2317,7 +2317,7 @@ msgstr ""
 
 #: src/control/CalcNotifications.ts:65
 msgid "Find First"
-msgstr ""
+msgstr "პირველის პოვნა"
 
 #: src/control/ColorPicker.ts:269
 msgid "No color"
@@ -2364,7 +2364,7 @@ msgstr ""
 #: src/control/Control.AddressInputField.ts:72
 #: src/control/Control.AddressInputField.ts:124
 msgid "Name Box"
-msgstr ""
+msgstr "სახელის ველი"
 
 #: src/control/Control.AIChatSidebar.ts:173
 msgid "Make it more concise"
@@ -2406,7 +2406,7 @@ msgstr "ყოველდღიური"
 #. TRANSLATORS: such as "Formal" or a name that the user typed
 #: src/control/Control.AIChatSidebar.ts:352
 msgid "{0} tone"
-msgstr ""
+msgstr "{0} ტონი"
 
 #: src/control/Control.AIChatSidebar.ts:468
 msgid "Best"
@@ -2433,7 +2433,7 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:586
 msgid "Your message"
-msgstr ""
+msgstr "თქვენი შეტყობინება"
 
 #: src/control/Control.AIChatSidebar.ts:587
 msgid "Action requiring approval"
@@ -2556,7 +2556,7 @@ msgstr "შეტყობინების შეყვანა"
 
 #: src/control/Control.AIChatSidebar.ts:1114
 msgid "Stop generating"
-msgstr ""
+msgstr "გენერაციის გაჩერება"
 
 #: src/control/Control.AIChatSidebar.ts:1115
 msgid "Send message"
@@ -2704,7 +2704,7 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:1478
 msgid "Prompt name"
-msgstr ""
+msgstr "მოთხოვნის სახელი"
 
 #: src/control/Control.AIChatSidebar.ts:1483
 msgid "What should AI do with the selected text?"
@@ -2747,7 +2747,7 @@ msgstr ""
 
 #: src/control/Control.AIChatSidebar.ts:2060
 msgid "Use icon"
-msgstr ""
+msgstr "ხატულას გამოყენება"
 
 #: src/control/Control.AIChatSidebar.ts:2070
 msgid "Pick another emoji"
@@ -3197,7 +3197,7 @@ msgstr "უარყოფა"
 
 #: src/control/Control.AIChatSidebar.ts:3547
 msgid "Reject action"
-msgstr ""
+msgstr "ქმედების უარყოფა"
 
 #: src/control/Control.AIChatSidebar.ts:3563
 #: src/control/CrashReportPrompt.ts:98
@@ -3406,7 +3406,7 @@ msgstr "შუალედი"
 
 #: src/control/Control.AIChatSidebar.ts:4804
 msgid "errors in"
-msgstr ""
+msgstr "შეცდომები სად"
 
 #: src/control/Control.AIChatSidebar.ts:4807
 msgid "only partially scanned"
@@ -3688,7 +3688,7 @@ msgstr ""
 #: src/control/Control.CleanupSidebar.ts:562
 #: src/control/Control.PartsPreview.js:1074 src/slideimport/SlideLinks.ts:1265
 msgid "Slide %1"
-msgstr ""
+msgstr "სლაიდი %1"
 
 #: src/control/Control.CleanupSidebar.ts:563
 msgid "Slide %1, image %2"
@@ -3716,7 +3716,7 @@ msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:592
 msgid "%1 DPI"
-msgstr ""
+msgstr "%1 DPI"
 
 #: src/control/Control.CleanupSidebar.ts:594
 msgid "%1 at %2 DPI"
@@ -3761,7 +3761,7 @@ msgstr ""
 
 #: src/control/Control.CleanupSidebar.ts:700
 msgid "Preparing cleanup..."
-msgstr ""
+msgstr "მოსუფთავების მომზადება..."
 
 #: src/control/Control.CleanupSidebar.ts:702
 msgid "Cleaning up..."
@@ -4057,7 +4057,7 @@ msgstr "რეჟიმი"
 
 #: src/control/Control.BackstageView.ts:1514
 msgid "View Only"
-msgstr ""
+msgstr "მხოლოდ, ნახვა"
 
 #: src/control/Control.BackstageView.ts:1521
 msgid "File Name"
@@ -4073,7 +4073,7 @@ msgstr "ცარიელი პრეზენტაცია"
 
 #: src/control/Control.BackstageView.ts:1637
 msgid "Blank Drawing"
-msgstr ""
+msgstr "ცარიელი ნახაზი"
 
 #: src/control/Control.BackstageView.ts:1642
 msgid "Blank Document"
@@ -4085,7 +4085,7 @@ msgstr "უსახელო"
 
 #: src/control/backstage/Common.tsx:48
 msgid "Loading templates…"
-msgstr ""
+msgstr "შაბლონების ჩატვირთვა…"
 
 #: src/control/backstage/Common.tsx:74
 msgid "Recently opened documents will appear here"
@@ -4163,7 +4163,7 @@ msgstr "დოკუმენტის შაბლონი"
 
 #: src/control/backstage/MyTemplatesView.tsx:76
 msgid "Spreadsheet template"
-msgstr ""
+msgstr "ელცხრილის შაბლონი"
 
 #: src/control/backstage/MyTemplatesView.tsx:77
 msgid "Presentation template"
@@ -4185,7 +4185,7 @@ msgstr "მართვა"
 #: src/control/backstage/MyTemplatesView.tsx:168
 #: src/control/backstage/MyTemplatesView.tsx:329
 msgid "Add template"
-msgstr ""
+msgstr "შაბლონის დამატება"
 
 #: src/control/backstage/MyTemplatesView.tsx:155
 #: src/control/backstage/MyTemplatesView.tsx:156
@@ -4459,7 +4459,7 @@ msgstr ""
 
 #: src/control/SignInPage.tsx:52
 msgid "Sign in"
-msgstr ""
+msgstr "სისტემაში შესვლა"
 
 #: src/control/SignInPage.tsx:72
 msgid "Your sign-in has expired"
@@ -4572,7 +4572,7 @@ msgstr ""
 
 #: src/control/onboarding/OnboardingSteps.ts:93
 msgid "The sidebar"
-msgstr ""
+msgstr "გვერდითი პანელი"
 
 #: src/control/onboarding/OnboardingSteps.ts:95
 msgid ""
@@ -4810,7 +4810,7 @@ msgstr "ბოლო ქმედების გაუქმება"
 
 #: src/control/Control.DownloadProgress.js:43
 msgid "Download Selection"
-msgstr ""
+msgstr "მონიშნულის გადმოწერა"
 
 #: src/control/Control.DownloadProgress.js:48
 msgid ""
@@ -5273,7 +5273,7 @@ msgstr "კვადრატი"
 
 #: src/control/Control.JSDialogBuilder.js:460
 msgid "Fixed size"
-msgstr ""
+msgstr "ფიქსირებული ზომა"
 
 #: src/control/Control.JSDialogBuilder.js:1264
 msgid "From"
@@ -5566,7 +5566,7 @@ msgstr ""
 #: src/control/Notebookbar.WriterReferencesTab.ts:279
 #: src/control/Control.Zotero.js:1542
 msgid "Unlink Citations"
-msgstr ""
+msgstr "ციტატების მიბმის მოხსნა"
 
 #: src/control/Control.Menubar.ts:404
 #: src/control/Notebookbar.WriterReferencesTab.ts:296
@@ -5639,7 +5639,7 @@ msgstr ""
 #: src/control/Control.Menubar.ts:1384 src/control/Control.Menubar.ts:1462
 #: src/control/Control.NotebookbarWriter.js:608
 msgid "Send Feedback"
-msgstr ""
+msgstr "უკუკავშირის გაგზავნა"
 
 #: src/control/Control.Menubar.ts:494 src/control/Control.Menubar.ts:715
 #: src/control/Control.Menubar.ts:889 src/control/Control.Menubar.ts:1216
@@ -5666,7 +5666,7 @@ msgstr ""
 #: src/control/Control.Menubar.ts:518
 #: src/control/Control.NotebookbarBuilder.js:447
 msgid "Notes Pages"
-msgstr ""
+msgstr "შენიშვნის გვერდები"
 
 #: src/control/Control.Menubar.ts:554
 #: src/control/Control.NotebookbarImpress.js:839
@@ -5707,7 +5707,7 @@ msgstr "აუდიო..."
 
 #: src/control/Control.Menubar.ts:580
 msgid "Background Video..."
-msgstr ""
+msgstr "ფონური ვიდეო..."
 
 #: src/control/Control.Menubar.ts:622 src/control/Control.Menubar.ts:817
 #: src/control/Control.NotebookbarDraw.js:1425
@@ -5747,7 +5747,7 @@ msgstr ""
 #: src/control/Control.Menubar.ts:911 src/control/Control.TopToolbar.js:192
 #: src/control/jsdialog/Definitions.Menu.ts:1615
 msgid "Active Sheet"
-msgstr ""
+msgstr "აქტიური ფურცელი"
 
 #: src/control/Control.Menubar.ts:970
 #: src/control/Control.NotebookbarCalc.js:1613
@@ -5776,7 +5776,7 @@ msgstr ""
 #: src/control/Control.Menubar.ts:1072
 #: src/control/jsdialog/Definitions.Menu.ts:1980
 msgid "Values between..."
-msgstr ""
+msgstr "მნიშვნელობები შუალედიდან..."
 
 #: src/control/Control.Menubar.ts:1073
 #: src/control/jsdialog/Definitions.Menu.ts:1984
@@ -6078,7 +6078,7 @@ msgstr ""
 #: src/control/Notebookbar.CalcTableTab.ts:45
 #: src/control/Notebookbar.TableDesignTabBase.ts:54
 msgid "Table Design"
-msgstr ""
+msgstr "ცხრილის დიზაინი"
 
 #: src/control/Notebookbar.CalcTableTab.ts:105
 msgid "Tools"
@@ -6121,7 +6121,7 @@ msgstr ""
 
 #: src/control/Notebookbar.CalcTableTab.ts:317
 msgid "Filter Buttons"
-msgstr ""
+msgstr "ფილტრის ღილაკები"
 
 #: src/control/Notebookbar.ImpressAnimationTab.ts:24
 #: src/slideshow/engine/SlideShowHandler.ts:410
@@ -6138,7 +6138,7 @@ msgstr "ატანა"
 
 #: src/control/Notebookbar.ImpressAnimationTab.ts:75
 msgid "Move Down"
-msgstr ""
+msgstr "ჩამოტანა"
 
 #: src/control/Notebookbar.ImpressAnimationTab.ts:105
 msgid "Category"
@@ -6503,7 +6503,7 @@ msgstr "ლოგიკური მნიშვნელობა"
 
 #: src/control/Control.NotebookbarCalc.js:873
 msgid "Number Format"
-msgstr ""
+msgstr "რიცხვის ფორმატი"
 
 #: src/control/Control.NotebookbarCalc.js:946
 msgid "Cells"
@@ -6536,7 +6536,7 @@ msgstr "მწკრივის სიმაღლე"
 
 #: src/control/Control.NotebookbarCalc.js:1279
 msgid "Column Width"
-msgstr ""
+msgstr "სვეტის სიგანე"
 
 #: src/control/Control.NotebookbarCalc.js:1299
 msgid "Insert Rows Above"
@@ -6548,7 +6548,7 @@ msgstr ""
 
 #: src/control/Control.NotebookbarCalc.js:1313
 msgid "Delete Rows"
-msgstr ""
+msgstr "მწკრივების წაშლა"
 
 #: src/control/Control.NotebookbarCalc.js:1325
 msgid "Insert Columns Before"
@@ -6781,7 +6781,7 @@ msgstr "დაცვა"
 
 #: src/control/Control.NotebookbarCalc.js:3024
 msgid "Format Cells"
-msgstr ""
+msgstr "უჯრედების დაფორმატება"
 
 #: src/control/Control.NotebookbarCalc.js:3084
 #: src/control/Control.NotebookbarImpress.js:2099
@@ -6976,12 +6976,12 @@ msgstr "სლაიდის ზომა"
 
 #: src/control/Control.NotebookbarImpress.js:2178
 msgid "Background Image"
-msgstr ""
+msgstr "ფონის გამოსახულება"
 
 #: src/control/Control.NotebookbarImpress.js:3080
 #: src/control/jsdialog/Control.ContextMenu.ts:594
 msgid "Edit Points"
-msgstr ""
+msgstr "წერტილების ჩასწორება"
 
 #: src/control/Control.NotebookbarImpress.js:3090
 msgid "Connector Entry Points"
@@ -7009,7 +7009,7 @@ msgstr "გვერდითი პანელის გადამოწმ�
 
 #: src/control/Control.NotebookbarWriter.js:662
 msgid "Validate Dialog"
-msgstr ""
+msgstr "გადამოწმების დიალოგი"
 
 #: src/control/Control.NotebookbarWriter.js:1056
 #: src/control/Control.Zotero.js:829
@@ -7043,7 +7043,7 @@ msgstr "თოლია"
 
 #: src/control/Control.NotebookbarWriter.js:1774
 msgid "Page Width"
-msgstr ""
+msgstr "გვერდის სიგანე"
 
 #: src/control/Control.NotebookbarWriter.js:2377
 msgid "Spellcheck"
@@ -7249,7 +7249,7 @@ msgstr ""
 #: src/control/Control.PartsPreview.js:2264
 #: src/control/Control.PartsPreview.js:2531
 msgid "Rename Section"
-msgstr ""
+msgstr "სექციის სახელის გადარქმევა"
 
 #: src/control/Control.PartsPreview.js:2271
 msgid "Remove Section"
@@ -7519,7 +7519,7 @@ msgstr ""
 
 #: src/control/Control.SlideImportPane.tsx:1430
 msgid "Add presentation…"
-msgstr ""
+msgstr "პრეზენტაციის დამატება…"
 
 #: src/control/Control.SlideImportPane.tsx:1445
 msgid "No presentations yet"
@@ -8283,7 +8283,7 @@ msgstr "ფურცლის კოპირება..."
 
 #: src/control/Control.Tabs.js:377
 msgid "{0}, protected"
-msgstr ""
+msgstr "{0}, დაცულია"
 
 #: src/control/Control.Tabs.js:722
 msgid "Are you sure you want to delete sheet, {sheet}?"
@@ -8506,7 +8506,7 @@ msgstr ""
 
 #: src/control/Control.Zotero.js:529
 msgid "Group Libraries"
-msgstr ""
+msgstr "ჯგუფის ბიბლიოთეკები"
 
 #: src/control/Control.Zotero.js:764
 msgid "Failed to load groups"
@@ -8940,7 +8940,7 @@ msgstr "მონიშნულის გაფართოება"
 
 #: src/control/Styles.js:45
 msgid "Adding selection"
-msgstr ""
+msgstr "მონიშნულის დამატება"
 
 #: src/control/Styles.js:46
 msgid "Block selection"
@@ -9030,7 +9030,7 @@ msgstr ""
 
 #: src/control/jsdialog/Control.ContextMenu.ts:734
 msgid "Copy Cells"
-msgstr ""
+msgstr "უჯრედების კოპირება"
 
 #: src/control/jsdialog/Control.ContextMenu.ts:743
 msgid "Fill Series"
@@ -9203,7 +9203,7 @@ msgstr ""
 
 #: src/control/jsdialog/Definitions.Menu.ts:1797
 msgid "Record Camera..."
-msgstr ""
+msgstr "კამერიდან ჩაწერა..."
 
 #: src/control/jsdialog/Definitions.Menu.ts:1804
 msgid "Record Audio..."
@@ -9247,7 +9247,7 @@ msgstr ""
 
 #: src/control/jsdialog/Definitions.Menu.ts:1917
 msgid "All users"
-msgstr ""
+msgstr "ყველა მომხმარებელი"
 
 #: src/control/jsdialog/Definitions.Menu.ts:1965
 msgid "Highlight cells with"
@@ -9259,7 +9259,7 @@ msgstr ""
 
 #: src/control/jsdialog/Definitions.Menu.ts:2032
 msgid "Color Scale"
-msgstr ""
+msgstr "ფერის შკალები"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2037
 msgid "Data Bar"
@@ -9271,7 +9271,7 @@ msgstr ""
 
 #: src/control/jsdialog/Definitions.Menu.ts:2059
 msgid "No Borders"
-msgstr ""
+msgstr "საზღვრების გარეშე"
 
 #: src/control/jsdialog/Definitions.Menu.ts:2065
 msgid "Left Border"
@@ -9430,11 +9430,11 @@ msgstr "შენიშვნის ჩასმა"
 
 #: src/control/jsdialog/Widget.ColorPicker.ts:36
 msgid "Dark 1"
-msgstr ""
+msgstr "მუქი 1"
 
 #: src/control/jsdialog/Widget.ColorPicker.ts:37
 msgid "Light 1"
-msgstr ""
+msgstr "ღია 1"
 
 #: src/control/jsdialog/Widget.ColorPicker.ts:38
 msgid "Dark 2"
@@ -9593,7 +9593,7 @@ msgstr ""
 
 #: src/control/jsdialog/Widget.PageMarginEntry.ts:205
 msgid "Right: {right}"
-msgstr ""
+msgstr "მარჯვენა: {right}"
 
 #: src/control/jsdialog/Widget.PageMarginEntry.ts:229
 msgid "Custom Margins…"
@@ -9661,7 +9661,7 @@ msgstr "მონიშნული"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:73
 msgid "Master Slide"
-msgstr ""
+msgstr "მთავარი სლაიდი"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:75
 msgid "Position"
@@ -9731,7 +9731,7 @@ msgstr ""
 
 #: src/control/jsdialog/Widget.PushButton.ts:19
 msgid "Select range"
-msgstr ""
+msgstr "შუალედის არჩევა"
 
 #: src/control/jsdialog/Widget.ProgressDots.tsx:53
 msgid "Step %1 of %2"
@@ -9771,7 +9771,7 @@ msgstr ""
 
 #: src/control/jsdialog/Widget.TreeView.ts:2854
 msgid "Search items"
-msgstr ""
+msgstr "ელემენტების ძებნა"
 
 #: src/app/Socket.ts:380
 msgid "Oops, there is a problem connecting to {productname}: "
@@ -9892,7 +9892,7 @@ msgstr ""
 
 #: src/app/Socket.ts:3230 src/app/Socket.ts:3241
 msgid "Missing Fonts"
-msgstr ""
+msgstr "ნაკლული ფონტები"
 
 #: src/app/Socket.ts:3274
 msgid "Someone"
@@ -10272,7 +10272,7 @@ msgstr "სვეტი {0}"
 
 #: src/layer/marker/A11yTextInput.js:2246
 msgid "Editing activated. "
-msgstr ""
+msgstr "ჩასწორება გააქტიურდა. "
 
 #: src/layer/marker/A11yTextInput.js:2280
 msgid "Has text: "
@@ -10519,7 +10519,7 @@ msgstr ""
 
 #: src/map/handler/Map.Print.js:44
 msgid "Print dialog"
-msgstr ""
+msgstr "ბეჭდვის დიალოგი"
 
 #: src/map/handler/Map.SlideShow.js:59
 #: src/slideshow/SlideShowPresenter.ts:1647
@@ -10546,7 +10546,7 @@ msgstr ""
 
 #: src/map/handler/Map.SlideShow.js:180
 msgid "Windowed Presentation: "
-msgstr ""
+msgstr "პრეზენტაცია ფანჯარაში: "
 
 #: src/map/handler/Map.SlideShow.js:210
 #: src/slideshow/SlideShowPresenter.ts:1296
@@ -10600,7 +10600,7 @@ msgstr ""
 
 #: src/map/handler/Map.WOPI.js:357
 msgid "Compare Document..."
-msgstr ""
+msgstr "დოკუმენტის შედარება..."
 
 #: src/map/handler/Map.WOPI.js:971
 msgid "File name should contain an extension."
@@ -10649,7 +10649,7 @@ msgstr ""
 
 #: src/slideshow/engine/SlideShowHandler.ts:124
 msgid "Last Slide"
-msgstr ""
+msgstr "ბოლო სლაიდი"
 
 #: src/slideshow/engine/SlideShowHandler.ts:125
 #: src/slideshow/SlideShowPresenter.ts:1057
@@ -10809,7 +10809,7 @@ msgstr "თანამედროვე სტილი"
 
 #: templates/templates.js:66 templates/templates.js:70
 msgid "Simple Style"
-msgstr ""
+msgstr "მარტივი სტილი"
 
 #: templates/templates.js:76 templates/templates.js:80
 msgid "Beehive"
