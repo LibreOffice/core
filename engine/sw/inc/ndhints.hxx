@@ -58,9 +58,12 @@ struct CompareSwpHtEnd
     bool operator()( const SwTextAttr* lhs, const SwTextAttr* rhs ) const;
 };
 typedef std::pair<sal_Int32, sal_Int32> WhichStartPair;
+struct WhichStartEnd { sal_uInt16 nWhich; sal_Int32 nStartPos; sal_Int32 nEndPos; };
 struct CompareSwpHtWhichStart
 {
     bool operator()( const SwTextAttr* lhs, const sal_uInt16 nWhich ) const;
+    bool operator()( const SwTextAttr* lhs, const WhichStartEnd& ) const;
+    bool operator()( const WhichStartEnd&, const SwTextAttr* lhs ) const;
     bool operator()( const SwTextAttr* lhs, const SwTextAttr* rhs ) const;
     // used when we sort only a partial range of the map
     bool operator()( const SwTextAttr* lhs, const WhichStartPair nWhich ) const;
@@ -169,6 +172,8 @@ public:
     }
 
     size_t GetFirstPosSortedByWhichAndStart(sal_uInt16 nWhich) const;
+    /// Find the last entry which has the same [which, startPos, endPos]
+    const SwTextAttr* GetLastSortedByWhichAndStart(sal_uInt16 nWhich, sal_Int32 nStartPos, sal_Int32 nEndPos) const;
     SwTextAttr * GetSortedByWhichAndStart( size_t nPos ) const
     {
         assert( !(nPos != 0 && m_WhichMapNeedsSortingRange.first.first != SAL_MAX_INT32) && "going to trigger a resort in the middle of an iteration, that's bad" );

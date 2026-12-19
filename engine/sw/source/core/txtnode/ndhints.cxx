@@ -96,6 +96,30 @@ bool CompareSwpHtWhichStart::operator()( const SwTextAttr* lhs, const sal_uInt16
 {
     return lhs->Which() < nWhich;
 }
+bool CompareSwpHtWhichStart::operator()( const SwTextAttr* lhs, const WhichStartEnd& rhs ) const
+{
+    if (lhs->Which() < rhs.nWhich)
+        return true;
+    if (lhs->Which() > rhs.nWhich)
+        return false;
+    if (lhs->GetStart() < rhs.nStartPos)
+        return true;
+    if (lhs->GetStart() > rhs.nStartPos)
+        return false;
+    return lhs->GetAnyEnd() > rhs.nEndPos;
+}
+bool CompareSwpHtWhichStart::operator()( const WhichStartEnd& lhs, const SwTextAttr* rhs ) const
+{
+    if (lhs.nWhich < rhs->Which())
+        return true;
+    if (lhs.nWhich > rhs->Which())
+        return false;
+    if (lhs.nStartPos < rhs->GetStart())
+        return true;
+    if (lhs.nStartPos > rhs->GetStart())
+        return false;
+    return lhs.nEndPos > rhs->GetAnyEnd();
+}
 bool CompareSwpHtWhichStart::operator()( const SwTextAttr* lhs, const SwTextAttr* rhs ) const
 {
     const SwTextAttr &rHt1 = *lhs;
@@ -515,6 +539,20 @@ size_t SwpHints::GetFirstPosSortedByWhichAndStart( sal_uInt16 nWhich ) const
     if ( it == m_HintsByWhichAndStart.end() )
         return SAL_MAX_SIZE;
     return it - m_HintsByWhichAndStart.begin();
+}
+
+/// Find the last entry which has the same [which, startPos, endPos]
+const SwTextAttr* SwpHints::GetLastSortedByWhichAndStart( sal_uInt16 nWhich, sal_Int32 nStartPos, sal_Int32 nEndPos ) const
+{
+    if (m_WhichMapNeedsSortingRange.first.first != SAL_MAX_INT32)
+        ResortWhichMap();
+    WhichStartEnd aTmp{nWhich, nStartPos, nEndPos};
+    auto [itFirst, itLast] = std::equal_range(m_HintsByWhichAndStart.begin(), m_HintsByWhichAndStart.end(), aTmp, CompareSwpHtWhichStart());
+    if (itFirst == itLast || itFirst == m_HintsByWhichAndStart.end()) // no matching elements found
+        return nullptr;
+    // return last element in matching range
+    --itLast;
+    return *itLast;
 }
 
 int SwpHints::GetLastPosSortedByEnd( sal_Int32 nEndPos ) const

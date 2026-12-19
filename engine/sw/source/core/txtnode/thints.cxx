@@ -3081,25 +3081,11 @@ static void lcl_CheckSortNumber( const SwpHints& rHints, SwTextCharFormat& rNewC
     const sal_Int32 nHtEnd   = *rNewCharFormat.GetEnd();
     sal_uInt16 nSortNumber = 0;
 
-    for ( size_t i = 0; i < rHints.Count(); ++i )
-    {
-        const SwTextAttr* pOtherHt = rHints.Get(i);
-
-        const sal_Int32 nOtherStart = pOtherHt->GetStart();
-
-        if ( nOtherStart > nHtStart )
-            break;
-
-        if ( RES_TXTATR_CHARFMT == pOtherHt->Which() )
-        {
-            const sal_Int32 nOtherEnd = *pOtherHt->End();
-
-            if ( nOtherStart == nHtStart && nOtherEnd == nHtEnd )
-            {
-                nSortNumber = static_txtattr_cast<const SwTextCharFormat*>(pOtherHt)->GetSortNumber() + 1;
-            }
-        }
-    }
+    // We walk this in reverse, because the hints are sorted also by sort-number, so
+    // the last one we find will have the greatest sort-number.
+    const SwTextAttr *const pOtherHt = rHints.GetLastSortedByWhichAndStart(RES_TXTATR_CHARFMT, nHtStart, nHtEnd);
+    if (pOtherHt)
+        nSortNumber = static_txtattr_cast<const SwTextCharFormat*>(pOtherHt)->GetSortNumber() + 1;
 
     if ( nSortNumber > 0 )
         rNewCharFormat.SetSortNumber( nSortNumber );
