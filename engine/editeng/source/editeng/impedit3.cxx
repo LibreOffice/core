@@ -261,7 +261,7 @@ void ImpEditEngine::FormatFullDoc()
 tools::Long ImpEditEngine::FormatParagraphs(o3tl::sorted_vector<sal_Int32>& aRepaintParagraphList, bool bIsScaling)
 {
     sal_Int32 nParaCount = GetParaPortions().Count();
-    tools::Long nY = 0, nResult = 0;
+    tools::Long nY = 0;
     bool bGrow = false;
 
     for (sal_Int32 nParagraph = 0; nParagraph < nParaCount; nParagraph++)
@@ -302,8 +302,20 @@ tools::Long ImpEditEngine::FormatParagraphs(o3tl::sorted_vector<sal_Int32>& aRep
             aRepaintParagraphList.insert(nParagraph);
         }
         nY += rParaPortion.GetHeight();
-        if (!isInEmptyClusterAtTheEnd(rParaPortion, bIsScaling))
-            nResult = nY; // The total height excluding trailing blank paragraphs
+    }
+
+    // The total height excluding trailing blank paragraphs
+    tools::Long nResult = nY;
+    for (sal_Int32 nParagraph = nParaCount - 1; nParagraph > 0; --nParagraph)
+    {
+        ParaPortion& rParaPortion = GetParaPortions().getRef(nParagraph);
+        if (!rParaPortion.IsEmpty())
+            break;
+        // An empty numbered paragraph counts as content, except when scaling
+        if (!bIsScaling && mpEditEngine->GetOwner() != nullptr
+            && mpEditEngine->GetNumberingDepth(nParagraph) >= 0)
+            break;
+        nResult -= rParaPortion.GetHeight();
     }
     return nResult;
 }
@@ -616,7 +628,7 @@ tools::Long ImpEditEngine::GetUncountedSpaceBelowLastLine(bool bLeaveOutEmptyAtE
     const sal_Int32 nLast = rPortions.lastIndex();
     if (nLast < 0)
         return 0;
-    if (bLeaveOutEmptyAtEnd && isInEmptyClusterAtTheEnd(rPortions.getRef(nLast), true))
+    if (bLeaveOutEmptyAtEnd && nLast > 0 && GetParaPortions().getRef(nLast).IsEmpty())
         return 0;
 
     const EditLineList& rLines = rPortions.getRef(nLast).GetLines();

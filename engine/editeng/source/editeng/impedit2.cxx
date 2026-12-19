@@ -5040,31 +5040,6 @@ tools::Long ImpEditEngine::GetXPos(ParaPortion const& rParaPortion, EditLine con
     return nX;
 }
 
-/** Is true if paragraph is in the empty cluster of paragraphs at the end */
-bool ImpEditEngine::isInEmptyClusterAtTheEnd(const ParaPortion& rPortion, bool bIsScaling)
-{
-    sal_Int32 nPortion = GetParaPortions().GetPos(&rPortion);
-
-    auto& rParagraphs = GetParaPortions();
-    if (rParagraphs.Count() <= 0)
-        return false;
-
-    sal_Int32 nCurrent = rParagraphs.lastIndex();
-
-    while (nCurrent > 0 && rParagraphs.getRef(nCurrent).IsEmpty())
-    {
-        if (nCurrent == nPortion)
-        {
-            if (!bIsScaling && mpEditEngine->GetOwner() != nullptr)
-                return mpEditEngine->GetNumberingDepth(nCurrent) < 0;
-            else
-                return true;
-        }
-        nCurrent--;
-    }
-    return false;
-}
-
 void ImpEditEngine::CalcHeight(ParaPortion& rPortion)
 {
     rPortion.mnHeight = 0;
