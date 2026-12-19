@@ -389,6 +389,11 @@ bool InsertCellsOperation::runImplementation()
         pRefUndoDoc.reset(new ScDocument(SCDOCMODE_UNDO));
         pRefUndoDoc->InitUndo(rDoc, 0, nTabCount - 1);
 
+        ScRangeName::TabNameCopyMap aTabNames;
+        rDoc.GetAllTabRangeNames(aTabNames); // skips sheets without names
+        for (const auto& [nTab, pNames] : aTabNames)
+            pRefUndoDoc->SetRangeName(nTab, std::make_unique<ScRangeName>(*pNames));
+
         // pRefUndoDoc is filled in InsertCol / InsertRow
 
         pUndoData.reset(new ScRefUndoData(rDoc));
