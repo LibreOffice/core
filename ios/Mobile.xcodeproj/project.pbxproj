@@ -3936,7 +3936,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "${SOURCE_ROOT}/modify_bundle_version.sh\n\n# Put the scripts and style sheets of an unbundled browser build next to cool.html\n\"${SOURCE_ROOT}/../scripts/copy-unbundled-browser-files.sh\" \"${SOURCE_ROOT}/../browser/dist\" \"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\" || exit 1\n\nif [ \"${CONFIGURATION}\" = \"Release\" ]; then\n    rm -r \"${BUILT_PRODUCTS_DIR}/Mobile.app/data\"\nfi\n";
+			shellScript = "${SOURCE_ROOT}/modify_bundle_version.sh\n\n# Put the scripts and style sheets of an unbundled browser build next to cool.html\n\"${SOURCE_ROOT}/../scripts/copy-unbundled-browser-files.sh\" \"${SOURCE_ROOT}/../browser/dist\" \"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\" || exit 1\n\n# Keep the Settings.bundle translations of the languages in Langs.conf only\n\"${SOURCE_ROOT}/../scripts/filter-settings-bundle-languages.sh\" \"${SOURCE_ROOT}/../engine/distro-configs/Langs.conf\" \"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/Settings.bundle\" || exit 1\n\nif [ \"${CONFIGURATION}\" = \"Release\" ]; then\n    rm -r \"${BUILT_PRODUCTS_DIR}/Mobile.app/data\"\nfi\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
