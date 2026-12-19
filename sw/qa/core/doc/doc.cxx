@@ -101,9 +101,10 @@ public:
     {
     }
 
-    /// Writes to maTempFile a document whose XForms instance has inline data and also names
-    /// xforms-instance.xml. A document in the source tree cannot hold the file's absolute URL.
-    void writeDocumentWithXFormsInstanceURL()
+    /// Writes to maTempFile a document whose XForms instance names xforms-instance.xml and holds
+    /// aInlineData, with a binding to its name element. A document in the source tree cannot hold
+    /// the file's absolute URL.
+    void writeDocumentWithXFormsInstanceURL(std::string_view aInlineData)
     {
         const OString aInstanceURL
             = OUStringToOString(createFileURL(u"xforms-instance.xml"), RTL_TEXTENCODING_UTF8);
@@ -117,8 +118,9 @@ public:
             "<office:body><office:text><office:forms>"
             "<xforms:model id=\"Model\">"
             "<xforms:instance src=\""
-            + aInstanceURL
-            + "\"><data xmlns=\"\"><name>inline</name></data></xforms:instance>"
+            + aInstanceURL + "\">" + aInlineData
+            + "</xforms:instance>"
+              "<xforms:bind id=\"Name\" nodeset=\"/data/name\"/>"
               "</xforms:model>"
               "</office:forms><text:p/></office:text></office:body></office:document>"));
     }
@@ -1552,7 +1554,7 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testTableAutoFormats)
 CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testXFormsInstanceURLLoadsOnlyAfterLinkUpdateAllowed)
 {
     // Given a document whose XForms instance has inline data and also names a file:
-    writeDocumentWithXFormsInstanceURL();
+    writeDocumentWithXFormsInstanceURL("<data xmlns=\"\"><name>inline</name></data>");
 
     // When the document is loaded, the instance keeps its inline data:
     loadFromURL(maTempFile.GetURL());
@@ -1566,12 +1568,31 @@ CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testXFormsInstanceURLLoadsOnlyAfterLinkUpdat
     CPPUNIT_ASSERT_EQUAL(u"loaded"_ustr, getInstanceName(xModel));
 }
 
+CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testXFormsInstanceURLWithoutInlineDataLoads)
+{
+    // Given a document whose XForms instance names a file and has no inline data:
+    writeDocumentWithXFormsInstanceURL("");
+
+    // When the document is loaded, it opens without the data of the file:
+    loadFromURL(maTempFile.GetURL());
+    uno::Reference<xforms::XFormsSupplier> xFormsSupplier(mxComponent, uno::UNO_QUERY);
+    uno::Reference<xforms::XModel> xModel(xFormsSupplier->getXForms()->getByName(u"Model"_ustr),
+                                          uno::UNO_QUERY);
+    CPPUNIT_ASSERT_EQUAL(
+        sal_Int32(0),
+        xModel->getDefaultInstance()->getElementsByTagName(u"name"_ustr)->getLength());
+
+    // When the user then allows link updates, the instance holds the data of the file it names.
+    getSwDocShell()->AllowLinkUpdate();
+    CPPUNIT_ASSERT_EQUAL(u"loaded"_ustr, getInstanceName(xModel));
+}
+
 CPPUNIT_TEST_FIXTURE(SwCoreDocTest, testXFormsInstanceURLLoadsAtOnceWhenLinkUpdatesAllowed)
 {
     // Given a document whose XForms instance has inline data and also names a file. A flat file
     // is loaded by a filter that ignores the update mode asked for, so the test opens the zipped
     // form:
-    writeDocumentWithXFormsInstanceURL();
+    writeDocumentWithXFormsInstanceURL("<data xmlns=\"\"><name>inline</name></data>");
     loadFromURL(maTempFile.GetURL());
 
     // When the document is loaded with links updated without asking:
