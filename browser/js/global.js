@@ -1797,6 +1797,12 @@ function showWelcomeSVG() {
 			lang = 'zh-CN';
 		if (lang === 'zh-tw')
 			lang = 'zh-TW';
+		// Valencian has several spellings, and the catalogs and the engine use ca-valencia
+		const valencianTags = [
+			'ca-es-valencia', 'ca@valencia', 'ca_es@valencia', 'ca_valencia', 'ca-xv'
+		];
+		if (valencianTags.includes(lang.toLowerCase()))
+			lang = 'ca-valencia';
 		global.langParam = encodeURIComponent(lang);
 		}
 	else

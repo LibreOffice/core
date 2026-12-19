@@ -142,13 +142,25 @@ std::string getUILanguage()
         if (c == '_')
             c = '-';
 
-    // 3. Strip encoding suffix (e.g. ".UTF-8", ".ISO8859-2")
-    if (auto dot = lang.find('.'); dot != std::string::npos)
+    // 3. Take the modifier off (e.g. "@valencia" of "ca-ES.UTF-8@valencia")
+    std::string modifier;
+    if (std::size_t at = lang.find('@'); at != std::string::npos)
+    {
+        modifier = lang.substr(at + 1);
+        lang.erase(at);
+    }
+
+    // 4. Strip encoding suffix (e.g. ".UTF-8", ".ISO8859-2")
+    if (std::size_t dot = lang.find('.'); dot != std::string::npos)
         lang.erase(dot);
 
-    // 4. Now check for empty or C/POSIX-like locales
+    // 5. Now check for empty or C/POSIX-like locales
     if (lang.empty() || lang == "C" || lang == "POSIX")
         lang = "en-US";
+
+    // 6. The valencia modifier selects Valencian, which the UI language names ca-valencia
+    if (modifier == "valencia" && (lang == "ca" || lang.starts_with("ca-")))
+        lang = "ca-valencia";
 
     return lang;
 }
