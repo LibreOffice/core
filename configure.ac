@@ -2855,6 +2855,11 @@ AS_IF([test "$ENABLE_IOSAPP" = "true"],
               for lang in $iosapp_langs; do
                   out=$(echo "$lang" | tr '_' '-')
                   po=$(echo "$lang" | tr '-' '_')
+                  # Apple's language IDs have no variant subtag of 5 to 8 characters, such as
+                  # valencia in ca-valencia, so such a language falls back to its base language.
+                  if echo "$out" | tr '-' '\n' | awk 'NR > 1 && length >= 5 { v = 1 } END { exit !v }'; then
+                      continue
+                  fi
                   if test "$out" = "en-US" \
                      || test -f "$srcdir/browser/po/ui-$po.po" \
                      || test -f "$srcdir/browser/po/help-$po.po"; then

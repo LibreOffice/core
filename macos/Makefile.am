@@ -31,9 +31,13 @@ LANGS_CONF = $(top_srcdir)/engine/distro-configs/Langs.conf
 CONF_LANGS = $(shell test ! -f "$(LANGS_CONF)" || sed -n 's/^--with-lang=//p' "$(LANGS_CONF)" \
     | tr ' ' '\n' | grep -v '^en-US$$' | sed -e 's/^zh-CN$$/zh-Hans/' -e 's/^zh-TW$$/zh-Hant/')
 
-## All PO files, the shipped ones and the ones Weblate added on top
+## All PO files, the shipped ones and the ones Weblate added on top. A language whose code has a
+## variant of 5 to 8 characters, such as valencia in ca@valencia, never ships, because Apple's
+## language IDs have no variant and App Store Connect rejects such an .lproj folder.
 ALL_PO_FILES = $(wildcard $(PO_DIR)/*.po)
-PO_LANGS = $(basename $(notdir $(ALL_PO_FILES)))
+PO_LANGS = $(shell for l in $(basename $(notdir $(ALL_PO_FILES))); do \
+    echo "$$l" | tr '@-' '\n\n' | awk 'NR > 1 && length >= 5 { v = 1 } END { exit !v }' \
+    || echo "$$l"; done)
 
 ## A language in Langs.conf ships once Weblate has created its PO file. Without
 ## Langs.conf (a dist tarball) every PO file ships.
