@@ -573,7 +573,8 @@ void addAfterFilePluginJoin(const std::shared_ptr<DocumentBroker>& docBroker,
 
             addSessionAndReport(broker, clientSession, std::move(*wopiFileInfo), ws, fd);
             joining->enableProcessInput(true);
-            if (const std::shared_ptr<SocketPoll> poll = broker->getPoll().lock())
+            const std::weak_ptr<SocketPoll> weakPoll = broker->getPoll();
+            if (const std::shared_ptr<SocketPoll> poll = weakPoll.lock())
                 poll->wakeup();
         });
 }
@@ -677,7 +678,8 @@ void RequestVettingStation::createClientSession(const std::shared_ptr<DocumentBr
     std::weak_ptr<StreamSocket> socket = _socket;
     _socket.reset();
 
-    const auto docBrokerPoll = docBroker->getPoll().lock();
+    const std::weak_ptr<SocketPoll> weakPoll = docBroker->getPoll();
+    const std::shared_ptr<SocketPoll> docBrokerPoll = weakPoll.lock();
     assert(docBrokerPoll && "Must have DocBroker SocketPoll");
 
     LOG_TRC("Transfering DocBroker [" << docKey << "] from vetting station to own thread ["
