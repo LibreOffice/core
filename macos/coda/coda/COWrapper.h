@@ -19,6 +19,11 @@
 + (void)startServer;
 + (void)stopServer;
 
+/**
+ * Start to load the engine library in a thread of its own, so the first document opens sooner.
+ */
++ (void)preloadEngine;
+
 // The file the log is being written to, or nil when it goes to standard error.
 + (NSString *_Nullable)logFilePath;
 

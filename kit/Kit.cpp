@@ -36,6 +36,7 @@
 #include <common/Uri.hpp>
 #include <common/Util.hpp>
 #include <kit/ChildSession.hpp>
+#include <kit/EngineLibrary.hpp>
 #include <kit/KitHelper.hpp>
 #include <kit/KitWebSocket.hpp>
 #include <kit/PythonComputeEmitter.hpp>

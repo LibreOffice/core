@@ -94,7 +94,7 @@
 #include <common/Uri.hpp>
 #include <common/Util.hpp>
 #include <common/WelcomeWindow.hpp>
-#include <kit/Kit.hpp>
+#include <kit/EngineLibrary.hpp>
 #include <net/FakeSocket.hpp>
 #include <wsd/Extensions.hpp>
 #include <wsd/COOLWSD.hpp>

@@ -51,12 +51,6 @@ struct COKit;
 /// Writes the engine's pending configuration changes to the user profile. The
 /// apps exit without destroying the engine, so they call this first.
 void flushKitConfiguration();
-
-#if defined(QTAPP) || defined(MACOS) || defined(_WIN32)
-/// Starts to load the engine library in a thread of its own. The engine then initialises
-/// sooner when the first document opens. Calls after the first do nothing.
-void preloadEngineLibrary();
-#endif
 #endif
 
 void lokit_main(

@@ -43,6 +43,7 @@
 #include <common/MobileApp.hpp>
 #include <common/Uri.hpp>
 #include <common/Util.hpp>
+#include <kit/EngineLibrary.hpp>
 #include <net/FakeSocket.hpp>
 #include <wsd/Extensions.hpp>
 #include <wsd/COOLWSD.hpp>
@@ -462,6 +463,10 @@ void install_filepicker_provider(COKit &rOffice)
 
 + (NSString *_Nullable)logFilePath {
     return sLogFilePath;
+}
+
++ (void)preloadEngine {
+    preloadEngineLibrary();
 }
 
 + (void)stopServer {

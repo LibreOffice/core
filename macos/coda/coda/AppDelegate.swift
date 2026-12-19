@@ -50,6 +50,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // Schedule opening of the Open panel if no document is open in 100ms
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
             self?.documentController.presentStartupBackstage(calledFromStartup: true)
+
+            // The first window is up, so the engine library loads now, while the user picks a
+            // document.
+            COWrapper.preloadEngine()
         }
 
         removeInjectedMenuItems()
