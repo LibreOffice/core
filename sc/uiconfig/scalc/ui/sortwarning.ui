@@ -102,6 +102,9 @@
             <property name="wrap-mode">word-char</property>
             <property name="max-width-chars">72</property>
             <property name="xalign">0</property>
+            <attributes>
+              <attribute name="scale" value="0.9"/>
+            </attributes>
           </object>
           <packing>
             <property name="expand">False</property>
