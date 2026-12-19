@@ -213,6 +213,10 @@ public:
     void refuseLinkUpdates();
 };
 
+// The AllowLinkUpdate property of rxDocument, if it has one.
+COMPHELPER_DLLPUBLIC std::optional<bool>
+getDocumentAllowsLinkUpdate(const cpo::uno::Reference<cpo::uno::XInterface>& rxDocument);
+
 }
 
 #endif
