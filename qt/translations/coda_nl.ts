@@ -93,19 +93,19 @@
     </message>
     <message>
         <source>Save As</source>
-        <translation type="unfinished"></translation>
+        <translation>Opslaan als</translation>
     </message>
     <message>
         <source>The document is open under this name. To save it as %1, choose another name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Het document is geopend onder deze naam. Om het als %1 op te slaan, moet u een andere naam kiezen.</translation>
     </message>
     <message>
         <source>The document is open under this name. Choose another name.</source>
-        <translation type="unfinished"></translation>
+        <translation>Het document is geopend onder deze naam. Kies een andere naam.</translation>
     </message>
     <message>
         <source>The name ends in .%1, but the document is saved as %2. Choose a name ending in .%3.</source>
-        <translation type="unfinished"></translation>
+        <translation>De naam eindigt met .%1, maar het document wordt opgeslagen als %2. Kies een naam die eindigt met .%3.</translation>
     </message>
     <message>
         <source>Add Template</source>
@@ -157,16 +157,17 @@
     </message>
     <message>
         <source>The file %1 does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>Het bestand %1 bestaat niet.</translation>
     </message>
     <message>
         <source>These files do not exist:
 %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Deze bestanden bestaan niet:
+%1</translation>
     </message>
     <message>
         <source>File Not Found</source>
-        <translation type="unfinished"></translation>
+        <translation>Bestand niet aangetroffen</translation>
     </message>
     <message>
         <source>New Document Error</source>
@@ -270,7 +271,7 @@
     </message>
     <message>
         <source>The page shows a second frame from the document&apos;s server, so the document was not opened.</source>
-        <translation type="unfinished"></translation>
+        <translation>De pagina toont een tweede frame van de server van het document, waardoor het document niet werd geopend.</translation>
     </message>
     <message>
         <source>The editor frame went to another site before the server&apos;s editor could start.</source>

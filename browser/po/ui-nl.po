@@ -8,12 +8,12 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 19:34+0100\n"
-"PO-Revision-Date: 2026-12-12 15:26+0000\n"
+"PO-Revision-Date: 2026-12-19 08:38+0000\n"
 "Last-Translator: Stephan Paternotte <stephan-"
 "p@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Dutch <https://hosted.weblate.org/projects/collabora-online/"
 "collabora-ui/nl/>\n"
-"Language: \n"
+"Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -491,6 +491,8 @@ msgid ""
 "coolwsd.xml has no alias_groups element, so a document opened through two "
 "names of one WOPI host is opened twice"
 msgstr ""
+"coolwsd.xml heeft geen alias_groups-element, dus een document geopend via "
+"twee namen van één WOPI-host wordt twee keer geopend"
 
 #: admin/src/AdminSocketServerAudit.js:64
 #: src/control/Control.ServerAuditDialog.ts:143
@@ -2302,9 +2304,8 @@ msgstr "Huidige versie"
 #. document with
 #. every tracked change marked.
 #: src/canvas/sections/CompareChangesLabelSection.ts:172
-#, fuzzy
 msgid "Changes"
-msgstr "Gewijzigd"
+msgstr "Wijzigingen"
 
 #: src/canvas/sections/CompareChangesLabelSection.ts:185
 msgid "%1: Initial Version"
@@ -2319,7 +2320,7 @@ msgstr "%1: Huidige versie"
 #. every tracked change marked. %1 is the file name.
 #: src/canvas/sections/CompareChangesLabelSection.ts:191
 msgid "%1: Changes"
-msgstr ""
+msgstr "%1: Wijzigingen"
 
 #: src/canvas/sections/CompareChangesLabelSection.ts:218
 msgid "Last edited by %1 on %2"
@@ -2335,11 +2336,11 @@ msgstr "Document bevat niet-ondersteunde media"
 
 #: src/canvas/sections/SelectionSection.ts:452
 msgid "Turn"
-msgstr ""
+msgstr "Omdraaien"
 
 #: src/canvas/sections/SelectionSection.ts:460
 msgid "Shear"
-msgstr ""
+msgstr "Afschuiven"
 
 #: src/canvas/sections/SelectionSection.ts:2435
 msgid "Waiting for redo..."
@@ -2351,7 +2352,7 @@ msgstr "Ongedaan maken..."
 
 #: src/canvas/sections/Turn3DInteraction.ts:1043
 msgid "Turn about %1 and %2"
-msgstr ""
+msgstr "Draai %1 en %2 om"
 
 #: src/canvas/sections/URLPopUpSection.ts:89
 #: src/control/Control.HyperlinkWizard.ts:41
@@ -4208,9 +4209,8 @@ msgid "export your documents in different formats"
 msgstr "exporteer uw documenten in verschillende formaten"
 
 #: src/control/Control.BackstageView.ts:1419
-#, fuzzy
 msgid "save your document in a different format"
-msgstr "exporteer uw documenten in verschillende formaten"
+msgstr "sla uw document op in een ander bestandstype"
 
 #: src/control/Control.BackstageView.ts:1495
 msgid "Text Document"
@@ -4659,49 +4659,51 @@ msgstr "Verwerpen"
 
 #: src/control/SignInPage.tsx:43
 msgid "Signing in opens a new window."
-msgstr ""
+msgstr "Aanmelden opent een nieuw venster."
 
 #: src/control/SignInPage.tsx:52
 msgid "Sign in"
-msgstr ""
+msgstr "Aanmelden"
 
 #: src/control/SignInPage.tsx:72
 msgid "Your sign-in has expired"
-msgstr ""
+msgstr "Uw aanmelding is verlopen"
 
 #: src/control/SignInPage.tsx:73
 msgid "This document is protected"
-msgstr ""
+msgstr "Dit document is beveiligd"
 
 #: src/control/SignInPage.tsx:77
 msgid "Sign in again to save the document."
-msgstr ""
+msgstr "Opnieuw aanmelden om het document op te slaan."
 
 #: src/control/SignInPage.tsx:78
 msgid "Sign in to open it."
-msgstr ""
+msgstr "Aanmelden om het te openen."
 
 #: src/control/SignInPage.tsx:82
 msgid "The sign-in did not succeed. Try again."
-msgstr ""
+msgstr "De aanmelding is mislukt. Probeer het opnieuw."
 
 #: src/control/SignInPage.tsx:153
 msgid ""
 "The browser blocked the sign-in window. Allow pop-ups for this page and try "
 "again."
 msgstr ""
+"De browser blokkeerde het aanmeldvenster. Sta pop-ups toe voor deze pagina "
+"en probeer het opnieuw."
 
 #: src/control/SignInPage.tsx:158
 msgid "Complete the sign-in in the new window."
-msgstr ""
+msgstr "Voltooi de aanmelding in het nieuwe venster."
 
 #: src/control/SignInPage.tsx:159
 msgid "Open the sign-in window again"
-msgstr ""
+msgstr "Open het aanmeldvenster opnieuw"
 
 #: src/control/SignInPage.tsx:175
 msgid "Signing in..."
-msgstr ""
+msgstr "Aanmelden…"
 
 #: src/control/onboarding/OnboardingSteps.ts:25
 msgid "Welcome to {productname}"
@@ -4872,13 +4874,16 @@ msgid ""
 "to the [step-by-step instructions] and build {0}. You can also help out "
 "with [translations] or by [filing a bug report]."
 msgstr ""
+"Werkt u een bijdrage leveren, maar weet u niet waar te beginnen? Ga naar de "
+"[stap-voor-stap instructies] en bouw {0}. U kunt ook helpen met "
+"[vertalingen] of door [een bugrapport in te dienen]."
 
 #. TRANSLATORS: {0} is the name of the product, such as Collabora Online
 #. TRANSLATORS: {0} is the name of the product, such as Collabora Office
 #: src/control/Control.LatestUpdates.tsx:421
 #: src/control/Control.LatestUpdates.tsx:457
 msgid "Meet {0}"
-msgstr ""
+msgstr "Ontmoet {0}"
 
 #. TRANSLATORS: The word in square brackets is a link. Keep the brackets
 #. around
@@ -4889,6 +4894,10 @@ msgid ""
 "to explore and to use with others in the browser. Various [apps] are also "
 "available for mobile."
 msgstr ""
+"Geniet van de nieuwste ontwikkelingen op het gebied van online "
+"productiviteit, gratis voor u om te gebruiken, te verkennen en te gebruiken "
+"met anderen in de browser. Er zijn ook verschillende [apps] beschikbaar voor "
+"mobiel."
 
 #: src/control/Control.LatestUpdates.tsx:435
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:28-7
@@ -4904,10 +4913,12 @@ msgid ""
 "Check the [release notes] and learn all about the latest {0}, aimed at home "
 "users and small teams."
 msgstr ""
+"Lees de [release notes] en leer alles over de nieuwste versie van {0}, "
+"gericht op thuisgebruikers en kleine teams."
 
 #: src/control/Control.LatestUpdates.tsx:458
 msgid "Same look. Same code. Your files, your device."
-msgstr ""
+msgstr "Hetzelfde uiterlijk. Dezelfde code. Uw bestanden, uw apparaat."
 
 #. TRANSLATORS: The words in square brackets are a link. Keep the brackets
 #. around
@@ -4920,14 +4931,19 @@ msgid ""
 "beautiful interface that helps you get work done without getting in the "
 "way. Check the [release notes] and learn all about the latest {0}."
 msgstr ""
+"De vertrouwde, krachtige Collabora Online-ervaring, die nu lokaal draait op "
+"Windows, macOS en Linux. ODF of DOCX, snelle bewerkingen of een duik in de "
+"diepte: een schone, mooie interface die u helpt om werk gedaan te krijgen "
+"zonder in de weg te staan. Lees de [release notes] en leer alles over de "
+"nieuwste versie van {0}."
 
 #: src/control/Control.LatestUpdates.tsx:470
 msgid "Presentations That Move"
-msgstr ""
+msgstr "Presentaties die teweeg brengen"
 
 #: src/control/Control.LatestUpdates.tsx:471
 msgid "3D transitions and animations"
-msgstr ""
+msgstr "3D-overgangen en animaties"
 
 #: src/control/Control.LatestUpdates.tsx:474
 msgid ""
@@ -4935,14 +4951,17 @@ msgid ""
 "Everything renders locally on your graphics card, so it stays smooth even "
 "without an internet connection."
 msgstr ""
+"Breng uw dia's tot leven met 3D-overgangen en objectanimaties. Alles wordt "
+"lokaal verwekt op uw grafische kaart, zodat het zelfs zonder "
+"internetverbinding soepel blijft."
 
 #: src/control/Control.LatestUpdates.tsx:480
 msgid "Open Source And Community"
-msgstr ""
+msgstr "Open Source en Gemeenschap"
 
 #: src/control/Control.LatestUpdates.tsx:481
 msgid "Your files, your device"
-msgstr ""
+msgstr "Uw bestanden, uw apparaat"
 
 #. TRANSLATORS: The words in square brackets are links. Keep the brackets, in
 #. the
@@ -4954,24 +4973,30 @@ msgid ""
 "to the [step-by-step instructions], help out with [translations] or [file a "
 "bug report]."
 msgstr ""
+"{0} is volledig open source: geen verborgen uitvoerbare bestanden, geen "
+"spyware. Uw documenten verlaten uw apparaat nooit, tenzij u dat zegt. Wilt u "
+"bijdragen? Ga naar de [stap-voor-stap instructies], help mee met [vertalen] "
+"of [meld een probleem]."
 
 #: src/control/Control.LatestUpdates.tsx:505
 msgid "Learn By Doing"
-msgstr ""
+msgstr "Leren door het te doen"
 
 #: src/control/Control.LatestUpdates.tsx:509
 msgid ""
 "A ready-made document walks you through the features step by step. You try "
 "them as you go."
 msgstr ""
+"Een kant-en-klaar document leidt u stap voor stap door de functies. U kunt "
+"ze al doende uitproberen."
 
 #: src/control/Control.LatestUpdates.tsx:637
 msgid "Explore Introduction Template"
-msgstr ""
+msgstr "Introductiesjabloon verkennen"
 
 #: src/control/Control.LatestUpdates.tsx:640
 msgid "A detailed walkthrough of what you can do"
-msgstr ""
+msgstr "Een gedetailleerde uitleg van wat u kunt doen"
 
 #: src/control/Control.Command.js:73
 msgid "Unlock"
@@ -5674,7 +5699,7 @@ msgstr "Naast elkaar"
 #: src/control/Control.Menubar.ts:190
 #: src/control/jsdialog/Definitions.Menu.ts:1889
 msgid "Changes and Original"
-msgstr ""
+msgstr "Wijzigingen en origineel"
 
 #: src/control/Control.Menubar.ts:191 src/control/Control.Menubar.ts:557
 #: src/control/Control.NotebookbarImpress.js:843
@@ -6417,11 +6442,11 @@ msgstr "Duur"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:117
 msgid "Sound"
-msgstr ""
+msgstr "Geluid"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:134
 msgid "Loop Until Next Sound"
-msgstr ""
+msgstr "Herhalen tot het volgende geluid"
 
 #: src/control/Notebookbar.ImpressTransitionTab.ts:156
 msgid "On Mouse Click"
@@ -7983,12 +8008,18 @@ msgid ""
 "in the browser. If they are already allowed, ask your administrator to "
 "enable recording."
 msgstr ""
+"De camera of de microfoon kan hier niet worden gebruikt. Sta ze toe voor "
+"deze site in de browser. Als ze al zijn toegestaan, vraag dan uw beheerder "
+"om opname in te schakelen."
 
 #: src/control/MediaCapture.tsx:103
 msgid ""
 "The microphone cannot be used here. Allow it for this site in the browser. "
 "If it is already allowed, ask your administrator to enable recording."
 msgstr ""
+"De microfoon kan hier niet worden gebruikt. Sta het toe voor deze site in de "
+"browser. Als het al is toegestaan, vraag dan uw beheerder om opname in te "
+"schakelen."
 
 #: src/control/MediaCapture.tsx:107
 msgid ""
@@ -10021,7 +10052,7 @@ msgstr "Bewerkingsmodus"
 
 #: src/control/jsdialog/Widget.HTMLContent.ts:238
 msgid "Go to Slide"
-msgstr ""
+msgstr "Ga naar dia"
 
 #: src/control/jsdialog/Widget.LineWidthCustom.ts:77
 msgid "Last Custom Value"
@@ -10366,6 +10397,7 @@ msgstr "U heeft geen toegang tot dit document."
 #: src/errormessages.ts:37
 msgid "The sign-in did not complete. Refresh the page to sign in again."
 msgstr ""
+"De aanmelding is niet voltooid. Vernieuw de pagina om opnieuw aan te melden."
 
 #: src/errormessages.ts:40
 msgid ""
@@ -10386,6 +10418,9 @@ msgid ""
 "The settings for this document could not be loaded. Please try again later "
 "and report to your administrator if the issue persists."
 msgstr ""
+"De instellingen voor dit document konden niet worden geladen. Probeer het "
+"later opnieuw en rapporteer aan uw beheerder als het probleem zich blijft "
+"voordoen."
 
 #: src/errormessages.ts:48
 msgid "Authorization error was: '{errormessage}'."
@@ -11343,11 +11378,11 @@ msgstr "Collabora Office Welkom"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h1:22-7
 msgid "Explore The New {productname}"
-msgstr ""
+msgstr "Ontdek de nieuwe {productname}"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:23-7
 msgid "{productname}"
-msgstr ""
+msgstr "{productname}"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:24-7
 msgid ""
@@ -11364,7 +11399,6 @@ msgstr ""
 "office-android-ios/\">Apps</a> zijn ook voor mobiele devices beschikbaar."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:30-7
-#, fuzzy
 msgid ""
 "Check the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.com/code-26-04-release-notes/\">release notes</a> and "
@@ -11372,16 +11406,15 @@ msgid ""
 "teams."
 msgstr ""
 "Lees de <a target=\"_blank\" rel=\"noopener\" href=\"https://"
-"www.collaboraoffice.com/code-26-04-release-notes/\">uitgavenotities van deze "
-"versie</a> en kom meer te weten over de meest recente Collabora Office "
-"Ontwikkel Versie, gericht op thuisgebruikers en kleine teams."
+"www.collaboraoffice.com/code-26-04-release-notes/\">uitgavenotities</a> en "
+"kom meer te weten over de meest recente {productname}, gericht op "
+"thuisgebruikers en kleine teams."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.h2:35-7
 msgid "www.collaboraoffice.org"
-msgstr ""
+msgstr "www.collaboraoffice.org"
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div.div.p:36-7
-#, fuzzy
 msgid ""
 "Are you interested in contributing but don't know where to start? Head over "
 "to the <a target=\"_blank\" rel=\"noopener\" href=\"https://"
@@ -11392,14 +11425,14 @@ msgid ""
 "href=\"https://www.collaboraoffice.org/post/filebugs/\">filing a bug "
 "report</a>."
 msgstr ""
-"Bent u geïnteresseerd om bij te dragen, maar weet u niet waar u moet "
-"beginnen? Ga naar de <a target=\"_blank\" rel=\"noopener\" href=\"https://"
+"Bent u geïnteresseerd om bij te dragen, maar weet u niet waar te beginnen? "
+"Ga naar de <a target=\"_blank\" rel=\"noopener\" href=\"https://"
 "www.collaboraoffice.org/post/build-code/\">stapsgewijze instructies</a> en "
-"bouw CODE vanaf de grond. Je kunt ook helpen met <a target=\"_blank\" "
+"bouw {productname}. U kunt ook helpen met <a target=\"_blank\" "
 "rel=\"noopener\" href=\"https://collaboraoffice.github.io/post/translate/\">"
-"vertalen</a> of met het <a target=\"_blank\" rel=\"noopener\" href=\"https://"
-"www.collaboraoffice.org/post/filebugs/\">rapporteren van fouten</a> met "
-"essentiële stappen om die te reproduceren."
+"vertalen</a> of door het <a target=\"_blank\" rel=\"noopener\" "
+"href=\"https://www.collaboraoffice.org/post/filebugs/\">melden van "
+"problemen</a>."
 
 #: welcome/welcome.html%2Bhtml.body.div.div.div:41-5
 msgid ""
