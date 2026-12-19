@@ -417,12 +417,9 @@ void SdXMLShapeContext::AddShape(uno::Reference< drawing::XShape >& xShape)
 {
     if(xShape.is())
     {
-        // set shape local
-        mxShape = xShape;
-
         if(!maShapeName.isEmpty())
         {
-            uno::Reference< container::XNamed > xNamed( mxShape, uno::UNO_QUERY );
+            uno::Reference< container::XNamed > xNamed( xShape, uno::UNO_QUERY );
             if( xNamed.is() )
                 xNamed->setName( maShapeName );
         }
@@ -435,6 +432,9 @@ void SdXMLShapeContext::AddShape(uno::Reference< drawing::XShape >& xShape)
 
         rtl::Reference< XMLShapeImportHelper > xImp( GetImport().GetShapeImport() );
         xImp->addShape( xShape, mxAttrList, mxShapes );
+
+        // set shape local, once it is in the document
+        mxShape = xShape;
 
         if( mbClearDefaultAttributes )
         {
