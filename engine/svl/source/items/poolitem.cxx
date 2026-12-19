@@ -223,7 +223,7 @@ bool SfxPoolItem::HasMetrics() const { return false; }
 
 bool SfxPoolItem::QueryValue(cpo::uno::Any&, sal_uInt8) const
 {
-    SAL_WARN("svl", "There is no implementation for QueryValue for this item, " << typeid( *this ).name());
+    SAL_INFO("svl", "There is no implementation for QueryValue for this item, " << typeid( *this ).name());
     return false;
 }
 
