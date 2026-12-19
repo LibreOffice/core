@@ -156,8 +156,9 @@ QM_FILES = $(TS_FILES:.ts=.qm)
 # catalogs, so its source is scanned too. It marks them with
 # translate("Context", "...") calls, which lupdate recognises in a file that
 # does not use Qt; a string that CODA-Q shows too uses the context it has there.
+# A catalog of a language that Langs.conf does not list yet is updated too.
 update-translations:
-	@$(LUPDATE) -no-obsolete -locations none $(srcdir) $(top_srcdir)/windows/coda/CODA -ts $(addprefix $(srcdir)/translations/coda_,$(addsuffix .ts,$(CONF_LANGS)))
+	@$(LUPDATE) -no-obsolete -locations none $(srcdir) $(top_srcdir)/windows/coda/CODA -ts $(addprefix $(srcdir)/translations/coda_,$(addsuffix .ts,$(sort $(CONF_LANGS) $(CATALOG_LANGS))))
 
 # The same name as the target that updates the catalogs in browser/ and macos/
 l10n: update-translations
