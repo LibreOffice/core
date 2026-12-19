@@ -56,6 +56,20 @@ extern "C" {
     void TYPELIB_DANGER_RELEASE(typelib_TypeDescription*) {}
 }
 
+/* Every TypeDescription constructor acquires a reference, so its destructor only drops that one
+ * and the description stays alive for whoever else holds it. The derived model ignores the
+ * acquire and reports a use after free of the description once a temporary TypeDescription is
+ * destroyed.
+ */
+namespace cpo::uno {
+    class TypeDescription {
+    public:
+        ~TypeDescription();
+    };
+
+    TypeDescription::~TypeDescription() {}
+}
+
 /* The sal log functions read the timezone, backtrace and locale caches of sal. Every static
  * object whose constructor or destructor can reach a log call is then reported as using another
  * file's global. sal is its own library, which every other library loads first, so its caches
