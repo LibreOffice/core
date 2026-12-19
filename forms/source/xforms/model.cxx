@@ -326,10 +326,18 @@ void Model::loadInstance( sal_Int32 nInstance )
 {
     Sequence<PropertyValue> aSequence = mxInstances->getItem( nInstance );
 
-    // find URL from instance
+    // find document and URL from instance
+    Reference<XDocument> xDocument;
     OUString sURL;
     bool bOnce = false;
-    getInstanceData( aSequence, nullptr, nullptr, &sURL, &bOnce );
+    getInstanceData( aSequence, nullptr, &xDocument, &sURL, &bOnce );
+
+    if (!xDocument.is())
+    {
+        xDocument = getDocumentBuilder()->newDocument();
+        setInstanceData(aSequence, nullptr, &xDocument, nullptr, nullptr);
+        mxInstances->setItem(nInstance, aSequence);
+    }
 
     // if we have a URL, load the document and set it into the instance
     if( sURL.isEmpty() || !mbLoadsInstanceURLs )

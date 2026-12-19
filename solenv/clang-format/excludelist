@@ -11800,6 +11800,7 @@ sw/inc/viewopt.hxx
 sw/inc/viewsh.hxx
 sw/inc/viscrs.hxx
 sw/inc/wdocsh.hxx
+sw/qa/core/doc/doc.cxx
 sw/qa/core/Test-BigPtrArray.cxx
 sw/qa/core/filters-test.cxx
 sw/qa/core/macros-test.cxx
