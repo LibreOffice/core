@@ -3,14 +3,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Writer-Intro-Template.odt\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
+"PO-Revision-Date: 2026-12-19 08:38+0000\n"
+"Last-Translator: Temuri Doghonadze "
+"<norwayfun@users.noreply.hosted.weblate.org>\n"
+"Language-Team: Georgian <https://hosted.weblate.org/projects/collabora-"
+"online/desktop-apps/writer-intro-template/ka/>\n"
 "Language: ka\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #. content.xml
 msgid "Collabora Office Text Document"
@@ -48,7 +51,7 @@ msgstr ""
 #. 'Table5'); content.xml (sheet 'Table6'); content.xml (sheet 'Table7');
 #. content.xml (sheet 'Table8')
 msgid "TRY IT"
-msgstr ""
+msgstr "სცადეთ"
 
 #. content.xml (sheet 'Table1')
 msgid "<1>R</1>ead through each chapter in order to take the full tour."
@@ -69,7 +72,7 @@ msgstr ""
 #. 'Table5'); content.xml (sheet 'Table6'); content.xml (sheet 'Table7');
 #. content.xml (sheet 'Table8')
 msgid "USEFUL TIP"
-msgstr ""
+msgstr "სასარგებლო რჩევა"
 
 #. content.xml (sheet 'Table1')
 msgid ""

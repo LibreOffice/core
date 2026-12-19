@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Impress-Intro-Template.odp\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-18 17:49+0000\n"
+"PO-Revision-Date: 2026-12-19 08:38+0000\n"
 "Last-Translator: Temuri Doghonadze "
 "<norwayfun@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Georgian <https://hosted.weblate.org/projects/collabora-"
@@ -101,7 +101,7 @@ msgstr ""
 #. (slide 'page4'); content.xml (slide 'page5'); styles.xml (master page
 #. 'Content_20_slide'); styles.xml (master page 'Default')
 msgid "Useful tip"
-msgstr ""
+msgstr "სასარგებლო რჩევა"
 
 #. content.xml (slide 'page2')
 msgid ""
@@ -269,7 +269,7 @@ msgstr ""
 
 #. content.xml (slide 'page7')
 msgid "⌨️ Shortcuts"
-msgstr ""
+msgstr "⌨️ მალსახმობები"
 
 #. content.xml (slide 'page7')
 msgid ""

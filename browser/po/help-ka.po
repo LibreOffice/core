@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 19:34+0200\n"
-"PO-Revision-Date: 2026-12-18 18:43+0000\n"
+"PO-Revision-Date: 2026-12-19 08:38+0000\n"
 "Last-Translator: Temuri Doghonadze "
 "<norwayfun@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Georgian <https://hosted.weblate.org/projects/collabora-"
@@ -13,7 +13,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Translate Toolkit 3.18.1\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: html/cool-help.html%2Bdiv.h1:10-5
 msgid "Keyboard Shortcuts"
@@ -168,7 +168,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.h2:37-9
 msgid "Text formatting"
-msgstr ""
+msgstr "ტექსტის დაფორმატება"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:39-59
 msgid "Bold"
@@ -204,7 +204,7 @@ msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.h2:50-9
 msgid "Paragraph formatting"
-msgstr ""
+msgstr "აბზაცის დაფორმატება"
 
 #: html/cool-help.html%2Bdiv.div.div.table.tr.td:52-76
 msgid "Align Center"
@@ -2780,7 +2780,6 @@ msgid ""
 msgstr ""
 
 #: html/cool-help.html%2Bdiv.div.div.div.ol.li.img[alt]:884-187
-#, fuzzy
 msgid "slide show"
 msgstr "სლაიდშოუ"
 

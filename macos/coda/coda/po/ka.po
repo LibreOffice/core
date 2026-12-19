@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-08 15:27+0200\n"
-"PO-Revision-Date: 2026-12-18 18:43+0000\n"
+"PO-Revision-Date: 2026-12-19 08:38+0000\n"
 "Last-Translator: Temuri Doghonadze "
 "<norwayfun@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Georgian <https://hosted.weblate.org/projects/collabora-"
@@ -17,7 +17,7 @@ msgstr ""
 
 msgctxt "1UK-8n-QPP.title"
 msgid "Customize Toolbar…"
-msgstr ""
+msgstr "ხელსაწყოთა პანელის მორგება…"
 
 #. Do not change the placeholder ProductName!
 msgctxt "1Xt-HY-uBw.title"
@@ -48,7 +48,7 @@ msgstr "გამეორება"
 
 msgctxt "AYu-sK-qS6.title"
 msgid "Main Menu"
-msgstr ""
+msgstr "მთავარი მენიუ"
 
 msgctxt "BOF-NM-1cW.title"
 msgid "Preferences…"
@@ -157,7 +157,7 @@ msgstr "სერვისები"
 
 msgctxt "kIP-vf-haE.title"
 msgid "Show Sidebar"
-msgstr ""
+msgstr "გვერდითი პანელის ჩვენება"
 
 msgctxt "oas-Oc-fiZ.title"
 msgid "Open Recent"
@@ -169,7 +169,7 @@ msgstr "შენახვა…"
 
 msgctxt "qIS-W8-SiK.title"
 msgid "Page Setup…"
-msgstr ""
+msgstr "გვერდის მორგება…"
 
 msgctxt "snW-S8-Cw5.title"
 msgid "Show Toolbar"
@@ -177,7 +177,7 @@ msgstr "ხელსაწყოთა პანელის ჩვენებ�
 
 msgctxt "tXI-mr-wws.title"
 msgid "Open Recent"
-msgstr ""
+msgstr "უახლესის გახსნა"
 
 #. Do not change the placeholder ProductName!
 msgctxt "uQy-DD-JDr.title"
@@ -287,7 +287,7 @@ msgstr ""
 
 #. Title of the alert when a download from a cloud account window fails
 msgid "Download failed"
-msgstr ""
+msgstr "გადმოწერა ჩავარდა"
 
 #. Title of the alert when a cloud account window refuses a download from another site
 msgid "Download not saved"

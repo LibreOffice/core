@@ -28,4 +28,10 @@
     <string name="default_document_name">უსახელო</string>
     <string name="title_activity_show_html">შესახებ</string>
     <string name="filter_everything">ყველაფერი</string>
+    <string name="share_document">დოკუმენტის გაზიარება</string>
+    <string name="about_moreinfo">მეტი ინფორმაცია</string>
+    <string name="choose_theme">თემის არჩევა</string>
+    <string name="no_items">ელემენტების გარეშე</string>
+    <string name="share_via">გაზიარება გავლით</string>
+    <string name="remote_server">დაშორებული სერვერი</string>
 </resources>

@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: com.collaboraoffice.librelogo\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 18:34+0000\n"
-"PO-Revision-Date: 2026-12-18 11:24+0000\n"
+"PO-Revision-Date: 2026-12-19 08:38+0000\n"
 "Last-Translator: Temuri Doghonadze "
 "<norwayfun@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Georgian <https://hosted.weblate.org/projects/collabora-"
@@ -46,11 +46,11 @@ msgstr "ტილო"
 
 #: ui.json:commands.clearscreen
 msgid "Clear Screen"
-msgstr ""
+msgstr "ეკრანის გასუფთავება"
 
 #: index.html:38
 msgid "Command line"
-msgstr ""
+msgstr "ბრძანების სტრიქონი"
 
 #: index.html:46
 msgid "Copy the document text (or the selection) into the editor"
@@ -74,7 +74,7 @@ msgstr ""
 
 #: panel.js:392
 msgid "Downloaded %1"
-msgstr ""
+msgstr "%1 გადმოწერილია"
 
 #: panel.js:194
 msgid "Drawing removed from the document."
@@ -98,11 +98,11 @@ msgstr "გადაგზავნა"
 
 #: index.html:48
 msgid "From SVG"
-msgstr ""
+msgstr "SVG-დან"
 
 #: index.html:46
 msgid "From document"
-msgstr ""
+msgstr "დოკუმენტიდან"
 
 #: ui.json:commands.home
 msgid "Home"
@@ -162,7 +162,7 @@ msgstr "მორგება"
 
 #: index.html:73
 msgid "Place it"
-msgstr ""
+msgstr "მოთავსება"
 
 #: ui.json:notebookbar.group.logoProgram index.html:44
 msgid "Program"
@@ -210,7 +210,7 @@ msgstr ""
 
 #: panel.js:393
 msgid "Saved %1"
-msgstr ""
+msgstr "%1 შენახულია"
 
 #: index.html:79
 msgid "Show the turtle in the inserted drawing"
@@ -218,7 +218,7 @@ msgstr ""
 
 #: panel.js:416
 msgid "Square spiral"
-msgstr ""
+msgstr "კვადრატული სპირალი"
 
 #: panel.js:415
 msgid "Star"
@@ -243,7 +243,7 @@ msgstr ""
 
 #: index.html:47
 msgid "To document"
-msgstr ""
+msgstr "დოკუმენტში"
 
 #: panel.js:418
 msgid "Tree"
@@ -255,7 +255,7 @@ msgstr "კუ"
 
 #: index.html:33
 msgid "Turtle canvas"
-msgstr ""
+msgstr "კუს ტილო"
 
 #: panel.js:96
 msgid "Using A4 page size: %1"

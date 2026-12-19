@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: com.collaboraoffice.demo-commands\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-18 18:34+0000\n"
-"PO-Revision-Date: 2026-12-18 11:45+0000\n"
+"PO-Revision-Date: 2026-12-19 08:38+0000\n"
 "Last-Translator: Temuri Doghonadze "
 "<norwayfun@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Georgian <https://hosted.weblate.org/projects/collabora-"
@@ -22,19 +22,19 @@ msgstr "სქელი"
 
 #: ui.json:commands.clearFormatting
 msgid "Clear Formatting"
-msgstr ""
+msgstr "დაფორმატების გასუფთავება"
 
 #: ui.json:notebookbar.tab
 msgid "Commands Demo"
-msgstr ""
+msgstr "ბრძანებების დემო"
 
 #: manifest.json:name
 msgid "Commands demo"
-msgstr ""
+msgstr "ბრძანებების დემო"
 
 #: ui.json:notebookbar.group.dateGroup
 msgid "Date & Time"
-msgstr ""
+msgstr "თარიღი & დრო"
 
 #: ui.json:notebookbar.menu
 msgid "Formats"
@@ -49,23 +49,20 @@ msgid "Heading"
 msgstr "სათაური"
 
 #: ui.json:commands.heading1
-#, fuzzy
 msgid "Heading 1"
-msgstr "სათაური"
+msgstr "სათაური 1"
 
 #: ui.json:commands.heading2
-#, fuzzy
 msgid "Heading 2"
-msgstr "სათაური"
+msgstr "სათაური 2"
 
 #: ui.json:commands.heading3
-#, fuzzy
 msgid "Heading 3"
-msgstr "სათაური"
+msgstr "სათაური 3"
 
 #: ui.json:commands.insertIsoDate
 msgid "ISO 8601"
-msgstr ""
+msgstr "ISO 8601"
 
 #: ui.json:notebookbar.group.infoGroup
 msgid "Info"
@@ -73,11 +70,11 @@ msgstr "ინფორმაცია"
 
 #: ui.json:commands.insertDate
 msgid "Insert Date"
-msgstr ""
+msgstr "თარიღის ჩასმა"
 
 #: ui.json:commands.insertTime
 msgid "Insert Time"
-msgstr ""
+msgstr "დროის ჩასმა"
 
 #: ui.json:commands.makeItalic
 msgid "Italic"
@@ -85,7 +82,7 @@ msgstr "კურსივი"
 
 #: ui.json:commands.insertLocaleDate
 msgid "Long Format"
-msgstr ""
+msgstr "გრძელი ფორმატი"
 
 #: ui.json:commands.makeUnderline
 msgid "Underline"
@@ -93,4 +90,4 @@ msgstr "ხაზგასმა"
 
 #: ui.json:commands.insertWordCount
 msgid "Word Count"
-msgstr ""
+msgstr "სიტყვების რაოდენობა"

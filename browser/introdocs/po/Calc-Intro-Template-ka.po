@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Calc-Intro-Template.ods\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-18 14:45+0000\n"
+"PO-Revision-Date: 2026-12-19 08:38+0000\n"
 "Last-Translator: Temuri Doghonadze "
 "<norwayfun@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Georgian <https://hosted.weblate.org/projects/collabora-"
@@ -17,7 +17,7 @@ msgstr ""
 
 #. content.xml (validation title)
 msgid "Try formatting"
-msgstr ""
+msgstr "დაფორმატების ცდა"
 
 #. content.xml (validation help message)
 msgid "Explore the Format tab to customize your data with styles and formats."
@@ -68,7 +68,7 @@ msgstr ""
 
 #. content.xml (sheet '👋 Introduction')
 msgid "👋General information"
-msgstr ""
+msgstr "👋ზოგადი ინფორმაცია"
 
 #. content.xml (sheet '👋 Introduction')
 msgid ""
@@ -123,7 +123,7 @@ msgstr ""
 
 #. content.xml (sheet '👋 Introduction')
 msgid "Data formatting"
-msgstr ""
+msgstr "მონაცემების დაფორმატება"
 
 #. content.xml (sheet '👋 Introduction')
 msgid ""
@@ -133,7 +133,7 @@ msgstr ""
 
 #. content.xml (sheet '👋 Introduction')
 msgid "Collaboration tools"
-msgstr ""
+msgstr "კოლაბორაციის ხელსაწყოები"
 
 #. content.xml (sheet '👋 Introduction')
 msgid ""
@@ -258,7 +258,7 @@ msgstr ""
 
 #. content.xml (sheet '✚ Formulas & Functions')
 msgid "Formulas Structure"
-msgstr ""
+msgstr "ფორმულების სტრუქტურა"
 
 #. content.xml (sheet '✚ Formulas & Functions')
 msgid ""
@@ -298,7 +298,7 @@ msgstr ""
 
 #. content.xml (sheet name)
 msgid "📋 Tables"
-msgstr ""
+msgstr "📋 ცხრილები"
 
 #. content.xml (sheet '📋 Tables')
 msgid "📋Create a table"
@@ -363,7 +363,7 @@ msgstr ""
 
 #. content.xml (sheet '📋 Tables'); content.xml (sheet '🔍 Data & filtering')
 msgid "Office supplies"
-msgstr ""
+msgstr "საოფისე ნივთები"
 
 #. content.xml (sheet '📋 Tables'); content.xml (sheet '🔍 Data & filtering')
 msgid "Staples"
@@ -474,7 +474,7 @@ msgstr ""
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid "🎨Conditional formatting"
-msgstr ""
+msgstr "🎨პირობითი დაფორმატება"
 
 #. content.xml (sheet '🎨 Conditional Formatting')
 msgid ""
@@ -687,7 +687,7 @@ msgstr ""
 
 #. content.xml (sheet '🔍 Data & filtering')
 msgid "Enable filtering"
-msgstr ""
+msgstr "გაფილტვრის ჩართვა"
 
 #. content.xml (sheet '🔍 Data & filtering')
 msgid "<1>2. Open the </1><2>Data tab </2><3>in the toolbar</3>"
@@ -766,7 +766,7 @@ msgstr ""
 
 #. content.xml (sheet '🤝 Productivity & collaboration')
 msgid "Document sharing"
-msgstr ""
+msgstr "დოკუმენტის გაზიარება"
 
 #. content.xml (sheet '🤝 Productivity & collaboration')
 msgid ""
