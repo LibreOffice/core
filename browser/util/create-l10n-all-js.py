@@ -132,7 +132,8 @@ all_langs = [lang for lang in read_langs() if lang != "en-US"]
 simple = sorted(lang for lang in all_langs if "-" not in lang)
 
 # Region languages need explicit window.LANG checks, keyed by the underscore
-# file-name form. Chinese also accepts the script-qualified forms.
+# file-name form. Chinese also accepts the script-qualified forms. These checks
+# come before the base-language ones, so pt-BR matches pt_BR, not pt.
 script_variants = {
     "zh-CN": ["zh-Hans-CN", "zh_Hans_CN"],
     "zh-TW": ["zh-Hant-TW", "zh_Hant_TW"],
@@ -142,10 +143,13 @@ for lang in sorted(lang for lang in all_langs if "-" in lang):
     key = lang.replace("-", "_")
     aliases[key] = [lang, key] + script_variants.get(lang, [])
 
-for lang in simple:
+for lang in sorted(aliases.keys()):
+    cond = " || ".join(
+        [f"window.LANG == '{alias}'" for alias in aliases[lang]]
+    )
     lang_hyphen = lang.replace("_", "-")
 
-    print(f"else if (onlylang == '{lang}') {{")
+    print(f"else if ({cond}) {{")
     print(
         "    window.LOCALIZATIONS = "
         + insert(
@@ -161,13 +165,10 @@ for lang in simple:
     )
     print("}")
 
-for lang in sorted(aliases.keys()):
-    cond = " || ".join(
-        [f"window.LANG == '{alias}'" for alias in aliases[lang]]
-    )
+for lang in simple:
     lang_hyphen = lang.replace("_", "-")
 
-    print(f"else if ({cond}) {{")
+    print(f"else if (onlylang == '{lang}') {{")
     print(
         "    window.LOCALIZATIONS = "
         + insert(

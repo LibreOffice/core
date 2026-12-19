@@ -207,14 +207,15 @@ if (false) {
         print("    window.LOCALIZATIONS = " + dump + ";")
         print("}")
 
-    for lang in SIMPLE:
-        emit("onlylang == '%s'" % lang, lang)
-
+    # The full-tag checks come first, so pt-BR matches pt_BR, not pt.
     for lang in sorted(ALIASES.keys()):
         condition = " || ".join(
             "window.LANG == '%s'" % alias for alias in ALIASES[lang]
         )
         emit(condition, lang)
+
+    for lang in SIMPLE:
+        emit("onlylang == '%s'" % lang, lang)
 
     print("""
 else {
