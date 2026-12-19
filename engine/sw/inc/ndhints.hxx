@@ -91,7 +91,6 @@ private:
     // (if there's no such fields, or if any field requires to show, then this is false)
     mutable bool  m_bHiddenByParaField   : 1;
     bool          m_bFootnote            : 1;   ///< footnotes
-    bool          m_bDDEFields           : 1;   ///< the TextNode has DDE fields
     // Sort on demand to avoid O(n^2) behaviour
     // SAL_MAX_INT32 means nothing needs sorting, -1 means everything needs sorting
     mutable std::pair<sal_Int32, sal_Int32> m_StartMapNeedsSortingRange { SAL_MAX_INT32, -1 };

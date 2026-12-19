@@ -100,7 +100,6 @@ SwpHints::SwpHints(const SwTextNode& rParent)
     , m_bCalcHiddenParaField(false)
     , m_bHiddenByParaField(false)
     , m_bFootnote(false)
-    , m_bDDEFields(false)
 {
 }
 
@@ -2714,7 +2713,7 @@ void SwTextNode::FormatToTextAttr( SwTextNode* pNd )
 
 void SwpHints::CalcFlags()
 {
-    m_bDDEFields = m_bFootnote = false;
+    m_bFootnote = false;
     const size_t nSize = Count();
     for( size_t nPos = 0; nPos < nSize; ++nPos )
     {
@@ -2723,20 +2722,7 @@ void SwpHints::CalcFlags()
         {
         case RES_TXTATR_FTN:
             m_bFootnote = true;
-            if ( m_bDDEFields )
-                return;
-            break;
-        case RES_TXTATR_FIELD:
-            {
-                const SwField* pField = pAttr->GetFormatField().GetField();
-                if( SwFieldIds::Dde == pField->GetTyp()->Which() )
-                {
-                    m_bDDEFields = true;
-                    if ( m_bFootnote )
-                        return;
-                }
-            }
-            break;
+            return;
         }
     }
 }
