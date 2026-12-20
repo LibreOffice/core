@@ -379,6 +379,7 @@ namespace desktop {
         void installClipboardProvider(const COKitClipboardProvider* pProvider) override;
         void installFilePickerProvider(const COKitFilePickerProvider* pProvider) override;
         std::string getInsertableFileWildcards() override;
+        std::string getGlobalCommandValues(const char* pCommand) override;
         bool getGlobalClipboard(const char **pMimeTypes,
                                 std::vector<std::string>& rOutMimeTypes,
                                 std::vector<std::vector<char>>& rOutStreams) override;

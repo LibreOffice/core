@@ -9756,6 +9756,34 @@ static std::string getSentenceCheckingPackages()
     return aJson.finishAndGetAsStdString();
 }
 
+// The values of the commands whose answer is the same for every document, or no value for any
+// other command.
+static std::optional<std::string> getDocumentIndependentCommandValues(std::string_view aCommand)
+{
+    if (aCommand == ".uno:SentenceCheckingPackages")
+        return getSentenceCheckingPackages();
+    if (aCommand == ".uno:RemoteGrammarCheckers")
+        return desktop::remotechecker::getRemoteGrammarCheckers();
+    if (aCommand == ".uno:TranslationProviders")
+        return desktop::translation::getTranslationProviders();
+    return std::nullopt;
+}
+
+std::string COKitImpl::getGlobalCommandValues(const char* pCommand)
+{
+    SolarMutexGuard aGuard;
+    SetLastExceptionMsg();
+
+    if (!pCommand)
+        return {};
+    if (std::optional<std::string> oValues = getDocumentIndependentCommandValues(pCommand))
+        return *oValues;
+
+    SetLastExceptionMsg(OUString::fromUtf8(pCommand)
+                        + u" : Not a command that needs no document, no values returned"_ustr);
+    return {};
+}
+
 static std::string getDocReadOnly(COKitDocument* pThis)
 {
     SfxObjectShell* pObjectShell = getSfxObjectShell(pThis);
@@ -10667,21 +10695,12 @@ std::string COKitDocumentImpl::getCommandValues(const char* pCommand)
         return aJsonWriter.finishAndGetAsStdString();
     }
 
+    if (std::optional<std::string> oValues = getDocumentIndependentCommandValues(aCommand))
+        return *oValues;
+
     if (aCommand == ".uno:ReadOnly")
     {
         return getDocReadOnly(this);
-    }
-    else if (aCommand == ".uno:SentenceCheckingPackages")
-    {
-        return getSentenceCheckingPackages();
-    }
-    else if (aCommand == ".uno:RemoteGrammarCheckers")
-    {
-        return desktop::remotechecker::getRemoteGrammarCheckers();
-    }
-    else if (aCommand == ".uno:TranslationProviders")
-    {
-        return desktop::translation::getTranslationProviders();
     }
     else if (aCommand == ".uno:HasPasswordToModify")
     {

@@ -389,6 +389,16 @@ struct COKit
     virtual std::string getInsertableFileWildcards() = 0;
 
     /**
+     * The values of a command whose answer is the same for every document,
+     * as JSON, the same that COKitDocument::getCommandValues() gives for it.
+     * The commands are .uno:SentenceCheckingPackages,
+     * .uno:RemoteGrammarCheckers and .uno:TranslationProviders. Needs no
+     * document. For any other command the result is empty and getError()
+     * says why.
+     */
+    virtual std::string getGlobalCommandValues(const char* pCommand) = 0;
+
+    /**
      * Read the desktop app's single process-wide clipboard. See
      * Document::getClipboard() for the parameters; this needs no document
      * because the shared clipboard is process-global. The distinct name marks
