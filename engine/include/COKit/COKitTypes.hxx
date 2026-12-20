@@ -257,14 +257,14 @@ struct COKitSelection
 /** Result of COKit::translateDocument(). */
 enum class COKitTranslateResult
 {
-    FAILED = -1,
+    FAILED,
     /// the l10n stream was found and the requested language matched
-    TRANSLATED = 0,
+    TRANSLATED,
     /// no l10n stream (byte copy), or no locale match (markers stripped)
-    COPIED_UNTRANSLATED = 1,
+    COPIED_UNTRANSLATED,
     /// in place only: the file needs a rewrite but cannot be written, it is
     /// left as it is
-    READ_ONLY = 2
+    READ_ONLY
 };
 
 /** Optional features of COKit, in particular callbacks that block
