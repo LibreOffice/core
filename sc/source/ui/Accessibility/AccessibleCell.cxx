@@ -435,7 +435,7 @@ void ScAccessibleCell::AddRelation(const ScRange& rRange,
         for (sal_uInt32 nCol = rRange.aStart.Col(); nCol <= sal::static_int_cast<sal_uInt32>(rRange.aEnd.Col()); ++nCol)
         {
             uno::Reference<css::accessibility::XAccessible> xCell = xTable->getAccessibleCellAt(nRow, nCol);
-            assert(!xCell.is() || dynamic_cast<comphelper::OAccessible*>(xCell.get()) && "Cell not an OAccessible");
+            assert(!xCell.is() || (dynamic_cast<comphelper::OAccessible*>(xCell.get()) && "Cell not an OAccessible"));
             aTargets.push_back(rtl::Reference<OAccessible>(static_cast<comphelper::OAccessible*>(xCell.get())));
         }
     }
