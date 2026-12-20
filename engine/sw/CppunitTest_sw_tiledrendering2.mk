@@ -29,6 +29,7 @@ $(eval $(call gb_CppunitTest_use_libraries,sw_tiledrendering2, \
     subsequenttest \
     svl \
     svt \
+    svx \
     svxcore \
     sw \
     swqahelper \
