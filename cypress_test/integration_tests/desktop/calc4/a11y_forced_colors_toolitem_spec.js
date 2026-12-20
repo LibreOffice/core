@@ -20,10 +20,10 @@ describe(['tagdesktop'], 'Toolitem icons under forced colours', { testIsolation:
 		return win.document.querySelectorAll('.unotoolbutton img.icon-maskable');
 	}
 
-	// Ask the page what ButtonText is, so the check follows the run's palette.
-	function buttonText() {
+	// Ask the page what a system colour resolves to, so the check follows the run's palette.
+	function systemColor(name) {
 		const probe = win.document.createElement('span');
-		probe.style.color = 'ButtonText';
+		probe.style.color = name;
 		win.document.body.appendChild(probe);
 		const value = win.getComputedStyle(probe).color;
 		probe.remove();
@@ -63,15 +63,17 @@ describe(['tagdesktop'], 'Toolitem icons under forced colours', { testIsolation:
 			expect(win.matchMedia('(forced-colors: active)').matches).to.be.true;
 		});
 		cy.then(function () {
-			const expected = buttonText();
+			const expected = systemColor('ButtonText');
+			const expectedSelected = systemColor('HighlightText');
 			const icons = maskable();
 
 			icons.forEach(function (icon, i) {
 				const style = win.getComputedStyle(icon);
 				const mask = style.maskImage || style.webkitMaskImage;
 				expect(mask, 'icon ' + i + ' is drawn as a mask').to.not.equal('none');
+				const isSelected = Boolean(icon.closest('.unotoolbutton.selected, .unobutton.selected'));
 				expect(style.backgroundColor,
-					'icon ' + i + ' takes the palette colour').to.equal(expected);
+					'icon ' + i + ' takes the palette colour').to.equal(isSelected ? expectedSelected : expected);
 			});
 
 			// The box has to survive, or the bars collapse.

@@ -298,4 +298,73 @@
 	.ui-expander-icon-right.jsdialog.sidebar .sidebar.unotoolbutton button img {
 		visibility: hidden;
 	}
+
+	/* Toggle and pressed buttons: use system Highlight/HighlightText so active
+	   states remain clearly distinguishable from unpressed buttons. */
+	.unotoolbutton.selected,
+	.unotoolbutton.selected:hover,
+	.hasnotebookbar .ui-content.unotoolbutton.selected.has-label,
+	.hasnotebookbar .ui-content.unotoolbutton.selected.inline,
+	.hasnotebookbar .ui-content.unotoolbutton.selected:not(.has-label):not(.inline),
+	.hasnotebookbar .ui-content.unotoolbutton.selected:hover,
+	.hasnotebookbar .ui-content.unotoolbutton.selected:not(.has-label):not(.inline):hover,
+	.sidebar.unotoolbutton.selected,
+	.sidebar.unotoolbutton.selected:hover,
+	.notebookbar.unotoolbutton.selected,
+	.notebookbar.unotoolbutton.selected:hover,
+	.jsdialog.unotoolbutton.selected,
+	.jsdialog.unotoolbutton.selected:hover,
+	#context-toolbar .unotoolbutton.selected,
+	.unobutton.selected,
+	.ui-toggle.checked button,
+	.ui-toggle.checked button:hover,
+	.ui-toggle.checked button.has-img,
+	.ui-toggle.checked button.has-img:hover,
+	[data-theme='dark'] .ui-toggle.checked button.has-img,
+	button.ui-pushbutton[aria-pressed='true'],
+	button.ui-pushbutton[aria-pressed='true']:hover,
+	button.jsdialog[aria-pressed='true'],
+	button.jsdialog[aria-pressed='true']:hover,
+	#backstage-view .backstage-template-favorite[aria-pressed='true'],
+	#backstage-view .backstage-template-favorite[aria-pressed='true']:hover,
+	.ui-chip:has(.ui-chip-main[aria-pressed='true']),
+	.ui-chip:has(.ui-chip-main[aria-pressed='true']) .ui-chip-main,
+	.ui-chip:has(.ui-chip-main[aria-pressed='true']) .ui-chip-action,
+	.ui-chip:has(.ui-chip-main[aria-pressed='true']) .ui-chip-action:hover {
+		background-color: Highlight !important;
+		color: HighlightText !important;
+		border-color: Highlight !important;
+	}
+
+	.unotoolbutton.selected .unobutton,
+	.unotoolbutton.selected .unolabel,
+	.unotoolbutton.inline .unobutton.selected .ui-content.unolabel {
+		color: HighlightText !important;
+	}
+
+	.unotoolbutton.selected img.icon-maskable,
+	.unobutton.selected img.icon-maskable,
+	.ui-tabs-content .unobutton.selected > img.icon-maskable,
+	.unotoolbutton.notebookbar.selected .unobutton > img.icon-maskable,
+	.ui-toggle.checked button img.icon-maskable,
+	button.ui-pushbutton[aria-pressed='true'] img.icon-maskable,
+	button.jsdialog[aria-pressed='true'] img.icon-maskable,
+	.ui-chip:has(.ui-chip-main[aria-pressed='true']) img.icon-maskable {
+		background-color: HighlightText !important;
+	}
+
+	/* Keep keyboard focus visible on active toggles: the default Highlight
+	   focus ring merges into the Highlight fill. */
+	.unotoolbutton.selected:focus-visible,
+	.unotoolbutton.selected .unobutton:focus-visible,
+	.unobutton.selected:focus-visible,
+	.ui-toggle.checked button:focus-visible,
+	button.ui-pushbutton[aria-pressed='true']:focus-visible,
+	button.jsdialog[aria-pressed='true']:focus-visible,
+	#backstage-view .backstage-template-favorite[aria-pressed='true']:focus-visible,
+	.ui-chip:has(.ui-chip-main[aria-pressed='true']) .ui-chip-main:focus-visible,
+	.ui-chip:has(.ui-chip-main[aria-pressed='true']) .ui-chip-action:focus-visible {
+		outline: 2px solid CanvasText !important;
+		outline-offset: 2px;
+	}
 }
