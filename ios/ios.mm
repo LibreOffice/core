@@ -182,7 +182,7 @@ static NSData *_Nullable downloadImageAsPNG(NSURL *url)
  * document is current.
  */
 
-static void clipboardProviderAdvertise(const char** pMimeTypes)
+static void clipboardProviderAdvertise(std::span<const std::string> mimeTypes)
 {
     @autoreleasepool {
         // UIPasteboard has no lazy owner like the macOS NSPasteboard, so serialize every
@@ -190,8 +190,8 @@ static void clipboardProviderAdvertise(const char** pMimeTypes)
         NSMutableDictionary<NSString *, id> *item = [NSMutableDictionary dictionary];
 
         sAdvertising = true;
-        for (size_t i = 0; pMimeTypes && pMimeTypes[i]; ++i) {
-            NSString *mime = [NSString stringWithUTF8String:pMimeTypes[i]];
+        for (const std::string& mimeType : mimeTypes) {
+            NSString *mime = [NSString stringWithUTF8String:mimeType.c_str()];
             NSString *type = pasteboardTypeForMime(mime);
 
             // Several mimes can fold onto one pasteboard type (the plain-text variants), so
@@ -199,7 +199,7 @@ static void clipboardProviderAdvertise(const char** pMimeTypes)
             if (item[type] != nil)
                 continue;
 
-            NSData *data = copyEngineClipboardData(pMimeTypes[i]);
+            NSData *data = copyEngineClipboardData(mimeType.c_str());
             if (data != nil)
                 item[type] = data;
         }

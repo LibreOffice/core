@@ -553,7 +553,7 @@ void KitClipboard::setContents(
         || !m_oProvider->advertiseToPlatform)
         return;
 
-    std::vector<OString> aMimeTypes;
+    std::vector<std::string> aMimeTypes;
     bool bHasImagePng = false;
     bool bHasTextHtml = false;
     try
@@ -562,10 +562,10 @@ void KitClipboard::setContents(
         aMimeTypes.reserve(aFlavors.getLength());
         for (const auto& rFlavor : aFlavors)
         {
-            OString aMime = OUStringToOString(rFlavor.MimeType, RTL_TEXTENCODING_UTF8);
+            std::string aMime(rFlavor.MimeType.toUtf8());
             // Match doc_getClipboard() behaviour: advertise UTF-8 not UTF-16
-            if (aMime.startsWith("text/plain"))
-                aMime = "text/plain;charset=utf-8"_ostr;
+            if (aMime.starts_with("text/plain"))
+                aMime = "text/plain;charset=utf-8";
             if (aMime == "image/png")
                 bHasImagePng = true;
             else if (aMime == "text/html")
@@ -583,14 +583,9 @@ void KitClipboard::setContents(
 
     // A shape selection advertises PNG, but not HTML: advertise a wrapper.
     if (bHasImagePng && !bHasTextHtml)
-        aMimeTypes.push_back("text/html"_ostr);
+        aMimeTypes.push_back("text/html");
 
-    std::vector<const char*> aPtrs;
-    aPtrs.reserve(aMimeTypes.size() + 1);
-    for (const auto& rMime : aMimeTypes)
-        aPtrs.push_back(rMime.getStr());
-    aPtrs.push_back(nullptr);
-    m_oProvider->advertiseToPlatform(aPtrs.data());
+    m_oProvider->advertiseToPlatform(aMimeTypes);
 }
 
 void KitClipboard::addClipboardListener(

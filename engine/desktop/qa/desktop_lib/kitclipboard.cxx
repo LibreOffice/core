@@ -96,11 +96,9 @@ namespace
 // can see what a copy offered to the platform clipboard.
 std::vector<std::string> g_aShapeAdvertise;
 
-void shapeAdvertiseRecord(const char** pMimeTypes)
+void shapeAdvertiseRecord(std::span<const std::string> aMimeTypes)
 {
-    g_aShapeAdvertise.clear();
-    for (size_t i = 0; pMimeTypes && pMimeTypes[i]; ++i)
-        g_aShapeAdvertise.emplace_back(pMimeTypes[i]);
+    g_aShapeAdvertise.assign(aMimeTypes.begin(), aMimeTypes.end());
 }
 
 bool shapeAdvertiseOwns() { return false; }
@@ -155,8 +153,8 @@ CPPUNIT_TEST_FIXTURE(KitClipboardTest, testClipboardShapeHtmlHasCoolXml)
     Scheduler::ProcessEventsToIdle();
 
     // Then make sure the HTML <img> of the shape also contains ODF:
-    const char* pMimeTypes[] = { "text/html", nullptr };
-    const std::vector<COKitClipboardItem> aItems = pDocument->getClipboard(pMimeTypes);
+    const std::string aMimeTypes[] = { "text/html" };
+    const std::vector<COKitClipboardItem> aItems = pDocument->getClipboard(aMimeTypes);
     CPPUNIT_ASSERT_EQUAL(size_t(1), aItems.size());
     CPPUNIT_ASSERT_EQUAL(std::string("text/html"), aItems[0].aMimeType);
     const OString aHtml(aItems[0].aData.data(), aItems[0].aData.size());
@@ -173,8 +171,8 @@ CPPUNIT_TEST_FIXTURE(KitClipboardTest, testClipboardHtmlCoolXmlDecoded)
     auto pDocument = loadImpressWithSelectedShape();
     pDocument->postUnoCommand(".uno:Copy", nullptr, false);
     Scheduler::ProcessEventsToIdle();
-    const char* pFetchHtml[] = { "text/html", nullptr };
-    const std::vector<COKitClipboardItem> aCopied = pDocument->getClipboard(pFetchHtml);
+    const std::string aFetchHtml[] = { "text/html" };
+    const std::vector<COKitClipboardItem> aCopied = pDocument->getClipboard(aFetchHtml);
     CPPUNIT_ASSERT_EQUAL(size_t(1), aCopied.size());
     const std::vector<char>& rHtmlBytes = aCopied[0].aData;
     CPPUNIT_ASSERT(!rHtmlBytes.empty());
@@ -187,7 +185,7 @@ CPPUNIT_TEST_FIXTURE(KitClipboardTest, testClipboardHtmlCoolXmlDecoded)
     // Then the embed-source-xml flavor appears on the clipboard alongside
     // text/html, so Impress's paste code can take the EMBED_SOURCE path and
     // rebuild an editable shape:
-    const std::vector<COKitClipboardItem> aAll = pDocument->getClipboard(nullptr);
+    const std::vector<COKitClipboardItem> aAll = pDocument->getClipboard({});
     const auto it = std::find_if(aAll.begin(), aAll.end(),
         [](const COKitClipboardItem& r) {
             return r.aMimeType.starts_with("application/x-openoffice-embed-source-xml");

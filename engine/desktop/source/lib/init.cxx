@@ -9275,7 +9275,7 @@ static bool isSlidePicture(const css::datatransfer::DataFlavor& rFlavor)
 // the collaborative server, or the single shared one in the desktop app.
 // Returns true on success, false when there is nothing on the clipboard.
 static std::vector<COKitClipboardItem> fetchClipboardContents(
-    rtl::Reference<KitClipboard> const & xClip, const char **pMimeTypes,
+    rtl::Reference<KitClipboard> const & xClip, std::span<const std::string> aRequestedMimeTypes,
     bool bSkipDuplicateRenderings = false)
 {
     if (!xClip.is())
@@ -9293,7 +9293,7 @@ static std::vector<COKitClipboardItem> fetchClipboardContents(
     }
 
     std::vector<OString> aMimeTypes;
-    if (!pMimeTypes) // everything
+    if (aRequestedMimeTypes.empty()) // everything
     {
         const cpo::uno::Sequence< css::datatransfer::DataFlavor > flavors = xTransferable->getTransferDataFlavors();
         if (!flavors.getLength())
@@ -9313,8 +9313,8 @@ static std::vector<COKitClipboardItem> fetchClipboardContents(
     }
     else
     {
-        for (size_t i = 0; pMimeTypes[i]; ++i)
-            aMimeTypes.push_back(OString(pMimeTypes[i]));
+        for (const std::string& rMimeType : aRequestedMimeTypes)
+            aMimeTypes.push_back(OString(rMimeType.c_str()));
     }
 
     std::vector<COKitClipboardItem> aItems(aMimeTypes.size());
@@ -9334,7 +9334,7 @@ static std::vector<COKitClipboardItem> fetchClipboardContents(
     return aItems;
 }
 
-std::vector<COKitClipboardItem> COKitDocumentImpl::getClipboard(const char **pMimeTypes,
+std::vector<COKitClipboardItem> COKitDocumentImpl::getClipboard(std::span<const std::string> aMimeTypes,
                                                                 bool bSkipDuplicateRenderings)
 {
     comphelper::ProfileZone aZone("COKitDocumentImpl::getClipboard");
@@ -9351,21 +9351,21 @@ std::vector<COKitClipboardItem> COKitDocumentImpl::getClipboard(const char **pMi
     }
 
     return fetchClipboardContents(
-        getClipboardForDocument(*this), pMimeTypes, bSkipDuplicateRenderings);
+        getClipboardForDocument(*this), aMimeTypes, bSkipDuplicateRenderings);
 }
 
 // Office-level clipboard read for the desktop app's one shared clipboard. It
 // needs no document, because the shared clipboard is process-global. The
 // per-document doc_getClipboard stays for the collaborative server, where the
 // clipboard is per view.
-std::vector<COKitClipboardItem> COKitImpl::getGlobalClipboard(const char **pMimeTypes)
+std::vector<COKitClipboardItem> COKitImpl::getGlobalClipboard(std::span<const std::string> aMimeTypes)
 {
     comphelper::ProfileZone aZone("COKitImpl::getGlobalClipboard");
 
     SolarMutexGuard aGuard;
     SetLastExceptionMsg();
 
-    return fetchClipboardContents(KitClipboardFactory::getGlobalClipboard(), pMimeTypes);
+    return fetchClipboardContents(KitClipboardFactory::getGlobalClipboard(), aMimeTypes);
 }
 
 bool COKitDocumentImpl::setClipboard(std::span<const COKitClipboardItem> aItems)

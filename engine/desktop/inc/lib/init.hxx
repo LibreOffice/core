@@ -212,7 +212,7 @@ namespace desktop {
         void selectPart(const char* pPart, int nSelect) override;
         void moveSelectedParts(int nPosition, bool bDuplicate, int nIntoSection) override;
         void resizeWindow(unsigned nWindowId, const int width, const int height) override;
-        std::vector<COKitClipboardItem> getClipboard(const char **pMimeTypes,
+        std::vector<COKitClipboardItem> getClipboard(std::span<const std::string> aMimeTypes,
                                                      bool bSkipDuplicateRenderings = false) override;
         bool setClipboard(std::span<const COKitClipboardItem> aItems) override;
         COKitSelectionType getSelectionType() override;
@@ -374,7 +374,8 @@ namespace desktop {
         void installFilePickerProvider(const COKitFilePickerProvider* pProvider) override;
         std::string getInsertableFileWildcards() override;
         std::string getGlobalCommandValues(const char* pCommand) override;
-        std::vector<COKitClipboardItem> getGlobalClipboard(const char **pMimeTypes) override;
+        std::vector<COKitClipboardItem>
+        getGlobalClipboard(std::span<const std::string> aMimeTypes) override;
         COKitTranslateResult translateDocument(const char* pInputPath, const char* pOutputPath,
                                                const char* pBCP47Language) override;
     };

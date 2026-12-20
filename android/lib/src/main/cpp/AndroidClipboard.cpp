@@ -48,26 +48,26 @@ JNIEnv* envFor(const JNIThreadContext& rContext)
 
 // Copy. ClipData has no lazy owner like the macOS pasteboard, so every format is pulled from
 // the engine now and handed to Java in one call.
-void clipboardProviderAdvertise(const char** pMimeTypes)
+void clipboardProviderAdvertise(std::span<const std::string> advertisedMimeTypes)
 {
     std::vector<std::string> mimeTypes;
     std::vector<std::vector<char>> payloads;
 
     sAdvertising = true;
-    for (size_t i = 0; pMimeTypes && pMimeTypes[i]; ++i)
+    for (const std::string& mimeType : advertisedMimeTypes)
     {
         std::vector<char> bytes;
-        if (sOffice && sOffice->getGlobalClipboardData(pMimeTypes[i], bytes))
+        if (sOffice && sOffice->getGlobalClipboardData(mimeType.c_str(), bytes))
         {
             // the engine's text exports end with a zero byte, a receiver would take it as text
-            if (std::string_view(pMimeTypes[i]).starts_with("text/"))
+            if (mimeType.starts_with("text/"))
             {
                 while (!bytes.empty() && bytes.back() == '\0')
                     bytes.pop_back();
             }
             if (bytes.empty())
                 continue;
-            mimeTypes.emplace_back(pMimeTypes[i]);
+            mimeTypes.push_back(mimeType);
             payloads.push_back(std::move(bytes));
         }
     }

@@ -9804,7 +9804,7 @@ static std::vector<int> clipboard_formats_for_MIME_type(const char* mimeType)
  * document is current.
  */
 
-static void clipboardProviderAdvertise(const char** pMimeTypes)
+static void clipboardProviderAdvertise(std::span<const std::string> mimeTypes)
 {
     // Delayed rendering needs a live window to own the clipboard and receive WM_RENDERFORMAT. Use
     // the hidden owner window, which lives for the whole app run. The clipboard is only rendered in
@@ -9823,9 +9823,9 @@ static void clipboardProviderAdvertise(const char** pMimeTypes)
 
     bool didSetData = false;
 
-    for (size_t i = 0; pMimeTypes && pMimeTypes[i]; ++i)
+    for (const std::string& mimeType : mimeTypes)
     {
-        auto formats = clipboard_formats_for_MIME_type(pMimeTypes[i]);
+        auto formats = clipboard_formats_for_MIME_type(mimeType.c_str());
         if (formats.size() != 0)
         {
             for (auto const &format : formats)

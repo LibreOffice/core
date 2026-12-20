@@ -405,7 +405,8 @@ struct COKit
      * distinct name marks that it reads one global clipboard, not a per-view
      * one.
      */
-    virtual std::vector<COKitClipboardItem> getGlobalClipboard(const char **pMimeTypes) = 0;
+    virtual std::vector<COKitClipboardItem>
+    getGlobalClipboard(std::span<const std::string> aMimeTypes) = 0;
 
     /**
      * Single-format convenience over getGlobalClipboard(), for the platform
@@ -415,8 +416,8 @@ struct COKit
      */
     bool getGlobalClipboardData(const char* pMimeType, std::vector<char>& rOutData)
     {
-        const char* pFilter[] = { pMimeType, nullptr };
-        std::vector<COKitClipboardItem> aItems = getGlobalClipboard(pFilter);
+        const std::string aFilter[] = { pMimeType };
+        std::vector<COKitClipboardItem> aItems = getGlobalClipboard(aFilter);
         if (aItems.empty() || aItems[0].aData.empty())
             return false;
         rOutData = std::move(aItems[0].aData);
@@ -917,8 +918,8 @@ struct COKitDocument
     /**
      * Gets the content on the clipboard for the current view.
      *
-     * @param pMimeTypes a nullptr terminated list of mime types to fetch, or
-     *        nullptr for every type the clipboard offers.
+     * @param aMimeTypes the mime types to fetch, or empty for every type the
+     *        clipboard offers.
      * @param bSkipDuplicateRenderings when true, a fetch of every type leaves
      *        out the EMF, WMF and BMP renderings. Those hold the same picture
      *        as the metafile and the bitmap they come from, only a native
@@ -928,8 +929,9 @@ struct COKitDocument
      *        what a system clipboard needs.
      * @return one item per format, empty when the clipboard has nothing to give.
      */
-    virtual std::vector<COKitClipboardItem> getClipboard(const char **pMimeTypes,
-                                                         bool bSkipDuplicateRenderings = false) = 0;
+    virtual std::vector<COKitClipboardItem>
+    getClipboard(std::span<const std::string> aMimeTypes,
+                 bool bSkipDuplicateRenderings = false) = 0;
 
     /**
      * Populates the clipboard for this view with multiple types of content.

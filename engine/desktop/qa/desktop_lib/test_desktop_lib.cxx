@@ -1572,7 +1572,7 @@ void DesktopKitTest::testClipboardMarkdownFlavor()
     CPPUNIT_ASSERT(pDocument->setClipboard(aInItems));
 
     // When getting the clipboard content:
-    const std::vector<COKitClipboardItem> aItems = pDocument->getClipboard(nullptr);
+    const std::vector<COKitClipboardItem> aItems = pDocument->getClipboard({});
     CPPUNIT_ASSERT(!aItems.empty());
 
     // Then make sure the plain text data is also advertised as markdown:
@@ -1771,7 +1771,7 @@ namespace {
 // another program put there:
 bool platformHoldsEngineCopy = false;
 
-void platformAdvertise(char const **) { platformHoldsEngineCopy = true; }
+void platformAdvertise(std::span<const std::string>) { platformHoldsEngineCopy = true; }
 
 bool platformOwnsClipboard() { return platformHoldsEngineCopy; }
 
@@ -1834,7 +1834,7 @@ void DesktopKitTest::testLocalDocumentReadsSharedClipboardWhileRemoteDocumentIsC
               { u"RemoteOrigin"_ustr, uno::Any(u"https://cool.example"_ustr) } }));
     m_pDocument->initializeForRendering(nullptr);
     // When the local document's clipboard is read:
-    char const * mimeTypes[] = { "text/plain;charset=utf-8", nullptr };
+    const std::string mimeTypes[] = { "text/plain;charset=utf-8" };
     std::vector<COKitClipboardItem> const items = local->getClipboard(mimeTypes);
     // Then it holds the local document's text:
     CPPUNIT_ASSERT_EQUAL(std::size_t(1), items.size());
@@ -1952,7 +1952,7 @@ void DesktopKitTest::testOtherProgramReadsLocalCopyWhileRemoteDocumentIsCurrent(
               { u"RemoteOrigin"_ustr, uno::Any(u"https://cool.example"_ustr) } }));
     m_pDocument->initializeForRendering(nullptr);
     // When another program asks for the clipboard's text:
-    char const * mimeTypes[] = { "text/plain;charset=utf-8", nullptr };
+    const std::string mimeTypes[] = { "text/plain;charset=utf-8" };
     const std::vector<COKitClipboardItem> items = office.getGlobalClipboard(mimeTypes);
     // Then it gets the local document's text:
     CPPUNIT_ASSERT_EQUAL(std::size_t(1), items.size());

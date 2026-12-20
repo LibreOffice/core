@@ -220,12 +220,12 @@ static NSData *_Nullable copyEngineClipboardData(const char *mime)
  * one shared clipboard is reached from whichever document is current.
  */
 
-static void clipboardProviderAdvertise(const char** pMimeTypes)
+static void clipboardProviderAdvertise(std::span<const std::string> mimeTypes)
 {
     @autoreleasepool {
         NSMutableArray<NSString*>* mimes = [NSMutableArray array];
-        for (size_t i = 0; pMimeTypes && pMimeTypes[i]; ++i)
-            [mimes addObject:[NSString stringWithUTF8String:pMimeTypes[i]]];
+        for (const std::string& mimeType : mimeTypes)
+            [mimes addObject:[NSString stringWithUTF8String:mimeType.c_str()]];
         [COWrapper advertiseClipboard:mimes];
     }
 }

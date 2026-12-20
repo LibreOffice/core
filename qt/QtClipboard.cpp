@@ -218,11 +218,11 @@ QByteArray portalUriList(const QMimeData* data)
  * document: every document shares the one engine clipboard.
  */
 
-void clipboardProviderAdvertise(const char** pMimeTypes)
+void clipboardProviderAdvertise(std::span<const std::string> mimeTypes)
 {
     QStringList types;
-    for (size_t i = 0; pMimeTypes && pMimeTypes[i]; ++i)
-        types.append(QString::fromUtf8(pMimeTypes[i]));
+    for (const std::string& mimeType : mimeTypes)
+        types.append(QString::fromStdString(mimeType));
 
     // Claim ownership synchronously: the copy completes on the kit thread
     // before the queued QClipboard update below has run, and a paste in

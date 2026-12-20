@@ -42,12 +42,11 @@
 struct COKitClipboardProvider
 {
     /**
-     * Copy: advertise the given nullptr-terminated list of mime types on the
-     * platform clipboard without serializing any bytes. The app serves the
-     * bytes later by pulling a single format from the engine through
-     * getClipboard(). May be null.
+     * Copy: advertise the given mime types on the platform clipboard without
+     * serializing any bytes. The app serves the bytes later by pulling a
+     * single format from the engine through getClipboard(). May be null.
      */
-    void (*advertiseToPlatform)(const char** pMimeTypes);
+    void (*advertiseToPlatform)(std::span<const std::string> aMimeTypes);
 
     /**
      * Return true if the platform clipboard still holds the content the app

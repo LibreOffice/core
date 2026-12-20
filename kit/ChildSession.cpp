@@ -3144,9 +3144,8 @@ bool ChildSession::getTextSelection(const StringVector& tokens)
 
 bool ChildSession::getClipboard(const StringVector& tokens)
 {
+    // The mime types to fetch. Empty fetches every type.
     std::vector<std::string> specifics;
-    const char **mimeTypes = nullptr; // fetch all for now.
-    std::vector<const char*> inMimeTypes;
 
     std::string tagName;
     if (tokens.size() < 2 || !getTokenString(tokens[1], "name", tagName))
@@ -3158,22 +3157,14 @@ bool ChildSession::getClipboard(const StringVector& tokens)
     std::string mimeType;
     bool hasMimeRequest = tokens.size() > 2 && getTokenString(tokens[2], "mimetype", mimeType);
     if (hasMimeRequest)
-    {
         specifics = Util::splitStringToVector(mimeType, ',');
-        for (const auto& specific : specifics)
-        {
-            inMimeTypes.push_back(specific.c_str());
-        }
-        inMimeTypes.push_back(nullptr);
-        mimeTypes = inMimeTypes.data();
-    }
 
     SigUtil::addActivity(getId(), "getClipboard");
 
     getLOKitDocument()->setView(_viewId);
 
     const std::vector<COKitClipboardItem> items =
-        getLOKitDocument()->getClipboard(mimeTypes, /*bSkipDuplicateRenderings=*/true);
+        getLOKitDocument()->getClipboard(specifics, /*bSkipDuplicateRenderings=*/true);
 
     if (items.empty())
     {
@@ -3667,7 +3658,7 @@ bool ChildSession::pasteFileList()
     // The engine's own copy has no uri-list, so this reads only a foreign
     // clipboard. Both lists come from one read: a provider's readable list
     // wins, and the source's own list keeps the paths that the engine links.
-    const char* mimeTypes[] = { "text/uri-list", ReadableUriListMimeType, nullptr };
+    const std::string mimeTypes[] = { "text/uri-list", ReadableUriListMimeType };
     const std::vector<COKitClipboardItem> items = getLOKitDocument()->getClipboard(mimeTypes);
     if (items.size() != 2 || items[0].aData.empty())
         return false;
