@@ -167,7 +167,7 @@ namespace desktop {
                             bool bNotifyWhenFinished) override;
         void setTextSelection(COKitSetTextSelectionType eType, int nX, int nY) override;
         std::string getTextSelection(std::string_view aMimeType) override;
-        bool paste(const char* pMimeType, const char* pData, size_t nSize) override;
+        bool paste(const char* pMimeType, std::span<const char> aData) override;
         void setGraphicSelection(COKitSetGraphicSelectionType eType, int nX, int nY) override;
         void setInPlaceObjectArea(int nX, int nY, int nWidth, int nHeight) override;
         void resetSelection() override;

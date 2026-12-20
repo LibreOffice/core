@@ -3407,7 +3407,7 @@ bool ChildSession::paste(const char* buffer, std::size_t length, const StringVec
             std::vector<char> toHash(data, data + size);
             LOG_TRC("Paste data of size " << size << " bytes and hash " << SpookyHash::Hash64(toHash.data(), toHash.size(), 0));
         }
-        success = getLOKitDocument()->paste(mimeType.c_str(), data, size);
+        success = getLOKitDocument()->paste(mimeType.c_str(), std::span(data, size));
         if (!success)
             LOG_WRN("Paste failed " << getLOKitLastError());
     }

@@ -646,11 +646,11 @@ struct COKitDocument
     /**
      * Pastes content at the current cursor position.
      *
-     * @param pMimeType format of pData, for example text/plain;charset=utf-8.
-     * @param pData the actual data to be pasted.
+     * @param pMimeType format of aData, for example text/plain;charset=utf-8.
+     * @param aData the actual data to be pasted.
      * @return if the supplied data was pasted successfully.
      */
-    virtual bool paste(const char* pMimeType, const char* pData, size_t nSize) = 0;
+    virtual bool paste(const char* pMimeType, std::span<const char> aData) = 0;
 
     /**
      * Adjusts the graphic selection.

@@ -1478,7 +1478,7 @@ void DesktopKitTest::testPasteWriter()
     COKitDocumentImpl* pDocument = loadDoc("blank_text.odt");
     OString aText("hello"_ostr);
 
-    CPPUNIT_ASSERT(pDocument->paste("text/plain;charset=utf-8", aText.getStr(), aText.getLength()));
+    CPPUNIT_ASSERT(pDocument->paste("text/plain;charset=utf-8", std::string_view(aText)));
 
     pDocument->postUnoCommand(".uno:SelectAll", nullptr, false);
     Scheduler::ProcessEventsToIdle();
@@ -1486,15 +1486,15 @@ void DesktopKitTest::testPasteWriter()
     CPPUNIT_ASSERT_EQUAL("hello"_ostr, OString(aSelectedText));
 
     // textt/plain should be rejected.
-    CPPUNIT_ASSERT(!pDocument->paste("textt/plain;charset=utf-8", aText.getStr(), aText.getLength()));
+    CPPUNIT_ASSERT(!pDocument->paste("textt/plain;charset=utf-8", std::string_view(aText)));
     // Writer is expected to support text/html.
-    CPPUNIT_ASSERT(pDocument->paste("text/html", aText.getStr(), aText.getLength()));
+    CPPUNIT_ASSERT(pDocument->paste("text/html", std::string_view(aText)));
 
     // Overwrite doc contents with a HTML paste.
     pDocument->postUnoCommand(".uno:SelectAll", nullptr, false);
     Scheduler::ProcessEventsToIdle();
     OString aComment("foo <!-- bar --> baz"_ostr);
-    CPPUNIT_ASSERT(pDocument->paste("text/html", aComment.getStr(), aComment.getLength()));
+    CPPUNIT_ASSERT(pDocument->paste("text/html", std::string_view(aComment)));
 
     // Check if we have a comment.
     uno::Reference<text::XTextDocument> xTextDocument(mxComponent, uno::UNO_QUERY);
@@ -1512,8 +1512,7 @@ void DesktopKitTest::testPasteWriter()
     pDocument->postUnoCommand(".uno:SelectAll", nullptr, false);
     Scheduler::ProcessEventsToIdle();
     OString aPlainText("foo _bar_ baz"_ostr);
-    CPPUNIT_ASSERT(pDocument->paste("text/plain", aPlainText.getStr(),
-                                            aPlainText.getLength()));
+    CPPUNIT_ASSERT(pDocument->paste("text/plain", std::string_view(aPlainText)));
 
     // Check if '_bar_' was pasted as-is.
     xParagraphEnumeration = xParagraphEnumerationAccess->createEnumeration();
@@ -1538,7 +1537,7 @@ void DesktopKitTest::testPasteWriterJPEG()
     std::vector<char> aImageContents(aImageStream.remainingSize());
     aImageStream.ReadBytes(aImageContents.data(), aImageContents.size());
 
-    CPPUNIT_ASSERT(pDocument->paste("image/jpeg", aImageContents.data(), aImageContents.size()));
+    CPPUNIT_ASSERT(pDocument->paste("image/jpeg", aImageContents));
 
     uno::Reference<drawing::XDrawPageSupplier> xDrawPageSupplier(mxComponent, uno::UNO_QUERY);
     uno::Reference<drawing::XDrawPage> xDrawPage = xDrawPageSupplier->getDrawPage();
@@ -1719,7 +1718,7 @@ void DesktopKitTest::testPasteInRemoteDocumentSendsNoRequestToAnotherHost() {
           "http%3A%2F%2F127.0.0.1%3A2036%2Fcool%2Fclipboard%3FWOPISrc%3Dx%26ServerId%3D0123abcd"
           "%26ViewId%3D7%26Tag%3D00112233445566778899aabbccddeeff\"><p>Hello</p></div></body>"
           "</html>";
-    document->paste("text/html", html.data(), html.size());
+    document->paste("text/html", html);
     Scheduler::ProcessEventsToIdle();
     CPPUNIT_ASSERT(server.getRequests().empty());
     document->postUnoCommand(".uno:SelectAll", nullptr, false);
@@ -1760,7 +1759,7 @@ void DesktopKitTest::testPasteInRemoteDocumentReachesItsOrigin() {
           "http%3A%2F%2F127.0.0.1%3A2036%2Fcool%2Fclipboard%3FWOPISrc%3Dx%26ServerId%3D0123abcd"
           "%26ViewId%3D7%26Tag%3D00112233445566778899aabbccddeeff\"><p>Hello</p></div></body>"
           "</html>";
-    document->paste("text/html", html.data(), html.size());
+    document->paste("text/html", html);
     Scheduler::ProcessEventsToIdle();
     CPPUNIT_ASSERT_EQUAL(std::size_t(1), server.getRequests().size());
 }
@@ -1824,7 +1823,7 @@ void DesktopKitTest::testLocalDocumentReadsSharedClipboardWhileRemoteDocumentIsC
     uno::Reference<util::XCloseable> const localComponent(mxComponent, uno::UNO_QUERY_THROW);
     local->initializeForRendering(nullptr);
     std::string_view const copied = "copied locally";
-    local->paste("text/plain;charset=utf-8", copied.data(), copied.size());
+    local->paste("text/plain;charset=utf-8", copied);
     Scheduler::ProcessEventsToIdle();
     // And a document from a remote server, which is the current one:
     m_pDocument = loadDocUrlImpl(
@@ -1854,7 +1853,7 @@ void DesktopKitTest::testRemoteDocumentPastesNoCopyFromAnotherDocument() {
     uno::Reference<util::XCloseable> const localComponent(mxComponent, uno::UNO_QUERY_THROW);
     local->initializeForRendering(nullptr);
     std::string_view const copied = "copied locally";
-    local->paste("text/plain;charset=utf-8", copied.data(), copied.size());
+    local->paste("text/plain;charset=utf-8", copied);
     Scheduler::ProcessEventsToIdle();
     // And a document from a remote server:
     m_pDocument = loadDocUrlImpl(
@@ -1890,7 +1889,7 @@ void DesktopKitTest::testRemoteDocumentPastesItsOwnCopy() {
     COKitDocumentImpl * const document = m_pDocument.get();
     document->initializeForRendering(nullptr);
     std::string_view const own = "own";
-    document->paste("text/plain;charset=utf-8", own.data(), own.size());
+    document->paste("text/plain;charset=utf-8", own);
     Scheduler::ProcessEventsToIdle();
     document->postUnoCommand(".uno:SelectAll", nullptr, false);
     document->postUnoCommand(".uno:Copy", nullptr, false);
@@ -1921,7 +1920,7 @@ void DesktopKitTest::testPasteIntoRemoteDocumentLeavesThePlatformClipboard() {
     document->initializeForRendering(nullptr);
     // When its page pastes text that it hands over:
     std::string_view const pasted = "pasted";
-    document->paste("text/plain;charset=utf-8", pasted.data(), pasted.size());
+    document->paste("text/plain;charset=utf-8", pasted);
     Scheduler::ProcessEventsToIdle();
     // Then the text is pasted, and the platform clipboard still holds what another program put
     // there:
@@ -1942,7 +1941,7 @@ void DesktopKitTest::testOtherProgramReadsLocalCopyWhileRemoteDocumentIsCurrent(
     uno::Reference<util::XCloseable> const localComponent(mxComponent, uno::UNO_QUERY_THROW);
     local->initializeForRendering(nullptr);
     std::string_view const copied = "copied locally";
-    local->paste("text/plain;charset=utf-8", copied.data(), copied.size());
+    local->paste("text/plain;charset=utf-8", copied);
     Scheduler::ProcessEventsToIdle();
     // And a document from a remote server, which is the current one:
     m_pDocument = loadDocUrlImpl(
@@ -2051,7 +2050,7 @@ void DesktopKitTest::testRemoteDocumentHasItsOwnCopyToPaste() {
     COKitDocumentImpl * const document = m_pDocument.get();
     document->initializeForRendering(nullptr);
     std::string_view const own = "own";
-    document->paste("text/plain;charset=utf-8", own.data(), own.size());
+    document->paste("text/plain;charset=utf-8", own);
     Scheduler::ProcessEventsToIdle();
     document->postUnoCommand(".uno:SelectAll", nullptr, false);
     document->postUnoCommand(".uno:Copy", nullptr, false);
@@ -7683,7 +7682,7 @@ void DesktopKitTest::testTextSelectionHandles()
     pDocument->registerCallback(&DesktopKitTest::callback, this);
 
     OString aText("hello"_ostr);
-    CPPUNIT_ASSERT(pDocument->paste("text/plain;charset=utf-8", aText.getStr(), aText.getLength()));
+    CPPUNIT_ASSERT(pDocument->paste("text/plain;charset=utf-8", std::string_view(aText)));
 
     // select the inserted text
     pDocument->postUnoCommand(".uno:SelectAll", nullptr, false);
@@ -7751,7 +7750,7 @@ void DesktopKitTest::testComplexSelection()
                          static_cast<int>(pDocument->getSelectionTypeAndText("").eType));
 
     // Paste text.
-    CPPUNIT_ASSERT(pDocument->paste("text/plain;charset=utf-8", aText.getStr(), aText.getLength()));
+    CPPUNIT_ASSERT(pDocument->paste("text/plain;charset=utf-8", std::string_view(aText)));
 
     // No selection.
     CPPUNIT_ASSERT_EQUAL(static_cast<int>(COKitSelectionType::NONE),
@@ -7764,7 +7763,7 @@ void DesktopKitTest::testComplexSelection()
     SvFileStream aImageStream(aFileURL, StreamMode::READ);
     std::vector<char> aImageContents(aImageStream.remainingSize());
     aImageStream.ReadBytes(aImageContents.data(), aImageContents.size());
-    CPPUNIT_ASSERT(pDocument->paste("image/jpeg", aImageContents.data(), aImageContents.size()));
+    CPPUNIT_ASSERT(pDocument->paste("image/jpeg", aImageContents));
 
     // Now select-all.
     pDocument->postUnoCommand(".uno:SelectAll", nullptr, false);

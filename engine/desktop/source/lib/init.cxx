@@ -9514,14 +9514,14 @@ void COKitDocumentImpl::transferClipboardFromView(int nSourceViewId)
                                                   << " into current view by reference");
 }
 
-bool COKitDocumentImpl::paste(const char* pMimeType, const char* pData, size_t nSize)
+bool COKitDocumentImpl::paste(const char* pMimeType, std::span<const char> aData)
 {
     comphelper::ProfileZone aZone("COKitDocumentImpl::paste");
 
     SolarMutexGuard aGuard;
     auto const scope = createRemoteDocumentScope();
 
-    const COKitClipboardItem aItem{ pMimeType, std::vector<char>(pData, pData + nSize) };
+    const COKitClipboardItem aItem{ pMimeType, std::vector<char>(aData.begin(), aData.end()) };
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
     if (!pDoc)

@@ -4038,7 +4038,7 @@ kit_doc_view_paste (KitDocumentView* pDocView,
         std::stringstream ss;
         ss << "COKitDocument::paste('" << pMimeType << "', '" << std::string(pData, nSize) << ", "<<nSize<<"')";
         g_info("%s", ss.str().c_str());
-        ret = pDocument->paste(pMimeType, pData, nSize);
+        ret = pDocument->paste(pMimeType, std::span(pData, nSize));
     }
 
     return ret;
