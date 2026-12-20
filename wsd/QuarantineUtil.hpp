@@ -137,12 +137,6 @@ private:
     /// Doesn't remove the DocKey from QuarantineMap if it's empty nor does it remove the DocKey directory.
     static void deleteOldQuarantineVersions(const std::string& docKey, std::size_t oldestTimestamp);
 
-    /// Parses the given Old quarantine-filename into its components, which includes the DocKey.
-    static Entry parseOldFilename(const std::string& filename);
-
-    /// Parses the given New quarantine-filename into its components, which doesn't include the DocKey.
-    static Entry parseNewFilename(const std::string& filename, const std::string& docKey);
-
 private:
     /// DocKey to Quarantine Entries map.
     static Util::UnorderedStringMap<std::vector<Entry>> QuarantineMap;
