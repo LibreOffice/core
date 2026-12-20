@@ -140,7 +140,7 @@ inline char const * unwrapStream(SAL_UNUSED_PARAMETER StreamIgnore const &) {
             (level), (area), (where), sal_detail_stream, 0); \
     }
 
-#if defined __GNUC__ && !defined __clang__
+#if defined __GNUC__ && !defined __clang__ && !defined __COVERITY__
 // move cold/seldom-used code out of line, and into a separate linker section
 #define SAL_DETAIL_LOG_STREAM(condition, level, area, where, stream) \
     do { \
