@@ -2588,6 +2588,7 @@ OUString SwTextNode::InsertText( const OUString & rStr, const SwContentIndex & r
     {
         m_pSwpHints->SortIfNeedBe();
         bool const bHadHints(!m_pSwpHints->CanBeDeleted());
+        bool bNeedsSort = false;
         bool bMergePortionsNeeded(false);
         for ( size_t i = 0; i < m_pSwpHints->Count() &&
                 rIdx >= m_pSwpHints->GetWithoutResorting(i)->GetStart(); ++i )
@@ -2622,13 +2623,21 @@ OUString SwTextNode::InsertText( const OUString & rStr, const SwContentIndex & r
                 else if ( (nMode & SwInsertFlags::EMPTYEXPAND)
                         && (*pEndIdx == pHt->GetStart()) )
                 {
-                    m_pSwpHints->DeleteAtPos(i);
-                    pHt->SetStart( pHt->GetStart() - nLen );
-                    const size_t nCurrentLen = m_pSwpHints->Count();
-                    InsertHint( pHt/* AUTOSTYLES:, SetAttrMode::NOHINTADJUST*/ );
-                    if ( nCurrentLen > m_pSwpHints->Count() && i )
+                    if (GetDoc().IsInXMLImport())
                     {
-                        --i;
+                        pHt->SetStart( pHt->GetStart() - nLen );
+                        bNeedsSort = true;
+                    }
+                    else
+                    {
+                        m_pSwpHints->DeleteAtPos(i);
+                        pHt->SetStart( pHt->GetStart() - nLen );
+                        const size_t nCurrentLen = m_pSwpHints->Count();
+                        InsertHint( pHt/* AUTOSTYLES:, SetAttrMode::NOHINTADJUST*/ );
+                        if ( nCurrentLen > m_pSwpHints->Count() && i )
+                        {
+                            --i;
+                        }
                     }
                     continue;
                 }
@@ -2648,6 +2657,8 @@ OUString SwTextNode::InsertText( const OUString & rStr, const SwContentIndex & r
                 InsertHint( pHt, SetAttrMode::NOHINTADJUST );
             }
         }
+        if (bNeedsSort)
+            m_pSwpHints->Resort();
         if (bMergePortionsNeeded)
         {
             m_pSwpHints->MergePortions(*this);
