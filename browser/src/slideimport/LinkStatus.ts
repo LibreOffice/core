@@ -39,6 +39,8 @@ interface LinkedFileStatus {
 	persistentLink: string;
 	// Where a moved file is now, relative to the document.
 	newPath?: string;
+	// The names of the sections that show the file.
+	sections?: Array<string>;
 }
 
 class LinkStatus {

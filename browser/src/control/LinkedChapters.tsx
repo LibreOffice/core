@@ -11,24 +11,25 @@
  */
 
 /*
- * LinkedChapters - the files a master document links to, as the storage says
- * they are, on the Master View tab of the navigator above the chapters the
- * document lists, so they are seen without scrolling. Each file is a row as a
- * source of linked slides is, with its badge, and the user can read a chapter,
- * or every one, anew, the way every link is read anew, ask the storage again,
- * and link a chapter to where its file moved. The server tells how the files
- * are in the remote links list, next to the sources of slides, to a view that
- * may change the document, when the storage answers for them.
+ * LinkedChapters - how the files of the chapters of a master document are on the storage, on the
+ * rows of the chapters in the Master View tab of the navigator. A chapter is a section that shows
+ * a file, and the server names the sections of each file, so the row of a section gets the status
+ * icon of its file. A chapter whose file changed or moved gets a button to read it anew instead,
+ * and a moved one a button to link it to where its file is now. The server tells how the files are
+ * in the remote links list, to a view that may change the document, when the storage answers.
  */
 
 /* global app _ */
 
 class LinkedChapters {
   private map: any;
-  // The element the list is drawn in.
+  // The element that holds the tree of the Master View.
   private container: HTMLElement;
-  // The list, or null while there is nothing to show.
-  private element: HTMLElement | null = null;
+  // The layouting task that puts the status on the rows, while one is waiting to run.
+  private pendingTask: number | null = null;
+  // The class of the icon of a row that shows a section, which the rows of indexes and of the text
+  // of the master document do not have.
+  private static readonly sectionIconClass = 'swressc20235img';
 
   constructor(map: any, container: HTMLElement) {
     this.map = map;
@@ -51,7 +52,14 @@ class LinkedChapters {
   public static badge(file: LinkedFileStatus): LinkStatusBadge {
     const problem = LinkStatus.problemBadge(file.state);
     if (problem) return problem;
-    if (file.state === 'moved') return { kind: 'outdated', label: _('Moved') };
+    if (file.state === 'moved')
+      return {
+        kind: 'outdated',
+        label:
+          file.newPath ?
+            _('Moved to {0}').replace('{0}', file.newPath)
+          : _('Moved'),
+      };
     if (file.state === 'notchecked')
       return { kind: 'unchecked', label: _('Not checked') };
     if (LinkStatus.isOutdated(file.sourceModifiedTime, file.lastModifiedTime))
@@ -62,115 +70,161 @@ class LinkedChapters {
     return { kind: 'linked', label: _('Up to date') };
   }
 
-  // Whether a file can be read anew: the storage has it, or was not asked yet.
-  private static isUpdatable(file: LinkedFileStatus): boolean {
-    return (
-      file.state === 'available' ||
-      file.state === 'moved' ||
-      file.state === 'notchecked'
+  // Whether a chapter can be read anew and is not known to be up to date: its file changed or
+  // moved, the storage was not asked yet, or the times to compare are not known.
+  private static needsUpdate(file: LinkedFileStatus): boolean {
+    if (file.state === 'moved' || file.state === 'notchecked') return true;
+    if (file.state !== 'available') return false;
+    if (!file.sourceModifiedTime || !file.lastModifiedTime) return true;
+    return LinkStatus.isOutdated(
+      file.sourceModifiedTime,
+      file.lastModifiedTime,
     );
   }
 
+  // Why the chapter needs an update, or an empty string when the reason is not known.
+  private static updateReason(file: LinkedFileStatus): string {
+    if (file.state === 'moved' && file.newPath)
+      return _('The file moved to {0}. Read it there.').replace(
+        '{0}',
+        file.newPath,
+      );
+    if (file.state === 'moved') return _('The file moved. Update the chapter.');
+    if (LinkStatus.isOutdated(file.sourceModifiedTime, file.lastModifiedTime))
+      return _('The file changed. Update the chapter.');
+    return '';
+  }
+
+  // The Master View is shown: the storage is asked whether the files changed or moved, without
+  // reading them. The server answers only when what it knows of the files changes.
+  public onShown(): void {
+    const files: LinkedFileStatus[] = app.linkedFileStatus || [];
+    if (!files.length || !this.map.isEditMode()) return;
+    LinkUpdate.checkFiles();
+  }
+
+  // Puts the status on the rows again, in a layouting task, once the files or the tree changed.
   public refresh(): void {
-    if (this.element) {
-      this.element.remove();
-      this.element = null;
-    }
+    if (this.pendingTask !== null)
+      app.layoutingService.cancelLayoutingTask(this.pendingTask);
+    this.pendingTask = app.layoutingService.appendLayoutingTask(() => {
+      this.pendingTask = null;
+      this.decorate();
+    });
+  }
+
+  private decorate(): void {
+    const tree = this.container.querySelector('#globaltree');
+    if (!tree) return;
+    tree
+      .querySelectorAll('.linked-chapter-status')
+      .forEach((element: Element) => {
+        element.parentElement.classList.remove('linked-chapter-cell');
+        element.remove();
+      });
+
     const files: LinkedFileStatus[] = app.linkedFileStatus || [];
     if (!files.length || !this.map.isEditMode()) return;
 
-    this.element = this.build(files);
-    this.container.prepend(this.element);
+    // Section names are unique in a document, so the name of a section stands for one row of a
+    // section. The rows of the text of the master document are named by their text, and the rows
+    // of indexes by their titles, which can be the same as the name of a section.
+    const fileOfSection = new Map<string, LinkedFileStatus>();
+    for (const file of files)
+      for (const section of file.sections || [])
+        fileOfSection.set(section, file);
+
+    tree.querySelectorAll('.ui-treeview-entry').forEach((row: Element) => {
+      if (!row.querySelector('.' + LinkedChapters.sectionIconClass)) return;
+      const texts = row.querySelectorAll('.ui-treeview-cell-text-content');
+      const text = texts.length ? texts[texts.length - 1] : null;
+      const file = text ? fileOfSection.get(text.textContent) : undefined;
+      const cell = text ? text.closest('.ui-treeview-cell') : null;
+      if (!file || !cell || !cell.parentElement) return;
+
+      const status = this.buildStatus(file);
+      cell.parentElement.classList.add('linked-chapter-cell');
+      cell.parentElement.appendChild(status);
+      status
+        .querySelectorAll('[data-cooltip]')
+        .forEach((element: Element) =>
+          window.L.control.attachTooltipEventListener(element, this.map),
+        );
+    });
   }
 
-  private build(files: LinkedFileStatus[]): HTMLElement {
+  // A button on a row of the tree, which shows an icon, with its purpose as the tooltip and the
+  // accessible name, and what the accessible name leaves out as the accessible description. The
+  // row is selected, opened and dragged by the pointer, so the button keeps the events of the
+  // pointer to itself. The rows of the tree are reached by the arrow keys, and the button is out
+  // of the tab order.
+  private static rowButton(
+    className: string,
+    label: string,
+    tooltip: string,
+    onClick: () => void,
+    description?: string,
+  ): HTMLElement {
+    const keep = (event: Event) => event.stopPropagation();
     return (
-      <section
-        id="linked-chapters"
-        class="linked-chapters"
-        aria-label={_('Linked files')}
-      >
-        <div class="linked-chapters-header">
-          <span class="linked-chapters-title">{_('Linked files')}</span>
-          <button
-            type="button"
-            class="ui-linkbutton linked-chapters-check"
-            onClick={() => LinkUpdate.checkFiles()}
-          >
-            {_('Look again')}
-          </button>
-          <button
-            type="button"
-            class="ui-linkbutton linked-chapters-update-all"
-            onClick={() => LinkUpdate.updateAll(this.map)}
-          >
-            {_('Update all')}
-          </button>
-        </div>
-        <ul class="linked-chapters-list">
-          {files.map((file) => this.buildRow(file))}
-        </ul>
-      </section>
+      <button
+        type="button"
+        class={'linked-chapter-button ' + className}
+        tabindex="-1"
+        draggable="false"
+        aria-label={label}
+        aria-description={description}
+        data-cooltip={tooltip}
+        onMouseDown={keep}
+        onPointerDown={keep}
+        onDblClick={keep}
+        onClick={(event: Event) => {
+          event.stopPropagation();
+          onClick();
+        }}
+      />
     ) as HTMLElement;
   }
 
-  private buildRow(file: LinkedFileStatus): HTMLElement {
+  private buildStatus(file: LinkedFileStatus): HTMLElement {
     const name = LinkedChapters.fileName(file.id);
+    const moved = file.state === 'moved' && file.newPath;
+    const updateReason = LinkedChapters.updateReason(file);
+    // A file that changed or moved has the Update button in place of its badge, and the button
+    // says what happened to the file.
+    const badge = LinkedChapters.badge(file);
     return (
-      <li class="linked-chapter" data-id={file.id} data-state={file.state}>
-        {buildLinkSourceRow({
-          name: name,
-          title: file.id,
-          badge: LinkedChapters.badge(file),
-          // A moved file shows where it is now, which the user reads before reading the file.
-          details: [
-            file.state === 'moved' && file.newPath && (
-              <span class="slide-import-source-count linked-chapter-new-path">
-                {_('Now: {0}').replace('{0}', file.newPath)}
-              </span>
-            ),
-          ],
-          trailing: [
-            LinkedChapters.isUpdatable(file) && (
-              <button
-                type="button"
-                class="ui-linkbutton linked-chapter-update"
-                aria-label={_('Update {0}').replace('{0}', name)}
-                data-cooltip={
-                  file.state === 'moved' && file.newPath ?
-                    _('Read the file at {0}').replace('{0}', file.newPath)
-                  : undefined
-                }
-                onClick={() =>
-                  LinkUpdate.update(this.map, { kind: 'chapter', id: file.id })
-                }
-              >
-                {_('Update')}
-              </button>
-            ),
-            file.state === 'moved' && file.newPath && (
-              <button
-                type="button"
-                class="ui-linkbutton linked-chapter-relink"
-                aria-label={_('Link {0} to {1}')
-                  .replace('{0}', name)
-                  .replace('{1}', file.newPath)}
-                data-cooltip={file.newPath}
-                onClick={() =>
-                  app.socket.sendMessage(
-                    'linkedfile relink id=' +
-                      encodeURIComponent(file.id) +
-                      ' path=' +
-                      encodeURIComponent(file.newPath),
-                  )
-                }
-              >
-                {_('Link to new place')}
-              </button>
-            ),
-          ],
-        })}
-      </li>
+      <span
+        class="linked-chapter-status"
+        data-id={file.id}
+        data-state={file.state}
+      >
+        {badge.kind !== 'outdated' && buildLinkSourceBadge(badge, true)}
+        {LinkedChapters.needsUpdate(file) &&
+          LinkedChapters.rowButton(
+            'linked-chapter-update',
+            _('Update {0}').replace('{0}', name),
+            updateReason || _('Update'),
+            () => LinkUpdate.update(this.map, { kind: 'chapter', id: file.id }),
+            // The label names the button already when there is no reason to describe.
+            updateReason || undefined,
+          )}
+        {moved &&
+          LinkedChapters.rowButton(
+            'linked-chapter-relink',
+            _('Link {0} to {1}')
+              .replace('{0}', name)
+              .replace('{1}', file.newPath),
+            _('Link to {0}').replace('{0}', file.newPath),
+            () =>
+              app.socket.sendMessage(
+                'linkedfile relink id=' +
+                  encodeURIComponent(file.id) +
+                  ' path=' +
+                  encodeURIComponent(file.newPath),
+              ),
+          )}
+      </span>
     ) as HTMLElement;
   }
 }

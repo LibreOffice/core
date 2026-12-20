@@ -1,5 +1,5 @@
 /* -*- js-indent-level: 8 -*- */
-/* global describe it cy require */
+/* global describe it cy require expect */
 
 const desktopHelper = require('../../common/desktop_helper');
 
@@ -66,32 +66,61 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Master document', { testIs
 			}).as('sent');
 			win.app.socket._onMessage({ textMsg: 'remotelinks: ' + JSON.stringify({ documents: [], files: [
 				{ id: 'present.odt', state: 'available', sourceModifiedTime: '2026-11-01T08:00:00Z',
-				  lastModifiedTime: '2026-11-30T10:00:00.000000Z', persistentLink: 'reference-1' },
+				  lastModifiedTime: '2026-11-30T10:00:00.000000Z', persistentLink: 'reference-1',
+				  sections: ['Present'] },
 				{ id: 'missing.odt', state: 'moved', sourceModifiedTime: '', lastModifiedTime: '',
-				  persistentLink: 'reference-2', newPath: 'chapters/missing.odt' },
+				  persistentLink: 'reference-2', newPath: 'chapters/missing.odt',
+				  sections: ['Missing'] },
+				// a section named like the row of the text of the master document
+				{ id: 'named-like-text.odt', state: 'available', sourceModifiedTime: '',
+				  lastModifiedTime: '', persistentLink: 'reference-3', sections: ['Master'] },
 			] }) });
 		});
 
-		// the list is under the chapters of the Master View tab only
+		// showing the Master View asks the storage how the files are, each time, also when the
+		// answer to the last question changed nothing
 		cy.cGet('#tab-navigator').click();
-		cy.cGet('#linked-chapters').should('not.be.visible');
 		cy.cGet('#tab-master').click();
-		cy.cGet('#linked-chapters').should('be.visible');
+		cy.get('@sent').should('have.been.calledWith', 'linkedfile check');
+		cy.cGet('#tab-navigator').click();
+		cy.cGet('#tab-master').click();
+		cy.get('@sent').should(function(sent) {
+			const checks = sent.getCalls().filter(function(call) {
+				return call.args[0] === 'linkedfile check';
+			});
+			expect(checks.length).to.be.at.least(2);
+		});
 
-		// a chapter that changed on the storage can be read anew
-		cy.cGet('#linked-chapters li[data-id="present.odt"] .slide-import-source-badge.outdated')
-			.should('contain.text', 'Changed');
-		cy.cGet('#linked-chapters li[data-id="present.odt"] .linked-chapter-update').click();
+		// only the rows of sections show how a file is, not the row of the text
+		cy.cGet('#globaltree .linked-chapter-status[data-id="present.odt"]').should('exist');
+		cy.cGet('#globaltree .linked-chapter-status[data-id="named-like-text.odt"]').should('not.exist');
+
+		// the row of a chapter whose file changed offers to read it anew, and says why
+		cy.cGet('#globaltree .linked-chapter-status[data-id="present.odt"] .linked-chapter-update')
+			.should('have.attr', 'data-cooltip', 'The file changed. Update the chapter.')
+			.click();
 		cy.get('@sent').should('have.been.calledWith', 'linkedfile refresh id=present.odt');
 
-		// a chapter whose file moved can be linked to where it is now
-		cy.cGet('#linked-chapters li[data-id="missing.odt"] .slide-import-source-badge')
-			.should('contain.text', 'Moved');
-		cy.cGet('#linked-chapters li[data-id="missing.odt"] .linked-chapter-relink').click();
+		// the row of a chapter whose file moved says where to, and can link it to where the file
+		// is now
+		cy.cGet('#globaltree .linked-chapter-status[data-id="missing.odt"] .linked-chapter-update')
+			.should('have.attr', 'aria-description', 'The file moved to chapters/missing.odt. Read it there.');
+		cy.cGet('#globaltree .linked-chapter-status[data-id="missing.odt"] .linked-chapter-relink').click();
 		cy.get('@sent').should('have.been.calledWith',
 			'linkedfile relink id=missing.odt path=chapters%2Fmissing.odt');
 
-		cy.cGet('#linked-chapters .linked-chapters-check').click();
-		cy.get('@sent').should('have.been.calledWith', 'linkedfile check');
+		// a chapter that is up to date says so on its row, and offers no update
+		cy.getFrameWindow().then(function(win) {
+			win.app.socket._onMessage({ textMsg: 'remotelinks: ' + JSON.stringify({ documents: [], files: [
+				{ id: 'present.odt', state: 'available', sourceModifiedTime: '2026-11-30T10:00:00Z',
+				  lastModifiedTime: '2026-11-30T10:00:00.000000Z', persistentLink: 'reference-1',
+				  sections: ['Present'] },
+			] }) });
+		});
+		cy.cGet('#globaltree .linked-chapter-status[data-id="present.odt"] .slide-import-source-badge.linked')
+			.should('have.attr', 'aria-label', 'Up to date');
+		cy.cGet('#globaltree .linked-chapter-status[data-id="present.odt"] .linked-chapter-update')
+			.should('not.exist');
+		cy.cGet('#globaltree .linked-chapter-status[data-id="missing.odt"]').should('not.exist');
 	});
 });

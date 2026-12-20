@@ -90,15 +90,25 @@ describe('LinkStatus', function () {
 });
 
 describe('LinkedChapters', function () {
-	// The map events the list listens for, by name, so a test can fire one.
+	// The map events the status listens for, by name, so a test can fire one.
 	let listeners: Map<string, (e: any) => void>;
-	// What the list sent to the server.
+	// What the status sent to the server.
 	let sent: string[];
+	// The layouting tasks that wait to run.
+	let tasks: Map<number, () => void>;
 	let editable: boolean;
 	let container: HTMLElement;
+	let tree: HTMLElement;
+	let chapters: LinkedChapters;
 	let savedEvents: any;
 	let savedSocket: any;
 	let savedStatus: any;
+	let savedLayouting: any;
+	let savedLeaflet: any;
+
+	// The icons of a row of a section and of a row of the text of the master document.
+	const sectionIcon = 'swressc20235img';
+	const textIcon = 'ressx03251img';
 
 	const chapter = (state: string, extra: any = {}): LinkedFileStatus =>
 		Object.assign(
@@ -108,9 +118,40 @@ describe('LinkedChapters', function () {
 				sourceModifiedTime: '2026-11-01T08:00:00Z',
 				lastModifiedTime: '2026-11-01T08:00:00.000000Z',
 				persistentLink: 'reference-1',
+				sections: ['Intro'],
 			},
 			extra,
 		);
+
+	// A row of the tree of the Master View, with its icon and its name in cells of their own.
+	function addRow(name: string, iconClass: string): HTMLElement {
+		const row = document.createElement('div');
+		row.className = 'ui-treeview-entry';
+		const iconCell = document.createElement('div');
+		iconCell.className = 'ui-treeview-cell';
+		const icon = document.createElement('img');
+		icon.className = iconClass;
+		iconCell.appendChild(icon);
+		const textCell = document.createElement('div');
+		textCell.className = 'ui-treeview-cell';
+		const text = document.createElement('span');
+		text.className = 'ui-treeview-cell-text-content';
+		text.textContent = name;
+		textCell.appendChild(text);
+		for (const cell of [iconCell, textCell]) {
+			const column = document.createElement('div');
+			column.appendChild(cell);
+			row.appendChild(column);
+		}
+		tree.appendChild(row);
+		return row;
+	}
+
+	function runLayoutingTasks(): void {
+		const waiting = Array.from(tasks.values());
+		tasks.clear();
+		waiting.forEach((task) => task());
+	}
 
 	// The server tells how the files are.
 	function told(files: LinkedFileStatus[]): void {
@@ -118,18 +159,19 @@ describe('LinkedChapters', function () {
 		const listener = listeners.get('remotelinks');
 		nodeassert.ok(listener, 'nothing listens for remotelinks');
 		listener({ files: files });
+		runLayoutingTasks();
 	}
 
-	function rows(): HTMLElement[] {
-		return Array.from(container.querySelectorAll('li.linked-chapter'));
+	function statusOf(row: HTMLElement): HTMLElement | null {
+		return row.querySelector('.linked-chapter-status');
 	}
 
 	function badgeOf(row: HTMLElement): string {
 		const badge = row.querySelector('.slide-import-source-badge');
-		return badge ? badge.textContent : '';
+		return badge ? badge.getAttribute('aria-label') : '';
 	}
 
-	function click(row: HTMLElement | Element, selector: string): void {
+	function click(row: HTMLElement, selector: string): void {
 		const button = row.querySelector(selector) as HTMLButtonElement;
 		nodeassert.ok(button, 'no ' + selector);
 		button.click();
@@ -145,18 +187,35 @@ describe('LinkedChapters', function () {
 	beforeEach(function () {
 		listeners = new Map();
 		sent = [];
+		tasks = new Map();
 		editable = true;
 		container = document.createElement('div');
+		tree = document.createElement('div');
+		tree.id = 'globaltree';
+		container.appendChild(tree);
 		document.body.appendChild(container);
 
 		savedEvents = app.events;
 		savedSocket = app.socket;
 		savedStatus = app.linkedFileStatus;
+		savedLayouting = app.layoutingService;
+		savedLeaflet = (window as any).L;
 		app.linkedFileStatus = [];
 		(app as any).events = { on: () => {}, fire: () => {} };
 		(app as any).socket = {
 			sendMessage: (message: string) => sent.push(message),
 		};
+		let lastTask = 0;
+		(app as any).layoutingService = {
+			appendLayoutingTask: (task: () => void) => {
+				tasks.set(++lastTask, task);
+				return lastTask;
+			},
+			cancelLayoutingTask: (id: number) => tasks.delete(id),
+		};
+		(window as any).L = Object.assign({}, savedLeaflet, {
+			control: { attachTooltipEventListener: () => {} },
+		});
 		const map: any = {
 			on: function (name: string, callback: any, context: any) {
 				listeners.set(name, callback.bind(context));
@@ -164,7 +223,7 @@ describe('LinkedChapters', function () {
 			isEditMode: () => editable,
 			isText: () => true,
 		};
-		new LinkedChapters(map, container);
+		chapters = new LinkedChapters(map, container);
 	});
 
 	afterEach(function () {
@@ -172,65 +231,86 @@ describe('LinkedChapters', function () {
 		app.events = savedEvents;
 		app.socket = savedSocket;
 		app.linkedFileStatus = savedStatus;
+		app.layoutingService = savedLayouting;
+		(window as any).L = savedLeaflet;
 	});
 
-	it('shows nothing until the server tells how the files are', function () {
-		nodeassert.equal(container.querySelector('#linked-chapters'), null);
+	it('puts nothing on the rows until the server tells how the files are', function () {
+		const row = addRow('Intro', sectionIcon);
+		runLayoutingTasks();
+		nodeassert.equal(statusOf(row), null);
 		told([]);
-		nodeassert.equal(container.querySelector('#linked-chapters'), null);
+		nodeassert.equal(statusOf(row), null);
 	});
 
-	it('badges each file the way a source of linked slides is badged', function () {
+	it('badges the row of each chapter the way a source of linked slides is badged', function () {
+		const upToDate = addRow('Intro', sectionIcon);
+		const changed = addRow('Changed', sectionIcon);
+		const missing = addRow('Gone', sectionIcon);
+		const unchecked = addRow('Old', sectionIcon);
+		const unknown = addRow('Unknown', sectionIcon);
 		told([
 			chapter('available'),
 			chapter('available', {
-				id: 'outdated.odt',
+				id: 'changed.odt',
 				lastModifiedTime: '2026-11-30T10:00:00Z',
+				sections: ['Changed'],
 			}),
-			chapter('missing', { id: 'gone.odt' }),
-			chapter('notchecked', { id: 'old.odt' }),
-			chapter('available', { id: 'unknown.odt', sourceModifiedTime: '' }),
+			chapter('missing', { id: 'gone.odt', sections: ['Gone'] }),
+			chapter('notchecked', { id: 'old.odt', sections: ['Old'] }),
+			chapter('available', {
+				id: 'unknown.odt',
+				sourceModifiedTime: '',
+				sections: ['Unknown'],
+			}),
 		]);
-		const found = rows();
-		nodeassert.equal(found.length, 5);
+		nodeassert.equal(badgeOf(upToDate), 'Up to date');
+		nodeassert.equal(upToDate.querySelector('.linked-chapter-update'), null);
+		// A file that changed has the Update button in place of its badge, saying why.
+		nodeassert.equal(badgeOf(changed), '');
 		nodeassert.equal(
-			found[0].querySelector('.slide-import-source-name').textContent,
-			'intro.odt',
+			changed
+				.querySelector('.linked-chapter-update')
+				.getAttribute('aria-description'),
+			'The file changed. Update the chapter.',
 		);
-		nodeassert.equal(badgeOf(found[0]), 'Up to date');
-		nodeassert.equal(badgeOf(found[1]), 'Changed');
-		nodeassert.equal(badgeOf(found[2]), 'Missing');
-		nodeassert.equal(badgeOf(found[3]), 'Not checked');
-		// Without the time the document read it, nothing says it is up to date.
-		nodeassert.equal(badgeOf(found[4]), 'Linked');
+		nodeassert.equal(badgeOf(missing), 'Missing');
 		// A missing file cannot be read anew.
-		nodeassert.equal(found[2].querySelector('.linked-chapter-update'), null);
+		nodeassert.equal(missing.querySelector('.linked-chapter-update'), null);
+		nodeassert.equal(badgeOf(unchecked), 'Not checked');
+		// Without the time the document read it, nothing says it is up to date.
+		nodeassert.equal(badgeOf(unknown), 'Linked');
 	});
 
-	it('reads a chapter or every one anew, and asks the storage again', function () {
+	it('puts the status only on the rows of sections', function () {
+		// The text of the master document can start with the name of a section.
+		const text = addRow('Intro', textIcon);
+		const section = addRow('Intro', sectionIcon);
 		told([chapter('available')]);
-		click(rows()[0], '.linked-chapter-update');
-		click(container, '.linked-chapters-update-all');
-		click(container, '.linked-chapters-check');
-		nodeassert.deepEqual(sent, [
-			'linkedfile refresh id=chapters%2Fintro.odt',
-			'linkedfile refresh',
-			'linkedfile check',
-		]);
+		nodeassert.equal(statusOf(text), null);
+		nodeassert.ok(statusOf(section));
+	});
+
+	it('reads a chapter anew from its row', function () {
+		const row = addRow('Intro', sectionIcon);
+		told([chapter('notchecked')]);
+		click(row, '.linked-chapter-update');
+		nodeassert.deepEqual(sent, ['linkedfile refresh id=chapters%2Fintro.odt']);
+	});
+
+	it('asks the storage again each time the Master View is shown', function () {
+		told([chapter('available')]);
+		chapters.onShown();
+		chapters.onShown();
+		nodeassert.deepEqual(sent, ['linkedfile check', 'linkedfile check']);
 	});
 
 	it('links a moved chapter to where its file is now', function () {
+		const row = addRow('Intro', sectionIcon);
 		told([chapter('moved', { newPath: 'archive/intro 2.odt' })]);
-		const row = rows()[0];
-		nodeassert.equal(badgeOf(row), 'Moved');
-		// The row shows where the file is now, before the user reads it.
-		nodeassert.equal(
-			row.querySelector('.linked-chapter-new-path').textContent,
-			'Now: archive/intro 2.odt',
-		);
 		nodeassert.equal(
 			row.querySelector('.linked-chapter-update').getAttribute('data-cooltip'),
-			'Read the file at archive/intro 2.odt',
+			'The file moved to archive/intro 2.odt. Read it there.',
 		);
 		click(row, '.linked-chapter-relink');
 		nodeassert.deepEqual(sent, [
@@ -240,8 +320,11 @@ describe('LinkedChapters', function () {
 
 	it('offers nothing to a view that cannot change the document', function () {
 		editable = false;
+		const row = addRow('Intro', sectionIcon);
 		told([chapter('available')]);
-		nodeassert.equal(container.querySelector('#linked-chapters'), null);
+		chapters.onShown();
+		nodeassert.equal(statusOf(row), null);
+		nodeassert.deepEqual(sent, []);
 	});
 });
 

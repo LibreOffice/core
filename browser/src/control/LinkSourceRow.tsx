@@ -13,8 +13,8 @@
 /*
  * LinkSourceRow - one file a document links to, as a row of a list: its name,
  * what else the list says of it, the badge that says how the file is, and the
- * actions on it. The sources of linked slides in the slide import pane and
- * the chapters of a master document in the Master View are listed with it.
+ * actions on it. The badge is also built on its own, as an icon with the word
+ * as its tooltip.
  */
 
 /* global h */
@@ -34,8 +34,22 @@ interface LinkSourceRowOptions {
   trailing?: Array<HTMLElement | string | false>;
 }
 
-// The badge that says how a file is: an icon and a word.
-function buildLinkSourceBadge(badge: LinkStatusBadge): HTMLElement {
+// The badge that says how a file is: an icon and a word, or an icon with the word as its tooltip.
+function buildLinkSourceBadge(
+  badge: LinkStatusBadge,
+  iconOnly?: boolean,
+): HTMLElement {
+  if (iconOnly)
+    return (
+      <span
+        class={'slide-import-source-badge icon-only ' + badge.kind}
+        role="img"
+        aria-label={badge.label}
+        data-cooltip={badge.label}
+      >
+        <span class="slide-import-source-badge-icon" aria-hidden="true" />
+      </span>
+    ) as HTMLElement;
   return (
     <span class={'slide-import-source-badge ' + badge.kind}>
       <span class="slide-import-source-badge-icon" aria-hidden="true" />

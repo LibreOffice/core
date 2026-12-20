@@ -249,7 +249,7 @@ class NavigatorPanel extends SidebarBase {
 				masterTab.textContent = _('Master View');
 				if (this.navigatorDockWrapper) {
 					masterTab.setAttribute('aria-controls', 'navigator-dock-wrapper');
-					// Above the chapters, how their files are on the storage.
+					// The rows of the chapters show how their files are on the storage.
 					if (!this.linkedChapters)
 						this.linkedChapters = new LinkedChapters(
 							this.map,
@@ -426,6 +426,7 @@ class NavigatorPanel extends SidebarBase {
 			this.markNavigatorTreeView(navigatorData);
 
 			this.builder.build(this.container, [navigatorData], false);
+			if (this.linkedChapters) this.linkedChapters.refresh();
 
 			// There is case where user can directly click navigator from notebookbar view option
 			// in that case we first show the navigation panel and then switch to tab view
@@ -468,6 +469,13 @@ class NavigatorPanel extends SidebarBase {
 			(e.data.control as TreeWidgetJSON).highlightTerm = this.highlightTerm;
 		}
 		const retval = super.onJSUpdate(e);
+		// An update of the tree of the master document replaces its rows, which had the status.
+		if (
+			this.linkedChapters &&
+			e.data.control &&
+			e.data.control.id === 'globaltree'
+		)
+			this.linkedChapters.refresh();
 		if (treeHadFocus) {
 			this.focusNavigationItem();
 		}
@@ -539,6 +547,8 @@ class NavigatorPanel extends SidebarBase {
 				'master-view',
 				tabId === 'tab-master',
 			);
+			if (tabId === 'tab-master' && this.linkedChapters)
+				this.linkedChapters.onShown();
 			this.quickFindWrapper.style.display = 'none';
 		} else if (tabId === 'tab-quick-find') {
 			if (!app.showQuickFind)

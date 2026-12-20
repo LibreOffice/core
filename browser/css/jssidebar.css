@@ -607,47 +607,113 @@ button#button2.ui-pushbutton.jsdialog.sidebar {
    grid cell of the toolbar carries the id of the toolbar and an inline display. */
 #navigator-dock-wrapper:not(.master-view) #NavigatorPanel #global,
 #navigator-dock-wrapper:not(.master-view) #NavigatorPanel #globaltree,
-#navigator-dock-wrapper.master-view #NavigatorPanel #contenttree,
-#navigator-dock-wrapper:not(.master-view) #linked-chapters {
+#navigator-dock-wrapper.master-view #NavigatorPanel #contenttree {
 	display: none !important;
 }
 
-/* How the files of the chapters are on the storage, above the chapters. */
-#linked-chapters {
-	padding: 8px;
-	border-bottom: 1px solid var(--color-border);
-}
-
-.linked-chapters-header {
+/* The row of a chapter shows how its file is on the storage after the name: an icon, and buttons
+   for what the user can do about it. */
+#globaltree .linked-chapter-cell {
 	display: flex;
 	align-items: center;
-	gap: 8px;
-	margin-bottom: 4px;
+	min-width: 0;
 }
 
-.linked-chapters-title {
+/* Every row of the tree is one line. The columns of the tree are as wide as the rows, and the name
+   takes the width that is left, so a long name ends in an ellipsis and keeps the status of a
+   chapter in the panel. */
+#globaltree .ui-treeview-entry > div:last-child {
+	min-width: 0;
+}
+
+#globaltree .ui-treeview-entry > div:last-child > .ui-treeview-cell {
 	flex: 1;
-	font-weight: 600;
+	min-width: 0;
+	contain: inline-size;
 }
 
-.linked-chapters-list {
-	list-style: none;
+#globaltree .ui-treeview-entry > div:last-child > .ui-treeview-cell > .ui-treeview-cell-text {
+	display: block;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* Every span in a row of a tree has the width of its cell, and the status has its own width. */
+#globaltree .linked-chapter-status {
+	display: inline-flex;
+	flex-shrink: 0;
+	width: auto;
+	align-items: center;
+	gap: 2px;
+	margin-inline: 4px;
+}
+
+/* The badge is an icon, and its word is the tooltip. */
+.linked-chapter-status .slide-import-source-badge.icon-only {
+	pointer-events: auto;
+	padding: 0;
+	width: 20px;
+	height: 20px;
+	justify-content: center;
+	border: none;
+	background: transparent;
+}
+
+.linked-chapter-status .slide-import-source-badge.icon-only .slide-import-source-badge-icon {
+	display: block;
+	width: 16px;
+	height: 16px;
+	background-size: 16px 16px;
+}
+
+/* A file that was not checked yet has the icon of a linked file, faded. */
+.linked-chapter-status .slide-import-source-badge.unchecked .slide-import-source-badge-icon {
+	background-image: url('images/sc_linkedslide.svg');
+	opacity: 0.5;
+}
+
+[data-theme='dark'] .linked-chapter-status .slide-import-source-badge.unchecked .slide-import-source-badge-icon {
+	background-image: url('images/dark/sc_linkedslide.svg');
+}
+
+/* These buttons have the size and the frame of an icon on a row. The id in the selector outweighs
+   the rule that gives every button of a dialog its size and frame. */
+#globaltree .linked-chapter-button {
+	flex-shrink: 0;
+	width: 22px;
+	height: 22px;
+	min-width: 0;
 	margin: 0;
 	padding: 0;
+	box-sizing: border-box;
+	border: 1px solid transparent;
+	border-radius: var(--border-radius);
+	background: transparent no-repeat center;
+	background-size: 16px 16px;
+	cursor: pointer;
 }
 
-/* A chapter is a row as a source of linked slides is, in a list that does not
-   scroll its rows under each other. */
-.linked-chapter {
-	padding-block: 2px;
+#globaltree .linked-chapter-button:hover {
+	border-color: var(--color-border);
+	background-color: var(--color-background-hover);
 }
 
-.linked-chapters .slide-import-source-row {
-	position: static;
+#globaltree .linked-chapter-update {
+	background-image: url('images/lc_updateall.svg');
 }
 
-.linked-chapters .slide-import-source-main {
-	cursor: default;
+#globaltree .linked-chapter-relink {
+	background-image: url('images/lc_swressc20234.svg');
+}
+
+[data-theme='dark'] #globaltree .linked-chapter-update {
+	background-image: url('images/dark/lc_updateall.svg');
+}
+
+[data-theme='dark'] #globaltree .linked-chapter-relink {
+	background-image: url('images/dark/lc_swressc20234.svg');
 }
 
 #NavigatorPanel #contentbox,
