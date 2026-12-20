@@ -354,11 +354,12 @@ private:
     bool linkedFile(const StringVector& tokens);
     bool linkedFileSource(const StringVector& tokens);
     bool linkedFileRelink(const StringVector& tokens);
+    bool linkedFileMoved(const StringVector& tokens);
     /// The files that sections of the document link to, as the JSON body of a linkedfiles:
     /// message. A document that reports none gives an empty list.
     std::string getLinkedFilesJson();
     /// The linked files a REFRESH_LINKED_FILES request names, in the form of getLinkedFilesJson().
-    std::string getLinkedFilesToRefreshJson(const std::string& request);
+    std::string getLinkedFilesToRefreshJson(const Poco::JSON::Object::Ptr& requestObject);
     bool keyEvent(const StringVector& tokens, LokEventTargetEnum target);
     bool extTextInputEvent(const StringVector& tokens);
     bool dialogKeyEvent(const char* buffer, std::size_t length, const std::vector<std::string>& tokens);

@@ -112,6 +112,28 @@ Poco::JSON::Array::Ptr LinkedFiles::buildJson(const std::string& tag) const
     return files;
 }
 
+Poco::JSON::Array::Ptr LinkedFiles::buildMovedJson(const std::string& tag) const
+{
+    const std::map<std::string, std::map<std::string, Answer>>::const_iterator itView =
+        _views.find(tag);
+    if (itView == _views.end())
+        return Poco::JSON::Array::Ptr();
+
+    Poco::JSON::Array::Ptr files = new Poco::JSON::Array();
+    for (const std::pair<const std::string, Answer>& answer : itView->second)
+    {
+        if (answer.second.state != "moved" || answer.second.newPath.empty() ||
+            !isListed(answer.first))
+            continue;
+
+        Poco::JSON::Object::Ptr entry = new Poco::JSON::Object();
+        entry->set("id", answer.first);
+        entry->set("path", answer.second.newPath);
+        files->add(entry);
+    }
+    return files;
+}
+
 void LinkedFiles::dumpState(std::ostream& os) const
 {
     os << "\n  linked files: " << _files.size() << " told to views: " << _views.size();

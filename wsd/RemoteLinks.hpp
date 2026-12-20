@@ -222,6 +222,9 @@ private:
         std::map<std::string, Subscription> subscriptions;
         /// The last remotelinks: message sent to the view.
         std::string lastClientMessage;
+        /// The last list of moved linked files given to the kit for the view, as JSON, empty
+        /// before the first one.
+        std::string kitMovedFiles;
         /// Whether this view's storage answers a POST to <WOPISrc>/linkaccess, from the
         /// SupportsLinkAccess of its CheckFileInfo.
         bool supportsLinkAccess = false;

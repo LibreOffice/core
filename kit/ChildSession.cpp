@@ -4850,6 +4850,8 @@ bool ChildSession::linkedFile(const StringVector& tokens)
         return linkedFileSource(tokens);
     if (tokens.size() >= 4 && tokens.size() <= 5 && tokens.equals(1, "relink"))
         return linkedFileRelink(tokens);
+    if (tokens.size() == 3 && tokens.equals(1, "moved"))
+        return linkedFileMoved(tokens);
 #if !defined(MACOSAPP) && !defined(QTAPP) && !defined(_WIN32) && !defined(IOS) && !defined(__ANDROID__)
     if (tokens.size() == 2 && tokens.equals(1, "enablepick"))
     {
@@ -4862,13 +4864,12 @@ bool ChildSession::linkedFile(const StringVector& tokens)
     return false;
 }
 
-std::string ChildSession::getLinkedFilesToRefreshJson(const std::string& request)
+std::string ChildSession::getLinkedFilesToRefreshJson(const Poco::JSON::Object::Ptr& requestObject)
 {
     const std::string links = getLinkedFilesJson();
 
     // The request names the files to read anew by their ids, or names none for every file.
-    Poco::JSON::Object::Ptr requestObject;
-    if (!JsonUtil::parseJSON(request, requestObject) || !requestObject->has("ids"))
+    if (!requestObject || !requestObject->has("ids"))
         return links;
     const Poco::JSON::Array::Ptr ids = requestObject->getArray("ids");
     Poco::JSON::Object::Ptr linksObject;
@@ -5073,6 +5074,32 @@ bool ChildSession::linkedFileRelink(const StringVector& tokens)
                          JsonUtil::escapeJSONValue(id) + "\",\"path\":\"" +
                          JsonUtil::escapeJSONValue(path) + "\",\"count\":" +
                          std::to_string(count) + '}');
+}
+
+bool ChildSession::linkedFileMoved(const StringVector& tokens)
+{
+    // linkedfile moved files=<JSON>: the files the storage said moved, as the user of this view
+    // may see them, in place of the ones it said before. Percent-encoded.
+    std::string encodedFiles;
+    std::string files;
+    bool wellFormed = getTokenString(tokens[2], "files", encodedFiles);
+    try
+    {
+        URI::decode(encodedFiles, files);
+    }
+    catch (const Poco::Exception&)
+    {
+        wellFormed = false;
+    }
+    if (!wellFormed || files.empty())
+    {
+        sendTextFrameAndLogError("error: cmd=linkedfilemoved kind=syntax");
+        return false;
+    }
+
+    getLOKitDocument()->setView(_viewId);
+    getLOKitDocument()->setViewOption("movedlinkedfiles", files.c_str());
+    return true;
 }
 
 bool ChildSession::slideLinkBreak(const StringVector& tokens)
@@ -8147,9 +8174,18 @@ void ChildSession::loKitCallback(const COKitCallbackType type, const std::string
         sendTextFrame("openlinkeddocument: " + payload);
         break;
     case COKitCallbackType::REFRESH_LINKED_FILES:
-        // The files to give fresh copies of go with the request.
-        sendTextFrame("linkedfilesrefresh: " + getLinkedFilesToRefreshJson(payload));
+    {
+        // The request stays null when the payload is not JSON.
+        Poco::JSON::Object::Ptr request;
+        JsonUtil::parseJSON(payload, request);
+        // A request for the files that moved asks to link them to where they are now.
+        if (request && request->optValue<bool>("moved", false))
+            sendTextFrame("linkedfilesrelink: " + payload);
+        else
+            // The files to give fresh copies of go with the request.
+            sendTextFrame("linkedfilesrefresh: " + getLinkedFilesToRefreshJson(request));
         break;
+    }
     case COKitCallbackType::LINKED_FILES_CHANGED:
         sendTextFrame("linkedfileschanged: " + payload);
         break;

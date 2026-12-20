@@ -14,7 +14,9 @@
  * links to them, found by the check once the view is loaded, which downloads nothing. The storage
  * answers for one reference at a time: the file of the first chapter was deleted, and so the
  * server asks for the second chapter again, whose file moved. Then the user links the second
- * chapter to where its file is now, which the server downloads for it first.
+ * chapter to where its file is now, which the server downloads for it first. The user asks for
+ * that from the client, or from the context menu of the chapter in the Navigator, which offers it
+ * because the server told the kit of the view which files moved.
  */
 
 #include <config.h>
@@ -60,11 +62,24 @@ bool isFilesMessage(const std::string_view message)
 
 class UnitLinkedFilesMovedCheck : public WopiTestServer
 {
+public:
+    /// Where the user asks to link the chapter to where its file is now.
+    enum class RelinkFrom
+    {
+        Client,
+        Menu
+    };
+
+private:
     STATE_ENUM(Phase, Load, WaitLoadCheck, WaitFirstReference, WaitSecondReference, WaitMovedStatus,
-               WaitRelinkAccess, WaitChapter, WaitRelinked, WaitRelinkedStatus, Done)
+               WaitNavigator, WaitMenu, WaitRelinkAccess, WaitChapter, WaitRelinked,
+               WaitRelinkedStatus, Done)
     _phase;
 
+    const RelinkFrom _relinkFrom;
     bool _loadSent = false;
+    /// The start of a message to the window of the Navigator.
+    std::string _navigatorEvent;
     /// The messages the client sends next, one per call of invokeWSDTest().
     std::vector<std::string> _commandsDue;
     std::mutex _commandsDueMutex;
@@ -128,9 +143,10 @@ class UnitLinkedFilesMovedCheck : public WopiTestServer
     }
 
 public:
-    UnitLinkedFilesMovedCheck()
-        : WopiTestServer("UnitLinkedFilesMovedCheck", "master-moved-two.odm")
+    UnitLinkedFilesMovedCheck(const std::string& name, RelinkFrom relinkFrom)
+        : WopiTestServer(name, "master-moved-two.odm")
         , _phase(Phase::Load)
+        , _relinkFrom(relinkFrom)
     {
     }
 
@@ -260,6 +276,35 @@ public:
             return false;
         }
 
+        // The Navigator opens. The user asks for the context menu of the row of the second
+        // chapter, the third row after the text of the master document and the first chapter.
+        if (_phase == Phase::WaitNavigator && message.starts_with("jsdialog:") &&
+            message.find("\"jsontype\": \"navigator\"") != std::string_view::npos)
+        {
+            Poco::JSON::Object::Ptr dialog;
+            LOK_ASSERT_MESSAGE("The Navigator is JSON",
+                               JsonUtil::parseJSON(std::string(message.substr(message.find('{'))),
+                                                   dialog));
+            _navigatorEvent = "dialogevent " + dialog->get("id").toString() + ' ';
+            TRANSITION_STATE(_phase, Phase::WaitMenu);
+            queueCommand(_navigatorEvent +
+                         R"({"id":"globaltree","cmd":"contextmenu","data":"2","type":"treeview"})");
+            return false;
+        }
+
+        // The menu offers to link the chapter to where its file is now, which the user chooses.
+        // Without the fix in place, the menu had no such entry.
+        if (_phase == Phase::WaitMenu && message.starts_with("jsdialog:") &&
+            message.find("deleteentry") != std::string_view::npos)
+        {
+            LOK_ASSERT_MESSAGE("The menu offers to relink",
+                               message.find("\"relink\"") != std::string_view::npos);
+            TRANSITION_STATE(_phase, Phase::WaitRelinkAccess);
+            queueCommand(_navigatorEvent +
+                         R"({"id":"__MENU__","cmd":"select","data":"relink","type":"menu"})");
+            return false;
+        }
+
         if (_phase == Phase::WaitRelinked && message.starts_with("linkedfile:"))
         {
             LOK_ASSERT_MESSAGE("The section is relinked",
@@ -281,6 +326,13 @@ public:
                 return false;
             LOK_ASSERT_EQUAL(std::string("missing"), fileA->getValue<std::string>("state"));
             LOK_ASSERT_EQUAL(std::string(NewPathB), fileB->getValue<std::string>("newPath"));
+            if (_relinkFrom == RelinkFrom::Menu)
+            {
+                TRANSITION_STATE(_phase, Phase::WaitNavigator);
+                queueCommand("uno .uno:Navigator?Navigator:bool=true");
+                return false;
+            }
+
             TRANSITION_STATE(_phase, Phase::WaitRelinkAccess);
             // A second click while the first one is under way changes nothing.
             queueCommand("linkedfile relink id=" + std::string(OldPathB) +
@@ -330,6 +382,15 @@ public:
     }
 };
 
-UnitBase* unit_create_wsd(void) { return new UnitLinkedFilesMovedCheck(); }
+UnitBase** unit_create_wsd_multi(void)
+{
+    return new UnitBase*[3]{
+        new UnitLinkedFilesMovedCheck("UnitLinkedFilesMovedCheck",
+                                      UnitLinkedFilesMovedCheck::RelinkFrom::Client),
+        new UnitLinkedFilesMovedCheck("UnitLinkedFilesMovedMenu",
+                                      UnitLinkedFilesMovedCheck::RelinkFrom::Menu),
+        nullptr
+    };
+}
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

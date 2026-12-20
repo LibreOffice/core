@@ -505,6 +505,18 @@ linkedfile relink id=<path> path=<new path>
     Reading the file anew, as any update of a link does, clears the undo
     history.
 
+    The document offers the same in the context menu of the Navigator of a
+    master document. Whenever the files the storage said moved change for a
+    view, the server tells the kit of the view
+        linkedfile moved files=<JSON>
+    with the JSON percent-encoded, {"files":[{"id":"<path>","path":"<new
+    path>"},...]}, which replaces the list the kit was given before. When the
+    user chooses Link to Moved File there, the kit tells the server
+        linkedfilesrelink: {"ids":["<path>",...],"moved":true}
+    which the server does not forward to the client. It relinks each of
+    those files that the storage still says moved, as it does for
+    linkedfile relink with the new path the storage gave.
+
 linkedfile refresh [id=<path>]
 linkedfile check
 

@@ -619,6 +619,15 @@ public:
     bool relinkLinkedFile(const StringVector& tokens,
                           const std::shared_ptr<DocumentBroker>& docBroker);
 
+    /// Relinks the linked file at the path id to the path where the storage said it is now.
+    bool relinkLinkedFile(std::string id, std::string path,
+                          const std::shared_ptr<DocumentBroker>& docBroker);
+
+    /// Relinks the linked files that moved among those the kit names in firstLine, as the user
+    /// asked in the document.
+    void relinkMovedLinkedFiles(const std::string& firstLine,
+                                const std::shared_ptr<DocumentBroker>& docBroker);
+
     /// Takes the answer of the kit that it relinked a linked file, firstLine.
     void linkedFileRelinked(const std::string& firstLine,
                             const std::shared_ptr<DocumentBroker>& docBroker);

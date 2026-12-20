@@ -1320,8 +1320,23 @@ void RemoteLinks::refreshView(DocumentBroker& docBroker, const std::string& tag)
     if (!session)
         return;
 
-    const std::string message = "remotelinks: " + buildJson(tag);
     View& view = _views[tag];
+    // The kit of the view is given the files that the storage said moved, with where they are
+    // now, each time that list changes.
+    const Poco::JSON::Array::Ptr movedFiles = _linkedFiles.buildMovedJson(tag);
+    if (movedFiles && session->isViewLoaded() &&
+        (movedFiles->size() > 0 || !view.kitMovedFiles.empty()))
+    {
+        Poco::JSON::Object::Ptr moved = new Poco::JSON::Object();
+        moved->set("files", movedFiles);
+        std::ostringstream oss;
+        moved->stringify(oss);
+        if (oss.str() != view.kitMovedFiles &&
+            docBroker.forwardToChild(session, "linkedfile moved files=" + Uri::encode(oss.str())))
+            view.kitMovedFiles = oss.str();
+    }
+
+    const std::string message = "remotelinks: " + buildJson(tag);
     if (message == view.lastClientMessage)
         return;
 
@@ -1371,7 +1386,9 @@ void RemoteLinks::dumpState(std::ostream& os) const
            << " subscriptions: " << itView.second.subscriptions.size()
            << " link access: " << (itView.second.supportsLinkAccess ? "yes" : "no")
            << " asked on load: " << (itView.second.askedOnLoad ? "yes" : "no")
-           << " link access asked: " << itView.second.linkAccess.size();
+           << " link access asked: " << itView.second.linkAccess.size()
+           << " moved files given to the kit: "
+           << Anonymizer::anonymize(itView.second.kitMovedFiles);
         for (const auto& it : itView.second.subscriptions)
         {
             os << "\n      " << Anonymizer::anonymizeUrl(it.second.wopiSrc)

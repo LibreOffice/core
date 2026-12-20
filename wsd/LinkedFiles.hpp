@@ -70,6 +70,10 @@ public:
     /// The files as the client of the view tag is told, or null for a view not told about them.
     Poco::JSON::Array::Ptr buildJson(const std::string& tag) const;
 
+    /// The files that the storage told the view tag moved, as {"id":"<path>","path":"<new
+    /// path>"} objects, or null for a view not told about the files.
+    Poco::JSON::Array::Ptr buildMovedJson(const std::string& tag) const;
+
     void dumpState(std::ostream& os) const;
 
 private:

@@ -1670,6 +1670,37 @@ bool ClientSession::relinkLinkedFile(const StringVector& tokens,
         return false;
     }
 
+    return relinkLinkedFile(std::move(id), std::move(path), docBroker);
+}
+
+void ClientSession::relinkMovedLinkedFiles(const std::string& firstLine,
+                                           const std::shared_ptr<DocumentBroker>& docBroker)
+{
+    Poco::JSON::Object::Ptr object;
+    const std::size_t jsonStart = firstLine.find('{');
+    if (jsonStart == std::string::npos || !JsonUtil::parseJSON(firstLine.substr(jsonStart), object))
+        return;
+    const Poco::JSON::Array::Ptr ids = object->getArray("ids");
+    if (!ids)
+        return;
+
+    for (std::size_t index = 0; index < ids->size() && index < MaxLinkedFiles; ++index)
+    {
+        const Poco::Dynamic::Var element = ids->get(NumUtil::narrowing<unsigned int>(index));
+        if (!element.isString())
+            continue;
+        const std::string id = element.toString();
+        const LinkedFiles::Answer* answer = linkedFileAnswer(id);
+        // The document offers the files the server said moved, which may have changed since.
+        if (!answer || answer->state != "moved" || answer->newPath.empty())
+            continue;
+        relinkLinkedFile(id, answer->newPath, docBroker);
+    }
+}
+
+bool ClientSession::relinkLinkedFile(std::string id, std::string path,
+                                     const std::shared_ptr<DocumentBroker>& docBroker)
+{
     // A relink the user asked for again while the first one is under way is the same one.
     if (_linkedFileRelinks.count(id))
     {
@@ -5790,6 +5821,14 @@ bool ClientSession::handleKitToClientMessage(const std::shared_ptr<Message>& pay
         // The document links to other files now, the chapter the user inserted for example:
         // every view that may change it is told how the files are.
         docBroker->askLinkedFilesStatus();
+#endif // !MOBILEAPP
+        return true;
+    }
+    else if (tokens.equals(0, "linkedfilesrelink:"))
+    {
+#if !MOBILEAPP
+        // The user asked in the document to link the sections to the files that moved.
+        relinkMovedLinkedFiles(firstLine, docBroker);
 #endif // !MOBILEAPP
         return true;
     }
