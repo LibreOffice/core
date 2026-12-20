@@ -320,7 +320,7 @@ enum class COKitCallbackType
      * page, otherwise the index of the part. The mode is the edit mode of the
      * view.
      */
-    INVALIDATE_TILES = 0,
+    INVALIDATE_TILES,
     /**
      * The size and/or the position of the visible cursor changed.
      *
@@ -331,7 +331,7 @@ enum class COKitCallbackType
      * a misspelled word is at the cursor position, '0' when the word is
      * not misspelled.
      */
-    INVALIDATE_VISIBLE_CURSOR = 1,
+    INVALIDATE_VISIBLE_CURSOR,
     /**
      * The list of rectangles representing the current text selection changed.
      *
@@ -340,7 +340,7 @@ enum class COKitCallbackType
      * COKitCallbackType::INVALIDATE_TILES. When there is no selection, an empty
      * string is provided.
      */
-    TEXT_SELECTION = 2,
+    TEXT_SELECTION,
     /**
      * The position and size of the cursor rectangle at the text
      * selection start. It is used to draw the selection handles.
@@ -352,7 +352,7 @@ enum class COKitCallbackType
      * rectangle is followed by ", cursor" when the cursor of the selection is
      * at its start, and the anchor is at its end.
      */
-    TEXT_SELECTION_START = 3,
+    TEXT_SELECTION_START,
     /**
      * The position and size of the cursor rectangle at the text
      * selection end. It is used to draw the selection handles.
@@ -364,7 +364,7 @@ enum class COKitCallbackType
      * rectangle is followed by ", cursor" when the cursor of the selection is
      * at its end, and the anchor is at its start.
      */
-    TEXT_SELECTION_END = 4,
+    TEXT_SELECTION_END,
     /**
      * The blinking text cursor is now visible or not.
      *
@@ -373,7 +373,7 @@ enum class COKitCallbackType
      * COKitCallbackType::INVALIDATE_VISIBLE_CURSOR once it becomes false. Payload is
      * either the "true" or the "false" string.
      */
-    CURSOR_VISIBLE = 5,
+    CURSOR_VISIBLE,
     /**
      * The size and/or the position of the graphic selection changed,
      * the rotation angle of the embedded graphic object, and a property list
@@ -410,20 +410,20 @@ enum class COKitCallbackType
      *      where the "svg" property is a string containing an svg document
      *      which is a representation of the pie segment.
      */
-    GRAPHIC_SELECTION = 6,
+    GRAPHIC_SELECTION,
 
     /**
      * User clicked on a hyperlink that should be handled by other
      * applications accordingly.
      */
-    HYPERLINK_CLICKED = 7,
+    HYPERLINK_CLICKED,
 
     /**
      * Emit state update to the client.
      * For example, when cursor is on bold text, this callback is triggered
      * with payload: ".uno:Bold=true"
      */
-    STATE_CHANGED = 8,
+    STATE_CHANGED,
 
     /**
      * Start a "status indicator" (here restricted to a progress bar type
@@ -439,25 +439,25 @@ enum class COKitCallbackType
      * loading a document and then constructing a COKitDocument
      * object.
      */
-    STATUS_INDICATOR_START = 9,
+    STATUS_INDICATOR_START,
 
     /**
      * Sets the numeric value of the status indicator.
      * The payload should be a percentage, an integer between 0 and 100.
      */
-    STATUS_INDICATOR_SET_VALUE = 10,
+    STATUS_INDICATOR_SET_VALUE,
 
     /**
      * Ends the status indicator.
      *
      * Not necessarily ever emitted.
      */
-    STATUS_INDICATOR_FINISH = 11,
+    STATUS_INDICATOR_FINISH,
 
     /**
      * No match was found for the search input
      */
-    SEARCH_NOT_FOUND = 12,
+    SEARCH_NOT_FOUND,
 
     /**
      * Size of the document changed.
@@ -469,7 +469,7 @@ enum class COKitCallbackType
      * COKitCallbackType::INVALIDATE_TILES events invalidating any areas
      * need re-rendering to adapt.
      */
-    DOCUMENT_SIZE_CHANGED = 13,
+    DOCUMENT_SIZE_CHANGED,
 
     /**
      * The current part is changed.
@@ -478,7 +478,7 @@ enum class COKitCallbackType
      * a presentation or drawing document, the part's 0-based index in decimal
      * form for other document types.
      */
-    SET_PART = 14,
+    SET_PART,
 
     /**
      * Selection rectangles of the search result when find all is performed.
@@ -504,7 +504,7 @@ enum class COKitCallbackType
      * - searchResultSelection is an array of part-number and rectangle list
      *   pairs, in COKitCallbackType::SET_PART / COKitCallbackType::TEXT_SELECTION format.
      */
-    SEARCH_RESULT_SELECTION = 15,
+    SEARCH_RESULT_SELECTION,
 
     /**
      * Result of the UNO command execution when bNotifyWhenFinished was set
@@ -519,7 +519,7 @@ enum class COKitCallbackType
      *     // TODO "result": "..."  // UNO Any converted to JSON (not implemented yet)
      * }
      */
-    UNO_COMMAND_RESULT = 16,
+    UNO_COMMAND_RESULT,
 
     /**
      * The size and/or the position of the cell cursor changed.
@@ -531,19 +531,19 @@ enum class COKitCallbackType
      *
      * Rectangle format is the same as COKitCallbackType::INVALIDATE_TILES.
      */
-    CELL_CURSOR = 17,
+    CELL_CURSOR,
 
     /**
      * The current mouse pointer style.
      *
      * Payload is a css mouse pointer style.
      */
-    MOUSE_POINTER = 18,
+    MOUSE_POINTER,
 
     /**
      * The text content of the formula bar in Calc.
      */
-    CELL_FORMULA = 19,
+    CELL_FORMULA,
 
     /**
      * Loading a document requires a password.
@@ -552,7 +552,7 @@ enum class COKitCallbackType
      * COKit::setDocumentPassword().  The document cannot be loaded
      * without the password.
      */
-    DOCUMENT_PASSWORD = 20,
+    DOCUMENT_PASSWORD,
 
     /**
      * Editing a document requires a password.
@@ -560,7 +560,7 @@ enum class COKitCallbackType
      * Loading the document is blocked until the password is provided via
      * COKit::setDocumentPassword().
      */
-    DOCUMENT_PASSWORD_TO_MODIFY = 21,
+    DOCUMENT_PASSWORD_TO_MODIFY,
 
     /**
      * An error happened.
@@ -574,7 +574,7 @@ enum class COKitCallbackType
      *     "message": freeform description
      * }
      */
-    ERROR_REPORT = 22,
+    ERROR_REPORT,
 
     /**
      * Context menu structure
@@ -596,7 +596,7 @@ enum class COKitCallbackType
      *
      *     {"text": "label text3", "type": "command", "command": ".uno:Something3", "checktype": "checkmark|radio|auto", "checked": "true|false"}
      */
-    CONTEXT_MENU = 23,
+    CONTEXT_MENU,
 
     /**
      * The size and/or the position of the view cursor changed. A view cursor
@@ -612,7 +612,7 @@ enum class COKitCallbackType
      * - viewId is a value returned earlier by COKitDocument::createView()
      * - rectangle uses the format of COKitCallbackType::INVALIDATE_VISIBLE_CURSOR
      */
-    INVALIDATE_VIEW_CURSOR = 24,
+    INVALIDATE_VIEW_CURSOR,
 
     /**
      * The text selection in one of the other views has changed.
@@ -627,7 +627,7 @@ enum class COKitCallbackType
      * - viewId is a value returned earlier by COKitDocument::createView()
      * - selection uses the format of COKitCallbackType::TEXT_SELECTION.
      */
-    TEXT_VIEW_SELECTION = 25,
+    TEXT_VIEW_SELECTION,
 
     /**
      * The cell cursor in one of the other views has changed.
@@ -642,7 +642,7 @@ enum class COKitCallbackType
      * - viewId is a value returned earlier by COKitDocument::createView()
      * - rectangle uses the format of COKitCallbackType::CELL_CURSOR.
      */
-    CELL_VIEW_CURSOR = 26,
+    CELL_VIEW_CURSOR,
 
     /**
      * The size and/or the position of a graphic selection in one of the other
@@ -658,7 +658,7 @@ enum class COKitCallbackType
      * - viewId is a value returned earlier by COKitDocument::createView()
      * - selection uses the format of COKitCallbackType::INVALIDATE_TILES.
      */
-    GRAPHIC_VIEW_SELECTION = 27,
+    GRAPHIC_VIEW_SELECTION,
 
     /**
      * The blinking text cursor in one of the other views is now visible or
@@ -674,7 +674,7 @@ enum class COKitCallbackType
      * - viewId is a value returned earlier by COKitDocument::createView()
      * - visible uses the format of COKitCallbackType::CURSOR_VISIBLE.
      */
-    VIEW_CURSOR_VISIBLE = 28,
+    VIEW_CURSOR_VISIBLE,
 
     /**
      * The size and/or the position of a lock rectangle in one of the other
@@ -698,7 +698,7 @@ enum class COKitCallbackType
      * - changed is true when the view just changed the text or its
      *   formatting. Such a message also goes to the view that edits the text.
      */
-    VIEW_LOCK = 29,
+    VIEW_LOCK,
 
     /**
      * The size of the change tracking table has changed.
@@ -723,7 +723,7 @@ enum class COKitCallbackType
      * - 'action' is either 'Add' or 'Remove', depending on if this is an
      *   insertion into the table or a removal.
      */
-    REDLINE_TABLE_SIZE_CHANGED = 30,
+    REDLINE_TABLE_SIZE_CHANGED,
 
     /**
      * An entry in the change tracking table has been modified.
@@ -747,7 +747,7 @@ enum class COKitCallbackType
      *
      * - 'action' is 'Modify'.
      */
-    REDLINE_TABLE_ENTRY_MODIFIED = 31,
+    REDLINE_TABLE_ENTRY_MODIFIED,
 
     /**
      * There is some change in comments in the document
@@ -773,7 +773,7 @@ enum class COKitCallbackType
      * - 'action' can be 'Add', 'Remove' or 'Modify' depending on whether
      *    comment has been added, removed or modified.
      */
-    COMMENT = 32,
+    COMMENT,
 
     /**
      * The column/row header is no more valid because of a column/row insertion
@@ -782,11 +782,11 @@ enum class COKitCallbackType
      * The payload says if we are invalidating a row or column header. So,
      * payload values can be: "row", "column", "all".
      */
-    INVALIDATE_HEADER = 33,
+    INVALIDATE_HEADER,
     /**
      * The text content of the address field in Calc. Eg: "A7"
      */
-    CELL_ADDRESS = 34,
+    CELL_ADDRESS,
     /**
      * The key horizontal ruler related properties on change are reported by this.
      *
@@ -803,7 +803,7 @@ enum class COKitCallbackType
      *
      * Here all aproperties are same as described in svxruler.
      */
-    RULER_UPDATE = 35,
+    RULER_UPDATE,
     /**
      * Window related callbacks are emitted under this category. It includes
      * external windows like dialogs, autopopups for now.
@@ -836,7 +836,7 @@ enum class COKitCallbackType
      * - "show" - show the window
      * - "hide" - hide the window
      */
-    WINDOW = 36,
+    WINDOW,
 
     /**
      * When for the current cell is defined a validity list we need to show
@@ -845,7 +845,7 @@ enum class COKitCallbackType
      * The payload format is: "x, y, visible" where x, y are the current
      * cell cursor coordinates and visible is set to 0 or 1.
      */
-    VALIDITY_LIST_BUTTON = 37,
+    VALIDITY_LIST_BUTTON,
 
     /**
      * Notification that the clipboard contents have changed.
@@ -855,7 +855,7 @@ enum class COKitCallbackType
      * Payload format is JSON.
      * Example: { "mimeType": "text/plain", "content": "some content" }
      */
-    CLIPBOARD_CHANGED = 38,
+    CLIPBOARD_CHANGED,
 
     /**
      * When the (editing) context changes - like the user switches from
@@ -864,18 +864,18 @@ enum class COKitCallbackType
      * Payload is the application ID and context, delimited by space.
      * Eg. com.sun.star.presentation.PresentationDocument TextObject
      */
-    CONTEXT_CHANGED = 39,
+    CONTEXT_CHANGED,
 
     /**
      * On-load notification of the document signature status.
      */
-    SIGNATURE_STATUS = 40,
+    SIGNATURE_STATUS,
 
     /**
      * Profiling tracing information single string of multiple lines
      * containing <pid> <timestamp> and zone start/stop information
      */
-    PROFILE_FRAME = 41,
+    PROFILE_FRAME,
 
     /**
      * The position and size of the cell selection area. It is used to
@@ -883,7 +883,7 @@ enum class COKitCallbackType
      *
      * Rectangle format is the same as COKitCallbackType::INVALIDATE_TILES.
      */
-    CELL_SELECTION_AREA = 42,
+    CELL_SELECTION_AREA,
 
     /**
      * The position and size of the cell auto fill area. It is used to
@@ -891,7 +891,7 @@ enum class COKitCallbackType
      *
      * Rectangle format is the same as COKitCallbackType::INVALIDATE_TILES.
      */
-    CELL_AUTO_FILL_AREA = 43,
+    CELL_AUTO_FILL_AREA,
 
     /**
      * When the cursor is in a table or a table is selected in the
@@ -903,7 +903,7 @@ enum class COKitCallbackType
      * bars of lines next to each other share one area. There is no
      * changeBars when no line has a change bar.
      */
-    TABLE_SELECTED = 44,
+    TABLE_SELECTED,
 
     /*
      * Show reference marks from payload.
@@ -917,24 +917,24 @@ enum class COKitCallbackType
      *     ]
      * }
      */
-    REFERENCE_MARKS = 45,
+    REFERENCE_MARKS,
 
     /**
      * Callback related to native dialogs generated in JavaScript from
      * the description.
      */
-    JSDIALOG = 46,
+    JSDIALOG,
 
     /**
      * Send the list of functions whose name starts with the characters entered
      * by the user in the formula input bar.
      */
-    CALC_FUNCTION_LIST = 47,
+    CALC_FUNCTION_LIST,
 
     /**
      * Sends the tab stop list for the current of the current cursor position.
      */
-    TAB_STOP_LIST = 48,
+    TAB_STOP_LIST,
 
     /**
      * Sends all information for displaying form field button for a text based field.
@@ -960,7 +960,7 @@ enum class COKitCallbackType
      *      "type": "drop-down"
      * }
      */
-    FORM_FIELD_BUTTON = 49,
+    FORM_FIELD_BUTTON,
 
     /**
      * This is Calc specific. Indicates that some or all of the current sheet's
@@ -974,24 +974,24 @@ enum class COKitCallbackType
      * For example, the payload 'rows sizes groups' indicates that the row heights
      * and row-groups data have changed.
      */
-    INVALIDATE_SHEET_GEOMETRY = 50,
+    INVALIDATE_SHEET_GEOMETRY,
 
     /**
      * When for the current cell is defined an input help text.
      *
      * The payload format is JSON: { "title": "title text", "content": "content text" }
      */
-    VALIDITY_INPUT_HELP = 51,
+    VALIDITY_INPUT_HELP,
 
     /**
      * Indicates the document background color in the payload as a RGB hex string (RRGGBB).
      */
-    DOCUMENT_BACKGROUND_COLOR = 52,
+    DOCUMENT_BACKGROUND_COLOR,
 
     /**
      * When a user tries to use command which is restricted for that user
      */
-    COMMAND_BLOCKED = 53,
+    COMMAND_BLOCKED,
 
     /**
      * The position of the cell cursor jumped to.
@@ -1003,7 +1003,7 @@ enum class COKitCallbackType
      *
      * Rectangle format is the same as COKitCallbackType::INVALIDATE_TILES.
      */
-    SC_FOLLOW_JUMP = 54,
+    SC_FOLLOW_JUMP,
 
     /**
      * Sends all information for displaying metadata for a text based content control.
@@ -1040,7 +1040,7 @@ enum class COKitCallbackType
      *     "date": "true"
      * }
      */
-    CONTENT_CONTROL = 55,
+    CONTENT_CONTROL,
 
     /**
      * This is Calc specific. The payload contains print ranges of all
@@ -1069,7 +1069,7 @@ enum class COKitCallbackType
      * The format of the inner "ranges" array for each sheet is
      * [<startColumn>, <startRow>, <endColumn>, <endRow>]
      */
-    PRINT_RANGES = 56,
+    PRINT_RANGES,
 
     /**
      * Informs the COKit client that a font specified in the
@@ -1090,7 +1090,7 @@ enum class COKitCallbackType
      * missing.
      *
      */
-    FONTS_MISSING = 57,
+    FONTS_MISSING,
 
     /**
      * Insertion, removal, movement, and selection of a media shape.
@@ -1107,7 +1107,7 @@ enum class COKitCallbackType
      *      where the "svg" property is a string containing an svg document
      *      which is a representation of the pie segment.
      */
-    MEDIA_SHAPE = 58,
+    MEDIA_SHAPE,
 
     /**
      * The document is available to download by the client.
@@ -1115,7 +1115,7 @@ enum class COKitCallbackType
      * Payload example:
      * "file:///tmp/hello-world.pdf"
      */
-    EXPORT_FILE = 59,
+    EXPORT_FILE,
 
     /**
      * Some attribute of this view has changed, that will cause it
@@ -1125,60 +1125,60 @@ enum class COKitCallbackType
      * Payload is an opaque string that matches this set of states.
      * this will be emitted after creating a new view.
      */
-    VIEW_RENDER_STATE = 60,
+    VIEW_RENDER_STATE,
 
     /**
      * Informs the COKit client that the background color surrounding
      * the document has changed.
     */
-   APPLICATION_BACKGROUND_COLOR = 61,
+    APPLICATION_BACKGROUND_COLOR,
 
     /**
      * Accessibility event: a paragraph got focus.
      * The payload is that of a11yfocuschanged in wsd/protocol.txt.
      */
-    A11Y_FOCUS_CHANGED = 62,
+    A11Y_FOCUS_CHANGED,
 
     /**
      * Accessibility event: text cursor position has changed.
      * The payload is that of a11ycaretchanged in wsd/protocol.txt.
      */
-    A11Y_CARET_CHANGED = 63,
+    A11Y_CARET_CHANGED,
 
     /**
      * Accessibility event: text selection has changed.
      * The payload is that of a11ytextselectionchanged in wsd/protocol.txt.
      */
-    A11Y_TEXT_SELECTION_CHANGED = 64,
+    A11Y_TEXT_SELECTION_CHANGED,
 
     /**
      * Informs the COKit client that the color palettes have changed.
     */
-    COLOR_PALETTES = 65,
+    COLOR_PALETTES,
 
     /**
      * Informs that the document password has been successfully changed.
      * The payload contains the new password and the type.
     */
-    DOCUMENT_PASSWORD_RESET = 66,
+    DOCUMENT_PASSWORD_RESET,
 
     /**
      * Accessibility event: a cell got focus.
      * The payload is that of a11yfocusedcellchanged in wsd/protocol.txt.
      */
-    A11Y_FOCUSED_CELL_CHANGED = 67,
+    A11Y_FOCUSED_CELL_CHANGED,
 
     /**
      * Accessibility event: text editing in a shape or cell has been enabled/disabled
      * The payload is that of a11yeditinginselectionstate in wsd/protocol.txt.
      */
-    A11Y_EDITING_IN_SELECTION_STATE = 68,
+    A11Y_EDITING_IN_SELECTION_STATE,
 
     /**
      * Accessibility event: a selection (of a shape/graphic, etc.) has changed
      * The payload is that of a11yselectionchanged in wsd/protocol.txt.
      */
-    A11Y_SELECTION_CHANGED = 69,
+    A11Y_SELECTION_CHANGED,
 
     /**
      * Forwarding logs from engine to client can be useful
@@ -1186,7 +1186,7 @@ enum class COKitCallbackType
      *
      * Payload is the log to be sent
      */
-    CORE_LOG = 70,
+    CORE_LOG,
 
     /**
      * Tooltips shown in the documents, like redline author and date.
@@ -1196,14 +1196,14 @@ enum class COKitCallbackType
      *      "rectangle": "x, y, width, height"
      *  }
      */
-    TOOLTIP = 71,
+    TOOLTIP,
 
     /**
      * Used for sending the rectangle for text inside a shape/textbox
      *
      *  Payload contains the rectangle details
      */
-    SHAPE_INNER_TEXT = 72,
+    SHAPE_INNER_TEXT,
         /**
      * The key vertical ruler related properties on change are reported by this.
      *
@@ -1220,7 +1220,7 @@ enum class COKitCallbackType
      *
      * Here all aproperties are same as described in svxruler.
      */
-    VERTICAL_RULER_UPDATE = 73,
+    VERTICAL_RULER_UPDATE,
 
     /**
      * Preview geometry while a shape handle is dragged.
@@ -1239,7 +1239,7 @@ enum class COKitCallbackType
      * The points are in twips, in document coordinates. An empty
      * "polygons" array means no preview is available for this handle.
      */
-    SHAPE_DRAG_PREVIEW = 74,
+    SHAPE_DRAG_PREVIEW,
 
     /**
      * A vector-primitives delta for a slide that changed.
@@ -1256,7 +1256,7 @@ enum class COKitCallbackType
      * and it carries no view state, so one delta stands for every reader of
      * that part.
      */
-    VECTOR_PRIMITIVES_DELTA = 75,
+    VECTOR_PRIMITIVES_DELTA,
 
     /**
      * The presentation info of an Impress or Draw document changed and
@@ -1267,7 +1267,7 @@ enum class COKitCallbackType
      * pages changes. The payload is a JSON object naming the reason and the
      * changed part, for example { "reason": "gifupdate", "part": 3 }.
      */
-    PRESENTATION_INFO = 76,
+    PRESENTATION_INFO,
 
     /**
      * The pages of an Impress or Draw document that are linked to a source
@@ -1278,7 +1278,7 @@ enum class COKitCallbackType
      * or a redo gives that source back. The payload is empty; the receiving
      * view reads the link list for itself.
      */
-    SLIDE_LINKS_CHANGED = 77,
+    SLIDE_LINKS_CHANGED,
 
     /**
      * Recording of tracked changes was turned on for all views of a Writer
@@ -1291,7 +1291,7 @@ enum class COKitCallbackType
      * id of the view that turned the recording on, for example
      * { "viewId": "1" }.
      */
-    REDLINE_RECORDING_FOR_ALL_VIEWS = 78,
+    REDLINE_RECORDING_FOR_ALL_VIEWS,
 
     /**
      * The per-user settings were written into the per-user config tree.
@@ -1302,7 +1302,7 @@ enum class COKitCallbackType
      * from the per-user config tree now instead of waiting for the end of
      * the session. The payload is empty.
      */
-    USER_SETTINGS_PERSISTED = 79,
+    USER_SETTINGS_PERSISTED,
 
     /**
      * The user asked to edit a document that a master document links to.
@@ -1320,7 +1320,7 @@ enum class COKitCallbackType
      * the master document made by Create Master Document for example, which
      * the host opens the same way: { "url": "file:///home/user/book.odm" }.
      */
-    OPEN_LINKED_DOCUMENT = 80,
+    OPEN_LINKED_DOCUMENT,
 
     /**
      * The user asked to read the files the document links to anew.
@@ -1333,7 +1333,7 @@ enum class COKitCallbackType
      * by their ids as getLinkedFiles() gives them, for example
      * { "ids": [ "chapter1.odt" ] }; without "ids" every file is meant.
      */
-    REFRESH_LINKED_FILES = 81,
+    REFRESH_LINKED_FILES,
 
     /**
      * The list of the pages of a Writer document that serves its pages as
@@ -1348,7 +1348,7 @@ enum class COKitCallbackType
      *   "pagerectangles": [ [ 284, 284, 12240, 15840 ], [ 284, 16408, 12240, 15840 ] ] }.
      * The ids are the part ids that .uno:VectorPrimitives takes.
      */
-    VECTOR_PART_IDS = 82,
+    VECTOR_PART_IDS,
 
     /**
      * This is Calc specific. The inventory of a sheet, its cell
@@ -1359,7 +1359,7 @@ enum class COKitCallbackType
      * payload names the sheet by its UUID, for example
      * 'partId={6F9619FF-8B86-D011-B42D-00C04FC964FF}'.
      */
-    INVALIDATE_SHEET_INVENTORY = 83,
+    INVALIDATE_SHEET_INVENTORY,
 
     /**
      * This is Calc specific. The cell selection of the view, as cell ranges
@@ -1369,7 +1369,7 @@ enum class COKitCallbackType
      *
      * Sent alongside COKitCallbackType::CELL_SELECTION_AREA.
      */
-    CELL_SELECTION = 84,
+    CELL_SELECTION,
 
     /**
      * Same as COKitCallbackType::CELL_SELECTION, but for another view, with
@@ -1379,7 +1379,7 @@ enum class COKitCallbackType
      *
      * Sent alongside COKitCallbackType::TEXT_VIEW_SELECTION.
      */
-    CELL_VIEW_SELECTION = 85,
+    CELL_VIEW_SELECTION,
 
     /**
      * This is Calc specific. The cell cursor and the cell selection of the
@@ -1390,7 +1390,7 @@ enum class COKitCallbackType
      * Sent only to a view that moves the cell cursor locally, in place of
      * COKitCallbackType::CELL_CURSOR and COKitCallbackType::CELL_SELECTION.
      */
-    CELL_CURSOR_STATE = 86,
+    CELL_CURSOR_STATE,
 
     /**
      * The document links to other files than before: a section that links
@@ -1401,7 +1401,7 @@ enum class COKitCallbackType
      * file. The payload is an empty JSON object, {}; getLinkedFiles() gives
      * the files the document links to now.
      */
-    LINKED_FILES_CHANGED = 87,
+    LINKED_FILES_CHANGED,
 
     /**
      * This is Calc specific. What changed in the inventory of a
@@ -1416,7 +1416,7 @@ enum class COKitCallbackType
      * place of COKitCallbackType::INVALIDATE_SHEET_INVENTORY unless the
      * change is large.
      */
-    SHEET_INVENTORY_DELTA = 88
+    SHEET_INVENTORY_DELTA
 };
 
 enum class COKitKeyEventType
