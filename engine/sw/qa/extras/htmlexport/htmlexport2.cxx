@@ -37,6 +37,7 @@
 #include <ndtxt.hxx>
 #include <docsh.hxx>
 #include <unotxdoc.hxx>
+#include <formatcontentcontrol.hxx>
 #include <formatlinebreak.hxx>
 #include <itabenum.hxx>
 
@@ -458,6 +459,27 @@ CPPUNIT_TEST_FIXTURE(SwHtmlDomExportTest, testLeadingTabHTML)
     // - Actual  : <newline><tab><space>test
     // i.e. the leading tab was not replaced by 2 nbsps.
     assertXPathContent(pHtmlDoc, "/html/body/p", u"\n\xa0\xa0 test");
+}
+
+CPPUNIT_TEST_FIXTURE(SwHtmlDomExportTest, testCheckboxContentControlText)
+{
+    // The HTML text of a checkbox content control is its box character alone.
+    createSwDoc();
+    // DejaVu Sans has the box glyph, so the layout needs no fallback font.
+    uno::Reference<beans::XPropertySet> xParaStyle(
+        getStyles(u"ParagraphStyles"_ustr)->getByName(u"Standard"_ustr), uno::UNO_QUERY);
+    xParaStyle->setPropertyValue(u"CharFontName"_ustr, uno::Any(u"DejaVu Sans"_ustr));
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->Insert(u" Checkbox"_ustr);
+    pWrtShell->SttPara();
+    pWrtShell->InsertContentControl(SwContentControlType::CHECKBOX);
+
+    save(TestFilter::HTML_WRITER);
+
+    htmlDocUniquePtr pHtmlDoc = parseHtml(maTempFile);
+    CPPUNIT_ASSERT(pHtmlDoc);
+    // The box is followed directly by the text after the content control.
+    assertXPathContent(pHtmlDoc, "/html/body/p", u"\n\u2610 Checkbox");
 }
 
 CPPUNIT_TEST_FIXTURE(HtmlExportTest, testClearingBreak)

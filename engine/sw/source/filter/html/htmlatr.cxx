@@ -2638,7 +2638,13 @@ SwHTMLWriter& OutHTML_SwTextNode( SwHTMLWriter& rWrt, const SwContentNode& rNode
                     else
                     {
                         bool bConsumed = false;
-                        if (c == '\t')
+                        if (c == CH_TXTATR_BREAKWORD)
+                        {
+                            // A content control ends with a placeholder character that starts
+                            // no hint. It has no HTML equivalent, so it is left out.
+                            bConsumed = true;
+                        }
+                        else if (c == '\t')
                         {
                             if (bLeadingTab && rWrt.m_nLeadingTabWidth.has_value())
                             {
