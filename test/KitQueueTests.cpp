@@ -1156,18 +1156,6 @@ void KitQueueTests::testInvalidateViewCursorDeduplication()
     LOK_ASSERT_EQUAL(static_cast<size_t>(0), queue.size());
 }
 
-// back-compatible method from before putCallback implementation
-void putCallback(KitQueue &queue, const std::string &str)
-{
-    StringVector tokens = StringVector::tokenize(str);
-    assert(tokens[0] == "callback");
-    int view = std::atoi(tokens[1].c_str());
-    if (tokens[1] == "all")
-        view = -1;
-    const COKitCallbackType type = static_cast<COKitCallbackType>(std::atoi(tokens[2].c_str()));
-    queue.putCallback(view, type, tokens.cat(' ', 3));
-}
-
 void KitQueueTests::testCallbackInvalidation()
 {
     constexpr std::string_view testname = __func__;
@@ -1177,8 +1165,8 @@ void KitQueueTests::testCallbackInvalidation()
     KitQueue::Callback item;
 
     // join tiles
-    putCallback(queue, "callback all 0 284, 1418, 11105, 275, 0");
-    putCallback(queue, "callback all 0 4299, 1418, 7090, 275, 0");
+    queue.putCallback(-1, COKitCallbackType::INVALIDATE_TILES, "284, 1418, 11105, 275, 0");
+    queue.putCallback(-1, COKitCallbackType::INVALIDATE_TILES, "4299, 1418, 7090, 275, 0");
 
     LOK_ASSERT_EQUAL(1, static_cast<int>(queue.callbackSize()));
 
@@ -1186,14 +1174,14 @@ void KitQueueTests::testCallbackInvalidation()
     LOK_ASSERT_EQUAL_STR("284, 1418, 11105, 275, 0", item._payload);
 
     // invalidate everything with EMPTY, but keep the different part intact
-    putCallback(queue, "callback all 0 284, 1418, 11105, 275, 0");
-    putCallback(queue, "callback all 0 4299, 1418, 7090, 275, 1");
-    putCallback(queue, "callback all 0 4299, 10418, 7090, 275, 0");
-    putCallback(queue, "callback all 0 4299, 20418, 7090, 275, 0");
+    queue.putCallback(-1, COKitCallbackType::INVALIDATE_TILES, "284, 1418, 11105, 275, 0");
+    queue.putCallback(-1, COKitCallbackType::INVALIDATE_TILES, "4299, 1418, 7090, 275, 1");
+    queue.putCallback(-1, COKitCallbackType::INVALIDATE_TILES, "4299, 10418, 7090, 275, 0");
+    queue.putCallback(-1, COKitCallbackType::INVALIDATE_TILES, "4299, 20418, 7090, 275, 0");
 
     LOK_ASSERT_EQUAL(4, static_cast<int>(queue.callbackSize()));
 
-    putCallback(queue, "callback all 0 EMPTY, 0");
+    queue.putCallback(-1, COKitCallbackType::INVALIDATE_TILES, "EMPTY, 0");
 
     LOK_ASSERT_EQUAL(2, static_cast<int>(queue.callbackSize()));
 
@@ -1212,8 +1200,8 @@ void KitQueueTests::testCallbackIndicatorValue()
     KitQueue::Callback item;
 
     // join tiles
-    putCallback(queue, "callback all 10 25");
-    putCallback(queue, "callback all 10 50");
+    queue.putCallback(-1, COKitCallbackType::STATUS_INDICATOR_SET_VALUE, "25");
+    queue.putCallback(-1, COKitCallbackType::STATUS_INDICATOR_SET_VALUE, "50");
 
     LOK_ASSERT_EQUAL(1, static_cast<int>(queue.callbackSize()));
     item = queue.getCallback();
@@ -1231,8 +1219,8 @@ void KitQueueTests::testCallbackPageSize()
     KitQueue::Callback item;
 
     // join tiles
-    putCallback(queue, "callback all 13 12474, 188626");
-    putCallback(queue, "callback all 13 12474, 205748");
+    queue.putCallback(-1, COKitCallbackType::DOCUMENT_SIZE_CHANGED, "12474, 188626");
+    queue.putCallback(-1, COKitCallbackType::DOCUMENT_SIZE_CHANGED, "12474, 205748");
 
     LOK_ASSERT_EQUAL(1, static_cast<int>(queue.callbackSize()));
     item = queue.getCallback();
@@ -1270,21 +1258,17 @@ void KitQueueTests::testCallbackModifiedStatusIsSkipped()
     KitQueue queue(dummy);
     KitQueue::Callback item;
 
-    std::stringstream ss;
-    // the callback protocol carries the type as a number
-    ss << "callback all " << static_cast<int>(COKitCallbackType::STATE_CHANGED);
-
     const std::vector<std::string> messages =
     {
-        ss.str() + " .uno:ModifiedStatus=false",
-        ss.str() + " .uno:ModifiedStatus=true",
-        ss.str() + " .uno:ModifiedStatus=true",
-        ss.str() + " .uno:ModifiedStatus=false"
+        ".uno:ModifiedStatus=false",
+        ".uno:ModifiedStatus=true",
+        ".uno:ModifiedStatus=true",
+        ".uno:ModifiedStatus=false"
     };
 
     for (const auto& msg : messages)
     {
-        putCallback(queue, msg);
+        queue.putCallback(-1, COKitCallbackType::STATE_CHANGED, msg);
     }
 
     LOK_ASSERT_EQUAL(static_cast<size_t>(4), queue.callbackSize());
@@ -1292,7 +1276,7 @@ void KitQueueTests::testCallbackModifiedStatusIsSkipped()
     for (size_t i = 0; i < std::size(messages); i++)
     {
         item = queue.getCallback();
-        LOK_ASSERT_EQUAL_STR(messages[i].substr(ss.str().size() + 1), item._payload);
+        LOK_ASSERT_EQUAL_STR(messages[i], item._payload);
     }
 }
 
@@ -1352,8 +1336,8 @@ void KitQueueTests::testClear()
 
     queue.put("session1 key type=input char=0 key=0");
     queue.put("session1 mouse type=buttondown x=1 y=2");
-    putCallback(queue, "callback all 10 25");
-    putCallback(queue, "callback all 10 50");
+    queue.putCallback(-1, COKitCallbackType::STATUS_INDICATOR_SET_VALUE, "25");
+    queue.putCallback(-1, COKitCallbackType::STATUS_INDICATOR_SET_VALUE, "50");
 
     LOK_ASSERT(!queue.isEmpty());
     LOK_ASSERT(queue.callbackSize() > 0);
@@ -1737,12 +1721,8 @@ void KitQueueTests::testCallbackStateChangedDedup()
     TilePrioritizer dummy;
     KitQueue queue(dummy);
 
-    std::stringstream ss;
-    // the callback protocol carries the type as a number
-    ss << "callback all " << static_cast<int>(COKitCallbackType::STATE_CHANGED);
-
-    putCallback(queue, ss.str() + " .uno:Bold=true");
-    putCallback(queue, ss.str() + " .uno:Bold=false");
+    queue.putCallback(-1, COKitCallbackType::STATE_CHANGED, ".uno:Bold=true");
+    queue.putCallback(-1, COKitCallbackType::STATE_CHANGED, ".uno:Bold=false");
 
     // The older .uno:Bold=true should be removed; only the latest remains.
     LOK_ASSERT_EQUAL(static_cast<size_t>(1), queue.callbackSize());
@@ -1758,12 +1738,8 @@ void KitQueueTests::testCallbackStateChangedDifferentCommands()
     TilePrioritizer dummy;
     KitQueue queue(dummy);
 
-    std::stringstream ss;
-    // the callback protocol carries the type as a number
-    ss << "callback all " << static_cast<int>(COKitCallbackType::STATE_CHANGED);
-
-    putCallback(queue, ss.str() + " .uno:Bold=true");
-    putCallback(queue, ss.str() + " .uno:Italic=true");
+    queue.putCallback(-1, COKitCallbackType::STATE_CHANGED, ".uno:Bold=true");
+    queue.putCallback(-1, COKitCallbackType::STATE_CHANGED, ".uno:Italic=true");
 
     // Different commands should both remain.
     LOK_ASSERT_EQUAL(static_cast<size_t>(2), queue.callbackSize());
@@ -1776,12 +1752,8 @@ void KitQueueTests::testCallbackStateChangedNoEquals()
     TilePrioritizer dummy;
     KitQueue queue(dummy);
 
-    std::stringstream ss;
-    // the callback protocol carries the type as a number
-    ss << "callback all " << static_cast<int>(COKitCallbackType::STATE_CHANGED);
-
-    putCallback(queue, ss.str() + " .uno:Bold=true");
-    putCallback(queue, ss.str() + " .uno:Bold");
+    queue.putCallback(-1, COKitCallbackType::STATE_CHANGED, ".uno:Bold=true");
+    queue.putCallback(-1, COKitCallbackType::STATE_CHANGED, ".uno:Bold");
 
     // A payload without '=' should not elide the earlier one with '='.
     LOK_ASSERT_EQUAL(static_cast<size_t>(2), queue.callbackSize());
@@ -1798,8 +1770,8 @@ void KitQueueTests::testCallbackInvalidationMergeSizeLimit()
     // Rect1: x=0 y=0 w=10000 h=5000 part=0
     // Rect2: x=8000 y=4000 w=10000 h=5000 part=0
     // Union would be 18000 x 9000, exceeding limits (15360 x 7680).
-    putCallback(queue, "callback all 0 0, 0, 10000, 5000, 0");
-    putCallback(queue, "callback all 0 8000, 4000, 10000, 5000, 0");
+    queue.putCallback(-1, COKitCallbackType::INVALIDATE_TILES, "0, 0, 10000, 5000, 0");
+    queue.putCallback(-1, COKitCallbackType::INVALIDATE_TILES, "8000, 4000, 10000, 5000, 0");
 
     // Should NOT merge because union is too large.
     LOK_ASSERT_EQUAL(static_cast<size_t>(2), queue.callbackSize());
@@ -1813,8 +1785,8 @@ void KitQueueTests::testCallbackInvalidationNoIntersection()
     KitQueue queue(dummy);
 
     // Two non-intersecting rectangles on the same part.
-    putCallback(queue, "callback all 0 100, 100, 50, 50, 0");
-    putCallback(queue, "callback all 0 1000, 1000, 50, 50, 0");
+    queue.putCallback(-1, COKitCallbackType::INVALIDATE_TILES, "100, 100, 50, 50, 0");
+    queue.putCallback(-1, COKitCallbackType::INVALIDATE_TILES, "1000, 1000, 50, 50, 0");
 
     LOK_ASSERT_EQUAL(static_cast<size_t>(2), queue.callbackSize());
 }
@@ -1827,8 +1799,8 @@ void KitQueueTests::testCallbackInvalidationDifferentModes()
     KitQueue queue(dummy);
 
     // Same rectangle, same part, different modes — should not merge.
-    putCallback(queue, "callback all 0 100, 100, 50, 50, 0, 0");
-    putCallback(queue, "callback all 0 100, 100, 50, 50, 0, 1");
+    queue.putCallback(-1, COKitCallbackType::INVALIDATE_TILES, "100, 100, 50, 50, 0, 0");
+    queue.putCallback(-1, COKitCallbackType::INVALIDATE_TILES, "100, 100, 50, 50, 0, 1");
 
     LOK_ASSERT_EQUAL(static_cast<size_t>(2), queue.callbackSize());
 }
@@ -1840,9 +1812,8 @@ void KitQueueTests::testCallbackCursorDedup()
     TilePrioritizer dummy;
     KitQueue queue(dummy);
 
-    // COKitCallbackType::INVALIDATE_VISIBLE_CURSOR = 1
-    putCallback(queue, "callback all 1 old_cursor_pos");
-    putCallback(queue, "callback all 1 new_cursor_pos");
+    queue.putCallback(-1, COKitCallbackType::INVALIDATE_VISIBLE_CURSOR, "old_cursor_pos");
+    queue.putCallback(-1, COKitCallbackType::INVALIDATE_VISIBLE_CURSOR, "new_cursor_pos");
 
     // Only the latest should remain.
     LOK_ASSERT_EQUAL(static_cast<size_t>(1), queue.callbackSize());
@@ -1858,9 +1829,9 @@ void KitQueueTests::testCallbackViewCursorDedup()
     TilePrioritizer dummy;
     KitQueue queue(dummy);
 
-    // COKitCallbackType::CELL_VIEW_CURSOR = 26; payload requires JSON with viewId.
-    putCallback(queue, "callback all 26 { \"viewId\": \"1\", \"rectangle\": \"0, 0, 100, 100\" }");
-    putCallback(queue, "callback all 26 { \"viewId\": \"1\", \"rectangle\": \"50, 50, 100, 100\" }");
+    // The payload of a view cursor is JSON with the viewId.
+    queue.putCallback(-1, COKitCallbackType::CELL_VIEW_CURSOR, "{ \"viewId\": \"1\", \"rectangle\": \"0, 0, 100, 100\" }");
+    queue.putCallback(-1, COKitCallbackType::CELL_VIEW_CURSOR, "{ \"viewId\": \"1\", \"rectangle\": \"50, 50, 100, 100\" }");
 
     // Same viewId — the older one is replaced.
     LOK_ASSERT_EQUAL(static_cast<size_t>(1), queue.callbackSize());
@@ -1869,8 +1840,8 @@ void KitQueueTests::testCallbackViewCursorDedup()
     LOK_ASSERT_EQUAL_STR("{ \"viewId\": \"1\", \"rectangle\": \"50, 50, 100, 100\" }", item._payload);
 
     // Now add a different viewId — both should persist.
-    putCallback(queue, "callback all 26 { \"viewId\": \"1\", \"rectangle\": \"10, 10, 100, 100\" }");
-    putCallback(queue, "callback all 26 { \"viewId\": \"2\", \"rectangle\": \"200, 200, 100, 100\" }");
+    queue.putCallback(-1, COKitCallbackType::CELL_VIEW_CURSOR, "{ \"viewId\": \"1\", \"rectangle\": \"10, 10, 100, 100\" }");
+    queue.putCallback(-1, COKitCallbackType::CELL_VIEW_CURSOR, "{ \"viewId\": \"2\", \"rectangle\": \"200, 200, 100, 100\" }");
 
     LOK_ASSERT_EQUAL(static_cast<size_t>(2), queue.callbackSize());
 }
@@ -1919,8 +1890,8 @@ void KitQueueTests::testCallbackViewCursorManyViews()
 
     // A cursor still replaces the queued one after an invalidation merge appended behind it.
     queue.putCallback(0, COKitCallbackType::INVALIDATE_VIEW_CURSOR, cursor(1, 100));
-    putCallback(queue, "callback 0 0 284, 1418, 11105, 275, 0");
-    putCallback(queue, "callback 0 0 4299, 1418, 7090, 275, 0");
+    queue.putCallback(0, COKitCallbackType::INVALIDATE_TILES, "284, 1418, 11105, 275, 0");
+    queue.putCallback(0, COKitCallbackType::INVALIDATE_TILES, "4299, 1418, 7090, 275, 0");
     queue.putCallback(0, COKitCallbackType::INVALIDATE_VIEW_CURSOR, cursor(1, 200));
     LOK_ASSERT_EQUAL(static_cast<size_t>(2), queue.callbackSize());
     LOK_ASSERT_EQUAL(static_cast<int>(COKitCallbackType::INVALIDATE_TILES),
@@ -2050,7 +2021,7 @@ void KitQueueTests::testGetCallbackBoolOverload()
     LOK_ASSERT(!queue.getCallback(cb));
 
     // Queue a callback and retrieve it.
-    putCallback(queue, "callback all 10 test_payload");
+    queue.putCallback(-1, COKitCallbackType::STATUS_INDICATOR_SET_VALUE, "test_payload");
 
     LOK_ASSERT(queue.getCallback(cb));
     LOK_ASSERT_EQUAL(-1, cb._view);
@@ -2068,13 +2039,13 @@ void KitQueueTests::testCallbackInvalidationEmptyMode()
     TilePrioritizer dummy;
     KitQueue queue(dummy);
     KitQueue::Callback item;
-    putCallback(queue, "callback all 0 284, 1418, 11105, 275, 0, 1");
-    putCallback(queue, "callback all 0 284, 1418, 11105, 275, 0, 2");
+    queue.putCallback(-1, COKitCallbackType::INVALIDATE_TILES, "284, 1418, 11105, 275, 0, 1");
+    queue.putCallback(-1, COKitCallbackType::INVALIDATE_TILES, "284, 1418, 11105, 275, 0, 2");
     LOK_ASSERT_EQUAL(2, static_cast<int>(queue.callbackSize()));
 
     // When putting mode=1 and mode=2 full invalidations in the queue:
-    putCallback(queue, "callback all 0 EMPTY, 0, 1");
-    putCallback(queue, "callback all 0 EMPTY, 0, 2");
+    queue.putCallback(-1, COKitCallbackType::INVALIDATE_TILES, "EMPTY, 0, 1");
+    queue.putCallback(-1, COKitCallbackType::INVALIDATE_TILES, "EMPTY, 0, 2");
 
     // Then make sure deduplication results in two full invalidations:
     // Without the accompanying fix in place, this test would have failed with:
