@@ -225,4 +225,36 @@ describe(['tagmobile'], 'Text selection handles in a cell being edited.', functi
 			cy.cGet('body').realMouseUp({ x: leftEdge[0], y: leftEdge[1] });
 		});
 	});
+
+	it('The handles show in the cell or in the formula bar, where the text is edited', function() {
+		var win = this.win;
+		var formulaBarHandles = '#sc_input_window [class^="formulabar-selection-handle"]';
+
+		editFirstCellAndSelectFirstWord(win, 'some words');
+		cy.cGet(formulaBarHandles).should('have.length', 2).and('not.be.visible');
+
+		// The focus moves and the selection stays.
+		cy.then(function() {
+			expect(win.app.map.formulabar.focus()).to.be.true;
+		});
+		cy.cGet(formulaBarHandles).should('be.visible');
+		cy.cGet(endHandle).should('not.be.visible');
+
+		cy.then(function() {
+			win.app.map.onFormulaBarBlur();
+		});
+		cy.cGet(formulaBarHandles).should('not.be.visible');
+		cy.cGet(endHandle).should('be.visible');
+
+		// A tap moves the edit to the formula bar.
+		cy.cGet(formulaText).click();
+		cy.cGet('#sc_input_window.formulabar').should('have.class', 'focused');
+		cy.then(function() {
+			win.app.map.formulabar.selectText('0;4;0;0');
+		});
+		helper.processToIdle(win);
+
+		cy.cGet(formulaBarHandles).should('have.length', 2).and('be.visible');
+		cy.cGet(endHandle).should('not.be.visible');
+	});
 });

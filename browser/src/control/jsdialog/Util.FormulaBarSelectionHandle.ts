@@ -299,7 +299,8 @@ class FormulaBarSelectionHandle {
 	 * This is 'requestVisible' rather than 'setVisible' because it doesn't provide a guarentee that or when the element
 	 * will become visible
 	 *
-	 * It, for example, *will not* become visible if the touchscreen is not being used or if the document is read-only
+	 * It, for example, *will not* become visible if the touchscreen is not being used, if the document is read-only or
+	 * if the formula bar does not have the focus
 	 *
 	 * If the 'visible' parameter is not specified, this will recalculate visibility based on the most recent provided
 	 * visibility and the current state of the world (e.g. for if this scrolls into view). Most of the time you won't need
@@ -313,7 +314,11 @@ class FormulaBarSelectionHandle {
 		}
 
 		app.layoutingService.appendLayoutingTask(() => {
-			if (!this.visible || !window.touch.currentlyUsingTouchscreen()) {
+			if (
+				!this.visible ||
+				!window.touch.currentlyUsingTouchscreen() ||
+				!app.map.calcInputBarHasFocus()
+			) {
 				this.element.style.visibility = 'hidden';
 				return;
 			}

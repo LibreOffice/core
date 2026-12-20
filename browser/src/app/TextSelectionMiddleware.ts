@@ -158,7 +158,8 @@ class TextSelections {
 			this.active &&
 			this.startRectangle !== null &&
 			this.endRectangle !== null &&
-			app.map._docLayer.getReferencesOnSheet().length === 0
+			app.map._docLayer.getReferencesOnSheet().length === 0 &&
+			!app.map.calcInputBarHasFocus()
 		);
 	}
 

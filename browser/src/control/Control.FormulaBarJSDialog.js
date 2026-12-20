@@ -13,7 +13,7 @@
  * JSDialog.FormulaBar - implementation of formulabar toolbar
  */
 
-/* global JSDialog _ _UNO UNOKey WindowId app */
+/* global JSDialog _ _UNO UNOKey WindowId app TextSelections */
 
 const EXPAND_FORMULA_BAR_TEXT = _('Expand Formula Bar');
 const FUNCTION_WIZARD_TEXT = _('Function Wizard');
@@ -246,6 +246,14 @@ class FormulaBar {
 
 	focusField() {
 		window.L.DomUtil.addClass(this.getInputField(), 'focused');
+		this.refreshSelectionHandles();
+	}
+
+	// The handles show in the formula bar while it has the focus, and in the cell otherwise.
+	refreshSelectionHandles() {
+		const input = this.getInputField();
+		if (input) input.refreshSelectionHandles();
+		TextSelections.refreshHandles();
 	}
 
 	// Selects the span "start;end;startPara;endPara" of the formula text.
@@ -255,6 +263,7 @@ class FormulaBar {
 
 	blurField() {
 		window.L.DomUtil.removeClass(this.getInputField(), 'focused');
+		this.refreshSelectionHandles();
 	}
 
 	// Move keyboard focus into the formula bar, the same way a click on it

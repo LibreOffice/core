@@ -731,6 +731,11 @@ function _formulabarEditControl(parentContainer, data, builder) {
 		}
 	};
 
+	container.refreshSelectionHandles = function () {
+		handles.start.requestVisible();
+		handles.end.requestVisible();
+	};
+
 	container.enable = function() {
 		window.L.DomUtil.removeClass(container, 'disabled');
 		textLayer.setAttribute('contenteditable', 'true');
