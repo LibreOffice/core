@@ -9,6 +9,26 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+// Opens a document in edit mode, with no dialog open and the dispatcher ready for actions.
+async function openNotebookbarLayoutPage(
+	context: Mocha.Context,
+	docType: string,
+): Promise<DocumentPage> {
+	const page = await openDocumentPage(context, docType);
+	page.serverSays('perm: edit');
+	await page.waitFor(() => page.map.isEditMode(), 'edit mode');
+	page.skipNotebookbarKeyboardHintsScan();
+	// The page has no server address, and says so in a dialog. Actions do not run while a
+	// dialog is open.
+	page.map.jsdialog.closeAll();
+	await page.waitFor(
+		() => !page.map.jsdialog.hasDialogOpened(),
+		'no dialog to be open',
+	);
+	await page.waitFor(() => page.window.app.dispatcher, 'the dispatcher');
+	return page;
+}
+
 ['text', 'spreadsheet', 'presentation'].forEach(function (docType) {
 	describe(
 		'The layout of the notebookbar of a ' + docType + ' document',
@@ -17,18 +37,7 @@
 
 			before(async function () {
 				this.timeout(60000);
-				page = await openDocumentPage(this, docType);
-				page.serverSays('perm: edit');
-				await page.waitFor(() => page.map.isEditMode(), 'edit mode');
-				page.skipNotebookbarKeyboardHintsScan();
-				// The page has no server address, and says so in a dialog. Actions
-				// do not run while a dialog is open.
-				page.map.jsdialog.closeAll();
-				await page.waitFor(
-					() => !page.map.jsdialog.hasDialogOpened(),
-					'no dialog to be open',
-				);
-				await page.waitFor(() => page.window.app.dispatcher, 'the dispatcher');
+				page = await openNotebookbarLayoutPage(this, docType);
 				nodeassert.deepEqual(
 					page.errors.splice(0),
 					[],
@@ -194,6 +203,29 @@
 				);
 			});
 
+			it('the Compact View button of the View tab switches to the compact toolbar, and its arrow offers every toolbar layout', function () {
+				const button = builtItems().find(
+					(item) => item.id === 'toggleuimode:NotebookbarLayoutMenu',
+				);
+				nodeassert.ok(button, 'the View tab has the button');
+				nodeassert.strictEqual(button.type, 'menubutton');
+				nodeassert.strictEqual(button.applyCallback, 'toggleuimode');
+				nodeassert.deepStrictEqual(
+					// The page builds its arrays with its own Array, so the
+					// actions are copied into an array of the test before the
+					// comparison.
+					Array.from(
+						page.window.JSDialog.MenuDefinitions.get('NotebookbarLayoutMenu'),
+						(entry: any) => entry.action,
+					),
+					[
+						'notebookbar-layout-standard',
+						'notebookbar-layout-one-row',
+						'notebookbar-layout-compact',
+					],
+				);
+			});
+
 			it('the standard layout is used when the stored layout is not one the notebookbar has', function () {
 				page.window.prefs.set('notebookbarLayout', 'three-rows');
 				nodeassert.strictEqual(
@@ -219,4 +251,47 @@
 			});
 		},
 	);
+});
+
+describe('Compact in the Toolbar Layout menu', function () {
+	let page: DocumentPage;
+
+	beforeEach(async function () {
+		this.timeout(60000);
+		page = await openNotebookbarLayoutPage(this, 'text');
+	});
+
+	afterEach(function () {
+		if (!page) return;
+		const errors = page.errors;
+		page.close();
+		nodeassert.deepEqual(errors, [], 'the page reported no errors');
+	});
+
+	function checkedLayout(): string {
+		const state = page.map.stateChangeHandler;
+		const checked = ['standard', 'one-row', 'compact'].filter(
+			(name) => state.getItemValue('notebookbar-layout-' + name) === 'true',
+		);
+		nodeassert.strictEqual(checked.length, 1, 'one layout is checked');
+		return checked[0];
+	}
+
+	it('switches to the compact toolbar and checks its entry, and the notebookbar checks its layout again', async function () {
+		nodeassert.strictEqual(checkedLayout(), 'standard');
+
+		page.window.app.dispatcher.dispatch('notebookbar-layout-compact');
+		await page.waitFor(
+			() => page.map.uiManager.getCurrentMode() === 'classic',
+			'the compact toolbar',
+		);
+		nodeassert.strictEqual(checkedLayout(), 'compact');
+
+		page.window.app.dispatcher.dispatch('toggleuimode');
+		await page.waitFor(
+			() => page.map.uiManager.getCurrentMode() === 'notebookbar',
+			'the notebookbar',
+		);
+		nodeassert.strictEqual(checkedLayout(), 'standard');
+	});
 });

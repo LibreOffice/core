@@ -779,13 +779,7 @@ window.L.Control.NotebookbarImpress = window.L.Control.NotebookbarWriter.extend(
 				]
 			},
 			{ type: 'separator', id: 'view-zoomin-break', orientation: 'vertical' },
-			{
-				'id': 'toggleuimode',
-				'class': 'unotoggleuimode',
-				'type': 'bigcustomtoolitem',
-				'text': _('Compact View'),
-				'accessibility': { focusBack: true, combination: 'TU', de: null }
-			},
+			this.getToolbarLayoutViewItem({ focusBack: true, combination: 'TU', de: null }),
 			{
 				'type': 'container',
 				'children': [

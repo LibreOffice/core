@@ -1414,6 +1414,20 @@ window.L.Control.Notebookbar = window.L.Control.extend({
 		this._moveViewModeIntoOptionsToolbox();
 	},
 
+	// The button of the View tab that switches to the compact toolbar. Its arrow opens the menu of
+	// the toolbar layouts.
+	getToolbarLayoutViewItem: function(accessibility) {
+		return {
+			'id': 'toggleuimode:NotebookbarLayoutMenu',
+			'class': 'unotoggleuimode',
+			'type': 'menubutton',
+			'command': 'toggleuimode',
+			'applyCallback': 'toggleuimode',
+			'text': _('Compact View'),
+			'accessibility': accessibility
+		};
+	},
+
 	// The button with the menu of the notebookbar layouts stands at the end of the bar, beside the
 	// part that scrolls, so it stays in view however wide the tab is.
 	createLayoutSection: function() {

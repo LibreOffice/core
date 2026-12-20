@@ -1809,11 +1809,13 @@ class UIManager extends window.L.Control {
 	}
 
 	/**
-	 * Checks the menu entry of the current notebookbar layout.
+	 * Checks the menu entry of the current toolbar layout: a layout of the notebookbar, or the
+	 * compact toolbar.
 	 */
 	private showNotebookbarLayoutState(): void {
-		const layout = this.getNotebookbarLayout();
-		for (const name of ['standard', 'one-row']) {
+		const layout =
+			this.getCurrentMode() === 'classic' ? 'compact' : this.getNotebookbarLayout();
+		for (const name of ['standard', 'one-row', 'compact']) {
 			const command = 'notebookbar-layout-' + name;
 			const state = name === layout ? 'true' : 'false';
 			this.map['stateChangeHandler'].setItemValue(command, state);
@@ -2008,6 +2010,7 @@ class UIManager extends window.L.Control {
 		}
 
 		window.prefs.set('compactMode', uiMode.mode === 'classic');
+		this.showNotebookbarLayoutState();
 		this.permissionViewMode?.updateShareButton();
 		this.initializeLateComponents();
 		this.notebookbar?.impl?.reportFormulaTabShown?.();

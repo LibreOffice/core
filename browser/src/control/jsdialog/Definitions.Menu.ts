@@ -1881,6 +1881,12 @@ menuDefinitions.set('NotebookbarLayoutMenu', [
 		action: 'notebookbar-layout-one-row',
 		checked: false,
 	},
+	{
+		id: 'notebookbar-layout-compact',
+		text: _('Compact'),
+		action: 'notebookbar-layout-compact',
+		checked: false,
+	},
 ] as Array<MenuDefinition>);
 
 menuDefinitions.set('ViewChangesMenu', [

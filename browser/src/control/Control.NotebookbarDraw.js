@@ -507,13 +507,7 @@ window.L.Control.NotebookbarDraw = window.L.Control.NotebookbarImpress.extend({
 				]
 			},
 			{ type: 'separator', id: 'view-zoomin-break', orientation: 'vertical' },
-			{
-				'id': 'toggleuimode',
-				'class': 'unotoggleuimode',
-				'type': 'bigcustomtoolitem',
-				'text': _('Compact View'),
-				'accessibility': { focusBack: true, combination: 'UI', de: null }
-			},
+			this.getToolbarLayoutViewItem({ focusBack: true, combination: 'UI', de: null }),
 			{
 				'type': 'container',
 				'children': [

@@ -1855,13 +1855,7 @@ window.L.Control.NotebookbarWriter = window.L.Control.Notebookbar.extend({
 			{ type: 'separator', id: 'view-controlcodes-break', orientation: 'vertical' },
 			zoomOverflowGroup,
 			{ type: 'separator', id: 'view-zoomin-break', orientation: 'vertical' },
-			{
-				'id': 'toggleuimode',
-				'class': 'unotoggleuimode',
-				'type': 'bigcustomtoolitem',
-				'text': _('Compact View'),
-				'accessibility': { focusBack: false, combination: 'UI', de: null }
-			},
+			this.getToolbarLayoutViewItem({ focusBack: false, combination: 'UI', de: null }),
 			{
 				'id': 'multipageview',
 				'type': 'bigcustomtoolitem',

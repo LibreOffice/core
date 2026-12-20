@@ -439,6 +439,9 @@ class Dispatcher {
 		this.actionsMap['notebookbar-layout-one-row'] = () => {
 			app.map.uiManager.setNotebookbarLayout('one-row');
 		};
+		this.actionsMap['notebookbar-layout-compact'] = () => {
+			app.map.uiManager.onChangeUIMode({ mode: 'classic', force: true });
+		};
 
 		this.actionsMap['toggleuimode'] = () => {
 			if (app.map.uiManager.shouldUseNotebookbarMode()) {
