@@ -3404,8 +3404,11 @@ void SwTableFrame::MakeAll(vcl::RenderContext* pRenderContext)
                             // its content.
                             const bool bOldJoinLock =  GetFollow()->IsJoinLocked();
                             GetFollow()->LockJoin();
-                            ::lcl_RecalcRow(*static_cast<SwRowFrame*>(GetFollow()->Lower()),
-                                             fnRectX.GetBottom(GetFollow()->GetUpper()->getFrameArea()) );
+                            if (SwRowFrame* pFollowLower
+                                = static_cast<SwRowFrame*>(GetFollow()->Lower()))
+                                ::lcl_RecalcRow(
+                                    *pFollowLower,
+                                    fnRectX.GetBottom(GetFollow()->GetUpper()->getFrameArea()));
                             // #i43913#
                             // #i63632# Do not unlock the
                             // follow if it wasn't locked before.
@@ -3577,6 +3580,11 @@ void SwTableFrame::MakeAll(vcl::RenderContext* pRenderContext)
         }
 
     } //while ( !isFrameAreaPositionValid() || !isFrameAreaSizeValid() || !isFramePrintAreaValid() )
+
+    // A follow table that still has no row of its own is joined here, so every follow table holds
+    // at least one row when this function returns.
+    if (GetFollow() && !HasFollowFlowLine() && !GetFollow()->GetFirstNonHeadlineRow())
+        Join();
 
     //If my direct predecessor is my master now, it can destroy me during the
     //next best opportunity.

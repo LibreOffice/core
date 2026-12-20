@@ -190,6 +190,18 @@ CPPUNIT_TEST_FIXTURE(Test, testSplitFlyTableJoin)
     CPPUNIT_ASSERT(!pFly->HasFollow());
 }
 
+CPPUNIT_TEST_FIXTURE(Test, testSplitFlyFollowTablesHaveRows)
+{
+    // Given a floating table that is split over several pages, with tables nested in its cells:
+    // When laying out the document:
+    createSwDoc("floattable-nested-tables.fodt");
+
+    // Then make sure the layout finishes and every table frame holds at least one row:
+    xmlDocUniquePtr pLayout = parseLayoutDump();
+    CPPUNIT_ASSERT(pLayout);
+    assertXPath(pLayout, "//tab[not(row)]", 0);
+}
+
 CPPUNIT_TEST_FIXTURE(Test, testSplitFlyWrappedByTable)
 {
     // Given a document with a floating table, wrapped by an inline table:
