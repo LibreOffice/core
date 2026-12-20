@@ -994,6 +994,27 @@ CPPUNIT_TEST_FIXTURE(Test, testTdf158326_GermanEszett)
     m_pDoc->DeleteTab(0);
 }
 
+CPPUNIT_TEST_FIXTURE(Test, testTdf171616_AutoFilterRemoveDuplicates)
+{
+    m_pDoc->InsertTab(0, u"Test"_ustr);
+
+    m_pDoc->SetString(ScAddress(0, 0, 0), u"a"_ustr);
+    m_pDoc->SetString(ScAddress(0, 1, 0), u"A"_ustr);
+    m_pDoc->SetString(ScAddress(0, 2, 0), u"a"_ustr);
+    m_pDoc->SetString(ScAddress(0, 3, 0), u"b"_ustr);
+    m_pDoc->SetString(ScAddress(0, 4, 0), u"B"_ustr);
+    m_pDoc->SetString(ScAddress(0, 5, 0), u"b"_ustr);
+
+    ScFilterEntries aFilterEntries;
+    m_pDoc->GetFilterEntriesArea(0, 0, 5, 0, /*bCaseSens*/ false, aFilterEntries);
+
+    CPPUNIT_ASSERT_EQUAL(size_t(2), aFilterEntries.size());
+    CPPUNIT_ASSERT_EQUAL(u"a"_ustr, aFilterEntries.maStrData[0].GetString());
+    CPPUNIT_ASSERT_EQUAL(u"b"_ustr, aFilterEntries.maStrData[1].GetString());
+
+    m_pDoc->DeleteTab(0);
+}
+
 CPPUNIT_TEST_FIXTURE(Test, testSelectionFunction)
 {
     /**

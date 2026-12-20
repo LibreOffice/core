@@ -2633,6 +2633,12 @@ class FilterEntriesHandler
 
         if (rCell.hasString())
         {
+            // tdf#171616 - track already added hidden/visible string filter entries
+            if (mbFilteredRow && !mrFilterEntries.maHiddenStrings.insert(aStr).second)
+                return;
+            if (!mbFilteredRow && !mrFilterEntries.maVisibleStrings.insert(aStr).second)
+                return;
+
             mrFilterEntries.push_back(ScTypedStrData(std::move(aStr), 0.0, 0.0, ScTypedStrData::Standard, false, mbFilteredRow));
             return;
         }

@@ -11,6 +11,7 @@
 
 #include <sal/config.h>
 #include "typedstrdata.hxx"
+#include <unordered_set>
 #include <vector>
 #include <tools/color.hxx>
 
@@ -20,6 +21,11 @@ struct ScFilterEntries
     bool                        mbHasDates;
     bool                        mbHasHiddenEmpties;
     bool                        mbHasUnHiddenEmpties;
+
+    // tdf#171616 - track already added hidden/visible string filter entries
+    std::unordered_set<OUString> maHiddenStrings;
+    std::unordered_set<OUString> maVisibleStrings;
+
     std::set<Color>             maTextColors;
     std::set<Color>             maBackgroundColors;
 
