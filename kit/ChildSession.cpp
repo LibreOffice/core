@@ -3290,31 +3290,23 @@ bool ChildSession::setClipboard(const StringVector& tokens)
             data.read(stream);
         }
 
-        const size_t inCount = html.empty() ? data.size() : 1;
-        std::vector<size_t> inSizes(inCount);
-        std::vector<const char*> inMimeTypes(inCount);
-        std::vector<const char*> inStreams(inCount);
-
+        std::vector<COKitClipboardItem> items;
         if (html.empty())
         {
-            for (size_t i = 0; i < inCount; ++i)
-            {
-                inSizes[i] = data._content[i].length();
-                inStreams[i] = data._content[i].c_str();
-                inMimeTypes[i] = data._mimeTypes[i].c_str();
-            }
+            items.reserve(data.size());
+            for (size_t i = 0; i < data.size(); ++i)
+                items.push_back({ data._mimeTypes[i],
+                                  std::vector<char>(data._content[i].begin(),
+                                                    data._content[i].end()) });
         }
         else
         {
-            inSizes[0] = html.size();
-            inStreams[0] = html.data();
-            inMimeTypes[0] = "text/html";
+            items.push_back({ "text/html", std::move(html) });
         }
 
         getLOKitDocument()->setView(_viewId);
 
-        if (!getLOKitDocument()->setClipboard(inCount, inMimeTypes.data(), inSizes.data(),
-                                              inStreams.data()))
+        if (!getLOKitDocument()->setClipboard(items))
             LOG_ERR("set clipboard returned failure");
         else
             LOG_TRC("set clipboard succeeded");

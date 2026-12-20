@@ -720,10 +720,10 @@ void KitTransferable::initFlavourFromMime(css::datatransfer::DataFlavor& rFlavor
     vcl::remoteclipboard::initFlavourFromMime(rFlavor, std::move(aMimeType));
 }
 
-KitTransferable::KitTransferable(const size_t nInCount, const char** pInMimeTypes,
-                                 const size_t* pInSizes, const char** pInStreams,
+KitTransferable::KitTransferable(std::span<const COKitClipboardItem> aItems,
                                  bool bSynthesizeMarkdown)
 {
+    const size_t nInCount = aItems.size();
     m_aContent.reserve(nInCount);
     m_aFlavors = cpo::uno::Sequence<css::datatransfer::DataFlavor>(nInCount);
     auto p_aFlavors = m_aFlavors.getArray();
@@ -732,14 +732,15 @@ KitTransferable::KitTransferable(const size_t nInCount, const char** pInMimeType
     bool bHasMarkdown = false;
     for (size_t i = 0; i < nInCount; ++i)
     {
-        initFlavourFromMime(p_aFlavors[i], OUString::fromUtf8(pInMimeTypes[i]));
+        const COKitClipboardItem& rItem = aItems[i];
+        initFlavourFromMime(p_aFlavors[i], OUString::fromUtf8(rItem.aMimeType));
 
         cpo::uno::Any aContent;
         if (m_aFlavors[i].DataType == cppu::UnoType<OUString>::get())
-            aContent <<= OUString(pInStreams[i], pInSizes[i], RTL_TEXTENCODING_UTF8);
+            aContent <<= OUString(rItem.aData.data(), rItem.aData.size(), RTL_TEXTENCODING_UTF8);
         else
             aContent <<= cpo::uno::Sequence<sal_Int8>(
-                reinterpret_cast<const sal_Int8*>(pInStreams[i]), pInSizes[i]);
+                reinterpret_cast<const sal_Int8*>(rItem.aData.data()), rItem.aData.size());
         m_aContent.push_back(aContent);
 
         if (!oPlainIdx && m_aFlavors[i].MimeType == "text/plain;charset=utf-16")
@@ -768,8 +769,8 @@ KitTransferable::KitTransferable(const size_t nInCount, const char** pInMimeType
         return;
     }
 
-    SvMemoryStream aStream(const_cast<char*>(pInStreams[*oHtmlIdx]), pInSizes[*oHtmlIdx],
-                            StreamMode::READ);
+    const std::vector<char>& rHtml = aItems[*oHtmlIdx].aData;
+    SvMemoryStream aStream(const_cast<char*>(rHtml.data()), rHtml.size(), StreamMode::READ);
     tools::SvRef<CoolXmlHtmlReader> xReader(new CoolXmlHtmlReader(aStream));
     xReader->CallParser();
     const OUString aCoolXml = xReader->GetCoolXml();

@@ -181,10 +181,8 @@ CPPUNIT_TEST_FIXTURE(KitClipboardTest, testClipboardHtmlCoolXmlDecoded)
 
     // When that HTML is pushed back through setClipboard() as a paste from
     // the host:
-    const char* pSetMimeTypes[] = { "text/html" };
-    const size_t aSetSizes[] = { rHtmlBytes.size() };
-    const char* pSetStreams[] = { rHtmlBytes.data() };
-    CPPUNIT_ASSERT(pDocument->setClipboard(1, pSetMimeTypes, aSetSizes, pSetStreams));
+    const COKitClipboardItem aSetItems[] = { { "text/html", rHtmlBytes } };
+    CPPUNIT_ASSERT(pDocument->setClipboard(aSetItems));
 
     // Then the embed-source-xml flavor appears on the clipboard alongside
     // text/html, so Impress's paste code can take the EMBED_SOURCE path and

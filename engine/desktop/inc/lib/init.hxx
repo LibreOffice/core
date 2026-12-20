@@ -214,8 +214,7 @@ namespace desktop {
         void resizeWindow(unsigned nWindowId, const int width, const int height) override;
         std::vector<COKitClipboardItem> getClipboard(const char **pMimeTypes,
                                                      bool bSkipDuplicateRenderings = false) override;
-        bool setClipboard(const size_t   nInCount, const char   **pInMimeTypes,
-                          const size_t  *pInSizes, const char   **pInStreams) override;
+        bool setClipboard(std::span<const COKitClipboardItem> aItems) override;
         COKitSelectionType getSelectionType() override;
         void removeTextContext(unsigned nWindowId, int nBefore, int nAfter) override;
         void sendDialogEvent(unsigned long long int nKitWindowId, const char* pArguments) override;

@@ -1566,10 +1566,10 @@ void DesktopKitTest::testClipboardMarkdownFlavor()
     // Given text/plain and markdown data on the kit clipboard:
     COKitDocumentImpl* pDocument = loadDoc("blank_text.odt");
     OString aText("foo _bar_ baz"_ostr);
-    const char* pInMimeTypes[] = { "text/plain;charset=utf-8" };
-    const size_t pInSizes[] = { static_cast<size_t>(aText.getLength()) };
-    const char* pInStreams[] = { aText.getStr() };
-    CPPUNIT_ASSERT(pDocument->setClipboard(1, pInMimeTypes, pInSizes, pInStreams));
+    const COKitClipboardItem aInItems[]
+        = { { "text/plain;charset=utf-8",
+              std::vector<char>(aText.getStr(), aText.getStr() + aText.getLength()) } };
+    CPPUNIT_ASSERT(pDocument->setClipboard(aInItems));
 
     // When getting the clipboard content:
     const std::vector<COKitClipboardItem> aItems = pDocument->getClipboard(nullptr);
@@ -2360,10 +2360,10 @@ void DesktopKitTest::testPasteCalcPlainTextAsValue()
     // Given a Calc document and a plain text clipboard:
     COKitDocumentImpl* pDocument = loadDoc("empty.ods");
     OString aText("2026-10-26"_ostr);
-    const char* pInMimeTypes[] = { "text/plain;charset=utf-8" };
-    const size_t pInSizes[] = { static_cast<size_t>(aText.getLength()) };
-    const char* pInStreams[] = { aText.getStr() };
-    CPPUNIT_ASSERT(pDocument->setClipboard(1, pInMimeTypes, pInSizes, pInStreams));
+    const COKitClipboardItem aInItems[]
+        = { { "text/plain;charset=utf-8",
+              std::vector<char>(aText.getStr(), aText.getStr() + aText.getLength()) } };
+    CPPUNIT_ASSERT(pDocument->setClipboard(aInItems));
 
     // When pasting into A1:
     pDocument->postUnoCommand(".uno:Paste", nullptr, false);

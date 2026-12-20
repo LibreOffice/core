@@ -937,15 +937,11 @@ struct COKitDocument
     /**
      * Populates the clipboard for this view with multiple types of content.
      *
-     * @param nInCount the number of types to paste
-     * @param pInMimeTypes array of mime type strings
-     * @param pInSizes array of sizes of the data to paste
-     * @param pInStreams array containing the data of the various types
+     * @param aItems one item per format, with its mime type and its data.
      *
      * @return if the supplied data was populated successfully.
      */
-    virtual bool setClipboard(const size_t   nInCount, const char   **pInMimeTypes,
-                              const size_t  *pInSizes, const char   **pInStreams) = 0;
+    virtual bool setClipboard(std::span<const COKitClipboardItem> aItems) = 0;
 
     /**
      * Gets the type of the selected content.

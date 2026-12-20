@@ -13,6 +13,7 @@
 #include <limits>
 #include <map>
 #include <optional>
+#include <span>
 #include <unordered_map>
 #include <vector>
 
@@ -132,8 +133,7 @@ public:
     static void initFlavourFromMime(css::datatransfer::DataFlavor& rFlavor, OUString aMimeType);
 
     KitTransferable();
-    KitTransferable(size_t nInCount, const char** pInMimeTypes, const size_t* pInSizes,
-                    const char** pInStreams, bool bSynthesizeMarkdown = true);
+    KitTransferable(std::span<const COKitClipboardItem> aItems, bool bSynthesizeMarkdown = true);
     KitTransferable(const OUString& sMimeType, const cpo::uno::Sequence<sal_Int8>& aSequence);
 
     cpo::uno::Any getTransferData(const css::datatransfer::DataFlavor& rFlavor) override;

@@ -9382,8 +9382,7 @@ bool COKitImpl::getGlobalClipboard(const char **pMimeTypes,
     return true;
 }
 
-bool COKitDocumentImpl::setClipboard(const size_t   nInCount, const char   **pInMimeTypes,
-                                     const size_t  *pInSizes, const char   **pInStreams)
+bool COKitDocumentImpl::setClipboard(std::span<const COKitClipboardItem> aItems)
 {
     comphelper::ProfileZone aZone("COKitDocumentImpl::setClipboard");
 
@@ -9398,7 +9397,7 @@ bool COKitDocumentImpl::setClipboard(const size_t   nInCount, const char   **pIn
         return false;
     }
 
-    uno::Reference<datatransfer::XTransferable> xTransferable(new KitTransferable(nInCount, pInMimeTypes, pInSizes, pInStreams));
+    uno::Reference<datatransfer::XTransferable> xTransferable(new KitTransferable(aItems));
 
     auto xClip = forceSetClipboardForCurrentView(this);
     xClip->setContents(xTransferable, uno::Reference<datatransfer::clipboard::XClipboardOwner>());
@@ -9536,12 +9535,7 @@ bool COKitDocumentImpl::paste(const char* pMimeType, const char* pData, size_t n
     SolarMutexGuard aGuard;
     auto const scope = createRemoteDocumentScope();
 
-    const char *pInMimeTypes[1];
-    const char *pInStreams[1];
-    size_t pInSizes[1];
-    pInMimeTypes[0] = pMimeType;
-    pInSizes[0] = nSize;
-    pInStreams[0] = pData;
+    const COKitClipboardItem aItem{ pMimeType, std::vector<char>(pData, pData + nSize) };
 
     ITiledRenderable* pDoc = getTiledRenderable(this);
     if (!pDoc)
@@ -9551,8 +9545,7 @@ bool COKitDocumentImpl::paste(const char* pMimeType, const char* pData, size_t n
     }
 
     uno::Reference<datatransfer::XTransferable> xTransferable(
-        new KitTransferable(1, pInMimeTypes, pInSizes, pInStreams,
-                            /*bSynthesizeMarkdown=*/false));
+        new KitTransferable(std::span(&aItem, 1), /*bSynthesizeMarkdown=*/false));
 
     rtl::Reference<KitClipboard> xClip = forceSetClipboardForCurrentView(this);
     xClip->startPaste(xTransferable);
