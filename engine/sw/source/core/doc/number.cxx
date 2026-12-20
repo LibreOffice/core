@@ -1017,6 +1017,10 @@ OUString SwNumRule::MakeNumString( const SwNumberTree::tNumberVector & rNumVecto
                 {
                     sLevelFormat = sLevelFormat.replaceAt(nPosition, nPositionNext - nPosition, u"");
                 }
+                else
+                {
+                    sLevelFormat = sLevelFormat.replaceAt(nPosition, nEndPosition - nPosition, u"");
+                }
                 continue;
             }
 
