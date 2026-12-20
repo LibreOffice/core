@@ -5825,9 +5825,24 @@ bool ClientSession::handleKitToClientMessage(const std::shared_ptr<Message>& pay
     }
     else if (tokens.equals(0, "error:") && tokens.equals(1, "cmd=linkedfilerelink"))
     {
-        // The kit relinks one file at a time, in order: the one that failed is under way no
-        // longer, and the user may ask again.
-        _linkedFileRelinks.clear();
+        // The relink of the file that the kit names is under way no longer, and the user may ask
+        // again. An error that names no file is for a command that the kit could not read, and
+        // ends every relink.
+        std::string encodedId;
+        std::string id;
+        bool named = getTokenString(tokens, "id", encodedId);
+        try
+        {
+            Poco::URI::decode(encodedId, id);
+        }
+        catch (const Poco::Exception&)
+        {
+            named = false;
+        }
+        if (named)
+            _linkedFileRelinks.erase(id);
+        else
+            _linkedFileRelinks.clear();
         return forwardToClient(payload);
     }
     else if (tokens.equals(0, "error:") && tokens.equals(1, "cmd=linkedfile") &&

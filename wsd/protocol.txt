@@ -500,7 +500,8 @@ linkedfile relink id=<path> path=<new path>
     which links the sections there, reading the copy, and replies
         linkedfile: {"status":"relinked","id":"<path>","path":"<new path>",
                      "count":<sections>}
-    to the client, or error: cmd=linkedfilerelink kind=<syntax|failed|notlinked>.
+    to the client, or error: cmd=linkedfilerelink kind=<syntax|failed|notlinked>,
+    with id=<path> after kind=failed and kind=notlinked.
     Reading the file anew, as any update of a link does, clears the undo
     history.
 

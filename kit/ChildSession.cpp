@@ -5051,7 +5051,7 @@ bool ChildSession::linkedFileRelink(const StringVector& tokens)
     if (isReadOnly() || copy.empty())
     {
         LOG_ERR("linkedfile relink: no copy of [" << id << "] to read, or a read-only view");
-        sendTextFrameAndLogError("error: cmd=linkedfilerelink kind=failed");
+        sendTextFrameAndLogError("error: cmd=linkedfilerelink kind=failed id=" + encodedId);
         return false;
     }
 
@@ -5064,7 +5064,7 @@ bool ChildSession::linkedFileRelink(const StringVector& tokens)
                                                               options.c_str());
     if (count < 0)
     {
-        sendTextFrameAndLogError("error: cmd=linkedfilerelink kind=notlinked");
+        sendTextFrameAndLogError("error: cmd=linkedfilerelink kind=notlinked id=" + encodedId);
         return false;
     }
     _docManager->renameLinkedFileCopy(id, path);
