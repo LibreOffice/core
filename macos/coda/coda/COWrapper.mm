@@ -469,6 +469,11 @@ void install_filepicker_provider(COKit &rOffice)
     startEngine();
 }
 
++ (NSString *)globalCommandValues:(NSString *)command {
+    const std::string values = getGlobalCommandValues(std::string([command UTF8String]));
+    return [NSString stringWithUTF8String:values.c_str()];
+}
+
 + (void)stopServer {
     NSLog(@"CollaboraOffice: Requesting shutdown");
     SigUtil::requestShutdown();

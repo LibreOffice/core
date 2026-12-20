@@ -44,6 +44,7 @@
 #include <common/SettingsStorage.hpp>
 #include <common/StringVector.hpp>
 #include <common/VersionSettings.hpp>
+#include <kit/EngineLibrary.hpp>
 #include <Poco/Path.h>
 #include <Poco/URI.h>
 
@@ -51,12 +52,14 @@
 #include <cstdlib>
 #include <map>
 #include <mutex>
+#include <thread>
 
 #include <QApplication>
 #include <QByteArray>
 #include <QClipboard>
 #include <QDesktopServices>
 #include <QDir>
+#include <QEventLoop>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -1522,6 +1525,23 @@ QVariant Bridge::cool(const QString& messageStr)
     else if (tokens.equals(0, "FETCHAIMODELS"))
     {
         return QString::fromStdString(Desktop::fetchAIModels(tokens.substrFromToken(1)));
+    }
+    else if (tokens.equals(0, "GETGLOBALCOMMANDVALUES"))
+    {
+        // The engine answers once it has initialised, and under its own lock, which its thread can
+        // hold while it waits for this thread. So a thread of its own asks, and this thread runs
+        // its events until the answer is there.
+        std::string values;
+        QEventLoop loop;
+        std::thread asker(
+            [&values, &loop, command = tokens.substrFromToken(1)]
+            {
+                values = getGlobalCommandValues(command);
+                QMetaObject::invokeMethod(&loop, &QEventLoop::quit, Qt::QueuedConnection);
+            });
+        loop.exec();
+        asker.join();
+        return QString::fromStdString(values);
     }
     else if (tokens.equals(0, "SAVESTARTED"))
     {

@@ -111,6 +111,10 @@ final class BackstageViewController: NSViewController, WKScriptMessageHandlerWit
             return nil
         }
 
+        if ViewController.handleGlobalCommandValues(body, replyHandler: replyHandler) {
+            return nil
+        }
+
         // Handle, and potentially close the window with the Backstage
         if let result = ViewController.handleBackstageMessage(body, onClose: { self.onClose?() }) {
             return result

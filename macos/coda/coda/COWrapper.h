@@ -24,6 +24,12 @@
  */
 + (void)startEngine;
 
+/**
+ * The values of a command whose answer is the same for every document, as JSON, or an empty
+ * string. Waits until the engine has initialised and answered, so call it off the main thread.
+ */
++ (NSString *_Nonnull)globalCommandValues:(NSString *_Nonnull)command;
+
 // The file the log is being written to, or nil when it goes to standard error.
 + (NSString *_Nullable)logFilePath;
 

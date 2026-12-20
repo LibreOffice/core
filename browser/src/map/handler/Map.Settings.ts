@@ -88,15 +88,44 @@ window.L.Map.Settings = window.L.Handler.extend({
 			this._translationProvidersAsked = null;
 	},
 
+	// Asks the engine for the values of a command whose answer is the same for
+	// every document. They arrive in onCommandValues. A document asks over its
+	// own connection. The start page has no document, so there the app asks
+	// the engine, and the values come back as the reply to the call.
+	_askEngine: function (command: string): void {
+		if (!window.starterScreen) {
+			app.socket.sendMessage('commandvalues command=' + command);
+			return;
+		}
+
+		Promise.resolve(
+			window.postMobileCall('GETGLOBALCOMMANDVALUES ' + command),
+		).then((reply: any) => {
+			let values = reply;
+			if (typeof reply === 'string') {
+				try {
+					values = JSON.parse(reply);
+				} catch {
+					// An empty reply: the engine has no values. The caller's
+					// timeout lets the dialog open without them.
+					return;
+				}
+			}
+			if (values && values.commandName === command)
+				this.onCommandValues({
+					commandName: values.commandName,
+					commandValues: values.commandValues,
+				});
+		});
+	},
+
 	// Resolves when the engine answers, so the dialog can wait for a late
 	// reply rather than opening with an empty list.
 	askForSentenceChecking: function (): Promise<void> {
 		if (this._sentenceCheckingAsked) return this._sentenceCheckingAsked;
 		this._sentenceCheckingAsked = new Promise<void>((resolve) => {
 			this._resolveSentenceChecking = resolve;
-			app.socket.sendMessage(
-				'commandvalues command=.uno:SentenceCheckingPackages',
-			);
+			this._askEngine('.uno:SentenceCheckingPackages');
 			// The answer may never come. Give up rather than hold the dialog
 			// shut.
 			setTimeout(() => {
@@ -115,9 +144,7 @@ window.L.Map.Settings = window.L.Handler.extend({
 		if (this._remoteCheckersAsked) return this._remoteCheckersAsked;
 		this._remoteCheckersAsked = new Promise<void>((resolve) => {
 			this._resolveRemoteCheckers = resolve;
-			app.socket.sendMessage(
-				'commandvalues command=.uno:RemoteGrammarCheckers',
-			);
+			this._askEngine('.uno:RemoteGrammarCheckers');
 			setTimeout(() => {
 				if (this._resolveRemoteCheckers !== resolve) return; // answered, or asked again
 				this._resolveRemoteCheckers = null;
@@ -133,7 +160,7 @@ window.L.Map.Settings = window.L.Handler.extend({
 		if (this._translationProvidersAsked) return this._translationProvidersAsked;
 		this._translationProvidersAsked = new Promise<void>((resolve) => {
 			this._resolveTranslationProviders = resolve;
-			app.socket.sendMessage('commandvalues command=.uno:TranslationProviders');
+			this._askEngine('.uno:TranslationProviders');
 			setTimeout(() => {
 				if (this._resolveTranslationProviders !== resolve) return; // answered, or asked again
 				this._resolveTranslationProviders = null;

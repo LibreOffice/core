@@ -11136,6 +11136,22 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
                 })
                 .detach();
         }
+        else if (s.starts_with(L"GETGLOBALCOMMANDVALUES "))
+        {
+            // The engine answers once it has initialised, and under its own lock, so a thread of
+            // its own asks, and the reply follows when the answer is there.
+            const std::string command =
+                Util::wide_string_to_string(s.substr(strlen("GETGLOBALCOMMANDVALUES ")));
+            const HWND hWnd = data.hWnd;
+            const int tabId = data.tabId;
+            std::thread(
+                [command, hWnd, tabId, id]()
+                {
+                    ProcUtil::setThreadName("commandvalues");
+                    postReplyToCall(hWnd, tabId, id, getGlobalCommandValues(command));
+                })
+                .detach();
+        }
         else if (s.starts_with(L"writeRemoteDocFile "))
         {
             const std::string arguments =

@@ -907,6 +907,23 @@ class ViewController: NSViewController, WKScriptMessageHandlerWithReply, WKNavig
         return true
     }
 
+    // The engine answers once it has initialised, and under its own lock, so the reply follows once
+    // a thread of its own has the answer:
+    static func handleGlobalCommandValues(_ body: String, replyHandler: @escaping @MainActor @Sendable (Any?, String?) -> Void) -> Bool {
+        guard body.hasPrefix("GETGLOBALCOMMANDVALUES ") else {
+            return false
+        }
+
+        let command = String(body.dropFirst("GETGLOBALCOMMANDVALUES ".count))
+        DispatchQueue.global(qos: .userInitiated).async {
+            let values = COWrapper.globalCommandValues(command)
+            Task { @MainActor in
+                replyHandler(values, nil)
+            }
+        }
+        return true
+    }
+
     /**
      * Fetch an AI provider's model list for the Options dialog. The desktop apps
      * have no server-side proxy, so the app issues the request itself, mirroring

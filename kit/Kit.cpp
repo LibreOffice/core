@@ -4793,6 +4793,18 @@ static std::shared_future<COKit*> theEngine()
 }
 
 void startEngine() { theEngine(); }
+
+std::string getGlobalCommandValues(const std::string& command)
+{
+    COKit* kit = theEngine().get();
+    if (!kit)
+        return std::string();
+
+    std::string values = kit->getGlobalCommandValues(command.c_str());
+    if (values.empty())
+        LOG_WRN("The engine has no values for " << command << ": " << kit->getError());
+    return values;
+}
 #endif
 #endif // QTAPP || MACOS || _WIN32 || __ANDROID__
 void lokit_main(

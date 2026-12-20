@@ -313,11 +313,6 @@ class BackstageView extends window.L.Class {
 				label: _('Options'),
 				type: 'action',
 				actionType: 'options',
-				disabled: this.isStarterMode,
-				tooltip:
-					this.isStarterMode ?
-						_('Open Options from the File tab of a document')
-					:	undefined,
 				visible: window.detect(window.features.backstageOptions),
 			},
 			{
