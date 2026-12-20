@@ -89,7 +89,7 @@ public:
     };
 
     /// Delivers the outcome of a tool once it is known.
-    using McpToolCompletion = std::function<void(McpToolResult)>;
+    using McpToolCompletion = std::function<void(const McpToolResult&)>;
 
     /// Runs one tool. The arguments are the already parsed "arguments" object of a tools/call
     /// request. The result is delivered through complete.

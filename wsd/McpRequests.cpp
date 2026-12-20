@@ -355,7 +355,7 @@ McpResponderInstaller makeProducedDocumentResponders(const McpServer::McpToolCom
                     sheetNote = "The picture of the slides could not be painted.";
                 if (!result.isError && !sheetNote.empty())
                     result.note += (result.note.empty() ? "" : "\n") + sheetNote;
-                complete(std::move(result));
+                complete(result);
             });
     };
 }
@@ -1099,8 +1099,8 @@ bool McpRequests::handleMcpRequest(const Poco::Net::HTTPRequest& request,
             }
 
             const auto running = std::make_shared<RunningMcpTool>();
-            return executor(arguments, [complete, running](McpServer::McpToolResult result)
-                            { complete(std::move(result)); });
+            return executor(arguments, [complete, running](const McpServer::McpToolResult& result)
+                            { complete(result); });
         };
     }
 
