@@ -730,7 +730,7 @@ bool McpServer::handleMessage(const std::string& body, const std::string& protoc
     try
     {
         Poco::JSON::Parser parser;
-        parsed = parser.parse(body);
+        parser.parse(body).swap(parsed);
     }
     catch (const std::exception& exc)
     {
@@ -766,9 +766,7 @@ bool McpServer::handleMessage(const std::string& body, const std::string& protoc
     // Keep the id exactly as it arrived so the response echoes back the same JSON type. An id is a
     // string or an integer. When it is missing or of any other type, an error is answered with a
     // null id, the form JSON-RPC gives an error whose request id cannot be read.
-    Poco::Dynamic::Var id;
-    if (request->has("id"))
-        id = request->get("id");
+    const Poco::Dynamic::Var id = request->has("id") ? request->get("id") : Poco::Dynamic::Var();
     const bool validId = id.isString() || id.isInteger();
     const Poco::Dynamic::Var replyId = validId ? id : Poco::Dynamic::Var();
 
