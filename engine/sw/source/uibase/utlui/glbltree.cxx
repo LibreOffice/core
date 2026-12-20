@@ -19,6 +19,7 @@
 
 #include <o3tl/safeint.hxx>
 #include <o3tl/string_view.hxx>
+#include <rtl/character.hxx>
 #include <svl/stritem.hxx>
 #include <sfx2/fcontnr.hxx>
 #include <sfx2/linkmgr.hxx>
@@ -67,6 +68,8 @@
 #include <doc.hxx>
 #include <iodetect.hxx>
 #include <numrule.hxx>
+#include <ndtxt.hxx>
+#include <node.hxx>
 #include <IDocumentLinksAdministration.hxx>
 #include <DocumentLinksAdministrationManager.hxx>
 
@@ -519,7 +522,8 @@ void SwGlobalTree::Display(bool bOnlyUpdateUserData)
             switch (pCont->GetType())
             {
                 case GLBLDOC_UNKNOWN:
-                    sEntry = m_aContextStrings[IDX_STR_INSERT_TEXT];
+                    sEntry = TextEntryName(*m_pSwGlblDocContents, i);
+                    aImage = RID_BMP_GLOBAL_TEXT;
                 break;
                 case GLBLDOC_TOXBASE:
                 {
@@ -1000,6 +1004,10 @@ bool SwGlobalTree::Update(bool bHard)
                            eType == GLBLDOC_TOXBASE &&
                            pLeft->GetTOX()->GetTitle() != sTemp
                          ) ||
+                         (
+                           eType == GLBLDOC_UNKNOWN &&
+                           TextEntryName(aTempContents, i) != sTemp
+                         ) ||
                          // a linked file found missing, or found again
                          (
                            eType == GLBLDOC_SECTION && i < m_aShownBroken.size() &&
@@ -1039,6 +1047,49 @@ void SwGlobalTree::RequestFreshLinkedFiles(const std::vector<OUString>& rIds)
     }
     m_pActiveShell->GetView().viewCallback(COKitCallbackType::REFRESH_LINKED_FILES,
                                            aJson.finishAndGetAsOString());
+}
+
+OUString SwGlobalTree::TextEntryName(const SwGlblDocContents& rContents, size_t nIndex) const
+{
+    // The entry stands for the text up to the next entry, which may hold tables and sections that
+    // link to no file. It is named by the text of the first paragraph that has text, and by the
+    // name of the kind of entry when no paragraph has text. The tree shows as much of the name as
+    // fits, so a long paragraph gives only its start, cut at a word.
+    const sal_Int32 nMaxLength = 100;
+    const SwNodes& rNodes = m_pActiveShell->GetDoc()->GetNodes();
+    const SwNodeOffset nEnd = nIndex + 1 < rContents.size()
+                                  ? rContents[nIndex + 1]->GetDocPos()
+                                  : rNodes.GetEndOfContent().GetIndex();
+    for (SwNodeOffset nNode = rContents[nIndex]->GetDocPos(); nNode < nEnd; ++nNode)
+    {
+        const SwTextNode* pTextNode = rNodes[nNode]->GetTextNode();
+        if (!pTextNode)
+            continue;
+
+        OUStringBuffer aText(pTextNode->GetExpandText(m_pActiveShell->GetLayout()));
+        // Tabs and line breaks show as spaces in the one line of the entry.
+        for (sal_Int32 nChar = 0; nChar < aText.getLength(); ++nChar)
+        {
+            if (aText[nChar] < ' ')
+                aText[nChar] = ' ';
+        }
+        OUString aName = aText.makeStringAndClear().trim();
+        if (aName.isEmpty())
+            continue;
+
+        if (aName.getLength() > nMaxLength)
+        {
+            // Text without spaces is cut between two characters, and a character of two UTF-16
+            // units stays whole.
+            const sal_Int32 nLastSpace = aName.lastIndexOf(' ', nMaxLength + 1);
+            sal_Int32 nCut = nLastSpace > 0 ? nLastSpace : nMaxLength;
+            if (rtl::isHighSurrogate(aName[nCut - 1]))
+                --nCut;
+            aName = OUString(o3tl::trim(aName.subView(0, nCut)));
+        }
+        return aName;
+    }
+    return m_aContextStrings[IDX_STR_INSERT_TEXT];
 }
 
 OUString SwGlobalTree::LinkedFileId(const SwSection& rSection) const

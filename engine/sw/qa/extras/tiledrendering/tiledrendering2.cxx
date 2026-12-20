@@ -1916,6 +1916,89 @@ OString openMasterDocContextMenu(const SwView* pView, SwTestViewCallback& rView,
     return *itMenu;
 }
 
+/// The name of the first entry of the tree of the master document, in the last tree sent.
+std::string firstMasterDocTreeEntry(const SwTestViewCallback& rView)
+{
+    std::vector<OString>::const_reverse_iterator itTree = std::find_if(
+        rView.m_aJSDialogs.rbegin(), rView.m_aJSDialogs.rend(), [](const OString& rDialog) {
+            return rDialog.indexOf("\"globaltree\"") >= 0 && rDialog.indexOf("\"entries\"") >= 0;
+        });
+    CPPUNIT_ASSERT_MESSAGE("no tree sent", itTree != rView.m_aJSDialogs.rend());
+    std::stringstream aStream{ std::string(*itTree) };
+    boost::property_tree::ptree aTree;
+    boost::property_tree::read_json(aStream, aTree);
+    boost::optional<std::string> oFirstEntry;
+    std::function<void(const boost::property_tree::ptree&)> findTree
+        = [&oFirstEntry, &findTree](const boost::property_tree::ptree& rNode) {
+              if (rNode.get<std::string>("id", "") == "globaltree")
+              {
+                  const boost::property_tree::ptree& rEntry
+                      = rNode.get_child("entries").front().second;
+                  // The first column with text names the entry, after the one with its icon.
+                  for (const std::pair<const std::string, boost::property_tree::ptree>& rColumn :
+                       rEntry.get_child("columns"))
+                  {
+                      if (!oFirstEntry)
+                          oFirstEntry = rColumn.second.get_optional<std::string>("text");
+                  }
+              }
+              for (const std::pair<const std::string, boost::property_tree::ptree>& rChild : rNode)
+                  findTree(rChild.second);
+          };
+    findTree(aTree);
+    CPPUNIT_ASSERT(oFirstEntry.has_value());
+    return *oFirstEntry;
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testMasterDocNavigatorNamesTextByItsFirstWords)
+{
+    // An entry of text that a master document holds itself is named by the start of its text, so
+    // entries of text can be told apart. Without the fix in place, every one was named "Text".
+    createSwGlobalDoc("master-cached-sections.odm");
+    getSwTextDoc()->initializeForTiledRendering({});
+    SwTestViewCallback aView;
+    SwView* pView = getSwDocShell()->GetView();
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    // The tree is sent with the names it has when the Navigator opens.
+    std::function<std::string()> openNavigator = [pView, &aView]() {
+        if (pView->GetViewFrame().HasChildWindow(SID_NAVIGATOR))
+        {
+            pView->GetViewFrame().SetChildWindow(SID_NAVIGATOR, false);
+            Scheduler::ProcessEventsToIdle();
+        }
+        aView.m_aJSDialogs.clear();
+        pView->GetViewFrame().SetChildWindow(SID_NAVIGATOR, true);
+        Scheduler::ProcessEventsToIdle();
+        return firstMasterDocTreeEntry(aView);
+    };
+    // The text before the linked sections is one paragraph.
+    CPPUNIT_ASSERT_EQUAL(std::string("Master"), openNavigator());
+
+    // A table at the start of the text, with empty cells, leaves the name to the paragraph.
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->InsertTable(SwInsertTableOptions(SwInsertTableFlags::DefaultBorder, 0), 1, 1);
+    CPPUNIT_ASSERT_EQUAL(std::string("Master"), openNavigator());
+
+    // A long paragraph gives its start, cut at a word. The paragraph is below the table.
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->Down(/*bSelect=*/false);
+    pWrtShell->EndPara();
+    pWrtShell->Insert(u" is a book about the water cycle, how water moves between the oceans, the "
+                      "air and the land, and why that matters to us all"_ustr);
+    CPPUNIT_ASSERT_EQUAL(std::string("Master is a book about the water cycle, how water moves "
+                                     "between the oceans, the air and the land,"),
+                         openNavigator());
+
+    // Text with no paragraph that has text is named by the kind of entry.
+    pWrtShell->SttPara();
+    pWrtShell->EndPara(/*bSelect=*/true);
+    pWrtShell->DelRight();
+    CPPUNIT_ASSERT_EQUAL(std::string("Text"), openNavigator());
+
+    pView->GetViewFrame().SetChildWindow(SID_NAVIGATOR, false);
+    Scheduler::ProcessEventsToIdle();
+}
+
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testMasterDocNavigatorContextMenuIsForClickedEntry)
 {
     // A right click in the client on a row of the tree of a master document opens the menu of

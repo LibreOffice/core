@@ -396,6 +396,8 @@ private:
     OUString        LinkedFileId(const SwSection& rSection) const;
     // the selected sections whose files moved, as the host told the view, by the ids of the files
     std::vector<OUString> SelectedMovedFiles() const;
+    // the name of an entry of text that the document holds itself: the first words of the text
+    OUString        TextEntryName(const SwGlblDocContents& rContents, size_t nIndex) const;
     // asks where a new document goes, then creates it and links to it at the given position
     void            InsertNewDocument(std::optional<SwGlblDocContent> oDocContent);
     // asks the host for a file it keeps, with a copy to read, and links to it at the given
