@@ -127,6 +127,7 @@ void AnimatedExtractingProcessor2D::processBasePrimitive2D(const drawinglayer::p
 
         // #121194# With Graphic as Bitmap FillStyle, also check
         // for primitives filled with animated graphics
+        case PRIMITIVE2D_ID_OBJECTINFOPRIMITIVE2D:
         case PRIMITIVE2D_ID_POLYPOLYGONGRAPHICPRIMITIVE2D:
         case PRIMITIVE2D_ID_TRANSFORMPRIMITIVE2D:
 
