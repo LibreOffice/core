@@ -459,7 +459,15 @@ bool getAncestorList(XAccessibleTableList& rAncestorList,
         xCurrentTable.clear();
         if (xContext.is())
         {
-            uno::Reference<accessibility::XAccessible> xParent = xContext->getAccessibleParent();
+            uno::Reference<accessibility::XAccessible> xParent;
+            try
+            {
+                xParent = xContext->getAccessibleParent();
+            }
+            // a deleted table has no parent left
+            catch (const lang::DisposedException&)
+            {
+            }
             uno::Reference<accessibility::XAccessibleContext> xParentContext(xParent, uno::UNO_QUERY);
             if (xParentContext.is()
                     && xParentContext->getAccessibleRole() == accessibility::AccessibleRole::TABLE_CELL)

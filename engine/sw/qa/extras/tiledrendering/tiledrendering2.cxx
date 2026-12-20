@@ -3084,6 +3084,39 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yContextPastBlankAndHiddenPara
     CPPUNIT_ASSERT_EQUAL(std::string("Last"), rAfter.back().second.get_value<std::string>());
 }
 
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yLeaveDeletedTable)
+{
+    // Given the caret in a table:
+    createDoc("a11y-table-typing.fodt");
+    SwTestViewCallback aView;
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->GetSfxViewShell()->SetKitAccessibilityState(true);
+    pWrtShell->Down(/*bSelect=*/false);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(std::string("One"),
+                         aView.m_aA11yFocusedCell.get<std::string>("paragraph.content"));
+
+    // When the table is deleted:
+    // Writer sets the focused state of a paragraph only while its window has the focus, lost on
+    // idle here.
+    pWrtShell->GetWin()->GrabFocus();
+    dispatchCommand(mxComponent, u".uno:DeleteTable"_ustr, {});
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the caret leaving it for the paragraph after it is reported:
+    // Without the fix, asking the deleted table for its parent threw, and nothing was reported.
+    CPPUNIT_ASSERT_EQUAL(std::string("After the table."),
+                         aView.m_aA11yFocusedCell.get<std::string>("paragraph.content"));
+    CPPUNIT_ASSERT_EQUAL(1, aView.m_aA11yFocusedCell.get<int>("outCount"));
+
+    // And so are the caret's moves after that:
+    pWrtShell->GetWin()->GrabFocus();
+    pWrtShell->Up(/*bSelect=*/false);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT_EQUAL(std::string("Before the table."),
+                         aView.m_aA11yFocusedParagraph.get<std::string>("content", ""));
+}
+
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yFocusedParagraphLinks)
 {
     // Given a short hyperlink, then one wrapping over two lines:
