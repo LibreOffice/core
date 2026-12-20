@@ -1283,11 +1283,10 @@ void DesktopKitTest::testExportDirectToPdfDottedName()
     // then abort the actual save by handing back an empty result.
     OUString aSuggestedUri;
     comphelper::COKit::setFileSaveDialogCallback(
-        [&aSuggestedUri](const char* pSuggestedUri, char* pResult, size_t nResultLen)
+        [&aSuggestedUri](const char* pSuggestedUri)
         {
             aSuggestedUri = OUString::fromUtf8(pSuggestedUri);
-            if (nResultLen)
-                pResult[0] = '\0';
+            return std::string();
         });
     comphelper::ScopeGuard aResetCallback(
         []() { comphelper::COKit::setFileSaveDialogCallback({}); });

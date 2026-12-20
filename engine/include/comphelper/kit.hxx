@@ -11,6 +11,7 @@
 #define INCLUDED_COMPHELPER_KIT_HXX
 
 #include <functional>
+#include <string>
 
 #include <config_features.h>
 #include <comphelper/comphelperdllapi.h>
@@ -272,7 +273,7 @@ setAnyInputCallback(const std::function<bool(void*, int)>& pAnyInputCallback, vo
 COMPHELPER_DLLPUBLIC bool anyInput();
 
 COMPHELPER_DLLPUBLIC void setFileSaveDialogCallback(
-    const std::function<void(const char*, char*, size_t)>& pFileSaveDialogCallback);
+    const std::function<std::string(const char*)>& pFileSaveDialogCallback);
 COMPHELPER_DLLPUBLIC bool fileSaveDialog(const OUString& rSuggested, OUString& rResult);
 
 // Reveal (and select) a document in the native file manager. Only desktop apps

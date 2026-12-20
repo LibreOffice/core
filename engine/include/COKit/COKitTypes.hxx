@@ -1690,9 +1690,10 @@ typedef void (*COKitWakeCallback)(void* pData);
 /// @see COKit::registerAnyInputCallback()
 typedef bool (*COKitAnyInputCallback)(void* pData, int nMostUrgentPriority);
 
+/// Asks where to save a file, given the URI the engine suggests. Returns the URI to save to, or an
+/// empty string when there is none, for example because the user cancelled.
 /// @see COKit::registerFileSaveDialogCallback()
-typedef void (*COKitFileSaveDialogCallback)(const char* pSuggestedUri, char* pResultUri,
-                                            size_t nResultUri);
+using COKitFileSaveDialogCallback = std::function<std::string(const char* pSuggestedUri)>;
 
 /// @see COKit::registerRevealInFileManagerCallback()
 using COKitRevealInFileManagerCallback = std::function<void(const char* pUri)>;

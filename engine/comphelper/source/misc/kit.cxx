@@ -88,7 +88,7 @@ static std::function<bool(void*, int)> g_pAnyInputCallback;
 static void* g_pAnyInputCallbackData;
 static std::function<int()> g_pMostUrgentPriorityGetter;
 
-static std::function<void(const char*, char*, size_t)> g_pFileSaveDialogCallback;
+static std::function<std::string(const char*)> g_pFileSaveDialogCallback;
 
 static std::function<void(const char*)> g_pRevealInFileManagerCallback;
 
@@ -622,7 +622,7 @@ bool anyInput()
     return bRet;
 }
 
-void setFileSaveDialogCallback(const std::function<void(const char*, char*, size_t)>& pFileSaveDialogCallback)
+void setFileSaveDialogCallback(const std::function<std::string(const char*)>& pFileSaveDialogCallback)
 {
     g_pFileSaveDialogCallback = pFileSaveDialogCallback;
 }
@@ -634,10 +634,8 @@ bool fileSaveDialog(const OUString& rSuggested, OUString& rResult)
         return false;
     }
 
-    OString aSuggested = rSuggested.toUtf8();
-    char aResult[PATH_MAX];
-    g_pFileSaveDialogCallback(aSuggested.getStr(), aResult, PATH_MAX);
-    rResult = OUString::fromUtf8(aResult);
+    const OString aSuggested = rSuggested.toUtf8();
+    rResult = OUString::fromUtf8(g_pFileSaveDialogCallback(aSuggested.getStr()));
     return true;
 }
 

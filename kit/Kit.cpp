@@ -4460,14 +4460,10 @@ void wakeCallback(void* data)
 //   - mobile/desktop apps (MOBILEAPP without _WIN32): the path is under the
 //     system tmp dir, accessible to the same process; the platform's
 //     exportfile: / iOS UIViewController handler shows its own native picker.
-void downloadAsFileSaveDialogCallback(const char* suggestedURI, char* result, size_t resultLen)
+std::string downloadAsFileSaveDialogCallback(const char* suggestedURI)
 {
-    if (resultLen == 0)
-        return;
-    result[0] = '\0';
-
     if (suggestedURI == nullptr || *suggestedURI == '\0')
-        return;
+        return std::string();
 
     std::string filename;
     try
@@ -4478,12 +4474,12 @@ void downloadAsFileSaveDialogCallback(const char* suggestedURI, char* result, si
     catch (const std::exception& exc)
     {
         LOG_ERR("File-save callback got bad URI [" << suggestedURI << "]: " << exc.what());
-        return;
+        return std::string();
     }
     if (filename.empty())
     {
         LOG_ERR("File-save callback URI [" << suggestedURI << "] has empty filename");
-        return;
+        return std::string();
     }
 
 #if MOBILEAPP
@@ -4497,7 +4493,7 @@ void downloadAsFileSaveDialogCallback(const char* suggestedURI, char* result, si
     {
         LOG_ERR("File-save callback could not create tmp dir [" << baseDir
                 << "]: " << ec.message());
-        return;
+        return std::string();
     }
 #else
     // Browser COOL: the export lands under the jail's document root, named the
@@ -4519,15 +4515,7 @@ void downloadAsFileSaveDialogCallback(const char* suggestedURI, char* result, si
     // space-delimited protocol messages.
     std::string encodedPath;
     Poco::URI::encode(download.absolutePath, "", encodedPath);
-    const std::string outURI = "file://" + encodedPath;
-
-    if (outURI.size() + 1 > resultLen)
-    {
-        LOG_WRN("File-save callback result buffer too small (" << resultLen
-                << " < " << outURI.size() + 1 << ')');
-        return;
-    }
-    std::memcpy(result, outURI.c_str(), outURI.size() + 1);
+    return "file://" + encodedPath;
 }
 #endif
 

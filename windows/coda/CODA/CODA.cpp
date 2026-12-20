@@ -1043,19 +1043,8 @@ private:
 };
 
 // COKit file save dialog callback.
-void output_file_dialog_from_core(const char* suggestedURI, char* result, size_t resultLen)
+std::string output_file_dialog_from_core(const char* suggestedURI)
 {
-    // Some sanity checks first.
-    if (resultLen == 0)
-        return;
-
-    // The absolutely shortest file: URI on Windows would be something like "file:///C:/f".
-    if (resultLen < 12)
-    {
-        result[0] = '\0';
-        return;
-    }
-
     // fileUriToWindowsPath returns a backslash-separated native path (UNC-aware),
     // so split the folder and filename on backslash.
     const std::string path = fileUriToWindowsPath(suggestedURI);
@@ -1072,10 +1061,7 @@ void output_file_dialog_from_core(const char* suggestedURI, char* result, size_t
                                              }
                                          });
 
-    if (filenameAndUri.uri.size() < resultLen)
-        strcpy(result, filenameAndUri.uri.c_str());
-    else
-        result[0] = '\0';
+    return filenameAndUri.uri;
 }
 
 // COKit reveal-in-file-manager callback: open Explorer with the document selected.
