@@ -107,6 +107,10 @@ Poco::JSON::Array::Ptr LinkedFiles::buildJson(const std::string& tag) const
                    answer.persistentLink.empty() ? file.second.source : answer.persistentLink);
         if (answer.state == "moved" && !answer.newPath.empty())
             entry->set("newPath", answer.newPath);
+        Poco::JSON::Array::Ptr sections = new Poco::JSON::Array();
+        for (const std::string& section : file.second.sections)
+            sections->add(section);
+        entry->set("sections", sections);
         files->add(entry);
     }
     return files;
@@ -139,7 +143,8 @@ void LinkedFiles::dumpState(std::ostream& os) const
     os << "\n  linked files: " << _files.size() << " told to views: " << _views.size();
     for (const std::pair<const std::string, DocumentFile>& file : _files)
         os << "\n    " << Anonymizer::anonymize(file.first)
-           << " modified: " << file.second.modifiedTime;
+           << " modified: " << file.second.modifiedTime
+           << " sections: " << file.second.sections.size();
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

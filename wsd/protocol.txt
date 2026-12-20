@@ -1867,7 +1867,8 @@ remotelinks: <json>
           "lastModifiedTime": "<when it was last modified as the storage said>",
           "persistentLink": "<the storage's reference for the file, or the one the
                              document kept>",
-          "newPath": "<where a moved file is now, relative to the document>" }
+          "newPath": "<where a moved file is now, relative to the document>",
+          "sections": ["<the name of a section that shows the file>", ...] }
 
     The files and what the document keeps of each are the same for every
     view; what the storage said of a file is the view's own, as each view

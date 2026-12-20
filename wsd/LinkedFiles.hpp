@@ -16,6 +16,7 @@
 #include <map>
 #include <ostream>
 #include <string>
+#include <vector>
 
 /// How the files that the sections of a text document link to are, the chapters of a master
 /// document for example, next to the sources of linked slides in RemoteLinks and reported to the
@@ -24,12 +25,13 @@
 class LinkedFiles
 {
 public:
-    /// What the document keeps of a file: the storage's reference for it, and when it was last
-    /// modified as the section read it.
+    /// What the document keeps of a file: the storage's reference for it, when it was last
+    /// modified as the section read it, and the names of the sections that show it.
     struct DocumentFile
     {
         std::string source;
         std::string modifiedTime;
+        std::vector<std::string> sections;
     };
 
     /// What the storage said of a file to one view. The state is one of available, moved,

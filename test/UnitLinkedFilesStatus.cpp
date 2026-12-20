@@ -44,6 +44,8 @@ namespace
 {
 /// The path the document links its section to, relative to it.
 constexpr std::string_view ChapterPath = "master-chapter.odt";
+/// The name of the section that shows the chapter.
+constexpr std::string_view SectionName = "Chapter";
 /// When the chapter was last modified as the document read it, and when it was last modified
 /// on the storage.
 constexpr std::string_view StoredTime = "2026-11-01T08:00:00.000000Z";
@@ -117,6 +119,10 @@ class UnitLinkedFilesStatus : public WopiTestServer
         LOK_ASSERT_MESSAGE("The status has one file", files && files->size() == 1);
         const Poco::JSON::Object::Ptr file = files->getObject(0);
         LOK_ASSERT_EQUAL(std::string(ChapterPath), file->getValue<std::string>("id"));
+        // The client is told which section shows the file, so it can show the status there.
+        const Poco::JSON::Array::Ptr sections = file->getArray("sections");
+        LOK_ASSERT_MESSAGE("The file is shown in one section", sections && sections->size() == 1);
+        LOK_ASSERT_EQUAL(std::string(SectionName), sections->getElement<std::string>(0));
         return file;
     }
 

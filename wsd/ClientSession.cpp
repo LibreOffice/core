@@ -1110,14 +1110,27 @@ void ClientSession::handleLinkedFilesList(const std::shared_ptr<Message>& payloa
         const Poco::JSON::Object::Ptr link = JsonUtil::getObject(links, i);
         const std::string id =
             link ? JsonUtil::getJSONValue<std::string>(link, "id") : std::string();
-        if (!isRelativeLinkPath(id) || files.count(id))
+        if (!isRelativeLinkPath(id))
             continue;
+
+        // Several sections can show the same file. The first one gives what the document keeps
+        // of the file, and every one adds its name.
+        const std::string section = JsonUtil::getJSONValue<std::string>(link, "section");
+        const std::map<std::string, LinkedFiles::DocumentFile>::iterator itFile = files.find(id);
+        if (itFile != files.end())
+        {
+            if (!section.empty() && itFile->second.sections.size() < MaxLinkedFiles)
+                itFile->second.sections.push_back(section);
+            continue;
+        }
 
         const std::string source = JsonUtil::getJSONValue<std::string>(link, "source");
         const std::string time = JsonUtil::getJSONValue<std::string>(link, "sourceModifiedTime");
         LinkedFiles::DocumentFile& file = files[id];
         file.source = RemoteLink::isValidPersistentLink(source) ? source : std::string();
         file.modifiedTime = isValidLinkedFileTime(time) ? time : std::string();
+        if (!section.empty())
+            file.sections.push_back(section);
         anyModifiedTime = anyModifiedTime || !file.modifiedTime.empty();
     }
 
