@@ -41,6 +41,11 @@
    <style:paragraph-properties fo:margin-bottom="0.5cm"/>
    <style:text-properties fo:font-family="'Liberation Sans'" fo:font-size="18pt"/>
   </style:style>
+  <!-- Space above and below a paragraph, with more of it below. -->
+  <style:style style:name="P4" style:family="paragraph">
+   <style:paragraph-properties fo:margin-top="0.3cm" fo:margin-bottom="0.5cm"/>
+   <style:text-properties fo:font-family="'Liberation Sans'" fo:font-size="18pt"/>
+  </style:style>
   <text:list-style style:name="L1">
    <text:list-level-style-bullet text:level="1" text:bullet-char="-">
     <style:list-level-properties text:space-before="0cm" text:min-label-width="0.8cm"/>
@@ -87,6 +92,11 @@
      <draw:text-box>
       <text:p text:style-name="P1">Wrapped words run on past the right edge of this box and take more lines than one, so that a line ends at a space.</text:p>
      </draw:text-box>
+    </draw:frame>
+    <!-- The only paragraph of its box, with space above and below it. -->
+    <draw:frame draw:style-name="gr1" svg:x="15cm" svg:y="5.6cm" svg:width="12cm"
+                svg:height="2.3cm">
+     <draw:text-box><text:p text:style-name="P4">Lone paragraph here</text:p></draw:text-box>
     </draw:frame>
    </draw:page>
   </office:presentation>

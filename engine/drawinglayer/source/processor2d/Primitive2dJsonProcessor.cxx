@@ -1156,6 +1156,10 @@ void Primitive2dJsonProcessor::writeTextPortionScaled(
         mrWriter.put("lineWidth", rLayout.mfLineWidth * mfScaleFactor);
     }
 
+    // The space that a paragraph break puts between the two halves of the paragraph.
+    if (rLayout.mfParagraphBreakSpace > 0.0)
+        mrWriter.put("paragraphBreakSpace", rLayout.mfParagraphBreakSpace * mfScaleFactor);
+
     // The text is blanks of a string of its own, so it is no text of the paragraph.
     if (rLayout.mbFillerBlanks)
         mrWriter.put("fillerBlanks", true);

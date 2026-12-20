@@ -5091,25 +5091,35 @@ void ImpEditEngine::CalcHeight(ParaPortion& rPortion)
     sal_Int32 nPortion = GetParaPortions().GetPos(&rPortion);
     if ( nPortion )
     {
-        sal_uInt16 nUpper = scaleYParagraphSpacingValue(rULItem.GetUpper());
-        rPortion.mnHeight += nUpper;
-        rPortion.mnFirstLineOffset = nUpper;
+        const ParaPortion* pPrev = GetParaPortions().SafeGetObject(nPortion - 1);
+        rPortion.mnFirstLineOffset = firstLineOffsetBelow(
+            rPortion.GetNode().GetContentAttribs(),
+            pPrev ? &pPrev->GetNode().GetContentAttribs() : nullptr, pPrev && !pPrev->IsInvalid());
+        rPortion.mnHeight += rPortion.mnFirstLineOffset;
     }
 
     if (nPortion != GetParaPortions().lastIndex())
     {
         rPortion.mnHeight += scaleYParagraphSpacingValue(rULItem.GetLower());   // not in the last
     }
+}
 
-    if ( !nPortion || maStatus.ULSpaceSummation() )
-        return;
+// The lower spacing of the paragraph above is a part of the height of that paragraph.
+sal_Int32 ImpEditEngine::firstLineOffsetBelow(const ContentAttribs& rAttribs,
+                                              const ContentAttribs* pUpperAttribs,
+                                              bool bUpperValid) const
+{
+    const SvxULSpaceItem& rULItem = rAttribs.GetItem(EE_PARA_ULSPACE);
+    const SvxLineSpacingItem& rLSItem = rAttribs.GetItem(EE_PARA_SBL);
 
-    ParaPortion* pPrev = GetParaPortions().SafeGetObject( nPortion-1 );
-    if (!pPrev)
-        return;
+    sal_uInt16 nUpper = scaleYParagraphSpacingValue(rULItem.GetUpper());
+    sal_Int32 nFirstLineOffset = nUpper;
 
-    const SvxULSpaceItem& rPrevULItem = pPrev->GetNode().GetContentAttribs().GetItem( EE_PARA_ULSPACE );
-    const SvxLineSpacingItem& rPrevLSItem = pPrev->GetNode().GetContentAttribs().GetItem( EE_PARA_SBL );
+    if (maStatus.ULSpaceSummation() || !pUpperAttribs)
+        return nFirstLineOffset;
+
+    const SvxULSpaceItem& rPrevULItem = pUpperAttribs->GetItem(EE_PARA_ULSPACE);
+    const SvxLineSpacingItem& rPrevLSItem = pUpperAttribs->GetItem(EE_PARA_SBL);
 
     // In relation between WinWord6/Writer3:
     // With a proportional line spacing the paragraph spacing is
@@ -5118,46 +5128,56 @@ void ImpEditEngine::CalcHeight(ParaPortion& rPortion)
 
     // check if distance by LineSpacing > Upper:
     sal_uInt16 nExtraSpace = scaleYLineSpacingValue(lcl_CalcExtraSpace(rLSItem));
-    if (nExtraSpace > rPortion.mnFirstLineOffset)
+    if (nExtraSpace > nFirstLineOffset)
     {
         // Paragraph becomes 'bigger':
-        rPortion.mnHeight += (nExtraSpace - rPortion.mnFirstLineOffset);
-        rPortion.mnFirstLineOffset = nExtraSpace;
+        nFirstLineOffset = nExtraSpace;
     }
 
     // Determine nFirstLineOffset now f(pNode) => now f(pNode, pPrev):
     sal_uInt16 nPrevLower = scaleYParagraphSpacingValue(rPrevULItem.GetLower());
 
     // This PrevLower is still in the height of PrevPortion ...
-    if (nPrevLower > rPortion.mnFirstLineOffset)
+    if (nPrevLower > nFirstLineOffset)
     {
         // Paragraph is 'small':
-        rPortion.mnHeight -= rPortion.mnFirstLineOffset;
-        rPortion.mnFirstLineOffset = 0;
+        nFirstLineOffset = 0;
     }
     else if ( nPrevLower )
     {
         // Paragraph becomes 'somewhat smaller':
-        rPortion.mnHeight -= nPrevLower;
-        rPortion.mnFirstLineOffset = rPortion.mnFirstLineOffset - nPrevLower;
+        nFirstLineOffset = nFirstLineOffset - nPrevLower;
     }
     // I find it not so good, but Writer3 feature:
     // Check if distance by LineSpacing > Lower: this value is not
     // stuck in the height of PrevPortion.
-    if ( pPrev->IsInvalid() )
-        return;
+    if (!bUpperValid)
+        return nFirstLineOffset;
 
     nExtraSpace = scaleYLineSpacingValue(lcl_CalcExtraSpace(rPrevLSItem));
     if ( nExtraSpace > nPrevLower )
     {
         sal_uInt16 nMoreLower = nExtraSpace - nPrevLower;
         // Paragraph becomes 'bigger', 'grows' downwards:
-        if ( nMoreLower > rPortion.mnFirstLineOffset )
-        {
-            rPortion.mnHeight += (nMoreLower - rPortion.mnFirstLineOffset);
-            rPortion.mnFirstLineOffset = nMoreLower;
-        }
+        if (nMoreLower > nFirstLineOffset)
+            nFirstLineOffset = nMoreLower;
     }
+    return nFirstLineOffset;
+}
+
+sal_Int32 ImpEditEngine::GetParagraphBreakSpace(sal_Int32 nParagraph) const
+{
+    const ParaPortion* pPortion = GetParaPortions().SafeGetObject(nParagraph);
+    if (!pPortion || maStatus.IsOutliner())
+        return 0;
+
+    // Both halves of a broken paragraph keep its attributes, and the upper half keeps its layout.
+    const ContentAttribs& rAttribs = pPortion->GetNode().GetContentAttribs();
+    const SvxULSpaceItem& rULItem = rAttribs.GetItem(EE_PARA_ULSPACE);
+    sal_Int32 nSpace = scaleYParagraphSpacingValue(rULItem.GetLower());
+    if (maStatus.ULSpaceSummation())
+        nSpace += scaleYLineSpacingValue(lcl_CalcExtraSpace(rAttribs.GetItem(EE_PARA_SBL)));
+    return nSpace + firstLineOffsetBelow(rAttribs, &rAttribs, true);
 }
 
 void ImpEditEngine::SetPaperSize(const Size& rNewSize)

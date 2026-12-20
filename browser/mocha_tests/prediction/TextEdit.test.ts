@@ -829,6 +829,24 @@ describe('text prediction text edits', function () {
 		nodeassert.strictEqual(paragraphMove(data, 2), 400);
 	});
 
+	it('puts the space that the engine names between the two halves of the only paragraph', function () {
+		const options = { width: 700, lineHeight: 400, align: 'left' };
+		const only = {
+			...wrapRun('aaa bbb', 0, 0, options),
+			verticalAnchor: 'top',
+			paragraphBreakSpace: 150,
+		};
+		const data = predictionTest.paragraphsPart([[only]]);
+		nodeassert.ok(breakAt(data, { paragraph: 0, index: 4 }));
+
+		const [after] = runsIn(data, 1);
+		nodeassert.strictEqual(after.text, 'bbb');
+		// One line of 400 and the space of 150 lie above the new paragraph.
+		nodeassert.deepStrictEqual(after.matrix, [1, 0, 0, 1, 0, 550]);
+		// The new paragraph names the same space for a break in it.
+		nodeassert.strictEqual(after.paragraphBreakSpace, 150);
+	});
+
 	it('moves the text of a box anchored in the middle up by half the new paragraph', function () {
 		const data = anchoredBox('middle');
 		nodeassert.ok(breakAt(data, { paragraph: 1, index: 3 }));

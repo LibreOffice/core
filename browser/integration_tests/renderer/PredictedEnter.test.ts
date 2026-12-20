@@ -129,6 +129,10 @@ describe('Integration: predicting Enter against the engine', function () {
 		await checkEnter('Spaced two');
 	});
 
+	it('puts the space between paragraphs below the only paragraph of a box', async function () {
+		await checkEnter('Lone paragraph here', 'Lone '.length);
+	});
+
 	// At the start of the first paragraph the break is left to the engine, so only the deletion
 	// of the selection shows here. The test changes "First line", so it runs last.
 	it('waits for the engine after Enter over a selection when only the deletion shows', async function () {

@@ -112,7 +112,8 @@ rtl::Reference<drawinglayer::primitive2d::BasePrimitive2D> buildTextPortionPrimi
     const drawinglayer::attribute::FontAttribute& rFontAttribute,
     const std::vector<double>& rDXArray, const basegfx::B2DHomMatrix& rNewTransform,
     double fFillColorMaxAscentFraction, drawinglayer::primitive2d::TextPortionAlign eAlign,
-    const Size& rTextArea, drawinglayer::primitive2d::TextPortionVerticalAnchor eVerticalAnchor)
+    const Size& rTextArea, drawinglayer::primitive2d::TextPortionVerticalAnchor eVerticalAnchor,
+    sal_Int32 nParagraphBreakSpace)
 {
     boost::container::vector< bool > aKashidaArray;
 
@@ -268,6 +269,7 @@ rtl::Reference<drawinglayer::primitive2d::BasePrimitive2D> buildTextPortionPrimi
         aLayout.mfTextAreaWidth = rTextArea.Width();
         aLayout.mfTextAreaHeight = rTextArea.Height();
         aLayout.meVerticalAnchor = eVerticalAnchor;
+        aLayout.mfParagraphBreakSpace = nParagraphBreakSpace;
         pPortion->setLayout(aLayout);
     }
 
@@ -285,6 +287,7 @@ private:
     drawinglayer::primitive2d::TextPortionAlign m_eAlign;
     Size m_aTextArea;
     drawinglayer::primitive2d::TextPortionVerticalAnchor m_eVerticalAnchor;
+    sal_Int32 m_nParagraphBreakSpace;
 
 public:
     DoCapitalsDrawPortionInfo(drawinglayer::primitive2d::Primitive2DContainer& rTarget,
@@ -293,7 +296,8 @@ public:
                               const DrawPortionInfo& rInfo,
                               drawinglayer::primitive2d::TextPortionAlign eAlign,
                               const Size& rTextArea,
-                              drawinglayer::primitive2d::TextPortionVerticalAnchor eVerticalAnchor)
+                              drawinglayer::primitive2d::TextPortionVerticalAnchor eVerticalAnchor,
+                              sal_Int32 nParagraphBreakSpace)
         : SvxDoCapitals(rInfo.maText, rInfo.mnTextStart, rInfo.mnTextLen)
         , mrTarget(rTarget)
         , mrNewTransformA(rNewTransformA)
@@ -303,6 +307,7 @@ public:
         , m_eAlign(eAlign)
         , m_aTextArea(rTextArea)
         , m_eVerticalAnchor(eVerticalAnchor)
+        , m_nParagraphBreakSpace(nParagraphBreakSpace)
     {
         assert(!m_rInfo.mpDXArray.empty());
 
@@ -322,7 +327,8 @@ void CreateTextPortionPrimitivesFromDrawPortionInfo(
     drawinglayer::primitive2d::Primitive2DContainer& rTarget,
     const basegfx::B2DHomMatrix& rNewTransformA, const basegfx::B2DHomMatrix& rNewTransformB,
     const DrawPortionInfo& rInfo, drawinglayer::primitive2d::TextPortionAlign eAlign,
-    const Size& rTextArea, drawinglayer::primitive2d::TextPortionVerticalAnchor eVerticalAnchor)
+    const Size& rTextArea, drawinglayer::primitive2d::TextPortionVerticalAnchor eVerticalAnchor,
+    sal_Int32 nParagraphBreakSpace)
 {
     // Let end-of-paragraph markers through even if they carry no text, so empty
     // paragraphs still produce a primitive whose getB2DRange() gives a font-height
@@ -418,7 +424,8 @@ void CreateTextPortionPrimitivesFromDrawPortionInfo(
     OUString caseMappedText = rInfo.mrFont.CalcCaseMap(rInfo.maText);
     rtl::Reference<drawinglayer::primitive2d::BasePrimitive2D> pNewPrimitive(
         buildTextPortionPrimitive(rInfo, caseMappedText, aFontAttribute, aDXArray, aNewTransform,
-                                  fFillColorMaxAscentFraction, eAlign, rTextArea, eVerticalAnchor));
+                                  fFillColorMaxAscentFraction, eAlign, rTextArea, eVerticalAnchor,
+                                  nParagraphBreakSpace));
 
     bool bSmallCaps = rInfo.mrFont.IsCapital();
     if (bSmallCaps && rInfo.mpDXArray.empty())
@@ -430,7 +437,8 @@ void CreateTextPortionPrimitivesFromDrawPortionInfo(
     {
         // rerun with each sub-portion
         DoCapitalsDrawPortionInfo aDoDrawPortionInfo(rTarget, rNewTransformA, rNewTransformB, rInfo,
-                                                     eAlign, rTextArea, eVerticalAnchor);
+                                                     eAlign, rTextArea, eVerticalAnchor,
+                                                     nParagraphBreakSpace);
         rInfo.mrFont.DoOnCapitals(aDoDrawPortionInfo);
 
         // transfer collected primitives from rTarget to a new container
@@ -609,7 +617,8 @@ void DoCapitalsDrawPortionInfo::Do(const OUString& rSpanTxt, const sal_Int32 nSp
         m_rInfo.moLineWithText);
 
     CreateTextPortionPrimitivesFromDrawPortionInfo(mrTarget, mrNewTransformA, mrNewTransformB,
-                                                   aInfo, m_eAlign, m_aTextArea, m_eVerticalAnchor);
+                                                   aInfo, m_eAlign, m_aTextArea, m_eVerticalAnchor,
+                                                   m_nParagraphBreakSpace);
 
     if (!bUpper)
         m_aFont.SetPropr(nProp);
@@ -676,6 +685,8 @@ drawinglayer::primitive2d::TextPortionAlign
 
 Size TextHierarchyBreakup::getReferenceTextArea() const { return Size(); }
 
+sal_Int32 TextHierarchyBreakup::getParagraphBreakSpace(sal_Int32 /*nParagraph*/) const { return 0; }
+
 sal_Int32 TextHierarchyBreakup::getParagraphCount() const { return 0; }
 
 void TextHierarchyBreakup::flushLinePrimitivesToParagraphPrimitives(sal_Int32 nPara)
@@ -692,7 +703,8 @@ void TextHierarchyBreakup::processDrawPortionInfo(const DrawPortionInfo& rDrawPo
 {
     CreateTextPortionPrimitivesFromDrawPortionInfo(
         maTextPortionPrimitives, maNewTransformA, maNewTransformB, rDrawPortionInfo,
-        getParagraphAdjust(rDrawPortionInfo.mnPara), getReferenceTextArea(), meVerticalAnchor);
+        getParagraphAdjust(rDrawPortionInfo.mnPara), getReferenceTextArea(), meVerticalAnchor,
+        getParagraphBreakSpace(rDrawPortionInfo.mnPara));
 
     if (rDrawPortionInfo.mbEndOfLine || rDrawPortionInfo.mbEndOfParagraph)
     {
@@ -831,6 +843,11 @@ TextHierarchyBreakupOutliner::getParagraphAdjust(sal_Int32 nParagraph) const
 Size TextHierarchyBreakupOutliner::getReferenceTextArea() const
 {
     return mrOutliner.GetPaperSize();
+}
+
+sal_Int32 TextHierarchyBreakupOutliner::getParagraphBreakSpace(sal_Int32 nParagraph) const
+{
+    return mrOutliner.GetEditEngine().GetParagraphBreakSpace(nParagraph);
 }
 
 sal_Int32 TextHierarchyBreakupOutliner::getParagraphCount() const

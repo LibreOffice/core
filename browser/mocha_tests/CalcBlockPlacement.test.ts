@@ -758,6 +758,7 @@ describe('calcPlacedFields', function () {
 			'lineHeightWithText',
 			'lineIndent',
 			'lineWidth',
+			'paragraphBreakSpace',
 			'radius',
 			'textAreaHeight',
 			'textAreaWidth',

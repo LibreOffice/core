@@ -185,6 +185,9 @@ protected:
     // Size of the area the text is laid out within, in layout coordinates. The
     // width is the boundary at which lines wrap. Empty when no such area exists.
     virtual Size getReferenceTextArea() const;
+    // The space between the two halves of the paragraph once a paragraph break divides it, in
+    // layout coordinates. Zero when there is none or it is not known.
+    virtual sal_Int32 getParagraphBreakSpace(sal_Int32 nParagraph) const;
     void flushLinePrimitivesToParagraphPrimitives(sal_Int32 nPara);
 
 public:
@@ -217,6 +220,7 @@ protected:
     virtual drawinglayer::primitive2d::TextPortionAlign
     getParagraphAdjust(sal_Int32 nParagraph) const override;
     virtual Size getReferenceTextArea() const override;
+    virtual sal_Int32 getParagraphBreakSpace(sal_Int32 nParagraph) const override;
 
 public:
     TextHierarchyBreakupOutliner(Outliner& rOutliner);

@@ -93,6 +93,10 @@ namespace cool {
 		/// The edge of its box that the text keeps when it gains or loses lines. Missing
 		/// when the text is not a block in a box.
 		verticalAnchor?: 'top' | 'middle' | 'bottom';
+		/// The space between the two halves of the paragraph of this portion once a
+		/// paragraph break divides it, from the last line of the upper half to the first
+		/// line of the lower one, in twips. Missing when there is none.
+		paragraphBreakSpace?: number;
 		/// Where this portion's line starts in the text area before alignment,
 		/// and the width it wraps at, in twips. The indent is the paragraph
 		/// indent, plus the first-line indent or the bullet on a first line.

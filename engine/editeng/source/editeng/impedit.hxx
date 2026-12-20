@@ -710,6 +710,11 @@ private:
     void                ParaAttribsChanged( ContentNode const * pNode, bool bIgnoreUndoCheck = false );
     void                TextModified();
     void                CalcHeight(ParaPortion& rParaPortion);
+    /// The space above the first line of a paragraph with rAttribs that follows a paragraph with
+    /// *pUpperAttribs, or the first paragraph of the text without pUpperAttribs. bUpperValid is
+    /// false while the paragraph above waits for its layout.
+    sal_Int32 firstLineOffsetBelow(const ContentAttribs& rAttribs,
+                                   const ContentAttribs* pUpperAttribs, bool bUpperValid) const;
 
     void                InsertUndo( std::unique_ptr<EditUndo> pUndo, bool bTryMerge = false );
     void                ResetUndoManager();
@@ -1166,6 +1171,7 @@ public:
     sal_Int32       GetLineNumberAtIndex( sal_Int32 nPara, sal_Int32 nIndex );
     sal_uInt16      GetLineHeight( sal_Int32 nParagraph, sal_Int32 nLine );
     sal_uInt32 GetParaHeight(sal_Int32 nParagraph) const;
+    sal_Int32 GetParagraphBreakSpace(sal_Int32 nParagraph) const;
     Point           GetDocPosTopLeft( sal_Int32 nParagraph );
     tools::Rectangle GetParaBounds( sal_Int32 nPara );
 

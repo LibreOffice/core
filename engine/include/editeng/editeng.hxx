@@ -293,6 +293,10 @@ public:
     OUString        GetText( sal_Int32 nParagraph ) const;
     sal_Int32       GetTextLen( sal_Int32 nParagraph ) const;
     sal_uInt32      GetTextHeight( sal_Int32 nParagraph ) const;
+    /// The space between the last line of the paragraph and the first line of a paragraph with the
+    /// same attributes below it, which is what a paragraph break in the paragraph puts between its
+    /// two halves.
+    sal_Int32 GetParagraphBreakSpace(sal_Int32 nParagraph) const;
 
     sal_Int32       GetParagraphCount() const;
 

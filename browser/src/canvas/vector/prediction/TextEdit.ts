@@ -700,8 +700,8 @@ namespace cool {
 		const later = position.objectRuns.filter(
 			(other) => other.paragraph !== undefined && other.paragraph > paragraph,
 		);
-		// The new paragraph takes the attributes of this one, so it takes the same space.
-		const gap = paragraphGap(position.objectRuns, paragraph) / run.scaleY;
+		// The engine names the space between the two halves, in the units of the run.
+		const gap = run.primitive.paragraphBreakSpace ?? 0;
 		const split = wrapped.split(offset, gap, run.primitive);
 		let children: Primitive[] = split.runs;
 		for (let at = path.length - 1; at >= 0; at--)
@@ -715,27 +715,6 @@ namespace cool {
 		siblings.splice(siblings.indexOf(node) + 1, 0, newNode);
 		moveParagraphs(tree, objectId, paragraph + 1, split.grownBy, anchor);
 		return true;
-	}
-
-	/*
-		The space between two paragraphs of the object, in slide twips: after the paragraph,
-		or before it for the last one, and 0 for a single paragraph.
-	*/
-	function paragraphGap(runs: TextRun[], paragraph: number): number {
-		const top = (index: number): number => {
-			let value = Infinity;
-			for (const run of runs)
-				if (run.paragraph === index) value = Math.min(value, run.lineTop);
-			return value;
-		};
-		for (const [upper, lower] of [
-			[paragraph, paragraph + 1],
-			[paragraph - 1, paragraph],
-		]) {
-			const gap = top(lower) - paragraphBottom(runs, upper);
-			if (isFinite(gap)) return Math.max(0, gap);
-		}
-		return 0;
 	}
 
 	// The bottom of the last line of the paragraph, in slide twips, or -Infinity when no run

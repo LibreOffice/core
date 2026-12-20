@@ -96,6 +96,9 @@ struct TextPortionLayout
     double mfTextAreaWidth = 0.0;
     double mfTextAreaHeight = 0.0;
     TextPortionVerticalAnchor meVerticalAnchor = TextPortionVerticalAnchor::Unknown;
+    /// The space between the two halves of the paragraph of the portion once a paragraph break
+    /// divides it: from the last line of the upper half to the first line of the lower one.
+    double mfParagraphBreakSpace = 0.0;
     /// Whether the text is a string of blanks of its own in place of a range of the paragraph
     /// text. Such blanks are there for what is drawn along them, which is an underline, an
     /// overline, a strikeout or a background, and the position of the portion counts in that

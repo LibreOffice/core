@@ -439,6 +439,11 @@ sal_uInt32 EditEngine::GetTextHeight( sal_Int32 nParagraph ) const
     return nHeight;
 }
 
+sal_Int32 EditEngine::GetParagraphBreakSpace(sal_Int32 nParagraph) const
+{
+    return getImpl().GetParagraphBreakSpace(nParagraph);
+}
+
 OUString EditEngine::GetWord(const EPaM& rPos)
 {
     EditSelection aSel(CreateSelection(ESelection(rPos)));

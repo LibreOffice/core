@@ -257,6 +257,7 @@ public:
     void testCursorTallerThanTheOutputAreaKeepsItsTop();
     void testCursorTallerThanTheOutputAreaKeepsItsBottom();
     void testEmptyLineNamesTheLineItGetsWithText();
+    void testParagraphBreakSpaceIsTheSpaceBetweenParagraphs();
     void testPositionInTheOnlyLineOfFittedText();
 
     // Fills rOutliner's edit engine so that paragraph 0 holds one URL field
@@ -342,6 +343,7 @@ public:
     CPPUNIT_TEST(testCursorTallerThanTheOutputAreaKeepsItsTop);
     CPPUNIT_TEST(testCursorTallerThanTheOutputAreaKeepsItsBottom);
     CPPUNIT_TEST(testEmptyLineNamesTheLineItGetsWithText);
+    CPPUNIT_TEST(testParagraphBreakSpaceIsTheSpaceBetweenParagraphs);
     CPPUNIT_TEST(testPositionInTheOnlyLineOfFittedText);
     CPPUNIT_TEST_SUITE_END();
 
@@ -4147,6 +4149,48 @@ void Test::testEmptyLineNamesTheLineItGetsWithText()
     CPPUNIT_ASSERT_EQUAL(aEmpty.moLineWithText->mnCaretTop, aTyped.mnCaretTop);
     CPPUNIT_ASSERT_EQUAL(aEmpty.moLineWithText->mnCaretHeight, aTyped.mnCaretHeight);
     CPPUNIT_ASSERT(!aTyped.moLineWithText);
+}
+
+/*
+ * The space that a paragraph names for a paragraph break is the space that the layout puts between
+ * two paragraphs with its attributes: the larger of the space below and the space above, or their
+ * sum where the text adds the two up.
+ */
+void Test::testParagraphBreakSpaceIsTheSpaceBetweenParagraphs()
+{
+    struct Spacing
+    {
+        sal_uInt16 mnUpper;
+        sal_uInt16 mnLower;
+        bool mbSummation;
+        sal_Int32 mnBetween;
+    };
+    for (const Spacing& rSpacing :
+         { Spacing{ 300, 500, false, 500 }, Spacing{ 500, 300, false, 500 },
+           Spacing{ 300, 500, true, 800 } })
+    {
+        EditEngine aEditEngine(mpItemPool.get());
+        if (rSpacing.mbSummation)
+            aEditEngine.SetControlWord(aEditEngine.GetControlWord()
+                                       | EEControlBits::ULSPACESUMMATION);
+        aEditEngine.SetPaperSize(Size(10000, 10000));
+        aEditEngine.SetText(u"One\nTwo"_ustr);
+        CPPUNIT_ASSERT_EQUAL(sal_Int32(2), aEditEngine.GetParagraphCount());
+
+        SfxItemSet aSet(aEditEngine.GetEmptyItemSet());
+        aSet.Put(SvxULSpaceItem(rSpacing.mnUpper, rSpacing.mnLower, EE_PARA_ULSPACE));
+        aEditEngine.SetParaAttribs(0, aSet);
+        aEditEngine.SetParaAttribs(1, aSet);
+
+        // The first paragraph is one line at the top of the text.
+        const tools::Long nUpperBottom = aEditEngine.GetParagraphInfos(0).nFirstLineHeight;
+        const tools::Long nLowerTop
+            = aEditEngine.GetDocPosTopLeft(1).Y()
+              + aEditEngine.GetParaPortions().getRef(1).GetFirstLineOffset();
+        CPPUNIT_ASSERT_EQUAL(tools::Long(rSpacing.mnBetween), nLowerTop - nUpperBottom);
+
+        CPPUNIT_ASSERT_EQUAL(rSpacing.mnBetween, aEditEngine.GetParagraphBreakSpace(0));
+    }
 }
 
 /*
