@@ -374,9 +374,7 @@ namespace desktop {
         void installFilePickerProvider(const COKitFilePickerProvider* pProvider) override;
         std::string getInsertableFileWildcards() override;
         std::string getGlobalCommandValues(const char* pCommand) override;
-        bool getGlobalClipboard(const char **pMimeTypes,
-                                std::vector<std::string>& rOutMimeTypes,
-                                std::vector<std::vector<char>>& rOutStreams) override;
+        std::vector<COKitClipboardItem> getGlobalClipboard(const char **pMimeTypes) override;
         COKitTranslateResult translateDocument(const char* pInputPath, const char* pOutputPath,
                                                const char* pBCP47Language) override;
     };

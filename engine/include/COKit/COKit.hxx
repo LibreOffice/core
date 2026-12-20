@@ -400,13 +400,12 @@ struct COKit
 
     /**
      * Read the desktop app's single process-wide clipboard. See
-     * Document::getClipboard() for the parameters; this needs no document
-     * because the shared clipboard is process-global. The distinct name marks
-     * that it reads one global clipboard, not a per-view one.
+     * COKitDocument::getClipboard() for the parameter and the result; this
+     * needs no document because the shared clipboard is process-global. The
+     * distinct name marks that it reads one global clipboard, not a per-view
+     * one.
      */
-    virtual bool getGlobalClipboard(const char **pMimeTypes,
-                                    std::vector<std::string>& rOutMimeTypes,
-                                    std::vector<std::vector<char>>& rOutStreams) = 0;
+    virtual std::vector<COKitClipboardItem> getGlobalClipboard(const char **pMimeTypes) = 0;
 
     /**
      * Single-format convenience over getGlobalClipboard(), for the platform
@@ -417,12 +416,10 @@ struct COKit
     bool getGlobalClipboardData(const char* pMimeType, std::vector<char>& rOutData)
     {
         const char* pFilter[] = { pMimeType, nullptr };
-        std::vector<std::string> aOutMimeTypes;
-        std::vector<std::vector<char>> aOutStreams;
-        if (!getGlobalClipboard(pFilter, aOutMimeTypes, aOutStreams) || aOutStreams.empty()
-            || aOutStreams[0].empty())
+        std::vector<COKitClipboardItem> aItems = getGlobalClipboard(pFilter);
+        if (aItems.empty() || aItems[0].aData.empty())
             return false;
-        rOutData = std::move(aOutStreams[0]);
+        rOutData = std::move(aItems[0].aData);
         return true;
     }
 

@@ -9358,28 +9358,14 @@ std::vector<COKitClipboardItem> COKitDocumentImpl::getClipboard(const char **pMi
 // needs no document, because the shared clipboard is process-global. The
 // per-document doc_getClipboard stays for the collaborative server, where the
 // clipboard is per view.
-bool COKitImpl::getGlobalClipboard(const char **pMimeTypes,
-                                   std::vector<std::string>& rOutMimeTypes,
-                                   std::vector<std::vector<char>>& rOutStreams)
+std::vector<COKitClipboardItem> COKitImpl::getGlobalClipboard(const char **pMimeTypes)
 {
     comphelper::ProfileZone aZone("COKitImpl::getGlobalClipboard");
 
     SolarMutexGuard aGuard;
     SetLastExceptionMsg();
 
-    const std::vector<COKitClipboardItem> aItems
-        = fetchClipboardContents(KitClipboardFactory::getGlobalClipboard(), pMimeTypes);
-    if (aItems.empty())
-        return false;
-
-    rOutMimeTypes.reserve(aItems.size());
-    rOutStreams.reserve(aItems.size());
-    for (const auto& rItem : aItems)
-    {
-        rOutMimeTypes.push_back(rItem.aMimeType);
-        rOutStreams.push_back(rItem.aData);
-    }
-    return true;
+    return fetchClipboardContents(KitClipboardFactory::getGlobalClipboard(), pMimeTypes);
 }
 
 bool COKitDocumentImpl::setClipboard(std::span<const COKitClipboardItem> aItems)

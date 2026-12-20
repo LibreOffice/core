@@ -1953,13 +1953,11 @@ void DesktopKitTest::testOtherProgramReadsLocalCopyWhileRemoteDocumentIsCurrent(
     m_pDocument->initializeForRendering(nullptr);
     // When another program asks for the clipboard's text:
     char const * mimeTypes[] = { "text/plain;charset=utf-8", nullptr };
-    std::vector<std::string> outMimeTypes;
-    std::vector<std::vector<char>> outStreams;
-    CPPUNIT_ASSERT(office.getGlobalClipboard(mimeTypes, outMimeTypes, outStreams));
+    const std::vector<COKitClipboardItem> items = office.getGlobalClipboard(mimeTypes);
     // Then it gets the local document's text:
-    CPPUNIT_ASSERT_EQUAL(std::size_t(1), outStreams.size());
-    CPPUNIT_ASSERT_EQUAL(
-        std::string("copied locally"), std::string(outStreams[0].begin(), outStreams[0].end()));
+    CPPUNIT_ASSERT_EQUAL(std::size_t(1), items.size());
+    CPPUNIT_ASSERT_EQUAL(std::string("copied locally"),
+                         std::string(items[0].aData.begin(), items[0].aData.end()));
     local.reset();
     localComponent->close(false);
 }
