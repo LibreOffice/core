@@ -444,7 +444,7 @@ class ImpressVectorManager extends VectorPartManagerBase {
 			!this._moveEndedEdit(partId, entryId, this._editWait)
 		)
 			return false;
-		this._editEndedHere = null;
+		this._endedEditInPlace = null;
 
 		const withoutText: cool.SlideObject = {
 			...object,
@@ -467,9 +467,9 @@ class ImpressVectorManager extends VectorPartManagerBase {
 		return false;
 	}
 
-	// The object whose text edit this view ended here, and its part, while the engine has not
-	// answered for the end.
-	private _editEndedHere: EndedTextEdit | null = null;
+	// The object whose text edit this view ended here, and its part, while the entry of the edit
+	// is still in its place and shows the text.
+	private _endedEditInPlace: EndedTextEdit | null = null;
 
 	/*
 		Ends this view's text edit here, also one the engine has not started yet: the caret
@@ -505,7 +505,7 @@ class ImpressVectorManager extends VectorPartManagerBase {
 		)
 			return undefined;
 
-		this._editEndedHere = { partId, objectId };
+		this._endedEditInPlace = { partId, objectId };
 		this._docLayer._setCursorVisible(false);
 		// Hiding the caret applies the selection messages held back for the edit.
 		if (TextSelections.isActive()) this._docLayer.showTextSelection([]);
@@ -547,7 +547,7 @@ class ImpressVectorManager extends VectorPartManagerBase {
 	/// and the caret hidden. A call that finds the caret shown again, or the entry gone or on
 	/// another object, forgets the ended edit.
 	override textEditEndedHere(objectId: number | undefined): boolean {
-		const ended = this._editEndedHere;
+		const ended = this._endedEditInPlace;
 		if (!ended) return false;
 		const viewId = this._ownViewId;
 		const entry =
@@ -555,7 +555,7 @@ class ImpressVectorManager extends VectorPartManagerBase {
 				this._cache.get(ended.partId)?.objects.get(cool.textEditEntryId(viewId))
 			);
 		if (app.file.textCursor.visible || entry?.parent !== ended.objectId) {
-			this._editEndedHere = null;
+			this._endedEditInPlace = null;
 			return false;
 		}
 		return objectId === ended.objectId;
@@ -612,7 +612,7 @@ class ImpressVectorManager extends VectorPartManagerBase {
 			],
 		});
 		VectorPartManagerBase._removeEntry(data, entryId);
-		this._editEndedHere = null;
+		this._endedEditInPlace = null;
 		return true;
 	}
 

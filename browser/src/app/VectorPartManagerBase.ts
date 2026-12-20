@@ -82,7 +82,7 @@ interface EndedEditEntry {
 	partId: cool.VectorPartGuid;
 	entryId: number;
 	objectId: number;
-	endedAt: number;
+	endSequence: number;
 }
 
 /// The entry a press lands in, with the edit target the caret is put in.
@@ -873,9 +873,9 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		}
 	}
 
-	/// The entry of this view's text edit that ended here, while the engine has not answered
-	/// the end.
-	private _endedEdit: EndedEditEntry | undefined;
+	/// The entry of this view's text edit that ended here, moved aside to an id of its own, while
+	/// the engine has not answered the end.
+	private _endedEditAside: EndedEditEntry | undefined;
 
 	/// The id that the entry of an ended edit of the view moves to, below every id the engine
 	/// gives.
@@ -898,14 +898,14 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		const data = this._cache.get(partId);
 		const entry = data?.objects.get(entryId);
 		const viewId = this._ownViewId;
-		const endedAt = this._editEndedAt;
+		const endSequence = this._editEndSequence;
 		if (
 			!data ||
 			!entry ||
 			entry.parent === undefined ||
 			viewId === undefined ||
-			endedAt === undefined ||
-			this._endedEdit
+			endSequence === undefined ||
+			this._endedEditAside
 		)
 			return false;
 		const movedId = VectorPartManagerBase._endedEntryId(viewId);
@@ -924,18 +924,18 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 			this._forgetProvisional(entryId);
 			this._holdProvisional(partId, movedId, moved, wait, held.dropped);
 		}
-		this._endedEdit = {
+		this._endedEditAside = {
 			partId: partId,
 			entryId: movedId,
 			objectId: entry.parent,
-			endedAt: endedAt,
+			endSequence,
 		};
 		return true;
 	}
 
 	/// True for an edit typed into the entry of an edit that ended here.
 	private _inEndedEdit(edit: PredictedTextEdit): boolean {
-		const ended = this._endedEdit;
+		const ended = this._endedEditAside;
 		return (
 			!!ended && edit.partId === ended.partId && edit.objectId === ended.entryId
 		);
@@ -944,14 +944,14 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 	// A report numbered below the selection change that ended an edit here is about that edit,
 	// so this view's edit entry in it belongs to the ended edit.
 	private _routeToEndedEdit(values: cool.VectorPrimitivesResponse): void {
-		const ended = this._endedEdit;
+		const ended = this._endedEditAside;
 		const viewId = this._ownViewId;
 		if (
 			!ended ||
 			viewId === undefined ||
 			values.partId !== ended.partId ||
 			values.inputSequence === undefined ||
-			values.inputSequence >= ended.endedAt
+			values.inputSequence >= ended.endSequence
 		)
 			return;
 		const entryId = cool.textEditEntryId(viewId);
@@ -970,13 +970,13 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		partId: cool.VectorPartGuid,
 		inputSequence: number | undefined,
 	): void {
-		const ended = this._endedEdit;
+		const ended = this._endedEditAside;
 		if (!ended || ended.partId !== partId) return;
 		const data = this._cache.get(partId);
 		if (
 			data &&
 			inputSequence !== undefined &&
-			inputSequence < ended.endedAt &&
+			inputSequence < ended.endSequence &&
 			data.objects.get(ended.objectId)?.textEdit
 		)
 			return;
@@ -984,9 +984,9 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 	}
 
 	private _forgetEndedEdit(): void {
-		const ended = this._endedEdit;
+		const ended = this._endedEditAside;
 		if (!ended) return;
-		this._endedEdit = undefined;
+		this._endedEditAside = undefined;
 		this._forgetProvisional(ended.entryId);
 		this._typedEdits.forget(
 			(edit) => edit.partId === ended.partId && edit.objectId === ended.entryId,
@@ -1440,39 +1440,39 @@ abstract class VectorPartManagerBase extends VectorManagerBase {
 		this._endAnsweredUpTo(inputSequence);
 		// An entry of an ended edit that the engine never reported went when its wait ran
 		// out.
-		const ended = this._endedEdit;
+		const ended = this._endedEditAside;
 		if (
 			ended &&
-			inputSequence >= ended.endedAt &&
+			inputSequence >= ended.endSequence &&
 			!this._cache.get(ended.partId)?.objects.has(ended.entryId)
 		)
 			this._forgetEndedEdit();
 	}
 
-	/// The number of the selection change that ended this view's text edit while the edit held
-	/// input that the engine had not answered, until the engine answers the change.
-	protected _editEndedAt: number | undefined;
+	/// The sequence number of the selection change that ended this view's text edit while the
+	/// edit held input that the engine had not answered, until the engine answers the change.
+	protected _editEndSequence: number | undefined;
 
 	override editEndsAt(sequence: number): void {
-		this._editEndedAt = sequence;
+		this._editEndSequence = sequence;
 	}
 
 	override reportsEndedEdit(inputSequence: number | undefined): boolean {
 		return (
-			this._editEndedAt !== undefined &&
+			this._editEndSequence !== undefined &&
 			inputSequence !== undefined &&
-			inputSequence < this._editEndedAt
+			inputSequence < this._editEndSequence
 		);
 	}
 
 	// An answer of the engine numbered at or above the selection change reflects the change.
 	private _endAnsweredUpTo(inputSequence: number | undefined): void {
 		if (
-			this._editEndedAt !== undefined &&
+			this._editEndSequence !== undefined &&
 			inputSequence !== undefined &&
-			inputSequence >= this._editEndedAt
+			inputSequence >= this._editEndSequence
 		)
-			this._editEndedAt = undefined;
+			this._editEndSequence = undefined;
 	}
 
 	/// The cached tree and caret of the part the caret is in, with text selected or not, or null
