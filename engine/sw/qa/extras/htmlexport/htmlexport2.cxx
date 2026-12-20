@@ -482,6 +482,19 @@ CPPUNIT_TEST_FIXTURE(SwHtmlDomExportTest, testCheckboxContentControlText)
     assertXPathContent(pHtmlDoc, "/html/body/p", u"\n\u2610 Checkbox");
 }
 
+CPPUNIT_TEST_FIXTURE(SwHtmlDomExportTest, testInputFieldAndFieldmarkText)
+{
+    // The HTML text of an input field and of a text fieldmark is the text that the user sees.
+    createSwDoc("input-field-and-fieldmark.fodt");
+
+    save(TestFilter::HTML_WRITER);
+
+    htmlDocUniquePtr pHtmlDoc = parseHtml(maTempFile);
+    CPPUNIT_ASSERT(pHtmlDoc);
+    assertXPathContent(pHtmlDoc, "/html/body/p[1]", u"\ninput: value end");
+    assertXPathContent(pHtmlDoc, "/html/body/p[2]", u"fieldmark: typed end");
+}
+
 CPPUNIT_TEST_FIXTURE(HtmlExportTest, testClearingBreak)
 {
     auto verify = [this]() {

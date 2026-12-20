@@ -2638,10 +2638,14 @@ SwHTMLWriter& OutHTML_SwTextNode( SwHTMLWriter& rWrt, const SwContentNode& rNode
                     else
                     {
                         bool bConsumed = false;
-                        if (c == CH_TXTATR_BREAKWORD)
+                        if (c == CH_TXTATR_BREAKWORD || c == CH_TXT_ATR_INPUTFIELDSTART
+                            || c == CH_TXT_ATR_INPUTFIELDEND || c == CH_TXT_ATR_FIELDSTART
+                            || c == CH_TXT_ATR_FIELDSEP || c == CH_TXT_ATR_FIELDEND)
                         {
-                            // A content control ends with a placeholder character that starts
-                            // no hint. It has no HTML equivalent, so it is left out.
+                            // The end of a content control, the start and end of an input field,
+                            // and the start, separator and end of a fieldmark are placeholder
+                            // characters that start no hint. They have no HTML equivalent, so they
+                            // are left out.
                             bConsumed = true;
                         }
                         else if (c == '\t')
