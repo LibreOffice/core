@@ -322,11 +322,6 @@ namespace desktop {
         COKitImpl();
         ~COKitImpl();
 
-        bool hasOptionalFeature(COKitOptionalFeatures const feature)
-        {
-            return (mOptionalFeatures & feature) != COKitOptionalFeatures::NONE;
-        }
-
         void dumpState(rtl::OStringBuffer &aState);
 
         COKitDocument* documentLoad(const char* pURL) override;

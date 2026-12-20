@@ -2890,11 +2890,9 @@ std::shared_ptr<COKitDocument> Document::load(const std::shared_ptr<ChildSession
 
         registerGlobalCallback();
 
-        const COKitOptionalFeatures flags
-            = COKitOptionalFeatures::DOCUMENT_PASSWORD
-            | COKitOptionalFeatures::DOCUMENT_PASSWORD_TO_MODIFY
-            | COKitOptionalFeatures::RANGE_HEADERS;
-        _loKit->setOptionalFeatures(flags);
+        _loKit->setOptionalFeatures({ .bDocumentPassword = true,
+                                      .bDocumentPasswordToModify = true,
+                                      .bRangeHeaders = true });
 
         std::string loadUri = uri;
 

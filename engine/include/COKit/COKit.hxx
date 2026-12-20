@@ -41,7 +41,7 @@ struct COKit
     virtual void registerCallback(COKitCallback pCallback, void* pData) = 0;
 
     /**
-     * Set bitmask of optional features supported by the client.
+     * Set the optional features that the client supports.
      *
      * @see COKitOptionalFeatures
      */

@@ -1478,7 +1478,6 @@ COKitImpl::COKitImpl()
     : maThread(nullptr)
     , mpCallback(nullptr)
     , mpCallbackData(nullptr)
-    , mOptionalFeatures(COKitOptionalFeatures::NONE)
 {
 }
 
@@ -4934,8 +4933,12 @@ void COKitImpl::dumpState(rtl::OStringBuffer &rState)
     rState.append(rtl::OUStringToOString(maLastExceptionMsg, RTL_TEXTENCODING_UTF8));
     rState.append("\n\tUnipoll:\t");
     rState.append(vcl::kit::isUnipoll() ? "yes" : "no: events on thread");
-    rState.append("\n\tOptionalFeatures:\t0x");
-    rState.append(static_cast<sal_Int64>(mOptionalFeatures), 16);
+    rState.append("\n\tDocumentPassword:\t");
+    rState.append(mOptionalFeatures.bDocumentPassword ? "yes" : "no");
+    rState.append("\n\tDocumentPasswordToModify:\t");
+    rState.append(mOptionalFeatures.bDocumentPasswordToModify ? "yes" : "no");
+    rState.append("\n\tRangeHeaders:\t");
+    rState.append(mOptionalFeatures.bRangeHeaders ? "yes" : "no");
     rState.append("\n\tCallbackData:\t0x");
     rState.append(reinterpret_cast<sal_Int64>(mpCallback), 16);
     rState.append("\n\tIsModified:\t");
@@ -11902,8 +11905,7 @@ void COKitImpl::setOptionalFeatures(COKitOptionalFeatures const features)
     SetLastExceptionMsg();
 
     mOptionalFeatures = features;
-    if ((features & COKitOptionalFeatures::RANGE_HEADERS)
-        != COKitOptionalFeatures::NONE)
+    if (features.bRangeHeaders)
         comphelper::COKit::setRangeHeaders(true);
 }
 

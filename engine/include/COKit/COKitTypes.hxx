@@ -269,21 +269,20 @@ enum class COKitTranslateResult
 
 /** Optional features of COKit, in particular callbacks that block
  *  COKit until the corresponding reply is received, which would
- *  deadlock if the client does not support the feature.
+ *  deadlock if the client does not support the feature. Each feature
+ *  is off unless it is set.
  *
  *  @see COKit::setOptionalFeatures().
  */
-enum class COKitOptionalFeatures : unsigned long long
+struct COKitOptionalFeatures
 {
-    NONE = 0,
-
     /**
      * Handle COKitCallbackType::DOCUMENT_PASSWORD by prompting the user
      * for a password.
      *
      * @see COKit::setDocumentPassword().
      */
-    DOCUMENT_PASSWORD = (1ULL << 0),
+    bool bDocumentPassword = false;
 
     /**
      * Handle COKitCallbackType::DOCUMENT_PASSWORD_TO_MODIFY by prompting the user
@@ -291,38 +290,13 @@ enum class COKitOptionalFeatures : unsigned long long
      *
      * @see COKit::setDocumentPassword().
      */
-    DOCUMENT_PASSWORD_TO_MODIFY = (1ULL << 1),
+    bool bDocumentPasswordToModify = false;
 
     /**
      * Enable range based header data
      */
-    RANGE_HEADERS = (1ULL << 4)
+    bool bRangeHeaders = false;
 };
-
-/// The features are a set of flags, so they combine and are tested with the operators below.
-inline COKitOptionalFeatures operator|(COKitOptionalFeatures a, COKitOptionalFeatures b)
-{
-    return static_cast<COKitOptionalFeatures>(static_cast<unsigned long long>(a)
-                                              | static_cast<unsigned long long>(b));
-}
-
-inline COKitOptionalFeatures operator&(COKitOptionalFeatures a, COKitOptionalFeatures b)
-{
-    return static_cast<COKitOptionalFeatures>(static_cast<unsigned long long>(a)
-                                              & static_cast<unsigned long long>(b));
-}
-
-inline COKitOptionalFeatures operator^(COKitOptionalFeatures a, COKitOptionalFeatures b)
-{
-    return static_cast<COKitOptionalFeatures>(static_cast<unsigned long long>(a)
-                                              ^ static_cast<unsigned long long>(b));
-}
-
-inline COKitOptionalFeatures& operator|=(COKitOptionalFeatures& a, COKitOptionalFeatures b)
-{
-    a = a | b;
-    return a;
-}
 
 // This enumerates the types of callbacks emitted to a COKit
 // object's callback function or to a COKitDocument object's
