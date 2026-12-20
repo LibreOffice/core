@@ -294,21 +294,9 @@ enum class COKitOptionalFeatures : unsigned long long
     DOCUMENT_PASSWORD_TO_MODIFY = (1ULL << 1),
 
     /**
-     * Request to have the part number as an 5th value in the
-     * COKitCallbackType::INVALIDATE_TILES payload.
-     */
-    PART_IN_INVALIDATION_CALLBACK = (1ULL << 2),
-
-    /**
      * Enable range based header data
      */
-    RANGE_HEADERS = (1ULL << 4),
-
-    /**
-     * Request to have the active view's Id as the 1st value in the
-     * COKitCallbackType::INVALIDATE_VISIBLE_CURSOR payload.
-     */
-    VIEWID_IN_VISCURSOR_INVALIDATION_CALLBACK = (1ULL << 5)
+    RANGE_HEADERS = (1ULL << 4)
 };
 
 /// The features are a set of flags, so they combine and are tested with the operators below.
@@ -351,11 +339,12 @@ enum class COKitCallbackType
      * Any tiles which are over the rectangle described in the payload are no
      * longer valid.
      *
-     * Rectangle format: "x, y, width, height", where all numbers are document
-     * coordinates, in twips. When all tiles are supposed to be dropped, the
-     * format is the "EMPTY" string.
-     *
-     * @see COKitOptionalFeatures::PART_IN_INVALIDATION_CALLBACK.
+     * Payload format: "x, y, width, height, part, mode", where the first four
+     * numbers are document coordinates, in twips. When all tiles are supposed
+     * to be dropped, the rectangle is the "EMPTY" string. The part is -1 for
+     * every part. In a presentation or a drawing it is the identifier of the
+     * page, otherwise the index of the part. The mode is the edit mode of the
+     * view.
      */
     INVALIDATE_TILES = 0,
     /**
