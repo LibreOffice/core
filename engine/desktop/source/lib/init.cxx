@@ -8633,6 +8633,12 @@ void COKitDocumentImpl::setViewOption(const char* pOption, const char* pValue)
             eRole = comphelper::COKit::UserSettingsRole::NoOwner;
         comphelper::COKit::setUserSettingsRole(KitHelper::getCurrentView(), eRole);
     }
+    else if (sOption == "movedlinkedfiles")
+    {
+        // The value is {"files":[{"id":"<id>","path":"<path>"},...]}: the files of the current
+        // view that the storage said moved, by their getLinkedFiles ids, with where they are now.
+        pDoc->setMovedLinkedFiles(getUString(pValue));
+    }
     else if (sOption == "zoom")
     {
         const int nZoom = getUString(pValue).toInt32();

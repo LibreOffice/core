@@ -52,6 +52,8 @@
 #include <strings.hrc>
 #include <bitmaps.hlst>
 #include <swabstdlg.hxx>
+#include <algorithm>
+#include <map>
 #include <memory>
 
 #include <sfx2/event.hxx>
@@ -290,6 +292,8 @@ IMPL_LINK(SwGlobalTree, CommandHdl, const CommandEvent&, rCEvt, bool)
         m_xContextMenu->set_sensitive(u"updatesel"_ustr, bool(nEnableFlags & MenuEnableFlags::UpdateSel));
 
         m_xContextMenu->set_sensitive(u"editlink"_ustr, bool(nEnableFlags & MenuEnableFlags::EditLink));
+        // The storage said where the file of a selected section is now.
+        m_xContextMenu->set_visible(u"relink"_ustr, bool(nEnableFlags & MenuEnableFlags::Relink));
 
         //disabling if applicable
         m_xContextSubMenu->set_sensitive(u"insertindex"_ustr, bool(nEnableFlags & MenuEnableFlags::InsertIdx ));
@@ -382,6 +386,8 @@ MenuEnableFlags SwGlobalTree::GetEnableFlags() const
         nRet |= MenuEnableFlags::Update|MenuEnableFlags::Delete;
     if(nSelCount)
         nRet |= MenuEnableFlags::UpdateSel;
+    if (nSelCount && !SelectedMovedFiles().empty())
+        nRet |= MenuEnableFlags::Relink;
     return nRet;
 }
 
@@ -683,6 +689,24 @@ void SwGlobalTree::ExecuteContextMenuAction(std::u16string_view rSelectedPopupEn
             rDispatch.ExecuteList(FN_EDIT_REGION, SfxCallMode::ASYNCHRON,
                     { &aName });
         }
+    }
+    else if (rSelectedPopupEntry == u"relink")
+    {
+        // The host links the sections to where the files are now, which only it knows.
+        const std::vector<OUString> aIds = SelectedMovedFiles();
+        if (!aIds.empty())
+        {
+            tools::JsonWriter aJson;
+            {
+                tools::JsonWriter::ScopedJsonWriterNode<']'> aIdArray = aJson.startArray("ids");
+                for (const OUString& rId : aIds)
+                    aJson.putSimpleValue(rId);
+            }
+            aJson.put("moved", true);
+            m_pActiveShell->GetView().viewCallback(COKitCallbackType::REFRESH_LINKED_FILES,
+                                                   aJson.finishAndGetAsOString());
+        }
+        pCont = nullptr;
     }
     else if (rSelectedPopupEntry == u"deleteentry")
     {
@@ -1017,11 +1041,36 @@ void SwGlobalTree::RequestFreshLinkedFiles(const std::vector<OUString>& rIds)
                                            aJson.finishAndGetAsOString());
 }
 
-OUString SwGlobalTree::LinkedFileId(const SwSection& rSection)
+OUString SwGlobalTree::LinkedFileId(const SwSection& rSection) const
 {
     // The host knows the file by its path relative to this document, as the document links to it.
     return m_pActiveShell->GetView().GetDocShell()->GetLinkedFileId(
         rSection.GetLinkFileName().getToken(0, sfx2::cTokenSeparator));
+}
+
+std::vector<OUString> SwGlobalTree::SelectedMovedFiles() const
+{
+    std::vector<OUString> aIds;
+    if (!m_pActiveShell)
+        return aIds;
+
+    const std::map<OUString, OUString>& rMoved = m_pActiveShell->GetView().GetMovedLinkedFiles();
+    if (rMoved.empty())
+        return aIds;
+
+    m_xTreeView->selected_foreach([this, &rMoved, &aIds](weld::TreeIter& rSelEntry) {
+        const SwGlblDocContent* pContent
+            = weld::fromId<const SwGlblDocContent*>(m_xTreeView->get_id(rSelEntry));
+        if (pContent && GLBLDOC_SECTION == pContent->GetType())
+        {
+            OUString aId = LinkedFileId(*pContent->GetSection());
+            // Several sections can show the same file, which is linked once for all of them.
+            if (rMoved.count(aId) && std::find(aIds.begin(), aIds.end(), aId) == aIds.end())
+                aIds.push_back(std::move(aId));
+        }
+        return false;
+    });
+    return aIds;
 }
 
 void SwGlobalTree::OpenDoc(const SwGlblDocContent* pCont)

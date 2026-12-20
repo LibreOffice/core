@@ -1958,6 +1958,67 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testMasterDocNavigatorContextMenuIsFo
     Scheduler::ProcessEventsToIdle();
 }
 
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testMasterDocNavigatorRelinksMovedFile)
+{
+    // The tree of a master document offers to link a section to its file where the host said the
+    // file moved, for the view that the host told.
+    createSwGlobalDoc("master-cached-sections.odm");
+    getSwTextDoc()->initializeForTiledRendering({});
+    SwTestViewCallback aView;
+    SwView* pView = getSwDocShell()->GetView();
+    pView->GetViewFrame().SetChildWindow(SID_NAVIGATOR, true);
+    Scheduler::ProcessEventsToIdle();
+    const OUString sKey
+        = OUString::number(reinterpret_cast<sal_uInt64>(static_cast<SfxViewShell*>(pView)))
+          + "navigator";
+    // The second row of the tree is the linked section.
+    std::function<bool()> offersRelink = [pView, &aView]() {
+        return openMasterDocContextMenu(pView, aView, 1).indexOf("\"relink\"") >= 0;
+    };
+    CPPUNIT_ASSERT(!offersRelink());
+
+    getSwTextDoc()->setMovedLinkedFiles(u"{\"files\":[{\"id\":\"master-chapter.odt\","
+                                        "\"path\":\"chapters/master-chapter.odt\"}]}"_ustr);
+    CPPUNIT_ASSERT(offersRelink());
+
+    // Another view, whose user may see other files on the storage, was told of no moved file.
+    const int nView = KitHelper::getCurrentView();
+    KitHelper::createView();
+    getSwTextDoc()->initializeForTiledRendering({});
+    SwTestViewCallback aOtherView;
+    SwView* pOtherView = getSwDocShell()->GetView();
+    pOtherView->GetViewFrame().SetChildWindow(SID_NAVIGATOR, true);
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(openMasterDocContextMenu(pOtherView, aOtherView, 1).indexOf("\"relink\"") < 0);
+    pOtherView->GetViewFrame().SetChildWindow(SID_NAVIGATOR, false);
+    Scheduler::ProcessEventsToIdle();
+    KitHelper::setView(nView);
+
+    // Choosing the entry asks the host to link the section to where the file is now, which only
+    // the host knows.
+    CPPUNIT_ASSERT(offersRelink());
+    StringMap aChoose{ { u"cmd"_ustr, u"select"_ustr },
+                       { u"data"_ustr, u"relink"_ustr },
+                       { u"type"_ustr, u"menu"_ustr } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sKey, u"__MENU__"_ustr, aChoose));
+    Scheduler::ProcessEventsToIdle();
+    CPPUNIT_ASSERT(!aView.m_aRefreshLinkedFiles.isEmpty());
+    std::stringstream aStream{ std::string(aView.m_aRefreshLinkedFiles) };
+    boost::property_tree::ptree aTree;
+    boost::property_tree::read_json(aStream, aTree);
+    const boost::property_tree::ptree& rIds = aTree.get_child("ids");
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(1), rIds.size());
+    CPPUNIT_ASSERT_EQUAL(std::string("master-chapter.odt"), rIds.front().second.data());
+    CPPUNIT_ASSERT(aTree.get<bool>("moved", false));
+
+    // An empty list says that no file moved any more.
+    getSwTextDoc()->setMovedLinkedFiles(u"{\"files\":[]}"_ustr);
+    CPPUNIT_ASSERT(!offersRelink());
+
+    pView->GetViewFrame().SetChildWindow(SID_NAVIGATOR, false);
+    Scheduler::ProcessEventsToIdle();
+}
+
 /// Opens the Insert menu of the toolbar of the Navigator of the view and returns what is sent.
 std::vector<OString> openMasterDocInsertMenu(const SwView* pView, SwTestViewCallback& rView)
 {

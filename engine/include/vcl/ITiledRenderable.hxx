@@ -650,6 +650,12 @@ public:
         return -1;
     }
 
+    /** Tells the current view which linked files moved: rJson is
+        {"files":[{"id":"<id>","path":"<path>"},...]}, with the identifier getLinkedFiles reports
+        for each file and where it is now, relative to the document. The list replaces the one the
+        view had (Writer only function) */
+    virtual void setMovedLinkedFiles(const OUString& /*rJson*/) {}
+
     /** Keeps the source document rSourceName in the document under the name rName, whether or
         not a link reads from it. A source kept already takes the name. One undo step. Returns
         whether the kept sources changed (Impress only function) */

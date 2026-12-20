@@ -290,6 +290,16 @@ const OUString& SwView::GetRedlineAuthor() const
     return m_pViewImpl->m_sRedlineAuthor;
 }
 
+void SwView::SetMovedLinkedFiles(std::map<OUString, OUString>&& rFiles)
+{
+    m_pViewImpl->m_aMovedLinkedFiles = std::move(rFiles);
+}
+
+const std::map<OUString, OUString>& SwView::GetMovedLinkedFiles() const
+{
+    return m_pViewImpl->m_aMovedLinkedFiles;
+}
+
 void SwView::NotifyCursor(SfxViewShell* pViewShell) const
 {
     m_pWrtShell->NotifyCursor(pViewShell);

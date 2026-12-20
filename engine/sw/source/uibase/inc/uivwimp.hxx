@@ -28,6 +28,8 @@
 #include <cppuhelper/weakref.hxx>
 #include <unotools/weakref.hxx>
 
+#include <map>
+
 class SwXTextView;
 class SfxRequest;
 class SwTransferable;
@@ -108,6 +110,9 @@ class SwView_Impl
 public:
     /// Redline author that's specific to this view.
     OUString m_sRedlineAuthor;
+    /// The linked files that moved, as the storage told the user of this view, by their
+    /// identifier, to where they are now, relative to the document.
+    std::map<OUString, OUString> m_aMovedLinkedFiles;
 
     SwView_Impl(SwView* pShell);
     ~SwView_Impl();

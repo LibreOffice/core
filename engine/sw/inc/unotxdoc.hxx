@@ -566,6 +566,8 @@ public:
     /// @see vcl::ITiledRenderable::setLinkedFileSource().
     sal_Int32 setLinkedFileSource(const OUString& rId, const OUString& rFileUrl,
                                   const OUString& rOptions) override;
+    /// @see vcl::ITiledRenderable::setMovedLinkedFiles().
+    void setMovedLinkedFiles(const OUString& rJson) override;
     /// Links rSections to the file they linked to at its new path rRelinkTo, relative to the
     /// document, reading it from the copy rFileUrl.
     sal_Int32 relinkLinkedFile(const std::vector<SwSection*>& rSections,

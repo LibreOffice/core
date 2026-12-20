@@ -39,6 +39,7 @@
 
 #include <COKit/COKitTypes.hxx>
 
+#include <map>
 #include <vector>
 
 class SwTextFormatColl;
@@ -717,6 +718,11 @@ public:
     void dumpAsXml(xmlTextWriterPtr pWriter) const override;
     void SetRedlineAuthor(const OUString& rAuthor);
     const OUString& GetRedlineAuthor() const;
+    /// Sets the linked files that moved, as the storage told the user of this view: the
+    /// identifier getLinkedFiles reports for each file, and where it is now, relative to the
+    /// document.
+    void SetMovedLinkedFiles(std::map<OUString, OUString>&& rFiles);
+    const std::map<OUString, OUString>& GetMovedLinkedFiles() const;
     /// See SfxViewShell::afterCallbackRegistered().
     void afterCallbackRegistered() override;
     /// See SfxViewShell::NotifyCursor().

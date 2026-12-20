@@ -3646,6 +3646,40 @@ sal_Int32 SwXTextDocument::setLinkedFileSource(const OUString& rId, const OUStri
     return aSections.size();
 }
 
+void SwXTextDocument::setMovedLinkedFiles(const OUString& rJson)
+{
+    SolarMutexGuard aGuard;
+    SwView* pView = dynamic_cast<SwView*>(SfxViewShell::Current());
+    if (!pView || !m_pDocShell || pView->GetDocShell() != m_pDocShell)
+        return;
+
+    std::map<OUString, OUString> aFiles;
+    try
+    {
+        std::stringstream aStream((std::string(rJson.toUtf8())));
+        boost::property_tree::ptree aTree;
+        boost::property_tree::read_json(aStream, aTree);
+        if (const boost::optional<boost::property_tree::ptree&> oFiles
+            = aTree.get_child_optional("files"))
+        {
+            for (const std::pair<const std::string, boost::property_tree::ptree>& rFile : *oFiles)
+            {
+                const OUString aId = OUString::fromUtf8(rFile.second.get<std::string>("id", ""));
+                const OUString aPath
+                    = OUString::fromUtf8(rFile.second.get<std::string>("path", ""));
+                if (!aId.isEmpty() && !aPath.isEmpty())
+                    aFiles[aId] = aPath;
+            }
+        }
+    }
+    catch (const boost::property_tree::ptree_error&)
+    {
+        SAL_WARN("sw.uno", "setMovedLinkedFiles: the list is no JSON object");
+        return;
+    }
+    pView->SetMovedLinkedFiles(std::move(aFiles));
+}
+
 sal_Int32 SwXTextDocument::relinkLinkedFile(const std::vector<SwSection*>& rSections,
                                             const OUString& rFileUrl, const OUString& rRelinkTo,
                                             const OUString& rSourceModifiedTime)

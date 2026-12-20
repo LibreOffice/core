@@ -67,10 +67,11 @@ enum class MenuEnableFlags {
     Delete      = 0x0010,
     Update      = 0x0020,
     UpdateSel   = 0x0040,
-    EditLink    = 0x0080
+    EditLink    = 0x0080,
+    Relink      = 0x0100
 };
 namespace o3tl {
-    template<> struct typed_flags<MenuEnableFlags> : is_typed_flags<MenuEnableFlags, 0x00ff> {};
+    template<> struct typed_flags<MenuEnableFlags> : is_typed_flags<MenuEnableFlags, 0x01ff> {};
 }
 
 class SwContentTree;
@@ -392,7 +393,9 @@ private:
     // asks the host for fresh copies of the files the document links to, where it gives copies
     void            RequestFreshLinkedFiles(const std::vector<OUString>& rIds = {});
     // the path of the file a section links to, relative to this document, as the host knows it
-    OUString        LinkedFileId(const SwSection& rSection);
+    OUString        LinkedFileId(const SwSection& rSection) const;
+    // the selected sections whose files moved, as the host told the view, by the ids of the files
+    std::vector<OUString> SelectedMovedFiles() const;
     // asks where a new document goes, then creates it and links to it at the given position
     void            InsertNewDocument(std::optional<SwGlblDocContent> oDocContent);
     // asks the host for a file it keeps, with a copy to read, and links to it at the given

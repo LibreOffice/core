@@ -1331,6 +1331,13 @@ enum class COKitCallbackType
      * payload is a JSON object. Its "ids" array names the files to read anew
      * by their ids as getLinkedFiles() gives them, for example
      * { "ids": [ "chapter1.odt" ] }; without "ids" every file is meant.
+     *
+     * With "moved": true, the request is to link the sections to where the
+     * files are now. Each file named is one that the "movedlinkedfiles" view
+     * option said moved, for example
+     * { "ids": [ "chapter1.odt" ], "moved": true }. The host reads each file
+     * from where it moved and links the sections to it with
+     * setLinkedFileSource().
      */
     REFRESH_LINKED_FILES,
 
