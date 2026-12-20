@@ -10401,7 +10401,9 @@ std::string stateOfSignInAnswer(const std::string& callbackQuery)
         return std::string();
     }
 
-    return states == 1 ? state : std::string();
+    if (states != 1)
+        return std::string();
+    return state;
 }
 } // namespace
 

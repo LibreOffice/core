@@ -880,7 +880,8 @@ void WhiteBoxTests::testTileCombinedImageSizes()
     // A request to render tiles carries no image sizes.
     TileDesc sized = first;
     sized.setImgSize(42);
-    const std::string request = TileCombined::create({ sized, second }).serialize("tilecombine");
+    const std::string request =
+        TileCombined::create({ std::move(sized), second }).serialize("tilecombine");
     LOK_ASSERT_MESSAGE(request, request.find("imgsize") == std::string::npos);
 }
 

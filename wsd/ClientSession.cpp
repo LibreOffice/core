@@ -5305,7 +5305,7 @@ bool ClientSession::handlePresentationInfo(const std::shared_ptr<Message>& paylo
                             if (!clickAction.isNull() &&
                                 JsonUtil::getJSONValue<std::string>(clickAction, "action") ==
                                     "sound" &&
-                                publishSound(clickAction, "sound", docBroker))
+                                publishSound(std::move(clickAction), "sound", docBroker))
                                 modified = true;
                         }
                     }
@@ -5314,7 +5314,7 @@ bool ClientSession::handlePresentationInfo(const std::shared_ptr<Message>& paylo
                     Poco::JSON::Object::Ptr transitionSound = slide->getObject("transitionSound");
                     if (!transitionSound.isNull())
                     {
-                        if (!publishSound(transitionSound, "url", docBroker))
+                        if (!publishSound(std::move(transitionSound), "url", docBroker))
                             slide->remove("transitionSound");
                         modified = true;
                     }
