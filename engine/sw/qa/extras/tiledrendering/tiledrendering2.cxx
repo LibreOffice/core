@@ -1895,6 +1895,69 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testMasterDocNavigator)
     Scheduler::ProcessEventsToIdle();
 }
 
+/// Opens the context menu of a row of the tree of the master document of the view, as the client
+/// asks for it, and returns the menu that is sent.
+OString openMasterDocContextMenu(const SwView* pView, SwTestViewCallback& rView, int nRow)
+{
+    const OUString sKey
+        = OUString::number(reinterpret_cast<sal_uInt64>(static_cast<const SfxViewShell*>(pView)))
+          + "navigator";
+    rView.m_aJSDialogs.clear();
+    StringMap aContext{ { u"cmd"_ustr, u"contextmenu"_ustr },
+                        { u"data"_ustr, OUString::number(nRow) },
+                        { u"type"_ustr, u"treeview"_ustr } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sKey, u"globaltree"_ustr, aContext));
+    Scheduler::ProcessEventsToIdle();
+    std::vector<OString>::const_iterator itMenu = std::find_if(
+        rView.m_aJSDialogs.begin(), rView.m_aJSDialogs.end(), [](const OString& rDialog) {
+            return rDialog.indexOf("editcontent") >= 0 && rDialog.indexOf("deleteentry") >= 0;
+        });
+    CPPUNIT_ASSERT_MESSAGE("no context menu sent", itMenu != rView.m_aJSDialogs.end());
+    return *itMenu;
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testMasterDocNavigatorContextMenuIsForClickedEntry)
+{
+    // A right click in the client on a row of the tree of a master document opens the menu of
+    // that row, also when another row is selected.
+    createSwGlobalDoc("master-cached-sections.odm");
+    getSwTextDoc()->initializeForTiledRendering({});
+    SwTestViewCallback aView;
+    SwView* pView = getSwDocShell()->GetView();
+    pView->GetViewFrame().SetChildWindow(SID_NAVIGATOR, true);
+    Scheduler::ProcessEventsToIdle();
+    const OUString sKey
+        = OUString::number(reinterpret_cast<sal_uInt64>(static_cast<SfxViewShell*>(pView)))
+          + "navigator";
+    // The first row is the text of the master document, the second one a linked section.
+    StringMap aSelect{ { u"cmd"_ustr, u"select"_ustr },
+                       { u"data"_ustr, u"0"_ustr },
+                       { u"type"_ustr, u"treeview"_ustr } };
+    CPPUNIT_ASSERT(jsdialog::ExecuteAction(sKey, u"globaltree"_ustr, aSelect));
+
+    const OString aMenu = openMasterDocContextMenu(pView, aView, 1);
+
+    // The menu offers to edit the link of the section. Without the fix in place, the menu was for
+    // the row that was selected before, which links to no file.
+    std::stringstream aStream{ std::string(aMenu) };
+    boost::property_tree::ptree aTree;
+    boost::property_tree::read_json(aStream, aTree);
+    std::optional<bool> oEditLinkEnabled;
+    std::function<void(const boost::property_tree::ptree&)> findEditLink
+        = [&oEditLinkEnabled, &findEditLink](const boost::property_tree::ptree& rNode) {
+              if (rNode.get<std::string>("row", "") == "editlink")
+                  oEditLinkEnabled = rNode.get<bool>("enabled", true);
+              for (const std::pair<const std::string, boost::property_tree::ptree>& rChild : rNode)
+                  findEditLink(rChild.second);
+          };
+    findEditLink(aTree);
+    CPPUNIT_ASSERT(oEditLinkEnabled.has_value());
+    CPPUNIT_ASSERT(*oEditLinkEnabled);
+
+    pView->GetViewFrame().SetChildWindow(SID_NAVIGATOR, false);
+    Scheduler::ProcessEventsToIdle();
+}
+
 /// Opens the Insert menu of the toolbar of the Navigator of the view and returns what is sent.
 std::vector<OString> openMasterDocInsertMenu(const SwView* pView, SwTestViewCallback& rView)
 {

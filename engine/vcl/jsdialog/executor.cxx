@@ -831,7 +831,10 @@ bool ExecuteAction(const OUString& nWindowId, const OUString& rWidget, const Str
                         Point aPoint = aRect.Center();
                         assert(aPoint.getX() >= 0 && aPoint.getY() >= 0);
 
-                        CommandEvent aCommand(aPoint, CommandEventId::ContextMenu);
+                        // The client names the row that the menu is for, so the event points
+                        // at that row, as a right click on it does.
+                        CommandEvent aCommand(aPoint, CommandEventId::ContextMenu,
+                                              /*bMouseEvent=*/true);
 
                         KitTrigger::trigger_popup_menu(*pTreeView, aCommand);
                     }

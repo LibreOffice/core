@@ -274,6 +274,11 @@ IMPL_LINK(SwGlobalTree, CommandHdl, const CommandEvent&, rCEvt, bool)
                 m_xTreeView->set_cursor(*xEntry);
         }
 
+        // The tree has the focus while its menu is open, as after a click on it. The selection
+        // stays on the entry of the menu then, as the tree follows the text cursor only while the
+        // document has the focus.
+        m_xTreeView->grab_focus();
+
         m_xContextSubMenu.reset();
         m_xContextMenu.reset();
         m_xContextMenuBuilder = Application::CreateBuilder(m_xTreeView.get(), u"modules/swriter/ui/mastercontextmenu.ui"_ustr);
