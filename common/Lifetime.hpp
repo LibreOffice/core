@@ -13,6 +13,9 @@
 
 // A member function marked LIFETIME_BOUND returns a reference into the object it is called on,
 // so clang warns when the result outlives a temporary object.
+// Mark the accessors that return a reference on classes that are usually made as temporary objects
+// by a helper that returns them by value, such as TileCombined::parse, because nothing at the call
+// shows that the object is gone at the end of the statement.
 #if defined(__clang__)
 #define LIFETIME_BOUND [[clang::lifetimebound]]
 #else
