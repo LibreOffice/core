@@ -376,19 +376,16 @@ double SAL_CALL AnalysisAddIn::getTbillprice( const css::uno::Reference< css::be
 }
 
 
-double SAL_CALL AnalysisAddIn::getTbillyield( const css::uno::Reference< css::beans::XPropertySet >& xOpt, sal_Int32 nSettle, sal_Int32 nMat, double fPrice )
+double SAL_CALL AnalysisAddIn::getTbillyield( const css::uno::Reference< css::beans::XPropertySet >&, sal_Int32 nSettle, sal_Int32 nMat, double fPrice )
 {
-    sal_Int32   nDiff = GetDiffDate360( xOpt, nSettle, nMat, true );
-    nDiff++;
+    sal_Int32   nDiff = nMat - nSettle;
 
     if( fPrice <= 0.0 || nSettle >= nMat || nDiff > 360 )
         throw css::lang::IllegalArgumentException();
 
-    double      fRet = 100.0;
-    fRet /= fPrice;
-    fRet--;
-    fRet /= double( nDiff );
+    double fRet = (100.0 - fPrice) / fPrice;
     fRet *= 360.0;
+    fRet /= double( nDiff );
 
     return finiteOrThrow( fRet );
 }
