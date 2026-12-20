@@ -78,6 +78,7 @@ function createMoreButton(
 	unoToolButtonDiv.className = 'unotoolbutton ui-overflow-group-more';
 	unoToolButtonDiv.tabIndex = -1;
 	unoToolButtonDiv.setAttribute('data-cooltip', moreOptionsLabel);
+	window.L.control.attachTooltipEventListener(unoToolButtonDiv, app.map);
 	unoToolButtonDiv.appendChild(moreOptionsButton);
 
 	const expanderIconRightDiv = document.createElement('div');

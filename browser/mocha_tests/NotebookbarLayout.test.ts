@@ -153,6 +153,31 @@
 				nodeassert.ok(hasOneRowClass());
 			});
 
+			it('One Row shows the name of a group in the tooltip of its button for more options', async function () {
+				choose('one-row');
+
+				const document = page.window.document;
+				const more = document.querySelector('.ui-overflow-group-more');
+				const groupName = more
+					.closest('.ui-overflow-group')
+					.querySelector('.ui-overflow-group-label')
+					.textContent.trim();
+				nodeassert.ok(groupName, 'the group has a name');
+
+				more.dispatchEvent(new page.window.MouseEvent('mouseenter'));
+				const tooltip = document.getElementById('cooltip');
+				await page.waitFor(
+					() => tooltip.style.visibility === 'visible',
+					'the tooltip',
+				);
+				nodeassert.strictEqual(
+					tooltip.textContent,
+					'More Options for ' + groupName,
+				);
+
+				more.dispatchEvent(new page.window.MouseEvent('mouseleave'));
+			});
+
 			it('Standard brings the big buttons and the stacked items back', function () {
 				choose('one-row');
 				choose('standard');
