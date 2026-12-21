@@ -100,7 +100,6 @@ class SwWriteTableRow final
     const SvxBrushItem *m_pBackground; // background
 
     tools::Long m_nPos;                       // end position (twips) of the row
-    bool mbUseLayoutHeights;
     bool m_bTopBorder; // which borders are there?
     bool m_bBottomBorder;
 
@@ -111,7 +110,7 @@ class SwWriteTableRow final
 
 public:
 
-    SwWriteTableRow( tools::Long nPos, bool bUseLayoutHeights );
+    SwWriteTableRow( tools::Long nPos );
 
     SwWriteTableCell *AddCell( const SwTableBox *pBox,
                                  sal_uInt16 nRow, sal_uInt16 nCol,
@@ -131,27 +130,35 @@ public:
     void SetBottomBorder(bool value)            { m_bBottomBorder = value; }
 
     const SwWriteTableCells& GetCells() const   { return m_Cells; }
+    tools::Long GetEndPos() const               { return m_nPos; }
 
-    inline bool operator==( const SwWriteTableRow& rRow ) const;
     inline bool operator<( const SwWriteTableRow& rRow2 ) const;
 };
 
-inline bool SwWriteTableRow::operator==( const SwWriteTableRow& rRow ) const
-{
-    // allow for some fuzzyness
-    return (m_nPos >= rRow.m_nPos ?  m_nPos - rRow.m_nPos : rRow.m_nPos - m_nPos ) <=
-        (mbUseLayoutHeights ? 0 : ROWFUZZY);
-}
-
 inline bool SwWriteTableRow::operator<( const SwWriteTableRow& rRow ) const
 {
-    // Since we only know the degrees of truth of 0 and 1 here, we also prefer to
-    // not let x==y and x<y at the same time ;-)
-    return m_nPos < rRow.m_nPos - (mbUseLayoutHeights ? 0 : ROWFUZZY);
+    return m_nPos < rRow.m_nPos;
 }
 
+// Custom comparator so we can use a stack-allocated key object when searching.
+struct SwWriteTableRowsLess
+{
+    bool operator()(const std::unique_ptr<SwWriteTableRow>& lhs, const std::unique_ptr<SwWriteTableRow>& rhs) const
+    {
+        return (*lhs) < (*rhs);
+    }
+    bool operator()(const std::unique_ptr<SwWriteTableRow>& lhs, const SwWriteTableRow& rhs) const
+    {
+        return (*lhs) < rhs;
+    }
+    bool operator()(const SwWriteTableRow& lhs, const std::unique_ptr<SwWriteTableRow>& rhs) const
+    {
+        return lhs < (*rhs);
+    }
+};
+
 using SwWriteTableRows
-    = o3tl::sorted_vector< std::unique_ptr<SwWriteTableRow>, o3tl::less_ptr_to >;
+    = o3tl::sorted_vector< std::unique_ptr<SwWriteTableRow>, SwWriteTableRowsLess >;
 
 class SwWriteTableCol
 {

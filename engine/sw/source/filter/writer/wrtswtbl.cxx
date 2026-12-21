@@ -52,8 +52,8 @@ sal_Int16 SwWriteTableCell::GetVertOri() const
     return eCellVertOri;
 }
 
-SwWriteTableRow::SwWriteTableRow( tools::Long nPosition, bool bUseLayoutHeights )
-    : m_pBackground(nullptr), m_nPos(nPosition), mbUseLayoutHeights(bUseLayoutHeights),
+SwWriteTableRow::SwWriteTableRow( tools::Long nPosition )
+    : m_pBackground(nullptr), m_nPos(nPosition),
     m_bTopBorder(true), m_bBottomBorder(true)
 {
 }
@@ -427,25 +427,19 @@ void SwWriteTable::CollectTableRowsCols( tools::Long nStartRPos,
                 nLineHeight /= nLines - nLine; // divided through the number of remaining sub rows
                 nRPos += nLineHeight;
             }
-            std::unique_ptr<SwWriteTableRow> pRow(new SwWriteTableRow( nRPos, m_bUseLayoutHeights));
+            std::unique_ptr<SwWriteTableRow> pRow(new SwWriteTableRow( nRPos ));
             m_aRows.insert( std::move(pRow) );
         }
         else
         {
-#if OSL_DEBUG_LEVEL > 0
-            tools::Long nCheckPos = nRPos + GetLineHeight( pLine );
-#endif
             nRPos = nStartRPos + nParentLineHeight;
 #if OSL_DEBUG_LEVEL > 0
-            SwWriteTableRow aSrchRow( nRPos, m_bUseLayoutHeights );
-            OSL_ENSURE( std::find_if(m_aRows.begin(), m_aRows.end(),
-                            [&](std::unique_ptr<SwWriteTableRow> const & p)
-                            { return *p == aSrchRow; }) != m_aRows.end(), "Parent-Row not found" );
-            SwWriteTableRow aRowCheckPos(nCheckPos,m_bUseLayoutHeights);
-            SwWriteTableRow aRowRPos(nRPos,m_bUseLayoutHeights);
-            OSL_ENSURE( !m_bUseLayoutHeights ||
-                    aRowCheckPos == aRowRPos,
-                    "Height of the rows does not correspond with the parent" );
+            SwWriteTableRow aSrchRow( nRPos - (m_bUseLayoutHeights ? 0 : ROWFUZZY));
+            auto it2 = m_aRows.lower_bound(aSrchRow);
+            OSL_ENSURE( it2 != m_aRows.end() && 
+                        ( (!m_bUseLayoutHeights && (*it2)->GetEndPos() == nRPos) ||
+                          (m_bUseLayoutHeights && std::abs((*it2)->GetEndPos() - nRPos) <= ROWFUZZY ) ),
+                    "Parent-Row not found");
 #endif
         }
 
@@ -555,13 +549,12 @@ void SwWriteTable::FillTableRowsCols( tools::Long nStartRPos, sal_uInt16 nStartR
 
         // And their index
         sal_uInt16 nOldRow = nRow;
-        SwWriteTableRow aSrchRow( nRPos,m_bUseLayoutHeights );
-        SwWriteTableRows::const_iterator it2 = std::find_if(m_aRows.begin(), m_aRows.end(),
-                                                 [&](std::unique_ptr<SwWriteTableRow> const &p)
-                                                 { return *p == aSrchRow; });
+        SwWriteTableRow aSrchRow( nRPos - (m_bUseLayoutHeights ? 0 : ROWFUZZY));
+        SwWriteTableRows::const_iterator it2 = m_aRows.lower_bound(aSrchRow);
 
-        // coupled methods out of sync ...
         assert( it2 != m_aRows.end() );
+        assert( (!m_bUseLayoutHeights && (*it2)->GetEndPos() == nRPos) ||
+                (m_bUseLayoutHeights && std::abs((*it2)->GetEndPos() - nRPos) <= ROWFUZZY ) );
         nRow = it2 - m_aRows.begin();
 
         OSL_ENSURE( nOldRow <= nRow, "Don't look back!" );
@@ -786,7 +779,7 @@ SwWriteTable::SwWriteTable(const SwTable* pTable, const SwHTMLTableLayout *pLayo
     for( sal_uInt16 nRow=0; nRow<nRows; ++nRow )
     {
         std::unique_ptr<SwWriteTableRow> pRow(
-            new SwWriteTableRow( (nRow+1)*ROW_DFLT_HEIGHT, m_bUseLayoutHeights ));
+            new SwWriteTableRow( (nRow+1)*ROW_DFLT_HEIGHT ));
         m_aRows.insert( std::move(pRow) );
     }
 
