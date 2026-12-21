@@ -7,9 +7,9 @@ These instructions build the Collabora Office iOS app. Everything is done on a M
 
 You will need:
 
-* **An Apple Developer Program membership.** The Collabora Office app for iOS relies on Fonts and iCloud capabilities, which are only available to accounts in the developer program. If you don't have an account, enroll [on Apple's developer program website](https://developer.apple.com/programs/enroll/). If you are developing for work, your employer may be able to [add you to a development team](https://developer.apple.com/help/account/manage-your-team/invite-team-members/).
+* **An Apple Developer Program membership.** The Collabora Office app for iOS relies on Fonts and iCloud capabilities, which are only available to accounts in the developer program. If you don't have an account, enroll [on Apple's developer program website](https://developer.apple.com/programs/enroll/). If you are developing for work, your employer may be able to [add you to a development team](https://developer.apple.com/help/account/manage-your-team/invite-team-members/). A build for the iOS Simulator is signed locally and needs no membership.
 * **A Mac with [Xcode](https://apps.apple.com/gb/app/xcode/id497799835) installed.**
-* **A physical iOS or iPadOS device.** Collabora Office cannot run in a simulator, because the engine is built for an `iOS` target while the simulator is `iOS-simulator`. Building for `My Mac (Designed for iPad)` on Mac Silicon will run but is unstable (bugs sometimes appear on Mac but not on a device, or vice versa), so we strongly suggest a physical device.
+* **A physical iOS or iPadOS device, or the iOS Simulator.** The engine is built either for a device or for the Simulator, and the app then runs only where its engine does. The steps below build for a device, and [Build for the iOS Simulator](#build-for-the-ios-simulator) says what to change for the Simulator. Building for `My Mac (Designed for iPad)` on Mac Silicon will run but is unstable (bugs sometimes appear on Mac but not on a device, or vice versa), so we strongly suggest a physical device or the Simulator.
 
 Install [Homebrew](https://brew.sh/) (from https://github.com/Homebrew/brew/releases/latest), adding `/opt/homebrew/bin` and `/opt/homebrew/sbin` to your PATH, then install the build toolchain:
 
@@ -65,7 +65,7 @@ Move into `collabora-office/engine` and put something like this in your `autogen
 --with-lang=ar bg ca cs da de el en-US en-GB eo es eu fi fr gl he hr hu id is it ja ko lo nb nl oc pl pt pt-BR sq ru sk sl sv tr uk vi zh-CN zh-TW
 ```
 
-Then build "normally". (Naturally, no unit tests will be run when cross-compiling.) There is no requirement to use those `--enable` options; at a minimum, just `--with-distro=CPiOS` should work.
+Then build "normally". (Naturally, no unit tests will be run when cross-compiling.) There is no requirement to use those `--enable` options; at a minimum, just `--with-distro=CPiOS` should work. For the iOS Simulator, use `--with-distro=CPiOSSimulator` instead, as [Build for the iOS Simulator](#build-for-the-ios-simulator) describes.
 
 This produces a large number of static archives (`.a`) here and there in `instdir` and `workdir`, but no app that can be run as such. (You can see a list of them in `workdir/CustomTarget/ios/ios-all-static-libs.list`.) POCO and zstd are built as part of the engine and taken from its workdir, so they no longer need to be built separately for iOS.
 
@@ -107,5 +107,28 @@ Now open the Mobile Xcode project. Xcode is very restrictive and requires some c
 * The app is built with the bundle identifier that was given to `configure` as `--with-app-package-name`. Without that option it is `com.collabora.office.Mobile`, which only Collabora can sign, so you need a bundle ID of your own. To obtain one, log in to your Apple Developer account at https://developer.apple.com and create a unique bundle ID in the Certificates, Identifiers & Profiles page. Be sure to check the Fonts and iCloud options in the Capabilities section. A sample configuration is shown here: https://www.collaboraoffice.org/images/build-code-ios-bundle-ID-config.png Then pass that bundle ID to `configure`. If Xcode was already running when `configure` first created `ios/Mobile/Config.xcconfig`, close and reopen the project, so that Xcode picks the file up and resolves the identifier everywhere, including its run and launch steps.
 * In the project's Signing & Capabilities panel, select your development team.
 
-Then build and run. Note that building for "My Mac (Designed for iPad)" on Mac Silicon will run but is unstable. You can't run in a simulator since the engine for iOS is built for arm64 only, so you can only test on a real iOS device.
+Then build and run on your device. Note that building for "My Mac (Designed for iPad)" on Mac Silicon will run but is unstable. An engine built with `--with-distro=CPiOS` is for devices only, so the app does not link for a simulator. The next section builds for the Simulator.
+
+## Build for the iOS Simulator
+
+The Simulator needs an engine of its own, because libraries built for a device do not link into an app for the Simulator. This build needs a Mac with Apple Silicon. Everything is as above, with these differences:
+
+* In `engine/autogen.input`, use `--with-distro=CPiOSSimulator` in place of `--with-distro=CPiOS`. It adds `--enable-ios-simulator` to the device configuration. One engine build directory holds one of the two builds. To switch a directory that already holds the other one, run the `clean` target in `engine/` before you build. To keep both, build the second engine in another directory, and name it with `--with-lo-builddir` when you configure the app.
+* Run `./configure` at the top of the monorepo again after the engine is built. It prints what it found, for example `checking what the engine is built for... the iOS Simulator, arm64`, and it sets up the Xcode project for that architecture.
+* You do not need an Apple Developer Program membership, a bundle ID of your own, or a development team, because Xcode signs a Simulator build locally.
+
+In Xcode, pick a simulator as the run destination, then build and run. A device, and "My Mac (Designed for iPad)", do not link against this engine.
+
+To build and start the app from the command line instead:
+
+```bash
+cd ios
+xcodebuild -project Mobile.xcodeproj -scheme Mobile -configuration Debug \
+    -destination 'generic/platform=iOS Simulator' -derivedDataPath /path/to/DerivedData build
+xcrun simctl boot "iPhone 17"
+xcrun simctl install booted /path/to/DerivedData/Build/Products/Debug-iphonesimulator/Mobile.app
+xcrun simctl launch booted com.collabora.office.Mobile
+```
+
+`xcrun simctl list devices available` shows the simulators you can boot, and the last argument of the last command is the bundle ID that `configure` was given. To open a document in the running app, pass its file URL to `xcrun simctl openurl booted`.
 <!-- build-doc-end -->

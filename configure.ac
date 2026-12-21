@@ -1351,6 +1351,10 @@ fi
 # Space-separated source files to exclude from an iOS build - added to at various points later
 IOSAPP_EXCLUDED_SOURCE_FILE_NAMES=
 
+# The architectures Xcode builds the iOS app for. Narrowed further down to the one architecture
+# of the engine build.
+IOSAPP_ARCHS='$(ARCHS_STANDARD)'
+
 AC_SUBST(ENABLE_IOSAPP)
 AM_CONDITIONAL([ENABLE_IOSAPP], [test "$ENABLE_IOSAPP" = "true"])
 AC_SUBST(IOSAPP_BUNDLE_SHORT_VERSION)
@@ -1358,6 +1362,7 @@ AC_SUBST(IOSAPP_BUNDLE_VERSION)
 AC_SUBST(IOSAPP_USES_NON_EXEMPT_ENCRYPTION)
 AC_SUBST(IOSAPP_ENCRYPTION_EXPORT_COMPLIANCE_CODE)
 AC_SUBST(IOSAPP_EXCLUDED_SOURCE_FILE_NAMES)
+AC_SUBST(IOSAPP_ARCHS)
 
 # Check if we are on macOS (darwin) to define "MACOS" in config.h
 # We want this to be general, regardless of using --enable-macosapp, and it
@@ -3278,6 +3283,20 @@ AS_IF([test "$ENABLE_IOSAPP" = "true"],
              AC_MSG_ERROR([ICU.dat exists and is not a symbolic link])
           fi
           ln -s "$LOBUILDDIR/workdir/CustomTarget/ios/resources/icudt${ICU_MAJOR}l.dat" ICU.dat
+
+          # The app links the static libraries of the engine, which hold one architecture, for
+          # either the device or the Simulator. Xcode builds two architectures for the Simulator
+          # by default, so name the one that the engine has.
+          AC_MSG_CHECKING([what the engine is built for])
+          case `sed -n 's/^export CPUNAME=//p' "$LOBUILDDIR/config_host.mk"` in
+          AARCH64) IOSAPP_ARCHS=arm64 ;;
+          X86_64) IOSAPP_ARCHS=x86_64 ;;
+          esac
+          if grep -q '^export ENABLE_IOS_SIMULATOR=TRUE' "$LOBUILDDIR/config_host.mk"; then
+             AC_MSG_RESULT([the iOS Simulator, $IOSAPP_ARCHS])
+          else
+             AC_MSG_RESULT([an iOS device, $IOSAPP_ARCHS])
+          fi
 
           AC_MSG_CHECKING([for iOS app icon])
           rm -rf ios/Mobile/Assets.xcassets/AppIcon.appiconset

@@ -25,6 +25,10 @@ APP_ICON_NAME = @IOSAPP_ICON_NAME@
 // does not fail when using an .appiconset
 EXCLUDED_SOURCE_FILE_NAMES = @IOSAPP_EXCLUDED_SOURCE_FILE_NAMES@
 
+// The architecture of the engine build, such as arm64. The app links the static libraries of the
+// engine, so it is built for that architecture alone.
+ARCHS = @IOSAPP_ARCHS@
+
 // Whether browser/dist holds bundled JS and CSS: true or false. When false, bundle.js, bundle.css
 // and initialization.js are empty and cool.html names every script and style sheet on its own.
 ENABLE_BUNDLE = @ENABLE_BUNDLE@
