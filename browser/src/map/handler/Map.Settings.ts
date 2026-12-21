@@ -20,6 +20,13 @@ interface IFrameDialog {
 	show(): void;
 }
 
+// A question to the engine about one command: the promise that the dialog waits on, and the
+// function that resolves it, which is null once the engine has answered.
+interface EngineQuestion {
+	promise: Promise<void>;
+	resolve: (() => void) | null;
+}
+
 window.L.Map.mergeOptions({
 	settings: true,
 });
@@ -27,12 +34,8 @@ window.L.Map.mergeOptions({
 window.L.Map.Settings = window.L.Handler.extend({
 	_iframeDialog: null as IFrameDialog | null,
 	_url: '',
-	_sentenceCheckingAsked: null as Promise<void> | null,
-	_resolveSentenceChecking: null as (() => void) | null,
-	_remoteCheckersAsked: null as Promise<void> | null,
-	_resolveRemoteCheckers: null as (() => void) | null,
-	_translationProvidersAsked: null as Promise<void> | null,
-	_resolveTranslationProviders: null as (() => void) | null,
+	// The questions to the engine, by command name.
+	_questions: null as Map<string, EngineQuestion> | null,
 
 	_getLocalSettingsUrl: function (): string {
 		const settingsLocation: string = app.LOUtil.getURL(
@@ -45,6 +48,7 @@ window.L.Map.Settings = window.L.Handler.extend({
 		window.L.Handler.prototype.initialize.call(this, map);
 
 		this._url = this._getLocalSettingsUrl();
+		this._questions = new Map();
 	},
 
 	addHooks: function (): void {
@@ -54,9 +58,7 @@ window.L.Map.Settings = window.L.Handler.extend({
 		this._map.on('settingssaved', this.onSavedInAppWindow, this);
 		// Asked for once the document is up, so the answer is in hand by the
 		// time anyone opens the dialog.
-		this._map.on('doclayerinit', this.askForSentenceChecking, this);
-		this._map.on('doclayerinit', this.askForRemoteCheckers, this);
-		this._map.on('doclayerinit', this.askForTranslationProviders, this);
+		this._map.on('doclayerinit', this.askEngineForSettings, this);
 		this._map.on('commandstatechanged', this.onCommandStateChanged, this);
 	},
 
@@ -65,9 +67,7 @@ window.L.Map.Settings = window.L.Handler.extend({
 		this._map.off('commandvalues', this.onCommandValues, this);
 		this._map.off('documentsettingsscope', this.sendSettingsScope, this);
 		this._map.off('settingssaved', this.onSavedInAppWindow, this);
-		this._map.off('doclayerinit', this.askForSentenceChecking, this);
-		this._map.off('doclayerinit', this.askForRemoteCheckers, this);
-		this._map.off('doclayerinit', this.askForTranslationProviders, this);
+		this._map.off('doclayerinit', this.askEngineForSettings, this);
 		this._map.off('commandstatechanged', this.onCommandStateChanged, this);
 	},
 
@@ -82,10 +82,14 @@ window.L.Map.Settings = window.L.Handler.extend({
 
 	forgetEngineSettings: function (): void {
 		app.remoteGrammarCheckers = undefined;
-		if (!this._resolveRemoteCheckers) this._remoteCheckersAsked = null;
 		app.translationProviders = null;
-		if (!this._resolveTranslationProviders)
-			this._translationProvidersAsked = null;
+		for (const command of [
+			'.uno:RemoteGrammarCheckers',
+			'.uno:TranslationProviders',
+		]) {
+			const question = this._questions.get(command);
+			if (question && !question.resolve) this._questions.delete(command);
+		}
 	},
 
 	// Asks the engine for the values of a command whose answer is the same for
@@ -119,56 +123,35 @@ window.L.Map.Settings = window.L.Handler.extend({
 		});
 	},
 
+	// Asks the engine for the three lists that the dialog shows.
+	askEngineForSettings: function (): void {
+		this.askEngineFor('.uno:SentenceCheckingPackages');
+		this.askEngineFor('.uno:RemoteGrammarCheckers');
+		this.askEngineFor('.uno:TranslationProviders');
+	},
+
 	// Resolves when the engine answers, so the dialog can wait for a late
-	// reply rather than opening with an empty list.
-	askForSentenceChecking: function (): Promise<void> {
-		if (this._sentenceCheckingAsked) return this._sentenceCheckingAsked;
-		this._sentenceCheckingAsked = new Promise<void>((resolve) => {
-			this._resolveSentenceChecking = resolve;
-			this._askEngine('.uno:SentenceCheckingPackages');
-			// The answer may never come. Give up rather than hold the dialog
-			// shut.
-			setTimeout(() => {
-				if (this._resolveSentenceChecking !== resolve) return; // answered, or asked again
-				this._resolveSentenceChecking = null;
-				this._sentenceCheckingAsked = null;
-				resolve();
-			}, 2000);
-		});
-		return this._sentenceCheckingAsked;
-	},
+	// reply rather than opening with an empty list. A command that was asked
+	// for already gets the same promise.
+	askEngineFor: function (command: string): Promise<void> {
+		const asked = this._questions.get(command);
+		if (asked) return asked.promise;
 
-	// The remote sentence checkers, as the engine has them set up, with the
-	// same timeout as above: the dialog shows their sections from this.
-	askForRemoteCheckers: function (): Promise<void> {
-		if (this._remoteCheckersAsked) return this._remoteCheckersAsked;
-		this._remoteCheckersAsked = new Promise<void>((resolve) => {
-			this._resolveRemoteCheckers = resolve;
-			this._askEngine('.uno:RemoteGrammarCheckers');
-			setTimeout(() => {
-				if (this._resolveRemoteCheckers !== resolve) return; // answered, or asked again
-				this._resolveRemoteCheckers = null;
-				this._remoteCheckersAsked = null;
-				resolve();
-			}, 2000);
-		});
-		return this._remoteCheckersAsked;
-	},
-
-	// The translation providers, as the engine has them set up, the same way.
-	askForTranslationProviders: function (): Promise<void> {
-		if (this._translationProvidersAsked) return this._translationProvidersAsked;
-		this._translationProvidersAsked = new Promise<void>((resolve) => {
-			this._resolveTranslationProviders = resolve;
-			this._askEngine('.uno:TranslationProviders');
-			setTimeout(() => {
-				if (this._resolveTranslationProviders !== resolve) return; // answered, or asked again
-				this._resolveTranslationProviders = null;
-				this._translationProvidersAsked = null;
-				resolve();
-			}, 2000);
-		});
-		return this._translationProvidersAsked;
+		let resolve!: () => void;
+		const promise = new Promise<void>((r) => (resolve = r));
+		const question: EngineQuestion = { promise, resolve };
+		this._questions.set(command, question);
+		this._askEngine(command);
+		// The answer may never come. Give up rather than hold the dialog
+		// shut.
+		setTimeout(() => {
+			// Answered, or asked again.
+			if (this._questions.get(command) !== question || !question.resolve)
+				return;
+			this._questions.delete(command);
+			resolve();
+		}, 2000);
+		return promise;
 	},
 
 	// Which sentence checking rule packages the engine has. A language with no
@@ -178,26 +161,20 @@ window.L.Map.Settings = window.L.Handler.extend({
 		if (e.commandName === '.uno:SentenceCheckingPackages') {
 			app.sentenceCheckingPackages =
 				Array.isArray(e.commandValues) ? e.commandValues : [];
-			if (this._resolveSentenceChecking) {
-				this._resolveSentenceChecking();
-				this._resolveSentenceChecking = null;
-			}
 		} else if (e.commandName === '.uno:RemoteGrammarCheckers') {
 			app.remoteGrammarCheckers =
 				Array.isArray(e.commandValues) ? e.commandValues : [];
-			if (this._resolveRemoteCheckers) {
-				this._resolveRemoteCheckers();
-				this._resolveRemoteCheckers = null;
-			}
 		} else if (e.commandName === '.uno:TranslationProviders') {
 			app.translationProviders =
 				e.commandValues && typeof e.commandValues === 'object' ?
 					e.commandValues
 				:	null;
-			if (this._resolveTranslationProviders) {
-				this._resolveTranslationProviders();
-				this._resolveTranslationProviders = null;
-			}
+		}
+
+		const question = this._questions.get(e.commandName);
+		if (question && question.resolve) {
+			question.resolve();
+			question.resolve = null;
 		}
 	},
 
@@ -212,9 +189,16 @@ window.L.Map.Settings = window.L.Handler.extend({
 		// Normally answered long before anyone opens this. An answer that
 		// never came is asked for again here, rather than leaving the
 		// sentence checker out of the dialog for the rest of the session.
-		if (!app.sentenceCheckingPackages) await this.askForSentenceChecking();
-		if (!app.remoteGrammarCheckers) await this.askForRemoteCheckers();
-		if (!app.translationProviders) await this.askForTranslationProviders();
+		// The lists are asked for together, so the dialog waits at most one
+		// timeout.
+		const asked: Promise<void>[] = [];
+		if (!app.sentenceCheckingPackages)
+			asked.push(this.askEngineFor('.uno:SentenceCheckingPackages'));
+		if (!app.remoteGrammarCheckers)
+			asked.push(this.askEngineFor('.uno:RemoteGrammarCheckers'));
+		if (!app.translationProviders)
+			asked.push(this.askEngineFor('.uno:TranslationProviders'));
+		await Promise.all(asked);
 
 		// The page of an editor frame comes from the remote server. The Qt app and
 		// the Windows app show the dialog in their own window for it.
