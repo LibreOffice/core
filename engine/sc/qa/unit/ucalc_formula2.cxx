@@ -6417,6 +6417,29 @@ CPPUNIT_TEST_FIXTURE(TestFormula2, testReverseLookupInArrayLastItem)
     m_pDoc->DeleteTab(0);
 }
 
+CPPUNIT_TEST_FIXTURE(TestFormula2, testBinaryLookupTextAmongOtherCells)
+{
+    sc::AutoCalcSwitch aACSwitch(*m_pDoc, true);
+    m_pDoc->InsertTab(0, u"Test"_ustr);
+    insertSortedLookupData(m_pDoc);
+    // F16:I16 has numbers before the texts.
+    insertRangeData(m_pDoc, ScAddress(5, 15, 0), { { "5", "10", "a", "b" } });
+    // With M1 and A40 the empty cells at the end of F9:K9 and C20:C26 are inside the used
+    // area of the sheet.
+    m_pDoc->SetString(12, 0, 0, u"x"_ustr);
+    m_pDoc->SetString(0, 39, 0, u"x"_ustr);
+
+    checkFormulaCases(*m_pDoc, { { "=XMATCH(\"c\";F9:K9;0;2)", "3" },
+                                 { "=XMATCH(\"d\";F9:K9;0;2)", "4" },
+                                 { "=XMATCH(\"d\";C20:C26;0;2)", "4" },
+                                 { "=XMATCH(\"\";F9:K9;0;2)", "#N/A" },
+                                 { "=XMATCH(\"a\";F16:I16;0;2)", "3" },
+                                 { "=XMATCH(\"b\";F16:I16;0;2)", "4" },
+                                 { "=XMATCH(10;F16:I16;0;2)", "2" } });
+
+    m_pDoc->DeleteTab(0);
+}
+
 CPPUNIT_TEST_FIXTURE(TestFormula2, testVertQueryEmptyCell)
 {
     //Test for fix for tdf#159544
