@@ -3229,7 +3229,7 @@ void SvxCSS1Parser::DeclarationParsed( const OUString& rProperty,
 
     auto it = std::lower_bound( std::begin(aCSS1PropFnTab), std::end(aCSS1PropFnTab), rProperty,
                                 CSS1PropEntryFindCompare );
-    if( it != std::end(aCSS1PropFnTab) && !CSS1PropEntryFindCompare(*it,rProperty)  )
+    if (it != std::end(aCSS1PropFnTab) && rProperty.compareToIgnoreAsciiCaseAscii(it->pName) == 0)
     {
         it->pFunc( pExpr.get(), *m_pItemSet, *m_pPropInfo, *this );
     }

@@ -558,6 +558,23 @@ CPPUNIT_TEST_FIXTURE(HtmlImportTest, testOutlineLevel)
                          getProperty<sal_Int32>(getParagraph(1), u"OutlineLevel"_ustr));
 }
 
+CPPUNIT_TEST_FIXTURE(HtmlImportTest, testUnknownCSSPropertyIsIgnored)
+{
+    // A CSS property that the import does not know leaves the paragraph as it is.
+    createSwWebDoc("unknown-css-property.html");
+
+    // Without the accompanying fix in place, this test would have failed with:
+    // - Expected: 0
+    // - Actual  : 2540
+    // because margin-inline-start was read as margin-left, its neighbour in the sorted table.
+    CPPUNIT_ASSERT_EQUAL(
+        static_cast<sal_Int32>(0),
+        getProperty<sal_Int32>(getParagraph(1, u"unknown"_ustr), u"ParaLeftMargin"_ustr));
+    CPPUNIT_ASSERT_EQUAL(
+        static_cast<sal_Int32>(2540),
+        getProperty<sal_Int32>(getParagraph(2, u"known"_ustr), u"ParaLeftMargin"_ustr));
+}
+
 CPPUNIT_TEST_FIXTURE(HtmlImportTest, testReqIfBr)
 {
     setImportFilterOptions(u"xhtmlns=reqif-xhtml"_ustr);
