@@ -26,13 +26,6 @@ $(eval $(call gb_Library_use_static_libraries,united,\
 	ulingu \
 	$(if $(ENABLE_CURL),ulinguremote) \
 ))
-ifeq ($(OS)-$(USE_HEADLESS_CODE),WNT-TRUE)
-$(eval $(call gb_Library_use_static_libraries,united,\
-	fontconfig \
-	freetype \
-))
-endif
-
 $(eval $(call gb_Library_use_externals,united,\
 	abw \
 	$(if $(filter AFDKO,$(BUILD_TYPE)),afdko) \

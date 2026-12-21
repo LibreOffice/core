@@ -9,6 +9,15 @@
 
 $(eval $(call gb_Library_Library,cairo))
 
+# Before set_include: each external puts its include folders in front of the ones set so far, and
+# the fontconfig folder has a config.h of its own, which must not hide the one of cairo.
+$(eval $(call gb_Library_use_externals,cairo,\
+	fontconfig \
+	freetype \
+	pixman \
+	zlib \
+))
+
 $(eval $(call gb_Library_set_include,cairo,\
 	-I$(gb_UnpackedTarball_workdir)/cairo \
 	-I$(gb_UnpackedTarball_workdir)/cairo/src \
@@ -35,22 +44,6 @@ $(eval $(call gb_Library_add_defs,cairo,\
 	-wd5286 \
 	-wd5287 \
 	-DCAIRO_COMPILATION \
-))
-
-$(eval $(call gb_Library_use_static_libraries,cairo, \
-	expat \
-	fontconfig \
-	freetype \
-))
-
-# for the SBOM, which knows of static links only from externals
-$(foreach external,fontconfig freetype libexpat, \
-	$(eval $(call gb_Helper_LinkTarget_use_external,$(call gb_Library_get_linktarget,cairo),$(external))) \
-)
-
-$(eval $(call gb_Library_use_externals,cairo,\
-	pixman \
-	zlib \
 ))
 
 $(eval $(call gb_Library_use_system_win32_libs,cairo,\

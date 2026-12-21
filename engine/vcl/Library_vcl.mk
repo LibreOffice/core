@@ -82,13 +82,6 @@ $(eval $(call gb_Library_use_libraries,vcl,\
 	) \
 ))
 
-$(if $(filter WNT-TRUE,$(OS)-$(USE_HEADLESS_CODE)), \
-	$(eval $(call gb_Library_use_static_libraries,vcl,\
-        fontconfig \
-        freetype \
-	)) \
-)
-
 $(eval $(call gb_Library_use_externals,vcl,\
     boost_headers \
     expat \

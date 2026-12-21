@@ -7,13 +7,14 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 #
 
-# This is de facto just for Windows for now
+# This is de facto just for Windows for now. It is a DLL, so that cairo and the engine share
+# one copy of fontconfig, with one configuration and one table of object names.
 
-$(eval $(call gb_StaticLibrary_StaticLibrary,fontconfig))
+$(eval $(call gb_Library_Library,fontconfig))
 
-$(eval $(call gb_StaticLibrary_use_unpacked,fontconfig,fontconfig))
+$(eval $(call gb_Library_use_unpacked,fontconfig,fontconfig))
 
-$(eval $(call gb_StaticLibrary_set_include,fontconfig,\
+$(eval $(call gb_Library_set_include,fontconfig,\
 	-I$(gb_UnpackedTarball_workdir)/fontconfig \
 	-I$(gb_UnpackedTarball_workdir)/fontconfig/fc-lang \
 	-I$(gb_UnpackedTarball_workdir)/freetype/include \
@@ -23,17 +24,35 @@ $(eval $(call gb_StaticLibrary_set_include,fontconfig,\
 
 # Ignore warnings, warnings in this code is not our problem, or is it?
 
-$(eval $(call gb_StaticLibrary_set_warnings_disabled,fontconfig))
+$(eval $(call gb_Library_set_warnings_disabled,fontconfig))
 
-$(eval $(call gb_StaticLibrary_add_defs,fontconfig,\
+$(eval $(call gb_Library_add_defs,fontconfig,\
 	-DHAVE_CONFIG_H \
 	-DFC_CACHEDIR='"C:/Windows/Temp"' \
 	-DCONFIGDIR='"Whatever"' \
 	-DFONTCONFIG_PATH='"Whatever"' \
 	-DFC_TEMPLATEDIR='"Whatever"' \
+	-DFcPublic='__declspec(dllexport)' \
 ))
 
-$(eval $(call gb_StaticLibrary_add_generated_cobjects,fontconfig,\
+$(eval $(call gb_Library_use_externals,fontconfig,\
+	freetype \
+))
+
+$(eval $(call gb_Library_use_static_libraries,fontconfig,\
+	expat \
+))
+
+# for the SBOM, which knows of static links only from externals
+$(eval $(call gb_Helper_LinkTarget_use_external,$(call gb_Library_get_linktarget,fontconfig),libexpat))
+
+$(eval $(call gb_Library_use_system_win32_libs,fontconfig,\
+	dwrite \
+	ole32 \
+	shell32 \
+))
+
+$(eval $(call gb_Library_add_generated_cobjects,fontconfig,\
 	$(addprefix UnpackedTarball/fontconfig/src/, \
 		fcatomic \
 		fccache \
@@ -66,7 +85,7 @@ $(eval $(call gb_StaticLibrary_add_generated_cobjects,fontconfig,\
 	) \
 ))
 
-$(eval $(call gb_StaticLibrary_add_generated_exception_objects,fontconfig,\
+$(eval $(call gb_Library_add_generated_exception_objects,fontconfig,\
 	$(addprefix UnpackedTarball/fontconfig/src/, \
 		fcdwrite \
 	) \

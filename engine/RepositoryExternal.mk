@@ -1155,11 +1155,26 @@ $(call gb_ExternalProject_use_external_project,$(1),freetype,freetype)
 
 endef
 
+ifeq ($(COM),MSC)
+ifneq (,$(filter FREETYPE,$(BUILD_TYPE)))
+
+# with MSC freetype is a DLL, which cairo and the engine share
+$(eval $(call gb_Helper_register_external_libraries_for_install,freetype,PLAINLIBS_OOO,ooo,\
+	freetype \
+))
+
+endif
+endif
+
 endif # SYSTEM_FREETYPE
 
 define gb_LinkTarget__use_freetype
 $(call gb_LinkTarget_use_external,$(1),freetype_headers)
+ifeq ($(COM)-$(SYSTEM_FREETYPE),MSC-)
+$(call gb_LinkTarget_use_libraries,$(1),freetype)
+else
 $(call gb_LinkTarget_add_libs,$(1),$(FREETYPE_LIBS))
+endif
 
 endef
 
@@ -1187,11 +1202,17 @@ else # SYSTEM_FONTCONFIG
 
 ifneq (,$(filter FONTCONFIG,$(BUILD_TYPE)))
 
-# with MSC fontconfig is a static library, linked into cairo, and only its
-# configuration files are installed
+# with MSC fontconfig is a DLL, which cairo and the engine
+# share, and its configuration files are installed
 $(eval $(call gb_Helper_register_external_packages_for_install,fontconfig,ooo,\
 	$(if $(filter MSC,$(COM)),fontconfig_data,fontconfig) \
 ))
+
+ifeq ($(COM),MSC)
+$(eval $(call gb_Helper_register_external_libraries_for_install,fontconfig,PLAINLIBS_OOO,ooo,\
+	fontconfig \
+))
+endif
 
 endif
 
@@ -1206,13 +1227,13 @@ $(call gb_LinkTarget_set_include,$(1),\
 	$$(INCLUDE) \
 )
 
+ifeq ($(COM),MSC)
+$(call gb_LinkTarget_use_libraries,$(1),fontconfig)
+else
 $(call gb_LinkTarget_add_libs,$(1),\
-	$(if $(filter WNT,$(OS)), \
-		$(WORKDIR)/LinkTarget/StaticLibrary/fontconfig.lib \
-	, \
-		-L$(gb_UnpackedTarball_workdir)/fontconfig/src/.libs -lfontconfig \
-	) \
+	-L$(gb_UnpackedTarball_workdir)/fontconfig/src/.libs -lfontconfig \
 )
+endif
 ifeq ($(OS),WNT)
 $(call gb_Helper_LinkTarget_use_external,$(1),fontconfig)
 endif

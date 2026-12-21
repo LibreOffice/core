@@ -16,7 +16,7 @@ $(eval $(call gb_Module_add_targets,fontconfig,\
 ifeq ($(COM),MSC)
 
 $(eval $(call gb_Module_add_targets,fontconfig,\
-	StaticLibrary_fontconfig \
+	Library_fontconfig \
 	ExternalPackage_fontconfig_data \
 ))
 

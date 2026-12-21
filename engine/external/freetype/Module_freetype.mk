@@ -16,7 +16,7 @@ $(eval $(call gb_Module_add_targets,freetype,\
 ifeq ($(COM),MSC)
 
 $(eval $(call gb_Module_add_targets,freetype,\
-	StaticLibrary_freetype \
+	Library_freetype \
 ))
 
 else

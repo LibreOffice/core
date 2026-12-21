@@ -7,26 +7,28 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 #
 
-# This is de facto just for Windows for now
+# This is de facto just for Windows for now. It is a DLL, so that cairo and the engine share
+# one copy of FreeType.
 
-$(eval $(call gb_StaticLibrary_StaticLibrary,freetype))
+$(eval $(call gb_Library_Library,freetype))
 
-$(eval $(call gb_StaticLibrary_use_unpacked,freetype,freetype))
+$(eval $(call gb_Library_use_unpacked,freetype,freetype))
 
-$(eval $(call gb_StaticLibrary_set_include,freetype,\
+$(eval $(call gb_Library_set_include,freetype,\
 	-I$(gb_UnpackedTarball_workdir)/freetype/include \
 	$$(INCLUDE) \
 ))
 
-$(eval $(call gb_StaticLibrary_add_defs,freetype,\
+$(eval $(call gb_Library_add_defs,freetype,\
 	-wd4005 \
 	-wd4267 \
 	-DDLG_STATIC \
 	-DZ_PREFIX \
 	-DFT2_BUILD_LIBRARY \
+	-DDLL_EXPORT \
 ))
 
-$(eval $(call gb_StaticLibrary_add_generated_cobjects,freetype,\
+$(eval $(call gb_Library_add_generated_cobjects,freetype,\
 	$(addprefix UnpackedTarball/freetype/, \
 		builds/windows/ftdebug \
 		builds/windows/ftsystem \
