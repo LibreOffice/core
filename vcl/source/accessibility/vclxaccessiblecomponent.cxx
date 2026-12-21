@@ -605,27 +605,23 @@ uno::Reference< accessibility::XAccessible > VCLXAccessibleComponent::getAccessi
 {
     OExternalLockGuard aGuard( this );
 
-    uno::Reference< accessibility::XAccessible > xChild;
+    rtl::Reference<comphelper::OAccessible> pChild;
     for ( sal_Int64 i = 0, nCount = getAccessibleChildCount(); i < nCount; ++i )
     {
-        uno::Reference< accessibility::XAccessible > xAcc = getAccessibleChild( i );
-        if ( xAcc.is() )
+        rtl::Reference<comphelper::OAccessible> pAcc = GetAccessibleChild(i);
+        if (pAcc.is())
         {
-            uno::Reference< accessibility::XAccessibleComponent > xComp( xAcc->getAccessibleContext(), uno::UNO_QUERY );
-            if ( xComp.is() )
+            tools::Rectangle aRect = vcl::unohelper::ConvertToVCLRect(pAcc->getBounds());
+            Point aPos = vcl::unohelper::ConvertToVCLPoint(rPoint);
+            if (aRect.Contains(aPos))
             {
-                tools::Rectangle aRect = vcl::unohelper::ConvertToVCLRect(xComp->getBounds());
-                Point aPos = vcl::unohelper::ConvertToVCLPoint(rPoint);
-                if ( aRect.Contains( aPos ) )
-                {
-                    xChild = std::move(xAcc);
-                    break;
-                }
+                pChild = std::move(pAcc);
+                break;
             }
         }
     }
 
-    return xChild;
+    return pChild;
 }
 
 // accessibility::XAccessibleComponent
