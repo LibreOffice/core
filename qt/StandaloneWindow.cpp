@@ -16,7 +16,6 @@
 #include "WindowUtils.hpp"
 
 #include <common/Log.hpp>
-#include <common/WelcomeWindow.hpp>
 
 #include <QCloseEvent>
 #include <QGuiApplication>
@@ -24,22 +23,16 @@
 #include <QScreen>
 #include <QWindow>
 
+#include <algorithm>
 #include <utility>
 
 namespace
 {
-// The welcome slideshow gets the size of Desktop::welcomeWindowSize(), and the other standalone
-// windows, such as a second view of a document and the presenter console, 1.5 times that.
-std::pair<int, int> standaloneWindowSize(bool isWelcome)
+std::pair<int, int> standaloneWindowSize()
 {
-    const int viewportWidth = QGuiApplication::primaryScreen()->availableGeometry().width();
-    auto [width, height] = Desktop::welcomeWindowSize(viewportWidth);
-    if (!isWelcome)
-    {
-        width = static_cast<int>(1.5 * width);
-        height = static_cast<int>(1.5 * height);
-    }
-    return { width, height };
+    const int workAreaWidth = QGuiApplication::primaryScreen()->availableGeometry().width();
+    const int width = std::clamp(static_cast<int>(workAreaWidth * 0.6), 1200, 1920);
+    return { width, width * 9 / 16 };
 }
 } // namespace
 
@@ -59,19 +52,11 @@ StandaloneWindow::StandaloneWindow(WebView* webView, QWidget* parent)
     setPalette(palette);
     setAutoFillBackground(true);
 
-    const bool isWelcome = webView->isWelcome();
-    if (isWelcome)
-    {
-        setWindowFlags(Qt::Dialog | Qt::FramelessWindowHint);
-        setWindowModality(Qt::WindowModal);
-    }
-    else
-        setMinimumSize(defaultWindowMinimumSize());
+    setMinimumSize(defaultWindowMinimumSize());
 
-    auto[w, h] = standaloneWindowSize(isWelcome);
+    auto [w, h] = standaloneWindowSize();
     resize(w, h);
-    if (!isWelcome)
-        centerOnWorkArea(this);
+    centerOnWorkArea(this);
 
     installQuitShortcut(this);
 }

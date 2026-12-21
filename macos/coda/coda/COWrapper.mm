@@ -1015,15 +1015,6 @@ static std::atomic<int> appDocIdCounter(1);
     return LangUtil::isRtlLanguage([language UTF8String]);
 }
 
-// A debug build opens the welcome slideshow only from Help > Latest Updates.
-+ (bool)autoStartsWelcome {
-#if ENABLE_DEBUG
-    return false;
-#else
-    return true;
-#endif
-}
-
 + (bool)darkModeWithSystemDefault:(bool)systemDefault {
     const std::optional<bool> stored = Desktop::getDarkMode();
     return stored.has_value() ? *stored : systemDefault;

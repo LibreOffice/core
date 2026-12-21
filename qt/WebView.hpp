@@ -310,7 +310,6 @@ public:
         return !isStarterScreen() && !_isWelcome && !_document._remoteInfo
                && _document._fakeClientFd >= 0;
     }
-    bool isWelcome() const { return _isWelcome; }
 
     /// Play the welcome slideshow in a view of its own that covers pageRect, a part of this
     /// view's page in CSS pixels. With inPlace false the view only loads, at that size.

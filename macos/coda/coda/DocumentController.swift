@@ -348,65 +348,6 @@ final class DocumentController: NSDocumentController {
         case .drawing:      return ("Drawing", "odg")
         }
     }
-
-    /// The bundled welcome slideshow, welcome/welcome-slideshow.odp.
-    static let welcomeSlideshowURL =
-        Bundle.main.url(forResource: "welcome-slideshow", withExtension: "odp", subdirectory: "welcome")
-
-    /// True for the URL of the welcome slideshow.
-    static func isWelcomeSlideshow(_ url: URL) -> Bool {
-        guard let welcome = welcomeSlideshowURL else { return false }
-        return RecentFiles.comparable(url) == RecentFiles.comparable(welcome)
-    }
-
-    /**
-     * The welcome slideshow is part of the app rather than a document of the user, so it stays
-     * out of the recent documents.
-     */
-    override func noteNewRecentDocumentURL(_ url: URL) {
-        if DocumentController.isWelcomeSlideshow(url) {
-            return
-        }
-        super.noteNewRecentDocumentURL(url)
-    }
-
-    /**
-     * Opens the bundled welcome file (welcome/welcome-slideshow.odp). automatic is the first
-     * start or an update, as opposed to Help > Latest Updates.
-     */
-    func openWelcome(automatic: Bool) {
-        guard !automatic || COWrapper.autoStartsWelcome() else {
-            COWrapper.LOG_TRC("A debug build does not start the welcome slideshow by itself")
-            return
-        }
-
-        guard let url = DocumentController.welcomeSlideshowURL else {
-            COWrapper.LOG_ERR("welcome/welcome-slideshow.odp not found in bundle")
-            return
-        }
-
-        // A welcome slideshow that is open already comes to the front instead of a second one.
-        if let open = documents.first(where: { ($0 as? Document)?.isWelcome == true }) {
-            open.showWindows()
-            return
-        }
-
-        do {
-            let type = try self.typeForContents(of: url)
-            guard let doc = try self.makeDocument(withContentsOf: url, ofType: type) as? Document else {
-                throw NSError(domain: "Welcome", code: 1, userInfo: [NSLocalizedDescriptionKey: NSLocalizedString("Unexpected document class", comment: "Internal error when a document is not of the app's own kind")])
-            }
-
-            // Flag before windows/controllers are created, so VC will pass welcome=true into the webview
-            doc.isWelcome = true
-
-            self.addDocument(doc)
-            doc.makeWindowControllers()
-            doc.showWindows()
-        } catch {
-            COWrapper.LOG_ERR("Failed to open welcome-slideshow document: \(error.localizedDescription)")
-        }
-    }
 }
 
 /**

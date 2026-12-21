@@ -102,9 +102,6 @@ class Document: NSDocument {
     @objc
     var tempFileURL: URL?
 
-    /// This is the welcome slideshow (that needs a special parameter when opening)
-    var isWelcome = false
-
     /// This is a newly created document (from a template).
     var isNewDocument = false
 
@@ -303,38 +300,16 @@ class Document: NSDocument {
         // Ensure the window exists so we can apply a default if no saved frame yet
         windowController.loadWindow()
         if let win = windowController.window {
-            if isWelcome {
-                // Border-less Welcome screen; we can't do it truly border-less (using .borderless),
-                // because then it doesn't auto-close when the slideshow finishes.
-                win.styleMask = [.titled, .resizable, .closable, .miniaturizable, .fullSizeContentView]
-                win.titleVisibility = .hidden
-                win.titlebarAppearsTransparent = true
-                win.isMovableByWindowBackground = true
+            // Prefer tabbed approach for documents
+            win.tabbingMode = .preferred
+            win.tabbingIdentifier = "CollaboraDocumentTab"
 
-                // Hide traffic lights
-                win.standardWindowButton(.closeButton)?.isHidden = true
-                win.standardWindowButton(.miniaturizeButton)?.isHidden = true
-                win.standardWindowButton(.zoomButton)?.isHidden = true
-            }
-            else {
-                // Prefer tabbed approach for documents
-                win.tabbingMode = .preferred
-                win.tabbingIdentifier = "CollaboraDocumentTab"
-
-                windowController.addNewDocumentToolbar()
-            }
+            windowController.addNewDocumentToolbar()
 
             // Set minimum window size
             win.minSize = NSSize(width: 800, height: 480)
 
-            if isWelcome {
-                // The size of the welcome window in CODA-Q and CODA-W: 16:9 and 40% of the width of
-                // the screen, but at least 800x450 and at most 1280x720.
-                win.minSize = NSSize(width: 800, height: 450)
-                win.maxSize = NSSize(width: 1280, height: 720)
-                FrameAutosaveHelper.applyDefaultFrame(win, widthFraction: 0.4, heightFraction: 0.4, ratio: 16.0/9.0)
-            }
-            else if !win.setFrameUsingName(initialName) {
+            if !win.setFrameUsingName(initialName) {
                 FrameAutosaveHelper.applyDefaultFrame(win, widthFraction: 0.95, heightFraction: 0.95)
             }
 
@@ -382,7 +357,7 @@ class Document: NSDocument {
 
             // A new document joins the tabs of the document window that the user was on last,
             // also when another window, such as the backstage, is in front at this moment.
-            if !isWelcome, let tabbedWith = WindowController.lastMainDocumentWindow,
+            if let tabbedWith = WindowController.lastMainDocumentWindow,
                tabbedWith !== win, tabbedWith.isVisible {
                 tabbedWith.addTabbedWindow(win, ordered: .above)
             }
@@ -739,7 +714,7 @@ class Document: NSDocument {
     func openSecondaryView() {
         // A remote document is driven by the page's own collab connection, which another page
         // would not share.
-        guard !isSecondaryView, !isWelcome, editorFrame == nil, appDocId != -1, tempFileURL != nil else {
+        guard !isSecondaryView, editorFrame == nil, appDocId != -1, tempFileURL != nil else {
             COWrapper.LOG_ERR("No secondary view for appDocId \(appDocId)")
             return
         }
@@ -830,7 +805,7 @@ class Document: NSDocument {
     /**
      * Initiate loading of cool.html, which also triggers loading of the document via lokit.
      */
-    func loadDocumentInWebView(webView: WKWebView, permission: String, isWelcome: Bool) {
+    func loadDocumentInWebView(webView: WKWebView, permission: String) {
         connect(webView: webView)
 
         guard let url = Bundle.main.url(forResource: "cool", withExtension: "html") else {
@@ -853,10 +828,6 @@ class Document: NSDocument {
             components.queryItems?.append(URLQueryItem(name: "startreadonly", value: "true"))
         }
         restoredInEditMode = false
-
-        if isWelcome {
-            components.queryItems?.append(URLQueryItem(name: "welcome", value: "true"))
-        }
 
         if isSecondaryView {
             components.queryItems?.append(URLQueryItem(name: "secondaryview", value: "true"))

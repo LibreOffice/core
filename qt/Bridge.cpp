@@ -35,7 +35,6 @@
 #include <qt/QtClipboard.hpp>
 #include <qt/qt.hpp>
 #include <common/Util.hpp>
-#include <qt/StandaloneWindow.hpp>
 #include <qt/TabManager.hpp>
 #include <qt/TabbedWindow.hpp>
 #include <qt/WebView.hpp>
@@ -1278,44 +1277,6 @@ QVariant Bridge::cool(const QString& messageStr)
 
         LOG_TRC_NOFILE("loaddocument: sent initial message with new appDocId");
         return {};
-    }
-    else if (tokens.equals(0, "WELCOME"))
-    {
-        // "WELCOME auto" is the first start or an update, "WELCOME" is Help > Latest Updates.
-#if ENABLE_DEBUG
-        // A debug build opens the slideshow only from the menu.
-        const bool welcomeEnabled = !(tokens.size() > 1 && tokens.equals(1, "auto"));
-#else
-        const bool welcomeEnabled = true;
-#endif
-        const std::string welcomePath = getWelcomeSlideshowPath();
-        struct stat st;
-        if (!welcomeEnabled)
-        {
-            LOG_TRC_NOFILE("A debug build does not start the welcome slideshow by itself");
-        }
-        else if (FileUtil::getStatOfFile(welcomePath, st) == 0)
-        {
-            Poco::URI fileURL{Poco::Path(welcomePath)};
-            QPointer<QMainWindow> parent = _owner ? _owner->mainWindow() : nullptr;
-            QTimer::singleShot(0, [fileURL, parent]() {
-                // A welcome slideshow that is open already comes to the front instead of a
-                // second one.
-                if (WebView* open = WebView::findOpenDocument(fileURL))
-                {
-                    open->activateWindow();
-                    return;
-                }
-                WebView* wv = new WebView(Application::getProfile(), /*isWelcome*/ true);
-                StandaloneWindow::wrap(wv, parent);
-                wv->load(fileURL);
-            });
-            LOG_TRC_NOFILE("Opening welcome slideshow: " << welcomePath);
-        }
-        else
-        {
-            LOG_TRC_NOFILE("Welcome slideshow not found at: " << welcomePath);
-        }
     }
     else if (tokens.equals(0, "WELCOMEVIEW"))
     {

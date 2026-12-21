@@ -23,7 +23,7 @@ class RecentFiles {
 
     /**
      * Returns NSDocumentController's recent docs list as JSON, without the documents that are
-     * open and without the welcome slideshow:
+     * open and without the welcome slideshow, which the list can hold from earlier versions:
      * [
      *   { "uri": "...", "name": "...", "timestamp": "..."? },
      *   ...
@@ -33,7 +33,7 @@ class RecentFiles {
         let controller = NSDocumentController.shared
         let openFiles = Set(controller.documents.compactMap { $0.fileURL.map(comparable) })
         let urls = controller.recentDocumentURLs.filter {
-            !openFiles.contains(comparable($0)) && !DocumentController.isWelcomeSlideshow($0)
+            !openFiles.contains(comparable($0)) && !isWelcomeSlideshow($0)
         }
 
         let items: [RecentFile] = urls.map { url in
@@ -63,6 +63,14 @@ class RecentFiles {
      */
     static func comparable(_ url: URL) -> URL {
         return url.standardizedFileURL.resolvingSymlinksInPath()
+    }
+
+    private static let welcomeSlideshowURL =
+        Bundle.main.url(forResource: "welcome-slideshow", withExtension: "odp", subdirectory: "welcome")
+
+    private static func isWelcomeSlideshow(_ url: URL) -> Bool {
+        guard let welcome = welcomeSlideshowURL else { return false }
+        return comparable(url) == comparable(welcome)
     }
 
     /**

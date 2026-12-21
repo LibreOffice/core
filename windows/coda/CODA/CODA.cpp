@@ -96,7 +96,6 @@
 #include <common/StringVector.hpp>
 #include <common/Uri.hpp>
 #include <common/Util.hpp>
-#include <common/WelcomeWindow.hpp>
 #include <kit/EngineLibrary.hpp>
 #include <net/FakeSocket.hpp>
 #include <wsd/Extensions.hpp>
@@ -124,7 +123,7 @@ enum class DocumentType
     DRAWING,
 };
 
-enum class DocumentMode { EDIT, NEW, WELCOME, STARTER, CLOUD_ACCOUNT };
+enum class DocumentMode { EDIT, NEW, STARTER, CLOUD_ACCOUNT };
 
 struct FilenameAndUri
 {
@@ -139,8 +138,7 @@ struct FilenameAndUri
 };
 
 // One open document, shown as a tab of the tabbed window. The starter backstage is a tab too, at
-// most one in each window. The welcome slideshow and the presenter console are each the only
-// document of a window of their own.
+// most one in each window. The presenter console is the only document of a window of its own.
 struct DocumentTab
 {
     int tabId = 0;
@@ -158,7 +156,7 @@ struct DocumentTab
     DocumentMode mode = DocumentMode::EDIT;
     int appDocId = 0;
     // The document kind the tab strip keys its icon and colour off: "writer",
-    // "calc", "impress", "draw", "starter", "welcome" or "other".
+    // "calc", "impress", "draw", "starter" or "other".
     std::string docType = "other";
     // The document holds changes that have not reached the file yet.
     bool isModified = false;
@@ -272,8 +270,8 @@ struct DocumentTab
 struct WindowState
 {
     HWND hWnd = 0;
-    // The window shows documents as tabs, rather than being the welcome slideshow, the starter
-    // backstage or a presenter console.
+    // The window shows documents as tabs, rather than being the starter backstage or a presenter
+    // console.
     bool isTabbed = false;
     // The window holds a secondary view of a document, and newly opened documents do not go there.
     bool holdsSecondaryView = false;
@@ -1283,25 +1281,6 @@ static void reloadAfterUnloading(int tabId)
     tab->webView->Reload();
 }
 
-// automatic: the first start or an update ("WELCOME auto"), as opposed to Help > Latest
-// Updates ("WELCOME").
-static void do_welcome_handling_things(DocumentTab& /*data*/, [[maybe_unused]] bool automatic)
-{
-#if ENABLE_DEBUG
-    // A debug build opens the slideshow only from the menu.
-    if (automatic)
-        return;
-#endif
-
-    const auto welcomeSlideshow = Poco::Path(app_installation_path + "..\\cool\\welcome\\welcome-slideshow.odp");
-
-    if (!Poco::File(welcomeSlideshow).exists())
-        return;
-
-    openCOOLWindow({ welcomeSlideshow.getFileName(), Poco::URI(welcomeSlideshow).toString() },
-                   DocumentMode::WELCOME, nullptr);
-}
-
 static void enter_full_screen(WindowState& data, HMONITOR monitor, bool saveRestoreInfo)
 {
     if (data.isFullScreen)
@@ -2204,9 +2183,9 @@ static std::vector<std::wstring> pathsInFileList(HDROP drop)
 // in at the cursor.
 static void handleDroppedFiles(HWND hWnd, HDROP drop, const POINT& dropPoint)
 {
-    // The starter backstage, the welcome slideshow and the presenter console show no document to
-    // insert into, so everything dropped on them opens as a document. Otherwise the drop goes to
-    // the document on show.
+    // The starter backstage and the presenter console show no document to insert into, so
+    // everything dropped on them opens as a document. Otherwise the drop goes to the document on
+    // show.
     WindowState* window = findWindow(hWnd);
     DocumentTab* tab = window ? activeTabOf(*window) : nullptr;
     const bool canInsert = tab && (tab->mode == DocumentMode::EDIT || tab->mode == DocumentMode::NEW)
@@ -3924,8 +3903,6 @@ static DocumentTab& createTab(WindowState& window, const FilenameAndUri& filenam
     tab.mode = mode;
     if (mode == DocumentMode::STARTER)
         tab.docType = "starter";
-    else if (mode == DocumentMode::WELCOME)
-        tab.docType = "welcome";
     else
         tab.docType = FileExtensions::docTypeFromFilename(filenameAndUri.filename);
 
@@ -4290,9 +4267,8 @@ static std::string currentTabsJson(const WindowState& window)
         entry->set("title", tab->mode == DocumentMode::STARTER
                                 ? Util::wide_string_to_string(translate("WebView", "Start"))
                                 : tab->filenameAndUri.filename);
-        // The full path of the document file. The starter backstage and the welcome slideshow
-        // have none.
-        if (tab->mode != DocumentMode::STARTER && tab->mode != DocumentMode::WELCOME)
+        // The full path of the document file. The starter backstage has none.
+        if (tab->mode != DocumentMode::STARTER)
             entry->set("path", fileUriToWindowsPath(tab->filenameAndUri.uri));
         entry->set("docType", tab->docType);
         entry->set("modified", tab->isModified);
@@ -4807,9 +4783,8 @@ static unsigned long long activationTick = 0;
 // document from a file, and the page has to have a session that the document can do without.
 static bool mayDiscardView(const DocumentTab& tab)
 {
-    // The starter backstage, the welcome slideshow and a presenter console hold no document of
-    // their own. A page that has not said hello has no session yet, and a tab that is closing goes
-    // anyway.
+    // The starter backstage and a presenter console hold no document of their own. A page that
+    // has not said hello has no session yet, and a tab that is closing goes anyway.
     if (tab.viewDiscarded || tab.isConsole || tab.readyToClose || !tab.app2js.joinable())
         return false;
     // Two views of one document keep their sessions while both are open.
@@ -4898,7 +4873,7 @@ static void scheduleLiveViewLimit(WindowState& window, UINT delayMilliseconds);
 static bool pageMayHaveEdits(const DocumentTab& tab)
 {
     return !tab.readyToClose && !tab.isConsole && !tab.firstViewTabId &&
-           tab.mode != DocumentMode::STARTER && tab.mode != DocumentMode::WELCOME;
+           tab.mode != DocumentMode::STARTER;
 }
 
 // Whether the page of the tab can run a script and answer it. An account window answers only
@@ -6239,10 +6214,8 @@ static void createDocumentView(int tabId)
                         const bool startsReadOnly = data->mode != DocumentMode::NEW &&
                                                     !data->filenameAndUri.startsInEditMode;
                         data->filenameAndUri.startsInEditMode = false;
-                        if (data->mode != DocumentMode::STARTER)
-                            coolURL +=
-                                std::string((startsReadOnly ? "&startreadonly=true" : "")) +
-                                std::string((data->mode == DocumentMode::WELCOME ? "&welcome=true" : ""));
+                        if (data->mode != DocumentMode::STARTER && startsReadOnly)
+                            coolURL += "&startreadonly=true";
 
                         if (data->firstViewTabId)
                             coolURL += "&secondaryview=true";
@@ -6412,32 +6385,6 @@ static void moveTabToNewWindow(HWND hWnd, int tabId, const POINT* dropPoint)
     moveTabToWindow(tabId, createTabbedWindow(dropPoint), -1);
 }
 
-// The window the welcome slideshow plays in. It is displayed without decorations, with the size of
-// Desktop::welcomeWindowSize(), and centred in the work area of the primary monitor.
-static WindowState& createWelcomeWindow()
-{
-    // The work area and the window are in physical pixels, and the size is in device-independent
-    // ones, so the size is scaled by the DPI.
-    const UINT dpi = GetDpiForSystem();
-    int width = 1280, height = 720;
-    int x = CW_USEDEFAULT, y = CW_USEDEFAULT;
-
-    MONITORINFO monitorInfo;
-    monitorInfo.cbSize = sizeof(monitorInfo);
-    if (GetMonitorInfoW(primaryMonitor, &monitorInfo))
-    {
-        const RECT& work = monitorInfo.rcWork;
-        const auto [logicalWidth, logicalHeight] = Desktop::welcomeWindowSize(
-            MulDiv(work.right - work.left, USER_DEFAULT_SCREEN_DPI, dpi));
-        width = MulDiv(logicalWidth, dpi, USER_DEFAULT_SCREEN_DPI);
-        height = MulDiv(logicalHeight, dpi, USER_DEFAULT_SCREEN_DPI);
-        x = work.left + ((work.right - work.left) - width) / 2;
-        y = work.top + ((work.bottom - work.top) - height) / 2;
-    }
-
-    return createAppWindow(Util::string_to_wide_string(APP_NAME), WS_POPUP, x, y, width, height);
-}
-
 // Find out whether the document is already open, and return its tab if it is.
 static DocumentTab* findOpenDocumentTab(const std::string& uri)
 {
@@ -6453,9 +6400,8 @@ static DocumentTab* findOpenDocumentTab(const std::string& uri)
     return nullptr;
 }
 
-// Open a document, or the welcome slideshow, or the starter backstage. A document and the
-// backstage go to the given tabbed window, or when none is given, to the one that new documents go
-// to.
+// Open a document or the starter backstage, in the given tabbed window, or when none is given, in
+// the one that new documents go to.
 static void openCOOLWindow(const FilenameAndUri& filenameAndUri, DocumentMode mode,
                            WindowState* tabbedTarget)
 {
@@ -6480,29 +6426,9 @@ static void openCOOLWindow(const FilenameAndUri& filenameAndUri, DocumentMode mo
         }
     }
 
-    // A welcome slideshow that is open already comes to the front instead of a second one.
-    if (mode == DocumentMode::WELCOME)
-    {
-        if (const DocumentTab* openTab = findOpenDocumentTab(filenameAndUri.uri))
-        {
-            bringToFront(openTab->hWnd);
-            return;
-        }
-    }
-
-    // The welcome slideshow gets a window to itself, as it is not a document the user works in
-    // alongside others.
-    WindowState* window = nullptr;
-    if (mode == DocumentMode::WELCOME)
-    {
-        window = &createWelcomeWindow();
-    }
-    else
-    {
-        window = tabbedTarget ? tabbedTarget : &getOrCreateTabbedWindow();
-        // The document the user just asked for comes to the front.
-        bringToFront(window->hWnd);
-    }
+    WindowState* window = tabbedTarget ? tabbedTarget : &getOrCreateTabbedWindow();
+    // The document the user just asked for comes to the front.
+    bringToFront(window->hWnd);
 
     DocumentTab& tab = createTab(*window, filenameAndUri, mode);
     if (mode != DocumentMode::STARTER)
@@ -6514,7 +6440,7 @@ static void openCOOLWindow(const FilenameAndUri& filenameAndUri, DocumentMode mo
     const std::optional<RecoveredDocuments::Document> recovered =
         recoveredDocument(filenameAndUri.uri);
     const bool isRecoveredCopy = recovered && recovered->originalUri.empty();
-    if (mode != DocumentMode::STARTER && mode != DocumentMode::WELCOME && !isRecoveredCopy)
+    if (mode != DocumentMode::STARTER && !isRecoveredCopy)
         recentFiles.add(filenameAndUri.uri);
 
     activateTab(*window, tab.tabId);
@@ -10268,10 +10194,6 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
             }
 
             do_hullo_handling_things(data);
-        }
-        else if (s == L"WELCOME" || s == L"WELCOME auto")
-        {
-            do_welcome_handling_things(data, s != L"WELCOME");
         }
         else if (s == L"crashReportDone" || s == L"crashReportDone dontask")
         {

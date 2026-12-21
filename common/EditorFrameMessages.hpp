@@ -34,7 +34,7 @@ inline constexpr std::string_view ALLOWED_APP_COMMANDS[] = {
     "HULLO",         "HYPERLINK",             "LICENSE",            "OPENSETTINGS",
     "PRINT",         "REMOTEBOOTSTRAPFAILED", "REMOTEUNSAVED",      "SAVECOMPLETED",
     "SAVEFAILED",    "SAVESTARTED",           "SETDARKMODE",        "SYNCSETTINGS",
-    "TEXTCLIPBOARD", "WELCOME",               "switchToServerMode",
+    "TEXTCLIPBOARD", "switchToServerMode",
 };
 
 /// Commands that name a local file or open another document, or let the document read the files

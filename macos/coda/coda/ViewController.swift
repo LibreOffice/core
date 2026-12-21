@@ -301,8 +301,7 @@ class ViewController: NSViewController, WKScriptMessageHandlerWithReply, WKNavig
         // The page in front of the user is a new one from here, whether this is the first
         // load, a reload after its renderer died, or a view built again after a discard.
         viewLiveSince = Date()
-        let permission = document.isWelcome ? "view" : "edit"
-        self.document.loadDocumentInWebView(webView: webView, permission: permission, isWelcome: document.isWelcome)
+        self.document.loadDocumentInWebView(webView: webView, permission: "edit")
     }
 
     /**
@@ -501,10 +500,6 @@ class ViewController: NSViewController, WKScriptMessageHandlerWithReply, WKNavig
             fontManager.action = #selector(changeFont(_:))
             fontManager.orderFrontFontPanel(self)
             */
-            return (nil, nil)
-        }
-        else if body == "WELCOME" || body == "WELCOME auto" {
-            (NSDocumentController.shared as? DocumentController)?.openWelcome(automatic: body != "WELCOME")
             return (nil, nil)
         }
         else if body == "SYNCSETTINGS" {
@@ -1408,9 +1403,8 @@ class ViewController: NSViewController, WKScriptMessageHandlerWithReply, WKNavig
         guard let document = self.document, !isViewDiscarded, webView != nil else {
             return false
         }
-        // The welcome page holds no document of its own, and a document with no file would
-        // need a Save As dialog to get one.
-        if document.isWelcome || document.fileURL == nil {
+        // A document with no file would need a Save As dialog to get one.
+        if document.fileURL == nil {
             return false
         }
         return presentationController == nil && consoleController == nil

@@ -95,7 +95,7 @@ extension WindowController: NSWindowDelegate {
 
     // The document window that was main last is the one that a new document joins as a tab.
     func windowDidBecomeMain(_ notification: Notification) {
-        guard let window, (document as? Document)?.isWelcome == false else {
+        guard let window, document is Document else {
             return
         }
         WindowController.lastMainDocumentWindow = window
