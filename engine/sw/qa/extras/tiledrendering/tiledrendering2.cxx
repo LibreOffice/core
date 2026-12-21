@@ -1791,6 +1791,36 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testUndoCommentDeletionAndTextChange)
     CPPUNIT_ASSERT_EQUAL(nPostItId, aView.m_aComment.get_child("id").get_value<sal_uInt32>());
 }
 
+/// The rows of the menu that the dialog message rDialog sends to the client, or none when the
+/// message is not a menu.
+std::vector<std::string> jsdialogMenuRows(const OString& rDialog)
+{
+    std::stringstream aStream{ std::string(rDialog) };
+    boost::property_tree::ptree aTree;
+    boost::property_tree::read_json(aStream, aTree);
+    std::vector<std::string> aRows;
+    if (aTree.get<std::string>("type", "") != "dropdown")
+        return aRows;
+    std::function<void(const boost::property_tree::ptree&)> findRows
+        = [&aRows, &findRows](const boost::property_tree::ptree& rNode) {
+              if (const boost::optional<std::string> oRow = rNode.get_optional<std::string>("row"))
+                  aRows.push_back(*oRow);
+              for (const std::pair<const std::string, boost::property_tree::ptree>& rChild : rNode)
+                  findRows(rChild.second);
+          };
+    findRows(aTree);
+    return aRows;
+}
+
+/// Whether the dialog message rDialog is a menu with all the rows rRows.
+bool isJSDialogMenuWith(const OString& rDialog, const std::vector<std::string>& rRows)
+{
+    const std::vector<std::string> aRows = jsdialogMenuRows(rDialog);
+    return std::all_of(rRows.begin(), rRows.end(), [&aRows](const std::string& rRow) {
+        return std::find(aRows.begin(), aRows.end(), rRow) != aRows.end();
+    });
+}
+
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testMasterDocNavigator)
 {
     // Given a master document with its Navigator open, where the first linked section has its
@@ -1838,8 +1868,7 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testMasterDocNavigator)
     Scheduler::ProcessEventsToIdle();
     CPPUNIT_ASSERT(std::any_of(aView.m_aJSDialogs.begin(), aView.m_aJSDialogs.end(),
                                [](const OString& rDialog) {
-                                   return rDialog.indexOf("\"dropdown\"") >= 0
-                                          && rDialog.indexOf("updateall") >= 0;
+                                   return isJSDialogMenuWith(rDialog, { "updateall" });
                                }));
 
     // When All is chosen in that menu, then the choice reaches that menu and is the consent to
@@ -1887,8 +1916,8 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testMasterDocNavigator)
     Scheduler::ProcessEventsToIdle();
     CPPUNIT_ASSERT(std::any_of(aView.m_aJSDialogs.begin(), aView.m_aJSDialogs.end(),
                                [](const OString& rDialog) {
-                                   return rDialog.indexOf("editcontent") >= 0
-                                          && rDialog.indexOf("deleteentry") >= 0;
+                                   return isJSDialogMenuWith(rDialog,
+                                                             { "editcontent", "deleteentry" });
                                }));
 
     pView->GetViewFrame().SetChildWindow(SID_NAVIGATOR, false);
@@ -1910,7 +1939,7 @@ OString openMasterDocContextMenu(const SwView* pView, SwTestViewCallback& rView,
     Scheduler::ProcessEventsToIdle();
     std::vector<OString>::const_iterator itMenu = std::find_if(
         rView.m_aJSDialogs.begin(), rView.m_aJSDialogs.end(), [](const OString& rDialog) {
-            return rDialog.indexOf("editcontent") >= 0 && rDialog.indexOf("deleteentry") >= 0;
+            return isJSDialogMenuWith(rDialog, { "editcontent", "deleteentry" });
         });
     CPPUNIT_ASSERT_MESSAGE("no context menu sent", itMenu != rView.m_aJSDialogs.end());
     return *itMenu;
@@ -1919,35 +1948,38 @@ OString openMasterDocContextMenu(const SwView* pView, SwTestViewCallback& rView,
 /// The name of the first entry of the tree of the master document, in the last tree sent.
 std::string firstMasterDocTreeEntry(const SwTestViewCallback& rView)
 {
-    std::vector<OString>::const_reverse_iterator itTree = std::find_if(
-        rView.m_aJSDialogs.rbegin(), rView.m_aJSDialogs.rend(), [](const OString& rDialog) {
-            return rDialog.indexOf("\"globaltree\"") >= 0 && rDialog.indexOf("\"entries\"") >= 0;
-        });
-    CPPUNIT_ASSERT_MESSAGE("no tree sent", itTree != rView.m_aJSDialogs.rend());
-    std::stringstream aStream{ std::string(*itTree) };
-    boost::property_tree::ptree aTree;
-    boost::property_tree::read_json(aStream, aTree);
-    boost::optional<std::string> oFirstEntry;
-    std::function<void(const boost::property_tree::ptree&)> findTree
-        = [&oFirstEntry, &findTree](const boost::property_tree::ptree& rNode) {
-              if (rNode.get<std::string>("id", "") == "globaltree")
-              {
-                  const boost::property_tree::ptree& rEntry
-                      = rNode.get_child("entries").front().second;
-                  // The first column with text names the entry, after the one with its icon.
-                  for (const std::pair<const std::string, boost::property_tree::ptree>& rColumn :
-                       rEntry.get_child("columns"))
+    for (std::vector<OString>::const_reverse_iterator itDialog = rView.m_aJSDialogs.rbegin();
+         itDialog != rView.m_aJSDialogs.rend(); ++itDialog)
+    {
+        std::stringstream aStream{ std::string(*itDialog) };
+        boost::property_tree::ptree aTree;
+        boost::property_tree::read_json(aStream, aTree);
+        boost::optional<std::string> oFirstEntry;
+        std::function<void(const boost::property_tree::ptree&)> findTree
+            = [&oFirstEntry, &findTree](const boost::property_tree::ptree& rNode) {
+                  const boost::optional<const boost::property_tree::ptree&> oEntries
+                      = rNode.get_child_optional("entries");
+                  if (rNode.get<std::string>("id", "") == "globaltree" && oEntries
+                      && !oEntries->empty())
                   {
-                      if (!oFirstEntry)
-                          oFirstEntry = rColumn.second.get_optional<std::string>("text");
+                      // The first column with text names the entry, after the one with its
+                      // icon.
+                      for (const std::pair<const std::string, boost::property_tree::ptree>&
+                               rColumn : oEntries->front().second.get_child("columns"))
+                      {
+                          if (!oFirstEntry)
+                              oFirstEntry = rColumn.second.get_optional<std::string>("text");
+                      }
                   }
-              }
-              for (const std::pair<const std::string, boost::property_tree::ptree>& rChild : rNode)
-                  findTree(rChild.second);
-          };
-    findTree(aTree);
-    CPPUNIT_ASSERT(oFirstEntry.has_value());
-    return *oFirstEntry;
+                  for (const std::pair<const std::string, boost::property_tree::ptree>& rChild :
+                       rNode)
+                      findTree(rChild.second);
+              };
+        findTree(aTree);
+        if (oFirstEntry)
+            return *oFirstEntry;
+    }
+    CPPUNIT_FAIL("no tree sent");
 }
 
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testMasterDocNavigatorNamesTextByItsFirstWords)
@@ -2056,7 +2088,7 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testMasterDocNavigatorRelinksMovedFil
           + "navigator";
     // The second row of the tree is the linked section.
     std::function<bool()> offersRelink = [pView, &aView]() {
-        return openMasterDocContextMenu(pView, aView, 1).indexOf("\"relink\"") >= 0;
+        return isJSDialogMenuWith(openMasterDocContextMenu(pView, aView, 1), { "relink" });
     };
     CPPUNIT_ASSERT(!offersRelink());
 
@@ -2072,7 +2104,8 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testMasterDocNavigatorRelinksMovedFil
     SwView* pOtherView = getSwDocShell()->GetView();
     pOtherView->GetViewFrame().SetChildWindow(SID_NAVIGATOR, true);
     Scheduler::ProcessEventsToIdle();
-    CPPUNIT_ASSERT(openMasterDocContextMenu(pOtherView, aOtherView, 1).indexOf("\"relink\"") < 0);
+    CPPUNIT_ASSERT(
+        !isJSDialogMenuWith(openMasterDocContextMenu(pOtherView, aOtherView, 1), { "relink" }));
     pOtherView->GetViewFrame().SetChildWindow(SID_NAVIGATOR, false);
     Scheduler::ProcessEventsToIdle();
     KitHelper::setView(nView);
