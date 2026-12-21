@@ -1118,7 +1118,7 @@ rtl::Reference<AccessibleRelationSetHelper> ScChildrenShapes::GetRelationSet(con
             if (!bPositionUnset)
             {
                 uno::Reference<css::accessibility::XAccessible> xCell = pSpreadsheet->getAccessibleCellAt(nRow, nColumn);
-                assert(!xCell.is() || dynamic_cast<comphelper::OAccessible*>(xCell.get()) && "Cell not an OAccessible");
+                assert(!xCell.is() || (dynamic_cast<comphelper::OAccessible*>(xCell.get()) && "Cell not an OAccessible"));
                 pAccessible = static_cast<comphelper::OAccessible*>(xCell.get());
             }
         }
