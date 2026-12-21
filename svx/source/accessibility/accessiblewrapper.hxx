@@ -178,7 +178,7 @@ public:
 
     /// retrieves a wrapper for the given accessible
     rtl::Reference<OAccessibleWrapper>
-    getAccessibleWrapperFor(const css::uno::Reference<css::accessibility::XAccessible>& _rxKey);
+    getAccessibleWrapperFor(const rtl::Reference<comphelper::OAccessible>& rpKey);
 
     /// erases the given key from the map (if it is present there)
     void    removeFromCache( const css::uno::Reference< css::accessibility::XAccessible >& _rxKey );

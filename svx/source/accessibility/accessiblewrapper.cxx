@@ -84,35 +84,31 @@ void OWrappedAccessibleChildrenManager::invalidateAll( )
     m_aChildrenMap.clear();
 }
 
-rtl::Reference<OAccessibleWrapper>
-OWrappedAccessibleChildrenManager::getAccessibleWrapperFor(const Reference<XAccessible>& _rxKey)
+rtl::Reference<OAccessibleWrapper> OWrappedAccessibleChildrenManager::getAccessibleWrapperFor(
+    const rtl::Reference<comphelper::OAccessible>& rpKey)
 {
-    if( !_rxKey.is() )
+    if (!rpKey.is())
         return {};
 
-    rtl::Reference<comphelper::OAccessible> pKey(
-        dynamic_cast<comphelper::OAccessible*>(_rxKey.get()));
-    assert(pKey && "Accessible is not an OAccessible subclass)");
-
     // do we have this child in the cache?
-    AccessibleMap::const_iterator aPos = m_aChildrenMap.find(pKey);
+    AccessibleMap::const_iterator aPos = m_aChildrenMap.find(rpKey);
     if ( m_aChildrenMap.end() != aPos )
         return aPos->second;
 
     // not found in the cache, and allowed to create
     // -> new wrapper
     rtl::Reference<OAccessibleWrapper> xValue
-        = new OAccessibleWrapper(pKey, m_aOwningAccessible.get());
+        = new OAccessibleWrapper(rpKey, m_aOwningAccessible.get());
 
     // see if we do cache children
     if ( !m_bTransientChildren )
     {
-        m_aChildrenMap.emplace(pKey, xValue);
+        m_aChildrenMap.emplace(rpKey, xValue);
 
         // listen for disposals of inner children - this may happen when the inner context
         // is the owner for the inner children (it will dispose these children, and of course
         // not our wrapper for these children)
-        pKey->addEventListener(this);
+        rpKey->addEventListener(this);
     }
 
     return xValue;
@@ -142,8 +138,14 @@ void OWrappedAccessibleChildrenManager::implTranslateChildEventValue( const Any&
     _rOutValue.clear();
     Reference< XAccessible > xChild;
     if ( _rInValue >>= xChild )
+    {
+        rtl::Reference<comphelper::OAccessible> pChild(
+            dynamic_cast<comphelper::OAccessible*>(xChild.get()));
+        assert(pChild.is() && "Accessible is not an OAccessible subclass)");
+
         _rOutValue <<= css::uno::Reference<css::accessibility::XAccessible>(
-            getAccessibleWrapperFor(xChild));
+            getAccessibleWrapperFor(pChild));
+    }
 }
 
 
