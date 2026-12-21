@@ -2035,6 +2035,25 @@ namespace mark
         sw::CalcBreaks(Breaks, rPaM);
         return !Breaks.empty();
     }
+
+    bool IsFieldmarkOverlapInParagraphs(SwPaM const& rPaM)
+    {
+        SwPaM temp(rPaM, nullptr);
+        if (!temp.HasMark())
+        {
+            temp.SetMark();
+        }
+        auto [pTmpStt, pTmpEnd] = temp.StartEnd(); // SwPosition*
+        if (SwTextNode* const pNode = pTmpStt->GetNode().GetTextNode())
+        { // rPaM may not have nContent set but IsFieldmarkOverlap requires it
+            pTmpStt->AssignStartIndex(*pNode);
+        }
+        if (SwTextNode* const pNode = pTmpEnd->GetNode().GetTextNode())
+        {
+            pTmpEnd->AssignEndIndex(*pNode);
+        }
+        return IsFieldmarkOverlap(temp);
+    }
 }
 
 DocumentContentOperationsManager::DocumentContentOperationsManager( SwDoc& i_rSwdoc ) : m_rDoc( i_rSwdoc )
@@ -2235,26 +2254,10 @@ bool DocumentContentOperationsManager::DelFullPara( SwPaM& rPam )
         return false;
     }
 
-    {
-        SwPaM temp(rPam, nullptr);
-        if (!temp.HasMark())
-        {
-            temp.SetMark();
-        }
-        auto [pTmpStt, pTmpEnd] = temp.StartEnd(); // SwPosition*
-        if (SwTextNode* const pNode = pTmpStt->GetNode().GetTextNode())
-        { // rPam may not have nContent set but IsFieldmarkOverlap requires it
-            pTmpStt->AssignStartIndex(*pNode);
-        }
-        if (SwTextNode* const pNode = pTmpEnd->GetNode().GetTextNode())
-        {
-            pTmpEnd->AssignEndIndex(*pNode);
-        }
-        if (sw::mark::IsFieldmarkOverlap(temp))
-        {   // a bit of a problem: we want to completely remove the nodes
-            // but then how can the CH_TXT_ATR survive?
-            return false;
-        }
+    if (sw::mark::IsFieldmarkOverlapInParagraphs(rPam))
+    {   // a bit of a problem: we want to completely remove the nodes
+        // but then how can the CH_TXT_ATR survive?
+        return false;
     }
 
     // Move hard page breaks to the following Node.

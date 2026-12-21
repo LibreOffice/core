@@ -29,6 +29,7 @@
 #include <IDocumentStylePoolAccess.hxx>
 #include <pam.hxx>
 #include <ndtxt.hxx>
+#include <bookmark.hxx>
 #include <poolfmt.hxx>
 #include <UndoCore.hxx>
 #include <UndoRedline.hxx>
@@ -2174,6 +2175,9 @@ bool SwDoc::MoveParagraphImpl(SwPaM& rPam, SwNodeOffset const nOffset,
         if( pTmp1 != pTmp2 )
             return false; // The "end" notes are in different sections
     }
+
+    if (sw::mark::IsFieldmarkOverlapInParagraphs(rPam))
+        return false;
 
     // Test for Redlining - Can the Selection be moved at all, actually?
     if( !getIDocumentRedlineAccess().IsIgnoreRedline() )

@@ -32,6 +32,9 @@ namespace sw::mark {
 
         /// check if rPaM is valid range of new fieldmark
         bool IsFieldmarkOverlap(SwPaM const& rPaM);
+
+        /// check if the whole paragraphs from the start to the end of rPaM hold part of a fieldmark
+        bool IsFieldmarkOverlapInParagraphs(SwPaM const& rPaM);
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
