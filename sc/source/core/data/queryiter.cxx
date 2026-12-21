@@ -461,6 +461,9 @@ bool ScQueryCellIteratorBase< accessType, queryType >::BinarySearch( SCCOLROW co
     nCol = maParam.bByRow ? col_row : maParam.nCol1;
     nRow = maParam.bByRow ? maParam.nRow1 : col_row;
 
+    // The columns right of the allocated ones have no cells, so a search along a row ends at
+    // the last allocated column.
+    const SCCOL nLastCol = rDoc.ClampToAllocatedColumns(nTab, maParam.nCol2);
     if (maParam.bByRow)
     {
         if (nCol >= rDoc.maTabs[nTab]->GetAllocatedColumnsCount())
@@ -468,7 +471,7 @@ bool ScQueryCellIteratorBase< accessType, queryType >::BinarySearch( SCCOLROW co
     }
     else
     {
-        if (maParam.nCol2 >= rDoc.maTabs[nTab]->GetAllocatedColumnsCount())
+        if (nCol > nLastCol)
             return false;
     }
 
@@ -530,7 +533,7 @@ bool ScQueryCellIteratorBase< accessType, queryType >::BinarySearch( SCCOLROW co
     else
     {
         bool bNonEmpty = false;
-        while (nCol != maParam.nCol2 && !bNonEmpty)
+        while (nCol != nLastCol && !bNonEmpty)
         {
             if (maParam.nCol1 != nCol)
                 pCol = &(rDoc.maTabs[nTab])->aCol[nCol];
@@ -558,7 +561,7 @@ bool ScQueryCellIteratorBase< accessType, queryType >::BinarySearch( SCCOLROW co
         else
         {
             bool bSkipped = false;
-            while (nCol != maParam.nCol2 && !bSkipped)
+            while (nCol != nLastCol && !bSkipped)
             {
                 if (maParam.nCol1 != nCol)
                     pCol = &(rDoc.maTabs[nTab])->aCol[nCol];
@@ -868,7 +871,7 @@ bool ScQueryCellIteratorBase< accessType, queryType >::BinarySearch( SCCOLROW co
         {
             nCol = maParam.nCol2 + 1;
             // Set current position to the last possible col.
-            pCol = &(rDoc.maTabs[nTab])->aCol[maParam.nCol2];
+            pCol = &(rDoc.maTabs[nTab])->aCol[nLastCol];
             maCurPos.first = pCol->maCells.end();
             --maCurPos.first;
             maCurPos.second = maCurPos.first->size - 1;
