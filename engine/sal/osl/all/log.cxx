@@ -385,8 +385,12 @@ void sal_detail_log(
         }
         else {
 #ifdef _WIN32
-            // write to Windows debugger console, too
-            OutputDebugStringA(s.str().c_str());
+            // write to Windows debugger console, too, unless stderr goes to a
+            // pipe: the program that reads the pipe shows the output itself,
+            // and it may pass it to the debugger, which would then show each
+            // line twice
+            if (GetFileType(GetStdHandle(STD_ERROR_HANDLE)) != FILE_TYPE_PIPE)
+                OutputDebugStringA(s.str().c_str());
 #endif
             std::fputs(s.str().c_str(), stderr);
             std::fflush(stderr);

@@ -13,6 +13,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <cwchar>
@@ -36,6 +37,8 @@
 #include <appmodel.h>
 #include <commctrl.h>
 #include <dwmapi.h>
+#include <fcntl.h>
+#include <io.h>
 #include <ole2.h>
 #include <shellapi.h>
 #include <shlobj.h>
@@ -11322,8 +11325,76 @@ static bool tryForwardToExistingInstance()
     return true;
 }
 
+// A program with windows has no standard output and no standard error unless the program that
+// starts it gives it some, and the output window of a debugger shows only what is passed to
+// OutputDebugString(). So under a debugger, with no standard error, standard output and standard
+// error both go to a pipe, and a thread passes each line that it reads from the pipe to
+// OutputDebugString(). The debugger then shows what the libraries of the engine print.
+static void showStandardOutputInDebugger()
+{
+    if (!IsDebuggerPresent())
+        return;
+    const HANDLE standardError = GetStdHandle(STD_ERROR_HANDLE);
+    if (standardError != nullptr && standardError != INVALID_HANDLE_VALUE)
+        return;
+
+    HANDLE readEnd;
+    HANDLE writeEnd;
+    if (!CreatePipe(&readEnd, &writeEnd, nullptr, 0))
+        return;
+
+    // The file descriptor owns writeEnd and stays open for the life of the process.
+    const int writeDescriptor = _open_osfhandle(reinterpret_cast<intptr_t>(writeEnd), 0);
+    if (writeDescriptor == -1)
+    {
+        CloseHandle(readEnd);
+        CloseHandle(writeEnd);
+        return;
+    }
+
+    for (FILE* stream : { stdout, stderr })
+    {
+        // The stream has no file descriptor. Opening NUL gives it one, which then becomes a copy
+        // of the write end of the pipe.
+        FILE* reopened;
+        if (freopen_s(&reopened, "NUL", "w", stream) != 0)
+            continue;
+        _dup2(writeDescriptor, _fileno(stream));
+        setvbuf(stream, nullptr, _IONBF, 0);
+    }
+    SetStdHandle(STD_OUTPUT_HANDLE, writeEnd);
+    SetStdHandle(STD_ERROR_HANDLE, writeEnd);
+
+    std::thread(
+        [readEnd]
+        {
+            std::string line;
+            char buffer[4096];
+            DWORD count;
+            while (ReadFile(readEnd, buffer, sizeof(buffer), &count, nullptr) && count > 0)
+            {
+                for (DWORD i = 0; i < count; ++i)
+                {
+                    // The streams are in text mode and write each newline as CR LF.
+                    if (buffer[i] == '\r')
+                        continue;
+                    line += buffer[i];
+                    if (buffer[i] == '\n')
+                    {
+                        OutputDebugStringA(line.c_str());
+                        line.clear();
+                    }
+                }
+            }
+        })
+        .detach();
+}
+
 int APIENTRY wWinMain(HINSTANCE hInstance, HINSTANCE, PWSTR, int showWindowMode)
 {
+    // Before anything prints.
+    showStandardOutputInDebugger();
+
     appInstance = hInstance;
     appShowMode = showWindowMode;
 
