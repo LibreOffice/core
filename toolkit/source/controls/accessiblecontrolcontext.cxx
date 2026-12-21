@@ -236,8 +236,8 @@ awt::Rectangle OAccessibleControlContext::implGetBounds()
     return aBounds;
 }
 
-Reference<XAccessible>
-    SAL_CALL OAccessibleControlContext::getAccessibleAtPoint(const awt::Point& /* _rPoint */)
+rtl::Reference<comphelper::OAccessible>
+OAccessibleControlContext::GetAccessibleAtPoint(const awt::Point& /* _rPoint */)
 {
     // no children at all
     return nullptr;

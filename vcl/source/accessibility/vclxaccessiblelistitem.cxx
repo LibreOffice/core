@@ -233,9 +233,10 @@ Locale SAL_CALL VCLXAccessibleListItem::getLocale(  )
 
 // XAccessibleComponent
 
-Reference< XAccessible > SAL_CALL VCLXAccessibleListItem::getAccessibleAtPoint( const awt::Point& )
+rtl::Reference<comphelper::OAccessible>
+VCLXAccessibleListItem::GetAccessibleAtPoint(const awt::Point&)
 {
-    return Reference< XAccessible >();
+    return {};
 }
 
 void SAL_CALL VCLXAccessibleListItem::grabFocus(  )

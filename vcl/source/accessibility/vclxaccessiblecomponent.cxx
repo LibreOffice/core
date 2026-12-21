@@ -601,7 +601,8 @@ lang::Locale VCLXAccessibleComponent::getLocale()
     return Application::GetSettings().GetLanguageTag().getLocale();
 }
 
-uno::Reference< accessibility::XAccessible > VCLXAccessibleComponent::getAccessibleAtPoint( const awt::Point& rPoint )
+rtl::Reference<comphelper::OAccessible>
+VCLXAccessibleComponent::GetAccessibleAtPoint(const awt::Point& rPoint)
 {
     OExternalLockGuard aGuard( this );
 

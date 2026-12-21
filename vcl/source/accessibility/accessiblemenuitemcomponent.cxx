@@ -354,15 +354,12 @@ Locale OAccessibleMenuItemComponent::getLocale(  )
     return Application::GetSettings().GetLanguageTag().getLocale();
 }
 
-
-// XAccessibleComponent
-
-
-Reference< XAccessible > OAccessibleMenuItemComponent::getAccessibleAtPoint( const awt::Point& )
+rtl::Reference<comphelper::OAccessible>
+OAccessibleMenuItemComponent::GetAccessibleAtPoint(const awt::Point&)
 {
     OExternalLockGuard aGuard( this );
 
-    return Reference< XAccessible >();
+    return {};
 }
 
 

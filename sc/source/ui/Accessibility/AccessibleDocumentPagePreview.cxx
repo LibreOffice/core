@@ -1242,9 +1242,8 @@ void ScAccessibleDocumentPagePreview::Notify( SfxBroadcaster& rBC, const SfxHint
     ScAccessibleDocumentBase::Notify(rBC, rHint);
 }
 
-//=====  XAccessibleComponent  ============================================
-
-uno::Reference< XAccessible > SAL_CALL ScAccessibleDocumentPagePreview::getAccessibleAtPoint( const awt::Point& rPoint )
+rtl::Reference<comphelper::OAccessible>
+ScAccessibleDocumentPagePreview::GetAccessibleAtPoint(const awt::Point& rPoint)
 {
     rtl::Reference<comphelper::OAccessible> pAccessible;
     if (containsPoint(rPoint))

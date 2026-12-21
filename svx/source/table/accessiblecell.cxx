@@ -215,7 +215,8 @@ sal_Int64 SAL_CALL AccessibleCell::getAccessibleStateSet()
     the already instantiated children and only if no match is found
     instantiate the remaining ones.
 */
-Reference<XAccessible > SAL_CALL  AccessibleCell::getAccessibleAtPoint ( const css::awt::Point& aPoint)
+rtl::Reference<comphelper::OAccessible>
+AccessibleCell::GetAccessibleAtPoint(const css::awt::Point& aPoint)
 {
     SolarMutexGuard aSolarGuard;
     ::osl::MutexGuard aGuard (m_aMutex);
@@ -235,7 +236,7 @@ Reference<XAccessible > SAL_CALL  AccessibleCell::getAccessibleAtPoint ( const c
 
     // Have not found a child under the given point.  Returning empty
     // reference to indicate this.
-    return uno::Reference<XAccessible>();
+    return {};
 }
 
 

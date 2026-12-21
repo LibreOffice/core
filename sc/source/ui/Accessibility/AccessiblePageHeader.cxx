@@ -130,9 +130,8 @@ void ScAccessiblePageHeader::Notify( SfxBroadcaster& rBC, const SfxHint& rHint )
     ScAccessibleContextBase::Notify(rBC, rHint);
 }
 
-//=====  XAccessibleComponent  ============================================
-
-uno::Reference< XAccessible > SAL_CALL ScAccessiblePageHeader::getAccessibleAtPoint( const awt::Point& aPoint )
+rtl::Reference<comphelper::OAccessible>
+ScAccessiblePageHeader::GetAccessibleAtPoint(const awt::Point& aPoint)
 {
     rtl::Reference<ScAccessiblePageHeaderArea> pRet;
 

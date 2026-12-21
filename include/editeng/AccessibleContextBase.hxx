@@ -174,8 +174,8 @@ public:
 
     /** The default implementation returns an empty reference.
     */
-    virtual css::uno::Reference<css::accessibility::XAccessible>
-        SAL_CALL getAccessibleAtPoint(const css::awt::Point& aPoint) override;
+    virtual rtl::Reference<comphelper::OAccessible>
+    GetAccessibleAtPoint(const css::awt::Point& aPoint) override;
 
     /** The default implementation does nothing.
     */

@@ -135,8 +135,8 @@ sal_Int64 AccFrameSelector::getAccessibleStateSet(  )
     return nStateSet;
 }
 
-Reference< XAccessible > AccFrameSelector::getAccessibleAtPoint(
-    const css::awt::Point& aPt )
+rtl::Reference<comphelper::OAccessible>
+AccFrameSelector::GetAccessibleAtPoint(const css::awt::Point& aPt)
 {
     SolarMutexGuard aGuard;
     IsValid();
@@ -297,8 +297,8 @@ sal_Int64 AccFrameSelectorChild::getAccessibleStateSet(  )
     return nStateSet;
 }
 
-Reference< XAccessible > AccFrameSelectorChild::getAccessibleAtPoint(
-    const css::awt::Point& aPt )
+rtl::Reference<comphelper::OAccessible>
+AccFrameSelectorChild::GetAccessibleAtPoint(const css::awt::Point& aPt)
 {
     SolarMutexGuard aGuard;
     IsValid();

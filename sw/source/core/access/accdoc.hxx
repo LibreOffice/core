@@ -66,9 +66,8 @@ public:
     virtual css::awt::Rectangle implGetBounds() override;
 
     // XAccessibleComponent
-    virtual css::uno::Reference<
-        css::accessibility::XAccessible > SAL_CALL getAccessibleAtPoint(
-                const css::awt::Point& aPoint ) override;
+    virtual rtl::Reference<comphelper::OAccessible>
+    GetAccessibleAtPoint(const css::awt::Point& aPoint) override;
 
     virtual css::awt::Point SAL_CALL getLocationOnScreen() override;
 };

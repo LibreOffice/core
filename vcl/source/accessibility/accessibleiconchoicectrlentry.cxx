@@ -260,11 +260,10 @@ Locale SAL_CALL AccessibleIconChoiceCtrlEntry::getLocale(  )
     return implGetLocale();
 }
 
-// XAccessibleComponent
-
-Reference< XAccessible > SAL_CALL AccessibleIconChoiceCtrlEntry::getAccessibleAtPoint( const awt::Point& )
+rtl::Reference<comphelper::OAccessible>
+AccessibleIconChoiceCtrlEntry::GetAccessibleAtPoint(const awt::Point&)
 {
-    return Reference< XAccessible >();
+    return {};
 }
 
 awt::Point SAL_CALL AccessibleIconChoiceCtrlEntry::getLocationOnScreen(  )

@@ -68,13 +68,17 @@ public:
 
     virtual rtl::Reference<comphelper::OAccessible> GetAccessibleParent() = 0;
     virtual rtl::Reference<comphelper::OAccessible> GetAccessibleChild(sal_Int64 nIndex) = 0;
+    virtual rtl::Reference<comphelper::OAccessible>
+    GetAccessibleAtPoint(const css::awt::Point& rPoint) = 0;
     virtual rtl::Reference<AccessibleRelationSetHelper> GetAccessibleRelationSet();
 
-    // XAccessibleContext methods, implemented using the above getters
+    // XAccessibleContext/XAccessibleComponent methods, implemented using the above getters
     virtual css::uno::Reference<css::accessibility::XAccessible>
         SAL_CALL getAccessibleChild(sal_Int64 i) override final;
     virtual css::uno::Reference<css::accessibility::XAccessible>
         SAL_CALL getAccessibleParent() override final;
+    virtual css::uno::Reference<css::accessibility::XAccessible>
+        SAL_CALL getAccessibleAtPoint(const css::awt::Point& aPoint) override final;
     virtual css::uno::Reference<css::accessibility::XAccessibleRelationSet>
         SAL_CALL getAccessibleRelationSet() override final;
 

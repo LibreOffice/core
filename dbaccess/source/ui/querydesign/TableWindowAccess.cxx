@@ -154,8 +154,8 @@ rtl::Reference<AccessibleRelationSetHelper> OTableWindowAccess::GetAccessibleRel
     return pRelationSet;
 }
 
-// XAccessibleComponent
-Reference<XAccessible> SAL_CALL OTableWindowAccess::getAccessibleAtPoint(const awt::Point& _aPoint)
+rtl::Reference<comphelper::OAccessible>
+OTableWindowAccess::GetAccessibleAtPoint(const awt::Point& _aPoint)
 {
     ::osl::MutexGuard aGuard(m_aMutex);
     rtl::Reference<comphelper::OAccessible> pRet;

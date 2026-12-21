@@ -178,10 +178,8 @@ lang::Locale SAL_CALL AccessibleSlideSorterObject::getLocale()
     throw IllegalAccessibleComponentStateException();
 }
 
-//===== XAccessibleComponent ==================================================
-
-Reference<XAccessible> SAL_CALL
-    AccessibleSlideSorterObject::getAccessibleAtPoint(const awt::Point& )
+rtl::Reference<comphelper::OAccessible>
+AccessibleSlideSorterObject::GetAccessibleAtPoint(const awt::Point&)
 {
     return nullptr;
 }

@@ -272,8 +272,8 @@ lang::Locale SAL_CALL AccessibleSlideSorterView::getLocale()
 
 //===== XAccessibleComponent ==================================================
 
-Reference<XAccessible> SAL_CALL
-    AccessibleSlideSorterView::getAccessibleAtPoint (const awt::Point& aPoint)
+rtl::Reference<comphelper::OAccessible>
+AccessibleSlideSorterView::GetAccessibleAtPoint(const awt::Point& aPoint)
 {
     ThrowIfDisposed();
     rtl::Reference<AccessibleSlideSorterObject> pAccessible;

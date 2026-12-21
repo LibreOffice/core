@@ -706,8 +706,8 @@ lang::Locale SAL_CALL SwAccessibleContext::getLocale()
 
 css::awt::Rectangle SwAccessibleContext::implGetBounds() { return getBoundsImpl(true); }
 
-uno::Reference< XAccessible > SAL_CALL SwAccessibleContext::getAccessibleAtPoint(
-                const awt::Point& aPoint )
+rtl::Reference<comphelper::OAccessible>
+SwAccessibleContext::GetAccessibleAtPoint(const awt::Point& aPoint)
 {
     SolarMutexGuard aGuard;
 

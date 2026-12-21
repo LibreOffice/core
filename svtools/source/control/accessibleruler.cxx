@@ -47,12 +47,12 @@ SvtRulerAccessible::SvtRulerAccessible(const rtl::Reference<comphelper::OAccessi
 
 //=====  XAccessibleComponent  ================================================
 
-uno::Reference< XAccessible > SAL_CALL SvtRulerAccessible::getAccessibleAtPoint( const awt::Point& )
+rtl::Reference<comphelper::OAccessible> SvtRulerAccessible::GetAccessibleAtPoint(const awt::Point&)
 {
     SolarMutexGuard aSolarGuard;
     ensureAlive();
 
-    return uno::Reference< XAccessible >();
+    return {};
 }
 
 //=====  XAccessibleContext  ==================================================

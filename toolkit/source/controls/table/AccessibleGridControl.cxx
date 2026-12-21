@@ -126,11 +126,8 @@ sal_Int16 SAL_CALL AccessibleGridControl::getAccessibleRole()
     return AccessibleRole::PANEL;
 }
 
-
-// css::accessibility::XAccessibleComponent -------------------------------------------------------
-
-css::uno::Reference< css::accessibility::XAccessible > SAL_CALL
-AccessibleGridControl::getAccessibleAtPoint( const awt::Point& rPoint )
+rtl::Reference<comphelper::OAccessible>
+AccessibleGridControl::GetAccessibleAtPoint(const awt::Point& rPoint)
 {
     SolarMutexGuard aSolarGuard;
     ensureAlive();

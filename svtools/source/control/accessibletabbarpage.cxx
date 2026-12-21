@@ -273,13 +273,10 @@ Locale AccessibleTabBarPage::getLocale(  )
     return Application::GetSettings().GetLanguageTag().getLocale();
 }
 
-
-// XAccessibleComponent
-
-
-Reference< XAccessible > AccessibleTabBarPage::getAccessibleAtPoint( const awt::Point& )
+rtl::Reference<comphelper::OAccessible>
+AccessibleTabBarPage::GetAccessibleAtPoint(const awt::Point&)
 {
-    return Reference< XAccessible >();
+    return {};
 }
 
 

@@ -91,8 +91,8 @@ sal_Int16 VCLXAccessibleMenu::getAccessibleRole(  )
 
 // XAccessibleComponent
 
-
-Reference< XAccessible > VCLXAccessibleMenu::getAccessibleAtPoint( const awt::Point& rPoint )
+rtl::Reference<comphelper::OAccessible>
+VCLXAccessibleMenu::GetAccessibleAtPoint(const awt::Point& rPoint)
 {
     OExternalLockGuard aGuard( this );
 

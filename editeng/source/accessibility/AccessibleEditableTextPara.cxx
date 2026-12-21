@@ -795,7 +795,8 @@ lang::Locale SAL_CALL AccessibleEditableTextPara::getLocale()
 
 // XAccessibleComponent
 
-uno::Reference< XAccessible > SAL_CALL AccessibleEditableTextPara::getAccessibleAtPoint( const awt::Point& _aPoint )
+rtl::Reference<comphelper::OAccessible>
+AccessibleEditableTextPara::GetAccessibleAtPoint(const awt::Point& _aPoint)
 {
     SolarMutexGuard aGuard;
 
@@ -820,12 +821,12 @@ uno::Reference< XAccessible > SAL_CALL AccessibleEditableTextPara::getAccessible
             tools::Rectangle aRect = aBulletInfo.aBounds;
 
             if( aRect.Contains( aLogPoint ) )
-                return getAccessibleChild(0);
+                return GetAccessibleChild(0);
         }
     }
 
     // no children at all, or none at given position
-    return uno::Reference< XAccessible >();
+    return {};
 }
 
 awt::Rectangle AccessibleEditableTextPara::implGetBounds()

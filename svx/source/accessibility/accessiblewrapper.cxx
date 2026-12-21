@@ -388,12 +388,13 @@ sal_Int64 SAL_CALL OAccessibleWrapper::getAccessibleStateSet()
 
 Locale SAL_CALL OAccessibleWrapper::getLocale() { return m_pInnerAccessible->getLocale(); }
 
-css::uno::Reference<css::accessibility::XAccessible>
-    SAL_CALL OAccessibleWrapper::getAccessibleAtPoint(const css::awt::Point& rPoint)
+rtl::Reference<comphelper::OAccessible>
+OAccessibleWrapper::GetAccessibleAtPoint(const css::awt::Point& rPoint)
 {
-    css::uno::Reference<XAccessible> xAccAtPoint = m_pInnerAccessible->getAccessibleAtPoint(rPoint);
-    if (xAccAtPoint.is())
-        return m_xChildMapper->getAccessibleWrapperFor(xAccAtPoint);
+    rtl::Reference<comphelper::OAccessible> pAccAtPoint
+        = m_pInnerAccessible->GetAccessibleAtPoint(rPoint);
+    if (pAccAtPoint.is())
+        return m_xChildMapper->getAccessibleWrapperFor(pAccAtPoint);
 
     return {};
 }

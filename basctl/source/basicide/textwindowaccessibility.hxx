@@ -168,8 +168,8 @@ private:
 
     virtual css::lang::Locale SAL_CALL getLocale() override;
 
-    virtual css::uno::Reference< css::accessibility::XAccessible > SAL_CALL
-    getAccessibleAtPoint(css::awt::Point const & rPoint) override;
+    rtl::Reference<comphelper::OAccessible>
+    GetAccessibleAtPoint(css::awt::Point const& rPoint) override;
 
     virtual void SAL_CALL grabFocus() override;
 
@@ -411,8 +411,8 @@ private:
 
     virtual ::sal_Int16 SAL_CALL getAccessibleRole() override;
 
-    virtual css::uno::Reference< css::accessibility::XAccessible >
-    SAL_CALL getAccessibleAtPoint(css::awt::Point const & rPoint) override;
+    virtual rtl::Reference<comphelper::OAccessible>
+    GetAccessibleAtPoint(css::awt::Point const& rPoint) override;
 
     virtual void FillAccessibleStateSet( sal_Int64& rStateSet ) override;
     virtual void FillAccessibleRelationSet( AccessibleRelationSetHelper& rRelationSet ) override;

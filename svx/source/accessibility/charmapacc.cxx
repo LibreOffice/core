@@ -213,8 +213,8 @@ sal_Int64 SAL_CALL SvxShowCharSetAcc::getAccessibleStateSet()
     return nStateSet;
 }
 
-
-uno::Reference< css::accessibility::XAccessible > SAL_CALL SvxShowCharSetAcc::getAccessibleAtPoint( const awt::Point& aPoint )
+rtl::Reference<comphelper::OAccessible>
+SvxShowCharSetAcc::GetAccessibleAtPoint(const awt::Point& aPoint)
 {
     OExternalLockGuard aGuard( this );
 
@@ -531,9 +531,10 @@ awt::Rectangle SvxShowCharSetItemAcc::implGetBounds(  )
     return aRet;
 }
 
-uno::Reference< css::accessibility::XAccessible > SAL_CALL SvxShowCharSetItemAcc::getAccessibleAtPoint( const awt::Point& /*aPoint*/ )
+rtl::Reference<comphelper::OAccessible>
+SvxShowCharSetItemAcc::GetAccessibleAtPoint(const awt::Point& /*aPoint*/)
 {
-    return uno::Reference< css::accessibility::XAccessible >();
+    return {};
 }
 
 sal_Int32 SAL_CALL SvxShowCharSetAcc::getForeground(  )

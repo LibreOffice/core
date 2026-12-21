@@ -91,7 +91,7 @@ void SmGraphicAccessible::LaunchEvent(
     NotifyAccessibleEvent(nAccessibleEventId, rOldVal, rNewVal);
 }
 
-uno::Reference<XAccessible> SAL_CALL SmGraphicAccessible::getAccessibleAtPoint(const awt::Point&)
+rtl::Reference<comphelper::OAccessible> SmGraphicAccessible::GetAccessibleAtPoint(const awt::Point&)
 {
     SolarMutexGuard aGuard;
     return nullptr;

@@ -57,7 +57,8 @@ public:
     rtl::Reference<comphelper::OAccessible> GetAccessibleChild(sal_Int64 i) override;
 
     // XAccessibleComponent
-    virtual css::uno::Reference< css::accessibility::XAccessible > SAL_CALL getAccessibleAtPoint( const css::awt::Point& aPoint ) override;
+    rtl::Reference<comphelper::OAccessible>
+    GetAccessibleAtPoint(const css::awt::Point& aPoint) override;
 };
 
 

@@ -100,10 +100,10 @@ rtl::Reference<AccessibleRelationSetHelper> OConnectionLineAccess::GetAccessible
 }
 
 // XAccessibleComponent
-Reference<XAccessible>
-    SAL_CALL OConnectionLineAccess::getAccessibleAtPoint(const awt::Point& /*_aPoint*/)
+rtl::Reference<comphelper::OAccessible>
+OConnectionLineAccess::GetAccessibleAtPoint(const awt::Point& /*_aPoint*/)
 {
-    return Reference<XAccessible>();
+    return {};
 }
 
 awt::Rectangle OConnectionLineAccess::implGetBounds()

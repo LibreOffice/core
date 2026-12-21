@@ -198,8 +198,7 @@ css::lang::Locale SAL_CALL Paragraph::getLocale()
 }
 
 // virtual
-css::uno::Reference< css::accessibility::XAccessible > SAL_CALL
-Paragraph::getAccessibleAtPoint(css::awt::Point const &)
+rtl::Reference<comphelper::OAccessible> Paragraph::GetAccessibleAtPoint(css::awt::Point const&)
 {
     ensureAlive();
     return nullptr;
@@ -1206,9 +1205,8 @@ rtl::Reference<comphelper::OAccessible> Document::GetAccessibleChild(sal_Int64 i
     return css::accessibility::AccessibleRole::TEXT_FRAME;
 }
 
-// virtual
-css::uno::Reference< css::accessibility::XAccessible > SAL_CALL
-Document::getAccessibleAtPoint(css::awt::Point const & rPoint)
+rtl::Reference<comphelper::OAccessible>
+Document::GetAccessibleAtPoint(css::awt::Point const& rPoint)
 {
     ::comphelper::OExternalLockGuard aGuard(this);
     if (rPoint.X >= 0

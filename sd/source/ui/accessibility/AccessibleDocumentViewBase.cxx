@@ -238,15 +238,12 @@ AccessibleDocumentViewBase::GetAccessibleChild(sal_Int64 nIndex)
     throw lang::IndexOutOfBoundsException ( "no child with index " + OUString::number(nIndex) );
 }
 
-//=====  XAccessibleComponent  ================================================
-
 /** Iterate over all children and test whether the specified point lies
     within one of their bounding boxes.  Return the first child for which
     this is true.
 */
-uno::Reference<XAccessible > SAL_CALL
-    AccessibleDocumentViewBase::getAccessibleAtPoint (
-        const awt::Point& aPoint)
+rtl::Reference<comphelper::OAccessible>
+AccessibleDocumentViewBase::GetAccessibleAtPoint(const awt::Point& aPoint)
 {
     ensureAlive();
 

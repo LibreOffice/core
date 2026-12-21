@@ -349,15 +349,12 @@ Locale AccessibleDialogControlShape::getLocale(  )
     return Application::GetSettings().GetLanguageTag().getLocale();
 }
 
-
-// XAccessibleComponent
-
-
-Reference< XAccessible > AccessibleDialogControlShape::getAccessibleAtPoint( const awt::Point& )
+rtl::Reference<comphelper::OAccessible>
+AccessibleDialogControlShape::GetAccessibleAtPoint(const awt::Point&)
 {
     OExternalLockGuard aGuard( this );
 
-    return Reference< XAccessible >();
+    return {};
 }
 
 

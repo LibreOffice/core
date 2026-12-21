@@ -119,10 +119,11 @@ lang::Locale SAL_CALL AccessibleImageBullet::getLocale()
     return LanguageTag(GetTextForwarder().GetLanguage( GetParagraphIndex(), 0 )).getLocale();
 }
 
-uno::Reference< XAccessible > SAL_CALL AccessibleImageBullet::getAccessibleAtPoint( const awt::Point& /*aPoint*/ )
+rtl::Reference<comphelper::OAccessible>
+AccessibleImageBullet::GetAccessibleAtPoint(const awt::Point&)
 {
     // as we have no children, empty reference
-    return uno::Reference< XAccessible >();
+    return {};
 }
 
 awt::Rectangle AccessibleImageBullet::implGetBounds(  )

@@ -69,8 +69,8 @@ sal_Int64 SAL_CALL AccessibleBrowseBoxTable::getAccessibleIndexInParent()
 
 // XAccessibleComponent -------------------------------------------------------
 
-Reference< XAccessible > SAL_CALL
-AccessibleBrowseBoxTable::getAccessibleAtPoint( const awt::Point& rPoint )
+rtl::Reference<comphelper::OAccessible>
+AccessibleBrowseBoxTable::GetAccessibleAtPoint(const awt::Point& rPoint)
 {
     SolarMethodGuard aGuard(getMutex());
     ensureIsAlive();

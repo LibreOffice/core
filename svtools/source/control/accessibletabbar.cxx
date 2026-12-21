@@ -297,8 +297,8 @@ Locale AccessibleTabBar::getLocale(  )
     return Application::GetSettings().GetLanguageTag().getLocale();
 }
 
-// XAccessibleComponent
-Reference< XAccessible > AccessibleTabBar::getAccessibleAtPoint( const awt::Point& rPoint )
+rtl::Reference<comphelper::OAccessible>
+AccessibleTabBar::GetAccessibleAtPoint(const awt::Point& rPoint)
 {
     OExternalLockGuard aGuard( this );
 

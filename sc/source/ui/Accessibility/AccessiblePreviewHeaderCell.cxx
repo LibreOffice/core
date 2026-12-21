@@ -150,9 +150,8 @@ uno::Any SAL_CALL ScAccessiblePreviewHeaderCell::getMinimumIncrement()
     return uno::Any();
 }
 
-//=====  XAccessibleComponent  ============================================
-
-uno::Reference< XAccessible > SAL_CALL ScAccessiblePreviewHeaderCell::getAccessibleAtPoint( const awt::Point& rPoint )
+rtl::Reference<comphelper::OAccessible>
+ScAccessiblePreviewHeaderCell::GetAccessibleAtPoint(const awt::Point& rPoint)
 {
     rtl::Reference<comphelper::OAccessible> pRet;
     if (containsPoint(rPoint))

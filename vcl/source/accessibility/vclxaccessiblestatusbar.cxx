@@ -280,8 +280,8 @@ rtl::Reference<comphelper::OAccessible> VCLXAccessibleStatusBar::GetAccessibleCh
 
 // XAccessibleComponent
 
-
-Reference< XAccessible > VCLXAccessibleStatusBar::getAccessibleAtPoint( const awt::Point& rPoint )
+rtl::Reference<comphelper::OAccessible>
+VCLXAccessibleStatusBar::GetAccessibleAtPoint(const awt::Point& rPoint)
 {
     OExternalLockGuard aGuard( this );
 

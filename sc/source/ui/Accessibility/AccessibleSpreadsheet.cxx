@@ -989,9 +989,8 @@ sal_Bool SAL_CALL ScAccessibleSpreadsheet::isAccessibleSelected( sal_Int32 nRow,
     return bResult;
 }
 
-    //=====  XAccessibleComponent  ============================================
-
-uno::Reference< XAccessible > SAL_CALL ScAccessibleSpreadsheet::getAccessibleAtPoint(const awt::Point& rPoint)
+rtl::Reference<comphelper::OAccessible>
+ScAccessibleSpreadsheet::GetAccessibleAtPoint(const awt::Point& rPoint)
 {
     if (containsPoint(rPoint))
     {
@@ -1003,7 +1002,11 @@ uno::Reference< XAccessible > SAL_CALL ScAccessibleSpreadsheet::getAccessibleAtP
             SCROW nY;
             mpViewShell->GetViewData().GetPosFromPixel( rPoint.X, rPoint.Y, meSplitPos, nX, nY);
             try {
-                return getAccessibleCellAt(nY, nX);
+                css::uno::Reference<XAccessible> xCell = getAccessibleCellAt(nY, nX);
+                assert((!xCell.is() || dynamic_cast<comphelper::OAccessible*>(xCell.get()))
+                       && "Cell is not an OAccessible");
+                return rtl::Reference<comphelper::OAccessible>(
+                    static_cast<comphelper::OAccessible*>(xCell.get()));
             }
             catch(const css::lang::IndexOutOfBoundsException &)
             {

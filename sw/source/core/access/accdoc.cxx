@@ -247,8 +247,8 @@ css::awt::Point SAL_CALL SwAccessibleDocumentBase::getLocationOnScreen()
     return aLoc;
 }
 
-uno::Reference< XAccessible > SAL_CALL SwAccessibleDocumentBase::getAccessibleAtPoint(
-                const awt::Point& aPoint )
+rtl::Reference<comphelper::OAccessible>
+SwAccessibleDocumentBase::GetAccessibleAtPoint(const awt::Point& aPoint)
 {
     SolarMutexGuard aGuard;
 
@@ -269,7 +269,7 @@ uno::Reference< XAccessible > SAL_CALL SwAccessibleDocumentBase::getAccessibleAt
             return mpChildWin->GetAccessible();
     }
 
-    return SwAccessibleContext::getAccessibleAtPoint( aPoint );
+    return SwAccessibleContext::GetAccessibleAtPoint(aPoint);
 }
 
 // SwAccessibleDocument

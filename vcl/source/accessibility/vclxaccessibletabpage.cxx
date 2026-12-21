@@ -343,8 +343,8 @@ Locale VCLXAccessibleTabPage::getLocale(  )
 
 // XAccessibleComponent
 
-
-Reference< XAccessible > VCLXAccessibleTabPage::getAccessibleAtPoint( const awt::Point& rPoint )
+rtl::Reference<comphelper::OAccessible>
+VCLXAccessibleTabPage::GetAccessibleAtPoint(const awt::Point& rPoint)
 {
     OExternalLockGuard aGuard( this );
 

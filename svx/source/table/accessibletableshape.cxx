@@ -1004,11 +1004,10 @@ Locale SAL_CALL AccessibleTableHeaderShape::getLocale()
     return mpTable->getLocale();
 }
 
-//XAccessibleComponent
-
-Reference< XAccessible > SAL_CALL AccessibleTableHeaderShape::getAccessibleAtPoint ( const css::awt::Point& aPoint)
+rtl::Reference<comphelper::OAccessible>
+AccessibleTableHeaderShape::GetAccessibleAtPoint(const css::awt::Point& aPoint)
 {
-    return mpTable->getAccessibleAtPoint( aPoint );
+    return mpTable->GetAccessibleAtPoint(aPoint);
 }
 
 css::awt::Rectangle AccessibleTableHeaderShape::implGetBounds() { return mpTable->getBounds(); }

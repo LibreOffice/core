@@ -265,7 +265,8 @@ sal_Int16 SAL_CALL AccessibleBrowseBoxBase::getAccessibleRole()
     return nRole;
 }
 
-Reference<XAccessible > SAL_CALL AccessibleBrowseBoxBase::getAccessibleAtPoint( const css::awt::Point& )
+rtl::Reference<comphelper::OAccessible>
+AccessibleBrowseBoxBase::GetAccessibleAtPoint(const css::awt::Point&)
 {
     return nullptr;
 }

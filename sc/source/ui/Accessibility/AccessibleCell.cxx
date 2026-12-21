@@ -117,10 +117,10 @@ css::uno::Sequence< css::uno::Type > SAL_CALL ScAccessibleCell::getTypes()
 
     //=====  XAccessibleComponent  ============================================
 
-uno::Reference< XAccessible > SAL_CALL ScAccessibleCell::getAccessibleAtPoint(
-        const awt::Point& rPoint )
+rtl::Reference<comphelper::OAccessible>
+ScAccessibleCell::GetAccessibleAtPoint(const awt::Point& rPoint)
 {
-    return AccessibleStaticTextBase::getAccessibleAtPoint(rPoint);
+    return AccessibleStaticTextBase::GetAccessibleAtPoint(rPoint);
 }
 
 void SAL_CALL ScAccessibleCell::grabFocus(  )

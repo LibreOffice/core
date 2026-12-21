@@ -1551,10 +1551,8 @@ void SAL_CALL ScAccessibleDocument::selectionChanged( const lang::EventObject& /
         CommitChange(AccessibleEventId::SELECTION_CHANGED, uno::Any(), uno::Any());
 }
 
-    //=====  XAccessibleComponent  ============================================
-
-uno::Reference< XAccessible > SAL_CALL ScAccessibleDocument::getAccessibleAtPoint(
-        const awt::Point& rPoint )
+rtl::Reference<comphelper::OAccessible>
+ScAccessibleDocument::GetAccessibleAtPoint(const awt::Point& rPoint)
 {
     rtl::Reference<comphelper::OAccessible> pAccessible;
     if (containsPoint(rPoint))

@@ -190,7 +190,8 @@ sal_Int16 SAL_CALL AccessibleGridControlBase::getAccessibleRole()
     return nRole;
 }
 
-css::uno::Reference<css::accessibility::XAccessible > SAL_CALL AccessibleGridControlBase::getAccessibleAtPoint( const css::awt::Point& )
+rtl::Reference<comphelper::OAccessible>
+AccessibleGridControlBase::GetAccessibleAtPoint(const css::awt::Point&)
 {
     return nullptr;
 }

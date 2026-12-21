@@ -265,11 +265,10 @@ lang::Locale SAL_CALL AccessibleContextBase::getLocale()
 
 // XAccessibleComponent
 
-uno::Reference<XAccessible > SAL_CALL
-AccessibleContextBase::getAccessibleAtPoint (
-    const awt::Point& /*aPoint*/)
+rtl::Reference<comphelper::OAccessible>
+AccessibleContextBase::GetAccessibleAtPoint(const awt::Point&)
 {
-    return uno::Reference<XAccessible>();
+    return {};
 }
 
 void SAL_CALL AccessibleContextBase::grabFocus()

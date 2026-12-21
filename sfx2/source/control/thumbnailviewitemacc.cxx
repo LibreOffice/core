@@ -178,10 +178,10 @@ lang::Locale SAL_CALL ThumbnailViewItemAcc::getLocale()
     return aRet;
 }
 
-uno::Reference< accessibility::XAccessible > SAL_CALL ThumbnailViewItemAcc::getAccessibleAtPoint( const awt::Point& )
+rtl::Reference<comphelper::OAccessible>
+ThumbnailViewItemAcc::GetAccessibleAtPoint(const awt::Point&)
 {
-    uno::Reference< accessibility::XAccessible > xRet;
-    return xRet;
+    return {};
 }
 
 awt::Rectangle ThumbnailViewItemAcc::implGetBounds()

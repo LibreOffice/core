@@ -207,7 +207,7 @@ lang::Locale SAL_CALL ValueItemAcc::getLocale()
     return aRet;
 }
 
-uno::Reference< accessibility::XAccessible > SAL_CALL ValueItemAcc::getAccessibleAtPoint( const awt::Point& )
+rtl::Reference<comphelper::OAccessible> ValueItemAcc::GetAccessibleAtPoint(const awt::Point&)
 {
     return {};
 }
@@ -453,7 +453,7 @@ lang::Locale SAL_CALL ValueSetAcc::getLocale()
     return aRet;
 }
 
-uno::Reference< accessibility::XAccessible > SAL_CALL ValueSetAcc::getAccessibleAtPoint( const awt::Point& aPoint )
+rtl::Reference<comphelper::OAccessible> ValueSetAcc::GetAccessibleAtPoint(const awt::Point& aPoint)
 {
     ThrowIfDisposed();
     const SolarMutexGuard aSolarGuard;

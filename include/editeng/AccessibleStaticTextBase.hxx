@@ -202,7 +202,8 @@ public:
 
     // child-related methods from XAccessibleComponent
     /// @throws css::uno::RuntimeException
-    virtual css::uno::Reference< css::accessibility::XAccessible > SAL_CALL getAccessibleAtPoint( const css::awt::Point& aPoint );
+    virtual rtl::Reference<comphelper::OAccessible>
+    GetAccessibleAtPoint(const css::awt::Point& aPoint);
 
 protected:
     tools::Rectangle GetParagraphBoundingBox() const;

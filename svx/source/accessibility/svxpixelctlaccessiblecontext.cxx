@@ -121,8 +121,8 @@ sal_Int64 SvxPixelCtlAccessible::getAccessibleStateSet(  )
     return nStateSet;
 }
 
-uno::Reference<XAccessible > SAL_CALL SvxPixelCtlAccessible::getAccessibleAtPoint (
-        const awt::Point& rPoint)
+rtl::Reference<comphelper::OAccessible>
+SvxPixelCtlAccessible::GetAccessibleAtPoint(const awt::Point& rPoint)
 {
     ::osl::MutexGuard   aGuard( m_aMutex );
 
@@ -310,9 +310,10 @@ SvxPixelCtlAccessibleChild::~SvxPixelCtlAccessibleChild()
     ensureDisposed();
 }
 
-uno::Reference< XAccessible > SAL_CALL SvxPixelCtlAccessibleChild::getAccessibleAtPoint( const awt::Point& )
+rtl::Reference<comphelper::OAccessible>
+SvxPixelCtlAccessibleChild::GetAccessibleAtPoint(const awt::Point&)
 {
-    return uno::Reference< XAccessible >();
+    return {};
 }
 
 void SAL_CALL SvxPixelCtlAccessibleChild::grabFocus()

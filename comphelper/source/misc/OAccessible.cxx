@@ -79,6 +79,12 @@ css::uno::Reference<css::accessibility::XAccessible> SAL_CALL OAccessible::getAc
     return GetAccessibleParent();
 }
 
+css::uno::Reference<css::accessibility::XAccessible>
+    SAL_CALL OAccessible::getAccessibleAtPoint(const css::awt::Point& rPoint)
+{
+    return GetAccessibleAtPoint(rPoint);
+}
+
 void SAL_CALL
 OAccessible::addAccessibleEventListener(const Reference<XAccessibleEventListener>& _rxListener)
 {

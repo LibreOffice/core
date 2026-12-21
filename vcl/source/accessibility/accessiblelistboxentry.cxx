@@ -436,9 +436,8 @@ Locale SAL_CALL AccessibleListBoxEntry::getLocale(  )
     return implGetLocale();
 }
 
-// XAccessibleComponent
-
-Reference< XAccessible > SAL_CALL AccessibleListBoxEntry::getAccessibleAtPoint( const awt::Point& _aPoint )
+rtl::Reference<comphelper::OAccessible>
+AccessibleListBoxEntry::GetAccessibleAtPoint(const awt::Point& _aPoint)
 {
     SolarMutexGuard aSolarGuard;
     ::osl::MutexGuard aGuard( m_aMutex );
@@ -447,7 +446,8 @@ Reference< XAccessible > SAL_CALL AccessibleListBoxEntry::getAccessibleAtPoint( 
     SvTreeListEntry* pEntry
         = m_pTreeListBox->GetEntry(vcl::unohelper::ConvertToVCLPoint(_aPoint));
     if ( !pEntry )
-        throw RuntimeException(u"AccessibleListBoxEntry::getAccessibleAtPoint - pEntry cannot be empty!"_ustr);
+        throw RuntimeException(
+            u"AccessibleListBoxEntry::GetAccessibleAtPoint - pEntry cannot be empty!"_ustr);
 
     rtl::Reference<AccessibleListBox> xListBox(m_wListBox);
     assert(xListBox.is());

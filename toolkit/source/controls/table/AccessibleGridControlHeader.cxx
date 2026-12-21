@@ -69,10 +69,8 @@ sal_Int64 SAL_CALL AccessibleGridControlHeader::getAccessibleIndexInParent()
         return 0;
 }
 
-// XAccessibleComponent -------------------------------------------------------
-
-Reference< XAccessible > SAL_CALL
-AccessibleGridControlHeader::getAccessibleAtPoint( const awt::Point& rPoint )
+rtl::Reference<comphelper::OAccessible>
+AccessibleGridControlHeader::GetAccessibleAtPoint(const awt::Point& rPoint)
 {
     SolarMutexGuard aSolarGuard;
 
@@ -82,7 +80,10 @@ AccessibleGridControlHeader::getAccessibleAtPoint( const awt::Point& rPoint )
     sal_Int32 nColumnPos = 0;
     bool bConverted = m_rTable.ConvertPointToCellAddress(nRow, nColumnPos,
                                                          vcl::unohelper::ConvertToVCLPoint(rPoint));
-    return bConverted ? implGetChild( nRow, nColumnPos ) : Reference< XAccessible >();
+    if (bConverted)
+        return implGetChild(nRow, nColumnPos);
+
+    return {};
 }
 
 void SAL_CALL AccessibleGridControlHeader::grabFocus()

@@ -53,11 +53,8 @@ namespace accessibility {
 
     // XAccessibleComponent ---------------------------------------------------
 
-    /** @return
-            The accessible child rendered under the given point.
-    */
-    virtual css::uno::Reference< css::accessibility::XAccessible > SAL_CALL
-    getAccessibleAtPoint( const css::awt::Point& rPoint ) override;
+    virtual rtl::Reference<comphelper::OAccessible>
+    GetAccessibleAtPoint(const css::awt::Point& rPoint) override;
 
     /** Grabs the focus to the Grid Control. */
     virtual void SAL_CALL grabFocus() override;

@@ -100,11 +100,8 @@ public:
         -   getAccessibleAt,
         -   grabFocus. */
 
-    /** @return
-            The accessible child rendered under the given point.
-    */
-    virtual css::uno::Reference< css::accessibility::XAccessible > SAL_CALL
-    getAccessibleAtPoint( const css::awt::Point& rPoint ) override;
+    virtual rtl::Reference<comphelper::OAccessible>
+    GetAccessibleAtPoint(const css::awt::Point& rPoint) override;
 
     // helper methods
 

@@ -515,9 +515,10 @@ sal_Bool VCLXAccessibleToolBoxItem::scrollSubstringTo( sal_Int32, sal_Int32, Acc
 
 // XAccessibleComponent
 
-Reference< XAccessible > SAL_CALL VCLXAccessibleToolBoxItem::getAccessibleAtPoint( const awt::Point& )
+rtl::Reference<comphelper::OAccessible>
+VCLXAccessibleToolBoxItem::GetAccessibleAtPoint(const awt::Point&)
 {
-    return Reference< XAccessible >();
+    return {};
 }
 
 void SAL_CALL VCLXAccessibleToolBoxItem::grabFocus(  )

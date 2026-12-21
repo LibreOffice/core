@@ -569,7 +569,8 @@ rtl::Reference<VCLXAccessibleToolBoxItem> VCLXAccessibleToolBox::GetItemAccessib
     return xChild;
 }
 
-Reference< XAccessible > SAL_CALL VCLXAccessibleToolBox::getAccessibleAtPoint( const awt::Point& _rPoint )
+rtl::Reference<comphelper::OAccessible>
+VCLXAccessibleToolBox::GetAccessibleAtPoint(const awt::Point& _rPoint)
 {
     comphelper::OExternalLockGuard aGuard( this );
 

@@ -272,15 +272,12 @@ Locale VCLXAccessibleStatusBarItem::getLocale(  )
     return Application::GetSettings().GetLanguageTag().getLocale();
 }
 
-
-// XAccessibleComponent
-
-
-Reference< XAccessible > VCLXAccessibleStatusBarItem::getAccessibleAtPoint( const awt::Point& )
+rtl::Reference<comphelper::OAccessible>
+VCLXAccessibleStatusBarItem::GetAccessibleAtPoint(const awt::Point&)
 {
     OExternalLockGuard aGuard( this );
 
-    return Reference< XAccessible >();
+    return {};
 }
 
 

@@ -81,10 +81,8 @@ sal_Int64 SAL_CALL AccessibleGridControlTable::getAccessibleIndexInParent()
         return 2;
 }
 
-// XAccessibleComponent -------------------------------------------------------
-
-Reference< XAccessible > SAL_CALL
-AccessibleGridControlTable::getAccessibleAtPoint( const awt::Point& rPoint )
+rtl::Reference<comphelper::OAccessible>
+AccessibleGridControlTable::GetAccessibleAtPoint(const awt::Point& rPoint)
 {
     SolarMutexGuard aSolarGuard;
 
@@ -96,7 +94,13 @@ AccessibleGridControlTable::getAccessibleAtPoint( const awt::Point& rPoint )
     sal_Int32 nRow = 0;
     sal_Int32 nColumnPos = 0;
     if (m_rTable.ConvertPointToCellAddress(nRow, nColumnPos, aPosInTableControl))
-        return getAccessibleCellAt(nRow, nColumnPos);
+    {
+        css::uno::Reference<XAccessible> xCell = getAccessibleCellAt(nRow, nColumnPos);
+        assert((!xCell.is() || dynamic_cast<comphelper::OAccessible*>(xCell.get()))
+               && "Cell is not an OAccessible");
+        return rtl::Reference<comphelper::OAccessible>(
+            static_cast<comphelper::OAccessible*>(xCell.get()));
+    }
     return nullptr;
 }
 

@@ -132,10 +132,8 @@ void ScAccessibleEditObject::GotFocus()
         mpTextHelper->SetFocus();
 }
 
-    //=====  XAccessibleComponent  ============================================
-
-uno::Reference< XAccessible > SAL_CALL ScAccessibleEditObject::getAccessibleAtPoint(
-        const awt::Point& rPoint )
+rtl::Reference<comphelper::OAccessible>
+ScAccessibleEditObject::GetAccessibleAtPoint(const awt::Point& rPoint)
 {
     if (!containsPoint(rPoint))
         return {};

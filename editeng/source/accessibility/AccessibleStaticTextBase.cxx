@@ -347,10 +347,11 @@ rtl::Reference<comphelper::OAccessible> AccessibleStaticTextBase::GetAccessibleC
     return {};
 }
 
-uno::Reference< XAccessible > AccessibleStaticTextBase::getAccessibleAtPoint( const awt::Point& /*_aPoint*/ )
+rtl::Reference<comphelper::OAccessible>
+AccessibleStaticTextBase::GetAccessibleAtPoint(const awt::Point&)
 {
     // no children at all
-    return uno::Reference< XAccessible >();
+    return {};
 }
 
 // XAccessibleText

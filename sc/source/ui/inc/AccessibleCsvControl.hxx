@@ -49,7 +49,8 @@ public:
     virtual void SAL_CALL disposing() override;
 
     virtual void SAL_CALL grabFocus(  ) override;
-    virtual css::uno::Reference< css::accessibility::XAccessible > SAL_CALL getAccessibleAtPoint( const css::awt::Point& aPoint ) override;
+    virtual rtl::Reference<comphelper::OAccessible>
+    GetAccessibleAtPoint(const css::awt::Point& aPoint) override;
 
     // events -----------------------------------------------------------------
 public:
@@ -223,8 +224,8 @@ public:
 
     virtual rtl::Reference<comphelper::OAccessible> GetAccessibleParent() override;
 
-    /** Returns the cell at the specified point. */
-    virtual css::uno::Reference< css::accessibility::XAccessible > SAL_CALL getAccessibleAtPoint( const css::awt::Point& rPoint ) override;
+    rtl::Reference<comphelper::OAccessible>
+    GetAccessibleAtPoint(const css::awt::Point& rPoint) override;
 
     virtual OUString SAL_CALL getAccessibleDescription(  ) override;
     virtual OUString SAL_CALL getAccessibleName(  ) override;

@@ -139,7 +139,8 @@ lang::Locale SAL_CALL ThumbnailViewAcc::getLocale()
     return aRet;
 }
 
-uno::Reference< accessibility::XAccessible > SAL_CALL ThumbnailViewAcc::getAccessibleAtPoint( const awt::Point& aPoint )
+rtl::Reference<comphelper::OAccessible>
+ThumbnailViewAcc::GetAccessibleAtPoint(const awt::Point& aPoint)
 {
     ThrowIfDisposed();
     const SolarMutexGuard aSolarGuard;

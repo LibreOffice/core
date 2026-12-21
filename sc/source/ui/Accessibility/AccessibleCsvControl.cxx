@@ -85,7 +85,8 @@ void SAL_CALL ScAccessibleCsvControl::disposing()
 
 // XAccessibleComponent -------------------------------------------------------
 
-Reference< XAccessible > SAL_CALL ScAccessibleCsvControl::getAccessibleAtPoint( const css::awt::Point& /* rPoint */ )
+rtl::Reference<comphelper::OAccessible>
+ScAccessibleCsvControl::GetAccessibleAtPoint(const css::awt::Point&)
 {
     ensureAlive();
     return nullptr;
@@ -757,7 +758,8 @@ void ScAccessibleCsvGrid::disposing()
 
 // XAccessibleComponent -------------------------------------------------------
 
-Reference< XAccessible > SAL_CALL ScAccessibleCsvGrid::getAccessibleAtPoint( const css::awt::Point& rPoint )
+rtl::Reference<comphelper::OAccessible>
+ScAccessibleCsvGrid::GetAccessibleAtPoint(const css::awt::Point& rPoint)
 {
     if (!containsPoint(rPoint))
         return {};

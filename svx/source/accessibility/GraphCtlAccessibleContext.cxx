@@ -128,7 +128,8 @@ SvxGraphCtrlAccessibleContext::getAccessible(const SdrObject* pObj)
     return pAccessibleShape;
 }
 
-Reference< XAccessible > SAL_CALL SvxGraphCtrlAccessibleContext::getAccessibleAtPoint( const awt::Point& rPoint )
+rtl::Reference<comphelper::OAccessible>
+SvxGraphCtrlAccessibleContext::GetAccessibleAtPoint(const awt::Point& rPoint)
 {
     ::osl::MutexGuard   aGuard( m_aMutex );
 

@@ -112,14 +112,15 @@ SvxRectCtlAccessibleContext::~SvxRectCtlAccessibleContext()
     ensureDisposed();
 }
 
-Reference< XAccessible > SAL_CALL SvxRectCtlAccessibleContext::getAccessibleAtPoint( const awt::Point& rPoint )
+rtl::Reference<comphelper::OAccessible>
+SvxRectCtlAccessibleContext::GetAccessibleAtPoint(const awt::Point& rPoint)
 {
     ::osl::MutexGuard           aGuard( m_aMutex );
 
     tools::Long nChild = mpRepr ? PointToIndex(mpRepr->GetApproxRPFromPixPt(rPoint)) : NOCHILDSELECTED;
 
     if (nChild != NOCHILDSELECTED)
-        return getAccessibleChild(nChild);
+        return GetAccessibleChild(nChild);
 
     return {};
 }
@@ -406,9 +407,10 @@ SvxRectCtlChildAccessibleContext::~SvxRectCtlChildAccessibleContext()
     ensureDisposed();
 }
 
-Reference< XAccessible > SAL_CALL SvxRectCtlChildAccessibleContext::getAccessibleAtPoint( const awt::Point& /*rPoint*/ )
+rtl::Reference<comphelper::OAccessible>
+SvxRectCtlChildAccessibleContext::GetAccessibleAtPoint(const awt::Point& /*rPoint*/)
 {
-    return Reference< XAccessible >();
+    return {};
 }
 
 void SAL_CALL SvxRectCtlChildAccessibleContext::grabFocus()

@@ -65,8 +65,8 @@ sal_Int64 SAL_CALL AccessibleBrowseBoxHeaderBar::getAccessibleIndexInParent()
 
 // XAccessibleComponent -------------------------------------------------------
 
-Reference< XAccessible > SAL_CALL
-AccessibleBrowseBoxHeaderBar::getAccessibleAtPoint( const awt::Point& rPoint )
+rtl::Reference<comphelper::OAccessible>
+AccessibleBrowseBoxHeaderBar::GetAccessibleAtPoint(const awt::Point& rPoint)
 {
     SolarMethodGuard aGuard(getMutex());
     ensureIsAlive();
@@ -79,7 +79,10 @@ AccessibleBrowseBoxHeaderBar::getAccessibleAtPoint( const awt::Point& rPoint )
               : mpBrowseBox->ConvertPointToColumnHeader(nColumnPos,
                                                         vcl::unohelper::ConvertToVCLPoint(rPoint));
 
-    return bConverted ? implGetChild( nRow, nColumnPos ) : Reference< XAccessible >();
+    if (bConverted)
+        return implGetChild(nRow, nColumnPos);
+
+    return {};
 }
 
 void SAL_CALL AccessibleBrowseBoxHeaderBar::grabFocus()

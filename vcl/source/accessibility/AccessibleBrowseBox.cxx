@@ -108,10 +108,8 @@ AccessibleBrowseBox::GetAccessibleChild(sal_Int64 nChildIndex)
     return pRet;
 }
 
-// css::accessibility::XAccessibleComponent
-
-css::uno::Reference< css::accessibility::XAccessible > SAL_CALL
-AccessibleBrowseBox::getAccessibleAtPoint( const awt::Point& rPoint )
+rtl::Reference<comphelper::OAccessible>
+AccessibleBrowseBox::GetAccessibleAtPoint(const awt::Point& rPoint)
 {
     SolarMethodGuard aGuard(getMutex());
     ensureIsAlive();

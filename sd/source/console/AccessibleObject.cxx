@@ -169,14 +169,11 @@ lang::Locale SAL_CALL
     return css::lang::Locale();
 }
 
-//-----  XAccessibleComponent  ------------------------------------------------
-
-Reference<XAccessible> SAL_CALL
-    AccessibleObject::getAccessibleAtPoint (const awt::Point&)
+rtl::Reference<comphelper::OAccessible> AccessibleObject::GetAccessibleAtPoint(const awt::Point&)
 {
     ensureAlive();
 
-    return Reference<XAccessible>();
+    return {};
 }
 
 awt::Rectangle AccessibleObject::implGetBounds()

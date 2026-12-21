@@ -422,9 +422,8 @@ sal_Int64 SAL_CALL
     the already instantiated children and only if no match is found
     instantiate the remaining ones.
 */
-uno::Reference<XAccessible > SAL_CALL
-    AccessibleShape::getAccessibleAtPoint (
-        const awt::Point& aPoint)
+rtl::Reference<comphelper::OAccessible>
+AccessibleShape::GetAccessibleAtPoint(const awt::Point& aPoint)
 {
     ::osl::MutexGuard aGuard (m_aMutex);
 
@@ -443,7 +442,7 @@ uno::Reference<XAccessible > SAL_CALL
 
     // Have not found a child under the given point.  Returning empty
     // reference to indicate this.
-    return uno::Reference<XAccessible>();
+    return {};
 }
 
 

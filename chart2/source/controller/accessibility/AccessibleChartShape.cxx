@@ -119,12 +119,11 @@ OUString AccessibleChartShape::getAccessibleName()
     return aName;
 }
 
-// ________ XAccessibleComponent ________
-
-Reference< XAccessible > AccessibleChartShape::getAccessibleAtPoint( const awt::Point& aPoint )
+rtl::Reference<comphelper::OAccessible>
+AccessibleChartShape::GetAccessibleAtPoint(const awt::Point& aPoint)
 {
     if ( m_pAccShape.is() )
-        return m_pAccShape->getAccessibleAtPoint(aPoint);
+        return m_pAccShape->GetAccessibleAtPoint(aPoint);
 
     return {};
 }

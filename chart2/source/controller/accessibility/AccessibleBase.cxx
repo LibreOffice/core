@@ -475,9 +475,8 @@ lang::Locale SAL_CALL AccessibleBase::getLocale()
     return Application::GetSettings().GetLanguageTag().getLocale();
 }
 
-// ________ AccessibleBase::XAccessibleComponent ________
-
-Reference< XAccessible > SAL_CALL AccessibleBase::getAccessibleAtPoint( const awt::Point& aPoint )
+rtl::Reference<comphelper::OAccessible>
+AccessibleBase::GetAccessibleAtPoint(const awt::Point& aPoint)
 {
     ensureAlive();
     rtl::Reference< AccessibleBase > aResult;
