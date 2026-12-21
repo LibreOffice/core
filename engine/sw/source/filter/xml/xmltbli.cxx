@@ -805,7 +805,7 @@ SwXMLTableRowContext_Impl::SwXMLTableRowContext_Impl( SwXMLImport& rImport,
             case XML_ELEMENT(TABLE, XML_STYLE_NAME):
                 aStyleName = aIter.toString();
                 break;
-            case XML_ELEMENT(STYLE,  XML_NUMBER_ROWS_REPEATED):
+            case XML_ELEMENT(TABLE, XML_NUMBER_ROWS_REPEATED):
             {
                 m_nRowRepeat = static_cast<sal_uInt32>(std::max<sal_Int32>(1, aIter.toInt32()));
                 if (m_nRowRepeat > 8192 || (m_nRowRepeat > 256 && comphelper::IsFuzzing()))
@@ -815,7 +815,7 @@ SwXMLTableRowContext_Impl::SwXMLTableRowContext_Impl( SwXMLImport& rImport,
                 }
                 break;
             }
-            case XML_ELEMENT(STYLE, XML_DEFAULT_CELL_STYLE_NAME):
+            case XML_ELEMENT(TABLE, XML_DEFAULT_CELL_STYLE_NAME):
                 aDfltCellStyleName = aIter.toString();
                 break;
             case XML_ELEMENT(XML, XML_ID):

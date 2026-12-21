@@ -264,6 +264,23 @@ CPPUNIT_TEST_FIXTURE(Test, testMergedPasteListLevelShiftOdt)
     // the clipboard's depth shifted by the paste position's level.
     CPPUNIT_ASSERT_EQUAL(3, pLevel3Node->GetAttrListLevel());
 }
+
+CPPUNIT_TEST_FIXTURE(Test, testRepeatedTableRowsImport)
+{
+    // Given a table whose first row is repeated three times:
+    createSwDoc("repeated-table-rows.fodt");
+
+    // When counting the rows of the imported table:
+    SwDoc* pDoc = getSwDoc();
+    const SwTableFormat* pTableFormat = (*pDoc->GetTableFrameFormats())[0];
+    SwTable* pTable = SwTable::FindTable(pTableFormat);
+
+    // Then make sure every repeat is a row of its own:
+    // Without the accompanying fix in place, this test would have failed with:
+    // - Expected: 4
+    // - Actual  : 2
+    CPPUNIT_ASSERT_EQUAL(static_cast<size_t>(4), pTable->GetTabLines().size());
+}
 }
 
 CPPUNIT_PLUGIN_IMPLEMENT();
