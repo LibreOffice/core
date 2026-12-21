@@ -184,6 +184,10 @@ ScSortedRangeCache::ScSortedRangeCache(ScDocument& rDoc, const ScRange& rRange,
                 // and isQueryByValue() is blocked by ScQueryEntry::ByString).
                 assert(mQueryType == ScQueryEntry::ByString);
                 assert(!ScQueryEvaluator::isQueryByValue(mQueryOp, mQueryType, cell));
+                // A binary search goes by the order of the texts. A number or an empty cell
+                // among them has no place in that order.
+                if (nSortedBinarySearch != 0x00 && !cell.hasString()) //nBinarySearchDisabled = 0x00
+                    continue;
                 if (ScQueryEvaluator::isQueryByString(mQueryOp, mQueryType, cell))
                 {
                     OUString string = evaluator.getCellString(cell, nRow, nCol);
