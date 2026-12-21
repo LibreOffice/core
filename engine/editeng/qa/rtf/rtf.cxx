@@ -15,11 +15,14 @@
 #include <editeng/editeng.hxx>
 #include <editeng/eeitem.hxx>
 #include <editeng/flditem.hxx>
+#include <editeng/lrspitem.hxx>
 #include <editeng/numitem.hxx>
+#include <editeng/postitem.hxx>
 #include <editeng/wghtitem.hxx>
 #include <sfx2/app.hxx>
 #include <svl/intitem.hxx>
 #include <svl/itemset.hxx>
+#include <svl/style.hxx>
 #include <tools/stream.hxx>
 
 #include <editdoc.hxx>
@@ -249,6 +252,43 @@ CPPUNIT_TEST_FIXTURE(RtfTest, testMergedPasteParaReshiftDestLevel1)
     // climbed by 1 on every pass.
     CPPUNIT_ASSERT_EQUAL(sal_Int16(1),
                          aEditEngine.GetParaAttribs(0).Get(EE_PARA_OUTLLEVEL).GetValue());
+}
+
+CPPUNIT_TEST_FIXTURE(RtfTest, testMergedPasteParaStyle)
+{
+    // Given an editeng document with an empty paragraph-style pool, in merged-paste mode:
+    EditEngine aEditEngine(mpItemPool.get());
+    rtl::Reference<SfxStyleSheetPool> xStyles(new SfxStyleSheetPool(*mpItemPool));
+    aEditEngine.SetStyleSheetPool(xStyles.get());
+    aEditEngine.SetInMergedPaste(true);
+
+    // When importing an RTF that applies MyStyle (italic, left/first-line indent) to the paragraph,
+    // with a bold character run and an italic-off character run inside it:
+    SvFileStream aStream(
+            m_directories.getURLFromSrc(u"/editeng/qa/rtf/data/merged-paste-para-style.rtf"),
+            StreamMode::READ);
+    aEditEngine.Read(aStream, u""_ustr, EETextFormat::Rtf);
+
+    // Then make sure the source style and the left/right margin are lost, but the italic-from-style
+    // and the direct bold is kept:
+    // Without the accompanying fix in place, this test would have failed, MyStyle was not converted
+    // to direct formatting and the left margin of the paragraph was inconsistent.
+    CPPUNIT_ASSERT(!aEditEngine.GetStyleSheet(0));
+    SfxItemSet aAttribs = aEditEngine.GetAttribs(0, 1, 2);
+    const SvxPostureItem* pPosture = aAttribs.GetItemIfSet(EE_CHAR_ITALIC);
+    CPPUNIT_ASSERT(pPosture);
+    CPPUNIT_ASSERT_EQUAL(ITALIC_NORMAL, pPosture->GetPosture());
+    const SvxWeightItem* pWeight = aAttribs.GetItemIfSet(EE_CHAR_WEIGHT);
+    CPPUNIT_ASSERT(pWeight);
+    CPPUNIT_ASSERT_EQUAL(WEIGHT_BOLD, pWeight->GetWeight());
+    const SfxItemSet& rParaAttribs = aEditEngine.GetParaAttribs(0);
+    CPPUNIT_ASSERT(!rParaAttribs.GetItemIfSet(EE_PARA_LRSPACE));
+    // Also make sure that where both the style and the direct formatting carry the same char property,
+    // the direct formatting wins: the style sets italic on, the third character's run turns it off.
+    SfxItemSet aAttribs2 = aEditEngine.GetAttribs(0, 2, 3);
+    pPosture = aAttribs2.GetItemIfSet(EE_CHAR_ITALIC);
+    CPPUNIT_ASSERT(pPosture);
+    CPPUNIT_ASSERT_EQUAL(ITALIC_NONE, pPosture->GetPosture());
 }
 
 CPPUNIT_TEST_FIXTURE(RtfTest, testMergedPasteHyperlink)

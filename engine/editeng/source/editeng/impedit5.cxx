@@ -57,6 +57,16 @@ SfxStyleSheet* ImpEditEngine::GetStyleSheet( sal_Int32 nPara )
 
 void ImpEditEngine::SetStyleSheet( EditSelection aSel, SfxStyleSheet* pStyle )
 {
+    if (mbInMergedPaste)
+    {
+        // Turn the style into direct formatting and go via the usual filtering.
+        if (pStyle)
+        {
+            SetAttribs(aSel, pStyle->GetItemSet());
+        }
+        return;
+    }
+
     aSel.Adjust( maEditDoc );
 
     sal_Int32 nStartPara = maEditDoc.GetPos( aSel.Min().GetNode() );
@@ -617,6 +627,8 @@ void ImpEditEngine::SetAttribs( EditSelection aSel, const SfxItemSet& rUnfiltere
     if (mbInMergedPaste)
     {
         oFilteredSet.emplace(rUnfiltered);
+        // Only deal with direct formatting, as that's what we filter.
+        oFilteredSet->SetParent(nullptr);
         FilterMergedPasteCharItems(*oFilteredSet);
         FilterMergedPasteParaItems(*oFilteredSet);
     }
