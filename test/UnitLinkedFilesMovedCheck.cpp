@@ -32,6 +32,7 @@
 #include <Poco/Net/HTTPRequest.h>
 #include <Poco/URI.h>
 
+#include <algorithm>
 #include <iterator>
 #include <memory>
 #include <mutex>
@@ -52,11 +53,52 @@ constexpr std::string_view NewPathB = "chapters/b.odt";
 /// The file on the WOPI host, and the token the storage gives for it.
 constexpr std::string_view ChapterWopiPath = "/wopi/files/chapter";
 constexpr std::string_view ChapterToken = "chaptertoken";
+
+/// The JSON object of a message, after its name, or null when there is none.
+Poco::JSON::Object::Ptr jsonOf(const std::string_view message)
+{
+    Poco::JSON::Object::Ptr object;
+    const std::size_t start = message.find('{');
+    if (start == std::string_view::npos ||
+        !JsonUtil::parseJSON(std::string(message.substr(start)), object))
+        return Poco::JSON::Object::Ptr();
+    return object;
+}
+
 /// Whether a message tells the client how the linked files are: a remotelinks: list with files.
 bool isFilesMessage(const std::string_view message)
 {
-    return message.starts_with("remotelinks:") &&
-           message.find("\"files\"") != std::string_view::npos;
+    if (!message.starts_with("remotelinks:"))
+        return false;
+    const Poco::JSON::Object::Ptr object = jsonOf(message);
+    return object && object->has("files");
+}
+
+/// The rows of the menu that a jsdialog: message sends, or none when the message is no menu.
+std::vector<std::string> menuRows(const Poco::JSON::Object::Ptr& dialog)
+{
+    std::vector<std::string> rows;
+    if (!dialog || dialog->optValue<std::string>("type", std::string()) != "dropdown")
+        return rows;
+    const Poco::JSON::Array::Ptr children = dialog->getArray("children");
+    for (std::size_t i = 0; children && i < children->size(); ++i)
+    {
+        const Poco::JSON::Object::Ptr child = JsonUtil::getObject(children, i);
+        const Poco::JSON::Array::Ptr entries = child ? child->getArray("entries") : nullptr;
+        for (std::size_t j = 0; entries && j < entries->size(); ++j)
+        {
+            const Poco::JSON::Object::Ptr entry = JsonUtil::getObject(entries, j);
+            if (entry)
+                rows.push_back(entry->optValue<std::string>("row", std::string()));
+        }
+    }
+    return rows;
+}
+
+/// Whether rows has the row name.
+bool hasRow(const std::vector<std::string>& rows, const std::string_view name)
+{
+    return std::find(rows.begin(), rows.end(), name) != rows.end();
 }
 } // namespace
 
@@ -128,10 +170,8 @@ private:
     /// The file of the status message with the given id, or null.
     Poco::JSON::Object::Ptr statusOf(const std::string_view message, const std::string_view id)
     {
-        Poco::JSON::Object::Ptr object;
-        LOK_ASSERT_MESSAGE(
-            "The status is JSON",
-            JsonUtil::parseJSON(std::string(message.substr(message.find('{'))), object));
+        const Poco::JSON::Object::Ptr object = jsonOf(message);
+        LOK_ASSERT_MESSAGE("The status is JSON", object);
         const Poco::JSON::Array::Ptr files = object->getArray("files");
         for (std::size_t i = 0; files && i < files->size(); ++i)
         {
@@ -276,15 +316,13 @@ public:
             return false;
         }
 
+        const Poco::JSON::Object::Ptr dialog =
+            message.starts_with("jsdialog:") ? jsonOf(message) : Poco::JSON::Object::Ptr();
         // The Navigator opens. The user asks for the context menu of the row of the second
         // chapter, the third row after the text of the master document and the first chapter.
-        if (_phase == Phase::WaitNavigator && message.starts_with("jsdialog:") &&
-            message.find("\"jsontype\": \"navigator\"") != std::string_view::npos)
+        if (_phase == Phase::WaitNavigator && dialog &&
+            dialog->optValue<std::string>("jsontype", std::string()) == "navigator")
         {
-            Poco::JSON::Object::Ptr dialog;
-            LOK_ASSERT_MESSAGE("The Navigator is JSON",
-                               JsonUtil::parseJSON(std::string(message.substr(message.find('{'))),
-                                                   dialog));
             _navigatorEvent = "dialogevent " + dialog->get("id").toString() + ' ';
             TRANSITION_STATE(_phase, Phase::WaitMenu);
             queueCommand(_navigatorEvent +
@@ -294,11 +332,10 @@ public:
 
         // The menu offers to link the chapter to where its file is now, which the user chooses.
         // Without the fix in place, the menu had no such entry.
-        if (_phase == Phase::WaitMenu && message.starts_with("jsdialog:") &&
-            message.find("deleteentry") != std::string_view::npos)
+        const std::vector<std::string> rows = menuRows(dialog);
+        if (_phase == Phase::WaitMenu && hasRow(rows, "deleteentry"))
         {
-            LOK_ASSERT_MESSAGE("The menu offers to relink",
-                               message.find("\"relink\"") != std::string_view::npos);
+            LOK_ASSERT_MESSAGE("The menu offers to relink", hasRow(rows, "relink"));
             TRANSITION_STATE(_phase, Phase::WaitRelinkAccess);
             queueCommand(_navigatorEvent +
                          R"({"id":"__MENU__","cmd":"select","data":"relink","type":"menu"})");
@@ -307,8 +344,10 @@ public:
 
         if (_phase == Phase::WaitRelinked && message.starts_with("linkedfile:"))
         {
+            const Poco::JSON::Object::Ptr answer = jsonOf(message);
             LOK_ASSERT_MESSAGE("The section is relinked",
-                               message.find("\"status\":\"relinked\"") != std::string_view::npos);
+                               answer && answer->optValue<std::string>("status", std::string()) ==
+                                             "relinked");
             TRANSITION_STATE(_phase, Phase::WaitRelinkedStatus);
             return false;
         }
