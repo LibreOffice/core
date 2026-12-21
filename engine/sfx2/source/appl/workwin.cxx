@@ -1100,11 +1100,11 @@ void SfxWorkWindow::UpdateObjectBars_Impl()
     ShowChildren_Impl();
 }
 
-Reference< css::task::XStatusIndicator > SfxWorkWindow::GetStatusIndicator()
+Reference< cpo::task::XStatusIndicator > SfxWorkWindow::GetStatusIndicator()
 {
     Reference< css::beans::XPropertySet > xPropSet( GetFrameInterface(), UNO_QUERY );
     Reference< css::frame::XLayoutManager > xLayoutManager;
-    Reference< css::task::XStatusIndicator > xStatusIndicator;
+    Reference< cpo::task::XStatusIndicator > xStatusIndicator;
 
     if ( xPropSet.is() )
     {

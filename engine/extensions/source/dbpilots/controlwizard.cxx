@@ -34,7 +34,7 @@
 #include <com/sun/star/sdb/CommandType.hpp>
 #include <com/sun/star/sdbc/SQLWarning.hpp>
 #include <com/sun/star/sdb/SQLContext.hpp>
-#include <com/sun/star/task/InteractionHandler.hpp>
+#include <cpo/task/InteractionHandler.hpp>
 #include <comphelper/types.hxx>
 #include <connectivity/dbtools.hxx>
 #include <comphelper/interaction.hxx>
@@ -60,7 +60,7 @@ using namespace cpo::uno;
     using namespace ::com::sun::star::frame;
     using namespace ::com::sun::star::sheet;
     using namespace ::com::sun::star::form;
-    using namespace ::com::sun::star::task;
+    using namespace ::cpo::task;
     using namespace ::comphelper;
     using namespace ::dbtools;
 
@@ -431,7 +431,7 @@ using namespace cpo::uno;
         catch(const Exception&) { }
         if (!xHandler.is())
         {
-            ShowServiceNotAvailableError(_pWindow, u"com.sun.star.task.InteractionHandler", true);
+            ShowServiceNotAvailableError(_pWindow, u"cpo.task.InteractionHandler", true);
         }
         return xHandler;
     }

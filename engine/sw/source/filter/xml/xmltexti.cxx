@@ -27,7 +27,7 @@
 #include <com/sun/star/embed/XEmbeddedObject.hpp>
 #include <com/sun/star/embed/Aspects.hpp>
 #include <com/sun/star/frame/XModel.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 #include <o3tl/any.hxx>
 #include <osl/diagnose.h>
 #include <rtl/ustrbuf.hxx>

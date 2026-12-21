@@ -29,8 +29,8 @@
 #include <comphelper/sequence.hxx>
 #include <com/sun/star/beans/NamedValue.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
-#include <com/sun/star/task/PasswordRequestMode.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/PasswordRequestMode.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 
 #include <osl/diagnose.h>
 #include <sal/log.hxx>
@@ -42,10 +42,10 @@
 using ::cpo::uno::Sequence;
 using ::cpo::uno::Exception;
 using ::cpo::uno::Reference;
-using ::com::sun::star::task::PasswordRequestMode;
-using ::com::sun::star::task::PasswordRequestMode_PASSWORD_ENTER;
-using ::com::sun::star::task::PasswordRequestMode_PASSWORD_REENTER;
-using ::com::sun::star::task::XInteractionHandler;
+using ::cpo::task::PasswordRequestMode;
+using ::cpo::task::PasswordRequestMode_PASSWORD_ENTER;
+using ::cpo::task::PasswordRequestMode_PASSWORD_REENTER;
+using ::cpo::task::XInteractionHandler;
 
 using namespace ::com::sun::star;
 

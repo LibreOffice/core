@@ -924,7 +924,7 @@ void StringResourcePersistenceImpl::implStoreAtStorage
 
 void StringResourcePersistenceImpl::storeToURL( const OUString& URL,
     const OUString& NameBase, const OUString& Comment,
-    const Reference< css::task::XInteractionHandler >& Handler )
+    const Reference< cpo::task::XInteractionHandler >& Handler )
 {
     std::unique_lock aGuard( m_aMutex );
 
@@ -2177,7 +2177,7 @@ void StringResourceWithStorageImpl::storeToStorage( const Reference< XStorage >&
 }
 void StringResourceWithStorageImpl::storeToURL( const OUString& URL,
     const OUString& NameBase, const OUString& Comment,
-    const Reference< css::task::XInteractionHandler >& Handler )
+    const Reference< cpo::task::XInteractionHandler >& Handler )
 {
     StringResourcePersistenceImpl::storeToURL( URL, NameBase, Comment, Handler );
 }
@@ -2469,7 +2469,7 @@ void StringResourceWithLocationImpl::storeToStorage( const Reference< XStorage >
 }
 void StringResourceWithLocationImpl::storeToURL( const OUString& URL,
     const OUString& NameBase, const OUString& Comment,
-    const Reference< css::task::XInteractionHandler >& Handler )
+    const Reference< cpo::task::XInteractionHandler >& Handler )
 {
     StringResourcePersistenceImpl::storeToURL( URL, NameBase, Comment, Handler );
 }

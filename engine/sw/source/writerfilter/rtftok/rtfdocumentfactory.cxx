@@ -18,7 +18,7 @@ RTFDocument::Pointer_t RTFDocumentFactory::createDocument(
     cpo::uno::Reference<css::io::XInputStream> const& xInputStream,
     rtl::Reference<SwXTextDocument> const& xDstDoc,
     cpo::uno::Reference<css::frame::XFrame> const& xFrame,
-    cpo::uno::Reference<css::task::XStatusIndicator> const& xStatusIndicator,
+    cpo::uno::Reference<cpo::task::XStatusIndicator> const& xStatusIndicator,
     const comphelper::SequenceAsHashMap& rMediaDescriptor)
 {
     return new RTFDocumentImpl(xContext, xInputStream, xDstDoc, xFrame, xStatusIndicator,

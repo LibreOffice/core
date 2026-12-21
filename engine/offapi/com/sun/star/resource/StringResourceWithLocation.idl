@@ -60,7 +60,7 @@ service StringResourceWithLocation : com::sun::star::resource::XStringResourceWi
             properties file, e.g. "# My strings". The string may be empty.
 
         @param Handler
-            a com::sun::star::task::XInteractionHandler
+            a cpo::task::XInteractionHandler
             to be passed to ucb. This may be a null interface.
 
         @throws com::sun::star::lang::IllegalArgumentException
@@ -69,7 +69,7 @@ service StringResourceWithLocation : com::sun::star::resource::XStringResourceWi
     create( [in] string URL, [in] boolean ReadOnly,
             [in] com::sun::star::lang::Locale locale,
             [in] string BaseName, [in] string Comment,
-            [in] com::sun::star::task::XInteractionHandler Handler )
+            [in] cpo::task::XInteractionHandler Handler )
         raises( ::com::sun::star::lang::IllegalArgumentException );
 };
 

@@ -29,7 +29,7 @@ module com { module sun { module star { module ucb {
 
     @version  1.0
 */
-published interface XInteractionReplaceExistingData : com::sun::star::task::XInteractionContinuation
+published interface XInteractionReplaceExistingData : cpo::task::XInteractionContinuation
 {
 };
 

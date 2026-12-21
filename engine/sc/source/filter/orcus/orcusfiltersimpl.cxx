@@ -24,7 +24,7 @@
 #include <orcus/format_detection.hpp>
 #include <orcus/orcus_import_ods.hpp>
 #include <orcus/stream.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 
 using namespace com::sun::star;
 using namespace ::cpo;

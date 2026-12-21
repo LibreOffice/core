@@ -11,8 +11,8 @@
 
 #include <cassert>
 
-#include <com/sun/star/task/OfficeRestartManager.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/OfficeRestartManager.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 #include <cpo/uno/Reference.hxx>
 #include <cpo/uno/XComponentContext.hpp>
 #include <svtools/restartdialog.hxx>
@@ -70,13 +70,13 @@ bool svtools::executeRestartDialog(
     cpo::uno::Reference< cpo::uno::XComponentContext > const & context,
     weld::Window* parent, RestartReason reason)
 {
-    auto xRestartManager = css::task::OfficeRestartManager::get(context);
+    auto xRestartManager = cpo::task::OfficeRestartManager::get(context);
     if (xRestartManager->isRestartRequested(false))
         return true; // don't try to show another dialog when restart is already in progress
     RestartDialog aDlg(parent, reason);
     if (aDlg.run()) {
         xRestartManager->requestRestart(
-            cpo::uno::Reference< css::task::XInteractionHandler >());
+            cpo::uno::Reference< cpo::task::XInteractionHandler >());
         return true;
     }
     return false;

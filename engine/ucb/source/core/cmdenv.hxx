@@ -33,7 +33,7 @@ using UcbCommandEnvironment_Base = comphelper::WeakComponentImplHelper< css::lan
 
 class UcbCommandEnvironment : public UcbCommandEnvironment_Base
 {
-    cpo::uno::Reference< css::task::XInteractionHandler > m_xIH;
+    cpo::uno::Reference< cpo::task::XInteractionHandler > m_xIH;
     cpo::uno::Reference< css::ucb::XProgressHandler >     m_xPH;
 
 public:
@@ -54,7 +54,7 @@ public:
     getSupportedServiceNames() override;
 
     // XCommandEnvironment
-    virtual cpo::uno::Reference< css::task::XInteractionHandler >
+    virtual cpo::uno::Reference< cpo::task::XInteractionHandler >
     getInteractionHandler() override;
     virtual cpo::uno::Reference< css::ucb::XProgressHandler >
     getProgressHandler() override;

@@ -22,7 +22,7 @@
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/form/FormComponentType.hpp>
 #include <com/sun/star/sdbc/XConnection.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <vcl/weld.hxx>
 #include <vcl/wizardmachine.hxx>
@@ -111,10 +111,10 @@ namespace dbp
             cpo::uno::Reference< css::sdbc::XConnection >
                                         getFormConnection(const OAccessRegulator&) const;
 
-        /** returns the com.sun.star.task.InteractionHandler
+        /** returns the cpo.task.InteractionHandler
             @param  _pWindow    The window will be used when an error message has to be shown.
         */
-        cpo::uno::Reference< css::task::XInteractionHandler > getInteractionHandler(weld::Window* _pWindow) const;
+        cpo::uno::Reference< cpo::task::XInteractionHandler > getInteractionHandler(weld::Window* _pWindow) const;
 
     protected:
         // initialize the derivees settings (which have to be derived from OControlWizardSettings)

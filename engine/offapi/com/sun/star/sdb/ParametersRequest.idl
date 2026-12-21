@@ -27,7 +27,7 @@
     parameters which can't be filled by the executing instance.
     </p>
 */
-published exception ParametersRequest: com::sun::star::task::ClassifiedInteractionRequest
+published exception ParametersRequest: cpo::task::ClassifiedInteractionRequest
 {
     /** is the list of parameters requested.
         The objects returned by the

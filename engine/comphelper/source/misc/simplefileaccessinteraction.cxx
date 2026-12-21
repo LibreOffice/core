@@ -8,8 +8,8 @@
  */
 
 #include <comphelper/simplefileaccessinteraction.hxx>
-#include <com/sun/star/task/XInteractionAbort.hpp>
-#include <com/sun/star/task/XInteractionApprove.hpp>
+#include <cpo/task/XInteractionAbort.hpp>
+#include <cpo/task/XInteractionApprove.hpp>
 #include <com/sun/star/ucb/AuthenticationRequest.hpp>
 #include <com/sun/star/ucb/CertificateValidationRequest.hpp>
 #include <com/sun/star/ucb/InteractiveIOException.hpp>
@@ -30,27 +30,27 @@ const sal_Int32 HANDLE_CERTIFICATEREQUEST = 3;
 const sal_Int32 HANDLE_AUTHENTICATIONREQUEST = 4;
 
 SimpleFileAccessInteraction::SimpleFileAccessInteraction(
-    const cpo::uno::Reference<css::task::XInteractionHandler>& xHandler)
+    const cpo::uno::Reference<cpo::task::XInteractionHandler>& xHandler)
 {
     std::vector<::ucbhelper::InterceptedInteraction::InterceptedRequest> lInterceptions{
         { //intercept standard IO error exception (local file and WebDAV)
           cpo::uno::Any(css::ucb::InteractiveIOException()),
-          cppu::UnoType<css::task::XInteractionAbort>::get(), HANDLE_INTERACTIVEIOEXCEPTION },
+          cppu::UnoType<cpo::task::XInteractionAbort>::get(), HANDLE_INTERACTIVEIOEXCEPTION },
         { //intercept internal error
           cpo::uno::Any(css::ucb::UnsupportedDataSinkException()),
-          cppu::UnoType<css::task::XInteractionAbort>::get(), HANDLE_UNSUPPORTEDDATASINKEXCEPTION },
+          cppu::UnoType<cpo::task::XInteractionAbort>::get(), HANDLE_UNSUPPORTEDDATASINKEXCEPTION },
         {
             //intercept network error exception (WebDAV ucp provider)
             cpo::uno::Any(css::ucb::InteractiveNetworkException()),
-            cppu::UnoType<css::task::XInteractionAbort>::get(),
+            cppu::UnoType<cpo::task::XInteractionAbort>::get(),
             HANDLE_INTERACTIVENETWORKEXCEPTION,
         },
         { //intercept certificate validation request (WebDAV ucp provider)
           cpo::uno::Any(css::ucb::CertificateValidationRequest()),
-          cppu::UnoType<css::task::XInteractionAbort>::get(), HANDLE_CERTIFICATEREQUEST },
+          cppu::UnoType<cpo::task::XInteractionAbort>::get(), HANDLE_CERTIFICATEREQUEST },
         { //intercept authentication request (WebDAV ucp provider)
           cpo::uno::Any(css::ucb::AuthenticationRequest()),
-          cppu::UnoType<css::task::XInteractionApprove>::get(), HANDLE_AUTHENTICATIONREQUEST }
+          cppu::UnoType<cpo::task::XInteractionApprove>::get(), HANDLE_AUTHENTICATIONREQUEST }
     };
 
     setInterceptedHandler(xHandler);
@@ -61,7 +61,7 @@ SimpleFileAccessInteraction::~SimpleFileAccessInteraction() {}
 
 ucbhelper::InterceptedInteraction::EInterceptionState SimpleFileAccessInteraction::intercepted(
     const ::ucbhelper::InterceptedInteraction::InterceptedRequest& aRequest,
-    const cpo::uno::Reference<css::task::XInteractionRequest>& xRequest)
+    const cpo::uno::Reference<cpo::task::XInteractionRequest>& xRequest)
 {
     bool bAbort = false;
     switch (aRequest.Handle)
@@ -105,9 +105,9 @@ ucbhelper::InterceptedInteraction::EInterceptionState SimpleFileAccessInteractio
     // any selection...
     if (bAbort)
     {
-        cpo::uno::Reference<css::task::XInteractionContinuation> xAbort
+        cpo::uno::Reference<cpo::task::XInteractionContinuation> xAbort
             = ::ucbhelper::InterceptedInteraction::extractContinuation(
-                xRequest->getContinuations(), cppu::UnoType<css::task::XInteractionAbort>::get());
+                xRequest->getContinuations(), cppu::UnoType<cpo::task::XInteractionAbort>::get());
         if (!xAbort.is())
             return ::ucbhelper::InterceptedInteraction::E_NO_CONTINUATION_FOUND;
         return ::ucbhelper::InterceptedInteraction::E_INTERCEPTED;

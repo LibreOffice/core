@@ -27,7 +27,7 @@ module com {  module sun {  module star {  module sdb {
     com::sun::star::sdb::ParametersRequest.
     </p>
 */
-published interface XInteractionSupplyParameters: com::sun::star::task::XInteractionContinuation
+published interface XInteractionSupplyParameters: cpo::task::XInteractionContinuation
 {
     /** set the parameters chosen by the interaction handler
         @param  Values

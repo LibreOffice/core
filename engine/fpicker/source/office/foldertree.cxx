@@ -10,13 +10,13 @@
 #include <comphelper/processfactory.hxx>
 #include <tools/urlobj.hxx>
 #include <ucbhelper/commandenvironment.hxx>
-#include <com/sun/star/task/InteractionHandler.hpp>
+#include <cpo/task/InteractionHandler.hpp>
 #include "contentenumeration.hxx"
 #include "foldertree.hxx"
 #include <bitmaps.hlst>
 
 using namespace ::com::sun::star::lang;
-using namespace ::com::sun::star::task;
+using namespace ::cpo::task;
 using namespace ::com::sun::star::ucb;
 using namespace ::cpo::uno;
 

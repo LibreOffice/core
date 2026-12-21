@@ -816,7 +816,7 @@ excludelist:
     # Needed for implicit dtor
     - tokenarray.hxx
     # Needed for direct member access
-    - com/sun/star/task/XStatusIndicator.hpp
+    - cpo/task/XStatusIndicator.hpp
     sc/source/filter/orcus/xmlcontext.cxx:
     # Needed for implicit dtor
     - tokenarray.hxx

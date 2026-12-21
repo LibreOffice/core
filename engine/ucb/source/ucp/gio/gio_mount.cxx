@@ -89,7 +89,7 @@ static void ooo_mount_operation_ask_password (GMountOperation *op,
     const char * /*message*/, const char *default_user,
     const char *default_domain, GAskPasswordFlags flags)
 {
-    cpo::uno::Reference< css::task::XInteractionHandler > xIH;
+    cpo::uno::Reference< cpo::task::XInteractionHandler > xIH;
 
     OOoMountOperation *pThis = reinterpret_cast<OOoMountOperation*>(op);
     GlibThreadDefaultMainContextScope scope(pThis->context.get());
@@ -152,7 +152,7 @@ static void ooo_mount_operation_ask_password (GMountOperation *op,
         return;
     }
 
-    cpo::uno::Reference< css::task::XInteractionAbort > xAbort(xSelection->getXWeak(), cpo::uno::UNO_QUERY );
+    cpo::uno::Reference< cpo::task::XInteractionAbort > xAbort(xSelection->getXWeak(), cpo::uno::UNO_QUERY );
     if ( xAbort.is() )
     {
         g_mount_operation_reply (op, G_MOUNT_OPERATION_ABORTED);

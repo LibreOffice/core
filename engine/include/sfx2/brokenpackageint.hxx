@@ -26,7 +26,7 @@
 
 #include <cpo/uno/Reference.hxx>
 
-namespace com::sun::star::task
+namespace cpo::task
 {
 class XInteractionRequest;
 }
@@ -42,7 +42,7 @@ public:
     RequestPackageReparation(const RequestPackageReparation&) = delete;
     RequestPackageReparation& operator=(const RequestPackageReparation&) = delete;
     bool isApproved() const;
-    cpo::uno::Reference<css::task::XInteractionRequest> GetRequest() const;
+    cpo::uno::Reference<cpo::task::XInteractionRequest> GetRequest() const;
 };
 
 class NotifyBrokenPackage_Impl;
@@ -55,7 +55,7 @@ public:
     ~NotifyBrokenPackage();
     NotifyBrokenPackage(const NotifyBrokenPackage&) = delete;
     NotifyBrokenPackage& operator=(const NotifyBrokenPackage&) = delete;
-    cpo::uno::Reference<css::task::XInteractionRequest> GetRequest() const;
+    cpo::uno::Reference<cpo::task::XInteractionRequest> GetRequest() const;
 };
 
 #endif // INCLUDED_SFX2_BROKENPACKAGEINT_HXX

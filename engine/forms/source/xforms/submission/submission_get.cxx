@@ -24,12 +24,12 @@
 #include <rtl/strbuf.hxx>
 #include <osl/diagnose.h>
 #include <ucbhelper/content.hxx>
-#include <com/sun/star/task/InteractionHandler.hpp>
+#include <cpo/task/InteractionHandler.hpp>
 #include <comphelper/diagnose_ex.hxx>
 
 using namespace ::cpo::uno;
 using namespace css::ucb;
-using namespace css::task;
+using namespace cpo::task;
 using namespace css::io;
 using namespace ::cpo::uno;
 using namespace ucbhelper;
@@ -40,7 +40,7 @@ CSubmissionGet::CSubmissionGet(std::u16string_view aURL, const cpo::uno::Referen
 {
 }
 
-CSubmission::SubmissionResult CSubmissionGet::submit(const cpo::uno::Reference< css::task::XInteractionHandler >& aInteractionHandler)
+CSubmission::SubmissionResult CSubmissionGet::submit(const cpo::uno::Reference< cpo::task::XInteractionHandler >& aInteractionHandler)
 {
     // GET always uses application/x-www-formurlencoded
     CSerializationURLEncoded aSerialization;
@@ -55,7 +55,7 @@ CSubmission::SubmissionResult CSubmissionGet::submit(const cpo::uno::Reference< 
         pHelper->m_aInteractionHandler = aInteractionHandler;
     else
         pHelper->m_aInteractionHandler.set(
-            css::task::InteractionHandler::createWithParent(m_xContext, nullptr), UNO_QUERY_THROW);
+            cpo::task::InteractionHandler::createWithParent(m_xContext, nullptr), UNO_QUERY_THROW);
     rtl::Reference<CProgressHandlerHelper> pProgressHelper = new CProgressHandlerHelper;
     pHelper->m_aProgressHandler.set(pProgressHelper);
 

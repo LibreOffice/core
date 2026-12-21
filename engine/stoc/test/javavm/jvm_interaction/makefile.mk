@@ -50,11 +50,11 @@ UNOTYPES= com.sun.star.lang.XMultiComponentFactory \
     cpo.uno.TypeClass \
     com.sun.star.lang.XMultiServiceFactory \
     cpo.uno.XCurrentContext \
-    com.sun.star.task.XInteractionHandler \
-    com.sun.star.task.XInteractionRequest \
-    com.sun.star.task.XInteractionContinuation \
-    com.sun.star.task.XInteractionAbort \
-    com.sun.star.task.XInteractionRetry \
+    cpo.task.XInteractionHandler \
+    cpo.task.XInteractionRequest \
+    cpo.task.XInteractionContinuation \
+    cpo.task.XInteractionAbort \
+    cpo.task.XInteractionRetry \
 
     
 APP6TARGET= 	$(TARGET6)

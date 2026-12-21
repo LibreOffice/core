@@ -41,7 +41,7 @@ published interface XCompletedConnection: cpo::uno::XInterface
             if a database access error occurs.
      */
     com::sun::star::sdbc::XConnection
-        connectWithCompletion([in]com::sun::star::task::XInteractionHandler handler)
+        connectWithCompletion([in]cpo::task::XInteractionHandler handler)
              raises (com::sun::star::sdbc::SQLException);
 };
 

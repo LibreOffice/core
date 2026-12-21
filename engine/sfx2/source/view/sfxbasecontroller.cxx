@@ -101,7 +101,7 @@ using ::cpo::uno::Exception;
 using ::com::sun::star::frame::XFrame;
 using ::com::sun::star::frame::XFrameActionListener;
 using ::com::sun::star::util::XCloseListener;
-using ::com::sun::star::task::XStatusIndicator;
+using ::cpo::task::XStatusIndicator;
 using ::com::sun::star::frame::XTitle;
 using ::com::sun::star::ui::XSidebarProvider;
 

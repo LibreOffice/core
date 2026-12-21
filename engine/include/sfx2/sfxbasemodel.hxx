@@ -614,7 +614,7 @@ public:
             const cpo::uno::Reference<
                 css::rdf::XURI > & i_xBaseURI,
             const cpo::uno::Reference<
-                css::task::XInteractionHandler> & i_xHandler) override;
+                cpo::task::XInteractionHandler> & i_xHandler) override;
     virtual void storeMetadataToStorage(
             const cpo::uno::Reference<
                 css::embed::XStorage > & i_xStorage) override;

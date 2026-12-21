@@ -42,8 +42,8 @@
 #include <com/sun/star/ucb/XCommandEnvironment.hpp>
 #include <com/sun/star/ucb/XPersistentPropertySet.hpp>
 #include <com/sun/star/ucb/XPropertySetRegistry.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
-#include <com/sun/star/task/XInteractionRequest.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionRequest.hpp>
 #include "filerror.hxx"
 #include "filnot.hxx"
 #include <mutex>
@@ -78,7 +78,7 @@ namespace fileaccess
             bool m_bHandled;
             TaskHandlerErr m_nErrorCode;
             sal_Int32 m_nMinorCode;
-            cpo::uno::Reference< css::task::XInteractionHandler > m_xInteractionHandler;
+            cpo::uno::Reference< cpo::task::XInteractionHandler > m_xInteractionHandler;
             cpo::uno::Reference< css::ucb::XCommandEnvironment >  m_xCommandEnvironment;
 
 
@@ -126,7 +126,7 @@ namespace fileaccess
                 return m_nMinorCode;
             }
 
-            cpo::uno::Reference< css::task::XInteractionHandler > const &
+            cpo::uno::Reference< cpo::task::XInteractionHandler > const &
             getInteractionHandler()
             {
                 if( ! m_xInteractionHandler.is() && m_xCommandEnvironment.is() )
@@ -256,7 +256,7 @@ namespace fileaccess
          */
 
         void handleTask( sal_Int32 CommandId,
-                                  const cpo::uno::Reference< css::task::XInteractionRequest >& request );
+                                  const cpo::uno::Reference< cpo::task::XInteractionRequest >& request );
 
         /**
          *  Clears any error which are set on the commandid

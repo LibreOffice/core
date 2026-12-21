@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/task/PasswordRequestMode.hpp>
+#include <cpo/task/PasswordRequestMode.hpp>
 #include <vcl/weld.hxx>
 
 class MasterPasswordDialog : public weld::GenericDialogController

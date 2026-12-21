@@ -1637,36 +1637,36 @@ module cpo {
      any LackingPermission;
     };
    };
-};
-module com {
- module sun {
-  module star {
    module task {
     published interface XInteractionContinuation {
      interface ::cpo::uno::XInterface;
      void select();
     };
     published interface XInteractionAbort {
-     interface ::com::sun::star::task::XInteractionContinuation;
+     interface ::cpo::task::XInteractionContinuation;
     };
     published interface XInteractionRequest;
     published interface XInteractionHandler {
      interface ::cpo::uno::XInterface;
-     void handle([in] ::com::sun::star::task::XInteractionRequest Request);
+     void handle([in] ::cpo::task::XInteractionRequest Request);
     };
     published interface XInteractionHandler2 {
-     interface ::com::sun::star::task::XInteractionHandler;
-     boolean handleInteractionRequest([in] ::com::sun::star::task::XInteractionRequest Request);
+     interface ::cpo::task::XInteractionHandler;
+     boolean handleInteractionRequest([in] ::cpo::task::XInteractionRequest Request);
     };
     published interface XInteractionRequest {
      interface ::cpo::uno::XInterface;
      any getRequest();
-     sequence< ::com::sun::star::task::XInteractionContinuation > getContinuations();
+     sequence< ::cpo::task::XInteractionContinuation > getContinuations();
     };
     published interface XInteractionRetry {
-     interface ::com::sun::star::task::XInteractionContinuation;
+     interface ::cpo::task::XInteractionContinuation;
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module uri {
     published interface XExternalUriReferenceTranslator {
      interface ::cpo::uno::XInterface;

@@ -25,7 +25,7 @@
 #include <comphelper/interfacecontainer3.hxx>
 #include <comphelper/multiinterfacecontainer3.hxx>
 
-#include <com/sun/star/task/XJob.hpp>
+#include <cpo/task/XJob.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
@@ -65,7 +65,7 @@ class SwDBManager;
 class SwXMailMerge final :
     public cppu::WeakImplHelper
     <
-        css::task::XJob,
+        cpo::task::XJob,
         css::util::XCancellable,
         css::beans::XPropertySet,
         css::text::XMailMergeBroadcaster,

@@ -83,7 +83,7 @@ using namespace ::com::sun::star::sdb;
 using namespace ::com::sun::star::sdbcx;
 using namespace ::com::sun::star::container;
 using namespace ::com::sun::star::lang;
-using namespace ::com::sun::star::task;
+using namespace ::cpo::task;
 using namespace ::com::sun::star::util;
 using namespace ::cppu;
 using namespace ::osl;

@@ -39,10 +39,10 @@ module com { module sun { module star { module configuration { module backend {
 
     <P>The continuation restrictions are as follows:  Let <VAR>C</VAR> be the
     subset of the provided continuations that are of type
-    com::sun::star::task::XInteractionApprove,
-    com::sun::star::task::XInteractionDisapprove,
-    com::sun::star::task::XInteractionRetry, or
-    com::sun::star::task::XInteractionAbort (or of a
+    cpo::task::XInteractionApprove,
+    cpo::task::XInteractionDisapprove,
+    cpo::task::XInteractionRetry, or
+    cpo::task::XInteractionAbort (or of a
     derived type).  All other continuations are ignored for these requests.
     The request is only handled if the set <VAR>C</VAR> is any of the
     following:
@@ -55,13 +55,13 @@ module com { module sun { module star { module configuration { module backend {
         <LI>Approve, Disapprove, Abort</LI>
     </UL></P>
 
-    @see com::sun::star::task::InteractionHandler
+    @see cpo::task::InteractionHandler
  */
 published service InteractionHandler
 {
     /** Handle an interaction request.
      */
-    interface com::sun::star::task::XInteractionHandler;
+    interface cpo::task::XInteractionHandler;
 
     /** Initialize the interaction handler.
 

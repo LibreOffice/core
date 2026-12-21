@@ -44,7 +44,7 @@
 #include <svl/numformat.hxx>
 #include <svl/zforlist.hxx>
 #include <svl/intitem.hxx>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <i18nlangtag/lang.h>
 #include <o3tl/unit_conversion.hxx>
 #include <tools/fontenum.hxx>

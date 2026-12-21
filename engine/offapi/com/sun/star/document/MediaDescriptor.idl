@@ -225,7 +225,7 @@ service MediaDescriptor
     /** handle exceptional situations
 
         <p>
-        Object implementing the com::sun::star::task::InteractionHandler
+        Object implementing the cpo::task::InteractionHandler
         service that is used to handle exceptional situations where proceeding with the task
         is impossible without additional information or impossible at all.
         The implemented API provides a default implementation for it that can handle many situations.
@@ -234,7 +234,7 @@ service MediaDescriptor
         or stored component's copy of the MediaDescriptor provided by its arguments attribute.
         </p>
      */
-    [optional,property] com::sun::star::task::XInteractionHandler InteractionHandler;
+    [optional,property] cpo::task::XInteractionHandler InteractionHandler;
 
     /** jump to a marked position after loading
 
@@ -417,14 +417,14 @@ service MediaDescriptor
     /** can be used for status information
 
         <p>
-        Object implementing the com::sun::star::task::XStatusIndicator
+        Object implementing the cpo::task::XStatusIndicator
         interface that can be used to give status information (text or progress) for the task.
         The office provides a default implementation for it. It is not allowed to keep
         a reference to this object, even not in the loaded or stored component's
         copy of the MediaDescriptor provided by its arguments attribute.
         </p>
      */
-    [optional,property] com::sun::star::task::XStatusIndicator StatusIndicator;
+    [optional,property] cpo::task::XStatusIndicator StatusIndicator;
 
     /** allows to specify the URL that is used next time SaveAs dialog is opened
 

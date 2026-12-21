@@ -29,7 +29,7 @@
 
 #include <com/sun/star/ucb/ContentCreationException.hpp>
 #include <com/sun/star/ucb/XContent.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 #include <com/sun/star/io/XStream.hpp>
 #include <com/sun/star/io/XActiveDataSink.hpp>
 #include <com/sun/star/io/XSeekable.hpp>
@@ -102,10 +102,10 @@ bool impl_openStreamWithURL(comphelper::SequenceAsHashMap& rMediaDescriptor, con
 
     // prepare the environment
     auto xOrgInteraction = rMediaDescriptor.getUnpackedValueOrDefault(
-        PROP_INTERACTIONHANDLER, cpo::uno::Reference<css::task::XInteractionHandler>());
+        PROP_INTERACTIONHANDLER, cpo::uno::Reference<cpo::task::XInteractionHandler>());
 
     auto xAuthenticationInteraction = rMediaDescriptor.getUnpackedValueOrDefault(
-        PROP_AUTHENTICATIONHANDLER, cpo::uno::Reference<css::task::XInteractionHandler>());
+        PROP_AUTHENTICATIONHANDLER, cpo::uno::Reference<cpo::task::XInteractionHandler>());
 
     rtl::Reference<comphelper::StillReadWriteInteraction> xInteraction
         = new comphelper::StillReadWriteInteraction(xOrgInteraction, xAuthenticationInteraction);
@@ -291,7 +291,7 @@ bool impl_openStreamWithPostData(comphelper::SequenceAsHashMap& rMediaDescriptor
 
     // prepare the environment
     auto xInteraction = rMediaDescriptor.getUnpackedValueOrDefault(
-        PROP_INTERACTIONHANDLER, cpo::uno::Reference<css::task::XInteractionHandler>());
+        PROP_INTERACTIONHANDLER, cpo::uno::Reference<cpo::task::XInteractionHandler>());
     cpo::uno::Reference<css::ucb::XProgressHandler> xProgress;
     rtl::Reference<::ucbhelper::CommandEnvironment> xCommandEnv
         = new ::ucbhelper::CommandEnvironment(xInteraction, xProgress);
@@ -527,7 +527,7 @@ cpo::uno::Sequence< css::beans::NamedValue > requestAndVerifyDocPassword(
     OUString aMediaPassword = rMediaDescriptor.getUnpackedValueOrDefault(
         PROP_PASSWORD, OUString() );
     auto xInteractHandler = rMediaDescriptor.getUnpackedValueOrDefault(
-        PROP_INTERACTIONHANDLER, cpo::uno::Reference< css::task::XInteractionHandler >() );
+        PROP_INTERACTIONHANDLER, cpo::uno::Reference< cpo::task::XInteractionHandler >() );
     OUString aDocumentName = rMediaDescriptor.getUnpackedValueOrDefault(
         PROP_URL, OUString() );
 

@@ -24,8 +24,8 @@
 #include <sfx2/docfile.hxx>
 
 #include <com/sun/star/document/MacroExecMode.hpp>
-#include <com/sun/star/task/ErrorCodeRequest.hpp>
-#include <com/sun/star/task/DocumentMacroConfirmationRequest.hpp>
+#include <cpo/task/ErrorCodeRequest.hpp>
+#include <cpo/task/DocumentMacroConfirmationRequest.hpp>
 #include <cpo/security/DocumentDigitalSignatures.hpp>
 #include <com/sun/star/script/XLibraryContainer.hpp>
 #include <com/sun/star/document/XEmbeddedScripts.hpp>
@@ -50,10 +50,10 @@ namespace sfx2
 
 
     using ::cpo::uno::Reference;
-    using ::com::sun::star::task::XInteractionHandler;
+    using ::cpo::task::XInteractionHandler;
     using ::cpo::uno::Any;
     using ::cpo::uno::Sequence;
-    using ::com::sun::star::task::DocumentMacroConfirmationRequest;
+    using ::cpo::task::DocumentMacroConfirmationRequest;
     using ::cpo::uno::Exception;
     using ::cpo::security::DocumentDigitalSignatures;
     using ::cpo::security::XDocumentDigitalSignatures;

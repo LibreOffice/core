@@ -375,6 +375,6 @@ int SwFindDocShell( SfxObjectShellRef& xDocSh,
                     const OUString& rFilter,
                     sal_Int16 nVersion,
                     SwDocShell* pDestSh,
-                    const cpo::uno::Reference<css::task::XInteractionHandler>& xIHandler);
+                    const cpo::uno::Reference<cpo::task::XInteractionHandler>& xIHandler);
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

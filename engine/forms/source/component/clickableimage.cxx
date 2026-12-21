@@ -69,7 +69,7 @@ using namespace cpo::uno;
     using namespace ::com::sun::star::form::submission;
     using namespace ::com::sun::star::graphic;
     using ::com::sun::star::awt::MouseEvent;
-    using ::com::sun::star::task::XInteractionHandler;
+    using ::cpo::task::XInteractionHandler;
 
 
     // OClickableImageBaseControl

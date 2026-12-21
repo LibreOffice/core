@@ -23,11 +23,11 @@
 
 #include <com/sun/star/awt/XWindow.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
-#include <com/sun/star/task/XInteractionHandler2.hpp>
+#include <cpo/task/XInteractionHandler2.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 
 class PDFInteractionHandler : public cppu::WeakImplHelper<css::lang::XInitialization,
-                                                          css::task::XInteractionHandler2,
+                                                          cpo::task::XInteractionHandler2,
                                                           css::lang::XServiceInfo>
 {
 private:
@@ -42,10 +42,10 @@ protected:
     virtual void initialize(const cpo::uno::Sequence<cpo::uno::Any>& rArguments) override;
 
     // XInteractionHandler
-    virtual void handle( const cpo::uno::Reference< css::task::XInteractionRequest >& ) override;
+    virtual void handle( const cpo::uno::Reference< cpo::task::XInteractionRequest >& ) override;
 
     // XInteractionHandler2
-    virtual bool handleInteractionRequest( const cpo::uno::Reference< css::task::XInteractionRequest >& ) override;
+    virtual bool handleInteractionRequest( const cpo::uno::Reference< cpo::task::XInteractionRequest >& ) override;
 
 public:
 

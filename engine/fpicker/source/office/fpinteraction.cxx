@@ -19,10 +19,10 @@
 
 #include "fpinteraction.hxx"
 #include <com/sun/star/ucb/InteractiveIOException.hpp>
-#include <com/sun/star/task/XInteractionAbort.hpp>
-#include <com/sun/star/task/XInteractionApprove.hpp>
-#include <com/sun/star/task/XInteractionDisapprove.hpp>
-#include <com/sun/star/task/XInteractionRetry.hpp>
+#include <cpo/task/XInteractionAbort.hpp>
+#include <cpo/task/XInteractionApprove.hpp>
+#include <cpo/task/XInteractionDisapprove.hpp>
+#include <cpo/task/XInteractionRetry.hpp>
 
 #include <sal/log.hxx>
 #include <utility>
@@ -33,10 +33,10 @@ namespace svt
 
     using namespace ::cpo::uno;
 using namespace cpo::uno;
-    using namespace ::com::sun::star::task;
+    using namespace ::cpo::task;
     using namespace ::com::sun::star::ucb;
 
-    OFilePickerInteractionHandler::OFilePickerInteractionHandler( cpo::uno::Reference< css::task::XInteractionHandler > _xMaster )
+    OFilePickerInteractionHandler::OFilePickerInteractionHandler( cpo::uno::Reference< cpo::task::XInteractionHandler > _xMaster )
         :m_xMaster(std::move( _xMaster ))
         ,m_bUsed( false )
         ,m_eInterceptions( OFilePickerInteractionHandler::E_NOINTERCEPTION )

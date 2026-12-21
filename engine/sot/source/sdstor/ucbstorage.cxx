@@ -664,7 +664,7 @@ UCBStorageStream_Impl::UCBStorageStream_Impl( const OUString& rName, StreamMode 
 
         if ( bRepair )
         {
-            xComEnv = new ::ucbhelper::CommandEnvironment( Reference< css::task::XInteractionHandler >(), xProgress );
+            xComEnv = new ::ucbhelper::CommandEnvironment( Reference< cpo::task::XInteractionHandler >(), xProgress );
             aTemp += "?repairpackage";
         }
 
@@ -1666,7 +1666,7 @@ void UCBStorage_Impl::CreateContent()
 
         if ( m_bRepairPackage )
         {
-            xComEnv = new ::ucbhelper::CommandEnvironment( Reference< css::task::XInteractionHandler >(),
+            xComEnv = new ::ucbhelper::CommandEnvironment( Reference< cpo::task::XInteractionHandler >(),
                                                      m_xProgressHandler );
             aTemp += "?repairpackage";
         }
@@ -1735,7 +1735,7 @@ void UCBStorage_Impl::ReadContent()
                     rtl::Reference< ::ucbhelper::CommandEnvironment > xComEnv;
                     if ( m_bRepairPackage )
                     {
-                        xComEnv = new ::ucbhelper::CommandEnvironment( Reference< css::task::XInteractionHandler >(),
+                        xComEnv = new ::ucbhelper::CommandEnvironment( Reference< cpo::task::XInteractionHandler >(),
                                                                 m_xProgressHandler );
                         aName += "?repairpackage";
                     }

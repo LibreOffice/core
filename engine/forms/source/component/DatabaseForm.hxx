@@ -50,7 +50,7 @@
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/sdbc/XParameters.hpp>
 #include <com/sun/star/sdbc/XConnection.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 #include <com/sun/star/beans/XPropertyContainer.hpp>
 #include <com/sun/star/beans/XPropertyAccess.hpp>
 #include <com/sun/star/sdbc/XWarningsSupplier.hpp>
@@ -331,7 +331,7 @@ public:
     virtual void removeRowSetListener(const cpo::uno::Reference< css::sdbc::XRowSetListener>& _rxListener) override;
 
     // css::sdb::XCompletedExecution
-    virtual void executeWithCompletion( const cpo::uno::Reference< css::task::XInteractionHandler >& handler ) override;
+    virtual void executeWithCompletion( const cpo::uno::Reference< cpo::task::XInteractionHandler >& handler ) override;
 
     // css::sdbc::XResultSet
     virtual bool next() override;
@@ -435,19 +435,19 @@ protected:
 
 private:
     bool executeRowSet(::osl::ResettableMutexGuard& _rClearForNotifies, bool bMoveToFirst,
-                    const cpo::uno::Reference< css::task::XInteractionHandler >& _rxCompletionHandler);
+                    const cpo::uno::Reference< cpo::task::XInteractionHandler >& _rxCompletionHandler);
     bool    fillParameters(::osl::ResettableMutexGuard& _rClearForNotifies,
-                    const cpo::uno::Reference< css::task::XInteractionHandler >& _rxCompletionHandler);
+                    const cpo::uno::Reference< cpo::task::XInteractionHandler >& _rxCompletionHandler);
     void    updateParameterInfo();
     bool    hasValidParent() const;
 
     // impl methods
     /// @throws cpo::uno::RuntimeException
     void    load_impl(bool bCausedByParentForm, bool bMoveToFirst = true,
-        const cpo::uno::Reference< css::task::XInteractionHandler >& _rxCompletionHandler = cpo::uno::Reference< css::task::XInteractionHandler >());
+        const cpo::uno::Reference< cpo::task::XInteractionHandler >& _rxCompletionHandler = cpo::uno::Reference< cpo::task::XInteractionHandler >());
     /// @throws cpo::uno::RuntimeException
     void    reload_impl(bool bMoveToFirst,
-        const cpo::uno::Reference< css::task::XInteractionHandler >& _rxCompletionHandler = cpo::uno::Reference< css::task::XInteractionHandler >());
+        const cpo::uno::Reference< cpo::task::XInteractionHandler >& _rxCompletionHandler = cpo::uno::Reference< cpo::task::XInteractionHandler >());
     void    submit_impl(const cpo::uno::Reference< css::awt::XControl>& Control, const css::awt::MouseEvent& MouseEvt);
     void    reset_impl(bool _bApproveByListeners);
 

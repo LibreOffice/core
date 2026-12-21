@@ -38,7 +38,7 @@
 #include <com/sun/star/lang/WrappedTargetRuntimeException.hpp>
 #include <cpo/registry/XRegistryKey.hpp>
 #include <cpo/registry/XSimpleRegistry.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 #include <cpo/uno/Exception.hpp>
 #include <cpo/uno/Reference.hxx>
 #include <cpo/uno/RuntimeException.hpp>
@@ -143,7 +143,7 @@ bool askForRetry(cpo::uno::Any const & rException)
         cpo::uno::getCurrentContext());
     if (xContext.is())
     {
-        cpo::uno::Reference< css::task::XInteractionHandler > xHandler;
+        cpo::uno::Reference< cpo::task::XInteractionHandler > xHandler;
         xContext->getValueByName(u"java-vm.interaction-handler"_ustr)
             >>= xHandler;
         if (xHandler.is())

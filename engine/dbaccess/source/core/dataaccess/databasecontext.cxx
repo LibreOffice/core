@@ -37,11 +37,11 @@
 #include <com/sun/star/frame/XTerminateListener.hpp>
 #include <com/sun/star/sdbc/XDataSource.hpp>
 #include <com/sun/star/sdbc/SQLException.hpp>
-#include <com/sun/star/task/InteractionClassification.hpp>
+#include <cpo/task/InteractionClassification.hpp>
 #include <com/sun/star/ucb/InteractiveIOException.hpp>
 #include <com/sun/star/ucb/IOErrorCode.hpp>
 #include <com/sun/star/uri/UriReferenceFactory.hpp>
-#include <com/sun/star/task/InteractionHandler.hpp>
+#include <cpo/task/InteractionHandler.hpp>
 #include <com/sun/star/util/CloseVetoException.hpp>
 
 #include <basic/basmgr.hxx>
@@ -65,8 +65,8 @@
 using namespace ::com::sun::star::sdbc;
 using namespace ::com::sun::star::sdb;
 using namespace ::com::sun::star::beans;
+using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace ::com::sun::star::document;
 using namespace ::com::sun::star::frame;
 using namespace ::com::sun::star::lang;
@@ -77,7 +77,7 @@ using namespace ::cppu;
 using namespace ::osl;
 using namespace ::utl;
 
-using ::com::sun::star::task::InteractionClassification_ERROR;
+using ::cpo::task::InteractionClassification_ERROR;
 using ::com::sun::star::ucb::IOErrorCode_NO_FILE;
 using ::com::sun::star::ucb::InteractiveIOException;
 using ::com::sun::star::ucb::IOErrorCode_NOT_EXISTING;

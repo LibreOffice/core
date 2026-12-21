@@ -32,7 +32,7 @@ excludelist:
     sd/inc/sdfilter.hxx:
     # base class has to be a complete type
     - com/sun/star/frame/XModel.hpp
-    - com/sun/star/task/XStatusIndicator.hpp
+    - cpo/task/XStatusIndicator.hpp
     sd/inc/sdmod.hxx:
     # base class has to be a complete type
     - com/sun/star/beans/XPropertySetInfo.hpp
@@ -296,7 +296,7 @@ excludelist:
     - com/sun/star/drawing/XDrawPage.hpp
     sd/source/filter/eppt/pptx-epptooxml.cxx:
     # Needed for direct member access
-    - com/sun/star/task/XStatusIndicator.hpp
+    - cpo/task/XStatusIndicator.hpp
     - com/sun/star/frame/XModel.hpp
     sd/source/filter/eppt/pptx-text.cxx:
     # Needed for direct member access

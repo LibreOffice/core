@@ -23,7 +23,7 @@ module com { module sun { module star { module ucb {
 
 /** An input/output error.
 */
-published exception InteractiveIOException: com::sun::star::task::ClassifiedInteractionRequest
+published exception InteractiveIOException: cpo::task::ClassifiedInteractionRequest
 {
     /** The type of input/output error.
     */

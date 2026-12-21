@@ -33,7 +33,7 @@
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/container/XHierarchicalNameAccess.hpp>
 #include <com/sun/star/awt/Size.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 
 using namespace ::com::sun::star::lang      ;   // XMultiServiceFactory
 using namespace ::com::sun::star::beans     ;   // PropertyValue
@@ -42,7 +42,7 @@ using namespace cpo::uno;
 using namespace ::com::sun::star::util      ;   // XChangesBatch
 using namespace ::com::sun::star::container ;
 using namespace ::com::sun::star::configuration;
-using namespace ::com::sun::star::task      ;   // XStatusIndicator
+using namespace ::cpo::task      ;   // XStatusIndicator
 
 static bool ImpIsTreeAvailable( Reference< XMultiServiceFactory > const & rXCfgProv, std::u16string_view rTree )
 {

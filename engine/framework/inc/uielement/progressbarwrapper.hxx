@@ -41,7 +41,7 @@ class ProgressBarWrapper final : public UIElementWrapperBase
         void setStatusBar( const cpo::uno::Reference< css::awt::XWindow >& rStatusBar, bool bOwnsInstance = false );
         cpo::uno::Reference< css::awt::XWindow > getStatusBar() const;
 
-        // wrapped methods of css::task::XStatusIndicator
+        // wrapped methods of cpo::task::XStatusIndicator
         /// @throws cpo::uno::RuntimeException
         void start( const OUString& Text, ::sal_Int32 Range );
         /// @throws cpo::uno::RuntimeException

@@ -109,7 +109,7 @@ using namespace ::dbtools;
     using ::com::sun::star::script::XEventAttacherManager;
     using ::com::sun::star::awt::XTabControllerModel;
     using ::com::sun::star::container::XChild;
-    using ::com::sun::star::task::XInteractionHandler;
+    using ::cpo::task::XInteractionHandler;
     using ::com::sun::star::awt::XTabController;
     using ::com::sun::star::awt::XControlContainer;
     using ::com::sun::star::awt::XControl;

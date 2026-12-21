@@ -34,7 +34,7 @@
 
 
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::task;
+using namespace ::cpo::task;
 
 
 SdFilter::SdFilter( SfxMedium& rMedium, ::sd::DrawDocShell& rDocShell )

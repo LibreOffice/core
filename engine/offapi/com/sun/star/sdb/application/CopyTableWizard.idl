@@ -181,7 +181,7 @@ service CopyTableWizard : XCopyTableWizard
 
             <p>When specifying this parameter, you should use an implementation
             supporting the com::sun::star::sdb::InteractionHandler, since
-            the general-purpose com::sun::star::task::InteractionHandler cannot
+            the general-purpose cpo::task::InteractionHandler cannot
             handle all requests described <a href="#interaction">above</a>.</p>
 
         @see ::com::sun::star::sdb::InteractionHandler
@@ -189,7 +189,7 @@ service CopyTableWizard : XCopyTableWizard
     createWithInteractionHandler(
         [in] ::com::sun::star::beans::XPropertySet Source,
         [in] ::com::sun::star::beans::XPropertySet Destination,
-        [in] ::com::sun::star::task::XInteractionHandler InteractionHandler
+        [in] ::cpo::task::XInteractionHandler InteractionHandler
     )
         raises  (   ::com::sun::star::lang::IllegalArgumentException
                 ,   ::com::sun::star::sdbc::SQLException

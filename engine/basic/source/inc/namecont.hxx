@@ -206,7 +206,7 @@ protected:
                             const cpo::uno::Reference< css::embed::XStorage >& rStorage,
                             std::u16string_view rTargetURL,
                             const cpo::uno::Reference< css::ucb::XSimpleFileAccess >& rToUseSFI,
-                            const cpo::uno::Reference< css::task::XInteractionHandler >& rHandler );
+                            const cpo::uno::Reference< cpo::task::XInteractionHandler >& rHandler );
 
     void implStoreLibraryIndexFile( SfxLibrary* pLib, const ::xmlscript::LibDescriptor& rLib,
                                     const cpo::uno::Reference< css::embed::XStorage >& xStorage );
@@ -251,13 +251,13 @@ protected:
 
     // Password encryption
     virtual bool implStorePasswordLibrary( SfxLibrary* pLib, const OUString& aName,
-                        const cpo::uno::Reference< css::embed::XStorage >& xStorage, const cpo::uno::Reference< css::task::XInteractionHandler >& Handler );
+                        const cpo::uno::Reference< css::embed::XStorage >& xStorage, const cpo::uno::Reference< cpo::task::XInteractionHandler >& Handler );
 
     // New variant for library export
     virtual bool implStorePasswordLibrary( SfxLibrary* pLib, const OUString& aName,
                         const cpo::uno::Reference< css::embed::XStorage >& rStorage,
                         const OUString& aTargetURL,
-                        const cpo::uno::Reference< css::ucb::XSimpleFileAccess >& rToUseSFI, const cpo::uno::Reference< css::task::XInteractionHandler >& Handler );
+                        const cpo::uno::Reference< css::ucb::XSimpleFileAccess >& rToUseSFI, const cpo::uno::Reference< cpo::task::XInteractionHandler >& Handler );
 
     /// @throws css::lang::WrappedTargetException
     /// @throws cpo::uno::RuntimeException
@@ -406,7 +406,7 @@ public:
 
     // Methods XLibraryContainer
     virtual void exportLibrary( const OUString& Name, const OUString& URL,
-        const cpo::uno::Reference< css::task::XInteractionHandler >& Handler ) override;
+        const cpo::uno::Reference< cpo::task::XInteractionHandler >& Handler ) override;
 
     // Methods XServiceInfo
     virtual OUString getImplementationName( ) override = 0;
@@ -502,7 +502,7 @@ private:
     virtual void storeResources() = 0;
     virtual void storeResourcesAsURL( const OUString& URL, const OUString& NewName ) = 0;
     virtual void storeResourcesToURL( const OUString& URL,
-        const cpo::uno::Reference< css::task::XInteractionHandler >& xHandler ) = 0;
+        const cpo::uno::Reference< cpo::task::XInteractionHandler >& xHandler ) = 0;
     virtual void storeResourcesToStorage( const cpo::uno::Reference< css::embed::XStorage >& xStorage ) = 0;
 
 protected:

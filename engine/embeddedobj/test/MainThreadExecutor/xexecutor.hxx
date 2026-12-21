@@ -20,14 +20,14 @@
 #pragma once
 
 #include <cpo/uno/Reference.hxx>
-#include <com/sun/star/task/XJob.hpp>
+#include <cpo/task/XJob.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <cppuhelper/implbase.hxx>
 
 #include <tools/link.hxx>
 
-class UNOMainThreadExecutor : public ::cppu::WeakImplHelper< css::task::XJob,
+class UNOMainThreadExecutor : public ::cppu::WeakImplHelper< cpo::task::XJob,
                                                              css::lang::XServiceInfo >
 {
     cpo::uno::Reference< css::lang::XMultiServiceFactory > m_xFactory;
@@ -59,12 +59,12 @@ public:
 
 class MainThreadExecutor_Impl
 {
-    cpo::uno::Reference< css::task::XJob > m_xJob;
+    cpo::uno::Reference< cpo::task::XJob > m_xJob;
     cpo::uno::Sequence< css::beans::NamedValue > m_aArgs;
 
     bool m_bExecuted;
 public:
-    MainThreadExecutor_Impl( const cpo::uno::Reference< css::task::XJob >& xJob,
+    MainThreadExecutor_Impl( const cpo::uno::Reference< cpo::task::XJob >& xJob,
                              const cpo::uno::Sequence< css::beans::NamedValue >& aArguments );
 
     void execute();

@@ -22,8 +22,8 @@
 #include <cppuhelper/implbase.hxx>
 
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/task/XInteractionHandler2.hpp>
-#include <com/sun/star/task/XPasswordContainer2.hpp>
+#include <cpo/task/XInteractionHandler2.hpp>
+#include <cpo/task/XPasswordContainer2.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 
 namespace com {
@@ -37,7 +37,7 @@ namespace com {
 namespace uui {
 
 
-/** Passwordcontainer UNO service (com.sun.star.task.PasswordContainer) helper.
+/** Passwordcontainer UNO service (cpo.task.PasswordContainer) helper.
  */
 class PasswordContainerHelper
 {
@@ -79,16 +79,16 @@ public:
         css::ucb::AuthenticationRequest const & rRequest,
         cpo::uno::Reference< css::ucb::XInteractionSupplyAuthentication > const & xSupplyAuthentication,
         OUString const & rURL,
-        cpo::uno::Reference< css::task::XInteractionHandler2 > const & xIH );
+        cpo::uno::Reference< cpo::task::XInteractionHandler2 > const & xIH );
 
 private:
-    cpo::uno::Reference< css::task::XPasswordContainer2 > m_xPasswordContainer;
+    cpo::uno::Reference< cpo::task::XPasswordContainer2 > m_xPasswordContainer;
 };
 
 
 class PasswordContainerInteractionHandler :
         public cppu::WeakImplHelper< css::lang::XServiceInfo,
-                                     css::task::XInteractionHandler2 >
+                                     cpo::task::XInteractionHandler2 >
 {
 public:
     explicit PasswordContainerInteractionHandler(
@@ -106,10 +106,10 @@ public:
 
     // XInteractionHandler2
     virtual void
-    handle( const cpo::uno::Reference< css::task::XInteractionRequest >& Request ) override;
+    handle( const cpo::uno::Reference< cpo::task::XInteractionRequest >& Request ) override;
 
     virtual bool
-    handleInteractionRequest( const cpo::uno::Reference< css::task::XInteractionRequest >& Request ) override;
+    handleInteractionRequest( const cpo::uno::Reference< cpo::task::XInteractionRequest >& Request ) override;
 
 private:
     PasswordContainerHelper m_aPwContainerHelper;

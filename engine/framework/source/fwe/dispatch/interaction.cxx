@@ -89,7 +89,7 @@ OUString ContinuationFilterSelect::getFilter()
     return m_sFilter;
 }
 
-class RequestFilterSelect_Impl : public ::cppu::WeakImplHelper< css::task::XInteractionRequest >
+class RequestFilterSelect_Impl : public ::cppu::WeakImplHelper< cpo::task::XInteractionRequest >
 {
 public:
     explicit RequestFilterSelect_Impl(const OUString& rURL);
@@ -98,7 +98,7 @@ public:
 
 public:
     virtual cpo::uno::Any getRequest() override;
-    virtual cpo::uno::Sequence< cpo::uno::Reference< css::task::XInteractionContinuation > > getContinuations() override;
+    virtual cpo::uno::Sequence< cpo::uno::Reference< cpo::task::XInteractionContinuation > > getContinuations() override;
 
 private:
     cpo::uno::Any                                                                       m_aRequest;
@@ -150,7 +150,7 @@ cpo::uno::Any RequestFilterSelect_Impl::getRequest()
 // After interaction we support read access on these continuations on our c++ interface to
 // return user decision.
 
-cpo::uno::Sequence< cpo::uno::Reference< css::task::XInteractionContinuation > > RequestFilterSelect_Impl::getContinuations()
+cpo::uno::Sequence< cpo::uno::Reference< cpo::task::XInteractionContinuation > > RequestFilterSelect_Impl::getContinuations()
 {
     return { m_xAbort, m_xFilter };
 }
@@ -187,14 +187,14 @@ uno::Reference < task::XInteractionRequest > RequestFilterSelect::GetRequest() c
 
 namespace {
 
-class InteractionRequest_Impl : public ::cppu::WeakImplHelper< css::task::XInteractionRequest >
+class InteractionRequest_Impl : public ::cppu::WeakImplHelper< cpo::task::XInteractionRequest >
 {
     cpo::uno::Any m_aRequest;
-    cpo::uno::Sequence< cpo::uno::Reference< css::task::XInteractionContinuation > > m_lContinuations;
+    cpo::uno::Sequence< cpo::uno::Reference< cpo::task::XInteractionContinuation > > m_lContinuations;
 
 public:
     InteractionRequest_Impl( cpo::uno::Any  aRequest,
-        const cpo::uno::Sequence< cpo::uno::Reference< css::task::XInteractionContinuation > >& lContinuations )
+        const cpo::uno::Sequence< cpo::uno::Reference< cpo::task::XInteractionContinuation > >& lContinuations )
         : m_aRequest(std::move(aRequest)), m_lContinuations(lContinuations)
     {
     }

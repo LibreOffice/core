@@ -22,8 +22,8 @@
 
 #include <com/sun/star/frame/Desktop.hpp>
 #include <com/sun/star/frame/TerminationVetoException.hpp>
-#include <com/sun/star/task/XJob.hpp>
-#include <com/sun/star/task/XAsyncJob.hpp>
+#include <cpo/task/XJob.hpp>
+#include <cpo/task/XAsyncJob.hpp>
 #include <com/sun/star/util/CloseVetoException.hpp>
 #include <com/sun/star/util/XCloseBroadcaster.hpp>
 #include <com/sun/star/util/XCloseable.hpp>
@@ -182,13 +182,13 @@ void Job::execute( /*IN*/ const cpo::uno::Sequence< css::beans::NamedValue >& lD
     m_eRunState = E_RUNNING;
     impl_startListening();
 
-    cpo::uno::Reference< css::task::XAsyncJob >  xAJob;
-    cpo::uno::Reference< css::task::XJob >       xSJob;
+    cpo::uno::Reference< cpo::task::XAsyncJob >  xAJob;
+    cpo::uno::Reference< cpo::task::XJob >       xSJob;
     cpo::uno::Sequence< css::beans::NamedValue > lJobArgs = impl_generateJobArgs(lDynamicArgs);
 
     // It's necessary to hold us self alive!
     // Otherwise we might die by ref count ...
-    cpo::uno::Reference< css::task::XJobListener > xThis(this);
+    cpo::uno::Reference< cpo::task::XJobListener > xThis(this);
 
     try
     {
@@ -642,7 +642,7 @@ void Job::impl_stopListening()
     @param  aResult
                 its results
 */
-void Job::jobFinished( /*IN*/ const cpo::uno::Reference< css::task::XAsyncJob >& xJob    ,
+void Job::jobFinished( /*IN*/ const cpo::uno::Reference< cpo::task::XAsyncJob >& xJob    ,
                                 /*IN*/ const cpo::uno::Any&                               aResult )
 {
     SolarMutexGuard g;

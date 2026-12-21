@@ -25,7 +25,7 @@
 
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <cppuhelper/supportsservice.hxx>
 #include <rtl/bootstrap.hxx>
@@ -40,7 +40,7 @@
 #define NOT_LOADED_COLOR  (Color(ColorTransparency, 0xffffffff))
 
 using namespace ::com::sun::star::lang;
-using namespace ::com::sun::star::task;
+using namespace ::cpo::task;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 

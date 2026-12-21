@@ -21,7 +21,7 @@
 module com { module sun { module star { module setup {
 
 
-service UpdateCheck : com::sun::star::task::XJob;
+service UpdateCheck : cpo::task::XJob;
 
 
 }; }; }; };

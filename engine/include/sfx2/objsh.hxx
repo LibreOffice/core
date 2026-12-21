@@ -110,7 +110,7 @@ namespace com::sun::star::script { class XStorageBasedLibraryContainer ; }
 namespace cpo::security { class XCertificate; }
 namespace cpo::security { class XDocumentDigitalSignatures; }
 namespace cpo::security { struct DocumentSignatureInformation; }
-namespace com::sun::star::task { class XInteractionHandler; }
+namespace cpo::task { class XInteractionHandler; }
 namespace com::sun::star::lang { class XComponent; }
 namespace com::sun::star::text { class XTextRange; }
 namespace svl::crypto { class CertificateOrName; }
@@ -713,7 +713,7 @@ public:
     SvGlobalName const & GetClassName() const;
 
     // comphelper::IEmbeddedHelper
-    virtual cpo::uno::Reference< css::task::XInteractionHandler > getInteractionHandler() const override;
+    virtual cpo::uno::Reference< cpo::task::XInteractionHandler > getInteractionHandler() const override;
     virtual cpo::uno::Reference < css::embed::XStorage > getStorage() const override
     {
         return const_cast<SfxObjectShell*>(this)->GetStorage();
@@ -802,7 +802,7 @@ public:
     SAL_DLLPRIVATE void CheckSecurityOnLoading_Impl();
     SAL_DLLPRIVATE bool DocumentUIConfigurationHasMacroCalls_Impl();
     SAL_DLLPRIVATE void CheckForBrokenDocSignatures_Impl();
-    SAL_DLLPRIVATE void CheckEncryption_Impl( const cpo::uno::Reference< css::task::XInteractionHandler >& xHandler );
+    SAL_DLLPRIVATE void CheckEncryption_Impl( const cpo::uno::Reference< cpo::task::XInteractionHandler >& xHandler );
     SAL_DLLPRIVATE void SetModifyPasswordEntered( bool bEntered = true );
     bool IsModifyPasswordEntered() const;
 
@@ -810,7 +810,7 @@ public:
     SAL_DLLPRIVATE SfxObjectShell_Impl* Get_Impl() { return pImpl.get(); }
 
     SAL_DLLPRIVATE static bool UseInteractionToHandleError(
-                    const cpo::uno::Reference< css::task::XInteractionHandler >& xHandler,
+                    const cpo::uno::Reference< cpo::task::XInteractionHandler >& xHandler,
                     const ErrCodeMsg& nError );
     SAL_DLLPRIVATE const SfxObjectShell_Impl* Get_Impl() const { return pImpl.get(); }
 
@@ -867,8 +867,8 @@ public:
     // configuration items
     SAL_DLLPRIVATE SignatureState ImplGetSignatureState( bool bScriptingContent = false );
 
-    SAL_DLLPRIVATE bool QuerySaveSizeExceededModules_Impl( const cpo::uno::Reference< css::task::XInteractionHandler >& xHandler );
-    SAL_DLLPRIVATE static bool QueryAllowExoticFormat_Impl( const cpo::uno::Reference< css::task::XInteractionHandler >& xHandler,
+    SAL_DLLPRIVATE bool QuerySaveSizeExceededModules_Impl( const cpo::uno::Reference< cpo::task::XInteractionHandler >& xHandler );
+    SAL_DLLPRIVATE static bool QueryAllowExoticFormat_Impl( const cpo::uno::Reference< cpo::task::XInteractionHandler >& xHandler,
                                                      const OUString& rURL,
                                                      const OUString& rFilterUIName);
 

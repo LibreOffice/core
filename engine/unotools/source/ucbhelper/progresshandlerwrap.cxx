@@ -18,7 +18,7 @@
  */
 
 #include <unotools/progresshandlerwrap.hxx>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <utility>
 
 namespace utl
@@ -26,10 +26,10 @@ namespace utl
 
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace ::com::sun::star::task;
+using namespace ::cpo::task;
 using namespace ::com::sun::star::ucb;
 
-ProgressHandlerWrap::ProgressHandlerWrap( cpo::uno::Reference< css::task::XStatusIndicator > xSI )
+ProgressHandlerWrap::ProgressHandlerWrap( cpo::uno::Reference< cpo::task::XStatusIndicator > xSI )
 : m_xStatusIndicator(std::move( xSI ))
 {
 }

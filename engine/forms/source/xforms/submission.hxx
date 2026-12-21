@@ -145,7 +145,7 @@ public:
 
     /** perform the submission
      * @returns if submission was successful */
-    bool doSubmit( const cpo::uno::Reference< css::task::XInteractionHandler >& aHandler );
+    bool doSubmit( const cpo::uno::Reference< cpo::task::XInteractionHandler >& aHandler );
 
 private:
 
@@ -189,7 +189,7 @@ public:
 
     virtual void submit(  ) override;
     virtual void submitWithInteraction(
-        const cpo::uno::Reference< css::task::XInteractionHandler >& aHandler ) override;
+        const cpo::uno::Reference< cpo::task::XInteractionHandler >& aHandler ) override;
     virtual void addSubmissionVetoListener(
         const cpo::uno::Reference< css::form::submission::XSubmissionVetoListener >& listener ) override;
     virtual void removeSubmissionVetoListener(

@@ -47,8 +47,8 @@
 #include <com/sun/star/lang/XComponent.hpp>
 #include <com/sun/star/view/XSelectionSupplier.hpp>
 #include <cppuhelper/implbase.hxx>
-#include <com/sun/star/task/XInteractionHandler.hpp>
-#include <com/sun/star/task/XInteractionRequest.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionRequest.hpp>
 #include <com/sun/star/drawing/GraphicFilterRequest.hpp>
 #include <DrawController.hxx>
 
@@ -64,26 +64,26 @@ using namespace com::sun::star::ui::dialogs;
 
 namespace {
 
-class SdGRFFilter_ImplInteractionHdl : public ::cppu::WeakImplHelper< css::task::XInteractionHandler >
+class SdGRFFilter_ImplInteractionHdl : public ::cppu::WeakImplHelper< cpo::task::XInteractionHandler >
 {
-    cpo::uno::Reference< css::task::XInteractionHandler > m_xInter;
+    cpo::uno::Reference< cpo::task::XInteractionHandler > m_xInter;
     ErrCode nFilterError;
 
     public:
 
-    explicit SdGRFFilter_ImplInteractionHdl( cpo::uno::Reference< css::task::XInteractionHandler > xInteraction ) :
+    explicit SdGRFFilter_ImplInteractionHdl( cpo::uno::Reference< cpo::task::XInteractionHandler > xInteraction ) :
         m_xInter(std::move( xInteraction )),
         nFilterError( ERRCODE_NONE )
         {}
 
     ErrCode const & GetErrorCode() const { return nFilterError; };
 
-    virtual void   handle( const cpo::uno::Reference< css::task::XInteractionRequest >& ) override;
+    virtual void   handle( const cpo::uno::Reference< cpo::task::XInteractionRequest >& ) override;
 };
 
 }
 
-void SdGRFFilter_ImplInteractionHdl::handle( const cpo::uno::Reference< css::task::XInteractionRequest >& xRequest )
+void SdGRFFilter_ImplInteractionHdl::handle( const cpo::uno::Reference< cpo::task::XInteractionRequest >& xRequest )
 {
     if( !m_xInter.is() )
         return;

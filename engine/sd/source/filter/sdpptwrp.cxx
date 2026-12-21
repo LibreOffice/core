@@ -39,7 +39,7 @@
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace ::com::sun::star::beans;
-using namespace ::com::sun::star::task;
+using namespace ::cpo::task;
 using namespace ::com::sun::star::frame;
 
 SdPPTFilter::SdPPTFilter( SfxMedium& rMedium, ::sd::DrawDocShell& rDocShell ) :

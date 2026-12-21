@@ -9,7 +9,7 @@
 
 module com { module sun { module star { module testuno {
 
-singleton BridgeTest: com::sun::star::task::XJob;
+singleton BridgeTest: cpo::task::XJob;
 
 }; }; }; };
 

@@ -36,7 +36,7 @@ constexpr int PNG_SIZE_SIZE = 4;
 constexpr int PNG_CRC_SIZE = 4;
 constexpr int PNG_IEND_SIZE = 0;
 
-namespace com::sun::star::task
+namespace cpo::task
 {
 class XStatusIndicator;
 }
@@ -49,7 +49,7 @@ namespace vcl
 class VCL_DLLPUBLIC PngImageReader
 {
     SvStream& mrStream;
-    cpo::uno::Reference<css::task::XStatusIndicator> mxStatusIndicator;
+    cpo::uno::Reference<cpo::task::XStatusIndicator> mxStatusIndicator;
 
 public:
     PngImageReader(SvStream& rStream);

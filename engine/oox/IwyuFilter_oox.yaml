@@ -94,7 +94,7 @@ excludelist:
     - com/sun/star/io/XOutputStream.hpp
     oox/source/helper/progressbar.cxx:
     # Actually used
-    - com/sun/star/task/XStatusIndicator.hpp
+    - cpo/task/XStatusIndicator.hpp
     oox/source/helper/modelobjecthelper.cxx:
     # Actually used
     - com/sun/star/drawing/LineDash.hpp

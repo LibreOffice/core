@@ -249,9 +249,9 @@ include/vcl/commandevent.hxx:352
 include/vcl/commandevent.hxx:353
     CommandGestureRotateData mfAngleDelta const double
 include/vcl/filter/PngImageReader.hxx:51
-    vcl::PngImageReader mxStatusIndicator cpo::uno::Reference<css::task::XStatusIndicator>
+    vcl::PngImageReader mxStatusIndicator cpo::uno::Reference<cpo::task::XStatusIndicator>
 include/vcl/filter/PngImageWriter.hxx:32
-    vcl::PngImageWriter mxStatusIndicator cpo::uno::Reference<css::task::XStatusIndicator>
+    vcl::PngImageWriter mxStatusIndicator cpo::uno::Reference<cpo::task::XStatusIndicator>
 include/vcl/GestureEventRotate.hxx:25
     GestureEventRotate mnX sal_Int32
 include/vcl/GestureEventRotate.hxx:26

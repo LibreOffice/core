@@ -26,14 +26,14 @@
 #include <com/sun/star/document/BrokenPackageRequest.hpp>
 #include <com/sun/star/document/FontsDisallowEditingRequest.hpp>
 #include <com/sun/star/beans/NamedValue.hpp>
-#include <com/sun/star/task/XInteractionAbort.hpp>
-#include <com/sun/star/task/XInteractionApprove.hpp>
-#include <com/sun/star/task/XInteractionPassword2.hpp>
-#include <com/sun/star/task/DocumentMacroConfirmationRequest.hpp>
-#include <com/sun/star/task/InteractionHandler.hpp>
+#include <cpo/task/XInteractionAbort.hpp>
+#include <cpo/task/XInteractionApprove.hpp>
+#include <cpo/task/XInteractionPassword2.hpp>
+#include <cpo/task/DocumentMacroConfirmationRequest.hpp>
+#include <cpo/task/InteractionHandler.hpp>
 #include <com/sun/star/ucb/InteractiveNetworkConnectException.hpp>
 #include <com/sun/star/ucb/InteractiveNetworkOffLineException.hpp>
-#include <com/sun/star/task/InteractionRequestStringResolver.hpp>
+#include <cpo/task/InteractionRequestStringResolver.hpp>
 
 #include <com/sun/star/ucb/InteractiveAugmentedIOException.hpp>
 #include <com/sun/star/ucb/InteractiveIOException.hpp>
@@ -42,8 +42,8 @@
 #include <com/sun/star/ucb/InteractiveNetworkWriteException.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
 
-#include <com/sun/star/task/DocumentPasswordRequest2.hpp>
-#include <com/sun/star/task/DocumentMSPasswordRequest2.hpp>
+#include <cpo/task/DocumentPasswordRequest2.hpp>
+#include <cpo/task/DocumentMSPasswordRequest2.hpp>
 
 #include <com/sun/star/document/FilterOptionsRequest.hpp>
 #include <com/sun/star/document/XInteractionFilterOptions.hpp>
@@ -90,7 +90,7 @@ bool KitInteractionHandler::supportsService(OUString const & rServiceName)
 
 cpo::uno::Sequence< OUString > KitInteractionHandler::getSupportedServiceNames()
 {
-    return { u"com.sun.star.task.InteractionHandler"_ustr,
+    return { u"cpo.task.InteractionHandler"_ustr,
              // added to indicate support for configuration.backend.MergeRecoveryRequest
              u"com.sun.star.configuration.backend.InteractionHandler"_ustr,
               // for backwards compatibility
@@ -108,7 +108,7 @@ void KitInteractionHandler::handle(
     handleInteractionRequest(xRequest);
 }
 
-void KitInteractionHandler::postError(css::task::InteractionClassification classif, const char* kind, ErrCode code, const OUString &message)
+void KitInteractionHandler::postError(cpo::task::InteractionClassification classif, const char* kind, ErrCode code, const OUString &message)
 {
     std::string classification = "error";
     switch (classif)
@@ -208,9 +208,9 @@ OUString getErrMessage(const uno::Reference<task::XInteractionRequest>& xRequest
 }
 
 bool KitInteractionHandler::handleIOException(
-    const cpo::uno::Reference<css::task::XInteractionRequest>& rRequest)
+    const cpo::uno::Reference<cpo::task::XInteractionRequest>& rRequest)
 {
-    const cpo::uno::Sequence<cpo::uno::Reference<css::task::XInteractionContinuation>>
+    const cpo::uno::Sequence<cpo::uno::Reference<cpo::task::XInteractionContinuation>>
         rContinuations = rRequest->getContinuations();
     const cpo::uno::Any aRequest = rRequest->getRequest();
 

@@ -12,7 +12,7 @@
 #include <o3tl/unit_conversion.hxx>
 #include <tools/stream.hxx>
 #include <vcl/BinaryDataContainer.hxx>
-#include <com/sun/star/task/InteractionHandler.hpp>
+#include <cpo/task/InteractionHandler.hpp>
 
 namespace vcl::pdf
 {
@@ -32,19 +32,19 @@ bool isCompatible(SvStream& rInStream);
 /// rPassword, if non-empty, is used to open an encrypted stream without prompting.
 bool convertToHighestSupported(
     SvStream& rInStream, SvStream& rOutStream,
-    const cpo::uno::Reference<css::task::XInteractionHandler>& xInteractionHandler, bool bForce,
+    const cpo::uno::Reference<cpo::task::XInteractionHandler>& xInteractionHandler, bool bForce,
     bool& bEncrypted, const OUString& rPassword = OUString());
 
 /// Takes care of transparently downgrading the version of the PDF stream in
 /// case it's too new for our PDF export.
 bool getCompatibleStream(
     SvStream& rInStream, SvStream& rOutStream,
-    const cpo::uno::Reference<css::task::XInteractionHandler>& xInteractionHandler,
+    const cpo::uno::Reference<cpo::task::XInteractionHandler>& xInteractionHandler,
     bool& bEncrypted, const OUString& rPassword = OUString());
 
 BinaryDataContainer createBinaryDataContainer(
     SvStream& rStream, bool& bEncrypted,
-    const cpo::uno::Reference<css::task::XInteractionHandler>& xInteractionHandler = nullptr,
+    const cpo::uno::Reference<cpo::task::XInteractionHandler>& xInteractionHandler = nullptr,
     const OUString& rPassword = OUString());
 
 } // end of vcl::filter::ipdf namespace

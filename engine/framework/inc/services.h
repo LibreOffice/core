@@ -28,7 +28,7 @@ namespace framework{
 inline constexpr OUString SERVICENAME_FILTERFACTORY = u"com.sun.star.document.FilterFactory"_ustr;
 inline constexpr OUString SERVICENAME_CFGUPDATEACCESS = u"com.sun.star.configuration.ConfigurationUpdateAccess"_ustr; // provides read/write access to the configuration
 inline constexpr OUString SERVICENAME_CFGREADACCESS = u"com.sun.star.configuration.ConfigurationAccess"_ustr;  // provides readonly access to the configuration
-inline constexpr OUString SERVICENAME_JOB = u"com.sun.star.task.Job"_ustr;
+inline constexpr OUString SERVICENAME_JOB = u"cpo.task.Job"_ustr;
 inline constexpr OUString SERVICENAME_PROTOCOLHANDLER = u"com.sun.star.frame.ProtocolHandler"_ustr;
 inline constexpr OUString SERVICENAME_POPUPMENUCONTROLLER = u"com.sun.star.frame.PopupMenuController"_ustr;
 

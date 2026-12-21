@@ -21,11 +21,11 @@
 #define INCLUDED_COMPHELPER_INTERACTION_HXX
 
 #include <cppuhelper/implbase.hxx>
-#include <com/sun/star/task/XInteractionApprove.hpp>
-#include <com/sun/star/task/XInteractionDisapprove.hpp>
-#include <com/sun/star/task/XInteractionAbort.hpp>
-#include <com/sun/star/task/XInteractionRetry.hpp>
-#include <com/sun/star/task/XInteractionRequest.hpp>
+#include <cpo/task/XInteractionApprove.hpp>
+#include <cpo/task/XInteractionDisapprove.hpp>
+#include <cpo/task/XInteractionAbort.hpp>
+#include <cpo/task/XInteractionRetry.hpp>
+#include <cpo/task/XInteractionRequest.hpp>
 #include <comphelper/comphelperdllapi.h>
 #include <vector>
 
@@ -65,27 +65,27 @@ namespace comphelper
 
     //= OInteractionApprove
 
-    typedef OInteraction< css::task::XInteractionApprove > OInteractionApprove;
+    typedef OInteraction< cpo::task::XInteractionApprove > OInteractionApprove;
 
 
     //= OInteractionDisapprove
 
-    typedef OInteraction< css::task::XInteractionDisapprove >  OInteractionDisapprove;
+    typedef OInteraction< cpo::task::XInteractionDisapprove >  OInteractionDisapprove;
 
 
     //= OInteractionAbort
 
-    typedef OInteraction< css::task::XInteractionAbort >   OInteractionAbort;
+    typedef OInteraction< cpo::task::XInteractionAbort >   OInteractionAbort;
 
 
     //= OInteractionRetry
 
-    typedef OInteraction< css::task::XInteractionRetry >   OInteractionRetry;
+    typedef OInteraction< cpo::task::XInteractionRetry >   OInteractionRetry;
 
 
     //= OInteractionRequest
 
-    typedef ::cppu::WeakImplHelper <   css::task::XInteractionRequest
+    typedef ::cppu::WeakImplHelper <   cpo::task::XInteractionRequest
                                    >   OInteractionRequest_Base;
     /** implements an interaction request (com.sun.star.task::XInteractionRequest)<p/>
         at run time, you can freely add any interaction continuation objects
@@ -94,20 +94,20 @@ namespace comphelper
     {
         cpo::uno::Any const
                     m_aRequest;         /// the request we represent
-        std::vector< cpo::uno::Reference< css::task::XInteractionContinuation > >
+        std::vector< cpo::uno::Reference< cpo::task::XInteractionContinuation > >
                     m_aContinuations;   /// all registered continuations
 
     public:
         OInteractionRequest(cpo::uno::Any aRequestDescription);
         OInteractionRequest(cpo::uno::Any aRequestDescription,
-            std::vector<cpo::uno::Reference<css::task::XInteractionContinuation>>&& rContinuations);
+            std::vector<cpo::uno::Reference<cpo::task::XInteractionContinuation>>&& rContinuations);
 
         /// add a new continuation
-        void addContinuation(const cpo::uno::Reference< css::task::XInteractionContinuation >& _rxContinuation);
+        void addContinuation(const cpo::uno::Reference< cpo::task::XInteractionContinuation >& _rxContinuation);
 
     // XInteractionRequest
         virtual cpo::uno::Any getRequest(  ) override;
-        virtual cpo::uno::Sequence< cpo::uno::Reference< css::task::XInteractionContinuation > > getContinuations(  ) override;
+        virtual cpo::uno::Sequence< cpo::uno::Reference< cpo::task::XInteractionContinuation > > getContinuations(  ) override;
     };
 
 }   // namespace comphelper

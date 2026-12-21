@@ -26,7 +26,7 @@
 
 #include <cppuhelper/implbase.hxx>
 
-#include <com/sun/star/task/XJob.hpp>
+#include <cpo/task/XJob.hpp>
 #include <com/sun/star/lang/XEventListener.hpp>
 #include <com/sun/star/container/XNameAccess.hpp>
 #include <com/sun/star/frame/XDesktop.hpp>
@@ -40,7 +40,7 @@ namespace framework{
             feature to show a suitable help page for every (visible!)
             loaded document.
  */
-class HelpOnStartup final : public ::cppu::WeakImplHelper< css::lang::XServiceInfo,css::lang::XEventListener,css::task::XJob >
+class HelpOnStartup final : public ::cppu::WeakImplHelper< css::lang::XServiceInfo,css::lang::XEventListener,cpo::task::XJob >
 {
 
     // member

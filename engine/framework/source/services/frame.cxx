@@ -55,9 +55,9 @@
 #include <com/sun/star/frame/XDesktop.hpp>
 #include <com/sun/star/frame/FrameSearchFlag.hpp>
 #include <com/sun/star/lang/DisposedException.hpp>
-#include <com/sun/star/task/StatusIndicatorFactory.hpp>
-#include <com/sun/star/task/theJobExecutor.hpp>
-#include <com/sun/star/task/XJobExecutor.hpp>
+#include <cpo/task/StatusIndicatorFactory.hpp>
+#include <cpo/task/theJobExecutor.hpp>
+#include <cpo/task/XJobExecutor.hpp>
 #include <com/sun/star/util/CloseVetoException.hpp>
 #include <com/sun/star/util/URLTransformer.hpp>
 #include <com/sun/star/util/XURLTransformer.hpp>
@@ -180,7 +180,7 @@ public:
 
     //  XStatusIndicatorFactory
 
-    virtual cpo::uno::Reference < css::task::XStatusIndicator > createStatusIndicator() override;
+    virtual cpo::uno::Reference < cpo::task::XStatusIndicator > createStatusIndicator() override;
 
     //  XDispatchProvider
 
@@ -367,9 +367,9 @@ private:
     /// reference to factory, which has created this instance
     cpo::uno::Reference< cpo::uno::XComponentContext >                      m_xContext;
     /// reference to factory helper to create status indicator objects
-    cpo::uno::Reference< css::task::XStatusIndicatorFactory >               m_xIndicatorFactoryHelper;
+    cpo::uno::Reference< cpo::task::XStatusIndicatorFactory >               m_xIndicatorFactoryHelper;
     /// points to an external set progress, which should be used instead of the internal one.
-    cpo::uno::WeakReference< css::task::XStatusIndicator >                  m_xIndicatorInterception;
+    cpo::uno::WeakReference< cpo::task::XStatusIndicator >                  m_xIndicatorInterception;
     /// helper for XDispatch/Provider and interception interfaces
     rtl::Reference< InterceptionHelper >                                    m_xDispatchHelper;
     /// helper for XFrames, XIndexAccess and XElementAccess interfaces
@@ -511,7 +511,7 @@ void XFrameImpl::initListeners()
     impl_addPropertyInfo(
         FramePropNames[FramePropHandle::IndicatorInterception],
         FramePropHandle::IndicatorInterception,
-        cppu::UnoType<css::task::XStatusIndicator>::get(),
+        cppu::UnoType<cpo::task::XStatusIndicator>::get(),
         css::beans::PropertyAttribute::TRANSIENT);
     impl_addPropertyInfo(
         FramePropNames[FramePropHandle::IsHidden],
@@ -786,8 +786,8 @@ void XFrameImpl::initialize( const cpo::uno::Reference< css::awt::XWindow >& xWi
     // create progress helper
     cpo::uno::Reference< css::frame::XFrame > xThis (this);
     {
-        cpo::uno::Reference< css::task::XStatusIndicatorFactory > xIndicatorFactory =
-            css::task::StatusIndicatorFactory::createWithFrame(m_xContext, xThis,
+        cpo::uno::Reference< cpo::task::XStatusIndicatorFactory > xIndicatorFactory =
+            cpo::task::StatusIndicatorFactory::createWithFrame(m_xContext, xThis,
                                                                false/*DisableReschedule*/, true/*AllowParentShow*/ );
 
         // SAFE -> ----------------------------------
@@ -2219,7 +2219,7 @@ void XFrameImpl::removeEventListener( const cpo::uno::Reference< css::lang::XEve
 
     @onerror    We return a null reference.
 *//*-*****************************************************************************************************/
-cpo::uno::Reference< css::task::XStatusIndicator > XFrameImpl::createStatusIndicator()
+cpo::uno::Reference< cpo::task::XStatusIndicator > XFrameImpl::createStatusIndicator()
 {
     checkDisposed();
 
@@ -2227,8 +2227,8 @@ cpo::uno::Reference< css::task::XStatusIndicator > XFrameImpl::createStatusIndic
     SolarMutexClearableGuard aReadLock;
 
     // Make snapshot of necessary members and define default return value.
-    cpo::uno::Reference< css::task::XStatusIndicator >        xExternal(m_xIndicatorInterception.get(), cpo::uno::UNO_QUERY);
-    cpo::uno::Reference< css::task::XStatusIndicatorFactory > xFactory = m_xIndicatorFactoryHelper;
+    cpo::uno::Reference< cpo::task::XStatusIndicator >        xExternal(m_xIndicatorInterception.get(), cpo::uno::UNO_QUERY);
+    cpo::uno::Reference< cpo::task::XStatusIndicatorFactory > xFactory = m_xIndicatorFactoryHelper;
 
     aReadLock.clear();
     /* UNSAFE AREA ----------------------------------------------------------------------------------------- */
@@ -2241,7 +2241,7 @@ cpo::uno::Reference< css::task::XStatusIndicator > XFrameImpl::createStatusIndic
     if (xFactory.is())
         return xFactory->createStatusIndicator();
 
-    return cpo::uno::Reference< css::task::XStatusIndicator >();
+    return cpo::uno::Reference< cpo::task::XStatusIndicator >();
 }
 
 /*-****************************************************************************************************
@@ -2543,7 +2543,7 @@ void XFrameImpl::windowClosing( const css::lang::EventObject& )
                              that further calls of this method don't do anything.
                            - Then we have to trigger the right event string on the global job executor.
 
-    @seealso    css::task::JobExecutor
+    @seealso    cpo::task::JobExecutor
 
     @param      aEvent
                     describes the source of this event
@@ -2575,8 +2575,8 @@ void XFrameImpl::windowShown( const css::lang::EventObject& )
 
     if (bMustBeTriggered)
     {
-        cpo::uno::Reference< css::task::XJobExecutor > xExecutor
-            = css::task::theJobExecutor::get( m_xContext );
+        cpo::uno::Reference< cpo::task::XJobExecutor > xExecutor
+            = cpo::task::theJobExecutor::get( m_xContext );
         xExecutor->trigger( u"onFirstVisibleTask"_ustr );
     }
 }
@@ -2726,7 +2726,7 @@ void XFrameImpl::impl_setPropertyValue(sal_Int32 nHandle,
 
         case FramePropHandle::IndicatorInterception :
                 {
-                    cpo::uno::Reference< css::task::XStatusIndicator > xProgress;
+                    cpo::uno::Reference< cpo::task::XStatusIndicator > xProgress;
                     aValue >>= xProgress;
                     m_xIndicatorInterception = xProgress;
                 }
@@ -2770,7 +2770,7 @@ cpo::uno::Any XFrameImpl::impl_getPropertyValue(sal_Int32 nHandle)
 
         case FramePropHandle::IndicatorInterception :
                 {
-                    cpo::uno::Reference< css::task::XStatusIndicator > xProgress(m_xIndicatorInterception.get(),
+                    cpo::uno::Reference< cpo::task::XStatusIndicator > xProgress(m_xIndicatorInterception.get(),
                                                                                  cpo::uno::UNO_QUERY);
                     aValue <<= xProgress;
                 }

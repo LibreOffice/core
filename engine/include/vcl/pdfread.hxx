@@ -17,7 +17,7 @@
 #include <vcl/graph.hxx>
 #include <basegfx/range/b2drectangle.hxx>
 #include <com/sun/star/util/DateTime.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 
 #include <vcl/pdf/PDFAnnotationSubType.hxx>
 #include <vcl/pdf/PDFAnnotationMarker.hxx>
@@ -26,7 +26,7 @@ namespace vcl
 {
 VCL_DLLPUBLIC bool
 ImportPDF(SvStream& rStream, Graphic& rGraphic, sal_Int32 nPageIndex,
-          const cpo::uno::Reference<css::task::XInteractionHandler>& xInteractionHandler,
+          const cpo::uno::Reference<cpo::task::XInteractionHandler>& xInteractionHandler,
           bool& bEncrypted);
 
 inline bool ImportPDF(SvStream& rStream, Graphic& rGraphic)
@@ -120,12 +120,12 @@ public:
 /// given, otherwise the handler is asked.
 VCL_DLLPUBLIC size_t ImportPDFUnloaded(
     const OUString& rURL, std::vector<PDFGraphicResult>& rGraphics,
-    const cpo::uno::Reference<css::task::XInteractionHandler>& xInteractionHandler = nullptr,
+    const cpo::uno::Reference<cpo::task::XInteractionHandler>& xInteractionHandler = nullptr,
     const OUString& rPassword = OUString());
 /// A PDF that declares more than nMaxPageCount pages reads as no pages.
 VCL_DLLPUBLIC size_t ImportPDFUnloaded(
     SvStream& rStream, std::vector<PDFGraphicResult>& rGraphics,
-    const cpo::uno::Reference<css::task::XInteractionHandler>& xInteractionHandler = nullptr,
+    const cpo::uno::Reference<cpo::task::XInteractionHandler>& xInteractionHandler = nullptr,
     const OUString& rPassword = OUString(), size_t nMaxPageCount = SAL_MAX_SIZE);
 }
 

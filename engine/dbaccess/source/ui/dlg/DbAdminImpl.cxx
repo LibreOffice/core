@@ -42,7 +42,7 @@
 #include <com/sun/star/sdb/SQLContext.hpp>
 #include <com/sun/star/sdbc/ConnectionPool.hpp>
 #include <com/sun/star/sdbc/XDriver.hpp>
-#include <com/sun/star/task/InteractionHandler.hpp>
+#include <cpo/task/InteractionHandler.hpp>
 #include <com/sun/star/ucb/AuthenticationRequest.hpp>
 
 #include <comphelper/interaction.hxx>
@@ -67,11 +67,11 @@
 namespace dbaui
 {
 using namespace ::dbtools;
+using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 using namespace com::sun::star;
 using namespace com::sun::star::ucb;
-using namespace com::sun::star::task;
+using namespace ::cpo::task;
 using namespace com::sun::star::sdbc;
 using namespace com::sun::star::sdb;
 using namespace com::sun::star::beans;

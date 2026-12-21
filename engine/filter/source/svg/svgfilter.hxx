@@ -28,7 +28,7 @@
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <com/sun/star/xml/sax/XWriter.hpp>
 #include <com/sun/star/view/XSelectionSupplier.hpp>
@@ -190,7 +190,7 @@ private:
     bool                                mbExportShapeSelection;
     cpo::uno::Sequence< css::beans::PropertyValue > maFilterData;
     cpo::uno::Reference< css::drawing::XDrawPage > mxDefaultPage;
-    cpo::uno::Reference<css::task::XStatusIndicator> mxStatusIndicator;
+    cpo::uno::Reference<cpo::task::XStatusIndicator> mxStatusIndicator;
     std::vector< cpo::uno::Reference< css::drawing::XDrawPage > > mSelectedPages;
     bool                                mbIsPreview;
     bool                                mbShouldCompress;

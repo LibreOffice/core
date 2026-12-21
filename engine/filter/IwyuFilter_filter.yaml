@@ -15,7 +15,7 @@ excludelist:
     - cpo/security/XCertificate.hpp
     filter/source/pdf/pdfinteract.cxx:
     # Actually used
-    - com/sun/star/task/XInteractionRequest.hpp
+    - cpo/task/XInteractionRequest.hpp
     filter/source/svg/svgfilter.cxx:
     # Actually used
     - com/sun/star/io/IOException.hpp

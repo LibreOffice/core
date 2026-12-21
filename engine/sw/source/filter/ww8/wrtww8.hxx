@@ -28,7 +28,7 @@
 #include <filter/msfilter/ww8fields.hxx>
 #include <filter/msfilter/msoleexp.hxx>
 #include <unotools/securityoptions.hxx>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 
 #include <shellio.hxx>
 
@@ -490,7 +490,7 @@ public:
     ww8::Frames m_aFrames;             // The floating frames in this document
     /// Progress of the running export, reported as a node index between zero and the node count
     /// of the document.
-    cpo::uno::Reference<css::task::XStatusIndicator> m_xStatusIndicator;
+    cpo::uno::Reference<cpo::task::XStatusIndicator> m_xStatusIndicator;
     const SwPageDesc *m_pCurrentPageDesc;
     const SwPageDesc* m_pPreviousSectionPageDesc;
     bool m_bFirstTOCNodeWithSection;

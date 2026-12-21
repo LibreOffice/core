@@ -20,7 +20,7 @@
 #include "fpsmartcontent.hxx"
 
 #include <com/sun/star/container/XChild.hpp>
-#include <com/sun/star/task/InteractionHandler.hpp>
+#include <cpo/task/InteractionHandler.hpp>
 #include <com/sun/star/ucb/ContentCreationException.hpp>
 #include <com/sun/star/ucb/ContentInfo.hpp>
 #include <com/sun/star/ucb/ContentInfoAttribute.hpp>
@@ -37,7 +37,7 @@ namespace svt
 
     using namespace ::cpo::uno;
 using namespace cpo::uno;
-    using namespace ::com::sun::star::task;
+    using namespace ::cpo::task;
     using namespace ::com::sun::star::ucb;
     using namespace ::com::sun::star::container;
 

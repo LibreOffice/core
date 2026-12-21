@@ -19,7 +19,7 @@
 
 #include <sal/types.h>
 
-#include <com/sun/star/task/theJobExecutor.hpp>
+#include <cpo/task/theJobExecutor.hpp>
 #include <com/sun/star/container/XNameReplace.hpp>
 #include <com/sun/star/container/XSet.hpp>
 #include <com/sun/star/document/XEventListener.hpp>

@@ -32,6 +32,7 @@ $(eval $(call gb_Jar_add_packagedirs,libreoffice,\
     $(gb_CustomTarget_workdir)/ridljar/javamaker/com \
     $(gb_CustomTarget_workdir)/ridljar/javamaker/cpo \
     $(gb_CustomTarget_workdir)/unoil/javamaker/com \
+    $(gb_CustomTarget_workdir)/unoil/javamaker/cpo \
 	$(if $(MODULAR_JAVA),$(call gb_JavaClassSet_get_classdir,$(call gb_Jar_get_classsetname,libreoffice))/module-info.class) \
 ))
 

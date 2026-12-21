@@ -29,7 +29,7 @@
 #include <com/sun/star/datatransfer/DataFlavor.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <com/sun/star/ucb/CommandAbortedException.hpp>
-#include <com/sun/star/task/XStatusIndicatorFactory.hpp>
+#include <cpo/task/XStatusIndicatorFactory.hpp>
 
 #include <osl/thread.h>
 #include <osl/file.hxx>

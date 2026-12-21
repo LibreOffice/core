@@ -27,18 +27,18 @@
 #include <com/sun/star/document/BrokenPackageRequest.hpp>
 #include <com/sun/star/document/ExoticFileLoadException.hpp>
 #include <com/sun/star/document/FontsDisallowEditingRequest.hpp>
-#include <com/sun/star/task/DocumentMacroConfirmationRequest.hpp>
+#include <cpo/task/DocumentMacroConfirmationRequest.hpp>
 #include <cpo/java/WrongJavaVersionException.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/script/ModuleSizeExceededRequest.hpp>
-#include <com/sun/star/task/ErrorCodeIOException.hpp>
-#include <com/sun/star/task/ErrorCodeRequest2.hpp>
-#include <com/sun/star/task/InteractionHandler.hpp>
-#include <com/sun/star/task/XInteractionAbort.hpp>
-#include <com/sun/star/task/XInteractionApprove.hpp>
-#include <com/sun/star/task/XInteractionDisapprove.hpp>
-#include <com/sun/star/task/XInteractionHandler2.hpp>
-#include <com/sun/star/task/XInteractionRequest.hpp>
+#include <cpo/task/ErrorCodeIOException.hpp>
+#include <cpo/task/ErrorCodeRequest2.hpp>
+#include <cpo/task/InteractionHandler.hpp>
+#include <cpo/task/XInteractionAbort.hpp>
+#include <cpo/task/XInteractionApprove.hpp>
+#include <cpo/task/XInteractionDisapprove.hpp>
+#include <cpo/task/XInteractionHandler2.hpp>
+#include <cpo/task/XInteractionRequest.hpp>
 #include <com/sun/star/ucb/InteractiveAppException.hpp>
 #include <com/sun/star/ucb/InteractiveLockingLockedException.hpp>
 #include <com/sun/star/ucb/InteractiveLockingNotLockedException.hpp>
@@ -88,16 +88,16 @@
 using ::cpo::uno::Sequence;
 using ::cpo::uno::UNO_QUERY;
 using ::cpo::uno::Reference;
-using ::com::sun::star::task::XInteractionContinuation;
-using ::com::sun::star::task::XInteractionAbort;
-using ::com::sun::star::task::XInteractionApprove;
+using ::cpo::task::XInteractionContinuation;
+using ::cpo::task::XInteractionAbort;
+using ::cpo::task::XInteractionApprove;
 using ::com::sun::star::lang::XInitialization;
 using ::cpo::uno::UNO_QUERY_THROW;
-using ::com::sun::star::task::InteractionHandler;
-using ::com::sun::star::task::XInteractionHandler2;
+using ::cpo::task::InteractionHandler;
+using ::cpo::task::XInteractionHandler2;
 using ::cpo::uno::Exception;
 using ::cpo::uno::Any;
-using ::com::sun::star::task::XInteractionRequest;
+using ::cpo::task::XInteractionRequest;
 
 using namespace ::com::sun::star;
 using namespace ::cpo;

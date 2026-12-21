@@ -38,7 +38,7 @@
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/beans/XPropertySetInfo.hpp>
 #include <com/sun/star/beans/PropertyAttribute.hpp>
-#include <com/sun/star/task/ErrorCodeIOException.hpp>
+#include <cpo/task/ErrorCodeIOException.hpp>
 #include <com/sun/star/embed/XStorage.hpp>
 #include <com/sun/star/embed/XTransactedObject.hpp>
 #include <com/sun/star/embed/ElementModes.hpp>
@@ -2123,7 +2123,7 @@ SfxDocumentMetaData::storeToMedium(const OUString & URL,
             nError = ERRCODE_IO_GENERAL;
         }
 
-        throw css::task::ErrorCodeIOException(
+        throw cpo::task::ErrorCodeIOException(
             "SfxDocumentMetaData::storeToMedium <" + URL + "> Commit failed: " + nError.toString(),
             cpo::uno::Reference< cpo::uno::XInterface >(), sal_uInt32(nError.GetCode()));
 

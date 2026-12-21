@@ -38,7 +38,7 @@ namespace com::sun::star::awt { class XControlModel; }
 namespace com::sun::star::beans { class XPropertySet; }
 namespace com::sun::star::drawing { class XShape; }
 namespace com::sun::star::frame { class XModel; }
-namespace com::sun::star::task { class XStatusIndicator; }
+namespace cpo::task { class XStatusIndicator; }
 namespace com::sun::star::text { class XSimpleText; }
 
 class SotStorage;
@@ -227,7 +227,7 @@ class PPTWriter final : public PPTWriterBase, public PPTExBulletProvider
     public:
                                 PPTWriter( rtl::Reference<SotStorage> xSvStorage,
                                             rtl::Reference< SdXImpressDocument > const & rModel,
-                                            cpo::uno::Reference< css::task::XStatusIndicator > const & rStatInd,
+                                            cpo::uno::Reference< cpo::task::XStatusIndicator > const & rStatInd,
                                             SvMemoryStream* pVBA, sal_uInt32 nCnvrtFlags );
 
                                 virtual ~PPTWriter() override;

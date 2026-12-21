@@ -31,9 +31,9 @@
 #include <comphelper/sequence.hxx>
 #include <o3tl/string_view.hxx>
 #include <com/sun/star/beans/PropertyValue.hpp>
-#include <com/sun/star/task/InteractionHandler.hpp>
-#include <com/sun/star/task/MasterPasswordRequest.hpp>
-#include <com/sun/star/task/NoMasterException.hpp>
+#include <cpo/task/InteractionHandler.hpp>
+#include <cpo/task/MasterPasswordRequest.hpp>
+#include <cpo/task/NoMasterException.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 
 #include <osl/diagnose.h>
@@ -48,7 +48,7 @@ using namespace com::sun::star;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace com::sun::star::lang;
-using namespace com::sun::star::task;
+using namespace ::cpo::task;
 using namespace com::sun::star::ucb;
 
 static OUString createIndex(const std::vector< OUString >& lines)
@@ -412,7 +412,7 @@ void PasswordContainer::disposing( const EventObject& )
     }
 }
 
-std::vector< OUString > PasswordContainer::DecodePasswords( std::u16string_view aLine, std::u16string_view aIV, std::u16string_view aMasterPasswd, css::task::PasswordRequestMode mode )
+std::vector< OUString > PasswordContainer::DecodePasswords( std::u16string_view aLine, std::u16string_view aIV, std::u16string_view aMasterPasswd, cpo::task::PasswordRequestMode mode )
 {
     if( !aMasterPasswd.empty() )
     {
@@ -468,7 +468,7 @@ std::vector< OUString > PasswordContainer::DecodePasswords( std::u16string_view 
 
     // problems with decoding
     OSL_FAIL( "Problem with decoding" );
-    throw css::task::NoMasterException(
+    throw cpo::task::NoMasterException(
         u"Can't decode!"_ustr, cpo::uno::Reference<cpo::uno::XInterface>(), mode);
 }
 
@@ -603,7 +603,7 @@ UserRecord PasswordContainer::CopyToUserRecord( const NamePasswordRecord& aRecor
         try
         {
             ::std::vector< OUString > aDecodedPasswords = DecodePasswords( aRecord.GetPersistentPasswords(), aRecord.GetPersistentIV(),
-                                                                           GetMasterPassword( aHandler ), css::task::PasswordRequestMode_PASSWORD_ENTER );
+                                                                           GetMasterPassword( aHandler ), cpo::task::PasswordRequestMode_PASSWORD_ENTER );
             aPasswords.insert( aPasswords.end(), aDecodedPasswords.begin(), aDecodedPasswords.end() );
         }
         catch( NoMasterException& )
@@ -1062,7 +1062,7 @@ Sequence< UrlRecord > PasswordContainer::getAllPersistent( std::unique_lock<std:
                 sal_Int32 oldLen = aUsers.getLength();
                 aUsers.realloc( oldLen + 1 );
                 aUsers.getArray()[ oldLen ] = UserRecord( aNP.GetUserName(), comphelper::containerToSequence( DecodePasswords( aNP.GetPersistentPasswords(), aNP.GetPersistentIV(),
-                                                                                                                               GetMasterPassword( xHandler ), css::task::PasswordRequestMode_PASSWORD_ENTER ) ) );
+                                                                                                                               GetMasterPassword( xHandler ), cpo::task::PasswordRequestMode_PASSWORD_ENTER ) ) );
             }
 
         if( aUsers.hasElements() )
@@ -1388,7 +1388,7 @@ bool PasswordContainer::supportsService( const OUString& ServiceName )
 
 Sequence< OUString > PasswordContainer::getSupportedServiceNames(  )
 {
-    return { u"com.sun.star.task.PasswordContainer"_ustr };
+    return { u"cpo.task.PasswordContainer"_ustr };
 }
 
 extern "C" SAL_DLLPUBLIC_EXPORT cpo::uno::XInterface*

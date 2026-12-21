@@ -18,7 +18,7 @@
  */
 
 
-#include <com/sun/star/task/XInteractionAbort.hpp>
+#include <cpo/task/XInteractionAbort.hpp>
 #include <com/sun/star/ucb/XWebDAVCommandEnvironment.hpp>
 
 #include <ucbhelper/simpleauthenticationrequest.hxx>

@@ -26,7 +26,7 @@
 #include <svl/stritem.hxx>
 #include <svx/svdograf.hxx>
 #include <o3tl/safeint.hxx>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 
 #include <sdpage.hxx>
 #include <drawdoc.hxx>

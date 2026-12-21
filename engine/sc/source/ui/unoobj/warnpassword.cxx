@@ -18,10 +18,10 @@
  */
 
 #include <warnpassword.hxx>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 #include <sfx2/docfile.hxx>
 #include <ucbhelper/simpleinteractionrequest.hxx>
-#include <com/sun/star/task/InteractionClassification.hpp>
+#include <cpo/task/InteractionClassification.hpp>
 #include <com/sun/star/ucb/InteractiveAppException.hpp>
 #include <svx/svxerr.hxx>
 #include <rtl/ref.hxx>
@@ -29,8 +29,8 @@
 using ::cpo::uno::Any;
 using ::cpo::uno::Reference;
 using ::cpo::uno::XInterface;
-using ::com::sun::star::task::InteractionClassification_QUERY;
-using ::com::sun::star::task::XInteractionHandler;
+using ::cpo::task::InteractionClassification_QUERY;
+using ::cpo::task::XInteractionHandler;
 using ::com::sun::star::ucb::InteractiveAppException;
 
 bool ScWarnPassword::WarningOnPassword( SfxMedium& rMedium )

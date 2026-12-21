@@ -27,10 +27,10 @@ module com { module sun { module star { module ucb {
     target folder that has the same file name as the source file.
 
     <p>If this exception is passed to an
-    com::sun::star::task::XInteractionHandler an
+    cpo::task::XInteractionHandler an
     XInteractionSupplyName and an
     XInteractionReplaceExistingData should be supplied with
-    the com::sun::star::task::XInteractionRequest. On
+    the cpo::task::XInteractionRequest. On
     return the XInteractionSupplyName, if selected, will contain
     a new name supposed to resolve the name clash. The
     XInteractionReplaceExistingData will be selected if the
@@ -38,7 +38,7 @@ module com { module sun { module star { module ucb {
 
     @version    1.0
 */
-published exception NameClashResolveRequest : com::sun::star::task::ClassifiedInteractionRequest
+published exception NameClashResolveRequest : cpo::task::ClassifiedInteractionRequest
 {
     /** contains the URL of the folder that contains the clashing resource.
      */

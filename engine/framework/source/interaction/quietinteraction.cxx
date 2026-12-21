@@ -19,12 +19,12 @@
 
 #include <interaction/quietinteraction.hxx>
 
-#include <com/sun/star/task/XInteractionAbort.hpp>
-#include <com/sun/star/task/XInteractionApprove.hpp>
+#include <cpo/task/XInteractionAbort.hpp>
+#include <cpo/task/XInteractionApprove.hpp>
 #include <com/sun/star/document/XInteractionFilterSelect.hpp>
 #include <com/sun/star/document/XInteractionFilterOptions.hpp>
 #include <com/sun/star/document/FilterOptionsRequest.hpp>
-#include <com/sun/star/task/ErrorCodeRequest.hpp>
+#include <cpo/task/ErrorCodeRequest.hpp>
 
 #include <com/sun/star/document/LockedDocumentRequest.hpp>
 
@@ -37,7 +37,7 @@ QuietInteraction::QuietInteraction()
 {
 }
 
-void QuietInteraction::handle( const cpo::uno::Reference< css::task::XInteractionRequest >& xRequest )
+void QuietInteraction::handle( const cpo::uno::Reference< cpo::task::XInteractionRequest >& xRequest )
 {
     // safe the request for outside analyzing every time!
     cpo::uno::Any aRequest = xRequest->getRequest();
@@ -49,9 +49,9 @@ void QuietInteraction::handle( const cpo::uno::Reference< css::task::XInteractio
     // analyze the request
     // We need XAbort as possible continuation as minimum!
     // An optional filter selection we can handle too.
-    cpo::uno::Sequence< cpo::uno::Reference< css::task::XInteractionContinuation > > lContinuations = xRequest->getContinuations();
-    cpo::uno::Reference< css::task::XInteractionAbort >                              xAbort;
-    cpo::uno::Reference< css::task::XInteractionApprove >                            xApprove;
+    cpo::uno::Sequence< cpo::uno::Reference< cpo::task::XInteractionContinuation > > lContinuations = xRequest->getContinuations();
+    cpo::uno::Reference< cpo::task::XInteractionAbort >                              xAbort;
+    cpo::uno::Reference< cpo::task::XInteractionApprove >                            xApprove;
     cpo::uno::Reference< css::document::XInteractionFilterSelect >                   xFilter;
     cpo::uno::Reference< css::document::XInteractionFilterOptions >                  xFOptions;
 
@@ -73,7 +73,7 @@ void QuietInteraction::handle( const cpo::uno::Reference< css::task::XInteractio
 
     // differ between abortable interactions (error, unknown filter...)
     // and other ones (ambiguous but not unknown filter...)
-    css::task::ErrorCodeRequest          aErrorCodeRequest;
+    cpo::task::ErrorCodeRequest          aErrorCodeRequest;
     css::document::LockedDocumentRequest aLockedDocumentRequest;
     css::document::FilterOptionsRequest  aFilterOptionsRequest;
 

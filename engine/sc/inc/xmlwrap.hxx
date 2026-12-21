@@ -27,12 +27,12 @@
 namespace com::sun::star {
     namespace beans { struct PropertyValue; }
     namespace frame { class XModel; }
-    namespace task { class XStatusIndicator; }
     namespace embed { class XStorage; }
     namespace xml {
         namespace sax { struct InputSource; class XWriter; }
     }
 }
+namespace cpo::task { class XStatusIndicator; }
 namespace cpo::uno { template <class E> class Sequence; }
 namespace cpo::uno { class XComponentContext; }
 
@@ -65,7 +65,7 @@ class ScXMLImportWrapper
 
     std::unordered_map<OString, OUString> maEmbeddedFontFiles;
 
-    cpo::uno::Reference< css::task::XStatusIndicator> GetStatusIndicator() const;
+    cpo::uno::Reference< cpo::task::XStatusIndicator> GetStatusIndicator() const;
 
     ErrCodeMsg ImportFromComponent(const cpo::uno::Reference<cpo::uno::XComponentContext>& xContext,
         const cpo::uno::Reference<css::frame::XModel>& xModel,

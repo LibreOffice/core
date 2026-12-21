@@ -30,7 +30,7 @@
 #include <com/sun/star/io/XInputStream.hpp>
 #include <com/sun/star/io/XSeekable.hpp>
 #include <com/sun/star/packages/zip/ZipIOException.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 
 #include <sfx2/brokenpackageint.hxx>
 #include <o3tl/string_view.hxx>
@@ -977,7 +977,7 @@ OUString TypeDetection::impl_detectTypeFlatAndDeep(comphelper::SequenceAsHashMap
 
                 if (isBrokenZIP(xStream, xContext))
                 {
-                    if (cpo::uno::Reference<css::task::XInteractionHandler> xInteraction{
+                    if (cpo::uno::Reference<cpo::task::XInteractionHandler> xInteraction{
                             aInteraction,
                             cpo::uno::UNO_QUERY })
                     {
@@ -1195,9 +1195,9 @@ OUString TypeDetection::impl_askDetectService(const OUString&               sDet
 
 OUString TypeDetection::impl_askUserForTypeAndFilterIfAllowed(comphelper::SequenceAsHashMap& rDescriptor)
 {
-    cpo::uno::Reference< css::task::XInteractionHandler > xInteraction =
+    cpo::uno::Reference< cpo::task::XInteractionHandler > xInteraction =
         rDescriptor.getUnpackedValueOrDefault(utl::MediaDescriptor::PROP_INTERACTIONHANDLER,
-        cpo::uno::Reference< css::task::XInteractionHandler >());
+        cpo::uno::Reference< cpo::task::XInteractionHandler >());
 
     if (!xInteraction.is())
         return OUString();

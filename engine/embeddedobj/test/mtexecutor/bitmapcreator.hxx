@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/task/XJob.hpp>
+#include <cpo/task/XJob.hpp>
 #include <com/sun/star/lang/XSingleServiceFactory.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 

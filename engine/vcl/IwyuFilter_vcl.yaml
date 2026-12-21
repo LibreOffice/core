@@ -37,7 +37,7 @@ excludelist:
     - desktop/exithelper.h
     vcl/source/filter/FilterConfigItem.cxx:
     # Needed for direct member access
-    - com/sun/star/task/XStatusIndicator.hpp
+    - cpo/task/XStatusIndicator.hpp
     vcl/source/filter/ipdf/pdfdocument.cxx:
     # Actually these are used
     - cpo/security/XCertificate.hpp

@@ -49,9 +49,9 @@
 #include <vcl/weld.hxx>
 #endif // PCH_LEVEL >= 2
 #if PCH_LEVEL >= 3
-#include <com/sun/star/task/XInteractionAbort.hpp>
-#include <com/sun/star/task/XInteractionApprove.hpp>
-#include <com/sun/star/task/XInteractionRequest.hpp>
+#include <cpo/task/XInteractionAbort.hpp>
+#include <cpo/task/XInteractionApprove.hpp>
+#include <cpo/task/XInteractionRequest.hpp>
 #include <cpo/uno/Any.hxx>
 #include <cpo/uno/Reference.h>
 #include <cpo/uno/Reference.hxx>

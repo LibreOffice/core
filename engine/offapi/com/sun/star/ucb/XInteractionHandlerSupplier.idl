@@ -23,19 +23,19 @@ module com { module sun { module star { module ucb {
 
 /** This interface should be implemented by an internal
     XCommandEnvironment that can not supply an
-    com::sun::star::task::XInteractionHandler, but instead
+    cpo::task::XInteractionHandler, but instead
     wants interaction requests to be handled by other internal error handling
     mechanism.
 */
 published interface XInteractionHandlerSupplier: cpo::uno::XInterface
 {
     /** Returns whether an
-        com::sun::star::task::XInteractionHandler can be
+        cpo::task::XInteractionHandler can be
         supplied.
 
         @returns
         `TRUE`, if an
-        com::sun::star::task::XInteractionHandler can be
+        cpo::task::XInteractionHandler can be
         supplied, `FALSE` otherwise.
     */
     boolean hasInteractionHandler();

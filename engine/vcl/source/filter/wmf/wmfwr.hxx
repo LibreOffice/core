@@ -23,7 +23,7 @@
 #include <vcl/lineinfo.hxx>
 #include <vcl/virdev.hxx>
 #include <vcl/FilterConfigItem.hxx>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <tools/stream.hxx>
 
 #define MAXOBJECTHANDLES 16
@@ -53,7 +53,7 @@ private:
 
     sal_uLong                   nLastPercent; // with which number pCallback was called last time.
 
-    cpo::uno::Reference< css::task::XStatusIndicator > xStatusIndicator;
+    cpo::uno::Reference< cpo::task::XStatusIndicator > xStatusIndicator;
 
     SvStream*               pWMF;
     VclPtr<VirtualDevice>   pVirDev;

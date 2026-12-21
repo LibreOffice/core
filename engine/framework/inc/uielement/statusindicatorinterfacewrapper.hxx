@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
 
 #include <rtl/ustring.hxx>
@@ -31,7 +31,7 @@ namespace framework
 {
 class ProgressBarWrapper;
 
-class StatusIndicatorInterfaceWrapper final : public ::cppu::WeakImplHelper< css::task::XStatusIndicator>
+class StatusIndicatorInterfaceWrapper final : public ::cppu::WeakImplHelper< cpo::task::XStatusIndicator>
 {
     public:
         StatusIndicatorInterfaceWrapper( const rtl::Reference< ProgressBarWrapper >& rStatusIndicatorImpl );

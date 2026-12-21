@@ -34,7 +34,7 @@ public:
     virtual cpo::uno::Sequence< css::beans::PropertyValue > getFilterOptions(  ) override;
 };
 
-class RequestFilterOptions final : public ::cppu::WeakImplHelper< css::task::XInteractionRequest >
+class RequestFilterOptions final : public ::cppu::WeakImplHelper< cpo::task::XInteractionRequest >
 {
     cpo::uno::Any m_aRequest;
 
@@ -54,7 +54,7 @@ public:
 
     virtual cpo::uno::Any getRequest() override;
 
-    virtual cpo::uno::Sequence< cpo::uno::Reference< css::task::XInteractionContinuation >
+    virtual cpo::uno::Sequence< cpo::uno::Reference< cpo::task::XInteractionContinuation >
             > getContinuations() override;
 };
 

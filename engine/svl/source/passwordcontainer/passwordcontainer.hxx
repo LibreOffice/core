@@ -24,8 +24,8 @@
 #include <map>
 #include <mutex>
 #include <optional>
-#include <com/sun/star/task/XPasswordContainer2.hpp>
-#include <com/sun/star/task/PasswordRequestMode.hpp>
+#include <cpo/task/XPasswordContainer2.hpp>
+#include <cpo/task/PasswordRequestMode.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/lang/XEventListener.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
@@ -233,7 +233,7 @@ public:
 
 
 class PasswordContainer : public ::cppu::WeakImplHelper<
-        css::task::XPasswordContainer2,
+        cpo::task::XPasswordContainer2,
         css::lang::XServiceInfo,
         css::lang::XEventListener >
 {
@@ -248,43 +248,43 @@ private:
     static OUString createIV();
 
     /// @throws cpo::uno::RuntimeException
-    cpo::uno::Sequence< css::task::UserRecord > CopyToUserRecordSequence(
+    cpo::uno::Sequence< cpo::task::UserRecord > CopyToUserRecordSequence(
                                         const ::std::vector< NamePasswordRecord >& original,
-                                        const cpo::uno::Reference< css::task::XInteractionHandler >& Handler );
+                                        const cpo::uno::Reference< cpo::task::XInteractionHandler >& Handler );
 
-    css::task::UserRecord CopyToUserRecord(
+    cpo::task::UserRecord CopyToUserRecord(
                                         const NamePasswordRecord& aRecord,
                                         bool& io_bTryToDecode,
-                                        const cpo::uno::Reference< css::task::XInteractionHandler >& aHandler );
+                                        const cpo::uno::Reference< cpo::task::XInteractionHandler >& aHandler );
 
     /// @throws cpo::uno::RuntimeException
-    cpo::uno::Sequence< css::task::UserRecord > FindUsr(
+    cpo::uno::Sequence< cpo::task::UserRecord > FindUsr(
                                         const ::std::vector< NamePasswordRecord >& userlist,
                                         std::u16string_view name,
-                                        const cpo::uno::Reference< css::task::XInteractionHandler >& Handler );
+                                        const cpo::uno::Reference< cpo::task::XInteractionHandler >& Handler );
     /// @throws cpo::uno::RuntimeException
     bool createUrlRecord(
         const PasswordMap::iterator & rIter,
         bool bName,
         std::u16string_view aName,
-        const cpo::uno::Reference< css::task::XInteractionHandler >& aHandler,
-        css::task::UrlRecord & rRec  );
+        const cpo::uno::Reference< cpo::task::XInteractionHandler >& aHandler,
+        cpo::task::UrlRecord & rRec  );
 
     /// @throws cpo::uno::RuntimeException
-    css::task::UrlRecord find(
+    cpo::task::UrlRecord find(
         const OUString& aURL,
         std::u16string_view aName,
         bool bName, // only needed to support empty user names
-        const cpo::uno::Reference< css::task::XInteractionHandler >& aHandler  );
+        const cpo::uno::Reference< cpo::task::XInteractionHandler >& aHandler  );
 
     static OUString GetDefaultMasterPassword();
 
     static OUString RequestPasswordFromUser(
-                    css::task::PasswordRequestMode aRMode,
-                    const cpo::uno::Reference< css::task::XInteractionHandler >& xHandler );
+                    cpo::task::PasswordRequestMode aRMode,
+                    const cpo::uno::Reference< cpo::task::XInteractionHandler >& xHandler );
 
     /// @throws cpo::uno::RuntimeException
-    OUString const & GetMasterPassword( const cpo::uno::Reference< css::task::XInteractionHandler >& Handler );
+    OUString const & GetMasterPassword( const cpo::uno::Reference< cpo::task::XInteractionHandler >& Handler );
 
     /// @throws cpo::uno::RuntimeException
     void UpdateVector( const OUString& url, ::std::vector< NamePasswordRecord >& toUpdate, NamePasswordRecord const & rec, bool writeFile );
@@ -294,10 +294,10 @@ private:
                               const OUString& aUserName,
                               const cpo::uno::Sequence< OUString >& aPasswords,
                               char  aMode,
-                              const cpo::uno::Reference< css::task::XInteractionHandler >& Handler );
+                              const cpo::uno::Reference< cpo::task::XInteractionHandler >& Handler );
 
     /// @throws cpo::uno::RuntimeException
-    static ::std::vector< OUString > DecodePasswords( std::u16string_view aLine, std::u16string_view aIV, std::u16string_view aMasterPassword, css::task::PasswordRequestMode mode );
+    static ::std::vector< OUString > DecodePasswords( std::u16string_view aLine, std::u16string_view aIV, std::u16string_view aMasterPassword, cpo::task::PasswordRequestMode mode );
 
     /// @throws cpo::uno::RuntimeException
     static OUString EncodePasswords(const std::vector< OUString >& lines, std::u16string_view aIV, std::u16string_view aMasterPassword );
@@ -309,21 +309,21 @@ public:
     virtual void add( const OUString& aUrl,
                                const OUString& aUserName,
                                const cpo::uno::Sequence< OUString >& aPasswords,
-                               const cpo::uno::Reference< css::task::XInteractionHandler >& Handler  ) override;
+                               const cpo::uno::Reference< cpo::task::XInteractionHandler >& Handler  ) override;
 
     virtual void addPersistent( const OUString& aUrl,
                                             const OUString& aUserName,
                                          const cpo::uno::Sequence< OUString >& aPasswords,
-                                          const cpo::uno::Reference< css::task::XInteractionHandler >& Handler  ) override;
+                                          const cpo::uno::Reference< cpo::task::XInteractionHandler >& Handler  ) override;
 
-    virtual css::task::UrlRecord
+    virtual cpo::task::UrlRecord
                             find( const OUString& aUrl,
-                                  const cpo::uno::Reference< css::task::XInteractionHandler >& Handler  ) override;
+                                  const cpo::uno::Reference< cpo::task::XInteractionHandler >& Handler  ) override;
 
-    virtual css::task::UrlRecord
+    virtual cpo::task::UrlRecord
                             findForName( const OUString& aUrl,
                                          const OUString& aUserName,
-                                         const cpo::uno::Reference< css::task::XInteractionHandler >& Handler  ) override;
+                                         const cpo::uno::Reference< cpo::task::XInteractionHandler >& Handler  ) override;
 
     virtual void remove( const OUString& aUrl,
                                   const OUString& aUserName ) override;
@@ -333,8 +333,8 @@ public:
 
     virtual void removeAllPersistent() override;
 
-    virtual cpo::uno::Sequence< css::task::UrlRecord >
-                            getAllPersistent( const cpo::uno::Reference< css::task::XInteractionHandler >& Handler ) override;
+    virtual cpo::uno::Sequence< cpo::task::UrlRecord >
+                            getAllPersistent( const cpo::uno::Reference< cpo::task::XInteractionHandler >& Handler ) override;
 
     // XServiceInfo
     virtual OUString    getImplementationName(  ) override;
@@ -347,15 +347,15 @@ public:
     virtual void        disposing( const css::lang::EventObject& Source ) override;
 
     // XMasterPasswordHandling
-    virtual bool authorizateWithMasterPassword( const cpo::uno::Reference< css::task::XInteractionHandler >& xHandler ) override;
-    virtual bool changeMasterPassword( const cpo::uno::Reference< css::task::XInteractionHandler >& xHandler ) override;
+    virtual bool authorizateWithMasterPassword( const cpo::uno::Reference< cpo::task::XInteractionHandler >& xHandler ) override;
+    virtual bool changeMasterPassword( const cpo::uno::Reference< cpo::task::XInteractionHandler >& xHandler ) override;
     virtual void removeMasterPassword() override;
     virtual bool hasMasterPassword(  ) override;
     virtual bool allowPersistentStoring( bool bAllow ) override;
     virtual bool isPersistentStoringAllowed(  ) override;
 
     // XMasterPasswordHandling2
-    virtual bool useDefaultMasterPassword( const cpo::uno::Reference< css::task::XInteractionHandler >& xHandler ) override;
+    virtual bool useDefaultMasterPassword( const cpo::uno::Reference< cpo::task::XInteractionHandler >& xHandler ) override;
     virtual bool isDefaultMasterPasswordUsed(  ) override;
 
     // XUrlContainer
@@ -366,8 +366,8 @@ public:
 
     void            Notify();
 private:
-    bool authorizateWithMasterPassword( std::unique_lock<std::mutex>& rGuard, const cpo::uno::Reference< css::task::XInteractionHandler >& xHandler );
-    cpo::uno::Sequence< css::task::UrlRecord > getAllPersistent( std::unique_lock<std::mutex>& rGuard, const cpo::uno::Reference< css::task::XInteractionHandler >& Handler );
+    bool authorizateWithMasterPassword( std::unique_lock<std::mutex>& rGuard, const cpo::uno::Reference< cpo::task::XInteractionHandler >& xHandler );
+    cpo::uno::Sequence< cpo::task::UrlRecord > getAllPersistent( std::unique_lock<std::mutex>& rGuard, const cpo::uno::Reference< cpo::task::XInteractionHandler >& Handler );
     void removeAllPersistent(std::unique_lock<std::mutex>& rGuard);
     void removeMasterPassword(std::unique_lock<std::mutex>& rGuard);
 };
@@ -378,7 +378,7 @@ class MasterPasswordRequest_Impl : public ucbhelper::InteractionRequest
     ::rtl::Reference< ucbhelper::InteractionSupplyAuthentication > m_xAuthSupplier;
 
 public:
-    MasterPasswordRequest_Impl( css::task::PasswordRequestMode Mode );
+    MasterPasswordRequest_Impl( cpo::task::PasswordRequestMode Mode );
 
     const ::rtl::Reference< ucbhelper::InteractionSupplyAuthentication > &
     getAuthenticationSupplier() const { return m_xAuthSupplier; }

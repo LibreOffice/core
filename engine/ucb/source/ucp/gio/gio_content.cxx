@@ -154,17 +154,17 @@ cpo::uno::Any convertToException(GError *pError, const cpo::uno::Reference< cpo:
             break;
         case G_IO_ERROR_NOT_MOUNTED:
             { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                css::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_NOT_EXISTING_PATH, aArgs);
+                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_NOT_EXISTING_PATH, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_NOT_FOUND:
             { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                css::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_NOT_EXISTING, aArgs);
+                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_NOT_EXISTING, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_EXISTS:
             { css::ucb::NameClashException aExcept(sMessage, rContext,
-                css::task::InteractionClassification_ERROR, sName);
+                cpo::task::InteractionClassification_ERROR, sName);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_INVALID_ARGUMENT:
@@ -173,27 +173,27 @@ cpo::uno::Any convertToException(GError *pError, const cpo::uno::Reference< cpo:
             break;
         case G_IO_ERROR_PERMISSION_DENIED:
             { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                css::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_ACCESS_DENIED, aArgs);
+                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_ACCESS_DENIED, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_IS_DIRECTORY:
             { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                css::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_NO_FILE, aArgs);
+                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_NO_FILE, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_NOT_REGULAR_FILE:
             { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                css::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_NO_FILE, aArgs);
+                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_NO_FILE, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_NOT_DIRECTORY:
             { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                css::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_NO_DIRECTORY, aArgs);
+                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_NO_DIRECTORY, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_FILENAME_TOO_LONG:
             { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                css::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_NAME_TOO_LONG, aArgs);
+                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_NAME_TOO_LONG, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_FAILED_HANDLED: /* Operation failed and a helper program
@@ -201,7 +201,7 @@ cpo::uno::Any convertToException(GError *pError, const cpo::uno::Reference< cpo:
                                            dialog */
         case G_IO_ERROR_PENDING:
             { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                css::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_PENDING, aArgs);
+                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_PENDING, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_CLOSED:
@@ -209,50 +209,50 @@ cpo::uno::Any convertToException(GError *pError, const cpo::uno::Reference< cpo:
         case G_IO_ERROR_TOO_MANY_LINKS:
         case G_IO_ERROR_WRONG_ETAG:
             { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                css::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_GENERAL, aArgs);
+                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_GENERAL, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_NOT_SUPPORTED:
         case G_IO_ERROR_CANT_CREATE_BACKUP:
         case G_IO_ERROR_WOULD_MERGE:
             { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                css::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_NOT_SUPPORTED, aArgs);
+                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_NOT_SUPPORTED, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_NO_SPACE:
             { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                css::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_OUT_OF_DISK_SPACE, aArgs);
+                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_OUT_OF_DISK_SPACE, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_INVALID_FILENAME:
             { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                css::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_INVALID_CHARACTER, aArgs);
+                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_INVALID_CHARACTER, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_READ_ONLY:
             { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                css::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_WRITE_PROTECTED, aArgs);
+                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_WRITE_PROTECTED, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_TIMED_OUT:
             { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                css::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_DEVICE_NOT_READY, aArgs);
+                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_DEVICE_NOT_READY, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_WOULD_RECURSE:
             { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                css::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_RECURSIVE, aArgs);
+                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_RECURSIVE, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_BUSY:
         case G_IO_ERROR_WOULD_BLOCK:
             { css::ucb::InteractiveAugmentedIOException aExcept(sMessage, rContext,
-                css::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_LOCKING_VIOLATION, aArgs);
+                cpo::task::InteractionClassification_ERROR, css::ucb::IOErrorCode_LOCKING_VIOLATION, aArgs);
               EXCEPT(aExcept); }
             break;
         case G_IO_ERROR_HOST_NOT_FOUND:
             { css::ucb::InteractiveNetworkResolveNameException aExcept(sMessage, rContext,
-                css::task::InteractionClassification_ERROR, OUString());
+                cpo::task::InteractionClassification_ERROR, OUString());
               EXCEPT(aExcept);}
             break;
         default:
@@ -261,7 +261,7 @@ cpo::uno::Any convertToException(GError *pError, const cpo::uno::Reference< cpo:
         case G_IO_ERROR_NOT_SYMBOLIC_LINK:
         case G_IO_ERROR_NOT_MOUNTABLE_FILE:
             { css::ucb::InteractiveNetworkGeneralException aExcept(sMessage, rContext,
-                css::task::InteractionClassification_ERROR);
+                cpo::task::InteractionClassification_ERROR);
               EXCEPT(aExcept);}
             break;
     }
@@ -881,7 +881,7 @@ cpo::uno::Any Content::open(const css::ucb::OpenCommandArgument2 & rOpenCommand,
             m_xIdentifier->getContentIdentifier()) };
         cpo::uno::Any aErr(
             css::ucb::InteractiveAugmentedIOException(OUString(), getXWeak(),
-                css::task::InteractionClassification_ERROR,
+                cpo::task::InteractionClassification_ERROR,
                 bIsFolder ? css::ucb::IOErrorCode_NOT_EXISTING_PATH : css::ucb::IOErrorCode_NOT_EXISTING, aArgs)
         );
 

@@ -34,7 +34,7 @@
 #include <com/sun/star/script/provider/ScriptFrameworkErrorException.hpp>
 #include <com/sun/star/sdbc/SQLException.hpp>
 #include <com/sun/star/system/SystemShellExecuteException.hpp>
-#include <com/sun/star/task/ErrorCodeIOException.hpp>
+#include <cpo/task/ErrorCodeIOException.hpp>
 #include <com/sun/star/ucb/CommandFailedException.hpp>
 #include <com/sun/star/ucb/ContentCreationException.hpp>
 #include <com/sun/star/ucb/MissingPropertiesException.hpp>
@@ -250,7 +250,7 @@ static void exceptionToStringImpl(OStringBuffer& sMessage, const cpo::uno::Any &
         }
     }
     {
-        css::task::ErrorCodeIOException specialized;
+        cpo::task::ErrorCodeIOException specialized;
         if ( caught >>= specialized )
         {
             sMessage.append(" errcode: ");

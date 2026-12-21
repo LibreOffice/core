@@ -50,7 +50,7 @@
 #include <com/sun/star/sdbc/XWarningsSupplier.hpp>
 #include <com/sun/star/sdbcx/Privilege.hpp>
 #include <com/sun/star/sdbcx/XRowLocate.hpp>
-#include <com/sun/star/task/InteractionHandler.hpp>
+#include <cpo/task/InteractionHandler.hpp>
 #include <com/sun/star/util/NumberFormatter.hpp>
 
 #include <comphelper/enumhelper.hxx>
@@ -80,7 +80,7 @@ using namespace ::com::sun::star::awt;
 using namespace ::com::sun::star::sdb;
 using namespace ::com::sun::star::sdbc;
 using namespace ::com::sun::star::sdbcx;
-using namespace ::com::sun::star::task;
+using namespace ::cpo::task;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::frame;
 using namespace ::com::sun::star::form::runtime;
@@ -140,8 +140,8 @@ public:
     virtual void addChildController( const cpo::uno::Reference< css::form::runtime::XFormController >& ChildController ) override;
     virtual cpo::uno::Reference< css::form::runtime::XFormControllerContext > getContext() override;
     virtual void setContext( const cpo::uno::Reference< css::form::runtime::XFormControllerContext >& _context ) override;
-    virtual cpo::uno::Reference< css::task::XInteractionHandler > getInteractionHandler() override;
-    virtual void setInteractionHandler( const cpo::uno::Reference< css::task::XInteractionHandler >& _interactionHandler ) override;
+    virtual cpo::uno::Reference< cpo::task::XInteractionHandler > getInteractionHandler() override;
+    virtual void setInteractionHandler( const cpo::uno::Reference< cpo::task::XInteractionHandler >& _interactionHandler ) override;
 
     // XChild, base of XFormController
     virtual cpo::uno::Reference< cpo::uno::XInterface > getParent(  ) override;

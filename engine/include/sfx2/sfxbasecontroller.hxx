@@ -34,7 +34,7 @@
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <cppuhelper/basemutex.hxx>
-#include <com/sun/star/task/XStatusIndicatorSupplier.hpp>
+#include <cpo/task/XStatusIndicatorSupplier.hpp>
 #include <com/sun/star/ui/XContextMenuInterception.hpp>
 
 #include <sfx2/groupid.hxx>
@@ -53,7 +53,7 @@ sal_Int16 MapGroupIDToCommandGroup( SfxGroupId nGroupID );
 typedef ::cppu::WeakImplHelper  <   css::frame::XController2
                                 ,   css::frame::XControllerBorder
                                 ,   css::frame::XDispatchProvider
-                                ,   css::task::XStatusIndicatorSupplier
+                                ,   cpo::task::XStatusIndicatorSupplier
                                 ,   css::ui::XContextMenuInterception
                                 ,   css::frame::XDispatchInformationProvider
                                 ,   css::frame::XInfobarProvider
@@ -82,7 +82,7 @@ public:
     SAL_DLLPRIVATE void ReleaseShell_Impl();
     SAL_DLLPRIVATE void BorderWidthsChanged_Impl();
 
-    cpo::uno::Reference< css::task::XStatusIndicator > getStatusIndicator(  ) override;
+    cpo::uno::Reference< cpo::task::XStatusIndicator > getStatusIndicator(  ) override;
 
 
     //  XController2

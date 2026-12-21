@@ -26,7 +26,7 @@ module com { module sun { module star { module ucb {
     <p> This continuation is typically used in conjunction with
     AuthenticationRequest. </p>
 */
-published interface XInteractionSupplyAuthentication: com::sun::star::task::XInteractionContinuation
+published interface XInteractionSupplyAuthentication: cpo::task::XInteractionContinuation
 {
     /** Specifies if a new "realm" value can be handed back.
     */
@@ -35,7 +35,7 @@ published interface XInteractionSupplyAuthentication: com::sun::star::task::XInt
     /** Set a new "realm" value to hand back.
 
         <p>This method should be called before
-        com::sun::star::task::XInteractionContinuation::select(),
+        cpo::task::XInteractionContinuation::select(),
         and should only be called if
         XInteractionSupplyAuthentication::canSetRealm() returned
         `TRUE`.</p>
@@ -49,7 +49,7 @@ published interface XInteractionSupplyAuthentication: com::sun::star::task::XInt
     /** Set a new "user name" value to hand back.
 
         <p>This method should be called before
-        com::sun::star::task::XInteractionContinuation::select(),
+        cpo::task::XInteractionContinuation::select(),
         and should only be called if
         XInteractionSupplyAuthentication::canSetUserName()
         returned `TRUE`.</p>
@@ -63,7 +63,7 @@ published interface XInteractionSupplyAuthentication: com::sun::star::task::XInt
     /** Set a new "password" value to hand back.
 
         <p>This method should be called before
-        com::sun::star::task::XInteractionContinuation::select(),
+        cpo::task::XInteractionContinuation::select(),
         and should only be called if
         XInteractionSupplyAuthentication::canSetPassword()
         returned `TRUE`.</p>
@@ -85,7 +85,7 @@ published interface XInteractionSupplyAuthentication: com::sun::star::task::XInt
     /** Set a new mode of how long to remember the password.
 
         <p>This method should be called before
-        com::sun::star::task::XInteractionContinuation::select(),
+        cpo::task::XInteractionContinuation::select(),
         and should only be called if
         XInteractionSupplyAuthentication::setPassword()
         is also called.</p>
@@ -103,7 +103,7 @@ published interface XInteractionSupplyAuthentication: com::sun::star::task::XInt
     /** Set a new "account" value to hand back.
 
         <p>This method should be called before
-        com::sun::star::task::XInteractionContinuation::select(),
+        cpo::task::XInteractionContinuation::select(),
         and should only be called if
         XInteractionSupplyAuthentication::canSetAccount()
         returned `TRUE`.</p>
@@ -125,7 +125,7 @@ published interface XInteractionSupplyAuthentication: com::sun::star::task::XInt
     /** Set a new mode of how long to remember the account.
 
         <p>This method should be called before
-        com::sun::star::task::XInteractionContinuation::select(),
+        cpo::task::XInteractionContinuation::select(),
         and should only be called if
         XInteractionSupplyAuthentication::setAccount()
         is also called.</p>

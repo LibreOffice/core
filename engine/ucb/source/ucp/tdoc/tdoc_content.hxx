@@ -121,7 +121,7 @@ private:
                           const Uri & rUri,
                           ContentProperties& rProps );
     /// @throws css::ucb::CommandFailedException
-    /// @throws css::task::DocumentPasswordRequest
+    /// @throws cpo::task::DocumentPasswordRequest
     /// @throws cpo::uno::RuntimeException
     bool storeData( const cpo::uno::Reference< css::io::XInputStream >& xData,
                     const cpo::uno::Reference< css::ucb::XCommandEnvironment >& xEnv );
@@ -182,13 +182,13 @@ private:
         const cpo::uno::Reference< css::io::XOutputStream > & xOut );
 
     /// @throws css::ucb::CommandFailedException
-    /// @throws css::task::DocumentPasswordRequest
+    /// @throws cpo::task::DocumentPasswordRequest
     /// @throws cpo::uno::RuntimeException
     cpo::uno::Reference< css::io::XInputStream >
     getInputStream( const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );
 
     /// @throws css::ucb::CommandFailedException
-    /// @throws css::task::DocumentPasswordRequest
+    /// @throws cpo::task::DocumentPasswordRequest
     /// @throws cpo::uno::RuntimeException
     cpo::uno::Reference< css::io::XOutputStream >
     getTruncatedOutputStream(
@@ -198,7 +198,7 @@ private:
     queryChildContent( std::u16string_view rRelativeChildUri );
 
     /// @throws css::ucb::CommandFailedException
-    /// @throws css::task::DocumentPasswordRequest
+    /// @throws cpo::task::DocumentPasswordRequest
     /// @throws cpo::uno::RuntimeException
     cpo::uno::Reference< css::io::XStream >
     getStream( const cpo::uno::Reference< css::ucb::XCommandEnvironment > & xEnv );

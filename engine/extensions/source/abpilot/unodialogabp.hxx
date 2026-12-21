@@ -22,13 +22,13 @@
 #include <svtools/genericunodialog.hxx>
 #include <comphelper/proparrhlp.hxx>
 #include <componentmodule.hxx>
-#include <com/sun/star/task/XJob.hpp>
+#include <cpo/task/XJob.hpp>
 #include <cppuhelper/implbase1.hxx>
 
 namespace abp
 {
     class OABSPilotUno;
-    typedef cppu::ImplInheritanceHelper<svt::OGenericUnoDialog, css::task::XJob> OABSPilotUno_JBase;
+    typedef cppu::ImplInheritanceHelper<svt::OGenericUnoDialog, cpo::task::XJob> OABSPilotUno_JBase;
     typedef ::comphelper::OPropertyArrayUsageHelper< OABSPilotUno > OABSPilotUno_PBase;
     /// the UNO wrapper for the address book source pilot
     class OABSPilotUno

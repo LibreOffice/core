@@ -16,7 +16,7 @@
 #include <com/sun/star/frame/XLoadable.hpp>
 #include <com/sun/star/io/XInputStream.hpp>
 #include <com/sun/star/lang/XMultiComponentFactory.hpp>
-#include <com/sun/star/task/ErrorCodeIOException.hpp>
+#include <cpo/task/ErrorCodeIOException.hpp>
 #include <com/sun/star/util/XCloseable.hpp>
 
 #include <comphelper/processfactory.hxx>
@@ -33,6 +33,7 @@
 #include <smdll.hxx>
 
 using namespace ::com::sun::star;
+using namespace ::cpo;
 
 namespace
 {

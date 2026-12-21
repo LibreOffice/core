@@ -22,9 +22,9 @@
 
 #include <rtl/ustring.hxx>
 #include <cpo/uno/XInterface.hpp>
-#include <com/sun/star/task/XInteractionAbort.hpp>
+#include <cpo/task/XInteractionAbort.hpp>
 #include <com/sun/star/ucb/XInteractionSupplyName.hpp>
-#include <com/sun/star/task/XInteractionRequest.hpp>
+#include <cpo/task/XInteractionRequest.hpp>
 #include <cppuhelper/implbase.hxx>
 
 
@@ -72,7 +72,7 @@ class XInteractionSupplyNameImpl : public cppu::WeakImplHelper<
 
 
     class XInteractionAbortImpl : public cppu::WeakImplHelper<
-        css::task::XInteractionAbort >
+        cpo::task::XInteractionAbort >
     {
     public:
 
@@ -121,7 +121,7 @@ class XInteractionSupplyNameImpl : public cppu::WeakImplHelper<
                 return EMPTY_OUSTRING;
         }
 
-        cpo::uno::Reference<css::task::XInteractionRequest> const& getRequest() const
+        cpo::uno::Reference<cpo::task::XInteractionRequest> const& getRequest() const
         {
             return m_xRequest;
         }
@@ -131,7 +131,7 @@ class XInteractionSupplyNameImpl : public cppu::WeakImplHelper<
         XInteractionSupplyNameImpl* p1;
         XInteractionAbortImpl* p2;
 
-        cpo::uno::Reference<css::task::XInteractionRequest> m_xRequest;
+        cpo::uno::Reference<cpo::task::XInteractionRequest> m_xRequest;
 
         cpo::uno::Reference< cpo::uno::XInterface> m_xOrigin;
     };

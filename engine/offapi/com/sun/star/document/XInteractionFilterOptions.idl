@@ -22,7 +22,7 @@ module com { module sun { module star { module document {
 
 /** A continuation to return filter options from interaction helper.
 */
-published interface XInteractionFilterOptions : ::com::sun::star::task::XInteractionContinuation
+published interface XInteractionFilterOptions : ::cpo::task::XInteractionContinuation
 {
     /** Store results to the continuation.
 

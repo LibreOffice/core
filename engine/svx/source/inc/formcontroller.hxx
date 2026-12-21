@@ -57,7 +57,7 @@
 #include <com/sun/star/sdb/XSingleSelectQueryComposer.hpp>
 #include <com/sun/star/sdb/XSQLErrorListener.hpp>
 #include <com/sun/star/sdbc/XRowSetListener.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 #include <com/sun/star/util/XModifyListener.hpp>
 
 #include <comphelper/proparrhlp.hxx>
@@ -105,7 +105,7 @@ namespace svxform
                                                     ,   css::frame::XDispatch
                                                     ,   css::awt::XMouseListener
                                                     ,   css::form::validation::XFormComponentValidityListener
-                                                    ,   css::task::XInteractionHandler
+                                                    ,   cpo::task::XInteractionHandler
                                                     ,   css::form::XGridControlListener
                                                     ,   css::form::runtime::XFeatureInvalidation
                                                     >   FormController_BASE;
@@ -131,7 +131,7 @@ namespace svxform
         cpo::uno::Reference< cpo::uno::XComponentContext>         m_xComponentContext;
         // Composer used for checking filter conditions
         cpo::uno::Reference< css::sdb::XSingleSelectQueryComposer >       m_xComposer;
-        cpo::uno::Reference< css::task::XInteractionHandler >             m_xInteractionHandler;
+        cpo::uno::Reference< cpo::task::XInteractionHandler >             m_xInteractionHandler;
         cpo::uno::Reference< css::form::runtime::XFormControllerContext > m_xFormControllerContext;
 
         cpo::uno::Sequence< cpo::uno::Reference< css::awt::XControl> >   m_aControls;
@@ -303,7 +303,7 @@ namespace svxform
         virtual void componentValidityChanged( const css::lang::EventObject& _rSource ) override;
 
     // XInteractionHandler
-        virtual void handle( const cpo::uno::Reference< css::task::XInteractionRequest >& Request ) override;
+        virtual void handle( const cpo::uno::Reference< cpo::task::XInteractionRequest >& Request ) override;
 
     // XGridControlListener
         virtual void columnChanged( const css::lang::EventObject& _event ) override;
@@ -329,8 +329,8 @@ namespace svxform
 
         virtual cpo::uno::Reference< css::form::runtime::XFormControllerContext > getContext() override;
         virtual void setContext( const cpo::uno::Reference< css::form::runtime::XFormControllerContext >& _context ) override;
-        virtual cpo::uno::Reference< css::task::XInteractionHandler > getInteractionHandler() override;
-        virtual void setInteractionHandler( const cpo::uno::Reference< css::task::XInteractionHandler >& _interactionHandler ) override;
+        virtual cpo::uno::Reference< cpo::task::XInteractionHandler > getInteractionHandler() override;
+        virtual void setInteractionHandler( const cpo::uno::Reference< cpo::task::XInteractionHandler >& _interactionHandler ) override;
 
     // XTabController
         virtual cpo::uno::Sequence< cpo::uno::Reference< css::awt::XControl> > getControls() override;

@@ -18,7 +18,7 @@
  */
 
 #include <com/sun/star/beans/PropertyValue.hpp>
-#include <com/sun/star/task/XInteractionRequest.hpp>
+#include <cpo/task/XInteractionRequest.hpp>
 #include <com/sun/star/ucb/InteractiveAugmentedIOException.hpp>
 #include <comphelper/fileurl.hxx>
 

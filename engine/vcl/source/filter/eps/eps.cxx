@@ -40,7 +40,7 @@
 #include <vcl/weld.hxx>
 #include <strings.hrc>
 #include <osl/diagnose.h>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <officecfg/Office/Common.hxx>
 
 #include <cstdlib>
@@ -152,7 +152,7 @@ private:
     sal_uInt32          nOffset;
     sal_uInt32          dwShift;
 
-    cpo::uno::Reference< css::task::XStatusIndicator > xStatusIndicator;
+    cpo::uno::Reference< cpo::task::XStatusIndicator > xStatusIndicator;
 
     void                ImplWriteProlog( const Graphic* pPreviewEPSI );
     void                ImplWriteEpilog();

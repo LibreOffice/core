@@ -37,10 +37,10 @@
 #include <com/sun/star/beans/PropertyAttribute.hpp>
 #include <com/sun/star/frame/FrameSearchFlag.hpp>
 #include <com/sun/star/frame/TerminationVetoException.hpp>
-#include <com/sun/star/task/XInteractionAbort.hpp>
-#include <com/sun/star/task/XInteractionApprove.hpp>
+#include <cpo/task/XInteractionAbort.hpp>
+#include <cpo/task/XInteractionApprove.hpp>
 #include <com/sun/star/document/XInteractionFilterSelect.hpp>
-#include <com/sun/star/task/ErrorCodeRequest.hpp>
+#include <cpo/task/ErrorCodeRequest.hpp>
 #include <com/sun/star/frame/DispatchResultState.hpp>
 #include <com/sun/star/lang/DisposedException.hpp>
 #include <com/sun/star/util/CloseVetoException.hpp>
@@ -1148,7 +1148,7 @@ void Desktop::disposing( const css::lang::EventObject& )
     @param      "xRequest", request for interaction - normally a wrapped target exception from lower services
     @threadsafe yes
 *//*-*************************************************************************************************************/
-void Desktop::handle( const cpo::uno::Reference< css::task::XInteractionRequest >& xRequest )
+void Desktop::handle( const cpo::uno::Reference< cpo::task::XInteractionRequest >& xRequest )
 {
     /* UNSAFE AREA --------------------------------------------------------------------------------------------- */
     // Register transaction and reject wrong calls.
@@ -1165,9 +1165,9 @@ void Desktop::handle( const cpo::uno::Reference< css::task::XInteractionRequest 
     cpo::uno::Any aRequest = xRequest->getRequest();
 
     // extract continuations from request
-    cpo::uno::Sequence< cpo::uno::Reference< css::task::XInteractionContinuation > > lContinuations = xRequest->getContinuations();
-    cpo::uno::Reference< css::task::XInteractionAbort >                              xAbort;
-    cpo::uno::Reference< css::task::XInteractionApprove >                            xApprove;
+    cpo::uno::Sequence< cpo::uno::Reference< cpo::task::XInteractionContinuation > > lContinuations = xRequest->getContinuations();
+    cpo::uno::Reference< cpo::task::XInteractionAbort >                              xAbort;
+    cpo::uno::Reference< cpo::task::XInteractionApprove >                            xApprove;
     cpo::uno::Reference< css::document::XInteractionFilterSelect >                   xFilterSelect;
     bool                                                                             bAbort         = false;
 
@@ -1186,7 +1186,7 @@ void Desktop::handle( const cpo::uno::Reference< css::task::XInteractionRequest 
 
     // Differ between abortable interactions (error, unknown filter...)
     // and other ones (ambiguous but not unknown filter...)
-    css::task::ErrorCodeRequest          aErrorCodeRequest;
+    cpo::task::ErrorCodeRequest          aErrorCodeRequest;
     if( aRequest >>= aErrorCodeRequest )
     {
         bool bWarning = ErrCode(aErrorCodeRequest.ErrCode).IsWarning();

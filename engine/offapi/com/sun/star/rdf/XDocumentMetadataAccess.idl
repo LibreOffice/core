@@ -295,7 +295,7 @@ interface XDocumentMetadataAccess
     void loadMetadataFromStorage(
             [in] com::sun::star::embed::XStorage Storage,
             [in] XURI BaseURI,
-            [in] com::sun::star::task::XInteractionHandler InteractionHandler )
+            [in] cpo::task::XInteractionHandler InteractionHandler )
         raises( com::sun::star::lang::IllegalArgumentException,
                 com::sun::star::lang::WrappedTargetException );
 

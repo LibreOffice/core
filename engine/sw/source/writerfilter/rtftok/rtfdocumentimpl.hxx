@@ -710,7 +710,7 @@ public:
                     cpo::uno::Reference<css::io::XInputStream> const& xInputStream,
                     rtl::Reference<SwXTextDocument> const& xDstDoc,
                     cpo::uno::Reference<css::frame::XFrame> const& xFrame,
-                    cpo::uno::Reference<css::task::XStatusIndicator> const& xStatusIndicator,
+                    cpo::uno::Reference<cpo::task::XStatusIndicator> const& xStatusIndicator,
                     const comphelper::SequenceAsHashMap& rMediaDescriptor);
     ~RTFDocumentImpl() override;
 
@@ -865,7 +865,7 @@ private:
     cpo::uno::Reference<css::io::XInputStream> const& m_xInputStream;
     rtl::Reference<SwXTextDocument> const& m_xDstDoc;
     cpo::uno::Reference<css::frame::XFrame> const& m_xFrame;
-    cpo::uno::Reference<css::task::XStatusIndicator> const& m_xStatusIndicator;
+    cpo::uno::Reference<cpo::task::XStatusIndicator> const& m_xStatusIndicator;
     cpo::uno::Reference<css::document::XDocumentProperties> m_xDocumentProperties;
     std::unique_ptr<SvStream> m_pInStream;
     Stream* m_pMapperStream;

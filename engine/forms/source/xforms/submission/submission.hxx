@@ -29,7 +29,7 @@
 #include <com/sun/star/ucb/XCommandEnvironment.hpp>
 #include <com/sun/star/ucb/XProgressHandler.hpp>
 
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 
 #include <com/sun/star/frame/XFrame.hpp>
 
@@ -48,11 +48,11 @@ class CCommandEnvironmentHelper final : public cppu::WeakImplHelper< css::ucb::X
     friend class CSubmissionGet;
     friend class CSubmission;
 
-    cpo::uno::Reference< css::task::XInteractionHandler >   m_aInteractionHandler;
+    cpo::uno::Reference< cpo::task::XInteractionHandler >   m_aInteractionHandler;
     cpo::uno::Reference< css::ucb::XProgressHandler >       m_aProgressHandler;
 
 public:
-    virtual cpo::uno::Reference< css::task::XInteractionHandler > getInteractionHandler() override
+    virtual cpo::uno::Reference< cpo::task::XInteractionHandler > getInteractionHandler() override
     {
         return m_aInteractionHandler;
     }
@@ -100,7 +100,7 @@ protected:
     cpo::uno::Reference< css::io::XInputStream >            m_aResultStream;
     cpo::uno::Reference< cpo::uno::XComponentContext >      m_xContext;
 
-    ::std::unique_ptr< CSerialization > createSerialization(const cpo::uno::Reference< css::task::XInteractionHandler >& aHandler
+    ::std::unique_ptr< CSerialization > createSerialization(const cpo::uno::Reference< cpo::task::XInteractionHandler >& aHandler
                                                   ,cpo::uno::Reference<css::ucb::XCommandEnvironment>& _rOutEnv);
 
 public:
@@ -119,7 +119,7 @@ public:
 
     virtual ~CSubmission() {}
 
-    virtual SubmissionResult submit(const cpo::uno::Reference< css::task::XInteractionHandler >& ) = 0;
+    virtual SubmissionResult submit(const cpo::uno::Reference< cpo::task::XInteractionHandler >& ) = 0;
 
     SubmissionResult replace(std::u16string_view, const cpo::uno::Reference< css::xml::dom::XDocument >&, const cpo::uno::Reference< css::frame::XFrame>&);
 

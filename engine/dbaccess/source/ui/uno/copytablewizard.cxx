@@ -33,7 +33,7 @@
 #include <com/sun/star/sdbc/DataType.hpp>
 #include <com/sun/star/container/XNameAccess.hpp>
 #include <com/sun/star/container/XChild.hpp>
-#include <com/sun/star/task/InteractionHandler.hpp>
+#include <cpo/task/InteractionHandler.hpp>
 #include <com/sun/star/frame/XModel.hpp>
 #include <com/sun/star/sdb/DatabaseContext.hpp>
 #include <com/sun/star/sdb/XDocumentDataSource.hpp>
@@ -98,8 +98,8 @@ namespace dbaui
     using ::com::sun::star::sdbc::XDataSource;
     using ::com::sun::star::container::XNameAccess;
     using ::com::sun::star::container::XChild;
-    using ::com::sun::star::task::InteractionHandler;
-    using ::com::sun::star::task::XInteractionHandler;
+    using ::cpo::task::InteractionHandler;
+    using ::cpo::task::XInteractionHandler;
     using ::com::sun::star::frame::XModel;
     using ::com::sun::star::sdb::DatabaseContext;
     using ::com::sun::star::sdb::XDatabaseContext;

@@ -23,7 +23,7 @@
 #include <com/sun/star/container/XChild.hpp>
 #include <com/sun/star/util/XModifiable.hpp>
 #include <com/sun/star/sdb/XDocumentDataSource.hpp>
-#include <com/sun/star/task/InteractionRequestStringResolver.hpp>
+#include <cpo/task/InteractionRequestStringResolver.hpp>
 #include <com/sun/star/embed/XTransactedObject.hpp>
 #include <com/sun/star/embed/ElementModes.hpp>
 
@@ -40,7 +40,7 @@ using namespace cpo::uno;
     using namespace ::com::sun::star::io;
     using namespace ::com::sun::star::sdb;
     using namespace ::com::sun::star::beans;
-    using namespace ::com::sun::star::task;
+    using namespace ::cpo::task;
     using namespace ::com::sun::star::embed;
     using namespace ::com::sun::star::container;
 

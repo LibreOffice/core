@@ -31,8 +31,8 @@
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/sdb/DatabaseContext.hpp>
 #include <com/sun/star/sdb/XDocumentDataSource.hpp>
-#include <com/sun/star/task/XJobExecutor.hpp>
-#include <com/sun/star/task/InteractionHandler.hpp>
+#include <cpo/task/XJobExecutor.hpp>
+#include <cpo/task/InteractionHandler.hpp>
 #include <com/sun/star/view/XSelectionSupplier.hpp>
 #include <com/sun/star/sdb/application/DatabaseObjectContainer.hpp>
 #include <com/sun/star/sdb/application/NamedDatabaseObject.hpp>
@@ -51,7 +51,7 @@
 #include <comphelper/diagnose_ex.hxx>
 
 using namespace ::ucbhelper;
-using namespace ::com::sun::star::task;
+using namespace ::cpo::task;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace ::com::sun::star::ucb;

@@ -45,7 +45,7 @@
 
 #include <com/sun/star/beans/StringPair.hpp>
 #include <com/sun/star/document/FontsDisallowEditingRequest.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 #include <com/sun/star/frame/XModel2.hpp>
 
 using namespace com::sun::star;

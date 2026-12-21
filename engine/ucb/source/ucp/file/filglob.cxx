@@ -50,7 +50,7 @@
 using namespace ucbhelper;
 using namespace osl;
 using namespace ::com::sun::star;
-using namespace com::sun::star::task;
+using namespace ::cpo::task;
 using namespace com::sun::star::beans;
 using namespace com::sun::star::lang;
 using namespace ::cpo::uno;

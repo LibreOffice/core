@@ -41,7 +41,7 @@
 #include <com/sun/star/script/vba/XVBAModuleInfo.hpp>
 #include <com/sun/star/script/ModuleInfo.hpp>
 #include <com/sun/star/script/ModuleType.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 
 #include <sfx2/app.hxx>
 #include <sfx2/objsh.hxx>
@@ -84,7 +84,7 @@ namespace basctl
     using ::com::sun::star::container::XNameContainer;
     using ::com::sun::star::container::NoSuchElementException;
     using ::cpo::uno::UNO_QUERY;
-    using ::com::sun::star::task::XStatusIndicator;
+    using ::cpo::task::XStatusIndicator;
     using ::cpo::uno::Any;
     using ::com::sun::star::script::XLibraryContainer;
     using ::com::sun::star::uri::UriReferenceFactory;

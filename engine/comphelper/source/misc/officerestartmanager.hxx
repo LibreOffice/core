@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/task/XRestartManager.hpp>
+#include <cpo/task/XRestartManager.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/awt/XCallback.hpp>
 #include <cpo/uno/XComponentContext.hpp>
@@ -31,7 +31,7 @@
 namespace comphelper
 {
 
-class OOfficeRestartManager : public ::cppu::WeakImplHelper< css::task::XRestartManager
+class OOfficeRestartManager : public ::cppu::WeakImplHelper< cpo::task::XRestartManager
                                                            , css::awt::XCallback
                                                            , css::lang::XServiceInfo >
 {
@@ -49,7 +49,7 @@ public:
     {}
 
 // XRestartManager
-    virtual void requestRestart( const cpo::uno::Reference< css::task::XInteractionHandler >& xInteractionHandler ) override;
+    virtual void requestRestart( const cpo::uno::Reference< cpo::task::XInteractionHandler >& xInteractionHandler ) override;
     virtual bool isRestartRequested( bool bInitialized ) override;
 
 // XCallback

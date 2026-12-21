@@ -27,7 +27,7 @@
 #include <com/sun/star/embed/XEncryptionProtectedSource.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/embed/XTransactedObject.hpp>
-#include <com/sun/star/task/ErrorCodeIOException.hpp>
+#include <cpo/task/ErrorCodeIOException.hpp>
 #include <com/sun/star/script/ModuleType.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <comphelper/storagehelper.hxx>
@@ -542,7 +542,7 @@ static void setStreamKey( const uno::Reference< io::XStream >& xStream, const OU
 bool SfxScriptLibraryContainer::implStorePasswordLibrary( SfxLibrary* pLib,
                                                           const OUString& aName,
                                                           const uno::Reference< embed::XStorage >& xStorage,
-                                                          const cpo::uno::Reference< css::task::XInteractionHandler >& xHandler )
+                                                          const cpo::uno::Reference< cpo::task::XInteractionHandler >& xHandler )
 {
     Reference< XSimpleFileAccess > xDummySFA;
     return implStorePasswordLibrary( pLib, aName, xStorage, OUString(), xDummySFA, xHandler );
@@ -552,7 +552,7 @@ bool SfxScriptLibraryContainer::implStorePasswordLibrary( SfxLibrary* pLib, cons
                                                           const cpo::uno::Reference< css::embed::XStorage >& xStorage,
                                                           const OUString& aTargetURL,
                                                           const Reference< XSimpleFileAccess >& rToUseSFI,
-                                                          const cpo::uno::Reference< css::task::XInteractionHandler >& xHandler )
+                                                          const cpo::uno::Reference< cpo::task::XInteractionHandler >& xHandler )
 {
     bool bExport = !aTargetURL.isEmpty();
 

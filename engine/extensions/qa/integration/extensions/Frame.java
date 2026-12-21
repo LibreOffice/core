@@ -20,7 +20,7 @@ package integration.extensions;
 
 import com.sun.star.uno.*;
 import com.sun.star.frame.*;
-import com.sun.star.task.XStatusIndicatorFactory;
+import cpo.task.XStatusIndicatorFactory;
 import com.sun.star.util.XCloseable;
 
 /**
@@ -78,7 +78,7 @@ public class Frame implements   XDispatchProvider,
         m_frame.contextChanged();
     }
 
-    public com.sun.star.task.XStatusIndicator createStatusIndicator()
+    public cpo.task.XStatusIndicator createStatusIndicator()
     {
         return m_statusIndicatorFactory.createStatusIndicator();
     }

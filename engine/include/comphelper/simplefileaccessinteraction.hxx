@@ -14,7 +14,7 @@
 #include <ucbhelper/interceptedinteraction.hxx>
 #include <comphelper/comphelperdllapi.h>
 
-namespace com::sun::star::task { class XInteractionHandler; }
+namespace cpo::task { class XInteractionHandler; }
 
 namespace comphelper {
 /** An interaction handler wrapper for simple file access.
@@ -36,13 +36,13 @@ class COMPHELPER_DLLPUBLIC SimpleFileAccessInteraction final : public ::ucbhelpe
 {
 
 public:
-    SimpleFileAccessInteraction(const cpo::uno::Reference< css::task::XInteractionHandler >& xHandler);
+    SimpleFileAccessInteraction(const cpo::uno::Reference< cpo::task::XInteractionHandler >& xHandler);
     virtual ~SimpleFileAccessInteraction() override;
 
 private:
 
     virtual ucbhelper::InterceptedInteraction::EInterceptionState intercepted(const ::ucbhelper::InterceptedInteraction::InterceptedRequest& aRequest,
-        const cpo::uno::Reference< css::task::XInteractionRequest >& xRequest) override;
+        const cpo::uno::Reference< cpo::task::XInteractionRequest >& xRequest) override;
 
 };
 }

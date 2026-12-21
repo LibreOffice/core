@@ -30,7 +30,7 @@ namespace comphelper
 
     using namespace ::cpo::uno;
 using namespace cpo::uno;
-    using namespace ::com::sun::star::task;
+    using namespace ::cpo::task;
 
     OInteractionRequest::OInteractionRequest(Any _aRequestDescription)
         :m_aRequest(std::move(_aRequestDescription))

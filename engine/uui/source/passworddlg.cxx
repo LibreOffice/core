@@ -29,6 +29,7 @@
 #include <vcl/weld.hxx>
 #include <bitmaps.hlst>
 
+using namespace ::cpo;
 using namespace ::com::sun::star;
 
 PasswordDialog::PasswordDialog(weld::Window* pParent,

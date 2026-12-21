@@ -21,9 +21,9 @@
 #include <osl/diagnose.h>
 
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
-#include <com/sun/star/task/NoMasterException.hpp>
-#include <com/sun/star/task/PasswordContainer.hpp>
-#include <com/sun/star/task/XInteractionHandler2.hpp>
+#include <cpo/task/NoMasterException.hpp>
+#include <cpo/task/PasswordContainer.hpp>
+#include <cpo/task/XInteractionHandler2.hpp>
 #include <com/sun/star/ucb/AuthenticationRequest.hpp>
 #include <com/sun/star/ucb/URLAuthenticationRequest.hpp>
 #include <com/sun/star/ucb/XInteractionSupplyAuthentication.hpp>
@@ -260,7 +260,7 @@ PasswordContainerInteractionHandler::supportsService(
 cpo::uno::Sequence< OUString >
 PasswordContainerInteractionHandler::getSupportedServiceNames()
 {
-    return { u"com.sun.star.task.PasswordContainerInteractionHandler"_ustr };
+    return { u"cpo.task.PasswordContainerInteractionHandler"_ustr };
 }
 
 

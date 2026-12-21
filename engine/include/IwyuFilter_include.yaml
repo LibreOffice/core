@@ -107,7 +107,7 @@ excludelist:
     - com/sun/star/ucb/XCommandEnvironment.hpp
     include/ucbhelper/interceptedinteraction.hxx:
     # base class has to be a complete type
-    - com/sun/star/task/XInteractionHandler.hpp
+    - cpo/task/XInteractionHandler.hpp
     include/ucbhelper/macros.hxx:
     # Used in macros defined here
     - cppuhelper/typeprovider.hxx
@@ -139,7 +139,7 @@ excludelist:
     - com/sun/star/beans/XPropertySetInfo.hpp
     include/comphelper/docpasswordrequest.hxx:
     # base class has to be a complete type
-    - com/sun/star/task/XInteractionRequest.hpp
+    - cpo/task/XInteractionRequest.hpp
     include/comphelper/enumhelper.hxx:
     # base class has to be a complete type
     - com/sun/star/container/XEnumeration.hpp
@@ -149,11 +149,11 @@ excludelist:
     - com/sun/star/lang/XEventListener.hpp
     include/comphelper/interaction.hxx:
     # base class has to be a complete type
-    - com/sun/star/task/XInteractionAbort.hpp
-    - com/sun/star/task/XInteractionApprove.hpp
-    - com/sun/star/task/XInteractionDisapprove.hpp
-    - com/sun/star/task/XInteractionRequest.hpp
-    - com/sun/star/task/XInteractionRetry.hpp
+    - cpo/task/XInteractionAbort.hpp
+    - cpo/task/XInteractionApprove.hpp
+    - cpo/task/XInteractionDisapprove.hpp
+    - cpo/task/XInteractionRequest.hpp
+    - cpo/task/XInteractionRetry.hpp
     include/comphelper/indexedpropertyvalues.hxx:
     # base class has to be a complete type
     - com/sun/star/container/XIndexContainer.hpp
@@ -436,7 +436,7 @@ excludelist:
     - com/sun/star/frame/XTerminateListener.hpp
     include/basic/modsizeexceeded.hxx:
     # base class has to be a complete type
-    - com/sun/star/task/XInteractionRequest.hpp
+    - cpo/task/XInteractionRequest.hpp
     include/basic/sberrors.hxx:
     # Needed for macro defines
     - comphelper/errcode.hxx
@@ -519,7 +519,7 @@ excludelist:
     - com/sun/star/frame/XController2.hpp
     - com/sun/star/frame/XControllerBorder.hpp
     - com/sun/star/frame/XDispatchProvider.hpp
-    - com/sun/star/task/XStatusIndicatorSupplier.hpp
+    - cpo/task/XStatusIndicatorSupplier.hpp
     - com/sun/star/ui/XContextMenuInterception.hpp
     - com/sun/star/frame/XDispatchInformationProvider.hpp
     - com/sun/star/frame/XTitle.hpp

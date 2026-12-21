@@ -24,7 +24,7 @@ module com { module sun { module star { module ucb {
 /** An error specifying lack of correct authentication data (e.g., to log into
     an account).
 */
-published exception AuthenticationRequest: com::sun::star::task::ClassifiedInteractionRequest
+published exception AuthenticationRequest: cpo::task::ClassifiedInteractionRequest
 {
     /** The name of the server (if applicable).
      */

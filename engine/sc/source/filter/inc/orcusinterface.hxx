@@ -40,7 +40,7 @@ class ScOrcusSheet;
 class ScOrcusStyles;
 class ScOrcusFactory;
 
-namespace com::sun::star::task
+namespace cpo::task
 {
 class XStatusIndicator;
 }
@@ -734,7 +734,7 @@ class ScOrcusFactory : public orcus::spreadsheet::iface::import_factory
 
     int mnProgress;
 
-    cpo::uno::Reference<css::task::XStatusIndicator> mxStatusIndicator;
+    cpo::uno::Reference<cpo::task::XStatusIndicator> mxStatusIndicator;
 
 public:
     ScOrcusFactory(ScDocument& rDoc, bool bSkipDefaultStyles = false);
@@ -778,7 +778,7 @@ public:
 
     void incrementProgress();
 
-    void setStatusIndicator(const cpo::uno::Reference<css::task::XStatusIndicator>& rIndicator);
+    void setStatusIndicator(const cpo::uno::Reference<cpo::task::XStatusIndicator>& rIndicator);
 
     const ScOrcusGlobalSettings& getGlobalSettings() const;
 };

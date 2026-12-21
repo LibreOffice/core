@@ -53,7 +53,7 @@ g_ImplementationHelper = unohelper.ImplementationHelper()
 g_ImplementationHelper.addImplementation( \
     HelloWorldJob,                               # UNO object class
     "org.openoffice.comp.pyuno.demo.HelloWorld", # implementation name
-    ("com.sun.star.task.Job",),)                 # list of implemented services
+    ("cpo.task.Job",),)                 # list of implemented services
                                                  # (the only service)
 
 # vim: set shiftwidth=4 softtabstop=4 expandtab:

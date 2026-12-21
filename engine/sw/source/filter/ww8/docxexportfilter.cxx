@@ -28,7 +28,7 @@
 #include <IDocumentLayoutAccess.hxx>
 #include <viewsh.hxx>
 
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 
 #include <comphelper/diagnose_ex.hxx>
 #include <comphelper/scopeguard.hxx>

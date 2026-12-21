@@ -26,9 +26,7 @@
 #include <oox/dllapi.h>
 #include <rtl/ustring.hxx>
 
-namespace com::sun::star {
-    namespace task { class XStatusIndicator; }
-}
+namespace cpo::task { class XStatusIndicator; }
 
 namespace oox {
 
@@ -83,7 +81,7 @@ class OOX_DLLPUBLIC ProgressBar final : public IProgressBar
 {
 public:
     explicit            ProgressBar(
-                            const cpo::uno::Reference< css::task::XStatusIndicator >& rxIndicator,
+                            const cpo::uno::Reference< cpo::task::XStatusIndicator >& rxIndicator,
                             const OUString& rText );
 
     virtual             ~ProgressBar() override;
@@ -94,7 +92,7 @@ public:
     virtual void        setPosition( double fPosition ) override;
 
 private:
-    cpo::uno::Reference< css::task::XStatusIndicator >
+    cpo::uno::Reference< cpo::task::XStatusIndicator >
                         mxIndicator;
     double              mfPosition;
 };
@@ -106,7 +104,7 @@ class OOX_DLLPUBLIC SegmentProgressBar final : public ISegmentProgressBar
 {
 public:
     explicit            SegmentProgressBar(
-                            const cpo::uno::Reference< css::task::XStatusIndicator >& rxIndicator,
+                            const cpo::uno::Reference< cpo::task::XStatusIndicator >& rxIndicator,
                             const OUString& rText );
 
     /** Returns the current position of the progress bar segment. */

@@ -19,7 +19,7 @@
 
 #include <sal/config.h>
 
-#include <com/sun/star/task/InteractionHandler.hpp>
+#include <cpo/task/InteractionHandler.hpp>
 
 #include <sfx2/sfxsids.hrc>
 #include <sfx2/app.hxx>
@@ -487,7 +487,7 @@ SfxMedium* ScDocumentLoader::CreateMedium( const OUString& rFileName, std::share
     if (pInteractionParent)
     {
         const cpo::uno::Reference<cpo::uno::XComponentContext>& xContext = comphelper::getProcessComponentContext();
-        cpo::uno::Reference<css::task::XInteractionHandler> xIHdl(css::task::InteractionHandler::createWithParent(xContext,
+        cpo::uno::Reference<cpo::task::XInteractionHandler> xIHdl(cpo::task::InteractionHandler::createWithParent(xContext,
                     pInteractionParent->GetXWindow()), cpo::uno::UNO_QUERY_THROW);
         pSet->Put(SfxUnoAnyItem(SID_INTERACTIONHANDLER, cpo::uno::Any(xIHdl)));
     }

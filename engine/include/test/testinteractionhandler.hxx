@@ -14,19 +14,19 @@
 
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
-#include <com/sun/star/task/XInteractionHandler2.hpp>
-#include <com/sun/star/task/XInteractionAbort.hpp>
-#include <com/sun/star/task/XInteractionApprove.hpp>
-#include <com/sun/star/task/XInteractionPassword2.hpp>
-#include <com/sun/star/task/DocumentPasswordRequest2.hpp>
-#include <com/sun/star/task/DocumentMSPasswordRequest2.hpp>
+#include <cpo/task/XInteractionHandler2.hpp>
+#include <cpo/task/XInteractionAbort.hpp>
+#include <cpo/task/XInteractionApprove.hpp>
+#include <cpo/task/XInteractionPassword2.hpp>
+#include <cpo/task/DocumentPasswordRequest2.hpp>
+#include <cpo/task/DocumentMSPasswordRequest2.hpp>
 
 #include <cppuhelper/implbase.hxx>
 #include <cppuhelper/supportsservice.hxx>
 
 class TestInteractionHandler : public cppu::WeakImplHelper<css::lang::XServiceInfo,
                                                            css::lang::XInitialization,
-                                                           css::task::XInteractionHandler2>
+                                                           cpo::task::XInteractionHandler2>
 {
     OUString msPassword;
     bool mbPasswordRequested;
@@ -57,7 +57,7 @@ public:
 
     virtual cpo::uno::Sequence<OUString> getSupportedServiceNames() override
     {
-        return { u"com.sun.star.task.InteractionHandler"_ustr,
+        return { u"cpo.task.InteractionHandler"_ustr,
         // added to indicate support for configuration.backend.MergeRecoveryRequest
                  u"com.sun.star.configuration.backend.InteractionHandler"_ustr,
         // for backwards compatibility
@@ -67,16 +67,16 @@ public:
     virtual void initialize(cpo::uno::Sequence<cpo::uno::Any> const & /*rArguments*/) override
     {}
 
-    virtual void handle(cpo::uno::Reference<css::task::XInteractionRequest> const & rRequest) override
+    virtual void handle(cpo::uno::Reference<cpo::task::XInteractionRequest> const & rRequest) override
     {
         handleInteractionRequest(rRequest);
     }
 
-    virtual bool handleInteractionRequest(const cpo::uno::Reference<css::task::XInteractionRequest>& rRequest) override
+    virtual bool handleInteractionRequest(const cpo::uno::Reference<cpo::task::XInteractionRequest>& rRequest) override
     {
         mbPasswordRequested = false;
 
-        cpo::uno::Sequence<cpo::uno::Reference<css::task::XInteractionContinuation>> const aContinuations = rRequest->getContinuations();
+        cpo::uno::Sequence<cpo::uno::Reference<cpo::task::XInteractionContinuation>> const aContinuations = rRequest->getContinuations();
         cpo::uno::Any const aRequest(rRequest->getRequest());
 
         if (handlePasswordRequest(aContinuations, aRequest))
@@ -84,7 +84,7 @@ public:
 
         for (auto const & cont : aContinuations)
         {
-            cpo::uno::Reference<css::task::XInteractionApprove> xApprove(cont, cpo::uno::UNO_QUERY);
+            cpo::uno::Reference<cpo::task::XInteractionApprove> xApprove(cont, cpo::uno::UNO_QUERY);
             if (xApprove.is())
                 xApprove->select();
         }
@@ -92,21 +92,21 @@ public:
         return true;
     }
 
-    bool handlePasswordRequest(const cpo::uno::Sequence<cpo::uno::Reference<css::task::XInteractionContinuation>> &rContinuations,
+    bool handlePasswordRequest(const cpo::uno::Sequence<cpo::uno::Reference<cpo::task::XInteractionContinuation>> &rContinuations,
                                const cpo::uno::Any& rRequest)
     {
         bool bPasswordRequestFound = false;
         bool bIsRequestPasswordToModify = false;
-        css::task::PasswordRequestMode mode{};
+        cpo::task::PasswordRequestMode mode{};
 
-        css::task::DocumentPasswordRequest2 passwordRequest2;
+        cpo::task::DocumentPasswordRequest2 passwordRequest2;
         if (rRequest >>= passwordRequest2)
         {
             bIsRequestPasswordToModify = passwordRequest2.IsRequestPasswordToModify;
             mode = passwordRequest2.Mode;
             bPasswordRequestFound = true;
         }
-        css::task::DocumentMSPasswordRequest2 passwordMSRequest2;
+        cpo::task::DocumentMSPasswordRequest2 passwordMSRequest2;
         if (rRequest >>= passwordMSRequest2)
         {
             bIsRequestPasswordToModify = passwordMSRequest2.IsRequestPasswordToModify;
@@ -123,21 +123,21 @@ public:
 
         for (auto const & cont : rContinuations)
         {
-            if (mode == css::task::PasswordRequestMode_PASSWORD_REENTER)
+            if (mode == cpo::task::PasswordRequestMode_PASSWORD_REENTER)
             {   // cancel re-enter of wrong password, to avoid infinite loop
-                cpo::uno::Reference<css::task::XInteractionAbort> const xAbort(cont, cpo::uno::UNO_QUERY);
+                cpo::uno::Reference<cpo::task::XInteractionAbort> const xAbort(cont, cpo::uno::UNO_QUERY);
                 if (xAbort.is())
                     xAbort->select();
             }
             else if (bIsRequestPasswordToModify)
             {
-                cpo::uno::Reference<css::task::XInteractionPassword2> const xIPW2(cont, cpo::uno::UNO_QUERY);
+                cpo::uno::Reference<cpo::task::XInteractionPassword2> const xIPW2(cont, cpo::uno::UNO_QUERY);
                 xIPW2->setPasswordToModify(msPassword);
                 xIPW2->select();
             }
             else
             {
-                cpo::uno::Reference<css::task::XInteractionPassword> const xIPW(cont, cpo::uno::UNO_QUERY);
+                cpo::uno::Reference<cpo::task::XInteractionPassword> const xIPW(cont, cpo::uno::UNO_QUERY);
                 if (xIPW.is())
                 {
                     xIPW->setPassword(msPassword);

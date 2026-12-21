@@ -94,7 +94,7 @@ void StatusIndicatorFactory::initialize(const cpo::uno::Sequence< cpo::uno::Any 
     impl_createProgress();
 }
 
-cpo::uno::Reference< css::task::XStatusIndicator > StatusIndicatorFactory::createStatusIndicator()
+cpo::uno::Reference< cpo::task::XStatusIndicator > StatusIndicatorFactory::createStatusIndicator()
 {
     return new StatusIndicator(this);
 }
@@ -105,11 +105,11 @@ void StatusIndicatorFactory::update()
     m_bAllowReschedule = true;
 }
 
-void StatusIndicatorFactory::start(const cpo::uno::Reference< css::task::XStatusIndicator >& xChild,
+void StatusIndicatorFactory::start(const cpo::uno::Reference< cpo::task::XStatusIndicator >& xChild,
                                    const OUString&                                    sText ,
                                          sal_Int32                                           nRange)
 {
-    cpo::uno::Reference< css::task::XStatusIndicator > xProgress;
+    cpo::uno::Reference< cpo::task::XStatusIndicator > xProgress;
     // SAFE -> ----------------------------------
     {
         std::scoped_lock aWriteLock(m_mutex);
@@ -135,10 +135,10 @@ void StatusIndicatorFactory::start(const cpo::uno::Reference< css::task::XStatus
     impl_reschedule(true);
 }
 
-void StatusIndicatorFactory::reset(const cpo::uno::Reference< css::task::XStatusIndicator >& xChild)
+void StatusIndicatorFactory::reset(const cpo::uno::Reference< cpo::task::XStatusIndicator >& xChild)
 {
-    cpo::uno::Reference< css::task::XStatusIndicator > xActive;
-    cpo::uno::Reference< css::task::XStatusIndicator > xProgress;
+    cpo::uno::Reference< cpo::task::XStatusIndicator > xActive;
+    cpo::uno::Reference< cpo::task::XStatusIndicator > xProgress;
     // SAFE -> ----------------------------------
     {
         std::scoped_lock aReadLock(m_mutex);
@@ -167,10 +167,10 @@ void StatusIndicatorFactory::reset(const cpo::uno::Reference< css::task::XStatus
     impl_reschedule(true);
 }
 
-void StatusIndicatorFactory::end(const cpo::uno::Reference< css::task::XStatusIndicator >& xChild)
+void StatusIndicatorFactory::end(const cpo::uno::Reference< cpo::task::XStatusIndicator >& xChild)
 {
-    cpo::uno::Reference< css::task::XStatusIndicator > xActive;
-    cpo::uno::Reference< css::task::XStatusIndicator > xProgress;
+    cpo::uno::Reference< cpo::task::XStatusIndicator > xActive;
+    cpo::uno::Reference< cpo::task::XStatusIndicator > xProgress;
     OUString sText;
     sal_Int32 nValue = 0;
     // SAFE -> ----------------------------------
@@ -222,11 +222,11 @@ void StatusIndicatorFactory::end(const cpo::uno::Reference< css::task::XStatusIn
     impl_reschedule(true);
 }
 
-void StatusIndicatorFactory::setText(const cpo::uno::Reference< css::task::XStatusIndicator >& xChild,
+void StatusIndicatorFactory::setText(const cpo::uno::Reference< cpo::task::XStatusIndicator >& xChild,
                                      const OUString&                                    sText )
 {
-    cpo::uno::Reference< css::task::XStatusIndicator > xActive;
-    cpo::uno::Reference< css::task::XStatusIndicator > xProgress;
+    cpo::uno::Reference< cpo::task::XStatusIndicator > xActive;
+    cpo::uno::Reference< cpo::task::XStatusIndicator > xProgress;
     // SAFE -> ----------------------------------
     {
         std::scoped_lock aWriteLock(m_mutex);
@@ -253,12 +253,12 @@ void StatusIndicatorFactory::setText(const cpo::uno::Reference< css::task::XStat
     impl_reschedule(true);
 }
 
-void StatusIndicatorFactory::setValue( const cpo::uno::Reference< css::task::XStatusIndicator >& xChild ,
+void StatusIndicatorFactory::setValue( const cpo::uno::Reference< cpo::task::XStatusIndicator >& xChild ,
                                              sal_Int32                                           nValue )
 {
     sal_Int32 nOldValue = 0;
-    cpo::uno::Reference< css::task::XStatusIndicator > xActive;
-    cpo::uno::Reference< css::task::XStatusIndicator > xProgress;
+    cpo::uno::Reference< cpo::task::XStatusIndicator > xActive;
+    cpo::uno::Reference< cpo::task::XStatusIndicator > xProgress;
     // SAFE -> ----------------------------------
     {
         std::scoped_lock aWriteLock(m_mutex);
@@ -406,7 +406,7 @@ void StatusIndicatorFactory::impl_createProgress()
     }
     // <- SAFE ----------------------------------
 
-    cpo::uno::Reference< css::task::XStatusIndicator > xProgress;
+    cpo::uno::Reference< cpo::task::XStatusIndicator > xProgress;
 
     if (xWindow.is())
     {
@@ -451,7 +451,7 @@ void StatusIndicatorFactory::impl_showProgress()
     }
     // <- SAFE ----------------------------------
 
-    cpo::uno::Reference< css::task::XStatusIndicator > xProgress;
+    cpo::uno::Reference< cpo::task::XStatusIndicator > xProgress;
 
     if (!xFrame.is())
         return;

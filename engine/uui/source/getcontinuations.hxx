@@ -22,15 +22,11 @@
 #include <cpo/uno/Reference.hxx>
 #include <cpo/uno/Sequence.hxx>
 
-namespace com::sun::star {
-    namespace task {
-        class XInteractionContinuation;
-    }
-}
+namespace cpo::task { class XInteractionContinuation; }
 
 template< class t1 >
 bool setContinuation(
-    cpo::uno::Reference< css::task::XInteractionContinuation > const & rContinuation,
+    cpo::uno::Reference< cpo::task::XInteractionContinuation > const & rContinuation,
     cpo::uno::Reference< t1 > * pContinuation)
 {
     if (pContinuation && !pContinuation->is())
@@ -45,7 +41,7 @@ bool setContinuation(
 template< class t1, class t2 >
 void getContinuations(
     cpo::uno::Sequence<
-        cpo::uno::Reference< css::task::XInteractionContinuation > > const & rContinuations,
+        cpo::uno::Reference< cpo::task::XInteractionContinuation > > const & rContinuations,
     cpo::uno::Reference< t1 > * pContinuation1,
     cpo::uno::Reference< t2 > * pContinuation2)
 {
@@ -61,7 +57,7 @@ void getContinuations(
 template< class t1, class t2, class t3 >
 void getContinuations(
     cpo::uno::Sequence<
-        cpo::uno::Reference< css::task::XInteractionContinuation > > const & rContinuations,
+        cpo::uno::Reference< cpo::task::XInteractionContinuation > > const & rContinuations,
     cpo::uno::Reference< t1 > * pContinuation1,
     cpo::uno::Reference< t2 > * pContinuation2,
     cpo::uno::Reference< t3 > * pContinuation3)
@@ -80,7 +76,7 @@ void getContinuations(
 template< class t1, class t2, class t3, class t4 >
 void getContinuations(
     cpo::uno::Sequence<
-        cpo::uno::Reference< css::task::XInteractionContinuation > > const &  rContinuations,
+        cpo::uno::Reference< cpo::task::XInteractionContinuation > > const &  rContinuations,
     cpo::uno::Reference< t1 > * pContinuation1,
     cpo::uno::Reference< t2 > * pContinuation2,
     cpo::uno::Reference< t3 > * pContinuation3,

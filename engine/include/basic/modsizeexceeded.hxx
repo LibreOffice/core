@@ -19,23 +19,23 @@
 #pragma once
 
 #include <config_options.h>
-#include <com/sun/star/task/XInteractionRequest.hpp>
+#include <cpo/task/XInteractionRequest.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <basic/basicdllapi.h>
 #include <comphelper/interaction.hxx>
 #include <rtl/ref.hxx>
 #include <vector>
 
-namespace com::sun::star::task { class XInteractionContinuation; }
+namespace cpo::task { class XInteractionContinuation; }
 
 #if defined(_MSC_VER) && !defined(__clang__)
 // MSVC automatically applies dllexport to template instantiations if they are a base class
 // of a dllexport class, and this template instantiation is a case of that. If we don't
 // dllimport here, MSVC will complain about duplicate symbols in a mergelibs build.
-template class __declspec(dllimport) cppu::WeakImplHelper< css::task::XInteractionRequest >;
+template class __declspec(dllimport) cppu::WeakImplHelper< cpo::task::XInteractionRequest >;
 #endif
 
-class UNLESS_MERGELIBS(BASIC_DLLPUBLIC) ModuleSizeExceeded final : public cppu::WeakImplHelper< css::task::XInteractionRequest >
+class UNLESS_MERGELIBS(BASIC_DLLPUBLIC) ModuleSizeExceeded final : public cppu::WeakImplHelper< cpo::task::XInteractionRequest >
 {
 // C++ interface
 public:
@@ -46,7 +46,7 @@ public:
 
 // UNO interface
 public:
-    virtual cpo::uno::Sequence< cpo::uno::Reference< css::task::XInteractionContinuation > > getContinuations() override { return m_lContinuations; }
+    virtual cpo::uno::Sequence< cpo::uno::Reference< cpo::task::XInteractionContinuation > > getContinuations() override { return m_lContinuations; }
     cpo::uno::Any getRequest() override
     {
         return m_aRequest;
@@ -55,7 +55,7 @@ public:
 // member
 private:
     cpo::uno::Any m_aRequest;
-    cpo::uno::Sequence< cpo::uno::Reference< css::task::XInteractionContinuation > > m_lContinuations;
+    cpo::uno::Sequence< cpo::uno::Reference< cpo::task::XInteractionContinuation > > m_lContinuations;
     rtl::Reference< comphelper::OInteractionAbort > m_xAbort;
     rtl::Reference< comphelper::OInteractionApprove> m_xApprove;
 };

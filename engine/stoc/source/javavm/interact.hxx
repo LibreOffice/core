@@ -20,20 +20,20 @@
 #ifndef INCLUDED_STOC_SOURCE_JAVAVM_INTERACT_HXX
 #define INCLUDED_STOC_SOURCE_JAVAVM_INTERACT_HXX
 
-#include <com/sun/star/task/XInteractionRequest.hpp>
+#include <cpo/task/XInteractionRequest.hpp>
 #include <cpo/uno/Any.hxx>
 #include <cpo/uno/Sequence.hxx>
 #include <cppuhelper/implbase.hxx>
 #include <rtl/ref.hxx>
 
-namespace com::sun::star::task {
+namespace cpo::task {
     class XInteractionContinuation;
 }
 
 namespace stoc_javavm {
 
 class InteractionRequest:
-    public cppu::WeakImplHelper< css::task::XInteractionRequest >
+    public cppu::WeakImplHelper< cpo::task::XInteractionRequest >
 {
 public:
     explicit InteractionRequest(cpo::uno::Any aRequest);
@@ -41,7 +41,7 @@ public:
     virtual cpo::uno::Any getRequest() override;
 
     virtual cpo::uno::Sequence< cpo::uno::Reference<
-        css::task::XInteractionContinuation > >
+        cpo::task::XInteractionContinuation > >
     getContinuations() override;
 
     bool retry() const;
@@ -56,7 +56,7 @@ private:
 
     cpo::uno::Any m_aRequest;
     cpo::uno::Sequence< cpo::uno::Reference<
-        css::task::XInteractionContinuation > > m_aContinuations;
+        cpo::task::XInteractionContinuation > > m_aContinuations;
     rtl::Reference< RetryContinuation > m_xRetryContinuation;
 };
 

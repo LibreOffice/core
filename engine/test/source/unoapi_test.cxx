@@ -31,8 +31,8 @@
 #include <utility>
 
 using namespace css;
+using namespace ::cpo;
 using namespace ::cpo::uno;
-using namespace cpo::uno;
 
 UnoApiTest::UnoApiTest(OUString path)
     : mbSkipValidation(false)

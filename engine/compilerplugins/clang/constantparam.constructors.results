@@ -215,7 +215,7 @@ extensions/source/update/check/updatecheck.hxx:146
     const class rtl::OUString & rURL
     ""
 extensions/source/update/check/updateprotocol.hxx:33
-    _Bool checkForUpdates(struct UpdateInfo &,const class cpo::uno::Reference<class cpo::uno::XComponentContext> &,const class cpo::uno::Reference<class com::sun::star::task::XInteractionHandler> &,const class cpo::uno::Reference<class com::sun::star::deployment::XUpdateInformationProvider> &)
+    _Bool checkForUpdates(struct UpdateInfo &,const class cpo::uno::Reference<class cpo::uno::XComponentContext> &,const class cpo::uno::Reference<class cpo::task::XInteractionHandler> &,const class cpo::uno::Reference<class com::sun::star::deployment::XUpdateInformationProvider> &)
     const class cpo::uno::Reference<class com::sun::star::deployment::XUpdateInformationProvider> & rxProvider
     createProvider()
 forms/source/component/ListBox.cxx:1549

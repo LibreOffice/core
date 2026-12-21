@@ -35,8 +35,8 @@
 #include <com/sun/star/ucb/IOErrorCode.hpp>
 #include <com/sun/star/ucb/XDynamicResultSet.hpp>
 #include <com/sun/star/sdbc/XRow.hpp>
-#include <com/sun/star/task/InteractionHandler.hpp>
-#include <com/sun/star/task/InteractionClassification.hpp>
+#include <cpo/task/InteractionHandler.hpp>
+#include <cpo/task/InteractionClassification.hpp>
 #include <com/sun/star/sdbc/SQLException.hpp>
 #include <comphelper/processfactory.hxx>
 #include <ucbhelper/commandenvironment.hxx>
@@ -51,7 +51,7 @@ using namespace ::cpo::uno;
 using namespace cpo::uno;
 using namespace ::com::sun::star::ucb;
 using namespace ::com::sun::star::container;
-using namespace ::com::sun::star::task;
+using namespace ::cpo::task;
 using namespace ::com::sun::star::sdbc;
 using namespace comphelper;
 

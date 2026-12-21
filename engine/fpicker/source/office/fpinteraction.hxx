@@ -20,7 +20,7 @@
 #pragma once
 
 #include <cppuhelper/implbase.hxx>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 
 
 namespace svt
@@ -29,7 +29,7 @@ namespace svt
 
     //= OFilePickerInteractionHandler
 
-    typedef ::cppu::WeakImplHelper <   css::task::XInteractionHandler
+    typedef ::cppu::WeakImplHelper <   cpo::task::XInteractionHandler
                                     >   OFilePickerInteractionHandler_Base;
 
     /** an InteractionHandler implementation which extends another handler with some customizability
@@ -49,13 +49,13 @@ namespace svt
         };
 
     private:
-        cpo::uno::Reference< css::task::XInteractionHandler > m_xMaster;    // our master handler
+        cpo::uno::Reference< cpo::task::XInteractionHandler > m_xMaster;    // our master handler
         cpo::uno::Any                                         m_aException; // the last handled request
         bool                                                  m_bUsed;      // indicates using of this interaction handler instance
         EInterceptedInteractions                              m_eInterceptions; // enable/disable interception of some special interactions
 
     public:
-        explicit OFilePickerInteractionHandler( cpo::uno::Reference< css::task::XInteractionHandler > _xMaster );
+        explicit OFilePickerInteractionHandler( cpo::uno::Reference< cpo::task::XInteractionHandler > _xMaster );
 
         // some generic functions
         void     enableInterceptions( EInterceptedInteractions eInterceptions );
@@ -68,7 +68,7 @@ namespace svt
 
     private:
         // XInteractionHandler
-        virtual void handle( const cpo::uno::Reference< css::task::XInteractionRequest >& _rxRequest ) override;
+        virtual void handle( const cpo::uno::Reference< cpo::task::XInteractionRequest >& _rxRequest ) override;
 
         virtual ~OFilePickerInteractionHandler() override;
     };

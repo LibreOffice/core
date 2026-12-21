@@ -39,7 +39,7 @@
 #include <com/sun/star/util/NumberFormatsSupplier.hpp>
 #include <cpo/security/DocumentDigitalSignatures.hpp>
 #include <cpo/security/XDocumentDigitalSignatures.hpp>
-#include <com/sun/star/task/DocumentMacroConfirmationRequest.hpp>
+#include <cpo/task/DocumentMacroConfirmationRequest.hpp>
 
 #include <cppuhelper/exc_hlp.hxx>
 #include <cppuhelper/implbase.hxx>
@@ -73,7 +73,7 @@ using namespace ::com::sun::star::container;
 using namespace ::com::sun::star::util;
 using namespace ::com::sun::star::io;
 using namespace ::com::sun::star::frame;
-using namespace ::com::sun::star::task;
+using namespace ::cpo::task;
 using namespace ::com::sun::star::script;
 using namespace ::cppu;
 using namespace ::osl;
@@ -1364,7 +1364,7 @@ SignatureState ODatabaseModelImpl::getScriptingSignatureState()
 }
 
 bool ODatabaseModelImpl::hasTrustedScriptingSignature(
-    const cpo::uno::Reference<css::task::XInteractionHandler>& _rxInteraction)
+    const cpo::uno::Reference<cpo::task::XInteractionHandler>& _rxInteraction)
 {
     bool bResult = false;
 

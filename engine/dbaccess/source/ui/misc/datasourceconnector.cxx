@@ -23,7 +23,7 @@
 #include <com/sun/star/sdbc/XWarningsSupplier.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/sdb/XCompletedConnection.hpp>
-#include <com/sun/star/task/InteractionHandler.hpp>
+#include <cpo/task/InteractionHandler.hpp>
 #include <com/sun/star/frame/XModel.hpp>
 #include <com/sun/star/sdbc/SQLWarning.hpp>
 #include <comphelper/namedvaluecollection.hxx>
@@ -47,7 +47,7 @@ using namespace cpo::uno;
     using namespace ::com::sun::star::lang;
     using namespace ::com::sun::star::sdb;
     using namespace ::com::sun::star::sdbc;
-    using namespace ::com::sun::star::task;
+    using namespace ::cpo::task;
     using namespace ::com::sun::star::beans;
     using namespace ::com::sun::star::container;
     using namespace ::com::sun::star::frame;

@@ -1429,7 +1429,7 @@ CPPUNIT_TEST_FIXTURE(SigningTest, testInvalidZIP)
     // - if it's passed to load the behavior is different, oddly enough.
     std::vector<::ucbhelper::InterceptedInteraction::InterceptedRequest> interceptions{
         { cpo::uno::Any(css::document::BrokenPackageRequest()),
-          cppu::UnoType<css::task::XInteractionApprove>::get(), 0 },
+          cppu::UnoType<cpo::task::XInteractionApprove>::get(), 0 },
     };
     ::rtl::Reference<ucbhelper::InterceptedInteraction> pIH(new ucbhelper::InterceptedInteraction);
     pIH->setInterceptions(std::move(interceptions));

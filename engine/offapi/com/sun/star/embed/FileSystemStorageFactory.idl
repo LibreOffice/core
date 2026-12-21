@@ -57,7 +57,7 @@
                   com::sun::star::document::MediaDescryptor
                   to the storage so some parts can be used for
                   initialization, it can be for example
-                  com::sun::star::task::XInteractionHandler
+                  cpo::task::XInteractionHandler
                   implementation.
         </dd>
     </dl>

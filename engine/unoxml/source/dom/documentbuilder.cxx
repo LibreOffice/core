@@ -35,7 +35,7 @@
 
 #include <com/sun/star/xml/sax/SAXParseException.hpp>
 #include <com/sun/star/ucb/XCommandEnvironment.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 #include <com/sun/star/ucb/SimpleFileAccess.hpp>
 
 #include <ucbhelper/content.hxx>
@@ -51,7 +51,7 @@ using namespace cpo::uno;
 using namespace css::xml::dom;
 using namespace css::xml::sax;
 using namespace ucbhelper;
-using css::task::XInteractionHandler;
+using cpo::task::XInteractionHandler;
 using css::xml::sax::InputSource;
 
 

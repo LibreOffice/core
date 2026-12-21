@@ -20,7 +20,7 @@
 #pragma once
 
 #include <com/sun/star/awt/XLayoutConstrains.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <rtl/ref.hxx>
 #include <tools/color.hxx>
 #include <basecontainercontrol.hxx>
@@ -41,7 +41,7 @@ constexpr sal_Int32 STATUSINDICATOR_LINECOLOR_SHADOW = sal_Int32(COL_BLACK);
 
 using StatusIndicator_BASE = cppu::ImplInheritanceHelper<BaseContainerControl,
                                                          css::awt::XLayoutConstrains,
-                                                         css::task::XStatusIndicator>;
+                                                         cpo::task::XStatusIndicator>;
 class StatusIndicator final : public StatusIndicator_BASE
 {
 public:

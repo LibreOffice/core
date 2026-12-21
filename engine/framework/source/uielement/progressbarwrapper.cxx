@@ -81,7 +81,7 @@ uno::Reference< awt::XWindow > ProgressBarWrapper::getStatusBar() const
     return m_xStatusBar;
 }
 
-// wrapped methods of css::task::XStatusIndicator
+// wrapped methods of cpo::task::XStatusIndicator
 void ProgressBarWrapper::start( const OUString& Text, ::sal_Int32 Range )
 {
     uno::Reference< awt::XWindow > xWindow;

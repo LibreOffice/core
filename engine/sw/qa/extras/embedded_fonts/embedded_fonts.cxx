@@ -18,9 +18,9 @@
 #include <com/sun/star/awt/XFontMappingUse.hpp>
 #include <com/sun/star/document/FontsDisallowEditingRequest.hpp>
 #include <com/sun/star/packages/zip/ZipFileAccess.hpp>
-#include <com/sun/star/task/XInteractionApprove.hpp>
-#include <com/sun/star/task/XInteractionDisapprove.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionApprove.hpp>
+#include <cpo/task/XInteractionDisapprove.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 
 #include <comphelper/compbase.hxx>
 #include <comphelper/processfactory.hxx>

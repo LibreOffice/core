@@ -27,7 +27,7 @@
 #include <jpeglib.h>
 #include <jerror.h>
 
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 
 extern "C" {
 #include "transupp.h"
@@ -375,7 +375,7 @@ void ReadJPEG( JPEGReader* pJPEGReader, void* pInputStream,
 bool WriteJPEG( JPEGWriter* pJPEGWriter, void* pOutputStream,
                 tools::Long nWidth, tools::Long nHeight, basegfx::B2DSize const & rPPI, bool bGreys,
                 tools::Long nQualityPercent, tools::Long aChromaSubsampling,
-                cpo::uno::Reference<css::task::XStatusIndicator> const & status )
+                cpo::uno::Reference<cpo::task::XStatusIndicator> const & status )
 {
     jpeg_compress_struct        cinfo;
     ErrorManagerStruct          jerr;

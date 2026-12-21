@@ -26,7 +26,7 @@
 #include <comphelper/hash.hxx>
 #include <rtl/ustring.hxx>
 
-namespace com::sun::star::task { class XInteractionHandler; }
+namespace cpo::task { class XInteractionHandler; }
 namespace com::sun::star::beans { struct PropertyValue; }
 namespace com::sun::star::beans { struct NamedValue; }
 namespace cpo::uno { template <class E> class Sequence; }
@@ -429,7 +429,7 @@ public:
                             IDocPasswordVerifier& rVerifier,
                             const cpo::uno::Sequence< css::beans::NamedValue >& rMediaEncData,
                             const OUString& rMediaPassword,
-                            const cpo::uno::Reference< css::task::XInteractionHandler >& rxInteractHandler,
+                            const cpo::uno::Reference< cpo::task::XInteractionHandler >& rxInteractHandler,
                             const OUString& rDocumentUrl,
                             DocPasswordRequestType eRequestType,
                             const ::std::vector< OUString >* pDefaultPasswords = nullptr,

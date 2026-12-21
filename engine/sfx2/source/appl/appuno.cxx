@@ -46,8 +46,8 @@
 #include <com/sun/star/frame/XModel.hpp>
 #include <com/sun/star/io/XInputStream.hpp>
 #include <com/sun/star/io/XOutputStream.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <com/sun/star/ucb/XContent.hpp>
 
 #include <algorithm>

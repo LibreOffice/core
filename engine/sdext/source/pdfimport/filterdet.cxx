@@ -33,7 +33,7 @@
 #include <com/sun/star/embed/ElementModes.hpp>
 #include <com/sun/star/embed/XStorage.hpp>
 #include <com/sun/star/io/TempFile.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 #include <comphelper/fileurl.hxx>
 #include <comphelper/hash.hxx>
 #include <comphelper/storagehelper.hxx>

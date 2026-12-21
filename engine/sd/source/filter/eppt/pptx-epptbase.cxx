@@ -49,7 +49,7 @@
 #include <com/sun/star/text/XSimpleText.hpp>
 #include <com/sun/star/style/XStyle.hpp>
 #include <com/sun/star/style/XStyleFamiliesSupplier.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <unomodel.hxx>
 
 using namespace com::sun::star;
@@ -67,7 +67,7 @@ using ::com::sun::star::drawing::XDrawPage;
 using ::com::sun::star::frame::XModel;
 using ::com::sun::star::style::XStyleFamiliesSupplier;
 using ::com::sun::star::style::XStyle;
-using ::com::sun::star::task::XStatusIndicator;
+using ::cpo::task::XStatusIndicator;
 using ::com::sun::star::text::XSimpleText;
 using ::cpo::uno::Any;
 using ::cpo::uno::Exception;

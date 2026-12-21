@@ -25,21 +25,21 @@ module com { module sun { module star { module document {
 
     <p>
     If during loading time the filter can't be detected and wasn't given at calling time,
-    a possible com::sun::star::task::InteractionHandler will be used.
+    a possible cpo::task::InteractionHandler will be used.
     (it's a part of used MediaDescriptor)
     A NoSuchFilterRequest will be used then to start right interaction on that to
     get a decision which filter should be used for given URL. A possible continuation
     of that can be this XInteractionFilterSelect. It will transport the decision back to
     generic filter detection and force using of it. Of course it's possible to abort
-    the loading process by use another continuation com::sun::star::task::XInteractionAbort.
+    the loading process by use another continuation cpo::task::XInteractionAbort.
     </p>
 
     @see MediaDescriptor
-    @see com::sun::star::task::InteractionHandler
+    @see cpo::task::InteractionHandler
     @see NoSuchFilterRequest
-    @see com::sun::star::task::XInteractionAbort
+    @see cpo::task::XInteractionAbort
  */
-published interface XInteractionFilterSelect : com::sun::star::task::XInteractionContinuation
+published interface XInteractionFilterSelect : cpo::task::XInteractionContinuation
 {
     /** used by interaction to set selected filter
 

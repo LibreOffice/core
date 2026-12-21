@@ -11,13 +11,13 @@
 #pragma once
 
 #include <vcl/dllapi.h>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 
 namespace vcl::pdf
 {
 /** retrieve password from user
      */
-bool VCL_DLLPUBLIC getPassword(const cpo::uno::Reference<css::task::XInteractionHandler>& xHandler,
+bool VCL_DLLPUBLIC getPassword(const cpo::uno::Reference<cpo::task::XInteractionHandler>& xHandler,
                                OUString& rOutPwd, bool bFirstTry, const OUString& rDocName);
 }
 

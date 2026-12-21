@@ -26,7 +26,7 @@
 #include <svtools/strings.hrc>
 #include <bitmaps.hlst>
 #include "contentenumeration.hxx"
-#include <com/sun/star/task/InteractionHandler.hpp>
+#include <cpo/task/InteractionHandler.hpp>
 #include <com/sun/star/ucb/XProgressHandler.hpp>
 #include <com/sun/star/ucb/XContent.hpp>
 #include <com/sun/star/container/XChild.hpp>
@@ -65,7 +65,7 @@
 #include "fileview.hxx"
 
 using namespace ::com::sun::star::sdbc;
-using namespace ::com::sun::star::task;
+using namespace ::cpo::task;
 using namespace ::com::sun::star::ucb;
 using namespace ::cpo::uno;
 using namespace cpo::uno;

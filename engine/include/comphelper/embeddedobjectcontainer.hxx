@@ -29,7 +29,7 @@ namespace com::sun::star::beans { struct PropertyValue; }
 namespace com::sun::star::embed { class XEmbeddedObject; }
 namespace com::sun::star::embed { class XStorage; }
 namespace com::sun::star::io { class XInputStream; }
-namespace com::sun::star::task { class XInteractionHandler; }
+namespace cpo::task { class XInteractionHandler; }
 namespace cpo::uno { class XInterface; }
 namespace cpo::uno { template <class E> class Sequence; }
 namespace cpo::uno { template <class interface_type> class Reference; }
@@ -45,7 +45,7 @@ namespace comphelper
     public:
         virtual EmbeddedObjectContainer& getEmbeddedObjectContainer() const = 0;
         virtual cpo::uno::Reference < css::embed::XStorage > getStorage() const = 0;
-        virtual cpo::uno::Reference< css::task::XInteractionHandler > getInteractionHandler() const = 0;
+        virtual cpo::uno::Reference< cpo::task::XInteractionHandler > getInteractionHandler() const = 0;
         virtual bool isEnableSetModified() const = 0;
         virtual OUString getDocumentBaseURL() const = 0;
 

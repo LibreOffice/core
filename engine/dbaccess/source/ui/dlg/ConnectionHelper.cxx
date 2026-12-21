@@ -40,7 +40,7 @@
 #include <com/sun/star/ui/dialogs/TemplateDescription.hpp>
 #include <com/sun/star/lang/SystemDependent.hpp>
 #include <com/sun/star/mozilla/MozillaBootstrap.hpp>
-#include <com/sun/star/task/InteractionHandler.hpp>
+#include <cpo/task/InteractionHandler.hpp>
 #include <com/sun/star/ucb/XProgressHandler.hpp>
 #include <ucbhelper/commandenvironment.hxx>
 #include <ucbhelper/content.hxx>
@@ -61,8 +61,8 @@
 namespace dbaui
 {
     using namespace ::com::sun::star;
+    using namespace ::cpo;
     using namespace ::cpo::uno;
-using namespace cpo::uno;
     using namespace ::com::sun::star::ucb;
     using namespace ::com::sun::star::ui::dialogs;
     using namespace ::com::sun::star::sdbc;
@@ -478,7 +478,7 @@ using namespace cpo::uno;
     {
         ::ucbhelper::Content aCheckExistence;
         IS_PATH_EXIST eExists = PATH_NOT_EXIST;
-        Reference< css::task::XInteractionHandler > xInteractionHandler =
+        Reference< cpo::task::XInteractionHandler > xInteractionHandler =
             task::InteractionHandler::createWithParent(m_xORB, nullptr);
         rtl::Reference<OFilePickerInteractionHandler> pHandler = new OFilePickerInteractionHandler(xInteractionHandler);
         xInteractionHandler = pHandler;

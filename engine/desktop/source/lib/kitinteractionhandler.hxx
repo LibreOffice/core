@@ -25,8 +25,8 @@
 
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/task/InteractionClassification.hpp>
-#include <com/sun/star/task/XInteractionHandler2.hpp>
+#include <cpo/task/InteractionClassification.hpp>
+#include <cpo/task/XInteractionHandler2.hpp>
 
 #include <COKit/COKitTypes.hxx>
 
@@ -45,7 +45,7 @@ that we get.
 */
 class KitInteractionHandler: public cppu::WeakImplHelper<css::lang::XServiceInfo,
                                                          css::lang::XInitialization,
-                                                         css::task::XInteractionHandler2>
+                                                         cpo::task::XInteractionHandler2>
 {
 private:
     desktop::COKitImpl * m_pKit;
@@ -71,12 +71,12 @@ private:
             "message": freeform description
         }
     */
-    void postError(css::task::InteractionClassification classif, const char* kind, ErrCode code, const OUString &message);
+    void postError(cpo::task::InteractionClassification classif, const char* kind, ErrCode code, const OUString &message);
 
-    bool handleIOException(const cpo::uno::Reference<css::task::XInteractionRequest>& rRequest);
-    bool handleNetworkException(const cpo::uno::Sequence<cpo::uno::Reference<css::task::XInteractionContinuation>> &rContinuations, const cpo::uno::Any& rRequest);
-    bool handlePasswordRequest(const cpo::uno::Sequence<cpo::uno::Reference<css::task::XInteractionContinuation>> &rContinuations, const cpo::uno::Any& rRequest);
-    static bool handleFilterOptionsRequest(const cpo::uno::Sequence<cpo::uno::Reference<css::task::XInteractionContinuation>> &rContinuations, const cpo::uno::Any& rRequest);
+    bool handleIOException(const cpo::uno::Reference<cpo::task::XInteractionRequest>& rRequest);
+    bool handleNetworkException(const cpo::uno::Sequence<cpo::uno::Reference<cpo::task::XInteractionContinuation>> &rContinuations, const cpo::uno::Any& rRequest);
+    bool handlePasswordRequest(const cpo::uno::Sequence<cpo::uno::Reference<cpo::task::XInteractionContinuation>> &rContinuations, const cpo::uno::Any& rRequest);
+    static bool handleFilterOptionsRequest(const cpo::uno::Sequence<cpo::uno::Reference<cpo::task::XInteractionContinuation>> &rContinuations, const cpo::uno::Any& rRequest);
 
 public:
     void SetPassword(char const* pPassword);
@@ -96,9 +96,9 @@ public:
 
     virtual void initialize(cpo::uno::Sequence<cpo::uno::Any > const & rArguments) override;
 
-    virtual void handle(cpo::uno::Reference<css::task::XInteractionRequest> const & rRequest) override;
+    virtual void handle(cpo::uno::Reference<cpo::task::XInteractionRequest> const & rRequest) override;
 
-    virtual bool handleInteractionRequest(const cpo::uno::Reference<css::task::XInteractionRequest>& Request) override;
+    virtual bool handleInteractionRequest(const cpo::uno::Reference<cpo::task::XInteractionRequest>& Request) override;
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

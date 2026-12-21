@@ -448,7 +448,7 @@ $(eval $(call gb_UnoApi_add_idlfiles,udkapi,com/sun/star/script,\
 $(eval $(call gb_UnoApi_add_idlfiles,udkapi,cpo/security,\
 	AccessControlException \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles,udkapi,com/sun/star/task,\
+$(eval $(call gb_UnoApi_add_idlfiles,udkapi,cpo/task,\
 	XInteractionAbort \
 	XInteractionContinuation \
 	XInteractionHandler \

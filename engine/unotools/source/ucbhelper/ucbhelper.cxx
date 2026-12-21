@@ -23,8 +23,8 @@
 #include <vector>
 
 #include <com/sun/star/sdbc/XResultSet.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
-#include <com/sun/star/task/InteractionHandler.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
+#include <cpo/task/InteractionHandler.hpp>
 #include <com/sun/star/ucb/CommandAbortedException.hpp>
 #include <com/sun/star/ucb/ContentInfo.hpp>
 #include <com/sun/star/ucb/ContentInfoAttribute.hpp>
@@ -116,8 +116,8 @@ DateTime convert(css::util::DateTime const & dt) {
 
 cpo::uno::Reference< css::ucb::XCommandEnvironment > utl::UCBContentHelper::getDefaultCommandEnvironment()
 {
-    cpo::uno::Reference< css::task::XInteractionHandler > xIH(
-        css::task::InteractionHandler::createWithParent(
+    cpo::uno::Reference< cpo::task::XInteractionHandler > xIH(
+        cpo::task::InteractionHandler::createWithParent(
             comphelper::getProcessComponentContext(), nullptr ) );
 
     cpo::uno::Reference< css::ucb::XProgressHandler > xProgress;

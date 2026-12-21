@@ -202,7 +202,7 @@ namespace dbaccess
 
         /// @throws css::sdbc::SQLException
         /// @throws cpo::uno::RuntimeException
-        cpo::uno::Reference< css::sdbc::XConnection >  calcConnection(const cpo::uno::Reference< css::task::XInteractionHandler >& _rxHandler);
+        cpo::uno::Reference< css::sdbc::XConnection >  calcConnection(const cpo::uno::Reference< cpo::task::XInteractionHandler >& _rxHandler);
         // free clones and ParseTree. Plus, if _bComplete is <TRUE/>, *all* other associated resources
         void freeResources( bool _bComplete );
 
@@ -285,7 +285,7 @@ namespace dbaccess
         virtual void refreshRow(  ) override;
 
     // XCompletedExecution
-        virtual void executeWithCompletion( const cpo::uno::Reference< css::task::XInteractionHandler >& handler ) override;
+        virtual void executeWithCompletion( const cpo::uno::Reference< cpo::task::XInteractionHandler >& handler ) override;
 
     // XParametersSupplier
         virtual cpo::uno::Reference< css::container::XIndexAccess > getParameters(  ) override;

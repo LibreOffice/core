@@ -35,7 +35,7 @@ excludelist:
     # Actually used
     - com/sun/star/form/XDatabaseParameterListener.hpp
     - com/sun/star/sdbc/XParameters.hpp
-    - com/sun/star/task/XInteractionHandler.hpp
+    - cpo/task/XInteractionHandler.hpp
     connectivity/source/commontools/DriversConfig.cxx:
     # Needed for ENABLE_FUZZERS
     - o3tl/string_view.hxx

@@ -20,11 +20,11 @@
 #include <ucbhelper/commandenvironment.hxx>
 #include <cpo/uno/Reference.hxx>
 
-using namespace com::sun::star::task;
+using namespace ::cpo::task;
 using namespace com::sun::star::ucb;
 using namespace ::cpo::uno;
 
-namespace com::sun::star::task { class XInteractionHandler; }
+namespace cpo::task { class XInteractionHandler; }
 namespace com::sun::star::ucb { class XProgressHandler; }
 
 namespace ucbhelper

@@ -24,11 +24,11 @@
 
 #include <vcl/pdf/pwdinteract.hxx>
 
-#include <com/sun/star/task/ErrorCodeRequest.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
-#include <com/sun/star/task/XInteractionRequest.hpp>
-#include <com/sun/star/task/XInteractionPassword.hpp>
-#include <com/sun/star/task/DocumentPasswordRequest2.hpp>
+#include <cpo/task/ErrorCodeRequest.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionRequest.hpp>
+#include <cpo/task/XInteractionPassword.hpp>
+#include <cpo/task/DocumentPasswordRequest2.hpp>
 
 #include <cppuhelper/implbase.hxx>
 #include <rtl/ref.hxx>

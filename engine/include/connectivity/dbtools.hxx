@@ -63,11 +63,8 @@ namespace util {
     class XNumberFormatTypes;
     class XNumberFormatsSupplier;
 }
-namespace task {
-    class XInteractionHandler;
 }
-
-}
+namespace cpo::task { class XInteractionHandler; }
 namespace cpo::uno { class XComponentContext; }
 
 class SvStream;
@@ -569,7 +566,7 @@ namespace dbtools
     void askForParameters(  const cpo::uno::Reference< css::sdb::XSingleSelectQueryComposer >& _xComposer,
                             const cpo::uno::Reference< css::sdbc::XParameters>& _xParameters,
                             const cpo::uno::Reference< css::sdbc::XConnection>& _xConnection,
-                            const cpo::uno::Reference< css::task::XInteractionHandler >& _rxHandler,
+                            const cpo::uno::Reference< cpo::task::XInteractionHandler >& _rxHandler,
                             const ::std::vector<bool, std::allocator<bool> >& _aParametersSet = ::std::vector<bool, std::allocator<bool> >());
 
     /** call the appropriate set method for the specific sql type @see css::sdbc::DataType

@@ -58,7 +58,7 @@ public:
       *        Handler or an empty reference.
       */
     CommandEnvironment(
-        const cpo::uno::Reference<css::task::XInteractionHandler>& rxInteractionHandler,
+        const cpo::uno::Reference<cpo::task::XInteractionHandler>& rxInteractionHandler,
         const cpo::uno::Reference<css::ucb::XProgressHandler>& rxProgressHandler);
     /**
       * Destructor.
@@ -66,7 +66,7 @@ public:
     virtual ~CommandEnvironment() override;
 
     // XCommandEnvironment
-    virtual cpo::uno::Reference<css::task::XInteractionHandler>
+    virtual cpo::uno::Reference<cpo::task::XInteractionHandler>
         getInteractionHandler() override;
 
     virtual cpo::uno::Reference<css::ucb::XProgressHandler> getProgressHandler() override;

@@ -20,7 +20,7 @@ excludelist:
     - com/sun/star/beans/XPropertyAccess.hpp
     svl/source/passwordcontainer/passwordcontainer.hxx:
     # Base class needs complete type
-    - com/sun/star/task/XPasswordContainer2.hpp
+    - cpo/task/XPasswordContainer2.hpp
     - com/sun/star/lang/XServiceInfo.hpp
     - com/sun/star/lang/XEventListener.hpp
     svl/qa/unit/lockfiles/test_lockfiles.cxx:

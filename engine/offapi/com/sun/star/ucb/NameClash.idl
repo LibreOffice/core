@@ -49,7 +49,7 @@ published constants NameClash
     /** Means to use a NameClashResolveRequest in order to solve
         the name clash.
 
-        @see com::sun::star::task::XInteractionHandler
+        @see cpo::task::XInteractionHandler
     */
     const long ASK = 4;
 };

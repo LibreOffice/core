@@ -45,7 +45,7 @@
     </node>
     <node oor:name="org.openoffice.Filter.PDFExport.Interactions" oor:op="replace">
       <node oor:name="HandledRequestTypes">
-        <node oor:name="com.sun.star.task.PDFExportException" oor:op="replace">
+        <node oor:name="cpo.task.PDFExportException" oor:op="replace">
           <prop oor:name="Propagation" oor:type="xs:string">
             <value>named-and-derived</value>
           </prop>

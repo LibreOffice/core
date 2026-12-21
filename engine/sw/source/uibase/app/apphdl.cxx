@@ -78,7 +78,7 @@
 #include <com/sun/star/sdbc/XConnection.hpp>
 #include <com/sun/star/sdb/TextConnectionSettings.hpp>
 #include <com/sun/star/sdbc/XDataSource.hpp>
-#include <com/sun/star/task/OfficeRestartManager.hpp>
+#include <cpo/task/OfficeRestartManager.hpp>
 #include <org/freedesktop/PackageKit/SyncDbusSessionHelper.hpp>
 #include <swabstdlg.hxx>
 #include <comphelper/dispatchcommand.hxx>
@@ -438,7 +438,7 @@ void SwMailMergeWizardExecutor::ExecuteMailMergeWizard( const SfxItemSet * pArgs
             }
         }
         auto xRestartManager
-            = css::task::OfficeRestartManager::get(comphelper::getProcessComponentContext());
+            = cpo::task::OfficeRestartManager::get(comphelper::getProcessComponentContext());
         if (!xRestartManager->isRestartRequested(false))
         {
             // Base is absent, and could not initiate its install - ask user to do that manually

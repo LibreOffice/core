@@ -33,8 +33,8 @@
 #include <com/sun/star/util/XModifiable.hpp>
 #include <com/sun/star/sdbc/DriverManager.hpp>
 #include <com/sun/star/text/ModuleDispatcher.hpp>
-#include <com/sun/star/task/OfficeRestartManager.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/OfficeRestartManager.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 #include <com/sun/star/ui/dialogs/AddressBookSourcePilot.hpp>
 #include <com/sun/star/ui/UIElementType.hpp>
 #include <com/sun/star/ui/XUIElement.hpp>

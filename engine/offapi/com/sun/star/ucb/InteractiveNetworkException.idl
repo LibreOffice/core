@@ -25,7 +25,7 @@ module com { module sun { module star { module ucb {
 
     <p> Various meaningful errors are derived from this exception. </p>
 */
-published exception InteractiveNetworkException: com::sun::star::task::ClassifiedInteractionRequest
+published exception InteractiveNetworkException: cpo::task::ClassifiedInteractionRequest
 {
 };
 

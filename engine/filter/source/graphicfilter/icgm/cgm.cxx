@@ -685,7 +685,7 @@ bool CGM::Write( SvStream& rIStm )
 
 // GraphicImport - the exported function
 FILTER_DLLPUBLIC sal_uInt32
-ImportCGM(SvStream& rIn, uno::Reference< frame::XModel > const & rXModel, cpo::uno::Reference<css::task::XStatusIndicator> const & aXStatInd)
+ImportCGM(SvStream& rIn, uno::Reference< frame::XModel > const & rXModel, cpo::uno::Reference<cpo::task::XStatusIndicator> const & aXStatInd)
 {
 
     sal_uInt32  nStatus = 0;            // retvalue == 0 -> ERROR

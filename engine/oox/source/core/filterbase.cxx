@@ -24,8 +24,8 @@
 #include <com/sun/star/frame/XModel.hpp>
 #include <com/sun/star/io/XStream.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <cppuhelper/supportsservice.hxx>
 #include <comphelper/documentconstants.hxx>
@@ -54,7 +54,7 @@ using namespace ::com::sun::star::frame;
 using namespace ::com::sun::star::drawing;
 using namespace ::com::sun::star::io;
 using namespace ::com::sun::star::lang;
-using namespace ::com::sun::star::task;
+using namespace ::cpo::task;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
 

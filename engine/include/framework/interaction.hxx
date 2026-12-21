@@ -25,11 +25,11 @@
 #include <cpo/uno/Reference.hxx>
 #include <framework/fwkdllapi.h>
 
-namespace com::sun::star::task
+namespace cpo::task
 {
 class XInteractionContinuation;
 }
-namespace com::sun::star::task
+namespace cpo::task
 {
 class XInteractionRequest;
 }
@@ -74,7 +74,7 @@ public:
 
     bool isAbort() const;
     OUString getFilter() const;
-    cpo::uno::Reference<css::task::XInteractionRequest> GetRequest() const;
+    cpo::uno::Reference<cpo::task::XInteractionRequest> GetRequest() const;
 };
 
 /*-************************************************************************************************************
@@ -91,9 +91,9 @@ public:
 class FWK_DLLPUBLIC InteractionRequest
 {
 public:
-    static cpo::uno::Reference<css::task::XInteractionRequest> CreateRequest(
+    static cpo::uno::Reference<cpo::task::XInteractionRequest> CreateRequest(
         const cpo::uno::Any& aRequest,
-        const cpo::uno::Sequence<cpo::uno::Reference<css::task::XInteractionContinuation>>&
+        const cpo::uno::Sequence<cpo::uno::Reference<cpo::task::XInteractionContinuation>>&
             lContinuations);
 };
 

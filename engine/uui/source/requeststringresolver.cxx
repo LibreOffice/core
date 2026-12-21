@@ -54,7 +54,7 @@ UUIInteractionRequestStringResolver::supportsService(
 cpo::uno::Sequence< OUString >
 UUIInteractionRequestStringResolver::getSupportedServiceNames()
 {
-    return { u"com.sun.star.task.InteractionRequestStringResolver"_ustr };
+    return { u"cpo.task.InteractionRequestStringResolver"_ustr };
 }
 
 beans::Optional< OUString >

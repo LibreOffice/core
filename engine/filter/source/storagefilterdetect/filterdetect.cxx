@@ -31,7 +31,7 @@
 #include <com/sun/star/embed/XStorage.hpp>
 #include <com/sun/star/io/XInputStream.hpp>
 #include <com/sun/star/packages/zip/ZipIOException.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 #include <utility>
 
 #include <comphelper/kit.hxx>

@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <com/sun/star/awt/XWindow.hpp>
 
 #include <cppuhelper/implbase.hxx>
@@ -29,7 +29,7 @@ namespace framework {
 
 // declaration
 
-class VCLStatusIndicator final : public  ::cppu::WeakImplHelper< css::task::XStatusIndicator >
+class VCLStatusIndicator final : public  ::cppu::WeakImplHelper< cpo::task::XStatusIndicator >
 {
 
     // member

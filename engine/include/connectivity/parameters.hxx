@@ -41,7 +41,7 @@ namespace com::sun::star::sdbc { class XConnection; }
 namespace com::sun::star::sdbc { class XDatabaseMetaData; }
 namespace com::sun::star::sdbc { class XParameters; }
 namespace com::sun::star::sdbc { class XRef; }
-namespace com::sun::star::task { class XInteractionHandler; }
+namespace cpo::task { class XInteractionHandler; }
 namespace cpo::uno { class XAggregation; }
 namespace cpo::uno { class XComponentContext; }
 
@@ -178,7 +178,7 @@ namespace dbtools
                 <TRUE/> if and only if the parameter filling has <em>not</em> been cancelled by the user
         */
         bool    fillParameterValues(
-                    const cpo::uno::Reference< css::task::XInteractionHandler >& _rxCompletionHandler,
+                    const cpo::uno::Reference< cpo::task::XInteractionHandler >& _rxCompletionHandler,
                     ::osl::ResettableMutexGuard& _rClearForNotifies
                 );
 
@@ -349,7 +349,7 @@ namespace dbtools
                 <TRUE/> if and only if the parameter filling has <em>not</em> been cancelled by the user
         */
         bool    completeParameters(
-                    const cpo::uno::Reference< css::task::XInteractionHandler >& _rxCompletionHandler,
+                    const cpo::uno::Reference< cpo::task::XInteractionHandler >& _rxCompletionHandler,
                     const cpo::uno::Reference< css::sdbc::XConnection >& _rxConnection
                 );
 

@@ -163,8 +163,8 @@
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/lang/XTypeProvider.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
-#include <com/sun/star/task/XInteractionRequest.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionRequest.hpp>
 #include <cpo/uno/Any.h>
 #include <cpo/uno/Any.hxx>
 #include <cpo/uno/Reference.h>

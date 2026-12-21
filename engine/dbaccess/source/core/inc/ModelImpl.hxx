@@ -468,7 +468,7 @@ public:
     virtual cpo::uno::Reference< css::document::XEmbeddedScripts > getEmbeddedDocumentScripts() const override;
     virtual SignatureState getScriptingSignatureState() override;
     virtual bool hasTrustedScriptingSignature(
-        const cpo::uno::Reference<css::task::XInteractionHandler>& _rxInteraction) override;
+        const cpo::uno::Reference<cpo::task::XInteractionHandler>& _rxInteraction) override;
 
     // IModifiableDocument
     virtual void storageIsModified() override;

@@ -449,7 +449,7 @@ void Model::refresh()
 
 void Model::submitWithInteraction(
     const OUString& sID,
-    const cpo::uno::Reference<css::task::XInteractionHandler>& _rxHandler )
+    const cpo::uno::Reference<cpo::task::XInteractionHandler>& _rxHandler )
 {
     DBG_INVARIANT();
 

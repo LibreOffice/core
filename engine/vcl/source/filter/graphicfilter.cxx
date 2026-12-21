@@ -434,7 +434,7 @@ ErrCode GraphicFilter::CanImportGraphic( std::u16string_view rMainUrl, SvStream&
 ErrCode GraphicFilter::ImportGraphic(
     Graphic& rGraphic, const INetURLObject& rPath, sal_uInt16 nFormat,
     sal_uInt16 * pDeterminedFormat, GraphicFilterImportFlags nImportFlags,
-    const cpo::uno::Reference<css::task::XInteractionHandler>& xInteractionHandler)
+    const cpo::uno::Reference<cpo::task::XInteractionHandler>& xInteractionHandler)
 {
     SAL_WARN_IF( rPath.GetProtocol() == INetProtocol::NotValid, "vcl.filter", "GraphicFilter::ImportGraphic() : ProtType == INetProtocol::NotValid" );
 
@@ -1073,7 +1073,7 @@ ErrCode GraphicFilter::readEMF(SvStream & rStream, Graphic & rGraphic, GfxLinkTy
 
 ErrCode GraphicFilter::readPDF(
    SvStream& rStream, Graphic& rGraphic, GfxLinkType& rLinkType, sal_Int32 nPageIndex,
-   const cpo::uno::Reference<css::task::XInteractionHandler>& xInteractionHandler,
+   const cpo::uno::Reference<cpo::task::XInteractionHandler>& xInteractionHandler,
                                BinaryDataContainer& rpGraphicContent)
 {
     bool bEncrypted;
@@ -1272,7 +1272,7 @@ ErrCode GraphicFilter::ImportGraphic(Graphic& rGraphic, std::u16string_view rPat
                                      SvStream& rIStream, sal_uInt16 nFormat,
                                      sal_uInt16* pDeterminedFormat,
                                      GraphicFilterImportFlags nImportFlags, sal_Int32 nPageIndex,
-                                     const cpo::uno::Reference<css::task::XInteractionHandler>& xInteractionHandler)
+                                     const cpo::uno::Reference<cpo::task::XInteractionHandler>& xInteractionHandler)
 {
     OUString aFilterName;
     sal_uInt64 nStreamBegin;
@@ -1895,7 +1895,7 @@ GraphicFilter& GraphicFilter::GetGraphicFilter()
 ErrCode GraphicFilter::LoadGraphic(const OUString &rPath, const OUString &rFilterName,
                  Graphic& rGraphic, GraphicFilter* pFilter,
                  sal_uInt16* pDeterminedFormat,
-                 const cpo::uno::Reference<css::task::XInteractionHandler>& xInteractionHandler)
+                 const cpo::uno::Reference<cpo::task::XInteractionHandler>& xInteractionHandler)
 {
     if ( !pFilter )
         pFilter = &GetGraphicFilter();

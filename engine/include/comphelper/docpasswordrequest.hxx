@@ -21,11 +21,11 @@
 #define INCLUDED_COMPHELPER_DOCPASSWORDREQUEST_HXX
 
 #include <comphelper/comphelperdllapi.h>
-#include <com/sun/star/task/XInteractionRequest.hpp>
+#include <cpo/task/XInteractionRequest.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <rtl/ref.hxx>
 
-namespace com::sun::star::task { enum class PasswordRequestMode; }
+namespace cpo::task { enum class PasswordRequestMode; }
 
 namespace comphelper {
 
@@ -35,13 +35,13 @@ class AbortContinuation;
 /** Selects which UNO document password request type to use. */
 enum class DocPasswordRequestType
 {
-    Standard,    /// Uses the standard com.sun.star.task.DocumentPasswordRequest request.
-    MS           /// Uses the com.sun.star.task.DocumentMSPasswordRequest request.
+    Standard,    /// Uses the standard cpo.task.DocumentPasswordRequest request.
+    MS           /// Uses the cpo.task.DocumentMSPasswordRequest request.
 };
 
 
 class COMPHELPER_DLLPUBLIC SimplePasswordRequest final :
-        public cppu::WeakImplHelper<css::task::XInteractionRequest>
+        public cppu::WeakImplHelper<cpo::task::XInteractionRequest>
 {
 public:
     explicit    SimplePasswordRequest();
@@ -57,7 +57,7 @@ private:
 
     // XInteractionRequest
     virtual cpo::uno::Any getRequest() override;
-    virtual cpo::uno::Sequence< cpo::uno::Reference< css::task::XInteractionContinuation > > getContinuations() override;
+    virtual cpo::uno::Sequence< cpo::uno::Reference< cpo::task::XInteractionContinuation > > getContinuations() override;
 
 private:
     cpo::uno::Any                         maRequest;
@@ -70,12 +70,12 @@ private:
     string for a document.
  */
 class COMPHELPER_DLLPUBLIC DocPasswordRequest final :
-        public cppu::WeakImplHelper<css::task::XInteractionRequest>
+        public cppu::WeakImplHelper<cpo::task::XInteractionRequest>
 {
 public:
     explicit            DocPasswordRequest(
                             DocPasswordRequestType eType,
-                            css::task::PasswordRequestMode eMode,
+                            cpo::task::PasswordRequestMode eMode,
                             const OUString& rDocumentUrl,
                             bool bPasswordToModify = false );
     virtual             ~DocPasswordRequest() override;
@@ -93,7 +93,7 @@ private:
 
     // XInteractionRequest
     virtual cpo::uno::Any getRequest() override;
-    virtual cpo::uno::Sequence< cpo::uno::Reference< css::task::XInteractionContinuation > > getContinuations() override;
+    virtual cpo::uno::Sequence< cpo::uno::Reference< cpo::task::XInteractionContinuation > > getContinuations() override;
 
 private:
     cpo::uno::Any                         maRequest;

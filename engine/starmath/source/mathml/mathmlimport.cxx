@@ -34,7 +34,7 @@ one go*/
 #include <com/sun/star/beans/PropertyAttribute.hpp>
 #include <com/sun/star/embed/ElementModes.hpp>
 #include <cpo/uno/Any.h>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 
 #include <comphelper/fileformat.h>
 #include <comphelper/genericpropertyset.hxx>

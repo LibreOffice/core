@@ -25,7 +25,7 @@
 
 #include <bastype2.hxx>
 #include <vcl/weld.hxx>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 
 class SvxPasswordDialog;
 
@@ -182,7 +182,7 @@ public:
 
 void implExportLib(const ScriptDocument& rScriptDocument, const OUString& aLibName,
                    const OUString& aTargetURL,
-                   const cpo::uno::Reference<css::task::XInteractionHandler>& Handler);
+                   const cpo::uno::Reference<cpo::task::XInteractionHandler>& Handler);
 void ExportAsBasic(const ScriptDocument& rScriptDocument, const OUString& aLibName,
                    weld::Dialog* pDialog);
 

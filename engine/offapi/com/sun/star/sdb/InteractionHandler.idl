@@ -25,12 +25,12 @@ module com {  module sun {  module star {  module sdb {
 
 /** is a service for user interaction for databases.
     @deprecated
-        Do not use this service anymore. Instead, create a generic com::sun::star::task::InteractionHandler
+        Do not use this service anymore. Instead, create a generic cpo::task::InteractionHandler
         instance, and pass it your request. It will determine, based on configuration data, which concrete interaction
         handler implementation to use for a specific request. In particular, requests formerly server by this service here
         are by default passed to a DatabaseInteractionHandler.
 */
-published service InteractionHandler: com::sun::star::task::XInteractionHandler;
+published service InteractionHandler: cpo::task::XInteractionHandler;
 
 
 }; }; }; };

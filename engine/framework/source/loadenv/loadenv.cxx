@@ -60,11 +60,11 @@
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/DisposedException.hpp>
 #include <com/sun/star/io/XInputStream.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
-#include <com/sun/star/task/ErrorCodeRequest.hpp>
-#include <com/sun/star/task/InteractionHandler.hpp>
-#include <com/sun/star/task/XStatusIndicatorFactory.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
+#include <cpo/task/ErrorCodeRequest.hpp>
+#include <cpo/task/InteractionHandler.hpp>
+#include <cpo/task/XStatusIndicatorFactory.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <cpo/uno/RuntimeException.hpp>
 #include <com/sun/star/ucb/UniversalContentBroker.hpp>
 #include <com/sun/star/util/CloseVetoException.hpp>
@@ -311,7 +311,7 @@ void LoadEnv::initializeUIDefaults( const cpo::uno::Reference< cpo::uno::XCompon
                                     comphelper::SequenceAsHashMap& io_lMediaDescriptor, const bool i_bUIMode,
                                     rtl::Reference<QuietInteraction>* o_ppQuietInteraction )
 {
-    cpo::uno::Reference< css::task::XInteractionHandler > xInteractionHandler;
+    cpo::uno::Reference< cpo::task::XInteractionHandler > xInteractionHandler;
     sal_Int16                                             nMacroMode;
     sal_Int16                                             nUpdateMode;
 
@@ -330,7 +330,7 @@ void LoadEnv::initializeUIDefaults( const cpo::uno::Reference< cpo::uno::XCompon
                                                                  aTasksAnalyzer.m_xBackingComponent->getContainerWindow() :
                                                                  nullptr);
 
-            xInteractionHandler.set( css::task::InteractionHandler::createWithParent(i_rxContext, xDialogParent), cpo::uno::UNO_QUERY_THROW );
+            xInteractionHandler.set( cpo::task::InteractionHandler::createWithParent(i_rxContext, xDialogParent), cpo::uno::UNO_QUERY_THROW );
         }
         catch(const cpo::uno::RuntimeException&) {throw;}
         catch(const cpo::uno::Exception&       ) {      }
@@ -958,9 +958,9 @@ bool LoadEnv::impl_furtherDocsAllowed()
     {
         // SAFE ->
         aReadLock.reset();
-        cpo::uno::Reference< css::task::XInteractionHandler > xInteraction = m_lMediaDescriptor.getUnpackedValueOrDefault(
+        cpo::uno::Reference< cpo::task::XInteractionHandler > xInteraction = m_lMediaDescriptor.getUnpackedValueOrDefault(
                                                                                 utl::MediaDescriptor::PROP_INTERACTIONHANDLER,
-                                                                                cpo::uno::Reference< css::task::XInteractionHandler >());
+                                                                                cpo::uno::Reference< cpo::task::XInteractionHandler >());
         aReadLock.clear();
         // <- SAFE
 
@@ -971,11 +971,11 @@ bool LoadEnv::impl_furtherDocsAllowed()
             rtl::Reference<comphelper::OInteractionAbort>   pAbort   = new comphelper::OInteractionAbort();
             rtl::Reference<comphelper::OInteractionApprove> pApprove = new comphelper::OInteractionApprove();
 
-            cpo::uno::Sequence< cpo::uno::Reference< css::task::XInteractionContinuation > > lContinuations{
+            cpo::uno::Sequence< cpo::uno::Reference< cpo::task::XInteractionContinuation > > lContinuations{
                 pAbort, pApprove
             };
 
-            css::task::ErrorCodeRequest aErrorCode;
+            cpo::task::ErrorCodeRequest aErrorCode;
             aErrorCode.ErrCode = sal_uInt32(ERRCODE_SFX_NOMOREDOCUMENTSALLOWED);
             aInteraction <<= aErrorCode;
             xInteraction->handle( InteractionRequest::CreateRequest(aInteraction, lContinuations) );
@@ -1104,12 +1104,12 @@ bool LoadEnv::impl_loadContent()
 
     if (!bHidden && !bMinimized && !bPreview && !bStartPres)
     {
-        cpo::uno::Reference<css::task::XStatusIndicator> xProgress = m_lMediaDescriptor.getUnpackedValueOrDefault(
-            utl::MediaDescriptor::PROP_STATUSINDICATOR, cpo::uno::Reference<css::task::XStatusIndicator>());
+        cpo::uno::Reference<cpo::task::XStatusIndicator> xProgress = m_lMediaDescriptor.getUnpackedValueOrDefault(
+            utl::MediaDescriptor::PROP_STATUSINDICATOR, cpo::uno::Reference<cpo::task::XStatusIndicator>());
         if (!xProgress.is())
         {
             // Note: it's an optional interface!
-            cpo::uno::Reference< css::task::XStatusIndicatorFactory > xProgressFactory(xTargetFrame, cpo::uno::UNO_QUERY);
+            cpo::uno::Reference< cpo::task::XStatusIndicatorFactory > xProgressFactory(xTargetFrame, cpo::uno::UNO_QUERY);
             if (xProgressFactory.is())
             {
                 xProgress = xProgressFactory->createStatusIndicator();
@@ -1120,9 +1120,9 @@ bool LoadEnv::impl_loadContent()
 
         // Now that we have a target window into which we can load, reinit the interaction handler to have this
         // window as its parent for modal dialogs and ensure the window is visible
-        cpo::uno::Reference< css::task::XInteractionHandler > xInteraction = m_lMediaDescriptor.getUnpackedValueOrDefault(
+        cpo::uno::Reference< cpo::task::XInteractionHandler > xInteraction = m_lMediaDescriptor.getUnpackedValueOrDefault(
                                                                                 utl::MediaDescriptor::PROP_INTERACTIONHANDLER,
-                                                                                cpo::uno::Reference< css::task::XInteractionHandler >());
+                                                                                cpo::uno::Reference< cpo::task::XInteractionHandler >());
         cpo::uno::Reference<css::lang::XInitialization> xHandler(xInteraction, cpo::uno::UNO_QUERY);
         if (xHandler.is())
         {

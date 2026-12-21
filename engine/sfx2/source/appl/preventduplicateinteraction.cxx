@@ -22,8 +22,8 @@
 #include <comphelper/processfactory.hxx>
 #include <osl/diagnose.h>
 
-#include <com/sun/star/task/InteractionHandler.hpp>
-#include <com/sun/star/task/XInteractionAbort.hpp>
+#include <cpo/task/InteractionHandler.hpp>
+#include <cpo/task/XInteractionAbort.hpp>
 #include <utility>
 
 namespace sfx2 {
@@ -37,7 +37,7 @@ PreventDuplicateInteraction::~PreventDuplicateInteraction()
 {
 }
 
-void PreventDuplicateInteraction::setHandler(const cpo::uno::Reference< css::task::XInteractionHandler >& xHandler)
+void PreventDuplicateInteraction::setHandler(const cpo::uno::Reference< cpo::task::XInteractionHandler >& xHandler)
 {
     // SAFE ->
     std::unique_lock aLock(m_aLock);
@@ -51,7 +51,7 @@ void PreventDuplicateInteraction::useDefaultUUIHandler()
     //if we use the default handler, set the parent to a window belonging to this object so that the dialogs
     //don't block unrelated windows.
     m_xWarningDialogsParent.reset(new WarningDialogsParentScope(m_xContext));
-    cpo::uno::Reference<css::task::XInteractionHandler> xHandler(css::task::InteractionHandler::createWithParent(
+    cpo::uno::Reference<cpo::task::XInteractionHandler> xHandler(cpo::task::InteractionHandler::createWithParent(
         m_xContext, m_xWarningDialogsParent->GetDialogParent()), cpo::uno::UNO_QUERY_THROW);
 
     // SAFE ->
@@ -65,14 +65,14 @@ cpo::uno::Any PreventDuplicateInteraction::queryInterface( const cpo::uno::Type&
     if ( aType.equals( cppu::UnoType<XInteractionHandler2>::get() ) )
     {
         std::unique_lock aLock(m_aLock);
-        cpo::uno::Reference< css::task::XInteractionHandler2 > xHandler( m_xHandler, cpo::uno::UNO_QUERY );
+        cpo::uno::Reference< cpo::task::XInteractionHandler2 > xHandler( m_xHandler, cpo::uno::UNO_QUERY );
         if ( !xHandler.is() )
             return cpo::uno::Any();
     }
-    return ::cppu::WeakImplHelper<css::lang::XInitialization, css::task::XInteractionHandler2>::queryInterface(aType);
+    return ::cppu::WeakImplHelper<css::lang::XInitialization, cpo::task::XInteractionHandler2>::queryInterface(aType);
 }
 
-void PreventDuplicateInteraction::handle(const cpo::uno::Reference< css::task::XInteractionRequest >& xRequest)
+void PreventDuplicateInteraction::handle(const cpo::uno::Reference< cpo::task::XInteractionRequest >& xRequest)
 {
     cpo::uno::Any aRequest  = xRequest->getRequest();
     bool          bHandleIt = true;
@@ -91,7 +91,7 @@ void PreventDuplicateInteraction::handle(const cpo::uno::Reference< css::task::X
         bHandleIt = (rInfo.m_nCallCount <= rInfo.m_nMaxCount);
     }
 
-    cpo::uno::Reference< css::task::XInteractionHandler > xHandler = m_xHandler;
+    cpo::uno::Reference< cpo::task::XInteractionHandler > xHandler = m_xHandler;
 
     aLock.unlock();
     // <- SAFE
@@ -102,10 +102,10 @@ void PreventDuplicateInteraction::handle(const cpo::uno::Reference< css::task::X
     }
     else
     {
-        const cpo::uno::Sequence< cpo::uno::Reference< css::task::XInteractionContinuation > > lContinuations = xRequest->getContinuations();
+        const cpo::uno::Sequence< cpo::uno::Reference< cpo::task::XInteractionContinuation > > lContinuations = xRequest->getContinuations();
         for (const auto& rContinuation : lContinuations)
         {
-            cpo::uno::Reference< css::task::XInteractionAbort > xAbort(rContinuation, cpo::uno::UNO_QUERY);
+            cpo::uno::Reference< cpo::task::XInteractionAbort > xAbort(rContinuation, cpo::uno::UNO_QUERY);
             if (xAbort.is())
             {
                 xAbort->select();
@@ -115,7 +115,7 @@ void PreventDuplicateInteraction::handle(const cpo::uno::Reference< css::task::X
     }
 }
 
-bool PreventDuplicateInteraction::handleInteractionRequest( const cpo::uno::Reference< css::task::XInteractionRequest >& xRequest )
+bool PreventDuplicateInteraction::handleInteractionRequest( const cpo::uno::Reference< cpo::task::XInteractionRequest >& xRequest )
 {
     cpo::uno::Any aRequest  = xRequest->getRequest();
     bool      bHandleIt = true;
@@ -134,7 +134,7 @@ bool PreventDuplicateInteraction::handleInteractionRequest( const cpo::uno::Refe
         bHandleIt = (rInfo.m_nCallCount <= rInfo.m_nMaxCount);
     }
 
-    cpo::uno::Reference< css::task::XInteractionHandler2 > xHandler( m_xHandler, cpo::uno::UNO_QUERY );
+    cpo::uno::Reference< cpo::task::XInteractionHandler2 > xHandler( m_xHandler, cpo::uno::UNO_QUERY );
     OSL_ENSURE( xHandler.is() || !m_xHandler.is(),
         "PreventDuplicateInteraction::handleInteractionRequest: inconsistency!" );
 
@@ -147,10 +147,10 @@ bool PreventDuplicateInteraction::handleInteractionRequest( const cpo::uno::Refe
     }
     else
     {
-        const cpo::uno::Sequence< cpo::uno::Reference< css::task::XInteractionContinuation > > lContinuations = xRequest->getContinuations();
+        const cpo::uno::Sequence< cpo::uno::Reference< cpo::task::XInteractionContinuation > > lContinuations = xRequest->getContinuations();
         for (const auto& rContinuation : lContinuations)
         {
-            cpo::uno::Reference< css::task::XInteractionAbort > xAbort(rContinuation, cpo::uno::UNO_QUERY);
+            cpo::uno::Reference< cpo::task::XInteractionAbort > xAbort(rContinuation, cpo::uno::UNO_QUERY);
             if (xAbort.is())
             {
                 xAbort->select();

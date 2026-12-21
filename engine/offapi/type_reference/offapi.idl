@@ -3920,16 +3920,24 @@ module com {
      };
     };
    };
+  };
+ };
+};
+module cpo {
    module task {
     published interface XJob {
      interface ::cpo::uno::XInterface;
      any execute([in] sequence< ::com::sun::star::beans::NamedValue > Arguments) raises (::com::sun::star::lang::IllegalArgumentException, ::cpo::uno::Exception);
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module configuration {
     module backend {
      published service InteractionHandler {
-      interface ::com::sun::star::task::XInteractionHandler;
+      interface ::cpo::task::XInteractionHandler;
       interface ::com::sun::star::lang::XInitialization;
      };
      published interface XLayerHandler;
@@ -4331,7 +4339,7 @@ module com {
     published interface XProgressHandler;
     published interface XCommandEnvironment {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::task::XInteractionHandler getInteractionHandler();
+     ::cpo::task::XInteractionHandler getInteractionHandler();
      ::com::sun::star::ucb::XProgressHandler getProgressHandler();
     };
    };
@@ -4742,12 +4750,12 @@ module com {
      /** @deprecated */ string resolveGraphicObjectURL([in] string aURL);
     };
     published interface XInteractionFilterOptions {
-     interface ::com::sun::star::task::XInteractionContinuation;
+     interface ::cpo::task::XInteractionContinuation;
      void setFilterOptions([in] sequence< ::com::sun::star::beans::PropertyValue > rProperties);
      sequence< ::com::sun::star::beans::PropertyValue > getFilterOptions();
     };
     published interface XInteractionFilterSelect {
-     interface ::com::sun::star::task::XInteractionContinuation;
+     interface ::cpo::task::XInteractionContinuation;
      void setFilter([in] string Name);
      string getFilter();
     };
@@ -6727,7 +6735,7 @@ module com {
     };
     published interface XCompletedExecution {
      interface ::cpo::uno::XInterface;
-     void executeWithCompletion([in] ::com::sun::star::task::XInteractionHandler handler) raises (::com::sun::star::sdbc::SQLException);
+     void executeWithCompletion([in] ::cpo::task::XInteractionHandler handler) raises (::com::sun::star::sdbc::SQLException);
     };
     published interface XParametersSupplier {
      interface ::cpo::uno::XInterface;
@@ -7204,20 +7212,28 @@ module com {
      any State;
     };
    };
+  };
+ };
+};
+module cpo {
    module task {
     published interface XStatusIndicator;
     published interface XStatusIndicatorFactory {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::task::XStatusIndicator createStatusIndicator();
+     ::cpo::task::XStatusIndicator createStatusIndicator();
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module frame {
     published interface XFrame2 {
      interface ::com::sun::star::frame::XDispatchProvider;
      interface ::com::sun::star::frame::XDispatchInformationProvider;
      interface ::com::sun::star::frame::XDispatchProviderInterception;
      interface ::com::sun::star::frame::XFramesSupplier;
-     interface ::com::sun::star::task::XStatusIndicatorFactory;
+     interface ::cpo::task::XStatusIndicatorFactory;
      [attribute, readonly] ::com::sun::star::container::XNameContainer UserDefinedAttributes;
      [attribute] string Title;
      [attribute] ::cpo::uno::XInterface LayoutManager;
@@ -8910,6 +8926,10 @@ module com {
      };
     };
    };
+  };
+ };
+};
+module cpo {
    module task {
     published enum InteractionClassification {
      ERROR = 0,
@@ -8918,9 +8938,13 @@ module com {
      QUERY = 3
     };
     published exception ClassifiedInteractionRequest: ::cpo::uno::Exception {
-     ::com::sun::star::task::InteractionClassification Classification;
+     ::cpo::task::InteractionClassification Classification;
     };
    };
+};
+module com {
+ module sun {
+  module star {
    module ucb {
     published enum IOErrorCode {
      ABORT = 0,
@@ -8960,7 +8984,7 @@ module com {
      WRONG_FORMAT = 34,
      WRONG_VERSION = 35
     };
-    published exception InteractiveIOException: ::com::sun::star::task::ClassifiedInteractionRequest {
+    published exception InteractiveIOException: ::cpo::task::ClassifiedInteractionRequest {
      ::com::sun::star::ucb::IOErrorCode Code;
     };
    };
@@ -9438,7 +9462,7 @@ module com {
      void setLibraryReadOnly([in] string Name, [in] boolean bReadOnly) raises (::com::sun::star::container::NoSuchElementException);
      void renameLibrary([in] string Name, [in] string NewName) raises (::com::sun::star::container::NoSuchElementException, ::com::sun::star::container::ElementExistException);
      string getOriginalLibraryLinkURL([in] string Name) raises (::com::sun::star::lang::IllegalArgumentException, ::com::sun::star::container::NoSuchElementException);
-     void exportLibrary( [in] string Name, [in] string URL, [in] com::sun::star::task::XInteractionHandler Handler ) raises( cpo::uno::Exception, com::sun::star::container::NoSuchElementException );
+     void exportLibrary( [in] string Name, [in] string URL, [in] cpo::task::XInteractionHandler Handler ) raises( cpo::uno::Exception, com::sun::star::container::NoSuchElementException );
      boolean isLibraryPasswordProtected([in] string Name) raises (::com::sun::star::container::NoSuchElementException);
      boolean isLibraryPasswordVerified([in] string Name) raises (::com::sun::star::lang::IllegalArgumentException, ::com::sun::star::container::NoSuchElementException);
      boolean verifyLibraryPassword([in] string Name, [in] string Password) raises (::com::sun::star::lang::IllegalArgumentException, ::com::sun::star::container::NoSuchElementException);
@@ -9725,7 +9749,7 @@ module com {
     };
     published interface XCompletedConnection {
      interface ::cpo::uno::XInterface;
-     ::com::sun::star::sdbc::XConnection connectWithCompletion([in] ::com::sun::star::task::XInteractionHandler handler) raises (::com::sun::star::sdbc::SQLException);
+     ::com::sun::star::sdbc::XConnection connectWithCompletion([in] ::cpo::task::XInteractionHandler handler) raises (::com::sun::star::sdbc::SQLException);
     };
     published interface XQueryDefinitionsSupplier {
      interface ::cpo::uno::XInterface;
@@ -9906,8 +9930,8 @@ module com {
     published service ErrorMessageDialog: ::com::sun::star::ui::dialogs::XExecutableDialog {
      create([in] string initialTitle, [in] ::com::sun::star::awt::XWindow parentWindow, [in] any sqlException);
     };
-    /** @deprecated */ published service InteractionHandler: ::com::sun::star::task::XInteractionHandler;
-    published exception ParametersRequest: ::com::sun::star::task::ClassifiedInteractionRequest {
+    /** @deprecated */ published service InteractionHandler: ::cpo::task::XInteractionHandler;
+    published exception ParametersRequest: ::cpo::task::ClassifiedInteractionRequest {
      ::com::sun::star::container::XIndexAccess Parameters;
      ::com::sun::star::sdbc::XConnection Connection;
     };
@@ -10039,7 +10063,7 @@ module com {
      void changedDatabaseLocation([in] ::com::sun::star::sdb::DatabaseRegistrationEvent Event);
     };
     published interface XInteractionSupplyParameters {
-     interface ::com::sun::star::task::XInteractionContinuation;
+     interface ::cpo::task::XInteractionContinuation;
      void setParameters([in] sequence< ::com::sun::star::beans::PropertyValue > Values);
     };
     published interface XRowSetApproveListener {
@@ -12948,14 +12972,18 @@ module com {
      interface ::com::sun::star::container::XEnumeration;
     };
    };
+  };
+ };
+};
+module cpo {
    module task {
     published interface XJobListener;
     published interface XAsyncJob {
      interface ::cpo::uno::XInterface;
-     void executeAsync([in] sequence< ::com::sun::star::beans::NamedValue > Arguments, [in] ::com::sun::star::task::XJobListener Listener) raises (::com::sun::star::lang::IllegalArgumentException);
+     void executeAsync([in] sequence< ::com::sun::star::beans::NamedValue > Arguments, [in] ::cpo::task::XJobListener Listener) raises (::com::sun::star::lang::IllegalArgumentException);
     };
     published service AsyncJob {
-     interface ::com::sun::star::task::XAsyncJob;
+     interface ::cpo::task::XAsyncJob;
      [optional] interface ::com::sun::star::util::XCloseable;
     };
     published enum PasswordRequestMode {
@@ -12963,39 +12991,39 @@ module com {
      PASSWORD_ENTER = 1,
      PASSWORD_REENTER = 2
     };
-    published exception PasswordRequest: ::com::sun::star::task::ClassifiedInteractionRequest {
-     ::com::sun::star::task::PasswordRequestMode Mode;
+    published exception PasswordRequest: ::cpo::task::ClassifiedInteractionRequest {
+     ::cpo::task::PasswordRequestMode Mode;
     };
-    published exception DocumentMSPasswordRequest: ::com::sun::star::task::PasswordRequest {
+    published exception DocumentMSPasswordRequest: ::cpo::task::PasswordRequest {
      string Name;
     };
-    published exception DocumentPasswordRequest: ::com::sun::star::task::PasswordRequest {
+    published exception DocumentPasswordRequest: ::cpo::task::PasswordRequest {
      string Name;
     };
     published exception ErrorCodeRequest: ::cpo::uno::Exception {
      long ErrCode;
     };
-    published service InteractionHandler: ::com::sun::star::task::XInteractionHandler2 {
+    published service InteractionHandler: ::cpo::task::XInteractionHandler2 {
      createWithParent([in] ::com::sun::star::awt::XWindow parent);
      createWithParentAndContext([in] ::com::sun::star::awt::XWindow parent, [in] string context);
     };
     published service Job {
-     interface ::com::sun::star::task::XJob;
+     interface ::cpo::task::XJob;
      [optional] interface ::com::sun::star::util::XCloseable;
     };
     published interface XJobExecutor {
      interface ::cpo::uno::XInterface;
      void trigger([in] string Event);
     };
-    /** @deprecated */ published service JobExecutor: ::com::sun::star::task::XJobExecutor;
-    published exception MasterPasswordRequest: ::com::sun::star::task::PasswordRequest {
+    /** @deprecated */ published service JobExecutor: ::cpo::task::XJobExecutor;
+    published exception MasterPasswordRequest: ::cpo::task::PasswordRequest {
     };
     published exception NoMasterException: ::cpo::uno::RuntimeException {
-     ::com::sun::star::task::PasswordRequestMode Mode;
+     ::cpo::task::PasswordRequestMode Mode;
     };
     published interface XRestartManager {
      interface ::cpo::uno::XInterface;
-     void requestRestart([in] ::com::sun::star::task::XInteractionHandler xInteractionHandler) raises (::cpo::uno::Exception);
+     void requestRestart([in] ::cpo::task::XInteractionHandler xInteractionHandler) raises (::cpo::uno::Exception);
      boolean isRestartRequested([in] boolean bInitialized) raises (::cpo::uno::Exception);
     };
     published exception PDFExportException: ::cpo::uno::Exception {
@@ -13003,16 +13031,16 @@ module com {
     };
     published interface XMasterPasswordHandling {
      interface ::cpo::uno::XInterface;
-     boolean authorizateWithMasterPassword([in] ::com::sun::star::task::XInteractionHandler xHandler);
-     boolean changeMasterPassword([in] ::com::sun::star::task::XInteractionHandler xHandler);
+     boolean authorizateWithMasterPassword([in] ::cpo::task::XInteractionHandler xHandler);
+     boolean changeMasterPassword([in] ::cpo::task::XInteractionHandler xHandler);
      void removeMasterPassword();
      boolean hasMasterPassword();
      boolean allowPersistentStoring([in] boolean bAllow);
      boolean isPersistentStoringAllowed();
     };
     published interface XMasterPasswordHandling2 {
-     interface ::com::sun::star::task::XMasterPasswordHandling;
-     boolean useDefaultMasterPassword([in] ::com::sun::star::task::XInteractionHandler xHandler);
+     interface ::cpo::task::XMasterPasswordHandling;
+     boolean useDefaultMasterPassword([in] ::cpo::task::XInteractionHandler xHandler);
      boolean isDefaultMasterPasswordUsed();
     };
     published struct UserRecord {
@@ -13021,18 +13049,18 @@ module com {
     };
     published struct UrlRecord {
      string Url;
-     sequence< ::com::sun::star::task::UserRecord > UserList;
+     sequence< ::cpo::task::UserRecord > UserList;
     };
     published interface XPasswordContainer {
      interface ::cpo::uno::XInterface;
-     void add([in] string Url, [in] string UserName, [in] sequence< string > Passwords, [in] ::com::sun::star::task::XInteractionHandler Handler);
-     void addPersistent([in] string Url, [in] string UserName, [in] sequence< string > Passwords, [in] ::com::sun::star::task::XInteractionHandler Handler);
-     ::com::sun::star::task::UrlRecord find([in] string Url, [in] ::com::sun::star::task::XInteractionHandler Handler);
-     ::com::sun::star::task::UrlRecord findForName([in] string Url, [in] string UserName, [in] ::com::sun::star::task::XInteractionHandler Handler);
+     void add([in] string Url, [in] string UserName, [in] sequence< string > Passwords, [in] ::cpo::task::XInteractionHandler Handler);
+     void addPersistent([in] string Url, [in] string UserName, [in] sequence< string > Passwords, [in] ::cpo::task::XInteractionHandler Handler);
+     ::cpo::task::UrlRecord find([in] string Url, [in] ::cpo::task::XInteractionHandler Handler);
+     ::cpo::task::UrlRecord findForName([in] string Url, [in] string UserName, [in] ::cpo::task::XInteractionHandler Handler);
      void remove([in] string Url, [in] string UserName);
      void removePersistent([in] string Url, [in] string UserName);
      void removeAllPersistent();
-     sequence< ::com::sun::star::task::UrlRecord > getAllPersistent([in] ::com::sun::star::task::XInteractionHandler Handler);
+     sequence< ::cpo::task::UrlRecord > getAllPersistent([in] ::cpo::task::XInteractionHandler Handler);
     };
     published interface XUrlContainer {
      interface ::cpo::uno::XInterface;
@@ -13042,28 +13070,28 @@ module com {
      sequence< string > getUrls([in] boolean OnlyPersistent);
     };
     published interface XPasswordContainer2 {
-     interface ::com::sun::star::task::XPasswordContainer;
-     interface ::com::sun::star::task::XMasterPasswordHandling2;
-     interface ::com::sun::star::task::XUrlContainer;
+     interface ::cpo::task::XPasswordContainer;
+     interface ::cpo::task::XMasterPasswordHandling2;
+     interface ::cpo::task::XUrlContainer;
     };
-    published service PasswordContainer: ::com::sun::star::task::XPasswordContainer2;
-    published service PasswordContainerInteractionHandler: ::com::sun::star::task::XInteractionHandler;
-    published exception UnsupportedOverwriteRequest: ::com::sun::star::task::ClassifiedInteractionRequest {
+    published service PasswordContainer: ::cpo::task::XPasswordContainer2;
+    published service PasswordContainerInteractionHandler: ::cpo::task::XInteractionHandler;
+    published exception UnsupportedOverwriteRequest: ::cpo::task::ClassifiedInteractionRequest {
      string Name;
     };
     published interface XInteractionApprove {
-     interface ::com::sun::star::task::XInteractionContinuation;
+     interface ::cpo::task::XInteractionContinuation;
     };
     published interface XInteractionDisapprove {
-     interface ::com::sun::star::task::XInteractionContinuation;
+     interface ::cpo::task::XInteractionContinuation;
     };
     published interface XInteractionPassword {
-     interface ::com::sun::star::task::XInteractionContinuation;
+     interface ::cpo::task::XInteractionContinuation;
      void setPassword([in] string aPasswd);
      string getPassword();
     };
     published interface XInteractionPassword2 {
-     interface ::com::sun::star::task::XInteractionPassword;
+     interface ::cpo::task::XInteractionPassword;
      void setPasswordToModify([in] string aPasswd);
      string getPasswordToModify();
      void setRecommendReadOnly([in] boolean bReadOnly);
@@ -13071,7 +13099,7 @@ module com {
     };
     published interface XJobListener {
      interface ::com::sun::star::lang::XEventListener;
-     void jobFinished([in] ::com::sun::star::task::XAsyncJob Job, [in] any Result);
+     void jobFinished([in] ::cpo::task::XAsyncJob Job, [in] any Result);
     };
     published interface XStatusIndicator {
      interface ::cpo::uno::XInterface;
@@ -13083,10 +13111,14 @@ module com {
     };
     /** @deprecated */ published interface XStatusIndicatorSupplier {
      interface ::cpo::uno::XInterface;
-     /** @deprecated */ ::com::sun::star::task::XStatusIndicator getStatusIndicator();
+     /** @deprecated */ ::cpo::task::XStatusIndicator getStatusIndicator();
     };
-    published singleton theJobExecutor: ::com::sun::star::task::XJobExecutor;
+    published singleton theJobExecutor: ::cpo::task::XJobExecutor;
    };
+};
+module com {
+ module sun {
+  module star {
    module text {
     published constants AuthorDisplayFormat {
      const short FIRST_NAME = 2;
@@ -13765,7 +13797,7 @@ module com {
     };
     published service MailMerge {
      service ::com::sun::star::sdb::DataAccessDescriptor;
-     interface ::com::sun::star::task::XJob;
+     interface ::cpo::task::XJob;
      interface ::com::sun::star::beans::XPropertySet;
      [optional] interface ::com::sun::star::util::XCancellable;
      [optional] interface ::com::sun::star::text::XMailMergeBroadcaster;
@@ -15065,7 +15097,7 @@ module com {
     published service AnyCompareFactory: ::com::sun::star::ucb::XAnyCompareFactory {
      createWithLocale([in] ::com::sun::star::lang::Locale aLocale);
     };
-    published exception AuthenticationRequest: ::com::sun::star::task::ClassifiedInteractionRequest {
+    published exception AuthenticationRequest: ::cpo::task::ClassifiedInteractionRequest {
      string ServerName;
      string Diagnostic;
      boolean HasRealm;
@@ -15180,7 +15212,7 @@ module com {
      long compareContentIds([in] ::com::sun::star::ucb::XContentIdentifier Id1, [in] ::com::sun::star::ucb::XContentIdentifier Id2);
     };
     published service CommandEnvironment: ::com::sun::star::ucb::XCommandEnvironment {
-     create([in] ::com::sun::star::task::XInteractionHandler InteractionHandler, [in] ::com::sun::star::ucb::XProgressHandler ProgressHandler);
+     create([in] ::cpo::task::XInteractionHandler InteractionHandler, [in] ::com::sun::star::ucb::XProgressHandler ProgressHandler);
     };
     published struct CommandInfo {
      string Name;
@@ -15520,7 +15552,7 @@ module com {
      ::com::sun::star::io::XInputStream Data;
      boolean ReplaceExisting;
     };
-    published exception InteractiveAppException: ::com::sun::star::task::ClassifiedInteractionRequest {
+    published exception InteractiveAppException: ::cpo::task::ClassifiedInteractionRequest {
      unsigned long Code;
     };
     published exception InteractiveAugmentedIOException: ::com::sun::star::ucb::InteractiveIOException {
@@ -15528,7 +15560,7 @@ module com {
     };
     published exception InteractiveBadTransferURLException: ::cpo::uno::Exception {
     };
-    published exception InteractiveNetworkException: ::com::sun::star::task::ClassifiedInteractionRequest {
+    published exception InteractiveNetworkException: ::cpo::task::ClassifiedInteractionRequest {
     };
     published exception InteractiveNetworkConnectException: ::com::sun::star::ucb::InteractiveNetworkException {
      string Server;
@@ -15546,7 +15578,7 @@ module com {
     published exception InteractiveNetworkWriteException: ::com::sun::star::ucb::InteractiveNetworkException {
      string Diagnostic;
     };
-    published exception InteractiveWrongMediumException: ::com::sun::star::task::ClassifiedInteractionRequest {
+    published exception InteractiveWrongMediumException: ::cpo::task::ClassifiedInteractionRequest {
      any Medium;
     };
     published struct Link {
@@ -15605,10 +15637,10 @@ module com {
      const long OVERWRITE = 1;
      const long RENAME = 2;
     };
-    published exception NameClashException: ::com::sun::star::task::ClassifiedInteractionRequest {
+    published exception NameClashException: ::cpo::task::ClassifiedInteractionRequest {
      string Name;
     };
-    published exception NameClashResolveRequest: ::com::sun::star::task::ClassifiedInteractionRequest {
+    published exception NameClashResolveRequest: ::cpo::task::ClassifiedInteractionRequest {
      string TargetFolderURL;
      string ClashingName;
      string ProposedNewName;
@@ -15763,7 +15795,7 @@ module com {
      ::com::sun::star::io::XInputStream openFileRead([in] string FileURL) raises (::com::sun::star::ucb::CommandAbortedException, ::cpo::uno::Exception);
      ::com::sun::star::io::XOutputStream openFileWrite([in] string FileURL) raises (::com::sun::star::ucb::CommandAbortedException, ::cpo::uno::Exception);
      ::com::sun::star::io::XStream openFileReadWrite([in] string FileURL) raises (::com::sun::star::ucb::CommandAbortedException, ::cpo::uno::Exception);
-     void setInteractionHandler([in] ::com::sun::star::task::XInteractionHandler Handler);
+     void setInteractionHandler([in] ::cpo::task::XInteractionHandler Handler);
      void writeFile([in] string FileURL, [in] ::com::sun::star::io::XInputStream data) raises (::cpo::uno::Exception);
      boolean isHidden([in] string FileURL) raises (::com::sun::star::ucb::CommandAbortedException, ::cpo::uno::Exception);
      void setHidden([in] string FileURL, [in] boolean bHidden) raises (::com::sun::star::ucb::CommandAbortedException, ::cpo::uno::Exception);
@@ -15893,10 +15925,10 @@ module com {
      boolean hasInteractionHandler();
     };
     published interface XInteractionReplaceExistingData {
-     interface ::com::sun::star::task::XInteractionContinuation;
+     interface ::cpo::task::XInteractionContinuation;
     };
     published interface XInteractionSupplyAuthentication {
-     interface ::com::sun::star::task::XInteractionContinuation;
+     interface ::cpo::task::XInteractionContinuation;
      boolean canSetRealm();
      void setRealm([in] string Realm);
      boolean canSetUserName();
@@ -15911,7 +15943,7 @@ module com {
      void setRememberAccount([in] ::com::sun::star::ucb::RememberAuthentication Remember);
     };
     published interface XInteractionSupplyName {
-     interface ::com::sun::star::task::XInteractionContinuation;
+     interface ::cpo::task::XInteractionContinuation;
      void setName([in] string Name);
     };
     published interface XProgressHandler {

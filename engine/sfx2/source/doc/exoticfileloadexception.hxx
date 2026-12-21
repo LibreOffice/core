@@ -10,13 +10,13 @@
 #ifndef INCLUDED_SFX2_EXOTICFILELOADEXCEPTION_HXX
 #define INCLUDED_SFX2_EXOTICFILELOADEXCEPTION_HXX
 
-#include <com/sun/star/task/XInteractionContinuation.hpp>
-#include <com/sun/star/task/XInteractionRequest.hpp>
+#include <cpo/task/XInteractionContinuation.hpp>
+#include <cpo/task/XInteractionRequest.hpp>
 #include <comphelper/interaction.hxx>
 #include <cppuhelper/implbase.hxx>
 #include <rtl/ref.hxx>
 
-class ExoticFileLoadException : public cppu::WeakImplHelper<css::task::XInteractionRequest>
+class ExoticFileLoadException : public cppu::WeakImplHelper<cpo::task::XInteractionRequest>
 {
     // C++ interface
 public:
@@ -25,7 +25,7 @@ public:
 
     // UNO interface
 public:
-    virtual cpo::uno::Sequence<cpo::uno::Reference<css::task::XInteractionContinuation>>
+    virtual cpo::uno::Sequence<cpo::uno::Reference<cpo::task::XInteractionContinuation>>
         getContinuations() override
     {
         return m_lContinuations;
@@ -37,7 +37,7 @@ private:
     cpo::uno::Any m_aRequest;
     rtl::Reference<comphelper::OInteractionAbort> m_xAbort;
     rtl::Reference<comphelper::OInteractionApprove> m_xApprove;
-    cpo::uno::Sequence<cpo::uno::Reference<css::task::XInteractionContinuation>> m_lContinuations;
+    cpo::uno::Sequence<cpo::uno::Reference<cpo::task::XInteractionContinuation>> m_lContinuations;
 };
 
 #endif

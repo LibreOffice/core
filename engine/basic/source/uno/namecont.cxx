@@ -82,7 +82,7 @@ using namespace com::sun::star::script;
 using namespace com::sun::star::beans;
 using namespace com::sun::star::xml::sax;
 using namespace com::sun::star::util;
-using namespace com::sun::star::task;
+using namespace ::cpo::task;
 using namespace com::sun::star::embed;
 using namespace com::sun::star::frame;
 using namespace com::sun::star;

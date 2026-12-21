@@ -26,7 +26,7 @@
 #include <com/sun/star/lang/WrappedTargetRuntimeException.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/task/XInteractionHandler2.hpp>
+#include <cpo/task/XInteractionHandler2.hpp>
 #include <cpo/uno/RuntimeException.hpp>
 
 #include "iahndl.hxx"
@@ -43,7 +43,7 @@ namespace {
 class UUIInteractionHandler:
     public cppu::WeakImplHelper<css::lang::XServiceInfo,
                                 css::lang::XInitialization,
-                                css::task::XInteractionHandler2,
+                                cpo::task::XInteractionHandler2,
                                 css::beans::XPropertySet>
 {
 private:
@@ -67,11 +67,11 @@ public:
         cpo::uno::Sequence< cpo::uno::Any > const & rArguments) override;
 
     virtual void
-    handle(cpo::uno::Reference< css::task::XInteractionRequest > const & rRequest) override;
+    handle(cpo::uno::Reference< cpo::task::XInteractionRequest > const & rRequest) override;
 
     virtual bool
         handleInteractionRequest(
-            const cpo::uno::Reference< css::task::XInteractionRequest >& Request
+            const cpo::uno::Reference< cpo::task::XInteractionRequest >& Request
         ) override;
 
     virtual void
@@ -150,7 +150,7 @@ UUIInteractionHandler::supportsService(OUString const & rServiceName)
 cpo::uno::Sequence< OUString >
 UUIInteractionHandler::getSupportedServiceNames()
 {
-    return { u"com.sun.star.task.InteractionHandler"_ustr,
+    return { u"cpo.task.InteractionHandler"_ustr,
  // added to indicate support for configuration.backend.MergeRecoveryRequest
              u"com.sun.star.configuration.backend.InteractionHandler"_ustr,
     // for backwards compatibility

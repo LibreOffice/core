@@ -72,7 +72,7 @@
 #include <oox/export/shapes.hxx>
 #include <xcl97rec.hxx>
 
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <memory>
 #include <comphelper/servicehelper.hxx>
 #include <comphelper/storagehelper.hxx>

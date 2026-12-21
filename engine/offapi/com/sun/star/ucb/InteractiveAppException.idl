@@ -23,7 +23,7 @@ module com { module sun { module star { module ucb {
 
 /** An application error.
 */
-published exception InteractiveAppException: com::sun::star::task::ClassifiedInteractionRequest
+published exception InteractiveAppException: cpo::task::ClassifiedInteractionRequest
 {
     /** The type of application error.
     */

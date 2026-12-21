@@ -23,7 +23,7 @@
 #include <com/sun/star/frame/XStorable.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <com/sun/star/style/DropCapFormat.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <com/sun/star/text/HoriOrientation.hpp>
 #include <com/sun/star/text/XTextTablesSupplier.hpp>
 #include <com/sun/star/text/XTextDocument.hpp>
@@ -54,7 +54,7 @@ public:
     }
 };
 
-class ProgressRecorder : public cppu::WeakImplHelper<css::task::XStatusIndicator>
+class ProgressRecorder : public cppu::WeakImplHelper<cpo::task::XStatusIndicator>
 {
 public:
     sal_Int32 mnStartCount = 0;

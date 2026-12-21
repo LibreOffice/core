@@ -64,7 +64,7 @@ excludelist:
     - sorgitm.hxx
     sfx2/source/bastyp/fltfnc.cxx:
     # Needed for UnoType to work
-    - com/sun/star/task/XInteractionHandler.hpp
+    - cpo/task/XInteractionHandler.hpp
     sfx2/source/control/dispatch.cxx:
     # Needed for DENTERREGISTRATIONS DLEAVEREGISTRATIONS macros from sfx2/bindings.hxx in DBG_UTIL mode
     - rtl/strbuf.hxx

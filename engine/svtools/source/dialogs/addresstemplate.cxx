@@ -44,7 +44,7 @@
 #include <com/sun/star/sdbc/SQLWarning.hpp>
 #include <com/sun/star/sdbc/XConnection.hpp>
 #include <com/sun/star/sdbc/XDataSource.hpp>
-#include <com/sun/star/task/InteractionHandler.hpp>
+#include <cpo/task/InteractionHandler.hpp>
 #include <com/sun/star/sdbcx/XTablesSupplier.hpp>
 #include <com/sun/star/sdbcx/XColumnsSupplier.hpp>
 #include <svl/filenotation.hxx>
@@ -67,7 +67,7 @@ using namespace cpo::uno;
     using namespace ::com::sun::star::sdb;
     using namespace ::com::sun::star::sdbc;
     using namespace ::com::sun::star::sdbcx;
-    using namespace ::com::sun::star::task;
+    using namespace ::cpo::task;
     using namespace ::comphelper;
     using namespace ::utl;
 
@@ -731,7 +731,7 @@ void AssignmentPersistentData::ImplCommit()
         catch(const Exception&) { }
         if (!xHandler.is())
         {
-            ShowServiceNotAvailableError(m_xDialog.get(), u"com.sun.star.task.InteractionHandler", true);
+            ShowServiceNotAvailableError(m_xDialog.get(), u"cpo.task.InteractionHandler", true);
             return;
         }
 

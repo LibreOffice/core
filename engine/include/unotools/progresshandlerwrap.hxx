@@ -25,7 +25,7 @@
 #include <cppuhelper/implbase.hxx>
 #include <com/sun/star/ucb/XProgressHandler.hpp>
 
-namespace com::sun::star::task
+namespace cpo::task
 {
 class XStatusIndicator;
 }
@@ -35,10 +35,10 @@ namespace utl
 class UNLESS_MERGELIBS(UNOTOOLS_DLLPUBLIC) ProgressHandlerWrap final
     : public ::cppu::WeakImplHelper<css::ucb::XProgressHandler>
 {
-    cpo::uno::Reference<css::task::XStatusIndicator> m_xStatusIndicator;
+    cpo::uno::Reference<cpo::task::XStatusIndicator> m_xStatusIndicator;
 
 public:
-    ProgressHandlerWrap(cpo::uno::Reference<css::task::XStatusIndicator> xSI);
+    ProgressHandlerWrap(cpo::uno::Reference<cpo::task::XStatusIndicator> xSI);
 
     // XProgressHandler
     virtual void push(const cpo::uno::Any& Status) override;

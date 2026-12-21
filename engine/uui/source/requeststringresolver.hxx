@@ -20,7 +20,7 @@
 #pragma once
 
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/task/XInteractionRequestStringResolver.hpp>
+#include <cpo/task/XInteractionRequestStringResolver.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <cppuhelper/implbase.hxx>
 #include "iahndl.hxx"
@@ -28,7 +28,7 @@
 class UUIInteractionRequestStringResolver:
     public cppu::WeakImplHelper<
         css::lang::XServiceInfo,
-        css::task::XInteractionRequestStringResolver >
+        cpo::task::XInteractionRequestStringResolver >
 {
 public:
     explicit UUIInteractionRequestStringResolver(
@@ -52,7 +52,7 @@ private:
 
     virtual css::beans::Optional< OUString >
     getStringFromInformationalRequest(
-        const cpo::uno::Reference< css::task::XInteractionRequest >& Request ) override;
+        const cpo::uno::Reference< cpo::task::XInteractionRequest >& Request ) override;
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

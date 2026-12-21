@@ -31,7 +31,7 @@
 namespace com::sun::star::document { class XEmbeddedScripts; }
 namespace com::sun::star::embed { class XStorage; }
 namespace com::sun::star::script { class XLibraryContainer; }
-namespace com::sun::star::task { class XInteractionHandler; }
+namespace cpo::task { class XInteractionHandler; }
 
 
 namespace sfx2
@@ -164,7 +164,7 @@ namespace sfx2
             @seealso <sfx2/signaturestate.hxx>
         */
         virtual bool
-                    hasTrustedScriptingSignature( const cpo::uno::Reference< css::task::XInteractionHandler >& _rxInteraction ) = 0;
+                    hasTrustedScriptingSignature( const cpo::uno::Reference< cpo::task::XInteractionHandler >& _rxInteraction ) = 0;
 
     protected:
         ~IMacroDocumentAccess() {}
@@ -232,7 +232,7 @@ namespace sfx2
                 <TRUE/> if and only if macro execution in this document is allowed.
         */
         bool    adjustMacroMode(
-                    const cpo::uno::Reference< css::task::XInteractionHandler >& _rxInteraction,
+                    const cpo::uno::Reference< cpo::task::XInteractionHandler >& _rxInteraction,
                     bool bHasValidContentSignature = false
                 );
 
@@ -304,7 +304,7 @@ namespace sfx2
         */
         bool
                 checkMacrosOnLoading(
-                    const cpo::uno::Reference< css::task::XInteractionHandler >& _rxInteraction,
+                    const cpo::uno::Reference< cpo::task::XInteractionHandler >& _rxInteraction,
                     bool bHasValidContentSignature, bool bHasMacros
                 );
 

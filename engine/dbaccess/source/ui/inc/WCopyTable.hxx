@@ -32,7 +32,7 @@
 #include "FieldDescriptions.hxx"
 #include <com/sun/star/sdbcx/XColumnsSupplier.hpp>
 #include <com/sun/star/sdbcx/XKeysSupplier.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 #include <map>
 #include <algorithm>
 
@@ -248,7 +248,7 @@ namespace dbaui
 
         cpo::uno::Reference< css::util::XNumberFormatter >    m_xFormatter;
         cpo::uno::Reference< cpo::uno::XComponentContext>     m_xContext;
-        cpo::uno::Reference< css::task::XInteractionHandler>  m_xInteractionHandler;
+        cpo::uno::Reference< cpo::task::XInteractionHandler>  m_xInteractionHandler;
 
         OUString                m_sTypeNames;       // these type names are the ones out of the resource file
         sal_uInt32              m_nPageCount;
@@ -303,7 +303,7 @@ namespace dbaui
             const cpo::uno::Reference< css::sdbc::XConnection >&          _xSourceConnection,
             const cpo::uno::Reference< css::sdbc::XConnection >&          _xConnection,
             const cpo::uno::Reference< cpo::uno::XComponentContext >&     _rxContext,
-            const cpo::uno::Reference< css::task::XInteractionHandler>&   _xInteractionHandler
+            const cpo::uno::Reference< cpo::task::XInteractionHandler>&   _xInteractionHandler
         );
 
         // used for importing rtf/html sources

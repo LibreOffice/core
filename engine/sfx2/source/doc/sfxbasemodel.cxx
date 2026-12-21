@@ -28,9 +28,9 @@
 #include <sfx2/sfxbasemodel.hxx>
 
 #include <com/sun/star/datatransfer/UnsupportedFlavorException.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
-#include <com/sun/star/task/ErrorCodeIOException.hpp>
-#include <com/sun/star/task/ErrorCodeRequest2.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
+#include <cpo/task/ErrorCodeIOException.hpp>
+#include <cpo/task/ErrorCodeRequest2.hpp>
 #include <com/sun/star/view/XSelectionSupplier.hpp>
 #include <com/sun/star/view/XPrintJobListener.hpp>
 #include <com/sun/star/lang/DisposedException.hpp>

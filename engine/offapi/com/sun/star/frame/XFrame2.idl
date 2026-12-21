@@ -76,10 +76,10 @@ published interface XFrame2
      */
     interface XFramesSupplier; // -> XFrame
 
-    /** supplies access to com::sun::star::task::XStatusIndicator objects
+    /** supplies access to cpo::task::XStatusIndicator objects
         for the component within the frame to show progresses
      */
-    interface com::sun::star::task::XStatusIndicatorFactory;
+    interface cpo::task::XStatusIndicatorFactory;
 
     /** if possible it sets/gets the UI title on/from the frame container window
 

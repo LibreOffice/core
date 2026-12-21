@@ -53,7 +53,7 @@
 
 #include <cpo/uno/Reference.h>
 #include <cpo/uno/Any.h>
-#include <com/sun/star/task/ErrorCodeRequest2.hpp>
+#include <cpo/task/ErrorCodeRequest2.hpp>
 
 #include <comphelper/kit.hxx>
 #include <COKit/COKit.hxx>
@@ -62,9 +62,9 @@
 #include <comphelper/string.hxx>
 
 #include <cpo/security/DocumentDigitalSignatures.hpp>
-#include <com/sun/star/task/DocumentMacroConfirmationRequest.hpp>
-#include <com/sun/star/task/InteractionClassification.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/DocumentMacroConfirmationRequest.hpp>
+#include <cpo/task/InteractionClassification.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 #include <com/sun/star/frame/XModel.hpp>
 
 #include <basic/basmgr.hxx>
@@ -1142,7 +1142,7 @@ void SfxObjectShell::CheckEncryption_Impl( const uno::Reference< task::XInteract
     if ( !pImpl->m_bIncomplEncrWarnShown )
     {
         // this is an encrypted document with nonencrypted streams inside, show the warning
-        css::task::ErrorCodeRequest aErrorCode;
+        cpo::task::ErrorCodeRequest aErrorCode;
         aErrorCode.ErrCode = sal_uInt32(ERRCODE_SFX_INCOMPLETE_ENCRYPTION);
 
         SfxMedium::CallApproveHandler( xHandler, cpo::uno::Any( aErrorCode ), false );
@@ -1982,7 +1982,7 @@ SignatureState SfxObjectShell_Impl::getScriptingSignatureState()
 }
 
 bool SfxObjectShell_Impl::hasTrustedScriptingSignature(
-    const cpo::uno::Reference<css::task::XInteractionHandler>& _rxInteraction)
+    const cpo::uno::Reference<cpo::task::XInteractionHandler>& _rxInteraction)
 {
     bool bResult = false;
 

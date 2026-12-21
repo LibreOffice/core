@@ -26,8 +26,8 @@
 #include <com/sun/star/frame/XDesktop.hpp>
 #include <com/sun/star/frame/TerminationVetoException.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
-#include <com/sun/star/task/XInteractionHandler2.hpp>
-#include <com/sun/star/task/XInteractionRequest.hpp>
+#include <cpo/task/XInteractionHandler2.hpp>
+#include <cpo/task/XInteractionRequest.hpp>
 
 #include <comphelper/compbase.hxx>
 #include <cppuhelper/implbase.hxx>
@@ -150,7 +150,7 @@ public:
                 So this helper allow to set a list of interactions combined with a retry value.
  */
 class PreventDuplicateInteraction final :
-                                  public ::cppu::WeakImplHelper<css::lang::XInitialization, css::task::XInteractionHandler2>
+                                  public ::cppu::WeakImplHelper<css::lang::XInitialization, cpo::task::XInteractionHandler2>
 {
     mutable std::mutex m_aLock;
 
@@ -168,7 +168,7 @@ class PreventDuplicateInteraction final :
                 sal_Int32 m_nCallCount;
                 /** hold the last intercepted request (matching the set interaction type) alive
                 so it can be used for further checks */
-                cpo::uno::Reference< css::task::XInteractionRequest > m_xRequest;
+                cpo::uno::Reference< cpo::task::XInteractionRequest > m_xRequest;
 
             public:
 
@@ -187,7 +187,7 @@ class PreventDuplicateInteraction final :
 
         /** The outside interaction handler, which is used to handle every incoming interaction,
             if it's not blocked. */
-        cpo::uno::Reference< css::task::XInteractionHandler > m_xHandler;
+        cpo::uno::Reference< cpo::task::XInteractionHandler > m_xHandler;
 
         std::unique_ptr<WarningDialogsParentScope> m_xWarningDialogsParent;
 
@@ -212,7 +212,7 @@ class PreventDuplicateInteraction final :
 
             @threadsafe yes
         */
-        virtual void handle(const cpo::uno::Reference< css::task::XInteractionRequest >& xRequest) override;
+        virtual void handle(const cpo::uno::Reference< cpo::task::XInteractionRequest >& xRequest) override;
 
 
         /**
@@ -225,7 +225,7 @@ class PreventDuplicateInteraction final :
 
             @threadsafe yes
         */
-        virtual bool handleInteractionRequest( const cpo::uno::Reference< css::task::XInteractionRequest >& xRequest ) override;
+        virtual bool handleInteractionRequest( const cpo::uno::Reference< cpo::task::XInteractionRequest >& xRequest ) override;
 
 
         /**
@@ -269,7 +269,7 @@ class PreventDuplicateInteraction final :
             @param      xHandler
                         the new interaction handler
          */
-        void setHandler(const cpo::uno::Reference< css::task::XInteractionHandler >& xHandler);
+        void setHandler(const cpo::uno::Reference< cpo::task::XInteractionHandler >& xHandler);
 
 
         /**

@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/task/PasswordRequestMode.hpp>
+#include <cpo/task/PasswordRequestMode.hpp>
 #include <vcl/weld.hxx>
 
 class PasswordDialog : public weld::GenericDialogController
@@ -39,7 +39,7 @@ class PasswordDialog : public weld::GenericDialogController
     DECL_LINK(ShowHdl, weld::Toggleable&, void);
 
 public:
-    PasswordDialog(weld::Window* pParent, css::task::PasswordRequestMode nDlgMode, const std::locale& rLocale, const OUString& aDocURL,
+    PasswordDialog(weld::Window* pParent, cpo::task::PasswordRequestMode nDlgMode, const std::locale& rLocale, const OUString& aDocURL,
                    bool bIsPasswordToModify, bool bIsSimplePasswordRequest);
 
     void            SetMinLen( sal_uInt16 nMin ) { nMinLen = nMin; }

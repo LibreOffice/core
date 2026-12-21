@@ -25,7 +25,7 @@
 #include <vcl/graph.hxx>
 #include <vcl/outdev.hxx>
 #include <vcl/FilterConfigItem.hxx>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include "giflzwc.hxx"
 #include <memory>
 #include <filter/GifWriter.hxx>
@@ -64,7 +64,7 @@ class GIFWriter
     void                WriteBitmap( const Bitmap& rBmp, const Point& rPoint, bool bExtended,
                                        tools::Long nTimer = 0, Disposal eDisposal = Disposal::Not );
 
-    cpo::uno::Reference< css::task::XStatusIndicator > xStatusIndicator;
+    cpo::uno::Reference< cpo::task::XStatusIndicator > xStatusIndicator;
 
 public:
 

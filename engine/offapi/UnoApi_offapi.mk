@@ -333,7 +333,7 @@ $(eval $(call gb_UnoApi_add_idlfiles_nohdl,offapi,com/sun/star/system,\
 	SimpleSystemMail \
 	SystemShellExecute \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles_nohdl,offapi,com/sun/star/task,\
+$(eval $(call gb_UnoApi_add_idlfiles_nohdl,offapi,cpo/task,\
 	InteractionHandler \
 	InteractionRequestStringResolver \
 	JobExecutor \
@@ -1185,7 +1185,7 @@ $(eval $(call gb_UnoApi_add_idlfiles_noheader,offapi,com/sun/star/table,\
 	TableSortDescriptor \
 	TableSortDescriptor2 \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles_noheader,offapi,com/sun/star/task,\
+$(eval $(call gb_UnoApi_add_idlfiles_noheader,offapi,cpo/task,\
 	AsyncJob \
 	Job \
 ))
@@ -3295,7 +3295,7 @@ $(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/table,\
 	XTableColumns \
 	XTableRows \
 ))
-$(eval $(call gb_UnoApi_add_idlfiles,offapi,com/sun/star/task,\
+$(eval $(call gb_UnoApi_add_idlfiles,offapi,cpo/task,\
 	ClassifiedInteractionRequest \
 	DocumentMSPasswordRequest \
 	DocumentMSPasswordRequest2 \

@@ -26,7 +26,7 @@
 #include <com/sun/star/container/XNameAccess.hpp>
 #include <com/sun/star/container/XContainer.hpp>
 #include <com/sun/star/frame/ModuleManager.hpp>
-#include <com/sun/star/task/XJobExecutor.hpp>
+#include <cpo/task/XJobExecutor.hpp>
 #include <com/sun/star/container/XContainerListener.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/document/XEventListener.hpp>
@@ -45,7 +45,7 @@ namespace {
 
 typedef comphelper::WeakComponentImplHelper<
           css::lang::XServiceInfo
-        , css::task::XJobExecutor
+        , cpo::task::XJobExecutor
         , css::container::XContainerListener // => lang.XEventListener
         , css::document::XEventListener >
     Base;
@@ -91,7 +91,7 @@ public:
 
     virtual cpo::uno::Sequence<OUString> getSupportedServiceNames() override
     {
-        return {u"com.sun.star.task.JobExecutor"_ustr};
+        return {u"cpo.task.JobExecutor"_ustr};
     }
 
     // task.XJobExecutor

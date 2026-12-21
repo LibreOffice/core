@@ -30,8 +30,8 @@
 #include <com/sun/star/document/XTypeDetection.hpp>
 #include <com/sun/star/document/MacroExecMode.hpp>
 #include <com/sun/star/document/UpdateDocMode.hpp>
-#include <com/sun/star/task/ErrorCodeRequest.hpp>
-#include <com/sun/star/task/InteractionHandler.hpp>
+#include <cpo/task/ErrorCodeRequest.hpp>
+#include <cpo/task/InteractionHandler.hpp>
 #include <com/sun/star/beans/XPropertySet.hpp>
 #include <com/sun/star/embed/ElementModes.hpp>
 #include <com/sun/star/embed/XStorage.hpp>
@@ -99,7 +99,7 @@ using namespace ::com::sun::star::lang;
 using namespace ::cpo;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::util;
-using namespace ::com::sun::star::task;
+using namespace ::cpo::task;
 using namespace ::com::sun::star::container;
 using namespace ::cppu;
 using namespace ::sfx2;
@@ -223,7 +223,7 @@ ErrCode CheckPasswd_Impl
                     nRet = ERRCODE_SFX_CANTGETPASSWD;
 
                     SfxItemSet& rSet = pFile->GetItemSet();
-                    Reference< css::task::XInteractionHandler > xInteractionHandler = pFile->GetInteractionHandler();
+                    Reference< cpo::task::XInteractionHandler > xInteractionHandler = pFile->GetInteractionHandler();
                     if( xInteractionHandler.is() )
                     {
                         // use the comphelper password helper to request a password
@@ -672,7 +672,7 @@ void SfxApplication::OpenDocExec_Impl( SfxRequest& rReq )
             rReq.AppendItem( SfxUnoAnyItem(SID_INTERACTIONHANDLER,cpo::uno::Any(uno::Reference<task::XInteractionHandler>(pHandler))) );
 
             // define rules for this handler
-            cpo::uno::Type aInteraction = ::cppu::UnoType<css::task::ErrorCodeRequest>::get();
+            cpo::uno::Type aInteraction = ::cppu::UnoType<cpo::task::ErrorCodeRequest>::get();
             ::sfx2::PreventDuplicateInteraction::InteractionInfo aRule(aInteraction);
             pHandler->addInteractionRule(aRule);
 
@@ -712,7 +712,7 @@ void SfxApplication::OpenDocExec_Impl( SfxRequest& rReq )
                     {
                         if (aRule.m_xRequest.is())
                         {
-                            css::task::ErrorCodeRequest aRequest;
+                            cpo::task::ErrorCodeRequest aRequest;
                             if (aRule.m_xRequest->getRequest() >>= aRequest)
                             {
                                 if (aRequest.ErrCode == sal_Int32(sal_uInt32(ERRCODE_SFX_NOMOREDOCUMENTSALLOWED)))

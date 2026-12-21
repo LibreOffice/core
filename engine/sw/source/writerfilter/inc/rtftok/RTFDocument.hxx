@@ -13,7 +13,7 @@
 #include <com/sun/star/io/XInputStream.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
 #include <com/sun/star/frame/XFrame.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <comphelper/sequenceashashmap.hxx>
 #include <rtl/ref.hxx>
 
@@ -41,7 +41,7 @@ public:
                    cpo::uno::Reference<css::io::XInputStream> const& xInputStream,
                    rtl::Reference<SwXTextDocument> const& xDstDoc,
                    cpo::uno::Reference<css::frame::XFrame> const& xFrame,
-                   cpo::uno::Reference<css::task::XStatusIndicator> const& xStatusIndicator,
+                   cpo::uno::Reference<cpo::task::XStatusIndicator> const& xStatusIndicator,
                    const comphelper::SequenceAsHashMap& rMediaDescriptor);
 };
 } // namespace writerfilter::rtftok

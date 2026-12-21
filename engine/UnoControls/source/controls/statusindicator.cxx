@@ -33,7 +33,7 @@ using namespace ::cpo::uno;
 using namespace ::cpo::uno;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::awt;
-using namespace ::com::sun::star::task;
+using namespace ::cpo::task;
 
 namespace unocontrols {
 

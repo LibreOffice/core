@@ -56,7 +56,7 @@
 #include <com/sun/star/sheet/DataPilotFieldReferenceType.hpp>
 #include <com/sun/star/sheet/DataPilotFieldShowItemsMode.hpp>
 #include <com/sun/star/sheet/DataPilotFieldSortMode.hpp>
-#include <com/sun/star/task/InteractionHandler.hpp>
+#include <cpo/task/InteractionHandler.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <comphelper/diagnose_ex.hxx>
 #include <comphelper/kit.hxx>

@@ -28,9 +28,9 @@
 #include <com/sun/star/drawing/XGraphicExportFilter.hpp>
 #include <com/sun/star/graphic/XGraphic.hpp>
 #include <com/sun/star/graphic/XGraphicRenderer.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
-#include <com/sun/star/task/XInteractionContinuation.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionContinuation.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 
 #include <boost/property_tree/json_parser/error.hpp>
@@ -84,7 +84,7 @@ using namespace ::com::sun::star::container;
 using namespace ::com::sun::star::drawing;
 using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::beans;
-using namespace ::com::sun::star::task;
+using namespace ::cpo::task;
 
 namespace {
 
@@ -95,8 +95,8 @@ namespace {
         URL maURL;
         cpo::uno::Reference< css::io::XOutputStream >         mxOutputStream;
         cpo::uno::Reference< css::graphic::XGraphicRenderer > mxGraphicRenderer;
-        cpo::uno::Reference< css::task::XStatusIndicator >    mxStatusIndicator;
-        cpo::uno::Reference< css::task::XInteractionHandler > mxInteractionHandler;
+        cpo::uno::Reference< cpo::task::XStatusIndicator >    mxStatusIndicator;
+        cpo::uno::Reference< cpo::task::XInteractionHandler > mxInteractionHandler;
 
         sal_Int32 mnWidth;
         sal_Int32 mnHeight;
@@ -1074,7 +1074,7 @@ bool GraphicExporter::filter( const Sequence< PropertyValue >& aDescriptor )
     if ( aSettings.mxInteractionHandler.is() && ( nStatus != ERRCODE_NONE ) )
     {
         Any aInteraction;
-        Sequence< cpo::uno::Reference< css::task::XInteractionContinuation > > lContinuations{
+        Sequence< cpo::uno::Reference< cpo::task::XInteractionContinuation > > lContinuations{
             new ::comphelper::OInteractionApprove()
         };
 

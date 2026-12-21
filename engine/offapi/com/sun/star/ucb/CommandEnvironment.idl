@@ -21,7 +21,7 @@ module com { module sun { module star { module ucb {
 
  /* This service implements an XCommandEnvironment that can be
     initialized with any implementation of
-    com::sun::star::task::XInteractionHandler and
+    cpo::task::XInteractionHandler and
     com::sun::star::ucb::XProgressHandler. The respective
     get methods will simply return these handlers.
  */
@@ -37,7 +37,7 @@ module com { module sun { module star { module ucb {
                                   returned by this service's implementation of
                                   XCommandEnvironemt::getProgressHandler()
     */
-     create( [in] com::sun::star::task::XInteractionHandler InteractionHandler,
+     create( [in] cpo::task::XInteractionHandler InteractionHandler,
              [in] com::sun::star::ucb::XProgressHandler ProgressHandler );
  };
 

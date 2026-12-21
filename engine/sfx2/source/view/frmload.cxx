@@ -36,8 +36,8 @@
 #include <com/sun/star/document/XTypeDetection.hpp>
 #include <com/sun/star/frame/XFrame.hpp>
 #include <com/sun/star/frame/XLoadable.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
-#include <com/sun/star/task/XInteractionHandler2.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionHandler2.hpp>
 #include <com/sun/star/document/XViewDataSupplier.hpp>
 #include <com/sun/star/container/XIndexAccess.hpp>
 #include <com/sun/star/frame/XSynchronousFrameLoader.hpp>
@@ -80,8 +80,8 @@ using ::com::sun::star::container::XEnumeration;
 using ::com::sun::star::document::XTypeDetection;
 using ::com::sun::star::frame::XFrame;
 using ::com::sun::star::frame::XLoadable;
-using ::com::sun::star::task::XInteractionHandler;
-using ::com::sun::star::task::XInteractionHandler2;
+using ::cpo::task::XInteractionHandler;
+using ::cpo::task::XInteractionHandler2;
 using ::cpo::uno::Any;
 using ::cpo::uno::Exception;
 using ::cpo::uno::Reference;
@@ -126,7 +126,7 @@ private:
                         ) const;
 
     static OUString     impl_askForFilter_nothrow(
-                            const cpo::uno::Reference< css::task::XInteractionHandler >& i_rxHandler,
+                            const cpo::uno::Reference< cpo::task::XInteractionHandler >& i_rxHandler,
                             const OUString& i_rDocumentURL
                         );
 

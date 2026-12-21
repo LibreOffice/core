@@ -54,8 +54,8 @@
 #include <com/sun/star/document/XExtendedFilterDetection.hpp>
 #include <com/sun/star/util/XCloseable.hpp>
 #include <com/sun/star/awt/XWindow2.hpp>
-#include <com/sun/star/task/XStatusIndicatorFactory.hpp>
-#include <com/sun/star/task/ErrorCodeIOException.hpp>
+#include <cpo/task/XStatusIndicatorFactory.hpp>
+#include <cpo/task/ErrorCodeIOException.hpp>
 #include <com/sun/star/lang/IndexOutOfBoundsException.hpp>
 #include <com/sun/star/lang/XTypeProvider.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
@@ -64,7 +64,7 @@
 #include <com/sun/star/document/XDocumentEventListener.hpp>
 #include <com/sun/star/document/XDocumentEventBroadcaster.hpp>
 #include <com/sun/star/util/XChangesListener.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <com/sun/star/util/XModifyListener.hpp>
 
 #include <comphelper/configuration.hxx>
@@ -184,7 +184,7 @@ public:
                 it can provide its own status indicator object
                 to us - so we use it instead of the normal one.
      */
-    cpo::uno::Reference< css::task::XStatusIndicator > m_xProgress;
+    cpo::uno::Reference< cpo::task::XStatusIndicator > m_xProgress;
 
     /** TODO document me */
     OUString m_sSavePath;
@@ -820,7 +820,7 @@ private:
       */
     void implts_saveOneDoc(const OUString&                                    sBackupPath      ,
                                  AutoRecovery::TDocumentInfo&                        rInfo            ,
-                           const cpo::uno::Reference< css::task::XStatusIndicator >& xExternalProgress);
+                           const cpo::uno::Reference< cpo::task::XStatusIndicator >& xExternalProgress);
 
     /** @short  recovery all documents, which was saved during
                 a crash before.
@@ -1222,7 +1222,7 @@ DispatchParams::DispatchParams(const ::comphelper::SequenceAsHashMap&           
                                const cpo::uno::Reference< cpo::uno::XInterface >& xOwner)
 {
     m_nWorkingEntryID         = lArgs.getUnpackedValueOrDefault(u"EntryID"_ustr, sal_Int32(-1)                                       );
-    m_xProgress               = lArgs.getUnpackedValueOrDefault(u"StatusIndicator"_ustr, cpo::uno::Reference< css::task::XStatusIndicator >());
+    m_xProgress               = lArgs.getUnpackedValueOrDefault(u"StatusIndicator"_ustr, cpo::uno::Reference< cpo::task::XStatusIndicator >());
     m_sSavePath               = lArgs.getUnpackedValueOrDefault(u"SavePath"_ustr, OUString()                                   );
     m_xHoldRefForAsyncOpAlive = xOwner;
 };
@@ -2929,7 +2929,7 @@ AutoRecovery::ETimerType AutoRecovery::implts_saveDocs(       bool        bAllow
                                                               bool        bRemoveLockFiles,
                                                         const DispatchParams* pParams           )
 {
-    cpo::uno::Reference< css::task::XStatusIndicator > xExternalProgress;
+    cpo::uno::Reference< cpo::task::XStatusIndicator > xExternalProgress;
     if (pParams)
         xExternalProgress = pParams->m_xProgress;
 
@@ -3103,7 +3103,7 @@ AutoRecovery::ETimerType AutoRecovery::implts_saveDocs(       bool        bAllow
 
 void AutoRecovery::implts_saveOneDoc(const OUString&                                    sBackupPath      ,
                                            AutoRecovery::TDocumentInfo&                        rInfo            ,
-                                     const cpo::uno::Reference< css::task::XStatusIndicator >& xExternalProgress)
+                                     const cpo::uno::Reference< cpo::task::XStatusIndicator >& xExternalProgress)
 {
     // no document? => can occur if we loaded our configuration with files,
     // which couldn't be recovered successfully. In such case we have all needed information
@@ -3211,8 +3211,8 @@ void AutoRecovery::implts_saveOneDoc(const OUString&                            
             // skip saving XLSX with protected sheets, if their passwords haven't supported yet
             if ( rException.Message.startsWith("SfxBaseModel::impl_store") )
             {
-                const css::task::ErrorCodeIOException& pErrorCodeIOException =
-                    static_cast<const css::task::ErrorCodeIOException&>(rException);
+                const cpo::task::ErrorCodeIOException& pErrorCodeIOException =
+                    static_cast<const cpo::task::ErrorCodeIOException&>(rException);
                 if ( static_cast<ErrCode>(pErrorCodeIOException.ErrCode) == ERRCODE_SFX_WRONGPASSWORD )
                 {
                     // stop and remove the bad temporary file, instead of filling the disk with them
@@ -4270,10 +4270,10 @@ void AutoRecovery::impl_establishProgress(const AutoRecovery::TDocumentInfo&    
 
     // Any outside progress must be used ...
     // Only if there is no progress, we can create our own one.
-    cpo::uno::Reference< css::task::XStatusIndicator > xInternalProgress;
-    cpo::uno::Reference< css::task::XStatusIndicator > xExternalProgress = rArgs.getUnpackedValueOrDefault(
+    cpo::uno::Reference< cpo::task::XStatusIndicator > xInternalProgress;
+    cpo::uno::Reference< cpo::task::XStatusIndicator > xExternalProgress = rArgs.getUnpackedValueOrDefault(
                                                                                 utl::MediaDescriptor::PROP_STATUSINDICATOR,
-                                                                                cpo::uno::Reference< css::task::XStatusIndicator >() );
+                                                                                cpo::uno::Reference< cpo::task::XStatusIndicator >() );
 
     // Normally a progress is set from outside (e.g. by the CrashSave/Recovery dialog, which uses our dispatch API).
     // But for a normal auto save we don't have such "external progress"... because this function is triggered by our own timer then.
@@ -4283,7 +4283,7 @@ void AutoRecovery::impl_establishProgress(const AutoRecovery::TDocumentInfo&    
         (xFrame.is()             )
        )
     {
-        cpo::uno::Reference< css::task::XStatusIndicatorFactory > xProgressFactory(xFrame, cpo::uno::UNO_QUERY);
+        cpo::uno::Reference< cpo::task::XStatusIndicatorFactory > xProgressFactory(xFrame, cpo::uno::UNO_QUERY);
         if (xProgressFactory.is())
             xInternalProgress = xProgressFactory->createStatusIndicator();
     }
@@ -4337,7 +4337,7 @@ void AutoRecovery::impl_forgetProgress(const AutoRecovery::TDocumentInfo&       
     // stop progress interception on corresponding frame.
     cpo::uno::Reference< css::beans::XPropertySet > xFrameProps(xFrame, cpo::uno::UNO_QUERY);
     if (xFrameProps.is())
-        xFrameProps->setPropertyValue(FramePropNames[FramePropHandle::IndicatorInterception], cpo::uno::Any(cpo::uno::Reference< css::task::XStatusIndicator >()));
+        xFrameProps->setPropertyValue(FramePropNames[FramePropHandle::IndicatorInterception], cpo::uno::Any(cpo::uno::Reference< cpo::task::XStatusIndicator >()));
 
     // forget progress inside list of arguments.
     auto pArg = rArgs.find(utl::MediaDescriptor::PROP_STATUSINDICATOR);

@@ -22,7 +22,7 @@
 #include <strings.hrc>
 #include <strings.hxx>
 #include <genericcontroller.hxx>
-#include <com/sun/star/task/InteractionHandler.hpp>
+#include <cpo/task/InteractionHandler.hpp>
 #include <com/sun/star/sdb/application/CopyTableOperation.hpp>
 #include <com/sun/star/sdb/application/CopyTableWizard.hpp>
 #include <com/sun/star/sdb/DataAccessDescriptorFactory.hpp>
@@ -47,7 +47,7 @@ using namespace ::dbtools;
 using namespace ::svx;
 using namespace ::cpo::uno;
 using namespace cpo::uno;
-using namespace ::com::sun::star::task;
+using namespace ::cpo::task;
 using namespace ::com::sun::star::beans;
 using namespace ::com::sun::star::container;
 using namespace ::com::sun::star::sdb;

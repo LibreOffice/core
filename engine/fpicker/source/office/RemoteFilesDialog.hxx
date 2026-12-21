@@ -18,7 +18,7 @@
 
 #include <com/sun/star/beans/StringPair.hpp>
 #include <cpo/uno/Sequence.hxx>
-#include <com/sun/star/task/XPasswordContainer2.hpp>
+#include <cpo/task/XPasswordContainer2.hpp>
 
 #include <vector>
 
@@ -93,7 +93,7 @@ public:
 
 private:
     cpo::uno::Reference< cpo::uno::XComponentContext > m_xContext;
-    cpo::uno::Reference< css::task::XPasswordContainer2 > m_xMasterPasswd;
+    cpo::uno::Reference< cpo::task::XPasswordContainer2 > m_xMasterPasswd;
 
     SvtRemoteDlgMode m_eMode;
     SvtRemoteDlgType m_eType;

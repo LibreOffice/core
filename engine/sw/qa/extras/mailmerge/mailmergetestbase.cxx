@@ -21,7 +21,7 @@
 #include <com/sun/star/text/XTextTable.hpp>
 #include <com/sun/star/sdbc/XRowSet.hpp>
 #include <com/sun/star/sdbcx/XRowLocate.hpp>
-#include <com/sun/star/task/XJob.hpp>
+#include <cpo/task/XJob.hpp>
 
 #include <tools/urlobj.hxx>
 #include <comphelper/sequence.hxx>
@@ -318,7 +318,7 @@ public:
     }
 
 protected:
-    uno::Reference<css::task::XJob> mxJob;
+    uno::Reference<cpo::task::XJob> mxJob;
     std::vector<beans::NamedValue> mMMargs;
     OUString msMailMergeDocumentURL;
     OUString msMailMergeOutputURL;

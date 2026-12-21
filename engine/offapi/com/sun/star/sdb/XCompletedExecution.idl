@@ -32,7 +32,7 @@ published interface XCompletedExecution: cpo::uno::XInterface
         @throws com::sun::star::sdbc::SQLException
             if a database access error occurs.
      */
-    void executeWithCompletion([in]com::sun::star::task::XInteractionHandler handler)
+    void executeWithCompletion([in]cpo::task::XInteractionHandler handler)
          raises (com::sun::star::sdbc::SQLException);
 };
 

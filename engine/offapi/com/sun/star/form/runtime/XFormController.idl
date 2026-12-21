@@ -312,7 +312,7 @@ interface XFormController
 
     /** used (if not `NULL`) for user interactions triggered by the form controller.
     */
-    [attribute] ::com::sun::star::task::XInteractionHandler InteractionHandler;
+    [attribute] ::cpo::task::XInteractionHandler InteractionHandler;
 
     /** adds the specified listener to receive notifications whenever the activation state of
         the controller changes.

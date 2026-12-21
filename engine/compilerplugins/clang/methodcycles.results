@@ -39,7 +39,7 @@ found cycle
     void CGM::ImplDoClass0()
     filter/source/graphicfilter/icgm/cgm.hxx:117
 
-    unsigned int ImportCGM(SvStream &,const cpo::uno::Reference<com::sun::star::frame::XModel> &,const cpo::uno::Reference<com::sun::star::task::XStatusIndicator> &)
+    unsigned int ImportCGM(SvStream &,const cpo::uno::Reference<com::sun::star::frame::XModel> &,const cpo::uno::Reference<cpo::task::XStatusIndicator> &)
     filter/source/graphicfilter/icgm/cgm.cxx:686
 
     bool CGM::Write(SvStream &)

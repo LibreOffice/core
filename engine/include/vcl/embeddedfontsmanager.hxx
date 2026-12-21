@@ -22,7 +22,7 @@
 
 namespace com::sun::star::frame { class XModel; }
 namespace com::sun::star::io { class XInputStream; }
-namespace com::sun::star::task { class XInteractionHandler; }
+namespace cpo::task { class XInteractionHandler; }
 
 /** Helper functions for handling embedded fonts in documents. */
 class VCL_DLLPUBLIC EmbeddedFontsManager
@@ -77,7 +77,7 @@ public:
     */
     static void activateFonts(std::vector<std::pair<OUString, OUString>>& fonts,
                               bool silentlyAllowRestrictedFonts,
-                              const cpo::uno::Reference<css::task::XInteractionHandler>& xHandler,
+                              const cpo::uno::Reference<cpo::task::XInteractionHandler>& xHandler,
                               bool& activatedRestrictedFonts);
 
     static bool analyzeTTF(const void* data, tools::Long size, FontWeight& weight);

@@ -55,7 +55,7 @@
       constructor="com_sun_star_comp_task_OfficeRestartManager"
       single-instance="true">
     <service name="com.sun.star.comp.task.OfficeRestartManager"/>
-    <singleton name="com.sun.star.task.OfficeRestartManager"/>
+    <singleton name="cpo.task.OfficeRestartManager"/>
   </implementation>
   <implementation name="com.sun.star.comp.util.OfficeInstallationDirectories"
       constructor="com_sun_star_comp_util_OfficeInstallationDirectories"

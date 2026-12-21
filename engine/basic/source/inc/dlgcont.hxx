@@ -95,7 +95,7 @@ class SfxDialogLibrary final : public SfxDialogLibrary_BASE
     virtual void storeResources() override;
     virtual void storeResourcesAsURL( const OUString& URL, const OUString& NewName ) override;
     virtual void storeResourcesToURL( const OUString& URL,
-        const cpo::uno::Reference< css::task::XInteractionHandler >& xHandler  ) override;
+        const cpo::uno::Reference< cpo::task::XInteractionHandler >& xHandler  ) override;
     virtual void storeResourcesToStorage( const cpo::uno::Reference
         < css::embed::XStorage >& xStorage ) override;
 

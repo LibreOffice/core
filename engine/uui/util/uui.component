@@ -22,16 +22,16 @@
   <implementation
       name="com.sun.star.comp.uui.PasswordContainerInteractionHandler"
       constructor="com_sun_star_comp_uui_PasswordContainerInteractionHandler_get_implementation">
-    <service name="com.sun.star.task.PasswordContainerInteractionHandler"/>
+    <service name="cpo.task.PasswordContainerInteractionHandler"/>
   </implementation>
   <implementation name="com.sun.star.comp.uui.UUIInteractionHandler"
       constructor="com_sun_star_comp_uui_UUIInteractionHandler_get_implementation">
     <service name="com.sun.star.configuration.backend.InteractionHandler"/>
-    <service name="com.sun.star.task.InteractionHandler"/>
+    <service name="cpo.task.InteractionHandler"/>
     <service name="com.sun.star.uui.InteractionHandler"/>
   </implementation>
   <implementation name="com.sun.star.comp.uui.UUIInteractionRequestStringResolver"
       constructor="com_sun_star_comp_uui_UUIInteractionRequestStringResolver_get_implementation">
-    <service name="com.sun.star.task.InteractionRequestStringResolver"/>
+    <service name="cpo.task.InteractionRequestStringResolver"/>
   </implementation>
 </component>

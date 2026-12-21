@@ -25,7 +25,7 @@
 #include <vcl/timer.hxx>
 #include <unotools/bootstrap.hxx>
 #include <com/sun/star/frame/XDesktop.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <cpo/uno/Reference.h>
 
 #include <memory>
@@ -140,7 +140,7 @@ class Desktop final : public Application
         static OUString         CreateErrorMsgString( utl::Bootstrap::FailureCode nFailureCode,
                                                       const OUString& aFileURL );
 
-        cpo::uno::Reference<css::task::XStatusIndicator> m_rSplashScreen;
+        cpo::uno::Reference<cpo::task::XStatusIndicator> m_rSplashScreen;
         void                    OpenSplashScreen();
         void                    CloseSplashScreen();
 

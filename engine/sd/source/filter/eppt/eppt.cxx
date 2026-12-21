@@ -41,7 +41,7 @@
 #include <com/sun/star/presentation/XCustomPresentationSupplier.hpp>
 #include <com/sun/star/geometry/RealPoint2D.hpp>
 #include <com/sun/star/util/DateTime.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <comphelper/sequence.hxx>
 #include <tools/zcodec.hxx>
 #include <unotools/securityoptions.hxx>
@@ -76,7 +76,7 @@ using ::com::sun::star::beans::XPropertySet;
 
 PPTWriter::PPTWriter( rtl::Reference<SotStorage> xSvStorage,
             rtl::Reference< SdXImpressDocument > const & rXModel,
-            cpo::uno::Reference< css::task::XStatusIndicator > const & rXStatInd,
+            cpo::uno::Reference< cpo::task::XStatusIndicator > const & rXStatInd,
             SvMemoryStream* pVBA, sal_uInt32 nCnvrtFlags ) :
     PPTWriterBase           ( rXModel, rXStatInd ),
     mnCnvrtFlags            ( nCnvrtFlags ),
@@ -1483,7 +1483,7 @@ void PPTWriter::ImplWriteAtomEnding()
 SAL_DLLPUBLIC_EXPORT bool ExportPPT( const std::vector< css::beans::PropertyValue >& rMediaData,
                     rtl::Reference<SotStorage> const & rSvStorage,
                     cpo::uno::Reference< css::frame::XModel > const & rXModel,
-                    cpo::uno::Reference< css::task::XStatusIndicator > const & rXStatInd,
+                    cpo::uno::Reference< cpo::task::XStatusIndicator > const & rXStatInd,
                     SvMemoryStream* pVBA,
                     sal_uInt32 nCnvrtFlags )
 {

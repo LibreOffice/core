@@ -21,7 +21,7 @@
 
 #include <cppuhelper/implbase.hxx>
 
-#include <com/sun/star/task/XJob.hpp>
+#include <cpo/task/XJob.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 
@@ -36,7 +36,7 @@ namespace framework{
             way to configure the shell command and it's list
             of arguments.
  */
-class ShellJob final : public ::cppu::WeakImplHelper< css::lang::XServiceInfo,css::task::XJob >
+class ShellJob final : public ::cppu::WeakImplHelper< css::lang::XServiceInfo,cpo::task::XJob >
 {
 
     // member

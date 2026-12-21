@@ -1957,7 +1957,7 @@ include/xmloff/numehelp.hxx:93
     _Bool bExportTypeAttribute
     1
 include/xmloff/ProgressBarHelper.hxx:47
-    void ProgressBarHelper::ProgressBarHelper(class cpo::uno::Reference<class com::sun::star::task::XStatusIndicator>,const _Bool)
+    void ProgressBarHelper::ProgressBarHelper(class cpo::uno::Reference<class cpo::task::XStatusIndicator>,const _Bool)
     const _Bool bStrict
     1
 include/xmloff/SchXMLImportHelper.hxx:95

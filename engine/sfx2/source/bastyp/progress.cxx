@@ -20,7 +20,7 @@
 
 #include <sfx2/progress.hxx>
 #include <cpo/uno/Reference.hxx>
-#include <com/sun/star/task/XStatusIndicatorFactory.hpp>
+#include <cpo/task/XStatusIndicatorFactory.hpp>
 
 #include <svl/eitem.hxx>
 #include <tools/debug.hxx>
@@ -39,7 +39,7 @@
 #include <time.h>
 
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::task;
+using namespace ::cpo::task;
 
 struct SfxProgress_Impl
 {

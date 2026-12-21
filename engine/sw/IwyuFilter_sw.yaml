@@ -572,7 +572,7 @@ excludelist:
     - com/sun/star/frame/XModel.hpp
     sw/source/filter/xml/wrtxml.cxx:
     # Actually used
-    - com/sun/star/task/XStatusIndicator.hpp
+    - cpo/task/XStatusIndicator.hpp
     sw/source/filter/xml/xmlimp.cxx:
     # Actually used
     - com/sun/star/text/XTextRange.hpp
@@ -858,4 +858,4 @@ excludelist:
     - com/sun/star/embed/XEmbeddedObject.hpp
     sw/source/writerfilter/rtftok/rtftokenizer.cxx:
     # Actually used
-    - com/sun/star/task/XStatusIndicator.hpp
+    - cpo/task/XStatusIndicator.hpp

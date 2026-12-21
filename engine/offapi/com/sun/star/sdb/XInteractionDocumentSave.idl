@@ -27,7 +27,7 @@ module com {  module sun {  module star {  module sdb {
     com::sun::star::sdb::DocumentSaveRequest.
     </p>
 */
-interface XInteractionDocumentSave: com::sun::star::task::XInteractionContinuation
+interface XInteractionDocumentSave: cpo::task::XInteractionContinuation
 {
     /** set the document name chosen by the interaction handler
         @param  Name

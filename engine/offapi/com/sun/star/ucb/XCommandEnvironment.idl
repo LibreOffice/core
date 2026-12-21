@@ -35,7 +35,7 @@ published interface XCommandEnvironment : cpo::uno::XInterface
         @returns
         an interaction handler
     */
-    com::sun::star::task::XInteractionHandler getInteractionHandler();
+    cpo::task::XInteractionHandler getInteractionHandler();
 
     /** returns the command's progress handler.
 

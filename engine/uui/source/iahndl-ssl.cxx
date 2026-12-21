@@ -22,9 +22,9 @@
 #include <cpo/security/XCertificateExtension.hpp>
 #include <cpo/security/XSanExtension.hpp>
 #include <cpo/security/ExtAltNameType.hpp>
-#include <com/sun/star/task/XInteractionAbort.hpp>
-#include <com/sun/star/task/XInteractionApprove.hpp>
-#include <com/sun/star/task/XInteractionRequest.hpp>
+#include <cpo/task/XInteractionAbort.hpp>
+#include <cpo/task/XInteractionApprove.hpp>
+#include <cpo/task/XInteractionRequest.hpp>
 #include <com/sun/star/ucb/CertificateValidationRequest.hpp>
 #include <cpo/uno/Reference.hxx>
 

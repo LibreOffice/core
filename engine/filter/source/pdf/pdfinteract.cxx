@@ -21,13 +21,14 @@
 #include "pdfinteract.hxx"
 #include "impdialog.hxx"
 
-#include <com/sun/star/task/XInteractionRequest.hpp>
-#include <com/sun/star/task/PDFExportException.hpp>
+#include <cpo/task/XInteractionRequest.hpp>
+#include <cpo/task/PDFExportException.hpp>
 #include <comphelper/namedvaluecollection.hxx>
 #include <cppuhelper/supportsservice.hxx>
 #include <vcl/svapp.hxx>
 
 using namespace css;
+using namespace ::cpo;
 using namespace ::cpo::uno;
 
 PDFInteractionHandler::PDFInteractionHandler()

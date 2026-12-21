@@ -22,7 +22,7 @@
 #include <utility>
 #include <vector>
 #include <com/sun/star/frame/XFrame.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <com/sun/star/frame/XLayoutManagerListener.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <cppuhelper/weakref.hxx>
@@ -291,7 +291,7 @@ public:
     void                    ResetStatusBar_Impl();
     void                    SetStatusBar_Impl(StatusBarId eResId);
     void                    UpdateStatusBar_Impl();
-    cpo::uno::Reference< css::task::XStatusIndicator > GetStatusIndicator();
+    cpo::uno::Reference< cpo::task::XStatusIndicator > GetStatusIndicator();
     cpo::uno::Reference< css::frame::XFrame > GetFrameInterface();
 };
 

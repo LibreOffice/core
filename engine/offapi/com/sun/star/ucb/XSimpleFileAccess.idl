@@ -210,17 +210,17 @@ published interface XSimpleFileAccess: cpo::uno::XInterface
 
         <p>
         A default interaction handler is available as service
-        com::sun::star::task::InteractionHandler.
+        cpo::task::InteractionHandler.
         The documentation of this service also contains further
         information about the interaction handler concept.
         </p>
 
-        @see com::sun::star::task::InteractionHandler
+        @see cpo::task::InteractionHandler
 
         @param Handler
         The interaction handler to be set
     */
-    void setInteractionHandler( [in] com::sun::star::task::XInteractionHandler Handler );
+    void setInteractionHandler( [in] cpo::task::XInteractionHandler Handler );
 
     /** Overwrites the file content with the given data.
 

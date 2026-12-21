@@ -490,7 +490,7 @@ namespace {
 // Ensures that the indicator is reset after exiting OOXMLDocument::resolve
 class StatusIndicatorGuard{
 public:
-    explicit StatusIndicatorGuard(cpo::uno::Reference<css::task::XStatusIndicator> xStatusIndicator)
+    explicit StatusIndicatorGuard(cpo::uno::Reference<cpo::task::XStatusIndicator> xStatusIndicator)
         :mxStatusIndicator(std::move(xStatusIndicator))
     {
     }
@@ -502,7 +502,7 @@ public:
     }
 
 private:
-    cpo::uno::Reference<css::task::XStatusIndicator> mxStatusIndicator;
+    cpo::uno::Reference<cpo::task::XStatusIndicator> mxStatusIndicator;
 };
 }
 

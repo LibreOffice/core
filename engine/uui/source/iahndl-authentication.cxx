@@ -19,15 +19,15 @@
 
 #include <sal/config.h>
 
-#include <com/sun/star/task/DocumentPasswordRequest.hpp>
-#include <com/sun/star/task/DocumentPasswordRequest2.hpp>
-#include <com/sun/star/task/DocumentMSPasswordRequest.hpp>
-#include <com/sun/star/task/DocumentMSPasswordRequest2.hpp>
-#include <com/sun/star/task/MasterPasswordRequest.hpp>
-#include <com/sun/star/task/XInteractionAbort.hpp>
-#include <com/sun/star/task/XInteractionPassword.hpp>
-#include <com/sun/star/task/XInteractionPassword2.hpp>
-#include <com/sun/star/task/XInteractionRetry.hpp>
+#include <cpo/task/DocumentPasswordRequest.hpp>
+#include <cpo/task/DocumentPasswordRequest2.hpp>
+#include <cpo/task/DocumentMSPasswordRequest.hpp>
+#include <cpo/task/DocumentMSPasswordRequest2.hpp>
+#include <cpo/task/MasterPasswordRequest.hpp>
+#include <cpo/task/XInteractionAbort.hpp>
+#include <cpo/task/XInteractionPassword.hpp>
+#include <cpo/task/XInteractionPassword2.hpp>
+#include <cpo/task/XInteractionRetry.hpp>
 #include <com/sun/star/ucb/XInteractionSupplyAuthentication.hpp>
 #include <com/sun/star/ucb/URLAuthenticationRequest.hpp>
 
@@ -108,7 +108,7 @@ executeMasterPasswordDialog(
         }
         else
         {
-            if (nMode == css::task::PasswordRequestMode_PASSWORD_REENTER)
+            if (nMode == cpo::task::PasswordRequestMode_PASSWORD_REENTER)
             {
                 OUString aErrorMsg(Translate::get(STR_ERROR_MASTERPASSWORD_WRONG, aResLocale));
                 std::unique_ptr<weld::MessageDialog> xErrorBox(Application::CreateMessageDialog(

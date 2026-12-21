@@ -17,8 +17,8 @@
 #include <com/sun/star/beans/Optional.hpp>
 #include <com/sun/star/lang/IllegalArgumentException.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/task/XJob.hpp>
-#include <com/sun/star/task/XJobExecutor.hpp>
+#include <cpo/task/XJob.hpp>
+#include <cpo/task/XJobExecutor.hpp>
 #include <com/sun/star/testuno/Enum.hpp>
 #include <com/sun/star/testuno/Exception.hpp>
 #include <com/sun/star/testuno/Struct.hpp>
@@ -729,7 +729,7 @@ private:
 class JobExecutorThread : public salhelper::Thread
 {
 public:
-    JobExecutorThread(cpo::uno::Reference<css::task::XJobExecutor> const& object)
+    JobExecutorThread(cpo::uno::Reference<cpo::task::XJobExecutor> const& object)
         : Thread("jobexecutor")
         , object_(object)
     {
@@ -738,7 +738,7 @@ public:
 private:
     void execute() override { object_->trigger(u"executor thread"_ustr); }
 
-    cpo::uno::Reference<css::task::XJobExecutor> object_;
+    cpo::uno::Reference<cpo::task::XJobExecutor> object_;
 };
 
 class Test : public cppu::WeakImplHelper<css::lang::XServiceInfo, css::testuno::XTest>
@@ -1454,7 +1454,7 @@ class Test : public cppu::WeakImplHelper<css::lang::XServiceInfo, css::testuno::
         throw cpo::uno::RuntimeException(u"test"_ustr);
     }
 
-    void passJob(cpo::uno::Reference<css::task::XJob> const& object) override
+    void passJob(cpo::uno::Reference<cpo::task::XJob> const& object) override
     {
         try
         {
@@ -1466,7 +1466,7 @@ class Test : public cppu::WeakImplHelper<css::lang::XServiceInfo, css::testuno::
         }
     }
 
-    void passJobExecutor(cpo::uno::Reference<css::task::XJobExecutor> const& object,
+    void passJobExecutor(cpo::uno::Reference<cpo::task::XJobExecutor> const& object,
                                   bool newThread) override
     {
         if (newThread)
@@ -1483,9 +1483,9 @@ class Test : public cppu::WeakImplHelper<css::lang::XServiceInfo, css::testuno::
 
     void passInterface(cpo::uno::Reference<cpo::uno::XInterface> const& object) override
     {
-        cpo::uno::Reference<css::task::XJob>(object, cpo::uno::UNO_QUERY_THROW)
+        cpo::uno::Reference<cpo::task::XJob>(object, cpo::uno::UNO_QUERY_THROW)
             ->execute({ { u"name"_ustr, cpo::uno::Any(u"queried job"_ustr) } });
-        cpo::uno::Reference<css::task::XJobExecutor>(object, cpo::uno::UNO_QUERY_THROW)
+        cpo::uno::Reference<cpo::task::XJobExecutor>(object, cpo::uno::UNO_QUERY_THROW)
             ->trigger(u"queried executor"_ustr);
     }
 
@@ -1523,7 +1523,7 @@ class Test : public cppu::WeakImplHelper<css::lang::XServiceInfo, css::testuno::
     OUString stringAttribute_ = u"hä"_ustr;
 };
 
-class BridgeTest : public cppu::WeakImplHelper<css::task::XJob>
+class BridgeTest : public cppu::WeakImplHelper<cpo::task::XJob>
 {
 public:
     explicit BridgeTest(cpo::uno::Reference<cpo::uno::XComponentContext> const& context)

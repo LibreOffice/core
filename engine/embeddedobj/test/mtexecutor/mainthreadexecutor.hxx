@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/task/XJob.hpp>
+#include <cpo/task/XJob.hpp>
 #include <com/sun/star/beans/NamedValue.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
 
@@ -30,19 +30,19 @@
 
 class MainThreadExecutorRequest
 {
-    cpo::uno::Reference< css::task::XJob > m_xJob;
+    cpo::uno::Reference< cpo::task::XJob > m_xJob;
     cpo::uno::Sequence< css::beans::NamedValue > m_aValues;
 
     public:
         MainThreadExecutorRequest(
-            const cpo::uno::Reference< css::task::XJob >& xJob,
+            const cpo::uno::Reference< cpo::task::XJob >& xJob,
             const cpo::uno::Sequence< css::beans::NamedValue >& aValues );
 
         void doIt();
 };
 
 class MainThreadExecutor : public ::cppu::WeakImplHelper<
-                                                css::task::XJob,
+                                                cpo::task::XJob,
                                                 css::lang::XServiceInfo >
 
 {

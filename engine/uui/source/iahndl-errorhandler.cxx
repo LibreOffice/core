@@ -22,10 +22,10 @@
 #include <vcl/stdtext.hxx>
 #include <vcl/weld.hxx>
 
-#include <com/sun/star/task/XInteractionAbort.hpp>
-#include <com/sun/star/task/XInteractionApprove.hpp>
-#include <com/sun/star/task/XInteractionDisapprove.hpp>
-#include <com/sun/star/task/XInteractionRetry.hpp>
+#include <cpo/task/XInteractionAbort.hpp>
+#include <cpo/task/XInteractionApprove.hpp>
+#include <cpo/task/XInteractionDisapprove.hpp>
+#include <cpo/task/XInteractionRetry.hpp>
 
 #include <svx/svxerr.hxx>
 #include <unotools/resmgr.hxx>

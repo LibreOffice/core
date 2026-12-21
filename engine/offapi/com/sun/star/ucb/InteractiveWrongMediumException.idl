@@ -23,7 +23,7 @@ module com { module sun { module star { module ucb {
 /** is thrown when the wrong medium is inserted into a removable drive during
     an operation.
 */
-published exception InteractiveWrongMediumException: com::sun::star::task::ClassifiedInteractionRequest
+published exception InteractiveWrongMediumException: cpo::task::ClassifiedInteractionRequest
 {
     /** identifies the medium that's needed to continue with the pending
         operation.

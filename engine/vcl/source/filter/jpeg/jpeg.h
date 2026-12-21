@@ -27,7 +27,7 @@
 
 #include <jpeglib.h>
 
-namespace com::sun::star::task {
+namespace cpo::task {
     class XStatusIndicator;
 }
 class JPEGReader;
@@ -42,7 +42,7 @@ void jpeg_svstream_dest (j_compress_ptr cinfo, void* outfile);
 bool    WriteJPEG( JPEGWriter* pJPEGWriter, void* pOutputStream,
                    tools::Long nWidth, tools::Long nHeight, basegfx::B2DSize const &  aPPI, bool bGreyScale,
                    tools::Long nQualityPercent, tools::Long aChromaSubsampling,
-                   cpo::uno::Reference<css::task::XStatusIndicator> const & status);
+                   cpo::uno::Reference<cpo::task::XStatusIndicator> const & status);
 
 void    ReadJPEG( JPEGReader* pJPEGReader, void* pInputStream,
                   GraphicFilterImportFlags nImportFlags,

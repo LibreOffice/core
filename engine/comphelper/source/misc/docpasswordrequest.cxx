@@ -19,25 +19,25 @@
 
 
 #include <comphelper/docpasswordrequest.hxx>
-#include <com/sun/star/task/DocumentMSPasswordRequest2.hpp>
-#include <com/sun/star/task/DocumentPasswordRequest2.hpp>
-#include <com/sun/star/task/PasswordRequest.hpp>
-#include <com/sun/star/task/XInteractionAbort.hpp>
-#include <com/sun/star/task/XInteractionPassword2.hpp>
+#include <cpo/task/DocumentMSPasswordRequest2.hpp>
+#include <cpo/task/DocumentPasswordRequest2.hpp>
+#include <cpo/task/PasswordRequest.hpp>
+#include <cpo/task/XInteractionAbort.hpp>
+#include <cpo/task/XInteractionPassword2.hpp>
 #include <cppuhelper/implbase.hxx>
 
 using ::cpo::uno::Any;
 using ::cpo::uno::Reference;
 using ::cpo::uno::Sequence;
 using ::cpo::uno::XInterface;
-using ::com::sun::star::task::InteractionClassification_QUERY;
-using ::com::sun::star::task::DocumentMSPasswordRequest2;
-using ::com::sun::star::task::DocumentPasswordRequest2;
-using ::com::sun::star::task::PasswordRequest;
-using ::com::sun::star::task::PasswordRequestMode;
-using ::com::sun::star::task::XInteractionAbort;
-using ::com::sun::star::task::XInteractionContinuation;
-using ::com::sun::star::task::XInteractionPassword2;
+using ::cpo::task::InteractionClassification_QUERY;
+using ::cpo::task::DocumentMSPasswordRequest2;
+using ::cpo::task::DocumentPasswordRequest2;
+using ::cpo::task::PasswordRequest;
+using ::cpo::task::PasswordRequestMode;
+using ::cpo::task::XInteractionAbort;
+using ::cpo::task::XInteractionContinuation;
+using ::cpo::task::XInteractionPassword2;
 
 namespace comphelper {
 
@@ -76,7 +76,7 @@ private:
 SimplePasswordRequest::SimplePasswordRequest()
 {
     PasswordRequest aRequest( OUString(), Reference< XInterface >(),
-        InteractionClassification_QUERY, css::task::PasswordRequestMode_PASSWORD_CREATE );
+        InteractionClassification_QUERY, cpo::task::PasswordRequestMode_PASSWORD_CREATE );
     maRequest <<= aRequest;
 
     mxAbort = new AbortContinuation;

@@ -23,7 +23,7 @@
 #include <vcl/outdev.hxx>
 #include <vcl/BitmapReadAccess.hxx>
 #include <vcl/FilterConfigItem.hxx>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <filter/TiffWriter.hxx>
 
 #define NewSubfileType              254
@@ -91,7 +91,7 @@ private:
     sal_uInt32              nOffset;
     sal_uInt32              dwShift;
 
-    cpo::uno::Reference< css::task::XStatusIndicator > xStatusIndicator;
+    cpo::uno::Reference< cpo::task::XStatusIndicator > xStatusIndicator;
 
     void                ImplCallback( sal_uInt32 nPercent );
     bool                ImplWriteHeader( bool bMultiPage );

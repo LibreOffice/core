@@ -150,7 +150,7 @@ public:
     virtual void getFastPropertyValue( cpo::uno::Any& rValue, sal_Int32 nHandle ) const override;
 
 // css::sdb::XCompletedConnection
-    virtual cpo::uno::Reference< css::sdbc::XConnection > connectWithCompletion( const cpo::uno::Reference< css::task::XInteractionHandler >& handler ) override;
+    virtual cpo::uno::Reference< css::sdbc::XConnection > connectWithCompletion( const cpo::uno::Reference< cpo::task::XInteractionHandler >& handler ) override;
 
 // css::sdbc::XDataSource
     virtual cpo::uno::Reference< css::sdbc::XConnection > getConnection( const OUString& user, const OUString& password ) override;
@@ -196,7 +196,7 @@ private:
     cpo::uno::Reference< css::sdbc::XConnection > getConnectionImpl( const OUString& user, const OUString& password);
     /// @throws css::sdbc::SQLException
     /// @throws cpo::uno::RuntimeException
-    cpo::uno::Reference< css::sdbc::XConnection > connectWithCompletionImpl( const cpo::uno::Reference< css::task::XInteractionHandler >& handler);
+    cpo::uno::Reference< css::sdbc::XConnection > connectWithCompletionImpl( const cpo::uno::Reference< cpo::task::XInteractionHandler >& handler);
 
 protected:
     using ::cppu::OPropertySetHelper::getFastPropertyValue;

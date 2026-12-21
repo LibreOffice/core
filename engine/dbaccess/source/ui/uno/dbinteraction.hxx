@@ -25,7 +25,7 @@
 #include <com/sun/star/awt/XWindow.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/task/XInteractionHandler2.hpp>
+#include <cpo/task/XInteractionHandler2.hpp>
 #include <com/sun/star/sdb/ParametersRequest.hpp>
 #include <com/sun/star/sdb/DocumentSaveRequest.hpp>
 
@@ -42,7 +42,7 @@ namespace dbaui
     // BasicInteractionHandler
     typedef ::cppu::WeakImplHelper<   css::lang::XServiceInfo
                                   ,   css::lang::XInitialization
-                                  ,   css::task::XInteractionHandler2
+                                  ,   cpo::task::XInteractionHandler2
                                   >   BasicInteractionHandler_Base;
     /** implements an <type scope="com.sun.star.task">XInteractionHandler</type> for
         database related interaction requests.
@@ -73,33 +73,33 @@ namespace dbaui
         virtual void initialize( const cpo::uno::Sequence< cpo::uno::Any >& rArgs ) override;
 
         // XInteractionHandler2
-        virtual bool handleInteractionRequest( const cpo::uno::Reference< css::task::XInteractionRequest >& Request ) override;
+        virtual bool handleInteractionRequest( const cpo::uno::Reference< cpo::task::XInteractionRequest >& Request ) override;
 
         // XInteractionHandler
-        virtual void handle( const cpo::uno::Reference< css::task::XInteractionRequest >& Request ) override;
+        virtual void handle( const cpo::uno::Reference< cpo::task::XInteractionRequest >& Request ) override;
 
     protected:
         bool
-                impl_handle_throw( const cpo::uno::Reference< css::task::XInteractionRequest >& i_Request );
+                impl_handle_throw( const cpo::uno::Reference< cpo::task::XInteractionRequest >& i_Request );
 
         /// handle SQLExceptions (and derived classes)
         static void implHandle(
                     const ::dbtools::SQLExceptionInfo& _rSqlInfo,
-                    const cpo::uno::Sequence< cpo::uno::Reference< css::task::XInteractionContinuation > >& _rContinuations);
+                    const cpo::uno::Sequence< cpo::uno::Reference< cpo::task::XInteractionContinuation > >& _rContinuations);
 
         /// handle parameter requests
         void    implHandle(
                     const css::sdb::ParametersRequest& _rParamRequest,
-                    const cpo::uno::Sequence< cpo::uno::Reference< css::task::XInteractionContinuation > >& _rContinuations);
+                    const cpo::uno::Sequence< cpo::uno::Reference< cpo::task::XInteractionContinuation > >& _rContinuations);
 
         /// handle document save requests
         void    implHandle(
                     const css::sdb::DocumentSaveRequest& _rParamRequest,
-                    const cpo::uno::Sequence< cpo::uno::Reference< css::task::XInteractionContinuation > >& _rContinuations);
+                    const cpo::uno::Sequence< cpo::uno::Reference< cpo::task::XInteractionContinuation > >& _rContinuations);
 
         /// handles requests which are not SDB-specific
         bool    implHandleUnknown(
-                    const cpo::uno::Reference< css::task::XInteractionRequest >& _rxRequest );
+                    const cpo::uno::Reference< cpo::task::XInteractionRequest >& _rxRequest );
 
         /// known continuation types
         enum Continuation
@@ -117,7 +117,7 @@ namespace dbaui
         */
         static sal_Int32 getContinuation(
             Continuation _eCont,
-            const cpo::uno::Sequence< cpo::uno::Reference< css::task::XInteractionContinuation > >& _rContinuations);
+            const cpo::uno::Sequence< cpo::uno::Reference< cpo::task::XInteractionContinuation > >& _rContinuations);
     };
 
     // SQLExceptionInteractionHandler

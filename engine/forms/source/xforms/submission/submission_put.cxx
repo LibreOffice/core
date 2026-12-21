@@ -28,7 +28,7 @@
 
 using namespace ::cpo::uno;
 using namespace css::ucb;
-using namespace css::task;
+using namespace cpo::task;
 using namespace css::io;
 using namespace ucbhelper;
 
@@ -38,7 +38,7 @@ CSubmissionPut::CSubmissionPut(std::u16string_view aURL, const cpo::uno::Referen
 {
 }
 
-CSubmission::SubmissionResult CSubmissionPut::submit(const cpo::uno::Reference< css::task::XInteractionHandler >& aInteractionHandler)
+CSubmission::SubmissionResult CSubmissionPut::submit(const cpo::uno::Reference< cpo::task::XInteractionHandler >& aInteractionHandler)
 {
     cpo::uno::Reference< XCommandEnvironment > aEnvironment;
     std::unique_ptr< CSerialization > apSerialization(createSerialization(aInteractionHandler,aEnvironment));

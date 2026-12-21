@@ -47,7 +47,7 @@
 #include <com/sun/star/sheet/XSpreadsheets.hpp>
 #include <com/sun/star/table/XCell.hpp>
 #include <com/sun/star/table/XCellRange.hpp>
-#include <com/sun/star/task/XJob.hpp>
+#include <cpo/task/XJob.hpp>
 #include <com/sun/star/text/XTextDocument.hpp>
 #include <com/sun/star/text/XTextTable.hpp>
 #include <com/sun/star/util/CloseVetoException.hpp>
@@ -78,7 +78,7 @@ using namespace css::lang;
 using namespace css::script;
 using namespace css::sheet;
 using namespace css::table;
-using namespace css::task;
+using namespace cpo::task;
 using namespace css::text;
 using namespace css::util;
 using namespace css::view;

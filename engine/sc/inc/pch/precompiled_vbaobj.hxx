@@ -177,8 +177,8 @@
 #include <com/sun/star/table/XTableChartsSupplier.hpp>
 #include <com/sun/star/table/XTableColumns.hpp>
 #include <com/sun/star/table/XTableRows.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
-#include <com/sun/star/task/XStatusIndicatorSupplier.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicatorSupplier.hpp>
 #include <com/sun/star/text/WritingMode.hpp>
 #include <com/sun/star/text/XSimpleText.hpp>
 #include <com/sun/star/text/XText.hpp>

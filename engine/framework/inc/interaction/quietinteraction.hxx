@@ -19,8 +19,8 @@
 
 #pragma once
 
-#include <com/sun/star/task/XInteractionHandler.hpp>
-#include <com/sun/star/task/XInteractionRequest.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionRequest.hpp>
 
 #include <cppuhelper/implbase.hxx>
 
@@ -38,7 +38,7 @@ namespace framework{
                 All other requests will be aborted.
  */
 class QuietInteraction final : public  ::cppu::WeakImplHelper<
-                                    css::task::XInteractionHandler >
+                                    cpo::task::XInteractionHandler >
 {
     // member
     private:
@@ -67,7 +67,7 @@ class QuietInteraction final : public  ::cppu::WeakImplHelper<
 
             @threadsafe yes
         */
-        virtual void handle( const cpo::uno::Reference< css::task::XInteractionRequest >& xRequest ) override;
+        virtual void handle( const cpo::uno::Reference< cpo::task::XInteractionRequest >& xRequest ) override;
 
     // c++ interface
     public:

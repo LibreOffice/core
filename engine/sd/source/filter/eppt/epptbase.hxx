@@ -36,7 +36,7 @@
 
 #include "grouptable.hxx"
 
-namespace com::sun::star::task { class XStatusIndicator; }
+namespace cpo::task { class XStatusIndicator; }
 namespace com::sun::star::frame { class XModel; }
 namespace com::sun::star::awt { struct Rectangle; }
 namespace com::sun::star::drawing { class XMasterPagesSupplier; }
@@ -322,7 +322,7 @@ class PPTWriterBase : public PropValue, public GroupTable
 {
 protected:
     rtl::Reference< SdXImpressDocument >                      mXModel;
-    cpo::uno::Reference< css::task::XStatusIndicator >        mXStatusIndicator;
+    cpo::uno::Reference< cpo::task::XStatusIndicator >        mXStatusIndicator;
 
     bool            mbStatusIndicator;
 
@@ -385,7 +385,7 @@ protected:
 public:
     PPTWriterBase();
     PPTWriterBase( const rtl::Reference< SdXImpressDocument > & rModel,
-                   const cpo::uno::Reference< css::task::XStatusIndicator > & rStatInd );
+                   const cpo::uno::Reference< cpo::task::XStatusIndicator > & rStatInd );
 
     virtual ~PPTWriterBase();
 

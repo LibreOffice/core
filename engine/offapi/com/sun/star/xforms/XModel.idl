@@ -93,7 +93,7 @@ interface XModel
             com::sun::star::lang::WrappedTargetException::TargetException describes
             this error then.
     */
-    void submitWithInteraction( [in] string id, [in] com::sun::star::task::XInteractionHandler aHandler )
+    void submitWithInteraction( [in] string id, [in] cpo::task::XInteractionHandler aHandler )
         raises ( com::sun::star::util::VetoException, com::sun::star::lang::WrappedTargetException );
 
     /** provides management access to the XSD data types associated with the model

@@ -143,7 +143,7 @@ struct SfxObjectShell_Impl final : public ::sfx2::IMacroDocumentAccess
     virtual SignatureState getScriptingSignatureState() override;
 
     virtual bool hasTrustedScriptingSignature(
-        const cpo::uno::Reference<css::task::XInteractionHandler>& _rxInteraction) override;
+        const cpo::uno::Reference<cpo::task::XInteractionHandler>& _rxInteraction) override;
 };
 
 #endif

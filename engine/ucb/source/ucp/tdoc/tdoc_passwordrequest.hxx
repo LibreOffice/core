@@ -19,7 +19,7 @@
 
 #pragma once
 
-#include <com/sun/star/task/PasswordRequestMode.hpp>
+#include <cpo/task/PasswordRequestMode.hpp>
 
 #include <ucbhelper/interactionrequest.hxx>
 
@@ -79,7 +79,7 @@ namespace tdoc_ucp
 class DocumentPasswordRequest : public ucbhelper::InteractionRequest
 {
 public:
-    DocumentPasswordRequest(css::task::PasswordRequestMode eMode, const OUString& rDocumentName);
+    DocumentPasswordRequest(cpo::task::PasswordRequestMode eMode, const OUString& rDocumentName);
 };
 
 } // namespace tdoc_ucp

@@ -2469,7 +2469,7 @@ static bool lcl_joinThreads(JoinThreads eCategory)
             return false;
 
         auto progressThread = xContext->getServiceManager()->createInstanceWithContext(
-            u"com.sun.star.task.StatusIndicatorFactory"_ustr, xContext);
+            u"cpo.task.StatusIndicatorFactory"_ustr, xContext);
         joinable = dynamic_cast<comphelper::COKit::ThreadJoinable *>(progressThread.get());
         if (joinable && !joinable->joinThreads())
             return false;
@@ -2505,7 +2505,7 @@ void COKitImpl::startThreads()
         joinable->startThreads();
 
     auto progressThread = xContext->getServiceManager()->createInstanceWithContext(
-        u"com.sun.star.task.StatusIndicatorFactory"_ustr, xContext);
+        u"cpo.task.StatusIndicatorFactory"_ustr, xContext);
     joinable = dynamic_cast<comphelper::COKit::ThreadJoinable *>(progressThread.get());
     if (joinable)
         joinable->startThreads();

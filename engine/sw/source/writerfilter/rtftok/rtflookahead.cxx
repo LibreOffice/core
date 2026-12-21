@@ -12,7 +12,7 @@
 #include <tools/stream.hxx>
 #include "rtftokenizer.hxx"
 
-namespace com::sun::star::task
+namespace cpo::task
 {
 class XStatusIndicator;
 }

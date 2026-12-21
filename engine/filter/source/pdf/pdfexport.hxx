@@ -24,8 +24,8 @@
 #include <vcl/pdfextoutdevdata.hxx>
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <cpo/uno/Reference.hxx>
 #include <cpo/uno/XComponentContext.hpp>
 #include <com/sun/star/view/XRenderable.hpp>
@@ -39,8 +39,8 @@ private:
 
     cpo::uno::Reference< css::lang::XComponent > mxSrcDoc;
     cpo::uno::Reference< cpo::uno::XComponentContext > mxContext;
-    cpo::uno::Reference< css::task::XStatusIndicator > mxStatusIndicator;
-    cpo::uno::Reference< css::task::XInteractionHandler > mxIH;
+    cpo::uno::Reference< cpo::task::XStatusIndicator > mxStatusIndicator;
+    cpo::uno::Reference< cpo::task::XInteractionHandler > mxIH;
 
     bool                mbUseLosslessCompression;
     bool                mbReduceImageResolution;
@@ -70,8 +70,8 @@ private:
 public:
 
                         PDFExport(  const cpo::uno::Reference< css::lang::XComponent >& rxSrcDoc,
-                                    const cpo::uno::Reference< css::task::XStatusIndicator >& xStatusIndicator,
-                                    const cpo::uno::Reference< css::task::XInteractionHandler >& xIH,
+                                    const cpo::uno::Reference< cpo::task::XStatusIndicator >& xStatusIndicator,
+                                    const cpo::uno::Reference< cpo::task::XInteractionHandler >& xIH,
                                     const cpo::uno::Reference< cpo::uno::XComponentContext >& xFact );
                         ~PDFExport();
 

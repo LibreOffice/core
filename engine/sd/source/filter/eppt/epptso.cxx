@@ -53,7 +53,7 @@
 #include <com/sun/star/embed/Aspects.hpp>
 #include <tools/urlobj.hxx>
 #include <com/sun/star/text/XSimpleText.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <com/sun/star/table/XTable.hpp>
 #include <com/sun/star/table/XMergeableCell.hpp>
 #include <com/sun/star/table/BorderLine.hpp>

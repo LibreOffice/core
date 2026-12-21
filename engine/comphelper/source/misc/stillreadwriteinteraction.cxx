@@ -21,9 +21,9 @@
 
 #include <com/sun/star/ucb/InteractiveIOException.hpp>
 
-#include <com/sun/star/task/XInteractionAbort.hpp>
+#include <cpo/task/XInteractionAbort.hpp>
 
-#include <com/sun/star/task/XInteractionApprove.hpp>
+#include <cpo/task/XInteractionApprove.hpp>
 
 #include <com/sun/star/ucb/UnsupportedDataSinkException.hpp>
 
@@ -34,8 +34,8 @@
 
 namespace comphelper{
 
-StillReadWriteInteraction::StillReadWriteInteraction(const cpo::uno::Reference< css::task::XInteractionHandler >& xHandler,
-                                                     cpo::uno::Reference< css::task::XInteractionHandler > xAuxiliaryHandler)
+StillReadWriteInteraction::StillReadWriteInteraction(const cpo::uno::Reference< cpo::task::XInteractionHandler >& xHandler,
+                                                     cpo::uno::Reference< cpo::task::XInteractionHandler > xAuxiliaryHandler)
              : m_bUsed                    (false)
              , m_bHandledByMySelf         (false)
              , m_xAuxiliaryHandler(std::move(xAuxiliaryHandler))
@@ -46,22 +46,22 @@ StillReadWriteInteraction::StillReadWriteInteraction(const cpo::uno::Reference< 
 
     aInterceptedRequest.Handle = HANDLE_INTERACTIVEIOEXCEPTION;
     aInterceptedRequest.Request <<= css::ucb::InteractiveIOException();
-    aInterceptedRequest.Continuation = cppu::UnoType<css::task::XInteractionAbort>::get();
+    aInterceptedRequest.Continuation = cppu::UnoType<cpo::task::XInteractionAbort>::get();
     lInterceptions.push_back(aInterceptedRequest);
 
     aInterceptedRequest.Handle = HANDLE_UNSUPPORTEDDATASINKEXCEPTION;
     aInterceptedRequest.Request <<= css::ucb::UnsupportedDataSinkException();
-    aInterceptedRequest.Continuation = cppu::UnoType<css::task::XInteractionAbort>::get();
+    aInterceptedRequest.Continuation = cppu::UnoType<cpo::task::XInteractionAbort>::get();
     lInterceptions.push_back(aInterceptedRequest);
 
     aInterceptedRequest.Handle = HANDLE_AUTHENTICATIONREQUESTEXCEPTION;
     aInterceptedRequest.Request <<= css::ucb::AuthenticationRequest();
-    aInterceptedRequest.Continuation = cppu::UnoType<css::task::XInteractionApprove>::get();
+    aInterceptedRequest.Continuation = cppu::UnoType<cpo::task::XInteractionApprove>::get();
     lInterceptions.push_back(aInterceptedRequest);
 
     aInterceptedRequest.Handle = HANDLE_CERTIFICATEVALIDATIONREQUESTEXCEPTION;
     aInterceptedRequest.Request <<= css::ucb::CertificateValidationRequest();
-    aInterceptedRequest.Continuation = cppu::UnoType<css::task::XInteractionApprove>::get();
+    aInterceptedRequest.Continuation = cppu::UnoType<cpo::task::XInteractionApprove>::get();
     lInterceptions.push_back(aInterceptedRequest);
 
     setInterceptedHandler(xHandler);
@@ -81,7 +81,7 @@ void StillReadWriteInteraction::resetErrorStates()
 
 
 ucbhelper::InterceptedInteraction::EInterceptionState StillReadWriteInteraction::intercepted(const ::ucbhelper::InterceptedInteraction::InterceptedRequest&                         aRequest,
-                                                                  const cpo::uno::Reference< css::task::XInteractionRequest >& xRequest)
+                                                                  const cpo::uno::Reference< cpo::task::XInteractionRequest >& xRequest)
 {
     // we are used!
     m_bUsed = true;
@@ -135,9 +135,9 @@ ucbhelper::InterceptedInteraction::EInterceptionState StillReadWriteInteraction:
     if (bAbort)
     {
         m_bHandledByMySelf = true;
-        cpo::uno::Reference< css::task::XInteractionContinuation > xAbort = ::ucbhelper::InterceptedInteraction::extractContinuation(
+        cpo::uno::Reference< cpo::task::XInteractionContinuation > xAbort = ::ucbhelper::InterceptedInteraction::extractContinuation(
             xRequest->getContinuations(),
-            cppu::UnoType<css::task::XInteractionAbort>::get() );
+            cppu::UnoType<cpo::task::XInteractionAbort>::get() );
         if (!xAbort.is())
             return ::ucbhelper::InterceptedInteraction::E_NO_CONTINUATION_FOUND;
         xAbort->select();

@@ -319,7 +319,7 @@ public:
           const OUString& NameBase, const OUString& Comment ) override;
     virtual void storeToURL( const OUString& URL, const OUString& NameBase,
         const OUString& Comment, const cpo::uno::Reference
-        < css::task::XInteractionHandler >& Handler ) override;
+        < cpo::task::XInteractionHandler >& Handler ) override;
     virtual cpo::uno::Sequence< ::sal_Int8 > exportBinary(  ) override;
     virtual void importBinary( const cpo::uno::Sequence< ::sal_Int8 >& Data ) override;
 };
@@ -391,7 +391,7 @@ public:
           const OUString& NameBase, const OUString& Comment ) override;
     virtual void storeToURL( const OUString& URL, const OUString& NameBase,
         const OUString& Comment, const cpo::uno::Reference
-        < css::task::XInteractionHandler >& Handler ) override;
+        < cpo::task::XInteractionHandler >& Handler ) override;
     virtual cpo::uno::Sequence< ::sal_Int8 > exportBinary(  ) override;
     virtual void importBinary( const cpo::uno::Sequence< ::sal_Int8 >& Data ) override;
 
@@ -413,7 +413,7 @@ class StringResourceWithLocationImpl : public StringResourceWithLocationImpl_BAS
     OUString                                              m_aLocation;
     bool                                                  m_bLocationChanged;
     cpo::uno::Reference< css::ucb::XSimpleFileAccess >    m_xSFI;
-    cpo::uno::Reference< css::task::XInteractionHandler > m_xInteractionHandler;
+    cpo::uno::Reference< cpo::task::XInteractionHandler > m_xInteractionHandler;
 
     const cpo::uno::Reference< css::ucb::XSimpleFileAccess > & getFileAccessImpl();
 
@@ -473,7 +473,7 @@ public:
           const OUString& NameBase, const OUString& Comment ) override;
     virtual void storeToURL( const OUString& URL, const OUString& NameBase,
         const OUString& Comment, const cpo::uno::Reference
-        < css::task::XInteractionHandler >& Handler ) override;
+        < cpo::task::XInteractionHandler >& Handler ) override;
     virtual cpo::uno::Sequence< ::sal_Int8 > exportBinary(  ) override;
     virtual void importBinary( const cpo::uno::Sequence< ::sal_Int8 >& Data ) override;
 

@@ -26,7 +26,7 @@
     Usually thrown if someone tries to save a document which hasn't a name yet.
     </p>
 */
-exception DocumentSaveRequest: com::sun::star::task::ClassifiedInteractionRequest
+exception DocumentSaveRequest: cpo::task::ClassifiedInteractionRequest
 {
     /** specifies the content where the document should save inside.
         Somebody handling the request could, e.g., use the content as root content

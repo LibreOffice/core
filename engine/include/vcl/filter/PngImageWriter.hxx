@@ -8,7 +8,7 @@
  */
 
 #include <vcl/dllapi.h>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <com/sun/star/beans/PropertyValue.hpp>
 #include <cpo/uno/Sequence.hxx>
 #include <tools/stream.hxx>
@@ -30,7 +30,7 @@ struct PngChunk
 class VCL_DLLPUBLIC PngImageWriter
 {
     SvStream& mrStream;
-    cpo::uno::Reference<css::task::XStatusIndicator> mxStatusIndicator;
+    cpo::uno::Reference<cpo::task::XStatusIndicator> mxStatusIndicator;
 
     sal_Int32 mnCompressionLevel;
     bool mbInterlaced, mbTranslucent;

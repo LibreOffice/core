@@ -56,7 +56,7 @@ namespace com::sun::star::document { class XEmbeddedObjectResolver; }
 namespace com::sun::star::document { class XGraphicStorageHandler; }
 namespace com::sun::star::embed { class XStorage; }
 namespace com::sun::star::graphic { class XGraphic; }
-namespace com::sun::star::task { class XStatusIndicator; }
+namespace cpo::task { class XStatusIndicator; }
 namespace cpo::uno { class XComponentContext; }
 namespace com::sun::star::util { class XNumberFormatsSupplier; }
 namespace com::sun::star::xml::sax { class XAttributeList; }
@@ -245,7 +245,7 @@ public:
         const cpo::uno::Reference< css::xml::sax::XAttributeList >& xAttrList);
 private:
 
-    cpo::uno::Reference< css::task::XStatusIndicator > mxStatusIndicator;
+    cpo::uno::Reference< cpo::task::XStatusIndicator > mxStatusIndicator;
 
     // tdf#69060 & tdf#137643 import embedded fonts and activate them in a
     // batch in EmbeddedFontsManager's dtor

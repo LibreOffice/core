@@ -41,7 +41,7 @@ namespace com::sun::star::embed { class XStorage; }
 namespace com::sun::star::graphic { class XGraphic; }
 namespace com::sun::star::io { class XInputStream; }
 namespace cpo::security { class XCertificate; }
-namespace com::sun::star::task { class XInteractionHandler; }
+namespace cpo::task { class XInteractionHandler; }
 namespace com::sun::star::ucb { class XCommandEnvironment; }
 namespace com::sun::star::ucb { class XContent; }
 namespace com::sun::star::util { struct DateTime; }
@@ -115,7 +115,7 @@ public:
     void CancelCheckEditableEntry(bool bRemoveEvent = true);
 
     void                UseInteractionHandler( bool );
-    cpo::uno::Reference< css::task::XInteractionHandler >
+    cpo::uno::Reference< cpo::task::XInteractionHandler >
                         GetInteractionHandler( bool bGetAlways = false );
 
     void setStreamToLoadFrom(
@@ -321,7 +321,7 @@ public:
     static cpo::uno::Sequence < css::util::RevisionTag > GetVersionList(
                     const cpo::uno::Reference< css::embed::XStorage >& xStorage );
     static OUString CreateTempCopyWithExt( std::u16string_view aURL );
-    static bool CallApproveHandler(const cpo::uno::Reference< css::task::XInteractionHandler >& xHandler, const cpo::uno::Any& rRequest, bool bAllowAbort);
+    static bool CallApproveHandler(const cpo::uno::Reference< cpo::task::XInteractionHandler >& xHandler, const cpo::uno::Any& rRequest, bool bAllowAbort);
 
     static bool         SetWritableForUserOnly( const OUString& aURL );
     static sal_uInt32   CreatePasswordToModifyHash( std::u16string_view aPasswd, bool bWriter );

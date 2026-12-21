@@ -34,7 +34,7 @@ VCLStatusIndicator::VCLStatusIndicator(cpo::uno::Reference< css::awt::XWindow > 
     if (!m_xParentWindow.is())
         throw cpo::uno::RuntimeException(
                 u"Can't work without a parent window!"_ustr,
-                static_cast< css::task::XStatusIndicator* >(this));
+                static_cast< cpo::task::XStatusIndicator* >(this));
 }
 
 VCLStatusIndicator::~VCLStatusIndicator()

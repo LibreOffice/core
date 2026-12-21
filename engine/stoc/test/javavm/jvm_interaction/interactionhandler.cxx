@@ -37,11 +37,11 @@
 #include <cpo/java/XJavaThreadRegister_11.hpp>
 
 #include <cpo/uno/XCurrentContext.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
-#include <com/sun/star/task/XInteractionRequest.hpp>
-#include <com/sun/star/task/XInteractionContinuation.hpp>
-#include <com/sun/star/task/XInteractionAbort.hpp>
-#include <com/sun/star/task/XInteractionRetry.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionRequest.hpp>
+#include <cpo/task/XInteractionContinuation.hpp>
+#include <cpo/task/XInteractionAbort.hpp>
+#include <cpo/task/XInteractionRetry.hpp>
 #include <cpo/java/JavaNotConfiguredException.hpp>
 #include <cpo/java/MissingJavaRuntimeException.hpp>
 #include <cpo/java/JavaDisabledException.hpp>
@@ -55,7 +55,7 @@ using namespace cpo::uno;
 using namespace css::lang;
 using namespace cpo::registry;
 using namespace cpo::java;
-using namespace css::task;
+using namespace cpo::task;
 
 
 #define INTERACTION_HANDLER_NAME "java-vm.interaction-handler"

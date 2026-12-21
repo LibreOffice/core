@@ -44,8 +44,8 @@ namespace com::sun::star {
     namespace io { class XOutputStream; }
     namespace io { class XStream; }
     namespace lang { class XMultiServiceFactory; }
-    namespace task { class XStatusIndicator; }
 }
+namespace cpo::task { class XStatusIndicator; }
 namespace cpo::uno { class XComponentContext; }
 
 namespace comphelper {
@@ -127,7 +127,7 @@ public:
                         getTargetFrame() const;
 
     /** Returns the status indicator (may be null). */
-    const cpo::uno::Reference< css::task::XStatusIndicator >&
+    const cpo::uno::Reference< cpo::task::XStatusIndicator >&
                         getStatusIndicator() const;
 
     /** Returns the FilterData */

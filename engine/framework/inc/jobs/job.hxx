@@ -24,7 +24,7 @@
 #include <com/sun/star/frame/XFrame.hpp>
 #include <com/sun/star/frame/XDesktop.hpp>
 #include <com/sun/star/frame/XDispatchResultListener.hpp>
-#include <com/sun/star/task/XJobListener.hpp>
+#include <cpo/task/XJobListener.hpp>
 #include <com/sun/star/util/XCloseListener.hpp>
 
 #include <cppuhelper/implbase.hxx>
@@ -40,7 +40,7 @@ namespace framework{
             and differe between jobs with and without configuration.
  */
 class Job final : public  ::cppu::WeakImplHelper<
-                        css::task::XJobListener
+                        cpo::task::XJobListener
                       , css::frame::XTerminateListener
                       , css::util::XCloseListener >
 {
@@ -181,7 +181,7 @@ class Job final : public  ::cppu::WeakImplHelper<
     public:
 
         // XJobListener
-        virtual void jobFinished( const cpo::uno::Reference< css::task::XAsyncJob >& xJob,
+        virtual void jobFinished( const cpo::uno::Reference< cpo::task::XAsyncJob >& xJob,
                                            const cpo::uno::Any&                               aResult ) override;
 
         // XTerminateListener

@@ -19,11 +19,11 @@
 #include <com/sun/star/lang/XMultiComponentFactory.hpp>
 #include <com/sun/star/script/ScriptEventDescriptor.hpp>
 #include <com/sun/star/script/XScriptEventsSupplier.hpp>
-#include <com/sun/star/task/UserRecord.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
-#include <com/sun/star/task/MasterPasswordRequest.hpp>
-#include <com/sun/star/task/XPasswordContainer.hpp>
-#include <com/sun/star/task/XMasterPasswordHandling.hpp>
+#include <cpo/task/UserRecord.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
+#include <cpo/task/MasterPasswordRequest.hpp>
+#include <cpo/task/XPasswordContainer.hpp>
+#include <cpo/task/XMasterPasswordHandling.hpp>
 #include <com/sun/star/ucb/XInteractionSupplyAuthentication.hpp>
 #include <comphelper/processfactory.hxx>
 #include <cpo/uno/Reference.hxx>
@@ -36,7 +36,7 @@ using namespace css::awt;
 using namespace css::container;
 using namespace css::lang;
 using namespace css::script;
-using namespace css::task;
+using namespace cpo::task;
 using namespace css::ucb;
 using namespace cpo::uno;
 
@@ -154,10 +154,10 @@ void PasswordContainerTest::test1()
     }
 
     Reference<XInterface> oPasswordContainer
-        = xMSF->createInstance(u"com.sun.star.task.PasswordContainer"_ustr);
+        = xMSF->createInstance(u"cpo.task.PasswordContainer"_ustr);
     Reference<XPasswordContainer> xContainer(oPasswordContainer, UNO_QUERY);
     Reference<XInterface> oHandler
-        = xMSF->createInstance(u"com.sun.star.task.InteractionHandler"_ustr);
+        = xMSF->createInstance(u"cpo.task.InteractionHandler"_ustr);
     Reference<XInteractionHandler> xHandler(oHandler, UNO_QUERY);
     rtl::Reference<MasterPasswdHandler> aMHandler = new MasterPasswdHandler(xHandler);
 
@@ -216,10 +216,10 @@ void PasswordContainerTest::test2()
     }
 
     Reference<XInterface> oPasswordContainer
-        = xMSF->createInstance(u"com.sun.star.task.PasswordContainer"_ustr);
+        = xMSF->createInstance(u"cpo.task.PasswordContainer"_ustr);
     Reference<XPasswordContainer> xContainer(oPasswordContainer, UNO_QUERY);
     Reference<XInterface> oHandler
-        = xMSF->createInstance(u"com.sun.star.task.InteractionHandler"_ustr);
+        = xMSF->createInstance(u"cpo.task.InteractionHandler"_ustr);
     Reference<XInteractionHandler> xHandler(oHandler, UNO_QUERY);
     rtl::Reference<MasterPasswdHandler> aMHandler = new MasterPasswdHandler(xHandler);
     Reference<XMasterPasswordHandling> xMHandling(oPasswordContainer, UNO_QUERY);
@@ -294,10 +294,10 @@ void PasswordContainerTest::test3()
     }
 
     Reference<XInterface> oPasswordContainer
-        = xMSF->createInstance(u"com.sun.star.task.PasswordContainer"_ustr);
+        = xMSF->createInstance(u"cpo.task.PasswordContainer"_ustr);
     Reference<XPasswordContainer> xContainer(oPasswordContainer, UNO_QUERY);
     Reference<XInterface> oHandler
-        = xMSF->createInstance(u"com.sun.star.task.InteractionHandler"_ustr);
+        = xMSF->createInstance(u"cpo.task.InteractionHandler"_ustr);
     Reference<XInteractionHandler> xHandler(oHandler, UNO_QUERY);
     rtl::Reference<MasterPasswdHandler> aMHandler = new MasterPasswdHandler(xHandler);
     Reference<XMasterPasswordHandling> xMHandling(oPasswordContainer, UNO_QUERY);

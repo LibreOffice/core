@@ -189,7 +189,7 @@ public:
 
     virtual void submit( const OUString& sID ) override;
 
-    virtual void submitWithInteraction( const OUString& id, const cpo::uno::Reference<css::task::XInteractionHandler>& _rxHandler ) override;
+    virtual void submitWithInteraction( const OUString& id, const cpo::uno::Reference<cpo::task::XInteractionHandler>& _rxHandler ) override;
 
     virtual cpo::uno::Reference<css::xforms::XDataTypeRepository> getDataTypeRepository(  ) override;
 

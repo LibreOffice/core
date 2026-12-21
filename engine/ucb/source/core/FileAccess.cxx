@@ -61,7 +61,7 @@ using namespace ::com::sun::star::lang;
 using namespace ::com::sun::star::io;
 using namespace ::com::sun::star::ucb;
 using namespace ::com::sun::star::sdbc;
-using namespace ::com::sun::star::task;
+using namespace ::cpo::task;
 using namespace ::com::sun::star::util;
 using namespace ::com::sun::star::beans;
 
@@ -108,7 +108,7 @@ public:
     virtual cpo::uno::Reference< css::io::XInputStream > openFileRead( const OUString& FileURL ) override;
     virtual cpo::uno::Reference< css::io::XOutputStream > openFileWrite( const OUString& FileURL ) override;
     virtual cpo::uno::Reference< css::io::XStream > openFileReadWrite( const OUString& FileURL ) override;
-    virtual void setInteractionHandler( const cpo::uno::Reference< css::task::XInteractionHandler >& Handler ) override;
+    virtual void setInteractionHandler( const cpo::uno::Reference< cpo::task::XInteractionHandler >& Handler ) override;
     virtual void writeFile( const OUString& FileURL, const cpo::uno::Reference< css::io::XInputStream >& data ) override;
     virtual bool isHidden( const OUString& FileURL ) override;
     virtual void setHidden( const OUString& FileURL, bool bHidden ) override;

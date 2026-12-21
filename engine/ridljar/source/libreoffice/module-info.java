@@ -99,7 +99,7 @@ module org.libreoffice.uno
     exports com.sun.star.svg;
     exports com.sun.star.system;
     exports com.sun.star.table;
-    exports com.sun.star.task;
+    exports cpo.task;
     exports com.sun.star.text;
     exports com.sun.star.text.textfield;
     exports com.sun.star.ucb;

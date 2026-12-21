@@ -59,7 +59,7 @@ excludelist:
     # Actually used
     - com/sun/star/xforms/XModel.hpp
     - com/sun/star/xml/dom/XDocumentFragment.hpp
-    - com/sun/star/task/XInteractionHandler.hpp
+    - cpo/task/XInteractionHandler.hpp
     forms/source/xforms/unohelper.cxx:
     # Actually used
     - cpo/uno/Reference.hxx

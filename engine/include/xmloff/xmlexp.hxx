@@ -61,7 +61,7 @@ namespace com::sun::star::document { class XGraphicStorageHandler; }
 namespace com::sun::star::embed { class XStorage; }
 namespace com::sun::star::graphic { class XGraphic; }
 namespace com::sun::star::lang { class XEventListener; }
-namespace com::sun::star::task { class XStatusIndicator; }
+namespace cpo::task { class XStatusIndicator; }
 namespace cpo::uno { class XComponentContext; }
 namespace com::sun::star::util { class XNumberFormatsSupplier; }
 namespace com::sun::star::xml::sax { class XAttributeList; }
@@ -129,7 +129,7 @@ class XMLOFF_DLLPUBLIC SvXMLExport : public cppu::WeakImplHelper<
     cpo::uno::Reference< css::util::XNumberFormatsSupplier > mxNumberFormatsSupplier;
     cpo::uno::Reference< css::document::XGraphicStorageHandler > mxGraphicStorageHandler;
     cpo::uno::Reference< css::document::XEmbeddedObjectResolver > mxEmbeddedResolver;
-    cpo::uno::Reference< css::task::XStatusIndicator > mxStatusIndicator;
+    cpo::uno::Reference< cpo::task::XStatusIndicator > mxStatusIndicator;
     cpo::uno::Reference< css::beans::XPropertySet > mxExportInfo;
     cpo::uno::Reference< css::lang::XEventListener > mxEventListener;
 
@@ -472,7 +472,7 @@ public:
     // get XPropertySet with export information
     const cpo::uno::Reference< css::beans::XPropertySet >& getExportInfo() const { return mxExportInfo; }
 
-    const cpo::uno::Reference< css::task::XStatusIndicator >& GetStatusIndicator() const { return mxStatusIndicator; }
+    const cpo::uno::Reference< cpo::task::XStatusIndicator >& GetStatusIndicator() const { return mxStatusIndicator; }
 
     /// get Event export, with handlers for script types "None" and
     /// "StarBasic" already registered; other handlers may be registered, too.

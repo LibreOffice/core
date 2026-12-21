@@ -26,7 +26,7 @@ module com {  module sun {  module star {  module sdb {
 /** describes a service which is able to handle database-related interactions.
 
     <p>Usually, you will not instantiate this service directly. Instead, you'll instantiate a generic
-    com::sun::star::task::InteractionHandler service, and pass it your request. Based on
+    cpo::task::InteractionHandler service, and pass it your request. Based on
     configuration data, this implementation will decide where to forward the request to.</p>
 
     <p>By default, the <code>DatabaseInteractionHandler</code> feels responsible (as per configuration) for the
@@ -49,7 +49,7 @@ module com {  module sun {  module star {  module sdb {
     </ul>
     </p>
 */
-service DatabaseInteractionHandler: com::sun::star::task::XInteractionHandler2;
+service DatabaseInteractionHandler: cpo::task::XInteractionHandler2;
 
 
 }; }; }; };

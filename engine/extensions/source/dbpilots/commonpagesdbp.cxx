@@ -51,7 +51,7 @@ using namespace cpo::uno;
     using namespace ::com::sun::star::sdb;
     using namespace ::com::sun::star::sdbc;
     using namespace ::com::sun::star::sdbcx;
-    using namespace ::com::sun::star::task;
+    using namespace ::cpo::task;
     using namespace ::comphelper;
 
     OTableSelectionPage::OTableSelectionPage(weld::Container* pPage, OControlWizard* pWizard)

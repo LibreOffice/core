@@ -20,20 +20,20 @@
 
 #include "interact.hxx"
 
-#include <com/sun/star/task/XInteractionAbort.hpp>
-#include <com/sun/star/task/XInteractionRetry.hpp>
+#include <cpo/task/XInteractionAbort.hpp>
+#include <cpo/task/XInteractionRetry.hpp>
 #include <cppuhelper/implbase.hxx>
 #include <mutex>
 #include <utility>
 
-namespace com::sun::star::task { class XInteractionContinuation; }
+namespace cpo::task { class XInteractionContinuation; }
 
 using stoc_javavm::InteractionRequest;
 
 namespace {
 
 class AbortContinuation:
-    public cppu::WeakImplHelper<css::task::XInteractionAbort>
+    public cppu::WeakImplHelper<cpo::task::XInteractionAbort>
 {
 public:
     AbortContinuation() {}
@@ -49,7 +49,7 @@ private:
 }
 
 class InteractionRequest::RetryContinuation:
-    public cppu::WeakImplHelper<css::task::XInteractionRetry>
+    public cppu::WeakImplHelper<cpo::task::XInteractionRetry>
 {
 public:
     RetryContinuation(): m_bSelected(false) {}
@@ -91,7 +91,7 @@ cpo::uno::Any InteractionRequest::getRequest()
     return m_aRequest;
 }
 
-cpo::uno::Sequence< cpo::uno::Reference< css::task::XInteractionContinuation > >
+cpo::uno::Sequence< cpo::uno::Reference< cpo::task::XInteractionContinuation > >
 InteractionRequest::getContinuations()
 {
     return m_aContinuations;

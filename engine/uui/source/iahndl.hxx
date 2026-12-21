@@ -26,7 +26,7 @@
 #include <cpo/uno/XComponentContext.hpp>
 
 #include <com/sun/star/beans/Optional.hpp>
-#include <com/sun/star/task/InteractionClassification.hpp>
+#include <cpo/task/InteractionClassification.hpp>
 
 #include <comphelper/errcode.hxx>
 #include <unotools/resmgr.hxx>
@@ -37,17 +37,17 @@
 namespace cpo::security {
     struct DocumentSignatureInformation;
 }
+namespace cpo::task {
+    class XInteractionContinuation;
+    class XInteractionHandler2;
+    class XInteractionRequest;
+}
 namespace com::sun::star {
     namespace awt {
         class XWindow;
     }
     namespace embed {
         class XStorage;
-    }
-    namespace task {
-        class XInteractionContinuation;
-        class XInteractionHandler2;
-        class XInteractionRequest;
     }
     namespace ucb {
         class NameClashResolveRequest;
@@ -77,11 +77,11 @@ public:
 
     ~UUIInteractionHelper();
 
-    bool handleRequest( cpo::uno::Reference< css::task::XInteractionRequest > const & rRequest);
+    bool handleRequest( cpo::uno::Reference< cpo::task::XInteractionRequest > const & rRequest);
 
     css::beans::Optional< OUString >
     getStringFromRequest(
-            cpo::uno::Reference< css::task::XInteractionRequest > const & rRequest);
+            cpo::uno::Reference< cpo::task::XInteractionRequest > const & rRequest);
 
     // Helper.
     static OUString
@@ -92,7 +92,7 @@ public:
 private:
     bool
     handleRequest_impl(
-        cpo::uno::Reference< css::task::XInteractionRequest > const & rRequest,
+        cpo::uno::Reference< cpo::task::XInteractionRequest > const & rRequest,
         bool bObtainErrorStringOnly,
         bool & bHasErrorString,
         OUString & rErrorString);
@@ -101,70 +101,70 @@ private:
 
     css::beans::Optional< OUString >
     getStringFromRequest_impl(
-        cpo::uno::Reference< css::task::XInteractionRequest > const & rRequest);
+        cpo::uno::Reference< cpo::task::XInteractionRequest > const & rRequest);
 
     static void getstringfromrequest(void* pHandleData, void* pInteractionHandler);
 
     const cpo::uno::Reference< css::awt::XWindow>&
     getParentXWindow() const;
 
-    cpo::uno::Reference< css::task::XInteractionHandler2 >
+    cpo::uno::Reference< cpo::task::XInteractionHandler2 >
     getInteractionHandler() const;
 
     bool    handleTypedHandlerImplementations(
-                cpo::uno::Reference< css::task::XInteractionRequest > const &  rRequest
+                cpo::uno::Reference< cpo::task::XInteractionRequest > const &  rRequest
             );
 
     static bool
     isInformationalErrorMessageRequest(
         cpo::uno::Sequence<
-            cpo::uno::Reference< css::task::XInteractionContinuation > > const &  rContinuations);
+            cpo::uno::Reference< cpo::task::XInteractionContinuation > > const &  rContinuations);
 
     bool
     handleInteractiveIOException(
-        cpo::uno::Reference< css::task::XInteractionRequest > const & rRequest,
+        cpo::uno::Reference< cpo::task::XInteractionRequest > const & rRequest,
         bool bObtainErrorStringOnly,
         bool & bHasErrorString,
         OUString & rErrorString);
 
     bool
     handleAuthenticationRequest(
-        cpo::uno::Reference< css::task::XInteractionRequest > const & rRequest);
+        cpo::uno::Reference< cpo::task::XInteractionRequest > const & rRequest);
 
     bool
     handleCertificateValidationRequest(
-        cpo::uno::Reference< css::task::XInteractionRequest > const & rRequest);
+        cpo::uno::Reference< cpo::task::XInteractionRequest > const & rRequest);
 
     void
     handleNameClashResolveRequest(
         css::ucb::NameClashResolveRequest const & rRequest,
         cpo::uno::Sequence<
-            cpo::uno::Reference< css::task::XInteractionContinuation > > const & rContinuations);
+            cpo::uno::Reference< cpo::task::XInteractionContinuation > > const & rContinuations);
 
     bool
     handleMasterPasswordRequest(
-        cpo::uno::Reference< css::task::XInteractionRequest > const & rRequest);
+        cpo::uno::Reference< cpo::task::XInteractionRequest > const & rRequest);
 
     bool
     handlePasswordRequest(
-        cpo::uno::Reference< css::task::XInteractionRequest > const & rRequest);
+        cpo::uno::Reference< cpo::task::XInteractionRequest > const & rRequest);
 
     bool
     handleNoSuchFilterRequest(
-        cpo::uno::Reference< css::task::XInteractionRequest > const & rRequest);
+        cpo::uno::Reference< cpo::task::XInteractionRequest > const & rRequest);
 
     bool
     handleFilterOptionsRequest(
         cpo::uno::Reference<
-            css::task::XInteractionRequest > const & rRequest);
+            cpo::task::XInteractionRequest > const & rRequest);
 
     void
     handleErrorHandlerRequest(
-        css::task::InteractionClassification eClassification,
+        cpo::task::InteractionClassification eClassification,
         ErrCode nErrorCode,
         std::vector< OUString > const & rArguments,
         cpo::uno::Sequence<
-            cpo::uno::Reference< css::task::XInteractionContinuation > > const &  rContinuations,
+            cpo::uno::Reference< cpo::task::XInteractionContinuation > > const &  rContinuations,
         bool bObtainErrorStringOnly,
         bool & bHasErrorString,
         OUString & rErrorString);
@@ -173,7 +173,7 @@ private:
     handleGenericErrorRequest(
         ErrCodeMsg nErrorCode,
         cpo::uno::Sequence<
-            cpo::uno::Reference< css::task::XInteractionContinuation > > const &  rContinuations,
+            cpo::uno::Reference< cpo::task::XInteractionContinuation > > const &  rContinuations,
         bool bObtainErrorStringOnly,
         bool & bHasErrorString,
         OUString & rErrorString);
@@ -185,42 +185,42 @@ private:
         const OUString& aDocumentVersion,
         const cpo::uno::Sequence< cpo::security::DocumentSignatureInformation >& aSignInfo,
         cpo::uno::Sequence<
-            cpo::uno::Reference< css::task::XInteractionContinuation > > const &  rContinuations);
+            cpo::uno::Reference< cpo::task::XInteractionContinuation > > const &  rContinuations);
 
     void
     handleBrokenPackageRequest(
         std::vector< OUString > const & rArguments,
         cpo::uno::Sequence<
-            cpo::uno::Reference< css::task::XInteractionContinuation > > const & rContinuations,
+            cpo::uno::Reference< cpo::task::XInteractionContinuation > > const & rContinuations,
         bool bObtainErrorStringOnly,
         bool & bHasErrorString,
         OUString & rErrorString);
 
     bool handleFontsDisallowEditingRequest(
-        const cpo::uno::Reference<css::task::XInteractionRequest>& rRequest);
+        const cpo::uno::Reference<cpo::task::XInteractionRequest>& rRequest);
 
     bool handleLockedDocumentRequest(
-        cpo::uno::Reference< css::task::XInteractionRequest > const & rRequest);
+        cpo::uno::Reference< cpo::task::XInteractionRequest > const & rRequest);
 
     bool handleChangedByOthersRequest(
         cpo::uno::Reference<
-            css::task::XInteractionRequest > const & rRequest);
+            cpo::task::XInteractionRequest > const & rRequest);
 
     bool handleLockFileProblemRequest(
-        cpo::uno::Reference< css::task::XInteractionRequest > const & rRequest);
+        cpo::uno::Reference< cpo::task::XInteractionRequest > const & rRequest);
 
     bool handleReloadEditableRequest(
-        cpo::uno::Reference<css::task::XInteractionRequest> const& rRequest);
+        cpo::uno::Reference<cpo::task::XInteractionRequest> const& rRequest);
 
     bool handleCustomRequest(
-                const cpo::uno::Reference< css::task::XInteractionRequest >& i_rRequest,
+                const cpo::uno::Reference< cpo::task::XInteractionRequest >& i_rRequest,
                 const OUString& i_rServiceName
             ) const;
 
     void
     handleLoadReadOnlyRequest(
         const OUString& sDocumentURL,
-        cpo::uno::Sequence< cpo::uno::Reference< css::task::XInteractionContinuation > > const & rContinuations);
+        cpo::uno::Sequence< cpo::uno::Reference< cpo::task::XInteractionContinuation > > const & rContinuations);
 };
 
 class ErrorResource

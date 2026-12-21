@@ -27,7 +27,7 @@ public:
     CSubmissionPut(std::u16string_view aURL,
                    const cpo::uno::Reference<css::xml::dom::XDocumentFragment>& aFragment);
     virtual SubmissionResult
-    submit(const cpo::uno::Reference<css::task::XInteractionHandler>& aInteractionHandler) override;
+    submit(const cpo::uno::Reference<cpo::task::XInteractionHandler>& aInteractionHandler) override;
 };
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

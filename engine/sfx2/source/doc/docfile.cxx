@@ -26,8 +26,8 @@
 #include <sfx2/docfile.hxx>
 #include <sfx2/signaturestate.hxx>
 
-#include <com/sun/star/task/InteractionHandler.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/InteractionHandler.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <cpo/uno/Reference.h>
 #include <com/sun/star/ucb/XContent.hpp>
 #include <com/sun/star/beans/StringPair.hpp>
@@ -655,7 +655,7 @@ Reference < XContent > SfxMedium::GetContent() const
         // tdf#95144 add a default css::ucb::XCommandEnvironment
         // in order to have the WebDAV UCP provider manage https protocol certificates correctly
         cpo::uno::Reference< task::XInteractionHandler > xIH(
-                css::task::InteractionHandler::createWithParent( comphelper::getProcessComponentContext(), nullptr ) );
+                cpo::task::InteractionHandler::createWithParent( comphelper::getProcessComponentContext(), nullptr ) );
 
         cpo::uno::Reference< css::ucb::XProgressHandler > xProgress;
         rtl::Reference<::ucbhelper::CommandEnvironment> pCommandEnv = new ::ucbhelper::CommandEnvironment( new comphelper::SimpleFileAccessInteraction( xIH ), xProgress );
@@ -1893,7 +1893,7 @@ uno::Reference < embed::XStorage > SfxMedium::GetStorage( bool bCreateTempFile )
         GetMedium_Impl();
 
         Reference< css::ucb::XProgressHandler > xProgressHandler;
-        Reference< css::task::XStatusIndicator > xStatusIndicator;
+        Reference< cpo::task::XStatusIndicator > xStatusIndicator;
 
         const SfxUnoAnyItem* pxProgressItem = GetItemSet().GetItem(SID_PROGRESS_STATUSBAR_CONTROL, false);
         if( pxProgressItem && ( pxProgressItem->GetValue() >>= xStatusIndicator ) )
@@ -2598,7 +2598,7 @@ void SfxMedium::Transfer_Impl()
     // authentication in case it is available
     Reference< css::ucb::XCommandEnvironment > xComEnv;
     bool bForceInteractionHandler = GetURLObject().isAnyKnownWebDAVScheme();
-    Reference< css::task::XInteractionHandler > xInteractionHandler = GetInteractionHandler(bForceInteractionHandler);
+    Reference< cpo::task::XInteractionHandler > xInteractionHandler = GetInteractionHandler(bForceInteractionHandler);
     if (xInteractionHandler.is())
         xComEnv = new ::ucbhelper::CommandEnvironment( xInteractionHandler,
                                                   Reference< css::ucb::XProgressHandler >() );
@@ -2989,7 +2989,7 @@ void SfxMedium::GetMedium_Impl()
         return;
 
     pImpl->bDownloadDone = false;
-    Reference< css::task::XInteractionHandler > xInteractionHandler = GetInteractionHandler();
+    Reference< cpo::task::XInteractionHandler > xInteractionHandler = GetInteractionHandler();
 
     //TODO/MBA: need support for SID_STREAM
     const SfxUnoAnyItem* pWriteStreamItem = SfxItemSet::GetItem(pImpl->m_pSet.get(), SID_STREAM, false);
@@ -3265,17 +3265,17 @@ void SfxMedium::UseInteractionHandler( bool bUse )
 }
 
 
-cpo::uno::Reference< css::task::XInteractionHandler >
+cpo::uno::Reference< cpo::task::XInteractionHandler >
 SfxMedium::GetInteractionHandler( bool bGetAlways )
 {
     // if interaction isn't allowed explicitly ... return empty reference!
     if ( !bGetAlways && !pImpl->bUseInteractionHandler )
-        return cpo::uno::Reference< css::task::XInteractionHandler >();
+        return cpo::uno::Reference< cpo::task::XInteractionHandler >();
 
     // search a possible existing handler inside cached item set
     if ( pImpl->m_pSet )
     {
-        cpo::uno::Reference< css::task::XInteractionHandler > xHandler;
+        cpo::uno::Reference< cpo::task::XInteractionHandler > xHandler;
         const SfxUnoAnyItem* pHandler = SfxItemSet::GetItem(pImpl->m_pSet.get(), SID_INTERACTIONHANDLER, false);
         if ( pHandler && (pHandler->GetValue() >>= xHandler) && xHandler.is() )
             return xHandler;
@@ -3283,7 +3283,7 @@ SfxMedium::GetInteractionHandler( bool bGetAlways )
 
     // if default interaction isn't allowed explicitly ... return empty reference!
     if ( !bGetAlways && !pImpl->bAllowDefaultIntHdl )
-        return cpo::uno::Reference< css::task::XInteractionHandler >();
+        return cpo::uno::Reference< cpo::task::XInteractionHandler >();
 
     // otherwise return cached default handler ... if it exist.
     if ( pImpl->xInteraction.is() )
@@ -3379,7 +3379,7 @@ void SfxMedium::UnlockFile( bool bReleaseLockStream )
         {
             // an interaction handler should be used for authentication, if needed
             try {
-                uno::Reference< css::task::XInteractionHandler > xHandler = GetInteractionHandler( true );
+                uno::Reference< cpo::task::XInteractionHandler > xHandler = GetInteractionHandler( true );
                 uno::Reference< css::ucb::XCommandEnvironment > xComEnv = new ::ucbhelper::CommandEnvironment( xHandler,
                                                                Reference< css::ucb::XProgressHandler >() );
                 ucbhelper::Content aContentToUnlock( GetURLObject().GetMainURL( INetURLObject::DecodeMechanism::NONE ), xComEnv, comphelper::getProcessComponentContext());

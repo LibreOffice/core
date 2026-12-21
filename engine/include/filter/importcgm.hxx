@@ -10,13 +10,13 @@
 #pragma once
 
 #include <com/sun/star/frame/XModel.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <filter/dllapi.h>
 
 class SvStream;
 
 FILTER_DLLPUBLIC sal_uInt32
 ImportCGM(SvStream& rIn, cpo::uno::Reference<css::frame::XModel> const& rXModel,
-          cpo::uno::Reference<css::task::XStatusIndicator> const& aXStatInd);
+          cpo::uno::Reference<cpo::task::XStatusIndicator> const& aXStatInd);
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab cinoptions=b1,g0,N-s cinkeys+=0=break: */

@@ -24,7 +24,7 @@
 #include <com/sun/star/io/XInputStream.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 #include <dmapper/resourcemodel.hxx>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <com/sun/star/xml/sax/XFastParser.hpp>
 #include <com/sun/star/xml/sax/XFastTokenHandler.hpp>
 #include <com/sun/star/xml/dom/XDocument.hpp>
@@ -121,7 +121,7 @@ public:
 class OOXMLDocument final : public writerfilter::Reference<Stream>
 {
     OOXMLStream::Pointer_t mpStream;
-    cpo::uno::Reference<css::task::XStatusIndicator> mxStatusIndicator;
+    cpo::uno::Reference<cpo::task::XStatusIndicator> mxStatusIndicator;
     writerfilter::Reference<Stream>::Pointer_t mpXFootnoteStream;
     writerfilter::Reference<Stream>::Pointer_t mpXEndnoteStream;
     sal_Int32 mnXNoteId;
@@ -197,7 +197,7 @@ private:
 
 public:
     OOXMLDocument(OOXMLStream::Pointer_t pStream,
-            cpo::uno::Reference<css::task::XStatusIndicator> xStatusIndicator,
+            cpo::uno::Reference<cpo::task::XStatusIndicator> xStatusIndicator,
             bool bSkipImages,
             const cpo::uno::Sequence<css::beans::PropertyValue>& rDescriptor,
             const rtl::Reference<oox::shape::ShapeFilterBase>& rxShapeFilterBase);
@@ -349,7 +349,7 @@ public:
 
     static OOXMLDocument *
     createDocument(const OOXMLStream::Pointer_t& pStream,
-                 const cpo::uno::Reference<css::task::XStatusIndicator>& xStatusIndicator,
+                 const cpo::uno::Reference<cpo::task::XStatusIndicator>& xStatusIndicator,
                  bool bSkipImage, const cpo::uno::Sequence<css::beans::PropertyValue>& rDescriptor);
 
 };

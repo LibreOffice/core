@@ -199,7 +199,7 @@ namespace frm
 
         // XSubmission
         virtual void submit(  ) override;
-        virtual void submitWithInteraction( const cpo::uno::Reference< css::task::XInteractionHandler >& aHandler ) override;
+        virtual void submitWithInteraction( const cpo::uno::Reference< cpo::task::XInteractionHandler >& aHandler ) override;
         virtual void addSubmissionVetoListener( const cpo::uno::Reference< css::form::submission::XSubmissionVetoListener >& listener ) override;
         virtual void removeSubmissionVetoListener( const cpo::uno::Reference< css::form::submission::XSubmissionVetoListener >& listener ) override;
 
@@ -250,7 +250,7 @@ namespace frm
     private:
         void implSubmit(
             const css::awt::MouseEvent& _rEvent,
-            const cpo::uno::Reference< css::task::XInteractionHandler >& aHandler
+            const cpo::uno::Reference< cpo::task::XInteractionHandler >& aHandler
         );
     };
 

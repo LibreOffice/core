@@ -23,7 +23,7 @@
 #include <helper/statusindicatorfactory.hxx>
 
 // include UNO interfaces
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 
 // include all others
 #include <cppuhelper/implbase.hxx>
@@ -48,7 +48,7 @@ class StatusIndicatorFactory;
     @devstatus      ready to use
     @threadsafe     yes
 */
-class StatusIndicator final : public  ::cppu::WeakImplHelper< css::task::XStatusIndicator >
+class StatusIndicator final : public  ::cppu::WeakImplHelper< cpo::task::XStatusIndicator >
 {
 
     // member

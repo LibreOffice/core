@@ -21,7 +21,7 @@
 #include <services.h>
 
 #include <com/sun/star/frame/DispatchResultState.hpp>
-#include <com/sun/star/task/XJobExecutor.hpp>
+#include <cpo/task/XJobExecutor.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 
 #include <comphelper/diagnose_ex.hxx>
@@ -208,7 +208,7 @@ cpo::uno::Reference< cpo::uno::XInterface > ServiceHandler::implts_dispatch( con
         // => a) a service starts running inside his own ctor and we create it only
         xService = m_xContext->getServiceManager()->createInstanceWithContext(sServiceName, m_xContext);
         // or b) he implements the right interface and starts there (may with optional parameters)
-        cpo::uno::Reference< css::task::XJobExecutor > xExecutable(xService, cpo::uno::UNO_QUERY);
+        cpo::uno::Reference< cpo::task::XJobExecutor > xExecutable(xService, cpo::uno::UNO_QUERY);
         if (xExecutable.is())
             xExecutable->trigger(sArguments);
     }

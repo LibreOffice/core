@@ -58,13 +58,13 @@ class SfxScriptLibraryContainer final : public SfxLibraryContainer
 
     // Password encryption
     virtual bool implStorePasswordLibrary( SfxLibrary* pLib, const OUString& aName,
-                        const cpo::uno::Reference< css::embed::XStorage>& xStorage, const cpo::uno::Reference< css::task::XInteractionHandler >& Handler ) override;
+                        const cpo::uno::Reference< css::embed::XStorage>& xStorage, const cpo::uno::Reference< cpo::task::XInteractionHandler >& Handler ) override;
 
     // New variant for library export
     virtual bool implStorePasswordLibrary( SfxLibrary* pLib, const OUString& aName,
                         const cpo::uno::Reference< css::embed::XStorage >& xStorage,
                         const OUString& aTargetURL,
-                        const cpo::uno::Reference< css::ucb::XSimpleFileAccess >& rToUseSFI, const cpo::uno::Reference< css::task::XInteractionHandler >& Handler ) override;
+                        const cpo::uno::Reference< css::ucb::XSimpleFileAccess >& rToUseSFI, const cpo::uno::Reference< cpo::task::XInteractionHandler >& Handler ) override;
 
     virtual bool implLoadPasswordLibrary( SfxLibrary* pLib, const OUString& Name,
                                           bool bVerifyPasswordOnly,
@@ -118,7 +118,7 @@ class SfxScriptLibrary final : public SfxScriptLibrary_BASE
     virtual void storeResources() override;
     virtual void storeResourcesAsURL( const OUString& URL, const OUString& NewName ) override;
     virtual void storeResourcesToURL( const OUString& URL,
-        const cpo::uno::Reference< css::task::XInteractionHandler >& xHandler ) override;
+        const cpo::uno::Reference< cpo::task::XInteractionHandler >& xHandler ) override;
     virtual void storeResourcesToStorage( const cpo::uno::Reference< css::embed::XStorage >& xStorage ) override;
     virtual bool isLoadedStorable() override;
 

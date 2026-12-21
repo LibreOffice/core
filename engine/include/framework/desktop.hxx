@@ -34,7 +34,7 @@
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/frame/XDispatchResultListener.hpp>
 #include <com/sun/star/lang/XComponent.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 #include <cpo/uno/XComponentContext.hpp>
 
 #include <comphelper/multicontainer2.hxx>
@@ -87,7 +87,7 @@ typedef cppu::WeakComponentImplHelper<
            css::lang::XServiceInfo              ,
            css::frame::XDesktop                 ,
            css::frame::XDispatchResultListener  ,   // => XEventListener
-           css::task::XInteractionHandler       ,
+           cpo::task::XInteractionHandler       ,
            css::frame::XUntitledNumbers > Desktop_BASE;
 
 class FWK_DLLPUBLIC Desktop final : private cppu::BaseMutex,
@@ -256,7 +256,7 @@ class FWK_DLLPUBLIC Desktop final : private cppu::BaseMutex,
         virtual void                                                                disposing                  ( const css::lang::EventObject&                                  aSource          ) override;
 
         //   XInteractionHandler
-        virtual void                                                                handle                     ( const cpo::uno::Reference< css::task::XInteractionRequest >&   xRequest         ) override;
+        virtual void                                                                handle                     ( const cpo::uno::Reference< cpo::task::XInteractionRequest >&   xRequest         ) override;
 
         // css.frame.XUntitledNumbers
         virtual ::sal_Int32 leaseNumber( const cpo::uno::Reference< cpo::uno::XInterface >& xComponent ) override;

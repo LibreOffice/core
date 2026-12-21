@@ -34,7 +34,7 @@ namespace com::sun::star::container { class XNameContainer; }
 namespace com::sun::star::frame { class XModel; }
 namespace com::sun::star::io { class XInputStreamProvider; }
 namespace com::sun::star::script { class XStorageBasedLibraryContainer; }
-namespace com::sun::star::task { class XStatusIndicator; }
+namespace cpo::task { class XStatusIndicator; }
 namespace cpo::uno { template <class E> class Sequence; }
 namespace cpo::uno { template <class interface_type> class Reference; }
 
@@ -453,7 +453,7 @@ namespace basctl
                 <code>isApplication</code> returns <FALSE/>
         */
         void        saveDocument(
-                        const cpo::uno::Reference< css::task::XStatusIndicator >& _rxStatusIndicator
+                        const cpo::uno::Reference< cpo::task::XStatusIndicator >& _rxStatusIndicator
                     ) const;
 
         /// returns the location of a library given by name

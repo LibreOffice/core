@@ -27,10 +27,6 @@
 
 namespace com::sun::star
 {
-    namespace task
-    {
-        class XInteractionHandler;
-    }
     namespace io
     {
         class XStream;
@@ -47,6 +43,7 @@ namespace com::sun::star
         struct PropertyValue;
     }
 }
+namespace cpo::task { class XInteractionHandler; }
 
 namespace utl
 {
@@ -78,7 +75,7 @@ public:
     static UcbLockBytesRef  CreateLockBytes( const cpo::uno::Reference < css::ucb::XContent >& xContent,
                                             const cpo::uno::Sequence < css::beans::PropertyValue >& rProps,
                                             StreamMode eMode,
-                                            const cpo::uno::Reference < css::task::XInteractionHandler >& xInter );
+                                            const cpo::uno::Reference < cpo::task::XInteractionHandler >& xInter );
 
     static UcbLockBytesRef  CreateInputLockBytes( const cpo::uno::Reference < css::io::XInputStream >& xContent );
     static UcbLockBytesRef  CreateLockBytes( const cpo::uno::Reference < css::io::XStream >& xContent );

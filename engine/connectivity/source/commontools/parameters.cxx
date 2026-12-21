@@ -27,7 +27,7 @@
 #include <com/sun/star/sdb/XParametersSupplier.hpp>
 #include <com/sun/star/sdb/ParametersRequest.hpp>
 #include <com/sun/star/sdbc/SQLException.hpp>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 
 #include <connectivity/dbtools.hxx>
 #include <connectivity/filtermanager.hxx>
@@ -48,7 +48,7 @@ using namespace cpo::uno;
     using namespace ::com::sun::star::sdbc;
     using namespace ::com::sun::star::sdbcx;
     using namespace ::com::sun::star::beans;
-    using namespace ::com::sun::star::task;
+    using namespace ::cpo::task;
     using namespace ::com::sun::star::form;
     using namespace ::com::sun::star::container;
 

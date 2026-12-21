@@ -30,8 +30,8 @@
 // include uno interfaces
 #include <com/sun/star/lang/XServiceInfo.hpp>
 #include <com/sun/star/lang/XInitialization.hpp>
-#include <com/sun/star/task/XStatusIndicatorFactory.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicatorFactory.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 #include <com/sun/star/awt/XWindow.hpp>
 #include <com/sun/star/frame/XFrame.hpp>
 #include <com/sun/star/util/XUpdatable.hpp>
@@ -57,7 +57,7 @@ struct IndicatorInfo
 
         /** @short  points to the indicator child, where we hold its states
                     alive here. */
-        cpo::uno::Reference< css::task::XStatusIndicator > m_xIndicator;
+        cpo::uno::Reference< cpo::task::XStatusIndicator > m_xIndicator;
 
         /** @short  the last set text for this indicator */
         OUString m_sText;
@@ -79,7 +79,7 @@ struct IndicatorInfo
             @param  nRange
                     the max range for this indicator.
          */
-        IndicatorInfo(const cpo::uno::Reference< css::task::XStatusIndicator >& xIndicator,
+        IndicatorInfo(const cpo::uno::Reference< cpo::task::XStatusIndicator >& xIndicator,
                       const OUString&                                    sText    )
         {
             m_xIndicator = xIndicator;
@@ -93,7 +93,7 @@ struct IndicatorInfo
                     are not interesting then. Because more than one child
                     indicator can use the same values...
          */
-        bool operator==(const cpo::uno::Reference< css::task::XStatusIndicator >& xIndicator) const
+        bool operator==(const cpo::uno::Reference< cpo::task::XStatusIndicator >& xIndicator) const
         {
             return (m_xIndicator == xIndicator);
         }
@@ -120,7 +120,7 @@ typedef ::std::vector< IndicatorInfo > IndicatorStack;
 class StatusIndicatorFactory final : public  ::cppu::WeakImplHelper<
                                              css::lang::XServiceInfo
                                            , css::lang::XInitialization
-                                           , css::task::XStatusIndicatorFactory
+                                           , cpo::task::XStatusIndicatorFactory
                                            , css::util::XUpdatable >,
                                      public comphelper::COKit::ThreadJoinable
 {
@@ -136,11 +136,11 @@ class StatusIndicatorFactory final : public  ::cppu::WeakImplHelper<
         cpo::uno::Reference< cpo::uno::XComponentContext > m_xContext;
 
         /** most active indicator child, which could work with our shared indicator window only. */
-        cpo::uno::Reference< css::task::XStatusIndicator > m_xActiveChild;
+        cpo::uno::Reference< cpo::task::XStatusIndicator > m_xActiveChild;
 
         /** used to show the progress on the frame (layouted!) or
             as a plugged vcl window. */
-        cpo::uno::Reference< css::task::XStatusIndicator > m_xProgress;
+        cpo::uno::Reference< cpo::task::XStatusIndicator > m_xProgress;
 
         /** points to the frame, where we show the progress (in case
             m_xProgress points to a frame progress. */
@@ -186,31 +186,31 @@ class StatusIndicatorFactory final : public  ::cppu::WeakImplHelper<
 
         virtual cpo::uno::Sequence<OUString> getSupportedServiceNames() override
         {
-           return { u"com.sun.star.task.StatusIndicatorFactory"_ustr };
+           return { u"cpo.task.StatusIndicatorFactory"_ustr };
         }
 
         // XInitialization
         virtual void initialize(const cpo::uno::Sequence< cpo::uno::Any >& lArguments) override;
 
         // XStatusIndicatorFactory
-        virtual cpo::uno::Reference< css::task::XStatusIndicator > createStatusIndicator() override;
+        virtual cpo::uno::Reference< cpo::task::XStatusIndicator > createStatusIndicator() override;
 
         // XUpdatable
         virtual void update() override;
 
         // similar (XStatusIndicator)
-        void start(const cpo::uno::Reference< css::task::XStatusIndicator >& xChild,
+        void start(const cpo::uno::Reference< cpo::task::XStatusIndicator >& xChild,
                            const OUString&                                    sText ,
                                  sal_Int32                                           nRange);
 
-        void reset(const cpo::uno::Reference< css::task::XStatusIndicator >& xChild);
+        void reset(const cpo::uno::Reference< cpo::task::XStatusIndicator >& xChild);
 
-        void end(const cpo::uno::Reference< css::task::XStatusIndicator >& xChild);
+        void end(const cpo::uno::Reference< cpo::task::XStatusIndicator >& xChild);
 
-        void setText(const cpo::uno::Reference< css::task::XStatusIndicator >& xChild,
+        void setText(const cpo::uno::Reference< cpo::task::XStatusIndicator >& xChild,
                                       const OUString&                                    sText );
 
-        void setValue(const cpo::uno::Reference< css::task::XStatusIndicator >& xChild,
+        void setValue(const cpo::uno::Reference< cpo::task::XStatusIndicator >& xChild,
                                              sal_Int32                                           nValue);
 
         // comphelper::COKit::ThreadJoinable

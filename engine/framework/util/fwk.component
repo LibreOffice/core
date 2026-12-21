@@ -68,8 +68,8 @@
   <implementation name="com.sun.star.comp.framework.JobExecutor"
       constructor="com_sun_star_comp_framework_JobExecutor_get_implementation"
       single-instance="true">
-    <service name="com.sun.star.task.JobExecutor"/>
-    <singleton name="com.sun.star.task.theJobExecutor"/>
+    <service name="cpo.task.JobExecutor"/>
+    <singleton name="cpo.task.theJobExecutor"/>
   </implementation>
   <implementation name="com.sun.star.comp.framework.LangSelectionStatusbarController"
       constructor="com_sun_star_comp_framework_LangSelectionStatusbarController_get_implementation">
@@ -147,7 +147,7 @@
   </implementation>
   <implementation name="com.sun.star.comp.framework.StatusIndicatorFactory"
       constructor="com_sun_star_comp_framework_StatusIndicatorFactory_get_implementation">
-    <service name="com.sun.star.task.StatusIndicatorFactory"/>
+    <service name="cpo.task.StatusIndicatorFactory"/>
   </implementation>
   <implementation name="com.sun.star.comp.framework.TaskCreator"
       constructor="com_sun_star_comp_framework_TaskCreator_get_implementation"
@@ -296,11 +296,11 @@
   </implementation>
   <implementation name="com.sun.star.comp.framework.HelpOnStartup"
     constructor="framework_HelpOnStartup_get_implementation">
-    <service name="com.sun.star.task.Job"/>
+    <service name="cpo.task.Job"/>
   </implementation>
   <implementation name="com.sun.star.comp.framework.ShellJob"
     constructor="framework_ShellJob_get_implementation">
-    <service name="com.sun.star.task.Job"/>
+    <service name="cpo.task.Job"/>
   </implementation>
   <implementation name="com.sun.star.comp.framework.SystemExecute"
     constructor="framework_SystemExecute_get_implementation">

@@ -34,7 +34,7 @@
 
 using namespace ::com::sun::star;
 using namespace ::cpo::uno;
-using namespace ::com::sun::star::task;
+using namespace ::cpo::task;
 
 SdCGMFilter::SdCGMFilter( SfxMedium& rMedium, ::sd::DrawDocShell& rDocShell ) :
     SdFilter( rMedium, rDocShell )
@@ -96,7 +96,7 @@ extern "C" SAL_DLLPUBLIC_EXPORT bool TestImportCGM(SvStream &rStream)
     ::sd::DrawDocShellRef xDocShRef = new ::sd::DrawDocShell(SfxObjectCreateMode::EMBEDDED, false, DocumentType::Impress);
 
     xDocShRef->GetDoc()->EnableUndo(false);
-    bool bRet = ImportCGM(rStream, xDocShRef->GetModel(), cpo::uno::Reference<css::task::XStatusIndicator>()) == 0;
+    bool bRet = ImportCGM(rStream, xDocShRef->GetModel(), cpo::uno::Reference<cpo::task::XStatusIndicator>()) == 0;
 
     xDocShRef->DoClose();
 

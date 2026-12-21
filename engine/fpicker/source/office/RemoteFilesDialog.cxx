@@ -14,8 +14,8 @@
 #include <fpicker/strings.hrc>
 #include <strings.hrc>
 #include <comphelper/docpasswordrequest.hxx>
-#include <com/sun/star/task/InteractionHandler.hpp>
-#include <com/sun/star/task/PasswordContainer.hpp>
+#include <cpo/task/InteractionHandler.hpp>
+#include <cpo/task/PasswordContainer.hpp>
 #include <svtools/PlaceEditDialog.hxx>
 #include <tools/debug.hxx>
 #include <unotools/ucbhelper.hxx>
@@ -24,7 +24,7 @@
 
 using namespace ::svt;
 using namespace css::beans;
-using namespace css::task;
+using namespace cpo::task;
 using namespace ::cpo::uno;
 using namespace ::cpo::uno;
 

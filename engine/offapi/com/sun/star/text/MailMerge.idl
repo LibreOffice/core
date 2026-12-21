@@ -27,7 +27,7 @@ published service MailMerge
 {
     /** interface to execute the mail merge action.
 
-        <p>The com::sun::star::task::XJob::execute()
+        <p>The cpo::task::XJob::execute()
         method of the interface accepts exactly the same properties
         as provided by this service in its argument sequence.</p>
 
@@ -37,7 +37,7 @@ published service MailMerge
         The value of the property in this service will remain unchanged
         by that.</p>
      */
-    interface com::sun::star::task::XJob;
+    interface cpo::task::XJob;
 
     /** interface to cancel the current mail merge job.
      */

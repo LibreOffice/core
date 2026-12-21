@@ -21,11 +21,11 @@
 #define INCLUDED_UCBHELPER_INTERACTIONREQUEST_HXX
 
 #include <config_options.h>
-#include <com/sun/star/task/XInteractionRequest.hpp>
-#include <com/sun/star/task/XInteractionAbort.hpp>
-#include <com/sun/star/task/XInteractionRetry.hpp>
-#include <com/sun/star/task/XInteractionApprove.hpp>
-#include <com/sun/star/task/XInteractionDisapprove.hpp>
+#include <cpo/task/XInteractionRequest.hpp>
+#include <cpo/task/XInteractionAbort.hpp>
+#include <cpo/task/XInteractionRetry.hpp>
+#include <cpo/task/XInteractionApprove.hpp>
+#include <cpo/task/XInteractionDisapprove.hpp>
 #include <com/sun/star/ucb/XInteractionReplaceExistingData.hpp>
 #include <com/sun/star/ucb/XInteractionSupplyAuthentication2.hpp>
 #include <cppuhelper/implbase.hxx>
@@ -61,7 +61,7 @@ struct InteractionRequest_Impl;
   * like authentication requests.
   */
 class UCBHELPER_DLLPUBLIC InteractionRequest :
-                           public cppu::WeakImplHelper<css::task::XInteractionRequest>
+                           public cppu::WeakImplHelper<cpo::task::XInteractionRequest>
 {
     std::unique_ptr<InteractionRequest_Impl> m_pImpl;
 
@@ -85,12 +85,12 @@ public:
       * @param rContinuations contains the possible continuations.
       */
     void setContinuations(
-        const cpo::uno::Sequence< cpo::uno::Reference< css::task::XInteractionContinuation > > & rContinuations );
+        const cpo::uno::Sequence< cpo::uno::Reference< cpo::task::XInteractionContinuation > > & rContinuations );
 
     // XInteractionRequest
     virtual cpo::uno::Any
     getRequest() override;
-    virtual cpo::uno::Sequence< cpo::uno::Reference< css::task::XInteractionContinuation > >
+    virtual cpo::uno::Sequence< cpo::uno::Reference< cpo::task::XInteractionContinuation > >
     getContinuations() override;
 
     // Non-interface methods.
@@ -149,7 +149,7 @@ public:
 
 
 using InteractionAbort_BASE = cppu::ImplInheritanceHelper<InteractionContinuation,
-                                                          css::task::XInteractionAbort>;
+                                                          cpo::task::XInteractionAbort>;
 /**
   * This class implements a standard interaction continuation, namely the
   * interface XInteractionAbort. Instances of this class can be passed
@@ -168,7 +168,7 @@ public:
 
 
 using InteractionRetry_BASE = cppu::ImplInheritanceHelper<InteractionContinuation,
-                                                          css::task::XInteractionRetry>;
+                                                          cpo::task::XInteractionRetry>;
 /**
   * This class implements a standard interaction continuation, namely the
   * interface XInteractionRetry. Instances of this class can be passed
@@ -187,7 +187,7 @@ public:
 
 
 using InteractionApprove_BASE = cppu::ImplInheritanceHelper<InteractionContinuation,
-                                                            css::task::XInteractionApprove>;
+                                                            cpo::task::XInteractionApprove>;
 /**
   * This class implements a standard interaction continuation, namely the
   * interface XInteractionApprove. Instances of this class can be passed
@@ -206,7 +206,7 @@ public:
 
 
 using InteractionDisapprove_BASE = cppu::ImplInheritanceHelper<InteractionContinuation,
-                                                               css::task::XInteractionDisapprove>;
+                                                               cpo::task::XInteractionDisapprove>;
 /**
   * This class implements a standard interaction continuation, namely the
   * interface XInteractionDisapprove. Instances of this class can be passed

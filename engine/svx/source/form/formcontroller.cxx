@@ -55,7 +55,7 @@
 #include <com/sun/star/sdb/SQLFilterOperator.hpp>
 #include <com/sun/star/sdb/XInteractionSupplyParameters.hpp>
 #include <com/sun/star/sdbc/ColumnValue.hpp>
-#include <com/sun/star/task/InteractionHandler.hpp>
+#include <cpo/task/InteractionHandler.hpp>
 #include <com/sun/star/form/runtime/FormOperations.hpp>
 #include <com/sun/star/form/runtime/FormFeature.hpp>
 #include <com/sun/star/container/XContainer.hpp>
@@ -183,12 +183,12 @@ namespace svxform
     using ::com::sun::star::sdb::SQLErrorEvent;
     using ::com::sun::star::form::DatabaseParameterEvent;
     using ::com::sun::star::sdb::ParametersRequest;
-    using ::com::sun::star::task::XInteractionRequest;
+    using ::cpo::task::XInteractionRequest;
     using ::com::sun::star::util::URL;
     using ::com::sun::star::frame::FeatureStateEvent;
     using ::com::sun::star::form::runtime::XFormControllerContext;
-    using ::com::sun::star::task::InteractionHandler;
-    using ::com::sun::star::task::XInteractionHandler;
+    using ::cpo::task::InteractionHandler;
+    using ::cpo::task::XInteractionHandler;
     using ::com::sun::star::form::runtime::FormOperations;
     using ::com::sun::star::container::XContainer;
     using ::com::sun::star::sdbc::SQLWarning;

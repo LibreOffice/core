@@ -42,7 +42,7 @@ struct InteractionRequest_Impl
     cpo::uno::Any m_aRequest;
     cpo::uno::Sequence<
         cpo::uno::Reference<
-            css::task::XInteractionContinuation > > m_aContinuations;
+            cpo::task::XInteractionContinuation > > m_aContinuations;
 
     InteractionRequest_Impl() {}
     explicit InteractionRequest_Impl( cpo::uno::Any aRequest )

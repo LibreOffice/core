@@ -36,7 +36,7 @@
 #include <com/sun/star/sdb/XDocumentDataSource.hpp>
 #include <com/sun/star/sdbc/XConnection.hpp>
 #include <com/sun/star/sdbcx/XTablesSupplier.hpp>
-#include <com/sun/star/task/InteractionHandler.hpp>
+#include <cpo/task/InteractionHandler.hpp>
 #include <com/sun/star/uri/UriReferenceFactory.hpp>
 #include <com/sun/star/uri/VndSunStarPkgUrlReferenceFactory.hpp>
 
@@ -82,7 +82,7 @@ namespace abp
     using namespace ::com::sun::star::lang;
     using namespace ::com::sun::star::sdb;
     using namespace ::com::sun::star::sdbc;
-    using namespace ::com::sun::star::task;
+    using namespace ::cpo::task;
     using namespace ::com::sun::star::beans;
     using namespace ::com::sun::star::sdbcx;
     using namespace ::com::sun::star::container;
@@ -519,7 +519,7 @@ namespace abp
         if (!xInteractions.is())
         {
             if ( _pMessageParent )
-                ShowServiceNotAvailableError( _pMessageParent, u"com.sun.star.task.InteractionHandler", true );
+                ShowServiceNotAvailableError( _pMessageParent, u"cpo.task.InteractionHandler", true );
             return false;
         }
 

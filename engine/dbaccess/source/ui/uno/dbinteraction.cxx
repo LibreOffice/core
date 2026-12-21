@@ -22,11 +22,11 @@
 #include <osl/diagnose.h>
 #include <connectivity/dbexception.hxx>
 #include <sqlmessage.hxx>
-#include <com/sun/star/task/InteractionHandler.hpp>
-#include <com/sun/star/task/XInteractionApprove.hpp>
-#include <com/sun/star/task/XInteractionDisapprove.hpp>
-#include <com/sun/star/task/XInteractionRetry.hpp>
-#include <com/sun/star/task/XInteractionAbort.hpp>
+#include <cpo/task/InteractionHandler.hpp>
+#include <cpo/task/XInteractionApprove.hpp>
+#include <cpo/task/XInteractionDisapprove.hpp>
+#include <cpo/task/XInteractionRetry.hpp>
+#include <cpo/task/XInteractionAbort.hpp>
 #include <com/sun/star/sdb/XInteractionSupplyParameters.hpp>
 #include <com/sun/star/sdb/XInteractionDocumentSave.hpp>
 #include <sfx2/QuerySaveDocument.hxx>
@@ -55,7 +55,7 @@ namespace dbaui
 using namespace cpo::uno;
     using namespace ::com::sun::star::ucb;
     using namespace ::com::sun::star::sdb;
-    using namespace ::com::sun::star::task;
+    using namespace ::cpo::task;
     using namespace ::dbtools;
 
     // BasicInteractionHandler

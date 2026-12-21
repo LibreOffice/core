@@ -33,7 +33,7 @@
 #include <cpo/uno/Sequence.hxx>
 
 namespace com::sun::star::beans { class XPropertySet; }
-namespace com::sun::star::task { class XStatusIndicator; }
+namespace cpo::task { class XStatusIndicator; }
 namespace cpo::uno { class Any; }
 namespace cpo::uno { class XInterface; }
 
@@ -88,7 +88,7 @@ public:
     const cpo::uno::Sequence< css::beans::PropertyValue >& GetFilterData() const { return aFilterData;}
 
     // GetStatusIndicator is returning the "StatusIndicator" property of the FilterData sequence
-    cpo::uno::Reference< css::task::XStatusIndicator > GetStatusIndicator() const;
+    cpo::uno::Reference< cpo::task::XStatusIndicator > GetStatusIndicator() const;
 };
 
 #endif // INCLUDED_VCL_FILTERCONFIGITEM_HXX

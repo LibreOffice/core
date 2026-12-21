@@ -20,31 +20,31 @@
 #pragma once
 
 #include <cppuhelper/implbase.hxx>
-#include <com/sun/star/task/XInteractionHandler.hpp>
+#include <cpo/task/XInteractionHandler.hpp>
 
 namespace dbaui
 {
 
     // OFilePickerInteractionHandler
-    typedef ::cppu::WeakImplHelper<   css::task::XInteractionHandler
+    typedef ::cppu::WeakImplHelper<   cpo::task::XInteractionHandler
                                   >   OFilePickerInteractionHandler_Base;
 
     /** an InteractionHandler implementation which extends another handler with some customizability
     */
     class OFilePickerInteractionHandler final : public OFilePickerInteractionHandler_Base
     {
-        cpo::uno::Reference< css::task::XInteractionHandler >
+        cpo::uno::Reference< cpo::task::XInteractionHandler >
                     m_xMaster;      // our master handler
         bool        m_bDoesNotExist;
 
     public:
-        explicit OFilePickerInteractionHandler( const cpo::uno::Reference< css::task::XInteractionHandler >& _rxMaster );
+        explicit OFilePickerInteractionHandler( const cpo::uno::Reference< cpo::task::XInteractionHandler >& _rxMaster );
 
         bool isDoesNotExist() const { return m_bDoesNotExist; }
 
     private:
         // XInteractionHandler
-        virtual void handle( const cpo::uno::Reference< css::task::XInteractionRequest >& _rxRequest ) override;
+        virtual void handle( const cpo::uno::Reference< cpo::task::XInteractionRequest >& _rxRequest ) override;
 
         virtual ~OFilePickerInteractionHandler() override;
     };

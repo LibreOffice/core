@@ -16,7 +16,7 @@
 #include <com/sun/star/document/XFilter.hpp>
 #include <com/sun/star/document/XExporter.hpp>
 #include <com/sun/star/lang/XServiceInfo.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 
 namespace cpo::uno { class XComponentContext; }
 
@@ -34,7 +34,7 @@ class EPUBExportFilter
 {
     cpo::uno::Reference<cpo::uno::XComponentContext> mxContext;
     cpo::uno::Reference<css::lang::XComponent> mxSourceDocument;
-    cpo::uno::Reference<css::task::XStatusIndicator> mxStatusIndicator;
+    cpo::uno::Reference<cpo::task::XStatusIndicator> mxStatusIndicator;
 
 public:
     EPUBExportFilter(cpo::uno::Reference<cpo::uno::XComponentContext> xContext);

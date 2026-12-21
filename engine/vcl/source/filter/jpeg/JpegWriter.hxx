@@ -25,7 +25,7 @@
 
 #include <cpo/uno/Sequence.h>
 #include <com/sun/star/beans/PropertyValue.hpp>
-#include <com/sun/star/task/XStatusIndicator.hpp>
+#include <cpo/task/XStatusIndicator.hpp>
 
 class JPEGWriter final
 {
@@ -39,7 +39,7 @@ class JPEGWriter final
 
     bool*               mpExpWasGrey;
 
-    cpo::uno::Reference< css::task::XStatusIndicator > mxStatusIndicator;
+    cpo::uno::Reference< cpo::task::XStatusIndicator > mxStatusIndicator;
 
 public:
     JPEGWriter( SvStream& rStream,
