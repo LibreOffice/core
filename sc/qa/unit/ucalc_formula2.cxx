@@ -170,6 +170,7 @@ protected:
     template <size_t DataSize, size_t FormulaSize, int Type>
     void runTestHorizontalMATCH(ScDocument* pDoc, const char* aData[DataSize],
                                 const StrStrCheck aChecks[FormulaSize]);
+    void insertSortedLookupData(ScDocument* pDoc);
 
     void checkMalformedFormula(const ScAddress& rPosition, const OUString& rFormula,
                                FormulaGrammar::Grammar eGrammar,
@@ -5343,6 +5344,167 @@ CPPUNIT_TEST_FIXTURE(TestFormula2, testXMatchEmptyCell)
                                  m_pDoc->GetValue(ScAddress(0, 5, 0)));
     CPPUNIT_ASSERT_EQUAL_MESSAGE("XMATCH empty from a matrix", 4.0,
                                  m_pDoc->GetValue(ScAddress(0, 6, 0)));
+
+    m_pDoc->DeleteTab(0);
+}
+
+// Sorted rows and columns for the binary search modes of XMATCH and XLOOKUP.
+void TestFormula2::insertSortedLookupData(ScDocument* pDoc)
+{
+    insertRangeData(pDoc, ScAddress(5, 8, 0),
+                    { { "a", "b", "c", "d" }, // F9:I9, ascending
+                      { "10", "20", "30", "40" }, // F10:I10
+                      { "4", "3", "2", "1" }, // F11:I11, descending
+                      { "d", "c", "b", "a" }, // F12:I12, descending
+                      { "1", "2", "3", "4" } }); // F13:I13, ascending
+    // C20:C23 and D20:D23 ascending, E20:E23 descending
+    insertRangeData(pDoc, ScAddress(2, 19, 0),
+                    { { "a", "1", "4" }, { "b", "2", "3" }, { "c", "3", "2" }, { "d", "4", "1" } });
+}
+
+namespace
+{
+// Enters the formulas in column A and lists every one with another result than expected.
+void checkFormulaCases(ScDocument& rDoc, std::initializer_list<StrStrCheck> aCases)
+{
+    OUStringBuffer aWrong;
+    SCROW nRow = 0;
+    for (const StrStrCheck& rCase : aCases)
+    {
+        const ScAddress aPos(0, nRow++, 0);
+        const OUString aFormula = OUString::createFromAscii(rCase.pVal);
+        rDoc.SetFormula(aPos, aFormula, formula::FormulaGrammar::GRAM_NATIVE_UI);
+        const OUString aResult = rDoc.GetString(aPos);
+        if (!aResult.equalsAscii(rCase.pRes))
+            aWrong.append(aFormula + " gives " + aResult + ", not "
+                          + OUString::createFromAscii(rCase.pRes) + "\n");
+    }
+    CPPUNIT_ASSERT_EQUAL(OUString(), aWrong.makeStringAndClear());
+}
+}
+
+#if !defined(_WIN32) //FIXME
+CPPUNIT_TEST_FIXTURE(TestFormula2, testBinaryXMatchXLookup)
+{
+    sc::AutoCalcSwitch aACSwitch(*m_pDoc, true);
+    m_pDoc->InsertTab(0, u"Test"_ustr);
+    insertSortedLookupData(m_pDoc);
+
+    checkFormulaCases(*m_pDoc,
+                      { // exact match in a row, in the first, a middle and the last cell
+                        { "=XMATCH(\"a\";F9:I9;0;2)", "1" },
+                        { "=XMATCH(\"c\";F9:I9;0;2)", "3" },
+                        { "=XMATCH(\"d\";F9:I9;0;2)", "4" },
+                        { "=XMATCH(\"z\";F9:I9;0;2)", "#N/A" },
+                        { "=XMATCH(1;F13:I13;0;2)", "1" },
+                        { "=XMATCH(3;F13:I13;0;2)", "3" },
+                        { "=XMATCH(4;F13:I13;0;2)", "4" },
+                        { "=XMATCH(5;F13:I13;0;2)", "#N/A" },
+                        { "=XMATCH(\"d\";F12:I12;0;-2)", "1" },
+                        { "=XMATCH(\"c\";F12:I12;0;-2)", "2" },
+                        { "=XMATCH(\"a\";F12:I12;0;-2)", "4" },
+                        { "=XMATCH(4;F11:I11;0;-2)", "1" },
+                        { "=XMATCH(2;F11:I11;0;-2)", "3" },
+                        { "=XMATCH(1;F11:I11;0;-2)", "4" },
+                        { "=XLOOKUP(\"c\";F9:I9;F10:I10;;0;2)", "30" },
+                        { "=XLOOKUP(\"c\";F12:I12;F10:I10;;0;-2)", "20" },
+                        // the row starts with empty cells
+                        { "=XMATCH(\"c\";D9:I9;0;2)", "5" },
+                        // next smaller or next larger value in a row
+                        { "=XMATCH(2.5;F13:I13;-1;2)", "2" },
+                        { "=XMATCH(2.5;F13:I13;1;2)", "3" },
+                        { "=XMATCH(0;F13:I13;1;2)", "1" },
+                        { "=XMATCH(5;F13:I13;-1;2)", "4" },
+                        { "=XMATCH(5;F13:I13;1;2)", "#N/A" },
+                        { "=XMATCH(2.5;F11:I11;-1;-2)", "3" },
+                        { "=XMATCH(2.5;F11:I11;1;-2)", "2" },
+                        { "=XMATCH(5;F11:I11;-1;-2)", "1" },
+                        { "=XMATCH(0;F11:I11;1;-2)", "4" },
+                        { "=XMATCH(0;F11:I11;-1;-2)", "#N/A" },
+                        { "=XMATCH(\"bb\";F9:I9;-1;2)", "2" },
+                        { "=XMATCH(\"bb\";F9:I9;1;2)", "3" },
+                        { "=XMATCH(\"bb\";F12:I12;-1;-2)", "3" },
+                        { "=XMATCH(\"bb\";F12:I12;1;-2)", "2" },
+                        // the same in a column
+                        { "=XMATCH(\"a\";C20:C23;0;2)", "1" },
+                        { "=XMATCH(\"c\";C20:C23;0;2)", "3" },
+                        { "=XMATCH(\"d\";C20:C23;0;2)", "4" },
+                        { "=XMATCH(\"bb\";C20:C23;0;2)", "#N/A" },
+                        { "=XMATCH(\"0\";C20:C23;0;2)", "#N/A" },
+                        { "=XMATCH(\"z\";C20:C23;0;2)", "#N/A" },
+                        { "=XMATCH(2.5;D20:D23;0;2)", "#N/A" },
+                        { "=XMATCH(2;E20:E23;0;-2)", "3" },
+                        { "=XMATCH(2.5;E20:E23;0;-2)", "#N/A" },
+                        { "=XMATCH(\"bb\";C20:C23;-1;2)", "2" },
+                        { "=XMATCH(\"bb\";C20:C23;1;2)", "3" },
+                        { "=XMATCH(0;D20:D23;-1;2)", "#N/A" },
+                        { "=XMATCH(0;D20:D23;1;2)", "1" },
+                        { "=XMATCH(5;D20:D23;-1;2)", "4" },
+                        { "=XMATCH(5;D20:D23;1;2)", "#N/A" },
+                        { "=XMATCH(2.5;E20:E23;-1;-2)", "3" },
+                        { "=XMATCH(2.5;E20:E23;1;-2)", "2" },
+                        { "=XMATCH(\"c\";C20:C26;0;2)", "3" },
+                        { "=XMATCH(K9;C20:C23;0;2)", "#N/A" },
+                        { "=XLOOKUP(\"c\";C20:C23;D20:D23;;0;2)", "3" },
+                        { "=XLOOKUP(\"bb\";C20:C23;D20:D23;\"none\";0;2)", "none" } });
+
+    m_pDoc->DeleteTab(0);
+}
+#endif
+
+CPPUNIT_TEST_FIXTURE(TestFormula2, testBinaryLookupEqualCells)
+{
+    sc::AutoCalcSwitch aACSwitch(*m_pDoc, true);
+    m_pDoc->InsertTab(0, u"Test"_ustr);
+    insertRangeData(m_pDoc, ScAddress(4, 14, 0), { { "1", "2", "2", "2", "3" } }); // E15:I15
+    insertRangeData(m_pDoc, ScAddress(4, 16, 0), { { "3", "2", "2", "2", "1" } }); // E17:I17
+    insertRangeData(m_pDoc, ScAddress(1, 19, 0),
+                    { { "1" }, { "2" }, { "2" }, { "2" }, { "3" } }); // B20:B24
+
+    // Of equal cells the first one is the hit in ascending data and the last one in
+    // descending data.
+    checkFormulaCases(*m_pDoc, { { "=XMATCH(2;E15:I15;0;2)", "2" },
+                                 { "=XMATCH(2;E15:I15;-1;2)", "2" },
+                                 { "=XMATCH(2;E15:I15;1;2)", "2" },
+                                 { "=XMATCH(2.5;E15:I15;-1;2)", "4" },
+                                 { "=XMATCH(1.5;E15:I15;1;2)", "2" },
+                                 { "=XMATCH(2;B20:B24;0;2)", "2" },
+                                 { "=XMATCH(2;E17:I17;0;-2)", "4" },
+                                 { "=XMATCH(2;E17:I17;-1;-2)", "4" } });
+
+    m_pDoc->DeleteTab(0);
+}
+
+CPPUNIT_TEST_FIXTURE(TestFormula2, testHorizontalBinaryLookupNotFound)
+{
+    sc::AutoCalcSwitch aACSwitch(*m_pDoc, true);
+    m_pDoc->InsertTab(0, u"Test"_ustr);
+    insertSortedLookupData(m_pDoc);
+
+    checkFormulaCases(*m_pDoc, { { "=XMATCH(\"bb\";F9:I9;0;2)", "#N/A" },
+                                 { "=XMATCH(\"0\";F9:I9;0;2)", "#N/A" },
+                                 { "=XMATCH(2.5;F13:I13;0;2)", "#N/A" },
+                                 { "=XMATCH(0;F13:I13;0;2)", "#N/A" },
+                                 { "=XMATCH(\"bb\";F12:I12;0;-2)", "#N/A" },
+                                 { "=XMATCH(2.5;F11:I11;0;-2)", "#N/A" },
+                                 { "=XLOOKUP(\"bb\";F9:I9;F10:I10;\"none\";0;2)", "none" } });
+
+    m_pDoc->DeleteTab(0);
+}
+
+CPPUNIT_TEST_FIXTURE(TestFormula2, testHorizontalBinaryLookupNoBestFit)
+{
+    sc::AutoCalcSwitch aACSwitch(*m_pDoc, true);
+    m_pDoc->InsertTab(0, u"Test"_ustr);
+    insertSortedLookupData(m_pDoc);
+
+    // Nothing is smaller than the first cell of an ascending row, and nothing is larger than
+    // the first cell of a descending one.
+    checkFormulaCases(*m_pDoc, { { "=XMATCH(0;F13:I13;-1;2)", "#N/A" },
+                                 { "=XMATCH(\"0\";F9:I9;-1;2)", "#N/A" },
+                                 { "=XLOOKUP(0;F13:I13;F10:I10;\"none\";-1;2)", "none" },
+                                 { "=XMATCH(5;F11:I11;1;-2)", "#N/A" },
+                                 { "=XMATCH(\"z\";F12:I12;1;-2)", "#N/A" } });
 
     m_pDoc->DeleteTab(0);
 }
