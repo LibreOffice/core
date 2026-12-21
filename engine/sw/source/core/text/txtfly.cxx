@@ -1447,7 +1447,6 @@ SwRect SwTextFly::AnchoredObjToRect( const SwAnchoredObject* pAnchoredObj,
 
     // so the line may grow up to the lower edge of the frame
     SetNextTop( aRectFnSet.GetBottom(aFly) );
-    SwAnchoredObjList::size_type nFlyPos = GetPos( pAnchoredObj );
 
     // LEFT and RIGHT, we grow the rectangle.
     // We have some problems, when several frames are to be seen.
@@ -1462,16 +1461,19 @@ SwRect SwTextFly::AnchoredObjToRect( const SwAnchoredObject* pAnchoredObj,
     {
         case css::text::WrapTextMode_LEFT :
         {
+            SwAnchoredObjList::size_type nFlyPos = GetPos( pAnchoredObj );
             CalcRightMargin( aFly, nFlyPos, rLine );
             break;
         }
         case css::text::WrapTextMode_RIGHT :
         {
+            SwAnchoredObjList::size_type nFlyPos = GetPos( pAnchoredObj );
             CalcLeftMargin( aFly, nFlyPos, rLine );
             break;
         }
         case css::text::WrapTextMode_NONE :
         {
+            SwAnchoredObjList::size_type nFlyPos = GetPos( pAnchoredObj );
             CalcRightMargin( aFly, nFlyPos, rLine );
             CalcLeftMargin( aFly, nFlyPos, rLine );
             break;
