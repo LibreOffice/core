@@ -223,19 +223,13 @@ Reference<XAccessible > SAL_CALL  AccessibleCell::getAccessibleAtPoint ( const c
     sal_Int64 nChildCount = getAccessibleChildCount ();
     for (sal_Int64 i = 0; i < nChildCount; ++i)
     {
-        Reference<XAccessible> xChild (getAccessibleChild (i));
-        if (xChild.is())
+        rtl::Reference<comphelper::OAccessible> pChild = GetAccessibleChild(i);
+        if (pChild.is())
         {
-            Reference<XAccessibleComponent> xChildComponent (xChild->getAccessibleContext(), uno::UNO_QUERY);
-            if (xChildComponent.is())
-            {
-                awt::Rectangle aBBox (xChildComponent->getBounds());
-                if ( (aPoint.X >= aBBox.X)
-                    && (aPoint.Y >= aBBox.Y)
-                    && (aPoint.X < aBBox.X+aBBox.Width)
-                    && (aPoint.Y < aBBox.Y+aBBox.Height) )
-                    return xChild;
-            }
+            awt::Rectangle aBBox(pChild->getBounds());
+            if ((aPoint.X >= aBBox.X) && (aPoint.Y >= aBBox.Y) && (aPoint.X < aBBox.X + aBBox.Width)
+                && (aPoint.Y < aBBox.Y + aBBox.Height))
+                return pChild;
         }
     }
 
