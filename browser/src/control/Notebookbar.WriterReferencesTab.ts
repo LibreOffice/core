@@ -94,6 +94,10 @@ class WriterReferencesTab implements NotebookbarTab {
 				id: 'reference-footnote',
 				name: _('Footnote/Endnote'),
 				accessibility: { focusBack: false, combination: 'F', de: 'U' },
+				more: {
+					command: '.uno:FootnoteDialog',
+					accessibility: { focusBack: false, combination: 'H', de: 'I' },
+				},
 				children: [
 					{
 						id: 'references-insert-foot-note',
@@ -103,43 +107,16 @@ class WriterReferencesTab implements NotebookbarTab {
 						accessibility: { focusBack: true, combination: 'F', de: 'U' },
 					} as ToolItemWidgetJSON,
 					{
-						type: 'container',
-						children: [
-							{
-								type: 'toolbox',
-								children: [
-									{
-										id: 'references-insert-end-note',
-										type: 'toolitem',
-										text: _UNO('.uno:InsertEndnote', 'text'),
-										command: '.uno:InsertEndnote',
-										accessibility: {
-											focusBack: true,
-											combination: 'E',
-											de: 'E',
-										},
-									} as ToolItemWidgetJSON,
-								],
-							},
-							{
-								type: 'toolbox',
-								children: [
-									{
-										id: 'references-foot-note-dialog',
-										type: 'toolitem',
-										text: _UNO('.uno:FootnoteDialog', 'text'),
-										command: '.uno:FootnoteDialog',
-										accessibility: {
-											focusBack: false,
-											combination: 'H',
-											de: 'I',
-										},
-									} as ToolItemWidgetJSON,
-								],
-							},
-						],
-						vertical: 'true',
-					},
+						id: 'references-insert-end-note',
+						type: 'bigtoolitem',
+						text: _UNO('.uno:InsertEndnote', 'text'),
+						command: '.uno:InsertEndnote',
+						accessibility: {
+							focusBack: true,
+							combination: 'E',
+							de: 'E',
+						},
+					} as ToolItemWidgetJSON,
 				],
 			} as OverflowGroupWidgetJSON,
 			{
@@ -148,42 +125,34 @@ class WriterReferencesTab implements NotebookbarTab {
 				orientation: 'vertical',
 			},
 			{
-				type: 'container',
+				type: 'overflowgroup',
+				id: 'reference-reference',
+				name: _('Reference'),
+				accessibility: { focusBack: false, combination: 'IB', de: null },
 				children: [
 					{
-						type: 'toolbox',
-						children: [
-							{
-								id: 'references-insert-bookmark',
-								type: 'toolitem',
-								text: _UNO('.uno:InsertBookmark', 'text'),
-								command: '.uno:InsertBookmark',
-								accessibility: {
-									focusBack: false,
-									combination: 'IB',
-									de: null,
-								},
-							} as ToolItemWidgetJSON,
-						],
-					},
+						id: 'references-insert-bookmark',
+						type: 'bigtoolitem',
+						text: _UNO('.uno:InsertBookmark', 'text'),
+						command: '.uno:InsertBookmark',
+						accessibility: {
+							focusBack: false,
+							combination: 'IB',
+							de: null,
+						},
+					} as ToolItemWidgetJSON,
 					{
-						type: 'toolbox',
-						children: [
-							{
-								id: 'references-insert-reference-field',
-								type: 'toolitem',
-								text: _UNO('.uno:InsertReferenceField', 'text'),
-								command: '.uno:InsertReferenceField',
-								accessibility: {
-									focusBack: false,
-									combination: 'IR',
-									de: null,
-								},
-							} as ToolItemWidgetJSON,
-						],
-					},
+						id: 'references-insert-reference-field',
+						type: 'bigtoolitem',
+						text: _UNO('.uno:InsertReferenceField', 'text'),
+						command: '.uno:InsertReferenceField',
+						accessibility: {
+							focusBack: false,
+							combination: 'IR',
+							de: null,
+						},
+					} as ToolItemWidgetJSON,
 				],
-				vertical: 'true',
 			},
 			{
 				type: 'separator',
