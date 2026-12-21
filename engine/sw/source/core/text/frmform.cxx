@@ -678,6 +678,9 @@ void SwTextFrame::AdjustFollow_( SwTextFormatter &rLine,
                 return;
             }
 
+            if (GetFollow()->IsDeleteForbidden())
+                return;
+
             JoinFrame();
         }
     }
