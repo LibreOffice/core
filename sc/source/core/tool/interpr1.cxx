@@ -11390,13 +11390,18 @@ void ScInterpreter::ScLet()
     std::vector<OUString> aParams;
     std::vector<FormulaConstTokenRef> aArgs;
 
+    // An error in a binding is stored in its token and should propagate only
+    // if a later expression uses that binding.
     // calculate the first subformula with no bindings
     {
         FormulaCallableRef pFunc = new ScFormulaFunction(*this, aParams, 0, *pArr,
                                                          pJump[1], pJump[2]);
+        FormulaError nOldGlobalError = nGlobalError;
+        nGlobalError = FormulaError::NONE;
         ScCall(pFunc, aArgs);
 
         aArgs.push_back(PopToken());
+        nGlobalError = nOldGlobalError;
         // the param name is on the stack
         aParams.push_back(GetString().getString());
     }
@@ -11407,9 +11412,12 @@ void ScInterpreter::ScLet()
         // calculate each subformula with the bindings created before it
         FormulaCallableRef pFunc = new ScFormulaFunction(*this, aParams, aParams.size(),
                                                          *pArr, pJump[nJump], pJump[nJump + 1]);
+        FormulaError nOldGlobalError = nGlobalError;
+        nGlobalError = FormulaError::NONE;
         ScCall(pFunc, aArgs);
 
         aArgs.push_back(PopToken());
+        nGlobalError = nOldGlobalError;
         // the param name is one jump before the current one
         const FormulaStringNameToken* pToken = GetStringNameToken(pCode[pJump[nJump - 1] + 1]);
         if (pToken)
