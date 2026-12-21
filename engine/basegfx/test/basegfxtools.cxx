@@ -26,8 +26,11 @@
 #include <basegfx/matrix/b2dhommatrixtools.hxx>
 #include <basegfx/numeric/ftools.hxx>
 #include <basegfx/range/b2drange.hxx>
+#include <rtl/string.hxx>
 
+#include <algorithm>
 #include <cmath>
+#include <limits>
 
 using namespace ::basegfx;
 
@@ -156,6 +159,118 @@ public:
 };
 
 CPPUNIT_TEST_SUITE_REGISTRATION(basegfxtools::EllipticalGradientTest);
+
+class NormalizeToRangeTest : public CppUnit::TestFixture
+{
+};
+
+CPPUNIT_TEST_FIXTURE(NormalizeToRangeTest, testNormalizeToRangeInRange)
+{
+    CPPUNIT_ASSERT_EQUAL(0.5, normalizeToRange(0.5, 1.0));
+    CPPUNIT_ASSERT_EQUAL(359.5, normalizeToRange(359.5, 360.0));
+    CPPUNIT_ASSERT_EQUAL(std::numeric_limits<double>::denorm_min(),
+                         normalizeToRange(std::numeric_limits<double>::denorm_min(), 1.0));
+    CPPUNIT_ASSERT_EQUAL(std::nextafter(1.0, 0.0), normalizeToRange(std::nextafter(1.0, 0.0), 1.0));
+    CPPUNIT_ASSERT_EQUAL(std::nextafter(2 * M_PI, 0.0),
+                         normalizeToRange(std::nextafter(2 * M_PI, 0.0), 2 * M_PI));
+}
+
+CPPUNIT_TEST_FIXTURE(NormalizeToRangeTest, testNormalizeToRangeOutOfRange)
+{
+    CPPUNIT_ASSERT_EQUAL(0.5, normalizeToRange(-0.5, 1.0));
+    CPPUNIT_ASSERT_EQUAL(0.5, normalizeToRange(3.5, 1.0));
+    CPPUNIT_ASSERT_EQUAL(0.5, normalizeToRange(-3.5, 1.0));
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(0.7, normalizeToRange(-0.3, 1.0), 1e-15);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(0.3, normalizeToRange(-0.7, 1.0), 1e-15);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(0.3, normalizeToRange(3.3, 1.0), 1e-15);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(0.7, normalizeToRange(3.7, 1.0), 1e-15);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(0.7, normalizeToRange(-3.3, 1.0), 1e-15);
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(0.3, normalizeToRange(-3.7, 1.0), 1e-15);
+    CPPUNIT_ASSERT_EQUAL(270.0, normalizeToRange(-90.0, 360.0));
+    CPPUNIT_ASSERT_EQUAL(90.0, normalizeToRange(450.0, 360.0));
+    CPPUNIT_ASSERT_EQUAL(270.0, normalizeToRange(-450.0, 360.0));
+    CPPUNIT_ASSERT_EQUAL(1.5 * M_PI, normalizeToRange(-M_PI_2, 2 * M_PI));
+}
+
+CPPUNIT_TEST_FIXTURE(NormalizeToRangeTest, testNormalizeToRangeWholeTurns)
+{
+    // a power of two times the range is exact: 0.0, never -0.0
+    for (double fRange : { 1.0, 360.0, 3600.0, 2 * M_PI })
+    {
+        for (double fTurns : { -4.0, -2.0, -1.0, 0.0, 1.0, 2.0, 4.0 })
+        {
+            double fResult = normalizeToRange(fTurns * fRange, fRange);
+            OString sMsg = "fRange " + OString::number(fRange) + ", turns "
+                           + OString::number(fTurns) + ", result " + OString::number(fResult);
+            CPPUNIT_ASSERT_EQUAL_MESSAGE(sMsg.getStr(), 0.0, fResult);
+            CPPUNIT_ASSERT_MESSAGE(sMsg.getStr(), !std::signbit(fResult));
+        }
+    }
+    CPPUNIT_ASSERT(!std::signbit(normalizeToRange(-0.0, 1.0)));
+}
+
+CPPUNIT_TEST_FIXTURE(NormalizeToRangeTest, testNormalizeToRangeNearRangeEnds)
+{
+    // adding fRange rounds up to fRange
+    CPPUNIT_ASSERT_EQUAL(0.0, normalizeToRange(-1e-20, 360.0));
+    CPPUNIT_ASSERT_EQUAL(0.0, normalizeToRange(-std::numeric_limits<double>::denorm_min(), 360.0));
+    CPPUNIT_ASSERT_EQUAL(0.0, normalizeToRange(-0x1p-54, 1.0)); // a tie, to even
+    // the negative remainder nearest to 0 that stays below fRange
+    CPPUNIT_ASSERT_EQUAL(std::nextafter(1.0, 0.0), normalizeToRange(-0x1p-53, 1.0));
+    constexpr double fInf = std::numeric_limits<double>::infinity();
+    // just below -fRange
+    CPPUNIT_ASSERT_EQUAL(std::nextafter(360.0, 0.0),
+                         normalizeToRange(std::nextafter(-360.0, -fInf), 360.0));
+    CPPUNIT_ASSERT_EQUAL(std::nextafter(2 * M_PI, 0.0),
+                         normalizeToRange(std::nextafter(-2 * M_PI, -fInf), 2 * M_PI));
+    // just either side of two turns
+    CPPUNIT_ASSERT_EQUAL(std::nextafter(720.0, fInf) - 720.0,
+                         normalizeToRange(std::nextafter(720.0, fInf), 360.0));
+    CPPUNIT_ASSERT_EQUAL(std::nextafter(720.0, 0.0) - 360.0,
+                         normalizeToRange(std::nextafter(720.0, 0.0), 360.0));
+}
+
+CPPUNIT_TEST_FIXTURE(NormalizeToRangeTest, testNormalizeToRangeNearWholeTurns)
+{
+    for (double fRange : { 0.1, 1.0, 360.0, 3600.0, 2 * M_PI })
+    {
+        for (int nTurns = -1000; nTurns <= 1000; ++nTurns)
+        {
+            double fTurns = nTurns * fRange;
+            // a hair below the turns, on them, a hair above
+            for (int nSide : { -1, 0, 1 })
+            {
+                constexpr double fInf = std::numeric_limits<double>::infinity();
+                double v = nSide == 0 ? fTurns : std::nextafter(fTurns, nSide * fInf);
+                double fResult = normalizeToRange(v, fRange);
+                OString sMsg = "fRange " + OString::number(fRange) + ", turns "
+                               + OString::number(nTurns) + ", side " + OString::number(nSide)
+                               + ", result " + OString::number(fResult);
+                CPPUNIT_ASSERT_MESSAGE(sMsg.getStr(), fResult >= 0.0);
+                CPPUNIT_ASSERT_MESSAGE(sMsg.getStr(), fResult < fRange);
+                // at the start of a turn or at its end
+                CPPUNIT_ASSERT_MESSAGE(sMsg.getStr(), std::min(fResult, fRange - fResult) < 1e-6);
+            }
+        }
+    }
+}
+
+CPPUNIT_TEST_FIXTURE(NormalizeToRangeTest, testNormalizeToRangeManyTurns)
+{
+    // the exact remainder
+    CPPUNIT_ASSERT_EQUAL(16.25, normalizeToRange(0x1p40 + 0.25, 360.0));
+    CPPUNIT_ASSERT_EQUAL(5.169555510874936, normalizeToRange(12345678.9, 2 * M_PI));
+    CPPUNIT_ASSERT_EQUAL(128.0, normalizeToRange(std::numeric_limits<double>::max(), 360.0));
+    CPPUNIT_ASSERT_EQUAL(232.0, normalizeToRange(std::numeric_limits<double>::lowest(), 360.0));
+}
+
+CPPUNIT_TEST_FIXTURE(NormalizeToRangeTest, testNormalizeToRangeNotFinite)
+{
+    CPPUNIT_ASSERT(std::isnan(normalizeToRange(std::numeric_limits<double>::quiet_NaN(), 360.0)));
+    constexpr double fInf = std::numeric_limits<double>::infinity();
+    CPPUNIT_ASSERT(std::isnan(normalizeToRange(fInf, 360.0)));
+    CPPUNIT_ASSERT(std::isnan(normalizeToRange(-fInf, 360.0)));
+}
 } // namespace basegfxtools
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -17,6 +17,10 @@
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
 
+#include <sal/config.h>
+
+#include <cassert>
+
 #include <basegfx/numeric/ftools.hxx>
 
 namespace basegfx
@@ -99,34 +103,18 @@ namespace basegfx
 
     double normalizeToRange(double v, const double fRange)
     {
-        if(fRange <= 0.0)
+        assert(fRange > 0.0);
+        double fResult = std::fmod(v, fRange); // exact, sign of v
+        if (fResult < 0.0)
         {
-            // with a zero (or less) range, all normalizes to 0.0
-            return 0.0;
-        }
-
-        if(v < 0.0)
-        {
-            if(fTools::moreOrEqual(v, -fRange))
+            fResult += fRange;
+            if (fResult >= fRange)
             {
-                // in range [-fRange, 0.0[, shift one step
-                return v + fRange;
+                // a tiny negative remainder rounds up to fRange
+                fResult = 0.0;
             }
-
-            // re-calculate
-            return v - (floor(v/fRange)*fRange);
         }
-        else
-        {
-            if(fTools::less(v, fRange))
-            {
-                // already in range [0.0, fRange[, nothing to do
-                return v;
-            }
-
-            // re-calculate
-            return v - (floor(v/fRange)*fRange);
-        }
+        return fResult == 0.0 ? 0.0 : fResult; // no -0.0
     }
 } // end of namespace basegfx
 

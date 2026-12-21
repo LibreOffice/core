@@ -125,12 +125,10 @@ namespace basegfx
     }
 
     /** RotateFlyFrame3: Normalize to range defined by [0.0 ... fRange[, independent
-        if v is positive or negative.
+        if v is positive or negative. fRange must be positive.
 
         Examples:
 
-        normalizeToRange(0.5, -1.0) = 0.0
-        normalizeToRange(0.5, 0.0) = 0.0
         normalizeToRange(0.5, 1.0) = 0.5
         normalizeToRange(-0.5, 1.0) = 0.5
         normalizeToRange(-0.3, 1.0) = 0.7
