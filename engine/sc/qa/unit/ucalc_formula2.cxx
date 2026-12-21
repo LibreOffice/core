@@ -6326,6 +6326,23 @@ CPPUNIT_TEST_FIXTURE(TestFormula2, testHorizontalBinaryLookupNoBestFit)
     m_pDoc->DeleteTab(0);
 }
 
+CPPUNIT_TEST_FIXTURE(TestFormula2, testHorizontalBinaryLookupPastData)
+{
+    sc::AutoCalcSwitch aACSwitch(*m_pDoc, true);
+    m_pDoc->InsertTab(0, u"Test"_ustr);
+    insertSortedLookupData(m_pDoc);
+
+    // The ranges end right of column I, the last column that has cells.
+    checkFormulaCases(*m_pDoc, { { "=XMATCH(2.5;F13:K13;-1;2)", "2" },
+                                 { "=XMATCH(2.5;F13:K13;1;2)", "3" },
+                                 { "=XMATCH(3;F13:K13;0;2)", "3" },
+                                 { "=XMATCH(\"c\";F9:K9;0;2)", "3" },
+                                 { "=XLOOKUP(\"c\";F9:K9;F10:K10;;0;2)", "30" },
+                                 { "=XMATCH(2;F11:K11;0;-2)", "3" } });
+
+    m_pDoc->DeleteTab(0);
+}
+
 CPPUNIT_TEST_FIXTURE(TestFormula2, testVertQueryEmptyCell)
 {
     //Test for fix for tdf#159544
