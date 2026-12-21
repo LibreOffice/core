@@ -1002,21 +1002,7 @@ SwAnchoredObjList& SwTextFly::InitAnchoredObjList()
             // anchored object
             if (GetTop(pAnchoredObj, m_pCurrFrame->IsInFootnote(), bFooterHeader))
             {
-                // OD 11.03.2003 #107862# - adjust insert position:
-                // overlapping objects should be sorted from left to right and
-                // inside left to right sorting from top to bottom.
-                // If objects on the same position are found, they are sorted
-                // on its width.
-                // #i68520#
-                {
-                    SwAnchoredObjList::iterator aInsPosIter =
-                            std::lower_bound( mpAnchoredObjList->begin(),
-                                              mpAnchoredObjList->end(),
-                                              pAnchoredObj,
-                                              AnchoredObjOrder( bR2L, aRectFnSet.FnRect() ) );
-
-                    mpAnchoredObjList->insert( aInsPosIter, pAnchoredObj );
-                }
+                mpAnchoredObjList->push_back( pAnchoredObj );
 
                 const SwFrameFormat* pObjFormat = pAnchoredObj->GetFrameFormat();
                 const SwFormatSurround& rFlyFormat = pObjFormat->GetSurround();
@@ -1034,6 +1020,14 @@ SwAnchoredObjList& SwTextFly::InitAnchoredObjList()
                 m_bOn = true;
             }
         }
+        // OD 11.03.2003 #107862# - adjust insert position:
+        // overlapping objects should be sorted from left to right and
+        // inside left to right sorting from top to bottom.
+        // If objects on the same position are found, they are sorted
+        // on its width.
+        // #i68520#
+        std::sort(mpAnchoredObjList->begin(), mpAnchoredObjList->end(),
+                  AnchoredObjOrder( bR2L, aRectFnSet.FnRect() ));
         if( m_nMinBottom )
         {
             SwTwips nMax = aRectFnSet.GetPrtBottom(*m_pCurrFrame->GetUpper());
