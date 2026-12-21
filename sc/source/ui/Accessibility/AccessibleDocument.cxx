@@ -416,10 +416,11 @@ bool ScChildrenShapes::ReplaceChild (::accessibility::AccessibleShape* pCurrentC
         const tools::Long /*_nIndex*/, const ::accessibility::AccessibleShapeTreeInfo& _rShapeTreeInfo)
 {
     // create the new child
-    rtl::Reference< ::accessibility::AccessibleShape > pReplacement(::accessibility::ShapeTypeHandler::Instance().CreateAccessibleObject (
-        ::accessibility::AccessibleShapeInfo ( _rxShape, pCurrentChild->implGetAccessibleParent(), this ),
-        _rShapeTreeInfo
-    ));
+    rtl::Reference<::accessibility::AccessibleShape> pReplacement(
+        ::accessibility::ShapeTypeHandler::Instance().CreateAccessibleObject(
+            ::accessibility::AccessibleShapeInfo(_rxShape, pCurrentChild->GetAccessibleParent(),
+                                                 this),
+            _rShapeTreeInfo));
 
     bool bResult(false);
     if (pReplacement.is())

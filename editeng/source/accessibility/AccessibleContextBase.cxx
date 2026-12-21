@@ -169,15 +169,10 @@ rtl::Reference<comphelper::OAccessible> AccessibleContextBase::GetAccessibleChil
         nullptr);
 }
 
-rtl::Reference<comphelper::OAccessible> AccessibleContextBase::implGetAccessibleParent()
+rtl::Reference<comphelper::OAccessible> AccessibleContextBase::GetAccessibleParent()
 {
     ensureAlive();
     return mpParent;
-}
-
-rtl::Reference<comphelper::OAccessible> AccessibleContextBase::GetAccessibleParent()
-{
-    return implGetAccessibleParent();
 }
 
 sal_Int16 SAL_CALL

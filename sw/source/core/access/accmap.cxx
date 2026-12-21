@@ -2784,7 +2784,7 @@ bool SwAccessibleMap::ReplaceChild (
                                                             // we might be the only one that
                                                             // holds it.
     // Also get keep parent.
-    rtl::Reference<comphelper::OAccessible> pParent = pCurrentChild->implGetAccessibleParent();
+    rtl::Reference<comphelper::OAccessible> pParent = pCurrentChild->GetAccessibleParent();
     pCurrentChild = nullptr;  // will be released by dispose
     A11yDispose( nullptr, pObj, nullptr );
 

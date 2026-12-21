@@ -197,8 +197,6 @@ public:
     */
     bool IsDisposed() const;
 
-    rtl::Reference<comphelper::OAccessible> implGetAccessibleParent();
-
 protected:
     /** The state set.
     */

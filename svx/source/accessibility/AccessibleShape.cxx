@@ -391,7 +391,7 @@ sal_Int64 SAL_CALL
             mnStateSet &= ~AccessibleStateType::FOCUSED;
     }
     //Just when the document is not read-only,set states EDITABLE,RESIZABLE,MOVEABLE
-    rtl::Reference<comphelper::OAccessible> pParent = implGetAccessibleParent();
+    rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
     if (pParent.is())
     {
         sal_Int64 nState = pParent->getAccessibleStateSet();
