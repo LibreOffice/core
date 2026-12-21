@@ -964,6 +964,16 @@ div#mobile-wizard-content .spinfieldcontainer .spinfieldimage.disabled {
 	margin: 5px 4%;
 	font-size: var(--default-font-size);
 }
+/* Keep the icon at icon size in the wide wizard button. */
+#mobile-wizard .ui-pushbutton.has-img img {
+	width: 24px;
+	height: 24px;
+}
+/* The link target button is a row of its own here, like the other wizard buttons. */
+#mobile-wizard [id^='Hyperlink'] #browse button {
+	margin: 5px 4%;
+	max-height: none;
+}
 #mobile-wizard button:focus {
 	outline: none;
 }
@@ -1421,8 +1431,6 @@ label[disabled] {
 }
 #mobile-wizard #ConditionalFormatDialog #rbassign-button img,
 #mobile-wizard #CondFormatEasyDlg #rbassign-button img {
-	width: 24px;
-	height: 24px;
 	transform: scaleY(-1);
 }
 #mobile-wizard #ConditionalFormatDialog #edassign,
