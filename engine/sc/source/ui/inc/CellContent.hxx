@@ -207,6 +207,8 @@ struct CellEditText
     bool mbStartAtTop;
     /// The text is cut off at the sides of the cells it paints into.
     bool mbClipHorizontally;
+    /// The text is cut off at the top and the bottom of its cell.
+    bool mbClipVertically;
     CellTextFlags meFlags;
     /// The arrows that mark text cut off at the left or the right.
     bool mbLeftClipMark;

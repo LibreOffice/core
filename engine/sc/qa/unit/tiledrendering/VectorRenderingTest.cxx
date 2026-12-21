@@ -59,6 +59,7 @@
 #include <editeng/editview.hxx>
 #include <editeng/eeitem.hxx>
 #include <editeng/fhgtitem.hxx>
+#include <editeng/flditem.hxx>
 #include <editeng/justifyitem.hxx>
 #include <editeng/langitem.hxx>
 #include <editeng/unolingu.hxx>
@@ -2734,6 +2735,42 @@ CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorTurnedTextIsClippedToItsCel
     CPPUNIT_ASSERT(oText);
     CPPUNIT_ASSERT(cellTextFlags(*oText).count("clippedBottom"));
     CPPUNIT_ASSERT(oText->get_child_optional("clip"));
+}
+
+CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorWrappedLinkIsClippedToItsCell)
+{
+    // A link wider than its wrapped cell is broken over several lines, which the height of the
+    // engine does not count. ScOutputData cuts such a cell at its edges, but the text seemed to
+    // fit, so it ran over the rows below.
+    ScModelObj* pModelObj = createDoc("empty.ods");
+    ScDocShell* pDocShell = dynamic_cast<ScDocShell*>(pModelObj->GetEmbeddedObject());
+    CPPUNIT_ASSERT(pDocShell);
+    ScDocument& rDocument = pDocShell->GetDocument();
+    rDocument.SetColWidth(1, 0, 1382);
+    rDocument.SetRowHeight(1, 0, 3000);
+    rDocument.SetManualHeight(1, 1, 0, true);
+    ScFieldEditEngine& rEngine = rDocument.GetEditEngine();
+    rEngine.SetTextCurrentDefaults(u"X and another Y"_ustr);
+    const SvxURLField aLink(u"https://www.example.com/"_ustr, u"https://www.example.com/"_ustr,
+                            SvxURLFormat::Repr);
+    rEngine.QuickInsertField(SvxFieldItem(aLink, EE_FEATURE_FIELD), ESelection(0, 14, 0, 15));
+    rEngine.QuickInsertField(SvxFieldItem(aLink, EE_FEATURE_FIELD), ESelection(0, 0, 0, 1));
+    rDocument.SetEditText(ScAddress(1, 1, 0), rEngine.CreateTextObject());
+    ScPatternAttr aPattern(rDocument.getCellAttributeHelper());
+    aPattern.ItemSetPut(ScLineBreakCell(true));
+    applyToCell(*pDocShell, 1, 1, aPattern);
+
+    const boost::property_tree::ptree aResponse
+        = requestVectorPrimitives(pModelObj, sheetPart(pModelObj, 0) + "&mode=-1&blocks=0:0");
+    const auto oText = cellTextAt(aResponse, 1, 1);
+    CPPUNIT_ASSERT(oText);
+    // The engine height fits the cell, so the cut comes from the field alone.
+    CPPUNIT_ASSERT(!cellTextFlags(*oText).count("clippedBottom"));
+    // The clip ends at the bottom of the cell, where the next row starts.
+    const auto [nBottom, fBottom] = cellPosition(oText->get_child("clip").get_child("bottom"));
+    const double fBelowCellTop
+        = double(rDocument.GetRowHeight(SCROW(1), SCROW(nBottom - 1), SCTAB(0))) + fBottom;
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(double(rDocument.GetRowHeight(1, 0)), fBelowCellTop, 1.0);
 }
 
 CPPUNIT_TEST_FIXTURE(ScTiledRenderingTest, testVectorTurnedTextShrinksToFit)

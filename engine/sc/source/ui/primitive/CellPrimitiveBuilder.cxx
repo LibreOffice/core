@@ -1732,8 +1732,9 @@ void CellPrimitiveBuilder::Impl::addEditText(const CellSource& rSource)
         if (!pData)
             return;
         rEngine.SetTextCurrentDefaults(*pData);
-        // Fields do not wrap, so a wrapped cell with a field is clipped to the cell.
-        if (bBreak && !bAsianVertical && pData->HasField())
+        // ScOutputData cuts a wrapped cell with a field, such as a link, at the cell edges.
+        // Stacked text always wraps, so for it the wrap setting of the cell decides.
+        if ((bStacked ? bStackedWraps : bBreak) && !bAsianVertical && pData->HasField())
             bWrapFields = true;
     }
     else
@@ -1956,6 +1957,9 @@ void CellPrimitiveBuilder::Impl::addEditText(const CellSource& rSource)
     const bool bClipHorizontally
         = aArea.mbLeftClip || aArea.mbRightClip || bWrapFields
           || (bBreak && !bVertical && !bAsianVertical);
+    // A field wider than a line wraps onto more lines than the text height counts, so it can
+    // reach below the cell even when the text seems to fit.
+    const bool bClipVertically = bool(eFlags & CellTextFlags::ClippedBottom) || bWrapFields;
 
     // The engine lays out from (0, 0) in 1/100 mm.
     TextHierarchyBreakup aHelper;
@@ -1981,6 +1985,7 @@ void CellPrimitiveBuilder::Impl::addEditText(const CellSource& rSource)
                                                   bBreak,
                                                   bStartAtTop,
                                                   bClipHorizontally,
+                                                  bClipVertically,
                                                   eFlags,
                                                   bClipLeftMark,
                                                   bClipRightMark,
@@ -2088,7 +2093,7 @@ void CellPrimitiveBuilder::Impl::placeEditText(const CellEditText& rText)
     primitive2d::Primitive2DContainer aText{ new primitive2d::TransformPrimitive2D(
         aTransform, primitive2d::Primitive2DContainer(rText.maContent)) };
 
-    const bool bVerticalClip = bool(rText.meFlags & CellTextFlags::ClippedBottom);
+    const bool bVerticalClip = rText.mbClipVertically;
     const bool bHorizontalClip = rText.mbClipHorizontally;
     const bool bRotatedOut = rText.mnRotate != 0_deg100;
     const double fHuge = 1e9;
