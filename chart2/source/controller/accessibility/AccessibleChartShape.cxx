@@ -123,12 +123,10 @@ OUString AccessibleChartShape::getAccessibleName()
 
 Reference< XAccessible > AccessibleChartShape::getAccessibleAtPoint( const awt::Point& aPoint )
 {
-    Reference< XAccessible > xResult;
     if ( m_pAccShape.is() )
-    {
-        xResult.set( m_pAccShape->getAccessibleAtPoint( aPoint ) );
-    }
-    return xResult;
+        return m_pAccShape->getAccessibleAtPoint(aPoint);
+
+    return {};
 }
 
 awt::Rectangle AccessibleChartShape::implGetBounds()
