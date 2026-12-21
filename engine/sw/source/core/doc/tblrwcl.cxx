@@ -52,6 +52,8 @@
 #include <UndoTable.hxx>
 #include <cellatr.hxx>
 #include <mvsave.hxx>
+#include <ndtxt.hxx>
+#include <bookmark.hxx>
 #include <swtblfmt.hxx>
 #include <swddetbl.hxx>
 #include <poolfmt.hxx>
@@ -1078,11 +1080,15 @@ bool SwTable::OldSplitRow( SwDoc& rDoc, const SwSelBoxes& rBoxes, sal_uInt16 nCn
             SwNodeOffset nSttNd = pLastBox->GetSttIdx() + 1,
                     nEndNd = pLastBox->GetSttNd()->EndOfSectionIndex();
             while( nSttNd < nEndNd )
-                if( !rDoc.GetNodes()[ nSttNd++ ]->IsTextNode() )
+            {
+                const SwTextNode* pTextNd = rDoc.GetNodes()[ nSttNd++ ]->GetTextNode();
+                if (!pTextNd
+                    || sw::mark::IsFieldmarkOverlap(SwPaM(*pTextNd, 0, *pTextNd, pTextNd->Len())))
                 {
                     bMoveNodes = false;
                     break;
                 }
+            }
         }
 
         SwTableBoxFormat* pCpyBoxFrameFormat = pSelBox->GetFrameFormat();
