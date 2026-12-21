@@ -254,10 +254,12 @@ void SwEditShell::DelNumRules()
     if( pCursor->IsMultiSelection() )
     {
         GetDoc()->GetIDocumentUndoRedo().StartUndo( SwUndoId::START, nullptr );
-        for (SwPaM& rPaM : pCursor->GetRingContainer())
-        {
-            GetDoc()->DelNumRules(rPaM, GetLayout());
-        }
+
+        // tdf#125493 - iterate backwards to avoid renumbering all following list items every time
+        for (auto pPaM = pCursor->GetPrev(); pPaM != pCursor; pPaM = pPaM->GetPrev())
+            GetDoc()->DelNumRules(*pPaM, GetLayout());
+        GetDoc()->DelNumRules(*pCursor, GetLayout());
+
         GetDoc()->GetIDocumentUndoRedo().EndUndo( SwUndoId::END, nullptr );
     }
     else

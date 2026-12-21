@@ -1433,7 +1433,7 @@ void SwDoc::DelNumRules(const SwPaM& rPam, SwRootFrame const*const pLayout)
 {
     SwPaM aPam(rPam, nullptr);
     ExpandPamForParaPropsNodes(aPam, pLayout);
-    SwNodeOffset nStt = aPam.Start()->GetNodeIndex();
+    SwNodeOffset const nStt = aPam.Start()->GetNodeIndex();
     SwNodeOffset const nEnd = aPam.End()->GetNodeIndex();
 
     SwUndoDelNum* pUndo;
@@ -1449,9 +1449,10 @@ void SwDoc::DelNumRules(const SwPaM& rPam, SwRootFrame const*const pLayout)
 
     SwNumRuleItem aEmptyRule;
     const SwNode* pOutlNd = nullptr;
-    for( ; nStt <= nEnd; ++nStt )
+    // tdf#125493 - iterate backwards to avoid renumbering all following list items every time
+    for (auto nNodeOffset = nEnd; nNodeOffset >= nStt; --nNodeOffset)
     {
-        SwTextNode* pTNd = GetNodes()[ nStt ]->GetTextNode();
+        SwTextNode* pTNd = GetNodes()[nNodeOffset]->GetTextNode();
         if (pLayout && pTNd)
         {
             pTNd = sw::GetParaPropsNode(*pLayout, *pTNd);
@@ -1489,8 +1490,7 @@ void SwDoc::DelNumRules(const SwPaM& rPam, SwRootFrame const*const pLayout)
                 auto pParaStyle = static_cast<SwTextFormatColl*>(pTNd->GetFormatColl());
                 if (pParaStyle && pParaStyle->IsAssignedToListLevelOfOutlineStyle())
                 {
-                    if (!pOutlNd)
-                        pOutlNd = pTNd;
+                    pOutlNd = pTNd;
                     pTNd->SetCountedInList(false);
                 }
             }
