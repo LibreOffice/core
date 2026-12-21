@@ -634,7 +634,6 @@ Reference< XAccessible > AccessibleDialogWindow::getAccessibleAtPoint( const awt
 {
     OExternalLockGuard aGuard( this );
 
-    Reference< XAccessible > xChild;
     for ( size_t i = 0; i < m_aAccessibleChildren.size(); ++i )
     {
         Reference< XAccessible > xAcc = getAccessibleChild( i );
@@ -646,15 +645,12 @@ Reference< XAccessible > AccessibleDialogWindow::getAccessibleAtPoint( const awt
                 tools::Rectangle aRect = vcl::unohelper::ConvertToVCLRect(xComp->getBounds());
                 Point aPos = vcl::unohelper::ConvertToVCLPoint(rPoint);
                 if ( aRect.Contains( aPos ) )
-                {
-                    xChild = std::move(xAcc);
-                    break;
-                }
+                    return xAcc;
             }
         }
     }
 
-    return xChild;
+    return {};
 }
 
 void AccessibleDialogWindow::grabFocus(  )
