@@ -132,8 +132,6 @@ Reference< XAccessible > SAL_CALL SvxGraphCtrlAccessibleContext::getAccessibleAt
 {
     ::osl::MutexGuard   aGuard( m_aMutex );
 
-    Reference< XAccessible > xAccessible;
-
     if( !mpControl )
     {
         throw DisposedException();
@@ -150,9 +148,9 @@ Reference< XAccessible > SAL_CALL SvxGraphCtrlAccessibleContext::getAccessibleAt
     }
 
     if( pObj )
-        xAccessible = getAccessible( pObj );
+        return getAccessible(pObj);
 
-    return xAccessible;
+    return {};
 }
 
 awt::Rectangle SvxGraphCtrlAccessibleContext::implGetBounds()
