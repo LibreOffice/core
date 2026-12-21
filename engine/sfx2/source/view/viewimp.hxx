@@ -28,6 +28,7 @@
 #include <comphelper/interfacecontainer4.hxx>
 #include <svtools/acceleratorexecute.hxx>
 #include <rtl/ref.hxx>
+#include <vcl/idle.hxx>
 #include <vcl/print.hxx>
 #include <svl/cryptosign.hxx>
 #include <chrono>
@@ -65,6 +66,8 @@ struct SfxViewShell_Impl
     /// from bitmap tiles.
     bool m_bDrawsFromObjects = false;
     bool m_bKitLocalCellCursor = false;
+    /// Runs once the main loop is idle after a layout of the whole document.
+    Idle m_aKitLayoutFinishedIdle;
     static sal_uInt32 m_nLastViewShellId;
     const ViewShellId m_nViewShellId;
     const ViewShellDocId m_nDocId;

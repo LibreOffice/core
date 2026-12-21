@@ -901,8 +901,19 @@ class A11yTextInput extends window.L.TextInput {
 	}
 
 	// elements: cool.ParagraphInlineElements
+	// contextOnly: the paragraph and the caret are as last sent, so the editable keeps its content
 	onAccessibilityFocusChanged(content, pos, start, end, listPrefixLength, force, before, after,
-		beforeRects, afterRects, headingLevel, beforeLevels, afterLevels, elements, list, table, area) {
+		beforeRects, afterRects, headingLevel, beforeLevels, afterLevels, elements, list, table, area,
+		contextOnly) {
+		if (contextOnly) {
+			this._keepCommentDetails(elements, list, table);
+			this._setContextParagraphs(before, after, beforeRects, afterRects, beforeLevels,
+				afterLevels, elements);
+			this._setContextList(list);
+			this._setContextTable(table);
+			this._placeContextRegions();
+			return;
+		}
 		this._listPrefixLength = listPrefixLength;
 		this._setHeadingLevel(headingLevel, content, listPrefixLength);
 		// after the focus returns from a context region, which describes the caret again

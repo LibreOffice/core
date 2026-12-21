@@ -3180,6 +3180,45 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yContextRowsPastTableWindow)
     }
 }
 
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yContextReachesEntriesOnceLaidOut)
+{
+    // Given a table of contents near the end of a page, with the caret in it, the visible area
+    // around it and a screen reader on:
+    SwXTextDocument* pXTextDocument = createDoc("a11y-toc-update.fodt");
+    SwTestViewCallback aView;
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->Down(/*bSelect=*/false);
+    const SwRect& rCaret = pWrtShell->GetCharRect();
+    pXTextDocument->setClientVisibleArea(
+        tools::Rectangle(0, rCaret.Top() - 2000, 12240, rCaret.Top() + 2000));
+    pWrtShell->GetSfxViewShell()->SetKitAccessibilityState(true);
+    Scheduler::ProcessEventsToIdle();
+
+    // When the user updates the table of contents, the entries on the next page are not laid out
+    // yet, so the reader is given only the ones before them:
+    comphelper::dispatchCommand(u".uno:UpdateCurIndex"_ustr, {});
+    const size_t nGivenBeforeLayout = aView.m_aA11yFocusedParagraph.get_child("after").size();
+    CPPUNIT_ASSERT_GREATER(size_t(0), nGivenBeforeLayout);
+
+    // And when Writer lays out those entries:
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the reader is given the paragraphs after the caret again, now with those entries, and
+    // the caret paragraph as before:
+    const boost::property_tree::ptree& rAfter = aView.m_aA11yFocusedParagraph.get_child("after");
+    // Without the fix, the reader kept only the entries that were laid out at the update.
+    CPPUNIT_ASSERT_GREATER(nGivenBeforeLayout, rAfter.size());
+    CPPUNIT_ASSERT_EQUAL(1, aView.m_aA11yFocusedParagraph.get<int>("contextOnly", 0));
+    CPPUNIT_ASSERT_EQUAL(std::string("Contents"),
+                         aView.m_aA11yFocusedParagraph.get<std::string>("content"));
+    for (const auto& rParagraph : rAfter)
+    {
+        const std::string aText = rParagraph.second.get_value<std::string>();
+        CPPUNIT_ASSERT_MESSAGE(aText, aText.starts_with("Heading "));
+    }
+}
+
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yContextEndsBeforeEntriesNotLaidOut)
 {
     // Given a table of contents near the end of a page, with the caret in it, the visible area

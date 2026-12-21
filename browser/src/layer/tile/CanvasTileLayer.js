@@ -1168,7 +1168,8 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 						cool.inlineElements(obj),
 						obj.list,
 						obj.table,
-						obj.area);
+						obj.area,
+						parseInt(obj.contextOnly) > 0);
 				}
 			}
 			else if (textMsg.startsWith('a11ycaretchanged:')) {

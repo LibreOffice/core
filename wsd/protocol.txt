@@ -2390,7 +2390,9 @@ a11yfocuschanged: <payload>
     - when editing the text of a selected shape or a spreadsheet cell
       starts, and when editing a cell ends;
     - when text is selected in a formula being edited, such as a cell
-      reference picked with the mouse.
+      reference picked with the mouse;
+    - when Writer has laid out paragraphs around the focused one that it had
+      not laid out when the paragraph was sent, with contextOnly.
     When the caret goes to a paragraph in a Writer table, or out of all
     tables, a11yfocusedcellchanged is sent instead.
 
@@ -2467,6 +2469,9 @@ a11yfocuschanged: <payload>
     force: "1" when the paragraph was changed by another view, or when
         editing the text of a selected shape or a spreadsheet cell starts,
         so the client updates its copy even while it is composing.
+    contextOnly: "1" when only before, after, list and table can differ
+        from the last a11yfocuschanged; the paragraph and the caret are as
+        sent then.
 
 a11yfocusedparagraph: <payload>
 

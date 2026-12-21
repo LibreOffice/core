@@ -1496,7 +1496,8 @@ InTable tableAround(const uno::Reference<accessibility::XAccessibleContext>& xCo
     return eIn;
 }
 
-void walkParagraphFlow(const SfxViewShell* pViewShell,
+// Returns true when the walk stops before a paragraph that is not laid out yet.
+bool walkParagraphFlow(const SfxViewShell* pViewShell,
                        const uno::Reference<accessibility::XAccessibleContext>& xStart,
                        bool bBackward, const uno::Reference<accessibility::XAccessible>& xParent,
                        const css::awt::Point& rParentOnScreen,
@@ -1510,6 +1511,7 @@ void walkParagraphFlow(const SfxViewShell* pViewShell,
                     : accessibility::AccessibleRelationType_CONTENT_FLOWS_TO;
     uno::Reference<accessibility::XAccessibleContext> xPrevious = xStart;
     bool bAdjacent = !rOut.empty();
+    bool bNotLaidOut = false;
     uno::Reference<accessibility::XAccessibleContext> xContext = flowNeighbour(xStart, eType);
     for (; xContext.is(); xPrevious = xContext, xContext = flowNeighbour(xContext, eType))
     {
@@ -1519,7 +1521,10 @@ void walkParagraphFlow(const SfxViewShell* pViewShell,
         // a paragraph that is not laid out has no text yet, so the window ends before it
         const uno::Reference<accessibility::XAccessibleText> xText(xContext, uno::UNO_QUERY);
         if (pViewShell && !pViewShell->isKitParagraphLaidOut(xText))
+        {
+            bNotLaidOut = true;
             break;
+        }
         // a paragraph split across pages is given whole, even past the window
         if (bAdjacent && continuesPreviousPiece(bBackward ? xPrevious : xContext))
         {
@@ -1537,8 +1542,12 @@ void walkParagraphFlow(const SfxViewShell* pViewShell,
         if (bByArea)
         {
             const WindowSide eSide = windowSide(xContext, rParentOnScreen, nTop, nBottom);
-            if (eSide == WindowSide::NotLaidOut
-                || eSide == (bBackward ? WindowSide::Above : WindowSide::Below))
+            if (eSide == WindowSide::NotLaidOut)
+            {
+                bNotLaidOut = true;
+                break;
+            }
+            if (eSide == (bBackward ? WindowSide::Above : WindowSide::Below))
                 break;
             if (eSide != WindowSide::Inside)
                 continue;
@@ -1554,6 +1563,7 @@ void walkParagraphFlow(const SfxViewShell* pViewShell,
     }
     if (bBackward)
         std::reverse(rOut.begin(), rOut.end());
+    return bNotLaidOut;
 }
 
 // rectangles in document coordinates
@@ -1654,7 +1664,8 @@ bool getWindowArea(const uno::Reference<accessibility::XAccessibleContext>& xCon
     return true;
 }
 
-void collectParagraphWindow(
+// Returns true when the window stops before a paragraph that is not laid out yet.
+bool collectParagraphWindow(
     const SfxViewShell* pViewShell,
     const uno::Reference<css::accessibility::XAccessibleText>& xAccText, sal_Int32 nRadius,
     const tools::Rectangle& rVisibleTwips,
@@ -1667,18 +1678,20 @@ void collectParagraphWindow(
     uno::Reference<accessibility::XAccessibleContext> xContext(xAccText, uno::UNO_QUERY);
     WindowArea aArea;
     if (!xContext.is() || !getWindowArea(xContext, rVisibleTwips, aArea))
-        return;
+        return false;
 
     const uno::Reference<accessibility::XAccessible>& xParent = aArea.xParent;
     const css::awt::Point& aParentOnScreen = aArea.aParentOnScreen;
     const css::awt::Point& aOriginOnScreen = aArea.aOriginOnScreen;
     if (!aArea.bByArea)
     {
-        walkParagraphFlow(pViewShell, xContext, true, xParent, aParentOnScreen, aOriginOnScreen,
-                          false, 0, 0, nRadius, rSkip, rBefore);
-        walkParagraphFlow(pViewShell, xContext, false, xParent, aParentOnScreen, aOriginOnScreen,
-                          false, 0, 0, nRadius, rSkip, rAfter);
-        return;
+        const bool bBeforeNotLaidOut
+            = walkParagraphFlow(pViewShell, xContext, true, xParent, aParentOnScreen,
+                                aOriginOnScreen, false, 0, 0, nRadius, rSkip, rBefore);
+        const bool bAfterNotLaidOut
+            = walkParagraphFlow(pViewShell, xContext, false, xParent, aParentOnScreen,
+                                aOriginOnScreen, false, 0, 0, nRadius, rSkip, rAfter);
+        return bBeforeNotLaidOut || bAfterNotLaidOut;
     }
 
     const tools::Rectangle& aVisiblePx = aArea.aVisiblePx;
@@ -1689,11 +1702,13 @@ void collectParagraphWindow(
     const WindowSide eCaretSide = windowSide(xContext, aParentOnScreen, nTop, nBottom);
     if (eCaretSide != WindowSide::Above && eCaretSide != WindowSide::Below)
     {
-        walkParagraphFlow(pViewShell, xContext, true, xParent, aParentOnScreen, aOriginOnScreen,
-                          true, nTop, nBottom, 0, rSkip, rBefore);
-        walkParagraphFlow(pViewShell, xContext, false, xParent, aParentOnScreen, aOriginOnScreen,
-                          true, nTop, nBottom, 0, rSkip, rAfter);
-        return;
+        const bool bBeforeNotLaidOut
+            = walkParagraphFlow(pViewShell, xContext, true, xParent, aParentOnScreen,
+                                aOriginOnScreen, true, nTop, nBottom, 0, rSkip, rBefore);
+        const bool bAfterNotLaidOut
+            = walkParagraphFlow(pViewShell, xContext, false, xParent, aParentOnScreen,
+                                aOriginOnScreen, true, nTop, nBottom, 0, rSkip, rAfter);
+        return bBeforeNotLaidOut || bAfterNotLaidOut;
     }
 
     uno::Reference<accessibility::XAccessibleComponent> xComponent(xContext, uno::UNO_QUERY);
@@ -1703,38 +1718,41 @@ void collectParagraphWindow(
                             aVisiblePx.Top() - nShift, aVisiblePx.Bottom() - nShift);
     if (!xAnchor.is())
     {
-        walkParagraphFlow(pViewShell, xContext, eCaretSide == WindowSide::Below, xParent,
-                          aParentOnScreen, aOriginOnScreen, true, nTop, nBottom, 0, rSkip,
-                          eCaretSide == WindowSide::Below ? rBefore : rAfter);
-        return;
+        return walkParagraphFlow(pViewShell, xContext, eCaretSide == WindowSide::Below, xParent,
+                                 aParentOnScreen, aOriginOnScreen, true, nTop, nBottom, 0, rSkip,
+                                 eCaretSide == WindowSide::Below ? rBefore : rAfter);
     }
 
     std::vector<ContextParagraph>& rOut = eCaretSide == WindowSide::Below ? rBefore : rAfter;
-    walkParagraphFlow(pViewShell, xAnchor, true, xParent, aParentOnScreen, aOriginOnScreen, true,
-                      nTop, nBottom, 0, rSkip, rOut);
+    const bool bBeforeNotLaidOut
+        = walkParagraphFlow(pViewShell, xAnchor, true, xParent, aParentOnScreen, aOriginOnScreen,
+                            true, nTop, nBottom, 0, rSkip, rOut);
     std::vector<ContextParagraph> aFollowing;
     const bool bAnchorGiven = tableAround(xAnchor, rSkip) == InTable::No
                               && isSiblingParagraph(xAnchor, xParent) && !isSkipped(xAnchor, rSkip);
     if (bAnchorGiven)
         aFollowing.push_back(contextParagraph(pViewShell, xAnchor, aOriginOnScreen));
-    walkParagraphFlow(pViewShell, xAnchor, false, xParent, aParentOnScreen, aOriginOnScreen, true,
-                      nTop, nBottom, 0, rSkip, aFollowing);
+    const bool bAfterNotLaidOut
+        = walkParagraphFlow(pViewShell, xAnchor, false, xParent, aParentOnScreen, aOriginOnScreen,
+                            true, nTop, nBottom, 0, rSkip, aFollowing);
     if (bAnchorGiven && !rOut.empty() && continuesPreviousPiece(xAnchor))
     {
         appendPiece(rOut.back(), std::move(aFollowing.front()));
         aFollowing.erase(aFollowing.begin());
     }
     rOut.insert(rOut.end(), aFollowing.begin(), aFollowing.end());
+    return bBeforeNotLaidOut || bAfterNotLaidOut;
 }
 
 // A caret cell that changed size moves only what follows its table, so walk again from there.
+// rNotLaidOut becomes true when that walk stops before a paragraph that is not laid out yet.
 bool refreshParagraphsAfter(
     const SfxViewShell* pViewShell,
     const uno::Reference<css::accessibility::XAccessibleText>& xAccText, sal_Int32 nRadius,
     const tools::Rectangle& rVisibleTwips,
     const uno::Reference<accessibility::XAccessibleContext>& xLastPiece,
     const std::vector<uno::Reference<accessibility::XAccessibleContext>>& rSkip,
-    std::vector<ContextParagraph>& rAfter)
+    std::vector<ContextParagraph>& rAfter, bool& rNotLaidOut)
 {
     uno::Reference<accessibility::XAccessibleContext> xContext(xAccText, uno::UNO_QUERY);
     WindowArea aArea;
@@ -1778,9 +1796,9 @@ bool refreshParagraphsAfter(
         return false;
 
     rAfter.clear();
-    walkParagraphFlow(pViewShell, xStart, false, aArea.xParent, aArea.aParentOnScreen,
-                      aArea.aOriginOnScreen, aArea.bByArea, aArea.nTop, aArea.nBottom, nRadius,
-                      rSkip, rAfter);
+    rNotLaidOut = walkParagraphFlow(pViewShell, xStart, false, aArea.xParent, aArea.aParentOnScreen,
+                                    aArea.aOriginOnScreen, aArea.bByArea, aArea.nTop, aArea.nBottom,
+                                    nRadius, rSkip, rAfter);
     return true;
 }
 
@@ -2514,6 +2532,8 @@ class KitDocumentFocusListener :
     mutable ListWindow m_aList;
     mutable TableWindow m_aTable;
     mutable tools::Rectangle m_aContextVisibleArea;
+    // the paragraphs around the caret stop before a paragraph that is not laid out yet
+    mutable bool m_bWindowEndsBeforeNotLaidOut = false;
     uno::Reference<accessibility::XAccessibleText> m_xFocusedText;
     uno::Reference<accessibility::XAccessibleTable> m_xLastTable;
     OUString m_sSelectedText;
@@ -2566,8 +2586,11 @@ public:
     // Writer sends no CHILD event when the caret enters a paragraph whose accessible object
     // already exists, e.g. one kept alive by the accessible object of a shape in it.
     void attachContextParagraphs();
+    // bAfterLayout walks the paragraphs again even when the caret cell and the visible area are
+    // as they were
     void collectAndAttachContextWindow(
-        const uno::Reference<css::accessibility::XAccessibleText>& xAccText);
+        const uno::Reference<css::accessibility::XAccessibleText>& xAccText,
+        bool bAfterLayout = false);
 
     /// @throws lang::IndexOutOfBoundsException
     /// @throws uno::RuntimeException
@@ -2609,8 +2632,10 @@ public:
 
     std::string getFocusedParagraph();
     tools::Rectangle visibleArea() const;
-    void
-    collectContextWindow(const uno::Reference<css::accessibility::XAccessibleText>& xAccText) const;
+    void collectContextWindow(const uno::Reference<css::accessibility::XAccessibleText>& xAccText,
+                              bool bAfterLayout = false) const;
+    // Writer has laid out the whole document, so paragraphs that were not laid out are now
+    void layoutFinished();
     int getCaretPosition() const;
     bool setCaretInTableCell(sal_Int32 nRow, sal_Int32 nCol, bool bEnd);
 
@@ -2806,7 +2831,7 @@ tools::Rectangle KitDocumentFocusListener::visibleArea() const
 }
 
 void KitDocumentFocusListener::collectContextWindow(
-    const uno::Reference<css::accessibility::XAccessibleText>& xAccText) const
+    const uno::Reference<css::accessibility::XAccessibleText>& xAccText, bool bAfterLayout) const
 {
     m_aList = ListWindow();
     bool bCaretCellRefreshed = false;
@@ -2828,7 +2853,7 @@ void KitDocumentFocusListener::collectContextWindow(
     const tools::Rectangle aVisibleArea = visibleArea();
     const bool bSameArea = aVisibleArea == m_aContextVisibleArea;
     m_aContextVisibleArea = aVisibleArea;
-    if (bCaretCellRefreshed && bSameArea)
+    if (bCaretCellRefreshed && bSameArea && !bAfterLayout)
         return;
     std::vector<uno::Reference<accessibility::XAccessibleContext>> aSkip = m_aList.aParagraphs;
     aSkip.insert(aSkip.end(), m_aTable.aPieces.begin(), m_aTable.aPieces.end());
@@ -2841,12 +2866,19 @@ void KitDocumentFocusListener::collectContextWindow(
         if (xAncestor->getAccessibleRole() == accessibility::AccessibleRole::TABLE)
             aSkip.push_back(xAncestor);
     }
-    if (bCaretCellResized && bSameArea
+    bool bAfterNotLaidOut = false;
+    if (bCaretCellResized && bSameArea && !bAfterLayout
         && refreshParagraphsAfter(m_pViewShell, xAccText, PARAGRAPH_WINDOW, aVisibleArea,
-                                  m_aTable.aPieces.back(), aSkip, m_aParagraphsAfter))
+                                  m_aTable.aPieces.back(), aSkip, m_aParagraphsAfter,
+                                  bAfterNotLaidOut))
+    {
+        // the paragraphs before the table are as they were
+        m_bWindowEndsBeforeNotLaidOut = m_bWindowEndsBeforeNotLaidOut || bAfterNotLaidOut;
         return;
-    collectParagraphWindow(m_pViewShell, xAccText, PARAGRAPH_WINDOW, aVisibleArea, aSkip,
-                           m_aParagraphsBefore, m_aParagraphsAfter);
+    }
+    m_bWindowEndsBeforeNotLaidOut
+        = collectParagraphWindow(m_pViewShell, xAccText, PARAGRAPH_WINDOW, aVisibleArea, aSkip,
+                                 m_aParagraphsBefore, m_aParagraphsAfter);
 }
 
 std::string KitDocumentFocusListener::getFocusedParagraph()
@@ -2872,6 +2904,36 @@ std::string KitDocumentFocusListener::getFocusedParagraph()
     std::string aPayload;
     paragraphPropertiesToJson(aPayload);
     return aPayload;
+}
+
+void KitDocumentFocusListener::layoutFinished()
+{
+    if (!m_bWindowEndsBeforeNotLaidOut || !m_xFocusedText.is() || isDefunct(m_xFocusedText))
+        return;
+    try
+    {
+        // the caret may have left the text, e.g. for a selected image
+        if (m_xFocusedText->getCaretPosition() < 0)
+            return;
+        std::string aOldPayload;
+        paragraphPropertiesToJson(aOldPayload);
+        collectAndAttachContextWindow(m_xFocusedText, /*bAfterLayout=*/true);
+        boost::property_tree::ptree aPayloadTree;
+        paragraphPropertiesToTree(aPayloadTree);
+        std::stringstream aStream;
+        boost::property_tree::write_json(aStream, aPayloadTree, false);
+        if (aStream.str() == aOldPayload || !m_pViewShell)
+            return;
+        // the paragraph and the caret are as sent before, only the paragraphs around them differ
+        aPayloadTree.put("contextOnly", 1);
+        aStream.str({});
+        boost::property_tree::write_json(aStream, aPayloadTree, false);
+        m_pViewShell->viewCallback(COKitCallbackType::A11Y_FOCUS_CHANGED, OString(aStream.str()));
+    }
+    catch (const uno::Exception&)
+    {
+        KIT_WARN("kit.a11y", "KitDocumentFocusListener::layoutFinished: exception caught");
+    }
 }
 
 int KitDocumentFocusListener::getCaretPosition() const
@@ -3225,9 +3287,9 @@ void KitDocumentFocusListener::attachContextParagraphs()
 }
 
 void KitDocumentFocusListener::collectAndAttachContextWindow(
-    const uno::Reference<css::accessibility::XAccessibleText>& xAccText)
+    const uno::Reference<css::accessibility::XAccessibleText>& xAccText, bool bAfterLayout)
 {
-    collectContextWindow(xAccText);
+    collectContextWindow(xAccText, bAfterLayout);
     // a selection reported while attaching resets the list
     const auto aListParagraphs = m_aList.aParagraphs;
     // Writer announces no new child for a paragraph the context walk created first.
@@ -4187,6 +4249,7 @@ SfxViewShell_Impl::SfxViewShell_Impl(SfxViewShellFlags const nFlags, ViewShellDo
 ,   m_nFamily(0xFFFF)   // undefined, default set by TemplateDialog
 ,   m_pCOKitViewCallback(nullptr)
 ,   m_bTiledSearching(false)
+,   m_aKitLayoutFinishedIdle("sfx2 SfxViewShell_Impl m_aKitLayoutFinishedIdle")
 ,   m_nViewShellId(SfxViewShell_Impl::m_nLastViewShellId++)
 ,   m_nDocId(nDocId)
 {
@@ -5042,6 +5105,8 @@ SfxViewShell::SfxViewShell
 
     SetPool( &rViewFrame.GetObjectShell()->GetPool() );
     StartListening(*rViewFrame.GetObjectShell());
+    pImpl->m_aKitLayoutFinishedIdle.SetInvokeHandler(
+        LINK(this, SfxViewShell, KitLayoutFinishedHdl));
 
     // Insert into list
     std::vector<SfxViewShell*> &rViewArr = SfxGetpApp()->GetViewShells_Impl();
@@ -5471,9 +5536,25 @@ SfxViewShell* SfxViewShell::GetNext
     return nullptr;
 }
 
+IMPL_LINK_NOARG(SfxViewShell, KitLayoutFinishedHdl, Timer*, void)
+{
+    if (!IsDying() && mbLOKAccessibilityEnabled && mpKitDocumentFocusListener)
+        mpKitDocumentFocusListener->layoutFinished();
+}
+
 void SfxViewShell::Notify( SfxBroadcaster& rBC,
                             const SfxHint& rHint )
 {
+    // The layout of the whole document is valid, and its accessibility events follow.
+    if (rHint.GetId() == SfxHintId::ThisIsAnSfxEventHint
+        && static_cast<const SfxEventHint&>(rHint).GetEventId()
+               == SfxEventHintId::SwEventLayoutFinished)
+    {
+        if (mbLOKAccessibilityEnabled && mpKitDocumentFocusListener)
+            pImpl->m_aKitLayoutFinishedIdle.Start();
+        return;
+    }
+
     if (rHint.GetId() != SfxHintId::ThisIsAnSfxEventHint ||
         static_cast<const SfxEventHint&>(rHint).GetEventId() != SfxEventHintId::LoadFinished)
     {
@@ -5593,6 +5674,8 @@ void SfxViewShell::dumpCOKitViewState(rtl::OStringBuffer &rState)
     rState.append(GetKitAccessibilityState() ? "enabled" : "disabled");
     rState.append("\n\tLocalCellCursor:\t");
     rState.append(isKitLocalCellCursor() ? "on" : "off");
+    rState.append("\n\tKitLayoutFinishedIdle:\t");
+    rState.append(pImpl->m_aKitLayoutFinishedIdle.IsActive() ? "active" : "inactive");
     rState.append("\n\tUnwantedCallbacks:");
     for (size_t nKind = 0; nKind < pImpl->m_aUnwantedCallbacks.size(); ++nKind)
     {

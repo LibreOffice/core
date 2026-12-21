@@ -31,6 +31,7 @@
 #include <vcl/IDialogRenderable.hxx>
 #include <comphelper/errcode.hxx>
 #include <o3tl/typed_flags_set.hxx>
+#include <tools/link.hxx>
 #include <vcl/vclptr.hxx>
 #include <editeng/outliner.hxx>
 #include <functional>
@@ -59,6 +60,7 @@ class SfxInPlaceClient;
 class CoKitCallbackInterface;
 class KitDocumentFocusListener;
 class SfxStoringHelper;
+class Timer;
 class VCLXPopupMenu;
 class CalendarWrapper;
 namespace rtl { class OStringBuffer; }
@@ -291,6 +293,7 @@ private:
 
     KitDocumentFocusListener& GetKitDocumentFocusListener();
     const KitDocumentFocusListener& GetKitDocumentFocusListener() const;
+    DECL_DLLPRIVATE_LINK(KitLayoutFinishedHdl, Timer*, void);
     bool kitReadOnlyView : 1 = false; // When true, this is a COKit readonly view
     bool allowChangeComments : 1 = false; // Allow editing comments in readonly view mode
     bool allowManageRedlines : 1 = false; // Allow accepting/rejecting changes in readonly view mode
