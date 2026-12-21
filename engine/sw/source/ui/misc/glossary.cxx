@@ -20,6 +20,7 @@
 #include <hintids.hxx>
 
 #include <o3tl/any.hxx>
+#include <o3tl/string_view.hxx>
 #include <vcl/event.hxx>
 #include <vcl/svapp.hxx>
 #include <vcl/transfer.hxx>
@@ -35,6 +36,7 @@
 #include <sfx2/viewfrm.hxx>
 #include <unotools.hxx>
 #include <comphelper/processfactory.hxx>
+#include <comphelper/string.hxx>
 #include <ucbhelper/content.hxx>
 #include <com/sun/star/text/AutoTextContainer.hpp>
 #include <com/sun/star/ui/dialogs/XFilePicker.hpp>
@@ -876,13 +878,7 @@ void SwGlossaryDlg::Init()
         OUString aSelText;
         m_pShell->GetSelectedText(aSelText, ParaBreakType::ToBlank);
 
-        aSelText = aSelText.trim();
-        if (aSelText.getLength() > 25)
-        {
-            aSelText = aSelText.copy(0, 25);
-            if (const sal_Int32 nBlankIndex = aSelText.lastIndexOf(' '); nBlankIndex != -1)
-                aSelText = aSelText.copy(0, nBlankIndex);
-        }
+        aSelText = comphelper::string::truncateAtWord(o3tl::trim(aSelText), 25);
 
         m_xNameED->set_text(aSelText);
         m_xNameED->select_region(0, -1);

@@ -167,6 +167,20 @@ inline OUStringBuffer& truncateToLength(
     return detail::truncateToLength(rBuffer, nLength);
 }
 
+/** Shorten a text to at most nMaxLength UTF-16 code units, cut at a word.
+
+    A longer text is cut at its last space that has at most nMaxLength code units before it, and
+    loses the spaces at its new end. A longer text without such a space, or with only spaces before
+    it, keeps its first nMaxLength code units, or one fewer when the last of them starts a
+    character of two code units. A text of at most nMaxLength code units stays as it is.
+
+    @param rText       The text to shorten
+    @param nMaxLength  The most UTF-16 code units the result may have
+
+    @return            The text, or its start
+ */
+COMPHELPER_DLLPUBLIC OUString truncateAtWord(std::u16string_view rText, sal_Int32 nMaxLength);
+
 namespace detail
 {
     template<typename B, typename U> B& padToLength(B& rBuffer, sal_Int32 nLen, U cFill)

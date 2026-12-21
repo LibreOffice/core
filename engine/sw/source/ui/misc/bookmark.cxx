@@ -18,6 +18,7 @@
  */
 
 #include <comphelper/kit.hxx>
+#include <comphelper/string.hxx>
 #include <rtl/ustrbuf.hxx>
 #include <sfx2/request.hxx>
 #include <svl/stritem.hxx>
@@ -523,11 +524,8 @@ void BookmarkTable::InsertBookmark(SwWrtShell& rSh, sw::mark::MarkBase* const pM
         rSh.Pop(SwEditShell::PopMode::DeleteCurrent);
     }
     if (nMaxTextLen < sBookmarkNodeText.getLength())
-    {
-        sBookmarkNodeText = sBookmarkNodeText.subView(0, nMaxTextLen);
-        ;
-        sBookmarkNodeText += u"…";
-    }
+        sBookmarkNodeText
+            = comphelper::string::truncateAtWord(sBookmarkNodeText, nMaxTextLen) + u"…";
 
     const OUString& sHideCondition = pBookmark->GetHideCondition();
     const SwMarkName& sName = pBookmark->GetName();

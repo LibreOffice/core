@@ -19,7 +19,6 @@
 
 #include <o3tl/safeint.hxx>
 #include <o3tl/string_view.hxx>
-#include <rtl/character.hxx>
 #include <svl/stritem.hxx>
 #include <sfx2/fcontnr.hxx>
 #include <sfx2/linkmgr.hxx>
@@ -64,6 +63,7 @@
 #include <sfx2/cokitfilepicker.hxx>
 #include <sfx2/kit/helper.hxx>
 #include <comphelper/scopeguard.hxx>
+#include <comphelper/string.hxx>
 #include <osl/file.hxx>
 #include <doc.hxx>
 #include <iodetect.hxx>
@@ -1073,21 +1073,9 @@ OUString SwGlobalTree::TextEntryName(const SwGlblDocContents& rContents, size_t 
             if (aText[nChar] < ' ')
                 aText[nChar] = ' ';
         }
-        OUString aName = aText.makeStringAndClear().trim();
-        if (aName.isEmpty())
-            continue;
-
-        if (aName.getLength() > nMaxLength)
-        {
-            // Text without spaces is cut between two characters, and a character of two UTF-16
-            // units stays whole.
-            const sal_Int32 nLastSpace = aName.lastIndexOf(' ', nMaxLength + 1);
-            sal_Int32 nCut = nLastSpace > 0 ? nLastSpace : nMaxLength;
-            if (rtl::isHighSurrogate(aName[nCut - 1]))
-                --nCut;
-            aName = OUString(o3tl::trim(aName.subView(0, nCut)));
-        }
-        return aName;
+        const OUString aName = aText.makeStringAndClear().trim();
+        if (!aName.isEmpty())
+            return comphelper::string::truncateAtWord(aName, nMaxLength);
     }
     return m_aContextStrings[IDX_STR_INSERT_TEXT];
 }

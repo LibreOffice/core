@@ -46,6 +46,7 @@ public:
     void testReverseCodePoints();
     void testSplit();
     void testRemoveAny();
+    void testTruncateAtWord();
 
     CPPUNIT_TEST_SUITE(TestString);
     CPPUNIT_TEST(testStripStart);
@@ -59,6 +60,7 @@ public:
     CPPUNIT_TEST(testReverseCodePoints);
     CPPUNIT_TEST(testSplit);
     CPPUNIT_TEST(testRemoveAny);
+    CPPUNIT_TEST(testTruncateAtWord);
     CPPUNIT_TEST_SUITE_END();
 };
 
@@ -231,6 +233,27 @@ void TestString::testRemoveAny()
     CPPUNIT_ASSERT_EQUAL(in, removeAny(in, test6));
     sal_Unicode const test7 [] = { 'A', 'B', 'C', 'a', 'b', 'c', 0 };
     CPPUNIT_ASSERT_EQUAL(OUString(), removeAny(in, test7));
+}
+
+void TestString::testTruncateAtWord()
+{
+    using namespace comphelper::string;
+
+    // A text that fits stays as it is, with its spaces.
+    CPPUNIT_ASSERT_EQUAL(u" one two "_ustr, truncateAtWord(u" one two ", 9));
+    // A longer text ends with the last word that fits, which may end right at the limit.
+    CPPUNIT_ASSERT_EQUAL(u"one two"_ustr, truncateAtWord(u"one two three", 9));
+    CPPUNIT_ASSERT_EQUAL(u"one two"_ustr, truncateAtWord(u"one two three", 7));
+    CPPUNIT_ASSERT_EQUAL(u"one"_ustr, truncateAtWord(u"one two three", 6));
+    // The spaces before the cut go, and the spaces at the start stay.
+    CPPUNIT_ASSERT_EQUAL(u"one"_ustr, truncateAtWord(u"one   two", 6));
+    CPPUNIT_ASSERT_EQUAL(u"  one"_ustr, truncateAtWord(u"  one two", 7));
+    // A text with no space to cut at is cut between two characters.
+    CPPUNIT_ASSERT_EQUAL(u"abcde"_ustr, truncateAtWord(u"abcdefgh", 5));
+    CPPUNIT_ASSERT_EQUAL(u"  abc"_ustr, truncateAtWord(u"  abcdefgh", 5));
+    // A character of two UTF-16 code units stays whole.
+    CPPUNIT_ASSERT_EQUAL(u"abcd"_ustr, truncateAtWord(u"abcd\U0001F600", 5));
+    CPPUNIT_ASSERT_EQUAL(OUString(), truncateAtWord(u"abc", 0));
 }
 
 CPPUNIT_TEST_SUITE_REGISTRATION(TestString);

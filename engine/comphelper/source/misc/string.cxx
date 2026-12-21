@@ -568,6 +568,27 @@ OUString setToken(const OUString& rIn, sal_Int32 nToken, sal_Unicode cTok,
     return rIn;
 }
 
+OUString truncateAtWord(std::u16string_view rText, sal_Int32 nMaxLength)
+{
+    const std::size_t nMax = std::max<sal_Int32>(nMaxLength, 0);
+    if (rText.size() <= nMax)
+        return OUString(rText);
+
+    // The space may be the one right after the first nMax code units.
+    const std::size_t nSpace = rText.rfind(' ', nMax);
+    if (nSpace != std::u16string_view::npos)
+    {
+        const std::u16string_view aWords = stripEnd(rText.substr(0, nSpace), ' ');
+        if (!aWords.empty())
+            return OUString(aWords);
+    }
+
+    std::size_t nCut = nMax;
+    if (nCut > 0 && rtl::isHighSurrogate(rText[nCut - 1]))
+        --nCut;
+    return OUString(rText.substr(0, nCut));
+}
+
 OUString sanitizeStringSurrogates(const OUString& rString)
 {
     sal_Int32 i=0;
