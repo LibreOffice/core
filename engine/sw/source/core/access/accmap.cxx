@@ -1861,6 +1861,13 @@ SfxParagraphArea SwAccessibleMap::GetParagraphArea(const uno::Reference<XAccessi
     return SfxParagraphArea::Body;
 }
 
+bool SwAccessibleMap::IsParagraphLaidOut(const uno::Reference<XAccessibleText>& xText)
+{
+    if (SwAccessibleParagraph* pParagraph = dynamic_cast<SwAccessibleParagraph*>(xText.get()))
+        return pParagraph->IsLaidOut();
+    return true;
+}
+
 std::vector<SfxParagraphContentControl>
 SwAccessibleMap::GetParagraphContentControls(const uno::Reference<XAccessibleText>& xText)
 {

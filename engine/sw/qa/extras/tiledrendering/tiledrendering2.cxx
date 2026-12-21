@@ -3031,6 +3031,26 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yLeaveNestedTableInSplitTable)
     CPPUNIT_ASSERT(!aView.m_aA11yFocusedCell.get_child_optional("inList"));
 }
 
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yContextPastBlankAndHiddenParagraphs)
+{
+    // Given a paragraph followed by a blank one, one with only hidden text, and one more:
+    createDoc("a11y-blank-and-hidden.fodt");
+    SwTestViewCallback aView;
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->GetSfxViewShell()->SetKitAccessibilityState(true);
+
+    // When the cursor moves into the first paragraph:
+    pWrtShell->Down(/*bSelect=*/false);
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    Scheduler::ProcessEventsToIdle();
+
+    // Then the reader is given the paragraphs after it up to the last one:
+    const boost::property_tree::ptree& rAfter = aView.m_aA11yFocusedParagraph.get_child("after");
+    CPPUNIT_ASSERT(!rAfter.empty());
+    CPPUNIT_ASSERT_EQUAL(std::string(), rAfter.front().second.get_value<std::string>());
+    CPPUNIT_ASSERT_EQUAL(std::string("Last"), rAfter.back().second.get_value<std::string>());
+}
+
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yFocusedParagraphLinks)
 {
     // Given a short hyperlink, then one wrapping over two lines:
@@ -3157,6 +3177,44 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yContextRowsPastTableWindow)
             for (const auto& rParagraph : *oParagraphs)
                 CPPUNIT_ASSERT(!rParagraph.second.get_value<std::string>().starts_with("Row "));
         }
+    }
+}
+
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yContextEndsBeforeEntriesNotLaidOut)
+{
+    // Given a table of contents near the end of a page, with the caret in it, the visible area
+    // around it and a screen reader on:
+    SwXTextDocument* pXTextDocument = createDoc("a11y-toc-update.fodt");
+    SwTestViewCallback aView;
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->Down(/*bSelect=*/false);
+    const SwRect& rCaret = pWrtShell->GetCharRect();
+    pXTextDocument->setClientVisibleArea(
+        tools::Rectangle(0, rCaret.Top() - 2000, 12240, rCaret.Top() + 2000));
+    pWrtShell->GetSfxViewShell()->SetKitAccessibilityState(true);
+    Scheduler::ProcessEventsToIdle();
+
+    // When the user updates the table of contents, which leaves the entries on the next page not
+    // laid out yet:
+    dispatchCommand(mxComponent, u".uno:UpdateCurIndex"_ustr, {});
+
+    // Then each paragraph given after the caret is an entry with its text and its link:
+    const boost::property_tree::ptree& rAfter = aView.m_aA11yFocusedParagraph.get_child("after");
+    const boost::property_tree::ptree& rAfterLinks
+        = aView.m_aA11yFocusedParagraph.get_child("afterLinks");
+    CPPUNIT_ASSERT(!rAfter.empty());
+    CPPUNIT_ASSERT_EQUAL(rAfter.size(), rAfterLinks.size());
+    boost::property_tree::ptree::const_iterator itLinks = rAfterLinks.begin();
+    for (const auto& rParagraph : rAfter)
+    {
+        const std::string aText = rParagraph.second.get_value<std::string>();
+        // Without the fix, the entries not laid out were given with no text.
+        CPPUNIT_ASSERT_MESSAGE(aText, aText.starts_with("Heading "));
+        CPPUNIT_ASSERT_EQUAL(size_t(1), itLinks->second.size());
+        const boost::property_tree::ptree& rLink = itLinks->second.begin()->second;
+        CPPUNIT_ASSERT_EQUAL(static_cast<int>(aText.size()), rLink.get<int>("end"));
+        ++itLinks;
     }
 }
 

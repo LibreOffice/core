@@ -171,6 +171,9 @@ public:
     std::vector<SfxParagraphComment> GetComments();
     /// the part of the page holding this paragraph
     SfxParagraphArea GetArea() const;
+    /// whether the frame of this paragraph has a valid area, as its accessible text is empty
+    /// otherwise
+    bool IsLaidOut() const;
     /// the content controls in this paragraph, by positions in its accessible text
     std::vector<SfxParagraphContentControl> GetContentControls();
     /// the frames anchored to this paragraph or to its characters, by the positions of their

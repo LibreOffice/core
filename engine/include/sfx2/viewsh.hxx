@@ -630,6 +630,13 @@ public:
     {
         return SfxParagraphArea::Body;
     }
+    /// Whether an accessible paragraph of this view is laid out. The accessible text of a
+    /// paragraph that is not laid out is empty.
+    virtual bool
+    isKitParagraphLaidOut(const cpo::uno::Reference<css::accessibility::XAccessibleText>&) const
+    {
+        return true;
+    }
     /// The content controls in an accessible paragraph of this view, which the accessibility API
     /// lacks
     virtual std::vector<SfxParagraphContentControl> getKitParagraphContentControls(

@@ -195,6 +195,9 @@ public:
     /// SfxViewShell::getKitParagraphArea()
     static SfxParagraphArea
     GetParagraphArea(const cpo::uno::Reference<css::accessibility::XAccessibleText>& xText);
+    /// Whether an accessible paragraph is laid out, see SfxViewShell::isKitParagraphLaidOut()
+    static bool
+    IsParagraphLaidOut(const cpo::uno::Reference<css::accessibility::XAccessibleText>& xText);
     /// The content controls in an accessible paragraph, see
     /// SfxViewShell::getKitParagraphContentControls()
     static std::vector<SfxParagraphContentControl> GetParagraphContentControls(

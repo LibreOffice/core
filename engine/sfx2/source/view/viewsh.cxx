@@ -1516,6 +1516,10 @@ void walkParagraphFlow(const SfxViewShell* pViewShell,
         const InTable eTable = tableAround(xContext, rSkip);
         if (eTable == InTable::Ends)
             break;
+        // a paragraph that is not laid out has no text yet, so the window ends before it
+        const uno::Reference<accessibility::XAccessibleText> xText(xContext, uno::UNO_QUERY);
+        if (pViewShell && !pViewShell->isKitParagraphLaidOut(xText))
+            break;
         // a paragraph split across pages is given whole, even past the window
         if (bAdjacent && continuesPreviousPiece(bBackward ? xPrevious : xContext))
         {

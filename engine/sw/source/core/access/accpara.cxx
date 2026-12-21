@@ -3445,6 +3445,14 @@ std::vector<SfxParagraphComment> SwAccessibleParagraph::GetComments()
     return aComments;
 }
 
+bool SwAccessibleParagraph::IsLaidOut() const
+{
+    SolarMutexGuard aGuard;
+
+    const SwTextFrame* pFrame = GetTextFrame();
+    return pFrame && pFrame->isFrameAreaDefinitionValid();
+}
+
 SfxParagraphArea SwAccessibleParagraph::GetArea() const
 {
     SolarMutexGuard aGuard;

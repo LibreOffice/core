@@ -2185,6 +2185,12 @@ SwView::getKitParagraphArea(const uno::Reference<css::accessibility::XAccessible
     return SwAccessibleMap::GetParagraphArea(xText);
 }
 
+bool SwView::isKitParagraphLaidOut(
+    const uno::Reference<css::accessibility::XAccessibleText>& xText) const
+{
+    return SwAccessibleMap::IsParagraphLaidOut(xText);
+}
+
 std::vector<SfxParagraphContentControl> SwView::getKitParagraphContentControls(
     const uno::Reference<css::accessibility::XAccessibleText>& xText) const
 {

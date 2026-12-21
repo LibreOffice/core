@@ -769,6 +769,8 @@ public:
         const cpo::uno::Reference<css::accessibility::XAccessibleText>& xText) const override;
     virtual SfxParagraphArea getKitParagraphArea(
         const cpo::uno::Reference<css::accessibility::XAccessibleText>& xText) const override;
+    virtual bool isKitParagraphLaidOut(
+        const cpo::uno::Reference<css::accessibility::XAccessibleText>& xText) const override;
     virtual std::vector<SfxParagraphContentControl> getKitParagraphContentControls(
         const cpo::uno::Reference<css::accessibility::XAccessibleText>& xText) const override;
     virtual std::vector<SfxParagraphObject> getKitParagraphAnchoredObjects(
