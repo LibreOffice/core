@@ -50,6 +50,10 @@ constexpr std::string_view OldPathB = "chapter-b-old.odt";
 constexpr std::string_view ReferenceA = "chapter-reference-a";
 constexpr std::string_view ReferenceB = "chapter-reference-b";
 constexpr std::string_view NewPathB = "chapters/b.odt";
+/// The event for the context menu of the row of the second chapter, the third row after the text of
+/// the master document and the first chapter.
+constexpr std::string_view ContextMenuEvent =
+    R"({"id":"globaltree","cmd":"contextmenu","data":"2","type":"treeview"})";
 /// The file on the WOPI host, and the token the storage gives for it.
 constexpr std::string_view ChapterWopiPath = "/wopi/files/chapter";
 constexpr std::string_view ChapterToken = "chaptertoken";
@@ -114,11 +118,13 @@ public:
 
 private:
     STATE_ENUM(Phase, Load, WaitLoadCheck, WaitFirstReference, WaitSecondReference, WaitMovedStatus,
-               WaitNavigator, WaitMenu, WaitRelinkAccess, WaitChapter, WaitRelinked,
+               WaitNavigator, WaitLockLost, WaitMenuWithoutLock, WaitMenu, WaitRelinkAccess, WaitChapter, WaitRelinked,
                WaitRelinkedStatus, Done)
     _phase;
 
     const RelinkFrom _relinkFrom;
+    /// Whether the storage refuses to keep the lock of the view before the user opens the menu.
+    const bool _loseLock;
     bool _loadSent = false;
     /// The start of a message to the window of the Navigator.
     std::string _navigatorEvent;
@@ -183,17 +189,41 @@ private:
     }
 
 public:
-    UnitLinkedFilesMovedCheck(const std::string& name, RelinkFrom relinkFrom)
+    UnitLinkedFilesMovedCheck(const std::string& name, RelinkFrom relinkFrom, bool loseLock)
         : WopiTestServer(name, "master-moved-two.odm")
         , _phase(Phase::Load)
         , _relinkFrom(relinkFrom)
+        , _loseLock(loseLock)
     {
+    }
+
+    void configure(Poco::Util::LayeredConfiguration& config) override
+    {
+        WopiTestServer::configure(config);
+        // The lock is refreshed every second, so the storage can refuse it soon.
+        if (_loseLock)
+            config.setInt("storage.wopi.locking.refresh", 1);
     }
 
     void configCheckFileInfo(const Poco::Net::HTTPRequest& /*request*/,
                              Poco::JSON::Object::Ptr& fileInfo) override
     {
         fileInfo->set("SupportsLinkAccess", true);
+        if (_loseLock)
+            fileInfo->set("SupportsLocks", true);
+    }
+
+    std::unique_ptr<http::Response>
+    assertLockRequest(const Poco::Net::HTTPRequest& request) override
+    {
+        // The storage keeps the lock until the Navigator is open, and then refuses it.
+        if (_phase != Phase::WaitLockLost || request.get("X-WOPI-Override", "") != "LOCK")
+            return nullptr;
+        std::unique_ptr<http::Response> response =
+            std::make_unique<http::Response>(http::StatusCode::Conflict);
+        response->set("X-WOPI-LockFailureReason", "Locked by another application");
+        response->setContentLength(0);
+        return response;
     }
 
     bool handleHttpRequest(const Poco::Net::HTTPRequest& request, std::istream& message,
@@ -318,21 +348,42 @@ public:
 
         const Poco::JSON::Object::Ptr dialog =
             message.starts_with("jsdialog:") ? jsonOf(message) : Poco::JSON::Object::Ptr();
-        // The Navigator opens. The user asks for the context menu of the row of the second
-        // chapter, the third row after the text of the master document and the first chapter.
+        // The Navigator opens, and the user asks for the context menu of the second chapter.
         if (_phase == Phase::WaitNavigator && dialog &&
             dialog->optValue<std::string>("jsontype", std::string()) == "navigator")
         {
             _navigatorEvent = "dialogevent " + dialog->get("id").toString() + ' ';
+            if (_loseLock)
+            {
+                // The storage refuses to keep the lock of the view first.
+                TRANSITION_STATE(_phase, Phase::WaitLockLost);
+                return false;
+            }
             TRANSITION_STATE(_phase, Phase::WaitMenu);
-            queueCommand(_navigatorEvent +
-                         R"({"id":"globaltree","cmd":"contextmenu","data":"2","type":"treeview"})");
+            queueCommand(_navigatorEvent + std::string(ContextMenuEvent));
+            return false;
+        }
+
+        if (_phase == Phase::WaitLockLost && message.starts_with("lockfailed:"))
+        {
+            TRANSITION_STATE(_phase, Phase::WaitMenuWithoutLock);
+            queueCommand(_navigatorEvent + std::string(ContextMenuEvent));
             return false;
         }
 
         // The menu offers to link the chapter to where its file is now, which the user chooses.
         // Without the fix in place, the menu had no such entry.
         const std::vector<std::string> rows = menuRows(dialog);
+        if (_phase == Phase::WaitMenuWithoutLock && hasRow(rows, "deleteentry"))
+        {
+            // A view that lost its lock may not change the document, and its menu offers to link
+            // no file. Without the fix in place, the menu still offered it.
+            LOK_ASSERT_MESSAGE("The menu offers no relink", !hasRow(rows, "relink"));
+            TRANSITION_STATE(_phase, Phase::Done);
+            passTest("no-relink-after-lock-lost");
+            return false;
+        }
+
         if (_phase == Phase::WaitMenu && hasRow(rows, "deleteentry"))
         {
             LOK_ASSERT_MESSAGE("The menu offers to relink", hasRow(rows, "relink"));
@@ -423,11 +474,16 @@ public:
 
 UnitBase** unit_create_wsd_multi(void)
 {
-    return new UnitBase*[3]{
+    return new UnitBase*[4]{
         new UnitLinkedFilesMovedCheck("UnitLinkedFilesMovedCheck",
-                                      UnitLinkedFilesMovedCheck::RelinkFrom::Client),
+                                      UnitLinkedFilesMovedCheck::RelinkFrom::Client,
+                                      /*loseLock=*/false),
         new UnitLinkedFilesMovedCheck("UnitLinkedFilesMovedMenu",
-                                      UnitLinkedFilesMovedCheck::RelinkFrom::Menu),
+                                      UnitLinkedFilesMovedCheck::RelinkFrom::Menu,
+                                      /*loseLock=*/false),
+        new UnitLinkedFilesMovedCheck("UnitLinkedFilesMovedLockLost",
+                                      UnitLinkedFilesMovedCheck::RelinkFrom::Menu,
+                                      /*loseLock=*/true),
         nullptr
     };
 }

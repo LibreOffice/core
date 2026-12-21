@@ -4894,6 +4894,11 @@ void ClientSession::setReadOnly(bool val)
     // Also inform the client.
     const std::string perm = isReadOnly() ? "readonly" : "edit";
     sendTextFrame("perm: " + perm);
+#if !MOBILEAPP
+    // The kit of the view is given its list of moved linked files again, which is empty while the
+    // view may not change the document.
+    tellLinkedFiles();
+#endif // !MOBILEAPP
 }
 
 void ClientSession::setWritable(bool writable)
@@ -4906,6 +4911,11 @@ void ClientSession::setWritable(bool writable)
         if (const std::shared_ptr<DocumentBroker> docBroker = getDocumentBroker())
             docBroker->forwardToChild(client_from_this(), "setsessionreadonly");
     }
+#if !MOBILEAPP
+    // The kit of the view is given its list of moved linked files again, which is empty while the
+    // view may not change the document.
+    tellLinkedFiles();
+#endif // !MOBILEAPP
 }
 
 void ClientSession::sendFileMode(const bool readOnly, const bool editComments, bool manageRedlines,

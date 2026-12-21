@@ -1322,8 +1322,11 @@ void RemoteLinks::refreshView(DocumentBroker& docBroker, const std::string& tag)
 
     View& view = _views[tag];
     // The kit of the view is given the files that the storage said moved, with where they are
-    // now, each time that list changes.
-    const Poco::JSON::Array::Ptr movedFiles = _linkedFiles.buildMovedJson(tag);
+    // now, each time that list changes. A view that may not change the document, one that lost its
+    // lock for example, has no file to link anew, and its kit is given an empty list.
+    Poco::JSON::Array::Ptr movedFiles = _linkedFiles.buildMovedJson(tag);
+    if (movedFiles && !session->canChangeDocument())
+        movedFiles = new Poco::JSON::Array();
     if (movedFiles && session->isViewLoaded() &&
         (movedFiles->size() > 0 || !view.kitMovedFiles.empty()))
     {
