@@ -20,6 +20,7 @@
 #define INCLUDED_SW_SOURCE_CORE_LAYOUT_OBJECTFORMATTERTXTFRM_HXX
 
 #include <objectformatter.hxx>
+#include <deletelistener.hxx>
 #include <sal/types.h>
 
 class SwTextFrame;
@@ -35,6 +36,9 @@ class SwObjectFormatterTextFrame : public SwObjectFormatter
 
         // 'master' anchor text frame
         SwTextFrame* mpMasterAnchorTextFrame;
+
+        // Formatting an object can join the anchor text frame into its master and destroy it.
+        SfxDeleteListener maAnchorDeleteListener;
 
         SwObjectFormatterTextFrame( SwTextFrame& _rAnchorTextFrame,
                                  const SwPageFrame& _rPageFrame,

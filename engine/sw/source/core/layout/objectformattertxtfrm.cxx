@@ -68,7 +68,8 @@ SwObjectFormatterTextFrame::SwObjectFormatterTextFrame( SwTextFrame& _rAnchorTex
                                                   SwLayAction* _pLayAction )
     : SwObjectFormatter( _rPageFrame, _pLayAction, true ),
       mrAnchorTextFrame( _rAnchorTextFrame ),
-      mpMasterAnchorTextFrame( _pMasterAnchorTextFrame )
+      mpMasterAnchorTextFrame( _pMasterAnchorTextFrame ),
+      maAnchorDeleteListener( _rAnchorTextFrame )
 {
 }
 
@@ -136,6 +137,8 @@ bool SwObjectFormatterTextFrame::DoFormatObj( SwAnchoredObject& _rAnchoredObj,
         {
             return false;
         }
+        if (maAnchorDeleteListener.WasDeleted())
+            return false;
 
         // check, if layout process has to be restarted.
         // if yes, perform needed invalidations.
@@ -181,6 +184,8 @@ bool SwObjectFormatterTextFrame::DoFormatObj( SwAnchoredObject& _rAnchoredObj,
             // #i40141# - use new method - it also formats the
             // section the anchor frame is in.
             FormatAnchorFrameForCheckMoveFwd();
+            if (maAnchorDeleteListener.WasDeleted())
+                return false;
 
             // #i35911#
             if ( _rAnchoredObj.HasClearedEnvironment() )
@@ -321,6 +326,8 @@ bool SwObjectFormatterTextFrame::DoFormatObjs()
         OSL_ENSURE( mpMasterAnchorTextFrame,
                 "SwObjectFormatterTextFrame::DoFormatObjs() - missing 'master' anchor text frame" );
         bSuccess = FormatObjsAtFrame_( mpMasterAnchorTextFrame );
+        if (maAnchorDeleteListener.WasDeleted())
+            return false;
 
         if ( bSuccess )
         {
@@ -333,6 +340,8 @@ bool SwObjectFormatterTextFrame::DoFormatObjs()
     {
         bSuccess = FormatObjsAtFrame_();
     }
+    if (maAnchorDeleteListener.WasDeleted())
+        return false;
 
     // consider anchored objects, whose wrapping style influence are temporarily
     // considered.
@@ -351,6 +360,8 @@ bool SwObjectFormatterTextFrame::DoFormatObjs()
         // #i40141# - use new method - it also formats the
         // section the anchor frame is in.
         FormatAnchorFrameForCheckMoveFwd();
+        if (maAnchorDeleteListener.WasDeleted())
+            return false;
 
         sal_uInt32 nToPageNum( 0 );
         // #i43913#
