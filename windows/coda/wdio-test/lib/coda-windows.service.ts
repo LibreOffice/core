@@ -213,7 +213,7 @@ function buildDriver(project: string): string {
 	);
 	if (result.status !== 0)
 		throw new Error(`Building coda-driver in ${project} failed`);
-	const exe = join(project, 'bin', 'Debug', 'net8.0-windows', 'coda-driver.exe');
+	const exe = join(project, 'bin', 'Debug', 'net10.0-windows', 'coda-driver.exe');
 	if (!existsSync(exe))
 		throw new Error(`coda-driver was built, but ${exe} is missing`);
 	return exe;

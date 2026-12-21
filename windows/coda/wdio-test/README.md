@@ -23,7 +23,7 @@ settings and documents of the user alone. The fixtures from
 
 - A build of CODA-W.
 - Node.js, for WebdriverIO.
-- The .NET 8 SDK, for building coda-driver. The service builds it with
+- The .NET 10 SDK, for building coda-driver. The service builds it with
   `dotnet build` at the start of each run, unless CODA_DRIVER_EXE
   names an executable to use as it is.
 - Access to msedgedriver.microsoft.com, or an msedgedriver.exe of
