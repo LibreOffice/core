@@ -1016,12 +1016,9 @@ uno::Reference< XAccessible > SAL_CALL ScAccessibleSpreadsheet::getAccessibleAtP
 
 void SAL_CALL ScAccessibleSpreadsheet::grabFocus(  )
 {
-    if (getAccessibleParent().is())
-    {
-        uno::Reference<XAccessibleComponent> xAccessibleComponent(getAccessibleParent()->getAccessibleContext(), uno::UNO_QUERY);
-        if (xAccessibleComponent.is())
-            xAccessibleComponent->grabFocus();
-    }
+    rtl::Reference<comphelper::OAccessible> pParent = GetAccessibleParent();
+    if (pParent.is())
+        pParent->grabFocus();
 }
 
 sal_Int32 SAL_CALL ScAccessibleSpreadsheet::getForeground(  )
