@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" office:version="1.4" office:mimetype="application/vnd.oasis.opendocument.text">
+ <office:automatic-styles>
+  <style:style style:name="P1" style:family="paragraph">
+   <style:paragraph-properties fo:margin-bottom="20cm"/>
+  </style:style>
+ </office:automatic-styles>
+ <office:body>
+  <office:text>
+   <text:p text:style-name="P1">The table of contents starts near the end of the page.</text:p>
+   <text:table-of-content text:name="Table of Contents1">
+    <text:table-of-content-source text:outline-level="1">
+     <text:index-title-template>Contents</text:index-title-template>
+     <text:table-of-content-entry-template text:outline-level="1">
+      <text:index-entry-link-start/>
+      <text:index-entry-text/>
+      <text:index-entry-tab-stop style:type="right" style:leader-char="."/>
+      <text:index-entry-page-number/>
+      <text:index-entry-link-end/>
+     </text:table-of-content-entry-template>
+    </text:table-of-content-source>
+    <text:index-body>
+     <text:index-title text:name="Table of Contents1_Head">
+      <text:p>Contents</text:p>
+     </text:index-title>
+    </text:index-body>
+   </text:table-of-content>
+   <text:h text:outline-level="1">Heading 1</text:h>
+   <text:h text:outline-level="1">Heading 2</text:h>
+   <text:h text:outline-level="1">Heading 3</text:h>
+   <text:h text:outline-level="1">Heading 4</text:h>
+   <text:h text:outline-level="1">Heading 5</text:h>
+   <text:h text:outline-level="1">Heading 6</text:h>
+   <text:h text:outline-level="1">Heading 7</text:h>
+   <text:h text:outline-level="1">Heading 8</text:h>
+   <text:h text:outline-level="1">Heading 9</text:h>
+   <text:h text:outline-level="1">Heading 10</text:h>
+   <text:h text:outline-level="1">Heading 11</text:h>
+   <text:h text:outline-level="1">Heading 12</text:h>
+   <text:h text:outline-level="1">Heading 13</text:h>
+   <text:h text:outline-level="1">Heading 14</text:h>
+   <text:h text:outline-level="1">Heading 15</text:h>
+   <text:h text:outline-level="1">Heading 16</text:h>
+   <text:h text:outline-level="1">Heading 17</text:h>
+   <text:h text:outline-level="1">Heading 18</text:h>
+   <text:h text:outline-level="1">Heading 19</text:h>
+   <text:h text:outline-level="1">Heading 20</text:h>
+  </office:text>
+ </office:body>
+</office:document>

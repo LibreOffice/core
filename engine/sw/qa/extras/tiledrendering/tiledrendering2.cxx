@@ -3079,6 +3079,47 @@ CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yFocusedParagraphLinks)
                          aLink.get<std::string>("url"));
 }
 
+CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yUpdateTableOfContentsWithLinks)
+{
+    // Given a table of contents of linked entries near the end of a page, with the caret in it, the
+    // visible area around it and a screen reader on:
+    SwXTextDocument* pXTextDocument = createDoc("a11y-toc-update.fodt");
+    SwTestViewCallback aView;
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->SttEndDoc(/*bStt=*/true);
+    pWrtShell->Down(/*bSelect=*/false);
+    CPPUNIT_ASSERT(pWrtShell->GetCurTOX());
+    const SwRect& rCaret = pWrtShell->GetCharRect();
+    pXTextDocument->setClientVisibleArea(
+        tools::Rectangle(0, rCaret.Top() - 2000, 12240, rCaret.Top() + 2000));
+    pWrtShell->GetSfxViewShell()->SetKitAccessibilityState(true);
+    Scheduler::ProcessEventsToIdle();
+
+    // When the user updates the table of contents, which leaves the entries on the next page not
+    // laid out yet:
+    dispatchCommand(mxComponent, u".uno:UpdateCurIndex"_ustr, {});
+
+    // Then the reader is given the entries after the caret, each link within its paragraph:
+    const boost::property_tree::ptree& rAfter = aView.m_aA11yFocusedParagraph.get_child("after");
+    const boost::property_tree::ptree& rAfterLinks
+        = aView.m_aA11yFocusedParagraph.get_child("afterLinks");
+    CPPUNIT_ASSERT(!rAfter.empty());
+    CPPUNIT_ASSERT_EQUAL(rAfter.size(), rAfterLinks.size());
+    CPPUNIT_ASSERT(!rAfterLinks.begin()->second.empty());
+    CPPUNIT_ASSERT(rAfter.begin()->second.get_value<std::string>().starts_with("Heading 1\t"));
+    const boost::property_tree::ptree& rFirstLink = rAfterLinks.begin()->second.begin()->second;
+    CPPUNIT_ASSERT_EQUAL(0, rFirstLink.get<int>("start"));
+    CPPUNIT_ASSERT_EQUAL(11, rFirstLink.get<int>("end"));
+    auto itParagraph = rAfter.begin();
+    for (const auto& rLinks : rAfterLinks)
+    {
+        const OUString aText = OUString::fromUtf8(itParagraph->second.get_value<std::string>());
+        for (const auto& rLink : rLinks.second)
+            CPPUNIT_ASSERT_LESSEQUAL(aText.getLength(), rLink.second.get<sal_Int32>("end"));
+        ++itParagraph;
+    }
+}
+
 CPPUNIT_TEST_FIXTURE(SwTiledRenderingTest, testA11yContextRowsPastTableWindow)
 {
     // Given the cursor in the middle of a table with more rows than are given to the reader:

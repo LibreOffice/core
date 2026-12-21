@@ -19,6 +19,8 @@
 
 #include <sal/config.h>
 
+#include <algorithm>
+
 #include "accportions.hxx"
 #include <osl/diagnose.h>
 #include <rtl/ustring.hxx>
@@ -516,9 +518,14 @@ void SwAccessiblePortionData::GetAttributeBoundary(
     FillBoundary(rBound, m_aAccessiblePositions, FindAccessibleBreak(nPos));
 }
 
-sal_Int32 SwAccessiblePortionData::GetAccessiblePosition(TextFrameIndex const nPos) const
+sal_Int32 SwAccessiblePortionData::GetAccessiblePosition(TextFrameIndex const nFramePos) const
 {
-    OSL_ENSURE(nPos <= TextFrameIndex(m_rTextFrame.GetText().getLength()), "illegal position");
+    OSL_ENSURE(nFramePos <= TextFrameIndex(m_rTextFrame.GetText().getLength()), "illegal position");
+
+    // The portions cover the text the frame has laid out, and a frame that is not laid out has
+    // none. A position outside them gives the nearest end of the accessible text.
+    const TextFrameIndex nPos
+        = std::clamp(nFramePos, m_ViewPositions.front(), m_ViewPositions.back());
 
     // find the portion number
     // #i70538# - consider "empty" model portions - e.g. number portion

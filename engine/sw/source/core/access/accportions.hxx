@@ -130,7 +130,7 @@ public:
     TextFrameIndex GetLastValidCorePosition() const;
 
     /// get the position in the accessibility string for a given view position
-    sal_Int32 GetAccessiblePosition(TextFrameIndex nPos) const;
+    sal_Int32 GetAccessiblePosition(TextFrameIndex nFramePos) const;
 
     // #i89175#
     sal_Int32 GetLineCount() const;
