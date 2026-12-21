@@ -643,27 +643,22 @@ void SAL_CALL AccessibleShape::selectAccessibleChild( sal_Int64 )
 
 sal_Bool SAL_CALL AccessibleShape::isAccessibleChildSelected( sal_Int64 nChildIndex )
 {
-    uno::Reference<XAccessible> xAcc = getAccessibleChild( nChildIndex );
-    uno::Reference<XAccessibleContext> xContext;
-    if( xAcc.is() )
-    {
-        xContext = xAcc->getAccessibleContext();
-    }
+    rtl::Reference<comphelper::OAccessible> pAcc = GetAccessibleChild(nChildIndex);
 
-    if( xContext.is() )
+    if (pAcc.is())
     {
-        if( xContext->getAccessibleRole() == AccessibleRole::PARAGRAPH )
+        if (pAcc->getAccessibleRole() == AccessibleRole::PARAGRAPH)
         {
-            uno::Reference< css::accessibility::XAccessibleText >
-                xText(xAcc, uno::UNO_QUERY);
+            uno::Reference<css::accessibility::XAccessibleText> xText(pAcc->getXWeak(),
+                                                                      uno::UNO_QUERY);
             if( xText.is() )
             {
                 if( xText->getSelectionStart() >= 0 ) return true;
             }
         }
-        else if( xContext->getAccessibleRole() == AccessibleRole::SHAPE )
+        else if (pAcc->getAccessibleRole() == AccessibleRole::SHAPE)
         {
-            sal_Int64 pRState = xContext->getAccessibleStateSet();
+            sal_Int64 pRState = pAcc->getAccessibleStateSet();
 
             return bool(pRState & AccessibleStateType::SELECTED);
         }
