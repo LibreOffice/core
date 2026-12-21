@@ -1185,6 +1185,10 @@ bool SwLayAction::IsShortCut( SwPageFrame *&prPage )
 
             if ( bTstCnt )
             {
+                // Formatting the table or section that holds pContent can destroy it, for example
+                // in the repeated headline of a follow table.
+                SfxDeleteListener aContentDeleteListener(*const_cast<SwContentFrame*>(pContent));
+
                 // check after each frame calculation,
                 // if the content frame has changed the page. If yes, no other
                 // frame calculation is performed
@@ -1197,7 +1201,7 @@ bool SwLayAction::IsShortCut( SwPageFrame *&prPage )
                     {
                         pSct->Calc(pRenderContext);
                         pSct->SetCompletePaint();
-                        if ( IsAgain() )
+                        if (IsAgain() || aContentDeleteListener.WasDeleted())
                             return false;
 
                         bPageChg = pContent->FindPageFrame() != p2ndPage &&
@@ -1209,7 +1213,7 @@ bool SwLayAction::IsShortCut( SwPageFrame *&prPage )
                 {
                     pContent->Calc(pRenderContext);
                     pContent->SetCompletePaint();
-                    if ( IsAgain() )
+                    if (IsAgain() || aContentDeleteListener.WasDeleted())
                         return false;
 
                     bPageChg = pContent->FindPageFrame() != p2ndPage &&
@@ -1223,7 +1227,7 @@ bool SwLayAction::IsShortCut( SwPageFrame *&prPage )
                     {
                         pTab->Calc(pRenderContext);
                         pTab->SetCompletePaint();
-                        if ( IsAgain() )
+                        if (IsAgain() || aContentDeleteListener.WasDeleted())
                             return false;
 
                         bPageChg = pContent->FindPageFrame() != p2ndPage &&
@@ -1238,7 +1242,7 @@ bool SwLayAction::IsShortCut( SwPageFrame *&prPage )
                     {
                         pSct->Calc(pRenderContext);
                         pSct->SetCompletePaint();
-                        if ( IsAgain() )
+                        if (IsAgain() || aContentDeleteListener.WasDeleted())
                             return false;
 
                         bPageChg = pContent->FindPageFrame() != p2ndPage &&
