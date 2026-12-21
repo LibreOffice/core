@@ -4694,22 +4694,32 @@ static void* loadEngineLibrary()
     return library;
 }
 
-void preloadEngineLibrary()
+namespace
 {
-    static std::once_flag once;
-    std::call_once(once,
-                   []
-                   {
-                       std::thread(
-                           []
-                           {
-                               ProcUtil::setThreadName("engine_preload");
-                               // The handle is kept, so the library stays loaded until the
-                               // process exits.
-                               loadEngineLibrary();
-                           })
-                           .detach();
-                   });
+/// Whether the server has set the environment variables that the engine reads as it initialises.
+std::mutex ServerStartedMutex;
+std::condition_variable ServerStartedCV;
+bool ServerStarted = false;
+}
+
+void serverStarted()
+{
+    {
+        std::lock_guard<std::mutex> lock(ServerStartedMutex);
+        ServerStarted = true;
+    }
+    ServerStartedCV.notify_all();
+}
+
+/// Waits until the server has started, and logs how long that took.
+static void waitForServerStart()
+{
+    const auto start = std::chrono::steady_clock::now();
+    std::unique_lock<std::mutex> lock(ServerStartedMutex);
+    ServerStartedCV.wait(lock, [] { return ServerStarted; });
+    LOG_DBG("Waited " << std::chrono::duration_cast<std::chrono::milliseconds>(
+                             std::chrono::steady_clock::now() - start)
+                      << " for the server to start");
 }
 #endif
 
@@ -4731,6 +4741,14 @@ std::future<COKit*> initKitRunLoopThread()
                 // setupKitEnvironment() has already run with the mode of the device
                 COKit* kit = cok_init_2(nullptr, nullptr);
 #else
+                // The library is loaded here once on its own, so that the log shows the time
+                // the load takes apart from the time the engine takes to initialise.
+                // cok_init_2() then finds the library already loaded. Loading reads none of the
+                // environment, so it goes ahead while the server is still starting.
+                void* library = loadEngineLibrary();
+
+                waitForServerStart();
+
                 setupKitEnvironment("notebookbar");
                 // Put the engine's user profile under our config directory (like
                 // macOS does) instead of letting it default to a separate
@@ -4740,11 +4758,6 @@ std::future<COKit*> initKitRunLoopThread()
 #else
                 const std::string profileURL = Poco::URI(Desktop::getConfigPath()).toString();
 #endif
-
-                // The library is loaded here once on its own, so that the log shows the time
-                // the load takes apart from the time the engine takes to initialise.
-                // cok_init_2() then finds the library already loaded.
-                void* library = loadEngineLibrary();
 
                 const auto initStart = std::chrono::steady_clock::now();
                 COKit* kit = cok_init_2(engineInstallPath().c_str(), profileURL.c_str());
@@ -4770,6 +4783,17 @@ std::future<COKit*> initKitRunLoopThread()
             }).detach();
         return future;
 }
+
+#if defined(QTAPP) || defined(MACOS) || defined(_WIN32)
+/// The engine of the process. It initialises once, on the thread that then runs its run loop.
+static std::shared_future<COKit*> theEngine()
+{
+    static const std::shared_future<COKit*> engine = initKitRunLoopThread().share();
+    return engine;
+}
+
+void startEngine() { theEngine(); }
+#endif
 #endif // QTAPP || MACOS || _WIN32 || __ANDROID__
 void lokit_main(
 #if !MOBILEAPP
@@ -5576,8 +5600,11 @@ void lokit_main(
         COKit *kit = cok_init_2(LO_PATH "/program", userInstallationURI.toString().c_str());
 #elif defined(IOS) // In the iOS app we call cok_init_2() just once, when the app starts
         static COKit *kit = lo_kit;
-#elif defined(QTAPP) || defined(MACOS) || defined(_WIN32) || defined(__ANDROID__)
-        // For macOS, this is the MOBILEAPP case
+#elif defined(QTAPP) || defined(MACOS) || defined(_WIN32)
+        // The engine may have initialised before this document, in which case this returns at
+        // once.
+        static COKit* kit = theEngine().get();
+#elif defined(__ANDROID__)
         static COKit* kit = initKitRunLoopThread().get();
 #elif defined(__EMSCRIPTEN__)
         // The WASM app has no run loop thread and no install directory to point the engine at.

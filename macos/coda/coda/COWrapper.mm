@@ -465,8 +465,8 @@ void install_filepicker_provider(COKit &rOffice)
     return sLogFilePath;
 }
 
-+ (void)preloadEngine {
-    preloadEngineLibrary();
++ (void)startEngine {
+    startEngine();
 }
 
 + (void)stopServer {

@@ -63,6 +63,9 @@
 #include <common/Unit.hpp>
 #include <common/IpNetwork.hpp>
 #include <common/Util.hpp>
+#if defined(QTAPP) || defined(MACOS) || defined(_WIN32)
+#include <kit/EngineLibrary.hpp>
+#endif
 #include <net/AsyncDNS.hpp>
 #include <net/HttpRequest.hpp>
 #include <net/ServerSocket.hpp>
@@ -4441,6 +4444,9 @@ void COOLWSDServer::start(std::shared_ptr<ServerSocket>&& serverSocket)
 {
 #if MOBILEAPP
     coolwsd_server_socket_fd = serverSocket->getFD();
+#endif
+#if defined(QTAPP) || defined(MACOS) || defined(_WIN32)
+    serverStarted();
 #endif
 
     _acceptPoll.startThread();

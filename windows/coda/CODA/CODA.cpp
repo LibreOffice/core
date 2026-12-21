@@ -5863,9 +5863,9 @@ static void createTabStrip(WindowState& window)
                                         }
 
                                         // The window is up and the web view has loaded its own
-                                        // libraries, so the engine library loads now, while the
-                                        // user picks a document.
-                                        preloadEngineLibrary();
+                                        // libraries, so the engine starts now, while the user
+                                        // picks a document.
+                                        startEngine();
                                         return S_OK;
                                     })
                                     .Get(),

@@ -16,6 +16,7 @@
 #include "WindowDecorations.hpp"
 
 #include <common/Log.hpp>
+#include <kit/EngineLibrary.hpp>
 
 // The bridge is parented to its TabManager, so it cannot outlive _manager.
 TabShellBridge::TabShellBridge(TabManager* manager)
@@ -24,7 +25,15 @@ TabShellBridge::TabShellBridge(TabManager* manager)
 {
 }
 
-void TabShellBridge::requestSync() { _manager->emitInitialState(); }
+void TabShellBridge::requestSync()
+{
+    _manager->emitInitialState();
+
+    // The window is up and the web view has loaded its own libraries, so the engine starts now,
+    // while the user picks a document.
+    startEngine();
+}
+
 void TabShellBridge::tabActivated(int tabId) { _manager->activateTab(tabId); }
 void TabShellBridge::tabCloseRequested(int tabId) { _manager->closeTab(tabId); }
 void TabShellBridge::tabContextMenuRequested(int tabId, int x, int y) { _manager->showTabContextMenu(tabId, x, y); }

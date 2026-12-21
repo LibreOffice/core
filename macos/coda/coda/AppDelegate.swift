@@ -51,9 +51,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
             self?.documentController.presentStartupBackstage(calledFromStartup: true)
 
-            // The first window is up, so the engine library loads now, while the user picks a
-            // document.
-            COWrapper.preloadEngine()
+            // The first window is up, so the engine starts now, while the user picks a document.
+            COWrapper.startEngine()
         }
 
         removeInjectedMenuItems()

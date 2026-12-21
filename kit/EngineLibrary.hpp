@@ -11,9 +11,13 @@
 
 #pragma once
 
-/// Starts to load the engine library in a thread of its own. The engine then initialises sooner
-/// when the first document opens. Calls after the first do nothing. Only CODA-Q, CODA-M and
-/// CODA-W have this function.
-void preloadEngineLibrary();
+/// Starts the thread that loads the engine library, initialises the engine, and then runs the
+/// engine's run loop. The engine initialises only once serverStarted() has been called. Calls after
+/// the first do nothing. Only CODA-Q, CODA-M and CODA-W have this function.
+void startEngine();
+
+/// Records that the server has set the environment variables that the engine reads as it
+/// initialises. Only CODA-Q, CODA-M and CODA-W have this function.
+void serverStarted();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
