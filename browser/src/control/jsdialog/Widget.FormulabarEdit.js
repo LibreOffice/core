@@ -52,60 +52,73 @@ function _sendSelection(edit, builder, id) {
 	if (!selection)
 		return;
 
-	var startPos = 0;
 	var anchorOffset = selection.anchorOffset;
-	var endPos = 0;
 	var focusOffset = selection.focusOffset;
-	var startPara = 0;
-	var endPara = 0;
-
-	var startElement = selection.anchorNode;
-	var endElement = selection.focusNode;
+	var startPos = 0;
+	var endPos = 0;
+	var startPara;
+	var endPara;
 
 	if (selection.anchorNode == edit) {
-		startPos = endPos = 0;
-		for (var i in edit.childNodes) {
-			if (i == selection.anchorOffset)
-				break;
-			if (edit.childNodes[i].tagName == 'BR') {
-				startPara++;
-				endPara++;
-			}
-		}
+		// The offset counts the children of the layer.
+		startPara = endPara = _placeOfChild(edit, (child, index) => index === anchorOffset).line;
 	} else {
-		for (var i in edit.childNodes) {
-			if (edit.childNodes[i] != startElement && edit.childNodes[i].firstChild != startElement) {
-				if (edit.childNodes[i].tagName == 'BR') {
-					startPara++;
-					startPos = 0;
-				} else {
-					startPos++;
-				}
-			} else {
-				break;
-			}
-		}
-
-		for (var i in edit.childNodes) {
-			if (edit.childNodes[i] != endElement && edit.childNodes[i].firstChild != endElement) {
-				if (edit.childNodes[i].tagName == 'BR') {
-					endPara++;
-					endPos = 0;
-				} else {
-					endPos++;
-				}
-			} else {
-				break;
-			}
-		}
+		// The offset counts inside the character that holds the end of the selection.
+		const placeOfNode = (node) =>
+			_placeOfChild(edit, (child) => child === node || child.firstChild === node);
+		const start = placeOfNode(selection.anchorNode);
+		const end = placeOfNode(selection.focusNode);
+		startPos = start.column;
+		startPara = start.line;
+		endPos = end.column;
+		endPara = end.line;
 	}
 
 	var selection = (startPos + anchorOffset) + ';' + (endPos + focusOffset) + ';' + startPara + ';' + endPara;
 	builder.callback('edit', 'textselection', {id: id}, selection, builder);
 }
 
-// The line and the column under a point, or null off the text. The layer holds one span per
-// character and a br per line break. afterTheCharacter counts the character under the point.
+// The line and the column that a child of the text layer starts at, or the place after the last
+// child when isChild accepts none. isChild gets a child and its index.
+function _placeOfChild(textLayer, isChild) {
+	let index = 0;
+	let end = { line: 0, column: 0 };
+	const place = _walkText(textLayer, (child, line, column, isBreak) => {
+		if (isChild(child, index++))
+			return { line: line, column: column };
+
+		end = isBreak ? { line: line + 1, column: 0 } : { line: line, column: column + 1 };
+		return undefined;
+	});
+
+	return place || end;
+}
+
+// Calls visit for each child of the text layer, with the line and the column that the child
+// starts at and with whether it is a line break. The layer holds one span per character and a br
+// per line break. The walk ends when visit returns a value, and that value is the result.
+function _walkText(textLayer, visit) {
+	let line = 0;
+	let column = 0;
+	for (const child of textLayer.children) {
+		const isBreak = child.tagName === 'BR';
+		const result = visit(child, line, column, isBreak);
+		if (result !== undefined)
+			return result;
+
+		if (isBreak) {
+			line++;
+			column = 0;
+		} else {
+			column++;
+		}
+	}
+
+	return undefined;
+}
+
+// The line and the column under a point, or null off the text. afterTheCharacter counts the
+// character under the point.
 function _findPlaceAtPoint(textLayer, clientX, clientY, afterTheCharacter) {
 	let node;
 	if (document.caretPositionFromPoint) {
@@ -122,24 +135,17 @@ function _findPlaceAtPoint(textLayer, clientX, clientY, afterTheCharacter) {
 	if (node instanceof Text)
 		node = node.parentElement;
 
-	let line = 0;
-	let column = 0;
-	for (const child of textLayer.children) {
-		if (child === node && !afterTheCharacter)
+	const place = _walkText(textLayer, (child, line, column, isBreak) => {
+		if (child !== node)
+			return undefined;
+		if (!afterTheCharacter)
 			return { line: line, column: column };
+		return isBreak
+			? { line: line + 1, column: 0 }
+			: { line: line, column: column + 1 };
+	});
 
-		if (child.tagName === 'BR') {
-			line++;
-			column = 0;
-		} else {
-			column++;
-		}
-
-		if (child === node)
-			return { line: line, column: column };
-	}
-
-	return null;
+	return place || null;
 }
 
 function _lineTexts(textLayer) {
@@ -594,22 +600,15 @@ function _formulabarEditControl(parentContainer, data, builder) {
 
 	// One span per character, a br per line break.
 	const applyReferenceMarks = function () {
-		let line = 0;
-		let column = 0;
-		for (const node of textLayer.childNodes) {
-			if (node.tagName === 'BR') {
-				line++;
-				column = 0;
-				continue;
-			}
-			if (node.nodeType === Node.ELEMENT_NODE) {
+		_walkText(textLayer, (child, line, column, isBreak) => {
+			if (!isBreak) {
 				const mark = referenceMarks.find((candidate) =>
 					isInsideMark(candidate, line, column),
 				);
-				node.style.color = mark ? '#' + mark.color : '';
+				child.style.color = mark ? '#' + mark.color : '';
 			}
-			column += node.textContent.length;
-		}
+			return undefined;
+		});
 	};
 
 	container.setReferenceMarks = function (marks) {
