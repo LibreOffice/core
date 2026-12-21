@@ -1924,6 +1924,8 @@ bool SwContentFrame::CalcLowers(SwLayoutFrame & rLay, SwLayoutFrame const& rDont
 
         if ( bFormatPossible && !bSkipContent )
         {
+            // Formatting can join pCnt into its master and destroy it.
+            SfxDeleteListener aContentDeleteListener(*pCnt);
             bRet |= !pCnt->isFrameAreaDefinitionValid();
             // #i26945# - no extra invalidation of floating
             // screen objects needed.
@@ -1969,6 +1971,8 @@ bool SwContentFrame::CalcLowers(SwLayoutFrame & rLay, SwLayoutFrame const& rDont
                 continue; // avoid formatting new upper on different page
             }
             pCnt->GetUpper()->Calc(pRenderContext);
+            if (aContentDeleteListener.WasDeleted())
+                return true;
         }
         if( ! bAll && aRectFnSet.YDiff(aRectFnSet.GetTop(pCnt->getFrameArea()), nBottom) > 0 )
             break;
