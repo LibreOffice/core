@@ -6404,6 +6404,19 @@ CPPUNIT_TEST_FIXTURE(TestFormula2, testBinaryLookupInArray)
     m_pDoc->DeleteTab(0);
 }
 
+CPPUNIT_TEST_FIXTURE(TestFormula2, testReverseLookupInArrayLastItem)
+{
+    sc::AutoCalcSwitch aACSwitch(*m_pDoc, true);
+    m_pDoc->InsertTab(0, u"Test"_ustr);
+
+    checkFormulaCases(*m_pDoc, { { "=XMATCH(4;{1;2;3;4};-1;-1)", "4" },
+                                 { "=XMATCH(4.5;{1;2;3;4};-1;-1)", "4" },
+                                 { "=XMATCH(3.5;{1;2;3;4};1;-1)", "4" },
+                                 { "=XLOOKUP(4.5;{1;2;3;4};{10;20;30;40};;-1;-1)", "40" } });
+
+    m_pDoc->DeleteTab(0);
+}
+
 CPPUNIT_TEST_FIXTURE(TestFormula2, testVertQueryEmptyCell)
 {
     //Test for fix for tdf#159544
