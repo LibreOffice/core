@@ -125,13 +125,10 @@ AccessibleBrowseBox::getAccessibleAtPoint( const awt::Point& rPoint )
     Point aPoint(vcl::unohelper::ConvertToVCLPoint(rPoint));
     for (nIndex = 0; nIndex < vcl::BBINDEX_FIRSTCONTROL; ++nIndex)
     {
-        css::uno::Reference< css::accessibility::XAccessible > xCurrChild(implGetFixedChild(nIndex));
-        css::uno::Reference< css::accessibility::XAccessibleComponent >
-            xCurrChildComp( xCurrChild, uno::UNO_QUERY );
-
-        if (xCurrChildComp.is()
-            && vcl::unohelper::ConvertToVCLRect(xCurrChildComp->getBounds()).Contains(aPoint))
-            return xCurrChild;
+        rtl::Reference<comphelper::OAccessible> pCurrChild = implGetFixedChild(nIndex);
+        if (pCurrChild.is()
+            && vcl::unohelper::ConvertToVCLRect(pCurrChild->getBounds()).Contains(aPoint))
+            return pCurrChild;
     }
     return nullptr;
 }
