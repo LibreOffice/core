@@ -66,7 +66,7 @@ void SvxUnoFontDescriptor::ConvertFromFont( const vcl::Font& rFont, awt::FontDes
     rDesc.Family = sal::static_int_cast< sal_Int16 >(rFont.GetFamilyType());
     rDesc.CharSet = rFont.GetCharSet();
     rDesc.Pitch = sal::static_int_cast< sal_Int16 >(rFont.GetPitch());
-    rDesc.Orientation = static_cast< float >(rFont.GetOrientation().get() / 10);
+    rDesc.Orientation = static_cast<float>(toDegrees(rFont.GetOrientation()));
     rDesc.Kerning = rFont.IsKerning();
     rDesc.Weight = vcl::unohelper::ConvertFontWeight( rFont.GetWeight() );
     rDesc.Slant = vcl::unohelper::ConvertFontSlant( rFont.GetItalic() );
