@@ -556,6 +556,8 @@ function _formulabarEditControl(parentContainer, data, builder) {
 		start: new FormulaBarSelectionHandle(wrapper, handleLayer, 'start', handleText),
 		end: new FormulaBarSelectionHandle(wrapper, handleLayer, 'end', handleText),
 	};
+	handles.start.otherHandle = handles.end;
+	handles.end.otherHandle = handles.start;
 
 	const field = { textLayer: textLayer, cursorLayer: cursorLayer, handles: handles };
 

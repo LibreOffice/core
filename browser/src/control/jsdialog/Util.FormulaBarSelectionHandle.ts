@@ -89,6 +89,9 @@ class FormulaBarSelectionHandle {
 	// The other end of the selection, as it was drawn last.
 	otherEnd: FormulaBarPlace = { line: 0, column: 0 };
 
+	// The handle of the other end. A handle takes a finger only while this one has none.
+	otherHandle: FormulaBarSelectionHandle | null = null;
+
 	/**
 	 * @param selectionLayer The layer that the formulabar's custom selections are placed in - we'll display relative to this element
 	 * @param side The side of the formula bar that this handle is on
@@ -154,7 +157,8 @@ class FormulaBarSelectionHandle {
 		event.preventDefault();
 		event.stopPropagation();
 
-		if (this.drag) return;
+		if (this.drag || (this.otherHandle && this.otherHandle.isDragging()))
+			return;
 
 		const touch = event.changedTouches[0];
 
