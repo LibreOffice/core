@@ -1344,7 +1344,7 @@ void SVGTextWriter::startTextShape()
         {
             Point   aRot( maTextPos );
             OUString aTransform = "rotate(" +
-                OUString::number( rFont.GetOrientation().get() * -0.1 ) + " " +
+                OUString::number( -toDegrees(rFont.GetOrientation()) ) + " " +
                 OUString::number( aRot.X() ) + " " +
                 OUString::number( aRot.Y() ) + ")";
             mrExport.AddAttribute(aXMLAttrTransform, aTransform);
@@ -2781,7 +2781,7 @@ void SVGActionWriter::ImplWriteText( const Point& rPos, const OUString& rText,
     {
         Point   aRot( aPos );
         OUString  aTransform = "rotate(" +
-                    OUString::number( rFont.GetOrientation().get() * -0.1 ) + " " +
+                    OUString::number( -toDegrees(rFont.GetOrientation()) ) + " " +
                     OUString::number( aRot.X() ) + " " +
                     OUString::number( aRot.Y() ) + ")";
         mrExport.AddAttribute(aXMLAttrTransform, aTransform);
