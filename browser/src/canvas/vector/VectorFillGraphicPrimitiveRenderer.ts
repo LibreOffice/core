@@ -189,6 +189,17 @@ namespace cool {
 			);
 		}
 
+		/// True for a fill with a picture whose image is at hand, so the picture is drawn.
+		drawsPicture(primitive: Primitive): boolean {
+			if (
+				primitive.type !== FillGraphicPrimitive.type &&
+				primitive.type !== PolyPolygonGraphicPrimitive.type
+			)
+				return false;
+			const fill = (primitive as FillGraphicPrimitive).fillGraphic;
+			return !!fill && this._lookupImage(fill.checksum) !== null;
+		}
+
 		// Null until the image has arrived and decoded.
 		private _lookupImage(checksum: number): HTMLImageElement | null {
 			if (!this._bitmapLookup) return null;

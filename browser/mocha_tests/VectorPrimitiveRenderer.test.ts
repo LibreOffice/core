@@ -1700,6 +1700,89 @@ describe('VectorPrimitiveRenderer', function () {
 				'#000000',
 			);
 		});
+
+		describe('on a page with a picture of a dark view', function () {
+			let savedSectionContainer: any;
+			beforeEach(function () {
+				savedSectionContainer = (app as any).sectionContainer;
+				(app as any).sectionContainer = {
+					getDocumentBackgroundColor: () => DARK,
+				};
+			});
+			afterEach(function () {
+				(app as any).sectionContainer = savedSectionContainer;
+			});
+
+			// A page filled with a light picture, which the backdrop names
+			// by its color.
+			const pageWithPicture = (): any => ({
+				id: 0,
+				kind: 'page',
+				backdrop: LIGHT,
+				primitives: [
+					{
+						type: cool.PolyPolygonGraphicPrimitive.type,
+						path: 'M 0 0 L 100 0 L 100 100 Z',
+						bounds: [0, 0, 100, 100],
+						fillGraphic: { checksum: 1, graphicRange: [0, 0, 1, 1] },
+					},
+				],
+			});
+
+			const rendererWithImage = (): any => {
+				const image = new ImageRecorder();
+				(image as any).complete = true;
+				return new cool.VectorPrimitiveRenderer(() => image as any);
+			};
+
+			it('draws automatic text black on the light picture', function () {
+				// The picture is drawn as it is on a dark view, so the text
+				// on it stays dark.
+				const renderer = rendererWithImage();
+				renderer.setUpPageColors(pageWithPicture());
+
+				nodeassert.strictEqual(
+					fillStyleOfText(renderer, cool.VectorColors.AUTOMATIC),
+					'#000000',
+				);
+			});
+
+			it('draws automatic text white while the picture is not at hand', function () {
+				// Without its image the picture is not drawn, and the dark
+				// document background shows behind the text.
+				const renderer = new cool.VectorPrimitiveRenderer(() => undefined);
+				renderer.setUpPageColors(pageWithPicture());
+
+				nodeassert.strictEqual(
+					fillStyleOfText(renderer, cool.VectorColors.AUTOMATIC),
+					'#FFFFFF',
+				);
+			});
+
+			it('draws automatic text in a preview against the shown slide', function () {
+				// A notes page with a picture shows a light slide. The fill
+				// of the slide turns dark, and the text on it light, while
+				// the text of the notes page stays on the picture.
+				const renderer = rendererWithImage();
+				renderer.setUpPageColors(pageWithPicture());
+
+				const preview: cool.PagePreviewPrimitive = {
+					type: cool.PagePreviewPrimitive.type,
+					backdrop: LIGHT,
+					children: [textPrimitive(cool.VectorColors.AUTOMATIC)],
+				};
+				const recorder = new CanvasRecorder();
+				renderer.renderPrimitive(recorder as any, preview);
+				nodeassert.strictEqual(
+					recorder.findCall('fillText')?.properties.fillStyle,
+					'#FFFFFF',
+				);
+				nodeassert.strictEqual(
+					fillStyleOfText(renderer, cool.VectorColors.AUTOMATIC),
+					'#000000',
+				);
+			});
+		});
 	});
 
 	describe('Fills and lines on a dark view', function () {

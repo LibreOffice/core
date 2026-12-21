@@ -96,6 +96,9 @@ namespace cool {
 		// through it.
 		private _pageBackdrop: string | undefined = undefined;
 		private _pageBackdropTransparency = 0;
+		// Whether the page shows a picture behind its objects. A picture is drawn as it is, so
+		// its color does not follow a dark view.
+		private _pageBackdropIsPicture = false;
 		// The background fill the page entry holds, and where the page lies on the context
 		// while a part is drawn, for a shape filled with the slide background.
 		private _pageFills: Primitive[] = [];
@@ -179,22 +182,31 @@ namespace cool {
 			this._documentBackgroundIsDark = VectorColors.isDark(color);
 		}
 
-		setPageBackdrop(color: string | undefined, transparency = 0): void {
+		setPageBackdrop(
+			color: string | undefined,
+			transparency = 0,
+			picture = false,
+		): void {
 			this._pageBackdrop = color;
 			this._pageBackdropTransparency = transparency;
+			this._pageBackdropIsPicture = picture;
 		}
 
 		/// Take the document background of the view and what the page entry
 		/// holds behind its objects, which the tree carries unresolved.
 		setUpPageColors(page: SlideObject | undefined): void {
 			this.setDocumentBackground(VectorColors.documentBackground());
-			this.setPageBackdrop(page?.backdrop, page?.backdropTransparency);
 			// the background fill of the page, or of its master, without the document
 			// background of the view, which a background without a color stands for
 			this._pageFills = (page?.primitives ?? []).filter(
 				(primitive: Primitive) =>
 					primitive.type !== BackgroundColorPrimitive.type ||
 					(primitive as BackgroundColorPrimitive).color !== undefined,
+			);
+			this.setPageBackdrop(
+				page?.backdrop,
+				page?.backdropTransparency,
+				this._pageFills.some((fill) => this._fillGraphics.drawsPicture(fill)),
 			);
 		}
 
@@ -255,7 +267,9 @@ namespace cool {
 		private _pageSurface(): string {
 			if (this._pageBackdrop === undefined) return this._documentBackground;
 			return this._surfaceOver(
-				this._surfaceColor(this._pageBackdrop),
+				this._pageBackdropIsPicture ?
+					this._pageBackdrop
+				:	this._surfaceColor(this._pageBackdrop),
 				this._pageBackdropTransparency,
 				this._documentBackground,
 			);
@@ -791,9 +805,12 @@ namespace cool {
 			if (!primitive.children) return;
 			const backdrop = this._pageBackdrop;
 			const transparency = this._pageBackdropTransparency;
+			const picture = this._pageBackdropIsPicture;
+			// The preview names the color of the shown page, which then follows the view like
+			// a plain fill.
 			this.setPageBackdrop(primitive.backdrop, primitive.backdropTransparency);
 			this._renderPrimitives(context, primitive.children);
-			this.setPageBackdrop(backdrop, transparency);
+			this.setPageBackdrop(backdrop, transparency, picture);
 		}
 
 		private _renderBackgroundColor(
