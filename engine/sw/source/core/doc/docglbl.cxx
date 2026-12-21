@@ -43,6 +43,7 @@
 #include <docary.hxx>
 #include <pam.hxx>
 #include <ndtxt.hxx>
+#include <bookmark.hxx>
 #include <docsh.hxx>
 #include <section.hxx>
 #include <calbck.hxx>
@@ -274,9 +275,15 @@ bool SwDoc::SplitDoc( sal_uInt16 eDocType, const OUString& rPath, bool bOutline,
             SwNodeIndex aEndIdx( pEndNd ? *pEndNd
                                         : GetNodes().GetEndOfContent() );
 
+            SwPaM const aChapter(*pStartNd, aEndIdx.GetNode());
+            SwPaM const aChapterBody(*pStartNd, aEndIdx.GetNode(), SwNodeOffset(1));
+            // the HTML split keeps the heading and deletes the body
+            bool const bSplitsFieldmark = sw::mark::IsFieldmarkOverlap(aChapter)
+                || (eDocType == SPLITDOC_TO_HTML && sw::mark::IsFieldmarkOverlap(aChapterBody));
+
             // Write out the Nodes completely
             OUString sFileName;
-            if( pStartNd->GetIndex() + 1 < aEndIdx.GetIndex() )
+            if( !bSplitsFieldmark && pStartNd->GetIndex() + 1 < aEndIdx.GetIndex() )
             {
                 SfxObjectShellLock xDocSh( new SwDocShell( SfxObjectCreateMode::INTERNAL ));
                 if( xDocSh->DoInitNew(SfxNewDocumentMacros::Disallow) )
