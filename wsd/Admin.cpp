@@ -1382,7 +1382,10 @@ void Admin::getMetrics(std::ostream& metrics) const
     metrics << "global_host_tcp_connections " << net::Defaults.maxExtConnections << '\n';
     metrics << "global_memory_available_bytes " << memAvail * 1024 << '\n';
     metrics << "global_memory_used_bytes " << memUsed * 1024 << '\n';
-    metrics << "global_memory_free_bytes " << (memAvail - memUsed) * 1024 << '\n';
+    // The used memory can exceed the available memory, which leaves out the memproportion
+    // headroom, so the free memory stops at 0.
+    const size_t memFree = memUsed < memAvail ? memAvail - memUsed : 0;
+    metrics << "global_memory_free_bytes " << memFree * 1024 << '\n';
     metrics << '\n';
 
     _model.getMetrics(metrics);
