@@ -1588,6 +1588,9 @@ void EditView::ChangeFontSize( bool bGrow, const FontList* pFontList )
         aSel = rEditEngine.GetWord( aSel, css::i18n::WordType::DICTIONARY_WORD );
     }
 
+    // Each portion gets its own SetAttribs call, so the group makes the whole change one undo step.
+    rEditEngine.UndoActionStart( EDITUNDO_ATTRIBS );
+
     if( aSel.HasRange() )
     {
         for( sal_Int32 nPara = aSel.start.nPara; nPara <= aSel.end.nPara; nPara++ )
@@ -1626,6 +1629,8 @@ void EditView::ChangeFontSize( bool bGrow, const FontList* pFontList )
     {
         ChangeFontSizeImpl( this, bGrow, aSel, pFontList );
     }
+
+    rEditEngine.UndoActionEnd();
 
     SetSelection( aOldSelection );
 }
