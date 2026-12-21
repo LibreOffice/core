@@ -140,18 +140,53 @@ function _findPlaceAtPoint(textLayer, clientX, clientY) {
 	return place || null;
 }
 
+// Whether a character reads from right to left, so that the place before it is at its right edge.
+// previous and next are its neighbours in the text, each with the edges of its box. Text that reads
+// from right to left has the next character at the left edge of a character. Only a neighbour on
+// the same row whose box touches counts, and a character with no such neighbour reads the way the
+// layer does. A mark that is drawn over its letter has a box of no width, so it takes its direction
+// from a neighbour that has a width.
+function _readsRightToLeft(character, previous, next, layerReadsRightToLeft) {
+	const hasWidth = (box) => box.right - box.left >= 1;
+	const touches = (edge, other, otherEdge) =>
+		other !== undefined &&
+		!other.isBreak &&
+		(hasWidth(character) || hasWidth(other)) &&
+		other.line === character.line &&
+		Math.abs(other.top - character.top) < 1 &&
+		Math.abs(character[edge] - other[otherEdge]) < 1;
+
+	if (touches('left', next, 'right') || touches('right', previous, 'left'))
+		return true;
+	if (touches('right', next, 'left') || touches('left', previous, 'right'))
+		return false;
+
+	return layerReadsRightToLeft;
+}
+
 function _lineHeight(textLayer) {
 	return parseFloat(getComputedStyle(textLayer).lineHeight) || 0;
 }
 
-// The boxes of the children of the text layer that are drawn, each with its line, its column, and
-// whether it is a line break. The edges of each box count from left and top, which are where the
-// layer is now in client coordinates.
-function _drawnCharacters(textLayer) {
+// The children of the text layer, each with its line, its column, and whether it is a line break.
+function _textChildren(textLayer) {
+	const children = [];
+	_walkText(textLayer, (child, line, column, isBreak) => {
+		children.push({ child: child, line: line, column: column, isBreak: isBreak });
+		return undefined;
+	});
+
+	return children;
+}
+
+// The boxes of the given children of the text layer that are drawn, in the order of the text. The
+// edges of each box count from left and top, which are where the layer is now in client
+// coordinates. A character takes its direction from the characters before and after it in children.
+function _measure(textLayer, children) {
 	const layer = textLayer.getBoundingClientRect();
 
 	const characters = [];
-	_walkText(textLayer, (child, line, column, isBreak) => {
+	for (const { child, line, column, isBreak } of children) {
 		const box = child.getBoundingClientRect();
 		if (box.height > 0) {
 			characters.push({
@@ -164,7 +199,12 @@ function _drawnCharacters(textLayer) {
 				bottom: box.bottom - layer.top,
 			});
 		}
-		return undefined;
+	}
+
+	const layerReadsRightToLeft = getComputedStyle(textLayer).direction === 'rtl';
+	characters.forEach((character, index) => {
+		character.rightToLeft = !character.isBreak && _readsRightToLeft(
+			character, characters[index - 1], characters[index + 1], layerReadsRightToLeft);
 	});
 
 	return {
@@ -173,6 +213,11 @@ function _drawnCharacters(textLayer) {
 		lineHeight: _lineHeight(textLayer),
 		characters: characters,
 	};
+}
+
+// The boxes of all the children of the text layer that are drawn.
+function _drawnCharacters(textLayer) {
+	return _measure(textLayer, _textChildren(textLayer));
 }
 
 // The place between two characters that is nearest to a point, as a line and a column. The row
@@ -208,8 +253,9 @@ function _findNearestPlace(textLayer, clientX, clientY) {
 			continue;
 		}
 
-		offer(character, character.column, character.left);
-		offer(character, character.column + 1, character.right);
+		const rightToLeft = character.rightToLeft;
+		offer(character, character.column, rightToLeft ? character.right : character.left);
+		offer(character, character.column + 1, rightToLeft ? character.left : character.right);
 	}
 
 	// Text that ends with a line break has an empty last line. The line has one place, on the
@@ -225,6 +271,55 @@ function _findNearestPlace(textLayer, clientX, clientY) {
 	}
 
 	return nearest ? { line: nearest.line, column: nearest.column } : null;
+}
+
+// Where the handles of a selection stand, in client coordinates, or null when the selection holds
+// no character. The start handle stands at the edge that the first selected character is read from,
+// and the end handle at the edge that the last one is read to.
+function _handlePlaces(textLayer, startLine, startColumn, endLine, endColumn) {
+	const children = _textChildren(textLayer);
+	const selected = [];
+	children.forEach((character, index) => {
+		if (
+			!character.isBreak &&
+			(character.line > startLine ||
+				(character.line === startLine && character.column >= startColumn)) &&
+			(character.line < endLine ||
+				(character.line === endLine && character.column < endColumn))
+		)
+			selected.push(index);
+	});
+
+	if (!selected.length)
+		return null;
+
+	// Only the first and the last selected character are measured, each with the character
+	// before and after it, which tell its direction.
+	const firstIndex = selected[0];
+	const lastIndex = selected[selected.length - 1];
+	const wanted = children.filter((character, index) =>
+		Math.abs(index - firstIndex) <= 1 || Math.abs(index - lastIndex) <= 1);
+	const drawn = _measure(textLayer, wanted);
+	const drawnAt = (index) => drawn.characters.find((character) =>
+		character.line === children[index].line && character.column === children[index].column);
+
+	const first = drawnAt(firstIndex);
+	const last = drawnAt(lastIndex);
+	if (!first || !last)
+		return null;
+
+	return {
+		start: {
+			x: drawn.left + (first.rightToLeft ? first.right : first.left),
+			y: drawn.top + first.bottom,
+			rightToLeft: first.rightToLeft,
+		},
+		end: {
+			x: drawn.left + (last.rightToLeft ? last.left : last.right),
+			y: drawn.top + last.bottom,
+			rightToLeft: last.rightToLeft,
+		},
+	};
 }
 
 function _lineTexts(textLayer) {
@@ -302,7 +397,7 @@ function _appendCursor(cursorLayer) {
 // Draws a selection of the text and places the two handles at its ends. text has the lines of the
 // text. The cursor is at endX on line endY, which is before the start in a reversed selection.
 function _setSelection(field, text, startX, endX, startY, endY) {
-	const { cursorLayer, handles } = field;
+	const { textLayer, cursorLayer, handles } = field;
 	var newCursorLayer = document.createDocumentFragment();
 
 	var reversedSelection = false;
@@ -326,8 +421,6 @@ function _setSelection(field, text, startX, endX, startY, endY) {
 		endX = tmp;
 	}
 
-	let selectionTexts = [];
-
 	for (var i in text) {
 		var line = text[i];
 
@@ -340,9 +433,9 @@ function _setSelection(field, text, startX, endX, startY, endY) {
 			if (reversedSelection)
 				var cursor = _appendCursor(newCursorLayer);
 
-			selectionTexts.push(_appendText(newCursorLayer,
+			_appendText(newCursorLayer,
 				line.substr(startX, startY == endY ? endX - startX : undefined),
-				((startX != endX || startY != endY) ? 'selection' : '')));
+				((startX != endX || startY != endY) ? 'selection' : ''));
 
 			if (startY == endY) {
 				if (!reversedSelection)
@@ -353,10 +446,10 @@ function _setSelection(field, text, startX, endX, startY, endY) {
 			} else
 				_appendNewLine(newCursorLayer);
 		} else if (i > startY && i < endY) {
-			selectionTexts.push(_appendText(newCursorLayer, line, 'selection'));
+			_appendText(newCursorLayer, line, 'selection');
 			_appendNewLine(newCursorLayer);
 		} else if (i == endY && endY != startY) {
-			selectionTexts.push(_appendText(newCursorLayer, line.substr(0, endX), 'selection'));
+			_appendText(newCursorLayer, line.substr(0, endX), 'selection');
 			if (!reversedSelection)
 				cursor = _appendCursor(newCursorLayer);
 			_appendText(newCursorLayer, line.substr(endX), '');
@@ -395,14 +488,11 @@ function _setSelection(field, text, startX, endX, startY, endY) {
 	startHandle.otherEnd = { line: endY, column: endX };
 	endHandle.otherEnd = { line: startY, column: startX };
 
-	// The handles hide when the selection is empty, and when it has no box, as a selection of
-	// one line break has none.
-	const selectionPositions = startX === endX && startY === endY
-		? []
-		: selectionTexts.flatMap(selectionText => Array.from(selectionText.getClientRects()));
-	if (!selectionPositions.length) {
-		// A handle under drag stays where it is, because the finger still holds it and
-		// moves it on.
+	// The handles hide when the selection holds no character that is drawn, as an empty
+	// selection and a selection of one line break do. A handle under drag stays where it is,
+	// because the finger still holds it and moves it on.
+	const places = _handlePlaces(textLayer, startY, startX, endY, endX);
+	if (!places) {
 		[startHandle, endHandle].forEach((handle) => {
 			if (!handle.isDragging())
 				handle.requestVisible(false);
@@ -410,16 +500,16 @@ function _setSelection(field, text, startX, endX, startY, endY) {
 		return;
 	}
 
-	const selectionStartPosition = selectionPositions[0];
-	const selectionEndPosition = selectionPositions[selectionPositions.length - 1];
 	const cursorLayerPosition = cursorLayer.getBoundingClientRect();
 
-	startHandle.setSide('start');
-	startHandle.setPosition(new cool.SimplePoint(selectionStartPosition.left - cursorLayerPosition.left, selectionStartPosition.bottom - cursorLayerPosition.top));
+	// A handle hangs on the side of its place that is away from the selection, which is the
+	// other side for a character that reads from right to left.
+	startHandle.setSide(places.start.rightToLeft ? 'end' : 'start');
+	startHandle.setPosition(new cool.SimplePoint(places.start.x - cursorLayerPosition.left, places.start.y - cursorLayerPosition.top));
 	startHandle.requestVisible(true);
 
-	endHandle.setSide('end');
-	endHandle.setPosition(new cool.SimplePoint(selectionEndPosition.right - cursorLayerPosition.left, selectionEndPosition.bottom - cursorLayerPosition.top));
+	endHandle.setSide(places.end.rightToLeft ? 'start' : 'end');
+	endHandle.setPosition(new cool.SimplePoint(places.end.x - cursorLayerPosition.left, places.end.y - cursorLayerPosition.top));
 	endHandle.requestVisible(true);
 }
 
@@ -568,7 +658,11 @@ function _formulabarEditControl(parentContainer, data, builder) {
 	handles.start.otherHandle = handles.end;
 	handles.end.otherHandle = handles.start;
 
-	const field = { textLayer: textLayer, cursorLayer: cursorLayer, handles: handles };
+	const field = {
+		textLayer: textLayer,
+		cursorLayer: cursorLayer,
+		handles: handles,
+	};
 
 	// Text spans of the references, "startX;endX;startY;endY" like the selection.
 	let referenceMarks = [];

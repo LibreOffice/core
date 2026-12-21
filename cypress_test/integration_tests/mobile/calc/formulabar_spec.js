@@ -529,6 +529,106 @@ describe(['tagmobile'], 'Formula bar context menu tests.', function() {
 		});
 	});
 
+	it('Selection handles stand at the ends of text that reads from right to left', function() {
+		var win = this.win;
+		var layers = '#sc_input_window .ui-custom-textarea-text-layer, ' +
+			'#sc_input_window .ui-custom-textarea-cursor-layer';
+
+		// The text of the cell is laid out from right to left, as Hebrew or Arabic text is.
+		cy.cGet(layers).then(function(elements) {
+			elements.each(function(index, layer) {
+				layer.style.direction = 'rtl';
+				layer.style.unicodeBidi = 'bidi-override';
+			});
+		});
+
+		longPressOnFormulabar(win);
+		assertContextMenu();
+		cy.then(function() {
+			return helper.processToIdle(win);
+		});
+		cy.cGet(selectionSelector).should('have.text', cellText);
+		cy.cGet(wrapperSelector).scrollTo('bottom');
+
+		// The end of the selection is at the left edge of the last character, and its handle
+		// hangs to the left of that edge.
+		cy.cGet('#sc_input_window .formulabar-selection-handle-start').should('be.visible')
+			.then(function(handles) {
+				var handle = handles[0];
+				var box = handle.getBoundingClientRect();
+				var fingerX = box.left + box.width / 2;
+				var fingerY = box.top + box.height / 2;
+				var text = measureText(handle);
+				expect(text.onLastRow).to.be.greaterThan(2);
+				expect(box.right).to.be.closeTo(text.last.left, 2);
+
+				// A finger that goes to the right goes back in the text.
+				touchHandle(win, handle, 'touchstart', fingerX, fingerY);
+				touchHandle(win, handle, 'touchmove', fingerX + text.last.width, fingerY);
+				cy.cGet(selectionSelector).should('have.text', cellText.slice(0, -1));
+
+				cy.then(function() {
+					touchHandle(win, handle, 'touchend', fingerX + text.last.width, fingerY);
+					return helper.processToIdle(win);
+				});
+				cy.cGet(selectionSelector).should('have.text', cellText.slice(0, -1));
+			});
+	});
+
+	it('A dragged handle follows a right to left word inside left to right text', function() {
+		var win = this.win;
+		// Three Hebrew letters between two words in Latin letters.
+		var mixedText = 'abc \u05D0\u05D1\u05D2 def';
+
+		helper.typeIntoInputField(helper.addressInputSelector, 'D1');
+		calcHelper.typeIntoFormulabar(mixedText + '{enter}');
+		helper.typeIntoInputField(helper.addressInputSelector, 'D1');
+		cy.cGet(textLayerSelector).should('have.text', mixedText);
+
+		longPressOnFormulabar(win);
+		assertContextMenu();
+		cy.then(function() {
+			return helper.processToIdle(win);
+		});
+		cy.cGet(selectionSelector).should('have.text', mixedText);
+
+		cy.cGet('#sc_input_window .formulabar-selection-handle-end').should('be.visible')
+			.then(function(handles) {
+				var handle = handles[0];
+				var box = handle.getBoundingClientRect();
+				var fingerX = box.left + box.width / 2;
+				var fingerY = box.top + box.height / 2;
+				var boxes = Array.from(
+					handle.ownerDocument.querySelectorAll(textLayerSelector + ' span'))
+					.map(function(character) {
+						return character.getBoundingClientRect();
+					});
+				var last = boxes[boxes.length - 1];
+				// The third Hebrew letter stands to the left of the first one.
+				expect(boxes[6].left).to.be.lessThan(boxes[4].left);
+
+				// The finger goes to the edge between the second and the third Hebrew letter,
+				// which is the place after the second one.
+				var toEdge = boxes[6].right - last.right;
+				touchHandle(win, handle, 'touchstart', fingerX, fingerY);
+				touchHandle(win, handle, 'touchmove', fingerX + toEdge, fingerY);
+				cy.cGet(selectionSelector).should('have.text', mixedText.slice(0, 6));
+
+				// The handle stands at the left edge of the second Hebrew letter and hangs to
+				// the left of it.
+				cy.wrap(null).should(function() {
+					expect(handle.className).to.contain('formulabar-selection-handle-start');
+					expect(handle.getBoundingClientRect().right).to.be.closeTo(boxes[5].left, 2);
+				});
+
+				cy.then(function() {
+					touchHandle(win, handle, 'touchend', fingerX + toEdge, fingerY);
+					return helper.processToIdle(win);
+				});
+				cy.cGet(selectionSelector).should('have.text', mixedText.slice(0, 6));
+			});
+	});
+
 	it('Copy and Paste from the formula bar', function() {
 		helper.setDummyClipboardForCopy();
 
