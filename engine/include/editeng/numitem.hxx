@@ -336,27 +336,27 @@ public:
 
 class SvxNodeNum
 {
-    sal_uInt16 nLevelVal[ SVX_MAX_NUM ] = {};    // Numbers of all levels
-    sal_uInt8  nMyLevel = 0;                // Current Level
+    sal_uInt16 m_nLevelVal[ SVX_MAX_NUM ] = {};    // Numbers of all levels
+    sal_uInt8  m_nMyLevel = 0;                // Current Level
 
 public:
     explicit inline SvxNodeNum() = default;
     inline SvxNodeNum& operator=( const SvxNodeNum& rCpy );
 
-    sal_uInt8 GetLevel() const                  { return nMyLevel; }
-    void SetLevel( sal_uInt8 nVal )             { nMyLevel = nVal; }
+    sal_uInt8 GetLevel() const                  { return m_nMyLevel; }
+    void SetLevel( sal_uInt8 nVal )             { m_nMyLevel = nVal; }
 
-    const sal_uInt16* GetLevelVal() const       { return nLevelVal; }
-          sal_uInt16* GetLevelVal()             { return nLevelVal; }
+    const sal_uInt16* GetLevelVal() const       { return m_nLevelVal; }
+          sal_uInt16* GetLevelVal()             { return m_nLevelVal; }
 };
 
 inline SvxNodeNum& SvxNodeNum::operator=( const SvxNodeNum& rCpy )
 {
     if ( &rCpy != this)
     {
-        nMyLevel = rCpy.nMyLevel;
+        m_nMyLevel = rCpy.m_nMyLevel;
 
-        memcpy( nLevelVal, rCpy.nLevelVal, sizeof( nLevelVal ) );
+        memcpy( m_nLevelVal, rCpy.m_nLevelVal, sizeof( m_nLevelVal ) );
     }
     return *this;
 }
