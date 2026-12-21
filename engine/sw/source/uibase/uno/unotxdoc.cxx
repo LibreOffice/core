@@ -3649,8 +3649,8 @@ sal_Int32 SwXTextDocument::setLinkedFileSource(const OUString& rId, const OUStri
 void SwXTextDocument::setMovedLinkedFiles(const OUString& rJson)
 {
     SolarMutexGuard aGuard;
-    SwView* pView = dynamic_cast<SwView*>(SfxViewShell::Current());
-    if (!pView || !m_pDocShell || pView->GetDocShell() != m_pDocShell)
+    SwView* pView = m_pDocShell ? m_pDocShell->GetView() : nullptr;
+    if (!pView)
         return;
 
     std::map<OUString, OUString> aFiles;
