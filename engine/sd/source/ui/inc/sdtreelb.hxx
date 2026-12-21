@@ -76,6 +76,7 @@ private:
     std::unique_ptr<SdPageObjsTLVDropTarget> m_xDropTargetHelper;
     std::unique_ptr<::svt::AcceleratorExecute> m_xAccel;
     SdNavigatorWin* m_pNavigator;
+    const SfxViewFrame* m_pViewFrame;
     const SdDrawDocument* m_pDoc;
     SdDrawDocument* m_pBookmarkDoc;
     SfxMedium* m_pMedium;
@@ -331,6 +332,7 @@ public:
             doc shell has been severed.
     */
     static ::sd::ViewShell* GetViewShellForDocShell (::sd::DrawDocShell &rDocShell);
+    bool IsReadOnlyView() const;
 
     /** Add one list box entry for the parent of the given shapes and one child entry for
         each of the given shapes.

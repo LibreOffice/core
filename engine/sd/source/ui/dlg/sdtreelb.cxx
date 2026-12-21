@@ -765,6 +765,7 @@ SdPageObjsTLV::SdPageObjsTLV(std::unique_ptr<weld::TreeView> xTreeView)
     , m_xDropTargetHelper(new SdPageObjsTLVDropTarget(*m_xTreeView))
     , m_xAccel(::svt::AcceleratorExecute::createAcceleratorHelper())
     , m_pNavigator(nullptr)
+    , m_pViewFrame(nullptr)
     , m_pDoc(nullptr)
     , m_pBookmarkDoc(nullptr)
     , m_pMedium(nullptr)
@@ -816,15 +817,25 @@ IMPL_LINK_NOARG(SdPageObjsTLV, EditEntryAgain, void*, void)
     m_xTreeView->start_editing(*xEntry);
 }
 
+bool SdPageObjsTLV::IsReadOnlyView() const
+{
+    const ::sd::DrawDocShell* pDocShell = m_pDoc ? m_pDoc->GetDocSh() : nullptr;
+    const SfxViewShell* pView = m_pViewFrame ? m_pViewFrame->GetViewShell() : nullptr;
+    return (pDocShell && pDocShell->IsReadOnly()) || (pView && pView->IsKitReadOnlyView());
+}
+
 IMPL_LINK_NOARG(SdPageObjsTLV, EditingEntryHdl, const weld::TreeIter&, bool)
 {
-    m_bEditing = true;
-    return true;
+    m_bEditing = !IsReadOnlyView();
+    return m_bEditing;
 }
 
 IMPL_LINK(SdPageObjsTLV, EditedEntryHdl, const IterString&, rIterString, bool)
 {
     m_bEditing = false;
+
+    if (IsReadOnlyView())
+        return false;
 
     // Did the name change?
     if (m_xTreeView->get_text(rIterString.first) == rIterString.second)
@@ -1143,6 +1154,7 @@ void SdPageObjsTLV::SetSdNavigator(SdNavigatorWin* pNavigator)
 
 void SdPageObjsTLV::SetViewFrame(const SfxViewFrame* pViewFrame)
 {
+    m_pViewFrame = pViewFrame;
     if (sd::ViewShellBase* pBase = sd::ViewShellBase::GetViewShellBase(pViewFrame))
     {
         cpo::uno::Reference< css::frame::XFrame > xFrame;
