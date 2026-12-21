@@ -137,6 +137,9 @@ describe(['tagdesktop', 'tagnextcloud'], 'Track Changes', function () {
 		// opens:
 		cy.cGet('#sidebar-dock-wrapper #writerchanges img.swresredline_deletedimg').should('be.visible');
 		cy.cGet('#AcceptRejectChangesDialog').should('not.exist');
+		// And the finished compare shows Changes and Original:
+		cy.cGet('#compare-changes-right-title').should('have.text', 'track_changes_old.odt: Initial Version');
+		helper.processToIdle(this.win);
 
 		// And when entering doc compare mode:
 		desktopHelper.openOverflowGroup('overflow-button-review-tracking');
@@ -193,7 +196,12 @@ describe(['tagdesktop', 'tagnextcloud'], 'Track Changes', function () {
 			win.postMessage(JSON.stringify(message), '*');
 		});
 
-		// Then the doc compare mode left label should show the old document name:
+		// Then the finished compare shows Changes and Original, with the old document name on the
+		// right:
+		cy.cGet('#compare-changes-right-title').should('have.text', 'remote_old.odt: Initial Version');
+		helper.processToIdle(this.win);
+
+		// And the doc compare mode left label should show the old document name:
 		// Click on 'Tracking' -> 'View Changes'.
 		cy.cGet('#review-tracking').click();
 		// If this is visible or not is not interesting, we want to assert the resulting
