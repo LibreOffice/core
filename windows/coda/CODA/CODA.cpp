@@ -8904,11 +8904,6 @@ static void finishAccountNavigation(int accountTabId,
         account->isFirstPageLoaded = true;
 }
 
-// True while a window from window.open('') still has its empty about:blank document.
-static const wchar_t* BLANK_DOCUMENT_SCRIPT =
-    L"location.href === 'about:blank'"
-    L"    && document.documentElement.innerHTML === '<head></head><body></body>'";
-
 // WebView2 saves a download that is a new window's first load, as Qt does.
 static void handOverDownload(int accountTabId, ICoreWebView2DownloadStartingEventArgs* args)
 {
@@ -8973,7 +8968,9 @@ static void handOverDownload(int accountTabId, ICoreWebView2DownloadStartingEven
 
         const auto blankHandler =
             Microsoft::WRL::Callback<ICoreWebView2ExecuteScriptCompletedHandler>(closeIfBlank);
-        opened->webView->ExecuteScript(BLANK_DOCUMENT_SCRIPT, blankHandler.Get());
+        opened->webView->ExecuteScript(
+            Util::string_to_wide_string(EditorFrameScripts::blankDocumentScript).c_str(),
+            blankHandler.Get());
         return S_OK;
     };
 

@@ -1556,6 +1556,25 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         }
 
         closesAfterDownload = false
+
+        // A window from window.open('') closes only when nothing was written into it by now.
+        if openedEmpty {
+            let script = COWrapper.blankDocumentScript()
+            webView.evaluateJavaScript(script, in: nil, in: Self.world) { [weak self] result in
+                guard let self else {
+                    return
+                }
+                guard case .success(let isBlank) = result, isBlank as? Bool == true else {
+                    // The window stays with what the page wrote into it.
+                    self.removePageCover()
+                    return
+                }
+                COWrapper.LOG_DBG("An empty new window closes after its download")
+                self.close()
+            }
+            return
+        }
+
         COWrapper.LOG_DBG("A new window whose first load was a download closes")
         close()
     }

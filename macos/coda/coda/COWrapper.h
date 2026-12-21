@@ -59,6 +59,7 @@
 // The scripts and names of common/EditorFrameScripts.hpp:
 + (NSString *_Nonnull)clientDocumentLoadingRefusalScript NS_SWIFT_NAME(clientDocumentLoadingRefusalScript());
 + (NSString *_Nonnull)serverEditorFormScript NS_SWIFT_NAME(serverEditorFormScript());
++ (NSString *_Nonnull)blankDocumentScript NS_SWIFT_NAME(blankDocumentScript());
 + (NSString *_Nonnull)serverEditorFragment NS_SWIFT_NAME(serverEditorFragment());
 + (NSString *_Nonnull)disabledReason NS_SWIFT_NAME(disabledReason());
 + (NSString *_Nonnull)unsupportedReason NS_SWIFT_NAME(unsupportedReason());

@@ -723,6 +723,10 @@ void install_filepicker_provider(COKit &rOffice)
     return [NSString stringWithUTF8String:EditorFrameScripts::serverEditorFormScript.c_str()];
 }
 
++ (NSString *)blankDocumentScript {
+    return [NSString stringWithUTF8String:EditorFrameScripts::blankDocumentScript.c_str()];
+}
+
 + (NSString *)serverEditorFragment {
     return [NSString stringWithUTF8String:EditorFrameScripts::serverEditorFragment.c_str()];
 }

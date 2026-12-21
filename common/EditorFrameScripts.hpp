@@ -13,8 +13,8 @@
 
 #include <string>
 
-// The scripts that CODA runs in the editor frame, the iframe into which the integrator posts its
-// form for coolwsd's editor page:
+// The scripts that CODA runs in the windows of a cloud account, most of them in the editor frame,
+// the iframe into which the integrator posts its form for coolwsd's editor page:
 namespace EditorFrameScripts {
 
 // The fragment of an editor frame that shows the server's own editor, and the reasons why CODA does
@@ -191,6 +191,12 @@ inline std::string const putCodaPageInScript = R"JS(
         });
     }).catch((error) => console.error('CODA could not put its editor page in: ' + error.message));
 }
+)JS";
+
+// True while a window from window.open('') still has its empty about:blank document.
+inline std::string const blankDocumentScript = R"JS(
+location.href === 'about:blank'
+    && document.documentElement.innerHTML === '<head></head><body></body>'
 )JS";
 
 }

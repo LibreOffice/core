@@ -103,12 +103,6 @@ namespace
 const QSize ACCOUNT_WINDOW_SIZE(1280, 860);
 const QSize SETTINGS_DIALOG_SIZE(800, 510);
 
-/// True while a window from window.open('') still has its empty about:blank document.
-const char* BLANK_DOCUMENT_SCRIPT = R"JS(
-location.href === 'about:blank'
-    && document.documentElement.innerHTML === '<head></head><body></body>'
-)JS";
-
 /// The origin of a new window's document once a page commits there, or '' before that.
 const char* COMMITTED_ORIGIN_SCRIPT = "location.protocol === 'about:' ? '' : self.origin";
 
@@ -276,6 +270,7 @@ private:
     void saveDownload(QWebEngineDownloadRequest* download);
     void closeAfterDownload(const QPointer<QWebEngineDownloadRequest>& pending);
     void closeWindowLater();
+    void closeDownloadWindow();
     void askToSaveLocally(bool hasUploadPending);
     void showCover(const QString& text);
     void askCredentials(const QUrl& requestUrl, QAuthenticator* authenticator);
@@ -1558,25 +1553,14 @@ void CloudAccountPage::handOverDownload(QWebEngineDownloadRequest* download)
     const QPointer<QWebEngineDownloadRequest> pending(download);
 
     // A window from window.open('') has no load of its own when the page writes into it.
-    // It closes after the download only when nothing was written into it.
+    // It closes after the download only when nothing was written into it by then.
     if (_isShownEmpty)
     {
-        // Qt answers with no value while it destroys the page.
-        const auto closeIfBlank = [self, pending](const QVariant& isBlank) {
-            if (!isBlank.toBool() || !self)
-                return;
-
-            LOG_INF("account window: closing the empty window after its download");
-            self->_isFirstLoadDownload = true;
-            self->closeAfterDownload(pending);
-        };
-
         saveDownload(download);
         if (!self)
             return;
 
-        const QString blankScript = QString::fromUtf8(BLANK_DOCUMENT_SCRIPT);
-        runJavaScript(blankScript, QWebEngineScript::ApplicationWorld, closeIfBlank);
+        closeAfterDownload(pending);
         return;
     }
 
@@ -1594,6 +1578,28 @@ void CloudAccountPage::handOverDownload(QWebEngineDownloadRequest* download)
     closeAfterDownload(pending);
 }
 
+void CloudAccountPage::closeDownloadWindow()
+{
+    if (!_isShownEmpty)
+    {
+        closeWindowLater();
+        return;
+    }
+
+    // Qt answers with no value while it destroys the page.
+    const auto closeIfBlank = [self = QPointer<CloudAccountPage>(this)](const QVariant& isBlank) {
+        if (!isBlank.toBool() || !self)
+            return;
+
+        LOG_INF("account window: closing the empty window after its download");
+        self->_isFirstLoadDownload = true;
+        self->closeWindowLater();
+    };
+
+    runJavaScript(QString::fromStdString(EditorFrameScripts::blankDocumentScript),
+                  QWebEngineScript::ApplicationWorld, closeIfBlank);
+}
+
 void CloudAccountPage::closeAfterDownload(const QPointer<QWebEngineDownloadRequest>& pending)
 {
     const bool isUnderWay = pending &&
@@ -1601,7 +1607,7 @@ void CloudAccountPage::closeAfterDownload(const QPointer<QWebEngineDownloadReque
                             pending->state() == QWebEngineDownloadRequest::DownloadInProgress;
     if (!isUnderWay)
     {
-        closeWindowLater();
+        closeDownloadWindow();
         return;
     }
 
@@ -1615,7 +1621,7 @@ void CloudAccountPage::closeAfterDownload(const QPointer<QWebEngineDownloadReque
         const bool isFailed = state == QWebEngineDownloadRequest::DownloadInterrupted;
         const bool isShown = QWebEngineView::forPage(this)->window()->isVisible();
         if (isSaved || isCancelled || (isFailed && !isShown))
-            closeWindowLater();
+            closeDownloadWindow();
     };
 
     connect(pending, &QWebEngineDownloadRequest::stateChanged, this, closeWhenOver);
@@ -1696,8 +1702,8 @@ void CloudAccountPage::saveDownload(QWebEngineDownloadRequest* download)
         box->open();
 
         // A window that only downloads closes when the "Download failed" box closes.
-        if (self && self->_isFirstLoadDownload)
-            QObject::connect(box, &QDialog::finished, self, &CloudAccountPage::closeWindowLater);
+        if (self && (self->_isFirstLoadDownload || self->_isShownEmpty))
+            QObject::connect(box, &QDialog::finished, self, &CloudAccountPage::closeDownloadWindow);
     };
 
     LOG_INF("account window: saving a download where the user picked");
