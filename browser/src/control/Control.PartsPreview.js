@@ -1086,6 +1086,11 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 			img.setAttribute('data-cooltip', withPeople(fill(labels[1], values)));
 			return;
 		}
+		img.setAttribute('aria-posinset', position);
+		const setSize =
+			(app.impress && app.impress.partList && app.impress.partList.length) ||
+			this._previewTiles.length;
+		if (setSize > 0) img.setAttribute('aria-setsize', String(setSize));
 		img.setAttribute(
 			'alt',
 			withPeople(fill(_('preview of page %1'), { '%1': altSlide })),
@@ -3028,9 +3033,9 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 
 			// insert newPreview to newIndex position
 			this._previewTiles.splice(newIndex, 0, newPreview);
-			// newPreview already carries the right label from _createPreview;
-			// everything after it moved up by one position.
-			this._updatePreviewPositionLabelsFrom(newIndex + 1);
+			// Update labels and aria-posinset/aria-setsize on every preview so
+			// existing slides also reflect the new total count.
+			this._updatePreviewPositionLabelsFrom(0);
 
 			var newFrame = newPreview.parentNode;
 			if (e.selectedPart >= 0) {
@@ -3059,8 +3064,9 @@ window.L.Control.PartsPreview = window.L.Control.extend({
 			window.L.DomUtil.remove(selectedFrame);
 
 			this._previewTiles.splice(e.selectedPart, 1);
-			// Everything after the removed preview moved down by one position.
-			this._updatePreviewPositionLabelsFrom(e.selectedPart);
+			// Update labels and aria-posinset/aria-setsize on every remaining
+			// preview so existing slides also reflect the new total count.
+			this._updatePreviewPositionLabelsFrom(0);
 			this._resumeLinkPanel();
 			if (this._map._deletePageFromPreview || this.partsFocused)
 				this.focusCurrentSlide(); // came from focus + Delete key -> keep focus in preview
