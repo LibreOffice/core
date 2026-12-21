@@ -1695,18 +1695,8 @@ static void ParseCSS1_line_height( const CSS1Expression *pExpr,
 
 }
 
-static void ParseCSS1_list_style_type( const CSS1Expression *pExpr,
-                                       SfxItemSet & /*rItemSet*/,
-                                       SvxCSS1PropertyInfo& rPropInfo,
-                                       const SvxCSS1Parser& /*rParser*/ )
+static void ParseListStyleTypeValue(std::u16string_view rValue, SvxCSS1PropertyInfo& rPropInfo)
 {
-    assert(pExpr && "no expression");
-
-    if( pExpr->GetType() != CSS1_IDENT )
-        return;
-
-    const OUString& rValue = pExpr->GetString();
-
     // values are context-dependent, so fill both
     sal_uInt16 nEnum;
     if( SvxCSS1Parser::GetEnum( aNumberStyleTable, rValue, nEnum ) )
@@ -1718,6 +1708,33 @@ static void ParseCSS1_list_style_type( const CSS1Expression *pExpr,
     {
         rPropInfo.m_bBullet = true;
         rPropInfo.m_cBulletChar = nEnum;
+    }
+}
+
+static void ParseCSS1_list_style_type( const CSS1Expression *pExpr,
+                                       SfxItemSet & /*rItemSet*/,
+                                       SvxCSS1PropertyInfo& rPropInfo,
+                                       const SvxCSS1Parser& /*rParser*/ )
+{
+    assert(pExpr && "no expression");
+
+    if( pExpr->GetType() != CSS1_IDENT )
+        return;
+
+    ParseListStyleTypeValue(pExpr->GetString(), rPropInfo);
+}
+
+static void ParseCSS1_list_style(const CSS1Expression* pExpr, SfxItemSet& /*rItemSet*/,
+                                 SvxCSS1PropertyInfo& rPropInfo, const SvxCSS1Parser& /*rParser*/)
+{
+    assert(pExpr && "no expression");
+
+    // The shorthand takes the type, the position and the image in any order. Only the type is
+    // read. Its keywords are distinct from those of the position, and none sets the type to none.
+    for (; pExpr; pExpr = pExpr->GetNext())
+    {
+        if (pExpr->GetType() == CSS1_IDENT)
+            ParseListStyleTypeValue(pExpr->GetString(), rPropInfo);
     }
 }
 
@@ -3166,6 +3183,7 @@ CSS1PropEntry constexpr aCSS1PropFnTab[] =
     { sCSS1_P_left, ParseCSS1_left },
     { sCSS1_P_letter_spacing, ParseCSS1_letter_spacing },
     { sCSS1_P_line_height, ParseCSS1_line_height },
+    { sCSS1_P_list_style, ParseCSS1_list_style },
     { sCSS1_P_list_style_type, ParseCSS1_list_style_type },
     { sCSS1_P_margin, ParseCSS1_margin },
     { sCSS1_P_margin_bottom, ParseCSS1_margin_bottom },

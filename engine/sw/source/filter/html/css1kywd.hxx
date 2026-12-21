@@ -129,6 +129,7 @@ constexpr inline std::string_view sCSS1_P_text_indent = "text-indent";
 
 constexpr inline std::string_view sCSS1_P_line_height = "line-height";
 
+constexpr inline std::string_view sCSS1_P_list_style = "list-style";
 constexpr inline std::string_view sCSS1_P_list_style_type = "list-style-type";
 
 // Strings for box properties

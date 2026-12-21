@@ -400,6 +400,20 @@ CPPUNIT_TEST_FIXTURE(HtmlImportTest, testListStyleType)
     CPPUNIT_FAIL("no NumberingType property found for para 14");
 }
 
+CPPUNIT_TEST_FIXTURE(HtmlImportTest, testListStyleShorthand)
+{
+    // The list-style shorthand sets the type of a list, also after a position keyword.
+    createSwWebDoc("list-style-shorthand.html");
+
+    // Without the accompanying fix in place, this test would have failed with:
+    // - Expected:
+    // - Actual  : 1.
+    CPPUNIT_ASSERT_EQUAL(
+        OUString(), getProperty<OUString>(getParagraph(1, u"none"_ustr), u"ListLabelString"_ustr));
+    CPPUNIT_ASSERT_EQUAL(u"I."_ustr, getProperty<OUString>(getParagraph(2, u"upper-roman"_ustr),
+                                                           u"ListLabelString"_ustr));
+}
+
 CPPUNIT_TEST_FIXTURE(HtmlImportTest, testMetaIsoDates)
 {
     createSwWebDoc("meta-ISO8601-dates.html");
