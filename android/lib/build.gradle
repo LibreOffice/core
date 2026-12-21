@@ -13,6 +13,12 @@ if (chromeAndroidFloor == null)
     throw new GradleException('No "ChromeAndroid >= N" entry in the "android-app" browserslist of browser/package.json')
 def minWebViewVersion = chromeAndroidFloor.replaceAll(/\D/, '')
 
+def appManifest = new groovy.xml.XmlSlurper(false, false).parse(rootProject.file('app/src/main/AndroidManifest.xml'))
+def documentMimeTypes = appManifest.'**'.findAll { it.name() == 'data' }
+    .collect { it.'@android:mimeType'.text() }
+    .findAll { it && !it.contains('*') }
+    .unique()
+
 android {
     namespace 'org.libreoffice.androidlib'
     compileSdk {
@@ -37,6 +43,7 @@ android {
         buildConfigField "String", "GIT_COMMIT", "\"${coVersionHash}\""
         buildConfigField "boolean", "GOOGLE_PLAY_ENABLED", "${coGooglePlay}"
         buildConfigField "int", "MIN_WEBVIEW_VERSION", "${minWebViewVersion}"
+        buildConfigField "String[]", "DOCUMENT_MIME_TYPES", '{' + documentMimeTypes.collect { '"' + it + '"' }.join(', ') + '}'
 
         externalNativeBuild {
             cmake {

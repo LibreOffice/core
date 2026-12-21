@@ -64,6 +64,7 @@ import org.libreoffice.androidapp.AboutDialogFragment;
 import org.libreoffice.androidapp.R;
 import org.libreoffice.androidapp.SettingsActivity;
 import org.libreoffice.androidapp.SettingsListenerModel;
+import org.libreoffice.androidlib.BuildConfig;
 import org.libreoffice.androidlib.LOActivity;
 
 import java.io.File;
@@ -75,6 +76,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import androidx.annotation.NonNull;
@@ -779,9 +781,6 @@ public class LibreOfficeUIActivity extends AppCompatActivity implements Settings
         Intent i = new Intent();
         i.addCategory(Intent.CATEGORY_OPENABLE);
 
-        // set only the allowed mime types
-        // NOTE: If updating the list here, also check the AndroidManifest.xml,
-        // I didn't find a way how to do it from one central place :-(
         i.setType("*/*");
 
         // from some reason, the file picker on ChromeOS is confused when it
@@ -790,72 +789,10 @@ public class LibreOfficeUIActivity extends AppCompatActivity implements Settings
         // the bottom left and choose "All files".  Interestingly, SVG / SVGZ
         // are shown there as an option, the other mime types are just blank
         if (!LOActivity.isChromeOS(this)) {
-            final String[] mimeTypes = new String[] {
-                // ODF
-                "application/vnd.oasis.opendocument.text",
-                "application/vnd.oasis.opendocument.graphics",
-                "application/vnd.oasis.opendocument.presentation",
-                "application/vnd.oasis.opendocument.spreadsheet",
-                "application/vnd.oasis.opendocument.text-flat-xml",
-                "application/vnd.oasis.opendocument.graphics-flat-xml",
-                "application/vnd.oasis.opendocument.presentation-flat-xml",
-                "application/vnd.oasis.opendocument.spreadsheet-flat-xml",
-
-                // ODF templates
-                "application/vnd.oasis.opendocument.text-template",
-                "application/vnd.oasis.opendocument.spreadsheet-template",
-                "application/vnd.oasis.opendocument.graphics-template",
-                "application/vnd.oasis.opendocument.presentation-template",
-
-                // ODF, older vendor-prefixed names that some tools still write
-                // instead of the standard ones above
-                "application/x-vnd.oasis.opendocument.text",
-                "application/x-vnd.oasis.opendocument.graphics",
-                "application/x-vnd.oasis.opendocument.presentation",
-                "application/x-vnd.oasis.opendocument.spreadsheet",
-                "application/x-vnd.oasis.opendocument.text-template",
-                "application/x-vnd.oasis.opendocument.spreadsheet-template",
-                "application/x-vnd.oasis.opendocument.graphics-template",
-                "application/x-vnd.oasis.opendocument.presentation-template",
-
-                // MS
-                "application/rtf",
-                "text/rtf",
-                "application/msword",
-                "application/vnd.ms-powerpoint",
-                "application/vnd.ms-excel",
-                "application/vnd.visio",
-                "application/vnd.visio.xml",
-                "application/x-mspublisher",
-                "application/vnd.ms-excel.sheet.binary.macroenabled.12",
-                "application/vnd.ms-excel.sheet.macroenabled.12",
-
-                // OOXML
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-                "application/vnd.openxmlformats-officedocument.presentationml.slideshow",
-                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-
-                // OOXML templates
-                "application/vnd.openxmlformats-officedocument.wordprocessingml.template",
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.template",
-                "application/vnd.openxmlformats-officedocument.presentationml.template",
-
-                // other
-                "text/csv",
-                "text/plain",
-                "text/comma-separated-values",
-                "application/vnd.ms-works",
-                "application/vnd.apple.keynote",
-                "application/x-abiword",
-                "application/x-pagemaker",
-                "image/x-emf",
-                "image/x-svm",
-                "image/x-wmf",
-                "image/svg+xml",
-                "application/pdf"
-            };
-            i.putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes);
+            final ArrayList<String> mimeTypes = new ArrayList<>();
+            mimeTypes.add("application/pdf"); // PDF is here because we want you to be able to select PDFs from in the app - we don't have them in the AndroidManifest.xml to avoid them getting on the share sheet, see https://gerrit.collaboraoffice.com/c/online/+/21909
+            Collections.addAll(mimeTypes, BuildConfig.DOCUMENT_MIME_TYPES);
+            i.putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes.toArray(new String[0]));
         }
 
         // TODO remember where the user picked the file the last time
