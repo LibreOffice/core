@@ -16,6 +16,7 @@
  *   except in compliance with the License. You may obtain a copy of
  *   the License at http://www.apache.org/licenses/LICENSE-2.0 .
  */
+#include <basegfx/numeric/ftools.hxx>
 #include <vcl/graphicfilter.hxx>
 #include <sal/log.hxx>
 #include "emfpimage.hxx"
@@ -107,10 +108,12 @@ namespace emfplushelper
                             ? static_cast<double>(szlDeviceHeight) / szlMillimetersHeight
                             : 3.7795;
 
-                    x = std::round(fPxPerMmX * rclFrameLeft / 100.0);
-                    y = std::round(fPxPerMmY * rclFrameTop / 100.0);
-                    width = std::round(fPxPerMmX * (rclFrameRight - rclFrameLeft) / 100.0);
-                    height = std::round(fPxPerMmY * (rclFrameBottom - rclFrameTop) / 100.0);
+                    x = basegfx::fround(fPxPerMmX * rclFrameLeft / 100.0);
+                    y = basegfx::fround(fPxPerMmY * rclFrameTop / 100.0);
+                    width = basegfx::fround(
+                        fPxPerMmX * (static_cast<double>(rclFrameRight) - rclFrameLeft) / 100.0);
+                    height = basegfx::fround(
+                        fPxPerMmY * (static_cast<double>(rclFrameBottom) - rclFrameTop) / 100.0);
 
                     SAL_INFO("drawinglayer.emf", "EMF+\tNested EMF Header detected.");
                     SAL_INFO("drawinglayer.emf",
