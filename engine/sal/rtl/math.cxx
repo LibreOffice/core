@@ -620,6 +620,13 @@ bool rtl_math_approxEqual(double a, double b) noexcept
     a = fabs(a);
     b = fabs(b);
     const double min_ab = std::min(a, b);
+
+    // threshold1 below is min_ab * 2^-48 and threshold2 is at most about
+    // min_ab * 5E-15, so a difference of min_ab * 2^-43 or more fails
+    // both without computing log10.
+    if (d >= min_ab * 0x1p-43)
+        return false;
+
     const double threshold1 = min_ab * e48;
     const double threshold2 = getN10Exp(floor(log10(min_ab))) * half15thSignificand;
     if (d >= std::max(threshold1, threshold2))
