@@ -123,6 +123,10 @@ void ScQueryCellIteratorBase< accessType, queryType >::PerformQuery()
 
         if (bNextColumn)
         {
+            // The sorted cache of a search along a row covers the whole row, so there is no
+            // next column to go on with.
+            if (accessType == ScQueryCellIteratorAccess::SortedCache && !maParam.bByRow)
+                return;
             do
             {
                 if (!mbReverseSearch)
