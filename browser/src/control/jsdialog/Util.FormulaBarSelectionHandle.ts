@@ -47,6 +47,8 @@ class FormulaBarSelectionHandle {
 			`formulabar-selection-handle-${side}`,
 			handleLayer,
 		);
+		// The handle shows once it has a place at an end of a selection.
+		this.element.style.visibility = 'hidden';
 		this.wrapper = wrapper;
 		this.wrapper.addEventListener('scroll', () => this.requestVisible());
 

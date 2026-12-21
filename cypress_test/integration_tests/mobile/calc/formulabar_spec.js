@@ -394,6 +394,25 @@ describe(['tagmobile'], 'Formula bar context menu tests.', function() {
 		cy.cGet(textLayerSelector).should('have.text', '');
 	});
 
+	it('Selection handles follow the selection in a formula bar that is built again', function() {
+		var win = this.win;
+
+		// An update message for the field makes the formula bar build it again.
+		cy.then(function() {
+			win.app.map.fire('jsdialogupdate', {
+				data: {
+					jsontype: 'formulabar',
+					control: { id: 'sc_input_window', type: 'formulabaredit', text: cellText },
+				},
+			});
+		});
+		cy.cGet(textLayerSelector).should('have.text', cellText);
+
+		longPressOnFormulabar(win);
+		assertContextMenu();
+		assertWholeFormulaSelected(win);
+	});
+
 	it('Long press works without a native contextmenu event', function() {
 		longPressOnFormulabar(this.win, false);
 

@@ -28,8 +28,6 @@
 /* global JSDialog FormulaBarSelectionHandle cool app _ */
 
 var scrollToCursorTimeout = null;
-var startHandle;
-var endHandle;
 
 // Keys that change only a modifier or lock state, so they neither edit text nor move the caret.
 const STATE_KEYS = [
@@ -223,6 +221,7 @@ function _onSelectionHandleDragEnd(
 	wrapper,
 	cursorLayer,
 	handleLayer,
+	handles,
 	textLayer,
 	text,
 	startX,
@@ -237,6 +236,7 @@ function _onSelectionHandleDragEnd(
 			wrapper,
 			cursorLayer,
 			handleLayer,
+			handles,
 			textLayer,
 			text,
 			startX,
@@ -254,7 +254,7 @@ function _onSelectionHandleDragEnd(
 		let newX;
 
 		if (start) {
-			newX = cursorLayerPosition.left + point.x + startHandle.width;
+			newX = cursorLayerPosition.left + point.x + handles.start.width;
 		} else {
 			newX = cursorLayerPosition.left + point.x;
 		}
@@ -279,6 +279,7 @@ function _onSelectionHandleDragEnd(
 				wrapper,
 				cursorLayer,
 				handleLayer,
+				handles,
 				textLayer,
 				text,
 				newCharX,
@@ -294,6 +295,7 @@ function _onSelectionHandleDragEnd(
 				wrapper,
 				cursorLayer,
 				handleLayer,
+				handles,
 				textLayer,
 				text,
 				startX,
@@ -308,7 +310,7 @@ function _onSelectionHandleDragEnd(
 	};
 }
 
-function _setSelection(builder, container, wrapper, cursorLayer, handleLayer, textLayer, text, startX, endX, startY, endY) {
+function _setSelection(builder, container, wrapper, cursorLayer, handleLayer, handles, textLayer, text, startX, endX, startY, endY) {
 	var newCursorLayer = document.createDocumentFragment();
 
 	var reversedSelection = false;
@@ -396,13 +398,9 @@ function _setSelection(builder, container, wrapper, cursorLayer, handleLayer, te
 	}
 
 	if (startX === endX && startY === endY) {
-		if (startHandle) startHandle.requestVisible(false);
-		if (endHandle) endHandle.requestVisible(false);
+		handles.start.requestVisible(false);
+		handles.end.requestVisible(false);
 		return;
-	}
-
-	if (!startHandle) {
-		startHandle = new FormulaBarSelectionHandle(wrapper, handleLayer, 'start');
 	}
 
 	const selectionPositions = selectionTexts.flatMap(selectionText => Array.from(selectionText.getClientRects()));
@@ -413,15 +411,16 @@ function _setSelection(builder, container, wrapper, cursorLayer, handleLayer, te
 	const selectionEndPosition = selectionPositions[selectionPositions.length - 1];
 	const cursorLayerPosition = cursorLayer.getBoundingClientRect();
 
-	startHandle.setPosition(new cool.SimplePoint(selectionStartPosition.left - cursorLayerPosition.left, selectionStartPosition.bottom - cursorLayerPosition.top));
-	startHandle.requestVisible(true);
-	startHandle.onDragEnd = _onSelectionHandleDragEnd(
+	handles.start.setPosition(new cool.SimplePoint(selectionStartPosition.left - cursorLayerPosition.left, selectionStartPosition.bottom - cursorLayerPosition.top));
+	handles.start.requestVisible(true);
+	handles.start.onDragEnd = _onSelectionHandleDragEnd(
 		true,
 		builder,
 		container,
 		wrapper,
 		cursorLayer,
 		handleLayer,
+		handles,
 		textLayer,
 		text,
 		startX,
@@ -430,18 +429,16 @@ function _setSelection(builder, container, wrapper, cursorLayer, handleLayer, te
 		endY
 	);
 
-	if (!endHandle) {
-		endHandle = new FormulaBarSelectionHandle(wrapper, handleLayer, 'end');
-	}
-	endHandle.setPosition(new cool.SimplePoint(selectionEndPosition.right - cursorLayerPosition.left, selectionEndPosition.bottom - cursorLayerPosition.top));
-	endHandle.requestVisible(true);
-	endHandle.onDragEnd = _onSelectionHandleDragEnd(
+	handles.end.setPosition(new cool.SimplePoint(selectionEndPosition.right - cursorLayerPosition.left, selectionEndPosition.bottom - cursorLayerPosition.top));
+	handles.end.requestVisible(true);
+	handles.end.onDragEnd = _onSelectionHandleDragEnd(
 		false,
 		builder,
 		container,
 		wrapper,
 		cursorLayer,
 		handleLayer,
+		handles,
 		textLayer,
 		text,
 		startX,
@@ -570,11 +567,19 @@ function _formulabarEditControl(parentContainer, data, builder) {
 	var cursorLayer = window.L.DomUtil.create('div', 'ui-custom-textarea-cursor-layer ' + builder.options.cssClass, wrapper);
 	var handleLayer = window.L.DomUtil.create('div', 'ui-custom-textarea-handle-layer ' + builder.options.cssClass, wrapper);
 
+	// The handle layer moves with the scroll of the text. This listener is added before the
+	// handles add theirs, so the layer is at its new place when a handle looks whether it is
+	// in view.
 	wrapper.addEventListener('scroll', () => {
 		app.layoutingService.appendLayoutingTask(() => {
 			handleLayer.style.top = `${-wrapper.scrollTop}px`;
 		});
 	});
+
+	const handles = {
+		start: new FormulaBarSelectionHandle(wrapper, handleLayer, 'start'),
+		end: new FormulaBarSelectionHandle(wrapper, handleLayer, 'end'),
+	};
 
 	// Text spans of the references, "startX;endX;startY;endY" like the selection.
 	let referenceMarks = [];
@@ -643,7 +648,7 @@ function _formulabarEditControl(parentContainer, data, builder) {
 
 		text = text.split('\n');
 
-		_setSelection(builder, container, wrapper, cursorLayer, handleLayer, textLayer, text, startX, endX, startY, endY);
+		_setSelection(builder, container, wrapper, cursorLayer, handleLayer, handles, textLayer, text, startX, endX, startY, endY);
 		if (!builder.map.isEditMode()) {
 			var cursor = cursorLayer.querySelector('.cursor');
 			if (cursor) cursor.style.display = 'none';
