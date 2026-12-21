@@ -1600,6 +1600,7 @@ window.L.CanvasTileLayer = window.L.Layer.extend({
 		// message is received from coolwsd, *then* a 'celladdress' message.
 		// It can come first, e.g. with a whole row selected on load, before any cell text.
 		var address = textMsg.substring(13);
+		this._cellAddress = address;
 		if (this._map._clip && !this._map['wopi'].DisableCopy && this._lastFormula !== undefined) {
 			this._map._clip.setTextSelectionText(this._lastFormula);
 		}

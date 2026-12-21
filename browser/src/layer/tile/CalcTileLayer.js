@@ -104,6 +104,17 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 		this.requestCellCursor();
 	},
 
+	// The Name Box shows a name local to a sheet as "name (sheet)", which GoToCell does not read.
+	_goToCellAddress: function (address) {
+		if (!address)
+			return;
+		const sheetSuffix = ' (' + this._partNames[this._selectedPart] + ')';
+		if (address.endsWith(sheetSuffix))
+			address = address.substring(0, address.length - sheetSuffix.length);
+		const args = {ToPoint: {type: 'string', value: address}};
+		app.socket.sendMessage('uno .uno:GoToCell ' + JSON.stringify(args));
+	},
+
 	_onUpdateParts: function (e) {
 		if (typeof this._prevSelectedPart === 'number' && !e.source) {
 			this.refreshViewData(undefined, false /* compatDataSrcOnly */, true /* sheetGeometryChanged */);
@@ -1123,6 +1134,8 @@ window.L.CalcTileLayer = window.L.CanvasTileLayer.extend({
 				if (!statusJSON.reattached) {
 					app.socket.sendMessage('setclientpart part=' + this._selectedPart);
 					this._resetInternalState();
+					// The new view starts on A1.
+					this._goToCellAddress(this._cellAddress);
 				}
 				window.keyboard.applyOnscreenKeyboardMode();
 			} else {
