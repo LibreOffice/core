@@ -1621,8 +1621,10 @@ bool SwTextBoxHelper::doTextBoxPositioning(SwFrameFormat* pShape, SdrObject* pOb
 
                 // stay within the cell limits (since following text flow)
                 // unless this is based on a Microsoft layout which has a through-wrap exception.
-                bool bWrapThrough = false;
-                getShapeWrapThrough(pShape, bWrapThrough);
+                // pShape is the draw format itself: getShapeWrapThrough() expects the text frame
+                // and would leave the flag false, which pulled the text frame back into the cell.
+                const bool bWrapThrough
+                    = pShape->GetSurround().GetSurround() == css::text::WrapTextMode_THROUGH;
                 gfx::Length nPosition = aNewHOri.getPosition();
                 if (nPosition < 0_emu && (!bMSOLayout || !bWrapThrough))
                     nPosition = 0_emu;

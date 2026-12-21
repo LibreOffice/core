@@ -1088,6 +1088,32 @@ DECLARE_OOXMLEXPORT_TEST(testTdf163338_shapeWithText,
     sal_Int32 nLeft = getXPath(pLayout, "//page[1]/body/tab/row[1]/cell[2]/txt[1]/anchored/fly/infos/bounds", "left").toInt32();
     CPPUNIT_ASSERT(nLeft > 6900);
 }
+
+DECLARE_OOXMLEXPORT_TEST(testTdf163338_textBoxNegativeOffsetInCell,
+                         "tdf163338_textbox_negative_offset_in_cell.docx")
+{
+    // A text box in a table cell, positioned relative to the page with a negative vertical
+    // offset: Word lays it out relative to the cell, so it sticks out above the table.
+    xmlDocUniquePtr pLayout = parseLayoutDump();
+    sal_Int32 nCellTop
+        = getXPath(pLayout, "//page[1]/body/tab/row[1]/cell[1]/infos/bounds", "top").toInt32();
+    sal_Int32 nShapeTop
+        = getXPath(pLayout,
+                   "//page[1]/body/tab/row[1]/cell[1]/txt[1]/anchored/SwAnchoredDrawObject/bounds",
+                   "top")
+              .toInt32();
+    sal_Int32 nTextTop
+        = getXPath(pLayout,
+                   "//page[1]/body/tab/row[1]/cell[1]/txt[1]/anchored/fly/txt[1]/infos/bounds",
+                   "top")
+              .toInt32();
+    // The shape is moved above the cell by 0.47 cm (268 twips)
+    CPPUNIT_ASSERT_LESS(nCellTop - 200, nShapeTop);
+    // and its text has to move with it: 72 twips (top inset) below the top of the shape.
+    // Without the fix the text frame was kept inside the cell, so the text started below the
+    // cell top (1500 instead of 1231).
+    CPPUNIT_ASSERT_DOUBLES_EQUAL(double(nShapeTop + 72), double(nTextTop), 10.0);
+}
 CPPUNIT_PLUGIN_IMPLEMENT();
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */
