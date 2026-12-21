@@ -55,6 +55,29 @@ describe(['tagdesktop', 'tagnextcloud', 'tagproxy'], 'Master document', { testIs
 		cy.cGet('body').type('{esc}');
 	});
 
+	it('shows the whole name of a part that is cut in a tooltip', function() {
+		const longName = 'Present, a chapter whose name is much longer than the Navigator is wide';
+		// a test run has tooltips only when asked for, as with the tooltips=true parameter
+		cy.getFrameWindow().then(function(win) {
+			win.app.map.tooltip = win.L.control.tooltip();
+		});
+		cy.cGet('#tab-master').click();
+		cy.cGet('#NavigatorPanel #globaltree .ui-treeview-cell-text-content')
+			.contains(/^Present$/)
+			.as('name', { type: 'static' })
+			.invoke('text', longName);
+
+		// the name ends in an ellipsis, and the tooltip shows all of it
+		cy.get('@name').closest('.ui-treeview-cell-text').trigger('mouseover');
+		cy.cGet('#cooltip').should('be.visible').and('have.text', longName);
+		cy.get('@name').closest('.ui-treeview-cell-text').trigger('mouseout');
+		cy.cGet('#cooltip').should('not.be.visible');
+		cy.get('@name').invoke('text', 'Present');
+		cy.getFrameWindow().then(function(win) {
+			delete win.app.map.tooltip;
+		});
+	});
+
 	it('shows how the files of the chapters are on the storage', function() {
 		// a storage that answers for the files tells the view how each one is
 		cy.getFrameWindow().then(function(win) {

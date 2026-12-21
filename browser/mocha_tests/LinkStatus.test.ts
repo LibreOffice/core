@@ -105,6 +105,9 @@ describe('LinkedChapters', function () {
 	let savedStatus: any;
 	let savedLayouting: any;
 	let savedLeaflet: any;
+	// The elements the tooltip was asked to show for, and how often it was asked to hide.
+	let tooltipShown: HTMLElement[];
+	let tooltipHidden: number;
 
 	// The icons of a row of a section and of a row of the text of the master document.
 	const sectionIcon = 'swressc20235img';
@@ -134,10 +137,13 @@ describe('LinkedChapters', function () {
 		iconCell.appendChild(icon);
 		const textCell = document.createElement('div');
 		textCell.className = 'ui-treeview-cell';
+		const nameCell = document.createElement('span');
+		nameCell.className = 'ui-treeview-cell-text';
 		const text = document.createElement('span');
 		text.className = 'ui-treeview-cell-text-content';
 		text.textContent = name;
-		textCell.appendChild(text);
+		nameCell.appendChild(text);
+		textCell.appendChild(nameCell);
 		for (const cell of [iconCell, textCell]) {
 			const column = document.createElement('div');
 			column.appendChild(cell);
@@ -171,6 +177,36 @@ describe('LinkedChapters', function () {
 		return badge ? badge.getAttribute('aria-label') : '';
 	}
 
+	// The cell of the name of a row, which is as wide as the panel lets it be, and its text as
+	// wide as it is.
+	function nameCellOf(
+		row: HTMLElement,
+		width: number,
+		textWidth: number,
+	): HTMLElement {
+		const cell = row.querySelector('.ui-treeview-cell-text') as HTMLElement;
+		Object.defineProperty(cell, 'clientWidth', { value: width });
+		Object.defineProperty(cell, 'scrollWidth', { value: textWidth });
+		return cell;
+	}
+
+	// The pointer moves from the element from onto the element to.
+	function hover(from: Element | null, to: Element): void {
+		if (from)
+			from.dispatchEvent(
+				new (window as any).MouseEvent('mouseout', {
+					bubbles: true,
+					relatedTarget: to,
+				}),
+			);
+		to.dispatchEvent(
+			new (window as any).MouseEvent('mouseover', {
+				bubbles: true,
+				relatedTarget: from,
+			}),
+		);
+	}
+
 	function click(row: HTMLElement, selector: string): void {
 		const button = row.querySelector(selector) as HTMLButtonElement;
 		nodeassert.ok(button, 'no ' + selector);
@@ -189,6 +225,8 @@ describe('LinkedChapters', function () {
 		sent = [];
 		tasks = new Map();
 		editable = true;
+		tooltipShown = [];
+		tooltipHidden = 0;
 		container = document.createElement('div');
 		tree = document.createElement('div');
 		tree.id = 'globaltree';
@@ -222,6 +260,10 @@ describe('LinkedChapters', function () {
 			},
 			isEditMode: () => editable,
 			isText: () => true,
+			tooltip: {
+				beginShow: (element: HTMLElement) => tooltipShown.push(element),
+				beginHide: () => ++tooltipHidden,
+			},
 		};
 		chapters = new LinkedChapters(map, container);
 	});
@@ -316,6 +358,26 @@ describe('LinkedChapters', function () {
 		nodeassert.deepEqual(sent, [
 			'linkedfile relink id=chapters%2Fintro.odt path=archive%2Fintro%202.odt',
 		]);
+	});
+
+	it('shows the whole name of a row that is cut in a tooltip', function () {
+		const name = 'A chapter with a name that is longer than the panel is wide';
+		const row = addRow(name, sectionIcon);
+		const cell = nameCellOf(row, 120, 300);
+		hover(null, cell.querySelector('.ui-treeview-cell-text-content'));
+		nodeassert.deepEqual(tooltipShown, [cell]);
+		nodeassert.equal(cell.dataset.cooltip, name);
+
+		// The tooltip goes once the pointer leaves the name.
+		hover(cell.querySelector('.ui-treeview-cell-text-content'), tree);
+		nodeassert.equal(tooltipHidden, 1);
+	});
+
+	it('shows no tooltip for a name that fits', function () {
+		const row = addRow('Intro', sectionIcon);
+		const cell = nameCellOf(row, 120, 40);
+		hover(null, cell.querySelector('.ui-treeview-cell-text-content'));
+		nodeassert.deepEqual(tooltipShown, []);
 	});
 
 	it('offers nothing to a view that cannot change the document', function () {

@@ -17,6 +17,7 @@
  * icon of its file. A chapter whose file changed or moved gets a button to read it anew instead,
  * and a moved one a button to link it to where its file is now. The server tells how the files are
  * in the remote links list, to a view that may change the document, when the storage answers.
+ * Every row of the tree is one line, and a row whose name is cut shows the whole name in a tooltip.
  */
 
 /* global app _ */
@@ -37,7 +38,36 @@ class LinkedChapters {
 
     map.on('remotelinks', this.refresh, this);
     app.events.on('updatepermission', this.refresh.bind(this));
+    this.setupNameTooltips();
     this.refresh();
+  }
+
+  // The cell of the name of a row of the tree that the target of a pointer event is in, or null.
+  private nameCellOf(target: EventTarget | null): HTMLElement | null {
+    const element = target as HTMLElement;
+    if (!element || !element.closest) return null;
+    const cell = element.closest('.ui-treeview-cell-text') as HTMLElement;
+    if (!cell || !cell.querySelector('.ui-treeview-cell-text-content'))
+      return null;
+    const tree = this.container.querySelector('#globaltree');
+    return tree && tree.contains(cell) ? cell : null;
+  }
+
+  // While the pointer is over the name of a row that is cut, the tooltip shows the whole name. The
+  // name is measured when the pointer enters it.
+  private setupNameTooltips(): void {
+    this.container.addEventListener('mouseover', (event: MouseEvent) => {
+      const cell = this.nameCellOf(event.target);
+      if (!cell || cell === this.nameCellOf(event.relatedTarget)) return;
+      if (!this.map.tooltip || cell.scrollWidth <= cell.clientWidth) return;
+      cell.dataset.cooltip = cell.textContent;
+      this.map.tooltip.beginShow(cell);
+    });
+    this.container.addEventListener('mouseout', (event: MouseEvent) => {
+      const cell = this.nameCellOf(event.target);
+      if (!cell || cell === this.nameCellOf(event.relatedTarget)) return;
+      if (this.map.tooltip) this.map.tooltip.beginHide();
+    });
   }
 
   // The name of the file at a path relative to the document.
