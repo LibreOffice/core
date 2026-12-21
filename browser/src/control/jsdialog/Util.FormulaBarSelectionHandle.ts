@@ -74,6 +74,7 @@ type FormulaBarSelectionHandleSide = 'start' | 'end';
 class FormulaBarSelectionHandle {
 	readonly width: number = 30;
 	private visible: boolean = false;
+	// The side of its place that the handle hangs on, which also chooses its image.
 	private side: FormulaBarSelectionHandleSide;
 
 	private element: HTMLDivElement;
@@ -131,6 +132,14 @@ class FormulaBarSelectionHandle {
 		this.element.addEventListener('touchcancel', (event) =>
 			this.onTouchEnd(event),
 		);
+	}
+
+	setSide(side: FormulaBarSelectionHandleSide) {
+		if (side === this.side) return;
+
+		this.element.classList.remove(`formulabar-selection-handle-${this.side}`);
+		this.element.classList.add(`formulabar-selection-handle-${side}`);
+		this.side = side;
 	}
 
 	setPosition(point: cool.SimplePoint) {

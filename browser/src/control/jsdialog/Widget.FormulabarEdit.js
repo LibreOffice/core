@@ -385,8 +385,15 @@ function _setSelection(field, text, startX, endX, startY, endY) {
 		}, 0);
 	}
 
-	handles.start.otherEnd = { line: endY, column: endX };
-	handles.end.otherEnd = { line: startY, column: startX };
+	// A handle under drag moves the end of the selection that holds the cursor. It becomes the
+	// handle of the other end when it passes the end that stays in place.
+	const dragged = [handles.start, handles.end].find((handle) => handle.isDragging());
+	const exchanged = dragged && dragged !== (reversedSelection ? handles.start : handles.end);
+	const startHandle = exchanged ? handles.end : handles.start;
+	const endHandle = exchanged ? handles.start : handles.end;
+
+	startHandle.otherEnd = { line: endY, column: endX };
+	endHandle.otherEnd = { line: startY, column: startX };
 
 	// The handles hide when the selection is empty, and when it has no box, as a selection of
 	// one line break has none.
@@ -396,7 +403,7 @@ function _setSelection(field, text, startX, endX, startY, endY) {
 	if (!selectionPositions.length) {
 		// A handle under drag stays where it is, because the finger still holds it and
 		// moves it on.
-		[handles.start, handles.end].forEach((handle) => {
+		[startHandle, endHandle].forEach((handle) => {
 			if (!handle.isDragging())
 				handle.requestVisible(false);
 		});
@@ -407,11 +414,13 @@ function _setSelection(field, text, startX, endX, startY, endY) {
 	const selectionEndPosition = selectionPositions[selectionPositions.length - 1];
 	const cursorLayerPosition = cursorLayer.getBoundingClientRect();
 
-	handles.start.setPosition(new cool.SimplePoint(selectionStartPosition.left - cursorLayerPosition.left, selectionStartPosition.bottom - cursorLayerPosition.top));
-	handles.start.requestVisible(true);
+	startHandle.setSide('start');
+	startHandle.setPosition(new cool.SimplePoint(selectionStartPosition.left - cursorLayerPosition.left, selectionStartPosition.bottom - cursorLayerPosition.top));
+	startHandle.requestVisible(true);
 
-	handles.end.setPosition(new cool.SimplePoint(selectionEndPosition.right - cursorLayerPosition.left, selectionEndPosition.bottom - cursorLayerPosition.top));
-	handles.end.requestVisible(true);
+	endHandle.setSide('end');
+	endHandle.setPosition(new cool.SimplePoint(selectionEndPosition.right - cursorLayerPosition.left, selectionEndPosition.bottom - cursorLayerPosition.top));
+	endHandle.requestVisible(true);
 }
 
 function _selectAllText(textLayer, builder, id) {

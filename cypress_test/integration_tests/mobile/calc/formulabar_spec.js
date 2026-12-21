@@ -469,6 +469,66 @@ describe(['tagmobile'], 'Formula bar context menu tests.', function() {
 		});
 	});
 
+	it('A selection handle dragged past the other end stays under the finger', function() {
+		var win = this.win;
+		var startHandleSelector = '#sc_input_window .formulabar-selection-handle-start';
+		var endHandleSelector = '#sc_input_window .formulabar-selection-handle-end';
+
+		longPressOnFormulabar(win);
+		assertContextMenu();
+		assertWholeFormulaSelected(win);
+
+		// Take the last two characters out of the selection, so the start has a place to pass
+		// the end to.
+		cy.cGet(endHandleSelector).then(function(handles) {
+			var handle = handles[0];
+			var box = handle.getBoundingClientRect();
+			var fingerX = box.left + box.width / 2;
+			var fingerY = box.top + box.height / 2;
+			var text = measureText(handle);
+			expect(text.onLastRow).to.be.greaterThan(2);
+
+			touchHandle(win, handle, 'touchstart', fingerX, fingerY);
+			touchHandle(win, handle, 'touchmove', fingerX - 2 * text.last.width, fingerY);
+			cy.cGet(selectionSelector).should('have.text', cellText.slice(0, -2));
+			cy.then(function() {
+				touchHandle(win, handle, 'touchend', fingerX - 2 * text.last.width, fingerY);
+				return helper.processToIdle(win);
+			});
+		});
+
+		cy.cGet(startHandleSelector).then(function(handles) {
+			var handle = handles[0];
+			var box = handle.getBoundingClientRect();
+			var fingerX = box.left + box.width / 2;
+			var fingerY = box.top + box.height / 2;
+			var text = measureText(handle);
+
+			// The finger goes as far as it is from the start of the text to its end.
+			var toEndX = fingerX + text.last.right - text.first.left;
+			var toEndY = fingerY + text.last.top - text.first.top;
+
+			touchHandle(win, handle, 'touchstart', fingerX, fingerY);
+			touchHandle(win, handle, 'touchmove', toEndX, toEndY);
+
+			// The end that stayed is now the start of the selection.
+			cy.cGet(selectionSelector).should('have.text', cellText.slice(-2));
+
+			// The dragged handle stands at the end of the text, as the end handle.
+			cy.wrap(null).should(function() {
+				var end = measureText(handle).last;
+				expect(handle.className).to.contain('formulabar-selection-handle-end');
+				expect(handle.getBoundingClientRect().left).to.be.closeTo(end.right, 2);
+			});
+
+			cy.then(function() {
+				touchHandle(win, handle, 'touchend', toEndX, toEndY);
+				return helper.processToIdle(win);
+			});
+			cy.cGet(selectionSelector).should('have.text', cellText.slice(-2));
+		});
+	});
+
 	it('Copy and Paste from the formula bar', function() {
 		helper.setDummyClipboardForCopy();
 
