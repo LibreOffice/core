@@ -578,6 +578,41 @@ public:
         CPPUNIT_ASSERT_EQUAL( 1.0, rtl::math::approxSub( 617673396283947.0, 617673396283946.0));
     }
 
+    void test_approxEqualFastPath() {
+        const double oneUlpAtOne = 0x1p-52;
+        const double oneUlpAtTwo = 0x1p-51;
+        // 511, 512, and 513 ulps at 1.0 bracket min_ab * 2^-43.
+        CPPUNIT_ASSERT_EQUAL( false, rtl::math::approxEqual( 1.0, 1.0 + 511 * oneUlpAtOne));
+        CPPUNIT_ASSERT_EQUAL( false, rtl::math::approxEqual( 1.0, 1.0 + 512 * oneUlpAtOne));
+        CPPUNIT_ASSERT_EQUAL( false, rtl::math::approxEqual( 1.0, 1.0 + 513 * oneUlpAtOne));
+
+        // At min_ab=2.0, threshold1 (2^-47) is 16 ulps and exceeds threshold2.
+        CPPUNIT_ASSERT_EQUAL( true, rtl::math::approxEqual( 2.0, 2.0 + 15 * oneUlpAtTwo));
+        CPPUNIT_ASSERT_EQUAL( false, rtl::math::approxEqual( 2.0, 2.0 + 16 * oneUlpAtTwo));
+        CPPUNIT_ASSERT_EQUAL( false, rtl::math::approxEqual( 2.0, 2.0 + 17 * oneUlpAtTwo));
+
+        // At min_ab=1.0, threshold2 (5E-15) lies between 22 and 23 ulps.
+        CPPUNIT_ASSERT_EQUAL( true, rtl::math::approxEqual( 1.0, 1.0 + 22 * oneUlpAtOne));
+        CPPUNIT_ASSERT_EQUAL( false, rtl::math::approxEqual( 1.0, 1.0 + 23 * oneUlpAtOne));
+
+        CPPUNIT_ASSERT_EQUAL( true, rtl::math::approxEqual( -2.0, -2.0 + oneUlpAtTwo));
+
+        const double denormMin = std::numeric_limits<double>::denorm_min();
+        CPPUNIT_ASSERT_EQUAL( true, rtl::math::approxEqual( 0.0, -0.0));
+        CPPUNIT_ASSERT_EQUAL( false, rtl::math::approxEqual( 0.0, denormMin));
+        CPPUNIT_ASSERT_EQUAL( false, rtl::math::approxEqual( -denormMin, denormMin));
+        CPPUNIT_ASSERT_EQUAL( false, rtl::math::approxEqual( denormMin, 2.0 * denormMin));
+
+        const double infinity = std::numeric_limits<double>::infinity();
+        CPPUNIT_ASSERT_EQUAL( true, rtl::math::approxEqual( infinity, infinity));
+        CPPUNIT_ASSERT_EQUAL( false, rtl::math::approxEqual( infinity, -infinity));
+        CPPUNIT_ASSERT_EQUAL( false, rtl::math::approxEqual( infinity, std::numeric_limits<double>::max()));
+
+        const double nan = std::numeric_limits<double>::quiet_NaN();
+        CPPUNIT_ASSERT_EQUAL( false, rtl::math::approxEqual( nan, nan));
+        CPPUNIT_ASSERT_EQUAL( false, rtl::math::approxEqual( nan, 1.0));
+    }
+
     void test_erf() {
         double x, res;
         x =  0.0;
@@ -760,6 +795,7 @@ public:
     CPPUNIT_TEST(test_log1p);
     CPPUNIT_TEST(test_approx);
     CPPUNIT_TEST(test_pow10Exp);
+    CPPUNIT_TEST(test_approxEqualFastPath);
     CPPUNIT_TEST(test_acosh);
     CPPUNIT_TEST(test_asinh);
     CPPUNIT_TEST(test_atanh);
