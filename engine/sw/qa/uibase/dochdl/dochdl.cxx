@@ -13,6 +13,7 @@
 #include <vcl/transfer.hxx>
 #include <svtools/stringtransfer.hxx>
 #include <comphelper/classids.hxx>
+#include <comphelper/kit.hxx>
 #include <editeng/wghtitem.hxx>
 #include <editeng/postitem.hxx>
 #include <editeng/udlnitem.hxx>
@@ -21,6 +22,7 @@
 #include <com/sun/star/drawing/XDrawPageSupplier.hpp>
 #include <com/sun/star/lang/XMultiServiceFactory.hpp>
 #include <svx/svdpage.hxx>
+#include <test/helper/transferable.hxx>
 
 #include <doc.hxx>
 #include <drawdoc.hxx>
@@ -37,6 +39,7 @@
 #include <IMark.hxx>
 #include <ndtxt.hxx>
 #include <txatbase.hxx>
+#include <unotxdoc.hxx>
 
 using namespace css;
 using namespace ::cpo;
@@ -184,6 +187,51 @@ CPPUNIT_TEST_FIXTURE(SwUibaseDochdlTest, testComplexSelectionAtChar)
     // Without the accompanying fix in place, this test would have failed, a selection containing an
     // image was considered simple.
     CPPUNIT_ASSERT(bComplex);
+}
+
+CPPUNIT_TEST_FIXTURE(SwUibaseDochdlTest, testCopyPasteHTMLListLevelWithoutNumbers)
+{
+    // A list level with the None numbering type keeps showing no numbers after a copy and paste
+    // through HTML.
+    comphelper::COKit::setActive(true);
+    createSwDoc();
+    getSwTextDoc()->initializeForTiledRendering({});
+    SwWrtShell* pWrtShell = getSwDocShell()->GetWrtShell();
+    pWrtShell->Insert(u"Agenda"_ustr);
+    SwDoc* pDoc = pWrtShell->GetDoc();
+    sal_uInt16 nPos = pDoc->MakeNumRule(pDoc->GetUniqueNumRuleName());
+    SwNumRule* pNumRule = pDoc->GetNumRuleTable()[nPos];
+    SwNumFormat aNumFormat(pNumRule->Get(0));
+    aNumFormat.SetNumberingType(SVX_NUM_NUMBER_NONE);
+    pNumRule->Set(0, aNumFormat);
+    SwTextNode& rTextNode = *pWrtShell->GetCursor()->GetPoint()->GetNode().GetTextNode();
+    rTextNode.SetAttr(SwNumRuleItem(pNumRule->GetName()));
+
+    // Copy the selection as text/html.
+    pWrtShell->SelAll();
+    OString aHtml = apitest::helper::transferable::getTextSelection(getSwTextDoc()->getSelection(),
+                                                                    "text/html"_ostr);
+    CPPUNIT_ASSERT(aHtml.indexOf("list-style-type: none") != -1);
+
+    createSwDoc();
+    getSwTextDoc()->initializeForTiledRendering({});
+    rtl::Reference<TransferDataContainer> xTransferable(new TransferDataContainer);
+    xTransferable->CopyByteString(SotClipboardFormatId::HTML, aHtml);
+    TransferableDataHelper aHelper(xTransferable);
+    CPPUNIT_ASSERT(SwTransferable::PasteFormat(*getSwDocShell()->GetWrtShell(), aHelper,
+                                               SotClipboardFormatId::HTML));
+
+    // The pasted paragraph is still in a list, and its label is empty.
+    uno::Reference<beans::XPropertySet> xParagraph(getParagraph(1, u"Agenda"_ustr), uno::UNO_QUERY);
+    CPPUNIT_ASSERT(!getProperty<OUString>(xParagraph, u"NumberingStyleName"_ustr).isEmpty());
+    // Without the accompanying fix in place, this test would have failed with:
+    // - Expected:
+    // - Actual  : 1.
+    CPPUNIT_ASSERT_EQUAL(OUString(), getProperty<OUString>(xParagraph, u"ListLabelString"_ustr));
+
+    // The second level, which the HTML does not define, has no label either.
+    xParagraph->setPropertyValue(u"NumberingLevel"_ustr, uno::Any(sal_Int16(1)));
+    CPPUNIT_ASSERT_EQUAL(OUString(), getProperty<OUString>(xParagraph, u"ListLabelString"_ustr));
 }
 
 CPPUNIT_TEST_FIXTURE(SwUibaseDochdlTest, testPasteURLOverSelection)

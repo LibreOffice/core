@@ -238,6 +238,7 @@ CSS1PropertyEnum const aNumberStyleTable[] =
     { "lower-alpha",      SVX_NUM_CHARS_LOWER_LETTER  },
     { "lower-latin",      SVX_NUM_CHARS_LOWER_LETTER  },
     { "lower-roman",      SVX_NUM_ROMAN_LOWER         },
+    { "none",             SVX_NUM_NUMBER_NONE         },
     { "upper-alpha",      SVX_NUM_CHARS_UPPER_LETTER  },
     { "upper-latin",      SVX_NUM_CHARS_UPPER_LETTER  },
     { "upper-roman",      SVX_NUM_ROMAN_UPPER         },

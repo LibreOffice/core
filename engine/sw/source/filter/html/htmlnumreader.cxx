@@ -318,6 +318,10 @@ void SwHTMLParser::NewNumberBulletList( HtmlTokenId nToken )
                 if( aPropInfo.m_bNumbering )
                 {
                     aNumFormat.SetNumberingType(aPropInfo.m_nNumberingType);
+                    // The label of a level without numbers is its prefix and suffix, and
+                    // list-style-type none shows no marker at all, so both are empty.
+                    if (aPropInfo.m_nNumberingType == SVX_NUM_NUMBER_NONE)
+                        aNumFormat.SetListFormat(u""_ustr, u""_ustr, nLevel);
                     bChangeNumFormat = true;
                 }
                 if( aPropInfo.m_bBullet )
@@ -405,6 +409,10 @@ void SwHTMLParser::EndNumberBulletList( HtmlTokenId nToken )
                     SwNumFormat aNumFormat( rInfo.GetNumRule()->Get(i) );
                     aNumFormat.SetNumberingType(pRefNumFormat->GetNumberingType() != SVX_NUM_BITMAP
                                                 ? pRefNumFormat->GetNumberingType() : SVX_NUM_CHAR_SPECIAL);
+                    // A level without numbers shows its prefix and suffix as the label, so both
+                    // are empty, as on the level it takes its type from.
+                    if (aNumFormat.GetNumberingType() == SVX_NUM_NUMBER_NONE)
+                        aNumFormat.SetListFormat(u""_ustr, u""_ustr, i);
                     if( SVX_NUM_CHAR_SPECIAL == aNumFormat.GetNumberingType() )
                     {
                         // #i63395# - Only apply user defined default bullet font
