@@ -75,14 +75,13 @@ AccessibleBrowseBoxTable::getAccessibleAtPoint( const awt::Point& rPoint )
     SolarMethodGuard aGuard(getMutex());
     ensureIsAlive();
 
-    Reference< XAccessible > xChild;
     sal_Int32 nRow = 0;
     sal_uInt16 nColumnPos = 0;
     if (mpBrowseBox->ConvertPointToCellAddress(nRow, nColumnPos,
                                                vcl::unohelper::ConvertToVCLPoint(rPoint)))
-        xChild = mpBrowseBox->CreateAccessibleCell( nRow, nColumnPos );
+        return mpBrowseBox->CreateAccessibleCell(nRow, nColumnPos);
 
-    return xChild;
+    return {};
 }
 
 void SAL_CALL AccessibleBrowseBoxTable::grabFocus()
