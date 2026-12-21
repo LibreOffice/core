@@ -117,9 +117,8 @@ function _walkText(textLayer, visit) {
 	return undefined;
 }
 
-// The line and the column under a point, or null off the text. afterTheCharacter counts the
-// character under the point.
-function _findPlaceAtPoint(textLayer, clientX, clientY, afterTheCharacter) {
+// The line and the column of the character under a point, or null off the text.
+function _findPlaceAtPoint(textLayer, clientX, clientY) {
 	let node;
 	if (document.caretPositionFromPoint) {
 		const position = document.caretPositionFromPoint(clientX, clientY);
@@ -135,17 +134,97 @@ function _findPlaceAtPoint(textLayer, clientX, clientY, afterTheCharacter) {
 	if (node instanceof Text)
 		node = node.parentElement;
 
-	const place = _walkText(textLayer, (child, line, column, isBreak) => {
-		if (child !== node)
-			return undefined;
-		if (!afterTheCharacter)
-			return { line: line, column: column };
-		return isBreak
-			? { line: line + 1, column: 0 }
-			: { line: line, column: column + 1 };
-	});
+	const place = _walkText(textLayer, (child, line, column) =>
+		child === node ? { line: line, column: column } : undefined);
 
 	return place || null;
+}
+
+function _lineHeight(textLayer) {
+	return parseFloat(getComputedStyle(textLayer).lineHeight) || 0;
+}
+
+// The boxes of the children of the text layer that are drawn, each with its line, its column, and
+// whether it is a line break. The edges of each box count from left and top, which are where the
+// layer is now in client coordinates.
+function _drawnCharacters(textLayer) {
+	const layer = textLayer.getBoundingClientRect();
+
+	const characters = [];
+	_walkText(textLayer, (child, line, column, isBreak) => {
+		const box = child.getBoundingClientRect();
+		if (box.height > 0) {
+			characters.push({
+				line: line,
+				column: column,
+				isBreak: isBreak,
+				left: box.left - layer.left,
+				right: box.right - layer.left,
+				top: box.top - layer.top,
+				bottom: box.bottom - layer.top,
+			});
+		}
+		return undefined;
+	});
+
+	return {
+		left: layer.left,
+		top: layer.top,
+		lineHeight: _lineHeight(textLayer),
+		characters: characters,
+	};
+}
+
+// The place between two characters that is nearest to a point, as a line and a column. The row
+// nearest to the point is taken first, then the nearest edge of a character on that row. It is null
+// when the layer has no text.
+function _findNearestPlace(textLayer, clientX, clientY) {
+	const drawn = _drawnCharacters(textLayer);
+	const pointX = clientX - drawn.left;
+	const pointY = clientY - drawn.top;
+
+	// A row is as tall as a line of text, around the middle of the box of a character. The box
+	// can be taller than the line, and the rows are one line apart, so every point between two
+	// rows is in one row only.
+	const halfLine = drawn.lineHeight / 2;
+
+	let nearest = null;
+	const offer = (character, column, x) => {
+		const middle = (character.top + character.bottom) / 2;
+		const rowDistance = Math.max(Math.abs(pointY - middle) - halfLine, 0);
+		const distance = Math.abs(pointX - x);
+		if (
+			nearest === null ||
+			rowDistance < nearest.rowDistance ||
+			(rowDistance === nearest.rowDistance && distance < nearest.distance)
+		)
+			nearest = { line: character.line, column: column, rowDistance: rowDistance, distance: distance };
+	};
+
+	for (const character of drawn.characters) {
+		// A line break stands at the end of its line.
+		if (character.isBreak) {
+			offer(character, character.column, character.left);
+			continue;
+		}
+
+		offer(character, character.column, character.left);
+		offer(character, character.column + 1, character.right);
+	}
+
+	// Text that ends with a line break has an empty last line. The line has one place, on the
+	// row below the line break.
+	const last = drawn.characters[drawn.characters.length - 1];
+	if (last && last.isBreak) {
+		const emptyLine = {
+			line: last.line + 1,
+			top: last.top + drawn.lineHeight,
+			bottom: last.bottom + drawn.lineHeight,
+		};
+		offer(emptyLine, 0, last.left);
+	}
+
+	return nearest ? { line: nearest.line, column: nearest.column } : null;
 }
 
 function _lineTexts(textLayer) {
@@ -218,50 +297,6 @@ function _appendCursor(cursorLayer) {
 	var cursor = window.L.DomUtil.create('span', 'cursor');
 	cursorLayer.appendChild(cursor);
 	return cursor;
-}
-
-function _onSelectionHandleDragEnd(start, field, text, startX, endX, startY, endY) {
-	const { builder, container, cursorLayer, handles, textLayer } = field;
-	const resetSelection = () => {
-		_setSelection(field, text, startX, endX, startY, endY);
-		// Reset the selection to jump the handle back to a valid place
-		// No need to send this to core - since as we're not actually moving the selection
-	};
-
-	return (point) => {
-		const cursorLayerPosition = cursorLayer.getBoundingClientRect();
-		const newY = cursorLayerPosition.top + point.y - 1 /* or we just hit the selection handle... */;
-		let newX;
-
-		if (start) {
-			newX = cursorLayerPosition.left + point.x + handles.start.width;
-		} else {
-			newX = cursorLayerPosition.left + point.x;
-		}
-
-		// The start handle stands before the character it is on and the end handle after it,
-		// so the character the handle is on falls inside the selection either way.
-		const place = _findPlaceAtPoint(textLayer, newX, newY, !start);
-
-		if (!place) {
-			resetSelection();
-			return;
-		}
-
-		const newCharX = place.column;
-		const newCharY = place.line;
-
-		let selection;
-		if (start) {
-			_setSelection(field, text, newCharX, endX, newCharY, endY);
-			selection = `${newCharX};${endX};${newCharY};${endY}`;
-		} else {
-			_setSelection(field, text, startX, newCharX, startY, newCharY);
-			selection = `${startX};${newCharX};${startY};${newCharY}`;
-		}
-
-		builder.callback('edit', 'textselection', {id: container.id}, selection, builder);
-	};
 }
 
 // Draws a selection of the text and places the two handles at its ends. text has the lines of the
@@ -350,15 +385,23 @@ function _setSelection(field, text, startX, endX, startY, endY) {
 		}, 0);
 	}
 
-	if (startX === endX && startY === endY) {
-		handles.start.requestVisible(false);
-		handles.end.requestVisible(false);
+	handles.start.otherEnd = { line: endY, column: endX };
+	handles.end.otherEnd = { line: startY, column: startX };
+
+	// The handles hide when the selection is empty, and when it has no box, as a selection of
+	// one line break has none.
+	const selectionPositions = startX === endX && startY === endY
+		? []
+		: selectionTexts.flatMap(selectionText => Array.from(selectionText.getClientRects()));
+	if (!selectionPositions.length) {
+		// A handle under drag stays where it is, because the finger still holds it and
+		// moves it on.
+		[handles.start, handles.end].forEach((handle) => {
+			if (!handle.isDragging())
+				handle.requestVisible(false);
+		});
 		return;
 	}
-
-	const selectionPositions = selectionTexts.flatMap(selectionText => Array.from(selectionText.getClientRects()));
-	if (!selectionPositions.length)
-		return;
 
 	const selectionStartPosition = selectionPositions[0];
 	const selectionEndPosition = selectionPositions[selectionPositions.length - 1];
@@ -366,11 +409,9 @@ function _setSelection(field, text, startX, endX, startY, endY) {
 
 	handles.start.setPosition(new cool.SimplePoint(selectionStartPosition.left - cursorLayerPosition.left, selectionStartPosition.bottom - cursorLayerPosition.top));
 	handles.start.requestVisible(true);
-	handles.start.onDragEnd = _onSelectionHandleDragEnd(true, field, text, startX, endX, startY, endY);
 
 	handles.end.setPosition(new cool.SimplePoint(selectionEndPosition.right - cursorLayerPosition.left, selectionEndPosition.bottom - cursorLayerPosition.top));
 	handles.end.requestVisible(true);
-	handles.end.onDragEnd = _onSelectionHandleDragEnd(false, field, text, startX, endX, startY, endY);
 }
 
 function _selectAllText(textLayer, builder, id) {
@@ -501,18 +542,22 @@ function _formulabarEditControl(parentContainer, data, builder) {
 		});
 	});
 
+	// The text that a drag of a handle selects in. The dragged end comes last in the selection,
+	// so it holds the cursor and the formula bar scrolls to it.
+	const handleText = {
+		nearestPlace: (point) => _findNearestPlace(textLayer, point[0], point[1]),
+		lineHeight: () => _lineHeight(textLayer),
+		select: (anchor, place) => {
+			const selection = `${anchor.column};${place.column};${anchor.line};${place.line}`;
+			builder.callback('edit', 'textselection', {id: container.id}, selection, builder);
+		},
+	};
 	const handles = {
-		start: new FormulaBarSelectionHandle(wrapper, handleLayer, 'start'),
-		end: new FormulaBarSelectionHandle(wrapper, handleLayer, 'end'),
+		start: new FormulaBarSelectionHandle(wrapper, handleLayer, 'start', handleText),
+		end: new FormulaBarSelectionHandle(wrapper, handleLayer, 'end', handleText),
 	};
 
-	const field = {
-		builder: builder,
-		container: container,
-		textLayer: textLayer,
-		cursorLayer: cursorLayer,
-		handles: handles,
-	};
+	const field = { textLayer: textLayer, cursorLayer: cursorLayer, handles: handles };
 
 	// Text spans of the references, "startX;endX;startY;endY" like the selection.
 	let referenceMarks = [];
@@ -629,7 +674,7 @@ function _formulabarEditControl(parentContainer, data, builder) {
 
 	// The selection the taps stand for, as "startX;endX;startY;endY", or null for a caret.
 	const selectionByTaps = function (point, count) {
-		const place = _findPlaceAtPoint(textLayer, point.clientX, point.clientY, false);
+		const place = _findPlaceAtPoint(textLayer, point.clientX, point.clientY);
 		if (!place)
 			return null;
 

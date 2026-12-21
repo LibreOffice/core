@@ -357,6 +357,118 @@ describe(['tagmobile'], 'Formula bar context menu tests.', function() {
 		assertWholeFormulaSelected(this.win);
 	});
 
+	// Dispatch one touch event of a finger at a point to a selection handle. The cypress browser
+	// has no touch support, so the event is made by hand.
+	function touchHandle(win, handle, type, x, y) {
+		var touch = new win.Touch({
+			identifier: 1,
+			target: handle,
+			clientX: x,
+			clientY: y,
+			pageX: x,
+			pageY: y,
+		});
+		var lifted = type === 'touchend' || type === 'touchcancel';
+
+		handle.dispatchEvent(new win.TouchEvent(type, {
+			bubbles: true,
+			cancelable: true,
+			touches: lifted ? [] : [touch],
+			targetTouches: lifted ? [] : [touch],
+			changedTouches: [touch],
+		}));
+	}
+
+	it('A dragged selection handle moves the selection while the finger is down', function() {
+		var win = this.win;
+		var endHandleSelector = '#sc_input_window .formulabar-selection-handle-end';
+
+		longPressOnFormulabar(win);
+		assertContextMenu();
+		// This leaves the bar scrolled to its last row, with the end handle in view.
+		assertWholeFormulaSelected(win);
+
+		cy.cGet(endHandleSelector).then(function(handles) {
+			var handle = handles[0];
+			var box = handle.getBoundingClientRect();
+			var fingerX = box.left + box.width / 2;
+			var fingerY = box.top + box.height / 2;
+
+			var characters = Array.from(
+				handle.ownerDocument.querySelectorAll(textLayerSelector + ' span'));
+			var last = characters[characters.length - 1].getBoundingClientRect();
+			var onLastRow = characters.filter(function(character) {
+				return Math.abs(character.getBoundingClientRect().top - last.top) < 1;
+			});
+			// The drag below goes back two characters on the last row.
+			expect(onLastRow.length).to.be.greaterThan(2);
+
+			touchHandle(win, handle, 'touchstart', fingerX, fingerY);
+			touchHandle(win, handle, 'touchmove', fingerX - last.width, fingerY);
+
+			// The finger is still down.
+			cy.cGet(selectionSelector).should('have.text', cellText.slice(0, -1));
+
+			// A finger far below the formula bar stays on the last row, which the bar shows.
+			cy.then(function() {
+				touchHandle(win, handle, 'touchmove', fingerX - 2 * last.width, fingerY + 300);
+			});
+			cy.cGet(selectionSelector).should('have.text', cellText.slice(0, -2));
+
+			cy.then(function() {
+				touchHandle(win, handle, 'touchend', fingerX - 2 * last.width, fingerY + 300);
+				return helper.processToIdle(win);
+			});
+			cy.cGet(selectionSelector).should('have.text', cellText.slice(0, -2));
+		});
+	});
+
+	// The boxes of the characters of the formula, and how many of them stand on the last row.
+	function measureText(handle) {
+		var characters = handle.ownerDocument.querySelectorAll(textLayerSelector + ' span');
+		var boxes = Array.from(characters).map(function(character) {
+			return character.getBoundingClientRect();
+		});
+		var last = boxes[boxes.length - 1];
+
+		return {
+			first: boxes[0],
+			last: last,
+			onLastRow: boxes.filter(function(box) {
+				return Math.abs(box.top - last.top) < 1;
+			}).length,
+		};
+	}
+
+	it('A cancelled touch ends the drag of a selection handle', function() {
+		var win = this.win;
+
+		longPressOnFormulabar(win);
+		assertContextMenu();
+		assertWholeFormulaSelected(win);
+
+		cy.cGet('#sc_input_window .formulabar-selection-handle-end').then(function(handles) {
+			var handle = handles[0];
+			var box = handle.getBoundingClientRect();
+			var fingerX = box.left + box.width / 2;
+			var fingerY = box.top + box.height / 2;
+			var text = measureText(handle);
+			expect(text.onLastRow).to.be.greaterThan(2);
+
+			touchHandle(win, handle, 'touchstart', fingerX, fingerY);
+			touchHandle(win, handle, 'touchmove', fingerX - text.last.width, fingerY);
+			cy.cGet(selectionSelector).should('have.text', cellText.slice(0, -1));
+
+			// The selection stays as it is when the finger moves on after the cancel.
+			cy.then(function() {
+				touchHandle(win, handle, 'touchcancel', fingerX - text.last.width, fingerY);
+				touchHandle(win, handle, 'touchmove', fingerX - 2 * text.last.width, fingerY);
+				return helper.processToIdle(win);
+			});
+			cy.cGet(selectionSelector).should('have.text', cellText.slice(0, -1));
+		});
+	});
+
 	it('Copy and Paste from the formula bar', function() {
 		helper.setDummyClipboardForCopy();
 
