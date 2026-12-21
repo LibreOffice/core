@@ -1776,12 +1776,14 @@ void SwView::Notify( SfxBroadcaster& rBC, const SfxHint& rHint )
     SfxHintId nId = rHint.GetId();
     switch ( nId )
     {
+#if !ENABLE_WASM_STRIP_ACCESSIBILITY
         case SfxHintId::SwForceAutoColor:
         {
             SwViewShell* pVwSh = GetWrtShellPtr();
             pVwSh->SetAlwaysAutoColor(true);
             break;
         }
+#endif
         case SfxHintId::FmDesignModeChanged:
         {
             auto pChangedHint = static_cast<const FmDesignModeChangedHint*>(&rHint);
