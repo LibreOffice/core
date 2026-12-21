@@ -2216,7 +2216,10 @@ void AttributeOutputBase::GenerateBookmarksForSequenceField(const SwTextNode& rN
                                 // Need to create a separate run for separator character
                                 SwWW8AttrIter aLocalAttrIter( GetExport(), rNode ); // We need a local iterator having the right number of runs
                                 const OUString& aText = rNode.GetText();
-                                const sal_Int32 nCategoryStart = aText.indexOf(pRefField->GetSetRefName().toString());
+                                sal_Int32 nCategoryStart = -1;
+                                sal_Int32 nCategoryEnd = -1;
+                                pRefField->GetCategoryTextRange(rNode, pHt->GetStart(), nullptr,
+                                                                nCategoryStart, nCategoryEnd);
                                 const sal_Int32 nPosBeforeSeparator = std::max(nCategoryStart, pHt->GetStart());
                                 bool bCategoryFirst = nCategoryStart < pHt->GetStart();
                                 sal_Int32 nSeparatorPos = 0;
@@ -2231,7 +2234,7 @@ void AttributeOutputBase::GenerateBookmarksForSequenceField(const SwTextNode& rN
                                 }
                                 else
                                 {
-                                    nSeparatorPos = nCategoryStart + pRefField->GetSetRefName().toString().getLength();
+                                    nSeparatorPos = nCategoryEnd;
                                 }
                                 sal_Int32 nRefTextPos = 0;
                                 if(nSeparatorPos < aText.getLength())
