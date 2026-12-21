@@ -14343,7 +14343,13 @@ bool ScInterpreter::SearchRangeForValue( VectorSearchArguments& vsa, ScQueryPara
                 {
                     rParam.bByRow = false;
                     bool bBinarySearch = vsa.eSearchMode == LookupSearchMode::BinaryAscending || vsa.eSearchMode == LookupSearchMode::BinaryDescending;
-                    if (bBinarySearch && (vsa.nSearchOpCode == ocXLookup || vsa.nSearchOpCode == ocXMatch))
+                    // The sorted cache holds numbers or texts, so a search for an empty cell
+                    // reads the cells in their order.
+                    const ScQueryEntry::QueryType eType = rEntry.GetQueryItem().meType;
+                    const bool bSortable
+                        = eType == ScQueryEntry::ByValue || eType == ScQueryEntry::ByString;
+                    if (bBinarySearch && bSortable
+                        && (vsa.nSearchOpCode == ocXLookup || vsa.nSearchOpCode == ocXMatch))
                     {
                         ScQueryCellIteratorSortedCache aCellIter(mrDoc, mrContext, rParam.nTab, rParam, false, false);
                         // Advance Entry.nField in Iterator if column changed
