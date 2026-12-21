@@ -327,7 +327,10 @@ void ScQueryCellIteratorBase< accessType, queryType >::InitPos()
             if (maParam.bByRow)
                 AccessBase::InitPosFinish(beforeColRow, lastColRow, false/*bFirstMatch*/);
             else
-                AccessBase::InitPosColFinish(beforeColRow, lastColRow, false/*bFirstMatch*/);
+            {
+                AccessBase::InitPosColFinish(beforeColRow, lastColRow, false /*bFirstMatch*/);
+                AdvanceQueryParamEntryFieldForBinarySearch();
+            }
         }
         else
         {   // The range is from the start up to and including the last matching.

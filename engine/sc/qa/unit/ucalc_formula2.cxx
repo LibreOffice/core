@@ -6129,6 +6129,42 @@ CPPUNIT_TEST_FIXTURE(TestFormula2, testXMatchEmptyCell)
     m_pDoc->DeleteTab(0);
 }
 
+CPPUNIT_TEST_FIXTURE(TestFormula2, testHorizontalBinaryXMatchXLookup)
+{
+    sc::AutoCalcSwitch aACSwitch(*m_pDoc, true);
+    m_pDoc->InsertTab(0, u"Test"_ustr);
+
+    m_pDoc->SetString(5, 8, 0, u"a"_ustr);
+    m_pDoc->SetString(6, 8, 0, u"b"_ustr);
+    m_pDoc->SetString(7, 8, 0, u"c"_ustr);
+    m_pDoc->SetString(8, 8, 0, u"d"_ustr);
+    m_pDoc->SetValue(5, 9, 0, 10);
+    m_pDoc->SetValue(6, 9, 0, 20);
+    m_pDoc->SetValue(7, 9, 0, 30);
+    m_pDoc->SetValue(8, 9, 0, 40);
+    m_pDoc->SetValue(5, 10, 0, 4);
+    m_pDoc->SetValue(6, 10, 0, 3);
+    m_pDoc->SetValue(7, 10, 0, 2);
+    m_pDoc->SetValue(8, 10, 0, 1);
+
+    m_pDoc->SetFormula(ScAddress(0, 0, 0), u"=XMATCH(2;F11:I11;0;-2)"_ustr,
+                       formula::FormulaGrammar::GRAM_NATIVE_UI);
+    m_pDoc->SetFormula(ScAddress(0, 1, 0), u"=XMATCH(\"c\";F9:I9;0;2)"_ustr,
+                       formula::FormulaGrammar::GRAM_NATIVE_UI);
+    m_pDoc->SetFormula(ScAddress(0, 2, 0), u"=XLOOKUP(\"c\";F9:I9;F10:I10;;0;2)"_ustr,
+                       formula::FormulaGrammar::GRAM_NATIVE_UI);
+    m_pDoc->CalcAll();
+
+    CPPUNIT_ASSERT_EQUAL(FormulaError::NONE, m_pDoc->GetErrCode(ScAddress(0, 0, 0)));
+    CPPUNIT_ASSERT_EQUAL(3.0, m_pDoc->GetValue(ScAddress(0, 0, 0)));
+    CPPUNIT_ASSERT_EQUAL(FormulaError::NONE, m_pDoc->GetErrCode(ScAddress(0, 1, 0)));
+    CPPUNIT_ASSERT_EQUAL(3.0, m_pDoc->GetValue(ScAddress(0, 1, 0)));
+    CPPUNIT_ASSERT_EQUAL(FormulaError::NONE, m_pDoc->GetErrCode(ScAddress(0, 2, 0)));
+    CPPUNIT_ASSERT_EQUAL(30.0, m_pDoc->GetValue(ScAddress(0, 2, 0)));
+
+    m_pDoc->DeleteTab(0);
+}
+
 CPPUNIT_TEST_FIXTURE(TestFormula2, testVertQueryEmptyCell)
 {
     //Test for fix for tdf#159544
