@@ -469,6 +469,77 @@ describe(['tagmobile'], 'Formula bar context menu tests.', function() {
 		});
 	});
 
+	it('A finger above the formula bar drags the selection row by row', function() {
+		var win = this.win;
+
+		// A narrow formula bar wraps the text into more rows than it shows.
+		cy.cGet(wrapperSelector).then(function(wrapper) {
+			wrapper[0].style.maxWidth = '60px';
+		});
+
+		longPressOnFormulabar(win);
+		assertContextMenu();
+		// This leaves the bar scrolled to its last row, so the first rows are out of view.
+		assertWholeFormulaSelected(win);
+
+		cy.cGet('#sc_input_window .formulabar-selection-handle-end').then(function(handles) {
+			var handle = handles[0];
+			var page = handle.ownerDocument;
+			var box = handle.getBoundingClientRect();
+			var fingerX = box.left + box.width / 2;
+			var fingerY = box.top + box.height / 2;
+
+			var tops = Array.from(page.querySelectorAll(textLayerSelector + ' span'))
+				.map(function(character) {
+					return Math.round(character.getBoundingClientRect().top);
+				});
+			var onFirstRow = tops.filter(function(top) { return top === tops[0]; }).length;
+			var wrapper = page.querySelector(wrapperSelector);
+			var lineHeight = parseFloat(win.getComputedStyle(handle).lineHeight);
+			var rows = new Set(tops).size;
+			// The row above the rows in view is not the first row of the text.
+			expect(rows).to.be.greaterThan(Math.ceil(wrapper.clientHeight / lineHeight) + 1);
+			var scrolledTo = wrapper.scrollTop;
+			expect(scrolledTo).to.be.greaterThan(0);
+
+			// Every length that the selection has during the drag.
+			var lengths = [];
+			var cursorLayer = page.querySelector(
+				'#sc_input_window .ui-custom-textarea-cursor-layer');
+			var observer = new win.MutationObserver(function() {
+				var length = 0;
+				cursorLayer.querySelectorAll('span.selection').forEach(function(selection) {
+					length += selection.textContent.length;
+				});
+				lengths.push(length);
+			});
+			observer.observe(cursorLayer, { childList: true });
+
+			touchHandle(win, handle, 'touchstart', fingerX, fingerY);
+			touchHandle(win, handle, 'touchmove', fingerX, fingerY - 300);
+
+			// The finger rests, and the selection comes to end on the first row, which the bar
+			// then shows.
+			cy.cGet(selectionSelector).should(function(selection) {
+				expect(selection.text().length).to.be.within(1, onFirstRow);
+				expect(cellText.startsWith(selection.text())).to.be.true;
+			});
+			cy.cGet(wrapperSelector).should(function(wrapper) {
+				expect(wrapper[0].scrollTop).to.be.lessThan(scrolledTo);
+			});
+
+			// On its way the selection ended on a row between the last and the first.
+			cy.then(function() {
+				observer.disconnect();
+				expect(lengths.some(function(length) {
+					return length > onFirstRow && length < cellText.length;
+				})).to.be.true;
+
+				touchHandle(win, handle, 'touchend', fingerX, fingerY - 300);
+			});
+		});
+	});
+
 	it('A selection handle dragged past the other end stays under the finger', function() {
 		var win = this.win;
 		var startHandleSelector = '#sc_input_window .formulabar-selection-handle-start';

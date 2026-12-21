@@ -72,6 +72,10 @@ class FormulaBarHandleDrag {
 
 type FormulaBarSelectionHandleSide = 'start' | 'end';
 class FormulaBarSelectionHandle {
+	// How long a finger that rests above or below the formula bar waits before it selects the
+	// next row.
+	private static readonly repeatDelay = 100;
+
 	readonly width: number = 30;
 	private visible: boolean = false;
 	// The side of its place that the handle hangs on, which also chooses its image.
@@ -86,6 +90,7 @@ class FormulaBarSelectionHandle {
 	private drag: FormulaBarHandleDrag | null = null;
 
 	private moveTask: TaskId | null = null;
+	private repeatTimer: ReturnType<typeof setTimeout> | null = null;
 
 	// The other end of the selection, as it was drawn last.
 	otherEnd: FormulaBarPlace = { line: 0, column: 0 };
@@ -132,6 +137,40 @@ class FormulaBarSelectionHandle {
 		this.element.addEventListener('touchcancel', (event) =>
 			this.onTouchEnd(event),
 		);
+	}
+
+	// A finger that rests above or below the formula bar scrolls the bar by one line toward it
+	// after repeatDelay, and selects up to the row that came into view. direction is -1 for a
+	// finger above the bar and 1 for a finger below it.
+	private repeat(direction: number) {
+		if (this.repeatTimer !== null) return;
+
+		this.repeatTimer = app.timerRegistry.setTimeout(
+			'formulabarhandledrag',
+			() => {
+				this.repeatTimer = null;
+				if (!this.drag) return;
+
+				// The bar is read before it is scrolled, and the selection moves in the next
+				// frame, when the layout of the scrolled bar is done.
+				const wrapper = this.wrapper;
+				const scrolledTo = wrapper.scrollTop;
+				const end =
+					direction < 0 ? 0 : wrapper.scrollHeight - wrapper.clientHeight;
+				if (Math.abs(end - scrolledTo) < 1) return;
+
+				wrapper.scrollTop = scrolledTo + direction * 2 * this.drag.halfLine;
+				this.requestMove();
+			},
+			FormulaBarSelectionHandle.repeatDelay,
+		);
+	}
+
+	private stopRepeat() {
+		if (this.repeatTimer !== null) {
+			app.timerRegistry.clearTimeout(this.repeatTimer);
+			this.repeatTimer = null;
+		}
 	}
 
 	setSide(side: FormulaBarSelectionHandleSide) {
@@ -193,7 +232,11 @@ class FormulaBarSelectionHandle {
 
 		drag.finger = [touch.clientX, touch.clientY];
 
-		// One move of the selection per frame, to where the finger is then.
+		this.requestMove();
+	}
+
+	// One move of the selection per frame, to where the finger is then.
+	private requestMove() {
 		if (this.moveTask === null) {
 			this.moveTask = app.layoutingService.appendLayoutingTask(() => {
 				this.moveTask = null;
@@ -217,22 +260,33 @@ class FormulaBarSelectionHandle {
 			this.moveSelection();
 		}
 
+		this.stopRepeat();
 		this.drag = null;
 	}
 
 	// Selects up to the place in the text that is nearest to the finger. A finger above or below
-	// the formula bar reaches the row of text next to the rows in view. The selection is drawn when
-	// the engine answers.
+	// the formula bar reaches the first or the last row that the bar shows, and the bar scrolls
+	// toward it line by line. The selection is drawn when the engine answers.
 	private moveSelection() {
 		const drag = this.drag;
 		if (!drag) return;
 
 		const bar = this.wrapper.getBoundingClientRect();
 		const point = drag.textPoint(drag.finger);
-		const reachedY = Math.min(
-			Math.max(point[1], bar.top - drag.halfLine),
-			bar.bottom + drag.halfLine,
-		);
+		const firstRow = bar.top + drag.halfLine;
+		const lastRow = Math.max(bar.bottom - drag.halfLine, firstRow);
+		let direction = 0;
+		let reachedY = point[1];
+		if (point[1] < bar.top) {
+			direction = -1;
+			reachedY = firstRow;
+		} else if (point[1] > bar.bottom) {
+			direction = 1;
+			reachedY = lastRow;
+		}
+
+		if (direction === 0) this.stopRepeat();
+		else this.repeat(direction);
 
 		const place = this.text.nearestPlace([point[0], reachedY]);
 		if (place && !drag.isAt(place)) {
