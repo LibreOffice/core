@@ -118,6 +118,81 @@ inline std::string const serverEditorFormScript = R"JS(
 }
 )JS";
 
+// Builds CODA's editor page in the emptied editor frame, from CODA's page, scripts and styles under
+// config.base. The JS function takes config (formUrl, formOrigin, base, page, accessToken,
+// accessTokenTtl, and optionally messageUrl and settings), clientDocumentLoadingRefusalScript, and
+// a function of config and a reason that tells native code why the frame shows the server's own
+// editor.
+inline std::string const putCodaPageInScript = R"JS(
+(config, clientDocumentLoadingRefusal, useServerEditor) => {
+    // The frame can leave the form's origin before this runs.
+    // Page scripts cannot redefine location.
+    if (location.origin !== config.formOrigin)
+        return;
+
+    if (window.codaRemotePage)
+        return;
+
+    window.codaRemotePage = {
+        base: config.base,
+        messageUrl: config.messageUrl,
+        settings: config.settings,
+        accessToken: config.accessToken,
+        accessTokenTtl: config.accessTokenTtl,
+    };
+
+    const text = (response) => {
+        if (!response.ok)
+            throw new Error('a request returned ' + response.status);
+        return response.text();
+    };
+
+    const appPage = fetch(config.base + config.page).then(text);
+
+    const refusal = clientDocumentLoadingRefusal(config.formUrl);
+
+    Promise.all([appPage, refusal]).then(([appHtml, reason]) => {
+        // Without client document loading, native code learns why, and shows the server's own
+        // editor in the frame:
+        if (reason !== null) {
+            useServerEditor(config, reason);
+            return;
+        }
+
+        const app = new DOMParser().parseFromString(appHtml, 'text/html');
+        const isRelative = (address) => address && !address.includes(':');
+
+        for (const link of app.querySelectorAll('link[href]'))
+            if (isRelative(link.getAttribute('href')))
+                link.href = config.base + link.getAttribute('href');
+
+        // Remove the scripts from CODA's page: moved scripts never run. We add them again later
+        // from config.base, so that they are loaded from CODA.
+        const scripts = Array.from(app.scripts);
+        scripts.forEach((script) => script.remove());
+        const sources = scripts.map((script) => script.getAttribute('src')).filter(isRelative);
+
+        // Replace the frame's empty <html>, left by emptyCoolPageScript, with CODA's <html>.
+        document.documentElement.replaceWith(document.adoptNode(app.documentElement));
+
+        // The load event fired when the page was emptied, and CODA's start waits for it.
+        const loaded = () => window.dispatchEvent(new Event('load'));
+
+        // Add CODA's scripts again, from config.base. With async off, they load in parallel and
+        // run in order.
+        sources.forEach((source, index) => {
+            const script = document.createElement('script');
+            script.src = config.base + source;
+            script.async = false;
+            if (index === sources.length - 1)
+                script.addEventListener('load', loaded);
+
+            document.head.append(script);
+        });
+    }).catch((error) => console.error('CODA could not put its editor page in: ' + error.message));
+}
+)JS";
+
 }
 
 /* vim:set shiftwidth=4 softtabstop=4 expandtab: */

@@ -103,79 +103,6 @@ namespace
 const QSize ACCOUNT_WINDOW_SIZE(1280, 860);
 const QSize SETTINGS_DIALOG_SIZE(800, 510);
 
-/// Builds CODA's editor page in the emptied editor iframe. It loads CODA's page, scripts and
-/// styles from coollocal:.
-const char* PUT_CODA_PAGE_IN_SCRIPT = R"JS(
-(config, clientDocumentLoadingRefusal) => {
-    // The frame can leave the form's origin before this runs.
-    // Page scripts cannot redefine location.
-    if (location.origin !== config.formOrigin)
-        return;
-
-    if (window.codaRemotePage)
-        return;
-
-    window.codaRemotePage = {
-        base: config.base,
-        messageUrl: config.messageUrl,
-        settings: config.settings,
-        accessToken: config.accessToken,
-        accessTokenTtl: config.accessTokenTtl,
-    };
-
-    const text = (response) => {
-        if (!response.ok)
-            throw new Error('a request returned ' + response.status);
-        return response.text();
-    };
-
-    const appPage = fetch(config.base + 'cool-qt.html').then(text);
-
-    const refusal = clientDocumentLoadingRefusal(config.formUrl);
-
-    Promise.all([appPage, refusal]).then(([appHtml, reason]) => {
-        // Without client document loading, native code learns why, and shows the server's own
-        // editor in the frame:
-        if (reason !== null) {
-            fetch(config.messageUrl + '&kind=serverEditor&message=' + reason);
-            return;
-        }
-
-        const app = new DOMParser().parseFromString(appHtml, 'text/html');
-        const isRelative = (address) => address && !address.includes(':');
-
-        for (const link of app.querySelectorAll('link[href]'))
-            if (isRelative(link.getAttribute('href')))
-                link.href = config.base + link.getAttribute('href');
-
-        // Remove the scripts from the local cool-qt.html: moved scripts never run. We add them
-        // again later as 'coollocal://bundled/<path>' so that they are loaded from CODA.
-        const scripts = Array.from(app.scripts);
-        scripts.forEach((script) => script.remove());
-        const sources = scripts.map((script) => script.getAttribute('src')).filter(isRelative);
-
-        // Replace the frame's empty <html>, left by EditorFrameScripts::emptyCoolPageScript, with
-        // CODA's <html>.
-        document.documentElement.replaceWith(document.adoptNode(app.documentElement));
-
-        // The load event fired when the page was emptied, and CODA's start waits for it.
-        const loaded = () => window.dispatchEvent(new Event('load'));
-
-        // Add CODA's scripts again, from config.base (coollocal://bundled/). With async off,
-        // they load in parallel and run in order.
-        sources.forEach((source, index) => {
-            const script = document.createElement('script');
-            script.src = config.base + source;
-            script.async = false;
-            if (index === sources.length - 1)
-                script.addEventListener('load', loaded);
-
-            document.head.append(script);
-        });
-    }).catch((error) => console.error('CODA could not put its editor page in: ' + error.message));
-}
-)JS";
-
 /// True while a window from window.open('') still has its empty about:blank document.
 const char* BLANK_DOCUMENT_SCRIPT = R"JS(
 location.href === 'about:blank'
@@ -2122,6 +2049,7 @@ void CloudAccountPage::putCodaPageIn(QWebEngineFrame& frame)
     config["accessToken"] = QString::fromStdString(accessToken);
     config["accessTokenTtl"] = QString::fromStdString(accessTokenTtl);
     config["base"] = COOLLOCAL_BUNDLED_URL;
+    config["page"] = "cool-qt.html";
     config["messageUrl"] = COOLLOCAL_MESSAGE_URL + "?session=" + _frame.id;
 
     QJsonObject settings;
@@ -2132,9 +2060,11 @@ void CloudAccountPage::putCodaPageIn(QWebEngineFrame& frame)
     config["settings"] = settings;
 
     const QByteArray configJson = QJsonDocument(config).toJson(QJsonDocument::Compact);
-    const QString putPageIn = QString::fromUtf8(PUT_CODA_PAGE_IN_SCRIPT);
-    const QString script = '(' + putPageIn + ")(" + QString::fromUtf8(configJson) + ", "
-        + QString::fromStdString(EditorFrameScripts::clientDocumentLoadingRefusalScript) + ')';
+    const QString script = '(' + QString::fromStdString(EditorFrameScripts::putCodaPageInScript)
+        + ")(" + QString::fromUtf8(configJson) + ", "
+        + QString::fromStdString(EditorFrameScripts::clientDocumentLoadingRefusalScript)
+        + ", (config, reason) =>"
+          " fetch(config.messageUrl + '&kind=serverEditor&message=' + reason))";
 
     frame.runJavaScript(script, QWebEngineScript::MainWorld);
     LOG_DBG("account window: putting CODA's editor page into the editor frame");

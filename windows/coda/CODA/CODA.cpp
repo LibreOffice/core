@@ -6577,77 +6577,6 @@ static void openStarterWindow() { openStarterTab(createTabbedWindow()); }
 constexpr size_t MAX_FORM_BYTES = 2 * 1024 * 1024;
 constexpr ULONG FORM_CHUNK_BYTES = 4096;
 
-/// Builds CODA's editor page in the emptied editor iframe. It loads CODA's page, scripts and
-/// styles from config.base.
-/// TODO: Share this with Qt's copy in qt/RemoteOpen.cpp.
-constexpr const char* PUT_CODA_PAGE_IN_SCRIPT = R"JS(
-(config, clientDocumentLoadingRefusal) => {
-    // The form's page is on the server's origin. Page scripts cannot redefine location.origin.
-    if (location.origin !== config.formOrigin)
-        return;
-
-    if (window.codaRemotePage)
-        return;
-
-    window.codaRemotePage = {
-        base: config.base,
-        accessToken: config.accessToken,
-        accessTokenTtl: config.accessTokenTtl,
-    };
-
-    const text = (response) => {
-        if (!response.ok)
-            throw new Error('a request returned ' + response.status);
-        return response.text();
-    };
-
-    const appPage = fetch(config.base + 'cool.html').then(text);
-
-    const refusal = clientDocumentLoadingRefusal(config.formUrl);
-
-    Promise.all([appPage, refusal]).then(([appHtml, reason]) => {
-        // Without client document loading, native code learns why (in a call whose reply nobody
-        // waits for), and shows the server's own editor in the frame:
-        if (reason !== null) {
-            window.chrome.webview.postMessage('CALL 0 serverEditor ' + reason);
-            return;
-        }
-
-        const app = new DOMParser().parseFromString(appHtml, 'text/html');
-        const isRelative = (address) => address && !address.includes(':');
-
-        for (const link of app.querySelectorAll('link[href]'))
-            if (isRelative(link.getAttribute('href')))
-                link.href = config.base + link.getAttribute('href');
-
-        // Remove the scripts from CODA's cool.html: moved scripts never run. We add them again
-        // later from config.base, so that they are loaded from CODA.
-        const scripts = Array.from(app.scripts);
-        scripts.forEach((script) => script.remove());
-        const sources = scripts.map((script) => script.getAttribute('src')).filter(isRelative);
-
-        // Replace the frame's empty <html>, left by EditorFrameScripts::emptyCoolPageScript, with
-        // CODA's <html>.
-        document.documentElement.replaceWith(document.adoptNode(app.documentElement));
-
-        // The load event fired when the page was emptied, and CODA's start waits for it.
-        const loaded = () => window.dispatchEvent(new Event('load'));
-
-        // Add CODA's scripts again, from config.base. With async off, they load in parallel and
-        // run in order.
-        sources.forEach((source, index) => {
-            const script = document.createElement('script');
-            script.src = config.base + source;
-            script.async = false;
-            if (index === sources.length - 1)
-                script.addEventListener('load', loaded);
-
-            document.head.append(script);
-        });
-    }).catch((error) => console.error('CODA could not put its editor page in: ' + error.message));
-}
-)JS";
-
 // The injected script puts this path in front of the relative paths in CODA's page, so
 // "global.js" becomes "/coollocal/bundled/global.js" on the COOL server's origin. CODA answers the
 // requests under this path with the local files.
@@ -7311,9 +7240,13 @@ static void fillEditorFrame(int accountTabId, const wil::com_ptr<ICoreWebView2Fr
         "accessTokenTtl",
         EditorFrameForm::accessTokenTtl(account->editorFormUrl, account->editorForm));
     config->set("base", std::string(COOLLOCAL_BUNDLED_PATH));
-    std::string const script = std::string("(") + PUT_CODA_PAGE_IN_SCRIPT + ")("
+    config->set("page", "cool.html");
+    // The reason for the server's own editor goes in a call whose reply nobody waits for.
+    std::string const script = "(" + EditorFrameScripts::putCodaPageInScript + ")("
         + JsonUtil::jsonToString(config) + ", "
-        + EditorFrameScripts::clientDocumentLoadingRefusalScript + ")";
+        + EditorFrameScripts::clientDocumentLoadingRefusalScript
+        + ", (config, reason) =>"
+          " window.chrome.webview.postMessage('CALL 0 serverEditor ' + reason))";
 
     frame2->ExecuteScript(Util::string_to_wide_string(script).c_str(), nullptr);
     LOG_DBG("Putting CODA's editor page into the editor frame");
