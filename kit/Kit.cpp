@@ -268,6 +268,7 @@ BackgroundSaveWatchdog::BackgroundSaveWatchdog(unsigned mobileAppDocId,
                   {
                       LOG_DBG("Parent Kit closed the socket before the save completed, so "
                               "background save process " << getpid() << " exits");
+                      lock.unlock();
                       Log::shutdown(); // Flush logs.
                       std::_Exit(ParentClosedExitCode);
                   }
