@@ -5540,6 +5540,53 @@ CPPUNIT_TEST_FIXTURE(TestFormula2, testHorizontalBinaryLookupEmptyValue)
     m_pDoc->DeleteTab(0);
 }
 
+CPPUNIT_TEST_FIXTURE(TestFormula2, testBinaryLookupInArray)
+{
+    sc::AutoCalcSwitch aACSwitch(*m_pDoc, true);
+    m_pDoc->InsertTab(0, u"Test"_ustr);
+
+    checkFormulaCases(*m_pDoc,
+                      { { "=XMATCH(\"c\";{\"a\";\"b\";\"c\";\"d\"};0;2)", "3" },
+                        { "=XMATCH(\"bb\";{\"a\";\"b\";\"c\";\"d\"};0;2)", "#N/A" },
+                        { "=XMATCH(\"bb\";{\"a\";\"b\";\"c\";\"d\"};-1;2)", "2" },
+                        { "=XMATCH(\"bb\";{\"a\";\"b\";\"c\";\"d\"};1;2)", "3" },
+                        { "=XMATCH(\"c\";{\"a\"|\"b\"|\"c\"|\"d\"};0;2)", "3" },
+                        { "=XMATCH(3;{1;2;3;4};0;2)", "3" },
+                        { "=XMATCH(2.5;{1;2;3;4};0;2)", "#N/A" },
+                        { "=XMATCH(2.5;{1;2;3;4};-1;2)", "2" },
+                        { "=XMATCH(2.5;{1;2;3;4};1;2)", "3" },
+                        { "=XMATCH(2;{4;3;2;1};0;-2)", "3" },
+                        { "=XMATCH(2.5;{4;3;2;1};0;-2)", "#N/A" },
+                        { "=XMATCH(2.5;{4;3;2;1};-1;-2)", "3" },
+                        { "=XMATCH(2.5;{4;3;2;1};1;-2)", "2" },
+                        { "=XLOOKUP(\"c\";{\"a\";\"b\";\"c\";\"d\"};{10;20;30;40};;0;2)", "30" },
+                        // the value is before the first or after the last item
+                        { "=XMATCH(0;{1;2;3;4};-1;2)", "#N/A" },
+                        { "=XMATCH(0;{1;2;3;4};1;2)", "1" },
+                        { "=XMATCH(5;{1;2;3;4};-1;2)", "4" },
+                        { "=XMATCH(5;{1;2;3;4};1;2)", "#N/A" },
+                        { "=XMATCH(3.5;{1;2;3;4};1;2)", "4" },
+                        // MATCH takes the same way through the code
+                        { "=MATCH(2.5;{1;2;3;4};1)", "2" },
+                        { "=MATCH(5;{1;2;3;4};1)", "4" },
+                        { "=MATCH(0;{1;2;3;4};1)", "#N/A" },
+                        { "=MATCH(2.5;{4;3;2;1};-1)", "2" },
+                        { "=MATCH(0;{4;3;2;1};-1)", "4" },
+                        { "=MATCH(5;{4;3;2;1};-1)", "#N/A" },
+                        // equal items: the first one in ascending data, the last
+                        // one in descending data and for MATCH
+                        { "=XMATCH(2;{1;2;2;2;3};0;2)", "2" },
+                        { "=XMATCH(2;{1;2;2;2;3};-1;2)", "2" },
+                        { "=XMATCH(2;{1;2;2;2;3};1;2)", "2" },
+                        { "=XMATCH(2.5;{1;2;2;2;3};-1;2)", "4" },
+                        { "=XMATCH(1.5;{1;2;2;2;3};1;2)", "2" },
+                        { "=XMATCH(2;{3;2;2;2;1};0;-2)", "4" },
+                        { "=XMATCH(2;{3;2;2;2;1};-1;-2)", "4" },
+                        { "=MATCH(2;{1;2;2;2;3};1)", "4" } });
+
+    m_pDoc->DeleteTab(0);
+}
+
 CPPUNIT_TEST_FIXTURE(TestFormula2, testVertQueryEmptyCell)
 {
     //Test for fix for tdf#159544
