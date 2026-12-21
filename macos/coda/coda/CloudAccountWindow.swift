@@ -256,6 +256,10 @@ final class CloudAccountWindow: NSWindowController, NSWindowDelegate, WKNavigati
         return openWindows.compactMap { $0.window }
     }
 
+    static func hasDocument(accountId: String) -> Bool {
+        return openWindows.contains { $0.accountId == accountId && $0.remoteDocument != nil }
+    }
+
     private static var appDelegate: AppDelegate? {
         return NSApp.delegate as? AppDelegate
     }

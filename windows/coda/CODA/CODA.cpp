@@ -208,6 +208,8 @@ struct DocumentTab
     std::thread app2js;
     // The origin of the account window's first page, empty in any other window.
     std::string accountOrigin;
+    // The id of the backstage account the account window was opened for, empty in any other window.
+    std::string accountId;
     // The account window's sign-in window, while it is open.
     HWND signInWnd = nullptr;
     // The account window's Options window, while it is open.
@@ -8646,7 +8648,9 @@ static void filterAccountRequests(DocumentTab& account)
     account.webView->add_WebResourceRequested(handler.Get(), &token);
 }
 
-static void makeAccountWindow(const std::string& origin, bool isOpenedByPage, const std::function<void(DocumentTab*)>& onReady);
+static void makeAccountWindow(const std::string& origin, const std::string& accountId,
+                              bool isOpenedByPage,
+                              const std::function<void(DocumentTab*)>& onReady);
 
 // A new window on the account's site opens as an account window, as a browser opens a
 // tab. One on another site opens in the system browser.
@@ -8763,7 +8767,7 @@ static void openNewWindow(int accountTabId, ICoreWebView2NewWindowRequestedEvent
     };
 
     LOG_INF("Opening a new account window, as a browser opens a tab");
-    makeAccountWindow(account->accountOrigin, true, openIn);
+    makeAccountWindow(account->accountOrigin, account->accountId, true, openIn);
 }
 
 // The about:blank of an empty window does not count as its first page.
@@ -8908,7 +8912,9 @@ static void handOverDownload(int accountTabId, ICoreWebView2DownloadStartingEven
 }
 
 // onReady gets the window before its web view loads, or null when it fails to open.
-static void makeAccountWindow(const std::string& origin, bool isOpenedByPage, const std::function<void(DocumentTab*)>& onReady)
+static void makeAccountWindow(const std::string& origin, const std::string& accountId,
+                              bool isOpenedByPage,
+                              const std::function<void(DocumentTab*)>& onReady)
 {
     int width, height;
     defaultWindowSize(width, height);
@@ -8918,6 +8924,7 @@ static void makeAccountWindow(const std::string& origin, bool isOpenedByPage, co
     DocumentTab& account = createTab(window, {}, DocumentMode::CLOUD_ACCOUNT);
     account.hasContent = true;
     account.accountOrigin = origin;
+    account.accountId = accountId;
     account.isOpenedByPage = isOpenedByPage;
     activateTab(window, account.tabId);
 
@@ -9159,7 +9166,23 @@ static void makeAccountWindow(const std::string& origin, bool isOpenedByPage, co
 
 static void askForSignInProvider(int accountTabId, const std::string& url);
 
-static void openAccountWindow(const std::string& url)
+// A window of the account shows a document in CODA's editor, or the engine still holds edits or a
+// save of the window's last document.
+static bool hasAccountDocument(const std::string& accountId)
+{
+    for (const auto& [tabId, tab] : documentTabs)
+    {
+        if (tab.mode != DocumentMode::CLOUD_ACCOUNT || tab.accountId != accountId)
+            continue;
+
+        if (tab.editorFrame || tab.isModified || tab.saveInFlight)
+            return true;
+    }
+
+    return false;
+}
+
+static void openAccountWindow(const std::string& url, const std::string& accountId)
 {
     if (!isValidURI(url))
     {
@@ -9176,7 +9199,7 @@ static void openAccountWindow(const std::string& url)
         askForSignInProvider(account->tabId, url);
     };
 
-    makeAccountWindow(originOf(Poco::URI(url)), false, load);
+    makeAccountWindow(originOf(Poco::URI(url)), accountId, false, load);
 }
 
 namespace
@@ -10817,7 +10840,9 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
                 return;
             }
 
-            openAccountWindow(tokens[1]);
+            std::string accountId;
+            COOLProtocol::getTokenString(tokens, "account", accountId);
+            openAccountWindow(tokens[1], accountId);
         }
         else if (s.starts_with(L"opendoc "))
         {
@@ -10943,6 +10968,17 @@ static void processMessage(DocumentTab& data, wil::unique_cotaskmem_string& mess
         }
         else if (s.starts_with(L"removecloudaccount "))
         {
+            const StringVector tokens = StringVector::tokenize(Util::wide_string_to_string(s));
+            std::string accountId;
+            COOLProtocol::getTokenString(tokens, "account", accountId);
+
+            if (hasAccountDocument(accountId))
+            {
+                LOG_WRN("removecloudaccount: refused, the account still has open documents");
+                postReplyToCall(data.hWnd, data.tabId, id, std::string("refused"));
+                return;
+            }
+
             // There is nothing to delete for now.
             // TODO: Give each account a WebView2 profile, as Qt does, and delete it here.
             postReplyToCall(data.hWnd, data.tabId, id, std::string());

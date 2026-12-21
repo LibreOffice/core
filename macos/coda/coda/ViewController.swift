@@ -1018,6 +1018,12 @@ class ViewController: NSViewController, WKScriptMessageHandlerWithReply, WKNavig
         return nil
     }
 
+    // The value of the message's "account=" item.
+    private static func accountIdOf(_ body: String) -> String? {
+        let item = body.components(separatedBy: " ").last { $0.hasPrefix("account=") }
+        return item.map { String($0.dropFirst("account=".count)) }
+    }
+
     static func handleBackstageMessage(_ body: String, onClose: (() -> Void)? = nil, onOpened: (() -> Void)? = nil) -> (Any?, String?)? {
         if let result = handleAppMessage(body) {
             return result
@@ -1083,20 +1089,21 @@ class ViewController: NSViewController, WKScriptMessageHandlerWithReply, WKNavig
             // The message is "openremote <server> account=<id>".
             let messageBodyItems = body.components(separatedBy: " ")
             let address = messageBodyItems[1]
-            var accountId: String?
-
-            for item in messageBodyItems[2...] {
-                if item.hasPrefix("account=") {
-                    accountId = String(item.dropFirst("account=".count))
-                }
-            }
-
-            guard let accountId, let url = URL(string: address) else {
+            guard let accountId = accountIdOf(body), let url = URL(string: address) else {
                 COWrapper.LOG_DBG("openremote: the message has no account id or no valid address")
                 return (nil, nil)
             }
 
             CloudAccountWindow.open(accountId: accountId, url: url)
+            return (nil, nil)
+        }
+        else if body.hasPrefix("removecloudaccount ") {
+            // The message is "removecloudaccount account=<id>".
+            if CloudAccountWindow.hasDocument(accountId: accountIdOf(body) ?? "") {
+                COWrapper.LOG_DBG("removecloudaccount: refused, the account still has open documents")
+                return ("refused", nil)
+            }
+
             return (nil, nil)
         }
         else if body == "uno .uno:Open" {
