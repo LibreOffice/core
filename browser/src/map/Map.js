@@ -401,7 +401,9 @@ window.L.Map = window.L.Evented.extend({
 			this._docLoaded = e.status;
 			if (this._docLoaded) {
 				app.idleHandler.notifyActive();
-				app.dispatcher = new app.definitions['dispatcher']();
+				// Every status message fires docloaded, and the dispatcher holds state.
+				if (!app.dispatcher)
+					app.dispatcher = new app.definitions['dispatcher']();
 				if (!document.hasFocus()) {
 					this.fire('editorgotfocus');
 					this.focus();
