@@ -30,6 +30,37 @@ class TestSharedFormula : public ScUcalcTestBase
 {
 };
 
+CPPUNIT_TEST_FIXTURE(TestSharedFormula, testTdf161891CutPasteAtReferencedCell)
+{
+    m_pDoc->InsertTab(0, u"Test"_ustr);
+
+    // The reference group ends at the cell where F239 is pasted.
+    for (SCROW nRow = 0; nRow < 7; ++nRow)
+    {
+        OUString aFormula = u"=F"_ustr + OUString::number(nRow + 262);
+        m_pDoc->SetString(ScAddress(3, nRow + 4, 0), aFormula);
+    }
+
+    const ScFormulaCell* pFormula = m_pDoc->GetFormulaCell(ScAddress(3, 4, 0));
+    CPPUNIT_ASSERT(pFormula);
+    CPPUNIT_ASSERT(pFormula->IsShared());
+    CPPUNIT_ASSERT_EQUAL(static_cast<SCROW>(7), pFormula->GetSharedLength());
+
+    m_pDoc->SetValue(ScAddress(5, 227, 0), 49.0);
+    m_pDoc->SetString(ScAddress(5, 238, 0), u"=SUM(F228:F236)"_ustr);
+    m_pDoc->CalcAll();
+    CPPUNIT_ASSERT_EQUAL(49.0, m_pDoc->GetValue(5, 238, 0));
+
+    ScDocument aClipDoc(SCDOCMODE_CLIP);
+    cutToClip(*m_xDocShell, ScRange(5, 238, 0, 5, 238, 0), &aClipDoc, false);
+    pasteFromClip(m_pDoc, ScRange(5, 267, 0, 5, 267, 0), &aClipDoc);
+    m_pDoc->CalcAll();
+
+    CPPUNIT_ASSERT_EQUAL(u"=SUM(F228:F236)"_ustr, m_pDoc->GetFormula(5, 267, 0));
+    CPPUNIT_ASSERT_EQUAL(49.0, m_pDoc->GetValue(3, 10, 0));
+    CPPUNIT_ASSERT_EQUAL(u"=F267"_ustr, m_pDoc->GetFormula(3, 9, 0));
+}
+
 CPPUNIT_TEST_FIXTURE(TestSharedFormula, testSharedFormulas)
 {
     m_pDoc->InsertTab(0, u"Test"_ustr);

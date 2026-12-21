@@ -125,7 +125,12 @@ bool SharedFormulaUtil::splitFormulaCellGroups(const ScDocument& rDoc, CellStore
     std::vector<SCROW>::iterator it = std::unique(rBounds.begin(), rBounds.end());
     rBounds.erase(it, rBounds.end());
 
-    it = rBounds.begin();
+    it = std::find_if(rBounds.begin(), rBounds.end(), [&rDoc](SCROW nRow)
+    {
+        return rDoc.ValidRow(nRow);
+    });
+    if (it == rBounds.end())
+        return false;
     SCROW nRow = *it;
     CellStoreType::position_type aPos = rCells.position(nRow);
     if (aPos.first == rCells.end())
