@@ -9953,7 +9953,7 @@ const model::EffectStyle* styleEffectsOf(const Reference<XPropertySet>& rxShapeP
 model::OuterShadowEffect asTheModelHoldsIt(model::OuterShadowEffect const& rShadow)
 {
     model::OuterShadowEffect aShadow(rShadow);
-    const double fAngle = aShadow.mnDirection.get() * M_PI / 10800000.0;
+    const double fAngle = toRadians(aShadow.mnDirection);
     const double fDistance = aShadow.maDistance.as_hmm();
     const double fX = std::round(std::cos(fAngle) * fDistance);
     const double fY = std::round(std::sin(fAngle) * fDistance);

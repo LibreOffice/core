@@ -163,10 +163,8 @@ bool TitleItemConverter::ApplySpecialItem(
     {
         case SCHATTR_TEXT_DEGREES:
         {
-            // convert int to double (divided by 100)
-            double fVal = static_cast< double >(
-                static_cast< const SdrAngleItem & >(
-                    rItemSet.Get( nWhichId )).GetValue().get()) / 100.0;
+            double fVal = toDegrees(
+                static_cast<const SdrAngleItem&>(rItemSet.Get(nWhichId)).GetValue());
             double fOldVal = 0.0;
             bool bPropExisted =
                 ( GetPropertySet()->getPropertyValue( u"TextRotation"_ustr ) >>= fOldVal );

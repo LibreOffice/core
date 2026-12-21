@@ -124,7 +124,7 @@ public:
 // drawingML rotation is clockwise and is in 60000ths of a degree.
 inline sal_Int32 ExportRotateClockwisify(Degree100 input)
 {
-    return ((21600000 - input.get() * 600) % 21600000);
+    return ((21600000 - to<Degree60000>(input).get()) % 21600000);
 }
 
 /// Interface to be implemented by the parent exporter that knows how to handle shape text.

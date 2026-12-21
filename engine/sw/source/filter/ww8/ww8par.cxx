@@ -934,16 +934,15 @@ rtl::Reference<SdrObject> SwMSDffManager::ProcessObj(SvStream& rSt,
                         double fExtraTextRotation = 0.0;
                         if ( mnFix16Angle && !( GetPropertyValue( DFF_Prop_FitTextToShape, 0 ) & 4 ) )
                         {   // text is already rotated, we have to take back the object rotation if DFF_Prop_RotateText is false
-                            fExtraTextRotation = -mnFix16Angle.get();
+                            fExtraTextRotation = -toDegrees(mnFix16Angle);
                         }
                         if ( rObjData.nSpFlags & ShapeFlag::FlipV )    // sj: in ppt the text is flipped, whereas in word the text
                         {                                       // remains unchanged, so we have to take back the flipping here
-                            fExtraTextRotation += 18000.0;      // because our core will flip text if the shape is flipped.
+                            fExtraTextRotation += 180.0;        // because our core will flip text if the shape is flipped.
                         }
-                        fExtraTextRotation += nTextRotationAngle.get();
+                        fExtraTextRotation += toDegrees(nTextRotationAngle);
                         if ( !::basegfx::fTools::equalZero( fExtraTextRotation ) )
                         {
-                            fExtraTextRotation /= 100.0;
                             SdrCustomShapeGeometryItem aGeometryItem( pCustomShape->GetMergedItem( SDRATTR_CUSTOMSHAPE_GEOMETRY ) );
                             css::beans::PropertyValue aPropVal;
                             aPropVal.Name = u"TextRotateAngle"_ustr;

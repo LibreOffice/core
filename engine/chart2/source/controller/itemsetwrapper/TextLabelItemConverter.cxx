@@ -493,9 +493,8 @@ bool TextLabelItemConverter::ApplySpecialItem( sal_uInt16 nWhichId, const SfxIte
         break;
         case SCHATTR_TEXT_DEGREES:
         {
-            double fValue = static_cast<double>(
-                static_cast<const SdrAngleItem&>(
-                    rItemSet.Get(nWhichId)).GetValue().get()) / 100.0;
+            double fValue = toDegrees(
+                static_cast<const SdrAngleItem&>(rItemSet.Get(nWhichId)).GetValue());
             double fOldValue = 0.0;
             bool bPropExisted =
                 (GetPropertySet()->getPropertyValue(u"TextRotation"_ustr) >>= fOldValue);

@@ -431,8 +431,7 @@ protected:
         pRect->SetMergedItem(XFillColorItem(OUString(), aFillColor));
         pRect->SetMergedItem(XLineStyleItem(drawing::LineStyle_NONE));
 
-        // Degree100 is 1/100 of a degree, so divide by 18000 for radians per pi.
-        const double fAngleRad = nAngle.get() * M_PI / 18000.0;
+        const double fAngleRad = toRadians(nAngle);
         pRect->NbcRotate(rRect.Center(), nAngle, std::sin(fAngleRad), std::cos(fAngleRad));
 
         pPage->NbcInsertObject(pRect.get());
