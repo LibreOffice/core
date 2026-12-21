@@ -130,6 +130,11 @@ namespace i18npool
 
 TextSearch::TextSearch(const Reference < XComponentContext > & rxContext)
         : m_xContext( rxContext )
+        , bIsForwardTab( false )
+        , bUsePrimarySrchStr( false )
+        , nLimit( 0 )
+        , mcWildcardEscapeChar( 0 )
+        , mbWildcardAllowSubstring( false )
 {
     SearchOptions2 aOpt;
     aOpt.AlgorithmType2 = SearchAlgorithms2::ABSOLUTE;
