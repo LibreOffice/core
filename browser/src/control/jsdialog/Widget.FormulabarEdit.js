@@ -220,36 +220,10 @@ function _appendCursor(cursorLayer) {
 	return cursor;
 }
 
-function _onSelectionHandleDragEnd(
-	start,
-	builder,
-	container,
-	wrapper,
-	cursorLayer,
-	handleLayer,
-	handles,
-	textLayer,
-	text,
-	startX,
-	endX,
-	startY,
-	endY
-) {
+function _onSelectionHandleDragEnd(start, field, text, startX, endX, startY, endY) {
+	const { builder, container, cursorLayer, handles, textLayer } = field;
 	const resetSelection = () => {
-		_setSelection(
-			builder,
-			container,
-			wrapper,
-			cursorLayer,
-			handleLayer,
-			handles,
-			textLayer,
-			text,
-			startX,
-			endX,
-			startY,
-			endY
-		);
+		_setSelection(field, text, startX, endX, startY, endY);
 		// Reset the selection to jump the handle back to a valid place
 		// No need to send this to core - since as we're not actually moving the selection
 	};
@@ -279,36 +253,10 @@ function _onSelectionHandleDragEnd(
 
 		let selection;
 		if (start) {
-			_setSelection(
-				builder,
-				container,
-				wrapper,
-				cursorLayer,
-				handleLayer,
-				handles,
-				textLayer,
-				text,
-				newCharX,
-				endX,
-				newCharY,
-				endY
-			);
+			_setSelection(field, text, newCharX, endX, newCharY, endY);
 			selection = `${newCharX};${endX};${newCharY};${endY}`;
 		} else {
-			_setSelection(
-				builder,
-				container,
-				wrapper,
-				cursorLayer,
-				handleLayer,
-				handles,
-				textLayer,
-				text,
-				startX,
-				newCharX,
-				startY,
-				newCharY
-			);
+			_setSelection(field, text, startX, newCharX, startY, newCharY);
 			selection = `${startX};${newCharX};${startY};${newCharY}`;
 		}
 
@@ -316,7 +264,10 @@ function _onSelectionHandleDragEnd(
 	};
 }
 
-function _setSelection(builder, container, wrapper, cursorLayer, handleLayer, handles, textLayer, text, startX, endX, startY, endY) {
+// Draws a selection of the text and places the two handles at its ends. text has the lines of the
+// text. The cursor is at endX on line endY, which is before the start in a reversed selection.
+function _setSelection(field, text, startX, endX, startY, endY) {
+	const { cursorLayer, handles } = field;
 	var newCursorLayer = document.createDocumentFragment();
 
 	var reversedSelection = false;
@@ -399,10 +350,6 @@ function _setSelection(builder, container, wrapper, cursorLayer, handleLayer, ha
 		}, 0);
 	}
 
-	if (!handleLayer) {
-		return;
-	}
-
 	if (startX === endX && startY === endY) {
 		handles.start.requestVisible(false);
 		handles.end.requestVisible(false);
@@ -419,39 +366,11 @@ function _setSelection(builder, container, wrapper, cursorLayer, handleLayer, ha
 
 	handles.start.setPosition(new cool.SimplePoint(selectionStartPosition.left - cursorLayerPosition.left, selectionStartPosition.bottom - cursorLayerPosition.top));
 	handles.start.requestVisible(true);
-	handles.start.onDragEnd = _onSelectionHandleDragEnd(
-		true,
-		builder,
-		container,
-		wrapper,
-		cursorLayer,
-		handleLayer,
-		handles,
-		textLayer,
-		text,
-		startX,
-		endX,
-		startY,
-		endY
-	);
+	handles.start.onDragEnd = _onSelectionHandleDragEnd(true, field, text, startX, endX, startY, endY);
 
 	handles.end.setPosition(new cool.SimplePoint(selectionEndPosition.right - cursorLayerPosition.left, selectionEndPosition.bottom - cursorLayerPosition.top));
 	handles.end.requestVisible(true);
-	handles.end.onDragEnd = _onSelectionHandleDragEnd(
-		false,
-		builder,
-		container,
-		wrapper,
-		cursorLayer,
-		handleLayer,
-		handles,
-		textLayer,
-		text,
-		startX,
-		endX,
-		startY,
-		endY
-	);
+	handles.end.onDragEnd = _onSelectionHandleDragEnd(false, field, text, startX, endX, startY, endY);
 }
 
 function _selectAllText(textLayer, builder, id) {
@@ -587,6 +506,14 @@ function _formulabarEditControl(parentContainer, data, builder) {
 		end: new FormulaBarSelectionHandle(wrapper, handleLayer, 'end'),
 	};
 
+	const field = {
+		builder: builder,
+		container: container,
+		textLayer: textLayer,
+		cursorLayer: cursorLayer,
+		handles: handles,
+	};
+
 	// Text spans of the references, "startX;endX;startY;endY" like the selection.
 	let referenceMarks = [];
 
@@ -647,7 +574,7 @@ function _formulabarEditControl(parentContainer, data, builder) {
 
 		text = text.split('\n');
 
-		_setSelection(builder, container, wrapper, cursorLayer, handleLayer, handles, textLayer, text, startX, endX, startY, endY);
+		_setSelection(field, text, startX, endX, startY, endY);
 		if (!builder.map.isEditMode()) {
 			var cursor = cursorLayer.querySelector('.cursor');
 			if (cursor) cursor.style.display = 'none';
