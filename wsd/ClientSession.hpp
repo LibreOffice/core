@@ -619,7 +619,9 @@ public:
     bool relinkLinkedFile(const StringVector& tokens,
                           const std::shared_ptr<DocumentBroker>& docBroker);
 
-    /// Relinks the linked file at the path id to the path where the storage said it is now.
+    /// Relinks a linked file that moved. Both paths are relative to the document: id is the old
+    /// path, which the sections link to, and path is the new one, where the storage said the file
+    /// is now.
     bool relinkLinkedFile(std::string id, std::string path,
                           const std::shared_ptr<DocumentBroker>& docBroker);
 
