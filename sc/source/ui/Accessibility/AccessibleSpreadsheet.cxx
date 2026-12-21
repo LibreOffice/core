@@ -993,7 +993,6 @@ sal_Bool SAL_CALL ScAccessibleSpreadsheet::isAccessibleSelected( sal_Int32 nRow,
 
 uno::Reference< XAccessible > SAL_CALL ScAccessibleSpreadsheet::getAccessibleAtPoint(const awt::Point& rPoint)
 {
-    uno::Reference< XAccessible > xAccessible;
     if (containsPoint(rPoint))
     {
         SolarMutexGuard aGuard;
@@ -1004,7 +1003,7 @@ uno::Reference< XAccessible > SAL_CALL ScAccessibleSpreadsheet::getAccessibleAtP
             SCROW nY;
             mpViewShell->GetViewData().GetPosFromPixel( rPoint.X, rPoint.Y, meSplitPos, nX, nY);
             try {
-                xAccessible = getAccessibleCellAt(nY, nX);
+                return getAccessibleCellAt(nY, nX);
             }
             catch(const css::lang::IndexOutOfBoundsException &)
             {
@@ -1012,7 +1011,7 @@ uno::Reference< XAccessible > SAL_CALL ScAccessibleSpreadsheet::getAccessibleAtP
             }
         }
     }
-    return xAccessible;
+    return {};
 }
 
 void SAL_CALL ScAccessibleSpreadsheet::grabFocus(  )
