@@ -1506,8 +1506,6 @@ COKitImpl::~COKitImpl()
     comphelper::COKit::setStatusIndicatorCallback(nullptr, nullptr);
     comphelper::COKit::setUserSettingsPersistedCallback(nullptr, nullptr);
     uno::Reference <frame::XDesktop> xDesktop = frame::Desktop::create ( ::comphelper::getProcessComponentContext() );
-    // FIXME: the terminate() call here is a no-op because it detects
-    // that COKit::isActive() and then returns early!
     bool bSuccess = xDesktop.is() && xDesktop->terminate();
 
     if (!bSuccess)

@@ -299,10 +299,13 @@ bool Desktop::terminate()
         m_bIsShutdown = true;
 
 #ifndef IOS // or ANDROID?
-    aGuard.clear();
     // In the iOS app, posting the ImplQuitMsg user event will be too late, it will not be handled during the
     // lifetime of the current document, but handled for the next document opened, which thus will break horribly.
-    Application::Quit();
+    if (!bRestartableMainLoop || Application::IsInExecute())
+    {
+        aGuard.clear();
+        Application::Quit();
+    }
 #endif
 
     return true;
