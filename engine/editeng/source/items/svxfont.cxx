@@ -63,7 +63,6 @@ SvxFont::SvxFont( const SvxFont &rFont )
     m_nEsc  = rFont.GetEscapement();
     m_nPropr = rFont.GetPropr();
     m_eCaseMap = rFont.GetCaseMap();
-    SetLanguage(rFont.GetLanguage());
 }
 
 void SvxFont::SetNonAutoEscapement(short nNewEsc, const OutputDevice* pOutDev)
