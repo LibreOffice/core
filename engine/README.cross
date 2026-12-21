@@ -1,11 +1,10 @@
 Cross-compiling Collabora Office
 ********************************
 
-Cross-compilation works, to various degree, to the following
-platforms: iOS, Android, and Raspbian.
-
-Note that this document has not been updated very often, and not
-everything here necessarily is true any more.
+The engine is cross-compiled for iOS, Android, and WebAssembly. This
+file describes what these builds have in common, and what is special
+about each one in the engine. The steps to build an app are in the
+documents that each section names.
 
 
 General
@@ -15,226 +14,125 @@ In GNU Autoconf terminology, "build" is the platform on which you are
 running a build of some software and "host" is the platform on which
 the software you are building will run. Only in the specific case of
 building compilers and other programming tools is the term "target"
-used to indicate the platform for which the tools your are building
-will produce code. As Collabora Office is not a compiler, the "target" term
-should not be used in the context of cross-compilation.
+used to indicate the platform for which the tools you are building
+will produce code. As Collabora Office is not a compiler, the "target"
+term should not be used in the context of cross-compilation.
 
-(For a case where all three of "build", "host" and "target" are
-different: consider a gcc cross-compiler running on Windows, producing
-code for Android, where the cross-compiler itself was built on
-Linux. (This is a real case.) An interesting tidbit is that such
-configurations are called "Canadian Cross".)
+The configure script takes the normal --build and --host options, and
+a --host option for another platform is what makes a build a
+cross-compilation. It is uncommon to run the configure script
+directly. Normally one uses the autogen.sh script, which reads its
+options from the file autogen.input when that file exists.
 
-Even though the Collabora Office build mechanism is highly unorthodox, the
-configure script takes the normal --build and --host options like any
-GNU Autoconf -based configure script. To cross-compile, you basically
-need just to specify a suitable --host option and things should work
-out nicely. In practice, many details need to be handled. See examples
-below.
+The --host option rarely appears in autogen.input itself, because
+each distro config in distro-configs/ carries the --host for its
+platform:
 
-Note that in the case of Collabora Office, it is uncommon to run the
-configure script directly. Normally one uses the autogen.sh script.
-The autogen.sh script reads command-line options from file called
-autogen.input if it exists. The typical way of working is to keep
-the configure parameters in that file and edit it as needed.
+--with-distro=CPiOS              --host=arm64-apple-ios
+--with-distro=CPiOSSimulator     --host=arm64-apple-ios
+--with-distro=CPAndroid          --host=arm-linux-androideabi
+--with-distro=CPAndroidAarch64   --host=aarch64-linux-android
+--with-distro=CPAndroidX86       --host=i686-linux-android
+--with-distro=CPAndroidX86_64    --host=x86_64-linux-android
+--with-distro=CPWASM-LOKit       --host=wasm32-local-emscripten
+
+The --build option is not needed, because configure detects the build
+platform.
 
 
-What is so hard, then?
-----------------------
+Tools for the build platform
+----------------------------
 
-Despite the fact that the configure script takes normal --build and
---host options, that is just the beginning. It was necessary to
-separate tests for "host" and "build" platforms in the configure
-script. See the git log for details. And the reasonably "standard"
-configure.in is just the top level; when we get down to the actual
-makefilery used to build the bits of Collabora Office, it gets much worse.
+The build runs some of its own programs, for example the ones that
+generate C++ headers from the UNO API. A cross-compilation cannot run
+programs that are made for the host, so it first builds these tools
+for the build platform. The make target for them is cross-toolset,
+and a plain make builds it before everything else.
+
+For these tools, configure runs itself a second time for the build
+platform, in the directory CONF-FOR-BUILD, and writes the result to
+config_build.mk next to config_host.mk. The tools are built in
+workdir_for_build and installed in instdir_for_build.
+
+Options for that second run go into
+--with-build-platform-configure-options. The variables CC_FOR_BUILD,
+CXX_FOR_BUILD, and PKG_CONFIG_FOR_BUILD name the compilers and the
+pkg-config for the build platform.
 
 
 iOS
 ***
 
-iOS is the operating system on Apple's mobile devices. Clearly for a
-device like the iPad it would not be acceptable to run a normal
-Collabora Office application with overlapping windows and mouse-oriented
-GUI widgets.
+The engine for iOS is built without dynamic loading. Every library
+and UNO component that is a shared library on other platforms is a
+static archive here, and the app links all of them into its one
+executable. The script solenv/bin/native-code.py lists the UNO
+components that the executable holds, and the build generates
+native-code.h from that list.
 
-It makes sense to use only a part of Collabora Office's code for iOS. Lots
-of the GUI-oriented code should be left out. iOS apps that want to use
-the applicable Collabora Office code will handle all their GUI in a
-platform-dependent manner. How well it will be possible to do such a
-split remains to be seen.
+There are two builds, and one build directory holds one of them:
 
-Obviously we want it to be possible to eventually distribute apps
-using Collabora Office code through the App Store. Technically, one
-important special aspect of iOS is that apps in the App Store are not
-allowed to load own dynamic libraries. (System libraries are used in
-the form of dynamic libraries, just like on macOS, of which iOS is
-a variant.)
+--with-distro=CPiOS              for a device
+--with-distro=CPiOSSimulator     for the iOS Simulator
 
-Thus all the libraries in Collabora Office that normally are shared
-libraries (DLLs on Windows, shared objects (.so) on Linux, dynamic
-libraries on macOS (.dylib)) must be built as static archives
-instead. This has some interesting consequences for how UNO is
-implemented and used.
+CPiOSSimulator adds --enable-ios-simulator to CPiOS, and configure
+then uses the iPhoneSimulator SDK instead of the iPhoneOS SDK. The
+host is arm64-apple-ios in both builds, because the Simulator on an
+Apple Silicon Mac runs arm64 code. Libraries built for a device do not
+link into an app for the Simulator, and libraries built for the
+Simulator do not link into an app for a device.
 
-An iOS app is a "bundle" that contains a single executable. In an app
-using Collabora Office code, that executable then contains the necessary
-Collabora Office libraries and UNO components statically linked.
+configure finds clang and the SDK with xcrun and sets CC and CXX
+itself, so autogen.input does not name a compiler.
 
-The Apple tool-chain for iOS cross-building is available only for OS
-X. In order to be able to run and debug an app on an actual device
-(and not just the iOS Simulator) you need to be registered in the iOS
-Developer Program.
+Besides the static archives in instdir and workdir, the build writes
+these into workdir/CustomTarget/ios:
 
-Here is an autogen.input for iOS (device) using Xcode 4.6, on macOS 10.8:
+- ios-all-static-libs.list, the list of all the archives to link
+- native-code.h
+- resources/, the files that the app needs at run time, such as the
+  UNO type and service registries, the configuration, and the ICU
+  data
 
---build=i386-apple-darwin10.7.0
---host=arm-apple-darwin10
---enable-dbgutil
---enable-debug
---enable-werror
-
-For the iOS Simulator, but note that building for the simulator is
-broken at the moment (July 2014):
-
---build=i386-apple-darwin10.7.0
---host=arm-apple-darwin10
---enable-ios-simulator
---enable-dbgutil
---enable-debug
---enable-werror
-
-You will have to install autoconf and automake yourself before running
-autogen.sh. They are no longer included in Xcode 4.3 and later (not
-even in the add-on "command line tools").
-
-The -mmacosx-version-min=10.7 is necessary when building for the iOS
-simulator to avoid clang replacing simple calls to fprintf with calls
-to fwrite$UNIX2003 which Xcode then warns that doesn't exist on iOS.
+The app is the Xcode project ios/Mobile.xcodeproj at the top of the
+monorepo. The file ios/README.md there has the full steps, including
+the tools to install, and a section about the iOS Simulator.
 
 
 Android
 *******
 
-From a technical point of view the core Android OS (the kernel) is
-Linux, but everything else is different. Unlike iOS, an Android app
-can use shared objects just fine, so that aspect of UNO doesn't need
-special handling. Except that there is a silly low limit in the
-Android dynamic linker on the number of libraries you can dlopen. This
-is a limitation in user-level (but system-provided and not really
-replaceable) code, not the kernel.
+The engine for Android is built without dynamic loading too. The
+static archives are linked into one shared library for the app,
+liblo-native-code.so. The rules for that are in
+android/Bootstrap/Makefile.shared in the engine.
 
-Thus, just like for iOS, also for Android the Collabora Office libraries
-and UNO components are built as static archives. For Android, those
-static archives, and any app-specific native code, are linked into one
-single app-specific shared library, called liblo-native-code.so.
+There is one distro config for each ABI:
 
-For the GUI, the same holds as said above for iOS. The GUI layer needs
-to be platform-specific, written in Java.
+--with-distro=CPAndroid          armeabi-v7a
+--with-distro=CPAndroidAarch64   arm64-v8a
+--with-distro=CPAndroidX86       x86
+--with-distro=CPAndroidX86_64    x86_64
 
-Android cross-compilation work has been done mainly on Linux (openSUSE
-in particular). Earlier also cross-compiling from macOS was tried. The
-Android cross-compilation tool-chain (the "Native Development Kit", or
-NDK) is available for Linux, macOS and Windows, but trying to
-cross-compile Collabora Office from Windows will probably drive you insane.
+Besides the distro config, autogen.input names the Android SDK and
+the NDK:
 
-You will also need the Android SDK as full "make" also builds a couple
-of Android apps where the upper layer is written in Java.
-
-Use the "android" tool from the SDK to install the SDK Tools, SDK
-Platform Tools, the API 15 SDK Platform and the Android Support
-Library. If you want to run the Android apps in the emulator, you of
-course need an appropriate system image for that.
-
-Here is an autogen.input for Android on ARM when cross-compiling
-from Linux:
-
---enable-dbgutil
---enable-werror
---with-distro=CPAndroid
+--with-distro=CPAndroidAarch64
 --with-android-sdk=/path/to/android/sdk
---with-android-ndk=/path/to/android/sdk/ndk/version
+--with-android-ndk=/path/to/android/sdk/ndk/<version>
 
-And here is an (quite old) autogen.input for Android on X86:
+The app is the project in android/ at the top of the monorepo. The
+file android/README.md there has the full steps, for a build on Linux
+and for a build on macOS.
 
---with-android-ndk=/path/to/android-ndk-r8b
---with-android-ndk-toolchain-version=4.6
---with-android-sdk=/path/to/android-sdk-linux
---build=i586-suse-linux
---enable-ccache
---with-distro=CPAndroidX86
 
-NB: If you happen to upgrade to Android SDK Tools 23, and the build (using
-'make verbose=t android') fails for you with:
+WebAssembly
+***********
 
-       [dx] UNEXPECTED TOP-LEVEL EXCEPTION:
-       [dx] java.io.FileNotFoundException: /local/path/to/android-sdk-linux/tools/support/annotations.jar (no such file or directory)
+--with-distro=CPWASM-LOKit builds the engine with the Emscripten
+toolchain, for the host wasm32-local-emscripten. autogen.sh starts
+configure with emconfigure when it sees such a --host.
 
-you need to copy the annotations.jar from an older sdk; like
-
-wget 'http://dl-ssl.google.com/android/repository/tools_r22.6.2-linux.zip'
-unzip tools_r22.6.2-linux.zip
-cp tools/support/annotations.jar <android-sdk-linux>/tools/support/
-
-Raspbian
-********
-
-In theory, this should work also for another Linux, it does not need to be Raspbian.
-But this cross-compilation work is tested from Debian and openSUSE to Raspbian.
-
-You will need headers, pkg-config files and libraries from a Raspbian
-system to build against. Available at
-https://gerrit.collaboraoffice.com/extern/ . Look for the latest
-raspbian-root-*.tar.gz . For instance:
-
-$ wget https://gerrit.collaboraoffice.com/extern/raspbian-root-20140120.tar.gz
-$ mkdir raspbian-root
-$ cd raspbian-root
-$ tar -xf raspbian-root-20140120.tar.gz
-
-You can build cross-compiler yourself or get the executables here:
-$ git clone git://github.com/raspberrypi/tools
-
-tools/arm-bcm2708/gcc-linaro-arm-linux-gnueabihf-raspbian is known to work.
-
-Then create pkg-config wrapper, something like:
-$ cat > pkg-config-wrapper-host << _EOF
-#!/bin/sh
-
-if [ "$CROSS_COMPILING" = TRUE ]; then
-   SYSROOT=$HOME/lo/raspbian-root
-   export PKG_CONFIG_PATH=${SYSROOT}/usr/lib/arm-linux-gnueabihf/pkgconfig:${SYSROOT}/usr/share/pkgconfig
-   export PKG_CONFIG_LIBDIR=${SYSROOT}/usr/lib/pkgconfig
-   export PKG_CONFIG_SYSROOT_DIR=${SYSROOT}
-fi
-
-exec pkg-config "\$@"
-_EOF
-$ chmod +x pkg-config-wrapper-host
-
-This does not work with pkg-config 0.23. 0.26 is known to work.
-
-And you are ready to build with autogen.input similar to:
-
-PKG_CONFIG=<path-to-pkg-config-wrapper-host>
-CC=<path-to-arm-linux-gnueabihf-gcc> --sysroot=<path-to-raspbian_rootfs>
-CXX=<path-to-arm-linux-gnueabihf-g++> --sysroot=<path-to-raspbian_rootfs>
---build=x86_64-unknown-linux-gnu
---host=arm-unknown-linux-gnueabihf
---disable-sdk
---enable-python=system
-PYTHON_CFLAGS=-I<path-to-raspbian_rootfs>/usr/include/python2.7
-PYTHON_LIBS=-lpython2.7
---with-java
-JAVAINC=-I<path-to-raspbian_rootfs>/usr/lib/jvm/java-6-openjdk-armhf/include
---with-system-cairo
---with-system-cppunit
---with-system-icu
---with-system-neon
---with-system-nss
---with-system-openssl
---with-system-redland
-
-Finally, when you are ready to run the binaries in Raspbian,
-you may need to get more system libraries, who knows.
-$ sudo apt-get build-dep libreoffice # or similar
+static/README.wasm.md describes the port of the engine. The file
+wasm/README at the top of the monorepo describes how to build
+Collabora Online for WebAssembly.
