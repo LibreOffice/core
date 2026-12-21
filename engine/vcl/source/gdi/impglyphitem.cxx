@@ -431,6 +431,7 @@ const SalLayoutGlyphs* SalLayoutGlyphsCache::GetLayoutGlyphs(
         if (itWhole != mCachedGlyphs.end() && itWhole->second.IsValid())
         {
             mLastSubstringKey.reset();
+            mLastTemporaryKey.reset();
             mLastTemporaryGlyphs
                 = makeGlyphsSubset(itWhole->second, outputDevice, text, nIndex, nLen);
             if (mLastTemporaryGlyphs.IsValid())
